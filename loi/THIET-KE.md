@@ -7,7 +7,7 @@
 2. **Ba lớp thông tin**: (a) số hoặc việc chính, to và đậm; (b) danh sách hoặc biểu đồ; (c) chi tiết hiếm dùng thì cất vào hồ sơ, tab, menu "⋯", "Xem thêm". Không bày hết ra màn.
 3. **Bớt chữ**: câu giải thích chuyển vào `title`, ô `giai` hoặc bỏ. Không lặp nhãn đã rõ từ ngữ cảnh. Một dòng danh sách tối đa 2 tầng chữ. Thay chữ bằng hình khi hiểu nhanh hơn: chữ cái đầu tên, nhãn màu trạng thái, biểu tượng, thanh nhỏ, đường nhỏ.
 4. **Một nút chính mỗi vùng**; thao tác phụ là nút viền, thao tác hiếm vào `App.menu`. Trên một dòng danh sách tối đa 2 nút.
-5. Khoảng trắng theo nhịp 4/8/12/16/24. Khối cùng hàng cao bằng nhau. Số căn phải, chữ căn trái. Không thẻ lồng thẻ, không viền chồng viền, không gạch màu bên cạnh khối, không chữ in hoa toàn bộ, không emoji, không gradient trang trí.
+5. Khoảng trắng theo nhịp 4/8/12/16/24. Khối cùng hàng cao bằng nhau. Số căn phải, chữ căn trái. Không thẻ lồng thẻ, không viền chồng viền, không gạch màu bên cạnh khối, không chữ in hoa toàn bộ, không emoji. Chuyển sắc chỉ dùng loại nhạt có sẵn ở `chuyen-dong.css` (ô số theo loại, ô số chính), không tự chế thêm.
 6. Màu: xanh navy cho thao tác và loạt dữ liệu chính; vàng Hải Phong chỉ để nhấn (đang chọn, mốc đạt); đỏ chỉ cho quá hạn, nguy hiểm; xanh lá cho tốt. Chỉ dùng biến màu trong `chung.css`. Tương phản chữ ≥ 4.5.
 7. Chữ trên màn: tiếng Việt đời thường, ngắn, đúng dấu, không thuật ngữ kỹ thuật, không gạch ngang dài.
 8. Có đủ trạng thái: đang tải, trống (nói làm gì tiếp), lỗi, không có quyền.
@@ -17,6 +17,13 @@
 - Điện thoại phải như ứng dụng: thanh trên có tên màn (h1 trong `.dau` tự ẩn), thanh dưới có sẵn, hộp thoại tự thành tấm trượt từ dưới, ngăn kéo tự thành cả màn. Vùng chạm ≥ 44px, chữ ô nhập 16px, không tràn ngang, việc hay làm nằm trong tầm ngón cái, số điện thoại bấm gọi được (`<a href="tel:...">`).
 - Bảng: thêm lớp `the` vào `.bang`; mỗi `td` có `data-nhan="Tên cột"`, `td.dau-the` (tiêu đề thẻ), `td.goc-the` (góc phải trên, thường là trạng thái), `td.ca-dong`, `td.bo-dd` (ẩn trên điện thoại). Điện thoại chỉ giữ 3–5 mẩu tin quan trọng mỗi thẻ.
 - Thanh lọc `.loc`, `.tab` tự vuốt ngang.
+
+## Sinh động mà nhẹ
+- `chuyen-dong.js` và `chuyen-dong.css` tự lo cho mọi màn: khối hiện lần lượt, số chạy, cột và đường mọc lên, số vừa đổi sáng nhẹ, bộ lọc trên điện thoại gom vào nút Lọc. Không viết lại ở từng màn.
+- Chuyển động chỉ khi người dùng vừa thao tác hoặc số thật sự đổi, dưới 0,6 giây, chỉ `transform` và `opacity`. Không chạy lặp vô hạn, không `backdrop-filter`. Kiểu mới phải đặt sau `html:not(.nhe)`.
+- Màu theo loại số: `oSo` tự chọn biểu tượng và màu theo tên (bảng LOAI_SO trong `core.js`), muốn khác thì truyền `icon`, `mau`. Tên khối kèm biểu tượng: `BD.tieu`. Câu đọc nhanh đầu màn: `BD.ket`.
+- Số đứng ngoài ô số muốn chạy: `data-chay="ten"`. Kỳ chưa có số: `kyTrong()` đặt dưới thanh ngày.
+- Điện thoại: dữ liệu đầu tiên hiện trong 220px từ đầu màn. Thẻ đơn không quá 150px, thẻ việc không quá 110px. Ô rỗng thì ẩn. Tạo mới nằm ở nút cộng thanh dưới, không thêm nút nổi riêng.
 
 ## Dùng lại, không tự chế
 - `core.js`: `html ve on $ $$ fmt api icon chon o oNgay nvChon trong nhanTT hanChu tre`, `App.modal / hoi / lam / toast / menu / diToi / lamMoi / moKhach`, `chuDau(ten, 'be'|'to')`, `phanTrang({tong,trang,moi})`, `App.chiaTrang(host, ds, ve1, moi)`, `oSo({ten,so,phu,doi,tia,icon,href,chinh,giai})` đặt trong `<div class="dai-so">`, `doiKy(nay, truoc, {nguoc, diem})`, `ky.khoang/chu/hopLe`.

@@ -290,9 +290,9 @@ const App = {
       }
       return moi;
     };
-    const thay = (moi, cuon, hieu) => {
+    const thay = (moi, cuon, hieu, ngam = false) => {
       if (hieu) moi.classList.add('vao');
-      el.replaceChildren(moi); App.hien = k; scrollTo(0, cuon);
+      Dong.chup(el.firstElementChild); el.replaceChildren(moi); App.hien = k; scrollTo(0, cuon); Dong.vao(moi, { doiMan: hieu, ngam });
       /* Hàng tab vuốt ngang trên điện thoại: đưa tab đang chọn vào tầm nhìn */
       $$('.tab > [aria-pressed=true]', moi).forEach(b => { const t = b.parentElement; if (t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
     };
@@ -309,7 +309,7 @@ const App = {
     const con = () => conDung() && !dong && !$('dialog[open]') && el.firstElementChild === moi;
     if (!con() || nay.every((t, i) => t === null || t === cu[i])) return;
     _dungKho = new Set(); let m2; try { m2 = await lam(); } finally { _dungKho = null; }
-    if (con() && !m2._loi) thay(m2, scrollY, false);
+    if (con() && !m2._loi) thay(m2, scrollY, false, true);
   },
   xuong: () => html`<div class="trang xuong-cho" role="status" aria-label="Đang tải"><i></i><i></i><i></i></div>`,
   /* Tải lại một khối ngay trong màn: khối cũ giữ nguyên, quá 0,15 giây mới mờ nhẹ. await App.nap(khoi, () => api.get(...)) */
@@ -666,7 +666,7 @@ const phanTrang = ({ tong, trang, moi, coTrang = CO_DONG }) => {
 };
 /* So với kỳ trước: ▲ 12%. nguoc = tăng là xấu (hoàn hủy, quá hạn). diem = so tỷ lệ, ra điểm % */
 const doiKy = (nay, truoc, { nguoc = false, diem = false } = {}) => {
-  if (truoc == null || (!diem && !truoc)) return '';
+  if (truoc == null || (!diem && (!truoc || !nay))) return ''; /* kỳ này chưa có số thì số 0 đã đủ nói, không tô đỏ 100% */
   const d = diem ? Math.round(nay - truoc) : Math.round((nay - truoc) / truoc * 100);
   if (!d) return html`<span class="doi">Không đổi</span>`;
   return html`<span class="doi ${(d > 0) !== nguoc ? 'tang' : 'giam'}" title="So với kỳ trước">${d > 0 ? '▲' : '▼'} ${fmt.so(Math.abs(d))}${diem ? ' điểm' : '%'}</span>`;

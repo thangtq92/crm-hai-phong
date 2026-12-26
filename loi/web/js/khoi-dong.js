@@ -97,11 +97,11 @@ App.mo = async () => {
   const daCo = App.trungTam ? await som[1] || await trungTam('cua-toi').catch(() => null) : null, khac = !!daCo && (daCo.ds.length > 1 || daCo.tong_quan || daCo.nhan_su);
   App.duAn = daCo;
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
-  /* Bốn nút ở thanh dưới điện thoại: người gọi khách có Trợ lý cuộc gọi, quản lý có Dashboard; thiếu thì lấy thêm màn quảng cáo */
+  /* Thanh dưới điện thoại: ba màn hay dùng nhất của từng việc, nút cộng ở giữa để tạo nhanh, còn lại trong Thêm. Thiếu màn thì lấy thêm màn quảng cáo */
   const goiKhach = App.co('ghi') && !App.co('xem_het') && ds.includes('viec');
-  const duoi = [...new Set([...(goiKhach ? ['viec', 'tin-nhan', 'tro-ly', 'khach', 'don'] : ['viec', 'khach', 'dashboard', 'don', 'tro-ly', 'bao-cao', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
+  const duoi = [...new Set([...(goiKhach ? ['viec', 'don', 'tin-nhan', 'khach', 'tro-ly'] : ['dashboard', 'don', 'bao-cao', 'viec', 'khach', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, App.co('ghi') ? 3 : 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
   const dem = m => ['viec', 'cham-diem', 'tin-nhan'].includes(m) ? html`<em data-dem="${m}"></em>` : '';
-  const TEN_NGAN = { viec: 'Việc', 'tin-nhan': 'Tin nhắn', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Dashboard', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
+  const TEN_NGAN = { viec: 'Việc', 'tin-nhan': 'Tin nhắn', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Tổng quan', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten, nhomDong = new Set((nho.lay('nhom-dong') || '').split('|').filter(Boolean));
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = App.co('ghi');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
@@ -113,9 +113,9 @@ App.mo = async () => {
       <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án"><img src="/img/logo-trang.png" alt=""><small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd"><img src="/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_DA}</b></small></div>`}<span></span></div>
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
       ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
-      <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`<button type="button" class="nut-icon chi-dd" data-them-khach aria-label="Thêm khách">${icon('them')}</button>
+      <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`
       <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
-    <nav class="duoi" aria-label="Màn hình chính">${duoi.map(i => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
+    <nav class="duoi" aria-label="Màn hình chính">${duoi.map((i, k) => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>${sua && k === 1 ? html`<button type="button" class="cong-nhanh" data-cong aria-haspopup="menu" aria-label="Tạo nhanh"><i>${icon('them')}</i></button>` : ''}`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
   const doiMk = () => App.modal({
     tieuDe: 'Đổi mật khẩu', rong: 'nho', than: html`<div class="luoi mot">${o('Mật khẩu hiện tại', html`<input type="password" name="old" autocomplete="current-password">`)}${o('Mật khẩu mới', html`<input type="password" name="new" autocomplete="new-password">`, { goi: 'Ít nhất 8 ký tự' })}</div>`,
     luu: async d => { if (App.trungTam) await trungTam('doi-mk', { cu: d.old, moi: d.new }); else await api.post('/api/password', d); App.toast('Đã đổi mật khẩu'); },
@@ -125,8 +125,9 @@ App.mo = async () => {
   const chuyen = b => App.menu(b, [...daCo.ds.map(d => ({ ten: d.ten, anh: d.logo, icon: 'hop', dang: d.ma === MA, lam: () => { if (d.ma !== MA) App.roi(d.duong + (App.hien ? '#' + App.hien : '')); } })),
     (daCo.tong_quan || daCo.nhan_su) && { ten: 'Quản trị', icon: 'caidat', lam: () => App.roi('/admin') }]);
   const goc = $('.khung');
-  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), MUC_TAI_LAI, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
+  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), MUC_TAI_LAI, { ten: Dong.dangTat() ? 'Bật chuyển động' : 'Giảm chuyển động', icon: 'loc', lam: () => Dong.doi() }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
   on(goc, 'click', '[data-them-khach]', () => App.suaKhach());
+  on(goc, 'click', '[data-cong]', b => App.menu(b, [App.lenDon?.() && { ten: 'Lên đơn', icon: 'don', lam: () => App.taoDon() }, { ten: 'Thêm khách', icon: 'nguoi', lam: () => App.suaKhach() }, { ten: 'Tìm khách để gọi', icon: 'tim', lam: () => { oTim.classList.add('mo-ra'); $('#tim').focus(); } }]));
   on(goc, 'click', '[data-nhom]', b => { const n = b.dataset.nhom, mo = nhomDong.delete(n); if (!mo) nhomDong.add(n); b.setAttribute('aria-expanded', String(mo)); nho.dat('nhom-dong', [...nhomDong].join('|')); });
   if (khac) on(goc, 'click', '[data-chuyen]', chuyen);
   on(goc, 'click', '#gon', () => { const g = goc.classList.toggle('gon'); nho.dat('gon', g ? '1' : '0'); $$('.ben .muc').forEach(m => { m.title = g ? App.pages[m.dataset.nav].ten : ''; }); });

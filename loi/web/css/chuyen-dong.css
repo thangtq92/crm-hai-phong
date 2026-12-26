@@ -1,0 +1,42 @@
+/* Chuyển động, phản hồi khi bấm, thanh dưới dùng chung (cùng chuyen-dong.js). Chỉ đổi transform, opacity để máy yếu vẫn mượt. html.nhe = tắt hết chuyển động */
+:root { --nhanh: 160ms; --vua: 320ms; --cong: cubic-bezier(.2, .8, .2, 1); }
+
+/* ---------- Ô số nhuộm nhẹ theo màu biểu tượng của nó (oSo trong core.js) ---------- */
+.o-so { --s: #2f62b5; transition: transform var(--nhanh) var(--cong), box-shadow var(--nhanh), border-color var(--nhanh); }
+.o-so:has(> .o-icon.la) { --s: #1f9d6b; } .o-so:has(> .o-icon.ngoc) { --s: #159a9f; } .o-so:has(> .o-icon.tim) { --s: #7d5fc4; } .o-so:has(> .o-icon.vang) { --s: #d9981f; } .o-so:has(> .o-icon.do) { --s: #cf4a3f; }
+.o-so:not(.chinh) { background: linear-gradient(135deg, #fff 45%, color-mix(in srgb, var(--s) 11%, #fff)); border-color: color-mix(in srgb, var(--s) 18%, var(--vien)); }
+.o-so.chinh { border-color: transparent; background: linear-gradient(125deg, #102b4f, #1b3a6b 48%, #2f62b5); box-shadow: 0 6px 18px #1b3a6b38; }
+.o-so .tia { color: var(--s); } .o-so.chinh .tia { color: #f0d79a; }
+@media (hover: hover) { a.o-so:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #102b4f1f; } }
+
+/* ---------- Bấm có phản hồi ---------- */
+.nut, .nut-icon, .duoi > *, .tab button { transition: transform var(--nhanh) var(--cong), background .12s, border-color .12s, color .12s, box-shadow .12s; } .nut:active, .nut-icon:active, .duoi > :active { transform: scale(.96); }
+.nut.chinh { box-shadow: 0 2px 6px #1b3a6b33; } .nut.vua-xong { background: var(--tot); border-color: var(--tot); color: #fff; }
+
+/* ---------- Kỳ trống ---------- */
+.ky-trong { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; border-radius: var(--bo-to); background: linear-gradient(90deg, var(--chinh-nhat), #fff); border: 1px solid var(--chinh-vien); color: var(--chinh); font-weight: 600; } .ky-trong span { flex: 1 1 180px; }
+
+/* ---------- Thanh dưới có nút cộng ---------- */
+.duoi .cong-nhanh i { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -20px; border: 4px solid var(--mat); border-radius: 50%; background: linear-gradient(135deg, #1b3a6b, #2f62b5); color: #fff; box-shadow: 0 5px 14px #1b3a6b52; } .duoi .cong-nhanh .icon { width: 24px; height: 24px; transition: transform var(--nhanh) var(--cong); } .duoi .cong-nhanh:active .icon { transform: rotate(90deg); }
+
+/* ---------- Đầu màn và bộ lọc trên điện thoại ---------- */
+.loc-nut em { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--chinh); color: #fff; font-size: 12px; font-style: normal; } .loc-nut.dang-loc { border-color: var(--chinh); background: var(--chinh-nhat); color: var(--chinh); }
+@media (max-width: 860px) {
+  .dau h1 { flex: 1 1 auto; } .dau { gap: 8px; }
+  .loc.da-gom { flex-wrap: nowrap; overflow: visible; } .loc.da-gom > :is(input, select) { flex: 1 1 0; min-width: 0; max-width: none; } .loc.da-gom > .tab { flex: 0 1 auto; min-width: 0; }
+  .loc-tam { position: fixed; inset: auto 0 var(--phim, 0px); width: 100%; max-width: none; max-height: 80dvh; margin: 0; padding: 16px 16px calc(16px + var(--an-toan)); border: 0; border-radius: 18px 18px 0 0; background: var(--mat); color: var(--chu); box-shadow: var(--bong-noi); overflow-y: auto; } .loc-tam:popover-open { display: grid; gap: 12px; } .loc-tam::backdrop { background: #0c1f3a73; } .loc-tam select { width: 100%; max-width: none; } .loc-tam-dau { display: flex; align-items: center; justify-content: space-between; }
+  .cong-tac input { width: 46px; height: 28px; border-radius: 14px; } .cong-tac input::after { width: 24px; height: 24px; } .cong-tac input:checked::after { transform: translateX(18px); }
+}
+
+/* ---------- Chuyển động ---------- */
+html:not(.nhe) .hien-dan { animation: hien-dan var(--vua) var(--cong) calc(var(--thu) * 28ms) backwards; } @keyframes hien-dan { from { opacity: 0; transform: translateY(12px); } }
+html:not(.nhe) .ve-dan :is(.ngang .thanh i, .bc-vach i, .ty i) { transform-origin: 0 50%; animation: moc-ngang .6s var(--cong) .08s backwards; } @keyframes moc-ngang { from { transform: scaleX(0); } }
+html:not(.nhe) .bd .moc { transform-box: fill-box; transform-origin: 50% 100%; animation: moc-len .5s var(--cong) calc(var(--thu) * 14ms) backwards; } @keyframes moc-len { from { transform: scaleY(0); } }
+html:not(.nhe) .bd .net-ve { animation: net-ve .9s var(--cong); } @keyframes net-ve { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+html:not(.nhe) .bd .vung-mo { animation: vung-mo .7s ease-out .25s backwards; } @keyframes vung-mo { from { opacity: 0; } }
+html:not(.nhe) .vua-doi { animation: vua-doi 1.5s ease-out; } @keyframes vua-doi { from { box-shadow: 0 0 0 3px #c9a96199; } to { box-shadow: 0 0 0 9px #c9a96100; } }
+html:not(.nhe) .ben .muc[aria-current] .icon { animation: nay .35s var(--cong); } html:not(.nhe) .duoi [aria-current] .icon { animation: nay .35s var(--cong); } @keyframes nay { 40% { transform: translateY(-3px) scale(1.12); } }
+@supports (transition-behavior: allow-discrete) {
+  html:not(.nhe) :is(.menu, .loc-tam):popover-open { opacity: 1; transform: none; transition: opacity var(--nhanh), transform var(--nhanh) var(--cong); @starting-style { opacity: 0; transform: translateY(8px) scale(.98); } }
+}
+html.nhe .trang.vao, html.nhe .hop[open], html.nhe .keo[open] { animation: none; }
