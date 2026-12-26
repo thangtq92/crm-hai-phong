@@ -13,7 +13,7 @@ MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=ut
 CHUNG = {'/tt/js/core.js': 'js/core.js', '/tt/js/bieu-do.js': 'js/bieu-do.js', '/tt/css/chung.css': 'css/chung.css', '/tt/js/cham-nhanh.js': 'js/cham-nhanh.js', '/tt/css/cham-nhanh.css': 'css/cham-nhanh.css',
          **{f'/tt/js/{t}.js': f'js/{t}.js' for t in ('ban-do', 'ban-do-3d', 'ban-do-canh', 'ban-do-dia')}, '/tt/css/ban-do.css': 'css/ban-do.css',  # chỉ ban-do.js nằm trong trang, phần còn lại tải khi mở màn
          **{f'/tt/img/{t}.png': f'img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512')},
-         '/tt/img/ban-do-dat.jpg': 'img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png': 'img/ban-do-cao.png', '/favicon.ico': 'img/icon-192.png'}
+         '/favicon.ico': 'img/icon-192.png'}
 CSS = ('chung.css', 'trung-tam.css', 'du-an.css', 'cham-nhanh.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css')
 JS = ('core.js', 'bieu-do.js', 'tong-quan.js', 'ban-do.js', 'nhan-su.js', 'nhat-ky.js', 'du-an.js', 'ns-chung.js', 'ns-ho-so.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'khoi-dong.js')
 _kho = {}

@@ -25,7 +25,6 @@ def kiem(t):
         return d['ds'][0] if ma == 200 else (ma, d)
 
     # Bản đồ và máy chủ phải xếp 34 tỉnh cùng thứ tự, lệch là số nằm nhầm tỉnh
-    ok('có đủ hai ảnh địa hình, tổng dưới 600 KB', 0 < sum(os.path.getsize(os.path.join(ROOT, 'web', 'img', f)) for f in ('ban-do-dat.jpg', 'ban-do-cao.png')) < 600_000)
     js = open(os.path.join(ROOT, 'web', 'js', 'ban-do-dia.js'), encoding='utf-8').read()
     ok('thứ tự tỉnh trên hình trùng máy chủ', [x[0] for x in json.loads(js[js.index('= {') + 2:].rstrip().rstrip(';'))['tinh']] == list(_tinh()))
 
