@@ -174,7 +174,7 @@ def _loc(q):
 
 
 def _luy_ke(db, den, dk, hop_camp, theo_camp, g=SHEET, moc_id=ads.NGAY_CO_ID):
-    """Số cộng dồn tới ngày den: từ đầu tháng, từ đầu kỳ (ngày 15), từ đầu. Cùng bộ lọc với cả màn.
+    """Số cộng dồn tới ngày den: từ đầu kỳ (ngày 15), từ đầu tháng, từ đầu. Kỳ đứng trước vì đội tính tiền theo kỳ. Cùng bộ lọc với cả màn.
     phi: cộng tiền chi của từng camp ở những ngày camp đó không ra đơn nào. phi_chac: phần của camp chưa ra đơn nào trong cả khoảng cộng dồn.
     Trước moc_id đơn chưa ghi đủ ID quảng cáo, tính vào thì camp nào cũng thành lãng phí, nên bắt đầu từ ngày đó."""
     dau = db.execute(f'SELECT MIN(ngay) FROM {g.ads} WHERE mess=1').fetchone()[0]
@@ -184,7 +184,7 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=SHEET, moc_id=ads.NGAY_CO_ID):
     if not thieu:
         dau = max(dau, moc_id)
     k, muc = ads.ky(den), []
-    for ma, ten, tu in (('thang', f'Tháng {int(den[5:7])}', den[:8] + '01'), ('ky', k['ten'], k['tu']), ('dau', 'Từ đầu', dau)):
+    for ma, ten, tu in (('ky', k['ten'], k['tu']), ('thang', f'Tháng {int(den[5:7])}', den[:8] + '01'), ('dau', 'Từ đầu', dau)):
         tu = max(tu, dau)
         if all(m['tu'] != tu for m in muc):
             muc.append(dict(ma=ma, ten=ten, tu=tu))
@@ -274,7 +274,8 @@ def _luy_so(t):
                 hoa_hong=hoa_hong(t['chi'], t['dt']) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
 
 
-def tinh(db, tu, den, loc, cap='camp', g=SHEET):
+def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
+    """chi_don: chỉ trả danh sách đơn đứng sau các con số, cùng bộ lọc nên cộng lại luôn khớp với ô trên màn."""
     if cap not in CAP:
         raise Loi('Cấp xem không đúng')
     n, ds_sao, goi, moc_id = nguong(db), sao(db), ten_goi(db, g), g.co_id(db)
@@ -345,25 +346,34 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET):
             cong(r, {x: r[x] or 0 for x in SO[:6]})
 
     # khac: đơn không ghi ID. sai: có ID nhưng không ra camp nào, nên chưa tính được cho quảng cáo. la: ra camp nhưng camp đó không có trong bảng quảng cáo
-    khac, sai, la, doi, cu = dict(don=0, dt=0), dict(don=0, dt=0), 0, 0, 0
+    khac, sai, la, doi, cu, dt_cu, nguoi_cu, ds_don = dict(don=0, dt=0), dict(don=0, dt=0), 0, 0, 0, 0, set(), []
     # cu: khách đã có đơn chốt ở ngày trước đó, trong bảng Doanh số hoặc trong hồ sơ khách
-    for r in db.execute(f"""SELECT d.ngay,d.camp,d.tk,d.nhom_qc,d.ma,d.page,d.qc_id,d.doanh_thu,d.so_luong,d.chot,
+    for r in db.execute(f"""SELECT d.id,d.sdt,d.ngay,d.camp,d.tk,d.nhom_qc,d.ma,d.page,d.qc_id,d.doanh_thu,d.so_luong,d.chot,
             {g.cu} cu
             FROM {g.don} d WHERE (d.chot=1 OR d.doi=1) AND (d.camp='' OR d.mess=1) AND d.ngay BETWEEN ? AND ?""", (tu, den)):
         co_camp = bool(r['camp'])
         if not dk(r) or (co_camp and not hop_camp((r['camp'], r['tk']))) or (not co_camp and theo_camp):
             continue
+        lac = not co_camp and re.fullmatch(r'\d{6,}', r['qc_id'] or '')
+        if chi_don:
+            ds_don.append({k: r[k] for k in ('id', 'sdt', 'ngay', 'camp', 'tk', 'ma', 'page', 'doanh_thu', 'so_luong')} | dict(cu=bool(r['cu'] and r['chot']), loai='doi' if not r['chot'] else 'ads' if co_camp else 'sai' if lac else 'khac'))
+            continue
         if not r['chot']:
             doi += r['doanh_thu']
             continue
-        cu += r['cu']
+        if r['cu']:
+            cu += 1
+            dt_cu += r['doanh_thu']
+            nguoi_cu.add(r['sdt'] or r['id'])
         if co_camp:
             la += (r['camp'], r['tk']) not in tt
             cong(r, dict(don=1, dt=r['doanh_thu'], mon=r['so_luong']))
         else:
-            o = sai if re.fullmatch(r'\d{6,}', r['qc_id'] or '') else khac
+            o = sai if lac else khac
             o['don'] += 1
             o['dt'] += r['doanh_thu']
+    if chi_don:
+        return ds_don
 
     ngan = _ngan(db, den, dk, hop_camp, khoa, (cap,), g, moc_id) if cap != 'ngay' else {}
 
@@ -409,7 +419,7 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET):
 
     return dict(tu=tu, den=den, cap=cap, tong=tong | chi_so(tong) | dict(danh_gia=danh_gia(tong, n)),
                 dt_tong=tong['dt'] + khac['dt'] + sai['dt'] + doi, don_tong=tong['don'] + khac['don'] + sai['don'],
-                khac=None if theo_camp else khac, sai_id=sai, camp_la=la, doi=doi, khach_cu=cu, ngan_sach=ns, top=top, yeu=yeu,
+                khac=None if theo_camp else khac, sai_id=sai, camp_la=la, doi=doi, khach_cu=cu, dt_cu=dt_cu, nguoi_cu=len(nguoi_cu), ngan_sach=ns, top=top, yeu=yeu,
                 lang_phi=dict(chi=tien_phi, camp=len(phi), pt=_chia(tien_phi, tong['chi']), thieu_id=tu < moc_id, tu_id=moc_id,
                               ds=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'chi', 'tin_nhan', 'bat', 'tuoi')} for d in phi[:5]]), luy=luy, ds=ds, nguong=n, ten_goi=goi,
                 chon={k: sorted(v | chon[k]) for k, v in co.items()})
@@ -440,6 +450,30 @@ def phan_tich_that(x):
     if not nd:
         return {'co_du_lieu': False}
     return {'co_du_lieu': True, 'that': True, 'ngay_du': nd, 'nap_luc': ads_that.nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', THAT)}
+
+
+def _ds_don(x, g):
+    """Mọi đơn trong khoảng và bộ lọc đang xem. Tên, số điện thoại khách chỉ trả cho người xem được đơn của cả đội."""
+    ds, xem, that = tinh(x.db, *_khoang(x.q), _loc(x.q), g=g, chi_don=True), x.co('don') and x.co('xem_het'), g is THAT
+    ids = json.dumps([d['id'] for d in ds])
+    them = {r[0]: r for r in x.db.execute('''SELECT o.id,k.name,o.ma_ngoai ma,o.status FROM orders o JOIN customers k ON k.id=o.customer_id
+        WHERE o.id IN(SELECT value FROM json_each(?))''' if that else "SELECT id,ten name,'' ma,trang_thai status FROM ds_dong WHERE id IN(SELECT value FROM json_each(?))", (ids,))}
+    for d in ds:
+        m, sdt = them.get(d['id']), d.pop('sdt')
+        d['tt'] = m['status'] if m else ''
+        if xem and m:
+            d.update(ten=m['name'], sdt=sdt, ma_don=m['ma'] or '')
+    return {'ds': sorted(ds, key=lambda d: (d['ngay'], d['id']), reverse=True), 'ten_khach': bool(xem)}
+
+
+@route('GET', '/api/ads/phan_tich/don', quyen='ms_ads')
+def don_sheet(x):
+    return _ds_don(x, SHEET)
+
+
+@route('GET', ads_that.GOC + '/don', quyen='ms_ads')
+def don_that(x):
+    return _ds_don(x, THAT)
 
 
 @route('POST', '/api/ads/phan_tich/nguong', quyen='ms_camp')

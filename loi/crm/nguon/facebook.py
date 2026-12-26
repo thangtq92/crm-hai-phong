@@ -20,10 +20,11 @@ COT = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impress
 
 
 class LoiFacebook(Exception):
-    """msg: lời cho người dùng, không bao giờ chứa khóa. khoa=True: khóa hỏng, phải chờ người sửa. nhieu=True: hỏi quá nhiều số một lần."""
-    def __init__(self, msg, khoa=False, nhieu=False, tam=False):
+    """msg: lời cho người dùng, không bao giờ chứa khóa. khoa=True: khóa hỏng, phải chờ người sửa. nhieu=True: hỏi quá nhiều số một lần.
+    loai: su_co (máy Facebook lỗi hoặc quá tải), gioi_han, quyen, het_han, mang, cham, khac. ma: mã lỗi của Facebook."""
+    def __init__(self, msg, khoa=False, nhieu=False, tam=False, loai='khac', ma=''):
         super().__init__(msg)
-        self.msg, self.khoa, self.nhieu, self.tam = msg, khoa, nhieu, tam
+        self.msg, self.khoa, self.nhieu, self.tam, self.loai, self.ma = msg, khoa, nhieu, tam, loai, ma
 
 
 def goc():
@@ -62,16 +63,16 @@ def _loi(ma, than, khoa):
     c, phu = so(e.get('code')), so(e.get('error_subcode'))
     chu = re.sub(r'\s+', ' ', str(e.get('error_user_msg') or e.get('message') or '').replace(khoa, ''))[:200]
     if c == 190 or c == 102 or ma == 401:
-        return LoiFacebook('Khóa Facebook đã hết hạn hoặc bị thu hồi. Tạo khóa mới rồi dán lại', khoa=True)
+        return LoiFacebook('Khóa Facebook đã hết hạn hoặc bị thu hồi. Tạo khóa mới rồi dán lại', khoa=True, loai='het_han', ma=str(c or ma))
     if phu == 1487534 or 'reduce the amount of data' in chu.lower():
         return LoiFacebook('Facebook báo hỏi quá nhiều số một lần', nhieu=True)
     if c in QUA_NHANH or ma == 429:
-        return LoiFacebook('Facebook đang giới hạn số lần đọc. CRM sẽ tự thử lại sau', tam=True)
+        return LoiFacebook('Facebook đang giới hạn số lần đọc. CRM sẽ tự thử lại sau', tam=True, loai='gioi_han', ma=str(c or ma))
     if c in THIEU_QUYEN or ma == 403:
-        return LoiFacebook('Khóa Facebook chưa được xem tài khoản quảng cáo này. Cấp quyền ads_read rồi thử lại', khoa=True)
+        return LoiFacebook('Khóa Facebook chưa được xem tài khoản quảng cáo này. Cấp quyền ads_read rồi thử lại', khoa=True, loai='quyen', ma=str(c or ma))
     if c in (1, 2) or ma >= 500:
-        return LoiFacebook('Facebook đang gặp sự cố. CRM sẽ tự thử lại sau', tam=True)
-    return LoiFacebook('Facebook không trả số: ' + (chu or f'mã {ma}'))
+        return LoiFacebook('Facebook đang quá tải hoặc gặp sự cố. CRM sẽ tự thử lại sau', tam=True, loai='su_co', ma=str(c or ma))
+    return LoiFacebook('Facebook không trả số: ' + (chu or f'mã {ma}'), ma=str(c or ma))
 
 
 class Goi:
@@ -83,7 +84,7 @@ class Goi:
         for lan in range(3):
             con = self.het - time.monotonic() if self.het else 90
             if con <= 0:
-                raise LoiFacebook('Facebook trả lời quá chậm. Thử lại sau ít phút', tam=True)
+                raise LoiFacebook('Facebook trả lời quá chậm. Thử lại sau ít phút', tam=True, loai='cham')
             lai = True
             try:
                 with _mo.open(urllib.request.Request(url, headers={'Authorization': 'Bearer ' + self.khoa, 'Accept': 'application/json', 'User-Agent': 'CRM'}), timeout=min(con, 90)) as r:
@@ -102,7 +103,7 @@ class Goi:
             except ValueError:
                 loi = LoiFacebook('Facebook trả về nội dung không đọc được', tam=True)
             except (OSError, http.client.HTTPException):
-                loi = LoiFacebook('Không kết nối được tới Facebook. Kiểm tra mạng của máy chủ CRM', tam=True)
+                loi = LoiFacebook('Không kết nối được tới Facebook. Kiểm tra mạng của máy chủ CRM', tam=True, loai='mang')
             if not lai or lan == 2 or (self.het and time.monotonic() + NGHI[lan] >= self.het):
                 break
             time.sleep(NGHI[lan] if goc().startswith('https:') else 0)
@@ -129,18 +130,20 @@ class Goi:
         return [dict(id=re.sub(r'\D', '', str(x['id'])), ten=str(x.get('name') or x['id'])[:120], tien_te=str(x.get('currency') or ''), chay=x.get('account_status') == 1)
                 for x in self.het_trang('/me/adaccounts', fields='id,name,account_status,currency', limit=200) if x.get('id')]
 
-    def theo_ngay(self, tk, tu, den):
-        """Số từng mẩu quảng cáo, từng ngày. Khoảng nào nhiều số quá thì tự chia đôi."""
+    def theo_ngay(self, tk, tu, den, chia=2):
+        """Số từng mẩu quảng cáo, từng ngày. Khoảng nào nhiều số quá thì tự chia đôi. Facebook hay trả "sự cố" khi câu hỏi quá nặng, nên lỗi đó cũng chia, tối đa `chia` lần."""
         import datetime as dt
         try:
             ds = self.het_trang(f'/act_{tk}/insights', level='ad', time_increment=1, time_range=json.dumps(dict(since=tu, until=den)), fields=COT,
                                 use_unified_attribution_setting='true', limit=MOI_TRANG)
         except LoiFacebook as e:
             a, b = dt.date.fromisoformat(tu), dt.date.fromisoformat(den)
-            if not e.nhieu or a >= b:
+            nang = e.loai == 'su_co' and chia > 0
+            if not (e.nhieu or nang) or a >= b:
                 raise
+            chia -= nang
             giua = a + (b - a) // 2
-            return self.theo_ngay(tk, tu, giua.isoformat()) + self.theo_ngay(tk, (giua + dt.timedelta(1)).isoformat(), den)
+            return self.theo_ngay(tk, tu, giua.isoformat(), chia) + self.theo_ngay(tk, (giua + dt.timedelta(1)).isoformat(), den, chia)
         kq = []
         for x in ds:
             if x.get('ad_id') and x.get('campaign_id') and x.get('date_start'):
