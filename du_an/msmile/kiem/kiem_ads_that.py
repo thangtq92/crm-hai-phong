@@ -1,0 +1,149 @@
+"""Kiểm báo cáo Ads từ POS, Facebook: Facebook giả trên máy này, dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_ads_that.py"""
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kiem_msmile import chay_ma, ok, so  # noqa: E402
+
+MA = r"""import json, os, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+from crm import core
+NAY = core.hom_nay(); ng = lambda n: core.cong_ngay(NAY, n)
+HOI, TT = [], dict(loi=None, chi_hai=False)
+KHOA = 'EAA' + 'x' * 60
+def dong(n, ad, chi, camp='c1', nhom='g1', tin=0, mua=0, tien=0):
+    return dict(date_start=ng(n), ad_id=ad, ad_name='qc ' + ad, adset_id=nhom, adset_name='nhom ' + nhom, campaign_id=camp, campaign_name={'c1': '1-MSmile-BD577-An-Mess-CBO-Page2', 'c2': '2-MSmile-BD522-An-Mess-ABO-Page3'}[camp], spend=str(chi), impressions='1000',
+      inline_link_clicks='10', actions=[dict(action_type='onsite_conversion.messaging_conversation_started_7d', value=str(tin)), dict(action_type='omni_purchase', value=str(mua)), dict(action_type='onsite_conversion.purchase', value=str(mua))], action_values=[dict(action_type='omni_purchase', value=str(tien))])
+SO = {'111': [dong(-1, '100000001', 200000, tin=9, mua=1, tien=900000), dong(-1, '100000002', 50000, tin=2), dong(-2, '100000001', 100000)], '222': [dong(-1, '100000003', 300000, 'c2', 'g2', tin=6)]}
+class Gia(BaseHTTPRequestHandler):
+    def log_message(s, *a): pass
+    def do_GET(s):
+        u = urlsplit(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}; HOI.append((u.path, q, s.headers.get('Authorization')))
+        ma, d = 200, {'data': []}
+        tk = u.path.split('/')[1].replace('act_', '')
+        if TT['loi'] and (TT['loi'][2] in u.path): ma, d = TT['loi'][0], {'error': TT['loi'][1]}
+        elif u.path == '/me/adaccounts': d = {'data': [dict(id='act_111', name='TK3 MSmile', account_status=1, currency='VND'), dict(id='act_222', name='TK3 Tường Vi Msmile', account_status=1, currency='VND'), dict(id='act_333', name='TK An Cung', account_status=1, currency='VND'), dict(id='act_444', name='USD Msmile', account_status=1, currency='USD')]}
+        elif u.path.endswith('/insights'):
+            r = json.loads(q['time_range']); ds = [x for x in SO[tk] if r['since'] <= x['date_start'] <= r['until']]
+            if TT['chi_hai'] and r['since'] != r['until']: ma, d = 400, {'error': dict(code=100, error_subcode=1487534, message='Please reduce the amount of data')}
+            elif 'after' not in q and len(ds) > 1: d = {'data': ds[:1], 'paging': dict(cursors=dict(after='A2'), next='http://x/?access_token=lo')}
+            else: d = {'data': ds[1:] if 'after' in q else ds, 'paging': dict(cursors=dict(after='A2'))}
+        elif u.path.endswith('/campaigns'): d = {'data': [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', daily_budget='400000')] if tk == '111' else [dict(id='c2', name='2-MSmile-BD522-An-Mess-ABO-Page3')]}
+        elif u.path.endswith('/adsets'): d = {'data': [dict(id='g1', name='nhom g1', campaign_id='c1', optimization_goal='CONVERSATIONS')] if tk == '111' else [dict(id='g2', name='nhom g2', campaign_id='c2', daily_budget='150000', optimization_goal='CONVERSATIONS')]}
+        elif 'ids' in q:
+            ids = q['ids'].split(',')
+            if '999999999' in ids: ma, d = 400, {'error': dict(code=100, message='Unsupported get request ' + KHOA)}
+            else: d = {i: dict(name='qc cu', account_id='111', campaign=dict(id='c0', name='0-MSmile-BD398-An-Mess-CBO-Page2'), adset=dict(id='g0', name='nhom g0')) for i in ids}
+        b = json.dumps(d).encode(); s.send_response(ma); s.end_headers(); s.wfile.write(b)
+sv = ThreadingHTTPServer(('127.0.0.1', 0), Gia); threading.Thread(target=sv.serve_forever, daemon=True).start()
+os.environ['FACEBOOK_GOC'] = f'http://127.0.0.1:{sv.server_port}'
+from crm import du_an
+du_an.nap_api()
+from da import api_phan_tich as p, ads_that as t
+from crm.nguon import facebook as fb, pancake as pc, cau_hinh, ghi_cau_hinh, lay_khoa
+db = core.db()
+class X:
+    def __init__(s, q=None, body=None, quyen=True): s.db, s.q, s.body, s.user, s.quyen = db, q or {}, body or {}, {'id': None}, quyen
+    def co(s, *k): return s.quyen
+def loi(f):
+    try: f(); return ''
+    except core.Loi as e: return e.msg
+def goi(f, *a, **k):  # API chạy khi đang giữ khóa ghi, như máy chủ thật
+    with core.LOCK:
+        kq = f(X(*a, **k)); db.commit(); return kq
+n = 0
+def don(ngay, qc, tien, tt='Chờ giao', hang='BD577 Xanh L', loai='Bán', kh=None, page='Lụa Đẹp', ma='BD577'):
+    global n; n += 1
+    kh = kh or db.execute("INSERT INTO customers(name,phone,created,updated) VALUES('Khách thử',?,?,?)", (f'09000{n:05d}', ng(ngay), ng(ngay))).lastrowid
+    o = db.execute("INSERT INTO orders(customer_id,subtotal,total,receiver,phone,address,pay,eta,status,created,hang,so_luong,loai,nguon,cu) VALUES(?,?,?,'A','0','x','COD',?,?,?,?,1,?,'pancake',1)", (kh, tien, tien, ng(3), tt, ng(ngay) + 'T09:00:00', hang, loai)).lastrowid
+    if hang: db.execute("INSERT INTO don_dong(order_id,ma,mau_sac,size,so_luong,gia) VALUES(?,?,'','',1,?)", (o, ma, tien))
+    db.execute("INSERT INTO don_pos(order_id,shop,ma,tt_goc,quang_cao,page) VALUES(?,'1',?,0,?,?)", (o, str(o), qc, page)); return kh
+k1 = don(-1, '100000001', 900000); don(-1, '100000001', 600000); don(-1, '100000002', 500000, 'Giao thành công'); don(-1, '100000003', 400000, ma='BD522', page='Page khác')
+don(-1, '100000001', 700000, 'Hủy đơn'); don(-1, '100000001', 700000, 'Hoàn hàng'); don(-1, '100000001', 0, hang=''); don(-1, '', 300000, kh=k1); don(-1, '100000009', 250000); don(-1, '999999999', 100000); don(-1, '100000001', 80000, loai='Đổi')
+don(-40, '', 1000000, kh=k1)
+db.commit()
+ra = {}
+K = {}
+ra['trong'] = goi(p.phan_tich_that)
+ra['ng0'] = goi(t.xem_nguon)['nguon']
+ra['sai'] = [loi(lambda: goi(t.dat_khoa, body=dict(khoa='abc'))), loi(lambda: goi(t.dong_bo, body=dict(phan='fb'))), loi(lambda: goi(t.dong_bo, body=dict(phan='x')))]
+TT['loi'] = (400, dict(code=190, message='expired ' + KHOA), '/me'); ra['het'] = loi(lambda: goi(t.dat_khoa, body=dict(khoa=KHOA))); ra['het_luu'] = lay_khoa('facebook'); TT['loi'] = None
+ra['tk'] = goi(t.dat_khoa, body=dict(khoa=KHOA))['tk']
+t.chay_nen = lambda *a: True  # tự gọi lượt lấy ở dưới cho chắc thứ tự
+ra['usd'] = loi(lambda: goi(t.chon_tk, body=dict(tk=['444', '555'])))
+goi(t.chon_tk, body=dict(tk=['111', '222']))
+ra['lay'] = t.lay_so()
+ch = cau_hinh(db, 'ads_that'); ra['ch'] = [ch['nguon'], ch['dau'] == ng(-29), ch['cuoi'] == NAY, ch['loi']]
+ra['dau_thu'] = all(h[2] == 'Bearer ' + KHOA for h in HOI) and not any(KHOA in json.dumps(h[1]) for h in HOI)
+xem = lambda cap='camp', tu=ng(-1), den=ng(-1), **l: p.tinh(db, tu, den, l, cap, p.THAT)
+g = xem(); ra['goc'] = {k: g[k] for k in ('dt_tong', 'don_tong', 'khac', 'sai_id', 'camp_la', 'doi', 'khach_cu', 'ngan_sach')} | dict(tong=g['tong'], ds=[[d['ten'], d['tk'], d['ma'], d['page'], d['chi'], d['don'], d['dt'], d['bat']] for d in g['ds']], goi=g['ten_goi'], luy=g['luy'][0]['tu'], thieu=g['lang_phi']['thieu_id'])
+ra['nhom'] = [[d['ten'], d['chi'], d['don']] for d in xem('nhom')['ds']]; ra['page'] = [[d['ten'], d['don']] for d in xem('page')['ds']]; ra['loc'] = [xem(tk='TK3 MSmile')['tong']['don'], xem(ma='BD522')['tong']['chi'], xem(uu='Tin nhắn')['tong']['chi']]
+ra['api'] = {k: goi(p.phan_tich_that, dict(tu=ng(-2), den=NAY))[k] for k in ('co_du_lieu', 'that', 'ngay_du')}
+s = goi(t.xem_nguon); ra['nguon'] = [s['nguon'], s['fb']['khoa'], s['fb']['tk'], s['pos']['don'], s['pos']['co_id'], s['pos']['khop']]; ra['giau'] = KHOA not in json.dumps(s) and goi(t.xem_nguon, quyen=False)['fb']['khoa'] == ''
+ra['sheet'] = [db.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('ads_ngay', 'ds_dong', 'ngan_sach_ads')]
+dem = lambda: [tuple(r) for r in db.execute('SELECT ngay,qc_id,chi FROM fb_qc_ngay ORDER BY 1,2')]
+truoc = dem(); t.lay_so(ng(-1), ng(-1)); ra['lai'] = dem() == truoc and len(truoc) == 4
+SO['111'][0]['spend'] = '210000'; SO['111'].pop(1); t.lay_so(ng(-1), ng(-1)); ra['sua'] = [x[1:] for x in dem()]  # Facebook sửa số, mẩu bị bỏ thì mất dòng
+TT['chi_hai'] = True; ra['chia'] = [t.lay_so(ng(-4), NAY), len(dem())]; TT['chi_hai'] = False
+TT['loi'] = (400, dict(code=17, message='limit'), 'act_222'); ra['mot_hong'] = t.lay_so(); TT['loi'] = None
+TT['loi'] = (400, dict(code=190, message=KHOA), 'act_'); ra['khoa_hong'] = t.lay_so(); c = cau_hinh(db, 'ads_that'); ra['dung'] = [bool(c['dung']), t.den_luot(c, 'fb'), KHOA in json.dumps(c), len(dem())]; TT['loi'] = None
+ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=core.bay_gio()), 'fb')]
+t.lay_so(ng(-50), ng(-45)); ra['lui'] = cau_hinh(db, 'ads_that')['dau'] == ng(-50) and json.loads([h for h in HOI if h[0].endswith('/insights')][-1][1]['time_range'])['until'] >= ng(-30)
+goi(t.chon_tk, body=dict(tk=['111'])); ra['bo_tk'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE camp_id='c2'").fetchone()[0], db.execute("SELECT bat FROM fb_camp WHERE id='c2'").fetchone()[0]]
+# Tạm dùng số của POS Cake khi không có khóa Facebook
+goi(t.xoa_khoa); from crm.nguon import luu_khoa
+luu_khoa('pancake', 'k' * 20); ghi_cau_hinh(db, 'pancake', dict(bat=True, shop='1')); db.execute('DELETE FROM fb_qc_ngay'); db.commit()
+class PosGia:
+    def __init__(s, k): pass
+    def doc_het(s, d, tr, start_time, end_time): return [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', status='ACTIVE', ad_account=dict(id='act_111', name='TK3 MSmile', currency='VND'), insights=dict(spend=1000, ad_ids=['100000001', 100000002]))]
+goc_pos, pc.Goi = pc.Goi, PosGia
+ra['pos'] = [t.lay_so(), len(dem()), xem()['tong']['chi'], xem()['tong']['don'], goi(t.xem_nguon)['nguon']]
+pc.Goi = goc_pos
+luu_khoa('facebook', KHOA); t.lay_so(); ra['bo_tam'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE nguon='pos'").fetchone()[0], xem()['tong']['chi']]
+pc.Goi = lambda k: 1 / 0
+print(json.dumps(ra, ensure_ascii=False), flush=True)
+os._exit(0)
+"""
+
+with tempfile.TemporaryDirectory() as tam:
+    r = chay_ma(os.path.join(tam, 'thu.db'), MA)
+    if r.returncode or not r.stdout.strip():
+        print(r.stderr[-3000:])
+        ok('chạy được', False)
+        sys.exit(1)
+    d = json.loads(r.stdout.strip().splitlines()[-1])
+ok('chưa có số thì báo chưa có dữ liệu', d['trong'] == {'co_du_lieu': False} and d['ng0'] == '', d['trong'])
+ok('khóa sai dạng, chưa nối, phần lạ đều báo rõ', all(d['sai']) and len(set(d['sai'])) == 3, d['sai'])
+ok('khóa hết hạn thì không lưu, câu lỗi không lộ khóa', 'hết hạn' in d['het'] and 'xxx' not in d['het'] and d['het_luu'] == '', d['het'])
+ok('gợi ý sẵn tài khoản Msmile tiền Việt', [(t['id'], t['chon']) for t in d['tk']] == [('111', True), ('222', True), ('333', False), ('444', False)], d['tk'])
+ok('tài khoản đô la, tài khoản lạ thì không nhận', bool(d['usd']))
+ok('lần đầu lấy 30 ngày, đủ trang', d['lay'] == '' and d['ch'] == ['fb', True, True, ''], (d['lay'], d['ch']))
+ok('khóa nằm ở đầu thư, không nằm trên đường dẫn', d['dau_thu'])
+g = d['goc']
+ok('chi phí, đơn, doanh thu từ ads', [g['tong'][k] for k in ('chi', 'don', 'dt', 'tin_nhan', 'don_fb', 'dt_fb', 'hien_thi')] == [550000, 5, 2650000, 17, 1, 900000, 3000], g['tong'])
+ok('đơn hủy, hoàn, người mới để lại số không tính', g['don_tong'] == 7 and g['dt_tong'] == 2650000 + 300000 + 100000 + 80000, (g['don_tong'], g['dt_tong']))
+ok('đơn không ID, đơn ID lạ, đơn đổi tách riêng', (g['khac'], g['sai_id'], g['doi'], g['camp_la']) == ({'don': 1, 'dt': 300000}, {'don': 1, 'dt': 100000}, 80000, 1), g)
+ok('khách cũ đặt lại', g['khach_cu'] == 2, g['khach_cu'])
+ok('camp có mã, Page, trạng thái; hai TK 3 không lẫn', sorted(map(tuple, g['ds']), key=str) == sorted([('1-MSmile-BD577-An-Mess-CBO-Page2', 'TK3 MSmile', 'BD577', 'Page 2', 250000, 3, 2000000, True), ('2-MSmile-BD522-An-Mess-ABO-Page3', 'TK3 Tường Vi Msmile', 'BD522', 'Page 3', 300000, 1, 400000, True),
+    ('0-MSmile-BD398-An-Mess-CBO-Page2', 'TK3 MSmile', 'BD577', 'Page 2', 0, 1, 250000, None)], key=str), g['ds'])
+ok('ngân sách CBO và ABO', (g['ngan_sach']['tong'], g['ngan_sach']['camp']) == (550000, 2), g['ngan_sach'])
+ok('tên Page thật đoán từ đơn khớp', g['goi']['page'].get('Page 2') == 'Lụa Đẹp', g['goi'])
+ok('nhóm, Page, bộ lọc', sorted(map(tuple, d['nhom'])) == [('nhom g0', 0, 1), ('nhom g1', 250000, 3), ('nhom g2', 300000, 1)] and d['loc'] == [4, 300000, 550000], (d['nhom'], d['page'], d['loc']))
+ok('API trả đúng dạng', d['api']['co_du_lieu'] and d['api']['that'], d['api'])
+ok('tình trạng nguồn, không lộ khóa', d['nguon'] == ['fb', 'xxxx', ['TK3 MSmile', 'TK3 Tường Vi Msmile'], 8, 6, 5] and d['giau'], d['nguon'])
+ok('không đụng bảng của báo cáo theo Sheet', d['sheet'] == [0, 0, 0], d['sheet'])
+ok('lấy lại không nhân đôi', d['lai'])
+ok('Facebook sửa số thì theo số mới', sorted(map(tuple, d['sua'])) == [('100000001', 100000), ('100000001', 210000), ('100000003', 300000)], d['sua'])
+ok('quá nhiều số thì tự chia nhỏ', d['chia'] == ['', 3], d['chia'])
+ok('một tài khoản hỏng, tài khoản khác vẫn lấy', 'TK3 Tường Vi' in d['mot_hong'] and 'giới hạn' in d['mot_hong'], d['mot_hong'])
+ok('khóa hỏng thì dừng chờ, giữ số cũ, không lưu khóa vào dữ liệu', 'hết hạn' in d['khoa_hong'] and d['dung'] == [True, False, False, 3], (d['khoa_hong'], d['dung']))
+ok('lịch tự lấy', d['moc'] == [True, False, False], d['moc'])
+ok('lấy khoảng cũ thì lấy liền, không hở ngày', d['lui'])
+ok('bỏ tài khoản thì bỏ số', d['bo_tk'] == [0, 0], d['bo_tk'])
+ok('chưa có Facebook: tạm dùng tiền chi của POS Cake', d['pos'] == ['', 30, 1000, 5, 'pos'], d['pos'])
+ok('có Facebook thì bỏ số tạm', d['bo_tam'] == [0, 210000], d['bo_tam'])
+print(f'Đúng {so[0]}, sai {so[1]}')
+sys.exit(bool(so[1]))

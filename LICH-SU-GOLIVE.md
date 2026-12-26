@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.18 (đang chạy)** | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
+| **3.19 (đang chạy)** | 26/12/2026 14:44 | Msmile: báo cáo Ads từ POS, Facebook, có nút đồng bộ | gbf8f064f |
+| 3.18 | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
 | 3.17 | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
 | 3.17 | 26/12/2026 12:44 | Bản đồ chiến dịch Msmile, tỷ lệ hoàn trên nhãn bản đồ giao hàng, nút Xuất GIF | g84897ed2 |
 | 3.16 | 26/12/2026 12:35 | Phân tích Ads: ROAS, doanh số, chi phí 3, 5, 7 ngày kèm % tăng giảm; bộ lọc ngày thêm 3 và 5 ngày | gf33ef032 |
@@ -46,6 +47,27 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.19, 26/12/2026 14:44
+
+**Cập nhật**
+- Msmile có thêm báo cáo "Ads từ POS, Facebook" trong nhóm Quảng cáo: đơn lấy từ POS Cake đã đồng bộ, chi phí lấy từ Facebook, ghép với nhau bằng ID quảng cáo. Bộ lọc, bảng, 3-5-7 ngày, lũy kế, lãng phí giống màn Phân tích Ads.
+- Nút Đồng bộ ngay lấy cả hai nguồn; mỗi nguồn có nút lấy riêng, giờ lấy gần nhất, tiến độ và lỗi; có nút lấy lại đúng khoảng ngày đang xem.
+- Nối Facebook ngay trên màn: dán khóa chỉ đọc, chọn tài khoản quảng cáo. Chưa có khóa thì tạm dùng tiền chi theo chiến dịch của POS Cake.
+- Báo cáo Phân tích Ads theo Google Sheet giữ nguyên.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mới thử với Facebook giả và dữ liệu bịa. Chưa chạy với khóa Facebook thật, chưa đối chiếu với Trình quản lý quảng cáo.
+- Số tạm từ POS Cake lấy theo từng ngày, chưa thử với khóa POS Cake thật; số này không có tin nhắn, hiển thị và nhóm quảng cáo.
+- Đơn POS Cake chỉ có ID quảng cáo trong khoảng CRM đã lấy đơn về; đơn cũ hơn không tính được ROAS.
+- Đơn hủy và hoàn được trừ ra nên doanh số có thể thấp hơn báo cáo theo Sheet.
+- Bản quay lại: `/root/truoc-gbf8f064f.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.18, 26/12/2026 14:20
 
