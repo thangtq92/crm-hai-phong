@@ -196,7 +196,10 @@
   const CHO = [['moi', 'Mới nhất trước'], ['lau', 'Đợi phản hồi lâu nhất'], ['doc', 'Đã đọc nhưng chưa trả lời']];
   const KHOANG = () => { const n = homNay(), t = new Date(n + 'T00:00:00').getDay() || 7, d1 = congNgay(n, 1 - t), th = n.slice(0, 8) + '01', cuoi = congNgay(th, -1); return [['Hôm nay', n, n], ['Hôm qua', congNgay(n, -1), congNgay(n, -1)], ['Tuần này', d1, n], ['Tuần trước', congNgay(d1, -7), congNgay(d1, -1)], ['7 ngày trước', congNgay(n, -6), n], ['Tháng này', th, n], ['Tháng trước', cuoi.slice(0, 8) + '01', cuoi], ['30 ngày trước', congNgay(n, -29), n], ['60 ngày trước', congNgay(n, -59), n]]; };
 
-  /* ---------- Màn ---------- */
+  /* ---------- Màn: chiếm cả trang như Pancake, menu CRM ẩn bằng CSS (.trang-tin-nhan), nút Về CRM trả lại đúng màn đang xem dở ---------- */
+  const laChat = h => h.slice(1).split('?')[0] === MAN;
+  let manTruoc = laChat(location.hash) ? '' : location.hash;
+  addEventListener('hashchange', () => { if (!laChat(location.hash)) manTruoc = location.hash; });
   App.page(MAN, {
     ten: 'Tin nhắn khách', tenMenu: 'Tin nhắn', icon: 'chat', nhom: 'Hằng ngày',
     get quyen() { return App.meta?.du_an?.ket_noi?.chat ? [MAN] : []; },
@@ -206,11 +209,12 @@
       let d = await hoi(), mo = null, hop = null, luot = 0, luotX = 0, veLuc = Date.now(), popK = '';
       const nhoURL = () => { const p = Object.fromEntries(Object.entries({ ...S, loc: S.loc === 'het' ? '' : S.loc, moi_trang: '', trang: S.trang > 1 ? S.trang : '', id: dienThoai() ? '' : S.id }).filter(e => e[1])); history.replaceState(null, '', '#' + MAN + (Object.keys(p).length ? '?' + new URLSearchParams(p) : '')); };
       const RAIL = [['het', icon('chat'), 'Tất cả hội thoại'], ['tiem', h_('sao'), 'Khách tiềm năng'], ['nguoi', icon('nguoi'), 'Lọc theo người phụ trách'], ['bl', h_('bl'), 'Lọc bình luận'], ['tin', h_('thu'), 'Lọc tin nhắn'], ['co', icon('goi'), 'Lọc có số điện thoại'], ['khong', h_('khongSo'), 'Lọc chưa có số điện thoại'], ['cho', h_('gio'), 'Lọc chưa trả lời'], ['ngay', icon('lich'), 'Lọc theo khoảng thời gian'], ['qc', h_('loa'), 'Lọc theo quảng cáo']];
-      ve(el, html`<div class="tnk"><div class="dau"><div><h1>Tin nhắn khách</h1></div><div class="nhom-nut"><select data-page aria-label="Page"></select><button type="button" class="nut" data-bao-may></button>${App.co('cd_du_lieu') ? html`<button type="button" class="nut" data-cai>${icon('caidat')}Cài đặt</button>` : ''}</div></div>
+      ve(el, html`<div class="tnk"><div class="dau"><div class="tnk-ve"><button type="button" class="nut" data-ve-crm title="Quay lại CRM" aria-label="Quay lại CRM">${icon('trai')}Về CRM</button><h1>Tin nhắn khách</h1></div><div class="nhom-nut"><select data-page aria-label="Page"></select><button type="button" class="nut" data-bao-may></button>${App.co('cd_du_lieu') ? html`<button type="button" class="nut" data-cai>${icon('caidat')}Cài đặt</button>` : ''}</div></div>
         <div data-nhac></div>
         <div class="tnk-ba"><nav class="tnk-rail" aria-label="Lọc hội thoại">${RAIL.map(([k, i, t]) => html`<button type="button" data-ray="${k}" aria-label="${t}" data-chu-goi="${t}">${i}<b class="so" data-so="${k}" hidden></b></button>`)}</nav>
           <div class="tnk-ds"><div class="tnk-tim"><span class="tnk-o-tim">${icon('tim')}<input type="search" data-tim placeholder="Tìm tên, số, nội dung" aria-label="Tìm hội thoại" value="${S.q}"></span><div class="tnk-o-the" data-o-the></div></div><div data-dang-loc></div><div class="tnk-ds-than" data-ds></div></div>
           <div class="tnk-mot" data-mot></div><div class="tnk-pop" data-pop hidden></div></div></div>`);
+      on(el, 'click', '[data-ve-crm]', () => { location.hash = manTruoc || '#'; });
       const oDs = $('[data-ds]', el), oMot = $('[data-mot]', el), pop = $('[data-pop]', el);
       const dangThe = () => S.the ? S.the.split('\n') : [];
       const batRay = () => ({ het: S.loc === 'het' && !Object.keys(TRONG_LOC).some(k => k !== 'loc' && k !== 'kieu' && S[k]), tiem: S.loc !== 'het', nguoi: !!(S.nguoi || S.toi), bl: S.loai === 'COMMENT', tin: S.loai === 'INBOX' || !!S.tin, co: S.so === '1', khong: S.so === '0', cho: !!S.cho, ngay: !!(S.tu || S.den), qc: !!S.qc });
