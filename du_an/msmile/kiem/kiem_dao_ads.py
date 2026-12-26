@@ -83,7 +83,8 @@ r = k.api_quyet_dinh(X()); cu = k.api_dang_chay(X()); dao = da_.dao(X())
 k.api_da_lam(X(dict(camp='1-tot', tk='TK 1', hanh_dong='tang')))
 k.api_lap(X({})); sau = k.api_quyet_dinh(X())
 db.execute("UPDATE camp_ke_hoach SET sua_luc='2020-01-01T00:00:00'")
-print(json.dumps(dict(trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
+print(json.dumps(dict(du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
   tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
   lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 """
@@ -130,6 +131,11 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('việc mất tiền đứng trước', k['thu'] == sorted(k['thu'], key=['cat', 'tang', 'canh', 'giu', 'cho'].index), k['thu'])
         ok('tiền còn lại = trần trừ đang chạy trừ camp mới', k['tien'][3] == k['tien'][0] - k['tien'][1] - k['tien'][2] and k['sau'][3] == k['sau'][4] - k['sau'][5] - k['sau'][2] and k['sau'][1] == k['sau'][2] and k['sau'][0] > 0 and k['sau'][3] >= 0, (k['tien'], k['sau']))
         ok('số đủ tới hôm qua thì không báo trễ; lập trước lần nạp số thì nhắc lập lại', k['tre'] == 0 and k['lap_cu'] == [False, False, True], (k['tre'], k['lap_cu']))
+        th = c['1-tot']['theo']
+        ok('bốn mốc theo dõi đúng tính tay', [[th[m][x] for x in ('chi', 'dt', 'don')] for m in ('nay', 'qua', 'ba', 'bay')] == [[0, 0, 0], [150000, 1500000, 1], [450000, 4500000, 3], [600000, 6000000, 4]], th)
+        ok('mốc 3 ngày trùng số dùng để khuyên', all(x['theo']['ba']['chi'] == x['chi3'] and x['theo']['ba']['don'] == x['don3'] for x in c.values()))
+        ok('hôm nay chưa nạp số thì nói chưa có, không ra 0', not k['moc']['nay']['co'] and k['moc']['qua']['co'], k['moc'])
+        ok('Tra cứu: Hôm nay, Hôm qua, 3 ngày đúng ngày', k['du'] == k['dung'], (k['du'], k['dung']))
         ok('đánh dấu đã làm còn nguyên', k['lam'] == ['1-tot'], k['lam'])
         ok('chỉ người có quyền lên camp', k['quyen'] == ['ms_camp'], k['quyen'])
 print(f'Đúng {so[0]}, sai {so[1]}')

@@ -461,15 +461,20 @@ def api_quyet_dinh(x):
     chay, ns = _chay_kem_da_lam(db, s), _ngan_sach(db)
     lay = ('camp', 'tk', 'page', 'ma', 'loai', 'tuoi', 'hanh_dong', 'pt', 'nhan_ban', 'hang', 'roas3', 'hoa_von', 'chi3', 'dt3', 'don3', 'hoan',
            'mau_nho', 'hoan_theo_ma', 'chi_homnay', 'don_homnay', 'da_lam', 'da_lam_lenh')
+    qua, moc = cong_ngay(s.nay, -1), {}
+    for k, (tu, den) in dict(nay=(s.nay, s.nay), qua=(qua, qua), ba=(s.tu3, s.den3), bay=ads.khoang(db, '7ngay')).items():
+        moc[k] = dict(tu=tu, den=den, co=tu <= s.cuoi)  # co=False: chưa nạp số tới ngày này
     ds = []
     for r in chay:
+        ng = s.ngay_camp.get((r['camp'], r['tk']), {})
+        theo = {k: {c: v[c] for c in ('chi', 'dt', 'don', 'roas')} for k, v in ((k, _cong(ng, m['tu'], m['den'])) for k, m in moc.items())}
         dat = ns.get((r['camp'], r['tk']))
         goc = dat or r['ngan_sach_tb']
-        ds.append({k: r.get(k) for k in lay} | viec(r, s.co_don_den >= s.nay) | dict(ngan_sach=goc, da_dat=bool(dat), ngan_sach_moi=int(round(goc * (100 + r['pt']) / 100, -4) if r['pt'] > -100 else 0)
+        ds.append({k: r.get(k) for k in lay} | viec(r, s.co_don_den >= s.nay) | dict(theo=theo, ngan_sach=goc, da_dat=bool(dat), ngan_sach_moi=int(round(goc * (100 + r['pt']) / 100, -4) if r['pt'] > -100 else 0)
                                                                                     if r['pt'] else goc))
     ds.sort(key=lambda r: (NHOM_VIEC.index(r['nhom']), r['hanh_dong'] != 'tat', not r['trien_vong'], -(r['chi3'] or 0)))
     nap = db.execute("SELECT max(luc) FROM nap_ads WHERE bang IN('ads','ds') AND so>0").fetchone()[0] or ''
-    return kh | dict(chay=ds, dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
+    return kh | dict(chay=ds, moc=moc, dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
                      tre=max(0, (core.dt.date.fromisoformat(s.nay) - core.dt.date.fromisoformat(s.ngay_du)).days - 1),
                      lap_cu=any(r['tt'] == 'de_xuat' and r['sua_luc'] < nap for r in kh['ds']))
 

@@ -11,7 +11,7 @@ Object.assign(_i, {
   doi(); addEventListener('hashchange', doi, true);
 })();
 (() => {
-  const LOAI = ['CBO', 'ABO', 'Postwin'], MUC_TIEU = 'Tin nhắn mua hàng', NGAN_SACH = 250000, CAO = 12;
+  const LOAI = ['CBO', 'ABO', 'Postwin'], MUC_TIEU = 'Tin nhắn mua hàng', NGAN_SACH = 250000;
   /* [tên, icon, một câu nói rõ nhóm] */
   const NHOM = { cat: ['Tắt, giảm', 'qd_cat', 'Đang mất tiền, làm trước'], tang: ['Tăng ngân sách', 'qd_tang', 'Lãi đều, đủ số để tin, hoàn thấp'], canh: ['Cảnh báo', 'canh', 'Chưa phải tắt, nhưng đừng tăng'], giu: ['Giữ nguyên', 'qd_giu', 'Ổn, không cần làm gì'], cho: ['Chờ thêm số', 'qd_cho', 'Chi còn ít, chưa kết luận'] };
   const CAN = ['cat', 'tang', 'canh'], TT = { de_xuat: ['Chờ duyệt', 'chu-y'], duyet: ['Đã duyệt', 'tot'], da_len: ['Đã lên', 'moi'] };
@@ -31,7 +31,7 @@ Object.assign(_i, {
     const ds = () => d.ds || [], chay = k => d.chay.filter(r => r.nhom === k), choDuyet = () => ds().filter(r => r.tt === 'de_xuat' && !r.du_phong), vuot = () => d.vuot_tran && ds().length > 0;
 
     ve(el, html`<div data-v="nhac"></div><div class="qd-o" data-v="o"></div><section class="khoi qd-tien" data-v="tien"></section>
-      <section class="qd-khoi" id="qd-chay"><div class="qd-dau"><h2>Camp đang chạy</h2><span class="mo" data-v="tien-do"></span><button type="button" class="nut" data-het></button></div><div data-v="chay"></div></section>
+      <section class="qd-khoi" id="qd-chay"><div class="qd-dau"><h2>Camp đang chạy</h2><span class="mo" data-v="tien-do"></span><button type="button" class="nut" data-het></button></div><p class="mo qd-ghi">Bốn cột ngày ghi ROAS: <b class="qd-tot">xanh là có lãi</b>, <b class="qd-do">đỏ là dưới hòa vốn</b>. Lời khuyên dựa trên cột 3 ngày, các cột khác để theo dõi.</p><div data-v="chay"></div></section>
       <section class="qd-khoi" id="qd-moi"><div class="qd-dau"><h2>Lên mới cho ${ngayChu}</h2><input type="date" name="ngay" value="${ngay}" aria-label="Ngày lên camp"><div class="nhom-nut" data-v="nut"></div></div><p class="mo qd-ghi" data-v="ghi"></p><div data-v="moi"></div></section>
       <div data-v="them"></div><div data-v="goi-y"></div>`);
     const vung = k => $(`[data-v="${k}"]`, el);
@@ -58,13 +58,15 @@ Object.assign(_i, {
     };
 
     /* ---------- Camp đang chạy ---------- */
-    const thanh = r => { const hv = r.hoa_von || 0, k = r.roas3 == null ? '' : r.roas3 >= hv ? r.hoan >= 15 && !r.mau_nho ? 'vang' : 'tot' : 'do'; return html`<div class="qd-r ${k}"><b class="so">${rs(r.roas3)}</b><span aria-hidden="true"><i style="width:${Math.min(100, (r.roas3 || 0) / CAO * 100).toFixed(1)}%"></i><em style="left:${Math.min(100, hv / CAO * 100).toFixed(1)}%"></em></span></div><small class="mo">Hòa vốn ${rs(hv)}</small>`; };
+    /* Bốn mốc cạnh nhau để thấy đang lên hay xuống. Lời khuyên chỉ dựa trên cột 3 ngày */
+    const MOC = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['ba', '3 ngày'], ['bay', '7 ngày']];
+    const oMoc = (r, k, ten) => { const x = r.theo[k], hv = r.hoa_von, mau = x.roas == null ? '' : x.chi < 100000 && !x.don ? '' : hv && x.roas < hv ? (k === 'nay' ? '' : 'qd-do') : 'qd-tot'; return html`<td class="phai-chu so qd-moc ${k}" data-nhan="${ten}">${!d.moc[k].co ? html`<span class="mo">Chưa có số</span>` : !x.chi && !x.don ? html`<span class="mo">–</span>` : html`<b class="${mau}">${rs(x.roas)}</b><small class="mo">${so(x.don)} đơn</small><small class="mo">chi ${gon(x.chi)}</small>`}</td>`; };
     const dongChay = r => { const i = d.chay.indexOf(r), daCo = r.nhan_ban && ds().some(x => x.camp_goc === r.camp); return html`<tr class="${r.da_lam ? 'qd-xong' : ''}">
       <td class="dau-the"><button type="button" class="qd-ten" data-camp="${i}" title="${r.camp}">${anhSP(r.ma, 'be')}<span><b>${r.camp}</b><small>${[r.page, r.tk, r.tuoi && `chạy ${r.tuoi} ngày`].filter(Boolean).join(' · ')}</small></span></button></td>
       <td class="qd-lenh ca-dong"><span class="qd-chip qd-${r.nhom}">${icon(r.hanh_dong === 'giam' ? 'qd_giam' : NHOM[r.nhom][1])}${lenh(r)}</span><p>${r.noi}</p>${r.canh.map(t => html`<p class="qd-kem">${icon('canh')}${t}</p>`)}${r.nhan_ban ? html`<p class="qd-kem nb">${icon('chep')}${daCo ? 'Đã có bản nhân ở phần lên mới' : 'Nên nhân bản thêm'}</p>` : ''}</td>
       <td class="phai-chu so qd-ns" data-nhan="Ngân sách ngày">${r.pt ? html`<span class="mo">${fmt.tien(r.ngan_sach)}</span><b class="${r.pt > 0 ? 'qd-tot' : 'qd-do'}">${r.pt <= -100 ? 'Tắt' : fmt.tien(r.ngan_sach_moi)}</b>` : r.ngan_sach ? fmt.tien(r.ngan_sach) : '–'}<small class="mo">${r.da_dat ? 'Đang đặt' : r.ngan_sach ? 'Đang tiêu' : 'Chưa có số'}</small></td>
-      <td data-nhan="ROAS 3 ngày">${thanh(r)}</td><td class="phai-chu so" data-nhan="Chi 3 ngày">${fmt.tien(r.chi3 || 0)}<small class="mo">${so(r.don3 || 0)} đơn</small></td>
-      <td class="phai-chu so" data-nhan="Hoàn"><b class="${mauHoan(r.hoan, r.mau_nho)}">${pt(r.hoan)}</b><small class="mo">${r.hoan == null ? '' : r.mau_nho ? 'Ít đơn' : r.hoan_theo_ma ? 'Theo mã' : 'Của camp'}</small></td>
+      ${MOC.map(([k, t]) => oMoc(r, k, 'ROAS ' + t.toLowerCase()))}
+      <td class="phai-chu so" data-nhan="Hoàn"><b class="${mauHoan(r.hoan, r.mau_nho)}">${pt(r.hoan)}</b><small class="mo">${r.hoan == null ? '' : r.mau_nho ? 'Ít đơn' : r.hoan_theo_ma ? 'Theo mã' : 'Của camp'}</small><small class="mo">Hòa vốn ${rs(r.hoa_von)}</small></td>
       <td class="qd-lam goc-the">${phaiLam(r) || r.da_lam ? html`<label><input type="checkbox" data-lam="${i}" ${r.da_lam ? 'checked' : ''}>Đã làm</label>` : ''}</td></tr>`; };
     const veChay = () => {
       const can = d.chay.filter(r => CAN.includes(r.nhom)), con = d.chay.length - can.length, hien = het || !can.length ? d.chay : can, lam = d.chay.filter(phaiLam), b = $('[data-het]', el), tot = d.chay.filter(r => r.trien_vong).length;
@@ -72,7 +74,7 @@ Object.assign(_i, {
       b.hidden = !con || !can.length; b.textContent = het ? 'Chỉ xem camp cần quyết' : `Xem thêm ${con} camp giữ nguyên, chờ số${tot ? ` (${tot} đang tốt)` : ''}`;
       const h = document.createElement('div'); h.className = 'bang the qd-bang'; vung('chay').replaceChildren(h);
       if (!hien.length) return ve(h, trong('Không có camp nào đang chạy', 'Lập đề xuất ở phần lên mới bên dưới.'));
-      App.chiaTrang(h, hien, tr => { let cu = ''; return html`<table><thead><tr><th>Chiến dịch</th><th>Nên làm và vì sao</th><th class="phai-chu">Ngân sách ngày</th><th>ROAS 3 ngày</th><th class="phai-chu">Chi 3 ngày</th><th class="phai-chu">Hoàn</th><th>Trên Facebook</th></tr></thead><tbody>${tr.map(r => { const dau = cu !== r.nhom; cu = r.nhom; return html`${dau ? html`<tr class="qd-nhom qd-${r.nhom}"><td colspan="7"><div>${icon(NHOM[r.nhom][1])}<b>${NHOM[r.nhom][0]}</b>${dem(chay(r.nhom).length)}<span>${NHOM[r.nhom][2]}</span></div></td></tr>` : ''}${dongChay(r)}`; })}</tbody></table>`; }, 20);
+      App.chiaTrang(h, hien, tr => { let cu = ''; return html`<table><thead><tr><th>Chiến dịch</th><th>Nên làm và vì sao</th><th class="phai-chu">Ngân sách</th>${MOC.map(([k, t]) => html`<th class="phai-chu qd-moc ${k}" title="ROAS, ${ky.chu(d.moc[k].tu, d.moc[k].den)}">${t}</th>`)}<th class="phai-chu" title="Hòa vốn là ROAS cần đạt để không lỗ, đã tính hoàn">Hoàn, hòa vốn</th><th>Trên Facebook</th></tr></thead><tbody>${tr.map(r => { const dau = cu !== r.nhom; cu = r.nhom; return html`${dau ? html`<tr class="qd-nhom qd-${r.nhom}"><td colspan="9"><div>${icon(NHOM[r.nhom][1])}<b>${NHOM[r.nhom][0]}</b>${dem(chay(r.nhom).length)}<span>${NHOM[r.nhom][2]}</span></div></td></tr>` : ''}${dongChay(r)}`; })}</tbody></table>`; }, 20);
     };
 
     /* ---------- Lên mới ---------- */
