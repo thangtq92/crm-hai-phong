@@ -1,0 +1,21 @@
+{
+  "ten": "Hướng dẫn CRM Hải Phong",
+  "cau_dau": "Bạn đang cần giải quyết việc gì?",
+  "tom": "Hướng dẫn dùng CRM theo việc kinh doanh: giữ khách mới, chốt đơn, giao hàng, kéo khách cũ quay lại, đọc số và quản lý đội ngũ.",
+  "chan": "Tên khách, số điện thoại và số tiền trong các bài đều là ví dụ.",
+  "dia_chi": "",
+  "bat_dau": {
+    "sale": ["mot-ngay-voi-crm", "len-don-dung", "khach-khong-nghe-may"],
+    "truong_nhom": ["khach-bi-bo-quen", "chia-khach-cu", "don-dang-o-dau"],
+    "quanly": ["doc-so-moi-sang", "ai-xem-duoc-gi", "do-cham-lai"]
+  },
+  "chuong": [
+    {"ten": "Không để rơi khách mới", "tom": "Từ lúc khách hỏi tới lúc chịu mua.", "bai": ["mot-ngay-voi-crm", "khach-moi-bi-nguoi", "khach-khong-nghe-may", "khach-bi-bo-quen"]},
+    {"ten": "Chốt đơn không sai, không lỗ", "tom": "Lên đơn, giá, giảm giá.", "bai": ["len-don-dung", "khach-xin-giam-gia"]},
+    {"ten": "Giao tới tay, bớt hàng hoàn", "tom": "Theo đơn trên đường và cứu đơn trục trặc.", "bai": ["don-dang-o-dau", "so-hay-hoan", "khach-khieu-nai", "ton-kho-dut-hang"]},
+    {"ten": "Kéo khách cũ quay lại", "tom": "Chăm sau mua, gọi lại khách cũ, đo kết quả.", "bai": ["khach-mua-mot-lan", "chia-khach-cu", "do-cham-lai"]},
+    {"ten": "Nhìn số để ra quyết định", "tom": "Đọc nhanh, hiểu đúng cách tính.", "bai": ["doc-so-moi-sang", "vi-sao-so-khac-nhau", "quang-cao-co-lai-khong"]},
+    {"ten": "Đội ngũ vào nếp", "tom": "Quyền xem, chấm công, đơn từ.", "bai": ["ai-xem-duoc-gi", "cham-cong"]},
+    {"ten": "Riêng Msmile", "tom": "Chỉ có ở bản nội bộ.", "bai": ["msmile-hoan-hang"]}
+  ]
+}
