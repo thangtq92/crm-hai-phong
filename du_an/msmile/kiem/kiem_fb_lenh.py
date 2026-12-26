@@ -22,7 +22,7 @@ KHOA = 'EAA' + 'k' * 60
 LOI_FB = {'cho_30': (400, 613, 4841018), 'bon_lan': (400, 613, 1487632), 'het_han': (400, 190, 0), 'quyen': (403, 200, 0), 'su_co': (500, 2, 0)}
 TEN_CAP = {'camp': 'campaign', 'nhom': 'adset', 'bai': 'ad'}
 _CHUNG = {'id', 'name', 'status', 'effective_status', 'account_id'}
-CO_COT = {'camp': _CHUNG | {'daily_budget', 'lifetime_budget', 'objective', 'source_campaign_id'}, 'nhom': _CHUNG | {'daily_budget', 'lifetime_budget', 'end_time', 'start_time', 'campaign_id', 'promoted_object', 'source_adset_id'},
+CO_COT = {'camp': _CHUNG | {'daily_budget', 'lifetime_budget', 'objective', 'source_campaign_id'}, 'nhom': _CHUNG | {'daily_budget', 'lifetime_budget', 'end_time', 'start_time', 'campaign_id', 'promoted_object', 'source_adset_id', 'destination_type'},
           'bai': _CHUNG | {'adset_id', 'campaign_id', 'source_ad_id', 'creative{id', 'object_story_id', 'effective_object_story_id}'}}  # hỏi trường không có ở loại đó thì Facebook báo lỗi 100
 
 
@@ -37,6 +37,7 @@ class Facebook:
         with self.khoa:
             self.o, self.post, self.get, self.pha, self.so, self.quyen, self.la = {}, [], [], [], 9000, {'ads_read': 'granted', 'ads_management': 'granted'}, []
             self.anh = []  # ảnh mẫu đã bị tải
+            self.kho_tinh = set()  # bài mà cách dựng mẫu nào cũng bị từ chối, chỉ còn sao chép được
             self.thu, self.trang, self.mau_cu = [], {'77777': ['ADVERTISE', 'ANALYZE']}, set()  # thu: lần chỉ kiểm; trang: Page khóa được giao; mau_cu: bài có mẫu Facebook không nhận nữa
         # Camp 10: CBO, 2 nhóm bật, 1 nhóm tắt; 20: ABO 3 nhóm bật, 1 tắt; 30: cùng tài khoản; 40: tài khoản khác; 50: tài khoản chưa mở
         self.camp('10', 'Camp CBO', 300000)
@@ -128,6 +129,8 @@ class Facebook:
             goc = next((v for v in self.o.values() if v['cap'] == 'bai' and (v.get('mau') == c.get('creative_id') or v.get('story') == c.get('object_story_id'))), None)
             if goc and goc['id'] in self.mau_cu and 'creative_id' in c:
                 return dict(code=100, error_subcode=3858504, message='standard enhancements deprecated')
+            if (goc and goc['id'] in self.kho_tinh) or (g.get('destination_type') == 'MESSENGER' and 'object_story_id' in c and c.get('call_to_action') != {'type': 'MESSAGE_PAGE', 'value': {'app_destination': 'MESSENGER'}}):
+                return dict(code=100, error_subcode=1487891, error_user_title='Invalid creative for objective', error_user_msg="The ad's creative is incompatible with the objective of the campaign that the ad belongs to.")
             if 'execution_options' in d:
                 return {'success': True}
             i = self.ma()
@@ -643,6 +646,21 @@ lam_moi(); d = nhan_ban('10', 'Mẫu', ngan_sach=300000)[1]; b_ = F.con('bai', c
 ok('bài mới dùng đúng mẫu của bài gốc, kiểm trước mọi bài', len(b_) == len(F.thu) == 3 and {x['bang'] for x in b_} == {'creative_id'} and all(x['mau'] == F.o[x['source_ad_id']]['mau'] for x in b_), (b_, F.thu))
 lam_moi(); F.mau_cu = {'111'}; d = nhan_ban('10', 'Mẫu cũ', ngan_sach=300000)[1]
 ok('mẫu có gói Facebook đã bỏ thì dựng lại từ chính bài viết đó', viec(d['id'])['tt'] == 'xong' and [x['bang'] for x in F.con('bai', campaign_id=viec(d['id'])['moi_id']) if x['source_ad_id'] == '111'] == ['object_story_id'], viec(d['id']))
+def tin_nhan():
+    for g in F.con('nhom'):
+        g['destination_type'] = 'MESSENGER'
+
+
+lam_moi(); tin_nhan(); F.mau_cu = {'111'}; d = nhan_ban('10', 'Tin nhắn', ngan_sach=300000)[1]; v = viec(d['id'])
+t_ = [json.loads(x['creative']) for p, x in F.post if p.startswith('/act_') and 'call_to_action' in x['creative']]
+ok('nhóm tin nhắn: mẫu gốc bị từ chối thì chạy bài viết kèm nút nhắn tin', v['tt'] == 'xong' and t_ == [{'object_story_id': '77777_111', 'call_to_action': {'type': 'MESSAGE_PAGE', 'value': {'app_destination': 'MESSENGER'}}}], (v, t_))
+lam_moi(); tin_nhan(); F.kho_tinh = {'111'}; d = nhan_ban('10', 'Khó tính', ngan_sach=300000)[1]; v = viec(d['id'])
+b_, c_ = F.con('bai', campaign_id=v['moi_id']), json.loads(q('SELECT buoc FROM fb_lenh WHERE id=?', d['id'])[0][0])
+ok('mọi cách dựng mẫu bị từ chối: để Facebook tự sao chép, ghi lại từng cách đã thử', v['tt'] == 'xong' and len(b_) == 3 and [p for p, _ in F.post].count('/111/copies') == 1 and [x['mau'] for x in c_['da_thu']] == ['creative_id', 'object_story_id+call_to_action', 'object_story_id'] and all('1487891' in x['loi'] for x in c_['da_thu']), (v, c_))
+lam_moi(); F.kho_tinh = {'111'}; cat_ = []
+F.pha = [lambda c, p, *a: 'cat' if c == 'POST' and p == '/111/copies' and not cat_ and not cat_.append(1) else None]
+d = nhan_ban('111', 'Bài chép', cap='bai')[1]; v = viec(d['id']); F.pha = []
+ok('sao chép một bài bị cắt mạng giữa chừng: không ra hai bài, đúng tên, để tắt', v['tt'] == 'xong' and [(x['name'], x['status']) for x in moi('bai')] == [('Bài chép', 'PAUSED')], (v, moi('bai')))
 for tr, ten in (({'88': ['ADVERTISE']}, 'không thấy Page'), ({'88': ['ADVERTISE'], '77777': []}, 'chỉ thấy tên Page')):
     lam_moi(); F.trang = tr
     d = nhan_ban('10', 'Page', ngan_sach=300000)[1]; v = viec(d['id']) if isinstance(d, dict) else {}
@@ -685,7 +703,7 @@ ok('không thấy camp thì 404', api('GET', 'cay', dict(camp='Không có'))[0] 
 lam_moi(); g, chan = fb.GoiLenh(KHOA, 10), []
 XAU = [('/10', dict(status='DELETED')), ('/10', dict(status='ARCHIVED')), ('/10', dict(status='')), ('/10', dict(status=None)), ('/10', dict(method='delete')), ('/10', dict(lifetime_budget=1)), ('/10', dict(status='PAUSED', bid_amount=1)), ('/10', dict(access_token='x')), ('/10/copies', dict(status_option='INHERITED_FROM_SOURCE')),
        ('/10/copies', dict(end_time='x')), ('/10/copies/', {}), ('/10/', dict(status='PAUSED')), ('/10?x=1', dict(status='PAUSED')), ('/10\n', dict(status='PAUSED')), ('/act_111', dict(name='x')), ('/act_111/campaigns', dict(name='x')), ('/act_111/adsets', dict(name='x')), ('/act_111/ads', dict(name='x', status='DELETED')),
-       ('/act_111/adcreatives', dict(name='x')), ('/act_111/ads', dict(name='x', creative={'image_hash': 'x'})), ('/act_111/ads', dict(creative={'creative_id': '1'}, execution_options=['synchronous_ad_review'])), ('/me/feed', dict(name='x')), ('/', dict(status='PAUSED')), ('', dict(status='PAUSED')), ('/../10', dict(status='PAUSED')), ('/１０', dict(status='PAUSED')), ('/10/ads', dict(name='x')), ('/10/copies', dict(status='ACTIVE'))]
+       ('/act_111/adcreatives', dict(name='x')), ('/act_111/ads', dict(name='x', creative={'image_hash': 'x'})), ('/act_111/ads', dict(name='x', creative={'object_story_id': '1_2', 'call_to_action': {'type': 'SHOP_NOW', 'value': {'link': 'http://x'}}})), ('/act_111/ads', dict(creative={'creative_id': '1'}, execution_options=['synchronous_ad_review'])), ('/me/feed', dict(name='x')), ('/', dict(status='PAUSED')), ('', dict(status='PAUSED')), ('/../10', dict(status='PAUSED')), ('/１０', dict(status='PAUSED')), ('/10/ads', dict(name='x')), ('/10/copies', dict(status='ACTIVE'))]
 for p, d in XAU:
     try:
         g.post(p, **d); chan.append((p, d))

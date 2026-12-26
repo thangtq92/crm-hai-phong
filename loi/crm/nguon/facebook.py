@@ -237,9 +237,23 @@ class Goi:
 COT_SUA = {'status', 'daily_budget', 'name'}
 COT_CHEP = {'deep_copy', 'status_option', 'rename_options', 'start_time', 'campaign_id', 'adset_id'}
 COT_TAO = {'name', 'adset_id', 'creative', 'status', 'execution_options'}
+NUT_NHAN = {'MESSENGER': 'MESSAGE_PAGE', 'WHATSAPP': 'WHATSAPP_MESSAGE', 'INSTAGRAM_DIRECT': 'INSTAGRAM_MESSAGE'}  # nơi nhận tin của nhóm: loại nút bài viết phải mang theo
 CHI_KIEM = ['validate_only']  # Facebook kiểm như thật, có lỗi thì báo, nhưng không tạo gì
 BAI_KHAC_TRANG = {1885557, 1885029, 1487346}  # bài viết không thuộc Page của quảng cáo, hoặc khóa không thấy được bài đó
 QUYEN_TRANG = ('pages_show_list', 'pages_read_engagement', 'pages_manage_ads')
+
+
+def _mau_duoc(m):
+    if not isinstance(m, dict):
+        return False
+    if set(m) == {'object_story_id', 'call_to_action'}:
+        return any(m['call_to_action'] == nut_nhan(noi) for noi in NUT_NHAN)
+    return set(m) in ({'creative_id'}, {'object_story_id'})
+
+
+def nut_nhan(noi):
+    """Nút nhắn tin cho bài viết có sẵn, theo nơi nhận tin của nhóm. Nhóm không nhận tin nhắn thì None."""
+    return dict(type=NUT_NHAN[noi], value=dict(app_destination=noi)) if noi in NUT_NHAN else None
 
 
 def _duoc(duong, d):
@@ -251,7 +265,7 @@ def _duoc(duong, d):
     else:
         m = re.fullmatch(r'/act_[0-9]+/ads', duong)
         cho, tt = COT_TAO, d.get('status', 'PAUSED')
-        if m and (set(d.get('creative') or {}) not in ({'creative_id'}, {'object_story_id'}) or d.get('execution_options', CHI_KIEM) != CHI_KIEM):
+        if m and (not _mau_duoc(d.get('creative')) or d.get('execution_options', CHI_KIEM) != CHI_KIEM):
             return False
     return bool(m) and set(d) <= cho and tt in ('ACTIVE', 'PAUSED')
 
@@ -279,7 +293,7 @@ def _loi_lenh(ma, than, khoa):
         return kq('Khóa Facebook chưa có quyền sửa quảng cáo này. Khóa cần quyền ads_management và được giao tài khoản với quyền quản lý chiến dịch' + (f'. Facebook báo: {chu}' if chu else ''), loai='quyen')
     if c in (1, 2) or ma >= 500 or not e:
         return kq('Facebook gặp sự cố khi đang nhận lệnh', tam=True, loai='su_co', mo_ho=True)
-    return kq('Facebook không nhận lệnh: ' + (chu or f'mã {c or ma}'))
+    return kq('Facebook không nhận lệnh: ' + (chu or 'không nói lý do') + f' (mã {c or ma}' + (f'/{phu}' if phu else '') + ')')
 
 
 class GoiLenh(Goi):
