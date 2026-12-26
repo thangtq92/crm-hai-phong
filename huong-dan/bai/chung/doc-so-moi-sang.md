@@ -4,8 +4,8 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/crm/doanh_so.py
-tiep: vi-sao-so-khac-nhau, khach-bi-bo-quen
+tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/crm/doanh_so.py
+tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
 
@@ -23,6 +23,8 @@ Ai cần giúp? | Bảng nhân viên
 ## Tiền thế nào
 
 Dashboard mặc định xem hôm nay, so với hôm qua. Buổi sáng số luôn thấp vì ngày chưa hết, nên muốn đánh giá thì xem 7 ngày hoặc cả tháng.
+
+Muốn biết vì sao doanh thu đổi, mở Báo cáo. Mấy câu đọc nhanh ở đầu nói rõ do số đơn hay do tiền mỗi đơn, khách đang kẹt ở bước nào và ai nhiều việc quá hạn. Kỳ có ít đơn thì CRM không kết luận.
 
 ## Bán có tốt không
 

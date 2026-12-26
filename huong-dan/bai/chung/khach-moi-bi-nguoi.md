@@ -37,7 +37,7 @@ Khi khách chưa mua, luôn chọn [[Lý do chưa mua]]. Một khách thì giúp
 
 ## Nhìn cả nhóm khách
 
-Màn Tiến trình xếp khách thành các cột theo bước đang ở. Xếp theo [[Ở cột lâu nhất]] để thấy ai đang đứng yên. Cột nào dồn khách là chỗ đội đang vướng.
+Màn Tiến trình xếp khách thành các cột theo bước đang ở. Xếp theo [[Ở cột lâu nhất]] để thấy ai đang đứng yên. Đầu mỗi cột ghi số khách trễ hẹn, nên làm cột có nhiều khách trễ trước. Cột nào dồn khách là chỗ đội đang vướng.
 
 :::quan-ly
 Sửa mốc ở Cài đặt, mục Quy trình chăm lại. Mốc mới chỉ áp dụng cho lịch tạo từ lúc đó, việc đã giao giữ nguyên.

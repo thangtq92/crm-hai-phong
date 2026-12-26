@@ -33,6 +33,15 @@ Bấm loại đơn, chọn ngày, ghi lý do ngắn gọn rồi gửi. Đơn ch�
 
 Lịch công trong màn Chấm công tô màu từng ngày: đủ công, trễ hoặc thiếu, nghỉ có đơn. Ngày nào báo cần bổ sung thì gửi đơn ngay, đừng để tới cuối tháng.
 
+:::quan-ly
+Màn Bảng công cho quản lý xem cả đội.
+
+- [[Theo ngày]]: ai đang làm, chưa bắt đầu, đi trễ, vắng. Bấm vào từng nhóm để lọc.
+- [[Cả tháng]]: công của từng người so với công chuẩn. Bấm vào một ngày để xem các lần chấm hoặc sửa giờ.
+
+Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay. Cuối tháng xử lý hết đơn chờ và ngày thiếu giờ rồi mới bấm [[Chốt công]]. Chốt xong thì giờ công và đơn từ của tháng đó không đổi được nữa.
+:::
+
 :::do
 Lịch công không còn ngày nào báo thiếu giờ vào hoặc giờ ra.
 :::
