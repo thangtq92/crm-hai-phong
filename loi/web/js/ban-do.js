@@ -27,6 +27,7 @@
         tt, k, DS, tu, den,
         kyTruoc: () => { const c = den < homNay() ? den : homNay(), n = soNgay(tu, c) + 1, a = congNgay(tu, -n), b = congNgay(tu, -1); return giuTruoc[url] ||= api._goi(`${tt ? '/tt/api/ban-do' : '/api/ban_do'}?tu=${a}&den=${b}`).catch(() => { delete giuTruoc[url]; return null; }); },
         doiKy: k1 => k1 !== 'chon' ? di(k1) : hopKy(tu, den, (a, b) => di('chon', a, b)),
+        anhDong: () => window.AnhDong || the('script', { src: `${tt ? '/tt' : GOC}/js/anh-dong.js` }),
         khaiKho: kho => App.modal({
           tieuDe: 'Vị trí kho', rong: 'nho', nut: 'Lưu',
           than: html`<div class="luoi">${o('Tên kho', html`<input name="ten" maxlength="60" value="${kho.khai ? kho.ten : ''}">`)}${o('Vĩ độ, kinh độ', html`<input name="toa_do" inputmode="text" placeholder="21.0285, 105.8542" value="${kho.khai ? `${kho.vd}, ${kho.kd}` : ''}">`)}</div>

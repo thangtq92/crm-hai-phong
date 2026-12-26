@@ -205,7 +205,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: API 401', la.get('/mot/api/soi')[0] == 401 and la.get('/tt/api/nhan-su')[0] == 401)
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
-    kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 3)
+    kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')

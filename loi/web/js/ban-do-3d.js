@@ -183,7 +183,7 @@
     const goc = document.createElement('div'); goc.className = 'bd-san';
     ve(goc, html`<canvas tabindex="0" role="img" aria-label="Bản đồ Việt Nam 3D, thành phố ở mỗi tỉnh lớn nhỏ theo tiền đã giao. Số đầy đủ ở mục Bảng số."></canvas><div data-i="xe" aria-hidden="true"></div><div data-i="nhan"></div>
       <section class="bd-trai" data-i="trai"><div class="bd-noi" data-i="noi"></div><div class="bd-so3" data-i="so3">${Object.entries(LG).map(([k, l]) => html`<button type="button" class="bd-so" data-l="${k}" style="--m:${l.m}"><span>${new An(`<svg class="bd-ic" viewBox="0 0 24 24" aria-hidden="true">${HINH3[k]}</svg>`)}${l.ten}</span><b></b><em></em></button>`)}</div><p class="bd-y" data-i="y" aria-live="polite"></p><div class="bd-canh" data-i="canh"></div><div class="bd-chieu" data-i="chieu" role="group" aria-label="Xếp hạng theo">${Object.entries(CHIEU).map(([k, t]) => html`<button type="button" data-x="${k}">${t[0]}</button>`)}</div><div class="bd-ds" data-i="ds"></div></section>
-      <nav class="bd-phai" data-i="phai"><button type="button" class="bd-v" data-i="tin">Điểm tin</button><button type="button" class="bd-v" data-i="giua" hidden>Về toàn cảnh</button><button type="button" class="bd-v bd-to bd-pz" data-pz=".72" aria-label="Phóng to" title="Phóng to"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" class="bd-v bd-to bd-pz" data-pz="1.39" aria-label="Thu nhỏ" title="Thu nhỏ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>${goc.requestFullscreen ? html`<button type="button" class="bd-v bd-to" data-i="to" aria-label="Toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>` : ''}</nav><p class="bd-meo" aria-hidden="true">Kéo để di chuyển, lăn để phóng, giữ chuột phải kéo để xoay</p>
+      <nav class="bd-phai" data-i="phai"><button type="button" class="bd-v" data-i="tin">Điểm tin</button><button type="button" class="bd-v bd-gif" data-i="gif" title="Tải màn đang xem thành ảnh động 4 giây"><span>Xuất </span>GIF</button><button type="button" class="bd-v" data-i="giua" hidden>Về toàn cảnh</button><button type="button" class="bd-v bd-to bd-pz" data-pz=".72" aria-label="Phóng to" title="Phóng to"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" class="bd-v bd-to bd-pz" data-pz="1.39" aria-label="Thu nhỏ" title="Thu nhỏ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>${goc.requestFullscreen ? html`<button type="button" class="bd-v bd-to" data-i="to" aria-label="Toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>` : ''}</nav><p class="bd-meo" aria-hidden="true">Kéo để di chuyển, lăn để phóng, giữ chuột phải kéo để xoay</p>
       <footer class="bd-duoi" data-i="duoi"><div class="bd-chu" data-i="chu"></div><button type="button" class="bd-chay" data-i="chay"></button><button type="button" class="bd-v bd-nhanh" data-i="nhanh" aria-label="Tốc độ phát">1x</button><div class="bd-truc" data-i="truc" role="slider" tabindex="0" aria-label="Khoảng ngày" aria-valuemin="0"><div data-i="cot"></div><div class="bd-kim" data-i="kim"><span></span></div><div class="bd-mach" data-i="mach"></div></div><button type="button" class="bd-v" data-i="ca">Cả kỳ</button></footer>`);
     const Q = {}; $$('[data-i]', goc).forEach(e => Q[e.dataset.i] = e); const E = $('canvas', goc);
     let CA; try { CA = BanDoCanh(E, G, DIA.topo, THUOC, kh, DIA.doi, BanDoAnh); } catch (x) { console.error(x); } if (!CA) return null;
@@ -197,6 +197,9 @@
     TC.forEach(t => { t.n = tao('div', 'bd-doan', () => [CA.HX[0] + (doc() ? -1.3 : 1.15), t.y || 0, CA.HX[1]], 2e15); t.n.e.style.setProperty('--m', t.m); t.n.canh = 1; });
     CA.DAO.forEach(([t, p]) => tao('div', 'bd-dao', () => [p.reduce((s, q) => s + q[0], 0) / p.length, .2, Math.min(...p.map(q => q[1])) - .45], 1.8e15, t));
     G.forEach(g => { g.n = tao('button', 'bd-t', () => V2(g.w, CA.CAO + (g.y || 0) + (g.cao || 0) * (nv.cao || 1) + .08), 0); g.n.e.onclick = () => bam(g.i); });
+
+    // Dòng thứ hai của nhãn: tỷ lệ hoàn, đang xem tỷ lệ hoàn thì là tiền thu. Chưa đủ đơn thì nói rõ chứ không đưa số dễ hiểu nhầm
+    const phu = x => S.lang === 'hoan' ? `<small>Thu ${tr(x.tien)}</small>` : !(x.giao + x.hoan) ? '' : LG.hoan.du(x) ? `<small class="${cao(x, ty(S.K.c)) ? 'cao' : ''}">Hoàn ${pt(ty(x))}</small>` : '<small>Hoàn: ít đơn</small>';
 
     // Bảng trái
     const so3 = c => { for (const b of Q.so3.children) { const n = b.children[1], t = LG[b.dataset.l].to(c); if (n._h !== t) n.innerHTML = n._h = t; } };
@@ -225,7 +228,7 @@
       for (const b of Q.so3.children) b.setAttribute('aria-pressed', String(b.dataset.l === S.lang)); so3(s); so3Truoc(s);
       const T = G.map(g => K.m[g.i]), mx = Math.max(...T.map(x => l.du(x) ? l.v(x) : 0), 1e-9), mn = S.lang === 'gio' ? Math.min(...T.map(x => l.du(x) ? l.v(x) : 1e9)) : 0;
       G.forEach(g => { const x = K.m[g.i], o = l.du(x), f = l.dat && o ? Math.max(0, (l.v(x) - mn) / (mx - mn || 1)) : 0; dich.set(l.dat ? [...l.dat.map(v => v * 1.5), .18 + .72 * f] : [1, .85, .6, 0], g.i * 4);
-        g.n.uu = S.chon >= 0 ? (S.chon === g.i ? 1 : 0) : o ? l.v(x) * (S.lang === 'tien' ? 1 : 1e6) + x.tien / 1e6 + .001 : 0; g.n.dat(`${g.ten}<b>${l.s(x)}</b>`); g.n.e.classList.toggle('c', S.chon === g.i); });
+        g.n.uu = S.chon >= 0 ? (S.chon === g.i ? 1 : 0) : o ? l.v(x) * (S.lang === 'tien' ? 1 : 1e6) + x.tien / 1e6 + .001 : 0; g.n.dat(`${g.ten}<b>${l.s(x)}</b>${phu(x)}`); g.n.e.classList.toggle('c', S.chon === g.i); });
       Q.canh.innerHTML = canhBao().map(x => `<button type="button" class="bd-cb" data-cb="${esc(x.d)}"><i aria-hidden="true">!</i><span>${esc(x.ten)} hoàn ${pt(ty(x.s))}</span></button>`).join(''); const xem = S.xem === 'd' && S.ld >= 0 ? 't' : S.xem; for (const b of Q.chieu.children) { b.setAttribute('aria-pressed', String(b.dataset.x === xem)); b.hidden = b.dataset.x === 'd' && (S.DS.length < 2 || S.ld >= 0); }
       if (S.chon < 0) {
         const hang = G.filter(g => l.du(K.m[g.i])).sort((p, q) => l.v(K.m[q.i]) - l.v(K.m[p.i])); Q.y.innerHTML = yKien(hang); const nhieu = xem === 'd', cho = Math.max(xem === 'h' ? 3 : 2, Math.min(7, Math.floor((H - 122 - Q.trai.offsetTop - Q.ds.offsetTop) / 34))), khac = xem === 't' ? null : nhieu ? [] : nhom(xem).filter(y => l.du(y.s)).sort((p, q) => l.v(q.s) - l.v(p.s)), mk = khac && Math.max(...khac.map(y => l.v(y.s)), 1e-9), da = nhieu ? S.DS.map((x, i) => [x, K.d[i], i]) : [], md = Math.max(...da.map(x => l.v(x[1])), 1e-9);
@@ -330,19 +333,23 @@
       const kq = []; let dat1 = 0; for (const n of [...nhan].sort((p, q) => (q === tro) - (p === tro) || q.uu - p.uu)) { if (!n.W) { n.W = n.e.offsetWidth; n.H = n.e.offsetHeight; } const nut = n.e.tagName === 'BUTTON', v = CA.chieu(n.p()), ben = nut && xa > 40, x0 = v[0] - (n.canh ? (doc() ? n.W : 0) : ben ? -9 : n.W / 2), y0 = v[1] - (n.canh || ben ? n.H / 2 : n.H); // nhìn toàn quốc: nhãn nằm bên phải, phía biển, không che đất nước
         const vuong = (x, y) => x < 4 || x + n.W > W - 4 || y < 2 || da1.some(d => x < d[2] + 3 && x + n.W > d[0] - 3 && y < d[3] && y + n.H > d[1]);
       let x = x0, y = y0; if (ben) { // nhìn toàn quốc: tìm chỗ gần nhất ngoài đất liền, giữ chỗ cũ cho khỏi nhảy
-          const o = c => [v[0] + (c[0] > 0 ? c[0] : c[0] - n.W), y0 + c[1] * n.H], dat2 = c => { const [a, b] = o(c); for (let t = 0; t <= n.W; t += 12) if (CA.tinh(a + t, b + n.H / 2) >= 0) return true; return false; };
+          const o = c => [v[0] + (c[0] > 0 ? c[0] : c[0] - n.W), y0 + c[1] * Math.min(n.H, 21)], dat2 = c => { const [a, b] = o(c); for (let t = 0; t <= n.W; t += 12) if (CA.tinh(a + t, b + n.H * .25) >= 0 || CA.tinh(a + t, b + n.H * .8) >= 0) return true; return false; };
           if ((n === tro || (n.uu > 0 && dat1 < nhieu)) && (!n.cho || (vuong(...o(n.cho)) && !(n.hoan > dem)) || (n.noi !== noi1 && !dangDi))) { n.hoan = dem + 40; n.noi = noi1; const duoc = CHO.filter(c => !vuong(...o(c))); n.cho = duoc.find(c => !dat2(c)) || duoc[0] || CHO[0]; } if (n.cho) [x, y] = o(n.cho);
         }
       const an = (n.canh && (S.chon >= 0 || !S.K.c.giao || !n.h)) || (nut && n !== tro && (!(n.uu > 0) || dat1 >= nhieu)) || v[2] < 1 || vuong(x, y); if (!an) { da1.push([x, y, x + n.W, y + n.H]); dat1 += nut; } if (ben && !an) { const ax = v[0] - x, ay = v[1] - y, ex = Math.max(8, Math.min(n.W - 8, ax)), ey = ay < 0 ? 0 : ay > n.H ? n.H : n.H / 2, qx = ax < 0 ? 0 : ax > n.W ? n.W : ex; n.day = `--ax:${ax.toFixed(1)}px;--ay:${ay.toFixed(1)}px;--l:${Math.hypot(qx - ax, ey - ay).toFixed(1)}px;--g:${Math.atan2(ey - ay, qx - ax).toFixed(3)}rad`; } else if (!ben) n.day = ''; // chấm và đường dẫn về đúng tỉnh
       kq.push([n, an, x, y]); }
       for (const [n, an, x, y] of kq) { if (n.an !== an) { n.an = an; n.e.style.opacity = an ? 0 : 1; n.e.style.pointerEvents = an ? 'none' : ''; if (n.e.tagName === 'BUTTON') n.e.tabIndex = an ? -1 : 0; } n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (n.day !== n.dayCu) { if (!n.dayCu !== !n.day) { n.W = 0; ban2 = true; } n.dayCu = n.day; n.e.classList.toggle('day', !!n.day); (n.day || '').split(';').forEach(q => { const [k, g] = q.split(':'); if (k) n.e.style.setProperty(k, g); }); } }
     }
-    let truoc = 0, cham = 0, veTre = 0, dem = 0, tVe = 0, tAnh = 0, dangVong = false, hen = 0, mat = 0;
+    let truoc = 0, cham = 0, veTre = 0, dem = 0, tVe = 0, tAnh = 0, dangVong = false, hen = 0, mat = 0, xuat = false;
     function vong(t) {
+      if (xuat) { dangVong = false; return; }
       if (!goc.isConnected || !W) { dangVong = false; mat ||= setTimeout(boSan, 60000); return; }
-      requestAnimationFrame(vong); const ranh = !S.phat && t - hoat > 2500; if (ranh && t - tVe < 30) return; tVe = t; // đứng yên thì 30 hình một giây là đủ mượt
-      const thuc = (t - truoc) / 1000, d = Math.min(.06, thuc), e = 1 - Math.exp(-d * 6); truoc = t; dem++; if (!yen) tAnh += d;
-      if (!ranh && dem > 60 && !document.hidden) { cham = cham * .97 + thuc * .03; if (cham > .034 && chat) { chat = 0; co(); } }
+      requestAnimationFrame(vong); const ranh = !S.phat && t - hoat > 2500; if (ranh && t - tVe < 30) return; ve1(t); // đứng yên thì 30 hình một giây là đủ mượt
+    }
+    function ve1(t) { // một khung hình
+      tVe = t; const ranh = !S.phat && t - hoat > 2500;
+      const thuc = (t - truoc) / 1000, d = Math.min(xuat ? .2 : .06, thuc), e = 1 - Math.exp(-d * 6); truoc = t; dem++; if (!yen) tAnh += d;
+      if (!ranh && !xuat && dem > 60 && !document.hidden) { cham = cham * .97 + thuc * .03; if (cham > .034 && chat) { chat = 0; co(); } }
       const v = S.phat ? 16 * S.toc * Math.max(1, S.ND / 90) : yen ? 0 : 3, ho = Math.max(8, v * 1.7); S.kim += v * d;
       if (S.phat) { if (S.kim >= S.b) { S.kim = S.b; dung(); } else { chay.toi(S.kim); S.K = chay.s; if (t - veTre > 450) { veTre = t; hien(); } else so3(S.chon < 0 ? S.K.c : S.K.m[S.chon]); } } else if (S.kim > S.b || S.kim < S.a) S.kim = Math.max(S.a, S.b - 14 * 24); // lúc nghỉ thì chiếu lại hai tuần cuối, đúng cách giao hàng hiện nay
       if (S.kim < tu0 || S.kim > den0) napDon(ho);
@@ -356,7 +363,16 @@
       CA.may(mq); if (dem % 8 === 0) { chonXe(); const g = S.chon >= 0 || md.d < XA() * F * .92; goc.classList.toggle('gan', g); goc.classList.toggle('meo', g && !daXoay); } if (di > 1e-4 || ban || dangDi || dem % (S.phat ? 3 : 15) === 0) { dangDi = di > .02; ban2 = false; datNhan(); ban = ban2; } datXe();
       CA.ve({ t: tAnh, T: S.kim, ch: S.chon, mo: nv.mo, tien: tienV, mau, cao: nv.cao, quang: Math.max(0, (nv.cao - .3) / .7) * (LG[S.lang].dat ? 0 : 1), so: dy / 5, ng: [TC[0].v, TC[0].v + TC[1].v], xd: Math.min(1, (doc() ? 5 : 8) / Math.max(1, S.XEP.length / Math.max(1, S.HET) * ho)), ph: Math.max(.42, Math.min(1.2, mq.d / F / 62)), ho, xa: mq.d * 1.05, dep: chat, gan: Math.max(0, Math.min(1, (mq.d / F - 22) / 26)), nd: S.DS.length > 1 ? 1 : 0 });
     }
-    const batVong = () => { clearTimeout(mat); mat = 0; if (!dangVong && goc.isConnected && W) { dangVong = true; truoc = performance.now(); requestAnimationFrame(vong); } };
+    const batVong = () => { clearTimeout(mat); mat = 0; if (!dangVong && !xuat && goc.isConnected && W) { dangVong = true; truoc = performance.now(); requestAnimationFrame(vong); } };
+    /* Xuất ảnh động: ngừng vòng vẽ, cho cảnh chạy từng bước đều nhau rồi ghép thành GIF, nên máy chậm ảnh vẫn mượt */
+    Q.gif.onclick = async () => {
+      if (xuat) return; thoiTin(); const chu1 = Q.gif.innerHTML; xuat = true; moc = null; re = -1; Q.gif.disabled = true; goc.style.pointerEvents = 'none'; let t = truoc = performance.now();
+      try {
+        await X.anhDong(); const ten = `ban-do-giao-hang-${S.tu}-${S.den}.gif`, b = await AnhDong({ goc, cv: E, ten, giay: 4, hinhGiay: doc() ? 10 : 12.5, rong: doc() ? undefined : Math.min(1280, W), bo: ['.bd-phai', '.bd-meo', '.bd-mach'], ve: ms => ve1(t += ms), tien: (i, n) => { Q.gif.textContent = `${doc() ? '' : 'Đang tạo '}${Math.round(i / n * 100)}%`; } });
+        AnhDong.tai(b, ten); App.toast(`Đã tải ảnh động ${vn(b.size / 1048576, 1)} MB`);
+      } catch (x) { console.error(x); App.toast(x.message || 'Chưa xuất được ảnh động', 'loi'); }
+      finally { xuat = false; Q.gif.innerHTML = chu1; Q.gif.disabled = false; goc.style.pointerEvents = ''; hoat = performance.now(); ban = true; batVong(); }
+    };
     const theo = new ResizeObserver(() => { const w0 = W; Q.kim._w = 0; co(); if (!W) return; batVong(); clearTimeout(hen); hen = setTimeout(() => { hien(); if (!w0) { Object.assign(mq, { d: XA() * 1.35 * F }); Object.assign(mg, mq); toan(); E.style.opacity = 1; } else if (S.chon < 0 && Math.abs(W - w0) > 60) toan(); }, w0 ? 150 : 0); }); theo.observe(goc);
     function boSan() { mat = 0; if (goc.isConnected || SAN?.goc !== goc) return; theo.disconnect(); CA.huy(); SAN = null; } // quá một phút không ai xem
     E.addEventListener('webglcontextlost', e => { e.preventDefault(); if (SAN?.goc !== goc) return; SAN = null; W = 0; theo.disconnect(); if (goc.isConnected) { doiTab('bang'); App.toast('Bản đồ 3D vừa bị máy tắt, đã chuyển sang Bảng số', 'loi'); } });
