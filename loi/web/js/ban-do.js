@@ -13,7 +13,8 @@
   };
   const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error('Chưa tải được bản đồ. Kiểm tra mạng rồi thử lại')); }; document.head.append(e); });
   const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error('Chưa tải được bản đồ. Kiểm tra mạng rồi thử lại')); e.src = u; });
-  const tai = goc => san ||= Promise.all([Promise.all([anh(goc + '/img/ban-do-dat.jpg'), anh(goc + '/img/ban-do-cao.png')]).then(([dat, cao]) => { window.BanDoAnh = { dat, cao }; }), the('link', { rel: 'stylesheet', href: goc + '/css/ban-do.css' }), ...['ban-do-dia', 'ban-do-canh', 'ban-do-3d'].map(t => the('script', { src: `${goc}/js/${t}.js`, async: false }))]).catch(e => { san = null; throw e; });
+  /* giao_dien.py tự thêm đường dẫn dự án vào chữ '/img/<tệp>' trong gói, nên ở đây phải tách '/img' với tên tệp kẻo thành /an-cung/an-cung/img */
+  const tai = goc => san ||= Promise.all([Promise.all([anh(goc + '/img' + '/ban-do-dat.jpg'), anh(goc + '/img' + '/ban-do-cao.png')]).then(([dat, cao]) => { window.BanDoAnh = { dat, cao }; }), the('link', { rel: 'stylesheet', href: goc + '/css/ban-do.css' }), ...['ban-do-dia', 'ban-do-canh', 'ban-do-3d'].map(t => the('script', { src: `${goc}/js/${t}.js`, async: false }))]).catch(e => { san = null; throw e; });
 
   App.page('ban-do', {
     ten: 'Bản đồ giao hàng', icon: 'ban_do',
