@@ -141,6 +141,14 @@ def nghiep_vu(db):
 
     s, r = goi('sale', '/api/khai_thac/goi_hom_nay')
     ok('khai thác chỉ khách của mình', s == 200 and all(k['owner_id'] == 2 for k in r['ds']) and r['ds'])
+    t = r['thong_ke']
+    ok('thống kê đúng khách của sale', t['khach'] == r['tong'] and t['chua_giao'] == 0 and sum(m['khach'] for m in t['thang']) <= r['tong'], t)
+    ok('thống kê: tiền theo size, màu, mã bằng nhau', len({sum(x['tien'] for x in t[k]) for k in ('size', 'mau_sac', 'ma')}) == 1 and t['ma'], t)
+    L = next(x for x in t['size'] if x['ten'] == 'L')
+    s, r = goi('sale', '/api/khai_thac/goi_hom_nay?size=L&ma=BD522&mau_sac=Xanh')
+    ok('bấm size, màu, mã ra đúng số khách ghi trên dòng', s == 200 and 0 < r['tong'] <= L['khach'] and r['thong_ke']['khach'] == r['tong'], r.get('tong'))
+    ok('ba điều kiện phải trên cùng một món', goi('sale', '/api/khai_thac/goi_hom_nay?size=S&ma=BD522')[1]['tong'] == 0)
+    ok('size, khoảng ngày sai thì báo', [goi('sale', '/api/khai_thac/goi_hom_nay?' + d)[0] for d in ('size=ZZ', 'ky_mon=5', 'ky_mon=x')] == [400] * 3)
     s, r = goi('quanly', '/api/khai_thac/hang_moi?ma=BD600')
     ok('màu thích hiện thành chữ', s == 200 and all('[' not in k['mau_thich'] for k in r['ds']))
     s, r = goi('sale', '/api/khai_thac/len_viec', dict(ids=[3, 5], title='Báo hàng mới', due=ng(0)))

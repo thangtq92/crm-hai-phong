@@ -6,7 +6,7 @@ from functools import lru_cache
 from itertools import groupby
 
 from crm import quyen, rules
-from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, one, route, rows
+from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, one, route, rows
 
 from . import gop, hang
 from .gop import HANG_KHACH, NHOM_MUA
@@ -27,7 +27,7 @@ COT_GON = """c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.page,c.size,c
   (SELECT due FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' ORDER BY t.due,t.id LIMIT 1) next_due,
   (SELECT title FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' ORDER BY t.due,t.id LIMIT 1) next_title,
   (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công') so_don"""
-COT_CHAM = 'c.id,c.hang,c.so_don_mua,c.tien_mua,c.mua_cuoi,c.so_hoan,c.xac_minh,c.ma_quan_tam,c.size'  # đọc cho mọi khách nên lấy ít cột
+COT_CHAM = 'c.id,c.hang,c.so_don_mua,c.tien_mua,c.mua_cuoi,c.so_hoan,c.xac_minh,c.ma_quan_tam,c.size,c.owner_id,c.so_doi,c.so_bo'  # đọc cho mọi khách nên lấy ít cột
 COT_THEM = 'c.so_doi,c.canh_bao,c.mau_hay_mua,c.ma_quan_tam'
 # Gọi được: chưa từ chối, không dừng chăm, không vướng đơn đang đi hay khiếu nại, chưa ai liên hệ mấy ngày nay. Tham số: ngày
 GOI_DUOC = """c.dnc=0 AND c.status NOT IN('Sai số','Không nhu cầu','Từ chối liên hệ')
@@ -190,6 +190,79 @@ def _trang(x, ds):
     return trang, ds[(trang - 1) * moi:trang * moi]
 
 
+# ---------- Thống kê nhanh của nhóm khách đang lọc ----------
+KY_MON = (30, 90, 365)  # chỉ xét món mua trong ngần này ngày; bỏ trống = mọi lúc
+CHIEU = ('size', 'mau_sac', 'ma')
+
+
+def _mon(db):
+    """Mọi món đã giao: (khách, ngày, (size, màu, mã), số bộ khách đang giữ, tiền). Nhớ tới khi dữ liệu đổi.
+    Đang giữ = đã trừ món trả, có món đổi về, nên đúng size khách mặc. Tiền không trừ, để cộng lại bằng "Đã mua" của khách."""
+    return nho(db, 'kt_mon', None, lambda: [(r[0], r[1], (r[2], r[3], r[4]), r[5], r[6]) for r in db.execute(
+        f"""SELECT o.customer_id,{NGAY_MUA},d.size,d.mau_sac,d.ma,d.so_luong-d.tra,d.so_luong*d.gia
+            FROM don_dong d JOIN orders o ON o.id=d.order_id WHERE o.status='Giao thành công'""")])
+
+
+def _loc_mon(q):
+    """Điều kiện "khách đang giữ món nào": ((size, màu, mã), từ ngày). Ba điều kiện phải nằm trên cùng một món."""
+    loc = []
+    for k, chuan, ten in zip(CHIEU, (hang.chuan_size, hang.chuan_mau, hang.chuan_ma), ('Size', 'Màu', 'Mã hàng')):
+        loc.append(chuan(q[k]) if q.get(k) else '')
+        if q.get(k) and not loc[-1]:
+            raise Loi(f'{ten} chưa đúng')
+    ky = doc_int(q.get('ky_mon') or 0, 'Khoảng thời gian')
+    if ky and ky not in KY_MON:
+        raise Loi('Khoảng thời gian không hợp lệ')
+    return tuple(loc), cong_ngay(hom_nay(), -ky) if ky else ''
+
+
+def _khop_mon(db, loc, tu):
+    return {cid for cid, ngay, mon, con, _ in _mon(db) if con > 0 and ngay >= tu and all(not v or v == m for v, m in zip(loc, mon))}
+
+
+def _thong_ke(db, ds, loc, tu, nay):
+    """Số gộp của đúng các khách trong ds. Mỗi thẻ size, màu, mã bỏ qua điều kiện của chính nó để còn chỗ so và đổi lựa chọn.
+    12 tháng không theo tu."""
+    ids, co_mon = {c['id'] for c in ds}, set()
+    n = nay.year * 12 + nay.month - 12
+    thang = {f'{t // 12}-{t % 12 + 1:02d}': [0, 0, set()] for t in range(n, n + 12)}
+    gom, o_nhiet = ({}, {}, {}), {}
+
+    def cong(d, khoa, con, tien, cid):
+        g = d.get(khoa) or d.setdefault(khoa, [0, 0, set()])
+        g[0] += con
+        g[1] += tien
+        if con > 0:
+            g[2].add(cid)
+    for cid, ngay, mon, con, tien in _mon(db):
+        if cid not in ids:
+            continue
+        co_mon.add(cid)
+        lech = [i for i in (0, 1, 2) if loc[i] and loc[i] != mon[i]]
+        if not lech and ngay[:7] in thang:
+            cong(thang, ngay[:7], con, tien, cid)
+        if ngay < tu:
+            continue
+        for i in lech if len(lech) == 1 else () if lech else (0, 1, 2):
+            cong(gom[i], mon[i], con, tien, cid)
+        if 2 not in lech and mon[0] and mon[1]:
+            cong(o_nhiet, mon[:2], con, tien, cid)
+
+    def gon(g):
+        return dict(bo=g[0], tien=g[1], khach=len(g[2]))
+    chac = [c for c in ds if c['so_don_mua'] and not c['xac_minh']]  # số đơn, số tiền cũ chưa chắc thì không lấy trung bình
+    mua = [c for c in ds if c['so_don_mua']]
+    don = sum(c['so_don_mua'] for c in chac)
+    return dict(
+        khach=len(ds), chua_giao=sum(c['owner_id'] is None for c in ds), da_mua=len(mua), tien=sum(c['tien_mua'] for c in ds),
+        moi_don=round(sum(c['tien_mua'] for c in chac) / don) if don else None, bo_don=round(sum(c['so_bo'] for c in chac) / don, 2) if don else None,
+        mua_lai=sum(c['so_don_mua'] > 1 for c in mua), hoan_doi=sum(bool(c['so_hoan'] or c['so_doi']) for c in mua),
+        khong_mon=sum(c['id'] not in co_mon for c in mua),
+        **{k: [dict(ten=t, **gon(g)) for t, g in sorted(d.items(), key=lambda x: (-x[1][0], x[0])) if g[0] > 0 or g[1]] for k, d in zip(CHIEU, gom)},
+        nhiet=[dict(size=a, mau_sac=b, **gon(g)) for (a, b), g in o_nhiet.items()],
+        thang=[dict(thang=t, **gon(g)) for t, g in thang.items()])
+
+
 # ---------- API ----------
 @route('GET', '/api/khai_thac/goi_hom_nay', quyen='ms_khai_thac')
 def goi_hom_nay(x):
@@ -203,7 +276,11 @@ def goi_hom_nay(x):
         if x.q.get(k):
             dk += f' AND c.{k}=?'
             ts.append(x.q[k])
+    loc, tu = _loc_mon(x.q)
     ds, dem = _goi_duoc(x, dk, ts), {k: dict(so=0, tien=0) for k in NHOM_MUA}
+    if any(loc):
+        khop = _khop_mon(x.db, loc, tu)
+        ds = [c for c in ds if c['id'] in khop]
     for c in ds:
         c['nhom'] = _nhom(c['mua_cuoi'], nay)
         o = dem.setdefault(c['nhom'], dict(so=0, tien=0))
@@ -211,8 +288,10 @@ def goi_hom_nay(x):
         o['tien'] += c['tien_mua']
     if nhom:
         ds = [c for c in ds if c['nhom'] == nhom]
+    khoa = (*_pham_vi(x)[1], x.co('xem_het'), x.q.get('owner'), nhom, *ts, x.q.get('hang'), loc, tu, nay)  # lật trang thì khỏi tính lại
     trang, hien = _trang(x, _xep(ds, nay))
-    return {'ds': _tra_ve(x.db, hien, nay), 'tong': len(ds), 'trang': trang, 'dem_nhom': dem}
+    return {'ds': _tra_ve(x.db, hien, nay), 'tong': len(ds), 'trang': trang, 'dem_nhom': dem,
+            'thong_ke': nho(x.db, 'kt_tk', khoa, lambda: _thong_ke(x.db, ds, loc, tu, nay))}
 
 
 @route('GET', '/api/khai_thac/hang_moi', quyen='ms_khai_thac')
