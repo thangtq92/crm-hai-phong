@@ -1,5 +1,6 @@
 """API màn Tin nhắn khách: danh sách và bộ lọc, một hội thoại, trả lời, thẻ, ghi chú, đơn soạn sẵn, lời báo, và phần cài đặt nối Pancake, Claude. Khóa không bao giờ được trả ra."""
 import datetime as dt
+import hashlib
 import json
 import re
 import secrets
@@ -158,11 +159,20 @@ def xem(x):
         if not rieng and r['id'] != h['don_id']:  # khách của người khác: thấy là đã có đơn, không thấy nơi ở và số nhận
             r.update(phone='', address='', receiver='', note='')
     p = one(x.db.execute('SELECT ten,the,mau FROM chat_page WHERE id=?', (h['page_id'],)))
-    return {'id': h['id'], 'page': p['ten'] if p else '', 'loai': h['loai'], 'ten': h['ten'], 'sdt': h['sdt'], 'muc': h['muc'], 'diem': h['diem'], 'dau': [ch.DAU[t][0] for t in json.loads(h['dau']) if t in ch.DAU], 'the': json.loads(h['the']), 'the_page': json.loads(p['the']) if p else [], 'tin_mau': json.loads(p['mau']) if p else [],
+    return {'id': h['id'], 'page': p['ten'] if p else '', 'loai': h['loai'], 'ten': h['ten'], 'sdt': h['sdt'], 'muc': h['muc'], 'diem': h['diem'], 'dau': [ch.DAU[t][0] for t in json.loads(h['dau']) if t in ch.DAU], 'the': json.loads(h['the']), 'the_page': json.loads(p['the']) if p else [], 'tin_mau': _tin_mau(p['mau']) if p else [],
             'ghi_chu': json.loads(h['ghi_chu']), 'co_ghi_chu': bool(h['kh_id']), 'gui': bool(p) and cau_hinh(x.db, ch.MA).get('gui') is not False, 'anh': bool(h['psid']), 'don_dem': hoan, 'da_xem': h['da_xem'],
             'qc': h['ad_id'], 'cho_tu': h['cho_tu'], 'khach_luc': h['khach_luc'], 'nguoi': h['nhan'] or h['uid'] or h['owner_id'], 'nhan': h['nhan'], 'mo': bool(h['mo']), 'co_don': bool(h['co_don']), 'don_id': h['don_id'],
             'khach': {'id': h['khach_id'], 'ten': h['khach_ten'], 'tt': h['khach_tt'], 'mo': rieng} if h['khach_id'] else None, 'don': don, 'tin': tin, 'lien_ket': f"https://pancake.vn/{h['page_id']}?c_id={h['id']}",
             'ai': {'luc': a['luc'], 'cu': a['den_luc'] < h['khach_luc'], 'loi': a['loi'], 'model': ai.MODEL.get(a['model'], ('',))[0].split(',')[0], 'kq': kq} if a else None, 'ai_bat': bool(lay_khoa(ai.KHOA)) and _co_ai(x.db), 'nhap': nhap(x.db, h, tin, kq)}
+
+
+def _ma_anh(u):
+    return hashlib.sha1(u.encode()).hexdigest()[:12]
+
+
+def _tin_mau(chu):
+    """Câu trả lời nhanh cho màn: ảnh chỉ gửi mã ngắn, màn hỏi lại máy chủ để lấy ảnh. Bản lưu cũ chỉ có số ảnh, lượt đọc sau thay vào."""
+    return [[r[0], r[1], [_ma_anh(u) for u in r[2]] if isinstance(r[2], list) else [], r[3] if len(r) > 3 else 0] for r in json.loads(chu)]
 
 
 def _co_ai(db):
@@ -267,7 +277,14 @@ def _gui_tin(x, h, than, chu, dinh):
 
 @route('POST', '/api/chat/gui', quyen=QUYEN)
 def gui(x):
-    h, chu = _duoc_gui(x, x.body.get('id')), str(x.body.get('chu') or '').strip()
+    """Một tin chữ, hoặc một cụm ảnh đã đưa lên bằng len_anh. Pancake không nhận chữ và ảnh trong cùng một lệnh."""
+    h, chu, anh = _duoc_gui(x, x.body.get('id')), str(x.body.get('chu') or '').strip(), x.body.get('anh')
+    if anh:
+        if h['loai'] != 'INBOX':
+            raise Loi('Bình luận chỉ gửi được chữ')
+        if chu or not isinstance(anh, list) or len(anh) > 10 or not all(isinstance(a, str) and 0 < len(a) <= 300 for a in anh):
+            raise Loi('Mỗi lần gửi tối đa 10 ảnh, không kèm chữ')
+        return _gui_tin(x, h, {'action': 'reply_inbox', 'content_ids': anh}, '', [['Ảnh', '', '']] * len(anh))
     if not chu:
         raise Loi('Nhập nội dung trước khi gửi')
     if len(chu) > 2000:
@@ -281,16 +298,16 @@ def gui(x):
     return _gui_tin(x, h, than, chu, [])
 
 
-@route('POST', '/api/chat/gui_anh', quyen=QUYEN, raw=True)
-def gui_anh(x):
+@route('POST', '/api/chat/len_anh', quyen=QUYEN, raw=True)
+def len_anh(x):
+    """Đưa một ảnh lên Pancake, chưa gửi cho khách. Trả mã để gửi bằng /api/chat/gui."""
     h, kieu = _duoc_gui(x, x.q.get('id')), ch.kho_anh.loai(x.raw)
     if h['loai'] != 'INBOX':
         raise Loi('Bình luận chỉ gửi được chữ')
     if not kieu or len(x.raw) > 500_000:
         raise Loi('Ảnh chưa đúng loại hoặc quá nặng')
     goi = ch.Goi(h['page_id'])
-    ma = _goi_pc(lambda: goi.len_anh(x.raw, kieu))
-    return _gui_tin(x, h, {'action': 'reply_inbox', 'content_ids': [ma]}, '', [['Ảnh', '', '']])
+    return {'ma': _goi_pc(lambda: goi.len_anh(x.raw, kieu))}
 
 
 @route('POST', '/api/chat/the', quyen=QUYEN)
@@ -339,7 +356,7 @@ def danh_dau_doc(x):
 
 @route('POST', '/api/chat/anh', quyen=QUYEN)
 def anh(x):
-    """Ảnh đại diện khách (hoi) hoặc ảnh trong một tin (tin, i). Dùng POST để không giữ lượt đọc dữ liệu trong lúc chờ mạng."""
+    """Ảnh đại diện khách (hoi), ảnh trong một tin (tin, i) hoặc ảnh của câu trả lời nhanh (hoi, mau). Dùng POST để không giữ lượt đọc dữ liệu trong lúc chờ mạng."""
     if x.body.get('tin'):
         t = one(x.db.execute('SELECT hoi_id,dinh FROM chat_tin WHERE id=?', (chuoi(x.body['tin'], 200),)))
         i, ds = doc_int(x.body.get('i') or 0, 'Ảnh', 0), json.loads(t['dinh']) if t else []
@@ -347,6 +364,9 @@ def anh(x):
             raise Loi('Không tìm thấy ảnh', 404)
         _mot(x, t['hoi_id'])
         u = ds[i][1]
+    elif x.body.get('mau'):
+        p = one(x.db.execute('SELECT mau FROM chat_page WHERE id=?', (_mot(x, x.body.get('hoi'))['page_id'],)))
+        u = next((u for r in json.loads(p['mau'] if p else '[]') if isinstance(r[2], list) for u in r[2] if _ma_anh(u) == x.body['mau']), '')
     else:
         h = _mot(x, x.body.get('hoi'))
         u = ch.anh_khach(h['page_id'], h['psid']) if h['psid'] else ''

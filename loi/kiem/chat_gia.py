@@ -71,7 +71,7 @@ class ChatGia:
         if p.endswith('/tags'):
             return 200, {'success': True, 'tags': self.the.get(pid, [])}
         if p.endswith('/quick_replies'):
-            return 200, {'success': True, 'quick_replies': [{'id': str(i), 'shortcut': k, 'messages': [{'message': c, 'photos': []}]} for i, (k, c) in enumerate(self.mau)]}
+            return 200, {'success': True, 'quick_replies': [{'id': str(i), 'shortcut': k, 'messages': [{'message': c, 'photos': [{'id': a, 'url': self.goc + '/anh/' + a} for a in anh], 'files': []}]} for i, (k, c, *anh) in enumerate(self.mau)]}
         if p.endswith('/messages'):
             ds = sorted(self.tin.get('/'.join(ph[6:-1]), []), key=lambda m: m['inserted_at'])
             da = int(q.get('current_count') or 0)
@@ -93,7 +93,7 @@ class ChatGia:
             return 200, {'success': False, 'message': 'Invalid page_access_token'}
         if p.endswith('/upload_contents'):
             self.ghi.append((p, than))
-            return 200, {'success': True, 'id': 'nd-1', 'attachment_type': 'PHOTO'}
+            return 200, {'success': True, 'id': f"nd-{sum(q.endswith('/upload_contents') for q, _ in self.ghi)}", 'attachment_type': 'PHOTO'}
         b = json.loads(than)
         self.ghi.append((p, b))
         if p.endswith('/notes'):
@@ -105,7 +105,7 @@ class ChatGia:
             if self.gui_hong:
                 return 200, self.gui_hong
             ds = self.tin[c['id']]
-            ds.append({'id': f"{c['id']}-g{len(ds) + 1}", 'conversation_id': c['id'], 'inserted_at': utc(), 'message': b.get('message', ''), 'original_message': b.get('message', ''), 'attachments': [{'type': 'photo', 'url': self.goc + '/anh/gui'}] if b.get('content_ids') else [],
+            ds.append({'id': f"{c['id']}-g{len(ds) + 1}", 'conversation_id': c['id'], 'inserted_at': utc(), 'message': b.get('message', ''), 'original_message': b.get('message', ''), 'attachments': [{'type': 'photo', 'url': self.goc + '/anh/gui'} for _ in b.get('content_ids') or []],
                        'from': {'id': pid, 'name': 'Page', 'is_automated': True}})
             c.update(updated_at=ds[-1]['inserted_at'], snippet=b.get('message', ''), seen=True, last_sent_by={'id': pid})
             return 200, {'success': True, 'id': 'khac-' + ds[-1]['id']}  # mã trả về khác mã trong danh sách, để thử việc không nhân đôi tin

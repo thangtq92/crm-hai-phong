@@ -94,7 +94,7 @@
   const duocGui = d => ghi() && d.gui;
 
   /* ---------- Một hội thoại. Vẽ khung một lần cho mỗi khách, sau đó chỉ thay phần đổi để không mất chữ đang gõ ---------- */
-  const nhapDo = new Map(); let tab = 'tt';
+  const nhapDo = new Map(), nhapAnh = new Map(); let tab = 'tt'; // chữ và ảnh đang soạn dở của từng khách
   const soanAnh = async f => {
     let a; try { a = await createImageBitmap(f); } catch { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); }
     for (const [canh, net] of [[1600, .85], [1280, .8], [1000, .75], [800, .7]]) {
@@ -117,8 +117,8 @@
     const veSoan = () => {
       const s = $('[data-soan]', host);
       if (!duocGui(d)) return ve(s, html`<p class="mo tnk-khong-gui">${ghi() ? 'Quản lý đang tắt trả lời từ CRM.' : 'Tài khoản này chỉ được xem.'} <a href="${d.lien_ket}" target="_blank" rel="noopener noreferrer">Trả lời ở Pancake</a></p>`);
-      ve(s, html`<div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><textarea rows="1" data-chu maxlength="2000" placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${d.page}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
-        <div class="tnk-soan-duoi"><small class="mo" data-han></small><span class="tnk-soan-nut">${d.tin_mau.length ? html`<button type="button" class="nut-icon" data-mau title="Tin mẫu, gõ / để tìm nhanh" aria-label="Tin mẫu">${h_('set')}</button>` : ''}${d.loai === 'INBOX' ? html`<label class="nut-icon" title="Gửi ảnh, hoặc dán ảnh vào ô" aria-label="Gửi ảnh">${h_('anh')}<input type="file" accept="image/*" multiple hidden data-tep></label>` : ''}<button type="button" class="nut chinh be" data-gui>${h_('gui')}Gửi</button></span></div>`);
+      ve(s, html`<div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><div class="tnk-khay" data-khay hidden></div><textarea rows="1" data-chu maxlength="2000" placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${d.page}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
+        <div class="tnk-soan-duoi"><small class="mo" data-han></small><span class="tnk-soan-nut">${d.tin_mau.length ? html`<button type="button" class="nut-icon" data-mau title="Câu trả lời nhanh, gõ / để tìm" aria-label="Câu trả lời nhanh">${h_('set')}</button>` : ''}${d.loai === 'INBOX' ? html`<label class="nut-icon" title="Kèm ảnh, hoặc dán ảnh vào ô" aria-label="Kèm ảnh">${h_('anh')}<input type="file" accept="image/*" multiple hidden data-tep></label>` : ''}<button type="button" class="nut chinh be" data-gui>${h_('gui')}Gửi</button></span></div>`);
       cao();
     };
     const oChu = () => $('[data-chu]', host), cao = () => { const t = oChu(); if (t) { t.style.height = 'auto'; t.style.height = Math.min(150, t.scrollHeight + 2) + 'px'; } };
@@ -144,23 +144,41 @@
     const moi = m => { if (!tat && m.id === id) { d = m; veHet(true); } };
     const taiLai = async () => { const m = await api.get(G + '/xem', { id }); moi(m); };
     const xongViec = () => Promise.all([taiLai(), sau()]);
+    /* Khay ảnh: ảnh của câu trả lời nhanh và ảnh tự chọn nằm chờ ở đây, bấm Gửi mới đi */
+    const khay = () => nhapAnh.get(id) || [];
+    const datKhay = ds => { for (const a of khay()) if (!ds.includes(a) && a.url) URL.revokeObjectURL(a.url); if (ds.length) nhapAnh.set(id, ds); else nhapAnh.delete(id); veKhay(); };
+    const veKhay = () => { const k = $('[data-khay]', host); if (!k) return; const ds = khay(); k.hidden = !ds.length; ve(k, html`${ds.map((a, i) => html`<span class="tnk-kem ${a.loi ? 'loi' : ''}" title="${a.loi || ''}">${a.url ? html`<img src="${a.url}" alt="Ảnh ${i + 1}">` : html`<i>${a.loi ? 'Lỗi' : '...'}</i>`}<button type="button" data-bo-kem="${i}" aria-label="Bỏ ảnh ${i + 1}">×</button></span>`)}`); };
+    const napKem = async (a, lay) => { try { const b = await lay(); a.blob = b.size < 480000 && /jpeg|png/.test(b.type) ? b : await soanAnh(b); a.url = URL.createObjectURL(a.blob); } catch (e) { a.loi = e.message || 'Không tải được ảnh'; } veKhay(); };
+    const themAnh = fs => { const moi_ = fs.map(f => ({ f })); datKhay([...khay(), ...moi_]); moi_.forEach(a => napKem(a, async () => a.f)); };
+    const layMau = async ma => { const r = await fetch(GOC + G + '/anh', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ hoi: id, mau: ma }), ...LAU(30000) }); if (!r.ok) throw new Error('Không tải được ảnh này từ Pancake'); return r.blob(); };
+    const chonMau = async ([, chu, anh, tep]) => {
+      chen(chu.replace(/#\{FULL_?NAME\}/gi, d.ten || 'anh chị'));
+      const ds = d.loai === 'INBOX' ? anh.map(ma => ({ ma })) : []; datKhay([...khay().filter(a => !a.ma), ...ds]);
+      if (anh.length && !ds.length) App.toast('Bình luận chỉ gửi được chữ, ảnh của mẫu này không đi kèm');
+      if (tep) App.toast('Mẫu này có tệp hoặc video, CRM chưa gửi được. Mở Pancake để gửi tệp');
+      const hang = [...ds]; await Promise.all([1, 2, 3, 4].map(async () => { for (let a; (a = hang.shift());) if (khay().includes(a)) await napKem(a, () => layMau(a.ma)); }));
+    };
     const chen = t => { const o = oChu(); if (!o) return; o.value = t; nhapDo.set(id, t); $('[data-pop-mau]', host).hidden = true; $('[data-goi-y]', host).hidden = true; cao(); o.focus(); };
     const gui = async () => {
-      const o = oChu(), t = o.value.trim(); if (!t || cho.length) return;
-      cho = [{ id: 'dang', luc: gioMay(), ben: 'shop', chu: t, dinh: [], dang: true }]; o.value = ''; nhapDo.delete(id); cao(); $('[data-pop-mau]', host).hidden = true; veHet();
-      try { await api.post(G + '/gui', { id, chu: t }, LAU(60000)); cho = []; await xongViec(); }
-      catch (e) { cho = []; if (!tat && !o.value) { o.value = t; nhapDo.set(id, t); cao(); } else nhapDo.set(id, t); veHet(true); App.toast(e.message, 'loi'); }
-    };
-    const guiAnh = async ds => {
-      for (const f of ds) {
-        const tb = App.toast('Đang gửi ảnh...', 'ok', { lau: 40000 });
-        try { const b = await soanAnh(f); await api._goi(`${G}/gui_anh?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: b, ...LAU(90000) }); tb(); App.toast('Đã gửi ảnh'); } catch (e) { tb(); App.toast(e.message, 'loi'); break; }
-      }
-      await api.post(G + '/tai', { id }, LAU(30000)).catch(() => { }); await xongViec().catch(() => { });
+      const o = oChu(), ds = khay(); let t = o.value.trim(), con = ds, daGui = false; if (!t && !ds.length || cho.length) return;
+      if (ds.some(a => a.loi)) return App.toast('Có ảnh bị lỗi trong khay. Bỏ ảnh đó rồi gửi', 'loi');
+      if (ds.some(a => !a.blob)) return App.toast('Ảnh đang tải, chờ một chút rồi gửi');
+      ds.forEach((a, i) => khoAnh.set(`t\ndang\n${i}`, a.url));
+      cho = [{ id: 'dang', luc: gioMay(), ben: 'shop', chu: t, dinh: ds.map(() => ['Ảnh', '', '', true]), dang: true }]; o.value = ''; nhapDo.delete(id); cao(); $('[data-pop-mau]', host).hidden = true; $('[data-khay]', host).hidden = true; veHet();
+      try {
+        /* Đưa hết ảnh lên trước, xong mới gửi chữ rồi tới ảnh: ảnh hỏng thì khách chưa nhận gì, không bị tin nửa chừng */
+        const ma = new Map(), hang = [...ds];
+        await Promise.all([1, 2, 3].map(async () => { for (let a; (a = hang.shift());) ma.set(a, (await api._goi(`${G}/len_anh?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: a.blob, ...LAU(60000) })).ma); }));
+        if (t) { await api.post(G + '/gui', { id, chu: t }, LAU(60000)); t = ''; daGui = true; }
+        while (con.length) { await api.post(G + '/gui', { id, anh: con.slice(0, 10).map(a => ma.get(a)) }, LAU(90000)); con = con.slice(10); daGui = true; }
+      } catch (e) { if (t) { if (!tat && !o.value) { o.value = t; cao(); } nhapDo.set(id, t); } App.toast(daGui ? `Đã gửi một phần, còn ${con.length} ảnh chưa gửi. ${e.message}` : e.message, 'loi'); }
+      cho = []; ds.forEach((a, i) => khoAnh.delete(`t\ndang\n${i}`)); datKhay([...con, ...khay().filter(a => !ds.includes(a))]);
+      if (daGui && ds.length) await api.post(G + '/tai', { id }, LAU(30000)).catch(() => { });
+      if (daGui) await xongViec().catch(() => { }); else veHet(true);
     };
     const veMau = tim => {
-      const p = $('[data-pop-mau]', host), k = boDau(tim), ds = d.tin_mau.filter(([t, c]) => !k || boDau(t).includes(k) || boDau(c).includes(k)).sort((x, y) => boDau(y[0]).startsWith(k) - boDau(x[0]).startsWith(k)).slice(0, 40);
-      p.hidden = false; ve(p, ds.length ? html`${ds.map(([t, c, a]) => html`<button type="button" data-chon-mau="${d.tin_mau.findIndex(x => x[0] === t && x[1] === c)}"><b>/${t}</b><span>${c || 'Mẫu chỉ có ảnh'}${a ? html` <i class="mo">(${a} ảnh, gửi riêng)</i>` : ''}</span></button>`)}` : html`<p class="mo">Không có tin mẫu nào khớp</p>`);
+      const p = $('[data-pop-mau]', host), k = boDau(tim), ds = d.tin_mau.map((m, i) => [...m, i]).filter(([t, c]) => !k || boDau(t).includes(k) || boDau(c).includes(k)).sort((x, y) => boDau(y[0]).startsWith(k) - boDau(x[0]).startsWith(k)).slice(0, 40);
+      p.hidden = false; ve(p, ds.length ? html`${ds.map(([t, c, a, , i]) => html`<button type="button" data-chon-mau="${i}"><b>/${t}</b><span>${c || 'Mẫu chỉ có ảnh'}</span>${a.length ? html`<i class="tnk-so-anh">${h_('anh')}${a.length} ảnh</i>` : ''}</button>`)}` : html`<p class="mo">Không có tin mẫu nào khớp</p>`);
     };
     const NGHE = new AbortController(), nghe = (kieu, sel, fn) => host.addEventListener(kieu, e => { const b = e.target.closest?.(sel); if (b && host.contains(b)) fn(b, e); }, { signal: NGHE.signal });
     nghe('click', '[data-tab]', b => { tab = b.dataset.tab; vet.viec = null; veHet(true); });
@@ -176,9 +194,10 @@
     nghe('click', '[data-gui]', gui);
     nghe('click', '[data-dung-goi-y]', () => chen(d.ai.kq.goi_y));
     nghe('click', '[data-mau]', () => { const p = $('[data-pop-mau]', host); if (p.hidden) veMau(''); else p.hidden = true; });
-    nghe('click', '[data-chon-mau]', b => chen(d.tin_mau[+b.dataset.chonMau][1]));
-    nghe('change', '[data-tep]', i => { const f = [...i.files]; i.value = ''; guiAnh(f); });
-    nghe('paste', '[data-chu]', (_, e) => { const f = [...e.clipboardData?.files || []].filter(x => x.type.startsWith('image/')); if (f.length && d.loai === 'INBOX') { e.preventDefault(); guiAnh(f); } });
+    nghe('click', '[data-chon-mau]', b => chonMau(d.tin_mau[+b.dataset.chonMau]));
+    nghe('click', '[data-bo-kem]', b => datKhay(khay().filter((_, i) => i !== +b.dataset.boKem)));
+    nghe('change', '[data-tep]', i => { const f = [...i.files]; i.value = ''; themAnh(f); });
+    nghe('paste', '[data-chu]', (_, e) => { const f = [...e.clipboardData?.files || []].filter(x => x.type.startsWith('image/')); if (f.length && d.loai === 'INBOX') { e.preventDefault(); themAnh(f); } });
     nghe('input', '[data-chu]', o => { nhapDo.set(id, o.value); cao(); if (o.value.startsWith('/') && d.tin_mau.length) veMau(o.value.slice(1)); else $('[data-pop-mau]', host).hidden = true; const g = $('[data-goi-y]', host); g.hidden = !!o.value || !g.dataset.chu || !d.cho_tu || d.ai?.cu; });
     nghe('keydown', '[data-chu]', (o, e) => {
       const p = $('[data-pop-mau]', host); if (e.isComposing) return;
@@ -186,7 +205,7 @@
       if (e.key === 'Enter' && !e.shiftKey && !dienThoai()) { e.preventDefault(); if (!p.hidden && o.value.startsWith('/')) $('[data-chon-mau]', p)?.click(); else gui(); }
     });
     nghe('keydown', '[data-ghi-chu]', (o, e) => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return; e.preventDefault(); const chu = o.value.trim(); if (chu) App.lam(o, async () => { await api.post(G + '/ghi_chu', { id, chu }, LAU(30000)); o.value = ''; o.blur(); vet.viec = null; await xongViec(); }, 'Đã lưu ghi chú'); });
-    veSoan(); veHet(); setTimeout(xuong);
+    veSoan(); veKhay(); veHet(); setTimeout(xuong);
     return { id, moi, tai: taiLai, get d() { return d; }, tat: () => { tat = true; NGHE.abort(); } };
   };
 

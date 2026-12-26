@@ -147,9 +147,30 @@ def kiem(t):
     g.gui_hong = None
     ok('trả lời bình luận gắn đúng bình luận của khách', ql.post('chat/gui', id='h-bl', chu='Dạ em nhắn riêng ạ')[0] == 200 and g.ghi[-1][1]['action'] == 'reply_comment' and g.ghi[-1][1]['message_id'] == 'h-bl-m1', g.ghi[-1])
     png = g.anh['k-h-nong']
-    st, d = s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=png)
-    ok('gửi ảnh: đưa lên Pancake rồi gửi mã nội dung', st == 200 and png in g.ghi[-2][1] and g.ghi[-1][1].get('content_ids') == ['nd-1'] and 'message' not in g.ghi[-1][1], (d, g.ghi[-1]))
-    ok('tệp không phải ảnh, ảnh quá nặng bị chặn', s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=b'<svg>')[0] == 400 and s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=png + b'0' * 500_000)[0] == 400)
+    n = len(g.ghi)
+    st, d = s1.goi('POST', '/api/chat/len_anh?id=h-nong', raw=png)
+    ok('đưa ảnh lên Pancake, khách chưa nhận gì', st == 200 and d['ma'] == 'nd-1' and len(g.ghi) == n + 1 and png in g.ghi[-1][1], d)
+    ok('gửi cả cụm ảnh trong một tin, không kèm chữ', s1.post('chat/gui', id='h-nong', anh=['nd-1', 'nd-2'])[0] == 200 and len(g.ghi) == n + 2 and g.ghi[-1][1]['content_ids'] == ['nd-1', 'nd-2'] and 'message' not in g.ghi[-1][1] and s1.get('chat/xem', id='h-nong')[1]['tin'][-1]['dinh'][0][0] == 'Ảnh', g.ghi[-1])
+    s1.post('chat/gui', id='h-nong', anh=['nd-3', 'nd-4', 'nd-5'])
+    s1.post('chat/gui', id='h-nong', anh=['nd-6'])
+    s1.post('chat/tai', id='h-nong')
+    r = q("SELECT json_array_length(dinh),ben,ten,tam FROM chat_tin WHERE hoi_id='h-nong' AND dinh<>'[]'")
+    ok('ba cụm ảnh gửi liền nhau đọc lại vẫn đúng tên người gửi, không nhân đôi', sorted(r) == [(1, 'shop', 'sale1', 0), (2, 'shop', 'sale1', 0), (3, 'shop', 'sale1', 0)], r)
+    n = len(g.ghi)
+    ok('ảnh kèm chữ, quá 10 ảnh, mã lạ, bình luận, khách người khác: không gửi', all(r[0] in (400, 404) for r in (s1.post('chat/gui', id='h-nong', anh=['a'], chu='b'), s1.post('chat/gui', id='h-nong', anh=['a'] * 11), s1.post('chat/gui', id='h-nong', anh=[1]), ql.post('chat/gui', id='h-bl', anh=['a']), s2.post('chat/gui', id='h-nong', anh=['a']), s2.goi('POST', '/api/chat/len_anh?id=h-nong', raw=png))) and len(g.ghi) == n, g.ghi[n:])
+    ok('tệp không phải ảnh, ảnh quá nặng bị chặn', s1.goi('POST', '/api/chat/len_anh?id=h-nong', raw=b'<svg>')[0] == 400 and s1.goi('POST', '/api/chat/len_anh?id=h-nong', raw=png + b'0' * 500_000)[0] == 400)
+    # Câu trả lời nhanh kèm ảnh
+    from crm.nguon import pk_chat as ch
+    g.mau, g.anh['m1'] = [('gia', 'Dạ mẫu này 595.000đ', 'm1', 'm2'), ('chao', 'Chào chị')], png
+    goi = object.__new__(ch.Goi)
+    goi.get = lambda duong, **k: g.doc('/public_api/v1/pages/p1' + duong, {'page_access_token': KHOA_PAGE})[1]
+    mau = goi.tin_mau()
+    ok('đọc câu trả lời nhanh giữ đủ ảnh, đúng thứ tự', mau == [['gia', 'Dạ mẫu này 595.000đ', [g.goc + '/anh/m1', g.goc + '/anh/m2'], 0], ['chao', 'Chào chị', [], 0]], mau)
+    q('UPDATE chat_page SET mau=?', json.dumps([*mau, ['cu', 'Bản lưu cũ', 3]]))
+    tm = s1.get('chat/xem', id='h-nong')[1]['tin_mau']
+    ok('màn nhận mã ảnh, bản lưu cũ không làm hỏng màn', [len(m[2]) for m in tm] == [2, 0, 0] and g.goc not in json.dumps(tm), tm)
+    ok('lấy được ảnh của câu trả lời nhanh', s1.post('chat/anh', hoi='h-nong', mau=tm[0][2][0]) [1] == png)
+    ok('mã ảnh lạ, sale khác thì không', s1.post('chat/anh', hoi='h-nong', mau='khong-co')[0] == 404 and s2.post('chat/anh', hoi='h-nong', mau=tm[0][2][0])[0] == 404)
     ok('gắn thẻ', s1.post('chat/the', id='h-nong', the='1', them=True)[0] == 200 and g.ghi[-1][1] == {'action': 'add', 'tag_id': '1'} and lo(the='Đã đặt hàng') == {'h-nong'}, g.ghi[-1])
     ok('bỏ thẻ', s1.post('chat/the', id='h-nong', the='1')[0] == 200 and g.ghi[-1][1]['action'] == 'remove' and lo(the='Đã đặt hàng') == set())
     ok('thẻ lạ bị chặn', s1.post('chat/the', id='h-nong', the='99', them=True)[0] == 404)

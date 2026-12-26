@@ -186,12 +186,14 @@ class Goi:
         return [[t['id'], chuoi(t.get('text'), 40), mau(t.get('color'))] for t in self.get('/tags').get('tags') or [] if isinstance(t, dict) and t.get('id') is not None and t.get('text')][:120]
 
     def tin_mau(self):
+        """[[phím tắt, chữ, [địa chỉ ảnh], số tệp khác]] các câu trả lời nhanh của Page, đúng thứ tự bên Pancake."""
         kq = []
-        for r in (self.get('/quick_replies').get('quick_replies') or [])[:400]:
+        for r in (self.get('/quick_replies').get('quick_replies') or [])[:2000]:
             m = [m for m in r.get('messages') or [] if isinstance(m, dict)] if isinstance(r, dict) else []
             chu = '\n'.join(c for c in (_chu({'message': i.get('message')}) for i in m) if c)
-            if chu or any(i.get('photos') for i in m):
-                kq.append([chuoi(r.get('shortcut'), 60), chu[:3000], sum(len(i.get('photos') or []) for i in m)])
+            anh = [str(p.get('url') or p.get('preview_url') or '')[:1000] for i in m for p in i.get('photos') or [] if isinstance(p, dict)]
+            if chu or any(anh):
+                kq.append([chuoi(r.get('shortcut'), 60), chu[:3000], [u for u in anh if u], sum(len(i.get('files') or []) for i in m)])
         return kq
 
     def post(self, duong, than):
@@ -469,11 +471,16 @@ def tai_tin(goi, hid):
             break
     han = core.cong_ngay(core.hom_nay(), -GIU)
     with pc._ghi() as db:
-        for t in rows(db.execute('SELECT id,luc,ten,chu,dinh FROM chat_tin WHERE hoi_id=? AND tam=1', (hid,))):
+        cu, dung = {r[0]: r[1:] for r in db.execute('SELECT id,ben,ten FROM chat_tin WHERE hoi_id=? AND tam=0', (hid,))}, set()
+        for t in rows(db.execute('SELECT id,luc,ten,chu,dinh FROM chat_tin WHERE hoi_id=? AND tam=1 ORDER BY luc', (hid,))):
             # Tin gửi từ CRM gặp lại trong lượt đọc: nhận bản của Pancake, giữ tên người đã gửi. Quá 15 phút không gặp lại thì bỏ bản tạm
-            that = next((m for m in moi if m['ben'] != 'khach' and (m['id'] == t['id'] or m['chu'] == t['chu'] and bool(m['dinh']) == (t['dinh'] != '[]') and abs((dt.datetime.fromisoformat(m['luc']) - dt.datetime.fromisoformat(t['luc'])).total_seconds()) < 180)), None)
+            # Mỗi bản tạm nhận một tin riêng: gửi hai cụm ảnh liền nhau thì chữ đều trống, phải phân biệt bằng số ảnh và thứ tự
+            so = len(json.loads(t['dinh']))
+            that = min((m for m in moi if m['ben'] != 'khach' and m['id'] not in dung and cu.get(m['id']) != ('shop', t['ten']) and (m['id'] == t['id'] or m['chu'] == t['chu'] and bool(m['dinh']) == (t['dinh'] != '[]') and abs((dt.datetime.fromisoformat(m['luc']) - dt.datetime.fromisoformat(t['luc'])).total_seconds()) < 180)), key=lambda m: (m['id'] != t['id'], abs(len(m['dinh']) - so), m['luc']), default=None)
             if that:
                 that.update(ben='shop', ten=t['ten'])
+                dung.add(that['id'])
+                db.execute("UPDATE chat_tin SET ben='shop',ten=? WHERE id=? AND tam=0", (t['ten'], that['id']))
             if that or t['luc'] < (dt.datetime.now() - dt.timedelta(minutes=15)).isoformat():
                 db.execute('DELETE FROM chat_tin WHERE id=?', (t['id'],))
         db.executemany('INSERT INTO chat_tin(id,hoi_id,luc,ben,ten,chu,dinh) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET chu=excluded.chu, dinh=excluded.dinh WHERE chu<>excluded.chu',
