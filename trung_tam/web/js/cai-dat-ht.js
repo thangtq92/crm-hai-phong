@@ -11,7 +11,8 @@
       const L = await api.get('/tt/api/tb/luat');
       ve(el, html`<section class="khoi tb-hop ch-luat"><h2>Loại thông báo</h2><div class="ch-hang ch-dau"><span>Loại</span><span>Mức</span><span>Bắt buộc</span><span>Bật</span></div>
         ${theoNhom(L.ds).map(([n, ds]) => html`<h3 class="tb-nhom">${n}</h3>${ds.map(i => html`<div class="ch-hang ${i.bat ? '' : 'tat'}" data-l="${i.loai}">${loai({ ...i, mo: 'Tới: ' + i.ai })}${chon('muc', Object.entries(App.TB.MUC), i.muc, { nhan: 'Mức: ' + i.ten })}<span data-nhan="Bắt buộc">${congTac('Bắt buộc: ' + i.ten, i.bat_buoc, i.khoa, 'data-o="bat_buoc"')}</span><span data-nhan="Bật">${congTac('Bật: ' + i.ten, i.bat, i.khoa, 'data-o="bat"')}</span></div>`)}`)}</section>
-        <section class="khoi">${dong('Gộp thông báo giống nhau', 'Nhiều đơn từ tới sát nhau thì hiện một dòng', muc(D, 'gop', 'phút'))}${dong('Giữ thông báo cũ', 'Quá hạn thì tự xóa khỏi danh sách của mỗi người', muc(D, 'giu', 'ngày'))}</section>`);
+        <section class="khoi">${dong('Gộp thông báo giống nhau', 'Nhiều đơn từ tới sát nhau thì hiện một dòng', muc(D, 'gop', 'phút'))}${dong('Giữ thông báo cũ', 'Quá hạn thì tự xóa khỏi danh sách của mỗi người', muc(D, 'giu', 'ngày'))}
+          ${dong('Tóm tắt buổi sáng', 'Quản lý nhận số dự án của mình, Chủ hệ thống nhận mọi dự án. Gửi ngày làm việc', chon('tom_tat', D.chon.tom_tat.map(v => [v, v ? `${v}:00` : 'Tắt']), D.tom_tat, { nhan: 'Tóm tắt buổi sáng' }))}</section>`);
       const luuLuat = async (i, than, tra) => { if (!await App.lam(null, async () => { await api.post('/tt/api/tb/luat', { loai: i.closest('[data-l]').dataset.l, ...than }); return true; }, 'Đã lưu')) tra(); };
       on(el, 'change', '[name=muc]', s => luuLuat(s, { muc: s.value }, () => App.lamMoi()));
       on(el, 'change', '[data-o]', c => { if (c.dataset.o === 'bat') c.closest('.ch-hang').classList.toggle('tat', !c.checked); luuLuat(c, { [c.dataset.o]: c.checked }, () => App.lamMoi()); });

@@ -161,6 +161,7 @@ class PosGia:
     def doc_het(s, d, tr, start_time, end_time): return [dict(id='88001', name='1-MSmile-BD577-An-Mess-CBO-Page2', status='ACTIVE', ad_account=dict(id='act_111', name='TK3 MSmile', currency='VND'), insights=dict(spend=1000, ad_ids=['100000001', 100000002]))]
 goc_pos, pc.Goi = pc.Goi, PosGia
 ra['pos'] = [t.lay_so(), len(dem()), xem()['tong']['chi'], xem()['tong']['don'], goi(t.xem_nguon)['nguon']]; ra['so_fb'] = [xem()['so_fb'], xem()['canh']]
+from da import bao_tin as _bt; _c = _bt.pt.tinh(core.db(), ng(-2), NAY, _bt.pt._loc({}), 'camp', _bt.pt.THAT); ra['bao'] = [_bt._dung_tat(core.db()), [[d['ten'], d['tk']] for d in _c['canh'] if d['bat'] and d['canh']['giu'] and (d['roas_fb'] or 0) < _c['hoa_von']], _c['canh']]
 pc.Goi = goc_pos
 luu_khoa('facebook', KHOA); t.lay_so(); ra['so_fb'].append(xem()['so_fb']); ra['bo_tam'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE nguon='pos'").fetchone()[0], xem()['tong']['chi']]
 pc.Goi = lambda k: 1 / 0
@@ -227,6 +228,7 @@ ok('ảnh mẫu: danh sách sai thì từ chối', all(d['mau_sai']), d['mau_sai
 ok('API trả đúng dạng', d['api']['co_du_lieu'] and d['api']['that'], d['api'])
 ok('tình trạng nguồn, không lộ khóa', d['nguon'] == ['fb', 'xxxx', ['TK3 MSmile', 'TK3 Tường Vi Msmile'], 8, 6, 5] and d['giau'], d['nguon'])
 ok('không đụng bảng của báo cáo theo Sheet', d['sheet'] == [0, 0, 0], d['sheet'])
+ok('chuông: danh sách đừng tắt vội khớp phần cảnh báo của màn Ads', [list(i) for i in d['bao'][0]] == d['bao'][1], d['bao'])
 ok('số tạm của POS không có đơn Facebook: không cảnh báo bừa, có số Facebook thì so lại', d['so_fb'] == [False, [], True], d['so_fb'])
 ok('lấy lại không nhân đôi', d['lai'])
 ok('Facebook sửa số thì theo số mới', sorted(map(tuple, d['sua'])) == [('100000001', 100000), ('100000001', 210000), ('100000003', 300000)], d['sua'])

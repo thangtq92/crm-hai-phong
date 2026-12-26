@@ -211,15 +211,37 @@ class Goi:
         return [{'id': str(u['id']), 'ten': chuoi(u.get('name'), 100)} for u in d.get('users') or d.get('data') or [] if isinstance(u, dict) and u.get('id')]
 
 
-def cac_page(khoa_tk):
-    """[{id, ten, khoa}] các Page tài khoản này quản lý. Khóa tài khoản chỉ dùng cho đúng lệnh này, không lưu."""
-    d = _lay(f"{goc()}/v1/pages?{urlencode({'access_token': khoa_tk})}", 'tk', 25)
+def _ds_page(khoa_tk, **q):
+    d = _lay(f"{goc()}/v1/pages?{urlencode({'access_token': khoa_tk, **q})}", 'tk', 25)
     nhom = d.get('categorized') if isinstance(d.get('categorized'), dict) else d
     ds = nhom.get('activated') or d.get('pages') or []
     if isinstance(ds, dict):
         ds = ds.get('activated') or []
     return [{'id': str(p['id']), 'ten': chuoi(p.get('name') or p.get('username'), 120), 'khoa': str((p.get('settings') or {}).get('page_access_token') or '')}
             for p in ds if isinstance(p, dict) and p.get('id')]
+
+
+def cac_page(khoa_tk):
+    """[{id, ten, khoa}] các Page tài khoản này quản lý. Khóa tài khoản không được lưu. Khóa Page trống khi chưa tạo, hoặc tài khoản không phải quản trị viên."""
+    ds = _ds_page(khoa_tk)
+    if ds and not any(p['khoa'] for p in ds):  # có tài khoản chỉ nhận khóa Page khi hỏi đích danh
+        try:
+            co = {p['id']: p['khoa'] for p in _ds_page(khoa_tk, fields='activated{id,settings{page_access_token}}')}
+        except LoiPancake:
+            co = {}
+        for p in ds:
+            p['khoa'] = co.get(p['id'], '')
+    return ds
+
+
+def tao_khoa(khoa_tk, pid, han=20):
+    """Nhờ Pancake tạo khóa cho một Page. Khóa cũ của Page (nếu có) hết tác dụng, nên chỉ gọi khi người dùng bấm. Trả '' khi Pancake nhận lệnh mà không kèm khóa."""
+    d = _gui(f"{goc()}/v1/pages/{quote(pid, safe='')}/generate_page_access_token?{urlencode({'access_token': khoa_tk})}", 'tk', b'{}', 'application/json', han)
+    for x in (d, d.get('data'), d.get('page'), (d.get('page') or {}).get('settings') if isinstance(d.get('page'), dict) else None):
+        for k in ('page_access_token', 'access_token', 'token'):
+            if isinstance(x, dict) and isinstance(x.get(k), str) and len(x[k]) >= 16 and x[k] != khoa_tk:
+                return x[k]
+    return ''
 
 
 # ---------- Ảnh trong hội thoại ----------

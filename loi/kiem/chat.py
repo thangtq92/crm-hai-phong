@@ -51,8 +51,27 @@ def kiem(t):
     st, d = ql.post('chat/cai/page', id='p1', ten='Page Một', khoa='khoa-sai-0123456789012345')
     ok('khóa sai bị từ chối, không lặp lại khóa', st == 400 and 'khoa-sai' not in json.dumps(d), d)
     ok('khóa tài khoản sai bị từ chối', ql.post('chat/cai/tai_khoan', khoa='khoa-sai-0123456789012345')[0] == 400)
-    st, d = ql.post('chat/cai/tai_khoan', khoa=KHOA_TK)
-    ok('khóa tài khoản lấy được Page có khóa, báo Page thiếu', st == 200 and d == {'co': ['Page Một'], 'thieu': ['Page Hai']}, d)
+    lay = lambda **k: ql.post('chat/cai/tai_khoan', khoa=KHOA_TK, **k)
+    st, d = lay()
+    ok('khóa tài khoản cho danh sách Page để chọn, chưa nối gì, không lộ khóa', st == 200 and [(p['ten'], p['co'], p['da']) for p in d['page']] == [('Page Hai', False, False), ('Page Một', True, False)]
+       and KHOA_PAGE not in json.dumps(d) and not ql.get('chat/cai')[1]['page'] and not any('generate' in p for p in g.goi), d)
+    g.kin = True
+    ok('Pancake giấu khóa thì hỏi đích danh', [p['co'] for p in lay()[1]['page']] == [False, True])
+    g.kin = False
+    ok('chọn Page sai kiểu, rỗng bị từ chối', [lay(chon=c)[0] for c in ([], 'p1', [1])] == [400] * 3)
+    g.page['p-khach'], g.tao_kem = ('Page Khách', ''), False
+    st, d = lay(chon=['p2', 'p-khach', 'la'])
+    ok('Page chưa có khóa thì tạo rồi nối, không đủ quyền thì nói rõ', st == 200 and d['co'] == ['Page Hai'] and [h['ten'] for h in d['hong']] == ['Page Khách'] and 'quản trị viên' in d['hong'][0]['vi'], d)
+    ok('Page không chọn thì không đụng tới', [p['id'] for p in ql.get('chat/cai')[1]['page']] == ['p2'] and sum('generate' in p for p in g.goi) == 2)
+    ql.post('chat/cai/page_doi', id='p2', bo=True)
+    del g.page['p-khach']
+    g.page['p2'], g.tao_kem = ('Page Hai', ''), True
+    ok('lời đáp kèm khóa thì dùng luôn', lay(chon=['p2'])[1]['co'] == ['Page Hai'])
+    ql.post('chat/cai/page_doi', id='p2', bo=True)
+    g.page['p2'] = ('Page Hai', '')
+    truoc = sum('generate' in p for p in g.goi)
+    ok('Page đã có khóa thì nối thẳng, không tạo lại khóa', lay(chon=['p1'])[1] == {'co': ['Page Một'], 'hong': []} and sum('generate' in p for p in g.goi) == truoc)
+    g.goi[:] = [p for p in g.goi if 'generate' not in p]
     st, d = ql.get('chat/cai')
     ok('cài đặt chỉ hiện đuôi khóa', d['page'][0]['khoa'] == KHOA_PAGE[-4:] and KHOA_PAGE not in json.dumps(d) and KHOA_TK not in json.dumps(d), d['page'])
     tep = ''.join(open(os.path.join(r, f), encoding='utf-8', errors='ignore').read() for r, _, fs in os.walk(t.tmp.name) for f in fs if f.endswith(('.json', '.log')))

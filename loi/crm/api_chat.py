@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 import threading
+import time
 
 from . import don_pos
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
@@ -430,19 +431,47 @@ def _them_page(x, pid, ten, khoa):
 
 @route('POST', '/api/chat/cai/tai_khoan', quyen=CAI)
 def lay_page(x):
-    """Dán khóa tài khoản một lần để lấy khóa của mọi Page. Khóa tài khoản không được lưu."""
-    khoa = _doc_khoa(x.body.get('khoa'), 'Pancake')
+    """Dán khóa tài khoản: lần đầu trả danh sách Page để chọn, lần sau kèm `chon` thì nối các Page đó, Page chưa có khóa thì tạo. Khóa tài khoản không được lưu."""
+    khoa, chon = _doc_khoa(x.body.get('khoa'), 'Pancake'), x.body.get('chon')
+    if chon is not None and not (isinstance(chon, list) and 0 < len(chon) <= 200 and all(isinstance(i, str) for i in chon)):
+        raise Loi('Chọn ít nhất một Page')
+    het, hong, lo = time.monotonic() + 45, [], {}
     with ngoai_khoa():
         try:
             ds = ch.cac_page(khoa)
         except pc.LoiPancake as e:
             raise Loi(e.msg)
-    co = [p for p in ds if p['khoa']]
+        if chon is not None:
+            ds = [p for p in ds if p['id'] in set(chon)]
+            for p in ds:
+                if p['khoa']:
+                    continue
+                if time.monotonic() > het:
+                    lo[p['id']] = 'chưa kịp làm, bấm nối lại'
+                    continue
+                try:
+                    p['khoa'] = ch.tao_khoa(khoa, p['id'], 15)
+                    if not p['khoa']:
+                        hong.append(p)
+                except pc.LoiPancake as e:
+                    lo[p['id']] = 'mạng chập chờn, thử lại sau' if e.tam else 'Pancake không cho tạo khóa, tài khoản này cần là quản trị viên của Page'
+            if hong:  # đã tạo nhưng lời đáp không kèm khóa: hỏi lại danh sách
+                try:
+                    co = {p['id']: p['khoa'] for p in ch.cac_page(khoa)}
+                except pc.LoiPancake:
+                    co = {}
+                for p in hong:
+                    p['khoa'] = co.get(p['id'], '')
     if not ds:
         raise Loi('Tài khoản này chưa quản lý Page nào')
-    for p in co:
-        _them_page(x, p['id'], _ten_page(p['ten'], p['id']), p['khoa'])
-    return {'co': [p['ten'] for p in co], 'thieu': [p['ten'] for p in ds if not p['khoa']]}
+    if chon is None:
+        so = {r['page_id']: r['so'] for r in x.db.execute("SELECT d.page_id, COUNT(*) so FROM don_pos d JOIN orders o ON o.id=d.order_id WHERE d.page_id<>'' AND o.created>=? GROUP BY d.page_id", (_lui(days=30),))}
+        da = {r['id'] for r in x.db.execute('SELECT id FROM chat_page')}
+        return {'page': sorted(({'id': p['id'], 'ten': _ten_page(p['ten'], p['id']), 'co': bool(p['khoa']), 'da': p['id'] in da, 'so': so.get(p['id'], 0)} for p in ds), key=lambda p: (-p['so'], p['ten']))}
+    for p in ds:
+        if p['khoa']:
+            _them_page(x, p['id'], _ten_page(p['ten'], p['id']), p['khoa'])
+    return {'co': [p['ten'] for p in ds if p['khoa']], 'hong': [{'ten': _ten_page(p['ten'], p['id']), 'vi': lo.get(p['id'], 'Pancake chưa trả khóa, thử lại sau')} for p in ds if not p['khoa']]}
 
 
 @route('POST', '/api/chat/cai/page_doi', quyen=CAI)

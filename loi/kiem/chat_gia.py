@@ -16,6 +16,7 @@ def utc(phut=0):
 class ChatGia:
     def __init__(self):
         self.page = {'p1': ('Page Một', KHOA_PAGE), 'p2': ('Page Hai', '')}
+        self.kin, self.tao_kem = False, True  # kin: danh sách chỉ kèm khóa khi hỏi đích danh; tao_kem: lệnh tạo khóa trả luôn khóa
         self.hoi, self.tin, self.nguoi = [], {}, [{'id': 'nv-1', 'name': 'sale1'}, {'id': 'nv-2', 'name': 'Người Lạ'}]
         self.the = {'p1': [{'id': 1, 'text': 'Đã đặt hàng', 'color': '#1fa35b'}, {'id': 2, 'text': 'HỦY ĐƠN', 'color': '#b01217'}, {'id': 3, 'text': 'Lần 1', 'color': '#4e63c9'}]}
         self.mau, self.ghi, self.anh, self.gui_hong = [], [], {}, None  # mau: tin mẫu; ghi: (đường, thân) lệnh ghi đã nhận; anh: {mã khách: bytes}; gui_hong: thân trả về khi gửi tin
@@ -60,7 +61,7 @@ class ChatGia:
         if p == '/v1/pages':
             if q.get('access_token') != KHOA_TK:
                 return 200, {'success': False, 'message': 'Invalid access_token ' + str(q.get('access_token'))}
-            return 200, {'success': True, 'categorized': {'activated': [{'id': i, 'name': t, 'settings': {'page_access_token': k} if k else {}} for i, (t, k) in self.page.items()]}}
+            return 200, {'success': True, 'categorized': {'activated': [{'id': i, 'name': t, 'settings': {'page_access_token': k} if k and (not self.kin or 'page_access_token' in q.get('fields', '')) else {}} for i, (t, k) in self.page.items()]}}
         ph = p.split('/')  # /public_api/v?/pages/<id>/...
         pid = ph[4] if len(ph) > 4 else ''
         if self.khoa_hong or pid not in self.page or q.get('page_access_token') != KHOA_PAGE:
@@ -82,6 +83,11 @@ class ChatGia:
 
     def nhan(self, p, q, than):
         ph = p.split('/')
+        if p.endswith('/generate_page_access_token'):
+            if q.get('access_token') != KHOA_TK or ph[3] not in self.page or 'khach' in ph[3]:
+                return 200, {'success': False, 'message': 'No permission'}
+            self.page[ph[3]] = (self.page[ph[3]][0], KHOA_PAGE)
+            return 200, {'success': True, **({'page_access_token': KHOA_PAGE} if self.tao_kem else {})}
         pid = ph[4] if len(ph) > 4 else ''
         if pid not in self.page or q.get('page_access_token') != KHOA_PAGE:
             return 200, {'success': False, 'message': 'Invalid page_access_token'}
