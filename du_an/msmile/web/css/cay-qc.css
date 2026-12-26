@@ -61,3 +61,4 @@ dialog.cq-hop .than { padding: 0; overflow: hidden; }
   .cq.mo-mau .cq-xem { display: block; }
   .cq-lui { display: inline-flex; margin-bottom: 12px; }
 }
+dialog .cq-mau > header { justify-content: flex-start; gap: 10px; }
