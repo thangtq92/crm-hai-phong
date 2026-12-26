@@ -22,6 +22,7 @@ from .api_nap_ads import _ma
 GOC, QUYEN_NOI = '/api/ads/pos_fb', 'cd_du_lieu'
 LUI, DOC_LAI, NGAY_DEM = 30, 3, 28  # lần đầu lấy từng này ngày; mỗi giờ đọc lại 3 ngày; mỗi đêm đọc lại 28 ngày vì Facebook còn sửa số cũ
 CUNG_LUC = 4  # số tài khoản hỏi Facebook cùng lúc; nhiều hơn thì dễ bị Facebook giới hạn, máy chủ cũng ít bộ nhớ
+GAN = 75  # dùng từ chừng này phần trăm lượt Facebook cho phép thì nhắc
 NHIP_FB, NHIP_POS, NHIP_LOI = 3600, 3 * 3600, 900
 UU = {'CONVERSATIONS': 'Tin nhắn', 'MESSAGING_PURCHASE_CONVERSION': 'Mua qua tin nhắn', 'OFFSITE_CONVERSIONS': 'Chuyển đổi', 'LINK_CLICKS': 'Click link', 'POST_ENGAGEMENT': 'Tương tác', 'REACH': 'Tiếp cận', 'THRUPLAY': 'Xem video'}
 
@@ -158,8 +159,47 @@ def _doc_ch():
         return cau_hinh(db, 'ads_that'), cau_hinh(db, pc.NGUON)
 
 
+def _sau(giay):
+    return (dt.datetime.now() + dt.timedelta(seconds=giay)).isoformat(timespec='seconds')
+
+
+def _han_moi(goi, ch, chan=False):
+    """Mức Facebook cho phép sau lượt vừa hỏi, để cất vào cấu hình. chan: vừa bị giới hạn chung."""
+    return dict(luc=bay_gio(), chan=chan, muc={**((ch.get('han') or {}).get('muc') or {}), **goi.muc})
+
+
+def _chung(e):
+    return e.loai == 'gioi_han' and int(e.ma or 0) in fb.CHUNG
+
+
+def xem_han(ch):
+    """Tình trạng giới hạn cho màn hình. tt: chan (đang bị giới hạn chung), mot (vài tài khoản bị), gan (sắp chạm), on, '' (chưa biết).
+    het: lúc lấy lại được, '' nếu Facebook không nói."""
+    h, nay = ch.get('han') or {}, bay_gio()
+    ten, muc = ten_tk(ch.get('tk', [])), {i: m for i, m in (h.get('muc') or {}).items() if m['het'] > nay or m['luc'] > _sau(-3600)}
+    chung, rieng = muc.pop('', dict(pct=0, het='')), {ten[i]: m for i, m in muc.items() if i in ten}
+    pct = max([chung['pct'], *(m['pct'] for m in rieng.values())])
+    bi, gan = ([t for t, m in rieng.items() if f(m)] for f in (lambda m: m['het'] > nay, lambda m: m['pct'] >= GAN))
+    kq = lambda tt, het='', tk=(): dict(tt=tt, pct=pct, het=het if het > nay else '', tk=list(tk), luc=h.get('luc', ''))  # noqa: E731
+    if chung['het'] > nay or (h.get('chan') and h['luc'] > _sau(-NHIP_LOI)):
+        return kq('chan', chung['het'])
+    if bi:
+        return kq('mot', max(rieng[t]['het'] for t in bi), bi)
+    return kq('gan', tk=gan) if pct >= GAN else kq('on' if muc or chung['pct'] else '')
+
+
 def _keo_fb(khoa, ch, tu, den):
-    goi, ten, hong = fb.Goi(khoa), ten_tk(ch['tk']), {}
+    goi = fb.Goi(khoa)
+    try:
+        return _keo_fb_goi(goi, ch, tu, den)
+    except fb.LoiFacebook as e:
+        _ghi_ch(han=_han_moi(goi, ch, _chung(e)))
+        raise
+
+
+def _keo_fb_goi(goi, ch, tu, den):
+    ten, hong = ten_tk(ch['tk']), {}
+    cam = {i: m['het'] for i, m in ((ch.get('han') or {}).get('muc') or {}).items() if m['het'] > bay_gio()}
     truoc, luc_tk = {h['id']: h for h in ch.get('hong', [])}, dict(ch.get('luc_tk', {}))
     CHAY.update(tong=len(ch['tk']) + 1, xong=0, viec='Đang lấy số các tài khoản')
     dung = []  # Facebook đã báo giới hạn: tài khoản chưa hỏi thì thôi, hỏi tiếp chỉ bị khóa lâu hơn
@@ -167,10 +207,12 @@ def _keo_fb(khoa, ch, tu, den):
     def doc(t):
         if dung:
             raise dung[0]
+        if t['id'] in cam:  # Facebook đã hẹn giờ: hỏi sớm chỉ bị khóa lâu hơn
+            raise fb.LoiFacebook('Facebook đang giới hạn số lần đọc. CRM sẽ tự thử lại sau', tam=True, loai='gioi_han', ma='80000')
         try:
             return goi.theo_ngay(t['id'], tu, den), goi.dang_bat(t['id'])
         except fb.LoiFacebook as e:
-            if (e.khoa and 'hết hạn' in e.msg) or (e.tam and 'giới hạn' in e.msg):
+            if (e.khoa and 'hết hạn' in e.msg) or _chung(e):
                 dung.append(e)
             raise
 
@@ -211,7 +253,7 @@ def _keo_fb(khoa, ch, tu, den):
         lien = lien + 1 if t['id'] in hong else 0
     for i, e in hong.items():
         logging.warning('Số quảng cáo: một tài khoản chưa lấy được (%s, mã %s)', e.loai, e.ma)
-    _ghi_ch(luc_tk={t['id']: luc_tk[t['id']] for t in ch['tk'] if t['id'] in luc_tk},
+    _ghi_ch(han=_han_moi(goi, ch, any(_chung(e) for e in hong.values())), luc_tk={t['id']: luc_tk[t['id']] for t in ch['tk'] if t['id'] in luc_tk},
             hong=[dict(id=t['id'], tk=ten[t['id']], loai=hong[t['id']].loai, ma=hong[t['id']].ma, loi=hong[t['id']].msg, lan=truoc.get(t['id'], {}).get('lan', 0) + 1) for t in ch['tk'] if t['id'] in hong])
     CHAY['viec'] = 'Đang ghép đơn với quảng cáo'
     with core.doc() as db:
@@ -223,7 +265,8 @@ def _keo_fb(khoa, ch, tu, den):
         with pc._ghi() as db:
             ghi_id(db, kq, ten)
     if len(hong) == len(ch['tk']):
-        raise fb.LoiFacebook(next(iter(hong.values())).msg)
+        e = next(iter(hong.values()))
+        raise fb.LoiFacebook(e.msg, loai=e.loai, ma=e.ma)
     return '. '.join(f'{ten[i]}: {e.msg}' for i, e in list(hong.items())[:3])
 
 
@@ -312,6 +355,8 @@ def den_luot(ch, ng, nay=None):
         return False
     if not ch.get('kiem_luc'):
         return True
+    if ng == 'fb' and (((ch.get('han') or {}).get('muc') or {}).get('') or {}).get('het', '') > (nay or dt.datetime.now()).isoformat():
+        return False  # Facebook đã hẹn giờ lấy lại
     qua = ((nay or dt.datetime.now()) - dt.datetime.fromisoformat(ch['kiem_luc'])).total_seconds()
     return qua < 0 or qua >= (NHIP_LOI if ch.get('loi') else NHIP_FB if ng == 'fb' else NHIP_POS)
 
@@ -347,7 +392,7 @@ def xem_nguon(x):
     lan = rows(db.execute("SELECT xong,loi FROM nguon_chay WHERE nguon=? AND xong<>'' ORDER BY id DESC LIMIT 1", (pc.NGUON,)))
     d = db.execute(f"""SELECT COUNT(*) don, COALESCE(SUM(qc_id<>''),0) co, COALESCE(SUM(camp<>''),0) khop, COALESCE(MIN(ngay),'') tu FROM {DON} WHERE chot=1""").fetchone()
     return dict(nguon=_nguon(ch, pos), chay=dict(CHAY), noi=x.co(QUYEN_NOI),
-                fb=dict(khoa=khoa[-4:] if khoa and x.co(QUYEN_NOI) else '', co_khoa=bool(khoa), tk=[t['ten'] for t in ch.get('tk', [])], luc=ch.get('luc', ''), loi=ch.get('loi', ''), dau=ch.get('dau', ''), cuoi=ch.get('cuoi', ''),
+                fb=dict(han=xem_han(ch), khoa=khoa[-4:] if khoa and x.co(QUYEN_NOI) else '', co_khoa=bool(khoa), tk=[t['ten'] for t in ch.get('tk', [])], luc=ch.get('luc', ''), loi=ch.get('loi', ''), dau=ch.get('dau', ''), cuoi=ch.get('cuoi', ''),
                         hong=[{**{k: h[k] for k in ('tk', 'loai', 'ma', 'loi', 'lan')}, 'luc': ch.get('luc_tk', {}).get(h['id'], '')} for h in ch.get('hong', []) if ch.get('loi')],
                         thu_lai=(dt.datetime.fromisoformat(ch['kiem_luc']) + dt.timedelta(seconds=NHIP_LOI)).isoformat(timespec='seconds') if ch.get('loi') and ch.get('kiem_luc') and not ch.get('dung') else ''),
                 pos=dict(bat=bool(pos.get('bat')), dang=bool(pc.TRANG_THAI['dang']), luc=lan[0]['xong'] if lan else '', loi=(pos.get('dung') or (lan[0]['loi'] if lan else '')), don=d['don'], co_id=d['co'], khop=d['khop'], tu=d['tu']))
@@ -372,15 +417,26 @@ def dong_bo(x):
     if phan != 'fb' and bat:
         pc.danh_thuc(bool(tu))
         kq.append('pos')
-    if phan != 'pos' and _nguon(ch, pos):
-        if ch.get('dung'):
-            ghi_cau_hinh(x.db, 'ads_that', {**ch, 'dung': ''})
+    ng, han = _nguon(ch, pos), None
+    if phan != 'pos' and ng:
+        han = xem_han(ch)
+        if ng == 'fb' and not CHAY['dang'] and not (han['tt'] == 'chan' and han['het']):  # đã được hẹn giờ thì khỏi hỏi
+            goi = fb.Goi(lay_khoa(fb.NGUON), 6)
+            with ngoai_khoa():
+                chan = goi.hoi_han()
+            ch = cau_hinh(x.db, 'ads_that')
+            ch = {**ch, 'han': _han_moi(goi, ch, chan)}
+            han = xem_han(ch)
+        if han['tt'] == 'chan':
+            ghi_cau_hinh(x.db, 'ads_that', ch)
+            return {'dang_lay': kq, 'han': han}
+        ghi_cau_hinh(x.db, 'ads_that', {**ch, 'dung': ''})
         x.db.commit()
         chay_nen(tu, den)
         kq.append('fb')
     if not kq:
         raise Loi('Chưa nối POS Cake hay Facebook')
-    return {'dang_lay': kq}
+    return {'dang_lay': kq, 'han': han}
 
 
 def _tai_khoan(khoa, doc=False):

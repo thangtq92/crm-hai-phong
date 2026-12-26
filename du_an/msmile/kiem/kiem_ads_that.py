@@ -41,7 +41,7 @@ class Gia(BaseHTTPRequestHandler):
             ids = q['ids'].split(',')
             if '999999999' in ids: ma, d = 400, {'error': dict(code=100, message='Unsupported get request ' + KHOA)}
             else: d = {i: dict(name='qc cu', account_id='111', campaign=dict(id='c0', name='0-MSmile-BD398-An-Mess-CBO-Page2'), adset=dict(id='g0', name='nhom g0')) for i in ids}
-        b = json.dumps(d).encode(); s.send_response(ma); s.end_headers(); s.wfile.write(b)
+        b = json.dumps(d).encode(); s.send_response(ma); [s.send_header(k, json.dumps(v)) for k, v in TT.get('dau', lambda u: {})(u.path).items()]; s.end_headers(); s.wfile.write(b)
 sv = ThreadingHTTPServer(('127.0.0.1', 0), Gia); threading.Thread(target=sv.serve_forever, daemon=True).start()
 os.environ['FACEBOOK_GOC'] = f'http://127.0.0.1:{sv.server_port}'
 from crm import du_an
@@ -103,6 +103,18 @@ TT['loi'] = (500, SC, 'act_222/insights', lambda q: json.loads(q['time_range'])[
 TT['loi'] = (500, SC, 'act_222'); l = [t.lay_so(), t.lay_so()]; s = goi(t.xem_nguon)['fb']; ra['su_co'] = [l[1], [[h[k] for k in ('tk', 'loai', 'ma', 'lan')] for h in s['hong']], bool(s['hong'] and s['hong'][0]['luc']), bool(s['thu_lai']), dem() == a, KHOA in json.dumps(cau_hinh(db, 'ads_that'))]
 LUOT = [0]
 TT['loi'] = (500, SC, 'act_222/campaigns', lambda q: (LUOT.__setitem__(0, LUOT[0] + 1), LUOT[0] <= 3)[1]); ra['thu_lai'] = [t.lay_so(), goi(t.xem_nguon)['fb']['hong'], LUOT[0]]; TT['loi'] = None
+BUC = lambda pct, cho=0: {'X-Business-Use-Case-Usage': {'77': [dict(type='ads_insights', call_count=pct, total_time=3, total_cputime=2, estimated_time_to_regain_access=cho)]}}
+bam = lambda: (HOI.clear(), goi(t.dong_bo, body=dict(phan='fb')))[1]; han = lambda: goi(t.xem_nguon)['fb']['han']
+TT['dau'] = lambda u: {'X-App-Usage': dict(call_count=12, total_time=5, total_cputime=5)}; t.lay_so(); ra['han_on'] = [han()['tt'], han()['pct'], bam()['dang_lay'], [h[0] for h in HOI]]
+TT['dau'] = lambda u: BUC(82) if 'act_111' in u else {}; t.lay_so(); s = bam(); ra['han_gan'] = [s['dang_lay'], s['han']['tt'], s['han']['pct'], s['han']['tk']]
+TT['loi'] = (400, dict(code=80000, error_subcode=2446079, message='limit'), 'act_222'); TT['dau'] = lambda u: BUC(100, 30) if 'act_222' in u else BUC(9); t.lay_so(); s = goi(t.xem_nguon)['fb']; HOI.clear(); t.lay_so()
+ra['han_mot'] = [[h['tk'] for h in s['hong']], s['hong'][0]['loai'], s['han']['tt'], s['han']['tk'], s['han']['het'] > core.bay_gio(), any('act_222' in h[0] for h in HOI), any('act_111' in h[0] for h in HOI), bam()['dang_lay']]
+ghi_ch(han={}); TT['loi'] = (400, dict(code=4, message='limit'), '/me'); TT['dau'] = lambda u: {'X-App-Usage': dict(call_count=100, total_time=5, total_cputime=5)}; s = bam(); ra['han_chan'] = [s['dang_lay'], s['han']['tt'], s['han']['het'], [h[0] for h in HOI], han()['tt']]
+TT['loi'] = None; ra['han_het'] = [bam()['dang_lay'], han()['tt']]
+sau = (__import__('datetime').datetime.now() + __import__('datetime').timedelta(minutes=20)).isoformat(timespec='seconds'); ghi_ch(han=dict(luc=core.bay_gio(), chan=True, muc={'': dict(pct=100, luc=core.bay_gio(), het=sau)})); s = bam(); ra['han_hen'] = [s['dang_lay'], s['han']['het'] == sau, len(HOI), t.den_luot({**cau_hinh(db, 'ads_that'), 'kiem_luc': '2020-01-01T00:00:00'}, 'fb')]
+from email.message import Message
+rac = Message(); [rac.add_header(k, v) for k, v in (('X-App-Usage', '[1]'), ('X-Ad-Account-Usage', 'hỏng'), ('X-Business-Use-Case-Usage', '{"1":[{"type":"ads_insights","call_count":"x"}, 5], "2": 3}'), ('X-FB-Ads-Insights-Throttle', '{"app_id_util_pct":null,"acc_id_util_pct":"a"}'))]; ra['han_rac'] = fb.doc_muc(rac, '1')
+TT['dau'] = lambda u: {}; ghi_ch(han={}); t.lay_so()
 ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=core.bay_gio()), 'fb')]
 c0 = cau_hinh(db, 'ads_that'); goc_keo = t.ghi_fb; GHI = []; t.ghi_fb = lambda db, i, *a: GHI.append((i, threading.get_ident()))
 SO.update({f'9{i}': [] for i in range(10)}); tk10 = [dict(id=f'9{i}', ten=f'TK {i} MSmile') for i in range(10)]
@@ -146,6 +158,13 @@ ok('khóa nằm ở đầu thư, không nằm trên đường dẫn', d['dau_thu
 ok('Facebook quá tải vì hỏi nặng: tự chia nhỏ rồi lấy đủ', d['nang'] == ['', True, []], d['nang'])
 ok('Facebook sự cố: nêu đúng tài khoản, loại lỗi, số lượt hỏng, số cũ còn nguyên, không lộ khóa', 'TK3 Tường Vi' in d['su_co'][0] and d['su_co'][1:] == [[['TK3 Tường Vi Msmile', 'su_co', '2', 2]], True, True, True, False], d['su_co'])
 ok('lỗi thoáng qua: hỏi lại riêng tài khoản đó là xong', d['thu_lai'] == ['', [], 4], d['thu_lai'])
+ok('còn nhiều lượt: báo đúng phần trăm, chỉ hỏi một câu nhẹ trước khi lấy', d['han_on'] == ['on', 12, ['fb'], ['/me']], d['han_on'])
+ok('sắp chạm giới hạn: vẫn lấy và nhắc đúng tài khoản', d['han_gan'] == [['fb'], 'gan', 82, ['TK3 MSmile']], d['han_gan'])
+ok('một tài khoản bị giới hạn: nghỉ riêng tài khoản đó tới giờ Facebook hẹn, tài khoản khác vẫn lấy', d['han_mot'] == [['TK3 Tường Vi Msmile'], 'gioi_han', 'mot', ['TK3 Tường Vi Msmile'], True, False, True, ['fb']], d['han_mot'])
+ok('bị giới hạn chung: báo ngay lúc bấm, không hỏi thêm', d['han_chan'] == [[], 'chan', '', ['/me'], 'chan'], d['han_chan'])
+ok('hết giới hạn thì bấm là lấy được', d['han_het'] == [['fb'], 'gan'], d['han_het'])
+ok('Facebook đã hẹn giờ: không hỏi gì cho tới giờ đó, tự lấy cũng chờ', d['han_hen'] == [[], True, 0, False], d['han_hen'])
+ok('mức sử dụng viết lạ thì bỏ qua, không hỏng', all(v == [0, 0] for v in d['han_rac'].values()), d['han_rac'])
 g = d['goc']
 ok('chi phí, đơn, doanh thu từ ads', [g['tong'][k] for k in ('chi', 'don', 'dt', 'tin_nhan', 'don_fb', 'dt_fb', 'hien_thi')] == [550000, 5, 2650000, 17, 1, 900000, 3000], g['tong'])
 ok('đơn hủy, hoàn, người mới để lại số không tính', g['don_tong'] == 7 and g['dt_tong'] == 2650000 + 300000 + 100000 + 80000, (g['don_tong'], g['dt_tong']))

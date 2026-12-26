@@ -31,3 +31,8 @@ html.ca-man { --cao-tren: 0px; --cao-duoi: 0px; } .ca-man .khung { display: bloc
 .dang-phong .nut-lon { display: none; }
 @media (max-width: 860px) { .dang-phong.lon-the table, .dang-phong .lon-the table { width: max-content; min-width: 100%; } .dang-phong.lon-the td, .dang-phong .lon-the td { max-width: 220px; } }
 @media print { .nut-lon, .nut-lon-man, .lon-thanh { display: none !important; } }
+/* Về đầu trang. Màn nào đã có nút hay thanh nổi ở đáy thì nằm cao hơn, không che nhau */
+.ve-dau { position: fixed; z-index: 5; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(var(--cao-duoi, 0px) + 16px); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--vien); border-radius: 50%; background: var(--mat); color: var(--chinh); box-shadow: var(--bong-noi); cursor: pointer; } .ve-dau[hidden] { display: none; }
+.ve-dau:hover { background: var(--chinh); color: #fff; } .ve-dau:focus-visible { outline: 3px solid var(--vang-hp); outline-offset: 2px; }
+@media (max-width: 860px) { :root:has(.cd-nut-cham, .tro-ly-nut, .don-loat:not([hidden])) .ve-dau { bottom: calc(var(--cao-duoi, 0px) + 78px); } }
+@media print { .ve-dau { display: none; } }

@@ -1,6 +1,7 @@
 """Đọc số quảng cáo từ Facebook (Marketing API). Chỉ có lệnh đọc: không tạo, không bật tắt, không đổi ngân sách gì trên tài khoản quảng cáo.
 
 Khóa do người dùng tự dán, nằm trong bi-mat.json như khóa POS Cake, luôn gửi ở đầu thư chứ không nằm trên đường dẫn."""
+import datetime as dt
 import http.client
 import json
 import os
@@ -11,6 +12,7 @@ import urllib.request
 from urllib.parse import urlencode, urlsplit
 
 NGUON, BAN = 'facebook', 'v26.0'
+CHUNG = {4, 17, 32, 341, 429, 613}  # giới hạn chung cho cả ứng dụng hoặc người dùng; mã 800xx chỉ riêng một tài khoản quảng cáo
 QUA_NHANH = {4, 17, 32, 341, 613, *range(80000, 80015)}
 THIEU_QUYEN = {3, 10, *range(200, 300)}
 MOI_TRANG, NGHI = 500, (2, 6)
@@ -75,9 +77,60 @@ def _loi(ma, than, khoa):
     return LoiFacebook('Facebook không trả số: ' + (chu or f'mã {ma}'), ma=str(c or ma))
 
 
+def doc_muc(dau, tk=''):
+    """Mức đã dùng Facebook gửi kèm mỗi lần trả lời: {'' là chung, còn lại là ID tài khoản: [phần trăm, số giây nữa mới lấy lại được]}."""
+    kq = {}
+
+    def them(ai, pct, cho=0):
+        try:
+            pct, cho = min(max(float(pct or 0), 0), 999), min(max(float(cho or 0), 0), 86400)
+        except (TypeError, ValueError):
+            return
+        cu = kq.get(ai, [0, 0])
+        kq[ai] = [max(cu[0], round(pct)), max(cu[1], round(cho))]
+
+    def doc(ten):
+        try:
+            d = json.loads(dau.get(ten) or '{}')
+        except (ValueError, TypeError, AttributeError):
+            d = {}
+        return d if isinstance(d, dict) else {}
+    lon = lambda d: max((so(d.get(k)) for k in ('call_count', 'total_time', 'total_cputime')), default=0)  # noqa: E731
+    d = doc('X-App-Usage')
+    if d:
+        them('', lon(d))
+    d = doc('X-FB-Ads-Insights-Throttle')
+    if d:
+        them('', d.get('app_id_util_pct'))
+        them(tk, d.get('acc_id_util_pct'))
+    d = doc('X-Ad-Account-Usage')
+    if d:  # giây; chỉ là lúc bộ đếm về 0, nên chưa đầy thì không phải chờ
+        them(tk, d.get('acc_id_util_pct'), d.get('reset_time_duration') if so(d.get('acc_id_util_pct')) >= 100 else 0)
+    for ds in doc('X-Business-Use-Case-Usage').values():
+        for e in ds if isinstance(ds, list) else []:
+            if isinstance(e, dict) and str(e.get('type')).startswith('ads_'):
+                them(tk, lon(e), so(e.get('estimated_time_to_regain_access')) * 60)  # phút
+    return kq
+
+
 class Goi:
     def __init__(self, khoa, han=None):
         self.khoa, self.het = khoa, time.monotonic() + han if han else None
+        self.muc = {}  # {ai: dict(pct, het)}, mức mới nhất Facebook báo; het: lúc lấy lại được, '' là không phải chờ
+
+    def _ghi_muc(self, dau, duong):
+        m = re.match(r'/act_(\d+)', duong)
+        for ai, (pct, cho) in doc_muc(dau, m[1] if m else '').items():
+            nay = dt.datetime.now()
+            self.muc[ai] = dict(pct=pct, luc=nay.isoformat(timespec='seconds'), het=(nay + dt.timedelta(seconds=cho)).isoformat(timespec='seconds') if cho else '')
+
+    def hoi_han(self):
+        """Hỏi một câu nhẹ nhất để biết Facebook có đang giới hạn không. Trả True nếu đang bị giới hạn chung. Trục trặc khác thì để lượt lấy số tự báo."""
+        try:
+            self.get('/me', fields='id')
+        except LoiFacebook as e:
+            return e.loai == 'gioi_han'
+        return False
 
     def get(self, duong, **q):
         url = f'{goc()}{duong}?{urlencode(q)}'
@@ -88,11 +141,13 @@ class Goi:
             lai = True
             try:
                 with _mo.open(urllib.request.Request(url, headers={'Authorization': 'Bearer ' + self.khoa, 'Accept': 'application/json', 'User-Agent': 'CRM'}), timeout=min(con, 90)) as r:
+                    self._ghi_muc(r.headers, duong)
                     d = json.loads(r.read(50_000_001))
                 if isinstance(d, dict):
                     return d
                 loi = LoiFacebook('Facebook trả về nội dung không đọc được', tam=True)
             except urllib.error.HTTPError as e:
+                self._ghi_muc(e.headers, duong)
                 try:
                     than = e.read(100_000)
                 except (OSError, http.client.HTTPException):
@@ -132,7 +187,6 @@ class Goi:
 
     def theo_ngay(self, tk, tu, den, chia=2):
         """Số từng mẩu quảng cáo, từng ngày. Khoảng nào nhiều số quá thì tự chia đôi. Facebook hay trả "sự cố" khi câu hỏi quá nặng, nên lỗi đó cũng chia, tối đa `chia` lần."""
-        import datetime as dt
         try:
             ds = self.het_trang(f'/act_{tk}/insights', level='ad', time_increment=1, time_range=json.dumps(dict(since=tu, until=den)), fields=COT,
                                 use_unified_attribution_setting='true', limit=MOI_TRANG)
