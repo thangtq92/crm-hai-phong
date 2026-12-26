@@ -410,7 +410,7 @@ def doc_don(o, tien_te='VND'):
         'tien_hang': tien_hang, 'giam': giam, 'ship': ship, 'tong': tong, 'lech': lech, 'pay': 'COD' if cod or not tra_truoc else 'Chuyển khoản',
         'page': chuoi(o.get('page_id'), 60), 'nguon': chuoi(o.get('account_name'), 100), 'kho': chuoi(kho.get('name'), 100), 'ghi_chu': chuoi(o.get('note'), 500),
         'thu': '' if tt in (HUY, HOAN) else thu, 'xong': _luc(o, {XONG: (3, 15, 16), HUY: (6, 7), HOAN: (5,)}[tt]) if tt not in (CHO, DANG) else '',
-        'ly_do': ly_do or ('POS Cake báo hủy' if tt == HUY else 'POS Cake báo hoàn') if tt in (HUY, HOAN) else nhac,
+        'ly_do': ly_do or ('Đã xóa ở POS Cake' if ma_tt == 7 else 'POS Cake báo hủy' if tt == HUY else 'POS Cake báo hoàn') if tt in (HUY, HOAN) else nhac,
         'ma_vd': ma_vd(vc), 'van_chuyen': chuoi(vc.get('partner_name'), 60), 'nv': chuoi(nv.get('id'), 80), 'nv_ten': chuoi(nv.get('name'), 100),
         'dong': _gop_dong(d for d in (_dong(i, nhan) for i in o.get('items') or []) if d['so_luong']),
         'them': _them(o, vc, kho, ma_tt, nhan), 'quang_cao': chuoi(o.get('ad_id'), 60), 'utm': [chuoi(o.get('p_utm_' + k), 200) for k in ('source', 'campaign', 'content')]}
@@ -1013,7 +1013,7 @@ def _keo(goi, ch, dem, tu, gom=None, lai=False):
     for _ in range(2):
         thay, trang, dau = set(), 1, None
         while True:
-            ds, tong, so_trang = goi.trang_don(ch['shop'], tu, trang, ca_xoa=gom is not None)
+            ds, tong, so_trang = goi.trang_don(ch['shop'], tu, trang, ca_xoa=True)  # đơn xóa ở POS Cake phải hủy theo ngay, không đợi quét đêm
             dau = tong if dau is None else dau
             thay |= {str(o.get('system_id')) for o in ds if isinstance(o, dict)}
             if gom is not None:
@@ -1070,7 +1070,7 @@ def _cac_phan(goi, ch, tu, quet, ep=False):
 
 
 def keo(quet=False, ep=False):
-    """Một lượt kéo đơn. quet=True: đọc lại QUET ngày kèm đơn đã xóa rồi đối chiếu. Trả False nếu chưa bật hoặc đang có lượt khác."""
+    """Một lượt kéo đơn. quet=True: đọc lại QUET ngày rồi đối chiếu. Lượt nào cũng đọc kèm đơn đã xóa. Trả False nếu chưa bật hoặc đang có lượt khác."""
     if not _mot_luot.acquire(blocking=False):
         return False
     try:

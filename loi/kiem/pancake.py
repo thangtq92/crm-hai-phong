@@ -393,9 +393,13 @@ def kiem(t):
     ok('đổi mã đơn ở POS Cake: vẫn là một đơn', crm(p1, 'id') == ma_cu and t.sql('SELECT COUNT(*) FROM orders')[0][0] == so_don)
     doi(p2, status=7)
     lay()
-    ok('đơn bị xóa: lượt thường không thấy', crm(p2) == 'Đang giao')
+    ok('đơn bị xóa ở POS Cake: lượt mỗi phút hủy theo ngay, ghi rõ vì sao', crm(p2, 'status,reason') == ('Hủy đơn', 'Đã xóa ở POS Cake'), crm(p2, 'status,reason'))
+    doi(p2, status=2)
+    lay()
+    ok('khôi phục đơn ở POS Cake: đơn sống lại', crm(p2, 'status,closed_at') == ('Đang giao', ''), crm(p2, 'status,closed_at'))
+    doi(p2, status=7)
     lay(doi_chieu=True)
-    ok('đơn bị xóa: lượt đêm thấy và hủy', crm(p2) == 'Hủy đơn')
+    ok('đơn bị xóa: lượt đêm cũng hủy', crm(p2) == 'Hủy đơn')
     ok('bỏ qua đơn tiền lạ', ql.post(G + '/xu_ly', shop='77', ma=str(la_tien['system_id']), bo_qua=True)[0] == 200)
 
     # ---------- Mạng trục trặc ----------

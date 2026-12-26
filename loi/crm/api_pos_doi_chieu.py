@@ -44,7 +44,7 @@ def _gon(o, tien_te):
     try:
         n = pc.doc_don(o, tien_te)
         return dict(ma=ma, so=so, ngay=n['tao'][:10], tt=n['tt'], tt_goc=n['tt_goc'], tong=n['tong'], ship=n['ship'], ma_vd=n['ma_vd'], so_mon=sum(d['so_luong'] for d in n['dong']),
-                    cap_nhat=n['cap_nhat'], custom=n['custom'], co_sdt=bool(n['sdt']), loi='')
+                    cap_nhat=n['cap_nhat'], custom=n['custom'], co_sdt=bool(n['sdt']), loi='', dong=n['dong'])
     except (ValueError, KeyError, TypeError, AttributeError) as e:
         try:
             ngay = pc.gio_vn(o['inserted_at'])[:10]
@@ -193,7 +193,7 @@ def _tim_vang(goi, ch, tu, den, vang, pos):
             kq[o['id']] = None
             if tu <= n['tao'][:10] <= den and n['ma'] == o['ma_ngoai']:  # vừa lên trong lúc đang đọc
                 pos[n['ma']] = dict(ma=n['ma'], so=n['so'], ngay=n['tao'][:10], tt=n['tt'], tt_goc=n['tt_goc'], tong=n['tong'], ship=n['ship'], ma_vd=n['ma_vd'], so_mon=sum(d['so_luong'] for d in n['dong']),
-                                    cap_nhat=n['cap_nhat'], custom=n['custom'], co_sdt=bool(n['sdt']), loi='')
+                                    cap_nhat=n['cap_nhat'], custom=n['custom'], co_sdt=bool(n['sdt']), loi='', dong=n['dong'])
     return kq
 
 
@@ -215,6 +215,20 @@ def _cong(t, b):
         t['giao_tien'] += b['tong']
 
 
+def _cua(n, noi, custom):
+    """Đơn CRM của đơn POS Cake n, None nếu chưa có."""
+    r = noi.get(n['ma'])
+    return r if r and r['id'] else custom.get(n['custom']) if n['custom'] else None
+
+
+def _dem_mon(db, pos, noi, custom):
+    """Người bán gõ nhiều mã vào một dòng thì CRM tách thành từng món: đếm lại như lúc CRM ghi đơn, để không báo khác số món nhầm."""
+    for n in pos.values():
+        o = _cua(n, noi, custom)
+        if o and n['so_mon'] != o['so_luong'] and n.get('dong'):
+            n['so_mon'] = sum(d['so_luong'] for _, d in pc.dong_that(db, n))
+
+
 def _lam(ch, tu, den, bao):
     """Đọc hai bên rồi so. Gọi ngoài mọi khóa."""
     goi, shop = pc.Goi(lay_khoa(pc.NGUON), HAN_DOC), ch['shop']
@@ -227,6 +241,9 @@ def _lam(ch, tu, den, bao):
     tim = _tim_vang(goi, ch, tu, den, vang, pos) if vang else {}
     noi.update({r['ma_ngoai']: r for r in vang if r['ma_ngoai'] in pos})
 
+    with core.doc() as db:
+        _dem_mon(db, pos, noi, custom)
+
     dong, rieng, da, khac_ngay = [], dict.fromkeys(RIENG, 0), set(), 0
 
     def them(ngay, n, o, loai, khac, ly_do):
@@ -234,7 +251,7 @@ def _lam(ch, tu, den, bao):
                          lay=bool(n and o and o.get('ma_ngoai') and khac and not {'cho', 'giu', 'chua_sang', 'chua_doc'} & set(loai))))
     for ma, n in pos.items():
         r = noi.get(ma)
-        o = r if r and r['id'] else custom.get(n['custom']) if n['custom'] else None
+        o = _cua(n, noi, custom)
         if o and o['id'] in da:  # hai đơn POS Cake cùng trỏ về một đơn CRM: đơn sau coi như chưa có bản riêng
             loai, khac, ly_do, o = ['thieu_crm'], [], f"Trỏ cùng về đơn #{o['id']} của CRM với một đơn khác", None
         else:
