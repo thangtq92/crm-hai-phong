@@ -37,11 +37,11 @@ def ban_theo_nguoi(db, tu, den):
 
 def _tong(db, tu, den, g):
     """Bằng đúng 'tong' của api_phan_tich.tinh() khi không lọc gì, nhưng cộng thẳng nên nhanh hơn nhiều. Bảng không có dòng nào trong kỳ thì None."""
-    so, chi, tin = db.execute(f'SELECT COUNT(*),SUM(chi),SUM(tin_nhan) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ?', (tu, den)).fetchone()
+    so, chi, tin, ngay = db.execute(f'SELECT COUNT(*),SUM(chi),SUM(tin_nhan),COUNT(DISTINCT CASE WHEN chi>0 THEN ngay END) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ?', (tu, den)).fetchone()
     if not so:
         return None
     don, dt = db.execute(f"SELECT COUNT(*),COALESCE(SUM(doanh_thu),0) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ?", (tu, den)).fetchone()
-    return dict(chi=chi, dt=dt, don=don, tin=tin, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.HOA_VON, 2)), pt.hoa_hong(chi, dt) if chi or dt else None
+    return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.HOA_VON, 2)), pt.hoa_hong(chi, dt) if chi or dt else None
 
 
 def quang_cao(db, tu, den):

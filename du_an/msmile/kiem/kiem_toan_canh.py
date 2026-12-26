@@ -67,6 +67,7 @@ ok('không tên, không người bán thì chưa gán', a['chua_gan'] == dict(do
 ok('khách cũ theo người', p[1]['lai'] == 1 and p[2]['lai'] == 1, p)
 ok('tái mua đếm trên bảng đơn, mẫu số riêng', (nay['don_dem'], nay['don_cu'], nay['tien_cu'], nay['khach_mua']) == (5, 1, 3000, 4), nay)
 ok('kỳ nằm trọn trong bảng cũ: không biết tiền giảm', d['cu']['nay']['giam'] is None and nay['giam'] == 6000, (d['cu']['nay'], nay['giam']))
+ok('kỳ có ngày nằm trong bảng cũ: không đoán số đã giao, hoàn, hủy', all(nay[k] is None for k in ('da_giao', 'da_thu', 'hoan', 'tien_hoan', 'huy', 'tien_huy')), nay)
 ok('chưa có bảng Ads nào thì None', nay['ads'] is None and nay['hoa_hong'] is None and a['ads_nguon'] == '', nay)
 ok('chỉ có Google Sheet: khớp tổng của màn Phân tích Ads', all(x == y for x, y in d['sheet'][:2]) and 'Google Sheet' in d['sheet'][2] and d['sheet'][0][0][0] > 0 and d['sheet'][0][0][2] > 0, d['sheet'])
 ok('có Facebook: khớp tổng của màn Ads từ POS, Facebook', d['fb'][0][0] == d['fb'][0][1] and d['fb'][0][0][2] > 0, d['fb'])

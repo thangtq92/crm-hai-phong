@@ -123,6 +123,7 @@ def kiem(t):
             t.sql("INSERT INTO nguon_chay(nguon,bat_dau,xong,loi) VALUES('pancake',?,?,?)", ng(0) + luc, ng(0) + luc, loi)
         x = goi(t, [DUONG, ky])[0]
         ok('phí vận chuyển, kỳ không có thì None', (x['nay']['phi_vc'], x['truoc']['phi_vc']) == (25000, None), x['nay'])
+        ok('đơn lấy từ POS Cake thì chưa biết tiền đã thu', x['nay']['da_thu'] is None and x['nay']['da_giao'] is not None, x['nay'])
         ok('POS: lượt chạy trọn gần nhất và lỗi đang có', x['pos'] == dict(luc=ng(0) + 'T08:00:00', loi='Khóa hỏng'), x['pos'])
 
     # ---------- Quảng cáo nhập tay ----------

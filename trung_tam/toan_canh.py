@@ -14,7 +14,7 @@ from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
 
 CHO, NHO, TOI_DA = 6, 60, 40  # giây chờ mỗi dự án; giây nhớ kết quả; số khóa nhớ tối đa
 SO = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
-TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos')
+TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau')
 DAT0 = {'muc_tieu': None, 'hoa_hong': None, 'tru_ads': False}
 MAU = 20  # dưới số này không nói gì về tỷ lệ
 _kho, _khoa = {}, threading.Lock()
@@ -394,11 +394,15 @@ def xem(x):
     for d in ds:
         s = so[d['ma']]
         loi, s = (s, {}) if isinstance(s, str) else ('', s)
-        o = {k: d[k] for k in ('ma', 'ten', 'logo', 'vao', 'trang_thai')} | {'loi': loi, 'ngay': d['ngay'].get('doanh_so')} | {k: s.get(k) for k in TRUONG} | {'ads_nguon': s.get('ads_nguon') or '', 'dat': cua(d['ma'])}
+        o = {k: d[k] for k in ('ma', 'ten', 'logo', 'vao', 'trang_thai', 'truoc_thieu')} | {'loi': loi, 'ngay': d['ngay'].get('doanh_so')} | {k: s.get(k) for k in TRUONG} | {'ads_nguon': s.get('ads_nguon') or '', 'dat': cua(d['ma'])}
         o['hoa_hong'], o['hoa_hong_cach'] = hoa_hong(o['nay'], o['dat'])
         o['hoa_hong_truoc'] = hoa_hong(o['truoc'], o['dat'])[0]
         ra.append(o)
     nguoi, quan_so = _nguoi(x, ds, so, {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}})
+    thieu = {d['ma'] for d in ra if d['truoc_thieu']}
+    for n in nguoi:
+        if any(c['ma'] in thieu for c in n['cua']):
+            n['tien_truoc'] = None
     kq = {'tu': tu, 'den': den, 'truoc': tq['truoc'], 'luc': bay_gio(), 'du_an': ra, 'nguoi': nguoi, 'quan_so': quan_so, 'chua_gan': [{'ma': d['ma'], **d['chua_gan']} for d in ra if d['chua_gan']],
           'luong': _luong(x, den[:7]), 'he_thong': _he_thong(x) if x.la('chu') else None, 'thang': _thang(x, ds, cua)}
     co_man, vao = su_dung.ten_man(), {d['ma'] for d in ds if d['vao']}
@@ -406,5 +410,5 @@ def xem(x):
     def man(ma, *cac):
         m = next((m for m in cac if m in co_man.get(ma, {})), '') if ma in vao else ''
         return m and f'/{ma}/#{m}'
-    kq['canh'] = canh(kq, _so_sanh(x, ds, tu, den), int(hom_nay()[8:]) - 1, man)
+    kq['canh'] = canh(kq, {m: v for m, v in _so_sanh(x, ds, tu, den).items() if m not in thieu}, int(hom_nay()[8:]) - 1, man)
     return kq

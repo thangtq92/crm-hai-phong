@@ -34,6 +34,10 @@ def _ky(db, luat, tu, den):
     d['giam'] = db.execute(f'SELECT COALESCE(SUM(o.discount),0) FROM orders o WHERE {DON} AND o.created>=? AND o.created<?', k).fetchone()[0]
     if so.get('tu_nguon') and 'CRM' not in so['tu_nguon']:  # doanh số cả kỳ lấy từ bảng ngoài, bảng đó không ghi tiền giảm
         d['giam'] = None
+    if 'Bảng Doanh số' in (so.get('tu_nguon') or ''):  # những ngày ở bảng cũ không biết đơn nào đã giao, thu hay hoàn: cộng phần còn lại sẽ thành số thiếu
+        d.update(dict.fromkeys(('da_giao', 'da_thu', 'hoan', 'tien_hoan', 'huy', 'tien_huy')))
+    elif _pos(db):  # POS Cake không báo lúc thu tiền
+        d['da_thu'] = None
     d['phi_vc'] = (db.execute('SELECT SUM(p.phi_vc) FROM orders o JOIN don_pos p ON p.order_id=o.id WHERE o.created>=? AND o.created<? AND p.phi_vc>0', k).fetchone()[0]
                    if don_pos.co() else None)
     r = db.execute(f"""SELECT COUNT(*), COUNT(DISTINCT kh), COALESCE(SUM(cu),0), COALESCE(SUM(cu*total),0)
@@ -130,4 +134,5 @@ def du_lieu(db, ky, truoc):
     """ky, truoc: (từ ngày, đến ngày)."""
     nay = hom_nay()
     return {**nho(db, 'toan_canh', (ky, truoc, nay), lambda: _tinh(db, ky, truoc)),
-            **nho(db, 'toan_canh_nay', nay, lambda: dict(khach=_khach(db), ton=_ton(db), pos=_pos(db)))}  # lúc này, đổi kỳ xem khỏi tính lại
+            **nho(db, 'toan_canh_nay', nay, lambda: dict(khach=_khach(db), ton=_ton(db), pos=_pos(db),
+                                                                    mau=int(db.execute('SELECT EXISTS(SELECT 1 FROM customers WHERE mau=1)').fetchone()[0])))}  # lúc này, đổi kỳ xem khỏi tính lại

@@ -164,6 +164,9 @@ with May360(0) as m:
     da = {d['ma']: d for d in kq['du_an']}
     kt('dự án hỏng vẫn trả phần khác', da['ba']['loi'] == 'Số đang tính lại' and da['ba']['nay'] is None and da['mot']['loi'] == '' and da['mot']['nay']['don'] == 100, da['ba'])
     kt('dự án bản cũ nói dễ hiểu', 'bản cũ' in da['bon']['loi'], da['bon']['loi'])
+    m.crm("DELETE FROM so_ngay WHERE du_an_id=? AND khoa='doanh_so' AND ngay<?", id_['hai'], kq['tu'])
+    k2 = {d['ma']: d for d in chu.get(D)[1]['du_an']}
+    kt('kỳ trước gần như chưa có số thì báo để màn không so', k2['hai']['truoc_thieu'] is True and k2['mot']['truoc_thieu'] is False, k2['hai'])
     kt('có doanh số từng ngày', len(da['mot']['ngay']) == int(kq['den'][8:]) and da['mot']['ngay'][-1] == 10_000_000, da['mot']['ngay'])
     kt('hoa hồng: hai nộp sẵn, một chưa đặt', (da['hai']['hoa_hong'], da['hai']['hoa_hong_cach'], da['mot']['hoa_hong'], da['mot']['hoa_hong_cach']) == (9_000_000, 'rieng', None, ''))
     theo = {p['tk']: p for p in kq['nguoi'] if p['tk']}
