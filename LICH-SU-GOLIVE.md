@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.38 (đang chạy)** | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
+| **3.39 (đang chạy)** | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
+| 3.38 | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
 | 3.37 | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
 | 3.36 | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
 | 3.35 | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
@@ -66,6 +67,23 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.39, 27/12/2026 00:48
+
+**Cập nhật**
+- Đơn xóa ở POS Cake chuyển sang Đã hủy trong CRM trong khoảng một phút, ghi lý do Đã xóa ở POS Cake; khôi phục ở POS thì đơn sống lại.
+
+**Đã sửa lỗi**
+- Đơn đã xóa ở POS Cake vẫn nằm Chờ giao, vẫn tính doanh thu tới lượt quét đêm. Nay lượt lấy đơn mỗi phút hỏi kèm đơn đã xóa.
+- Đối chiếu POS báo nhầm Khác số món khi một dòng ở POS gõ gộp nhiều mã. Nay đếm từng món như lúc CRM ghi đơn.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Đơn xóa ở POS trước khi lên bản này được lượt quét đêm (sau 1:00) hủy theo, hoặc bấm Lấy bản POS về ở màn Đối chiếu.
+- Mới thử với POS giả, chưa thử xóa đơn trên POS thật.
+- Bản quay lại: `/root/truoc-g9d2dadab.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.38, 27/12/2026 00:43
 
