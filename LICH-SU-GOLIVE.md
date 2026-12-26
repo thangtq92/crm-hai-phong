@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.43 (đang chạy)** | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
+| **3.44 (đang chạy)** | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
+| 3.43 | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
 | 3.42 | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
 | 3.41 | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
 | 3.40 | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
@@ -71,6 +72,35 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.44, 27/12/2026 06:18
+
+**Cập nhật**
+- Đơn hàng có đủ chín mục trạng thái theo thứ tự: Chờ chuyển hàng, Đang vận chuyển, Đang giao hàng, Đã nhận, Kiện vấn đề, Đang chuyển hoàn, Hoàn 1 phần, Đã hoàn, Đã hủy. Áp dụng cho cả ba dự án. Dự án có nối POS thì mục tự nhảy theo hãng vận chuyển; An Cung chưa nối POS nên người bán ghi chặng ở menu ba chấm của đơn.
+- Sổ lỗi có nút Tự sửa lỗi, cho cả danh sách và từng lỗi: thử lại, kiểm từng lỗi rồi báo lỗi nào đã xong, lỗi nào chờ, lỗi nào cần sửa mã. Lỗi cần sửa mã đứng đầu danh sách, tên lỗi hiện bằng tiếng Việt.
+- Sức khỏe hệ thống có thêm thẻ Lịch sử Golive: bản đang chạy, mọi bản đã lên, tìm và lọc theo cập nhật, lỗi đã sửa, lỗi chưa sửa, điều cần lưu ý. Chỉ Chủ hệ thống xem được. Mỗi lần đưa bản mới lên, lịch sử tự gửi lên máy chủ.
+- Mở màn nhanh hơn: tin chat mới tới không còn làm phần mềm tính lại mọi báo cáo, chỉ tính lại khi đúng dữ liệu của báo cáo đó đổi. Đo trên dữ liệu Msmile, mở lại ngay sau khi có tin chat mới: Chăm lại khách hàng từ 1,3 giây, Đơn hàng từ 0,65 giây, Khai thác khách từ 0,6 giây, đều còn dưới 0,01 giây.
+- Tên hoi_quy đổi thành cham_lai_khach_hang ở đường gọi dữ liệu, tệp, địa chỉ trang. Dấu trang cũ tự chuyển sang địa chỉ mới.
+
+**Đã sửa lỗi**
+- Mạng đứt giữa lúc nhận dữ liệu làm màn hình vẽ hỏng: nay báo rõ mất kết nối, có nút Thử lại.
+- Trang mở từ trước lúc lên bản mới bị thiếu phần mã khi mở Bản đồ giao hàng: nay tự mở lại trang.
+- Quá thời gian chờ không còn bị ghi thành lỗi phần mềm.
+- Báo cáo tính lại liên tục trong giờ có nhiều tin nhắn.
+- Bài kiểm quy trình đưa bản lên tạo thư mục sai chỗ nên báo hỏng nhầm.
+
+**Lỗi phát hiện, chưa sửa**
+- Lần đầu mở báo cáo sau khi có đơn mới hoặc khách mới vẫn phải tính: Chăm lại khách hàng khoảng 1 giây, Đơn hàng, Khai thác khách khoảng 0,6 giây.
+- Gửi tin, gửi ảnh cho khách vẫn chờ Pancake trả lời, khoảng 0,5 tới 1,2 giây.
+- Rà mã ngày 27/12 thấy năm điểm mức cảnh báo về quyền hồ sơ nhân sự, trần tiền quảng cáo và lúc chờ Facebook, đang chờ duyệt để sửa.
+
+**Nguy cơ còn lại**
+- POS chưa từng báo đơn nào hoàn một phần nên mục đó có thể trống. Ghi chặng bằng tay không làm đổi doanh thu.
+- Nút Tự sửa lỗi không tự viết lại mã, lỗi trong mã vẫn cần người sửa.
+- Trang đang mở từ bản cũ cần tải lại một lần.
+- Lần mở đầu sau khi lên bản, mỗi tệp dữ liệu được thêm phần đếm thay đổi. Ghi hàng nghìn dòng một lúc chậm thêm khoảng 0,03 giây mỗi 3.000 dòng.
+- Gửi lịch sử lên máy chủ hỏng thì bản mới vẫn chạy bình thường, màn Lịch sử Golive chỉ thiếu bản đó.
+- Bản quay lại: `/root/truoc-gd69d68b5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.43, 27/12/2026 02:05
 
