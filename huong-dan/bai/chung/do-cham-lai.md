@@ -11,9 +11,9 @@ Doanh thu tăng có thể chỉ vì đổ thêm tiền quảng cáo. Màn Chăm 
 
 ## Đọc bảng trong một phút
 
-1. Mỗi hàng là nhóm khách mua lần đầu trong cùng một tháng.
-2. Mỗi cột là một tháng về sau.
-3. Con số cho biết trong nhóm đó, bao nhiêu người đã mua tiếp.
+1. Mỗi cột là nhóm khách mua lần đầu trong cùng một tháng.
+2. Mỗi hàng là một tháng về sau.
+3. Nhìn dọc một cột là thấy nhóm khách của tháng đó về sau quay lại ra sao.
 
 :::vi-du
 Tháng 9 có 100 khách mua lần đầu. Tới nay 18 người đã quay lại, tức 18%. Tháng 10 có 120 khách, mới 12 người quay lại, tức 10%. Đừng vội kết luận tháng 10 kém hơn, vì khách tháng 10 có ít thời gian để quay lại hơn.

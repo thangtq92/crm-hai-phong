@@ -1,19 +1,31 @@
 ---
 ten: Nhận ra số hay hoàn hàng trước khi gửi
 hoi: Làm sao tránh gửi hàng cho khách hay bom?
-tom: CRM nhắc ngay khi lên đơn nếu số điện thoại từng hoàn nhiều. Gọi xác nhận kỹ hoặc xin cọc trước khi gửi.
+tom: Mỗi sáng lọc đơn chờ gửi của khách từng hoàn, hay hủy. Gọi xác nhận kỹ hoặc xin cọc rồi mới gửi.
 ai: sale, truong_nhom
 man: don
-tep: loi/crm/don_pos.py, loi/web/js/don.js
+tep: loi/crm/don_pos.py, loi/crm/don_xl.py, loi/web/js/don.js
 tiep: don-dang-o-dau, len-don-dung
 ---
-Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. Phần này dùng được ở dự án có nối POS Cake.
+Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. CRM xét lịch sử nhận, hoàn, hủy của từng khách để chỉ ra đơn nên cẩn thận.
 
-## Khi nào CRM cảnh báo
+## Ai bị xếp vào khách rủi ro
 
-- Số từng hoàn, và số đơn hoàn chiếm từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên trên tổng đơn đã nhận và đã hoàn.
-- Thêm điều kiện hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn trở lên thì xếp vào hay hoàn.
-- Số bị POS Cake báo xấu.
+| Nhóm | Nghĩa là gì |
+|---|---|
+| {{loi/crm/don_xl.py:RUI_RO[bom]}} | Hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và chiếm từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc bị POS Cake báo xấu |
+| {{loi/crm/don_xl.py:RUI_RO[hoan]}} | Đã hoàn ít nhất một đơn |
+| {{loi/crm/don_xl.py:RUI_RO[huy]}} | Hủy từ {{loi/crm/don_xl.py:HAY_HUY}} đơn và nhiều hơn số đơn đã nhận |
+
+Một khách có thể thuộc nhiều nhóm. Tỷ lệ hoàn tính trên tổng đơn đã nhận và đã hoàn.
+
+## CRM nhắc lúc lên đơn
+
+Ở dự án có nối POS Cake, gõ số điện thoại là thấy cảnh báo ngay:
+
+- [[Số này từng hoàn hàng]]: tỷ lệ hoàn cao nhưng mới ít đơn.
+- [[Số này hay hoàn hàng]]: đủ cả số đơn lẫn tỷ lệ, nên xin cọc.
+- [[POS Cake đang cảnh báo số này]].
 
 :::vi-du
 Số 0900000 101 nhận 1 đơn, hoàn 2 đơn, tức hoàn khoảng 67%. CRM xếp vào hay hoàn. Số 0900000 102 nhận 9 đơn, hoàn 1 đơn, tức 10%: không cảnh báo.
@@ -28,7 +40,13 @@ Số 0900000 101 nhận 1 đơn, hoàn 2 đơn, tức hoàn khoảng 67%. CRM x�
 
 ## Lọc cả loạt trước giờ gửi
 
-Ở màn Đơn hàng, mở [[Lọc đơn hàng]] rồi chọn [[SĐT từng hoàn]]. Bạn sẽ thấy mọi đơn chưa gửi của các số từng hoàn, gọi lần lượt trước khi giao cho hãng.
+Ở màn Đơn hàng, bấm [[Khách bom, hoàn]]. Bạn sẽ thấy mọi đơn đang chờ gửi của khách rủi ro, không kể ngày lên đơn. Gọi lần lượt trước khi giao cho hãng.
+
+Chỉ muốn xem một nhóm thì chọn ở ô [[Khách rủi ro]].
+
+:::luu-y
+Lịch sử này chỉ gồm đơn dự án của bạn biết. Khách từng bom ở nơi khác có thể chưa hiện, nên đơn lớn vẫn nên gọi xác nhận.
+:::
 
 :::do
 Đơn có cảnh báo nào cũng đã có kết quả gọi xác nhận trước khi gửi.

@@ -9,13 +9,16 @@ if [ -n "${BAN:-}" ]; then
   if [ "$C" != "${CU:-}" ]; then echo "Ban dang chay da doi sang $C, chua doi gi"; exit 7; fi
 fi
 dem() { python3 -I - <<'PY'
-import sqlite3
+import os, sqlite3
 G='/var/lib/crm-hai-phong/du-lieu/'
-for m in ('an-cung','msmile'):
+for m in sorted(x for x in os.listdir(G) if x!='trung-tam' and os.path.isfile(f'{G}{x}/crm.db')):
     c=sqlite3.connect(f'file:{G}{m}/crm.db?mode=ro',uri=True); print(m,*c.execute('SELECT (SELECT COUNT(*) FROM customers),(SELECT COUNT(*) FROM orders),(SELECT COALESCE(SUM(total),0) FROM orders),(SELECT COUNT(*) FROM users),(SELECT COUNT(*) FROM san_pham)').fetchone(), c.execute('PRAGMA quick_check').fetchone()[0])
 c=sqlite3.connect(f'file:{G}trung-tam/crm.db?mode=ro',uri=True); print('trung-tam',*c.execute('SELECT (SELECT COUNT(*) FROM tai_khoan),(SELECT COUNT(*) FROM thanh_vien),(SELECT COUNT(*) FROM du_an)').fetchone())
 PY
 }
+# Lỗi ghi thêm vào nhật ký sau lúc tắt bản cũ. Lỗi từ trước thì đã có ở Sổ lỗi, in lại dễ tưởng do bản mới
+co_nhat_ky() { find $G/du-lieu -name '*.log' -printf '%s %p\n'; }
+loi_moi() { co_nhat_ky | while read -r s f; do c=$(awk -v f="$f" 'substr($0,index($0," ")+1)==f{print $1}' /root/nhat-ky-truoc.txt); c=${c:-0}; if [ "$s" -lt "$c" ]; then c=0; fi; tail -c +$((c+1)) "$f"; done | grep -A15 Traceback | tail -30 || true; }
 song() { for i in $(seq 60); do curl -sf http://127.0.0.1:8686/tt/api/toi >/dev/null && [ "$(pgrep -u crm -c python3)" -ge 3 ] && return 0; sleep .5; done; return 1; }
 S=/tmp/sao-luu-crm; if [ -f "$S-$T" ]; then S="$S-$T"; fi
 install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
@@ -30,7 +33,7 @@ quay() {
 trap quay ERR
 systemctl stop crm
 /usr/local/sbin/sao-luu-crm >/dev/null; cp -p "/var/backups/crm-hai-phong/crm-$(date +%F).tgz" "/root/truoc-$T.tgz"
-dem > /root/truoc.txt
+dem > /root/truoc.txt; co_nhat_ky > /root/nhat-ky-truoc.txt
 rm -rf /root/du_an.truoc; cp -a $G/du_an /root/du_an.truoc
 rm -rf $O.truoc; mv $O $O.truoc; DOI=1; mkdir $O; cp -r "$N"/chay.py "$N"/loi "$N"/trung_tam $O/; if [ -n "${BAN:-}" ]; then echo "$BAN" > $O/MA-BAN; fi; chown -R root:root $O; chmod -R u=rwX,go=rX $O
 cp -r "$N"/du_an/. $G/du_an/
@@ -40,7 +43,7 @@ chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
 systemctl start crm 9>&-
 song || quay
 trap - ERR
-sleep 4; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU"
+sleep 4; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
-grep -rh Traceback $G/du-lieu --include=*.log | tail -3 || true
+L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
 /usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"

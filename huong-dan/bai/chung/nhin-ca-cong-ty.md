@@ -1,0 +1,53 @@
+---
+ten: Nhìn cả công ty trong một màn
+hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
+tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
+ai: giam_doc
+man: tong-quan
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py
+tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
+---
+Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
+
+:::luong
+Cần chú ý | Chỗ bất thường, nặng đứng trước
+Tiền | Đã bán, đã giao, đang trên đường
+Tháng này | Dự báo so với mục tiêu
+Từng người | Ai làm gì, ai dồn việc
+:::
+
+## Đọc Cần chú ý trước
+
+Khối [[Cần chú ý]] do máy tự soi: doanh số giảm mạnh, đơn hoàn tăng, quảng cáo dưới hòa vốn, việc quá hạn dồn lại, dữ liệu POS chưa về. Mục nào có nút Mở thì bấm để vào thẳng nơi cần xử lý.
+
+Ít đơn quá thì máy không nhận xét về tỷ lệ, vì một hai đơn cũng làm số nhảy.
+
+## Doanh số chưa phải tiền đã về
+
+| Con số | Nghĩa là gì |
+|---|---|
+| [[Đã giao xong]] | Đơn giao xong trong kỳ, kể cả đơn lên từ kỳ trước |
+| [[Đã thu tiền]] | Tiền đã ghi nhận thu trong kỳ |
+| [[Đang trên đường]] | Tiền các đơn đang giao, chưa chắc thu được |
+
+:::vi-du
+Tháng này bán 500.000.000đ, đã giao xong 320.000.000đ, đang trên đường 110.000.000đ. Đừng tính 110.000.000đ vào tiền sẽ chi, vì một phần có thể hoàn.
+:::
+
+Chỗ ghi "chưa có" nghĩa là dự án đó không có nguồn cho số này, không phải bằng 0.
+
+## So các dự án
+
+Khối [[Theo dự án]] có bốn góc nhìn: [[Bán hàng]], [[Dòng tiền]], [[Khách cũ]] và [[Quảng cáo, hoa hồng]]. Dự án bán nhiều nhất chưa chắc là dự án tốt nhất: xem thêm hoàn hủy và phần đơn đến từ khách cũ.
+
+## Đặt mục tiêu để có cái so
+
+Chủ hệ thống bấm [[Mục tiêu, hoa hồng]] và điền mức tháng cho từng dự án. CRM dự báo theo nhịp bán của các ngày đã qua. Vài ngày đầu tháng dự báo còn lệch nhiều. Mức hoa hồng ở đây chỉ để ước tính, không đổi bảng lương.
+
+:::luu-y
+Doanh số từng người chỉ đúng khi đơn đã ghi người bán. Có dòng báo đơn chưa rõ người bán thì xử lý phần đó trước khi so người với người.
+:::
+
+:::do
+Bạn chọn được một dự án và một việc cần hỏi trong hôm nay.
+:::
