@@ -1,6 +1,6 @@
 'use strict';
 /* Khung trang, đăng nhập, điều hướng */
-const NHOM_MAN = [['Hằng ngày', ['viec', 'tro-ly', 'lich']], ['Khách và đơn', ['khach', 'tien-trinh', 'don', 'san-pham']], ['Marketing', ['mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu']], ['Số liệu', ['dashboard', 'ban-do', 'bao-cao', 'cham-lai']], ['Đội ngũ', ['cham-diem', 'cai-dat']]];
+const NHOM_MAN = [['Hằng ngày', ['viec', 'tro-ly', 'lich']], ['Khách và đơn', ['khach', 'tien-trinh', 'don', 'san-pham']], ['Marketing', ['mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu']], ['Số liệu', ['dashboard', 'ban-do', 'bao-cao', 'hoi-quy', 'cham-lai']], ['Đội ngũ', ['cham-diem', 'cai-dat']]];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong ở trên, tên dự án ngay dưới; logo riêng của dự án chỉ ở menu chọn dự án */
 const TEN_DA = document.documentElement.dataset.ten || '';
 const HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/img/logo-trang.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div>`;
