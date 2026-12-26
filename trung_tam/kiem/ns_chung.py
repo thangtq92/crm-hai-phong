@@ -12,6 +12,7 @@ import json
 import os
 import secrets
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -55,7 +56,10 @@ class Nguoi:
 
 class May:
     def __init__(self, cong):
-        self.cong, self.sai, self.so = cong, [], 0
+        with socket.socket() as s:  # luôn lấy cổng trống: phiên khác chạy cùng bài kiểm cùng lúc thì không đăng nhập nhầm vào máy chủ của nhau
+            s.bind(('127.0.0.1', 0))
+            self.cong = s.getsockname()[1]
+        self.sai, self.so = [], 0
 
     def kt(self, ten, dung, them=''):
         self.so += 1

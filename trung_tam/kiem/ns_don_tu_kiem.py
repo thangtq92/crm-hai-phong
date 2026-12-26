@@ -81,7 +81,7 @@ with May(8723) as m:
         for duong in ('le', 'phep'):
             loi(f'{ten} xem {duong}', ai.get(U + duong), 403)
             loi(f'{ten} sửa {duong}', ai.post(U + duong, {'viec': 'dien', 'nam': 2026}), 403)
-    m.kt('chưa đăng nhập', type(a)(8723).get(U + 'don')[0] == 401)
+    m.kt('chưa đăng nhập', type(a)(m.cong).get(U + 'don')[0] == 401)
 
     # ----- Duyệt
     loi('từ chối thiếu lý do', duyet(tn, d1, dong_y=False))
