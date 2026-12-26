@@ -241,12 +241,12 @@ COT_TAO = {'adcreatives': {'name', 'object_story_id'}, 'ads': {'name', 'adset_id
 
 def _duoc(duong, d):
     """Chỉ cho qua đúng các lệnh phần mềm cần. Viết nhầm chỗ khác cũng không xóa hay sửa thứ khác được."""
-    m = re.fullmatch(r'/(\d+)(/copies)?', duong)
+    m = re.fullmatch(r'/([0-9]+)(/copies)?', duong)
     if m:
         cho = COT_CHEP if m[2] else COT_SUA
         tt = d.get('status_option' if m[2] else 'status', 'PAUSED')
     else:
-        m = re.fullmatch(r'/act_\d+/(adcreatives|ads)', duong)
+        m = re.fullmatch(r'/act_[0-9]+/(adcreatives|ads)', duong)
         cho, tt = COT_TAO[m[1]] if m else set(), d.get('status', 'PAUSED')
     return bool(m) and set(d) <= cho and tt in ('ACTIVE', 'PAUSED')
 

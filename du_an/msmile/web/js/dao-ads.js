@@ -74,8 +74,9 @@
     const d = App.modal({ tieuDe: c.ten, rong: 'rong', than: html`<div class="ta-mot"><p class="ta-kl">${nhan(c)} <b>${viSao(c)}</b></p>${c.khuyen ? html`<p class="ta-khuyen-to qd-${c.khuyen.nhom}">${khuyen(c)}<span>${c.khuyen.noi}</span></p>` : ''}<p class="mo">${[c.ma, phu(c), c.bat ? 'đang bật' : 'đã tắt', c.bat && c.ngan_sach && `ngân sách ${fmt.tien(c.ngan_sach)}/ngày`].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ')}</p>
       <div class="dai-so">${oSo({ ten: 'Tiền chi', so: fmt.tien(c.chi) })}${oSo({ ten: 'Doanh thu', so: fmt.tien(c.dt), phu: `${so(c.don)} đơn` })}${oSo({ ten: 'ROAS', so: rs(c.roas), phu: `Hòa vốn ${rs(D.hoa_von)}` })}${oSo({ ten: 'Hoa hồng ước tính', so: fmt.tien(c.hh) })}</div>
       <h3>Từng ngày</h3><p class="chu-giai"><span><i class="mau" style="background:var(--m2)"></i>Tiền chi</span><span><i class="mau" style="background:var(--m3)"></i>Doanh thu</span></p><div class="bang" data-tung></div>
-      <div class="ta-nut"><button type="button" class="nut" data-chep>Chép tên để tìm trên Facebook</button><button type="button" class="nut chinh" data-pt>Mở trong Phân tích Ads</button></div></div>` });
+      <div class="ta-nut">${DK.duoc() ? html`<button type="button" class="nut chinh" data-dk>Bật tắt, nhân bản</button>` : html`<button type="button" class="nut" data-chep>Chép tên để tìm trên Facebook</button>`}<button type="button" class="nut ${DK.duoc() ? '' : 'chinh'}" data-pt>Mở trong Phân tích Ads</button></div></div>` });
     App.chiaTrang($('[data-tung]', d), ds, tr => html`<table><thead><tr><th>Ngày</th><th class="ta-cot"></th><th class="phai-chu">Tiền chi</th><th class="phai-chu">Doanh thu</th><th class="phai-chu">Đơn</th><th class="phai-chu">ROAS</th></tr></thead><tbody>${tr.map(o => html`<tr><td class="so">${fmt.ngayNgan(o.ngay)}</td><td class="ta-cot" aria-hidden="true"><i style="width:${(o.chi / dinh * 100).toFixed(1)}%"></i><i style="width:${(o.dt / dinh * 100).toFixed(1)}%"></i></td><td class="phai-chu so">${fmt.tien(o.chi)}</td><td class="phai-chu so">${fmt.tien(o.dt)}</td><td class="phai-chu so">${so(o.don)}</td><td class="phai-chu so">${rs(roas(o))}</td></tr>`)}</tbody></table>`);
+    on(d, 'click', '[data-dk]', b => DK.mo(b, { camp: c.ten, tk: c.tk }));
     on(d, 'click', '[data-chep]', () => App.chep(c.ten, 'Đã chép tên chiến dịch'));
     on(d, 'click', '[data-pt]', () => { d.close(); App.diToi('phan-tich', { ky: 'chon', tu: D.tu, den: D.den < homNay() ? D.den : homNay(), tim: c.ten.replace(/,/g, ' '), tk: c.tk }); });
   }
@@ -116,7 +117,7 @@
   async function traCuu(host, q, the) {
       let k = DS.some(x => x[0] === q.ky) ? q.ky : ''; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = '';
       const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' ? ky.khoang(k) : ['', ''];
-      const d = await api.get('/api/ads/dao', tu ? { tu, den } : k ? { ky: k } : {}); el = host;
+      const [d] = await Promise.all([api.get('/api/ads/dao', tu ? { tu, den } : k ? { ky: k } : {}), App.co('ms_camp') && DK.tai()]); el = host;
       const co = (ds, v, md) => ds.some(x => x[0] === v) ? v : md, o = String(q.o || '').split('~');
       S = { xem: co(XEM, q.xem, 'camp'), tt: co(TT, q.tt, 'het'), viec: THU.includes(q.viec) ? q.viec : '', xep: co(COT, q.xep, 'viec'), xuoi: q.xuoi === '1', tim: q.tim || '', o: o.length > 1 && XEM.some(x => x[0] === o[0]) ? [o[0], o.slice(1).join('~')] : null };
       const loc = () => ({ xem: S.xem === 'camp' ? '' : S.xem, tt: S.tt === 'het' ? '' : S.tt, viec: S.viec, xep: S.xep === 'viec' ? '' : S.xep, xuoi: S.xuoi ? 1 : '', tim: S.tim, o: S.o ? S.o.join('~') : '' });
