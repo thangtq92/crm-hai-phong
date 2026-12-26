@@ -2,11 +2,6 @@
 /* Báo cáo Tổng quan: tóm tắt cả kỳ, mỗi khối dẫn sang báo cáo con có số chi tiết. Ai không vào được báo cáo con thì khối hiện đủ dòng ngay tại đây */
 (() => {
   const TOP = 5;
-  const GIAI_BUOC = {
-    'Data mới': 'Khách được thêm trong kỳ', 'Đã gọi, nhắn': 'Đã gọi hoặc nhắn ít nhất một lần, kể cả khách không nghe máy',
-    'Đã nói chuyện': 'Khách đã nghe máy, trả lời hoặc hẹn gọi lại', 'Có nhu cầu': 'Hồ sơ đã ghi nhu cầu hoặc mong muốn',
-    'Chốt đơn': 'Có đơn không hủy, không hoàn', 'Đã nhận hàng': 'Có đơn đã giao thành công',
-  };
   const choGoi = h => h == null ? '–' : h < .1 ? 'Vài phút' : h < 1 ? `${Math.round(h * 60)} phút` : h < 48 ? `${fmt.so(h)} giờ` : `${fmt.so(Math.round(h / 24))} ngày`;
   const pt = (a, b) => b ? Math.round(a / b * 100) : null;
 

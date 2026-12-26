@@ -1,6 +1,7 @@
 """Máy chủ của một dự án CRM. Thường do Trung tâm (chay.py) mở; chạy riêng: đặt CRM_DU_AN rồi python server.py"""
 import datetime as dt
 import gzip
+import contextlib
 import importlib
 import json
 import logging
@@ -19,6 +20,7 @@ from urllib.parse import parse_qsl, quote, unquote, urlsplit
 import su_co
 from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quyen, sao_luu
 from crm import nguon
+from crm.ban_do import tinh_cua
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quyen', 'mau', 'san_pham', 'marketing'):
@@ -38,6 +40,8 @@ KHONG_GHI = {'/api/logout', '/api/password', '/api/login', '/api/setup', '/api/t
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
+NANG = ('/api/bao_cao', '/api/cham_lai', '/api/hoi_quy', '/api/ban_do')  # báo cáo đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
+_luot_nang, _KHONG_CHO = threading.BoundedSemaphore(1), contextlib.nullcontext()
 _sai = {}  # (ip, tên đăng nhập) hoặc ip -> [thời điểm nhập sai]
 _BAM_GIA = bam_mk(secrets.token_hex(8))  # tên không tồn tại vẫn tốn thời gian như thật
 
@@ -276,7 +280,7 @@ class H(BaseHTTPRequestHandler):
             xong = False
             if method == 'GET' or u.path in CHI_DOC:
                 try:
-                    with core.doc() as db:
+                    with _luot_nang if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
                         kq, extra = chay(db)
                         cho_ghi = db.cho_ghi
                     core.ghi_sau(cho_ghi)
@@ -387,6 +391,15 @@ def bao_duong():
     """Gộp sẵn giao diện, rồi 6 giờ một lần cập nhật số liệu chọn chỉ mục."""
     if not giao_dien.GO_LOI:
         giao_dien.trang()
+    try:  # dò sẵn tỉnh của các địa chỉ, để người đầu tiên mở Bản đồ, Chăm lại khách hàng khỏi chờ
+        with core.doc() as db:
+            ds = [r[0] for r in db.execute("SELECT DISTINCT address FROM orders WHERE address<>'' UNION SELECT DISTINCT area FROM customers WHERE area<>'' LIMIT 60000")]
+        for i, a in enumerate(ds):
+            tinh_cua(a)
+            if i % 200 == 0:
+                time.sleep(.01)  # nhường người đang dùng
+    except sqlite3.Error:
+        logging.exception('Dò sẵn tỉnh')
     while True:
         time.sleep(6 * 3600)
         try:

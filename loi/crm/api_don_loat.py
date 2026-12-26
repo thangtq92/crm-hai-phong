@@ -5,7 +5,7 @@ import json
 
 from . import don_pos, rules
 from .api_don import _lay_don, doi_trang_thai, lui, thu_tien
-from .core import Loi, Tep, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua, tien
+from .core import Loi, Tep, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua, tien
 
 TOI_DA = 500
 TEN_VIEC = {'gui': 'Gửi đơn vị vận chuyển', 'giao': 'Đã giao', 'thu': 'Đã thu tiền', 'huy': 'Hủy đơn', 'xoa': 'Xóa đơn',

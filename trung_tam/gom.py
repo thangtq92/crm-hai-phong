@@ -11,7 +11,7 @@ import threading
 import time
 
 from . import du_an, nen, tai_khoan
-from .nen import Loi, bay_gio, ghi, hom_nay, one, route, rows
+from .nen import Loi, bay_gio, ghi, hom_nay, route, rows
 
 KHOA = ('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he')
 NHIP = int(os.environ.get('HP_NHIP_GOM') or 300)  # giây

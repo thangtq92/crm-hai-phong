@@ -4,7 +4,7 @@ Chỉ nói khi đủ đơn và chênh lệch vượt mức ngẫu nhiên (Z, xem
 Tiền "ước tính" là phần tăng thêm nếu nhóm đó đạt mức của phần còn lại."""
 from . import hang
 from .bc_chung import Ky
-from .bc_tuy_chinh import CHIEU, LAI, QUYEN, Ten, VT, _duoc, _nap, _so, _treo, gom
+from .bc_tuy_chinh import CHIEU, LAI, QUYEN, Ten, _duoc, _nap, _so, _treo, gom
 from .core import cong_ngay, hom_nay, route, tien
 from .doanh_so import CHUA_LEN, TRONG
 

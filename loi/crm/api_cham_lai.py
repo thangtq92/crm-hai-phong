@@ -12,13 +12,13 @@ IT_MAU = 30  # dưới số khách này thì tỷ lệ chỉ để tham khảo
 TUOI = ((30, '30–59 ngày'), (60, '60–89 ngày'), (90, 'Từ 90 ngày'))
 
 
-def _doc(db, tu, den):
-    """Các lần liên hệ có đánh dấu trong kỳ, kèm đơn mà từng lần mang lại."""
+def _doc(db, tu, den, nhom=''):
+    """Các lần liên hệ có đánh dấu trong kỳ (nhom: chỉ một nhóm), kèm đơn mà từng lần mang lại."""
     ds = rows(db.execute(f"""SELECT a.id,a.customer_id kh,COALESCE(a.user_id,0) nv,a.nhom,a.moc,a.dot,a.nghi,a.created luc,substr(a.created,1,10) ngay,
           {DA_NOI.replace('result', 'a.result')} noi, a.result LIKE '%: Từ chối liên hệ' tu_choi,
           COALESCE(NULLIF(TRIM(c.source),''),'Chưa rõ') nguon, TRIM(COALESCE(c.lost_reason,'')) ly_do, TRIM(COALESCE(c.concern,'')) ban_khoan
         FROM activities a JOIN customers c ON c.id=a.customer_id
-        WHERE a.type='lien_he' AND a.nhom<>'' AND a.created>=? AND a.created<?""", (tu, cong_ngay(den, 1))))
+        WHERE a.type='lien_he' AND a.nhom<>'' AND (?='' OR a.nhom=?) AND a.created>=? AND a.created<?""", (nhom, nhom, tu, cong_ngay(den, 1))))
     don = {}
     for o in db.execute(f"""SELECT o.cham_id,o.status,o.total,o.loai='Bán' ban FROM activities a JOIN orders o ON o.cham_id=a.id
         WHERE a.type='lien_he' AND a.created>=? AND a.created<? AND NOT {nhap()}""", (tu, cong_ngay(den, 1))):

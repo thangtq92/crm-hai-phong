@@ -49,7 +49,6 @@ window.BanDoCanh = function (cv, G, topo, THUOC, kh, DOI, ANH) {
     const l = [0]; for (let i = 1; i < o.length; i++) l.push(l[i - 1] + kcg(o[i - 1], o[i])); const D = l[l.length - 1], r = []; let j = 1; for (let i = 0; i < n; i++) { const t = D * i / (n - 1); while (j < l.length - 1 && l[j] < t) j++; r.push(tr(o[j - 1], o[j], (t - l[j - 1]) / (l[j] - l[j - 1] || 1))) } return { r, D }
   }
   const gan = c => TRUC.reduce((j, p, k) => kcg(p, c) < kcg(TRUC[j], c) ? k : j, 0);
-  const doc3 = (p, y) => [p[0], cao3(p[0], p[1]) + y, p[1]];
   const giai = (lo, r, w, a) => { for (let i = 1; i < r.length; i++) { const t = (k) => { const u = r[Math.max(0, k - 1)], v = r[Math.min(r.length - 1, k + 1)], x = v[0] - u[0], z = v[1] - u[1], l = Math.hypot(x, z) || 1; return [-z / l * w, x / l * w] }, m = t(i - 1), n = t(i), A = r[i - 1], B = r[i], p = (q, k, e) => [q[0] + k[0] * e, cao3(q[0], q[1]) + CAO, q[1] + k[1] * e, e * 100 + a]; lo.push(...p(A, m, 1), ...p(A, m, -1), ...p(B, n, 1), ...p(B, n, 1), ...p(A, m, -1), ...p(B, n, -1)) } };
   const rd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x) };
   let HX = [12, -8.2], KHO = [], nNha = 0, nLo = 0, nDon = 0;

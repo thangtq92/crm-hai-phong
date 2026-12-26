@@ -190,7 +190,6 @@
 
       const thamSo = () => st.the === 'goi' ? { owner: st.owner, nhom_mua: st.nhom_mua, hang: st.hang, page: st.page, size: st.da_size, mau_sac: st.da_mau, ma: st.da_ma, ky_mon: st.ky_mon }
         : st.the === 'hang' ? { ma: st.ma, mau_sac: st.mau_sac, size: st.size, owner: st.owner } : { thang: st.thang, owner: st.owner };
-      const coGiaTri = x => Object.fromEntries(Object.entries(x).filter(([, v]) => v));
       const chonNV = () => App.co('xem_het') ? html`<select name="owner" aria-label="Người phụ trách"><option value="">Tất cả nhân viên</option><option value="0" ${st.owner === '0' ? 'selected' : ''}>Chưa giao</option>${App.meta.users.filter(u => u.active && u.sale).map(u => html`<option value="${u.id}" ${String(u.id) === st.owner ? 'selected' : ''}>${u.name}</option>`)}</select>` : '';
 
       const nhanCu = (ds, v) => v && !ds.includes(v) ? [v, ...ds] : ds;

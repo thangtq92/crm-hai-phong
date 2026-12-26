@@ -565,7 +565,6 @@
   }
 
   /* Màn khác (vd hộp Đi đơn) mở cùng hộp sửa này */
-  App.suaDonDuoc = suaDuoc;
   App.suaDon = (id, xong = lamMoi) => suaHang({ id }, xong);
 
   async function suaHang(d, xong) {

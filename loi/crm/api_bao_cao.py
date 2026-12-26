@@ -275,7 +275,7 @@ def dashboard(x):
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
     noi, a = ('', []) if ai is None else (' JOIN customers c ON c.id=o.customer_id WHERE c.owner_id=?', [ai])  # như danh sách ở màn Đơn hàng
     d = dict(x.db.execute(f"""SELECT COALESCE(SUM(thu),0) chua_thu, COALESCE(SUM(thu*total),0) tien_chua_thu, COALESCE(SUM(tre),0) don_tre, COALESCE(SUM(so_hoan),0) don_so_hoan FROM (
-          SELECT o.total, ({CHUA_THU}) thu, (o.status IN('Chờ giao','Đang giao') AND o.eta<? AND NOT {nhap()}) tre, {f'({don_pos.SO_HOAN} AND NOT {nhap()})' if don_pos.co() else 0} so_hoan FROM orders o{noi})""", (hom_nay(), *a)).fetchone())
+          SELECT o.total, ({CHUA_THU}) thu, (o.status IN('Chờ giao','Đang giao') AND o.eta<? AND NOT {nhap()}) tre, {f'({don_pos.SO_HOAN} AND NOT {nhap()})' if don_pos.co() else 0} so_hoan FROM orders o{noi}{' AND' if noi else ' WHERE'} (o.paid_at='' OR o.status IN('Chờ giao','Đang giao')))""", (hom_nay(), *a)).fetchone())
     qua_han = nay['tong']['viec_qua_han']
     if ai is None:
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,

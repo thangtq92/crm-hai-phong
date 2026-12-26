@@ -6,7 +6,7 @@ from functools import lru_cache
 from itertools import groupby
 
 from crm import quyen, rules
-from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, one, route, rows
+from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, route, rows
 
 from . import gop, hang
 from .gop import HANG_KHACH, NHOM_MUA

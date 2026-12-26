@@ -85,7 +85,7 @@ def hieu_qua(x):
         o = luoi.setdefault((thu, gio // 2 * 2), [0, 0])
         o[0] += n
         o[1] += n if kq != 'Không nghe máy' else 0
-    cs = [a for a in _doc(x.db, k.tu, k.den) if a['nhom'] == 'C' and k.ai in (None, a['nv'])]
+    cs = [a for a in _doc(x.db, k.tu, k.den, 'C') if k.ai in (None, a['nv'])]
     return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'it_mau': IT_MAU, 'nay': nay, 'cu': tinh(True)[5], 'pheu': [t for t, _ in PHEU],
             'chot': {n: chia(ds, n) for n in ('nguon', 'nhom_khach') if n in CHIA},
             'goi_dau': [*_dem(cho, GIO), dict(ten='Chưa gọi', so=len(ds) - len(cho))],

@@ -46,7 +46,7 @@ KHO_MD = {'ten': '', 'kd': 105.85, 'vd': 21.03, 'khai': False}  # chưa khai kho
 KHOA_KHO = 'ban_do_kho'
 
 
-@lru_cache(20000)
+@lru_cache(60000)
 def tinh_cua(chu):
     """Số thứ tự tỉnh trong một địa chỉ, lấy tên đứng cuối cùng. CHUA_RO nếu không thấy."""
     s = re.sub(r'[^a-z0-9]+', ' ', bo_dau(chu or '').lower()).strip()

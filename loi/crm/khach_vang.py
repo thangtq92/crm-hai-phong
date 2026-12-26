@@ -5,7 +5,6 @@ Hàng gia dụng bền, ít khi phải mua lại cùng món, nên mốc chăm d�
 import datetime as dt
 from collections import Counter
 
-from . import don_pos
 from .core import hom_nay
 from .doanh_so import CHUA_LEN, CON_HIEU_LUC, nhap
 

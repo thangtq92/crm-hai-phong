@@ -15,7 +15,7 @@ import time
 import unicodedata
 
 from crm import core
-from crm.core import Loi, bay_gio, chuoi, cong_ngay, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
+from crm.core import Loi, bay_gio, chuoi, cong_ngay, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, pancake as pc
 
 from . import ads_that, api_camp
