@@ -71,7 +71,7 @@ CHI_SO = [
     ('ship', 'Phí giao thu khách', 'tien', lambda g: g['ship'], 'Phí giao khách trả trên các đơn không hủy, không hoàn', 0, None, 'Bán hàng'),
     ('tao', 'Đơn lên', 'so', lambda g: g['tao'], 'Mọi đơn có món hàng, kể cả đơn sau đó hủy hoặc hoàn', 0, None, 'Chốt đơn'),
     ('de_so', 'Chỉ để lại số', 'so', lambda g: g['de_so'], 'Khách để lại số nhưng chưa lên món nào, đã hủy hoặc còn chờ gọi', 1, None, 'Chốt đơn'),
-    ('tl_chot', 'Tỷ lệ chốt', 'pt', lambda g: _chia(g['tao'] - g['huy'], g['tao'] + g['de_so'] - g['trung'], 100, 1), 'Đơn không bị hủy trên mọi lượt đặt, gồm cả khách chỉ để lại số, không tính lượt đặt trùng', 0, None, 'Chốt đơn'),
+    ('tl_chot', 'Lượt đặt thành đơn', 'pt', lambda g: _chia(g['tao'] - g['huy'], g['tao'] + g['de_so'] - g['trung'], 100, 1), 'Đơn không bị hủy trên mọi lượt đặt, gồm cả khách chỉ để lại số, không tính lượt đặt trùng', 0, None, 'Chốt đơn'),
     ('huy', 'Đơn hủy', 'so', lambda g: g['huy'], 'Đơn đã lên món rồi bị hủy', 1, None, 'Chốt đơn'),
     ('tl_huy', 'Tỷ lệ hủy', 'pt', lambda g: _chia(g['huy'], g['tao'], 100, 1), 'Đơn hủy trên mọi đơn lên', 1, None, 'Chốt đơn'),
     ('trung', 'Đặt trùng', 'so', lambda g: g['trung'], f'Lượt bị hủy hoặc chỉ để lại số, nhưng khách có đơn khác không hủy trong {TRUNG} ngày', 0, None, 'Chốt đơn'),
@@ -115,7 +115,7 @@ def _m(id_, nhom, ten, mo_ta, dong, so, cot='', kieu='', o='', loc=None, moc='le
 
 
 MAU = [
-    _m('kd-ngay', 'Kinh doanh', 'Bán hàng từng ngày', 'Đơn, tiền, tỷ lệ chốt và lãi mỗi ngày', 'ngay', 'tien so_don gt_don tl_chot tl_mat lai', kieu='duong'),
+    _m('kd-ngay', 'Kinh doanh', 'Bán hàng từng ngày', 'Đơn, tiền, lượt đặt thành đơn và lãi mỗi ngày', 'ngay', 'tien so_don gt_don tl_chot tl_mat lai', kieu='duong'),
     _m('kd-san-pham', 'Kinh doanh', 'Sản phẩm nào đáng đẩy', 'Tiền, lãi, hủy và hoàn của từng sản phẩm', 'san_pham', 'tien so_don mon tl_mat tl_hoan lai tl_lai', kieu='ngang'),
     _m('kd-gio', 'Kinh doanh', 'Giờ nào khách đặt nhiều', 'Đơn lên theo giờ và thứ, để xếp người trực', 'gio', 'tao tl_chot tien', cot='thu', o='tao'),
     _m('kd-gia-don', 'Kinh doanh', 'Đơn to, đơn nhỏ', 'Khoảng giá trị đơn nào ra lãi', 'gia_don', 'so_don tien ty_trong tl_mat tl_hoan lai', kieu='cot'),
@@ -131,7 +131,7 @@ MAU = [
     _m('vh-tinh-hang', 'Giao hàng', 'Hãng nào hợp tỉnh nào', 'Tỷ lệ hoàn của từng hãng ở từng tỉnh', 'tinh', 'tl_hoan gui hoan', cot='hang_vc', o='tl_hoan'),
     _m('vh-ly-do', 'Giao hàng', 'Vì sao hoàn', 'Lý do hoàn theo từng hãng', 'ly_do_hoan', 'hoan tien_hoan phi', cot='hang_vc', o='hoan', loc={'trang_thai': ['Hoàn hàng']}),
     _m('vh-xu-ly', 'Giao hàng', 'Gửi chậm có hoàn nhiều hơn không', 'So đơn gửi nhanh với đơn để lâu', 'xu_ly', 'gui giao hoan tl_hoan ngay_giao', kieu='cot', o='tl_hoan'),
-    _m('qt-nhan-vien', 'Quản trị', 'Hiệu quả từng người bán', 'Lượt nhận, tỷ lệ chốt, hoàn, giá trị đơn, lãi', 'nguoi_ban', 'tao tl_chot so_don tien gt_don tl_mat tl_hoan lai', kieu='ngang', o='tien'),
+    _m('qt-nhan-vien', 'Quản trị', 'Hiệu quả từng người bán', 'Lượt nhận, lượt đặt thành đơn, hoàn, giá trị đơn, lãi', 'nguoi_ban', 'tao tl_chot so_don tien gt_don tl_mat tl_hoan lai', kieu='ngang', o='tien'),
     _m('qt-lai', 'Quản trị', 'Lãi từng tháng', 'Doanh số, giá vốn, phí hãng, lãi trước quảng cáo', 'thang', 'tien von phi lai tl_lai tl_mat tl_hoan', kieu='cot', o='lai'),
     _m('qt-tuan', 'Quản trị', 'Sức khỏe từng tuần', 'Các tỷ lệ chính qua từng tuần', 'tuan', 'tien so_don tl_chot tl_mat tl_hoan ngay_gui ngay_giao', kieu='duong'),
     _m('qt-khach', 'Quản trị', 'Khách mới và khách mua lại', 'Khách cũ góp bao nhiêu', 'khach', 'so_don khach tien ty_trong gt_don tl_hoan', kieu='cot', o='tien'),
