@@ -9,6 +9,7 @@ import re
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import nullcontext
 
 from crm import core
@@ -20,6 +21,7 @@ from .api_nap_ads import _ma
 
 GOC, QUYEN_NOI = '/api/ads/pos_fb', 'cd_du_lieu'
 LUI, DOC_LAI, NGAY_DEM = 30, 3, 28  # lần đầu lấy từng này ngày; mỗi giờ đọc lại 3 ngày; mỗi đêm đọc lại 28 ngày vì Facebook còn sửa số cũ
+CUNG_LUC = 4  # số tài khoản hỏi Facebook cùng lúc; nhiều hơn thì dễ bị Facebook giới hạn, máy chủ cũng ít bộ nhớ
 NHIP_FB, NHIP_POS, NHIP_LOI = 3600, 3 * 3600, 900
 UU = {'CONVERSATIONS': 'Tin nhắn', 'MESSAGING_PURCHASE_CONVERSION': 'Mua qua tin nhắn', 'OFFSITE_CONVERSIONS': 'Chuyển đổi', 'LINK_CLICKS': 'Click link', 'POST_ENGAGEMENT': 'Tương tác', 'REACH': 'Tiếp cận', 'THRUPLAY': 'Xem video'}
 
@@ -158,20 +160,37 @@ def _doc_ch():
 
 def _keo_fb(khoa, ch, tu, den):
     goi, ten, hong = fb.Goi(khoa), ten_tk(ch['tk']), []
-    CHAY.update(tong=len(ch['tk']) + 1, xong=0)
-    for t in ch['tk']:
-        CHAY['viec'] = f"Đang lấy {ten[t['id']]}"
+    CHAY.update(tong=len(ch['tk']) + 1, xong=0, viec='Đang lấy số các tài khoản')
+    dung = []  # Facebook đã báo giới hạn: tài khoản chưa hỏi thì thôi, hỏi tiếp chỉ bị khóa lâu hơn
+
+    def doc(t):
+        if dung:
+            raise dung[0]
         try:
-            ds, bat = goi.theo_ngay(t['id'], tu, den), goi.dang_bat(t['id'])
-            with pc._ghi() as db:
-                if [x['id'] for x in cau_hinh(db, 'ads_that').get('tk', [])] != [x['id'] for x in ch['tk']]:
-                    return 'Đã dừng vì danh sách tài khoản vừa đổi'
-                ghi_fb(db, t['id'], ten[t['id']], tu, den, ds, bat)
+            return goi.theo_ngay(t['id'], tu, den), goi.dang_bat(t['id'])
         except fb.LoiFacebook as e:
-            if e.khoa and 'hết hạn' in e.msg:
-                raise
-            hong.append(f"{ten[t['id']]}: {e.msg}")
-        CHAY['xong'] += 1
+            if (e.khoa and 'hết hạn' in e.msg) or (e.tam and 'giới hạn' in e.msg):
+                dung.append(e)
+            raise
+    # Nhiều luồng chỉ để chờ Facebook trả lời; ghi vào CRM vẫn lần lượt ở luồng này, mỗi tài khoản một lượt ngắn
+    with ThreadPoolExecutor(CUNG_LUC) as nhom:
+        viec = {nhom.submit(doc, t): t for t in ch['tk']}
+        try:
+            for v in as_completed(viec):
+                t = viec[v]
+                try:
+                    ds, bat = v.result()
+                    with pc._ghi() as db:
+                        if [x['id'] for x in cau_hinh(db, 'ads_that').get('tk', [])] != [x['id'] for x in ch['tk']]:
+                            return 'Đã dừng vì danh sách tài khoản vừa đổi'
+                        ghi_fb(db, t['id'], ten[t['id']], tu, den, ds, bat)
+                except fb.LoiFacebook as e:
+                    if e.khoa and 'hết hạn' in e.msg:
+                        raise
+                    hong.append(f"{ten[t['id']]}: {e.msg}")
+                CHAY['xong'] += 1
+        finally:
+            nhom.shutdown(wait=False, cancel_futures=True)
     CHAY['viec'] = 'Đang ghép đơn với quảng cáo'
     with core.doc() as db:
         thieu = [r[0] for r in db.execute("""SELECT DISTINCT p.quang_cao FROM don_pos p LEFT JOIN fb_qc q ON q.id=p.quang_cao WHERE p.quang_cao GLOB '[0-9]*' AND length(p.quang_cao)>5

@@ -7,11 +7,12 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kiem_msmile import chay_ma, ok, so  # noqa: E402
 
-MA = r"""import contextlib, json, os, threading
+MA = r"""import contextlib, json, os, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from crm import core
 NAY = core.hom_nay(); ng = lambda n: core.cong_ngay(NAY, n)
+KH, DEM = threading.Lock(), [0, 0]
 HOI, TT = [], dict(loi=None, chi_hai=False)
 KHOA = 'EAA' + 'x' * 60
 def dong(n, ad, chi, camp='c1', nhom='g1', tin=0, mua=0, tien=0):
@@ -27,6 +28,9 @@ class Gia(BaseHTTPRequestHandler):
         if TT['loi'] and (TT['loi'][2] in u.path): ma, d = TT['loi'][0], {'error': TT['loi'][1]}
         elif u.path == '/me/adaccounts': d = {'data': [dict(id='act_111', name='TK3 MSmile', account_status=1, currency='VND'), dict(id='act_222', name='TK3 Tường Vi Msmile', account_status=1, currency='VND'), dict(id='act_333', name='TK An Cung', account_status=1, currency='VND'), dict(id='act_444', name='USD Msmile', account_status=1, currency='USD')]}
         elif u.path.endswith('/insights'):
+            with KH: DEM[0] += 1; DEM[1] = max(DEM)
+            time.sleep(TT.get('cho', 0))
+            with KH: DEM[0] -= 1
             r = json.loads(q['time_range']); ds = [x for x in SO[tk] if r['since'] <= x['date_start'] <= r['until']]
             if TT['chi_hai'] and r['since'] != r['until']: ma, d = 400, {'error': dict(code=100, error_subcode=1487534, message='Please reduce the amount of data')}
             elif 'after' not in q and len(ds) > 1: d = {'data': ds[:1], 'paging': dict(cursors=dict(after='A2'), next='http://x/?access_token=lo')}
@@ -93,6 +97,13 @@ TT['chi_hai'] = True; ra['chia'] = [t.lay_so(ng(-4), NAY), len(dem())]; TT['chi_
 TT['loi'] = (400, dict(code=17, message='limit'), 'act_222'); ra['mot_hong'] = t.lay_so(); TT['loi'] = None
 TT['loi'] = (400, dict(code=190, message=KHOA), 'act_'); ra['khoa_hong'] = t.lay_so(); c = cau_hinh(db, 'ads_that'); ra['dung'] = [bool(c['dung']), t.den_luot(c, 'fb'), KHOA in json.dumps(c), len(dem())]; TT['loi'] = None
 ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=core.bay_gio()), 'fb')]
+c0 = cau_hinh(db, 'ads_that'); goc_keo = t.ghi_fb; GHI = []; t.ghi_fb = lambda db, i, *a: GHI.append((i, threading.get_ident()))
+SO.update({f'9{i}': [] for i in range(10)}); tk10 = [dict(id=f'9{i}', ten=f'TK {i} MSmile') for i in range(10)]
+with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'tk': tk10, 'dung': ''}); db.commit()
+DEM[:] = [0, 0]; TT['cho'] = .3; td = time.time(); l = t.lay_so(ng(-1), ng(-1)); ra['song_song'] = [l, DEM[1], time.time() - td < 2.4, len(set(GHI)), len({x[1] for x in GHI})]
+TT['cho'] = 0; HOI.clear(); TT['loi'] = (400, dict(code=17, message='limit'), 'act_'); ra['gioi_han'] = [t.lay_so(ng(-1), ng(-1)), len(HOI)]; TT['loi'] = None
+t.ghi_fb = goc_keo
+with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'dung': ''}); db.commit()
 t.lay_so(ng(-50), ng(-45)); ra['lui'] = cau_hinh(db, 'ads_that')['dau'] == ng(-50) and json.loads([h for h in HOI if h[0].endswith('/insights')][-1][1]['time_range'])['until'] >= ng(-30)
 goi(t.chon_tk, body=dict(tk=['111'])); ra['bo_tk'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE camp_id='c2'").fetchone()[0], db.execute("SELECT bat FROM fb_camp WHERE id='c2'").fetchone()[0]]
 # Tạm dùng số của POS Cake khi không có khóa Facebook
@@ -143,6 +154,8 @@ ok('Facebook sửa số thì theo số mới', sorted(map(tuple, d['sua'])) == [
 ok('quá nhiều số thì tự chia nhỏ', d['chia'] == ['', 3], d['chia'])
 ok('một tài khoản hỏng, tài khoản khác vẫn lấy', 'TK3 Tường Vi' in d['mot_hong'] and 'giới hạn' in d['mot_hong'], d['mot_hong'])
 ok('khóa hỏng thì dừng chờ, giữ số cũ, không lưu khóa vào dữ liệu', 'hết hạn' in d['khoa_hong'] and d['dung'] == [True, False, False, 3], (d['khoa_hong'], d['dung']))
+ok('10 tài khoản lấy cùng lúc tối đa 4, ghi lần lượt một luồng', d['song_song'] == ['', 4, True, 10, 1], d['song_song'])
+ok('Facebook báo giới hạn thì thôi hỏi tiếp', 'giới hạn' in d['gioi_han'][0] and d['gioi_han'][1] <= 8, d['gioi_han'])
 ok('lịch tự lấy', d['moc'] == [True, False, False], d['moc'])
 ok('lấy khoảng cũ thì lấy liền, không hở ngày', d['lui'])
 ok('bỏ tài khoản thì bỏ số', d['bo_tk'] == [0, 0], d['bo_tk'])
