@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.20 (đang chạy)** | 26/12/2026 15:05 | Tỷ lệ hoàn ở Đơn hàng, Khách hàng; khách để lại số vào diện chăm | gce76e022 |
+| **3.21 (đang chạy)** | 26/12/2026 15:11 | Sửa lỗi mở danh sách tài khoản quảng cáo Facebook | gba639c6f |
+| 3.20 | 26/12/2026 15:05 | Tỷ lệ hoàn ở Đơn hàng, Khách hàng; khách để lại số vào diện chăm | gce76e022 |
 | 3.19 | 26/12/2026 14:44 | Msmile: báo cáo Ads từ POS, Facebook, có nút đồng bộ | gbf8f064f |
 | 3.18 | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
 | 3.17 | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
@@ -48,6 +49,21 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.21, 26/12/2026 15:11
+
+**Cập nhật**
+- Không có tính năng mới.
+
+**Đã sửa lỗi**
+- Ads từ POS, Facebook: bấm Chọn tài khoản hoặc Tài khoản sau khi đã dán khóa thì báo lỗi, không mở được danh sách tài khoản quảng cáo (có từ bản 3.19).
+
+**Lỗi phát hiện, chưa sửa**
+- Dự án Thezela có 9 phép thử hỏng từ trước (đơn, số liệu, chấm lại, báo cáo khách hàng).
+
+**Nguy cơ còn lại**
+- Phần lấy số từ Facebook chưa được đối chiếu với Trình quản lý quảng cáo.
+- Bản quay lại: `/root/truoc-gba639c6f.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.20, 26/12/2026 15:05
 
