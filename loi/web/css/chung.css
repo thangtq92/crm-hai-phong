@@ -60,6 +60,9 @@ a { color: var(--chinh); }
 .phai { min-width: 0; }
 .tren { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: var(--cao-tren); padding: 0 24px 0 14px; background: #fffffff5; border-bottom: 1px solid var(--vien); }
 .tren .ten-man, .tren .chi-dd { display: none; } .tren #them-khach { margin-left: auto; }
+/* Nút thu gọn menu nằm cạnh logo. Màn không cần tìm khách thì bỏ cả thanh trên (máy tính), điện thoại bỏ hai nút tìm và thêm khách */
+.ben { overflow-x: hidden; } .ben #gon { position: absolute; top: 17px; right: 8px; color: #a9bbd4; } .ben #gon:hover { background: #ffffff1f; color: #fff; } .ben .hieu { margin-right: 34px; } .gon .ben #gon { position: static; align-self: center; margin: 0 0 4px; } .gon .ben .hieu { margin-right: 2px; }
+@media (min-width: 861px) { .khong-khach { --cao-tren: 0px; } .khong-khach .tren { display: none; } } @media (max-width: 860px) { .khong-khach .tren :is([data-mo-tim], [data-them-khach]) { display: none; } }
 .tim { position: relative; flex: 0 1 440px; }
 .tim > .icon { position: absolute; left: 12px; top: 10px; color: var(--chu-mo); }
 .tim input { padding-left: 38px; background: var(--nen); border-color: transparent; } .tim input:hover { border-color: var(--vien-dam); } .tim input:focus { background: var(--mat); }

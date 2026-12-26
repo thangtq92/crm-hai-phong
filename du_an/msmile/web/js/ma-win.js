@@ -84,7 +84,9 @@
   App.page('ma-win', {
     ten: 'Mã win', icon: 'cup', nhom: 'Quảng cáo', quyen: ['ms_ads'],
     async render(el, q) {
-      const st = { chieu: CHIEU.some(c => c[0] === q.chieu) ? q.chieu : 'ma', hang: '', tim: '', trang: 1 };
+      const st = { chieu: CHIEU.some(c => c[0] === q.chieu) ? q.chieu : 'ma', hang: '', tim: '', trang: 1, cot: App.cot.moi() };
+      const cotMW = () => [{ k: 'ten', ten: tenChieu(), loai: 'chu', v: ([x]) => ten(x) + ' ' + khoaChu(x) }, { k: 'hang', ten: 'Hạng', loai: 'chon', v: ([x]) => x.hang }, null, { k: 'diem', ten: 'Điểm', v: ([x]) => x.hang === 'Thử thêm' ? null : x.diem }, { k: 'roas3', ten: 'ROAS 3 ngày', v: ([x]) => x.roas3 }, { k: 'roas_ky', ten: 'ROAS kỳ', v: ([x]) => x.roas_ky }, { k: 'sau', ten: 'Sau hoàn', giai: 'ROAS đã trừ hàng hoàn', v: ([x]) => x.roas_sau_hoan },
+        { k: 'bien', ten: 'So hòa vốn', giai: 'ROAS 3 ngày chia cho ROAS hòa vốn. Hòa vốn đã tính phần hàng hoàn của mã. Từ 1 là có lãi, từ 1,2 là lãi chắc', v: ([x]) => x.bien }, { k: 'hoan', ten: 'Hoàn', v: ([x]) => x.hoan }, { k: 'chi3', ten: 'Chi 3 ngày', vd: '150k', v: ([x]) => x.chi3 }, { k: 'dt3', ten: 'Doanh số 3 ngày', vd: '1tr', v: ([x]) => x.dt3 }, null, null];
       let d = null, luot = 0;
       ve(el, html`<div class="dau"><h1>Mã win</h1><div class="tab" role="group" aria-label="Xếp hạng theo">${CHIEU.map(([k, t]) => html`<button type="button" data-chieu="${k}">${t}</button>`)}</div></div>
         <div data-moc></div>
@@ -97,11 +99,12 @@
         const so = Object.fromEntries(HANG.map(h => [h, d.ds.filter(x => x.hang === h).length]));
         ve($('[data-loc-hang]', el), [['', html`Tất cả ${dem(d.ds.length)}`], ...HANG.filter(h => so[h]).map(h => [h, html`${h} ${dem(so[h])}`])].map(([h, t]) => html`<button type="button" data-h="${h}" title="${NGHIA[h] || ''}" aria-pressed="${String(st.hang === h)}">${t}</button>`));
         const k = st.tim.toLowerCase();
-        const ds = d.ds.map((x, i) => [x, i]).filter(([x]) => (!st.hang || x.hang === st.hang) && (!k || (ten(x) + ' ' + khoaChu(x)).toLowerCase().includes(k)))
-          .sort(([a], [b]) => (a.hang === 'Thử thêm') - (b.hang === 'Thử thêm')); /* chưa xếp hạng thì để cuối, còn lại giữ thứ tự điểm */
-        if (!ds.length) { ve(vung, html`<section class="khoi">${trong(d.ds.length ? 'Không có dòng nào khớp' : 'Kỳ này chưa có số để xếp hạng', d.ds.length ? 'Bỏ bớt điều kiện lọc.' : '')}</section>`); return; }
+        const cot = cotMW(), dau = App.cot.the(cot.filter(Boolean), st.cot);
+        const ds = App.cot.loc(d.ds.map((x, i) => [x, i]).filter(([x]) => (!st.hang || x.hang === st.hang) && (!k || (ten(x) + ' ' + khoaChu(x)).toLowerCase().includes(k)))
+          .sort(([a], [b]) => (a.hang === 'Thử thêm') - (b.hang === 'Thử thêm')), cot.filter(Boolean), st.cot); /* chưa xếp hạng thì để cuối, còn lại giữ thứ tự điểm */
+        if (!ds.length) { ve(vung, html`${dau}<section class="khoi">${trong(d.ds.length ? 'Không có dòng nào khớp' : 'Kỳ này chưa có số để xếp hạng', d.ds.length ? 'Bỏ bớt điều kiện lọc.' : '')}</section>`); return; }
         const moi = soDong(); st.trang = Math.min(st.trang, Math.ceil(ds.length / moi));
-        ve(vung, html`<div class="bang the mw-bang" tabindex="0" role="region" aria-label="Bảng xếp hạng">${phanTrang({ tong: ds.length, trang: st.trang, moi })}<table><thead><tr><th>${tenChieu()}</th><th>Hạng</th><th>Lý do</th><th class="phai-chu">Điểm</th><th class="phai-chu">ROAS 3 ngày</th><th class="phai-chu">ROAS kỳ</th><th class="phai-chu" title="ROAS đã trừ hàng hoàn">Sau hoàn</th><th class="phai-chu" title="ROAS 3 ngày chia cho ROAS hòa vốn. Hòa vốn đã tính phần hàng hoàn của mã. Từ 1 là có lãi, từ 1,2 là lãi chắc">So hòa vốn</th><th class="phai-chu">Hoàn</th><th class="phai-chu">Chi 3 ngày</th><th class="phai-chu">Doanh số 3 ngày</th><th class="phai-chu" title="Số ngày trên hòa vốn chia cho số ngày có chi, trong 7 ngày">Độ đều</th><th>Xu hướng</th></tr></thead>
+        ve(vung, html`${dau}<div class="bang the mw-bang" tabindex="0" role="region" aria-label="Bảng xếp hạng">${phanTrang({ tong: ds.length, trang: st.trang, moi })}<table><thead><tr>${cot.slice(0, 11).map(c => c ? App.cot.th(c, st.cot) : html`<th>Lý do</th>`)}<th class="phai-chu" title="Số ngày trên hòa vốn chia cho số ngày có chi, trong 7 ngày">Độ đều</th><th>Xu hướng</th></tr></thead>
           <tbody>${ds.slice((st.trang - 1) * moi, st.trang * moi).map(([x, i]) => { const b = mucBien(x.bien); return html`<tr data-id="${i}"><td class="dau-the" title="${khoaChu(x)}"><span class="ms-ma">${['ma', 'camp'].includes(st.chieu) && x.ma ? anhSP(x.ma, 'be') : ''}<span><button type="button" class="mw-ten">${ten(x)}</button>${Array.isArray(x.khoa) && x.khoa[1] ? html`<small>${x.khoa[1]}</small>` : ''}</span></span></td><td class="goc-the">${hang(x.hang)}</td><td class="mw-ly ca-dong">${x.ly_do || cong(x).join('. ')}</td><td class="phai-chu so" data-nhan="Điểm">${x.hang === 'Thử thêm' || !co(x.diem) ? '–' : fmt.so(Math.round(x.diem))}</td><td class="phai-chu so" data-nhan="ROAS 3 ngày"><b>${roas(x.roas3)}</b></td><td class="phai-chu so" data-nhan="ROAS kỳ">${roas(x.roas_ky)}</td><td class="phai-chu so bo-dd">${roas(x.roas_sau_hoan)}</td><td data-nhan="So hòa vốn" class="phai-chu so ${b ? 'kd-' + b[0] : ''}" title="${b ? b[1].slice(2) : ''}">${roas(lam2(x.bien))}${b ? ' ' + b[1][0] : ''}</td><td class="phai-chu so" data-nhan="Hoàn">${hoanO(x.hoan, { mau: x.mau_nho, theoMa: x.hoan_theo_ma })}</td><td class="phai-chu so" data-nhan="Chi 3 ngày">${tien(x.chi3)}</td><td class="phai-chu so" data-nhan="Doanh số 3 ngày">${tien(x.dt3)}<small>${fmt.so(x.don3)} đơn</small></td><td class="phai-chu so bo-dd">${deu(x.deu)}</td><td data-nhan="Xu hướng">${xuHuong(x)}</td></tr>`; })}</tbody></table></div>`);
       };
       const tai = async lanDau => {
@@ -119,9 +122,10 @@
           if (l === luot) { d = null; ve(vung, html`<section class="khoi">${trong('Chưa tải được bảng xếp hạng', e.message, html`<button type="button" class="nut" data-lai>Thử lại</button>`)}</section>`); }
         }
       };
-      on(el, 'click', '[data-chieu]', b => { if (b.dataset.chieu === st.chieu) return; Object.assign(st, { chieu: b.dataset.chieu, hang: '', tim: '', trang: 1 }); oTim.value = ''; url(); tai(); });
+      on(el, 'click', '[data-chieu]', b => { if (b.dataset.chieu === st.chieu) return; Object.assign(st, { chieu: b.dataset.chieu, hang: '', tim: '', trang: 1, cot: App.cot.moi() }); oTim.value = ''; url(); tai(); });
       on(el, 'click', '[data-h]', b => { if (!d) return; st.hang = b.dataset.h; st.trang = 1; veBang(); $$('[data-h]', el).find(x => x.dataset.h === st.hang)?.focus(); });
       oTim.addEventListener('input', tre(() => { if (!d) return; st.tim = oTim.value.trim(); st.trang = 1; veBang(); }, 150));
+      App.cot.gan(vung, () => ({ cot: cotMW().filter(Boolean), ds: d.ds.map((x, i) => [x, i]), st: st.cot }), () => { st.trang = 1; veBang(); });
       on(vung, 'click', '[data-trang]', b => { st.trang = +b.dataset.trang; veBang(); });
       on(vung, 'change', '[name=moi]', () => { st.trang = 1; veBang(); });
       on(el, 'click', '[data-lai]', () => tai());

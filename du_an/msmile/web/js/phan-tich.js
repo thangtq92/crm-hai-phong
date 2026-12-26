@@ -122,19 +122,55 @@
   const doi = (v, giai, mau = true) => { if (!co(v)) return ''; const p = Math.round(v * 100) || 0; return html`<i class="pt-doi ${!p || !mau ? '' : p > 0 ? 'len' : 'xuong'}" title="${giai}">${p > 0 ? '▲ +' : p < 0 ? '▼ ' : ''}${p.toLocaleString('vi-VN')}%</i>`; };
   const tg = n => !co(n) ? '–' : !n ? '0đ' : Math.abs(n) < 1e6 ? fmt.so(Math.round(n / 1e3)) + 'k' : (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tr';
   const oNgan = (r, n) => { const x = r.ngan?.[n], du = !co(r.tuoi) || r.tuoi >= 2 * n; return !x ? '–' : html`<div class="pt-ngan"><span>ROAS</span><b>${roas(x.roas)}</b>${doi(x.ss, 'So với ROAS 3 ngày') || html`<i></i>`}<span>Doanh số</span><b title="${t0(x.dt)}">${tg(x.dt)}</b>${doi(du ? x.ss_dt : null, `So với ${n} ngày liền trước`) || html`<i></i>`}<span>Chi phí</span><b title="${t0(x.chi)}">${tg(x.chi)}</b>${doi(du ? x.ss_chi : null, `So với ${n} ngày liền trước`, false) || html`<i></i>`}</div>`; };
-  const bang = (d, ds, st) => {
-    const camp = ['camp', 'nhom'].includes(d.cap), moi = soDong(); st.trang = Math.max(1, Math.min(st.trang, Math.ceil(ds.length / moi)));
-    const cot = [
-      ...(camp ? [['Trạng thái', r => r.bat == null ? '–' : html`<span class="tt ${r.bat ? 'tot' : ''}">${r.bat ? 'Đang bật' : 'Đã tắt'}</span><small>Chạy ${s0(r.tuoi)} ngày</small>`, 0]] : []),
-      ['Chi phí', r => html`<b class="${khongDon(r) ? 'kd-xau' : ''}">${t0(r.chi)}</b>${camp && co(r.ngan_sach) ? html`<small>Ngân sách ${t0(r.ngan_sach)}</small>` : ''}`], ['Đơn thật', r => html`<b>${s0(r.don)}</b><small>Facebook ${s0(r.don_fb)}</small>`],
-      ['Doanh thu thật', r => html`<b>${t0(r.dt)}</b><small>Facebook ${t0(r.dt_fb)}</small>`], ['ROAS thật', r => html`<b class="pt-r ${r.danh_gia}">${roas(r.roas)}</b><small>Facebook ${roas(r.roas_fb)}</small>`],
-      ...(d.cap === 'ngay' ? [] : [3, 5, 7].map(n => [`${n} ngày`, r => oNgan(r, n), 0, `${ky.chu(congNgay(d.den, 1 - n), d.den)}`])),
-      ['Hoa hồng thực', r => html`<b class="${mauHH(r.hoa_hong)}">${t0(r.hoa_hong)}</b><small>Tỷ lệ ads ${ptr(r.ty_le)}</small>`], ['Đánh giá', danhGia, 0],
-      ['Tin nhắn', r => html`${s0(r.tin_nhan)}<small>${t0(r.chi_tin)} mỗi tin</small>`], ['Tỷ lệ chốt', r => ptr(r.chot)], ['Chi mỗi đơn', r => t0(r.chi_don)],
+  /* Mỗi cột một số để nhìn, xếp và lọc được. Số Facebook báo và số đầy đủ nằm ở chú thích khi rê chuột */
+  const o2 = (n, giai = '', lop = '') => html`<b class="${lop}" title="${t0(n)}${giai}">${tg(n)}</b>`;
+  const TREN_CAMP = d => ['camp', 'nhom'].includes(d.cap), TEN_DG = r => khongDon(r) ? 'Không ra đơn' : DG[r.danh_gia]?.[0];
+  const cotCua = d => {
+    const camp = TREN_CAMP(d), du = (r, n) => !co(r.tuoi) || r.tuoi >= 2 * n;
+    return [
+      { k: 'ten', ten: CAP.find(c => c[0] === d.cap)[1], loai: 'chu', v: r => [d.cap === 'ngay' ? fmt.ngay(r.ten) : hien(d.cap, r.ten), ...(camp ? [r.camp, r.ma, hien('tk', r.tk), hien('page', r.page)] : [])].filter(Boolean).join(' ') },
+      ...(camp ? [{ k: 'tt', ten: 'Trạng thái', loai: 'chon', nhom: '', v: r => r.bat == null ? null : r.bat ? 'Đang bật' : 'Đã tắt', o: r => r.bat == null ? '–' : html`<span class="pt-bat ${r.bat ? 'bat' : ''}">${r.bat ? 'Bật' : 'Tắt'}</span>` },
+        { k: 'tuoi', ten: 'Đã chạy', nhom: '', vd: 'ngày', v: r => r.tuoi, o: r => co(r.tuoi) ? `${s0(r.tuoi)} ngày` : '–' }] : []),
+      { k: 'danh_gia', ten: 'Đánh giá', loai: 'chon', nhom: '', v: TEN_DG, o: danhGia },
+      { k: 'chi', ten: 'Chi phí', nhom: 'xem', vd: '150k', v: r => r.chi, o: r => o2(r.chi, '', khongDon(r) ? 'kd-xau' : '') },
+      ...(camp ? [{ k: 'ngan_sach', ten: 'Ngân sách', nhom: 'xem', vd: '150k', v: r => r.ngan_sach, o: r => html`<span title="${t0(r.ngan_sach)}">${tg(r.ngan_sach)}</span>` }] : []),
+      { k: 'don', ten: 'Đơn', nhom: 'xem', giai: 'Đơn đã chốt có ID quảng cáo', v: r => r.don, o: r => html`<b title="Facebook báo ${s0(r.don_fb)} đơn">${s0(r.don)}</b>` },
+      { k: 'dt', ten: 'Doanh số', nhom: 'xem', vd: '1tr', v: r => r.dt, o: r => o2(r.dt, `. Facebook báo ${t0(r.dt_fb)}`) },
+      { k: 'roas', ten: 'ROAS', nhom: 'xem', vd: '4', v: r => r.roas, o: r => html`<b class="pt-r ${r.danh_gia}" title="Facebook báo ${roas(r.roas_fb)}">${roas(r.roas)}</b>` },
+      ...(d.cap === 'ngay' ? [] : [3, 5, 7].flatMap(n => [
+        { k: 'roas' + n, ten: 'ROAS', day: `ROAS ${n} ngày`, nhom: n, vd: '4', v: r => r.ngan?.[n]?.roas, o: r => { const x = r.ngan?.[n]; return x ? html`<b>${roas(x.roas)}</b>${doi(x.ss, 'So với ROAS 3 ngày')}` : '–'; } },
+        { k: 'dt' + n, ten: 'Doanh số', day: `Doanh số ${n} ngày`, nhom: n, vd: '1tr', v: r => r.ngan?.[n]?.dt, o: r => { const x = r.ngan?.[n]; return x ? html`${o2(x.dt)}${doi(du(r, n) ? x.ss_dt : null, `So với ${n} ngày liền trước`)}` : '–'; } },
+        { k: 'chi' + n, ten: 'Chi phí', day: `Chi phí ${n} ngày`, nhom: n, vd: '150k', v: r => r.ngan?.[n]?.chi, o: r => { const x = r.ngan?.[n]; return x ? html`${o2(x.chi)}${doi(du(r, n) ? x.ss_chi : null, `So với ${n} ngày liền trước`, false)}` : '–'; } }])),
+      { k: 'hoa_hong', ten: 'Hoa hồng', nhom: 'hq', vd: '100k', v: r => r.hoa_hong, o: r => o2(r.hoa_hong, '', mauHH(r.hoa_hong)) },
+      { k: 'ty_le', ten: 'Tỷ lệ ads', nhom: 'hq', loai: 'pt', v: r => r.ty_le, o: r => ptr(r.ty_le) },
+      { k: 'chi_don', ten: 'Chi mỗi đơn', nhom: 'hq', vd: '100k', v: r => r.chi_don, o: r => html`<span title="${t0(r.chi_don)}">${tg(r.chi_don)}</span>` },
+      { k: 'tin_nhan', ten: 'Số tin', day: 'Số tin nhắn', nhom: 'tin', v: r => r.tin_nhan, o: r => s0(r.tin_nhan) },
+      { k: 'chi_tin', ten: 'Giá mỗi tin', nhom: 'tin', vd: '30k', v: r => r.chi_tin, o: r => html`<span title="${t0(r.chi_tin)}">${tg(r.chi_tin)}</span>` },
+      { k: 'chot', ten: 'Tỷ lệ chốt', nhom: 'tin', loai: 'pt', v: r => r.chot, o: r => ptr(r.chot) },
     ];
-    return html`${phanTrang({ tong: ds.length, trang: st.trang, moi })}<table><thead><tr><th>${CAP.find(c => c[0] === d.cap)[1]}</th>${cot.map(([t, , p = 1, phu]) => html`<th class="${p ? 'phai-chu' : ''}" title="${phu || ''}">${t}${phu ? html`<small class="pt-th">${fmt.ngayNgan(phu.slice(0, 10).split('/').reverse().join('-'))} – ${fmt.ngayNgan(d.den)}</small>` : ''}</th>`)}</tr></thead><tbody>${ds.slice((st.trang - 1) * moi, st.trang * moi).map(r => html`<tr class="${r.sao ? 'pt-theo' : ''} ${khongDon(r) ? 'pt-xau' : ''}"><td class="dau-the"><div class="pt-o">${nutSao(d.cap, r)}<div>${d.cap === 'ngay' ? html`<b class="so">${fmt.ngay(r.ten)}</b>` : tenLoc(d.cap, r.ten)}${camp ? html`<small class="pt-tk">${[d.cap === 'nhom' ? r.camp : hien('tk', r.tk), r.ma, hien('page', r.page)].filter(x => x && x !== 'Chưa rõ').join(', ')}</small>` : ''}</div></div></td>${cot.map(([t, f, p = 1]) => html`<td class="${p ? 'phai-chu so' : /^\d ngày$/.test(t) ? 'ca-dong' : ''}" data-nhan="${t}">${f(r)}</td>`)}</tr>`)}</tbody></table>`;
   };
-  const xepDs = (ds, x) => !x || x === 'chi' ? ds : [...ds].sort((a, b) => { if (!!a.sao !== !!b.sao) return a.sao ? -1 : 1; const k = x === 'roas_thap' ? 'roas' : x, so = r => /^roas\d$/.test(k) ? r.ngan?.[k.at(-1)]?.roas : r[k], A = so(a), B = so(b); return !co(A) ? co(B) ? 1 : 0 : !co(B) ? -1 : x === 'roas_thap' ? A - B : B - A; });
+  const oTen = (d, r, dai) => {
+    const camp = TREN_CAMP(d), ma = d.cap === 'ma' ? r.ten : r.ma, phu = !camp ? '' : [d.cap === 'nhom' && r.camp, ma, hien('tk', r.tk), hien('page', r.page)].filter(x => x && x !== 'Chưa rõ').join(' · ');
+    return html`<td class="dau-the"><div class="pt-o">${nutSao(d.cap, r)}${camp || d.cap === 'ma' ? html`<span class="pt-anh" title="${ma || 'Chưa rõ mã hàng'}">${anhSP(ma || '', 'be')}</span>` : ''}<div>${d.cap === 'ngay' ? html`<b class="so">${fmt.ngay(r.ten)}</b>` : tenLoc(d.cap, r.ten)}${phu ? html`<small class="pt-tk" ${dai ? '' : html`title="${phu}"`}>${phu}</small>` : ''}</div></div></td>`;
+  };
+  const NHOM_COT = d => ({ xem: 'Khoảng đang xem', hq: 'Hiệu quả', tin: 'Tin nhắn', ...Object.fromEntries([3, 5, 7].map(n => [n, html`${n} ngày <small>${fmt.ngayNgan(congNgay(d.den, 1 - n))} – ${fmt.ngayNgan(d.den)}</small>`])) });
+  const dongLop = r => `${r.sao ? 'pt-theo' : ''} ${khongDon(r) ? 'pt-xau' : ''}`;
+  const bang = (d, ds, st, cot) => {
+    const moi = soDong(); st.trang = Math.max(1, Math.min(st.trang, Math.ceil(ds.length / moi)));
+    const trang = ds.slice((st.trang - 1) * moi, st.trang * moi), dau = phanTrang({ tong: ds.length, trang: st.trang, moi });
+    if (dienThoai()) { // thẻ dọc: ba khoảng ngày gộp thành ba khối, số phụ nằm ngay dưới số chính
+      const camp = TREN_CAMP(d), the = [
+        ...(camp ? [['Trạng thái', r => r.bat == null ? '–' : html`<span class="pt-bat ${r.bat ? 'bat' : ''}">${r.bat ? 'Bật' : 'Tắt'}</span><small>Chạy ${s0(r.tuoi)} ngày</small>`]] : []), ['Đánh giá', danhGia],
+        ['Chi phí', r => html`${o2(r.chi, '', khongDon(r) ? 'kd-xau' : '')}${camp && co(r.ngan_sach) ? html`<small>Ngân sách ${tg(r.ngan_sach)}</small>` : ''}`], ['Đơn', r => html`<b>${s0(r.don)}</b><small>Facebook ${s0(r.don_fb)}</small>`],
+        ['Doanh số', r => html`${o2(r.dt)}<small>Facebook ${tg(r.dt_fb)}</small>`], ['ROAS', r => html`<b class="pt-r ${r.danh_gia}">${roas(r.roas)}</b><small>Facebook ${roas(r.roas_fb)}</small>`],
+        ...(d.cap === 'ngay' ? [] : [3, 5, 7].map(n => [`${n} ngày`, r => oNgan(r, n), 1])),
+        ['Hoa hồng', r => html`${o2(r.hoa_hong, '', mauHH(r.hoa_hong))}<small>Tỷ lệ ads ${ptr(r.ty_le)}</small>`], ['Tin nhắn', r => html`${s0(r.tin_nhan)}<small>${tg(r.chi_tin)} mỗi tin</small>`], ['Tỷ lệ chốt', r => ptr(r.chot)], ['Chi mỗi đơn', r => tg(r.chi_don)]];
+      return html`${dau}<table><thead><tr><th>${cot[0].ten}</th>${the.map(([t]) => html`<th>${t}</th>`)}</tr></thead><tbody>${trang.map(r => html`<tr class="${dongLop(r)}">${oTen(d, r, true)}${the.map(([t, f, ca]) => html`<td class="${ca ? 'ca-dong' : 'so'}" data-nhan="${t}">${f(r)}</td>`)}</tr>`)}</tbody></table>`;
+    }
+    const sau = cot.slice(1), nhom = [], N = NHOM_COT(d); for (const c of sau) { if (nhom.at(-1)?.k !== c.nhom) nhom.push({ k: c.nhom, n: 0 }); nhom.at(-1).n++; c.vach = nhom.at(-1).n === 1 && c.nhom ? 'vach' : ''; }
+    return html`${dau}<table><thead><tr class="pt-nhom"><th></th>${nhom.map(n => html`<th colspan="${n.n}" class="${n.k ? 'vach' : ''}">${N[n.k] || ''}</th>`)}</tr><tr>${cot.map(c => App.cot.th(c, st.cot, c.vach))}</tr></thead>
+      <tbody>${trang.map(r => html`<tr class="${dongLop(r)}">${oTen(d, r)}${sau.map(c => html`<td class="${c.loai === 'chon' ? '' : 'phai-chu so'} ${c.vach}">${c.o(r)}</td>`)}</tr>`)}</tbody></table>`;
+  };
 
   const cachTinh = html`<details class="khoi pt-cach"><summary>Cách tính trên màn này</summary><ul>
     <li><b>ROAS thật, doanh số thực</b>: chỉ tính đơn đã chốt có ID quảng cáo, chưa trừ hàng hoàn.</li>
@@ -176,7 +212,7 @@
     ten: 'Phân tích Ads', icon: 'loc', nhom: 'Quảng cáo', quyen: ['ms_ads'],
     async render(el, q) {
       let [k, tu, den] = ky.doc(q), loc = Object.fromEntries(LOC.map(x => [x, q[x] || ''])), cap = CAP.some(c => c[0] === q.cap) ? q.cap : 'camp', lan = 0, thoi = null;
-      const st = { trang: 1, xep: '', loai: '', luy: nho.lay('pt-luy') || 'thang' }, kho = new Map();
+      const st = { trang: 1, cot: App.cot.moi(), loai: '', luy: nho.lay('pt-luy') || 'thang' }, kho = new Map();
       const hoi = () => MS.sach({ tu, den, ...loc, cap }), nhanGoi = () => { GOI = d.ten_goi || GOI; };
       let [d, sh] = await Promise.all([api.get('/api/ads/phan_tich', hoi()), App.co('ms_nap') ? api.get('/api/nhap_sheet', { loai: 'du_an' }).catch(() => null) : null]);
       /* Mở từ menu mà hôm nay chưa có số thì hiện luôn 7 ngày gần nhất có số, khỏi gặp màn trống */
@@ -209,14 +245,16 @@
         ve($('[data-nguon]', el), noi && sh.loi ? html`<div class="nhac do kd-nhac">${icon('canh')}<div>Lần lấy số gần nhất bị lỗi: ${sh.loi}.<button type="button" class="nut be" data-noi-sheet>Xem và sửa</button></div></div>`
           : cu && !noi ? html`<div class="nhac vang kd-nhac">${icon('canh')}<div>Số quảng cáo mới đủ tới ${fmt.ngay(d.ngay_du)}. ${sh ? html`Nối Google Sheet một lần, CRM tự lấy số mới mỗi ngày.<button type="button" class="nut be chinh" data-noi-sheet>Nối Google Sheet</button>` : App.co('ms_nap') ? '' : 'Nhờ quản lý cập nhật số.'}</div></div>` : '');
       };
+      const dongXem = () => d.ds.filter(LOAI.find(x => x[0] === st.loai)[2]);
       const veBang = () => {
         const v = $('.pt-bang', than); if (!v) return;
         if (than.offsetHeight) than.style.minHeight = than.offsetHeight + 'px'; // bảng mới ngắn hơn thì trang vẫn đứng yên chỗ đang xem
         $$('[data-cap]', than).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cap === cap)));
         ve($('[data-loai-ds]', than), LOAI.map(([m, t, f]) => html`<button type="button" class="pt-chip ${m}" data-loai="${m}" aria-pressed="${String(st.loai === m)}">${t} ${dem(d.ds.filter(f).length)}</button>`));
-        $('[name=xep]', than).hidden = cap === 'ngay';
-        const ds = xepDs(d.ds, cap === 'ngay' ? '' : st.xep).filter(LOAI.find(x => x[0] === st.loai)[2]);
-        ve(v, ds.length ? bang(d, ds, st) : html`<div class="khoi">${trong(d.ds.length ? 'Không có dòng nào thuộc loại này' : 'Không có dòng nào')}</div>`);
+        const xep = $('[name=xep]', than); xep.hidden = cap === 'ngay'; xep.value = !st.cot.xep ? 'chi' : st.cot.xep === 'roas' && !st.cot.giam ? 'roas_thap' : XEP.some(x => x[0] === st.cot.xep) ? st.cot.xep : '';
+        const cot = cotCua(d), ds = App.cot.loc(dongXem(), cot, st.cot, { uu: r => r.sao });
+        ve($('[data-loc-cot]', than), App.cot.the(cot, st.cot));
+        ve(v, ds.length ? bang(d, ds, st, cot) : html`<div class="khoi">${trong(!d.ds.length ? 'Không có dòng nào' : Object.keys(st.cot.loc).length ? 'Không có dòng nào khớp điều kiện lọc cột' : 'Không có dòng nào thuộc loại này')}</div>`);
       };
       const veHero1 = () => { const h = $('[data-hero]', than), m = d.luy.find(x => x.ma === st.luy) || d.luy[0]; thoi?.(); thoi = null; ve(h, veHero(d, m)); if (m) thoi = bieuDo($('.pt-bd', h), m, d.ngay_du); };
       const veThan = () => {
@@ -224,7 +262,7 @@
         than.style.minHeight = '';
         const hero = coSo || d.luy.some(m => m.chi || m.dt) ? html`<div data-hero></div>` : '';
         ve(than, html`${coSo ? html`${veSo(d)}${hero}<div class="pt-ba">${doiSoat(d.tong)}${phieu(d.tong)}${nganSach(d)}</div><div class="pt-hai">${xepHang(d, d.top, true)}${xepHang(d, d.yeu, false)}</div>
-          <h2 class="pt-muc" id="pt-chi-tiet">Chi tiết</h2><div class="pt-dau"><div class="tab" role="group" aria-label="Cấp xem">${CAP.map(([c, t]) => html`<button type="button" data-cap="${c}">${t}</button>`)}</div>${chon('xep', XEP, st.xep, { nhan: 'Xếp theo' })}</div><div class="pt-chips" role="group" aria-label="Lọc theo đánh giá" data-loai-ds></div>
+          <h2 class="pt-muc" id="pt-chi-tiet">Chi tiết</h2><div class="pt-dau"><div class="tab" role="group" aria-label="Cấp xem">${CAP.map(([c, t]) => html`<button type="button" data-cap="${c}">${t}</button>`)}</div>${chon('xep', XEP, 'chi', { nhan: 'Xếp theo' })}</div><div class="pt-chips" role="group" aria-label="Lọc theo đánh giá" data-loai-ds></div><div data-loc-cot></div>
           <div class="bang the pt-bang" tabindex="0" role="region" aria-label="Bảng chi tiết"></div>${cachTinh}`
           : html`<section class="khoi pt-chua-so">${trong(loc1 ? 'Không có số nào khớp bộ lọc' : 'Khoảng này chưa có số', loc1 ? 'Thử bỏ bớt điều kiện lọc hoặc chọn khoảng ngày dài hơn.' : `Số quảng cáo có đủ tới ngày ${fmt.ngay(d.ngay_du)}.`, loc1 ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : MS.nutXem(d.ngay_du))}</section>${hero}`}`);
         if ($('[data-hero]', than)) veHero1(); veBang();
@@ -270,11 +308,13 @@
       tam.addEventListener('toggle', e => { if (e.target === tam && e.newState === 'closed') tam.removeAttribute('popover'); });
       on(el, 'click', '[data-loc-theo]', b => { doiLoc({ [b.dataset.locTheo]: b.dataset.gt }); if (dienThoai()) $('.pt-dieu', el).scrollIntoView({ block: 'nearest' }); });
       on(el, 'click', '[data-luy]', b => { st.luy = b.dataset.luy; nho.dat('pt-luy', st.luy); veHero1(); $(`[data-luy="${st.luy}"]`, el)?.focus({ preventScroll: true }); });
-      const doiCap = c => { if (c === cap) return; cap = c; return lay(true); };
+      const doiCap = c => { if (c === cap) return; cap = c; st.cot = App.cot.moi(); return lay(true); };
       on(el, 'click', '[data-cap]', b => { st.loai = ''; doiCap(b.dataset.cap); });
       on(el, 'click', '[data-loai]', b => { st.loai = b.dataset.loai; st.trang = 1; veBang(); $(`[data-loai="${st.loai}"]`, than)?.focus({ preventScroll: true }); });
       on(el, 'click', '[data-xem-phi]', async () => { st.loai = 'phi'; st.trang = 1; await doiCap('camp'); veBang(); $('#pt-chi-tiet', el)?.scrollIntoView({ block: 'start' }); });
-      on(el, 'change', '[name=xep]', i => { st.xep = i.value; st.trang = 1; veBang(); });
+      on(el, 'change', '[name=xep]', i => { st.cot.xep = i.value === 'chi' ? '' : i.value === 'roas_thap' ? 'roas' : i.value; st.cot.giam = i.value !== 'roas_thap'; st.trang = 1; veBang(); });
+      App.cot.gan(than, () => ({ cot: cotCua(d), ds: dongXem(), st: st.cot }), () => { st.trang = 1; veBang(); });
+      const mmDt = matchMedia('(max-width: 860px)'), doiCo = () => { if (el.isConnected) veBang(); else mmDt.removeEventListener('change', doiCo); }; mmDt.addEventListener('change', doiCo);
       on(el, 'click', '.phan-trang [data-trang]', b => { st.trang = +b.dataset.trang; veBang(); });
       on(el, 'change', '.phan-trang [name=moi]', () => { st.trang = 1; veBang(); });
       on(el, 'click', '[data-sao]', async b => {

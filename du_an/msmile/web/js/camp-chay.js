@@ -28,6 +28,11 @@
     <td class="phai-chu so" data-nhan="Đã chạy">${r.tuoi == null ? '–' : r.tuoi + ' ngày'}</td>
     <td data-nhan="Hạng">${r.hang || '–'}</td></tr>`;
 
+  /* Cột xếp và lọc được; null là cột chỉ để đọc hoặc để đánh dấu */
+  const COT = [{ k: 'camp', ten: 'Camp', loai: 'chu', v: r => [r.camp, r.tk, r.page].filter(Boolean).join(' ') }, { k: 'ma', ten: 'Mã', loai: 'chu', v: r => [r.ma, r.loai].filter(Boolean).join(' ') }, { k: 'lam', ten: 'Nên làm', loai: 'chon', v: r => viecChu(r) }, null, null,
+    { k: 'roas3', ten: 'ROAS 3 ngày', v: r => r.roas3 }, { k: 'chi3', ten: 'Chi 3 ngày', vd: '150k', v: r => r.chi3 }, { k: 'chi0', ten: 'Hôm nay', vd: '150k', v: r => r.chi_homnay }, { k: 'tb', ten: 'Chi mỗi ngày', vd: '150k', v: r => r.ngan_sach_tb }, { k: 'hoan', ten: 'Hoàn', vd: '%', v: r => r.hoan }, { k: 'tuoi', ten: 'Đã chạy', vd: 'ngày', v: r => r.tuoi }, { k: 'hang', ten: 'Hạng', loai: 'chon', v: r => r.hang }], COT1 = COT.filter(Boolean);
+  let stCot = App.cot.moi();
+
   async function dangChay(el) {
     const d = await api.get('/api/camp/dang_chay'), ds = d.ds || [];
     if (!ds.length) return ve(el, d.ngay_du ? trong('Không có camp nào đang chạy', `Số liệu đủ đến ngày ${fmt.ngay(d.ngay_du)}.`, html`<a class="nut" href="#len-camp">Xem kế hoạch lên camp</a>`)
@@ -39,21 +44,22 @@
       <div class="loc">${LOC.map(([k, rong, nhan]) => chon(k, cac(k), loc[k], { rong, nhan }))}
         <label class="kiem"><input type="checkbox" name="an" ${loc.an ? 'checked' : ''}>Ẩn việc đã làm</label><button type="button" class="nut phu" data-bo-loc>Bỏ lọc</button></div>
       <div class="cc-kq"></div>`);
+    const dangXem = nen => nen.filter(r => (!loc.hd || r.hanh_dong === loc.hd) && !(loc.an && r.da_lam));
     const veKq = () => {
       const nen = ds.filter(r => LOC.every(([k]) => !loc[k] || r[k] === loc[k])), can = nen.filter(phaiLam);
-      const hien = nen.filter(r => (!loc.hd || r.hanh_dong === loc.hd) && !(loc.an && r.da_lam));
+      const hien = App.cot.loc(dangXem(nen), COT1, stCot);
       const moi = soDong(); loc.trang = Math.max(1, Math.min(loc.trang, Math.ceil(hien.length / moi)));
-      $('[data-bo-loc]', el).hidden = !(loc.hd || loc.tk || loc.ma || loc.page || loc.an);
+      $('[data-bo-loc]', el).hidden = !(loc.hd || loc.tk || loc.ma || loc.page || loc.an || Object.keys(stCot.loc).length);
       ve($('.cc-kq', el), html`<div class="cc-tren"><div class="tab" role="group" aria-label="Việc nên làm">${[['', 'Tất cả'], ...Object.entries(HD).map(([k, v]) => [k, v[0]])].map(([k, t]) => html`<button type="button" data-hd="${k}" aria-pressed="${String(loc.hd === k)}">${t} ${dem(k ? nen.filter(r => r.hanh_dong === k).length : nen.length)}</button>`)}</div>
           <p><span class="mo">Đã làm</span> <b class="so">${can.filter(r => r.da_lam).length}/${can.length}</b> <span class="mo">việc</span></p></div>
-        <div class="bang the cc-bang">${hien.length ? html`${phanTrang({ tong: hien.length, trang: loc.trang, moi })}<table><thead><tr><th>Camp</th><th>Mã</th><th>Nên làm</th><th>Vì sao</th><th>Trên Facebook</th><th class="phai-chu">ROAS 3 ngày</th><th class="phai-chu">Chi 3 ngày</th><th class="phai-chu">Hôm nay</th><th class="phai-chu">Chi mỗi ngày</th><th class="phai-chu">Hoàn</th><th class="phai-chu">Đã chạy</th><th>Hạng</th></tr></thead><tbody>${hien.slice((loc.trang - 1) * moi, loc.trang * moi).map(r => dong(r, ds.indexOf(r)))}</tbody></table>`
+        ${App.cot.the(COT1, stCot)}<div class="bang the cc-bang">${hien.length ? html`${phanTrang({ tong: hien.length, trang: loc.trang, moi })}<table><thead><tr>${COT.map((c, i) => c ? App.cot.th(c, stCot) : html`<th>${i === 3 ? 'Vì sao' : 'Trên Facebook'}</th>`)}</tr></thead><tbody>${hien.slice((loc.trang - 1) * moi, loc.trang * moi).map(r => dong(r, ds.indexOf(r)))}</tbody></table>`
         : trong('Không có camp nào khớp', loc.an ? 'Việc ở đây có thể đã làm xong hết.' : 'Thử bỏ bớt điều kiện lọc.')}</div>`);
     };
-    veKq();
+    veKq(); App.cot.gan(el, () => ({ cot: COT1, ds: dangXem(ds), st: stCot }), () => { loc.trang = 1; veKq(); });
     on(el, 'change', '.loc select', i => { loc[i.name] = i.value; loc.trang = 1; veKq(); });
     on(el, 'change', '[name=an]', i => { loc.an = i.checked; loc.trang = 1; veKq(); });
     on(el, 'click', '[data-hd]', b => { loc.hd = b.dataset.hd; loc.trang = 1; veKq(); $(`[data-hd="${loc.hd}"]`, el).focus(); });
-    on(el, 'click', '[data-bo-loc]', () => { loc = { hd: '', tk: '', ma: '', page: '', an: false, trang: 1 }; $$('.loc select', el).forEach(i => { i.value = ''; }); $('[name=an]', el).checked = false; veKq(); });
+    on(el, 'click', '[data-bo-loc]', () => { stCot = App.cot.moi(); loc = { hd: '', tk: '', ma: '', page: '', an: false, trang: 1 }; $$('.loc select', el).forEach(i => { i.value = ''; }); $('[name=an]', el).checked = false; veKq(); });
     on(el, 'click', '.phan-trang [data-trang]', b => { loc.trang = +b.dataset.trang; veKq(); });
     on(el, 'change', '.phan-trang [name=moi]', () => { loc.trang = 1; veKq(); });
     on(el, 'change', '[data-lam]', async i => {

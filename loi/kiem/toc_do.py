@@ -34,6 +34,8 @@ def kiem(t):
         vt = [d.decode().find(f'/* {f} */') for f in mau.findall(goc)]
         t.ok(p[-4:] + ': đủ tệp, đúng thứ tự', vt and -1 not in vt and vt == sorted(vt))
     t.ok("gói js chạy ở chế độ chặt", d.startswith(b"'use strict';"))
+    lap = [f for f in giao_dien._JS.findall(goc) if re.search(r'''(?:\+\s*['"`]|\})/img/[\w.-]''', giao_dien._doc(f))]  # gói tự thêm đường dẫn dự án, mã thêm nữa là thành hai lần
+    t.ok('không tệp nào tự ghép đường dẫn dự án vào /img/<tệp>', not lap, lap)
     thieu = [f for f in giao_dien._JS.findall(goc) if not giao_dien._doc(f).lstrip().startswith("'use strict'")]
     t.ok("mọi tệp js nguồn đều có 'use strict'", not thieu, thieu)
     # Gộp vào một tệp thì hai tệp khai báo trùng tên là lỗi cú pháp của cả gói

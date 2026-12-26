@@ -1,0 +1,54 @@
+"""Chiến dịch quảng cáo 3D: số từng chiến dịch theo từng ngày để phát lại. Tổng, từng dòng camp lấy thẳng từ Phân tích Ads nên hai màn luôn cùng một số.
+Chỉ tính quảng cáo tin nhắn (mess=1), đơn đã chốt. Không trả tên, số khách."""
+from collections import defaultdict
+from datetime import date
+
+from crm.core import Loi, cong_ngay, hom_nay, route
+
+from . import ads
+from . import api_phan_tich as pt
+from .api_ads import _khoang, _nap_luc
+
+TOI_DA = 200  # số ngày nhiều nhất một lần xem
+HOA_VON = pt.CHIA_TY_LE / (pt.CON_LAI * pt.MUC_LAI)  # ROAS làm hoa hồng thực vừa bằng 0
+
+
+def _tung_ngay(db, tu, den):
+    """{(camp, tk): {ngày: [chi, doanh thu, đơn]}}, cùng điều kiện với api_phan_tich.tinh."""
+    ra = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
+    for r in db.execute('SELECT camp,tk,ngay,SUM(chi) FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay', (tu, den)):
+        ra[(r[0], r[1])][r[2]][0] = r[3] or 0
+    for r in db.execute("""SELECT camp,tk,ngay,SUM(doanh_thu),COUNT(*) FROM ds_dong
+                           WHERE chot=1 AND mess=1 AND camp<>'' AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay""", (tu, den)):
+        ra[(r[0], r[1])][r[2]][1:] = [r[3] or 0, r[4]]
+    return ra
+
+
+@route('GET', '/api/ads/dao', quyen='ms_ads')
+def dao(x):
+    """Bỏ trống ngày là 7 ngày gần nhất đủ số. ky=30, ky=thang cũng dừng ở ngày cuối đủ số, để ngày còn thiếu số không làm lệch ROAS."""
+    db, nd = x.db, ads.ngay_du(x.db)
+    if not nd:
+        return {'co_du_lieu': False, 'ngay_du': None, 'nap_luc': _nap_luc(db)}
+    ky, dau_thang = x.q.get('ky'), hom_nay()[:8] + '01'
+    if ky == '30':
+        tu, den = cong_ngay(nd, -29), nd
+    elif ky == 'thang':
+        tu, den = dau_thang, nd if nd >= dau_thang else hom_nay()
+    else:
+        tu, den = _khoang(x.q) if x.q.get('tu') or x.q.get('den') else ads.khoang(db, '7ngay')
+    dai = (date.fromisoformat(den) - date.fromisoformat(tu)).days + 1
+    if dai > TOI_DA:
+        raise Loi(f'Chọn tối đa {TOI_DA} ngày để xem lại từng ngày')
+    ngay = [cong_ngay(tu, i) for i in range(dai)]
+    t, tung = pt.tinh(db, tu, den, pt._loc({}), 'camp'), _tung_ngay(db, tu, den)
+    camp = []
+    for d in t['ds']:
+        if not (d['chi'] or d['dt'] or d['don']):
+            continue  # camp gắn sao mà khoảng này không có số
+        o = tung.get((d['camp'], d['tk']), {})
+        chi, dt, don = zip(*(o.get(n, (0, 0, 0)) for n in ngay))
+        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don))
+    camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
+    return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(HOA_VON, 4),
+                nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'])

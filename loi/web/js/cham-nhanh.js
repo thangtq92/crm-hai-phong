@@ -3,7 +3,7 @@
    Chạy sau khi khung đã hiện. Trung tâm hỏng hoặc chậm thì không hiện gì, không chặn ai làm việc */
 (() => {
   const TT = document.documentElement.dataset.ma === 'tt';
-  let D = null, ai = null, luc = 0, lech = 0, dangTai = false, dangGui = false, hop = null;
+  let D = null, ai = null, luc = 0, lech = 0, dangTai = false, dangGui = false, hop = null, lanHong = 0;
   const goi = (duong, than) => TT ? than ? api.post('/tt/api/' + duong, than) : api._goi('/tt/api/' + duong) : trungTam(duong, than);
   const co = () => TT ? App.me?.quyen.includes('cham-cong') : App.duAn?.ns?.includes('cham-cong');
   const di = (man, q = '') => TT ? QT ? App.roi('/?o=1#' + man + q) : (location.hash = '#' + man + q) : App.roi((q ? '/?o=1#' : '/?toi=') + man + q);
@@ -14,17 +14,20 @@
 
   /* ---------- Nút trên thanh đầu ---------- */
   const hien = () => {
-    const tren = $('.tren'), cu = $('[data-cham-nhanh]');
+    /* Trong dự án trên máy tính, nút nằm đầu menu bên trái nên màn nào cũng thấy, kể cả màn không có thanh trên */
+    const tren = $('.tren'), oBen = !TT && !dienThoai() ? $('.ben') : null; let cu = $('[data-cham-nhanh]');
+    if (cu && !TT && cu.classList.contains('o-ben') !== !!oBen) { cu.remove(); cu = null; }
     if (!tren || !co() || !D?.co_ho_so || D.khong || (D.nghi && !D.vao)) return cu?.remove();
     const b = cu || document.createElement('div'), tt = D.ra ? 'xong' : D.dung ? 'dung' : D.vao ? 'lam' : 'cho';
-    b.className = `cn ${tt} ${TT ? 'giua' : ''}`; b.dataset.chamNhanh = '';
+    b.className = `cn ${tt} ${TT ? 'giua' : oBen ? 'o-ben' : ''}`; b.dataset.chamNhanh = '';
     ve(b, tt === 'xong' ? html`<button type="button" data-cn="menu" aria-haspopup="menu" title="Bắt đầu ${gio(D.vao)}, kết thúc ${gio(D.ra)}"><span class="cn-rong">Đã kết thúc</span><span class="cn-hep">Xong</span> ${gio(D.ra)}</button>`
       : tt === 'cho' ? html`<button type="button" data-cn="vao" title="Bấm khi bạn bắt đầu làm việc hôm nay">Bắt đầu<span class="cn-rong">&nbsp;làm việc</span><i class="chay"></i></button>`
-        : tt === 'dung' ? html`<small>Tạm dừng từ ${gio(D.dung)}</small><button type="button" data-cn="tiep">Tiếp tục<i class="chay"></i></button>`
-          : html`<small>Đang làm từ ${gio(D.vao)}${D.ngay !== D.hom_nay ? ' hôm qua' : ''}</small><button type="button" class="cn-rong" data-cn="dung">Tạm dừng<i class="nghi"></i></button><button type="button" class="cn-rong" data-cn="ra">Kết thúc<i class="het"></i></button>
+        : tt === 'dung' ? html`<small>${oBen ? 'Dừng' : 'Tạm dừng'} từ ${gio(D.dung)}</small><button type="button" data-cn="tiep" title="Tiếp tục làm việc">Tiếp tục<i class="chay"></i></button>`
+          : html`<small>${oBen ? 'Làm' : 'Đang làm'} từ ${gio(D.vao)}${D.ngay !== D.hom_nay ? ' hôm qua' : ''}</small><button type="button" class="cn-rong" data-cn="dung" title="Tạm dừng">Tạm dừng<i class="nghi"></i></button><button type="button" class="cn-rong" data-cn="ra" title="Kết thúc làm việc">Kết thúc<i class="het"></i></button>
             <button type="button" class="cn-hep" data-cn="menu" aria-haspopup="menu">Đang làm${icon('xuong')}</button>`);
     if (cu) return;
     if (TT) tren.insertBefore(b, $('.chi-dd', tren));
+    else if (oBen) $('.o-du-an', oBen).after(b);
     else {
       /* Đứng sát bên trái nhóm nút của thanh trên; nút Thêm khách không tự đẩy ra xa nữa */
       const them = $('#them-khach', tren);
@@ -108,12 +111,13 @@
   const tai = async () => {
     if (dangTai || dangGui || !co()) return;
     dangTai = true;
-    try { nhan(await goi('ns/cong/nay?gon=1')); } catch { if (!D) hien(); } finally { dangTai = false; }
+    try { nhan(await goi('ns/cong/nay?gon=1')); } catch { if (!D) { hien(); if (lanHong++ < 5) setTimeout(tai, 15000); } /* mạng chớp lúc mở trang thì tự hỏi lại, khỏi mất nút cả buổi */ } finally { dangTai = false; }
   };
   /* Hai mục Nhân sự cho menu tài khoản và tấm Thêm. Người chỉ có một dự án vào phần Nhân sự qua đây */
   App.mucNS = () => [...[['cham-cong', 'Chấm công', 'dong_ho'], ['don-tu', 'Đơn từ', 'viec']].filter(m => App.duAn?.ns?.includes(m[0])).map(([id, ten, i]) => ({ ten, icon: i, duong: '/?toi=' + id, lam: () => App.roi('/?toi=' + id) })),
     ...(App.duAn?.tong_quan || App.duAn?.nhan_su ? [{ ten: 'Quản trị', icon: 'caidat', duong: '/admin', lam: () => App.roi('/admin') }] : [])];
   App.chamNhanh = () => { if (ai !== App.me?.id) { ai = App.me?.id; D = null; } if (D) hien(); tai(); };
+  matchMedia('(max-width: 860px)').addEventListener('change', () => { if (D) hien(); });
   App.nhanCham = nhan; /* màn Chấm công vừa có số mới thì nút trên thanh đổi theo */
 
   /* Trang mở qua đêm, vừa quay lại, hoặc đã bấm ở thẻ khác: lấy lại trạng thái, không hỏi máy chủ khi trang đang ẩn */
