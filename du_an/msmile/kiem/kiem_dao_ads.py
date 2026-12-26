@@ -1,4 +1,4 @@
-"""Kiểm số của màn Chiến dịch 3D trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_dao_ads.py"""
+"""Kiểm số của màn "Nên tăng, nên tắt" trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_dao_ads.py"""
 import json
 import os
 import sys
@@ -68,6 +68,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('camp chỉ có chi, camp chỉ có đơn đều có mặt', sum(c[('chi khong don', 'TK 2')]['don']) == 0 and sum(c[('don khong chi', 'TK 2')]['chi']) == 0 and sum(c[('don khong chi', 'TK 2')]['dt']) == 600000, list(c))
         ok('chi nhiều đứng trước', [sum(x['chi']) for x in r['camp']] == sorted((sum(x['chi']) for x in r['camp']), reverse=True))
         ok('không lẫn Shopee, đơn chưa chốt; đơn không gắn camp tách riêng', ('sp', 'TK S') not in c and r['khac'] == dict(don=1, dt=700000) and r['sai_id'] == dict(don=1, dt=800000), (r['khac'], r['sai_id']))
+        ok('có số tin nhắn từng camp, tên gọi Page và tài khoản', all('tin_nhan' in x for x in r['camp']) and set(r['ten_goi']) == {'page', 'tk'}, r['ten_goi'])
         ok('một ngày', k['hai'] == [1, 1, 150000], k['hai'])
         ok('khoảng không có số thì rỗng, không ra 0% giả', k['rong']['camp'] == [] and k['rong']['tong']['roas'] is None and len(k['rong']['ngay']) == 3, k['rong'])
         ok('quá 200 ngày, ngày ngược thì báo; đúng 200 ngày được', all(k['loi']) and '200' in k['loi'][0] and not k['du200'], (k['loi'], k['du200']))
