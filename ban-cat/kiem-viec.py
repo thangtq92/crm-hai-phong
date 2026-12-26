@@ -11,7 +11,7 @@ for f in ('loi/a.py', 'loi/b.py', 'trung_tam/t.py', 'du_an/msmile/m.py'): w(os.p
 w(os.path.join(C, 'chay.py'), ''); w(os.path.join(C, 'du_an/msmile/du_an.json'), '{}'); w(os.path.join(BC, 'len.sh'), 'gia'); w(os.path.join(BC, 'sao-luu/sao-luu-crm'), 'gia')
 w(os.path.join(C, '.gitignore'), 'ban-cat/*.tgz\nban-cat/chot-*/\n')
 w(os.path.join(C, 'LICH-SU-GOLIVE.md'), '| Phiên bản | Lên lúc | Nội dung chính | Tên gói |\n|---|---|---|---|\n| **3.12 (đang chạy)** | a | b | tz20 |\n\n---\n\n## 3.12, 26/12\n\ncũ\n')
-w(os.path.join(BC, 'chot.py'), "import sys,os,time\nn,s=sys.argv[1:3]; b=os.path.join(os.path.dirname(os.path.abspath(__file__)),'chot-'+n); os.makedirs(b); time.sleep(1.5)\nif 'HONG' in open(os.path.join(s,'loi','a.py'),encoding='utf-8').read(): sys.exit(1)\nopen(b+'.tgz','w').write('goi')\n")
+w(os.path.join(BC, 'chot.py'), "import sys,os,time\nn,s=sys.argv[1:3]; b=os.path.join(os.environ['CHOT_BC'],'chot-'+n); os.makedirs(b); time.sleep(1.5)\nif 'HONG' in open(os.path.join(s,'loi','a.py'),encoding='utf-8').read(): sys.exit(1)\nopen(b+'.tgz','w').write('goi')\n")
 shutil.copy(os.path.join(H, 'viec.py'), BC); g('init', '-b', 'main')
 for k, x in (('user.name', 't'), ('user.email', 't@t'), ('core.autocrlf', 'false')): g('config', k, x)
 g('add', '-A'); g('commit', '-qm', 'dau'); subprocess.run([GIT, 'init', '-q', '--bare', os.path.join(T, 'xa.git')]); g('remote', 'add', 'origin', os.path.join(T, 'xa.git')); g('push', '-qu', 'origin', 'main'); goc = g('rev-parse', 'main')
@@ -36,6 +36,7 @@ may = {'ban': 'chua-co', 'ma': 0, 'lenh': []}
 def ssh(l):
     if l.startswith('cat'): return 0, may['ban']
     may['lenh'].append(l)
+    if 'lich-su' in l: return may.get('ls', 0), ''
     if may['ma'] == 0: may['ban'] = l.split('BAN=')[1].split()[0]
     return may['ma'], 'gia'
 that = subprocess.run
@@ -51,7 +52,7 @@ h = lambda: g('rev-parse', 'main')[:8]
 kt('thiếu lời duyệt: chặn', day(h(), duyet=' ')[0]); kt('máy chủ chưa ghi mã bản: chặn', day(h())[0]); kt('mã khác bản đã duyệt: chặn', day('00000000', lan_dau=True)[0]); kt('các lần chặn chưa gửi lệnh nào lên máy', not may['lenh'])
 m = h(); r = day(m, lan_dau=True); l = open(os.path.join(C, 'LICH-SU-GOLIVE.md'), encoding='utf-8').read()
 kt('đẩy được, ghi lịch sử', r[0] == 0 and may['ban'][:8] == m and '**3.13 (đang chạy)**' in l and '| 3.12 |' in l and l.count('đang chạy') == 1 and l.index('## 3.13') < l.index('## 3.12'), (r, l))
-kt('đẩy lại: báo không có gì mới', 'không có gì mới' in day('00000000')[1])
+kt('gửi lịch sử lên máy sau khi lên', 'lich-su-golive.md' in may['lenh'][-1] and 'đã cập nhật' in r[1], may['lenh'][-1:]); kt('đẩy lại: báo không có gì mới', 'không có gì mới' in day('00000000')[1])
 r = v('moi', 'json', o=C); w(os.path.join(V('json'), 'du_an/msmile/du_an.json'), '{"a":1}'); g('commit', '-qam', 'json', o=V('json')); v('gop', o=V('json')); r = day(h(), so='3.14'); kt('đổi du_an.json mà thiếu --cau-hinh: chặn', r[0] and 'cau-hinh' in r[1], r)
 may['ma'] = 7; m = h(); r = day(m, so='3.14', cau_hinh=ghi); kt('máy chủ từ chối: không ghi lịch sử', r[0] and h() == m, r)
 may['ma'] = 0; may['ban'] = g('rev-parse', 'viec/ba'); r = day(h(), so='3.14', cau_hinh=ghi); kt('bản đang chạy có phần chưa gộp: chặn', r[0] and 'mất phần' in r[1], r)
