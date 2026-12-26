@@ -41,6 +41,7 @@ const MS = {
   ganXem: (el, doi) => on(el, 'click', '[data-xem]', b => { const v = b.dataset.xem; if (v === 'thang') { const [tu, den] = ky.khoang(v); return doi({ ky: v, tu, den }); } doi({ ky: v === homNay() ? 'nay' : v === congNgay(homNay(), -1) ? 'qua' : 'chon', tu: v, den: v }); }),
 };
 Object.assign(_i, {
+  dao_ads: 'M12 4v16M4 9l4-4 4 4M12 15l4 4 4-4',
   vuong_mien: 'M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z', tim_yeu: 'M12 20C6 16 3.500 12.500 3.500 9A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 20.500 9c0 3.500-2.500 7-8.500 11', mam: 'M12 20v-9M12 13C12 8 9 6 4 6c0 5 3 7 8 7M12 11c0-4 2.500-6 8-6 0 4.500-3 6.500-8 6.500',
   trang_page: 'M5 21V4M5 5h12l-2.500 4L17 13H5', qua_cau: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9', chua_giao: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21a7 7 0 0 1 12-5M17 17l4 4M21 17l-4 4',
   sao: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z',

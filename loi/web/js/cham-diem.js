@@ -242,7 +242,7 @@
       };
       /* Nhớ bộ lọc trên địa chỉ mà không vẽ lại cả trang */
       const danhDau = () => {
-        const cuon = $('.thanh-ky > .tab', el).scrollLeft; datKy(el, loc.ky, loc.tu, loc.den); $('.thanh-ky > .tab', el).scrollLeft = cuon;
+        datKy(el, loc.ky, loc.tu, loc.den);
         const nv = $('[name=nv]', el); if (nv) { nv.value = loc.nv; nv.classList.toggle('dang-loc', !!loc.nv); }
       };
       const doi = async (moi = {}) => {

@@ -30,7 +30,7 @@ const hanChu = due => { const n = soNgay(homNay(), due); return n < 0 ? `Quá h�
 /* Kỳ xem dùng chung cho Dashboard, Báo cáo, Chăm lại: ky.khoang('thang') -> [từ, đến] */
 const ky = {
   MD: 'nay', // mặc định ở mọi màn
-  DS: [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['3', '3 ngày'], ['5', '5 ngày'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước'], ['quy', 'Quý này'], ['nam', 'Năm nay'], ['chon', 'Chọn ngày']],
+  DS: [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['3', '3 ngày'], ['5', '5 ngày'], ['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['90', '90 ngày'], ['tuan', 'Tuần này'], ['tuan_truoc', 'Tuần trước'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước'], ['quy', 'Quý này'], ['quy_truoc', 'Quý trước'], ['nam', 'Năm nay'], ['chon', 'Chọn ngày']],
   /* Đọc kỳ từ tham số đường dẫn: [mã kỳ, từ, đến]. Sai hoặc thiếu thì về mặc định */
   doc(q, md = ky.MD) { let k = ky.DS.some(x => x[0] === q.ky) ? q.ky : md; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = md; return k === 'chon' ? [k, q.tu, q.den] : [k, ...ky.khoang(k)]; },
   /* Tham số để ghi lại vào đường dẫn */
@@ -40,7 +40,10 @@ const ky = {
     if (k === 'nay') return [nay, nay];
     if (k === 'qua') return [congNgay(nay, -1), congNgay(nay, -1)];
     if (k === 'nam') return [nay.slice(0, 5) + '01-01', nay];
-    if (['3', '5', '7'].includes(k)) return [congNgay(nay, 1 - k), nay];
+    if (+k) return [congNgay(nay, 1 - k), nay];
+    if (k === 'het') return ['', ''];
+    if (k === 'tuan' || k === 'tuan_truoc') { const hai = congNgay(nay, -((new Date(nay + 'T00:00').getDay() + 6) % 7)); return k === 'tuan' ? [hai, nay] : [congNgay(hai, -7), congNgay(hai, -1)]; }
+    if (k === 'quy_truoc') { const cuoi = congNgay(ky.khoang('quy')[0], -1); return [`${cuoi.slice(0, 5)}${String(+cuoi.slice(5, 7) - 2).padStart(2, '0')}-01`, cuoi]; }
     if (k === 'truoc') { const cuoi = congNgay(dau(nay), -1); return [dau(cuoi), cuoi]; }
     if (k === 'quy') { const th = Math.floor((+nay.slice(5, 7) - 1) / 3) * 3 + 1; return [`${nay.slice(0, 5)}${String(th).padStart(2, '0')}-01`, nay]; }
     return [dau(nay), nay];
@@ -59,11 +62,22 @@ const nho = {
 /* Số liệu lần xem trước, để mở lại màn là hiện ngay rồi mới hỏi máy chủ (xem App.veMan) */
 const _kho = new Map(); let _dungKho = null;
 
+/* Tệp mã tải thêm, mỗi tệp một lần */
+const _goiSau = new Set(), _daTai = new Map();
+const taiJs = url => { if (!_daTai.has(url)) _daTai.set(url, new Promise((xong, hong) => { const s = document.createElement('script'); s.src = url; s.onload = xong; s.onerror = () => { _daTai.delete(url); s.remove(); hong(new Error(loiMang())); }; document.head.append(s); })); return _daTai.get(url); };
+/* Mạng yếu hoặc đang bật tiết kiệm dữ liệu: hỏi thưa hơn, không tải trước */
+const mangYeu = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType || '')); };
+/* Nút, mục menu Tải lại bản mới nhất */
+const nutTaiLai = () => html`<button type="button" class="nut nut-tai-lai" data-tai-lai title="Tải lại bản mới nhất" aria-label="Tải lại bản mới nhất">${icon('lap')}<span>Tải lại bản mới nhất</span></button>`;
+const MUC_TAI_LAI = { ten: 'Tải lại bản mới nhất', icon: 'lap', lam: () => App.taiLai() };
+
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
 const api = {
   async _goi(path, opt) {
     let r;
-    try { r = await fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); }
+    const goi = () => fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt });
+    /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
+    try { r = await goi().catch(async e => { if (opt || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
@@ -215,7 +229,21 @@ const App = {
   /* Trang tự hiện khi có quyền trùng id; trang nhiều quyền thì khai quyen:[...]. Dự án tắt màn nào (tat_man trong du_an.json) thì không ai vào màn đó */
   duocVao: id => !!App.pages[id] && !App.meta?.du_an?.tat_man?.includes(id) && App.co(...(App.pages[id].quyen || [id])),
   /* App.page('viec', { ten:'Việc hôm nay', icon:'viec', quyen:['a','b'] (bỏ trống = quyền trùng id), async render(el, q){} }) */
-  page(id, def) { App.pages[id] = def; },
+  page(id, def) { const cu = App.pages[id]; if (cu?._sau) def.ten = cu.ten; App.pages[id] = def; },
+  /* Màn nằm ở gói tải sau (giao_dien.py): menu có đủ tên, quyền; bấm vào mới tải phần vẽ rồi vẽ như thường */
+  manSau(id, khai, url) {
+    _goiSau.add(url);
+    Object.defineProperty(khai, '_sau', { value: url });
+    khai.render = async (el, q) => {
+      try { await taiJs(url); } catch (e) { /* máy chủ vừa lên bản mới, gói cũ không còn: mở lại trang là có, mỗi phút thử một lần */
+        const luc = +sessionStorage.getItem('goi-hong') || 0;
+        if (navigator.onLine !== false && Date.now() - luc > 60000 && !$('dialog[open]')) { sessionStorage.setItem('goi-hong', Date.now()); location.reload(); return new Promise(() => { }); }
+        throw e;
+      }
+      const p = App.pages[id]; if (p === khai) throw new Error('Màn này tải chưa đủ. Bấm Tải lại bản mới nhất'); return p.render(el, q);
+    };
+    App.pages[id] = khai;
+  },
   diToi(id, q = {}) {
     const p = new URLSearchParams(q).toString(), h = '#' + id + (p ? '?' + p : '');
     diHash(h);
@@ -548,42 +576,55 @@ document.addEventListener('change', e => {
   if (App.meta) api._goi('/api/tuy_chon', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ dong: n }) }).catch(() => { });
 }, true);
 
-/* Thanh lọc ngày, một kiểu ở mọi màn, luôn nằm ngay dưới tiêu đề: Hôm nay | Hôm qua | 7 ngày | Tháng này | Tháng trước | Khác.
-   Vẽ: ${thanhKy(k, tu, den, { them: html`ô lọc khác` })}. Gắn một lần: ganKy(el, ({ ky, tu, den }) => ...) */
-const _kyChinh = ['nay', 'qua', '7', 'thang', 'truoc'], KY_CHINH = ky.DS.filter(x => _kyChinh.includes(x[0])), KY_KHAC = ky.DS.filter(x => !_kyChinh.includes(x[0]));
-/* Điện thoại, và thanh lọc hẹp: cả dãy ngày gọn thành một nút "Tháng này 01/12 – 26/12", bấm mở danh sách */
-const kyGon = (k, tu, den) => { const t = ky.DS.find(x => x[0] === k), n = s => s.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); return html`${icon('lich')}${t ? html`${k === 'chon' ? '' : html`<b>${t[1]}</b>`}<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : html`<b>Chọn ngày</b>`}${icon('xuong')}`; };
-const thanhKy = (k, tu, den, { them = '', chu = true } = {}) => {
-  const khac = KY_KHAC.find(x => x[0] === k);
-  return html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}"><div class="tab" role="group" aria-label="Khoảng ngày">${KY_CHINH.map(([i, t]) => html`<button type="button" data-ky="${i}" aria-pressed="${String(i === k)}">${t}</button>`)}<button type="button" data-ky-khac aria-haspopup="menu" aria-pressed="${String(!!khac)}">${khac ? khac[1] : 'Khác'}${icon('xuong')}</button></div><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="menu" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>
-    ${chu ? html`<span class="so mo ky-chu">${ky.chu(tu, den)}</span>` : ''}${them}</div>`;
-};
-const hopKy = (tu, den, xong) => App.modal({
-  tieuDe: 'Chọn khoảng ngày', rong: 'nho', nut: 'Xem',
-  than: html`<div class="luoi">${o('Từ ngày', oNgay('tu', tu, { min: '2020-01-01', max: homNay() }))}${o('Đến ngày', oNgay('den', den, { min: '2020-01-01', max: homNay() }))}</div>`,
-  luu: async f => { if (!ky.hopLe(f.tu, f.den)) throw new Error('Chọn từ ngày trước đến ngày, không quá hôm nay, tối đa 366 ngày'); xong(f.tu, f.den); },
-});
-const ganKy = (el, doi) => {
-  const chon1 = (k, h) => {
-    if (k !== 'chon') { const [tu, den] = ky.khoang(k); return doi({ ky: k, tu, den }); }
-    hopKy(h.dataset.tu, h.dataset.den, (tu, den) => doi({ ky: 'chon', tu, den }));
+/* Chọn ngày, một kiểu ở mọi màn, luôn nằm ngay dưới tiêu đề: một nút "Hôm nay 26/12", bấm mở lịch có sẵn các mốc hay dùng.
+   Vẽ: ${thanhKy(k, tu, den, { them: html`ô lọc khác` })}. Gắn một lần: ganKy(el, ({ ky, tu, den }) => ...).
+   het = có thêm mốc Mọi ngày (ky 'het', tu và den rỗng). ds = chỉ các mốc này. toiDa = số ngày dài nhất được chọn */
+const tenKy = k => k === 'het' ? 'Mọi ngày' : ky.DS.find(x => x[0] === k)?.[1] || '';
+const kyGon = (k, tu, den) => { const n = s => s.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); return html`${icon('lich')}${k === 'chon' ? '' : html`<b>${tenKy(k) || 'Chọn ngày'}</b>`}${tu ? html`<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : ''}${icon('xuong')}`; };
+const thanhKy = (k, tu, den, { them = '', het = false, ds, toiDa = 366 } = {}) => html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}" data-ds="${(ds || [...(het ? ['het'] : []), ...ky.DS.map(x => x[0]).filter(x => x !== 'chon' && x !== '5')]).join()}" data-toi-da="${toiDa}"><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="dialog" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>${them}</div>`;
+const moLich = (nut, doi) => {
+  if (Date.now() - (nut._lich || 0) < 250) return; /* bấm lại đúng nút đang mở thì chỉ đóng */
+  const h = nut.closest('.thanh-ky').dataset, nay = homNay(), dt = dienThoai(), TU = '2020-01-01', S = { k: h.k, tu: h.tu, den: h.den, cho: false, thang: (h.den || nay).slice(0, 7) };
+  const congThang = (m, n) => _iso(new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).slice(0, 7), chuan = () => S.tu <= S.den ? [S.tu, S.den] : [S.den, S.tu];
+  const than = html`<div class="lk"><div class="lk-nhanh" role="group" aria-label="Mốc có sẵn">${h.ds.split(',').map(k => html`<button type="button" data-lk="${k}" aria-pressed="${String(k === h.k)}">${tenKy(k)}</button>`)}</div>
+    <div class="lk-than"><div class="lk-lich"></div><div class="lk-o"><label>Từ ngày<input type="date" data-lk-o="tu" min="${TU}" max="${nay}"></label><label>Đến ngày<input type="date" data-lk-o="den" min="${TU}" max="${nay}"></label></div><p class="lk-ghi" role="status"></p>
+    ${dt ? '' : html`<div class="lk-nut"><button type="button" class="nut" data-lk-huy>Hủy</button><button type="button" class="nut chinh" data-lk-xong>Cập nhật</button></div>`}</div></div>`;
+  let d, dong;
+  const loi = () => { const [a, b] = chuan(); return !a || !b ? 'Bấm một ngày, hoặc ngày đầu rồi ngày cuối' : soNgay(a, b) >= +h.toiDa ? `Màn này xem tối đa ${h.toiDa} ngày một lần` : ''; };
+  const xong = () => { const l = loi(); if (l) throw new Error(l); const [tu, den] = chuan(); doi(S.k === 'chon' ? { ky: 'chon', tu, den } : { ky: S.k, tu, den }); };
+  const thang = (m, i, n) => {
+    const dau = m + '-01', so = +congNgay(congThang(m, 1) + '-01', -1).slice(8), le = (new Date(dau + 'T00:00').getDay() + 6) % 7, [a, b] = chuan();
+    return html`<section><header>${i ? '' : html`<button type="button" class="nut-icon" data-lk-di="-1" aria-label="Tháng trước" ${m <= TU.slice(0, 7) ? 'disabled' : ''}>${icon('trai')}</button>`}<b>Tháng ${+m.slice(5)}, ${m.slice(0, 4)}</b>${i === n - 1 ? html`<button type="button" class="nut-icon" data-lk-di="1" aria-label="Tháng sau" ${m >= nay.slice(0, 7) ? 'disabled' : ''}>${icon('phai')}</button>` : ''}</header>
+      <div class="lk-ngay">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(t => html`<i>${t}</i>`)}${Array.from({ length: so }, (_, j) => { const x = `${m}-${String(j + 1).padStart(2, '0')}`; return html`<button type="button" class="${x === nay ? 'lk-nay' : ''} ${a && x > a && x < b ? 'lk-giua' : ''} ${a && a !== b && x === a ? 'lk-dau' : ''} ${a && a !== b && x === b ? 'lk-cuoi' : ''}" ${j ? '' : html`style="grid-column:${le + 1}"`} data-lk-ngay="${x}" aria-label="${thuNgay(x)}" aria-pressed="${String(!!a && (x === a || x === b))}" ${x > nay ? 'disabled' : ''}>${j + 1}</button>`; })}</div></section>`;
   };
-  on(el, 'click', '.thanh-ky [data-ky]', b => chon1(b.dataset.ky, b.closest('.thanh-ky')));
-  const moKy = (b, ds) => { const h = b.closest('.thanh-ky'); App.menu(b, ds.map(([i, t]) => ({ ten: t, icon: i === h.dataset.k ? 'xong' : i === 'chon' ? 'lich' : 'phai', lam: () => chon1(i, h) }))); };
-  on(el, 'click', '.thanh-ky [data-ky-khac]', b => moKy(b, KY_KHAC));
-  on(el, 'click', '.thanh-ky [data-ky-gon]', b => moKy(b, ky.DS));
+  const ve1 = nho => {
+    const ds = dt ? [S.thang] : [congThang(S.thang, -1), S.thang], [a, b] = chuan(), l = loi();
+    ve($('.lk-lich', d), ds.map((m, i) => thang(m, i, ds.length)));
+    for (const [x, v] of [['tu', a], ['den', b]]) { const o = $(`[data-lk-o=${x}]`, d); if (o !== document.activeElement) o.value = v || ''; }
+    $$('[data-lk]', d).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.lk === S.k)));
+    const g = $('.lk-ghi', d); g.textContent = l || (S.cho ? 'Bấm thêm ngày cuối, hoặc Cập nhật để xem một ngày' : a === b ? thuNgay(a) : `${fmt.ngay(a)} – ${fmt.ngay(b)}, ${fmt.so(soNgay(a, b) + 1)} ngày`); g.classList.toggle('sai', !!l && !!a);
+    if (nho) $(`[data-lk-ngay="${nho}"]`, d)?.focus({ preventScroll: true });
+  };
+  const gan = () => {
+    /* Bấm mốc có sẵn là xem luôn, khỏi thêm một lần bấm */
+    on(d, 'click', '[data-lk]', b => { const k = b.dataset.lk, [tu, den] = ky.khoang(k); dong(); doi({ ky: k, tu, den }); });
+    on(d, 'click', '[data-lk-ngay]', b => { const x = b.dataset.lkNgay; if (S.cho) { S.den = x; S.cho = false; } else { S.tu = S.den = x; S.cho = true; } S.k = 'chon'; ve1(x); });
+    on(d, 'click', '[data-lk-di]', b => { S.thang = congThang(S.thang, +b.dataset.lkDi); ve1(); });
+    on(d, 'change', '[data-lk-o]', i => { if (!i.value || i.value > nay || i.value < TU) return; S[i.dataset.lkO] = i.value; if (!S.tu || !S.den) S.tu = S.den = i.value; S.k = 'chon'; S.cho = false; S.thang = i.value.slice(0, 7); ve1(); });
+    d.addEventListener('keydown', e => { const x = e.target.dataset?.lkNgay, n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!x || !n) return; e.preventDefault(); const t = congNgay(x, n); if (t > nay || t < TU) return; if (!$(`[data-lk-ngay="${t}"]`, d)) S.thang = n > 0 ? congThang(S.thang, 1) : dt ? t.slice(0, 7) : congThang(S.thang, -1); ve1(t); });
+    ve1();
+  };
+  if (dt) { d = App.modal({ tieuDe: 'Chọn ngày xem', rong: 'nho lk-hop', nut: 'Cập nhật', than, luu: async () => xong() }); dong = d.dong; gan(); $('[data-lk][aria-pressed=true]', d)?.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
+  d = document.createElement('div'); d.className = 'menu lk-noi'; d.popover = 'auto'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Chọn ngày xem'); ve(d, than); (nut.closest('dialog[open]') || document.body).append(d);
+  dong = () => d.hidePopover(); gan(); d.showPopover(); nut.setAttribute('aria-expanded', 'true');
+  const r = nut.getBoundingClientRect(); d.style.left = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.left)) + 'px'; d.style.top = Math.max(8, Math.min(innerHeight - d.offsetHeight - 8, r.bottom + 6)) + 'px';
+  on(d, 'click', '[data-lk-huy]', () => dong()); on(d, 'click', '[data-lk-xong]', () => { const l = loi(); if (l) return ve1(); dong(); xong(); });
+  d.addEventListener('toggle', e => { if (e.newState === 'closed') { nut._lich = Date.now(); nut.removeAttribute('aria-expanded'); d.remove(); } });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dong(); nut.focus(); } });
 };
-/* Màn tự cập nhật tại chỗ (không vẽ lại cả thanh): đánh dấu kỳ đang chọn */
-const datKy = (el, k, tu, den) => {
-  const h = $('.thanh-ky', el); if (!h) return;
-  /* Chỉ đổi nút và chữ ngày: giữ nguyên các ô lọc kèm, chỗ đang cuộn và chỗ đang chọn */
-  const khac = KY_KHAC.find(x => x[0] === k), n = $('[data-ky-khac]', h), c = $('.ky-chu', h);
-  Object.assign(h.dataset, { k, tu, den });
-  $$('[data-ky]', h).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ky === k)));
-  n.setAttribute('aria-pressed', String(!!khac)); ve(n, html`${khac ? khac[1] : 'Khác'}${icon('xuong')}`);
-  if (c) c.textContent = ky.chu(tu, den);
-  const g = $('[data-ky-gon]', h); if (g) ve(g, kyGon(k, tu, den));
-};
+const ganKy = (el, doi) => on(el, 'click', '.thanh-ky [data-ky-gon]', b => moLich(b, doi));
+/* Màn tự cập nhật tại chỗ (không vẽ lại cả thanh): đánh dấu kỳ đang chọn, giữ nguyên các ô lọc kèm */
+const datKy = (el, k, tu, den) => { const h = $('.thanh-ky', el); if (!h) return; Object.assign(h.dataset, { k, tu, den }); ve($('[data-ky-gon]', h), kyGon(k, tu, den)); };
 /* Phân trang: đặt đầu .bang, hoặc trong thanh công cụ ở ô [data-cho-pt]. Tự gắn sự kiện: on(el,'click','[data-trang]',...) và on(el,'change','[name=moi]',...). Một trang và ít dòng thì chỉ hiện số dòng */
 const phanTrang = ({ tong, trang, moi, coTrang = CO_DONG }) => {
   const n = Math.max(1, Math.ceil(tong / moi)), so = [...new Set([1, trang - 1, trang, trang + 1, n])].filter(i => i >= 1 && i <= n);
@@ -606,3 +647,45 @@ const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, href, chinh = fal
   const trong_ = html`<span class="ten">${i ? icon(i) : ''}${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
   return href ? html`<a class="o-so ${chinh ? 'chinh' : ''}" href="${href}" title="${giai}">${trong_}</a>` : html`<div class="o-so ${chinh ? 'chinh' : ''}" title="${giai}">${trong_}</div>`;
 };
+
+/* ---------- Bản mới và số mới ----------
+   Cứ 20 giây (mạng yếu: 60 giây) hỏi một câu vài chục byte: dữ liệu có đổi không, phần mềm có bản mới không. Không đổi thì không tải gì thêm.
+   Có số mới: phát sự kiện 'so-moi', màn nào đang mở tự lấy phần của mình. */
+App.taiLai = async () => {
+  if ($$('dialog[open]').some(d => d.dangBan?.()) && !await App.hoi('Tải lại trang?', { nut: 'Tải lại', huy: 'Ở lại', nguy: true, giaiThich: 'Nội dung đang nhập chưa được lưu.' })) return;
+  for (const b of $$('[data-tai-lai]')) b.classList.add('dang-quay');
+  location.reload();
+};
+on(document, 'click', '[data-tai-lai]', () => App.taiLai());
+{
+  let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false;
+  const ranh = () => App.me && !document.hidden && !App.choDangNhap && !$('dialog[open],.menu') && !document.activeElement?.matches('input,select,textarea') && !$('#trang .bang input:checked');
+  const coBan = () => {
+    document.documentElement.classList.add('co-ban-moi');
+    if ($('.bao-ban')) return;
+    const e = document.createElement('div'); e.className = 'bao-ban'; e.setAttribute('role', 'status');
+    ve(e, html`<span>Phần mềm có bản mới</span><button type="button" class="nut chinh" data-tai-lai>${icon('lap')}Tải lại</button>`); document.body.append(e);
+  };
+  /* Danh sách đang mở: hỏi lại đúng câu vừa hỏi, có khác mới vẽ lại và giữ chỗ đang cuộn */
+  const DS = { don: '/api/don', khach: '/api/khach' };
+  const tuoi = async () => {
+    const p = DS[App.hien]; if (!p || dangTuoi || !ranh()) return;
+    const u = [..._kho.keys()].filter(k => (k === p || k.startsWith(p + '?')) && !k.endsWith('moi_trang=8')).at(-1), h = location.hash; if (!u) return;
+    dangTuoi = true;
+    try { const cu = JSON.stringify(_kho.get(u)), moi = JSON.stringify(await api._layMoi(u)); if (moi !== cu && location.hash === h && ranh()) await App._ve(true); } catch { /* lượt sau hỏi lại */ } finally { dangTuoi = false; }
+  };
+  App.nhip = async ngay => {
+    if (!App.me || dang || document.hidden || App.choDangNhap || navigator.onLine === false || Date.now() - luc < (ngay ? 3000 : mangYeu() ? 60000 : 20000)) return;
+    dang = true; luc = Date.now();
+    try {
+      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (!r.ok) return;
+      const d = await r.json(), doi = v && d.v !== v;
+      if (ban && d.ban !== ban) coBan(); else ban = d.ban;
+      v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }
+    } catch { /* mất mạng: lượt sau hỏi lại */ } finally { dang = false; }
+  };
+  setInterval(() => App.nhip(), 5000);
+  document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true));
+  /* Máy rảnh, mạng tốt: tải sẵn các gói màn còn lại để bấm là mở ngay */
+  App.taiTruoc = () => { if (mangYeu()) return; const ds = [..._goiSau].filter(u => !_daTai.has(u)); (window.requestIdleCallback || setTimeout)(() => { for (const u of ds) { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.append(l); } }, { timeout: 8000 }); };
+}

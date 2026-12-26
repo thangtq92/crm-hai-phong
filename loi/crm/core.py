@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import sqlite3
+import sys
 import threading
 import unicodedata
 from contextlib import contextmanager
@@ -210,6 +211,10 @@ class KetNoiDoc(sqlite3.Connection):
     cho_ghi = ()
 
 
+NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
+_dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
+
+
 def nho(db, ten, khoa, tinh):
     """Kết quả tinh() của lượt trước nếu dữ liệu chưa đổi từ đó: lật trang, xếp lại cột khỏi phải cộng lại từ đầu. Mỗi tên giữ đúng một kết quả trên mỗi kết nối đọc.
     Kết nối ghi không nhớ, vì nó không tự thấy thay đổi của chính mình. khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu. Không sửa kết quả nhận về."""
@@ -217,7 +222,9 @@ def nho(db, ten, khoa, tinh):
         return tinh()
     kho = db.__dict__.setdefault('nho', {})
     khoa = (db.execute('PRAGMA data_version').fetchone()[0], khoa)
-    if ten not in kho or kho[ten][0] != khoa:
+    moi = ten not in kho or kho[ten][0] != khoa
+    _dem_nho[moi] += 1
+    if moi:
         kho[ten] = khoa, tinh()
     return kho[ten][1]
 
@@ -322,6 +329,44 @@ def doc():
             _kho_doc.append(c)
         else:
             c.close()
+
+
+def _ham_nho():
+    """Mọi hàm có nhớ kết quả (lru_cache) của phần chung và phần riêng dự án."""
+    return [f for ten, m in list(sys.modules.items()) if ten.split('.')[0] in ('crm', 'da') for f in list(vars(m).values()) if callable(getattr(f, 'cache_info', None)) and (f.cache_info().maxsize or 0) > 1]
+
+
+def bo_nho():
+    ham = [f.cache_info() for f in {id(f): f for f in _ham_nho()}.values()]
+    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(c.__dict__.get('nho', ())) for c in list(_kho_doc)) + sum(len(k) for k in NHO_KHAC.values()),
+                ham_trung=sum(h.hits for h in ham), ham_tinh=sum(h.misses for h in ham), ham_muc=sum(h.currsize for h in ham))
+
+
+def xoa_nho():
+    """Bỏ mọi thứ đang nhớ tạm, lượt sau tính lại từ dữ liệu gốc. Không đụng dữ liệu."""
+    global _doi_doc
+    _doi_doc += 1  # kết nối đang cho mượn sẽ tự đóng khi trả
+    while _kho_doc:
+        try:
+            _kho_doc.pop().close()
+        except IndexError:
+            break
+    for k in NHO_KHAC.values():
+        k.clear()
+    for f in _ham_nho():
+        f.cache_clear()
+
+
+_nhip, _khoa_nhip = {}, threading.Lock()
+
+
+def nhip():
+    """Dấu của dữ liệu: đổi khi có ai ghi. Một câu hỏi vào bộ nhớ, không đọc bảng nào, nên màn hình hỏi thường xuyên được."""
+    with _khoa_nhip:
+        c = _nhip.get(DB_PATH)
+        if not c:
+            c = _nhip[DB_PATH] = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
+        return f"{os.getpid()}-{c.execute('PRAGMA data_version').fetchone()[0]}"
 
 
 def bao_duong():

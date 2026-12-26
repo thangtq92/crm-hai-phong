@@ -101,11 +101,10 @@
     X = x; el = host; doc(d); xetDu();
     const luc = S.DS.map(y => y.luc).sort()[0];
     ve(el, html`<div class="dau"><h1>Bản đồ giao hàng</h1>${luc ? html`<span class="mo nho-chu">Số lúc ${fmt.gio(luc)}</span>` : ''}</div>
-      <div class="bd-gon"><button type="button" data-mo aria-haspopup="dialog"><span data-gk></span></button>${S.DS.length > 1 ? html`<button type="button" class="r" data-mo aria-haspopup="dialog"><span data-gd></span></button>` : ''}<button type="button" class="v" data-mo aria-haspopup="dialog" data-gl></button><button type="button" class="v" data-doi></button></div>
+      <div class="bd-gon"><button type="button" data-mo-ky aria-haspopup="dialog"><span data-gk></span></button>${S.DS.length > 1 ? html`<button type="button" class="r" data-mo aria-haspopup="dialog"><span data-gd></span></button>` : ''}<button type="button" class="v" data-mo aria-haspopup="dialog" data-gl></button><button type="button" class="v" data-doi></button></div>
       <dialog class="bd-tam" aria-label="Bộ lọc"><header><b>Bộ lọc</b><button type="button" class="bd-dong" data-xong aria-label="Đóng">×</button></header>
       <div class="loc bd-loc"><b class="bd-nh">Cách xem</b><div class="tab" role="group" aria-label="Cách xem">${[['ban-do', 'Bản đồ'], ['bang', 'Bảng số'], ['nguon', 'Nguồn số']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === S.tab)}">${t}</button>`)}</div>
-        <b class="bd-nh">Khoảng ngày</b><div class="tab" role="group" aria-label="Khoảng ngày">${NHANH.map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === x.k)}">${t}</button>`)}</div>
-        ${chon('ky', x.DS.filter(([k]) => !NHANH.some(y => y[0] === k)).map(([k, t]) => [k, k === 'chon' && x.k === k ? ky.chu(x.tu, x.den) : t]), NHANH.some(y => y[0] === x.k) ? '' : x.k, { rong: 'Kỳ khác', nhan: 'Kỳ khác' })}
+        <b class="bd-nh">Khoảng ngày</b>${thanhKy(x.k, x.tu, x.den)}
         ${S.DS.length > 1 ? html`<b class="bd-nh">Dự án</b><div class="tab bd-da" role="group" aria-label="Dự án">${[[-1, 'Mọi dự án'], ...S.DS.map((y, i) => [i, y.ten])].map(([i, t]) => html`<button type="button" data-ld="${i}">${i < 0 ? '' : html`<i class="bd-cham" style="background:${MAU[i]}"></i>`}${t}</button>`)}</div>` : ''}
         <b class="bd-nh">Kênh và hãng vận chuyển</b><span class="bd-ch">${chon('lk', S.kenh, S.lk, { rong: 'Mọi kênh', nhan: 'Kênh' })}${chon('lh', S.hang, S.lh, { rong: 'Mọi hãng', nhan: 'Hãng vận chuyển' })}</span><span data-dang></span></div><footer><button type="button" class="nut" data-xoa>Bỏ lọc</button><button type="button" class="nut chinh" data-xong>Xem kết quả</button></footer></dialog>
       ${S.hong.length ? html`<p class="nhac vang bd-nhac">${icon('canh')}<span>Chưa lấy được số của ${S.hong.map(y => y.ten).join(', ')}. Số dưới đây chưa gồm dự án này.</span></p>` : ''}
@@ -115,20 +114,18 @@
     const tam = $('.bd-tam', el); on(el, 'click', '[data-mo]', () => tam.showModal()); on(el, 'click', '[data-xong]', () => tam.close()); tam.addEventListener('click', e => { if (e.target === tam) tam.close(); }); matchMedia('(max-width: 860px)').addEventListener('change', () => tam.close());
     on(el, 'click', '[data-doi]', () => doiTab(S.tab === 'ban-do' ? 'bang' : 'ban-do')); on(el, 'click', '[data-xoa]', () => { S.lk = S.lh = ''; S.ld = -1; doiLoc(); });
     on(el, 'change', '.bd-loc select', s => {
-      if (s.name === 'ky') { const v = s.value; s.value = NHANH.some(y => y[0] === X.k) ? '' : X.k; return v && X.doiKy(v); }
       S[s.name] = s.value; doiLoc();
     });
-    on(el, 'click', '[data-ky]', b => X.doiKy(b.dataset.ky)); on(el, 'click', '[data-ld]', b => { S.ld = +b.dataset.ld; doiLoc(); }); on(el, 'click', '[data-bl]', b => { S[b.dataset.bl] = ''; doiLoc(); });
+    ganKy(el, r => { tam.close(); X.doiKy(r); }); on(el, 'click', '[data-mo-ky]', () => $('.bd-loc .ky-gon', el).click()); on(el, 'click', '[data-ld]', b => { S.ld = +b.dataset.ld; doiLoc(); }); on(el, 'click', '[data-bl]', b => { S[b.dataset.bl] = ''; doiLoc(); });
     const luot = S.O; x.kyTruoc().then(t => { if (!t || S.O !== luot) return; const T = []; t.ds.forEach(y => { const i = S.DS.findIndex(z => z.ma === y.ma); if (i >= 0 && y.cot) thanhDon(y, i, o => T.push(o)); }); S.TR = T; if (SAN && el?.contains(SAN.goc)) SAN.hien(); });
     if (SAN) SAN.nap(); // đang có sân khấu thì chỉ đổi số
     noi();
   };
   function doiTab(k) { S.tab = k; $$('[data-tab]', el).forEach(y => y.setAttribute('aria-pressed', String(y.dataset.tab === k))); noi(); }
-  const NHANH = [['7', '7 ngày'], ['thang', 'Tháng này'], ['90', '90 ngày']];
   /* Bộ lọc đang bật hiện thành thẻ có dấu nhân, bấm là bỏ */
   const HINH = { loc: 'M4 6h16M7 12h10M10 18h4', bang: 'M4 5h16v14H4zM4 10h16M10 10v9', ban: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500' }, hinhNut = (k, t) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[k]}"/></svg>${t || ''}`;
   function veGon() {
-    const n = (S.lk !== '') + (S.lh !== ''), gd = $('[data-gd]', el), gl = $('[data-gl]', el), doi = $('[data-doi]', el); $('[data-gk]', el).textContent = (NHANH.find(y => y[0] === X.k) || [0, X.k === 'chon' ? ky.chu(X.tu, X.den) : X.DS.find(y => y[0] === X.k)[1]])[1];
+    const n = (S.lk !== '') + (S.lh !== ''), gd = $('[data-gd]', el), gl = $('[data-gl]', el), doi = $('[data-doi]', el); $('[data-gk]', el).textContent = X.k === 'chon' ? ky.chu(X.tu, X.den) : tenKy(X.k);
     if (gd) gd.innerHTML = S.ld < 0 ? 'Mọi dự án' : `<i class="bd-cham" style="background:${MAU[S.ld]}"></i>${esc(S.DS[S.ld].ten)}`;
     gl.innerHTML = hinhNut('loc', n ? `<em>${n}</em>` : ''); gl.setAttribute('aria-label', n ? `Bộ lọc, đang bật ${n}` : 'Bộ lọc'); const b = S.tab === 'ban-do'; doi.innerHTML = hinhNut(b ? 'bang' : 'ban'); doi.setAttribute('aria-label', b ? 'Xem bảng số' : 'Xem bản đồ');
   }

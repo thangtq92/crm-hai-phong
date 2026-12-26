@@ -59,9 +59,18 @@ def trang():
 <title>CRM Hải Phong</title>
 <link rel="icon" href="/tt/img/icon-192.png"><link rel="apple-touch-icon" href="/tt/img/icon-180.png">
 {css}</head><body>
-<div id="app"></div>
+<div id="app"><main class="mo-dau" role="status" aria-label="Đang mở"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="220" height="59"><i></i></main></div>
 <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 {js}</body></html>""".encode()
+
+
+def ban():
+    return hashlib.sha256(trang()).hexdigest()[:8]
+
+
+def so_lieu():
+    ds = [f for k, d in (('css', CSS), ('js', JS)) for t in d if (f := lay(f'/tt/{k}/{t}'))]
+    return {'tep_dau': sum(len(f.nen or f.data) for f in ds), 'tep_sau': 0, 'tep_goc': sum(len(f.data) for f in ds)}
 
 
 def trang_bao(tieu, mo, nut, tu_lai=0):

@@ -6,7 +6,7 @@ from datetime import date
 
 from crm.core import Loi, cong_ngay, hom_nay, route
 
-from . import ads, anh_qc, api_camp, fb_kho, fb_lenh  # noqa: F401  fb_kho, fb_lenh: các đường dẫn /api/fb/...
+from . import ads, ads_cay, anh_qc, api_camp, fb_kho, fb_lenh  # noqa: F401  ads_cay, fb_kho, fb_lenh: các đường dẫn /api/fb/...
 from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 

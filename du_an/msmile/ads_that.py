@@ -28,7 +28,7 @@ UU = {'CONVERSATIONS': 'Tin nhắn', 'MESSAGING_PURCHASE_CONVERSION': 'Mua qua t
 
 _HET = "('Hủy đơn','Hoàn hàng')"
 _PAGE = "COALESCE(NULLIF(g.page,'Chưa rõ'),NULLIF(c.page,'Chưa rõ'){})"
-ADS = f"""(SELECT n.ngay, c.ten camp, c.tk, c.tk_id, COALESCE(g.ten,'') nhom_qc, n.nhom_id, COALESCE(NULLIF(g.ma,''),c.ma) ma, {_PAGE.format(",'Chưa rõ'")} page,
+ADS = f"""(SELECT n.ngay, c.ten camp, c.tk, c.tk_id, COALESCE(g.ten,'') nhom_qc, n.nhom_id, n.qc_id, COALESCE(NULLIF(g.ma,''),c.ma) ma, {_PAGE.format(",'Chưa rõ'")} page,
   CASE WHEN c.bat=1 AND COALESCE(g.bat,1)=1 THEN 'Đang chạy' ELSE '' END trang_thai, COALESCE(g.toi_uu,'') toi_uu, c.mess, n.chi, n.hien_thi, n.click, n.tin_nhan, n.don_fb, n.dt_fb
   FROM fb_qc_ngay n JOIN fb_camp c ON c.id=n.camp_id LEFT JOIN fb_nhom g ON g.id=n.nhom_id)"""
 # Đơn thật ở POS Cake: đã lên món, chưa hủy, chưa hoàn. Người mới để lại số không phải đơn
@@ -406,6 +406,38 @@ def xem_nguon(x):
                         hong=[{**{k: h[k] for k in ('tk', 'loai', 'ma', 'loi', 'lan')}, 'luc': ch.get('luc_tk', {}).get(h['id'], '')} for h in ch.get('hong', []) if ch.get('loi')],
                         thu_lai=(dt.datetime.fromisoformat(ch['kiem_luc']) + dt.timedelta(seconds=NHIP_LOI)).isoformat(timespec='seconds') if ch.get('loi') and ch.get('kiem_luc') and not ch.get('dung') else ''),
                 pos=dict(bat=bool(pos.get('bat')), dang=bool(pc.TRANG_THAI['dang']), luc=lan[0]['xong'] if lan else '', loi=(pos.get('dung') or (lan[0]['loi'] if lan else '')), don=d['don'], co_id=d['co'], khop=d['khop'], tu=d['tu']))
+
+
+_bat_nho, NHO_BAT = core.NHO_KHAC.setdefault('qc_dang_chay', {}), 600  # {quảng cáo: (lúc hỏi, đang chạy)}: mở lại trong 10 phút thì khỏi hỏi Facebook
+
+
+@route('POST', GOC + '/mau', quyen='ms_ads')
+def mau(x):
+    """Ảnh mẫu và trạng thái của các quảng cáo đang nhìn. Chỉ đọc. Facebook bận hay bị giới hạn thì trả phần đã có, không báo hỏng cả màn."""
+    ids = x.body.get('ids')
+    if not isinstance(ids, list) or not 1 <= len(ids) <= 60 or not all(isinstance(i, str) and re.fullmatch(r'[0-9]{5,30}', i) for i in ids):
+        raise Loi('Mỗi lần xem từ 1 đến 60 quảng cáo')
+    db, ids = x.db, list(dict.fromkeys(ids))
+    cho = ','.join('?' * len(ids))
+    thuoc = {r[0]: r[1] for r in db.execute(f'SELECT q.id,c.tk_id FROM fb_qc q JOIN fb_camp c ON c.id=q.camp_id WHERE q.id IN({cho})', ids)}
+    ids, luc = [i for i in ids if i in thuoc], time.time()
+    co, ch, khoa = anh_qc.da_co(db, ids), cau_hinh(db, 'ads_that'), lay_khoa(fb.NGUON)
+    can = [i for i in ids if i not in co]
+    hoi = [i for i in ids if i in can or luc - _bat_nho.get(i, (0,))[0] > NHO_BAT]
+    if hoi and khoa and ch.get('tk') and xem_han(ch)['tt'] != 'chan':
+        moi = {}
+        with ngoai_khoa():
+            try:
+                d = anh_qc.nhieu(fb.Goi(khoa, 20), hoi, 'effective_status,' + anh_qc.COT)
+                moi = anh_qc.tai_mau(d, can)
+                if len(_bat_nho) > 5000:
+                    _bat_nho.clear()
+                _bat_nho.update({i: (luc, str(v.get('effective_status') or '') == 'ACTIVE') for i, v in d.items() if isinstance(v, dict) and v.get('effective_status')})
+            except fb.LoiFacebook as e:
+                logging.warning('Mẫu quảng cáo: chưa hỏi được Facebook (%s, mã %s)', e.loai, e.ma)
+        anh_qc.ghi_mau(db, moi)
+        co |= moi
+    return dict(anh={i: a for i, a in co.items() if a}, bat={i: _bat_nho[i][1] for i in ids if i in _bat_nho})
 
 
 @route('POST', GOC + '/dong_bo', quyen='ms_ads')

@@ -6,7 +6,7 @@ import json
 import os
 import time
 
-from . import api_anh, ban_do, core, du_an, quyen, rules
+from . import api_anh, ban_do, core, du_an, giao_dien, quyen, rules
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -117,5 +117,15 @@ def so_ban_do(db, b, q):
     return ban_do.du_lieu(db, tu, den)
 
 
-DUONG = {('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+def bo_nho(db, b, q):
+    return core.bo_nho() | giao_dien.so_lieu()
+
+
+def xoa_nho(db, b, q):
+    core.xoa_nho()
+    giao_dien.xoa_nho()
+    return {}
+
+
+DUONG = {('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do}

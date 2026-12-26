@@ -1,11 +1,7 @@
 """Kho quảng cáo để chọn nhân bản: cây chiến dịch, nhóm, bài kèm mẫu quảng cáo thật trên Facebook, và gửi nhiều việc nhân bản một lượt.
 Danh sách camp lấy từ số đã có trong CRM nên hiện ngay; cây và mẫu của các camp đang nhìn thì hỏi Facebook gộp trong một lần. Việc nhân bản chạy ở fb_lenh.py."""
-import logging
-import os
-from concurrent.futures import ThreadPoolExecutor
-
-from crm import api_anh, core
-from crm.core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, ngoai_khoa, route
+from crm import core
+from crm.core import Loi, cong_ngay, doc_int, hom_nay, ngoai_khoa, route
 from crm.nguon import facebook as fb, lay_khoa
 
 from . import anh_qc, fb_lenh as L
@@ -43,30 +39,13 @@ def _ids(v, toi_da):
     return [L._so_id(i) for i in ds]
 
 
-def _nhieu(goi, ids, cot):
-    """Hỏi nhiều ID một lần. Một ID hỏng làm hỏng cả lần hỏi, nên khi đó hỏi từng ID."""
-    try:
-        return goi.get('/', ids=','.join(ids), fields=cot)
-    except fb.LoiFacebook as e:
-        if e.tam or e.khoa and e.loai == 'het_han' or len(ids) == 1:
-            raise
-    kq = {}
-    for i in ids:
-        try:
-            kq[i] = goi.get('/' + i, fields=cot)
-        except fb.LoiFacebook as e:
-            if e.tam:
-                raise
-    return kq
-
-
 @route('GET', L.GOC + '/kho_cay', quyen='ms_camp')
 def kho_cay(x):
     """Cây thật của các camp đang nhìn: nhóm, bài, chữ của mẫu quảng cáo. Camp nào không đọc được thì nêu trong `hong`."""
     db, ch, ids, (tu, den) = x.db, L._mo(x), _ids(x.q.get('ids'), MOI_LAN), _ky(x)
     goi = fb.GoiLenh(lay_khoa(fb.NGUON), 40)
     try:
-        d = _nhieu(goi, ids, COT_CAY)
+        d = anh_qc.nhieu(goi, ids, COT_CAY)
     except fb.LoiFacebook as e:
         raise L._loi_fb(e)
     so, n, kq, hong = L._so_bai(db, f"c.id IN({','.join('?' * len(ids))})", ids, tu, den), nguong(db), {}, []
@@ -95,30 +74,19 @@ def anh_mau(x):
     """Tải ảnh mẫu của các bài đang nhìn về kho ảnh của CRM, mỗi bài một lần. Trả {bài: ảnh}."""
     L._mo(x)
     ids, db = _ids(x.body.get('ids'), 60), x.db
-    co = {r['qc_id']: r['anh'] for r in db.execute(f"SELECT * FROM fb_mau WHERE qc_id IN({','.join('?' * len(ids))})", ids) if os.path.isfile(os.path.join(api_anh.thu_muc(), r['anh'] or '-')) or not r['anh'] and r['luc'][:10] == hom_nay()}
+    co = anh_qc.da_co(db, ids)
     can = [i for i in ids if i not in co]
     if can:
         goi, moi = fb.GoiLenh(lay_khoa(fb.NGUON), 40), {}
-
-        def lay(i):
-            m = (d.get(i) or {}).get('creative') or {}
-            for k in ('thumbnail_url', 'image_url'):
-                try:
-                    if m.get(k) and (a := anh_qc._tai(str(m[k]))):
-                        return i, a
-                except (Loi, OSError, ValueError) as e:
-                    logging.warning('Ảnh mẫu quảng cáo: một bài chưa tải được (%s)', type(e).__name__)
-            return i, ''
         with ngoai_khoa():
             try:
-                d = _nhieu(goi, can, 'account_id,' + anh_qc.COT)
+                d = anh_qc.nhieu(goi, can, 'account_id,' + anh_qc.COT)
             except fb.LoiFacebook as e:
                 raise L._loi_fb(e)
             tk = set(L._ch(db)['tk'])
             d = {i: v for i, v in d.items() if isinstance(v, dict) and str(v.get('account_id') or '') in tk}
-            with ThreadPoolExecutor(6) as p:
-                moi = dict(p.map(lay, [i for i in can if i in d]))
-        db.executemany('INSERT OR REPLACE INTO fb_mau VALUES(?,?,?)', [(i, a, bay_gio()) for i, a in moi.items()])
+            moi = anh_qc.tai_mau(d, can)
+        anh_qc.ghi_mau(db, moi)
         co |= moi
     return dict(anh={i: a for i, a in co.items() if a})
 

@@ -22,3 +22,12 @@
   .sk-nut { width: 100%; justify-content: space-between; gap: 6px; } .sk-ds-nhom { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sk-nhom { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; padding: 10px 12px; } .sk-nhom em { margin: 0; }
   .sk-viec li { grid-template-columns: 38px minmax(0, 1fr); } .sk-viec .sk-lam, .sk-viec .nut { grid-column: 2; } .sk-viec .nut { justify-self: start; } .sk-ds-may { gap: 10px; }
 }
+
+/* Bộ nhớ đệm */
+.sk-cache { margin-bottom: 14px; }
+.sk-ba { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.sk-ba > div { padding: 14px 16px; border-radius: 12px; background: var(--nen); }
+.sk-ba b { display: block; font-size: 26px; line-height: 1.2; color: var(--chinh); }
+.sk-ba span { display: block; margin-top: 4px; font-weight: 600; }
+.sk-ba small { color: var(--chu-mo); font-size: var(--chu-nho); }
+@media (max-width: 860px) { .sk-ba { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

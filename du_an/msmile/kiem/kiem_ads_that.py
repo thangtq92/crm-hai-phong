@@ -16,8 +16,8 @@ KH, DEM = threading.Lock(), [0, 0]
 ANH = []
 HOI, TT = [], dict(loi=None, chi_hai=False)
 KHOA = 'EAA' + 'x' * 60
-def dong(n, ad, chi, camp='c1', nhom='g1', tin=0, mua=0, tien=0):
-    return dict(date_start=ng(n), ad_id=ad, ad_name='qc ' + ad, adset_id=nhom, adset_name='nhom ' + nhom, campaign_id=camp, campaign_name={'c1': '1-MSmile-BD577-An-Mess-CBO-Page2', 'c2': '2-MSmile-BD522-An-Mess-ABO-Page3'}[camp], spend=str(chi), impressions='1000',
+def dong(n, ad, chi, camp='88001', nhom='g1', tin=0, mua=0, tien=0):
+    return dict(date_start=ng(n), ad_id=ad, ad_name='qc ' + ad, adset_id=nhom, adset_name='nhom ' + nhom, campaign_id=camp, campaign_name={'88001': '1-MSmile-BD577-An-Mess-CBO-Page2', 'c2': '2-MSmile-BD522-An-Mess-ABO-Page3'}[camp], spend=str(chi), impressions='1000',
       inline_link_clicks='10', actions=[dict(action_type='onsite_conversion.messaging_conversation_started_7d', value=str(tin)), dict(action_type='omni_purchase', value=str(mua)), dict(action_type='onsite_conversion.purchase', value=str(mua))], action_values=[dict(action_type='omni_purchase', value=str(tien))])
 SO = {'111': [dong(-1, '100000001', 200000, tin=9, mua=1, tien=900000), dong(-1, '100000002', 50000, tin=2), dong(-2, '100000001', 100000)], '222': [dong(-1, '100000003', 300000, 'c2', 'g2', tin=6)]}
 class Gia(BaseHTTPRequestHandler):
@@ -36,8 +36,14 @@ class Gia(BaseHTTPRequestHandler):
             if TT['chi_hai'] and r['since'] != r['until']: ma, d = 400, {'error': dict(code=100, error_subcode=1487534, message='Please reduce the amount of data')}
             elif 'after' not in q and len(ds) > 1: d = {'data': ds[:1], 'paging': dict(cursors=dict(after='A2'), next='http://x/?access_token=lo')}
             else: d = {'data': ds[1:] if 'after' in q else ds, 'paging': dict(cursors=dict(after='A2'))}
-        elif u.path.endswith('/campaigns'): d = {'data': [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', daily_budget='400000')] if tk == '111' else [dict(id='c2', name='2-MSmile-BD522-An-Mess-ABO-Page3')]}
-        elif u.path.endswith('/adsets'): d = {'data': [dict(id='g1', name='nhom g1', campaign_id='c1', optimization_goal='CONVERSATIONS')] if tk == '111' else [dict(id='g2', name='nhom g2', campaign_id='c2', daily_budget='150000', optimization_goal='CONVERSATIONS')]}
+        elif u.path.endswith('/campaigns'): d = {'data': [dict(id='88001', name='1-MSmile-BD577-An-Mess-CBO-Page2', daily_budget='400000')] if tk == '111' else [dict(id='c2', name='2-MSmile-BD522-An-Mess-ABO-Page3')]}
+        elif u.path.endswith('/adsets'): d = {'data': [dict(id='g1', name='nhom g1', campaign_id='88001', optimization_goal='CONVERSATIONS')] if tk == '111' else [dict(id='g2', name='nhom g2', campaign_id='c2', daily_budget='150000', optimization_goal='CONVERSATIONS')]}
+        elif u.path == '/88001/ads':
+            if TT.get('hep') and 'object_story_spec' in q['fields']: ma, d = 400, {'error': dict(code=100, message='Tried accessing nonexisting field ' + KHOA)}
+            else: d = {'data': [dict(id='100000001', name='qc 100000001', effective_status='ACTIVE', preview_shareable_link='https://fb.me/abc', adset=dict(id='g1', name='ten moi tren fb', effective_status='ACTIVE', daily_budget='150000'), creative=dict(body='Chu that', title='Tieu de', call_to_action_type='MESSAGE_PAGE', object_type='VIDEO', video_id='777777', effective_object_story_id='12_34')),
+                dict(id='100000077', name='chua chay', effective_status='PAUSED', preview_shareable_link='https://xau.example/x', adset=dict(id='g7', name='nhom g7'), creative=dict(asset_feed_spec=dict(bodies=[dict(text='Ban 1'), dict(text='Ban 2')], call_to_action_types=['SHOP_NOW'], videos=[dict(video_id='888888')]))),
+                dict(id='100000002', name='bai co san', effective_status='ACTIVE', adset=5, creative=dict(effective_object_story_id='12_35'))]}
+        elif q.get('fields') == 'message': d = {i: dict(id=i, message='Chu cua bai') for i in q['ids'].split(',')}
         elif u.path == '/anh.jpg': b = b'\xff\xd8\xff' + b'j' * 200; ANH.append(s.headers.get('Authorization')); s.send_response(200); s.end_headers(); s.wfile.write(b); return
         elif 'ids' in q and 'creative' in q.get('fields', ''): d = {i: dict(id=i, creative=dict(thumbnail_url=TT.get('anh') or f'http://127.0.0.1:{sv.server_port}/anh.jpg')) for i in q['ids'].split(',')}
         elif 'ids' in q:
@@ -58,6 +64,7 @@ class X:
 def loi(f):
     try: f(); return ''
     except core.Loi as e: return e.msg
+from da import ads_cay
 GET = (p.phan_tich_that, p.don_that, t.xem_nguon, t.ds_tk)
 def goi(f, *a, **k):  # như máy chủ thật: API ghi chạy khi đang giữ khóa ghi, API GET thì không
     with contextlib.nullcontext() if f in GET else core.LOCK:
@@ -96,6 +103,19 @@ xem = lambda cap='camp', tu=ng(-1), den=ng(-1), **l: p.tinh(db, tu, den, l, cap,
 g = xem(); ra['goc'] = {k: g[k] for k in ('dt_tong', 'don_tong', 'khac', 'sai_id', 'camp_la', 'doi', 'khach_cu', 'dt_cu', 'nguoi_cu', 'ngan_sach')} | dict(tong=g['tong'], ds=[[d['ten'], d['tk'], d['ma'], d['page'], d['chi'], d['don'], d['dt'], d['bat']] for d in g['ds']], goi=g['ten_goi'], luy=g['luy'][0]['tu'], thieu=g['lang_phi']['thieu_id'])
 q1 = dict(tu=ng(-1), den=ng(-1)); ra['don'] = goi(p.don_that, q1)['ds']; ra['don_loc'] = [[x['loai'] for x in goi(p.don_that, q1 | l)['ds']] for l in (dict(tk='TK3 MSmile'), dict(ma='BD522'))]; ra['don_kin'] = goi(p.don_that, q1, quyen=False)
 ra['nhom'] = [[d['ten'], d['chi'], d['don']] for d in xem('nhom')['ds']]; ra['page'] = [[d['ten'], d['don']] for d in xem('page')['ds']]; ra['loc'] = [xem(tk='TK3 MSmile')['tong']['don'], xem(ma='BD522')['tong']['chi'], xem(uu='Tin nhắn')['tong']['chi']]
+tr = lambda cap, **v: p.tinh(db, ng(-1), ng(-1), {}, cap, p.THAT, ben_trong=v)['ds']; tg = lambda ds: [sum(x[k] for x in ds) for k in ('chi', 'don', 'dt')]
+ra['trong_so'] = []
+for c in g['ds']:
+    v = dict(camp=c['ten'], tk=c['tk']); nh = tr('nhom', **v); ra['trong_so'].append([[c[k] for k in ('chi', 'don', 'dt')], tg(nh), tg(tr('qc', **v)), all(tg([x]) == tg(tr('qc', nhom=x['ten'], **v)) for x in nh)])
+ra['tk_so'] = all(tg([x]) == tg(tr('camp', tk=x['ten'])) for x in xem('tk')['ds']); ra['page_so'] = all(tg([x]) == tg(tr('camp', page=x['ten'])) for x in xem('page')['ds'])
+ra['qc'] = sorted([x['id'], x['ten'], x['chi'], x['don']] for x in xem('qc')['ds']); ra['trong_sai'] = [loi(lambda v=v: goi(p.phan_tich_that, dict(tu=ng(-1), den=ng(-1), cap='qc', trong=v))) for v in ('{', '[]', '{"xau":"a"}', '{"camp":1}')] + [loi(lambda: p.tinh(db, ng(-1), ng(-1), {}, 'qc'))]
+C1 = '1-MSmile-BD577-An-Mess-CBO-Page2'; cay = lambda ten=C1, tk='TK3 MSmile': goi(ads_cay.cay, body=dict(ten=ten, tk=tk))
+HOI.clear(); c = cay(); so = len(HOI); cay(); ra['cay'] = [c['loi'], [x['id'] for x in c['camp']], so, len(HOI)]; ra['cay_qc'] = [{k: x[k] for k in ('id', 'bat', 'chu', 'tieu_de', 'nut', 'video', 'bai', 'xem', 'nhom', 'so_ban')} for x in c['qc']]; ra['cay_la'] = cay('khong co')
+ads_cay._nho.clear(); TT['hep'] = True; c = cay(); ra['cay_hep'] = [c['loi'], len(c['qc'])]; TT['hep'] = False
+ads_cay._nho.clear(); TT['loi'] = (400, dict(code=17, message=KHOA), '/88001/ads'); c = cay(); ra['cay_loi'] = [c['loi'], c['qc'], KHOA in json.dumps(c)]; TT['loi'] = None; ads_cay._nho.clear()
+m = goi(t.mau, body=dict(ids=['100000001', '100000002', '123456789'])); a0 = len(ANH); m2 = goi(t.mau, body=dict(ids=['100000001'])); ra['mau'] = [sorted(m['anh']), len(ANH) == a0, bool(m2['anh'])]
+TT['loi'] = (400, dict(code=17, message='limit'), ''); t._bat_nho.clear(); ra['mau_loi'] = sorted(goi(t.mau, body=dict(ids=['100000001', '100000003']))['anh']); TT['loi'] = None; ra['mau_sai'] = [bool(loi(lambda v=v: goi(t.mau, body=dict(ids=v)))) for v in ([], ['a'], 'x', ['1' * 9] * 61)]
+db.execute('DELETE FROM fb_mau'); db.commit(); ANH.clear()
 ra['api'] = {k: goi(p.phan_tich_that, dict(tu=ng(-2), den=NAY))[k] for k in ('co_du_lieu', 'that', 'ngay_du')}
 s = goi(t.xem_nguon); ra['nguon'] = [s['nguon'], s['fb']['khoa'], s['fb']['tk'], s['pos']['don'], s['pos']['co_id'], s['pos']['khop']]; ra['giau'] = KHOA not in json.dumps(s) and goi(t.xem_nguon, quyen=False)['fb']['khoa'] == ''
 ra['sheet'] = [db.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('ads_ngay', 'ds_dong', 'ngan_sach_ads')]
@@ -138,7 +158,7 @@ goi(t.xoa_khoa); from crm.nguon import luu_khoa
 luu_khoa('pancake', 'k' * 20); ghi_cau_hinh(db, 'pancake', dict(bat=True, shop='1')); db.execute('DELETE FROM fb_qc_ngay'); db.commit()
 class PosGia:
     def __init__(s, k): pass
-    def doc_het(s, d, tr, start_time, end_time): return [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', status='ACTIVE', ad_account=dict(id='act_111', name='TK3 MSmile', currency='VND'), insights=dict(spend=1000, ad_ids=['100000001', 100000002]))]
+    def doc_het(s, d, tr, start_time, end_time): return [dict(id='88001', name='1-MSmile-BD577-An-Mess-CBO-Page2', status='ACTIVE', ad_account=dict(id='act_111', name='TK3 MSmile', currency='VND'), insights=dict(spend=1000, ad_ids=['100000001', 100000002]))]
 goc_pos, pc.Goi = pc.Goi, PosGia
 ra['pos'] = [t.lay_so(), len(dem()), xem()['tong']['chi'], xem()['tong']['don'], goi(t.xem_nguon)['nguon']]; ra['so_fb'] = [xem()['so_fb'], xem()['canh']]
 pc.Goi = goc_pos
@@ -188,6 +208,22 @@ ok('camp có mã, Page, trạng thái; hai TK 3 không lẫn', sorted(map(tuple,
 ok('ngân sách CBO và ABO', (g['ngan_sach']['tong'], g['ngan_sach']['camp']) == (550000, 2), g['ngan_sach'])
 ok('tên Page thật đoán từ đơn khớp', g['goi']['page'].get('Page 2') == 'Lụa Đẹp', g['goi'])
 ok('nhóm, Page, bộ lọc', sorted(map(tuple, d['nhom'])) == [('nhom g0', 0, 1), ('nhom g1', 250000, 3), ('nhom g2', 300000, 1)] and d['loc'] == [4, 300000, 550000], (d['nhom'], d['page'], d['loc']))
+ok('bấm vào trong: nhóm, quảng cáo cộng lại đúng bằng dòng chiến dịch, từng nhóm cũng khớp', len(d['trong_so']) == 3 and all(a == b == c and e for a, b, c, e in d['trong_so']), d['trong_so'])
+ok('tài khoản, Page: chiến dịch bên trong cộng lại khớp', d['tk_so'] and d['page_so'])
+ok('bảng quảng cáo có tên và số riêng', [x[0] for x in d['qc']][:3] == ['100000001', '100000002', '100000003'] and sum(x[2] for x in d['qc']) == 550000 and sum(x[3] for x in d['qc']) == 5, d['qc'])
+ok('đường đi viết sai thì từ chối; báo cáo theo Sheet không có cấp quảng cáo', all(d['trong_sai']), d['trong_sai'])
+ok('popup: đủ quảng cáo, mở lại không hỏi Facebook nữa', d['cay'][:2] == ['', ['88001']] and len(d['cay_qc']) == 3 and d['cay'][2] == d['cay'][3] > 0, d['cay'])
+q = {x['id']: x for x in d['cay_qc']}
+ok('popup: chữ, tiêu đề, nút, video, bài, bản xem trước', [q['100000001'][k] for k in ('chu', 'tieu_de', 'nut', 'video', 'bai', 'xem', 'bat')] == ['Chu that', 'Tieu de', 'MESSAGE_PAGE', '777777', '12_34', 'https://fb.me/abc', True], q['100000001'])
+ok('popup: tên nhóm khớp với bảng số, không lấy tên vừa đổi ở Facebook', q['100000001']['nhom'] == 'nhom g1', q['100000001'])
+ok('popup: quảng cáo nhiều bản chữ, link lạ bị bỏ', [q['100000077'][k] for k in ('chu', 'so_ban', 'nut', 'video', 'xem', 'bat')] == ['Ban 1', 2, 'SHOP_NOW', '888888', '', False], q['100000077'])
+ok('popup: chạy từ bài có sẵn thì lấy chữ của bài', q['100000002']['chu'] == 'Chu cua bai', q['100000002'])
+ok('popup: khóa thiếu quyền vẫn có phần cơ bản', d['cay_hep'] == ['', 3], d['cay_hep'])
+ok('popup: Facebook báo lỗi thì nói rõ, không lộ khóa', d['cay_loi'][0] and d['cay_loi'][1:] == [[], False], d['cay_loi'])
+ok('popup: chiến dịch lạ thì nói rõ', d['cay_la']['loi'] and not d['cay_la']['qc'])
+ok('ảnh mẫu: chỉ quảng cáo của mình, ảnh có rồi thì không tải lại', d['mau'] == [['100000001', '100000002'], True, True], d['mau'])
+ok('ảnh mẫu: Facebook giới hạn thì trả ảnh đang có', d['mau_loi'] == ['100000001'], d['mau_loi'])
+ok('ảnh mẫu: danh sách sai thì từ chối', all(d['mau_sai']), d['mau_sai'])
 ok('API trả đúng dạng', d['api']['co_du_lieu'] and d['api']['that'], d['api'])
 ok('tình trạng nguồn, không lộ khóa', d['nguon'] == ['fb', 'xxxx', ['TK3 MSmile', 'TK3 Tường Vi Msmile'], 8, 6, 5] and d['giau'], d['nguon'])
 ok('không đụng bảng của báo cáo theo Sheet', d['sheet'] == [0, 0, 0], d['sheet'])

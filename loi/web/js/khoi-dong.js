@@ -56,8 +56,8 @@ App.dangNhap = async () => {
 };
 
 /* kiemQuyen: vai trò vừa bị đổi thì dựng lại khung cho đúng quyền mới */
-App.taiMeta = async kiemQuyen => {
-  App.meta = await api.get('/api/meta'); App.cdV = App.meta.cd_v;
+App.taiMeta = async (kiemQuyen, san) => {
+  App.meta = await san || await api.get('/api/meta'); App.cdV = App.meta.cd_v;
   if (!kiemQuyen) return;
   const me = (await api.get('/api/me')).user;
   if (me && String(me.quyen) !== String(App.me.quyen) && !$('dialog[open]')) { App.toast('Quyền của bạn vừa được thay đổi'); await App.mo(); }
@@ -78,11 +78,13 @@ App.hetPhien = () => {
 };
 
 App.mo = async () => {
+  /* Hỏi cùng lúc thay vì chờ từng câu: sóng yếu mỗi câu chờ cả nửa giây */
+  const som = GOC && !App.me ? [api.get('/api/meta').catch(() => null), trungTam('cua-toi').catch(() => null)] : [];
   try { const r = await api.get('/api/me'); App.me = r.user; App.trungTam = !!r.trung_tam; } catch { App.me = null; }
   if (!App.me) return App.dangNhap();
-  await App.taiMeta();
+  await App.taiMeta(false, som[0]);
   const nhom = cacNhom(), ds = nhom.flatMap(n => n[1]);
-  const daCo = App.trungTam ? await trungTam('cua-toi').catch(() => null) : null, khac = !!daCo && (daCo.ds.length > 1 || daCo.tong_quan || daCo.nhan_su);
+  const daCo = App.trungTam ? await som[1] || await trungTam('cua-toi').catch(() => null) : null, khac = !!daCo && (daCo.ds.length > 1 || daCo.tong_quan || daCo.nhan_su);
   App.duAn = daCo;
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
   /* Bốn nút ở thanh dưới điện thoại: người gọi khách có Trợ lý cuộc gọi, quản lý có Dashboard; thiếu thì lấy thêm màn quảng cáo */
@@ -102,7 +104,7 @@ App.mo = async () => {
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
       ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
       <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`<button type="button" class="nut-icon chi-dd" data-them-khach aria-label="Thêm khách">${icon('them')}</button>
-      <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}</header><main id="trang"></main></div>
+      <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map(i => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
   const doiMk = () => App.modal({
     tieuDe: 'Đổi mật khẩu', rong: 'nho', than: html`<div class="luoi mot">${o('Mật khẩu hiện tại', html`<input type="password" name="old" autocomplete="current-password">`)}${o('Mật khẩu mới', html`<input type="password" name="new" autocomplete="new-password">`, { goi: 'Ít nhất 8 ký tự' })}</div>`,
@@ -113,14 +115,14 @@ App.mo = async () => {
   const chuyen = b => App.menu(b, [...daCo.ds.map(d => ({ ten: d.ten, anh: d.logo, icon: 'hop', dang: d.ma === MA, lam: () => { if (d.ma !== MA) App.roi(d.duong + (App.hien ? '#' + App.hien : '')); } })),
     (daCo.tong_quan || daCo.nhan_su) && { ten: 'Quản trị', icon: 'caidat', lam: () => App.roi('/admin') }]);
   const goc = $('.khung');
-  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
+  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), MUC_TAI_LAI, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
   on(goc, 'click', '[data-them-khach]', () => App.suaKhach());
   on(goc, 'click', '[data-nhom]', b => { const n = b.dataset.nhom, mo = nhomDong.delete(n); if (!mo) nhomDong.add(n); b.setAttribute('aria-expanded', String(mo)); nho.dat('nhom-dong', [...nhomDong].join('|')); });
   if (khac) on(goc, 'click', '[data-chuyen]', chuyen);
   on(goc, 'click', '#gon', () => { const g = goc.classList.toggle('gon'); nho.dat('gon', g ? '1' : '0'); $$('.ben .muc').forEach(m => { m.title = g ? App.pages[m.dataset.nav].ten : ''; }); });
   on(goc, 'click', '[data-them-man]', () => {
     const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="/img/logo.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div><div class="tam-man">${ds.filter(i => !(i === 'cai-dat' && caiOQT)).map(i => html`<a href="#${i}" ${i === App.hien ? html`aria-current="page"` : ''}>${icon(App.pages[i].icon)}${tenMenu(i)}</a>`)}${(App.mucNS?.() || []).map(m => html`<a href="${m.duong}" data-roi>${icon(m.icon)}${m.ten}</a>`)}</div>
-      <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
+      <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div><button type="button" class="nut-icon" data-tai-lai aria-label="Tải lại bản mới nhất" title="Tải lại bản mới nhất">${icon('lap')}</button><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
     on(d, 'click', '[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); }); on(d, 'click', '.tam-man a:not([data-roi])', () => d.dong()); on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
   });
   const oTim = $('.tim'), dongTim = App.dongTim = () => { if (!$('#tim')) return; oTim.classList.remove('mo-ra'); $('#tim').value = ''; $('#kq-tim').hidden = true; };
@@ -155,7 +157,7 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve(); App.demViec(); App.chamNhanh?.();
+  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.();
 };
 
 App._ve = async giuCuon => {

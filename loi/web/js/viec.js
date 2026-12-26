@@ -218,7 +218,7 @@
     dangXem = true;
     try { if (JSON.stringify(await o.tai()) !== o.cu && ranh()) App.lamMoi(); } catch { } finally { dangXem = false; }
   };
-  setInterval(xemLai, 60000);
+  setInterval(xemLai, 60000); addEventListener('so-moi', xemLai);
   document.addEventListener('visibilitychange', xemLai);
 
   /* Kết quả làm dừng lịch nhắc: không hỏi ngày hẹn, không hỏi trạng thái */

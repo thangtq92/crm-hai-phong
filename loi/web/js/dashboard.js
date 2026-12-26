@@ -145,7 +145,7 @@
         const d = await App.nap(than, () => api.get('/api/dashboard', { tu, den }));
         if (l === luot) { dl = d; veThan(); }
       };
-      const danhDau = (ghi = true) => { const cuon = $('.thanh-ky > .tab', el).scrollLeft; datKy(el, k, tu, den); $('.thanh-ky > .tab', el).scrollLeft = cuon; if (ghi) history.replaceState(null, '', '#dashboard?' + thamKy(k, tu, den)); };
+      const danhDau = (ghi = true) => { datKy(el, k, tu, den); if (ghi) history.replaceState(null, '', '#dashboard?' + thamKy(k, tu, den)); };
       const doi = async r => {
         if (r.ky === k && k !== 'chon') return;
         const cu = [k, tu, den]; [k, tu, den] = [r.ky, r.tu, r.den]; danhDau(); const l = luot + 1;

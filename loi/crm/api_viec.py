@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import ho_so, rules, sao_luu
+from . import core, giao_dien, ho_so, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -141,6 +141,12 @@ def _man_viec(x):
             'chua_lich': x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH}{dc}', ac).fetchone()[0],
             'chua_giao': x.db.execute('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0').fetchone()[0] if x.co('khach_giao') else 0,
             'sao_luu_loi': sao_luu.loi_gan_nhat if x.co('cd_du_lieu') else ''}
+
+
+@route('GET', '/api/nhip')
+def nhip(x):
+    """Có số mới chưa, có bản phần mềm mới chưa. Rất nhẹ để điện thoại mạng yếu hỏi mỗi 20 giây."""
+    return {'v': core.nhip(), 'ban': giao_dien.ban()}
 
 
 @route('GET', '/api/viec/dem')
