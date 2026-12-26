@@ -44,3 +44,10 @@ drive.json
 *mat-khau*
 *bi-mat*
 *dang-nhap-*.txt
+
+# Lenh dung chung cho Claude, ngoai ra trong .claude khong len kho
+!/.claude/
+/.claude/*
+!/.claude/commands/
+/.claude/commands/*
+!/.claude/commands/*.md

@@ -1,0 +1,35 @@
+# Quy tắc phát triển và bảo mật CRM Hải Phong
+
+Dự án dùng Python thư viện chuẩn, SQLite và JavaScript thuần. Không có `package.json`, không có bước build.
+Đọc thêm khi cần: `CACH-LAM-VIEC.md` (mở việc, gộp, đưa lên), `loi/GIAO-KEO.md` (API, nghiệp vụ), `loi/THIET-KE.md` (giao diện), `KHUNG-CHUNG.md` (phần chung và phần riêng từng dự án).
+
+## 1. Vận hành
+- Xem và kế thừa phần đã có trước khi tạo tệp mới. Không cài thư viện ngoài khi chưa giải thích lý do và được chủ dự án đồng ý.
+- Sửa từ 3 tệp trở lên: nêu kế hoạch ngắn và chờ xác nhận. Việc chủ dự án đã giao rõ thì chính lời giao đó là xác nhận, nêu kế hoạch rồi làm luôn.
+- Sửa trong thư mục việc riêng (`ban-cat/viec.py moi <ten>`), không sửa thẳng ở `crm-hai-phong`.
+- Sau mỗi lần sửa, chạy nhóm kiểm liên quan. Trước khi gộp, `ban-cat/viec.py gop` tự chạy trọn bộ. Đưa lên trang chính phải có thêm bộ thử tấn công đạt hết.
+  - Lõi, theo dự án: `KIEM_DU_AN=<ma> python -X utf8 -B loi/kiem_tra.py [nhóm]`
+  - Trung tâm: `python -X utf8 -B trung_tam/kiem_tra.py [nhóm]`
+
+## 2. Cấu trúc
+- Tách lớp: hàm `@route` chỉ nhận, kiểm dữ liệu vào, trả kết quả. Phép tính nghiệp vụ và câu truy vấn nằm ở hàm riêng, gọi lại được.
+- Tệp mới không quá 300 dòng. Tệp cũ đã dài thì tách khi có việc phải sửa nhiều ở đó, có phép kiểm che trước, mỗi lần một tệp.
+- Ghi rõ dữ liệu vào và ra của API trong `loi/GIAO-KEO.md`. Không đổi dạng trả về đang dùng.
+- `loi/` không có tên dự án. Khác nhau giữa các dự án thì để trong `du_an/<ma>/`.
+
+## 3. Bảo mật, bắt buộc
+- Không viết khóa, mật khẩu, token trong mã, trong chat hay trong tệp ghi chú. Khóa đi qua hàm `lay_khoa`. `.gitignore` phải chặn mọi tệp bí mật.
+- Mọi đường đọc, sửa, xóa đều khai quyền ở `@route(..., quyen=...)` và kiểm người gọi có được đụng bản ghi đó không. Không tin `id` gửi từ trình duyệt.
+- Mọi câu SQL dùng tham số `?`. Chỉ được ghép vào câu lệnh hằng số nội bộ hoặc giá trị lấy từ danh sách trắng.
+- Kiểm kiểu, độ dài, khoảng giá trị ở máy chủ. Đăng nhập và đường gọi AI có giới hạn số lần.
+- Lỗi trả về là câu chữ dễ hiểu `{"loi": "..."}`, không kèm chi tiết hệ thống. Chi tiết ghi vào Sổ lỗi, không có tên, số điện thoại khách.
+
+## 4. Tốc độ và bộ nhớ đệm
+- Không truy vấn trong vòng lặp: gộp bằng `JOIN` hoặc lấy theo lô. Cột hay lọc, sắp xếp, cột tham chiếu ở bảng lớn phải có chỉ mục.
+- Mọi API danh sách có giới hạn số dòng và phân trang.
+- Dữ liệu ít đổi thì giữ trong bộ nhớ và xóa ngay khi thêm, sửa, xóa. Tệp tĩnh có mã phiên bản và `Cache-Control`.
+- Việc lâu (gọi POS Cake, Facebook, AI, tệp lớn) chạy nền, không giữ khóa ghi trong lúc chờ mạng.
+
+## 5. Tự kiểm
+- `/audit-fix`: rà toàn bộ theo các quy tắc này.
+- Màn Quản trị > Sức khỏe hệ thống tự đo hằng ngày phần quan trọng nhất.
