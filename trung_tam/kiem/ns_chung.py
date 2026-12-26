@@ -25,9 +25,9 @@ class Nguoi:
     def __init__(self, cong):
         self.cong, self.ck, self.td = cong, '', {}
 
-    def goi(self, method, d, body=None):
+    def goi(self, method, d, body=None, dau=None):
         c = http.client.HTTPConnection('127.0.0.1', self.cong, timeout=30)
-        h = {'Cookie': self.ck, 'Accept-Encoding': 'gzip'}
+        h = {'Cookie': self.ck, 'Accept-Encoding': 'gzip', **(dau or {})}
         if method == 'POST':
             h['X-CRM'] = '1'
             body = json.dumps(body or {}).encode()

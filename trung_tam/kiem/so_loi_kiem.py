@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-with May(8722) as m:
+with May(8727) as m:
     # ---------- Phần ghi, không cần máy chủ ----------
     tam = tempfile.mkdtemp(prefix='so-loi-')
     os.environ['HP_DU_LIEU'] = tam

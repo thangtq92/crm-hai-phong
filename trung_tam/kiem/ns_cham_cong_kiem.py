@@ -36,16 +36,34 @@ with May(8722) as m:
             m.gio(luc)
         return u.post(A + 'cham', {'loai': loai, **k})
 
+    # ---------- Chỉ nhận máy tính ----------
+    m.gio('2026-12-22T08:26:00')
+    DD = {'iPhone': {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1'}, 'Android': {'User-Agent': 'Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36'},
+          'máy tính bảng Android': {'User-Agent': 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 Chrome/143.0 Safari/537.36'}, 'Android giấu tên': {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/143.0', 'Sec-CH-UA-Mobile': '?1'}}
+    for ten, dau in DD.items():
+        for loai in ('vao', 'ra', 'dung', 'tiep'):
+            ma, d = a.goi('POST', A + 'cham', {'loai': loai, 'may': 'pc'}, dau)
+            kt(f'{ten} bấm {loai} bị từ chối', ma == 403 and 'máy tính' in d['loi'], (ma, d))
+    ma, d = bam(a, 'vao', may='dt')
+    kt('iPad tự khai là máy tính vẫn bị từ chối', ma == 403, d)
+    kt('điện thoại không để lại dòng công nào', not dong('a', '2026-12-22') and not sql('SELECT 1 FROM tam_dung'))
+    ma, d = a.goi('GET', A + 'nay?gon=1', None, DD['iPhone'])
+    kt('điện thoại: không khóa CRM, chỉ nhắc', ma == 200 and d['chan_may'] and d['buoc'] == '' and d['nhac'] == 'vao', d)
+    ma, d = a.goi('GET', A + 'nay?gon=1', None, {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0 Safari/537.36', 'Sec-CH-UA-Mobile': '?0'})
+    kt('máy tính vẫn phải bấm bắt đầu', ma == 200 and not d['chan_may'] and d['buoc'] == 'vao', d)
+    ma, d = chu.get('/tt/api/nhat-ky?viec=')
+    kt('nhật ký ghi một dòng cho cả ngày', json.dumps(d, ensure_ascii=False).count('Chấm công bằng điện thoại, không ghi nhận') >= 1 and ma == 200, str(d)[:300])
+
     # ---------- Một ngày bình thường ----------
     m.gio('2026-12-22T08:27:10')
     ma, d = a.get(A + 'nay')
     kt('đầu ngày chưa vào', ma == 200 and d['vao'] == '' and d['kq']['tt'] == 'chua' and d['ca']['vao'] == '08:30' and d['gio'] == '2026-12-22T08:27:10', d)
     ma, d = bam(a, 'ra')
     kt('chưa vào mà bấm ra thì từ chối và chỉ cách', ma == 400 and 'Bổ sung giờ công' in d['loi'], d)
-    ma, d = bam(a, 'vao', may='dt', luc_may='2020-01-01T00:00:00', ngay='2020-01-01', nv_id=m.nv['b'])
+    ma, d = bam(a, 'vao', may='pc', luc_may='2020-01-01T00:00:00', ngay='2020-01-01', nv_id=m.nv['b'])
     kt('vào ca', ma == 200 and d['moi'] and d['vao'] == '2026-12-22T08:27:10' and d['bao'] == 'Đã bắt đầu làm việc lúc 08:27' and not d['muon'], d)
     r = dong('a', '2026-12-22')
-    kt('ghi đúng một dòng của chính mình, giờ máy chủ', len(r) == 1 and r[0]['luc'] == '2026-12-22T08:27:10' and r[0]['ip'] == '127.0.0.1' and r[0]['vp'] == 1 and r[0]['may'] == 'Điện thoại' and r[0]['nguon'] == 'web', r)
+    kt('ghi đúng một dòng của chính mình, giờ máy chủ', len(r) == 1 and r[0]['luc'] == '2026-12-22T08:27:10' and r[0]['ip'] == '127.0.0.1' and r[0]['vp'] == 1 and r[0]['may'] == 'Máy tính' and r[0]['nguon'] == 'web', r)
     kt('không ghi cho người khác theo nv_id gửi lên', not dong('b', '2026-12-22') and not sql("SELECT 1 FROM cham WHERE ngay='2020-01-01'"))
     ma, d = bam(a, 'vao', '2026-12-22T08:27:40')
     kt('bấm đúp không thêm dòng', ma == 200 and not d['moi'] and len(dong('a', '2026-12-22')) == 1, d)

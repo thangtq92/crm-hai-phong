@@ -248,6 +248,7 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
+        x.di_dong = nen.di_dong(self.headers)
         kq = r[0](x)
         if x.cookie is not None:
             self.phien_moi = [self.cookie(x.cookie)]

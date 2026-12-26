@@ -10,7 +10,8 @@ from .nen import Loi, one, route, rows
 SANG_SOM = '05:00'  # ra ca trước giờ này vẫn có thể là của hôm qua
 BAM_DUP = 60        # giây
 LUI_SUA = 45        # đơn Bổ sung giờ công nhận tối đa bấy nhiêu ngày trước (mảng Đơn từ kiểm lại)
-MAY = {'dt': 'Điện thoại', 'pc': 'Máy tính'}
+MAY = {'dt': 'Điện thoại', 'pc': 'Máy tính'}  # từ 27/12/2026 chỉ nhận máy tính, 'dt' còn ở các lần bấm cũ
+CHI_MAY_TINH = 'Công ty chỉ ghi nhận chấm công trên máy tính. Lần bấm này trên điện thoại hoặc máy tính bảng không được tính. Mở CRM trên máy tính rồi bấm lại'
 
 
 def _lui(d, n):
@@ -135,6 +136,10 @@ def trang_thai(x, n, gon=False):
     # buoc: việc phải làm trước khi dùng CRM. Không chấm được (ngoài mạng, chưa vào làm) thì không chặn
     kq['bat_dau'], can = _can_vao(lich, don, luc) if lich and not kq['nghi'] else ('', False)
     kq['buoc'] = '' if not cd['bat_buoc'] or kq['khong'] or ra else 'dung' if kq['dung'] else 'vao' if not vao and can and not kq['chan_mang'] else ''
+    # Điện thoại, máy tính bảng: không chấm được nên không chặn màn hình, chỉ nhắc
+    kq['chan_may'], kq['nhac'] = x.di_dong, kq['buoc']
+    if x.di_dong:
+        kq['buoc'] = ''
     if gon:
         return kq
     dau = _lui(hom, LUI_SUA)
@@ -190,9 +195,19 @@ def _dung(x, n, loai):
     return {**trang_thai(x, n, True), 'moi': moi, 'bao': bao, 'muon': 0}
 
 
+def _tu_choi_di_dong(x):
+    """Quy định công ty: chỉ chấm công bằng máy tính. Ghi nhật ký mỗi người một dòng một ngày để quản lý biết, không ghi vào bảng công."""
+    viec = 'Chấm công bằng điện thoại, không ghi nhận'
+    if not x.db.execute('SELECT 1 FROM nhat_ky WHERE tai_khoan_id=? AND viec=? AND luc>=?', (x.user['id'], viec, nen.hom_nay())).fetchone():
+        nen.nhat_ky(x.user['id'], viec)
+    raise Loi(CHI_MAY_TINH, 403)
+
+
 @route('POST', '/tt/api/ns/cong/cham')
 def cham(x):
     n, loai = _toi(x), x.body.get('loai')
+    if x.di_dong or x.body.get('may') == 'dt':
+        _tu_choi_di_dong(x)
     if loai in ('dung', 'tiep'):
         return _dung(x, n, loai)
     if loai not in ('vao', 'ra'):

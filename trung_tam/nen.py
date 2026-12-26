@@ -79,11 +79,20 @@ def route(method, path, vai=(), raw=False, mo=False):
     return deco
 
 
+_DI_DONG = re.compile(r'Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|Opera Mini|Silk/|Kindle|\bTablet\b(?! PC)', re.I)
+
+
+def di_dong(h):
+    """Trình duyệt tự khai là điện thoại, máy tính bảng. iPad và điện thoại bật "Trang cho máy tính" khai như máy tính: giao diện nhận ra bằng màn cảm ứng rồi gửi may='dt'."""
+    return h.get('Sec-CH-UA-Mobile') == '?1' or 'Android' in (h.get('Sec-CH-UA-Platform') or '') or bool(_DI_DONG.search(h.get('User-Agent') or ''))
+
+
 class Ctx:
     """x.db kết nối của luồng này, x.user dict tai_khoan (None nếu chưa đăng nhập), x.body dict, x.q dict tham số, x.raw bytes, x.ip."""
     def __init__(self, user, body, q, raw, ip, tk='', host=''):
         self.user, self.body, self.q, self.raw, self.ip, self.tk, self.host = user, body, q, raw, ip, tk, host
         self.cookie = None  # đặt chuỗi token mới, hoặc '' để xóa
+        self.di_dong = False  # yêu cầu gửi từ điện thoại, máy tính bảng (xem di_dong)
 
     @property
     def db(self):

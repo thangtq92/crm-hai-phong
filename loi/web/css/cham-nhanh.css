@@ -6,12 +6,16 @@
 .cn small { padding: 0 4px 0 13px; font-size: 13px; font-weight: 500; color: var(--tot); } .cn small::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: currentColor; } .cn.dung small { color: var(--vang); }
 .cn.cho { background: var(--chinh-nhat); } .cn.dung { background: var(--vang-nhat); } .cn.xong { background: var(--tot-nhat); border-color: transparent; } .cn.xong button { gap: 4px; padding: 0 13px; color: var(--tot); font-weight: 600; } .cn .cn-hep { display: none; } .cn button.cn-hep { padding-right: 12px; color: var(--tot); } .cn button.cn-hep .icon { width: 14px; height: 14px; }
 @media (max-width: 1180px) { .cn:not(.giua) small, .cn:not(.giua) .cn-rong { display: none; } .cn:not(.giua) .cn-hep { display: inline-flex; } }
-@media (max-width: 860px) { .cn { height: 38px; border-color: transparent; background: #fff !important; } .cn.giua { margin-inline: 0; } .cn button { height: 32px; gap: 7px; padding-left: 10px; font-size: 14px; } .cn i { width: 28px; height: 28px; } .cn small, .cn .cn-rong { display: none; } .cn .cn-hep { display: inline-flex; } }
+@media (max-width: 860px) { .cn { height: 38px; border-color: transparent; background: #fff !important; } .cn.giua { margin-inline: 0; } .cn button { height: 32px; gap: 7px; padding-left: 10px; font-size: 14px; } .cn i { width: 28px; height: 28px; } .cn small, .cn .cn-rong { display: none; } .cn .cn-hep { display: inline-flex; } .cn .cn-mot .icon { display: none; } }
 
 /* Trong menu bên trái: một hàng gọn, nút chỉ còn hình (chữ vẫn có cho người dùng trình đọc màn hình). Menu thu gọn thì xếp dọc */
 .ben .cn.o-ben { display: flex; width: 100%; margin: 2px 0 4px; border: 0; } .ben .cn.o-ben small { display: block; flex: 1; min-width: 0; padding: 0 0 0 10px; overflow: hidden; text-overflow: ellipsis; } .ben .cn.o-ben .cn-hep { display: none; } .ben .cn.o-ben .cn-rong { display: inline-flex; }
 .ben .cn.o-ben:is(.lam, .dung) button { gap: 0; padding: 0 2px; font-size: 0; } .ben .cn.o-ben:is(.cho, .xong) button { flex: 1; justify-content: space-between; } .ben .cn.o-ben.xong button { justify-content: center; }
 .gon .ben .cn.o-ben { flex-direction: column; height: auto; } .gon .ben .cn.o-ben small, .gon .ben .cn.o-ben span { display: none; } .gon .ben .cn.o-ben button { flex: none; justify-content: center; gap: 0; padding: 0; font-size: 0; } .gon .ben .cn.o-ben.xong button { font-size: 12px; }
+
+/* Điện thoại, máy tính bảng: chỉ một nút xem trạng thái, không có nút chấm */
+.cn button.cn-mot { gap: 6px; padding: 0 13px !important; font-size: 14px !important; } .cn .cn-mot .icon { width: 17px; height: 17px; } .gon .ben .cn.o-ben .cn-mot { width: 34px; padding: 0 !important; justify-content: center; } .gon .ben .cn.o-ben .cn-mot .icon { width: 20px; height: 20px; } .cn.lam .cn-mot { color: var(--tot); } .cn.dung .cn-mot, .cn.cho .cn-mot { color: var(--vang); }
+.cn-hieu { width: 100%; min-height: 48px; justify-content: center; font-size: 16px; } .cn-than .nhac.vang { display: flex; gap: 8px; }
 
 .cn-than { display: grid; gap: 8px; justify-items: center; text-align: center; } .cn-than p { margin: 0; } .cn-than .nhac { text-align: left; }
 .cn-gio { margin: 6px 0; line-height: 1.1; color: var(--chinh-dam); } .cn-gio b { font-size: 50px; font-weight: 680; letter-spacing: -.03em; } .cn-gio i { font-style: normal; font-size: 20px; color: var(--chu-mo); }

@@ -11,7 +11,7 @@ from ns_chung import GOC, May, Nguoi  # noqa: E402
 sys.path.insert(0, GOC)
 from trung_tam import suc_khoe as sk  # noqa: E402
 
-with May(8723) as m:
+with May(8726) as m:
     # ---------- Phần tính, không cần máy chủ ----------
     o = [0] * (len(sk.MOC) + 1)
     m.kt('chưa có lượt nào thì không có số', sk.phan_vi(o, 95) is None)

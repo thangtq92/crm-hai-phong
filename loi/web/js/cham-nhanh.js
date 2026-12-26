@@ -3,11 +3,14 @@
    Chạy sau khi khung đã hiện. Trung tâm hỏng hoặc chậm thì không hiện gì, không chặn ai làm việc */
 (() => {
   const TT = document.documentElement.dataset.ma === 'tt';
+  /* Công ty chỉ ghi nhận chấm công trên máy tính. Xét theo loại máy, không theo bề rộng: cửa sổ hẹp trên máy tính vẫn là máy tính.
+     iPad và điện thoại bật "Trang cho máy tính" tự khai là Mac hoặc Linux, nhận ra nhờ màn cảm ứng */
+  const UA = navigator.userAgent, DI_DONG = App.diDong = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || navigator.maxTouchPoints > 1 && (/Macintosh/.test(UA) || /Linux/.test(UA) && !/CrOS/.test(UA) && camUng());
   let D = null, ai = null, luc = 0, lech = 0, dangTai = false, dangGui = false, hop = null, lanHong = 0;
   const goi = (duong, than) => TT ? than ? api.post('/tt/api/' + duong, than) : api._goi('/tt/api/' + duong) : trungTam(duong, than);
   const co = () => TT ? App.me?.quyen.includes('cham-cong') : App.duAn?.ns?.includes('cham-cong');
   const di = (man, q = '') => TT ? QT ? App.roi('/?o=1#' + man + q) : (location.hash = '#' + man + q) : App.roi((q ? '/?o=1#' : '/?toi=') + man + q);
-  const nhan = d => { D = d; luc = Date.now(); if (d.gio) lech = Date.parse(d.gio) - luc; hien(); xet(); };
+  const nhan = d => { if (DI_DONG && d.buoc) d = { ...d, nhac: d.buoc, buoc: '' }; D = d; luc = Date.now(); if (d.gio) lech = Date.parse(d.gio) - luc; hien(); xet(); };
   const may = () => new Date(Date.now() + lech), bayGio = () => _iso(may()) + 'T' + may().toTimeString().slice(0, 8);
   const gio = s => s.slice(11, 16), phut = v => [v >= 60 && `${Math.floor(v / 60)} giờ`, (v % 60 || v < 60) && `${v % 60} phút`].filter(Boolean).join(' ');
   const tuLuc = s => Math.max(0, Math.floor((Date.parse(bayGio()) - Date.parse(s)) / 60000));
@@ -20,7 +23,8 @@
     if (!tren || !co() || !D?.co_ho_so || D.khong || (D.nghi && !D.vao)) return cu?.remove();
     const b = cu || document.createElement('div'), tt = D.ra ? 'xong' : D.dung ? 'dung' : D.vao ? 'lam' : 'cho';
     b.className = `cn ${tt} ${TT ? 'giua' : oBen ? 'o-ben' : ''}`; b.dataset.chamNhanh = '';
-    ve(b, tt === 'xong' ? html`<button type="button" data-cn="menu" aria-haspopup="menu" title="Bắt đầu ${gio(D.vao)}, kết thúc ${gio(D.ra)}"><span class="cn-rong">Đã kết thúc</span><span class="cn-hep">Xong</span> ${gio(D.ra)}</button>`
+    ve(b, DI_DONG && tt !== 'xong' ? html`<button type="button" class="cn-mot" data-cn="${tt === 'cho' ? 'nhac' : 'menu'}" ${tt === 'cho' ? '' : html`aria-haspopup="menu"`} title="Chấm công trên máy tính">${icon(tt === 'cho' ? 'canh' : 'dong_ho')}<span>${{ cho: 'Chưa chấm công', lam: 'Đang làm', dung: 'Đang tạm dừng' }[tt]}</span></button>`
+      : tt === 'xong' ? html`<button type="button" data-cn="menu" aria-haspopup="menu" title="Bắt đầu ${gio(D.vao)}, kết thúc ${gio(D.ra)}"><span class="cn-rong">Đã kết thúc</span><span class="cn-hep">Xong</span> ${gio(D.ra)}</button>`
       : tt === 'cho' ? html`<button type="button" data-cn="vao" title="Bấm khi bạn bắt đầu làm việc hôm nay">Bắt đầu<span class="cn-rong">&nbsp;làm việc</span><i class="chay"></i></button>`
         : tt === 'dung' ? html`<small>${oBen ? 'Dừng' : 'Tạm dừng'} từ ${gio(D.dung)}</small><button type="button" data-cn="tiep" title="Tiếp tục làm việc">Tiếp tục<i class="chay"></i></button>`
           : html`<small>${oBen ? 'Làm' : 'Đang làm'} từ ${gio(D.vao)}${D.ngay !== D.hom_nay ? ' hôm qua' : ''}</small><button type="button" class="cn-rong" data-cn="dung" title="Tạm dừng">Tạm dừng<i class="nghi"></i></button><button type="button" class="cn-rong" data-cn="ra" title="Kết thúc làm việc">Kết thúc<i class="het"></i></button>
@@ -35,16 +39,16 @@
       if (them) them.style.marginLeft = '0';
       tren.insertBefore(b, $('[data-mo-tim]', tren) || $('[data-them-khach]', tren));
     }
-    on(b, 'click', '[data-cn]', n => n.dataset.cn === 'menu' ? menu(n) : App.cham(n, n.dataset.cn));
+    on(b, 'click', '[data-cn]', n => n.dataset.cn === 'menu' ? menu(n) : n.dataset.cn === 'nhac' ? moNhac() : App.cham(n, n.dataset.cn));
   };
-  const menu = b => App.menu(b, [...(D.ra ? [{ ten: 'Kết thúc lại lúc này', icon: 'ra', lam: () => App.cham(null, 'ra') }] : [{ ten: 'Tạm dừng', icon: 'dong_ho', lam: () => App.cham(null, 'dung') }, { ten: 'Kết thúc làm việc', icon: 'ra', lam: () => App.cham(null, 'ra') }]),
+  const menu = b => App.menu(b, [...(DI_DONG ? [{ ten: 'Chấm công trên máy tính', icon: 'canh', lam: () => moNhac() }] : D.ra ? [{ ten: 'Kết thúc lại lúc này', icon: 'ra', lam: () => App.cham(null, 'ra') }] : [{ ten: 'Tạm dừng', icon: 'dong_ho', lam: () => App.cham(null, 'dung') }, { ten: 'Kết thúc làm việc', icon: 'ra', lam: () => App.cham(null, 'ra') }]),
     { ten: 'Xin nghỉ', icon: 'lich', lam: () => di('don-tu', '?tao=phep') }, { ten: 'Bảng chấm công của tôi', icon: 'dong_ho', lam: () => di('cham-cong') }]);
 
   /* ---------- Bấm ---------- */
   const gui = async loai => {
     dangGui = true;
     try {
-      const r = await goi('ns/cong/cham', { loai, may: dienThoai() ? 'dt' : 'pc' });
+      const r = await goi('ns/cong/cham', { loai, may: DI_DONG ? 'dt' : 'pc' });
       nhan(r);
       App.toast(r.bao, 'ok', r.muon ? { lau: 7000, nut: [['Gửi đơn đi muộn', () => di('don-tu', `?tao=muon&ngay=${r.ngay}`)]] } : {});
       if (TT && ['cham-cong', 'bang-cong'].includes(App.hien)) App.lamMoi();
@@ -53,6 +57,7 @@
   /* loai: vao | dung | tiep | ra. Bắt đầu thì mở màn xác nhận, kết thúc trước giờ tan thì hỏi lại, tạm dừng và tiếp tục thì làm luôn */
   App.cham = async (nut, loai) => {
     if (!D) return;
+    if (DI_DONG) return moNhac();
     if (loai === 'vao') return moVao(false);
     if (loai === 'ra' && !await hoiKetThuc(D)) return;
     return App.lam(nut, () => gui(loai));
@@ -101,11 +106,29 @@
     tieuDe: 'Đang tạm dừng', nut: 'Tiếp tục làm việc', luu: () => gui('tiep'),
     than: html`<div class="cn-than"><p class="mo">Tạm dừng từ ${gio(D.dung)}</p><div class="cn-gio so"><b data-cn-dem>${phut(tuLuc(D.dung))}</b></div><p class="mo">Bấm tiếp tục khi bạn quay lại làm.</p>${loi(['ra', 'Kết thúc làm việc'], ['thoat', 'Đăng xuất'])}</div>`,
   });
+  /* Điện thoại, máy tính bảng: nói rõ là không ghi nhận và chỉ cách làm */
+  const moNhac = () => {
+    if (hop) return;
+    mo('nhac', false, {
+      tieuDe: 'Chấm công trên máy tính',
+      than: html`<div class="cn-than"><p class="nhac vang">${icon('canh')}<span><b>Chấm công bằng điện thoại, máy tính bảng không được ghi nhận.</b></span></p>
+        <p>${D.ra ? `Hôm nay bạn đã kết thúc lúc ${gio(D.ra)}.` : D.dung ? `Bạn đang tạm dừng từ ${gio(D.dung)}. Khi làm tiếp, bấm Tiếp tục trên máy tính.` : D.vao ? `Bạn đang làm từ ${gio(D.vao)}. Trước khi về, bấm Kết thúc trên máy tính.` : 'Bạn chưa bắt đầu làm việc hôm nay. Giờ vào chỉ tính từ lúc bạn bấm trên máy tính.'}</p>
+        <p class="mo">Mở <b>${location.host}</b> trên máy tính, đăng nhập rồi bấm${D.vao ? '' : ' Bắt đầu làm việc'}. Trên điện thoại bạn vẫn xem và làm các việc khác bình thường.</p>
+        <button type="button" class="nut chinh cn-hieu" data-dong>Đã hiểu</button>${loi(['nghi', 'Xin nghỉ'], ['quen', 'Bổ sung giờ công'])}</div>`,
+    });
+  };
+  /* Mỗi người mỗi ngày tự nhắc một lần, lúc đáng ra phải bắt đầu */
+  const tuNhac = () => {
+    const k = 'cn-nhac', v = `${App.me.id}.${D.hom_nay}`;
+    try { if (localStorage.getItem(k) === v) return; localStorage.setItem(k, v); } catch { return; }
+    moNhac();
+  };
   /* Có cần chặn màn hình không. Màn Chấm công và Đơn từ luôn mở, để còn xin nghỉ hay bổ sung giờ */
   const xet = () => {
-    const man = location.hash.slice(1).split('?')[0] || App.hien, can = App.me && co() && D?.co_ho_so && !(TT && !QT && ['cham-cong', 'don-tu'].includes(man)) ? D.buoc : '';
+    const man = location.hash.slice(1).split('?')[0] || App.hien, duoc = App.me && co() && D?.co_ho_so && !(TT && !QT && ['cham-cong', 'don-tu'].includes(man)), can = duoc ? D.buoc : '';
     if (hop && (hop.buoc ? hop.loai !== can : hop.loai === 'vao' && D?.vao && !D.ra && D.ngay === D.hom_nay)) { const { d } = hop; hop = null; d.dong(); }
     if (can && !hop) can === 'vao' ? moVao(true) : moDung();
+    else if (DI_DONG && duoc && !hop && D.nhac === 'vao') tuNhac();
   };
 
   const tai = async () => {
