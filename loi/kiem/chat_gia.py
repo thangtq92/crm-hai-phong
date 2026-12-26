@@ -5,7 +5,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-KHOA_PAGE, KHOA_TK, KHOA_AI = 'khoa-page-gia-0123456789-PGPG', 'khoa-tai-khoan-gia-0123456789-TKTK', 'sk-gia-0123456789-abcdef-AIAI'
+KHOA_PAGE, KHOA_TK, KHOA_AI = 'khoa-page-gia-0123456789-PGPG', 'khoa-tai-khoan-gia-0123456789-TKTK', 'sk-ant-gia-0123456789-abcdef-AIAI'
 
 
 def utc(phut=0):
@@ -46,6 +46,8 @@ class ChatGia:
                     self.send_header('Content-Length', str(len(b or b'')))
                     self.end_headers()
                     return self.wfile.write(b or b'')
+                if u.path.startswith('/v1/models/'):
+                    return self.tra(*((200, {'id': u.path.split('/')[-1]}) if self.headers.get('x-api-key') == KHOA_AI else (401, {'error': {'message': 'invalid x-api-key'}})))
                 self.tra(*gia.doc(unquote(u.path), dict(parse_qsl(u.query))))
 
             def do_POST(self):

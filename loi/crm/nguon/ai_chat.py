@@ -14,14 +14,15 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from .. import core, hang
+from .. import core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
-from . import cau_hinh, ghi_cau_hinh, lay_khoa, pancake as pc, pk_chat as ch
+from . import cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
 KHOA = 'claude'
+DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
 # mã model: (tên, giá vào, giá ra, giá đọc lại phần đã nhớ), USD mỗi 1 triệu token
 MODEL = {'claude-opus-5-6': ('Opus 5.6, kỹ nhất', 4, 20, .2), 'claude-sonnet-5-6': ('Sonnet 5.6, cân bằng', 2, 10, .1), 'claude-haiku-5-5': ('Haiku 5.5, rẻ nhất', .1, .5, .01)}
-MAC_DINH = {'bat': False, 'model': 'claude-opus-5-6', 'tran_lan': 300, 'tran_usd': 3, 'dung': ''}
+MAC_DINH = {'bat': False, 'model': 'claude-opus-5-6', 'tran_lan': 300, 'tran_usd': 3, 'dung': '', 'cach': ''}
 YEN = 90          # giây khách ngừng nhắn mới đọc, khỏi đọc đi đọc lại giữa chừng
 MOI_NGAY = 6      # lần tự đọc tối đa một hội thoại mỗi ngày
 TIN_GUI = 40      # số tin gần nhất gửi cho AI
@@ -46,7 +47,7 @@ Số điện thoại, địa chỉ đã được che thành [số điện thoạ
 - mon: những món khách muốn lấy theo ý cuối cùng, không gồm món chỉ hỏi qua hoặc đã bỏ. ma phải lấy đúng từ danh mục, không chắc thì để null và tả ở mo_ta. mau, size viết đúng như danh mục; khách chưa nói thì null. Khách cho cân nặng, chiều cao mà cửa hàng đã tư vấn size thì lấy size đó; cửa hàng chưa tư vấn thì để null, đừng tự đoán. so_luong mặc định 1.
 - thieu: việc còn thiếu để lên được đơn, mỗi mục vài chữ, ví dụ "size", "màu", "số điện thoại", "địa chỉ".
 - ban_khoan: điều khách còn ngại (giá, chất vải, phí giao, sợ không vừa...), không có thì null.
-- goi_y: một tin nhắn ngắn nhân viên có thể gửi ngay để tiến tới chốt đơn. Giọng thân mật, lịch sự, xưng "em", gọi theo cách khách đang được gọi, chưa rõ thì "mình". Hỏi một ý thôi. Chỉ nói giá có trong danh mục hoặc cửa hàng đã báo; không hứa giảm giá, quà, ngày giao, không khẳng định còn hàng.
+- goi_y: một tin nhắn ngắn nhân viên có thể gửi ngay để tiến tới chốt đơn. Giọng thân mật, lịch sự, xưng "em", gọi theo cách khách đang được gọi, chưa rõ thì "mình". Hỏi một ý thôi. Chỉ nói giá có trong danh mục hoặc cửa hàng đã báo; không hứa giảm giá, quà, ngày giao, không khẳng định còn hàng. Có mục "Cách tư vấn của cửa hàng" thì theo giọng và trình tự ở đó.
 - tin_chung: số thứ tự một đến ba tin của khách làm căn cứ cho nhận định trên.
 - tin_dia_chi: số thứ tự các tin có tên người nhận hoặc địa chỉ giao, kể cả tin đã che.
 - gia_bao: tổng tiền cuối cùng cửa hàng đã báo cho khách, đơn vị đồng, không có thì null.
@@ -80,15 +81,39 @@ def cai(db):
     return {**MAC_DINH, **(cau_hinh(db, ch.MA).get('ai') or {})}
 
 
+def cach_mau():
+    m = du_an._nap('cach_tu_van')
+    return m.CACH if m else ''
+
+
+def cach(db):
+    """Cách tư vấn đưa cho AI: bản quản lý đã sửa, chưa sửa thì bản mẫu của dự án."""
+    return cai(db)['cach'] or cach_mau()
+
+
+def khoa():
+    """Khóa đã lưu, sai dạng thì coi như chưa có: không bao giờ gửi một chuỗi lạ (ví dụ mật khẩu trình duyệt tự điền) ra ngoài."""
+    k = lay_khoa(KHOA)
+    return k if DANG_KHOA.fullmatch(k) else ''
+
+
 def luu_cai(db, **moi):
     ghi_cau_hinh(db, ch.MA, {**cau_hinh(db, ch.MA), 'ai': {**cai(db), **moi}})
 
 
 # ---------- Gọi Claude ----------
+def thu_khoa(khoa, model):
+    """Hỏi thông tin loại AI đã chọn: không tốn tiền, đủ biết khóa đúng và dùng được loại đó."""
+    _goi('/v1/models/' + model, None, khoa, 20)
+
+
 def hoi(khoa, model, than):
-    d = json.dumps({'model': model, **than}, ensure_ascii=False).encode()
+    return _goi('/v1/messages', json.dumps({'model': model, **than}, ensure_ascii=False).encode(), khoa, 75)
+
+
+def _goi(duong, d, khoa, han):
     try:
-        with _mo.open(urllib.request.Request(goc() + '/v1/messages', d, {'content-type': 'application/json', 'x-api-key': khoa, 'anthropic-version': '2026-10-21'}), timeout=75) as r:
+        with _mo.open(urllib.request.Request(goc() + duong, d, {'content-type': 'application/json', 'x-api-key': khoa, 'anthropic-version': '2026-10-21'}), timeout=han) as r:
             return json.loads(r.read(5_000_000))
     except urllib.error.HTTPError as e:
         try:
@@ -152,9 +177,9 @@ def soan(db, hid):
     for i, m in enumerate(tin, 1):
         kem = ' '.join(f'[{d[0]}]' + (f' {che(d[2], h["ten"])[:200]}' if d[2] else '') for d in json.loads(m['dinh']))
         dong.append(f"{i}. {'Khách' if m['ben'] == 'khach' else 'Cửa hàng'} {m['luc'][11:16]} {m['luc'][8:10]}/{m['luc'][5:7]}: {' '.join(t for t in (che(m['chu'], h['ten'])[:1500], kem) if t)}")
-    nay = dt.datetime.now().strftime('%H:%M %d/%m/%Y')
+    nay, tv = dt.datetime.now().strftime('%H:%M %d/%m/%Y'), cach(db)
     return {'max_tokens': 6000, 'output_config': {'effort': 'low', 'format': {'type': 'json_schema', 'schema': KHUON}},
-            'system': [{'type': 'text', 'text': LOI_DAN}, {'type': 'text', 'text': f'Danh mục đang bán, mỗi dòng: mã | tên | màu | size | giá bán lẻ (đồng)\n{danh_muc(db)}', 'cache_control': {'type': 'ephemeral'}}],
+            'system': [{'type': 'text', 'text': LOI_DAN + (f'\n\nCách tư vấn của cửa hàng:\n{tv}' if tv else '')}, {'type': 'text', 'text': f'Danh mục đang bán, mỗi dòng: mã | tên | màu | size | giá bán lẻ (đồng)\n{danh_muc(db)}', 'cache_control': {'type': 'ephemeral'}}],
             'messages': [{'role': 'user', 'content': f"Bây giờ là {nay}. {'Khách đến từ quảng cáo.' if h['ad_id'] else ''}\n<hoi_thoai>\n" + '\n'.join(dong) + '\n</hoi_thoai>'}]}, h['khach_luc'], tin
 
 
@@ -197,15 +222,15 @@ def doc_hoi_thoai(hid):
             if not con_luot(db, c):
                 raise LoiAI('Hôm nay AI đã đọc tới mức trần đã đặt. Nâng trần ở phần Cài đặt nếu cần', tam=True)
             s = soan(db, hid)
-        khoa = lay_khoa(KHOA)
-        if not khoa:
+        k = khoa()
+        if not k:
             raise LoiAI('Chưa có khóa Claude', dung=True)
         if not s:
             raise LoiAI('Hội thoại chưa có tin nào của khách')
         than, den, tin = s
         kq, u, loi = None, {}, ''
         try:
-            r = hoi(khoa, c['model'], than)
+            r = hoi(k, c['model'], than)
             u = r.get('usage') or {}
             if r.get('stop_reason') != 'end_turn':
                 raise LoiAI('AI không đọc được hội thoại này')
@@ -263,8 +288,19 @@ def danh_thuc():
     _danh_thuc.set()
 
 
+def _don_khoa_la():
+    """Bản trước nhận mọi chuỗi làm khóa. Chuỗi sai dạng không dùng được vào việc gì mà có thể là mật khẩu, nên xóa khỏi tệp khóa."""
+    with core.LOCK:
+        if lay_khoa(KHOA) and not khoa():
+            luu_khoa(KHOA, '')
+
+
 def vong_lap():
     cho = 15
+    try:
+        _don_khoa_la()
+    except OSError:
+        logging.error('Không dọn được khóa Claude sai dạng')
     while True:
         _danh_thuc.wait(cho)
         _danh_thuc.clear()
