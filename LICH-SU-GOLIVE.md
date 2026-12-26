@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.14 (đang chạy)** | 26/12/2026 12:07 | Bản đồ giao hàng: nhìn thẳng, xe tải theo hãng có logo Viettel Post, kéo và phóng dễ hơn | gf3a96c80 |
+| **3.15 (đang chạy)** | 26/12/2026 12:18 | Phân tích Ads: lọc gọn, tên Page, ID tài khoản, lọc nhanh; phóng to toàn màn hình ở mọi dự án | gf30db7d9 |
+| 3.14 | 26/12/2026 12:07 | Bản đồ giao hàng: nhìn thẳng, xe tải theo hãng có logo Viettel Post, kéo và phóng dễ hơn | gf3a96c80 |
 | 3.13 | 26/12/2026 11:40 | Phân tích Ads Msmile: nối Google Sheet ngay tại màn, báo đúng khi chưa có số | tz20ads |
 | 3.12 | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
 | 3.11 | 26/12/2026 09:44 | An Cung nối được POS Cake, đủ tính năng như Thezela | tz19 |
@@ -41,6 +42,14 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.15, 26/12/2026 12:18
+
+- **Cập nhật**: Phân tích Ads Msmile: lọc gọn một hàng, 8 ô tổng quan lên đầu, hiện tên Page và 4 số cuối ID tài khoản, lọc nhanh (Nên tắt, Nên tăng tiền, Xem lại tư vấn, Camp mới, Tắt nhầm?), thêm điều kiện kết quả, mức chi, loại camp, người chạy, tối ưu cho. Mọi dự án: nút phóng to toàn màn hình cho bảng, biểu đồ và cả màn; trên điện thoại hàng chọn ngày gọn thành một nút.
+- **Đã sửa lỗi**: tên Page trên Sheet bị cắt mất khi nạp; bảng rộng trên điện thoại khó so các cột.
+- **Lỗi phát hiện, chưa sửa**: không có.
+- **Nguy cơ còn lại**: tên Page chỉ tự hiện nếu Sheet hoặc đơn POS có ghi tên, không thì phải gõ một lần ở nút Tên Page. Toàn màn hình thật của trình duyệt chưa thử được bằng máy, bị từ chối thì vẫn phóng đầy cửa sổ. Chưa thử trên iPhone thật.
+- Bản quay lại: `/root/truoc-gf30db7d9.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.14, 26/12/2026 12:07
 
