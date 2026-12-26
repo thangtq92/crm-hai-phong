@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.41 (đang chạy)** | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
+| **3.42 (đang chạy)** | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
+| 3.41 | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
 | 3.40 | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
 | 3.39 | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
 | 3.38 | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
@@ -69,6 +70,32 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.42, 27/12/2026 01:54
+
+**Cập nhật**
+- Cài đặt của từng dự án có mục Quy trình chăm lại: thêm, bớt, đổi ngày, đổi tên việc, sửa lời nhắn mẫu, chọn mốc mời mua lại, chọn bao lâu thì hỏi lại khi hết mốc. Chỉ áp dụng cho lịch tạo từ lúc lưu, việc đã giao giữ nguyên.
+- Hiện nhịp mua lại thật của khách để chọn ngày mời mua lại theo số.
+- Khối Khách đang rơi khỏi quy trình ở Cài đặt và Hiệu quả chăm lại: chưa ai phụ trách, đã giao nhưng trống lịch, quá hạn chưa gọi.
+- Chia khách cũ có ở cả ba dự án (trước chỉ Msmile), mỗi khách nhận luôn chuỗi việc theo quy trình.
+- Việc hôm nay, Lịch, báo cáo khách hàng, hiệu quả chăm lại, chia khách cùng đọc một quy trình; Quản trị > Dự án > Mốc chăm sửa cùng chỗ đó.
+- Tin nhắn khách: quản lý sửa được Cách tư vấn cho AI trong Cài đặt, bản đầu của Msmile rút từ hội thoại cũ.
+
+**Đã sửa lỗi**
+- Mốc mời mua lại viết cứng ngày 45 nên Thezela (không có mốc 45) không bao giờ chuyển khách sang Đến kỳ Resale.
+- Mạng chập chờn lúc mở trang có thể báo nhầm Chưa vào được dự án.
+- Xóa khách nay dọn cả lịch sử chia khách.
+- Ô dán khóa (Claude, Pancake, POS, Facebook) không còn bị trình duyệt tự điền mật khẩu; khóa Claude phải đúng dạng và được Claude nhận mới lưu.
+
+**Lỗi phát hiện, chưa sửa**
+- Bài kiểm lõi còn viết cứng vài mốc của An Cung nên chưa chạy trọn được cho Thezela.
+
+**Nguy cơ còn lại**
+- Bảng chia khách nay chỉ tính khách chưa có việc chờ, nên số có thể thấp hơn bản cũ của Msmile.
+- Msmile, Thezela mới có một sale mỗi dự án, chia hết khách cũ sẽ quá sức một người.
+- Khách đã mua mà hết các mốc nay được hỏi thăm mỗi 60 ngày, trước là 30 ngày.
+- AI soạn tin mặc định tắt, chưa thử với khóa Claude thật.
+- Bản quay lại: `/root/truoc-g3f64101c.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.41, 27/12/2026 01:30
 
