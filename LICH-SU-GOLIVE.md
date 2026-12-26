@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.40 (đang chạy)** | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
+| **3.41 (đang chạy)** | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
+| 3.40 | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
 | 3.39 | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
 | 3.38 | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
 | 3.37 | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
@@ -68,6 +69,30 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.41, 27/12/2026 01:30
+
+**Cập nhật**
+- Chuông báo thêm việc của từng dự án: khách mới được chia, tới giờ gọi và việc quá hạn, khách chờ quá 30 phút chưa ai nhận, có phiếu chấm mới.
+- Đơn hàng: đơn giao chưa được hoặc đang hoàn về, đơn chưa sang được POS Cake, POS Cake ngừng đồng bộ quá 30 phút.
+- Quảng cáo (Msmile): camp nên tắt, camp đừng tắt vội, khóa Facebook hỏng hoặc chạm giới hạn, nhân bản xong hoặc hỏng.
+- Tóm tắt buổi sáng 8:00 ngày làm việc: quản lý nhận số dự án mình, Chủ hệ thống và Ban lãnh đạo nhận một tin gộp mọi dự án. Đổi giờ hoặc tắt ở Quản trị, Cài đặt hệ thống, Thông báo.
+- Mỗi việc một dòng: có việc mới thì cập nhật dòng đó, xong hết thì tin tự hết. Không báo từ 21 giờ tới 7 giờ sáng. Tin không ghi tên, số điện thoại khách.
+- Msmile, Tin nhắn khách: chọn Page để nối, Page chưa có khóa thì CRM tạo giúp (vẫn mặc định tắt).
+- Màn Tin nhắn khách chiếm cả trang như Pancake, có nút Về CRM.
+
+**Đã sửa lỗi**
+- Bấm tin khi đang ở đúng dự án thì chỉ đổi màn, không tải lại cả trang.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Tin chỉ hiện khi đang mở CRM, chưa báo ra máy tính, điện thoại (đợt 3).
+- Khách của đơn Thezela và phần lớn đơn Msmile chưa có người phụ trách, nên tin đơn giao lỗi mới tới quản lý, chưa tới từng sale.
+- Khách tiềm năng ở màn Tin nhắn khách chưa vào chuông này, vẫn báo riêng trong màn đó.
+- Nối Page chưa thử với Pancake thật, mới thử với Pancake giả.
+- Bản quay lại: `/root/truoc-gc341871e.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.40, 27/12/2026 01:02
 
