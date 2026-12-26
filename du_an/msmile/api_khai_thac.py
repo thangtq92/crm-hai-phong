@@ -8,7 +8,7 @@ from itertools import groupby
 from crm import quyen, rules
 from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, one, route, rows
 
-from . import gop, hang
+from . import ads_that, api_phan_tich, gop, hang
 from .gop import HANG_KHACH, NHOM_MUA
 
 quyen.MAN_KHACH.append('ms_khai_thac')  # màn này mở hồ sơ và ghi kết quả gọi của khách
@@ -97,7 +97,7 @@ def _ly_do(c, nay):
         r.append(f'Mua {n} ngày trước, ' + ('vừa mua xong' if n < KEO[0] else 'đúng lúc mời lại' if n <= 90
                                              else 'đang nguội dần' if n <= 180 else 'lâu rồi chưa mua'))
     if c['so_don_mua']:
-        r.append(('Khách VIP, đã' if c['hang'] == 'VIP' else 'Đã') + f" mua {c['so_don_mua']} đơn"
+        r.append(f"Đã mua {c['so_don_mua']} đơn"
                  + (f", {_gon_tien(c['tien_mua'])}" if c['tien_mua'] and not c['xac_minh'] else ''))
     if c['ma_hay_mua']:
         r.append(f"{'Hay mua' if c['so_don_mua'] > 1 else 'Đã mua'} {c['ma_hay_mua']}")
@@ -260,6 +260,11 @@ def _thong_ke(db, ds, loc, tu, nay):
         thang=[dict(thang=t, **gon(g)) for t, g in thang.items()])
 
 
+def _so_page(db):
+    """{tên Page thật: 'Page 2'}. Đơn từ POS Cake ghi tên thật, sổ cũ ghi "Page 2": cùng một Page."""
+    return {ten: so for so, ten in ads_that.ten_page(db).items()}
+
+
 # ---------- API ----------
 @route('GET', '/api/khai_thac/goi_hom_nay', quyen='ms_khai_thac')
 def goi_hom_nay(x):
@@ -269,10 +274,15 @@ def goi_hom_nay(x):
         raise Loi('Nhóm khách không hợp lệ')
     if x.q.get('hang') and x.q['hang'] not in HANG_KHACH:
         raise Loi('Hạng khách không hợp lệ')
-    for k in ('hang', 'page'):
-        if x.q.get(k):
-            dk += f' AND c.{k}=?'
-            ts.append(x.q[k])
+    if x.q.get('hang'):
+        dk += ' AND c.hang=?'
+        ts.append(x.q['hang'])
+    if x.q.get('page'):
+        so = _so_page(x.db)
+        goc = so.get(x.q['page'], x.q['page'])
+        cung = [goc, *(t for t, s in so.items() if s == goc)]
+        dk += f' AND c.page IN({_hoi(cung)})'
+        ts += cung
     loc, tu = _loc_mon(x.q)
     ds, dem = _goi_duoc(x, dk, ts), {k: dict(so=0, tien=0) for k in NHOM_MUA}
     if any(loc):
@@ -371,7 +381,7 @@ def lan_2(x):
     ma_don = {}
     for r in db.execute("SELECT order_id,ma FROM don_dong WHERE ma<>''"):
         ma_don.setdefault(r[0], set()).add(r[1])
-    chung, theo_ma, theo_page = [0, 0], {}, {}
+    chung, theo_ma, theo_page, so_page = [0, 0], {}, {}, _so_page(db)
     for _, ds in groupby(don, key=lambda r: r[0]):
         ds = list(ds)
         dau = ds[0]
@@ -385,7 +395,7 @@ def lan_2(x):
         o['lai'] += lai
         o['ngay'] += cach if lai else 0
         if dau['ngay'] <= den:
-            for g in [chung, theo_page.setdefault(dau['page'] or 'Chưa rõ', [0, 0]),
+            for g in [chung, theo_page.setdefault(so_page.get(dau['page'], dau['page']) or 'Chưa rõ', [0, 0]),
                       *(theo_ma.setdefault(m, [0, 0]) for m in ma_don.get(dau['id'], ()))]:
                 g[0] += 1
                 g[1] += lai
@@ -452,6 +462,9 @@ def len_viec(x):
 
 @route('GET', '/api/khai_thac/loc', quyen='ms_khai_thac')
 def loc(x):
-    """Các Page đang có khách, cho ô lọc."""
+    """Các Page đang có khách, cho ô lọc. Một Page ghi hai kiểu thì gộp một dòng, kèm tên thật."""
     dk, a = _pham_vi(x)
-    return {'page': [r[0] for r in x.db.execute(f"SELECT c.page FROM customers c WHERE c.page<>'' AND {dk} GROUP BY 1 ORDER BY COUNT(*) DESC", a)]}
+    so, dem = _so_page(x.db), {}
+    for p, n in x.db.execute(f"SELECT c.page,COUNT(*) FROM customers c WHERE c.page<>'' AND {dk} GROUP BY 1", a):
+        dem[so.get(p, p)] = dem.get(so.get(p, p), 0) + n
+    return {'page': sorted(dem, key=lambda p: (-dem[p], p)), 'ten_page': api_phan_tich.ten_goi(x.db, api_phan_tich.THAT)['page']}

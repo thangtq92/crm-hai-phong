@@ -9,7 +9,7 @@
       <section class="khoi"><div class="khoi-dau"><h2>1. Chia nhóm khách nào</h2><small>Nhóm đứng trên được gọi trước</small></div>
         <div class="ck-ds">${d.nhom.map(n => o1('nhom', n.khoa, n.ten, fmt.so(n.so) + ' khách', { bat: n.san && n.so, tat: !n.so, nho: html`${n.mo_ta}${n.tien ? html`. Đã mua ${tr(n.tien)}` : ''}` }))}</div>
         ${d.cho ? html`<p class="mo nho-chu">${fmt.so(d.cho)} khách vừa mua, đang chờ nhận hàng nên chưa chia.</p>` : ''}
-        <fieldset class="ck-hang"><legend>Chỉ lấy hạng (bỏ trống là lấy hết)</legend>${Object.entries(d.hang).map(([h, n]) => html`<label><input type="checkbox" name="hang" value="${h}" ${n ? '' : 'disabled'}>${h} ${dem(n)}</label>`)}</fieldset></section>
+        <fieldset class="ck-hang"><legend>Chỉ lấy hạng (bỏ trống là lấy hết)</legend>${Object.entries(d.hang).map(([h, n]) => html`<label><input type="checkbox" name="hang" value="${h}" ${n ? '' : 'disabled'}>${MS.nhanHang(h)} ${dem(n)}</label>`)}</fieldset></section>
       <section class="khoi"><div class="khoi-dau"><h2>2. Ai nhận, bao nhiêu</h2></div>
         <div class="ck-ds">${d.nguoi.map(u => o1('nguoi', u.id, html`${ddNV(u.id)}${u.name}`, u.viec ? fmt.so(u.viec) + ' việc hôm nay' : 'Chưa có việc', { bat: u.chinh, nho: `Đang giữ ${fmt.so(u.giu)} khách` }))}</div>
         <div class="luoi ba ck-nhap">${o('Mỗi người mỗi ngày', html`<input type="number" name="moi_ngay" inputmode="numeric" min="1" max="100" value="20">`, { goi: 'Đã trừ việc có sẵn' })}
@@ -19,7 +19,7 @@
         <button class="nut chinh ck-xem">${icon('tim')}Xem trước</button><p class="mo nho-chu ck-chan">Chưa giao gì cho ai cho tới khi bạn bấm Chia khách.</p></section></form>`;
 
   const dongXem = ds => html`<div class="bang the ck-bang"><table><thead><tr><th>Khách</th><th>Nhóm</th><th>Người nhận</th><th>Gọi ngày</th><th>Việc đầu tiên</th></tr></thead>
-    <tbody>${ds.map(c => html`<tr data-id="${c.id}"><td class="dau-the"><div class="co-dd">${ddKhach(c)}<div><b>${c.name}</b><small class="so">${fmt.sdt(c.phone)}</small></div></div></td><td data-nhan="Nhóm">${c.nhom}<small>${c.hang || ''}</small></td><td data-nhan="Người nhận">${MS.oNguoi(ddNV(c.nv_id), c.nv)}</td>
+    <tbody>${ds.map(c => html`<tr data-id="${c.id}"><td class="dau-the"><div class="co-dd">${ddKhach(c)}<div><b>${c.name}</b><small class="so">${fmt.sdt(c.phone)}</small></div></div></td><td data-nhan="Nhóm">${c.nhom}${c.hang ? html`<br>${MS.nhanHang(c.hang)}` : ''}</td><td data-nhan="Người nhận">${MS.oNguoi(ddNV(c.nv_id), c.nv)}</td>
       <td class="so" data-nhan="Gọi ngày">${fmt.ngay(c.ngay)}</td><td class="ca-dong" data-nhan="Việc đầu tiên">${c.viec}${c.sau ? html`<small>Rồi thêm ${c.sau} lần nhắc tới ngày 90</small>` : ''}</td></tr>`)}</tbody></table></div>`;
   const veXem = r => !r.so ? html`<section class="khoi">${trong('Không có khách nào để chia', r.co ? 'Người nhận đã kín việc trong những ngày này. Tăng số khách mỗi ngày hoặc chọn thêm ngày.' : 'Chọn thêm nhóm khách, hoặc bỏ bớt điều kiện hạng.')}</section>`
     : html`<section class="khoi ck-kq"><div class="khoi-dau"><h2>Sẽ chia ${fmt.so(r.so)} khách</h2><small>${r.co > r.so ? `Còn ${fmt.so(r.co - r.so)} khách để dành đợt sau` : 'Hết khách của các nhóm đã chọn'}</small></div>

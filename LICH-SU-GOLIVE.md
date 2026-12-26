@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.34 (đang chạy)** | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
+| **3.35 (đang chạy)** | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
+| 3.34 | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
 | 3.33 | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
 | 3.32 | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
 | 3.31 | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
@@ -62,6 +63,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.35, 26/12/2026 22:46
+
+**Cập nhật**
+
+- Msmile, Khai thác khách: hạng khách VIP, Thân thiết, Quen, Mới thành nhãn có icon và màu riêng, đứng cạnh nhãn nhịp mua (cũng có icon). Chia khách cũ dùng cùng nhãn
+- Ô lọc hạng khách hiện nhãn, ô lọc nhân viên hiện ảnh đại diện, ô lọc Page hiện số Page kèm tên thật
+- Bảng "Page nào kéo khách quay lại" ghi thêm tên thật dưới số Page
+
+**Đã sửa lỗi**
+
+- Một Page bị tách hai dòng (Page 1 và tên thật) nên lọc bên nào cũng thiếu khách. Nay gộp một dòng, lọc ra đủ
+- Màn Khai thác khách trên điện thoại rộng quá màn hình 4px
+
+**Lỗi phát hiện, chưa sửa**
+
+- Page 6 chưa có tên thật vì chưa đủ đơn để ghép. Có thể gõ tên tay ở màn Phân tích Ads
+
+**Nguy cơ còn lại**
+
+- Tên Page ghép tự động theo đơn POS Cake. Page đổi tên thì phải chờ đủ đơn mới ghép lại đúng
+- Bản quay lại: `/root/truoc-g4e788e4d.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.34, 26/12/2026 22:30
 
