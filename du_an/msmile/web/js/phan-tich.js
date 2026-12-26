@@ -241,10 +241,12 @@
   /* ---------- Báo cáo từ POS Cake và Facebook: hai nguồn, mỗi nguồn một nút lấy số, một nút lấy cả hai ---------- */
   const G = '/api/ads/pos_fb';
   const nguonThat = (el, khoang, xong) => {
-    let n = null, hen = 0, chay = false, daGan = false;
+    let n = null, hen = 0, truocDang = false, daGan = false;
+    /* Phần đang chờ -> nút đã bấm (pos, fb, tat, khoang). Chỉ nút đó quay; phần CRM tự lấy chỉ hiện chữ ở ô nguồn */
+    const cho = new Map(), cuaNut = nut => [...cho.values()].some(v => v.nut === nut);
     const dang = () => n && (n.chay.dang || n.pos.dang), nay = v => fmt.gio(v).replace(' ' + fmt.ngay(homNay()), ''), luc = v => v ? `Lấy lúc ${nay(v)}` : 'Chưa lấy lần nào';
     /* Hai nguồn là hai ô nhỏ ở đầu màn: bấm tên xem đủ, bấm mũi tên lấy riêng nguồn đó */
-    const nutLay = (phan, chu, ban) => html`<button type="button" class="nut-icon pt-ng-lay ${ban ? 'quay' : ''}" data-lay="${phan}" ${ban ? 'disabled' : ''} aria-label="${chu}" title="${ban ? 'Đang lấy' : chu}">${icon('lap')}</button>`;
+    const nutLay = (phan, chu) => { const quay = cuaNut(phan), khoa = cho.has(phan); return html`<button type="button" class="nut-icon pt-ng-lay ${quay ? 'quay' : ''}" data-lay="${phan}" ${khoa ? 'disabled' : ''} aria-label="${chu}" title="${khoa ? 'Đang lấy' : chu}">${icon('lap')}</button>`; };
     const oNguon = (hinh1, mau, ten, phu, loi, nut) => html`<div class="pt-ng-o ${loi ? 'loi' : ''}"><button type="button" class="pt-ng-ten" data-ct-nguon title="Xem chi tiết">${o1(hinh1, mau)}<span><b>${ten}</b><small>${loi && loi !== true ? 'Lấy bị lỗi, xem lý do' : phu}</small></span></button>${nut}</div>`;
     const chuPos = () => n.pos.bat ? `${luc(n.pos.luc)}. ${s0(n.pos.don)} đơn${n.pos.tu ? ` từ ${fmt.ngay(n.pos.tu)}` : ''}, ${s0(n.pos.co_id)} đơn có ID quảng cáo, ${s0(n.pos.khop)} đơn khớp camp.` : 'Chưa bật kết nối POS Cake.';
     const chuFb = () => n.nguon === 'fb' ? `${luc(n.fb.luc)}. ${n.fb.tk.length} tài khoản${n.fb.dau ? `, có số từ ${fmt.ngay(n.fb.dau)}` : ''}.` : n.nguon === 'pos' ? `${luc(n.fb.luc)}. Đang tạm dùng tiền chi theo chiến dịch của POS Cake, chưa có tin nhắn, hiển thị, nhóm quảng cáo.` : 'Chưa nối.';
@@ -261,34 +263,41 @@
       const nhom = {}; for (const h of fb.hong) (nhom[VI_SAO[h.loai] ? h.loai : 'khac'] ||= []).push(h);
       const nang = fb.hong.some(h => h.lan >= 3 || h.loai === 'quyen'), cu = fb.hong.map(h => h.luc).filter(Boolean).sort()[0];
       return html`<div class="nhac ${nang ? 'do' : 'vang'} kd-nhac">${icon('canh')}<div class="pt-canh-fb">${Object.entries(nhom).map(([l, ds]) => { const [vi, lam1, lam2] = VI_SAO[l], lau = Math.max(...ds.map(h => h.lan)); return html`<p><b>${ds.map(h => h.tk).join(', ')} chưa lấy được số mới.</b> ${vi}${l === 'khac' ? `: ${ds[0].loi.replace('Facebook không trả số: ', '')}` : ''}${ds[0].ma ? ` (mã ${ds[0].ma})` : ''}. ${lau >= 3 && lam2 || lam1}</p>`; })}
-        <p>${cu ? `Số cũ lúc ${nay(cu)} vẫn giữ nguyên, nhưng` : 'Vì vậy'} chi phí mới nhất đang thiếu phần của ${fb.hong.length > 1 ? 'các tài khoản này' : 'tài khoản này'}, ROAS có thể đẹp hơn thật.${fb.thu_lai ? ` CRM tự thử lại khoảng ${fb.thu_lai.slice(11, 16)}.` : ''}<button type="button" class="nut be" data-lay="fb" ${dang() ? 'disabled' : ''}>Thử lại ngay</button></p></div></div>`;
+        <p>${cu ? `Số cũ lúc ${nay(cu)} vẫn giữ nguyên, nhưng` : 'Vì vậy'} chi phí mới nhất đang thiếu phần của ${fb.hong.length > 1 ? 'các tài khoản này' : 'tài khoản này'}, ROAS có thể đẹp hơn thật.${fb.thu_lai ? ` CRM tự thử lại khoảng ${fb.thu_lai.slice(11, 16)}.` : ''}<button type="button" class="nut be" data-lay="fb" ${cho.has('fb') ? 'disabled' : ''}>Thử lại ngay</button></p></div></div>`;
     };
     const veLai = () => {
       if (!n) return;
       const { fb, pos, chay: c } = n, [tu] = khoang(), chinh = $('.dau > [data-lay=tat]', el), loiFb = c.dang ? '' : fb.loi, loi = [pos.loi && `POS Cake: ${pos.loi}`, loiFb && !fb.hong.length && `Facebook: ${loiFb}`].filter(Boolean).join('. ');
-      if (chinh) { ve(chinh, html`${icon('lap')}${dang() ? 'Đang đồng bộ' : 'Đồng bộ ngay'}`); chinh.disabled = dang() || !(n.nguon || pos.bat); }
-      ve($('[data-nguon]', el), html`${oNguon('don', 'ngoc', 'POS Cake', pos.bat ? `${pos.luc ? nay(pos.luc) + ', ' : ''}${s0(pos.don)} đơn` : 'Chưa nối', pos.loi, pos.bat ? nutLay('pos', 'Lấy đơn mới từ POS Cake', pos.dang) : n.noi ? html`<a class="nut be chinh" href="#ket-noi">Nối</a>` : '')}
-        ${oNguon('loa', 'xanh', 'Facebook', c.dang ? `${c.viec}${c.tong ? ` (${c.xong}/${c.tong})` : ''}` : n.nguon === 'fb' ? `${fb.luc ? nay(fb.luc) + ', ' : ''}${loiFb && fb.hong.length ? `${fb.tk.length - fb.hong.length}/` : ''}${fb.tk.length} tài khoản` : n.nguon ? 'Tạm lấy từ POS Cake' : n.noi ? 'Chưa nối' : 'Nhờ quản lý nối', loiFb && fb.hong.length ? true : loiFb, html`${n.nguon ? nutLay('fb', 'Lấy chi phí mới từ Facebook', c.dang) : ''}${n.noi ? html`<button type="button" class="nut be ${n.nguon === 'fb' ? 'phu' : 'chinh'}" data-noi-fb>${n.nguon === 'fb' ? 'Tài khoản' : fb.co_khoa ? 'Chọn tài khoản' : 'Nối'}</button>` : ''}`)}`);
-      ve($('[data-nguon-loi]', el), html`${loiFb && fb.hong.length ? canhFb(fb) : ''}${loi ? html`<div class="nhac do kd-nhac">${icon('canh')}<span>${loi}</span></div>` : ''}${n.nguon && fb.dau && tu < fb.dau ? html`<div class="nhac vang kd-nhac">${icon('canh')}<div>Từ ${fmt.ngay(tu)} đến trước ${fmt.ngay(fb.dau)} chưa có chi phí.<button type="button" class="nut be" data-lay-khoang ${dang() ? 'disabled' : ''}>Lấy khoảng này</button></div></div>` : ''}`);
+      if (chinh) { ve(chinh, html`${icon('lap')}${cuaNut('tat') ? 'Đang đồng bộ' : 'Đồng bộ ngay'}`); chinh.classList.toggle('pt-quay', cuaNut('tat')); chinh.disabled = cuaNut('tat') || !(n.nguon || pos.bat); }
+      ve($('[data-nguon]', el), html`${oNguon('don', 'ngoc', 'POS Cake', pos.dang || cho.has('pos') ? 'Đang lấy đơn mới' : pos.bat ? `${pos.luc ? nay(pos.luc) + ', ' : ''}${s0(pos.don)} đơn` : 'Chưa nối', pos.loi, pos.bat ? nutLay('pos', 'Lấy đơn mới từ POS Cake') : n.noi ? html`<a class="nut be chinh" href="#ket-noi">Nối</a>` : '')}
+        ${oNguon('loa', 'xanh', 'Facebook', c.dang ? `${c.viec}${c.tong ? ` (${c.xong}/${c.tong})` : ''}` : n.nguon === 'fb' ? `${fb.luc ? nay(fb.luc) + ', ' : ''}${loiFb && fb.hong.length ? `${fb.tk.length - fb.hong.length}/` : ''}${fb.tk.length} tài khoản` : n.nguon ? 'Tạm lấy từ POS Cake' : n.noi ? 'Chưa nối' : 'Nhờ quản lý nối', loiFb && fb.hong.length ? true : loiFb, html`${n.nguon ? nutLay('fb', 'Lấy chi phí mới từ Facebook') : ''}${n.noi ? html`<button type="button" class="nut be ${n.nguon === 'fb' ? 'phu' : 'chinh'}" data-noi-fb>${n.nguon === 'fb' ? 'Tài khoản' : fb.co_khoa ? 'Chọn tài khoản' : 'Nối'}</button>` : ''}`)}`);
+      ve($('[data-nguon-loi]', el), html`${loiFb && fb.hong.length ? canhFb(fb) : ''}${loi ? html`<div class="nhac do kd-nhac">${icon('canh')}<span>${loi}</span></div>` : ''}${n.nguon && fb.dau && tu < fb.dau ? html`<div class="nhac vang kd-nhac">${icon('canh')}<div>Từ ${fmt.ngay(tu)} đến trước ${fmt.ngay(fb.dau)} chưa có chi phí.<button type="button" class="nut be" data-lay-khoang ${c.dang ? 'disabled' : ''}>${cuaNut('khoang') ? 'Đang lấy' : 'Lấy khoảng này'}</button></div></div>` : ''}`);
     };
     const chiTiet = () => {
       if (!n) return; const [tu, den] = khoang();
       const m = App.modal({ tieuDe: 'Nguồn số liệu', than: html`<dl class="pt-ng-ct"><dt>Đơn hàng từ POS Cake</dt><dd>${chuPos()}${n.pos.loi ? html`<span class="kd-xau">${n.pos.loi}</span>` : ''}</dd><dt>Chi phí từ Facebook</dt><dd>${chuFb()}${n.fb.loi ? html`<span class="kd-xau">${n.fb.loi}</span>` : ''}</dd></dl>
-        ${n.nguon ? html`<p class="mo">CRM tự lấy ${n.nguon === 'pos' ? '3 giờ' : 'mỗi giờ'} một lần. Thấy số của khoảng đang xem chưa đúng thì lấy lại riêng khoảng đó.</p><button type="button" class="nut" data-lay-khoang ${dang() ? 'disabled' : ''}>${icon('lap')}Lấy lại ${fmt.ngayNgan(tu)} đến ${fmt.ngayNgan(den)}</button>` : ''}` });
+        ${n.nguon ? html`<p class="mo">CRM tự lấy ${n.nguon === 'pos' ? '3 giờ' : 'mỗi giờ'} một lần. Thấy số của khoảng đang xem chưa đúng thì lấy lại riêng khoảng đó.</p><button type="button" class="nut" data-lay-khoang ${n.chay.dang ? 'disabled' : ''}>${icon('lap')}Lấy lại ${fmt.ngayNgan(tu)} đến ${fmt.ngayNgan(den)}</button>` : ''}` });
       on(m, 'click', '[data-lay-khoang]', async b => { await lay(b, { phan: 'tat', tu, den }); m.close(); });
     };
     const xem = async () => {
       clearTimeout(hen);
-      try { n = await api.get(G + '/nguon'); } catch (e) { if (el.isConnected && !chay) App.toast(e.message, 'loi'); return; }
+      try { n = await api.get(G + '/nguon'); } catch (e) { if (cho.size && el.isConnected) hen = setTimeout(() => el.isConnected && xem(), 4000); else if (el.isConnected) App.toast(e.message, 'loi'); return; }
+      /* POS Cake chạy ở luồng riêng, có thể vài giây sau mới bắt đầu: xong khi giờ lấy đã đổi, hoặc chờ 15 giây mà không thấy chạy */
+      const het = [...cho].filter(([p, v]) => p === 'fb' ? !n.chay.dang : !n.pos.dang && (n.pos.luc !== v.luc || Date.now() - v.tu > 15000)).map(([p]) => p);
+      for (const p of het) cho.delete(p);
       /* Số có thể về trước khi màn được gắn vào trang: vẫn vẽ, chỉ thôi hỏi tiếp khi người dùng đã sang màn khác */
       veLai();
-      if (dang()) { chay = true; hen = setTimeout(() => el.isConnected && xem(), 2000); } else if (chay) { chay = false; App.toast(n.fb.loi || n.pos.loi || 'Đã lấy xong số mới', n.fb.loi || n.pos.loi ? 'loi' : undefined); xong(); }
+      if (dang() || cho.size) hen = setTimeout(() => el.isConnected && xem(), 2000);
+      if (het.length) { const loi = het.map(p => n[p].loi).find(Boolean); App.toast(loi || (het.length > 1 ? 'Đã lấy xong số mới' : het[0] === 'pos' ? 'Đã lấy xong đơn POS Cake' : 'Đã lấy xong số Facebook'), loi ? 'loi' : undefined); xong(); }
+      else if (truocDang && !dang() && !cho.size) xong(); /* CRM vừa tự lấy xong: thay số, không cần báo */
+      truocDang = dang();
     };
-    const lay = async (nut, body) => { if (await App.lam(nut, () => api.post(G + '/dong_bo', body))) { chay = true; hen = setTimeout(xem, 900); } };
+    const theo = (nut, phan) => { for (const p of phan) cho.set(p, { nut, luc: n?.pos.luc, tu: Date.now() }); veLai(); clearTimeout(hen); hen = setTimeout(xem, 900); };
+    const lay = async (nut, body, ten = body.phan) => { let kq; if (await App.lam(nut, async () => { kq = await api.post(G + '/dong_bo', body); })) theo(ten, kq.dang_lay); };
     const chonTk = ({ tk }) => {
       const m = App.modal({ tieuDe: 'Chọn tài khoản quảng cáo', nut: 'Lưu và lấy số', than: html`<p class="mo">Chỉ chọn tài khoản chạy cho Msmile. Lần đầu CRM lấy 30 ngày gần nhất.</p><div class="pt-tk">${tk.map(t => html`<label class="${t.tien_te === 'VND' ? '' : 'mo'}"><input type="checkbox" value="${t.id}" ${t.chon ? 'checked' : ''} ${t.tien_te === 'VND' ? '' : 'disabled'}><span>${t.ten}<small>${t.id}${t.chay ? '' : ', đang bị tắt'}${t.tien_te === 'VND' ? '' : `, tính bằng ${t.tien_te} nên chưa lấy được`}</small></span></label>`)}</div>
         <button type="button" class="nut be phu" data-khoa-moi>Dán khóa khác</button>`,
-        luu: async () => { await api.post(G + '/tk', { tk: $$('.pt-tk input:checked', m).map(i => i.value) }); chay = true; hen = setTimeout(xem, 900); } });
+        luu: async () => { await api.post(G + '/tk', { tk: $$('.pt-tk input:checked', m).map(i => i.value) }); theo('fb', ['fb']); } });
       on(m, 'click', '[data-khoa-moi]', () => { m.close(); danKhoa(); });
     };
     const danKhoa = () => App.modal({ tieuDe: 'Nối Facebook', nut: 'Kiểm tra khóa', than: html`<p>CRM chỉ đọc số. Khóa này không bật tắt camp hay đổi ngân sách được nếu bạn chỉ cấp đúng quyền <b>ads_read</b>.</p><ol class="pt-cach-noi"><li>Cần là quản trị viên của doanh nghiệp giữ tài khoản quảng cáo Msmile. Mở <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener noreferrer">trang Ứng dụng</a>, tạo ứng dụng cho API Tiếp thị, gắn vào đúng doanh nghiệp đó. Có sẵn ứng dụng thì dùng lại.</li><li>Mở <a href="https://business.facebook.com/settings/system-users" target="_blank" rel="noopener noreferrer">Cài đặt doanh nghiệp, mục Người dùng hệ thống</a>, thêm một người dùng hệ thống.</li><li>Bấm Gán tài sản: chọn <b>ứng dụng</b> vừa tạo, rồi chọn các tài khoản quảng cáo Msmile với quyền Xem hiệu quả.</li><li>Bấm Tạo mã, chọn ứng dụng đó, chọn thời hạn, tích quyền ads_read, rồi chép mã. Facebook chỉ hiện mã một lần.</li></ol><p class="mo nho-chu">Không thấy ads_read hoặc không bấm được Tạo mã: thường do chưa gán ứng dụng ở bước 3, hoặc ứng dụng chưa có API Tiếp thị.</p>${o('Khóa Facebook', html`<input name="khoa" type="password" autocomplete="off" spellcheck="false" placeholder="EAA…" required>`)}<p class="mo nho-chu">Khóa chỉ lưu trên máy chủ CRM, không ai xem lại được. Đừng gửi khóa qua tin nhắn.</p>`,
@@ -297,7 +306,7 @@
       if (daGan) return veLai();
       daGan = true; xem();
       on(el, 'click', '[data-lay]', b => lay(b, { phan: b.dataset.lay }));
-      on(el, 'click', '[data-ct-nguon]', chiTiet); on(el, 'click', '[data-lay-khoang]', b => { const [tu, den] = khoang(); lay(b, { phan: 'tat', tu, den }); });
+      on(el, 'click', '[data-ct-nguon]', chiTiet); on(el, 'click', '[data-lay-khoang]', b => { const [tu, den] = khoang(); lay(b, { phan: 'fb', tu, den }, 'khoang'); });
       on(el, 'click', '[data-noi-fb]', async b => { if (!n.fb.co_khoa) return danKhoa(); let kq = null, loi = ''; await App.lam(b, async () => { try { kq = await api.get(G + '/tk'); } catch (e) { loi = e.message; } }); if (kq) chonTk(kq); else { App.toast(loi, 'loi'); danKhoa(); } });
     } };
   };
