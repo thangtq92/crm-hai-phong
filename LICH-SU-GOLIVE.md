@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.27 (đang chạy)** | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
+| **3.28 (đang chạy)** | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
+| 3.27 | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
 | 3.26 | 26/12/2026 16:14 | Tăng, tắt, lên camp: số tổng quan, ảnh mã hàng, rê chuột phóng to ảnh | g396e11c5 |
 | 3.25 | 26/12/2026 16:01 | Ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số | g22a96aa8 |
 | 3.24 | 26/12/2026 15:54 | Cảnh báo giới hạn Facebook, nút đồng bộ riêng, về đầu trang, Sổ lỗi, Tăng tắt lên camp | gdac4811a |
@@ -55,6 +56,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.28, 26/12/2026 16:33
+
+**Cập nhật**
+- Msmile, "Tăng, tắt, lên camp": điều khiển Facebook ngay trên CRM. Bật, tắt, đổi ngân sách camp, nhóm, bài; nhân bản camp, nhóm, bài; đưa camp đề xuất ngày mai lên từng camp hoặc cả loạt nhân bản.
+- Mặc định khóa. Người có quyền Sao lưu, dữ liệu bấm Thiết lập để chọn tài khoản, mức cao nhất mỗi camp, ai được bấm. Khóa Facebook cần thêm quyền ads_management.
+- Mỗi lệnh có hộp xác nhận với số thật trên Facebook, có lịch sử, hoàn tác trong 24 giờ. Bản nhân bản luôn tạo ở trạng thái tắt, đủ nhóm, đủ bài rồi mới bật nếu được dặn; đứt giữa chừng thì bấm Làm tiếp.
+
+**Đã sửa lỗi**
+- Lỗi có thể tạo trùng camp khi mất mạng giữa lúc nhân bản, và các chỗ lách được mức ngân sách cao nhất, đã sửa trước khi đưa lên.
+
+**Lỗi phát hiện, chưa sửa**
+- Đổi ngân sách camp chia theo nhóm mà đứt giữa chừng thì không có nút hoàn tác, phải nhập lại ngân sách.
+
+**Nguy cơ còn lại**
+- Mới thử với Facebook giả, chưa thử tài khoản thật. Lần đầu nên nhân bản một camp nhỏ, chọn "Tạo xong để tắt", rồi mở Facebook xem lại.
+- Nếu Facebook hiện bản sao chậm khi mất mạng thì có thể thừa một camp rỗng đang tắt.
+- Đã mở trên CRM thì CRM có quyền sửa quảng cáo thật: chỉ giao quyền bấm cho người tin cậy.
+- Bản quay lại: `/root/truoc-g19b2a351.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.27, 26/12/2026 16:23
 
