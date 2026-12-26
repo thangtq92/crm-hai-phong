@@ -210,6 +210,18 @@ class KetNoiDoc(sqlite3.Connection):
     cho_ghi = ()
 
 
+def nho(db, ten, khoa, tinh):
+    """Kết quả tinh() của lượt trước nếu dữ liệu chưa đổi từ đó: lật trang, xếp lại cột khỏi phải cộng lại từ đầu. Mỗi tên giữ đúng một kết quả trên mỗi kết nối đọc.
+    Kết nối ghi không nhớ, vì nó không tự thấy thay đổi của chính mình. khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu. Không sửa kết quả nhận về."""
+    if not isinstance(db, KetNoiDoc):
+        return tinh()
+    kho = db.__dict__.setdefault('nho', {})
+    khoa = (db.execute('PRAGMA data_version').fetchone()[0], khoa)
+    if ten not in kho or kho[ten][0] != khoa:
+        kho[ten] = khoa, tinh()
+    return kho[ten][1]
+
+
 def _cot_thieu(c):
     """Các lệnh thêm cột còn thiếu so với SCHEMA. Rỗng nếu dữ liệu đã đúng bản."""
     m = sqlite3.connect(':memory:')

@@ -5,7 +5,7 @@ import os
 from .pancake import Gia, KHOA, cho_luot, don_gia, mo_may, noi, utc
 
 NGAY = 1440
-COT = ('hang_tt', 'hang_chu', 'hang_noi', 'hang_luc', 'hanh_trinh', 'buu_ta', 'buu_ta_sdt', 'hut_luc', 'hut_ly_do', 'giao_lai', 'buoc_luc')
+COT = ('hang_tt', 'hang_chu', 'hang_noi', 'hang_luc', 'hanh_trinh', 'buu_ta', 'buu_ta_sdt', 'hut_luc', 'hut_ly_do', 'giao_lai', 'buoc_luc', 'da_tra', 'cod')
 
 
 def dong(tt, phut, note='', khoa='update_at', **k):

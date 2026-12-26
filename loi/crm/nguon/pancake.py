@@ -43,7 +43,7 @@ TU_POS = 'Lấy từ POS Cake'
 CAN_SDT = 'Số điện thoại bị che hoặc chưa đúng'
 LOI_LA = 'CRM chưa đọc được đơn này'
 BO_QUA = 'Bỏ qua'
-BAN_DOC = 4         # cách đọc đơn đổi thì tăng số này: CRM tự đọc lại mọi đơn đã có một lần
+BAN_DOC = 5         # cách đọc đơn đổi thì tăng số này: CRM tự đọc lại mọi đơn đã có một lần
 KHONG_THEO = '-'  # sp_ngoai.ma: hàng tặng, túi... không theo dõi trong CRM
 
 # Đơn còn thiếu gì đó (SĐT, sản phẩm hay nhân viên chưa khớp): giữ bản gọn để khớp xong là ghi lại ngay, khỏi gọi mạng
@@ -54,7 +54,8 @@ CREATE TABLE IF NOT EXISTS don_pos(order_id INTEGER PRIMARY KEY, shop TEXT NOT N
   utm_nguon TEXT NOT NULL DEFAULT '', utm_camp TEXT NOT NULL DEFAULT '', utm_noi_dung TEXT NOT NULL DEFAULT '', marketer TEXT NOT NULL DEFAULT '', the TEXT NOT NULL DEFAULT '[]',
   gui_luc TEXT NOT NULL DEFAULT '', ve_luc TEXT NOT NULL DEFAULT '', hoan_luc TEXT NOT NULL DEFAULT '', lan_giao INTEGER NOT NULL DEFAULT 0, loi_giao TEXT NOT NULL DEFAULT '', ly_do_hoan TEXT NOT NULL DEFAULT '', phi_vc INTEGER NOT NULL DEFAULT 0,
   hang_tt TEXT NOT NULL DEFAULT '', hang_chu TEXT NOT NULL DEFAULT '', hang_noi TEXT NOT NULL DEFAULT '', hang_luc TEXT NOT NULL DEFAULT '', hanh_trinh TEXT NOT NULL DEFAULT '[]', buu_ta TEXT NOT NULL DEFAULT '', buu_ta_sdt TEXT NOT NULL DEFAULT '',
-  hut_luc TEXT NOT NULL DEFAULT '', hut_ly_do TEXT NOT NULL DEFAULT '', giao_lai INTEGER NOT NULL DEFAULT 0, buoc_luc TEXT NOT NULL DEFAULT '');
+  hut_luc TEXT NOT NULL DEFAULT '', hut_ly_do TEXT NOT NULL DEFAULT '', giao_lai INTEGER NOT NULL DEFAULT 0, buoc_luc TEXT NOT NULL DEFAULT '',
+  da_tra INTEGER NOT NULL DEFAULT -1, cod INTEGER NOT NULL DEFAULT -1);  -- khách đã trả trước, COD còn thu; -1 = chưa biết
 CREATE INDEX IF NOT EXISTS i_don_pos_ma ON don_pos(shop, ma);
 CREATE TABLE IF NOT EXISTS pos_sp(ma TEXT PRIMARY KEY, ten TEXT NOT NULL DEFAULT '', nhom TEXT NOT NULL DEFAULT '', thuoc_tinh TEXT NOT NULL DEFAULT '[]', gia INTEGER, mau_sac TEXT, size TEXT, gia_von INTEGER,
   dang_ban INTEGER NOT NULL DEFAULT 1, anh TEXT NOT NULL DEFAULT '[]', url TEXT NOT NULL DEFAULT '[]');
@@ -650,7 +651,7 @@ def _ghi_so(db, ch, n, oid, loi, cho):
     them = dict(n['them'])
     pk_hanh_trinh.ghi_so(db, them.pop('theo_so', None), n['cap_nhat'])
     if oid:
-        d = dict(order_id=oid, shop=ch['shop'], ma=n['ma'], tt_goc=n['tt_goc'], tinh=n['tinh'], page=ch.get('page', {}).get(n['page']) or '', **them)
+        d = dict(order_id=oid, shop=ch['shop'], ma=n['ma'], tt_goc=n['tt_goc'], tinh=n['tinh'], page=ch.get('page', {}).get(n['page']) or '', da_tra=n.get('tra', -1), cod=n.get('cod', -1), **them)
         db.execute(f"INSERT OR REPLACE INTO don_pos({','.join(d)}) VALUES({','.join('?' * len(d))})", list(d.values()))
     if cho:
         db.execute('INSERT OR REPLACE INTO nguon_cho VALUES(?,?,?,?)', (*k, json.dumps(n, ensure_ascii=False)))

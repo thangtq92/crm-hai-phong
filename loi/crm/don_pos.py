@@ -116,7 +116,11 @@ def nhan_hoan(db, sdt, cid=None, moi=None):
     p = moi or (one(db.execute('SELECT nhan, hoan, canh_bao FROM pos_sdt WHERE sdt=?', (sdt,))) if sdt else None)
     if sdt and not cid:
         cid = (db.execute('SELECT id FROM customers WHERE phone=?', (sdt,)).fetchone() or [None])[0]
-    m = lich_mua(db, cid) if cid else None
+    return xet_hoan(p, lich_mua(db, cid) if cid else None)
+
+
+def xet_hoan(p, m):
+    """p: số POS Cake biết (nhan, hoan, canh_bao), m: số CRM đếm (nhan, hoan); None là không có."""
     ds = [dict(nhan=r['nhan'], hoan=r['hoan'], nguon=ten) for r, ten in ((p, 'POS Cake'), (m, 'CRM')) if r and r['nhan'] + r['hoan']]
     canh = int(bool(p and p['canh_bao']))
     if not ds and not canh:

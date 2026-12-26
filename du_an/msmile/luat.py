@@ -31,6 +31,9 @@ class Luat(Chung):
             sua(db, 'orders', oid, {'page': o['page']})
         van_don_pos.ghi(db, o, n)
 
+    def ten_camp(self, db, ds_ma):
+        return dict(db.execute("SELECT qc_id, camp FROM ds_dong WHERE camp<>'' AND qc_id IN(SELECT value FROM json_each(?)) ORDER BY ngay, id", (json.dumps(ds_ma),)).fetchall())
+
     def sau_don(self, db, cid):
         from . import api_doi_hang  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
         api_doi_hang.dong_bo(db, cid)

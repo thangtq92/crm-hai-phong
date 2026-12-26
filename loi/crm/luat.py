@@ -37,6 +37,10 @@ class Luat:
     def don_ngoai(self, db, oid, n, page):
         """Đơn oid vừa được ghi theo nơi bán khác. n = đơn gọn (crm/nguon/pancake.py doc_don), page = tên Page. Để dự án chép thêm vào bảng riêng."""
 
+    def ten_camp(self, db, ds_ma):
+        """{mã quảng cáo: tên chiến dịch} theo dữ liệu quảng cáo riêng của dự án."""
+        return {}
+
     def sau_don(self, db, cid):
         """Sau mọi thay đổi đơn hàng của một khách."""
 

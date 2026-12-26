@@ -36,6 +36,8 @@ def xoa(x):
     db, so = x.db, _co(x.db)['so']
     kh, nv = '(SELECT id FROM customers WHERE mau=1)', '(SELECT id FROM users WHERE mau=1)'
     db.execute(f'DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
+    for bang in ('don_xl', 'don_goi'):  # số đơn mẫu sẽ được dùng lại cho đơn thật
+        db.execute(f'DELETE FROM {bang} WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
     for bang in ('activities', 'tasks', 'orders', 'incidents', 'xin_giam'):
         db.execute(f'DELETE FROM {bang} WHERE customer_id IN {kh}')
     db.execute(f'DELETE FROM nhat_ky WHERE customer_id IN {kh}')
