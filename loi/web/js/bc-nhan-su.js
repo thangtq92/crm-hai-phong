@@ -53,15 +53,20 @@
   function veDoi(than, d, st) {
     const co = d.ds.filter(coSo), chuaCo = d.ds.filter(n => !coBang(n)), doi = d.doi, cu = d.doi_truoc;
     if (!d.ds.length && !d.chua_ro.doanh_thu) { ve(than, trong('Chưa có nhân viên bán hàng', 'Thêm nhân viên trong Cài đặt rồi chia khách để có số.')); return; }
+    /* Đọc nhanh cả đội */
+    const dau1 = [...co].sort((a, b) => b.doanh_thu - a.doanh_thu)[0], treNhat = [...d.ds].sort((a, b) => b.qua_han - a.qua_han)[0], tongTre = d.ds.reduce((t, n) => t + (n.qua_han || 0), 0), lechHen = doi.dung != null && cu.dung != null ? Math.round(doi.dung - cu.dung) : 0;
+    const ket = BD.ket([dau1?.doanh_thu && co.length > 1 ? { muc: 'tot', chu: `${tenGon(dau1.name)} dẫn đầu doanh thu`, phu: `${BD.tienGon(dau1.doanh_thu)}, ${fmt.pt(dau1.doanh_thu, d.tong.doanh_thu)} của cả đội`, nut: { nguoi: dau1.id } } : null,
+      tongTre ? { muc: 'xau', chu: `Nhân viên còn ${fmt.so(tongTre)} việc quá hạn`, phu: `Nhiều nhất: ${tenGon(treNhat.name)}, ${fmt.so(treNhat.qua_han)} việc`, nut: { nguoi: treNhat.id } } : null,
+      Math.abs(lechHen) >= 5 ? { muc: lechHen > 0 ? 'tot' : 'y', chu: `Làm đúng hẹn ${lechHen > 0 ? 'tăng' : 'giảm'} ${Math.abs(lechHen)} điểm`, phu: `Kỳ này ${nhin('dung', doi.dung)}, kỳ trước ${nhin('dung', cu.dung)}` } : null]);
     ve(than, html`${co.length || d.chua_ro.doanh_thu ? '' : st.rong('nhân viên nào có số')}<div class="dai-so">
         ${oSo({ ten: 'Doanh thu cả đội', so: fmt.tien(d.tong.doanh_thu), chinh: true, doi: doiKy(d.tong.doanh_thu, d.tong_truoc.doanh_thu), phu: `${fmt.so(d.tong.so_don)} đơn, ${d.so_nguoi} người bán`, giai: `${CS.doanh_thu.giai}. Gồm cả đơn chưa rõ người bán: ${fmt.tien(d.chua_ro.doanh_thu)}` })}
         ${['ty_le', 'lh_ngay', 'dung', 'diem'].map(k => oCs(k, doi, cu, k === 'lh_ngay' ? { ten: 'Liên hệ mỗi người, ngày' } : {}))}</div>
-      <div class="o-luoi">
-        <section class="khoi r8"><div class="khoi-dau"><h2>Xếp hạng</h2><div class="tab" role="group" aria-label="Xếp theo">${HANG.map((k, i) => html`<button type="button" data-hang="${k}" title="${CS[k].giai}" aria-pressed="${String(!i)}">${k === 'dt_khach' ? 'Mỗi khách' : CS[k].ten}</button>`)}</div></div><div data-ve-hang></div></section>
-        <section class="khoi r4"><h2>Cần để ý</h2>${canDeY(d)}</section>
-        <section class="khoi r12"><div class="khoi-dau"><h2>Chi tiết từng người</h2><div class="tab" role="group" aria-label="Nhóm số">${Object.entries(NHOM).map(([k, [t]], i) => html`<button type="button" data-nhom="${k}" aria-pressed="${String(!i)}">${t}</button>`)}</div></div><div data-ve-bang></div>${chuaCo.length ? html`<p class="mo nho-chu bc-nhan-su-chua">Chưa có số trong kỳ: ${chuaCo.slice(0, 10).map(n => tenGon(n.name)).join(', ')}${chuaCo.length > 10 ? ` và ${chuaCo.length - 10} người nữa` : ''}</p>` : ''}</section>
-        <section class="khoi r6"><h2>Liên hệ mỗi ngày</h2>${nhip(d.nhip)}</section>
-        <section class="khoi r6"><div class="khoi-dau"><h2>Doanh thu 6 tháng</h2>${d.thang.nguoi.length > 1 ? BD.chuGiai(d.thang.nguoi.map(n => (n.id ? { ten: tenGon(n.name) } : { ten: n.name, mau: BD.XAM }))) : ''}</div><div data-ve-thang></div></section></div>`);
+      ${ket}<div class="o-luoi">
+        <section class="khoi r8"><div class="khoi-dau">${BD.tieu('Xếp hạng')}<div class="tab" role="group" aria-label="Xếp theo">${HANG.map((k, i) => html`<button type="button" data-hang="${k}" title="${CS[k].giai}" aria-pressed="${String(!i)}">${k === 'dt_khach' ? 'Mỗi khách' : CS[k].ten}</button>`)}</div></div><div data-ve-hang></div></section>
+        <section class="khoi r4">${BD.tieu('Cần để ý')}${canDeY(d)}</section>
+        <section class="khoi r12"><div class="khoi-dau">${BD.tieu('Chi tiết từng người')}<div class="tab" role="group" aria-label="Nhóm số">${Object.entries(NHOM).map(([k, [t]], i) => html`<button type="button" data-nhom="${k}" aria-pressed="${String(!i)}">${t}</button>`)}</div></div><div data-ve-bang></div>${chuaCo.length ? html`<p class="mo nho-chu bc-nhan-su-chua">Chưa có số trong kỳ: ${chuaCo.slice(0, 10).map(n => tenGon(n.name)).join(', ')}${chuaCo.length > 10 ? ` và ${chuaCo.length - 10} người nữa` : ''}</p>` : ''}</section>
+        <section class="khoi r6">${BD.tieu('Liên hệ mỗi ngày')}${nhip(d.nhip)}</section>
+        <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Doanh thu 6 tháng')}${d.thang.nguoi.length > 1 ? BD.chuGiai(d.thang.nguoi.map(n => (n.id ? { ten: tenGon(n.name) } : { ten: n.name, mau: BD.XAM }))) : ''}</div><div data-ve-thang></div></section></div>`);
 
     const hang = k => {
       /* Người còn ít số xếp cuối, không đánh số hạng */
@@ -86,7 +91,7 @@
       if (nhom === 'ban' && coChua) ds.push({ id: 0, chua: 1, name: 'Chưa rõ người bán', ...d.chua_ro });
       App.chiaTrang(lamMoiO($('[data-ve-bang]', than)), ds, tr => html`<div class="bang the bc-nhan-su-bang"><table><thead><tr><th>Nhân viên</th>${cot.map(k => html`<th class="phai-chu" aria-sort="${xep === k ? (xuoi ? 'ascending' : 'descending') : 'none'}"><button type="button" data-xep="${k}" title="${CS[k].giai}">${CS[k].ten}</button></th>`)}</tr></thead>
         <tbody>${tr.map(n => n.chua ? html`<tr><td class="dau-the" title="Đơn không ghi người bán, hoặc người bán ở nơi khác chưa nối với tài khoản CRM"><b class="mo">${n.name}</b></td>${cot.map(k => html`<td class="phai-chu so" data-nhan="${CS[k].ten}">${nhin(k, n[k])}</td>`)}</tr>` : html`<tr data-id="${n.id}" data-nguoi="${n.id}"><td class="dau-the"><button type="button" class="co-dd">${ddNV(n.id)}<b class="cat">${tenGon(n.name)}</b></button></td>
-          ${cot.map(k => html`<td class="phai-chu so ${k === 'qua_han' && n[k] ? 'qua-han' : ''}" data-nhan="${CS[k].ten}">${it(k, n) ? html`<span class="mo" title="${giaiIt(k, n)}">${nhin(k, n[k])}<small>ít ${CS[k].mau[2]}</small></span>` : nhin(k, n[k])}</td>`)}</tr>`)}</tbody></table></div>`);
+          ${cot.map(k => html`<td class="phai-chu so ${k === 'qua_han' && n[k] ? 'qua-han' : ''}" data-nhan="${CS[k].ten}">${k === xep && !it(k, n) && n[k] && CS[k].dang !== 'le' ? BD.oVach(nhin(k, n[k]), n[k], CS[k].dang === 'pt' ? 100 : Math.max(...ds.map(x => x[k] || 0))) : it(k, n) ? html`<span class="mo" title="${giaiIt(k, n)}">${nhin(k, n[k])}<small>ít ${CS[k].mau[2]}</small></span>` : nhin(k, n[k])}</td>`)}</tr>`)}${co.length > 1 ? html`<tr class="dong-tong"><td class="dau-the">Trung bình đội</td>${cot.map(k => html`<td class="phai-chu so" data-nhan="${CS[k].ten}">${CS[k].dang === 'so' ? le1(doi[k]) : nhin(k, doi[k])}</td>`)}</tr>` : ''}</tbody></table></div>`);
     };
     if (coChua || d.ds.some(coBang)) bang(); else ve($('[data-ve-bang]', than), html`<p class="mo">Kỳ này chưa ai có số.</p>`);
     on(than, 'click', '[data-nhom]', b => { bam(than, '[data-nhom]', b); nhom = b.dataset.nhom; xep = { ban: 'doanh_thu', cham: 'qua_han', chat: 'diem' }[nhom]; xuoi = false; bang(); });
@@ -140,10 +145,10 @@
         ${oCs('dung', nay, truoc, { phu: nay.qua_han ? html`<span class="qua-han">${fmt.so(nay.qua_han)} quá hạn</span>` : '' })}
         ${oCs('diem', nay, truoc, { phu: nay.so_phieu ? `${fmt.so(nay.so_phieu)} phiếu` : 'Chưa có phiếu' })}</div>
       <div class="o-luoi">
-        <section class="khoi r7"><div class="khoi-dau"><h2>6 tháng gần nhất</h2><div class="tab" role="group" aria-label="Xem số">${Object.entries(XU).map(([k, [t]], i) => html`<button type="button" data-xu="${k}" aria-pressed="${String(!i)}">${t}</button>`)}</div></div><div data-ve-xu></div></section>
+        <section class="khoi r7"><div class="khoi-dau">${BD.tieu('6 tháng gần nhất')}<div class="tab" role="group" aria-label="Xem số">${Object.entries(XU).map(([k, [t]], i) => html`<button type="button" data-xu="${k}" aria-pressed="${String(!i)}">${t}</button>`)}</div></div><div data-ve-xu></div></section>
         <section class="khoi r5">${soVoiDoi(d)}</section>
-        <section class="khoi r7"><div class="khoi-dau"><h2>Lịch liên hệ 12 tuần</h2><small data-tom-lich></small></div><div data-ve-lich></div></section>
-        <section class="khoi r5"><div class="khoi-dau"><h2>Giảm giá đã xin</h2>${d.xin.length ? html`<small class="so">${fmt.so(d.xin.length)} lần, ${fmt.tien(nay.xin_tien)}</small>` : ''}</div><div data-ve-xin></div></section></div>`);
+        <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Lịch liên hệ 12 tuần')}<small data-tom-lich></small></div><div data-ve-lich></div></section>
+        <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Giảm giá đã xin')}${d.xin.length ? html`<small class="so">${fmt.so(d.xin.length)} lần, ${fmt.tien(nay.xin_tien)}</small>` : ''}</div><div data-ve-xin></div></section></div>`);
 
     const xu = k => {
       const [t, dang] = XU[k], coTb = d.thang.some(m => m['tb_' + k] != null);
@@ -164,9 +169,9 @@
       const lech = tb[k] ? (nay[k] - tb[k]) / tb[k] * 100 : nay[k] ? 100 : 0;
       return { k, lech: CS[k].nguoc ? -lech : lech, it: it(k, nay) };
     }).sort((a, b) => a.it - b.it || b.lech - a.lech);
-    if (!ds.length) return html`<h2>So với trung bình đội</h2><p class="mo">${!coSo(nay) ? 'Kỳ này chưa có số để so.' : kin ? 'Cần ít nhất 3 người có số trong kỳ mới hiện trung bình đội, để không lộ số của ai.' : 'Kỳ này chưa có số để so.'}</p>`;
+    if (!ds.length) return html`${BD.tieu('So với trung bình đội')}<p class="mo">${!coSo(nay) ? 'Kỳ này chưa có số để so.' : kin ? 'Cần ít nhất 3 người có số trong kỳ mới hiện trung bình đội, để không lộ số của ai.' : 'Kỳ này chưa có số để so.'}</p>`;
     const chac = ds.filter(x => !x.it), manh = chac.filter(x => x.lech >= 10 && x.k !== 'qua_han').slice(0, 2), yeu = chac.filter(x => x.lech <= -10).slice(-2).reverse(), the = (t, l, a) => a.length ? html`<div><span>${t}</span>${a.map(x => html`<span class="tt ${l}">${x.k === 'qua_han' ? 'Việc quá hạn' : CS[x.k].ten}</span>`)}</div>` : '';
-    return html`<h2>So với trung bình đội</h2><div class="bc-nhan-su-mk">${the('Mạnh', 'tot', manh)}${the('Cần cải thiện', 'chu-y', yeu)}${!manh.length && !yeu.length ? html`<span class="mo">Ngang trung bình đội ở mọi mặt</span>` : ''}</div>
+    return html`${BD.tieu('So với trung bình đội')}<div class="bc-nhan-su-mk">${the('Mạnh', 'tot', manh)}${the('Cần cải thiện', 'chu-y', yeu)}${!manh.length && !yeu.length ? html`<span class="mo">Ngang trung bình đội ở mọi mặt</span>` : ''}</div>
       <ul class="bc-nhan-su-so">${ds.map(x => html`<li class="${x.it ? 'it' : ''}" title="${CS[x.k].giai}${x.it ? '. ' + giaiIt(x.k, nay) : ''}"><span class="ten">${CS[x.k].ten}${x.it ? html` <small>ít ${CS[x.k].mau[2]}</small>` : ''}</span>
         <span class="lech" aria-hidden="true"><i class="${x.lech < 0 ? 'kem' : 'hon'}" style="width:${(Math.min(60, Math.abs(x.lech)) / 60 * 50).toFixed(1)}%"></i></span>
         <b class="so">${nhin(x.k, nay[x.k])}</b><small class="so">đội ${CS[x.k].dang === 'tien' ? BD.tienGon(tb[x.k]) : CS[x.k].dang === 'so' ? le1(tb[x.k]) : nhin(x.k, tb[x.k])}</small></li>`)}</ul>`;
