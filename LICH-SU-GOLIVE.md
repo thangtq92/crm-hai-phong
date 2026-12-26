@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.39 (đang chạy)** | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
+| **3.40 (đang chạy)** | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
+| 3.39 | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
 | 3.38 | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
 | 3.37 | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
 | 3.36 | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
@@ -67,6 +68,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.40, 27/12/2026 01:02
+
+**Cập nhật**
+- Msmile có màn Tin nhắn khách, bố cục theo Pancake: cột lọc bên trái, danh sách, khung chat, bảng thẻ màu, cột Thông tin và Tạo đơn.
+- Lọc như Pancake: khách tiềm năng, người phụ trách, bình luận, tin nhắn, chưa đọc, có số, chưa có số, chưa trả lời, khoảng ngày, quảng cáo, thẻ. Cộng dồn được nhiều bộ lọc.
+- Trả lời khách bằng chữ, ảnh, tin mẫu; gắn thẻ, ghi chú, để lại chưa đọc. Quản lý tắt được phần này trong Cài đặt. CRM không tự nhắn khách.
+- AI đọc hội thoại, tóm tắt khách muốn gì, soạn sẵn đơn chờ sale bấm Lên đơn, gợi ý câu trả lời.
+- Báo sale khi khách để lại số, muốn chốt, hoặc chờ lâu: số đỏ ở menu, lời báo ở mọi màn, báo ra máy nếu bật.
+- Tất cả đang tắt. Quản lý tự dán khóa Pancake, khóa Claude ở nút Cài đặt của màn thì mới chạy.
+
+**Đã sửa lỗi**
+- Trong lúc làm: nút Lên đơn ở khung chat bấm không mở, ảnh khách trên đầu khung không tải.
+
+**Lỗi phát hiện, chưa sửa**
+- Lời báo khách tiềm năng chưa vào chuông thông báo chung, chỉ hiện trong CRM Msmile.
+
+**Nguy cơ còn lại**
+- Mới thử với Pancake, Claude giả lập. Lần đầu nối khóa thật cần đối chiếu: danh sách Page, đường Mở ở Pancake, gửi tin, gắn thẻ.
+- Bật AI thì nội dung chat gửi sang Anthropic. CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt.
+- Facebook chỉ cho nhắn tư vấn trong 7 ngày từ tin cuối của khách.
+- Bản quay lại: `/root/truoc-g5ae875ac.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.39, 27/12/2026 00:48
 

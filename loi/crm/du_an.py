@@ -29,9 +29,9 @@ MAC_DINH = {
                  '45': 'Duy trì, hỏi mua bổ sung', '90': 'Chăm sóc khách trung thành'},
     'cai_dat': {}, 'tat_man': [], 'quyen': [], 'vai_tro': {}, 'api': [], 'js': [], 'css': [],
     'js_sau': {},  # {tên gói: [tệp trong js]}: chỉ tải khi mở màn của gói (giao_dien.py)
-    'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối
+    'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối. Thêm "chat": {} để có màn Tin nhắn khách
 }
-KET_NOI = {'pancake'}
+KET_NOI = {'pancake', 'chat'}  # chat: hội thoại Pancake (crm/nguon/pk_chat.py), đi kèm pancake
 
 
 def _chuoi(v, dai):

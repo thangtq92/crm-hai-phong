@@ -72,7 +72,7 @@ def _doc(p):
         import html as h
         import json
         d = du_an.D
-        noi = [''.join(m.format(t) for t in ('ket-noi', 'pos-kho', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'di-don')) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
+        noi = [''.join(m.format(t) for t in ('ket-noi', 'pos-kho', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'di-don', *(['chat'] if 'chat' in d['ket_noi'] else []))) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
         chu = chu.replace('<!--du-an:css-->', noi[0] + ''.join(f'<link rel="stylesheet" href="/da/css/{t}">\n' for t in d['css']))
         chu = chu.replace('<!--du-an:js-->', noi[1] + ''.join(f'<script src="/da/js/{t}"></script>\n' for t in d['js']))
         chu = chu.replace('{{ten}}', h.escape(d['ten'])).replace('{{goc}}', GOC).replace('{{ma}}', d['ma'])

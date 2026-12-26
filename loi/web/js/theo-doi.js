@@ -26,6 +26,6 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { const k = man; if (k && Date.now() - dong < NGHI && Date.now() - moc < 15000) o(k)[2] += Date.now() - moc; moc = Date.now(); gui(); } else moc = dong = Date.now(); });
   addEventListener('pagehide', () => { if (!document.hidden) do_(); gui(); });
   /* Mỗi lần lưu thành công. Lượt phần mềm tự gửi và lượt chỉ xem trước, tính thử thì bỏ */
-  const TU_GUI = /^\/(tt\/)?api\/(nhip|tuy[_-]chon|dung|su-co|cong|vao|ra|login|logout)\b|\/(xem|kiem|phi|mau|anh_mau|cay|cache|lay_ngay|lay_lai|dong_bo)$/, cu = api._goi;
+  const TU_GUI = /^\/(tt\/)?api\/(nhip|tuy[_-]chon|dung|su-co|cong|vao|ra|login|logout)\b|\/chat\/(doc|da_xem|tai)$|\/(xem|kiem|phi|mau|anh_mau|cay|cache|lay_ngay|lay_lai|dong_bo)$/, cu = api._goi;
   api._goi = function (path, opt) { const kq = cu.apply(this, arguments); if (opt?.method === 'POST' && !TU_GUI.test(path)) kq.then(() => { if (App.hien) o(App.hien)[3]++; }, () => { }); return kq; };
 })();

@@ -82,6 +82,20 @@ def _sinh(db, oid):
     return bool(_day() and db.execute('SELECT 1 FROM pos_day WHERE order_id=? AND sinh=1', (oid,)).fetchone())
 
 
+def noi_chat(x, hid, oid):
+    """Đơn lên từ một hội thoại Pancake: ghi lại để hội thoại hết nằm trong danh sách cần làm, và để đơn sang nơi bán vẫn mang đúng Page, quảng cáo."""
+    if hid and 'chat' in du_an.D['ket_noi'] and x.co('tin-nhan'):
+        from . import pk_chat
+        pk_chat.noi_don(x, str(hid)[:120], oid)
+
+
+def goc_chat(db, oid):
+    if 'chat' not in du_an.D['ket_noi']:
+        return {}
+    from . import pk_chat
+    return pk_chat.goc_don(db, oid)
+
+
 def thuoc_pos(db, o):
     return o['nguon'] in TEN or _sinh(db, o['id'])
 

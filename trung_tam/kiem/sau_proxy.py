@@ -26,7 +26,7 @@ def thu(proxy):
         try:
             for _ in range(150):
                 try: goi('GET', '/tt/api/toi'); break
-                except OSError: time.sleep(.1)
+                except (OSError, http.client.HTTPException): time.sleep(.1)  # máy chủ chưa mở mà cổng nằm trong dải cổng tạm thì có lúc máy tự nối vào chính nó
             ngoai = dict(X_Forwarded_For='203.0.113.9', X_Forwarded_Proto='https')
             mk, cai = secrets.token_urlsafe(16), None
             cai = {'ten': 'Chủ thử', 'ten_dang_nhap': 'chuthu', 'mat_khau': mk}

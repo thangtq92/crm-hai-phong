@@ -98,9 +98,9 @@ App.mo = async () => {
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
   /* Bốn nút ở thanh dưới điện thoại: người gọi khách có Trợ lý cuộc gọi, quản lý có Dashboard; thiếu thì lấy thêm màn quảng cáo */
   const goiKhach = App.co('ghi') && !App.co('xem_het') && ds.includes('viec');
-  const duoi = [...new Set([...(goiKhach ? ['viec', 'tro-ly', 'khach', 'don'] : ['viec', 'khach', 'dashboard', 'don', 'tro-ly', 'bao-cao', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
-  const dem = m => m === 'viec' || m === 'cham-diem' ? html`<em data-dem="${m}"></em>` : '';
-  const TEN_NGAN = { viec: 'Việc', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Dashboard', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
+  const duoi = [...new Set([...(goiKhach ? ['viec', 'tin-nhan', 'tro-ly', 'khach', 'don'] : ['viec', 'khach', 'dashboard', 'don', 'tro-ly', 'bao-cao', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
+  const dem = m => ['viec', 'cham-diem', 'tin-nhan'].includes(m) ? html`<em data-dem="${m}"></em>` : '';
+  const TEN_NGAN = { viec: 'Việc', 'tin-nhan': 'Tin nhắn', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Dashboard', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten, nhomDong = new Set((nho.lay('nhom-dong') || '').split('|').filter(Boolean));
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = App.co('ghi');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
@@ -167,7 +167,7 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.();
+  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.(); App.hoiChat?.();
 };
 
 App._ve = async giuCuon => {
