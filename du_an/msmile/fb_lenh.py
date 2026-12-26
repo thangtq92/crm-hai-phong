@@ -540,6 +540,11 @@ def _bai_ten(goi, nhom, ten, bo):
 
 
 def _tao_bai(goi, ts, b, k, nhom, ten, tt, bo):
+    goc = b['mau_bai'][k]['mau'].get('chep')
+    if goc:  # mọi cách dựng mẫu đều bị từ chối: để Facebook tự sao chép bài gốc
+        duoi = re.search(r' CRM\d+$', ten)[0] if k == ':goc' else ''
+        doi = dict(rename_strategy='ONLY_TOP_LEVEL_RENAME', rename_suffix=duoi) if duoi else KHONG_DOI_TEN
+        return _chep(goi, f'/{goc}/copies', 'copied_ad_id', lambda: _sao_cua(goi, f'/{nhom}/ads', 'source_ad_id', goc, (goc, *bo), duoi), b['tiep'], adset_id=nhom, status_option=tt, rename_options=doi)
     return _chep(goi, f"/act_{ts['tk_id']}/ads", 'id', lambda: _bai_ten(goi, nhom, ten, bo), b['tiep'], name=ten, adset_id=nhom, creative=b['mau_bai'][k]['mau'], status=tt)
 
 
@@ -557,25 +562,49 @@ def _thu(goi, ts, nhom, ten, mau):
             _cho(NGHI if e.loai == 'cho_30' else 8)
 
 
+def _chon_mau(goi, ts, b, nhom, ten, ds):
+    """Thử lần lượt các cách dựng mẫu, trả (cách Facebook nhận, None) hoặc (None, lỗi đầu tiên). Ghi lại từng cách bị từ chối để lần sau khỏi đoán."""
+    dau = None
+    for mau in ds:
+        loi = _thu(goi, ts, nhom, ten, mau)
+        if not loi:
+            return mau, None
+        b.setdefault('da_thu', []).append(dict(bai=ten[:80], mau='+'.join(mau), loi=loi.msg[:300]))
+        del b['da_thu'][:-12]
+        dau = dau or loi
+        if loi.loai != 'khac':  # thiếu quyền, sai Page: đổi cách dựng mẫu cũng không qua
+            return None, loi
+    return None, dau
+
+
+def _mau_bai_viet(goi, nhom, bv, nho):
+    """Các cách chạy một bài viết có sẵn trong nhóm. Nhóm nhận tin nhắn thì bài phải mang theo nút nhắn tin, thiếu là Facebook báo mẫu không hợp mục tiêu."""
+    if nhom not in nho:
+        nho[nhom] = fb.nut_nhan(str(goi.get('/' + nhom, fields='id,destination_type').get('destination_type') or ''))
+    return ([dict(object_story_id=bv, call_to_action=nho[nhom])] if nho[nhom] else []) + [dict(object_story_id=bv)]
+
+
 def _kiem_truoc(goi, r, ts, b, luu):
     """Chọn mẫu quảng cáo cho từng bài và nhờ Facebook kiểm hết trước khi tạo thứ đầu tiên."""
     cho = [(':goc', ts['dich'], r['doi_tuong'])] if r['cap'] == 'bai' else [(f'{_khoa(g)}:{a}', g['id'], a) for g in ts['nhom'] for a in g['bai']]
-    da = b.setdefault('mau_bai', {})
+    da, nho = b.setdefault('mau_bai', {}), {}
     for k, nhom, a in cho:
         if k in da or k in b['bai'] or (r['cap'] == 'bai' and b.get('goc')):
             continue
         d = goi.get('/' + a, fields='id,name,creative{id,object_story_id,effective_object_story_id}')
         m = d.get('creative') if isinstance(d.get('creative'), dict) else {}
         ten, bv = str(d.get('name') or a), str(m.get('object_story_id') or m.get('effective_object_story_id') or '')
-        mau = {'creative_id': str(m['id'])} if m.get('id') else {'object_story_id': bv}
         b['trang'] = bv.split('_')[0]
         if not (m.get('id') or bv):
             raise _Dung(f'Không đọc được mẫu quảng cáo của bài {ten}')
-        loi = _thu(goi, ts, nhom, ten, mau)
-        if loi and loi.loai == 'khac' and bv and 'creative_id' in mau:  # mẫu cũ có thứ Facebook đã bỏ, như gói cải tiến cũ: dựng mẫu mới từ chính bài viết đó
-            if not _thu(goi, ts, nhom, ten, {'object_story_id': bv}):
-                mau, loi = {'object_story_id': bv}, None
-        if loi:
+        mau, loi = _chon_mau(goi, ts, b, nhom, ten, [{'creative_id': str(m['id'])}] if m.get('id') else [])
+        if not mau and bv and (not loi or loi.loai == 'khac'):
+            mau, loi2 = _chon_mau(goi, ts, b, nhom, ten, _mau_bai_viet(goi, nhom, bv, nho))
+            loi = loi2 if loi2 and loi2.loai != 'khac' else loi or loi2
+        if not mau and loi.loai == 'khac':
+            mau = dict(chep=a)
+        if not mau:
+            luu()
             raise _Dung(f'Bài {ten}: {_vi_sao(goi, loi, bv.split("_")[0])}')
         da[k] = dict(ten=ten, mau=mau)
         luu()
@@ -583,9 +612,9 @@ def _kiem_truoc(goi, r, ts, b, luu):
         k = 'bv:' + g['id']
         if k in da or k in b['bai']:
             continue
-        mau = {'object_story_id': ts['bai_viet']}
-        loi = _thu(goi, ts, g['id'], ts['ten'], mau)
-        if loi:
+        mau, loi = _chon_mau(goi, ts, b, g['id'], ts['ten'], _mau_bai_viet(goi, g['id'], ts['bai_viet'], nho))
+        if not mau:
+            luu()
             raise _Dung('Bài viết trên Page: ' + _vi_sao(goi, loi, ts['bai_viet'].split('_')[0]))
         da[k] = dict(ten='', mau=mau)
         luu()

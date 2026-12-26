@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.32 (đang chạy)** | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
+| **3.33 (đang chạy)** | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
+| 3.32 | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
 | 3.31 | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
 | 3.30 | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
 | 3.29 | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
@@ -60,6 +61,23 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.33, 26/12/2026 18:49
+
+**Cập nhật**
+- Nhân bản quảng cáo tin nhắn dùng bài viết có sẵn: CRM gửi kèm đúng nút nhắn tin theo nơi nhận tin của nhóm (Messenger, WhatsApp, Instagram).
+- Mọi cách dựng mẫu đều bị từ chối thì chuyển sang lệnh sao chép bài của Facebook, bản mới vẫn để tắt.
+- Lỗi Facebook hiện kèm mã, việc nhân bản ghi lại từng cách đã thử.
+
+**Đã sửa lỗi**
+- Nhân bản camp tin nhắn báo "Invalid creative for objective".
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mới thử với Facebook giả. Nếu lệnh sao chép cuối cùng cũng bị từ chối thì có thể còn một camp rỗng đang tắt, bấm Làm tiếp là chạy nốt trên chính camp đó.
+- Bản quay lại: `/root/truoc-gb357c078.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.32, 26/12/2026 18:15
 
