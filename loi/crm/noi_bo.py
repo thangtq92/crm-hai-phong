@@ -149,6 +149,16 @@ def xoa_nho(db, b, q):
     return {}
 
 
-DUONG = {('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+def tu_sua(db, b, q):
+    """Trung tâm hỏi một cảnh báo đã hết chưa. Phần nào tự xử lý được thì khai ở core.TU_SUA: {đầu câu cảnh báo: hàm(db, lúc gặp)} -> (xong | doi, lý do)."""
+    noi = chuoi(b.get('noi'), 400)
+    ham = next((f for k, f in core.TU_SUA.items() if noi.startswith(k)), None)
+    if not ham:
+        return {'kq': ''}
+    kq, ly = ham(db, chuoi(b.get('cuoi'), 19))
+    return {'kq': kq, 'ly': ly}
+
+
+DUONG = {('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh}

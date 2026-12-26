@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 
-from . import nen
+from . import du_an, nen
 from .nen import Loi, bay_gio, chuoi, hom_nay, lui_ngay, route, so_nguyen
 
 _s = importlib.util.spec_from_file_location('su_co_chung', os.path.join(nen.LOI, 'su_co.py'))
@@ -51,6 +51,11 @@ def mo():
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
     c.executescript(SCHEMA)
+    if 'cho' not in {r['name'] for r in c.execute('PRAGMA table_info(su_co)')}:  # sổ tạo từ bản trước
+        try:
+            c.execute("ALTER TABLE su_co ADD COLUMN cho TEXT NOT NULL DEFAULT ''")
+        except sqlite3.OperationalError:  # luồng khác vừa thêm
+            pass
     return c
 
 
@@ -199,9 +204,9 @@ def ds_loi(c, tt='mo', ma='', tu=''):
         dk, a = dk + ' AND s.cuoi>=?', [*a, tu]
     kq = []
     for r in c.execute(f"""SELECT s.*, (SELECT COUNT(*) FROM su_co_nguoi n WHERE n.su_co_id=s.id) nguoi, (SELECT COALESCE(SUM(lan),0) FROM su_co_ngay n WHERE n.su_co_id=s.id AND n.ngay=?) nay
-            FROM su_co s WHERE {dk} ORDER BY s.tt='tai_phat' DESC, s.muc='loi' DESC, s.cuoi DESC LIMIT 500""", (hom_nay(), *a)):
+            FROM su_co s WHERE {dk} ORDER BY s.tt='tai_phat' DESC, s.cho<>'' DESC, s.muc='loi' DESC, s.cuoi DESC LIMIT 500""", (hom_nay(), *a)):
         d = dict(r)
-        kq.append({**{k: d[k] for k in ('id', 'ma', 'nguon', 'muc', 'loai', 'noi', 'loi', 'dau_tien', 'cuoi', 'lan', 'nay', 'nguoi', 'ban', 'tt', 'sua_ban', 'sua_luc', 'ghi')}, 'ten_tt': TT[d['tt']], 'dau': json.loads(d['dau']), 'kem': json.loads(d['kem'])})
+        kq.append({**{k: d[k] for k in ('id', 'ma', 'nguon', 'muc', 'loai', 'noi', 'loi', 'dau_tien', 'cuoi', 'lan', 'nay', 'nguoi', 'ban', 'tt', 'sua_ban', 'sua_luc', 'ghi', 'cho')}, 'ten_tt': 'Chờ sửa mã' if d['cho'] and d['tt'] in ('moi', 'tai_phat') else TT[d['tt']], 'dau': json.loads(d['dau']), 'kem': json.loads(d['kem'])})
     return kq
 
 
@@ -224,7 +229,7 @@ def danh_dau(c, i, tt, ban='', ghi_chu=''):
     r = c.execute('SELECT kem FROM su_co WHERE id=?', (i,)).fetchone()
     if not r:
         raise Loi('Không thấy lỗi này', 404)
-    c.execute('UPDATE su_co SET tt=?, sua_luc=?, sua_ban=?, sua_goi=?, ghi=? WHERE id=?', (tt, bay_gio() if tt == 'da_sua' else '', ban[:20], json.loads(r['kem']).get('goi', '') if tt == 'da_sua' else '', ghi_chu[:500], i))
+    c.execute("UPDATE su_co SET tt=?, sua_luc=?, sua_ban=?, sua_goi=?, ghi=?, cho='' WHERE id=?", (tt, bay_gio() if tt == 'da_sua' else '', ban[:20], json.loads(r['kem']).get('goi', '') if tt == 'da_sua' else '', ghi_chu[:500], i))
 
 
 @route('POST', '/tt/api/so-loi/danh-dau', vai=('chu',))
@@ -237,6 +242,90 @@ def dat(x):
         danh_dau(c, so_nguyen(x.body.get('id')), tt, chuoi(x.body.get('ban'), 20), chuoi(x.body.get('ghi'), 500))
     finally:
         c.close()
+
+
+# ---------- Tự sửa ----------
+MANG = {'TimeoutError', 'NetworkError', 'Chậm', 'Mất nối dự án', 'Không tải được tệp'}
+_MANG = re.compile(r'Failed to fetch|Load failed|NetworkError|network connection|timed out', re.I)
+_THIEU = re.compile(r"(?:Can't find variable: |^)([A-Za-z_$][\w$]*)(?: is not defined)?$")
+VUA, NHIEU = 300, 5  # giây: vừa gặp thì chờ thêm; chậm từ ngần này lần thì không còn là chuyện mạng
+
+
+def _co_trong_ma(ma, ten):
+    """Mã đang chạy có khai báo tên này ở ngoài cùng không."""
+    mau = re.compile(rf'^(?:const|let|var|function|class) (?:.*, )?{re.escape(ten)}\b', re.M)
+    for goc in (os.path.join(nen.LOI, 'web', 'js'), os.path.join(nen.GOC, 'trung_tam', 'web', 'js'), os.path.join(nen.GOC, 'du_an', ma, 'web', 'js')):
+        for e in os.scandir(goc) if os.path.isdir(goc) else ():
+            if e.name.endswith('.js'):
+                with open(e.path, encoding='utf-8') as f:
+                    if mau.search(f.read()):
+                        return True
+    return False
+
+
+def _khoe(ma):
+    """Câu lý do nếu dự án đang trả lời chậm hoặc không trả lời, '' là khỏe."""
+    if ma == 'trung-tam':
+        return ''  # đang trả lời chính yêu cầu này
+    for _ in range(3):
+        bd = time.monotonic()
+        try:
+            du_an.goi(ma, 'GET', '/noi-bo/song', cho=3)
+        except Loi as e:
+            return e.msg
+        if time.monotonic() - bd > 1:
+            return 'Dự án đang trả lời chậm'
+    return ''
+
+
+def _xet(s, khoe):
+    """(xong | doi | cho, lý do). Chỉ nói xong khi vừa kiểm được; không chắc thì chuyển cho người sửa mã."""
+    gio = f"{s['cuoi'][11:16]} {s['cuoi'][8:10]}/{s['cuoi'][5:7]}"
+    if s['muc'] == 'canh-bao':
+        try:
+            r = du_an.goi(s['ma'], 'POST', '/noi-bo/tu-sua', {'noi': s['noi'], 'cuoi': s['cuoi']}, cho=5) if s['ma'] != 'trung-tam' else {}
+        except Loi as e:
+            if e.code in (503, 504):
+                return 'doi', e.msg
+            r = {}
+        if r.get('kq') in ('xong', 'doi'):
+            return r['kq'], chuoi(r.get('ly'), 300)
+        return 'cho', 'Cảnh báo này cần xem lại trong mã'
+    if s['tt'] == 'tai_phat':
+        return 'cho', 'Đã sửa một lần mà gặp lại nên phải tìm nguyên nhân trong mã'
+    if s['nguon'] == 'trinh-duyet' and (s['loai'] in MANG or (s['loai'] == 'TypeError' and _MANG.search(s['loi']))):
+        if s['lan'] >= NHIEU:
+            return 'cho', f"Gặp {s['lan']} lần, không còn là mạng chập chờn"
+        if s['cuoi'] > time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(time.time() - VUA)):
+            return 'doi', 'Vừa gặp trong 5 phút qua, chưa kết luận được. Lát nữa bấm lại'
+        if s['ma'] not in khoe:
+            khoe[s['ma']] = _khoe(s['ma'])
+        return ('doi', khoe[s['ma']]) if khoe[s['ma']] else ('xong', f'Mạng hoặc máy chủ chậm nhất thời. Vừa thử lại, máy chủ trả lời tốt, không gặp lại từ {gio}')
+    m = s['loai'] == 'ReferenceError' and _THIEU.search(s['loi'])
+    if m and BAN and s['ban'] != BAN and _co_trong_ma(s['ma'], m[1]):
+        return 'xong', 'Trang mở từ trước lúc cập nhật nên còn giữ phần cũ. Bản đang chạy có đủ, trang cũ sẽ tự tải lại'
+    return 'cho', 'Lỗi trong mã, máy chủ không tự viết lại được. Đã xếp lên đầu danh sách chờ sửa'
+
+
+@route('POST', '/tt/api/so-loi/tu-sua', vai=('chu',))
+def tu_sua(x):
+    """Một lỗi (id), hoặc mọi lỗi chưa sửa đang xem (lọc theo ma). Không sửa mã, chỉ thử lại và kiểm."""
+    i, ma, kq, khoe = x.body.get('id'), chuoi(x.body.get('ma'), 31), [], {}
+    i = so_nguyen(i) if i is not None else None
+    c = mo()
+    try:
+        for s in [s for s in ds_loi(c, 'mo', ma) if i is None or s['id'] == i][:100]:
+            kieu, ly = _xet(s, khoe)
+            if kieu == 'xong':
+                danh_dau(c, s['id'], 'da_sua', '', f'Tự sửa: {ly}')
+            elif kieu == 'cho':
+                c.execute("UPDATE su_co SET cho=CASE cho WHEN '' THEN ? ELSE cho END, ghi=? WHERE id=?", (bay_gio(), ly, s['id']))
+            kq.append(dict(id=s['id'], kq=kieu, ly=ly))
+        if i is not None and not kq:
+            raise Loi('Lỗi này không còn ở mục chưa sửa', 404)
+    finally:
+        c.close()
+    return {'ds': kq}
 
 
 def lenh(a):

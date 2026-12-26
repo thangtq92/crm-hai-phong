@@ -5,4 +5,8 @@
 .sl-ten small { display: block; max-width: 460px; overflow: hidden; text-overflow: ellipsis; color: var(--chu-mo); }
 .sl-nho { display: block; }
 .sl-ct { display: grid; grid-template-columns: 110px 1fr; gap: 8px 14px; margin: 0 0 18px; } .sl-ct dt { color: var(--chu-mo); } .sl-ct dd { margin: 0; overflow-wrap: anywhere; }
-.sl-vet { margin: 8px 0 18px; padding: 12px; overflow-x: auto; border-radius: var(--bo); background: var(--nen); font-size: 13px; line-height: 1.6; }
+.sl-vet { margin: 8px 0 18px; padding: 12px; overflow-x: auto; border-radius: var(--bo); background: var(--nen); font-size: 13px; line-height: 1.6; }.sl-nut { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.sl-kq + .sl-kq { margin-top: 20px; } .sl-kq h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.sl-kq > div { padding: 10px 0; border-top: 1px solid var(--vien); overflow-wrap: anywhere; } .sl-kq small { display: block; color: var(--chu-mo); } .sl-kq p { margin: 4px 0 0; }
+[data-tu-sua].dang-quay .icon { animation: quay-tai 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { [data-tu-sua].dang-quay .icon { animation: none; } }
