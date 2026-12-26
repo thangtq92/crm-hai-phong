@@ -13,7 +13,7 @@ from .api_phan_tich import nguong
 
 MOI_LAN, MOI_LUOT = 10, 30  # số camp mỗi lần hỏi cây, số việc nhân bản mỗi lượt
 KY = (3, 7, 14, 30)
-COT_CAY = f'{L.COT_CAMP},adsets.limit(50){{{L.COT_NHOM},destination_type}},ads.limit(100){{{L.COT_BAI},creative{{id,title,body,object_type,call_to_action_type,effective_object_story_id}}}}'
+COT_CAY = f'{L.COT_CAMP},adsets.limit(50){{{L.COT_NHOM}}},ads.limit(100){{{L.COT_BAI},creative{{id,title,body,object_type,call_to_action_type,effective_object_story_id}}}}'
 
 
 def _ky(x):
