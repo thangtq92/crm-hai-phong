@@ -1,9 +1,9 @@
 'use strict';
-/* Hồi quy khách hàng: khách mua lần đầu ở mỗi tháng, về sau quay lại bao nhiêu, mang về bao nhiêu tiền.
+/* Chăm lại khách hàng: khách mua lần đầu ở mỗi tháng, về sau quay lại bao nhiêu, mang về bao nhiêu tiền.
    Số do bc_hoi_quy.py tính, tệp này chỉ vẽ. Bảng nhiệt, hộp danh sách khách lấy của App.bcKhach */
 (() => {
   const B = App.bcKhach, { nhiet, it } = B;
-  const TAB = [['bang', 'Bảng hồi quy'], ['duong', 'Đường quay lại'], ['san-pham', 'Sản phẩm'], ['nhom', 'So sánh nhóm'], ['toi-ky', 'Khách tới kỳ']];
+  const TAB = [['bang', 'Bảng chăm lại'], ['duong', 'Đường quay lại'], ['san-pham', 'Sản phẩm'], ['nhom', 'So sánh nhóm'], ['toi-ky', 'Khách tới kỳ']];
   const KHUNG = [['6', '6 tháng'], ['12', '12 tháng'], ['24', '24 tháng']];
   const CHIEU = { nguon: 'Nguồn', sp: 'Sản phẩm mua đầu', tinh: 'Tỉnh', gia_tri: 'Giá trị đơn đầu', nguoi: 'Người phụ trách' };
   const NHOM = { nguon: 'Nguồn', tinh: 'Tỉnh', gia_tri: 'Giá trị đơn đầu', so_mon: 'Số món đơn đầu', nguoi: 'Người phụ trách' };
@@ -109,7 +109,7 @@
   const cachTinh = d => App.modal({ tieuDe: 'Cách tính', keo: true, rong: 'hq-cach', than: html`
     <h3>Đọc bảng thế nào</h3><p>Mỗi khách thuộc về tháng mua lần đầu, mãi không đổi. Nhìn dọc một cột là thấy nhóm khách của tháng đó về sau quay lại ra sao.</p>
     <dl><div><dt>Một lần mua</dt><dd>Đơn không hủy, không hoàn. Nhiều đơn trong một ngày tính là một lần. Có tính đơn cũ đã nạp vào.</dd></div>
-      <div><dt>Quay lại</dt><dd>Mua thêm vào một ngày khác, kể cả trong cùng tháng.</dd></div>
+      <div><dt>Quay lại</dt><dd>Mua thêm vào một ngày khác, kể cả trong cùng tháng. Tính mọi khách mua thêm, dù đã có ai gọi chăm hay chưa.</dd></div>
       <div><dt>Doanh thu quay lại</dt><dd>Tiền từ lần mua thứ hai. Phần trăm là so với tiền lần mua đầu của chính nhóm đó.</dd></div>
       <div><dt>Tiền mỗi khách</dt><dd>Doanh thu quay lại chia cho mọi khách của tháng mua đầu, kể cả người chưa quay lại.</dd></div>
       <div><dt>Cột Tất cả</dt><dd>Năm hàng đầu là tổng các tháng đang xem. Các hàng tháng bên dưới gồm cả khách mua đầu từ trước đó.</dd></div></dl>
@@ -118,14 +118,14 @@
     ${d.bat_dau ? html`<h3>Dữ liệu từ ${fmt.ngay(d.bat_dau)}</h3><p>Khách từng mua trước ngày này mà chưa nạp vào CRM sẽ bị tính là khách mới.</p>` : ''}` });
 
   App.page('hoi-quy', {
-    ten: 'Hồi quy khách hàng', icon: 'lui', quyen: ['bc_khach_hang'],
+    ten: 'Chăm lại khách hàng', icon: 'lui', quyen: ['bc_khach_hang'],
     async render(el, q) {
       const co = (ds, v, md) => ds.includes(v) ? v : md, het = App.co('xem_het');
       const st = { so_thang: co(KHUNG.map(x => x[0]), q.so_thang, '12'), chieu: co(Object.keys(CHIEU), q.chieu, ''), gt: q.gt || '', owner: het ? q.owner || '' : '',
         tab: co(TAB.map(x => x[0]), q.tab, 'bang'), kieu: co(['thang', 'tuoi'], q.kieu, 'thang'), so: co(Object.keys(SO), q.so, 'khach'), nhom: co(Object.keys(NHOM), q.nhom, 'nguon') };
       if (!st.chieu || !st.gt) st.chieu = st.gt = '';
       let d = null, luot = 0;
-      ve(el, html`<div class="dau"><div><h1>Hồi quy khách hàng</h1><p class="hq-khoang so" aria-live="polite"></p></div><button type="button" class="nut hq-nut-cach" data-cach>Cách tính</button></div>
+      ve(el, html`<div class="dau"><div><h1>Chăm lại khách hàng</h1><p class="hq-khoang so" aria-live="polite"></p></div><button type="button" class="nut hq-nut-cach" data-cach>Cách tính</button></div>
         <div class="hq-loc" data-loc></div><div class="hq-than"><div data-tren></div><div class="tab gach" role="group" aria-label="Cách xem" data-tab>${TAB.map(([k, t]) => html`<button type="button" data-tab-hq="${k}">${t}</button>`)}</div><div data-ct></div></div>`);
       const than = $('.hq-than', el), ct = $('[data-ct]', el);
 

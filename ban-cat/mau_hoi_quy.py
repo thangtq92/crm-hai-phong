@@ -1,4 +1,4 @@
-"""Dữ liệu giả lập cho báo cáo Hồi quy khách hàng của An Cung: khách, đơn, dòng đơn trải đủ nhiều tháng tới hôm nay.
+"""Dữ liệu giả lập cho báo cáo Chăm lại khách hàng của An Cung: khách, đơn, dòng đơn trải đủ nhiều tháng tới hôm nay.
 
 Chạy: python -X utf8 -B mau_hoi_quy.py <đường dẫn crm.db>
 Dùng lại: from mau_hoi_quy import tao; tao(db)

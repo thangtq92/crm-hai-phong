@@ -1,4 +1,4 @@
-"""Hồi quy khách hàng: gom khách theo tháng mua đầu, xem về sau bao nhiêu người quay lại mua, mang về bao nhiêu tiền.
+"""Chăm lại khách hàng: gom khách theo tháng mua đầu, xem về sau bao nhiêu người quay lại mua, mang về bao nhiêu tiền.
 
 Một lần mua = đơn Bán còn hiệu lực, đã lên món. Gồm cả đơn cũ (orders.cu=1) mà màn Báo cáo không tính doanh số, vì đó vẫn là lần khách mua thật;
 bỏ đi thì khách cũ thành khách mới. Nhiều đơn cùng ngày là một lần mua. Quay lại = mua vào một ngày khác, kể cả trong cùng tháng.

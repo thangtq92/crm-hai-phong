@@ -1,4 +1,4 @@
-"""Hồi quy khách hàng: ca tính tay, rồi đối chiếu cả bảng với cách đếm thẳng từng khách, danh sách khớp con số, quyền."""
+"""Chăm lại khách hàng: ca tính tay, rồi đối chiếu cả bảng với cách đếm thẳng từng khách, danh sách khớp con số, quyền."""
 import datetime as dt
 import random
 

@@ -1,4 +1,4 @@
-/* Hồi quy khách hàng (hoi-quy.js). Tiền tố lớp: hq- */
+/* Chăm lại khách hàng (hoi-quy.js). Tiền tố lớp: hq- */
 .hq-than { transition: opacity .18s; } .hq-it { align-items: center; margin-bottom: 12px; } .hq-it .icon { margin: 0; }
 /* Bộ lọc: một hàng */
 .hq-loc { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .hq-loc select { width: auto; max-width: 230px; } .hq-loc div.hq-may:not(.tab) { display: flex; gap: 8px; min-width: 0; } .hq-loc .hq-dt { display: none; } .hq-loc .nut.phu { padding: 0 8px; } .hq-loc .nut.phu .icon { width: 15px; height: 15px; }
