@@ -1,12 +1,19 @@
 """Chốt một bản để đưa lên: chép mã, chạy MỌI bộ kiểm song song, đạt hết mới đóng gói.
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
-import glob, os, re, shutil, subprocess, sys, tempfile, time
+import glob, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
 BC = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 ten = sys.argv[1]; assert ten.isalnum()
 nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
 B = os.path.join(BC, 'chot-' + ten); goi = B + '.tgz'
 assert os.path.normcase(nguon) != os.path.normcase(B) and not os.path.exists(goi), 'Tên này đã dùng, đặt tên khác'
+# Các bộ kiểm dùng cổng cố định: hai phiên kiểm cùng lúc sẽ giẫm nhau, nên tự xếp lượt. Khóa tự nhả khi chương trình dừng
+_khoa = open(os.path.join(BC, '.khoa-kiem'), 'a+'); _bd = time.time()
+while True:
+    try: _khoa.seek(0); msvcrt.locking(_khoa.fileno(), msvcrt.LK_NBLCK, 1); break
+    except OSError:
+        if time.time() - _bd > 1200: sys.exit('Chờ lượt kiểm quá 20 phút')
+        time.sleep(1)
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
 for f in ('chay.py', 'kiem_he_thong.py'): shutil.copy2(os.path.join(nguon, f), B)

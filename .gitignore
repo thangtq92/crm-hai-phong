@@ -13,6 +13,8 @@
 !/ban-cat/
 /ban-cat/*
 !/ban-cat/chot.py
+!/ban-cat/viec.py
+!/ban-cat/kiem-viec.py
 !/ban-cat/len.sh
 !/ban-cat/may-mau.py
 !/ban-cat/xem-man.py

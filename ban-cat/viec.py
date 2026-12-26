@@ -1,0 +1,141 @@
+"""Mỗi phiên một thư mục, một nhánh; xong thì tự gộp, được duyệt thì tự đẩy. Quy tắc: CACH-LAM-VIEC.md
+  python -X utf8 -B ban-cat/viec.py moi <ten>          mở thư mục AGENT/crm-viec/<ten>, nhánh viec/<ten>
+  python -X utf8 -B ban-cat/viec.py gop                (chạy trong thư mục việc) lấy bản chính mới nhất, kiểm, gộp, đẩy GitHub
+  python -X utf8 -B ban-cat/viec.py xem                bản nào đang chạy thật, đẩy bây giờ thì những gì sẽ lên
+  python -X utf8 -B ban-cat/viec.py len <ma8> --so 3.13 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn lời người dùng" [--cau-hinh f.py]
+"""
+import argparse, msvcrt, os, re, shutil, subprocess, sys, time
+GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
+MAY, KHOA_SSH = 'root@150.95.105.189', os.path.expanduser(r'~\.ssh\vps-hpg.pem')
+MA = ('chay.py', 'loi', 'trung_tam', 'du_an')  # phần thật sự lên máy chủ
+
+
+def dung(s): raise SystemExit('DỪNG: ' + s)
+
+
+def git(*a, o=None, ok=True):
+    r = subprocess.run([GIT, '-C', o or CHINH, *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if ok and r.returncode: dung(f'git {" ".join(a[:2])}: {(r.stderr or r.stdout).strip()[-700:]}')
+    return r.stdout.strip() if ok else r
+
+
+DAY = os.path.dirname(os.path.abspath(__file__)); CHINH = DAY
+CHINH = os.path.dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir')).replace('/', os.sep)  # thư mục giữ nhánh main
+BC = os.path.join(CHINH, 'ban-cat')
+
+
+class Khoa:
+    """Tự chờ, tự nhả kể cả khi chương trình chết giữa chừng."""
+    def __init__(s, ten): s.p = os.path.join(CHINH, '.git', 'khoa-' + ten)
+    def __enter__(s):
+        s.f = open(s.p, 'a+'); bd = time.time(); bao = False
+        while True:
+            try: s.f.seek(0); msvcrt.locking(s.f.fileno(), msvcrt.LK_NBLCK, 1); return s
+            except OSError:
+                if not bao: print('Phiên khác đang gộp hoặc đẩy, tự chờ tới lượt...', flush=True); bao = True
+                if time.time() - bd > 1200: dung('chờ quá 20 phút, xem phiên kia có treo không')
+                time.sleep(1)
+    def __exit__(s, *a): s.f.seek(0); msvcrt.locking(s.f.fileno(), msvcrt.LK_UNLCK, 1); s.f.close()
+
+
+def moi(ten):
+    if not re.fullmatch(r'[a-z0-9][a-z0-9-]{1,40}', ten): dung('tên chỉ gồm chữ thường không dấu, số, gạch nối')
+    d = os.path.join(os.path.dirname(CHINH), 'crm-viec', ten)
+    if os.path.exists(d): dung(f'{d} đã có')
+    git('worktree', 'add', '-b', 'viec/' + ten, d, 'main'); print(f'Làm việc ở: {d}\nNhánh: viec/{ten}')
+
+
+def dua_vao_main(ma):
+    r = git('merge', '--ff-only', ma, ok=False)
+    if r.returncode: dung('chưa gộp được vì thư mục chung đang có tệp sửa dở trùng với phần này (không đè):\n' + r.stderr[-700:])
+    r = git('push', '-q', 'origin', 'main', ok=False)
+    print('GitHub: đã đẩy' if not r.returncode else 'GitHub: CHƯA đẩy được, bản trên máy vẫn đủ. ' + r.stderr.strip()[-300:])
+
+
+def goi_cua(ma):
+    """Gói đã kiểm đạt có mã giống hệt bản ma, hoặc None."""
+    for f in sorted((f for f in os.listdir(BC) if re.fullmatch(r'chot-g[0-9a-f]{8}\.tgz', f)), key=lambda f: -os.path.getmtime(os.path.join(BC, f))):
+        g = f[6:14]
+        if git('cat-file', '-e', g, ok=False).returncode == 0 and git('diff', '--quiet', g, ma, '--', *MA, 'ban-cat/chot.py', 'ban-cat/len.sh', ok=False).returncode == 0: return g
+    return None
+
+
+def kiem(ma, nguon):
+    """Chạy đủ bộ kiểm của chot.py trên đúng bản ma, đạt mới có gói."""
+    if g := goi_cua(ma): print(f'Đã có gói g{g} kiểm đạt cho đúng mã này'); return g
+    ten = 'g' + ma[:8]; b = os.path.join(BC, 'chot-' + ten)
+    if os.path.isdir(b): shutil.rmtree(b)  # bản chép dở của chính lệnh này, lần kiểm trước hỏng
+    if subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(BC, 'chot.py'), ten, nguon]).returncode or not os.path.exists(b + '.tgz'): dung('bài kiểm chưa đạt, chưa gộp gì')
+    shutil.rmtree(b); return ma[:8]
+
+
+def gop():
+    d = git('rev-parse', '--show-toplevel', o=os.getcwd()); nh = git('branch', '--show-current', o=d)
+    if not nh.startswith('viec/'): dung('chạy trong thư mục việc riêng (nhánh viec/...), không chạy ở bản chính')
+    if git('status', '--porcelain', o=d): dung('còn tệp chưa commit trong thư mục việc')
+    with Khoa('gop'):
+        r = git('merge', '--no-edit', 'main', o=d, ok=False)
+        if r.returncode:
+            x = git('diff', '--name-only', '--diff-filter=U', o=d); git('merge', '--abort', o=d, ok=False)
+            dung(f'trùng chỗ sửa với bản chính, chưa đổi gì:\n{x or r.stderr}\nGhép tay: git merge main, sửa các tệp trên, commit, rồi gọi lại gop')
+        ma = git('rev-parse', 'HEAD', o=d)
+        if ma == git('rev-parse', 'main'): print('Không có gì mới để gộp'); return
+        kiem(ma, d); dua_vao_main(ma)
+    print(f'ĐÃ GỘP {nh} vào bản chính: {ma[:8]}. Chưa lên máy chủ, xem bằng lệnh xem')
+
+
+def ssh(lenh):
+    r = subprocess.run(['ssh', '-i', KHOA_SSH, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', MAY, lenh], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def dang_chay():
+    k, t = ssh('cat /opt/crm-hai-phong/MA-BAN 2>/dev/null || echo chua-co')
+    if k: dung('không nối được máy chủ: ' + t[-300:])
+    return t.split()[-1]
+
+
+def xem():
+    s = dang_chay(); m = git('rev-parse', 'main'); print('Đang chạy thật:', s, '| Bản chính:', m[:8])
+    if s == 'chua-co': print('Máy chủ chưa ghi mã bản (lần trước đẩy theo cách cũ). So bằng gói cũ trước, rồi đẩy lần đầu với --lan-dau.'); return s, m
+    if git('cat-file', '-e', s, ok=False).returncode or git('merge-base', '--is-ancestor', s, 'main', ok=False).returncode: dung(f'bản đang chạy {s} không nằm trong bản chính: có phần chưa gộp, đẩy lên sẽ mất phần đó')
+    print('Sẽ lên:\n' + (git('log', '--no-merges', '--format=  %h %s', f'{s}..main', '--', *MA) or '  (không có gì mới)')); return s, m
+
+
+def len_that(a):
+    if not a.duyet.strip(): dung('thiếu lời duyệt của người dùng')
+    if not re.fullmatch(r'\d+\.\d+', a.so): dung('số bản dạng 3.13')
+    ghi = open(a.ghi, encoding='utf-8').read().strip()
+    if any(x not in ghi for x in ('**Cập nhật**', '**Đã sửa lỗi**', '**Lỗi phát hiện, chưa sửa**', '**Nguy cơ còn lại**')): dung('ghi chú phải đủ bốn phần của LICH-SU-GOLIVE.md')
+    with Khoa('gop'):
+        s, m = xem()
+        if s == 'chua-co' and not a.lan_dau: dung('cần --lan-dau')
+        if m[:8] != a.ma: dung(f'bản chính đã đổi sang {m[:8]}, không còn là {a.ma} người dùng đã duyệt; xem lại rồi hỏi lại')
+        if s != 'chua-co' and not a.cau_hinh and git('diff', '--name-only', s, m, '--', ':(glob)du_an/*/du_an.json', ':(glob)du_an/*/kich_ban.json'): dung('du_an.json hoặc kich_ban.json có đổi mà gói không mang hai tệp này: viết --cau-hinh để sửa trên máy chủ')
+        d = os.path.join(CHINH, '.git', 'tam-len')
+        git('worktree', 'remove', '--force', d, ok=False); git('worktree', 'add', '--detach', d, m)
+        try:
+            g = kiem(m, d); t = 'g' + g
+            gui = [(os.path.join(BC, f'chot-{t}.tgz'), f'/tmp/ma-{t}.tgz'), (os.path.join(d, 'ban-cat', 'sao-luu', 'sao-luu-crm'), f'/tmp/sao-luu-crm-{t}'), (os.path.join(d, 'ban-cat', 'len.sh'), f'/tmp/len-{t}.sh')]
+            if a.cau_hinh: gui.append((a.cau_hinh, f'/tmp/cau-hinh-{t}.py'))
+            for x, y in gui:
+                if subprocess.run(['scp', '-q', '-i', KHOA_SSH, '-o', 'BatchMode=yes', x, f'{MAY}:{y}']).returncode: dung('chép lên máy chủ hỏng, chưa đổi gì')
+            k, o = ssh(f'BAN={m} CU={s} bash /tmp/len-{t}.sh {t}; k=$?; rm -f ' + ' '.join(y for _, y in gui) + '; exit $k'); print(o)
+            if k: dung('máy chủ báo chưa lên; nếu đã thay mã thì nó tự quay lại bản cũ, xem các dòng trên')
+            p = os.path.join(d, 'LICH-SU-GOLIVE.md'); luc = time.strftime('%d/%m/%Y %H:%M'); x = open(p, encoding='utf-8', newline='').read()
+            x = re.sub(r'\*\*(\d+\.\d+) \(đang chạy\)\*\*', r'\1', x, count=1)
+            x, n1 = re.subn(r'(\|---\|---\|---\|---\|\r?\n)', lambda q: q[1] + f'| **{a.so} (đang chạy)** | {luc} | {a.tom} | {t} |\n', x, count=1)
+            x, n2 = re.subn(r'(?m)^## (?=\d+\.\d+, )', lambda q: f'## {a.so}, {luc}\n\n{ghi}\n- Bản quay lại: `/root/truoc-{t}.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.\n\n## ', x, count=1)
+            if n1 + n2 != 2: dung('ĐÃ LÊN nhưng không ghi được lịch sử, ghi tay')
+            open(p, 'w', encoding='utf-8', newline='').write(x)
+            git('commit', '-qam', f'Lên {a.so}: {a.tom}\n\nNgười dùng duyệt: {a.duyet}\nGói {t}, bản {m[:8]}', o=d); dua_vao_main(git('rev-parse', 'HEAD', o=d))
+        finally: git('worktree', 'remove', '--force', d, ok=False)
+    print(f'ĐÃ LÊN CRM THẬT bản {a.so}, gói {t}')
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(); c = p.add_subparsers(dest='l', required=True)
+    c.add_parser('moi').add_argument('ten'); c.add_parser('gop'); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
+    for x in ('so', 'tom', 'ghi', 'duyet'): q.add_argument('--' + x, required=True)
+    q.add_argument('--cau-hinh', dest='cau_hinh'); q.add_argument('--lan-dau', dest='lan_dau', action='store_true'); a = p.parse_args()
+    {'moi': lambda: moi(a.ten), 'gop': gop, 'xem': xem, 'len': lambda: len_that(a)}[a.l]()

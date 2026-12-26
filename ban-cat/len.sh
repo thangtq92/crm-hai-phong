@@ -2,6 +2,12 @@ set -euo pipefail
 # Thay ma dot 3. Sao luu truoc, khong dung toi du-lieu, du_an.json, kich_ban.json, hinh. Hong thi tu quay lai ban cu.
 T=${1:?thieu ten dot}
 G=/var/lib/crm-hai-phong; O=/opt/crm-hai-phong
+# Mỗi lúc chỉ một gói được lên. Chờ có lượt mới so bản đang chạy: khác bản phiên này đã xem thì không đè
+exec 9>/run/crm-len.khoa; flock -w 900 9 || { echo "Goi khac dang len qua 15 phut, chua doi gi"; exit 8; }
+if [ -n "${BAN:-}" ]; then
+  C=$(cat $O/MA-BAN 2>/dev/null || echo chua-co)
+  if [ "$C" != "${CU:-}" ]; then echo "Ban dang chay da doi sang $C, chua doi gi"; exit 7; fi
+fi
 dem() { python3 -I - <<'PY'
 import sqlite3
 G='/var/lib/crm-hai-phong/du-lieu/'
@@ -11,7 +17,8 @@ c=sqlite3.connect(f'file:{G}trung-tam/crm.db?mode=ro',uri=True); print('trung-ta
 PY
 }
 song() { for i in $(seq 60); do curl -sf http://127.0.0.1:8686/tt/api/toi >/dev/null && [ "$(pgrep -u crm -c python3)" -ge 3 ] && return 0; sleep .5; done; return 1; }
-install -m 755 -o root -g root /tmp/sao-luu-crm /usr/local/sbin/sao-luu-crm
+S=/tmp/sao-luu-crm; if [ -f "$S-$T" ]; then S="$S-$T"; fi
+install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
 N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
 DOI=0
 quay() {
@@ -25,12 +32,12 @@ systemctl stop crm
 /usr/local/sbin/sao-luu-crm >/dev/null; cp -p "/var/backups/crm-hai-phong/crm-$(date +%F).tgz" "/root/truoc-$T.tgz"
 dem > /root/truoc.txt
 rm -rf /root/du_an.truoc; cp -a $G/du_an /root/du_an.truoc
-rm -rf $O.truoc; mv $O $O.truoc; DOI=1; mkdir $O; cp -r "$N"/chay.py "$N"/loi "$N"/trung_tam $O/; chown -R root:root $O; chmod -R u=rwX,go=rX $O
+rm -rf $O.truoc; mv $O $O.truoc; DOI=1; mkdir $O; cp -r "$N"/chay.py "$N"/loi "$N"/trung_tam $O/; if [ -n "${BAN:-}" ]; then echo "$BAN" > $O/MA-BAN; fi; chown -R root:root $O; chmod -R u=rwX,go=rX $O
 cp -r "$N"/du_an/. $G/du_an/
 # Dot nao them khai bao trong du_an.json, kich_ban.json thi gui kem /tmp/cau-hinh-<dot>.py; quyen file chinh lai ngay sau
 if [ -f "/tmp/cau-hinh-$T.py" ]; then python3 -I -X utf8 "/tmp/cau-hinh-$T.py" $G/du_an/msmile; fi
 chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
-systemctl start crm
+systemctl start crm 9>&-
 song || quay
 trap - ERR
 sleep 4; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU"
