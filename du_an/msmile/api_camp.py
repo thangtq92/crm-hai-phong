@@ -1,4 +1,4 @@
-"""Lên camp ngày mai, lệnh cho camp đang chạy, nhật ký camp. Chỉ đề xuất, không gọi Facebook. Công thức: GIAO-KEO.md mục A8, A9."""
+"""Lên camp ngày mai, lệnh cho camp đang chạy. Chỉ đề xuất, không gọi Facebook. Công thức: GIAO-KEO.md mục A8, A9."""
 import re
 from collections import defaultdict
 
@@ -17,7 +17,6 @@ MUC_TIEU = 'Tin nhắn mua hàng'
 NS_MOI, NS_NB_CAO, NS_POSTWIN = 250_000, 400_000, (450_000, 500_000)
 SO_CHINH, SO_DU_PHONG, IT_NHAT, NHIEU_NHAT = 5, 2, 12, 15
 MOI_MA = (2, 4)          # mỗi mã ít nhất, nhiều nhất
-DU_SO_SANH = 20          # mỗi nhóm từ 20 camp mới so được nhân bản với mới
 HE_SO_TRAN = 1.2
 SO_CU = 3                # số liệu cũ hơn từng này ngày thì không lưu lệnh
 
@@ -663,23 +662,6 @@ def _chay_kem_da_lam(db, s):
     return ds
 
 
-@route('GET', '/api/camp/dang_chay', quyen='ms_camp')
-def api_dang_chay(x):
-    db, s = x.db, So(x.db)
-    dem = {k: 0 for k in LENH}
-    if not s.co:
-        return dict(co_du_lieu=False, ngay_du='', cu=False, ds=[], dem=dem, tong={})
-    ds = _chay_kem_da_lam(db, s)
-    for r in ds:
-        dem[r['hanh_dong']] += 1
-    thu_tu = ['tat', 'giam', 'tang', 'giu', 'thu']
-    ds.sort(key=lambda r: (thu_tu.index(r['hanh_dong']), -(r['chi3'] or 0), -r['chi_homnay']))
-    chi, dt = sum(r['chi3'] or 0 for r in ds), sum(r['dt3'] or 0 for r in ds)
-    return dict(co_du_lieu=True, ngay_du=s.ngay_du, ngay_moi=s.cuoi, cu=s.cu, ds=ds, dem=dem,
-                tong=dict(camp=len(ds), chi3=chi, dt3=dt, don3=sum(r['don3'] or 0 for r in ds), roas3=_roas(dt, chi),
-                          chi_homnay=sum(r['chi_homnay'] for r in ds), don_homnay=sum(r['don_homnay'] for r in ds), du_kien_mai=_du_kien(ds)))
-
-
 def _luu_lenh(db, s, ds):
     """Nhớ lệnh tăng, giảm, tắt của hôm nay để sau 3 ngày đo lại. Lệnh đã bấm làm thì không sửa nữa. Chưa đổi gì thì không ghi, để mở màn không chặn người khác."""
     cu = {(r['camp'], r['tk']): tuple(r)[2:] for r in db.execute('SELECT camp,tk,da_lam,hanh_dong,hang,ly_do,roas FROM camp_lenh WHERE ngay=?', (s.nay,))}
@@ -708,47 +690,8 @@ def api_da_lam(x):
     return dict(ok=True)
 
 
-# ---------- Nhật ký, đo lại ----------
 def _cong(ng, tu, den):
     """Cộng một camp từ ngày tu đến den."""
     v = [r for n, r in ng.items() if tu <= n <= den]
     chi, dt = sum(r['chi'] for r in v), sum(r['dt'] for r in v)
     return dict(chi=chi, dt=dt, don=sum(r['don'] for r in v), roas=_roas(dt, chi))
-
-
-@route('GET', '/api/camp/nhat_ky', quyen='ms_camp')
-def api_nhat_ky(x):
-    db, s = x.db, So(x.db)
-    ngay = s.ngay_camp if s.co else {}
-    tim = {(_chuan_ten(k[0]), k[1]): k for k in ngay}
-    ds = rows(db.execute("SELECT * FROM camp_ke_hoach WHERE tt='da_len' ORDER BY ngay DESC,stt LIMIT 500"))
-    nhom = {k: dict(so=0, ra_don=0, chi=0, dt=0) for k in KIEU}
-    for r in ds:
-        k = tim.get((_chuan_ten(r['ten_camp']), r['tk']))
-        ng = {n: v for n, v in ngay.get(k, {}).items() if v['chi'] > 0 or v['don']}
-        r['co_so'] = bool(ng)  # False: chưa thấy camp này trong số quảng cáo, có thể tên trên Facebook khác
-        dau = min(ng) if ng else ''
-        r['kq'] = {}
-        for n in (1, 3, 7):
-            den = cong_ngay(dau, n - 1) if dau else ''
-            r['kq'][str(n)] = _cong(ng, dau, den) if dau and den <= s.ngay_du else None  # None: chưa đủ ngày
-        if ng and dau <= s.ngay_du:
-            c, n = _cong(ng, dau, s.ngay_du), nhom[r['kieu']]
-            r['tong'] = c
-            n['so'] += 1
-            n['ra_don'] += c['don'] > 0
-            n['chi'] += c['chi']
-            n['dt'] += c['dt']
-        else:
-            r['tong'] = None
-    for n in nhom.values():
-        n['roas'] = _roas(n['dt'], n['chi'])
-        n['pt_ra_don'] = round(n['ra_don'] * 100 / n['so']) if n['so'] else None
-    lenh_cu = rows(db.execute("""SELECT l.*,u.name ten_nv FROM camp_lenh l LEFT JOIN users u ON u.id=l.user_id
-        WHERE l.hanh_dong IN ('tang','giam','tat') OR l.da_lam=1 ORDER BY l.ngay DESC,l.id LIMIT 500"""))
-    for r in lenh_cu:
-        ng, n = ngay.get((r['camp'], r['tk']), {}), r['ngay']
-        r['truoc'] = _cong(ng, cong_ngay(n, -3), cong_ngay(n, -1)) if ng else None
-        r['sau'] = _cong(ng, cong_ngay(n, 1), cong_ngay(n, 3)) if ng and s.co and cong_ngay(n, 3) <= s.ngay_du else None  # None: chưa đủ 3 ngày
-        r['da_lam'] = bool(r['da_lam'])
-    return dict(ds=ds, so_sanh=nhom | dict(du_mau=all(n['so'] >= DU_SO_SANH for n in nhom.values()), can=DU_SO_SANH), lenh=lenh_cu)

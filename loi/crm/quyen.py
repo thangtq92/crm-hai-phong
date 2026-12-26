@@ -44,6 +44,8 @@ NHOM += [(n, [tuple(q) for q in ds]) for n, ds in D['quyen']]
 TAT_CA = [k for _, ds in NHOM for k, _, _ in ds]
 TEN = {k: t for _, ds in NHOM for k, t, _ in ds}
 BAO_CAO = [k for k in TAT_CA if k.startswith('bc_')]
+# Quyền chỉ mở một phần của màn Báo cáo. Dự án tắt màn đó thì không bày ra ở Phân quyền; các quyền bc_ còn lại vẫn mở số trên Dashboard, Đối chiếu POS
+KHONG_BAY = {'bc_san_pham', 'bc_nhan_su', 'bc_hoi_thoai'} if 'bao-cao' in D['tat_man'] else set()
 # Màn có mở hồ sơ, ghi kết quả gọi, thêm việc cho khách. Không mở màn nào ở đây thì không đọc, không ghi được khách qua API, kể cả khi có xem_het.
 # Dự án có màn riêng về khách thì tự thêm quyền của màn đó vào danh sách này (xem du_an/msmile/api_khai_thac.py)
 MAN_KHACH = ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec']

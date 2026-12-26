@@ -1,5 +1,5 @@
 'use strict';
-/* Phân tích Ads: một bộ lọc cho mọi số trên màn, theo tab "Phân tích Ads MSmile" của Google Sheet. Dùng App.ads của kinh-doanh.js.
+/* Phân tích Ads: một bộ lọc cho mọi số trên màn, theo tab "Phân tích Ads MSmile" của Google Sheet. Dùng App.ads của chung-ms.js.
    Lọc thì chỉ thay phần số tại chỗ: không vẽ lại cả màn, không nhảy lên đầu trang */
 (() => {
   const { co, roas, tien: gon, chuaCo } = App.ads, { truc, tienGon } = App.bieuDo;

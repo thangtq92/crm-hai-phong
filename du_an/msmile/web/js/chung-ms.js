@@ -19,17 +19,11 @@ const MS = {
   /* Nút trong ô trống: xem một ngày cụ thể hoặc cả tháng. Gắn bằng MS.ganXem(el, doi), doi nhận {ky, tu, den} như ganKy */
   nutXem: ngay => html`<span class="nhom-nut ms-xem">${ngay ? html`<button type="button" class="nut chinh" data-xem="${ngay}">Xem ngày ${fmt.ngay(ngay)}</button>` : ''}<button type="button" class="nut" data-xem="thang">Xem tháng này</button></span>`,
   ganXem: (el, doi) => on(el, 'click', '[data-xem]', b => { const v = b.dataset.xem; if (v === 'thang') { const [tu, den] = ky.khoang(v); return doi({ ky: v, tu, den }); } doi({ ky: v === homNay() ? 'nay' : v === congNgay(homNay(), -1) ? 'qua' : 'chon', tu: v, den: v }); }),
-  /* Màn chấm điểm không lọc theo ngày: nói rõ đang tính trên những ngày nào */
-  moc(ngayDu, them = '') {
-    if (!ngayDu) return '';
-    const [n, t, d] = ngayDu.split('-').map(Number), dau = new Date(n, t - 1 - (d < 15 ? 1 : 0), 15), tuKy = `${dau.getFullYear()}-${String(dau.getMonth() + 1).padStart(2, '0')}-15`;
-    return html`<p class="ms-moc">${icon('lich')}<span>Tính theo <b>3 ngày đủ số</b>: ${ky.chu(congNgay(ngayDu, -2), ngayDu)}. Độ đều, xu hướng: 7 ngày. Cả kỳ: từ ${fmt.ngay(tuKy)}. Một ngày chưa đủ để kết luận nên màn này không lọc theo ngày.${them}</span></p>`;
-  },
 };
 Object.assign(_i, {
-  ao: 'M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0', sao: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z',
-  cup: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8', loa: 'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',
-  hoan: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5v1', nhip: 'M3 12h4l3-7 4 14 3-7h4',
+  sao: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z',
+  loa: 'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',
+  hoan: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5v1',
 });
 (() => {
   const phan = (a, b) => b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0;
@@ -46,5 +40,23 @@ Object.assign(_i, {
     return n ? (n / chia).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + dv : '0';
   };
 
-  App.bieuDo = { phan, vach, truc, tienGon, kyChu: ky.chu };
+  App.bieuDo = { phan, vach, truc, tienGon };
+
+  /* App.ads: hàm nhỏ dùng chung cho Phân tích Ads và Tăng, tắt, lên camp */
+  const co = n => n != null && n !== '' && isFinite(n);
+  const roas = n => co(n) ? Number(n).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–';
+  /* "20,8 tr" */
+  const tien = n => {
+    n = Number(n || 0); const a = Math.abs(n);
+    const [chia, dv] = a >= 1e9 ? [1e9, ' tỷ'] : a >= 1e6 ? [1e6, ' tr'] : a >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
+    return n ? (n / chia).toLocaleString('vi-VN', { maximumFractionDigits: a >= 1e9 ? 2 : 1 }) + dv : '0';
+  };
+  const chuaCo = MS.muon(() => html`<section class="khoi">${trong('Chưa có số quảng cáo', 'Tải Google Sheet về thành Excel rồi nạp vào, màn này sẽ tự có số.', MS.nutNap())}</section>`);
+  App.ads = { co, roas, tien, chuaCo };
+})();
+/* Sáu màn đã gỡ: đường dẫn cũ tự sang màn thay. Người không có quyền xem màn thay thì khung tự về màn đầu của họ */
+(() => {
+  const THAY = { 'kinh-doanh': 'phan-tich', 'ma-win': 'phan-tich', 'doanh-so': 'phan-tich', 'bao-cao-hang': 'phan-tich', 'bao-cao': 'phan-tich', 'camp-chay': 'dao-ads' };
+  const doi = () => { const m = THAY[location.hash.slice(1).split('?')[0]]; if (m) history.replaceState(history.state, '', '#' + m); };
+  doi(); addEventListener('hashchange', doi, true);
 })();

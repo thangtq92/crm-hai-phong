@@ -557,8 +557,10 @@ def _dung_khai(b, ma):
             vai[k] = v
     if vai:
         khai['vai_tro'] = vai
-    if goc.get('tat_man'):
-        khai['tat_man'] = goc['tat_man']
+    # Msmile tắt màn Báo cáo vì có màn quảng cáo riêng thay; dự án mới không có phần riêng đó nên vẫn cần Báo cáo
+    tat = [m for m in goc.get('tat_man', []) if m != 'bao-cao' or not goc.get('js')]
+    if tat:
+        khai['tat_man'] = tat
     tep = os.path.join(thu_muc, 'kich_ban.json')
     kb = _thay_ten(_json(tep if os.path.isfile(tep) else os.path.join(_mau(), 'kich_ban.json')), goc['ten'] if b.get('khung') else '', khai['ten'])
     kb['combo'] = []  # combo lấy từ khai báo

@@ -22,7 +22,7 @@ def ds_vai_tro(x):
         d['quyen'] = quyen.TAT_CA if d['id'] == 'quanly' else sorted(quyen.hieu_luc(json.loads(d['quyen'])), key=quyen.TAT_CA.index)
         d['khoa'] = d['id'] == 'quanly'
         d['co_san'] = d['id'] in quyen.CO_SAN
-    return {'ds': ds, 'nhom': [dict(ten=t, quyen=[dict(khoa=k, ten=n, giai=g, can=quyen.CAN.get(k, [])) for k, n, g in q]) for t, q in quyen.NHOM],
+    return {'ds': ds, 'nhom': [dict(ten=t, quyen=[dict(khoa=k, ten=n, giai=g, can=quyen.CAN.get(k, [])) for k, n, g in q if k not in quyen.KHONG_BAY]) for t, q in quyen.NHOM],
             'mac_dinh': {k: v[2] for k, v in quyen.CO_SAN.items()}}
 
 
