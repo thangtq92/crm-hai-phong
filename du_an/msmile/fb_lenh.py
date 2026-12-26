@@ -5,7 +5,8 @@ Nguyên tắc, vì đụng tiền thật:
 - Mỗi lệnh ghi vào fb_lenh TRƯỚC khi gửi. Mã lệnh do màn hình đặt, bấm hai lần vẫn là một lệnh.
 - Trước khi sửa thì đọc lại Facebook; khác với số người bấm đang nhìn thì dừng. Sửa xong đọc lại lần nữa mới báo xong.
 - Bản nhân bản luôn tạo ở trạng thái tắt, đủ nhóm, đủ bài, đúng ngân sách rồi mới bật nếu được dặn. Đứt giữa chừng thì camp mới vẫn tắt, bấm Làm tiếp là chạy nốt.
-- Facebook chỉ cho nhân bản nguyên cây tối đa 3 bài một lần, nên ở đây nhân bản từng tầng: camp, nhóm, bài."""
+- Facebook chỉ cho nhân bản nguyên cây tối đa 3 bài một lần, nên ở đây nhân bản từng tầng: camp, nhóm, bài.
+- Bài mới dùng lại đúng mẫu quảng cáo của bài gốc, giữ nguyên lượt thích, bình luận. Trước khi tạo thứ gì, nhờ Facebook kiểm từng bài ở chế độ chỉ kiểm: có lỗi thì dừng khi chưa tạo gì."""
 import json
 import logging
 import re
@@ -215,6 +216,35 @@ def cai_dat(x):
     ghi_cau_hinh(x.db, 'fb_lenh', dict(bat=True, tk=tk, tran=tran, ai=ai))
     nhat_ky(x.db, x.user['id'], 'Điều khiển Facebook', f'Mở cho {len(tk)} tài khoản, mỗi camp tối đa {core.tien(tran)}/ngày')
     return dict(ok=True, chac=bool(q))
+
+
+@route('GET', GOC + '/quyen_trang', quyen=QUYEN_MO)
+def quyen_trang(x):
+    """Khóa có chạy quảng cáo được cho từng Page mà các nhóm đang bật dùng không. Chỉ đọc Facebook."""
+    ch, khoa = _ch(x.db), lay_khoa(fb.NGUON)
+    if not khoa:
+        raise Loi('Chưa có khóa Facebook. Nối ở màn Ads từ POS, Facebook trước')
+    goi, dung = fb.GoiLenh(khoa, 40), {}
+    try:
+        q, ds = goi.quyen(), goi.trang()
+        ai = str(goi.get('/me', fields='id,name').get('name') or '')[:120]
+        for tk in ch['tk'] or [t['id'] for t in cau_hinh(x.db, 'ads_that').get('tk', [])]:
+            for g in goi.het_trang(f'/act_{tk}/adsets', fields='id,promoted_object', effective_status='["ACTIVE"]', limit=200):
+                p = g.get('promoted_object') if isinstance(g.get('promoted_object'), dict) else {}
+                if str(p.get('page_id') or '').isdigit():
+                    dung[str(p['page_id'])] = dung.get(str(p['page_id']), 0) + 1
+        ten = {}
+        for p in dung:
+            try:
+                ten[p] = ds[p]['ten'] if p in ds else str(goi.get('/' + p, fields='name').get('name') or p)
+            except fb.LoiFacebook as e:
+                if e.tam:
+                    raise
+                ten[p] = p
+    except fb.LoiFacebook as e:
+        raise _loi_fb(e)
+    return dict(ai=ai, thieu=[k for k in ('ads_management', *fb.QUYEN_TRANG) if q and not q.get(k)], ro=bool(q),
+                trang=sorted((dict(id=p, ten=ten[p], nhom=n, duoc=bool(ds.get(p, {}).get('duoc'))) for p, n in dung.items()), key=lambda r: (r['duoc'], -r['nhom'])))
 
 
 # ---------- Xem một camp ----------
@@ -504,6 +534,85 @@ def _hen(ts):
 KHONG_DOI_TEN = {'rename_strategy': 'NO_RENAME'}
 
 
+def _bai_ten(goi, nhom, ten, bo):
+    """ID bài đúng tên này trong nhóm, bỏ những bài đã biết. Dùng khi không rõ lệnh tạo bài đã tới Facebook chưa."""
+    return next((str(a['id']) for a in goi.het_trang(f'/{nhom}/ads', fields='id,name', limit=200) if str(a['id']) not in bo and _chu(a.get('name')) == _chu(ten)), '')
+
+
+def _tao_bai(goi, ts, b, k, nhom, ten, tt, bo):
+    return _chep(goi, f"/act_{ts['tk_id']}/ads", 'id', lambda: _bai_ten(goi, nhom, ten, bo), b['tiep'], name=ten, adset_id=nhom, creative=b['mau_bai'][k]['mau'], status=tt)
+
+
+def _thu(goi, ts, nhom, ten, mau):
+    """Nhờ Facebook kiểm một bài mà không tạo. Trả lỗi, hoặc None là được."""
+    for lan in range(3):
+        try:
+            goi.post(f"/act_{ts['tk_id']}/ads", name=ten, adset_id=nhom, creative=mau, status='PAUSED', execution_options=fb.CHI_KIEM)
+            return None
+        except fb.LoiFacebook as e:
+            if not (e.tam and e.loai in ('cho_30', 'su_co', 'mang')) or lan == 2:
+                if e.tam or e.khoa or e.loai == 'gioi_han':
+                    raise
+                return e
+            _cho(NGHI if e.loai == 'cho_30' else 8)
+
+
+def _kiem_truoc(goi, r, ts, b, luu):
+    """Chọn mẫu quảng cáo cho từng bài và nhờ Facebook kiểm hết trước khi tạo thứ đầu tiên."""
+    cho = [(':goc', ts['dich'], r['doi_tuong'])] if r['cap'] == 'bai' else [(f"{g['id']}:{a}", g['id'], a) for g in ts['nhom'] for a in g['bai']]
+    da = b.setdefault('mau_bai', {})
+    for k, nhom, a in cho:
+        if k in da or k in b['bai'] or (r['cap'] == 'bai' and b.get('goc')):
+            continue
+        d = goi.get('/' + a, fields='id,name,creative{id,object_story_id,effective_object_story_id}')
+        m = d.get('creative') if isinstance(d.get('creative'), dict) else {}
+        ten, bv = str(d.get('name') or a), str(m.get('object_story_id') or m.get('effective_object_story_id') or '')
+        mau = {'creative_id': str(m['id'])} if m.get('id') else {'object_story_id': bv}
+        b['trang'] = bv.split('_')[0]
+        if not (m.get('id') or bv):
+            raise _Dung(f'Không đọc được mẫu quảng cáo của bài {ten}')
+        loi = _thu(goi, ts, nhom, ten, mau)
+        if loi and loi.loai == 'khac' and bv and 'creative_id' in mau:  # mẫu cũ có thứ Facebook đã bỏ, như gói cải tiến cũ: dựng mẫu mới từ chính bài viết đó
+            if not _thu(goi, ts, nhom, ten, {'object_story_id': bv}):
+                mau, loi = {'object_story_id': bv}, None
+        if loi:
+            raise _Dung(f'Bài {ten}: {_vi_sao(goi, loi, bv.split("_")[0])}')
+        da[k] = dict(ten=ten, mau=mau)
+        luu()
+    for g in ts['nhom'] if ts.get('bai_viet') else []:
+        k = 'bv:' + g['id']
+        if k in da or k in b['bai']:
+            continue
+        mau = {'object_story_id': ts['bai_viet']}
+        loi = _thu(goi, ts, g['id'], ts['ten'], mau)
+        if loi:
+            raise _Dung('Bài viết trên Page: ' + _vi_sao(goi, loi, ts['bai_viet'].split('_')[0]))
+        da[k] = dict(ten='', mau=mau)
+        luu()
+    b['kiem_xong'] = True
+    luu()
+
+
+def _vi_sao(goi, e, trang):
+    """Lời Facebook về Page hay sai chỗ: khóa chưa được giao Page thì có khi lại báo bài viết không thuộc Page. Xem quyền thật của khóa rồi nói đúng việc phải làm."""
+    if not trang.isdigit() or e.khoa or e.tam:
+        return e.msg
+    try:
+        ds, q = goi.trang(), goi.quyen()
+    except fb.LoiFacebook:
+        ds, q = {}, {}
+    if ds.get(trang, {}).get('duoc'):
+        return e.msg
+    if e.loai not in ('quyen_trang', 'quyen') and not ds:
+        return e.msg
+    try:
+        ten = ds[trang]['ten'] if trang in ds else str(goi.get('/' + trang, fields='name').get('name') or trang)
+    except fb.LoiFacebook:
+        ten = trang
+    thieu = [k for k in fb.QUYEN_TRANG if q and not q.get(k)]
+    return f'Khóa Facebook trong CRM chưa được chạy quảng cáo cho Page "{ten}"' + (f'. Khóa còn thiếu quyền {", ".join(thieu)}' if thieu else '') + '. Bấm Thiết lập quyền, Kiểm tra quyền Page để xem cách sửa, sửa xong bấm Làm tiếp'
+
+
 def _chep_nhom(goi, lid, ts, b, g, camp, moi_camp, luu):
     """Nhân bản một nhóm cùng các bài đã chọn sang camp `camp`. Nhóm và bài để bật sẵn khi nằm trong camp mới còn đang tắt."""
     gid = g['id']
@@ -525,19 +634,11 @@ def _chep_nhom(goi, lid, ts, b, g, camp, moi_camp, luu):
     for a in g['bai']:
         k = f'{gid}:{a}'
         if k not in b['bai']:
-            b['bai'][k] = _chep(goi, f'/{a}/copies', 'copied_ad_id', lambda a=a: _sao_cua(goi, f'/{moi}/ads', 'source_ad_id', a, tuple(b['bai'].values())), b['tiep'],
-                                adset_id=moi, status_option='ACTIVE', rename_options=KHONG_DOI_TEN)
+            b['bai'][k] = _tao_bai(goi, ts, b, k, moi, b['mau_bai'][k]['ten'], 'ACTIVE', tuple(b['bai'].values()))
             luu()
     if ts.get('bai_viet') and 'bv:' + gid not in b['bai']:
-        if not b.get('mau'):
-            kq = goi.post(f"/act_{ts['tk_id']}/adcreatives", name=ts['ten'][:100], object_story_id=ts['bai_viet'])
-            b['mau'] = str(kq.get('id') or '')
-            if not b['mau'].isdigit():
-                raise _Dung('Facebook chưa tạo được mẫu quảng cáo từ bài viết này')
-            luu()
         ten_bai = f"{ts['ten'][:80].strip()} CRM{lid}"
-        b['bai']['bv:' + gid] = _chep(goi, f"/act_{ts['tk_id']}/ads", 'id', lambda: _sao_cua(goi, f'/{moi}/ads', 'adset_id', moi, (), ten_bai), b['tiep'],
-                                      name=ten_bai, adset_id=moi, creative={'creative_id': b['mau']}, status='ACTIVE')
+        b['bai']['bv:' + gid] = _tao_bai(goi, ts, b, 'bv:' + gid, moi, ten_bai, 'ACTIVE', tuple(b['bai'].values()))
         luu()
     return moi
 
@@ -563,9 +664,9 @@ def _con_mo(r):
 
 def _nhan_ban(goi, lid, r, ts, b, luu):
     cap, goc = r['cap'], r['doi_tuong']
+    _kiem_truoc(goi, r, ts, b, luu)
     if cap == 'bai':
-        moi = b.get('goc') or _chep(goi, f'/{goc}/copies', 'copied_ad_id', lambda: _sao_cua(goi, f"/{ts['dich']}/ads", 'source_ad_id', goc, (), f' CRM{lid}'), b['tiep'], adset_id=ts['dich'], status_option='PAUSED',
-                                    rename_options=dict(rename_strategy='ONLY_TOP_LEVEL_RENAME', rename_suffix=f' CRM{lid}'))
+        moi = b.get('goc') or _tao_bai(goi, ts, b, ':goc', ts['dich'], f"{ts['ten'][:80].strip()} CRM{lid}", 'PAUSED', ())
         b['goc'] = moi
         luu(moi_id=moi)
         _sua(goi, moi, dict(name=ts['ten']), kien=True)
@@ -602,8 +703,10 @@ def _nhan_ban(goi, lid, r, ts, b, luu):
 
 
 def _duoi_loi(b):
-    if b.get('bat') or not (b.get('goc') or b['nhom']):
+    if b.get('bat'):
         return ''
+    if not (b.get('goc') or b['nhom']):
+        return '' if b.get('kiem_xong') else '. Chưa tạo gì trên Facebook'
     return '. CHÚ Ý: bản mới có thể đã bật, mở Facebook xem ngay' if b.get('gui_bat') else '. Bản mới đang tắt, chưa tiêu tiền'
 
 
@@ -620,9 +723,10 @@ def _chay(lid):
                 _con_mo(r)
                 b['tiep'], b['chay'] = bool(b.get('chay')), True  # ghi trước khi gửi lệnh đầu: lần chạy sau phải tìm bản sao dở
                 luu(tt='dang', loi='')
-                _nhan_ban(fb.GoiLenh(lay_khoa(fb.NGUON), 1500), lid, r, ts, b, luu)
+                goi = fb.GoiLenh(lay_khoa(fb.NGUON), 1500)
+                _nhan_ban(goi, lid, r, ts, b, luu)
             except (fb.LoiFacebook, _Dung) as e:
-                loi = getattr(e, 'msg', '') or str(e)
+                loi = _vi_sao(goi, e, b.get('trang', '')) if getattr(e, 'loai', '') == 'quyen_trang' else getattr(e, 'msg', '') or str(e)
             except Exception as e:
                 logging.error('Nhân bản quảng cáo: hỏng (%s)', type(e).__name__)
                 loi = 'CRM gặp lỗi khi nhân bản'

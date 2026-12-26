@@ -22,7 +22,7 @@ LOI_FB = {'cho_30': (400, 613, 4841018), 'bon_lan': (400, 613, 1487632), 'het_ha
 TEN_CAP = {'camp': 'campaign', 'nhom': 'adset', 'bai': 'ad'}
 _CHUNG = {'id', 'name', 'status', 'effective_status', 'account_id'}
 CO_COT = {'camp': _CHUNG | {'daily_budget', 'lifetime_budget', 'objective', 'source_campaign_id'}, 'nhom': _CHUNG | {'daily_budget', 'lifetime_budget', 'end_time', 'start_time', 'campaign_id', 'promoted_object', 'source_adset_id'},
-          'bai': _CHUNG | {'adset_id', 'campaign_id', 'source_ad_id'}}  # hỏi trường không có ở loại đó thì Facebook báo lỗi 100
+          'bai': _CHUNG | {'adset_id', 'campaign_id', 'source_ad_id', 'creative{id', 'object_story_id', 'effective_object_story_id}'}}  # hỏi trường không có ở loại đó thì Facebook báo lỗi 100
 
 
 # ---------- Facebook giả ----------
@@ -35,6 +35,7 @@ class Facebook:
     def moi(self):
         with self.khoa:
             self.o, self.post, self.get, self.pha, self.so, self.quyen, self.la = {}, [], [], [], 9000, {'ads_read': 'granted', 'ads_management': 'granted'}, []
+            self.thu, self.trang, self.mau_cu = [], {'77777': ['ADVERTISE', 'ANALYZE']}, set()  # thu: lần chỉ kiểm; trang: Page khóa được giao; mau_cu: bài có mẫu Facebook không nhận nữa
         # Camp 10: CBO, 2 nhóm bật, 1 nhóm tắt; 20: ABO 3 nhóm bật, 1 tắt; 30: cùng tài khoản; 40: tài khoản khác; 50: tài khoản chưa mở
         self.camp('10', 'Camp CBO', 300000)
         self.nhom('11', '10'); self.nhom('12', '10'); self.nhom('13', '10', tt='PAUSED')
@@ -58,7 +59,7 @@ class Facebook:
         self.o[i] = dict(cap='nhom', id=i, name='Nhóm ' + i, status=tt, account_id=self.o[c]['account_id'], daily_budget=ns, campaign_id=c, promoted_object={'page_id': '77777'})
 
     def bai(self, i, g, tt='ACTIVE'):
-        self.o[i] = dict(cap='bai', id=i, name='Bài ' + i, status=tt, account_id=self.o[g]['account_id'], adset_id=g, campaign_id=self.o[g]['campaign_id'])
+        self.o[i] = dict(cap='bai', id=i, name='Bài ' + i, status=tt, account_id=self.o[g]['account_id'], adset_id=g, campaign_id=self.o[g]['campaign_id'], mau='7' + i, story='77777_' + i)
 
     def con(self, cap, **loc):
         return [v for v in list(self.o.values()) if v['cap'] == cap and v['status'] not in ('DELETED', 'ARCHIVED') and all(v.get(k) == x for k, x in loc.items())]
@@ -72,11 +73,19 @@ class Facebook:
         d = {k: v[k] for k in cot.split(',') if v.get(k)}
         if 'effective_status' in cot:
             d['effective_status'] = v['status']
+        if 'creative{' in cot:
+            d = {k: x for k, x in d.items() if 'story' not in k} | dict(creative=dict(id=v['mau'], object_story_id=v['story'], effective_object_story_id=v['story']))
         return {k: str(x) if k.endswith('_budget') else x for k, x in d.items()} | {'id': v['id']}
 
     def tra_get(self, p, q):
         if p == '/me/permissions':
             return {'data': [dict(permission=k, status=v) for k, v in self.quyen.items()]}
+        if p == '/me/accounts':
+            return {'data': [dict(id=k, name='Page ' + k, tasks=v) for k, v in self.trang.items()]}
+        if p == '/me':
+            return dict(id='1', name='Máy CRM')
+        if p == '/77777':
+            return dict(id='77777', name='Page 77777')
         m = p.strip('/').split('/')
         cot = q.get('fields', 'id')
         if len(m) == 1 and m[0] in self.o:
@@ -94,13 +103,17 @@ class Facebook:
         """Làm thật trong bộ nhớ. Trả (nội dung) hoặc chuỗi lỗi."""
         m = p.strip('/').split('/')
         if p.startswith('/act_'):
-            if m[1] == 'adcreatives':
-                i = self.ma()
-                self.o[i] = dict(cap='mau', id=i, status='', story=d['object_story_id'])
-            else:
-                g = self.o[d['adset_id']]
-                i = self.ma()
-                self.o[i] = dict(cap='bai', id=i, name=d['name'], status=d['status'], account_id=g['account_id'], adset_id=g['id'], campaign_id=g['campaign_id'], mau=json.loads(d['creative'])['creative_id'])
+            g, c = self.o[d['adset_id']], json.loads(d['creative'])
+            if not self.trang.get('77777'):
+                return dict(code=100, error_subcode=1885557, error_user_title="Post not owned by ad's Page", error_user_msg="Post 1 isn't owned by the Page of your ad.")
+            goc = next((v for v in self.o.values() if v['cap'] == 'bai' and (v.get('mau') == c.get('creative_id') or v.get('story') == c.get('object_story_id'))), None)
+            if goc and goc['id'] in self.mau_cu and 'creative_id' in c:
+                return dict(code=100, error_subcode=3858504, message='standard enhancements deprecated')
+            if 'execution_options' in d:
+                return {'success': True}
+            i = self.ma()
+            self.o[i] = dict(cap='bai', id=i, name=d['name'], status=d['status'], account_id=g['account_id'], adset_id=g['id'], campaign_id=g['campaign_id'], mau=(goc or {}).get('mau', '7' + i), story=(goc or {}).get('story') or c['object_story_id'],
+                             **({'source_ad_id': goc['id'], 'bang': next(iter(c))} if goc else {}))
             return {'id': i}
         v = self.o.get(m[0])
         if not v or v['status'] in ('DELETED', 'ARCHIVED'):
@@ -128,8 +141,9 @@ class Facebook:
     def nhan(self, cach, p, d):
         """(mã HTTP, nội dung) hoặc None là cắt kết nối."""
         with self.khoa:
-            (self.post if cach == 'POST' else self.get).append((p, d))
-            hong = next((k for f in self.pha if (k := f(cach, p, d, len(self.post)))), None)
+            thu = 'execution_options' in d  # chỉ kiểm thì không tính là lệnh
+            (self.thu if thu else self.post if cach == 'POST' else self.get).append((p, d))
+            hong = next((k for f in self.pha if (k := f('THU' if thu else cach, p, d, len(self.post)))), None)
             loi = lambda c: (LOI_FB[c][0], {'error': dict(code=LOI_FB[c][1], error_subcode=LOI_FB[c][2], message='Hỏng ' + KHOA)})  # noqa: E731
             if hong in LOI_FB:
                 return loi(hong)
@@ -142,6 +156,8 @@ class Facebook:
                 return None
             if hong == 'thieu_ma':
                 return 200, {'success': True}
+            if isinstance(kq, dict) and 'code' in kq:
+                return 400, {'error': kq}
             if not isinstance(kq, dict):
                 return 400, {'error': dict(code=100, message=str(kq or 'Không có') + ' ' + KHOA)}
             return 200, kq
@@ -443,7 +459,7 @@ for ten, goc, tong, cay_, abo_ in (('CBO', '10', 350000, CBO, False), ('ABO', '2
         lam_moi(); m1 = ma()
         s, d = nhan_ban(goc, f'Bản {ten} mới', ngan_sach=tong, chay=chay, ngay=MAI, ma=m1); v = viec(d['id']) if s == 200 else d
         sai = du_camp(f'Bản {ten} mới', tong, abo_, cay_, chay != 'tat', MAI + 'T00:00:00+0700' if chay == 'hen' else None)
-        ok(f'nhân bản {ten}, chạy={chay}', s == 200 and v['tt'] == 'xong' and v['xong_buoc'] == v['tong_buoc'] and not v['lai'] and not v['tiep'] and not sai and F.post[0][1]['status_option'] == 'PAUSED' and (bat_cuoi() if chay != 'tat' else all(x[1].get('status') != 'ACTIVE' for x in F.post)), (s, v, sai))
+        ok(f'nhân bản {ten}, chạy={chay}', s == 200 and v['tt'] == 'xong' and v['xong_buoc'] == v['tong_buoc'] and not v['lai'] and not v['tiep'] and not sai and F.post[0][1]['status_option'] == 'PAUSED' and (bat_cuoi() if chay != 'tat' else all(x[1].get('status') != 'ACTIVE' for x in F.post if not x[0].endswith('/ads'))), (s, v, sai))
         c = moi('camp')[0]
         ok(f'nhân bản {ten}, chạy={chay}: số CRM có camp, nhóm mới', q('SELECT ten,tk,tk_id,bat,ngan_sach FROM fb_camp WHERE id=?', c['id']) == [(c['name'], 'TK1', '111', int(chay != 'tat'), 0 if abo_ else tong)] and q('SELECT COUNT(*),SUM(ngan_sach) FROM fb_nhom WHERE camp_id=?', c['id']) == [(len(cay_), tong if abo_ else 0)])
         n = len(F.post); ok('gửi lại cùng mã thì không nhân bản nữa', nhan_ban(goc, ngan_sach=tong, ma=m1)[0] == 409 and len(F.post) == n)
@@ -463,7 +479,7 @@ BV = {'77777_1234567': '77777_1234567', '1234567': '77777_1234567', 'https://www
       'https://www.facebook.com/reel/1234567': '77777_1234567', 'https://www.facebook.com/permalink.php?story_fbid=1234567&id=77777': '77777_1234567', 'https://m.facebook.com/story.php?story_fbid=1234567&id=77777&x=2': '77777_1234567'}
 for v, dung in BV.items():
     lam_moi(); s, d = nhan_ban('10', 'Bài Page', ngan_sach=300000, chay='ngay', bai=[], bai_viet=v)
-    mau = [x['story'] for x in F.o.values() if x['cap'] == 'mau']
+    mau = [x['story'] for x in F.o.values() if x['cap'] == 'bai' and x['id'] not in GOC_ID]
     ok(f'bài viết Page: {v}', s == 200 and mau == [dung] and not du_camp('Bài Page', 300000, False, {'11': ['mới']}, True) and bat_cuoi(), (s, d, mau, du_camp('Bài Page', 300000, False, {'11': ['mới']}, True)))
 lam_moi(); ok('bài viết khác Page, không đọc được mã thì báo', [nhan_ban('10', ngan_sach=300000, bai_viet=v)[0] for v in ('88888_1234567', 'https://www.facebook.com/msmile/posts/pfbid0AbC', 'https://xau.example/1', 'https://www.facebook.com/permalink.php?story_fbid=1234567&id=88888')] == [400] * 4 and not F.post)
 for cap, i, cha in (('nhom', '21', 'nhom'), ('nhom', '11', 'nhom'), ('bai', '111', 'bai')):
@@ -595,6 +611,20 @@ ok('đưa một dòng lên: thành Đã lên', s == 200 and q('SELECT tt,ten_cam
 n = len(F.post); ok('không lên hai lần', nhan_ban('10', ke_hoach=i, ngan_sach=250000)[0] == 409 and api('GET', 'khung', dict(ke_hoach=str(i)))[0] == 409 and len(F.post) == n)
 lam_moi(); n = len(F.post)
 ok('dòng chưa duyệt, camp khác tài khoản đề xuất thì không lên', [nhan_ban('10', ke_hoach=kh(tt='de_xuat'), ngan_sach=250000)[0], nhan_ban('10', ke_hoach=kh(tk='TK2', stt=2), ngan_sach=250000)[0]] == [400, 400] and len(F.post) == n)
+# ---------- Quyền Page, mẫu quảng cáo ----------
+lam_moi(); d = nhan_ban('10', 'Mẫu', ngan_sach=300000)[1]; b_ = F.con('bai', campaign_id=viec(d['id'])['moi_id'])
+ok('bài mới dùng đúng mẫu của bài gốc, kiểm trước mọi bài', len(b_) == len(F.thu) == 3 and {x['bang'] for x in b_} == {'creative_id'} and all(x['mau'] == F.o[x['source_ad_id']]['mau'] for x in b_), (b_, F.thu))
+lam_moi(); F.mau_cu = {'111'}; d = nhan_ban('10', 'Mẫu cũ', ngan_sach=300000)[1]
+ok('mẫu có gói Facebook đã bỏ thì dựng lại từ chính bài viết đó', viec(d['id'])['tt'] == 'xong' and [x['bang'] for x in F.con('bai', campaign_id=viec(d['id'])['moi_id']) if x['source_ad_id'] == '111'] == ['object_story_id'], viec(d['id']))
+for tr, ten in (({'88': ['ADVERTISE']}, 'không thấy Page'), ({'88': ['ADVERTISE'], '77777': []}, 'chỉ thấy tên Page')):
+    lam_moi(); F.trang = tr
+    d = nhan_ban('10', 'Page', ngan_sach=300000)[1]; v = viec(d['id']) if isinstance(d, dict) else {}
+    ok(f'khóa {ten}: chưa tạo gì, nói rõ thiếu quyền Page', v.get('tt') == 'hong' and 'chưa được chạy quảng cáo cho Page' in v['loi'] and 'Chưa tạo gì' in v['loi'] and not F.post, (v, F.post))
+    F.trang = {'77777': ['ADVERTISE']}; api('POST', 'tiep', dict(id=d['id'])); cho()
+    ok('giao Page xong bấm Làm tiếp là chạy', viec(d['id'])['tt'] == 'xong' and len(moi('camp')) == 1, viec(d['id']))
+F.trang = {}; s, d = api('GET', 'quyen_trang')
+ok('kiểm quyền Page: nói đúng Page nào chưa được', s == 200 and [(t['ten'], t['duoc']) for t in d['trang']] == [('Page 77777', False)] and 'pages_manage_ads' in d['thieu'], (s, d))
+ok('người lên camp không xem được phần kiểm quyền', api('GET', 'quyen_trang', ai=CAMP)[0] == 403)
 lam_moi(); i, kq = kh(), []
 ds = [threading.Thread(target=lambda: kq.append(api('POST', 'nhan_ban', dict(id='10', ten='KH', ke_hoach=i, ngan_sach=250000, ma=ma()))[0])) for _ in range(4)]
 [t.start() for t in ds]; [t.join() for t in ds]; cho()
@@ -628,7 +658,7 @@ ok('không thấy camp thì 404', api('GET', 'cay', dict(camp='Không có'))[0] 
 lam_moi(); g, chan = fb.GoiLenh(KHOA, 10), []
 XAU = [('/10', dict(status='DELETED')), ('/10', dict(status='ARCHIVED')), ('/10', dict(status='')), ('/10', dict(status=None)), ('/10', dict(method='delete')), ('/10', dict(lifetime_budget=1)), ('/10', dict(status='PAUSED', bid_amount=1)), ('/10', dict(access_token='x')), ('/10/copies', dict(status_option='INHERITED_FROM_SOURCE')),
        ('/10/copies', dict(end_time='x')), ('/10/copies/', {}), ('/10/', dict(status='PAUSED')), ('/10?x=1', dict(status='PAUSED')), ('/10\n', dict(status='PAUSED')), ('/act_111', dict(name='x')), ('/act_111/campaigns', dict(name='x')), ('/act_111/adsets', dict(name='x')), ('/act_111/ads', dict(name='x', status='DELETED')),
-       ('/act_111/adcreatives', dict(name='x', status='ACTIVE')), ('/me/feed', dict(name='x')), ('/', dict(status='PAUSED')), ('', dict(status='PAUSED')), ('/../10', dict(status='PAUSED')), ('/１０', dict(status='PAUSED')), ('/10/ads', dict(name='x')), ('/10/copies', dict(status='ACTIVE'))]
+       ('/act_111/adcreatives', dict(name='x')), ('/act_111/ads', dict(name='x', creative={'image_hash': 'x'})), ('/act_111/ads', dict(creative={'creative_id': '1'}, execution_options=['synchronous_ad_review'])), ('/me/feed', dict(name='x')), ('/', dict(status='PAUSED')), ('', dict(status='PAUSED')), ('/../10', dict(status='PAUSED')), ('/１０', dict(status='PAUSED')), ('/10/ads', dict(name='x')), ('/10/copies', dict(status='ACTIVE'))]
 for p, d in XAU:
     try:
         g.post(p, **d); chan.append((p, d))
