@@ -376,19 +376,22 @@
           <div class="tnk-chon-nut"><button type="button" class="nut" data-tk-huy>Quay lại</button><button type="button" class="nut chinh" data-tk-noi ${tk.chon.size ? '' : 'disabled'}>${tk.chon.size ? `Nối ${tk.chon.size} Page` : 'Chọn Page để nối'}</button></div></div>` : ''}
         <details class="tnk-them" ${tk ? 'hidden' : ''} ${c.page.length ? '' : 'open'}><summary>${c.page.length ? 'Thêm Page, đổi khóa' : 'Dán khóa để nối'}</summary>
           <p class="tnk-nhanh"><b>Cách nhanh, nối mọi Page một lần.</b> Trong Pancake: bấm tên tài khoản, Personal Settings, API Access Token. Khóa này chỉ dùng một lần để lấy khóa từng Page, CRM không lưu.</p>
-          <div class="tnk-hang"><input type="password" data-k-tk placeholder="Khóa tài khoản" aria-label="Khóa tài khoản Pancake" autocomplete="off"><button type="button" class="nut chinh" data-lay-page>Lấy các Page</button></div>
+          <div class="tnk-hang"><input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-k-tk placeholder="Khóa tài khoản" aria-label="Khóa tài khoản Pancake"><button type="button" class="nut chinh" data-lay-page>Lấy các Page</button></div>
           <p class="tnk-nhanh"><b>Hoặc nối từng Page.</b> Trong Pancake: chọn Page, Settings, Tools, Public API access token.</p>
-          <div class="tnk-hang ba"><input data-k-id list="tnk-goi-y" placeholder="Mã Page" aria-label="Mã Page" autocomplete="off"><datalist id="tnk-goi-y">${c.goi_y.map(g => html`<option value="${g.id}">${g.ten || 'Page'}, ${g.so} đơn 30 ngày qua</option>`)}</datalist><input data-k-ten placeholder="Tên Page" aria-label="Tên Page" maxlength="120" autocomplete="off"><input type="password" data-k-pg placeholder="Khóa Page" aria-label="Khóa Page" autocomplete="off"><button type="button" class="nut" data-luu-page>Nối</button></div></details></section>
+          <div class="tnk-hang ba"><input data-k-id list="tnk-goi-y" placeholder="Mã Page" aria-label="Mã Page" autocomplete="off"><datalist id="tnk-goi-y">${c.goi_y.map(g => html`<option value="${g.id}">${g.ten || 'Page'}, ${g.so} đơn 30 ngày qua</option>`)}</datalist><input data-k-ten placeholder="Tên Page" aria-label="Tên Page" maxlength="120" autocomplete="off"><input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-k-pg placeholder="Khóa Page" aria-label="Khóa Page"><button type="button" class="nut" data-luu-page>Nối</button></div></details></section>
       <section class="tnk-cai"><div class="khoi-dau"><h3>2. AI đọc tin, soạn đơn</h3><label class="cong-tac"><input type="checkbox" data-ai-bat ${c.ai.bat ? 'checked' : ''}>${c.ai.bat ? 'Đang bật' : 'Đang tắt'}</label></div>
         ${c.ai.dung ? html`<p class="nhac vang">${icon('canh')}<span>${c.ai.dung}</span></p>` : ''}
         <p class="mo">Bật lên là nội dung chat được gửi sang Claude (Anthropic) để đọc. CRM bỏ tên khách, che số điện thoại, email và dòng địa chỉ trước khi gửi, nhưng cách viết lạ có thể lọt. Opus lưu nội dung 30 ngày theo quy định của Anthropic. Chưa bật vẫn có lọc khách tiềm năng và lời báo.</p>
-        <div class="luoi">${o('Khóa Claude', html`<input type="password" data-ai-khoa placeholder="${c.ai.khoa ? `Đã có, đuôi ${c.ai.khoa}` : 'Tạo ở platform.claude.com, mục API keys'}" autocomplete="off">`, { ca: true })}
+        <div class="luoi">${o('Khóa Claude', html`<input type="text" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" data-ai-khoa placeholder="${c.ai.khoa ? `Đã có, đuôi ${c.ai.khoa}` : 'Dán khóa bắt đầu bằng sk-ant-'}">`, { ca: true })}
           ${o('Loại AI', html`<select data-ai-model>${c.ai.models.map(([k, t]) => html`<option value="${k}" ${k === c.ai.model ? 'selected' : ''}>${t}</option>`)}</select>`)}${o('Trần mỗi ngày (USD)', html`<input type="number" data-ai-usd min="0.1" max="200" step="0.5" value="${c.ai.tran_usd}">`)}</div>
+        <details class="tnk-them tnk-cach"><summary>Cách tư vấn AI làm theo${c.ai.cach_rieng ? ' (đã sửa)' : ''}</summary>
+          <p class="tnk-nhanh">AI dùng phần này khi soạn câu trả lời cho nhân viên. Đừng ghi giá hay mức giảm theo đợt, AI lấy giá từ danh mục. Xóa trắng rồi lưu để về bản mẫu.</p>
+          <textarea data-ai-cach maxlength="6000" aria-label="Cách tư vấn AI làm theo">${c.ai.cach}</textarea></details>
         <div class="tnk-chi"><span class="so">Hôm nay ${fmt.so(c.ai.nay.lan)} lượt, ${c.ai.nay.usd.toFixed(2)} USD. Tháng này ${fmt.so(c.ai.thang.lan)} lượt, ${c.ai.thang.usd.toFixed(2)} USD</span><button type="button" class="nut chinh" data-ai-luu>Lưu</button></div></section>
       ${c.nv.length ? html`<section class="tnk-cai"><div class="khoi-dau"><h3>3. Ai là ai</h3><small>Để khách giao cho ai bên Pancake thì người đó nhận báo trong CRM</small></div>${c.nv.map(n => html`<div class="tnk-nv"><span class="cat">${n.ten || 'Không tên'}</span><select data-nv="${n.id}" aria-label="Nhân viên CRM của ${n.ten}"><option value="">Chưa nối</option>${nv.map(u => html`<option value="${u.id}" ${u.id === n.uid ? 'selected' : ''}>${u.name}</option>`)}</select></div>`)}</section>` : ''}
       <p class="mo tnk-ghi">CRM không bao giờ tự nhắn khách, chỉ gửi khi nhân viên bấm. Nội dung tin tự xóa sau ${c.giu} ngày.</p>`;
     const g = App.modal({ tieuDe: 'Cài đặt tin nhắn khách', keo: true, than: html`<div data-cai-than>${veCai()}</div>` }), than = $('[data-cai-than]', g);
-    const lai = async () => { const mo = $('.tnk-them', than)?.open; c = await api.get(G + '/cai'); ve(than, veCai()); if (mo) $('.tnk-them', than).open = c.page.length === 0; };
+    const lai = async () => { const mo = $('.tnk-them', than)?.open, cach = $('.tnk-cach', than)?.open; c = await api.get(G + '/cai'); ve(than, veCai()); if (mo) $('.tnk-them', than).open = c.page.length === 0; if (cach) $('.tnk-cach', than).open = true; };
     const gui = (b, duong, body, cau) => App.lam(b, async () => { try { await api.post(G + '/cai/' + duong, body, LAU(40000)); } finally { await lai(); } }, cau);
     const v = s => $(s, than).value.trim();
     g.addEventListener('close', () => xong?.());
@@ -417,7 +420,7 @@
     const gui2 = b => App.lam(b, async () => { await api.post(G + '/cai/page', { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') }, LAU(40000)); await lai(); }, 'Đã nối Page');
     const aiThan = bat => ({ bat, model: v('[data-ai-model]'), tran_usd: v('[data-ai-usd]'), khoa: v('[data-ai-khoa]') || undefined });
     on(than, 'change', '[data-ai-bat]', i => gui(i, 'ai', aiThan(i.checked), i.checked ? 'Đã bật AI đọc tin' : 'Đã tắt AI'));
-    on(than, 'click', '[data-ai-luu]', b => gui(b, 'ai', aiThan(c.ai.bat), 'Đã lưu'));
+    on(than, 'click', '[data-ai-luu]', b => gui(b, 'ai', { ...aiThan(c.ai.bat), cach: v('[data-ai-cach]') }, v('[data-ai-khoa]') ? 'Khóa dùng được, đã lưu' : 'Đã lưu'));
     on(than, 'change', '[data-nv]', s => gui(s, 'nv', { id: s.dataset.nv, uid: s.value }, 'Đã nối'));
   };
 })();

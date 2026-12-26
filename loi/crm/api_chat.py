@@ -412,14 +412,14 @@ def _doc_khoa(v, ten):
 
 @route('GET', '/api/chat/cai', quyen=CAI)
 def xem_cai(x):
-    db, c, kc = x.db, cau_hinh(x.db, ch.MA), lay_khoa(ai.KHOA)
+    db, c, kc = x.db, cau_hinh(x.db, ch.MA), ai.khoa()
     page = rows(db.execute('SELECT p.*,(SELECT COUNT(*) FROM chat_hoi h WHERE h.page_id=p.id) so FROM chat_page p ORDER BY p.ten'))
     for p in page:
         p['khoa'] = lay_khoa(f"{ch.MA}:{p['id']}")[-4:]
     da = {p['id'] for p in page}
     goi_y = rows(db.execute("SELECT d.page_id id, MAX(d.page) ten, COUNT(*) so FROM don_pos d JOIN orders o ON o.id=d.order_id WHERE d.page_id<>'' AND o.created>=? GROUP BY d.page_id ORDER BY so DESC LIMIT 12", (_lui(days=30),)))
     return {'bat': bool(c.get('bat')), 'gui': c.get('gui') is not False, 'ngay': c.get('ngay', 2), 'page': page, 'goi_y': [g for g in goi_y if g['id'] not in da], 'nv': sorted(({'id': k, **v} for k, v in cau_hinh(db, ch.MA + '_nv').items()), key=lambda v: (bool(v.get('uid')), v['ten'])),
-            'chay': dict(ch.TRANG_THAI), 'giu': ch.GIU, 'ai': {**ai.cai(db), 'khoa': kc[-4:] if kc else '', 'models': [[k, v[0]] for k, v in ai.MODEL.items()], 'nay': one(db.execute('SELECT lan,loi,usd FROM chat_ai_ngay WHERE ngay=?', (hom_nay(),))) or {'lan': 0, 'loi': 0, 'usd': 0},
+            'chay': dict(ch.TRANG_THAI), 'giu': ch.GIU, 'ai': {**ai.cai(db), 'cach': ai.cach(db), 'cach_rieng': bool(ai.cai(db)['cach']), 'khoa': kc[-4:] if kc else '', 'models': [[k, v[0]] for k, v in ai.MODEL.items()], 'nay': one(db.execute('SELECT lan,loi,usd FROM chat_ai_ngay WHERE ngay=?', (hom_nay(),))) or {'lan': 0, 'loi': 0, 'usd': 0},
             'thang': one(db.execute('SELECT COALESCE(SUM(lan),0) lan,COALESCE(SUM(usd),0) usd FROM chat_ai_ngay WHERE ngay>=?', (hom_nay()[:8] + '01',)))}}
 
 
@@ -548,15 +548,14 @@ def noi_nv(x):
 @route('POST', '/api/chat/cai/ai', quyen=CAI)
 def cai_ai(x):
     b, c = x.body, ai.cai(x.db)
-    if b.get('khoa'):
-        luu_khoa(ai.KHOA, _doc_khoa(b['khoa'], 'Claude Console'))
-        c['dung'] = ''
-    if b.get('bo_khoa') is True:
-        luu_khoa(ai.KHOA, '')
-        b = {**b, 'bat': False}
     model = b.get('model') or c['model']
     if model not in ai.MODEL:
         raise Loi('Chọn loại AI trong danh sách')
+    moi = str(b.get('khoa') or '').strip()
+    if moi.startswith('sk-ant-admin'):
+        raise Loi('Đây là khóa quản trị (Admin). Vào platform.claude.com, mục API keys, tạo khóa thường')
+    if moi and not ai.DANG_KHOA.fullmatch(moi):
+        raise Loi('Đây không phải khóa Claude. Khóa đúng bắt đầu bằng sk-ant-, lấy ở platform.claude.com, mục API keys')
     try:
         usd = float(b.get('tran_usd') if b.get('tran_usd') not in (None, '') else c['tran_usd'])
     except (TypeError, ValueError):
@@ -564,7 +563,23 @@ def cai_ai(x):
     if not 0 < usd <= 200:
         raise Loi('Mức tiền trần từ trên 0 đến 200 USD mỗi ngày')
     bat_ = b.get('bat') is True if 'bat' in b else c['bat']
-    if bat_ and not lay_khoa(ai.KHOA):
+    if 'cach' in b:
+        cach = str(b['cach'] or '').replace('\r', '').strip()
+        if len(cach) > 6000:
+            raise Loi('Cách tư vấn dài quá 6.000 ký tự')
+        c['cach'] = '' if cach == ai.cach_mau() else cach
+    if moi:
+        with ngoai_khoa():
+            try:
+                ai.thu_khoa(moi, model)
+            except ai.LoiAI as e:
+                raise Loi(e.msg.replace(' rồi bật lại', ''))
+        luu_khoa(ai.KHOA, moi)
+        c['dung'] = ''
+    if b.get('bo_khoa') is True:
+        luu_khoa(ai.KHOA, '')
+        bat_ = False
+    if bat_ and not ai.khoa():
         raise Loi('Dán khóa Claude trước khi bật')
     if bat_ and not c['bat']:
         ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'ai_luc': _lui(hours=2)})  # chỉ đọc hội thoại từ lúc bật, lùi vài giờ

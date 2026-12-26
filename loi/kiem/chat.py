@@ -216,6 +216,11 @@ def kiem(t):
     x = s1.get('chat/xem', id='h-nong')[1]
     ok('chưa có AI vẫn soạn được từ mã khách nhắc', [m['ma'] for m in x['nhap']['mon']] == ['B12'] and 'Láng' in x['nhap']['tin_giao'], x['nhap'])
     ok('chưa có khóa thì không bật được AI', ql.post('chat/cai/ai', bat=True)[0] == 400)
+    n = len(g.goi)
+    ok('chuỗi lạ (mật khẩu tự điền) không được nhận làm khóa, không gửi ra ngoài', all(ql.post('chat/cai/ai', bat=True, khoa=k)[0] == 400 for k in ('MatKhauDangNhapRatDai123456', 'sk-ant-admin01-0123456789abcdefgh')) and not any('/v1/m' in p for p in g.goi[n:]) and not ql.get('chat/cai')[1]['ai']['khoa'])
+    st, d = ql.post('chat/cai/ai', bat=True, khoa='sk-ant-khong-dung-0123456789')
+    ok('khóa đúng dạng mà Claude không nhận thì không lưu', st == 400 and 'không nhận khóa' in str(d) and not ql.get('chat/cai')[1]['ai']['khoa'], d)
+    ok('sửa được cách tư vấn', ql.post('chat/cai/ai', bat=False, cach='Luôn chào bằng tên cửa hàng')[0] == 200 and ql.get('chat/cai')[1]['ai']['cach'] == 'Luôn chào bằng tên cửa hàng')
 
     def tra(chu):
         if 'đỏ đô' in chu:
@@ -230,6 +235,9 @@ def kiem(t):
     gui = '\n'.join(a['messages'][0]['content'] for a in g.ai)
     ok('không gửi tên, số, địa chỉ khách', not any(s in gui for s in ('Lan Anh', '0987', '654 321', 'Láng', 'Đống Đa')) and '[số điện thoại]' in gui and '[địa chỉ]' in gui, gui)
     ok('lệnh gửi AI đúng khuôn', all('temperature' not in a and 'tool_choice' not in a and a['output_config']['format']['type'] == 'json_schema' and a['system'][-1]['cache_control'] for a in g.ai))
+    ok('AI nhận cách tư vấn của cửa hàng', all('Luôn chào bằng tên cửa hàng' in a['system'][0]['text'] for a in g.ai))
+    ql.post('chat/cai/ai', cach='')
+    ok('xóa trắng thì về bản mẫu của dự án', ql.get('chat/cai')[1]['ai']['cach_rieng'] is False)
     ok('danh mục gửi kèm có mã, màu, giá', 'B12' in g.ai[0]['system'][-1]['text'] and 'Đỏ đô' in g.ai[0]['system'][-1]['text'])
     x = s1.get('chat/xem', id='h-nong')[1]
     mon = x['nhap']['mon']

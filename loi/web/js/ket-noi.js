@@ -63,7 +63,7 @@
     e?.preventDefault?.();
     if (await App.hoi('Xóa khóa POS Cake?', { nut: 'Xóa khóa', nguy: true, giaiThich: 'Kết nối cũng tắt theo. Đơn đã lấy về vẫn còn. Muốn khóa hết hiệu lực hẳn, hãy xóa cả ở POS Cake.' }) && await App.lam(b, () => api.post(G + '/xoa_khoa'), 'Đã xóa khóa')) await moiHet();
   }
-  const oKhoa = () => o('Khóa API', html`<input type="password" name="khoa" autocomplete="off" spellcheck="false" placeholder="Dán khóa vào đây">`);
+  const oKhoa = () => o('Khóa API', html`<input type="text" name="khoa" class="o-khoa" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" placeholder="Dán khóa vào đây">`);
   function doiKhoa(b, e) {
     e?.preventDefault?.();
     App.modal({ tieuDe: 'Đổi khóa POS Cake', rong: 'nho', nut: 'Lưu khóa', than: html`<div class="luoi mot">${oKhoa()}</div>`, luu: async f => { await api.post(G + '/khoa', f); App.toast('Đã lưu khóa'); App.lamMoi(); } });
