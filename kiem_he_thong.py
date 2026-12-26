@@ -29,7 +29,7 @@ for ma in ('an-cung', 'msmile'):
 bang_cu = so(os.path.join(T, 'msmile', 'crm.db'), "SELECT SUM(doanh_thu) FROM ds_dong WHERE ngay BETWEEN '2026-12-01' AND '2026-12-24' AND (chot=1 OR doi=1)")[0]
 
 log = open(os.path.join(T, 'may.log'), 'w', encoding='utf-8')
-p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(H, 'chay.py')], cwd=H, stdout=log, stderr=log, env={**os.environ, 'HP_PORT': str(PORT), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': T})
+p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(H, 'chay.py')], cwd=H, stdout=log, stderr=log, env={**os.environ, 'HP_PORT': str(PORT), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': T, 'HP_TB_NHIP': '2'})
 
 
 class Nguoi:
@@ -80,6 +80,11 @@ try:
             if m[0] != 200: kt(f'{ma} {u}', False, m)
             cham.append((round((time.time() - t) * 1000), u.split('?')[0]))
         print(f'  {ma}: chậm nhất', sorted(cham)[-3:], 'ms')
+    tt_db = os.path.join(T, 'trung-tam', 'crm.db')
+    for _ in range(100):
+        if so(tt_db, "SELECT COUNT(*) FROM tb_du_an WHERE nhan<>'{}'")[0] >= 3: break
+        time.sleep(.3)
+    kt('Dự án nào cũng gửi được tin lên chuông', so(tt_db, "SELECT COUNT(*) FROM tb_du_an WHERE nhan<>'{}'")[0] >= 3)
     s = Nguoi(); mk = secrets.token_urlsafe(12)
     r = chu.goi('POST', '/tt/api/nhan-su/luu', {'ten': 'Sale thử', 'ten_dang_nhap': 'salethu', 'mat_khau': mk, 'vai_he_thong': 'thanh_vien'})
     i = r[1].get('id'); r2 = chu.goi('POST', '/tt/api/nhan-su/du-an', {'id': i, 'ma': 'msmile', 'vai_tro': 'sale'})

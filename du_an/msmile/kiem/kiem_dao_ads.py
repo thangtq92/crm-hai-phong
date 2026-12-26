@@ -64,6 +64,12 @@ def a(n, camp, ma, chi, dt=0):
         i[0] += 1
         db.execute("INSERT INTO ds_dong(dong_so,ngay,sdt,ma,doanh_thu,so_luong,camp,tk,page,nhom_qc,qc_id,chot,doi,mess) VALUES(?,?,?,?,?,1,?,'TK 1','Page 1','n1','',1,0,1)", (i[0], ng(n), '09000000%02d' % i[0], ma, dt, camp))
 trong = k.api_quyet_dinh(X())
+from crm import bao_tin as bt0
+from crm.nguon import ghi_cau_hinh
+from da import bao_tin as bt
+def bao(moc={}): bt._nho.clear() if moc is None else None; return bt.tin(db, moc or {}, bt0.Nguoi(db))
+db.execute("INSERT INTO users(id,name,username,role,active) VALUES(1,'Q','q','quanly',1),(2,'S','s','sale',1)")
+b = {'trong': bao()}
 for n in (-4, -3, -2, -1):
     a(n, '1-tot', 'BD1', 150000, 1500000)
     a(n, '2-hoan', 'BD2', 150000, 1500000)
@@ -80,6 +86,16 @@ db.execute("INSERT INTO ngan_sach_ads(tk,camp,nhom_qc,ngan_sach,mess) VALUES('TK
 db.execute("INSERT INTO nap_ads(luc,tep,bang,so,tu,den) VALUES(?,'t','ads',1,'','')", (core.bay_gio(),))
 db.commit()
 r = k.api_quyet_dinh(X()); cu = dict(ds=k.So(db).dang_chay()); dao = da_.dao(X())
+x_ = lambda t: {i['khoa']: [i['ai'], i['ids'], i['tieu'], i['chu']] for i in t['tin']}
+b['tat'] = x_(bao()); goc_ = bt._dung_tat; bt._dung_tat = lambda db: [('3-lo', 'TK 1')]; b['giu'] = x_(bao(None)); bt._dung_tat = goc_; bt._nho.clear()
+k.api_da_lam(X(dict(camp='4-khong-don', tk='TK 1', hanh_dong='tat'))); b['lam'] = x_(bao())
+db.execute("DELETE FROM camp_lenh WHERE camp='4-khong-don'")
+moc = bao()['moc']
+for i, (tt, u, buoc) in enumerate((('xong', 1, '{}'), ('xong', 1, '{}'), ('hong', 1, '{}'), ('xong', None, '{}'))):
+    db.execute("INSERT INTO fb_lenh(ma,loai,cap,doi_tuong,ten,tt,user_id,buoc,luc,xong_luc) VALUES(?,'nhan_ban','camp','9','Tên camp riêng',?,?,?,?,?)", (str(i), tt, u, buoc, core.bay_gio(), core.bay_gio()))
+t = bao(moc); b['nb'] = [[i['ai'], i['n'], i['nhieu'], i['nd']] for i in t['su_kien']]; b['nb2'] = [bao()['su_kien'], bao(t['moc'])['su_kien']]
+ghi_cau_hinh(db, 'ads_that', {'tk': [{'id': '1', 'ten': 'TK 1'}], 'nguon': 'fb', 'dung': 'Hết hạn'}); b['khoa'] = x_(bao())
+db.execute("DELETE FROM fb_lenh"); db.execute("DELETE FROM settings WHERE key='nguon_ads_that'"); db.execute('DELETE FROM users'); db.commit(); bt._nho.clear()
 k.api_da_lam(X(dict(camp='1-tot', tk='TK 1', hanh_dong='tang')))
 k.api_lap(X({})); sau = k.api_quyet_dinh(X())
 db.execute("UPDATE camp_ke_hoach SET sua_luc='2020-01-01T00:00:00'")
@@ -90,7 +106,7 @@ def khop(n):
 a(0, '1-tot', 'BD1', 70000); cd = da_.tong_quan(X(ky='nay')); db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(0),))
 tq = [[cd['co'], cd['co_don'], cd['tong']['chi']], tq['nay']['co'], [tq[n]['co'] and khop(n) for n in ('qua', 'ba', 'bay')], [tq['ba']['tu'], tq['ba']['den']] == [ng(-3), ng(-1)], tq['qua']['tong']['chi'], tq['qua']['lang_phi']['camp']]
 du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
-print(json.dumps(dict(tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+print(json.dumps(dict(b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
   tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
   lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 """
@@ -126,6 +142,13 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
     else:
         k = json.loads(kq.stdout.strip().split('\n')[-1]); c = k['chay']
         nhom = {x: c[x]['nhom'] for x in c}
+        b = k['b']
+        ok('chuông: chưa có số thì không tin', b['trong']['tin'] == [] and b['trong']['su_kien'] == [], b['trong'])
+        ok('chuông: camp nên tắt đúng nhóm Cắt của màn Quyết định, chỉ người có quyền', b['tat'] == {'camp_tat': [[1], b['tat']['camp_tat'][1], '2 camp nên tắt hôm nay', False]} and sorted(b['tat']['camp_tat'][1]) == ['3-lo|TK 1', '4-khong-don|TK 1'], b['tat'])
+        ok('chuông: đơn thật còn lãi thì không xúi tắt', b['giu']['camp_tat'][1] == ['4-khong-don|TK 1'] and b['giu']['camp_giu'][1] == ['3-lo|TK 1'], b['giu'])
+        ok('chuông: đánh dấu đã làm thì bớt', b['lam']['camp_tat'][1] == ['3-lo|TK 1'], b['lam'])
+        ok('chuông: nhân bản báo người bấm, gộp theo kết quả, không báo lại', sorted(i[:2] for i in b['nb']) == [[[1], 1], [[1], 2]] and any('hỏng' in i[2] for i in b['nb']) and b['nb2'] == [[], []], (b['nb'], b['nb2']))
+        ok('chuông: khóa Facebook hỏng báo cả Chủ', b['khoa'].get('khoa_fb', [0, 0, 0, 0])[3] is True, b['khoa'])
         ok('chưa nạp số thì không khuyên gì', k['trong']['co_du_lieu'] is False and k['trong']['chay'] == [], k['trong'])
         ok('mỗi camp đúng nhóm việc', nhom == {'1-tot': 'tang', '2-hoan': 'canh', '3-lo': 'cat', '4-khong-don': 'cat', '5-it': 'cho', '6-sap-cat': 'canh'}, {x: (c[x]['nhom'], c[x]['noi']) for x in c})
         ok('ROAS cao mà hoàn cao thì cảnh báo, không khuyên tăng', c['2-hoan']['roas3'] == 10 and 'hoàn 100' in c['2-hoan']['noi'] and c['2-hoan']['pt'] == 0, c['2-hoan'])
