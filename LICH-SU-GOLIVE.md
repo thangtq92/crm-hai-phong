@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.31 (đang chạy)** | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
+| **3.32 (đang chạy)** | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
+| 3.31 | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
 | 3.30 | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
 | 3.29 | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
 | 3.28 | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
@@ -59,6 +60,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.32, 26/12/2026 18:15
+
+**Cập nhật**
+- Msmile, Khai thác khách, thẻ Nên gọi hôm nay: năm số chính (khách nên gọi, đã mua, mỗi đơn, mua từ 2 lần, từng hoàn đổi) tính theo đúng nhóm khách đang lọc.
+- Khối "Nhóm khách này mua gì": xếp hạng size, màu, mã theo số bộ, số khách hoặc doanh số; xem theo tháng hoặc bảng size và màu; chọn món mua trong 30 ngày, 90 ngày, 1 năm.
+- Bấm một dòng size, màu, mã để lọc luôn danh sách gọi. Khối thu gọn được, trên điện thoại mặc định đóng.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Khách cũ không còn chi tiết từng món chỉ có trong tổng tiền, không có trong size, màu, mã. Màn có ghi chú số khách này.
+- Doanh số không trừ hàng trả, để khớp ô Đã mua; số bộ thì đã trừ.
+- Mỗi lần đổi bộ lọc tính thêm khoảng 0,1 giây trên máy thử. Chưa thử trên điện thoại thật.
+- Bản quay lại: `/root/truoc-gbd5d8588.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.31, 26/12/2026 17:47
 
