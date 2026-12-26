@@ -83,7 +83,7 @@ def _doc_moc(ds, bo):
         v = [m[k] for m in kq]
         lap = next((x for x in v if v.count(x) > 1), None)
         if lap is not None:
-            raise Loi(f'{ten_bo}: {chu} "{lap}" bị lặp')
+            raise Loi(f'{ten_bo}: {chu} {lap} bị lặp')
     if len({m['cu'] for m in kq if m['cu'] is not None}) < sum(m['cu'] is not None for m in kq):
         raise Loi(f'{ten_bo}: danh sách mốc chưa đúng, tải lại trang')
     return kq
