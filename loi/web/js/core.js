@@ -30,7 +30,7 @@ const hanChu = due => { const n = soNgay(homNay(), due); return n < 0 ? `Quá h�
 /* Kỳ xem dùng chung cho Dashboard, Báo cáo, Chăm lại: ky.khoang('thang') -> [từ, đến] */
 const ky = {
   MD: 'nay', // mặc định ở mọi màn
-  DS: [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước'], ['quy', 'Quý này'], ['nam', 'Năm nay'], ['chon', 'Chọn ngày']],
+  DS: [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['3', '3 ngày'], ['5', '5 ngày'], ['7', '7 ngày'], ['thang', 'Tháng này'], ['truoc', 'Tháng trước'], ['quy', 'Quý này'], ['nam', 'Năm nay'], ['chon', 'Chọn ngày']],
   /* Đọc kỳ từ tham số đường dẫn: [mã kỳ, từ, đến]. Sai hoặc thiếu thì về mặc định */
   doc(q, md = ky.MD) { let k = ky.DS.some(x => x[0] === q.ky) ? q.ky : md; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = md; return k === 'chon' ? [k, q.tu, q.den] : [k, ...ky.khoang(k)]; },
   /* Tham số để ghi lại vào đường dẫn */
@@ -40,7 +40,7 @@ const ky = {
     if (k === 'nay') return [nay, nay];
     if (k === 'qua') return [congNgay(nay, -1), congNgay(nay, -1)];
     if (k === 'nam') return [nay.slice(0, 5) + '01-01', nay];
-    if (k === '7') return [congNgay(nay, -6), nay];
+    if (['3', '5', '7'].includes(k)) return [congNgay(nay, 1 - k), nay];
     if (k === 'truoc') { const cuoi = congNgay(dau(nay), -1); return [dau(cuoi), cuoi]; }
     if (k === 'quy') { const th = Math.floor((+nay.slice(5, 7) - 1) / 3) * 3 + 1; return [`${nay.slice(0, 5)}${String(th).padStart(2, '0')}-01`, nay]; }
     return [dau(nay), nay];
@@ -531,12 +531,12 @@ document.addEventListener('change', e => {
 
 /* Thanh lọc ngày, một kiểu ở mọi màn, luôn nằm ngay dưới tiêu đề: Hôm nay | Hôm qua | 7 ngày | Tháng này | Tháng trước | Khác.
    Vẽ: ${thanhKy(k, tu, den, { them: html`ô lọc khác` })}. Gắn một lần: ganKy(el, ({ ky, tu, den }) => ...) */
-const KY_CHINH = 5;
+const _kyChinh = ['nay', 'qua', '7', 'thang', 'truoc'], KY_CHINH = ky.DS.filter(x => _kyChinh.includes(x[0])), KY_KHAC = ky.DS.filter(x => !_kyChinh.includes(x[0]));
 /* Điện thoại, và thanh lọc hẹp: cả dãy ngày gọn thành một nút "Tháng này 01/12 – 26/12", bấm mở danh sách */
 const kyGon = (k, tu, den) => { const t = ky.DS.find(x => x[0] === k), n = s => s.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); return html`${icon('lich')}${t ? html`${k === 'chon' ? '' : html`<b>${t[1]}</b>`}<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : html`<b>Chọn ngày</b>`}${icon('xuong')}`; };
 const thanhKy = (k, tu, den, { them = '', chu = true } = {}) => {
-  const khac = ky.DS.slice(KY_CHINH).find(x => x[0] === k);
-  return html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}"><div class="tab" role="group" aria-label="Khoảng ngày">${ky.DS.slice(0, KY_CHINH).map(([i, t]) => html`<button type="button" data-ky="${i}" aria-pressed="${String(i === k)}">${t}</button>`)}<button type="button" data-ky-khac aria-haspopup="menu" aria-pressed="${String(!!khac)}">${khac ? khac[1] : 'Khác'}${icon('xuong')}</button></div><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="menu" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>
+  const khac = KY_KHAC.find(x => x[0] === k);
+  return html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}"><div class="tab" role="group" aria-label="Khoảng ngày">${KY_CHINH.map(([i, t]) => html`<button type="button" data-ky="${i}" aria-pressed="${String(i === k)}">${t}</button>`)}<button type="button" data-ky-khac aria-haspopup="menu" aria-pressed="${String(!!khac)}">${khac ? khac[1] : 'Khác'}${icon('xuong')}</button></div><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="menu" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>
     ${chu ? html`<span class="so mo ky-chu">${ky.chu(tu, den)}</span>` : ''}${them}</div>`;
 };
 const hopKy = (tu, den, xong) => App.modal({
@@ -551,14 +551,14 @@ const ganKy = (el, doi) => {
   };
   on(el, 'click', '.thanh-ky [data-ky]', b => chon1(b.dataset.ky, b.closest('.thanh-ky')));
   const moKy = (b, ds) => { const h = b.closest('.thanh-ky'); App.menu(b, ds.map(([i, t]) => ({ ten: t, icon: i === h.dataset.k ? 'xong' : i === 'chon' ? 'lich' : 'phai', lam: () => chon1(i, h) }))); };
-  on(el, 'click', '.thanh-ky [data-ky-khac]', b => moKy(b, ky.DS.slice(KY_CHINH)));
+  on(el, 'click', '.thanh-ky [data-ky-khac]', b => moKy(b, KY_KHAC));
   on(el, 'click', '.thanh-ky [data-ky-gon]', b => moKy(b, ky.DS));
 };
 /* Màn tự cập nhật tại chỗ (không vẽ lại cả thanh): đánh dấu kỳ đang chọn */
 const datKy = (el, k, tu, den) => {
   const h = $('.thanh-ky', el); if (!h) return;
   /* Chỉ đổi nút và chữ ngày: giữ nguyên các ô lọc kèm, chỗ đang cuộn và chỗ đang chọn */
-  const khac = ky.DS.slice(KY_CHINH).find(x => x[0] === k), n = $('[data-ky-khac]', h), c = $('.ky-chu', h);
+  const khac = KY_KHAC.find(x => x[0] === k), n = $('[data-ky-khac]', h), c = $('.ky-chu', h);
   Object.assign(h.dataset, { k, tu, den });
   $$('[data-ky]', h).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ky === k)));
   n.setAttribute('aria-pressed', String(!!khac)); ve(n, html`${khac ? khac[1] : 'Khác'}${icon('xuong')}`);

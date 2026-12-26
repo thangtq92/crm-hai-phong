@@ -91,6 +91,16 @@ db.execute("INSERT INTO ads_ngay(ngay,tk,camp,nhom_qc,ma,page,trang_thai,chi,tin
 so_ = lambda **l: (lambda r: [r['tong']['chi'], r['tong']['don'], r['khac'], sorted(x['ten'][:1] for x in r['ds'])])(t(**l))
 ra['them'] = dict(tat_ca=so_(), phi=so_(kq='phi'), tin=so_(kq='tin'), tot=so_(kq='tot'), dat=so_(kq='dat'), nen_tat=so_(tt='bat', kq='phi', chi='150'), duoi=so_(chi='d150'), abo=so_(loai='ABO'), cbo=so_(loai='CBO'), hai=so_(nguoi='Hải'), uu=so_(uu='Tin nhắn mua hàng'), moi=so_(tuoi='1-3'), ma=so_(kq='phi', ma='BD533'), chon=[t()['chon'][x] for x in ('nguoi', 'uu')])
 db.execute("DELETE FROM ads_ngay WHERE camp LIKE '9-%'"); db.commit()
+# 3, 5, 7 ngày: dựng đúng dòng 120 trên ảnh Sheet, ROAS 3 ngày 3,95, 7 ngày 4,03 (+2%)
+p.ads.NGAY_CO_ID = ng(-13)
+for i, (n, chi, tien) in enumerate(((0, 600000, 2915000), (-2, 391944, 1000000), (-4, 100000, 0), (-6, 100000, 889000), (-8, 200000, 500000), (-20, 9, 9))):
+    db.execute("INSERT INTO ads_ngay(ngay,tk,camp,nhom_qc,ma,page,trang_thai,chi) VALUES(?,'TK 3','120-X','n','BD358','Page 3','Đang chạy',?)", (ng(n), chi))
+    if tien: d(50 + i, n, f'09111{i}', 'BD358', tien, '120-X', 'TK 3', 'Page 3', 'n', f'33000{i}00')
+db.commit()
+lay = lambda **l: next(r['ngan'] for r in t(ma='BD358', **l)['ds'])
+ra['ngan'] = [lay(), lay(cap='nhom'), lay(cap='ma'), lay(tu=ng(-6)), lay(kq='tot') if t(ma='BD358', kq='tot')['ds'] else None, 'ngan' in t(cap='ngay')['ds'][0]]
+p.ads.NGAY_CO_ID = ng(-5); ra['ngan_cu'] = lay()
+db.execute("DELETE FROM ads_ngay WHERE camp='120-X'"); db.execute("DELETE FROM ds_dong WHERE camp='120-X'"); db.commit(); p.ads.NGAY_CO_ID = '2026-12-09'
 # Tab ngân sách chỉ còn dòng tiêu đề
 na.ghi(db, 'ns', na.dich('ns', ns_[:1])); ra['khong_ns'] = t()['ngan_sach']
 print(json.dumps(ra, ensure_ascii=False))
@@ -165,5 +175,12 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('nên tắt: đang bật, chi đủ, chưa có đơn', th['nen_tat'][3] == ['9'] and th['duoi'][3] == ['1', '3'], th)
         ok('lọc loại camp, người chạy, mục tiêu, camp mới', th['abo'][3] == ['2', '9'] and th['cbo'][3] == ['1', '3', 'c'] and th['hai'][0] == 160000 and th['uu'][3] == ['2', '3'] and th['moi'][3] == ['1', '3', '9'], th)
         ok('lọc kết quả đi cùng lọc mã', th['ma'][3] == ['3'] and th['chon'] == [['Chưa rõ', 'Hải'], ['Chưa rõ', 'Tin nhắn mua hàng']], th)
+        a, *khac = k['ngan']
+        ok('3, 7 ngày khớp Sheet: ROAS 3,95 và 4,03, tăng 2%', round(a['3']['roas'], 2) == 3.95 and round(a['7']['roas'], 2) == 4.03 and round(a['7']['ss'], 2) == .02 and a['3']['ss'] is None, a)
+        ok('chi, doanh số, đơn từng khoảng', [(a[n]['chi'], a[n]['dt'], a[n]['don']) for n in '357'] == [(991944, 3915000, 2), (1091944, 3915000, 2), (1191944, 4804000, 3)], a)
+        ok('so với số ngày liền trước', round(a['3']['ss_chi'], 2) == 8.92 and a['3']['ss_dt'] is None and round(a['7']['ss_chi'], 2) == 4.96 and round(a['7']['ss_dt'], 2) == 8.61, a)
+        ok('cấp nhóm, mã, đổi khoảng xem vẫn cùng số', khac[0] == a and khac[1] == a and khac[2] == a and khac[4] is False, khac)
+        c = k['ngan_cu']
+        ok('ngày đơn chưa đủ ID thì không so', c['7']['ss'] is None and c['5']['ss'] is not None and c['3']['ss_chi'] is not None and c['5']['ss_dt'] is None, c)
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))

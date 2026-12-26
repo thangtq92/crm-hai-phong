@@ -63,6 +63,8 @@
 .pt-bang tr.pt-xau td.dau-the { box-shadow: inset 3px 0 0 var(--phi); } .pt-bang tr.pt-theo td, .pt-bang tr.pt-theo td.dau-the { background: #fff8e1; }
 .pt-o { display: flex; align-items: flex-start; gap: 6px; } .pt-o > div { min-width: 0; }
 .pt-sao { display: grid; place-items: center; border: 0; background: none; padding: 0; width: 26px; height: 26px; flex: none; color: #97a3b6; cursor: pointer; } .pt-sao .icon { width: 19px; height: 19px; } .pt-sao:hover { color: #b7791f; } .pt-sao[aria-pressed=true] { color: #b7791f; } .pt-sao[aria-pressed=true] path { fill: #f0b93a; }
+.pt-ngan { display: grid; grid-template-columns: auto 1fr auto; gap: 1px 6px; align-items: baseline; min-width: 158px; font-size: 14px; font-variant-numeric: tabular-nums; } .pt-ngan > span { font-size: var(--chu-nho); color: var(--chu-mo); } .pt-ngan > b { text-align: right; font-weight: 600; } .pt-ngan > i, .pt-doi { min-width: 54px; text-align: right; font-style: normal; font-weight: 600; font-size: var(--chu-nho); color: var(--chu-mo); white-space: nowrap; } .pt-doi.len { color: var(--tot); } .pt-doi.xuong { color: var(--do); }
+.pt-th { display: block; font-weight: 400; font-size: 12px; color: var(--chu-mo); }
 .pt-cach summary { font-weight: 600; color: var(--dau); cursor: pointer; width: fit-content; } .pt-cach li { margin: 4px 0; }
 
 @media (max-width: 1320px) { .pt-hero { grid-template-columns: minmax(0, 1fr); } .pt-ba { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pt-ba > .khoi:first-child { grid-column: 1 / -1; } .pt-ds-phi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; } .pt-xem-phi { align-self: flex-start; } }

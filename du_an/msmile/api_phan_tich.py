@@ -22,6 +22,7 @@ MUC_CHI = {'d150': (1, 149_999), '150': (150_000, 10**12), '500': (500_000, 10**
 IT_TIN = 5  # từ từng này tin nhắn mà chưa có đơn thì đáng xem lại khâu tư vấn
 KQ = {'phi': lambda o, dg: o['chi'] > 0 and not o['don'], 'tin': lambda o, dg: o['tin_nhan'] >= IT_TIN and not o['don'], 'yeu': lambda o, dg: dg == 'yeu' and o['don'],
       'dat': lambda o, dg: dg == 'dat', 'tot': lambda o, dg: dg == 'tot'}
+NGAN = (3, 5, 7)  # số ngày gần nhất tính tới ngày cuối của khoảng đang xem
 NHIEU = ('ma', 'tk', 'page', 'nguoi', 'uu')  # chọn được nhiều giá trị, cách nhau bằng dấu |
 KHOA_PAGE_TAY = 'ms_ten_page'
 KHOA_SAO, SAO = 'ms_phan_tich_sao', ('camp', 'ma', 'page', 'tk')  # dòng gắn sao, chung cho cả đội như trên Sheet
@@ -215,6 +216,48 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp):
     return muc
 
 
+def _ngan(db, den, dk, hop_camp, khoa, caps):
+    """{cấp: {khóa dòng: {số ngày: chi, dt, don, roas, chi_truoc, dt_truoc}}} của 3, 5, 7 ngày tới ngày den. *_truoc: đúng từng ấy ngày liền trước.
+    ss: ROAS 5, 7 ngày so với ROAS 3 ngày, như cột "ROAS 7 ngày" của Sheet. Khoảng chạm vào trước NGAY_CO_ID thì đơn thiếu ID, không so."""
+    moi = lambda: {n: dict(chi=0, dt=0, don=0, chi_truoc=0, dt_truoc=0) for n in NGAN}  # noqa: E731
+    ra, tu = {c: defaultdict(moi) for c in caps}, core.cong_ngay(den, 1 - 2 * max(NGAN))
+    moc = {n: (core.cong_ngay(den, 1 - n), core.cong_ngay(den, 1 - 2 * n)) for n in NGAN}
+
+    def cong(r, chi, dt, don):
+        k = khoa(r)
+        for c in caps:
+            o = ra[c][k[c]]
+            for n, (nay, truoc) in moc.items():
+                if r['ngay'] >= nay:
+                    o[n]['chi'] += chi
+                    o[n]['dt'] += dt
+                    o[n]['don'] += don
+                elif r['ngay'] >= truoc:
+                    o[n]['chi_truoc'] += chi
+                    o[n]['dt_truoc'] += dt
+
+    for r in db.execute('SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(chi) chi FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page', (tu, den)):
+        if dk(r) and hop_camp((r['camp'], r['tk'])):
+            cong(r, r['chi'] or 0, 0, 0)
+    for r in db.execute("SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(doanh_thu) dt,COUNT(*) don FROM ds_dong WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page", (tu, den)):
+        if dk(r) and hop_camp((r['camp'], r['tk'])):
+            cong(r, 0, r['dt'], r['don'])
+    for nhom in ra.values():
+        for o in nhom.values():
+            for n in NGAN:
+                x = o[n]
+                x['roas'] = _chia(x['dt'], x['chi'])
+                x['ss'] = _doi(x['roas'], o[NGAN[0]]['roas']) if n != NGAN[0] and moc[n][0] >= ads.NGAY_CO_ID else None
+                x['ss_chi'] = _doi(x['chi'], x.pop('chi_truoc'))
+                x['ss_dt'] = _doi(x['dt'], x.pop('dt_truoc')) if moc[n][1] >= ads.NGAY_CO_ID else None
+    return ra
+
+
+def _doi(nay, truoc):
+    """Tăng giảm so với mốc: 0,02 là tăng 2%. Mốc bằng 0 hoặc chưa có thì không tính."""
+    return None if nay is None or not truoc else round(nay / truoc - 1, 4)
+
+
 def _luy_so(t):
     return dict(roas=_chia(t['dt'], t['chi']), ty_le=round(ty_le_ads(t['chi'], t['dt']), 4) if t['dt'] else None,
                 hoa_hong=hoa_hong(t['chi'], t['dt']) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
@@ -312,6 +355,8 @@ def tinh(db, tu, den, loc, cap='camp'):
             o['don'] += 1
             o['dt'] += r['doanh_thu']
 
+    ngan = _ngan(db, den, dk, hop_camp, khoa, (cap,)) if cap != 'ngay' else {}
+
     def dong(c, k, o):
         d = dict(ten=k if isinstance(k, str) else k[0], **o, **chi_so(o), danh_gia=danh_gia(o, n))
         if c in ('camp', 'nhom'):
@@ -320,6 +365,8 @@ def tinh(db, tu, den, loc, cap='camp'):
             nhieu = lambda x: max(p[x], key=p[x].get, default='')  # noqa: E731
             d.update(camp=ck[0], tk=ck[1], ma=nhieu('ma'), page=nhieu('page'), bat=t.get('bat'), tuoi=t.get('tuoi'),
                      ngan_sach=t.get('ngan_sach') if c == 'camp' else t.get('nhom', {}).get(k[0]))
+        if c in ngan:
+            d['ngan'] = ngan[c][k]
         c, ten = ('camp', d['camp']) if c == 'nhom' else (c, d['ten'])
         d['sao'] = ten in ds_sao.get(c, ())
         return d
