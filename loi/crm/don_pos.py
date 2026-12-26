@@ -8,7 +8,7 @@ from .doanh_so import CHUA_LEN, DE_SO  # noqa: F401  các nơi khác lấy từ 
 from .nguon import pancake as pc, pk_hanh_trinh as ht
 
 # Đang trên đường mà khách chưa nhận được, hoặc đang quay về: cần gọi ngay. Hãng đang đi giao lại thì chưa cần
-GIAO_VUONG = "(o.status='Đang giao' AND EXISTS(SELECT 1 FROM don_pos p WHERE p.order_id=o.id AND (p.loi_giao<>'' AND p.giao_lai=0 OR p.tt_goc=4)))"
+GIAO_VUONG = "(o.status='Đang giao' AND (o.buoc_giao IN('van_de','ve') OR EXISTS(SELECT 1 FROM don_pos p WHERE p.order_id=o.id AND (p.loi_giao<>'' AND p.giao_lai=0 OR p.tt_goc=4))))"
 
 # Bước của đơn Chờ giao ở POS Cake, trước khi hãng lấy hàng. Mã lạ gom vào BUOC_KHAC để tổng các bước luôn bằng số đơn Chờ giao có ở POS Cake
 BUOC = {0: 'Mới', 17: 'Chờ xác nhận', 11: 'Chờ hàng', 12: 'Chờ in', 13: 'Đã in', 20: 'Đã đặt hàng', 1: 'Đã xác nhận', 8: 'Đang đóng', 9: 'Chờ hãng lấy'}

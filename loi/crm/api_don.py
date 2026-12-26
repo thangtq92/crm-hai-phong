@@ -3,7 +3,7 @@ import copy
 import hashlib
 import json
 
-from . import don_pos, don_xl, du_an, hang, nguon, quy_trinh, rules, san_pham
+from . import don_pos, don_xl, du_an, hang, muc_don, nguon, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
@@ -99,8 +99,10 @@ def ds_don(x):
     cac_loc = {**LOC, **LOC_POS} if don_pos.co() else LOC
     if loc not in cac_loc:
         raise Loi('Bộ lọc đơn không hợp lệ')
-    if tt and tt not in DON_TT:
+    if tt and tt not in DON_TT and tt not in muc_don.MUC:
         raise Loi('Trạng thái đơn không hợp lệ')
+    ma_muc = muc_don.case()
+    dk_tt = '' if not tt else 'AND o.status=?' if tt in DON_TT else f"AND o.status='{muc_don.MUC[tt]}' AND {ma_muc}=?"
     nay, tu_bang = hom_nay(), f"FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {' AND '.join(dk)}"
     # Đơn nào cũng có khách, nên chỉ nối bảng khách khi điều kiện cần tới
     dem_bang = tu_bang if any('c.' in d for d in dk) else f"FROM orders o WHERE {' AND '.join(dk)}"
@@ -113,39 +115,41 @@ def ds_don(x):
         dk_loc = dk_loc if loc == 'de_so' else dk_tab
 
     # Tab trạng thái đếm theo mọi điều kiện trừ chính trạng thái; số trễ hẹn và chưa thu theo mọi điều kiện trừ chính hai bộ lọc đó
-    dem, tien_tt = dict.fromkeys(DON_TT, 0), dict.fromkeys(DON_TT, 0)
+    dem, muc, tong_tt, tien_loc = dict.fromkeys(DON_TT, 0), dict.fromkeys(muc_don.MUC, 0), 0, 0
     tre = chua_thu = tien_chua_thu = 0
     de_so, that = dict.fromkeys(DON_TT, 0), f' AND NOT {don_pos.CHUA_LEN}' if tach else ''
-    lenh, ts = f"""SELECT o.status, SUM({dk_tab}) n, {f'SUM({don_pos.CHUA_LEN})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}{that}) tre, SUM({CHUA_THU}) ct,
-              SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END) tct {dem_bang} GROUP BY o.status""", [*a_loc, *a_loc, nay, *a]
+    lenh, ts = f"""SELECT o.status, {ma_muc} muc, SUM({dk_tab}) n, {f'SUM({don_pos.CHUA_LEN})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}{that}) tre, SUM({CHUA_THU}) ct,
+              SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END) tct {dem_bang} GROUP BY 1,2""", [*a_loc, *a_loc, nay, *a]
     for r in nho(x.db, 'don_tab', (lenh, *ts), lambda: x.db.execute(lenh, ts).fetchall(), 8):
-        dem[r['status']], tien_tt[r['status']] = r['n'], r['t']
-        de_so[r['status']] = r['ds']
-        if not tt or tt == r['status']:
+        dem[r['status']] += r['n']
+        muc[r['muc']] += r['n']
+        de_so[r['status']] += r['ds']
+        if not tt or tt in (r['status'], r['muc']):
+            tong_tt += r['ds'] if loc == 'de_so' else r['n']
+            tien_loc += r['t'] if r['status'] not in BO else 0
             tre, chua_thu, tien_chua_thu = tre + r['tre'], chua_thu + r['ct'], tien_chua_thu + r['tct']
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
-        return {'ds': rows(x.db.execute(f"SELECT o.id,o.status {tu_bang} AND {dk_loc} {'AND o.status=?' if tt else ''} ORDER BY o.created DESC, o.id DESC LIMIT 500",
+        return {'ds': rows(x.db.execute(f"SELECT o.id,o.status {tu_bang} AND {dk_loc} {dk_tt} ORDER BY o.created DESC, o.id DESC LIMIT 500",
                                         [*a, *a_loc, *([tt] if tt else [])]))}
     # Phần được tính doanh thu trong các đơn đang xem, cùng định nghĩa với Dashboard: số đơn và tiền luôn đi thành cặp
     lenh2, ts2 = f"""SELECT COALESCE(SUM({MUA}),0) so_don, COALESCE(SUM(CASE WHEN {DON} THEN o.total END),0) doanh_thu, COALESCE(SUM({DON} AND o.loai<>'Bán'),0) doi,
         COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hủy đơn'),0) huy, COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hoàn hàng'),0) hoan,
         COALESCE(SUM(NOT {TRONG} AND o.{CON_HIEU_LUC} AND NOT {nhap()}),0) cu, COALESCE(SUM(CASE WHEN NOT {TRONG} AND o.{CON_HIEU_LUC} THEN o.total END),0) tien_cu
-        {dem_bang} AND {dk_loc} {'AND o.status=?' if tt else ''}""", [*a, *a_loc, *([tt] if tt else [])]
+        {dem_bang} AND {dk_loc} {dk_tt}""", [*a, *a_loc, *([tt] if tt else [])]
     tinh = nho(x.db, 'don_tinh', (lenh2, *ts2), lambda: one(x.db.execute(lenh2, ts2)), 8)
-    chon = [tt] if tt else DON_TT
-    tong = sum((de_so if loc == 'de_so' else dem)[s] for s in chon)
+    tong = tong_tt
 
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # quá trang cuối thì về trang cuối
     xep, a_loc_tt = x.q.get('xep') or '', [*a_loc, *([tt] if tt else [])]
     if xep and tong:  # xếp theo cột: tính thứ tự trên mọi đơn đang lọc rồi mới cắt trang
-        ids = [r[0] for r in x.db.execute(f"SELECT o.id {dem_bang} AND {dk_loc} {'AND o.status=?' if tt else ''}", [*a, *a_loc_tt])]
+        ids = [r[0] for r in x.db.execute(f"SELECT o.id {dem_bang} AND {dk_loc} {dk_tt}", [*a, *a_loc_tt])]
         ids = don_xl.sap_xep(x.db, ids, xep, x.q.get('giam') != '0', pl)[(trang - 1) * moi:trang * moi]
         tu_bang, a, dk_loc, a_loc_tt = 'FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))', [json.dumps(ids)], '1', []
     ds = rows(x.db.execute(
-        f"""SELECT o.*, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
+        f"""SELECT o.*, {ma_muc} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
           (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao {tu_bang} AND {dk_loc}
-        {'AND o.status=?' if tt and not xep else ''} ORDER BY {'o.eta, o.id' if loc == 'tre' else 'o.created DESC, o.id DESC'} LIMIT ? OFFSET ?""",
+        {dk_tt if not xep else ''} ORDER BY {'o.eta, o.id' if loc == 'tre' else 'o.created DESC, o.id DESC'} LIMIT ? OFFSET ?""",
         [*a, *a_loc_tt, moi, 0 if xep else (trang - 1) * moi])) if tong else []
     if xep:
         ds.sort(key=lambda d: ids.index(d['id']))
@@ -154,7 +158,7 @@ def ds_don(x):
     don_pos.kem(x.db, ds, x.co('xem_het'))
     nguon.kem(x.db, ds)
     don_xl.kem(x.db, ds, pl)
-    return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else sum(tien_tt[s] for s in chon if s not in BO), 'dem': dem, 'tinh': tinh,
+    return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else tien_loc, 'dem': dem, 'muc': muc, 'tinh': tinh,
             'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'de_so': sum(de_so.values())} if tach or loc == 'de_so' else {})}
 
 
@@ -170,7 +174,7 @@ def xem_don(x):
     don_pos.kem(x.db, [o], x.co('xem_het'), True)
     nguon.kem(x.db, [o])
     don_xl.kem(x.db, [o])
-    return {'dong': dong, **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
+    return {'dong': dong, 'muc': x.db.execute(f'SELECT {muc_don.case()} FROM orders o WHERE o.id=?', (o['id'],)).fetchone()[0], **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
             'doi': rows(x.db.execute("SELECT id,hang,total,status,created FROM orders WHERE goc_id=? AND loai='Đổi' ORDER BY id", (o['id'],)))}
 
 
@@ -377,7 +381,7 @@ def doi_trang_thai(x):
     if moi not in BUOC.get(o['status'], ()):
         raise Loi(f'Đơn đang "{o["status"]}", không chuyển sang "{moi}" được')
 
-    d, them = {'status': moi}, ''
+    d, them = {'status': moi, 'buoc_giao': ''}, ''
     if moi == 'Giao thành công':
         d['delivered'] = _ngay_nhan(b.get('ngay'), o)
         them = f", khách nhận ngày {ngay_vn(d['delivered'])}"
@@ -579,7 +583,7 @@ def lui(x):
         raise Loi('Đơn đang ở bước đầu tiên')
     if not ly_do:
         raise Loi('Ghi lý do sửa lại đơn')
-    sua(x.db, 'orders', o['id'], dict(status=ve, delivered='', reason='', closed_at=''))
+    sua(x.db, 'orders', o['id'], dict(status=ve, delivered='', reason='', closed_at='', buoc_giao=''))
     if ve == 'Chờ giao':
         don_xl.ghi(x.db, o['id'], di_luc='')
     rules.ghi(x.db, c['id'], x.user['id'], 'don', f"Sửa lại đơn #{o['id']}: {o['status']} → {ve}: {ly_do}", ve)
