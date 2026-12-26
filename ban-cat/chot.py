@@ -2,7 +2,7 @@
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
 import glob, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
-BC = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
+BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 ten = sys.argv[1]; assert ten.isalnum()
 nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
 B = os.path.join(BC, 'chot-' + ten); goi = B + '.tgz'
@@ -14,6 +14,9 @@ while True:
     except OSError:
         if time.time() - _bd > 1200: sys.exit('Chờ lượt kiểm quá 20 phút')
         time.sleep(1)
+# Lượt kiểm trước vừa xong còn giữ cả chục nghìn cổng mạng khoảng 2 phút (Windows có 16384). Chờ nhả bớt, không thì các bộ lõi dừng giữa chừng vì hết cổng
+_bd = time.time()
+while subprocess.run(['netstat', '-an', '-p', 'tcp'], capture_output=True, text=True, errors='replace').stdout.count('TIME_WAIT') > 3000 and time.time() - _bd < 240: time.sleep(3)
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
 for f in ('chay.py', 'kiem_he_thong.py'): shutil.copy2(os.path.join(nguon, f), B)
