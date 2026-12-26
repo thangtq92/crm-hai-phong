@@ -35,7 +35,7 @@ const BD = (() => {
   function khung(host, { nhan, loat, dang = 'so', cao = 220, chong = false, moTa = '' }, veHinh) {
     const n = nhan.length, tong = i => loat.reduce((t, l) => t + (l.so[i] || 0), 0);
     const max = Math.max(0, ...(chong ? nhan.map((_, i) => tong(i)) : loat.flatMap(l => l.so.map(v => v || 0))));
-    const vs = truc(max, dang === 'so'), dinh = vs.at(-1), tren = 10, duoi = 24, day = cao - duoi;
+    const vs = truc(max, dang === 'so'), dinh = vs.at(-1), tren = 10, duoi = 24, goc = cao; let day = cao - duoi;
     ve(host, html`<div class="bd"><div data-ve></div><div class="bd-tip" hidden></div></div>`);
     const boc = host.firstElementChild, noi = $('[data-ve]', boc), tip = $('.bd-tip', boc);
     let rongCu = 0, dangO = -1, trai = 0, bang = 0;
@@ -66,7 +66,7 @@ const BD = (() => {
       if (d) { e.preventDefault(); hien(dangO < 0 ? (d > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, dangO + d))); }
       if (e.key === 'Escape') an();
     });
-    new ResizeObserver(() => { const r = Math.floor(host.clientWidth); if (r > 100 && r !== rongCu) { rongCu = r; an(); dung(r); } }).observe(host);
+    new ResizeObserver(() => { const r = Math.floor(host.clientWidth), k = host.closest('.dang-phong'), c = k ? Math.max(goc, Math.round(innerHeight * .62 / Math.min(2, $$('.bd', k).length))) : goc; if (r > 100 && (r !== rongCu || c !== cao)) { rongCu = r; cao = c; day = c - duoi; an(); dung(r); } }).observe(host);
   }
 
   const cot = (host, o) => khung(host, o, ({ x, y, bang, day }) => {

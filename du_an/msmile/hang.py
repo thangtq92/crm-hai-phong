@@ -153,6 +153,12 @@ def chuan_page(s):
     return 'Chưa rõ' if s in ('', '-') or bo_dau(s) == 'chua ro' else s[0].upper() + s[1:]
 
 
+def ten_page(s):
+    """'Page 1 - Đồ Lụa' -> ('Page 1', 'Đồ Lụa'). Không có tên đi kèm thì None."""
+    m = re.match(r'page\s*(\d+)\s*[-–—:|._(\[]+\s*(.*\w)', ' '.join(str(s or '').split()), re.I)
+    return ('Page ' + m[1], m[2][:80]) if m and re.search(r'[^\W\d_]', m[2]) else None
+
+
 def chuan_tk(s):
     """Tên tài khoản quảng cáo: 'TK2 - MSmile - Thẻ GBM' -> 'TK 2'; 'VIA01 -MSmile' -> 'VIA 1'; '1. Shopee - MSmile' -> 'Shopee'. Trống, '-' -> ''."""
     s = ' '.join(str(s or '').split())
