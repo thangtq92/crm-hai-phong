@@ -212,24 +212,46 @@ _kho_doc, _luot_doc, _doi_doc = [], threading.BoundedSemaphore(DOC_CUNG_LUC), 0
 class KetNoiDoc(sqlite3.Connection):
     """Kết nối chỉ đọc. Dòng nhật ký phát sinh trong lúc đọc được xếp vào cho_ghi, server.py ghi ngay sau đó bằng kết nối ghi."""
     cho_ghi = ()
+    ban = None  # số thứ tự bản dữ liệu mà lượt đọc này đang thấy; None nếu không chắc
 
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
 
 
+SO_NHO = 3  # mỗi tên giữ mấy kết quả khác điều kiện (hai người đang lọc hai kiểu khỏi đẩy nhau ra)
+_nho, _ban_nho, _khoa_nho = {}, 0, threading.Lock()  # tên -> {khóa: kết quả}, tất cả tính từ bản dữ liệu số _ban_nho
+
+
 def nho(db, ten, khoa, tinh):
-    """Kết quả tinh() của lượt trước nếu dữ liệu chưa đổi từ đó: lật trang, xếp lại cột khỏi phải cộng lại từ đầu. Mỗi tên giữ đúng một kết quả trên mỗi kết nối đọc.
-    Kết nối ghi không nhớ, vì nó không tự thấy thay đổi của chính mình. khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu. Không sửa kết quả nhận về."""
-    if not isinstance(db, KetNoiDoc):
+    """Kết quả tinh() của lượt trước nếu dữ liệu chưa đổi từ đó: lật trang, xếp lại cột khỏi phải cộng lại từ đầu. Mọi kết nối đọc dùng chung một chỗ nhớ:
+    kết quả lớn chỉ nằm một bản trong RAM, và dữ liệu vừa đổi thì mọi kết quả cũ được bỏ ngay.
+    Kết nối ghi không nhớ, vì nó không tự thấy thay đổi của chính mình. khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu.
+    Không sửa kết quả nhận về: người khác có thể đang đọc nó."""
+    global _ban_nho
+    ban, doi = getattr(db, 'ban', None), _doi_doc
+    if ban is None:
         return tinh()
-    kho = db.__dict__.setdefault('nho', {})
-    khoa = (db.execute('PRAGMA data_version').fetchone()[0], khoa)
-    moi = ten not in kho or kho[ten][0] != khoa
-    _dem_nho[moi] += 1
-    if moi:
-        kho[ten] = khoa, tinh()
-    return kho[ten][1]
+    with _khoa_nho:
+        if ban > _ban_nho:
+            _nho.clear()
+            _ban_nho = ban
+        kho = _nho.get(ten, {}) if ban == _ban_nho else {}
+        co = khoa in kho
+        if co:
+            kho[khoa] = kq = kho.pop(khoa)  # vừa dùng thì đứng cuối, bị bỏ sau cùng
+        _dem_nho[not co] += 1
+    if co:
+        return kq
+    kq = tinh()
+    with _khoa_nho:
+        if ban == _ban_nho and doi == _doi_doc:  # dữ liệu đổi, hoặc có người bấm Làm mới, trong lúc tính: trả về nhưng không giữ
+            kho = _nho.setdefault(ten, {})
+            kho.pop(khoa, None)
+            kho[khoa] = kq
+            while len(kho) > SO_NHO:
+                del kho[next(iter(kho))]
+    return kq
 
 
 def _cot_thieu(c):
@@ -284,6 +306,7 @@ def mo_db(duong_dan):
         m.nang_cap(c)
     c.commit()
     _thong_ke(c)
+    c.execute('PRAGMA shrink_memory')  # quick_check vừa kéo cả tệp dữ liệu vào bộ đệm của kết nối này, trả lại
     return c
 
 
@@ -318,11 +341,14 @@ def doc():
         try:
             c = _kho_doc.pop()
         except IndexError:
-            c = _noi(DB_PATH, KetNoiDoc, 16)
+            c = _noi(DB_PATH, KetNoiDoc, 4)  # đủ dùng: hệ điều hành đã giữ sẵn tệp dữ liệu trong RAM. Đo 27/12/2026: 16 MB không nhanh hơn, mà nhân lên theo số kết nối
             c.execute('PRAGMA query_only=1')
         try:
             c.cho_ghi = []
+            truoc = _so_ban()
             c.execute('BEGIN')
+            c.execute('PRAGMA data_version').fetchone()  # chốt ảnh dữ liệu của lượt đọc ngay tại đây
+            c.ban = truoc if _so_ban() == truoc else None  # có người ghi đúng lúc đang chốt: không biết ảnh thuộc bản nào thì khỏi nhớ
             yield c
             c.rollback()
         except BaseException:
@@ -341,7 +367,7 @@ def _ham_nho():
 
 def bo_nho():
     ham = [f.cache_info() for f in {id(f): f for f in _ham_nho()}.values()]
-    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(c.__dict__.get('nho', ())) for c in list(_kho_doc)) + sum(len(k) for k in NHO_KHAC.values()),
+    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(k) for k in list(_nho.values())) + sum(len(k) for k in NHO_KHAC.values()),
                 ham_trung=sum(h.hits for h in ham), ham_tinh=sum(h.misses for h in ham), ham_muc=sum(h.currsize for h in ham))
 
 
@@ -354,22 +380,32 @@ def xoa_nho():
             _kho_doc.pop().close()
         except IndexError:
             break
+    with _khoa_nho:
+        _nho.clear()
     for k in NHO_KHAC.values():
         k.clear()
     for f in _ham_nho():
         f.cache_clear()
 
 
-_nhip, _khoa_nhip = {}, threading.Lock()
+_nhip, _khoa_nhip = {}, threading.Lock()  # tệp dữ liệu -> [kết nối, data_version lần trước, số thứ tự bản]
+
+
+def _so_ban():
+    """Số thứ tự bản dữ liệu: tăng mỗi khi có ai ghi, kể cả chương trình khác. Một câu hỏi vào bộ nhớ, không đọc bảng nào."""
+    with _khoa_nhip:
+        n = _nhip.get(DB_PATH)
+        if not n:
+            n = _nhip[DB_PATH] = [sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5), None, 0]
+        v = n[0].execute('PRAGMA data_version').fetchone()[0]
+        if v != n[1]:
+            n[1:] = v, n[2] + 1
+        return n[2]
 
 
 def nhip():
-    """Dấu của dữ liệu: đổi khi có ai ghi. Một câu hỏi vào bộ nhớ, không đọc bảng nào, nên màn hình hỏi thường xuyên được."""
-    with _khoa_nhip:
-        c = _nhip.get(DB_PATH)
-        if not c:
-            c = _nhip[DB_PATH] = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
-        return f"{os.getpid()}-{c.execute('PRAGMA data_version').fetchone()[0]}"
+    """Dấu của dữ liệu: đổi khi có ai ghi, nên màn hình hỏi thường xuyên được."""
+    return f'{os.getpid()}-{_so_ban()}'
 
 
 def bao_duong():
