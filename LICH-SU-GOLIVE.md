@@ -1,0 +1,462 @@
+# Lịch sử phiên bản Golive CRM Hải Phong
+
+Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trên cùng. Giờ Việt Nam.
+
+**Quy tắc:** mỗi lần đưa lên phải thêm một mục đủ bốn phần: cập nhật, đã sửa lỗi, lỗi phát hiện, nguy cơ còn lại. Số trước dấu chấm tăng khi thêm một mảng lớn, số sau tăng khi sửa hoặc bổ sung.
+
+| Phiên bản | Lên lúc | Nội dung chính | Tên gói |
+|---|---|---|---|
+| **3.12 (đang chạy)** | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
+| 3.11 | 26/12/2026 09:44 | An Cung nối được POS Cake, đủ tính năng như Thezela | tz19 |
+| 3.10 | 26/12/2026 08:21 | Đơn nháp 0đ từ POS Cake không còn bị đếm là đơn (Thezela, Msmile) | tz18 |
+| 3.9 | 25/12/2026 23:15 | Cảnh báo số điện thoại từng hoàn; Msmile đồng bộ POS Cake như Thezela, đơn đủ màu, size, số lượng | tz16 |
+| 3.8 | 25/12/2026 20:45 | Sửa đơn (món, giá, phí giao, COD) đẩy sang POS Cake, màn Combo có ảnh | tz15 |
+| 3.7 | 25/12/2026 20:10 | Báo cáo Chăm khách, Phân tích, gợi ý trong hồ sơ khách (Thezela, Msmile) | tz14 |
+| 3.6 | 25/12/2026 19:11 | Số khớp POS và CRM, xuất nhập tồn, đối chiếu POS, hành trình hãng, nút Đi đơn theo cách POS Cake thật | tz13 |
+| 3.5 | 25/12/2026 18:28 | Lên đơn theo combo, giá, ưu đãi POS Cake; bảng phí hãng (Thezela) | tz12 |
+| 3.4 | 25/12/2026 17:31 | Vá đẩy đơn: địa chỉ POS viết lại, phí giao về 0 (Thezela) | tz11a |
+| 3.3 | 25/12/2026 16:00 | Đẩy đơn sang POS Cake, đi đơn từ CRM (Thezela) | tz10 |
+| 3.2 | 25/12/2026 14:41 | Doanh số Thezela tính đủ đơn POS Cake | tz7 |
+| 3.1 | 25/12/2026 14:16 | Msmile nối được POS Cake, Thezela lấy đủ sản phẩm, tồn, ảnh | tz6 |
+| 3.0 | 25/12/2026 12:58 | Dự án Thezela, lấy đơn từ POS Cake | tz5 |
+| 2.2 | 25/12/2026 12:25 | Chia khách cũ, nạp vận đơn, cách tính hoàn mới (Msmile) | chamkhach2 |
+| 2.1 | 25/12/2026 10:40 | Khu quản trị riêng ở /admin | quantri |
+| 2.0 | 25/12/2026 09:55 | Nhân sự, chấm công, bảng lương | nhansu |
+| 1.10 | 25/12/2026 06:47 | Vào thẳng dự án khi đăng nhập | vaothang |
+| 1.9 | 25/12/2026 04:31 | Tăng tốc các màn nặng | tocdo |
+| 1.8 | 25/12/2026 04:24 | Sửa 22 lỗi trên điện thoại | didong |
+| 1.7 | 25/12/2026 03:59 | Vá bảo mật | baomat |
+| 1.6 | 25/12/2026 02:35 | Sản phẩm và Marketing | marketing |
+| 1.5 | 25/12/2026 02:16 | Thêm khách mới ngay khi lên đơn | khachmoi |
+| 1.4 | 25/12/2026 02:07 | Xử lý đơn hàng loạt | don |
+| 1.3 | 25/12/2026 02:03 | Dashboard theo từng vai | dashboard |
+| 1.2 | 25/12/2026 01:54 | Lọc ngày, ảnh, phân trang, nạp Google Sheet | dot3 |
+| 1.1 | 25/12/2026 khoảng 01:32 | Sửa popup trên iPhone | bản vá popup |
+| 1.0 | 25/12/2026 khoảng 01:05 | Mở CRM chung trên tên miền | bản đầu |
+
+**Trang thử (25/12/2026):** demo-crm.haiphongglobal.com, mã bản 2.2 (gói chamkhach), chỉ có dữ liệu giả, chạy riêng dịch vụ, người dùng hệ thống và thư mục, không đụng trang chính. Đã mở ở https://demo-crm.haiphongglobal.com từ 25/12/2026. Mỗi lần lên bản mới, trang thử không tự cập nhật theo.
+
+Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
+
+---
+
+## 3.12, 26/12/2026 10:59
+
+**Cập nhật**
+- **Bản đồ giao hàng 3D** trong từng dự án và ở khu quản trị (gộp mọi dự án người xem được cấp). Trong dự án: Giám đốc, Trưởng nhóm thấy sẵn, vai khác bật ở phần quyền. Giá vốn ở màn tổng chỉ Chủ hệ thống thấy.
+- **Phân tích Ads (Msmile)**: ô tìm, tiền lãng phí, số lũy kế, chọn nhiều mã, Page, tài khoản. Cần quyền Kinh doanh, Phân tích Ads, Mã win.
+- Logo Hải Phong ở trên, tên dự án ở dưới trên các màn. Khai vị trí Kho Hải Hậu cho Thezela.
+
+**Đã sửa lỗi**
+- Giá vốn từng đơn chỉ trả cho người có quyền Giá. Bộ soát bảo mật bắt được trước khi lên.
+
+**Lỗi phát hiện, chưa sửa**
+- An Cung vẫn là đơn mẫu (có ghi nhãn). Msmile thiếu giá vốn, phí, giờ gửi nên chưa hiện phần còn lại và giờ giao.
+
+**Nguy cơ còn lại**
+- Phân tích Ads chưa đối chiếu với Sheet thật; ngân sách trống tới khi đồng bộ tab Ngân sách Ads. Dùng Apps Script thì phải dán lại đoạn mã mới.
+- Bản quay lại: `/root/truoc-tz20.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.11, 26/12/2026 09:44
+
+**Cập nhật**
+- **An Cung** có các màn Kết nối, Đồng bộ POS, Kho, Hoàn, Đối chiếu POS, xuất nhập tồn, combo, khuyến mại, cảnh báo số từng hoàn, đẩy đơn (đang tắt). Chưa có khóa, chưa chọn cửa hàng: quản lý tự làm ở màn Kết nối.
+- Dầu gội, xả, xịt bên POS tự nối vào ba sản phẩm có sẵn theo tên; combo, quà, chai dưới 150ml để riêng.
+- Dự án lấy POS làm gốc: giá khai sẵn chưa duyệt thì lần đầu nối lấy theo giá POS. Quản lý đã đặt giá thì giữ.
+
+**Đã sửa lỗi**
+- Còn khách mẫu thì không bật được kết nối, đang nối thì không tạo mẫu được. Trước đây số mẫu có thể trộn vào số thật.
+- Câu ở bước xem trước nói đơn cũ không tính doanh số là sai với dự án lấy POS làm gốc.
+
+**Lỗi phát hiện, chưa sửa**
+- Bộ kiểm lõi trên Thezela vẫn còn 9 phép hỏng về mốc chăm như trước.
+
+**Nguy cơ còn lại**
+- Chưa thử với cửa hàng POS thật của An Cung. Tên hàng khớp theo suy đoán, nối xong phải soát màn Sản phẩm và so số với POS.
+- Một sản phẩm có nhiều loại chỉ khác dung tích thì CRM không đẩy đơn đi được, phải lên ở POS Cake.
+- Bản quay lại: `/root/truoc-tz19.tgz`, `/opt/crm-hai-phong.truoc`.
+
+## 3.10, 26/12/2026 08:21
+
+**Cập nhật**
+- Khách chỉ có đơn nháp: gợi ý đổi từ "Chưa cần làm gì thêm" thành "Gọi ngay"; tính là khách mới khi xét ưu đãi.
+
+**Đã sửa lỗi**
+- Đơn POS Cake đang Chờ giao, chưa có món, 0đ (Thezela 47, Msmile 179) không còn bị đếm là đơn ở mọi báo cáo. Doanh thu không đổi. Đơn vẫn nằm ở màn Đơn hàng, Chờ giao; lên món xong thì tự được đếm. Tháng 12: Thezela 405 còn 403 đơn, Msmile 15 còn 13 đơn.
+- Khách có đơn nháp rồi mới mua thật không còn bị tính là mua lại.
+
+**Lỗi phát hiện, chưa sửa**
+- Trạng thái khách chỉ có đơn nháp vẫn là "Đã chốt đơn" (Thezela 22, Msmile 136 khách). Người dùng chọn không đổi.
+- Chạy bộ kiểm lõi thẳng trên Thezela còn 9 phép hỏng về mốc chăm (có từ trước); nhóm `don` dừng giữa chừng nên phần sau chưa được kiểm trên Thezela.
+
+**Nguy cơ còn lại**
+- Bản quay lại: `/root/truoc-tz18.tgz`, `/opt/crm-hai-phong.truoc`.
+## 3.9, 25/12/2026 23:15
+
+**Cập nhật**
+- **Cảnh báo số từng hoàn (Thezela, Msmile):** lên đơn gõ số là hỏi thẳng POS Cake; đơn POS về có nhãn ở cột Trạng thái, bộ lọc "Số từng hoàn"; hộp Đi đơn và Dashboard có nhắc. Hai mức: từng hoàn (1 đơn), hay hoàn (từ 2 đơn hoặc POS chặn), đều tính khi tỷ lệ hoàn từ 40%. Chỉ nhắc, không chặn.
+- **Msmile:** màn kết nối và đồng bộ POS Cake dùng chung lõi với Thezela; sản phẩm, tồn, ảnh lấy từ POS; đơn có màu, size, số lượng từng món.
+- Mở sẵn tính năng đẩy đơn sang POS cho Msmile, công tắc vẫn tắt, quản lý tự bật.
+
+**Đã sửa lỗi**
+- Msmile đồng bộ sản phẩm không về.
+- Đơn Msmile gõ gộp nhiều mã trên một dòng không đọc được món: nay tách từng món.
+
+**Lỗi phát hiện, chưa sửa**
+- Đơn nháp 0đ từ POS vẫn tính là đơn thật. Đo lại 26/12: Thezela 47, Msmile 179 (số 839 ghi trước đây gộp nhầm 792 lượt đã hủy, vốn đã tách riêng). Đã sửa ở bản 3.10.
+
+**Nguy cơ còn lại**
+- Số hoàn chỉ tính trong shop; khóa API không trả cảnh báo toàn hệ thống của Pancake (`reports_by_phone`).
+- POS Msmile chưa có ảnh, chưa nhập tồn, khoảng 90 mã CRM không có ở POS. Msmile chưa thử đẩy đơn thật.
+- Đổi sang món khác trên đơn POS thật và gửi hãng từ CRM chưa thử.
+- Bản quay lại: `/root/truoc-tz16.tgz`, `/opt/crm-hai-phong.truoc`.
+## 3.8, 25/12/2026 20:45
+
+**Cập nhật**
+- **Sửa đơn:** nút ở hộp xem đơn, menu Việc khác và hộp Đi đơn. Sửa món, số lượng, giá, giảm giá, phí giao, COD, địa chỉ, ngày hẹn; lưu xong tự đẩy sang POS Cake. Chỉ khi đơn Chờ giao và chưa có mã vận đơn.
+- **Lên đơn:** bấm lại combo hoặc món đang chọn thì bỏ chọn, có Hoàn lại; thẻ combo có ảnh, số lượng, giá lẻ.
+- **Sản phẩm, tab Combo và Khuyến mại:** thẻ có ảnh sản phẩm, giá combo, giá lẻ, tiết kiệm, hạn; có ô chọn cách xếp.
+
+**Đã sửa lỗi**
+- Ảnh ở hộp Lên đơn tải bản gốc nặng, nay tải bản nhỏ.
+
+**Lỗi phát hiện, chưa sửa**
+- Nhóm kiểm `don` chạy thẳng trên Thezela hỏng 4 phép vì viết theo mốc chăm chung (có từ trước).
+
+**Nguy cơ còn lại**
+- Đổi sang món khác trên đơn đã ở POS Cake mới thử với POS giả, chưa thử trên POS thật.
+- Msmile mới lấy đơn về, chưa bật chiều đẩy, nên sửa đơn ở CRM không sang POS Cake.
+- Bản sao trước khi cập nhật: `/root/truoc-tz15.tgz`.
+
+**Kiểm:** Msmile 1.874, An Cung 1.877 đạt hết; Thezela đạt hết với mốc chung; bảo mật 57 đạt. Số ba dự án khớp trước và sau khi lên.
+## 3.7, 25/12/2026 20:10
+
+**Cập nhật** (chỉ dự án có kết nối POS Cake: Thezela, Msmile)
+- **Báo cáo, tab Chăm khách:** 6 nhóm khách nên chăm hôm nay kèm việc nên làm và danh sách gọi, 6 chỉ số khách hàng, bảng món nên bán kèm.
+- **Báo cáo, tab Phân tích:** việc nên làm do máy tìm từ đơn hàng, 20 mẫu báo cáo, tự chỉnh dòng, cột, bộ lọc, chỉ số, lưu lại, tải bảng, bấm một dòng ra từng đơn.
+- **Hồ sơ khách:** khung gợi ý theo hành vi mua.
+- Đơn hủy mà khách có đơn khác trong 7 ngày được tính là đặt trùng, tách khỏi tỷ lệ mất đơn. Tỷ lệ hủy ở các báo cáo cũ giữ cách tính cũ.
+
+**Đã sửa lỗi**
+- Không có lỗi cũ nào được sửa ở bản này.
+
+**Lỗi phát hiện, chưa sửa**
+- Thezela khai mốc chăm sau bán riêng nên 9 phép kiểm viết theo mốc chung bị hỏng khi chạy thẳng; mốc riêng chưa có bài kiểm.
+
+**Nguy cơ còn lại**
+- Chưa tính được lãi theo từng chiến dịch vì chưa có tiền quảng cáo trong CRM.
+- Khách gần như chưa gắn người phụ trách nên người chỉ xem khách của mình sẽ thấy danh sách trống.
+- Lãi đang cao hơn thật ở các món chưa có giá vốn.
+- Bản sao trước khi cập nhật: `/root/truoc-tz14.tgz`.
+
+**Kiểm:** Thezela 2.444 (với mốc chung), Msmile 1.837, An Cung 1.840 đạt hết; bảo mật 57 đạt. Tổng tiền các mẫu khớp báo cáo Doanh số trên số thật.
+## 3.6, 25/12/2026 19:11
+
+**Cập nhật**
+- **Kho hàng, Xuất nhập tồn:** tồn đầu, nhập, hoàn, bán, kiểm, tồn cuối theo ngày hoặc khoảng ngày (tối đa 92 ngày), so thẳng với tồn ở POS Cake.
+- **Đối chiếu POS** (menu Đội ngũ): so từng đơn hai bên về số đơn, tiền, trạng thái, món, mã vận đơn (tối đa 31 ngày).
+- **Hành trình hãng** trong hộp đơn và Hàng hoàn: đọc đúng lời Viettel Post, J&T; Cần cứu chia "Cần gọi ngay" và "Đang giao lại", có nút Gọi bưu tá.
+- **Trước khi gửi** ở màn Đơn hàng: đơn đang ở bước nào, đơn nào đứng lâu. Báo số điện thoại hay hoàn khi lên đơn.
+- **Đi đơn:** gửi Viettel Post, J&T theo đúng cách web POS Cake làm.
+- Mọi báo cáo dùng chung một định nghĩa doanh thu, đơn mua, hoàn (`crm/doanh_so.py`).
+
+**Đã sửa lỗi**
+- Đơn combo, giảm giá lẻ, quà tặng sang POS Cake bị lệch tiền (đơn #5590 lệch 18.000đ, nay hai bên cùng 300.000đ).
+- Mã vận đơn Viettel Post lưu nhầm số nội bộ: 1.101 đơn đã đọc lại đúng.
+- 9 lỗi do người rà độc lập tìm ra, gồm lệnh sửa hỏng giữa chừng làm mất quà hoặc nhận tổng tiền sai, số trả hàng bị nhân đôi.
+- Báo cáo Nhân sự thiếu đơn chưa rõ người bán; lãi quảng cáo tính cả đơn chưa có giá vốn.
+
+**Lỗi phát hiện, chưa sửa**
+- 20 đơn đã giao (TikTok) và một số đơn hủy chưa vào CRM vì POS Cake che số điện thoại.
+- 3 đơn 1079, 1364, 1365 tính bằng đô la Đài Loan, tổng 0 đồng, CRM bỏ qua.
+
+**Nguy cơ còn lại**
+- Lệnh gửi hãng thật chưa chạy lần nào bằng khóa API; phải thử với một đơn do người dùng chọn. Trước đó vẫn gửi hãng trong POS Cake.
+- Chưa đo được giảm giá cả đơn đặt trên web POS Cake có còn sau khi CRM sửa đơn. Nếu POS Cake đổi tổng tiền, CRM dừng và báo người so.
+- Trước khi cập nhật: bản sao ở `/root/truoc-tz13.tgz`.
+
+**Kiểm:** Thezela 2.356 đạt, 9 hỏng có sẵn từ trước; An Cung 1.800, Msmile 1.790 đạt hết; bảo mật 57 đạt. Sau khi lên: 47 đơn trong 7 ngày lệch 0; Dashboard, Tổng quan, Doanh số, Nhân sự, màn Đơn bằng tổng đơn gốc ở cả ba dự án.
+
+## 3.5, 25/12/2026 18:28
+
+**Cập nhật**
+- **Thezela** form Lên đơn: sale chọn combo của POS Cake, thấy giá, ưu đãi, quà; chọn hãng vận chuyển và gói phí. Quản lý khai bảng phí từng hãng vì API POS Cake không có phí theo hãng.
+- Gồm cả bản vá 3.4.
+
+**Đã sửa lỗi**
+- Nút Lưu bảng phí báo lỗi; đổi sang hãng chưa khai phí thì còn sót phí của hãng cũ.
+
+**Lỗi phát hiện** (đo trên POS Cake thật sau khi lên)
+- POS Cake bỏ qua giảm giá cả đơn gửi qua API, tự áp combo lúc tạo đơn và bỏ mất quà tặng: đơn CRM có giảm giá hoặc quà sang POS Cake bị sai tiền, thiếu quà.
+- Mã vận đơn Viettel Post lưu ở CRM (1.101 đơn) là số nội bộ, không phải mã trên phiếu.
+- Nút Đi đơn dùng nhầm lệnh chỉ dành cho đơn sàn nên không gửi hãng được.
+
+**Nguy cơ còn lại**
+- Ba lỗi trên đã sửa trên máy, chưa lên. Trước đó kiểm lại tiền, quà ở POS Cake với đơn tạo từ CRM có giảm giá, và gửi hãng trong POS Cake.
+- Vài combo ở POS Cake khai thiếu món hoặc đắt hơn mua lẻ, không hiện cho sale.
+
+## 3.4, 25/12/2026 17:31
+
+**Cập nhật**
+- Bản vá nhỏ trên mã 3.3, đổi `pk_day.py`, `pk_di.py`, `pancake.py`. Công tắc Đẩy đi do người dùng tự bật lúc 16:09 cùng ngày.
+
+**Đã sửa lỗi**
+- POS Cake viết lại địa chỉ (bỏ dấu phẩy, "Thành phố", "Việt Nam") làm CRM báo nhầm là chưa đổi và chặn Đi đơn. Nay so theo nơi, không so từng chữ.
+- Lệnh sửa đơn không kèm phí giao thì POS Cake đưa phí về 0. Nay lệnh sửa và lệnh chọn hãng đều gửi kèm tiền đang có.
+- Khóa Chỉ đọc bị trả lời "Cửa hàng không tồn tại": CRM nói thêm cách mở quyền.
+
+**Lỗi phát hiện**
+- Đi đơn thật lần đầu (#5589, VTP): POS nhận hãng, giữ đúng 154.000đ, nhưng lệnh `arrange_shipment` trả "Order not found". Chưa có mã vận đơn, chưa trừ kho.
+
+**Nguy cơ còn lại**
+- Chưa đi đơn được từ CRM. Tài liệu POS Cake không có lệnh gửi hãng nào khác; có thể lệnh này cần mã khác hoặc chỉ dành cho đơn sàn.
+- Trọn bộ Thezela có một lần nhóm hệ thống dừng giữa chừng khi máy tải nặng, chạy lại 5 lần đều đạt, chưa rõ nguyên nhân.
+
+## 3.3, 25/12/2026 16:00
+
+**Cập nhật**
+- **Thezela** có màn Đồng bộ POS: Lấy về (POS Cake sang CRM) và Đẩy đi (CRM sang POS Cake) là hai khối riêng, có bảng So hai bên để chọn giữ bản nào. Công tắc Đẩy đi đang **tắt**.
+- Khi bật: lên đơn ở CRM thì tự sang POS Cake, chọn hãng vận chuyển theo huy hiệu rồi Đi đơn, mã vận đơn tự về. Kho do POS Cake trừ khi gửi hàng.
+- CRM quyết người nhận, địa chỉ, ghi chú. POS Cake quyết tình trạng giao, mã vận đơn, tồn kho. Tiền chỉ ghi đè khi người dùng chọn giữ bản CRM, sản phẩm thì đổi ở POS Cake.
+- An Cung và Msmile không có chiều đẩy, cách làm việc giữ nguyên.
+
+**Đã sửa** (hai lượt rà mã độc lập tìm ra, sửa trước khi lên)
+- Sửa ghi chú ở CRM lúc POS Cake vừa thêm món thì thu hộ bị đè về số cũ.
+- Việc đẩy bị lỗi làm CRM không nhận tiền, tình trạng mới; bỏ một lệnh hủy bị lỗi làm hai bên lệch nhau.
+- Nhân viên thấy được người nhận của khách người khác khi so đơn nghi trùng.
+- Chuyển tab nhanh lúc mạng chậm thì chọn nhầm đơn; đóng hộp Đi đơn khi đang gửi thì không báo kết quả.
+
+**Lỗi phát hiện, chưa sửa**
+- Bật rồi tắt chiều đẩy: đơn còn chờ sang POS Cake vẫn hiện nút "Đã gửi hàng", bấm thì máy chủ từ chối và nói rõ lý do.
+
+**Nguy cơ còn lại**
+- Chiều đẩy **chưa thử với POS Cake thật**, mới thử với POS giả. Chưa chắc lệnh đi đơn chạy với đơn thường (tài liệu chỉ nói đơn sàn). Đừng bật trên trang chính trước khi thử xong một đơn COD, một đơn chuyển khoản ở bản trên máy.
+- Các nguy cơ của 3.2 vẫn còn.
+
+**Kiểm sau khi lên:** số khách, số đơn, tổng tiền khớp trước và sau. Dashboard Thezela tháng 12 tới 25/12: 74.398.000đ, 403 đơn, khớp đơn gốc. Ngắt khoảng 12 giây.
+
+**Quay lại bản trước:** `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`, dữ liệu `/root/truoc-tz10.tgz`.
+
+---
+
+## 3.2, 25/12/2026 14:41
+
+**Cập nhật**
+- Dự án lấy đơn từ POS Cake làm gốc (Thezela): Dashboard, Báo cáo, Nguồn bán, Quảng cáo và số nộp về Trung tâm tính mọi đơn POS theo đúng ngày lên đơn, kể cả đơn lên trước lúc nối.
+- Ô "Đã thu tiền" trên Dashboard của dự án này đổi thành "Đã giao xong", vì đơn bên POS Cake ít khi được bấm "đã thu tiền".
+- An Cung và Msmile giữ nguyên cách tính.
+
+**Đã sửa**
+- Doanh số, khách mới, số đơn Thezela bằng 0 dù đơn đã về đủ. Lỗi có từ 3.0: đơn lên trước giờ nối bị coi là đơn cũ và bỏ ra khỏi báo cáo.
+- Khách chỉ để lại số, chưa chọn món, không còn bị tính là đơn hủy.
+- Tháng 12 tới 25/12 sau khi lên: 74.398.000đ, 403 đơn, khớp tổng đơn gốc.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Xếp hạng nhân viên Thezela còn trống tới khi nối 11 người bán trên POS Cake với tài khoản CRM.
+- Đơn treo "Chờ giao", "Đang giao" lâu ngày ở POS Cake vẫn được tính vào doanh thu và báo trễ hẹn, cần cập nhật bên POS Cake.
+- Thezela chỉ lấy đơn từ 90 ngày trước, nên khách mua từ trước đó có thể bị tính là khách mới ở tháng 9, 10.
+
+**Quay lại bản trước:** `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`, dữ liệu `/root/truoc-tz7.tgz`.
+
+---
+
+## 3.1, 25/12/2026 14:16
+
+**Cập nhật**
+- **Msmile** nối được POS Cake như Thezela: đơn, sản phẩm, tồn kho, combo, ảnh, hàng hoàn, nguồn bán. Chưa có đơn nào về cho tới khi quản lý dán khóa và chọn cửa hàng ở màn Kết nối.
+- Đơn Msmile đã nạp từ tệp giữ nguyên. Đơn POS Cake trùng thì gắn vào đơn đó, chỉ giữ một bản; chưa chắc thì vào tab "Có thể trùng" để quản lý chọn. Nạp lại tệp sau khi nối cũng không sinh bản thứ hai.
+- Đơn POS Cake của Msmile tự vào Doanh số hàng ngày (ngày nào có bảng Google Sheet thì lấy bảng đó, không cộng hai nguồn) và Vận đơn, Hoàn hàng.
+- **Thezela** và mọi dự án nối POS Cake: màn Sản phẩm có số tồn, giá vốn, ảnh, thuộc tính, lọc còn hàng, hết hàng; tab Combo, Khuyến mại hiện đúng danh sách của POS Cake; màn Quảng cáo có chiến dịch lấy từ POS Cake.
+
+**Đã sửa**
+- Màn Tồn kho còn hàng mà màn Sản phẩm không có số.
+- Ảnh trên 2 MB lấy từ POS Cake bị từ chối: nay nhận tới 8 MB, trình duyệt tự làm bản nhỏ.
+- Giá, màu, size sửa trong CRM bị POS Cake ghi đè.
+- POS Cake sửa tiền đơn mà tổng mua của khách không tính lại.
+- Đơn cũ của khách đang chăm bị hoàn mà lịch hỏi thăm vẫn còn.
+- Lượt rà mã độc lập tìm ra 15 lỗi, sửa hết trước khi lên.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Ghép đơn Msmile mới thử với POS giả dựng từ 12.148 đơn, chưa thử với POS thật. Nên xem số ở bước xem trước rồi mới bật.
+- Màn Kinh doanh, Mã win của Msmile vẫn lấy số từ Google Sheet.
+- Chưa lấy từ POS Cake: nhập hàng, nhà cung cấp, công nợ, thu chi, đối soát vận chuyển.
+
+**Quay lại bản trước:** `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`, dữ liệu `/root/truoc-tz6.tgz`.
+
+---
+
+## 3.0, 25/12/2026 12:58
+
+**Cập nhật**
+- Dự án mới **Thezela**, lấy đơn từ POS Cake (shop 1329117571). Đơn chỉ lên và sửa ở POS Cake, CRM chỉ đọc: đơn, sản phẩm, combo, tồn kho, hàng hoàn, nguồn bán.
+- Màn Đơn hàng của Thezela có thêm: tỉnh, giờ lên đơn, nguồn, kênh, chiến dịch, món khách chọn, đơn vị và mã vận đơn, giao chưa được, thẻ, người bán. Hộp đơn chia ba mục Khách, Giao hàng, Khách đến từ. Có ô số Giao vướng và lọc theo nguồn đơn.
+- Lượt khách để lại số (POS Cake hủy khi chưa lên hàng) có tab riêng, không tính là đơn hủy.
+- Mọi dự án: cột bảng Đơn hàng rộng tối đa 250px.
+
+**Đã sửa (đều ở phần Thezela, trước khi lên)**
+- Ghi chú chứa link trang bán hàng dài làm vỡ bảng.
+- Lượt quét đêm hỏng thì đọc lại liên tục: nay nghỉ nửa giờ, giữa hai lần vẫn đọc đơn mới.
+- Một đơn lạ có thể làm dừng cả lượt đọc: nay chỉ bỏ riêng đơn đó và ghi lỗi.
+- Nút Đơn chờ giao ra danh sách rỗng khi đang ở tab Để lại số; link khách gõ chỉ nhận http, https; ô sửa đơn giữ đủ ghi chú gốc; đơn mở từ màn Việc và Hồ sơ giữ dấu Không liên hệ; sale không thấy tổng phí giao ở báo cáo hoàn.
+
+**Lỗi phát hiện, cần biết**
+- Trên máy chủ, Thezela chưa có thành viên và chưa có khóa API nên chưa có đơn. Quản trị thêm người, rồi tự dán khóa ở màn Kết nối.
+- Đo ở bản trên máy ngày 25/12: 493 lượt từ POS Cake, chỉ 63 là đơn thật, 430 là lượt để lại số. 11 người bán chưa nối tài khoản CRM, 9 đơn thiếu hoặc bị che số điện thoại.
+
+**Nguy cơ còn lại**
+- Khóa API không nằm trong bản sao lưu: chuyển máy chủ thì phải dán lại.
+- Vai trò tự tạo có quyền "Sao lưu, dữ liệu mẫu" cũng đổi được khóa. Chỉ cấp quyền này cho quản lý.
+- Đọc theo nhịp, chưa có webhook: đơn mới vào CRM chậm khoảng một phút. Chưa đẩy đơn từ CRM sang POS Cake.
+- Nối lần đầu với rất nhiều đơn chờ, lúc khớp sản phẩm hoặc nhân viên người khác có thể phải đợi khi lưu (chưa đo với hàng nghìn đơn).
+- Trang thử vẫn ở gói chamkhach, chưa có bản này.
+
+**Kiểm trước khi lên:** An Cung 1561, Msmile 1504 + 130, Trung tâm 125, tạo dự án 53, dữ liệu thật trên bản sao 18, bảo mật 57, mọi màn mọi vai: đạt hết. Lõi với Thezela 1532 đạt; nhân sự 859 đạt (mã nhân sự không đổi). Sau khi lên: số khách, đơn, doanh số An Cung, Msmile khớp; mã trên máy chủ khớp gói. Quay lại: `/root/truoc-tz5.tgz` và `/opt/crm-hai-phong.truoc`.
+
+## 2.2, 25/12/2026 12:25
+
+**Cập nhật (chỉ dự án Msmile)**
+- Màn mới **Chia khách cũ** (quản lý, trưởng nhóm): chọn nhóm khách, người nhận, số khách mỗi người mỗi ngày; xem trước rồi mới chia; theo dõi đã gọi, đã mua lại từng đợt; thu hồi được khách chưa ai gọi.
+- Khách được chia có luôn chuỗi việc sau mua theo ngày nhận hàng (mốc 7, 15, 30, 45, 90). Mốc 7 đổi từ xin ảnh sang hỏi cảm nhận, gợi ý mẫu hợp size.
+- Hoàn hàng có nút **Nạp vận đơn**: nhận thẳng tệp xuất từ phần mềm vận chuyển, xem trước, nối với khách theo số điện thoại.
+
+**Đã sửa**
+- Tỷ lệ hoàn theo quy tắc người dùng gửi 25/12: đơn chuyển hoàn tính thực thu 0đ; giao thành công mà khách trả hết, chỉ thu tối đa 30.000đ là hoàn; khách nhận một phần không còn tính là hoàn; đơn đổi "thu về" không tính. Đổi cả ở Hoàn hàng, Mã win, hòa vốn quảng cáo.
+- Danh sách kéo mua lần 2 bắt đầu từ ngày 5 thay vì ngày 20.
+- Tệp vận đơn cũ hơn không kéo đơn đã giao xong về trạng thái đang giao.
+- Nạp bảng tổng hoặc Google Sheet sau tệp của hãng không còn ghi lại trạng thái cũ (phát hiện khi soi lần cuối, trang thử chưa có bản sửa này).
+- `len.sh`: hỏng ở bất kỳ bước nào cũng tự quay về bản cũ, chạy được bước thêm cấu hình.
+
+**Lỗi phát hiện, cần biết**
+- Bảng cũ tính cả tiền khách bớt món là hoàn nên tỷ lệ cũ cao hơn (cùng 109 đơn: 13,84% so với 12,25%).
+- Tệp mẫu có đúng 250 dòng, có thể phần mềm vận chuyển giới hạn khi xuất. Màn xem trước có nhắc.
+
+**Nguy cơ còn lại**
+- "Đang chuyển hoàn" đang tính là hoàn, chờ người dùng xác nhận.
+- Giá các mã Msmile chưa duyệt thì sale chưa có gợi ý mẫu.
+
+**Khi đưa lên phải nhớ:** gói không mang `du_an.json`, `kich_ban.json`. Đợt nào thêm khai báo thì gửi kèm `/tmp/cau-hinh-<đợt>.py`, `len.sh` tự chạy. KHÔNG chạy `mau_cham_khach.py` trên trang chính.
+
+**Đã kiểm trước khi lên trang chính:** An Cung 1.244, Msmile 1.188, riêng Msmile 100, số liệu 30, tạo dự án 53, Trung tâm 125, bản sao dữ liệu thật 18, bảo mật 57: đều đạt. Diễn tập trên máy chủ với bản sao dữ liệu thật: chia 2.000 khách 1,4 giây, thu hồi xong số liệu về y như cũ, bản sao đã xóa. Sau khi lên: số liệu khớp, 232/232 tệp khớp gói. Chưa đăng nhập thử trên trang chính vì không có mật khẩu thật. Bản lùi: `/root/truoc-chamkhach2.tgz`.
+
+**Đã kiểm ở trang thử:** đăng nhập 6 tài khoản, quyền đúng từng vai; xem trước chia khách, xem trước nạp tệp giả; 6 màn máy tính và điện thoại không lỗi. Mã nguồn, cấu hình và tiến trình của trang chính không đổi trước và sau. Bản lùi của trang thử: `/root/demo-truoc-chamkhach.tgz`.
+
+---
+
+## 2.1, 25/12/2026 10:40
+
+**Cập nhật**
+- Khu quản trị riêng ở `/admin`: Tổng quan, duyệt đơn, bảng công cả công ty, bảng lương, nhân viên, ca làm việc, dự án, tài khoản, nhật ký, lối tới Cài đặt từng dự án (Chủ hệ thống).
+- Trang làm việc `/` chỉ còn phần của mình: vào dự án, chấm công, đơn từ, hồ sơ, phiếu lương. Trưởng phòng vẫn duyệt đơn và xem bảng công của đội ở đây.
+- Người quản trị có nút Quản trị ở trang làm việc và trong menu dự án; ở `/admin` có nút Về trang làm việc.
+- Link cũ (như `/#nhan-su`) tự chuyển sang đúng khu.
+
+**An toàn**
+- Máy chủ trả 403 khi tài khoản Thành viên mở `/admin`. Từng API vẫn tự kiểm vai như trước. Không cho đặt dự án mang mã `admin`.
+
+**Chưa đổi, cần biết**
+- Người có vai Quản lý ở dự án nhưng là Thành viên của hệ thống vẫn mở Cài đặt ngay trong dự án, không vào `/admin`.
+- Phân quyền từng vai vẫn nằm trong Cài đặt của mỗi dự án; `/admin` chỉ dẫn tới đó.
+
+**Đã kiểm:** Nhân sự 859, Trung tâm 125, tạo dự án 53, An Cung 1.244, Msmile 1.188 và 84 phép riêng, bảo mật 57, bản sao dữ liệu thật 18: đều đạt. Mở bằng trình duyệt 7 tài khoản mẫu ở cả hai khu, trên máy tính; 2 tài khoản trên khung điện thoại. Sau khi lên: số liệu khớp trước và sau, 228/228 tệp khớp gói, nhật ký không có lỗi. Chưa đăng nhập thử trên trang chính vì không có mật khẩu thật.
+
+**Nguy cơ còn lại**
+- Trang đang mở sẵn từ trước vẫn hiện menu cũ tới khi tải lại.
+
+**Quay lại bản cũ:** mã ở `/opt/crm-hai-phong.truoc`, phần dự án ở `/root/du_an.truoc`, dữ liệu trước khi lên ở `/root/truoc-quantri.tgz`.
+
+## 2.0, 25/12/2026 09:55
+
+**Cập nhật**
+- Hồ sơ nhân viên, phòng ban, nhắc hợp đồng và thử việc sắp hết hạn.
+- Chấm công: màn xác nhận khi bắt đầu, nút Bắt đầu, Tạm dừng, Kết thúc trên thanh trên cùng, dùng được trong từng dự án.
+- Đơn từ: nghỉ phép, đi muộn, làm ngoài, quên chấm công; trưởng phòng duyệt.
+- Bảng công theo ngày và cả tháng, chốt công, tải Excel.
+- Bảng lương, phiếu lương: HR nhập mức lương, Kế toán tính và trình, Giám đốc duyệt.
+- Vai Kế toán mới. Vai "Lãnh đạo" đổi tên thành "Giám đốc". Màn "Nhân sự" cũ đổi tên thành "Tài khoản".
+- Sao lưu mỗi đêm có thêm dữ liệu nhân sự.
+
+**Đã sửa lỗi**
+- Sao lưu mỗi đêm chỉ chép dữ liệu CRM, bỏ sót kho nhân sự.
+- Ô "Đang chờ duyệt" của nhân viên ghi 0 dù có đơn đang chờ.
+- Tổng tháng thiếu số lần về sớm và số ngày thiếu giờ.
+- Trên điện thoại phải cuộn mới thấy hết lịch công. Trên khung 390 x 844 nay hiện đủ các ngày; người có thêm khung "Cần bổ sung" vẫn phải cuộn.
+
+**Lỗi phát hiện, chưa sửa**
+- Phép kiểm "Dự án tắt vẫn đổi được tên" hỏng một lần khi máy kiểm chạy nặng, chạy riêng lại đạt 122/122. Chưa tìm ra nguyên nhân, cần theo dõi.
+- Bộ kiểm bảo mật dừng giữa chừng một lần vì hết cổng mạng trên máy kiểm, chạy riêng lại đạt 57/57.
+- Chín lỗi nhỏ có từ các bản trước: xem mục "Lỗi nhỏ đang chờ sửa" ở cuối.
+
+**Nguy cơ**
+- Ai có hồ sơ nhân viên và thuộc diện chấm công sẽ bị che màn hình trong giờ làm tới khi bấm Bắt đầu làm việc. Lúc đưa lên chưa có hồ sơ nào nên chưa ai bị ảnh hưởng. Tắt ở Chấm công, Cài đặt ca.
+- Ai được cấp vai Giám đốc sẽ xem và duyệt lương cả công ty. Lúc đưa lên chưa ai giữ vai này.
+- Mức thuế, bảo hiểm chưa có kế toán xác nhận. Chưa nhập lương thật.
+- Bản sao lưu vẫn nằm cùng máy chủ và chưa mã hóa. Mất máy chủ là mất cả hai.
+- Chưa thử trên iPhone thật.
+
+**Kiểm trước và sau khi lên**
+- Nhân sự 859, Trung tâm 122, tạo dự án 53, An Cung 1.244, Msmile 1.188 và 84 phép riêng, bảo mật 57, bản sao dữ liệu thật 18: đều đạt. Hai bộ phải chạy lại được ghi ở phần lỗi phát hiện.
+- Số khách, đơn, tổng tiền khớp trước và sau. Trang dừng khoảng 10 giây. 180 tệp mã trên máy chủ giống hệt gói đã kiểm.
+- Chưa đăng nhập thì sáu địa chỉ dữ liệu được thử đều bị chặn.
+
+## 1.10, 25/12/2026 06:47
+- **Cập nhật:** ai có một dự án thì vào thẳng dự án đó, từ hai dự án thì tới màn chọn dự án.
+
+## 1.9, 25/12/2026 04:31
+- **Cập nhật:** tăng tốc, đo với khoảng 100.000 khách mẫu: Tiến trình 3,2 còn 1,4 giây; báo cáo nhân sự 2,0 còn 0,6 giây; Doanh số tháng Msmile 1,7 còn 0,4 giây.
+- **Nguy cơ:** báo cáo cả năm vẫn mất nhiều giây khi dữ liệu lớn như vậy.
+
+## 1.8, 25/12/2026 04:24
+- **Cập nhật:** gọi xong hộp Ghi kết quả tự mở, nút "Khách chốt đơn", "Không nghe máy" một chạm có Hoàn tác.
+- **Đã sửa lỗi:** 22 lỗi di động, gồm bấm lùi nhảy màn khi hộp đang mở, nút X nằm dưới tai thỏ, kéo xuống không đóng được hộp, mất chỗ đang xem.
+
+## 1.7, 25/12/2026 03:59
+- **Đã sửa lỗi:** người sửa được Google Sheet tự ghi "Đã duyệt"; Quản trị nhân sự khóa hoặc đổi tên được Quản lý dự án và tự tạo tài khoản Giám đốc; Marketing thêm khách và dò được số khách; dò mật khẩu từ nhiều nơi chưa bị chặn; tám lỗi nhẹ; gợi ý thu thêm khi đổi hàng ở đơn Msmile có ưu đãi bị sai.
+- **Lỗi phát hiện khi ghép:** một đoạn mã đặt nhầm làm mọi vai không vào được mà các bộ kiểm vẫn báo đạt. Đã sửa trước khi lên và thêm bước mở từng màn bằng trình duyệt.
+- **Nguy cơ:** dò mật khẩu chậm từ rất nhiều địa chỉ vẫn thử được. Muốn kín hẳn cần mã 6 số.
+
+## 1.6, 25/12/2026 02:35
+- **Cập nhật:** Sản phẩm, Combo, Khuyến mại; Nội dung và kênh; Quảng cáo An Cung; Nghiên cứu thị trường.
+- **Lỗi phát hiện:** các lần trước, bộ kiểm chung của Msmile thực ra chạy trên An Cung. Đã sửa và chạy lại đạt.
+
+## 1.5, 25/12/2026 02:16
+- **Cập nhật:** nút "Thêm khách mới" trong form Lên đơn, báo khi số đã có khách.
+
+## 1.4, 25/12/2026 02:07
+- **Cập nhật:** hủy, xóa, gửi vận chuyển, dán mã vận đơn, xuất Excel hàng loạt. Chưa nối thẳng với hãng vận chuyển.
+
+## 1.3, 25/12/2026 02:03
+- **Cập nhật:** Dashboard theo vai; Sale và CSKH chỉ nhận số của mình, vào thẳng Việc hôm nay.
+- Máy chủ đã khởi động lại để bản vá hệ điều hành có hiệu lực, ngắt khoảng 67 giây.
+
+## 1.2, 25/12/2026 01:54
+- **Cập nhật:** lọc ngày mặc định Hôm nay, ảnh nhân viên, khách và sản phẩm, 10 dòng mỗi trang, lưu vai trò các dự án một lần, nạp bằng link Google Sheet.
+- **Đã sửa lỗi:** nháy màn khi chuyển trang; "So hòa vốn" của Msmile bị trừ hoàn hai lần.
+
+## 1.1, 25/12/2026 khoảng 01:32
+- **Đã sửa lỗi:** popup trên iPhone chỉ hiện một vệt ở mép dưới.
+
+## 1.0, 25/12/2026 khoảng 01:05
+- **Cập nhật:** mở CRM chung cho An Cung và Msmile, có https và sao lưu mỗi đêm.
+- **Nguy cơ:** không đồng bộ với hai CRM cũ trên máy, chỉ nên nhập ở một nơi.
+
+---
+
+## Lỗi nhỏ đang chờ sửa
+1. Khách xưng "Em" thì lời đọc mẫu lặp chữ "em".
+2. Hộp khóa tài khoản cho giao khách cả cho Marketing và Giám đốc.
+3. Mã chưa duyệt giá gây cảnh báo ở Lên đơn dù đơn không có mã đó.
+4. Hộp Từ chối liên hệ ghi chỉ quản lý mở lại được, thực tế trưởng nhóm cũng mở được.
+5. Việc sự cố của CSKH không hiện ở Việc hôm nay.
+6. Nhật ký dự án ghi "Không rõ" cho việc làm từ Trung tâm.
+7. Dự án mới có sẵn nút "Khách bị kích ứng" dù không hợp mặt hàng.
+8. Báo cáo Hiệu quả: "Có nhu cầu" có lúc lớn hơn "Đã nói chuyện".
+9. Nhãn "Dừng gọi sau khi không nghe máy" không đúng hẳn cách phần mềm làm.
+
+## Quay lại bản trước
+Trên máy chủ luôn giữ mã của bản liền trước và một bản sao lưu dữ liệu chụp ngay trước khi lên. Lên hỏng thì tự quay lại bản cũ. Đã lên được mà muốn quay về thì phải làm bằng tay và hỏi người quản lý trước.

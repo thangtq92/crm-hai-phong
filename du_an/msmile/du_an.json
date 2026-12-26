@@ -1,0 +1,311 @@
+{
+ "ma": "msmile",
+ "ten": "Msmile",
+ "mo_ta": "Đồ bộ mặc nhà",
+ "logo": "hinh/logo-9fe56ed210.jpg",
+ "don_vi": "bộ",
+ "bien_the": [
+  "mau_sac",
+  "size"
+ ],
+ "truong": [
+  {
+   "khoa": "size",
+   "ten": "Size",
+   "kieu": "chon",
+   "nhom": "Vóc dáng",
+   "lua_chon": [
+    "S",
+    "M",
+    "L",
+    "XL",
+    "2XL",
+    "3XL"
+   ],
+   "loc": true,
+   "nhap": true
+  },
+  {
+   "khoa": "so_do",
+   "ten": "Chiều cao, cân nặng",
+   "kieu": "chu",
+   "nhom": "Vóc dáng",
+   "nhap": true
+  },
+  {
+   "khoa": "mau_thich",
+   "ten": "Màu thích",
+   "kieu": "nhieu",
+   "nhom": "Sở thích",
+   "lua_chon": {
+    "xanh": "Xanh",
+    "xanh-than": "Xanh than",
+    "den": "Đen",
+    "do": "Đỏ",
+    "hong": "Hồng",
+    "cam": "Cam",
+    "nau": "Nâu",
+    "ghi": "Ghi",
+    "tim": "Tím",
+    "vang": "Vàng",
+    "com": "Cốm",
+    "trang": "Trắng",
+    "be": "Be"
+   },
+   "loc": true,
+   "nhap": true
+  },
+  {
+   "khoa": "ma_quan_tam",
+   "ten": "Mã quan tâm",
+   "kieu": "chu",
+   "nhom": "Sở thích",
+   "nhap": true
+  },
+  {
+   "khoa": "sdt_phu",
+   "ten": "Số điện thoại phụ",
+   "kieu": "chu",
+   "nhom": "Liên hệ"
+  },
+  {
+   "khoa": "ten_khac",
+   "ten": "Tên khác",
+   "kieu": "chu",
+   "nhom": "Liên hệ"
+  },
+  {
+   "khoa": "page",
+   "ten": "Page",
+   "kieu": "chu",
+   "nhom": "Liên hệ",
+   "nhap": true
+  },
+  {
+   "khoa": "canh_bao",
+   "ten": "Lưu ý khi chốt",
+   "kieu": "chu",
+   "nhom": "Liên hệ"
+  }
+ ],
+ "nhom_khach": {
+  "khoa": "size",
+  "ten": "Size"
+ },
+ "ly_do": [
+  "Giá cao",
+  "Sợ không vừa size",
+  "Chưa ưng mẫu, màu",
+  "Sợ hàng không giống ảnh",
+  "Hỏi chất vải",
+  "Đã có nhiều đồ",
+  "Muốn thử trước khi trả tiền",
+  "Mất niềm tin",
+  "Lo đổi trả",
+  "Phí giao hàng",
+  "Chờ giảm giá",
+  "Hỏi người nhà",
+  "Để suy nghĩ thêm",
+  "Khác"
+ ],
+ "nguon": [
+  "Facebook Ads",
+  "TikTok",
+  "Zalo",
+  "Website",
+  "Giới thiệu",
+  "Khác"
+ ],
+ "checklist": [
+  "Tên người nhận",
+  "Số điện thoại",
+  "Địa chỉ giao đầy đủ",
+  "Mã, màu, size, số bộ",
+  "Đơn giá, ưu đãi, phí giao, tổng thanh toán",
+  "Phương thức thanh toán",
+  "Thời gian giao dự kiến",
+  "Kênh và lịch khách đồng ý CSKH"
+ ],
+ "su_co": {
+  "nut": "Hàng lỗi, khiếu nại",
+  "bao": "Báo hàng lỗi",
+  "dan": "Xin lỗi khách, làm đủ các bước:",
+  "gom": "Các bước xử lý với khách",
+  "hoi": "Hàng bị sao, khách muốn gì",
+  "so_lo": false,
+  "buoc": [
+   "Xin khách ảnh chỗ lỗi và ảnh mã trên túi hàng, gửi qua Zalo.",
+   "Dặn khách giữ nguyên hàng, chưa giặt, chưa cắt mác.",
+   "Hỏi khách muốn đổi bộ khác hay trả hàng. Chưa hứa mức bù khi quản lý chưa trả lời."
+  ]
+ },
+ "moc_follow": {
+  "1": "Gửi ảnh mẫu qua Zalo",
+  "3": "Giải đáp size, chất vải",
+  "7": "Gửi ảnh khách mặc thật",
+  "15": "Gợi ý mẫu khác",
+  "30": "Báo hàng mới"
+ },
+ "moc_cskh": {
+  "0": "Hỏi nhận đủ, mặc vừa size",
+  "7": "Hỏi cảm nhận, gợi ý mẫu hợp size",
+  "15": "Gợi ý thêm màu, mẫu",
+  "30": "Báo mẫu mới về",
+  "45": "Mời mua lần 2",
+  "90": "Chăm khách thân thiết"
+ },
+ "quyen": [
+  [
+   "Quảng cáo và doanh số",
+   [
+    [
+     "ms_doanh_so",
+     "Doanh số hàng ngày",
+     "Có chi phí quảng cáo từng ngày"
+    ],
+    [
+     "ms_ads",
+     "Kinh doanh, Phân tích Ads, Mã win",
+     "Chi phí quảng cáo, ROAS"
+    ],
+    [
+     "ms_camp",
+     "Lên camp, Camp đang chạy",
+     "Lập, duyệt kế hoạch camp"
+    ],
+    [
+     "ms_hoan_ty_le",
+     "Tỷ lệ hoàn",
+     "Theo mã, Page, tài khoản quảng cáo"
+    ]
+   ]
+  ],
+  [
+   "Khai thác khách",
+   [
+    [
+     "ms_hoan",
+     "Gọi cứu đơn hoàn",
+     "Không có quyền Khách hàng thì không thấy tên, số điện thoại"
+    ],
+    [
+     "ms_khai_thac",
+     "Khai thác khách",
+     "Gọi ai hôm nay, hàng mới, mua lần 2"
+    ],
+    [
+     "ms_bc_hang",
+     "Báo cáo theo mã, size, màu",
+     ""
+    ]
+   ]
+  ],
+  [
+   "Dữ liệu cũ",
+   [
+    [
+     "ms_nap",
+     "Nạp dữ liệu cũ",
+     "Từ Google Sheet, tệp Excel"
+    ]
+   ]
+  ]
+ ],
+ "vai_tro": {
+  "giam_doc": {
+   "them": [
+    "ms_doanh_so",
+    "ms_ads",
+    "ms_camp",
+    "ms_hoan_ty_le",
+    "ms_hoan",
+    "ms_bc_hang"
+   ]
+  },
+  "truong_nhom": {
+   "them": [
+    "ms_hoan",
+    "ms_khai_thac",
+    "ms_bc_hang"
+   ]
+  },
+  "sale": {
+   "them": [
+    "ms_hoan",
+    "ms_khai_thac",
+    "ms_bc_hang"
+   ]
+  },
+  "cskh": {
+   "them": [
+    "ms_hoan",
+    "ms_khai_thac",
+    "ms_bc_hang"
+   ]
+  },
+  "marketing": {
+   "ten": "Marketing",
+   "mo_ta": "Quảng cáo, camp, tỷ lệ hoàn. Không thấy tên và số điện thoại khách",
+   "quyen": [
+    "ms_doanh_so",
+    "ms_ads",
+    "ms_camp",
+    "ms_hoan_ty_le",
+    "ms_hoan",
+    "ghi"
+   ]
+  }
+ },
+ "ket_noi": {
+  "pancake": {
+   "shop": "",
+   "giu_don_cu": true, "day": true
+  }
+ },
+ "api": [
+  "api_doanh_so",
+  "api_ads",
+  "api_phan_tich",
+  "api_camp",
+  "api_hoan",
+  "api_khai_thac",
+  "api_chia_khach",
+  "api_bao_cao_hang",
+  "api_nap_ads",
+  "api_nap_sheet",
+  "api_nap_khach",
+  "api_doi_hang"
+ ],
+ "js": [
+  "chung-ms.js",
+  "kinh-doanh.js",
+  "phan-tich.js",
+  "ma-win.js",
+  "len-camp.js",
+  "camp-chay.js",
+  "doanh-so.js",
+  "chia-khach.js",
+  "khai-thac.js",
+  "hoan-hang.js",
+  "bao-cao-hang.js",
+  "doi-hang.js",
+  "nap-khach.js",
+  "nap-so-lieu.js"
+ ],
+ "css": [
+  "chung-ms.css",
+  "kinh-doanh.css",
+  "phan-tich.css",
+  "ma-win.css",
+  "len-camp.css",
+  "camp-chay.css",
+  "doanh-so.css",
+  "khai-thac.css",
+  "chia-khach.css",
+  "hoan-hang.css",
+  "bao-cao-hang.css",
+  "doi-hang.css",
+  "nap-so-lieu.css"
+ ],
+ "luu_y_bao_cao": "Màn này chỉ tính đơn mới: tạo trong CRM hoặc lấy từ POS Cake. Số cũ nạp từ Google Sheet xem ở Kinh doanh và Doanh số hàng ngày."
+}

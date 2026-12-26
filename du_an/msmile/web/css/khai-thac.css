@@ -1,0 +1,30 @@
+/* Trang Khai thác khách. Bảng nhỏ và thanh độ lớn dùng chung với bao-cao.css */
+.kt-hang { align-items: flex-end; } .kt-hang .o > input { width: 150px; }
+.kt-ghi { margin-bottom: 10px; } .kt-chan { margin-top: 10px; }
+
+/* Nhóm khách theo lần mua cuối, bấm để lọc */
+.kt-nhom { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.kt-nhom button { min-width: 140px; padding: 7px 14px; text-align: left; font: inherit; color: inherit; background: var(--mat); border: 1px solid var(--vien-dam); border-radius: var(--bo); cursor: pointer; }
+.kt-nhom button:hover { background: var(--nen); } .kt-nhom button[aria-pressed=true] { border-color: var(--dau); background: var(--dau-nhat); }
+.kt-nhom b, .kt-nhom span { display: block; } .kt-nhom b { font-size: 14px; } .kt-nhom b .dem { display: inline; } .kt-nhom span { font-size: var(--chu-nho); color: var(--chu-mo); } .kt-nhom [aria-pressed=true] span { color: var(--dau-dam); }
+
+/* Bảng khách */
+.kt-bang th, .kt-bang td { padding: 9px 12px; } .kt-bang td { vertical-align: top; }
+.kt-bang { position: relative; } .kt-bang .kt-dinh { position: sticky; left: 0; z-index: 1; min-width: 190px; background: var(--mat); } .kt-bang tbody tr:hover .kt-dinh { background: var(--nen); }
+.kt-dinh label, .kt-dinh > div { display: flex; gap: 10px; align-items: flex-start; } .kt-dinh label { align-items: center; cursor: pointer; } .kt-cham { margin-top: 9px; }
+.kt-ten { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--chu); text-align: left; cursor: pointer; } .kt-ten:hover { color: var(--dau); text-decoration: underline; }
+.kt-ly { min-width: 280px; } .kt-ly > span { display: block; } .kt-ly .kt-canh { display: flex; gap: 5px; align-items: flex-start; font-size: var(--chu-nho); color: var(--vang); } .kt-canh .icon { width: 15px; height: 15px; margin-top: 2px; }
+.kt-moi { min-width: 170px; } .kt-mau { display: inline-flex; align-items: center; gap: 7px; margin: 0 5px 4px 0; padding: 2px 9px 2px 3px; border-radius: 8px; background: var(--dau-nhat); color: var(--dau-dam); font-size: var(--chu-nho); white-space: nowrap; }
+.kt-mua { white-space: nowrap; }
+.kt-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 10px; } .kt-than > .kt-dau:first-child { margin-top: 0; }
+
+/* Thanh việc hiện khi đã chọn khách, luôn thấy ở cuối màn hình */
+.kt-chon { position: sticky; bottom: 14px; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px 10px 18px; background: var(--mat); border: 1px solid var(--dau); border-radius: 10px; box-shadow: 0 8px 24px #241d2326; }
+
+/* Mua lần 2 */
+.kt-tl { display: flex; align-items: center; gap: 28px; } .kt-tl > div { flex: none; } .kt-hai td small { white-space: nowrap; } .kt-tl > div > span { display: block; font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .kt-tl > div > b { font-size: 30px; line-height: 1.2; font-weight: 650; } .kt-tl p span { display: block; }
+.kt-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; align-items: start; } .kt-hai > .khoi { margin: 0; }
+.kt-hai .bc-bang .rong { width: 22%; min-width: 60px; }
+
+@media (max-width: 1100px) { .kt-hai { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .kt-chon { bottom: calc(var(--cao-duoi) + 10px); } .kt-bang.the .kt-dinh { position: static; } .kt-bang.the .kt-cham { flex: none; justify-content: center; width: 40px; height: 44px; margin: -5px 0 -5px -8px; } .kt-bang.the .kt-cham input { width: 24px; height: 24px; } .kt-tl { display: block; } .kt-bang.the tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }

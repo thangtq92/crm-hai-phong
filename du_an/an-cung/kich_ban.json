@@ -1,0 +1,997 @@
+{
+ "buoc": [
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Chào hỏi",
+   "loi": "Em chào chị [Tên KH], em là [Tên Sale], chuyên viên tư vấn chăm sóc tóc của thương hiệu thảo mộc An Cung đây ạ.",
+   "thao_tac": "Xưng tên, xác định đúng KH."
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Xin phép",
+   "loi": "Em thấy chị có để lại thông tin quan tâm sản phẩm chăm sóc tóc bên em. Em xin phép hỏi chị một vài câu để tư vấn sát hơn nhé ạ.",
+   "thao_tac": "Chỉ gọi khi có căn cứ đồng ý liên hệ."
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách hỏi giá ngay",
+   "loi": "Dạ, giá niêm yết dầu gội là [giá gội], dầu xả là [giá xả], xịt dưỡng là [giá xịt]. Hiện bên em cũng có 1 vài chương trình ưu đãi để phù hợp với nhu cầu của mình nha. Tóc chị đang gặp vấn đề gì nhất ạ?",
+   "thao_tac": "Mua lẻ, mua combo, ưu đãi giá hoặc quà tặng.",
+   "ban": true
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách bận",
+   "loi": "Dạ vâng, em xin phép liên hệ lại vào chiều nay hay tối nay thì tiện cho chị hơn ạ?",
+   "thao_tac": "Chốt lịch và lưu CRM."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Câu hỏi mở",
+   "loi": "Hiện tại điều gì khiến chị chưa hài lòng nhất về mái tóc? Tóc rụng nhiều, tóc thưa, bạc sớm, khô xơ, dễ gãy, da đầu nhanh bết hay gàu ngứa ạ?",
+   "thao_tac": "Mở mục Tình trạng tóc đúng nhánh.",
+   "o": [
+    "hair",
+    "hair_duration"
+   ]
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Sản phẩm hiện tại",
+   "loi": "Hiện chị đang sử dụng dầu gội, dầu xả hay xịt dưỡng nào? Chị đã dùng sản phẩm thảo mộc chưa? Điều hài lòng và chưa hài lòng nhất là gì ạ?",
+   "thao_tac": "Ghi nhận trải nghiệm.",
+   "o": [
+    "current_product",
+    "concern"
+   ]
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Cách chăm sóc",
+   "loi": "Một tuần chị gội mấy lần? Gội xong mình sấy tóc hay để khô tự nhiên? Có uốn, nhuộm, ép tóc thường xuyên không ạ?",
+   "thao_tac": "Chỉ hỏi điều liên quan.",
+   "o": [
+    "wash_freq",
+    "drying",
+    "dye"
+   ]
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Tiêu chí, ngân sách",
+   "loi": "Chị quan tâm nhất đến thành phần, hiệu quả, mùi hương hay giá cả? Chị thường đầu tư khoảng bao nhiêu cho bộ chăm sóc tóc? Chị muốn bắt đầu ngay hay tham khảo thêm ạ?",
+   "thao_tac": "Không gây áp lực.",
+   "o": [
+    "budget",
+    "wish"
+   ]
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Tóm tắt nhu cầu",
+   "loi": "Dạ, như vậy em hiểu tóc chị đang [vấn đề], kéo dài [thời gian], đã sử dụng [sản phẩm] nhưng chưa hài lòng, điều mong muốn nhất là [mong muốn]. Em hiểu đúng chưa ạ?",
+   "thao_tac": "Chờ khách xác nhận.",
+   "o": [
+    "hair_duration",
+    "current_product",
+    "wish"
+   ]
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Giúp hiểu vấn đề",
+   "loi": "Chị hình dung chăm sóc tóc giống như chăm sóc một cái cây. Mình quan tâm tới môi trường của cây và bảo vệ thân, lá. Với tóc, mình cần chú trọng làm sạch da đầu, dưỡng thân tóc và bước chăm sóc bổ sung phù hợp.",
+   "thao_tac": "Ví dụ minh họa, không hàm ý tác dụng điều trị."
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "USP",
+   "loi": "An Cung lấy cảm hứng từ nghệ thuật dưỡng nhan cung đình Việt. Dòng Thang Thảo Mộc gợi nhắc sự kết hợp hài hòa nhiều thành phần. Hai thành phần nổi bật là dâu tằm và kỷ tử.",
+   "thao_tac": "Xem mục Thương hiệu;"
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Giá trị bộ ba",
+   "loi": "Chị ạ, ba sản phẩm này có ba vai trò khác nhau, chứ không phải mình sử dụng nhiều sản phẩm có cùng một công dụng.\n\nDầu gội giúp mình làm sạch. Dầu xả giúp chăm sóc và bảo vệ phần thân tóc. Còn xịt tóc là bước chăm sóc bổ sung.\n\nGiống như khi mình chăm sóc da mặt, sữa rửa mặt và kem dưỡng có vai trò khác nhau. Chăm sóc tóc cũng vậy ạ.\n\nVới tình trạng tóc chị vừa chia sẻ, em sẽ ưu tiên những sản phẩm thực sự cần thiết để mình có một quy trình chăm sóc phù hợp và tối ưu chi phí nhất.",
+   "thao_tac": "Giải thích vai trò; không ép mua đủ bộ."
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Đề xuất sản phẩm",
+   "loi": "Với tình trạng chị vừa chia sẻ, em đề xuất [bộ phù hợp]. Giá niêm yết [giá]; em xác nhận ưu đãi và phí vận chuyển hiện hành để chị biết tổng số tiền trước khi quyết định.",
+   "thao_tac": "Mục Đơn hàng."
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Làm rõ",
+   "loi": "Dạ, em hiểu ạ. Điều khiến chị băn khoăn nhất là giá, thành phần, trải nghiệm trước đây hay sự phù hợp với tình trạng của mình?",
+   "thao_tac": "Mục Từ chối."
+  },
+  {
+   "buoc": "4. Chốt",
+   "tinh_huong": "Lựa chọn",
+   "loi": "Chị muốn bắt đầu bộ cơ bản hay bộ đầy đủ để chăm sóc cả phần thân tóc và da đầu ạ?",
+   "thao_tac": "Mục Chốt đơn. Nếu chưa mua, hẹn follow."
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Làm rõ",
+   "loi": "Dạ, em hiểu ạ. Điều khiến chị băn khoăn nhất là giá, thành phần, trải nghiệm trước đây hay sự phù hợp với tình trạng của mình?",
+   "thao_tac": "Mục Từ chối."
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Thiết lập kỳ vọng",
+   "loi": "Dạ, trải nghiệm sẽ phụ thuộc vào tình trạng tóc, cách sử dụng và cơ địa của mỗi người. Bên em không cam kết kết quả giống nhau cho tất cả khách hàng, nhưng sẽ hướng dẫn và đồng hành với chị trong quá trình sử dụng.",
+   "thao_tac": "Hướng dẫn đúng nhãn, xin phép lịch CSKH."
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Kết thúc",
+   "loi": "Cảm ơn chị đã tin tưởng lựa chọn An Cung. Khi nhận hàng em sẽ gửi hướng dẫn và hỗ trợ mình theo lịch đã thống nhất. Chúc chị luôn tự tin với mái tóc của mình ạ!",
+   "thao_tac": "Mục CSKH.",
+   "ban": true
+  }
+ ],
+ "nhanh": {
+  "rung": {
+   "ten": "Rụng / tóc thưa",
+   "hoi": [
+    "Chị bị rụng tóc lâu chưa hay mới bị gần đây ạ?",
+    "Tóc mình rụng nhiều nhất khi gội đầu, chải tóc hay ngay cả khi vuốt nhẹ cũng rụng ạ?",
+    "Chị có để ý tóc rụng là cả sợi dài hay những đoạn tóc ngắn bị gãy không ạ?",
+    "Tóc mình thưa đều cả đầu hay tập trung ở vùng đỉnh đầu, đường ngôi, hai bên thái dương ạ?",
+    "Gần đây chị có hay thức khuya, căng thẳng, ăn kiêng, sinh em bé hoặc thay đổi nội tiết gì không ạ?",
+    "Trước đây chị đã sử dụng sản phẩm hỗ trợ giảm rụng tóc nào chưa? Hiệu quả thế nào ạ?"
+   ],
+   "loi": "Dạ, với tình trạng của chị, mình cần quan tâm đồng thời đến da đầu và chất lượng sợi tóc. Nếu chỉ tập trung vào việc làm sạch tóc mà bỏ qua việc chăm sóc da đầu, dưỡng tóc và điều chỉnh thói quen sinh hoạt thì có thể chưa đáp ứng được hết nhu cầu của mình.\n\nChị hình dung việc chăm sóc tóc cũng giống như chăm sóc một cái cây. Mình cần quan tâm đến môi trường nuôi dưỡng cây, đồng thời bảo vệ cả thân và lá.\n\nVì vậy, bên em sẽ hướng dẫn chị chăm sóc theo ba bước: làm sạch da đầu, dưỡng và bảo vệ sợi tóc, cân nhắc bước chăm sóc bổ sung nếu phù hợp.",
+   "giai_phap": "Dầu gội + Xịt tóc thảo mộc. Bổ sung dầu xả nếu tóc khô, yếu, dễ gãy.",
+   "an_toan": "Rụng đột ngột, từng mảng, kéo dài hoặc thưa nhanh: khuyên khám da liễu; không suy luận."
+  },
+  "kho": {
+   "ten": "Khô xơ / dễ gãy",
+   "hoi": [
+    "Tóc mình bị khô xơ ở phần ngọn hay từ gần chân tóc xuống ạ?",
+    "Chị có thường xuyên uốn, nhuộm, tẩy hoặc ép tóc không?",
+    "Khi chải tóc, chị có thấy tóc bị rối, dễ đứt gãy không ạ?",
+    "Sau khi gội đầu chị có sử dụng dầu xả không?",
+    "Chị thường sấy nóng hay để tóc khô tự nhiên?",
+    "Chị có thói quen chải tóc khi tóc còn ướt không ạ?"
+   ],
+   "loi": "Dạ, nhiều chị em nghĩ tóc khô xơ chỉ cần đổi dầu gội là được. Tuy nhiên, dầu gội chủ yếu đảm nhiệm vai trò làm sạch, còn dầu xả giúp tóc mềm mượt, giảm ma sát và hạn chế gãy tóc trong quá trình chải.\n\nĐặc biệt với tóc thường xuyên uốn nhuộm hoặc sử dụng nhiệt, mình cần chú trọng việc bảo vệ thân tóc sau mỗi lần gội.\n\nVới tình trạng của chị, em ưu tiên cho mình bộ dầu gội và dầu xả An Cung, kết hợp hướng dẫn cách gội, xả và sấy tóc phù hợp để hạn chế tóc tiếp tục bị hư tổn.",
+   "giai_phap": "Dầu gội + Dầu xả. Kết hợp xịt tóc nếu khách có thêm nhu cầu chăm sóc da đầu.",
+   "an_toan": "Không hứa phục hồi hoàn toàn tóc hư tổn."
+  },
+  "bet": {
+   "ten": "Nhanh bết dầu",
+   "hoi": [
+    "Chị gội đầu buổi sáng thì đến chiều đã bết hay sang ngày hôm sau mới bết ạ?",
+    "Tóc mình bết chủ yếu ở chân tóc hay cả thân tóc?",
+    "Một tuần chị thường gội đầu bao nhiêu lần?",
+    "Khi gội chị có sử dụng nước nóng không?",
+    "Chị có thoa dầu xả hoặc dầu dưỡng trực tiếp lên da đầu không?",
+    "Ngoài bết dầu, da đầu chị có bị ngứa, gàu hoặc nổi mụn không ạ?"
+   ],
+   "loi": "Dạ, với tình trạng tóc nhanh bết, mình cần chú trọng làm sạch da đầu phù hợp, loại bỏ dầu thừa và cặn sản phẩm nhưng không nên chà xát quá mạnh.\n\nMột số chị em có da đầu dầu nhưng phần ngọn tóc lại rất khô. Nếu mình chỉ tập trung làm sạch mà không dưỡng phần thân và ngọn thì tóc có thể càng khó chăm sóc.\n\nEm sẽ hướng dẫn chị sử dụng dầu gội tập trung vào da đầu, còn dầu xả chỉ sử dụng ở phần thân và ngọn tóc, tránh bôi sát chân tóc.",
+   "giai_phap": "Đề xuất: Dầu gội phù hợp với da đầu dầu; bổ sung dầu xả nếu phần thân và ngọn tóc khô.",
+   "an_toan": "Nếu đỏ, ngứa dai dẳng, đau hoặc mụn: khuyên kiểm tra chuyên môn."
+  },
+  "gau": {
+   "ten": "Gàu / ngứa",
+   "hoi": [
+    "Gàu của chị là dạng vảy trắng nhỏ, dễ rơi hay mảng lớn bám vào da đầu ạ?",
+    "Da đầu mình có bị đỏ hoặc ngứa nhiều không?",
+    "Chị bị ngứa thường xuyên hay chỉ khi tóc bết?",
+    "Sau khi gội đầu thì tình trạng ngứa có giảm không?",
+    "Gần đây chị có thay đổi dầu gội hoặc sử dụng hóa chất làm tóc không?",
+    "Chị đã từng đi khám da liễu về tình trạng này chưa ạ?"
+   ],
+   "loi": "Dạ, gàu và ngứa da đầu có thể xuất phát từ nhiều nguyên nhân khác nhau. Vì vậy, mình cần lựa chọn sản phẩm phù hợp và điều chỉnh cách chăm sóc da đầu.\n\nKhi gội, chị nên massage nhẹ bằng đầu ngón tay, không dùng móng tay cào mạnh, xả sạch sản phẩm và hạn chế để da đầu ẩm kéo dài.\n\nNếu chị bị gàu thành từng mảng lớn, ngứa nhiều, da đầu đỏ hoặc tình trạng kéo dài thì em khuyên chị nên kiểm tra da liễu để xác định nguyên nhân trước khi lựa chọn sản phẩm.",
+   "giai_phap": "Chỉ tư vấn sản phẩm An Cung phù hợp với tình trạng da đầu và công dụng được công bố, không cam kết điều trị gàu bệnh lý.",
+   "an_toan": "Gàu dày, ngứa nhiều, đỏ hoặc kéo dài: khám da liễu. Không cam kết trị gàu."
+  },
+  "viem": {
+   "ten": "Viêm / mụn / nhạy cảm",
+   "hoi": [
+    "Da đầu chị nổi một vài nốt mụn hay nổi nhiều vùng ạ?",
+    "Các nốt mụn có gây đau, ngứa hoặc có mủ không?",
+    "Tình trạng này kéo dài bao lâu rồi ạ?",
+    "Chị có thường xuyên đội mũ bảo hiểm, vận động ra nhiều mồ hôi không?",
+    "Chị đã từng sử dụng thuốc hoặc đi khám da liễu chưa?",
+    "Chị từng bị kích ứng với sản phẩm nào chưa?"
+   ],
+   "loi": "Dạ, với tình trạng da đầu đang nổi mụn, đặc biệt nếu có sưng đau hoặc có mủ thì em muốn chị ưu tiên kiểm tra da đầu trước.\n\nBên em mong muốn chị sử dụng sản phẩm đúng tình trạng, chứ không phải cứ mua nhiều sản phẩm là tốt. Khi da đầu ổn định, bên em sẽ đồng hành cùng chị xây dựng quy trình chăm sóc tóc phù hợp hơn.",
+   "giai_phap": "Tạm hoãn tư vấn mua; ưu tiên kiểm tra da liễu.",
+   "an_toan": "Sưng, đau, mủ, tổn thương: ưu tiên khám; không chốt sản phẩm khi chưa phù hợp."
+  },
+  "bac": {
+   "ten": "Bạc sớm",
+   "hoi": [
+    "Chị bắt đầu bạc từ khi nào?",
+    "Một vài sợi hay bạc nhiều?",
+    "Tập trung ở mái, thái dương hay rải rác?",
+    "Gia đình có ai bạc sớm không?",
+    "Chị có nhuộm phủ bạc thường xuyên?",
+    "Tóc có khô, rụng, dễ gãy?",
+    "Mong muốn chăm sóc hay thay đổi màu tóc?"
+   ],
+   "loi": "Dạ, bạc tóc có thể liên quan tuổi tác, di truyền và các yếu tố sức khỏe. Mỹ phẩm không đồng nghĩa tóc bạc sẽ đen lại. Nếu chị thường xuyên nhuộm thì chăm sóc sợi tóc rất quan trọng. Em sẽ tư vấn quy trình phù hợp để duy trì vẻ đẹp tự nhiên, độ mềm mượt của tóc.",
+   "giai_phap": "Theo nhu cầu đi kèm; bổ sung bộ ba nếu phù hợp.",
+   "an_toan": "Không hứa làm tóc đen trở lại."
+  }
+ },
+ "tu_choi": [
+  {
+   "khach_noi": "Giá cao quá",
+   "muc_tieu": "Ngân sách / giá trị",
+   "loi": "Dạ, em hiểu ạ. So với dầu gội thông thường mức đầu tư có thể cao hơn. Mình đang lựa chọn theo nhu cầu chăm sóc tóc. Nếu chị muốn tối ưu chi phí, em ưu tiên sản phẩm cần thiết nhất trước nhé.",
+   "tiep": "Đề xuất bộ nhỏ hơn.",
+   "ban": true,
+   "tim": "đắt mắc tiền chi phí giảm giá rẻ",
+   "ly_do": "Giá cao"
+  },
+  {
+   "khach_noi": "Mua một chai thử",
+   "muc_tieu": "Muốn trải nghiệm",
+   "loi": "Dạ được chị nhé. Em sẽ giúp chị chọn sản phẩm phù hợp nhất để trải nghiệm trước. Sau đó nếu chị thấy phù hợp, mình bổ sung bước còn lại.",
+   "tiep": "Chốt một SP, hẹn chăm sóc.",
+   "ban": true,
+   "tim": "dùng thử lẻ 1 chai",
+   "ly_do": "Muốn thử trước"
+  },
+  {
+   "khach_noi": "Dùng nhiều loại không hiệu quả",
+   "muc_tieu": "Mất niềm tin",
+   "loi": "Em hiểu vì sao chị băn khoăn. Chị chia sẻ thêm sản phẩm đã dùng và điều chưa hài lòng được không ạ? Em muốn tránh việc chị mua tiếp sản phẩm không phù hợp.",
+   "tiep": "Làm rõ nhu cầu, không hứa kết quả.",
+   "tim": "không ăn thua không tin lừa vô ích",
+   "ly_do": "Mất niềm tin"
+  },
+  {
+   "khach_noi": "Bao lâu hiệu quả?",
+   "muc_tieu": "Kỳ vọng",
+   "loi": "Trải nghiệm tùy tình trạng tóc, cách sử dụng và mỗi người. Em hướng dẫn chị sử dụng và theo dõi định kỳ, không cam kết một mốc giống nhau với mọi khách hàng.",
+   "tiep": "Thiết lập kỳ vọng.",
+   "tim": "mấy tháng khi nào thấy kết quả nhanh",
+   "ly_do": "Kỳ vọng hiệu quả nhanh"
+  },
+  {
+   "khach_noi": "Có mọc tóc mới?",
+   "muc_tieu": "Mong cải thiện thưa tóc",
+   "loi": "An Cung là mỹ phẩm chăm sóc tóc. Bên em không cam kết kích thích mọc tóc hay điều trị rụng tóc bệnh lý. Nếu rụng/tóc thưa bất thường chị nên kiểm tra nguyên nhân.",
+   "tiep": "Khuyên khám nếu cần.",
+   "tim": "hói thưa rụng",
+   "ly_do": "Muốn mọc tóc, hết bạc"
+  },
+  {
+   "khach_noi": "Tóc bạc đen lại không?",
+   "muc_tieu": "Mong đổi màu",
+   "loi": "Bên em không cam kết tóc bạc sẽ đen trở lại. An Cung tập trung chăm sóc và duy trì vẻ đẹp mái tóc.",
+   "tiep": "Tư vấn nhu cầu chăm sóc.",
+   "tim": "hết bạc đen tóc nhuộm",
+   "ly_do": "Muốn mọc tóc, hết bạc"
+  },
+  {
+   "khach_noi": "100% thiên nhiên?",
+   "muc_tieu": "Thành phần",
+   "loi": "An Cung có các thành phần thảo mộc nổi bật. Em sẽ gửi bảng thành phần chính thức để chị tham khảo đầy đủ thay vì khẳng định 100% thiên nhiên.",
+   "tiep": "Bảng INCI CẦN NHÃN XÁC NHẬN",
+   "tim": "hóa chất tự nhiên thành phần",
+   "ly_do": "Hỏi thành phần"
+  },
+  {
+   "khach_noi": "Sợ kích ứng",
+   "muc_tieu": "An toàn",
+   "loi": "Chị từng kích ứng với thành phần/sản phẩm nào chưa? Em gửi bảng thành phần và hướng dẫn để chị kiểm tra. Nếu xuất hiện kích ứng mình ngừng sử dụng.",
+   "tiep": "Nếu nghiêm trọng/kéo dài, khám.",
+   "tim": "dị ứng ngứa mẩn da nhạy cảm bà bầu",
+   "ly_do": "Sợ kích ứng"
+  },
+  {
+   "khach_noi": "Đang dùng dầu gội khác",
+   "muc_tieu": "Chưa có nhu cầu",
+   "loi": "Nếu sản phẩm hiện tại phù hợp, chị không nhất thiết thay đổi ngay. Chị muốn cải thiện thêm điều gì sản phẩm hiện tại chưa đáp ứng được ạ?",
+   "tiep": "Đề xuất bổ sung nếu cần.",
+   "ban": true,
+   "tim": "có rồi loại khác hãng khác quen",
+   "ly_do": "Đang dùng loại khác"
+  },
+  {
+   "khach_noi": "Chưa nghe An Cung",
+   "muc_tieu": "Uy tín",
+   "loi": "An Cung lấy cảm hứng từ văn hóa dưỡng nhan cung đình Việt. Em gửi website, thông tin sản phẩm, bảng thành phần và hồ sơ do nhãn cung cấp để chị tìm hiểu thêm.",
+   "tiep": "Hồ sơ CẦN NHÃN XÁC NHẬN",
+   "tim": "lạ thương hiệu không biết",
+   "ly_do": "Chưa biết thương hiệu"
+  },
+  {
+   "khach_noi": "Giấy tờ nguồn gốc?",
+   "muc_tieu": "Minh bạch",
+   "loi": "Em gửi thông tin đơn vị chịu trách nhiệm, nhãn sản phẩm và hồ sơ công bố do nhãn hàng cung cấp để chị kiểm tra trước khi quyết định.",
+   "tiep": "Hồ sơ CẦN NHÃN XÁC NHẬN",
+   "tim": "hàng giả xuất xứ sản xuất ở đâu chứng nhận",
+   "ly_do": "Cần giấy tờ, nguồn gốc"
+  },
+  {
+   "khach_noi": "Cần dùng đủ ba?",
+   "muc_tieu": "Sợ mua dư",
+   "loi": "Dạ không bắt buộc. Mỗi sản phẩm có vai trò khác nhau. Em căn cứ vào tình trạng tóc và ngân sách để chọn những sản phẩm cần nhất.",
+   "tiep": "Giải thích bộ 2/bộ 3.",
+   "ban": true,
+   "tim": "cả bộ combo mua ít",
+   "ly_do": "Sợ mua nhiều dùng không hết"
+  },
+  {
+   "khach_noi": "Để suy nghĩ thêm",
+   "muc_tieu": "Trì hoãn",
+   "loi": "Dạ vâng, chị còn băn khoăn nhất về giá, thành phần hay sự phù hợp với tình trạng tóc để em hỗ trợ trước khi chị quyết định ạ?",
+   "tiep": "Chốt lịch follow nếu đồng ý.",
+   "ban": true,
+   "tim": "tính sau từ từ để xem chưa vội",
+   "ly_do": "Để suy nghĩ thêm"
+  },
+  {
+   "khach_noi": "Hỏi người nhà",
+   "muc_tieu": "Cần trao đổi",
+   "loi": "Em gửi thông tin sản phẩm, phương án chăm sóc và tổng chi phí để chị tiện trao đổi. Em xin phép liên hệ lại thời gian nào thì phù hợp ạ?",
+   "tiep": "Xác nhận lịch.",
+   "ban": true,
+   "tim": "chồng vợ con gia đình",
+   "ly_do": "Hỏi người nhà"
+  },
+  {
+   "khach_noi": "Không hợp đổi trả?",
+   "muc_tieu": "Rủi ro mua hàng",
+   "loi": "Em sẽ gửi chị chính sách đổi trả chính thức của An Cung gồm điều kiện áp dụng và thời gian xử lý, để chị nắm rõ trước khi đặt hàng.",
+   "tiep": "Chính sách CẦN NHÃN XÁC NHẬN",
+   "tim": "hoàn tiền bảo hành trả hàng",
+   "ly_do": "Lo đổi trả"
+  }
+ ],
+ "chot": [
+  {
+   "ten": "Chốt theo nhu cầu",
+   "khi": "Tùy nhu cầu và mức độ sẵn sàng",
+   "loi": "Với tình trạng tóc rụng và khô xơ của chị, em đề xuất mình sử dụng bộ chăm sóc ba bước để đáp ứng cả hai nhu cầu nhé ạ.",
+   "dat": "Chốt lựa chọn hoặc lịch follow"
+  },
+  {
+   "ten": "Chốt lựa chọn",
+   "khi": "Tùy nhu cầu và mức độ sẵn sàng",
+   "loi": "Chị muốn bắt đầu với bộ chăm sóc cơ bản gồm dầu gội và xịt tóc, hay bộ đầy đủ có thêm dầu xả để chăm sóc cả phần tóc khô xơ ạ?",
+   "dat": "Chốt lựa chọn hoặc lịch follow"
+  },
+  {
+   "ten": "Chốt theo ngân sách",
+   "khi": "Tùy nhu cầu và mức độ sẵn sàng",
+   "loi": "Nếu mình muốn tối ưu chi phí ban đầu thì em sẽ ưu tiên cho chị những sản phẩm cần thiết nhất trước nhé ạ.",
+   "dat": "Chốt lựa chọn hoặc lịch follow"
+  },
+  {
+   "ten": "Chốt bằng dịch vụ",
+   "khi": "Tùy nhu cầu và mức độ sẵn sàng",
+   "loi": "Khi nhận được sản phẩm, em sẽ gửi chị hướng dẫn chăm sóc tóc riêng và liên hệ lại để hỗ trợ mình trong quá trình sử dụng nhé.",
+   "dat": "Chốt lựa chọn hoặc lịch follow"
+  },
+  {
+   "ten": "Chốt xác nhận",
+   "khi": "Tùy nhu cầu và mức độ sẵn sàng",
+   "loi": "Vậy em lên cho chị bộ [Tên bộ sản phẩm], tổng chi phí là [Giá tiền]. Chị cho em xin thông tin nhận hàng nhé ạ.",
+   "dat": "Chốt lựa chọn hoặc lịch follow"
+  },
+  {
+   "ten": "Chốt trải nghiệm",
+   "khi": "Khách muốn thử trước",
+   "loi": "Mình bắt đầu với sản phẩm phù hợp nhất, theo dõi trải nghiệm rồi bổ sung nếu cần chị nhé.",
+   "dat": "Chốt sản phẩm cần thiết."
+  },
+  {
+   "ten": "Chốt toàn diện",
+   "khi": "Tóc khô xơ và nhu cầu chăm sóc bổ sung",
+   "loi": "Em đề xuất bộ chăm sóc ba bước để đáp ứng các nhu cầu chị vừa chia sẻ, nếu chị thấy phù hợp.",
+   "dat": "Chốt giá theo mục Đơn hàng."
+  },
+  {
+   "ten": "Chốt liệu trình",
+   "khi": "Khách muốn mua dùng dài hạn",
+   "loi": "Nếu chị muốn chăm sóc 2–3 tháng, em tính theo tần suất và lượng dùng thực tế để chị không mua dư.",
+   "dat": "Không mặc định 1 bộ = 1 tháng."
+  },
+  {
+   "ten": "Xác nhận",
+   "khi": "Khách đồng ý",
+   "loi": "Dạ, em xác nhận đơn [sản phẩm/số lượng], giá [giá], ưu đãi [giảm], phí giao [phí], tổng thanh toán [tiền], giao đến [địa chỉ]. Chị thanh toán COD hay chuyển khoản theo chính sách bên em ạ?",
+   "dat": "Giá và chính sách CẦN NHÃN XÁC NHẬN"
+  },
+  {
+   "ten": "Kết thúc",
+   "khi": "Đã chốt",
+   "loi": "Khi nhận hàng chị có thể liên hệ em qua Zalo để được hướng dẫn. Em sẽ liên hệ lại theo lịch mình thống nhất. Em cảm ơn chị đã tin tưởng An Cung!",
+   "dat": "Chuyển CSKH."
+  }
+ ],
+ "follow": [
+  {
+   "moc": 0,
+   "ten": "Ngày 0",
+   "muc_tieu": "Tư vấn, báo giá",
+   "loi": "Em gửi chị phương án chăm sóc phù hợp. Chị còn băn khoăn điều gì để em hỗ trợ thêm không ạ?",
+   "ghi": "Lý do chưa mua, lịch follow.",
+   "ban": true
+  },
+  {
+   "moc": 1,
+   "ten": "Ngày 1",
+   "muc_tieu": "Gửi Zalo",
+   "loi": "Em chào chị [Tên KH], em là [Tên Sale] bên An Cung vừa tư vấn. Với tình trạng [tình trạng], em đề xuất bộ [tên bộ]. Em gửi chị thông tin và website https://www.ancung.com.vn/ để tham khảo. Chị có băn khoăn về thành phần hoặc cách dùng cứ nhắn em nhé.",
+   "ghi": "Gửi đúng tài liệu đã duyệt.",
+   "ban": true
+  },
+  {
+   "moc": 3,
+   "ten": "Ngày 3",
+   "muc_tieu": "Giải đáp",
+   "loi": "Chị đã có dịp xem thông tin em gửi chưa ạ? Điều chị còn băn khoăn nhất là giá, thành phần hay sự phù hợp để em giải đáp thêm?",
+   "ghi": "Ghi lý do; không gọi dồn."
+  },
+  {
+   "moc": 7,
+   "ten": "Ngày 7",
+   "muc_tieu": "Chia sẻ kiến thức",
+   "loi": "Em gửi chị một vài lưu ý chăm sóc tóc phù hợp với nhu cầu [tình trạng]. Nếu chị cần, em hỗ trợ mình lựa chọn phương án phù hợp nhé.",
+   "ghi": "Gửi nội dung hữu ích.",
+   "ban": true
+  },
+  {
+   "moc": 15,
+   "ten": "Ngày 15",
+   "muc_tieu": "Khai thác lại",
+   "loi": "Dạo này mái tóc của chị thế nào rồi ạ? Chị còn muốn cải thiện [nhu cầu] hay đã tìm được giải pháp phù hợp?",
+   "ghi": "Cập nhật nhu cầu."
+  },
+  {
+   "moc": 30,
+   "ten": "Ngày 30",
+   "muc_tieu": "Tái tiếp cận",
+   "loi": "Nếu chị vẫn quan tâm, em gửi chị thông tin/chương trình hiện hành để mình tham khảo ạ.",
+   "ghi": "Ưu đãi thật; tôn trọng từ chối.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Không nghe máy",
+   "muc_tieu": "Chưa tương tác",
+   "loi": "Em là [Tên Sale] bên An Cung, chị có để lại thông tin quan tâm sản phẩm. Khi nào chị tiện trao đổi, chị nhắn em nhé ạ.",
+   "ghi": "Chỉ tiếp cận khi được phép."
+  },
+  {
+   "moc": null,
+   "ten": "Từ chối liên hệ",
+   "muc_tieu": "Dừng follow",
+   "loi": "Dạ em cảm ơn chị, em ghi nhận và sẽ không liên hệ thêm theo yêu cầu của chị ạ.",
+   "ghi": "Đánh dấu không liên hệ."
+  }
+ ],
+ "cskh": [
+  {
+   "moc": null,
+   "ten": "Ngày chốt",
+   "muc_tieu": "Bàn giao",
+   "loi": "Ghi nhận tình trạng ban đầu, kỳ vọng, sản phẩm mua, nhắc chi phí và lịch đồng ý hỗ trợ.",
+   "ghi": "Đơn hàng, nhu cầu, consent.",
+   "noi_bo": true
+  },
+  {
+   "moc": 0,
+   "ten": "Ngày nhận",
+   "muc_tieu": "Hướng dẫn dùng",
+   "loi": "Chị nhận đủ sản phẩm chưa ạ? Em gửi chị hướng dẫn dùng đúng theo nhãn. Chị cần hỗ trợ thêm điểm nào không?",
+   "ghi": "Tình trạng giao, hướng dẫn."
+  },
+  {
+   "moc": 7,
+   "ten": "Ngày 7",
+   "muc_tieu": "Trải nghiệm",
+   "loi": "Em chào chị [Tên KH], mình đã dùng An Cung được khoảng một tuần rồi. Chị thấy mùi hương, cảm giác khi gội, độ mềm mượt và cảm giác da đầu thế nào? Có vấn đề gì cần hỗ trợ không ạ?",
+   "ghi": "Trải nghiệm, kích ứng, cách dùng."
+  },
+  {
+   "moc": 15,
+   "ten": "Ngày 15",
+   "muc_tieu": "Đồng hành",
+   "loi": "Chị có duy trì quy trình theo hướng dẫn không ạ? Có bước nào bất tiện hoặc chưa rõ để em hỗ trợ thêm?",
+   "ghi": "Tần suất, thói quen."
+  },
+  {
+   "moc": 30,
+   "ten": "Ngày 30",
+   "muc_tieu": "Đánh giá/resale",
+   "loi": "So với ban đầu, chị cảm nhận tóc có thay đổi gì không? Sản phẩm nào chị thích nhất? Dầu gội, xả, xịt còn khoảng bao nhiêu để em hỗ trợ kế hoạch dùng tiếp?",
+   "ghi": "Cảm nhận, lượng còn.",
+   "ban": true
+  },
+  {
+   "moc": 45,
+   "ten": "Ngày 45–60",
+   "muc_tieu": "Duy trì",
+   "loi": "Nếu chị muốn tiếp tục và đang có trải nghiệm tốt, em kiểm tra lượng sản phẩm còn lại, và hỗ trợ mình bổ sung thêm sản phẩm nha.",
+   "ghi": "Dự kiến hết, nhu cầu mua lại.",
+   "ban": true
+  },
+  {
+   "moc": 90,
+   "ten": "Ngày 90",
+   "muc_tieu": "Khách trung thành",
+   "loi": "Chị thấy quy trình chăm sóc tới nay thế nào? Em ghi nhận phản hồi và tư vấn cách duy trì. Nếu chị quan tâm chương trình khách hàng thân thiết, em gửi thông tin chính thức nhé.",
+   "ghi": "LTV, lượt mua, giới thiệu."
+  },
+  {
+   "moc": null,
+   "ten": "Resale",
+   "muc_tieu": "Chốt bổ sung",
+   "loi": "Dạ, nếu chị đang có trải nghiệm tốt và muốn duy trì, em ưu tiên bổ sung những sản phẩm sắp hết trước. Như vậy chị không phải mua dư sản phẩm chưa dùng hết.",
+   "ghi": "Chỉ bán khi có nhu cầu.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Giới thiệu",
+   "muc_tieu": "Khách hài lòng",
+   "loi": "Em rất vui vì chị có trải nghiệm tốt với An Cung. Nếu người thân hoặc bạn bè quan tâm chăm sóc tóc, chị có thể giới thiệu để em hỗ trợ tư vấn phù hợp với từng người ạ.",
+   "ghi": "Người được giới thiệu đồng ý liên hệ."
+  },
+  {
+   "moc": null,
+   "ten": "Phản ánh kích ứng",
+   "muc_tieu": "An toàn",
+   "loi": "Dạ, chị ngừng dùng sản phẩm đang nghi gây kích ứng. Nếu triệu chứng nghiêm trọng hoặc kéo dài chị nên kiểm tra chuyên môn. Em sẽ ghi nhận và chuyển bộ phận phụ trách hỗ trợ.",
+   "ghi": "Ghi nhận lô/SP, thời gian, chuyển xử lý."
+  }
+ ],
+ "san_pham": [
+  {
+   "ten": "Dầu gội 300 ml",
+   "vai_tro": "Làm sạch tóc và da đầu, loại bỏ bụi bẩn và dầu thừa.",
+   "loi": "Dầu gội giúp chị làm sạch tóc và da đầu. Đây là bước đầu trong quy trình chăm sóc.",
+   "cach_dung": "Làm ướt tóc, massage nhẹ da đầu bằng đầu ngón tay, xả sạch; lượng và tần suất theo nhãn.",
+   "ban": true
+  },
+  {
+   "ten": "Dầu xả 300 ml",
+   "vai_tro": "Dưỡng mềm, dễ chải, giảm ma sát trên thân tóc.",
+   "loi": "Nếu tóc chị hay uốn nhuộm, khô xơ, mình nên chú trọng bước xả để tóc dễ chải hơn.",
+   "cach_dung": "Tập trung thân/ngọn; thời gian lưu, lượng dùng và cách xả theo nhãn.",
+   "ban": true
+  },
+  {
+   "ten": "Xịt dưỡng 100 ml",
+   "vai_tro": "Bước chăm sóc bổ sung tóc và da đầu; không cam kết mọc tóc.",
+   "loi": "Xịt dưỡng là bước chăm sóc bổ sung. Em sẽ hướng dẫn chị sử dụng đúng vị trí và tần suất ghi trên sản phẩm.",
+   "cach_dung": "Cần xịt khi tóc ẩm, số lần, liều lượng và đối tượng phù hợp.",
+   "ban": true
+  },
+  {
+   "ten": "Dâu tằm",
+   "vai_tro": "Thành phần nổi bật theo tài liệu gốc.",
+   "loi": "Dâu tằm là một trong những dấu ấn thảo mộc trong công thức An Cung.",
+   "cach_dung": "Tác dụng giữ ẩm/bảo vệ sợi tóc"
+  },
+  {
+   "ten": "Kỷ tử",
+   "vai_tro": "Thành phần nổi bật theo tài liệu gốc.",
+   "loi": "Kỷ tử gợi nhắc tinh hoa dưỡng nhan phương Đông, được nhãn chọn trong dòng chăm sóc tóc.",
+   "cach_dung": "Tác dụng bổ sung dưỡng chất tóc/da đầu"
+  },
+  {
+   "ten": "Bộ ba",
+   "vai_tro": "Thanh – Dưỡng – Bồi",
+   "loi": "Chị ạ, ba sản phẩm có ba vai trò khác nhau. Dầu gội làm sạch, dầu xả dưỡng thân tóc, xịt dưỡng chăm sóc bổ sung. Giống sữa rửa mặt và kem dưỡng, mỗi bước có một mục đích. Em sẽ ưu tiên sản phẩm phù hợp nhất với nhu cầu và chi phí của chị.",
+   "cach_dung": "Không bắt buộc mua đủ ba; lượng dùng và liệu trình theo nhu cầu.",
+   "ban": true
+  },
+  {
+   "ten": "Hướng dẫn an toàn",
+   "vai_tro": "Không cào da đầu, tránh nhiệt quá cao, chải nhẹ nhàng; ngừng dùng nếu kích ứng.",
+   "loi": "Nếu chị có dấu hiệu kích ứng, chị ngừng sử dụng và liên hệ để được hỗ trợ;",
+   "cach_dung": "Không kê thuốc, không chẩn đoán."
+  }
+ ],
+ "thuong_hieu": [
+  {
+   "ten": "Định vị",
+   "noi_dung": "Mỹ phẩm mang bản sắc văn hóa cung đình Việt Nam. Dòng chăm sóc tóc lấy cảm hứng từ nghệ thuật dưỡng nhan, kết hợp thảo mộc.",
+   "loi": "Không chỉ gội sạch, mà chăm sóc mái tóc từ da đầu tới thân và ngọn tóc."
+  },
+  {
+   "ten": "Chữ “Thang”",
+   "noi_dung": "Gợi nhắc cách phối hợp nhiều thành phần thảo mộc trong một công thức. Không đồng nghĩa với thang thuốc điều trị.",
+   "loi": "Chị có biết vì sao An Cung gọi sản phẩm là Thang Thảo Mộc không ạ? Đây là cách thương hiệu gợi mở nét đẹp chăm sóc bằng phương thức chăm sóc thảo mộc truyền thống."
+  },
+  {
+   "ten": "Bản sắc cung đình",
+   "noi_dung": "Cảm hứng dưỡng nhan truyền thống, sự tinh tế, chăm sóc bền bỉ.",
+   "loi": "Không khẳng định bí phương hoàng cung, ngự y hay lịch sử nếu chưa có bằng chứng.",
+   "noi_bo": true
+  },
+  {
+   "ten": "Nguyên liệu Việt",
+   "noi_dung": "Câu chuyện thiên nhiên, bản sắc Việt; dâu tằm và kỷ tử là hai thành phần nổi bật.",
+   "loi": "Chỉ giới thiệu nguồn gốc và công dụng sản phẩm",
+   "noi_bo": true
+  },
+  {
+   "ten": "Nghi thức 3 bước",
+   "noi_dung": "Thanh – Dưỡng – Bồi: làm sạch, dưỡng thân tóc, chăm sóc bổ sung.",
+   "loi": "Giống chăm sóc da mặt, mỗi bước đảm nhiệm một vai trò riêng."
+  },
+  {
+   "ten": "Định vị dịch vụ",
+   "noi_dung": "Hướng dẫn sử dụng, theo dõi trải nghiệm, đồng hành 30–60–90 ngày.",
+   "loi": "Không chốt bằng mọi giá; cá nhân hóa nhu cầu, phù hợp ngân sách để khách hàng mua hàng trong sự hài lòng, giảm tỷ lệ hoàn.",
+   "noi_bo": true
+  },
+  {
+   "ten": "Thông điệp",
+   "noi_dung": "Tinh hoa cung đình – Gìn giữ nét xuân.",
+   "loi": "An Cung – Dưỡng tóc thảo mộc; không chỉ gội đầu mà là dưỡng nhan."
+  },
+  {
+   "ten": "Bản ngắn 30 giây",
+   "noi_dung": "Sử dụng sau khi khai thác nhu cầu.",
+   "loi": "Chị ạ, An Cung lấy cảm hứng từ nghệ thuật dưỡng nhan cung đình Việt Nam. Dòng Thang Thảo Mộc gợi nhắc sự phối hợp các thành phần thảo mộc, trong đó nổi bật là dâu tằm và kỷ tử. Bên em hướng tới quy trình chăm sóc phù hợp từ da đầu đến thân và ngọn tóc.",
+   "ban": true
+  },
+  {
+   "ten": "Bản 60–90 giây",
+   "noi_dung": "Không kể câu chuyện dài ngay đầu cuộc gọi.",
+   "loi": "Trên thị trường có nhiều sản phẩm dầu gội thiên nhiên, thảo dược và thảo mộc.\nAn Cung lựa chọn cách tiếp cận mang bản sắc riêng: Thang Thảo Mộc. Chữ Thang gợi liên tưởng đến nghệ thuật phối hợp nguyên liệu trong văn hóa chăm sóc sắc đẹp truyền thống. An Cung mong muốn tiếp nối giá trị Việt, đưa cảm hứng thảo mộc vào sản phẩm hiện đại. Bộ ba gội, xả và xịt dưỡng đáp ứng các bước chăm sóc khác nhau. Với tóc của chị, em sẽ chọn những bước thực sự cần thiết.",
+   "ban": true
+  },
+  {
+   "ten": "Trải nghiệm nội bộ",
+   "noi_dung": "Trải nghiệm thực tế của bản thân: gội/xả có hương tự nhiên với hương hoa, hương cam quế, thân gỗ; bọt khá nhiều, cảm giác sạch, xả tạo độ mềm; xịt có mùi gợi ô mai. Đây là cảm nhận cá nhân.",
+   "loi": "Không biến cảm nhận cá nhân thành bằng chứng hiệu quả hoặc bảng thành phần.",
+   "noi_bo": true
+  },
+  {
+   "ten": "Nguyên tắc",
+   "noi_dung": "Hiểu khách, hiểu sản phẩm, truyền tải khác biệt, bán giải pháp, đồng hành lâu dài.",
+   "loi": "Tôn trọng quyền từ chối; không hù dọa, không tạo khan hiếm giả.",
+   "noi_bo": true
+  }
+ ],
+ "combo": [
+  {
+   "ten": "Gội đơn",
+   "goi": 1,
+   "xa": 0,
+   "xit": 0
+  },
+  {
+   "ten": "Gội + xả",
+   "goi": 1,
+   "xa": 1,
+   "xit": 0
+  },
+  {
+   "ten": "Gội + xịt",
+   "goi": 1,
+   "xa": 0,
+   "xit": 1
+  },
+  {
+   "ten": "Bộ ba",
+   "goi": 1,
+   "xa": 1,
+   "xit": 1
+  },
+  {
+   "ten": "2 bộ ba tham khảo",
+   "goi": 2,
+   "xa": 2,
+   "xit": 2
+  },
+  {
+   "ten": "3 bộ ba tham khảo",
+   "goi": 3,
+   "xa": 3,
+   "xit": 3
+  }
+ ],
+ "cham_diem": [
+  {
+   "ten": "Chào hỏi, giới thiệu, xin phép",
+   "toi_da": 5,
+   "chuan": "Nói rõ tên, nhãn, lý do liên hệ và xin phép."
+  },
+  {
+   "ten": "Khai thác đúng tình trạng tóc",
+   "toi_da": 15,
+   "chuan": "Chọn nhánh đúng, hỏi thời gian/mức độ; không chẩn đoán."
+  },
+  {
+   "ten": "Khai thác thói quen và mong muốn",
+   "toi_da": 10,
+   "chuan": "Sản phẩm đang dùng, cách chăm sóc, kỳ vọng."
+  },
+  {
+   "ten": "Lắng nghe, xác nhận nhu cầu",
+   "toi_da": 10,
+   "chuan": "Tóm tắt, xác nhận hiểu đúng ý khách."
+  },
+  {
+   "ten": "Phân tích phù hợp, không chẩn đoán",
+   "toi_da": 10,
+   "chuan": "Phân tích nhu cầu mỹ phẩm, nhận biết tình huống chuyển khám."
+  },
+  {
+   "ten": "Giá trị khác biệt An Cung",
+   "toi_da": 10,
+   "chuan": "Thang, thảo mộc, bản sắc; thông tin có căn cứ."
+  },
+  {
+   "ten": "Cá nhân hóa giải pháp",
+   "toi_da": 15,
+   "chuan": "Giải thích từng sản phẩm, giá và ngân sách."
+  },
+  {
+   "ten": "Xử lý từ chối",
+   "toi_da": 10,
+   "chuan": "Đồng cảm, làm rõ, giải đáp, đề xuất phù hợp."
+  },
+  {
+   "ten": "Chốt đơn hoặc lịch follow",
+   "toi_da": 10,
+   "chuan": "Không ép mua; xác nhận lựa chọn và thời gian."
+  },
+  {
+   "ten": "Xác nhận và CSKH",
+   "toi_da": 5,
+   "chuan": "Xác nhận đơn, tổng tiền, đồng ý nhận chăm sóc."
+  }
+ ],
+ "xep_loai": [
+  {
+   "muc": "90–100",
+   "ten": "Xuất sắc",
+   "hanh_dong": "Lưu mẫu cuộc gọi để đào tạo."
+  },
+  {
+   "muc": "85–89",
+   "ten": "Tốt",
+   "hanh_dong": "Duy trì và tối ưu."
+  },
+  {
+   "muc": "70–84",
+   "ten": "Đạt",
+   "hanh_dong": "Coaching những bước còn yếu."
+  },
+  {
+   "muc": "Dưới 70",
+   "ten": "Chưa đạt",
+   "hanh_dong": "Đào tạo lại và role-play."
+  },
+  {
+   "muc": "Vi phạm",
+   "ten": "Không đạt",
+   "hanh_dong": "Xử lý vi phạm và đào tạo lại."
+  }
+ ],
+ "quy_tac": {
+  "thuong_hieu": "Dành cho nhân viên mới. Nội dung đề xuất là phương án đào tạo tham khảo.",
+  "san_pham": "Sale nắm rõ vai trò khác nhau của từng sản phẩm. Không tự suy diễn công dụng từ dược liệu hoặc dùng từ điều trị.",
+  "telesale": "Cuộc gọi 7–15 phút là gợi ý. Hỏi 3–5 câu sát nhu cầu, lắng nghe rồi chuyển nhánh; không đọc toàn bộ kịch bản.",
+  "nhanh": "Các câu hỏi là ngân hàng để chọn lọc. Không chẩn đoán bệnh dựa trên hình ảnh, chân tóc hoặc mô tả qua điện thoại.",
+  "gia": "Combo tham khảo theo nhu cầu (không phải khuyến mại). Số lượng 2–3 bộ chỉ là minh họa. Không mặc định một bộ dùng đúng một tháng. Tùy độ dài tóc, tần suất và lượng dùng. Không hứa hiệu quả 30–90 ngày.",
+  "tu_choi": "Lắng nghe, đồng cảm, làm rõ lý do, giải đáp, đề xuất phương án và chốt lại. Không tranh luận với khách.",
+  "chot": "Chốt phù hợp nhu cầu, không ép đặt hàng. Xác nhận đủ tổng tiền, phí vận chuyển và thời gian giao dự kiến.",
+  "follow": "Lịch gợi ý từ lần tư vấn đầu; chỉ liên hệ qua kênh và thời gian khách đồng ý. Dừng khi từ chối hoặc yêu cầu không liên hệ.",
+  "cskh": "Ngày chăm sóc tính theo ngày nhận hàng thực tế (ngày chốt đơn ghi nhận riêng). Lịch đề xuất, không phải cam kết hiệu quả."
+ },
+ "khong_noi": {
+  "giai_phap": [
+   "trị rụng tóc, trị gàu",
+   "chắc chắn mọc tóc",
+   "tóc bạc đen trở lại",
+   "phục hồi hoàn toàn tóc hư",
+   "phải mua đủ bộ ba"
+  ],
+  "tu_choi": [
+   "100% thiên nhiên",
+   "cam kết hiệu quả sau bao nhiêu ngày",
+   "mọc tóc mới",
+   "tóc bạc đen trở lại",
+   "câu tranh luận, hù dọa khách"
+  ],
+  "chot": [
+   "ưu đãi chưa được duyệt",
+   "sắp hết hàng khi không đúng",
+   "một bộ dùng đúng một tháng",
+   "hiệu quả sau 30–90 ngày",
+   "câu ép khách đặt hàng"
+  ]
+ },
+ "khuyen_kham": "Dạ, với dấu hiệu chị vừa chia sẻ, em khuyên chị kiểm tra da liễu để xác định nguyên nhân trước khi lựa chọn sản phẩm.\n\nBên em mong muốn chị sử dụng sản phẩm đúng tình trạng, chứ không phải cứ mua nhiều sản phẩm là tốt. Khi da đầu ổn định, bên em sẽ đồng hành cùng chị xây dựng quy trình chăm sóc tóc phù hợp hơn.",
+ "tai_lieu": {
+  "muc": [
+   "Câu chuyện ra đời, ý nghĩa tên An Cung và chữ Thang",
+   "Nguồn cảm hứng, giá trị văn hóa và nguồn nguyên liệu",
+   "Bảng INCI từng sản phẩm, vai trò dâu tằm/kỷ tử",
+   "Công dụng chính thức, hồ sơ công bố, đơn vị sản xuất",
+   "Kết quả kiểm nghiệm và bằng chứng hiệu quả nếu có",
+   "Hướng dẫn sử dụng, nhóm phù hợp/cần lưu ý",
+   "Thời gian dùng trung bình mỗi chai và combo 2–3 tháng",
+   "Giá bán mới, ưu đãi, VAT, phí giao hàng, đổi trả",
+   "Tư liệu hình ảnh/video/feedback có quyền sử dụng",
+   "Chính sách khách hàng thân thiết, dịch vụ CSKH"
+  ],
+  "nguon": [
+   "Kịch bản gốc",
+   "Tài liệu chăm sóc tóc"
+  ],
+  "website": "https://www.ancung.com.vn/"
+ },
+ "role_play": {
+  "ten": "Role-play mẫu: Khách rụng tóc kéo dài và khô xơ do nhuộm",
+  "cau": [
+   {
+    "ai": "Sale",
+    "loi": "Em chào chị Hương, em là Mai bên An Cung. Hiện tóc chị gặp vấn đề gì khiến chị lo lắng nhất ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Tóc chị rụng nhiều lắm, mỗi lần gội là rụng cả nắm."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ, chị gặp tình trạng này lâu chưa ạ? Tóc rụng cả sợi dài hay đoạn ngắn bị gãy? Tóc có khô xơ, rối không chị?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Khoảng 3–4 tháng, chị hay nhuộm nên tóc khá khô."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ, rụng tóc kéo dài em khuyên chị kiểm tra da liễu để xác định nguyên nhân. Về chăm sóc hằng ngày, mình chú trọng da đầu và bảo vệ sợi tóc."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Dầu gội bên em có gì khác?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "An Cung lấy cảm hứng dưỡng nhan cung đình Việt, dòng Thang Thảo Mộc với dâu tằm và kỷ tử. Bên em chú trọng quy trình chăm sóc đồng bộ."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Chị dùng mỗi dầu gội được không?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "Được chị nhé. Với tóc đang khô xơ do nhuộm, chị có thể bổ sung dầu xả cho thân tóc mềm và dễ chải. Xịt dưỡng là bước bổ sung nếu chị có nhu cầu."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Cả bộ bao nhiêu?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "Giá niêm yết dầu gội là [giá gội], dầu xả là [giá xả], xịt dưỡng là [giá xịt]; bộ gội/xả [giá combo Gội và xả], bộ ba [giá combo Bộ ba]. Hiện bên em đang có chương trình [ưu đãi đã duyệt]."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Cũng hơi đắt nhỉ."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Em hiểu ạ. Nếu muốn tối ưu chi phí, em ưu tiên gội và xả trước. Nếu muốn chăm sóc đầy đủ, mình cân nhắc bộ ba. Quan trọng nhất là phù hợp nhu cầu."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Thôi cho chị lấy cả bộ thử xem."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ, em xác nhận giá, ưu đãi và phí vận chuyển trước khi chốt. Khi nhận hàng em hướng dẫn cách sử dụng và theo dõi trải nghiệm cùng chị. Chị cho em xin thông tin nhận hàng ạ."
+   }
+  ]
+ },
+ "ngung_dung": [
+  "Ngừng ngay cả dầu gội, dầu xả và xịt dưỡng.",
+  "Xả sạch tóc và da đầu bằng nước, không gãi, không cào.",
+  "Chụp ảnh chỗ bị và số lô trên chai gửi qua Zalo, giữ lại chai.",
+  "Nặng, kéo dài hoặc không đỡ thì đi khám da liễu. Khó thở, sưng mặt thì đi cấp cứu ngay."
+ ],
+ "chu_de": [
+  {
+   "ten": "Cách dùng",
+   "tu": [
+    "cách dùng",
+    "cách gội",
+    "lượng dùng",
+    "sấy",
+    "ủ xả",
+    "dùng thế nào",
+    "dùng sao"
+   ]
+  },
+  {
+   "ten": "Thành phần, giấy tờ",
+   "tu": [
+    "thành phần",
+    "nguồn gốc",
+    "xuất xứ",
+    "giấy tờ",
+    "chứng nhận",
+    "hóa chất",
+    "hoá chất",
+    "hàng giả",
+    "nhãn chai"
+   ]
+  },
+  {
+   "ten": "Mùi hương",
+   "tu": [
+    "mùi",
+    "thơm"
+   ]
+  },
+  {
+   "ten": "Rụng, mọc tóc",
+   "tu": [
+    "rụng",
+    "tóc thưa",
+    "hói",
+    "mọc tóc"
+   ]
+  },
+  {
+   "ten": "Gàu, ngứa, bết",
+   "tu": [
+    "gàu",
+    "ngứa",
+    "bết",
+    "nhờn"
+   ]
+  },
+  {
+   "ten": "Khô xơ, gãy",
+   "tu": [
+    "khô xơ",
+    "xơ",
+    "gãy",
+    "chẻ ngọn"
+   ]
+  },
+  {
+   "ten": "Tóc bạc, nhuộm",
+   "tu": [
+    "tóc bạc",
+    "bạc tóc",
+    "bạc sớm",
+    "nhuộm"
+   ]
+  },
+  {
+   "ten": "Đang dùng loại khác",
+   "tu": [
+    "loại khác",
+    "hãng khác",
+    "chai cũ",
+    "dầu gội khác"
+   ]
+  },
+  {
+   "ten": "Sắp hết, mua thêm",
+   "tu": [
+    "sắp hết",
+    "hết chai",
+    "dùng hết",
+    "nửa chai",
+    "mua thêm",
+    "đặt thêm",
+    "mua lại"
+   ]
+  }
+ ]
+}

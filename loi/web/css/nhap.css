@@ -1,0 +1,52 @@
+/* Hộp nhập khách từ Excel (nhap.js) */
+.nhap-hop .than { display: flex; flex-direction: column; gap: 14px; } .nhap-hop .than > * { flex: none; }
+.nhap-buoc { display: flex; justify-content: center; gap: 12px; margin: 0; padding: 14px 22px 0; list-style: none; font-size: 14px; font-weight: 600; color: var(--chu-mo); }
+.nhap-buoc li { display: flex; align-items: center; gap: 8px; } .nhap-buoc li + li::before { content: ""; width: 36px; height: 1px; margin-right: 4px; background: var(--vien-dam); }
+.nhap-buoc b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e4eaf3; font-size: 13px; } .nhap-buoc .icon { width: 14px; height: 14px; stroke-width: 2.6; }
+.nhap-buoc [aria-current] { color: var(--chu); } .nhap-buoc [aria-current] b { background: var(--chinh); color: #fff; } .nhap-buoc .xong b { background: var(--tot-nhat); color: var(--tot); }
+
+/* Bước 1 */
+.nhap-keo { position: relative; display: grid; justify-items: center; gap: 2px; padding: 38px 20px; border: 2px dashed var(--vien-dam); border-radius: var(--bo-to); background: var(--nen); text-align: center; cursor: pointer; transition: border-color .12s, background .12s; }
+.nhap-keo:hover, .nhap-keo.dang { border-color: var(--chinh); background: var(--chinh-nhat); } .nhap-keo:has(:focus-visible) { outline: 2px solid var(--chinh); outline-offset: 2px; }
+.nhap-keo input { min-height: 0; padding: 0; border: 0; } .nhap-keo b { font-size: 16px; }
+.nhap-vong { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 50%; background: var(--chinh); color: #fff; } .nhap-vong .icon { width: 24px; height: 24px; }
+.nhap-chuan { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nhap-chi-tiet summary { width: fit-content; font-size: var(--chu-nho); font-weight: 600; color: var(--chinh); cursor: pointer; } .nhap-chi-tiet p { margin-top: 6px; font-size: 14px; overflow-wrap: anywhere; }
+.nhap-doi { display: grid; justify-items: center; gap: 14px; margin: auto; padding: 60px 0; color: var(--chu-mo); overflow-wrap: anywhere; } .nhap-hop progress { width: min(320px, 100%); height: 8px; accent-color: var(--chinh); }
+
+/* Bước 2 */
+.nhap-tep { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nhap-dem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.nhap-dem button { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border: 1px solid var(--vien); border-radius: var(--bo); background: var(--mat); font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--chu-mo); text-align: left; cursor: pointer; } .nhap-dem button:hover:enabled { border-color: var(--chinh-vien); }
+.nhap-dem b { font-size: 22px; line-height: 1.2; font-weight: 680; } .nhap-dem .tot b { color: var(--tot); } .nhap-dem .chu-y b { color: var(--vang); } .nhap-dem .xau b { color: var(--do); }
+.nhap-dem button:disabled { cursor: default; } .nhap-dem button:disabled b { color: inherit; } .nhap-dem [aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); box-shadow: inset 0 0 0 1px var(--chinh); color: var(--chu); }
+.nhap-y { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--chu-mo); } .nhap-y b { color: var(--chu); }
+.nhap-xem .cat { display: block; } .nhap-xem b.cat { font-weight: 600; }
+/* Bước 3 */
+.nhap-tom { display: flex; align-items: baseline; gap: 8px; } .nhap-tom b { font-size: 28px; line-height: 1.2; font-weight: 680; color: var(--chinh); }
+.nhap-nguoi { min-width: 0; margin: 0; padding: 0; border: 0; } .nhap-nguoi legend { padding: 0; margin-bottom: 6px; font-size: var(--chu-nho); font-weight: 600; } .nhap-nguoi small { display: block; min-height: 20px; margin-top: 6px; }
+.nhap-chay { display: grid; gap: 8px; } .nhap-chay progress { width: 100%; }
+
+@media (min-width: 861px) {
+  .hop.nhap-hop { width: min(860px, calc(100vw - 32px)); } .nhap-hop .than { min-height: 340px; }
+  .nhap-xem { box-shadow: none; } .nhap-xem table { table-layout: fixed; font-size: 14px; } .nhap-xem :is(th, td) { padding: 6px 12px; }
+  .nhap-c-hang { width: 62px; } .nhap-c-kq { width: 200px; } .nhap-c-khu, .nhap-c-nguon { width: 120px; }
+}
+@media (max-width: 860px) {
+  .nhap-buoc { gap: 8px; padding: 12px 12px 0; font-size: 13px; } .nhap-buoc li + li::before { width: 16px; margin-right: 0; } .nhap-goi-keo { display: none; }
+  .nhap-dem { gap: 8px; } .nhap-dem button { flex-direction: column; gap: 0; padding: 8px 12px; font-size: 13px; }
+  .bang.the.nhap-xem tbody tr { gap: 6px; margin-bottom: 8px; padding: 10px 12px; box-shadow: none; } .nhap-xem td .tt { position: absolute; top: 10px; right: 12px; } .bang.the.nhap-xem td.ca-dong:not(:has(small)) { height: 0; margin-top: -6px; }
+  .nhap-xem td small { margin-top: 2px; }
+  .nhap-buoc { padding-bottom: 8px; } .nhap-hop .than { padding-top: 8px; } .nhap-hop .nut.be { min-height: 40px; } .nhap-chi-tiet summary { padding: 10px 0; } .nhap-chi-tiet p { margin-top: 0; } .nhap-xem .phan-trang select { min-height: 40px; font-size: 16px; }
+}
+
+/* Google Sheet (App.oSheet) */
+.sh-o { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; } .sh-o .o { flex: 1 1 300px; min-width: 0; } .sh-o input { width: 100%; } .sh-goi { margin: 6px 0 0; }
+.sh-o ~ .nhac { margin-top: 12px; } .sh-dau { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .sh-dau > div:first-child { min-width: 0; max-width: 100%; } .sh-dau p { margin: 2px 0 6px; font-weight: 600; } .sh-dau p.mo { font-weight: 400; }
+.sh-dau ~ .nhac { margin: 12px 0; } .sh-dau ~ h3 { margin: 18px 0 0; }
+.sh-lich { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 14px 0; } .sh-lich > span { font-weight: 600; } .sh-lich select { width: auto; }
+.sh-muc { margin-top: 10px; } .sh-ghi { margin-top: 10px; } .sh-ghi summary { width: fit-content; font-size: var(--chu-nho); font-weight: 600; color: var(--chinh); cursor: pointer; } .sh-ghi ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; color: var(--chu-mo); overflow-wrap: anywhere; } .sh-ghi li b { color: var(--chu); }
+.sh-rieng { margin-top: 12px; border: 1px solid var(--vien); border-radius: var(--bo); } .sh-rieng summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 14px; cursor: pointer; } .sh-rieng summary::-webkit-details-marker { display: none; } .sh-rieng summary .icon { flex: none; color: var(--tot); } .sh-rieng summary small { display: block; color: var(--chu-mo); }
+.sh-rieng ol { display: grid; gap: 14px; margin: 0; padding: 4px 14px 14px; list-style: none; counter-reset: b; } .sh-rieng li { position: relative; padding-left: 38px; counter-increment: b; } .sh-rieng li::before { content: counter(b); position: absolute; left: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--chinh-nhat); color: var(--chinh); font-weight: 650; line-height: 26px; text-align: center; } .sh-rieng li span { display: block; color: var(--chu-mo); } .sh-rieng li .nut { margin-top: 8px; }
+.nhap-sheet { padding-top: 14px; border-top: 1px solid var(--vien); } .nhap-sheet h3 { margin-bottom: 8px; } .nhap-sheet [data-sheet] { min-height: 130px; }
+@media (max-width: 860px) { .sh-o .nut, .sh-dau .nhom-nut, .sh-dau .nhom-nut .nut { flex: 1; } .sh-dau .nhom-nut { flex: 1 0 100%; } .sh-ghi summary { padding: 10px 0; } }

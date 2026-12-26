@@ -1,0 +1,41 @@
+# Quy ước giao diện và mã, bản 3 (nhận diện Hải Phong)
+
+Đọc cùng `GIAO-KEO.md` (API và nghiệp vụ). Chỗ nào khác nhau thì theo tệp này.
+
+## Tư duy thiết kế
+1. **Mỗi màn trả lời một câu hỏi trước**: câu đó phải thấy trong 2 giây ở phần trên cùng, không cuộn. Phần còn lại là chi tiết.
+2. **Ba lớp thông tin**: (a) số hoặc việc chính, to và đậm; (b) danh sách hoặc biểu đồ; (c) chi tiết hiếm dùng thì cất vào hồ sơ, tab, menu "⋯", "Xem thêm". Không bày hết ra màn.
+3. **Bớt chữ**: câu giải thích chuyển vào `title`, ô `giai` hoặc bỏ. Không lặp nhãn đã rõ từ ngữ cảnh. Một dòng danh sách tối đa 2 tầng chữ. Thay chữ bằng hình khi hiểu nhanh hơn: chữ cái đầu tên, nhãn màu trạng thái, biểu tượng, thanh nhỏ, đường nhỏ.
+4. **Một nút chính mỗi vùng**; thao tác phụ là nút viền, thao tác hiếm vào `App.menu`. Trên một dòng danh sách tối đa 2 nút.
+5. Khoảng trắng theo nhịp 4/8/12/16/24. Khối cùng hàng cao bằng nhau. Số căn phải, chữ căn trái. Không thẻ lồng thẻ, không viền chồng viền, không gạch màu bên cạnh khối, không chữ in hoa toàn bộ, không emoji, không gradient trang trí.
+6. Màu: xanh navy cho thao tác và loạt dữ liệu chính; vàng Hải Phong chỉ để nhấn (đang chọn, mốc đạt); đỏ chỉ cho quá hạn, nguy hiểm; xanh lá cho tốt. Chỉ dùng biến màu trong `chung.css`. Tương phản chữ ≥ 4.5.
+7. Chữ trên màn: tiếng Việt đời thường, ngắn, đúng dấu, không thuật ngữ kỹ thuật, không gạch ngang dài.
+8. Có đủ trạng thái: đang tải, trống (nói làm gì tiếp), lỗi, không có quyền.
+
+## Máy tính 1366 và 1920, điện thoại 390
+- Cùng một mã HTML, đổi bố cục bằng CSS ở `@media (max-width: 860px)`. Máy tính bảng 1024 không vỡ.
+- Điện thoại phải như ứng dụng: thanh trên có tên màn (h1 trong `.dau` tự ẩn), thanh dưới có sẵn, hộp thoại tự thành tấm trượt từ dưới, ngăn kéo tự thành cả màn. Vùng chạm ≥ 44px, chữ ô nhập 16px, không tràn ngang, việc hay làm nằm trong tầm ngón cái, số điện thoại bấm gọi được (`<a href="tel:...">`).
+- Bảng: thêm lớp `the` vào `.bang`; mỗi `td` có `data-nhan="Tên cột"`, `td.dau-the` (tiêu đề thẻ), `td.goc-the` (góc phải trên, thường là trạng thái), `td.ca-dong`, `td.bo-dd` (ẩn trên điện thoại). Điện thoại chỉ giữ 3–5 mẩu tin quan trọng mỗi thẻ.
+- Thanh lọc `.loc`, `.tab` tự vuốt ngang.
+
+## Dùng lại, không tự chế
+- `core.js`: `html ve on $ $$ fmt api icon chon o oNgay nvChon trong nhanTT hanChu tre`, `App.modal / hoi / lam / toast / menu / diToi / lamMoi / moKhach`, `chuDau(ten, 'be'|'to')`, `phanTrang({tong,trang,moi})`, `App.chiaTrang(host, ds, ve1, moi)`, `oSo({ten,so,phu,doi,tia,icon,href,chinh,giai})` đặt trong `<div class="dai-so">`, `doiKy(nay, truoc, {nguoc, diem})`, `ky.khoang/chu/hopLe`.
+- `bieu-do.js`: `BD.cot / duong / ngang / ty / nhiet / tia / bangSo / chuGiai / tienGon` (hướng dẫn ở đầu tệp). Mỗi biểu đồ có tên, từ 2 loạt trở lên phải có chú giải, kèm `BD.bangSo` khi có trục. Không trục kép, không bánh tròn. Tối đa 5 màu, còn lại gộp "Khác".
+- `chung.css`: `.khoi .khoi-dau .o-luoi(.r3 .r4 .r5 .r6 .r7 .r8) .dai-so .bang .tab .tab.gach .nhac .co-dd .cong-tac .cat .an-chu .doi`.
+- Kiểu riêng của trang viết trong tệp css của trang, tiền tố tên trang. Màn đang có lớp riêng không còn dùng thì xóa.
+
+## Phân trang
+Luôn nằm **trên đầu bảng**, không để cuối. Màn có thanh công cụ thì đặt vào ô `<div class="cho-pt" data-cho-pt></div>` trong thanh đó; còn lại đặt ngay đầu khung `.bang`, trước `<table>`.
+Mọi bảng, danh sách có thể dài quá 20 dòng đều phân trang. Dữ liệu lớn (khách, đơn, việc, phiếu, nhật ký): máy chủ phân trang (`trang`, `moi_trang` → `{ds, tong}`), giao diện dùng `phanTrang`, số trang nằm trên đường dẫn. Bảng đã có sẵn dữ liệu (báo cáo, hồ sơ): `App.chiaTrang`.
+
+## Phân quyền
+- Danh sách quyền ở `crm/quyen.py`. Máy chủ: `@route(..., quyen='khoa')`, `x.co('khoa')`, `quyen.co(user, 'khoa')`. Giao diện: `App.co('khoa')`. Không dùng `App.laQL`, không so `role` (trừ `role === 'quanly'` khi thật sự nói về tài khoản quản lý). `App.meta.users[i].sale` = được chia khách.
+- Nút, tab, ô chỉ hiện khi có quyền; không có `ghi` thì ẩn hết nút thêm, sửa (vai trò Giám đốc chỉ xem). Trang gọi API nào thì phải chịu được trường hợp người đó không có quyền gọi API ấy.
+- Vai trò có sẵn: quanly, giam_doc (chỉ xem), truong_nhom, sale, cskh.
+
+## Nhẹ và nhanh
+- Lọc theo ngày bằng khoảng `cot>=? AND cot<?`, không `substr(cot,1,10)`, để dùng được chỉ mục. Không truy vấn trong vòng lặp. Đếm và gộp bằng SQL. Chỉ trả trường màn hình cần. Mỗi lần vẽ màn gọi ít API nhất, gọi song song.
+- Cột, chỉ mục mới trong `crm/core.py` do luồng "tốc độ" giữ; cần thì ghi vào báo cáo.
+
+## Kiểm thử
+- `python -X utf8 -B kiem_tra.py` (hoặc kèm tên nhóm). Phép kiểm mới viết ở `kiem/<ten>.py`, có hàm `kiem(t)`; `t` là `Nhom` trong `kiem_tra.py`.

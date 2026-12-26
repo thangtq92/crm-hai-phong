@@ -1,0 +1,53 @@
+# Trung tâm: cách viết thêm màn và API
+
+## Máy chủ
+`trung_tam` là một gói. Mô-đun mới (`api_du_an.py`) tự được nạp nếu có tệp.
+```python
+from . import du_an, nen
+from .nen import Loi, Tep, route, nhat_ky, ghi, rows, one
+
+@route('GET', '/tt/api/du-an/ds', vai=('chu',))        # đường dẫn đầy đủ, bắt buộc /tt/api/
+def ds(x):                                              # trả dict -> JSON; None -> {"ok": true}; Tep -> tải tệp
+    return {'ds': du_an.danh_sach()}
+
+@route('POST', '/tt/api/du-an/logo', vai=('chu',), raw=True)   # x.raw = bytes tệp (tới 12 MB), x.q['ten']
+def logo(x): ...
+```
+- `x.user` (id, ten, ten_dang_nhap, vai_he_thong), `x.body`, `x.q`, `x.raw`, `x.ip`, `x.db`, `x.la('chu')`.
+- Vai: `chu`, `lanh_dao`, `nhan_su`, `thanh_vien`. Chủ luôn qua. Bỏ trống `vai` = ai đăng nhập cũng gọi được.
+- `raise Loi('Câu báo tiếng Việt', 400)`.
+- `nen.db()` tự lưu từng câu lệnh. Nhiều câu lệnh đi cùng nhau: `with ghi() as d:`. Bên trong `ghi()` **không** gọi `du_an.goi` (dự án chậm sẽ giữ khóa cả Trung tâm).
+- `nhat_ky(x.user['id'], 'Sửa dự án', 'Đổi logo', ma='msmile')`.
+- Đường dẫn: `nen.DU_AN` (thư mục khai báo), `nen.DU_LIEU`, `nen.LOI`. Luôn dùng các biến này vì bài kiểm trỏ sang thư mục tạm.
+
+## `du_an` (tiến trình dự án)
+| Hàm | Việc |
+|---|---|
+| `danh_sach()` | `[{id, ma, ten, mo_ta, logo, mau, bat, thu_tu, thu_muc, trang_thai, loi, cong}]`; `trang_thai`: `chay`, `dang_mo`, `loi` (tự mở lại sau ít giây), `tat`, `thieu` (mất thư mục hoặc khai báo hỏng) |
+| `quet()` | đọc lại `du_an/*/du_an.json`. Gọi sau khi tạo, sửa khai báo. Dự án mới vào bảng ở trạng thái **tắt** nếu gọi lúc đang chạy; gọi tiếp `mo(ma)` |
+| `mo(ma, cho=0)` | bật và mở; `cho` = chờ tối đa bao nhiêu giây tới khi chạy, trả True/False |
+| `dong(ma)` | tắt, không tự mở lại |
+| `mo_lai(ma, cho=0)` | đóng rồi mở lại (sau khi sửa khai báo) |
+| `goi(ma, method, duong, body=None, cho=10)` | gọi API nội bộ `/noi-bo/...`, trả dict, lỗi thì `Loi` |
+
+## Bảng
+`tai_khoan`, `phien`, `du_an(id, ma, ten, logo, bat, thu_tu)`, `thanh_vien(tai_khoan_id, du_an_id, nguoi_id, mo, cho_khoa)`, `so_ngay`, `so_nay`, `nhat_ky`. Xem đầu `nen.py`. `thanh_vien.mo`: 1 = vào được, 2 = chỉ xem tổng quan, 0 = đã rút (giữ dòng để thêm lại đúng hồ sơ cũ). Bảng riêng của mô-đun: tự `CREATE TABLE IF NOT EXISTS` trong hàm `khoi_tao()` của mô-đun (Trung tâm gọi lúc mở nếu có).
+
+## Giao diện
+Có sẵn mọi thứ trong `core.js`, `bieu-do.js`, `chung.css` của lõi. `web/js/du-an.js` và `web/css/du-an.css` tự được nạp nếu có:
+```js
+App.page('du-an', { ten: 'Dự án', icon: 'hop', async render(el, q) { const d = await api.get('/tt/api/du-an/ds'); ve(el, html`...`); } });
+```
+Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nhap, vai, quyen:[...]}`, `App.la('chu')`. Lớp css đặt tiền tố `da-`. Logo dự án: `/tt/logo/<ma>`.
+
+## Dành cho giao diện trong từng dự án
+- `GET /tt/api/cua-toi` → `{ten, ds:[{ma, ten, logo, duong}], tong_quan}`. `logo` là đường dẫn đầy đủ hoặc rỗng.
+- Đăng xuất: `POST /tt/api/ra` (tiêu đề `X-CRM: 1`). Đổi mật khẩu: mở `/?toi=mk`. Về Trung tâm: `/`. Hết phiên (401): chuyển tới `/?ve=/<ma>/`.
+
+## Avatar và lưu nhân sự
+- `POST /tt/api/anh` (tệp ảnh, `?nho=<mã>` cho bản nhỏ) → `{ma}`; cột `anh` lưu `tt:<mã>`. Xem: `GET /tt/anh?ma=<mã>&nho=1`, ai đăng nhập cũng xem được. Tệp ở `du-lieu/trung-tam/anh`, mã kho ảnh dùng chung ở `loi/crm/kho_anh.py`.
+- `POST /tt/api/nhan-su/luu`: một lần cho tài khoản và mọi dự án (`du_an: {ma: vai trò | '__xem' | ''}`, `giao_cho`). Kiểm hết rồi mới ghi. `POST /tt/api/nhan-su/gop` (Chủ): gộp hồ sơ trùng. `POST /tt/api/toi/anh`: tự đổi avatar.
+- Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.
+
+## Kiểm thử
+`python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.

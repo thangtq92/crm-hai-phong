@@ -1,0 +1,20 @@
+/* Màn Mã win. Lớp kd-*, ads-* lấy từ kinh-doanh.css, bc-* từ bao-cao.css */
+.trang-ma-win .loc input { width: 220px; }
+.mw-bang th, .mw-bang td { padding: 8px 11px; }
+.mw-bang td { white-space: nowrap; }
+.mw-bang td:first-child, .mw-bang th:first-child { position: sticky; left: 0; background: var(--mat); } .mw-bang td:first-child { max-width: 280px; } .mw-bang tr[data-id]:hover td:first-child { background: var(--nen); }
+.mw-bang td.mw-ly { white-space: normal; min-width: 250px; line-height: 1.4; font-size: var(--chu-nho); }
+.mw-ten { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: var(--dau); font: inherit; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .mw-ten:hover { text-decoration: underline; }
+.mw-bang .ms-ma { max-width: 100%; }
+
+/* Ngăn kéo chi tiết */
+.keo.mw-keo { width: min(860px, 100vw); }
+.mw-ct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; } .mw-ct h3 { margin-bottom: 8px; } .mw-ct .bc-dau h3 { margin: 0; }
+.mw-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .mw-dau .tt { font-size: 16px; line-height: 28px; padding: 0 12px; }
+.mw-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; margin: 0; } .mw-so dt { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .mw-so dd { margin: 0; } .mw-so b { display: block; font-size: 20px; line-height: 1.35; font-weight: 650; } .mw-so small { display: block; color: var(--chu-mo); }
+.mw-cong { margin: 8px 0; } .mw-cong ul { margin: 0; padding-left: 16px; } .mw-diem { margin-top: 10px; }
+.mw-doi { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.mw-to { font-size: 23px; font-weight: 650; line-height: 1.35; } .mw-cap { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 860px) { .mw-so { grid-template-columns: 1fr 1fr; } .mw-doi { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .mw-bang td:first-child { max-width: none; position: static; } .mw-bang td { white-space: normal; } .mw-bang td.mw-ly { min-width: 0; } .mw-ten { min-height: 40px; } .mw-ct .phan-trang { flex-wrap: wrap; } }
+@media (max-width: 860px) { .trang-ma-win .loc { flex-wrap: wrap; } .trang-ma-win .loc input { flex: 1 0 100%; } }

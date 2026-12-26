@@ -1,0 +1,144 @@
+"""Kiểm màn Phân tích Ads trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_phan_tich.py"""
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kiem_msmile import chay_ma, ok, so  # noqa: E402
+
+MA = """import json
+from crm import core, du_an
+du_an.nap_api()
+from da import api_phan_tich as p, api_nap_ads as na
+db = core.db()
+ng = lambda n: core.cong_ngay(core.hom_nay(), n)
+NAY = ng(0)
+DAU = ['Ngày','Tài khoản','Chiến dịch','Nhóm quảng cáo','Mã SP','Page','Trạng thái','Chi phí (đ)','Hiển thị','Click link','Tin nhắn mới','Đơn FB','Doanh thu FB (đ)']
+def a(n, tk, camp, nhom, ma, page, tt, chi, ht=0, ck=0, tin=0, dfb=0, dtfb=0, ns=0): return [ng(n), tk, camp, nhom, ma, page, tt, str(chi), str(ht), str(ck), str(tin), str(dfb), str(dtfb)]
+B, T = 'Đang chạy', 'Đã tắt'
+# Tổng hôm nay dựng đúng bằng các con số trên ảnh chụp Sheet của người dùng
+ads_ = [DAU, a(0,'TK 10','1-MSmile-BD577-CBO','n1','BD577','Page 2',B,84505,500,20,6,1,828667,300000), a(0,'TK 10','1-MSmile-BD577-CBO','n2','BD577','Page 2',B,20818,300,9,2,0,0,300000),
+  a(0,'TK 2','2-MSmile-BD522-ABO','n1','BD522','Page 1',B,276561,1500,40,9,1,828667,100000), a(0,'TK 2','2-MSmile-BD522-ABO','n2','BD522','Page 1',B,108397,475,20,3,1,828666,150000),
+  a(0,'TK 2','3-MSmile-BD533-CBO','n1','BD533','Page 2',T,138382,1000,20,5,0,0,200000), a(0,'TK Shopee','sp','n1','BD533','Shop',B,999999,1,1,1,1,1,1)]
+for i in range(1, 9): ads_.append(a(-i,'TK 2','2-MSmile-BD522-ABO','n1','BD522','Page 1',B,100000))
+na.ghi(db, 'ads', na.dich('ads', ads_))
+# Đúng cách script của Sheet ghi tab Ngân sách Ads: dòng đầu mỗi camp là tổng, dòng nhóm của ABO chỉ là phần chia ra. Camp 4 mới bật, chưa tiêu
+ns_ = [['Khóa (chiến dịch|nhóm)','Tài khoản','Chiến dịch','Nhóm quảng cáo','Ngân sách đặt ở','Ngân sách/ngày (đ)','Trạng thái','Cập nhật']]
+def n_(tk, camp, nhom, kieu, tien): ns_.append([camp + '|' + nhom, tk, camp, nhom, kieu, str(tien), B, '26/12/2026 09:00'])
+C1, C2 = 'Chiến dịch (CBO)', 'Nhóm QC (ABO)'
+n_('TK 10','1-MSmile-BD577-CBO','',C1,300000); n_('TK 10','1-MSmile-BD577-CBO','n1',C1,''); n_('TK 10','1-MSmile-BD577-CBO','n2',C1,'')
+n_('TK 2','2-MSmile-BD522-ABO','',C2,250000); n_('TK 2','2-MSmile-BD522-ABO','n1',C2,100000); n_('TK 2','2-MSmile-BD522-ABO','n2',C2,150000)
+n_('TK 2','4-MSmile-BD577-Page 2-CBO','',C1,200000); n_('TK Shopee','sp','',C1,999)
+ra_ns = [na.ghi(db, 'ns', na.dich('ns', ns_)) for _ in range(2)]
+def d(i, n, sdt, ma, tien, camp='', tk='', page='', nhom='', qc='', chot=1, doi=0, sl=1, mess=1):
+    db.execute('INSERT INTO ds_dong(dong_so,ngay,sdt,ma,doanh_thu,so_luong,camp,tk,page,nhom_qc,qc_id,chot,doi,mess) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (i, ng(n), sdt, ma, tien, sl, camp, tk, page, nhom, qc, chot, doi, mess))
+d(1,0,'0900000001','BD577',1008000,'1-MSmile-BD577-CBO','TK 10','Page 2','n1','120000001',sl=2)
+d(2,0,'0900000002','BD577',1008000,'1-MSmile-BD577-CBO','TK 10','Page 2','n1','120000001')
+d(3,0,'0900000003','BD522',470000,'2-MSmile-BD522-ABO','TK 2','Page 1','n1','120000002')
+d(4,0,'0900000004','BD522',1165000,'2-MSmile-BD522-ABO','TK 2','Page 1','n2','120000003',sl=2)
+db.commit()
+K = {k: '' for k in ('ma','tk','page','tt','tuoi','tim')}
+t = lambda cap='camp', tu=NAY, **l: p.tinh(db, tu, NAY, K | l, cap)
+goc = t()
+ra = dict(goc=goc, ma=t('ma'), nhom=t('nhom'), loc={k: [r['tong']['chi'], r['tong']['don'], r['khac']] for k, r in dict(tat=t(tt='tat'), bat=t(tt='bat'), t1=t(tuoi='1'), t8=t(tuoi='8'), page2=t(page='Page 2'), tk2=t(tk='TK 2'), hai=t(tk='TK 2|TK 10'), ma2=t(ma='BD522')).items()},
+          ns=dict(ma=t(ma='BD577')['ngan_sach'], tuan=t(tu=ng(-6))['ngan_sach']), trong=t(ma='BD999')['tong'], nap=[[m[k] for k in ('moi','doi','giu')] for m in ra_ns], nsp=t(page='Page 2')['ngan_sach'], kieu=json.dumps(goc) is not None)
+d(5,0,'0900000005','BD600',500000)                                  # khách tự nhiên
+d(6,0,'0900000006','BD600',300000,qc='120000999')                   # có ID nhưng không ra camp
+d(7,0,'0900000007','BD600',200000,'camp la','TK 2','Page 1','x','120000888')  # camp không có trong bảng quảng cáo
+d(8,0,'0900000008','BD600',50000,chot=0,doi=1)                      # thu thêm khi đổi
+d(9,0,'0900000009','BD600',700000,chot=0)                           # chưa chốt
+d(10,0,'0900000010','BD600',900000,'sp','TK Shopee','Shop','n1','120000777',mess=0)
+d(11,-3,'0900000005','BD522',400000)                                # làm đơn 5 thành khách cũ
+db.commit()
+sau = t()
+ra['sau'] = {k: sau[k] for k in ('dt_tong','don_tong','khac','sai_id','camp_la','doi','khach_cu')} | dict(dt=sau['tong']['dt'], don=sau['tong']['don'])
+ra['sau_tk'] = {k: v for k, v in t(tk='TK 2').items() if k in ('dt_tong','khac','doi')}
+class X:
+    def __init__(s, q=None, body=None): s.db, s.q, s.body, s.user = db, q or {}, body or {}, {'id': None}
+def loi(f):
+    try: f(); return ''
+    except core.Loi as e: return e.msg
+ra['loi'] = [loi(lambda: p.phan_tich(X(dict(tt='x')))), loi(lambda: p.phan_tich(X(dict(cap='x')))), loi(lambda: p.phan_tich(X(dict(tuoi='x')))), loi(lambda: p.dat_nguong(X(body=dict(tot=3, toi_thieu=4, chi=1)))), loi(lambda: p.dat_nguong(X(body=dict(tot='abc', toi_thieu=4, chi=1)))), loi(lambda: p.dat_nguong(X(body=dict(tot='nan', toi_thieu=4, chi=1))))]
+p.dat_nguong(X(body=dict(tot='5,5', toi_thieu='2', chi='100000')))
+ra['nguong'] = [p.nguong(db), t()['tong']['danh_gia']]
+# Theo dõi
+gan = lambda loai, ten, bat=True: p.dat_sao(X(body=dict(loai=loai, ten=ten, bat=bat)))
+dau = lambda cap, **l: [[r['ten'], r['sao'], r['chi']] for r in t(cap, **l)['ds']]
+gan('camp','3-MSmile-BD533-CBO'); gan('camp','4-MSmile-BD577-Page 2-CBO'); gan('ma','BD999')
+ra['sao'] = dict(camp=dau('camp'), nhom=dau('nhom')[0], ma=dau('ma')[0], loc=dau('camp', ma='BD522'), page2=dau('camp', page='Page 2')[0], tong=t()['tong']['chi'])
+gan('camp','4-MSmile-BD577-Page 2-CBO', False); ra['bo_sao'] = p.sao(db)
+ra['loi'].append(loi(lambda: gan('x','y')))
+# Ô tìm và số lũy kế
+tm = lambda chu, **l: [t(tim=chu, **l)['tong'][x] for x in ('chi', 'don')]
+ra['tim'] = dict(ma=tm('bd522'), dau=tm('BD5'), page2=tm('page 2'), page=tm('Page 2 BD577'), tk=tm('tk 2'), tk1=tm('TK 1'), hoac=tm('BD577, BD522'), khong=tm('xyz'), rong=tm(' , '), nhom=tm('n2'), chon=tm('', ma='BD577|BD522'), ns=t(tim='bd577')['ngan_sach']['tong'])
+p.ads.NGAY_CO_ID = ng(-5)
+ra['luy'] = t()['luy']; ra['luy_loc'] = t(tim='bd533')['luy'][-1]; ra['luy_tat'] = t(tt='tat')['luy'][-1]
+p.ads.NGAY_CO_ID = '2099-01-01'; ra['luy_thieu'] = t()['luy'][-1]
+# Tab ngân sách chỉ còn dòng tiêu đề
+na.ghi(db, 'ns', na.dich('ns', ns_[:1])); ra['khong_ns'] = t()['ngan_sach']
+print(json.dumps(ra, ensure_ascii=False))
+"""
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
+    r = chay_ma(os.path.join(tam, 'pt.db'), MA)
+    if r.returncode:
+        ok('chạy được', False, r.stderr[-1800:])
+    else:
+        k = json.loads(r.stdout.strip().split('\n')[-1])
+        g = k['goc']
+        t = g['tong']
+        gan = lambda a, b, s=1: a is not None and abs(a - b) <= s  # noqa: E731
+        ok('khớp Sheet: chi, doanh thu, đơn, món', (t['chi'], t['dt'], t['don'], t['mon'], t['tin_nhan'], t['click'], t['hien_thi']) == (628663, 3651000, 4, 6, 25, 109, 3775), t)
+        ok('khớp Sheet: ROAS 5,81 và 3,95', gan(t['roas'], 5.81, .005) and gan(t['roas_fb'], 3.95, .005), t)
+        ok('khớp Sheet: chi mỗi đơn, mỗi tin, CPM', gan(t['chi_don'], 157166) and gan(t['chi_don_fb'], 209554) and gan(t['chi_tin'], 25147) and gan(t['cpm'], 166533), t)
+        ok('khớp Sheet: tỷ lệ ads 22,68%, hoa hồng 572.721', gan(t['ty_le'], .2268, .00005) and gan(t['hoa_hong'], 572721, 2), (t['ty_le'], t['hoa_hong']))
+        ok('khớp Sheet: tỷ lệ chốt 16%, trung bình đơn', t['chot'] == .16 and t['tb_don'] == 912750 and gan(t['tb_don_fb'], 828667), t)
+        m = {x['ten']: x for x in k['ma']['ds']}
+        tk = next(x for x in g['top'] if x['cap'] == 'tk')
+        ok('mã chưa đủ chi thì không xếp', m['BD577']['danh_gia'] == 'it' and m['BD522']['danh_gia'] == 'dat', m)
+        ok('dòng cộng lại bằng tổng', all(sum(x[c] for x in v['ds']) == t[c] for v in (g, k['ma'], k['nhom']) for c in ('chi', 'dt', 'don')))
+        ok('hoa hồng: chi mà không đơn thì âm', m['BD533']['hoa_hong'] < 0 and m['BD533']['ty_le'] is None and m['BD533']['roas'] == 0, m['BD533'])
+        ok('top, yếu bỏ dòng chi ít', tk['dong']['ten'] == 'TK 2' and next(x for x in g['yeu'] if x['cap'] == 'tk')['dong'] is None, (g['top'], g['yeu']))
+        ok('lãng phí', g['lang_phi']['chi'] == 138382 and g['lang_phi']['camp'] == 1, g['lang_phi'])
+        ok('không lẫn Shopee', 'TK Shopee' not in g['chon']['tk'] and 'Shop' not in g['chon']['page'], g['chon'])
+        n = g['ngan_sach']
+        ok('ngân sách: không cộng đôi dòng nhóm của ABO, tính cả camp chưa tiêu, bỏ camp tắt và Shopee', (n['tong'], n['camp'], n['tieu'], n['con']) == (750000, 3, 490281, 259719), n)
+        ok('ngân sách theo bộ lọc, không đổi theo khoảng ngày', k['ns']['ma']['tong'] == 500000 and k['nsp']['tong'] == 500000 and k['ns']['tuan'] == n, (k['ns'], k['nsp']))
+        ok('nạp ngân sách hai lần không nhân đôi', k['nap'] == [[8, 0, 0], [0, 0, 8]], k['nap'])
+        ng_ = {x['ten'] + x['camp'][0]: x['ngan_sach'] for x in k['nhom']['ds']}
+        ok('ngân sách từng nhóm', (ng_['n12'], ng_['n22'], ng_['n11']) == (100000, 150000, None), ng_)
+        lc = k['loc']
+        ok('lọc trạng thái', lc['tat'][0] == 138382 and lc['bat'][0] == 628663 - 138382 and lc['bat'][2] is None, lc)
+        ok('lọc số ngày chạy', lc['t1'][0] == 105323 + 138382 and lc['t8'][0] == 384958, lc)
+        ok('lọc Page, tài khoản, mã', lc['page2'][:2] == [243705, 2] and lc['tk2'][:2] == [523340, 2] and lc['ma2'][:2] == [384958, 2], lc)
+        ok('chọn nhiều tài khoản cùng lúc', lc['hai'][:2] == [628663, 4], lc['hai'])
+        s_ = k['sao']
+        ok('theo dõi: nằm trên cùng, chưa tiêu vẫn hiện, không đổi tổng', [x[:2] for x in s_['camp'][:3]] == [['3-MSmile-BD533-CBO', True], ['4-MSmile-BD577-Page 2-CBO', True], ['2-MSmile-BD522-ABO', False]]
+           and s_['ma'] == ['BD999', True, 0] and s_['nhom'][1] and s_['tong'] == 628663, s_)
+        ok('theo dõi vẫn theo bộ lọc', [x[0] for x in s_['loc']] == ['2-MSmile-BD522-ABO'] and s_['page2'][1] is True, s_)
+        ok('bỏ theo dõi', k['bo_sao'] == dict(camp=['3-MSmile-BD533-CBO'], ma=['BD999'], page=[], tk=[]), k['bo_sao'])
+        ok('lọc ra rỗng thì là gạch, không phải 0%', k['trong']['chi'] == 0 and k['trong']['roas'] is None and k['trong']['hoa_hong'] is None, k['trong'])
+        s = k['sau']
+        ok('khách tự nhiên, sai ID, camp lạ, đổi hàng tách riêng', s['khac'] == dict(don=1, dt=500000) and s['sai_id'] == dict(don=1, dt=300000) and s['camp_la'] == 1 and s['doi'] == 50000, s)
+        ok('tổng doanh thu gồm đủ các phần, không cộng đôi', s['dt'] == 3851000 and s['dt_tong'] == 3851000 + 500000 + 300000 + 50000 and s['don'] == 5 and s['don_tong'] == 7, s)
+        ok('khách cũ đặt lại', s['khach_cu'] == 1, s)
+        ok('lọc tài khoản thì không gồm đơn không rõ camp', k['sau_tk']['khac'] is None and k['sau_tk']['doi'] == 0 and k['sau_tk']['dt_tong'] == 1635000 + 200000, k['sau_tk'])
+        ok('chọn sai thì báo', all(k['loi']), k['loi'])
+        ok('ngưỡng lưu được và áp ngay', k['nguong'] == [dict(tot=5.5, toi_thieu=2, chi=100000), 'tot'], k['nguong'])
+        tm = k['tim']
+        ok('ô tìm: theo mã, gõ dở, không ra', tm['ma'][0] == 384958 and tm['dau'][0] == 628663 and tm['khong'] == [0, 0] and tm['rong'][0] == 628663, tm)
+        ok('ô tìm: số phải trùng hẳn, TK 1 không ra TK 10', tm['tk'][0] == 523340 and tm['tk1'] == [0, 0] and tm['page2'][0] == 243705, tm)
+        ok('ô tìm: đủ các chữ, dấu phẩy là hoặc, tìm cả nhóm', tm['page'][0] == 105323 and tm['hoac'][0] == 490281 and tm['nhom'][0] == 20818 + 108397, tm)
+        ok('chọn nhiều mã; ngân sách theo ô tìm', tm['chon'][0] == 490281 and tm['ns'] == 500000, tm)
+        lk = {m['ma']: m for m in k['luy']}
+        l = k['luy'][-1]
+        ok('lũy kế: chỉ từ ngày đơn đủ ID, không thiếu ngày', len(l['ngay']) == 6 and l['chi'] == 628663 + 5 * 100000 and l['dt'] == 3851000, l)
+        ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1, l)
+        ok('lũy kế: tỷ lệ ads, hoa hồng tính trên số cộng dồn', gan(l['ty_le'], l['chi'] / (3851000 / 1.08 * .82), .0001) and gan(l['hoa_hong'], 3851000 / 1.01 * .82 * (.42 - l['chi'] / (3851000 / 1.08 * .82)), 2), l)
+        ok('lũy kế: ngày cuối bằng tổng, doanh thu gồm đơn tự nhiên', l['ngay'][-1]['luy']['phi'] == l['phi'] and l['dt_tong'] == 3851000 + 400000 + 500000 + 300000 + 50000, l)
+        ok('lũy kế theo bộ lọc', k['luy_loc']['chi'] == k['luy_loc']['phi'] == 138382 and k['luy_tat']['chi'] == 138382 and k['luy_loc']['ty_le'] is None, (k['luy_loc'], k['luy_tat']))
+        ok('khoảng cũ thiếu ID thì báo', k['luy_thieu']['thieu_id'] and not l['thieu_id'], k['luy_thieu'])
+        ok('Sheet thiếu ngân sách: báo chưa có, không ra 0', k['khong_ns']['tong'] is None and k['khong_ns']['camp'] == 2, k['khong_ns'])
+print(f'Đúng {so[0]}, sai {so[1]}')
+sys.exit(bool(so[1]))

@@ -1,0 +1,15 @@
+/* Báo cáo Phân tích */
+.tc-viec { list-style: none; margin: 0; padding: 0; } .tc-viec li { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--vien); } .tc-viec li:first-child { border-top: 0; padding-top: 0; }
+.tc-viec .tt { justify-self: start; } .tc-viec b { overflow-wrap: anywhere; } .tc-viec p { margin: 2px 0 0; color: var(--chu-mo); } .tc-viec small { font-weight: 600; }
+.tc-dau { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; } .tc-dau select { width: auto; min-width: 280px; max-width: 100%; font-weight: 650; }
+.tc-mo { margin-bottom: 12px; } .tc-h3 { margin: 4px 0 8px; } .tc-so { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 16px; } .tc-so .o-so { padding: 12px; } .tc-so .o-so b { font-size: 19px; }
+.tc-hinh { margin-bottom: 18px; } .tc-bang th.phai-chu { white-space: normal; max-width: 96px; } .tc-bang :is(th, td) { padding-inline: 8px; } .tc-bang td:first-child, .tc-cheo td:first-child { max-width: 250px; } .tc-cheo td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tc-bang td.phai-chu, .tc-cheo td.phai-chu { white-space: nowrap; }
+.tc-tong > td { font-weight: 680; border-top: 2px solid var(--vien-dam); }
+.tc-cheo td[style] { background: color-mix(in srgb, var(--chinh) var(--dam), var(--mat)); } .tc-cheo th { white-space: normal; min-width: 64px; }
+.tc-loc { max-height: 190px; overflow: auto; margin: 12px 0; } .tc-cs { margin: 14px 0; padding: 0; border: 0; } .tc-cs legend { font-weight: 650; } .tc-cs > div { margin-top: 10px; } .tc-cs > div > b { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--chu-mo); } .tc-cs .the-chon { padding: 5px 10px; font-size: 14px; }
+.tc-chung { align-self: end; }
+@media (max-width: 1180px) { .tc-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .tc-so { grid-template-columns: 1fr 1fr; }
+  .tc-viec li { grid-template-columns: 1fr auto; } .tc-viec li > div { grid-column: 1 / -1; grid-row: 2; } .tc-dau select { width: 100%; min-width: 0; } .tc-bang td:first-child { max-width: none; }
+}

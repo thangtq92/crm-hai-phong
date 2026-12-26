@@ -1,0 +1,413 @@
+"""Máy chủ Trung tâm: cổng duy nhất mở ra mạng nội bộ. Kiểm phiên, phục vụ màn Trung tâm, chuyển tiếp yêu cầu sang từng dự án."""
+import gzip
+import http.client
+import importlib
+import json
+import logging
+import logging.handlers
+import os
+import re
+import signal
+import socket
+import sqlite3
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl, quote, unquote
+
+from . import anh, du_an, gom, nen, tai_khoan, tep
+from .nen import ROUTES, Ctx, Loi, Tep
+
+PORT = int(os.environ.get('HP_PORT') or 8686)
+HOST = os.environ.get('HP_HOST') or '0.0.0.0'
+PROXY = os.environ.get('HP_PROXY') == '1'  # đứng sau máy chủ web https trên cùng máy: tin địa chỉ do nó ghi
+COOKIE = 'hp' if PORT == 8686 else f'hp{PORT}'  # trình duyệt không tách cookie theo cổng
+LON_NHAT = 12_000_000
+# Chỉ những tiêu đề này của trình duyệt được sang dự án. X-HP-*, Cookie và mọi thứ khác đều bị bỏ
+CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm')
+KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
+CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+THEM = []  # mô-đun viết thêm (api_du_an.py)
+for _m in ('api_du_an', 'api_ban_do', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
+        THEM.append(importlib.import_module('.' + _m, __package__))
+
+
+def duong_sach(p):
+    """Đường dẫn đã giải mã, hoặc None nếu lạ: '..', '//', gạch ngược, ký tự điều khiển, mã hóa hai lần."""
+    if not p.startswith('/') or re.search(r'%(?![0-9a-fA-F]{2})', p):
+        return None
+    d = unquote(p, errors='strict')
+    if re.search(r'%[0-9a-fA-F]{2}|[\x00-\x1f\x7f\\#?]|//', d) or any(x in ('.', '..') for x in d.split('/')):
+        return None
+    return d
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    server_version = 'CRM'
+    sys_version = ''
+    timeout = 30
+    wbufsize = 65536
+    disable_nagle_algorithm = True
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        self.xu_ly('GET')
+
+    def do_POST(self):
+        self.xu_ly('POST')
+
+    # ---------- Trả lời ----------
+    def nen_duoc(self):
+        return 'gzip' in (self.headers.get('Accept-Encoding') or '')
+
+    def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
+        extra = list(extra)
+        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc():
+            data = gzip.compress(data, 1)
+            extra.append(('Content-Encoding', 'gzip'))
+        self.send_response(code)
+        for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY'),
+                     ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
+                     ('Content-Security-Policy', CSP), *self.phien_moi, *extra]:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def loi(self, code, msg, dong=True):
+        if dong:
+            self.close_connection = True
+        self.tra(code, json.dumps({'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')] if dong else [])
+
+    def sang(self, noi):
+        self.tra(302, b'', 'text/plain; charset=utf-8', [('Location', noi)])
+
+    def trang_bao(self, code, tieu, mo, nut=('/', 'Về trang chính'), tu_lai=0):
+        self.tra(code, tep.trang_bao(tieu, mo, nut, tu_lai), 'text/html; charset=utf-8')
+
+    # ---------- Phiên ----------
+    def qua_web(self):
+        return PROXY and self.client_address[0] in tai_khoan.MAY_NAY and 'X-Forwarded-For' in self.headers
+
+    def ip(self):
+        """Địa chỉ thật của người dùng. Lấy mục cuối vì chỉ mục đó do máy chủ web ghi, phần trước người dùng tự bịa được."""
+        return (self.headers.get_all('X-Forwarded-For')[-1].rsplit(',', 1)[-1].strip()[:45] or '?') if self.qua_web() else self.client_address[0]
+
+    def cookie(self, tk):
+        return ('Set-Cookie', f'{COOKIE}={tk}; Path=/; HttpOnly; SameSite=Strict; Max-Age={tai_khoan.GIU_DANG_NHAP * 3600 if tk else 0}' + ('; Secure' if self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https' else ''))
+
+    def nguoi(self):
+        """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
+        self.tk = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p).get(COOKIE, '')
+        u, gia_han = tai_khoan.theo_phien(self.tk)
+        if gia_han:
+            self.phien_moi = [self.cookie(self.tk)]
+        return u
+
+    # ---------- Phân đường ----------
+    def xu_ly(self, method):
+        self.phien_moi = []
+        try:
+            n = self.headers.get('Content-Length') or '0'
+            if self.headers.get('Transfer-Encoding') or not n.isdecimal() or len(n) > 12 or (method == 'GET' and n != '0') or len(self.headers.get_all('Content-Length') or ()) > 1:
+                return self.loi(400, 'Yêu cầu không hợp lệ')
+            tho, _, q = self.path.partition('?')
+            try:
+                d = duong_sach(tho)
+            except UnicodeDecodeError:
+                d = None
+            if d is None or not q.isascii() or not q.isprintable():
+                return self.loi(400, 'Đường dẫn không hợp lệ')
+            if d.startswith('/tt/api/'):
+                return self.api(method, d, q, int(n))
+            if method == 'GET' and d == '/':
+                return self.trang_chu(q)
+            if method == 'GET' and d in ('/admin', '/admin/'):
+                return self.quan_tri(d)
+            if method == 'GET' and d.startswith('/tt/logo/'):
+                return self.logo(d[9:])
+            if method == 'GET' and d == '/tt/anh':
+                return self.anh(dict(parse_qsl(q)))
+            if method == 'GET' and (d.startswith('/tt/') or d == '/favicon.ico'):
+                return self.tinh(d, q)
+            self.chuyen(method, tho, d, q, int(n))
+        except Loi as e:
+            self.loi(e.code, e.msg)
+        except (ConnectionError, TimeoutError):
+            self.close_connection = True
+        except (ValueError, RecursionError):
+            self.ghi_loi()
+            self.loi(400, 'Dữ liệu gửi lên chưa đúng')
+        except sqlite3.OperationalError:
+            self.ghi_loi()
+            self.loi(500, 'Không ghi được dữ liệu. Kiểm tra ổ đĩa máy chủ còn chỗ trống không, thao tác chưa được lưu')
+        except Exception:
+            self.ghi_loi()
+            self.loi(500, 'Phần mềm gặp lỗi, thao tác chưa được lưu')
+
+    def ghi_loi(self):
+        logging.exception('%s %s', self.command, self.path.partition('?')[0][:200])
+
+    def trang_chu(self, q):
+        u = self.nguoi()
+        if u and not q and u['vai_he_thong'] == 'thanh_vien':
+            ds = tai_khoan.du_an_cua(u['id'])
+            if len(ds) == 1:
+                return self.sang(f"/{ds[0]['ma']}/")
+        self.tra(200, tep.trang(), 'text/html; charset=utf-8')
+
+    def quan_tri(self, d):
+        """Khu quản trị: cùng khung với trang chính, trình duyệt nhìn đường dẫn để chọn menu. Nhân viên thường bị chặn ngay ở đây; dữ liệu vẫn do từng API tự kiểm vai."""
+        u = self.nguoi()
+        if u and u['vai_he_thong'] == 'thanh_vien':
+            return self.trang_bao(403, 'Khu này dành cho quản trị', 'Tài khoản của bạn không có quyền quản trị.', ('/', 'Về trang làm việc'))
+        if d != '/admin':
+            return self.sang('/admin')
+        self.tra(200, tep.trang(), 'text/html; charset=utf-8')
+
+    def tinh(self, d, q):
+        f = tep.lay(d)
+        if not f:
+            return self.loi(404, 'Không tìm thấy', dong=False)
+        giu = 'public, max-age=31536000, immutable' if q == 'v=' + f.the else 'no-cache'
+        the = f'"{f.the}"'
+        if self.headers.get('If-None-Match') == the:
+            self.send_response(304)
+            self.send_header('ETag', the)
+            self.send_header('Cache-Control', giu)
+            return self.end_headers()
+        nen_ = f.nen and self.nen_duoc()
+        self.tra(200, f.nen if nen_ else f.data, f.mime, [('ETag', the), ('Vary', 'Accept-Encoding'), *([('Content-Encoding', 'gzip')] if nen_ else [])], giu)
+
+    def logo(self, ma):
+        u = self.nguoi()
+        if not u:
+            return self.loi(401, 'Hãy đăng nhập lại')
+        tep_ = du_an.logo(ma) if re.fullmatch(r'[a-z][a-z0-9-]{1,30}', ma) and (u['vai_he_thong'] in ('chu', 'nhan_su') or tai_khoan.la_thanh_vien(u['id'], ma)) else None
+        if not tep_:
+            return self.loi(404, 'Không có logo', dong=False)
+        with open(tep_, 'rb') as f:
+            self.tra(200, f.read(), tep.MIME[os.path.splitext(tep_)[1].lower()], cache='private, max-age=300')
+
+    def anh(self, q):
+        if not self.nguoi():
+            return self.loi(401, 'Hãy đăng nhập lại')
+        data, mime = anh.doc(q.get('ma'), q.get('nho') == '1')
+        self.tra(200, data, mime, cache='private, max-age=31536000, immutable')
+
+    # ---------- API của Trung tâm ----------
+    def doc_than(self, n, tran, u_can):
+        """Gói nhỏ đọc hết trước khi từ chối, để Windows không cắt ngang câu báo lỗi."""
+        data = self.rfile.read(n) if n <= 10_000 else None
+        if self.headers.get('X-CRM') != '1':
+            raise Loi('Yêu cầu không hợp lệ', 403)
+        if u_can:
+            u_can()
+        if n > tran:
+            raise Loi('Tệp quá lớn (tối đa 12 MB)' if tran == LON_NHAT else 'Nội dung gửi lên quá dài', 413)
+        return self.rfile.read(n) if data is None else data
+
+    def api(self, method, d, q, n):
+        r = ROUTES.get((method, d))
+        u = self.nguoi()
+
+        def duoc():
+            if not r:
+                raise Loi('Không có chức năng này', 404)
+            if not u and not r[3]:
+                raise Loi('Hãy đăng nhập lại', 401)
+            if r[1] and u['vai_he_thong'] != 'chu' and u['vai_he_thong'] not in r[1]:
+                raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
+        body, data = {}, b''
+        if method == 'POST':
+            data = self.doc_than(n, LON_NHAT if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
+            if not r[2]:
+                body = json.loads(data or b'{}')
+                if not isinstance(body, dict):
+                    raise Loi('Dữ liệu gửi lên chưa đúng')
+        else:
+            duoc()
+        x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
+        kq = r[0](x)
+        if x.cookie is not None:
+            self.phien_moi = [self.cookie(x.cookie)]
+        if isinstance(kq, Tep):
+            kieu = 'inline' if kq.xem else 'attachment'
+            return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))])
+        self.tra(200, json.dumps(kq if kq is not None else {'ok': True}, ensure_ascii=False, separators=(',', ':')).encode())
+
+    # ---------- Chuyển tiếp sang dự án ----------
+    def chuyen(self, method, tho, d, q, n):
+        ma, _, sau = d[1:].partition('/')
+        sau = '/' + sau
+        la_trang = method == 'GET' and sau == '/'
+        if not tho.startswith('/' + ma) or not re.fullmatch(r'[a-z][a-z0-9-]{1,30}', ma) or ma in du_an.CAM:
+            return self.trang_bao(404, 'Không tìm thấy trang', 'Đường dẫn này không có trong CRM.') if method == 'GET' else self.loi(404, 'Không có')
+        if sau.lower().startswith('/noi-bo'):
+            return self.loi(404, 'Không có')
+        u = self.nguoi()
+
+        def duoc():
+            if not u:
+                raise Loi('Hãy đăng nhập lại', 401)
+            tv = tai_khoan.vao_du_an(u, ma)
+            if not tv:
+                raise Loi('Bạn chưa được cấp vào dự án này', 403)
+            return tv
+        if la_trang and not u:
+            return self.sang(f'/?ve=/{ma}/')
+        if d == '/' + ma:  # thiếu gạch cuối thì tệp tĩnh sẽ gọi sai chỗ
+            return self.sang(f'/{ma}/' + ('?' + q if q else ''))
+        try:
+            than = self.doc_than(n, LON_NHAT, duoc) if method == 'POST' else None
+            tv = duoc()
+        except Loi as e:
+            if la_trang and e.code == 403:
+                chu = u['vai_he_thong'] == 'chu'
+                return self.trang_bao(403, 'Bạn chưa vào được dự án này', 'Tài khoản của bạn chưa có hồ sơ trong dự án. Mở Tài khoản để thêm chính mình vào.' if chu else
+                                      'Nhờ quản trị nhân sự cấp quyền, rồi mở lại trang.', (f"/admin#nhan-su?id={u['id']}", 'Mở Tài khoản') if chu else ('/?toi=chon', 'Về trang chính'))
+            raise
+        m = du_an.dang_chay(ma)
+        if not m:
+            return self.dang_tat(ma, la_trang)
+        duong = tho[len(ma) + 1:] + ('?' + q if q else '')
+        td = [('Host', '127.0.0.1')]
+        for k in CHO_QUA:
+            v = self.headers.get(k)
+            if v and v.isprintable():
+                td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']))))
+        with m.dem:
+            m.dang += 1
+        c = None
+        try:
+            try:
+                c, r = du_an.gui(m, method, duong, td, than, cho=120)
+            except TimeoutError:
+                return self.loi(504, 'Dự án trả lời quá lâu, thử lại sau')
+            except (OSError, http.client.HTTPException):
+                return self.dang_tat(ma, la_trang, method == 'POST')
+            self.tra_tiep(m, c, r)
+        finally:
+            with m.dem:
+                m.dang -= 1
+
+    def tra_tiep(self, m, c, r):
+        dai = r.length
+        dau = None
+        try:
+            if dai is None or dai <= 65536:  # đọc trọn trước: dự án chết giữa chừng thì còn báo lỗi được
+                dau = r.read()
+        except (OSError, http.client.HTTPException):
+            c.close()
+            return self.loi(502, 'Dự án vừa ngắt kết nối, thử lại sau ít giây')
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            if k.lower() not in KHONG_TRA and not k.lower().startswith('x-hp-'):
+                self.send_header(k, v)
+        for k, v in self.phien_moi:
+            self.send_header(k, v)
+        if r.status not in (204, 304):
+            self.send_header('Content-Length', str(len(dau) if dau is not None else dai))
+        self.end_headers()
+        if dau is not None:
+            self.wfile.write(dau)
+            return du_an.tra(m, c, r)
+        try:
+            while dai > 0:
+                khuc = r.read(min(dai, 262144))
+                if not khuc:
+                    raise ConnectionError
+                self.wfile.write(khuc)
+                dai -= len(khuc)
+        except (OSError, http.client.HTTPException):
+            c.close()
+            self.close_connection = True
+            return
+        du_an.tra(m, c, r)
+
+    def dang_tat(self, ma, la_trang, da_gui=False):
+        tt = next((x for x in du_an.danh_sach() if x['ma'] == ma), {})
+        mo = tt.get('trang_thai') in ('dang_mo', 'loi', 'chay')
+        if la_trang:
+            return self.trang_bao(503, f"{tt.get('ten', ma)} {'đang mở' if mo else 'đang tắt'}", 'Trang sẽ tự tải lại sau ít giây.' if mo else 'Nhờ Chủ hệ thống bật lại dự án.',
+                                  ('/?toi=chon', 'Về trang chính'), 3 if mo else 0)
+        self.loi(503, 'Dự án vừa ngắt kết nối. Kiểm tra lại xem thao tác đã được lưu chưa' if da_gui else
+                 'Dự án đang mở lại, thử lại sau ít giây' if mo else 'Dự án đang tắt')
+
+
+class S(ThreadingHTTPServer):
+    allow_reuse_address = os.name != 'nt'
+    request_queue_size = 256
+    daemon_threads = True
+
+    def server_bind(self):  # Windows: không cho mở trùng hai máy chủ trên một cổng
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        if self.allow_reuse_address:  # Linux: vừa tắt xong mở lại được ngay, không phải đợi cổng nguội
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.socket.bind(self.server_address)  # bỏ bước tra tên máy của HTTPServer, có máy mất vài giây
+        self.server_address = self.socket.getsockname()
+        self.server_name, self.server_port = self.server_address[:2]
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            logging.exception('Kết nối từ %s', client_address[0])
+
+
+def ip_mang():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(('10.255.255.255', 1))  # không gửi gì, chỉ hỏi máy dùng địa chỉ nào
+            return s.getsockname()[0]
+        except OSError:
+            return None
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
+    try:
+        sv = S((HOST, PORT), H)
+    except OSError:
+        print(f'Cổng {PORT} đang được dùng. Có thể CRM đã mở sẵn: http://localhost:{PORT}')
+        return 3
+    os.makedirs(os.path.dirname(nen.DB_PATH), exist_ok=True)
+    logging.basicConfig(level=logging.WARNING, format='%(asctime)s %(message)s', handlers=[
+        logging.StreamHandler(), logging.handlers.RotatingFileHandler(
+            os.path.join(os.path.dirname(nen.DB_PATH), 'loi.log'), maxBytes=1_000_000, backupCount=3, encoding='utf-8')])
+    try:
+        nen.khoi_tao()
+        for m in THEM:
+            if hasattr(m, 'khoi_tao'):
+                m.khoi_tao()
+    except SystemExit as e:
+        print(e)
+        return 3
+    du_an.mo_het()
+    gom.chay()
+    print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
+    if HOST == '0.0.0.0' and ip_mang():
+        print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')
+    print('Dự án: ' + (', '.join(x['ten'] for x in du_an.danh_sach() if x['bat']) or 'chưa có'))
+    print('Đóng cửa sổ này là tắt phần mềm.')
+
+    def dung(*_):
+        raise KeyboardInterrupt
+    for s in ('SIGTERM', 'SIGBREAK'):
+        if hasattr(signal, s):
+            signal.signal(getattr(signal, s), dung)
+    # Chạy ở luồng phụ để luồng chính nhận được lệnh tắt ngay
+    threading.Thread(target=sv.serve_forever, daemon=True).start()
+    try:
+        while True:
+            time.sleep(.5)
+    except KeyboardInterrupt:
+        pass
+    print('Đang tắt các dự án...')
+    sv.shutdown()
+    du_an.tat_het()
+    return 0

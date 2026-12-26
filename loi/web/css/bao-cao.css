@@ -1,0 +1,17 @@
+/* Khung đầu trang của màn Báo cáo: kỳ xem, nhân viên, tab mục con */
+.bc-dau-trang { margin-bottom: 12px; } .bc-dau-trang > :first-child { display: flex; align-items: baseline; gap: 4px 14px; flex-wrap: wrap; } .bc-luu-y { margin-bottom: 12px; }
+.trang-bao-cao .thanh-ky select { width: auto; max-width: 210px; margin-left: auto; }
+.bc-rong { align-items: center; margin-bottom: 14px; } .bc-rong .icon { margin: 0; } .bc-rong span { flex: 1; min-width: 0; }
+
+/* Chú thích khi chạm vào ô của bảng nhiệt */
+.trang-bao-cao { position: relative; } .trang-bao-cao .bc-chu-thich { width: max-content; max-width: 260px; white-space: normal; } .nhiet td.bc-dang { outline: 2px solid var(--chinh); outline-offset: -1px; }
+
+@media (max-width: 860px) {
+  .bc-dau-trang { margin-bottom: 4px; } .bc-dau-trang p { font-size: 13px; }
+  .trang-bao-cao > .tab.gach { max-width: none; }
+  .bc-than summary { padding-block: 10px; }
+  /* Tên dài thì ô chú thích của biểu đồ xuống dòng, không lòi khỏi màn */
+  .bc-than .bd-tip { width: max-content; max-width: min(260px, 100%); white-space: normal; } .bc-than .bd-tip div b { white-space: nowrap; }
+}
+/* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
+@media (max-width: 860px) { .trang-bao-cao .thanh-ky { flex-wrap: wrap; overflow: visible; gap: 8px 12px; margin-inline: 0; padding-inline: 0; } .trang-bao-cao .thanh-ky > .tab { flex: 0 1 auto; max-width: 100%; overflow-x: auto; } }

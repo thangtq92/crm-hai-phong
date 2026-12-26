@@ -1,0 +1,20 @@
+/* Màn Kết nối (Pancake POS) */
+.ket-noi-cai { max-width: 720px; display: grid; gap: 14px; } .ket-noi-cai .khoi { margin: 0; }
+.ket-noi-huong { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 6px; }
+.ket-noi-hang { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; } .ket-noi-hang > .o { flex: 1 1 220px; } .ket-noi-hang > .nut { min-height: 40px; }
+.ket-noi-khoa { display: flex; align-items: center; gap: 10px; } .ket-noi-khoa > .nut:first-of-type { margin-left: auto; }
+.ket-noi-xem { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--vien); display: grid; gap: 14px; }
+.ket-noi-xem h3 { font-size: 15px; margin-bottom: 6px; } .ket-noi-xem > .nut { justify-self: start; }
+.ket-noi-tt { display: flex; flex-wrap: wrap; gap: 8px 16px; } .ket-noi-tt > span { display: inline-flex; align-items: center; gap: 6px; }
+.ket-noi .nhac { margin-bottom: 14px; }
+.ket-noi-phan { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 14px; font-size: 14px; } .ket-noi-phan > span { display: inline-flex; align-items: center; gap: 6px; } .ket-noi-phan svg { width: 16px; height: 16px; } .ket-noi-phan .loi { color: var(--do); }
+.ket-noi .bang select { width: auto; min-width: 220px; max-width: 100%; }
+.ket-noi .o-so b { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) {
+  .ket-noi .bang select { width: 100%; } .ket-noi-hang > .nut { width: 100%; min-height: 44px; } .ket-noi-xem > .nut { width: 100%; min-height: 44px; }
+}
+/* Hướng dẫn nối */
+.ket-noi-buoc { list-style: none; counter-reset: b; margin: 0 0 22px; padding: 0; display: grid; gap: 18px; }
+.ket-noi-buoc > li { counter-increment: b; position: relative; padding-left: 44px; } .ket-noi-buoc > li::before { content: counter(b); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-content: center; background: var(--chinh); color: #fff; font-weight: 700; }
+.ket-noi-buoc h3 { margin: 0 0 4px; font-size: 16px; line-height: 30px; } .ket-noi-buoc p { margin: 0 0 6px; }
+.ket-noi-loi { margin: 8px 0 0; display: grid; } .ket-noi-loi > div { padding: 10px 0; border-top: 1px solid var(--vien); } .ket-noi-loi dt { font-weight: 600; } .ket-noi-loi dd { margin: 2px 0 0; }

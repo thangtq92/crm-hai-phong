@@ -1,0 +1,237 @@
+'use strict';
+/* Phân tích Ads: một bộ lọc cho mọi số trên màn, theo tab "Phân tích Ads MSmile" của Google Sheet. Dùng App.ads của kinh-doanh.js.
+   Lọc thì chỉ thay phần số tại chỗ: không vẽ lại cả màn, không nhảy lên đầu trang */
+(() => {
+  const { co, roas, tien: gon, chuaCo } = App.ads, { truc, tienGon } = App.bieuDo;
+  const CAP = [['camp', 'Chiến dịch'], ['nhom', 'Nhóm quảng cáo'], ['ma', 'Mã hàng'], ['page', 'Page'], ['tk', 'Tài khoản'], ['ngay', 'Theo ngày']];
+  const TT = [['bat', 'Đang bật'], ['tat', 'Đã tắt']], TUOI = [['1', 'Chạy 1 ngày'], ['2-3', 'Chạy 2 đến 3 ngày'], ['4-7', 'Chạy 4 đến 7 ngày'], ['8', 'Chạy từ 8 ngày']];
+  const XEP = [['chi', 'Chi nhiều trước'], ['roas', 'ROAS cao trước'], ['roas_thap', 'ROAS thấp trước'], ['don', 'Nhiều đơn trước'], ['hoa_hong', 'Hoa hồng cao trước']];
+  const DG = { tot: ['Tốt', 'tot', 'Có thể tăng ngân sách'], dat: ['Đạt', 'dang', 'Giữ nguyên'], yeu: ['Yếu', 'xau', 'Xem lại, giảm hoặc tắt'], it: ['Chi còn ít', '', 'Chưa đủ chi để kết luận'] };
+  const LOAI = [['', 'Tất cả', () => true], ['phi', 'Không ra đơn', r => r.chi > 0 && !r.don], ['yeu', 'Yếu', r => r.danh_gia === 'yeu' && r.don], ['dat', 'Đạt', r => r.danh_gia === 'dat'], ['tot', 'Tốt', r => r.danh_gia === 'tot']];
+  const LOC = ['ma', 'tk', 'page', 'tt', 'tuoi', 'tim'], CHON = { ma: ['Mã hàng', 'Mọi mã hàng', 'mã', 'the'], tk: ['Tài khoản', 'Mọi tài khoản', 'tài khoản', 'vi'], page: ['Page', 'Mọi Page', 'Page', 'co'] };
+  const HINH = {
+    lua: 'M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 0-6 1-9.500', the: 'M4 12V4h8l8 8-8 8zM8.500 8.500v.1', vi: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7a2 2 0 0 1 2-3h10v3M16 13.500v.1', co: 'M6 21V4h11l-2 4 2 4H6',
+    pt: 'M6 18L18 6M8 9.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16 18.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4', cup: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.500 5 4 5M16 6h4c0 3-1.500 5-4 5M12 14v4M8 20h8', tang: 'M4 17l6-6 4 4 6-8M15 7h5v5', giam: 'M4 7l6 6 4-4 6 8M15 17h5v-5',
+    mat: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12M12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5', bam: 'M9 9l11 4-5 2-2 5zM5 5l2 2M9 3v2.500M3 9h2.500', chong: 'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4', qua: 'M4 10h16v10H4zM3 6h18v4H3zM12 6v14M12 6c-4 0-5-4-2-4 2 0 2 4 2 4s0-4 2-4c3 0 2 4-2 4',
+    sao: 'M12 4l2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800L7 19l1.100-5.500L4 9.700 9.600 9z',
+  };
+  const hinh = t => HINH[t] ? new An(`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[t]}"/></svg>`) : icon(t);
+  const o1 = (t, mau) => html`<i class="pt-i ${mau}">${hinh(t)}</i>`;
+  const tieu = (t, mau, ten, phu = '', them = '') => html`<div class="pt-tieu">${o1(t, mau)}<div><h2>${ten}</h2>${phu ? html`<p>${phu}</p>` : ''}</div>${them}</div>`;
+  const t0 = n => co(n) ? fmt.tien(n) : '–', s0 = n => co(n) ? fmt.so(n) : '–';
+  const ptr = n => co(n) ? (n * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%' : '–';
+  const khongDon = r => r.chi > 0 && !r.don;
+  const danhGia = r => khongDon(r) ? html`<span class="tt xau" title="Có chi mà chưa ra đơn">Không ra đơn</span>` : DG[r.danh_gia] ? html`<span class="tt ${DG[r.danh_gia][1]}" title="${DG[r.danh_gia][2]}">${DG[r.danh_gia][0]}</span>` : '–';
+  const mauHH = n => !co(n) ? '' : n < 0 ? 'kd-xau' : 'kd-tot', mauR = k => k === 'tot' ? 'kd-tot' : k === 'yeu' ? 'kd-xau' : '';
+  const thanhPt = (n, mau) => html`<span class="pt-thanh ${mau}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, (n || 0) * 100)).toFixed(1)}%"></i></span>`;
+
+  /* ---------- Lãng phí và lũy kế ---------- */
+  const veHero = (d, m) => {
+    const p = d.lang_phi, dinh = p.ds[0]?.chi || 1;
+    return html`<div class="pt-hero"><section class="khoi pt-phi">${tieu('lua', 'do', 'Tiền lãng phí', 'Chi quảng cáo mà không ra đơn')}
+      <div class="pt-phi-so"><div><span>Khoảng đang xem</span><b class="so">${t0(p.chi)}</b><small>${p.camp ? `${s0(p.camp)} camp, bằng ${ptr(p.pt)} chi phí ads` : 'Camp nào cũng ra đơn'}</small></div>
+        ${m ? html`<div title="Cộng tiền chi của từng camp ở những ngày camp đó không ra đơn nào"><span>Lũy kế ${m.ten.toLowerCase()}</span><b class="so">${t0(m.phi)}</b><small>Bằng ${ptr(m.phi_pt)} chi phí lũy kế</small></div>` : ''}</div>
+      ${m ? html`${thanhPt(m.phi_pt, 'do')}<p class="pt-chac">${m.camp_chac ? html`Trong đó <b class="so">${t0(m.phi_chac)}</b> là của ${s0(m.camp_chac)} camp chưa ra đơn nào từ ${fmt.ngayNgan(m.tu)}.` : `Từ ${fmt.ngayNgan(m.tu)} camp nào cũng đã có đơn.`}</p>` : ''}
+      ${p.ds.length ? html`<h3>Camp tốn nhất mà không ra đơn</h3><ul class="pt-ds-phi">${p.ds.slice(0, 4).map(x => html`<li><div><span title="${x.ten}">${x.ten}</span><small>${[x.tk, x.bat == null ? '' : x.bat ? 'Đang bật' : 'Đã tắt', x.tin_nhan ? `${s0(x.tin_nhan)} tin nhắn` : 'Không có tin nhắn'].filter(Boolean).join(', ')}</small></div><b class="so">${t0(x.chi)}</b>${thanhPt(x.chi / dinh, 'do')}</li>`)}</ul>
+        <button type="button" class="nut pt-xem-phi" data-xem-phi>${hinh('tim')}Xem ${s0(p.camp)} camp không ra đơn</button>` : html`<p class="kd-on">${icon('xong')}Khoảng này không có camp nào chi mà không ra đơn.</p>`}
+      ${p.thieu_id ? html`<p class="mo nho-chu">Trước 09/12/2026 đơn chưa ghi đủ ID quảng cáo nên lãng phí của những ngày đó cao hơn thật.</p>` : ''}</section>
+      ${m ? html`<section class="khoi pt-luy"><div class="pt-luy-tren">${tieu('chong', 'nen-dam', 'Lũy kế', `${ky.chu(m.tu, m.den)}, theo bộ lọc đang chọn`, d.luy.length > 1 ? html`<div class="tab" role="group" aria-label="Cộng dồn từ">${d.luy.map(x => html`<button type="button" data-luy="${x.ma}" aria-pressed="${String(x === m)}">${x.ten}</button>`)}</div>` : '')}
+        <dl>${[['tien', 'Doanh số thực', t0(m.dt), `${s0(m.don)} đơn từ ads. Cả đơn tự nhiên ${gon(m.dt_tong)}`, 'Đơn đã chốt có ID quảng cáo', ''], ['loa', 'Chi phí ads', t0(m.chi), `ROAS thật ${roas(m.roas)}`, 'Quảng cáo tin nhắn, chưa gồm Shopee', ''],
+          ['pt', 'Tỷ lệ ads', ptr(m.ty_le), co(m.ty_le) && m.ty_le > .42 ? 'Đang vượt mức 42%' : 'Dưới 42% là có hoa hồng', 'Chi phí ads ÷ (doanh số ÷ 1,08 × 82%)', m.ty_le > .42 ? 'am' : ''], ['qua', 'Hoa hồng', t0(m.hoa_hong), m.hoa_hong < 0 ? 'Đang âm' : 'Theo cách tính của Sheet', 'Doanh số ÷ 1,01 × 82% × (42% − tỷ lệ ads)', m.hoa_hong < 0 ? 'am' : 'duong']]
+          .map(([i, ten, so, phu, giai, mau]) => html`<div title="${giai}"><dt>${hinh(i === 'loa' ? 'vi' : i)}${ten}</dt><dd class="so ${mau}">${so}</dd><small>${phu}</small></div>`)}</dl></div>
+        <div class="pt-bd-dau"><h3>Chi phí ads mỗi ngày</h3><p class="chu-giai"><span><i class="mau" style="background:var(--m1)"></i>Ngày camp có đơn</span><span><i class="mau pt-mau-phi"></i>Ngày camp không ra đơn</span></p></div><div class="pt-bd"></div>
+        ${m.thieu_id ? html`<p class="mo nho-chu">Những ngày này đơn chưa ghi đủ ID quảng cáo, doanh số thấp hơn và lãng phí cao hơn thật.</p>` : ''}
+        <details class="bc-so"><summary>Xem bảng số</summary><div class="bc-cuon"><table class="bc-bang"><thead><tr><th>Ngày</th>${['Chi phí', 'Lãng phí', 'Doanh số', 'Lũy kế chi', 'Lũy kế lãng phí', 'Lũy kế doanh số', 'Tỷ lệ ads', 'Hoa hồng'].map(x => html`<th class="phai-chu">${x}</th>`)}</tr></thead><tbody>${[...m.ngay].reverse().map(x => html`<tr><td class="so">${fmt.ngay(x.ngay)}</td>${[x.chi, x.phi, x.dt, x.luy.chi, x.luy.phi, x.luy.dt].map(v => html`<td class="phai-chu so">${t0(v)}</td>`)}<td class="phai-chu so">${ptr(x.luy.ty_le)}</td><td class="phai-chu so ${mauHH(x.luy.hoa_hong)}">${t0(x.luy.hoa_hong)}</td></tr>`)}</tbody></table></div></details></section>` : ''}</div>`;
+  };
+  /* Cột chồng: dưới là chi có đơn, trên là chi không ra đơn. Rê chuột, chạm hoặc phím mũi tên để xem từng ngày kèm số lũy kế */
+  function bieuDo(host, m, ngayDu) {
+    const ds = m.ngay, n = ds.length, trai = 50, phai = 16, tren = 8, vs = truc(Math.max(1, ...ds.map(x => x.chi))), dinh = vs.at(-1); let cao = 170, day = 148; const y = v => day - v / dinh * (day - tren);
+    let bang = 1, cu = 0, dang = n - 1;
+    ve(host, html`<div class="pt-svg" tabindex="0" role="group" aria-label="Chi phí ads mỗi ngày. Dùng phím mũi tên trái, phải để xem từng ngày"></div><div class="bd-tip" role="status" hidden></div>`);
+    const [khung, tip] = host.children;
+    const hop = (l, w, duoi, cao1, r) => { if (cao1 <= 0) return ''; r = Math.min(r, w / 2, cao1); return `M${l} ${duoi}V${duoi - cao1 + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${duoi}z`; };
+    const dung = rong => {
+      bang = (rong - trai - phai) / n; const w = Math.max(2, Math.min(26, bang * .64)), cach = Math.max(1, Math.ceil(44 / bang));
+      ve(khung, html`<svg width="${rong}" height="${cao}" aria-hidden="true"><rect class="pt-dang" y="${tren}" width="${bang}" height="${day - tren}" hidden/>${vs.filter((_, i) => i % 2 === 0 || vs.length < 5).map(v => html`<line class="ke" x1="${trai}" x2="${rong - phai}" y1="${y(v)}" y2="${y(v)}"/><text x="${trai - 8}" y="${y(v) + 4}" text-anchor="end">${tienGon(v, dinh)}</text>`)}
+        ${ds.map((x, i) => { const l = trai + bang * i + (bang - w) / 2, tot = day - y(x.chi - x.phi), xau = day - y(x.phi), ho = tot > 0 && xau > 3 ? 2 : 0; return html`<g class="${x.ngay > ngayDu ? 'pt-chua' : ''}"><path class="pt-co" d="${hop(l, w, day, tot, xau > 0 ? 0 : 4)}"/><path class="pt-phi1" d="${hop(l, w, day - tot - ho, xau - ho, 4)}"/></g>`; })}
+        ${ds.map((x, i) => (n - 1 - i) % cach === 0 ? html`<text x="${trai + bang * (i + .5)}" y="${cao - 4}" text-anchor="middle">${fmt.ngayNgan(x.ngay)}</text>` : '')}</svg>`);
+    };
+    const an = () => { tip.hidden = true; $('.pt-dang', khung)?.setAttribute('hidden', ''); };
+    const hien = i => {
+      dang = Math.max(0, Math.min(n - 1, i)); const x = ds[dang], nen = $('.pt-dang', khung); if (!nen) return;
+      nen.removeAttribute('hidden'); nen.setAttribute('x', trai + bang * dang);
+      ve(tip, html`<b>${fmt.ngay(x.ngay)}${x.ngay > ngayDu ? ', chưa đủ số' : ''}</b>${[['Chi phí', t0(x.chi)], ['Không ra đơn', t0(x.phi)], ['Doanh số', t0(x.dt)]].map(([a, b]) => html`<div>${a}<b class="so">${b}</b></div>`)}<b class="pt-tip-luy">Lũy kế tới ngày này</b>${[['Lãng phí', t0(x.luy.phi)], ['Doanh số', t0(x.luy.dt)], ['Tỷ lệ ads', ptr(x.luy.ty_le)], ['Hoa hồng', t0(x.luy.hoa_hong)]].map(([a, b]) => html`<div>${a}<b class="so">${b}</b></div>`)}`);
+      tip.hidden = false; const g = trai + bang * (dang + .5), w = tip.offsetWidth, l = g + bang / 2 + 8; tip.style.left = Math.max(0, l + w <= host.clientWidth ? l : g - bang / 2 - 8 - w) + 'px';
+    };
+    khung.addEventListener('pointermove', e => hien(Math.floor((e.clientX - khung.getBoundingClientRect().left - trai) / bang)));
+    khung.addEventListener('pointerdown', e => hien(Math.floor((e.clientX - khung.getBoundingClientRect().left - trai) / bang)));
+    khung.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') an(); }); khung.addEventListener('blur', an);
+    khung.addEventListener('focus', () => { if (khung.matches(':focus-visible')) hien(dang); });
+    khung.addEventListener('keydown', e => { const i = { ArrowLeft: dang - 1, ArrowRight: dang + 1, Home: 0, End: n - 1 }[e.key]; if (i != null) { e.preventDefault(); hien(i); } });
+    const theo = new ResizeObserver(() => { const r = Math.floor(host.clientWidth), c = Math.max(170, Math.floor(host.clientHeight)); if (r > 120 && (r !== cu || c !== cao)) { cu = r; cao = c; day = c - 22; an(); dung(r); } });
+    theo.observe(host); return () => theo.disconnect();
+  }
+
+  /* ---------- Số của khoảng đang xem ---------- */
+  const veSo = d => {
+    const t = d.tong, k = d.khac;
+    return html`<h2 class="pt-muc">Khoảng đang xem <small class="so">${ky.chu(d.tu, d.den)}</small></h2><div class="pt-so">${[
+      ['tien', 'xanh', 'Tổng doanh thu', t0(d.dt_tong), `Từ ads ${t0(t.dt)}`, 'Đơn đã chốt và tiền thu thêm khi đổi hàng'], ['vi', 'cam', 'Chi phí ads', t0(t.chi), `CPM ${t0(t.cpm)}`, 'Quảng cáo tin nhắn, chưa gồm Shopee'],
+      ['tang', 'tia', 'ROAS thật', html`<span class="${mauR(t.danh_gia)}">${roas(t.roas)}</span>`, `Facebook báo ${roas(t.roas_fb)}`, 'Doanh thu đơn có ID quảng cáo chia chi phí ads'], ['qua', 'la', 'Hoa hồng thực', html`<span class="${mauHH(t.hoa_hong)}">${t0(t.hoa_hong)}</span>`, 'Theo cách tính của Sheet', 'Doanh thu ads ÷ 1,01 × 82% × (42% − tỷ lệ ads)'],
+      ['don', 'ngoc', 'Đơn chốt', s0(d.don_tong), `Từ ads ${s0(t.don)}, Facebook báo ${s0(t.don_fb)}`, ''], ['dich', 'hong', 'Chi phí mỗi đơn', t0(t.chi_don), `Facebook báo ${t0(t.chi_don_fb)}`, 'Chi phí ads chia số đơn từ ads'],
+      ['pt', 'vang', 'Tỷ lệ ads thực', html`<span class="${t.ty_le > .42 ? 'kd-xau' : ''}">${ptr(t.ty_le)}</span>`, 'Dưới 42% là có hoa hồng', 'Chi phí ads ÷ (doanh thu ads ÷ 1,08 × 82%)'], ['the', 'xanh', 'Trung bình một đơn', t0(t.tb_don), `Facebook báo ${t0(t.tb_don_fb)}`, 'Doanh thu ads chia số đơn từ ads'],
+    ].map(([i, mau, ten, so, phu, giai]) => html`<div class="khoi" title="${giai}">${o1(i, mau)}<div><span>${ten}</span><b class="so">${so}</b><small>${phu}</small></div></div>`)}</div>
+    ${d.sai_id.don || d.camp_la ? html`<div class="nhac vang kd-nhac">${icon('canh')}<span>${[d.sai_id.don && `${s0(d.sai_id.don)} đơn (${t0(d.sai_id.dt)}) có ID quảng cáo nhưng không ra chiến dịch nào, nên chưa tính cho ads`, d.camp_la && `${s0(d.camp_la)} đơn thuộc chiến dịch không có trong bảng quảng cáo`].filter(Boolean).join('. ')}. Kiểm tra lại ID trên Sheet.</span></div>` : ''}
+    <p class="mo kd-ky">${k ? `Khách tự nhiên, Zalo (không có ID, không tính cho ads): ${s0(k.don)} đơn, ${t0(k.dt)}. ` : 'Đang lọc theo tài khoản hoặc chiến dịch nên không gồm khách tự nhiên. '}${d.doi ? `Thu thêm khi đổi hàng: ${t0(d.doi)}. ` : ''}Khách cũ đặt lại: ${s0(d.khach_cu)} đơn.</p>`;
+  };
+  const doiSoat = t => {
+    const lech = (a, b, f) => co(a) && co(b) ? f(a - b) : '–', dem1 = (a, b) => b ? html`<span class="pt-dem">${thanhPt(a / b, 'xanh')}${ptr(a / b)}</span>` : '–';
+    const hang = [['Đơn', t.don_fb, t.don, s0, dem1(t.don_fb, t.don)], ['Doanh thu', t.dt_fb, t.dt, t0, dem1(t.dt_fb, t.dt)], ['ROAS', t.roas_fb, t.roas, n => co(n) ? roas(n) : '–', ''], ['Chi mỗi đơn', t.chi_don_fb, t.chi_don, t0, ''], ['TB một đơn', t.tb_don_fb, t.tb_don, t0, '']];
+    return html`<section class="khoi">${tieu('bieudo', 'xanh', 'Facebook báo so với thực tế')}<div class="bc-cuon"><table class="bc-bang"><thead><tr><th>Chỉ số</th><th class="phai-chu">Facebook</th><th class="phai-chu">Thực tế</th><th class="phai-chu" title="Thực tế trừ Facebook">Lệch</th><th class="phai-chu" title="Facebook ghi nhận được bao nhiêu phần so với thực tế">Đếm được</th></tr></thead>
+      <tbody>${hang.map(([ten, a, b, f, p]) => html`<tr><td>${ten}</td><td class="phai-chu so">${f(a)}</td><td class="phai-chu so"><b>${f(b)}</b></td><td class="phai-chu so">${lech(b, a, f)}</td><td class="phai-chu so">${p}</td></tr>`)}</tbody></table></div></section>`;
+  };
+  const phieu = t => { const le = (a, b) => b ? ptr(a / b) : '–'; return html`<section class="khoi">${tieu('loc', 'tia', 'Từ hiển thị tới đơn')}<ol class="pt-phieu">${[['mat', 'Hiển thị', t.hien_thi, `CPM ${t0(t.cpm)}`], ['bam', 'Click link', t.click, `${le(t.click, t.hien_thi)} lượt hiển thị`], ['chat', 'Tin nhắn mới', t.tin_nhan, `${t0(t.chi_tin)} mỗi tin`], ['don', 'Đơn từ ads', t.don, `Tỷ lệ chốt ${ptr(t.chot)}`], ['hop', 'Sản phẩm bán ra', t.mon, t.don ? `${roas(t.mon / t.don)} món mỗi đơn` : '–']].map(([i, ten, so, phu]) => html`<li>${hinh(i)}<span>${ten}<small>${phu}</small></span><b class="so">${s0(so)}</b></li>`)}</ol></section>`; };
+  const nganSach = d => {
+    const n = d.ngan_sach, g = d.nguong;
+    return html`<section class="khoi">${tieu('vi', 'ngoc', 'Ngân sách camp đang bật', `Hiện tại, đã tiêu của ngày ${fmt.ngay(n.ngay)}`)}
+      ${co(n.tong) ? html`<p class="pt-ns"><b class="so">${t0(n.tieu)}</b><span class="so">trên ${t0(n.tong)}</span></p>${thanhPt(n.tieu / n.tong, 'ngoc')}<p class="pt-ns-duoi"><span>Đã tiêu ${ptr(n.tieu / n.tong)}</span><span>Còn <b class="so kd-tot">${t0(n.con)}</b></span></p><p class="mo nho-chu">${n.co < n.camp ? `${s0(n.camp - n.co)} trong ${s0(n.camp)} camp chưa có ngân sách nên chưa cộng.` : `${s0(n.camp)} camp đang bật.`} Không đổi theo khoảng ngày.</p>`
+        : html`<p class="mo">${n.camp ? `${s0(n.camp)} camp đang bật, chưa có số ngân sách. CRM lấy số này ở tab "Ngân sách Ads" trên Sheet.` : 'Không có camp nào đang bật.'}</p>`}
+      <div class="pt-nguong"><div><h3>Ngưỡng đánh giá</h3>${App.co('ms_camp') ? html`<button type="button" class="nut be phu" data-nguong>${icon('sua')}Sửa</button>` : ''}</div><span class="tt tot">Tốt: ROAS từ ${roas(g.tot)}</span><span class="tt dang">Đạt: từ ${roas(g.toi_thieu)}</span><span class="tt xau">Yếu: dưới ${roas(g.toi_thieu)}</span><small class="mo">Chỉ kết luận khi đã chi từ ${t0(g.chi)}</small></div></section>`;
+  };
+
+  /* Tên bấm được: lọc cả màn theo mã, Page, tài khoản đó */
+  const tenLoc = (c, ten) => ['ma', 'page', 'tk'].includes(c) && ten !== 'Chưa rõ' ? html`<button type="button" class="pt-ten" data-loc-theo="${c}" data-gt="${ten}" title="Lọc cả màn theo ${ten}">${ten}</button>` : html`<span class="pt-ten" title="${ten}">${ten}</span>`;
+  const nutSao = (c, r) => {
+    if (c === 'ngay' || r.ten === 'Chưa rõ') return '';
+    const [loai, ten] = c === 'nhom' ? ['camp', r.camp] : [c, r.ten];
+    return html`<button type="button" class="pt-sao" data-sao="${loai}" data-gt="${ten}" aria-pressed="${String(!!r.sao)}" aria-label="Theo dõi ${ten}" title="${r.sao ? 'Bỏ theo dõi' : 'Theo dõi, luôn nằm trên cùng'}">${hinh('sao')}</button>`;
+  };
+  const HCAP = { tk: 'vi', page: 'co', ma: 'the', camp: 'chong' };
+  const xepHang = (d, ds, tot) => html`<section class="khoi pt-hang ${tot ? 'tot' : 'yeu'}">${tot ? tieu('cup', 'la', 'ROAS cao nhất', `Chỉ xét dòng đã chi từ ${t0(d.nguong.chi)}`) : tieu('giam', 'do', 'ROAS thấp nhất', 'Nên xem lại trước khi chi tiếp')}
+    <ul>${ds.map(x => html`<li>${hinh(HCAP[x.cap])}<div><small>${x.nhan}</small>${x.dong ? tenLoc(x.cap, x.dong.ten) : html`<span class="mo">${tot ? 'Chưa có dòng nào chi đủ' : 'Chưa đủ dòng để so'}</span>`}</div>${x.dong ? html`<span class="pt-hh so"><b class="${mauHH(x.dong.hoa_hong)}">${t0(x.dong.hoa_hong)}</b><small>Chi ${t0(x.dong.chi)}, ${s0(x.dong.don)} đơn</small></span><b class="pt-r so ${x.dong.danh_gia}" title="ROAS thật">${roas(x.dong.roas)}</b>` : ''}</li>`)}</ul></section>`;
+
+  /* ---------- Bảng chi tiết ---------- */
+  const bang = (d, ds, st) => {
+    const camp = ['camp', 'nhom'].includes(d.cap), moi = soDong(); st.trang = Math.max(1, Math.min(st.trang, Math.ceil(ds.length / moi)));
+    const cot = [
+      ...(camp ? [['Trạng thái', r => r.bat == null ? '–' : html`<span class="tt ${r.bat ? 'tot' : ''}">${r.bat ? 'Đang bật' : 'Đã tắt'}</span><small>Chạy ${s0(r.tuoi)} ngày</small>`, 0]] : []),
+      ['Chi phí', r => html`<b class="${khongDon(r) ? 'kd-xau' : ''}">${t0(r.chi)}</b>${camp && co(r.ngan_sach) ? html`<small>Ngân sách ${t0(r.ngan_sach)}</small>` : ''}`], ['Đơn thật', r => html`<b>${s0(r.don)}</b><small>Facebook ${s0(r.don_fb)}</small>`],
+      ['Doanh thu thật', r => html`<b>${t0(r.dt)}</b><small>Facebook ${t0(r.dt_fb)}</small>`], ['ROAS thật', r => html`<b class="pt-r ${r.danh_gia}">${roas(r.roas)}</b><small>Facebook ${roas(r.roas_fb)}</small>`],
+      ['Hoa hồng thực', r => html`<b class="${mauHH(r.hoa_hong)}">${t0(r.hoa_hong)}</b><small>Tỷ lệ ads ${ptr(r.ty_le)}</small>`], ['Đánh giá', danhGia, 0],
+      ['Tin nhắn', r => html`${s0(r.tin_nhan)}<small>${t0(r.chi_tin)} mỗi tin</small>`], ['Tỷ lệ chốt', r => ptr(r.chot)], ['Chi mỗi đơn', r => t0(r.chi_don)],
+    ];
+    return html`${phanTrang({ tong: ds.length, trang: st.trang, moi })}<table><thead><tr><th>${CAP.find(c => c[0] === d.cap)[1]}</th>${cot.map(([t, , p = 1]) => html`<th class="${p ? 'phai-chu' : ''}">${t}</th>`)}</tr></thead><tbody>${ds.slice((st.trang - 1) * moi, st.trang * moi).map(r => html`<tr class="${r.sao ? 'pt-theo' : ''} ${khongDon(r) ? 'pt-xau' : ''}"><td class="dau-the"><div class="pt-o">${nutSao(d.cap, r)}<div>${d.cap === 'ngay' ? html`<b class="so">${fmt.ngay(r.ten)}</b>` : tenLoc(d.cap, r.ten)}${camp ? html`<small class="pt-tk">${[d.cap === 'nhom' ? r.camp : r.tk, r.ma, r.page].filter(x => x && x !== 'Chưa rõ').join(', ')}</small>` : ''}</div></div></td>${cot.map(([t, f, p = 1]) => html`<td class="${p ? 'phai-chu so' : ''}" data-nhan="${t}">${f(r)}</td>`)}</tr>`)}</tbody></table>`;
+  };
+  const xepDs = (ds, x) => !x || x === 'chi' ? ds : [...ds].sort((a, b) => { if (!!a.sao !== !!b.sao) return a.sao ? -1 : 1; const k = x === 'roas_thap' ? 'roas' : x, A = a[k], B = b[k]; return !co(A) ? co(B) ? 1 : 0 : !co(B) ? -1 : x === 'roas_thap' ? A - B : B - A; });
+
+  const cachTinh = html`<details class="khoi pt-cach"><summary>Cách tính trên màn này</summary><ul>
+    <li><b>ROAS thật, doanh số thực</b>: chỉ tính đơn đã chốt có ID quảng cáo, chưa trừ hàng hoàn.</li>
+    <li><b>Tỷ lệ ads thực</b>: chi phí ads ÷ (doanh thu ads ÷ 1,08 × 82%).</li><li><b>Hoa hồng thực</b>: doanh thu ads ÷ 1,01 × 82% × (42% − tỷ lệ ads). Số âm là đang lỗ.</li>
+    <li><b>Lãng phí trong khoảng</b>: toàn bộ tiền chi của camp không ra đơn nào trong khoảng đang xem.</li>
+    <li><b>Lãng phí lũy kế</b>: cộng từng ngày một. Ngày nào camp không ra đơn thì tiền chi của camp ngày đó tính là lãng phí, dù ngày khác camp có đơn.</li>
+    <li><b>Lũy kế</b> tính tới ngày cuối của khoảng đang xem và bắt đầu sớm nhất từ 09/12/2026, vì trước đó đơn chưa ghi đủ ID quảng cáo.</li>
+    <li>Mức 82% là cố định như trên Sheet. Màn Mã win và Camp đang chạy dùng tỷ lệ hoàn thật của từng mã, nên hai nơi có thể đánh giá khác nhau.</li>
+    <li><b>Đang bật, đã tắt, số ngày chạy</b> lấy theo trạng thái mới nhất. <b>Ngân sách</b> lấy ở tab Ngân sách Ads, chiến dịch ABO là tổng của các nhóm.</li><li><b>Theo dõi (ngôi sao)</b>: dòng được gắn luôn nằm trên cùng, cả đội cùng thấy.</li></ul></details>`;
+
+  /* Ô chọn nhiều giá trị, có ô gõ để tìm. doi(ds) gọi mỗi khi chọn hoặc bỏ */
+  const moChon = (nut, ten, ds, dang, doi) => {
+    $('.pt-pop')?.remove();
+    const m = document.createElement('div'), chon1 = new Set(dang), goi = tre(() => doi([...chon1]), 250); m.className = 'pt-pop'; m.popover = 'auto'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', `Chọn ${CHON[ten][0]}`);
+    ve(m, html`<div class="pt-tim">${icon('tim')}<input type="search" placeholder="Tìm ${CHON[ten][2]}" aria-label="Tìm ${CHON[ten][2]}" autocomplete="off"></div><div class="pt-pop-ds">${ds.map(t => html`<label><input type="checkbox" value="${t}" ${chon1.has(t) ? 'checked' : ''}><span>${t}</span></label>`)}</div><p class="mo" hidden>Không có ${CHON[ten][2]} nào khớp.</p><div class="pt-pop-duoi"><button type="button" class="nut be phu" data-het>Bỏ chọn hết</button><button type="button" class="nut be chinh" data-xong>Xong</button></div>`);
+    document.body.append(m); m.showPopover();
+    if (!dienThoai()) { const r = nut.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px'; }
+    const o2 = $('[type=search]', m), chuan = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+    o2.addEventListener('input', () => { let n = 0; for (const l of $$('label', m)) { l.hidden = !chuan(l.textContent).includes(chuan(o2.value.trim())); n += !l.hidden; } $('.mo', m).hidden = n > 0; });
+    on(m, 'change', '[type=checkbox]', i => { chon1[i.checked ? 'add' : 'delete'](i.value); goi(); });
+    on(m, 'click', '[data-het]', () => { chon1.clear(); $$('[type=checkbox]', m).forEach(i => { i.checked = false; }); goi(); });
+    on(m, 'click', '[data-xong]', () => m.hidePopover());
+    const cuon = e => { if (!dienThoai() && !m.contains(e.target)) m.hidePopover(); }; addEventListener('wheel', cuon, { passive: true }); addEventListener('hashchange', cuon, { once: true });
+    m.addEventListener('toggle', e => { if (e.newState === 'closed') { removeEventListener('wheel', cuon); removeEventListener('hashchange', cuon); nut.setAttribute('aria-expanded', 'false'); m.remove(); } });
+    nut.setAttribute('aria-expanded', 'true'); if (!camUng()) o2.focus({ preventScroll: true });
+  };
+
+  App.page('phan-tich', {
+    ten: 'Phân tích Ads', icon: 'loc', nhom: 'Quảng cáo', quyen: ['ms_ads'],
+    async render(el, q) {
+      let [k, tu, den] = ky.doc(q), loc = Object.fromEntries(LOC.map(x => [x, q[x] || ''])), cap = CAP.some(c => c[0] === q.cap) ? q.cap : 'camp', lan = 0, thoi = null;
+      const st = { trang: 1, xep: '', loai: '', luy: nho.lay('pt-luy') || 'thang' }, kho = new Map();
+      const hoi = () => MS.sach({ tu, den, ...loc, cap });
+      let d = await api.get('/api/ads/phan_tich', hoi());
+      if (!d.co_du_lieu) { ganKy(el, r => App.diToi('phan-tich', MS.sach(ky.q(r.ky, r.tu, r.den)))); return ve(el, html`<div class="dau"><h1>Phân tích Ads</h1></div>${thanhKy(k, tu, den)}${chuaCo}`); }
+      const oLoc = (ten, ds, rong, nhan) => html`<select name="${ten}" aria-label="${nhan}"><option value="">${rong}</option>${ds.map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select>`;
+      ve(el, html`<div class="dau pt-dau-man">${o1('loc', 'chinh')}<div><h1>Phân tích Ads</h1><p data-nap></p></div>${App.co('ms_nap') ? html`<button type="button" class="nut" data-dong-bo>${icon('lap')}Đồng bộ số mới</button>` : ''}</div>
+        <div class="khoi pt-dieu">${thanhKy(k, tu, den, { them: html`<div class="pt-tim">${icon('tim')}<input type="search" name="tim" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Tìm mã, camp, nhóm, Page, tài khoản" aria-label="Tìm mã, camp, nhóm, Page, tài khoản" title="Gõ nhiều chữ để lọc hẹp hơn: BD577 Page 2. Dấu phẩy nghĩa là hoặc: BD577, BD522"></div>` })}<div class="pt-loc">${Object.keys(CHON).map(x => html`<button type="button" class="nut pt-chon" data-chon="${x}" aria-haspopup="dialog" aria-expanded="false"></button>`)}${oLoc('tt', TT, 'Bật và tắt', 'Trạng thái camp')}${oLoc('tuoi', TUOI, 'Mọi số ngày chạy', 'Số ngày chạy')}<button type="button" class="nut phu pt-an" data-bo-loc>${icon('dong')}Bỏ lọc</button></div></div>
+        <div data-than></div>`);
+      const than = $('[data-than]', el), oTim = $('[name=tim]', el);
+      const dangLoc = () => LOC.some(x => loc[x]);
+      const veLoc = () => {
+        datKy(el, k, tu, den);
+        for (const b of $$('[data-chon]', el)) { const x = b.dataset.chon, ds = loc[x].split('|'), [, rong, ten, i] = CHON[x]; b.classList.toggle('dang-loc', !!loc[x]); ve(b, html`${hinh(i)}<span>${!loc[x] ? rong : ds.length > 1 ? `${ds.length} ${ten}` : ds[0]}</span>${icon('xuong')}`); }
+        for (const s of $$('.pt-loc select', el)) { s.value = loc[s.name]; s.classList.toggle('dang-loc', !!s.value); }
+        if (document.activeElement !== oTim) oTim.value = loc.tim;
+        oTim.parentElement.classList.toggle('dang-loc', !!loc.tim); $('[data-bo-loc]', el).classList.toggle('pt-an', !dangLoc());
+        $('[data-nap]', el).textContent = (den > d.ngay_du ? `Số mới đủ tới ${fmt.ngay(d.ngay_du)}. Ngày sau đó còn đang đổ về nên ROAS và lãng phí có thể xấu hơn thật. ` : '') + (d.nap_luc ? `Nạp lúc ${fmt.gio(d.nap_luc)}.` : '');
+      };
+      const veBang = () => {
+        const v = $('.pt-bang', than); if (!v) return;
+        if (than.offsetHeight) than.style.minHeight = than.offsetHeight + 'px'; // bảng mới ngắn hơn thì trang vẫn đứng yên chỗ đang xem
+        $$('[data-cap]', than).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cap === cap)));
+        ve($('[data-loai-ds]', than), LOAI.map(([m, t, f]) => html`<button type="button" class="pt-chip ${m}" data-loai="${m}" aria-pressed="${String(st.loai === m)}">${t} ${dem(d.ds.filter(f).length)}</button>`));
+        $('[name=xep]', than).hidden = cap === 'ngay';
+        const ds = xepDs(d.ds, cap === 'ngay' ? '' : st.xep).filter(LOAI.find(x => x[0] === st.loai)[2]);
+        ve(v, ds.length ? bang(d, ds, st) : html`<div class="khoi">${trong(d.ds.length ? 'Không có dòng nào thuộc loại này' : 'Không có dòng nào')}</div>`);
+      };
+      const veHero1 = () => { const h = $('[data-hero]', than), m = d.luy.find(x => x.ma === st.luy) || d.luy[0]; thoi?.(); thoi = null; ve(h, veHero(d, m)); if (m) thoi = bieuDo($('.pt-bd', h), m, d.ngay_du); };
+      const veThan = () => {
+        const coSo = d.tong.chi || d.dt_tong || d.don_tong, loc1 = dangLoc();
+        than.style.minHeight = '';
+        ve(than, html`${coSo || d.luy.some(m => m.chi || m.dt) ? html`<div data-hero></div>` : ''}${coSo ? html`${veSo(d)}<div class="pt-ba">${doiSoat(d.tong)}${phieu(d.tong)}${nganSach(d)}</div><div class="pt-hai">${xepHang(d, d.top, true)}${xepHang(d, d.yeu, false)}</div>
+          <h2 class="pt-muc" id="pt-chi-tiet">Chi tiết</h2><div class="pt-dau"><div class="tab" role="group" aria-label="Cấp xem">${CAP.map(([c, t]) => html`<button type="button" data-cap="${c}">${t}</button>`)}</div>${chon('xep', XEP, st.xep, { nhan: 'Xếp theo' })}</div><div class="pt-chips" role="group" aria-label="Lọc theo đánh giá" data-loai-ds></div>
+          <div class="bang the pt-bang" tabindex="0" role="region" aria-label="Bảng chi tiết"></div>${cachTinh}`
+          : html`<section class="khoi">${trong(loc1 ? 'Không có số nào khớp bộ lọc' : 'Khoảng này chưa có số', loc1 ? 'Thử bỏ bớt điều kiện lọc hoặc chọn khoảng ngày dài hơn.' : `Số quảng cáo có đủ tới ngày ${fmt.ngay(d.ngay_du)}.`, loc1 ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : MS.nutXem(d.ngay_du))}</section>`}`);
+        if ($('[data-hero]', than)) veHero1(); veBang();
+      };
+      /* Lấy số theo bộ lọc mới rồi thay tại chỗ. Bấm liên tiếp thì chỉ nhận lần cuối */
+      const lay = async (chiBang = false) => {
+        const n = ++lan, h = hoi(), khoa = JSON.stringify(h); MS.ghiQ('phan-tich', { ...ky.q(k, tu, den), ...loc, cap: cap === 'camp' ? '' : cap }); veLoc();
+        try {
+          const moi = kho.get(khoa) || await App.nap(chiBang ? $('.pt-bang', than) || than : than, () => api.get('/api/ads/phan_tich', h));
+          kho.set(khoa, moi); if (n !== lan || !el.isConnected) return;
+          d = moi; st.trang = 1; veLoc(); if (chiBang && $('.pt-bang', than)) veBang(); else veThan();
+        } catch (e) { if (n === lan) App.toast(e.message, 'loi'); }
+      };
+      const doiLoc = x => { loc = { ...loc, ...x }; return lay(); };
+      const doiKy1 = r => { k = r.ky; tu = r.tu; den = r.den; if (k !== 'chon') [tu, den] = ky.khoang(k); lay(); };
+      kho.set(JSON.stringify(hoi()), d); oTim.value = loc.tim; veLoc(); veThan();
+
+      ganKy(el, doiKy1); MS.ganXem(el, doiKy1);
+      const timNgay = () => { const v = oTim.value.trim(); if (v !== loc.tim) doiLoc({ tim: v }); };
+      oTim.addEventListener('input', tre(timNgay, 300)); oTim.addEventListener('keydown', e => { if (e.key === 'Enter') { timNgay(); if (camUng()) oTim.blur(); } });
+      on(el, 'change', '.pt-loc select', i => doiLoc({ [i.name]: i.value }));
+      on(el, 'click', '[data-chon]', b => { const x = b.dataset.chon; moChon(b, x, d.chon[x], loc[x].split('|').filter(Boolean), ds => doiLoc({ [x]: ds.join('|') })); });
+      on(el, 'click', '[data-bo-loc]', () => { oTim.value = ''; doiLoc(Object.fromEntries(LOC.map(x => [x, '']))); });
+      on(el, 'click', '[data-loc-theo]', b => { doiLoc({ [b.dataset.locTheo]: b.dataset.gt }); $('.pt-dieu', el).scrollIntoView({ block: 'nearest' }); });
+      on(el, 'click', '[data-luy]', b => { st.luy = b.dataset.luy; nho.dat('pt-luy', st.luy); veHero1(); $(`[data-luy="${st.luy}"]`, el)?.focus({ preventScroll: true }); });
+      const doiCap = c => { if (c === cap) return; cap = c; return lay(true); };
+      on(el, 'click', '[data-cap]', b => { st.loai = ''; doiCap(b.dataset.cap); });
+      on(el, 'click', '[data-loai]', b => { st.loai = b.dataset.loai; st.trang = 1; veBang(); $(`[data-loai="${st.loai}"]`, than)?.focus({ preventScroll: true }); });
+      on(el, 'click', '[data-xem-phi]', async () => { st.loai = 'phi'; st.trang = 1; await doiCap('camp'); veBang(); $('#pt-chi-tiet', el)?.scrollIntoView({ block: 'start' }); });
+      on(el, 'change', '[name=xep]', i => { st.xep = i.value; st.trang = 1; veBang(); });
+      on(el, 'click', '.phan-trang [data-trang]', b => { st.trang = +b.dataset.trang; veBang(); });
+      on(el, 'change', '.phan-trang [name=moi]', () => { st.trang = 1; veBang(); });
+      on(el, 'click', '[data-sao]', async b => {
+        const bat = b.getAttribute('aria-pressed') !== 'true', { sao: loai, gt } = b.dataset;
+        if (!await App.lam(b, () => api.post('/api/ads/phan_tich/sao', { loai, ten: gt, bat }))) return;
+        kho.clear();
+        for (const r of d.ds) if ((loai === 'camp' ? r.camp : r.ten) === gt) r.sao = bat;
+        d.ds.sort((x, y) => !!y.sao - !!x.sao || y.chi - x.chi || y.dt - x.dt);
+        veBang();
+      });
+      on(el, 'click', '[data-dong-bo]', async b => { if (await App.lam(b, () => api.post('/api/nhap_sheet/nap', { loai: 'du_an' }), 'Đã lấy số mới từ Google Sheet')) { kho.clear(); lay(); } });
+      on(el, 'click', '[data-nguong]', () => App.modal({
+        tieuDe: 'Ngưỡng đánh giá', rong: 'nho', nut: 'Lưu', than: html`<p class="mo">Dùng chung cho cả đội.</p><div class="luoi mot">${o('ROAS tốt từ', html`<input name="tot" inputmode="decimal" autocomplete="off" value="${String(d.nguong.tot).replace('.', ',')}">`)}${o('ROAS tối thiểu', html`<input name="toi_thieu" inputmode="decimal" autocomplete="off" value="${String(d.nguong.toi_thieu).replace('.', ',')}">`)}${o('Chi tối thiểu để kết luận (đồng)', html`<input name="chi" inputmode="numeric" autocomplete="off" value="${d.nguong.chi}">`)}</div>`,
+        luu: async f => { await api.post('/api/ads/phan_tich/nguong', { tot: f.tot, toi_thieu: f.toi_thieu, chi: String(f.chi).replace(/[^\d]/g, '') }); kho.clear(); lay(); },
+      }));
+    },
+  });
+})();

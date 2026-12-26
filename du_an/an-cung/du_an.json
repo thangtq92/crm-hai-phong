@@ -1,0 +1,241 @@
+{
+ "ma": "an-cung",
+ "ten": "An Cung",
+ "mo_ta": "Thang thảo mộc chăm sóc tóc",
+ "logo": "hinh/logo.png",
+ "don_vi": "chai",
+ "san_pham": [
+  {
+   "ma": "goi",
+   "ten": "Dầu gội",
+   "ngan": "gội",
+   "gia": 320000
+  },
+  {
+   "ma": "xa",
+   "ten": "Dầu xả",
+   "ngan": "xả",
+   "gia": 320000
+  },
+  {
+   "ma": "xit",
+   "ten": "Xịt dưỡng",
+   "ngan": "xịt",
+   "gia": 299000
+  }
+ ],
+ "combo": [
+  {
+   "ten": "Gội đơn",
+   "dong": {
+    "goi": 1
+   }
+  },
+  {
+   "ten": "Gội + xả",
+   "dong": {
+    "goi": 1,
+    "xa": 1
+   }
+  },
+  {
+   "ten": "Gội + xịt",
+   "dong": {
+    "goi": 1,
+    "xit": 1
+   }
+  },
+  {
+   "ten": "Bộ ba",
+   "dong": {
+    "goi": 1,
+    "xa": 1,
+    "xit": 1
+   }
+  },
+  {
+   "ten": "2 bộ ba tham khảo",
+   "dong": {
+    "goi": 2,
+    "xa": 2,
+    "xit": 2
+   }
+  },
+  {
+   "ten": "3 bộ ba tham khảo",
+   "dong": {
+    "goi": 3,
+    "xa": 3,
+    "xit": 3
+   }
+  }
+ ],
+ "truong": [
+  {
+   "khoa": "hair",
+   "ten": "Tình trạng tóc",
+   "kieu": "nhieu",
+   "lua_chon": {
+    "rung": "Rụng / tóc thưa",
+    "kho": "Khô xơ / dễ gãy",
+    "bet": "Nhanh bết dầu",
+    "gau": "Gàu / ngứa",
+    "viem": "Viêm / mụn / nhạy cảm",
+    "bac": "Bạc sớm"
+   },
+   "nhom": "Nhu cầu",
+   "loc": true,
+   "nhap": true
+  },
+  {
+   "khoa": "hair_duration",
+   "ten": "Bị bao lâu",
+   "kieu": "chu",
+   "nhom": "Nhu cầu",
+   "nhap": true,
+   "goi_y": [
+    "Mới gần đây",
+    "1–3 tháng",
+    "3–6 tháng",
+    "6–12 tháng",
+    "Trên 1 năm"
+   ]
+  },
+  {
+   "khoa": "hair_level",
+   "ten": "Mức độ",
+   "kieu": "chu",
+   "nhom": "Nhu cầu",
+   "nhap": true,
+   "goi_y": [
+    "Nhẹ",
+    "Vừa",
+    "Nặng"
+   ],
+   "goi": false
+  },
+  {
+   "khoa": "dye",
+   "ten": "Nhuộm, uốn",
+   "kieu": "chu",
+   "nhom": "Thói quen",
+   "goi_y": [
+    "Không",
+    "Nhuộm",
+    "Uốn",
+    "Duỗi",
+    "Uốn và nhuộm"
+   ]
+  },
+  {
+   "khoa": "wash_freq",
+   "ten": "Tần suất gội",
+   "kieu": "chu",
+   "nhom": "Thói quen",
+   "nhan": "Số lần gội",
+   "goi_y": [
+    "Hằng ngày",
+    "2 ngày một lần",
+    "2–3 lần/tuần",
+    "1 lần/tuần"
+   ]
+  },
+  {
+   "khoa": "drying",
+   "ten": "Cách làm khô",
+   "kieu": "chu",
+   "nhom": "Thói quen",
+   "nhan": "Làm khô tóc",
+   "goi_y": [
+    "Sấy nóng",
+    "Sấy mát",
+    "Để khô tự nhiên"
+   ]
+  },
+  {
+   "khoa": "can_kham",
+   "ten": "Cần khám da đầu",
+   "kieu": "co",
+   "an": true,
+   "cung": "hair",
+   "nhan": "Có dấu hiệu cần khám",
+   "giai": "rụng thành mảng, gàu dày đỏ, đau, chảy dịch"
+  },
+  {
+   "khoa": "scalp_ok",
+   "ten": "Da đầu đã ổn định",
+   "kieu": "co",
+   "an": true,
+   "cung": "hair",
+   "nhan": "Da đầu đã ổn định, khách đã khám hoặc hết viêm",
+   "khi": {
+    "can_kham": [
+     1
+    ],
+    "hair": [
+     "viem"
+    ]
+   },
+   "cho": "Dấu hiệu mới: lưu trước, khi khách ổn thì mở lại để đánh dấu"
+  }
+ ],
+ "nhom_khach": {
+  "khoa": "hair",
+  "ten": "Tình trạng tóc",
+  "ngan": "Tóc"
+ },
+ "ly_do": [
+  "Giá cao",
+  "Muốn thử trước",
+  "Mất niềm tin",
+  "Sợ kích ứng",
+  "Đang dùng loại khác",
+  "Chưa biết thương hiệu",
+  "Cần giấy tờ, nguồn gốc",
+  "Hỏi thành phần",
+  "Kỳ vọng hiệu quả nhanh",
+  "Muốn mọc tóc, hết bạc",
+  "Sợ mua nhiều dùng không hết",
+  "Lo đổi trả",
+  "Hỏi người nhà",
+  "Để suy nghĩ thêm",
+  "Khác"
+ ],
+ "phan_rieng": {
+  "ten": "Tóc và thói quen",
+  "ngan": "Tóc"
+ },
+ "the": {
+  "tình trạng": "hair",
+  "vấn đề": "hair",
+  "thời gian": "hair_duration"
+ },
+ "tam_dung": {
+  "khi": {
+   "can_kham": [
+    1
+   ],
+   "hair": [
+    "viem"
+   ]
+  },
+  "tru": "scalp_ok",
+  "nhan": "Da đầu",
+  "da_on": "Đã ổn định",
+  "chua_on": "Chưa xác nhận ổn định",
+  "ten": "Cần khám da đầu, chưa chốt đơn",
+  "dan": "Khuyên khách khám da liễu trước. Ổn rồi thì đánh dấu trong hồ sơ.",
+  "cau": "Khuyên khách đi khám",
+  "sau": "Chưa tư vấn mua. Khi khách báo đã ổn, mở hồ sơ đánh dấu “Da đầu đã ổn định”.",
+  "canh": "Chưa chốt đơn khi da đầu có dấu hiệu cần khám.",
+  "canh_dan": "Khuyên khách khám da liễu trước, hẹn tư vấn lại khi đã ổn định.",
+  "canh_nhanh": "Không chốt đơn khi da đầu đang viêm, mụn.",
+  "canh_da_on": "Hồ sơ ghi da đầu đã ổn định. Hỏi lại khách trước khi tư vấn mua."
+ },
+ "ket_noi": {
+  "pancake": {
+   "shop": "",
+   "day": true
+  }
+ }
+}

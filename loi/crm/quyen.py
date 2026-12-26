@@ -1,0 +1,149 @@
+"""Phân quyền theo vai trò: danh sách quyền, vai trò có sẵn, cách tính quyền hiệu lực. Nơi duy nhất định nghĩa quyền.
+
+Thêm quyền mới: thêm một dòng vào NHOM, gắn vào API bằng @route(..., quyen='khoa') hoặc x.co('khoa'), ở giao diện dùng App.co('khoa').
+"""
+import json
+from functools import lru_cache
+
+from .du_an import D
+
+# (nhóm, [(khóa, tên, giải thích ngắn)]). Khóa của nhóm "Màn hình" trùng id trang ở giao diện.
+NHOM = [
+    ('Màn hình', [
+        ('viec', 'Việc hôm nay', ''), ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''), ('tro-ly', 'Trợ lý cuộc gọi', ''),
+        ('don', 'Đơn hàng', ''), ('lich', 'Lịch chăm sóc', ''), ('cham-diem', 'Chấm điểm', ''),
+        ('dashboard', 'Dashboard', 'Không xem cả đội thì chỉ thấy số của mình'), ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'),
+        ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội')]),
+    ('Báo cáo', [
+        ('bc_tong_quan', 'Tổng quan', ''), ('bc_doanh_so', 'Doanh số', ''), ('bc_khach_hang', 'Khách hàng', ''), ('bc_san_pham', 'Sản phẩm', ''),
+        ('bc_hieu_qua', 'Hiệu quả', 'Nguồn, chiến dịch, phễu'), ('bc_nhan_su', 'Nhân sự', ''), ('bc_hoi_thoai', 'Hội thoại', 'Cuộc gọi, tin nhắn')]),
+    ('Phạm vi', [
+        ('xem_het', 'Xem khách và số liệu cả đội', 'Tắt thì chỉ thấy phần mình phụ trách'),
+        ('ghi', 'Thêm và sửa dữ liệu', 'Tắt thì chỉ xem, không lưu được gì'),
+        ('nhan_khach', 'Được chia khách để chăm', 'Có tên khi chia khách và trong bảng xếp hạng')]),
+    ('Khách hàng', [
+        ('khach_nhap', 'Nhập khách từ Excel', ''), ('khach_xuat', 'Xuất danh sách khách', 'Tệp có số điện thoại khách'),
+        ('khach_giao', 'Giao, chia khách', ''), ('khach_xoa', 'Xóa khách', ''),
+        ('khach_mo_lai', 'Mở lại khách đã từ chối', '')]),
+    ('Đơn hàng và chăm sóc', [
+        ('don_tao', 'Tạo và cập nhật đơn', ''), ('don_giam', 'Giảm giá, duyệt xin giảm', 'Không giới hạn mức giảm'),
+        ('don_lui', 'Sửa đơn đã xong', 'Lùi bước, sửa ngày nhận, bỏ thu tiền'),
+        ('su_co_xong', 'Kết thúc sự cố', ''), ('diem_cham', 'Chấm điểm cuộc gọi', '')]),
+    ('Marketing', [
+        ('mkt-noi-dung', 'Nội dung và kênh', 'Lịch đăng, kho bài, nuôi kênh'), ('mkt-quang-cao', 'Quảng cáo', 'Kế hoạch camp, nhập chi phí'),
+        ('mkt-nghien-cuu', 'Nghiên cứu thị trường', ''), ('mkt_duyet', 'Duyệt bài đăng', 'Kèm sửa danh sách câu cấm'),
+        ('mkt_tien', 'Xem chi phí, lợi nhuận quảng cáo', 'Doanh thu, ROAS, giá vốn gộp. Tắt thì chỉ thấy chi phí mình nhập')]),
+    ('Cài đặt', [
+        ('cd_gia', 'Giá và chính sách', ''), ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'),
+        ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
+]
+CO_ADS_RIENG = 'api_ads' in D['api']  # dự án đã có nhóm Quảng cáo riêng (Msmile): không dùng màn quảng cáo chung
+if CO_ADS_RIENG:
+    NHOM = [(n, [q for q in ds if q[0] not in ('mkt-quang-cao', 'mkt_tien')]) for n, ds in NHOM]
+NHOM += [(n, [tuple(q) for q in ds]) for n, ds in D['quyen']]
+TAT_CA = [k for _, ds in NHOM for k, _, _ in ds]
+TEN = {k: t for _, ds in NHOM for k, t, _ in ds}
+BAO_CAO = [k for k in TAT_CA if k.startswith('bc_')]
+# Màn có mở hồ sơ, ghi kết quả gọi, thêm việc cho khách. Không mở màn nào ở đây thì không đọc, không ghi được khách qua API, kể cả khi có xem_het.
+# Dự án có màn riêng về khách thì tự thêm quyền của màn đó vào danh sách này (xem du_an/msmile/api_khai_thac.py)
+MAN_KHACH = ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec']
+
+# Quyền cần có quyền khác đi kèm; thiếu thì coi như không có
+CAN = {'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cham-lai': ['xem_het'], 'ban-do': ['xem_het'], 'khach_xuat': ['xem_het'], 'khach_giao': ['xem_het', 'ghi'],
+       **{k: ['ghi'] for k in ('khach_nhap', 'khach_xoa', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham',
+                               'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')}}
+
+_MAN = ['viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']
+SALE = [*_MAN, 'dashboard', 'bc_tong_quan', 'bc_doanh_so', 'bc_hoi_thoai', 'ghi', 'nhan_khach', 'khach_nhap', 'don_tao']
+MKT = [k for k in ('mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu') if k in TEN]
+_MKT_GD = [*MKT, *(k for k in ('mkt_tien',) if k in TEN)]
+# id: (tên, mô tả, quyền). 'quanly' luôn đủ quyền và không sửa được
+CO_SAN = {
+    'quanly': ('Quản lý', 'Toàn quyền, gồm phân quyền', TAT_CA),
+    'giam_doc': ('Giám đốc', 'Xem mọi số liệu, không sửa', ['dashboard', 'cham-lai', 'ban-do', *BAO_CAO, 'khach', 'don', 'cham-diem', 'xem_het', *_MKT_GD]),
+    'truong_nhom': ('Trưởng nhóm', 'Chia khách, duyệt giảm giá, chấm điểm', [*_MAN, 'dashboard', 'cham-lai', 'ban-do', *BAO_CAO, 'xem_het', 'ghi', 'nhan_khach', 'khach_nhap',
+                    'khach_giao', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham']),
+    'sale': ('Nhân viên sale', 'Chỉ thấy khách của mình', SALE),
+    'cskh': ('Chăm sóc khách', 'Khách của mình, không nhập Excel', [k for k in SALE if k != 'khach_nhap']),
+    'marketing': ('Marketing', 'Nội dung, quảng cáo, nghiên cứu. Không tự duyệt bài, không thấy khách', ['dashboard', *MKT, 'ghi']),
+}
+
+_vt = D['vai_tro']
+for _k, _v in _vt.items():  # dự án khai: vai trò mới, hoặc thêm bớt quyền so với mẫu chung
+    _g = CO_SAN.get(_k, (_v.get('ten', _k), _v.get('mo_ta', ''), []))
+    _q = _v.get('quyen', _g[2])
+    if 'dashboard' not in _q:  # Dashboard là trang chủ chung; dự án không muốn thì khai 'bot': ['dashboard']
+        _q = ['dashboard', *_q]
+    if _k != 'quanly':
+        CO_SAN[_k] = (_v.get('ten', _g[0]), _v.get('mo_ta', _g[1]), [q for q in [*_q, *(x for x in _v.get('them', []) if x not in _q)] if q not in _v.get('bot', [])])
+if 'quyen' in _vt.get('marketing', {}):  # dự án khai riêng quyền marketing thì vẫn có thêm các màn chung
+    _t, _m, _q = CO_SAN['marketing']
+    CO_SAN['marketing'] = (_t, _m, [*_q, *(k for k in MKT if k not in _q and k not in _vt['marketing'].get('bot', []))])
+
+
+def hieu_luc(ds):
+    """Bỏ khóa lạ và quyền thiếu quyền đi kèm."""
+    co = {k for k in ds if k in TEN}
+    return {k for k in co if all(c in co for c in CAN.get(k, ()))}
+
+
+@lru_cache(256)
+def _tinh(ds):
+    return frozenset(hieu_luc(json.loads(ds)))
+
+
+def quen():
+    """Còn giữ cho mã cũ gọi. Quyền luôn đọc từ bảng vai_tro nên đổi vai trò là có hiệu lực ngay."""
+
+
+def cua(db, role):
+    if role == 'quanly':
+        return frozenset(TAT_CA)
+    r = db.execute('SELECT quyen FROM vai_tro WHERE id=?', (role,)).fetchone()
+    return _tinh(r[0]) if r else frozenset()  # vai trò lạ: không có quyền gì
+
+
+def la_sale(db, role):
+    """Vai trò được chia khách. Quản lý không tính, trừ khi tự nhận khách."""
+    return role != 'quanly' and 'nhan_khach' in cua(db, role)
+
+
+def co(user, *khoa):
+    """Người dùng có ít nhất một quyền trong danh sách. user['quyen'] do server.py gắn; thiếu thì lấy theo vai trò có sẵn."""
+    q = user.get('quyen')
+    if q is None:
+        q = hieu_luc(CO_SAN[user['role']][2]) if user['role'] in CO_SAN else set()
+    return any(k in q for k in khoa)
+
+
+def tao_san(db):
+    """Thêm vai trò có sẵn khi bảng còn trống."""
+    if db.execute('SELECT 1 FROM vai_tro').fetchone() is None:
+        db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
+                       [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
+    # Một lần duy nhất: mở Dashboard cho các vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
+    if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dashboard_chung','1')").rowcount:
+        for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id<>'quanly'").fetchall():
+            q = json.loads(q)
+            if 'dashboard' not in q and 'dashboard' not in _vt.get(k, {}).get('bot', []):
+                db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps(['dashboard', *q]), k))
+    # Một lần duy nhất: mở Bản đồ giao hàng cho Giám đốc, Trưởng nhóm. Vai trò khác dù đang xem cả đội cũng không tự có, quản lý bật ở Phân quyền
+    if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_ban_do_chung','1')").rowcount:
+        for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id IN('giam_doc','truong_nhom')").fetchall():
+            q = json.loads(q)
+            if 'ban-do' not in q and 'xem_het' in q and 'ban-do' not in _vt.get(k, {}).get('bot', []):
+                db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps([*q, 'ban-do']), k))
+    # Một lần duy nhất: mở nhóm Marketing cho dữ liệu cũ, thêm vai trò Marketing nếu chưa có. Sau đó quản lý chỉnh hay xóa thì giữ nguyên
+    if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_marketing_chung','1')").rowcount:
+        for k, them in (('marketing', MKT), ('giam_doc', _MKT_GD)):
+            r = db.execute('SELECT quyen FROM vai_tro WHERE id=?', (k,)).fetchone()
+            if r:
+                q = json.loads(r[0])
+                moi = [*q, *(m for m in them if m not in q and m not in _vt.get(k, {}).get('bot', []))]
+                if moi != q:
+                    db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps(moi), k))
+            elif k == 'marketing':
+                ten, mo_ta, q = CO_SAN[k]
+                if any(t[0].strip().lower() == ten.lower() for t in db.execute('SELECT ten FROM vai_tro')):
+                    ten += ' (có sẵn)'
+                db.execute('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,(SELECT COALESCE(MAX(thu_tu),0)+1 FROM vai_tro))', (k, ten, mo_ta, json.dumps(q)))

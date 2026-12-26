@@ -1,0 +1,101 @@
+'use strict';
+/* Báo cáo Tổng quan: tóm tắt cả kỳ, mỗi khối dẫn sang báo cáo con có số chi tiết. Ai không vào được báo cáo con thì khối hiện đủ dòng ngay tại đây */
+(() => {
+  const TOP = 5;
+  const GIAI_BUOC = {
+    'Data mới': 'Khách được thêm trong kỳ', 'Đã gọi, nhắn': 'Đã gọi hoặc nhắn ít nhất một lần, kể cả khách không nghe máy',
+    'Đã nói chuyện': 'Khách đã nghe máy, trả lời hoặc hẹn gọi lại', 'Có nhu cầu': 'Hồ sơ đã ghi nhu cầu hoặc mong muốn',
+    'Chốt đơn': 'Có đơn không hủy, không hoàn', 'Đã nhận hàng': 'Có đơn đã giao thành công',
+  };
+  const choGoi = h => h == null ? '–' : h < .1 ? 'Vài phút' : h < 1 ? `${Math.round(h * 60)} phút` : h < 48 ? `${fmt.so(h)} giờ` : `${fmt.so(Math.round(h / 24))} ngày`;
+  const pt = (a, b) => b ? Math.round(a / b * 100) : null;
+
+  /* Theo ngày; quá 62 ngày thì gộp theo tuần, từ thứ Hai */
+  const gop = ds => {
+    if (ds.length <= 62) return { kieu: 'ngày', cot: ds.map(x => ({ tu: x.ngay, den: x.ngay, tien: x.doanh_thu, moi: x.data_moi })) };
+    const cot = [];
+    ds.forEach((x, i) => {
+      if (!i || new Date(x.ngay + 'T00:00').getDay() === 1) cot.push({ tu: x.ngay, den: x.ngay, tien: 0, moi: 0 });
+      const c = cot.at(-1); c.den = x.ngay; c.tien += x.doanh_thu; c.moi += x.data_moi;
+    });
+    return { kieu: 'tuần', cot };
+  };
+
+  const khoi = (ten, href, than, them = '') => html`<section class="khoi"><div class="khoi-dau"><h2>${href ? html`<a href="${href}">${ten}${icon('phai')}</a>` : ten}</h2>${them}</div>${than}</section>`;
+  const rong = chu => html`<p class="mo">${chu}</p>`;
+  /* Có báo cáo con để xem đủ thì chỉ hiện vài dòng đầu, không thì phần còn lại mở ra tại chỗ */
+  const dsNgang = (ds, opt, href) => {
+    const max = Math.max(0, ...ds.map(d => d.so));
+    const ve1 = ds.some(d => d.dd) ? ngangAnh : BD.ngang;
+    return html`${ve1(ds.slice(0, TOP), { ...opt, max })}${ds.length > TOP && !href ? html`<details class="bc-tong-quan-them"><summary>Xem thêm ${dem(ds.length - TOP)}</summary>${ve1(ds.slice(TOP), { ...opt, max })}</details>` : ''}`;
+  };
+  /* Như BD.ngang nhưng đứng đầu dòng là ảnh nhân viên hoặc ảnh sản phẩm: {dd, ten, so, phu, href} */
+  const ngangAnh = (ds, { dang = 'so', max }) => html`<ul class="ngang">${ds.map(d => html`<li><span class="co-dd">${d.dd}<span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.ten}</a>` : d.ten}</span></span><span class="thanh" aria-hidden="true"><i style="width:${BD.phan(d.so, max).toFixed(1)}%"></i></span><b class="so">${BD.chu(dang, d.so)}<small>${d.phu}</small></b></li>`)}</ul>`;
+  const dongSo = ds => html`<dl class="bc-tong-quan-dong">${ds.filter(Boolean).map(([ten, so, phu, giai]) => html`<div title="${giai || ''}"><dt>${ten}</dt><dd><b class="so">${so}</b>${phu ? html`<small class="so">${phu}</small>` : ''}</dd></div>`)}</dl>`;
+
+  App.baoCao('tong-quan', {
+    ten: 'Tổng quan', quyen: 'bc_tong_quan',
+    async ve(than, st) {
+      const d = await api.get('/api/bao_cao', { tu: st.tu, den: st.den, owner: st.owner, so_sanh: 1 }), a = d.tong, b = d.truoc.tong;
+      const den = (muc, them = {}) => App.co('bc_' + muc.replace('-', '_')) ? '#bao-cao?' + new URLSearchParams(Object.entries({ muc, ky: st.ky, ...(st.ky === 'chon' ? { tu: st.tu, den: st.den } : {}), owner: st.owner, ...them }).filter(([, v]) => v)) : '';
+      const ngay = d.theo_ngay, g = gop(ngay);
+      /* Đường nhỏ, gộp cùng nhịp với biểu đồ; chia = ra tỷ lệ */
+      const nho = (ds, chia) => {
+        const cong = m => { const kq = []; ngay.forEach((x, i) => { if (g.cot.some(c => c.tu === x.ngay)) kq.push(0); kq[kq.length - 1] += m[i]; }); return kq; }, t = cong(ds), c = chia && cong(chia);
+        return t.length > 1 ? BD.tia(c ? t.map((v, i) => c[i] ? v / c[i] : 0) : t, { cao: 24 }) : '';
+      }, moi = ngay.map(x => x.data_moi);
+
+      const so = html`<div class="dai-so bc-tong-quan-so">${[
+        { ten: 'Doanh thu', so: fmt.tien(a.doanh_thu), doi: doiKy(a.doanh_thu, b.doanh_thu), tia: nho(ngay.map(x => x.doanh_thu)), chinh: true, href: den('doanh-so'), giai: `Đơn tạo trong kỳ, đã trừ giảm giá, gồm phí giao. Không tính đơn hủy, đơn hoàn và đơn cũ nhập từ tệp. Kỳ trước ${fmt.tien(b.doanh_thu)}` },
+        { ten: 'Đơn hàng', so: fmt.so(a.so_don), doi: doiKy(a.so_don, b.so_don), phu: a.so_don ? `TB ${fmt.tien(a.tb_don)}` : '', tia: nho(d.tia.so_don), href: den('doanh-so'), giai: `Đơn tạo trong kỳ, trừ đơn hủy, đơn hoàn. TB: trung bình mỗi đơn. Kỳ trước ${fmt.so(b.so_don)} đơn` },
+        { ten: 'Khách mới', so: fmt.so(a.data_moi), doi: doiKy(a.data_moi, b.data_moi), phu: a.data_moi ? `${fmt.so(a.da_noi_chuyen)} đã nói chuyện` : '', tia: nho(moi), href: den('khach-hang'), giai: `Khách được thêm trong kỳ. Kỳ trước ${fmt.so(b.data_moi)}` },
+        { ten: 'Tỷ lệ chốt', so: fmt.pt(a.chot, a.data_moi), doi: a.data_moi ? doiKy(pt(a.chot, a.data_moi), pt(b.chot, b.data_moi), { diem: true }) : '', phu: a.data_moi ? `${fmt.so(a.chot)}/${fmt.so(a.data_moi)} khách mới` : '', tia: nho(d.tia.chot, moi), href: den('hieu-qua'), giai: 'Khách mới trong kỳ có ít nhất một đơn không hủy, không hoàn, chia cho tổng khách mới. Khách kỳ trước có nhiều thời gian để chốt hơn nên thường cao hơn' },
+      ].map(oSo)}</div>`;
+
+      const coGi = a.data_moi || a.so_don || a.hoan_huy || a.hoan_trong_ky;
+      const tien = khoi('Tiền của kỳ', '', html`${a.doanh_thu ? BD.ty([{ ten: 'Đã thu', so: a.da_nhan_tien, mau: BD.MAU[2] }, { ten: 'Đã giao, chưa thu', so: a.giao_chua_thu, mau: BD.MAU[1] }, { ten: 'Chưa giao, chưa thu', so: a.doanh_thu - a.da_nhan_tien - a.giao_chua_thu, mau: BD.XAM }], { dang: 'tien' }) : rong('Chưa có doanh thu')}
+        ${dongSo([
+          ['Đã giao', fmt.tien(a.da_giao), a.doanh_thu ? `${fmt.pt(a.da_giao, a.doanh_thu)} doanh thu` : '', 'Phần doanh thu trong kỳ mà khách đã nhận hàng. Kỳ trước tính tới cùng thời điểm như hôm nay'],
+          App.meta.don_ngoai && a.giao_chua_thu ? ['Đã giao, chưa thu', fmt.tien(a.giao_chua_thu), 'gồm đơn cũ', `Gồm cả đơn có từ trước khi nối ${App.meta.don_ngoai.ten}, vì nơi đó không ghi lúc nào tiền về. Ô Chưa thu ở màn Đơn hàng không tính các đơn cũ này nên thấp hơn`] : null,
+          ['Khách mua lại', fmt.tien(a.doanh_thu_mua_lai), doiKy(a.doanh_thu_mua_lai, b.doanh_thu_mua_lai), 'Doanh thu trong kỳ từ đơn thứ hai trở đi của mỗi khách'],
+          ['Hoàn, hủy', `${fmt.so(a.hoan_trong_ky)} đơn`, a.hoan_trong_ky || b.hoan_trong_ky ? html`${a.tien_hoan ? BD.tienGon(a.tien_hoan) + ' ' : ''}${doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true })}` : '', `Đơn bị hủy hoặc hoàn trong kỳ, kể cả đơn đã tạo từ kỳ trước, trị giá ${fmt.tien(a.tien_hoan)}`],
+        ])}`);
+
+      const nv = App.co('xem_het') && !st.owner ? d.theo_sale.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.lien_he)) : [], dNV = den('nhan-su'), dHQ = den('hieu-qua'), dKH = den('khach-hang');
+      const nguonKhach = kieu => {
+        const cd = kieu === 'chien_dich', ds = (cd ? d.theo_chien_dich : d.theo_nguon).filter(x => x.data_moi || x.doanh_thu).sort((x, y) => y.doanh_thu - x.doanh_thu || y.data_moi - x.data_moi);
+        return ds.length ? dsNgang(ds.map(x => ({ ten: x.name, so: x.doanh_thu, phu: `${fmt.so(x.data_moi)} khách, chốt ${fmt.pt(x.chot, x.data_moi)}` })), { dang: BD.tienGon }, dHQ) : rong('Chưa có số liệu');
+      };
+      const cum = coGi || nv.length || a.viec_qua_han ? [
+        nv.length ? khoi('Nhân viên', dNV, dsNgang(nv.map(x => ({ dd: ddNV(x.id), ten: x.name, so: x.doanh_thu, phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`, <span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, href: den('nhan-su', { owner: x.id }) })), { dang: BD.tienGon }, dNV)) : '',
+        khoi('Phễu khách mới', dHQ, a.data_moi ? html`<div class="bc-tong-quan-pheu">${BD.ngang(d.pheu.map(x => ({ ten: x.name, so: x.so, phu: fmt.pt(x.so, a.data_moi) })))}</div>` : rong('Kỳ này chưa có khách mới')),
+        khoi('Nguồn khách', dHQ, html`<div data-nguon>${nguonKhach('nguon')}</div>`, html`<div class="tab" role="group" aria-label="Xem theo"><button type="button" data-nhom="nguon" aria-pressed="true">Nguồn</button><button type="button" data-nhom="chien_dich" aria-pressed="false">Chiến dịch</button></div>`),
+        khoi('Lý do chưa mua', dKH, d.ly_do.length ? dsNgang(d.ly_do.map(x => ({ ten: x.name, so: x.so })), {}, dKH) : rong('Chưa ghi lý do nào cho khách mới trong kỳ')),
+        khoi('Sản phẩm bán ra', den('san-pham'), d.san_pham.some(x => x.so) ? ngangAnh(d.san_pham.map(x => ({ dd: anhSP(x.ma, 'be'), ten: x.ten, so: x.so, phu: App.meta.du_an.don_vi })), { max: Math.max(...d.san_pham.map(x => x.so)) }) : rong('Kỳ này chưa có đơn')),
+        khoi('Gọi và chăm khách', den('hoi-thoai'), (() => {
+          const t = k => d.theo_sale.reduce((s, x) => s + x[k], 0);
+          return dongSo([
+            ['Cuộc gọi', fmt.so(t('cuoc_goi')), t('cuoc_goi') ? `${fmt.pt(t('nghe_may'), t('cuoc_goi'))} nghe máy` : '', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn'],
+            ['Phản hồi khách mới', choGoi(a.gio_phan_hoi), '', 'Từ lúc có khách tới lần gọi, nhắn đầu tiên. Một nửa số khách được liên hệ nhanh hơn mức này. Tính cả giờ nghỉ, không tính khách chưa liên hệ'],
+            ['Việc quá hạn', html`<span class="${a.viec_qua_han ? 'qua-han' : ''}">${fmt.so(a.viec_qua_han)}</span>`, '', 'Tính đến hôm nay, không theo kỳ đang chọn'],
+            ['Khách từng mua lại', `${fmt.so(a.khach_mua_lai)}/${fmt.so(a.khach_da_mua)}`, a.khach_da_mua ? fmt.pt(a.khach_mua_lai, a.khach_da_mua) : '', 'Khách nhận từ 2 đơn trên tổng khách đã nhận hàng, từ trước tới nay, không theo kỳ đang chọn'],
+          ]);
+        })()),
+      ].filter(Boolean) : [];
+
+      const coBieuDo = coGi && ngay.length > 1;
+      ve(than, html`${coGi ? '' : st.rong('khách mới hay đơn nào')}${so}${coGi ? html`<div class="o-luoi bc-tong-quan-tren">${coBieuDo ? html`<section class="khoi r8"><div class="khoi-dau"><h2>Theo ${g.kieu}</h2><div class="tab" role="group" aria-label="Biểu đồ"><button type="button" data-loat="tien">Doanh thu</button><button type="button" data-loat="moi">Khách mới</button></div></div><div data-bd></div><div data-bang></div></section>` : ''}<div class="${coBieuDo ? 'r4' : 'r12'}">${tien}</div></div>`
+        : ''}
+        <div class="bc-tong-quan-cum n${cum.length}">${cum}</div>`);
+
+      const veBD = loat => {
+        $$('[data-loat]', than).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.loat === loat)));
+        const l = [{ ten: loat === 'tien' ? 'Doanh thu' : 'Khách mới', so: g.cot.map(c => c[loat]) }], dang = loat === 'tien' ? 'tien' : 'so';
+        BD.cot($('[data-bd]', than), { nhan: g.cot.map(c => fmt.ngayNgan(c.tu)), loat: l, dang, cao: 210, moTa: `${l[0].ten} theo ${g.kieu}` });
+        ve($('[data-bang]', than), BD.bangSo({ nhan: g.cot.map(c => ky.chu(c.tu, c.den)), loat: l, dang, dau: g.kieu === 'ngày' ? 'Ngày' : 'Tuần' }));
+      };
+      if (coBieuDo) { veBD('tien'); on(than, 'click', '[data-loat]', x => veBD(x.dataset.loat)); }
+      on(than, 'click', '[data-nhom]', x => { $$('[data-nhom]', than).forEach(y => y.setAttribute('aria-pressed', String(y === x))); ve($('[data-nguon]', than), nguonKhach(x.dataset.nhom)); });
+    },
+  });
+})();

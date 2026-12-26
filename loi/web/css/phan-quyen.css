@@ -1,0 +1,59 @@
+/* Cài đặt > Phân quyền */
+.phan-quyen { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 16px; align-items: start; }
+.phan-quyen-ds { position: sticky; top: calc(var(--cao-tren) + 14px); display: grid; gap: 2px; padding: 6px; background: var(--mat); border: 1px solid var(--vien); border-radius: var(--bo-to); box-shadow: var(--bong); max-height: calc(100vh - var(--cao-tren) - 40px); overflow-y: auto; }
+.phan-quyen-ds button { position: relative; display: block; padding: 8px 30px 8px 11px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.phan-quyen-ds button:hover { background: var(--nen); }
+.phan-quyen-ds b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.phan-quyen-ds small { display: block; color: var(--chu-mo); line-height: 1.4; }
+.phan-quyen-ds [aria-current] { background: var(--chinh-nhat); color: var(--chinh); }
+.phan-quyen-ds .icon { position: absolute; right: 10px; top: 10px; width: 16px; height: 16px; color: var(--chu-mo); }
+.phan-quyen-ds .quyen-doi::after { content: ""; position: absolute; right: 13px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--vang-hp); }
+
+.phan-quyen-ct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 980px; }
+.phan-quyen-dau { display: flex; align-items: center; gap: 10px; } .phan-quyen-dau > div { flex: 1; min-width: 0; } .phan-quyen-dau h3 { font-size: 18px; line-height: 1.3; }
+.phan-quyen-nguoi { display: flex; } .phan-quyen-nguoi .dd { box-shadow: 0 0 0 2px var(--nen); } .phan-quyen-nguoi .dd + .dd { margin-left: -7px; }
+
+.phan-quyen-nhom { background: var(--mat); border: 1px solid var(--vien); border-radius: var(--bo-to); box-shadow: var(--bong); }
+.phan-quyen-nhom header { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--vien); }
+.phan-quyen-nhom header button { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.phan-quyen-nhom header .icon { color: var(--chinh); } .phan-quyen-nhom header .so { font-size: var(--chu-nho); }
+@media (min-width: 861px) { .phan-quyen-nhom header button { pointer-events: none; } .phan-quyen-nhom header button > .icon:last-child { display: none; } }
+.phan-quyen-o { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 36px; padding: 6px 16px 8px; }
+.phan-quyen-o .cong-tac { justify-content: space-between; min-height: 40px; padding: 5px 0; }
+.phan-quyen-o small { display: block; color: var(--chu-mo); line-height: 1.35; }
+.phan-quyen-o .cong-tac > span { position: relative; } .phan-quyen-o .quyen-doi > span::before { content: ""; position: absolute; left: -11px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--vang-hp); }
+.phan-quyen-nhom input:indeterminate { background: #7f95b5; } .phan-quyen-nhom input:indeterminate::after { transform: translateX(8px); }
+
+/* Xem thử */
+@media (min-width: 861px) { .hop.phan-quyen-thu { width: min(660px, calc(100vw - 32px)); } }
+.phan-quyen-hai { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; }
+.phan-quyen-hai h4 { margin: 14px 0 4px; font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .phan-quyen-hai > div > h4:first-child { margin-top: 0; }
+.phan-quyen-menu { padding: 14px 10px; border-radius: var(--bo-to); background: var(--chinh-dam); color: #dbe5f3; align-self: start; }
+.phan-quyen-menu h4 { padding: 0 10px; color: #a9bbd4; } .phan-quyen-menu span { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: var(--bo); } .phan-quyen-menu .vao { background: #ffffff1f; color: #fff; font-weight: 600; } .phan-quyen-menu .vao .icon { color: var(--vang-hp); }
+.phan-quyen-lam ul { margin: 0; padding: 0; list-style: none; } .phan-quyen-lam ul.duoc { columns: 2; column-gap: 16px; } .phan-quyen-lam li { display: flex; gap: 8px; padding: 3px 0; break-inside: avoid; } .phan-quyen-lam li .icon { margin-top: 2px; color: var(--chinh); } .phan-quyen-lam .duoc .icon { color: var(--tot); }
+
+/* So sánh */
+.phan-quyen-ss-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; min-height: 24px; }
+.phan-quyen-ss { position: relative; overflow: auto; max-height: calc(100vh - 230px); }
+.phan-quyen-ss table { border-collapse: separate; border-spacing: 0; }
+.phan-quyen-ss :is(th, td) { padding: 7px 12px; text-align: center; }
+.phan-quyen-ss tbody th { position: sticky; left: 0; z-index: 1; background: var(--mat); text-align: left; font-size: 14px; font-weight: 400; color: var(--chu); }
+.phan-quyen-ss thead th { position: sticky; top: 0; z-index: 2; } .phan-quyen-ss thead th:first-child { left: 0; z-index: 3; }
+.phan-quyen-ss thead button { min-height: 40px; padding: 2px 8px; border: 0; border-radius: var(--bo); background: none; color: var(--chinh); font: 600 14px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer; } .phan-quyen-ss thead button:hover { background: var(--chinh-nhat); } .phan-quyen-ss thead small { display: block; font-weight: 400; color: var(--chu-mo); }
+.phan-quyen-ss .nhom > * { background: var(--nen); } .phan-quyen-ss .nhom th { font-weight: 650; }
+.phan-quyen-ss tbody tr:last-child > * { border-bottom: 1px solid var(--vien); }
+.phan-quyen-ss td .icon { display: block; margin: auto; color: var(--tot); stroke-width: 2.4; } .phan-quyen-ss td i { display: block; width: 10px; height: 2px; margin: auto; border-radius: 1px; background: var(--vien-dam); }
+.phan-quyen-ss tbody tr:not(.nhom):hover > * { background: #f6f9fd; }
+
+@media (max-width: 1180px) { .phan-quyen { grid-template-columns: minmax(0, 1fr); } .phan-quyen-ds { position: static; display: flex; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; } .phan-quyen-ds button { flex: none; min-height: 52px; padding: 7px 14px; border: 1px solid var(--vien); background: var(--mat); white-space: nowrap; } .phan-quyen-ds [aria-current] { border-color: var(--chinh); background: var(--chinh-nhat); } .phan-quyen-ds button:has(.icon) { padding-right: 34px; } .phan-quyen-ds .quyen-doi::after { right: 5px; top: 5px; } }
+@media (max-width: 350px) { .cai-dat-dau .tab button { padding-inline: 8px; } .cai-dat-dau .nhom-nut > .nut { padding-inline: 9px; } }
+@media (max-width: 860px) {
+  .phan-quyen { gap: 14px; } .phan-quyen-ds { margin-inline: -12px; padding-inline: 12px; }
+  .phan-quyen-nguoi { display: none; } .phan-quyen-ct { gap: 10px; }
+  /* Mỗi nhóm một dòng, chạm để mở */
+  .phan-quyen-nhom header { padding: 0 14px; border-bottom: 0; } .phan-quyen-nhom header button { min-height: 54px; } .phan-quyen-nhom header button > .icon:last-child { width: 16px; color: var(--chu-mo); transition: transform .15s; } .phan-quyen-nhom.mo-ra header button > .icon:last-child { transform: rotate(90deg); }
+  .phan-quyen-nhom header .cong-tac { min-height: 44px; }
+  .phan-quyen-o { display: none; grid-template-columns: 1fr; padding: 2px 14px 8px; border-top: 1px solid var(--vien); } .mo-ra > .phan-quyen-o { display: grid; } .phan-quyen-o .cong-tac { min-height: 46px; }
+  .phan-quyen-hai { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .phan-quyen-ss { max-height: calc(100dvh - 260px); } .phan-quyen-ss :is(th, td) { padding: 8px; } .phan-quyen-ss tbody th { min-width: 132px; max-width: 132px; white-space: normal; } .phan-quyen-ss thead button { max-width: 96px; font-size: 13px; }
+}

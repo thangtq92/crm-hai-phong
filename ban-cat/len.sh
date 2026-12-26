@@ -1,0 +1,39 @@
+set -euo pipefail
+# Thay ma dot 3. Sao luu truoc, khong dung toi du-lieu, du_an.json, kich_ban.json, hinh. Hong thi tu quay lai ban cu.
+T=${1:?thieu ten dot}
+G=/var/lib/crm-hai-phong; O=/opt/crm-hai-phong
+dem() { python3 -I - <<'PY'
+import sqlite3
+G='/var/lib/crm-hai-phong/du-lieu/'
+for m in ('an-cung','msmile'):
+    c=sqlite3.connect(f'file:{G}{m}/crm.db?mode=ro',uri=True); print(m,*c.execute('SELECT (SELECT COUNT(*) FROM customers),(SELECT COUNT(*) FROM orders),(SELECT COALESCE(SUM(total),0) FROM orders),(SELECT COUNT(*) FROM users),(SELECT COUNT(*) FROM san_pham)').fetchone(), c.execute('PRAGMA quick_check').fetchone()[0])
+c=sqlite3.connect(f'file:{G}trung-tam/crm.db?mode=ro',uri=True); print('trung-tam',*c.execute('SELECT (SELECT COUNT(*) FROM tai_khoan),(SELECT COUNT(*) FROM thanh_vien),(SELECT COUNT(*) FROM du_an)').fetchone())
+PY
+}
+song() { for i in $(seq 60); do curl -sf http://127.0.0.1:8686/tt/api/toi >/dev/null && [ "$(pgrep -u crm -c python3)" -ge 3 ] && return 0; sleep .5; done; return 1; }
+install -m 755 -o root -g root /tmp/sao-luu-crm /usr/local/sbin/sao-luu-crm
+N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
+DOI=0
+quay() {
+  trap - ERR; echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat || true
+  systemctl stop crm || true
+  if [ $DOI = 1 ]; then rm -rf $O; mv $O.truoc $O; rm -rf $G/du_an; cp -a /root/du_an.truoc $G/du_an; fi
+  systemctl start crm; exit 1
+}
+trap quay ERR
+systemctl stop crm
+/usr/local/sbin/sao-luu-crm >/dev/null; cp -p "/var/backups/crm-hai-phong/crm-$(date +%F).tgz" "/root/truoc-$T.tgz"
+dem > /root/truoc.txt
+rm -rf /root/du_an.truoc; cp -a $G/du_an /root/du_an.truoc
+rm -rf $O.truoc; mv $O $O.truoc; DOI=1; mkdir $O; cp -r "$N"/chay.py "$N"/loi "$N"/trung_tam $O/; chown -R root:root $O; chmod -R u=rwX,go=rX $O
+cp -r "$N"/du_an/. $G/du_an/
+# Dot nao them khai bao trong du_an.json, kich_ban.json thi gui kem /tmp/cau-hinh-<dot>.py; quyen file chinh lai ngay sau
+if [ -f "/tmp/cau-hinh-$T.py" ]; then python3 -I -X utf8 "/tmp/cau-hinh-$T.py" $G/du_an/msmile; fi
+chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
+systemctl start crm
+song || quay
+trap - ERR
+sleep 4; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU"
+echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
+grep -rh Traceback $G/du-lieu --include=*.log | tail -3 || true
+/usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"

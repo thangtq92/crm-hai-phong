@@ -1,0 +1,516 @@
+"""Khung chung: cơ sở dữ liệu, hằng số, tiện ích, đăng ký API. Không cần cài thêm thư viện."""
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import secrets
+import sqlite3
+import threading
+import unicodedata
+from contextlib import contextmanager
+from functools import lru_cache
+
+from . import du_an, quyen
+from .du_an import D
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB_PATH = os.environ.get('CRM_DB') or os.path.join(du_an.GOC, 'du-lieu', du_an.MA, 'crm.db')
+KICH_BAN = du_an.tep_kich_ban()
+LOCK = threading.RLock()
+
+PIPELINE = ['Data mới', 'Đã liên hệ', 'Đã khai thác nhu cầu', 'Đã tư vấn giải pháp', 'Đang Follow',
+            'Đã chốt đơn', 'Đang giao hàng', 'Giao hàng thành công', 'Đang CSKH', 'Đến kỳ Resale',
+            'Khách mua lại', 'Khách trung thành']
+NGOAI_LE = ['Không nghe máy', 'Sai số', 'Không nhu cầu', 'Từ chối liên hệ', 'Hủy đơn', 'Hoàn hàng', 'Khiếu nại']
+# Các trạng thái này chỉ do đơn hàng / sự cố tạo ra, không chọn tay
+TU_DONG = ['Đã chốt đơn', 'Đang giao hàng', 'Giao hàng thành công', 'Hủy đơn', 'Hoàn hàng', 'Khiếu nại']
+KET_QUA = ['Đã nói chuyện', 'Khách hẹn gọi lại', 'Không nghe máy', 'Đã gửi tin nhắn',
+           'Không nhu cầu', 'Sai số', 'Từ chối liên hệ']
+KENH = ['Gọi điện', 'Zalo', 'Facebook', 'Khác']
+LY_DO, NGUON, CHECKLIST = D['ly_do'], D['nguon'], D['checklist']
+XUNG_HO = ['Chị', 'Anh', 'Cô', 'Chú', 'Bác', 'Ông', 'Bà', 'Em']
+DON_TT = ['Chờ giao', 'Đang giao', 'Giao thành công', 'Hủy đơn', 'Hoàn hàng']
+# Mốc nhắc: {số ngày: tên việc}. Follow tính từ ngày tư vấn đầu, CSKH tính từ ngày khách nhận hàng
+MOC_FOLLOW, MOC_CSKH = D['moc_follow'], D['moc_cskh']
+CAI_DAT = {'giam_toi_da_sale': 0, 'so_don_trung_thanh': 3, 'so_lan_goi_nho': 3,
+           'chinh_sach_uu_dai': '', 'chinh_sach_doi_tra': '', 'chinh_sach_giao_hang': '', **D['cai_dat']}
+
+# Thêm trường mới: chỉ cần thêm cột vào đây (phải có DEFAULT nếu NOT NULL), lần mở sau phần mềm tự thêm vào dữ liệu cũ.
+# Chỉ mục đặt ở CHI_MUC bên dưới.
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, username TEXT UNIQUE,
+  role TEXT NOT NULL DEFAULT 'sale', pw TEXT, active INTEGER NOT NULL DEFAULT 1, mau INTEGER NOT NULL DEFAULT 0,
+  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', tuy_chon TEXT NOT NULL DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL, het_han TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS vai_tro(id TEXT PRIMARY KEY, ten TEXT NOT NULL, mo_ta TEXT NOT NULL DEFAULT '', quyen TEXT NOT NULL DEFAULT '[]', thu_tu INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, xung_ho TEXT NOT NULL DEFAULT 'Chị', name TEXT NOT NULL,
+  phone TEXT NOT NULL UNIQUE, area TEXT DEFAULT '', age TEXT DEFAULT '',
+  source TEXT DEFAULT '', campaign TEXT DEFAULT '', ad_content TEXT DEFAULT '',
+  wish TEXT DEFAULT '', current_product TEXT DEFAULT '', dia_chi TEXT DEFAULT '',
+  budget TEXT DEFAULT '', solution TEXT DEFAULT '', concern TEXT DEFAULT '', lost_reason TEXT DEFAULT '',
+  consent TEXT NOT NULL DEFAULT 'Chưa hỏi', consent_channel TEXT DEFAULT '', consent_time TEXT DEFAULT '',
+  trong_kho INTEGER NOT NULL DEFAULT 0, dnc INTEGER NOT NULL DEFAULT 0, miss_count INTEGER NOT NULL DEFAULT 0,
+  remaining TEXT DEFAULT '', runout TEXT DEFAULT '', note TEXT DEFAULT '',
+  tu_van_dau TEXT DEFAULT '', gioi_thieu TEXT DEFAULT '', anh TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'Data mới', owner_id INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL,
+  mau INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS activities(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER,
+  type TEXT NOT NULL, content TEXT DEFAULT '', result TEXT DEFAULT '', created TEXT NOT NULL,
+  nhom TEXT NOT NULL DEFAULT '', dot INTEGER NOT NULL DEFAULT 0, nghi INTEGER, moc INTEGER);
+CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, owner_id INTEGER,
+  kind TEXT NOT NULL, milestone INTEGER, title TEXT NOT NULL, due TEXT NOT NULL, order_id INTEGER, incident_id INTEGER,
+  status TEXT NOT NULL DEFAULT 'cho', result TEXT DEFAULT '', done_at TEXT, created TEXT NOT NULL,
+  gio TEXT NOT NULL DEFAULT '', so_lan_doi INTEGER NOT NULL DEFAULT 0, nhom TEXT, tre INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER,
+  so_luong INTEGER NOT NULL DEFAULT 0, hang TEXT NOT NULL DEFAULT '', loai TEXT NOT NULL DEFAULT 'Bán', goc_id INTEGER,
+  nguon TEXT NOT NULL DEFAULT '', ma_ngoai TEXT NOT NULL DEFAULT '', ma_vd TEXT NOT NULL DEFAULT '', van_chuyen TEXT NOT NULL DEFAULT '',
+  subtotal INTEGER NOT NULL, discount INTEGER NOT NULL DEFAULT 0, ship INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL,
+  receiver TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL, pay TEXT NOT NULL, eta TEXT NOT NULL,
+  note TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'Chờ giao', reason TEXT DEFAULT '',
+  created TEXT NOT NULL, delivered TEXT DEFAULT '', created_by INTEGER, duyet_boi INTEGER, ma_gui TEXT,
+  paid_at TEXT NOT NULL DEFAULT '', closed_at TEXT NOT NULL DEFAULT '', cu INTEGER NOT NULL DEFAULT 0, cham_id INTEGER,
+  uu_dai INTEGER NOT NULL DEFAULT 0, uu_dai_ct TEXT NOT NULL DEFAULT '', cua_hang TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS san_pham(ma TEXT PRIMARY KEY, ten TEXT NOT NULL DEFAULT '', ngan TEXT NOT NULL DEFAULT '', gia INTEGER NOT NULL DEFAULT 0,
+  gia_duyet INTEGER NOT NULL DEFAULT 0, mau_sac TEXT NOT NULL DEFAULT '[]', size TEXT NOT NULL DEFAULT '[]', dang_ban INTEGER NOT NULL DEFAULT 1,
+  ngay_ve TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', thu_tu INTEGER NOT NULL DEFAULT 0, anh TEXT NOT NULL DEFAULT '[]', gia_von INTEGER,
+  nhom TEXT NOT NULL DEFAULT '', thuoc_tinh TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS don_dong(id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL, ma TEXT NOT NULL, mau_sac TEXT NOT NULL DEFAULT '',
+  size TEXT NOT NULL DEFAULT '', so_luong INTEGER NOT NULL DEFAULT 1, gia INTEGER NOT NULL DEFAULT 0, tra INTEGER NOT NULL DEFAULT 0, tang INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS nguon_don(nguon TEXT NOT NULL, shop TEXT NOT NULL, ma_ngoai TEXT NOT NULL, order_id INTEGER, cap_nhat TEXT NOT NULL DEFAULT '',
+  tt_goc TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL DEFAULT '', so TEXT NOT NULL DEFAULT '', PRIMARY KEY(nguon, shop, ma_ngoai));
+CREATE TABLE IF NOT EXISTS sp_ngoai(nguon TEXT NOT NULL, ma_ngoai TEXT NOT NULL, ma TEXT NOT NULL DEFAULT '', ten TEXT NOT NULL DEFAULT '', PRIMARY KEY(nguon, ma_ngoai));
+CREATE TABLE IF NOT EXISTS nguon_chay(id INTEGER PRIMARY KEY, nguon TEXT NOT NULL, bat_dau TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '',
+  so_moi INTEGER NOT NULL DEFAULT 0, so_sua INTEGER NOT NULL DEFAULT 0, so_loi INTEGER NOT NULL DEFAULT 0, loi TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS incidents(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER, assignee_id INTEGER,
+  product TEXT NOT NULL, lot TEXT DEFAULT '', occurred TEXT NOT NULL, severity TEXT NOT NULL, description TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Đang xử lý', resolution TEXT DEFAULT '', prev_status TEXT DEFAULT '',
+  created TEXT NOT NULL, resolved_at TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, reviewer_id INTEGER, call_code TEXT DEFAULT '',
+  call_date TEXT NOT NULL, points TEXT NOT NULL DEFAULT '{}', comments TEXT NOT NULL DEFAULT '{}',
+  violation TEXT NOT NULL DEFAULT 'Chưa xác nhận', total INTEGER NOT NULL DEFAULT 0, rank TEXT NOT NULL DEFAULT 'Chưa chấm đủ',
+  strength TEXT DEFAULT '', improve TEXT DEFAULT '', commitment TEXT DEFAULT '', created TEXT NOT NULL, mau INTEGER NOT NULL DEFAULT 0,
+  ngay_kem TEXT DEFAULT '', seen_at TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS xin_giam(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+  discount INTEGER NOT NULL, ly_do TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'cho', reviewer_id INTEGER,
+  created TEXT NOT NULL, decided_at TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS chan_so(phone TEXT PRIMARY KEY, created TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS nhat_ky(id INTEGER PRIMARY KEY, user_id INTEGER, viec TEXT NOT NULL, chi_tiet TEXT DEFAULT '',
+  customer_id INTEGER, created TEXT NOT NULL);
+"""
+
+
+def _tach(cot):
+    return [x.strip() for x in re.split(r",(?![^(]*\))", cot) if x.strip()]
+
+
+COT_KHACH_CHUNG = {x.split()[0] for x in _tach(re.sub(r"\s+", " ", re.search(r"EXISTS customers\((.*?)\);", SCHEMA, re.S)[1]))}
+
+
+def _them_cot(schema):
+    """Ghép cột riêng của dự án (ô hồ sơ khai trong du_an.json, COT trong du_lieu.py) vào câu tạo bảng."""
+    m = du_an.du_lieu()
+    them = {b: _tach(c) for b, c in getattr(m, "COT", {}).items()}
+    them["customers"] = _tach(du_an.cot_truong()) + them.get("customers", [])
+    for bang, cot in them.items():
+        if cot:
+            schema, n = re.subn(rf"(EXISTS {bang}\(.*?)\);", lambda k: k[1] + ",\n  " + ", ".join(cot) + ");", schema, count=1, flags=re.S)
+            if not n:
+                raise SystemExit(f"Dự án khai cột cho bảng không có: {bang}")
+    return schema + getattr(m, "SCHEMA", "")
+
+
+CHI_MUC = """
+DROP INDEX IF EXISTS c_owner; DROP INDEX IF EXISTS t_c; DROP INDEX IF EXISTS o_c; DROP INDEX IF EXISTS a_ngay;
+CREATE INDEX IF NOT EXISTS c_nv ON customers(owner_id, updated);
+CREATE INDEX IF NOT EXISTS c_moi ON customers(updated);
+CREATE INDEX IF NOT EXISTS c_tao ON customers(created);
+DROP INDEX IF EXISTS c_tt;
+CREATE INDEX IF NOT EXISTS c_tt2 ON customers(status, updated, trong_kho, owner_id);
+CREATE INDEX IF NOT EXISTS a_c ON activities(customer_id, created);
+CREATE INDEX IF NOT EXISTS a_lh ON activities(customer_id, created, result, nhom, dot, nghi) WHERE type='lien_he';
+CREATE INDEX IF NOT EXISTS a_ngay2 ON activities(created, user_id, result, customer_id, nhom, moc, dot, nghi) WHERE type='lien_he';
+CREATE INDEX IF NOT EXISTS a_khach ON activities(created, customer_id);
+CREATE INDEX IF NOT EXISTS a_ghi ON activities(created) WHERE type='ghi_chu';
+CREATE INDEX IF NOT EXISTS t_due ON tasks(status, due);
+CREATE INDEX IF NOT EXISTS t_ngay ON tasks(due);
+CREATE INDEX IF NOT EXISTS t_khach ON tasks(customer_id, status, due, id);
+CREATE INDEX IF NOT EXISTS t_nv ON tasks(owner_id, status, due);
+CREATE INDEX IF NOT EXISTS t_xong ON tasks(done_at) WHERE done_at IS NOT NULL;
+CREATE INDEX IF NOT EXISTS t_don ON tasks(order_id) WHERE order_id IS NOT NULL;
+DROP INDEX IF EXISTS o_khach;
+CREATE INDEX IF NOT EXISTS o_khach2 ON orders(customer_id, status, cu, delivered, loai, total);
+CREATE INDEX IF NOT EXISTS o_dau ON orders(customer_id, id) WHERE loai='Bán' AND status NOT IN('Hủy đơn','Hoàn hàng');
+CREATE INDEX IF NOT EXISTS o_thu ON orders(paid_at, cu, status, pay, eta, total);
+-- Đừng thêm chỉ mục rộng trên orders mở đầu bằng status: SQLite bỏ o_dong để dùng nó, báo cáo doanh số chậm hơn gấp đôi
+CREATE INDEX IF NOT EXISTS o_dong ON orders(closed_at);
+CREATE INDEX IF NOT EXISTS d_don ON don_dong(order_id);
+CREATE INDEX IF NOT EXISTS d_ma ON don_dong(ma, order_id);
+CREATE INDEX IF NOT EXISTS o_tao ON orders(created);
+CREATE UNIQUE INDEX IF NOT EXISTS o_ma ON orders(ma_gui) WHERE ma_gui IS NOT NULL;
+-- Việc đã quá hạn mà bị dời ngày hoặc hủy thì nhớ là trễ, để báo cáo Đúng hẹn không bị đẹp lên nhờ dời ngày
+CREATE TRIGGER IF NOT EXISTS t_tre_doi AFTER UPDATE OF due ON tasks WHEN NEW.due>OLD.due AND OLD.due<date('now','localtime') AND OLD.status<>'tam_dung'
+  BEGIN UPDATE tasks SET tre=1 WHERE id=NEW.id; END;
+CREATE TRIGGER IF NOT EXISTS t_tre_huy AFTER UPDATE OF status ON tasks WHEN NEW.status='huy' AND OLD.status='cho' AND OLD.due<date('now','localtime')
+  BEGIN UPDATE tasks SET tre=1 WHERE id=NEW.id; END;
+CREATE INDEX IF NOT EXISTS o_cham ON orders(cham_id) WHERE cham_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS i_c ON incidents(customer_id, status);
+CREATE INDEX IF NOT EXISTS n_ngay ON nhat_ky(created);
+CREATE INDEX IF NOT EXISTS n_nguoi ON nhat_ky(user_id, created);
+CREATE INDEX IF NOT EXISTS s_ngay ON scores(call_date);
+"""
+
+SCHEMA = _them_cot(SCHEMA)
+
+
+class Loi(Exception):
+    """Lỗi báo cho người dùng bằng tiếng Việt."""
+    def __init__(self, msg, code=400):
+        super().__init__(msg)
+        self.msg, self.code = msg, code
+
+
+class Tep:
+    """Trả về để trình duyệt tải tệp."""
+    def __init__(self, name, mime, data):
+        self.name, self.mime, self.data, self.xem = name, mime, data, False  # xem=True: hiện trong trang, trình duyệt giữ lâu dài
+
+
+ROUTES = {}
+LON = {'/api/nhap/xem', '/api/nhap/luu'}  # lệnh nhận tệp tới 12 MB (lệnh khác tối đa 1 MB); phần riêng của dự án thêm đường của mình vào đây
+
+
+def route(method, path, quyen=None, raw=False):
+    """quyen='khoa' hoặc ('a','b') = cần một trong các quyền đó (xem quyen.py). raw=True = ctx.raw là bytes tệp tải lên."""
+    def deco(fn):
+        if (method, path) in ROUTES:
+            raise RuntimeError(f'Trùng đường dẫn {method} {path}')
+        ROUTES[(method, path)] = (fn, (quyen,) if isinstance(quyen, str) else quyen, raw)
+        return fn
+    return deco
+
+
+class Ctx:
+    def __init__(self, db, user, body, q, raw, ip):
+        self.db, self.user, self.body, self.q, self.raw, self.ip = db, user, body, q, raw, ip
+
+    def co(self, *khoa):
+        """Người đang gọi có ít nhất một trong các quyền này."""
+        return quyen.co(self.user, *khoa)
+
+
+_db = None
+DOC_CUNG_LUC = 3  # số yêu cầu chỉ đọc chạy cùng lúc. Đo với 30 người: nhiều hơn thì các luồng Python giành nhau, báo cáo chậm hẳn
+_kho_doc, _luot_doc, _doi_doc = [], threading.BoundedSemaphore(DOC_CUNG_LUC), 0
+
+
+class KetNoiDoc(sqlite3.Connection):
+    """Kết nối chỉ đọc. Dòng nhật ký phát sinh trong lúc đọc được xếp vào cho_ghi, server.py ghi ngay sau đó bằng kết nối ghi."""
+    cho_ghi = ()
+
+
+def _cot_thieu(c):
+    """Các lệnh thêm cột còn thiếu so với SCHEMA. Rỗng nếu dữ liệu đã đúng bản."""
+    m = sqlite3.connect(':memory:')
+    m.executescript(SCHEMA)
+    lenh = []
+    for (b,) in m.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+        co = {r[1] for r in c.execute(f'PRAGMA table_info({b})')}
+        for _, ten, kieu, nn, md, _ in m.execute(f'PRAGMA table_info({b})').fetchall():
+            if co and ten not in co:
+                lenh.append(f"ALTER TABLE {b} ADD COLUMN {ten} {kieu}{' NOT NULL' if nn else ''}"
+                            + (f' DEFAULT {md}' if md is not None else ''))
+    m.close()
+    return lenh
+
+
+def mo_db(duong_dan):
+    """Mở dữ liệu, tự nâng cấp nếu là bản cũ (sao lưu trước khi nâng cấp)."""
+    os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
+    c = _noi(duong_dan)
+    try:
+        tot = c.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
+    except sqlite3.DatabaseError:
+        tot = False
+    if not tot:
+        raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
+    c.execute('PRAGMA journal_mode=WAL')
+    m = du_an.du_lieu()
+    truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới
+    lenh = _cot_thieu(c)
+    if lenh or truoc:
+        d = os.path.join(os.path.dirname(duong_dan), 'sao-luu')
+        os.makedirs(d, exist_ok=True)
+        b = sqlite3.connect(os.path.join(d, f"truoc-nang-cap-{dt.datetime.now():%Y-%m-%d-%H%M%S}.db"))
+        c.backup(b)
+        b.close()
+    if truoc:
+        m.truoc(c)
+        lenh = _cot_thieu(c)
+    c.executescript(SCHEMA)
+    for x in lenh:
+        c.execute(x)
+    c.executescript(CHI_MUC + getattr(m, 'CHI_MUC', ''))
+    quyen.tao_san(c)
+    from . import hang
+    hang.tao_san(c)
+    from . import marketing, san_pham
+    san_pham.tao_san(c)
+    marketing.tao_san(c)
+    if hasattr(m, 'nang_cap'):
+        m.nang_cap(c)
+    c.commit()
+    _thong_ke(c)
+    return c
+
+
+def _noi(duong_dan, lop=sqlite3.Connection, bo_dem=32):
+    """Mở một kết nối với bộ đệm bo_dem MB. Chờ tối đa 15 giây nếu chương trình khác (khôi phục, sao lưu) đang giữ tệp."""
+    c = sqlite3.connect(duong_dan, timeout=15, check_same_thread=False, factory=lop, cached_statements=300)
+    c.row_factory = sqlite3.Row
+    c.execute(f'PRAGMA cache_size=-{bo_dem * 1024}')
+    c.create_function('bo_dau', 1, bo_dau, deterministic=True)
+    return c
+
+
+def _thong_ke(c):
+    """Cập nhật số liệu để SQLite chọn đúng chỉ mục. Chỉ đọc mẫu nên nhanh, bảng ít đổi thì tự bỏ qua."""
+    c.execute('PRAGMA analysis_limit=1000')
+    c.execute('PRAGMA optimize=0x10002')
+    c.commit()
+
+
+def db():
+    global _db
+    if _db is None:
+        _db = mo_db(DB_PATH)
+    return _db
+
+
+@contextmanager
+def doc():
+    """Mượn một kết nối chỉ đọc. Nhiều người đọc cùng lúc, không chờ người đang ghi; cả lượt thấy cùng một ảnh dữ liệu."""
+    with _luot_doc:
+        doi = _doi_doc
+        try:
+            c = _kho_doc.pop()
+        except IndexError:
+            c = _noi(DB_PATH, KetNoiDoc, 16)
+            c.execute('PRAGMA query_only=1')
+        try:
+            c.cho_ghi = []
+            c.execute('BEGIN')
+            yield c
+            c.rollback()
+        except BaseException:
+            c.close()  # câu lệnh dở dang có thể còn giữ ảnh dữ liệu cũ: bỏ kết nối này
+            raise
+        if doi == _doi_doc:
+            _kho_doc.append(c)
+        else:
+            c.close()
+
+
+def bao_duong():
+    """Gọi vài giờ một lần. Mở lại các kết nối đọc để chúng dùng số liệu mới."""
+    global _doi_doc
+    with LOCK:
+        _thong_ke(db())
+        _doi_doc += 1
+        while _kho_doc:
+            _kho_doc.pop().close()
+
+
+def ghi_sau(ds):
+    """Ghi các dòng nhật ký đã xếp trong một lượt đọc."""
+    if ds:
+        with LOCK:
+            c = db()
+            try:
+                for lenh, a in ds:
+                    c.execute(lenh, a)
+                c.commit()
+            except BaseException:
+                c.rollback()
+                raise
+
+
+@contextmanager
+def ngoai_khoa():
+    """Nhả khóa trong lúc làm việc nặng (băm mật khẩu, đọc tệp). Chỉ dùng trong API và TRƯỚC khi ghi dữ liệu."""
+    LOCK.release()
+    try:
+        yield
+    finally:
+        LOCK.acquire()
+
+
+def nhat_ky(db, uid, viec, chi_tiet='', customer_id=None):
+    d = dict(user_id=uid, viec=viec, chi_tiet=chi_tiet[:1000], customer_id=customer_id, created=bay_gio())
+    if isinstance(db, KetNoiDoc):
+        db.cho_ghi.append(('INSERT INTO nhat_ky(user_id,viec,chi_tiet,customer_id,created) VALUES(:user_id,:viec,:chi_tiet,:customer_id,:created)', d))
+    else:
+        chen(db, 'nhat_ky', d)
+
+
+def rows(cur):
+    return [dict(r) for r in cur]
+
+
+def one(cur):
+    r = cur.fetchone()
+    return dict(r) if r else None
+
+
+def chen(db, bang, d):
+    """INSERT từ dict, trả id. Tên cột do code đặt, không lấy từ người dùng."""
+    k = list(d)
+    return db.execute(f"INSERT INTO {bang}({','.join(k)}) VALUES({','.join('?' * len(k))})", [d[x] for x in k]).lastrowid
+
+
+def sua(db, bang, id_, d):
+    if d:
+        db.execute(f"UPDATE {bang} SET {','.join(k + '=?' for k in d)} WHERE id=?", [*d.values(), id_])
+
+
+def hom_nay():
+    return dt.date.today().isoformat()
+
+
+def bay_gio():
+    return dt.datetime.now().isoformat(timespec='seconds')
+
+
+def ngay_vn(ngay):
+    return '/'.join(reversed(ngay[:10].split('-')))
+
+
+def tien(n):
+    return f'{n:,}đ'.replace(',', '.')
+
+
+def cong_ngay(ngay, n):
+    return (dt.date.fromisoformat(ngay[:10]) + dt.timedelta(days=n)).isoformat()
+
+
+def doc_ngay(s, ten='Ngày', bat_buoc=True):
+    """Kiểm tra YYYY-MM-DD."""
+    s = str(s or '').strip()[:10]
+    if not s and not bat_buoc:
+        return ''
+    try:
+        d = dt.date.fromisoformat(s)
+        if not 2000 <= d.year <= 2100:
+            raise ValueError
+        return d.isoformat()
+    except ValueError:
+        raise Loi(f'{ten} chưa đúng')
+
+
+def doc_gio(v):
+    """'' hoặc 'HH:MM'."""
+    v = str(v or '').strip()
+    if v and not re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', v):
+        raise Loi('Giờ hẹn chưa đúng')
+    return v
+
+
+def doc_int(v, ten='Số', thap=0, cao=10**10):
+    try:
+        if isinstance(v, (bool, float)) and v != int(v):
+            raise ValueError
+        n = int(v) if isinstance(v, float) else int(str(v if v not in (None, '') else 0))
+    except (ValueError, TypeError, OverflowError):
+        raise Loi(f'{ten} phải là số nguyên')
+    if not thap <= n <= cao:
+        raise Loi(f'{ten} phải từ {thap:,} đến {cao:,}'.replace(',', '.'))
+    return n
+
+
+def chuoi(v, dai=2000):
+    return str(v if v is not None else '').strip()[:dai]
+
+
+def chuan_sdt(s):
+    """'+84 912...' / 912345678 / '0912.345.678' -> '0912345678'. Sai thì trả ''."""
+    d = re.sub(r'\D', '', str(s or '').split('.0')[0] if re.fullmatch(r'\d+\.0', str(s or '').strip()) else str(s or ''))
+    if d.startswith('0084'):
+        d = d[4:]
+    elif d.startswith('84') and len(d) in (11, 12):
+        d = d[2:]
+    if len(d) == 11 and d[:4] in DAU_CU:
+        d = DAU_CU[d[:4]] + d[4:]
+    if len(d) == 9:
+        if d[0] == '0':  # có số 0 đầu mà chỉ 9 số: thiếu một số
+            return ''
+        d = '0' + d
+    elif len(d) == 10 and d[0] != '0':
+        return ''
+    return d if re.fullmatch(r'0\d{9}|02\d{9}', d) else ''
+
+
+# Đầu số di động 11 số đổi sang 10 số từ 2018
+DAU_CU = {'0120': '070', '0121': '079', '0122': '077', '0126': '076', '0128': '078', '0123': '083', '0124': '084', '0125': '085',
+          '0127': '081', '0129': '082', '0162': '032', '0163': '033', '0164': '034', '0165': '035', '0166': '036', '0167': '037',
+          '0168': '038', '0169': '039', '0186': '056', '0188': '058', '0199': '059'}
+
+
+@lru_cache(400000)
+def bo_dau(s):
+    """'Nguyễn  Thị Đào' -> 'nguyen thi dao'."""
+    s = unicodedata.normalize('NFD', str(s or '')).lower().replace('đ', 'd')
+    return ' '.join(''.join(ch for ch in s if not unicodedata.combining(ch)).split())
+
+
+def dk_tim(q, ten, sdt, ma=None):
+    """Điều kiện tìm dùng chung: tên (không dấu), số điện thoại (mọi cách gõ), mã. Trả (SQL, tham số)."""
+    q = bo_dau(chuoi(q, 100))
+    if not q:
+        return '1=1', []
+    dk, ts = [f'instr(bo_dau({c}),?)>0' for c in ten], [q] * len(ten)
+    so = ''.join(ch for ch in q if ch in '0123456789')
+    if so and not any(ch.isalpha() for ch in q):
+        if q.startswith('+84') or so.startswith('0084'):
+            so = '0' + so[2 if q.startswith('+84') else 4:].lstrip('0')
+        du = chuan_sdt(so)
+        if du and len(du) == (11 if du.startswith('02') else 10):  # gõ đủ số: tra thẳng theo chỉ mục
+            return f"({' OR '.join(f'{c}=?' for c in sdt)})", [du] * len(sdt)
+        if len(so) >= 2:
+            dk += [f'instr({c},?)>0' for c in sdt]
+            ts += [chuan_sdt(so) or so] * len(sdt)
+        if ma and len(so) < 10:
+            dk.append(f'{ma}=?')
+            ts.append(int(so))
+    return f"({' OR '.join(dk)})", ts
+
+
+def phien_ban_cai_dat(db):
+    """Đổi khi quản lý sửa cài đặt, phân quyền, hoặc đổi vai trò, khóa một người, để các máy đang mở tự tải lại."""
+    vt = [list(r) for r in db.execute('SELECT id,ten,quyen FROM vai_tro ORDER BY id')]
+    ng = [list(r) for r in db.execute('SELECT id,name,role,active,anh,gioi FROM users ORDER BY id')]
+    sp = [list(r) for r in db.execute('SELECT * FROM san_pham ORDER BY ma')]
+    return hashlib.md5(json.dumps([cai_dat(db), vt, ng, sp, du_an.KHAI], sort_keys=True).encode()).hexdigest()[:8]
+
+
+def cai_dat(db):
+    d = dict(CAI_DAT)
+    for r in db.execute('SELECT key,value FROM settings'):
+        if r['key'] in d:
+            d[r['key']] = json.loads(r['value'])
+    return d
+
+
+def bam_mk(pw, salt=None):
+    salt = salt or secrets.token_hex(16)
+    return salt + '$' + hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
+
+
+def dung_mk(pw, luu):
+    return bool(luu) and secrets.compare_digest(bam_mk(pw, luu.split('$')[0]), luu)
+
+
+@lru_cache(1)
+def kich_ban():
+    with open(KICH_BAN, encoding='utf-8') as f:
+        return json.load(f)

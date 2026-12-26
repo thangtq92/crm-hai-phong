@@ -1,0 +1,38 @@
+/* Báo cáo Khách hàng. Tiền tố lớp: bc-khach-hang- (bc-hieu-qua.js dùng lại qua App.bcKhach) */
+.bc-khach-hang-rong { padding: 28px 0; text-align: center; }
+.bc-khach-hang-con { margin-top: 10px; font-size: var(--chu-nho); }
+
+/* Thanh ngang: tên bấm được, dòng phụ nhỏ dưới tên */
+.bc-khach-hang-ngang { gap: 4px; }
+.bc-khach-hang-ngang li { grid-template-columns: minmax(110px, 38%) 1fr minmax(92px, auto); min-height: 30px; }
+.bc-khach-hang-ngang .ten { min-width: 0; line-height: 1.35; }
+.bc-khach-hang-ngang .ten > span { display: block; }
+.bc-khach-hang-ngang .ten small { display: block; color: var(--chu-mo); line-height: 1.35; }
+.bc-khach-hang-ngang li:has(.ten small) { padding: 4px 0; }
+.bc-khach-hang-ngang button { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-khach-hang-ngang button:hover { color: var(--chinh); text-decoration: underline; text-underline-offset: 3px; }
+/* Bấm chỗ nào trên dòng cũng được */
+.bc-khach-hang-ngang li:has(button) { position: relative; } .bc-khach-hang-ngang button::after { content: ""; position: absolute; inset: 0 -8px; border-radius: 6px; } .bc-khach-hang-ngang li:has(button):hover button::after { background: #1b3a6b0a; }
+.bc-khach-hang-ngang button { overflow: visible; } .bc-khach-hang-ngang .ten { overflow: hidden; text-overflow: ellipsis; }
+.bc-khach-hang-ngang .nhat > b { color: var(--chu-mo); font-weight: 500; }
+
+/* Bảng nhiệt tỷ lệ */
+.bc-khach-hang-nhiet table { table-layout: fixed; } .bc-khach-hang-nhiet thead th:first-child { width: 92px; }
+.bc-khach-hang-nhiet thead th { white-space: normal; } .bc-khach-hang-nhiet tbody th { font-weight: 600; color: var(--chu); font-size: var(--chu-nho); line-height: 1.25; } .bc-khach-hang-nhiet tbody th small { display: block; font-size: 12px; font-weight: 400; color: var(--chu-mo); }
+.bc-khach-hang-nhiet td { height: 34px; font-weight: 600; } .bc-khach-hang-nhiet td.it { background: var(--nen); color: var(--chu-mo); font-weight: 400; } .bc-khach-hang-nhiet td.chua { background: none; }
+
+.bc-khach-hang-tab button { padding: 4px 10px; font-size: 13px; }
+
+/* Trạng thái hiện tại: một cột mỗi nhóm */
+.bc-khach-hang-tt-nhom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 24px; margin-top: 16px; font-size: 14px; }
+.bc-khach-hang-tt-nhom h3 { display: flex; align-items: center; gap: 7px; font-size: 14px; margin-bottom: 4px; } .bc-khach-hang-tt-nhom b { margin-left: auto; }
+.bc-khach-hang-tt-nhom > div > :is(a, div) { display: flex; gap: 8px; padding: 3px 0; color: var(--chu-mo); text-decoration: none; } .bc-khach-hang-tt-nhom a:hover { color: var(--chinh); text-decoration: underline; } .bc-khach-hang-tt-nhom > div > * > b { font-weight: 500; color: var(--chu); } .bc-khach-hang-tt-nhom h3 > b { font-weight: 680; }
+
+@media (max-width: 1500px) { .bc-khach-hang-tt-nhom { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .bc-khach-hang-so > :first-child { grid-column: 1 / -1; } /* năm ô: ô chính chiếm cả hàng */
+  .bc-khach-hang-ngang li { grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; align-content: center; } .bc-khach-hang-ngang .thanh { height: 8px; }
+  .bc-khach-hang-tt-nhom { grid-template-columns: 1fr 1fr; gap: 14px 18px; } .bc-khach-hang-tt-nhom > div > :is(a, div) { padding: 10px 0; }
+  .bc-khach-hang-nhiet thead th:first-child { width: 68px; } .bc-khach-hang-nhiet td { font-size: 12px; }
+  .bc-khach-hang-ds td.bc-khach-hang-tt { grid-column: 1 / -1; }
+}

@@ -1,0 +1,207 @@
+"""Nguồn đơn bên ngoài (GIAO-KEO.md mục 6). Mỗi nguồn một tệp; phần dùng chung: khóa bí mật và chặn sửa đơn ở hai nơi."""
+import json
+import os
+import threading
+
+from .. import core, du_an
+from ..core import Loi
+
+TEN = {'pancake': 'POS Cake'}
+
+
+def _tep():
+    return os.path.join(os.path.dirname(core.DB_PATH), 'bi-mat.json')
+
+
+def _doc_tep():
+    try:
+        with open(_tep(), encoding='utf-8') as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def lay_khoa(nguon):
+    return str(_doc_tep().get(nguon) or '')
+
+
+def luu_khoa(nguon, khoa):
+    """khoa rỗng = xóa. Chỉ nằm trong bi-mat.json cạnh tệp dữ liệu: không vào CSDL nên cũng không vào bản sao lưu."""
+    d = _doc_tep()
+    d.pop(nguon, None)
+    if khoa:
+        d[nguon] = khoa
+    tam = _tep() + '.tam'
+    if os.path.exists(tam):
+        os.remove(tam)
+    # Chỉ tài khoản chạy phần mềm đọc được (0600)
+    with os.fdopen(os.open(tam, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as f:
+        json.dump(d, f)
+    os.replace(tam, _tep())
+
+
+def cau_hinh(db, nguon):
+    r = db.execute('SELECT value FROM settings WHERE key=?', ('nguon_' + nguon,)).fetchone()
+    return json.loads(r[0]) if r else {}
+
+
+def ghi_cau_hinh(db, nguon, d):
+    db.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+               ('nguon_' + nguon, json.dumps(d, ensure_ascii=False)))
+
+
+def dang_bat(db):
+    """Nơi bán đang bật: {ma, ten}, hoặc None."""
+    return next(({'ma': k, 'ten': TEN[k]} for k in TEN if cau_hinh(db, k).get('bat')), None)
+
+
+def cho_giao_dien(db):
+    d, m = dang_bat(db), _day()
+    if d and m:
+        d['day'] = m.bat(db)
+    return {'don_ngoai': d, 'ten_nguon': TEN, 'cua_hang': [r[0] for r in db.execute("SELECT DISTINCT cua_hang FROM orders WHERE cua_hang<>'' ORDER BY 1 LIMIT 200")]}
+
+
+# ---------- Đẩy đơn sang nơi bán (pk_day.py). Dự án không khai "day" thì mọi hàm dưới đây như không có ----------
+def _day():
+    """Mô đun đẩy đơn, None nếu dự án không cho phép."""
+    if (du_an.D['ket_noi'].get('pancake') or {}).get('day') is not True:
+        return None
+    from . import pk_day  # muộn để khỏi vòng
+    return pk_day
+
+
+def day_bat(db):
+    m = _day()
+    return bool(m and m.bat(db))
+
+
+def _sinh(db, oid):
+    """Đơn do CRM lên và đã xếp hàng sang nơi bán, kể cả khi chưa kịp sang."""
+    return bool(_day() and db.execute('SELECT 1 FROM pos_day WHERE order_id=? AND sinh=1', (oid,)).fetchone())
+
+
+def thuoc_pos(db, o):
+    return o['nguon'] in TEN or _sinh(db, o['id'])
+
+
+def tra_o_ngoai(db, o):
+    """Đơn lên từ nơi bán: cách thanh toán do nơi đó ghi, lượt lấy về sau sẽ chép lại."""
+    return o['nguon'] in TEN and not _sinh(db, o['id'])
+
+
+def kiem_dong(db, dong):
+    """Gọi trước khi tạo đơn: món nào nơi bán không nhận thì báo ngay."""
+    if day_bat(db):
+        _day().kiem_dong(db, dong)
+
+
+def _len(db):
+    """Mô đun combo, hãng, phí cho màn Lên đơn; None nếu đơn của dự án không lên từ CRM sang nơi bán."""
+    if not day_bat(db):
+        return None
+    from . import pk_len
+    return pk_len
+
+
+def len_don(db, uid):
+    """Phần của nơi bán cho màn Lên đơn: combo để sale chọn, hãng vận chuyển đang nối kèm bảng phí."""
+    m = _len(db)
+    if not m:
+        return {}
+    ds, bo = m.combo(db)
+    hang = m.hang(db)
+    from . import pk_di
+    mac = pk_di.mac_dinh(db, uid, pk_di.ds_hang(db))['hang']
+    return {'combo_pos': ds, 'combo_bo': bo, 'hang': hang, 'mac_hang': mac if any(h['id'] == mac for h in hang) else ''}
+
+
+def tinh_combo(db, dong, ship, chon):
+    """Ưu đãi của combo sale chọn, None nếu không chọn combo nào."""
+    if not chon:
+        return None
+    m = _len(db)
+    if not m:
+        raise Loi('Dự án này chưa bán theo combo của nơi bán')
+    return m.tinh(db, dong, ship, chon)
+
+
+def ten_hang(db, k):
+    """Tên hãng vận chuyển sale chọn lúc lên đơn."""
+    m = _len(db) if k else None
+    return m.ten_hang(db, k) if m else ''
+
+
+def xep_day(db, o, uid, viec, truoc=None):
+    """Xếp việc đẩy trong cùng giao dịch với việc sửa đơn. viec: tao | sua | huy. Đơn CRM có từ trước khi bật thì không tự đẩy.
+    truoc = dòng hàng trước khi đổi món hay tiền (o là đơn trước khi đổi): nơi bán phải nhận cả món và tiền mới."""
+    m = _day()
+    if m and (m.bat(db) if viec == 'tao' else thuoc_pos(db, o) and (m.bat(db) or m.con_viec(db, o['id']))):
+        m.xep(db, o['id'], uid, viec)
+        if truoc is not None:
+            m.doi_mon(db, o, truoc)
+        danh_thuc_sau()
+
+
+_sap_goi = threading.Event()
+
+
+def danh_thuc_sau():
+    """Đánh thức vòng đẩy sau khi giao dịch đang mở lưu xong. Người đang ghi giữ core.LOCK tới lúc lưu xong, nên lấy được khóa là đã lưu."""
+    def cho():
+        with core.LOCK:
+            _sap_goi.clear()
+        _day().danh_thuc()
+    if _day() and not _sap_goi.is_set():
+        _sap_goi.set()
+        threading.Thread(target=cho, daemon=True).start()
+
+
+def kem(db, ds):
+    """Gắn d['day'], d['di'] (tình trạng đẩy đơn, đi đơn) vào danh sách đơn."""
+    m = _day()
+    if m and ds:
+        from . import pk_di
+        m.kem(db, ds)
+        pk_di.kem(db, ds)
+
+
+def chan_tao(db, day=False):
+    """Mỗi đơn chỉ lên ở một nơi, lên cả hai thì trùng. day=True: nơi gọi có xếp việc đẩy đơn đi (xep_day), nên bật đẩy thì được lên ở CRM."""
+    d = dang_bat(db)
+    if d and not (day and day_bat(db)):
+        raise Loi(f"Đơn của dự án này lên ở {d['ten']}. CRM tự lấy về sau ít phút")
+
+
+def chan_sua(db, o, viec='khac'):
+    """Đơn thuộc nơi khác thì trạng thái, tiền do nơi đó quyết. Tắt kết nối rồi thì sửa được ở đây.
+    viec: sua (người nhận, địa chỉ, ghi chú), huy, thu, bo_thu, gui (tự chọn hãng, mã vận đơn), xoa, khac."""
+    sinh = _sinh(db, o['id'])
+    if not sinh and o['nguon'] not in TEN:
+        return
+    ten = TEN.get(o['nguon'], TEN['pancake'])
+    if viec == 'xoa' and sinh:
+        raise Loi(f'Đơn này đã lên {ten} hoặc đang chờ sang, không xóa được. Khách không lấy nữa thì hủy đơn')
+    if day_bat(db):
+        if viec == 'xoa':
+            raise Loi(f'Đơn này có ở {ten}, không xóa được. Khách không lấy nữa thì hủy đơn')
+        if viec == 'gui':
+            raise Loi(f'Đơn này gửi hàng qua {ten}. Bấm nút Đi đơn để chọn hãng, mã vận đơn tự về')
+        if viec in ('sua', 'huy') and o['status'] == 'Chờ giao':  # đã ra lệnh gửi thì hãng cầm bản cũ, sửa ở CRM không tới được tờ vận đơn
+            from . import pk_di
+            vuong = pk_di.dang_di(db, o['id']) or o['ma_vd'] and f"Đơn đã có mã vận đơn {o['ma_vd']}. Muốn đổi thì hủy vận đơn ở {ten} trước"
+            if vuong:
+                raise Loi(vuong)
+        if viec in ('sua', 'huy') and o['status'] == 'Chờ giao' or viec == 'thu' and o['pay'] == 'Chuyển khoản' or viec == 'bo_thu' and o['nguon'] not in TEN:
+            return
+        if viec in ('sua', 'huy'):
+            raise Loi(f"Đơn đang \"{o['status']}\", chỉ sửa hoặc hủy được khi còn Chờ giao. Từ đây {ten} quyết, CRM tự cập nhật")
+        if viec == 'bo_thu':  # bỏ ở CRM thì lượt lấy về sau lại ghi là đã thu
+            raise Loi(f'Tiền đã thu của đơn này có ở {ten}. Sửa ở {ten}, CRM tự cập nhật')
+        raise Loi(f"{'Tiền thu hộ' if viec == 'thu' else 'Bước giao hàng của đơn này'} do {ten} quyết, CRM tự cập nhật theo sau ít phút")
+    if o['nguon'] in TEN:
+        if cau_hinh(db, o['nguon']).get('bat'):
+            raise Loi(f"Đơn này lấy từ {ten}. Hãy sửa ở {ten}, CRM tự cập nhật theo sau ít phút")
+    elif viec in ('gui', 'khac') and _day().con_viec(db, o['id']):  # giao tay bây giờ thì lúc bật lại đơn vẫn sang, thành gửi hai lần
+        raise Loi(f'Đơn đang chờ sang {ten} mà chiều đẩy đang tắt. Bật lại, hoặc bỏ việc này ở màn Đồng bộ POS rồi làm tiếp')

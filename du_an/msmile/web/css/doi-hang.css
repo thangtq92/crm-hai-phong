@@ -1,0 +1,9 @@
+/* Hộp đổi hàng */
+.dh-khach { margin-bottom: 14px; }
+.dh { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; } .dh section + section { margin-top: 18px; } .dh h3 { margin-bottom: 8px; }
+.dh-dong { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--vien); } .dh-dong > :first-child { flex: 1 1 140px; } .dh-dong select { width: auto; }
+.dh-sl { display: flex; align-items: center; gap: 6px; white-space: nowrap; } .dh-sl input { width: 72px; }
+.dh-them { display: flex; gap: 8px; margin-top: 10px; } .dh-them input { flex: 1; min-width: 0; }
+.dh-tinh { display: grid; gap: 12px; position: sticky; top: 0; padding: 14px; background: var(--nen); border-radius: var(--bo-to); }
+.dh-tong { display: flex; justify-content: space-between; align-items: baseline; } .dh-tong b { font-size: 22px; }
+@media (max-width: 860px) { .dh { grid-template-columns: minmax(0, 1fr); } .dh-tinh { position: static; } }

@@ -1,0 +1,146 @@
+# Giao kèo kỹ thuật CRM An Cung
+
+Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội, dầu xả, xịt dưỡng). Python 3.13 chỉ thư viện chuẩn + SQLite; giao diện JS thuần, không thư viện, không tải gì từ internet. PC 1366–1920px và điện thoại 390px như ứng dụng. **Quy ước giao diện, phân quyền, phân trang: `THIET-KE.md`; chỗ nào khác tệp này thì theo THIET-KE.md.** Chữ trên màn hình: tiếng Việt đời thường, ngắn, đúng dấu, không thuật ngữ, không emoji.
+
+**Đọc trước khi viết:** `crm/core.py`, `crm/rules.py`, `server.py` (backend); `web/js/core.js`, `web/js/khoi-dong.js`, `web/css/chung.css` (giao diện). Đây là phần khung, KHÔNG sửa. Thiếu gì thì báo lại. Mỗi luồng chỉ ghi đúng các tệp được giao.
+
+## Backend
+- Mỗi API: `@route('GET','/api/...', quyen=None|'khoa'|('khoa1','khoa2'))` với `def f(x)`; `x.db, x.user, x.co('khoa'), x.body, x.q (chuỗi), x.raw`. Trả dict; báo lỗi `raise Loi('...')`. Không tự commit. SQL luôn dùng tham số.
+- Quyền: danh sách ở `crm/quyen.py`. Người không có `xem_het` chỉ thấy/sửa khách mình phụ trách (`rules.lay_khach(db,id,x.user)`). Thiếu `ghi` thì mọi POST bị chặn. Bảng dưới ghi "quản lý", "sale" là theo vai trò mặc định.
+- Quy tắc nghiệp vụ gọi qua `rules.py`, không viết lại.
+- `hair` lưu JSON trong DB nhưng API luôn trả/nhận **mảng** khóa (`["rung","kho"]`). Ngày `YYYY-MM-DD`, thời điểm ISO giây.
+- Đối tượng **khach** đầy đủ = mọi cột bảng customers + `owner_name`. Bản **gọn** = id,xung_ho,name,phone,area,source,hair,status,owner_id,owner_name,dnc,consent,created,updated + `next_due,next_title` (việc 'cho' gần nhất, hoặc null), `so_don` (đơn Giao thành công).
+- **viec** = mọi cột tasks + `name,phone,xung_ho,hair,c_status,dnc,wish,solution,current_product,hair_duration,consent,consent_channel,consent_time` của khách + `owner_name`.
+- **don** = mọi cột orders + `name` (tên khách), `user_name`.
+
+### API
+| API | Vào | Ra |
+|---|---|---|
+| GET /api/khach | q,status,owner (id hoặc `0`=chưa giao),source,hair,loc (`khong_lich`= không có việc 'cho', chưa dnc, không Sai số/Không nhu cầu),trang=1,moi_trang=50 (≤200) | {ds:[gọn], tong} mới cập nhật trước. q tìm tên không phân biệt hoa/dấu và SĐT (bỏ ký tự không phải số) |
+| GET /api/khach/xem | id | {khach, lich_su:[activities+user_name, mới trước, ≤200], viec:[việc 'cho'/'tam_dung' theo due], don:[don mới trước], su_co:[incidents+assignee_name], chan_ban:[lý do]} |
+| POST /api/khach/luu | id? + các trường hồ sơ (chỉ trường gửi lên mới sửa) | {id}. Trùng SĐT: `Loi('Số này đã có: <tên>, do <sale> phụ trách')`. Sale tạo thì tự phụ trách; quản lý chọn owner_id. Không nhận status, dnc, mau. consent='Từ chối' ⇒ rules.chan_lien_he. runout có và đổi ⇒ thay việc kind 'khac' tên 'Hỏi lượng còn, tư vấn bổ sung' vào 7 ngày trước runout (không sớm hơn hôm nay) |
+| POST /api/khach/trang_thai | id,status,ly_do | qua rules.doi_trang_thai |
+| POST /api/khach/ghi_nhan | xem rules.ghi_ket_qua | {ok} |
+| POST /api/khach/ghi_chu | id,note | thêm activity type 'ghi_chu' |
+| POST /api/khach/giao | ids[],owner_id hoặc chia_deu:[owner_ids] | quản lý; {so} |
+| POST /api/khach/xoa | id | quản lý; xóa hẳn khách và mọi dữ liệu kèm; khách có đơn thì báo lỗi |
+| GET /api/bang | owner,q | {cot:[{status, tong, ds:[gọn ≤60]}]} đủ 12 PIPELINE + 7 NGOAI_LE, đúng thứ tự; gọi rules.quet |
+| GET /api/viec | tu,den,owner,kind,tt ('cho' mặc định) | {ds:[viec] theo due rồi id}. Không truyền `tu` = gồm cả quá hạn. Gọi rules.quet. ≤1000 |
+| GET /api/viec/dem | | {can_lam, qua_han (quản lý: cả đội; sale: của mình), cd_v (đổi khi cài đặt đổi ⇒ tải lại /api/meta), hom_nay, quản lý: xin_giam, sao_luu_loi; sale: diem_moi} |
+| GET /api/viec/hom_nay | owner (mặc định: sale=mình; quản lý= tất cả nếu trống) | {qua_han:[viec], hom_nay:[viec], sap_toi:[viec 3 ngày tới], xong: số việc xong hôm nay, chua_giao: số khách chưa có người phụ trách (sale=0)} |
+| GET /api/viec/thang | thang=YYYY-MM,owner,kind | {ngay:{'YYYY-MM-DD':{tong,follow,cskh,goi,khac}}} việc 'cho' |
+| POST /api/viec/doi | id,due | dời ngày (≥ hôm nay), ghi activity |
+| POST /api/viec/them | customer_id,title,due | kind 'khac'; khách dnc ⇒ lỗi |
+| POST /api/viec/huy | id | chỉ goi/follow/cskh/khac |
+| GET /api/don | status,owner,q,tu,den,trang,moi_trang | {ds,tong,tien (tổng total của kết quả, trừ hủy/hoàn),dem:{status:số},tinh:{so_don,doanh_thu,doi,huy,hoan,cu,tien_cu} (phần được tính doanh thu, khớp Dashboard)} |
+| POST /api/don/tao | customer_id,goi,xa,xit,discount,ship,receiver,phone,address,pay('COD'/'Chuyển khoản'),eta,note,checklist[8 true] | {id}. Máy chủ tự lấy giá từ cài đặt và tự tính. Lỗi nếu: có rules.ly_do_chan_ban, thiếu mục checklist, không sản phẩm, giảm > tạm tính, sale giảm > giam_toi_da_sale. Xong: huy_viec goi/follow, dat_tu_dong 'Đã chốt đơn', tạo việc kind 'giao' tên 'Cập nhật giao hàng đơn #id' hạn eta, lưu solution nếu khách chưa có, ghi activity type 'don' |
+| POST /api/don/trang_thai | id,status,ngay (ngày nhận, khi Giao thành công; từ ngày tạo đơn đến hôm nay),reason (bắt buộc khi Hủy/Hoàn) | Chờ giao→Đang giao/Giao thành công/Hủy đơn; Đang giao→Giao thành công/Hủy đơn/Hoàn hàng; Giao thành công→Hoàn hàng. Giao thành công ⇒ rules.giao_thanh_cong; Đang giao ⇒ dat_tu_dong 'Đang giao hàng'; Hủy/Hoàn ⇒ huy_viec giao+cskh của đơn, dat_tu_dong. Ghi activity |
+| GET /api/su_co | tt | quản lý thấy hết, sale thấy của khách mình; {ds:[incidents+name,phone,user_name,assignee_name]} |
+| POST /api/su_co/tao | customer_id,product,lot,occurred,severity('Nhẹ'/'Vừa'/'Nặng'),description | chuyển quản lý phụ trách (quản lý active đầu tiên, ưu tiên không phải tài khoản mẫu); lưu prev_status; việc 'cho' goi/follow/cskh/khac của khách → 'tam_dung'; trạng thái 'Khiếu nại' (trừ khi dnc); việc 'su_co' cho người phụ trách hạn hôm nay. Mỗi khách chỉ một sự cố đang xử lý |
+| POST /api/su_co/xong | id,resolution | quản lý; việc su_co → xong; việc 'tam_dung' → cho; các mốc đã trôi qua chỉ giữ mốc gần nhất và dời về hôm nay; trả về prev_status (nếu là 'Khiếu nại' hoặc trống thì 'Đang CSKH'); dnc thì giữ nguyên |
+| GET /api/diem | user_id,tu,den | {ds:[scores+user_name,reviewer_name; points/comments là object], tb:[{user_id,name,so,diem_tb}] chỉ phiếu đã xếp loại}. Sale chỉ thấy của mình |
+| POST /api/diem/luu | id?,user_id,call_code,call_date,points{0..9:int},comments{0..9},violation,strength,improve,commitment | quản lý. Đủ 10 điểm và violation Có/Không mới xếp loại: Có⇒'Không đạt'; ≥90 'Xuất sắc'; ≥85 'Tốt'; ≥70 'Đạt'; còn lại 'Chưa đạt'. Trả {id,total,rank} |
+| POST /api/diem/xoa | id | quản lý |
+| GET /api/bao_cao | tu,den,owner | xem dưới. Sale chỉ thấy số của mình |
+| POST /api/cai_dat/luu | các khóa CAI_DAT | quản lý |
+| GET /api/nhan_vien | | quản lý: {ds:[id,name,username,role,active,co_mk,so_khach]} |
+| POST /api/nhan_vien/luu | id?,name,username,role,active,password? | quản lý. Không tự khóa/hạ quyền mình; đổi mật khẩu hoặc khóa ⇒ xóa sessions người đó. Mật khẩu ≥8 |
+| GET /api/xuat/khach | | quản lý; Tep CSV UTF-8 có BOM; ô bắt đầu bằng = + - @ thêm dấu ' phía trước |
+| POST /api/nhap/xem (raw, q.ten) | tệp .xlsx/.csv | {cot:[tiêu đề], dong:[{hang, name,phone,area,age,source,campaign,ad_content,note,xung_ho, tt:'moi'/'trung'/'loi', ly_do}], dem:{moi,trung,loi}} |
+| POST /api/nhap/luu | dong[],chia_deu:[owner_ids],source | {so,bo_qua}. Quản lý chia cho ai cũng được, sale chỉ nhận về mình. Kiểm lại SĐT ở máy chủ |
+| GET /api/mau/co , POST /api/mau/tao , POST /api/mau/xoa | | quản lý; {co:bool,so} |
+
+**/api/bao_cao** ra: `{tong:{data_moi, da_lien_he, chot, doanh_thu, da_nhan_tien, so_don, tb_don, hoan_huy, khach_da_mua, khach_mua_lai, viec_qua_han}, theo_sale:[{id,name,data_moi,chot,so_don,doanh_thu,viec_qua_han}], theo_nguon:[{name,data_moi,chot,doanh_thu}], ly_do:[{name,so}], theo_ngay:[{ngay,data_moi,doanh_thu}], pheu:[{name,so}]}`. Định nghĩa: data_moi = khách tạo trong kỳ; da_lien_he = trong số đó có activity 'lien_he'; chot = trong số đó có ≥1 đơn không hủy/hoàn; doanh_thu = tổng total đơn tạo trong kỳ trừ hủy/hoàn; da_nhan_tien = phần đã Giao thành công; khach_da_mua/khach_mua_lai = toàn thời gian, khách có ≥1 / ≥2 đơn Giao thành công; ly_do = lost_reason của khách tạo trong kỳ; pheu = Data mới→Đã liên hệ→Có nhu cầu (có hair hoặc wish)→Chốt đơn→Đã nhận hàng.
+
+### Bổ sung (bản 2). Chỗ nào khác bảng trên thì theo phần này
+- Lỗi mã **409** = màn hình đang cũ hoặc cần xác nhận: hiện nguyên câu báo, cho người dùng tải lại.
+- **meta** thêm: `cd_v, xung_ho[8], moc_follow{ngày:tên}, moc_cskh{ngày:tên}`, users có `mau`.
+- **me** khi chưa đăng nhập thêm `co_ban_sao` (dữ liệu trống nhưng có bản sao lưu ⇒ nhắc chạy KHOI-PHUC.bat trước khi tạo mới).
+- **khach** thêm cột `can_kham` (có dấu hiệu cần khám: rụng mảng, gàu dày đỏ), `gioi_thieu` (người giới thiệu), `tu_van_dau`. `khach/xem` thêm `mua:{so_lan,tong,gan_nhat}`, `can_kham:bool`.
+- **khach/luu** nhận thêm `can_kham, gioi_thieu, goc:{ô:giá trị lúc mở form}`; ô đã bị người khác đổi ⇒ 409.
+- **khach/ghi_nhan** nhận thêm: `next_gio 'HH:MM'`, `lost_reason` (bắt buộc khi "Không nhu cầu" với khách chưa mua và hồ sơ chưa có lý do), `consent, consent_channel, consent_time, concern, remaining, runout, solution` (lưu vào hồ sơ). "Sai số/Không nhu cầu/Từ chối" không kèm next_due. Không gửi `status` khi khách đang có đơn hoặc sự cố.
+- **khach/trang_thai**: khách còn đơn chưa giao, khách đã mua: không đổi tay về các bước trước mua.
+- **viec** thêm `gio` ('' hoặc 'HH:MM'), `so_lan_doi`, `muc` (mức sự cố Nhẹ/Vừa/Nặng, chỉ việc su_co). `viec/doi`, `viec/them` nhận `gio`.
+- **viec/hom_nay** thêm `chua_lich` (số khách còn chăm mà không có việc; bấm vào mở `#khach?loc=khong_lich`), `xin_giam:[{id,customer_id,name,phone,user_name,discount,ly_do,created}]` (quản lý).
+- **don** thêm `created_by, nguoi_tao, duyet_boi, paid_at, closed_at, cu` (đơn cũ nhập từ tệp), `dnc`. GET /api/don thêm `loc=tre|chua_thu`; `owner` lọc theo người bán.
+- **don/tao** nhận thêm `tong` (số đã đọc cho khách; lệch ⇒ 409), `ma_gui` (mã ngẫu nhiên sinh lúc mở form, giữ nguyên khi bấm lại), `them_don:true` (khách đang có đơn chưa giao, không gửi ⇒ 409), `task_id`, `consent, consent_channel, consent_time`. `ship` phải có giá trị (miễn phí = 0). eta tối đa 60 ngày. Sale không tạo được khi `settings.gia_da_xac_nhan` = false.
+- **don/trang_thai** nhận thêm `tu_trang_thai` (trạng thái đang thấy trên màn).
+- POST /api/don/sua {id, receiver, phone, address, eta, note} khi Chờ giao/Đang giao; quản lý: {id, delivered} khi Giao thành công.
+- POST /api/don/lui {id, ly_do} quản lý: đưa đơn về bước trước khi bấm nhầm. POST /api/don/thu_tien {id, da_thu:true|false} (bỏ ghi nhận: chỉ quản lý).
+- POST /api/giam/xin {customer_id, discount, ly_do}; GET /api/giam?customer_id ⇒ {phieu: null|{status:'cho'|'duyet'|'tu_choi'|'da_dung', discount, ly_do}}; POST /api/giam/duyet {id, ok:bool} quản lý.
+- **diem**: tb thêm `vi_pham, yeu` (chỉ số tiêu chí yếu nhất), `yeu_ty_le` %, `tien_bo` (điểm phiếu mới nhất trừ phiếu cũ nhất, null nếu 1 phiếu); `tong`; phiếu thêm `ngay_kem` (ngày kèm lại), `seen_at`. Sale không thấy phiếu chưa chấm đủ.
+- **Định nghĩa số chung** nằm hết ở `crm/doanh_so.py`: DON (đơn tính doanh thu), MUA (đếm số đơn, chỉ loại Bán), HONG (hủy, hoàn), DON_DAU, MUA_LAI (theo ngày lên đơn), han_truoc (kỳ trước cắt cùng thời điểm). Màn mới chỉ gọi, không viết lại; bài kiểm `kiem/khop_so.py` giữ các màn khớp nhau.
+- **bao_cao** thêm: `co_mau`, `theo_chien_dich` (như theo_nguon), `tong.{da_noi_chuyen, da_giao, da_nhan_tien (đã ghi thu tiền), doanh_thu_mua_lai, hoan_trong_ky, tien_hoan}`, theo_sale thêm `lien_he, cuoc_goi, nghe_may, gio_phan_hoi` (giờ từ lúc có khách tới lần gọi đầu, có thể null). Doanh thu gồm phí giao. pheu: Data mới, Đã gọi/nhắn, Đã nói chuyện, Có nhu cầu, Chốt đơn, Đã nhận hàng.
+- **nhap/xem** thêm `bo_cot:[tên cột không dùng]`; dòng thêm `consent,status,delivered,mua,tien,tu_choi:bool` (gửi nguyên dòng lại khi lưu). **nhap/luu** thêm `moi_ngay` (số khách mới mỗi sale gọi mỗi ngày, 0 = hết hôm nay).
+- **xuat/khach** trả .xlsx. **nhan_vien/luu** thêm `giao_cho` (id người nhận khách khi khóa tài khoản).
+- GET /api/nhat_ky?trang&user_id ⇒ {ds:[{viec,chi_tiet,user_name,khach,created}],tong} 50 dòng/trang. GET /api/sao_luu ⇒ {gan_nhat,so_ban,loi,thu_muc}; POST /api/sao_luu/ngay ⇒ như trên. Cả ba: quản lý.
+
+- **khach/trang_thai** nhận thêm `lost_reason` khi "Không nhu cầu". **don/lui** nhận thêm `tu_trang_thai`.
+- **kich_ban.json**: `quy_tac, khong_noi, khuyen_kham, tai_lieu, role_play`; trong từng mục: `noi_bo` (chỉ sale đọc), `ban` (lời chào bán, tự ẩn khi khách cần khám), `tim` (từ đồng nghĩa để tìm).
+
+- **viec/hom_nay** nhận `owner, kind, lay` (số dòng mỗi nhóm, mặc định 300); trả thêm `so` = {nhóm: {loại: số}} và `qua_nv` = [{id, name, n}]. Số trên màn hình lấy từ `so`, không đếm danh sách.
+
+- **GET /api/dashboard** (quản lý; `tu, den`): `{nay: <như bao_cao>, truoc: {tu, den, tong, theo_ngay}, can: {qua_han, su_co, xin_giam, don_tre, chua_giao, chua_thu, tien_chua_thu}}`. Số lấy từ `bao_cao()`, không tính riêng. Biểu đồ dùng `BD` trong `bieu-do.js`.
+
+- **GET /api/cham_lai** (quản lý; `tu, den`): `{tu, den, tong:{A,B,C,M: DONG+HAN}, truoc:{tu,den,tong}, chi_tiet:{A|B|C:{theo_moc,theo_ly_do,theo_nguon,theo_nv}, riêng B thêm theo_tuoi,theo_dot}, tu_dat:{so,tien}, co_mau, quy_tac:{nguoi:30,tinh_don:15,it_mau:30}}`; mỗi bảng trong chi_tiet là `[DONG]`.
+  - Nhóm: A đang theo, B data nguội, C khách cũ, M data mới (chỉ để so). Không cộng chung tỷ lệ chốt của A, B, C. Kỳ tính theo **ngày chăm**, không theo ngày lên đơn.
+  - DONG = `{khoa,name, khach (đã chăm), noi (nói chuyện được), tu_choi, chot (có đơn không hủy/hoàn), lan (số lần liên hệ), don (mọi đơn), don_con (trừ hủy/hoàn), giao, dang_giao, doanh_thu (chỉ đơn Giao thành công)}`. khach, noi, tu_choi, chot đếm theo khách.
+  - HAN = `{den_han (khách có việc tới hạn trong kỳ, tính đến hôm nay), da_cham_han (trong số đó đã được chăm từ ngày hẹn trở đi, hoặc việc đã xong trong kỳ), viec, dung_hen (xong đúng ngày hoặc sớm hơn, `tre`=0), da_doi (đếm theo việc), chua_du (lần nói chuyện cuối chưa quá 15 ngày, chưa có đơn, không từ chối)}`.
+  - theo_ly_do lấy lost_reason; trống thì lấy concern nếu trùng một mục trong LY_DO. tu_dat = đơn tạo trong kỳ không thuộc lần chăm nào (trừ hủy/hoàn, trừ đơn cũ).
+- **Cột đánh dấu**: activities `nhom` (M/A/B/C, '' = không tính), `dot` (A: 1; B: đợt chăm lại, từ 2; C: số đơn đã nhận), `nghi` (B: số ngày đã nguội), `moc` (mốc follow/cskh, null = ngoài mốc); tasks `nhom` (null = chưa xét), `tre` (1 = đã quá hạn rồi mới dời hoặc hủy, do trigger `t_tre_*` trong core.py tự đặt); orders `cham_id` (activity mang lại đơn, null = không có).
+- **crm/cham_lai.py** là nơi duy nhất đặt các cột trên, định nghĩa nhóm ở đầu tệp. Mọi nơi ghi activity 'lien_he' phải gọi `danh_dau(db, aid, viec, bo_don)` ngay sau đó; mọi nơi tạo đơn phải gọi `gan_don(db, oid)` sau khi đã ghi đơn và lần liên hệ; hủy, hoàn hoặc lùi đơn thì gọi `gan_lai(db, cid)` (hiện gọi trong `rules.ghi_ket_qua`, `chot_don`, `huy_hoan`, `lui_don`). Trừ: khách tự đặt, không có việc tới hạn thì không gọi danh_dau; đơn cũ nhập từ tệp (`cu`) không gắn. Dữ liệu cũ được dò lại một lần lúc mở (`nang_cap`).
+
+### Bổ sung (bản 3)
+- **me** thêm `vai_tro` (tên), `quyen[]`. **meta** thêm `vai_tro:[{id,ten,mo_ta}]`, users có `sale` (được chia khách).
+- GET /api/vai_tro, POST /api/vai_tro/luu {id?,ten,mo_ta,quyen[]}, POST /api/vai_tro/xoa {id}: chỉ role quanly. Vai trò đang có người thì không xóa.
+- **khach**: thêm `nhom, xep, dem, chi_id, loc=qua_han|hom_nay|khong_lich`; trả thêm `gia_tri, tam_dung`. `khach/xem` trả 20 dòng lịch sử gần nhất + `lich_su_tong`; đủ thì GET /api/khach/lich_su {id, loai, trang, moi_trang}. `xuat/khach` theo bộ lọc đang bật. GET /api/nhap/mau: tệp mẫu.
+- **bang**: `giai_doan, xep, moi_trang, status+bo_qua` (tải thêm một cột). **viec/thang**: thêm `tu, den`, trả `qua_han`.
+- **viec** `?muc=can_lam|qua_han|sap_toi|xong&kind&owner&trang&moi_trang`: danh sách một trang kèm số đếm. **viec/hom_nay** `?goi=1` cho Trợ lý cuộc gọi. **giam** không kèm customer_id: các phiếu đang chờ (quyền `don_giam`).
+- **don**: trả thêm `tre, chua_thu, tien_chua_thu, trang, khach`, nhận `khach=<id>`. Xem một đơn: `App.xemDon({...don, dnc}, xong)`.
+- **diem**: nhận `trang, moi_trang`; khi có trang trả thêm `chung, theo_thang, thang, kem`; `tb` thêm `tc[10]`. **su_co** có phân trang, `tong`. **nhat_ky** thêm `tu, den, moi_trang`.
+- **bao_cao**, **dashboard** thêm `tia, san_pham, tong.giao_chua_thu, tong.gio_phan_hoi, can.khoa`, và `truoc` khi gửi `so_sanh=1`.
+- **Báo cáo con**: GET /api/bao_cao/{doanh_so|khach_hang|san_pham|hieu_qua|nhan_su|hoi_thoai} (`tu, den, owner`), mỗi mục một tệp `crm/bc_<mục>.py` + `web/js/bc-<mục>.js`, đăng ký bằng `App.baoCao(id, {ten, quyen, ve})`; phần chung ở `crm/bc_chung.py`. Mốc chia nhóm khách (45/90/180 ngày, 2 triệu) ở đầu `bc_khach_hang.py`.
+- **Chăm khách, Phân tích** (chỉ dự án có kết nối): GET /api/bao_cao/khach_vang, …/khach_vang/ds (nhom, trang, moi_trang); GET /api/bao_cao/tuy_chinh (ch = JSON), …/khai, …/gia_tri, …/don, …/de_xuat; POST …/luu, …/xoa. /api/khach/xem trả thêm goi_y. Xem crm/bc_tuy_chinh.py, crm/khach_vang.py.
+
+- **Sửa đơn** (quyền don_tao, đơn Bán còn Chờ giao): GET /api/don/sua_xem?id trả đơn, món, ưu đãi, `dau`; `vi` khác rỗng là chưa sửa được món, tiền. POST /api/don/sua_hang {id, dau, dong[{ma,mau_sac,size,so_luong,gia}], discount, ship, pay, eta, receiver, phone, address, note, combo, qua, giu_ud, giu_qua, tong, hang}. `dau` cũ hoặc `tong` lệch thì 409. Giá cũ giữ được cho đúng số món đã đặt; đổi đơn giá cần quyền don_giam.
+- **Đồng bộ POS Cake** nằm hết trong lõi (`crm/nguon`, `crm/api_day.py`), dự án chỉ khai trong du_an.json: `"bien_the": ["mau_sac","size"]`, `"ket_noi": {"pancake": {"shop": "<ID POS Shop>", "day": true}}`. Thiếu `day` thì chỉ lấy về, không đẩy. Dự án đã nạp đơn cũ thì thêm `"giu_don_cu": true`. Khai xong vẫn phải dán khóa và bấm bật ở màn Kết nối; còn khách mẫu thì chưa bật được, đang bật thì không tạo mẫu được. Sản phẩm khai sẵn trong `san_pham` nối với hàng POS qua `Luat.ma_tu_ngoai`; giá chưa duyệt thì lần đầu lấy theo POS (trừ dự án `giu_don_cu`). Đổi món, tiền thì gọi `nguon.xep_day(db, đơn trước khi đổi, uid, 'sua', dòng cũ)`.
+
+### Cách thêm
+- **Thêm quyền**: một dòng trong `NHOM` của `crm/quyen.py`, gắn vào `@route(..., quyen=)` và `App.co()`.
+- **Thêm báo cáo con**: xem mục trên, thêm tên vào danh sách import trong `server.py`, `THU_TU` trong `bao-cao.js` và `index.html`.
+- **Thêm trường**: thêm cột vào SCHEMA trong `crm/core.py` (lần mở sau tự thêm vào dữ liệu cũ, có sao lưu trước), thêm tên cột vào danh sách ô được sửa trong `crm/api_khach.py`, thêm ô vào form.
+- **Thêm API**: viết hàm `@route(...)` trong `crm/api_*.py`; tệp mới thì thêm tên vào danh sách import đầu `server.py`.
+- **Thêm trang**: tệp `web/js/<trang>.js` gọi `App.page(...)`, thêm vào `web/index.html`.
+- **Đổi quy tắc** (mốc, trạng thái, chặn bán): chỉ sửa `crm/rules.py` và hằng số trong `crm/core.py`. Xong chạy `python kiem_tra.py`.
+
+### crm/kich_ban.json
+`{buoc:[{buoc,tinh_huong,loi,thao_tac}], nhanh:{rung|kho|bet|gau|viem|bac:{ten,hoi:[câu],loi,giai_phap,an_toan}}, tu_choi:[{khach_noi,muc_tieu,loi,tiep}], chot:[{ten,khi,loi,dat}], follow:[{moc:int|null,ten,muc_tieu,loi,ghi}], cskh:[{moc:int|null,ten,muc_tieu,loi,ghi}], san_pham:[{ten,vai_tro,loi,cach_dung}], thuong_hieu:[{ten,noi_dung,loi}], combo:[{ten,goi,xa,xit}], cham_diem:[{ten,toi_da,chuan}], xep_loai:[{muc,ten,hanh_dong}]}`
+
+## Giao diện
+- Tệp trang gọi `App.page('id',{ten,icon,quyen?,async render(el,q){...}})`. `el` là khung mới mỗi lần vẽ, chưa nằm trong trang (chỉ dùng `$('..',el)`, không dùng document.querySelector). Vẽ bằng `ve(el, html\`...\`)`, gắn sự kiện bằng `on(el,...)`. Lưu xong gọi `App.lamMoi()`. KHÔNG đặt biến toàn cục (bọc trong IIFE) và không dùng `innerHTML` với chuỗi tự ghép. CSP chặn onclick="" nội tuyến.
+- Có sẵn: `api.get/post/upload, html, ve, on, $, $$, esc, tre, fmt, homNay, congNgay, soNgay, hanChu, icon, nhanTT, mauTT, chon, o, trong, nvChon, App.modal/hoi/form/lam/toast/dienLoi/chep/menu/chiaTrang/diToi/tenNV/co/duocVao/me/meta`. Ô tiền: `<input class="o-tien" inputmode="numeric">`.
+- Dùng lại lớp trong chung.css; kiểu riêng vào tệp css của trang, tiền tố tên trang, chỉ dùng biến màu có sẵn.
+- Nguyên tắc UX: một nút chính mỗi vùng; việc hay làm nhất cần ít bấm nhất; dày vừa phải để thấy nhiều dòng trên PC; không thẻ lồng thẻ, không chữ trang trí, không giải thích dài. Có trạng thái trống, lỗi rõ ràng. Dùng được bằng bàn phím. Bấm vào khách ở bất cứ đâu ⇒ `App.moKhach(id)`. Tương phản chữ ≥ 4.5.
+- Trang và hàm dùng chung giữa các tệp:
+
+| Tệp | Trang (id, tên, icon) | Hàm phải cung cấp |
+|---|---|---|
+| viec.js | viec, 'Việc hôm nay', viec | `App.ghiNhan({customer, task, xong})`: hộp ghi kết quả liên hệ; customer có id,name,phone,status,dnc; xong() gọi sau khi lưu |
+| khach.js | khach, 'Khách hàng', khach | |
+| ho-so.js | (không có trang) | `App.moKhach(id)` ngăn kéo hồ sơ; `App.suaKhach(khach?, xong?)` form thêm/sửa; `App.baoSuCo(khach, xong?)`; `App.xongSuCo(su_co, xong?)` |
+| tien-trinh.js | tien-trinh, 'Tiến trình', cot | `App.doiTrangThai(khach, status, xong?)` xác nhận/ghi lý do khi cần rồi gọi API |
+| tro-ly.js | tro-ly, 'Trợ lý cuộc gọi', goi; nhận q.khach, q.viec (id việc) | |
+| don.js | don, 'Đơn hàng', don | `App.taoDon(khach, xong?)` (khach đầy đủ), `App.capNhatDon(don, xong?)` |
+| lich.js | lich, 'Lịch chăm sóc', lich | `App.doiLich(viec, xong?)` |
+| cham-diem.js | cham-diem, 'Chấm điểm', diem | |
+| bao-cao.js | bao-cao, 'Báo cáo', bieudo | |
+| cham-lai.js | cham-lai, 'Hiệu quả chăm lại', lap | |
+| cai-dat.js | cai-dat, 'Cài đặt', caidat; phần Phân quyền ở phan-quyen.js, hộp nhập ở nhap.js | `App.nhapKhach(xong?)` hộp nhập từ Excel (sale cũng dùng) |
+
+Khi `xong` không truyền thì mặc định `App.lamMoi()`.
+
+## Dữ liệu mẫu và bản thử qua mạng
+
+- `crm/api_mau.py`: lớp `K` (một khách chạy lại theo thời gian) và 50 khách dựng tay; `crm/mau_day_du.py`: khoảng 620 khách theo nhóm, gọi qua `them(db, ql, sale, ds)`. Đổi luật trong `rules.py` thì sửa `K`/`KC` theo; `kiem_tra.py` có phép kiểm trạng thái khách mẫu khớp đơn và lịch.
+- Biến `CRM_CONG_KHAI` (tên header mang IP thật, vd `CF-Connecting-IP`) bật chế độ bản thử: khóa tạo quản lý đầu tiên, xóa mẫu, sửa nhân viên, đổi mật khẩu; cookie Secure. Chỉ dùng cùng `CRM_HOST=127.0.0.1` và DB riêng. Xem thư mục `crm-ban-thu` bên cạnh.
+- Đơn cũ nhập từ tệp (`cu=1`) không tính vào doanh thu, số đơn và tỷ lệ chốt.

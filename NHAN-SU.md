@@ -1,0 +1,91 @@
+# Nhân sự trong CRM Hải Phong: hợp đồng chung (đợt 1)
+
+Công ty khoảng 10 người, 5 phòng (Marketing, Sale, Vận hành, Media, IT). Trước đây điểm danh qua Slack. Đợt 1: hồ sơ, chấm công, đơn từ, bảng công. Đợt 2: bảng lương, vai Kế toán và Giám đốc. **Chưa làm: hoa hồng tự tính theo đơn (chờ quy định), căn cước, tài khoản ngân hàng.** Chưa nhập lương thật lên máy chủ khi bản sao lưu chưa mã hóa.
+
+## Kế thừa, không làm lại
+Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đăng nhập, phiên, vai hệ thống, `nen.route`, `nen.nhat_ky`, `core.js`, `bieu-do.js`, `chung.css`. Đọc `trung_tam/DOC.md`, `KHUNG-CHUNG.md`, `loi/THIET-KE.md` trước khi viết màn. Mẫu màn ngắn: `trung_tam/web/js/nhat-ky.js`; mẫu ngăn kéo và biểu mẫu: `trung_tam/web/js/nhan-su.js`. `core.js` và `chung.css` không sửa.
+
+## Tệp
+| Mảng | Máy chủ | Màn (id) | Kiểu | Bài kiểm, cổng |
+|---|---|---|---|---|
+| Nền (đã xong) | `ns_nen.py` | `ns-chung.js` | `ns-chung.css` | `ns_nen_kiem.py`, `ns_quyen_kiem.py` |
+| 1 Hồ sơ | `ns_ho_so.py` | `ns-ho-so.js` (`nhan-vien`, `ho-so-toi`) | `ns-ho-so.css` tiền tố `nh-` | `ns_ho_so_kiem.py` 8721 |
+| 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
+| 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
+| 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
+| 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
+
+Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự nạp. Lỗi ở `ns_nen.py`, `ns-chung.*`: báo lại, chỉ tự sửa nếu một hai dòng và chắc chắn (đọc lại ngay trước khi sửa; chạy lại `ns_nen_kiem.py`).
+
+## Luật cứng
+1. **Quyền kiểm ở máy chủ, từng lần gọi.** `N.la_hr(u)` = chủ, nhan_su: mọi thứ. `lanh_dao`: xem hết công và đơn, không sửa, không duyệt (trừ người dưới quyền trực tiếp của mình). Người quản lý (`cap_duoi`): xem và duyệt người dưới quyền, không xem hồ sơ riêng (địa chỉ, SĐT, ngày sinh, hợp đồng). Nhân viên: chỉ của mình. Dùng `N.duoc_xem`, `N.duoc_duyet`, `N.can_hr`, `N.nhan_vien(id, xem)`. Người không được thấy thì trả 404, không lộ tên.
+2. **Không ai tự duyệt đơn hay tự sửa công của mình**, trừ Chủ hệ thống.
+3. **Không xóa công, đơn, hợp đồng**: thay bằng `bo=1`, `huy`. Mọi việc sửa của người khác phải ghi `nen.nhat_ky(uid, 'Việc', 'chi tiết')`, sau khi ra khỏi `N.ghi()`, không ghi SĐT, địa chỉ.
+4. **Tháng đã chốt không đổi được**: gọi `N.chan_chot(tu, den)` trong `N.ghi()` trước mọi thay đổi chạm công (chấm, sửa giờ, duyệt hoặc rút đơn, ngày lễ).
+5. Giờ lấy từ `N.gio()` / `N.nay()` của **máy chủ**, không bao giờ tin giờ máy người dùng.
+6. Số công, trễ, phép chỉ lấy từ `N.tinh`, `N.tong`, `N.chuan`, `N.phep`. Không tự tính lại ở nơi khác, kể cả giao diện.
+7. `x.q`, `x.body` luôn kiểm bằng `N.ngay`, `N.hh`, `N.thang`, `nen.chuoi`, `nen.so_nguyen`. Danh sách dài phân trang ở máy chủ (`trang`, `moi` 10/20/50/100).
+8. API đặt ở `/tt/api/ns/...`. Trả `{ds, tong}` cho danh sách. Người trong danh sách trả bằng `N.gon([...])`.
+
+## Trải nghiệm
+- **Mỗi màn trả lời một câu trước**: Chấm công = "tôi đã vào ca chưa"; Đơn từ = "đơn nào chờ tôi"; Bảng công = "hôm nay ai vắng, ai trễ"; Nhân viên = "ai đang làm, việc hồ sơ nào sắp tới hạn".
+- Việc làm mỗi ngày phải xong trong một chạm trên điện thoại. Nhân viên 390 và 360 px là chính; quản lý dùng máy tính 1366.
+- Chữ đời thường, không gạch ngang dài, không emoji. Báo lỗi nói luôn cách sửa.
+- Trước khi chốt một lựa chọn, tự hỏi "có cách gọn hơn không", chọn rồi làm, ghi lý do một dòng trong báo cáo. Không hỏi lại trừ khi bế tắc.
+
+## Mảng 1: Hồ sơ
+- `GET ns/ho-so?tim&phong&tt&trang&moi` (HR): danh sách; `tt`: lam (mặc định), nghi, thu_viec. Kèm `nhac`: hợp đồng hết hạn trong `cai_dat.nhac_hd` ngày hoặc đã quá hạn mà chưa có bản mới, thử việc sắp hết, sinh nhật 7 ngày tới (chỉ ngày tháng), việc nhận hoặc nghỉ việc chưa xong, tài khoản CRM chưa có hồ sơ. `DEM['ho_so']` = hợp đồng cần xử lý + việc chưa xong (0 nếu không phải HR).
+- `GET ns/ho-so/mot?id` (HR; `id` trống = của mình, bỏ `ghi_chu`): đủ thông tin, hợp đồng, tài sản, việc, phép (`N.phep`).
+- `POST ns/ho-so/luu` (HR): tạo hoặc sửa; mã tự sinh kế tiếp nếu trống; nối tài khoản chưa có ai nối; chặn quản lý vòng tròn, chặn tự làm quản lý của mình; đổi `ngay_vao` không đụng công cũ. Tạo mới sinh sẵn việc nhận người (Ký hợp đồng, Tạo tài khoản CRM và cấp quyền, Bàn giao thiết bị, Giới thiệu quy trình phòng, Hướng dẫn chấm công và xin nghỉ).
+- `POST ns/ho-so/toi`: nhân viên tự sửa SĐT, email, địa chỉ, người liên hệ khẩn.
+- `POST ns/ho-so/tu-tai-khoan` (HR): tạo hồ sơ hàng loạt cho tài khoản chưa có hồ sơ (chọn ai, phòng nào, ngày vào).
+- `POST ns/ho-so/nghi-viec` (HR; ngày, lý do, giao cấp dưới cho ai) và `/di-lam-lai`. Tự sinh việc nghỉ việc (Thu hồi thiết bị, Khóa tài khoản CRM và giao lại khách, Bàn giao công việc, Chốt công và phép còn lại, Rút quyền Drive, Slack, trang bán hàng). KHÔNG tự khóa tài khoản: đưa liên kết sang màn Tài khoản (`#nhan-su?id=<tài khoản>`). Quản lý nghỉ thì cấp dưới chuyển sang người được chọn, trưởng phòng bỏ trống.
+- Hợp đồng (thêm, gia hạn, bỏ), tài sản (giao, trả), việc (đánh dấu xong, thêm), phòng ban (thêm, đổi tên, trưởng phòng, ẩn; phòng còn người thì không ẩn được).
+- Màn: danh sách có tab, thẻ nhắc ở trên; bấm mở ngăn kéo có tab Thông tin, Hợp đồng, Tài sản, Việc cần làm. Liên kết `#nhan-vien?id=`. Mục "Phòng ban" trong nút phụ.
+
+## Mảng 2: Chấm công
+- `GET ns/cong/nay`: giờ máy chủ, ca hôm nay, đã vào, đã ra, kết quả `tinh_ngay`, 7 ngày gần nhất, đơn chờ duyệt của mình, việc nên làm (ngày thiếu giờ trong tháng chưa chốt và chưa có đơn → nút mở biểu mẫu Bổ sung giờ công).
+- `POST ns/cong/cham {loai: 'vao'|'ra'}`: chống bấm đúp (cùng loại trong 60 giây thì trả kết quả cũ, không tạo dòng mới); chưa vào mà bấm ra thì từ chối và chỉ cách gửi đơn; bấm ra lại thì lấy lần cuối; ra ca trước 05:00 mà hôm nay chưa vào và hôm qua chưa ra thì ghi cho hôm qua. Lưu `ip`, `vp` (IP thuộc `cai_dat.mang_vp`, dạng IP hoặc dải CIDR; danh sách trống = mọi nơi đều `vp=1`), `may` (điện thoại hoặc máy tính, suy từ tham số giao diện gửi, chỉ để tham khảo). `chi_vp` bật mà ngoài mạng: chặn, trừ khi có đơn Làm ngoài đã duyệt hôm nay. Ngày nghỉ, lễ vẫn cho chấm, ghi chú là ngày nghỉ. Về sớm hơn ca thì giao diện hỏi lại trước khi gửi.
+- `GET ns/cong/thang?thang`: lịch tháng của mình + tổng + công chuẩn; tháng đã chốt thì đọc từ `chot.du_lieu`.
+- `GET/POST ns/cong/cai-dat` (HR xem, **chỉ chủ** đổi mạng văn phòng, `chi_vp`): ca làm (thêm, sửa lịch từng thứ, phút trễ cho phép, gán cho ai), IP hiện tại để bấm "Dùng mạng này làm mạng văn phòng". Sửa ca áp dụng cho cả ngày cũ chưa chốt: phải nói rõ trên màn.
+- Màn: thẻ lớn đồng hồ (chạy bằng giờ máy chủ), một nút to Bắt đầu hoặc Kết thúc làm việc, dưới là hôm nay (vào, ra, trễ), rồi lịch tháng dạng ô. HR có tab "Cài đặt ca".
+- `loi/web/js/cham-nhanh.js` + khai vào `SUA_LOI` của `gan-vao-crm.py`: trong từng dự án, ai chưa vào ca thì thanh trên có nút "Bắt đầu làm việc" bấm là xong (cả ở Trung tâm lẫn trong dự án, cùng một tệp js và css); đang làm thì thành "Kết thúc"; xong thì "Đã kết thúc 17:32", bấm mở menu (Kết thúc lại, Xin nghỉ, Bảng chấm công của tôi → `App.roi('/?toi=cham-cong')`, `/?toi=don-tu`). Chỉ hiện khi `daCo.ns` có `cham-cong`. Gọi `/tt/api/ns/...` như hàm `trungTam` trong `loi/web/js/khoi-dong.js`. Hỏng hoặc chậm thì ẩn, không được làm dự án chậm hay lỗi. Thêm hai mục vào menu tài khoản. Cũng cho Sale chỉ có một dự án vào được phần Nhân sự.
+
+- **Màn xác nhận và bắt buộc** (`cai_dat.bat_buoc`, mặc định bật, HR đổi ở tab Cài đặt ca): bấm Bắt đầu luôn mở hộp xác nhận. Trả lời của `cong/nay` có `buoc`: `vao` (phải bắt đầu), `dung` (đang tạm dừng) hoặc trống; giao diện dựa vào đó để che màn hình. Chỉ chặn từ một giờ trước buổi làm tới hết buổi; bỏ qua buổi có đơn nghỉ hoặc làm ngoài đã duyệt, ngày lễ, người `cham=0`, người đang bị chặn vì ngoài mạng. Màn Chấm công và Đơn từ luôn mở. Đây là chặn ở giao diện: Trung tâm hỏng hoặc chậm thì không chặn, để không ai mất việc.
+- **Tạm dừng**: `POST ns/cong/cham {loai: 'dung'|'tiep'}`, bảng `tam_dung` riêng (không lẫn vào `cham`). `tinh` thêm `dung` (phút) và `dang_dung`; bớt vào `lam`, **không đổi công và lương**; phần trùng nghỉ trưa không tính hai lần. Kết thúc khi đang dừng thì đóng luôn lần dừng.
+
+## Mảng 3: Đơn từ
+- `GET ns/don?xem=toi|duyet|tat-ca&tt&loai&nv&tu&den&trang&moi`; `GET ns/don/chuan-bi`: phép còn (`N.phep`), ca, ngày lễ sắp tới để điền biểu mẫu; `GET ns/don/tinh?loai&tu&den&buoi`: số công nghỉ, phép còn sau khi trừ, ai cùng phòng cũng nghỉ những ngày đó.
+- `POST ns/don/gui`: kiểm trùng đơn nghỉ cùng buổi, ngày nghỉ sẵn (0 công) thì từ chối, phép không đủ thì từ chối và gợi ý Nghỉ không lương; `sua_cong` chỉ cho ngày đã qua hoặc hôm nay, tối đa 45 ngày trước, cần ít nhất một giờ; `them_gio` 15 tới 240 phút trong ngày; đơn nghỉ cho phép ngày đã qua tối đa 7 ngày. HR gửi hộ được (`nv_id`). Đơn của Chủ tự duyệt ngay.
+- `POST ns/don/duyet {ids, dong_y, tra_loi}`: duyệt nhiều đơn; từ chối phải có lý do; `N.duoc_duyet` cho từng đơn; hai người bấm cùng lúc thì người sau được báo "đã xử lý". Duyệt `sua_cong` gọi `N.dat_gio(..., 'don', ...)` trong cùng `N.ghi()`. Kiểm lại phép lúc duyệt.
+- `POST ns/don/rut`: người gửi rút đơn đang chờ, hoặc đơn đã duyệt mà chưa tới ngày; HR hủy được đơn đã duyệt (kèm lý do; `sua_cong` đã duyệt thì không hủy, phải sửa công). `DEM['don']` = số đơn chờ mà người này duyệt được.
+- `GET/POST ns/le` (HR): ngày lễ theo năm, nút điền sẵn các ngày cố định 1/1, 30/4, 1/5, 2/9; nhắc tự nhập Tết và Giỗ Tổ theo lịch nhà nước công bố. `GET/POST ns/phep` (HR): bảng phép cả công ty, cộng trừ phép tay có lý do, số phép năm riêng cho từng người, phép chuẩn và thâm niên.
+- Màn: tab Của tôi (thẻ phép còn, nút Tạo đơn), Chờ duyệt (duyệt ngay trên thẻ, có ngữ cảnh: phép còn, ai cùng nghỉ), Tất cả, Ngày lễ và phép (HR). Mở thẳng biểu mẫu: `#don-tu?tao=<loại>&ngay=<ngày>`. Biểu mẫu chỉ hiện ô cần cho loại đơn đã chọn, số ngày tự tính khi chọn.
+
+## Mảng 4: Bảng công
+- `GET ns/bang/ngay?ngay&phong`: từng người được xem: trạng thái, vào, ra, trễ, ngoài văn phòng, đơn liên quan (cả đơn chờ); nhóm đếm: đang làm, chưa vào, trễ, nghỉ, vắng. Người trạng thái bất thường lên đầu.
+- `GET ns/bang/thang?thang&phong`: lưới người × ngày (ký hiệu `hieu`, màu theo `tt`), tổng (`N.tong`), công chuẩn, số ngày bất thường. Tháng đã chốt đọc từ `chot.du_lieu`, không tính lại.
+- `GET ns/bang/o?nv&ngay`: chi tiết một ô: mọi lần chấm (kể cả dòng đã thay, ai sửa, lý do), đơn. `POST ns/bang/sua {nv, ngay, vao, ra, ly_do}`: `N.duoc_duyet`, lý do bắt buộc, qua `N.dat_gio(..., 'tay', ...)`.
+- `POST ns/bang/chot {thang}` (HR; tháng đã qua): từ chối khi còn đơn chờ hoặc ngày thiếu giờ, trả danh sách để bấm xử lý, cho chốt vẫn nếu gửi `van_chot: true` kèm lý do; lưu JSON đủ để vẽ lại bảng và làm lương sau này (từng người: thông tin gọn, ngày, tổng, chuẩn, phép còn). `POST ns/bang/mo-chot` (chỉ chủ, có lý do).
+- `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
+- Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
+
+## Mảng 5: Bảng lương và vai
+Vai hệ thống (mỗi tài khoản một vai): `chu`; `lanh_dao` = Giám đốc; `ke_toan`; `nhan_su`; `thanh_vien`. Trưởng phòng không phải vai, là `quan_ly_id` trong hồ sơ.
+| Việc | Chủ | Giám đốc | Kế toán | Nhân sự |
+|---|---|---|---|---|
+| Tổng quan dự án | mọi dự án | được giao | được giao | không |
+| Công, đơn | hết | xem | xem, tải Excel | sửa, chốt |
+| Hồ sơ nhân viên | hết | không | không | thêm, sửa |
+| Mức lương | hết | xem | xem | nhập |
+| Bảng lương | hết, duyệt thẳng | duyệt, trả lại, mở lại | khoản cộng trừ, trình, ngày trả | không thấy |
+| Mức bảo hiểm, thuế | hết | xem | sửa | không |
+| Tài khoản | hết | không | không | nhân viên thường |
+
+Người đặt mức, người tính, người duyệt là ba người khác nhau. Không ai nhập lương của mình, trừ Chủ. Nhật ký không ghi số tiền lương.
+Trình tự: chốt công, `trinh` (lưu tổng thực lĩnh), `chot`; bảng đổi sau khi trình thì phải trình lại. Duyệt xong lưu cả bảng và mức đóng vào `luong_chot`, không tính lại; muốn mở chốt công phải mở lương trước. Nhân viên chỉ thấy phiếu của tháng đã duyệt.
+Công thức nằm ở hàm thuần `ns_luong.tinh_luong`; số luật theo tháng hiệu lực ở `QUY_DINH`, có thay đổi luật thì thêm dòng mới, không sửa dòng cũ. Công ty sửa trên màn thì nằm ở bảng `quy_dinh_luong`.
+## Thử
+- `python -X utf8 -B trung_tam/kiem/ns_<mảng>_kiem.py` (khung `ns_chung.May`, giờ giả bằng `m.gio()`). Bài kiểm phải có: đường đúng, từng luật cứng ở trên, gọi thẳng API bằng vai không có quyền, dữ liệu bậy, hai người bấm cùng lúc.
+- Nhìn bằng mắt: `python -X utf8 -B trung_tam/kiem/ns_mau.py <thư mục tạm của bạn> <cổng 875x> 2026-12-25T15:00:00` (chạy nền), rồi `node <AGENT>/slide-crm-hai-phong/cong-cu/chup.mjs kich-ban.json <thư mục ảnh>` với `CONG=<cổng>`, `GIAY=100`. Xem đầu tệp `chup.mjs` để biết kịch bản. Màn của thành viên chỉ có một dự án mở bằng `/?toi=cham-cong` hoặc `/?o=1#don-tu`. Chụp máy tính và điện thoại, xem ảnh, sửa tới khi gọn. Không in mật khẩu thử.
+- Chỉ dừng tiến trình do mình mở, theo id. Không đụng `crm-hai-phong`, `crm-an-cung`, `crm-msmile`, `crm-ban-thu`, cổng 8686, 8690, 8700, 8787, VPS. Chỉ ghi trong `crm-nhan-su` (tệp của mảng mình) và thư mục tạm.

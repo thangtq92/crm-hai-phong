@@ -1,0 +1,13 @@
+/* Báo cáo Nguồn bán */
+.pos-ban-so { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pos-ban-nhac { margin-bottom: 14px; }
+.pos-ban-cu { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 14px; }
+.pos-ban-chon { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; } .pos-ban-chon select { width: auto; }
+.pos-ban-bang td:first-child { max-width: 300px; overflow-wrap: anywhere; } .pos-ban-bang td.phai-chu { white-space: nowrap; }
+.pos-ban-lech > td { background: var(--do-nhat); }
+@media (max-width: 1180px) { .pos-ban-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .pos-ban-so { grid-template-columns: 1fr 1fr; } .pos-ban-chon select { width: 100%; }
+  .pos-ban-bang td:first-child { max-width: none; }
+  .bang.the tbody tr.pos-ban-lech { background: var(--do-nhat); } .pos-ban-lech > td { background: none; }
+}

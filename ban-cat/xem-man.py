@@ -1,0 +1,40 @@
+"""Mở bằng trình duyệt thật: mọi vai, mọi màn trên menu của một bản mã, dữ liệu bịa. Bắt màn trắng, lỗi JS, tràn ngang.
+Dùng: python -X utf8 -B xem-man.py <thư mục bản mã> <thư mục trong scratchpad> [cổng 88xx]. Hỏng thì thoát mã 1."""
+import json, os, re, shutil, subprocess, sys, time, urllib.request
+B, T, cong = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), (sys.argv[3:] or ['8851'])[0]
+W = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'slide-crm-hai-phong'); dl = os.path.join(T, 'du-lieu')
+assert 'scratchpad' in T.lower() and 8800 <= int(cong) < 8900
+shutil.rmtree(dl, ignore_errors=True); os.makedirs(os.path.join(T, 'anh'), exist_ok=True); shutil.copytree(os.path.join(W, 'du-lieu'), dl)
+env = {**os.environ, 'HP_PORT': cong, 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': dl, 'HP_DU_AN': os.path.join(B, 'du_an'), 'PYTHONUTF8': '1'}
+p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(B, 'chay.py')], cwd=B, env=env, stdout=open(os.path.join(T, 'log.txt'), 'w'), stderr=subprocess.STDOUT)
+# Mỗi bước dưới 8 giây (giới hạn của chup.mjs): trạng thái để ở window._x, bước sau mở tiếp màn còn lại
+DAU = ("const x=window._x={kq:[],loi:[],i:0,t:0};addEventListener('error',e=>x.loi.push(e.message));addEventListener('unhandledrejection',e=>x.loi.push(String(e.reason&&e.reason.message||e.reason)));"
+       "for(let i=0;i<65&&!(typeof App!=='undefined'&&App.me&&document.querySelector('[data-nav]'));i++)await cho(100);"
+       "x.ds=typeof App!=='undefined'&&App.me?[...new Set([...document.querySelectorAll('[data-nav]')].map(a=>a.dataset.nav))]:[];if(!x.ds.length)x.kq.push('không vào được')")
+TIEP = ("const x=window._x,het=Date.now()+6000;while(x.i<x.ds.length&&Date.now()<het){const m=x.ds[x.i];if(!x.t){x.t=Date.now();location.hash='#'+m}await cho(100);"
+        "const t=document.querySelector('#trang'),s=t?t.innerText.trim():'',xong=Date.now()-x.t>400&&App.hien===m&&s.length>15&&!t.querySelector('.khung-cho,[aria-busy=true]');if(!xong&&Date.now()-x.t<10000)continue;"
+        "if(s.length<=15)x.kq.push(m+' TRẮNG');else if(!xong)x.kq.push(m+' CHỜ MÃI');if(/Chưa tải được|Không tải được|đã xảy ra lỗi/i.test(s))x.kq.push(m+' BÁO LỖI');if(document.documentElement.scrollWidth>innerWidth+1)x.kq.push(m+' TRÀN');x.i++;x.t=0}")
+def cuoi(ten): return ("const x=window._x;if(x.i<x.ds.length)x.kq.push('mới mở '+x.i+'/'+x.ds.length+' màn');"
+                       "return 'XEM '+JSON.stringify({ten:" + json.dumps(ten) + ",trang:x.ds.length,loi:[...x.kq,...x.loi.filter(l=>!/ResizeObserver/.test(l))]})")
+VAI = [('quantri', 'an-cung'), ('mau-a', 'an-cung'), ('mau-b', 'an-cung'), ('mau-gd', 'an-cung'), ('mau-tn', 'an-cung'), ('quantri', 'msmile'), ('mau-c', 'msmile'), ('mau-d', 'msmile')]
+kb = [dict(ten=f'{v}-{d}-{m}', vai=v, trang=f'/{d}/', may=m, cho=1000, buoc=[DAU] + [TIEP] * 6 + [cuoi(f'{v}-{d}-{m}')]) for v, d in VAI for m in ('pc', 'dt')]
+hong = 0
+try:
+    for _ in range(80):
+        try: urllib.request.urlopen(f'http://127.0.0.1:{cong}/', timeout=1); break
+        except Exception: time.sleep(.3)
+    ps = []
+    for i in range(3):
+        f = os.path.join(T, f'kb{i}.json'); json.dump(kb[i::3], open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+        ps.append((kb[i::3], subprocess.Popen(['node', os.path.join(W, 'cong-cu', 'chup.mjs'), f, os.path.join(T, 'anh')], env={**os.environ, 'CONG': cong, 'GIAY': '160'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
+    for ds, q in ps:
+        ra = q.communicate(timeout=175)[0].decode('utf-8', 'replace'); kq = [json.loads(json.loads('"' + x + '"')) for x in re.findall(r'"XEM ((?:[^"\\]|\\.)*)"', ra)]
+        co = {r['ten']: r for r in kq}
+        if 'HỎNG' in ra or 'QUÁ GIỜ' in ra: print(ra[-600:])
+        for k in ds:
+            r = co.get(k['ten'])
+            if not r or r['loi'] or not r['trang']: hong += 1; print('HỎNG', k['ten'], r or 'thiếu kết quả')
+            else: print('đạt', k['ten'], r['trang'], 'màn')
+finally:
+    p.terminate()
+print('XEM MÀN:', 'ĐẠT HẾT' if not hong else f'{hong} chỗ hỏng'); sys.exit(1 if hong else 0)

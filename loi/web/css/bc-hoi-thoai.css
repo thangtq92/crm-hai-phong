@@ -1,0 +1,29 @@
+/* Báo cáo Hội thoại. Tiền tố lớp: bc-hoi-thoai- */
+.bc-hoi-thoai .khoi > h2 { margin-bottom: 12px; } .bc-hoi-thoai .khoi-dau select { width: auto; min-height: 34px; padding-block: 4px; font-size: 14px; }
+.bc-hoi-thoai-cau { margin-bottom: 10px; } .bc-hoi-thoai .nhiet + p { margin-top: 8px; }
+.bc-hoi-thoai-lk { padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .bc-hoi-thoai-lk:hover { text-decoration: underline; }
+
+/* Danh sách có thanh, bấm được */
+.bc-hoi-thoai-ds, .bc-hoi-thoai-tc, .bc-hoi-thoai-gc { margin: 0; padding: 0; list-style: none; }
+.bc-hoi-thoai-ds { margin: 0 -8px; } .bc-hoi-thoai-ds + p { margin: 8px 0 10px; }
+.bc-hoi-thoai-ds button { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 84px 84px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .bc-hoi-thoai-ds button:hover { background: var(--nen); }
+.bc-hoi-thoai-ds.hep button { grid-template-columns: minmax(110px, 40%) minmax(0, 1fr) 84px; }
+.bc-hoi-thoai-ds b { text-align: right; font-weight: 650; } .bc-hoi-thoai-ds b small { font-weight: 400; color: var(--chu-mo); } .bc-hoi-thoai-ds .phu { text-align: right; color: var(--chu-mo); }
+.bc-hoi-thoai .bc-vach { display: block; height: 12px; border-radius: 3px; background: #eef2f8; overflow: hidden; } .bc-hoi-thoai .bc-vach i { display: block; height: 100%; background: var(--m1); border-radius: 0 3px 3px 0; }
+
+/* Tiêu chí */
+.bc-hoi-thoai-tc li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 44px 74px; align-items: center; gap: 12px; min-height: 36px; } .bc-hoi-thoai-tc b { text-align: right; } .bc-hoi-thoai-tc .lech { text-align: right; }
+
+.bc-hoi-thoai-nv { margin-top: 12px; } .bc-hoi-thoai-nhac { align-items: center; width: 100%; margin-bottom: 12px; border: 0; font: inherit; text-align: left; cursor: pointer; } .bc-hoi-thoai-nhac .icon { margin: 0; } .bc-hoi-thoai-nhac span { flex: 1; }
+.bc-hoi-thoai-xl { margin-top: 16px; } .bc-hoi-thoai-xl .loi { margin: 8px 0; padding: 12px 14px; border-radius: var(--bo); background: var(--chinh-nhat); }
+.bc-hoi-thoai-gc { margin-top: 12px; } .bc-hoi-thoai-gc li { padding: 10px 0; border-top: 1px solid var(--vien); } .bc-hoi-thoai-gc li > div { display: flex; justify-content: space-between; gap: 12px; }
+
+@media (max-width: 860px) {
+  .bc-hoi-thoai .dai-so > :first-child { grid-column: 1 / -1; }
+  .bc-hoi-thoai .khoi-dau select { min-height: 44px; font-size: 16px; }
+  .bc-hoi-thoai-ds button { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; min-height: 52px; } .bc-hoi-thoai-ds.hep button { grid-template-columns: minmax(0, 1fr) auto; } .bc-hoi-thoai-ds .bc-vach { grid-column: 1 / -1; grid-row: 2; height: 8px; }
+  .bc-hoi-thoai-tc li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; padding: 7px 0; } .bc-hoi-thoai-tc .bc-vach { grid-column: 1 / -1; grid-row: 2; height: 8px; }
+  .bc-hoi-thoai .nhiet table { border-spacing: 1px; } .bc-hoi-thoai .nhiet tbody th { padding-right: 4px; }
+  .bc-hoi-thoai-sc.bang.the tbody tr { margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--vien); border-radius: 0; box-shadow: none; } .bc-hoi-thoai-sc.bang.the tbody tr:first-child { border-top: 0; } .bc-hoi-thoai-sc.bang.the td.goc-the { right: 0; } .bc-hoi-thoai-sc.bang.the td.dau-the { padding-right: 110px !important; }
+  .bc-hoi-thoai .khoi-dau .tab { flex-shrink: 0; } .bc-hoi-thoai-lk { min-height: 40px; } .bc-hoi-thoai-nv th { white-space: normal; }
+}

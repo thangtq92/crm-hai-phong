@@ -1,0 +1,436 @@
+"""Máy chủ của một dự án CRM. Thường do Trung tâm (chay.py) mở; chạy riêng: đặt CRM_DU_AN rồi python server.py"""
+import datetime as dt
+import gzip
+import importlib
+import json
+import logging
+import logging.handlers
+import os
+import re
+import secrets
+import socket
+import sqlite3
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qsl, quote, unquote, urlsplit
+
+from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quyen, sao_luu
+from crm import nguon
+from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
+
+for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quyen', 'mau', 'san_pham', 'marketing'):
+    importlib.import_module('crm.api_' + m)
+for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai'):
+    importlib.import_module('crm.bc_' + m)
+if du_an.D['ket_noi']:
+    importlib.import_module('crm.api_nguon')
+du_an.nap_api()
+
+PORT = int(os.environ.get('CRM_PORT') or 8686)
+CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạng: tên header mang IP thật, vd CF-Connecting-IP
+KHOA_THU = {'/api/setup', '/api/mau/xoa', '/api/nhan_vien/luu', '/api/password', '/api/vai_tro/luu', '/api/vai_tro/xoa'} if CONG_KHAI else set()
+GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
+MAY_NAY = ('127.0.0.1', '::1')
+KHONG_GHI = {'/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
+MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
+CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
+LON = core.LON
+_sai = {}  # (ip, tên đăng nhập) hoặc ip -> [thời điểm nhập sai]
+_BAM_GIA = bam_mk(secrets.token_hex(8))  # tên không tồn tại vẫn tốn thời gian như thật
+
+
+def chua_cai(db):
+    return db.execute('SELECT 1 FROM users WHERE pw IS NOT NULL').fetchone() is None
+
+
+def mat_khau(v):
+    v = str(v or '')
+    if not 8 <= len(v) <= 200:
+        raise Loi('Mật khẩu cần ít nhất 8 ký tự')
+    with ngoai_khoa():
+        return bam_mk(v)
+
+
+def kiem_mk(ip, ten, pw, luu):
+    """Kiểm mật khẩu, chặn dò: 8 lần sai mỗi (máy, tên), 30 lần sai mỗi máy trong 5 phút."""
+    nay = time.time()
+    for k in [k for k, v in _sai.items() if nay - v[-1] >= 300]:
+        del _sai[k]
+    if any(len([t for t in _sai.get(k, ()) if nay - t < 300]) >= n for k, n in (((ip, ten), 8), (ip, 30))):
+        raise Loi('Nhập sai quá nhiều lần. Thử lại sau 5 phút', 429)
+    for k in ((ip, ten), ip):  # ghi trước khi băm để gửi dồn cùng lúc cũng bị đếm
+        _sai.setdefault(k, []).append(nay)
+    with ngoai_khoa():
+        dung = dung_mk(str(pw or '')[:200], luu or _BAM_GIA) and bool(luu)
+    if dung:
+        _sai.pop((ip, ten), None)
+        if _sai.get(ip):
+            _sai[ip].pop()
+            if not _sai[ip]:
+                del _sai[ip]
+    return dung
+
+
+def han_moi():
+    return (dt.datetime.now() + dt.timedelta(hours=GIU_DANG_NHAP)).isoformat(timespec='seconds')
+
+
+def tao_phien(db, uid):
+    tk = secrets.token_urlsafe(32)
+    db.execute('DELETE FROM sessions WHERE het_han<?', (core.bay_gio(),))
+    chen(db, 'sessions', dict(token=tk, user_id=uid, het_han=han_moi()))
+    return {'_cookie': tk}
+
+
+@route('GET', '/api/me')
+def me(x):
+    if not x.user:
+        cai = chua_cai(x.db)
+        tai = x.ip in MAY_NAY and not CONG_KHAI
+        return {'user': None, 'trung_tam': noi_bo.CO, 'du_an': {'ma': du_an.MA, 'ten': du_an.TEN, 'logo': du_an.D['logo']}, 'can_cai': cai, 'tai_may_chu': tai, 'co_ban_sao': cai and tai and sao_luu.co_ban_dung_duoc()}
+    vt = one(x.db.execute('SELECT ten FROM vai_tro WHERE id=?', (x.user['role'],)))
+    return {'trung_tam': noi_bo.CO, 've_trung_tam': bool(x.user.get('tt')), 'user': {**{k: x.user[k] for k in ('id', 'name', 'username', 'role', 'anh', 'gioi')}, 'tuy_chon': json.loads(x.user.get('tuy_chon') or '{}'), 'vai_tro': vt['ten'] if vt else '', 'quyen': sorted(x.user['quyen'])}}
+
+
+@route('POST', '/api/setup')
+def setup(x):
+    if x.ip not in MAY_NAY:
+        raise Loi('Tài khoản quản lý đầu tiên phải tạo trên máy chủ', 403)
+    ten, un = chuoi(x.body.get('name'), 80), chuoi(x.body.get('username'), 40).lower()
+    if not ten or not re.fullmatch(r'[a-z0-9._-]{3,40}', un):
+        raise Loi('Nhập tên, và tên đăng nhập từ 3 ký tự, không dấu')
+    pw = mat_khau(x.body.get('password'))
+    if not chua_cai(x.db):  # kiểm sau khi băm: hai người bấm cùng lúc chỉ một người được tạo
+        raise Loi('Phần mềm đã có tài khoản quản lý', 403)
+    uid = chen(x.db, 'users', dict(name=ten, username=un, role='quanly', pw=pw))
+    nhat_ky(x.db, uid, 'Tạo tài khoản quản lý đầu tiên', ten)
+    return tao_phien(x.db, uid)
+
+
+@route('POST', '/api/login')
+def login(x):
+    ten = chuoi(x.body.get('username'), 100).lower()
+    u = one(x.db.execute('SELECT * FROM users WHERE username=? AND active=1', (ten,)))
+    if not kiem_mk(x.ip, ten, x.body.get('password'), u and u['pw']):
+        raise Loi('Tên đăng nhập hoặc mật khẩu chưa đúng', 401)
+    nhat_ky(x.db, u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
+    return tao_phien(x.db, u['id'])
+
+
+@route('POST', '/api/logout')
+def logout(x):
+    x.db.execute('DELETE FROM sessions WHERE token=?', (x.user['token'],))
+    return {'_cookie': ''}
+
+
+@route('POST', '/api/password')
+def password(x):
+    if not kiem_mk(x.ip, x.user['username'], x.body.get('old'), x.user['pw']):
+        raise Loi('Mật khẩu hiện tại chưa đúng')
+    sua(x.db, 'users', x.user['id'], dict(pw=mat_khau(x.body.get('new'))))
+    x.db.execute('DELETE FROM sessions WHERE user_id=? AND token<>?', (x.user['id'], x.user['token']))
+    nhat_ky(x.db, x.user['id'], 'Đổi mật khẩu')
+    return {'ok': True}
+
+
+@route('GET', '/api/meta')
+def meta(x):
+    us = rows(x.db.execute('SELECT id,name,role,active,mau,anh,gioi FROM users ORDER BY active DESC,name'))
+    for u in us:
+        u['sale'] = quyen.la_sale(x.db, u['role'])  # được chia khách
+    sp = hang.danh_muc(x.db)
+    if not x.co('cd_gia'):  # ghi chú nội bộ (nơi nhập, giá nhập) chỉ cho người quản lý giá, như ở api_san_pham.py
+        for s in sp:
+            s.pop('ghi_chu', None)
+    return {'users': us, 'man_khach': quyen.MAN_KHACH, 'vai_tro': rows(x.db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten')),
+            'settings': core.cai_dat(x.db), 'cd_v': core.phien_ban_cai_dat(x.db), 'kich_ban': core.kich_ban(),
+            'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien(), 'san_pham': sp,
+            'ket_qua': core.KET_QUA, 'kenh': core.KENH, 'ly_do': core.LY_DO, 'nguon': core.NGUON, 'xung_ho': core.XUNG_HO,
+            'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH,
+            'hom_nay': core.hom_nay(), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    server_version = 'CRM'
+    sys_version = ''
+    timeout = 30
+    wbufsize = 65536  # tiêu đề và nội dung đi chung một gói
+    disable_nagle_algorithm = True
+
+    def log_message(self, *a):
+        pass
+
+    def nen(self):
+        return 'gzip' in (self.headers.get('Accept-Encoding') or '')
+
+    def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
+        extra = list(extra)
+        if len(data) > 2000 and mime.startswith('application/json') and self.nen():
+            data = gzip.compress(data, 1)
+            extra.append(('Content-Encoding', 'gzip'))
+        self.send_response(code)
+        for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'),
+                     ('X-Frame-Options', 'DENY'), ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
+                     ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"), *extra]:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def loi(self, code, msg):
+        self.close_connection = True
+        self.tra(code, json.dumps({'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')])
+
+    def do_GET(self):
+        self.xu_ly('GET')
+
+    def do_POST(self):
+        self.xu_ly('POST')
+
+    def nguoi_dung(self, db, tk):
+        if noi_bo.CO:  # danh tính do Trung tâm ký, tk = {n, ip, tt...}
+            u = one(db.execute('SELECT * FROM users WHERE id=? AND active=1', (tk['n'],))) if tk else None
+            if u:
+                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'))
+            return u
+        u = one(db.execute("""SELECT u.*, s.token, s.het_han FROM sessions s JOIN users u ON u.id=s.user_id
+            WHERE s.token=? AND s.het_han>? AND u.active=1""", (tk, core.bay_gio()))) if tk else None
+        if u:
+            u['quyen'] = quyen.cua(db, u['role'])
+        return u
+
+    def chay(self, db, tk, method, duong, fn, can, mo, body, q, data, ip):
+        """Kiểm quyền rồi chạy một chức năng trên kết nối db. Trả (kết quả, tiêu đề thêm)."""
+        us = self.duoc_goi(db, tk, method, duong, can, mo)
+        extra = []
+        if us and us['het_han'] < (dt.datetime.now() + dt.timedelta(hours=GIU_DANG_NHAP - 1)).isoformat():
+            gia_han = 'UPDATE sessions SET het_han=? WHERE token=?', (han_moi(), tk)
+            if isinstance(db, core.KetNoiDoc):
+                db.cho_ghi.append(gia_han)
+            else:
+                db.execute(*gia_han)
+                db.commit()  # chức năng báo lỗi thì phiên vẫn được gia hạn
+            extra = [self.cookie(tk)]
+        return fn(Ctx(db, us, body, q, data, ip)), extra
+
+    def duoc_goi(self, db, tk, method, duong, can, mo):
+        us = self.nguoi_dung(db, tk)
+        if not us and not mo:
+            raise Loi('Hãy đăng nhập lại', 401)
+        if can and not quyen.co(us, *can):
+            raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
+        if method == 'POST' and not mo and duong not in KHONG_GHI and not quyen.co(us, 'ghi'):
+            raise Loi('Tài khoản của bạn chỉ được xem, không sửa được dữ liệu', 403)
+        return us
+
+    def xu_ly(self, method):
+        try:
+            if self.headers.get('Transfer-Encoding') or (method == 'GET' and self.headers.get('Content-Length', '0') != '0'):
+                return self.loi(400, 'Yêu cầu không hợp lệ')
+            u = urlsplit(self.path)
+            if u.path.startswith('/noi-bo/'):
+                return self.noi_bo(method, u)
+            if noi_bo.CO and not u.path.startswith('/api/') and not noi_bo.doc_danh_tinh(self.headers.get('X-HP-Danh-Tinh'), method, self.path):
+                return self.loi(401, 'Hãy đăng nhập lại')
+            if not u.path.startswith('/api/'):
+                return self.tinh(unquote(u.path), u.query) if method == 'GET' else self.loi(404, 'Không có')
+            dt_ = noi_bo.doc_danh_tinh(self.headers.get('X-HP-Danh-Tinh'), method, self.path) if noi_bo.CO else None
+            if noi_bo.CO and not dt_:
+                return self.loi(401, 'Hãy đăng nhập lại')
+            if noi_bo.CO and u.path in ('/api/login', '/api/logout', '/api/setup', '/api/password'):
+                return self.loi(403, 'Đăng nhập và mật khẩu quản lý ở Trung tâm')
+            r = ROUTES.get((method, u.path))
+            if not r:
+                return self.loi(404, 'Không có chức năng này')
+            fn, can, raw = r
+            if u.path in KHOA_THU:
+                return self.loi(403, 'Bản dùng thử đã khóa chức năng này')
+            mo = (method, u.path) in MO
+            tk = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p).get('crm', '') if not noi_bo.CO else dt_
+            body, data = {}, b''
+            if method == 'POST':
+                # Buộc header riêng để trang web khác không gửi lệnh thay người dùng
+                n = self.headers.get('Content-Length') or '0'
+                if not n.isdecimal() or len(n) > 12:
+                    return self.loi(400, 'Dữ liệu gửi lên chưa đúng')
+                # Gói nhỏ thì đọc hết trước khi từ chối: đóng kết nối lúc còn dữ liệu chưa đọc, Windows cắt ngang và người dùng không thấy câu báo
+                data = self.rfile.read(int(n)) if int(n) <= 10_000 else None
+                if self.headers.get('X-CRM') != '1':
+                    return self.loi(403, 'Yêu cầu không hợp lệ')
+                if int(n) > (10_000 if mo else 12_000_000 if u.path in LON else 1_000_000):
+                    return self.loi(413, 'Tệp quá lớn (tối đa 12 MB)' if u.path in LON else 'Nội dung gửi lên quá dài')
+                if not mo:  # người lạ, người không có quyền không được bắt máy chủ đọc dữ liệu lớn
+                    with core.doc() as db:
+                        self.duoc_goi(db, tk, method, u.path, can, mo)
+                if data is None:
+                    data = self.rfile.read(int(n))
+                if not raw:
+                    body = json.loads(data or b'{}')
+                    if not isinstance(body, dict):
+                        return self.loi(400, 'Dữ liệu gửi lên chưa đúng')
+            q, ip = dict(parse_qsl(u.query)), (dt_ or {}).get('ip') or (CONG_KHAI and self.headers.get(CONG_KHAI)) or self.client_address[0]
+            chay = lambda db: self.chay(db, tk, method, u.path, fn, can, mo, body, q, data, ip)
+            xong = False
+            if method == 'GET' or u.path in CHI_DOC:
+                try:
+                    with core.doc() as db:
+                        kq, extra = chay(db)
+                        cho_ghi = db.cho_ghi
+                    core.ghi_sau(cho_ghi)
+                    xong = True
+                except sqlite3.OperationalError as e:
+                    if 'readonly' not in str(e):  # chức năng đọc nhưng lần này cần ghi: chạy lại bằng kết nối ghi
+                        raise
+            if not xong:
+                with LOCK:
+                    db = core.db()
+                    try:
+                        kq, extra = chay(db)
+                        db.commit()
+                    except BaseException:
+                        db.rollback()
+                        raise
+            if isinstance(kq, Tep) and kq.xem:
+                return self.tra(200, kq.data, kq.mime, cache='private, max-age=31536000, immutable')
+            if isinstance(kq, Tep):
+                return self.tra(200, kq.data, kq.mime, [('Content-Disposition', "attachment; filename*=UTF-8''" + quote(kq.name))])
+            kq = kq if kq is not None else {'ok': True}
+            if '_cookie' in kq:
+                extra, kq = [self.cookie(kq['_cookie'])], {'ok': True}
+            self.tra(200, json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode(), extra=extra)
+        except Loi as e:
+            self.loi(e.code, e.msg)
+        except (ConnectionError, TimeoutError):
+            self.close_connection = True
+        except (ValueError, RecursionError):
+            self.ghi_loi()
+            self.loi(400, 'Dữ liệu gửi lên chưa đúng')
+        except sqlite3.OperationalError:
+            self.ghi_loi()
+            self.loi(500, 'Không ghi được dữ liệu. Kiểm tra ổ đĩa máy chủ còn chỗ trống không, thao tác chưa được lưu')
+        except Exception:
+            self.ghi_loi()
+            self.loi(500, 'Phần mềm gặp lỗi, thao tác chưa được lưu')
+
+    def noi_bo(self, method, u):
+        """API riêng cho Trung tâm (GIAO-KEO.md mục 4)."""
+        d = noi_bo.doc_danh_tinh(self.headers.get('X-HP-Danh-Tinh'), method, self.path)
+        if not d or d.get('nb') != 1:
+            return self.loi(404, 'Không có')
+        fn = noi_bo.DUONG.get((method, u.path))
+        if not fn:
+            return self.loi(404, 'Không có')
+        n = self.headers.get('Content-Length') or '0'
+        body = json.loads(self.rfile.read(min(int(n), 100_000)) or b'{}') if method == 'POST' else {}
+        q = dict(parse_qsl(u.query))
+        if method == 'GET':  # chỉ đọc: Trung tâm gom số không chặn người đang lưu
+            with core.doc() as db:
+                kq = fn(db, body, q)
+        else:
+            with LOCK:
+                db = core.db()
+                try:
+                    kq = fn(db, body, q)
+                    db.commit()
+                except BaseException:
+                    db.rollback()
+                    raise
+        self.tra(200, json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode())
+
+    def cookie(self, tk):
+        return ('Set-Cookie', f'crm={tk}; Path=/; HttpOnly; SameSite=Strict;{" Secure;" if CONG_KHAI else ""} Max-Age={GIU_DANG_NHAP * 3600 if tk else 0}')
+
+    def ghi_loi(self):
+        logging.exception('%s %s', self.command, urlsplit(self.path).path)  # không ghi tham số, có thể chứa tên khách
+
+    def tinh(self, p, q):
+        kq = giao_dien.lay(p, q)
+        if not kq:
+            return self.loi(404, 'Không tìm thấy')
+        f, giu = kq
+        extra = [('ETag', f.the), ('Vary', 'Accept-Encoding')]
+        if self.headers.get('If-None-Match') == f.the:
+            self.send_response(304)
+            for k, v in [*extra, ('Cache-Control', giu)]:
+                self.send_header(k, v)
+            return self.end_headers()
+        nen = f.nen and self.nen()
+        self.tra(200, f.nen if nen else f.data, f.mime, [*extra, *([('Content-Encoding', 'gzip')] if nen else [])], giu)
+
+
+class S(ThreadingHTTPServer):
+    allow_reuse_address = os.name != 'nt'
+    request_queue_size = 128
+    daemon_threads = True
+
+    def server_bind(self):  # Windows: không cho mở trùng hai máy chủ trên một cổng
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def ip_mang():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('10.255.255.255', 1))  # không gửi gì, chỉ hỏi máy dùng địa chỉ nào
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
+def bao_duong():
+    """Gộp sẵn giao diện, rồi 6 giờ một lần cập nhật số liệu chọn chỉ mục."""
+    if not giao_dien.GO_LOI:
+        giao_dien.trang()
+    while True:
+        time.sleep(6 * 3600)
+        try:
+            core.bao_duong()
+        except sqlite3.Error:
+            logging.exception('Bảo dưỡng dữ liệu')
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
+    du_an._kiem_luc_mo()
+    try:
+        sv = S((os.environ.get('CRM_HOST', '0.0.0.0'), PORT), H)
+    except OSError:
+        print(f'Cổng {PORT} đang được dùng. Có thể CRM đã mở sẵn: http://localhost:{PORT}')
+        return 3  # MO-CRM.bat gặp mã 3 thì không mở lại
+    os.makedirs(os.path.dirname(core.DB_PATH), exist_ok=True)
+    logging.basicConfig(level=logging.WARNING, format='%(asctime)s %(message)s', handlers=[
+        logging.StreamHandler(), logging.handlers.RotatingFileHandler(
+            os.path.join(os.path.dirname(core.DB_PATH), 'loi.log'), maxBytes=1_000_000, backupCount=3, encoding='utf-8')])
+    try:
+        with LOCK:
+            db = core.db()
+            cham_lai.nang_cap(db)
+            if chua_cai(db) and sao_luu.co_ban_dung_duoc():
+                print('CHÚ Ý: dữ liệu đang trống nhưng có bản sao lưu. Đóng cửa sổ này rồi chạy KHOI-PHUC.bat nếu muốn lấy lại.')
+            cuoi = db.execute('SELECT MAX(created) FROM activities').fetchone()[0] or ''
+            if cuoi[:10] > core.cong_ngay(core.hom_nay(), 1):
+                print(f'CHÚ Ý: đồng hồ máy đang là {core.ngay_vn(core.hom_nay())} nhưng dữ liệu có tới {core.ngay_vn(cuoi)}. Kiểm tra lại ngày giờ.')
+    except SystemExit as e:
+        print(e)
+        return 3
+    threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
+    threading.Thread(target=bao_duong, daemon=True).start()
+    ip = ip_mang()
+    print(f'CRM {du_an.TEN} đang chạy.\n  Máy này:       http://localhost:{PORT}')
+    if ip:
+        print(f'  Máy cùng wifi: http://{ip}:{PORT}')
+    print('Đóng cửa sổ này là tắt phần mềm.')
+    try:
+        sv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,18 @@
+/* Hàng hoàn */
+.pos-hoan .thanh-ky select { width: auto; max-width: 210px; }
+.pos-hoan .nhac, .pos-hoan-chu { margin-bottom: 14px; }
+.pos-hoan-chu { font-size: var(--chu-nho); }
+.pos-hoan .loc input { flex: 0 1 300px; }
+.pos-hoan-ten { max-width: 220px; padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; text-align: left; cursor: pointer; } .pos-hoan-ten:hover { text-decoration: underline; }
+.pos-hoan-hang { max-width: 300px; } .pos-hoan-hang > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pos-hoan-hut { max-width: 240px; white-space: normal; overflow-wrap: anywhere; } .pos-hoan-bt { margin-top: 6px; }
+.pos-hoan-nut { flex-wrap: nowrap; justify-content: flex-end; }
+.pos-hoan .bang tr.pos-hoan-lau { background: var(--do-nhat); }
+.pos-hoan-bang td:first-child { white-space: normal; }
+@media (max-width: 1280px) { .pos-hoan-nut { flex-wrap: wrap; justify-content: flex-start; } }
+@media (max-width: 860px) {
+  .pos-hoan .thanh-ky { flex-wrap: wrap; overflow: visible; } .pos-hoan .thanh-ky > .tab { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .pos-hoan .loc input { flex: 1 1 100%; } .pos-hoan .bang.the td.dau-the { padding-right: 0 !important; } .pos-hoan-ten { max-width: 100%; min-height: 30px; }
+  .pos-hoan-hut { max-width: none; } .pos-hoan-bt { min-height: 42px; }
+  .pos-hoan-hang { max-width: none; } .pos-hoan-nut .nut { flex: 1 1 auto; min-height: 42px; }
+}

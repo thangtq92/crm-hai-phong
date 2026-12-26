@@ -1,0 +1,121 @@
+"""Nói chuyện với Trung tâm: kiểm danh tính Trung tâm ký trên từng yêu cầu, và API nội bộ. Xem GIAO-KEO.md mục 4 và 5."""
+import base64
+import hashlib
+import hmac
+import json
+import os
+import time
+
+from . import api_anh, ban_do, core, du_an, quyen, rules
+from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
+
+_KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
+CO = bool(_KHOA)  # đang chạy sau Trung tâm
+if CO and len(_KHOA) < 32:
+    raise SystemExit('Khóa nối với Trung tâm quá ngắn')
+
+
+def doc_danh_tinh(the, method, duong):
+    """Nội dung danh tính nếu chữ ký, hạn, lệnh và đường dẫn đều khớp; sai bất cứ điều gì thì None."""
+    if not CO or not the or the.count('.') != 1:
+        return None
+    noi_dung, ky = the.split('.')
+    if not hmac.compare_digest(hmac.new(_KHOA, noi_dung.encode('latin-1', 'replace'), hashlib.sha256).hexdigest().encode(), ky.encode('latin-1', 'replace')):
+        return None
+    try:
+        d = json.loads(base64.urlsafe_b64decode(noi_dung + '=' * (-len(noi_dung) % 4)))
+        return d if d['m'] == method and d['p'] == duong and time.time() < d['h'] else None
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def song(db, b, q):
+    return {'ma': du_an.MA, 'ten': du_an.TEN, 'phien_ban': core.phien_ban_cai_dat(db)}
+
+
+def nguoi(db, b, q):
+    ds = rows(db.execute("""SELECT id,name,username,role,active,mau,anh,gioi,pw IS NOT NULL co_mk,
+        (SELECT COUNT(*) FROM customers c WHERE c.owner_id=u.id) so_khach FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
+    vt = rows(db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten'))
+    for v in vt:  # vai đọc hoặc tải được khách cả đội: ở Trung tâm chỉ Chủ hệ thống cấp được
+        v['xem_het'] = bool({'xem_het', 'khach_xuat'} & quyen.cua(db, v['id']))
+    return {'ds': ds, 'vai_tro': vt}
+
+
+def mk(db, b, q):
+    r = one(db.execute('SELECT pw FROM users WHERE id=?', (doc_int(q.get('id'), 'Mã người'),)))
+    if not r or not r['pw']:
+        raise Loi('Tài khoản này chưa có mật khẩu', 404)
+    return {'pw': r['pw']}
+
+
+def gop(db, cu, moi):
+    """Hai hồ sơ là một người: chuyển khách và mọi việc còn dang dở từ cu sang moi. Lịch sử, đơn đã lên giữ tên hồ sơ cũ."""
+    if not db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (moi,)).fetchone():
+        raise Loi('Hồ sơ nhận đang khóa. Mở lại hồ sơ đó trước')
+    if cu['role'] == 'quanly' and not db.execute("SELECT 1 FROM users WHERE role='quanly' AND active=1 AND id<>?", (cu['id'],)).fetchone():
+        raise Loi('Đây là Quản lý duy nhất của dự án. Cho hồ sơ đang dùng vai trò Quản lý trước rồi gộp')
+    db.execute('UPDATE customers SET owner_id=? WHERE owner_id=? AND trong_kho=1', (moi, cu['id']))  # khách trong kho chưa ai chăm: chỉ đổi người, không gọi ra khỏi kho
+    for r in db.execute('SELECT * FROM customers WHERE owner_id=?', (cu['id'],)).fetchall():
+        rules.giao_khach(db, dict(r), moi, None)
+    db.execute("UPDATE tasks SET owner_id=? WHERE owner_id=? AND status IN('cho','tam_dung')", (moi, cu['id']))  # việc ở khách của người khác, việc xử lý sự cố
+    db.execute("UPDATE incidents SET assignee_id=? WHERE assignee_id=? AND status='Đang xử lý'", (moi, cu['id']))
+
+
+def luu_nguoi(db, b, q):
+    """Trung tâm đã kiểm người gọi có quyền hay không; ở đây chỉ giữ dữ liệu dự án luôn hợp lệ. Trường nào không gửi thì giữ nguyên.
+    Khóa (active=0) kèm giao_cho: chuyển khách. Thêm gop=true: hai hồ sơ là một người, chuyển cả việc."""
+    cu = one(db.execute('SELECT * FROM users WHERE id=?', (doc_int(b['id'], 'Mã người'),))) if b.get('id') else None
+    if b.get('id') and not cu:
+        raise Loi('Không tìm thấy người này trong dự án', 404)
+    goc = cu or {'name': '', 'role': 'sale', 'active': 1}
+    d = dict(name=chuoi(b.get('name', goc['name']), 80), role=b.get('role', goc['role']), active=int(bool(b.get('active', goc['active']))))
+    if not d['name']:
+        raise Loi('Nhập tên')
+    if not isinstance(d['role'], str) or not db.execute('SELECT 1 FROM vai_tro WHERE id=?', (d['role'],)).fetchone():
+        raise Loi('Chọn vai trò')
+    if 'anh' in b:
+        d['anh'] = api_anh.ma_hop_le(b['anh'])
+    if 'gioi' in b:
+        if b['gioi'] not in ('', 'nam', 'nu'):
+            raise Loi('Giới tính chưa đúng')
+        d['gioi'] = b['gioi']
+    giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
+    if giao and (not cu or giao == cu['id']):
+        raise Loi('Chọn người khác để nhận khách')
+    if b.get('gop') and (not giao or d['active']):
+        raise Loi('Thiếu hồ sơ nhận')
+    if cu:
+        uid = cu['id']
+        if b.get('gop'):
+            gop(db, cu, giao)
+        sua(db, 'users', uid, d)
+        if not d['active']:
+            db.execute('DELETE FROM sessions WHERE user_id=?', (uid,))
+            if giao and not b.get('gop'):
+                for r in db.execute('SELECT * FROM customers WHERE owner_id=?', (uid,)).fetchall():
+                    rules.giao_khach(db, dict(r), giao, None)
+        if d != {k: cu[k] for k in d}:
+            nhat_ky(db, None, 'Gộp hồ sơ trùng từ Trung tâm' if b.get('gop') else 'Sửa nhân viên từ Trung tâm', d['name'])
+    else:
+        uid = chen(db, 'users', d)
+        nhat_ky(db, None, 'Thêm nhân viên từ Trung tâm', d['name'])
+    return {'id': uid}
+
+
+def so_ngay(db, b, q):
+    tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
+    if not tu <= den or core.cong_ngay(tu, 1100) < den:
+        raise Loi('Khoảng ngày chưa đúng')
+    return du_an.luat().so_ngay(db, tu, den)
+
+
+def so_ban_do(db, b, q):
+    tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
+    if not tu <= den or core.cong_ngay(tu, 370) < den:
+        raise Loi('Khoảng ngày chưa đúng')
+    return ban_do.du_lieu(db, tu, den)
+
+
+DUONG = {('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do}

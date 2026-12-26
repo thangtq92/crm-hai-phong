@@ -1,0 +1,23 @@
+/* Báo cáo Doanh số và phần dùng chung với báo cáo Sản phẩm (tiền tố bcb-) */
+.bcb-so { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.bcb-khoi > .khoi-dau { min-height: 36px; margin-bottom: 8px; }
+.bcb-bang :is(th, td) { padding-inline: 9px; } .bcb-bang td:first-child { white-space: nowrap; }
+.bcb-ds tr:has([data-khach]) { cursor: pointer; } .bcb-ds tr:has([data-khach]):hover { background: #f6f9fd; }
+.bcb-ds :is(th, td):first-child { width: 40%; } .bcb-ds td:first-child { max-width: 0; } .bcb-ds td:first-child small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bcb-bang td.phai-chu { white-space: nowrap; }
+.bcb-cach { margin-top: 12px; } .bcb-do { margin-top: 10px; } .bcb-chan { margin-top: 12px; font-size: var(--chu-nho); }
+.bcb-chi-dd { display: none; }
+.bcb-trong { padding: 24px 0; text-align: center; }
+.bcb-khoi > .khoi-dau h2 small { font-weight: 400; color: var(--chu-mo); margin-left: 4px; }
+.bcb-tai { width: 32px; height: 32px; margin-right: -6px; }
+.bcb-tab button { padding: 4px 11px; }
+.bcb-lk { max-width: 100%; padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } .bcb-lk:hover { text-decoration: underline; }
+.bcb-lon { margin-bottom: 12px; color: var(--chu-mo); } .bcb-lon b { font-size: 21px; font-weight: 680; color: var(--chu); margin-right: 6px; }
+.bcb-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .bcb-dl dt { font-size: var(--chu-nho); color: var(--chu-mo); } .bcb-dl dd { font-size: 19px; font-weight: 660; white-space: nowrap; } .bcb-dl small { font-weight: 400; color: var(--chu-mo); }
+.bcb-h3 { margin: 18px 0 4px; } .bcb-h3 small { font-weight: 400; margin-left: 4px; }
+@media (max-width: 1180px) { .bcb-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .bcb-so { grid-template-columns: 1fr 1fr; } .bcb-so .chinh { grid-column: 1 / -1; } .bcb-so .chinh b { font-size: 25px; }
+  .bcb-an { display: none; } .bcb-chi-dd { display: inline; } .bcb-ds :is(th, td):first-child { width: 99%; } .bcb-bang :is(th, td) { padding-inline: 5px; } .bcb-lk { min-height: 30px; }
+  .bcb-tai { width: 42px; height: 42px; margin: -4px -8px -4px 0; } .bcb-dl dd { font-size: 17px; }
+}

@@ -1,0 +1,841 @@
+{
+ "buoc": [
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Xin phép",
+   "loi": "Em xin chị một hai phút thôi ạ. Giờ này chị nghe máy tiện không chị?",
+   "thao_tac": "Khách bận thì hẹn giờ, không cố nói thêm."
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách hỏi giá ngay",
+   "loi": "Dạ mẫu [mẫu] bên em đang bán [giá mẫu] một bộ ạ. Chị thường mặc size gì để em xem mẫu này có vừa chị không nhé?",
+   "thao_tac": "Báo giá luôn, đừng vòng vo. Tra giá ở mục Mã hàng, mã chưa duyệt giá thì hỏi quản lý.",
+   "ban": true
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách bận",
+   "loi": "Dạ vậy em không làm phiền chị nữa. Chiều nay hay tối nay chị rảnh hơn để em gọi lại ạ?",
+   "thao_tac": "Ghi giờ hẹn vào kết quả cuộc gọi."
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách hỏi sao có số",
+   "loi": "Dạ trước chị có nhắn hoặc đặt đồ bên em nên em còn lưu số ạ. Nếu chị không muốn nhận cuộc gọi, em ghi lại và không gọi nữa ạ.",
+   "thao_tac": "Xem nguồn khách trong hồ sơ để trả lời đúng. Khách không muốn thì dừng liên hệ."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Mặc dịp nào",
+   "loi": "Chị định mặc ở nhà, đi chơi hay mua biếu ai ạ? Em biết để chọn mẫu cho sát.",
+   "thao_tac": "Ghi vào ô Mặc dịp nào, mong muốn."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Size, số đo",
+   "loi": "Chị cao bao nhiêu, nặng khoảng bao nhiêu ạ? Đồ bộ chị đang mặc vừa nhất là size gì chị?",
+   "thao_tac": "Ghi số đo và size. Hỏi thêm vòng ngực, vòng bụng nếu khách phân vân giữa hai size."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Dáng mặc",
+   "loi": "Chị thích mặc rộng cho thoải mái hay vừa người ạ? Có chỗ nào chị hay ngại, như bắp tay hay bụng, để em tránh giúp chị không?",
+   "thao_tac": "Hỏi nhẹ nhàng, không nhận xét về dáng người của khách."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Màu",
+   "loi": "Chị hay mặc màu trầm hay màu tươi ạ? Có màu nào chị không bao giờ mặc không chị?",
+   "thao_tac": "Ghi màu thích. Khách cũ thì xem tủ đồ trước khi hỏi."
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Nhắc lại cho chắc",
+   "loi": "Em nhắc lại nhé: chị mặc size [size], thích màu [màu], mua để [nhu cầu]. Đúng ý chị chưa ạ?",
+   "thao_tac": "Chờ khách xác nhận rồi mới giới thiệu mẫu."
+  },
+  {
+   "buoc": "3. Tư vấn mẫu",
+   "tinh_huong": "Giới thiệu mẫu",
+   "loi": "Theo ý chị thì em thấy mẫu [mẫu] hợp ạ. Em gửi ảnh qua Zalo, chị mở xem rồi em nói thêm cho chị nhé.",
+   "thao_tac": "Đưa tối đa hai mẫu. Tra màu và size đang bán trước khi nói.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Tư vấn mẫu",
+   "tinh_huong": "Chọn size",
+   "loi": "Với số đo [số đo] của chị, em dò theo bảng size bên em: [bảng size]. Em nghĩ chị mặc size [size] là hợp, chị thấy sao ạ?",
+   "thao_tac": "Khách ở giữa hai size thì hỏi thích rộng hay vừa. Không chắc thì hỏi quản lý, đừng đoán."
+  },
+  {
+   "buoc": "3. Tư vấn mẫu",
+   "tinh_huong": "Nói về chất vải",
+   "loi": "Dạ về chất vải thì mẫu này là [chất vải] ạ. Em gửi thêm ảnh chụp gần mặt vải để chị xem cho rõ nhé.",
+   "thao_tac": "Chỉ nói đúng thông tin quản lý đã xác nhận cho mã đó."
+  },
+  {
+   "buoc": "3. Tư vấn mẫu",
+   "tinh_huong": "Báo giá",
+   "loi": "Mẫu [mẫu] giá [giá mẫu] một bộ ạ. Phần giao hàng bên em thế này: [chính sách giao hàng]. Em cộng tổng luôn để chị dễ tính nhé?",
+   "thao_tac": "Nói đủ giá và phí giao trước khi khách quyết.",
+   "ban": true
+  },
+  {
+   "buoc": "4. Chốt",
+   "tinh_huong": "Hỏi chốt",
+   "loi": "Chị ưng mẫu này thì em lên đơn size [size] cho chị nhé, hay chị muốn xem thêm màu khác ạ?",
+   "thao_tac": "Khách chưa quyết thì hẹn ngày nhắn lại, không ép.",
+   "ban": true
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Hỏi cho rõ",
+   "loi": "Dạ em hiểu ạ. Chị còn lăn tăn về giá, về size hay về mẫu để em xem giúp chị ạ?",
+   "thao_tac": "Nghe hết câu rồi mới trả lời. Ghi vào ô Băn khoăn."
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Khách vẫn chưa mua",
+   "loi": "Dạ không sao chị ạ. Em lưu lại size với màu chị thích, khi nào có mẫu hợp em nhắn chị xem, được không chị?",
+   "thao_tac": "Khách đồng ý thì ghi kênh và giờ nhắn."
+  }
+ ],
+ "nhanh": {
+  "moi": {
+   "ten": "Khách mới hỏi mẫu",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên đồ bộ lụa Msmile ạ. Em thấy chị hỏi mẫu bên em nên em gọi để tư vấn kỹ hơn cho chị.",
+   "hoi": [
+    "Chị đang xem mẫu nào, hay chị gửi em cái ảnh chị ưng ạ?",
+    "Chị cao bao nhiêu, nặng khoảng bao nhiêu ạ?",
+    "Đồ bộ chị đang mặc vừa là size gì chị?",
+    "Chị thích mặc rộng thoải mái hay vừa người ạ?",
+    "Chị thích màu nào, có màu nào chị không mặc không ạ?",
+    "Chị mua mặc ở nhà, đi chơi hay để biếu ạ?"
+   ],
+   "loi": "Dạ em nắm được rồi ạ. Em chọn cho chị một hai mẫu đúng size [size] và màu chị thích, gửi ảnh qua Zalo. Chị xem có gì chưa ưng cứ nói để em tìm mẫu khác nhé.",
+   "giai_phap": "Gửi tối đa hai mẫu đúng size và màu khách thích. Báo giá rõ, hẹn giờ hỏi lại sau khi khách xem ảnh.",
+   "an_toan": "Chưa hỏi số đo thì chưa chốt size. Mã chưa duyệt giá thì chưa báo giá."
+  },
+  "mot_don": {
+   "ten": "Khách cũ, 1 đơn",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên đồ bộ lụa Msmile ạ. Chị có lấy bên em mẫu [mẫu đã mua], em gọi hỏi chị mặc có ưng không ạ?",
+   "hoi": [
+    "Bộ lần trước chị mặc có vừa không ạ?",
+    "Chị mặc thấy thích điểm nào nhất, có điểm nào chưa ưng không chị?",
+    "Chị vẫn mặc size [size] hay dạo này có thay đổi ạ?",
+    "Lần này chị muốn thêm màu khác của mẫu cũ hay đổi hẳn kiểu mới ạ?",
+    "Chị mua thêm cho mình hay lấy cho người nhà ạ?"
+   ],
+   "loi": "Chị mặc vừa mẫu [mẫu đã mua] rồi thì chọn thêm dễ lắm ạ. Em gửi chị xem mấy màu chị chưa có, với một mẫu khác cùng size để chị so nhé.",
+   "giai_phap": "Hỏi bộ cũ trước, bán sau. Khách ưng thì mời thêm màu của mẫu cũ (xem Tủ đồ), rồi mới tới mẫu khác cùng size.",
+   "an_toan": "Khách chê bộ cũ thì xử lý xong đã, chưa mời mua."
+  },
+  "vip": {
+   "ten": "Khách VIP",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên Msmile ạ. Chị ủng hộ bên em nhiều lần rồi, em gọi hỏi thăm và xem chị có cần em tìm mẫu nào không ạ.",
+   "hoi": [
+    "Mấy bộ chị lấy bên em, chị hay mặc bộ nào nhất ạ?",
+    "Trong tủ chị đang thiếu màu nào hay kiểu nào không ạ?",
+    "Sắp tới chị có dịp gì cần đồ mới không chị?",
+    "Chị có muốn em nhắn riêng khi có mẫu mới đúng size chị không ạ?",
+    "Bên em cần sửa gì để phục vụ chị tốt hơn không ạ?"
+   ],
+   "loi": "Em có lưu size và màu chị hay mặc nên chị không phải nói lại đâu ạ. Có mẫu nào hợp em nhắn chị xem trước, chị thích thì mình lấy ạ.",
+   "giai_phap": "Xem Tủ đồ trước khi gọi để không mời trùng. Giới thiệu ít mà đúng gu. Quyền lợi khách thân: [quyền lợi khách thân thiết].",
+   "an_toan": "Không tự hứa quà hay giảm giá riêng khi quản lý chưa duyệt."
+  },
+  "nguoi": {
+   "ten": "Khách nguội lâu",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên đồ bộ lụa Msmile ạ. Lâu rồi em chưa hỏi thăm chị, hôm nay em gọi xem đồ chị mặc còn ưng không ạ.",
+   "hoi": [
+    "Bộ [mẫu đã mua] chị lấy hồi trước giờ còn mặc không ạ?",
+    "Lần đó có điều gì chị chưa hài lòng không ạ?",
+    "Chị vẫn mặc size [size] chứ ạ, hay em cập nhật lại số đo cho chị?",
+    "Dạo này chị hay mặc đồ bộ ở nhà hay cả khi ra ngoài ạ?",
+    "Chị muốn em gửi mẫu qua Zalo hay thôi để khi cần chị nhắn em ạ?"
+   ],
+   "loi": "Dạ em cảm ơn chị đã nói thật cho em biết. Em gửi chị vài mẫu gần đây đúng size của chị, chị xem cho biết thôi ạ, thích thì nhắn em.",
+   "giai_phap": "Mục tiêu là nối lại câu chuyện, cập nhật size và xin phép gửi mẫu. Khách hào hứng mới mời mua.",
+   "an_toan": "Đừng trách khách lâu không mua. Khách không muốn nghe thì dừng ngay."
+  },
+  "doi_size": {
+   "ten": "Đổi size",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên Msmile ạ. Em gọi về bộ chị cần đổi size, chị cho em hỏi mấy câu để đổi một lần là vừa nhé.",
+   "hoi": [
+    "Bộ chị nhận là mã nào, màu gì, size gì ạ?",
+    "Chị mặc thấy chật hay rộng, ở vai, ngực, bụng hay quần ạ?",
+    "Chị cho em xin lại chiều cao, cân nặng với ạ?",
+    "Bộ đó chị đã giặt hoặc mặc ra ngoài chưa, còn tem mác không ạ?",
+    "Chị vẫn muốn mẫu này, hay đổi sang mẫu khác ạ?",
+    "Chị chụp giúp em bộ đồ và tem size gửi qua Zalo được không ạ?"
+   ],
+   "loi": "Dạ em xin lỗi vì bộ này chưa vừa chị. Chị mặc size [size] chưa hợp thì em xem đổi sang size [size khác]. Việc đổi bên em làm thế này: [chính sách đổi size]. Em kiểm tra còn đúng màu không rồi báo chị ngay ạ.",
+   "giai_phap": "Tra mã xem có size cần đổi, báo rõ chi phí nếu có, rồi bấm Đổi ở dòng món trong Tủ đồ.",
+   "an_toan": "Chưa xem chính sách và chưa kiểm tra size thì không hứa đổi được. Hàng lỗi hoặc giao sai thì bấm Khiếu nại, hàng lỗi."
+  },
+  "hang_moi": {
+   "ten": "Báo hàng mới",
+   "mo": "Em chào chị [Tên KH], em là [Tên Sale] bên Msmile ạ. Bên em mới về mẫu [mã mới], em thấy hợp với màu chị hay mặc nên báo chị xem ạ.",
+   "hoi": [
+    "Em gửi ảnh qua Zalo này, chị mở được chưa ạ?",
+    "Chị thích màu nào trong mấy màu này ạ?",
+    "Chị vẫn mặc size [size] đúng không ạ?",
+    "Kiểu này chị thấy hợp mặc ở nhà hay đi chơi hơn ạ?"
+   ],
+   "loi": "Mẫu [mã mới] chị xem trên ảnh trước nhé. Em kiểm tra size [size] rồi báo giá cho chị. Chị chưa cần thì cứ để đó, không sao ạ.",
+   "giai_phap": "Gọi khách từng mua đúng size, đúng tông màu. Khách đã có mã và màu đó thì giới thiệu màu khác.",
+   "an_toan": "Chỉ báo mẫu thật sự mới về. Không nói sắp hết khi chưa kiểm tra."
+  }
+ },
+ "tu_choi": [
+  {
+   "khach_noi": "Đắt thế em",
+   "ly_do": "Giá cao",
+   "muc_tieu": "Giá cao",
+   "loi": "Dạ em hiểu ạ. Chị đang định mua tầm bao nhiêu một bộ để em tìm mẫu vừa tiền cho chị? Còn mẫu [mẫu] thì giá đúng là [giá mẫu] ạ.",
+   "tiep": "Ghi ngân sách, tra mẫu giá thấp hơn. Không tự giảm giá.",
+   "ban": true,
+   "tim": "đắt mắc cao tiền chi phí rẻ hơn chỗ khác"
+  },
+  {
+   "khach_noi": "Sợ mặc không vừa",
+   "ly_do": "Sợ không vừa size",
+   "muc_tieu": "Sợ không vừa size",
+   "loi": "Dạ mua qua mạng ai cũng lo chỗ này ạ. Chị cho em chiều cao, cân nặng, em dò bảng size cho chị. Nếu nhận hàng mà chưa vừa thì bên em có quy định đổi: [chính sách đổi size].",
+   "tiep": "Ghi số đo, chốt size theo bảng size.",
+   "tim": "size chật rộng béo gầy mập ốm vừa số đo"
+  },
+  {
+   "khach_noi": "Chưa ưng mẫu, ưng màu",
+   "ly_do": "Chưa ưng mẫu, màu",
+   "muc_tieu": "Chưa ưng mẫu, màu",
+   "loi": "Dạ chị chưa ưng ở kiểu hay ở màu ạ? Chị tả giúp em kiểu chị hay mặc, em tìm mẫu gần nhất gửi chị xem lại.",
+   "tiep": "Gửi thêm tối đa hai mẫu đúng ý vừa hỏi.",
+   "tim": "xấu không đẹp không thích kiểu màu già trẻ sến"
+  },
+  {
+   "khach_noi": "Sợ hàng không giống ảnh",
+   "ly_do": "Sợ hàng không giống ảnh",
+   "muc_tieu": "Sợ hàng không giống ảnh",
+   "loi": "Dạ em hiểu ạ, em gửi chị thêm ảnh hoặc video chụp gần của đúng mẫu này để chị xem cho kỹ. Màu trên điện thoại có thể đậm nhạt khác một chút, em nói trước để chị yên tâm.",
+   "tiep": "Gửi ảnh thật của đúng mã, đúng màu.",
+   "tim": "ảnh mạng khác hình thật video lừa"
+  },
+  {
+   "khach_noi": "Vải gì thế em?",
+   "ly_do": "Hỏi chất vải",
+   "muc_tieu": "Hỏi chất vải",
+   "loi": "Dạ mẫu này là [chất vải] ạ. Chị quan tâm nhất là mát, đỡ nhăn hay dễ giặt để em trả lời đúng chỗ chị cần?",
+   "tiep": "Chưa có thông tin của mã thì hẹn hỏi lại quản lý, không đoán.",
+   "tim": "chất liệu vải lụa nóng mát nhăn mỏng dày giặt phai nhão"
+  },
+  {
+   "khach_noi": "Nhiều đồ lắm rồi",
+   "ly_do": "Đã có nhiều đồ",
+   "muc_tieu": "Đã có nhiều đồ",
+   "loi": "Dạ vậy chị chưa cần mua vội đâu ạ. Trong tủ chị có màu nào hay kiểu nào mình còn thiếu không, khi nào có mẫu đúng ý em báo chị nhé?",
+   "tiep": "Ghi màu, kiểu còn thiếu. Hẹn báo khi có mẫu hợp.",
+   "ban": true,
+   "tim": "có rồi đủ đồ mặc không hết tủ chật mới mua"
+  },
+  {
+   "khach_noi": "Cho xem hàng rồi mới trả tiền",
+   "ly_do": "Muốn thử trước khi trả tiền",
+   "muc_tieu": "Muốn thử trước khi trả tiền",
+   "loi": "Dạ chị muốn chắc chắn là đúng rồi ạ. Khi nhận hàng bên em quy định thế này: [chính sách xem hàng]. Em ghi rõ vào đơn để lúc giao chị không bị bất ngờ.",
+   "tiep": "Nói đúng quy định, đừng hứa thay người giao hàng.",
+   "tim": "thử kiểm tra xem hàng cod mở ra ship"
+  },
+  {
+   "khach_noi": "Mua mạng bị lừa rồi",
+   "ly_do": "Mất niềm tin",
+   "muc_tieu": "Mất niềm tin",
+   "loi": "Dạ em rất tiếc vì chị gặp chuyện đó. Lần trước chị bị sao ạ, hàng xấu hay sai size? Thông tin bên em đây để chị kiểm tra trước: [thông tin shop].",
+   "tiep": "Để khách kể hết. Gửi thông tin shop rồi mới nói tiếp chuyện mua.",
+   "tim": "lừa không tin uy tín sợ lần trước tệ"
+  },
+  {
+   "khach_noi": "Không ưng có đổi trả không?",
+   "ly_do": "Lo đổi trả",
+   "muc_tieu": "Lo đổi trả",
+   "loi": "Dạ bên em quy định đổi thế này ạ: [chính sách đổi size]. Em nhắn lại qua Zalo để chị giữ, cần là mở ra xem luôn ạ.",
+   "tiep": "Gửi đúng nội dung quản lý đã duyệt.",
+   "tim": "đổi trả hoàn tiền bảo hành lỗi"
+  },
+  {
+   "khach_noi": "Phí ship cao quá",
+   "ly_do": "Phí giao hàng",
+   "muc_tieu": "Phí giao hàng",
+   "loi": "Dạ phần giao hàng bên em tính thế này: [chính sách giao hàng]. Em cộng cả tiền đồ và tiền giao để chị xem tổng một lần cho dễ quyết nhé?",
+   "tiep": "Báo tổng tiền. Không tự miễn phí giao.",
+   "tim": "ship vận chuyển cước freeship"
+  },
+  {
+   "khach_noi": "Khi nào giảm giá chị mua",
+   "ly_do": "Chờ giảm giá",
+   "muc_tieu": "Chờ giảm giá",
+   "loi": "Dạ hiện bên em có: [ưu đãi đang chạy]. Đợt sau có hay không em chưa biết nên không dám hứa. Chị thích mẫu nào em ghi lại, có chương trình thật em nhắn chị ạ.",
+   "tiep": "Ghi mẫu khách thích. Chỉ nói ưu đãi đã duyệt.",
+   "ban": true,
+   "tim": "sale khuyến mãi bớt giảm quà tặng"
+  },
+  {
+   "khach_noi": "Để hỏi người nhà đã",
+   "ly_do": "Hỏi người nhà",
+   "muc_tieu": "Hỏi người nhà",
+   "loi": "Dạ vâng ạ. Em nhắn ảnh, size và giá qua Zalo để chị cho cả nhà xem luôn. Tối mai em hỏi lại chị được không ạ?",
+   "tiep": "Hẹn đúng ngày khách đồng ý.",
+   "ban": true,
+   "tim": "chồng con vợ mẹ gia đình"
+  },
+  {
+   "khach_noi": "Để chị suy nghĩ thêm",
+   "ly_do": "Để suy nghĩ thêm",
+   "muc_tieu": "Để suy nghĩ thêm",
+   "loi": "Dạ chị cứ xem kỹ ạ. Chị còn lăn tăn nhất là size, màu hay giá để em gửi thêm đúng cái chị cần?",
+   "tiep": "Hỏi một câu cho rõ rồi hẹn lại, không hỏi dồn.",
+   "tim": "tính sau từ từ xem đã chưa vội chưa biết"
+  },
+  {
+   "khach_noi": "Chị không có nhu cầu",
+   "ly_do": "Khác",
+   "muc_tieu": "Lý do khác",
+   "loi": "Dạ vâng, em cảm ơn chị đã nghe máy. Khi nào cần đồ bộ chị nhắn em nhé. Chị có muốn em thôi không gọi nữa không ạ?",
+   "tiep": "Khách muốn dừng thì chọn Từ chối liên hệ.",
+   "tim": "không cần không mua thôi khỏi đừng gọi"
+  },
+  {
+   "khach_noi": "Lần trước mua không ưng",
+   "ly_do": "Mất niềm tin",
+   "muc_tieu": "Khách cũ chưa hài lòng",
+   "loi": "Dạ em xin lỗi chị. Lần đó chị chưa ưng ở size, màu hay chỗ nào ạ? Chị kể em ghi lại để bên em xử lý trước, chuyện mua mình nói sau ạ.",
+   "tiep": "Hàng lỗi hoặc giao sai thì bấm Khiếu nại, hàng lỗi.",
+   "tim": "chê xấu lỗi rách bung chỉ phai chật thất vọng"
+  }
+ ],
+ "chot": [
+  {
+   "ten": "Chốt theo size",
+   "khi": "Khách đã cho số đo và ưng mẫu",
+   "loi": "Vậy em lấy cho chị mẫu [mẫu] size [size] nhé. Chị cho em xin địa chỉ nhận hàng ạ.",
+   "dat": "Đọc lại mã, màu, size trước khi lên đơn."
+  },
+  {
+   "ten": "Chốt chọn màu",
+   "khi": "Khách ưng mẫu, phân vân màu",
+   "loi": "Chị lấy màu [màu] hay màu [màu khác] ạ? Chị hay mặc ra ngoài thì chọn màu nào chị thấy dễ phối hơn nhé.",
+   "dat": "Chỉ đưa hai màu đang bán."
+  },
+  {
+   "ten": "Chốt một bộ trước",
+   "khi": "Khách mới, còn ngại",
+   "loi": "Chị lấy một bộ mặc cho biết size và chất trước cũng được ạ. Ưng thì lần sau mình lấy thêm, không cần mua nhiều ngay.",
+   "dat": "Một bộ đúng size hơn nhiều bộ bị hoàn."
+  },
+  {
+   "ten": "Chốt thêm màu",
+   "khi": "Khách cũ mặc vừa mẫu cũ",
+   "loi": "Mẫu [mẫu đã mua] chị mặc vừa rồi, chị có muốn lấy thêm màu [màu khác] cho đổi bữa không ạ?",
+   "dat": "Xem Tủ đồ để không mời trùng màu."
+  },
+  {
+   "ten": "Chốt mua biếu",
+   "khi": "Khách mua cho mẹ, chị em, bạn",
+   "loi": "Chị cho em chiều cao, cân nặng của người nhận với ạ. Mình chốt size theo số đo của người mặc cho chắc nhé chị.",
+   "dat": "Ghi rõ đơn mua biếu, size của người nhận."
+  },
+  {
+   "ten": "Chốt theo ngân sách",
+   "khi": "Khách nói mức tiền",
+   "loi": "Trong tầm tiền chị nói thì em thấy mẫu [mẫu] hợp ạ, giá [giá mẫu]. Chị thấy được thì em lên đơn cho chị.",
+   "dat": "Đúng mức khách nói, không đẩy lên cao."
+  },
+  {
+   "ten": "Chốt hẹn lại",
+   "khi": "Khách chưa quyết",
+   "loi": "Dạ vậy em chưa lên đơn đâu ạ. Em nhắn ảnh và giá cho chị xem, [thời gian] em hỏi lại chị một câu nhé?",
+   "dat": "Có ngày hẹn cụ thể trong kết quả cuộc gọi."
+  },
+  {
+   "ten": "Khách từng hoàn hàng",
+   "khi": "Hồ sơ báo từng hoàn đơn",
+   "loi": "Để lần này đồ đến là chị mặc được luôn, em xin xác nhận lại số đo, màu và giờ chị nhận hàng nhé ạ.",
+   "dat": "Khách chắc chắn mới lên đơn. Không nhắc chuyện cũ theo kiểu trách."
+  },
+  {
+   "ten": "Đọc lại đơn",
+   "khi": "Khách đồng ý mua",
+   "loi": "Em đọc lại đơn nhé: mẫu [mẫu], màu [màu], size [size], [số bộ] bộ. Phí giao [phí giao], tổng chị trả là [tổng tiền]. Giao đến [địa chỉ], dự kiến [ngày giao]. Đúng hết chưa chị?",
+   "dat": "Khách nói đúng từng mục mới bấm Tạo đơn."
+  },
+  {
+   "ten": "Kết thúc",
+   "khi": "Đã chốt xong",
+   "loi": "Em cảm ơn chị ạ. Chị để ý điện thoại lúc giao giúp em nhé. Nhận đồ xong chị mặc thử, em nhắn hỏi chị có vừa không ạ.",
+   "dat": "Xin phép kênh và giờ hỏi thăm sau khi nhận."
+  }
+ ],
+ "follow": [
+  {
+   "moc": 1,
+   "ten": "Gửi ảnh mẫu qua Zalo",
+   "muc_tieu": "Ngày 1",
+   "loi": "Em chào chị [Tên KH], em là [Tên Sale] bên đồ bộ lụa Msmile ạ. Em gửi chị ảnh mẫu [mẫu] để chị xem kỹ hơn. Chị thích màu nào nhắn em, em kiểm tra size cho chị nhé.",
+   "ghi": "Màu khách thích, khách đã xem ảnh chưa.",
+   "ban": true
+  },
+  {
+   "moc": 3,
+   "ten": "Giải đáp size, chất vải",
+   "muc_tieu": "Ngày 3",
+   "loi": "Chị [Tên KH] ơi, em [Tên Sale] bên Msmile ạ. Chị còn lăn tăn về size hay chất vải không chị? Chị cho em chiều cao, cân nặng, em xem size giúp chị ạ.",
+   "ghi": "Số đo, điều khách còn hỏi."
+  },
+  {
+   "moc": 7,
+   "ten": "Gửi ảnh khách mặc thật",
+   "muc_tieu": "Ngày 7",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Em gửi chị ảnh khách bên em mặc thật để chị dễ hình dung lên người thế nào. Chị xem thấy hợp không ạ?",
+   "ghi": "Chỉ gửi ảnh khách đã đồng ý cho dùng. Chưa có ảnh thật thì không gửi ảnh khác thay vào.",
+   "ban": true
+  },
+  {
+   "moc": 15,
+   "ten": "Gợi ý mẫu khác",
+   "muc_tieu": "Ngày 15",
+   "loi": "Chị [Tên KH] ơi, em [Tên Sale] bên Msmile đây ạ. Có thể mẫu hôm trước chưa đúng ý chị, em gửi chị xem thử mẫu khác. Chị thích kiểu nào hơn nói em biết để em tìm cho đúng nhé.",
+   "ghi": "Kiểu, màu khách thích hơn. Tra mã trước khi gửi.",
+   "ban": true
+  },
+  {
+   "moc": 30,
+   "ten": "Báo hàng mới",
+   "muc_tieu": "Ngày 30",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Bên em có mẫu mới, em gửi chị xem cho biết. Nếu chị không muốn nhận tin nữa, chị nhắn em một tiếng là em dừng ạ.",
+   "ghi": "Chỉ báo khi có mẫu mới thật. Khách bảo dừng thì dừng.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Nhắn ngay sau cuộc gọi",
+   "muc_tieu": "Khách vừa nghe tư vấn",
+   "loi": "Em là [Tên Sale] bên Msmile vừa gọi chị ạ. Em gửi chị ảnh mẫu [mẫu] như mình vừa nói. Chị xem giúp em, chưa ưng chỗ nào cứ nhắn em nhé.",
+   "ghi": "Mẫu đã gửi, size, lý do chưa mua.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Không nghe máy",
+   "muc_tieu": "Chưa gặp được khách",
+   "loi": "Em chào chị [Tên KH], em là [Tên Sale] bên đồ bộ lụa Msmile, em vừa gọi mà chưa gặp chị. Khi nào tiện chị nhắn em giờ để em gọi lại nhé ạ.",
+   "ghi": "Giờ đã gọi. Không gọi dồn trong ngày."
+  },
+  {
+   "moc": null,
+   "ten": "Từ chối liên hệ",
+   "muc_tieu": "Khách không muốn nhận gọi, nhắn",
+   "loi": "Dạ em cảm ơn chị đã nói cho em biết. Em ghi lại và bên em sẽ không gọi hay nhắn chị nữa ạ.",
+   "ghi": "Chọn Từ chối liên hệ để dừng mọi lịch."
+  }
+ ],
+ "cskh": [
+  {
+   "moc": 0,
+   "ten": "Hỏi nhận đủ, mặc vừa size",
+   "muc_tieu": "Ngày nhận hàng",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Chị nhận đủ đồ chưa ạ? Chị mặc thử giúp em xem có vừa không, có gì chưa ổn nhắn em ngay nhé.",
+   "ghi": "Đủ món chưa, vừa không. Chưa vừa thì mở tình huống Đổi size."
+  },
+  {
+   "moc": 7,
+   "ten": "Hỏi cảm nhận, gợi ý mẫu hợp size",
+   "muc_tieu": "Ngày 7",
+   "loi": "Chị [Tên KH] ơi, em [Tên Sale] bên Msmile ạ. Chị mặc bộ đồ mấy hôm nay thấy thế nào ạ? Nếu chị ưng, em gửi chị xem vài mẫu cùng size [size] nhé, không vội đâu ạ.",
+   "ghi": "Khách chê thì xử lý trước, chưa mời mua. Khách khen thì gửi mẫu, xin ảnh nếu tiện; ảnh có cho đăng không, ghi rõ."
+  },
+  {
+   "moc": 15,
+   "ten": "Gợi ý thêm màu, mẫu",
+   "muc_tieu": "Ngày 15",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Mẫu [mẫu đã mua] chị mặc còn có màu khác, em gửi chị xem thử. Chị thích thêm màu nào thì nhắn em nhé.",
+   "ghi": "Xem Tủ đồ, mã chỉ có một màu thì gửi mẫu khác cùng size.",
+   "ban": true
+  },
+  {
+   "moc": 30,
+   "ten": "Báo hàng mới",
+   "muc_tieu": "Ngày 30",
+   "loi": "Chị [Tên KH] ơi, em [Tên Sale] bên Msmile ạ. Bên em có mẫu mới, em lọc riêng mẫu hợp gu chị gửi chị xem. Chị ưng thì em kiểm tra size cho chị ạ.",
+   "ghi": "Chỉ báo khi có mẫu mới thật.",
+   "ban": true
+  },
+  {
+   "moc": 45,
+   "ten": "Mời mua lần 2",
+   "muc_tieu": "Ngày 45",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Mẫu [mẫu đã mua] chị mặc vẫn ưng chứ ạ? Nếu chị cần thêm bộ thay đổi, em chọn sẵn vài mẫu đúng size chị gửi qua nhé.",
+   "ghi": "Khách muốn thêm màu hay kiểu mới, khi nào cần.",
+   "ban": true
+  },
+  {
+   "moc": 90,
+   "ten": "Chăm khách thân thiết",
+   "muc_tieu": "Ngày 90",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Em hỏi thăm chị thôi, đồ chị mặc còn đẹp không ạ? Chị cần em tìm kiểu gì cho mùa này cứ nói em nhé.",
+   "ghi": "Cập nhật size, màu, dịp sắp tới."
+  },
+  {
+   "moc": null,
+   "ten": "Ngày chốt",
+   "muc_tieu": "Ghi đủ để lần sau khỏi hỏi lại",
+   "loi": "Ghi size, số đo, màu thích, mặc dịp nào. Ghi kênh và giờ khách đồng ý cho hỏi thăm.",
+   "ghi": "Hồ sơ khách, đơn hàng.",
+   "noi_bo": true
+  },
+  {
+   "moc": null,
+   "ten": "Hỏi bộ đổi đã vừa chưa",
+   "muc_tieu": "Sau khi khách nhận bộ đổi",
+   "loi": "Em chào chị [Tên KH], em [Tên Sale] bên Msmile ạ. Bộ mới đổi chị mặc vừa chưa ạ? Vừa rồi thì em lưu lại size này cho lần sau nhé.",
+   "ghi": "Sửa lại size trong hồ sơ theo bộ khách mặc vừa."
+  },
+  {
+   "moc": null,
+   "ten": "Khách muốn mua thêm",
+   "muc_tieu": "Khách khen, hỏi mẫu",
+   "loi": "Dạ chị mặc ưng là em mừng rồi ạ. Chị muốn thêm màu của mẫu cũ hay xem kiểu khác, em gửi đúng size [size] cho chị nhé?",
+   "ghi": "Tra mã rồi mới báo màu, size.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Đổi size",
+   "muc_tieu": "Khách nhận đồ chưa vừa",
+   "loi": "Dạ em xin lỗi chị ạ. Chị mặc chật hay rộng, ở chỗ nào ạ? Bên em quy định đổi thế này: [chính sách đổi size]. Chị chụp giúp em bộ đồ với tem size, em kiểm tra rồi báo chị ạ.",
+   "ghi": "Mã, màu, size cũ, size cần đổi, ảnh."
+  },
+  {
+   "moc": null,
+   "ten": "Hỏi cách giặt",
+   "muc_tieu": "Khách lo hỏng đồ",
+   "loi": "Dạ chị giặt theo hướng dẫn này giúp em ạ: [cách giặt]. Em nhắn lại qua Zalo để chị xem khi cần nhé.",
+   "ghi": "Khách đã giặt thế nào nếu đồ có vấn đề."
+  },
+  {
+   "moc": null,
+   "ten": "Hàng lỗi, giao sai",
+   "muc_tieu": "Nhận lỗi, chuyển quản lý",
+   "loi": "Dạ em xin lỗi chị vì sự cố này ạ. Chị chụp giúp em chỗ bị lỗi và tem trên áo, em chuyển quản lý xem ngay và báo lại chị cách xử lý ạ.",
+   "ghi": "Bấm Khiếu nại, hàng lỗi. Mã, màu, size, ảnh, ngày nhận."
+  },
+  {
+   "moc": null,
+   "ten": "Nhờ giới thiệu",
+   "muc_tieu": "Khách đang hài lòng",
+   "loi": "Chị mặc ưng thì có bạn hay người nhà nào cần đồ bộ, chị cho họ nhắn em nhé. Em tư vấn size kỹ như với chị ạ.",
+   "ghi": "Chỉ gọi người được giới thiệu khi họ đã đồng ý."
+  }
+ ],
+ "san_pham": [
+  {
+   "ten": "Chọn size",
+   "vai_tro": "Sai size là phải đổi, phải hoàn",
+   "loi": "Chị cho em chiều cao, cân nặng ạ. Bảng size bên em đây: [bảng size]. Chị thích mặc rộng thì mình xem thêm size lớn hơn nhé.",
+   "cach_dung": "Luôn hỏi số đo, kể cả khi khách đã tự nói size. Khách cũ thì so với size trong Tủ đồ."
+  },
+  {
+   "ten": "Dáng mặc",
+   "vai_tro": "Hỏi ý thích, không chê dáng khách",
+   "loi": "Chị thích áo dài che hông hay ngắn gọn, quần suông hay ôm hơn ạ? Em tìm đúng kiểu chị thấy tự tin nhất.",
+   "cach_dung": "Xem ảnh của mã trước khi tả. Không tả chi tiết không có trên mẫu."
+  },
+  {
+   "ten": "Chọn màu",
+   "vai_tro": "Khách hay phân vân nhất ở đây",
+   "loi": "Chị hay mặc màu [màu], chị muốn lấy tông quen hay thử màu khác cho mới ạ?",
+   "cach_dung": "Chỉ đưa hai màu một lúc. Xem màu khách đã có để tránh trùng."
+  },
+  {
+   "ten": "Mặc dịp nào",
+   "vai_tro": "Ở nhà, đi chơi, tiếp khách, mua biếu",
+   "loi": "Chị mặc ở nhà là chính hay muốn mặc được cả khi ra ngoài ạ? Mỗi dịp em chọn kiểu khác nhau cho chị.",
+   "cach_dung": "Mua biếu thì hỏi số đo và tuổi của người mặc."
+  },
+  {
+   "ten": "Chất vải",
+   "vai_tro": "Chỉ nói thông tin đã được xác nhận",
+   "loi": "Dạ mẫu này là [chất vải] ạ. Chị muốn xem kỹ hơn em gửi ảnh chụp gần mặt vải nhé.",
+   "cach_dung": "Mỗi mã có thể khác nhau. Chưa rõ thì nói thật là em hỏi lại rồi báo."
+  },
+  {
+   "ten": "Giặt và giữ đồ",
+   "vai_tro": "Khách hỏi trước khi mua hoặc sau khi nhận",
+   "loi": "Dạ để đồ bền đẹp, chị giặt theo hướng dẫn này giúp em ạ: [cách giặt].",
+   "cach_dung": "Gửi lại bằng chữ qua Zalo để khách giữ."
+  }
+ ],
+ "thuong_hieu": [
+  {
+   "ten": "Giới thiệu nhanh",
+   "noi_dung": "Dùng khi khách hỏi bên mình là ai.",
+   "loi": "Dạ Msmile bên em chuyên đồ bộ lụa cho chị em mình ạ. Thông tin bên em đây để chị tiện xem: [thông tin shop]."
+  },
+  {
+   "ten": "Cách bên em phục vụ",
+   "noi_dung": "Nói ngắn, làm đúng.",
+   "loi": "Em hỏi số đo kỹ trước khi lên đơn, chị nhận đồ rồi em hỏi lại xem có vừa không ạ."
+  },
+  {
+   "ten": "Khách mua nhiều lần",
+   "noi_dung": "Chỉ nói quyền lợi quản lý đã duyệt.",
+   "loi": "Chị là khách quen bên em nên em gửi chị phần dành cho khách thân thiết: [quyền lợi khách thân thiết]."
+  },
+  {
+   "ten": "Nguyên tắc",
+   "noi_dung": "Bán đúng size, đúng mẫu khách thích. Một đơn khách mặc được hơn nhiều đơn bị hoàn.",
+   "loi": "Không biết thì nói để em hỏi lại. Không dọa hết hàng, không hứa điều chưa duyệt.",
+   "noi_bo": true
+  }
+ ],
+ "combo": [],
+ "cham_diem": [
+  {
+   "ten": "Chào hỏi, giới thiệu, xin phép",
+   "toi_da": 5,
+   "chuan": "Nói rõ tên, Msmile, lý do gọi và hỏi khách có tiện nghe không."
+  },
+  {
+   "ten": "Khai thác size và số đo",
+   "toi_da": 15,
+   "chuan": "Hỏi chiều cao, cân nặng, size đang mặc vừa; khách cũ thì so với bộ đã mua."
+  },
+  {
+   "ten": "Khai thác dáng, màu, dịp mặc",
+   "toi_da": 10,
+   "chuan": "Biết khách thích kiểu nào, màu nào, mặc khi nào, mua cho ai."
+  },
+  {
+   "ten": "Lắng nghe, nhắc lại nhu cầu",
+   "toi_da": 10,
+   "chuan": "Không ngắt lời; nhắc lại size, màu, dịp mặc để khách xác nhận."
+  },
+  {
+   "ten": "Chọn mẫu đúng ý khách",
+   "toi_da": 10,
+   "chuan": "Đưa tối đa hai mẫu, đúng size và màu đang bán, không mời trùng đồ khách đã có."
+  },
+  {
+   "ten": "Nói đúng về mẫu và chất vải",
+   "toi_da": 10,
+   "chuan": "Chỉ nói thông tin đã xác nhận; chưa rõ thì hẹn hỏi lại."
+  },
+  {
+   "ten": "Báo giá, phí giao, đổi size rõ ràng",
+   "toi_da": 15,
+   "chuan": "Đúng giá đã duyệt, đủ phí giao, đúng chính sách; không tự hứa."
+  },
+  {
+   "ten": "Xử lý từ chối",
+   "toi_da": 10,
+   "chuan": "Đồng cảm, hỏi rõ lý do, trả lời đúng chỗ khách lo."
+  },
+  {
+   "ten": "Chốt đơn hoặc hẹn lại",
+   "toi_da": 10,
+   "chuan": "Không ép mua; đơn đọc lại đủ mã, màu, size, tổng tiền, hoặc có ngày hẹn cụ thể."
+  },
+  {
+   "ten": "Xin phép chăm sóc, ghi hồ sơ",
+   "toi_da": 5,
+   "chuan": "Hỏi kênh và giờ khách tiện; ghi đủ size, màu, lý do chưa mua."
+  }
+ ],
+ "xep_loai": [
+  {
+   "muc": "90–100",
+   "ten": "Xuất sắc",
+   "hanh_dong": "Lưu cuộc gọi làm mẫu cho cả đội nghe."
+  },
+  {
+   "muc": "85–89",
+   "ten": "Tốt",
+   "hanh_dong": "Giữ phong độ, sửa một điểm nhỏ nhất."
+  },
+  {
+   "muc": "70–84",
+   "ten": "Đạt",
+   "hanh_dong": "Kèm thêm những bước còn yếu."
+  },
+  {
+   "muc": "Dưới 70",
+   "ten": "Chưa đạt",
+   "hanh_dong": "Học lại kịch bản và tập gọi thử."
+  },
+  {
+   "muc": "Vi phạm",
+   "ten": "Không đạt",
+   "hanh_dong": "Xử lý vi phạm và đào tạo lại."
+  }
+ ],
+ "quy_tac": {
+  "thuong_hieu": "Dành cho nhân viên mới. Đọc hết trước khi gọi khách đầu tiên.",
+  "san_pham": "Mở ảnh và thông tin của đúng mã trước khi tả. Không đoán chất vải, độ dày, độ co giãn.",
+  "telesale": "Hỏi ba đến năm câu sát nhu cầu rồi mới giới thiệu mẫu. Kịch bản để gợi ý, nói theo cách của mình.",
+  "nhanh": "Phần mềm chọn sẵn tình huống theo lịch sử mua, có thể đổi. Chọn vài câu cần hỏi, không đọc hết.",
+  "gia": "Chỉ báo giá đã duyệt. Ở đây không có số tồn kho, còn hàng hay không phải hỏi kho trước khi hứa với khách.",
+  "tu_choi": "Nghe hết, đồng cảm, hỏi rõ rồi mới trả lời. Không cãi khách.",
+  "chot": "Đọc lại mã, màu, size, tổng tiền và ngày giao trước khi tạo đơn. Khách chưa chắc thì hẹn lại.",
+  "follow": "Lịch tính từ lần tư vấn đầu. Nhắn đúng kênh, đúng giờ khách đồng ý. Khách bảo dừng thì dừng.",
+  "cskh": "Lịch tính từ ngày khách nhận hàng. Hỏi thăm trước, mời mua sau. Khách đang khiếu nại thì chưa mời mua."
+ },
+ "khong_noi": {
+  "giai_phap": [
+   "chất vải khi chưa có thông tin của mã đó",
+   "chắc chắn vừa khi chưa hỏi số đo",
+   "không bao giờ phai, nhăn, co",
+   "nhận xét chê dáng người của khách"
+  ],
+  "tu_choi": [
+   "đổi trả thoải mái khi chưa xem chính sách",
+   "giống ảnh hoàn toàn",
+   "tự hứa giảm giá, miễn phí giao",
+   "nói xấu shop khác",
+   "câu cãi lại, trách khách"
+  ],
+  "chot": [
+   "sắp hết hàng, chỉ còn một bộ khi không đúng",
+   "hôm nay hết ưu đãi khi không đúng",
+   "ưu đãi chưa được duyệt",
+   "ngày giao chắc chắn khi chưa hỏi",
+   "câu ép khách đặt hàng"
+  ]
+ },
+ "khuyen_kham": "",
+ "tai_lieu": {
+  "muc": [
+   "Bảng size theo chiều cao, cân nặng và số đo từng size",
+   "Chất vải và cách giặt của từng mã đang bán",
+   "Giá đã duyệt, màu và size của các mã bán nhiều",
+   "Chính sách đổi size, giao hàng, xem hàng khi nhận",
+   "Ưu đãi đang chạy và quyền lợi khách thân thiết",
+   "Ảnh thật của mẫu và ảnh khách mặc đã được phép dùng",
+   "Cách lên đơn, đổi hàng và báo khiếu nại trong phần mềm"
+  ],
+  "nguon": [
+   "Kịch bản Msmile",
+   "Cài đặt và Mã hàng trong phần mềm"
+  ],
+  "website": ""
+ },
+ "role_play": {
+  "ten": "Cuộc gọi mẫu: khách cũ mua một đơn, sợ chật",
+  "cau": [
+   {
+    "ai": "Sale",
+    "loi": "Em chào chị Hương, em là Mai bên đồ bộ lụa Msmile ạ. Chị có lấy bên em một bộ, em gọi hỏi chị mặc có ưng không ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Ừ mặc được, nhưng hơi chật phần bắp tay."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ em ghi lại rồi ạ. Bộ đó size L đúng không chị? Giờ chị cao, nặng khoảng bao nhiêu để em xem lại size cho lần sau ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Mét năm tám, sáu mươi cân."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ em lưu số đo rồi. Chị thích mặc rộng cho thoải mái hay vừa người ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Rộng tí cho mát. Có mẫu nào mới không em?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ có mẫu [mã mới] ạ. Chị hay mặc màu trầm, em gửi hai màu qua Zalo chị xem thử nhé?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Bao nhiêu một bộ? Lần này mà chật nữa thì sao?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ giá [giá mẫu] một bộ ạ. Em dò bảng size theo số đo mới của chị. Nếu vẫn chưa vừa thì bên em đổi theo quy định: [chính sách đổi size]."
+   },
+   {
+    "ai": "Khách",
+    "loi": "Thế để chị xem ảnh đã."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ vâng, em gửi ngay ạ. Tối nay em nhắn hỏi chị một câu, chị ưng thì em lên đơn, chưa ưng thì em tìm mẫu khác nhé."
+   }
+  ]
+ },
+ "cho_dien": [
+  {
+   "cho": "giá mẫu",
+   "can": "Giá bán của từng mã, đã duyệt",
+   "noi": "Trang Mã hàng, duyệt giá"
+  },
+  {
+   "cho": "chính sách đổi size",
+   "can": "Được đổi trong bao lâu, điều kiện, ai chịu phí, có trả hàng hoàn tiền không",
+   "noi": "Cài đặt, ô chính sách đổi trả",
+   "cai_dat": "chinh_sach_doi_tra"
+  },
+  {
+   "cho": "chính sách giao hàng",
+   "can": "Phí giao, thời gian giao",
+   "noi": "Cài đặt, ô chính sách giao hàng",
+   "cai_dat": "chinh_sach_giao_hang"
+  },
+  {
+   "cho": "ưu đãi đang chạy",
+   "can": "Chương trình thật đang áp dụng, không có thì ghi chưa có chương trình nào",
+   "noi": "Cài đặt, ô chính sách ưu đãi",
+   "cai_dat": "chinh_sach_uu_dai"
+  },
+  {
+   "cho": "chính sách xem hàng",
+   "can": "Khách có được mở xem, mặc thử trước khi trả tiền không",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  },
+  {
+   "cho": "bảng size",
+   "can": "Chiều cao, cân nặng cho từng size S đến 3XL",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  },
+  {
+   "cho": "chất vải",
+   "can": "Tên chất vải đúng, câu tả ngắn; mã nào khác thì ghi ở ghi chú của mã",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  },
+  {
+   "cho": "cách giặt",
+   "can": "Giặt tay hay máy, nhiệt độ, phơi, ủi",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  },
+  {
+   "cho": "quyền lợi khách thân thiết",
+   "can": "Khách mua nhiều lần được gì, không có thì ghi rõ là chưa có",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  },
+  {
+   "cho": "thông tin shop",
+   "can": "Địa chỉ, Page chính thức, số điện thoại để khách kiểm tra",
+   "noi": "Tệp crm/kich_ban.json, mục cho_dien",
+   "gia_tri": ""
+  }
+ ]
+}

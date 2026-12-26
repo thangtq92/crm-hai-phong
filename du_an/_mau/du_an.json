@@ -1,0 +1,62 @@
+{
+ "ma": "_mau",
+ "ten": "Khung chung",
+ "mo_ta": "Bán hàng qua điện thoại",
+ "logo": "hinh/logo.png",
+ "mau": "#1b3a6b",
+ "don_vi": "sản phẩm",
+ "bien_the": [],
+ "san_pham": [],
+ "combo": [],
+ "truong": [],
+ "ly_do": [
+  "Giá cao",
+  "Muốn mua ít để thử",
+  "Đang dùng loại khác",
+  "Chưa biết thương hiệu",
+  "Cần giấy tờ, nguồn gốc",
+  "Chưa ưng mẫu",
+  "Lo đổi trả",
+  "Phí giao, chờ lâu",
+  "Hỏi người nhà",
+  "Để suy nghĩ thêm",
+  "Chưa có nhu cầu",
+  "Khác"
+ ],
+ "nguon": [
+  "Facebook Ads",
+  "TikTok",
+  "Zalo",
+  "Website",
+  "Giới thiệu",
+  "Khác"
+ ],
+ "checklist": [
+  "Tên người nhận",
+  "Số điện thoại",
+  "Địa chỉ giao đầy đủ",
+  "Sản phẩm, số lượng",
+  "Đơn giá, ưu đãi, phí giao, tổng thanh toán",
+  "Phương thức thanh toán",
+  "Thời gian giao dự kiến",
+  "Kênh khách đồng ý nhận chăm sóc"
+ ],
+ "moc_follow": {
+  "1": "Gửi thông tin",
+  "3": "Giải đáp băn khoăn",
+  "7": "Gợi ý phù hợp",
+  "15": "Hỏi lại nhu cầu",
+  "30": "Tái tiếp cận"
+ },
+ "moc_cskh": {
+  "0": "Hướng dẫn dùng",
+  "3": "Hỏi trải nghiệm đầu",
+  "15": "Hỏi mức hài lòng",
+  "30": "Hỏi nhu cầu thêm",
+  "60": "Giữ liên hệ"
+ },
+ "cai_dat": {
+  "so_don_trung_thanh": 3,
+  "so_lan_goi_nho": 3
+ }
+}

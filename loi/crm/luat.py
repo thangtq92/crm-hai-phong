@@ -1,0 +1,74 @@
+"""Các bước luật mà dự án được phép thay. Dự án viết du_an/<ma>/luat.py: `class Luat(crm.luat.Luat)`, chỉ ghi hàm cần đổi.
+
+Không thêm hàm ở đây nếu mới có một dự án cần: để ở phần riêng của dự án đó.
+"""
+from .core import bo_dau, cong_ngay, hom_nay
+from .doanh_so import DON, HONG, KHACH, TINH
+
+
+class Luat:
+    def tam_dung_ban(self, c):
+        """Khách chưa được tư vấn mua. None, hoặc {ly_do, viec, sau (ngày), bat, tat}: lý do chặn chốt đơn, việc hỏi lại,
+        và hai câu ghi lịch sử lúc bắt đầu, lúc hết."""
+        return None
+
+    def chan_ban(self, db, c):
+        """Lý do thêm khiến chưa được chốt đơn."""
+        return []
+
+    def kiem_ho_so(self, db, c, moi):
+        """Kiểm, chỉnh các ô riêng trước khi lưu. c = khách hiện có hoặc None, moi = {cột: giá trị}. Trả dict sẽ lưu."""
+        return moi
+
+    def chuan_bien_the(self, loai, v, co):
+        """Màu, size chép từ nơi bán khác về cùng một cách viết. loai = mau_sac | size, co = các giá trị đã khai của sản phẩm."""
+        v = ' '.join(str(v or '').split())
+        cu = next((c for c in co if bo_dau(c) == bo_dau(v)), None)
+        return cu or (v.upper() if loai == 'size' else v[:1].upper() + v[1:].lower())
+
+    def ma_tu_ngoai(self, ds_ma, ten):
+        """Mã sản phẩm của CRM suy từ mã và tên bên nơi bán khác, '' = không rõ. ds_ma = các mã của món (sản phẩm, mẫu, mã vạch)."""
+        return ''
+
+    def tach_ngoai(self, ten):
+        """Người bán gõ tay nhiều mã vào một dòng ở nơi bán khác: trả [{ma, mau_sac, size, so_luong}], [] nếu dự án không có kiểu viết này."""
+        return []
+
+    def don_ngoai(self, db, oid, n, page):
+        """Đơn oid vừa được ghi theo nơi bán khác. n = đơn gọn (crm/nguon/pancake.py doc_don), page = tên Page. Để dự án chép thêm vào bảng riêng."""
+
+    def sau_don(self, db, cid):
+        """Sau mọi thay đổi đơn hàng của một khách."""
+
+    def mau(self, db, nguoi):
+        """Nạp dữ liệu mẫu, trả số khách đã tạo. nguoi = người đang bấm. Dự án không thay hàm này thì không có nút tạo mẫu."""
+
+    def so_ngay(self, db, tu, den):
+        """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
+        ky = (tu, cong_ngay(den, 1))
+        ngay, d = {}, tu
+        while d <= den:
+            ngay[d] = dict.fromkeys(('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he'), 0)
+            d = cong_ngay(d, 1)
+
+        def nap(lenh, *khoa):
+            for r in db.execute(lenh, ky):
+                ngay[r[0]].update({k: r[i] or 0 for i, k in enumerate(khoa, 1)})
+        nap(f"SELECT substr(c.created,1,10), COUNT(*) FROM customers c WHERE {KHACH} AND c.created>=? AND c.created<? GROUP BY 1", 'khach_moi')
+        nap(f"""SELECT substr(created,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {DON}
+            AND created>=? AND created<? GROUP BY 1""", 'don_moi', 'doanh_so')
+        nap(f"""SELECT substr(closed_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND status='Giao thành công' AND closed_at>=? AND closed_at<?
+            GROUP BY 1""", 'tien_giao')
+        nap(f"""SELECT substr(closed_at,1,10), SUM(loai='Bán'), SUM(total) FROM orders o WHERE {HONG} AND closed_at>=? AND closed_at<?
+            GROUP BY 1""", 'don_hoan', 'tien_hoan')
+        nap(f"SELECT substr(paid_at,1,10), SUM(total) FROM orders o WHERE {TINH} AND paid_at>=? AND paid_at<? GROUP BY 1", 'tien_thu')
+        nap("SELECT substr(created,1,10), COUNT(*) FROM activities WHERE type='lien_he' AND created>=? AND created<? GROUP BY 1", 'lien_he')
+
+        def mot(lenh, *a):
+            return db.execute(lenh, a).fetchone()[0]
+        return {'ngay': ngay, 'nay': {
+            'khach_tong': mot('SELECT COUNT(*) FROM customers'), 'khach_kho': mot('SELECT COUNT(*) FROM customers WHERE trong_kho=1'),
+            'qua_han': mot("SELECT COUNT(*) FROM tasks WHERE status='cho' AND due<?", hom_nay()),
+            'su_co_mo': mot("SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý'"),
+            'chua_giao_ai': mot('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0')},
+            'ghi_chu': {'doanh_so': 'Đơn tạo trong ngày, gồm phí giao, trừ đơn hủy và hoàn'}, 'tu_nguon': 'CRM'}

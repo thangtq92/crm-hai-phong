@@ -1,0 +1,5 @@
+/* Phần Nhân sự, dùng chung */
+.ben h3.ns-nhom { margin: 14px 12px 4px; font-size: 12px; font-weight: 600; color: #ffffffa6; }
+.khung.gon .ben h3.ns-nhom { visibility: hidden; height: 6px; margin: 0; }
+.ns-thang { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; } .ns-thang > b { min-width: 124px; text-align: center; }
+@media (max-width: 860px) { .khung.gon .ben h3.ns-nhom { visibility: visible; } }

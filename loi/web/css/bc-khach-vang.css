@@ -1,0 +1,22 @@
+/* Báo cáo Chăm khách */
+.kv-nhom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.kv-nhom button { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); color: var(--chu); font: inherit; text-align: left; cursor: pointer; }
+.kv-nhom button:hover:enabled { border-color: var(--chinh); } .kv-nhom button[aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); } .kv-nhom button:disabled { color: var(--chu-mo); cursor: default; }
+.kv-nhom b { font-size: 22px; font-weight: 680; line-height: 1.2; } .kv-nhom b.gap { color: var(--do); } .kv-nhom span { font-size: 14px; line-height: 1.35; }
+.kv-lam { display: flex; gap: 10px; margin: 14px 0; font-weight: 600; } .kv-lam .icon { flex: none; margin-top: 2px; color: var(--chinh); }
+.kv-ds { list-style: none; margin: 0; padding: 0; } .kv-ds li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--vien); }
+.kv-ai { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 10px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .kv-ai:hover b { color: var(--chinh); text-decoration: underline; }
+.kv-ai > span:last-child { min-width: 0; } .kv-ai b, .kv-ai small { display: block; overflow-wrap: anywhere; } .kv-ai small { color: var(--chu-mo); }
+.kv-ds .nut { flex: none; }
+.kv-so { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; }
+.kv-mon td:last-child { max-width: 420px; } .kv-mon td small.kv-cung { display: inline; }
+@media (max-width: 1180px) { .kv-nhom, .kv-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .kv-nhom, .kv-so { grid-template-columns: 1fr 1fr; } .kv-mon td:last-child { max-width: none; }
+  .kv-ds .nut .so { display: none; } .kv-ds .nut { width: 44px; padding: 0; justify-content: center; }
+}
+
+/* Dòng gợi ý trong hồ sơ khách */
+.hs-goi-y { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--vien-dam); border-radius: var(--bo-to); } .hs-goi-y.gap { border-color: var(--do); }
+.hs-goi-y > div { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; } .hs-goi-y > div b { font-size: 16px; } .hs-goi-y > div span { color: var(--chu-mo); font-size: 14px; } .hs-goi-y.gap > div b { color: var(--do); }
+.hs-goi-y p { margin: 4px 0 0; }

@@ -1,0 +1,31 @@
+.lc-ngay { display: flex; align-items: center; gap: 8px; } .lc-ngay span { color: var(--chu-mo); white-space: nowrap; } .lc-ngay input { width: auto; }
+.lc-nhac { margin-bottom: 12px; }
+.lc-tien { display: flex; flex-wrap: wrap; gap: 12px 36px; padding: 14px 18px; margin-bottom: 12px; background: var(--mat); border: 1px solid var(--vien); border-radius: 10px; }
+.lc-tien span, .lc-tien small { display: block; font-size: var(--chu-nho); color: var(--chu-mo); } .lc-tien b { font-size: 19px; }
+.lc-vuot { border-color: var(--do); } .lc-vuot > :first-child b, .lc-vuot > :nth-child(4) b { color: var(--do); }
+.lc-phan { margin-top: 22px; } .lc-phan > h2 { margin-bottom: 10px; }
+.lc-dau-bang { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .lc-dau-bang .nut { margin-left: auto; }
+
+.lc-ten { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; }
+.lc-bang-ma td { vertical-align: top; } .lc-bang-ma td > div + div { margin-top: 5px; } .lc-vi-sao { min-width: 230px; } .lc-bang-ma td, .lc-bang-ma th { padding: 9px 11px; }
+.lc-dinh, .lc-bang-ma th:first-child { position: sticky; left: 0; z-index: 1; background: var(--mat); }
+.lc-hoan-vang { color: var(--vang); } .lc-hoan-cam { color: var(--vang); font-weight: 700; } .lc-hoan-do { color: var(--do); font-weight: 700; }
+.lc-bang-ma small { white-space: nowrap; }
+.lc-loai { margin-top: 10px; } .lc-loai summary { cursor: pointer; color: var(--dau); font-weight: 600; }
+.lc-loai ul { margin: 8px 0 0; padding: 0; list-style: none; columns: 2 380px; column-gap: 32px; } .lc-loai li { display: flex; gap: 12px; padding: 4px 0; break-inside: avoid; } .lc-loai b { flex: 0 0 118px; } .lc-loai li { align-items: center; }
+.lc-nguyen-tac { margin: 0; padding-left: 20px; } .lc-nguyen-tac li { padding: 2px 0; }
+
+.lc-bang td, .lc-bang th { padding: 7px 5px; } .lc-bang td { vertical-align: top; }
+.lc-bang input, .lc-bang select { min-height: 32px; padding: 4px 7px; font-size: 14px; border-color: var(--vien); }
+.lc-bang input:hover, .lc-bang select:hover { border-color: var(--vien-dam); } .lc-bang .lc-loi { border: 2px solid var(--do); }
+/* STT và mã đứng yên khi cuộn ngang */
+.lc-bang .lc-stt, .lc-bang th:first-child { position: sticky; left: 0; z-index: 1; background: var(--mat); width: 42px; min-width: 42px; text-align: center; } .lc-bang .lc-stt { padding-top: 13px; }
+.lc-bang .lc-c-ma, .lc-bang th:nth-child(2) { position: sticky; left: 42px; z-index: 1; background: var(--mat); min-width: 140px; } td.lc-c-ma { white-space: nowrap; } .lc-c-ma > [data-anh] { display: inline-block; vertical-align: middle; margin-right: 6px; } .lc-c-ma > input { width: 88px; } .lc-c-ma > .lc-ten { display: inline-block; vertical-align: middle; }
+.lc-bang td > .lc-ten { padding-top: 6px; }
+.lc-c-tk { min-width: 130px; } .lc-c-page { min-width: 150px; } .lc-c-loai { min-width: 94px; } .lc-c-muc_tieu { min-width: 158px; } .lc-c-ngan_sach { min-width: 108px; } .lc-c-ngan_sach input { text-align: right; } .lc-c-camp_goc { min-width: 180px; } .lc-c-ten_camp { min-width: 230px; }
+.lc-ly-do { max-width: 230px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-du-phong td { background: var(--nen) !important; }
+.lc-nut { display: flex; align-items: center; gap: 2px; }
+/* Cột duyệt đứng yên bên phải, màn 1366 không phải cuộn mới thấy */
+.lc-cuoi { position: sticky; right: 0; z-index: 1; background: var(--mat); border-left: 1px solid var(--vien); white-space: nowrap; padding-left: 9px !important; } .lc-tt { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: var(--chu-nho); } .lc-tt .tt { line-height: 19px; padding: 0 6px; }
+@media (max-width: 860px) { .bang.the .lc-dinh { position: static; } .lc-vi-sao { min-width: 0; } .lc-bang input, .lc-bang select, .lc-bang .nut { min-height: 40px; font-size: 16px; } .lc-bang .lc-c-ma, .lc-bang th:nth-child(2), .lc-cuoi { position: static; } .lc-dau-bang { flex-wrap: wrap; } .lc-loai li { align-items: flex-start; } .lc-tien { gap: 12px 20px; } .lc-loai ul { columns: 1; } }

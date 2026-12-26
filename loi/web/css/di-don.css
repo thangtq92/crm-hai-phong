@@ -1,0 +1,30 @@
+/* Huy hiệu hãng vận chuyển: chữ viết tắt, màu gợi nhớ, đủ tương phản */
+.di-hinh { display: inline-grid; place-items: center; flex: none; min-width: 34px; height: 20px; padding: 0 5px; border-radius: 5px; background: #44516a; color: #fff; font: 700 11px/1 "Segoe UI", system-ui, sans-serif; vertical-align: middle; }
+.di-hinh.jt { background: #c4161c; } .di-hinh.vtp { background: #a50034; } .di-hinh.ghn { background: #b84300; } .di-hinh.ghtk { background: #00693c; } .di-hinh.vnp { background: #ffc423; color: #12336b; } .di-hinh.njv { background: #54101b; } .di-hinh.best { background: #0a4da2; } .di-hinh.spx { background: #c8320c; }
+.di-hinh.k1 { background: #5b3fa0; } .di-hinh.k2 { background: #0b6b74; } .di-hinh.k3 { background: #6b4a12; }
+.don-giao .di-hinh { margin-right: 6px; } .don-nhan-hang .di-hinh { margin-right: 8px; }
+
+/* Nhãn đẩy đơn, đi đơn */
+.di-nhan { display: block; max-width: 150px; margin-top: 4px; } .di-nhan small { display: block; margin-top: 2px; color: var(--vang); } .di-nhan .xau + small { color: var(--do); }
+.don-nhan-pos:empty { display: none; } .don-nhan-pos .di-nhan, .hs-don .di-nhan { max-width: none; } .don-nhan-pos .di-nhan small { white-space: normal; overflow-wrap: anywhere; }
+
+/* Hộp Đi đơn */
+.di-hop .than { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.di-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 14px; border-radius: var(--bo-to); background: var(--nen); } .di-so span { display: block; font-size: var(--chu-nho); color: var(--chu-mo); } .di-so b { font-size: 17px; }
+.di-cac-hang { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; } .di-cac-hang legend { margin-bottom: 6px; padding: 0; font-weight: 600; }
+.di-cac-hang label { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); cursor: pointer; } .di-cac-hang label:hover { border-color: var(--chinh); } .di-cac-hang label:has(:checked) { border-color: var(--chinh); background: var(--chinh-nhat); box-shadow: 0 0 0 1px var(--chinh); } .di-cac-hang label:has(:focus-visible) { outline: 2px solid var(--chinh); outline-offset: 2px; }
+.di-cac-hang input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; } .di-cac-hang .di-hinh { min-width: 46px; height: 30px; font-size: 13px; } .di-cac-hang b { min-width: 0; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.di-hop [data-tk]:empty { display: none; }
+.di-ds { margin: 0; padding: 0; list-style: none; } .di-ds li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-top: 1px solid var(--vien); } .di-ds li > div:not(.di-thu, .di-tt) { flex: 1; min-width: 0; } .di-ds :is(b, small) { display: block; } .di-ds small { color: var(--chu-mo); overflow-wrap: anywhere; } .di-ds small.qua-han { color: var(--do); } .di-ds .di-hinh { margin-top: 2px; }
+.di-thu { flex: none; text-align: right; } .di-tt { display: grid; flex: none; gap: 6px; justify-items: end; }
+.di-ma { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 650; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.di-tom { font-weight: 650; } .di-kho { display: flex; align-items: center; gap: 8px; } .di-lay { margin-top: 12px; }
+@media (max-width: 860px) { .di-cac-hang { grid-template-columns: 1fr 1fr; } .di-cac-hang label { gap: 8px; padding: 8px 10px; } .di-so { padding: 10px 12px; } .di-so b { font-size: 15px; } .di-ma { min-height: 44px; } .di-nhan { max-width: none; } }
+/* Đơn POS Cake nay có nút việc nên bảng cần thêm chỗ */
+@media (min-width: 861px) and (max-width: 1500px) { .trang-don.di-day .bang > table td.don-sp { width: 200px; } .trang-don.di-day .don-sp-o { max-width: 184px; } .trang-don.di-day .bang > table td.don-khach { width: 200px; max-width: 200px; } .trang-don.di-day .bang > table td.don-giao { width: 166px; } }
+
+/* Bảng phí theo hãng */
+.di-phi-hang { padding: 12px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); } .di-phi-hang h3 { margin-bottom: 6px; }
+.di-phi { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 8px; align-items: center; margin-bottom: 8px; } .di-phi input { width: 100%; min-width: 0; } .di-phi-dau { margin: 8px 0 4px; }
+@media (max-width: 860px) { .di-phi-hang { padding: 10px; } .di-phi { grid-template-columns: minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 1fr) 36px; gap: 6px; } .di-phi input { padding-inline: 7px; } .di-phi .nut-icon { width: 36px; height: 44px; } }
+.di-ds .di-sua { margin-top: 6px; }

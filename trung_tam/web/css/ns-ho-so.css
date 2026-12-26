@@ -1,0 +1,27 @@
+/* Nhân sự: hồ sơ nhân viên, hồ sơ của tôi */
+.nh-keo { width: min(620px, 100vw); }
+.nh-dau { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; } .nh-dau > div:nth-child(2) { flex: 1; min-width: 0; } .nh-dau h2 { font-size: 18px; } .nh-dau .tt { margin-top: 5px; } .nh-dau .nhom-nut { flex: none; }
+.nh-nhac { align-items: center; justify-content: space-between; margin-bottom: 12px; } .nh-nhac .nut { flex: none; }
+.nh-than h3 { margin: 18px 0 8px; } .nh-than h3:first-child { margin-top: 0; }
+.nh-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; } .nh-dl > div { min-width: 0; } .nh-dl dt { font-size: var(--chu-nho); color: var(--chu-mo); } .nh-dl dd { overflow-wrap: anywhere; } .nh-dong { white-space: pre-line; }
+.nh-tren { margin-bottom: 8px; }
+.nh-ds { list-style: none; margin: 0; padding: 0; } .nh-ds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--vien); } .nh-ds li:first-child { border-top: 0; } .nh-ds li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .nh-ds li > .nhom-nut, .nh-ds li > .nut { flex: none; }
+.nh-ds small { display: block; color: var(--chu-mo); } .nh-ds b + .tt { margin-left: 8px; } .nh-bo > div { opacity: .6; }
+.nh-viec li { padding: 5px 0; } .nh-viec .kiem { flex: 1; min-width: 0; } .nh-viec input:checked + span { color: var(--chu-mo); }
+.nh-them-viec, .nh-them-viec input { min-width: 0; } .nh-them-viec { display: flex; gap: 8px; margin-top: 14px; } .nh-them-viec input { flex: 1; }
+.nh-them { margin-top: 16px; } .nh-them summary { width: fit-content; margin-bottom: 10px; font-weight: 650; color: var(--chinh); cursor: pointer; }
+.nh-giai { margin: 12px 0 0; padding-left: 18px; font-size: var(--chu-nho); }
+.nh-tk li > select { flex: 0 0 150px; width: 150px; } .nh-tk li > input { flex: 0 0 150px; width: 150px; }
+.nh-khoi { margin-bottom: 12px; padding: 14px 18px; } .nh-khoi h2 { margin-bottom: 6px; }
+.nh-can { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; } .nh-can li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; } .nh-can li[hidden] { display: none; } .nh-can .nut { flex: none; }
+.nh-ai { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .nh-ai span:last-child { min-width: 0; } .nh-ai small { display: block; color: var(--chu-mo); } .nh-ai small.qua-han { color: var(--do); } .nh-ai:hover b { color: var(--chinh); }
+.nh-sn { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; color: var(--chu-mo); } .nh-sn b { color: var(--chu); } .nh-sn .icon { flex: none; }
+.nh-cho { margin: 0; padding-left: 18px; }
+.trang-nhan-vien .loc input[type=search] { min-width: 250px; } .trang-nhan-vien tbody tr { cursor: pointer; }
+
+@media (max-width: 860px) {
+  .nh-can { grid-template-columns: 1fr; } .nh-khoi { padding: 12px 14px; } .nh-tk li { flex-wrap: wrap; } .nh-tk li > div { flex: 1 0 100%; } .nh-tk li > :is(select, input) { flex: 1; width: 0; }
+  .nh-keo .nh-dau { gap: 12px; flex-wrap: wrap; } .nh-dl a { display: inline-block; padding-block: 4px; margin-block: -4px; }
+  .trang-nhan-vien .loc input[type=search] { min-width: 0; }
+  .trang-nhan-vien .dau .nut { flex: 1; }
+}

@@ -1,0 +1,61 @@
+"""Chốt một bản để đưa lên: chép mã, chạy MỌI bộ kiểm song song, đạt hết mới đóng gói.
+Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
+Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
+import glob, os, re, shutil, subprocess, sys, tempfile, time
+BC = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
+ten = sys.argv[1]; assert ten.isalnum()
+nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
+B = os.path.join(BC, 'chot-' + ten); goi = B + '.tgz'
+assert os.path.normcase(nguon) != os.path.normcase(B) and not os.path.exists(goi), 'Tên này đã dùng, đặt tên khác'
+bo = shutil.ignore_patterns('__pycache__', 'lich-su')
+for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
+for f in ('chay.py', 'kiem_he_thong.py'): shutil.copy2(os.path.join(nguon, f), B)
+k = os.path.join(B, 'kiem_he_thong.py'); t = open(k, encoding='utf-8').read()
+cu, moi = "os.path.join(H, 'du-lieu', ma, 'crm.db')", "os.path.join(os.path.dirname(os.path.dirname(H)), 'du-lieu', ma, 'crm.db')"
+assert cu in t or moi in t; open(k, 'w', encoding='utf-8', newline='\n').write(t.replace(cu, moi))
+
+L = os.path.join(B, 'loi'); M = os.path.join(B, 'du_an', 'msmile')
+# Bộ lõi chia hai nửa (POS, còn lại), chạy đợt đầu; các bộ khác đợt sau. Chạy chung một lúc thì máy quá tải, bộ lõi bị cắt giữa chừng
+NHOM = [x.strip() for x in re.search(r'NHOM = \{.*? for f in \(([^)]*)\)\}', open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read())[1].split(',')] + sorted(f[:-3] for f in os.listdir(os.path.join(L, 'kiem')) if f.endswith('.py'))
+assert len(NHOM) == len(set(NHOM)) > 40, NHOM
+POS = [x for x in NHOM if x.startswith(('pos_', 'pancake', 'dong_bo', 'don_pos'))]; KHAC = [x for x in NHOM if x not in POS]
+bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn lại', L, 'kiem_tra.py', KHAC, 0), ('lõi Msmile, POS', L, 'kiem_tra.py', POS, 1), ('lõi Msmile, còn lại', L, 'kiem_tra.py', KHAC, 1),
+           ('tên hàng An Cung', L, os.path.join(B, 'du_an', 'an-cung', 'kiem', 'kiem_ten_hang.py'), [], 0), ('riêng Msmile', L, M + r'\kiem\kiem_msmile.py', [], 1),
+           ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
+           ('Trung tâm', B, r'trung_tam\kiem_tra.py', ['8891'], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
+tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
+def mo(i):
+    n, cwd, f, a, ms = bo_kiem[i]
+    env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)
+    env.pop('KIEM_DU_AN', None)
+    if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
+    log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
+    chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
+for dot in (range(4), range(4, len(bo_kiem))):
+    luc = time.time()
+    for i in dot: mo(i)
+    while any(c[3] is None for c in chay) and time.time() - luc < 300:
+        for c in chay:
+            if c[3] is None and c[1].poll() is not None: c[3] = time.time() - luc
+        time.sleep(.1)
+    for c in chay:
+        if c[3] is None: subprocess.run(['taskkill', '/T', '/F', '/PID', str(c[1].pid)], capture_output=True); c[3] = -1  # quá giờ: tính là hỏng
+assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'
+hong = 0
+for n, p, log, giay in chay:
+    log.seek(0); d = [x for x in log.read().splitlines() if x.strip()]; dat = giay >= 0 and p.returncode == 0; hong += not dat; log.close()
+    print(f"{'ĐẠT ' if dat else 'HỎNG'} {n} ({'quá giờ' if giay < 0 else f'{giay:.0f} giây'}): {d[-1][:150] if d else 'không in gì'}")
+    if not dat: print('\n'.join('    ' + x[:220] for x in ([x for x in d if 'HỎNG' in x or 'Error' in x][:8] or d[-8:])))
+if [c[0] for c in chay if c[3] < 0 or c[1].returncode] == ['Trung tâm']:  # bộ này có phép đo tốc độ, dễ sai khi máy đang nặng: chạy riêng lại đúng một lần, vẫn hỏng là hỏng
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', r'trung_tam\kiem_tra.py', '8891'], cwd=B, capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONUTF8': '1'}, timeout=120)
+    hong = int(r.returncode != 0); print('Trung tâm chạy riêng lại:', 'ĐẠT' if not hong else 'VẪN HỎNG', '\n'.join(x for x in r.stdout.splitlines() if 'SAI' in x or 'phép kiểm' in x))
+for d in set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc: shutil.rmtree(d, ignore_errors=True)  # bản sao khách thật do lần kiểm này tạo
+con = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc
+if con: print('CÒN SÓT bản sao dữ liệu, phải xóa tay:', *con)
+if hong: sys.exit(f'{hong} bộ hỏng, CHƯA đóng gói. Bản này để ở {B}')
+subprocess.run(['tar', '-czf', goi, '--exclude=__pycache__', '--exclude=lich-su', '--exclude=hinh', '--exclude=du_an.json', '--exclude=kich_ban.json', '--exclude=*.db', '--exclude=*.db-*',
+                '--exclude=*.log', '--exclude=*.xlsx', '--exclude=*.csv', '-C', B, 'chay.py', 'loi', 'trung_tam', 'du_an'], check=True)
+ds = subprocess.run(['tar', '-tzf', goi], capture_output=True, text=True, check=True).stdout.split()
+xau = [x for x in ds if x.endswith(('.db', '.log', '.xlsx', '.csv', '.pem', 'du_an.json', 'kich_ban.json')) or 'mat-khau' in x]
+if xau: os.remove(goi); sys.exit(f'Gói lẫn tệp không được mang: {xau[:5]}')
+print(f'XONG {time.time() - bd:.0f} giây, {goi}, {os.path.getsize(goi) // 1024} KB, {len(ds)} mục')

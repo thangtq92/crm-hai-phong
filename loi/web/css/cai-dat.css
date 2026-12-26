@@ -1,0 +1,54 @@
+/* Cài đặt */
+.cai-dat { display: grid; grid-template-columns: 226px minmax(0, 1fr); gap: 24px; align-items: start; } .cai-dat.mot-muc { grid-template-columns: minmax(0, 1fr); }
+.cai-dat-ben { position: sticky; top: calc(var(--cao-tren) + 14px); display: grid; gap: 14px; }
+.cai-dat-muc { display: grid; gap: 2px; }
+.cai-dat-muc a { display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 12px; border-radius: var(--bo); color: var(--chu); font-weight: 500; text-decoration: none; } .cai-dat-muc a:hover { background: #e8eef6; }
+.cai-dat-muc a[aria-current] { background: var(--mat); color: var(--chinh); font-weight: 650; box-shadow: var(--bong); } .cai-dat-muc .icon { color: var(--chu-mo); } .cai-dat-muc [aria-current] .icon { color: var(--chinh); }
+.cai-dat-muc small, .cai-dat-muc .icon:last-child, .cai-dat-ve { display: none; }
+.cai-dat-noi { min-width: 0; }
+.cai-dat-dau { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; min-height: 40px; margin-bottom: 12px; } .cai-dat-dau h2 { margin-right: auto; font-size: 18px; }
+.cai-dat-form { max-width: 920px; } .cai-dat-form .khoi > h2 small { margin-left: 6px; font-weight: 400; }
+.cai-dat-form textarea { min-height: 84px; field-sizing: content; max-height: 320px; }
+.cai-dat-tien { position: relative; display: block; } .cai-dat-tien input { padding-right: 44px; font-variant-numeric: tabular-nums; appearance: textfield; } .cai-dat-tien input::-webkit-inner-spin-button { display: none; } .cai-dat-tien i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--chu-mo); pointer-events: none; }
+.o > .cai-dat-tien, .o > .cai-dat-mk { margin: 0; font-size: inherit; font-weight: 400; }
+.cai-dat-mk { position: relative; display: block; } .cai-dat-mk input { padding-right: 68px; } .cai-dat-mk .nut { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); }
+.cai-dat-ghi { display: block; font-weight: 400; } .cai-dat-tt { margin: 0 0 12px; }
+/* Thanh lưu, chỉ hiện khi có thay đổi (dùng chung với Phân quyền) */
+.cai-dat-luu { position: sticky; z-index: 3; bottom: 14px; display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 10px 10px 16px; border: 1px solid var(--chinh-vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong-noi); } .cai-dat-luu > span { margin-right: auto; font-weight: 600; } .cai-dat-luu small { display: block; font-weight: 400; }
+.cai-dat-khoa { display: inline-grid; place-items: center; width: 36px; height: 36px; color: var(--chu-mo); }
+
+.cai-dat-dong { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--vien); } .cai-dat-dong:first-of-type { padding-top: 0; } .cai-dat-dong:last-child { padding-bottom: 0; border-bottom: 0; }
+.cai-dat-dong > div { flex: 1; min-width: 0; }
+.cai-dat-hinh { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--chinh-nhat); color: var(--chinh); } .cai-dat-hinh.tot { background: var(--tot-nhat); color: var(--tot); } .cai-dat-hinh.xau { background: var(--do-nhat); color: var(--do); }
+.cai-dat-loi { margin-bottom: 16px; }
+.cai-dat-cach { margin-top: 12px; } .cai-dat-cach summary { width: fit-content; font-weight: 600; font-size: 14px; color: var(--chinh); cursor: pointer; } .cai-dat-cach ol { margin: 8px 0; padding-left: 20px; }
+.cai-dat-duong { overflow-wrap: anywhere; }
+.cai-dat-an { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cai-dat-bat-dau { padding: 12px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); } .cai-dat-bat-dau h3 { display: flex; justify-content: space-between; font-size: 14px; } .cai-dat-bat-dau h3 .mo { font-weight: 400; }
+.cai-dat-bat-dau ol { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; } .cai-dat-bat-dau li { display: flex; align-items: center; gap: 8px; }
+.cai-dat-bat-dau li > b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--chinh-nhat); color: var(--chinh-dam); font-size: 12px; } .cai-dat-bat-dau li .icon { width: 20px; color: var(--tot); }
+
+.cai-dat .thanh-ky select { width: auto; max-width: 220px; } .cai-dat .thanh-ky select.dang-loc { border-color: var(--chinh); background-color: var(--chinh-nhat); font-weight: 600; }
+.cai-dat-nk h3 { padding: 9px 16px; background: #f8fafc; border-bottom: 1px solid var(--vien); font-size: var(--chu-nho); color: var(--chu-mo); }
+.cai-dat-nk ul { margin: 0; padding: 0; list-style: none; } .cai-dat-nk li { display: grid; grid-template-columns: 42px 28px minmax(0, 1fr); gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--vien); } .cai-dat-nk time { line-height: 28px; } .cai-dat-nk li > div { padding-top: 2px; } .cai-dat-nk li:last-child { border-bottom: 0; } .cai-dat-nk ul + h3 { border-top: 1px solid var(--vien); }
+.cai-dat-nk p button { padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; cursor: pointer; } .cai-dat-nk p button:hover { text-decoration: underline; }
+.cai-dat-ct { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 90ch; font-size: 14px; overflow-wrap: anywhere; white-space: pre-line; } .cai-dat-ct.mo-het { display: block; }
+
+@media (max-width: 1180px) and (min-width: 861px) {
+  .cai-dat { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cai-dat-ben { position: static; } .cai-dat-muc { display: flex; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; } .cai-dat-muc a { flex: none; } .cai-dat-muc a .icon { display: none; }
+  .cai-dat-bat-dau { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; } .cai-dat-bat-dau h3 { gap: 6px; } .cai-dat-bat-dau ol { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+}
+@media (max-width: 860px) {
+  .cai-dat { display: block; } .cai-dat:not(.chua-chon) > .cai-dat-ben, .cai-dat.chua-chon > .cai-dat-noi { display: none; } .trang:has(.cai-dat) > .dau { margin: 0; }
+  .cai-dat-ben { position: static; } .cai-dat-muc { gap: 0; background: var(--mat); border: 1px solid var(--vien); border-radius: var(--bo-to); box-shadow: var(--bong); }
+  .cai-dat-muc a, .cai-dat-muc a[aria-current] { min-height: 64px; padding: 0 14px; gap: 14px; color: var(--chu); font-weight: 600; background: none; box-shadow: none; } .cai-dat-muc a + a { border-top: 1px solid var(--vien); border-radius: 0; } .cai-dat-muc a > span { flex: 1; min-width: 0; }
+  .cai-dat-muc small { display: block; font-weight: 400; color: var(--chu-mo); } .cai-dat-muc .icon, .cai-dat-muc [aria-current] .icon { width: 22px; height: 22px; color: var(--chinh); } .cai-dat-muc a .icon:last-child { display: block; width: 16px; color: var(--chu-mo); }
+  .cai-dat-ve { display: inline-grid; margin-left: -10px; color: var(--chinh); } .cai-dat-dau { gap: 8px 4px; } .cai-dat-dau .nhom-nut { flex-wrap: nowrap; min-width: 0; max-width: 100%; } .cai-dat-dau .nhom-nut > .nut { flex: none; }
+  .cai-dat-mk .nut { min-height: 40px; } .cai-dat-cach summary { padding-block: 10px; }
+  .chi-may-tinh { display: none; }
+  .cai-dat-luu { bottom: calc(var(--cao-duoi) + 8px); }
+  .cai-dat-dong { flex-wrap: wrap; } .cai-dat-dong > .nut { width: 100%; }
+  .cai-dat-bat-dau li { min-height: 36px; } .cai-dat .loc select { max-width: 200px; }
+  .cai-dat-nk li { grid-template-columns: 38px 28px minmax(0, 1fr); gap: 10px; padding: 10px 14px; } .cai-dat-nk time { line-height: 26px; } .cai-dat-nk h3 { padding-inline: 14px; }
+}

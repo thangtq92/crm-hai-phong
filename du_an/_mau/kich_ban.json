@@ -1,0 +1,580 @@
+{
+ "buoc": [
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Chào hỏi",
+   "loi": "Em chào chị [Tên KH], em là [Tên Sale] bên [Tên thương hiệu]. Em gọi vì chị vừa để lại thông tin quan tâm sản phẩm bên em ạ.",
+   "thao_tac": "Xưng tên, nói rõ lý do gọi, xác nhận đúng khách.",
+   "ban": true
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Xin phép",
+   "loi": "Chị cho em xin vài phút để hỏi thêm nhu cầu và tư vấn cho đúng được không ạ?",
+   "thao_tac": "Khách đồng ý thì vào câu hỏi mở.",
+   "ban": true
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách hỏi giá ngay",
+   "loi": "Dạ em báo giá mình ngay ạ. Để báo đúng loại chị cần, chị cho em hỏi nhanh: chị mua cho mình dùng hay mua tặng ạ?",
+   "thao_tac": "Không né câu hỏi giá. Hỏi một câu rồi báo giá.",
+   "ban": true
+  },
+  {
+   "buoc": "1. Mở đầu",
+   "tinh_huong": "Khách bận",
+   "loi": "Dạ em xin lỗi đã làm phiền. Chiều nay hay sáng mai thì tiện cho chị hơn để em gọi lại ạ?",
+   "thao_tac": "Ghi giờ hẹn vào lịch gọi lại.",
+   "ban": true
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Câu hỏi mở",
+   "loi": "Chị đang tìm sản phẩm này cho nhu cầu gì ạ?",
+   "thao_tac": "Để khách nói hết, ghi lại đúng lời khách.",
+   "ban": true
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Sản phẩm hiện tại",
+   "loi": "Hiện chị đang dùng loại nào? Có điểm gì chị chưa ưng không ạ?",
+   "thao_tac": "Ghi loại đang dùng và điều chưa ưng. Không chê hãng khác.",
+   "ban": true
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Người dùng và thời điểm",
+   "loi": "Sản phẩm này ai sẽ dùng ạ, và chị cần trước ngày nào?",
+   "thao_tac": "Ghi người dùng, ngày cần hàng.",
+   "ban": true
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Tiêu chí, ngân sách",
+   "loi": "Khi chọn, chị quan tâm nhất điều gì ạ: chất lượng, giá hay giao nhanh? Chị dự tính khoảng bao nhiêu để em chọn cho sát?",
+   "thao_tac": "Hỏi nhẹ nhàng, khách không muốn nói thì bỏ qua.",
+   "ban": true
+  },
+  {
+   "buoc": "2. Khai thác nhu cầu",
+   "tinh_huong": "Tóm tắt nhu cầu",
+   "loi": "Dạ em xin tóm tắt lại: chị đang cần [nhu cầu], ưu tiên [mong muốn]. Em hiểu vậy đúng ý chị chưa ạ?",
+   "thao_tac": "Khách xác nhận rồi mới giới thiệu sản phẩm.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Nối với nhu cầu",
+   "loi": "Với nhu cầu chị vừa chia sẻ, em thấy có một lựa chọn hợp với mình ạ.",
+   "thao_tac": "Nhắc lại đúng điều khách quan tâm.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Giới thiệu sản phẩm",
+   "loi": "Bên em có [Tên bộ sản phẩm]. Điểm hợp với chị là đáp ứng đúng điều mình vừa nói.",
+   "thao_tac": "Chỉ nói đặc điểm có trong tài liệu sản phẩm.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Đưa hai lựa chọn",
+   "loi": "Em gửi chị hai phương án: một phương án vừa đủ nhu cầu và một phương án đầy đủ hơn. Chị xem phương án nào hợp hơn ạ?",
+   "thao_tac": "Không đưa quá hai lựa chọn một lúc.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Gửi thông tin",
+   "loi": "Em gửi hình và thông tin chi tiết qua Zalo số này để chị xem luôn nhé?",
+   "thao_tac": "Gửi ngay trong lúc nói chuyện nếu được.",
+   "ban": true
+  },
+  {
+   "buoc": "3. Đưa giải pháp",
+   "tinh_huong": "Làm rõ",
+   "loi": "Chị còn điểm nào cần em nói rõ thêm không ạ?",
+   "thao_tac": "Trả lời đúng câu hỏi, chưa chắc thì hẹn hỏi lại.",
+   "ban": true
+  },
+  {
+   "buoc": "4. Chốt",
+   "tinh_huong": "Lựa chọn",
+   "loi": "Vậy em lên đơn phương án này cho chị nhé? Chị cho em xin tên người nhận và địa chỉ ạ.",
+   "thao_tac": "Khách đồng ý mới lên đơn.",
+   "ban": true
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Làm rõ",
+   "loi": "Dạ em hiểu ạ. Chị còn băn khoăn nhất ở điểm nào để em hỗ trợ đúng ý mình?",
+   "thao_tac": "Hỏi rõ lý do thật trước khi trả lời.",
+   "ban": true
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Thiết lập kỳ vọng",
+   "loi": "Em nói đúng những gì sản phẩm có, để chị nhận hàng không bị khác với mong đợi ạ.",
+   "thao_tac": "Không hứa điều chưa chắc.",
+   "ban": true
+  },
+  {
+   "buoc": "5. Xử lý từ chối",
+   "tinh_huong": "Kết thúc",
+   "loi": "Dạ không sao ạ. Em gửi thông tin để chị tham khảo, khi nào cần chị nhắn em nhé. Em cảm ơn chị.",
+   "thao_tac": "Hỏi khách có đồng ý nhận tin nhắn không rồi mới hẹn.",
+   "ban": true
+  }
+ ],
+ "nhanh": {},
+ "tu_choi": [
+  {
+   "khach_noi": "Giá cao quá",
+   "muc_tieu": "Ngân sách / giá trị",
+   "loi": "Dạ em hiểu ạ. Chị đang so với loại nào, hay mình có mức dự tính để em chọn phương án vừa hơn ạ?",
+   "tiep": "Đề xuất phương án nhỏ hơn, không tự giảm giá.",
+   "ban": true,
+   "tim": "đắt mắc tiền chi phí giảm giá rẻ"
+  },
+  {
+   "khach_noi": "Muốn mua ít để thử",
+   "muc_tieu": "Giảm rủi ro",
+   "loi": "Dạ được ạ. Mình lấy một sản phẩm dùng trước, hợp rồi mua thêm sau. Em lên đơn loại chị cần nhất nhé?",
+   "tiep": "Lên đơn số lượng nhỏ, hẹn hỏi thăm.",
+   "ban": true,
+   "tim": "mua thử một cái dùng thử"
+  },
+  {
+   "khach_noi": "Đang dùng loại khác",
+   "muc_tieu": "So sánh",
+   "loi": "Dạ vậy là chị đã quen dùng rồi ạ. Loại đó chị ưng điểm nào và còn muốn tốt hơn ở điểm nào ạ?",
+   "tiep": "Nói điểm khác nhau có căn cứ, không chê hãng khác.",
+   "ban": true,
+   "tim": "hãng khác đang có rồi"
+  },
+  {
+   "khach_noi": "Chưa biết thương hiệu",
+   "muc_tieu": "Tin tưởng",
+   "loi": "Dạ chị hỏi kỹ là đúng ạ. Em gửi chị trang chính thức, thông tin sản phẩm và chính sách đổi trả để mình xem trước nhé?",
+   "tiep": "Gửi tài liệu chính thức.",
+   "ban": true,
+   "tim": "chưa nghe lạ uy tín lừa đảo"
+  },
+  {
+   "khach_noi": "Hàng có đúng như hình không?",
+   "muc_tieu": "Tin tưởng",
+   "loi": "Dạ em gửi chị hình và video chụp thật của đúng sản phẩm chị chọn để mình xem kỹ trước khi đặt ạ.",
+   "tiep": "Gửi hình thật, xác nhận lại mẫu.",
+   "ban": true,
+   "tim": "giống ảnh hình thật chất lượng"
+  },
+  {
+   "khach_noi": "Giấy tờ, nguồn gốc?",
+   "muc_tieu": "Tin tưởng",
+   "loi": "Dạ em gửi chị thông tin nguồn gốc của sản phẩm. Mục nào em chưa có sẵn, em hỏi lại công ty rồi báo chị ạ.",
+   "tiep": "Chỉ gửi giấy tờ thật đang có.",
+   "ban": true,
+   "tim": "xuất xứ nguồn gốc giấy tờ hóa đơn"
+  },
+  {
+   "khach_noi": "Phí giao và bao lâu nhận?",
+   "muc_tieu": "Giao hàng",
+   "loi": "Dạ chị cho em xin khu vực nhận hàng, em báo đúng phí và ngày giao dự kiến cho mình ạ.",
+   "tiep": "Báo theo chính sách giao hàng hiện hành.",
+   "ban": true,
+   "tim": "ship vận chuyển phí giao mấy ngày"
+  },
+  {
+   "khach_noi": "Không hợp có đổi trả không?",
+   "muc_tieu": "Giảm rủi ro",
+   "loi": "Dạ em gửi chị chính sách đổi trả để mình xem rõ điều kiện trước khi đặt ạ.",
+   "tiep": "Đọc đúng chính sách, không hứa thêm.",
+   "ban": true,
+   "tim": "đổi trả hoàn tiền bảo hành lỗi"
+  },
+  {
+   "khach_noi": "Để hỏi người nhà",
+   "muc_tieu": "Người cùng quyết định",
+   "loi": "Dạ vâng ạ. Em gửi thông tin gọn để chị cho người nhà xem cùng. Tối nay hay ngày mai em nhắn lại thì tiện ạ?",
+   "tiep": "Gửi thông tin, hẹn ngày cụ thể.",
+   "ban": true,
+   "tim": "chồng vợ gia đình bàn lại"
+  },
+  {
+   "khach_noi": "Để suy nghĩ thêm",
+   "muc_tieu": "Trì hoãn",
+   "loi": "Dạ vâng ạ. Chị đang cân nhắc về giá, về sản phẩm hay điểm nào khác để em gửi đúng thông tin mình cần?",
+   "tiep": "Ghi lý do, đặt lịch chăm lại.",
+   "ban": true,
+   "tim": "suy nghĩ xem đã từ từ chưa quyết"
+  },
+  {
+   "khach_noi": "Chưa có nhu cầu",
+   "muc_tieu": "Dừng đúng lúc",
+   "loi": "Dạ em cảm ơn chị đã nghe máy. Chị có muốn em gửi thông tin để khi cần mình xem lại không ạ?",
+   "tiep": "Khách không muốn thì dừng, không gọi dồn.",
+   "ban": true,
+   "tim": "không cần không mua thôi"
+  }
+ ],
+ "chot": [
+  {
+   "ten": "Chốt theo nhu cầu",
+   "khi": "Khách đã nói rõ nhu cầu",
+   "loi": "Với nhu cầu của chị, em thấy phương án này là vừa đủ. Em lên đơn cho mình nhé?",
+   "dat": "Chốt đơn hoặc lịch gọi lại"
+  },
+  {
+   "ten": "Chốt lựa chọn",
+   "khi": "Khách đang phân vân hai loại",
+   "loi": "Giữa hai phương án, chị thấy cái nào hợp với mình hơn để em ghi đơn ạ?",
+   "dat": "Khách chọn một"
+  },
+  {
+   "ten": "Chốt theo ngân sách",
+   "khi": "Khách ngại chi phí",
+   "loi": "Trong khoảng chị dự tính, mình lấy trước sản phẩm cần nhất, sau này thêm cũng được ạ.",
+   "dat": "Đơn vừa ngân sách"
+  },
+  {
+   "ten": "Chốt theo ngày cần",
+   "khi": "Khách cần hàng trước một ngày",
+   "loi": "Chị cần trước ngày nào ạ? Em kiểm tra lịch giao rồi báo mình có kịp không nhé.",
+   "dat": "Ngày giao dự kiến"
+  },
+  {
+   "ten": "Xác nhận",
+   "khi": "Trước khi lưu đơn",
+   "loi": "Em xin đọc lại đơn: người nhận, số điện thoại, địa chỉ, sản phẩm, số lượng và tổng tiền. Chị xem đúng hết chưa ạ?",
+   "dat": "Đủ thông tin giao hàng"
+  },
+  {
+   "ten": "Kết thúc",
+   "khi": "Sau khi chốt",
+   "loi": "Em cảm ơn chị. Khi nhận hàng, em xin phép nhắn hỏi thăm mình qua Zalo được không ạ?",
+   "dat": "Khách đồng ý kênh chăm sóc"
+  }
+ ],
+ "follow": [
+  {
+   "moc": 0,
+   "ten": "Ngày 0",
+   "muc_tieu": "Tư vấn, báo giá",
+   "loi": "Em gửi chị thông tin sản phẩm mình vừa trao đổi. Chị cần em nói rõ thêm điểm nào không ạ?",
+   "ghi": "Lý do chưa mua, ngày hẹn.",
+   "ban": true
+  },
+  {
+   "moc": 1,
+   "ten": "Ngày 1",
+   "muc_tieu": "Gửi thông tin",
+   "loi": "Chào chị [Tên KH], em là [Tên Sale] bên [Tên thương hiệu]. Em gửi mình hình và thông tin sản phẩm hôm qua đã trao đổi ạ.",
+   "ghi": "Khách đã xem chưa.",
+   "ban": true
+  },
+  {
+   "moc": 3,
+   "ten": "Ngày 3",
+   "muc_tieu": "Giải đáp băn khoăn",
+   "loi": "Chào chị [Tên KH], chị xem thông tin em gửi thấy còn điểm nào chưa rõ không ạ? Em giải đáp để mình dễ chọn.",
+   "ghi": "Điều khách còn băn khoăn.",
+   "ban": true
+  },
+  {
+   "moc": 7,
+   "ten": "Ngày 7",
+   "muc_tieu": "Gợi ý phù hợp",
+   "loi": "Chào chị [Tên KH], em xem lại nhu cầu của mình và có một gợi ý vừa hơn. Chị rảnh lúc nào để em gửi ạ?",
+   "ghi": "Phản hồi với gợi ý.",
+   "ban": true
+  },
+  {
+   "moc": 15,
+   "ten": "Ngày 15",
+   "muc_tieu": "Hỏi lại nhu cầu",
+   "loi": "Chào chị [Tên KH], dạo này mình còn đang tìm sản phẩm không ạ? Nhu cầu có thay đổi gì chị nhắn em nhé.",
+   "ghi": "Nhu cầu hiện tại.",
+   "ban": true
+  },
+  {
+   "moc": 30,
+   "ten": "Ngày 30",
+   "muc_tieu": "Tái tiếp cận",
+   "loi": "Chào chị [Tên KH], em gửi mình thông tin mới bên [Tên thương hiệu]. Nếu chị không muốn nhận tin nữa, chị nhắn em để em dừng ạ.",
+   "ghi": "Còn quan tâm hay dừng.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Không nghe máy",
+   "muc_tieu": "Xin giờ gọi lại",
+   "loi": "Chào chị [Tên KH], em là [Tên Sale] bên [Tên thương hiệu]. Em vừa gọi nhưng chưa gặp được chị. Khi nào tiện, chị nhắn em giờ phù hợp để em gọi lại ạ.",
+   "ghi": "Số lần đã gọi.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Từ chối liên hệ",
+   "muc_tieu": "Dừng đúng lúc",
+   "loi": "Dạ em cảm ơn chị [Tên KH] đã phản hồi. Bên em sẽ không gọi hay nhắn thêm cho chị nữa ạ.",
+   "ghi": "Đánh dấu không liên hệ.",
+   "ban": true
+  }
+ ],
+ "cskh": [
+  {
+   "moc": null,
+   "ten": "Ngày chốt",
+   "muc_tieu": "Bàn giao",
+   "loi": "Ghi lại nhu cầu, sản phẩm đã mua và kênh khách đồng ý nhận chăm sóc.",
+   "ghi": "Đơn hàng, nhu cầu, sự đồng ý.",
+   "noi_bo": true
+  },
+  {
+   "moc": 0,
+   "ten": "Ngày nhận",
+   "muc_tieu": "Hướng dẫn dùng",
+   "loi": "Chào chị [Tên KH], đơn đã tới nơi rồi ạ. Chị kiểm tra giúp em đúng loại, đủ số lượng chưa nhé. Cần hướng dẫn sử dụng chị nhắn em ngay ạ.",
+   "ghi": "Hàng đủ, đúng hay có lỗi.",
+   "ban": true
+  },
+  {
+   "moc": 3,
+   "ten": "Ngày 3",
+   "muc_tieu": "Hỏi trải nghiệm đầu",
+   "loi": "Chào chị [Tên KH], mấy hôm nay chị dùng thấy thế nào ạ? Có điểm nào chưa thuận tiện chị nhắn em nhé.",
+   "ghi": "Cảm nhận đầu tiên.",
+   "ban": true
+  },
+  {
+   "moc": 15,
+   "ten": "Ngày 15",
+   "muc_tieu": "Hỏi mức hài lòng",
+   "loi": "Chào chị [Tên KH], sau thời gian dùng, chị thấy ưng điểm nào và muốn bên em làm tốt hơn điểm nào ạ?",
+   "ghi": "Mức hài lòng, góp ý.",
+   "ban": true
+  },
+  {
+   "moc": 30,
+   "ten": "Ngày 30",
+   "muc_tieu": "Hỏi nhu cầu thêm",
+   "loi": "Chào chị [Tên KH], mình có cần thêm sản phẩm cho bản thân hoặc người nhà không ạ? Em tư vấn theo đúng nhu cầu của mình.",
+   "ghi": "Nhu cầu mua thêm.",
+   "ban": true
+  },
+  {
+   "moc": 60,
+   "ten": "Ngày 60",
+   "muc_tieu": "Giữ liên hệ",
+   "loi": "Chào chị [Tên KH], em hỏi thăm mình ạ. Khi nào cần hỗ trợ về sản phẩm đã mua, chị cứ nhắn em nhé.",
+   "ghi": "Lần liên hệ tiếp theo.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Mua lại",
+   "muc_tieu": "Tư vấn đơn sau",
+   "loi": "Lần trước chị đã dùng loại này, lần này mình muốn giữ như cũ hay đổi loại khác ạ?",
+   "ghi": "Sản phẩm, lý do đổi.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Giới thiệu",
+   "muc_tieu": "Xin giới thiệu",
+   "loi": "Nếu chị thấy ưng, khi có người quen cần, chị giới thiệu giúp em nhé. Em cảm ơn chị nhiều ạ.",
+   "ghi": "Người được giới thiệu.",
+   "ban": true
+  },
+  {
+   "moc": null,
+   "ten": "Khách phản ánh",
+   "muc_tieu": "Xử lý sự cố",
+   "loi": "Dạ em xin lỗi vì trải nghiệm chưa tốt. Chị gửi em hình và mô tả giúp em, em chuyển người phụ trách và báo lại chị hôm nay ạ.",
+   "ghi": "Tạo phiếu sự cố, hẹn giờ trả lời.",
+   "ban": true
+  }
+ ],
+ "san_pham": [],
+ "combo": [],
+ "thuong_hieu": [
+  {
+   "ten": "Giới thiệu ngắn",
+   "noi_dung": "Dùng khi khách hỏi bên mình là ai. Quản lý bổ sung câu chuyện thật của thương hiệu.",
+   "loi": "Dạ em ở [Tên thương hiệu]. Bên em tư vấn và giao hàng tận nơi, có người theo dõi sau khi mình nhận hàng ạ.",
+   "ban": true
+  },
+  {
+   "ten": "Nguyên tắc",
+   "noi_dung": "Chỉ nói điều có trong tài liệu chính thức.",
+   "loi": "Chưa chắc thì hẹn hỏi lại, không đoán.",
+   "noi_bo": true
+  }
+ ],
+ "cham_diem": [
+  {
+   "ten": "Chào hỏi, giới thiệu, xin phép",
+   "toi_da": 5,
+   "chuan": "Nói rõ tên, thương hiệu, lý do gọi và xin phép."
+  },
+  {
+   "ten": "Hỏi đúng nhu cầu",
+   "toi_da": 15,
+   "chuan": "Hỏi câu mở, biết khách cần gì, cho ai, khi nào."
+  },
+  {
+   "ten": "Hỏi tiêu chí và mong muốn",
+   "toi_da": 10,
+   "chuan": "Biết loại đang dùng, tiêu chí, ngân sách."
+  },
+  {
+   "ten": "Lắng nghe, xác nhận nhu cầu",
+   "toi_da": 10,
+   "chuan": "Không ngắt lời, tóm tắt lại đúng ý khách."
+  },
+  {
+   "ten": "Phân tích sự phù hợp",
+   "toi_da": 10,
+   "chuan": "Nối nhu cầu với đặc điểm thật của sản phẩm."
+  },
+  {
+   "ten": "Giới thiệu thương hiệu",
+   "toi_da": 10,
+   "chuan": "Ngắn gọn, thông tin có căn cứ."
+  },
+  {
+   "ten": "Đề xuất theo từng khách",
+   "toi_da": 15,
+   "chuan": "Đưa tối đa hai phương án, báo giá đúng."
+  },
+  {
+   "ten": "Xử lý từ chối",
+   "toi_da": 10,
+   "chuan": "Đồng cảm, làm rõ, trả lời đúng điều khách lo."
+  },
+  {
+   "ten": "Chốt đơn hoặc hẹn lại",
+   "toi_da": 10,
+   "chuan": "Không ép mua, có bước tiếp theo rõ ràng."
+  },
+  {
+   "ten": "Xác nhận và chăm sóc",
+   "toi_da": 5,
+   "chuan": "Đọc lại đơn, tổng tiền, xin phép nhắn hỏi thăm."
+  }
+ ],
+ "xep_loai": [
+  {
+   "muc": "90–100",
+   "ten": "Xuất sắc",
+   "hanh_dong": "Lưu cuộc gọi làm mẫu."
+  },
+  {
+   "muc": "85–89",
+   "ten": "Tốt",
+   "hanh_dong": "Duy trì."
+  },
+  {
+   "muc": "70–84",
+   "ten": "Đạt",
+   "hanh_dong": "Kèm thêm bước còn yếu."
+  },
+  {
+   "muc": "Dưới 70",
+   "ten": "Chưa đạt",
+   "hanh_dong": "Học lại và tập gọi mẫu."
+  },
+  {
+   "muc": "Vi phạm",
+   "ten": "Không đạt",
+   "hanh_dong": "Xử lý vi phạm và đào tạo lại."
+  }
+ ],
+ "role_play": {
+  "ten": "Cuộc gọi mẫu: khách mới để lại thông tin",
+  "cau": [
+   {
+    "ai": "Sale",
+    "loi": "Em chào chị [Tên KH], em là [Tên Sale] bên [Tên thương hiệu]. Chị vừa để lại thông tin quan tâm sản phẩm, em xin vài phút tư vấn được không ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Ừ, em nói đi, giá bao nhiêu?"
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ em báo ngay ạ. Chị mua cho mình dùng hay mua tặng để em báo đúng loại?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Chị dùng, loại chị đang dùng chưa ưng lắm."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ chị chưa ưng ở điểm nào ạ?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Dùng hơi bất tiện, với lại chị ngại đắt."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Em hiểu ạ. Vậy mình ưu tiên tiện dùng và giá vừa phải. Em gửi chị hai phương án qua Zalo, chị xem cái nào hợp hơn nhé?"
+   },
+   {
+    "ai": "Khách",
+    "loi": "Được, gửi chị xem."
+   },
+   {
+    "ai": "Sale",
+    "loi": "Dạ em gửi ngay. Chiều nay tầm 4 giờ em gọi lại hỏi ý chị, tiện cho mình không ạ?"
+   }
+  ]
+ },
+ "quy_tac": {
+  "thuong_hieu": "Bộ câu chung để bắt đầu. Quản lý nên thêm thông tin thật của thương hiệu.",
+  "san_pham": "Chỉ nói đặc điểm có trong tài liệu sản phẩm. Không tự thêm công dụng.",
+  "telesale": "Hỏi 3 đến 5 câu sát nhu cầu, nghe nhiều hơn nói. Không đọc nguyên văn như trả bài.",
+  "nhanh": "Chọn câu hỏi hợp với khách, không hỏi hết một lượt.",
+  "gia": "Báo đúng giá trên phần mềm. Không tự giảm giá khi chưa được duyệt.",
+  "tu_choi": "Lắng nghe, đồng cảm, hỏi rõ lý do, trả lời đúng điều khách lo rồi hỏi lại. Không tranh luận.",
+  "chot": "Chốt theo nhu cầu, không ép. Đọc lại đủ sản phẩm, tổng tiền, phí giao và ngày giao dự kiến.",
+  "follow": "Lịch tính từ lần tư vấn đầu. Chỉ liên hệ qua kênh khách đồng ý, khách từ chối thì dừng.",
+  "cskh": "Lịch tính từ ngày khách nhận hàng. Có phản ánh thì xử lý xong mới mời mua thêm."
+ },
+ "khong_noi": {
+  "giai_phap": [
+   "cam kết chắc chắn hài lòng",
+   "tốt nhất thị trường",
+   "công dụng không có trong tài liệu",
+   "chê sản phẩm hãng khác"
+  ],
+  "tu_choi": [
+   "tranh luận với khách",
+   "hù dọa khách",
+   "hứa đổi trả ngoài chính sách"
+  ],
+  "chot": [
+   "ưu đãi chưa được duyệt",
+   "sắp hết hàng khi không đúng",
+   "câu ép khách đặt hàng"
+  ]
+ },
+ "tai_lieu": {
+  "muc": [
+   "Giới thiệu thương hiệu",
+   "Thông tin và hình thật từng sản phẩm",
+   "Bảng giá, ưu đãi đang áp dụng",
+   "Hướng dẫn sử dụng, bảo quản",
+   "Giấy tờ, nguồn gốc sản phẩm",
+   "Chính sách giao hàng, đổi trả",
+   "Chính sách khách quen"
+  ],
+  "nguon": [
+   "Khung chung"
+  ],
+  "website": ""
+ },
+ "khuyen_kham": ""
+}

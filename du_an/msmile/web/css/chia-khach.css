@@ -1,0 +1,16 @@
+/* Trang Chia khách cũ */
+.ck-canh { margin: 0 0 14px; }
+.ck-hai { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; } .ck-hai > .khoi { margin: 0; }
+.ck-o { display: flex; align-items: center; gap: 11px; padding: 9px 4px; border-bottom: 1px solid var(--vien); cursor: pointer; } .ck-o:hover { background: var(--nen); } .ck-o.tat { color: var(--chu-mo); cursor: default; }
+.ck-ten { flex: 1; min-width: 0; } .ck-ten b { display: flex; align-items: center; gap: 7px; font-weight: 600; } .ck-ten small { display: block; color: var(--chu-mo); } .ck-so { white-space: nowrap; }
+.ck-hang { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; border: 0; } .ck-hang legend { margin-bottom: 6px; padding: 0; font-size: var(--chu-nho); font-weight: 600; } .ck-hang label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.ck-ds + .mo { margin-top: 10px; } .ck-nhap { margin: 16px 0 12px; align-items: start; } .ck-tuy { display: flex; align-items: center; gap: 9px; padding: 5px 0; cursor: pointer; }
+.ck-xem { width: 100%; margin-top: 12px; } .ck-chan { margin-top: 8px; }
+.ck-tom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; margin-bottom: 18px; } .ck-kq h3 { margin: 0 0 6px; font-size: var(--chu-nho); color: var(--chu-mo); }
+.ck-tom ul { margin: 0; padding: 0; list-style: none; } .ck-tom li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 5px 0; border-bottom: 1px solid var(--vien); } .ck-tom small { flex: 1 0 100%; color: var(--chu-mo); }
+.ck-bang small { display: block; color: var(--chu-mo); }
+.ck-chot { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; } .ck-chot p { color: var(--chu-mo); max-width: 70ch; } .ck-chot .nut { flex: none; }
+.ck-dot { margin-top: 14px; }
+@media (max-width: 1000px) { .ck-hai { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .ck-o { min-height: 52px; } .ck-hang label, .ck-tuy { min-height: 44px; } .ck-tom { grid-template-columns: minmax(0, 1fr); } .ck-nhap.luoi.ba { grid-template-columns: 1fr 1fr; } .ck-nhap > :last-child { grid-column: 1 / -1; } .ck-chot { display: block; } .ck-chot .nut { width: 100%; margin-top: 12px; }
+  .ck-hai input[type=checkbox] { width: 22px; height: 22px; } }

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Sao luu hang ngay: du lieu moi du an, Trung tam va khai bao du an. Giu 14 ban.
+set -euo pipefail
+umask 077
+G=/var/lib/crm-hai-phong; D=/var/backups/crm-hai-phong; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+mkdir -p "$D"
+python3 -I - "$G/du-lieu" "$T" <<'PY'
+import glob, os, sqlite3, sys
+g, t = sys.argv[1:]
+# nhan-su.db cua Trung tam (cham cong, luong) luu thanh trung-tam.nhan-su.db
+for f in sorted(glob.glob(g + '/*/crm.db') + glob.glob(g + '/trung-tam/nhan-su.db')):
+    ma = os.path.basename(os.path.dirname(f)) + ('.nhan-su' if f.endswith('nhan-su.db') else '')
+    a = sqlite3.connect(f'file:{f}?mode=ro', uri=True); b = sqlite3.connect(f'{t}/{ma}.db'); a.backup(b)
+    assert b.execute('PRAGMA quick_check').fetchone()[0] == 'ok', ma
+    b.close(); a.close(); print('ok', ma)
+PY
+tar -czf "$D/.tam" -C "$T" . -C "$G" du_an
+# Anh: ten la ma bam nen khong doi noi dung, chi chep them anh moi
+for a in "$G"/du-lieu/*/anh; do [ -d "$a" ] || continue; m=$(basename "$(dirname "$a")"); mkdir -p "$D/anh/$m"; cp -ru --preserve=timestamps "$a/." "$D/anh/$m/"; done
+mv "$D/.tam" "$D/crm-$(date +%F).tgz"
+ls -1 "$D"/crm-*.tgz | head -n -14 | xargs -r rm --

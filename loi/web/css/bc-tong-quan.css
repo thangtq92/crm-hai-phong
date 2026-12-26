@@ -1,0 +1,26 @@
+/* Báo cáo Tổng quan. Tiền tố lớp: bc-tong-quan- */
+.bc-tong-quan-so { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); } .bc-tong-quan-so .tia { color: var(--m1); } .bc-tong-quan-so .chinh .tia { color: var(--vang-hp); }
+.bc-tong-quan-tren { margin-bottom: 14px; } .bc-tong-quan-tren > div { display: grid; }
+.bc-than .khoi-dau { min-height: 32px; } .bc-tong-quan-tren .tab button, .bc-tong-quan-cum .tab button { padding: 4px 10px; font-size: 13px; }
+.bc-tong-quan-tren .chu-giai { flex-direction: column; gap: 6px; } .bc-tong-quan-tren .chu-giai b { color: var(--chu); }
+/* Xem một ngày thì không có biểu đồ, khối tiền trải ngang */
+@media (min-width: 861px) { .bc-tong-quan-tren .r12 .chu-giai { flex-direction: row; } .bc-tong-quan-tren .r12 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; } .bc-tong-quan-tren .r12 dl > div { padding-bottom: 0; } }
+
+/* Dòng tên bên trái, số bên phải */
+.bc-tong-quan-dong > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid var(--vien); } .bc-tong-quan-dong > div:last-child { padding-bottom: 0; } .khoi-dau + .bc-tong-quan-dong > div:first-child { border-top: 0; padding-top: 0; } .bc-tong-quan-tren .bc-tong-quan-dong { margin-top: 14px; }
+.bc-tong-quan-dong dt { color: var(--chu-mo); } .bc-tong-quan-dong dd { text-align: right; white-space: nowrap; } .bc-tong-quan-dong small { margin-left: 8px; color: var(--chu-mo); }
+
+/* Các khối dẫn sang báo cáo con */
+.bc-tong-quan-cum { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; } .bc-tong-quan-cum:empty { display: none; } .bc-tong-quan-cum > .khoi { margin: 0; grid-column: span 2; } .bc-tong-quan-cum.n5 > .khoi:nth-child(n+4) { grid-column: span 3; }
+.bc-tong-quan-cum h2 a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; } .bc-tong-quan-cum h2 a:hover { color: var(--chinh); text-decoration: underline; } .bc-tong-quan-cum h2 .icon { width: 16px; height: 16px; color: var(--chu-mo); }
+/* Khối hẹp: tên và số một hàng, thanh nằm dưới */
+.bc-tong-quan-cum .ngang li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; } .bc-tong-quan-cum .ngang .thanh { grid-column: 1 / -1; grid-row: 2; height: 6px; } .bc-tong-quan-cum .ngang a { color: inherit; text-decoration: none; } .bc-tong-quan-cum .ngang a:hover { color: var(--chinh); text-decoration: underline; }
+.bc-tong-quan-pheu .ngang small { display: inline-block; min-width: 38px; }
+.bc-tong-quan-them summary { width: fit-content; margin-top: 10px; font-size: var(--chu-nho); font-weight: 600; color: var(--chinh); cursor: pointer; } .bc-tong-quan-them[open] summary { margin-bottom: 10px; }
+
+@media (max-width: 1180px) { .bc-tong-quan-cum > .khoi, .bc-tong-quan-cum.n5 > .khoi:nth-child(n+4) { grid-column: span 3; } .bc-tong-quan-cum.n5 > .khoi:last-child { grid-column: 1 / -1; } .bc-tong-quan-tren .chu-giai { flex-direction: row; } }
+@media (max-width: 860px) {
+  .bc-tong-quan-so { grid-template-columns: 1fr 1fr; } .bc-tong-quan-so .chinh { grid-column: 1 / -1; } .bc-tong-quan-so .chinh b { font-size: 26px; } .bc-tong-quan-so .o-so:last-child { grid-column: 1 / -1; }
+  .bc-tong-quan-cum, .bc-tong-quan-tren { gap: 12px; } .bc-tong-quan-cum > .khoi, .bc-tong-quan-cum.n5 > .khoi:nth-child(n+4) { grid-column: 1 / -1; } .bc-tong-quan-tren .chu-giai { flex-direction: column; }
+  .bc-tong-quan-cum h2 a { min-height: 44px; margin-block: -6px; } .bc-tong-quan-cum .tab button { min-height: 38px; } .bc-tong-quan-them summary { min-height: 44px; margin: 0; line-height: 44px; } .bc-tong-quan-cum .ngang { gap: 12px; }
+}

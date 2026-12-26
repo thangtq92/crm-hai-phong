@@ -1,0 +1,52 @@
+"""Đơn nào, khách nào được tính vào báo cáo. Mọi báo cáo lấy điều kiện ở đây nên các màn luôn khớp nhau.
+
+Số đơn, hủy, hoàn, TB mỗi đơn chỉ đếm đơn loại Bán (MUA). Tiền gồm cả tiền thu thêm của đơn đổi (DON). Không màn nào tự viết lại các điều kiện này.
+
+orders.cu=1 nghĩa là đơn có từ trước khi CRM theo dõi: không sinh việc chăm khách. Với đơn nạp từ tệp thì cũng không tính doanh số.
+Dự án lấy đơn từ POS Cake làm gốc (không khai giu_don_cu) thì khác: đơn lên trước giờ nối vẫn là doanh số thật của ngày đó, nên tính đủ.
+Điều kiện dùng tên bảng o (orders), c (customers)."""
+import datetime as dt
+
+from . import du_an
+from .core import cong_ngay, hom_nay
+
+_POS = du_an.D['ket_noi'].get('pancake')
+POS_GOC = _POS is not None and not _POS.get('giu_don_cu')
+
+# Khách điền form để lại số, POS Cake hủy khi chưa lên món nào: không phải đơn bị hủy, tách riêng để số đơn hủy không bị thổi lên
+DE_SO = "(o.nguon='pancake' AND o.status='Hủy đơn' AND o.hang='')"
+
+
+def nhap(b='o.'):
+    """Đơn nháp ở POS Cake: khách vừa để lại số, sale chưa lên món nào nên 0đ. Vẫn nằm ở Chờ giao để có người gọi, nhưng chưa phải đơn; lên món xong thì tự được tính.
+    b: tên bảng orders trong câu lệnh, '' khi không đặt tên."""
+    return f"({b}nguon='pancake' AND {b}status='Chờ giao' AND {b}hang='' AND {b}total=0)"
+
+
+CHUA_LEN = f"({DE_SO} OR {nhap()})"  # mọi lượt để lại số chưa lên món, đã hủy hay còn chờ gọi
+TRONG = "(o.cu=0 OR o.nguon='pancake')" if POS_GOC else 'o.cu=0'  # thuộc phần CRM tính số, gồm cả lượt để lại số
+TINH = TRONG if _POS is None else f'{TRONG} AND NOT {CHUA_LEN}'    # là một đơn thật
+KHACH = "(c.trong_kho=0 OR EXISTS(SELECT 1 FROM orders k WHERE k.customer_id=c.id AND k.nguon='pancake'))" if POS_GOC else 'c.trong_kho=0'
+
+CON_HIEU_LUC = "status NOT IN('Hủy đơn','Hoàn hàng')"
+DON = f"{TINH} AND o.{CON_HIEU_LUC}"    # đơn được tính doanh thu
+MUA = f"{DON} AND o.loai='Bán'"         # tính là một lần mua; đơn đổi hàng chỉ góp tiền thu thêm
+HONG = f"{TINH} AND o.status IN('Hủy đơn','Hoàn hàng')"  # đơn hủy, hoàn: số đơn đếm thêm o.loai='Bán'
+# Đơn đầu của khách, tính cả đơn cũ. Theo ngày lên đơn chứ không theo số thứ tự: đơn nạp từ nơi khác có thể vào CRM ngược thứ tự
+DON_DAU = f"(SELECT p.id FROM orders p WHERE p.customer_id=o.customer_id AND p.loai='Bán' AND p.{CON_HIEU_LUC} AND NOT {nhap('p.')} ORDER BY p.created, p.id LIMIT 1)"
+MUA_LAI = f"(o.loai='Bán' AND o.id<>{DON_DAU})"
+LUC_XONG = "COALESCE(NULLIF(o.closed_at,''),o.delivered,'')"
+
+
+def han_truoc(tu, truoc_tu):
+    """Kỳ trước chỉ tính hàng đã giao, tiền đã thu trước mốc này, tức cùng thời điểm như hôm nay của kỳ đang xem. Không cắt thì kỳ trước luôn cao hơn."""
+    return cong_ngay(hom_nay(), 1 - (dt.date.fromisoformat(tu) - dt.date.fromisoformat(truoc_tu)).days)
+
+
+def da_giao(d, han=''):
+    """d có status, xong (LUC_XONG). han trống = tính tới lúc này."""
+    return d['status'] == 'Giao thành công' and (not han or (d['xong'] or '') < han)
+
+
+def da_thu(d, han=''):
+    return bool(d['paid_at']) and (not han or d['paid_at'] < han)
