@@ -7,6 +7,10 @@
   const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch']];
   const DE_SO = ['de_so', 'Để lại số, chưa mua'], viec = () => 'pancake' in (App.meta.ten_nguon || {}) ? [...VIEC, DE_SO] : VIEC;
   const XEP = [['', 'Mới cập nhật'], ['moi', 'Mới thêm'], ['viec', 'Việc gần nhất'], ['gia_tri', 'Mua nhiều nhất']];
+  /* Hình và màu của từng nhóm trên đầu trang; nhóm lạ thì hình khách */
+  const HINH_NHOM = [[/^tất cả/i, 'khach', 'xanh'], [/^mới/i, 'them', 'la'], [/tư vấn/i, 'chat', 'ngoc'], [/chờ nhận|giao/i, 'xe', 'vang'], [/đã mua/i, 'don', 'la'], [/cần xử lý/i, 'canh', 'do'], [/ngừng/i, 'khoa', 'tim'], [/khách cũ/i, 'dong_ho', 'vang'], [/để lại số/i, 'goi', 'ngoc']];
+  const oHinh = ten => { const [, i, m] = HINH_NHOM.find(x => x[0].test(ten)) || [0, 'khach', 'xanh']; return html`<i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i>`; };
+  const oNhomDau = (ten, n, tong, thuoc) => html`<button type="button" ${thuoc}>${oHinh(ten)}<span><small>${ten}</small><b class="so">${fmt.so(n)}</b></span><i class="khach-ty" aria-hidden="true"><i style="width:${BD.phan(n, tong).toFixed(1)}%"></i></i></button>`;
   const KHONG_CAN_LICH = ['Sai số', 'Không nhu cầu'];
 
   /* Khách đang chọn: giữ khi sang trang, bỏ khi đổi bộ lọc hoặc rời màn hình */
@@ -22,18 +26,19 @@
     return t.length ? html`<div class="cat" title="${t.join(', ')}">${t.map(x => x.split(' / ')[0]).join(', ')}</div>` : html`<span class="mo">Chưa hỏi</span>`;
   };
   const oViec = c => c.next_due
-    ? html`<div class="cat ${c.next_due < homNay() ? 'qua-han' : 'khach-han'}" title="${fmt.ngay(c.next_due)}">${hanChu(c.next_due)}</div><small class="cat" title="${c.next_title}">${c.next_title}</small>`
+    ? html`<div class="khach-hen ${c.next_due < homNay() ? 'tre' : c.next_due === homNay() ? 'nay' : ''}" title="${fmt.ngay(c.next_due)}">${icon(c.next_due < homNay() ? 'canh' : 'lich')}${hanChu(c.next_due)}</div><small class="cat" title="${c.next_title}">${c.next_title}</small>`
     : c.tam_dung ? html`<span class="mo">Tạm dừng</span>` : c.dnc || KHONG_CAN_LICH.includes(c.status) ? html`<span class="mo">–</span>` : c.trong_kho ? html`<span class="mo">Khách cũ, chưa chăm</span>` : html`<span class="khach-thieu">Chưa có lịch</span>`;
 
-  const dong = (c, het, giao) => html`<tr data-id="${c.id}" tabindex="0">
+  const dong = (c, het, giao, max) => html`<tr data-id="${c.id}" tabindex="0">
     ${giao ? html`<td class="khach-o-chon"><label><input type="checkbox" data-chon="${c.id}" aria-label="Chọn ${c.name}"></label></td>` : ''}
     <td class="khach-o-ten"><div class="co-dd">${ddKhach(c)}<div><b class="cat" title="${[c.name, c.source && 'Nguồn: ' + c.source, 'Thêm ngày ' + fmt.ngay(c.created)].filter(Boolean).join('\n')}">${c.name}</b>
       <small class="so cat"><span class="khach-sdt">${fmt.sdt(c.phone)}</span> ${App.tyLeHoan(c.ty_le_hoan)}<span class="khach-chi-dd">${c.gia_tri ? ' · ' + BD.tienGon(c.gia_tri) : ''}${het ? ' · ' + (c.owner_name || 'Chưa giao') : ''}</span></small></div></div></td>
+    <td class="khach-o-nguon">${c.source ? html`<div class="cat" title="${c.source}">${c.source}</div>` : html`<span class="mo">Chưa rõ</span>`}<small class="so">Thêm ${fmt.ngay(c.created)}</small></td>
     <td class="khach-o-tt">${nhanTT(c.status)}${c.de_so_luc ? html`<small class="khach-de-so so">Để lại số ${fmt.ngayNgan(c.de_so_luc)}</small>` : ''}</td>
     ${hoSo.oNhom() ? html`<td class="khach-o-nhom">${oNhom(c)}</td>` : ''}
     <td class="khach-o-viec">${oViec(c)}</td>
-    ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="cat" title="${c.owner_name}">${c.owner_name}</div>` : html`<span class="khach-thieu">Chưa giao</span>`}</td>` : ''}
-    <td class="khach-o-tien so">${c.so_don ? html`${fmt.tien(c.gia_tri)}<small>${c.so_don} đơn</small>` : html`<span class="mo">–</span>`}</td>
+    ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="khach-nv">${ddNV(c.owner_id)}<span class="cat" title="${c.owner_name}">${c.owner_name}</span></div>` : html`<span class="khach-thieu">${icon('nguoi')}Chưa giao</span>`}</td>` : ''}
+    <td class="khach-o-tien so">${c.so_don ? html`<b>${fmt.tien(c.gia_tri)}</b><small>${c.so_don} đơn</small><span class="khach-vach" aria-hidden="true"><i style="width:${BD.phan(c.gia_tri, max).toFixed(1)}%"></i></span>` : html`<span class="mo">–</span>`}</td>
     <td class="khach-o-goi">${c.dnc ? '' : html`<a href="tel:${c.phone}" data-goi-k="${c.id}" aria-label="Gọi ${c.name}">${icon('goi')}</a>`}</td></tr>`;
 
   App.page('khach', {
@@ -60,7 +65,7 @@
         <div class="dau"><h1>Khách hàng</h1><div class="nhom-nut khach-nut">
           ${xuat ? html`<a class="nut" download data-xuat>${icon('tai')}Xuất Excel</a>` : ''}
           ${nhap ? html`<button type="button" class="nut" data-nhap>${icon('len')}Nhập khách</button>` : ''}</div></div>
-        <div class="tab gach khach-tab" role="group" aria-label="Nhóm khách" data-nhom-host></div>
+        <div class="khach-tab" role="group" aria-label="Nhóm khách" data-nhom-host></div>
         <div class="khach-cong-cu">
           <div class="khach-tim">${icon('tim')}<input type="search" name="q" value="${S.q}" placeholder="Tìm trong danh sách" aria-label="Tìm trong danh sách" autocomplete="off" enterkeyhint="search" maxlength="100"></div>
           <button type="button" class="nut" data-loc aria-haspopup="dialog">${icon('loc')}<span class="khach-chu-loc">Lọc</span><em class="so" data-so-loc hidden></em></button>
@@ -85,9 +90,9 @@
 
       const veDau = () => {
         const nhom = S.nhom || d.nhom.find(n => n.status.includes(S.status))?.khoa || '';
-        ve($('[data-nhom-host]', el), [{ khoa: '', ten: 'Tất cả', tong: d.tat_ca, status: [] }, ...d.nhom].map(n => html`<button type="button" data-nhom="${n.khoa}" title="${n.status.join(', ')}" aria-pressed="${String(n.khoa === nhom && !((S.kho || S.loc === DE_SO[0]) && !nhom))}">${n.ten} ${dem(n.tong)}</button>`)
-          .concat(d.kho || S.kho ? html`<button type="button" data-kho title="Khách từ phần mềm cũ, chưa có lịch. Giao khách, thêm việc hoặc ghi kết quả là đem ra chăm" aria-pressed="${String(!!S.kho)}">Khách cũ chưa chăm ${dem(d.kho)}</button>` : [])
-          .concat(d.de_so || S.loc === DE_SO[0] ? html`<button type="button" data-de-so title="Có số điện thoại ở POS Cake nhưng chưa lên món lần nào, gồm cả khách cũ. Lọc ra để gọi hoặc giao" aria-pressed="${String(S.loc === DE_SO[0])}">${DE_SO[1]} ${dem(d.de_so)}</button>` : []));
+        ve($('[data-nhom-host]', el), [{ khoa: '', ten: 'Tất cả', tong: d.tat_ca, status: [] }, ...d.nhom].map(n => oNhomDau(n.ten, n.tong, d.tat_ca, html`data-nhom="${n.khoa}" title="${n.status.join(', ')}" aria-pressed="${String(n.khoa === nhom && !((S.kho || S.loc === DE_SO[0]) && !nhom))}"`))
+          .concat(d.kho || S.kho ? oNhomDau('Khách cũ chưa chăm', d.kho, 0, html`data-kho title="Khách từ phần mềm cũ, chưa có lịch. Giao khách, thêm việc hoặc ghi kết quả là đem ra chăm" aria-pressed="${String(!!S.kho)}"`) : [])
+          .concat(d.de_so || S.loc === DE_SO[0] ? oNhomDau(DE_SO[1], d.de_so, 0, html`data-de-so title="Có số điện thoại ở POS Cake nhưng chưa lên món lần nào, gồm cả khách cũ. Lọc ra để gọi hoặc giao" aria-pressed="${String(S.loc === DE_SO[0])}"`) : []));
         const ds = dangLoc(), so = $('[data-so-loc]', el), chip = $('[data-chip]', el);
         so.hidden = !ds.length; so.textContent = `(${ds.length})`;
         $('[data-loc]', el).setAttribute('aria-label', ds.length ? `Lọc, đang bật ${ds.length}` : 'Lọc');
@@ -106,11 +111,12 @@
         ? trong('Không có khách nào khớp', S.q ? 'Thử gõ ít chữ hơn hoặc bỏ bớt bộ lọc.' : '', html`<button type="button" class="nut" data-xem-het>Xem tất cả khách</button>`)
         : trong(het ? 'Chưa có khách nào' : 'Bạn chưa có khách nào', App.co('ghi') ? 'Bấm Thêm khách ở góc trên để bắt đầu.' : '', nhap ? html`<button type="button" class="nut" data-nhap>Nhập từ Excel</button>` : '');
       const veBang = () => {
+        const max = Math.max(1, ...d.ds.map(c => c.gia_tri || 0));
         ve(bang, d.ds.length ? html`<div class="bang the khach-bang"><table>
           <thead><tr>${giao ? html`<th class="khach-o-chon"><label><input type="checkbox" data-chon-het aria-label="Chọn cả trang này"></label></th>` : ''}
-            <th class="khach-o-ten">Khách</th><th class="khach-o-tt">Trạng thái</th>${hoSo.oNhom() ? html`<th class="khach-o-nhom">${App.meta.du_an.nhom_khach.ten || hoSo.oNhom().ten}</th>` : ''}${cotXep('viec', 'Việc tiếp theo', 'khach-o-viec')}
+            <th class="khach-o-ten">Khách</th><th class="khach-o-nguon">Nguồn</th><th class="khach-o-tt">Trạng thái</th>${hoSo.oNhom() ? html`<th class="khach-o-nhom">${App.meta.du_an.nhom_khach.ten || hoSo.oNhom().ten}</th>` : ''}${cotXep('viec', 'Việc tiếp theo', 'khach-o-viec')}
             ${het ? html`<th class="khach-o-nv">Phụ trách</th>` : ''}${cotXep('gia_tri', 'Giá trị mua', 'khach-o-tien')}<th class="khach-o-goi"></th></tr></thead>
-          <tbody>${d.ds.map(c => dong(c, het, giao))}</tbody></table></div>` : html`<div class="khoi">${trongBang()}</div>`);
+          <tbody>${d.ds.map(c => dong(c, het, giao, max))}</tbody></table></div>` : html`<div class="khoi">${trongBang()}</div>`);
         ve($('[data-cho-pt]', el), d.ds.length ? phanTrang({ tong: d.tong, trang: S.trang, moi: S.moi }) : '');
         capNhat();
       };
