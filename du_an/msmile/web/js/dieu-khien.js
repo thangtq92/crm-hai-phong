@@ -140,11 +140,19 @@ const DK = (() => {
   };
 
   /* ---------- Mở quyền, lịch sử ---------- */
+  const quyenTrang = q => {
+    const hong = q.trang.filter(t => !t.duoc);
+    return html`<p>Khóa đang dùng là của <b>${q.ai || 'chưa rõ'}</b>.${q.thieu.length ? html` Khóa thiếu quyền <b>${q.thieu.join(', ')}</b>.` : ''}</p>
+      ${q.trang.length ? html`<ul class="dk-ds">${q.trang.map(t => html`<li>${t.ten}<span class="tt ${t.duoc ? 'tot' : 'xau'}">${t.duoc ? 'Chạy quảng cáo được' : 'Chưa được giao'}</span></li>`)}</ul>` : html`<p class="mo">Các tài khoản đã chọn chưa có nhóm nào đang bật để biết dùng Page nào.</p>`}
+      ${hong.length || q.thieu.length ? html`<div class="nhac vang">${icon('canh')}<div><b>Cách sửa trên Facebook</b><ol class="dk-cach"><li>Mở Cài đặt doanh nghiệp (business.facebook.com/settings), mục Người dùng, chọn <b>${q.ai || 'người đã tạo khóa'}</b>.</li><li>Bấm Giao tài sản, chọn Trang, tích ${hong.length ? hong.map(t => t.ten).join(', ') : 'các Page đang chạy quảng cáo'}, bật quyền <b>Quảng cáo</b>.</li>${q.thieu.length ? html`<li>Tạo khóa mới, tích thêm <b>${q.thieu.join(', ')}</b>, dán lại ở màn Ads từ POS, Facebook.</li>` : ''}<li>Quay lại đây kiểm tra lần nữa, rồi bấm Làm tiếp ở việc đang dừng.</li></ol></div></div>` : html`<p class="mo">Mọi Page đang chạy đều dùng được.</p>`}`;
+  };
   const caiDat = xong => App.modal({
     tieuDe: 'Bật, tắt camp ngay trên CRM', nut: 'Lưu',
     than: html`<label class="cong-tac dk-cong"><span><b>Cho CRM điều khiển Facebook</b><small class="mo dk-phu">Khóa Facebook cần có thêm quyền ads_management</small></span><input type="checkbox" role="switch" name="bat" ${S.bat ? 'checked' : ''}></label>
       <h3>Tài khoản được điều khiển</h3><div class="dk-bai">${S.tk.length ? S.tk.map(t => html`<label class="kiem"><input type="checkbox" data-tk value="${t.id}" ${t.chon || !S.tk.some(x => x.chon) ? 'checked' : ''}><span>${t.ten}</span></label>`) : html`<p class="mo">Chưa nối tài khoản nào. Nối ở màn Ads từ POS, Facebook trước.</p>`}</div>
-      <div class="luoi">${o('Ngân sách cao nhất cho một camp', oTien('tran', S.tran), { goi: 'Chặn gõ nhầm số 0. Cao hơn mức này thì CRM không gửi' })}${o('Ai được bấm', chon('ai', [['quan_ly', 'Chỉ quản lý'], ['camp', 'Mọi người có quyền lên camp']], S.ai))}</div>`,
+      <div class="luoi">${o('Ngân sách cao nhất cho một camp', oTien('tran', S.tran), { goi: 'Chặn gõ nhầm số 0. Cao hơn mức này thì CRM không gửi' })}${o('Ai được bấm', chon('ai', [['quan_ly', 'Chỉ quản lý'], ['camp', 'Mọi người có quyền lên camp']], S.ai))}</div>
+      <h3>Quyền Page</h3><p class="mo">Nhân bản, lên camp mới cần khóa được giao cả Page, không chỉ tài khoản quảng cáo.</p><button type="button" class="nut be" data-kiem-trang>Kiểm tra quyền Page</button><div data-kq-trang></div>`,
+    mo: d => on(d, 'click', '[data-kiem-trang]', b => App.lam(b, async () => ve($('[data-kq-trang]', d), quyenTrang(await api.get('/api/fb/quyen_trang'))))),
     luu: async (f, d) => {
       const bat = $('[name=bat]', d).checked, kq = await api.post('/api/fb/cai_dat', { bat, tk: $$('[data-tk]:checked', d).map(i => i.value), tran: soTien(f.tran), ai: f.ai });
       App.toast(!bat ? 'Đã khóa phần điều khiển Facebook' : kq.chac ? 'Đã mở. Khóa Facebook có quyền sửa quảng cáo' : 'Đã mở. Facebook không cho biết khóa có quyền sửa hay không, hãy thử tắt một camp nhỏ'); await tai(); xong?.();

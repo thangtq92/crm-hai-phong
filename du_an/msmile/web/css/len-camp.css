@@ -53,3 +53,6 @@
 .qd-lam .nut { display: flex; width: 100%; justify-content: center; white-space: nowrap; } .qd-lam .nut + .nut, .qd-lam .tt + .nut { margin-top: 6px; } .qd-lam .nut.chinh { background: var(--q); border-color: var(--q); }
 @media (max-width: 860px) { .dk-dong { grid-template-columns: auto minmax(0, 1fr); } .dk-dong.nhom { margin-left: 8px; } .dk-dong.bai { margin-left: 16px; } .dk-dong > :nth-child(n+3) { grid-column: 2; } .dk-chu b { white-space: normal; } .dk-doi { grid-template-columns: 1fr; } .dk-doi > .icon { display: none; } }
 .hop h3:has(+ .dk-bai), .hop h3:has(+ .mo), .hop h3:has(+ .kiem), .hop h3:has(+ [data-khu-bai]) { margin: 16px 0 6px; }
+
+.dk-cach { margin: 6px 0 0; padding-left: 18px; }
+.dk-cach li + li { margin-top: 4px; }

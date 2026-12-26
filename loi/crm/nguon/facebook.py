@@ -1,4 +1,4 @@
-"""Nối Facebook (Marketing API). Lớp Goi chỉ đọc. Lớp GoiLenh ở cuối tệp là nơi duy nhất đổi được tài khoản quảng cáo, chỉ gồm bật, tắt, đổi tên, đổi ngân sách ngày, nhân bản, tạo bài từ bài viết có sẵn; không có lệnh xóa.
+"""Nối Facebook (Marketing API). Lớp Goi chỉ đọc. Lớp GoiLenh ở cuối tệp là nơi duy nhất đổi được tài khoản quảng cáo, chỉ gồm bật, tắt, đổi tên, đổi ngân sách ngày, nhân bản, tạo bài từ mẫu hoặc bài viết có sẵn; không có lệnh xóa.
 
 Khóa do người dùng tự dán, nằm trong bi-mat.json như khóa POS Cake, luôn gửi ở đầu thư chứ không nằm trên đường dẫn."""
 import datetime as dt
@@ -236,7 +236,10 @@ class Goi:
 # ---------- Lệnh thay đổi ----------
 COT_SUA = {'status', 'daily_budget', 'name'}
 COT_CHEP = {'deep_copy', 'status_option', 'rename_options', 'start_time', 'campaign_id', 'adset_id'}
-COT_TAO = {'adcreatives': {'name', 'object_story_id'}, 'ads': {'name', 'adset_id', 'creative', 'status'}}
+COT_TAO = {'name', 'adset_id', 'creative', 'status', 'execution_options'}
+CHI_KIEM = ['validate_only']  # Facebook kiểm như thật, có lỗi thì báo, nhưng không tạo gì
+BAI_KHAC_TRANG = {1885557, 1885029, 1487346}  # bài viết không thuộc Page của quảng cáo, hoặc khóa không thấy được bài đó
+QUYEN_TRANG = ('pages_show_list', 'pages_read_engagement', 'pages_manage_ads')
 
 
 def _duoc(duong, d):
@@ -246,8 +249,10 @@ def _duoc(duong, d):
         cho = COT_CHEP if m[2] else COT_SUA
         tt = d.get('status_option' if m[2] else 'status', 'PAUSED')
     else:
-        m = re.fullmatch(r'/act_[0-9]+/(adcreatives|ads)', duong)
-        cho, tt = COT_TAO[m[1]] if m else set(), d.get('status', 'PAUSED')
+        m = re.fullmatch(r'/act_[0-9]+/ads', duong)
+        cho, tt = COT_TAO, d.get('status', 'PAUSED')
+        if m and (set(d.get('creative') or {}) not in ({'creative_id'}, {'object_story_id'}) or d.get('execution_options', CHI_KIEM) != CHI_KIEM):
+            return False
     return bool(m) and set(d) <= cho and tt in ('ACTIVE', 'PAUSED')
 
 
@@ -266,6 +271,8 @@ def _loi_lenh(ma, than, khoa):
         return kq('Facebook chỉ cho đổi ngân sách một nhóm 4 lần mỗi giờ. Đợi một giờ rồi làm lại', loai='gioi_han')
     if phu == 4841018:
         return kq('Facebook chỉ cho sửa mỗi camp 30 giây một lần. Đợi chút rồi làm lại', tam=True, loai='cho_30')
+    if {c, phu} & BAI_KHAC_TRANG or re.search(r"owned by the Page|Page permission|access to create ads for this Page", chu, re.I):
+        return kq(f'Facebook không cho chạy quảng cáo bằng Page này. Facebook báo: {chu}', loai='quyen_trang')
     if c in QUA_NHANH or ma == 429:
         return kq('Facebook đang giới hạn số lần gọi. Đợi ít phút rồi làm lại', loai='gioi_han')
     if c in THIEU_QUYEN or ma == 403:
@@ -280,7 +287,7 @@ class GoiLenh(Goi):
         """Gửi một lệnh, không bao giờ tự gửi lại: gửi lại lệnh nhân bản là ra hai camp. Lỗi mo_ho=True thì nơi gọi phải đọc lại để biết đã chạy chưa."""
         if not _duoc(duong, d):
             raise ValueError('Lệnh Facebook ngoài danh sách cho phép')
-        than = urlencode({k: json.dumps(v) if isinstance(v, (dict, bool)) else v for k, v in d.items()}).encode()
+        than = urlencode({k: json.dumps(v) if isinstance(v, (dict, list, bool)) else v for k, v in d.items()}).encode()
         con = min(self.het - time.monotonic(), 60) if self.het else 60
         if con <= 1:
             raise LoiFacebook('Facebook trả lời quá chậm. Thử lại sau ít phút', tam=True, loai='cham')
@@ -313,3 +320,7 @@ class GoiLenh(Goi):
             if e.tam or e.loai in ('het_han', 'gioi_han'):
                 raise
             return {}
+
+    def trang(self):
+        """{ID Page: dict(ten, duoc)} những Page khóa này thấy. duoc: được giao việc tạo quảng cáo. Có khóa không thấy Page dù vẫn chạy được, nên chỉ dùng để giải thích, không dùng để chặn."""
+        return {str(x['id']): dict(ten=str(x.get('name') or x['id'])[:120], duoc='ADVERTISE' in (x.get('tasks') or [])) for x in self.het_trang('/me/accounts', fields='id,name,tasks', limit=100) if x.get('id')}
