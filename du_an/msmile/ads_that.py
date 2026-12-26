@@ -159,7 +159,8 @@ def _doc_ch():
 
 
 def _keo_fb(khoa, ch, tu, den):
-    goi, ten, hong = fb.Goi(khoa), ten_tk(ch['tk']), []
+    goi, ten, hong = fb.Goi(khoa), ten_tk(ch['tk']), {}
+    truoc, luc_tk = {h['id']: h for h in ch.get('hong', [])}, dict(ch.get('luc_tk', {}))
     CHAY.update(tong=len(ch['tk']) + 1, xong=0, viec='Đang lấy số các tài khoản')
     dung = []  # Facebook đã báo giới hạn: tài khoản chưa hỏi thì thôi, hỏi tiếp chỉ bị khóa lâu hơn
 
@@ -172,25 +173,46 @@ def _keo_fb(khoa, ch, tu, den):
             if (e.khoa and 'hết hạn' in e.msg) or (e.tam and 'giới hạn' in e.msg):
                 dung.append(e)
             raise
+
+    def nhan(t, lay):
+        """Ghi số của một tài khoản. Trả False nếu phải bỏ cả lượt vì danh sách tài khoản vừa đổi."""
+        try:
+            ds, bat = lay()
+            with pc._ghi() as db:
+                if [x['id'] for x in cau_hinh(db, 'ads_that').get('tk', [])] != [x['id'] for x in ch['tk']]:
+                    return False
+                ghi_fb(db, t['id'], ten[t['id']], tu, den, ds, bat)
+            hong.pop(t['id'], None)
+            luc_tk[t['id']] = bay_gio()
+        except fb.LoiFacebook as e:
+            if e.khoa and 'hết hạn' in e.msg:
+                raise
+            hong[t['id']] = e
+        return True
     # Nhiều luồng chỉ để chờ Facebook trả lời; ghi vào CRM vẫn lần lượt ở luồng này, mỗi tài khoản một lượt ngắn
     with ThreadPoolExecutor(CUNG_LUC) as nhom:
         viec = {nhom.submit(doc, t): t for t in ch['tk']}
         try:
             for v in as_completed(viec):
-                t = viec[v]
-                try:
-                    ds, bat = v.result()
-                    with pc._ghi() as db:
-                        if [x['id'] for x in cau_hinh(db, 'ads_that').get('tk', [])] != [x['id'] for x in ch['tk']]:
-                            return 'Đã dừng vì danh sách tài khoản vừa đổi'
-                        ghi_fb(db, t['id'], ten[t['id']], tu, den, ds, bat)
-                except fb.LoiFacebook as e:
-                    if e.khoa and 'hết hạn' in e.msg:
-                        raise
-                    hong.append(f"{ten[t['id']]}: {e.msg}")
+                if not nhan(viec[v], v.result):
+                    return 'Đã dừng vì danh sách tài khoản vừa đổi'
                 CHAY['xong'] += 1
         finally:
             nhom.shutdown(wait=False, cancel_futures=True)
+    # Facebook quá tải hay mạng chập chờn: nghỉ một nhịp rồi hỏi lại từng tài khoản một. Hai tài khoản liền vẫn hỏng thì thôi, để lượt sau
+    lien = 0
+    for t in [t for t in ch['tk'] if t['id'] in hong and hong[t['id']].loai in ('su_co', 'mang', 'cham')]:
+        if dung or lien == 2:
+            break
+        CHAY['viec'] = f"Đang thử lại {ten[t['id']]}"
+        time.sleep(5 if fb.goc().startswith('https:') else 0)
+        if not nhan(t, lambda t=t: doc(t)):
+            return 'Đã dừng vì danh sách tài khoản vừa đổi'
+        lien = lien + 1 if t['id'] in hong else 0
+    for i, e in hong.items():
+        logging.warning('Số quảng cáo: một tài khoản chưa lấy được (%s, mã %s)', e.loai, e.ma)
+    _ghi_ch(luc_tk={t['id']: luc_tk[t['id']] for t in ch['tk'] if t['id'] in luc_tk},
+            hong=[dict(id=t['id'], tk=ten[t['id']], loai=hong[t['id']].loai, ma=hong[t['id']].ma, loi=hong[t['id']].msg, lan=truoc.get(t['id'], {}).get('lan', 0) + 1) for t in ch['tk'] if t['id'] in hong])
     CHAY['viec'] = 'Đang ghép đơn với quảng cáo'
     with core.doc() as db:
         thieu = [r[0] for r in db.execute("""SELECT DISTINCT p.quang_cao FROM don_pos p LEFT JOIN fb_qc q ON q.id=p.quang_cao WHERE p.quang_cao GLOB '[0-9]*' AND length(p.quang_cao)>5
@@ -201,8 +223,8 @@ def _keo_fb(khoa, ch, tu, den):
         with pc._ghi() as db:
             ghi_id(db, kq, ten)
     if len(hong) == len(ch['tk']):
-        raise fb.LoiFacebook(hong[0])
-    return '. '.join(hong[:3])
+        raise fb.LoiFacebook(next(iter(hong.values())).msg)
+    return '. '.join(f'{ten[i]}: {e.msg}' for i, e in list(hong.items())[:3])
 
 
 def _doc_pos(goi, shop, ngay):
@@ -325,7 +347,9 @@ def xem_nguon(x):
     lan = rows(db.execute("SELECT xong,loi FROM nguon_chay WHERE nguon=? AND xong<>'' ORDER BY id DESC LIMIT 1", (pc.NGUON,)))
     d = db.execute(f"""SELECT COUNT(*) don, COALESCE(SUM(qc_id<>''),0) co, COALESCE(SUM(camp<>''),0) khop, COALESCE(MIN(ngay),'') tu FROM {DON} WHERE chot=1""").fetchone()
     return dict(nguon=_nguon(ch, pos), chay=dict(CHAY), noi=x.co(QUYEN_NOI),
-                fb=dict(khoa=khoa[-4:] if khoa and x.co(QUYEN_NOI) else '', co_khoa=bool(khoa), tk=[t['ten'] for t in ch.get('tk', [])], luc=ch.get('luc', ''), loi=ch.get('loi', ''), dau=ch.get('dau', ''), cuoi=ch.get('cuoi', '')),
+                fb=dict(khoa=khoa[-4:] if khoa and x.co(QUYEN_NOI) else '', co_khoa=bool(khoa), tk=[t['ten'] for t in ch.get('tk', [])], luc=ch.get('luc', ''), loi=ch.get('loi', ''), dau=ch.get('dau', ''), cuoi=ch.get('cuoi', ''),
+                        hong=[{**{k: h[k] for k in ('tk', 'loai', 'ma', 'loi', 'lan')}, 'luc': ch.get('luc_tk', {}).get(h['id'], '')} for h in ch.get('hong', []) if ch.get('loi')],
+                        thu_lai=(dt.datetime.fromisoformat(ch['kiem_luc']) + dt.timedelta(seconds=NHIP_LOI)).isoformat(timespec='seconds') if ch.get('loi') and ch.get('kiem_luc') and not ch.get('dung') else ''),
                 pos=dict(bat=bool(pos.get('bat')), dang=bool(pc.TRANG_THAI['dang']), luc=lan[0]['xong'] if lan else '', loi=(pos.get('dung') or (lan[0]['loi'] if lan else '')), don=d['don'], co_id=d['co'], khop=d['khop'], tu=d['tu']))
 
 
