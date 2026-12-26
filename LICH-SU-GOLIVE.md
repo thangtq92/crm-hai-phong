@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.42 (đang chạy)** | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
+| **3.43 (đang chạy)** | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
+| 3.42 | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
 | 3.41 | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
 | 3.40 | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
 | 3.39 | 27/12/2026 00:48 | Đơn xóa ở POS Cake hủy theo trong một phút, Đối chiếu POS hết báo nhầm khác số món | g9d2dadab |
@@ -70,6 +71,29 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.43, 27/12/2026 02:05
+
+**Cập nhật**
+- Tin nhắn khách: chọn câu trả lời nhanh thì ảnh của câu đó vào luôn khay ảnh trong ô soạn, bỏ được từng ảnh. Bấm Gửi thì chữ đi trước, cả cụm ảnh đi sau trong một tin.
+- Ảnh tự chọn hoặc dán vào cũng nằm ở khay, bấm Gửi mới đi (trước đây chọn xong là gửi ngay).
+- Danh sách câu trả lời nhanh ghi rõ mỗi câu có mấy ảnh.
+- Tin có nhiều ảnh xếp thành lưới, không còn xếp dọc cả trang.
+
+**Đã sửa lỗi**
+- Câu mẫu có chỗ điền tên khách: CRM điền tên khách thay vì để nguyên ký hiệu.
+- Page có trên 400 câu trả lời nhanh bị thiếu câu ở cuối danh sách.
+- Gửi hai cụm ảnh liền nhau, đọc lại bị ghi là tin tự động thay vì tên người gửi.
+- Màn Tin nhắn khách trên điện thoại bị rộng hơn màn hình một chút.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mới thử gửi với Pancake giả, chưa gửi ảnh cho khách thật.
+- Câu mẫu có video hoặc tệp: CRM báo cho nhân viên biết và chưa gửi được, phải gửi bên Pancake.
+- Sửa câu mẫu bên Pancake thì tối đa khoảng 30 phút sau CRM mới có bản mới.
+- Bản quay lại: `/root/truoc-g5ad1fa28.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.42, 27/12/2026 01:54
 
