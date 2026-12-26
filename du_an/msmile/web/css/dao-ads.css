@@ -1,0 +1,29 @@
+/* Bản đồ chiến dịch. Khung, nút, trục ngày dùng chung với Bản đồ giao hàng (loi/web/css/ban-do.css, tải khi mở màn); ở đây chỉ có phần riêng */
+.trang-dao-ads { padding-bottom: 20px; } .trang-dao-ads > .dau, .trang-dao-ads .bd-loc { margin-bottom: 12px; } .trang-dao-ads [data-noi] > .mo { margin: 0 0 10px; }
+.da-ten button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--chinh); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .da-ten button:hover { text-decoration: underline; } .da-ten small { display: block; color: var(--chu-mo); }
+
+.da-san { --lai: #7fe3b4; --lo: #ff9a88; } .da-san .bd-trai { width: 300px; }
+.da-san .bd-noi { flex-wrap: nowrap; justify-content: space-between; } .da-san .bd-noi span { white-space: nowrap; } .da-camp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px !important; }
+.da-chinh span { display: block; font-size: 13px; color: var(--s-mo); } .da-chinh b { display: block; font-weight: 300; font-size: 50px; line-height: 1.12; letter-spacing: -.02em; color: var(--lai); white-space: nowrap; } .da-san.lo .da-chinh b { color: var(--lo); }
+.da-ba { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 12px; margin-top: 10px; } .da-ba span { display: block; font-size: 12px; color: var(--s-mo); white-space: nowrap; } .da-ba b { font-size: 19px; font-weight: 500; white-space: nowrap; }
+.da-san .bd-y { margin-top: 12px; } .da-san .bd-y:empty { display: none; }
+.da-san .da-viec { gap: 2px; margin: 12px 0 0 -9px; } .da-san .da-viec button { padding: 4px 9px; white-space: nowrap; } .da-viec b { margin-left: 5px; font-weight: 600; color: var(--m); }
+.da-san .bd-ds .bd-h i { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .da-san .bd-ds .bd-h span { white-space: nowrap; color: var(--s-chu); } .da-san.mot .bd-h::after { display: none; } .da-san.mot .bd-h { padding: 5px 0; } .da-san.mot .bd-h span { overflow: hidden; text-overflow: ellipsis; }
+.da-tt { margin: 12px 0 6px; font-size: 13.5px; } .da-tt span { font-weight: 600; margin-right: 8px; padding: 2px 9px; border-radius: 99px; background: #ffffff1f; } .da-tt .tot { background: #ffc86133; color: #ffd98f; } .da-tt .dang { background: #7fe3b42e; color: #9defc8; } .da-tt .xau { background: #ff75602e; color: #ffb0a2; }
+.da-san .da-mo { margin-top: 12px; }
+
+/* Nhãn: số trên đỉnh đảo để trần, tên quần đảo ở mép dưới, chỉ thẻ đang trỏ hoặc đang chọn mới có nền */
+.da-san .da-vung { font-size: 12px; color: #a9c0ce; pointer-events: none; text-shadow: 0 0 5px #10273b, 0 0 10px #10273b; } .da-vung b { font-weight: 600; color: #dbe8ef; margin-left: 6px; }
+.da-san .bd-t.da-t { padding: 1px 8px; font-weight: 700; color: #fff; pointer-events: none; } .da-san .bd-t.da-t[data-m=lo] { color: #ffc0b4; } .da-san .bd-t.da-t[data-m=tot] { color: #ffe0a0; } .da-san .bd-t.da-t[data-m=it] { font-weight: 500; font-size: 11.5px; color: #b9c9d3; }
+.da-san .bd-t.da-t.c.c { background: #f4f1ea; color: #0e1c28; padding: 5px 11px; border-radius: 10px; z-index: 3; font-weight: 500; font-size: 12.5px; } .da-t.c span { display: block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; } .da-san .da-t.c b { margin: 0; color: #0e1c28; font-size: 14px; } .da-t.c em { font-style: normal; margin-left: 8px; color: #4a5b66; }
+.da-san .bd-kim span { font-weight: 600; } .da-san .bd-truc { cursor: pointer; } .da-san .bd-chu { right: 200px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+
+@container (min-width: 1000px) and (min-height: 560px) { .da-san .bd-chu { display: flex; } }
+@container (max-width: 1100px) { .da-san .bd-trai { width: 264px; } .da-chinh b { font-size: 40px; } .da-ba b { font-size: 16px; } }
+@container (min-width: 701px) and (max-height: 640px) { .da-chinh b { font-size: 34px; } .da-ba { margin-top: 4px; } .da-san .da-viec { margin-top: 6px; } }
+@container (max-width: 700px) {
+  .da-san .bd-trai { width: auto; } .da-chinh b { font-size: 30px; font-weight: 400; } .da-chinh span { font-size: 12px; } .da-ba { margin-top: 2px; } .da-ba span { font-size: 11.5px; } .da-ba b { font-size: 16px; } .da-san .bd-phai { top: 42px; right: 10px; }
+  .da-san .bd-y { top: calc(100cqh - 232px); padding: 6px 12px; } .da-san .da-viec { display: flex; position: absolute; left: 0; right: 0; top: calc(100cqh - 150px); margin: 0; gap: 6px; } .da-san .da-viec button { flex: 1; min-height: 36px; text-align: center; padding: 4px 2px; font-size: 12.5px; background: #1a344bd9; color: var(--s-chu); }
+  .da-san.mot .bd-ds { bottom: auto; top: calc(100cqh - 304px); } .da-san.mot .da-viec { display: flex; } .da-san.mot [data-i=giua] { display: none; } .da-san.mot .bd-phai { top: 50px; } .da-san.mot .da-phu { display: none; } .da-san.mot .da-tt { margin: 2px 0; font-size: 13px; } .da-san.mot .da-mo { margin: 4px 0 2px; padding: 5px 14px; } .da-san.mot .bd-h { padding: 2px 0; font-size: 13px; }
+}
+@media (max-width: 860px) { .trang-dao-ads { padding-top: 8px; padding-bottom: calc(10px + var(--cao-duoi)); } .trang-dao-ads > .dau { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
