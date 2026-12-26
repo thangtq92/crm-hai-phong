@@ -34,6 +34,10 @@ tt: nhap (chỉ khi đang soạn, bài sẽ không ra bản công khai)
 
 Thân bài: `##`, `###`, danh sách `-` hoặc `1.`, bảng `|`, `**đậm**`, `[chữ](ma-bai)`. Khung: `:::luong` (mỗi dòng `Tên | giải thích`), `:::vi-du`, `:::luu-y`, `:::do`, `:::quan-ly`, đóng bằng `:::`. Tên tệp là địa chỉ trang, đã công khai thì đừng đổi.
 
+## Mục lục
+
+`muc-luc.json` xếp ba tầng: nhóm lớn (Bán hàng, Giao hàng…), chương, bài. Số chương, số bài (2, 2.1) do lệnh dựng tự đánh theo thứ tự trong tệp, đừng gõ tay vào tên bài. Bài đang soạn đặt cuối chương để khi công khai không làm bài khác đổi số. Trong bài khác thì nhắc bằng tên bài, không nhắc bằng số.
+
 ## Hai bản
 
 - `bai/chung` là phần lõi, dùng cho mọi dự án, ra bản công khai.
