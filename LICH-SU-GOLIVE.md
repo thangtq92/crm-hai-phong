@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.44 (đang chạy)** | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
+| **3.45 (đang chạy)** | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
+| 3.44 | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
 | 3.43 | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
 | 3.42 | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
 | 3.41 | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
@@ -72,6 +73,34 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.45, 27/12/2026 06:27
+
+**Cập nhật**
+- Tổng quan công ty 360 độ: doanh số, tiền đã giao, đã thu, đang trên đường; mục tiêu và dự báo hết tháng; khách cũ mua lại; hoàn, hủy; chi quảng cáo; hoa hồng ước tính.
+- Cũng ở Tổng quan: ai đang online, đang nghỉ, việc được giao và doanh số từng người; so các dự án theo bán hàng, dòng tiền, khách cũ, quảng cáo; danh sách Cần chú ý; tình trạng hệ thống.
+- Nút Mục tiêu, hoa hồng ở Tổng quan: Chủ hệ thống đặt mức cho từng dự án.
+- Bảng công mới: theo ngày có dải giờ từng người, cả tháng là lịch màu, điện thoại dạng thẻ.
+- Đơn hàng: bộ lọc Khách rủi ro (hay bom, từng hoàn, hay hủy) và nút Khách bom, hoàn đếm đơn đang chờ giao. Có ở cả ba dự án.
+- Chia khách cũ, Khách hàng, Tiến trình, Hiệu quả chăm lại, Dashboard, Chấm điểm và các tab Báo cáo có giao diện mới; báo cáo thêm dòng Đọc nhanh.
+- Bản đồ giao hàng mặc định xem 90 ngày.
+- Ô số có icon và màu theo loại số, giống nhau ở mọi màn.
+
+**Đã sửa lỗi**
+- Báo cáo, tab Phân tích: khối Nên làm gì bị trống dù đã có dữ liệu.
+- Icon nền tím bị lệch, trên điện thoại bị ẩn.
+- Tab Phân tích có chỉ số trùng tên Tỷ lệ chốt nhưng tính cách khác, nay gọi là Lượt đặt thành đơn.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- POS Cake không gửi qua kết nối cảnh báo bom hàng của toàn hệ thống. Bộ lọc dựa vào lịch sử hoàn, hủy của khách trong dữ liệu của mình.
+- POS Cake không báo lúc thu tiền; bảng Doanh số cũ của Msmile không ghi đơn đã giao, hoàn. Các ô đó ghi rõ mấy dự án có số.
+- Msmile chỉ có số từ 15/11/2026 nên Tháng này chưa so được với tháng trước.
+- Phần lớn đơn Thezela chưa có người bán, nên doanh số từng người ở dự án này còn thiếu.
+- Ngưỡng Tốt, Kém ở Hiệu quả chăm lại và ngưỡng Cần chú ý ở Tổng quan do máy đặt, chưa được chốt.
+- Bản quay lại: `/root/truoc-g235eed55.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.44, 27/12/2026 06:18
 
