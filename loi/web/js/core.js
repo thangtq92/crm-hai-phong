@@ -64,10 +64,10 @@ const api = {
   async _goi(path, opt) {
     let r;
     try { r = await fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_)/.test(path) ? 90000 : 15000), ...opt }); }
-    catch (e) { throw new Error(e.name === 'TimeoutError' ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()); }
+    catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'); }
-    if (!r.ok) throw Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status });
+    if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
+    if (!r.ok) { const l = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status, duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     return d;
   },
   get(path, q = {}) {
@@ -290,7 +290,7 @@ const App = {
     const cham = setTimeout(() => { if (nut?.matches('.nut.chinh')) nut.classList.add('dang-gui'); }, 400);
     try { await fn(); if (xong) App.toast(xong); return true; }
     /* Hộp đã hiện lỗi ngay bên trong thì không báo thêm ở cuối màn hình */
-    catch (e) { if (!nut?.closest('dialog')?.querySelector('[data-loi]:not([hidden])')) App.toast(e.message, 'loi'); return false; }
+    catch (e) { window.baoLoi?.(e); if (!nut?.closest('dialog')?.querySelector('[data-loi]:not([hidden])')) App.toast(e.message, 'loi'); return false; }
     finally { clearTimeout(cham); if (nut) { nut.disabled = false; nut.classList.remove('dang-gui'); } }
   },
   /* App.modal({tieuDe, than:html``, rong:'', nut:'Lưu', luu:async(dl,dlg)=>{}, mo:(dlg)=>{}, keo:false})

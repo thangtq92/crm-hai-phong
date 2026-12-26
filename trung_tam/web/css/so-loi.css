@@ -1,0 +1,8 @@
+.sl-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sl-loc select { width: auto; }
+.sl-ten { display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sl-ten:hover b, .sl-ten:focus-visible b { color: var(--chinh); text-decoration: underline; }
+.sl-ten small { display: block; max-width: 460px; overflow: hidden; text-overflow: ellipsis; color: var(--chu-mo); }
+.sl-nho { display: block; }
+.sl-ct { display: grid; grid-template-columns: 110px 1fr; gap: 8px 14px; margin: 0 0 18px; } .sl-ct dt { color: var(--chu-mo); } .sl-ct dd { margin: 0; overflow-wrap: anywhere; }
+.sl-vet { margin: 8px 0 18px; padding: 12px; overflow-x: auto; border-radius: var(--bo); background: var(--nen); font-size: 13px; line-height: 1.6; }

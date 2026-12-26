@@ -16,6 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
+import su_co
 from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quyen, sao_luu
 from crm import nguon
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
@@ -406,6 +407,7 @@ def main():
     logging.basicConfig(level=logging.WARNING, format='%(asctime)s %(message)s', handlers=[
         logging.StreamHandler(), logging.handlers.RotatingFileHandler(
             os.path.join(os.path.dirname(core.DB_PATH), 'loi.log'), maxBytes=1_000_000, backupCount=3, encoding='utf-8')])
+    su_co.gan(os.path.dirname(core.DB_PATH))
     try:
         with LOCK:
             db = core.db()

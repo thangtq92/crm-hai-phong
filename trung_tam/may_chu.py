@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, gom, nen, tai_khoan, tep
+from . import anh, du_an, gom, nen, so_loi, tai_khoan, tep
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -379,6 +379,7 @@ def main():
     logging.basicConfig(level=logging.WARNING, format='%(asctime)s %(message)s', handlers=[
         logging.StreamHandler(), logging.handlers.RotatingFileHandler(
             os.path.join(os.path.dirname(nen.DB_PATH), 'loi.log'), maxBytes=1_000_000, backupCount=3, encoding='utf-8')])
+    so_loi.chay()
     try:
         nen.khoi_tao()
         for m in THEM:
