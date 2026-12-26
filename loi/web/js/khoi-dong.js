@@ -121,9 +121,10 @@ App.mo = async () => {
   if (khac) on(goc, 'click', '[data-chuyen]', chuyen);
   on(goc, 'click', '#gon', () => { const g = goc.classList.toggle('gon'); nho.dat('gon', g ? '1' : '0'); $$('.ben .muc').forEach(m => { m.title = g ? App.pages[m.dataset.nav].ten : ''; }); });
   on(goc, 'click', '[data-them-man]', () => {
-    const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="/img/logo.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div><div class="tam-man">${ds.filter(i => !(i === 'cai-dat' && caiOQT)).map(i => html`<a href="#${i}" ${i === App.hien ? html`aria-current="page"` : ''}>${icon(App.pages[i].icon)}${tenMenu(i)}</a>`)}${(App.mucNS?.() || []).map(m => html`<a href="${m.duong}" data-roi>${icon(m.icon)}${m.ten}</a>`)}</div>
+    const cho = nhom.map(([t, ds]) => [t, ds.filter(i => !(i === 'cai-dat' && caiOQT)).map(i => ({ ten: tenMenu(i), icon: App.pages[i].icon, duong: '#' + i }))]), cong = (App.mucNS?.() || []).map(m => ({ ...m, roi: true }));
+    const d = tamMan({ logo: '/img/logo.png', ten: TEN_DA, duoi, nhom: [...cho, ['Công của tôi', cong]].filter(n => n[1].length), cuoi: html`
       <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div><button type="button" class="nut-icon" data-tai-lai aria-label="Tải lại bản mới nhất" title="Tải lại bản mới nhất">${icon('lap')}</button><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
-    on(d, 'click', '[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); }); on(d, 'click', '.tam-man a:not([data-roi])', () => d.dong()); on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
+    on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
   });
   const oTim = $('.tim'), dongTim = App.dongTim = () => { if (!$('#tim')) return; oTim.classList.remove('mo-ra'); $('#tim').value = ''; $('#kq-tim').hidden = true; };
   on(goc, 'click', '[data-mo-tim]', () => { oTim.classList.add('mo-ra'); $('#tim').focus(); });

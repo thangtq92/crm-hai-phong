@@ -33,8 +33,9 @@ bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
-bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))
+bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
+bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
     env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)
@@ -42,7 +43,7 @@ def mo(i):
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
     chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
-for dot in (range(4), range(4, len(bo_kiem))):
+for dot in (range(4), range(4, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
     luc = time.time()
     for i in dot: mo(i)
     while any(c[3] is None for c in chay) and time.time() - luc < 300:

@@ -122,7 +122,10 @@ App.mo = async () => {
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map(i => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i]}</span>${demO(i)}</a>`)}${ds.length > 5 ? html`<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button>` : ''}</nav></div>`);
   const goc = $('.khung');
   on(goc, 'click', '[data-toi]', b => App.menu(b, [...(dienThoai() ? _cua.ds.map(d => ({ ten: 'Vào ' + d.ten, anh: d.logo, icon: 'hop', lam: () => App.roi(d.duong) })) : []), ...ngoai.slice(-1).map(m => ({ ...m, lam: () => App.roi(m.duong) })), MUC_TAI_LAI, { ten: 'Đổi avatar', icon: 'nguoi', lam: App.doiAvatar }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: App.doiMatKhau }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
-  on(goc, 'click', '[data-them-man]', () => { const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="/tt/img/logo.png" alt="Hải Phong Global"><b>${TEN_KHU}</b></div><div class="tam-man">${ds.map(i => html`<a href="#${i}" ${i === App.hien ? html`aria-current="page"` : ''}>${icon(App.pages[i].icon)}${App.pages[i].ten}</a>`)}${ngoai.map(m => html`<a href="${m.duong}" data-roi>${icon(m.icon)}${m.ten}</a>`)}</div>` }); on(d, 'click', '.tam-man a', () => d.close()); });
+  on(goc, 'click', '[data-them-man]', () => {
+    const m = i => ({ ten: App.pages[i].ten, icon: App.pages[i].icon, duong: '#' + i }), n = m => ({ ...m, roi: true });
+    tamMan({ logo: '/tt/img/logo.png', ten: TEN_KHU, duoi, nhom: [...NHOM.map(([t, c]) => [t || 'Tổng quan', c.filter(i => ds.includes(i)).map(m)]), ['Cài đặt dự án', ngoai.filter(m => m !== sangKhu).map(n)], ['', sangKhu ? [n(sangKhu)] : []]].filter(x => x[1].length) });
+  });
   on(goc, 'click', 'a[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); });
   on(goc, 'click', '#gon', () => localStorage.setItem('tt:gon', goc.classList.toggle('gon') ? '1' : '0'));
   await App._ve(); App.demViec(); App.chamNhanh();

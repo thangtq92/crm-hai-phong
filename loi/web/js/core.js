@@ -71,6 +71,22 @@ const mangYeu = () => { const c = navigator.connection; return !!c && (c.saveDat
 const nutTaiLai = () => html`<button type="button" class="nut nut-tai-lai" data-tai-lai title="Tải lại bản mới nhất" aria-label="Tải lại bản mới nhất">${icon('lap')}<span>Tải lại bản mới nhất</span></button>`;
 const MUC_TAI_LAI = { ten: 'Tải lại bản mới nhất', icon: 'lap', lam: () => App.taiLai() };
 
+/* Tấm "Thêm" trên điện thoại, dùng chung cho mọi dự án và Trung tâm. Hàng trên là màn người này hay mở mà thanh dưới chưa có, dưới là từng nhóm, mở một nhóm thì nhóm kia gập lại.
+   nhom = [[tên nhóm, [{ ten, icon, duong, roi }]]], roi: sang khu khác. duoi = các màn đã có ở thanh dưới */
+const tamMan = ({ logo, ten, nhom, duoi, cuoi = '' }) => {
+  const dem = demMan(), het = nhom.flatMap(n => n[1]), o_ = location.hash.split('?')[0] || '#' + App.hien, dang = m => m.duong === o_, o = m => html`<a href="${m.duong}" ${m.roi ? html`data-roi` : ''} ${dang(m) ? html`aria-current="page"` : ''}><i>${icon(m.icon)}</i><span>${m.ten}</span></a>`;
+  const hay = het.filter(m => dem[m.duong] > 1 && !duoi.includes(m.duong.slice(1))).sort((a, b) => dem[b.duong] - dem[a.duong]).slice(0, 4), mo = Math.max(0, nhom.findIndex(n => n[1].some(dang)));
+  const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="${logo}" alt="Hải Phong Global"><b>${ten}</b></div>
+    ${hay.length ? html`<h3 class="tam-ten">Hay dùng</h3><div class="tam-man">${hay.map(o)}</div>` : ''}
+    <div class="tam-nhom">${nhom.map(([t, ds], i) => ds.length === 1 && ds[0].roi ? html`<a class="tam-dong" href="${ds[0].duong}" data-roi><b>${ds[0].ten}</b>${icon('phai')}</a>` : html`<details name="tam-nhom" ${i === mo ? html`open` : ''}><summary><b>${t}</b><small>${ds.map(m => m.ten).join(' · ')}</small>${icon('xuong')}</summary><div class="tam-man">${ds.map(o)}</div></details>`)}</div>${cuoi}` });
+  on(d, 'click', '[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); }); on(d, 'click', 'a:not([data-roi])', () => d.dong());
+  $$('details', d).forEach(x => x.addEventListener('toggle', () => { if (x.open) $$('details[open]', d).forEach(y => { if (y !== x) y.open = false; }); })); /* máy cũ chưa hiểu details cùng tên */
+  return d;
+};
+const demMan = () => { try { return JSON.parse(nho.lay('hay-mo')) || {}; } catch { return {}; } };
+/* Mỗi lần mở một màn. Lâu dần giảm nửa để màn mới hay dùng còn lên được */
+const ghiMan = k => { const d = demMan(); d['#' + k] = (d['#' + k] || 0) + 1; if (d['#' + k] > 60) for (const i in d) d[i] = Math.floor(d[i] / 2); nho.dat('hay-mo', JSON.stringify(d)); };
+
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
 const api = {
   async _goi(path, opt) {
@@ -254,6 +270,7 @@ const App = {
   /* Vẽ một màn, không nháy: màn cũ đứng yên tới khi màn mới sẵn sàng rồi mới thay một lần. Đã xem rồi thì hiện ngay số lần trước,
      hỏi lại máy chủ ngầm, có khác mới vẽ lại và chỉ khi người dùng chưa động vào màn. */
   async veMan(k, q, { conDung, giuCuon = false }) {
+    if (k !== App.hien) ghiMan(k);
     const el = $('#trang'), y = scrollY, cuonVe = App.cuonVe || 0, dung = giuCuon ? null : new Set(), ht = document.documentElement;
     App.cuonVe = 0;
     const lam = async () => {
