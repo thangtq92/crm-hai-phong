@@ -7,6 +7,8 @@
    BD.nhiet({hang:[..], cot:[..], so:[[..]], dang, ghi?})   trả html: bảng nhiệt, đậm = nhiều
    BD.tia([..], {rong,cao})   trả html: đường nhỏ không trục cho ô số
    BD.bangSo({nhan, loat, dang, dau:'Ngày'})   trả html: "Xem bảng số" mở ra được, đặt dưới biểu đồ
+   BD.tieu('Tên khối', {phu})   trả html: tên khối kèm icon theo việc          BD.ket([{muc, chu, phu, href}])   trả html: ba câu đọc nhanh đầu báo cáo
+   BD.oVach(chữ, số, max)   trả html: ô bảng có thanh so sánh
    BD.chuGiai(loat)   trả html chú giải màu (cần khi từ 2 loạt) */
 const BD = (() => {
   const MAU = ['var(--m1)', 'var(--m2)', 'var(--m3)', 'var(--m4)', 'var(--m5)'], XAM = 'var(--m0)';
@@ -90,7 +92,7 @@ const BD = (() => {
 
   const ngang = (ds, { dang = 'so', max } = {}) => {
     const m = max ?? Math.max(0, ...ds.map(d => d.so || 0));
-    return html`<ul class="ngang">${ds.map(d => html`<li><span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.ten}</a>` : d.ten}</span><span class="thanh" aria-hidden="true"><i style="width:${phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span><b class="so">${chu(dang, d.so)}${d.phu != null && d.phu !== '' ? html`<small>${d.phu}</small>` : ''}</b></li>`)}</ul>`;
+    return html`<ul class="ngang" style="--n:${ds.length}">${ds.map(d => html`<li><span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.ten}</a>` : d.ten}</span><span class="thanh" aria-hidden="true"><i style="width:${phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span><b class="so">${chu(dang, d.so)}${d.phu != null && d.phu !== '' ? html`<small>${d.phu}</small>` : ''}</b></li>`)}</ul>`;
   };
   const ty = (ds, { dang = 'so' } = {}) => {
     const co = ds.filter(d => d.so > 0), t = co.reduce((a, d) => a + d.so, 0), m = d => mau(d, ds.indexOf(d));
@@ -110,5 +112,35 @@ const BD = (() => {
   };
   const bangSo = ({ nhan, loat, dang = 'so', dau = '' }) => html`<details class="bang-so"><summary>Xem bảng số</summary><div class="bang" style="max-height:280px;overflow:auto"><table><thead><tr><th>${dau}</th>${loat.map(l => html`<th class="phai-chu">${l.ten}</th>`)}</tr></thead>
     <tbody>${nhan.map((t, i) => html`<tr><td>${t}</td>${loat.map(l => html`<td class="phai-chu so">${chu(dang, l.so[i])}</td>`)}</tr>`)}</tbody></table></div></details>`;
-  return { MAU, XAM, phan, vach, truc, tienGon, chu, chuGiai, cot, duong, ngang, ty, nhiet, tia, bangSo };
+  /* ---------- Mảnh dùng chung cho mọi báo cáo ---------- */
+  /* Khối nói về việc gì thì icon và nền theo việc đó, cùng bảng màu với ô số (LOAI_SO trong core.js). Xét từ trên xuống */
+  const LOAI_KHOI = [[/phễu|từ khách mới/, 'loc', 'xanh'], [/sự cố|cần xử lý|để ý|lệch/, 'canh', 'do'], [/hủy|hoàn/, 'lui', 'do'], [/mua lại|quay lại|mua gì tiếp/, 'hai_chieu', 'ngoc'], [/lý do|chần chừ|hay nhắc|ghi chú/, 'chat', 'vang'],
+    [/chưa thu/, 'lich', 'vang'], [/nguồn|từ đâu|quảng cáo|chiến dịch/, 'loa', 'tim'], [/doanh thu|doanh số|tiền|giảm giá/, 'tien', 'la'], [/giờ|thứ nào|nhanh hay chậm|lịch/, 'lich', 'vang'], [/vận chuyển|đơn lớn/, 'xe', 'xanh'],
+    [/món|sản phẩm|bán ra|màu|size|mua bộ/, 'hop', 'vang'], [/xếp hạng|tỷ lệ|điểm|trung bình đội/, 'diem', 'tim'], [/gọi|liên hệ|nên chăm|hẹn|sau bán/, 'goi', 'ngoc'], [/nên làm|cần biết/, 'viec', 'xanh'], [/cửa hàng|hai bên|pos/, 'hai_ben', 'xanh'], [/khách|nhân viên|người|đội/, 'khach', 'xanh']];
+  /* Tên khối kèm icon. ten = chữ để đọc; than = html thay chữ (vd: có đường dẫn); phu = chữ nhỏ đi kèm */
+  const tieu = (ten, { phu = '', than, icon: i, mau: m, giai = '' } = {}) => {
+    const [, i0, m0] = LOAI_KHOI.find(([re]) => re.test(String(ten).toLowerCase())) || [0, 'bieudo', 'xanh'];
+    return html`<h2 class="h-khoi" title="${giai}"><i class="o-icon ${m || m0}" aria-hidden="true">${icon(i || i0)}</i><span>${than ?? ten}${phu ? html` <small>${phu}</small>` : ''}</span></h2>`;
+  };
+  /* Đọc nhanh: tối đa ba câu kết luận đặt đầu báo cáo, câu xấu và việc phải làm đứng trước. ds = [{muc: 'tot'|'xau'|'y'|'tin', chu, phu, href, nut}], bỏ qua mục rỗng.
+     nut = thuộc tính data cho nút, vd {ds: 'nguon', khoa: 'Zalo'}; không có href, nut thì chỉ để đọc */
+  const KET = { xau: ['canh', 'do', 'Cần xem'], y: ['viec', 'vang', 'Nên làm'], tot: ['xong', 'la', 'Tốt'], tin: ['bieudo', 'xanh', 'Đáng chú ý'] };
+  const ket = ds => {
+    const co = ds.filter(Boolean).sort((a, b) => Object.keys(KET).indexOf(a.muc) - Object.keys(KET).indexOf(b.muc)).slice(0, 3); if (!co.length) return '';
+    return html`<section class="ket n${co.length}" aria-label="Đọc nhanh">${co.map(k => {
+      const [i, m, ten] = KET[k.muc], bam = k.href || k.nut, than = html`<i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i><span><em>${ten}</em><b>${k.chu}</b>${k.phu ? html`<small>${k.phu}</small>` : ''}</span>${bam ? icon('phai') : ''}`;
+      return k.href ? html`<a href="${k.href}">${than}</a>` : k.nut ? html`<button type="button" ${Object.entries(k.nut).map(([t, v]) => html` data-${t}="${v}"`)}>${than}</button>` : html`<div>${than}</div>`;
+    })}</section>`;
+  };
+  /* Tăng giảm viết thành chữ để ghép vào câu: "tăng 26%". Kỳ trước bằng 0 thì trả rỗng */
+  const tangGiam = (nay, truoc) => { if (!truoc) return ''; const d = Math.round((nay - truoc) / truoc * 100); return d ? `${d > 0 ? 'tăng' : 'giảm'} ${fmt.so(Math.abs(d))}%` : 'không đổi'; };
+  /* Doanh thu đổi vì số đơn hay vì giá trị mỗi đơn. a, b = {doanh_thu, so_don}. Dưới 5 đơn thì không kết luận */
+  const viSao = (a, b, href = '', ten = 'Doanh thu') => {
+    if (!(a.so_don >= 5 && b.so_don >= 5 && a.doanh_thu && b.doanh_thu)) return null;
+    const t = tangGiam(a.doanh_thu, b.doanh_thu), len = a.doanh_thu >= b.doanh_thu;
+    return { muc: t === 'không đổi' ? 'tin' : len ? 'tot' : 'xau', chu: `${ten} ${t}`, phu: `Số đơn ${tangGiam(a.so_don, b.so_don)}, tiền mỗi đơn ${tangGiam(a.doanh_thu / a.so_don, b.doanh_thu / b.so_don)}`, href };
+  };
+  /* Số trong ô bảng kèm thanh nhỏ bên dưới để so các dòng bằng mắt */
+  const oVach = (chu_, a, max, giai = '') => html`<span class="o-vach" title="${giai}">${chu_}<i aria-hidden="true"><i style="width:${phan(a, max).toFixed(1)}%"></i></i></span>`;
+  return { tieu, ket, tangGiam, viSao, oVach, MAU, XAM, phan, vach, truc, tienGon, chu, chuGiai, cot, duong, ngang, ty, nhiet, tia, bangSo };
 })();

@@ -11,7 +11,7 @@
   /* Thanh ngang, bấm vào ra đúng những khách đứng sau con số. d = {ten, so, phu?, mo?, khoa?, mau?} */
   const thanh = (ds, { loai = '', dang = 'so', max } = {}) => {
     const m = max ?? Math.max(0, ...ds.map(d => d.so));
-    return html`<ul class="ngang bc-khach-hang-ngang">${ds.map(d => {
+    return html`<ul class="ngang bc-khach-hang-ngang ${ds.some(d => d.mo) ? 'hai-dong' : ''}" style="--n:${ds.length}">${ds.map(d => {
       const mo = loai && App.co('khach') && (d.dem ?? d.so) > 0;
       return html`<li class="${d.nhat ? 'nhat' : ''}"><span class="ten">${mo ? html`<button type="button" data-ds="${loai}" data-khoa="${d.khoa ?? d.ten}" data-ten="${d.ten}" title="Xem danh sách: ${d.ten}">${d.ten}</button>` : html`<span class="cat" title="${d.ten}">${d.ten}</span>`}${d.mo ? html`<small>${d.mo}</small>` : ''}</span>
         <span class="thanh" aria-hidden="true"><i style="width:${BD.phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span>
@@ -36,7 +36,7 @@
   const khoiTab = (host, ten, ds) => {
     let chonO = ds[0][0];
     const lai = () => {
-      ve(host, html`<div class="khoi-dau"><h2>${ten}</h2><div class="tab bc-khach-hang-tab" role="group" aria-label="${ten}">${ds.map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${String(k === chonO)}">${t}</button>`)}</div></div><div data-noi-dung></div>`);
+      ve(host, html`<div class="khoi-dau">${BD.tieu(ten)}<div class="tab bc-khach-hang-tab" role="group" aria-label="${ten}">${ds.map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${String(k === chonO)}">${t}</button>`)}</div></div><div data-noi-dung></div>`);
       const nd = $('[data-noi-dung]', host), kq = ds.find(d => d[0] === chonO)[2]();
       if (typeof kq === 'function') kq(nd); else ve(nd, kq);
     };
@@ -108,6 +108,12 @@
       /* Bỏ tháng và cột chưa có khách nào đủ ngày */
       const hang = d.quay_lai.hang.filter(h => h.o[0][0]), Q = { hang, moc: d.quay_lai.moc.filter((_, j) => hang.some(h => h.o[j][0])) };
 
+      /* Đọc nhanh: nhóm khách nên gọi trước là nhóm nhiều người nhất trong các nhóm sắp rơi. Tên nhóm do máy chủ đặt, tìm theo tên */
+      const nhac = d.nhom.find(n => /nhắc/i.test(n.ten) && n.so), nguon1 = [...d.chia.nguon].sort((a, b) => b.so - a.so)[0], lau1 = [...d.lau].sort((a, b) => b.so - a.so)[0];
+      const ket = BD.ket([cu.moi >= 5 && nay.moi >= 5 ? { muc: nay.moi >= cu.moi ? 'tot' : 'xau', chu: `Khách mới ${BD.tangGiam(nay.moi, cu.moi)}`, phu: nguon1 && !it(nay.moi) ? `Nhiều nhất từ ${nguon1.ten}, ${fmt.pt(nguon1.so, nay.moi)}` : `Kỳ trước ${fmt.so(cu.moi)} khách` } : null,
+        nhac ? { muc: 'y', chu: `${fmt.so(nhac.so)} khách nên nhắc mua lại`, phu: nhac.mo, nut: moTatCa ? { ds: 'nhom', khoa: nhac.khoa ?? nhac.ten, ten: nhac.ten } : null } : null,
+        nay.lau ? { muc: 'y', chu: `${fmt.so(nay.lau)} khách lâu chưa ai liên hệ`, phu: `Nhiều nhất: ${lau1.ten}, ${fmt.so(lau1.so)} khách`, nut: moTatCa ? { ds: 'lau', khoa: lau1.khoa ?? lau1.ten, ten: lau1.ten } : null } : null]);
+      st.soVoi(d.truoc);
       ve(than, html`${nay.moi || nay.mua_lai ? '' : st.rong('khách mới')}
         <div class="dai-so bc-khach-hang-so">
           ${oSo({ ten: 'Khách mới', so: fmt.so(nay.moi), doi: doiKy(nay.moi, cu.moi), phu: `kỳ trước ${fmt.so(cu.moi)}`, chinh: true })}
@@ -116,20 +122,20 @@
           ${oSo({ ten: 'Giá trị vòng đời', so: nay.da_mua ? BD.tienGon(nay.vong_doi) : '–', doi: it(nay.da_mua) || it(cu.da_mua) ? '' : doiKy(nay.vong_doi, cu.vong_doi), phu: `${fmt.so(nay.da_mua)} khách đã mua`, giai: `Trung bình mỗi khách đã nhận hàng chi tổng cộng ${fmt.tien(nay.vong_doi)}, tính tới ${fmt.ngay(d.den)}` })}
           ${oSo({ ten: 'Lâu chưa liên hệ', so: fmt.so(nay.lau), phu: 'từ 30 ngày, tới hôm nay', giai: 'Khách còn chăm được mà 30 ngày qua không ai gọi hay nhắn' })}
         </div>
-        <div class="o-luoi bc-khach-hang">
-          <section class="khoi r8"><div class="khoi-dau"><h2>Khách mới ${tg.dau.length > 1 ? CHIA_KY[tg.kieu] : 'trong ngày'}</h2>${loat.length > 1 && tg.dau.length > 1 ? BD.chuGiai(loat) : ''}</div>
+        ${ket}<div class="o-luoi bc-khach-hang">
+          <section class="khoi r8"><div class="khoi-dau">${BD.tieu(`Khách mới ${tg.dau.length > 1 ? CHIA_KY[tg.kieu] : 'trong ngày'}`)}${loat.length > 1 && tg.dau.length > 1 ? BD.chuGiai(loat) : ''}</div>
             ${!nay.moi ? rong('Chưa có khách mới trong kỳ này') : tg.dau.length > 1 ? html`<div data-bieu-do></div>${BD.bangSo({ nhan, loat, dau: tg.kieu === 'tuan' ? 'Tuần từ' : tg.kieu === 'thang' ? 'Tháng' : 'Ngày' })}` : ty(loat.map(l => ({ ten: l.ten, so: l.so[0], mau: l.mau })))}</section>
-          <section class="khoi r4"><h2>Nguồn khách</h2><div data-nguon></div></section>
-          <section class="khoi r6"><h2>Nhóm khách đã mua</h2>${nay.da_mua ? thanh(d.nhom.map(n => ({ ...n, phu: n.tien ? BD.tienGon(n.tien) : '' })), { loai: 'nhom' }) : rong('Chưa có khách nào nhận hàng')}</section>
-          <section class="khoi r6"><div class="khoi-dau"><h2>Mua lại sau lần đầu</h2><small>Theo tháng mua đầu, cộng dồn</small></div>${Q.hang.length ? html`${nhiet({
+          <section class="khoi r4">${BD.tieu('Nguồn khách')}<div data-nguon></div></section>
+          <section class="khoi r6">${BD.tieu('Nhóm khách đã mua')}${nay.da_mua ? thanh(d.nhom.map(n => ({ ...n, phu: n.tien ? BD.tienGon(n.tien) : '' })), { loai: 'nhom' }) : rong('Chưa có khách nào nhận hàng')}</section>
+          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Mua lại sau lần đầu')}<small>Theo tháng mua đầu, cộng dồn</small></div>${Q.hang.length ? html`${nhiet({
             tu0: true, hang: Q.hang.map(h => html`${h.thang.slice(5)}/${h.thang.slice(2, 4)}<small>${fmt.so(h.so)} khách</small>`), cot: Q.moc.map(n => n + ' ngày'),
             o: Q.hang.map(h => h.o.slice(0, Q.moc.length).map(([n, l], j) => n ? { v: it(n) ? null : l / n * 100, chu: it(n) ? `${l}/${n}` : fmt.pt(l, n), ghi: `Mua đầu tháng ${h.thang.slice(5)}: ${l} trong ${n} khách đã mua lại trong ${Q.moc[j]} ngày${it(n) ? ', ' + IT : ''}` } : null)),
           })}<p class="mo bc-khach-hang-con">Ô xám dạng 1/12 là ít dữ liệu, ô trống là chưa đủ ngày</p>` : rong('Chưa có khách nào mua đủ 30 ngày')}</section>
-          <section class="khoi r6"><h2>Số lần mua</h2>${nay.da_mua ? thanh(d.so_lan.map(n => ({ ...n, mo: n.so ? `Trung bình ${BD.tienGon(Math.round(n.tien / n.so))} mỗi khách` : '', phu: it(nay.da_mua) ? '' : fmt.pt(n.so, nay.da_mua) })), { loai: 'so_lan' }) : rong('Chưa có khách nào nhận hàng')}</section>
-          <section class="khoi r6"><div class="khoi-dau"><h2>Lâu chưa liên hệ</h2><small>Tới hôm nay</small></div>${nay.lau ? thanh(d.lau, { loai: 'lau' }) : rong('Không có khách nào bị bỏ quên')}</section>
+          <section class="khoi r6">${BD.tieu('Số lần mua')}${nay.da_mua ? thanh(d.so_lan.map(n => ({ ...n, mo: n.so ? `Trung bình ${BD.tienGon(Math.round(n.tien / n.so))} mỗi khách` : '', phu: it(nay.da_mua) ? '' : fmt.pt(n.so, nay.da_mua) })), { loai: 'so_lan' }) : rong('Chưa có khách nào nhận hàng')}</section>
+          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Lâu chưa liên hệ')}<small>Tới hôm nay</small></div>${nay.lau ? thanh(d.lau, { loai: 'lau' }) : rong('Không có khách nào bị bỏ quên')}</section>
           <section class="khoi r6" data-chan-dung></section>
-          <section class="khoi r6"><h2>Lý do chưa mua</h2>${d.chia.ly_do.length ? html`<div data-ly-do></div>` : rong('Chưa ghi lý do nào trong kỳ này')}</section>
-          <section class="khoi"><div class="khoi-dau"><h2>Trạng thái hiện tại</h2><small>${fmt.so(ttTong.reduce((t, x) => t + x.so, 0))} khách</small></div>
+          <section class="khoi r6">${BD.tieu('Lý do chưa mua')}${d.chia.ly_do.length ? html`<div data-ly-do></div>` : rong('Chưa ghi lý do nào trong kỳ này')}</section>
+          <section class="khoi"><div class="khoi-dau">${BD.tieu('Trạng thái hiện tại')}<small>${fmt.so(ttTong.reduce((t, x) => t + x.so, 0))} khách</small></div>
             <div class="ty" aria-hidden="true">${ttTong.filter(g => g.so).map(g => html`<i style="flex:${g.so};background:${g.mau}"></i>`)}</div>
             <div class="bc-khach-hang-tt-nhom">${d.trang_thai.map((g, i) => g.ds.length ? html`<div><h3><i class="mau" style="background:${ttTong[i].mau}"></i>${g.ten}<b class="so">${fmt.so(ttTong[i].so)}</b></h3>${g.ds.length > 1 || g.ds[0][0] !== g.ten ? g.ds.map(oTT) : ''}</div>` : '')}</div></section>
         </div>`);

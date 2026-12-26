@@ -45,7 +45,7 @@
   };
 
   /* Đầu khối: tên và mũi tên sang màn chi tiết */
-  const dau = (ten, href, toi, ghi = '') => html`<div class="khoi-dau"><h2>${ten}</h2>${ghi ? html`<small class="db-ghi">${ghi}</small>` : ''}${href ? html`<a class="nut-icon db-den" href="${href}" title="Xem báo cáo ${toi}" aria-label="Xem báo cáo ${toi}">${icon('phai')}</a>` : ''}</div>`;
+  const dau = (ten, href, toi, ghi = '') => html`<div class="khoi-dau">${BD.tieu(ten)}${ghi ? html`<small class="db-ghi">${ghi}</small>` : ''}${href ? html`<a class="nut-icon db-den" href="${href}" title="Xem báo cáo ${toi}" aria-label="Xem báo cáo ${toi}">${icon('phai')}</a>` : ''}</div>`;
 
   const canXuLy = (c, k) => {
     const muc = [
@@ -54,10 +54,10 @@
       [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), ''],
       ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), '']),
     ].filter(m => m[0]);
-    return html`<section class="khoi db-viec"><div class="khoi-dau"><h2 title="Tính đến lúc này, không theo kỳ đang chọn">Cần xử lý ngay</h2><small class="db-ghi">tính tới lúc này</small></div>${muc.length ? html`<ul class="db-can">${muc.map(([n, ten, den, mau, tien]) => {
+    return html`<section class="khoi db-viec"><div class="khoi-dau">${BD.tieu('Cần xử lý ngay', { giai: 'Tính đến lúc này, không theo kỳ đang chọn' })}<small class="db-ghi">tính tới lúc này</small></div>${muc.length ? html`<ul class="db-can" style="--n:${muc.length}">${muc.map(([n, ten, den, mau, tien]) => {
       const trong_ = html`<b class="so ${mau}">${fmt.so(n)}</b><span>${ten}</span>${tien ? html`<small class="so mo">${tien}</small>` : ''}`;
       return html`<li>${den ? html`<a href="${den}">${trong_}${icon('phai')}</a>` : html`<div>${trong_}</div>`}</li>`;
-    })}</ul>` : html`<p class="db-on">${icon('xong')}Không có việc nào tồn đọng</p>`}</section>`;
+    })}</ul>` : html`<p class="db-on"><i class="o-icon la">${icon('xong')}</i>Không có việc nào tồn đọng</p>`}</section>`;
   };
 
   /* Bảng xếp hạng gọn dùng cho nhân viên và nguồn khách: tên kèm thanh nhỏ, doanh thu, hai cột số */
@@ -115,7 +115,7 @@
   /* Vai trò không có khách, đơn, việc riêng (vd: Marketing): dẫn thẳng tới các màn được mở */
   const veLoi = than => {
     $('.thanh-ky', than.parentNode)?.remove(); $('.db-nhac', than.parentNode)?.remove();
-    ve(than, html`<section class="khoi"><div class="khoi-dau"><h2>Màn hình của bạn</h2></div><ul class="db-can">${Object.entries(App.pages).filter(([id, p]) => id !== 'dashboard' && p.ten && App.duocVao(id)).map(([id, p]) => html`<li><a href="#${id}">${icon(p.icon)}<span>${p.ten}</span>${icon('phai')}</a></li>`)}</ul></section>`);
+    ve(than, html`<section class="khoi"><div class="khoi-dau">${BD.tieu('Màn hình của bạn')}</div><ul class="db-can">${Object.entries(App.pages).filter(([id, p]) => id !== 'dashboard' && p.ten && App.duocVao(id)).map(([id, p]) => html`<li><a href="#${id}">${icon(p.icon)}<span>${p.ten}</span>${icon('phai')}</a></li>`)}</ul></section>`);
   };
 
   App.page('dashboard', {
@@ -135,7 +135,7 @@
         const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI) : ham(nay[truong], tk);
         ve(than, html`${rong ? html`<div class="nhac db-nhac db-rong">${icon('lich')}<span>${ten} chưa có đơn hay khách mới.${nen && coSo(nen.tong) ? ` Các khối bên dưới là số ${GHI}.` : ''}</span>${k === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`}</div>` : ''}
           ${co('don') || co('khach') ? oChinh(dl, [ten, cu], tk) : ''}
-          <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau"><h2>Doanh thu</h2>${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b>${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
+          <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b>${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
             ${coTien ? html`<div class="db-do"></div><div class="db-so-ngay"></div>` : trong(`${ten} chưa có doanh thu`)}</section>` : ''}
             ${co('viec') || co('don') ? canXuLy(can, tk) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>`);
         if (coTien && co('don')) veBieuDo($('.db-dt', than), dl, kieuNay());
