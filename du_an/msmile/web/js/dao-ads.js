@@ -18,7 +18,7 @@
   const them = o => Object.assign(o, { roas: roas(o), hh: hoaHong(o), muc: muc(o) });
   /* it: chưa đủ chi để kết luận. phi: chi đủ mà chưa ra đơn. yeu, dat, tot: theo ngưỡng chung của đội */
   const muc = o => { const g = D.nguong, r = roas(o); return o.chi < g.chi ? 'it' : !o.don ? 'phi' : r >= g.tot ? 'tot' : r >= g.toi_thieu ? 'dat' : 'yeu'; };
-  const doc = d => { D = d; D.ds = d.camp.map((c, i) => them({ ...c, i, ngay: { chi: c.chi, dt: c.dt, don: c.don }, chi: tong(c.chi), dt: tong(c.dt), don: tong(c.don) })); };
+  const doc = d => { D = MS.nhoAnh(d); D.ds = d.camp.map((c, i) => them({ ...c, i, ngay: { chi: c.chi, dt: c.dt, don: c.don }, chi: tong(c.chi), dt: tong(c.dt), don: tong(c.don) })); };
   const gop = k => { const m = new Map(); for (const c of D.ds) { const t = c[k] || 'Chưa rõ'; if (!m.has(t)) m.set(t, { ten: t, chi: 0, dt: 0, don: 0, tin_nhan: 0, camp: 0, bat: 0 }); const o = m.get(t); for (const x of ['chi', 'dt', 'don', 'tin_nhan']) o[x] += c[x] || 0; o.camp++; o.bat += c.bat ? 1 : 0; } return [...m.values()].map(them); };
   /* ROAS của 3 ngày cuối, để biết camp đang lên hay xuống. Khoảng ngắn quá thì không so */
   const baNgay = c => { if (D.ngay.length < 5 || !c.ngay || c.tuoi <= 3) return null; const [chi, dt] = ['chi', 'dt'].map(k => tong(c.ngay[k].slice(-3))); return chi ? dt / chi : null; };
@@ -62,9 +62,9 @@
     const ds = xep(laCamp ? goc.filter(c => !S.viec || c.muc === S.viec) : goc), h = document.createElement('div'); h.className = 'bang the ta-bang'; $('[data-ds]', el).replaceChildren(h); doi = null;
     if (!ds.length) return ve(h, laCamp && S.tt === 'bat' && !D.ds.some(c => c.bat) ? trong('Không có camp nào đang bật', 'Chọn Đã tắt hoặc Tất cả để xem camp đã chạy trong khoảng này.') : !D.ds.length ? trong('Chưa có số cho khoảng ngày này', `Số mới đủ tới ${fmt.ngay(D.ngay_du)}.`) : trong('Không có dòng nào khớp', 'Đổi điều kiện lọc hoặc chọn khoảng ngày khác.'));
     doi = App.chiaTrang(h, ds, tr => { let cu = ''; return html`<table>${dauBang(XEM.find(x => x[0] === S.xem)[1])}<tbody>${tr.map(c => {
-      if (!laCamp) return html`<tr data-nhom="${c.ten}"><td class="dau-the"><button type="button" class="ta-ten">${S.xem === 'ma' && c.ten !== 'Chưa rõ' ? anhSP(c.ten, 'be') : ''}<span><b>${goi(S.xem, c.ten)}</b><small>${so(c.camp)} camp, ${so(c.bat)} đang bật</small></span></button></td><td class="ta-viec" data-nhan="Kết quả">${nhan(c)}<small>${viSao(c)}</small></td><td data-nhan="ROAS">${thanh(c)}</td>${tien(c)}</tr>`;
+      if (!laCamp) return html`<tr data-nhom="${c.ten}"><td class="dau-the"><button type="button" class="ta-ten">${S.xem === 'ma' && c.ten !== 'Chưa rõ' ? MS.anh(c.ten, 'be') : ''}<span><b>${goi(S.xem, c.ten)}</b><small>${so(c.camp)} camp, ${so(c.bat)} đang bật</small></span></button></td><td class="ta-viec" data-nhan="Kết quả">${nhan(c)}<small>${viSao(c)}</small></td><td data-nhan="ROAS">${thanh(c)}</td>${tien(c)}</tr>`;
       const dau = S.xep === 'viec' && !S.viec && cu !== c.muc; cu = c.muc;
-      return html`${dau ? html`<tr class="ta-muc ${MUC[c.muc][1]}"><td colspan="7">${MUC[c.muc][0]}</td></tr>` : ''}<tr data-camp="${c.i}"><td class="dau-the"><button type="button" class="ta-ten" title="${c.ten}">${c.ma ? anhSP(c.ma, 'be') : ''}<span><b>${c.ten}</b><small>${phu(c)}</small></span></button></td>
+      return html`${dau ? html`<tr class="ta-muc ${MUC[c.muc][1]}"><td colspan="7">${MUC[c.muc][0]}</td></tr>` : ''}<tr data-camp="${c.i}"><td class="dau-the"><button type="button" class="ta-ten" title="${c.ten}">${c.ma ? MS.anh(c.ma, 'be') : ''}<span><b>${c.ten}</b><small>${phu(c)}</small></span></button></td>
         <td class="ta-viec" data-nhan="Kết quả">${nhan(c)}<small>${viSao(c)}</small>${khuyen(c)}</td><td data-nhan="ROAS">${thanh(c)}${xu(c)}</td>${tien(c, c.bat && c.ngan_sach ? html`<small class="mo">Đặt ${fmt.tien(c.ngan_sach)}/ngày</small>` : '')}</tr>`; })}</tbody></table>`; });
   }
 

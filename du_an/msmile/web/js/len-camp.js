@@ -21,16 +21,17 @@ Object.assign(_i, {
   const soTien = s => Number(String(s).replace(/\D/g, '') || 0);
   const mauHoan = (v, nho) => v == null ? '' : v >= 15 && !nho ? 'qd-do' : v >= 10 ? 'qd-vang' : '';
   const lenh = r => r.hanh_dong === 'tat' ? 'Tắt camp' : r.hanh_dong === 'giam' ? `Giảm ${-r.pt}%` : r.hanh_dong === 'tang' ? `Tăng ${r.pt}%` : r.nhom === 'canh' ? r.hoan >= 15 && !r.mau_nho ? 'Không tăng' : 'Theo dõi sát' : r.hanh_dong === 'giu' ? 'Giữ nguyên' : 'Chờ thêm số';
+  const MOC = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['ba', '3 ngày'], ['bay', '7 ngày']];
   const phaiLam = r => ['cat', 'tang'].includes(r.nhom);
 
   App.quyetDinh = async (el, q, { moCamp }) => {
     const mai = congNgay(homNay(), 1), ngay = /^\d{4}-\d\d-\d\d$/.test(q.ngay || '') ? q.ngay : mai, laMai = ngay === mai, ngayChu = laMai ? 'ngày mai' : fmt.ngayNgan(ngay);
-    const lay = () => api.get('/api/camp/quyet_dinh', { ngay });
+    const lay = async () => MS.nhoAnh(await api.get('/api/camp/quyet_dinh', { ngay }));
     let d = await lay(), het = false;
     if (!d.co_du_lieu) return ve(el, App.ads.chuaCo);
     const ds = () => d.ds || [], chay = k => d.chay.filter(r => r.nhom === k), choDuyet = () => ds().filter(r => r.tt === 'de_xuat' && !r.du_phong), vuot = () => d.vuot_tran && ds().length > 0;
 
-    ve(el, html`<div data-v="nhac"></div><div class="qd-o" data-v="o"></div><section class="khoi qd-tien" data-v="tien"></section>
+    ve(el, html`<div data-v="nhac"></div><section class="qd-tq" data-v="tq" aria-label="Số tổng quan"></section><div class="qd-o" data-v="o"></div><section class="khoi qd-tien" data-v="tien"></section>
       <section class="qd-khoi" id="qd-chay"><div class="qd-dau"><h2>Camp đang chạy</h2><span class="mo" data-v="tien-do"></span><button type="button" class="nut" data-het></button></div><p class="mo qd-ghi">Bốn cột ngày ghi ROAS: <b class="qd-tot">xanh là có lãi</b>, <b class="qd-do">đỏ là dưới hòa vốn</b>. Lời khuyên dựa trên cột 3 ngày, các cột khác để theo dõi.</p><div data-v="chay"></div></section>
       <section class="qd-khoi" id="qd-moi"><div class="qd-dau"><h2>Lên mới cho ${ngayChu}</h2><input type="date" name="ngay" value="${ngay}" aria-label="Ngày lên camp"><div class="nhom-nut" data-v="nut"></div></div><p class="mo qd-ghi" data-v="ghi"></p><div data-v="moi"></div></section>
       <div data-v="them"></div><div data-v="goi-y"></div>`);
@@ -41,6 +42,19 @@ Object.assign(_i, {
       const t = [d.tre > 0 && html`Số mới đủ tới ${fmt.ngay(d.ngay_du)}, thiếu ${d.tre} ngày gần nhất. Nên cập nhật số trước khi tăng, tắt. ${App.co('ms_nap') ? MS.nutNap('Cập nhật số', '') : ''}`,
         d.lap_cu && 'Đã có số mới hơn lúc lập phần lên mới. Bấm "Lập lại" để đề xuất theo số mới.', ].filter(Boolean);
       ve(vung('nhac'), t.length ? html`<div class="nhac vang qd-nhac">${icon('canh')}<div>${t.map(x => html`<p>${x}</p>`)}</div></div>` : '');
+    };
+    /* Số tổng quan: lấy riêng để không giữ chân phần dưới, nhớ từng mốc đã xem. Cùng cách tính với Phân tích Ads */
+    const tqNho = {}, sao = v => v == null ? '–' : fmt.tien(v); let tqKy = MOC.find(([k]) => d.moc[k].co)?.[0] || 'nay';
+    const veTq = async () => {
+      const k = tqKy, vao = x => {
+        const m = d.moc[k], CHO = 'Chờ nạp đơn', cho = x?.co && !x.co_don, t = cho ? { chi: x.tong.chi } : x?.tong, the = [['qd_tien', 'xanh', 'Tổng doanh thu', cho ? null : x?.dt_tong, cho ? CHO : t && `${so(x.don_tong)} đơn, từ ads ${so(t.don)}`, 'Đơn đã chốt, cả khách cũ và Zalo'], ['loa', 'cam', 'Chi phí ads', t?.chi, cho ? CHO : t && (t.chi_don ? `${sao(t.chi_don)} mỗi đơn` : 'Chưa có đơn'), 'Quảng cáo tin nhắn, chưa gồm Shopee'],
+          ['qd_tang', t?.roas == null ? 'xam' : t.roas < x.hoa_von ? 'do' : t.danh_gia === 'tot' ? 'la' : 'xanh', 'ROAS thật', t && rs(t.roas), cho ? CHO : t && `Hòa vốn ${rs(x.hoa_von)}, tỷ lệ ads ${pt(t.ty_le == null ? null : t.ty_le * 100)}`, 'Doanh thu đơn có gắn quảng cáo chia chi phí ads'],
+          ['qd_moi', t?.hoa_hong < 0 ? 'do' : 'la', 'Hoa hồng thực', t?.hoa_hong, cho ? CHO : t && (t.hoa_hong < 0 ? 'Đang âm' : 'Theo cách tính của Sheet'), 'Doanh số ÷ 1,01 × 82% × (42% − tỷ lệ ads)'], ['canh', !cho && x?.lang_phi?.chi ? 'do' : 'xam', 'Tiền lãng phí', cho ? null : x?.lang_phi?.chi, cho ? CHO : x?.lang_phi && `${so(x.lang_phi.camp)} camp không ra đơn, ${pt((x.lang_phi.pt || 0) * 100)} chi phí`, 'Chi phí của camp không có đơn nào trong khoảng này']];
+        ve(vung('tq'), html`<div class="qd-tq-dau"><h2>Tổng quan</h2><div class="tab" role="group" aria-label="Khoảng ngày">${MOC.map(([i, c]) => html`<button type="button" data-tq="${i}" aria-pressed="${String(i === k)}">${c}</button>`)}</div><span class="mo">${ky.chu(m.tu, m.den)}${k === 'nay' && x?.co ? ', đơn còn về thêm' : ''}</span></div>
+          ${x && !x.co ? html`<p class="nhac">${icon('dong_ho')}<span>Chưa có số ${MOC.find(y => y[0] === k)[1].toLowerCase()}. ${App.co('ms_nap') ? MS.nutNap('Cập nhật số', '') : ''}</span></p>` : html`<div class="qd-tq-o ${x ? '' : 'cho'}">${the.map(([i, mau, ten, v, phu, giai]) => html`<div class="${mau}" title="${giai}"><span>${icon(i)}${ten}</span><b class="so">${typeof v === 'number' ? fmt.tien(v) : v || '–'}</b><small>${phu || (x ? '' : 'Đang tính…')}</small></div>`)}</div>`}`);
+      };
+      vao(tqNho[k]); if (tqNho[k]) return;
+      try { tqNho[k] = await api.get('/api/camp/tong_quan', { ky: k }); if (k === tqKy) vao(tqNho[k]); } catch (e) { if (k === tqKy) ve(vung('tq'), ''); App.toast(e.message, 'loi'); }
     };
     const veO = () => {
       const cat = chay('cat'), tang = chay('tang'), canh = chay('canh'), chinh = ds().filter(r => !r.du_phong), xong = a => a.length ? `, xong ${a.filter(r => r.da_lam).length}/${a.length}` : '', lech = a => tong(a, r => Math.abs(r.ngan_sach_moi - r.ngan_sach));
@@ -59,10 +73,9 @@ Object.assign(_i, {
 
     /* ---------- Camp đang chạy ---------- */
     /* Bốn mốc cạnh nhau để thấy đang lên hay xuống. Lời khuyên chỉ dựa trên cột 3 ngày */
-    const MOC = [['nay', 'Hôm nay'], ['qua', 'Hôm qua'], ['ba', '3 ngày'], ['bay', '7 ngày']];
     const oMoc = (r, k, ten) => { const x = r.theo[k], hv = r.hoa_von, mau = x.roas == null ? '' : x.chi < 100000 && !x.don ? '' : hv && x.roas < hv ? (k === 'nay' ? '' : 'qd-do') : 'qd-tot'; return html`<td class="phai-chu so qd-moc ${k}" data-nhan="${ten}">${!d.moc[k].co ? html`<span class="mo">Chưa có số</span>` : !x.chi && !x.don ? html`<span class="mo">–</span>` : html`<b class="${mau}">${rs(x.roas)}</b><small class="mo">${so(x.don)} đơn</small><small class="mo">chi ${gon(x.chi)}</small>`}</td>`; };
     const dongChay = r => { const i = d.chay.indexOf(r), daCo = r.nhan_ban && ds().some(x => x.camp_goc === r.camp); return html`<tr class="${r.da_lam ? 'qd-xong' : ''}">
-      <td class="dau-the"><button type="button" class="qd-ten" data-camp="${i}" title="${r.camp}">${anhSP(r.ma, 'be')}<span><b>${r.camp}</b><small>${[r.page, r.tk, r.tuoi && `chạy ${r.tuoi} ngày`].filter(Boolean).join(' · ')}</small></span></button></td>
+      <td class="dau-the"><button type="button" class="qd-ten" data-camp="${i}" title="${r.camp}">${MS.anh(r.ma, 'be')}<span><b>${r.camp}</b><small>${[r.page, r.tk, r.tuoi && `chạy ${r.tuoi} ngày`].filter(Boolean).join(' · ')}</small></span></button></td>
       <td class="qd-lenh ca-dong"><span class="qd-chip qd-${r.nhom}">${icon(r.hanh_dong === 'giam' ? 'qd_giam' : NHOM[r.nhom][1])}${lenh(r)}</span><p>${r.noi}</p>${r.canh.map(t => html`<p class="qd-kem">${icon('canh')}${t}</p>`)}${r.nhan_ban ? html`<p class="qd-kem nb">${icon('chep')}${daCo ? 'Đã có bản nhân ở phần lên mới' : 'Nên nhân bản thêm'}</p>` : ''}</td>
       <td class="phai-chu so qd-ns" data-nhan="Ngân sách ngày">${r.pt ? html`<span class="mo">${fmt.tien(r.ngan_sach)}</span><b class="${r.pt > 0 ? 'qd-tot' : 'qd-do'}">${r.pt <= -100 ? 'Tắt' : fmt.tien(r.ngan_sach_moi)}</b>` : r.ngan_sach ? fmt.tien(r.ngan_sach) : '–'}<small class="mo">${r.da_dat ? 'Đang đặt' : r.ngan_sach ? 'Đang tiêu' : 'Chưa có số'}</small></td>
       ${MOC.map(([k, t]) => oMoc(r, k, 'ROAS ' + t.toLowerCase()))}
@@ -82,7 +95,7 @@ Object.assign(_i, {
     const maTin = ma => (d.ma_chon || []).find(m => m.ma === ma);
     const nutDong = r => r.tt === 'da_len' ? html`<button type="button" class="nut be phu" data-tt="duyet">Bỏ đã lên</button>` : r.tt === 'duyet' ? html`<button type="button" class="nut be chinh" data-tt="da_len">Đã lên</button><button type="button" class="nut be phu" data-tt="de_xuat">Bỏ duyệt</button>` : html`<button type="button" class="nut be chinh" data-tt="duyet">Duyệt</button>`;
     const dongMoi = r => html`<tr data-dong="${r.id}" class="qd-tt-${r.tt} ${r.du_phong ? 'qd-phong' : ''}">
-      <td class="dau-the"><button type="button" class="qd-ten" data-sua title="Bấm để sửa. ${r.ten_camp}">${anhSP(r.ma, 'be')}<span><b>${r.ten_camp || r.ma}</b><small>${[r.page, r.tk].filter(Boolean).join(' · ')}</small></span></button></td>
+      <td class="dau-the"><button type="button" class="qd-ten" data-sua title="Bấm để sửa. ${r.ten_camp}">${MS.anh(r.ma, 'be')}<span><b>${r.ten_camp || r.ma}</b><small>${[r.page, r.tk].filter(Boolean).join(' · ')}</small></span></button></td>
       <td class="qd-lenh ca-dong"><span class="qd-chip ${r.kieu === 'nb' ? 'qd-nb' : 'qd-moi'}">${icon(r.kieu === 'nb' ? 'chep' : 'them')}${r.kieu === 'nb' ? 'Nhân bản' : 'Làm mới'}</span> <span class="qd-loai">${r.loai}</span>${r.du_phong ? html` <span class="qd-loai">Dự phòng</span>` : ''}<p>${String(r.ly_do || '').replace(/^Dự phòng\. /, '')}</p></td>
       <td class="phai-chu so" data-nhan="Ngân sách ngày"><input class="o-tien so" data-ns inputmode="numeric" value="${so(r.ngan_sach)}" aria-label="Ngân sách ngày của ${r.ten_camp || r.ma}"></td>
       <td class="goc-the"><span class="tt ${TT[r.tt]?.[1] || ''}">${TT[r.tt]?.[0] || r.tt}</span></td>
@@ -105,7 +118,8 @@ Object.assign(_i, {
       ve(vung('goi-y'), Object.entries(goiY).map(([k, v]) => html`<datalist id="qd-ds-${k}">${v.map(t => html`<option value="${t}"></option>`)}</datalist>`));
     };
     const veTren = () => { veNhac(); veO(); veTien(); }, veHet = () => { veTren(); veChay(); veMoi(); veThem(); };
-    veHet();
+    veHet(); veTq();
+    on(el, 'click', '[data-tq]', b => { tqKy = b.dataset.tq; veTq().then(() => $(`[data-tq="${tqKy}"]`, el)?.focus({ preventScroll: true })); });
 
     /* ---------- Bấm ---------- */
     const taiLai = async () => { d = await lay(); veHet(); };

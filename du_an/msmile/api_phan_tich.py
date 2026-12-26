@@ -8,7 +8,7 @@ from functools import lru_cache
 from crm import core
 from crm.core import Loi, bo_dau, chuoi, doc_int, nhat_ky, route
 
-from . import ads, ads_that
+from . import ads, ads_that, anh_qc
 from .api_ads import _khoang, _nap_luc
 from .api_camp import _nguoi
 from .api_nap_ads import KHOA_TEN_PAGE
@@ -442,7 +442,7 @@ def phan_tich(x):
     nd, (tu, den) = ads.ngay_du(x.db), _khoang(x.q)
     if not nd:
         return {'co_du_lieu': False}
-    return {'co_du_lieu': True, 'ngay_du': nd, 'nap_luc': _nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp')}
+    return {'co_du_lieu': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': _nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp')}
 
 
 def _roas(v, ten):
@@ -461,7 +461,7 @@ def phan_tich_that(x):
     nd, (tu, den) = ads_that.ngay_du(x.db), _khoang(x.q)
     if not nd:
         return {'co_du_lieu': False}
-    return {'co_du_lieu': True, 'that': True, 'ngay_du': nd, 'nap_luc': ads_that.nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', THAT)}
+    return {'co_du_lieu': True, 'that': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': ads_that.nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', THAT)}
 
 
 def _ds_don(x, g):

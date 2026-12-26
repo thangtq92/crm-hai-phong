@@ -83,8 +83,14 @@ r = k.api_quyet_dinh(X()); cu = k.api_dang_chay(X()); dao = da_.dao(X())
 k.api_da_lam(X(dict(camp='1-tot', tk='TK 1', hanh_dong='tang')))
 k.api_lap(X({})); sau = k.api_quyet_dinh(X())
 db.execute("UPDATE camp_ke_hoach SET sua_luc='2020-01-01T00:00:00'")
+tq = {n: da_.tong_quan(X(ky=n)) for n in ('nay', 'qua', 'ba', 'bay')}
+def khop(n):
+    t = tq[n]; p = da_.pt.tinh(db, t['tu'], t['den'], da_.pt._loc({}), 'camp')
+    return [t['dt_tong'], t['tong']['chi'], t['tong']['hoa_hong'], t['lang_phi']['chi']] == [p['dt_tong'], p['tong']['chi'], p['tong']['hoa_hong'], p['lang_phi']['chi']]
+a(0, '1-tot', 'BD1', 70000); cd = da_.tong_quan(X(ky='nay')); db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(0),))
+tq = [[cd['co'], cd['co_don'], cd['tong']['chi']], tq['nay']['co'], [tq[n]['co'] and khop(n) for n in ('qua', 'ba', 'bay')], [tq['ba']['tu'], tq['ba']['den']] == [ng(-3), ng(-1)], tq['qua']['tong']['chi'], tq['qua']['lang_phi']['camp']]
 du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
-print(json.dumps(dict(du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+print(json.dumps(dict(tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
   tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
   lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 """
@@ -135,6 +141,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('bốn mốc theo dõi đúng tính tay', [[th[m][x] for x in ('chi', 'dt', 'don')] for m in ('nay', 'qua', 'ba', 'bay')] == [[0, 0, 0], [150000, 1500000, 1], [450000, 4500000, 3], [600000, 6000000, 4]], th)
         ok('mốc 3 ngày trùng số dùng để khuyên', all(x['theo']['ba']['chi'] == x['chi3'] and x['theo']['ba']['don'] == x['don3'] for x in c.values()))
         ok('hôm nay chưa nạp số thì nói chưa có, không ra 0', not k['moc']['nay']['co'] and k['moc']['qua']['co'], k['moc'])
+        ok('dải số tổng quan bằng Phân tích Ads ở mọi mốc; hôm nay chưa nạp thì nói chưa có', k['tq'][1:] == [False, [True] * 3, True, 810000, 2], k['tq'])
+        ok('có chi mà chưa nạp đơn thì báo chờ đơn, không gọi là lỗ', k['tq'][0] == [True, False, 70000], k['tq'][0])
         ok('Tra cứu: Hôm nay, Hôm qua, 3 ngày đúng ngày', k['du'] == k['dung'], (k['du'], k['dung']))
         ok('đánh dấu đã làm còn nguyên', k['lam'] == ['1-tot'], k['lam'])
         ok('chỉ người có quyền lên camp', k['quyen'] == ['ms_camp'], k['quyen'])

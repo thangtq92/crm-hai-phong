@@ -5,7 +5,7 @@ from collections import defaultdict
 from crm import core
 from crm.core import Loi, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, ngay_vn, nhat_ky, one, route, rows, sua, tien
 
-from . import ads
+from . import ads, anh_qc
 from .ads import loai_camp
 from .hang import chuan_ma, chuan_page, chuan_tk
 
@@ -474,7 +474,7 @@ def api_quyet_dinh(x):
                                                                                     if r['pt'] else goc))
     ds.sort(key=lambda r: (NHOM_VIEC.index(r['nhom']), r['hanh_dong'] != 'tat', not r['trien_vong'], -(r['chi3'] or 0)))
     nap = db.execute("SELECT max(luc) FROM nap_ads WHERE bang IN('ads','ds') AND so>0").fetchone()[0] or ''
-    return kh | dict(chay=ds, moc=moc, dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
+    return kh | dict(chay=ds, moc=moc, anh_qc=anh_qc.cua_ma(db), dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
                      tre=max(0, (core.dt.date.fromisoformat(s.nay) - core.dt.date.fromisoformat(s.ngay_du)).days - 1),
                      lap_cu=any(r['tt'] == 'de_xuat' and r['sua_luc'] < nap for r in kh['ds']))
 

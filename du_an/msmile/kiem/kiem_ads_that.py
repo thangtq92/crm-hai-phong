@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 from crm import core
 NAY = core.hom_nay(); ng = lambda n: core.cong_ngay(NAY, n)
 KH, DEM = threading.Lock(), [0, 0]
+ANH = []
 HOI, TT = [], dict(loi=None, chi_hai=False)
 KHOA = 'EAA' + 'x' * 60
 def dong(n, ad, chi, camp='c1', nhom='g1', tin=0, mua=0, tien=0):
@@ -37,6 +38,8 @@ class Gia(BaseHTTPRequestHandler):
             else: d = {'data': ds[1:] if 'after' in q else ds, 'paging': dict(cursors=dict(after='A2'))}
         elif u.path.endswith('/campaigns'): d = {'data': [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', daily_budget='400000')] if tk == '111' else [dict(id='c2', name='2-MSmile-BD522-An-Mess-ABO-Page3')]}
         elif u.path.endswith('/adsets'): d = {'data': [dict(id='g1', name='nhom g1', campaign_id='c1', optimization_goal='CONVERSATIONS')] if tk == '111' else [dict(id='g2', name='nhom g2', campaign_id='c2', daily_budget='150000', optimization_goal='CONVERSATIONS')]}
+        elif u.path == '/anh.jpg': b = b'\xff\xd8\xff' + b'j' * 200; ANH.append(s.headers.get('Authorization')); s.send_response(200); s.end_headers(); s.wfile.write(b); return
+        elif 'ids' in q and 'creative' in q.get('fields', ''): d = {i: dict(id=i, creative=dict(thumbnail_url=TT.get('anh') or f'http://127.0.0.1:{sv.server_port}/anh.jpg')) for i in q['ids'].split(',')}
         elif 'ids' in q:
             ids = q['ids'].split(',')
             if '999999999' in ids: ma, d = 400, {'error': dict(code=100, message='Unsupported get request ' + KHOA)}
@@ -83,7 +86,12 @@ ra['usd'] = loi(lambda: goi(t.chon_tk, body=dict(tk=['444', '555'])))
 goi(t.chon_tk, body=dict(tk=['111', '222']))
 ra['lay'] = t.lay_so()
 ch = cau_hinh(db, 'ads_that'); ra['ch'] = [ch['nguon'], ch['dau'] == ng(-29), ch['cuoi'] == NAY, ch['loi']]
-ra['dau_thu'] = all(h[2] == 'Bearer ' + KHOA for h in HOI) and not any(KHOA in json.dumps(h[1]) for h in HOI)
+from da import anh_qc
+ra['anh'] = [sorted(anh_qc.cua_ma(db)), len(ANH), [x for x in ANH if x], db.execute("SELECT COUNT(*) FROM san_pham WHERE anh NOT IN('','[]')").fetchone()[0]]
+anh_qc.lay(fb.Goi(KHOA)); ra['anh_nho'] = len(ANH)  # có ảnh rồi thì không tải lại
+db.execute('DELETE FROM fb_anh'); db.commit(); TT['anh'] = 'https://xau.example/a.jpg'; anh_qc.lay(fb.Goi(KHOA)); ra['anh_la'] = [anh_qc.cua_ma(db), len(ANH), db.execute('SELECT COUNT(*) FROM fb_anh').fetchone()[0]]; TT['anh'] = None
+db.execute('DELETE FROM fb_anh'); db.commit(); TT['loi'] = (400, dict(code=17, message='x'), '', lambda q: 'creative' in q.get('fields', '')); ra['anh_loi'] = [t.lay_so(), cau_hinh(db, 'ads_that')['loi'], anh_qc.cua_ma(db)]; TT['loi'] = None
+ra['dau_thu'] = all(h[2] == 'Bearer ' + KHOA for h in HOI if h[0] != '/anh.jpg') and not any(KHOA in json.dumps(h[1]) for h in HOI)
 xem = lambda cap='camp', tu=ng(-1), den=ng(-1), **l: p.tinh(db, tu, den, l, cap, p.THAT)
 g = xem(); ra['goc'] = {k: g[k] for k in ('dt_tong', 'don_tong', 'khac', 'sai_id', 'camp_la', 'doi', 'khach_cu', 'dt_cu', 'nguoi_cu', 'ngan_sach')} | dict(tong=g['tong'], ds=[[d['ten'], d['tk'], d['ma'], d['page'], d['chi'], d['don'], d['dt'], d['bat']] for d in g['ds']], goi=g['ten_goi'], luy=g['luy'][0]['tu'], thieu=g['lang_phi']['thieu_id'])
 q1 = dict(tu=ng(-1), den=ng(-1)); ra['don'] = goi(p.don_that, q1)['ds']; ra['don_loc'] = [[x['loai'] for x in goi(p.don_that, q1 | l)['ds']] for l in (dict(tk='TK3 MSmile'), dict(ma='BD522'))]; ra['don_kin'] = goi(p.don_that, q1, quyen=False)
@@ -195,5 +203,9 @@ ok('lấy khoảng cũ thì lấy liền, không hở ngày', d['lui'])
 ok('bỏ tài khoản thì bỏ số', d['bo_tk'] == [0, 0], d['bo_tk'])
 ok('chưa có Facebook: tạm dùng tiền chi của POS Cake', d['pos'] == ['', 30, 1000, 5, 'pos'], d['pos'])
 ok('có Facebook thì bỏ số tạm', d['bo_tam'] == [0, 210000], d['bo_tam'])
+ok('mã chưa có ảnh thì lấy ảnh từ quảng cáo, không gửi khóa kèm, không sửa danh mục', d['anh'][0] == ['BD522', 'BD577'] and d['anh'][1] == 2 and not d['anh'][2] and d['anh'][3] == 0, d['anh'])
+ok('có ảnh rồi thì không tải lại', d['anh_nho'] == 2, d['anh_nho'])
+ok('ảnh ở máy chủ lạ thì không tải, ghi nhớ để mai thử lại', d['anh_la'] == [{}, 2, 2], d['anh_la'])
+ok('không lấy được ảnh thì số vẫn đủ, không báo hỏng', d['anh_loi'] == ['', '', {}], d['anh_loi'])
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))
