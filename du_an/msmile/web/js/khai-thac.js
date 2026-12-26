@@ -16,8 +16,8 @@
 
   /* ---- Bảng khách dùng chung cho cả ba thẻ ---- */
   const COT = {
-    diem: ['Điểm', c => html`<td class="phai-chu so" data-nhan="Điểm"><b>${c.diem}</b></td>`, 'Từ 0 đến 100: đúng nhịp mua lại, hạng khách, tiền đã mua; trừ điểm khách hay hoàn', 'phai-chu'],
-    ly_do: ['Vì sao nên gọi', c => html`<td class="kt-ly ca-dong" data-nhan="Vì sao nên gọi">${mang(c.ly_do).map(l => html`<span>${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
+    diem: ['Điểm', c => html`<td class="phai-chu so" data-nhan="Điểm"><b class="kt-diem ${c.diem >= 80 ? 'cao' : c.diem >= 50 ? 'vua' : ''}">${c.diem}</b></td>`, 'Từ 0 đến 100: đúng nhịp mua lại, hạng khách, tiền đã mua; trừ điểm khách hay hoàn', 'phai-chu'],
+    ly_do: ['Vì sao nên gọi', c => html`<td class="kt-ly ca-dong" data-nhan="Vì sao nên gọi">${mang(c.ly_do).map((l, i) => html`<span class="${i || !c.nhom_mua ? '' : 'kt-nhan kt-n-' + c.nhom_mua}">${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
     moi: ['Mẫu nên mời', c => html`<td class="kt-moi ca-dong" data-nhan="Mẫu nên mời">${c.mau_nen_moi?.length ? html`${c.mau_nen_moi.map(nhanMau)}<small>${[...new Set(c.mau_nen_moi.map(m => m.ly_do).filter(Boolean))].join('. ')}</small>` : html`<span class="mo">Chưa có mẫu phù hợp</span>`}</td>`],
     mua: ['Đã mua', c => html`<td class="kt-mua" data-nhan="Đã mua">${c.so_don_mua ? html`<span class="so">${fmt.so(c.so_don_mua)} đơn, ${tr(c.tien_mua)}</span>${c.hang ? html` <span class="tt ${c.hang === 'VIP' ? 'dang' : ''}">${c.hang}</span>` : ''}` : html`<span class="mo">Chưa mua</span>`}${c.mua_cuoi ? html`<small>${fmt.ngay(c.mua_cuoi)}, ${cachDay(c.mua_cuoi)}</small>` : ''}</td>`],
     mac: ['Size, màu', c => html`<td data-nhan="Size, màu">${c.size || '–'}<small>${c.mau_thich || ''}</small></td>`],
@@ -75,54 +75,65 @@
   /* ---- Thống kê nhanh của đúng nhóm khách đang lọc. Bấm một dòng size, màu, mã để lọc luôn danh sách ---- */
   const HEX = { Xanh: '#2f7d5b', 'Xanh than': '#22375f', Đen: '#1d1d21', Đỏ: '#c0282d', Hồng: '#ec8fb0', Cam: '#e8792b', Nâu: '#7a4b2f', Ghi: '#9aa0a8', Tím: '#7b4fa3', Vàng: '#e9c03a', Cốm: '#b9cf6a', Trắng: '#ffffff', Be: '#e3d3b8' };
   const DO = [['bo', 'Số bộ'], ['khach', 'Khách'], ['tien', 'Doanh số']], KY_MON = [['30', 'Mua trong 30 ngày'], ['90', 'Mua trong 90 ngày'], ['365', 'Mua trong 1 năm']];
-  const CHIEU = { size: ['da_size', 'Size'], mau_sac: ['da_mau', 'Màu'], ma: ['da_ma', 'Mã'] }, GON = 6;
-  const viet = (k, n) => k === 'tien' ? tr(n) : fmt.so(n), ptCua = (a, b) => b ? pt(a / b * 100) : '–';
-  const donVi = k => k === 'tien' ? '' : k === 'bo' ? ' bộ' : ' khách';
-  const xem = { do: DO.some(x => x[0] === nho.lay('kt-do')) ? nho.lay('kt-do') : 'bo', mo: nho.lay('kt-tk') ? nho.lay('kt-tk') === '1' : innerWidth > 860, phai: 'thang', het: {} };
+  const CHIEU = { size: ['da_size', 'Size'], mau_sac: ['da_mau', 'Màu'], ma: ['da_ma', 'Mã'] };
+  const viet = (k, n) => k === 'tien' ? tr(n) : fmt.so(n), ptCua = (a, b) => b ? pt(a / b * 100) : '–', nghin = n => tr(Math.round(n / 1000) * 1000);
+  const DON_VI = { bo: 'bộ', khach: 'khách', tien: '' };
+  /* Sale vào để gọi nên mặc định thu gọn, quản lý thì mở */
+  const xem = { do: DO.some(x => x[0] === nho.lay('kt-do')) ? nho.lay('kt-do') : 'bo', mo: null, het: false };
+  const dangMo = () => xem.mo ??= nho.lay('kt-tk') ? nho.lay('kt-tk') === '1' : innerWidth > 860 && App.co('xem_het');
 
-  const veSo = t => {
-    const o1 = (ten, so, phu, giai = '') => html`<div title="${giai}"><dt>${ten}</dt><dd class="so">${so}</dd><small>${phu}</small></div>`;
-    return html`<dl class="kt-so">${o1('Khách nên gọi', fmt.so(t.khach), !App.co('xem_het') ? 'Khách của bạn' : t.chua_giao ? `${fmt.so(t.chua_giao)} chưa giao ai` : 'Đã giao hết')}
-      ${o1('Đã mua', tr(t.tien), t.da_mua ? `${tr(Math.round(t.tien / t.da_mua / 1000) * 1000)} mỗi khách` : 'Chưa mua', 'Tổng tiền các đơn đã giao của nhóm khách này')}
-      ${o1('Mỗi đơn', t.moi_don == null ? '–' : tr(Math.round(t.moi_don / 1000) * 1000), t.bo_don == null ? 'Chưa có đơn' : `${fmt.so(t.bo_don)} bộ mỗi đơn`, 'Trung bình, không tính khách có số đơn cũ chưa chắc')}
-      ${o1('Mua từ 2 lần', ptCua(t.mua_lai, t.da_mua), `${fmt.so(t.mua_lai)} khách`, 'Phần khách đã mua từ 2 đơn trở lên, trên số khách đã mua')}
-      ${o1('Từng hoàn, đổi', ptCua(t.hoan_doi, t.da_mua), `${fmt.so(t.hoan_doi)} khách`, 'Phần khách từng hoàn hoặc đổi hàng, trên số khách đã mua')}</dl>`;
+  /* Dữ liệu một chiều (size, màu, mã) theo cách đo đang chọn, kèm nút bấm để lọc */
+  const chieu = (t, st, k) => {
+    const [kh, ten] = CHIEU[k], d = xem.do, ds = t[k].filter(x => x.ten && x[d] > 0).sort((a, b) => b[d] - a[d]);
+    const tong = ds.reduce((a, x) => a + x[d], 0), dang = st[kh];
+    return { ds, dang, tong, max: ds[0]?.[d] || 0, chua: t[k].find(x => !x.ten)?.bo || 0,
+      nut: (x, lop, trongNut, style = '') => html`<button type="button" class="${lop}" data-mon="${kh}" data-gt="${x.ten}" aria-pressed="${String(x.ten === dang)}" ${style ? html`style="${style}"` : ''} title="${ten} ${x.ten}: ${fmt.so(x.khach)} khách, ${fmt.so(x.bo)} bộ, ${fmt.tien(x.tien)}">${trongNut}</button>` };
   };
-  const theChieu = (t, st, k) => {
-    const [kh, ten] = CHIEU[k], ds = t[k].filter(x => x.ten), chua = t[k].find(x => !x.ten), dang = st[kh], d = xem.do;
-    const tong = d === 'khach' ? null : ds.reduce((a, x) => a + x[d], 0), max = Math.max(0, ...ds.map(x => x[d]));
-    ds.sort((a, b) => k === 'size' ? MS.size.indexOf(a.ten) - MS.size.indexOf(b.ten) : b[d] - a[d]);
-    const dai = k !== 'size' && ds.length > GON;
-    let hien = dai && !xem.het[k] ? ds.slice(0, GON) : ds;
-    if (dang && !hien.some(x => x.ten === dang)) { const x = ds.find(y => y.ten === dang); if (x) hien = [...hien.slice(0, -1), x]; }
-    return html`<section class="kt-the"><h3>${ten}${chua?.bo > 0 ? html`<small>${fmt.so(chua.bo)} bộ chưa ghi ${ten.toLowerCase()}</small>` : ''}</h3>
-      ${ds.length ? html`<div class="kt-ds ${xem.het[k] ? 'het' : ''} ${k}">${hien.map(x => html`<button type="button" data-mon="${kh}" data-gt="${x.ten}" aria-pressed="${String(x.ten === dang)}" title="${ten} ${x.ten}: ${fmt.so(x.khach)} khách, ${fmt.so(x.bo)} bộ, ${fmt.tien(x.tien)}">
-        ${k === 'ma' ? MS.anh(x.ten) : k === 'mau_sac' ? html`<i class="kt-cham-mau" style="background:${HEX[x.ten] || '#ccc'}"></i>` : ''}<span class="ten">${x.ten}</span>${vach(x[d], max)}<b class="so">${viet(d, x[d])}</b>${tong == null ? '' : html`<small class="so">${ptCua(x[d], tong)}</small>`}</button>`)}</div>
-        ${dai ? html`<button type="button" class="kt-them" data-het-the="${k}" aria-expanded="${String(!!xem.het[k])}">${xem.het[k] ? 'Thu gọn' : `Xem cả ${fmt.so(ds.length)} ${ten.toLowerCase()}`}</button>` : ''}` : html`<p class="mo">Chưa có món nào.</p>`}</section>`;
+  const dauThe = (bieu, ten, phu = '') => html`<h3>${icon(bieu)}<span>${ten}</span>${phu ? html`<small>${phu}</small>` : ''}</h3>`;
+  const trongThe = html`<p class="mo">Chưa có món nào.</p>`;
+
+  const theTien = t => {
+    const max = Math.max(1, ...t.thang.map(x => x.tien)), o1 = (so, ten, giai) => html`<div title="${giai}"><dd class="so">${so}</dd><dt>${ten}</dt></div>`;
+    return html`<section class="kt-the kt-tien">${dauThe('tien', 'Đã mua')}<p class="kt-lon"><b class="so">${tr(t.tien)}</b><span>${t.da_mua ? `${nghin(t.tien / t.da_mua)} mỗi khách` : 'Chưa mua lần nào'}</span></p>
+      <div class="kt-thang" role="img" aria-label="Doanh số 12 tháng gần đây">${t.thang.map(x => html`<i title="${thangChu(x.thang)}: ${fmt.tien(x.tien)}" style="--c:${(x.tien / max * 100).toFixed(1)}%"></i>`)}</div>
+      <p class="kt-moc"><span>${thangChu(t.thang[0].thang)}</span><span>${thangChu(t.thang.at(-1).thang)}</span></p>
+      <dl>${o1(t.moi_don == null ? '–' : nghin(t.moi_don), 'mỗi đơn', `Trung bình ${fmt.so(t.bo_don || 0)} bộ mỗi đơn. Không tính khách có số đơn cũ chưa chắc`)}
+        ${o1(ptCua(t.mua_lai, t.da_mua), 'mua từ 2 lần', `${fmt.so(t.mua_lai)} trong ${fmt.so(t.da_mua)} khách đã mua`)}
+        ${o1(ptCua(t.hoan_doi, t.da_mua), 'từng hoàn, đổi', `${fmt.so(t.hoan_doi)} trong ${fmt.so(t.da_mua)} khách đã mua`)}</dl></section>`;
   };
-  const thePhai = t => html`<section class="kt-the kt-phai"><h3><span class="tab" role="group" aria-label="Xem thêm">${[['thang', 'Theo tháng'], ['nhiet', 'Size và màu']].map(([k, ten]) => html`<button type="button" data-phai="${k}" aria-pressed="${String(xem.phai === k)}">${ten}</button>`)}</span></h3><div data-phai-than></div></section>`;
-  const ganPhai = (host, t) => {
-    const h = $('[data-phai-than]', host), d = xem.do, ten = DO.find(x => x[0] === d)[1];
-    if (!h) return;
-    if (xem.phai === 'thang') return BD.cot(h, { nhan: t.thang.map(x => x.thang.slice(5) + '/' + x.thang.slice(2, 4)), loat: [{ ten, so: t.thang.map(x => x[d]) }], dang: d === 'tien' ? 'tien' : 'so', cao: 196, moTa: ten + ' theo 12 tháng gần đây' });
-    const mau = [...new Set(t.nhiet.map(x => x.mau_sac))].map(m => [m, t.nhiet.filter(x => x.mau_sac === m).reduce((a, x) => a + x[d], 0)]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
-    ve(h, mau.length ? BD.nhiet({ hang: mau, cot: MS.size, so: mau.map(m => MS.size.map(s => t.nhiet.find(x => x.mau_sac === m && x.size === s)?.[d] || 0)), dang: d === 'tien' ? 'tien' : 'so', ghi: (i, j, v) => viet(d, v) + donVi(d) }) : html`<p class="mo">Chưa có món nào.</p>`);
+  const theSize = (t, st) => {
+    const c = chieu(t, st, 'size'), d = xem.do, hien = MS.size.map(z => c.ds.find(x => x.ten === z)).filter(Boolean);
+    return html`<section class="kt-the">${dauThe('nguoi', 'Size', c.ds[0] ? `Nhiều nhất: ${c.ds[0].ten}` : '')}${hien.length ? html`<div class="kt-cot">${hien.map(x => c.nut(x, x === c.ds[0] ? 'nhat' : '',
+      html`<b class="so">${d === 'khach' ? fmt.so(x[d]) : x[d] / c.tong < .005 ? '<1%' : Math.round(x[d] / c.tong * 100) + '%'}</b><i style="height:calc((100% - 58px) * ${(x[d] / c.max).toFixed(3)})"></i><span>${x.ten}</span>`))}</div>` : trongThe}</section>`;
   };
-  const veTK = (t, st) => html`<section class="khoi kt-tk"><div class="kt-tk-dau"><h2><button type="button" data-mo-tk aria-expanded="${String(xem.mo)}">${icon('xuong')}Nhóm khách này mua gì</button></h2>
-      ${xem.mo ? html`<div class="kt-tk-nut"><div class="tab" role="group" aria-label="Đo bằng">${DO.map(([k, ten]) => html`<button type="button" data-do="${k}" aria-pressed="${String(xem.do === k)}">${ten}</button>`)}</div>${chon('ky_mon', KY_MON, st.ky_mon, { rong: 'Mọi thời gian', nhan: 'Món mua trong khoảng' })}</div>` : ''}</div>
-      ${xem.mo ? html`<div class="kt-luoi">${['size', 'mau_sac', 'ma'].map(k => theChieu(t, st, k))}${thePhai(t)}</div>
-        <p class="mo nho-chu">Số bộ là món khách đang giữ, đã trừ hàng trả và tính cả hàng đổi. Bấm vào một dòng để chỉ xem khách đó.${t.khong_mon ? ` ${fmt.so(t.khong_mon)} khách cũ không còn chi tiết món nên chỉ có trong tổng tiền.` : ''}</p>` : ''}</section>`;
+  const theMau = (t, st) => {
+    const c = chieu(t, st, 'mau_sac'), d = xem.do, NHIEU = 8, dau = c.ds.slice(0, NHIEU), dang = c.ds.find(x => x.ten === c.dang);
+    const hien = !dang || dau.includes(dang) ? dau : [...dau.slice(0, -1), dang];
+    return html`<section class="kt-the">${dauThe('hop', 'Màu', c.ds[0] ? `Nhiều nhất: ${c.ds[0].ten}` : '')}${c.ds.length ? html`<div class="kt-dai" aria-hidden="true">${c.ds.map(x => html`<i title="${x.ten}" style="flex:${x[d]};background:${HEX[x.ten] || '#ccc'}"></i>`)}</div>
+      <div class="kt-mausac">${hien.map(x => c.nut(x, '', html`<i style="background:${HEX[x.ten] || '#ccc'}"></i><span>${x.ten}</span><b class="so">${d === 'khach' ? fmt.so(x[d]) : ptCua(x[d], c.tong)}</b>`))}</div>` : trongThe}</section>`;
+  };
+  const theMa = (t, st) => {
+    const c = chieu(t, st, 'ma'), d = xem.do, it1 = 6, dang = c.ds.find(x => x.ten === c.dang), dau = c.ds.slice(0, xem.het ? 60 : it1);
+    const hien = !dang || dau.includes(dang) ? dau : [dang, ...dau.slice(0, -1)];
+    return html`<section class="kt-the kt-the-ma">${dauThe('sao', 'Mẫu mua nhiều', c.ds.length > it1 ? html`<button type="button" data-het-ma aria-expanded="${String(xem.het)}">${xem.het ? 'Thu gọn' : `Xem thêm`}</button>` : '')}${hien.length ? html`<div class="kt-ma ${xem.het ? 'het' : ''}">${hien.map(x => c.nut(x, '',
+      html`${MS.anh(x.ten)}<span><b>${x.ten}</b><small class="so">${viet(d, x[d])} ${DON_VI[d]}</small></span><em class="so">${c.ds.indexOf(x) + 1}</em>`))}</div>` : trongThe}</section>`;
+  };
+  const veTK = (t, st) => {
+    const ghi = `Số bộ là món khách đang giữ, đã trừ hàng trả và tính cả hàng đổi.${t.khong_mon ? ` ${fmt.so(t.khong_mon)} khách cũ không còn chi tiết món nên chỉ có trong tổng tiền.` : ''}`;
+    return html`<section class="kt-tk"><div class="kt-tk-dau"><h2><button type="button" data-mo-tk aria-expanded="${String(dangMo())}">${icon('xuong')}Khách này mua gì</button></h2>
+      ${dangMo() ? html`<p class="mo" title="${ghi}">Bấm vào size, màu, mẫu để lọc danh sách bên dưới</p><div class="tab" role="group" aria-label="Đo bằng">${DO.map(([k, ten]) => html`<button type="button" data-do="${k}" aria-pressed="${String(xem.do === k)}">${ten}</button>`)}</div>${chon('ky_mon', KY_MON, st.ky_mon, { rong: 'Mọi thời gian', nhan: 'Món mua trong khoảng' })}` : ''}</div>
+      ${dangMo() ? html`<div class="kt-luoi">${theTien(t)}${theSize(t, st)}${theMau(t, st)}${theMa(t, st)}</div>` : ''}</section>`;
+  };
 
   /* ---- Thẻ 1: Nên gọi hôm nay ---- */
+  const BIEU = { '': 'khach', moi: 'xong', can_cham: 'goi', nguoi: 'dong_ho', ngu_dong: 'lui' }, KHI = { moi: 'trong 30 ngày', can_cham: '31 đến 90 ngày', nguoi: '91 đến 180 ngày', ngu_dong: 'trên 180 ngày' };
   const veNhom = (d, st) => {
-    const so = d.dem_nhom || {}, nhom = Object.entries(MS.nhom_mua), tatCa = Object.values(so).reduce((t, x) => t + x.so, 0), max = Math.max(1, ...nhom.map(([k]) => so[k]?.so || 0));
-    const o1 = (k, ten, n, tien) => html`<button type="button" data-nhom="${k}" aria-pressed="${String(st.nhom_mua === k)}"><b>${ten} ${dem(n)}</b><span class="so">${tien ? `Đã mua ${tr(tien)}` : k ? 'Chưa có tiền mua' : 'Mọi nhóm'}</span>${k ? vach(n, max) : ''}</button>`;
-    return html`<div class="kt-nhom" role="group" aria-label="Nhóm khách theo lần mua cuối">${o1('', 'Tất cả', tatCa)}${nhom.map(([k, ten]) => o1(k, ten, so[k]?.so || 0, so[k]?.tien))}</div>`;
+    const so = d.dem_nhom || {}, nhom = Object.entries(MS.nhom_mua), tong = k => Object.values(so).reduce((t, x) => t + x[k], 0), chuaMua = so['']?.so || 0;
+    const o1 = (k, ten, n, phu) => html`<button type="button" class="kt-n-${k || 'het'}" data-nhom="${k}" aria-pressed="${String(st.nhom_mua === k)}"><i>${icon(BIEU[k])}</i><span><small>${ten}${k ? html`<span class="khi">, ${KHI[k]}</span>` : ''}</small><b class="so">${fmt.so(n)}</b><small class="so">${phu}</small></span></button>`;
+    return html`<div class="kt-nhom" role="group" aria-label="Nhóm khách theo lần mua cuối">${o1('', 'Tất cả nên gọi', tong('so'), chuaMua ? `${fmt.so(chuaMua)} chưa mua lần nào` : 'Mọi nhóm')}${nhom.map(([k, ten]) => o1(k, ten, so[k]?.so || 0, so[k]?.tien ? `Đã mua ${tr(so[k].tien)}` : 'Chưa có tiền mua'))}</div>`;
   };
   const veGoi = (d, st, chon, trang) => {
-    const chuaMua = d.dem_nhom?.['']?.so || 0;
     return html`${veTK(d.thong_ke, st)}
-      ${chuaMua && !st.nhom_mua ? html`<p class="mo nho-chu kt-ghi">Tất cả có gồm ${fmt.so(chuaMua)} khách chưa mua lần nào.</p>` : ''}
       ${d.ds.length ? bangKhach(d.ds, chon, ['diem', 'ly_do', 'moi', 'mac', 'nv'], { ...trang, tong: d.tong })
       : html`<section class="khoi">${st.nhom_mua || st.hang || st.page || st.owner || st.da_size || st.da_mau || st.da_ma ? trong('Không có khách nào khớp', 'Bỏ bớt điều kiện lọc để thấy thêm khách.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`)
         : trong('Hôm nay chưa có khách nên gọi', 'Khách vừa liên hệ trong 7 ngày hoặc đang có đơn chưa giao sẽ không hiện ở đây.')}</section>`}`;
@@ -173,7 +184,7 @@
       const tick = () => giu.chon, tongDs = () => (st.the === 'lan2' ? d?.tong_keo : d?.tong) || 0, ds = () => (st.the === 'lan2' ? d?.can_keo : d?.ds) || [];
 
       ve(el, html`<div class="dau"><h1>Khai thác khách</h1><div class="tab" role="group" aria-label="Danh sách">${THE.map(([k, t]) => html`<button type="button" data-the="${k}">${t}</button>`)}</div></div>
-        <div class="kt-tren"><div><div class="kt-loc"></div><div data-nhom-khach></div></div><div data-so></div></div><div class="bc-than kt-than" data-than></div>
+        <div class="kt-loc"></div><div data-nhom-khach></div><div class="bc-than kt-than" data-than></div>
         <div class="kt-chon" hidden><b aria-live="polite"></b><span class="nhom-nut"><button type="button" class="nut phu" data-bo>Bỏ chọn</button><button type="button" class="nut phu" data-chon-het></button><button type="button" class="nut" data-chep-chon>${icon('chep')}Chép danh sách</button><button type="button" class="nut chinh" data-len>${icon('lich')}Lên việc gọi</button></span></div>`);
       const than = $('.kt-than', el), loc = $('.kt-loc', el), thanh = $('.kt-chon', el);
 
@@ -206,10 +217,9 @@
       };
       const veThan = () => {
         const trang = { trang: giu.trang, moi: soDong() }, goi = st.the === 'goi';
-        ve($('[data-nhom-khach]', el), goi ? veNhom(d, st) : ''); ve($('[data-so]', el), goi ? veSo(d.thong_ke) : '');
+        ve($('[data-nhom-khach]', el), goi ? veNhom(d, st) : '');
         ve(than, st.the === 'goi' ? veGoi(d, st, tick(), trang) : st.the === 'hang' ? veHang(d, st, tick(), trang) : veLan2(d, st, tick(), trang));
         if (st.the === 'lan2') ganTheo($('[data-khoi-theo]', than), d, st.theo);
-        if (goi) ganPhai(than, d.thong_ke);
         veChon();
       };
 
@@ -246,11 +256,10 @@
         Object.assign(st, v, { ma: v.ma.toUpperCase() }); doi();
       });
       /* Vẽ lại riêng phần thống kê, bảng khách bên dưới đứng yên */
-      const veLaiTK = giuNut => { const cu = $('.kt-tk', than), t = document.createElement('div'); ve(t, veTK(d.thong_ke, st)); cu.replaceWith(t.firstElementChild); ganPhai(than, d.thong_ke); $(giuNut, than)?.focus({ preventScroll: true }); };
-      on(than, 'click', '[data-mo-tk]', () => { xem.mo = !xem.mo; nho.dat('kt-tk', xem.mo ? '1' : '0'); veLaiTK('[data-mo-tk]'); });
+      const veLaiTK = giuNut => { const cu = $('.kt-tk', than), t = document.createElement('div'); ve(t, veTK(d.thong_ke, st)); cu.replaceWith(t.firstElementChild); $(giuNut, than)?.focus({ preventScroll: true }); };
+      on(than, 'click', '[data-mo-tk]', () => { xem.mo = !dangMo(); nho.dat('kt-tk', xem.mo ? '1' : '0'); veLaiTK('[data-mo-tk]'); });
       on(than, 'click', '[data-do]', b => { xem.do = b.dataset.do; nho.dat('kt-do', xem.do); veLaiTK(`[data-do="${xem.do}"]`); });
-      on(than, 'click', '[data-phai]', b => { xem.phai = b.dataset.phai; veLaiTK(`[data-phai="${xem.phai}"]`); });
-      on(than, 'click', '[data-het-the]', b => { const k = b.dataset.hetThe; xem.het[k] = !xem.het[k]; veLaiTK(`[data-het-the="${k}"]`); });
+      on(than, 'click', '[data-het-ma]', () => { xem.het = !xem.het; veLaiTK('[data-het-ma]'); });
       on(than, 'change', '[name=ky_mon]', s => { st.ky_mon = s.value; doi(); });
       on(than, 'click', '[data-mon]', async b => { const { mon, gt } = b.dataset; st[mon] = st[mon] === gt ? '' : gt; veLoc(); await doi(); $(`[data-mon="${mon}"][data-gt="${gt}"]`, than)?.focus({ preventScroll: true }); });
       on(loc, 'click', '[data-bo-mon]', b => { st[b.dataset.boMon] = ''; veLoc(); doi(); });

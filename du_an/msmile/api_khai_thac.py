@@ -226,7 +226,7 @@ def _thong_ke(db, ds, loc, tu, nay):
     ids, co_mon = {c['id'] for c in ds}, set()
     n = nay.year * 12 + nay.month - 12
     thang = {f'{t // 12}-{t % 12 + 1:02d}': [0, 0, set()] for t in range(n, n + 12)}
-    gom, o_nhiet = ({}, {}, {}), {}
+    gom = {}, {}, {}
 
     def cong(d, khoa, con, tien, cid):
         g = d.get(khoa) or d.setdefault(khoa, [0, 0, set()])
@@ -245,8 +245,6 @@ def _thong_ke(db, ds, loc, tu, nay):
             continue
         for i in lech if len(lech) == 1 else () if lech else (0, 1, 2):
             cong(gom[i], mon[i], con, tien, cid)
-        if 2 not in lech and mon[0] and mon[1]:
-            cong(o_nhiet, mon[:2], con, tien, cid)
 
     def gon(g):
         return dict(bo=g[0], tien=g[1], khach=len(g[2]))
@@ -259,7 +257,6 @@ def _thong_ke(db, ds, loc, tu, nay):
         mua_lai=sum(c['so_don_mua'] > 1 for c in mua), hoan_doi=sum(bool(c['so_hoan'] or c['so_doi']) for c in mua),
         khong_mon=sum(c['id'] not in co_mon for c in mua),
         **{k: [dict(ten=t, **gon(g)) for t, g in sorted(d.items(), key=lambda x: (-x[1][0], x[0])) if g[0] > 0 or g[1]] for k, d in zip(CHIEU, gom)},
-        nhiet=[dict(size=a, mau_sac=b, **gon(g)) for (a, b), g in o_nhiet.items()],
         thang=[dict(thang=t, **gon(g)) for t, g in thang.items()])
 
 
