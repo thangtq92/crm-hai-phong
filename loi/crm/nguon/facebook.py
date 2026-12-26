@@ -1,0 +1,175 @@
+"""Đọc số quảng cáo từ Facebook (Marketing API). Chỉ có lệnh đọc: không tạo, không bật tắt, không đổi ngân sách gì trên tài khoản quảng cáo.
+
+Khóa do người dùng tự dán, nằm trong bi-mat.json như khóa POS Cake, luôn gửi ở đầu thư chứ không nằm trên đường dẫn."""
+import http.client
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from urllib.parse import urlencode, urlsplit
+
+NGUON, BAN = 'facebook', 'v26.0'
+QUA_NHANH = {4, 17, 32, 341, 613, *range(80000, 80015)}
+THIEU_QUYEN = {3, 10, *range(200, 300)}
+MOI_TRANG, NGHI = 500, (2, 6)
+TIN = 'onsite_conversion.messaging_conversation_started_7d'
+MUA = ('omni_purchase', 'purchase', 'onsite_conversion.purchase')  # cùng một đơn có thể nằm ở cả ba tên: chỉ lấy tên đầu tiên có số
+COT = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impressions,inline_link_clicks,actions,action_values'
+
+
+class LoiFacebook(Exception):
+    """msg: lời cho người dùng, không bao giờ chứa khóa. khoa=True: khóa hỏng, phải chờ người sửa. nhieu=True: hỏi quá nhiều số một lần."""
+    def __init__(self, msg, khoa=False, nhieu=False, tam=False):
+        super().__init__(msg)
+        self.msg, self.khoa, self.nhieu, self.tam = msg, khoa, nhieu, tam
+
+
+def goc():
+    """Địa chỉ API. Chỉ bài kiểm được đổi, và chỉ đổi về chính máy này."""
+    g = os.environ.get('FACEBOOK_GOC', '').rstrip('/')
+    try:
+        u = urlsplit(g)
+        if u.scheme == 'http' and u.hostname == '127.0.0.1' and not u.username:
+            return g
+    except ValueError:
+        pass
+    return f'https://graph.facebook.com/{BAN}'
+
+
+class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None  # đi theo chuyển hướng là đưa khóa cho máy khác
+
+
+_mo = urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else []))
+
+
+def so(v):
+    try:
+        return max(int(round(float(v or 0))), 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def _loi(ma, than, khoa):
+    try:
+        e = json.loads(than).get('error')
+    except (ValueError, AttributeError):
+        e = None
+    e = e if isinstance(e, dict) else {}
+    c, phu = so(e.get('code')), so(e.get('error_subcode'))
+    chu = re.sub(r'\s+', ' ', str(e.get('error_user_msg') or e.get('message') or '').replace(khoa, ''))[:200]
+    if c == 190 or c == 102 or ma == 401:
+        return LoiFacebook('Khóa Facebook đã hết hạn hoặc bị thu hồi. Tạo khóa mới rồi dán lại', khoa=True)
+    if phu == 1487534 or 'reduce the amount of data' in chu.lower():
+        return LoiFacebook('Facebook báo hỏi quá nhiều số một lần', nhieu=True)
+    if c in QUA_NHANH or ma == 429:
+        return LoiFacebook('Facebook đang giới hạn số lần đọc. CRM sẽ tự thử lại sau', tam=True)
+    if c in THIEU_QUYEN or ma == 403:
+        return LoiFacebook('Khóa Facebook chưa được xem tài khoản quảng cáo này. Cấp quyền ads_read rồi thử lại', khoa=True)
+    if c in (1, 2) or ma >= 500:
+        return LoiFacebook('Facebook đang gặp sự cố. CRM sẽ tự thử lại sau', tam=True)
+    return LoiFacebook('Facebook không trả số: ' + (chu or f'mã {ma}'))
+
+
+class Goi:
+    def __init__(self, khoa, han=None):
+        self.khoa, self.het = khoa, time.monotonic() + han if han else None
+
+    def get(self, duong, **q):
+        url = f'{goc()}{duong}?{urlencode(q)}'
+        for lan in range(3):
+            con = self.het - time.monotonic() if self.het else 90
+            if con <= 0:
+                raise LoiFacebook('Facebook trả lời quá chậm. Thử lại sau ít phút', tam=True)
+            lai = True
+            try:
+                with _mo.open(urllib.request.Request(url, headers={'Authorization': 'Bearer ' + self.khoa, 'Accept': 'application/json', 'User-Agent': 'CRM'}), timeout=min(con, 90)) as r:
+                    d = json.loads(r.read(50_000_001))
+                if isinstance(d, dict):
+                    return d
+                loi = LoiFacebook('Facebook trả về nội dung không đọc được', tam=True)
+            except urllib.error.HTTPError as e:
+                try:
+                    than = e.read(100_000)
+                except (OSError, http.client.HTTPException):
+                    than = b''
+                loi = _loi(e.code, than, self.khoa)
+                lai = loi.tam and 'giới hạn' not in loi.msg  # bị giới hạn mà gọi tiếp thì càng bị khóa lâu
+                e.close()
+            except ValueError:
+                loi = LoiFacebook('Facebook trả về nội dung không đọc được', tam=True)
+            except (OSError, http.client.HTTPException):
+                loi = LoiFacebook('Không kết nối được tới Facebook. Kiểm tra mạng của máy chủ CRM', tam=True)
+            if not lai or lan == 2 or (self.het and time.monotonic() + NGHI[lan] >= self.het):
+                break
+            time.sleep(NGHI[lan] if goc().startswith('https:') else 0)
+        raise loi from None
+
+    def het_trang(self, duong, **q):
+        """Đọc hết các trang bằng dấu trang. Không dùng đường dẫn "next" Facebook trả về vì trong đó có khóa."""
+        kq, sau = [], ''
+        for _ in range(400):
+            d = self.get(duong, **q, **({'after': sau} if sau else {}))
+            ds = d.get('data')
+            if not isinstance(ds, list):
+                raise LoiFacebook('Facebook trả về nội dung không đọc được')
+            kq += [x for x in ds if isinstance(x, dict)]
+            trang = d.get('paging') if isinstance(d.get('paging'), dict) else {}
+            moi = (trang.get('cursors') or {}).get('after') if trang.get('next') else ''
+            if not moi or moi == sau:
+                return kq
+            sau = moi
+        raise LoiFacebook('Facebook trả về quá nhiều trang', nhieu=True)
+
+    def tai_khoan(self):
+        """Mọi tài khoản quảng cáo khóa này xem được."""
+        return [dict(id=re.sub(r'\D', '', str(x['id'])), ten=str(x.get('name') or x['id'])[:120], tien_te=str(x.get('currency') or ''), chay=x.get('account_status') == 1)
+                for x in self.het_trang('/me/adaccounts', fields='id,name,account_status,currency', limit=200) if x.get('id')]
+
+    def theo_ngay(self, tk, tu, den):
+        """Số từng mẩu quảng cáo, từng ngày. Khoảng nào nhiều số quá thì tự chia đôi."""
+        import datetime as dt
+        try:
+            ds = self.het_trang(f'/act_{tk}/insights', level='ad', time_increment=1, time_range=json.dumps(dict(since=tu, until=den)), fields=COT,
+                                use_unified_attribution_setting='true', limit=MOI_TRANG)
+        except LoiFacebook as e:
+            a, b = dt.date.fromisoformat(tu), dt.date.fromisoformat(den)
+            if not e.nhieu or a >= b:
+                raise
+            giua = a + (b - a) // 2
+            return self.theo_ngay(tk, tu, giua.isoformat()) + self.theo_ngay(tk, (giua + dt.timedelta(1)).isoformat(), den)
+        kq = []
+        for x in ds:
+            if x.get('ad_id') and x.get('campaign_id') and x.get('date_start'):
+                sl, gt = ({str(a.get('action_type')): a.get('value') for a in x.get(k) or [] if isinstance(a, dict)} for k in ('actions', 'action_values'))
+                mua = next((m for m in MUA if so(sl.get(m))), MUA[0])
+                kq.append(dict(ngay=str(x['date_start'])[:10], id=str(x['ad_id']), ten=str(x.get('ad_name') or ''), nhom_id=str(x.get('adset_id') or ''), nhom=str(x.get('adset_name') or ''),
+                               camp_id=str(x['campaign_id']), camp=str(x.get('campaign_name') or x['campaign_id']), chi=so(x.get('spend')), hien_thi=so(x.get('impressions')),
+                               click=so(x.get('inline_link_clicks')), tin_nhan=so(sl.get(TIN)), don_fb=so(sl.get(mua)), dt_fb=so(gt.get(mua))))
+        return kq
+
+    def dang_bat(self, tk):
+        """(chiến dịch, nhóm) đang chạy lúc này, kèm ngân sách ngày. Tiền Việt không có phần lẻ nên ngân sách là số đồng."""
+        loc = dict(effective_status='["ACTIVE"]', limit=200)
+        return (self.het_trang(f'/act_{tk}/campaigns', fields='id,name,daily_budget', **loc),
+                self.het_trang(f'/act_{tk}/adsets', fields='id,name,campaign_id,daily_budget,optimization_goal', **loc))
+
+    def tra_id(self, ds, con=60):
+        """{ID quảng cáo: thông tin}; ID Facebook không cho xem thì None. Một ID hỏng làm hỏng cả lượt hỏi nên chia nhỏ dần, tối đa `con` lượt."""
+        kq, cho = {}, [ds[i:i + 50] for i in range(0, len(ds), 50)]
+        while cho and con > 0:
+            lo, con = cho.pop(0), con - 1
+            try:
+                d = self.get('/', ids=','.join(lo), fields='name,account_id,campaign{id,name},adset{id,name}')
+                kq.update({i: d.get(i) if isinstance(d.get(i), dict) and isinstance(d[i].get('campaign'), dict) else None for i in lo})
+            except LoiFacebook as e:
+                if e.tam or (e.khoa and 'hết hạn' in e.msg):
+                    raise
+                if len(lo) == 1:
+                    kq[lo[0]] = None
+                else:
+                    cho += [lo[:len(lo) // 2], lo[len(lo) // 2:]]
+        return kq
