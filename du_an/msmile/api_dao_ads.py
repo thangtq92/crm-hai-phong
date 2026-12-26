@@ -1,4 +1,4 @@
-"""Chiến dịch quảng cáo 3D: số từng chiến dịch theo từng ngày để phát lại. Tổng, từng dòng camp lấy thẳng từ Phân tích Ads nên hai màn luôn cùng một số.
+"""Màn "Nên tăng, nên tắt": số từng chiến dịch theo từng ngày. Tổng, từng dòng camp lấy thẳng từ Phân tích Ads nên hai màn luôn cùng một số.
 Chỉ tính quảng cáo tin nhắn (mess=1), đơn đã chốt. Không trả tên, số khách."""
 from collections import defaultdict
 from datetime import date
@@ -48,7 +48,7 @@ def dao(x):
             continue  # camp gắn sao mà khoảng này không có số
         o = tung.get((d['camp'], d['tk']), {})
         chi, dt, don = zip(*(o.get(n, (0, 0, 0)) for n in ngay))
-        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don))
+        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don))
     camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
     return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(HOA_VON, 4),
-                nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'])
+                nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'])

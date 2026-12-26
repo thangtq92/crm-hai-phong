@@ -6,7 +6,9 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.21 (đang chạy)** | 26/12/2026 15:11 | Sửa lỗi mở danh sách tài khoản quảng cáo Facebook | gba639c6f |
+| **3.23 (đang chạy)** | 26/12/2026 15:31 | Màn Ads xếp lại, thêm chỉ số bấm được, cảnh báo Facebook rõ | g84cc6990 |
+| 3.22 | 26/12/2026 15:15 | Lấy số Facebook 4 tài khoản cùng lúc | g57cceaf0 |
+| 3.21 | 26/12/2026 15:11 | Sửa lỗi mở danh sách tài khoản quảng cáo Facebook | gba639c6f |
 | 3.20 | 26/12/2026 15:05 | Tỷ lệ hoàn ở Đơn hàng, Khách hàng; khách để lại số vào diện chăm | gce76e022 |
 | 3.19 | 26/12/2026 14:44 | Msmile: báo cáo Ads từ POS, Facebook, có nút đồng bộ | gbf8f064f |
 | 3.18 | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
@@ -49,6 +51,41 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.23, 26/12/2026 15:31
+
+**Cập nhật**
+- Ads từ POS, Facebook: hai nguồn số chuyển lên cạnh tiêu đề. Bốn số chính to, nền màu theo kết quả; các số còn lại gọn trong hàng dưới.
+- Thêm Doanh thu từ Ads, Doanh thu khách cũ và Zalo, Số khách mua lại. Bấm vào chỉ số là ra danh sách đơn cộng thành số đó, hoặc bảng chiến dịch đã xếp theo số đó.
+- Lũy kế mở sẵn theo Kỳ, Kỳ đứng đầu.
+- Facebook báo sự cố: CRM tự chia nhỏ khoảng ngày và thử lại từng tài khoản. Vẫn hỏng thì báo rõ tài khoản nào, vì sao, số nào đang thiếu, khi nào thử lại.
+
+**Đã sửa lỗi**
+- Chuyển từ màn khác sang, phần nguồn số và nút Đồng bộ ngay có lúc bị trống.
+- Thanh lọc tràn ngang ở màn rộng khoảng 861 đến 1000 điểm ảnh.
+
+**Lỗi phát hiện, chưa sửa**
+- Dự án Thezela có 9 phép thử hỏng từ trước (đơn, số liệu, chấm lại, báo cáo khách hàng).
+
+**Nguy cơ còn lại**
+- Phần thử lại mới kiểm với Facebook giả. Chưa biết mã lỗi thật của TK 2, TK 8 lúc 15:22.
+- Danh sách đơn chưa đo tốc độ với khoảng ngày rất dài trên dữ liệu thật.
+- Bản quay lại: `/root/truoc-g84cc6990.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.22, 26/12/2026 15:15
+
+**Cập nhật**
+- Ads từ POS, Facebook: lấy số 4 tài khoản quảng cáo cùng lúc thay vì từng tài khoản. Facebook báo giới hạn thì tự dừng, lượt sau lấy tiếp.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Dự án Thezela có 9 phép thử hỏng từ trước (đơn, số liệu, chấm lại, báo cáo khách hàng).
+
+**Nguy cơ còn lại**
+- Mới đo tốc độ với Facebook giả. Mức nhanh hơn trên tài khoản thật chưa đo.
+- Bản quay lại: `/root/truoc-g57cceaf0.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.21, 26/12/2026 15:11
 

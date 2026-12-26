@@ -7,11 +7,12 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kiem_msmile import chay_ma, ok, so  # noqa: E402
 
-MA = r"""import contextlib, json, os, threading
+MA = r"""import contextlib, json, os, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from crm import core
 NAY = core.hom_nay(); ng = lambda n: core.cong_ngay(NAY, n)
+KH, DEM = threading.Lock(), [0, 0]
 HOI, TT = [], dict(loi=None, chi_hai=False)
 KHOA = 'EAA' + 'x' * 60
 def dong(n, ad, chi, camp='c1', nhom='g1', tin=0, mua=0, tien=0):
@@ -24,9 +25,12 @@ class Gia(BaseHTTPRequestHandler):
         u = urlsplit(s.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}; HOI.append((u.path, q, s.headers.get('Authorization')))
         ma, d = 200, {'data': []}
         tk = u.path.split('/')[1].replace('act_', '')
-        if TT['loi'] and (TT['loi'][2] in u.path): ma, d = TT['loi'][0], {'error': TT['loi'][1]}
+        if TT['loi'] and TT['loi'][2] in u.path and (len(TT['loi']) < 4 or TT['loi'][3](q)): ma, d = TT['loi'][0], {'error': TT['loi'][1]}
         elif u.path == '/me/adaccounts': d = {'data': [dict(id='act_111', name='TK3 MSmile', account_status=1, currency='VND'), dict(id='act_222', name='TK3 Tường Vi Msmile', account_status=1, currency='VND'), dict(id='act_333', name='TK An Cung', account_status=1, currency='VND'), dict(id='act_444', name='USD Msmile', account_status=1, currency='USD')]}
         elif u.path.endswith('/insights'):
+            with KH: DEM[0] += 1; DEM[1] = max(DEM)
+            time.sleep(TT.get('cho', 0))
+            with KH: DEM[0] -= 1
             r = json.loads(q['time_range']); ds = [x for x in SO[tk] if r['since'] <= x['date_start'] <= r['until']]
             if TT['chi_hai'] and r['since'] != r['until']: ma, d = 400, {'error': dict(code=100, error_subcode=1487534, message='Please reduce the amount of data')}
             elif 'after' not in q and len(ds) > 1: d = {'data': ds[:1], 'paging': dict(cursors=dict(after='A2'), next='http://x/?access_token=lo')}
@@ -51,7 +55,7 @@ class X:
 def loi(f):
     try: f(); return ''
     except core.Loi as e: return e.msg
-GET = (p.phan_tich_that, t.xem_nguon, t.ds_tk)
+GET = (p.phan_tich_that, p.don_that, t.xem_nguon, t.ds_tk)
 def goi(f, *a, **k):  # như máy chủ thật: API ghi chạy khi đang giữ khóa ghi, API GET thì không
     with contextlib.nullcontext() if f in GET else core.LOCK:
         kq = f(X(*a, **k)); db.commit(); return kq
@@ -81,7 +85,8 @@ ra['lay'] = t.lay_so()
 ch = cau_hinh(db, 'ads_that'); ra['ch'] = [ch['nguon'], ch['dau'] == ng(-29), ch['cuoi'] == NAY, ch['loi']]
 ra['dau_thu'] = all(h[2] == 'Bearer ' + KHOA for h in HOI) and not any(KHOA in json.dumps(h[1]) for h in HOI)
 xem = lambda cap='camp', tu=ng(-1), den=ng(-1), **l: p.tinh(db, tu, den, l, cap, p.THAT)
-g = xem(); ra['goc'] = {k: g[k] for k in ('dt_tong', 'don_tong', 'khac', 'sai_id', 'camp_la', 'doi', 'khach_cu', 'ngan_sach')} | dict(tong=g['tong'], ds=[[d['ten'], d['tk'], d['ma'], d['page'], d['chi'], d['don'], d['dt'], d['bat']] for d in g['ds']], goi=g['ten_goi'], luy=g['luy'][0]['tu'], thieu=g['lang_phi']['thieu_id'])
+g = xem(); ra['goc'] = {k: g[k] for k in ('dt_tong', 'don_tong', 'khac', 'sai_id', 'camp_la', 'doi', 'khach_cu', 'dt_cu', 'nguoi_cu', 'ngan_sach')} | dict(tong=g['tong'], ds=[[d['ten'], d['tk'], d['ma'], d['page'], d['chi'], d['don'], d['dt'], d['bat']] for d in g['ds']], goi=g['ten_goi'], luy=g['luy'][0]['tu'], thieu=g['lang_phi']['thieu_id'])
+q1 = dict(tu=ng(-1), den=ng(-1)); ra['don'] = goi(p.don_that, q1)['ds']; ra['don_loc'] = [[x['loai'] for x in goi(p.don_that, q1 | l)['ds']] for l in (dict(tk='TK3 MSmile'), dict(ma='BD522'))]; ra['don_kin'] = goi(p.don_that, q1, quyen=False)
 ra['nhom'] = [[d['ten'], d['chi'], d['don']] for d in xem('nhom')['ds']]; ra['page'] = [[d['ten'], d['don']] for d in xem('page')['ds']]; ra['loc'] = [xem(tk='TK3 MSmile')['tong']['don'], xem(ma='BD522')['tong']['chi'], xem(uu='Tin nhắn')['tong']['chi']]
 ra['api'] = {k: goi(p.phan_tich_that, dict(tu=ng(-2), den=NAY))[k] for k in ('co_du_lieu', 'that', 'ngay_du')}
 s = goi(t.xem_nguon); ra['nguon'] = [s['nguon'], s['fb']['khoa'], s['fb']['tk'], s['pos']['don'], s['pos']['co_id'], s['pos']['khop']]; ra['giau'] = KHOA not in json.dumps(s) and goi(t.xem_nguon, quyen=False)['fb']['khoa'] == ''
@@ -92,7 +97,20 @@ SO['111'][0]['spend'] = '210000'; SO['111'].pop(1); t.lay_so(ng(-1), ng(-1)); ra
 TT['chi_hai'] = True; ra['chia'] = [t.lay_so(ng(-4), NAY), len(dem())]; TT['chi_hai'] = False
 TT['loi'] = (400, dict(code=17, message='limit'), 'act_222'); ra['mot_hong'] = t.lay_so(); TT['loi'] = None
 TT['loi'] = (400, dict(code=190, message=KHOA), 'act_'); ra['khoa_hong'] = t.lay_so(); c = cau_hinh(db, 'ads_that'); ra['dung'] = [bool(c['dung']), t.den_luot(c, 'fb'), KHOA in json.dumps(c), len(dem())]; TT['loi'] = None
+ghi_ch = lambda **k: (core.LOCK.acquire(), ghi_cau_hinh(db, 'ads_that', {**cau_hinh(db, 'ads_that'), **k}), db.commit(), core.LOCK.release())
+ghi_ch(dung=''); SC = dict(code=2, message='Service temporarily unavailable ' + KHOA)
+TT['loi'] = (500, SC, 'act_222/insights', lambda q: json.loads(q['time_range'])['since'] != json.loads(q['time_range'])['until']); a = dem(); ra['nang'] = [t.lay_so(), dem() == a, goi(t.xem_nguon)['fb']['hong']]
+TT['loi'] = (500, SC, 'act_222'); l = [t.lay_so(), t.lay_so()]; s = goi(t.xem_nguon)['fb']; ra['su_co'] = [l[1], [[h[k] for k in ('tk', 'loai', 'ma', 'lan')] for h in s['hong']], bool(s['hong'] and s['hong'][0]['luc']), bool(s['thu_lai']), dem() == a, KHOA in json.dumps(cau_hinh(db, 'ads_that'))]
+LUOT = [0]
+TT['loi'] = (500, SC, 'act_222/campaigns', lambda q: (LUOT.__setitem__(0, LUOT[0] + 1), LUOT[0] <= 3)[1]); ra['thu_lai'] = [t.lay_so(), goi(t.xem_nguon)['fb']['hong'], LUOT[0]]; TT['loi'] = None
 ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=core.bay_gio()), 'fb')]
+c0 = cau_hinh(db, 'ads_that'); goc_keo = t.ghi_fb; GHI = []; t.ghi_fb = lambda db, i, *a: GHI.append((i, threading.get_ident()))
+SO.update({f'9{i}': [] for i in range(10)}); tk10 = [dict(id=f'9{i}', ten=f'TK {i} MSmile') for i in range(10)]
+with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'tk': tk10, 'dung': ''}); db.commit()
+DEM[:] = [0, 0]; TT['cho'] = .8; td = time.time(); l = t.lay_so(ng(-1), ng(-1)); ra['song_song'] = [l, DEM[1], time.time() - td < 6.5, len(set(GHI)), len({x[1] for x in GHI})]
+TT['cho'] = 0; HOI.clear(); TT['loi'] = (400, dict(code=17, message='limit'), 'act_'); ra['gioi_han'] = [t.lay_so(ng(-1), ng(-1)), len(HOI)]; TT['loi'] = None
+t.ghi_fb = goc_keo
+with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'dung': ''}); db.commit()
 t.lay_so(ng(-50), ng(-45)); ra['lui'] = cau_hinh(db, 'ads_that')['dau'] == ng(-50) and json.loads([h for h in HOI if h[0].endswith('/insights')][-1][1]['time_range'])['until'] >= ng(-30)
 goi(t.chon_tk, body=dict(tk=['111'])); ra['bo_tk'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE camp_id='c2'").fetchone()[0], db.execute("SELECT bat FROM fb_camp WHERE id='c2'").fetchone()[0]]
 # Tạm dùng số của POS Cake khi không có khóa Facebook
@@ -125,11 +143,19 @@ ok('mở lại danh sách tài khoản sau khi đã có khóa', d['tk_get'] == [
 ok('tài khoản đô la, tài khoản lạ thì không nhận', bool(d['usd']))
 ok('lần đầu lấy 30 ngày, đủ trang', d['lay'] == '' and d['ch'] == ['fb', True, True, ''], (d['lay'], d['ch']))
 ok('khóa nằm ở đầu thư, không nằm trên đường dẫn', d['dau_thu'])
+ok('Facebook quá tải vì hỏi nặng: tự chia nhỏ rồi lấy đủ', d['nang'] == ['', True, []], d['nang'])
+ok('Facebook sự cố: nêu đúng tài khoản, loại lỗi, số lượt hỏng, số cũ còn nguyên, không lộ khóa', 'TK3 Tường Vi' in d['su_co'][0] and d['su_co'][1:] == [[['TK3 Tường Vi Msmile', 'su_co', '2', 2]], True, True, True, False], d['su_co'])
+ok('lỗi thoáng qua: hỏi lại riêng tài khoản đó là xong', d['thu_lai'] == ['', [], 4], d['thu_lai'])
 g = d['goc']
 ok('chi phí, đơn, doanh thu từ ads', [g['tong'][k] for k in ('chi', 'don', 'dt', 'tin_nhan', 'don_fb', 'dt_fb', 'hien_thi')] == [550000, 5, 2650000, 17, 1, 900000, 3000], g['tong'])
 ok('đơn hủy, hoàn, người mới để lại số không tính', g['don_tong'] == 7 and g['dt_tong'] == 2650000 + 300000 + 100000 + 80000, (g['don_tong'], g['dt_tong']))
 ok('đơn không ID, đơn ID lạ, đơn đổi tách riêng', (g['khac'], g['sai_id'], g['doi'], g['camp_la']) == ({'don': 1, 'dt': 300000}, {'don': 1, 'dt': 100000}, 80000, 1), g)
 ok('khách cũ đặt lại', g['khach_cu'] == 2, g['khach_cu'])
+v = d['don']; cong = lambda l: (len([x for x in v if x['loai'] == l]), sum(x['doanh_thu'] for x in v if x['loai'] == l))  # noqa: E731
+ok('danh sách đơn cộng lại khớp từng ô trên màn', sum(x['doanh_thu'] for x in v) == g['dt_tong'] and cong('ads') == (g['tong']['don'], g['tong']['dt']) and cong('khac') == (1, 300000) and cong('sai') == (1, 100000) and cong('doi') == (1, 80000), v)
+ok('khách mua lại: đếm mỗi người một lần, tiền khớp', (g['nguoi_cu'], g['dt_cu']) == (len({x['sdt'] for x in v if x['cu']}), sum(x['doanh_thu'] for x in v if x['cu'])) == (1, 1200000), (g['nguoi_cu'], g['dt_cu']))
+ok('danh sách đơn theo bộ lọc như cả màn', len(d['don_loc'][0]) == 5 and d['don_loc'][1] == ['ads'], d['don_loc'])
+ok('không có quyền xem đơn cả đội thì không thấy tên, số khách', len(d['don_kin']['ds']) == len(v) and not d['don_kin']['ten_khach'] and not any(k in x for x in d['don_kin']['ds'] for k in ('ten', 'sdt', 'ma_don')) and 'Khách thử' == v[0]['ten'])
 ok('camp có mã, Page, trạng thái; hai TK 3 không lẫn', sorted(map(tuple, g['ds']), key=str) == sorted([('1-MSmile-BD577-An-Mess-CBO-Page2', 'TK3 MSmile', 'BD577', 'Page 2', 250000, 3, 2000000, True), ('2-MSmile-BD522-An-Mess-ABO-Page3', 'TK3 Tường Vi Msmile', 'BD522', 'Page 3', 300000, 1, 400000, True),
     ('0-MSmile-BD398-An-Mess-CBO-Page2', 'TK3 MSmile', 'BD577', 'Page 2', 0, 1, 250000, None)], key=str), g['ds'])
 ok('ngân sách CBO và ABO', (g['ngan_sach']['tong'], g['ngan_sach']['camp']) == (550000, 2), g['ngan_sach'])
@@ -143,6 +169,8 @@ ok('Facebook sửa số thì theo số mới', sorted(map(tuple, d['sua'])) == [
 ok('quá nhiều số thì tự chia nhỏ', d['chia'] == ['', 3], d['chia'])
 ok('một tài khoản hỏng, tài khoản khác vẫn lấy', 'TK3 Tường Vi' in d['mot_hong'] and 'giới hạn' in d['mot_hong'], d['mot_hong'])
 ok('khóa hỏng thì dừng chờ, giữ số cũ, không lưu khóa vào dữ liệu', 'hết hạn' in d['khoa_hong'] and d['dung'] == [True, False, False, 3], (d['khoa_hong'], d['dung']))
+ok('10 tài khoản lấy cùng lúc tối đa 4, ghi lần lượt một luồng', d['song_song'] == ['', 4, True, 10, 1], d['song_song'])
+ok('Facebook báo giới hạn thì thôi hỏi tiếp', 'giới hạn' in d['gioi_han'][0] and d['gioi_han'][1] <= 8, d['gioi_han'])
 ok('lịch tự lấy', d['moc'] == [True, False, False], d['moc'])
 ok('lấy khoảng cũ thì lấy liền, không hở ngày', d['lui'])
 ok('bỏ tài khoản thì bỏ số', d['bo_tk'] == [0, 0], d['bo_tk'])
