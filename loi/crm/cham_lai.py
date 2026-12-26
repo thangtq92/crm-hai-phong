@@ -20,7 +20,6 @@ NGUOI = 30       # đủ số ngày này không liên hệ thì thành data ngu�
 TINH_DON = 15    # đơn lên trong số ngày này kể từ lần nói chuyện gần nhất thì tính cho lần chăm đó
 DA_NOI = "(result LIKE '%: Đã nói chuyện' OR result LIKE '%: Khách hẹn gọi lại')"
 BAN = 'da_danh_dau_cham'  # khóa trong bảng settings: dữ liệu cũ đã được dò lại
-_TEN_MOC = {**{v: ('follow', k) for k, v in MOC_FOLLOW.items()}, **{v: ('cskh', k) for k, v in MOC_CSKH.items()}}
 
 
 def _cach(a, b):
@@ -123,6 +122,7 @@ def gan_lai(db, cid):
 
 def danh_dau_cu(db, chi_mau=False):
     """Dò lại lịch sử theo thứ tự thời gian để gắn dấu cho dữ liệu có từ trước."""
+    ten_moc = {**{v: ('follow', k) for k, v in MOC_FOLLOW.items()}, **{v: ('cskh', k) for k, v in MOC_CSKH.items()}}
     kh = [r[0] for r in db.execute('SELECT id FROM customers' + (' WHERE mau=1' if chi_mau else ''))]
     for cid in kh:
         for a in rows(db.execute("SELECT id,content FROM activities WHERE customer_id=? AND type='lien_he' ORDER BY created,id", (cid,))):
@@ -131,7 +131,7 @@ def danh_dau_cu(db, chi_mau=False):
             if chot and not ten:  # khách tự đặt, không phải lần chăm
                 sua(db, 'activities', a['id'], dict(nhom='', dot=0, nghi=None, moc=None))
                 continue
-            loai = _TEN_MOC.get(ten[1]) if ten else None
+            loai = ten_moc.get(ten[1]) if ten else None
             danh_dau(db, a['id'], dict(kind=loai[0], milestone=loai[1]) if loai else None, int(chot[1]) if chot else 0)
         for v in rows(db.execute("SELECT id,kind,milestone,done_at,result FROM tasks WHERE customer_id=? AND status='xong' AND done_at IS NOT NULL", (cid,))):
             # Việc xong nhờ chốt đơn: đơn đó sinh ra ngay trong lần này nên không coi là đơn đang đi

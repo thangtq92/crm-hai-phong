@@ -40,6 +40,7 @@ const MS = {
   nutXem: ngay => html`<span class="nhom-nut ms-xem">${ngay ? html`<button type="button" class="nut chinh" data-xem="${ngay}">Xem ngày ${fmt.ngay(ngay)}</button>` : ''}<button type="button" class="nut" data-xem="thang">Xem tháng này</button></span>`,
   ganXem: (el, doi) => on(el, 'click', '[data-xem]', b => { const v = b.dataset.xem; if (v === 'thang') { const [tu, den] = ky.khoang(v); return doi({ ky: v, tu, den }); } doi({ ky: v === homNay() ? 'nay' : v === congNgay(homNay(), -1) ? 'qua' : 'chon', tu: v, den: v }); }),
 };
+App.nhanHang = MS.nhanHang;
 Object.assign(_i, {
   dao_ads: 'M12 4v16M4 9l4-4 4 4M12 15l4 4 4-4',
   vuong_mien: 'M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z', tim_yeu: 'M12 20C6 16 3.500 12.500 3.500 9A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 20.500 9c0 3.500-2.500 7-8.500 11', mam: 'M12 20v-9M12 13C12 8 9 6 4 6c0 5 3 7 8 7M12 11c0-4 2.500-6 8-6 0 4.500-3 6.500-8 6.500',

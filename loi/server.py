@@ -18,12 +18,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quyen, sao_luu
+from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
-for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quyen', 'mau', 'san_pham', 'marketing'):
+for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing'):
     importlib.import_module('crm.api_' + m)
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'hoi_quy'):
     importlib.import_module('crm.bc_' + m)
@@ -164,7 +164,7 @@ def meta(x):
             'settings': core.cai_dat(x.db), 'cd_v': core.phien_ban_cai_dat(x.db), 'kich_ban': core.kich_ban(),
             'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien(), 'san_pham': sp,
             'ket_qua': core.KET_QUA, 'kenh': core.KENH, 'ly_do': core.LY_DO, 'nguon': core.NGUON, 'xung_ho': core.XUNG_HO,
-            'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH,
+            'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH, 'quy_trinh': quy_trinh.cho_giao_dien(),
             'hom_nay': core.hom_nay(), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
 
 

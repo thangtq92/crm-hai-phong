@@ -1,7 +1,7 @@
 """Luật riêng của Msmile: số gộp của khách, đơn đổi hàng, số nộp Trung tâm ghép bảng Doanh số cũ với đơn trong CRM."""
 import json
 
-from crm.core import cong_ngay, ngay_vn, one, sua
+from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.doanh_so import CON_HIEU_LUC, nhap
 from crm.luat import Luat as Chung
 
@@ -40,6 +40,16 @@ class Luat(Chung):
 
     def ten_camp(self, db, ds_ma):
         return dict(db.execute("SELECT qc_id, camp FROM ds_dong WHERE camp<>'' AND qc_id IN(SELECT value FROM json_each(?)) ORDER BY ngay, id", (json.dumps(ds_ma),)).fetchall())
+
+    HANG_KHACH = gop.HANG_KHACH
+
+    def khach_cu(self, db, dk, ts):
+        """Msmile giữ sẵn số gộp của từng khách, gồm cả đơn cũ và danh sách VIP không có trong bảng đơn."""
+        from crm import khach_cu
+
+        from .api_khai_thac import COT_CHAM, _cham  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        nay = khach_cu.ngay_nay()
+        return [c | dict(diem=_cham(c, nay)) for c in rows(db.execute(f'SELECT {COT_CHAM},c.sale_cu FROM customers c WHERE {dk}', ts))]
 
     def sau_don(self, db, cid):
         from . import api_doi_hang  # nạp muộn: tệp này cần các API lõi đã sẵn sàng

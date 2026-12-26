@@ -2,9 +2,10 @@
 
 Kỳ tính theo NGÀY CHĂM, không theo ngày lên đơn: tử số luôn nằm trong mẫu số nên tỷ lệ không vượt 100%.
 """
+from . import quy_trinh
 from .api_bao_cao import _ky, _ky_truoc
 from .cham_lai import DA_NOI, NGUOI, TINH_DON, xep_nhieu
-from .core import LY_DO, MOC_CSKH, MOC_FOLLOW, cong_ngay, hom_nay, route, rows
+from .core import LY_DO, cong_ngay, hom_nay, route, rows
 from .doanh_so import CON_HIEU_LUC, nhap
 
 NHOM = {'A': 'Đang theo', 'B': 'Data nguội', 'C': 'Khách cũ', 'M': 'Data mới'}
@@ -121,10 +122,11 @@ def bao_cao_cham_lai(x):
     ds, tong = _tong(x.db, tu, den)
     nv = {r['id']: r['name'] for r in x.db.execute('SELECT id,name FROM users')}
     chi_tiet = {}
-    for n, moc in (('A', MOC_FOLLOW), ('B', MOC_FOLLOW), ('C', {k: v for k, v in MOC_CSKH.items() if k})):
+    for n, bo in (('A', 'follow'), ('B', 'follow'), ('C', 'cskh')):
+        moc = [m for m in sorted(quy_trinh.BO[bo]) if m]
         cua = [a for a in ds if a['nhom'] == n]
         chi_tiet[n] = dict(
-            theo_moc=_bang(cua, lambda a: a['moc'], lambda k: 'Ngoài các mốc' if k is None else f'Ngày {k}: {moc.get(k, "")}', [*moc, None]),
+            theo_moc=_bang(cua, lambda a: a['moc'], lambda k: 'Ngoài các mốc' if k is None else f'Ngày {k}: {quy_trinh.ten_moc(bo, k)}'.rstrip(': '), [*moc, None]),
             theo_ly_do=_bang(cua, lambda a: a['ly_do']),
             theo_nguon=_bang(cua, lambda a: a['nguon']),
             theo_nv=_bang(cua, lambda a: a['nv'], lambda k: nv.get(k, 'Không rõ')))

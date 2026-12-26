@@ -1,6 +1,6 @@
 """Chia khách cũ cho sale theo đợt, và xếp chuỗi việc chăm sau mua cho từng khách.
 
-- Chỉ chia khách chưa giao ai mà gọi được (GOI_DUOC). Khách đang có người phụ trách không bị đụng tới.
+- Chỉ chia khách chưa giao ai mà gọi được (khach_cu.CHO_CHIA). Khách đang có người phụ trách không bị đụng tới.
 - Xem trước và lưu cùng chạy ke_hoach(). Lưu phải gửi kèm `dau` của lần xem trước: danh sách đã đổi, hoặc bấm hai lần, thì báo xem lại.
 - Chuỗi việc dùng lịch CSKH của lõi (MOC_CSKH) tính từ đơn nhận gần nhất: ngày được gọi làm mốc đang tới hạn, các mốc sau giữ đúng ngày.
 - Thu hồi một đợt: chỉ trả lại khách chưa ai đụng tới."""
@@ -8,57 +8,15 @@ import datetime as dt
 import hashlib
 from collections import Counter
 
-from crm import quyen, rules
-from crm.core import MOC_CSKH, Loi, bay_gio, bo_dau, chen, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, rows, sua
-from crm.doanh_so import CON_HIEU_LUC, nhap
-
-from .api_khai_thac import COT_CHAM, GOI_DUOC, NGHI_GOI, _cach, _cham
-from .gop import HANG_KHACH
+from . import du_an, khach_cu, rules
+from .core import MOC_CSKH, Loi, bay_gio, bo_dau, chen, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, rows, sua
+from .doanh_so import CON_HIEU_LUC, nhap
+from .khach_cu import LIEN_HE, NGAY_MUA, TEN, cach, nhom, nguoi_nhan
 
 TOI_DA = 2000    # khách mỗi đợt
-NHAN_HANG = 5    # mua chưa tới ngần này ngày thì coi như chưa nhận hàng, chưa gọi
 GAN = 3          # mốc chăm rơi vào ngần này ngày sau cuộc gọi đầu thì gộp vào cuộc đó
-HET_CHUOI = 120  # mua quá ngần này ngày thì thôi hỏi thăm theo đơn cũ, chuyển sang mời quay lại
-# khóa, tên, giải thích, chọn sẵn. Thứ tự này cũng là thứ tự được gọi trước
-NHOM = (('vua_mua', 'Vừa mua lần đầu', f'1 đơn, cách đây {NHAN_HANG} đến 19 ngày', 1),
-        ('keo', 'Nên kéo mua lần 2', '1 đơn, cách đây 20 đến 90 ngày', 1),
-        ('quen', 'Khách quen', f'Từ 2 đơn, cách đây {NHAN_HANG} đến 180 ngày', 1),
-        ('nguoi', 'Đang nguội', '1 đơn, cách đây 91 đến 180 ngày', 0),
-        ('lau', 'Lâu chưa mua', 'Lần mua cuối hơn 180 ngày trước', 0),
-        ('xac_minh', 'VIP cũ cần hỏi lại', 'Chỉ có ở danh sách VIP, chưa thấy đơn', 0),
-        ('chua_mua', 'Chưa mua', 'Từng hỏi, hoặc đơn bị hoàn, hủy', 0))
-TEN = {k: t for k, t, *_ in NHOM}
-VIEC = {'lau': 'Mời khách cũ quay lại', 'xac_minh': 'Hỏi lại khách VIP cũ: từng mua gì, size, màu', 'chua_mua': 'Hỏi lại nhu cầu, size, mẫu thích'}
-_LIEN_HE = ','.join(f"'{k}'" for k in rules.LIEN_HE)
-
-
-def nhom(c, nay):
-    """Nhóm của một khách; 'cho' = vừa mua, đợi nhận hàng."""
-    if not c['so_don_mua']:
-        return 'chua_mua'
-    if not c['mua_cuoi']:
-        return 'xac_minh'
-    n = _cach(c['mua_cuoi'], nay)
-    if n < NHAN_HANG:
-        return 'cho'
-    if n > 180:
-        return 'lau'
-    if c['so_don_mua'] > 1:
-        return 'quen'
-    return 'vua_mua' if n < 20 else 'keo' if n <= 90 else 'nguoi'
-
-
-def _khach(db):
-    return rows(db.execute(f"SELECT {COT_CHAM},c.sale_cu FROM customers c WHERE c.owner_id IS NULL AND {GOI_DUOC}", (cong_ngay(hom_nay(), -NGHI_GOI),)))
-
-
-def _nguoi_nhan(db):
-    """Người được nhận khách. chinh = chỉ thấy khách của mình (sale, CSKH), chọn sẵn; trưởng nhóm thì để quản lý tự chọn."""
-    ra = []
-    for u in rows(db.execute('SELECT id,name,role FROM users WHERE active=1 ORDER BY name')):
-        if quyen.la_sale(db, u['role']):
-            ra.append(dict(id=u['id'], name=u['name'], chinh='xem_het' not in quyen.cua(db, u['role'])))
-    return ra
+CHO_THEM = 30    # quá mốc cuối ngần này ngày thì thôi hỏi thăm theo đơn cũ, chuyển sang mời quay lại
+VIEC = {'lau': 'Mời khách cũ quay lại', 'xac_minh': 'Hỏi lại khách VIP cũ: từng mua gì, thích gì', 'chua_mua': 'Hỏi lại nhu cầu khách cũ'}
 
 
 def _doc(db, b):
@@ -70,9 +28,9 @@ def _doc(db, b):
         if any(i not in co for i in v):
             raise Loi(f'{ten[0].upper() + ten[1:]} không hợp lệ. Tải lại trang rồi chọn lại')
         return [i for i in co if i in v]
-    nguoi = {u['id']: u for u in _nguoi_nhan(db)}
+    nguoi = {u['id']: u for u in nguoi_nhan(db)}
     d = dict(nhom=ds('nhom', 'nhóm khách', list(TEN)), nguoi=[nguoi[i] for i in ds('nguoi', 'người nhận khách', list(nguoi))],
-             hang=ds('hang', 'hạng khách', HANG_KHACH) if b.get('hang') else [], moi_ngay=doc_int(b.get('moi_ngay'), 'Số khách mỗi ngày', 1, 100),
+             hang=ds('hang', 'hạng khách', du_an.luat().HANG_KHACH) if b.get('hang') else [], moi_ngay=doc_int(b.get('moi_ngay'), 'Số khách mỗi ngày', 1, 100),
              so_ngay=doc_int(b.get('so_ngay'), 'Số ngày', 1, 30), tu=doc_ngay(b.get('tu'), 'Ngày bắt đầu'), ve_sale_cu=bool(b.get('ve_sale_cu')))
     if d['tu'] < hom_nay():
         raise Loi('Ngày bắt đầu phải từ hôm nay trở đi')
@@ -98,26 +56,25 @@ def _sale_cu(nguoi):
 
 def chuoi_viec(k, don, xong, ngay):
     """Việc của một khách bắt đầu từ `ngay`: [(loại, tên, ngày, mốc, id đơn)]. don = (id, ngày nhận) của đơn gần nhất hoặc None."""
-    if don and k in ('vua_mua', 'keo', 'quen', 'nguoi') and _cach(don[1], dt.date.fromisoformat(ngay)) <= HET_CHUOI:
+    if don and k in ('vua_mua', 'keo', 'quen', 'nguoi') and cach(don[1], ngay) <= max(MOC_CSKH) + CHO_THEM:
         moc = [(m, cong_ngay(don[1], m)) for m in sorted(MOC_CSKH)]
         gan = cong_ngay(ngay, GAN)
         toi, sau = [m for m, d in moc if d <= gan and m not in xong], [x for x in moc if x[1] > gan]
-        ds = [('cskh', MOC_CSKH[toi[-1]], ngay, toi[-1], don[0])] if toi else [('goi', 'Hỏi thăm, gợi ý mẫu hợp size', ngay, None, None)]
+        ds = [('cskh', MOC_CSKH[toi[-1]], ngay, toi[-1], don[0])] if toi else [('goi', rules.VIEC_DINH_KY, ngay, None, None)]
         return ds + [('cskh', MOC_CSKH[m], d, m, don[0]) for m, d in sau]
     return [('goi', VIEC.get(k, 'Mời khách cũ quay lại'), ngay, None, None)]
 
 
 def ke_hoach(db, d):
     """Xếp khách cho từng người, từng ngày. Trả (các dòng, số khách hợp lệ). Không ghi gì."""
-    nay, thu_tu = dt.date.today(), {k: i for i, k in enumerate(d['nhom'])}
+    nay, thu_tu = khach_cu.ngay_nay(), {k: i for i, k in enumerate(d['nhom'])}
     ds = []
-    for c in _khach(db):
+    for c in khach_cu.doc(db):
         c['nhom'] = nhom(c, nay)
         if c['nhom'] in thu_tu and (not d['hang'] or c['hang'] in d['hang']):
-            c['diem'] = _cham(c, nay)
             ds.append(c)
     ds.sort(key=lambda c: (thu_tu[c['nhom']], -c['diem'], -c['tien_mua'], c['id']))
-    don = {r[0]: (r[1], r[2]) for r in db.execute("""SELECT customer_id,id,CASE WHEN cu=1 OR COALESCE(delivered,'')='' THEN substr(created,1,10) ELSE substr(delivered,1,10) END n
+    don = {r[0]: (r[1], r[2]) for r in db.execute(f"""SELECT customer_id,id,{NGAY_MUA} n
         FROM orders WHERE status='Giao thành công' AND loai<>'Đổi' ORDER BY n,id""")}
     xong = {}
     for r in db.execute("SELECT order_id,milestone FROM tasks WHERE kind='cskh' AND status='xong' AND order_id IS NOT NULL"):
@@ -125,7 +82,7 @@ def ke_hoach(db, d):
     # Việc đang có của từng người: quá hạn thì dồn vào ngày đầu
     ids, dau, cuoi = [u['id'] for u in d['nguoi']], d['ngay'][0], d['ngay'][-1]
     tai = {i: Counter() for i in ids}
-    for r in db.execute(f"SELECT owner_id,due,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({_LIEN_HE}) AND due<=? GROUP BY 1,2", (cuoi,)):
+    for r in db.execute(f"SELECT owner_id,due,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({LIEN_HE}) AND due<=? GROUP BY 1,2", (cuoi,)):
         if r[0] in tai:
             tai[r[0]][max(r[1], dau)] += r[2]
     cu, nhan, vi_tri, ra = _sale_cu(d['nguoi']) if d['ve_sale_cu'] else {}, dict.fromkeys(ids, 0), dict.fromkeys(ids, 0), []
@@ -153,37 +110,30 @@ def _dau(kh):
     return hashlib.sha1(repr([(r['id'], r['nv'], r['viec']) for r in kh]).encode()).hexdigest()
 
 
-def _duoc(x):
-    if not x.co('ms_khai_thac'):
-        raise Loi('Bạn chưa có quyền Khai thác khách', 403)
-
-
 @route('GET', '/api/chia_khach', quyen='khach_giao')
 def tong(x):
-    _duoc(x)
-    db, nay = x.db, dt.date.today()
+    db, nay = x.db, khach_cu.ngay_nay()
     dem, hang = {k: dict(so=0, tien=0) for k in [*TEN, 'cho']}, Counter()
-    for c in _khach(db):
+    for c in khach_cu.doc(db):
         o = dem[nhom(c, nay)]
         o['so'] += 1
         o['tien'] += 0 if c['xac_minh'] else c['tien_mua']
         hang[c['hang']] += 1
     giu = dict(db.execute('SELECT owner_id,COUNT(*) FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 AND dnc=0 GROUP BY 1').fetchall())
-    viec = dict(db.execute(f"SELECT owner_id,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({_LIEN_HE}) AND due<=? GROUP BY 1", (hom_nay(),)).fetchall())
+    viec = dict(db.execute(f"SELECT owner_id,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({LIEN_HE}) AND due<=? GROUP BY 1", (hom_nay(),)).fetchall())
     # Kết quả từng đợt chỉ tính việc xảy ra sau lúc chia; khách đã chuyển người vẫn tính cho đợt
     dot = rows(db.execute(f"""SELECT d.id,d.luc,d.moi_ngay,d.tu,d.den,u.name nguoi_chia,COUNT(k.customer_id) so,COALESCE(SUM(k.thu_hoi),0) thu_hoi,
           COALESCE(SUM(k.thu_hoi=0 AND EXISTS(SELECT 1 FROM activities a WHERE a.customer_id=k.customer_id AND a.type='lien_he' AND a.created>=d.luc)),0) da_goi,
           COALESCE(SUM(k.thu_hoi=0 AND EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=k.customer_id AND o.loai<>'Đổi' AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND o.created>=d.luc)),0) da_mua,
           COALESCE(SUM((SELECT SUM(o.total) FROM orders o WHERE k.thu_hoi=0 AND o.customer_id=k.customer_id AND o.loai<>'Đổi' AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND o.created>=d.luc)),0) tien
         FROM chia_dot d LEFT JOIN users u ON u.id=d.user_id LEFT JOIN chia_khach k ON k.dot=d.id GROUP BY d.id ORDER BY d.id DESC LIMIT 100"""))
-    return {'nhom': [dict(khoa=k, ten=t, mo_ta=m, san=bool(s), **dem[k]) for k, t, m, s in NHOM], 'cho': dem['cho']['so'], 'hang': {h: hang[h] for h in HANG_KHACH},
-            'nguoi': [u | dict(giu=giu.get(u['id'], 0), viec=viec.get(u['id'], 0)) for u in _nguoi_nhan(db)], 'dot': dot, 'toi_da': TOI_DA,
+    return {'nhom': [dict(khoa=k, ten=t, mo_ta=m, san=bool(s), **dem[k]) for k, t, m, s in khach_cu.ds_nhom() if k != 'xac_minh' or dem[k]['so']], 'cho': dem['cho']['so'], 'hang': {h: hang[h] for h in du_an.luat().HANG_KHACH},
+            'nguoi': [u | dict(giu=giu.get(u['id'], 0), viec=viec.get(u['id'], 0)) for u in nguoi_nhan(db)], 'dot': dot, 'toi_da': TOI_DA, 'moi_ngay': khach_cu.MOI_NGAY,
             'chua_duyet_gia': db.execute('SELECT COUNT(*) FROM san_pham WHERE dang_ban=1 AND gia_duyet=0').fetchone()[0]}
 
 
 @route('POST', '/api/chia_khach/xem', quyen='khach_giao')
 def xem(x):
-    _duoc(x)
     d = _doc(x.db, x.body)
     kh, co = ke_hoach(x.db, d)
     ten = {u['id']: u['name'] for u in d['nguoi']}
@@ -198,7 +148,6 @@ def xem(x):
 
 @route('POST', '/api/chia_khach/luu', quyen='khach_giao')
 def luu(x):
-    _duoc(x)
     db, uid, d = x.db, x.user['id'], _doc(x.db, x.body)
     kh, _ = ke_hoach(db, d)
     if not kh:
@@ -225,7 +174,6 @@ def luu(x):
 @route('POST', '/api/chia_khach/thu_hoi', quyen='khach_giao')
 def thu_hoi(x):
     """Trả khách về chưa giao ai. Giữ lại khách đã được liên hệ, đã có đơn, có việc thêm tay, có sự cố hoặc đã chuyển cho người khác."""
-    _duoc(x)
     db, uid = x.db, x.user['id']
     d = one(db.execute('SELECT * FROM chia_dot WHERE id=?', (doc_int(x.body.get('dot'), 'Đợt chia', 1),)))
     if not d:

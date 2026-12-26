@@ -6,13 +6,13 @@ from functools import lru_cache
 from itertools import groupby
 
 from crm import quyen, rules
+from crm.khach_cu import GOI_DUOC, NGHI_GOI, TIEN_TOI_DA, cach as _cach, diem_nhip
 from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nho, route, rows
 
 from . import ads_that, api_phan_tich, gop, hang
 from .gop import HANG_KHACH, NHOM_MUA
 
 quyen.MAN_KHACH.append('ms_khai_thac')  # màn này mở hồ sơ và ghi kết quả gọi của khách
-NGHI_GOI = 7     # vừa liên hệ trong ngần này ngày thì chưa gọi lại
 KEO = (5, 75)    # mua đúng 1 đơn, cách đây từng này ngày: lúc nên kéo mua lần 2. Hơn nửa khách quay lại là trong 15 ngày đầu
 CUA_SO = 90      # "mua lại" = có đơn thứ hai trong ngần này ngày kể từ lần mua đầu
 IT_MAU = 20      # dưới ngần này khách thì tỷ lệ chưa đáng tin
@@ -20,7 +20,6 @@ MOI_VE = 30      # hàng về trong ngần này ngày thì gọi là mới
 LECH_GIA = 0.15  # cùng tầm giá = chênh không quá 15%
 SO_MAU_MOI = 3
 DIEM_HANG = {'VIP': 30, 'Thân thiết': 24, 'Quen': 16, 'Mới': 8}
-TIEN_TOI_DA = 5_000_000  # mua từ mức này trở lên được trọn 30 điểm tiền
 
 COT_GON = """c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.page,c.size,c.mau_thich,c.ma_hay_mua,c.hang,c.so_don_mua,c.so_bo,c.tien_mua,
   c.mua_cuoi,c.so_hoan,c.xac_minh,c.trong_kho,c.sale_cu,c.status,c.owner_id,u.name owner_name,c.dnc,c.consent,c.created,c.updated,
@@ -29,11 +28,6 @@ COT_GON = """c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.page,c.size,c
   (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công') so_don"""
 COT_CHAM = 'c.id,c.hang,c.so_don_mua,c.tien_mua,c.mua_cuoi,c.so_hoan,c.xac_minh,c.ma_quan_tam,c.size,c.owner_id,c.so_doi,c.so_bo'  # đọc cho mọi khách nên lấy ít cột
 COT_THEM = 'c.so_doi,c.canh_bao,c.mau_hay_mua,c.ma_quan_tam'
-# Gọi được: chưa từ chối, không dừng chăm, không vướng đơn đang đi hay khiếu nại, chưa ai liên hệ mấy ngày nay. Tham số: ngày
-GOI_DUOC = """c.dnc=0 AND c.status NOT IN('Sai số','Không nhu cầu','Từ chối liên hệ')
-  AND c.id NOT IN(SELECT customer_id FROM orders WHERE status IN('Chờ giao','Đang giao'))
-  AND c.id NOT IN(SELECT customer_id FROM incidents WHERE status='Đang xử lý')
-  AND c.id NOT IN(SELECT customer_id FROM activities WHERE type='lien_he' AND created>=?)"""
 NGAY_MUA = "CASE WHEN o.cu=1 OR COALESCE(o.delivered,'')='' THEN substr(o.created,1,10) ELSE substr(o.delivered,1,10) END"
 
 
@@ -54,30 +48,14 @@ def _goi_duoc(x, them='', ts=()):
                              [*a, *ts, cong_ngay(hom_nay(), -NGHI_GOI)]))
 
 
-@lru_cache(5000)  # hàng nghìn khách nhưng chỉ vài trăm ngày mua khác nhau
-def _cach(ngay, nay):
-    return (nay - dt.date.fromisoformat(ngay[:10])).days
-
-
 @lru_cache(5000)
 def _nhom(mua_cuoi, nay):
     return gop.nhom_mua(mua_cuoi, nay.isoformat())
 
 
-def _diem_nhip(n):
-    """0-40 điểm theo số ngày từ lần mua cuối: cao nhất lúc 5-90 ngày, chưa nhận hàng thì khoan mời, để lâu thì nguội dần."""
-    if n < KEO[0]:
-        return 0
-    if n <= 90:
-        return 40
-    if n <= 180:
-        return 40 - (n - 90) * 20 / 90
-    return max(5, 20 - (n - 180) * 15 / 185)
-
-
 def _cham(c, nay):
     """Điểm 0-100 = nhịp mua 40 + hạng 30 + tiền đã mua 30, trừ tới 40 theo tỷ lệ hoàn."""
-    d = _diem_nhip(_cach(c['mua_cuoi'], nay)) if c['mua_cuoi'] else 5 if c['ma_quan_tam'] else 0
+    d = diem_nhip(_cach(c['mua_cuoi'], nay)) if c['mua_cuoi'] else 5 if c['ma_quan_tam'] else 0
     d += DIEM_HANG.get(c['hang'], 0)
     if not c['xac_minh']:  # tiền ghi ở tab VIP chưa chắc, không lấy để chấm
         d += min(c['tien_mua'] / TIEN_TOI_DA, 1) * 30

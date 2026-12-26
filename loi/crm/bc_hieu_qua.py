@@ -5,6 +5,7 @@ Cuộc gọi theo người gọi, việc theo người được giao. Mốc sau 
 """
 import datetime as dt
 
+from . import quy_trinh
 from .api_cham_lai import _bang, _doc
 from .bc_chung import DON, Ky
 from .bc_khach_hang import CHIA, IT_MAU, PHEU, chia, khach_moi
@@ -92,4 +93,4 @@ def hieu_qua(x):
             'don_dau': _dem([d[0] / 24 for d in don], NGAY), 'cham': _dem([d[1] for d in don], CHAM),
             'gio': [[*o, *v] for o, v in sorted(luoi.items())],  # [thứ, giờ đầu của khung 2 giờ, số cuộc, nghe máy]
             'ket_qua': [dict(ten=t, so=n) for t, n in sorted(kq_goi.items(), key=lambda o: -o[1])], 'hen': hen,
-            'moc': _bang(cs, lambda a: a['moc'], lambda n: 'Ngoài các mốc' if n is None else f'Ngày {n}: {MOC_CSKH.get(n, "")}', [*(n for n in MOC_CSKH if n), None])}
+            'moc': _bang(cs, lambda a: a['moc'], lambda n: 'Ngoài các mốc' if n is None else f'Ngày {n}: {quy_trinh.ten_moc("cskh", n)}'.rstrip(': '), [*(n for n in sorted(MOC_CSKH) if n), None])}

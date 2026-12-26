@@ -41,6 +41,12 @@ class Luat:
         """{mã quảng cáo: tên chiến dịch} theo dữ liệu quảng cáo riêng của dự án."""
         return {}
 
+    HANG_KHACH = []  # các hạng khách của dự án, hạng cao trước; rỗng = không chia hạng
+
+    def khach_cu(self, db, dk, ts):
+        """Khách cũ theo điều kiện dk (bảng c), kèm số gộp như khach_cu._tu_don. None = để lõi tính từ đơn hàng."""
+        return None
+
     def sau_don(self, db, cid):
         """Sau mọi thay đổi đơn hàng của một khách."""
 

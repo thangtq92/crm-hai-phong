@@ -28,7 +28,7 @@ _DU_PHONG = """if (typeof App === 'undefined') for (const s of document.currentS
 
 # Gói tải sau: tệp trong cùng gói dùng lẫn nhau được. Phần khác của phần mềm không được gọi hàm nằm trong đây, trừ khi đang ở màn thuộc gói đó
 SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'bc-san-pham', 'bc-hieu-qua', 'bc-nhan-su', 'bc-hoi-thoai', 'bc-tuy-chinh', 'bc-khach-vang', 'pos-ban', 'pos-hoan', 'hoi-quy', 'cham-lai', 'marketing', 'mkt-quang-cao', 'mkt-nghien-cuu'),
-       'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu'), 'cai-dat': ('cai-dat', 'phan-quyen', 'ket-noi'), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',)}
+       'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu'), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',)}
 NEN = 'cot.js'  # hết phần nền: ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
 _MAN = re.compile(r"App\.page\(\s*('[\w-]+'|MAN)\s*,\s*\{(.*?)\basync render\(", re.S)
 
