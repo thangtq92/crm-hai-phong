@@ -1,3 +1,4 @@
+'use strict';
 /* Tự báo lỗi của trang về Sổ lỗi ở Trung tâm. Nạp trước mọi tệp khác. Không hiện gì cho người dùng, không gửi chữ họ nhập, tên hay số điện thoại khách.
    Hỏng ở đây thì im lặng bỏ qua, không bao giờ làm hỏng trang. */
 (() => {
