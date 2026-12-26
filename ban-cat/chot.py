@@ -28,9 +28,10 @@ assert len(NHOM) == len(set(NHOM)) > 40, NHOM
 POS = [x for x in NHOM if x.startswith(('pos_', 'pancake', 'dong_bo', 'don_pos'))]; KHAC = [x for x in NHOM if x not in POS]
 bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn lại', L, 'kiem_tra.py', KHAC, 0), ('lõi Msmile, POS', L, 'kiem_tra.py', POS, 1), ('lõi Msmile, còn lại', L, 'kiem_tra.py', KHAC, 1),
            ('tên hàng An Cung', L, os.path.join(B, 'du_an', 'an-cung', 'kiem', 'kiem_ten_hang.py'), [], 0), ('riêng Msmile', L, M + r'\kiem\kiem_msmile.py', [], 1),
-           ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Nên tăng, nên tắt Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
+           ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Tăng, tắt, lên camp Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
            ('Trung tâm', B, r'trung_tam\kiem_tra.py', ['8891'], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
+bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
     env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)

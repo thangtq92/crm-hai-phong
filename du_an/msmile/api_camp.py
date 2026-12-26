@@ -148,6 +148,41 @@ def lenh(r):
     return ra('thu', 0, f"Mới chi {tien(r.get('chi3') or 0)} trong 3 ngày, chưa đủ {tien(ads.NGUONG['camp'])} để kết luận")
 
 
+CANH_CHI, CANH_CUOI = 100_000, 150_000  # chi 3 ngày từ 100k mới nhắc; từ 150k chưa đơn là sắp chạm mức tắt 250k
+NHOM_VIEC = ['cat', 'tang', 'canh', 'giu', 'cho']
+
+
+def canh_bao(r, co_don_nay=False):
+    """Điều cần để ý ở một camp dù chưa phải tắt. Mỗi ý một câu, nặng đứng trước."""
+    ra, hv = [], r.get('hoa_von')
+    if _hoan_cao(r):
+        ra.append(f"{'Mã ' + r['ma'] if r.get('hoan_theo_ma') and r.get('ma') else 'Camp'} hoàn {_x(r['hoan'])}%: không tăng, không nhân bản")
+    if r['chi_tu_dau'] < 250_000 and r['chi_tu_dau'] >= CANH_CUOI and not r['don_tu_dau']:
+        ra.append(f"Đã chi {tien(r['chi_tu_dau'])} chưa có đơn, chạm {tien(250_000)} thì tắt")
+    elif (r.get('chi3') or 0) >= CANH_CHI and not r.get('don3'):
+        ra.append(f"3 ngày chi {tien(r['chi3'])} chưa có đơn")
+    elif (r.get('chi3') or 0) >= CANH_CHI and hv and (r['roas3'] or 0) < hv:
+        ra.append(f"ROAS 3 ngày {_so(r['roas3'] or 0)}, dưới hòa vốn {_so(hv)}")
+    elif r.get('xu_huong_chu') == 'giảm' and r.get('roas_truoc'):
+        ra.append(f"ROAS đang giảm, từ {_so(r['roas_truoc'])} còn {_so(r['roas3'] or 0)}")
+    if co_don_nay and r['chi_homnay'] >= 250_000 and not r['don_homnay']:
+        ra.append(f"Hôm nay chi {tien(r['chi_homnay'])} chưa có đơn")
+    return ra
+
+
+def viec(r, co_don_nay=False):
+    """Xếp camp đang chạy vào đúng một nhóm việc, từ lệnh của lenh(): cat (tắt, giảm), tang, canh (để ý), giu, cho (chờ thêm số)."""
+    canh, hd = canh_bao(r, co_don_nay), r['hanh_dong']
+    nhom = 'cat' if hd in ('tat', 'giam') else 'tang' if hd == 'tang' else 'canh' if canh else 'giu' if hd == 'giu' else 'cho'
+    tot = nhom == 'cho' and (r.get('bien') or 0) >= 1.2
+    noi = canh[0] if nhom == 'canh' else r['ly_do']
+    if nhom == 'tang' and r.get('hoa_von') and r.get('roas3'):
+        noi = f"ROAS 3 ngày {_so(r['roas3'])}, gấp {_x(r['roas3'] / r['hoa_von'])} lần hòa vốn"
+    if tot:
+        noi = f"Đang tốt, ROAS {_so(r['roas3'])}. Chi thêm khoảng {tien(ads.NGUONG['camp'] - r['chi3'])} là đủ số để quyết"
+    return dict(nhom=nhom, canh=[] if hd == 'tat' else canh[1:] if nhom == 'canh' else canh, trien_vong=tot, noi=noi)
+
+
 def _du_kien(ds):
     """Tiền camp đang chạy sẽ tiêu ngày mai nếu làm đúng lệnh. Camp mới bật chưa đủ ngày: tính ít nhất 250k."""
     return round(sum((max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb']) * (100 + r['pt']) / 100 for r in ds))
@@ -344,10 +379,15 @@ def _tong(ds):
     return sum(r['ngan_sach'] for r in ds if not r['du_phong'])
 
 
+def _chua_len(ds, chay):
+    """Bỏ camp thuộc kế hoạch này đã lên và đã có số, để không tính tiền hai lần."""
+    len_roi = {(_chuan_ten(r['ten_camp']), r['tk']) for r in ds if r['tt'] == 'da_len'}
+    return [r for r in chay if (_chuan_ten(r['camp']), r['tk']) not in len_roi]
+
+
 def _dang_chi(s, ds, chay=None):
     """Tiền camp cũ chạy tiếp; camp trong kế hoạch này đã lên và đã có số thì không tính hai lần."""
-    len_roi = {(_chuan_ten(r['ten_camp']), r['tk']) for r in ds if r['tt'] == 'da_len'}
-    return _du_kien([r for r in (s.dang_chay() if chay is None else chay) if (_chuan_ten(r['camp']), r['tk']) not in len_roi])
+    return _du_kien(_chua_len(ds, s.dang_chay() if chay is None else chay))
 
 
 def nguyen_tac(s, tran, dang_chi):
@@ -402,6 +442,36 @@ def ke_hoach(db, ngay, s=None, pt=None):
 @route('GET', '/api/camp/ke_hoach', quyen='ms_camp')
 def api_ke_hoach(x):
     return ke_hoach(x.db, _doc_ngay_kh(x.q.get('ngay')))
+
+
+def _ngan_sach(db):
+    """{(camp, tk): ngân sách ngày đang đặt}. Đặt ở camp thì lấy ở camp, không thì cộng các nhóm."""
+    return {(r[0], r[1]): r[2] or r[3] or None for r in db.execute("""SELECT camp,tk,SUM(CASE WHEN nhom_qc='' THEN ngan_sach END),
+        SUM(CASE WHEN nhom_qc<>'' THEN ngan_sach END) FROM ngan_sach_ads WHERE mess=1 GROUP BY camp,tk""")}
+
+
+@route('GET', '/api/camp/quyet_dinh', quyen='ms_camp')
+def api_quyet_dinh(x):
+    """Màn "Tăng, tắt, lên camp": camp đang chạy đã xếp theo việc, cùng kế hoạch lên mới và trần chi của ngày đó."""
+    db, ngay = x.db, _doc_ngay_kh(x.q.get('ngay'))
+    s = So(db)
+    kh = ke_hoach(db, ngay, s)
+    if not s.co:
+        return kh | dict(chay=[], tre=0, lap_cu=False)
+    chay, ns = _chay_kem_da_lam(db, s), _ngan_sach(db)
+    lay = ('camp', 'tk', 'page', 'ma', 'loai', 'tuoi', 'hanh_dong', 'pt', 'nhan_ban', 'hang', 'roas3', 'hoa_von', 'chi3', 'dt3', 'don3', 'hoan',
+           'mau_nho', 'hoan_theo_ma', 'chi_homnay', 'don_homnay', 'da_lam', 'da_lam_lenh')
+    ds = []
+    for r in chay:
+        dat = ns.get((r['camp'], r['tk']))
+        goc = dat or r['ngan_sach_tb']
+        ds.append({k: r.get(k) for k in lay} | viec(r, s.co_don_den >= s.nay) | dict(ngan_sach=goc, da_dat=bool(dat), ngan_sach_moi=int(round(goc * (100 + r['pt']) / 100, -4) if r['pt'] > -100 else 0)
+                                                                                    if r['pt'] else goc))
+    ds.sort(key=lambda r: (NHOM_VIEC.index(r['nhom']), r['hanh_dong'] != 'tat', not r['trien_vong'], -(r['chi3'] or 0)))
+    nap = db.execute("SELECT max(luc) FROM nap_ads WHERE bang IN('ads','ds') AND so>0").fetchone()[0] or ''
+    return kh | dict(chay=ds, dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
+                     tre=max(0, (core.dt.date.fromisoformat(s.nay) - core.dt.date.fromisoformat(s.ngay_du)).days - 1),
+                     lap_cu=any(r['tt'] == 'de_xuat' and r['sua_luc'] < nap for r in kh['ds']))
 
 
 @route('POST', '/api/camp/lap', quyen='ms_camp')
@@ -575,12 +645,8 @@ def api_chep(x):
 
 
 # ---------- Camp đang chạy ----------
-@route('GET', '/api/camp/dang_chay', quyen='ms_camp')
-def api_dang_chay(x):
-    db, s = x.db, So(x.db)
-    dem = {k: 0 for k in LENH}
-    if not s.co:
-        return dict(co_du_lieu=False, ngay_du='', cu=False, ds=[], dem=dem, tong={})
+def _chay_kem_da_lam(db, s):
+    """Camp đang chạy kèm lệnh và đã làm hay chưa. Ghi lại lệnh của hôm nay để sau này đo."""
     ds = s.dang_chay()
     if not s.cu:
         _luu_lenh(db, s, ds)
@@ -589,6 +655,17 @@ def api_dang_chay(x):
         c = da.get((r['camp'], r['tk']))
         r['da_lam'] = bool(c and c['da_lam'])
         r['da_lam_lenh'] = c['hanh_dong'] if r['da_lam'] else ''
+    return ds
+
+
+@route('GET', '/api/camp/dang_chay', quyen='ms_camp')
+def api_dang_chay(x):
+    db, s = x.db, So(x.db)
+    dem = {k: 0 for k in LENH}
+    if not s.co:
+        return dict(co_du_lieu=False, ngay_du='', cu=False, ds=[], dem=dem, tong={})
+    ds = _chay_kem_da_lam(db, s)
+    for r in ds:
         dem[r['hanh_dong']] += 1
     thu_tu = ['tat', 'giam', 'tang', 'giu', 'thu']
     ds.sort(key=lambda r: (thu_tu.index(r['hanh_dong']), -(r['chi3'] or 0), -r['chi_homnay']))
