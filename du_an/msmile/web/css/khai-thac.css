@@ -39,7 +39,9 @@
 
 /* Điểm và nhãn nhịp mua trong bảng */
 .kt-diem { display: inline-block; min-width: 42px; padding: 3px 8px; text-align: center; border-radius: 99px; color: var(--chu-mo); background: var(--nen); } .kt-diem.cao { color: #12694a; background: #d9f3e7; } .kt-diem.vua { color: #8f4a08; background: #fdeedd; }
-.kt-ly > .kt-nhan { width: fit-content; margin-bottom: 3px; padding: 1px 9px; font-size: var(--chu-nho); font-weight: 600; color: var(--mc); background: var(--mn); border-radius: 99px; }
+.kt-ly > .kt-cac-nhan { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 4px; } .kt-cac-nhan:empty { display: none; }
+.kt-nhan .icon { width: 14px; height: 14px; }
+.kt-nhan { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 1px 7px; font-size: var(--chu-nho); font-weight: 600; color: var(--mc); background: var(--mn); border-radius: 99px; }
 
 .kt-hai .bc-vach i { background: var(--m3); }
 /* Bảng khách */
@@ -64,7 +66,7 @@
 @media (max-width: 1280px) { .kt-luoi { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1100px) { .kt-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .kt-chon { bottom: calc(var(--cao-duoi) + 10px); } .kt-bang.the .kt-dinh { position: static; } .kt-bang.the .kt-cham { flex: none; justify-content: center; width: 40px; height: 44px; margin: -5px 0 -5px -8px; } .kt-bang.the .kt-cham input { width: 24px; height: 24px; } .kt-tl { display: block; } .kt-bang.the tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } 
-  .kt-loc .loc { flex-wrap: nowrap; overflow-x: auto; } .kt-loc .loc > * { flex: none !important; width: auto !important; min-width: 0; max-width: 200px; } .kt-loc .loc select { min-width: 138px !important; } .kt-nhom { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 6px; margin-bottom: 8px; scrollbar-width: none; } .kt-nhom button { flex: 0 0 auto; min-width: 176px; }
+  .kt-loc .loc { flex-wrap: nowrap; overflow-x: auto; } .kt-loc .loc > * { flex: none !important; width: auto !important; min-width: 0; max-width: 240px; } .kt-loc .loc select { min-width: 138px !important; } .kt-nhom { display: flex; gap: 10px; overflow-x: auto; margin-inline: -12px; padding: 2px 12px 6px; margin-bottom: 8px; scrollbar-width: none; } .kt-nhom button { flex: 0 0 auto; min-width: 176px; }
   .kt-tk-dau { flex-wrap: wrap; gap: 8px; } .kt-tk-dau h2, .kt-tk-dau p { flex: 1 0 100%; } .kt-tk-dau select { flex: 1; min-width: 0; } .kt-tk-dau .tab button { min-height: 42px; padding-inline: 10px; }
   .kt-luoi { grid-template-columns: minmax(0, 1fr); gap: 12px; } .kt-mausac button { min-height: 42px; } .kt-cot { min-height: 170px; } .kt-the h3 button { min-height: 40px; margin-block: -10px; }
 }
