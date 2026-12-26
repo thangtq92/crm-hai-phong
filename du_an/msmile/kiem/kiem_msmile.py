@@ -1,6 +1,7 @@
 """Kiểm phần riêng của Msmile trên dữ liệu tự sinh, thư mục tạm, cổng 8779. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_msmile.py"""
 import datetime as dt
 import json
+from urllib.parse import quote
 import os
 import sqlite3
 import subprocess
@@ -149,6 +150,14 @@ def nghiep_vu(db):
     ok('bấm size, màu, mã ra đúng số khách ghi trên dòng', s == 200 and 0 < r['tong'] <= L['khach'] and r['thong_ke']['khach'] == r['tong'], r.get('tong'))
     ok('ba điều kiện phải trên cùng một món', goi('sale', '/api/khai_thac/goi_hom_nay?size=S&ma=BD522')[1]['tong'] == 0)
     ok('size, khoảng ngày sai thì báo', [goi('sale', '/api/khai_thac/goi_hom_nay?' + d)[0] for d in ('size=ZZ', 'ky_mon=5', 'ky_mon=x')] == [400] * 3)
+    cu_page = c.execute('SELECT id,page FROM customers').fetchall()
+    c.execute("UPDATE customers SET page=CASE id%3 WHEN 0 THEN 'Page 2' WHEN 1 THEN 'Lụa thật' ELSE 'Zalo' END")
+    c.execute("INSERT INTO fb_page(ten,so) VALUES('Lụa thật','Page 2')"); c.commit()
+    s, r = goi('quanly', '/api/khai_thac/loc')
+    ok('một Page ghi hai kiểu chỉ còn một dòng, kèm tên thật', s == 200 and sorted(r['page']) == ['Page 2', 'Zalo'] and r['ten_page'].get('Page 2') == 'Lụa thật', r)
+    dem_p = {p: goi('quanly', '/api/khai_thac/goi_hom_nay?page=' + quote(p))[1]['tong'] for p in ('Page 2', 'Lụa thật', 'Zalo')}
+    ok('lọc Page 2 ra khách của cả hai cách ghi', dem_p['Page 2'] == dem_p['Lụa thật'] and dem_p['Page 2'] + dem_p['Zalo'] == goi('quanly', '/api/khai_thac/goi_hom_nay')[1]['tong'], dem_p)
+    c.executemany('UPDATE customers SET page=? WHERE id=?', [(p, i) for i, p in cu_page]); c.execute("DELETE FROM fb_page WHERE ten='Lụa thật'"); c.commit()
     s, r = goi('quanly', '/api/khai_thac/hang_moi?ma=BD600')
     ok('màu thích hiện thành chữ', s == 200 and all('[' not in k['mau_thich'] for k in r['ds']))
     s, r = goi('sale', '/api/khai_thac/len_viec', dict(ids=[3, 5], title='Báo hàng mới', due=ng(0)))

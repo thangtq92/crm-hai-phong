@@ -18,12 +18,31 @@ const MS = {
   _anhQc: {}, nhoAnh: d => { Object.assign(MS._anhQc, d?.anh_qc); return d; },
   anh: (ma, co = 'be') => { const a = MS._anhQc[ma]; return anhSP(a && !App.meta.san_pham.find(x => x.ma === ma)?.anh?.length ? { ma, anh: [a] } : ma || '', co); },
   oMa: (ma, chu = ma, co = 'be') => ma ? html`<span class="ms-ma">${MS.anh(ma, co)}<span>${chu}</span></span>` : '–',
+  /* Nhãn hạng khách: icon và màu riêng từng hạng. Khách chưa mua thì không có hạng */
+  HANG: { VIP: ['vip', 'vuong_mien'], 'Thân thiết': ['than', 'tim_yeu'], Quen: ['quen', 'khach'], Mới: ['moi', 'mam'] },
+  nhanHang: h => MS.HANG[h] ? html`<span class="ms-hang ${MS.HANG[h][0]}">${icon(MS.HANG[h][1])}${h}</span>` : '',
+  /* Ô chọn có hình, thay cho <select> khi cần icon hoặc ảnh. ds = [{v, hinh, ten, phu}]; phu là chữ mờ đi sau. Ô ẩn cùng tên giữ giá trị cho biểu mẫu.
+     Gắn một lần bằng MS.ganChonHinh(host, name => ds, (name, v) => {}) */
+  oChonHinh: (name, nhan, ds, v) => { const x = ds.find(d => d.v === v) || ds[0]; return html`<span class="ms-chon" data-chon-hinh="${name}"><button type="button" class="${v ? 'dang-loc' : ''}" aria-haspopup="menu" aria-label="${nhan}: ${x.ten}${x.phu ? ', ' + x.phu : ''}" title="${x.phu ? `${x.ten}, ${x.phu}` : ''}">${MS._mucChon(x)}${icon('xuong')}</button><input type="hidden" name="${name}" value="${v}"></span>`; },
+  _mucChon: x => html`<span class="ms-muc">${x.hinh || ''}<span class="ms-chu">${x.nhan || x.ten}${x.phu ? html` <small>${x.phu}</small>` : ''}</span></span>`,
+  ganChonHinh: (host, layDs, doi) => on(host, 'click', '.ms-chon > button', b => {
+    const o1 = b.parentElement, name = o1.dataset.chonHinh, ds = layDs(name), v = $('input', o1).value;
+    App.menu(b, ds.map(x => ({ ten: MS._mucChon(x), dang: x.v === v, lam: () => {
+      const t = document.createElement('div'); ve(t, MS.oChonHinh(name, b.getAttribute('aria-label').split(':')[0], ds, x.v));
+      const moi = t.firstElementChild; o1.replaceWith(moi); $('button', moi).focus({ preventScroll: true }); if (x.v !== v) doi(name, x.v);
+    } })));
+    const m = $$('.menu').pop(); m.classList.add('ms-menu'); /* xếp thẳng mép trái ô chọn, dài quá thì cuộn */
+    if (innerWidth > 860) m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, b.getBoundingClientRect().left)) + 'px';
+    $('[aria-current]', m)?.focus();
+  }),
   oNguoi: (hinh, chu) => html`<span class="ms-ma">${hinh}<span>${chu}</span></span>`,
   /* Nút trong ô trống: xem một ngày cụ thể hoặc cả tháng. Gắn bằng MS.ganXem(el, doi), doi nhận {ky, tu, den} như ganKy */
   nutXem: ngay => html`<span class="nhom-nut ms-xem">${ngay ? html`<button type="button" class="nut chinh" data-xem="${ngay}">Xem ngày ${fmt.ngay(ngay)}</button>` : ''}<button type="button" class="nut" data-xem="thang">Xem tháng này</button></span>`,
   ganXem: (el, doi) => on(el, 'click', '[data-xem]', b => { const v = b.dataset.xem; if (v === 'thang') { const [tu, den] = ky.khoang(v); return doi({ ky: v, tu, den }); } doi({ ky: v === homNay() ? 'nay' : v === congNgay(homNay(), -1) ? 'qua' : 'chon', tu: v, den: v }); }),
 };
 Object.assign(_i, {
+  vuong_mien: 'M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z', tim_yeu: 'M12 20C6 16 3.500 12.500 3.500 9A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 20.500 9c0 3.500-2.500 7-8.500 11', mam: 'M12 20v-9M12 13C12 8 9 6 4 6c0 5 3 7 8 7M12 11c0-4 2.500-6 8-6 0 4.500-3 6.500-8 6.500',
+  trang_page: 'M5 21V4M5 5h12l-2.500 4L17 13H5', qua_cau: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9', chua_giao: 'M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21a7 7 0 0 1 12-5M17 17l4 4M21 17l-4 4',
   sao: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z',
   loa: 'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',
   hoan: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5v1',

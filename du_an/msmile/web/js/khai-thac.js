@@ -17,9 +17,9 @@
   /* ---- Bảng khách dùng chung cho cả ba thẻ ---- */
   const COT = {
     diem: ['Điểm', c => html`<td class="phai-chu so" data-nhan="Điểm"><b class="kt-diem ${c.diem >= 80 ? 'cao' : c.diem >= 50 ? 'vua' : ''}">${c.diem}</b></td>`, 'Từ 0 đến 100: đúng nhịp mua lại, hạng khách, tiền đã mua; trừ điểm khách hay hoàn', 'phai-chu'],
-    ly_do: ['Vì sao nên gọi', c => html`<td class="kt-ly ca-dong" data-nhan="Vì sao nên gọi">${mang(c.ly_do).map((l, i) => html`<span class="${i || !c.nhom_mua ? '' : 'kt-nhan kt-n-' + c.nhom_mua}">${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
+    ly_do: ['Vì sao nên gọi', c => html`<td class="kt-ly ca-dong" data-nhan="Vì sao nên gọi"><span class="kt-cac-nhan">${c.nhom_mua ? html`<span class="kt-nhan kt-n-${c.nhom_mua}">${icon(BIEU[c.nhom_mua])}${mang(c.ly_do)[0]}</span>` : ''}${MS.nhanHang(c.hang)}</span>${mang(c.ly_do).slice(c.nhom_mua ? 1 : 0).map(l => html`<span>${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
     moi: ['Mẫu nên mời', c => html`<td class="kt-moi ca-dong" data-nhan="Mẫu nên mời">${c.mau_nen_moi?.length ? html`${c.mau_nen_moi.map(nhanMau)}<small>${[...new Set(c.mau_nen_moi.map(m => m.ly_do).filter(Boolean))].join('. ')}</small>` : html`<span class="mo">Chưa có mẫu phù hợp</span>`}</td>`],
-    mua: ['Đã mua', c => html`<td class="kt-mua" data-nhan="Đã mua">${c.so_don_mua ? html`<span class="so">${fmt.so(c.so_don_mua)} đơn, ${tr(c.tien_mua)}</span>${c.hang ? html` <span class="tt ${c.hang === 'VIP' ? 'dang' : ''}">${c.hang}</span>` : ''}` : html`<span class="mo">Chưa mua</span>`}${c.mua_cuoi ? html`<small>${fmt.ngay(c.mua_cuoi)}, ${cachDay(c.mua_cuoi)}</small>` : ''}</td>`],
+    mua: ['Đã mua', c => html`<td class="kt-mua" data-nhan="Đã mua">${c.so_don_mua ? html`<span class="so">${fmt.so(c.so_don_mua)} đơn, ${tr(c.tien_mua)}</span> ${MS.nhanHang(c.hang)}` : html`<span class="mo">Chưa mua</span>`}${c.mua_cuoi ? html`<small>${fmt.ngay(c.mua_cuoi)}, ${cachDay(c.mua_cuoi)}</small>` : ''}</td>`],
     mac: ['Size, màu', c => html`<td data-nhan="Size, màu">${c.size || '–'}<small>${c.mau_thich || ''}</small></td>`],
     nv: ['Phụ trách', c => html`<td class="kt-mua" data-nhan="Phụ trách">${c.owner_name ? MS.oNguoi(ddNV(c.owner_id), c.owner_name) : html`<span class="mo">Chưa giao</span>`}</td>`],
   };
@@ -154,9 +154,9 @@
   const dsTheo = (d, theo) => (theo === 'ma' ? d.theo_ma : d.theo_page) || [];
   const bangTheo = (d, theo) => html`<div class="bc-dau"><h2>Mẫu nào, Page nào kéo khách quay lại</h2><div class="tab" role="group" aria-label="Xem theo">${[['ma', 'Mã'], ['page', 'Page']].map(([k, t]) => html`<button type="button" data-theo="${k}" aria-pressed="${String(k === theo)}">${t}</button>`)}</div></div>
       ${dsTheo(d, theo).length ? html`<div data-theo-ds></div>` : html`<p class="mo">Chưa có khách nào đủ ngày theo dõi.</p>`}`;
-  const dongTheo = (ds, theo, max) => html`<div class="bc-cuon"><table class="bc-bang"><thead><tr><th>${theo === 'ma' ? 'Mã mua lần đầu' : 'Page mua lần đầu'}</th><th class="phai-chu">Khách</th><th class="phai-chu">Mua lại</th><th class="rong"><span class="bc-an">Độ lớn</span></th><th class="phai-chu">Tỷ lệ</th></tr></thead>
-        <tbody>${ds.map(x => html`<tr><td>${theo === 'ma' && x.ma ? MS.oMa(x.ma) : x[theo] || 'Chưa rõ'}</td><td class="phai-chu so">${fmt.so(x.khach)}</td><td class="phai-chu so">${fmt.so(x.mua_lai)}</td>${oTyLe(x, max)}</tr>`)}</tbody></table></div>`;
-  const ganTheo = (host, d, theo) => { ve(host, bangTheo(d, theo)); const h = $('[data-theo-ds]', host), ds = dsTheo(d, theo), max = dinhPt(ds); if (h) App.chiaTrang(h, ds, x => dongTheo(x, theo, max)); };
+  const dongTheo = (ds, theo, max, ten = {}) => html`<div class="bc-cuon"><table class="bc-bang"><thead><tr><th>${theo === 'ma' ? 'Mã mua lần đầu' : 'Page mua lần đầu'}</th><th class="phai-chu">Khách</th><th class="phai-chu">Mua lại</th><th class="rong"><span class="bc-an">Độ lớn</span></th><th class="phai-chu">Tỷ lệ</th></tr></thead>
+        <tbody>${ds.map(x => html`<tr><td>${theo === 'ma' && x.ma ? MS.oMa(x.ma) : html`${x[theo] || 'Chưa rõ'}${ten[x[theo]] ? html`<small>${ten[x[theo]]}</small>` : ''}`}</td><td class="phai-chu so">${fmt.so(x.khach)}</td><td class="phai-chu so">${fmt.so(x.mua_lai)}</td>${oTyLe(x, max)}</tr>`)}</tbody></table></div>`;
+  const ganTheo = (host, d, theo, ten) => { ve(host, bangTheo(d, theo)); const h = $('[data-theo-ds]', host), ds = dsTheo(d, theo), max = dinhPt(ds); if (h) App.chiaTrang(h, ds, x => dongTheo(x, theo, max, ten)); };
   const veLan2 = (d, st, chon, trang) => {
     const t = d.ty_le, co = d.theo_thang.some(x => x.khach_moi), ds = d.can_keo, tong = d.tong_keo ?? ds.length;
     const thang = d.theo_thang.map(x => ({ ...x, it_mau: x.it_mau ?? x.khach_moi < 20 })), max = dinhPt(thang);
@@ -179,7 +179,7 @@
         da_ma: q.da_ma || '', da_mau: MS.mau_sac.includes(q.da_mau) ? q.da_mau : '', da_size: MS.size.includes(q.da_size) ? q.da_size : '', ky_mon: KY_MON.some(k => k[0] === q.ky_mon) ? q.ky_mon : '',
         thang: ['3', '6', '12'].includes(q.thang) ? q.thang : '6', theo: 'ma',
       };
-      let luot = 0, d = null, sp = [], pages = st.page ? [st.page] : [];
+      let luot = 0, d = null, sp = [], pages = st.page ? [st.page] : [], tenPage = {};
       const DUONG = { goi: '/api/khai_thac/goi_hom_nay', hang: '/api/khai_thac/hang_moi', lan2: '/api/khai_thac/lan_2' };
       const tick = () => giu.chon, tongDs = () => (st.the === 'lan2' ? d?.tong_keo : d?.tong) || 0, ds = () => (st.the === 'lan2' ? d?.can_keo : d?.ds) || [];
 
@@ -190,7 +190,14 @@
 
       const thamSo = () => st.the === 'goi' ? { owner: st.owner, nhom_mua: st.nhom_mua, hang: st.hang, page: st.page, size: st.da_size, mau_sac: st.da_mau, ma: st.da_ma, ky_mon: st.ky_mon }
         : st.the === 'hang' ? { ma: st.ma, mau_sac: st.mau_sac, size: st.size, owner: st.owner } : { thang: st.thang, owner: st.owner };
-      const chonNV = () => App.co('xem_het') ? html`<select name="owner" aria-label="Người phụ trách"><option value="">Tất cả nhân viên</option><option value="0" ${st.owner === '0' ? 'selected' : ''}>Chưa giao</option>${App.meta.users.filter(u => u.active && u.sale).map(u => html`<option value="${u.id}" ${String(u.id) === st.owner ? 'selected' : ''}>${u.name}</option>`)}</select>` : '';
+      /* Ba ô lọc có hình: hạng khách, Page kèm tên thật, nhân viên kèm ảnh đại diện */
+      const tron = (hinh, lop = '') => html`<i class="ms-tron ${lop}">${hinh}</i>`, KENH = { Zalo: 'chat', 'Gọi điện': 'goi', Google: 'qua_cau' };
+      const muc = {
+        hang: () => [{ v: '', hinh: tron(icon('loc')), ten: 'Mọi hạng khách' }, ...MS.hang_khach.map(h => ({ v: h, ten: h, nhan: MS.nhanHang(h) }))],
+        page: () => [{ v: '', hinh: tron(icon('trang_page')), ten: 'Mọi Page' }, ...nhanCu(pages, st.page).map(p => { const so = /^Page (\d+)$/.exec(p)?.[1]; return { v: p, ten: p, phu: tenPage[p] || '', hinh: tron(so || icon(KENH[p] || 'trang_page'), so ? 'p' + (so - 1) % 6 : '') }; })],
+        owner: () => [{ v: '', hinh: tron(icon('khach')), ten: 'Tất cả nhân viên' }, { v: '0', hinh: tron(icon('chua_giao')), ten: 'Chưa giao' }, ...App.meta.users.filter(u => (u.active && u.sale) || String(u.id) === st.owner).map(u => ({ v: String(u.id), ten: App.tenRo?.(u) ?? u.name, hinh: ddNV(u.id) }))],
+      };
+      const oHinh = (k, nhan) => MS.oChonHinh(k, nhan, muc[k](), st[k]), chonNV = () => App.co('xem_het') ? oHinh('owner', 'Người phụ trách') : '';
 
       const nhanCu = (ds, v) => v && !ds.includes(v) ? [v, ...ds] : ds;
       /* Mã có khai màu, size thì chỉ hiện màu, size của mã đó */
@@ -201,7 +208,7 @@
       const dsMa = () => sp.map(s => html`<option value="${s.ma}">${s.ten || ''}</option>`);
       const theoMa = () => { const v = App.form($('form', loc)); for (const ten of ['mau_sac', 'size']) { const t = document.createElement('div'); ve(t, chonHang(ten, v)); $(`[name=${ten}]`, loc).replaceWith(t.firstElementChild); } };
       const veLoc = () => {
-        ve(loc, st.the === 'goi' ? html`<div class="loc">${chon('hang', MS.hang_khach, st.hang, { rong: 'Mọi hạng khách', nhan: 'Hạng khách' })}${pages.length ? chon('page', nhanCu(pages, st.page), st.page, { rong: 'Mọi Page', nhan: 'Page' }) : ''}${chonNV()}${Object.values(CHIEU).filter(([k]) => st[k]).map(([k, ten]) => html`<button type="button" class="kt-the-loc" data-bo-mon="${k}" title="Bỏ điều kiện này">${ten} <b>${st[k]}</b><span aria-hidden="true">×</span><span class="bc-an">Bỏ lọc</span></button>`)}</div>`
+        ve(loc, st.the === 'goi' ? html`<div class="loc">${oHinh('hang', 'Hạng khách')}${pages.length ? oHinh('page', 'Page') : ''}${chonNV()}${Object.values(CHIEU).filter(([k]) => st[k]).map(([k, ten]) => html`<button type="button" class="kt-the-loc" data-bo-mon="${k}" title="Bỏ điều kiện này">${ten} <b>${st[k]}</b><span aria-hidden="true">×</span><span class="bc-an">Bỏ lọc</span></button>`)}</div>`
           : st.the === 'hang' ? html`<form class="loc kt-hang">${o('Mã', html`<input name="ma" list="kt-ds-ma" value="${st.ma}" placeholder="Ví dụ BD522" autocomplete="off" autocapitalize="characters" maxlength="20">`)}<datalist id="kt-ds-ma">${dsMa()}</datalist>
               ${o('Màu', chonHang('mau_sac', st))}${o('Size', chonHang('size', st))}
               ${App.co('xem_het') ? o('Người phụ trách', chonNV()) : ''}<button class="nut chinh">${icon('tim')}Tìm khách</button></form>`
@@ -218,7 +225,7 @@
         const trang = { trang: giu.trang, moi: soDong() }, goi = st.the === 'goi';
         ve($('[data-nhom-khach]', el), goi ? veNhom(d, st) : '');
         ve(than, st.the === 'goi' ? veGoi(d, st, tick(), trang) : st.the === 'hang' ? veHang(d, st, tick(), trang) : veLan2(d, st, tick(), trang));
-        if (st.the === 'lan2') ganTheo($('[data-khoi-theo]', than), d, st.theo);
+        if (st.the === 'lan2') ganTheo($('[data-khoi-theo]', than), d, st.theo, tenPage);
         veChon();
       };
 
@@ -247,6 +254,7 @@
 
       on(el, 'click', '[data-the]', b => { if (b.dataset.the === st.the) return; st.the = b.dataset.the; veLoc(); doi(); });
       on(loc, 'change', 'select', s => { if (st.the === 'hang') return; st[s.name] = s.value; doi(); });
+      MS.ganChonHinh(loc, k => muc[k](), (k, v) => { if (st.the === 'hang') return; st[k] = v; doi(); });
       on(loc, 'change', '[name=ma]', theoMa);
       on(loc, 'submit', 'form', (f, e) => {
         e.preventDefault();
@@ -267,7 +275,7 @@
       on(than, 'click', '[data-lai]', () => tai());
       on(than, 'click', '.kt-bang .phan-trang [data-trang]', b => { giu.trang = +b.dataset.trang; tai(); });
       on(than, 'change', '.kt-bang .phan-trang [name=moi]', () => { giu.trang = 1; tai(); });
-      on(than, 'click', '[data-theo]', b => { st.theo = b.dataset.theo; ganTheo($('[data-khoi-theo]', than), d, st.theo); $(`[data-theo="${st.theo}"]`, than).focus(); });
+      on(than, 'click', '[data-theo]', b => { st.theo = b.dataset.theo; ganTheo($('[data-khoi-theo]', than), d, st.theo, tenPage); $(`[data-theo="${st.theo}"]`, than).focus(); });
       on(than, 'click', 'tr[data-id]', (t, e) => {
         const c = ds().find(x => x.id === +t.dataset.id);
         if (e.target.closest('[data-goi]')) return App.ghiNhan({ customer: c, xong: () => { giu.chon.delete(c.id); App.demViec(); tai(); } });
@@ -286,7 +294,7 @@
 
       sp = App.meta.san_pham;
       /* Danh sách Page chỉ để gợi ý khi chọn, thiếu thì vẫn dùng được */
-      await Promise.all([tai(), api.get('/api/khai_thac/loc').then(x => { pages = x.page; }).catch(() => { })]);
+      await Promise.all([tai(), api.get('/api/khai_thac/loc').then(x => { pages = x.page; tenPage = x.ten_page; }).catch(() => { })]);
       veLoc(); if (st.the === 'hang') theoMa();
     },
   });

@@ -6,7 +6,10 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.33 (đang chạy)** | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
+| **3.36 (đang chạy)** | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
+| 3.35 | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
+| 3.34 | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
+| 3.33 | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
 | 3.32 | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
 | 3.31 | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
 | 3.30 | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
@@ -61,6 +64,67 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.36, 26/12/2026 22:54
+
+**Cập nhật**
+- Msmile, màn Ads từ POS, Facebook và Phân tích Ads: thêm khu "Trước khi tắt camp, xem đã". So đơn thật với số Facebook báo của từng camp, chia ba nhóm: đang chạy đừng tắt vội, đã tắt có thể nhầm, kiểm tra số trước khi quyết. Bấm một nút là lọc bảng theo nhóm đó.
+- Bảng Chi tiết: thêm nhãn cảnh báo, viền màu, ba cột Facebook báo (đơn, doanh số, ROAS) và ba nút lọc mới.
+- Tiền lãng phí: thêm tổng tiền của những camp không ra đơn nào từ đầu kỳ, đầu tháng, từ đầu; giữ số cộng theo từng ngày làm số phụ; danh sách camp tốn nhất chuyển được sang tính từ đầu kỳ.
+- Bố cục lại: phễu từ hiển thị tới đơn thành một dải ngang; bảng ROAS cao nhất, thấp nhất mỗi dòng một hàng có đủ chi phí, đơn, hoa hồng; hai thẻ đối chiếu và ngân sách cao bằng nhau.
+
+**Đã sửa lỗi**
+- Bảng Facebook báo so với thực tế: cột lệch nay ghi rõ Facebook cao hay thấp hơn số thật.
+- Khai thác khách, Kéo mua lần 2: hai thẻ cạnh nhau cao bằng nhau.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mức lệch 30% và cách nhắc giữ camp theo ROAS hòa vốn là mức tôi đặt, người dùng chưa chốt.
+- Đơn về chậm hoặc thiếu ID quảng cáo thì cảnh báo có thể thiếu camp.
+- Bản quay lại: `/root/truoc-ged49a65e.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.35, 26/12/2026 22:46
+
+**Cập nhật**
+
+- Msmile, Khai thác khách: hạng khách VIP, Thân thiết, Quen, Mới thành nhãn có icon và màu riêng, đứng cạnh nhãn nhịp mua (cũng có icon). Chia khách cũ dùng cùng nhãn
+- Ô lọc hạng khách hiện nhãn, ô lọc nhân viên hiện ảnh đại diện, ô lọc Page hiện số Page kèm tên thật
+- Bảng "Page nào kéo khách quay lại" ghi thêm tên thật dưới số Page
+
+**Đã sửa lỗi**
+
+- Một Page bị tách hai dòng (Page 1 và tên thật) nên lọc bên nào cũng thiếu khách. Nay gộp một dòng, lọc ra đủ
+- Màn Khai thác khách trên điện thoại rộng quá màn hình 4px
+
+**Lỗi phát hiện, chưa sửa**
+
+- Page 6 chưa có tên thật vì chưa đủ đơn để ghép. Có thể gõ tên tay ở màn Phân tích Ads
+
+**Nguy cơ còn lại**
+
+- Tên Page ghép tự động theo đơn POS Cake. Page đổi tên thì phải chờ đủ đơn mới ghép lại đúng
+- Bản quay lại: `/root/truoc-g4e788e4d.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.34, 26/12/2026 22:30
+
+**Cập nhật**
+- Msmile, Khai thác khách: thiết kế lại. Năm ô nhóm khách có màu và biểu tượng riêng; bốn thẻ Đã mua, Size, Màu, Mẫu mua nhiều, bấm vào để lọc danh sách. Nhãn lần mua cuối trong bảng dùng cùng màu với nhóm khách.
+- Điện thoại: bộ lọc gọn một hàng, khối thống kê mặc định đóng.
+- Báo cáo Hồi quy khách hàng đổi tên thành Chăm lại khách hàng ở mọi dự án. Đường dẫn cũ vẫn mở được.
+
+**Đã sửa lỗi**
+- Ô chọn Page kéo quá rộng theo tên Page dài.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Bỏ bảng nhỏ Size và màu cho đỡ rối. Khách cũ không còn chi tiết từng món chỉ có trong tổng tiền; ghi chú này hiện khi đưa chuột vào dòng hướng dẫn.
+- Menu có hai tên gần giống: Chăm lại khách hàng và Hiệu quả chăm lại.
+- Chưa thử trên điện thoại thật.
+- Bản quay lại: `/root/truoc-g82ebb003.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.33, 26/12/2026 18:49
 

@@ -40,8 +40,12 @@ d(4,0,'0900000004','BD522',1165000,'2-MSmile-BD522-ABO','TK 2','Page 1','n2','12
 db.commit()
 K = {k: '' for k in ('ma','tk','page','tt','tuoi','tim')}
 t = lambda cap='camp', tu=NAY, **l: p.tinh(db, tu, NAY, K | l, cap)
+def canh(chi=300000, don=0, dt=0, don_fb=0, dt_fb=0, bat=True, roas3=0, ngay=1):
+    c = p.canh_tat(dict(chi=chi, don=don, dt=dt, don_fb=don_fb, dt_fb=dt_fb, bat=bat, roas=dt / chi if chi else None, ngan={p.NGAN[0]: dict(chi=500000, roas=roas3)}), dict(tot=6, toi_thieu=4, chi=150000), ngay)
+    return c and [c['loai'], c['giu']]
 goc = t()
-ra = dict(goc=goc, ma=t('ma'), nhom=t('nhom'), loc={k: [r['tong']['chi'], r['tong']['don'], r['khac']] for k, r in dict(tat=t(tt='tat'), bat=t(tt='bat'), t1=t(tuoi='1'), t8=t(tuoi='8'), page2=t(page='Page 2'), tk2=t(tk='TK 2'), hai=t(tk='TK 2|TK 10'), ma2=t(ma='BD522')).items()},
+ra = dict(canh=[canh(don=2, dt=2000000), canh(don=2, dt=2000000, don_fb=1, dt_fb=1000000), canh(don=2, dt=2000000, don_fb=2, dt_fb=1500000), canh(don=1, dt=500000), canh(don=1, dt=1000000, don_fb=3, dt_fb=3000000), canh(don_fb=1, dt_fb=600000),
+  canh(roas3=5), canh(roas3=3), canh(roas3=5, ngay=3), canh(chi=0, don=1, dt=500000, bat=False), canh(chi=0, don=1, dt=500000), canh()], goc=goc, ma=t('ma'), nhom=t('nhom'), loc={k: [r['tong']['chi'], r['tong']['don'], r['khac']] for k, r in dict(tat=t(tt='tat'), bat=t(tt='bat'), t1=t(tuoi='1'), t8=t(tuoi='8'), page2=t(page='Page 2'), tk2=t(tk='TK 2'), hai=t(tk='TK 2|TK 10'), ma2=t(ma='BD522')).items()},
           ns=dict(ma=t(ma='BD577')['ngan_sach'], tuan=t(tu=ng(-6))['ngan_sach']), trong=t(ma='BD999')['tong'], nap=[[m[k] for k in ('moi','doi','giu')] for m in ra_ns], nsp=t(page='Page 2')['ngan_sach'], kieu=json.dumps(goc) is not None)
 d(5,0,'0900000005','BD600',500000)                                  # khách tự nhiên
 d(6,0,'0900000006','BD600',300000,qc='120000999')                   # có ID nhưng không ra camp
@@ -127,6 +131,9 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('hoa hồng: chi mà không đơn thì âm', m['BD533']['hoa_hong'] < 0 and m['BD533']['ty_le'] is None and m['BD533']['roas'] == 0, m['BD533'])
         ok('top, yếu bỏ dòng chi ít', tk['dong']['ten'] == 'TK 2' and next(x for x in g['yeu'] if x['cap'] == 'tk')['dong'] is None, (g['top'], g['yeu']))
         ok('lãng phí', g['lang_phi']['chi'] == 138382 and g['lang_phi']['camp'] == 1, g['lang_phi'])
+        ok('cảnh báo tắt nhầm: Facebook báo 0, báo thiếu, lệch ít thì thôi, lỗ thì không bảo giữ, báo dư, POS chưa thấy đơn', k['canh'][:6] == [['khong', True], ['thieu', True], None, ['khong', False], ['du', False], ['pos', False]], k['canh'])
+        ok('cảnh báo tắt nhầm: một ngày chưa đơn mà 3 ngày tốt thì giữ; camp tắt từ trước không gọi là tắt nhầm', k['canh'][6:] == [['nghi', True], None, None, ['khong', False], ['khong', True], None], k['canh'])
+        ok('danh sách cảnh báo: đúng camp, lệch đúng tiền', g['so_fb'] and [(x['ten'], x['canh']['loai'], x['canh']['giu'], x['canh']['lech'], x['canh']['lech_don']) for x in g['canh']] == [('1-MSmile-BD577-CBO', 'thieu', True, 2016000 - 828667, 1)], g['canh'])
         ok('không lẫn Shopee', 'TK Shopee' not in g['chon']['tk'] and 'Shop' not in g['chon']['page'], g['chon'])
         c, dt = g['chon'], g['dt_chon']
         ok('lựa chọn xếp theo doanh số, Chưa rõ cuối cùng', all(c[x] == sorted(c[x], key=lambda v: (v == 'Chưa rõ', -dt[x].get(v, 0), v)) for x in ('ma', 'tk', 'page')) and dt['ma'][c['ma'][0]] == max(v for t, v in dt['ma'].items() if t != 'Chưa rõ') > 0, (c, dt))
@@ -164,7 +171,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         lk = {m['ma']: m for m in k['luy']}
         l = k['luy'][-1]
         ok('lũy kế: chỉ từ ngày đơn đủ ID, không thiếu ngày', len(l['ngay']) == 6 and l['chi'] == 628663 + 5 * 100000 and l['dt'] == 3851000, l)
-        ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1, l)
+        ok('lũy kế lãng phí: cộng từng ngày không ra đơn', l['phi'] == 138382 + 5 * 100000 and l['phi_chac'] == 138382 and l['camp_chac'] == 1 and l['camp'] == 3 and [(x['ten'], x['chi'], x['bat']) for x in l['ds_chac']] == [('3-MSmile-BD533-CBO', 138382, False)], l)
         ok('lũy kế: tỷ lệ ads, hoa hồng tính trên số cộng dồn', gan(l['ty_le'], l['chi'] / (3851000 / 1.08 * .82), .0001) and gan(l['hoa_hong'], 3851000 / 1.01 * .82 * (.42 - l['chi'] / (3851000 / 1.08 * .82)), 2), l)
         ok('lũy kế: ngày cuối bằng tổng, doanh thu gồm đơn tự nhiên', l['ngay'][-1]['luy']['phi'] == l['phi'] and l['dt_tong'] == 3851000 + 400000 + 500000 + 300000 + 50000, l)
         ok('lũy kế theo bộ lọc', k['luy_loc']['chi'] == k['luy_loc']['phi'] == 138382 and k['luy_tat']['chi'] == 138382 and k['luy_loc']['ty_le'] is None, (k['luy_loc'], k['luy_tat']))
