@@ -8,6 +8,7 @@ Dự án dùng Python thư viện chuẩn, SQLite và JavaScript thuần. Không
 - Sửa từ 3 tệp trở lên: nêu kế hoạch ngắn và chờ xác nhận. Việc chủ dự án đã giao rõ thì chính lời giao đó là xác nhận, nêu kế hoạch rồi làm luôn.
 - Sửa trong thư mục việc riêng (`ban-cat/viec.py moi <ten>`), không sửa thẳng ở `crm-hai-phong`.
 - Sau mỗi lần sửa, chạy nhóm kiểm liên quan. Trước khi gộp, `ban-cat/viec.py gop` tự chạy trọn bộ. Đưa lên trang chính phải có thêm bộ thử tấn công đạt hết.
+- Đổi màn, nút, con số nào thì chạy `python -X utf8 -B huong-dan/dung.py soat`, đọc lại và sửa bài hướng dẫn được nhắc (cách viết: `huong-dan/DOC.md`).
   - Lõi, theo dự án: `KIEM_DU_AN=<ma> python -X utf8 -B loi/kiem_tra.py [nhóm]`
   - Trung tâm: `python -X utf8 -B trung_tam/kiem_tra.py [nhóm]`
 

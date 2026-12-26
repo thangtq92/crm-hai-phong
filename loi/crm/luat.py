@@ -2,7 +2,7 @@
 
 Không thêm hàm ở đây nếu mới có một dự án cần: để ở phần riêng của dự án đó.
 """
-from .core import bo_dau, cong_ngay, hom_nay
+from .core import bo_dau, cong_ngay, hom_nay, ngay_vn, rows
 from .doanh_so import DON, HONG, KHACH, TINH
 
 
@@ -86,3 +86,20 @@ class Luat:
             'su_co_mo': mot("SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý'"),
             'chua_giao_ai': mot('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0')},
             'ghi_chu': {'doanh_so': 'Đơn tạo trong ngày, gồm phí giao, trừ đơn hủy và hoàn'}, 'tu_nguon': 'CRM'}
+
+    def ban_theo_nguoi(self, db, tu, den):
+        """Bán hàng trong kỳ chia theo người bán, cho Tổng quan 360: [{id, ten, don, tien, lai}]. Cộng lại phải bằng so_ngay cùng kỳ.
+        id = users.id hoặc None; ten chỉ cần khi không có id; cả hai trống = chưa rõ người bán. lai = đơn của khách đã từng mua."""
+        from .toan_canh import khach_cu  # muộn để khỏi vòng
+        return rows(db.execute(f"""SELECT o.user_id id, '' ten, SUM(o.loai='Bán') don, SUM(o.total) tien, SUM({khach_cu(db)}) lai
+            FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1""", (tu, cong_ngay(den, 1))))
+
+    def quang_cao(self, db, tu, den):
+        """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""
+        luc = db.execute('SELECT MAX(luc) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]
+        if luc is None:
+            return dict(ads=None, hoa_hong=None, nguon='')
+        from . import mkt_quang_cao
+        t = mkt_quang_cao.tinh(db, tu, den)['tong']
+        return dict(ads=dict(chi=t['chi'], dt=t['doanh_thu'], don=t['don'], tin=None, roas=t['roas'], hoa_von=t['hoa_von']), hoa_hong=None,
+                    nguon='Chi phí nhập ở màn Quảng cáo' + (f', cập nhật {luc[11:16]} {ngay_vn(luc)}' if luc else ''))

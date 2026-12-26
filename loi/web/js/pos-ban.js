@@ -10,12 +10,13 @@
   const tyLe = (n, t) => t ? html`${fmt.pt(n, t)}${n ? html`<small>${fmt.so(n)} đơn</small>` : ''}` : '–';
   const soVoi = r => doiKy(r.tien, r.truoc_tien) || (r.tien ? 'Mới có' : '–');
 
-  const bangNguon = ds => html`<div class="bang the pos-ban-bang"><table><thead><tr><th>${CHIEU.find(c => c[0] === xem.chieu)[1]}</th><th class="phai-chu">Đơn</th><th class="phai-chu">Doanh số</th><th class="phai-chu">Đã giao</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hủy</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hoàn</th><th class="phai-chu">TB mỗi đơn</th><th class="phai-chu">So kỳ trước</th></tr></thead><tbody>${ds.map(r => html`<tr>
+  const bangNguon = (ds, t) => html`<div class="bang the pos-ban-bang"><table><thead><tr><th>${CHIEU.find(c => c[0] === xem.chieu)[1]}</th><th class="phai-chu">Đơn</th><th class="phai-chu">Doanh số</th><th class="phai-chu">Đã giao</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hủy</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hoàn</th><th class="phai-chu">TB mỗi đơn</th><th class="phai-chu">So kỳ trước</th></tr></thead><tbody>${ds.map(r => html`<tr>
     <td class="dau-the ${r.trong ? 'mo' : ''}">${r.link ? html`<a href="${r.link}" target="_blank" rel="noopener noreferrer">${r.ten}</a>` : r.ten}${r.phu ? html`<small>${r.phu}</small>` : ''}</td>
-    <td class="phai-chu so" data-nhan="Đơn">${fmt.so(r.so_don)}</td><td class="phai-chu so" data-nhan="Doanh số"><b>${fmt.tien(r.tien)}</b></td>
+    <td class="phai-chu so" data-nhan="Đơn">${fmt.so(r.so_don)}</td><td class="phai-chu so" data-nhan="Doanh số">${BD.oVach(html`<b>${fmt.tien(r.tien)}</b>`, r.tien, t.tien, `${fmt.pt(r.tien, t.tien)} doanh số cả kỳ`)}</td>
     <td class="phai-chu so" data-nhan="Đã giao">${fmt.tien(r.giao_tien)}${r.giao_so ? html`<small>${fmt.so(r.giao_so)} đơn</small>` : ''}</td>
     <td class="phai-chu so" data-nhan="Hủy">${tyLe(r.huy, het(r))}</td><td class="phai-chu so" data-nhan="Hoàn">${tyLe(r.hoan, het(r))}</td>
-    <td class="phai-chu so" data-nhan="TB mỗi đơn">${r.so_don ? fmt.tien(tb(r.tien, r.so_don)) : '–'}</td><td class="phai-chu so" data-nhan="So kỳ trước">${soVoi(r)}</td></tr>`)}</tbody></table></div>`;
+    <td class="phai-chu so" data-nhan="TB mỗi đơn">${r.so_don ? fmt.tien(tb(r.tien, r.so_don)) : '–'}</td><td class="phai-chu so" data-nhan="So kỳ trước">${soVoi(r)}</td></tr>`)}<tr class="dong-tong"><td class="dau-the">Tổng cả kỳ</td><td class="phai-chu so" data-nhan="Đơn">${fmt.so(t.so_don)}</td><td class="phai-chu so" data-nhan="Doanh số">${fmt.tien(t.tien)}</td><td class="phai-chu so" data-nhan="Đã giao">${fmt.tien(t.giao_tien)}</td>
+    <td class="phai-chu so" data-nhan="Hủy">${fmt.pt(t.huy, het(t))}</td><td class="phai-chu so" data-nhan="Hoàn">${fmt.pt(t.hoan, het(t))}</td><td class="phai-chu so" data-nhan="TB mỗi đơn">${t.so_don ? fmt.tien(tb(t.tien, t.so_don)) : '–'}</td><td class="phai-chu so" data-nhan="So kỳ trước">${soVoi(t)}</td></tr></tbody></table></div>`;
 
   const bangDoi = ds => html`<div class="bang the"><table><thead><tr><th>Ngày lên đơn</th><th class="phai-chu">Đơn POS Cake</th><th class="phai-chu">Đơn CRM</th><th class="phai-chu">Tiền POS Cake</th><th class="phai-chu">Tiền CRM</th><th>Kết quả</th></tr></thead><tbody>${ds.map(r => html`<tr class="${r.lech && !r.dang ? 'pos-ban-lech' : ''}">
     <td class="dau-the so">${fmt.ngay(r.ngay)}${r.chua ? html`<small>${fmt.so(r.chua)} đơn chưa xác nhận, chưa tính</small>` : ''}</td><td class="phai-chu so" data-nhan="Đơn POS Cake">${fmt.so(r.so_pos)}</td><td class="phai-chu so" data-nhan="Đơn CRM">${fmt.so(r.so_crm)}</td>
@@ -27,7 +28,7 @@
   App.qcPos = async host => {
     const { qc } = await api.get('/api/pos/ban/qc').catch(() => ({}));
     if (!qc?.ds.length || !host.isConnected) return;
-    ve(host, html`<section class="khoi"><div class="khoi-dau"><h2>Chiến dịch lấy từ POS Cake</h2></div><p class="mo mk-duoi">Chi tiêu từ ${fmt.ngayNgan(qc.tu)} tới ${fmt.gio(qc.luc)}. Đơn và doanh số tính theo mã quảng cáo hoặc UTM ghi trên đơn.</p><div data-qc></div></section>`);
+    ve(host, html`<section class="khoi"><div class="khoi-dau">${BD.tieu('Chiến dịch lấy từ POS Cake')}</div><p class="mo mk-duoi">Chi tiêu từ ${fmt.ngayNgan(qc.tu)} tới ${fmt.gio(qc.luc)}. Đơn và doanh số tính theo mã quảng cáo hoặc UTM ghi trên đơn.</p><div data-qc></div></section>`);
     App.chiaTrang($('[data-qc]', host), qc.ds, bangQC);
   };
   const bangQC = ds => html`<div class="bang the"><table><thead><tr><th>Chiến dịch</th><th class="phai-chu">Đã chi</th><th class="phai-chu">Đơn</th><th class="phai-chu">Doanh số</th><th class="phai-chu">Chi trên doanh số</th></tr></thead><tbody>${ds.map(c => html`<tr>
@@ -45,7 +46,13 @@
       const oBo = (ten, k, giai) => oSo({ ten, so: fmt.pt(nay[k], het(nay)), giai, ...(truoc[k] >= 5 && het(nay) ? { doi: doiKy(nay[k] / het(nay) * 100, truoc[k] / het(truoc) * 100, { nguoc: true, diem: true }), phu: fmt.so(nay[k]) + ' đơn' } : { phu: `${fmt.so(nay[k])} đơn, kỳ trước ${fmt.so(truoc[k])}` }) });
       const doi = d.doi, lech = doi?.ds.filter(r => r.lech && !r.dang).length || 0;
 
-      ve(than, html`${d.noi ? '' : html`<p class="nhac vang pos-ban-nhac">${icon('canh')}<span>Chưa nối POS Cake nên chưa biết đơn đến từ Page, quảng cáo nào.</span></p>`}${coDon ? '' : st.rong(d.don_cu && !ca_cu ? 'đơn nào lên từ lúc nối POS Cake' : 'đơn nào')}
+      const top = xem.xep === 'tien' ? dau.ds.find(r => !r.trong) : null, bo = nay.huy + nay.hoan, bo0 = truoc.huy + truoc.hoan;
+      const ket = BD.ket([BD.viSao({ doanh_thu: nay.tien, so_don: nay.so_don }, { doanh_thu: truoc.tien, so_don: truoc.so_don }, '', 'Doanh số'),
+        top?.tien && nay.so_don >= 5 ? { muc: 'tin', chu: `${top.ten} ra tiền nhiều nhất`, phu: `${tr(top.tien)}, ${fmt.pt(top.tien, nay.tien)} doanh số` } : null,
+        bo >= 5 && bo / het(nay) >= .1 ? { muc: 'xau', chu: `${fmt.so(bo)} đơn hủy, hoàn, ${fmt.pt(bo, het(nay))} đơn lên`, phu: `Kỳ trước ${fmt.so(bo0)} đơn. Xem lý do ở tab Hàng hoàn`, href: App.co('bc_doanh_so') ? '#bao-cao?' + new URLSearchParams({ muc: 'pos-hoan', ky: st.ky, ...(st.ky === 'chon' ? { tu: st.tu, den: st.den } : {}), ...(st.owner ? { owner: st.owner } : {}) }) : '' } : null,
+        lech ? { muc: 'xau', chu: `${fmt.so(lech)} ngày lệch với POS Cake`, phu: 'Mở Đối chiếu POS để xem từng đơn', href: App.duocVao('pos-doi-chieu') ? '#pos-doi-chieu' : '' } : null]);
+      st.soVoi(d.truoc);
+      ve(than, html`${d.noi ? '' : html`<p class="nhac vang pos-ban-nhac">${icon('canh')}<span>Chưa nối POS Cake nên chưa biết đơn đến từ Page, quảng cáo nào.</span>${App.duocVao('ket-noi') ? html`<a class="nut be" href="#ket-noi">Mở Kết nối</a>` : ''}</p>`}${coDon ? '' : st.rong(d.don_cu && !ca_cu ? 'đơn nào lên từ lúc nối POS Cake' : 'đơn nào')}
         ${d.don_cu || ca_cu ? html`<div class="pos-ban-cu"><label class="cong-tac"><input type="checkbox" role="switch" data-ca-cu ${ca_cu ? 'checked' : ''}><span>Tính cả đơn trước lúc nối</span></label><small class="mo">${ca_cu ? `Đang gồm ${fmt.so(d.don_cu)} đơn cũ, nên cao hơn báo cáo Doanh số.` : `Kỳ này có ${fmt.so(d.don_cu)} đơn lên trước lúc nối${bat}, chưa tính.`}</small></div>` : ''}
         <div class="dai-so pos-ban-so">
           ${oSo({ ten: 'Doanh số lên đơn', so: fmt.tien(nay.tien), chinh: true, doi: doiKy(nay.tien, truoc.tien), phu: truoc.tien ? 'kỳ trước ' + tr(truoc.tien) : '', giai: `Đơn lên trong kỳ, không tính đơn hủy, hoàn. Kỳ trước: ${ky.chu(...d.truoc)}` })}
@@ -53,7 +60,7 @@
           ${oSo({ ten: 'Số đơn', so: fmt.so(nay.so_don), doi: doiKy(nay.so_don, truoc.so_don), phu: 'không tính hủy, hoàn' })}
           ${oSo({ ten: 'Trung bình mỗi đơn', so: fmt.tien(tb(nay.tien, nay.so_don)), doi: doiKy(tb(nay.tien, nay.so_don), tb(truoc.tien, truoc.so_don)) })}
           ${oBo('Hủy trên đơn lên', 'huy', 'Đơn đã hủy trên mọi đơn lên trong kỳ')}${oBo('Hoàn trên đơn lên', 'hoan', 'Đơn đã hoàn trên mọi đơn lên trong kỳ. Đơn mới gửi chưa biết có hoàn không, nên kỳ gần đây thường thấp hơn. Muốn xem trên đơn đã có kết quả thì mở mục Hàng hoàn')}</div>
-        <div class="o-luoi">
+        ${ket}<div class="o-luoi">
           ${BCB.khoi('', d.theo_gio ? 'Doanh số theo giờ' : 'Doanh số theo cửa hàng', html`<div data-chinh></div>`, { phai: !d.theo_gio && cacMuc.length > 1 ? BCB.tab('gop', cacMuc, muc, 'Gộp theo') : '' })}
           ${BCB.khoi('', 'Đơn đến từ đâu', html`<div class="pos-ban-chon">${BCB.tab('chieu', CHIEU, xem.chieu, 'Xem theo')}${chon('xep', XEP, xem.xep, { nhan: 'Xếp theo' })}</div><div data-bang></div>`)}
           ${d.qc ? BCB.khoi('', 'Chi quảng cáo', html`${d.qc.tk_dung ? html`<p class="nhac vang pos-ban-nhac">${icon('canh')}<span>${fmt.so(d.qc.tk_dung)} tài khoản quảng cáo đang bị khóa hoặc vướng thanh toán.</span></p>` : ''}<div data-qc></div>`, { phu: `từ ${fmt.ngayNgan(d.qc.tu)} tới ${fmt.gio(d.qc.luc)}` }) : ''}
@@ -70,14 +77,14 @@
         if (d.theo_gio) { const co = d.moc.map((_, i) => i).filter(i => (i >= 7 && i <= 21) || cot.some(c => c[1][i])), a = co[0], b = co.at(-1) + 1; nhan = d.moc.slice(a, b).map(h => +h + 'h'); loat = cot.map(([ten, so]) => ({ ten, so: so.slice(a, b) })); }
         else { const g = BCB.gop(d.moc, m); nhan = g.nhan; loat = cot.map(([ten, so]) => ({ ten, so: BCB.cong(so, g.vao, nhan.length) })); }
         const o = { nhan, loat, dang: 'tien', chong: true, cao: 250, moTa: 'Doanh số theo cửa hàng' };
-        ve(noi, html`${BD.chuGiai(loat)}<div class="bcb-do"></div>${BD.bangSo({ ...o, dau: d.theo_gio ? 'Giờ' : 'Ngày' })}`); BD.cot($('.bcb-do', noi), o);
+        ve(noi, html`${loat.length > 1 ? BD.chuGiai(loat) : ''}<div class="bcb-do"></div>${BD.bangSo({ ...o, dau: d.theo_gio ? 'Giờ' : 'Ngày' })}`); BD.cot($('.bcb-do', noi), o);
       };
       veChinh(muc);
       on(than, 'click', '[data-gop]', b => { BCB.mucXem = b.dataset.gop; BCB.bamTab(than, b); veChinh(BCB.mucXem); });
       on(than, 'change', '[data-ca-cu]', i => st.di({ ca_cu: i.checked ? 1 : '' }));
 
       const host = $('[data-bang]', than); let moi = soDong(), lan = 0;
-      const veBang = x => ve(host, x.ds.length ? html`${phanTrang({ tong: x.tong, trang: x.trang, moi })}${bangNguon(x.ds)}` : BCB.trong('Chưa có đơn trong kỳ này.'));
+      const veBang = x => ve(host, x.ds.length ? html`${phanTrang({ tong: x.tong, trang: x.trang, moi })}${bangNguon(x.ds, nay)}` : BCB.trong('Chưa có đơn trong kỳ này.'));
       const taiBang = trang => { const l = ++lan; return App.nap(host, async () => { const x = await layBang(trang, moi); if (l === lan) veBang(x); }).catch(e => App.toast(e.message, 'loi')); };
       veBang(dau);
       on(than, 'click', '[data-chieu]', b => { xem.chieu = b.dataset.chieu; BCB.bamTab(than, b); taiBang(1); });

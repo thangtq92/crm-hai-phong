@@ -25,11 +25,14 @@ cu, moi = "os.path.join(H, 'du-lieu', ma, 'crm.db')", "os.path.join(os.path.dirn
 assert cu in t or moi in t; open(k, 'w', encoding='utf-8', newline='\n').write(t.replace(cu, moi))
 
 L = os.path.join(B, 'loi'); M = os.path.join(B, 'du_an', 'msmile')
-# Bộ lõi chia hai nửa (POS, còn lại), chạy đợt đầu; các bộ khác đợt sau. Chạy chung một lúc thì máy quá tải, bộ lõi bị cắt giữa chừng
+# Bộ lõi chia năm phần cho mỗi dự án, An Cung một đợt, Msmile một đợt, các bộ khác đợt sau. Chạy chung một lúc thì máy quá tải, bộ lõi bị cắt giữa chừng
 NHOM = [x.strip() for x in re.search(r'NHOM = \{.*? for f in \(([^)]*)\)\}', open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read())[1].split(',')] + sorted(f[:-3] for f in os.listdir(os.path.join(L, 'kiem')) if f.endswith('.py'))
 assert len(NHOM) == len(set(NHOM)) > 40, NHOM
-POS = [x for x in NHOM if x.startswith(('pos_', 'pancake', 'dong_bo', 'don_pos'))]; KHAC = [x for x in NHOM if x not in POS]
-bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn lại', L, 'kiem_tra.py', KHAC, 0), ('lõi Msmile, POS', L, 'kiem_tra.py', POS, 1), ('lõi Msmile, còn lại', L, 'kiem_tra.py', KHAC, 1),
+NANG = dict(pos_di=100, pos_day=72, chat=56, pancake=50, pos_giu_tien=48, dong_bo=38, ma_tran_quyen=30, pos_ban=28, pos_xnt=26, pos_kho=26, pos_hanh_trinh=25, pos_sua_don=21, pos_gop=20)  # giây, đo 27/12; nhóm khác khoảng 5
+PHAN = [[] for _ in range(5)]
+for x in sorted(NHOM, key=lambda x: -NANG.get(x, 5)): min(PHAN, key=lambda p: sum(NANG.get(y, 5) for y in p)).append(x)
+assert sorted(sum(PHAN, [])) == sorted(NHOM)
+bo_kiem = [(f'lõi {d}, phần {i + 1}', L, 'kiem_tra.py', p, ms) for ms, d in enumerate(('An Cung', 'Msmile')) for i, p in enumerate(PHAN)] + [
            ('tên hàng An Cung', L, os.path.join(B, 'du_an', 'an-cung', 'kiem', 'kiem_ten_hang.py'), [], 0), ('riêng Msmile', L, M + r'\kiem\kiem_msmile.py', [], 1),
            ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Tăng, tắt, lên camp Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('Điều khiển Facebook', L, M + r'\kiem\kiem_fb_lenh.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
            ('Trung tâm', B, r'trung_tam\kiem_tra.py', ['8891'], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
@@ -38,6 +41,7 @@ bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
+bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0))
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
@@ -47,7 +51,7 @@ def mo(i):
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
     chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
-for dot in (range(4), range(4, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
+for dot in (range(5), range(5, 10), range(10, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
     luc = time.time()
     for i in dot: mo(i)
     while any(c[3] is None for c in chay) and time.time() - luc < 300:

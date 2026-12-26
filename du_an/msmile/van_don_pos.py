@@ -1,9 +1,13 @@
 """Đơn POS Cake có mã vận đơn thì ghi vào bảng Vận đơn, để màn Hoàn hàng, tỷ lệ hoàn và hòa vốn có số mỗi ngày mà không phải nạp tệp.
 
 Dòng đã nạp từ tệp của hãng hay Google Sheet: chỉ đưa trạng thái tiến lên, không đổi tiền, ngày, và không đụng kết quả gọi cứu."""
+from crm import muc_don
 from crm.core import bo_dau
 
 from . import hang
+
+# Hãng thu thiếu tiền tức là khách trả lại một phần: cùng cách hiểu với màn Hoàn hàng, kể cả tệp nạp tay. Đơn đổi hàng (tinh_hoan=0) không tính
+muc_don.MOT_PHAN.append("o.ma_vd<>'' AND o.ma_vd IN(SELECT ma_vd FROM van_don WHERE tinh_hoan=1 AND thuc_thu<cod AND bo_dau(tt_goc)='giao thanh cong')")
 
 # mã trạng thái POS Cake -> trạng thái như tệp của hãng. Mã khác: chưa gửi
 TT = {2: 'Đang vận chuyển', 3: 'Giao thành công', 16: 'Giao thành công', 15: 'Giao thành công', 4: 'Đang chuyển hoàn', 5: 'Ký nhận chuyển hoàn', 6: 'Hủy', 7: 'Hủy'}

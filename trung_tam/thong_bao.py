@@ -38,7 +38,7 @@ LOAI = {
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
-    'he_thong': ('Hệ thống', 'Sao lưu hỏng, máy chủ gần đầy, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
+    'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
 }
 SCHEMA = """
 -- khoa: chống báo hai lần cùng một việc. gop: tin chưa đọc cùng gop trong ít phút thì cộng dồn vào so. xac_nhan=1: phải bấm Đã đọc
@@ -397,14 +397,10 @@ def _nhac_hop_dong():
                 khoa=f'{loai}:' + ','.join(sorted(f"{i['nv']}-{i['het'][2:]}" for i in moi))[:400])
 
 
-def _soi_he_thong(cu):
-    """Chuyện hỏng phải thấy hai lần liên tiếp mới báo, để lúc đang cập nhật bản mới không báo nhầm. Mỗi việc mỗi ngày một lần."""
-    from . import so_loi, suc_khoe
+def _soi_he_thong():
+    """Lỗi phần mềm mới, mỗi ngày một tin. Chuyện máy chủ, sao lưu do giam_sat.py báo."""
+    from . import so_loi
     nay, chu = nen.hom_nay(), vai('chu')
-    hong = suc_khoe.nguy_cap()
-    for k, tieu, nd in hong:
-        if k in cu:
-            bao('he_thong', chu, tieu, nd, 'suc-khoe', 'Xem sức khỏe', 'Hệ thống', khoa=f'{k}:{nay}')
     c = so_loi.mo()
     try:
         n = c.execute("SELECT COUNT(*) FROM su_co WHERE tt IN('moi','tai_phat') AND muc='loi' AND (dau_tien>=? OR tt='tai_phat' AND cuoi>=?)", (nay, nay)).fetchone()[0]
@@ -412,7 +408,6 @@ def _soi_he_thong(cu):
         c.close()
     if n:
         bao('he_thong', chu, f'Hôm nay có {n} lỗi phần mềm mới', 'Mở Sổ lỗi để xem lỗi ở màn nào, bao nhiêu người gặp.', 'so-loi', 'Mở Sổ lỗi', 'Hệ thống', khoa=f'loi:{nay}')
-    return {k for k, _, _ in hong}
 
 
 def _don():
@@ -423,13 +418,13 @@ def _don():
 
 def _vong():
     from . import tin_du_an
-    cu, lan, ngay = set(), 0, ''
+    lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
         for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang):
             _thu(viec)
         if lan % 10 == 4:
-            cu = _thu(lambda: _soi_he_thong(cu)) or set()
+            _thu(_soi_he_thong)
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()
             _thu(_nhac_hop_dong)

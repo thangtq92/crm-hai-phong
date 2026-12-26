@@ -171,11 +171,13 @@ def tong_quan(x):
         s = so.get(d['id'])
         khoa = json.loads(s['khoa']) if s else []
         ky, truoc, h = (({k: t.get(k, 0) for k in khoa}) for t in (tong(d['id'], tu, den), tong(d['id'], ttu, tden), tong(d['id'], nay, nay)))
+        ban = [x.db.execute("SELECT COUNT(*) FROM so_ngay WHERE du_an_id=? AND khoa='doanh_so' AND gia_tri>0 AND ngay BETWEEN ? AND ?", (d['id'], *k)).fetchone()[0] for k in ((tu, den), (ttu, tden))]
         o = {k: [0] * n for k in ('doanh_so', 'don_moi', 'khach_moi') if k in khoa}
         for r in x.db.execute("SELECT ngay,khoa,gia_tri FROM so_ngay WHERE du_an_id=? AND ngay BETWEEN ? AND ? AND khoa IN('doanh_so','don_moi','khach_moi')", (d['id'], tu, den)):
             if r[1] in o:
                 o[r[1]][(dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(tu)).days] = r[2]
         kq.append({'ma': d['ma'], 'ten': d['ten'], 'mo_ta': d['mo_ta'], 'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'trang_thai': d['trang_thai'],
                    'vao': d['ma'] in vao, 'luc': s['luc'] if s else '', 'dang_lay': d['ma'] in _dang, 'nay': json.loads(s['nay']) if s else {}, 'hom_nay': h, 'ky': ky,
-                   'truoc': truoc, 'ngay': o, 'ghi_chu': json.loads(s['ghi_chu']) if s else {}, 'tu_nguon': s['tu_nguon'] if s else ''})
+                   'truoc': truoc, 'truoc_thieu': ban[1] < ban[0] * .7, 'ngay': o,  # kỳ trước có bán quá ít ngày (dự án mới, dữ liệu chưa đủ) thì đem so sẽ ra mức tăng ảo
+                   'ghi_chu': json.loads(s['ghi_chu']) if s else {}, 'tu_nguon': s['tu_nguon'] if s else ''})
     return {'tu': tu, 'den': den, 'truoc': [ttu, tden], 'ngay': ngay, 'ds': kq}

@@ -1,7 +1,9 @@
 'use strict';
 /* Tên dễ hiểu cho từng chức năng, theo phần đầu của đường dẫn. Chức năng mới chưa có tên thì hiện đường dẫn */
-const SK_TEN = { don: 'Đơn hàng', khach: 'Khách hàng', viec: 'Việc cần làm', dashboard: 'Dashboard', bao_cao: 'Báo cáo', hoi_quy: 'Chăm lại khách hàng', cham_lai: 'Hiệu quả chăm lại', ban_do: 'Bản đồ giao hàng', 'ban-do': 'Bản đồ giao hàng', khai_thac: 'Khai thác khách', ads: 'Quảng cáo', camp: 'Chiến dịch', mkt: 'Marketing', san_pham: 'Sản phẩm', pos: 'POS Cake', hoan: 'Hoàn hàng', su_co: 'Sự cố', uu_dai: 'Ưu đãi', chia_khach: 'Chia khách', nhan_vien: 'Nhân viên', cai_dat: 'Cài đặt', nhat_ky: 'Nhật ký', nhap: 'Nhập dữ liệu', nhap_sheet: 'Nạp Google Sheet', xuat: 'Xuất tệp', anh: 'Ảnh', sao_luu: 'Sao lưu', ns: 'Nhân sự', 'nhan-su': 'Tài khoản', 'du-an': 'Dự án', 'tong-quan': 'Tổng quan', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe hệ thống', vao: 'Đăng nhập', me: 'Mở dự án', toi: 'Mở trang chính', 'cua-toi': 'Danh sách dự án của tôi' };
-const skTen = d => { const [m, p] = d.split(/ (.*)/), t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
+const SK_TEN = { chat: 'Tin nhắn khách', don: 'Đơn hàng', khach: 'Khách hàng', viec: 'Việc cần làm', dashboard: 'Dashboard', bao_cao: 'Báo cáo', cham_lai_khach_hang: 'Chăm lại khách hàng', cham_lai: 'Hiệu quả chăm lại', ban_do: 'Bản đồ giao hàng', 'ban-do': 'Bản đồ giao hàng', khai_thac: 'Khai thác khách', ads: 'Quảng cáo', camp: 'Chiến dịch', mkt: 'Marketing', san_pham: 'Sản phẩm', pos: 'POS Cake', hoan: 'Hoàn hàng', su_co: 'Sự cố', uu_dai: 'Ưu đãi', chia_khach: 'Chia khách', nhan_vien: 'Nhân viên', cai_dat: 'Cài đặt', nhat_ky: 'Nhật ký', nhap: 'Nhập dữ liệu', nhap_sheet: 'Nạp Google Sheet', xuat: 'Xuất tệp', anh: 'Ảnh', sao_luu: 'Sao lưu', ns: 'Nhân sự', 'nhan-su': 'Tài khoản', 'du-an': 'Dự án', 'tong-quan': 'Tổng quan', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe hệ thống', vao: 'Đăng nhập', me: 'Mở dự án', toi: 'Mở trang chính', 'cua-toi': 'Danh sách dự án của tôi' };
+/* Lệnh gọi sang nơi khác: ghi rõ đang chờ ai, để không nhầm là CRM chậm */
+const SK_RIENG = { '/api/chat/gui': 'Gửi tin cho khách (chờ Pancake)', '/api/chat/len_anh': 'Đưa ảnh lên Pancake (chờ Pancake)', '/api/chat/the': 'Gắn thẻ hội thoại (chờ Pancake)', '/api/chat/doc': 'Đánh dấu đã đọc (chờ Pancake)', '/api/chat/tai': 'Tải tin mới (chờ Pancake)', '/api/chat/ghi_chu': 'Ghi chú hội thoại (chờ Pancake)', '/api/chat/cai/tai_khoan': 'Nối tài khoản Pancake (chờ Pancake)', '/api/chat/doc_ai': 'AI đọc hội thoại (chờ Claude)', '/api/suc-khoe/kiem': 'Kiểm lại toàn bộ dữ liệu' };
+const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK_RIENG[p]; const t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
 /* Sức khỏe hệ thống: năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'lap',
@@ -37,19 +39,41 @@ App.page('suc-khoe', {
     /* Chất lượng mã: mỗi phép một dòng, bấm mở mới thấy các chỗ */
     const veMa = m => html`<section class="khoi sk-ma"><div class="khoi-dau"><h2>Chất lượng mã</h2><small class="mo">${m.ds.length ? `Đọc ${fmt.so(m.tep)} tệp, ${fmt.so(m.dong)} dòng` : ''}</small></div>${m.ds.length ? m.ds.map(p => html`<details><summary><span class="nhan ${p.muc}">${MUC[p.muc][0]}</span><b>${p.ten}</b><span class="so">${p.so ? fmt.so(p.so) + ' chỗ' : ''}</span></summary>
         <p>${p.ct}.${p.lam ? ' ' + p.lam : ''}</p>${p.cho.length ? html`<ul>${p.cho.map(c => html`<li>${c}</li>`)}</ul>` : ''}${p.so > p.cho.length ? html`<small class="mo">Còn ${fmt.so(p.so - p.cho.length)} chỗ nữa</small>` : ''}</details>`) : trong('Chưa đọc mã lần nào', 'Tự đọc sau khi mở máy vài phút. Bấm Kiểm lại ngay để đọc sớm hơn.')}</section>`;
-    ve(el, html`<div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo">Lúc ${d.luc.slice(11, 16)}, bản ${d.ban || 'trên máy'}</p></div>
-        <div class="sk-nut">${skThe('')}<div class="tab" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut" data-kiem>Kiểm lại ngay</button></div></div>
+    const gs = d.gs, byte = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace('.', ',') + ' GB' : n >= 2 ** 20 ? fmt.so(Math.round(n / 2 ** 20)) + ' MB' : fmt.so(Math.ceil(n / 1024)) + ' KB';
+    const luc = s => `${s.slice(11, 16)} ${fmt.ngayNgan(s.slice(0, 10))}`, dai = p => p < 1 ? 'dưới 1 phút' : p < 60 ? `${p} phút` : p < 1440 ? `${Math.floor(p / 60)} giờ${p % 60 ? ` ${p % 60} phút` : ''}` : `${Math.floor(p / 1440)} ngày${Math.floor(p % 1440 / 60) ? ` ${Math.floor(p % 1440 / 60)} giờ` : ''}`;
+    const phut = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)), dangMo = gs.cb.filter(x => !x.dong), daXong = gs.cb.filter(x => x.dong), xemCb = q.cb === 'xong' ? 'xong' : 'mo';
+    /* Bốn số để nhìn là biết: web có đứng không, ai vào, gửi đi bao nhiêu, bản sao mới nhất */
+    const cong = i => gs.luu.reduce((a, r) => a + r[i], 0), KY = { 1: '24 giờ qua', 7: '7 ngày qua', 30: '30 ngày qua' }[ky_], ch = gs.chay;
+    const so4 = html`<section class="khoi sk-so"><div class="sk-ba"><div><b class="so">${ch ? String(ch.pt).replace('.', ',') + '%' : '–'}</b><span>Thời gian web chạy</span><small>${ch ? `Đo từ ${fmt.ngayNgan(ch.tu.slice(0, 10))}. ${ch.lan ? `Dừng ${ch.lan} lần, cộng ${dai(ch.phut)}` : 'Chưa dừng lần nào'}` : 'Bắt đầu đo sau ít phút'}</small></div>
+      <div><b class="so">${fmt.so(cong(0) + cong(1))}</b><span>Lượt trả lời tốt</span><small>${KY}, ${fmt.so(cong(3))} lượt hỏng</small></div><div><b class="so">${fmt.so(cong(2))}</b><span>Lượt bị từ chối</span><small>Chưa đăng nhập, sai quyền, dò đường dẫn</small></div><div><b class="so">${byte(cong(4))}</b><span>Dữ liệu đã gửi đi</span><small>${KY}</small></div></div></section>`;
+    const bangCb = ds => html`<table><thead><tr><th>Cảnh báo</th><th>Mức</th><th>Bắt đầu</th><th>Kéo dài</th><th>Người lo</th>${d.chu ? html`<th></th>` : ''}</tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.tieu}${r.ct ? html`<small class="mo sl-nho">${r.ct}</small>` : ''}${r.ghi ? html`<small class="sl-nho">Ghi chú: ${r.ghi}</small>` : ''}</td><td data-nhan="Mức"><span class="tt ${r.muc === 'nguy' ? 'xau' : 'chu-y'}">${MUC[r.muc][0]}</span></td><td data-nhan="Bắt đầu">${luc(r.mo)}</td><td data-nhan="Kéo dài">${dai(phut(r.mo, r.dong || d.luc))}</td><td data-nhan="Người lo">${r.nhan || (r.dong ? 'Tự hết' : 'Chưa có')}</td>${d.chu ? html`<td>${r.dong ? '' : html`<button type="button" class="nut be" data-nhan-cb="${r.id}">${r.nhan ? 'Sửa ghi chú' : 'Tôi lo việc này'}</button>`}</td>` : ''}</tr>`)}</tbody></table>`;
+    const veNang = () => {
+      const n = gs.nang; if (!n || !n.noi) return '';
+      const LOAI = [['db', 'Dữ liệu', BD.MAU[0]], ['media', 'Ảnh, tệp', BD.MAU[2]], ['sao', 'Bản sao lưu', BD.MAU[4]], ['log', 'Nhật ký máy', BD.XAM]], tong = r => LOAI.reduce((a, [k]) => a + r[k], 0), lon = Math.max(1, ...n.noi.map(tong)), t = n.noi.reduce((a, r) => a + tong(r), 0), sao = n.noi.filter(r => r.ban_sao), to = Math.max(1, ...n.bang.map(r => r.byte));
+      return html`<div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Chỗ đã dùng</h2><small class="mo">${byte(t + n.ma)}, đo lúc ${luc(n.luc)}</small></div>${BD.chuGiai(LOAI.map(([, ten, mau]) => ({ ten, mau })))}
+          <ul class="sk-nang">${[...n.noi].sort((a, b) => tong(b) - tong(a)).map(r => html`<li><p><b>${d.ten[r.ma] || r.ma}</b><span class="so">${byte(tong(r))}</span></p><i style="width:${Math.max(2, tong(r) / lon * 100)}%">${LOAI.filter(([k]) => r[k]).map(([k, ten, mau]) => html`<u style="flex:${r[k]};background:${mau}" title="${ten} ${byte(r[k])}"></u>`)}</i><small>${LOAI.filter(([k]) => r[k]).map(([k, ten]) => `${ten} ${byte(r[k])}`).join(', ')}</small></li>`)}</ul>
+          ${sao.length ? html`<h3>Bản sao lưu mới nhất</h3><div class="bang the"><table><thead><tr><th>Nơi</th><th>Lúc</th><th class="so">Nặng</th><th class="so">Đang giữ</th><th>Mã kiểm</th></tr></thead><tbody>${sao.map(r => html`<tr><td class="dau-the">${d.ten[r.ma] || r.ma}</td><td data-nhan="Lúc">${luc(r.ban_sao.luc)}</td><td class="so" data-nhan="Nặng">${byte(r.ban_sao.byte)}</td><td class="so" data-nhan="Đang giữ">${r.ban_sao.so} bản</td><td data-nhan="Mã kiểm"><code title="${r.ban_sao.sha}">${r.ban_sao.sha.slice(0, 12)}</code></td></tr>`)}</tbody></table></div>` : ''}</section>
+        <section class="khoi"><h2>Bảng dữ liệu nặng nhất</h2>${n.bang.length ? html`<ul class="sk-nang">${n.bang.map(r => html`<li><p><b>${r.bang}</b><span class="so">${byte(r.byte)}</span></p><i style="width:${Math.max(2, r.byte / to * 100)}%"><u style="flex:1;background:${BD.MAU[0]}"></u></i><small>${d.ten[r.ma] || r.ma}</small></li>`)}</ul>` : trong('Máy này chưa đo được', 'Trên máy chủ chính sẽ có số.')}</section></div>`;
+    };
+    ve(el, html`<p class="sk-mat" role="alert" hidden></p><div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo"><span data-tuoi>Vừa cập nhật</span>${d.ban ? `, bản ${d.ban}` : ''}</p></div>
+        <div class="sk-nut"><div class="tab sk-ky" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut-icon" data-moi aria-label="Tải số mới" title="Tải số mới">${icon('lap')}</button><button type="button" class="nut-icon" data-xuat aria-label="Xuất số liệu" title="Xuất số liệu">${icon('tai')}</button>${d.chu ? html`<button type="button" class="nut" data-kiem>Kiểm lại</button>` : ''}</div></div>${d.chu ? skThe('') : ''}
       <div class="sk-tren"><section class="sk-chung ${chung}"><i>${icon(MUC[chung][1])}</i><div><h2>${TIEU[chung]}</h2><p>${d.kiem.length - viec.length} trong ${d.kiem.length} mục kiểm đang tốt</p></div></section><div class="sk-ds-nhom">${NHOM.map(oNhom)}</div></div>
+      ${so4}
+      <section class="khoi sk-cb"><div class="khoi-dau"><div class="tab" role="group" aria-label="Cảnh báo">${[['mo', `Cảnh báo đang mở (${dangMo.length})`], ['xong', `Đã ổn lại (${daXong.length})`]].map(([k, t]) => html`<button type="button" data-cb="${k}" aria-pressed="${k === xemCb}">${t}</button>`)}</div>${d.chu ? html`<button type="button" class="nut" data-nguong>${icon('caidat')}Mức cảnh báo</button>` : ''}</div><div class="bang the" data-bang-cb></div></section>
       ${viec.length ? html`<section class="khoi sk-viec"><h2>Việc nên làm</h2><ol>${viec.map(x => html`<li class="${x.muc}"><i>${icon(NHOM.find(n => n[0] === x.nhom)[2])}</i><div><b>${x.ten}</b><p>${x.ct}</p></div><p class="sk-lam">${x.lam}</p>${x.man ? html`<a class="nut be" href="#${x.man}">Mở</a>` : ''}</li>`)}</ol></section>` : ''}
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
         <section class="khoi"><h2>Máy chủ đang dùng</h2>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
           ${rieng.length ? html`<p class="sk-rieng">${rieng.map(([k, v]) => html`<span>${tenMa[k] || k} <b class="so">${fmt.so(v)} MB</b></span>`)}</p>` : ''}<div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
-      ${veCache(d.cache)}
-      ${veMa(d.ma)}
-      <section class="khoi"><div class="khoi-dau"><div class="tab" role="group" aria-label="Bảng">${[['cham', 'Chỗ chậm nhất'], ['la', `Dấu hiệu lạ (${d.la.length})`]].map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${k === xem}">${t}</button>`)}</div></div>
-        <div class="bang the" data-bang></div></section>
+      <section class="khoi sk-vao"><div class="khoi-dau"><h2>Lượt truy cập</h2><small class="mo">Tính cả ảnh và tệp giao diện</small></div>${cong(0) + cong(2) + cong(3) ? html`<div data-cgl></div><div data-luu></div>` : trong('Chưa có số đo', 'Bắt đầu đếm từ khi có bản này.')}</section>
+      ${veNang()}
+      ${d.cache.length ? veCache(d.cache) : ''}
+      ${d.ma ? veMa(d.ma) : ''}
+      ${d.chu ? html`<section class="khoi"><div class="khoi-dau"><div class="tab" role="group" aria-label="Bảng">${[['cham', 'Chỗ chậm nhất'], ['la', `Dấu hiệu lạ (${d.la.length})`]].map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${k === xem}">${t}</button>`)}</div></div>
+        <div class="bang the" data-bang></div></section>` : ''}
       <details class="khoi sk-du"><summary>Tất cả ${d.kiem.length} mục đã kiểm</summary>${NHOM.map(([k, ten]) => cua(k).length ? html`<div id="sk-${k}"><h3>${ten}</h3><ul>${cua(k).map(x => html`<li><span class="nhan ${{ nguy: 'hong', canh: 'cho', tot: 'tot' }[x.muc]}">${MUC[x.muc][0]}</span><b>${x.ten}</b><span class="mo">${x.ct}</span></li>`)}</ul></div>` : '')}
-        ${d.thu ? html`<div><h3>Các cách tấn công đã thử, ${fmt.ngay(d.thu.ngay)}</h3><ul>${d.thu.ds.map(x => html`<li><span class="nhan ${x.ok ? 'tot' : 'hong'}">${x.ok ? 'Chặn được' : 'Lọt'}</span><span>${x.ten}</span></li>`)}</ul></div>` : ''}</details>`);
+        ${d.thu ? html`<div><h3>Các cách tấn công đã thử, ${fmt.ngay(d.thu.ngay)}</h3><ul>${d.thu.ds.map(x => html`<li><span class="nhan ${x.ok ? 'tot' : 'hong'}">${x.ok ? 'Chặn được' : 'Lọt'}</span><span>${x.ten}</span></li>`)}</ul></div>` : ''}
+        ${gs.tieu_de.length ? html`<div><h3>Lớp bảo vệ trên trình duyệt</h3><ul>${gs.tieu_de.map(x => html`<li><span class="nhan ${x.co ? 'tot' : 'hong'}">${x.co ? 'Đang bật' : 'Thiếu'}</span><b>${x.ten}</b><span class="mo">${x.y}</span></li>`)}</ul></div>` : ''}
+        ${ch && ch.ds.length ? html`<div><h3>Các lần web dừng</h3><ul>${ch.ds.map(x => html`<li><b>${luc(x.tu)}</b><span>${dai(phut(x.tu, x.den))}</span><span class="mo">${x.vi}</span></li>`)}</ul></div>` : ''}</details>`);
     if (d.tong.lan) {
       const loat = [{ ten: 'Thường mất', so: d.p50, mau: BD.MAU[0] }, { ten: 'Lúc chậm (95 trong 100 lượt nhanh hơn mức này)', so: d.p95, mau: BD.MAU[4] }];
       ve($('[data-cg]', el), BD.chuGiai(loat)); BD.duong($('[data-toc]', el), { nhan, loat, dang: ms, cao: 220, moTa: 'Thời gian chờ mở màn' });
@@ -58,9 +82,42 @@ App.page('suc-khoe', {
       const loat = [{ ten: 'CPU', so: d.cpu, mau: BD.MAU[0] }, { ten: 'RAM', so: d.ram, mau: BD.MAU[2] }];
       ve($('[data-cgm]', el), BD.chuGiai(loat)); BD.duong($('[data-may]', el), { nhan, loat, dang: 'pt', cao: 130, moTa: 'CPU, RAM' });
     }
-    const bang = $('[data-bang]', el), ds = xem === 'la' ? d.la : d.duong;
-    ds.length ? App.chiaTrang(bang, ds, xem === 'la' ? bangLa : bangCham) : ve(bang, trong(xem === 'la' ? 'Không có dấu hiệu lạ' : 'Chưa có số đo'));
+    if ($('[data-luu]', el)) {
+      const loat = [{ ten: 'Trả lời tốt', so: gs.luu.map(r => r[0] + r[1]), mau: BD.MAU[0] }, { ten: 'Bị từ chối', so: gs.luu.map(r => r[2]), mau: BD.MAU[2] }, { ten: 'Bị hỏng', so: gs.luu.map(r => r[3]), mau: BD.MAU[4] }];
+      ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
+    }
+    const hopCb = $('[data-bang-cb]', el), dsCb = xemCb === 'xong' ? daXong : dangMo;
+    dsCb.length ? App.chiaTrang(hopCb, dsCb, bangCb) : ve(hopCb, trong(xemCb === 'xong' ? 'Chưa có cảnh báo nào đã ổn lại' : 'Không có cảnh báo nào', xemCb === 'xong' ? '' : 'CRM tự soi mỗi phút, có chuyện sẽ báo ở chuông.'));
+    /* Số cũ dần: ghi rõ cập nhật bao lâu trước. Mỗi 30 giây hỏi máy chủ còn sống không, mỗi phút tự tải số mới nếu người xem không đang mở gì */
+    const dau = Date.now(), nhip = setInterval(async () => {
+      if (!el.isConnected || App.hien !== 'suc-khoe' || !$('[data-tuoi]', el)) return clearInterval(nhip);
+      const s = Math.round((Date.now() - dau) / 1000); $('[data-tuoi]', el).textContent = s < 10 ? 'Vừa cập nhật' : `Cập nhật ${s < 60 ? s + ' giây' : Math.floor(s / 60) + ' phút'} trước`;
+      if (document.hidden || s % 30 > 4 || !(s >= 30)) return;
+      const song = await fetch('/healthz', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(r => r.ok ? '' : 'Có dự án đang không chạy.', () => 'Mất kết nối với máy chủ. Số bên dưới là số cũ.'), mat = $('.sk-mat', el);
+      if (!mat) return; mat.hidden = !song; mat.textContent = song;
+      if (!song && s >= 60 && !$('dialog[open]') && !$('.sk-du', el).open && !String(getSelection())) { clearInterval(nhip); App.lamMoi(); }
+    }, 5000);
+    const taiCsv = () => {
+      const cot = ['Lúc', 'Lượt mở màn', 'Thường mất (ms)', 'Lúc chậm (ms)', 'CPU %', 'RAM %', 'Ổ đĩa %', 'Trả lời tốt', 'Bị từ chối', 'Bị hỏng', 'Gửi đi (MB)'], so = v => v == null ? '' : String(v).replace('.', ',');
+      const s = '\uFEFF' + [cot, ...d.moc.map((m, i) => [d.gio ? m.slice(0, 10) + ' ' + m.slice(11, 13) + ':00' : m, d.lan[i], d.p50[i], d.p95[i], d.cpu[i], d.ram[i], d.dia[i], gs.luu[i][0] + gs.luu[i][1], gs.luu[i][2], gs.luu[i][3], (gs.luu[i][4] / 2 ** 20).toFixed(1)].map((v, j) => j ? so(v) : v))].map(h => h.join('\t')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint16Array.from(s, c => c.charCodeAt(0))], { type: 'text/csv' }));
+      a.download = `suc-khoe-${ky_ === '1' ? '24-gio' : ky_ + '-ngay'}-${d.luc.slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); App.toast('Đã tải ' + a.download);
+    };
     skDoiThe(el);
+    on(el, 'click', '[data-moi]', () => App.lamMoi());
+    on(el, 'click', '[data-cb]', b => di({ cb: b.dataset.cb === 'xong' ? 'xong' : '' }));
+    on(el, 'click', '[data-xuat]', () => {
+      const m = App.modal({ tieuDe: `Xuất số liệu ${KY}`, rong: 'nho', than: html`<p class="mo">Đổi khoảng thời gian ở đầu trang nếu cần tuần hoặc tháng.</p><div class="sk-xuat"><button type="button" class="nut" data-csv>${icon('tai')}Tệp CSV, mở bằng Excel</button><button type="button" class="nut" data-in>${icon('chep')}In hoặc lưu PDF</button></div>` });
+      on(m, 'click', '[data-csv]', () => { m.close(); taiCsv(); }); on(m, 'click', '[data-in]', () => { m.close(); setTimeout(() => print(), 300); });
+    });
+    on(el, 'click', '[data-nhan-cb]', b => {
+      const r = gs.cb.find(x => x.id === +b.dataset.nhanCb);
+      App.modal({ tieuDe: 'Nhận xử lý cảnh báo', rong: 'nho', nut: 'Lưu', than: html`<p><b>${r.tieu}</b></p><label class="o"><span>Ghi chú (không bắt buộc)</span><textarea name="ghi" rows="3" maxlength="300" placeholder="Đang làm gì, bao giờ xong">${r.ghi}</textarea></label>`, luu: async dl => { await api.post('/tt/api/suc-khoe/nhan', { id: r.id, ghi: dl.ghi || '' }); App.toast('Đã ghi tên bạn'); App.lamMoi(); } });
+    });
+    on(el, 'click', '[data-nguong]', () => App.modal({ tieuDe: 'Mức cảnh báo', nut: 'Lưu', than: html`<p class="mo">Mức nguy kêu chuông Chủ hệ thống. Mức nên xem chỉ hiện ở màn này.</p><div class="sk-ng"><p class="sk-ng-dau"><span></span><span>Nên xem</span><span>Nguy</span></p>${gs.nguong.map(g => html`<div><p><b>${g.ten}</b><small class="mo">${g.don}${g.phut > 1 ? `, ${g.phut} phút liền` : ''}</small></p>${['canh', 'nguy'].map(k => html`<input type="number" inputmode="numeric" name="${g.khoa}_${k}" value="${g[k]}" min="${g.it}" max="${g.nhieu}" required aria-label="${g.ten}, mức ${k === 'canh' ? 'nên xem' : 'nguy'}">`)}</div>`)}</div>`,
+      luu: async dl => { await api.post('/tt/api/suc-khoe/nguong', Object.fromEntries(gs.nguong.map(g => [g.khoa, [+dl[g.khoa + '_canh'], +dl[g.khoa + '_nguy']]]))); App.toast('Đã lưu mức cảnh báo'); App.lamMoi(); } }));
+    const bang = $('[data-bang]', el), ds = xem === 'la' ? d.la : d.duong;
+    if (bang) ds.length ? App.chiaTrang(bang, ds, xem === 'la' ? bangLa : bangCham) : ve(bang, trong(xem === 'la' ? 'Không có dấu hiệu lạ' : 'Chưa có số đo'));
     on(el, 'click', '[data-ky]', b => di({ ky: b.dataset.ky === '1' ? '' : b.dataset.ky }));
     on(el, 'click', '[data-xem]', b => di({ xem: b.dataset.xem === 'la' ? 'la' : '' }));
     on(el, 'click', '[data-nhom]', b => { $('.sk-du', el).open = true; $('#sk-' + b.dataset.nhom, el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });

@@ -12,3 +12,5 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
 `du_an.json`, `kich_ban.json` không nằm trong gói vì quản trị sửa ngay trên máy chủ. Có đổi hai tệp này thì viết tệp sửa và thêm `--cau-hinh`.
 
 **Lần đẩy đầu theo cách này:** máy chủ chưa ghi mã bản. Phải so gói đang chạy với bản chính, chắc chắn bản chính có đủ, rồi thêm `--lan-dau`.
+
+**Tài liệu hướng dẫn đi cùng phần mềm.** Đổi màn, nút, con số hay cách tính thì chạy `python -X utf8 -B huong-dan/dung.py soat`, sửa các bài được nhắc rồi commit cùng đợt. Cách viết: `huong-dan/DOC.md`. Lệnh `xem` và `len` cũng tự nhắc.

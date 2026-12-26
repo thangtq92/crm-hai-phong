@@ -114,6 +114,13 @@ def gui_lich_su(tep, t):
     else: print('Lịch sử Golive trên CRM: đã cập nhật')
 
 
+def nhac_tai_lieu(goc):
+    """Bài hướng dẫn nào dựa vào phần vừa đổi mà chưa đọc lại. Chỉ nhắc, không chặn việc đưa bản lên."""
+    f = os.path.join(goc, 'huong-dan', 'dung.py')
+    if not os.path.isfile(f): return
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', f, 'soat'], capture_output=True, text=True, encoding='utf-8', errors='replace'); print((r.stdout + r.stderr).strip())
+
+
 def len_that(a):
     if not a.duyet.strip(): dung('thiếu lời duyệt của người dùng')
     if not re.fullmatch(r'\d+\.\d+', a.so): dung('số bản dạng 3.13')
@@ -127,7 +134,7 @@ def len_that(a):
         d = os.path.join(CHINH, '.git', 'tam-len')
         git('worktree', 'remove', '--force', d, ok=False); git('worktree', 'add', '--detach', d, m)
         try:
-            g = kiem(m, d); t = 'g' + g
+            g = kiem(m, d); t = 'g' + g; nhac_tai_lieu(d)
             gui = [(os.path.join(BC, f'chot-{t}.tgz'), f'/tmp/ma-{t}.tgz'), (os.path.join(d, 'ban-cat', 'sao-luu', 'sao-luu-crm'), f'/tmp/sao-luu-crm-{t}'), (os.path.join(d, 'ban-cat', 'len.sh'), f'/tmp/len-{t}.sh')]
             if a.cau_hinh: gui.append((a.cau_hinh, f'/tmp/cau-hinh-{t}.py'))
             for x, y in gui:
@@ -150,4 +157,4 @@ if __name__ == '__main__':
     c.add_parser('moi').add_argument('ten'); c.add_parser('gop'); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
     for x in ('so', 'tom', 'ghi', 'duyet'): q.add_argument('--' + x, required=True)
     q.add_argument('--cau-hinh', dest='cau_hinh'); q.add_argument('--lan-dau', dest='lan_dau', action='store_true'); a = p.parse_args()
-    {'moi': lambda: moi(a.ten), 'gop': gop, 'xem': xem, 'len': lambda: len_that(a)}[a.l]()
+    {'moi': lambda: moi(a.ten), 'gop': gop, 'xem': lambda: (xem(), nhac_tai_lieu(CHINH)), 'len': lambda: len_that(a)}[a.l]()

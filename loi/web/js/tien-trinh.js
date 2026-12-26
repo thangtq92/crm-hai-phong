@@ -88,12 +88,19 @@
   /* ---- Bảng ---- */
   const BUOC = 20, XEP = [['viec', 'Việc tới trước'], ['lau', 'Ở cột lâu nhất'], ['moi', 'Mới cập nhật']];
   const NGAN = { 'Chăm sóc & mua lại': 'Chăm sóc', 'Đơn hàng': 'Đơn' };
+  /* Hình và màu của giai đoạn, của từng cột: cùng cột thì luôn cùng hình */
+  const HINH_GD = [['chat', 'xanh'], ['xe', 'vang'], ['hai_chieu', 'ngoc'], ['canh', 'do']];
+  const HINH = { 'Data mới': ['them', 'xanh'], 'Đã liên hệ': ['goi', 'tim'], 'Đã khai thác nhu cầu': ['tim', 'ngoc'], 'Đã tư vấn giải pháp': ['chat', 'vang'], 'Đang Follow': ['lap', 'la'], 'Đã chốt đơn': ['don', 'vang'], 'Đang giao hàng': ['xe', 'xanh'], 'Giao hàng thành công': ['xong', 'la'],
+    'Đang CSKH': ['chat', 'xanh'], 'Đến kỳ Resale': ['lich', 'vang'], 'Khách mua lại': ['hai_chieu', 'ngoc'], 'Khách trung thành': ['tim_yeu', 'tim'], 'Không nghe máy': ['goi', 'vang'], 'Sai số': ['dong', 'tim'], 'Không nhu cầu': ['nguoi', 'xanh'], 'Từ chối liên hệ': ['khoa', 'do'], 'Hủy đơn': ['xoa', 'tim'], 'Hoàn hàng': ['lui', 'vang'], 'Khiếu nại': ['canh', 'do'] };
+  const hinhCot = s => HINH[s] || ['khach', 'xanh'];
+  const oHinh = ([i, m]) => html`<i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i>`;
   const dt = matchMedia('(max-width: 860px)');
   /* Giữ khi màn được vẽ lại: giai đoạn, cột đang xem trên điện thoại, số thẻ đã tải và chỗ cuộn của từng cột */
   const MOI = () => ({ me: App.me.id, tab: 0, chon: {}, owner: '', xep: 'viec', tai: {}, cuon: {} });
   let st = { me: 0 };
 
   const hanNgan = d => { const n = soNgay(homNay(), d); return n < 0 ? `Trễ ${-n} ngày` : n === 0 ? 'Hôm nay' : n === 1 ? 'Ngày mai' : fmt.ngayNgan(d); };
+  const tre = k => !!k.next_due && k.next_due < homNay();
   const dangDi = s => s === 'Đã chốt đơn' || s === 'Đang giao hàng';
 
   App.page('tien-trinh', {
@@ -113,21 +120,23 @@
 
       const the = k => {
         const n = soNgay(k.vao_cot.slice(0, 10), homNay()), dung = k.dnc || DUNG.includes(k.status), doi = doiDuoc(k);
-        return html`<article class="tien-trinh-the" tabindex="-1" data-id="${k.id}" ${doi && !dt.matches ? html`draggable="true"` : ''} aria-label="${k.name}">
+        return html`<article class="tien-trinh-the ${tre(k) ? 'tre' : ''}" tabindex="-1" data-id="${k.id}" ${doi && !dt.matches ? html`draggable="true"` : ''} aria-label="${k.name}">
           ${ddKhach(k, dt.matches ? '' : 'be')}<div class="tien-trinh-tin"><b class="cat">${k.name}</b>
-            ${k.next_due ? html`<p class="cat" title="${k.next_title}, ${fmt.ngay(k.next_due)}"><span class="${k.next_due < homNay() ? 'qua-han' : 'tien-trinh-han'}">${hanNgan(k.next_due)}</span> ${k.next_title}</p>`
+            ${k.next_due ? html`<p class="cat" title="${k.next_title}, ${fmt.ngay(k.next_due)}"><span class="${tre(k) ? 'tien-trinh-tre' : k.next_due === homNay() ? 'tien-trinh-nay' : 'tien-trinh-han'}">${tre(k) ? icon('canh') : ''}${hanNgan(k.next_due)}</span> ${k.next_title}</p>`
               : dung ? '' : html`<p class="tien-trinh-thieu">Chưa có lịch</p>`}
             <p class="tien-trinh-chan"><span class="cat" title="Vào cột ngày ${fmt.ngay(k.vao_cot)}${het ? `, ${k.owner_name || 'chưa giao'}` : ''}">${n > 0 ? `Ở cột ${fmt.so(n)} ngày` : 'Mới vào cột'}${het && !st.owner ? html` · <span class="tien-trinh-nv">${ddNV(k.owner_id)}</span>${k.owner_name || 'Chưa giao'}` : ''}</span>${k.gia_tri ? html`<b class="so" title="${dangDi(k.status) ? 'Đơn chưa giao xong' : 'Đã mua'}: ${fmt.tien(k.gia_tri)}">${BD.tienGon(k.gia_tri)}</b>` : ''}</p></div>
           ${k.dnc ? '' : html`<a class="nut-icon tien-trinh-goi" href="tel:${k.phone}" data-goi-k="${k.id}" tabindex="-1" aria-label="Gọi ${k.name}">${icon('goi')}</a>`}
           ${doi ? html`<button type="button" class="nut-icon" data-doi tabindex="-1" title="Đổi trạng thái (phím cách)" aria-label="Đổi trạng thái của ${k.name}">${icon('ba_cham')}</button>` : ''}</article>`;
       };
       const nutThem = c => c.ds.length < c.tong ? html`<button type="button" class="nut phu be" data-them="${c.status}">Còn ${fmt.so(c.tong - c.ds.length)} khách, tải thêm</button>` : '';
+      /* Số khách trễ trong các thẻ đã tải. Còn thẻ chưa tải mà thẻ cuối vẫn trễ, hoặc không xếp theo việc, thì chỉ biết là "từ N trở lên" */
+      const soTre = c => { const n = c.ds.filter(tre).length, them = n && c.ds.length < c.tong && (st.xep !== 'viec' || tre(c.ds.at(-1))); return n ? html`<span class="tien-trinh-tre" title="${them ? 'Tính trên các thẻ đã tải' : 'Khách có việc quá hạn'}">${icon('canh')}${fmt.so(n)}${them ? '+' : ''} trễ</span>` : ''; };
       const veCot = (s, coTien) => {
-        const c = cot[s], k = tuDong(s), bang = App.duocVao('khach') ? '#khach?' + new URLSearchParams({ status: s, ...(het && st.owner ? { owner: st.owner } : {}) }) : '';
-        return html`<section class="tien-trinh-cot ${s === chonCot(gdCua(s)) ? 'chon' : ''}" data-cot="${s}" aria-label="${s}, ${c.tong} khách">
-          <header><h2 class="cat" title="${k ? viSao(s) : s}">${s}</h2>${k ? html`<span class="tien-trinh-tu" title="${viSao(s)}">${icon('khoa')}</span>` : ''}
+        const c = cot[s], k = tuDong(s), h = hinhCot(s), bang = App.duocVao('khach') ? '#khach?' + new URLSearchParams({ status: s, ...(het && st.owner ? { owner: st.owner } : {}) }) : '';
+        return html`<section class="tien-trinh-cot ${h[1]} ${s === chonCot(gdCua(s)) ? 'chon' : ''}" data-cot="${s}" aria-label="${s}, ${c.tong} khách">
+          <header>${oHinh(h)}<h2 class="cat" title="${k ? viSao(s) : s}">${s}</h2>${k ? html`<span class="tien-trinh-tu" title="${viSao(s)}">${icon('khoa')}</span>` : ''}
             ${bang && st.tat ? html`<a class="tien-trinh-so" href="${bang}" title="Mở dạng bảng">${dem(c.tong)}</a>` : html`<span class="tien-trinh-so">${dem(c.tong)}</span>`}
-            ${coTien ? html`<p title="${fmt.tien(c.gia_tri)}">${dangDi(s) ? 'Đơn đang đi' : 'Đã mua'} <b class="so">${BD.tienGon(c.gia_tri)}</b></p>` : ''}</header>
+            <p>${coTien ? html`<span title="${fmt.tien(c.gia_tri)}">${dangDi(s) ? 'Đơn đang đi' : 'Đã mua'} <b class="so">${BD.tienGon(c.gia_tri)}</b></span>` : ''}<span data-tre="${s}">${soTre(c)}</span></p></header>
           <p class="tien-trinh-khoa"></p>
           <div class="tien-trinh-ds" data-ds="${s}">${c.ds.length ? c.ds.map(the) : html`<p class="tien-trinh-rong">${c.ngoai ? html`Không có trong khoảng này, còn ${dem(c.ngoai)} ở ngày khác` : 'Không có khách'}</p>`}${nutThem(c)}</div></section>`;
       };
@@ -152,7 +161,7 @@
       const veDau = () => {
         ve($('.tien-trinh-gd', el), gd.map(([ten, ds], i) => {
           const n = ds.reduce((t, s) => t + cot[s].tong, 0), tien = ds.reduce((t, s) => t + cot[s].gia_tri, 0);
-          return html`<button type="button" data-tab="${i}" aria-pressed="${i === st.tab}"><span class="dai">${ten}</span><span class="ngan">${NGAN[ten] || ten}</span>${dem(n)}${tien ? html`<small class="so" title="${fmt.tien(tien)}">${BD.tienGon(tien)}</small>` : ''}</button>`;
+          return html`<button type="button" data-tab="${i}" aria-pressed="${i === st.tab}">${oHinh(HINH_GD[i])}<span class="dai">${ten}</span><span class="ngan">${NGAN[ten] || ten}</span>${dem(n)}${tien ? html`<small class="so" title="${fmt.tien(tien)}">${BD.tienGon(tien)}</small>` : ''}</button>`;
         }));
         ve($('.tien-trinh-tab', el), gd[st.tab][1].map(s => html`<button type="button" data-chon="${s}" aria-pressed="${s === chonCot(st.tab)}">${s} ${dem(cot[s].tong)}</button>`));
         ve($('.tien-trinh-nghia', el), html`<span>${st.tat ? 'Đang xem mọi khách trong tiến trình, không lọc ngày.' : html`Khách mới hoặc có cập nhật trong khoảng này<span class="dai"> (đổi giai đoạn, liên hệ, ghi chú, đơn)</span>`}</span>
@@ -190,7 +199,7 @@
           c.tong = moi.length ? r.tong : c.ds.length; st.tai[s] = c.ds.length;
           const nut = $(`[data-them="${s}"]`, el), t = document.createElement('template');
           ve(t, html`${moi.map(the)}${nutThem(c)}`);
-          mat.unobserve(nut); nut.replaceWith(t.content); ngam();
+          mat.unobserve(nut); nut.replaceWith(t.content); ngam(); const o = $(`[data-tre="${s}"]`, el); if (o) ve(o, soTre(c));
         } catch (e) { App.toast(e.message, 'loi'); }
         c.dang = false;
       };

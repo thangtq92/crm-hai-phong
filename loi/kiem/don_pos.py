@@ -39,6 +39,20 @@ def kiem(t):
     ok('ghi chú người ghi giữ nguyên', theo[crm(huy)]['note'] == 'Khách dặn gọi trước: 5 giờ chiều' and theo[crm(vuong)]['note'] == 'Nhân viên ghi thêm')
     v = ds(loc='giao_vuong')
     ok('giao vướng: chưa giao được và đang quay về', ma(v) == {crm(vuong), crm(ve)} and d['can_lam']['giao_vuong'] == 2, d['can_lam'])
+    ok('Giao vướng = Kiện vấn đề + Đang chuyển hoàn', ma(ds(status='van_de')) == {crm(vuong)} and ma(ds(status='ve')) == {crm(ve)} and (d['muc']['van_de'], d['muc']['ve']) == (1, 1) and sum(d['muc'].values()) == d['tong'], d['muc'])
+    for tt, hang, lai, mong in ((2, 'on_the_way', 0, 'van_chuyen'), (2, 'out_for_delivery', 0, 'giao'), (2, '', 1, 'giao'), (4, 'out_for_delivery', 0, 've')):
+        t.sql("UPDATE don_pos SET tt_goc=?, hang_tt=?, giao_lai=? WHERE order_id=?", tt, hang, lai, crm(vuong))
+        ok(f'mục theo hãng báo: {tt} {hang} {lai}', ql.get('don/xem', id=crm(vuong))[1]['muc'] == (mong if (tt, lai) != (2, 0) else 'van_de'))
+    t.sql("UPDATE don_pos SET tt_goc=2, hang_tt='out_for_delivery', giao_lai=0, loi_giao='' WHERE order_id=?", crm(ve))
+    ok('bưu tá đang đi giao', ql.get('don/xem', id=crm(ve))[1]['muc'] == 'giao')
+    t.sql("UPDATE don_pos SET hang_tt='on_the_way' WHERE order_id=?", crm(ve))
+    ok('đang trên đường', ql.get('don/xem', id=crm(ve))[1]['muc'] == 'van_chuyen')
+    t.sql("UPDATE don_pos SET tt_goc=15 WHERE order_id=?", crm(xong))
+    ok('POS Cake báo hoàn một phần', ql.get('don/xem', id=crm(xong))[1]['muc'] == 'phan')
+    t.sql("UPDATE don_pos SET tt_goc=3 WHERE order_id=?", crm(xong))
+    t.sql("UPDATE don_pos SET tt_goc=4, hang_tt='' WHERE order_id=?", crm(ve))
+    t.sql("UPDATE don_pos SET tt_goc=2, hang_tt='', giao_lai=0 WHERE order_id=?", crm(vuong))
+    ok('đơn của POS Cake không ghi tay được', ql.post('don/buoc_giao', id=crm(ve), buoc='giao')[0] == 400)
     p = theo[crm(vuong)]['pos']
     ok('vận chuyển', (p['lan_giao'], bool(p['loi_giao']), p['the'], p['phi_vc'], p['tinh']) == (2, True, ['Giao không thành'], 22000, 'Huế'), p)
     x = ql.get('don/xem', id=crm(de))[1]

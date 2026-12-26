@@ -8,10 +8,11 @@ from crm.luat import Luat as Chung
 from . import gop, hang, van_don_pos
 
 # Ngày có trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM: đơn tạo ở đây và đơn từ POS Cake, trừ hủy, hoàn. Không cộng hai nguồn
+TU_DON = f"""(o.cu=0 OR EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=o.id)) AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND substr(o.created,1,10) NOT IN(SELECT ngay FROM ds_dong)"""
 NGUON = f"""(SELECT ngay,sale,page,ma,chot,doi,so_luong,doanh_thu,camp,mess FROM ds_dong UNION ALL
   SELECT substr(o.created,1,10),COALESCE(u.name,''),o.page,COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),''),
     o.loai<>'Đổi',o.loai='Đổi',o.so_luong,o.total,COALESCE((SELECT quang_cao FROM don_pos WHERE order_id=o.id),''),1 FROM orders o LEFT JOIN users u ON u.id=o.user_id
-  WHERE (o.cu=0 OR EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=o.id)) AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND substr(o.created,1,10) NOT IN(SELECT ngay FROM ds_dong))"""
+  WHERE {TU_DON})"""
 
 
 class Luat(Chung):
@@ -96,3 +97,11 @@ class Luat(Chung):
             if tu <= cuoi:
                 kq['tu_nguon'] = 'Bảng Doanh số cũ' if den <= cuoi else 'Bảng Doanh số cũ và CRM'
         return kq
+
+    def ban_theo_nguoi(self, db, tu, den):
+        from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        return toan_canh.ban_theo_nguoi(db, tu, den)
+
+    def quang_cao(self, db, tu, den):
+        from . import toan_canh
+        return toan_canh.quang_cao(db, tu, den)

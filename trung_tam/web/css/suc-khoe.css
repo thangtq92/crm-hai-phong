@@ -37,6 +37,17 @@
 .sk-ma summary .so { color: var(--chu-mo); white-space: nowrap; } .sk-ma summary .so::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 4px 3px 12px; border: solid var(--chu-mo); border-width: 0 2px 2px 0; transform: rotate(45deg); } .sk-ma details[open] summary .so::after { margin-bottom: -1px; transform: rotate(-135deg); }
 .sk-ma details p { margin: 0 0 8px; } .sk-ma ul { margin: 0 0 8px; padding: 0; list-style: none; columns: 2; column-gap: 24px; font-size: var(--chu-nho); } .sk-ma li { padding: 3px 0; overflow-wrap: anywhere; break-inside: avoid; } .sk-ma details > small { display: block; margin-bottom: 10px; }
 @media (max-width: 860px) { .sk-ma summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; } .sk-ma summary .nhan { grid-row: 2; } .sk-ma summary .so { grid-row: 2; } .sk-ma summary b { grid-column: 1 / -1; } .sk-ma ul { columns: 1; } }
+
+/* Giám sát */
+.sk-mat { margin: 0 0 12px; padding: 11px 16px; font-weight: 600; color: #a3221a; background: #fdecea; border-radius: 12px; } .sk-mat[hidden] { display: none; }
+.sk-the { width: fit-content; margin-bottom: 14px; } .sk-so { margin-bottom: 14px; } .sk-so .sk-ba { margin: 0; } .sk-cb, .sk-vao { margin-bottom: 14px; }
+.sk-nang { list-style: none; margin: 12px 0; padding: 0; } .sk-nang li + li { margin-top: 12px; } .sk-nang p { display: flex; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
+.sk-nang i { display: flex; gap: 2px; height: 12px; margin: 4px 0; overflow: hidden; border-radius: 99px; } .sk-nang small { color: var(--chu-mo); }
+.sk-xuat { display: grid; gap: 10px; margin-top: 12px; }
+.sk-ng > * { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; align-items: center; gap: 10px; padding: 7px 0; } .sk-ng > div { border-top: 1px solid var(--vien); } .sk-ng small { display: block; } .sk-ng-dau { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); }
+@media (max-width: 860px) { .sk-nut .tab { flex: 1; min-width: 0; } .sk-nut .tab button { flex: 1; padding-inline: 6px; white-space: nowrap; } .sk-nut [data-moi] { display: none; } .sk-the { display: flex; width: auto; } .sk-the button { flex: 1; } }
+@media print { .sk-cache, .sk-du, .sk-mat, .khoi:has([data-bang]) { display: none; } }
+
 /* Lịch sử Golive (js/golive.js) */
 .gl-tren { display: grid; grid-template-columns: minmax(0, 2.4fr) repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; } .gl-nay, .gl-so { padding: 14px 16px; border-radius: 14px; background: var(--mat); box-shadow: 0 0 0 1px var(--vien); } .gl-nay { background: #e0f5ec; box-shadow: none; } .gl-nay small, .gl-nay span { color: #12694a; font-size: 13.5px; } .gl-nay b { display: block; font-size: 21px; } .gl-nay p { margin: 2px 0 4px; } .gl-so { display: grid; align-content: center; gap: 2px; } .gl-so b { font-size: 26px; line-height: 1.15; text-align: left; } .gl-so span { color: var(--chu-mo); font-size: 14px; }
 .gl-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; } .gl-loc input { flex: 0 1 300px; } .gl-luc { white-space: nowrap; } .gl-tom ul { margin: 6px 0 2px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; } .gl-tom li { padding-left: 10px; border-left: 3px solid var(--vien); } .gl-tom li.tot { border-color: #1c9a6c; } .gl-tom li.xanh { border-color: #2f6fc4; } .gl-tom li.hong { border-color: #cf3a3a; } .gl-tom li.cho { border-color: #e2852a; }

@@ -179,19 +179,62 @@ with May(8729) as m:
     kt('đăng nhập lần đầu không tính là lạ', not vao(uid, '192.0.2.1')[0])
     # ---------- Hệ thống ----------
     s = suc_khoe.mo()
-    s.execute('DELETE FROM may')
-    s.execute("INSERT INTO may VALUES('2026-12-22T08:00',1,1,95,0,'{\"dia_con\":1.5}')")
+    from trung_tam import giam_sat as gs  # noqa: E402
     suc_khoe.luu_kiem(s, 'du_lieu', {'trung-tam': {'chinh': 'ok', 'sao': 'hỏng', 'sao_luc': '', 'mb': 1}})
-    s.close()
-    hong = suc_khoe.nguy_cap()
-    kt('thấy ổ gần đầy và bản sao hỏng', [i[0] for i in hong] == ['dia', 'hong-trung-tam'] and '1,5 GB' in hong[0][2], hong)
+    may = {'cpu': 20, 'ram': 30, 'dia': 95, 'them': {'dia_con': 1.5, 'inode': 5}}
+    xau, chua = gs.xet(s, may)
+    kt('thấy ổ gần đầy và bản sao hỏng', {'dia', 'hong-trung-tam'} <= xau.keys() and xau['dia'][0] == 'nguy' and '1,5 GB' in xau['dia'][2], xau)
+    xau = {k: xau[k] for k in ('dia', 'hong-trung-tam')}
     sql('DELETE FROM tb_tin')
-    cu = thong_bao._soi_he_thong(set())
-    kt('lần đầu thấy thì chưa báo', not sql("SELECT 1 FROM tb_tin WHERE khoa LIKE 'dia%'"))
-    thong_bao._soi_he_thong(cu)
-    thong_bao._soi_he_thong(cu)
-    ds = sql("SELECT DISTINCT tai_khoan_id,khoa FROM tb_tin WHERE loai='he_thong' AND khoa NOT LIKE 'loi%'")
-    kt('thấy lần hai thì báo riêng Chủ, mỗi việc một lần một ngày', len(ds) == 2 and len(sql("SELECT 1 FROM tb_tin WHERE khoa LIKE 'dia%'")) == 1, ds)
+    tin_ht = lambda k='': sql("SELECT tieu FROM tb_tin WHERE loai='he_thong' AND tieu LIKE ?", f'%{k}%')
+    cb = lambda k: s.execute('SELECT * FROM canh_bao WHERE khoa=? ORDER BY id DESC', (k,)).fetchall()
+    gs.soat(s, xau)
+    kt('phút đầu thấy thì chưa báo', not tin_ht() and not cb('dia'))
+    for _ in range(4):
+        gs.soat(s, xau)
+    kt('thấy liền hai phút thì mở cảnh báo, kêu chuông Chủ đúng một lần', len(tin_ht('Ổ đĩa')) == len(tin_ht('bản sao')) == 1 and len(cb('dia')) == 1 and cb('dia')[0]['muc'] == 'nguy', tin_ht())
+    for _ in range(2):
+        gs.soat(s, {})
+    kt('ổn hai phút thì chưa đóng', not cb('dia')[0]['dong'])
+    gs.soat(s, {}, {'dia'})
+    kt('chưa đo được thì không coi là đã ổn', not cb('dia')[0]['dong'] and cb('hong-trung-tam')[0]['dong'])
+    gs.soat(s, {})
+    kt('ổn ba phút thì tự đóng và báo đã ổn', cb('dia')[0]['dong'] and len(tin_ht('Đã ổn lại: Ổ đĩa')) == 1, tin_ht())
+    for _ in range(3):
+        gs.soat(s, {'dia': xau['dia']})
+    kt('bị lại trong 30 phút thì mở lại cảnh báo cũ, không kêu thêm', len(cb('dia')) == 1 and not cb('dia')[0]['dong'] and len(tin_ht('Ổ đĩa')) == 2, tin_ht())
+    cpu = lambda n: gs.soat(s, {k: v for k, v in gs.xet(s, {**may, 'dia': 10, 'cpu': n})[0].items() if k == 'cpu'})
+    for _ in range(4):
+        cpu(95)
+    kt('CPU cao bốn phút thì chưa báo', not cb('cpu'))
+    cpu(80)
+    kt('CPU cao năm phút nhưng chưa nguy đủ lâu: mức nên xem, không kêu chuông', cb('cpu')[0]['muc'] == 'canh' and not tin_ht('CPU'), [dict(r) for r in cb('cpu')])
+    for _ in range(5):
+        cpu(95)
+    kt('nguy đủ năm phút thì nâng mức và kêu chuông', cb('cpu')[0]['muc'] == 'nguy' and len(tin_ht('CPU')) == 1, tin_ht())
+    i = cb('cpu')[0]['id']
+    kt('nhận xử lý ghi tên, ghi chú', chu.post(T + 'suc-khoe/nhan', {'id': i, 'ghi': 'Đang xem'})[0] == 200 and (cb('cpu')[0]['nhan'], cb('cpu')[0]['ghi']) == ('Người chu', 'Đang xem'), dict(cb('cpu')[0]))
+    # ---------- Thời gian web chạy, gộp số cũ ----------
+    import datetime as dt
+    luc = lambda h: (dt.datetime.now() - dt.timedelta(hours=h)).isoformat(timespec='seconds')
+    s.execute("INSERT OR REPLACE INTO kiem VALUES('bat_dau_do',?,'{}')", (luc(100),))
+    s.execute('DELETE FROM sap')
+    gs._ghi_sap(s, luc(10), luc(9.5), 'thử')
+    gs._ghi_sap(s, luc(9.5), luc(9), 'thử')
+    c100 = gs.thoi_gian_chay(s, 30)
+    kt('dừng một giờ trong 100 giờ là chạy 99%, lần liền nhau tính một', abs(c100['pt'] - 99) < .05 and c100['lan'] == 1 and c100['phut'] == 60, c100)
+    s.execute('DELETE FROM may')
+    cu = (dt.datetime.now() - dt.timedelta(days=9)).strftime('%Y-%m-%dT%H')
+    s.executemany('INSERT INTO may VALUES(?,?,1,1,0,\'{}\')', [(f'{cu}:{p:02}', p) for p in range(60)] + [(nen.bay_gio()[:16], 7)])
+    gs.don(s)
+    gs.don(s)
+    kt('số từng phút quá 7 ngày gộp thành một dòng mỗi giờ', [tuple(r) for r in s.execute('SELECT luc,cpu FROM may ORDER BY luc')] == [(cu + ':00', 29.5), (nen.bay_gio()[:16], 7)], [tuple(r) for r in s.execute('SELECT luc,cpu FROM may LIMIT 5')])
+    gs.soi_ma()
+    kt('mã không đổi thì không báo', not gs._ma_sai and len(gs._ma_dau) > 100)
+    gs._ma_dau['chay.py'] = 'x'
+    gs.soi_ma()
+    kt('mã bị sửa thì thấy ngay', gs._ma_sai == ['chay.py'] and gs.xet(s, may)[0]['ma'][0] == 'nguy')
+    s.close()
     sql("INSERT INTO tb_tin(tai_khoan_id,loai,muc,tieu,luc) VALUES(?,'don_kq','biet','cũ','2020-01-01T00:00:00')", uid)
     thong_bao._don()
     kt('dọn tin quá hạn giữ', not sql("SELECT 1 FROM tb_tin WHERE tieu='cũ'"))
@@ -213,7 +256,7 @@ with May(8729) as m:
     v = lambda ids, ai=(11,), nghi=0, **k: {'khoa': 'v', 'loai': 'don_vuong', 'ai': list(ai), 'ids': ids, 'tieu': f'{len(ids)} đơn vướng', 'nd': '', 'duong': '#pos-hoan', 'nut': 'Xem', 'nghi': nghi, 'chu': False, **k}
     nhan(v(['1', '2']))
     t = tin(a, 'don_vuong')
-    kt('việc mở lên chuông, mở đúng dự án', len(t) == 1 and t[0]['duong'] == '/thu/#pos-hoan' and t[0]['noi'] == 'Dự án Thử' and not tin(b), t)
+    kt('việc mở lên chuông, mở đúng dự án', len(t) == 1 and t[0]['duong'] == '/thu/#pos-hoan' and t[0]['noi'] == 'Dự án Thử' and not tin(b, 'don_vuong'), t)
     nhan(v(['1', '2']))
     nhan(v(['1', '2', '3']))
     kt('hỏi lại không thêm dòng, có việc mới thì sửa đúng dòng đó', [i['tieu'] for i in tin(a, 'don_vuong')] == ['3 đơn vướng'])
@@ -229,7 +272,7 @@ with May(8729) as m:
     nhan()
     kt('hết việc thì tin tự hết', not tin(a, 'don_vuong') and not sql('SELECT 1 FROM tb_theo'))
     nhan(v(['1'], chu=True), {**v(['1']), 'khoa': 'x', 'loai': 'loai-moi-chua-biet'})
-    kt('gửi kèm Chủ hệ thống, loại lạ bỏ qua', len(tin(chu, 'don_vuong')) == 1 and len(tin(a)) == 1)
+    kt('gửi kèm Chủ hệ thống, loại lạ bỏ qua', len(tin(chu, 'don_vuong')) == 1 and len([i for i in tin(a) if i['loai'] != 'nhac_ca']) == 1)  # vòng nền nhắc chấm công lại ngay sau khi xóa hết tin
     nhan(v(['1'], duong='https://xau.vn'))
     kt('dự án không đưa được link ra ngoài', tin(a, 'don_vuong')[0]['duong'] == '')
     kh = lambda n: {'loai': 'khach_moi', 'ai': [11], 'n': n, 'nhieu': 'Bạn được chia {n} khách mới', 'nd': '', 'duong': '#khach', 'nut': 'Xem khách'}
