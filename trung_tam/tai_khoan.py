@@ -191,7 +191,7 @@ def toi(x):
     if not x.user:
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x)}
     v = x.user['vai_he_thong']
-    man = {'chu': ['tong-quan', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi'], 'lanh_dao': ['tong-quan', 'ban-do'], 'ke_toan': ['tong-quan', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky'], 'thanh_vien': []}[v]
+    man = {'chu': ['tong-quan', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe'], 'lanh_dao': ['tong-quan', 'ban-do'], 'ke_toan': ['tong-quan', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky'], 'thanh_vien': []}[v]
     return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user)}}
 
 

@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, gom, nen, so_loi, tai_khoan, tep
+from . import anh, du_an, gom, nen, so_loi, suc_khoe, tai_khoan, tep
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -56,10 +56,23 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        self.xu_ly('GET')
+        self.phuc_vu('GET')
 
     def do_POST(self):
-        self.xu_ly('POST')
+        self.phuc_vu('POST')
+
+    def phuc_vu(self, method):
+        """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
+        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi = time.perf_counter(), 0, 0, None, False
+        try:
+            self.xu_ly(method)
+        finally:
+            if self.ma_tra:
+                suc_khoe.do(method, self.sach, self.ma_tra, (self.xong - self.dau) * 1000, self.ip(), self.co_nguoi)
+
+    def send_response(self, code, message=None):
+        self.ma_tra, self.xong = code, time.perf_counter()
+        super().send_response(code, message)
 
     # ---------- Trả lời ----------
     def nen_duoc(self):
@@ -104,6 +117,7 @@ class H(BaseHTTPRequestHandler):
         """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
         self.tk = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p).get(COOKIE, '')
         u, gia_han = tai_khoan.theo_phien(self.tk)
+        self.co_nguoi = bool(u)
         if gia_han:
             self.phien_moi = [self.cookie(self.tk)]
         return u
@@ -117,7 +131,7 @@ class H(BaseHTTPRequestHandler):
                 return self.loi(400, 'Yêu cầu không hợp lệ')
             tho, _, q = self.path.partition('?')
             try:
-                d = duong_sach(tho)
+                d = self.sach = duong_sach(tho)
             except UnicodeDecodeError:
                 d = None
             if d is None or not q.isascii() or not q.isprintable():
@@ -209,7 +223,9 @@ class H(BaseHTTPRequestHandler):
             u_can()
         if n > tran:
             raise Loi('Tệp quá lớn (tối đa 12 MB)' if tran == LON_NHAT else 'Nội dung gửi lên quá dài', 413)
-        return self.rfile.read(n) if data is None else data
+        data = self.rfile.read(n) if data is None else data
+        self.dau = time.perf_counter()
+        return data
 
     def api(self, method, d, q, n):
         r = ROUTES.get((method, d))
@@ -390,6 +406,7 @@ def main():
         return 3
     du_an.mo_het()
     gom.chay()
+    suc_khoe.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
         print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')

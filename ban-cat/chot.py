@@ -32,6 +32,7 @@ bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn
            ('Trung tâm', B, r'trung_tam\kiem_tra.py', ['8891'], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
+bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
     env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)

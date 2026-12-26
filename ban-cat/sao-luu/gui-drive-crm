@@ -150,6 +150,8 @@ def main():
             nho['anh'] = sorted(da | {os.path.relpath(p, BAN) for p in moi})
     nho['lan_cuoi'] = bay_gio.isoformat(timespec='seconds')
     ghi(NHO, nho)
+    if BAN == '/var/backups/crm-hai-phong' and os.path.isdir('/var/lib/crm-hai-phong/du-lieu/trung-tam'):  # Dashboard suc khoe nhin tep nay; bai kiem doi BAN nen khong ghi nham
+        open('/var/lib/crm-hai-phong/du-lieu/trung-tam/sao-luu-ngoai.txt', 'w').close()
     # Chi don sau khi ban moi da len va khop; dua vao thung rac, khong xoa han
     for i in can_bo(d.danh_sach(cha)):
         d.j('/drive/v3/files/' + i + '?supportsAllDrives=true', {'trashed': True}, 'PATCH')

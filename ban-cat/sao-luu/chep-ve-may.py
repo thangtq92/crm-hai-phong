@@ -22,7 +22,7 @@ TL = runpy.run_path(os.path.join(DAY, 'thiet-lap.py'), run_name='thiet_lap')
 KHOA = TL['KHOA']
 KHO = os.path.join(os.path.expanduser('~'), 'Documents', 'Sao luu CRM')
 LENH = TL['SSH'] + ['python3', '-I', '-']
-BAN, OPENSSL = '/var/backups/crm-hai-phong', ['openssl']
+BAN, OPENSSL, DAU = '/var/backups/crm-hai-phong', ['openssl'], '/var/lib/crm-hai-phong/du-lieu/trung-tam'
 
 # Chạy trên máy chủ, nhận qua đường ssh nên không để lại tệp nào ở đó
 O_MAY_CHU = r'''
@@ -61,6 +61,8 @@ with tempfile.TemporaryDirectory(dir='/var/tmp' if os.path.isdir('/var/tmp') els
         with open(p, 'rb') as f:
             shutil.copyfileobj(f, o)
     o.flush()
+    if os.path.isdir(V.get('dau') or ''):  # Dashboard suc khoe nhin tep nay de biet lan chep ra ngoai gan nhat
+        open(V['dau'] + '/sao-luu-ngoai.txt', 'w').close()
 '''
 
 
@@ -104,7 +106,7 @@ def chep():
     so = doc_so()
     with open(os.path.join(KHOA, 'khoa-cong-khai.pem'), encoding='ascii') as f:
         pem = f.read()
-    vao = json.dumps({'ban': BAN, 'openssl': OPENSSL, 'pem': pem,
+    vao = json.dumps({'ban': BAN, 'dau': DAU, 'openssl': OPENSSL, 'pem': pem,
                       'co_ban': [d['goc'] for d in so if 'anh' not in d],
                       'co_anh': [n for d in so for n in d.get('anh', [])]})
     print('Đang lấy bản sao lưu từ máy chủ...')
