@@ -97,7 +97,7 @@ Dự án khai `"ket_noi": {"pancake": {"shop": "<ID POS Shop>"}}` thì mới có
 
 ## 6b. Tin nhắn khách (hội thoại Pancake)
 Dự án khai thêm `"chat": {}` trong `ket_noi` (đi cùng `pancake`) thì có màn `tin-nhan`, quyền `tin-nhan`, API `/api/chat*`. Mặc định tắt tới khi quản lý dán khóa và bật ở nút Cài đặt của màn.
-- `nguon/pk_chat.py` kéo hội thoại 30 giây một lượt, chỉ đọc; chấm khách bằng luật, sinh lời báo ở `tao_bao`. `nguon/ai_chat.py` gọi Claude, có trần lượt và tiền mỗi ngày. `api_chat.py` là API, `web/js/chat.js` là màn.
+- `nguon/pk_chat.py` kéo hội thoại 30 giây một lượt (8 giây khi có người đang mở màn). Vòng nền chỉ đọc; trả lời, gửi ảnh, gắn thẻ, ghi chú, đánh dấu đã xem chỉ chạy khi nhân viên bấm, gọi đúng một lần, không tự thử lại (`_gui`), quản lý tắt được bằng `gui`; chấm khách bằng luật, sinh lời báo ở `tao_bao`. `nguon/ai_chat.py` gọi Claude, có trần lượt và tiền mỗi ngày. `api_chat.py` là API, `web/js/chat.js` là màn.
 - Khóa Page `chat:<id>`, khóa Claude `claude` ở `bi-mat.json`. Pancake đặt khóa trên đường dẫn: không ghi địa chỉ đã gọi ra lỗi hay nhật ký. Khóa tài khoản chỉ dùng một lần, không lưu.
 - Trước khi gửi AI phải qua `che()`: bỏ tên, số, email, dòng địa chỉ. AI chỉ đề xuất; mã, màu, size đối chiếu lại danh mục. Người bán bấm mới thành đơn.
 - Lên đơn kèm `chat_id` thì `nguon.noi_chat` nối đơn với hội thoại, `pk_day.than` gửi kèm `conversation_id, page_id, ad_id, post_id` sang POS Cake.

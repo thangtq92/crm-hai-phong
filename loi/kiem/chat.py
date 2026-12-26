@@ -87,7 +87,68 @@ def kiem(t):
     ql.post('chat/cai/bat', bat=True)
     time.sleep(1.5)
     ok('hội thoại không đổi thì không tải lại tin', g.goi.count('/public_api/v1/pages/p1/conversations/h-chao/messages') == so_luot)
-    ok('CRM không gửi lệnh ghi nào sang Pancake', not any(p.startswith('POST') for p in g.goi), g.goi)
+    ok('vòng nền không gửi lệnh ghi nào sang Pancake', not any(p.startswith('POST') for p in g.goi), g.goi)
+
+    # ---------- Cột lọc như Pancake ----------
+    lo = lambda m=ql, **k: set(ds(m, loc='het', **k))
+    ok('tất cả xếp theo tin mới nhất', ds(ql, loc='het')[0] == 'h-bl', ds(ql, loc='het'))
+    ok('lọc có số và chưa có số bù nhau', 'h-nong' in lo(so=1) and not lo(so=1) & lo(so=0) and lo(so=1) | lo(so=0) == lo(), (lo(so=1), lo(so=0)))
+    ok('lọc bình luận, tin nhắn', lo(loai='COMMENT') == {'h-bl'} and 'h-bl' not in lo(loai='INBOX'))
+    ok('lọc chưa trả lời, chờ lâu nhất lên đầu', 'h-chao' not in lo(cho='moi') and ds(ql, loc='het', cho='lau')[0] == 'h-choi', ds(ql, loc='het', cho='lau'))
+    ok('chưa đọc theo trạng thái bên Pancake', 'h-nong' in lo(tin='chua_doc') and 'h-chao' not in lo(tin='chua_doc'), lo(tin='chua_doc'))
+    ok('lọc theo quảng cáo', lo(qc='ad-77,ad-0') == {'h-nong'})
+    ok('nguồn quảng cáo đếm đúng', [(r['id'], r['so']) for r in ql.get('chat/nguon')[1]['ds']] == [('ad-77', 1)] and s2.get('chat/nguon')[1]['ds'] == [], ql.get('chat/nguon'))
+    nay = time.strftime('%Y-%m-%d')
+    ok('lọc khoảng ngày', lo(tu='2020-01-01', den='2020-01-02') == set() and 'h-bl' in lo(tu=nay, den=nay) and ql.get('chat', tu="1' OR 1")[0] == 400)
+    ok('lọc nhân viên, chưa ai phụ trách', 'h-nong' in lo(nguoi=t.id1) and 'h-am' not in lo(nguoi=t.id1) and 'h-nong' not in lo(nguoi='chua'), lo(nguoi=t.id1))
+    d = ql.get('chat')[1]
+    ok('không có gì đổi thì không gửi lại danh sách', ql.get('chat', ban=d['ban'])[1] == {'ban': d['ban'], 'cu': True})
+    ok('thẻ của Page về CRM kèm màu', ['HỦY ĐƠN', '#b01217'] in d['the'], d['the'])
+
+    # ---------- Trả lời, thẻ, ghi chú, ảnh ----------
+    g.anh['k-h-nong'] = b'\x89PNG\r\n\x1a\n' + b'0' * 50
+    r = s1.post('chat/anh', hoi='h-nong')
+    ok('sale lấy được ảnh đại diện khách của mình', r[0] == 200 and r[1] == g.anh['k-h-nong'], r)
+    ok('sale khác không lấy được ảnh khách', s2.post('chat/anh', hoi='h-nong')[0] == 404)
+    ok('khách không có ảnh thì báo không có', s1.post('chat/anh', hoi='h-chao')[0] == 404)
+    ok('sale khác không trả lời, gắn thẻ, ghi chú được khách của người khác', all(s2.post('chat/' + p, id='h-nong', chu='a', the='1', them=True)[0] == 404 for p in ('gui', 'the', 'ghi_chu', 'doc')) and g.ghi == [], g.ghi)
+    ok('tin trống không gửi', s1.post('chat/gui', id='h-nong', chu='  ')[0] == 400 and g.ghi == [])
+    ok('sale trả lời', s1.post('chat/gui', id='h-nong', chu='Dạ chị xem hàng thoải mái ạ')[0] == 200)
+    ok('gửi đúng một lần, đúng tên người gửi', len(g.ghi) == 1 and g.ghi[0][1] == {'action': 'reply_inbox', 'message': 'Dạ chị xem hàng thoải mái ạ', 'sender_id': 'nv-1'}, g.ghi)
+    x = s1.get('chat/xem', id='h-nong')[1]
+    ok('tin vừa gửi hiện ngay, hết chờ, hết chưa đọc', x['tin'][-1]['chu'] == 'Dạ chị xem hàng thoải mái ạ' and x['cho_tu'] == '' and x['da_xem'] == 1, x['tin'][-1])
+    ql.post('chat/cai/bat', bat=True)
+    s1.post('chat/tai', id='h-nong')
+    r = q("SELECT ben,ten,tam FROM chat_tin WHERE hoi_id='h-nong' AND chu LIKE 'Dạ chị xem%'")
+    ok('đọc lại từ Pancake không nhân đôi tin, vẫn là người trả lời', len(r) == 1 and r[0][0] == 'shop' and r[0][2] == 0, r)
+    ok('khách im lại chờ khi nhắn tiếp', x['cho_tu'] == '')
+    g.gui_hong = {'success': False, 'message': 'This message is sent outside of allowed window ' + KHOA_PAGE}
+    st, d = s1.post('chat/gui', id='h-nong', chu='Thử hết hạn')
+    ok('Facebook từ chối thì nói rõ, không ghi tin, không lộ khóa', st == 400 and 'hết hạn' in d['loi'] and KHOA_PAGE not in d['loi'] and not q("SELECT 1 FROM chat_tin WHERE chu='Thử hết hạn'"), d)
+    g.gui_hong = None
+    ok('trả lời bình luận gắn đúng bình luận của khách', ql.post('chat/gui', id='h-bl', chu='Dạ em nhắn riêng ạ')[0] == 200 and g.ghi[-1][1]['action'] == 'reply_comment' and g.ghi[-1][1]['message_id'] == 'h-bl-m1', g.ghi[-1])
+    png = g.anh['k-h-nong']
+    st, d = s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=png)
+    ok('gửi ảnh: đưa lên Pancake rồi gửi mã nội dung', st == 200 and png in g.ghi[-2][1] and g.ghi[-1][1].get('content_ids') == ['nd-1'] and 'message' not in g.ghi[-1][1], (d, g.ghi[-1]))
+    ok('tệp không phải ảnh, ảnh quá nặng bị chặn', s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=b'<svg>')[0] == 400 and s1.goi('POST', '/api/chat/gui_anh?id=h-nong', raw=png + b'0' * 500_000)[0] == 400)
+    ok('gắn thẻ', s1.post('chat/the', id='h-nong', the='1', them=True)[0] == 200 and g.ghi[-1][1] == {'action': 'add', 'tag_id': '1'} and lo(the='Đã đặt hàng') == {'h-nong'}, g.ghi[-1])
+    ok('bỏ thẻ', s1.post('chat/the', id='h-nong', the='1')[0] == 200 and g.ghi[-1][1]['action'] == 'remove' and lo(the='Đã đặt hàng') == set())
+    ok('thẻ lạ bị chặn', s1.post('chat/the', id='h-nong', the='99', them=True)[0] == 404)
+    ok('ghi chú kèm tên người viết', s1.post('chat/ghi_chu', id='h-nong', chu='Thích lụa')[0] == 200 and '/page_customers/kh-h-nong/notes' in g.ghi[-1][0] and 'Thích lụa' in s1.get('chat/xem', id='h-nong')[1]['ghi_chu'][0][1], g.ghi[-1])
+    n = len(g.ghi)
+    ok('mở xem thì đánh dấu đã đọc bên Pancake, đọc rồi thì thôi', s2.post('chat/doc', id='h-am')[0] == 200 and s2.post('chat/doc', id='h-am')[0] == 200 and len(g.ghi) == n + 1 and g.ghi[-1][0].endswith('/h-am/read'), g.ghi[n:])
+    ok('để lại chưa đọc', s2.post('chat/doc', id='h-am', chua=True)[0] == 200 and 'h-am' in lo(tin='chua_doc'))
+    ql.post('chat/cai/gui', bat=False)
+    n = len(g.ghi)
+    ok('quản lý tắt trả lời thì không lệnh ghi nào đi', s1.post('chat/gui', id='h-nong', chu='a')[0] == 400 and s1.post('chat/the', id='h-nong', the='1', them=True)[0] == 400 and len(g.ghi) == n and s1.get('chat/xem', id='h-nong')[1]['gui'] is False)
+    ok('sale không đổi được cài đặt này', s1.post('chat/cai/gui', bat=True)[0] == 403 and ql.post('chat/cai/gui', bat=True)[0] == 200)
+    from crm.nguon import pk_chat as ch
+    ok('chỉ lấy ảnh ở kho Pancake, Facebook', ch.duoc_lay('https://content.pancake.vn/a.jpg') and ch.duoc_lay('https://scontent.fhan5-2.fna.fbcdn.net/a.jpg') and not any(ch.duoc_lay(u) for u in ('http://content.pancake.vn/a', 'https://pancake.vn.ke-gian.com/a', 'https://127.0.0.1/a', 'https://a@content.pancake.vn/a', 'https://content.pancake.vn:8080/a', 'https://169.254.169.254/x', 'file:///c:/a')))
+    # Trả lời ở trên làm khách hết chờ: khách nhắn tiếp để các phép sau có khách đang chờ
+    g.noi('h-nong', 'Lan Anh', (-6, 'k', 'Ship cho chị sớm nhé'))
+    q("DELETE FROM chat_tin WHERE hoi_id='h-nong' AND id LIKE '%-g%'")
+    g.tin['h-nong'] = [m for m in g.tin['h-nong'] if '-g' not in m['id']]
+    s1.post('chat/tai', id='h-nong')
 
     # ---------- Báo ----------
     q("UPDATE settings SET value=json_set(value,'$.bat_luc','2000-01-01') WHERE key='nguon_chat'")

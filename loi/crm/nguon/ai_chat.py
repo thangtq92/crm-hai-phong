@@ -225,6 +225,7 @@ def doc_hoi_thoai(hid):
                 kq=CASE WHEN excluded.loi='' THEN excluded.kq ELSE kq END,loi=excluded.loi,lan=CASE WHEN ngay=excluded.ngay THEN lan+1 ELSE 1 END,ngay=excluded.ngay""",
                        (hid, bay_gio(), den, c['model'], json.dumps(kq, ensure_ascii=False) if kq else '', loi, hom_nay()))
             ch.tinh_lai(db, hid)
+            ch.doi()
         if loi:
             raise LoiAI(loi)
         return kq

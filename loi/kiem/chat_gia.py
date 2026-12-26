@@ -17,6 +17,8 @@ class ChatGia:
     def __init__(self):
         self.page = {'p1': ('Page Một', KHOA_PAGE), 'p2': ('Page Hai', '')}
         self.hoi, self.tin, self.nguoi = [], {}, [{'id': 'nv-1', 'name': 'sale1'}, {'id': 'nv-2', 'name': 'Người Lạ'}]
+        self.the = {'p1': [{'id': 1, 'text': 'Đã đặt hàng', 'color': '#1fa35b'}, {'id': 2, 'text': 'HỦY ĐƠN', 'color': '#b01217'}, {'id': 3, 'text': 'Lần 1', 'color': '#4e63c9'}]}
+        self.mau, self.ghi, self.anh, self.gui_hong = [], [], {}, None  # mau: tin mẫu; ghi: (đường, thân) lệnh ghi đã nhận; anh: {mã khách: bytes}; gui_hong: thân trả về khi gửi tin
         self.goi, self.ai, self.hong_ai, self.tra_ai, self.khoa_hong = [], [], None, None, False  # goi: đường đã gọi; ai: thân lệnh Claude nhận; hong_ai: (mã, thân); tra_ai: hàm(chữ gửi) -> kết quả
         gia = self
 
@@ -34,12 +36,21 @@ class ChatGia:
             def do_GET(self):
                 u = urlsplit(self.path)
                 gia.goi.append(u.path)
+                if '/avatar/' in u.path or u.path.startswith('/anh/'):
+                    b = gia.anh.get(u.path.split('/')[-1])
+                    self.send_response(302 if '/avatar/' in u.path and b else 200 if b else 404)
+                    if b and '/avatar/' in u.path:
+                        self.send_header('Location', gia.goc + '/anh/' + u.path.split('/')[-1])
+                        b = b''
+                    self.send_header('Content-Length', str(len(b or b'')))
+                    self.end_headers()
+                    return self.wfile.write(b or b'')
                 self.tra(*gia.doc(unquote(u.path), dict(parse_qsl(u.query))))
 
             def do_POST(self):
-                than = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-                gia.goi.append('POST ' + self.path)
-                self.tra(*(gia.claude(than, self.headers) if self.path == '/v1/messages' else (405, {})))
+                u, than = urlsplit(self.path), self.rfile.read(int(self.headers['Content-Length']))
+                gia.goi.append('POST ' + u.path)
+                self.tra(*(gia.claude(json.loads(than), self.headers) if u.path == '/v1/messages' else gia.nhan(unquote(u.path), dict(parse_qsl(u.query)), than)))
         self.sv = ThreadingHTTPServer(('127.0.0.1', 0), H)
         self.sv.daemon_threads = True
         self.goc = f'http://127.0.0.1:{self.sv.server_port}'
@@ -56,6 +67,10 @@ class ChatGia:
             return 200, {'success': False, 'message': 'Invalid page_access_token ' + str(q.get('page_access_token'))}
         if p.endswith('/users'):
             return 200, {'success': True, 'users': self.nguoi}
+        if p.endswith('/tags'):
+            return 200, {'success': True, 'tags': self.the.get(pid, [])}
+        if p.endswith('/quick_replies'):
+            return 200, {'success': True, 'quick_replies': [{'id': str(i), 'shortcut': k, 'messages': [{'message': c, 'photos': []}]} for i, (k, c) in enumerate(self.mau)]}
         if p.endswith('/messages'):
             ds = sorted(self.tin.get('/'.join(ph[6:-1]), []), key=lambda m: m['inserted_at'])
             da = int(q.get('current_count') or 0)
@@ -64,6 +79,36 @@ class ChatGia:
         ds = sorted((c for c in self.hoi if c['page_id'] == pid), key=lambda c: c['updated_at'], reverse=True)
         sau = next((i + 1 for i, c in enumerate(ds) if c['id'] == q.get('last_conversation_id')), 0)
         return 200, {'success': True, 'conversations': ds[sau:sau + 60]}
+
+    def nhan(self, p, q, than):
+        ph = p.split('/')
+        pid = ph[4] if len(ph) > 4 else ''
+        if pid not in self.page or q.get('page_access_token') != KHOA_PAGE:
+            return 200, {'success': False, 'message': 'Invalid page_access_token'}
+        if p.endswith('/upload_contents'):
+            self.ghi.append((p, than))
+            return 200, {'success': True, 'id': 'nd-1', 'attachment_type': 'PHOTO'}
+        b = json.loads(than)
+        self.ghi.append((p, b))
+        if p.endswith('/notes'):
+            return 200, {'success': True}
+        c = next((c for c in self.hoi if c['id'] == '/'.join(ph[6:-1])), None)
+        if not c:
+            return 404, {'success': False}
+        if p.endswith('/messages'):
+            if self.gui_hong:
+                return 200, self.gui_hong
+            ds = self.tin[c['id']]
+            ds.append({'id': f"{c['id']}-g{len(ds) + 1}", 'conversation_id': c['id'], 'inserted_at': utc(), 'message': b.get('message', ''), 'original_message': b.get('message', ''), 'attachments': [{'type': 'photo', 'url': self.goc + '/anh/gui'}] if b.get('content_ids') else [],
+                       'from': {'id': pid, 'name': 'Page', 'is_automated': True}})
+            c.update(updated_at=ds[-1]['inserted_at'], snippet=b.get('message', ''), seen=True, last_sent_by={'id': pid})
+            return 200, {'success': True, 'id': 'khac-' + ds[-1]['id']}  # mã trả về khác mã trong danh sách, để thử việc không nhân đôi tin
+        if p.endswith('/tags'):
+            muc = next(t for t in self.the[pid] if str(t['id']) == str(b['tag_id']))
+            c['tags'] = [t for t in c['tags'] if t.get('id') != muc['id']] + ([muc] if b['action'] == 'add' else [])
+        else:
+            c['seen'] = p.endswith('/read')
+        return 200, {'success': True}
 
     def claude(self, than, dau):
         if dau.get('x-api-key') != KHOA_AI:
@@ -86,8 +131,8 @@ class ChatGia:
         for phut, ai, chu, *dinh in loi:
             ds.append({'id': f'{hid}-m{len(ds) + 1}', 'conversation_id': hid, 'inserted_at': utc(phut), 'message': f'<div>{chu}</div>', 'original_message': chu, 'attachments': list(dinh),
                        'from': {'id': 'k-' + hid, 'name': ten} if ai == 'k' else {'id': page, 'name': 'Page', 'admin_name': 'Chị Page', 'is_automated': ai == 'm'}})
-        c.update(updated_at=max(m['inserted_at'] for m in ds), snippet=ds[-1]['original_message'], current_assign_users=[{'id': giao}] if giao else c.get('current_assign_users', []), ad_ids=[ad] if ad else c['ad_ids'],
-                 tags=[{'text': t} for t in the] or c['tags'], recent_phone_numbers=[{'phone_number': s} for s in so] or c['recent_phone_numbers'])
+        c.update(updated_at=max(m['inserted_at'] for m in ds), snippet=ds[-1]['original_message'], current_assign_users=[{'id': giao}] if giao else c.get('current_assign_users', []), ad_ids=[ad] if ad else c['ad_ids'], seen=loi[-1][1] != 'k', last_sent_by={'id': page if loi[-1][1] != 'k' else 'k-' + hid}, customers=[{'id': 'kh-' + hid, 'fb_id': 'k-' + hid, 'name': ten}],
+                 tags=[next((m for m in self.the.get(page, []) if m['text'] == t), {'text': t}) for t in the] or c['tags'], recent_phone_numbers=[{'phone_number': s} for s in so] or c['recent_phone_numbers'])
         return c
 
 

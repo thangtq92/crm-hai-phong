@@ -1,4 +1,4 @@
-"""Đồng bộ hội thoại từ Pancake (phần chat, khác POS Cake ở pancake.py) về CRM. Chỉ đọc: không gửi tin, không gắn thẻ, không giao người bên Pancake.
+"""Đồng bộ hội thoại từ Pancake (phần chat, khác POS Cake ở pancake.py) về CRM. Vòng nền chỉ đọc. Lệnh ghi (trả lời, thẻ, ghi chú, đánh dấu đã xem) chỉ chạy khi nhân viên bấm trên màn, ở lớp Goi, và tắt được ở phần Cài đặt.
 
 Kéo theo lúc cập nhật: đọc danh sách hội thoại từ mới về cũ tới mốc lần trước, hội thoại nào đổi mới tải tin. Mạng luôn gọi ngoài core.LOCK.
 Mỗi Page một khóa riêng, cất trong bi-mat.json. Pancake bắt đặt khóa trên đường dẫn nên không bao giờ ghi địa chỉ đã gọi ra lời lỗi hay sổ lỗi.
@@ -11,20 +11,23 @@ import json
 import logging
 import os
 import re
+import secrets
 import threading
 import time
+from collections import OrderedDict
 import urllib.error
 import urllib.request
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 
-from .. import core, du_an
-from ..core import bay_gio, bo_dau, chuoi
+from .. import core, du_an, kho_anh
+from ..core import bay_gio, bo_dau, chuoi, rows
 from ..doanh_so import CHUA_LEN
 from . import cau_hinh, ghi_cau_hinh, lay_khoa, pancake as pc
 from .pancake import LoiPancake
 
 MA = 'chat'                     # settings nguon_chat: {bat, ngay, bat_luc, ai: {...}}; khóa từng Page: bi-mat.json 'chat:<id>'
-NHIP = 30                       # giây giữa hai lượt kéo
+NHIP, NHIP_XEM = 30, 8          # giây giữa hai lượt kéo; nhịp nhanh khi có người đang mở màn Tin nhắn
+PHU = 1800                      # giây giữa hai lần hỏi lại thẻ và tin mẫu của Page
 GIAN = .25                      # giây giữa hai lệnh của một Page: Pancake cho 5 lệnh mỗi giây
 CHONG = 180                     # đọc lùi so với mốc trước
 MOI_LUOT = 40                   # hội thoại tải tin mỗi lượt mỗi Page, còn lại để lượt sau
@@ -35,18 +38,22 @@ CHO_NONG, CHO_AM = 5, 15        # phút khách chờ thì báo
 NONG, AM = 50, 25               # điểm
 
 core.SCHEMA += """
-CREATE TABLE IF NOT EXISTS chat_page(id TEXT PRIMARY KEY, ten TEXT NOT NULL DEFAULT '', bat INTEGER NOT NULL DEFAULT 1, moc INTEGER NOT NULL DEFAULT 0, luc TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', dung INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS chat_page(id TEXT PRIMARY KEY, ten TEXT NOT NULL DEFAULT '', bat INTEGER NOT NULL DEFAULT 1, moc INTEGER NOT NULL DEFAULT 0, luc TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', dung INTEGER NOT NULL DEFAULT 0,
+  the TEXT NOT NULL DEFAULT '[]', mau TEXT NOT NULL DEFAULT '[]');
+-- the: [[mã, tên, màu]]; da_xem: trạng thái đã xem bên Pancake; cuoi_shop: tin cuối là của cửa hàng; kh_id: mã khách của Page, để ghi chú; psid: để lấy ảnh đại diện
 -- giao: người bên Pancake; uid: người đó trong CRM; nhan: người bấm Nhận trong CRM. cho_tu: khách chờ trả lời từ lúc nào. dot_tu: lần hỏi này bắt đầu lúc nào
 CREATE TABLE IF NOT EXISTS chat_hoi(id TEXT PRIMARY KEY, page_id TEXT NOT NULL, loai TEXT NOT NULL DEFAULT '', ten TEXT NOT NULL DEFAULT '', sdt TEXT NOT NULL DEFAULT '', trich TEXT NOT NULL DEFAULT '',
   goc_luc TEXT NOT NULL DEFAULT '', cap_nhat TEXT NOT NULL DEFAULT '', can_tai INTEGER NOT NULL DEFAULT 1, the TEXT NOT NULL DEFAULT '[]', ad_id TEXT NOT NULL DEFAULT '', bai_viet TEXT NOT NULL DEFAULT '',
   giao TEXT NOT NULL DEFAULT '', uid INTEGER, nhan INTEGER, khach_luc TEXT NOT NULL DEFAULT '', shop_luc TEXT NOT NULL DEFAULT '', cho_tu TEXT NOT NULL DEFAULT '', dot_tu TEXT NOT NULL DEFAULT '',
-  diem INTEGER NOT NULL DEFAULT 0, muc TEXT NOT NULL DEFAULT 'nguoi', dau TEXT NOT NULL DEFAULT '[]', xong_luc TEXT NOT NULL DEFAULT '', xong_boi INTEGER, don_id INTEGER);
-CREATE TABLE IF NOT EXISTS chat_tin(id TEXT PRIMARY KEY, hoi_id TEXT NOT NULL, luc TEXT NOT NULL, ben TEXT NOT NULL, ten TEXT NOT NULL DEFAULT '', chu TEXT NOT NULL DEFAULT '', dinh TEXT NOT NULL DEFAULT '[]') WITHOUT ROWID;
+  diem INTEGER NOT NULL DEFAULT 0, muc TEXT NOT NULL DEFAULT 'nguoi', dau TEXT NOT NULL DEFAULT '[]', xong_luc TEXT NOT NULL DEFAULT '', xong_boi INTEGER, don_id INTEGER,
+  da_xem INTEGER NOT NULL DEFAULT 1, cuoi_shop INTEGER NOT NULL DEFAULT 0, psid TEXT NOT NULL DEFAULT '', kh_id TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS chat_tin(id TEXT PRIMARY KEY, hoi_id TEXT NOT NULL, luc TEXT NOT NULL, ben TEXT NOT NULL, ten TEXT NOT NULL DEFAULT '', chu TEXT NOT NULL DEFAULT '', dinh TEXT NOT NULL DEFAULT '[]', tam INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;  -- tam: vừa gửi từ CRM, chờ gặp lại trong lượt đọc
 CREATE TABLE IF NOT EXISTS chat_ai(hoi_id TEXT PRIMARY KEY, luc TEXT NOT NULL, den_luc TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', kq TEXT NOT NULL DEFAULT '', loi TEXT NOT NULL DEFAULT '', lan INTEGER NOT NULL DEFAULT 0, ngay TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS chat_ai_ngay(ngay TEXT PRIMARY KEY, lan INTEGER NOT NULL DEFAULT 0, loi INTEGER NOT NULL DEFAULT 0, vao INTEGER NOT NULL DEFAULT 0, ra INTEGER NOT NULL DEFAULT 0, usd REAL NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS chat_bao(id INTEGER PRIMARY KEY, hoi_id TEXT NOT NULL, loai TEXT NOT NULL, khoa TEXT NOT NULL, luc TEXT NOT NULL, UNIQUE(hoi_id, loai, khoa));
 CREATE TABLE IF NOT EXISTS chat_nguoi(uid INTEGER PRIMARY KEY, da_xem INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS i_chat_luc ON chat_hoi(khach_luc);
+CREATE INDEX IF NOT EXISTS i_chat_cn ON chat_hoi(cap_nhat);
 CREATE INDEX IF NOT EXISTS i_chat_tai ON chat_hoi(page_id, cap_nhat) WHERE can_tai=1;
 CREATE INDEX IF NOT EXISTS i_chat_tin ON chat_tin(hoi_id, luc);
 CREATE INDEX IF NOT EXISTS i_chat_tin_luc ON chat_tin(luc);
@@ -130,8 +137,35 @@ def _lay(url, ai, han):
     raise loi from None
 
 
+def _gui(url, ai, than, loai, han=25):
+    """Lệnh ghi: gọi đúng một lần, không tự thử lại vì thử lại có thể gửi hai tin cho khách."""
+    _gian(ai)
+    try:
+        with _mo.open(urllib.request.Request(url, than, {'Accept': 'application/json', 'User-Agent': 'CRM', 'Content-Type': loai}, method='POST'), timeout=han) as r:
+            d = json.loads(r.read(2_000_001))
+    except urllib.error.HTTPError as e:
+        try:
+            d = json.loads(e.read(100_000))
+        except (ValueError, OSError, http.client.HTTPException):
+            d = {}
+        e.close()
+        if e.code >= 500:
+            raise LoiPancake('Pancake đang lỗi, chưa rõ đã nhận chưa. Xem lại bên Pancake trước khi gửi lại', tam=True) from None
+        raise _doc_loi(e.code, d)[0] from None
+    except (OSError, http.client.HTTPException, ValueError):
+        raise LoiPancake('Mạng ngắt giữa chừng, chưa rõ đã gửi chưa. Xem lại bên Pancake trước khi gửi lại', tam=True) from None
+    if not isinstance(d, dict) or d.get('success') is False:
+        chu = bo_dau(json.dumps(d, ensure_ascii=False)) if isinstance(d, dict) else ''
+        if 'token' in chu:
+            raise _doc_loi(401, d)[0]
+        if any(t in chu for t in ('24 h', '24h', 'window', 'outside', '7 day', 'policy')):
+            raise LoiPancake('Facebook không cho nhắn: khách im quá lâu, đã hết hạn nhắn tin. Gọi điện cho khách')
+        raise LoiPancake('Pancake báo chưa làm được việc này. Thử lại, hoặc làm bên Pancake')
+    return d
+
+
 class Goi:
-    """Các lệnh đọc của một Page."""
+    """Các lệnh của một Page."""
     def __init__(self, page_id, khoa=None, han=60):
         self.page, self.khoa, self.han = page_id, khoa or lay_khoa(f'{MA}:{page_id}'), han
         if not self.khoa:
@@ -146,7 +180,31 @@ class Goi:
 
     def tin(self, hoi, da_co=0):
         d = self.get(f"/conversations/{quote(hoi, safe='')}/messages", **({'current_count': da_co} if da_co else {}))
-        return [m for m in d.get('messages') or [] if isinstance(m, dict) and m.get('id')]
+        return [m for m in d.get('messages') or [] if isinstance(m, dict) and m.get('id')], d
+
+    def the(self):
+        return [[t['id'], chuoi(t.get('text'), 40), mau(t.get('color'))] for t in self.get('/tags').get('tags') or [] if isinstance(t, dict) and t.get('id') is not None and t.get('text')][:120]
+
+    def tin_mau(self):
+        kq = []
+        for r in (self.get('/quick_replies').get('quick_replies') or [])[:400]:
+            m = [m for m in r.get('messages') or [] if isinstance(m, dict)] if isinstance(r, dict) else []
+            chu = '\n'.join(c for c in (_chu({'message': i.get('message')}) for i in m) if c)
+            if chu or any(i.get('photos') for i in m):
+                kq.append([chuoi(r.get('shortcut'), 60), chu[:3000], sum(len(i.get('photos') or []) for i in m)])
+        return kq
+
+    def post(self, duong, than):
+        return _gui(f"{goc()}/public_api/v1/pages/{quote(self.page, safe='')}{duong}?{urlencode({'page_access_token': self.khoa})}", self.page, json.dumps(than).encode(), 'application/json')
+
+    def len_anh(self, d, kieu):
+        """Đưa ảnh lên Pancake, trả mã nội dung để gửi."""
+        b = '----crm' + secrets.token_hex(16)
+        than = f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="anh.{kieu.split("/")[1]}"\r\nContent-Type: {kieu}\r\n\r\n'.encode() + d + f'\r\n--{b}--\r\n'.encode()
+        kq = _gui(f"{goc()}/public_api/v1/pages/{quote(self.page, safe='')}/upload_contents?{urlencode({'page_access_token': self.khoa})}", self.page, than, f'multipart/form-data; boundary={b}')
+        if not kq.get('id'):
+            raise LoiPancake('Pancake chưa nhận ảnh này. Thử ảnh khác')
+        return str(kq['id'])
 
     def nguoi(self):
         d = self.get('/users')
@@ -164,10 +222,87 @@ def cac_page(khoa_tk):
             for p in ds if isinstance(p, dict) and p.get('id')]
 
 
+# ---------- Ảnh trong hội thoại ----------
+# Trang CRM không cho trình duyệt tự nạp ảnh từ nơi khác, nên máy chủ lấy hộ. Chỉ nhận ảnh ở kho của Pancake và Facebook
+KHO_ANH = re.compile(r'(?:[a-z0-9-]+\.)*(?:pancake\.vn|fbcdn\.net|fbsbx\.com)')
+_anh, _anh_nang, _anh_khoa, _anh_luot = OrderedDict(), 0, threading.Lock(), threading.BoundedSemaphore(8)
+
+
+def duoc_lay(u):
+    if goc().startswith('http:') and u.startswith(goc() + '/'):
+        return True
+    try:
+        p = urlsplit(u)
+        return p.scheme == 'https' and p.port in (None, 443) and not p.username and bool(KHO_ANH.fullmatch(p.hostname or ''))
+    except ValueError:
+        return False
+
+
+def lay_anh(u):
+    """(loại, nội dung) hoặc None. Nhớ 24 MB ảnh gần nhất trong bộ nhớ, không ghi ra ổ đĩa."""
+    global _anh_nang
+    with _anh_khoa:
+        if u in _anh:
+            _anh.move_to_end(u)
+            return _anh[u]
+    kq, dang = None, u
+    if not _anh_luot.acquire(timeout=6):
+        return None
+    try:
+        for _ in range(4):
+            if not duoc_lay(dang):
+                break
+            try:
+                with _mo.open(urllib.request.Request(dang, headers={'User-Agent': 'CRM'}), timeout=8) as r:
+                    d = r.read(6_000_001)
+                kieu = kho_anh.loai(d) if len(d) <= 6_000_000 else ''
+                kq = (kieu, d) if kieu else None
+                break
+            except urllib.error.HTTPError as e:
+                noi = e.headers.get('Location') if e.code in (301, 302, 303, 307, 308) else None
+                e.close()
+                if not noi:
+                    break
+                dang = urljoin(dang, noi)
+            except (OSError, http.client.HTTPException, ValueError):
+                return None  # đứt mạng: lần sau thử lại
+    finally:
+        _anh_luot.release()
+    with _anh_khoa:
+        if u not in _anh:
+            _anh[u] = kq
+            _anh_nang += len(kq[1]) if kq else 200
+            while _anh_nang > 24_000_000:
+                cu = _anh.popitem(last=False)[1]
+                _anh_nang -= len(cu[1]) if cu else 200
+    return kq
+
+
+def anh_khach(page_id, psid):
+    return f"{goc()}/v1/pages/{quote(page_id, safe='')}/avatar/{quote(psid, safe='')}"
+
+
 # ---------- Đọc dữ liệu gọn ----------
 _THE_HTML, _XUONG = re.compile(r'<[^>]*>'), re.compile(r'<br\s*/?>|</(?:div|p|li)>', re.I)
 SDT = re.compile(r'(?<![\d/])(?:\+?84|0)(?:[\s.\-]?\d){9}(?!\d)')
 DINH = {'photo': 'Ảnh', 'image': 'Ảnh', 'video': 'Video', 'sticker': 'Nhãn dán', 'audio': 'Ghi âm', 'file': 'Tệp', 'template': 'Mẫu tin', 'system_message': 'Thông báo'}
+
+
+def mau(v):
+    return v.lower() if isinstance(v, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', v) else '#7b8794'
+
+
+def doc_ghi_chu(ds):
+    """Ghi chú về khách, mới nhất trước: [[mã, chữ, người viết, lúc]]."""
+    kq = []
+    for n in ds or []:
+        if isinstance(n, dict) and n.get('message') and not n.get('removed_at'):
+            try:
+                luc = dt.datetime.fromtimestamp(int(n.get('created_at') or 0) / 1000, pc.VN).strftime('%Y-%m-%dT%H:%M:%S') if n.get('created_at') else ''
+            except (ValueError, OSError, TypeError, OverflowError):
+                luc = ''
+            kq.append([chuoi(n.get('id'), 80), chuoi(n['message'], 2000), chuoi((n.get('created_by') or {}).get('fb_name'), 80), luc])
+    return json.dumps(sorted(kq, key=lambda n: n[3], reverse=True)[:30], ensure_ascii=False)
 
 
 def _chu(m):
@@ -185,7 +320,7 @@ def doc_tin(m, page_id):
     for a in (m.get('attachments') or [])[:10]:
         if isinstance(a, dict):
             u = str(a.get('url') or a.get('link') or '')
-            dinh.append([DINH.get(str(a.get('type')), 'Đính kèm'), u if u.startswith('https://') and len(u) < 1500 else '', chuoi(a.get('title') or a.get('message') or a.get('name'), 200)])
+            dinh.append([DINH.get(str(a.get('type')), 'Đính kèm'), u if (u.startswith('https://') or duoc_lay(u)) and len(u) < 1500 else '', chuoi(a.get('title') or a.get('message') or a.get('name'), 200)])
     return dict(id=str(m['id']), luc=pc.gio_vn(m['inserted_at']), ben=ben, ten=chuoi(ai.get('admin_name') or (ai.get('name') if ben == 'khach' else ''), 100), chu=_chu(m), dinh=dinh)
 
 
@@ -194,9 +329,12 @@ def doc_hoi(c, page_id):
     so = [pc.sdt_that(p.get('phone_number') if isinstance(p, dict) else p) for p in ds]
     giao = next((str(u['id']) for u in c.get('current_assign_users') or [] if isinstance(u, dict) and u.get('id')), '') or next((str(u) for u in c.get('assignee_ids') or [] if u), '')
     qc = [str(a) for a in c.get('ad_ids') or [] if a] + [str(a['ad_id']) for a in c.get('ads') or [] if isinstance(a, dict) and a.get('ad_id')]
-    return dict(id=str(c['id']), page_id=page_id, loai=chuoi(c.get('type'), 20), ten=chuoi((c.get('from') or {}).get('name'), 120), sdt=next((s for s in so if s), ''), trich=chuoi(c.get('snippet'), 300),
+    cuoi, pk = c.get('last_sent_by') or {}, c.get('page_customer') if isinstance(c.get('page_customer'), dict) else {}
+    kh = next((k for k in c.get('customers') or [] if isinstance(k, dict)), {})
+    return dict(id=str(c['id']), page_id=page_id, da_xem=int(c.get('seen') is not False), cuoi_shop=int(str(cuoi.get('id') or '') == page_id or bool(cuoi.get('admin_id') or cuoi.get('uid'))), psid=chuoi(kh.get('fb_id') or (c.get('from') or {}).get('id') or pk.get('psid'), 60),
+                kh_id=chuoi(pk.get('id') or kh.get('id'), 80), **({'ghi_chu': doc_ghi_chu(pk['notes'])} if isinstance(pk.get('notes'), list) else {}), loai=chuoi(c.get('type'), 20), ten=chuoi((c.get('from') or {}).get('name'), 120), sdt=next((s for s in so if s), ''), trich=chuoi(c.get('snippet'), 300),
                 goc_luc=pc.gio_vn(c['inserted_at']) if c.get('inserted_at') else '', cap_nhat=pc.gio_vn(c['updated_at']), ad_id=qc[-1][:60] if qc else '', bai_viet=chuoi(c.get('post_id'), 80), giao=giao[:60],
-                the=json.dumps([chuoi(t.get('text'), 40) for t in c.get('tags') or [] if isinstance(t, dict) and t.get('text')][:12], ensure_ascii=False))
+                the=json.dumps([[t.get('id'), chuoi(t.get('text'), 40), mau(t.get('color'))] for t in c.get('tags') or [] if isinstance(t, dict) and t.get('text')][:12], ensure_ascii=False))
 
 
 # ---------- Chấm khách bằng luật ----------
@@ -274,8 +412,12 @@ def ghi_hoi(db, d, nv):
     cu = db.execute('SELECT cap_nhat,sdt FROM chat_hoi WHERE id=?', (d['id'],)).fetchone()
     d = {**d, 'uid': (nv.get(d['giao']) or {}).get('uid')}
     if cu and cu['cap_nhat'] >= d['cap_nhat']:
-        db.execute('UPDATE chat_hoi SET giao=?,uid=?,the=? WHERE id=? AND (giao<>? OR uid IS NOT ? OR the<>?)', (d['giao'], d['uid'], d['the'], d['id'], d['giao'], d['uid'], d['the']))
+        if cu['cap_nhat'] == d['cap_nhat']:  # không có tin mới nhưng bên Pancake có thể vừa gắn thẻ, giao người, mở xem
+            nhe = [k for k in ('giao', 'uid', 'the', 'da_xem', 'cuoi_shop', 'psid', 'kh_id', 'ghi_chu') if k in d]
+            if db.execute(f"UPDATE chat_hoi SET {','.join(k + '=?' for k in nhe)} WHERE id=? AND ({' OR '.join(k + ' IS NOT ?' for k in nhe)})", (*(d[k] for k in nhe), d['id'], *(d[k] for k in nhe))).rowcount:
+                doi()
         return False
+    doi()
     if cu:
         d['sdt'] = d['sdt'] or cu['sdt']
         db.execute(f"UPDATE chat_hoi SET can_tai=1,{','.join(k + '=?' for k in d if k != 'id')} WHERE id=?", (*(v for k, v in d.items() if k != 'id'), d['id']))
@@ -291,9 +433,10 @@ def tai_tin(goi, hid):
         co_ = {r[0] for r in db.execute('SELECT id FROM chat_tin WHERE hoi_id=? ORDER BY luc DESC LIMIT 200', (hid,))}
     if not h:
         return
-    moi, da = [], 0
+    moi, da, phu = [], 0, {}
     while da < TOI_DA_TIN:
-        ds = goi.tin(hid, da)
+        ds, d = goi.tin(hid, da)
+        phu = phu or d
         da += len(ds)
         for m in ds:
             try:
@@ -304,9 +447,22 @@ def tai_tin(goi, hid):
             break
     han = core.cong_ngay(core.hom_nay(), -GIU)
     with pc._ghi() as db:
+        for t in rows(db.execute('SELECT id,luc,ten,chu,dinh FROM chat_tin WHERE hoi_id=? AND tam=1', (hid,))):
+            # Tin gửi từ CRM gặp lại trong lượt đọc: nhận bản của Pancake, giữ tên người đã gửi. Quá 15 phút không gặp lại thì bỏ bản tạm
+            that = next((m for m in moi if m['ben'] != 'khach' and (m['id'] == t['id'] or m['chu'] == t['chu'] and bool(m['dinh']) == (t['dinh'] != '[]') and abs((dt.datetime.fromisoformat(m['luc']) - dt.datetime.fromisoformat(t['luc'])).total_seconds()) < 180)), None)
+            if that:
+                that.update(ben='shop', ten=t['ten'])
+            if that or t['luc'] < (dt.datetime.now() - dt.timedelta(minutes=15)).isoformat():
+                db.execute('DELETE FROM chat_tin WHERE id=?', (t['id'],))
         db.executemany('INSERT INTO chat_tin(id,hoi_id,luc,ben,ten,chu,dinh) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET chu=excluded.chu, dinh=excluded.dinh WHERE chu<>excluded.chu',
                        [(m['id'], hid, m['luc'], m['ben'], m['ten'], m['chu'], json.dumps(m['dinh'], ensure_ascii=False)) for m in moi if m['luc'] >= han])
         tinh_lai(db, hid)
+        kh = next((k for k in (phu.get('conv_customers') or phu.get('customers') or []) if isinstance(k, dict)), {})
+        if isinstance(phu.get('notes'), list):
+            db.execute('UPDATE chat_hoi SET ghi_chu=? WHERE id=?', (doc_ghi_chu(phu['notes']), hid))
+        if kh.get('id'):
+            db.execute("UPDATE chat_hoi SET kh_id=? WHERE id=? AND kh_id=''", (chuoi(kh['id'], 80), hid))
+        doi()
         db.execute('UPDATE chat_hoi SET can_tai=0 WHERE id=? AND cap_nhat=?', (hid, h['cap_nhat']))
 
 
@@ -333,6 +489,25 @@ def ap_nguoi(db, nv):
 
 # ---------- Lượt kéo ----------
 TRANG_THAI = {'dang': False, 'luc': '', 'con': 0}
+_lan_doi = [int(time.time() * 1000)]  # tăng mỗi khi hội thoại đổi, để màn đang mở biết có cần tải lại không
+_xem_luc, _phu_luc = [0.0], {}
+
+
+def doi():
+    _lan_doi[0] += 1
+
+
+def ban():
+    return _lan_doi[0]
+
+
+def dang_xem():
+    """Có người đang mở màn: vòng kéo chạy nhịp nhanh."""
+    if time.monotonic() - _xem_luc[0] > 30:
+        _danh_thuc.set()
+    _xem_luc[0] = time.monotonic()
+
+
 _luot, _danh_thuc = threading.Lock(), threading.Event()
 _nv_ngay = {}
 
@@ -348,6 +523,18 @@ def _keo_page(p, ngay):
         except LoiPancake as e:
             if e.khoa:
                 raise
+    if time.monotonic() - _phu_luc.get(p['id'], -PHU) >= PHU:
+        for cot, lay in (('the', goi.the), ('mau', goi.tin_mau)):
+            try:
+                v = json.dumps(lay(), ensure_ascii=False)
+                with pc._ghi() as db:
+                    db.execute(f'UPDATE chat_page SET {cot}=? WHERE id=?', (v, p['id']))
+            except LoiPancake as e:
+                if e.khoa:
+                    raise
+            except (KeyError, ValueError, TypeError, AttributeError):
+                logging.error('Pancake chat: không đọc được thẻ hoặc tin mẫu')
+        _phu_luc[p['id']] = time.monotonic()
     moc = p['moc'] or dau - ngay * 86400
     tu, sau, da = dt.datetime.fromtimestamp(moc - CHONG, pc.VN).strftime('%Y-%m-%dT%H:%M:%S'), '', set()
     for _ in range(200):
@@ -363,7 +550,7 @@ def _keo_page(p, ngay):
         with pc._ghi() as db:
             nv = cau_hinh(db, MA + '_nv')
             for d in gon:
-                if d['cap_nhat'] >= tu:
+                if d['cap_nhat'] >= tu or db.execute('SELECT 1 FROM chat_hoi WHERE id=?', (d['id'],)).fetchone():
                     ghi_hoi(db, d, nv)
         if not moi or any(d['cap_nhat'] < tu for d in gon) or not gon:
             break
@@ -456,6 +643,6 @@ def vong_lap():
             continue
         try:
             keo()
-            cho = 2 if TRANG_THAI['con'] else NHIP  # lần đầu nối có cả nghìn hội thoại: tải dồn cho xong rồi mới về nhịp thường
+            cho = 2 if TRANG_THAI['con'] else NHIP_XEM if time.monotonic() - _xem_luc[0] < 40 else NHIP  # lần đầu nối có cả nghìn hội thoại: tải dồn cho xong rồi mới về nhịp thường
         except Exception as e:  # noqa: BLE001 - vòng nền không được chết
             logging.error('Pancake chat: vòng kéo gặp lỗi (%s)', type(e).__name__)
