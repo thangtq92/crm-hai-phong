@@ -1,8 +1,9 @@
 'use strict';
-/* Cài đặt: mỗi mục một quyền cd_ riêng, chọn mục bằng ?tab=. Mục Phân quyền nằm ở phan-quyen.js */
+/* Cài đặt: mỗi mục một quyền cd_ riêng, chọn mục bằng ?tab=. Mục Phân quyền nằm ở phan-quyen.js, Quy trình chăm lại ở quy-trinh.js */
 (() => {
   const MUC = [
     ['chinh-sach', 'Chính sách', 'chat', 'Mức giảm, ưu đãi, đổi trả', () => App.co('cd_gia')],
+    ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia')],
     ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien')],
     ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly'],
     ['du-lieu', 'Dữ liệu và sao lưu', 'hop', 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu')],
@@ -24,7 +25,7 @@
       on(el, 'click', '[data-bat-dau-nhap]', (a, e) => { e.preventDefault(); App.nhapKhach(); });
       const noi = $('[data-than]', el), nut = $('[data-nut]', el);
       await Promise.all([
-        { 'chinh-sach': veChinhSach, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
+        { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
         nhieu && batDau($('[data-bat-dau]', el)),
       ]);
     },

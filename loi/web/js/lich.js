@@ -119,8 +119,10 @@
     const ds = (moc, chu) => html`<ul class="lich-moc">${Object.entries(moc).map(([m, ten]) => html`<li><b class="so">${chu(+m)}</b>${ten}</li>`)}</ul>`;
     App.modal({
       tieuDe: 'Lịch tự đặt theo mốc nào', rong: 'nho', than: html`<h3>Khách chưa mua <span class="mo">tính từ lần tư vấn đầu</span></h3>${ds(App.meta.moc_follow, m => `Ngày ${m}`)}
+        <p class="mo">Hết các mốc thì hỏi lại mỗi ${App.meta.quy_trinh.hoi_lai} ngày.</p>
         <h3>Khách đã mua <span class="mo">tính từ ngày nhận hàng</span></h3>${ds(App.meta.moc_cskh, m => m ? `Ngày ${m}` : 'Ngày nhận')}
-        <p class="mo">Khách từ chối liên hệ thì lịch dừng. Khách đang có sự cố thì lịch tạm dừng đến khi xử lý xong.</p>` });
+        <p class="mo">Mời mua lại từ ngày ${App.meta.quy_trinh.mua_lai}. Hết các mốc thì hỏi thăm mỗi ${App.meta.quy_trinh.dinh_ky} ngày.</p>
+        <p class="mo">Khách từ chối liên hệ thì lịch dừng. Khách đang có sự cố thì lịch tạm dừng đến khi xử lý xong.</p>${App.co('cd_gia') ? html`<p><a href="#cai-dat?tab=quy-trinh">Sửa quy trình chăm lại</a></p>` : ''}` });
   };
 
   const TRONG = { follow: 0, cskh: 0, goi: 0, khac: 0, tong: 0 };

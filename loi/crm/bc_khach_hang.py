@@ -9,20 +9,17 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-from . import ho_so
+from . import ho_so, quy_trinh
 from .api_bao_cao import _co_nhu_cau
 from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI, NGUOI
-from .core import MOC_CSKH, NGOAI_LE, NGUON, PIPELINE, Loi, cong_ngay, doc_int, hom_nay, route, rows
+from .core import NGOAI_LE, NGUON, PIPELINE, Loi, cong_ngay, doc_int, hom_nay, route, rows
 from .doanh_so import DON_DAU, KHACH, TINH
 from .rules import DUNG_HAN
 
 IT_MAU = 20  # dưới số khách này thì chỉ nói số đếm, không nói tỷ lệ
 TIEN_CAO = 2_000_000  # tổng đã mua từ mức này thì coi như khách tốt dù mới mua một lần
-MUA_LAI, NGUNG, MAT = 45, max(MOC_CSKH), 180  # số ngày từ lần nhận hàng gần nhất: tới kỳ mua lại, sắp mất, đã nguội
-NHOM = {'tot': ('Khách tốt', f'Mua trong {NGUNG} ngày, từ 2 lần hoặc từ 2 triệu'), 'moi': ('Mới mua', f'Lần đầu, trong {MUA_LAI} ngày'),
-        'nhac': ('Nên nhắc mua lại', f'Mua lần đầu {MUA_LAI + 1}–{NGUNG} ngày trước'), 'sap': ('Sắp mất', f'{NGUNG + 1}–{MAT} ngày chưa mua lại'),
-        'nguoi': ('Đã nguội', f'Hơn {MAT} ngày chưa mua lại')}
+MAT = 180  # quá số ngày này từ lần nhận hàng gần nhất thì là đã nguội
 LAU = ((30, '30–59 ngày'), (60, '60–89 ngày'), (90, '90–179 ngày'), (180, 'Từ 180 ngày'))
 TUOI = ((0, 'Dưới 30'), (30, '30–39'), (40, '40–49'), (50, '50–59'), (60, 'Từ 60'))
 GIOI = {'Chị': 'Nữ', 'Cô': 'Nữ', 'Bà': 'Nữ', 'Anh': 'Nam', 'Chú': 'Nam', 'Ông': 'Nam'}
@@ -76,6 +73,19 @@ def _lau(db, k):
 
 
 # ---------- Xếp nhóm ----------
+def _nguong():
+    """(tới kỳ mua lại, sắp mất): số ngày từ lần nhận hàng gần nhất, theo quy trình chăm lại đang dùng."""
+    n = quy_trinh.ngung()
+    return min(quy_trinh.mua_lai(), n - 1), n
+
+
+def ten_nhom():
+    lai, het = _nguong()
+    return {'tot': ('Khách tốt', f'Mua trong {het} ngày, từ 2 lần hoặc từ 2 triệu'), 'moi': ('Mới mua', f'Lần đầu, trong {lai} ngày'),
+            'nhac': ('Nên nhắc mua lại', f'Mua lần đầu {lai + 1}–{het} ngày trước'), 'sap': ('Sắp mất', f'{het + 1}–{MAT} ngày chưa mua lại'),
+            'nguoi': ('Đã nguội', f'Hơn {MAT} ngày chưa mua lại')}
+
+
 @lru_cache(4000)
 def _so(ngay):
     return dt.date.fromisoformat(ngay).toordinal()
@@ -90,14 +100,14 @@ def _bac(n, moc):
 
 
 def nhom_mua(d, den):
-    n = _cach(d['ngay'][-1], den)
+    n, (lai, het) = _cach(d['ngay'][-1], den), _nguong()
     if n > MAT:
         return 'nguoi'
-    if n > NGUNG:
+    if n > het:
         return 'sap'
     if len(d['ngay']) > 1 or d['tien'] >= TIEN_CAO:
         return 'tot'
-    return 'moi' if n <= MUA_LAI else 'nhac'
+    return 'moi' if n <= lai else 'nhac'
 
 
 def _tuoi(c):
@@ -201,7 +211,7 @@ def khach_hang(x):
     ds, mua, nay = tong(False)
     lau = _lau(x.db, k)
     bac = Counter(_bac(d['ngay'], LAU) for d in lau)
-    nhom = {n: dict(khoa=n, ten=t, mo=m, so=0, tien=0) for n, (t, m) in NHOM.items()}
+    nhom = {n: dict(khoa=n, ten=t, mo=m, so=0, tien=0) for n, (t, m) in ten_nhom().items()}
     lan = {n: dict(khoa=n, ten=t, so=0, tien=0) for n, t in ((1, 'Mua 1 lần'), (2, 'Mua 2 lần'), (3, 'Từ 3 lần'))}
     for d in mua:
         for o in (nhom[nhom_mua(d, k.den)], lan[_so_lan(d)]):

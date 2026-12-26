@@ -47,6 +47,7 @@ App.dangNhap = async () => {
   $$('dialog').forEach(d => d.remove());
   const me = await api.get('/api/me').catch(e => ({ loi: e.message, ma: e.ma }));
   if (me.ma === 401) return location.replace('/?ve=' + encodeURIComponent(GOC + '/' + location.hash)); /* chạy sau Trung tâm mà chưa đăng nhập */
+  if (me.trung_tam && me.user) return App.mo(); /* lần hỏi trước hỏng vì mạng chập chờn, không phải thiếu quyền */
   if (me.trung_tam) return ve($('#app'), html`<main class="cong"><div>${HIEU}<div class="cong-hop"><h1>Chưa vào được dự án</h1><p>Tài khoản của bạn chưa được mở ở dự án này. Nhờ quản lý mở quyền, hoặc chọn dự án khác.</p><a class="nut chinh" href="/?toi=chon">Chọn dự án khác</a></div></div></main>`);
   if (me.loi) return ve($('#app'), html`<main class="cong"><div>${HIEU}<div class="cong-hop"><h1>Chưa kết nối được</h1><p class="mo">${me.loi}</p><button class="nut chinh" id="lai">Thử lại</button></div></div></main>`) && $('#lai').addEventListener('click', App.mo);
   const cai = me.can_cai;

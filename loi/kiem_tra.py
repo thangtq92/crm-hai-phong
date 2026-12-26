@@ -9,6 +9,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -83,14 +84,20 @@ class Nhom:
         with socket.socket() as s:
             s.bind(('127.0.0.1', 0))
             self.port = s.getsockname()[1]
-        env = {**os.environ, 'CRM_DU_AN': DU_AN, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
+        self.du_an = DU_AN
+        if getattr(NHOM.get(self.ten), 'chep', False):  # bài kiểm có sửa du_an.json: làm trên bản chép
+            self.du_an = os.path.join(self.tmp.name, os.path.basename(DU_AN))
+            shutil.copytree(DU_AN, self.du_an, ignore=shutil.ignore_patterns('hinh', '__pycache__', 'lich-su'))
+            if getattr(NHOM[self.ten], 'sua_khai', None):
+                NHOM[self.ten].sua_khai(self.du_an)
+        env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
         self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.ql, self.s1, self.s2, self.la = (May(self.port) for _ in range(4))
         for _ in range(150):
             try:
                 self.la.get('me')
                 break
-            except OSError:
+            except (OSError, http.client.HTTPException):  # cổng chưa mở: Windows có lúc nối vào chính mình
                 if self.sv.poll() is not None:
                     self.tmp.cleanup()
                     raise RuntimeError(f'Máy chủ thử không mở được, mã {self.sv.returncode}. Chạy server.py bằng tay để xem lỗi')

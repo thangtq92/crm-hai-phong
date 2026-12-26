@@ -107,8 +107,9 @@
       const [k0, tu0, den0] = ky.doc(q), st = { ky: k0, tu: tu0, den: den0, nhom: ABC.includes(q.nhom) ? q.nhom : '', xem: CHIA[q.xem] ? q.xem : 'moc' };
       let luot = 0, d = null;
       ve(el, html`<div class="dau"><div><h1>Hiệu quả chăm lại</h1><p class="cl-ky so" aria-live="polite"></p></div><button type="button" class="nut cl-nut-cach" data-cach>Cách tính</button></div>${thanhKy(st.ky, st.tu, st.den)}
-        <div class="cl-than"><div data-dau></div><div class="tab gach" role="group" aria-label="Nhóm khách" data-tab><button type="button" data-nhom="">So sánh các nhóm</button>${NHOM.map(([k, t]) => html`<button type="button" data-nhom="${k}">${t} <span data-dem-nhom="${k}"></span></button>`)}</div><div data-ct></div></div>`);
+        <div data-roi></div><div class="cl-than"><div data-dau></div><div class="tab gach" role="group" aria-label="Nhóm khách" data-tab><button type="button" data-nhom="">So sánh các nhóm</button>${NHOM.map(([k, t]) => html`<button type="button" data-nhom="${k}">${t} <span data-dem-nhom="${k}"></span></button>`)}</div><div data-ct></div></div>`);
       const than = $('.cl-than', el), ct = $('[data-ct]', el);
+      if (App.co('xem_het')) api.get('/api/quy_trinh/ngoai').then(r => { if (el.isConnected) ve($('[data-roi]', el), App.khachRoi(r)); }).catch(() => { });
 
       const goi = () => st.tu !== st.den ? 'Kỳ này' : st.tu === homNay() ? 'Hôm nay' : st.tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
       const nutThang = () => st.ky === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`;

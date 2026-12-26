@@ -3,7 +3,7 @@ import copy
 import hashlib
 import json
 
-from . import don_pos, don_xl, du_an, hang, nguon, rules, san_pham
+from . import don_pos, don_xl, du_an, hang, nguon, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
@@ -427,7 +427,7 @@ def sua_don(x):
     if 'eta' in d:
         db.execute("UPDATE tasks SET due=? WHERE order_id=? AND kind='giao' AND status='cho'", (d['eta'], o['id']))
     if 'delivered' in d and rules.don_cuoi(db, c['id'])['id'] == o['id']:
-        if c['status'] == 'Đến kỳ Resale' and cong_ngay(d['delivered'], 45) > hom_nay():
+        if c['status'] == 'Đến kỳ Resale' and cong_ngay(d['delivered'], quy_trinh.mua_lai()) > hom_nay():
             rules.dat_tu_dong(db, c, rules.tt_tu_don(db, c['id']), x.user['id'], 'Sửa ngày nhận')
         rules.lich_cskh(db, c, o['id'], d['delivered'])
     if d.keys() & {'receiver', 'phone', 'address', 'note'}:  # ngày hẹn giao chỉ CRM có

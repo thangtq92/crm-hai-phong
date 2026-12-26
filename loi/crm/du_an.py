@@ -27,6 +27,7 @@ MAC_DINH = {
     'moc_follow': {'1': 'Gửi Zalo thông tin', '3': 'Giải đáp băn khoăn', '7': 'Chia sẻ kiến thức', '15': 'Khai thác lại nhu cầu', '30': 'Tái tiếp cận'},
     'moc_cskh': {'0': 'Hướng dẫn dùng sản phẩm', '7': 'Hỏi trải nghiệm tuần đầu', '15': 'Đồng hành sử dụng', '30': 'Đánh giá, hỏi lượng còn',
                  '45': 'Duy trì, hỏi mua bổ sung', '90': 'Chăm sóc khách trung thành'},
+    'quy_trinh': {},  # mua_lai (mốc sau mua là lúc mời mua lại), dinh_ky, hoi_lai (ngày); do crm/quy_trinh.py ghi
     'cai_dat': {}, 'tat_man': [], 'quyen': [], 'vai_tro': {}, 'api': [], 'js': [], 'css': [],
     'js_sau': {},  # {tên gói: [tệp trong js]}: chỉ tải khi mở màn của gói (giao_dien.py)
     'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối. Thêm "chat": {} để có màn Tin nhắn khách
@@ -98,6 +99,10 @@ def kiem(d, ten_thu_muc=None):
             loi.append('Mốc chăm cần số ngày và tên việc, tên không trùng nhau')
     if set((d.get('moc_follow') or {}).values()) & set((d.get('moc_cskh') or {}).values()):
         loi.append('Tên việc trước mua và sau mua phải khác nhau')
+    qt = d.get('quy_trinh', {})
+    if any(k in qt and (not isinstance(qt[k], int) or isinstance(qt[k], bool) or not 0 <= qt[k] <= 999) for k in ('mua_lai', 'dinh_ky', 'hoi_lai')) \
+            or not isinstance(qt.get('mua_lai_cu', []), list) or not isinstance(qt.get('moc_cu', {}), dict):
+        loi.append('Quy trình chăm lại chưa đúng dạng')
     if any(not re.fullmatch(r'[a-z][a-z0-9_]*', str(m)) for m in d.get('api', [])) or any(not re.fullmatch(r'[\w-]+\.(js|css)', str(m)) for m in [*d.get('js', []), *d.get('css', [])]):
         loi.append('Tên tệp phần riêng không đúng')
     if any(not isinstance(v, list) or any(t not in d.get('js', []) for t in v) for v in d.get('js_sau', {}).values()):

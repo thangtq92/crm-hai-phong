@@ -6,7 +6,7 @@ Các nguyên tắc xuyên suốt:
 - Khách cũ nạp vào chưa ai chăm (trong_kho=1) thì không tự sinh việc. Có người liên hệ, lên đơn, thêm việc hoặc được giao thì ra kho (ra_kho).
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
-from . import cham_lai, du_an, quyen
+from . import cham_lai, du_an, quy_trinh, quyen
 from .core import (KENH, KET_QUA, LY_DO, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
                    chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
 from .doanh_so import nhap
@@ -17,6 +17,7 @@ CAN_DON = {'Đang CSKH': 1, 'Đến kỳ Resale': 1, 'Khách mua lại': 2}  # s
 VIEC_RUNOUT = 'Hỏi lượng còn, tư vấn bổ sung'
 VIEC_DE_SO = 'Gọi khách vừa để lại số'
 VIEC_DOI = 'Hỏi thăm hàng vừa đổi'
+VIEC_DINH_KY = 'Hỏi thăm định kỳ, gợi ý mua lại'
 CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS("
              "SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status IN('cho','tam_dung'))")
 
@@ -141,7 +142,7 @@ def dat_tu_dong(db, c, moi, uid, ly_do=''):
 def _len_lich(db, c, kind, moc, goc, order_id=None, bo=()):
     """Tạo việc cho từng mốc. Mốc đã trôi qua: chỉ giữ mốc gần nhất và đưa về hôm nay, tránh gọi dồn."""
     nay = hom_nay()
-    ds = [(m, cong_ngay(goc, m)) for m in moc]
+    ds = [(m, cong_ngay(goc, m)) for m in sorted(moc)]
     qua, sau = [x for x in ds if x[1] < nay], [x for x in ds if x[1] >= nay]
     if qua and not any(d == nay for _, d in sau):
         sau.insert(0, (qua[-1][0], nay))
@@ -151,7 +152,7 @@ def _len_lich(db, c, kind, moc, goc, order_id=None, bo=()):
 
 
 def lich_follow(db, c):
-    """Lịch 1-3-7-15-30 tính từ lần tư vấn đầu. Đổi trạng thái qua lại không làm lịch chạy lại từ đầu."""
+    """Lịch MOC_FOLLOW tính từ lần tư vấn đầu. Đổi trạng thái qua lại không làm lịch chạy lại từ đầu."""
     if don_cuoi(db, c['id']) or don_dang_di(db, c['id']):
         return
     tam = tam_dung_ban(c)
@@ -173,14 +174,14 @@ def lich_follow(db, c):
 
 
 def lich_cskh(db, c, order_id, ngay_nhan):
-    """Lịch 0-7-15-30-45-90 của đơn nhận gần nhất. Mốc của đơn này đã làm thì không làm lại."""
+    """Lịch MOC_CSKH của đơn nhận gần nhất. Mốc của đơn này đã làm thì không làm lại."""
     if c['status'] in DUNG_HAN or c.get('trong_kho'):
         return
     huy_viec(db, c['id'], ['cskh', 'follow', 'goi'])
     xong = {r['milestone'] for r in db.execute(
         "SELECT milestone FROM tasks WHERE order_id=? AND kind='cskh' AND status='xong'", (order_id,))}
     _len_lich(db, c, 'cskh', MOC_CSKH, ngay_nhan, order_id, xong)
-    giu_lich(db, c, 'Hỏi thăm định kỳ, gợi ý mua lại', 30)
+    giu_lich(db, c, VIEC_DINH_KY, quy_trinh.dinh_ky())
 
 
 def viec_runout(db, c, runout):
@@ -349,7 +350,7 @@ def ghi_ket_qua(db, user, d):
         elif c['status'] in ('Data mới', 'Không nghe máy'):
             _dat(db, c, 'Đã liên hệ', uid)
     if t and t['kind'] == 'cskh' and kq != 'Không nghe máy':
-        if t['milestone'] == 45 and c['status'] == 'Đến kỳ Resale' or c['status'] == 'Giao hàng thành công':
+        if t['milestone'] in quy_trinh.moc_mua_lai() and c['status'] == 'Đến kỳ Resale' or c['status'] == 'Giao hàng thành công':
             dat_tu_dong(db, c, tt_tu_don(db, cid), uid)
     if t and t['kind'] == 'follow' and c['status'] == 'Đã tư vấn giải pháp':
         _dat(db, c, 'Đang Follow', uid)
@@ -366,13 +367,13 @@ def ghi_ket_qua(db, user, d):
                           (cid, viec_sau[1])).fetchone():
             tao_viec(db, c, 'goi', *viec_sau)
     if t and t['kind'] == 'cskh':
-        ten, sau = 'Hỏi thăm định kỳ, gợi ý mua lại', 60
+        ten, sau = VIEC_DINH_KY, quy_trinh.dinh_ky()
     elif t and t['kind'] == 'follow':
-        ten, sau = 'Hỏi thăm lại', 30
+        ten, sau = 'Hỏi thăm lại', quy_trinh.hoi_lai()
     elif kq == 'Đã gửi tin nhắn':
         ten, sau = 'Xem khách trả lời tin nhắn chưa', 2
     elif so_don_da_giao(db, cid):
-        ten, sau = 'Hỏi thăm định kỳ, gợi ý mua lại', 30
+        ten, sau = VIEC_DINH_KY, quy_trinh.dinh_ky()
     else:
         ten, sau = 'Quyết định bước tiếp với khách', 3
     giu_lich(db, c, ten, sau)
@@ -472,13 +473,13 @@ def giao_thanh_cong(db, c, order_id, ngay_nhan, uid):
         dat_tu_dong(db, c, tt_tu_don(db, c['id']), uid, f'Đơn #{order_id}')
         if c['status'] not in DUNG_HAN and not c.get('trong_kho'):
             tao_viec(db, c, 'khac', VIEC_DOI, max(hom_nay(), cong_ngay(ngay_nhan, 2)), order_id=order_id)
-        return giu_lich(db, c, 'Hỏi thăm định kỳ, gợi ý mua lại', 30)
+        return giu_lich(db, c, VIEC_DINH_KY, quy_trinh.dinh_ky())
     dat_tu_dong(db, c, tt_tu_don(db, c['id'], 'Giao hàng thành công'), uid, f'Đơn #{order_id}')
     if don_cuoi(db, c['id'])['id'] == order_id:  # nhập bù đơn cũ thì không đè lịch của đơn mới hơn
         sua(db, 'customers', c['id'], dict(remaining='', runout=''))
         viec_runout(db, c, '')
         lich_cskh(db, c, order_id, ngay_nhan)
-    giu_lich(db, c, 'Hỏi thăm định kỳ, gợi ý mua lại', 30)
+    giu_lich(db, c, VIEC_DINH_KY, quy_trinh.dinh_ky())
 
 
 def huy_hoan(db, c, order_id, tt, uid, ly_do):
@@ -531,7 +532,7 @@ def xong_su_co(db, c, truoc, uid, iid):
 
 
 def quet(db):
-    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc 45 ngày sang 'Đến kỳ Resale'."""
+    """Chạy khi mở danh sách việc: gộp mốc quá hạn bị dồn, chuyển khách tới mốc mời mua lại sang 'Đến kỳ Resale'."""
     nay = hom_nay()
     # Tìm trước, có mới ghi: lượt đọc bình thường không phải chờ người đang ghi
     if db.execute("""SELECT 1 FROM tasks WHERE status='cho' AND kind IN('follow','cskh') AND due<=?
@@ -542,11 +543,12 @@ def quet(db):
     # Đơn chưa có món mà lại có việc theo dõi giao hàng (bản cũ tạo, hoặc món vừa bị bỏ hết): đổi thành việc gọi
     for v in db.execute(f"""SELECT t.customer_id,o.id FROM tasks t JOIN orders o ON o.id=t.order_id WHERE t.kind='giao' AND t.status IN('cho','tam_dung') AND {nhap()}""").fetchall():
         de_so(db, lay_khach(db, v['customer_id']), None, v['id'])
-    ds = db.execute("""SELECT DISTINCT c.* FROM tasks t JOIN customers c ON t.customer_id=c.id
-      WHERE t.status='cho' AND t.due<=? AND t.kind='cskh' AND t.milestone=45 AND c.dnc=0
-      AND c.status IN('Giao hàng thành công','Đang CSKH','Khách mua lại','Khách trung thành')""", (nay,)).fetchall()
+    moc = quy_trinh.moc_mua_lai()
+    ds = db.execute(f"""SELECT c.*,MAX(t.milestone) moc_toi FROM tasks t JOIN customers c ON t.customer_id=c.id
+      WHERE t.status='cho' AND t.due<=? AND t.kind='cskh' AND t.milestone IN({','.join('?' * len(moc))}) AND c.dnc=0
+      AND c.status IN('Giao hàng thành công','Đang CSKH','Khách mua lại','Khách trung thành') GROUP BY c.id""", (nay, *moc)).fetchall()
     for c in ds:
-        dat_tu_dong(db, dict(c), 'Đến kỳ Resale', None, 'Tới mốc 45 ngày')
+        dat_tu_dong(db, dict(c), 'Đến kỳ Resale', None, f"Tới mốc {c['moc_toi']} ngày")
 
 
 def mo_ta_doi(cu, moi, ten):

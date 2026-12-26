@@ -470,7 +470,7 @@ def xoa(x):
     cid = c['id']
     if x.db.execute('SELECT 1 FROM orders WHERE customer_id=?', (cid,)).fetchone():
         raise Loi('Khách đã có đơn hàng nên không xóa được')
-    for b in ('activities', 'tasks', 'incidents'):
+    for b in ('activities', 'tasks', 'incidents', 'chia_khach'):
         x.db.execute(f'DELETE FROM {b} WHERE customer_id=?', (cid,))
     x.db.execute('DELETE FROM xin_giam WHERE customer_id=?', (cid,))
     # Bản lưu để hoàn tác đơn đã xóa có tên, số, địa chỉ khách: đi theo khách

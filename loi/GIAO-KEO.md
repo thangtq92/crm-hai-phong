@@ -54,7 +54,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 ### Bổ sung (bản 2). Chỗ nào khác bảng trên thì theo phần này
 - Lỗi mã **409** = màn hình đang cũ hoặc cần xác nhận: hiện nguyên câu báo, cho người dùng tải lại.
-- **meta** thêm: `cd_v, xung_ho[8], moc_follow{ngày:tên}, moc_cskh{ngày:tên}`, users có `mau`.
+- **meta** thêm: `cd_v, xung_ho[8], moc_follow{ngày:tên}, moc_cskh{ngày:tên}, quy_trinh{mua_lai, dinh_ky, hoi_lai}`, users có `mau`.
 - **me** khi chưa đăng nhập thêm `co_ban_sao` (dữ liệu trống nhưng có bản sao lưu ⇒ nhắc chạy KHOI-PHUC.bat trước khi tạo mới).
 - **khach** thêm cột `can_kham` (có dấu hiệu cần khám: rụng mảng, gàu dày đỏ), `gioi_thieu` (người giới thiệu), `tu_van_dau`. `khach/xem` thêm `mua:{so_lan,tong,gan_nhat}`, `can_kham:bool`.
 - **khach/luu** nhận thêm `can_kham, gioi_thieu, goc:{ô:giá trị lúc mở form}`; ô đã bị người khác đổi ⇒ 409.
@@ -99,7 +99,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **don**: trả thêm `tre, chua_thu, tien_chua_thu, trang, khach`, nhận `khach=<id>`. Xem một đơn: `App.xemDon({...don, dnc}, xong)`.
 - **diem**: nhận `trang, moi_trang`; khi có trang trả thêm `chung, theo_thang, thang, kem`; `tb` thêm `tc[10]`. **su_co** có phân trang, `tong`. **nhat_ky** thêm `tu, den, moi_trang`.
 - **bao_cao**, **dashboard** thêm `tia, san_pham, tong.giao_chua_thu, tong.gio_phan_hoi, can.khoa`, và `truoc` khi gửi `so_sanh=1`.
-- **Báo cáo con**: GET /api/bao_cao/{doanh_so|khach_hang|san_pham|hieu_qua|nhan_su|hoi_thoai} (`tu, den, owner`), mỗi mục một tệp `crm/bc_<mục>.py` + `web/js/bc-<mục>.js`, đăng ký bằng `App.baoCao(id, {ten, quyen, ve})`; phần chung ở `crm/bc_chung.py`. Mốc chia nhóm khách (45/90/180 ngày, 2 triệu) ở đầu `bc_khach_hang.py`.
+- **Báo cáo con**: GET /api/bao_cao/{doanh_so|khach_hang|san_pham|hieu_qua|nhan_su|hoi_thoai} (`tu, den, owner`), mỗi mục một tệp `crm/bc_<mục>.py` + `web/js/bc-<mục>.js`, đăng ký bằng `App.baoCao(id, {ten, quyen, ve})`; phần chung ở `crm/bc_chung.py`. Mốc chia nhóm khách theo ngày mời mua lại của từng dự án (`quy_trinh.mua_lai()`), không viết cứng số ngày ở báo cáo hay việc nhắc.
 - **Chăm khách, Phân tích** (chỉ dự án có kết nối): GET /api/bao_cao/khach_vang, …/khach_vang/ds (nhom, trang, moi_trang); GET /api/bao_cao/tuy_chinh (ch = JSON), …/khai, …/gia_tri, …/don, …/de_xuat; POST …/luu, …/xoa. /api/khach/xem trả thêm goi_y. Xem crm/bc_tuy_chinh.py, crm/khach_vang.py.
 
 - **Sửa đơn** (quyền don_tao, đơn Bán còn Chờ giao): GET /api/don/sua_xem?id trả đơn, món, ưu đãi, `dau`; `vi` khác rỗng là chưa sửa được món, tiền. POST /api/don/sua_hang {id, dau, dong[{ma,mau_sac,size,so_luong,gia}], discount, ship, pay, eta, receiver, phone, address, note, combo, qua, giu_ud, giu_qua, tong, hang}. `dau` cũ hoặc `tong` lệch thì 409. Giá cũ giữ được cho đúng số món đã đặt; đổi đơn giá cần quyền don_giam.
