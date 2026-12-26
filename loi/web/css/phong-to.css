@@ -27,4 +27,7 @@ html.ca-man { --cao-tren: 0px; --cao-duoi: 0px; } .ca-man .khung { display: bloc
   .dang-phong :is(th, td) { padding-inline: 10px; } .dang-phong td:is(.so, .phai-chu), .dang-phong thead th { white-space: nowrap; }
   .dang-phong .lon-the, .dang-phong.lon-the { overflow: auto; } .dang-phong :is(.lon-the, .bc-cuon) table tr > :first-child, .dang-phong.lon-the table tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 28vw; max-width: 54vw; background: var(--mat); box-shadow: inset -1px 0 var(--vien); overflow-wrap: break-word; } .dang-phong td:first-child:has(.dd) { min-width: 46vw !important; } .dang-phong :is(.lon-the, .bc-cuon) thead tr > :first-child, .dang-phong.lon-the thead tr > :first-child { z-index: 3; }
 }
+/* Đang phóng thì ẩn nút phóng; cột chữ dài giữ bề rộng đọc được, thừa thì vuốt ngang */
+.dang-phong .nut-lon { display: none; }
+@media (max-width: 860px) { .dang-phong.lon-the table, .dang-phong .lon-the table { width: max-content; min-width: 100%; } .dang-phong.lon-the td, .dang-phong .lon-the td { max-width: 220px; } }
 @media print { .nut-lon, .nut-lon-man, .lon-thanh { display: none !important; } }
