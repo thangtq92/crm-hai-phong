@@ -63,7 +63,7 @@ const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wif
 const api = {
   async _goi(path, opt) {
     let r;
-    try { r = await fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_)/.test(path) ? 90000 : 15000), ...opt }); }
+    try { r = await fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }

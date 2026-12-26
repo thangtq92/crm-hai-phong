@@ -6,7 +6,8 @@
    DK.lenh(nut, camp, {viec, pt, vi_sao, danh_dau})   một lệnh có hộp xác nhận; pt: tăng giảm bao nhiêu phần trăm so với số đang đặt trên Facebook
    DK.keHoach(nut, dong)         đưa một camp đề xuất lên Facebook
    DK.lenHet(nut, dong[], ngay)  đưa nhiều camp nhân bản đã duyệt lên một lượt
-   DK.khoi(host, xong, tren)     lịch sử lệnh; tren: chỗ đặt lời nhắc mở quyền; xong() chạy khi có lệnh vừa hoàn tất */
+   DK.khoi(host, xong, tren)     lịch sử lệnh; tren: chỗ đặt lời nhắc mở quyền; xong() chạy khi có lệnh vừa hoàn tất
+   DK.dung                       mảnh dùng lại cho màn khác (nhan-ban.js) */
 const DK = (() => {
   Object.assign(_i, { dk_nguon: 'M12 3v9M6.500 7a8 8 0 1 0 11 0', dk_lai: 'M9 7L4 12l5 5M4 12h11a5 5 0 0 1 5 5v1', dk_tiep: 'M7 5l11 7-11 7z', dk_toi: 'M5 12h14M13 6l6 6-6 6' });
   const CAP = { camp: 'camp', nhom: 'nhóm', bai: 'bài' }, KQ = { tot: ['Tốt', 'tot'], dat: ['Đạt', 'dang'], yeu: ['Yếu', 'xau'], it: ['Chi còn ít', ''], '': ['Chưa chi', ''] };
@@ -184,5 +185,5 @@ const DK = (() => {
     ve1(); setTimeout(theo);
     return lai;
   };
-  return { tai, duoc, mo, lenh, keHoach, lenHet, khoi, caiDat, get S() { return S; } };
+  return { tai, duoc, mo, lenh, keHoach, lenHet, khoi, caiDat, dung: { maMoi, oTien, soCamp }, get S() { return S; } };
 })();

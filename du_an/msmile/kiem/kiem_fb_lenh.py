@@ -1,4 +1,5 @@
 """Kiểm phần điều khiển quảng cáo Facebook: Facebook giả giữ trạng thái ngay trên máy này, dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_fb_lenh.py"""
+import base64
 import json
 import os
 import subprocess
@@ -35,6 +36,7 @@ class Facebook:
     def moi(self):
         with self.khoa:
             self.o, self.post, self.get, self.pha, self.so, self.quyen, self.la = {}, [], [], [], 9000, {'ads_read': 'granted', 'ads_management': 'granted'}, []
+            self.anh = []  # ảnh mẫu đã bị tải
             self.thu, self.trang, self.mau_cu = [], {'77777': ['ADVERTISE', 'ANALYZE']}, set()  # thu: lần chỉ kiểm; trang: Page khóa được giao; mau_cu: bài có mẫu Facebook không nhận nữa
         # Camp 10: CBO, 2 nhóm bật, 1 nhóm tắt; 20: ABO 3 nhóm bật, 1 tắt; 30: cùng tài khoản; 40: tài khoản khác; 50: tài khoản chưa mở
         self.camp('10', 'Camp CBO', 300000)
@@ -77,6 +79,16 @@ class Facebook:
             d = {k: x for k, x in d.items() if 'story' not in k} | dict(creative=dict(id=v['mau'], object_story_id=v['story'], effective_object_story_id=v['story']))
         return {k: str(x) if k.endswith('_budget') else x for k, x in d.items()} | {'id': v['id']}
 
+    def sau(self, v, cot):
+        """Trả cả cây con khi hỏi kiểu adsets.limit(n){...},ads.limit(n){...}."""
+        d = self.loc(v, 'id,name,status,effective_status,account_id,campaign_id,adset_id,objective,daily_budget,lifetime_budget')
+        for k, cap, khoa in (('adsets.', 'nhom', 'campaign_id'), ('ads.', 'bai', 'campaign_id')):
+            if k in cot:
+                d[k[:-1]] = {'data': [self.sau(c, 'creative' if cap == 'bai' else '') for c in self.con(cap, **{khoa: v['id']})]}
+        if 'creative' in cot and v['cap'] == 'bai':
+            d['creative'] = dict(id=v['mau'], title='Tiêu đề ' + v['id'], body='Chữ mẫu ' + v['id'], object_type='VIDEO', call_to_action_type='MESSAGE_PAGE', effective_object_story_id=v['story'], thumbnail_url=f'{fb.goc()}/anh/{v["id"]}.jpg')
+        return d
+
     def tra_get(self, p, q):
         if p == '/me/permissions':
             return {'data': [dict(permission=k, status=v) for k, v in self.quyen.items()]}
@@ -86,8 +98,15 @@ class Facebook:
             return dict(id='1', name='Máy CRM')
         if p == '/77777':
             return dict(id='77777', name='Page 77777')
-        m = p.strip('/').split('/')
         cot = q.get('fields', 'id')
+        if p == '/' and 'ids' in q:  # hỏi nhiều ID một lần: một ID hỏng là hỏng cả câu, như Facebook thật
+            ids = q['ids'].split(',')
+            if any(i not in self.o for i in ids):
+                return 'Some of the aliases you requested do not exist'
+            return {i: self.sau(self.o[i], cot) for i in ids}
+        m = p.strip('/').split('/')
+        if len(m) == 1 and m[0] in self.o and 'adsets.' in cot:
+            return self.sau(self.o[m[0]], cot)
         if len(m) == 1 and m[0] in self.o:
             return self.loc(self.o[m[0]], cot) if set(cot.split(',')) <= CO_COT[self.o[m[0]]['cap']] else 'Tried accessing nonexisting field'
         if len(m) == 2 and m[1] in ('adsets', 'ads', 'campaigns'):
@@ -164,6 +183,7 @@ class Facebook:
 
 
 F = Facebook()
+ANH = base64.b64decode('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=')
 
 
 class Gia(BaseHTTPRequestHandler):
@@ -182,6 +202,11 @@ class Gia(BaseHTTPRequestHandler):
         self.send_response(kq[0]); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 
     def do_GET(self):
+        if self.path.startswith('/anh/'):
+            F.anh.append(self.path)
+            b = ANH
+            self.send_response(200); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+            return
         self.tra('GET', {})
 
     def do_POST(self):
@@ -487,7 +512,9 @@ for cap, i, cha in (('nhom', '21', 'nhom'), ('nhom', '11', 'nhom'), ('bai', '111
         lam_moi(); s, d = nhan_ban(i, 'Bản lẻ', cap=cap, ngan_sach=150000, chay=chay); x = moi(cap)
         ok(f'nhân bản {cap} {i}, chạy={chay}', s == 200 and viec(d['id'])['tt'] == 'xong' and viec(d['id'])['xong_buoc'] == viec(d['id'])['tong_buoc'] and len(x) == 1 and x[0]['name'] == 'Bản lẻ' and x[0]['campaign_id'] == F.o[i]['campaign_id'] and x[0]['status'] == ('PAUSED' if chay == 'tat' else 'ACTIVE') and not moi('camp')
            and (cap == 'bai' or (x[0]['daily_budget'] == (150000 if i == '21' else 0) and len(moi('bai')) == 2 and q('SELECT bat,ngan_sach FROM fb_nhom WHERE id=?', x[0]['id']) == [(int(chay == 'ngay'), x[0]['daily_budget'])])), (s, d, x))
-lam_moi(); ok('thêm nhóm làm camp ABO vượt trần thì chặn; nhóm, bài không hẹn giờ được', nhan_ban('21', cap='nhom', ngan_sach=900000, chay='ngay')[0] == 400 and nhan_ban('21', cap='nhom', ngan_sach=100000, chay='hen', ngay=MAI)[0] == 400 and not F.post)
+lam_moi(); ok('thêm nhóm làm camp ABO vượt trần thì chặn; bài không hẹn giờ được', nhan_ban('21', cap='nhom', ngan_sach=900000, chay='ngay')[0] == 400 and nhan_ban('111', cap='bai', chay='hen', ngay=MAI)[0] == 400 and not F.post)
+lam_moi(); s, d = nhan_ban('21', 'Nhóm hẹn', cap='nhom', ngan_sach=100000, chay='hen', ngay=MAI); x = moi('nhom')
+ok('nhóm hẹn giờ: bật sẵn, tới giờ mới chạy', s == 200 and viec(d['id'])['tt'] == 'xong' and len(x) == 1 and x[0]['status'] == 'ACTIVE' and x[0].get('start_time') == MAI + 'T00:00:00+0700', (s, d, x))
 
 
 # ---------- Đứt ở từng bước ----------
@@ -680,6 +707,70 @@ try:
 except fb.LoiFacebook as e:
     lo += ['100'] if KHOA in e.msg or 'Không có' not in e.msg else []
 ok('lỗi không lộ khóa', not lo, lo)
+# ---------- Kho quảng cáo, nhân nhiều bản ----------
+lam_moi()
+s, d = api('GET', 'kho', dict(ky='7'))
+ok('kho: đủ camp của tài khoản đã mở, chưa hỏi Facebook', s == 200 and {r['id'] for r in d['ds']} >= {'10', '20', '30', '40'} and '50' not in {r['id'] for r in d['ds']} and not F.get and next(r for r in d['ds'] if r['id'] == '10')['chi'] == 250000, d)
+ok('kho: khoảng ngày lạ, người không có quyền bị từ chối', api('GET', 'kho', dict(ky='5'))[0] == 400 and api('GET', 'kho', ai=XEM)[0] == 403)
+s, d = api('GET', 'kho_cay', dict(ids='10,20'))
+c10 = d['cay']['10'] if s == 200 else {}
+ok('kho_cay: đủ nhóm, bài, chữ của mẫu trong một lần hỏi', s == 200 and len(F.get) == 1 and not d['hong'] and [len(g['bai']) for g in c10['nhom']] == [3, 1, 1] and c10['nhom'][0]['bai'][0]['chu'] == 'Chữ mẫu 111' and c10['ngan_sach'] == 300000 and not c10['abo'] and d['cay']['20']['abo'] and d['cay']['20']['ngan_sach'] == 200000, d)
+s, d = api('GET', 'kho_cay', dict(ids='10,50,99999'))
+ok('kho_cay: camp hỏng, camp tài khoản chưa mở thì nêu riêng, camp còn lại vẫn có', s == 200 and list(d['cay']) == ['10'] and d['hong'] == ['50', '99999'], d)
+ok('kho_cay: quá 10 camp, ID lạ bị từ chối', api('GET', 'kho_cay', dict(ids=','.join(map(str, range(1, 12)))))[0] == 400 and api('GET', 'kho_cay', dict(ids='10,../me'))[0] == 400 and api('GET', 'kho_cay', dict(ids=''))[0] == 400)
+s, d = api('POST', 'anh_mau', dict(ids=['111', '112', '511']))
+s2, d2 = api('POST', 'anh_mau', dict(ids=['111', '112']))
+ok('anh_mau: tải mỗi ảnh một lần, bài tài khoản chưa mở thì không, lần sau dùng ảnh đã cất', s == s2 == 200 and set(d['anh']) == {'111', '112'} == set(d2['anh']) and len(F.anh) == 2, (d, F.anh))
+ok('anh_mau: cây có luôn ảnh đã cất', api('GET', 'kho_cay', dict(ids='10'))[1]['cay']['10']['nhom'][0]['bai'][0]['anh'] == d['anh'].get('111'))
+
+
+def nhieu(viec_, ai=QL, **k):
+    r = api('POST', 'nhan_nhieu', dict(viec=viec_, ma=k.pop('ma', None) or ma(), **k), ai)
+    cho()
+    return r
+
+
+def moi_ten():
+    return {v['name']: v for v in F.o.values() if v['id'] not in GOC_ID}
+
+
+s, d = nhieu([dict(cap='camp', id='10', ten=f'Nhân {i}', bai=['111', '121'], ngan_sach=300000 + i * 1000) for i in (1, 2, 3)])
+t = moi_ten()
+ok('nhân 3 bản một camp: đủ 3 camp, đúng bài, đúng tiền từng bản, đều tắt', s == 200 and len(d['xong']) == 3 and not d['bo'] and [cay(t[f'Nhân {i}']['id']) for i in (1, 2, 3)] == [{'11': ['111'], '12': ['121']}] * 3 and [t[f'Nhân {i}']['daily_budget'] for i in (1, 2, 3)] == [301000, 302000, 303000] and all(viec(i)['tt'] == 'xong' for i in d['xong']) and all(t[f'Nhân {i}']['status'] == 'PAUSED' for i in (1, 2, 3)), (d, t))
+lam_moi()
+s, d = nhieu([dict(cap='camp', id='20', ten='Tách', tach=True, bai=['211', '212', '221'], ngan_sach=270000)])
+c = moi_ten().get('Tách'); g = F.con('nhom', campaign_id=c['id']) if c else []
+ok('mỗi bài một nhóm: 3 nhóm, mỗi nhóm một bài, tên theo bài, tiền chia theo nhóm gốc cộng đúng', s == 200 and len(g) == 3 and all(len(F.con('bai', adset_id=v['id'])) == 1 for v in g) and sorted(v['name'] for v in g) == ['Bài 211 - Nhóm 21', 'Bài 212 - Nhóm 21', 'Bài 221 - Nhóm 22'] and sum(v['daily_budget'] for v in g) == 270000 and viec(d['xong'][0])['tt'] == 'xong', (d, g, [viec(i)['loi'] for i in d['xong']] if s == 200 else ''))
+lam_moi()
+F.pha = [lambda cach, p, d_, n: 'sau' if cach == 'POST' and p.endswith('/copies') and n in (4, 6) else None]
+s, d = nhieu([dict(cap='camp', id='10', ten='Tách đứt', tach=True, bai=['111', '112', '121'], ngan_sach=300000)])
+if viec(d['xong'][0])['tiep']:
+    F.pha = []; api('POST', 'tiep', dict(id=d['xong'][0])); cho()
+c = moi_ten()['Tách đứt']
+ok('mỗi bài một nhóm mà Facebook báo lỗi giữa chừng: vẫn đúng 3 nhóm, 3 bài, không thừa', viec(d['xong'][0])['tt'] == 'xong' and len(F.con('nhom', campaign_id=c['id'])) == 3 and [len(F.con('bai', adset_id=v['id'])) for v in F.con('nhom', campaign_id=c['id'])] == [1, 1, 1], viec(d['xong'][0]))
+lam_moi()
+s, d = nhieu([dict(cap='camp', id='10', nhom='12', ten='Gộp', bai=['111', '121', '311'], ngan_sach=300000)])
+ok('gộp bài của nhiều camp vào một nhóm', s == 200 and cay(moi_ten()['Gộp']['id']) == {'12': ['111', '121', '311']}, d)
+lam_moi()
+s, d = nhieu([dict(cap='nhom', id='11', ten='Nhóm sang 30', dich='30', bai=['111']), dict(cap='bai', id='111', ten='Bài sang 31', dich='31'), dict(cap='bai', id='112', ten='Bài tại chỗ')])
+t = moi_ten()
+ok('thêm nhóm vào camp khác, bài vào nhóm khác, bài tại chỗ', s == 200 and not d['bo'] and t['Nhóm sang 30']['campaign_id'] == '30' and t['Bài sang 31']['adset_id'] == '31' and t['Bài tại chỗ']['adset_id'] == '11', (d, {k: v for k, v in t.items()}))
+lam_moi()
+s, d = nhieu([dict(cap='nhom', id='11', ten='x', dich='40', bai=['111']), dict(cap='nhom', id='11', ten='x', dich='20', bai=['111']), dict(cap='bai', id='111', ten='x', dich='41'), dict(cap='camp', id='50', ten='x', ngan_sach=300000), dict(cap='camp', id='10', ten='x', ngan_sach=99000000), dict(cap='camp', id='10', nhom='11', ten='x', bai=['411'], ngan_sach=300000), dict(cap='camp', id='10', ten='Đúng', ngan_sach=300000)])
+ok('việc sai bỏ riêng kèm lý do: khác tài khoản, khác kiểu ngân sách, chưa mở, quá trần; việc đúng vẫn chạy', s == 200 and len(d['xong']) == 1 and [b['stt'] for b in d['bo']] == [0, 1, 2, 3, 4, 5] and all(b['loi'] for b in d['bo']) and [v['name'] for v in moi('camp')] == ['Đúng'], d)
+lam_moi()
+s, d = nhieu([dict(cap='nhom', id='21', ten=f'Cộng {i}', bai=['211'], ngan_sach=300000) for i in range(3)], chay='ngay')
+ok('nhiều nhóm cùng thêm vào một camp chạy ngay: tính cộng dồn, vượt mức thì chặn', s == 200 and len(d['xong']) == 2 and len(d['bo']) == 1, d)
+lam_moi()
+m = ma(); mot = [dict(cap='camp', id='10', ten='Một lần', ngan_sach=300000)]
+nhieu(mot, ma=m); s, d = nhieu(mot, ma=m)
+ok('gửi lại cùng lượt không tạo thêm', s == 200 and not d['xong'] and len(moi('camp')) == 1, d)
+ok('quá 30 bản, danh sách rỗng, sai kiểu, người không được bấm đều bị từ chối', [nhieu(v)[0] for v in ([{}] * 31, [], 'x', ['x'])] == [400] * 4 and nhieu(mot, CAMP)[0] in (403, 409) and len(moi('camp')) == 1)
+lam_moi(); F.pha = [lambda *a: 'su_co']
+s, d = nhieu([dict(cap='camp', id=i, ten='x', ngan_sach=300000) for i in ('10', '20', '30')])
+ok('Facebook trục trặc thì dừng ở việc đầu, không hỏi dồn', s == 200 and not d['xong'] and len(d['bo']) == 3 and len(F.get) <= 3 and not F.post, (d, len(F.get)))
+lam_moi()
+
 nhan_ban('10', 'Cuối', ngan_sach=300000); lenh('camp', '99999', 'tat')
 with core.LOCK:
     bang = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND sql NOT LIKE '%VIRTUAL%'")]

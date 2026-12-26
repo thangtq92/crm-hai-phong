@@ -105,10 +105,14 @@
   App.page(MAN, {
     ten: 'Tăng, tắt, lên camp', icon: 'dao_ads', nhom: 'Quảng cáo', quyen: ['ms_ads', 'ms_camp'],
     async render(host, q) {
-      const duocQd = App.co('ms_camp'), duocTra = App.co('ms_ads'), tra = duocTra && (!duocQd || q.the === 'tra-cuu'); nho30 = null;
-      const the = duocQd && duocTra ? html`<div class="tab ta-the-man" role="group" aria-label="Phần xem"><button type="button" data-the-man="" aria-pressed="${String(!tra)}">Quyết định ngày mai</button><button type="button" data-the-man="tra-cuu" aria-pressed="${String(tra)}">Tra cứu camp</button></div>` : '';
+      const duocQd = App.co('ms_camp'), duocTra = App.co('ms_ads'), tra = duocTra && (!duocQd || q.the === 'tra-cuu'), nb = duocQd && q.the === 'nhan-ban', nut = (k, t, chon) => html`<button type="button" data-the-man="${k}" aria-pressed="${String(chon)}">${t}</button>`; nho30 = null;
+      const the = duocQd ? html`<div class="tab ta-the-man" role="group" aria-label="Phần xem">${nut('', 'Quyết định ngày mai', !tra && !nb)}${nut('nhan-ban', 'Nhân bản', nb)}${duocTra ? nut('tra-cuu', 'Tra cứu camp', tra) : ''}</div>` : '';
       on(host, 'click', '[data-the-man]', b => App.diToi(MAN, b.dataset.theMan ? { the: b.dataset.theMan } : {}));
       if (tra) return traCuu(host, q, the);
+      if (nb) {
+        ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Chọn camp, nhóm, bài cần nhân, rồi chọn cách nhân</p></div>${the}</div><div data-nb></div>`);
+        return App.nhanBan($('[data-nb]', host), q);
+      }
       const m = /^\d{4}-\d\d-\d\d$/.test(q.ngay || '') ? q.ngay : congNgay(homNay(), 1);
       ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Việc cho ${thuNgay(m)}</p></div>${the}</div><div data-qd></div>`);
       await App.quyetDinh($('[data-qd]', host), q, { moCamp: duocTra ? moTu : null });
