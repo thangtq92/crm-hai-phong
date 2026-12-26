@@ -46,7 +46,7 @@ def _kem_anh(db, dong):
         s['anh'] = anh.get(s['ma'], [])
 
 
-@route('GET', '/api/don', quyen='don')
+@route('GET', '/api/don', quyen='don', nho_ca=True)
 def ds_don(x):
     dk, a = ['1=1'], []
     if not x.co('xem_het'):
@@ -65,7 +65,7 @@ def ds_don(x):
         dk.append('o.customer_id=?')
         a.append(c['id'])
     dk_viec = [*dk, f'NOT {nhap()}'] if don_pos.co() and not khach else dk  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
-    can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk_viec, *a), lambda: _can_lam(x.db, dk_viec, a))  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
+    can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk_viec, *a), lambda: _can_lam(x.db, dk_viec, a), 4)  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
     tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày', False), doc_ngay(x.q.get('den'), 'Đến ngày', False)
     if x.q.get('ngay_theo') not in (None, '', 'len', 'di') or x.q.get('xep') not in (None, '', *don_xl.XEP):
         raise Loi('Cách lọc ngày hoặc sắp xếp không hợp lệ')
@@ -84,7 +84,7 @@ def ds_don(x):
     dang_de_so = x.q.get('loc') == 'de_so'
     pl, loc_moi = None, None
     if loc_them or not x.q.get('chi_id'):
-        pl = nho(x.db, 'don_phan_loai', (*dk, *a), lambda: don_xl.phan_loai(x.db, dk, a))
+        pl = nho(x.db, 'don_phan_loai', (*dk, *a), lambda: don_xl.phan_loai(x.db, dk, a), 3)
         # Đếm đúng những đơn bấm vào sẽ thấy: lượt khách để lại số đứng tab riêng (xem tach bên dưới)
         loc_moi = don_xl.dem(p for p in pl.values() if khach or x.q.get('q') or not don_pos.co() or p['de_so'] == dang_de_so)
     if loc_them:
@@ -120,7 +120,7 @@ def ds_don(x):
     de_so, that = dict.fromkeys(DON_TT, 0), f' AND NOT {don_pos.CHUA_LEN}' if tach else ''
     lenh, ts = f"""SELECT o.status, {ma_muc} muc, SUM({dk_tab}) n, {f'SUM({don_pos.CHUA_LEN})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}{that}) tre, SUM({CHUA_THU}) ct,
               SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END) tct {dem_bang} GROUP BY 1,2""", [*a_loc, *a_loc, nay, *a]
-    for r in nho(x.db, 'don_tab', (lenh, *ts), lambda: x.db.execute(lenh, ts).fetchall()):
+    for r in nho(x.db, 'don_tab', (lenh, *ts), lambda: x.db.execute(lenh, ts).fetchall(), 8):
         dem[r['status']] += r['n']
         muc[r['muc']] += r['n']
         de_so[r['status']] += r['ds']
@@ -136,7 +136,7 @@ def ds_don(x):
         COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hủy đơn'),0) huy, COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hoàn hàng'),0) hoan,
         COALESCE(SUM(NOT {TRONG} AND o.{CON_HIEU_LUC} AND NOT {nhap()}),0) cu, COALESCE(SUM(CASE WHEN NOT {TRONG} AND o.{CON_HIEU_LUC} THEN o.total END),0) tien_cu
         {dem_bang} AND {dk_loc} {dk_tt}""", [*a, *a_loc, *([tt] if tt else [])]
-    tinh = nho(x.db, 'don_tinh', (lenh2, *ts2), lambda: one(x.db.execute(lenh2, ts2)))
+    tinh = nho(x.db, 'don_tinh', (lenh2, *ts2), lambda: one(x.db.execute(lenh2, ts2)), 8)
     tong = tong_tt
 
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)

@@ -22,7 +22,7 @@ def kiem(t):
         if tinh:
             tho.setdefault(c, []).append((ng(ngay), tien))
 
-    ok('chưa có đơn vẫn mở được', ql.get('hoi_quy')[0] == 200 and ql.get('hoi_quy')[1]['bat_dau'] == '' and ql.get('hoi_quy')[1]['nhan_dinh'] == [])
+    ok('chưa có đơn vẫn mở được', ql.get('cham_lai_khach_hang')[0] == 200 and ql.get('cham_lai_khach_hang')[1]['bat_dau'] == '' and ql.get('cham_lai_khach_hang')[1]['nhan_dinh'] == [])
 
     # Ca tính tay. a: mua 3 ngày khác nhau; b: hai đơn cùng ngày là một lần; c: lần hai bị hoàn, lần ba bị hủy; d: đơn đổi không phải lần mua; e: đơn cũ là lần đầu
     a, b, c, d, e = (t.khach(source=s) for s in ('Zalo', 'Zalo', 'TikTok', 'TikTok', 'TikTok'))
@@ -38,7 +38,7 @@ def kiem(t):
     don(d, -170, 50000, loai='Đổi', tinh=False)
     don(e, -230, 250000, cu=1)
     don(e, -170, 250000)
-    r = ql.get('hoi_quy', so_thang=24)[1]
+    r = ql.get('cham_lai_khach_hang', so_thang=24)[1]
     sp = {s['ma']: s for s in r['sp']}
     ok('đếm khách và ngày bắt đầu', (r['khach'], r['bat_dau']) == (5, ng(-230)), (r['khach'], r['bat_dau']))
     n = r['kpi']['n']
@@ -66,7 +66,7 @@ def kiem(t):
         for ngay_, tien in ls:
             ngay[ngay_] = ngay.get(ngay_, 0) + tien
         mua[k] = sorted(ngay.items())
-    r = ql.get('hoi_quy', so_thang=24)[1]
+    r = ql.get('cham_lai_khach_hang', so_thang=24)[1]
     cach = lambda p, q: (dt.date.fromisoformat(q) - dt.date.fromisoformat(p)).days
     ok('tổng khách', r['khach'] == len(mua) == sum(o['so'] for o in r['dot']))
     lech = []
@@ -89,7 +89,7 @@ def kiem(t):
     ok('đường trung bình không đi xuống, mốc đầu bằng phép chia thẳng', all(p[k] <= q[k] for p, q in zip(tb, tb[1:]) for k in range(3)) and tb[0][0] == round(sum(o['tuoi'][0][1] for o in r['dot']) / sum(o['tuoi'][0][0] for o in r['dot']), 4), tb)
     ok('cột tổng = cộng các đợt khi khung chứa hết', all(tg['khach'] == sum(o['o'][i][0] for o in r['dot'] if o['o'][i]) and tg['tien'] == sum(o['o'][i][1] for o in r['dot'] if o['o'][i]) for i, tg in enumerate(r['tong_thang'])))
     ok('tiền trong tháng đủ mọi lần mua', sum(o['tien_thang'] for o in r['tong_thang']) == sum(m for v in mua.values() for _, m in v))
-    r6 = ql.get('hoi_quy', so_thang=6)[1]
+    r6 = ql.get('cham_lai_khach_hang', so_thang=6)[1]
     ok('khung ngắn: đợt giữ nguyên số, cột tổng vẫn đủ khách của đợt cũ', [o['so'] for o in r6['dot']] == [o['so'] for o in r['dot'][:6]] and r6['tong_thang'] == r['tong_thang'][:6])
     n = r['kpi']['n']
     vua = [v for v in mua.values() if n <= cach(v[0][0], ng(0)) < n + 90]
@@ -100,9 +100,9 @@ def kiem(t):
     # Bộ lọc và danh sách khách
     for chieu in ('nguon', 'sp', 'tinh', 'gia_tri', 'nguoi'):
         gt, _, so = r['lua_chon'][chieu][0]
-        ok('lọc theo ' + chieu, ql.get('hoi_quy', chieu=chieu, gt=gt)[1]['khach'] == so)
+        ok('lọc theo ' + chieu, ql.get('cham_lai_khach_hang', chieu=chieu, gt=gt)[1]['khach'] == so)
     o = max(r['dot'], key=lambda o: o['lai'])
-    ds = lambda **k: ql.get('hoi_quy/ds', moi_trang=100, **k)[1]
+    ds = lambda **k: ql.get('cham_lai_khach_hang/ds', moi_trang=100, **k)[1]
     ok('danh sách cả đợt, người quay lại', (ds(loai='o', dot=o['thang'])['tong'], ds(loai='o', dot=o['thang'], thang='lai')['tong']) == (o['so'], o['lai']))
     i = next(i for i, v in enumerate(o['o']) if v and v[0])
     ok('danh sách một ô', ds(loai='o', dot=o['thang'], thang=r['thang'][i])['tong'] == o['o'][i][0])
@@ -117,9 +117,9 @@ def kiem(t):
     ok('khách không muốn gọi thì không nằm trong danh sách gọi', ds(loai='toi_ky', khoa=dung['khoa'])['tong'] == dung['so'] - 1)
 
     # Quyền, đầu vào sai
-    ok('chưa đăng nhập, sale không xem được', t.la.get('hoi_quy')[0] == 401 and s1.get('hoi_quy')[0] == s1.get('hoi_quy/ds', loai='o')[0] == 403)
-    ok('nhân viên khác không có khách', ql.get('hoi_quy', owner=t.id2)[1]['khach'] == 0 and ql.get('hoi_quy', owner=t.id1)[1]['khach'] == len(mua))
+    ok('chưa đăng nhập, sale không xem được', t.la.get('cham_lai_khach_hang')[0] == 401 and s1.get('cham_lai_khach_hang')[0] == s1.get('cham_lai_khach_hang/ds', loai='o')[0] == 403)
+    ok('nhân viên khác không có khách', ql.get('cham_lai_khach_hang', owner=t.id2)[1]['khach'] == 0 and ql.get('cham_lai_khach_hang', owner=t.id1)[1]['khach'] == len(mua))
     ma = ql.post('vai_tro/luu', ten='Xem khách mình', quyen=['khach', 'bc_khach_hang'])[1]['id']
     t.sql('UPDATE users SET role=? WHERE id=?', ma, t.id2)
-    ok('có quyền báo cáo nhưng không xem cả đội thì chỉ thấy khách của mình', t.s2.get('hoi_quy', owner=t.id1)[1].get('khach') == 0, t.s2.get('hoi_quy', owner=t.id1)[0])
-    ok('đầu vào sai báo lỗi gọn', [ql.get('hoi_quy', **k)[0] for k in (dict(so_thang=7), dict(so_thang='x'), dict(chieu='la'), dict(owner='x'))] == [400] * 4 and ql.get('hoi_quy/ds', loai='la')[0] == 400)
+    ok('có quyền báo cáo nhưng không xem cả đội thì chỉ thấy khách của mình', t.s2.get('cham_lai_khach_hang', owner=t.id1)[1].get('khach') == 0, t.s2.get('cham_lai_khach_hang', owner=t.id1)[0])
+    ok('đầu vào sai báo lỗi gọn', [ql.get('cham_lai_khach_hang', **k)[0] for k in (dict(so_thang=7), dict(so_thang='x'), dict(chieu='la'), dict(owner='x'))] == [400] * 4 and ql.get('cham_lai_khach_hang/ds', loai='la')[0] == 400)

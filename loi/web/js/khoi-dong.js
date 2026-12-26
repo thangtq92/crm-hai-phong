@@ -7,7 +7,7 @@ const NHOM_MAN = [
   ['Marketing', ['mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
-  ['Số liệu', ['bao-cao', 'hoi-quy', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'cham-diem']],
+  ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'cham-diem']],
   ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
 ];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong ở trên, tên dự án ngay dưới; logo riêng của dự án chỉ ở menu chọn dự án */
@@ -35,10 +35,10 @@ const manDau = ds => { const sale = App.meta.users.find(u => u.id === App.me.id)
 
 /* Gọi Trung tâm: cùng địa chỉ nhưng nằm ngoài tiền tố của dự án */
 const trungTam = async (duong, than) => {
-  let r;
+  let r, d;
   try { r = await fetch('/tt/api/' + duong, { signal: AbortSignal.timeout(15000), ...(than ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(than) } : {}) }); }
   catch { throw new Error(loiMang()); }
-  const d = await r.json().catch(() => ({}));
+  try { d = await r.json(); } catch { if (r.ok) throw new Error(loiMang()); d = {}; }
   if (!r.ok) throw new Error(d.loi || 'Có lỗi, thao tác chưa được lưu');
   return d;
 };

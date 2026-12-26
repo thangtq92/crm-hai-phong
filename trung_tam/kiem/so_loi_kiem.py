@@ -83,6 +83,35 @@ with May(8727) as m:
     tay.nho.clear()
     gay()
     m.kt('không ghi được thì phần mềm vẫn chạy tiếp', True)
+
+    # ---------- Tự sửa: chỉ đóng lỗi khi kiểm được, còn lại xếp hàng chờ sửa mã ----------
+    db.execute('DELETE FROM su_co')
+    cu_luc, nay_luc = time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(time.time() - 3600)), nen.bay_gio()
+    goc = dict(nguon='trinh-duyet', muc='loi', noi='Màn x', loi='', dau=[], luc=cu_luc, kem=dict(goi='g1'))
+    so_loi.BAN = 'bancu000'
+    mau = {'mang': dict(loai='TimeoutError', loi='signal timed out'), 'moi': dict(loai='Chậm', luc=nay_luc), 'nhieu': dict(loai='Chậm', lan=9), 'lech': dict(loai='ReferenceError', loi="Can't find variable: tenKy"),
+           'thieu': dict(loai='ReferenceError', loi='khongHeCo is not defined'), 'ma': dict(loai='TypeError', loi='Cannot read properties of undefined'), 'canh': dict(nguon='may-chu', muc='canh-bao', loai='Cảnh báo', noi='Số quảng cáo: hỏng')}
+    for k, v in mau.items():
+        so_loi.ghi(db, 'mau', {**goc, **v, 'van': k})
+    so_loi.BAN = 'banmoi00'
+    ds = {next(k for k, v in mau.items() if v['loai'] == s['loai'] and v.get('loi', '') == s['loi'] and v.get('lan', 1) == s['lan']): s for s in so_loi.ds_loi(db)}
+    goi_cu, tra = so_loi.du_an.goi, {}
+
+    def goi_gia(ma, method, duong, body=None, cho=10):
+        if tra.get('hong'):
+            raise nen.Loi('Dự án đang tắt', 503)
+        return tra if duong.endswith('tu-sua') else {'ma': ma}
+    so_loi.du_an.goi = goi_gia
+    xet = {k: so_loi._xet(s, {})[0] for k, s in ds.items()}
+    m.kt('tự sửa phân đúng từng loại', xet == dict(mang='xong', moi='doi', nhieu='cho', lech='xong', thieu='cho', ma='cho', canh='cho'), xet)
+    m.kt('lỗi đã sửa mà gặp lại thì không tự đóng nữa', so_loi._xet({**ds['mang'], 'tt': 'tai_phat'}, {})[0] == 'cho')
+    m.kt('lỗi thiếu tên gặp ở chính bản đang chạy thì phải sửa mã', so_loi._xet({**ds['lech'], 'ban': so_loi.BAN}, {})[0] == 'cho')
+    tra.update(kq='xong', ly='Đã lấy lại đủ')
+    m.kt('cảnh báo: dự án kiểm lại thấy hết thì đóng', so_loi._xet(ds['canh'], {}) == ('xong', 'Đã lấy lại đủ'))
+    tra['hong'] = 1
+    m.kt('dự án đang tắt thì không nhận là đã sửa', [so_loi._xet(ds[k], {})[0] for k in ('mang', 'canh')] == ['doi', 'doi'])
+    so_loi.du_an.goi = goi_cu
+    so_loi.BAN = so_loi._ban()
     db.execute("UPDATE su_co SET cuoi='2020-01-01T00:00:00'")
     so_loi.don(db)
     m.kt('quá 90 ngày thì tự xóa', db.execute('SELECT (SELECT COUNT(*) FROM su_co)+(SELECT COUNT(*) FROM su_co_ngay)+(SELECT COUNT(*) FROM su_co_nguoi)').fetchone()[0] == 0)
@@ -115,6 +144,11 @@ with May(8727) as m:
     m.kt('mất nối lúc mở máy không nằm trong sổ', not any(x['loai'] == 'Mất nối dự án' for x in ds), [x['loai'] for x in ds])
     k = next((x for x in ds if x['loai'] == 'Khac'), {})
     m.kt('một người gửi dồn thì bị chặn bớt', 30 <= k.get('lan', 0) <= so_loi.MOI_GIO, k)
+    m.kt('chỉ Quản trị bấm được Tự sửa', [m.nguoi(x).post('/tt/api/so-loi/tu-sua', {})[0] for x in ('hr', 'gd', 'a')] == [403] * 3)
+    t = chu.post('/tt/api/so-loi/tu-sua', {'id': s.get('id')})[1].get('ds')
+    sau = next(x for x in chu.get('/tt/api/so-loi')[1]['ds'] if x['id'] == s['id'])
+    m.kt('lỗi trong mã: vẫn chưa sửa, đứng hàng chờ, có lý do', t and t[0]['kq'] == 'cho' and sau['tt'] == 'moi' and sau['ten_tt'] == 'Chờ sửa mã' and sau['ghi'], (t, sau))
+    m.kt('bấm cho mọi lỗi thì trả lời đủ từng lỗi', len(chu.post('/tt/api/so-loi/tu-sua', {})[1]['ds']) == len(ds) and chu.post('/tt/api/so-loi/tu-sua', {'id': 99999})[0] == 404)
     m.kt('bỏ qua một lỗi', chu.post('/tt/api/so-loi/danh-dau', {'id': s.get('id'), 'tt': 'bo_qua'})[0] == 200 and chu.get('/tt/api/so-loi?tt=bo_qua')[1]['dem']['bo_qua'] == 1 and chu.post('/tt/api/so-loi/danh-dau', {'id': 99999, 'tt': 'moi'})[0] == 404)
     m.kt('sổ nằm riêng, không chung tệp với tài khoản', os.path.exists(os.path.join(m.tam, 'trung-tam', 'so-loi.db')))
     m.kt('trang Trung tâm nạp phần báo lỗi trước tiên', 'bao-loi.js' in str(chu.get('/')[1]).split('core.js')[0])

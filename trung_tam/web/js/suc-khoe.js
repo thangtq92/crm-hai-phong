@@ -1,11 +1,14 @@
 'use strict';
 /* Tên dễ hiểu cho từng chức năng, theo phần đầu của đường dẫn. Chức năng mới chưa có tên thì hiện đường dẫn */
-const SK_TEN = { don: 'Đơn hàng', khach: 'Khách hàng', viec: 'Việc cần làm', dashboard: 'Dashboard', bao_cao: 'Báo cáo', hoi_quy: 'Chăm lại khách hàng', cham_lai: 'Hiệu quả chăm lại', ban_do: 'Bản đồ giao hàng', 'ban-do': 'Bản đồ giao hàng', khai_thac: 'Khai thác khách', ads: 'Quảng cáo', camp: 'Chiến dịch', mkt: 'Marketing', san_pham: 'Sản phẩm', pos: 'POS Cake', hoan: 'Hoàn hàng', su_co: 'Sự cố', uu_dai: 'Ưu đãi', chia_khach: 'Chia khách', nhan_vien: 'Nhân viên', cai_dat: 'Cài đặt', nhat_ky: 'Nhật ký', nhap: 'Nhập dữ liệu', nhap_sheet: 'Nạp Google Sheet', xuat: 'Xuất tệp', anh: 'Ảnh', sao_luu: 'Sao lưu', ns: 'Nhân sự', 'nhan-su': 'Tài khoản', 'du-an': 'Dự án', 'tong-quan': 'Tổng quan', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe hệ thống', vao: 'Đăng nhập', me: 'Mở dự án', toi: 'Mở trang chính', 'cua-toi': 'Danh sách dự án của tôi' };
-const skTen = d => { const [m, p] = d.split(/ (.*)/), t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
+const SK_TEN = { chat: 'Tin nhắn khách', don: 'Đơn hàng', khach: 'Khách hàng', viec: 'Việc cần làm', dashboard: 'Dashboard', bao_cao: 'Báo cáo', cham_lai_khach_hang: 'Chăm lại khách hàng', cham_lai: 'Hiệu quả chăm lại', ban_do: 'Bản đồ giao hàng', 'ban-do': 'Bản đồ giao hàng', khai_thac: 'Khai thác khách', ads: 'Quảng cáo', camp: 'Chiến dịch', mkt: 'Marketing', san_pham: 'Sản phẩm', pos: 'POS Cake', hoan: 'Hoàn hàng', su_co: 'Sự cố', uu_dai: 'Ưu đãi', chia_khach: 'Chia khách', nhan_vien: 'Nhân viên', cai_dat: 'Cài đặt', nhat_ky: 'Nhật ký', nhap: 'Nhập dữ liệu', nhap_sheet: 'Nạp Google Sheet', xuat: 'Xuất tệp', anh: 'Ảnh', sao_luu: 'Sao lưu', ns: 'Nhân sự', 'nhan-su': 'Tài khoản', 'du-an': 'Dự án', 'tong-quan': 'Tổng quan', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe hệ thống', vao: 'Đăng nhập', me: 'Mở dự án', toi: 'Mở trang chính', 'cua-toi': 'Danh sách dự án của tôi' };
+/* Lệnh gọi sang nơi khác: ghi rõ đang chờ ai, để không nhầm là CRM chậm */
+const SK_RIENG = { '/api/chat/gui': 'Gửi tin cho khách (chờ Pancake)', '/api/chat/len_anh': 'Đưa ảnh lên Pancake (chờ Pancake)', '/api/chat/the': 'Gắn thẻ hội thoại (chờ Pancake)', '/api/chat/doc': 'Đánh dấu đã đọc (chờ Pancake)', '/api/chat/tai': 'Tải tin mới (chờ Pancake)', '/api/chat/ghi_chu': 'Ghi chú hội thoại (chờ Pancake)', '/api/chat/cai/tai_khoan': 'Nối tài khoản Pancake (chờ Pancake)', '/api/chat/doc_ai': 'AI đọc hội thoại (chờ Claude)', '/api/suc-khoe/kiem': 'Kiểm lại toàn bộ dữ liệu' };
+const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK_RIENG[p]; const t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
 /* Sức khỏe hệ thống: năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'lap',
   async render(el, q) {
+    if (q.the === 'golive') return veGolive(el, q);
     const ky_ = ['7', '30'].includes(q.ky) ? q.ky : '1', d = await api.get('/tt/api/suc-khoe', { ky: ky_ });
     const di = them => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));
     const NHOM = [['toc_do', 'Tốc độ', 'dong_ho'], ['bao_mat', 'Bảo mật', 'khoa'], ['du_lieu', 'Dữ liệu', 'kho'], ['may_chu', 'Máy chủ', 'hop'], ['van_hanh', 'Vận hành', 'caidat']];
@@ -34,7 +37,7 @@ App.page('suc-khoe', {
         <div class="bang the"><table><thead><tr><th>Nơi</th><th class="so">Lấy từ cache</th><th class="so">Đang nhớ</th><th class="so">Tải lần đầu</th><th class="so">Tải khi mở màn</th><th class="so">Giảm nhờ nén</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.ten}</td><td class="so" data-nhan="Lấy từ cache">${tl(r)}</td><td class="so" data-nhan="Đang nhớ">${fmt.so(r.muc + r.ham_muc)}</td><td class="so" data-nhan="Tải lần đầu">${kb(r.tep_dau)}</td><td class="so" data-nhan="Tải khi mở màn">${r.tep_sau ? kb(r.tep_sau) : '–'}</td><td class="so" data-nhan="Giảm nhờ nén">${giam(r)}</td></tr>`)}</tbody></table></div></section>`;
     };
     ve(el, html`<div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo">Lúc ${d.luc.slice(11, 16)}, bản ${d.ban || 'trên máy'}</p></div>
-        <div class="sk-nut"><div class="tab" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut" data-kiem>Kiểm lại ngay</button></div></div>
+        <div class="sk-nut">${skThe('')}<div class="tab" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut" data-kiem>Kiểm lại ngay</button></div></div>
       <div class="sk-tren"><section class="sk-chung ${chung}"><i>${icon(MUC[chung][1])}</i><div><h2>${TIEU[chung]}</h2><p>${d.kiem.length - viec.length} trong ${d.kiem.length} mục kiểm đang tốt</p></div></section><div class="sk-ds-nhom">${NHOM.map(oNhom)}</div></div>
       ${viec.length ? html`<section class="khoi sk-viec"><h2>Việc nên làm</h2><ol>${viec.map(x => html`<li class="${x.muc}"><i>${icon(NHOM.find(n => n[0] === x.nhom)[2])}</i><div><b>${x.ten}</b><p>${x.ct}</p></div><p class="sk-lam">${x.lam}</p>${x.man ? html`<a class="nut be" href="#${x.man}">Mở</a>` : ''}</li>`)}</ol></section>` : ''}
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
@@ -55,6 +58,7 @@ App.page('suc-khoe', {
     }
     const bang = $('[data-bang]', el), ds = xem === 'la' ? d.la : d.duong;
     ds.length ? App.chiaTrang(bang, ds, xem === 'la' ? bangLa : bangCham) : ve(bang, trong(xem === 'la' ? 'Không có dấu hiệu lạ' : 'Chưa có số đo'));
+    skDoiThe(el);
     on(el, 'click', '[data-ky]', b => di({ ky: b.dataset.ky === '1' ? '' : b.dataset.ky }));
     on(el, 'click', '[data-xem]', b => di({ xem: b.dataset.xem === 'la' ? 'la' : '' }));
     on(el, 'click', '[data-nhom]', b => { $('.sk-du', el).open = true; $('#sk-' + b.dataset.nhom, el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });

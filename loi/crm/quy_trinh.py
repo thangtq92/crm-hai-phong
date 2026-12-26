@@ -10,7 +10,7 @@ import os
 import secrets
 import time
 
-from . import du_an
+from . import core, du_an
 from .core import MOC_CSKH, MOC_FOLLOW, Loi, chuoi, doc_int, kich_ban
 
 BO = {'follow': MOC_FOLLOW, 'cskh': MOC_CSKH}
@@ -193,6 +193,7 @@ def luu(b):
         du_an.KHAI[KHOA[bo]] = khai[KHOA[bo]]
     du_an.D['quy_trinh'] = du_an.KHAI['quy_trinh'] = qt
     _thay(kich_ban(), kb)
+    core.doi_ngoai_bang()  # báo cáo đang nhớ tính theo mốc cũ
     return '; '.join(doi)
 
 
