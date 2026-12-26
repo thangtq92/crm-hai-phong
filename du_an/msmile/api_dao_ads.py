@@ -3,7 +3,7 @@ Chỉ tính quảng cáo tin nhắn (mess=1), đơn đã chốt. Không trả t�
 from collections import defaultdict
 from datetime import date
 
-from crm.core import Loi, cong_ngay, route
+from crm.core import Loi, cong_ngay, hom_nay, route
 
 from . import ads
 from . import api_phan_tich as pt
@@ -26,11 +26,17 @@ def _tung_ngay(db, tu, den):
 
 @route('GET', '/api/ads/dao', quyen='ms_ads')
 def dao(x):
-    """Bỏ trống ngày là 7 ngày gần nhất đủ số."""
+    """Bỏ trống ngày là 7 ngày gần nhất đủ số. ky=30, ky=thang cũng dừng ở ngày cuối đủ số, để ngày còn thiếu số không làm lệch ROAS."""
     db, nd = x.db, ads.ngay_du(x.db)
     if not nd:
         return {'co_du_lieu': False, 'ngay_du': None, 'nap_luc': _nap_luc(db)}
-    tu, den = _khoang(x.q) if x.q.get('tu') or x.q.get('den') else ads.khoang(db, '7ngay')
+    ky, dau_thang = x.q.get('ky'), hom_nay()[:8] + '01'
+    if ky == '30':
+        tu, den = cong_ngay(nd, -29), nd
+    elif ky == 'thang':
+        tu, den = dau_thang, nd if nd >= dau_thang else hom_nay()
+    else:
+        tu, den = _khoang(x.q) if x.q.get('tu') or x.q.get('den') else ads.khoang(db, '7ngay')
     dai = (date.fromisoformat(den) - date.fromisoformat(tu)).days + 1
     if dai > TOI_DA:
         raise Loi(f'Chọn tối đa {TOI_DA} ngày để xem lại từng ngày')

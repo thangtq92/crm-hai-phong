@@ -35,8 +35,8 @@
     ten: 'Bản đồ chiến dịch', icon: 'dao_ads', nhom: 'Quảng cáo', quyen: ['ms_ads'],
     async render(host, q) {
       let k = DS.some(x => x[0] === q.ky) ? q.ky : ''; if (k === 'chon' && !ky.hopLe(q.tu, q.den)) k = '';
-      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === '30' ? [congNgay(homNay(), -29), homNay()] : k ? ky.khoang(k) : ['', ''];
-      const [d] = await Promise.all([api.get('/api/ads/dao', tu ? { tu, den } : {}), tai()]);
+      const [tu, den] = k === 'chon' ? [q.tu, q.den] : k === 'truoc' ? ky.khoang(k) : ['', ''];
+      const [d] = await Promise.all([api.get('/api/ads/dao', tu ? { tu, den } : k ? { ky: k } : {}), tai()]);
       el = host; const di = (k1, a, b) => App.diToi('dao-ads', k1 === 'chon' ? { ky: k1, tu: a, den: b } : k1 ? { ky: k1 } : {});
       const chonNgay = () => hopKy(d.tu || homNay(), d.den || homNay(), (a, b) => { if (soNgay(a, b) >= TOI_DA) throw new Error(`Chọn tối đa ${TOI_DA} ngày để xem lại từng ngày`); di('chon', a, b); });
       X = { k, doiKy: k1 => k1 === 'chon' ? chonNgay() : di(k1) };
