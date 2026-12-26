@@ -7,7 +7,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kiem_msmile import chay_ma, ok, so  # noqa: E402
 
-MA = r"""import json, os, threading
+MA = r"""import contextlib, json, os, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from crm import core
@@ -51,8 +51,9 @@ class X:
 def loi(f):
     try: f(); return ''
     except core.Loi as e: return e.msg
-def goi(f, *a, **k):  # API chạy khi đang giữ khóa ghi, như máy chủ thật
-    with core.LOCK:
+GET = (p.phan_tich_that, t.xem_nguon, t.ds_tk)
+def goi(f, *a, **k):  # như máy chủ thật: API ghi chạy khi đang giữ khóa ghi, API GET thì không
+    with contextlib.nullcontext() if f in GET else core.LOCK:
         kq = f(X(*a, **k)); db.commit(); return kq
 n = 0
 def don(ngay, qc, tien, tt='Chờ giao', hang='BD577 Xanh L', loai='Bán', kh=None, page='Lụa Đẹp', ma='BD577'):
@@ -72,6 +73,7 @@ ra['ng0'] = goi(t.xem_nguon)['nguon']
 ra['sai'] = [loi(lambda: goi(t.dat_khoa, body=dict(khoa='abc'))), loi(lambda: goi(t.dong_bo, body=dict(phan='fb'))), loi(lambda: goi(t.dong_bo, body=dict(phan='x')))]
 TT['loi'] = (400, dict(code=190, message='expired ' + KHOA), '/me'); ra['het'] = loi(lambda: goi(t.dat_khoa, body=dict(khoa=KHOA))); ra['het_luu'] = lay_khoa('facebook'); TT['loi'] = None
 ra['tk'] = goi(t.dat_khoa, body=dict(khoa=KHOA))['tk']
+ra['tk_get'] = [len(goi(t.ds_tk)['tk']), core.LOCK.acquire(blocking=False)]; core.LOCK.release()
 t.chay_nen = lambda *a: True  # tự gọi lượt lấy ở dưới cho chắc thứ tự
 ra['usd'] = loi(lambda: goi(t.chon_tk, body=dict(tk=['444', '555'])))
 goi(t.chon_tk, body=dict(tk=['111', '222']))
@@ -119,6 +121,7 @@ ok('chưa có số thì báo chưa có dữ liệu', d['trong'] == {'co_du_lieu'
 ok('khóa sai dạng, chưa nối, phần lạ đều báo rõ', all(d['sai']) and len(set(d['sai'])) == 3, d['sai'])
 ok('khóa hết hạn thì không lưu, câu lỗi không lộ khóa', 'hết hạn' in d['het'] and 'xxx' not in d['het'] and d['het_luu'] == '', d['het'])
 ok('gợi ý sẵn tài khoản Msmile tiền Việt', [(t['id'], t['chon']) for t in d['tk']] == [('111', True), ('222', True), ('333', False), ('444', False)], d['tk'])
+ok('mở lại danh sách tài khoản sau khi đã có khóa', d['tk_get'] == [4, True], d['tk_get'])
 ok('tài khoản đô la, tài khoản lạ thì không nhận', bool(d['usd']))
 ok('lần đầu lấy 30 ngày, đủ trang', d['lay'] == '' and d['ch'] == ['fb', True, True, ''], (d['lay'], d['ch']))
 ok('khóa nằm ở đầu thư, không nằm trên đường dẫn', d['dau_thu'])

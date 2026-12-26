@@ -9,6 +9,7 @@ import re
 import sys
 import threading
 import time
+from contextlib import nullcontext
 
 from crm import core
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
@@ -339,8 +340,9 @@ def dong_bo(x):
     return {'dang_lay': kq}
 
 
-def _tai_khoan(khoa):
-    with ngoai_khoa():
+def _tai_khoan(khoa, doc=False):
+    """doc: gọi từ API GET, vốn không giữ khóa ghi nên không có gì để nhả."""
+    with nullcontext() if doc else ngoai_khoa():
         try:
             return fb.Goi(khoa, 12).tai_khoan()
         except fb.LoiFacebook as e:
@@ -372,7 +374,7 @@ def ds_tk(x):
     k = lay_khoa(fb.NGUON)
     if not k:
         raise Loi('Chưa có khóa Facebook')
-    return _kem_chon(x, _tai_khoan(k))
+    return _kem_chon(x, _tai_khoan(k, doc=True))
 
 
 @route('POST', GOC + '/tk', quyen=QUYEN_NOI)
