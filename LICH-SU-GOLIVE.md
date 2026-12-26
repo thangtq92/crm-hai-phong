@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.15 (đang chạy)** | 26/12/2026 12:18 | Phân tích Ads: lọc gọn, tên Page, ID tài khoản, lọc nhanh; phóng to toàn màn hình ở mọi dự án | gf30db7d9 |
+| **3.16 (đang chạy)** | 26/12/2026 12:35 | Phân tích Ads: ROAS, doanh số, chi phí 3, 5, 7 ngày kèm % tăng giảm; bộ lọc ngày thêm 3 và 5 ngày | gf33ef032 |
+| 3.15 | 26/12/2026 12:18 | Phân tích Ads: lọc gọn, tên Page, ID tài khoản, lọc nhanh; phóng to toàn màn hình ở mọi dự án | gf30db7d9 |
 | 3.14 | 26/12/2026 12:07 | Bản đồ giao hàng: nhìn thẳng, xe tải theo hãng có logo Viettel Post, kéo và phóng dễ hơn | gf3a96c80 |
 | 3.13 | 26/12/2026 11:40 | Phân tích Ads Msmile: nối Google Sheet ngay tại màn, báo đúng khi chưa có số | tz20ads |
 | 3.12 | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
@@ -42,6 +43,14 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.16, 26/12/2026 12:35
+
+- **Cập nhật**: Phân tích Ads Msmile: bảng chiến dịch, nhóm, mã, Page, tài khoản có thêm cột 3, 5, 7 ngày gồm ROAS thực, doanh số thực, chi phí thực kèm mũi tên và % tăng giảm; sắp xếp theo ROAS 3 ngày, 7 ngày. Mọi dự án: bộ lọc ngày thêm 3 ngày và 5 ngày.
+- **Đã sửa lỗi**: không có.
+- **Lỗi phát hiện, chưa sửa**: không có.
+- **Nguy cơ còn lại**: chưa đối chiếu với số thật trên Sheet. Phần trăm ROAS 5, 7 ngày so với ROAS 3 ngày như Sheet, nên mũi tên xuống nghĩa là 3 ngày gần đây tốt hơn. Khoảng chọn tới hôm nay thì gồm cả ngày chưa hết.
+- Bản quay lại: `/root/truoc-gf33ef032.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.15, 26/12/2026 12:18
 
