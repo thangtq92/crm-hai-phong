@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, gom, nen, so_loi, suc_khoe, tai_khoan, tep, thong_bao
+from . import anh, du_an, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -430,6 +430,7 @@ def main():
     gom.chay()
     suc_khoe.chay()
     thong_bao.chay()
+    su_dung.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
         print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')

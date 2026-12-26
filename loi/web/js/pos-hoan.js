@@ -52,7 +52,7 @@
   App.page('pos-hoan', {
     thanhKhach: true, ten: 'Hàng hoàn', icon: 'lui', nhom: 'Đơn và kho', quyen: ['don'],
     async render(el, q) {
-      const [k, tu, den] = ky.doc(q, 'thang'), tab = q.tab in BANG ? q.tab : 'cuu', moi = soDong(), cuaHang = App.meta.cua_hang || [], owner = caDoi() ? q.owner || '' : '';
+      const [k, tu, den] = ky.doc(q), tab = q.tab in BANG ? q.tab : 'cuu', moi = soDong(), cuaHang = App.meta.cua_hang || [], owner = caDoi() ? q.owner || '' : '';
       const d = await api.get('/api/pos/hoan', { tab, tu, den, owner, cua_hang: q.cua_hang, q: q.q, trang: q.trang, moi_trang: moi }), s = d.so;
       const di = them => App.diToi('pos-hoan', Object.fromEntries(Object.entries({ ...q, tab, ky: k, ...them }).filter(([, v]) => v !== '' && v != null)));
       const duong = t => '#pos-hoan?' + new URLSearchParams(Object.entries({ ...q, tab: t, ky: k, trang: '' }).filter(([, v]) => v !== '' && v != null));

@@ -25,6 +25,14 @@ App.page('suc-khoe', {
     const may = d.may, thanh = (ten, n, phu) => n == null ? '' : html`<div class="sk-may ${n > 90 ? 'nguy' : n > 75 ? 'canh' : 'tot'}"><p><b>${ten}</b><span class="so">${fmt.so(Math.round(n))}%</span></p><i><u style="width:${Math.min(100, n)}%"></u></i><small>${phu}</small></div>`;
     const gb = n => fmt.so(Math.round(n / 102.4) / 10) + ' GB', rieng = may ? Object.entries(may.them.rieng).filter(([, v]) => v) : [];
     const tenMa = Object.fromEntries([...d.duong.map(r => [r.ma, r.ten]), ['trung-tam', 'Trung tâm']]);
+    /* Bộ nhớ đệm: ba số chính rồi bảng từng nơi */
+    const veCache = ds => {
+      const t = ds.reduce((o, r) => { for (const k of Object.keys(o)) o[k] += r[k] || 0; return o; }, { trung: 0, tinh: 0, muc: 0, ham_trung: 0, ham_tinh: 0, ham_muc: 0, tep_dau: 0, tep_sau: 0, tep_goc: 0 });
+      const tl = r => { const a = r.trung + r.ham_trung, b = a + r.tinh + r.ham_tinh; return b ? Math.floor(a / b * 100) + '%' : '–'; }, kb = n => fmt.so(Math.round(n / 1024)) + ' KB', giam = r => r.tep_goc ? Math.round(100 - (r.tep_dau + r.tep_sau) / r.tep_goc * 100) + '%' : '–', nang_ = Math.max(...ds.map(r => r.tep_dau));
+      return html`<section class="khoi sk-cache"><div class="khoi-dau"><div><h2>Bộ nhớ đệm (cache)</h2><small class="mo">Tính từ lần khởi động gần nhất</small></div><button type="button" class="nut" data-cache>${icon('lap')}Làm mới cache</button></div>
+        <div class="sk-ba"><div><b class="so">${tl(t)}</b><span>Lấy ngay từ cache</span><small>${fmt.so(t.trung + t.ham_trung)} lượt khỏi tính lại</small></div><div><b class="so">${fmt.so(t.muc + t.ham_muc)}</b><span>Kết quả đang nhớ</span><small>Tự bỏ khi dữ liệu đổi</small></div><div><b class="so">${kb(nang_)}</b><span>Nặng nhất khi mở lần đầu</span><small>Lần sau dùng bản đã lưu trên máy</small></div><div><b class="so">${giam(t)}</b><span>Tệp nhẹ đi nhờ nén</span><small>${kb(t.tep_goc)} còn ${kb(t.tep_dau + t.tep_sau)}</small></div></div>
+        <div class="bang the"><table><thead><tr><th>Nơi</th><th class="so">Lấy từ cache</th><th class="so">Đang nhớ</th><th class="so">Tải lần đầu</th><th class="so">Tải khi mở màn</th><th class="so">Giảm nhờ nén</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.ten}</td><td class="so" data-nhan="Lấy từ cache">${tl(r)}</td><td class="so" data-nhan="Đang nhớ">${fmt.so(r.muc + r.ham_muc)}</td><td class="so" data-nhan="Tải lần đầu">${kb(r.tep_dau)}</td><td class="so" data-nhan="Tải khi mở màn">${r.tep_sau ? kb(r.tep_sau) : '–'}</td><td class="so" data-nhan="Giảm nhờ nén">${giam(r)}</td></tr>`)}</tbody></table></div></section>`;
+    };
     ve(el, html`<div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo">Lúc ${d.luc.slice(11, 16)}, bản ${d.ban || 'trên máy'}</p></div>
         <div class="sk-nut"><div class="tab" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut" data-kiem>Kiểm lại ngay</button></div></div>
       <div class="sk-tren"><section class="sk-chung ${chung}"><i>${icon(MUC[chung][1])}</i><div><h2>${TIEU[chung]}</h2><p>${d.kiem.length - viec.length} trong ${d.kiem.length} mục kiểm đang tốt</p></div></section><div class="sk-ds-nhom">${NHOM.map(oNhom)}</div></div>
@@ -32,6 +40,7 @@ App.page('suc-khoe', {
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
         <section class="khoi"><h2>Máy chủ đang dùng</h2>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
           ${rieng.length ? html`<p class="sk-rieng">${rieng.map(([k, v]) => html`<span>${tenMa[k] || k} <b class="so">${fmt.so(v)} MB</b></span>`)}</p>` : ''}<div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
+      ${veCache(d.cache)}
       <section class="khoi"><div class="khoi-dau"><div class="tab" role="group" aria-label="Bảng">${[['cham', 'Chỗ chậm nhất'], ['la', `Dấu hiệu lạ (${d.la.length})`]].map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${k === xem}">${t}</button>`)}</div></div>
         <div class="bang the" data-bang></div></section>
       <details class="khoi sk-du"><summary>Tất cả ${d.kiem.length} mục đã kiểm</summary>${NHOM.map(([k, ten]) => cua(k).length ? html`<div id="sk-${k}"><h3>${ten}</h3><ul>${cua(k).map(x => html`<li><span class="nhan ${{ nguy: 'hong', canh: 'cho', tot: 'tot' }[x.muc]}">${MUC[x.muc][0]}</span><b>${x.ten}</b><span class="mo">${x.ct}</span></li>`)}</ul></div>` : '')}
@@ -49,6 +58,10 @@ App.page('suc-khoe', {
     on(el, 'click', '[data-ky]', b => di({ ky: b.dataset.ky === '1' ? '' : b.dataset.ky }));
     on(el, 'click', '[data-xem]', b => di({ xem: b.dataset.xem === 'la' ? 'la' : '' }));
     on(el, 'click', '[data-nhom]', b => { $('.sk-du', el).open = true; $('#sk-' + b.dataset.nhom, el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    on(el, 'click', '[data-cache]', async b => {
+      let r; if (!await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/cache', {}); })) return;
+      App.toast(r.hong.length ? `Đã làm mới ${r.xong} nơi. ${r.hong.join('. ')}` : `Đã làm mới cache ở ${r.xong} nơi`, r.hong.length ? 'loi' : 'ok'); App.lamMoi();
+    });
     on(el, 'click', '[data-kiem]', async b => { if (await App.lam(b, () => api.post('/tt/api/suc-khoe/kiem', {}), 'Đã kiểm lại')) App.lamMoi(); });
   },
 });

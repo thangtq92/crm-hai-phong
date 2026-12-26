@@ -60,3 +60,5 @@
   .bd-san { height: max(440px, calc(100dvh - var(--cao-tren) - var(--cao-duoi) - 78px)); } .bd-san:not(.gan) canvas { touch-action: pan-y; } .bd-pz, .bd-meo { display: none !important; } .bd-doan { background: #13283ce0; border-radius: 10px; padding: 3px 8px; } .bd-nguon dl { grid-template-columns: 1fr; gap: 2px; } .bd-nguon dd { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-tam[open] { animation: none; } .bd-san *, .bd-san canvas { transition: none; } }
+
+.bd-loc .thanh-ky { margin: 0; } @media (max-width: 860px) { .bd-tam .bd-loc .thanh-ky { flex: 1 0 100%; } }

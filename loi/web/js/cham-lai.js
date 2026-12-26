@@ -147,7 +147,7 @@
         else if (co) BD.cot($('[data-bd]', el), { nhan: innerWidth <= 860 ? nhan.map(t => t.replace('Data n', 'N')) : nhan, loat: loatDT(d), dang: 'tien', cao: 200, moTa: 'Doanh thu theo nhóm khách, kỳ trước và kỳ này' });
         veNhom();
       };
-      const danhDau = () => { const cuon = $('.thanh-ky > .tab', el).scrollLeft; datKy(el, st.ky, st.tu, st.den); $('.thanh-ky > .tab', el).scrollLeft = cuon; dia(); };
+      const danhDau = () => { datKy(el, st.ky, st.tu, st.den); dia(); };
       const doi = async r => {
         if (r.ky === st.ky && st.ky !== 'chon') return;
         const cu = { ky: st.ky, tu: st.tu, den: st.den }, l = luot + 1; Object.assign(st, r); danhDau();

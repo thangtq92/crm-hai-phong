@@ -132,7 +132,7 @@
           <div class="tien-trinh-ds" data-ds="${s}">${c.ds.length ? c.ds.map(the) : html`<p class="tien-trinh-rong">${c.ngoai ? html`Không có trong khoảng này, còn ${dem(c.ngoai)} ở ngày khác` : 'Không có khách'}</p>`}${nutThem(c)}</div></section>`;
       };
 
-      const thanh = () => thanhKy(st.tat ? '' : st.ky, st.tu, st.den, { chu: !st.tat, them: html`<button type="button" class="nut tien-trinh-moi" data-moi-ngay aria-pressed="${String(st.tat)}">Mọi ngày</button>
+      const thanh = () => thanhKy(...(st.tat ? ['het', '', ''] : [st.ky, st.tu, st.den]), { het: true, them: html`
           ${het ? chon('owner', [['0', 'Chưa giao'], ...App.meta.users.filter(u => u.active && u.sale || String(u.id) === st.owner).map(u => [u.id, u.name])], st.owner, { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' }) : ''}` });
       ve(el, html`<div class="dau"><h1>Tiến trình</h1><div class="tien-trinh-loc">${chon('xep', XEP, st.xep, { nhan: 'Xếp thẻ theo' })}</div></div>
         ${thanh()}
@@ -197,11 +197,10 @@
       const taiBao = () => App.lam(null, tai);
 
       /* Đổi bộ lọc ngay tại chỗ: bảng cũ đứng yên tới khi có số mới; hỏng mạng thì trả thanh lọc về như cũ cho khớp với bảng */
-      const hienKy = () => { const h = $('.thanh-ky', el), b = $('[aria-pressed=true]', h); if (!b) return; const x = b.getBoundingClientRect(), y = h.getBoundingClientRect(); if (x.left < y.left || x.right > y.right) h.scrollLeft += x.left - y.left - (y.width - x.width) / 2; };
       const veLoc = () => {
-        const h = $('.thanh-ky', el), x = h.scrollLeft, co = h.contains(document.activeElement);
-        h.outerHTML = String(thanh()); $('.thanh-ky', el).scrollLeft = x; hienKy(); $('[name=xep]', el).value = st.xep;
-        if (co) $('.thanh-ky [aria-pressed=true]', el)?.focus({ preventScroll: true });
+        const h = $('.thanh-ky', el), co = h.contains(document.activeElement);
+        h.outerHTML = String(thanh()); $('[name=xep]', el).value = st.xep;
+        if (co) $('.thanh-ky .ky-gon', el)?.focus({ preventScroll: true });
         const p = new URLSearchParams(Object.entries(st.tat ? { ngay: 'tat' } : st.ky === ky.MD ? {} : ky.q(st.ky, st.tu, st.den)).filter(([, v]) => v));
         history.replaceState(null, '', '#tien-trinh' + (p.size ? '?' + p : ''));
       };
@@ -241,7 +240,7 @@
 
       on(el, 'click', '[data-tab]', b => { moTab(+b.dataset.tab).then(() => $(`[data-tab="${st.tab}"]`, el).focus({ preventScroll: true })); scrollTo(0, 0); });
       on(el, 'click', '[data-chon]', b => moCot(b.dataset.chon));
-      ganKy(el, r => doiLoc({ tat: false, ...r }));
+      ganKy(el, r => doiLoc(r.ky === 'het' ? { tat: true } : { tat: false, ...r }));
       on(el, 'click', '[data-moi-ngay]', () => { if (!st.tat) doiLoc({ tat: true }); });
       on(el, 'click', '[data-thang-nay]', () => { const [tu, den] = ky.khoang('thang'); doiLoc({ tat: false, ky: 'thang', tu, den }); });
       on(el, 'change', '[name=xep], [name=owner]', s => doiLoc({ [s.name]: s.value }));
@@ -312,7 +311,7 @@
       await tai();
       /* Lần đầu vào mà giai đoạn đầu trống thì mở giai đoạn đầu tiên có khách */
       if (!st.daTab && !gd[st.tab][1].some(s => cot[s]?.tong)) { const i = gd.findIndex(g => g[1].some(s => cot[s]?.tong)); if (i > 0) { st.tab = i; await tai(); } }
-      requestAnimationFrame(() => { if (!el.isConnected) return; cuonTab(); hienKy(); $$('[data-ds]', el).forEach(d => { d.scrollTop = st.cuon[d.dataset.ds] || 0; }); });
+      requestAnimationFrame(() => { if (!el.isConnected) return; cuonTab(); $$('[data-ds]', el).forEach(d => { d.scrollTop = st.cuon[d.dataset.ds] || 0; }); });
     },
   });
 })();

@@ -65,7 +65,7 @@ def kiem(ma, nguon):
     if g := goi_cua(ma): print(f'Đã có gói g{g} kiểm đạt cho đúng mã này'); return g
     ten = 'g' + ma[:8]; b = os.path.join(BC, 'chot-' + ten)
     if os.path.isdir(b): shutil.rmtree(b)  # bản chép dở của chính lệnh này, lần kiểm trước hỏng
-    if subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(BC, 'chot.py'), ten, nguon]).returncode or not os.path.exists(b + '.tgz'): dung('bài kiểm chưa đạt, chưa gộp gì')
+    if subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'ban-cat', 'chot.py'), ten, nguon], env={**os.environ, 'CHOT_BC': BC}).returncode or not os.path.exists(b + '.tgz'): dung('bài kiểm chưa đạt, chưa gộp gì')
     shutil.rmtree(b); return ma[:8]
 
 

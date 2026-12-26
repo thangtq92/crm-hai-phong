@@ -22,17 +22,31 @@ def kiem(t):
     st, d, r = _lay(t, '/')
     trang = d.decode()
     css, js = re.findall(r'href="(/goi/[^"]+\.css)"', trang), re.findall(r'<script src="(/goi/[^"]+\.js)"', trang)
-    t.ok('trang chỉ còn một css, một js và mã dự phòng', st == 200 and len(css) == 1 and len(js) == 2 and '<script src="/js/' not in trang, (css, js))
+    t.ok('trang chỉ còn một css, gói nền, gói màn và mã dự phòng', st == 200 and len(css) == 1 and len(js) == 3 and '<script src="/js/' not in trang, (css, js))
     t.ok('trang luôn hỏi lại máy chủ, giữ CSP', r.getheader('Cache-Control') == 'no-cache' and "default-src 'self'" in r.getheader('Content-Security-Policy'))
     goc = giao_dien._doc('index.html')
-    for p, mau in ((css[0], giao_dien._CSS), (js[0], giao_dien._JS)):
+    tep, noi = giao_dien._JS.findall(goc), {}
+    for g in js[:2]:  # màn ít dùng nằm ở gói tải sau: gói đầu chỉ có dòng khai báo trỏ tới gói đó
+        noi[g] = _lay(t, g)[1].decode()
+    sau = sorted(set(re.findall(r"'(/goi/\w+\.js)'\);", noi[js[1]])))
+    for g in sau:
+        noi[g] = _lay(t, g)[1].decode()
+    vt = {g: [(m.start(), m[1]) for m in re.finditer(r'^/\* (/(?:da/)?js/\S+\.js) \*/$', chu, re.M)] for g, chu in noi.items()}
+    t.ok('có gói tải sau, gói nào cũng tải được', sau and all(vt[g] for g in sau), sau)
+    t.ok('js: đủ tệp, không gói nào đảo thứ tự', {f for ds in vt.values() for _, f in ds} == set(tep) and all([f for _, f in ds] == sorted((f for _, f in ds), key=tep.index) for ds in vt.values()),
+         set(tep) ^ {f for ds in vt.values() for _, f in ds})
+    that = [f for g in sau for _, f in vt[g]]
+    t.ok('một tệp chỉ nằm ở một gói tải sau', len(that) == len(set(that)), that)
+    t.ok('gói tải sau cũng ở chế độ chặt', all(noi[g].startswith("'use strict';") for g in sau))
+    for p, mau in ((css[0], giao_dien._CSS), (sau[0], None), (js[0], None), (js[1], None)):
         st, d, r = _lay(t, p)
         t.ok(p[-4:] + ': giữ lâu ở trình duyệt', st == 200 and 'immutable' in r.getheader('Cache-Control'))
         st, nen, r = _lay(t, p, **{'Accept-Encoding': 'gzip'})
         t.ok(p[-4:] + ': bản nén giải ra y nguyên', r.getheader('Content-Encoding') == 'gzip' and gzip.decompress(nen) == d and len(nen) < len(d) / 2)
         t.ok(p[-4:] + ': 304 khi không đổi', _lay(t, p, **{'If-None-Match': r.getheader('ETag')})[0] == 304)
-        vt = [d.decode().find(f'/* {f} */') for f in mau.findall(goc)]
-        t.ok(p[-4:] + ': đủ tệp, đúng thứ tự', vt and -1 not in vt and vt == sorted(vt))
+        if mau:
+            cho = [d.decode().find(f'/* {f} */') for f in mau.findall(goc)]
+            t.ok(p[-4:] + ': đủ tệp, đúng thứ tự', cho and -1 not in cho and cho == sorted(cho))
     t.ok("gói js chạy ở chế độ chặt", d.startswith(b"'use strict';"))
     lap = [f for f in giao_dien._JS.findall(goc) if re.search(r'''(?:\+\s*['"`]|\})/img/[\w.-]''', giao_dien._doc(f))]  # gói tự thêm đường dẫn dự án, mã thêm nữa là thành hai lần
     t.ok('không tệp nào tự ghép đường dẫn dự án vào /img/<tệp>', not lap, lap)

@@ -17,7 +17,7 @@ import sys
 import threading
 import time
 
-from . import du_an, nen, so_loi, tai_khoan
+from . import du_an, nen, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 30  # ngày
@@ -417,6 +417,38 @@ def _toc(c, tu):
                 duong=sorted(({'ma': k[0], 'duong': k[1], **gon(v)} for k, v in dg.items()), key=lambda r: -r['tong']))
 
 
+def bo_nho(ten):
+    """Bộ nhớ đệm của từng nơi, tính từ lần mở máy gần nhất. Dự án đang tắt thì bỏ qua."""
+    ds = [dict(ma='trung-tam', ten=ten['trung-tam'], trung=0, tinh=0, muc=len(tep._kho), ham_trung=0, ham_tinh=0, ham_muc=0, **tep.so_lieu())]
+    for d in du_an.danh_sach():
+        if d['trang_thai'] == 'chay':
+            try:
+                ds.append(du_an.goi(d['ma'], 'GET', '/noi-bo/bo-nho', cho=3) | dict(ma=d['ma'], ten=d['ten']))
+            except Loi as e:
+                logging.warning('Đọc bộ nhớ đệm %s: %s', d['ma'], e.msg)
+    return ds
+
+
+@route('POST', '/tt/api/suc-khoe/cache', vai=('chu',))
+def lam_moi_cache(x):
+    """Bỏ mọi thứ nhớ tạm ở Trung tâm và các dự án đang chạy. Không đụng dữ liệu, không phải khởi động lại."""
+    tep._kho.clear()
+    xong, hong = 1, []
+    for d in du_an.danh_sach():
+        if d['trang_thai'] == 'chay':
+            try:
+                du_an.goi(d['ma'], 'POST', '/noi-bo/bo-nho', {})
+                xong += 1
+            except Loi as e:
+                hong.append(e.msg)
+    return {'xong': xong, 'hong': hong}
+
+
+@route('GET', '/tt/api/nhip', vai=())
+def nhip(x):
+    return {'ban': tep.ban()}
+
+
 @route('GET', '/tt/api/suc-khoe', vai=('chu',))
 def xem(x):
     ky = x.q.get('ky') or '1'
@@ -457,7 +489,7 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], thu=_thu(), kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM)
+                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], thu=_thu(), cache=bo_nho(ten), kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM)
     finally:
         c.close()
 

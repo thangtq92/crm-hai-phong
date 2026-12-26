@@ -16,7 +16,8 @@ from .api_nap_ads import KHOA_TEN_PAGE
 
 # Công thức ghi ngay trên Sheet: CP ads ÷ (DT/1,08 × 82%) và DT/1,01 × 82% × (42% − tỷ lệ ads)
 CHIA_TY_LE, CHIA_HOA_HONG, CON_LAI, MUC_LAI = 1.08, 1.01, 0.82, 0.42
-CAP = {'camp': 'Chiến dịch', 'nhom': 'Nhóm quảng cáo', 'ma': 'Mã hàng', 'page': 'Page', 'tk': 'Tài khoản', 'ngay': 'Ngày'}
+CAP = {'camp': 'Chiến dịch', 'nhom': 'Nhóm quảng cáo', 'ma': 'Mã hàng', 'page': 'Page', 'tk': 'Tài khoản', 'ngay': 'Ngày', 'qc': 'Quảng cáo'}
+VAO = ('tk', 'page', 'ma', 'camp', 'nhom')  # bấm vào một dòng để xem bên trong: các nấc đã đi qua
 TUOI = {'1': (0, 1), '1-3': (0, 3), '2-3': (2, 3), '4-7': (4, 7), '8': (8, 10**6)}
 LOAI_CAMP = ('CBO', 'ABO', 'Postwin')
 MUC_CHI = {'d150': (1, 149_999), '150': (150_000, 10**12), '500': (500_000, 10**12), '1000': (1_000_000, 10**12)}  # chi của một camp trong khoảng đang xem
@@ -30,17 +31,20 @@ KHOA_SAO, SAO = 'ms_phan_tich_sao', ('camp', 'ma', 'page', 'tk')  # dòng gắn 
 KHOA_CD, NGUONG = 'ms_phan_tich_nguong', dict(tot=6, toi_thieu=4, chi=150_000)
 SO = ('chi', 'hien_thi', 'click', 'tin_nhan', 'don_fb', 'dt_fb', 'don', 'dt', 'mon')
 
+CON = {'camp', 'nhom', 'qc'}  # nấc nằm trong một chiến dịch
+
 
 class Nguon:
     """Nơi lấy số của một báo cáo. ads, don, ngan: bảng hoặc câu chọn có cùng tên cột; cu: điều kiện khách đã mua trước đó; co_id: ngày đơn bắt đầu ghi đủ ID quảng cáo."""
-    def __init__(self, ads, don, ngan, cu, co_id, ten_page, thieu_fb=lambda db, tu, den: False):
+    def __init__(self, ads, don, ngan, cu, co_id, ten_page, thieu_fb=lambda db, tu, den: False, co_qc=False):
         self.ads, self.don, self.ngan, self.cu, self.co_id, self.ten_page = ads, don, ngan, cu, co_id, ten_page
+        self.co_qc = co_qc  # bảng ads có số riêng từng quảng cáo (qc_id)
         self.thieu_fb = thieu_fb  # khoảng này có ngày chưa lấy được số đơn Facebook báo: không so được, đừng báo lệch
 
 
 SHEET = Nguon('ads_ngay', 'ds_dong', 'ngan_sach_ads', """d.sdt<>'' AND (EXISTS(SELECT 1 FROM ds_dong t WHERE t.sdt=d.sdt AND t.chot=1 AND t.ngay<d.ngay)
               OR EXISTS(SELECT 1 FROM customers c WHERE c.phone=d.sdt AND c.mua_dau<>'' AND substr(c.mua_dau,1,10)<d.ngay))""", lambda db: ads.NGAY_CO_ID, lambda db: _ten_pos(db))
-THAT = Nguon(ads_that.ADS, ads_that.DON, ads_that.NGAN, ads_that.CU, ads_that.co_id, ads_that.ten_page, ads_that.thieu_fb)  # đơn POS Cake và Facebook
+THAT = Nguon(ads_that.ADS, ads_that.DON, ads_that.NGAN, ads_that.CU, ads_that.co_id, ads_that.ten_page, ads_that.thieu_fb, True)  # đơn POS Cake và Facebook
 
 
 def ty_le_ads(chi, dt):
@@ -256,7 +260,7 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=SHEET, moc_id=ads.NGAY_CO_ID):
     return muc
 
 
-def _ngan(db, den, dk, hop_camp, khoa, caps, g=SHEET, moc_id=ads.NGAY_CO_ID):
+def _ngan(db, den, dk, hop_camp, khoa, caps, g=SHEET, moc_id=ads.NGAY_CO_ID, qc=''):
     """{cấp: {khóa dòng: {số ngày: chi, dt, don, roas, chi_truoc, dt_truoc}}} của 3, 5, 7 ngày tới ngày den. *_truoc: đúng từng ấy ngày liền trước.
     ss: ROAS 5, 7 ngày so với ROAS 3 ngày, như cột "ROAS 7 ngày" của Sheet. Khoảng chạm vào trước moc_id thì đơn thiếu ID, không so."""
     moi = lambda: {n: dict(chi=0, dt=0, don=0, chi_truoc=0, dt_truoc=0) for n in NGAN}  # noqa: E731
@@ -276,10 +280,10 @@ def _ngan(db, den, dk, hop_camp, khoa, caps, g=SHEET, moc_id=ads.NGAY_CO_ID):
                     o[n]['chi_truoc'] += chi
                     o[n]['dt_truoc'] += dt
 
-    for r in db.execute(f'SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page', (tu, den)):
+    for r in db.execute(f'SELECT ngay,camp,tk,nhom_qc,ma,page{qc},SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page{qc}', (tu, den)):
         if dk(r) and hop_camp((r['camp'], r['tk'])):
             cong(r, r['chi'] or 0, 0, 0)
-    for r in db.execute(f"SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(doanh_thu) dt,COUNT(*) don FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page", (tu, den)):
+    for r in db.execute(f"SELECT ngay,camp,tk,nhom_qc,ma,page{qc},SUM(doanh_thu) dt,COUNT(*) don FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page{qc}", (tu, den)):
         if dk(r) and hop_camp((r['camp'], r['tk'])):
             cong(r, 0, r['dt'], r['don'])
     for nhom in ra.values():
@@ -303,9 +307,10 @@ def _luy_so(t):
                 hoa_hong=hoa_hong(t['chi'], t['dt']) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
 
 
-def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
-    """chi_don: chỉ trả danh sách đơn đứng sau các con số, cùng bộ lọc nên cộng lại luôn khớp với ô trên màn."""
-    if cap not in CAP:
+def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False, ben_trong=None):
+    """ben_trong: {nấc: tên}, chỉ trả bảng của những dòng nằm trong đó, cùng cách tính nên cộng lại đúng bằng dòng vừa bấm.
+    chi_don: chỉ trả danh sách đơn đứng sau các con số, cùng bộ lọc nên cộng lại luôn khớp với ô trên màn."""
+    if cap not in CAP or (cap == 'qc' and not g.co_qc):
         raise Loi('Cấp xem không đúng')
     n, ds_sao, goi, moc_id = nguong(db), sao(db), ten_goi(db, g), g.co_id(db)
     loc = dict.fromkeys((*NHIEU, 'tt', 'tuoi', 'loai', 'kq', 'chi', 'tim'), '') | loc
@@ -327,20 +332,24 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
 
     tim = bo_tim(loc.get('tim'))
 
-    def dk(r):
+    def dk0(r):
         return all(not chon[k] or (r[k] or 'Chưa rõ') in chon[k] for k in ('ma', 'tk', 'page')) and (
             not tim or tim((r['camp'] or '', r['nhom_qc'] or '', r['ma'] or '', ' '.join((r['page'] or '', goi['page'].get(r['page'], ''))), r['tk'] or '', goi['tk'].get(r['tk'], ''))))
+
+    vao = [('nhom_qc' if k == 'nhom' else k, v) for k, v in (ben_trong or {}).items()]
+    dk = (lambda r: all((r[k] or 'Chưa rõ') == v for k, v in vao) and dk0(r)) if vao else dk0
+    qc, caps = (',qc_id', list(CAP)) if cap == 'qc' else ('', [c for c in CAP if c != 'qc'])
 
     theo_camp = any(loc[x] for x in ('tk', 'tt', 'tuoi', 'loai', 'nguoi', 'uu', 'kq', 'chi'))  # đơn không gắn camp thì không biết thuộc camp nào
     if loc['kq'] or loc['chi']:  # lọc theo kết quả của cả camp trong khoảng đang xem, tính sau các điều kiện khác
         gom, hop0 = defaultdict(lambda: dict(chi=0, tin_nhan=0, don=0, dt=0)), hop_camp
         for r in db.execute(f'SELECT camp,tk,nhom_qc,ma,page,SUM(chi) chi,SUM(tin_nhan) tin_nhan FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,nhom_qc,ma,page', (tu, den)):
-            if dk(r) and hop0((r['camp'], r['tk'])):
+            if dk0(r) and hop0((r['camp'], r['tk'])):
                 o = gom[(r['camp'], r['tk'])]
                 o['chi'] += r['chi'] or 0
                 o['tin_nhan'] += r['tin_nhan'] or 0
         for r in db.execute(f"SELECT camp,tk,nhom_qc,ma,page,COUNT(*) don,SUM(doanh_thu) dt FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,nhom_qc,ma,page", (tu, den)):
-            if dk(r) and hop0((r['camp'], r['tk'])):
+            if dk0(r) and hop0((r['camp'], r['tk'])):
                 o = gom[(r['camp'], r['tk'])]
                 o['don'] += r['don']
                 o['dt'] += r['dt']
@@ -349,24 +358,25 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
         hop_camp = dat.__contains__
 
     co = {k: set() for k in NHIEU}
-    nhom = {c: defaultdict(lambda: dict.fromkeys(SO, 0)) for c in CAP}
+    nhom = {c: defaultdict(lambda: dict.fromkeys(SO, 0)) for c in caps}
     phu = defaultdict(lambda: dict(ma=defaultdict(int), page=defaultdict(int)))
     tong = dict.fromkeys(SO, 0)
 
     def khoa(r):
-        return dict(camp=(r['camp'], r['tk']), nhom=(r['nhom_qc'] or 'Chưa rõ', r['camp'], r['tk']), ma=r['ma'] or 'Chưa rõ', page=r['page'] or 'Chưa rõ', tk=r['tk'] or 'Chưa rõ', ngay=r['ngay'])
+        return dict(camp=(r['camp'], r['tk']), nhom=(r['nhom_qc'] or 'Chưa rõ', r['camp'], r['tk']), ma=r['ma'] or 'Chưa rõ', page=r['page'] or 'Chưa rõ', tk=r['tk'] or 'Chưa rõ', ngay=r['ngay'],
+                    **({'qc': (r['qc_id'] or 'Chưa rõ', r['nhom_qc'] or 'Chưa rõ', r['camp'], r['tk'])} if qc else {}))
 
     def cong(r, so):
         k = khoa(r)
-        for o in (tong, *(nhom[c][k[c]] for c in CAP)):
+        for o in (tong, *(nhom[c][k[c]] for c in caps)):
             for x, v in so.items():
                 o[x] += v
-        for c in ('camp', 'nhom'):
+        for c in CON & set(caps):
             for x in ('ma', 'page'):
                 phu[(c, k[c])][x][k[x]] += so.get('chi', 0)
 
-    for r in db.execute(f"""SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(chi) chi,SUM(hien_thi) hien_thi,SUM(click) click,SUM(tin_nhan) tin_nhan,SUM(don_fb) don_fb,SUM(dt_fb) dt_fb
-                           FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page""", (tu, den)):
+    for r in db.execute(f"""SELECT ngay,camp,tk,nhom_qc,ma,page{qc},SUM(chi) chi,SUM(hien_thi) hien_thi,SUM(click) click,SUM(tin_nhan) tin_nhan,SUM(don_fb) don_fb,SUM(dt_fb) dt_fb
+                           FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page{qc}""", (tu, den)):
         for x in ('ma', 'tk', 'page'):
             co[x].add(r[x] or 'Chưa rõ')
         co['nguoi'].add(nguoi(r['camp']))
@@ -416,26 +426,30 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
             dt_chon['uu'][uu((r['camp'], r['tk']))] += r['dt'] or 0
     xep_chon = lambda k, ds: sorted(ds, key=lambda t: (t == 'Chưa rõ', -dt_chon[k][t], t))  # noqa: E731
 
-    ngan = _ngan(db, den, dk, hop_camp, khoa, {cap, 'camp'} - {'ngay'}, g, moc_id)
+    ngan = _ngan(db, den, dk, hop_camp, khoa, {cap, 'camp'} - {'ngay'}, g, moc_id, qc)
     so_ngay = (date.fromisoformat(den) - date.fromisoformat(tu)).days + 1
     so_fb = tu >= moc_id and not g.thieu_fb(db, tu, den)  # đơn chưa ghi đủ ID, hoặc chưa có số Facebook: so thì camp nào cũng lệch
 
     def dong(c, k, o):
         d = dict(ten=k if isinstance(k, str) else k[0], **o, **chi_so(o), danh_gia=danh_gia(o, n))
-        if c in ('camp', 'nhom'):
+        if c in CON:
             ck, p = k[-2:], phu[(c, k)]
             t = tt.get(ck, {})
             nhieu = lambda x: max(p[x], key=p[x].get, default='')  # noqa: E731
-            d.update(camp=ck[0], tk=ck[1], ma=nhieu('ma'), page=nhieu('page'), bat=t.get('bat'), tuoi=t.get('tuoi'),
-                     ngan_sach=t.get('ngan_sach') if c == 'camp' else t.get('nhom', {}).get(k[0]))
+            d.update(camp=ck[0], tk=ck[1], ma=nhieu('ma'), page=nhieu('page'), bat=bool(t['bat'] and k[0] in t['ten']) if c == 'nhom' and t.get('bat') and t['ten'] - {''} else t.get('bat') if c != 'qc' else None, tuoi=t.get('tuoi'),
+                     ngan_sach=t.get('ngan_sach') if c == 'camp' else t.get('nhom', {}).get(k[0]) if c == 'nhom' else None)
+            if c == 'qc':
+                m = mau.get(k[0])
+                d.update(id=k[0], nhom=k[1], ten=(m['ten'] if m and m['ten'] else 'Phần chưa tách theo quảng cáo' if not k[0].isdigit() else f'Quảng cáo {k[0]}'), anh=m['anh'] if m else '')
         if c in ngan:
             d['ngan'] = ngan[c][k]
         if c in ('camp', 'nhom') and so_fb:
             d['canh'] = canh_tat(d, n, so_ngay)
-        c, ten = ('camp', d['camp']) if c == 'nhom' else (c, d['ten'])
+        c, ten = ('camp', d['camp']) if c in ('nhom', 'qc') else (c, d['ten'])
         d['sao'] = ten in ds_sao.get(c, ())
         return d
 
+    mau = {r['id']: r for r in db.execute("SELECT q.id,q.ten,COALESCE(m.anh,'') anh FROM fb_qc q LEFT JOIN fb_mau m ON m.qc_id=q.id")} if qc else {}
     xep = lambda c: [dong(c, k, o) for k, o in nhom[c].items()]  # noqa: E731
     ds = sorted(xep(cap), key=(lambda d: d['ten']) if cap == 'ngay' else (lambda d: (-d['chi'], -d['dt'], d['ten'])), reverse=cap == 'ngay')
     khop = lambda k: hop_camp(k) and any(dk(dict(ma=m, page=p, tk=k[1], camp=k[0], nhom_qc=' | '.join(sorted(tt[k]['ten'])))) for m, p in tt[k]['loai'])  # noqa: E731
@@ -443,6 +457,8 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
     co_dong, trong = {(d['camp'], d['tk']) if cap == 'camp' else d['ten'] for d in ds}, dict.fromkeys(SO, 0)
     them = [k for k in tt if k[0] in ds_sao['camp'] and khop(k)] if cap == 'camp' else [] if any(loc.values()) else ds_sao.get(cap, [])
     ds = sorted([*ds, *(dong(cap, k, trong) for k in them if k not in co_dong)], key=lambda d: not d['sao'])
+    if ben_trong:
+        return dict(tu=tu, den=den, cap=cap, ds=ds, so_fb=so_fb, nguong=n, ten_goi=goi)
     top, yeu = [], []
     for c in ('tk', 'page', 'ma', 'camp'):
         du = sorted((d for d in xep(c) if d['chi'] >= n['chi'] and d['ten'] != 'Chưa rõ'), key=lambda d: (-d['roas'], -d['chi']))
@@ -482,7 +498,20 @@ def phan_tich(x):
     nd, (tu, den) = ads.ngay_du(x.db), _khoang(x.q)
     if not nd:
         return {'co_du_lieu': False}
-    return {'co_du_lieu': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': _nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp')}
+    return {'co_du_lieu': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': _nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', ben_trong=_trong(x.q))}
+
+
+def _trong(q):
+    """Các nấc đã bấm qua, gửi lên dạng JSON: {"camp": tên, "tk": tên, "nhom": tên}."""
+    if not q.get('trong'):
+        return None
+    try:
+        d = json.loads(q['trong'])
+    except (ValueError, RecursionError):
+        d = None
+    if not isinstance(d, dict) or not d or any(k not in VAO or not isinstance(v, str) or not 0 < len(v) <= 300 for k, v in d.items()):
+        raise Loi('Không rõ dòng cần xem bên trong')
+    return d
 
 
 def _roas(v, ten):
@@ -501,7 +530,7 @@ def phan_tich_that(x):
     nd, (tu, den) = ads_that.ngay_du(x.db), _khoang(x.q)
     if not nd:
         return {'co_du_lieu': False}
-    return {'co_du_lieu': True, 'that': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': ads_that.nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', THAT)}
+    return {'co_du_lieu': True, 'that': True, 'anh_qc': anh_qc.cua_ma(x.db), 'ngay_du': nd, 'nap_luc': ads_that.nap_luc(x.db), **tinh(x.db, tu, den, _loc(x.q), chuoi(x.q.get('cap')) or 'camp', THAT, ben_trong=_trong(x.q))}
 
 
 def _ds_don(x, g):

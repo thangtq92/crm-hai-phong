@@ -260,12 +260,14 @@
   "api_nap_khach",
   "api_doi_hang"
  ],
+ "js_sau": {"ads": ["phan-tich.js", "dao-ads.js", "dieu-khien.js", "nhan-ban.js", "cay-qc.js", "len-camp.js"], "khach-cu": ["chia-khach.js", "khai-thac.js", "nap-khach.js", "nap-so-lieu.js"]},
  "js": [
   "chung-ms.js",
   "phan-tich.js",
   "dao-ads.js",
   "dieu-khien.js",
   "nhan-ban.js",
+    "cay-qc.js",
   "len-camp.js",
   "chia-khach.js",
   "khai-thac.js",
@@ -280,6 +282,7 @@
   "dao-ads.css",
   "len-camp.css",
   "nhan-ban.css",
+    "cay-qc.css",
   "khai-thac.css",
   "chia-khach.css",
   "hoan-hang.css",

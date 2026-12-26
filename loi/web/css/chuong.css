@@ -14,3 +14,5 @@
 .tb-rong { margin: 0; padding: 26px 16px; text-align: center; } .tb-rong p { margin: 4px 0 0; }
 @media (max-width: 860px) { .tb-bang { left: 8px; right: 8px; width: auto; } .tren .chuong { margin: 0; } .tb-lam .nut.be { min-height: 40px; } .tb-doc { width: 40px; height: 40px; } }
 @media print { .chuong { display: none; } }
+
+.tren .nut-tai-lai ~ .chuong { margin-left: 0; } /* nút Tải lại đã đẩy cả cụm sang phải */
