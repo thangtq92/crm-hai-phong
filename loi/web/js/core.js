@@ -661,8 +661,13 @@ const doiKy = (nay, truoc, { nguoc = false, diem = false } = {}) => {
   return html`<span class="doi ${(d > 0) !== nguoc ? 'tang' : 'giam'}" title="So với kỳ trước">${d > 0 ? '▲' : '▼'} ${fmt.so(Math.abs(d))}${diem ? ' điểm' : '%'}</span>`;
 };
 /* Ô số chính, đặt trong <div class="dai-so">. phu = chữ nhỏ ngắn; doi = doiKy(...); tia = BD.tia([...]); href = bấm vào đi đâu; giai = giải thích khi rê chuột */
-const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, href, chinh = false, giai = '' }) => {
-  const trong_ = html`<span class="ten">${i ? icon(i) : ''}${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
+/* Mỗi loại số một icon, một màu nền, giống nhau ở mọi màn: nhìn màu là biết đang đọc tiền, đơn, khách hay chỗ phải xử lý. Xét từ trên xuống */
+const LOAI_SO = [[/quá hạn|cần cứu|sự cố|chưa khớp|chưa ai|trống lịch|cần xử lý|lãng phí|vắng/, 'canh', 'do'], [/hoàn|hủy|từ chối/, 'lui', 'do'], [/quảng cáo|roas|tiền chi|chi phí mỗi|tin nhắn/, 'loa', 'tim'], [/tỷ lệ|đúng hẹn|điểm/, 'diem', 'tim'],
+  [/mua lại|chăm lại|khách cũ|quay lại|vòng đời|đúng kỳ/, 'hai_chieu', 'ngoc'], [/doanh|tiền|thu nhập|lương|hoa hồng|lĩnh|chi phí|trung bình mỗi/, 'tien', 'la'], [/đơn|chốt|giao/, 'xe', 'xanh'], [/liên hệ|gọi|phản hồi/, 'goi', 'ngoc'],
+  [/nhập|bán ra|bán được|kho|tồn|cuối kỳ|đầu kỳ|món|sản phẩm/, 'hop', 'vang'], [/khách|người|nhân viên|data/, 'khach', 'xanh'], [/ngày|giờ|phép|lễ|lần lấy|chờ/, 'lich', 'vang']];
+const loaiSo = ten => (LOAI_SO.find(([re]) => re.test(String(ten).toLowerCase())) || [0, 'bieudo', 'xanh']).slice(1);
+const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh = false, giai = '' }) => {
+  const [i0, m0] = loaiSo(ten), trong_ = html`<i class="o-icon ${mau || m0}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
   return href ? html`<a class="o-so ${chinh ? 'chinh' : ''}" href="${href}" title="${giai}">${trong_}</a>` : html`<div class="o-so ${chinh ? 'chinh' : ''}" title="${giai}">${trong_}</div>`;
 };
 
