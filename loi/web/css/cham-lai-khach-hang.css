@@ -1,4 +1,4 @@
-/* Chăm lại khách hàng (hoi-quy.js). Tiền tố lớp: hq- */
+/* Chăm lại khách hàng (cham-lai-khach-hang.js). Tiền tố lớp: hq- */
 .hq-than { transition: opacity .18s; } .hq-it { align-items: center; margin-bottom: 12px; } .hq-it .icon { margin: 0; }
 /* Bộ lọc: một hàng */
 .hq-loc { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .hq-loc select { width: auto; max-width: 230px; } .hq-loc div.hq-may:not(.tab) { display: flex; gap: 8px; min-width: 0; } .hq-loc .hq-dt { display: none; } .hq-loc .nut.phu { padding: 0 8px; } .hq-loc .nut.phu .icon { width: 15px; height: 15px; }
@@ -39,7 +39,7 @@
 dialog.keo.hq-cach { width: min(520px, 100vw); } .hq-cach h3 { margin: 22px 0 6px; } .hq-cach h3:first-child { margin-top: 0; } .hq-cach dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--vien); } .hq-cach dt { font-weight: 600; } .hq-cach :is(dd, p) { color: var(--chu-mo); }
 
 @media (max-width: 860px) {
-  .trang-hoi-quy .dau { display: grid; grid-template-columns: 1fr auto; } .hq-nut-cach { border: 0; background: none; color: var(--chinh); padding: 0 4px; } .hq-khoang { font-size: var(--chu-nho); }
+  .trang-cham-lai-khach-hang .dau { display: grid; grid-template-columns: 1fr auto; } .hq-nut-cach { border: 0; background: none; color: var(--chinh); padding: 0 4px; } .hq-khoang { font-size: var(--chu-nho); }
   .hq-loc { gap: 8px; margin-bottom: 12px; } .hq-loc .hq-may, .hq-loc div.hq-may:not(.tab) { display: none; } .hq-loc .hq-dt { display: flex; flex: 1; gap: 8px; min-width: 0; } .hq-dt select { flex: none; width: 122px; } .hq-dt .nut { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 12px; } .hq-dt .nut.dang-loc { border-color: var(--chinh); background: var(--chinh-nhat); color: var(--chinh); } .hq-loc .nut.phu { width: 44px; padding: 0; } .hq-loc .nut.phu span { display: none; }
   .hq-so > :first-child { grid-column: 1 / -1; } .hq-biet { padding: 14px 14px 6px; } .hq-biet ul { grid-template-columns: minmax(0, 1fr); }
   .hq-kieu > .tab { flex: 1 1 100%; } .hq-kieu > .tab button { flex: 1 0 auto; } .hq-kieu > p { margin: 0; }

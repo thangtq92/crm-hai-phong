@@ -350,7 +350,7 @@ def canh(kq, sosanh, ngay_qua, man):
             them('canh', ma, f'{ten}: {tong} việc quá hạn', f'Nhiều nhất: {qua[0][1]}, {qua[0][0]} việc', man(ma, 'viec'))
         k = d['khach'] or {}
         if (k.get('da_mua') or 0) >= MAU and (k.get('ngu') or 0) >= k['da_mua'] * .4:
-            them('tin', ma, f"{ten}: {_so(k['ngu'], 0)} khách lâu chưa mua lại", f"{_so(k['ngu'] * 100 / k['da_mua'], 0)}% khách đã mua, lần cuối cách đây hơn 90 ngày. Nên gọi chăm lại", man(ma, 'cham-lai', 'hoi-quy', 'khach'))
+            them('tin', ma, f"{ten}: {_so(k['ngu'], 0)} khách lâu chưa mua lại", f"{_so(k['ngu'] * 100 / k['da_mua'], 0)}% khách đã mua, lần cuối cách đây hơn 90 ngày. Nên gọi chăm lại", man(ma, 'cham-lai', 'cham-lai-khach-hang', 'khach'))
         t = thang.get(ma)
         if t and t['muc_tieu'] and t['du_bao'] is not None and ngay_qua >= 3:  # mới một, hai ngày đầu tháng thì dự báo còn lệch nhiều
             pt = t['du_bao'] * 100 / t['muc_tieu']

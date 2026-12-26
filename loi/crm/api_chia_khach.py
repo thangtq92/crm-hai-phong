@@ -110,7 +110,7 @@ def _dau(kh):
     return hashlib.sha1(repr([(r['id'], r['nv'], r['viec']) for r in kh]).encode()).hexdigest()
 
 
-@route('GET', '/api/chia_khach', quyen='khach_giao')
+@route('GET', '/api/chia_khach', quyen='khach_giao', nho_ca=True)
 def tong(x):
     db, nay = x.db, khach_cu.ngay_nay()
     dem, hang = {k: dict(so=0, tien=0, hang=Counter()) for k in [*TEN, 'cho']}, Counter()  # hang trong từng nhóm: màn tính tại chỗ số khách khi lọc hạng

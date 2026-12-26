@@ -5,7 +5,9 @@ bỏ đi thì khách cũ thành khách mới. Nhiều đơn cùng ngày là mộ
 Theo tuổi khách: chỉ tính người đã đủ N ngày kể từ lần đầu, người chưa đủ thì chưa biết chứ không phải là không quay lại."""
 import datetime as dt
 import math
+from bisect import bisect_right
 from collections import Counter
+from itertools import accumulate
 
 from . import hang
 from .api_bao_cao import _nguoi
@@ -102,7 +104,7 @@ def _vao(x):
     def tinh():
         ds = doc(x.db, ai)
         return ds, _xep_nhom(ds)
-    moi, ten = nho(x.db, 'hoi_quy', ai, tinh)  # đổi bộ lọc, mở danh sách khách thì khỏi đọc lại mọi đơn
+    moi, ten = nho(x.db, 'cham_lai_khach_hang', ai, tinh)  # đổi bộ lọc, mở danh sách khách thì khỏi đọc lại mọi đơn
     return _loc(moi, chieu, gt), moi, chieu, gt, ten
 
 
@@ -117,6 +119,17 @@ def _tien_trong(k, n):
         return 0
     han = k['lan'][0][0] + n
     return sum(t for d, _, t in k['lan'][1:] if d <= han)
+
+
+def _du_ngay(ds, nay):
+    """Hàm n -> (số khách đã đủ n ngày, tổng tiền lần đầu của họ). Xếp một lần rồi tra, khỏi đi lại cả danh sách ở mỗi mốc."""
+    t = sorted((k['lan'][0][0], k['lan'][0][2]) for k in ds)
+    ngay, cong = [d for d, _ in t], [0, *accumulate(v for _, v in t)]
+
+    def tra(n):
+        i = bisect_right(ngay, nay - n)
+        return i, cong[i]
+    return tra
 
 
 def khac_ro(a, na, b, nb, z=1.96):
@@ -227,11 +240,11 @@ def _dot(ds, thang, nay):
                 if m in vt:
                     o[vt[m]][1] += tien
                     o[vt[m]][2] += 1
-        tuoi = []
+        tuoi, du_ngay, co_lai = [], _du_ngay(g, nay), [k for k in g if k['cach'] is not None]
         for n in MOC:
-            du = [k for k in g if nay - k['lan'][0][0] >= n]
-            lai = [k for k in du if k['cach'] is not None and k['cach'] <= n]
-            tuoi.append([len(du), len(lai), sum(_tien_trong(k, n) for k in lai), sum(k['lan'][0][2] for k in du)])
+            so, tien_dau = du_ngay(n)
+            lai = [k for k in co_lai if k['cach'] <= n and nay - k['lan'][0][0] >= n]
+            tuoi.append([so, len(lai), sum(_tien_trong(k, n) for k in lai), tien_dau])
         kq.append(dict(thang=t, so=len(g), tien_dau=sum(k['lan'][0][2] for k in g), lai=sum(len(k['lan']) > 1 for k in g), dang=not i,
                        tien_lai=sum(l[2] for k in g for l in k['lan'][1:]), don_lai=sum(len(k['lan']) - 1 for k in g), o=o, tuoi=tuoi))
     return kq, tong
@@ -242,16 +255,18 @@ def _tb_tuoi(ds, nay):
     Nối từng chặng: mỗi chặng chỉ đo phần tăng thêm, trên những khách đã đi hết chặng đó. Chia thẳng ở từng mốc thì mỗi mốc là một nhóm khách khác nhau,
     đường cộng dồn có thể đi xuống dù không ai "thôi quay lại"."""
     kq, truoc, con, ty, moi = [], 0, 1.0, 0.0, 0.0
+    du_ngay, lai = _du_ngay(ds, nay), [k for k in ds if k['cach'] is not None]
     for n in MOC:
-        du = [k for k in ds if nay - k['lan'][0][0] >= n]
-        if len(du) < IT_MAU or kq and kq[-1] is None:
+        so, tien_dau = du_ngay(n)
+        if so < IT_MAU or kq and kq[-1] is None:
             kq.append(None)
             continue
-        a, b = (sum(_lai_trong(k, m) for k in du) if m else 0 for m in (truoc, n))
-        them = sum(_tien_trong(k, n) - (_tien_trong(k, truoc) if truoc else 0) for k in du)
-        con *= 1 - (b - a) / (len(du) - a) if len(du) > a else 1
-        ty += them / (sum(k['lan'][0][2] for k in du) or 1)
-        moi += them / len(du)
+        lai = [k for k in lai if nay - k['lan'][0][0] >= n]
+        a, b = (sum(_lai_trong(k, m) for k in lai) if m else 0 for m in (truoc, n))
+        them = sum(_tien_trong(k, n) - (_tien_trong(k, truoc) if truoc else 0) for k in lai)
+        con *= 1 - (b - a) / (so - a) if so > a else 1
+        ty += them / (tien_dau or 1)
+        moi += them / so
         kq.append([round(1 - con, 4), round(ty, 4), round(moi)])
         truoc = n
     return kq
@@ -320,8 +335,8 @@ def _nhan_dinh(kpi, sp, nhom, tb, ky, som):
     return kq[:4]
 
 
-@route('GET', '/api/hoi_quy', quyen='bc_khach_hang')
-def hoi_quy(x):
+@route('GET', '/api/cham_lai_khach_hang', quyen='bc_khach_hang', nho_ca=True)
+def cham_lai_khach_hang(x):
     st = doc_int(x.q.get('so_thang') or 12, 'Số tháng', 1, 24)
     if st not in SO_THANG:
         raise Loi('Chỉ xem được 6, 12 hoặc 24 tháng')
@@ -352,8 +367,8 @@ def hoi_quy(x):
             'thang': thang, 'dot': dot, 'tb_tuoi': _tb_tuoi(khung, nay), 'tong_thang': tong, 'sp': sp, 'sp_tiep': tiep, 'nhom': nhom, 'tb': tb, 'toi_ky': ky}
 
 
-@route('GET', '/api/hoi_quy/ds', quyen='bc_khach_hang')
-def ds_hoi_quy(x):
+@route('GET', '/api/cham_lai_khach_hang/ds', quyen='bc_khach_hang', nho_ca=True)
+def ds_cham_lai_khach_hang(x):
     """Khách đứng sau một ô. loai=o: dot, thang (trống = cả đợt, 'lai' = đã quay lại), dot trống = mọi đợt; loai=tuoi: dot, n; loai=toi_ky: khoa."""
     if not x.co('khach'):
         raise Loi('Bạn chưa có quyền xem danh sách khách', 403)
