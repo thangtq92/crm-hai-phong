@@ -10,6 +10,7 @@
 !/trung_tam/
 !/du_an/
 !/de-sau/
+!/huong-dan/
 !/ban-cat/
 /ban-cat/*
 !/ban-cat/chot.py
@@ -25,6 +26,7 @@
 # Không bao giờ vào kho, dù nằm trong chỗ đã mở
 __pycache__/
 lich-su/
+/huong-dan/ra/
 du-lieu*/
 *.db
 *.db-*
