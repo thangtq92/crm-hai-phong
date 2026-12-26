@@ -3,7 +3,7 @@ import datetime as dt
 import ipaddress
 import json
 
-from . import nen
+from . import nen, thong_bao
 from . import ns_nen as N
 from .nen import Loi, one, route, rows
 
@@ -122,6 +122,24 @@ def _can_vao(lich, don, luc):
     return f'{con[0][0] // 60:02d}:{con[0][0] % 60:02d}' if con else '', any(a - 60 <= p < b for a, b in con)
 
 
+def can_nhac(n, luc):
+    """'vao' nếu đã tới giờ làm mà chưa bấm Bắt đầu; ngày công 'YYYY-MM-DD' nếu quá giờ tan 15 phút mà chưa bấm Kết thúc; '' nếu không cần nhắc."""
+    d = luc.date().isoformat()
+    if _vi_sao_khong(n, d):
+        return ''
+    vao, ra = _gio_cham(n['id'], d)
+    lich, don = N.lich_ngay(N.ca_cua(n), d), _don_ngay(n['id'], d)
+    if vao:
+        het = _ra_tu(d, lich, vao, don)
+        return d if lich and not ra and dt.timedelta(minutes=15) <= luc - dt.datetime.fromisoformat(het) < dt.timedelta(hours=3) else ''
+    if not lich or N.db().execute('SELECT 1 FROM ngay_le WHERE ngay=?', (d,)).fetchone():
+        return ''
+    # Buổi đang diễn ra và đã bắt đầu; có đơn đi muộn được duyệt thì đợi tới giờ đã xin
+    dau = _can_vao(lich, don, luc)[0]
+    dau = max([dau, *(i['gio_vao'] for i in don if i['loai'] == 'muon' and i['gio_vao'])]) if dau else ''
+    return 'vao' if dau and 0 <= luc.hour * 60 + luc.minute - N.phut(dau) < 120 else ''
+
+
 def trang_thai(x, n, gon=False):
     luc, cd = N.gio(), N.cai_dat()
     hom, d = luc.date().isoformat(), ngay_ra(n['id'], luc)
@@ -236,6 +254,7 @@ def cham(x):
             if loai == 'ra':
                 d.execute("UPDATE tam_dung SET den=? WHERE nv_id=? AND ngay=? AND den=''", (luc.isoformat(), n['id'], ngay))
         k = N.tinh([n], ngay, ngay)[n['id']].get(ngay) or {'vao': vao[11:16], 'ra': luc.strftime('%H:%M'), 'muon': 0}
+    thong_bao.xong([x.user['id']], khoa=f'ca-{loai}:{ngay}')
     gio = k['vao'] if loai == 'vao' else k['ra']
     if loai == 'vao':
         bao = f'Đã bắt đầu làm việc lúc {gio}' + (f", trễ {k['muon']} phút" if k['muon'] else '') if moi else f'Bạn đã bắt đầu từ {gio}'

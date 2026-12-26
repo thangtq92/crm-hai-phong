@@ -3,6 +3,7 @@ Chỉ để nhận ra mã ở các màn quảng cáo, không ghi vào danh mục
 import logging
 import os
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from crm import api_anh, core
@@ -20,6 +21,48 @@ def _tai(url):
         return ''
     with fb._mo.open(urllib.request.Request(url, headers={'User-Agent': 'CRM'}), timeout=15) as r:
         return api_anh.ghi_anh(api_anh.thu_muc(), r.read(NANG + 1), '', 'fb', 5000, NANG)
+
+
+def nhieu(goi, ids, cot):
+    """Hỏi nhiều ID một lần. Một ID hỏng làm hỏng cả lần hỏi, nên khi đó hỏi từng ID."""
+    try:
+        return goi.get('/', ids=','.join(ids), fields=cot)
+    except fb.LoiFacebook as e:
+        if e.tam or e.khoa and e.loai == 'het_han' or len(ids) == 1:
+            raise
+    kq = {}
+    for i in ids:
+        try:
+            kq[i] = goi.get('/' + i, fields=cot)
+        except fb.LoiFacebook as e:
+            if e.tam:
+                raise
+    return kq
+
+
+def da_co(db, ids):
+    """{quảng cáo: ảnh} đã có trong kho. Hôm nay hỏi rồi mà không có ảnh thì cũng tính là đã có, để khỏi hỏi lại."""
+    return {r['qc_id']: r['anh'] for r in db.execute(f"SELECT * FROM fb_mau WHERE qc_id IN({','.join('?' * len(ids))})", ids)
+            if os.path.isfile(os.path.join(api_anh.thu_muc(), r['anh'] or '-')) or not r['anh'] and r['luc'][:10] == hom_nay()}
+
+
+def tai_mau(d, ids):
+    """Tải ảnh mẫu từ câu trả lời của Facebook về kho. Gọi khi không giữ khóa ghi."""
+    def lay1(i):
+        m = (d.get(i) or {}).get('creative') or {}
+        for k in ('thumbnail_url', 'image_url'):
+            try:
+                if m.get(k) and (a := _tai(str(m[k]))):
+                    return i, a
+            except (Loi, OSError, ValueError) as e:
+                logging.warning('Ảnh mẫu quảng cáo: một bài chưa tải được (%s)', type(e).__name__)
+        return i, ''
+    with ThreadPoolExecutor(6) as p:
+        return dict(p.map(lay1, [i for i in ids if isinstance(d.get(i), dict)]))
+
+
+def ghi_mau(db, moi):
+    db.executemany('INSERT OR REPLACE INTO fb_mau VALUES(?,?,?)', [(i, a, bay_gio()) for i, a in moi.items()])
 
 
 def lay(goi):

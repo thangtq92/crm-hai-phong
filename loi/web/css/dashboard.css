@@ -43,6 +43,5 @@
   .db-dt .bang-so summary { padding-block: 10px; } .db-dt .tab button { min-height: 40px; } .db-dt .khoi-dau small { margin-left: auto; } .db-giai { order: 2; } .db-dt .khoi-dau .tab { order: 3; }
 }
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
-@media (max-width: 860px) { .trang-dashboard .thanh-ky { flex-wrap: wrap; overflow: visible; gap: 8px 12px; margin-inline: 0; padding-inline: 0; } .trang-dashboard .thanh-ky > .tab { flex: 0 1 auto; max-width: 100%; overflow-x: auto; } }
 
 @media (max-width: 860px) { .db-so.it { grid-template-columns: 1fr 1fr; } .db-luoi.rieng > .khoi:not(.db-dt, .db-viec) { grid-column: 1 / -1; } }

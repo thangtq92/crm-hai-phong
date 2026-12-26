@@ -28,6 +28,7 @@ MAC_DINH = {
     'moc_cskh': {'0': 'Hướng dẫn dùng sản phẩm', '7': 'Hỏi trải nghiệm tuần đầu', '15': 'Đồng hành sử dụng', '30': 'Đánh giá, hỏi lượng còn',
                  '45': 'Duy trì, hỏi mua bổ sung', '90': 'Chăm sóc khách trung thành'},
     'cai_dat': {}, 'tat_man': [], 'quyen': [], 'vai_tro': {}, 'api': [], 'js': [], 'css': [],
+    'js_sau': {},  # {tên gói: [tệp trong js]}: chỉ tải khi mở màn của gói (giao_dien.py)
     'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối. Thêm "chat": {} để có màn Tin nhắn khách
 }
 KET_NOI = {'pancake', 'chat'}  # chat: hội thoại Pancake (crm/nguon/pk_chat.py), đi kèm pancake
@@ -99,6 +100,8 @@ def kiem(d, ten_thu_muc=None):
         loi.append('Tên việc trước mua và sau mua phải khác nhau')
     if any(not re.fullmatch(r'[a-z][a-z0-9_]*', str(m)) for m in d.get('api', [])) or any(not re.fullmatch(r'[\w-]+\.(js|css)', str(m)) for m in [*d.get('js', []), *d.get('css', [])]):
         loi.append('Tên tệp phần riêng không đúng')
+    if any(not isinstance(v, list) or any(t not in d.get('js', []) for t in v) for v in d.get('js_sau', {}).values()):
+        loi.append('Gói tải sau chỉ gồm tệp đã khai trong js')
     if any(k not in KET_NOI or not isinstance(v, dict) or not re.fullmatch(r'\d{0,20}', str(v.get('shop', ''))) or any(not isinstance(v.get(c, False), bool) for c in ('giu_don_cu', 'day')) for k, v in d.get('ket_noi', {}).items()):
         loi.append('Mục kết nối nơi bán chưa đúng')
     return loi
@@ -122,7 +125,7 @@ for _k in ('moc_follow', 'moc_cskh'):
 MA, TEN = D['ma'], D['ten']
 TRUONG = D['truong']
 O = {t['khoa']: t for t in TRUONG}
-RIENG = ('api', 'js', 'css')
+RIENG = ('api', 'js', 'css', 'js_sau')
 
 
 def cho_giao_dien():

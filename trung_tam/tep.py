@@ -10,12 +10,12 @@ from .nen import LOI
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png',
         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml'}
-CHUNG = {'/tt/js/bao-loi.js': 'js/bao-loi.js', '/tt/js/core.js': 'js/core.js', '/tt/js/bieu-do.js': 'js/bieu-do.js', '/tt/css/chung.css': 'css/chung.css', '/tt/js/cham-nhanh.js': 'js/cham-nhanh.js', '/tt/css/cham-nhanh.css': 'css/cham-nhanh.css', '/tt/js/phong-to.js': 'js/phong-to.js', '/tt/css/phong-to.css': 'css/phong-to.css', '/tt/js/cot.js': 'js/cot.js', '/tt/css/cot.css': 'css/cot.css',
+CHUNG = {'/tt/js/bao-loi.js': 'js/bao-loi.js', '/tt/js/core.js': 'js/core.js', '/tt/js/bieu-do.js': 'js/bieu-do.js', '/tt/css/chung.css': 'css/chung.css', '/tt/js/cham-nhanh.js': 'js/cham-nhanh.js', '/tt/js/chuong.js': 'js/chuong.js', '/tt/css/chuong.css': 'css/chuong.css', '/tt/css/cham-nhanh.css': 'css/cham-nhanh.css', '/tt/js/phong-to.js': 'js/phong-to.js', '/tt/css/phong-to.css': 'css/phong-to.css', '/tt/js/theo-doi.js': 'js/theo-doi.js', '/tt/js/cot.js': 'js/cot.js', '/tt/css/cot.css': 'css/cot.css',
          **{f'/tt/js/{t}.js': f'js/{t}.js' for t in ('ban-do', 'ban-do-3d', 'ban-do-canh', 'ban-do-dia', 'anh-dong')}, '/tt/css/ban-do.css': 'css/ban-do.css',  # chỉ ban-do.js nằm trong trang, phần còn lại tải khi mở màn
          **{f'/tt/img/{t}.png': f'img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512')},
          '/tt/img/ban-do-dat.jpg': 'img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png': 'img/ban-do-cao.png', '/favicon.ico': 'img/icon-192.png'}
-CSS = ('chung.css', 'trung-tam.css', 'du-an.css', 'so-loi.css', 'suc-khoe.css', 'cham-nhanh.css', 'phong-to.css', 'cot.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css')
-JS = ('bao-loi.js', 'core.js', 'bieu-do.js', 'phong-to.js', 'cot.js', 'tong-quan.js', 'ban-do.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'suc-khoe.js', 'du-an.js', 'ns-chung.js', 'ns-ho-so.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'khoi-dong.js')
+CSS = ('chung.css', 'trung-tam.css', 'du-an.css', 'so-loi.css', 'suc-khoe.css', 'su-dung.css', 'cham-nhanh.css', 'chuong.css', 'thong-bao.css', 'phong-to.css', 'cot.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css')
+JS = ('bao-loi.js', 'core.js', 'bieu-do.js', 'phong-to.js', 'theo-doi.js', 'cot.js', 'tong-quan.js', 'ban-do.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'suc-khoe.js', 'du-an.js', 'ns-chung.js', 'ns-ho-so.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'chuong.js', 'thong-bao.js', 'cai-dat-ht.js', 'khoi-dong.js')
 _kho = {}
 
 
@@ -59,9 +59,18 @@ def trang():
 <title>CRM Hải Phong</title>
 <link rel="icon" href="/tt/img/icon-192.png"><link rel="apple-touch-icon" href="/tt/img/icon-180.png">
 {css}</head><body>
-<div id="app"></div>
+<div id="app"><main class="mo-dau" role="status" aria-label="Đang mở"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="220" height="59"><i></i></main></div>
 <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 {js}</body></html>""".encode()
+
+
+def ban():
+    return hashlib.sha256(trang()).hexdigest()[:8]
+
+
+def so_lieu():
+    ds = [f for k, d in (('css', CSS), ('js', JS)) for t in d if (f := lay(f'/tt/{k}/{t}'))]
+    return {'tep_dau': sum(len(f.nen or f.data) for f in ds), 'tep_sau': 0, 'tep_goc': sum(len(f.data) for f in ds)}
 
 
 def trang_bao(tieu, mo, nut, tu_lai=0):

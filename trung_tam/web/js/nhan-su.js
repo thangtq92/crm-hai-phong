@@ -141,7 +141,7 @@
   };
 
   App.page('nhan-su', {
-    ten: 'Tài khoản', icon: 'khach',
+    ten: 'Tài khoản', icon: 'khoa',
     async render(el, q) {
       D = await api.get('/tt/api/nhan-su');
       const tab = q.tab === 'cu' ? 'cu' : 'tk', soCu = D.du_an.reduce((a, p) => a + p.chua_noi, 0), lai = () => App.lamMoi();

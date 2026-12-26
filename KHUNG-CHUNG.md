@@ -20,3 +20,12 @@ Cột đã có: `customers.anh`, `users.anh`, `users.gioi` ('nam'/'nu'/''), `san
 **Không nháy**: khung vẽ màn (`App.veMan`) giữ màn cũ tới khi màn mới xong, màn đã xem thì hiện ngay số cũ rồi cập nhật ngầm. Vì vậy trong `render`: chờ dữ liệu xong mới vẽ, KHÔNG tự vẽ khung chờ rồi thay. Tải lại một khối trong màn: `await App.nap(khoi, () => api.get(...))`, không xóa trắng khối. render có thể chạy hai lần nên không đặt bộ hẹn giờ hay sự kiện toàn cục trong đó.
 
 **Chung**: chữ tiếng Việt, dễ hiểu, không ký tự emoji, không dấu gạch ngang dài. Máy tính bảng và điện thoại 320 tới 860: nút cao từ 40, không tràn ngang. Truy vấn phải có chỉ mục và phân trang ở máy chủ, không tải hết bảng về.
+
+## Thông báo và Cài đặt hệ thống
+
+- Gửi một thông báo từ bất cứ đâu trong Trung tâm: `thong_bao.bao(loai, [id tài khoản], tiêu đề, nội dung, đường mở, chữ trên nút, nơi)`, gọi sau khi đã ghi xong việc chính. Hàm không bao giờ ném lỗi. Việc đã làm xong thì gọi `thong_bao.xong(...)` để tin nhắc tự hết.
+- Thêm loại mới: một dòng ở `LOAI`, luật ai nhận ở `nhan_duoc()` (`trung_tam/thong_bao.py`). Chuông, Cách nhận, luật chung tự có.
+- Chuông dùng chung: `loi/web/js/chuong.js`, `css/chuong.css`. Dữ liệu nằm ở Trung tâm; Trung tâm hỏng thì dự án vẫn chạy, chỉ thiếu số trên chuông.
+- Cài đặt chung: `trung_tam/cai_dat_ht.py`, đọc bằng `cai_dat_ht.lay()`. Thêm mức chọn mới ở `MAC_DINH` và `CHON`.
+- Không ghi tên, số điện thoại khách và số tiền lương vào thông báo.
+- Kiểm: `python -X utf8 -B trung_tam/kiem/thong_bao_kiem.py`.

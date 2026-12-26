@@ -17,7 +17,7 @@ import sys
 import threading
 import time
 
-from . import du_an, nen, so_loi, tai_khoan
+from . import du_an, nen, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 30  # ngày
@@ -272,6 +272,37 @@ def _tuoi(luc):
     return (dt.datetime.now() - dt.datetime.fromisoformat(luc)).total_seconds() / 3600
 
 
+def _sao_cua(ma, r):
+    """(câu báo nếu tệp dữ liệu hay bản sao bị hỏng, số giờ từ bản sao mới nhất hoặc None)"""
+    sao = max((os.path.getmtime(f) for f in glob.glob(os.path.join(nen.DU_LIEU, ma, 'sao-luu', '*.db'))), default=0)
+    hong = 'Dữ liệu đang chạy bị hỏng' if r['chinh'] and r['chinh'] != 'ok' else 'Bản sao lưu mới nhất không mở được' if r['sao'] and r['sao'] != 'ok' else ''
+    return hong, (time.time() - sao) / 3600 if sao else None
+
+
+def nguy_cap():
+    """[(khóa, tiêu đề, chi tiết)] việc phải báo ngay cho Chủ hệ thống (thong_bao.py). Dự án mới chưa có bản sao nào thì chỉ hiện ở màn Sức khỏe."""
+    ds = du_an.danh_sach()
+    ten, kq = {'trung-tam': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}, []
+    tat = [d['ten'] for d in ds if d['bat'] and d['trang_thai'] != 'chay']
+    if tat:
+        kq.append(('tat', f"{', '.join(tat)} đang không chạy", 'Người trong dự án chưa vào được.'))
+    c = mo()
+    try:
+        may, dl = c.execute('SELECT dia,them FROM may ORDER BY luc DESC LIMIT 1').fetchone(), doc_kiem(c, 'du_lieu')[1]
+    finally:
+        c.close()
+    if may and may['dia'] and may['dia'] > 88:
+        con = f"{json.loads(may['them'])['dia_con']:g}".replace('.', ',')
+        kq.append(('dia', f"Ổ đĩa máy chủ đã dùng {may['dia']:.0f}%", f'Còn {con} GB. Đầy ổ là không lưu được đơn.'))
+    for ma, r in dl.items():
+        hong, gio = _sao_cua(ma, r)
+        if hong:
+            kq.append((f'hong-{ma}', f'{ten.get(ma, ma)}: {hong[0].lower()}{hong[1:]}', 'Dừng nhập liệu và gọi kỹ thuật ngay.'))
+        elif gio and gio > 30 and ma in ten:
+            kq.append((f'sao-{ma}', f'Sao lưu {ten[ma]} chưa chạy', f'Bản gần nhất từ {gio:.0f} giờ trước.'))
+    return kq
+
+
 def soi(x, c, toc, may):
     """Danh sách mục đã kiểm: (nhóm, mức, tên, chi tiết, nên làm, màn mở). mức: nguy, canh, tot."""
     kq = []
@@ -319,11 +350,10 @@ def soi(x, c, toc, may):
     cho_kiem = not luc
     for ma, r in dl.items():
         t = ten.get(ma, ma)
-        if r['chinh'] and r['chinh'] != 'ok' or r['sao'] and r['sao'] != 'ok':
-            them('du_lieu', 'nguy', f'Dữ liệu {t}', 'Dữ liệu đang chạy bị hỏng' if r['chinh'] != 'ok' else 'Bản sao lưu mới nhất không mở được', 'Dừng nhập liệu, gọi kỹ thuật chép lại bản sao lưu tốt gần nhất.')
+        hong, gio = _sao_cua(ma, r)
+        if hong:
+            them('du_lieu', 'nguy', f'Dữ liệu {t}', hong, 'Dừng nhập liệu, gọi kỹ thuật chép lại bản sao lưu tốt gần nhất.')
             continue
-        sao = max((os.path.getmtime(f) for f in glob.glob(os.path.join(nen.DU_LIEU, ma, 'sao-luu', '*.db'))), default=0)
-        gio = (time.time() - sao) / 3600 if sao else None
         them('du_lieu', 'nguy' if gio is None or gio > 50 else 'canh' if gio > 27 else 'tot', f'Sao lưu {t}', 'Chưa có bản nào' if gio is None else f'Bản mới nhất {gio:.0f} giờ trước, mở thử được' if gio >= 1 else 'Vừa sao lưu, mở thử được',
              'Kiểm ổ đĩa còn chỗ, rồi mở lại dự án để nó tự sao lưu.', 'du-an')
     if cho_kiem:
@@ -387,6 +417,38 @@ def _toc(c, tu):
                 duong=sorted(({'ma': k[0], 'duong': k[1], **gon(v)} for k, v in dg.items()), key=lambda r: -r['tong']))
 
 
+def bo_nho(ten):
+    """Bộ nhớ đệm của từng nơi, tính từ lần mở máy gần nhất. Dự án đang tắt thì bỏ qua."""
+    ds = [dict(ma='trung-tam', ten=ten['trung-tam'], trung=0, tinh=0, muc=len(tep._kho), ham_trung=0, ham_tinh=0, ham_muc=0, **tep.so_lieu())]
+    for d in du_an.danh_sach():
+        if d['trang_thai'] == 'chay':
+            try:
+                ds.append(du_an.goi(d['ma'], 'GET', '/noi-bo/bo-nho', cho=3) | dict(ma=d['ma'], ten=d['ten']))
+            except Loi as e:
+                logging.warning('Đọc bộ nhớ đệm %s: %s', d['ma'], e.msg)
+    return ds
+
+
+@route('POST', '/tt/api/suc-khoe/cache', vai=('chu',))
+def lam_moi_cache(x):
+    """Bỏ mọi thứ nhớ tạm ở Trung tâm và các dự án đang chạy. Không đụng dữ liệu, không phải khởi động lại."""
+    tep._kho.clear()
+    xong, hong = 1, []
+    for d in du_an.danh_sach():
+        if d['trang_thai'] == 'chay':
+            try:
+                du_an.goi(d['ma'], 'POST', '/noi-bo/bo-nho', {})
+                xong += 1
+            except Loi as e:
+                hong.append(e.msg)
+    return {'xong': xong, 'hong': hong}
+
+
+@route('GET', '/tt/api/nhip', vai=())
+def nhip(x):
+    return {'ban': tep.ban()}
+
+
 @route('GET', '/tt/api/suc-khoe', vai=('chu',))
 def xem(x):
     ky = x.q.get('ky') or '1'
@@ -427,7 +489,7 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], thu=_thu(), kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM)
+                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], thu=_thu(), cache=bo_nho(ten), kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM)
     finally:
         c.close()
 

@@ -107,6 +107,10 @@ def gop(sdt, ten, gia, **k): return don(sdt, hom_nay(), 0, vid='', ten=ten, ma='
 G = ['093300%04d' % i for i in range(4)]
 g1 = gop(G[0], 'BD283XAL+BD296XAL-15%+LKM', 1130500); r = db.execute('SELECT ma,mau_sac,size,so_luong,gia FROM don_dong WHERE order_id=? ORDER BY id', (g1[2],)).fetchall()
 ra['gop'] = [[tuple(x)[:4] for x in r], sum(x[3] * x[4] for x in r), tuple(db.execute('SELECT so_luong,total FROM orders WHERE id=?', (g1[2],)).fetchone()), db.execute("SELECT COUNT(*) FROM sp_ngoai WHERE ma='' AND ten LIKE 'BD283XAL+%'").fetchone()[0]]
+from crm import api_pos_doi_chieu as DC
+def dem_mon(so_crm):
+    p = DC._gon(g1[0], 'VND'); a = p['so_mon']; DC._dem_mon(db, {p['ma']: p}, {p['ma']: {'id': g1[2], 'so_luong': so_crm}}, {}); return [a, p['so_mon']]
+ra['dc_mon'] = [dem_mon(2), dem_mon(3)]
 g2 = gop(G[1], 'BD283XAL+BD777DOL-10%', 1000000); a = [db.execute('SELECT COUNT(*) FROM don_dong WHERE order_id=?', (g2[2],)).fetchone()[0], db.execute("SELECT COUNT(*) FROM sp_ngoai WHERE ma='' AND ten LIKE '%BD777%'").fetchone()[0]]
 pc.nap_sp(db, L3 + [bien('q3', 'BD777', 'Bộ BD777', 'DO', 'L', 500000)], 1); ra['gop_sau'] = [a, [r[0] for r in db.execute('SELECT ma FROM don_dong WHERE order_id=? ORDER BY id', (g2[2],))], db.execute("SELECT COUNT(*) FROM sp_ngoai WHERE ma='' AND ten LIKE '%BD777%'").fetchone()[0], db.execute('SELECT total FROM orders WHERE id=?', (g2[2],)).fetchone()[0]]
 g4 = gop(G[3], 'BD283XAL', 640000, items=[{'quantity': 1, 'variation_info': {'name': 'BD283XAL', 'retail_price': 640000}}]); ra['mot_ma'] = [tuple(r) for r in db.execute('SELECT ma,mau_sac,size,so_luong,gia FROM don_dong WHERE order_id=?', (g4[2],))]
@@ -154,6 +158,7 @@ def chinh():
     ok('mã tạm lấy tên, giá POS Cake; mã đã duyệt giá giữ giá, tên', k['tam'] == [['Bộ quần dài áo cộc BD283', 655000, 1], ['BD296', 613000, 1]], k['tam'])
     ok('sau đó POS đổi giá thì theo, người sửa giá chờ duyệt thì giữ', k['tam_sua'] == [['Bộ quần dài áo cộc BD283', 665000, 1], ['Bộ quần dài áo cộc BD283', 600000, 0]], k['tam_sua'])
     ok('món gõ gộp tách đúng món, đúng tiền', k['gop'] == [[['BD283', 'Xanh', 'L', 1], ['BD296', 'Xanh', 'L', 1]], 1130500, [2, 1160500], 0], k['gop'])
+    ok('Đối chiếu POS đếm món gõ gộp như CRM; lệch thật vẫn thấy', k['dc_mon'] == [[1, 2], [1, 2]], k['dc_mon'])
     ok('thiếu một mã thì chờ, có mã rồi thì tự tách, tổng đơn không đổi', k['gop_sau'] == [[0, 1], ['BD283', 'BD777'], 0, 1030000], k['gop_sau'])
     ok('gõ tay một mã vẫn đủ màu, size', k['mot_ma'] == [['BD283', 'Xanh', 'L', 1, 640000]], k['mot_ma'])
     ok('chữ thường không bị tách', k['khong_gop'] == 0, k['khong_gop'])

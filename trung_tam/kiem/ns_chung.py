@@ -12,6 +12,7 @@ import json
 import os
 import secrets
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -35,8 +36,9 @@ class Nguoi:
         r = c.getresponse()
         data = r.read()
         self.td = {k.lower(): v for k, v in r.getheaders()}
-        if 'set-cookie' in self.td:
-            self.ck = self.td['set-cookie'].split(';')[0]
+        moi = [v.split(';')[0] for k, v in r.getheaders() if k.lower() == 'set-cookie']
+        if moi:  # giữ đủ mọi cookie như trình duyệt
+            self.ck = '; '.join(f'{k}={v}' for k, v in {**dict(i.split('=', 1) for i in self.ck.split('; ') if i), **dict(i.split('=', 1) for i in moi)}.items())
         c.close()
         if self.td.get('content-encoding') == 'gzip':
             data = gzip.decompress(data)
@@ -54,7 +56,10 @@ class Nguoi:
 
 class May:
     def __init__(self, cong):
-        self.cong, self.sai, self.so = cong, [], 0
+        with socket.socket() as s:  # luôn lấy cổng trống: phiên khác chạy cùng bài kiểm cùng lúc thì không đăng nhập nhầm vào máy chủ của nhau
+            s.bind(('127.0.0.1', 0))
+            self.cong = s.getsockname()[1]
+        self.sai, self.so = [], 0
 
     def kt(self, ten, dung, them=''):
         self.so += 1

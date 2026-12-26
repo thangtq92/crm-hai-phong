@@ -39,7 +39,7 @@
 
   /* ---------- Màn ---------- */
   App.page('dong-bo', {
-    ten: 'Đồng bộ POS', icon: 'lap', nhom: 'Đội ngũ',
+    ten: 'Đồng bộ POS', icon: 'hai_chieu', nhom: 'Kết nối và cài đặt',
     get quyen() { return choPhep() ? ['cd_du_lieu'] : []; }, /* dự án không cho phép thì không ai thấy màn này */
     async render(el, q) {
       const S = { tt: TAB.some(t => t[0] === q.tt) ? q.tt : '', trang: +q.trang || 1, moi: soDong() }, chon = new Map();

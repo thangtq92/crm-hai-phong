@@ -195,7 +195,7 @@ with May(8722) as m:
     kt('chưa vào làm vẫn mở được màn', c.get(A + 'nay')[0] == 200 and c.get(A + 'thang')[0] == 200)
     sql("UPDATE nhan_vien SET ngay_vao='2025-01-01' WHERE id=?", m.nv['c'])
     from ns_chung import Nguoi
-    ngoai = Nguoi(8722)
+    ngoai = Nguoi(m.cong)
     kt('chưa đăng nhập', [ngoai.get(A + 'nay')[0], ngoai.get(A + 'thang')[0], ngoai.get(A + 'cai-dat')[0], ngoai.post(A + 'cham', {'loai': 'vao'})[0]] == [401] * 4)
 
     # ---------- Dữ liệu bậy ----------

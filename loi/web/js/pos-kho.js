@@ -9,7 +9,7 @@
   const duong = q => Object.fromEntries(Object.entries(q).filter(([, v]) => v));
 
   App.page('pos-kho', {
-    ten: 'Tồn kho', icon: 'kho', nhom: 'Khách và đơn', quyen: ['cd_gia', 'don'],
+    ten: 'Tồn kho', icon: 'kho', nhom: 'Đơn và kho', quyen: ['cd_gia', 'don'],
     async render(el, q) {
       const tab = TAB.some(t => t[0] === q.tab) ? q.tab : '';
       ve(el, html`<div class="dau"><div><h1>Tồn kho</h1><p data-luc>Số lấy từ POS Cake</p></div></div>
@@ -126,7 +126,7 @@
     let [k, tu, den] = ky.doc(q); if (soNgay(tu, den) >= NGAY_XNT) [k, tu, den] = ky.doc({});
     const S = { ky: k, tu, den, kho: q.kho || '', loai: q.loai === 'ban' ? 'ban' : 'that', xem: q.xem === 'het' ? 'het' : 'dong', q: q.q || '', trang: +q.trang || 1 }, mo = new Set();
     let d = null, luot = 0, moi = soDong();
-    ve(el, html`${thanhKy(k, tu, den)}<div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select>${chon('loai', LOAI, S.loai, { nhan: 'Tính theo' })}
+    ve(el, html`${thanhKy(k, tu, den, { ds: ['nay', 'qua', '3', '7', '14', '30', '90', 'tuan', 'tuan_truoc', 'thang', 'truoc'], toiDa: NGAY_XNT })}<div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select>${chon('loai', LOAI, S.loai, { nhan: 'Tính theo' })}
       <div class="tab" role="group" aria-label="Mẫu nào">${[['dong', 'Có biến động'], ['het', 'Tất cả']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String(v === S.xem)}">${t}</button>`)}</div></div><div data-than-xnt><div data-so></div><div data-lech></div><div data-bang></div></div>`);
     const than = $('[data-than-xnt]', el), bang = $('[data-bang]', el);
 
@@ -194,7 +194,7 @@
       }
       throw new Error('POS Cake trả lời chậm. CRM vẫn đang lấy, xem lại sau ít phút');
     };
-    ganKy(el, r => soNgay(r.tu, r.den) >= NGAY_XNT ? App.toast(`Báo cáo này xem tối đa ${NGAY_XNT} ngày một lần`, 'loi') : doi(r));
+    ganKy(el, doi);
     on(el, 'input', '[name=q]', tre(i => { if (S.q !== i.value.trim()) doi({ q: i.value.trim() }); }));
     on(el, 'change', '[name=kho]', s => doi({ kho: s.value }));
     on(el, 'change', '[name=loai]', s => doi({ loai: s.value }));

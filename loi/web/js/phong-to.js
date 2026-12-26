@@ -32,13 +32,13 @@
   const nut = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nut-lon'; b.dataset.phong = ''; b.title = 'Phóng to toàn màn hình'; b.setAttribute('aria-label', b.title); ve(b, to); return b; };
   const datNut = k => {
     if (k === lon?.el) return;
-    const th = $('thead th', k), cu = $$('[data-phong]', k).find(b => b.closest('.khoi') === k.closest('.khoi'));
+    const cot = $$('thead th', k), th = cot.find(x => !$('input', x)) || cot[0], cu = $$('[data-phong]', k).find(b => b.closest('.khoi') === k.closest('.khoi'));
     /* Điện thoại: bảng hiện thành thẻ dọc, hàng tiêu đề ẩn, nên nút nằm thành một dòng riêng phía trên các thẻ */
     const choTh = th && hien(th) ? 'th' : dienThoai() && k.matches('.the') ? 'hang' : 'goc';
     if (cu && (!cu.dataset.cho || cu.dataset.cho === choTh || !hien(k))) return; cu?.remove();
     const b = nut(), dau = $(':scope > :is(.khoi-dau, .pt-tieu), :scope > * > .pt-tieu', k), pt = k.matches('.khoi') ? null : $(':scope > .phan-trang', k);
     if (dau) dau.append(b);
-    else if (pt) pt.append(b);
+    else if (pt) { if (dienThoai()) { b.classList.add('hang'); ve(b, html`${to}Xem dạng bảng`); } pt.append(b); }
     else if (k.matches('.khoi')) { b.classList.add('goc'); k.prepend(b); }
     else { b.dataset.cho = choTh; if (choTh === 'th') th.append(b); else { b.classList.add(choTh); if (choTh === 'hang') ve(b, html`${to}Xem dạng bảng`); k.prepend(b); } }
   };
@@ -60,7 +60,7 @@
   };
   const go = k => { if (k.matches(':popover-open')) k.hidePopover(); k.removeAttribute('popover'); k.classList.remove('dang-phong'); $$('.lon-the', k).concat(k.matches('.lon-the') ? [k] : []).forEach(b => { b.classList.remove('lon-the'); b.classList.add('the'); }); };
   const veThanh = h => {
-    const ten = $('#trang h1')?.textContent.trim() || document.title, ngay = $('#trang .ky-chu')?.textContent.trim();
+    const ten = $('#trang h1')?.textContent.trim() || document.title, ngay = $('#trang .ky-gon')?.innerText.replace(/\s+/g, ' ').trim();
     ve(lon.thanh, html`<b>${h ? h.querySelector('h2')?.textContent || ten : ten}</b>${!h && ngay ? html`<span class="so">${ngay}</span>` : ''}<button type="button" class="nut" data-lon-thu aria-label="Thu nhỏ" title="Thu nhỏ (Esc)">${be}<span>Thu nhỏ</span></button>`);
   };
   const mo = async k => {

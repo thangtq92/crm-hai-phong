@@ -21,4 +21,3 @@ dialog.keo.cl-cach { width: min(520px, 100vw); } .cl-cach h3 { margin: 22px 0 6p
   .cl-cach dl > div { grid-template-columns: 1fr; gap: 0; }
 }
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
-@media (max-width: 860px) { .trang-cham-lai .thanh-ky { flex-wrap: wrap; overflow: visible; gap: 8px 12px; margin-inline: 0; padding-inline: 0; } .trang-cham-lai .thanh-ky > .tab { flex: 0 1 auto; max-width: 100%; overflow-x: auto; } }

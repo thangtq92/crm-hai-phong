@@ -52,4 +52,3 @@
   .cd-xoa.nut { flex: none; padding: 0 8px; }
 }
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
-@media (max-width: 860px) { .trang-cham-diem .thanh-ky { flex-wrap: wrap; overflow: visible; gap: 8px 12px; margin-inline: 0; padding-inline: 0; } .trang-cham-diem .thanh-ky > .tab { flex: 0 1 auto; max-width: 100%; overflow-x: auto; } }

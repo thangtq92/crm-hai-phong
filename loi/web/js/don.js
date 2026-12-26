@@ -265,13 +265,10 @@
       };
       const cat = moi => { const h = duong(); if (h !== (location.hash || '#don')) history[moi ? 'pushState' : 'replaceState'](null, '', h); };
       /* Hàng lọc chính: ngày, tìm, sale, nguồn, Thêm lọc. Điện thoại: ngày, nút Lọc, ô tìm; các ô chọn nằm trong tấm lọc */
-      const KY_GON = ['nay', '7', 'thang'], tenKy = k => k === 'het' ? 'Mọi ngày' : ky.DS.find(x => x[0] === k)[1];
       const chonMoi = (k, lop = '') => { const ds1 = (lm?.[k] || []).filter(x => x.so || x.ma === loc[k]); return ds1.length > 1 || loc[k] ? html`<select name="${k}" class="${lop} ${loc[k] ? 'dang-loc' : ''}" aria-label="${NHAN_MOI[k]}"><option value="">${LOC_MOI[k]}</option>${ds1.map(x => html`<option value="${x.ma}" ${String(x.ma) === loc[k] ? 'selected' : ''}>${x.ten} (${fmt.so(x.so)})</option>`)}</select>` : ''; };
       const veKy = () => {
-        const giu = $('.don-loc', el), o1 = document.activeElement, cu = giu.contains(o1) && o1.name ? `${o1.closest('.don-them') ? '.don-them ' : ''}[name="${o1.name}"]` : giu.contains(o1) && o1.closest('.don-ky') ? '.don-ky [aria-pressed=true]' : '';
-        const khac = !KY_GON.includes(loc.ky), chuNgay = loc.ky === 'het' ? '' : loc.ky === 'chon' ? `${ngayGon(loc.tu)} – ${ngayGon(loc.den)}` : '';
-        ve($('.don-ky', el), html`<div class="thanh-ky" data-k="${loc.ky}" data-tu="${loc.tu}" data-den="${loc.den}"><div class="tab" role="group" aria-label="Khoảng ngày" title="${loc.ky === 'het' ? '' : ky.chu(loc.tu, loc.den)}">${KY_GON.map(k => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === loc.ky)}">${tenKy(k)}</button>`)}<button type="button" data-dk-khac aria-haspopup="menu" aria-pressed="${String(khac)}">${khac ? chuNgay || tenKy(loc.ky) : 'Khác'}${icon('xuong')}</button></div>
-          <button type="button" class="nut ky-gon" data-dk-gon aria-haspopup="menu" aria-label="Khoảng ngày">${icon('lich')}<b>${chuNgay || tenKy(loc.ky)}</b>${icon('xuong')}</button></div>`);
+        const giu = $('.don-loc', el), o1 = document.activeElement, cu = giu.contains(o1) && o1.name ? `${o1.closest('.don-them') ? '.don-them ' : ''}[name="${o1.name}"]` : giu.contains(o1) && o1.closest('.don-ky') ? '.don-ky .ky-gon' : '';
+        ve($('.don-ky', el), thanhKy(loc.ky, loc.tu, loc.den, { het: true }));
         const oOwner = lop => coNV && !loc.khach ? html`<select name="owner" class="${lop} ${loc.owner ? 'dang-loc' : ''}" aria-label="Sale chốt"><option value="">Mọi sale</option>${App.meta.users.filter(u => u.active || u.id === loc.owner).map(u => html`<option value="${u.id}" ${u.id === loc.owner ? 'selected' : ''}>${App.tenRo?.(u) ?? u.name}</option>`)}</select>` : '';
         const oTheo = lop => lm ? html`<select name="ngay_theo" class="${lop}" aria-label="Tính ngày theo"><option value="">Ngày lên đơn</option><option value="di" ${loc.ngay_theo ? 'selected' : ''}>Ngày đi đơn</option></select>` : '';
         const cuaHang = (App.meta.cua_hang || []).length > 1 && !loc.khach ? html`<select name="cua_hang" class="${loc.cua_hang ? 'dang-loc' : ''}" aria-label="${coPos() ? 'Nơi lên đơn' : 'Cửa hàng'}"><option value="">${coPos() ? 'Mọi nơi lên đơn' : 'Mọi cửa hàng'}</option>${App.meta.cua_hang.map(c => html`<option ${c === loc.cua_hang ? 'selected' : ''}>${c}</option>`)}</select>` : '';
@@ -391,9 +388,6 @@
         doi(them, false);
       }));
       ganKy(el, r => { kyTruoc = null; doi(r); });
-      const moKy = (b, ds1) => App.menu(b, ds1.map(k => ({ ten: tenKy(k), icon: k === loc.ky ? 'xong' : k === 'chon' ? 'lich' : 'phai', lam: () => k === 'chon' ? hopKy(loc.tu, loc.den, (tu, den) => { kyTruoc = null; doi({ ky: 'chon', tu, den }); }) : doiKy(k) })));
-      on(el, 'click', '[data-dk-khac]', b => moKy(b, ['qua', '3', '5', 'truoc', 'quy', 'nam', 'het', 'chon']));
-      on(el, 'click', '[data-dk-gon]', b => moKy(b, ['nay', 'qua', '3', '5', '7', 'thang', 'truoc', 'quy', 'nam', 'het', 'chon']));
       const khung = $('.don-them', el), nutThem = $('[data-them-loc]', el);
       nutThem.popoverTargetElement = khung; /* bấm lại đúng nút thì đóng */
       khung.addEventListener('toggle', e => { const mo = e.newState === 'open'; nutThem.setAttribute('aria-expanded', String(mo)); if (!mo) return khung.removeAttribute('style'); if (dienThoai()) return; const r = nutThem.getBoundingClientRect(); khung.style.left = Math.max(8, r.right - khung.offsetWidth) + 'px'; khung.style.top = Math.min(r.bottom + 6, innerHeight - khung.offsetHeight - 8) + 'px'; });

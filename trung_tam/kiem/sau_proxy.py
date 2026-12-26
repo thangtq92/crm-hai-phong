@@ -22,7 +22,7 @@ def thu(proxy):
             c = http.client.HTTPConnection('127.0.0.1', port, timeout=20)
             c.request(m, d, json.dumps(b) if b is not None else None, {'X-CRM': '1', 'Content-Type': 'application/json', **{k.replace('_', '-'): v for k, v in h.items()}})
             r = c.getresponse(); t = json.loads(r.read()); c.close()
-            return r.status, t, r.getheader('Set-Cookie') or ''
+            return r.status, t, (r.headers.get_all('Set-Cookie') or [''])[-1]  # cookie phiên luôn đứng cuối, trước nó là cookie nhận ra máy
         try:
             for _ in range(150):
                 try: goi('GET', '/tt/api/toi'); break

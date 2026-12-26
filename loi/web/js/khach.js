@@ -188,16 +188,14 @@
             ${oRieng().map(t => { const k = 'o_' + t.khoa, v = S[k]; return o(t.ten, t.kieu === 'co' ? chon(k, [['1', 'Có'], ['0', 'Không']], v, { rong: 'Tất cả' }) : t.lua_chon ? chon(k, kem(hoSo.luaChon(t), v), v, { rong: 'Tất cả' }) : t.kieu === 'ngay' ? oNgay(k, v) : html`<input name="${k}" value="${v}" maxlength="100" autocomplete="off" ${t.kieu === 'so' ? 'type="number"' : ''}>`); })}
             ${het ? o('Người phụ trách', chon('owner', [['0', 'Chưa giao cho ai'], ...nv], S.owner, { rong: 'Mọi người' })) : ''}
             ${o('Nguồn', chon('source', kem(App.meta.nguon, S.source), S.source, { rong: 'Mọi nguồn' }))}
-            ${o('Ngày thêm khách', chon('ky', ky.DS, S.ky, { rong: 'Mọi ngày' }))}
-            <div class="khach-ngay" data-ngay ${S.ky === 'chon' ? '' : 'hidden'}>${o('Từ ngày', oNgay('tu', S.tu || homNay(), { min: '2020-01-01', max: homNay() }))}${o('Đến ngày', oNgay('den', S.den || homNay(), { min: '2020-01-01', max: homNay() }))}</div>
+            <div class="o"><span>Ngày thêm khách</span>${thanhKy(S.ky || 'het', ...(S.ky ? Object.values(khoang()) : ['', '']), { het: true })}</div>
             <div class="khach-xep-dd">${o('Xếp theo', chon('xep', XEP, S.xep))}</div></div>`,
           luu: async f => {
-            if (f.ky !== 'chon') f.tu = f.den = '';
-            else if (!ky.hopLe(f.tu, f.den)) throw new Error('Chọn từ ngày trước đến ngày, không quá hôm nay, tối đa 366 ngày');
+            const n = $('.thanh-ky', dlg).dataset; Object.assign(f, ky.q(n.k === 'het' ? '' : n.k, n.tu, n.den));
             doi({ ...f, nhom: f.status ? '' : S.nhom });
           },
         });
-        on(dlg, 'change', '[name=ky]', s => { $('[data-ngay]', dlg).hidden = s.value !== 'chon'; });
+        ganKy(dlg, r => datKy(dlg, r.ky, r.tu, r.den));
         dlg.thuDong = async () => dlg.dong(); // bộ lọc chưa áp dụng thì đóng luôn, không hỏi lại
         const huy = $('footer [data-dong]', dlg);
         delete huy.dataset.dong; huy.textContent = 'Xóa lọc'; huy.disabled = !dangLoc().length;

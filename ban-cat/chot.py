@@ -2,7 +2,7 @@
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
 import glob, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
-BC = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
+BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 ten = sys.argv[1]; assert ten.isalnum()
 nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
 B = os.path.join(BC, 'chot-' + ten); goi = B + '.tgz'
@@ -14,6 +14,9 @@ while True:
     except OSError:
         if time.time() - _bd > 1200: sys.exit('Chờ lượt kiểm quá 20 phút')
         time.sleep(1)
+# Lượt kiểm trước vừa xong còn giữ cả chục nghìn cổng mạng khoảng 2 phút (Windows có 16384). Chờ nhả bớt, không thì các bộ lõi dừng giữa chừng vì hết cổng
+_bd = time.time()
+while subprocess.run(['netstat', '-an', '-p', 'tcp'], capture_output=True, text=True, errors='replace').stdout.count('TIME_WAIT') > 3000 and time.time() - _bd < 240: time.sleep(3)
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
 for f in ('chay.py', 'kiem_he_thong.py'): shutil.copy2(os.path.join(nguon, f), B)
@@ -33,8 +36,10 @@ bo_kiem = [('lõi An Cung, POS', L, 'kiem_tra.py', POS, 0), ('lõi An Cung, còn
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
-bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))
+bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
+bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
+bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
     env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)
@@ -42,7 +47,7 @@ def mo(i):
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
     chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
-for dot in (range(4), range(4, len(bo_kiem))):
+for dot in (range(4), range(4, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
     luc = time.time()
     for i in dot: mo(i)
     while any(c[3] is None for c in chay) and time.time() - luc < 300:

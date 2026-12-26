@@ -14,4 +14,3 @@
   .bc-than .bd-tip { width: max-content; max-width: min(260px, 100%); white-space: normal; } .bc-than .bd-tip div b { white-space: nowrap; }
 }
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
-@media (max-width: 860px) { .trang-bao-cao .thanh-ky { flex-wrap: wrap; overflow: visible; gap: 8px 12px; margin-inline: 0; padding-inline: 0; } .trang-bao-cao .thanh-ky > .tab { flex: 0 1 auto; max-width: 100%; overflow-x: auto; } }

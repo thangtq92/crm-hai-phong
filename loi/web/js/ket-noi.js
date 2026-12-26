@@ -10,7 +10,7 @@
   let cho = 0; /* hẹn giờ xem lại khi đang lấy đơn */
 
   App.page('ket-noi', {
-    ten: 'Kết nối', icon: 'tai', nhom: 'Đội ngũ', quyen: ['cd_du_lieu'],
+    ten: 'Kết nối', icon: 'tai', nhom: 'Kết nối và cài đặt', quyen: ['cd_du_lieu'],
     async render(el, q) {
       clearTimeout(cho);
       const d = await api.get(G);

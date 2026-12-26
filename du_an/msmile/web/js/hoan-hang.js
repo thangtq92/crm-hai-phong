@@ -70,7 +70,7 @@
 
   if (App.pages['pos-hoan']) App.pages['pos-hoan'].ten = 'Hoàn theo POS Cake'; /* khỏi lẫn với màn Hoàn hàng theo vận đơn */
   App.page('hoan-hang', {
-    thanhKhach: true, ten: 'Hoàn hàng', icon: 'hoan', nhom: 'Khách và đơn', quyen: ['ms_hoan'],
+    thanhKhach: true, ten: 'Hoàn hàng', icon: 'hoan', nhom: 'Đơn và kho', quyen: ['ms_hoan'],
     async render(el, q) {
       const coTyLe = App.co('ms_hoan_ty_le'), tyLe = coTyLe && q.the === 'ty-le', st = {};
       const dau = html`<div class="dau"><h1>Hoàn hàng</h1>${App.co('ms_nap') ? html`<button type="button" class="nut" data-nap-vd>${icon('len')}Nạp vận đơn</button>` : ''}${coTyLe ? html`<div class="tab" role="group" aria-label="Phần xem"><button type="button" data-the="" aria-pressed="${String(!tyLe)}">Cần gọi ngay</button><button type="button" data-the="ty-le" aria-pressed="${String(tyLe)}">Tỷ lệ hoàn</button></div>` : ''}</div>`;
