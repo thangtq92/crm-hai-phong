@@ -18,10 +18,10 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, nen, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, nen, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
-GIU = 30  # ngày
+GIU = 90  # ngày
 MOC = (25, 50, 100, 200, 400, 800, 1500, 3000, 6000)  # ms, ranh giới các ô đếm; ô cuối là lâu hơn nữa
 CHAM, RAT_CHAM = 800, 2000  # ms: 95 trong 100 lượt phải nhanh hơn mốc này
 TOI_DA = 600  # số đường dẫn khác nhau giữ trong bộ nhớ giữa hai lần ghi
@@ -42,8 +42,11 @@ _truoc = None  # lần đọc CPU trước
 
 
 # ---------- Đo ----------
-def do(method, duong, code, ms, ip, co_nguoi):
+def do(method, duong, code, ms, ip, co_nguoi, byte=0):
     """Gọi sau mỗi yêu cầu. Chỉ cộng số, không đụng tệp. duong: đường dẫn sạch, None nếu lạ."""
+    if duong == '/healthz':
+        return  # máy tự mở thử mỗi phút, không phải người dùng
+    giam_sat.dem(code, byte)
     gio = time.strftime('%Y-%m-%dT%H')
     ma, _, sau = (duong or '')[1:].partition('/')
     cua_da = ma in du_an._khai
@@ -91,7 +94,7 @@ def mo():
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
-    c.executescript(SCHEMA)
+    c.executescript(SCHEMA + giam_sat.SCHEMA)
     return c
 
 
@@ -113,6 +116,7 @@ def ghi(c):
             c.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (*k, r[0], round(r[1], 1), round(r[2], 1), r[3], json.dumps(r[4])))
         for k, n in a.items():
             c.execute('INSERT INTO an_ninh VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET lan=lan+excluded.lan', (*k, n))
+        giam_sat.ghi(c)
         c.execute('COMMIT')
     except BaseException:
         c.execute('ROLLBACK')
@@ -175,7 +179,7 @@ def do_may():
     import shutil
     o = shutil.disk_usage(nen.DU_LIEU)
     return dict(cpu=cpu, ram=round(ram, 1), dia=round(100 - o.free * 100 / o.total, 1), trao=trao, them=dict(
-        ram_tong=round(tong), dia_con=round(o.free / 2**30, 1), dia_tong=round(o.total / 2**30, 1), nhan=os.cpu_count(),
+        ram_tong=round(tong), dia_con=round(o.free / 2**30, 1), dia_tong=round(o.total / 2**30, 1), inode=giam_sat.inode(), nhan=os.cpu_count(),
         rieng={m.ma: _rss(m.p.pid) for m in list(du_an._may.values()) if m.p and m.p.poll() is None} | {'trung-tam': _rss(os.getpid())}))
 
 
@@ -221,18 +225,12 @@ def kiem_https(ten):
     """Ngày hết hạn chứng chỉ, hỏi thẳng máy chủ web trên chính máy này."""
     try:
         with socket.create_connection(('127.0.0.1', 443), 5) as s, ssl.create_default_context().wrap_socket(s, server_hostname=ten) as t:
-            return {'het': dt.datetime.fromtimestamp(ssl.cert_time_to_seconds(t.getpeercert()['notAfter'])).date().isoformat()}
+            return {'ten': ten, 'het': dt.datetime.fromtimestamp(ssl.cert_time_to_seconds(t.getpeercert()['notAfter'])).date().isoformat()}
     except (OSError, ValueError, KeyError) as e:
-        return {'loi': str(e)[:120]}
+        return {'ten': ten, 'loi': str(e)[:120]}
 
 
-def luu_kiem(c, ten, kq):
-    c.execute('INSERT OR REPLACE INTO kiem VALUES(?,?,?)', (ten, bay_gio(), json.dumps(kq, ensure_ascii=False)))
-
-
-def doc_kiem(c, ten):
-    r = c.execute('SELECT luc,kq FROM kiem WHERE ten=?', (ten,)).fetchone()
-    return (r['luc'], json.loads(r['kq'])) if r else ('', {})
+luu_kiem, doc_kiem = giam_sat.luu, giam_sat.doc
 
 
 def _vong():
@@ -242,13 +240,22 @@ def _vong():
         try:
             c = c or mo()
             ghi(c)
-            if lan % 5 == 1:  # lần đầu chỉ lấy mốc CPU, một phút sau mới có số
-                m = do_may()
+            m = do_may()
+            if lan:  # lần đầu chỉ lấy mốc CPU, một phút sau mới có số
                 c.execute('INSERT OR REPLACE INTO may VALUES(?,?,?,?,?,?)', (bay_gio()[:16], m['cpu'], m['ram'], m['dia'], m['trao'], json.dumps(m['them'])))
+            try:
+                giam_sat.phut(c, m, lan)
+            except Exception:  # noqa: BLE001 - cảnh báo hỏng thì số đo vẫn phải ghi tiếp
+                logging.warning('Vòng giám sát bị lỗi', exc_info=True)
+            luc_h, h = doc_kiem(c, 'https')
+            if h.get('ten') and (not luc_h or luc_h < lui_ngay(.25)):
+                luu_kiem(c, 'https', kiem_https(h['ten']))
             luc = doc_kiem(c, 'du_lieu')[0]
             if lan and (not luc or luc < lui_ngay(1.5) or luc[:10] < nen.hom_nay() and 2 <= dt.datetime.now().hour < 6):
                 luu_kiem(c, 'du_lieu', kiem_du_lieu())
-                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('may', 'luc')):
+                luu_kiem(c, 'dung_luong', giam_sat.dung_luong())
+                giam_sat.don(c)
+                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
             lan += 1
             time.sleep(NHIP)
@@ -288,30 +295,6 @@ def _sao_cua(ma, r):
     return hong, (time.time() - sao) / 3600 if sao else None
 
 
-def nguy_cap():
-    """[(khóa, tiêu đề, chi tiết)] việc phải báo ngay cho Chủ hệ thống (thong_bao.py). Dự án mới chưa có bản sao nào thì chỉ hiện ở màn Sức khỏe."""
-    ds = du_an.danh_sach()
-    ten, kq = {'trung-tam': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}, []
-    tat = [d['ten'] for d in ds if d['bat'] and d['trang_thai'] != 'chay']
-    if tat:
-        kq.append(('tat', f"{', '.join(tat)} đang không chạy", 'Người trong dự án chưa vào được.'))
-    c = mo()
-    try:
-        may, dl = c.execute('SELECT dia,them FROM may ORDER BY luc DESC LIMIT 1').fetchone(), doc_kiem(c, 'du_lieu')[1]
-    finally:
-        c.close()
-    if may and may['dia'] and may['dia'] > 88:
-        con = f"{json.loads(may['them'])['dia_con']:g}".replace('.', ',')
-        kq.append(('dia', f"Ổ đĩa máy chủ đã dùng {may['dia']:.0f}%", f'Còn {con} GB. Đầy ổ là không lưu được đơn.'))
-    for ma, r in dl.items():
-        hong, gio = _sao_cua(ma, r)
-        if hong:
-            kq.append((f'hong-{ma}', f'{ten.get(ma, ma)}: {hong[0].lower()}{hong[1:]}', 'Dừng nhập liệu và gọi kỹ thuật ngay.'))
-        elif gio and gio > 30 and ma in ten:
-            kq.append((f'sao-{ma}', f'Sao lưu {ten[ma]} chưa chạy', f'Bản gần nhất từ {gio:.0f} giờ trước.'))
-    return kq
-
-
 def soi(x, c, toc, may):
     """Danh sách mục đã kiểm: (nhóm, mức, tên, chi tiết, nên làm, màn mở). mức: nguy, canh, tot."""
     kq = []
@@ -344,12 +327,17 @@ def soi(x, c, toc, may):
 
     # Máy chủ
     if may:
-        for k, t, canh, nguy, lam in (('cpu', 'CPU', 70, 90, 'Xem giờ cao điểm và chỗ chậm nhất. Thường xuyên cao thì nâng thêm nhân.'), ('ram', 'RAM', 80, 92, 'Thêm RAM cho máy chủ, hoặc tắt trang thử khi không dùng.'),
-                                      ('dia', 'Ổ đĩa', 75, 90, 'Dọn bản sao lưu cũ hoặc tăng ổ. Đầy ổ là không lưu được đơn.')):
-            v = [m[k] for m in may[-1 if k == 'dia' else -12:] if m[k] is not None]  # CPU, RAM lên xuống nên lấy một giờ gần nhất
+        for k, t, lam in (('cpu', 'CPU', 'Xem giờ cao điểm và chỗ chậm nhất. Thường xuyên cao thì nâng thêm nhân.'), ('ram', 'RAM', 'Thêm RAM cho máy chủ, hoặc tắt trang thử khi không dùng.'),
+                                      ('dia', 'Ổ đĩa', 'Dọn bản sao lưu cũ hoặc tăng ổ. Đầy ổ là không lưu được đơn.')):
+            v = [m[k] for m in may[-1 if k == 'dia' else -60:] if m[k] is not None]  # CPU, RAM lên xuống nên lấy một giờ gần nhất
             if v:
                 tb = sum(v) / len(v)
-                them('may_chu', 'nguy' if tb > nguy else 'canh' if tb > canh else 'tot', t, f'Đang dùng {tb:.0f}%' + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
+                them('may_chu', giam_sat.muc(k, tb), t, f'Đang dùng {tb:.0f}%' + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
+        n = may[-1]['them'].get('inode')
+        if n is not None:
+            them('may_chu', giam_sat.muc('inode', n), 'Số tệp trên ổ', f'Đã dùng {n:.0f}%', 'Dọn tệp tạm, bản sao lưu cũ.')
+    sai = giam_sat._ma_sai
+    them('bao_mat', 'nguy' if sai else 'tot', 'Mã phần mềm', f'{len(sai)} tệp bị sửa không qua cập nhật' if sai else 'Không tệp nào bị sửa ngoài lần cập nhật', 'Gọi kỹ thuật ngay, có thể máy chủ bị xâm nhập.')
     het = PYTHON_HET.get(sys.version_info[:2])
     thang = nen.hom_nay()[:7]
     them('may_chu', 'canh' if het and het <= thang else 'tot', 'Bản Python', f"{sys.version.split()[0]}" + (f', được vá lỗi tới {het[5:]}/{het[:4]}' if het else ''), 'Nâng Python lên bản mới hơn.')
@@ -363,7 +351,7 @@ def soi(x, c, toc, may):
         if hong:
             them('du_lieu', 'nguy', f'Dữ liệu {t}', hong, 'Dừng nhập liệu, gọi kỹ thuật chép lại bản sao lưu tốt gần nhất.')
             continue
-        them('du_lieu', 'nguy' if gio is None or gio > 50 else 'canh' if gio > 27 else 'tot', f'Sao lưu {t}', 'Chưa có bản nào' if gio is None else f'Bản mới nhất {gio:.0f} giờ trước, mở thử được' if gio >= 1 else 'Vừa sao lưu, mở thử được',
+        them('du_lieu', 'nguy' if gio is None else giam_sat.muc('sao', gio), f'Sao lưu {t}', 'Chưa có bản nào' if gio is None else f'Bản mới nhất {gio:.0f} giờ trước, mở thử được' if gio >= 1 else 'Vừa sao lưu, mở thử được',
              'Kiểm ổ đĩa còn chỗ, rồi mở lại dự án để nó tự sao lưu.', 'du-an')
     if cho_kiem:
         them('du_lieu', 'canh', 'Thử mở bản sao lưu', 'Chưa thử lần nào', 'Bấm Kiểm lại ngay.')
@@ -390,7 +378,7 @@ def soi(x, c, toc, may):
         luc_h, h = doc_kiem(c, 'https')
         if h.get('het'):
             con = (dt.date.fromisoformat(h['het']) - dt.date.today()).days
-            them('bao_mat', 'nguy' if con < 7 else 'canh' if con < 20 else 'tot', 'Chứng chỉ https', f'Còn {con} ngày', 'Máy chủ web phải tự gia hạn trước 30 ngày. Nhờ kỹ thuật xem dịch vụ web.')
+            them('bao_mat', giam_sat.muc('ssl', con), 'Chứng chỉ https', f'Còn {con} ngày', 'Máy chủ web phải tự gia hạn trước 30 ngày. Nhờ kỹ thuật xem dịch vụ web.')
         elif luc_h:
             them('bao_mat', 'canh', 'Chứng chỉ https', 'Chưa đọc được: ' + h.get('loi', ''), 'Mở trang bằng máy khác xem có báo lỗi không.')
     elif may_chu.HOST not in ('127.0.0.1', 'localhost'):
@@ -429,12 +417,16 @@ def _toc(c, tu):
 def bo_nho(ten):
     """Bộ nhớ đệm của từng nơi, tính từ lần mở máy gần nhất. Dự án đang tắt thì bỏ qua."""
     ds = [dict(ma='trung-tam', ten=ten['trung-tam'], trung=0, tinh=0, muc=len(tep._kho), ham_trung=0, ham_tinh=0, ham_muc=0, **tep.so_lieu())]
-    for d in du_an.danh_sach():
-        if d['trang_thai'] == 'chay':
-            try:
-                ds.append(du_an.goi(d['ma'], 'GET', '/noi-bo/bo-nho', cho=3) | dict(ma=d['ma'], ten=d['ten']))
-            except Loi as e:
-                logging.warning('Đọc bộ nhớ đệm %s: %s', d['ma'], e.msg)
+
+    def hoi(d):
+        try:
+            return du_an.goi(d['ma'], 'GET', '/noi-bo/bo-nho', cho=3) | dict(ma=d['ma'], ten=d['ten'])
+        except Loi as e:
+            logging.warning('Đọc bộ nhớ đệm %s: %s', d['ma'], e.msg)
+    chay_ = [d for d in du_an.danh_sach() if d['trang_thai'] == 'chay']
+    if chay_:
+        with ThreadPoolExecutor(min(8, len(chay_))) as p:  # hỏi mọi dự án cùng lúc
+            ds += [r for r in p.map(hoi, chay_) if r]
     return ds
 
 
@@ -458,7 +450,18 @@ def nhip(x):
     return {'ban': tep.ban()}
 
 
-@route('GET', '/tt/api/suc-khoe', vai=('chu',))
+def _rut_gon(d):
+    """Lãnh đạo chỉ xem tổng quan: bỏ địa chỉ mạng, tên chức năng, cấu hình, cách tấn công đã thử và mọi nút sửa."""
+    d |= dict(ban='', la=[], duong=[], cache=[], thu=None, kiem=[{**k, 'man': '', 'lam': ''} for k in d['kiem']])
+    if d['may']:
+        d['may']['them'] = {k: v for k, v in d['may']['them'].items() if k in ('dia_con', 'ram_tong', 'nhan')} | {'rieng': {}}
+    g = d['gs']
+    d['gs'] = dict(chay=g['chay'] and {k: v for k, v in g['chay'].items() if k != 'ds'} | {'ds': []}, luu=g['luu'], cb=[{k: r[k] for k in ('id', 'muc', 'tieu', 'mo', 'dong', 'nhan')} | {'ct': '', 'ghi': '', 'nhan_luc': ''} for r in g['cb']],
+                   nang=None, tieu_de=[], ma=None, nguong=[])
+    return d
+
+
+@route('GET', '/tt/api/suc-khoe', vai=('chu', 'lanh_dao'))
 def xem(x):
     ky = x.q.get('ky') or '1'
     if ky not in ('1', '7', '30'):
@@ -466,15 +469,15 @@ def xem(x):
     n, c = int(ky), mo()
     try:
         ghi(c)
+        if x.la('chu') and not doc_kiem(c, 'https')[1].get('ten'):
+            _https(c, x)
         tu = lui_ngay(n)
         toc = _toc(c, tu[:13])
-        may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc', (tu[:16],))]
+        may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc DESC LIMIT 60', (lui_ngay(1)[:16],))][::-1]  # một giờ gần nhất
         kt = soi(x, c, toc if n == 1 else _toc(c, lui_ngay(1)[:13]), may)
         # Điểm trên hình: theo giờ nếu xem một ngày, theo ngày nếu dài hơn
         dai = 13 if n == 1 else 10
-        nhom = {}
-        for m in may:
-            nhom.setdefault(m['luc'][:dai], []).append(m)
+        nhom = {r['k']: r for r in c.execute(f'SELECT substr(luc,1,{dai}) k,ROUND(AVG(cpu),1) cpu,ROUND(AVG(ram),1) ram,ROUND(AVG(dia),1) dia FROM may WHERE luc>=? GROUP BY 1', (tu[:16],))}
         moc, d = [], dt.datetime.now()
         for i in range(24 if n == 1 else n):
             moc.append((d - (dt.timedelta(hours=i) if n == 1 else dt.timedelta(days=i))).isoformat()[:dai])
@@ -489,21 +492,33 @@ def xem(x):
             theo = {k: dict(lan=v[0], p50=phan_vi(v[2], 50, v[1]), p95=phan_vi(v[2], 95, v[1])) for k, v in theo.items()}
 
         def tb(k, cot):
-            v = [m[cot] for m in nhom.get(k, ()) if m[cot] is not None]
-            return round(sum(v) / len(v), 1) if v else None
+            return nhom[k][cot] if k in nhom else None
         la = [dict(r) for r in c.execute('SELECT loai,ip,SUM(lan) lan,MAX(gio) cuoi FROM an_ninh WHERE gio>=? GROUP BY loai,ip ORDER BY lan DESC LIMIT 100', (tu[:13],))]
         quen = {r[0] for r in x.db.execute("SELECT DISTINCT substr(chi_tiet,9) FROM nhat_ky WHERE viec='Đăng nhập' AND luc>=?", (lui_ngay(30),))}
         ten = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
-        return dict(luc=bay_gio(), ky=ky, ban=so_loi.BAN, kiem=kt, moc=moc, gio=n == 1, tu_dau=(c.execute('SELECT MIN(luc) FROM may').fetchone()[0] or ''),
+        gs, luu = giam_sat.xem(c, tu), {}
+        for k, v in gs['luu'].items():
+            luu[k[:dai]] = _cong_o(luu.get(k[:dai], [0] * 5), v)
+        gs['luu'] = [luu.get(k, [0] * 5) for k in moc]
+        kq = dict(luc=bay_gio(), ky=ky, ban=so_loi.BAN, kiem=kt, moc=moc, gio=n == 1, tu_dau=(c.execute('SELECT MIN(luc) FROM may').fetchone()[0] or ''),
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
-                    cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
+                    cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], thu=_thu(), cache=bo_nho(ten), kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM)
+                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
+        return kq if kq['chu'] else _rut_gon(kq)
     finally:
         c.close()
 
 
 _dang_kiem = threading.Lock()
+
+
+def _https(c, x):
+    """Nhớ tên miền Chủ hệ thống đang dùng để tự mở thử mỗi phút, xem hạn chứng chỉ sáu giờ một lần."""
+    from . import may_chu
+    ten = x.host.partition(':')[0].lower()
+    if may_chu.PROXY and re.fullmatch(r'[a-z0-9-]+(\.[a-z0-9-]+)+', ten) and not _la_ip(ten):
+        luu_kiem(c, 'https', kiem_https(ten))
 
 
 @route('POST', '/tt/api/suc-khoe/kiem', vai=('chu',))
@@ -513,11 +528,12 @@ def kiem_ngay(x):
     try:
         c = mo()
         try:
-            luu_kiem(c, 'du_lieu', kiem_du_lieu())
-            ten = x.host.partition(':')[0].lower()
-            from . import may_chu
-            if may_chu.PROXY and re.fullmatch(r'[a-z0-9-]+(\.[a-z0-9-]+)+', ten) and not _la_ip(ten):
-                luu_kiem(c, 'https', kiem_https(ten))
+            with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
+                a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong)
+                luu_kiem(c, 'du_lieu', a.result())
+                luu_kiem(c, 'dung_luong', b.result())
+            giam_sat.soi_ma()
+            _https(c, x)
         finally:
             c.close()
     finally:

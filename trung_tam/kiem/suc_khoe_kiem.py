@@ -50,7 +50,22 @@ with May(8726) as m:
     m.kt('có người bị chặn thì báo Dò mật khẩu', muc['Dò mật khẩu']['muc'] == 'canh', muc['Dò mật khẩu'])
     m.kt('chưa có bản sao ngoài máy chủ thì báo nguy', muc['Bản sao để ngoài máy chủ']['muc'] == 'nguy')
     m.kt('mục nguy, cảnh báo đều có cách làm', all(k['lam'] for k in kq['kiem'] if k['muc'] != 'tot'), [k for k in kq['kiem'] if k['muc'] != 'tot'])
-    for t in ('hr', 'gd', 'a'):
+    m.kt('đếm lượt theo loại trả lời và dung lượng gửi đi', kq['gs']['luu'][-1][0] >= 3 and kq['gs']['luu'][-1][2] >= 9 and kq['gs']['luu'][-1][4] > 1000, kq['gs']['luu'][-1])
+    ma, gd = m.nguoi('gd').get('/tt/api/suc-khoe')
+    m.kt('Lãnh đạo chỉ thấy tổng quan: không địa chỉ mạng, tên chức năng, cấu hình', ma == 200 and gd['kiem'] and not (gd['la'] or gd['duong'] or gd['cache'] or gd['thu'] or gd['gs']['nguong'] or gd['gs']['ma'] or gd['ban']) and '127.0.0.1' not in json.dumps(gd), gd)
+    m.kt('Lãnh đạo không bấm được gì', all(m.nguoi('gd').post('/tt/api/suc-khoe/' + d, {})[0] == 403 for d in ('kiem', 'cache', 'nhan', 'nguong')))
+    ma, song = la.get('/healthz')
+    m.kt('/healthz trả lời không cần đăng nhập, không lộ gì', ma == 200 and song == {'ok': True}, song)
+    m.kt('/healthz không tính vào số đo', not any('healthz' in r['duong'] for r in chu.get('/tt/api/suc-khoe')[1]['duong']))
+    ng = {g['khoa']: g for g in kq['gs']['nguong']}
+    m.kt('mức cảnh báo có sẵn', (ng['cpu']['canh'], ng['cpu']['nguy'], ng['ssl']['nguy']) == (75, 90, 7), ng.get('cpu'))
+    for sai in ({'cpu': [90, 80]}, {'ssl': [5, 10]}, {'cpu': [10, 20]}, {'cpu': ['a', 90]}, {'cpu': [80]}, {'la': [1, 2]}, {'cpu': [True, 90]}):
+        m.kt(f'mức sai bị từ chối {sai}', chu.post('/tt/api/suc-khoe/nguong', sai)[0] == 400)
+    ma = chu.post('/tt/api/suc-khoe/nguong', {'cpu': [60, 85], 'ssl': [30, 10]})[0]
+    ng = {g['khoa']: g for g in chu.get('/tt/api/suc-khoe')[1]['gs']['nguong']}
+    m.kt('đổi mức cảnh báo, có ghi nhật ký', ma == 200 and ng['cpu']['canh'] == 60 and ng['ssl']['nguy'] == 10 and 'CPU: 75, 90 thành 60, 85' in json.dumps(chu.get('/tt/api/nhat-ky?moi=100')[1], ensure_ascii=False))
+    m.kt('nhận cảnh báo không có thì 404', chu.post('/tt/api/suc-khoe/nhan', {'id': 9999})[0] == 404)
+    for t in ('hr', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
     # Lịch sử Golive
