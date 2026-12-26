@@ -115,3 +115,14 @@
   matchMedia('(max-width: 860px)').addEventListener('change', quet);
   App.dangLon = () => !!lon; App.thuNho = dong;
 })();
+
+/* Nút về đầu trang ở góc dưới bên phải, tự có ở mọi màn của mọi dự án. Chỉ hiện khi đã cuộn quá một màn hình. */
+(() => {
+  const b = document.createElement('button'); let cho = 0;
+  b.type = 'button'; b.className = 've-dau'; b.hidden = true; b.title = 'Về đầu trang'; b.setAttribute('aria-label', 'Về đầu trang');
+  b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  const xem = () => { cho = 0; b.hidden = scrollY < Math.min(innerHeight, 700); };
+  b.addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  addEventListener('scroll', () => { cho ||= requestAnimationFrame(xem); }, { passive: true });
+  addEventListener('hashchange', xem); document.body.append(b);
+})();
