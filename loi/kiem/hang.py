@@ -15,7 +15,7 @@ import time
 from contextlib import contextmanager
 from urllib.parse import urlencode
 
-from crm import du_an
+from crm import core, du_an
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAY = dt.date.today().isoformat()
@@ -162,6 +162,7 @@ def nang_cap(t):
         c.execute('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)', ('gia_' + k, json.dumps(dict(goi=311000, xa=312000, xit=313000)[k])))
     c.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('gia_da_xac_nhan','true')")
     truoc = c.execute('SELECT id,total,goi,xa,xit,gia_goi,gia_xa,gia_xit FROM orders ORDER BY id').fetchall()
+    core._bo_dau_bang(c)  # bản cũ chưa có trigger đếm thay đổi
     c.executescript('DROP TABLE don_dong; DROP TABLE san_pham; ALTER TABLE orders DROP COLUMN so_luong; ALTER TABLE orders DROP COLUMN hang;')
     c.commit()
     c.close()

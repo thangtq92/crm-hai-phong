@@ -38,7 +38,7 @@ CO_VIEM = 'viem' in (TRUONG.get('hair', {}).get('lua_chon') or {})
 _luat = os.path.join(DU_AN, 'luat.py')
 CO_MAU = os.path.isfile(_luat) and 'def mau(' in open(_luat, encoding='utf-8').read()
 
-from crm.core import NGOAI_LE, PIPELINE  # noqa: E402  phải sau CRM_DU_AN, vì crm đọc khai báo dự án ngay khi nạp
+from crm.core import _bo_dau_bang, NGOAI_LE, PIPELINE  # noqa: E402  phải sau CRM_DU_AN, vì crm đọc khai báo dự án ngay khi nạp
 NAY = dt.date.today()
 
 
@@ -131,6 +131,8 @@ class Nhom:
     def sql(self, s, *a):
         """Sửa thẳng dữ liệu tạm, dùng để giả lập thời gian trôi qua."""
         c = sqlite3.connect(self.db_path, timeout=10)
+        if 'DROP COLUMN' in s:  # dựng lại dữ liệu đời cũ: bản cũ chưa có trigger đếm thay đổi
+            _bo_dau_bang(c)
         r = c.execute(s, a).fetchall()
         c.commit()
         c.close()
