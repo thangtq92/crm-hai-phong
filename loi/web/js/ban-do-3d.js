@@ -86,14 +86,19 @@
     X = x; el = host; doc(d); xetDu();
     const luc = S.DS.map(y => y.luc).sort()[0];
     ve(el, html`<div class="dau"><h1>Bản đồ giao hàng</h1>${luc ? html`<span class="mo nho-chu">Số lúc ${fmt.gio(luc)}</span>` : ''}</div>
-      <div class="loc bd-loc"><div class="tab" role="group" aria-label="Cách xem">${[['ban-do', 'Bản đồ'], ['bang', 'Bảng số'], ['nguon', 'Nguồn số']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === S.tab)}">${t}</button>`)}</div>
-        <div class="tab" role="group" aria-label="Khoảng ngày">${NHANH.map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === x.k)}">${t}</button>`)}</div>
+      <div class="bd-gon"><button type="button" data-mo aria-haspopup="dialog"><span data-gk></span></button>${S.DS.length > 1 ? html`<button type="button" class="r" data-mo aria-haspopup="dialog"><span data-gd></span></button>` : ''}<button type="button" class="v" data-mo aria-haspopup="dialog" data-gl></button><button type="button" class="v" data-doi></button></div>
+      <dialog class="bd-tam" aria-label="Bộ lọc"><header><b>Bộ lọc</b><button type="button" class="bd-dong" data-xong aria-label="Đóng">×</button></header>
+      <div class="loc bd-loc"><b class="bd-nh">Cách xem</b><div class="tab" role="group" aria-label="Cách xem">${[['ban-do', 'Bản đồ'], ['bang', 'Bảng số'], ['nguon', 'Nguồn số']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === S.tab)}">${t}</button>`)}</div>
+        <b class="bd-nh">Khoảng ngày</b><div class="tab" role="group" aria-label="Khoảng ngày">${NHANH.map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === x.k)}">${t}</button>`)}</div>
         ${chon('ky', x.DS.filter(([k]) => !NHANH.some(y => y[0] === k)).map(([k, t]) => [k, k === 'chon' && x.k === k ? ky.chu(x.tu, x.den) : t]), NHANH.some(y => y[0] === x.k) ? '' : x.k, { rong: 'Kỳ khác', nhan: 'Kỳ khác' })}
-        ${S.DS.length > 1 ? html`<div class="tab bd-da" role="group" aria-label="Dự án">${[[-1, 'Mọi dự án'], ...S.DS.map((y, i) => [i, y.ten])].map(([i, t]) => html`<button type="button" data-ld="${i}">${i < 0 ? '' : html`<i class="bd-cham" style="background:${MAU[i]}"></i>`}${t}</button>`)}</div>` : ''}
-        <span class="bd-ch">${chon('lk', S.kenh, S.lk, { rong: 'Mọi kênh', nhan: 'Kênh' })}${chon('lh', S.hang, S.lh, { rong: 'Mọi hãng', nhan: 'Hãng vận chuyển' })}</span><span data-dang></span></div>
+        ${S.DS.length > 1 ? html`<b class="bd-nh">Dự án</b><div class="tab bd-da" role="group" aria-label="Dự án">${[[-1, 'Mọi dự án'], ...S.DS.map((y, i) => [i, y.ten])].map(([i, t]) => html`<button type="button" data-ld="${i}">${i < 0 ? '' : html`<i class="bd-cham" style="background:${MAU[i]}"></i>`}${t}</button>`)}</div>` : ''}
+        <b class="bd-nh">Kênh và hãng vận chuyển</b><span class="bd-ch">${chon('lk', S.kenh, S.lk, { rong: 'Mọi kênh', nhan: 'Kênh' })}${chon('lh', S.hang, S.lh, { rong: 'Mọi hãng', nhan: 'Hãng vận chuyển' })}</span><span data-dang></span></div><footer><button type="button" class="nut" data-xoa>Bỏ lọc</button><button type="button" class="nut chinh" data-xong>Xem kết quả</button></footer></dialog>
       ${S.hong.length ? html`<p class="nhac vang bd-nhac">${icon('canh')}<span>Chưa lấy được số của ${S.hong.map(y => y.ten).join(', ')}. Số dưới đây chưa gồm dự án này.</span></p>` : ''}
       <div data-noi></div>`);
     on(el, 'click', '[data-tab]', b => doiTab(b.dataset.tab));
+    // Điện thoại: một hàng gọn, bấm vào thì chính khối bộ lọc của máy tính trượt lên từ dưới
+    const tam = $('.bd-tam', el); on(el, 'click', '[data-mo]', () => tam.showModal()); on(el, 'click', '[data-xong]', () => tam.close()); tam.addEventListener('click', e => { if (e.target === tam) tam.close(); }); matchMedia('(max-width: 860px)').addEventListener('change', () => tam.close());
+    on(el, 'click', '[data-doi]', () => doiTab(S.tab === 'ban-do' ? 'bang' : 'ban-do')); on(el, 'click', '[data-xoa]', () => { S.lk = S.lh = ''; S.ld = -1; doiLoc(); });
     on(el, 'change', '.bd-loc select', s => {
       if (s.name === 'ky') { const v = s.value; s.value = NHANH.some(y => y[0] === X.k) ? '' : X.k; return v && X.doiKy(v); }
       S[s.name] = s.value; doiLoc();
@@ -106,7 +111,14 @@
   function doiTab(k) { S.tab = k; $$('[data-tab]', el).forEach(y => y.setAttribute('aria-pressed', String(y.dataset.tab === k))); noi(); }
   const NHANH = [['7', '7 ngày'], ['thang', 'Tháng này'], ['90', '90 ngày']];
   /* Bộ lọc đang bật hiện thành thẻ có dấu nhân, bấm là bỏ */
+  const HINH = { loc: 'M4 6h16M7 12h10M10 18h4', bang: 'M4 5h16v14H4zM4 10h16M10 10v9', ban: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500' }, hinhNut = (k, t) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[k]}"/></svg>${t || ''}`;
+  function veGon() {
+    const n = (S.lk !== '') + (S.lh !== ''), gd = $('[data-gd]', el), gl = $('[data-gl]', el), doi = $('[data-doi]', el); $('[data-gk]', el).textContent = (NHANH.find(y => y[0] === X.k) || [0, X.k === 'chon' ? ky.chu(X.tu, X.den) : X.DS.find(y => y[0] === X.k)[1]])[1];
+    if (gd) gd.innerHTML = S.ld < 0 ? 'Mọi dự án' : `<i class="bd-cham" style="background:${MAU[S.ld]}"></i>${esc(S.DS[S.ld].ten)}`;
+    gl.innerHTML = hinhNut('loc', n ? `<em>${n}</em>` : ''); gl.setAttribute('aria-label', n ? `Bộ lọc, đang bật ${n}` : 'Bộ lọc'); const b = S.tab === 'ban-do'; doi.innerHTML = hinhNut(b ? 'bang' : 'ban'); doi.setAttribute('aria-label', b ? 'Xem bảng số' : 'Xem bản đồ');
+  }
   function veLoc() {
+    veGon();
     $$('[data-ld]', el).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.ld === S.ld))); $('.bd-ch', el).classList.toggle('hien', S.tab === 'bang'); for (const n of ['lk', 'lh']) $(`[name=${n}]`, el).value = S[n];
     ve($('[data-dang]', el), html`${['lk', 'lh'].filter(n => S[n] !== '').map(n => html`<button type="button" class="bd-the" data-bl="${n}" aria-label="Bỏ lọc ${S[n]}">${n === 'lk' ? 'Kênh' : 'Hãng'}: ${S[n]}<b aria-hidden="true">×</b></button>`)}`);
   }
@@ -168,7 +180,7 @@
     // Nhãn trên bản đồ
     let nhan = []; const tao = (the, lop, p, uu, h) => { const e = document.createElement(the); e.className = lop; if (the === 'button') e.type = 'button'; Q.nhan.append(e); const n = { e, p, uu, dat(t) { if (t !== n.h) { e.innerHTML = n.h = t; n.W = 0; } } }; n.dat(h || ''); nhan.push(n); return n; }, V2 = (p, y) => [p[0], y, p[1]];
     TC.forEach(t => { t.n = tao('div', 'bd-doan', () => [CA.HX[0] + (doc() ? -1.3 : 1.15), t.y || 0, CA.HX[1]], 2e15); t.n.e.style.setProperty('--m', t.m); t.n.canh = 1; });
-    CA.DAO.forEach(([t, p]) => tao('div', 'bd-dao', () => [p.reduce((s, q) => s + q[0], 0) / p.length, .7, p.reduce((s, q) => s + q[1], 0) / p.length], 1.8e15, t));
+    CA.DAO.forEach(([t, p]) => tao('div', 'bd-dao', () => [p.reduce((s, q) => s + q[0], 0) / p.length, .2, Math.min(...p.map(q => q[1])) - .45], 1.8e15, t));
     G.forEach(g => { g.n = tao('button', 'bd-t', () => V2(g.w, CA.CAO + (g.y || 0) + (g.cao || 0) * (nv.cao || 1) + .08), 0); g.n.e.onclick = () => bam(g.i); });
 
     // Bảng trái
@@ -209,7 +221,7 @@
         ve(Q.ds, [['Đơn giao xong', so(s.giao)], ['Đơn hoàn', so(s.hoan)], ['Tiền thu mỗi đơn', s.giao ? so(s.tien / s.giao) + 'đ' : '–'], S.coPhi && ['Phí vận chuyển mỗi đơn', s.giao + s.hoan ? so(s.phi / (s.giao + s.hoan)) + 'đ' : '–'], S.coVon && ['Giá vốn hàng', tr(s.von)], (S.coPhi || S.coVon) && [S.conTen, tr(con(s))]].filter(Boolean).map(r => html`<div class="bd-h" style="--w:0%"><em>${r[0]}</em><span>${r[1]}</span></div>`));
       }
       const xe = S.DS.length > 1 ? S.DS.map((x, i) => S.ld < 0 || S.ld === i ? html`<p><i style="background:${MAU[i]}"></i>Xe ${x.ten}</p>` : '') : html`<p><i style="background:#fff"></i>Xe: một đơn thật</p>`;
-      const chu = html`<p><i style="background:#ffc861"></i>Tòa nhà: ${donVi(S.DV)} đồng đã giao</p>${xe}<p><i style="background:#ff7560"></i>Đơn hoàn quay về kho</p><p><i class="tr" style="background:#5fe0a8"></i>Đồng xu: ${donVi(S.DV * 10)}</p>${S.lang === 'tien' ? '' : html`<p><i style="background:${l.m}"></i>Đất đậm: ${S.lang === 'hoan' ? 'hoàn nhiều' : 'giao lâu'}</p>`}`.s;
+      const chu = html`<p><i style="background:#ffc861"></i>Tòa nhà: ${donVi(S.DV)} đồng đã giao</p>${xe}<p><i style="background:#ff7560"></i>Đơn hoàn quay về kho</p><p><i class="tr" style="background:#5fe0a8"></i>Đồng xu: ${donVi(S.DV * 5)}</p>${S.lang === 'tien' ? '' : html`<p><i style="background:${l.m}"></i>Đất đậm: ${S.lang === 'hoan' ? 'hoàn nhiều' : 'giao lâu'}</p>`}`.s;
       if (Q.chu._h !== chu) Q.chu.innerHTML = Q.chu._h = chu;
       if (!S.phat) veCot();
     }
@@ -273,10 +285,13 @@
     function co() { W = goc.clientWidth; H = goc.clientHeight; if (!W || !H) return; F = Math.max(1, (doc() ? .46 : 1.5) / (W / H)); nhan.forEach(n => n.W = 0); ban = true; CA.doc(doc()); CA.co(W, H, Math.min(devicePixelRatio, chat ? 1.5 : 1), W > 1100 ? .13 : doc() ? 0 : .12, doc() ? .07 : .075); }
     function datNhan() {
       const g = goc.getBoundingClientRect(), da1 = ['trai', 'phai', 'duoi'].concat(doc() ? ['y', 'ds'] : []).map(i => Q[i].getBoundingClientRect()).filter(r => r.width).map(r => [r.left - g.left, r.top - g.top + (r.top - g.top > H / 2 && r.width > W * .9 ? 22 : 0), r.right - g.left, r.bottom - g.top]);
-      const xa = mq.d / F, nhieu = xa > 40 ? (doc() ? 6 : 9) : xa > 24 ? 16 : 34, tro = re >= 0 ? G[re].n : null;
-      const kq = []; let dat1 = 0; for (const n of [...nhan].sort((p, q) => (q === tro) - (p === tro) || q.uu - p.uu)) { if (!n.W) { n.W = n.e.offsetWidth; n.H = n.e.offsetHeight; } const nut = n.e.tagName === 'BUTTON', v = CA.chieu(n.p()), x = v[0] - (n.canh ? (doc() ? n.W : 0) : n.W / 2), y = v[1] - (n.canh ? n.H / 2 : n.H);
-        const an = (n.canh && (S.chon >= 0 || !S.K.c.giao || !n.h)) || (nut && n !== tro && (!(n.uu > 0) || dat1 >= nhieu)) || v[2] < 1 || x < 4 || x + n.W > W - 4 || y < 2 || da1.some(d => x < d[2] + 3 && x + n.W > d[0] - 3 && y < d[3] && y + n.H > d[1]); if (!an) { da1.push([x, y, x + n.W, y + n.H]); dat1 += nut; } kq.push([n, an, x, y]); }
-      for (const [n, an, x, y] of kq) { if (n.an !== an) { n.an = an; n.e.style.opacity = an ? 0 : 1; n.e.style.pointerEvents = an ? 'none' : ''; if (n.e.tagName === 'BUTTON') n.e.tabIndex = an ? -1 : 0; } n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+      const xa = mq.d / F, nhieu = xa > 40 ? (doc() ? 5 : 7) : xa > 24 ? 12 : 34, tro = re >= 0 ? G[re].n : null;
+      const kq = []; let dat1 = 0; for (const n of [...nhan].sort((p, q) => (q === tro) - (p === tro) || q.uu - p.uu)) { if (!n.W) { n.W = n.e.offsetWidth; n.H = n.e.offsetHeight; } const nut = n.e.tagName === 'BUTTON', v = CA.chieu(n.p()), ben = nut && xa > 40, x0 = v[0] - (n.canh ? (doc() ? n.W : 0) : ben ? -9 : n.W / 2), y0 = v[1] - (n.canh || ben ? n.H / 2 : n.H); // nhìn toàn quốc: nhãn nằm bên phải, phía biển, không che đất nước
+        const vuong = (x, y) => x < 4 || x + n.W > W - 4 || y < 2 || da1.some(d => x < d[2] + 3 && x + n.W > d[0] - 3 && y < d[3] && y + n.H > d[1]);
+      const cho = [[x0, y0]]; if (ben) cho.push([x0, y0 - n.H], [x0, y0 + n.H], [v[0] - n.W - 9, y0], [v[0] - n.W - 9, y0 - n.H]); const vt = cho[n.vt] && !vuong(...cho[n.vt]) ? n.vt : Math.max(0, cho.findIndex(c => !vuong(...c))), [x, y] = cho[n.vt = vt]; // vướng thì tìm chỗ trống quanh tỉnh, giữ chỗ cũ cho khỏi nhảy
+      const an = (n.canh && (S.chon >= 0 || !S.K.c.giao || !n.h)) || (nut && n !== tro && (!(n.uu > 0) || dat1 >= nhieu)) || v[2] < 1 || vuong(x, y); if (!an) { da1.push([x, y, x + n.W, y + n.H]); dat1 += nut; } if (ben && !an) { const ax = v[0] - x, ay = v[1] - y, ex = Math.max(8, Math.min(n.W - 8, ax)), ey = ay < 0 ? 0 : ay > n.H ? n.H : n.H / 2, qx = ax < 0 ? 0 : ax > n.W ? n.W : ex; n.day = `--ax:${ax.toFixed(1)}px;--ay:${ay.toFixed(1)}px;--l:${Math.hypot(qx - ax, ey - ay).toFixed(1)}px;--g:${Math.atan2(ey - ay, qx - ax).toFixed(3)}rad`; } else if (!ben) n.day = ''; // chấm và đường dẫn về đúng tỉnh
+      kq.push([n, an, x, y]); }
+      for (const [n, an, x, y] of kq) { if (n.an !== an) { n.an = an; n.e.style.opacity = an ? 0 : 1; n.e.style.pointerEvents = an ? 'none' : ''; if (n.e.tagName === 'BUTTON') n.e.tabIndex = an ? -1 : 0; } n.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (n.day !== n.dayCu) { n.dayCu = n.day; n.e.classList.toggle('day', !!n.day); (n.day || '').split(';').forEach(q => { const [k, g] = q.split(':'); if (k) n.e.style.setProperty(k, g); }); } }
     }
     let truoc = 0, cham = 0, veTre = 0, dem = 0, tVe = 0, tAnh = 0, dangVong = false, hen = 0, mat = 0;
     function vong(t) {
@@ -291,11 +306,11 @@
       Q.kim._w ||= Q.truc.clientWidth; Q.kim._n ||= Q.kim.firstElementChild.offsetWidth; const kx = S.kim / S.HET * Q.kim._w, kn = Q.kim._n / 2; Q.kim.style.transform = `translateX(${kx}px)`; Q.kim.firstElementChild.style.marginLeft = Math.max(0, kn - kx - 50) - Math.max(0, kx + kn - Q.kim._w - 60) + 'px';
       const K = S.K, s = S.chon < 0 ? K.c : K.m[S.chon], em = yen ? 1 : e, ep = S.phat ? Math.min(1, e * 2.5) : em; nv.len = Math.min(1.2, nv.len + d * .6); nv.mo += ((S.chon >= 0 ? 1 : 0) - nv.mo) * em; nv.cao += ((S.lang === 'tien' || S.chon >= 0 ? 1 : .3) - nv.cao) * em;
       for (let i = 0; i < N; i++) { const x = K.m[i].tien / S.DV * Math.max(0, Math.min(1, (nv.len - Math.min(.75, (G[i].dai || 0) / 45)) * 3)); tienV[i] += (x - tienV[i]) * ep; } for (let i = 0; i < N * 4; i++) { const x = dich[i] + (re === (i >> 2) && S.chon !== re && i % 4 === 3 ? .16 : 0); mau[i] += (x - mau[i]) * em; }
-      let dy = 0, yn = .35; for (const q of TC) { q.v += (Math.max(0, q.f(s)) / S.DV - q.v) * ep; if (q.n.h) { q.y = Math.max(.06 + (dy + q.v / 2) / 10 * CA.XU, yn); yn = q.y + (doc() ? 5.8 : 3.1); } dy += q.v; }
+      let dy = 0, yn = .35; for (const q of TC) { q.v += (Math.max(0, q.f(s)) / S.DV - q.v) * ep; if (q.n.h) { q.y = Math.max(.06 + (dy + q.v / 2) / 5 * CA.XU, yn); yn = q.y + (doc() ? 5.8 : 3.1); } dy += q.v; }
       if (dem % 6 === 0 || ban) TC.forEach((q, i) => { const x = q.f(s), ten = i === 2 ? S.conTen : doc() ? q.ngan : q.ten; q.n.dat(i < 2 && !x ? '' : `<b>${tr(x)}</b>${ten}${s.tien && !doc() && (S.coPhi || S.coVon) ? ', ' + Math.round(x / s.tien * 100) + '%' : ''}`); });
       const em2 = yen ? 1 : 1 - Math.exp(-d * nhip); let di = 0; for (const k in mq) { mg[k] += (md[k] - mg[k]) * em2; const x = (mg[k] - mq[k]) * em2; mq[k] += x; di += Math.abs(x); } if (moc && !ngon.size && dem % 3 === 0) { const r = CA.tinh(moc[0], moc[1]); if (r !== re) { re = r; ban = true; E.style.cursor = re >= 0 ? 'pointer' : 'grab'; } }
       CA.may(mq); if (di > 1e-4 || ban || S.phat || dem % 15 === 0) { datNhan(); ban = false; }
-      CA.ve({ t: tAnh, T: S.kim, ch: S.chon, mo: nv.mo, tien: tienV, mau, cao: nv.cao, quang: Math.max(0, (nv.cao - .3) / .7) * (LG[S.lang].dat ? 0 : 1), so: dy / 10, ng: [TC[0].v, TC[0].v + TC[1].v], ph: Math.max(.42, Math.min(1.2, mq.d / F / 62)), ho, xa: mq.d * 1.05, dep: chat, gan: Math.max(0, Math.min(1, (mq.d / F - 22) / 26)), nd: S.DS.length > 1 ? 1 : 0 });
+      CA.ve({ t: tAnh, T: S.kim, ch: S.chon, mo: nv.mo, tien: tienV, mau, cao: nv.cao, quang: Math.max(0, (nv.cao - .3) / .7) * (LG[S.lang].dat ? 0 : 1), so: dy / 5, ng: [TC[0].v, TC[0].v + TC[1].v], ph: Math.max(.42, Math.min(1.2, mq.d / F / 62)), ho, xa: mq.d * 1.05, dep: chat, gan: Math.max(0, Math.min(1, (mq.d / F - 22) / 26)), nd: S.DS.length > 1 ? 1 : 0 });
     }
     const batVong = () => { clearTimeout(mat); mat = 0; if (!dangVong && goc.isConnected && W) { dangVong = true; truoc = performance.now(); requestAnimationFrame(vong); } };
     const theo = new ResizeObserver(() => { const w0 = W; Q.kim._w = 0; co(); if (!W) return; batVong(); clearTimeout(hen); hen = setTimeout(() => { hien(); if (!w0) { Object.assign(mq, doc() ? { d: 130 * F, p: .1 } : { d: 100 * F }); Object.assign(mg, mq); toan(); E.style.opacity = 1; } else if (S.chon < 0 && Math.abs(W - w0) > 60) toan(); }, w0 ? 150 : 0); }); theo.observe(goc);
@@ -304,9 +319,9 @@
 
     let nhanKho = [];
     function nap() { // số mới: đổi cỡ tòa nhà cho vừa, đặt lại kho
-      const T = tinhSo(0, S.HET, false); S.DV = tron(Math.max(T.c.tien, 1) / 600 < 1e5 ? 1e5 : T.c.tien / 600); G.forEach(g => g.nha = Math.ceil(T.m[g.i].tien / S.DV));
+      const T = tinhSo(0, S.HET, false); S.DV = tron(Math.max(T.c.tien, 1) / 200 < 1e5 ? 1e5 : T.c.tien / 200); G.forEach(g => g.nha = Math.ceil(T.m[g.i].tien / S.DV));
       CA.nap({ khos: S.DS.map(x => [x.kho.kd, x.kho.vd]), mau: S.DS.length > 1 ? S.DS.map((_, i) => rgb(MAU[i])) : [TRANG] });
-      nhanKho.forEach(n => n.e.remove()); nhan = nhan.filter(n => !nhanKho.includes(n)); const da1 = new Map(); S.DS.forEach((x, i) => { if (x.kho.khai) { const k = x.kho.kd + ',' + x.kho.vd; da1.set(k, [i, [...(da1.get(k)?.[1] || []), x.kho.ten]]); } }); nhanKho = [...da1.values()].map(([i, t]) => tao('div', 'bd-kho', () => V2(CA.KHO[i], .62), 1.9e15, esc([...new Set(t)].join(', '))));
+      nhanKho.forEach(n => n.e.remove()); nhan = nhan.filter(n => !nhanKho.includes(n)); const da1 = new Map(); S.DS.forEach((x, i) => { if (x.kho.khai) { const k = x.kho.kd + ',' + x.kho.vd; da1.set(k, [i, [...(da1.get(k)?.[1] || []), x.kho.ten]]); } }); nhanKho = [...da1.values()].map(([i, t]) => tao('div', 'bd-kho', () => V2(CA.KHO[i], CA.CAO + .6), 1.9e15, esc([...new Set(t)].join(', '))));
       nutChay(S.phat); tu0 = 1; den0 = 0; ban = true; hien();
     }
     const san = { goc, nap, hien, dung() { thoiTin(); dung(); }, doiLoc() { if (S.phat) { chay.dat(); chay.toi(S.kim); } nap(); }, tt: () => ({ kim: S.kim, soXe, cham, chat, don: dangChay.length, mq }) };
