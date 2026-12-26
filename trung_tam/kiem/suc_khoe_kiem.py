@@ -53,6 +53,51 @@ with May(8726) as m:
     for t in ('hr', 'gd', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
+    # Lịch sử Golive
+    from trung_tam import golive
+    mau = '''| Phiên bản | Lên lúc | Nội dung chính | Tên gói |
+|---|---|---|---|
+| **9.2 (đang chạy)** | 01/01/2027 10:00 | Bản hai | gabc |
+| 9.1 | 01/01/2027 09:00 | Bản một | gabd |
+
+---
+
+## 9.2, 01/01/2027 10:00
+
+**Cập nhật**
+- Thêm `màn` mới
+- Chạy bằng len.sh
+
+**Đã sửa lỗi**
+- Hết **treo**
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- chưa thử thật
+- Bản quay lại: `/root/truoc-g.tgz`.
+
+**Kiểm:** 12 phép đạt
+- không hiện dòng này
+
+## 9.1, 01/01/2027 09:00
+- **Cập nhật:** gọn một dòng
+- **Đã sửa lỗi:** lỗi cũ
+
+---
+
+## Lỗi nhỏ đang chờ sửa
+1. Không phải một bản
+'''
+    b = golive.doc_chu(mau)
+    m.kt('đọc đúng từng bản, từng nhóm, bỏ dòng kỹ thuật', b == [{'so': '9.2', 'luc': '01/01/2027 10:00', 'tom': 'Bản hai', 'moi': ['Thêm màn mới'], 'sua': ['Hết treo'], 'ton': [], 'nguy': ['Chưa thử thật']},
+         {'so': '9.1', 'luc': '01/01/2027 09:00', 'tom': 'Bản một', 'moi': ['Gọn một dòng'], 'sua': ['Lỗi cũ'], 'ton': [], 'nguy': []}], b)
+    with open(os.path.join(m.tam, 'trung-tam', 'lich-su-golive.md'), 'w', encoding='utf-8') as f:
+        f.write(mau)
+    ma, kq = chu.get('/tt/api/golive')
+    m.kt('Chủ hệ thống xem được lịch sử Golive', ma == 200 and [r['so'] for r in kq['ds']] == ['9.2', '9.1'], kq)
+    m.kt('vai khác, chưa đăng nhập không xem được lịch sử', [m.nguoi(t).get('/tt/api/golive')[0] for t in ('hr', 'gd', 'a')] == [403] * 3 and Nguoi(m.cong).get('/tt/api/golive')[0] == 401)
     m.kt('chưa đăng nhập thì 401', Nguoi(m.cong).get('/tt/api/suc-khoe')[0] == 401)
     for ky in ('7', '30'):
         ma, kq = chu.get('/tt/api/suc-khoe?ky=' + ky)

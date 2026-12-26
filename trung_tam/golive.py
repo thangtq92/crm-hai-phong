@@ -1,0 +1,59 @@
+"""Lịch sử Golive: đọc LICH-SU-GOLIVE.md thành từng bản cho màn Sức khỏe hệ thống. Chỉ Chủ hệ thống xem.
+
+Tệp được ghi sau khi bản mới đã lên, nên gói mã không mang theo được: ban-cat/viec.py gửi riêng tệp này vào thư mục dữ liệu ngay sau mỗi lần lên.
+Chạy trên máy phát triển thì đọc thẳng tệp trong kho mã."""
+import os
+import re
+
+from . import nen
+from .nen import route
+
+# Dòng dành cho người vận hành (đường dẫn, gói, địa chỉ máy) không đưa ra màn
+KY_THUAT = re.compile(r'/(?:root|opt|tmp|var|etc)/|\.tgz|\bssh\b|\d{1,3}(?:\.\d{1,3}){3}|len\.sh|\.(?:py|json)\b', re.I)
+NHOM = (('cập nhật', 'moi'), ('đã sửa', 'sua'), ('lỗi phát hiện', 'ton'), ('chưa đổi', 'ton'), ('nguy cơ', 'nguy'))
+
+
+def _nhom(ten):
+    t = ten.strip().lower()
+    return next((n for dau, n in NHOM if t.startswith(dau)), '')
+
+
+def doc_chu(chu):
+    """[{so, luc, tom, moi, sua, ton, nguy}] bản mới nhất trước."""
+    tom = {(m[1], m[2].strip()): m[3].strip() for m in re.finditer(r'(?m)^\| \**(\d+\.\d+)[^|]*\| ([^|]+)\| ([^|]+)\|', chu)}
+    kq = []
+    for m in re.finditer(r'(?ms)^## (\d+\.\d+), ([^\n]+)\n(.*?)(?=^## |^---\s*$|\Z)', chu):
+        b = {'so': m[1], 'luc': m[2].strip(), 'tom': tom.get((m[1], m[2].strip()), ''), 'moi': [], 'sua': [], 'ton': [], 'nguy': []}
+        dang = 'moi'
+        for d in m[3].splitlines():
+            y = re.match(r'(?:[-*]|\d+\.)\s+(.*)', d)
+            t, n = (y[1] if y else d.strip()), dang
+            if td := re.match(r'\*\*([^*]+?):?\*\*:?\s*(.*)', t):
+                n = _nhom(td[1])
+                if not y:
+                    dang = n
+                    continue
+                if n:
+                    t = td[2]
+                else:
+                    n = dang
+            if not y or not n or KY_THUAT.search(t):
+                continue
+            t = re.sub(r'\*\*|`', '', t).strip()
+            if t and t.lower().rstrip('.') not in ('không có', 'không', 'chưa có') and not t.lower().startswith('không có lỗi'):
+                b[n].append(t[0].upper() + t[1:])
+        kq.append(b)
+    return kq
+
+
+def tep_nguon():
+    return next((p for p in (os.path.join(nen.DU_LIEU, 'trung-tam', 'lich-su-golive.md'), os.path.join(nen.GOC, 'LICH-SU-GOLIVE.md')) if os.path.isfile(p)), '')
+
+
+@route('GET', '/tt/api/golive', vai=('chu',))
+def xem(x):
+    p = tep_nguon()
+    if not p:
+        return {'ds': []}
+    with open(p, encoding='utf-8') as f:
+        return {'ds': doc_chu(f.read())}

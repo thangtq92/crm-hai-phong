@@ -14,11 +14,9 @@
   App.page('ban-do', {
     ten: 'Bản đồ giao hàng', icon: 'ban_do',
     async render(el, q) {
-      const tt = !!App.la; let [k, tu, den] = ky.doc(q), url, d;
+      const tt = !!App.la; let [k, tu, den] = ky.doc(q, '90'), url, d; // giao hàng kéo dài nhiều ngày: mặc định 90 ngày mới thấy đủ tuyến
       const lay = () => { url = `${tt ? '/tt/api/ban-do' : '/api/ban_do'}?tu=${tu}&den=${den}`; return giu?.url === url && Date.now() - giu.luc < 30000 ? giu.d : api._goi(url); };
       [d] = await Promise.all([lay(), tai(tt ? '/tt' : GOC)]);
-      /* Mở từ menu mà hôm nay chưa có đơn nào thì hiện 7 ngày gần nhất, khỏi gặp bản đồ trống */
-      if (!q.ky && !d.ds.some(y => y.cot?.e?.length)) { [k, tu, den] = ['7', ...ky.khoang('7')]; d = await lay(); }
       if (d !== giu?.d) giu = { url, d, luc: Date.now() };
       window.BanDo3D(el, d, {
         tt, k, tu, den,
