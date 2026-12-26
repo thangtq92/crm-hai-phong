@@ -213,14 +213,14 @@
     <li><b>Đang bật, đã tắt, số ngày chạy</b> lấy theo trạng thái mới nhất. <b>Ngân sách</b> lấy ở ${d.that ? 'Facebook' : 'tab Ngân sách Ads'}, chiến dịch ABO là tổng của các nhóm.</li><li><b>Theo dõi (ngôi sao)</b>: dòng được gắn luôn nằm trên cùng, cả đội cùng thấy.</li></ul></details>`;
 
   /* Ô chọn nhiều giá trị, có ô gõ để tìm. doi(ds) gọi mỗi khi chọn hoặc bỏ */
-  const moChon = (nut, ten, ds, dang, doi) => {
+  const moChon = (nut, ten, ds, dang, doi, dt = {}) => {
     $('.pt-pop')?.remove();
     const m = document.createElement('div'), chon1 = new Set(dang), goi = tre(() => doi([...chon1]), 250); m.className = 'pt-pop'; m.popover = 'auto'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', `Chọn ${CHON[ten][0]}`);
-    ve(m, html`<div class="pt-tim">${icon('tim')}<input type="search" placeholder="Tìm ${CHON[ten][2]}" aria-label="Tìm ${CHON[ten][2]}" autocomplete="off"></div><div class="pt-pop-ds">${ds.map(t => html`<label><input type="checkbox" value="${t}" ${chon1.has(t) ? 'checked' : ''}><span>${t}${goi1(ten, t) ? html`<small>${ten === 'tk' ? 'ID …' : ''}${goi1(ten, t)}</small>` : ''}</span></label>`)}</div><p class="mo" hidden>Không có ${CHON[ten][2]} nào khớp.</p><div class="pt-pop-duoi"><button type="button" class="nut be phu" data-het>Bỏ chọn hết</button>${ten === 'page' && App.co('ms_camp') ? html`<button type="button" class="nut be phu" data-ten-page>${icon('sua')}Tên Page</button>` : ''}<button type="button" class="nut be chinh" data-xong>Xong</button></div>`);
+    ve(m, html`<div class="pt-tim">${icon('tim')}<input type="search" placeholder="Tìm ${CHON[ten][2]}" aria-label="Tìm ${CHON[ten][2]}" autocomplete="off"></div><p class="mo pt-pop-dau"><span>${CHON[ten][0]}</span><span>Doanh số khoảng đang xem</span></p><div class="pt-pop-ds">${ds.map(t => html`<label><input type="checkbox" value="${t}" ${chon1.has(t) ? 'checked' : ''}><span>${t}${goi1(ten, t) ? html`<small>${ten === 'tk' ? 'ID …' : ''}${goi1(ten, t)}</small>` : ''}</span><b class="so ${dt[t] ? '' : 'khong'}" title="${fmt.tien(dt[t] || 0)}">${dt[t] ? App.bieuDo.tienGon(dt[t], dt[t]) : '0'}</b></label>`)}</div><p class="mo" hidden>Không có ${CHON[ten][2]} nào khớp.</p><div class="pt-pop-duoi"><button type="button" class="nut be phu" data-het>Bỏ chọn hết</button>${ten === 'page' && App.co('ms_camp') ? html`<button type="button" class="nut be phu" data-ten-page>${icon('sua')}Tên Page</button>` : ''}<button type="button" class="nut be chinh" data-xong>Xong</button></div>`);
     (nut.closest('[popover]') || nut.closest('.pt-dieu').parentElement).append(m); m.showPopover(); // nằm trong tấm lọc của điện thoại thì tấm đó vẫn mở
     if (!dienThoai()) { const r = nut.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px'; }
     const o2 = $('[type=search]', m), chuan = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
-    o2.addEventListener('input', () => { let n = 0; for (const l of $$('label', m)) { l.hidden = !chuan(l.textContent).includes(chuan(o2.value.trim())); n += !l.hidden; } $('.mo', m).hidden = n > 0; });
+    o2.addEventListener('input', () => { let n = 0; for (const l of $$('label', m)) { l.hidden = !chuan($('span', l).textContent).includes(chuan(o2.value.trim())); n += !l.hidden; } $('.mo:not(.pt-pop-dau)', m).hidden = n > 0; });
     on(m, 'change', '[type=checkbox]', i => { chon1[i.checked ? 'add' : 'delete'](i.value); goi(); });
     on(m, 'click', '[data-het]', () => { chon1.clear(); $$('[type=checkbox]', m).forEach(i => { i.checked = false; }); goi(); });
     on(m, 'click', '[data-xong]', () => m.hidePopover());
@@ -394,7 +394,7 @@
       const timNgay = () => { const v = oTim.value.trim(); if (v !== loc.tim) doiLoc({ tim: v }); };
       oTim.addEventListener('input', tre(timNgay, 300)); oTim.addEventListener('keydown', e => { if (e.key === 'Enter') { timNgay(); if (camUng()) oTim.blur(); } });
       on(el, 'change', '.pt-loc select', i => doiLoc({ [i.name]: i.value }));
-      on(el, 'click', '[data-chon]', b => { const x = b.dataset.chon; moChon(b, x, d.chon[x], loc[x].split('|').filter(Boolean), ds => doiLoc({ [x]: ds.join('|') })); });
+      on(el, 'click', '[data-chon]', b => { const x = b.dataset.chon; moChon(b, x, d.chon[x], loc[x].split('|').filter(Boolean), ds => doiLoc({ [x]: ds.join('|') }), d.dt_chon?.[x]); });
       on(el, 'click', '[data-nhanh]', b => { const n = NHANH[b.dataset.nhanh][2], bo = dungNhanh(n); doiLoc(Object.fromEntries(O_NHANH.map(x => [x, bo ? '' : n[x] || '']))); });
       /* Máy tính: các điều kiện ít dùng nằm trong một khung bật ra. Điện thoại: hiện thẳng trong tấm lọc */
       const khung = $('.pt-them', el), nutThem = $('[data-them-loc]', el);
@@ -405,7 +405,7 @@
       });
       khung.addEventListener('toggle', e => { if (e.target === khung && e.newState === 'closed') { khung.removeAttribute('popover'); khung.removeAttribute('style'); nutThem.setAttribute('aria-expanded', 'false'); } });
       on(el, 'click', '[data-ten-page]', () => {
-        const ds = d.chon.page.filter(p => /^Page \d+$/.test(p));
+        const ds = d.chon.page.filter(p => /^Page \d+$/.test(p)).sort((a, b) => a.slice(5) - b.slice(5));
         App.modal({ tieuDe: 'Tên Page', rong: 'nho', nut: 'Lưu', than: html`<p class="mo">CRM tự lấy tên từ Google Sheet và POS nếu có. Gõ vào đây để sửa, cả đội cùng thấy. Để trống thì dùng lại tên tự lấy.</p><div class="luoi mot">${ds.map(p => o(p, html`<input name="${p}" maxlength="80" autocomplete="off" value="${goi1('page', p)}" placeholder="Tên Page">`))}</div>`,
           luu: async f => { await api.post('/api/ads/phan_tich/ten_page', { ten: Object.fromEntries(ds.map(p => [p, f[p] || ''])) }); kho.clear(); lay(); } });
       });

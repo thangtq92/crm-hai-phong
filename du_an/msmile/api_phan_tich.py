@@ -375,6 +375,18 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
     if chi_don:
         return ds_don
 
+    # Doanh số cạnh từng lựa chọn: mọi đơn đã chốt trong khoảng đang xem, không theo bộ lọc, để còn thấy mã chưa chọn bán được bao nhiêu
+    dt_chon = {k: defaultdict(int) for k in NHIEU}
+    for r in db.execute(f"SELECT camp,tk,ma,page,SUM(doanh_thu) dt FROM {g.don} WHERE chot=1 AND (camp='' OR mess=1) AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ma,page", (tu, den)):
+        for x in ('ma', 'tk', 'page'):
+            dt_chon[x][r[x] or 'Chưa rõ'] += r['dt'] or 0
+            if r[x] and r['dt']:
+                co[x].add(r[x])
+        if r['camp']:
+            dt_chon['nguoi'][nguoi(r['camp'])] += r['dt'] or 0
+            dt_chon['uu'][uu((r['camp'], r['tk']))] += r['dt'] or 0
+    xep_chon = lambda k, ds: sorted(ds, key=lambda t: (t == 'Chưa rõ', -dt_chon[k][t], t))  # noqa: E731
+
     ngan = _ngan(db, den, dk, hop_camp, khoa, (cap,), g, moc_id) if cap != 'ngay' else {}
 
     def dong(c, k, o):
@@ -422,7 +434,7 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False):
                 khac=None if theo_camp else khac, sai_id=sai, camp_la=la, doi=doi, khach_cu=cu, dt_cu=dt_cu, nguoi_cu=len(nguoi_cu), ngan_sach=ns, top=top, yeu=yeu,
                 lang_phi=dict(chi=tien_phi, camp=len(phi), pt=_chia(tien_phi, tong['chi']), thieu_id=tu < moc_id, tu_id=moc_id,
                               ds=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'chi', 'tin_nhan', 'bat', 'tuoi')} for d in phi[:5]]), luy=luy, ds=ds, nguong=n, ten_goi=goi,
-                chon={k: sorted(v | chon[k]) for k, v in co.items()})
+                chon={k: xep_chon(k, v | chon[k]) for k, v in co.items()}, dt_chon=dt_chon)
 
 
 @route('GET', '/api/ads/phan_tich', quyen='ms_ads')

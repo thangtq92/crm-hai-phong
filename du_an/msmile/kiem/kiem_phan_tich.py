@@ -128,6 +128,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('top, yếu bỏ dòng chi ít', tk['dong']['ten'] == 'TK 2' and next(x for x in g['yeu'] if x['cap'] == 'tk')['dong'] is None, (g['top'], g['yeu']))
         ok('lãng phí', g['lang_phi']['chi'] == 138382 and g['lang_phi']['camp'] == 1, g['lang_phi'])
         ok('không lẫn Shopee', 'TK Shopee' not in g['chon']['tk'] and 'Shop' not in g['chon']['page'], g['chon'])
+        c, dt = g['chon'], g['dt_chon']
+        ok('lựa chọn xếp theo doanh số, Chưa rõ cuối cùng', all(c[x] == sorted(c[x], key=lambda v: (v == 'Chưa rõ', -dt[x].get(v, 0), v)) for x in ('ma', 'tk', 'page')) and dt['ma'][c['ma'][0]] == max(v for t, v in dt['ma'].items() if t != 'Chưa rõ') > 0, (c, dt))
+        ok('doanh số cạnh lựa chọn cộng lại bằng mọi đơn chốt', sum(dt['ma'].values()) == sum(dt['page'].values()) == sum(dt['tk'].values()) == g['tong']['dt'] + g['khac']['dt'] + g['sai_id']['dt'], dt)
+        ok('doanh số cạnh mã khớp bảng theo mã', all(dt['ma'].get(t, 0) >= x['dt'] for t, x in m.items()), dt['ma'])
         n = g['ngan_sach']
         ok('ngân sách: không cộng đôi dòng nhóm của ABO, tính cả camp chưa tiêu, bỏ camp tắt và Shopee', (n['tong'], n['camp'], n['tieu'], n['con']) == (750000, 3, 490281, 259719), n)
         ok('ngân sách theo bộ lọc, không đổi theo khoảng ngày', k['ns']['ma']['tong'] == 500000 and k['nsp']['tong'] == 500000 and k['ns']['tuan'] == n, (k['ns'], k['nsp']))
@@ -174,7 +178,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('lọc kết quả theo ngưỡng của đội', (th['tot'][3], th['dat'][3]) == (['1'], ['2']), th)
         ok('nên tắt: đang bật, chi đủ, chưa có đơn', th['nen_tat'][3] == ['9'] and th['duoi'][3] == ['1', '3'], th)
         ok('lọc loại camp, người chạy, mục tiêu, camp mới', th['abo'][3] == ['2', '9'] and th['cbo'][3] == ['1', '3', 'c'] and th['hai'][0] == 160000 and th['uu'][3] == ['2', '3'] and th['moi'][3] == ['1', '3', '9'], th)
-        ok('lọc kết quả đi cùng lọc mã', th['ma'][3] == ['3'] and th['chon'] == [['Chưa rõ', 'Hải'], ['Chưa rõ', 'Tin nhắn mua hàng']], th)
+        ok('lọc kết quả đi cùng lọc mã', th['ma'][3] == ['3'] and th['chon'] == [['Hải', 'Chưa rõ'], ['Tin nhắn mua hàng', 'Chưa rõ']], th)
         a, *khac = k['ngan']
         ok('3, 7 ngày khớp Sheet: ROAS 3,95 và 4,03, tăng 2%', round(a['3']['roas'], 2) == 3.95 and round(a['7']['roas'], 2) == 4.03 and round(a['7']['ss'], 2) == .02 and a['3']['ss'] is None, a)
         ok('chi, doanh số, đơn từng khoảng', [(a[n]['chi'], a[n]['dt'], a[n]['don']) for n in '357'] == [(991944, 3915000, 2), (1091944, 3915000, 2), (1191944, 4804000, 3)], a)
