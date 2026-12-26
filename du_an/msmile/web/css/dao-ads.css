@@ -4,7 +4,7 @@
 
 .da-san { --lai: #7fe3b4; --lo: #ff9a88; } .da-san .bd-trai { width: 300px; }
 .da-san .bd-noi { flex-wrap: nowrap; justify-content: space-between; } .da-san .bd-noi span { white-space: nowrap; } .da-camp { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px !important; }
-.da-chinh span { display: block; font-size: 13px; color: var(--s-mo); } .da-chinh b { display: block; font-weight: 300; font-size: 50px; line-height: 1.12; letter-spacing: -.02em; color: var(--lai); white-space: nowrap; } .da-san.lo .da-chinh b { color: var(--lo); }
+.da-chinh span { display: block; font-size: 13px; color: var(--s-mo); } .da-chinh b { display: block; font-weight: 300; font-size: 50px; line-height: 1.12; letter-spacing: -.02em; color: var(--lai); white-space: nowrap; } .da-san.lo .da-chinh b { color: var(--lo); } .da-san.thieu .da-chinh b { color: #f3d9a0; }
 .da-ba { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 12px; margin-top: 10px; } .da-ba span { display: block; font-size: 12px; color: var(--s-mo); white-space: nowrap; } .da-ba b { font-size: 19px; font-weight: 500; white-space: nowrap; }
 .da-san .bd-y { margin-top: 12px; } .da-san .bd-y:empty { display: none; }
 .da-san .da-viec { gap: 2px; margin: 12px 0 0 -9px; } .da-san .da-viec button { padding: 4px 9px; white-space: nowrap; } .da-viec b { margin-left: 5px; font-weight: 600; color: var(--m); }
