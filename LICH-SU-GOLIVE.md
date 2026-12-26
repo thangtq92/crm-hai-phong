@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.30 (đang chạy)** | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
+| **3.31 (đang chạy)** | 26/12/2026 17:47 | Msmile: thẻ Nhân bản, cây chiến dịch kèm mẫu quảng cáo, 7 cách nhân | gb33e2f18 |
+| 3.30 | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
 | 3.29 | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
 | 3.28 | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
 | 3.27 | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
@@ -58,6 +59,27 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.31, 26/12/2026 17:47
+
+**Cập nhật**
+- Msmile, màn Tăng, tắt, lên camp có thêm thẻ Nhân bản: cây chiến dịch, nhóm, bài kèm mẫu quảng cáo thật (ảnh, tiêu đề, chữ, nút, đường dẫn bài viết) và kết quả 3, 7, 14, 30 ngày.
+- Tích chọn từng camp, nhóm, bài ở nhiều camp cùng lúc. Tích camp hay nhóm là lấy các bài đang bật, bấm lần nữa là bỏ.
+- Bảy cách nhân: giữ nguyên cấu trúc, gộp vào một camp, mỗi bài một nhóm, mỗi nhóm một camp, mỗi bài một camp, thêm nhóm vào camp có sẵn, thêm bài vào nhóm có sẵn.
+- Chọn 1 đến 10 bản cho mỗi mục, tối đa 30 bản một lượt. Ngân sách như bản gốc, đặt mới hoặc tăng giảm phần trăm. Tạo để tắt, hẹn ngày hoặc chạy ngay.
+- Bảng xem lại trước khi gửi: sửa tên, ngân sách từng bản, có tổng tiền mỗi ngày.
+
+**Đã sửa lỗi**
+- Nhân bản nhóm trước đây không hẹn giờ được, nay hẹn được.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mới thử với Facebook giả trên máy, chưa tạo thật trên tài khoản quảng cáo. Lần đầu nên nhân một bài, để tắt.
+- Page chưa giao cho khóa Facebook thì việc nhân bản vẫn dừng ở bước kiểm, xem Thiết lập quyền, Kiểm tra quyền Page.
+- Nhân nhiều bản một lượt chạy lần lượt từng việc để tránh Facebook giới hạn, nên có thể mất vài phút.
+- Bản quay lại: `/root/truoc-gb33e2f18.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.30, 26/12/2026 17:42
 
