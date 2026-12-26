@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.45 (đang chạy)** | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
+| **3.46 (đang chạy)** | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
+| 3.45 | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
 | 3.44 | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
 | 3.43 | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
 | 3.42 | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
@@ -73,6 +74,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.46, 27/12/2026 06:43
+
+**Cập nhật**
+- Sức khỏe hệ thống có cảnh báo thật: CRM tự soi mỗi phút, mở cảnh báo khi web không mở được, dự án dừng, CPU, RAM, ổ đĩa cao, sao lưu trễ hoặc hỏng, chứng chỉ https sắp hết hạn, nhiều lượt hỏng, nhiều lượt sai mật khẩu, mã phần mềm bị sửa. Mức nguy kêu chuông Chủ hệ thống, ổn lại ba phút thì tự đóng và báo.
+- Mỗi cảnh báo có nút Tôi lo việc này, ghi tên và ghi chú. Mức cảnh báo sửa được ngay trên màn.
+- Thêm thời gian web chạy 30 ngày, lượt truy cập tốt, bị từ chối, bị hỏng, dữ liệu gửi đi, chỗ đã dùng của từng dự án, bảng nặng nhất, bản sao lưu mới nhất kèm mã kiểm, lớp bảo vệ trên trình duyệt.
+- Màn tự cập nhật mỗi phút, ghi rõ số cũ bao lâu, mất kết nối thì có dòng báo đỏ. Xuất CSV, in hoặc lưu PDF theo 24 giờ, 7 ngày, 30 ngày.
+- Lãnh đạo xem được phần tổng quan, không thấy địa chỉ mạng, cấu hình, không bấm được nút nào.
+- Có địa chỉ /healthz để nối dịch vụ theo dõi từ bên ngoài. Số từng phút giữ 7 ngày, số theo giờ giữ 90 ngày.
+
+**Đã sửa lỗi**
+- Chứng chỉ https trước đây chỉ được xem khi có người bấm Kiểm lại, nay tự xem sáu giờ một lần.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- CRM tự soi từ trong máy chủ: máy chủ sập hẳn thì chỉ biết khi nó chạy lại. Muốn báo ngay cần nối một dịch vụ theo dõi bên ngoài vào /healthz.
+- Chưa có xác thực hai lớp cho tài khoản quản trị.
+- Cảnh báo mới chỉ vào chuông trong CRM, chưa gửi Slack, Telegram hay email.
+- Bản quay lại: `/root/truoc-g42e0f374.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.45, 27/12/2026 06:27
 
