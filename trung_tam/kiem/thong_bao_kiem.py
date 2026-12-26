@@ -256,7 +256,7 @@ with May(8729) as m:
     v = lambda ids, ai=(11,), nghi=0, **k: {'khoa': 'v', 'loai': 'don_vuong', 'ai': list(ai), 'ids': ids, 'tieu': f'{len(ids)} đơn vướng', 'nd': '', 'duong': '#pos-hoan', 'nut': 'Xem', 'nghi': nghi, 'chu': False, **k}
     nhan(v(['1', '2']))
     t = tin(a, 'don_vuong')
-    kt('việc mở lên chuông, mở đúng dự án', len(t) == 1 and t[0]['duong'] == '/thu/#pos-hoan' and t[0]['noi'] == 'Dự án Thử' and not tin(b), t)
+    kt('việc mở lên chuông, mở đúng dự án', len(t) == 1 and t[0]['duong'] == '/thu/#pos-hoan' and t[0]['noi'] == 'Dự án Thử' and not tin(b, 'don_vuong'), t)
     nhan(v(['1', '2']))
     nhan(v(['1', '2', '3']))
     kt('hỏi lại không thêm dòng, có việc mới thì sửa đúng dòng đó', [i['tieu'] for i in tin(a, 'don_vuong')] == ['3 đơn vướng'])
@@ -272,7 +272,7 @@ with May(8729) as m:
     nhan()
     kt('hết việc thì tin tự hết', not tin(a, 'don_vuong') and not sql('SELECT 1 FROM tb_theo'))
     nhan(v(['1'], chu=True), {**v(['1']), 'khoa': 'x', 'loai': 'loai-moi-chua-biet'})
-    kt('gửi kèm Chủ hệ thống, loại lạ bỏ qua', len(tin(chu, 'don_vuong')) == 1 and len(tin(a)) == 1)
+    kt('gửi kèm Chủ hệ thống, loại lạ bỏ qua', len(tin(chu, 'don_vuong')) == 1 and len([i for i in tin(a) if i['loai'] != 'nhac_ca']) == 1)  # vòng nền nhắc chấm công lại ngay sau khi xóa hết tin
     nhan(v(['1'], duong='https://xau.vn'))
     kt('dự án không đưa được link ra ngoài', tin(a, 'don_vuong')[0]['duong'] == '')
     kh = lambda n: {'loai': 'khach_moi', 'ai': [11], 'n': n, 'nhieu': 'Bạn được chia {n} khách mới', 'nd': '', 'duong': '#khach', 'nut': 'Xem khách'}
