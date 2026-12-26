@@ -140,9 +140,9 @@ class PosGia:
     def __init__(s, k): pass
     def doc_het(s, d, tr, start_time, end_time): return [dict(id='c1', name='1-MSmile-BD577-An-Mess-CBO-Page2', status='ACTIVE', ad_account=dict(id='act_111', name='TK3 MSmile', currency='VND'), insights=dict(spend=1000, ad_ids=['100000001', 100000002]))]
 goc_pos, pc.Goi = pc.Goi, PosGia
-ra['pos'] = [t.lay_so(), len(dem()), xem()['tong']['chi'], xem()['tong']['don'], goi(t.xem_nguon)['nguon']]
+ra['pos'] = [t.lay_so(), len(dem()), xem()['tong']['chi'], xem()['tong']['don'], goi(t.xem_nguon)['nguon']]; ra['so_fb'] = [xem()['so_fb'], xem()['canh']]
 pc.Goi = goc_pos
-luu_khoa('facebook', KHOA); t.lay_so(); ra['bo_tam'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE nguon='pos'").fetchone()[0], xem()['tong']['chi']]
+luu_khoa('facebook', KHOA); t.lay_so(); ra['so_fb'].append(xem()['so_fb']); ra['bo_tam'] = [db.execute("SELECT COUNT(*) FROM fb_qc_ngay WHERE nguon='pos'").fetchone()[0], xem()['tong']['chi']]
 pc.Goi = lambda k: 1 / 0
 print(json.dumps(ra, ensure_ascii=False), flush=True)
 os._exit(0)
@@ -191,6 +191,7 @@ ok('nhóm, Page, bộ lọc', sorted(map(tuple, d['nhom'])) == [('nhom g0', 0, 1
 ok('API trả đúng dạng', d['api']['co_du_lieu'] and d['api']['that'], d['api'])
 ok('tình trạng nguồn, không lộ khóa', d['nguon'] == ['fb', 'xxxx', ['TK3 MSmile', 'TK3 Tường Vi Msmile'], 8, 6, 5] and d['giau'], d['nguon'])
 ok('không đụng bảng của báo cáo theo Sheet', d['sheet'] == [0, 0, 0], d['sheet'])
+ok('số tạm của POS không có đơn Facebook: không cảnh báo bừa, có số Facebook thì so lại', d['so_fb'] == [False, [], True], d['so_fb'])
 ok('lấy lại không nhân đôi', d['lai'])
 ok('Facebook sửa số thì theo số mới', sorted(map(tuple, d['sua'])) == [('100000001', 100000), ('100000001', 210000), ('100000003', 300000)], d['sua'])
 ok('quá nhiều số thì tự chia nhỏ', d['chia'] == ['', 3], d['chia'])

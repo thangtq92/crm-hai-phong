@@ -53,6 +53,11 @@ def ten_page(db):
     return {r['so']: r['ten'] for r in db.execute('SELECT so,ten FROM fb_page')}
 
 
+def thieu_fb(db, tu, den):
+    """Có ngày còn dùng số tạm của POS Cake: số đó không có đơn Facebook báo."""
+    return bool(db.execute("SELECT 1 FROM fb_qc_ngay WHERE nguon='pos' AND ngay BETWEEN ? AND ? LIMIT 1", (tu, den)).fetchone())
+
+
 def nap_luc(db):
     return cau_hinh(db, 'ads_that').get('luc', '')
 

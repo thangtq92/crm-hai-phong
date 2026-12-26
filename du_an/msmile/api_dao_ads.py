@@ -11,7 +11,7 @@ from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 
 TOI_DA = 200  # số ngày nhiều nhất một lần xem
-HOA_VON = pt.CHIA_TY_LE / (pt.CON_LAI * pt.MUC_LAI)  # ROAS làm hoa hồng thực vừa bằng 0
+HOA_VON = pt.HOA_VON
 
 
 def _tung_ngay(db, tu, den):

@@ -57,7 +57,7 @@
 
 /* Mua lần 2 */
 .kt-tl { display: flex; align-items: center; gap: 28px; } .kt-tl > div { flex: none; } .kt-hai td small { white-space: nowrap; } .kt-tl > div > span { display: block; font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .kt-tl > div > b { font-size: 30px; line-height: 1.2; font-weight: 650; } .kt-tl p span { display: block; }
-.kt-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; align-items: start; } .kt-hai > .khoi { margin: 0; }
+.kt-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; } .kt-hai > .khoi { margin: 0; }
 .kt-hai .bc-bang .rong { width: 22%; min-width: 60px; }
 
 @media (max-width: 1560px) { .kt-luoi { gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.05fr) minmax(0, 1.1fr); } .kt-the { padding: 12px; } .kt-cot { gap: 3px; } .kt-mausac { column-gap: 4px; } .kt-mausac button { gap: 6px; padding: 0 4px; font-size: 13px; } .kt-ma { gap: 6px; } .kt-ma .anh-sp { width: 40px; height: 40px; } .kt-ma button { gap: 7px; padding-right: 5px; } .kt-nhom .khi { display: none; } .kt-nhom button { padding: 11px 12px; gap: 10px; } }
