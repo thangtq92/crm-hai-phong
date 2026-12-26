@@ -45,7 +45,7 @@
       const S = D.sao;
       ve(el, html`<section class="khoi">${dong('Tự sao lưu', `Mỗi ngày một bản cho từng dự án và Trung tâm, giữ ${D.giu_sao} ngày`, html`<span class="tt tot">Luôn bật</span>`)}
         ${dong('Kiểm tra dữ liệu và bản sao', S.kiem ? `Lần gần nhất ${fmt.gio(S.kiem)}, ${S.so} nơi` : 'Chưa kiểm lần nào', html`<span class="tt ${!S.kiem ? '' : S.hong.length ? 'xau' : 'tot'}">${!S.kiem ? 'Chưa có' : S.hong.length ? `${S.hong.length} nơi hỏng` : 'Đều tốt'}</span>`)}
-        ${dong('Sức khỏe máy chủ', 'Tốc độ, ổ đĩa, từng dự án', mo('#suc-khoe', 'Mở sức khỏe'))}${dong('Nhật ký', 'Giữ mãi, không tự xóa', mo('#nhat-ky', 'Mở nhật ký'))}</section>`);
+        ${dong('Sức khỏe máy chủ', 'Tốc độ, ổ đĩa, từng dự án', mo('#suc-khoe', 'Mở sức khỏe'))}${dong('Lịch sử Golive', 'Từng bản đã lên: cập nhật, lỗi đã sửa, chỗ cần lưu ý', mo('#suc-khoe?the=golive', 'Xem lịch sử'))}${dong('Nhật ký', 'Giữ mãi, không tự xóa', mo('#nhat-ky', 'Mở nhật ký'))}</section>`);
     },
   };
   App.page('cai-dat-ht', {

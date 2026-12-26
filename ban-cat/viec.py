@@ -102,6 +102,18 @@ def xem():
     print('Sẽ lên:\n' + (git('log', '--no-merges', '--format=  %h %s', f'{s}..main', '--', *MA) or '  (không có gì mới)')); return s, m
 
 
+
+LICH_SU = '/var/lib/crm-hai-phong/du-lieu/trung-tam/lich-su-golive.md'
+
+
+def gui_lich_su(tep, t):
+    """Màn Lịch sử Golive đọc tệp này. Hỏng thì chỉ báo, bản mới vẫn đang chạy bình thường."""
+    tam = f'/tmp/lich-su-{t}.md'
+    if subprocess.run(['scp', '-q', '-i', KHOA_SSH, '-o', 'BatchMode=yes', tep, f'{MAY}:{tam}']).returncode or ssh(f'install -m 640 -o crm -g crm {tam} {LICH_SU}.moi && mv -f {LICH_SU}.moi {LICH_SU}; k=$?; rm -f {tam}; exit $k')[0]:
+        print('Lịch sử Golive trên CRM: CHƯA cập nhật được, lần đẩy sau sẽ có đủ')
+    else: print('Lịch sử Golive trên CRM: đã cập nhật')
+
+
 def len_that(a):
     if not a.duyet.strip(): dung('thiếu lời duyệt của người dùng')
     if not re.fullmatch(r'\d+\.\d+', a.so): dung('số bản dạng 3.13')
@@ -128,7 +140,7 @@ def len_that(a):
             x, n2 = re.subn(r'(?m)^## (?=\d+\.\d+, )', lambda q: f'## {a.so}, {luc}\n\n{ghi}\n- Bản quay lại: `/root/truoc-{t}.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.\n\n## ', x, count=1)
             if n1 + n2 != 2: dung('ĐÃ LÊN nhưng không ghi được lịch sử, ghi tay')
             open(p, 'w', encoding='utf-8', newline='').write(x)
-            git('commit', '-qam', f'Lên {a.so}: {a.tom}\n\nNgười dùng duyệt: {a.duyet}\nGói {t}, bản {m[:8]}', o=d); dua_vao_main(git('rev-parse', 'HEAD', o=d))
+            git('commit', '-qam', f'Lên {a.so}: {a.tom}\n\nNgười dùng duyệt: {a.duyet}\nGói {t}, bản {m[:8]}', o=d); dua_vao_main(git('rev-parse', 'HEAD', o=d)); gui_lich_su(p, t)
         finally: git('worktree', 'remove', '--force', d, ok=False)
     print(f'ĐÃ LÊN CRM THẬT bản {a.so}, gói {t}')
 
