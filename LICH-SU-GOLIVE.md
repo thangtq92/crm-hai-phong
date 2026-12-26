@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.17 (đang chạy)** | 26/12/2026 12:44 | Bản đồ chiến dịch Msmile, tỷ lệ hoàn trên nhãn bản đồ giao hàng, nút Xuất GIF | g84897ed2 |
+| **3.17 (đang chạy)** | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
+| 3.17 | 26/12/2026 12:44 | Bản đồ chiến dịch Msmile, tỷ lệ hoàn trên nhãn bản đồ giao hàng, nút Xuất GIF | g84897ed2 |
 | 3.16 | 26/12/2026 12:35 | Phân tích Ads: ROAS, doanh số, chi phí 3, 5, 7 ngày kèm % tăng giảm; bộ lọc ngày thêm 3 và 5 ngày | gf33ef032 |
 | 3.15 | 26/12/2026 12:18 | Phân tích Ads: lọc gọn, tên Page, ID tài khoản, lọc nhanh; phóng to toàn màn hình ở mọi dự án | gf30db7d9 |
 | 3.14 | 26/12/2026 12:07 | Bản đồ giao hàng: nhìn thẳng, xe tải theo hãng có logo Viettel Post, kéo và phóng dễ hơn | gf3a96c80 |
@@ -44,6 +45,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.17, 26/12/2026 12:58
+
+**Cập nhật**
+- Thanh "Tìm khách, Thêm khách" trên cùng chỉ còn ở các màn làm việc với khách và đơn. Các màn báo cáo, quảng cáo, kho, cài đặt bỏ thanh này. Nút thu gọn menu chuyển lên cạnh logo.
+- Phân tích Ads: ảnh sản phẩm ở đầu dòng lấy theo mã hàng. Mỗi cột một con số, 3, 5, 7 ngày tách nhóm riêng. Số Facebook báo và số đầy đủ xem khi rê chuột.
+- Phân tích Ads, Mã win, Camp đang chạy: bấm tiêu đề cột để xếp, bấm hình phễu để lọc từng cột.
+- Bảng rộng hơn khung thì thanh cuộn ngang nằm trên đầu bảng.
+
+**Đã sửa lỗi**
+- Menu thu gọn không còn thanh cuộn ngang thừa ở đáy.
+
+**Lỗi phát hiện, chưa sửa**
+- Chưa có.
+
+**Nguy cơ còn lại**
+- Mới xem trên dữ liệu bịa, Chrome máy tính và cỡ màn điện thoại 390. Chưa thử trên iPhone thật.
+- Mã hàng chưa có ảnh trong mục Sản phẩm thì hiện hình hộp.
+- Bản quay lại: `/root/truoc-gc963174e.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.17, 26/12/2026 12:44
 
