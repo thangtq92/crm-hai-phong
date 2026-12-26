@@ -38,8 +38,8 @@ class Nguoi:
     def goi(self, m, d, b=None):
         c = http.client.HTTPConnection('127.0.0.1', PORT, timeout=60)
         c.request(m, d, json.dumps(b) if b is not None else None, {'X-CRM': '1', 'Cookie': self.ck, 'Content-Type': 'application/json'})
-        r = c.getresponse(); t = r.read(); x = r.headers.get('Set-Cookie')
-        if x: self.ck = x.split(';')[0]
+        r = c.getresponse(); t = r.read(); x = r.headers.get_all('Set-Cookie')
+        if x: self.ck = '; '.join(i.split(';')[0] for i in x)  # cookie phiên và cookie nhận ra máy
         try: return r.status, json.loads(t)
         except ValueError: return r.status, t.decode('utf-8', 'replace')
 

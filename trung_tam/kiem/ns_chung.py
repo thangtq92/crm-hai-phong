@@ -35,8 +35,9 @@ class Nguoi:
         r = c.getresponse()
         data = r.read()
         self.td = {k.lower(): v for k, v in r.getheaders()}
-        if 'set-cookie' in self.td:
-            self.ck = self.td['set-cookie'].split(';')[0]
+        moi = [v.split(';')[0] for k, v in r.getheaders() if k.lower() == 'set-cookie']
+        if moi:  # giữ đủ mọi cookie như trình duyệt
+            self.ck = '; '.join(f'{k}={v}' for k, v in {**dict(i.split('=', 1) for i in self.ck.split('; ') if i), **dict(i.split('=', 1) for i in moi)}.items())
         c.close()
         if self.td.get('content-encoding') == 'gzip':
             data = gzip.decompress(data)
