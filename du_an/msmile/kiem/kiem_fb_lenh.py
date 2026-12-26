@@ -393,6 +393,11 @@ ht = lambda i, **k: api('POST', 'hoan_tac', dict(id=i, ma=ma()) | k)  # noqa: E7
 lam_moi(); i = lenh('camp', '10', 'tat')[1]['id']
 ok('lệnh vừa xong hoàn tác được', viec(i)['lai'] and not viec(i)['tiep'])
 s, d = ht(i); ok('hoàn tác tắt', s == 200 and F.o['10']['status'] == 'ACTIVE' and q('SELECT loai,hoan_tac FROM fb_lenh WHERE id=?', i) == [('tat', d['id'])] and q("SELECT bat FROM fb_camp WHERE id='10'") == [(1,)] and not viec(i)['lai'], (s, d))
+lam_moi(); i = lenh('camp', '10', 'tat', danh_dau=dict(camp='Camp CBO', tk='TK1', hanh_dong='tat'))[1]['id']; dl = [q('SELECT da_lam FROM camp_lenh'), ht(i)[0], q('SELECT da_lam FROM camp_lenh')]
+ok('hoàn tác thì bỏ luôn dấu Đã làm', dl == [[(1,)], 200, [(0,)]], dl)
+F.o['10'].update(status='PAUSED', daily_budget=0, lifetime_budget=9000000); n = len(F.post)
+ok('camp ngân sách trọn đời thì không bật từ CRM', lenh('camp', '10', 'bat')[0] == 400 and len(F.post) == n)
+lam_moi(); i = lenh('camp', '10', 'tat')[1]['id']; ht(i)
 n = len(F.post); ok('không hoàn tác hai lần', ht(i)[0] == 409 and len(F.post) == n)
 i = lenh('camp', '20', 'ngan_sach', ngan_sach=400000)[1]['id']; giua = abo()
 ok('hoàn tác ngân sách ABO về đúng từng nhóm', ht(i)[0] == 200 and abo() == [100000, 70000, 30000, 50000] != giua, abo())
@@ -588,6 +593,8 @@ s, d = api('GET', 'khung', dict(ke_hoach=str(kh(tk='TK3')))); ok('khung: tài kh
 s, d = nhan_ban('10', 'KH mới', ke_hoach=i, ngan_sach=250000, chay='ngay')
 ok('đưa một dòng lên: thành Đã lên', s == 200 and q('SELECT tt,ten_camp,ngan_sach,du_phong FROM camp_ke_hoach WHERE id=?', i) == [('da_len', 'KH mới', 250000, 0)] and q('SELECT len_luc FROM camp_ke_hoach WHERE id=?', i)[0][0] and not du_camp('KH mới', 250000, False, CBO, True), (s, d))
 n = len(F.post); ok('không lên hai lần', nhan_ban('10', ke_hoach=i, ngan_sach=250000)[0] == 409 and api('GET', 'khung', dict(ke_hoach=str(i)))[0] == 409 and len(F.post) == n)
+lam_moi(); n = len(F.post)
+ok('dòng chưa duyệt, camp khác tài khoản đề xuất thì không lên', [nhan_ban('10', ke_hoach=kh(tt='de_xuat'), ngan_sach=250000)[0], nhan_ban('10', ke_hoach=kh(tk='TK2', stt=2), ngan_sach=250000)[0]] == [400, 400] and len(F.post) == n)
 lam_moi(); i, kq = kh(), []
 ds = [threading.Thread(target=lambda: kq.append(api('POST', 'nhan_ban', dict(id='10', ten='KH', ke_hoach=i, ngan_sach=250000, ma=ma()))[0])) for _ in range(4)]
 [t.start() for t in ds]; [t.join() for t in ds]; cho()

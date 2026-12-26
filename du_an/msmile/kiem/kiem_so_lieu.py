@@ -10,7 +10,7 @@ from kiem_msmile import chay_ma, ng, ok, so  # noqa: E402
 MA = """import json, sqlite3
 from crm import core, du_an
 du_an.nap_api()
-from da import ads, api_ads, api_doanh_so, api_hoan, api_camp, api_khai_thac
+from da import ads, api_ads, api_hoan, api_camp, api_khai_thac
 from da.ads import *
 db = core.db()
 ng = lambda n: cong_ngay(core.hom_nay(), n)
@@ -31,15 +31,11 @@ class X:
     def __init__(s, **q): s.db, s.q = db, q
 c = {d['ma']: d for d in ads.cham(db, 'ma')}
 loi = None
-try: api_ads.tong_quan(X(tu=ng(0), den=ng(-1)))
+try: api_ads._khoang(dict(tu=ng(0), den=ng(-1)))
 except core.Loi as e: loi = str(e)
-qua, nay, tuan = api_ads.tong_quan(X(tu=ng(-1), den=ng(-1))), api_ads.tong_quan(X()), api_ads.tong_quan(X(tu=ng(-6), den=ng(0)))
-ds1, ds2 = api_doanh_so.doanh_so_ngay(X(tu=ng(-3), den=ng(-2))), api_doanh_so.doanh_so_ngay(X())
 print(json.dumps(dict(cham={k: {x: v[x] for x in ('hoan','hoa_von','bien','roas_sau_hoan','hang','cong','ly_do')} for k, v in c.items()},
   tay=[ads.bien_loi(3, 10), ads.bien_loi(None, 10), ads.bien_loi(5, 100), ads.bien_loi(1.08 / 0.42, 0)], loi=loi,
-  qua=dict(chi=qua['tong']['chi'], truoc=qua['truoc']['chi'], ngay=len(qua['theo_ngay']), bien=qua['tong']['bien']),
-  nay=dict(chi=nay['tong']['chi'], so=nay['so'], nd=nay['ngay_du']), tuan=dict(so=[tuan['so']['tu'], tuan['so']['den']], truoc=tuan['truoc']['den']),
-  ds1=dict(dt=ds1['chon']['dt'], truoc=ds1['truoc']['dt'], n=len(ds1['theo_ngay'])), ds2=dict(don=ds2['chon']['don'], moi=ds2['moi_nhat']),
+  nd=ads.ngay_du(db),
   hoan=[api_hoan.tong(X())['tong']['don'], api_hoan.tong(X())['moi_nhat'], api_hoan.tong(X(tu=ng(-1), den=ng(-1)))['tong']['don']],
   trang=[api_khai_thac._trang(X(trang=t, moi=m), list(range(25))) for t, m in ((1, 10), (3, 10), (9, 20))]), ensure_ascii=False))
 """
@@ -66,10 +62,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('ROAS sau hoàn vẫn đúng', abs(c['BD101']['roas_sau_hoan'] - 2.7) < 1e-3)
         ok('biên từng trường hợp', abs(k['tay'][0] - 1.05) < 1e-6 and k['tay'][1:3] == [None, 0.0] and abs(k['tay'][3] - 1) < 1e-9, k['tay'])
         ok('từ ngày sau đến ngày thì báo', 'trước' in (k['loi'] or ''), k['loi'])
-        ok('Kinh doanh theo ngày chọn', k['qua']['chi'] == k['qua']['truoc'] == 3000000 and k['qua']['ngay'] == 14 and k['qua']['bien'] > 1, k['qua'])
-        ok('hôm nay chưa có số ads: nói được ngày đủ số', k['nay'] == dict(chi=0, so=None, nd=ng(-1)), k['nay'])
-        ok('so kỳ trước chỉ tới ngày đủ số', k['tuan'] == dict(so=[ng(-6), ng(-1)], truoc=ng(-7)), k['tuan'])
-        ok('Doanh số theo khoảng', k['ds1'] == dict(dt=16600000, truoc=16600000, n=2) and k['ds2'] == dict(don=0, moi=ng(-1)), (k['ds1'], k['ds2']))
+        ok('hôm nay chưa có số ads: nói được ngày đủ số', k['nd'] == ng(-1), k['nd'])
         ok('Tỷ lệ hoàn theo ngày gửi', k['hoan'] == [0, ng(-1), 30], k['hoan'])
         ok('phân trang ở máy chủ', [[t, len(d)] for t, d in k['trang']] == [[1, 10], [3, 5], [2, 5]], k['trang'])
 

@@ -156,21 +156,16 @@
  },
  "quyen": [
   [
-   "Quảng cáo và doanh số",
+   "Quảng cáo",
    [
     [
-     "ms_doanh_so",
-     "Doanh số hàng ngày",
-     "Có chi phí quảng cáo từng ngày"
-    ],
-    [
      "ms_ads",
-     "Kinh doanh, Phân tích Ads, Mã win",
+     "Phân tích Ads, Ads từ POS, Facebook",
      "Chi phí quảng cáo, ROAS"
     ],
     [
      "ms_camp",
-     "Lên camp, Camp đang chạy",
+     "Tăng, tắt, lên camp",
      "Lập, duyệt kế hoạch camp"
     ],
     [
@@ -192,11 +187,6 @@
      "ms_khai_thac",
      "Khai thác khách",
      "Gọi ai hôm nay, hàng mới, mua lần 2"
-    ],
-    [
-     "ms_bc_hang",
-     "Báo cáo theo mã, size, màu",
-     ""
     ]
    ]
   ],
@@ -214,40 +204,34 @@
  "vai_tro": {
   "giam_doc": {
    "them": [
-    "ms_doanh_so",
     "ms_ads",
     "ms_camp",
     "ms_hoan_ty_le",
-    "ms_hoan",
-    "ms_bc_hang"
+    "ms_hoan"
    ]
   },
   "truong_nhom": {
    "them": [
     "ms_hoan",
-    "ms_khai_thac",
-    "ms_bc_hang"
+    "ms_khai_thac"
    ]
   },
   "sale": {
    "them": [
     "ms_hoan",
-    "ms_khai_thac",
-    "ms_bc_hang"
+    "ms_khai_thac"
    ]
   },
   "cskh": {
    "them": [
     "ms_hoan",
-    "ms_khai_thac",
-    "ms_bc_hang"
+    "ms_khai_thac"
    ]
   },
   "marketing": {
    "ten": "Marketing",
    "mo_ta": "Quảng cáo, camp, tỷ lệ hoàn. Không thấy tên và số điện thoại khách",
    "quyen": [
-    "ms_doanh_so",
     "ms_ads",
     "ms_camp",
     "ms_hoan_ty_le",
@@ -259,11 +243,11 @@
  "ket_noi": {
   "pancake": {
    "shop": "",
-   "giu_don_cu": true, "day": true
+   "giu_don_cu": true,
+   "day": true
   }
  },
  "api": [
-  "api_doanh_so",
   "api_ads",
   "api_phan_tich",
   "api_dao_ads",
@@ -271,7 +255,6 @@
   "api_hoan",
   "api_khai_thac",
   "api_chia_khach",
-  "api_bao_cao_hang",
   "api_nap_ads",
   "api_nap_sheet",
   "api_nap_khach",
@@ -279,37 +262,30 @@
  ],
  "js": [
   "chung-ms.js",
-  "kinh-doanh.js",
   "phan-tich.js",
   "dao-ads.js",
-  "ma-win.js",
   "dieu-khien.js",
   "len-camp.js",
-  "camp-chay.js",
-  "doanh-so.js",
   "chia-khach.js",
   "khai-thac.js",
   "hoan-hang.js",
-  "bao-cao-hang.js",
   "doi-hang.js",
   "nap-khach.js",
   "nap-so-lieu.js"
  ],
  "css": [
   "chung-ms.css",
-  "kinh-doanh.css",
   "phan-tich.css",
   "dao-ads.css",
-  "ma-win.css",
   "len-camp.css",
-  "camp-chay.css",
-  "doanh-so.css",
   "khai-thac.css",
   "chia-khach.css",
   "hoan-hang.css",
-  "bao-cao-hang.css",
   "doi-hang.css",
   "nap-so-lieu.css"
  ],
- "luu_y_bao_cao": "Màn này chỉ tính đơn mới: tạo trong CRM hoặc lấy từ POS Cake. Số cũ nạp từ Google Sheet xem ở Kinh doanh và Doanh số hàng ngày."
+ "luu_y_bao_cao": "Màn này chỉ tính đơn mới: tạo trong CRM hoặc lấy từ POS Cake. Số cũ nạp từ Google Sheet xem ở Phân tích Ads.",
+ "tat_man": [
+  "bao-cao"
+ ]
 }

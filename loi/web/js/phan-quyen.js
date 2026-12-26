@@ -172,7 +172,7 @@
 
   /* ---------- Xem thử: menu và việc làm được, tính từ quyền đang bật trên màn (kể cả chưa lưu) ---------- */
   function xemThu() {
-    const v = vai(), co = k => S.nhap.has(k), man = id => App.pages[id] && (App.pages[id].quyen || [id]).some(co);
+    const v = vai(), co = k => S.nhap.has(k), man = id => App.pages[id] && !App.meta.du_an.tat_man?.includes(id) && (App.pages[id].quyen || [id]).some(co);
     const nhom = NHOM_MAN.map(([t, ds]) => [t, ds.filter(man)]).filter(n => n[1].length), dau = nhom[0]?.[1][0];
     const viec = S.nhom.filter(n => !['Phạm vi', 'Màn hình', 'Báo cáo'].includes(n.ten)).flatMap(n => n.quyen), duoc = viec.filter(q => co(q.khoa)), khong = viec.filter(q => !co(q.khoa));
     const bc = S.nhom.find(n => n.ten === 'Báo cáo').quyen.filter(q => co(q.khoa));
@@ -182,7 +182,7 @@
         <div class="phan-quyen-menu" aria-label="Menu của ${v.ten}">${nhom.length ? nhom.map(([t, m]) => html`<h4>${t}</h4>${m.map(id => html`<span class="${id === dau ? 'vao' : ''}">${icon(App.pages[id].icon)}${App.pages[id].ten}</span>`)}`) : html`<p>Chưa có màn hình nào</p>`}</div>
         <div class="phan-quyen-lam">
           <h4>Phạm vi</h4>${ds(co('xem_het') ? 'khach' : 'nguoi', '', [co('xem_het') ? 'Khách và số liệu cả đội' : 'Chỉ khách của mình'])}${ds(co('ghi') ? 'sua' : 'khoa', '', [co('ghi') ? 'Thêm và sửa được' : 'Chỉ xem, không sửa được gì'])}
-          ${bc.length ? html`<h4>Báo cáo</h4><p>${bc.map(q => q.ten).join(', ')}</p>` : ''}
+          ${bc.length ? html`<h4>${App.meta.du_an.tat_man?.includes('bao-cao') ? 'Số trên Dashboard' : 'Báo cáo'}</h4><p>${bc.map(q => q.ten).join(', ')}</p>` : ''}
           ${duoc.length ? html`<h4>Làm được</h4>${ds('xong', 'duoc', duoc.map(q => q.ten))}` : ''}
           ${khong.length ? html`<h4>Không làm được</h4><p class="mo">${khong.map(q => q.ten).join(', ')}${v.khoa ? '' : ', Phân quyền'}</p>` : ''}
         </div></div>`,

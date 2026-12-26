@@ -132,9 +132,9 @@ def nghiep_vu(db):
     ok('marketing không thấy tên, số', s == 200 and len(r['ds']) == 1 and 'Khách thử' not in x and '0912345678' not in x and '09000000' not in x)
     ok('marketing không ghi kết quả gọi', goi('marketing', '/api/hoan/cuu', dict(ma_vd='VD1', cuu_tt='Không nghe máy'))[0] == 403)
     ok('sale ghi kết quả gọi', goi('sale', '/api/hoan/cuu', dict(ma_vd='VD1', cuu_tt='Không nghe máy'))[0] == 200)
-    for d in ('/api/ads/tong_quan', '/api/ads/ma_win', '/api/camp/dang_chay', '/api/camp/ke_hoach', '/api/hoan/tong', '/api/doanh_so/ngay', '/api/nap_ads', '/api/nhap_sheet?loai=du_an'):
+    for d in ('/api/ads/phan_tich', '/api/ads/dao', '/api/camp/quyet_dinh', '/api/camp/ke_hoach', '/api/hoan/tong', '/api/nap_ads', '/api/nhap_sheet?loai=du_an'):
         ok('sale bị chặn ' + d, goi('sale', d)[0] == 403)
-    for d in ('/api/khai_thac/goi_hom_nay', '/api/khai_thac/loc', '/api/bao_cao_hang', '/api/nap_ads', '/api/nhap_sheet?loai=du_an', '/api/don'):
+    for d in ('/api/khai_thac/goi_hom_nay', '/api/khai_thac/loc', '/api/nap_ads', '/api/nhap_sheet?loai=du_an', '/api/don'):
         ok('marketing bị chặn ' + d, goi('marketing', d)[0] == 403)
     for d in ('/api/khach?trong_kho=1', '/api/khach', '/api/viec'):
         ok('marketing không thấy khách ở ' + d, '09000000' not in json.dumps(goi('marketing', d)[1]))
@@ -147,10 +147,6 @@ def nghiep_vu(db):
     ok('lên việc hàng loạt', r == {'so': 2, 'bo_qua': 0}, r)
 
     chia_khach(c, q)
-    s, r = goi('quanly', f'/api/doanh_so/ngay?ngay={ng(-2)}')
-    ok('ngày cũ lấy bảng Doanh số', (r['chon']['don'], r['chon']['dt'], r['tu_crm']) == (2, 950000, False), r['chon'])
-    s, r = goi('quanly', f'/api/doanh_so/ngay?ngay={ng(0)}')
-    ok('hôm nay lấy đơn trong CRM', (r['chon']['don'], r['chon']['dt'], r['tu_crm']) == (0, 50000, True), r['chon'])
     c.execute("INSERT INTO orders(customer_id,so_luong,hang,subtotal,total,receiver,phone,address,pay,eta,created) VALUES(1,1,'x',700000,700000,'a','b','c','COD',?,?)", (ng(0), ng(-1) + 'T08:00:00'))
     c.commit()
     c.close()

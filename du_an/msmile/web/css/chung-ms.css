@@ -1,7 +1,9 @@
 /* Msmile: tên màu cũ trỏ về bảng màu chung, và khối bảng, biểu đồ dùng chung cho các màn riêng */
 :root { --dau: var(--chinh); --dau-dam: var(--chinh-dam); --dau-nhat: var(--chinh-nhat); --dau-vien: var(--chinh-vien); --cam: #a63d00; --cam-nhat: #fde8dc; }
 .ms-ma { display: inline-flex; align-items: center; gap: 9px; min-width: 0; vertical-align: middle; } .ms-ma > span:last-child { min-width: 0; } td .ms-ma small { display: block; }
-.ms-moc { display: flex; gap: 8px; margin-bottom: 14px; font-size: var(--chu-nho); color: var(--chu-mo); } .ms-moc b { color: var(--chu); } .ms-moc .icon { width: 17px; height: 17px; flex: none; margin-top: 1px; }
+/* Màu lãi, lỗ và dòng nhắc trong các màn quảng cáo */
+.kd-tot { color: var(--tot); } .kd-xau { color: var(--do); } .kd-nhac { margin-bottom: 12px; } .kd-nhac a { color: inherit; font-weight: 600; }
+.kd-on { display: flex; gap: 8px; align-items: center; color: var(--tot); }
 .trong .ms-xem { justify-content: center; }
 .bc-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -12,20 +14,8 @@
 .bc-bang .rong { width: 30%; min-width: 80px; }
 .bc-vach { display: block; height: 10px; } .bc-vach i { display: block; height: 100%; background: var(--dau); border-radius: 0 4px 4px 0; }
 
-.bc-bang .bc-hep { width: 12%; min-width: 60px; } .bc-bang th[title] { cursor: help; }
+.bc-bang th[title] { cursor: help; }
 .bc-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .bc-dau .tab button { padding: 4px 10px; }
-.bc-nhom { max-height: 320px; overflow-y: auto; }
-/* Biểu đồ cột */
-.bc-do { position: relative; min-height: 236px; }
-.bc-svg svg { display: block; }
-.bc-svg .luoi-ngang { stroke: var(--vien); stroke-width: 1; shape-rendering: crispEdges; }
-.bc-svg .nhan { font-size: 12px; fill: var(--chu-mo); font-variant-numeric: tabular-nums; } .bc-svg .phai { text-anchor: end; } .bc-svg .giua { text-anchor: middle; }
-.bc-svg .dinh { fill: var(--chu); font-weight: 600; pointer-events: none; paint-order: stroke; stroke: var(--mat); stroke-width: 4px; }
-.bc-svg .cot { fill: var(--dau); } .bc-svg .cham { fill: transparent; }
-.bc-svg .nhom { outline: none; } .bc-svg .nhom:hover .cham, .bc-svg .nhom:focus .cham { fill: var(--dau-nhat); }
-.bc-svg .nhom:focus-visible .cham { stroke: var(--dau); stroke-width: 2; }
-.bc-tip { position: absolute; top: 14px; padding: 8px 12px; background: var(--mat); border: 1px solid var(--vien-dam); border-radius: var(--bo); box-shadow: 0 6px 18px #241d2326; pointer-events: none; white-space: nowrap; font-size: var(--chu-nho); }
-.bc-tip b, .bc-tip span { display: block; } .bc-tip b { font-size: 15px; } .bc-tip span { color: var(--chu-mo); }
 .bc-so { margin-top: 8px; } .bc-so summary { width: fit-content; font-size: var(--chu-nho); font-weight: 600; color: var(--dau); cursor: pointer; }
 .bc-so .bc-cuon { max-height: 300px; overflow-y: auto; margin-top: 10px; }
 

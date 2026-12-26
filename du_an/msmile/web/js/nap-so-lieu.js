@@ -13,7 +13,7 @@
     const co = bang.filter(b => b.so > 0), canh = bang.reduce((n, b) => n + dsChu(b.canh_bao).length, 0);
     return html`<div class="nhac ${co.length ? canh ? 'vang' : 'nap-ok' : 'do'}" role="status">${icon(co.length && !canh ? 'xong' : 'canh')}<span><b>${co.length ? `Đã nạp ${co.length} bảng` : 'Chưa nạp được bảng nào'}</b> từ ${tep}.${canh ? ` Có ${fmt.so(canh)} điều cần xem lại bên dưới.` : ''}</span></div>
       ${bang.length ? html`<div class="bang nap-kq"><table><thead><tr><th>Bảng</th><th class="phai-chu">Số dòng</th><th>Từ ngày đến ngày</th><th>Cần xem lại</th></tr></thead><tbody>${bang.map(b => { const c = dsChu(b.canh_bao); return html`<tr><td><b>${ten(b.ten)}</b></td><td class="phai-chu so">${fmt.so(b.so)}</td><td class="so">${ngayChu(b.tu, b.den)}</td><td>${c.length ? html`<ul class="nap-canh">${c.map(x => html`<li>${x}</li>`)}</ul>` : html`<span class="nap-on">Ổn</span>`}</td></tr>`; })}</tbody></table></div>` : ''}
-      ${co.length ? html`<div class="nhom-nut"><a class="nut chinh" href="#kinh-doanh">Xem Kinh doanh</a><a class="nut" href="#ma-win">Xem Mã win</a><button type="button" class="nut phu" data-lai>Nạp tệp khác</button></div>` : html`<button type="button" class="nut" data-lai>Chọn tệp khác</button>`}`;
+      ${co.length ? html`<div class="nhom-nut"><a class="nut chinh" href="#phan-tich">Xem Phân tích Ads</a><a class="nut" href="#dao-ads">Xem Tăng, tắt, lên camp</a><button type="button" class="nut phu" data-lai>Nạp tệp khác</button></div>` : html`<button type="button" class="nut" data-lai>Chọn tệp khác</button>`}`;
   };
 
   const lichSu = d => {

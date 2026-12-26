@@ -6,7 +6,7 @@
   /* Đường dẫn chỉ có khi người đó vào được màn kia */
   const man = (id, q = '') => App.duocVao(id) ? '#' + id + q : '';
   /* k = tham số kỳ đã ghép sẵn, xem thamKy */
-  const bc = (muc, k, them = '') => App.co('bc_' + muc.replace('-', '_')) ? `#bao-cao?muc=${muc}&${k}${them}` : '';
+  const bc = (muc, k, them = '') => App.duocVao('bao-cao') && App.co('bc_' + muc.replace('-', '_')) ? `#bao-cao?muc=${muc}&${k}${them}` : '';
   const thamKy = (k, tu, den) => new URLSearchParams(Object.entries(ky.q(k, tu, den)).filter(([, v]) => v)).toString();
   /* Tên gọi của khoảng đang xem và khoảng để so */
   const goiKy = (tu, den) => { const nay = homNay(); return tu !== den ? ['Kỳ này', 'Kỳ trước'] : tu === nay ? ['Hôm nay', 'Hôm qua'] : tu === congNgay(nay, -1) ? ['Hôm qua', 'Hôm kia'] : ['Ngày ' + fmt.ngayNgan(tu), 'Ngày trước đó']; };

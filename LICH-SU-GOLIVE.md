@@ -6,7 +6,9 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.25 (đang chạy)** | 26/12/2026 16:01 | Ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số | g22a96aa8 |
+| **3.27 (đang chạy)** | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
+| 3.26 | 26/12/2026 16:14 | Tăng, tắt, lên camp: số tổng quan, ảnh mã hàng, rê chuột phóng to ảnh | g396e11c5 |
+| 3.25 | 26/12/2026 16:01 | Ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số | g22a96aa8 |
 | 3.24 | 26/12/2026 15:54 | Cảnh báo giới hạn Facebook, nút đồng bộ riêng, về đầu trang, Sổ lỗi, Tăng tắt lên camp | gdac4811a |
 | 3.23 | 26/12/2026 15:31 | Màn Ads xếp lại, thêm chỉ số bấm được, cảnh báo Facebook rõ | g84cc6990 |
 | 3.22 | 26/12/2026 15:15 | Lấy số Facebook 4 tài khoản cùng lúc | g57cceaf0 |
@@ -53,6 +55,41 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.27, 26/12/2026 16:23
+
+**Cập nhật**
+- Msmile: bỏ 6 màn trùng theo yêu cầu: Báo cáo, Doanh số hàng ngày, "Mã, size, màu", Kinh doanh, Mã win, Camp đang chạy. Đã xóa mã riêng của 5 màn thuộc Msmile. Báo cáo là màn chung nên chỉ tắt ở Msmile, An Cung và Thezela vẫn dùng.
+- Đường dẫn cũ tự chuyển: Camp đang chạy sang "Tăng, tắt, lên camp", các màn còn lại sang Phân tích Ads.
+- Phân quyền Msmile không còn các quyền chỉ thuộc màn đã bỏ.
+
+**Đã sửa lỗi**
+- Dự án tắt một màn thì liên kết và mũi tên sang màn đó ở Dashboard cũng tự mất.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Mất hẳn vài phần chỉ có ở màn đã bỏ: đo kết quả camp sau 1, 3, 7 ngày; điểm và hạng A đến E của mã; bán và hoàn theo size, màu; doanh số từng Sale tính cả số cũ từ Sheet. Dữ liệu vẫn giữ nguyên nên dựng lại được.
+- Tệp cũ của các màn đã bỏ còn nằm trên máy chủ nhưng không được nạp.
+- Bản quay lại: `/root/truoc-g8bc81d40.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.26, 26/12/2026 16:14
+
+**Cập nhật**
+- Msmile, "Tăng, tắt, lên camp": thêm dải Tổng quan trên cùng (doanh thu, chi phí ads, ROAS thật, hoa hồng, tiền lãng phí), chọn Hôm nay, Hôm qua, 3 ngày, 7 ngày. Cùng cách tính và cùng nguồn số với Phân tích Ads.
+- Ảnh mã hàng ở các màn quảng cáo: mã nào danh mục và POS Cake chưa có ảnh thì CRM lấy ảnh của mẫu quảng cáo chi nhiều nhất của mã đó trên Facebook.
+- Rê chuột vào ảnh sản phẩm nhỏ ở mọi màn: hiện ảnh lớn kèm mã hàng.
+
+**Đã sửa lỗi**
+- Ngày mới nạp chi phí mà chưa nạp đơn thì dải Tổng quan ghi "Chờ nạp đơn", không tính thành lỗ.
+
+**Lỗi phát hiện, chưa sửa**
+- 18 mã ở POS Cake không có ảnh nào, trong đó có BD522, BD360, BD358, BD525, BD537. Nên thêm ảnh ở POS Cake hoặc màn Sản phẩm.
+
+**Nguy cơ còn lại**
+- Ảnh lấy từ quảng cáo chỉ có sau lượt lấy số Facebook đầu tiên của bản này. Ảnh có thể chụp nhiều mẫu, chỉ dùng để nhận ra mã, không ghi vào danh mục sản phẩm. Chưa thử với tài khoản Facebook thật, mới thử với Facebook giả.
+- Bản quay lại: `/root/truoc-g396e11c5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.25, 26/12/2026 16:01
 

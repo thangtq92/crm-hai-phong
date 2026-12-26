@@ -11,14 +11,14 @@ const MAN_KHACH = new Set(['viec', 'tro-ly', 'lich', 'khach', 'tien-trinh', 'don
 
 /* Các nhóm màn: màn riêng của dự án khai 'nhom' thì tự vào cuối nhóm đó, chưa có nhóm thì thêm trước nhóm cuối. Bỏ màn dự án tắt */
 const cacNhom = () => {
-  const n = NHOM_MAN.map(([ten, ds]) => [ten, [...ds]]), co = new Set(n.flatMap(x => x[1])), tat = App.meta?.du_an?.tat_man || [];
+  const n = NHOM_MAN.map(([ten, ds]) => [ten, [...ds]]), co = new Set(n.flatMap(x => x[1]));
   for (const [id, p] of Object.entries(App.pages)) {
     if (co.has(id) || !p.nhom) continue;
     let g = n.find(x => x[0] === p.nhom);
     if (!g) n.splice(-1, 0, g = [p.nhom, []]);
     g[1].push(id);
   }
-  return n.map(([ten, ds]) => [ten, ds.filter(i => !tat.includes(i) && App.duocVao(i))]).filter(x => x[1].length);
+  return n.map(([ten, ds]) => [ten, ds.filter(App.duocVao)]).filter(x => x[1].length);
 };
 
 /* Màn mở đầu: Dashboard cho mọi tài khoản, riêng Sale (được chia khách, chỉ xem số của mình) là Việc hôm nay */
@@ -87,9 +87,9 @@ App.mo = async () => {
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
   /* Bốn nút ở thanh dưới điện thoại: người gọi khách có Trợ lý cuộc gọi, quản lý có Dashboard; thiếu thì lấy thêm màn quảng cáo */
   const goiKhach = App.co('ghi') && !App.co('xem_het') && ds.includes('viec');
-  const duoi = [...new Set([...(goiKhach ? ['viec', 'tro-ly', 'khach', 'don'] : ['viec', 'khach', 'dashboard', 'don', 'tro-ly', 'bao-cao', 'lich']), 'mkt-noi-dung', 'camp-chay', 'len-camp', 'ma-win', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
+  const duoi = [...new Set([...(goiKhach ? ['viec', 'tro-ly', 'khach', 'don'] : ['viec', 'khach', 'dashboard', 'don', 'tro-ly', 'bao-cao', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
   const dem = m => m === 'viec' || m === 'cham-diem' ? html`<em data-dem="${m}"></em>` : '';
-  const TEN_NGAN = { viec: 'Việc', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Dashboard', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'camp-chay': 'Camp', 'len-camp': 'Lên camp', 'ma-win': 'Mã win' };
+  const TEN_NGAN = { viec: 'Việc', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Dashboard', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten, nhomDong = new Set((nho.lay('nhom-dong') || '').split('|').filter(Boolean));
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = App.co('ghi');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">

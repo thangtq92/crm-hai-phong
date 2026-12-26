@@ -14,7 +14,7 @@ from crm import core, du_an
 du_an.nap_api()
 from crm.core import cong_ngay, hom_nay, Loi
 from crm.nguon import pancake as pc, pk_ban, pk_day, pk_kho, ghi_cau_hinh
-from da import api_doanh_so, api_doi_hang, api_hoan, api_nap_khach as nk, hang
+from da import api_doi_hang, api_hoan, api_nap_khach as nk, hang
 db = core.db(); L = du_an.luat(); ra = {}
 ng = lambda n: cong_ngay(hom_nay(), n)
 def utc(ngay, gio='05:00:00'): return f'{ngay}T{gio}'
@@ -90,11 +90,10 @@ db.execute("UPDATE van_don SET sdt='0933000000' WHERE ma_vd='VB'"); a = vd('VB')
 class X:
     def __init__(s, **q): s.db, s.q = db, q
 o7 = don(S[7], hom_nay(), 0, ad_id='qc9'); o8 = don(S[8], hom_nay(), 0)
-d = api_doanh_so.doanh_so_ngay(X(tu=hom_nay(), den=hom_nay())); ra['ds'] = [d['chon'][k] for k in ('don', 'dt', 'dt_qc')]
 k = L.so_ngay(db, hom_nay(), hom_nay())['ngay'][hom_nay()]; ra['tt'] = [k['don_moi'], k['doanh_so']]
 db.execute("INSERT INTO ds_dong(dong_so,ngay,so_luong,doanh_thu,chot) VALUES(1,?,1,111000,1)", (hom_nay(),))
-d = api_doanh_so.doanh_so_ngay(X(tu=hom_nay(), den=hom_nay())); k = L.so_ngay(db, hom_nay(), hom_nay())['ngay'][hom_nay()]
-ra['ds_sheet'] = [d['chon']['don'], d['chon']['dt'], k['don_moi'], k['doanh_so']]
+k = L.so_ngay(db, hom_nay(), hom_nay())['ngay'][hom_nay()]
+ra['ds_sheet'] = [k['don_moi'], k['doanh_so']]
 try: __import__('crm.nguon', fromlist=['x']).chan_tao(db); ra['chan'] = ''
 except Loi as e: ra['chan'] = str(e)
 # Mã tạm sinh từ đơn cũ: tên, giá theo POS Cake; người sửa sau đó thì giữ. Đặt cuối để không đổi giá các phép trên
@@ -149,9 +148,8 @@ def chinh():
     ok('biết là đơn đổi thì bỏ khỏi tỷ lệ hoàn', k['don_doi'] == [1, 0], k['don_doi'])
     ok('đơn gốc hoàn theo POS dù còn đơn đổi', k['goc_hoan'] == 'Hoàn hàng', k['goc_hoan'])
     ok('dò lại vận đơn không làm mất khách', k['giu_khach'])
-    ok('doanh số ngày lấy đơn POS, tách quảng cáo', k['ds'] == [2, 960000, 480000], k['ds'])
     ok('số nộp Trung tâm khớp', k['tt'] == [2, 960000], k['tt'])
-    ok('ngày có Sheet thì không cộng thêm đơn POS', k['ds_sheet'] == [1, 111000, 1, 111000], k['ds_sheet'])
+    ok('ngày có Sheet thì không cộng thêm đơn POS', k['ds_sheet'] == [1, 111000], k['ds_sheet'])
     ok('đang nối thì không lên đơn đổi ở CRM', 'POS Cake' in k['chan'], k['chan'])
     ok('mã tạm lấy tên, giá POS Cake; mã đã duyệt giá giữ giá, tên', k['tam'] == [['Bộ quần dài áo cộc BD283', 655000, 1], ['BD296', 613000, 1]], k['tam'])
     ok('sau đó POS đổi giá thì theo, người sửa giá chờ duyệt thì giữ', k['tam_sua'] == [['Bộ quần dài áo cộc BD283', 665000, 1], ['Bộ quần dài áo cộc BD283', 600000, 0]], k['tam_sua'])

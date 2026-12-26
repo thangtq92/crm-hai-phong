@@ -86,7 +86,7 @@ try:
     kt('Thêm nhân viên chỉ vào Msmile', r[0] == r2[0] == 200, (r, r2))
     s.goi('POST', '/tt/api/vao', {'ten_dang_nhap': 'salethu', 'mat_khau': mk})
     kt('Nhân viên vào được Msmile, không vào được An Cung, không xem Tổng quan', [s.goi('GET', u)[0] for u in ('/msmile/api/me', '/an-cung/api/khach', '/tt/api/tong-quan')] == [200, 403, 403])
-    kt('Nhân viên không xem được chi phí quảng cáo', s.goi('GET', '/msmile/api/ads/tong_quan')[0] == 403)
+    kt('Nhân viên không xem được chi phí quảng cáo', s.goi('GET', '/msmile/api/ads/phan_tich')[0] == 403)
     kt('Khách kho không lộ cho nhân viên mới', s.goi('GET', '/msmile/api/khach')[1].get('tong') == 0, s.goi('GET', '/msmile/api/khach')[1].get('tong'))
     chu.goi('POST', '/tt/api/nhan-su/khoa', {'id': i})
     kt('Khóa người thì mất quyền ngay', s.goi('GET', '/msmile/api/me')[0] == 401)

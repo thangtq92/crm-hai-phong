@@ -2,9 +2,16 @@
 import json
 
 from crm.core import cong_ngay, ngay_vn, one, sua
+from crm.doanh_so import CON_HIEU_LUC, nhap
 from crm.luat import Luat as Chung
 
 from . import gop, hang, van_don_pos
+
+# Ngày có trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM: đơn tạo ở đây và đơn từ POS Cake, trừ hủy, hoàn. Không cộng hai nguồn
+NGUON = f"""(SELECT ngay,sale,page,ma,chot,doi,so_luong,doanh_thu,camp,mess FROM ds_dong UNION ALL
+  SELECT substr(o.created,1,10),COALESCE(u.name,''),o.page,COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),''),
+    o.loai<>'Đổi',o.loai='Đổi',o.so_luong,o.total,COALESCE((SELECT quang_cao FROM don_pos WHERE order_id=o.id),''),1 FROM orders o LEFT JOIN users u ON u.id=o.user_id
+  WHERE (o.cu=0 OR EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=o.id)) AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND substr(o.created,1,10) NOT IN(SELECT ngay FROM ds_dong))"""
 
 
 class Luat(Chung):
@@ -64,7 +71,6 @@ class Luat(Chung):
 
     def so_ngay(self, db, tu, den):
         """Ngày có dòng trong bảng Doanh số cũ thì số đơn và doanh số lấy từ bảng đó, ngày khác lấy đơn trong CRM (gồm đơn POS Cake). Không cộng hai nguồn."""
-        from .api_doanh_so import NGUON
         kq = super().so_ngay(db, tu, den)
         for r in db.execute(f"""SELECT ngay, SUM(chot) don, SUM(CASE WHEN chot=1 OR doi=1 THEN doanh_thu ELSE 0 END) tien FROM {NGUON}
                 WHERE ngay BETWEEN ? AND ? GROUP BY ngay""", (tu, den)):
