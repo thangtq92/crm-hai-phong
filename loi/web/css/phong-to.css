@@ -13,7 +13,7 @@ th > .nut-lon { width: 24px; height: 24px; margin: -4px 0 -4px 6px; vertical-ali
 .dang-phong.bang { padding: 0; } .dang-phong.bang > .phan-trang { position: sticky; left: 0; padding: 10px 24px; } .dang-phong.bang tr > :first-child { padding-left: 24px; }
 /* Bảng trong khối tự cuộn, để hàng tiêu đề luôn thấy được */
 .dang-phong :is(.bang, .bc-cuon, .ds-cuon, .hh-cuon, .nl-cuon, .pk-cuon) { max-height: calc(100vh - 118px) !important; max-height: calc(100dvh - 118px) !important; overflow: auto; }
-.dang-phong thead th { position: sticky; top: 0; z-index: 2; background: #f3f6fb !important; padding-block: 9px !important; box-shadow: inset 0 -1px var(--vien-dam); }
+.dang-phong thead th { position: sticky; top: var(--dinh, 0px); z-index: 2; background: #f3f6fb !important; padding-block: 9px !important; box-shadow: inset 0 -1px var(--vien-dam); }
 .dang-phong .pt-bd { flex: none; height: 56vh; }
 html.co-lon { overflow: hidden; }
 

@@ -35,7 +35,7 @@
       <td class="phai-chu ca-dong">${con > 0 ? html`<button type="button" class="nut be" data-thu="${d.id}">Thu hồi</button>` : ''}</td></tr>`; })}</tbody></table></div>`;
 
   App.page('chia-khach', {
-    ten: 'Chia khách cũ', icon: 'nguoi', nhom: 'Khách và đơn', quyen: ['khach_giao'],
+    thanhKhach: true, ten: 'Chia khách cũ', icon: 'nguoi', nhom: 'Khách và đơn', quyen: ['khach_giao'],
     async render(el) {
       let d = await api.get('/api/chia_khach'), xem = null, gui = null, luot = 0;
       ve(el, html`<div class="dau"><div><h1>Chia khách cũ</h1><p>Khách chưa giao cho ai được chia cho sale, mỗi người mỗi ngày một số vừa sức.</p></div></div>
