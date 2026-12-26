@@ -248,6 +248,7 @@ html.dang-tai::before { opacity: 1; transform: scaleX(.92); transition: transfor
 /* ---------- Avatar, ảnh sản phẩm ---------- */
 img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64px; height: 64px; font-size: 22px; } .dd.hinh { overflow: hidden; align-items: end; } .dd.hinh svg { width: 100%; height: 100%; fill: currentColor; display: block; } .dd.hinh .mat { fill: #fff; opacity: .92; }
 .o-anh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .o-anh label { cursor: pointer; }
+.xem-anh { position: fixed; inset: auto; margin: 0; padding: 6px; border: 1px solid var(--vien); border-radius: 12px; background: var(--mat); color: var(--chu); box-shadow: var(--bong-noi); pointer-events: none; } .xem-anh img { display: block; width: 300px; height: 300px; object-fit: contain; border-radius: 8px; background: var(--chinh-nhat); } .xem-anh b { display: block; padding: 6px 4px 2px; font-size: 16px; text-align: center; }
 .anh-sp { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 9px; object-fit: cover; background: var(--chinh-nhat); color: #8fa3c0; } .anh-sp.be { width: 32px; height: 32px; border-radius: 7px; } .anh-sp.lon { width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; }
 .dem { font-weight: 500; opacity: .75; }
 
