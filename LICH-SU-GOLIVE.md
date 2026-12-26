@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.17 (đang chạy)** | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
+| **3.18 (đang chạy)** | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
+| 3.17 | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
 | 3.17 | 26/12/2026 12:44 | Bản đồ chiến dịch Msmile, tỷ lệ hoàn trên nhãn bản đồ giao hàng, nút Xuất GIF | g84897ed2 |
 | 3.16 | 26/12/2026 12:35 | Phân tích Ads: ROAS, doanh số, chi phí 3, 5, 7 ngày kèm % tăng giảm; bộ lọc ngày thêm 3 và 5 ngày | gf33ef032 |
 | 3.15 | 26/12/2026 12:18 | Phân tích Ads: lọc gọn, tên Page, ID tài khoản, lọc nhanh; phóng to toàn màn hình ở mọi dự án | gf30db7d9 |
@@ -45,6 +46,30 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.18, 26/12/2026 14:20
+
+**Cập nhật**
+- Đơn hàng thiết kế lại: mỗi đơn có nguồn đơn, Page, 4 số cuối ID quảng cáo (bấm để chép đủ), sale chốt, đã chuyển khoản, COD cần thu, ngày đi đơn, số đơn đã mua, hạng khách.
+- Ghi tình trạng gọi xác nhận ngay trên dòng đơn, có lịch sử các lần gọi.
+- Đánh dấu nợ hàng kèm hẹn có hàng, thẻ Hoàn, Đổi size, Đổi mẫu, Gửi lại; sửa được nguồn đơn. Chỉ lưu trong CRM, không ghi sang POS Cake.
+- Cảnh báo SĐT bị báo xấu hoặc hoàn nhiều (từ 2 đơn và từ 40% trở lên).
+- Bộ lọc theo nguồn, Page, tình trạng gọi, thẻ, hạng khách, nợ hàng, cảnh báo, ngày đi đơn; xếp theo tiền, COD, ngày đi, số đơn đã mua.
+- Trên máy tính, nút chấm công nằm ở đầu menu bên trái, màn nào cũng thấy.
+
+**Đã sửa lỗi**
+- Bản 3.17 làm mất nút chấm công ở các màn không có thanh Tìm khách (báo cáo, quảng cáo, kho, cài đặt) trên máy tính.
+- Mở trang đúng lúc mạng chớp thì nút chấm công tự hỏi lại, không mất tới lúc tải lại trang.
+
+**Lỗi phát hiện, chưa sửa**
+- Xem mọi ngày ngay sau khi có người ghi dữ liệu mất khoảng 0,3 tới 0,5 giây với 13.000 đơn (đích là 0,15 giây). Các lượt xem sau đó nhanh hơn.
+
+**Nguy cơ còn lại**
+- Sau khi lên bản, CRM đọc lại toàn bộ đơn POS Cake một lần. Tới khi đọc xong, tiền chuyển khoản và COD của đơn cũ hiện dấu gạch.
+- Quy tắc nhận nguồn đơn là suy đoán: có mã quảng cáo là Ads, có Page mà không có mã là Tự nhiên. Cần đối chiếu vài đơn thật.
+- Ngưỡng hạng khách do người viết đặt, chờ người dùng chốt: VIP từ 4 đơn, hoặc từ 2 đơn và 5 triệu.
+- Mới thử trên dữ liệu bịa, chưa xem bằng tài khoản nhân viên thật.
+- Bản quay lại: `/root/truoc-g2ae76ba3.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.17, 26/12/2026 12:58
 
