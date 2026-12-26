@@ -356,7 +356,7 @@ def kiem(t):
         d = s1.post('di-don/xem', ids=[oid])[1]
         ok('thiếu hàng: vẫn cho đi, có cảnh báo tên món', ids_cua(d.get('duoc')) == [oid] and d['duoc'][0]['thieu_hang'] and 'IT' in json.dumps(d['duoc'][0]['thieu_hang'], ensure_ascii=False), d)
         ok('khách chưa từng hoàn: hộp Đi đơn không nhắc', d['duoc'][0]['so_hoan'] is None, d)
-        t.sql('INSERT OR REPLACE INTO pos_sdt SELECT c.phone,1,2,0,\'\' FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?', oid)
+        t.sql('INSERT OR REPLACE INTO pos_sdt(sdt,nhan,hoan,canh_bao,cap_nhat) SELECT c.phone,1,2,0,\'\' FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?', oid)
         d = s1.post('di-don/xem', ids=[oid])[1]
         ok('số hay hoàn: vẫn cho đi, có cảnh báo', ids_cua(d.get('duoc')) == [oid] and (d['duoc'][0]['so_hoan'] or {}).get('canh_bao') == 2 and d['duoc'][0]['so_hoan']['hoan'] == 2, d)
         t.sql('DELETE FROM pos_sdt')

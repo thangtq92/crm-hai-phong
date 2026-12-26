@@ -172,8 +172,8 @@ def kiem(t):
 
     # Đơn nháp 0đ: các màn trên đã phải ra đúng số không có nó; ở đây kiểm nó vẫn còn chỗ để người ta gọi
     kh = lambda duoi: t.sql('SELECT id FROM customers WHERE phone=?', '091500000' + duoi)[0][0]
-    x = ql.get('don', status='Chờ giao')[1]
-    ok('đơn nháp vẫn ở Chờ giao cho sale thấy', {kh('6'), kh('7'), kh('8')} <= {o['customer_id'] for o in x['ds']}, x['tong'])
+    x = ql.get('don', loc='de_so', status='Chờ giao')[1]
+    ok('đơn nháp nằm ở tab Để lại số cho sale thấy', {kh('6'), kh('7'), kh('8')} <= {o['customer_id'] for o in x['ds']}, x['tong'])
     r = ql.get('khach/xem', id=kh('7'))[1]['goi_y']
     ok('khách chỉ có đơn nháp: gợi ý gọi ngay', r['nhom'] == 'de_so' and r['vi'] == ['Để lại số 2 ngày trước'], r)
     ok('khách có đơn nháp rồi mua: không bị coi là đang có đơn chờ gửi', ql.get('khach/xem', id=kh('6'))[1]['goi_y']['nhom'] not in ('can_than', 'de_so'))

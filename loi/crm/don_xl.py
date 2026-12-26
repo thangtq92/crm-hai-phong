@@ -7,7 +7,7 @@ import re
 
 from . import core, don_pos, du_an
 from .core import Loi, bay_gio, bo_dau, cong_ngay, one, rows
-from .doanh_so import DE_SO
+from .doanh_so import CHUA_LEN
 from .nguon import pancake as pc
 
 core.SCHEMA += """
@@ -98,7 +98,7 @@ def phan_loai(db, dk, a):
     """{số đơn: {kenh, page, page_ten, goi, no, the, the_pos, hang, canh, so_don, tien, xl}} của mọi đơn khớp dk (trên orders o, customers c)."""
     noi = ' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''
     rieng = 'o.page' if 'page' in _cot(db, 'orders') else "''"  # dự án có ghi Page trên đơn
-    ds = db.execute(f"""SELECT o.id, o.customer_id, o.status, o.nguon, p.quang_cao, p.page_id, p.utm_nguon, p.nguon, p.the, p.tt_goc, p.page, {rieng}, {DE_SO}
+    ds = db.execute(f"""SELECT o.id, o.customer_id, o.status, o.nguon, p.quang_cao, p.page_id, p.utm_nguon, p.nguon, p.the, p.tt_goc, p.page, {rieng}, {CHUA_LEN}
         FROM orders o{noi} LEFT JOIN don_pos p ON p.order_id=o.id WHERE {' AND '.join(dk)}""", a).fetchall()
     ids = {r[1] for r in ds}
     khach = _khach(db, list(ids) if len(ids) < 1500 else None)
@@ -237,19 +237,20 @@ def kem(db, ds, pl=None):
     pos = {r['order_id']: r for r in rows(db.execute(f"""SELECT p.order_id, p.quang_cao, p.utm_camp, p.gui_luc, p.da_tra, p.cod, COALESCE(json_extract(c.du_lieu,'$.nv_ten'),'') nv
         FROM json_each(?) i JOIN don_pos p ON p.order_id=i.value LEFT JOIN nguon_cho c ON c.nguon='{pc.NGUON}' AND c.shop=p.shop AND c.ma_ngoai=p.ma""", (ids,)))}
     camp, nv = _ten_camp(db, list(pos.values())), dict(db.execute('SELECT id, name FROM users').fetchall())
+    hoan = don_pos.ty_le(db, {d['customer_id'] for d in ds})
     for d in ds:
         l, p = pl[d['id']], pos.get(d['id'], {})
         x = l['xl'] or dict(goi_lan=0, goi_luc='', goi_boi=None, goi_ghi='', no_ghi='', no_hen='', kenh='', di_luc='')
         da, no = tien_don(d, p.get('da_tra'), p.get('cod'))
         d.update(sale_chot=p.get('nv') or nv.get(d['user_id']) or nv.get(d['created_by']) or '', kenh=l['kenh'], kenh_ten=KENH[l['kenh']], kenh_tay=int(bool(x['kenh'])),
                  page_ten=l['page_ten'], quang_cao=p.get('quang_cao', ''), camp_ten=camp.get(d['id'], ''), di_luc=p.get('gui_luc') or x['di_luc'], da_ck=da, cod=no,
-                 so_don_mua=l['so_don'], tien_mua=l['tien'], hang_khach=dict(ma=l['hang'], ten=TEN_HANG[l['hang']]), canh_bao=l['canh'],
+                 so_don_mua=l['so_don'], tien_mua=l['tien'], hang_khach=dict(ma=l['hang'], ten=TEN_HANG[l['hang']]), canh_bao=l['canh'], ty_le_hoan=hoan.get(d['customer_id']),
                  goi=dict(tt=x.get('goi_tt', 'chua'), ten=GOI[x.get('goi_tt', 'chua')], lan=x['goi_lan'], luc=x['goi_luc'], boi=nv.get(x['goi_boi'], ''), ghi=x['goi_ghi']),
                  no_hang=dict(co=int(l['no']), ghi=x['no_ghi'] if l['no'] else '', hen=x['no_hen'] if l['no'] else ''),
                  the=[dict(ma=m, ten=THE[m], pos=int(m in l['the_pos'])) for m in l['the']])
 
 
-COT_KEM = ('sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'goi', 'no_hang', 'the')
+COT_KEM = ('sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'ty_le_hoan', 'goi', 'no_hang', 'the')
 
 
 # ---------- Ghi ----------

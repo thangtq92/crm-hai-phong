@@ -147,6 +147,9 @@ tbody tr[data-id] { cursor: pointer; } tbody tr[data-id]:hover { background: #f6
 .tt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--chu-nho); font-weight: 600; line-height: 22px; padding: 0 9px; border-radius: 11px; white-space: nowrap; background: #e9edf3; color: #44516a; } .tt::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .tt.moi { background: var(--xanh-nhat); color: var(--xanh); } .tt.dang { background: var(--chinh-nhat); color: var(--chinh); } .tt.tot { background: var(--tot-nhat); color: var(--tot); } .tt.chu-y { background: var(--vang-nhat); color: var(--vang); } .tt.xau { background: var(--do-nhat); color: var(--do); }
 .qua-han { color: var(--do); font-weight: 600; }
+/* Tỷ lệ hoàn của số điện thoại: m0 bình thường, m1 để ý, m2 cao */
+.tl-hoan { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; background: #eef1f6; color: #5a6a85; font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; vertical-align: 1px; } .tl-hoan.m1 { background: var(--vang-nhat); color: var(--vang); } .tl-hoan.m2 { background: var(--do-nhat); color: var(--do); } .tl-hoan .icon { width: 12px; height: 12px; }
+.trang-don .don-khach small:has(.tl-hoan) { white-space: normal; } .don-khach .don-sdt { white-space: nowrap; }
 /* Lời nhắc: .nhac .nhac.vang .nhac.do */
 .nhac { display: flex; gap: 10px; padding: 10px 14px; border-radius: var(--bo); background: var(--xanh-nhat); color: #0a4a72; } .nhac.vang { background: var(--vang-nhat); color: #5f3f00; } .nhac.do { background: var(--do-nhat); color: #8a1c15; } .nhac .icon { margin-top: 2px; } .nhac a { color: inherit; }
 /* Đang tải */

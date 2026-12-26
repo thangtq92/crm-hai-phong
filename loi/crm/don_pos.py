@@ -15,6 +15,7 @@ BUOC = {0: 'Mới', 17: 'Chờ xác nhận', 11: 'Chờ hàng', 12: 'Chờ in', 
 BUOC_KHAC, DUNG_LAU = 'khac', 2  # từ số ngày này ở yên một bước thì nhắc
 _BUOC_LA = f"p.tt_goc NOT IN({','.join(map(str, BUOC))})"
 LOC_BUOC = {f'buoc_{k}': f"(o.status='Chờ giao' AND EXISTS(SELECT 1 FROM don_pos p WHERE p.order_id=o.id AND {dk}))" for k, dk in [*((k, f'p.tt_goc={k}') for k in BUOC), (BUOC_KHAC, _BUOC_LA)]}
+HOI_CAO = (2, 20)  # hoàn từ 2 đơn và từ 20%: tô vàng để ý, chưa tới mức xin cọc
 HAY_HOAN = (2, 40)  # hoàn từ số phần trăm này trở lên thì nhắc; từ số đơn này nữa thì là hay hoàn, gợi ý xin cọc
 # Đơn chưa gửi của số từng hoàn hoặc bị POS Cake cảnh báo: cùng cách tính với nhan_hoan
 SO_HOAN = f"""(o.status='Chờ giao' AND (EXISTS(SELECT 1 FROM customers kh JOIN pos_sdt p ON p.sdt=kh.phone WHERE kh.id=o.customer_id AND p.canh_bao>0)
@@ -89,7 +90,7 @@ def kem(db, ds, ca_doi=False, du=False):
         d['pos'].update(hang_tt=ht.HANG_TT.get(p['hang_tt'], ''), buoc=BUOC.get(p['tt_goc'], '') if d['status'] == pc.CHO else '')
         if du:
             d['pos']['hanh_trinh'] = [dict(luc=e[0], chu=e[1], noi=e[2]) for e in json.loads(p['hanh_trinh'])]
-        d['pos'].update(dat=dat, the=json.loads(p['the'] or '[]'), kenh=kenh(p['utm_nguon']), de_so=int(d['status'] == pc.HUY and not d['hang']), **({'phi_vc': p['phi_vc']} if ca_doi else {}))
+        d['pos'].update(dat=dat, the=json.loads(p['the'] or '[]'), kenh=kenh(p['utm_nguon']), de_so=int(not d['hang'] and (d['status'] == pc.HUY or d['status'] == pc.CHO and not d['total'])), **({'phi_vc': p['phi_vc']} if ca_doi else {}))
 
 
 def lich_mua(db, cid):
@@ -117,6 +118,24 @@ def nhan_hoan(db, sdt, cid=None, moi=None):
     if sdt and not cid:
         cid = (db.execute('SELECT id FROM customers WHERE phone=?', (sdt,)).fetchone() or [None])[0]
     return xet_hoan(p, lich_mua(db, cid) if cid else None)
+
+
+def ty_le(db, cids):
+    """{khách: tỷ lệ hoàn} như cột ở POS Cake, để hiện ở mọi nơi có số điện thoại. Khách chưa có đơn nào nhận hay hoàn thì không có mặt, không báo 0%.
+    tl: phần trăm, None khi chỉ có cảnh báo của POS Cake. muc: 0 bình thường, 1 để ý, 2 cao. nguon: 'sdt' POS Cake đếm theo số điện thoại, 'shop' POS Cake đếm riêng cửa hàng này, 'crm' CRM đếm."""
+    if not cids or not co():
+        return {}
+    ids, kq = json.dumps(list(cids)), {}
+    for r in db.execute("""SELECT c.id, p.nhan pn, p.hoan ph, p.canh_bao, p.gop, m.nhan, m.hoan FROM customers c LEFT JOIN pos_sdt p ON p.sdt=c.phone LEFT JOIN (
+            SELECT customer_id, SUM(status='Giao thành công') nhan, SUM(status='Hoàn hàng') hoan FROM orders WHERE loai<>'Đổi' AND customer_id IN(SELECT value FROM json_each(?)) GROUP BY customer_id) m
+            ON m.customer_id=c.id WHERE c.id IN(SELECT value FROM json_each(?))""", (ids, ids)):
+        x = xet_hoan(dict(nhan=r['pn'], hoan=r['ph'], canh_bao=r['canh_bao']) if r['pn'] is not None else None, dict(nhan=r['nhan'], hoan=r['hoan']) if r['nhan'] is not None else None)
+        if x:
+            tong = x['nhan'] + x['hoan']
+            tl = int(x['hoan'] * 100 / tong + .5) if tong else None
+            kq[r['id']] = dict(nhan=x['nhan'], hoan=x['hoan'], tl=tl, pos_canh=x['pos_canh'], nguon='crm' if x['nguon'] == 'CRM' else 'sdt' if r['gop'] else 'shop',
+                               muc=max(x['canh_bao'], int(x['hoan'] >= HOI_CAO[0] and x['hoan'] * 100 >= HOI_CAO[1] * tong)))
+    return kq
 
 
 def xet_hoan(p, m):

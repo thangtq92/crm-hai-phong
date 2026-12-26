@@ -5,6 +5,7 @@
 (() => {
   const oRieng = () => App.meta.du_an.truong.filter(t => t.loc); // ô hồ sơ của dự án được phép lọc
   const VIEC = [['qua_han', 'Quá hạn'], ['hom_nay', 'Hôm nay'], ['khong_lich', 'Chưa có lịch']];
+  const DE_SO = ['de_so', 'Để lại số, chưa mua'], viec = () => 'pancake' in (App.meta.ten_nguon || {}) ? [...VIEC, DE_SO] : VIEC;
   const XEP = [['', 'Mới cập nhật'], ['moi', 'Mới thêm'], ['viec', 'Việc gần nhất'], ['gia_tri', 'Mua nhiều nhất']];
   const KHONG_CAN_LICH = ['Sai số', 'Không nhu cầu'];
 
@@ -14,7 +15,7 @@
   const duocGiao = () => App.meta.users.filter(u => u.active && (u.sale || u.role === 'quanly'));
   /* Giữ giá trị lạ trên đường dẫn để người dùng thấy đang lọc gì */
   const kem = (ds, gt) => !gt || ds.some(x => String(Array.isArray(x) ? x[0] : x) === String(gt)) ? ds : [...ds, gt];
-  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(+v)) : k === 'loc' ? 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
+  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(+v)) : k === 'loc' ? v === DE_SO[0] ? DE_SO[1] : 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
 
   const oNhom = c => {
     const t = hoSo.nhan(hoSo.oNhom(), hoSo.gt(c, hoSo.oNhom().khoa));
@@ -27,8 +28,8 @@
   const dong = (c, het, giao) => html`<tr data-id="${c.id}" tabindex="0">
     ${giao ? html`<td class="khach-o-chon"><label><input type="checkbox" data-chon="${c.id}" aria-label="Chọn ${c.name}"></label></td>` : ''}
     <td class="khach-o-ten"><div class="co-dd">${ddKhach(c)}<div><b class="cat" title="${[c.name, c.source && 'Nguồn: ' + c.source, 'Thêm ngày ' + fmt.ngay(c.created)].filter(Boolean).join('\n')}">${c.name}</b>
-      <small class="so cat">${fmt.sdt(c.phone)}<span class="khach-chi-dd">${c.gia_tri ? ' · ' + BD.tienGon(c.gia_tri) : ''}${het ? ' · ' + (c.owner_name || 'Chưa giao') : ''}</span></small></div></div></td>
-    <td class="khach-o-tt">${nhanTT(c.status)}</td>
+      <small class="so cat"><span class="khach-sdt">${fmt.sdt(c.phone)}</span> ${App.tyLeHoan(c.ty_le_hoan)}<span class="khach-chi-dd">${c.gia_tri ? ' · ' + BD.tienGon(c.gia_tri) : ''}${het ? ' · ' + (c.owner_name || 'Chưa giao') : ''}</span></small></div></div></td>
+    <td class="khach-o-tt">${nhanTT(c.status)}${c.de_so_luc ? html`<small class="khach-de-so so">Để lại số ${fmt.ngayNgan(c.de_so_luc)}</small>` : ''}</td>
     ${hoSo.oNhom() ? html`<td class="khach-o-nhom">${oNhom(c)}</td>` : ''}
     <td class="khach-o-viec">${oViec(c)}</td>
     ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="cat" title="${c.owner_name}">${c.owner_name}</div>` : html`<span class="khach-thieu">Chưa giao</span>`}</td>` : ''}
@@ -43,7 +44,7 @@
       let S, d = null, luot = 0, tat = false; // tat: điện thoại đang ở chế độ chọn khách
 
       S = { q: q0.q || '', nhom: q0.nhom || '', xep: XEP.some(x => x[0] === q0.xep) ? q0.xep : '', trang: Math.max(1, parseInt(q0.trang, 10) || 1), moi: soDong() };
-      for (const k of O_LOC) S[k] = k === 'owner' && !het || k === 'loc' && !VIEC.some(x => x[0] === q0.loc) ? '' : q0[k] || '';
+      for (const k of O_LOC) S[k] = k === 'owner' && !het || k === 'loc' && !viec().some(x => x[0] === q0.loc) ? '' : q0[k] || '';
       [S.ky, S.tu, S.den] = ky.doc(q0, ''); // không chọn kỳ = mọi ngày
 
       const dangLoc = () => O_LOC.filter(k => S[k]);
@@ -84,8 +85,9 @@
 
       const veDau = () => {
         const nhom = S.nhom || d.nhom.find(n => n.status.includes(S.status))?.khoa || '';
-        ve($('[data-nhom-host]', el), [{ khoa: '', ten: 'Tất cả', tong: d.tat_ca, status: [] }, ...d.nhom].map(n => html`<button type="button" data-nhom="${n.khoa}" title="${n.status.join(', ')}" aria-pressed="${String(n.khoa === nhom && !(S.kho && !nhom))}">${n.ten} ${dem(n.tong)}</button>`)
-          .concat(d.kho || S.kho ? html`<button type="button" data-kho title="Khách từ phần mềm cũ, chưa có lịch. Giao khách, thêm việc hoặc ghi kết quả là đem ra chăm" aria-pressed="${String(!!S.kho)}">Khách cũ chưa chăm ${dem(d.kho)}</button>` : []));
+        ve($('[data-nhom-host]', el), [{ khoa: '', ten: 'Tất cả', tong: d.tat_ca, status: [] }, ...d.nhom].map(n => html`<button type="button" data-nhom="${n.khoa}" title="${n.status.join(', ')}" aria-pressed="${String(n.khoa === nhom && !((S.kho || S.loc === DE_SO[0]) && !nhom))}">${n.ten} ${dem(n.tong)}</button>`)
+          .concat(d.kho || S.kho ? html`<button type="button" data-kho title="Khách từ phần mềm cũ, chưa có lịch. Giao khách, thêm việc hoặc ghi kết quả là đem ra chăm" aria-pressed="${String(!!S.kho)}">Khách cũ chưa chăm ${dem(d.kho)}</button>` : [])
+          .concat(d.de_so || S.loc === DE_SO[0] ? html`<button type="button" data-de-so title="Có số điện thoại ở POS Cake nhưng chưa lên món lần nào, gồm cả khách cũ. Lọc ra để gọi hoặc giao" aria-pressed="${String(S.loc === DE_SO[0])}">${DE_SO[1]} ${dem(d.de_so)}</button>` : []));
         const ds = dangLoc(), so = $('[data-so-loc]', el), chip = $('[data-chip]', el);
         so.hidden = !ds.length; so.textContent = `(${ds.length})`;
         $('[data-loc]', el).setAttribute('aria-label', ds.length ? `Lọc, đang bật ${ds.length}` : 'Lọc');
@@ -181,7 +183,7 @@
         const dlg = App.modal({
           tieuDe: 'Lọc khách', rong: 'nho khach-hop-loc', nut: 'Xem khách',
           than: html`<div class="luoi mot">
-            <div class="o" role="radiogroup" aria-label="Việc tiếp theo"><span>Việc tiếp theo</span><div class="cac-chon">${[['', 'Tất cả'], ...VIEC].map(([k, t]) => html`<label class="the-chon"><input type="radio" name="loc" class="an-chu" value="${k}" ${S.loc === k ? 'checked' : ''}>${t}</label>`)}</div></div>
+            <div class="o" role="radiogroup" aria-label="Việc tiếp theo"><span>Việc tiếp theo</span><div class="cac-chon">${[['', 'Tất cả'], ...viec()].map(([k, t]) => html`<label class="the-chon"><input type="radio" name="loc" class="an-chu" value="${k}" ${S.loc === k ? 'checked' : ''}>${t}</label>`)}</div></div>
             ${o('Trạng thái', html`<select name="status"><option value="">Mọi trạng thái</option>${d.nhom.map(n => html`<optgroup label="${n.ten} (${fmt.so(n.tong)})">${n.status.map(s => html`<option value="${s}" ${s === S.status ? 'selected' : ''}>${s} (${fmt.so(d.tt[s])})</option>`)}</optgroup>`)}</select>`)}
             ${oRieng().map(t => { const k = 'o_' + t.khoa, v = S[k]; return o(t.ten, t.kieu === 'co' ? chon(k, [['1', 'Có'], ['0', 'Không']], v, { rong: 'Tất cả' }) : t.lua_chon ? chon(k, kem(hoSo.luaChon(t), v), v, { rong: 'Tất cả' }) : t.kieu === 'ngay' ? oNgay(k, v) : html`<input name="${k}" value="${v}" maxlength="100" autocomplete="off" ${t.kieu === 'so' ? 'type="number"' : ''}>`); })}
             ${het ? o('Người phụ trách', chon('owner', [['0', 'Chưa giao cho ai'], ...nv], S.owner, { rong: 'Mọi người' })) : ''}
@@ -204,11 +206,13 @@
       const xoaLoc = () => doi(Object.fromEntries(O_LOC.map(k => [k, ''])));
 
       /* ---------- Sự kiện ---------- */
+      const boDeSo = () => S.loc === DE_SO[0] ? { loc: '' } : {};
       const timNgay = () => { const v = oQ.value.trim(); if (v !== S.q) doi({ q: v }, false); };
       oQ.addEventListener('input', tre(timNgay, 300));
       oQ.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); timNgay(); if (matchMedia('(max-width: 860px)').matches) oQ.blur(); } });
-      on(el, 'click', '[data-kho]', () => doi({ kho: S.kho ? '' : '1', nhom: '', status: '' }));
-      on(el, 'click', '[data-nhom]', b => doi({ nhom: b.dataset.nhom, status: '', ...(b.dataset.nhom ? {} : { kho: '' }) }).then(() => $(`[data-nhom="${S.nhom}"]`, el)?.focus({ preventScroll: true })));
+      on(el, 'click', '[data-kho]', () => doi({ kho: S.kho ? '' : '1', nhom: '', status: '', ...boDeSo() }));
+      on(el, 'click', '[data-de-so]', () => doi({ loc: S.loc === DE_SO[0] ? '' : DE_SO[0], kho: '', nhom: '', status: '' }));
+      on(el, 'click', '[data-nhom]', b => doi({ nhom: b.dataset.nhom, status: '', ...(b.dataset.nhom ? {} : { kho: '', ...boDeSo() }) }).then(() => $(`[data-nhom="${S.nhom}"]`, el)?.focus({ preventScroll: true })));
       on(el, 'click', '[data-loc]', hopLoc);
       on(el, 'click', '[data-go]', b => doi({ [b.dataset.go]: '' }));
       on(el, 'click', '[data-xoa-loc]', xoaLoc);

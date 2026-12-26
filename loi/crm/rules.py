@@ -9,11 +9,13 @@ Các nguyên tắc xuyên suốt:
 from . import cham_lai, du_an, quyen
 from .core import (KENH, KET_QUA, LY_DO, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
                    chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
+from .doanh_so import nhap
 
 DUNG_HAN = ('Sai số', 'Không nhu cầu')  # dừng chăm, không cần việc tiếp theo
 LIEN_HE = ('goi', 'follow', 'cskh', 'khac')  # việc phải liên hệ khách; còn lại là 'giao', 'su_co'
 CAN_DON = {'Đang CSKH': 1, 'Đến kỳ Resale': 1, 'Khách mua lại': 2}  # số đơn đã giao tối thiểu để chọn tay
 VIEC_RUNOUT = 'Hỏi lượng còn, tư vấn bổ sung'
+VIEC_DE_SO = 'Gọi khách vừa để lại số'
 VIEC_DOI = 'Hỏi thăm hàng vừa đổi'
 CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND NOT EXISTS("
              "SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status IN('cho','tam_dung'))")
@@ -37,8 +39,8 @@ def con_viec(db, cid):
 
 
 def don_dang_di(db, cid):
-    """Đơn chưa xong; có nhiều đơn thì ưu tiên đơn đang giao."""
-    return one(db.execute("""SELECT id,status FROM orders WHERE customer_id=? AND status IN('Chờ giao','Đang giao')
+    """Đơn chưa xong; có nhiều đơn thì ưu tiên đơn đang giao. Khách mới để lại số, chưa có món nào thì chưa phải đơn."""
+    return one(db.execute(f"""SELECT id,status FROM orders WHERE customer_id=? AND status IN('Chờ giao','Đang giao') AND NOT {nhap('')}
         ORDER BY status='Đang giao' DESC, id DESC""", (cid,)))
 
 
@@ -442,6 +444,25 @@ def chot_don(db, c, uid, oid, eta, task_id=None):
     du_an.luat().sau_don(db, c['id'])
 
 
+def de_so(db, c, uid, oid):
+    """Khách vừa để lại số mà chưa mua (đơn oid chưa có món): phải có người gọi trong hôm nay. Đang có việc gọi tới hạn thì không thêm việc nữa."""
+    bo_giao(db, c, uid, oid)
+    if c['dnc']:
+        return
+    ra_kho(db, c, uid)
+    if c['status'] in DUNG_HAN:
+        _mo_lai(db, c, uid, 'Data mới')
+    if not db.execute(f"SELECT 1 FROM tasks WHERE customer_id=? AND status IN('cho','tam_dung') AND kind IN({','.join('?' * len(LIEN_HE))}) AND due<=?", (c['id'], *LIEN_HE, hom_nay())).fetchone():
+        tao_viec(db, c, 'goi', VIEC_DE_SO, hom_nay())
+
+
+def bo_giao(db, c, uid, oid):
+    """Đơn oid chưa có món: không có gì để giao, khách chưa phải là đã chốt."""
+    huy_viec(db, c['id'], ['giao'], oid)
+    if c['status'] == 'Đã chốt đơn':
+        dat_tu_dong(db, c, tt_tu_don(db, c['id']) or 'Data mới', uid, f'Đơn #{oid} chưa có sản phẩm')
+
+
 def giao_thanh_cong(db, c, order_id, ngay_nhan, uid):
     """Sau khi đơn đã được đặt 'Giao thành công'."""
     db.execute("UPDATE tasks SET status='xong', done_at=?, result='Giao thành công' WHERE order_id=? AND kind='giao' AND status IN('cho','tam_dung')",
@@ -518,6 +539,9 @@ def quet(db):
         db.execute("""UPDATE tasks SET status='huy', result='Gộp vào mốc sau' WHERE status='cho' AND kind IN('follow','cskh') AND due<=?
             AND EXISTS(SELECT 1 FROM tasks b WHERE b.customer_id=tasks.customer_id AND b.kind=tasks.kind AND b.status='cho' AND b.due<=?
               AND (b.due>tasks.due OR (b.due=tasks.due AND b.id>tasks.id)))""", (nay, nay))
+    # Đơn chưa có món mà lại có việc theo dõi giao hàng (bản cũ tạo, hoặc món vừa bị bỏ hết): đổi thành việc gọi
+    for v in db.execute(f"""SELECT t.customer_id,o.id FROM tasks t JOIN orders o ON o.id=t.order_id WHERE t.kind='giao' AND t.status IN('cho','tam_dung') AND {nhap()}""").fetchall():
+        de_so(db, lay_khach(db, v['customer_id']), None, v['id'])
     ds = db.execute("""SELECT DISTINCT c.* FROM tasks t JOIN customers c ON t.customer_id=c.id
       WHERE t.status='cho' AND t.due<=? AND t.kind='cskh' AND t.milestone=45 AND c.dnc=0
       AND c.status IN('Giao hàng thành công','Đang CSKH','Khách mua lại','Khách trung thành')""", (nay,)).fetchall()

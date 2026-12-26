@@ -382,7 +382,7 @@ def _them(o, vc, kho, ma_tt, nhan):
             'utm_camp': chuoi(o.get('p_utm_campaign'), 200), 'utm_noi_dung': chuoi(o.get('p_utm_content'), 200), 'marketer': chuoi(mk.get('name'), 100),
             'the': json.dumps([chuoi(x.get('name'), 60) for x in o.get('tags') or [] if isinstance(x, dict) and x.get('name')][:20], ensure_ascii=False),
             'gui_luc': luc((2,)), 've_luc': luc((4,)), 'hoan_luc': luc((5, 15)), 'lan_giao': so(vc.get('count_of_delivery')), 'loi_giao': gio_vn(vc['first_undeliverable_at']) if vc.get('first_undeliverable_at') else '',
-            'ly_do_hoan': chuoi(o.get('returned_reason_name'), 300), 'phi_vc': max(so(o.get('partner_fee')), 0) * nhan, **ht.doc(o, vc), 'theo_so': ht.theo_so(o)}
+            'ly_do_hoan': chuoi(o.get('returned_reason_name'), 300), 'phi_vc': max(so(o.get('partner_fee')), 0) * nhan, **ht.doc(o, vc), 'theo_so': ht.theo_so(o), 'so_gop': ht.so_gop(o)}
 
 
 def doc_don(o, tien_te='VND'):
@@ -531,12 +531,31 @@ def _o_xong(n):
     return dict(status=n['tt'], delivered=min(n['xong'][:10], hom_nay()) if n['tt'] == XONG else '', closed_at=n['xong'], reason=n['ly_do'])
 
 
+def _de_so(n):
+    """Khách chỉ để lại số: đơn chưa có món nào, đang chờ hoặc đã hủy. Cùng cách hiểu với doanh_so.CHUA_LEN."""
+    return not n['dong'] and (n['tt'] == HUY or n['tt'] == CHO and not n['tong'])
+
+
+def _chot(db, c, uid, oid, eta, ten='Chốt đơn'):
+    co_viec = rules._viec_toi_han(db, c['id'])
+    rules.chot_don(db, c, uid, oid, max(eta, hom_nay()))
+    if not co_viec:  # khách tự đặt ở Pancake: không có cuộc gọi nào, đừng để báo cáo đếm thành một cuộc
+        db.execute("UPDATE activities SET type='don', result=? WHERE customer_id=? AND type='lien_he' AND content=?", (CHO, c['id'], f'{ten} #{oid}'))
+
+
 def _doi_tt(db, c, o, n, uid):
     """Đưa đơn o sang trạng thái của Pancake, đi qua đúng các bước như đơn làm tay."""
     truoc, moi, ma = o['status'], n['tt'], f"Đơn #{o['id']}"
     yen = o['cu'] and c['trong_kho']  # đơn cũ của khách chưa ai chăm: không sinh, không hủy việc
     if truoc == moi:
         return
+    if not yen and not o['hang'] and truoc in (CHO, HUY) and _de_so(n):  # vẫn chỉ là khách để lại số: không có đơn nào để giao hay hỏi lý do hủy
+        sua(db, 'orders', o['id'], _o_xong(n))
+        rules.ghi(db, c['id'], uid, 'don', f'{ma}: {truoc} → {moi} (theo POS Cake)', moi)
+        if moi == CHO:
+            return rules.de_so(db, c, uid, o['id'])
+        rules.bo_giao(db, c, uid, o['id'])
+        return rules.giu_lich(db, c, rules.VIEC_DE_SO)
     if truoc in (XONG, HUY, HOAN) and moi not in (HUY, HOAN):  # đơn đã xong nay sống lại
         ve = CHO if moi == CHO else DANG
         sua(db, 'orders', o['id'], dict(status=ve, delivered='', closed_at='', reason=''))
@@ -545,7 +564,7 @@ def _doi_tt(db, c, o, n, uid):
     sua(db, 'orders', o['id'], _o_xong(n))
     rules.ghi(db, c['id'], uid, 'don', f'{ma}: {truoc} → {moi} (theo POS Cake)' + (f": {n['ly_do']}" if n['ly_do'] else ''), moi)
     if yen:
-        _dat_cu(db, c, moi)
+        _dat_cu(db, c, '' if _de_so(n) else moi)
     elif moi == XONG:
         rules.giao_thanh_cong(db, c, o['id'], min(n['xong'][:10], hom_nay()), uid)
     elif moi in (HUY, HOAN):
@@ -577,26 +596,27 @@ def _don_moi(db, ch, n, sdt, uid):
         return san['id'], _don_cu(db, ch, san, n, uid)
     c = c or _khach_moi(db, n, sdt, uid, cu)
     goc = ch.get('doi', {}).get(n['ma'])
-    eta = cong_ngay(n['tao'], HEN_GIAO)
+    eta, de_so = cong_ngay(n['tao'], HEN_GIAO), not goc and _de_so(n)
     oid = chen(db, 'orders', dict(
         **_so_moi(db), customer_id=c['id'], user_id=uid if n['nv'] else c['owner_id'], nguon=NGUON, ma_ngoai=n['so'], ma_vd=n['ma_vd'], van_chuyen=n['van_chuyen'], cua_hang=cua_hang_cua(n, ch), note=n['ghi_chu'],
         loai='Đổi' if goc else 'Bán', goc_id=_id_don(db, ch, goc) if goc else None, subtotal=n['tien_hang'], discount=n['giam'], ship=n['ship'],
         total=n['tong'], receiver=n['nhan_ten'] or c['name'], phone=n['nhan_sdt'] or sdt, address=n['dia_chi'] or '(POS Cake chưa có địa chỉ)', pay=n['pay'], eta=eta,
-        paid_at=n['thu'], created=n['tao'], cu=int(cu), **(_o_xong(n) if cu else {'status': CHO, 'reason': n['ly_do'] if n['tt'] == CHO else ''})))
+        paid_at=n['thu'], created=n['tao'], cu=int(cu), **(_o_xong(n) if cu or de_so else {'status': CHO, 'reason': n['ly_do'] if n['tt'] == CHO else ''})))
     thieu = _ghi_dong(db, oid, n)
     du_an.luat().don_ngoai(db, oid, n, ch.get('page', {}).get(n['page']) or '')
     if nghi:
         pk_gop.danh_dau(db, oid, nghi)
     chu = db.execute('SELECT hang FROM orders WHERE id=?', (oid,)).fetchone()[0]
-    rules.ghi(db, c['id'], uid, 'don', f"Đơn #{oid} từ POS Cake (mã {n['so']}): {chu}. Tổng {core.tien(n['tong'])}", n['tt'] if cu else CHO)
+    rules.ghi(db, c['id'], uid, 'don', f"Đơn #{oid} từ POS Cake (mã {n['so']}): {chu}. Tổng {core.tien(n['tong'])}", n['tt'] if cu or de_so else CHO)
     sua(db, 'customers', c['id'], dict(updated=bay_gio(), **({} if c['solution'] else {'solution': chu[:300]})))
     if cu:
-        _dat_cu(db, c, n['tt'])
+        _dat_cu(db, c, '' if de_so else n['tt'])  # mới để lại số thì chưa có đơn nào để gọi là hủy
         return oid, thieu
-    co_viec = rules._viec_toi_han(db, c['id'])
-    rules.chot_don(db, c, uid, oid, max(eta, hom_nay()))
-    if not co_viec:  # khách tự đặt ở Pancake: không có cuộc gọi nào, đừng để báo cáo đếm thành một cuộc
-        db.execute("UPDATE activities SET type='don', result=? WHERE customer_id=? AND type='lien_he' AND content=?", (CHO, c['id'], f"{'Đổi hàng' if goc else 'Chốt đơn'} #{oid}"))
+    if de_so:
+        rules.de_so(db, c, uid, oid)
+        du_an.luat().sau_don(db, c['id'])
+    else:
+        _chot(db, c, uid, oid, eta, 'Đổi hàng' if goc else 'Chốt đơn')
     if uid and not c['owner_id'] and db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (uid,)).fetchone():
         rules.giao_khach(db, c, uid, None)
     _doi_tt(db, c, one(db.execute('SELECT * FROM orders WHERE id=?', (oid,))), n, uid)
@@ -637,6 +657,9 @@ def _don_cu(db, ch, o, n, uid):
         rules.giao_khach(db, c, uid, None)
     if n['tt'] == o['status'] and dau != _dau(db, o['id']):  # sửa tiền, sửa món, trả một phần: số gộp của khách phải tính lại
         du_an.luat().sau_don(db, c['id'])
+    if o['nguon'] == NGUON and o['status'] == CHO and not o['hang'] and not o['total'] and n['tt'] != HUY and not _de_so(n) and not (o['cu'] and c['trong_kho']) \
+            and not db.execute("SELECT 1 FROM tasks WHERE order_id=? AND kind='giao' AND status IN('cho','tam_dung')", (o['id'],)).fetchone():
+        _chot(db, c, uid, o['id'], o['eta'])  # khách để lại số nay đã lên món: từ đây mới là chốt đơn
     if viec != 'huy' or n['tt'] != CHO:  # CRM vừa hủy, chưa kịp báo sang: đừng cho đơn sống lại
         _doi_tt(db, c, o, n, uid)
     return thieu
@@ -649,7 +672,7 @@ def _ghi_so(db, ch, n, oid, loi, cho):
                (*k, oid, n['cap_nhat'], str(n['tt_goc']), loi, bay_gio(), n['so']))
     from . import pk_hanh_trinh  # muộn để khỏi vòng
     them = dict(n['them'])
-    pk_hanh_trinh.ghi_so(db, them.pop('theo_so', None), n['cap_nhat'])
+    pk_hanh_trinh.ghi_so(db, them.pop('theo_so', None), n['cap_nhat'], them.pop('so_gop', None))
     if oid:
         d = dict(order_id=oid, shop=ch['shop'], ma=n['ma'], tt_goc=n['tt_goc'], tinh=n['tinh'], page=ch.get('page', {}).get(n['page']) or '', da_tra=n.get('tra', -1), cod=n.get('cod', -1), **them)
         db.execute(f"INSERT OR REPLACE INTO don_pos({','.join(d)}) VALUES({','.join('?' * len(d))})", list(d.values()))

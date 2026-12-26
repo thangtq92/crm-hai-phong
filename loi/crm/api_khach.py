@@ -4,6 +4,7 @@ import json
 from . import api_anh, don_pos, du_an, hang, ho_so, khach_vang, nguon, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
+from .doanh_so import CHUA_LEN
 from .quyen import MAN_KHACH
 
 CONSENT = ('Chưa hỏi', 'Đồng ý', 'Từ chối')
@@ -62,12 +63,16 @@ COT_DS = f"""c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.status,c.owne
   EXISTS(SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status='tam_dung') tam_dung,
   (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công' AND o.loai='Bán') so_don,
   (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công') gia_tri"""
+# Khách để lại số mà chưa mua lần nào: mọi đơn đều chưa có món. Khách đã báo sai số, không nhu cầu thì thôi
+DE_SO = (f"c.dnc=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND c.id IN(SELECT o.customer_id FROM orders o GROUP BY o.customer_id HAVING MIN({CHUA_LEN})=1)")
+LUC_DE_SO = '(SELECT MAX(o.created) FROM orders o WHERE o.customer_id=c.id)'
 TOI_DA_CHON = 2000  # số khách chọn một lượt để giao
 
 
-def loc_khach(x, ca_kho=False):
+def loc_khach(x, ca_kho=False, loc=None):
     """Bộ lọc của danh sách khách, dùng cả khi xuất tệp: (điều kiện, tham số, các trạng thái được chọn hoặc None).
-    ca_kho: lấy cả khách cũ chưa chăm."""
+    ca_kho: lấy cả khách cũ chưa chăm. loc: đếm cho một lối lọc khác lối đang chọn."""
+    loc = x.q.get('loc') if loc is None else loc
     dk, ts = _loc(x)
     if x.q.get('source'):
         dk += ' AND c.source=?'
@@ -87,10 +92,9 @@ def loc_khach(x, ca_kho=False):
         pass
     elif x.q.get('kho') == '1':
         dk += ' AND c.trong_kho=1'
-    elif not x.q.get('q'):
+    elif not x.q.get('q') and loc != 'de_so':  # khách để lại số từ trước khi nối cũng phải lọc ra, giao được
         dk += ' AND c.trong_kho=0'
     han = "EXISTS(SELECT 1 FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' AND t.due{}?)"
-    loc = x.q.get('loc')
     if loc == 'khong_lich':
         dk += ' AND ' + rules.CHUA_LICH
     elif loc == 'qua_han':
@@ -99,6 +103,8 @@ def loc_khach(x, ca_kho=False):
     elif loc == 'hom_nay':  # việc gần nhất rơi vào hôm nay
         dk += f" AND {han.format('=')} AND NOT {han.format('<')}"
         ts += [hom_nay()] * 2
+    elif loc == 'de_so':
+        dk += ' AND ' + DE_SO
     tt = None
     if x.q.get('nhom'):
         tt = next((ds for k, _, ds in NHOM_TT if k == x.q['nhom']), None)
@@ -119,6 +125,9 @@ def ds_khach(x):
     if x.q.get('xep', '') not in XEP:
         raise Loi('Cách sắp xếp không hợp lệ')
     noi, xep = XEP[x.q.get('xep', '')]
+    de_so = x.q.get('loc') == 'de_so'
+    if de_so and not xep:
+        xep = LUC_DE_SO + ' DESC,'
     trang = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6)
     moi_trang = doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1, 200)
     if x.q.get('q') or x.q.get('loc'):  # điều kiện tốn công: dò một lần, rồi đếm và lấy trang trên kết quả
@@ -129,6 +138,9 @@ def ds_khach(x):
     if x.q.get('dem'):  # đếm từng nhóm theo bộ lọc đang bật, tổng lấy luôn từ đây
         dk_k, ts_k, _ = loc_khach(x, True)
         kq['kho'] = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {dk_k} AND c.trong_kho=1', ts_k).fetchone()[0]
+        if don_pos.co():
+            dk_d, ts_d, _ = loc_khach(x, True, 'de_so')
+            kq['de_so'] = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {dk_d}', ts_d).fetchone()[0]
         n = dict(x.db.execute(f'SELECT c.status,COUNT(*) FROM customers c WHERE {dk} GROUP BY c.status', ts).fetchall())
         kq['nhom'] = [{'khoa': k, 'ten': ten, 'status': ds, 'tong': sum(n.get(s, 0) for s in ds)} for k, ten, ds in NHOM_TT]
         kq['tt'] = n
@@ -149,8 +161,9 @@ def ds_khach(x):
                                       [*ts_tt, moi_trang, (trang - 1) * moi_trang])]
     if chi_id:
         return {**kq, 'ids': ids}
-    d = {r['id']: ho_so.tach(r) for r in rows(x.db.execute(f"SELECT {COT_DS}{TU_BANG} WHERE c.id IN({','.join('?' * len(ids))})", ids))}
-    return {**kq, 'ds': [d[i] for i in ids]}
+    d = {r['id']: ho_so.tach(r) for r in rows(x.db.execute(f"SELECT {COT_DS}{f',{LUC_DE_SO} de_so_luc' if de_so else ''}{TU_BANG} WHERE c.id IN({','.join('?' * len(ids))})", ids))}
+    hoan = don_pos.ty_le(x.db, ids)
+    return {**kq, 'ds': [{**d[i], 'ty_le_hoan': hoan.get(i)} for i in ids]}
 
 
 @route('GET', '/api/bang', quyen='tien-trinh')
@@ -247,7 +260,7 @@ def xem(x):
     don_pos.kem(x.db, don, x.co('xem_het'))
     nguon.kem(x.db, don)
     return {
-        'khach': ho_so.giai(c),
+        'khach': ho_so.giai(c), 'ty_le_hoan': don_pos.ty_le(x.db, [cid]).get(cid),
         # Chỉ phần mới nhất; xem tiếp bằng /api/khach/lich_su
         'lich_su': _lich_su(x.db, cid, LS_DAU), 'lich_su_tong': x.db.execute('SELECT COUNT(*) FROM activities WHERE customer_id=?', (cid,)).fetchone()[0],
         'lien_he_cuoi': next(iter(_lich_su(x.db, cid, 1, loai=('lien_he',))), None),

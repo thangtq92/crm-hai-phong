@@ -20,7 +20,7 @@ ETA_TOI_DA = 60  # ngày
 CHUA_THU = "o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công')"
 TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong
 LOC = {'': '1', 'tre': f'({TRE})', 'chua_thu': f'({CHUA_THU})'}
-LOC_POS = {'giao_vuong': don_pos.GIAO_VUONG, 'so_hoan': don_pos.SO_HOAN, 'de_so': don_pos.DE_SO, **don_pos.LOC_BUOC}  # chỉ dự án nối POS Cake
+LOC_POS = {'giao_vuong': don_pos.GIAO_VUONG, 'so_hoan': don_pos.SO_HOAN, 'de_so': don_pos.CHUA_LEN, **don_pos.LOC_BUOC}  # chỉ dự án nối POS Cake
 TEN_O = {'receiver': 'Người nhận', 'phone': 'SĐT nhận', 'address': 'Địa chỉ', 'eta': 'Ngày giao dự kiến', 'note': 'Ghi chú', 'delivered': 'Ngày nhận',
          'hang': 'Sản phẩm', 'subtotal': 'Tiền hàng', 'discount': 'Giảm giá', 'ship': 'Phí giao', 'total': 'Tổng tiền', 'pay': 'Thanh toán', 'van_chuyen': 'Hãng vận chuyển'}
 
@@ -64,7 +64,8 @@ def ds_don(x):
         khach = {k: c[k] for k in ('id', 'name', 'dnc')}
         dk.append('o.customer_id=?')
         a.append(c['id'])
-    can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk, *a), lambda: _can_lam(x.db, dk, a))  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
+    dk_viec = [*dk, f'NOT {nhap()}'] if don_pos.co() and not khach else dk  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
+    can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk_viec, *a), lambda: _can_lam(x.db, dk_viec, a))  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
     tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày', False), doc_ngay(x.q.get('den'), 'Đến ngày', False)
     if x.q.get('ngay_theo') not in (None, '', 'len', 'di') or x.q.get('xep') not in (None, '', *don_xl.XEP):
         raise Loi('Cách lọc ngày hoặc sắp xếp không hợp lệ')
@@ -108,17 +109,18 @@ def ds_don(x):
     tach = don_pos.co() and not x.q.get('q') and not khach
     dk_tab = '1' if loc == 'de_so' else dk_loc
     if tach:
-        dk_tab = f'({dk_tab} AND NOT {don_pos.DE_SO})'
+        dk_tab = f'({dk_tab} AND NOT {don_pos.CHUA_LEN})'
         dk_loc = dk_loc if loc == 'de_so' else dk_tab
 
     # Tab trạng thái đếm theo mọi điều kiện trừ chính trạng thái; số trễ hẹn và chưa thu theo mọi điều kiện trừ chính hai bộ lọc đó
     dem, tien_tt = dict.fromkeys(DON_TT, 0), dict.fromkeys(DON_TT, 0)
-    tre = chua_thu = tien_chua_thu = de_so = 0
-    lenh, ts = f"""SELECT o.status, SUM({dk_tab}) n, {f'SUM({don_pos.DE_SO})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}) tre, SUM({CHUA_THU}) ct,
+    tre = chua_thu = tien_chua_thu = 0
+    de_so, that = dict.fromkeys(DON_TT, 0), f' AND NOT {don_pos.CHUA_LEN}' if tach else ''
+    lenh, ts = f"""SELECT o.status, SUM({dk_tab}) n, {f'SUM({don_pos.CHUA_LEN})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}{that}) tre, SUM({CHUA_THU}) ct,
               SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END) tct {dem_bang} GROUP BY o.status""", [*a_loc, *a_loc, nay, *a]
     for r in nho(x.db, 'don_tab', (lenh, *ts), lambda: x.db.execute(lenh, ts).fetchall()):
         dem[r['status']], tien_tt[r['status']] = r['n'], r['t']
-        de_so += r['ds']
+        de_so[r['status']] = r['ds']
         if not tt or tt == r['status']:
             tre, chua_thu, tien_chua_thu = tre + r['tre'], chua_thu + r['ct'], tien_chua_thu + r['tct']
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
@@ -131,7 +133,7 @@ def ds_don(x):
         {dem_bang} AND {dk_loc} {'AND o.status=?' if tt else ''}""", [*a, *a_loc, *([tt] if tt else [])]
     tinh = nho(x.db, 'don_tinh', (lenh2, *ts2), lambda: one(x.db.execute(lenh2, ts2)))
     chon = [tt] if tt else DON_TT
-    tong = (de_so if tt in ('', 'Hủy đơn', None) else 0) if loc == 'de_so' else sum(dem[s] for s in chon)
+    tong = sum((de_so if loc == 'de_so' else dem)[s] for s in chon)
 
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # quá trang cuối thì về trang cuối
@@ -153,7 +155,7 @@ def ds_don(x):
     nguon.kem(x.db, ds)
     don_xl.kem(x.db, ds, pl)
     return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else sum(tien_tt[s] for s in chon if s not in BO), 'dem': dem, 'tinh': tinh,
-            'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'de_so': de_so} if tach or loc == 'de_so' else {})}
+            'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'de_so': sum(de_so.values())} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')

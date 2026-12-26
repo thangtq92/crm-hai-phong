@@ -26,11 +26,11 @@ def kiem(t):
     ds = lambda m=ql, **q: m.get('don', **q)[1]
     ma = lambda d: {o['id'] for o in d['ds']}
     d = ds()
-    ok('lượt để lại số không lẫn vào đơn', d['tong'] == 5 and d['de_so'] == 1 and d['dem']['Hủy đơn'] == 1 and crm(de) not in ma(d) and crm(cho) in ma(d), (d['tong'], d['de_so'], d['dem']))
+    ok('lượt để lại số không lẫn vào đơn', d['tong'] == 4 and d['de_so'] == 2 and d['dem']['Hủy đơn'] == 1 and d['dem']['Chờ giao'] == 0 and not {crm(de), crm(cho)} & ma(d), (d['tong'], d['de_so'], d['dem']))
     e = ds(loc='de_so')
-    ok('tab Để lại số', ma(e) == {crm(de)} and e['tong'] == 1 and e['tien'] == 0 and e['dem'] == d['dem'], e['dem'])
-    ok('đổi sang trạng thái khác khi đang ở Để lại số: số và danh sách khớp nhau', (lambda r: r['tong'] == 0 and r['ds'] == [])(ds(loc='de_so', status='Chờ giao')))
-    o = e['ds'][0]
+    ok('tab Để lại số: cả lượt đang chờ và lượt đã hủy', ma(e) == {crm(de), crm(cho)} and e['tong'] == 2 and e['tien'] == 0 and e['dem'] == d['dem'], e['dem'])
+    ok('đổi sang trạng thái khác khi đang ở Để lại số: số và danh sách khớp nhau', all(ma(r) == {crm(m)} and r['tong'] == 1 for m, r in ((cho, ds(loc='de_so', status='Chờ giao')), (de, ds(loc='de_so', status='Hủy đơn')))) and ds(loc='de_so', status='Đang giao')['tong'] == 0)
+    o = next(x for x in e['ds'] if x['id'] == crm(de))
     ok('ghi chú gốc còn đủ cho ô sửa đơn', o['note_goc'].startswith('address: 12 Ngõ Mẫu'))
     ok('form tách thành địa chỉ, món khách chọn, trang; bỏ link dài', o['note'] == '' and o['pos']['dat'] == {'dia_chi': '12 Ngõ Mẫu, Hà Nội', 'chon': 'Combo 2 chổi giá 99k + 30k ship', 'trang': 'https://ban.example.vn/choi-co-inox'}, o['note'][:80])
     ok('nguồn, kênh, chiến dịch, người bán chưa nối', (o['pos']['nguon'], o['pos']['kenh'], o['pos']['utm_camp'], o['pos']['nv'], o['pos']['de_so']) == ('Chổi cọ inox', 'Facebook', 'Camp A', 'Người bán Chín', 1), o['pos'])
@@ -48,10 +48,10 @@ def kiem(t):
     t.sql('UPDATE customers SET owner_id=?, trong_kho=0 WHERE id=?', t.id1, theo[crm(vuong)]['customer_id'])
     s = ds(s1)
     ok('sale chỉ thấy đơn của mình, không thấy phí vận chuyển', ma(s) == {crm(vuong)} and 'phi_vc' not in s['ds'][0]['pos'] and s['de_so'] == 0 and s['can_lam']['giao_vuong'] == 1, s['can_lam'])
-    ok('chọn mọi đơn đang lọc theo đúng tab', ma(ds(loc='de_so', chi_id=1)) == {crm(de)} and len(ds(chi_id=1)['ds']) == 5)
+    ok('chọn mọi đơn đang lọc theo đúng tab', ma(ds(loc='de_so', chi_id=1)) == {crm(de), crm(cho)} and len(ds(chi_id=1)['ds']) == 4)
     de.update(items=[mon('goi', 1)], total_price=100000, cod=100000, status=0, updated_at=utc())
     lay()
-    ok('khách để lại số mà chốt được thì về lại danh sách đơn', ds()['de_so'] == 0 and crm(de) in ma(ds()))
+    ok('khách để lại số mà chốt được thì về lại danh sách đơn', ds()['de_so'] == 1 and crm(de) in ma(ds()))
     don_gia(gia, '0905000006', 0, total_price=10**30, cod=10**30)
     lanh = don_gia(gia, '0905000007', 0)
     lay()

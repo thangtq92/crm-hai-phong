@@ -31,7 +31,8 @@ _DICH = [(re.compile(m, re.I | re.S), v) for m, v in (
 _BUU_TA = re.compile(r'(?:bưu tá|nhân viên giao hàng|nhân viên giao|shipper)\s*:\s*([^\d:+]{0,60}?)[\s\-–,(]*(?:(?:sđt|đt|số)\s*:?\s*)?((?:\+?84|0)(?:[ .]?\d){9})(?!\d)', re.I)
 
 core.SCHEMA += """
-CREATE TABLE IF NOT EXISTS pos_sdt(sdt TEXT PRIMARY KEY, nhan INTEGER NOT NULL DEFAULT 0, hoan INTEGER NOT NULL DEFAULT 0, canh_bao INTEGER NOT NULL DEFAULT 0, cap_nhat TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS pos_sdt(sdt TEXT PRIMARY KEY, nhan INTEGER NOT NULL DEFAULT 0, hoan INTEGER NOT NULL DEFAULT 0, canh_bao INTEGER NOT NULL DEFAULT 0, cap_nhat TEXT NOT NULL DEFAULT '',
+  gop INTEGER NOT NULL DEFAULT 0);  -- gop=1: POS Cake đếm theo số điện thoại (reports_by_phone); 0: chỉ đếm khách của cửa hàng này
 """
 
 
@@ -118,11 +119,17 @@ def theo_so(o):
     return kq
 
 
-def ghi_so(db, ds, cap_nhat):
-    """Lưu số nhận, hoàn theo số điện thoại; bản của đơn cập nhật cũ hơn không đè bản mới."""
+def so_gop(o):
+    """Các số có mặt trong reports_by_phone: số nhận, hoàn của chúng do POS Cake đếm theo số điện thoại, không phải theo khách của cửa hàng."""
+    ds = o.get('reports_by_phone')
+    return [s for s in {pc.sdt_that(k) for k, v in ds.items() if isinstance(v, dict) and ('order_success' in v or 'order_fail' in v)} if s] if isinstance(ds, dict) else []
+
+
+def ghi_so(db, ds, cap_nhat, gop=()):
+    """Lưu số nhận, hoàn theo số điện thoại; bản của đơn cập nhật cũ hơn không đè bản mới, số của riêng cửa hàng không đè số đếm theo số điện thoại trừ khi biết nhiều đơn hơn."""
     for sdt, v in (ds or {}).items():
-        db.execute("""INSERT INTO pos_sdt(sdt,nhan,hoan,canh_bao,cap_nhat) VALUES(?,?,?,?,?) ON CONFLICT(sdt) DO UPDATE SET nhan=excluded.nhan, hoan=excluded.hoan, canh_bao=excluded.canh_bao, cap_nhat=excluded.cap_nhat
-            WHERE excluded.cap_nhat>=pos_sdt.cap_nhat""", (sdt, *v, cap_nhat))
+        db.execute("""INSERT INTO pos_sdt(sdt,nhan,hoan,canh_bao,cap_nhat,gop) VALUES(?,?,?,?,?,?) ON CONFLICT(sdt) DO UPDATE SET nhan=excluded.nhan, hoan=excluded.hoan, canh_bao=excluded.canh_bao, cap_nhat=excluded.cap_nhat, gop=excluded.gop
+            WHERE excluded.cap_nhat>=pos_sdt.cap_nhat AND (excluded.gop>=pos_sdt.gop OR excluded.nhan+excluded.hoan>pos_sdt.nhan+pos_sdt.hoan)""", (sdt, *v, cap_nhat, int(sdt in (gop or ()))))
 
 
 # ---------- Hỏi thẳng một số lúc lên đơn: khách có thể có đơn từ trước ngày CRM bắt đầu lấy ----------
