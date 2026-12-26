@@ -702,10 +702,14 @@ def api_da_lam(x):
         raise Loi('Lệnh chưa đúng')
     if not db.execute('SELECT 1 FROM ads_ngay WHERE camp=? AND tk=? LIMIT 1', (camp, tk)).fetchone():
         raise Loi('Không thấy camp này trong số liệu, hãy tải lại', 409)
+    ghi_da_lam(db, camp, tk, hd, lam, x.user['id'])
+    return dict(ok=True)
+
+
+def ghi_da_lam(db, camp, tk, hd, lam, uid):
     db.execute("""INSERT INTO camp_lenh(ngay,camp,tk,hanh_dong,da_lam,user_id,luc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(ngay,camp,tk)
                   DO UPDATE SET hanh_dong=excluded.hanh_dong,da_lam=excluded.da_lam,user_id=excluded.user_id,luc=excluded.luc""",
-               (core.hom_nay(), camp, tk, hd, lam, x.user['id'], core.bay_gio()))
-    return dict(ok=True)
+               (core.hom_nay(), camp, tk, hd, lam, uid, core.bay_gio()))
 
 
 # ---------- Nhật ký, đo lại ----------

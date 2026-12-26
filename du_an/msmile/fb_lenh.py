@@ -1,0 +1,752 @@
+"""Điều khiển quảng cáo Facebook ngay trên CRM: bật, tắt, đổi ngân sách, nhân bản camp, nhóm, bài, đưa camp đề xuất lên.
+
+Nguyên tắc, vì đụng tiền thật:
+- Mặc định khóa. Người có quyền Sao lưu, dữ liệu mới mở được, và chỉ mở cho tài khoản quảng cáo đã chọn.
+- Mỗi lệnh ghi vào fb_lenh TRƯỚC khi gửi. Mã lệnh do màn hình đặt, bấm hai lần vẫn là một lệnh.
+- Trước khi sửa thì đọc lại Facebook; khác với số người bấm đang nhìn thì dừng. Sửa xong đọc lại lần nữa mới báo xong.
+- Bản nhân bản luôn tạo ở trạng thái tắt, đủ nhóm, đủ bài, đúng ngân sách rồi mới bật nếu được dặn. Đứt giữa chừng thì camp mới vẫn tắt, bấm Làm tiếp là chạy nốt.
+- Facebook chỉ cho nhân bản nguyên cây tối đa 3 bài một lần, nên ở đây nhân bản từng tầng: camp, nhóm, bài."""
+import json
+import logging
+import re
+import threading
+import time
+
+from crm import core
+from crm.core import Loi, bay_gio, chuoi, cong_ngay, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
+from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, pancake as pc
+
+from . import ads_that, api_camp
+from .api_phan_tich import danh_gia, nguong
+
+GOC, QUYEN_MO = '/api/fb', 'cd_du_lieu'
+CAP = {'camp': 'Camp', 'nhom': 'Nhóm', 'bai': 'Bài'}
+IT_NHAT, TRAN, TRAN_CAO = 20_000, 1_000_000, 20_000_000  # ngân sách ngày thấp nhất, trần mặc định một camp, trần cao nhất đặt được
+BO = ('DELETED', 'ARCHIVED')
+_viec = threading.Lock()   # mỗi lúc một việc nhân bản, để không bị Facebook giới hạn
+_dang, _khoa_dang = set(), threading.Lock()  # việc đang có luồng chạy; ngoài tập này mà còn ghi "đang chạy" là đã đứt
+NGHI = 31  # Facebook chỉ cho sửa một đối tượng 30 giây một lần
+
+
+# ---------- Dùng chung ----------
+def _ch(db):
+    return {'bat': False, 'tk': [], 'tran': TRAN, 'ai': 'quan_ly', **cau_hinh(db, 'fb_lenh')}
+
+
+def _duoc_bam(x, ch):
+    return x.co(QUYEN_MO) or (ch['ai'] == 'camp' and x.co('ms_camp'))
+
+
+def _mo(x):
+    """Cấu hình, nếu người này được ra lệnh."""
+    ch = _ch(x.db)
+    if not ch['bat'] or not lay_khoa(fb.NGUON):
+        raise Loi('Điều khiển Facebook đang tắt', 409)
+    if not _duoc_bam(x, ch):
+        raise Loi('Bạn chưa được bấm lệnh Facebook. Nhờ quản lý mở quyền', 403)
+    return ch
+
+
+def _so_id(v, ten='Mã trên Facebook'):
+    v = str(v or '')
+    if not re.fullmatch(r'\d{1,30}', v):
+        raise Loi(f'{ten} chưa đúng')
+    return v
+
+
+def _ma_lenh(b):
+    m = str(b.get('ma') or '')
+    if not re.fullmatch(r'[A-Za-z0-9-]{8,60}', m):
+        raise Loi('Thiếu mã lệnh, hãy tải lại trang')
+    return m
+
+
+def _ngan_sach(v, ch):
+    n = doc_int(v, 'Ngân sách ngày', IT_NHAT, TRAN_CAO)
+    if n > ch['tran']:
+        raise Loi(f"Ngân sách {core.tien(n)} vượt mức cao nhất cho một camp là {core.tien(ch['tran'])}. Kiểm lại số 0, hoặc nhờ quản lý nâng mức")
+    return n
+
+
+def _loi_fb(e):
+    return Loi(e.msg, 502 if e.tam else 400)
+
+
+def _hien(r):
+    return str(r.get('status') or '') not in BO and str(r.get('effective_status') or '') not in BO
+
+
+def _con(r, k):
+    d = r.get(k)
+    return [x for x in (d.get('data') if isinstance(d, dict) else []) or [] if isinstance(x, dict) and x.get('id') and _hien(x)]
+
+
+# ---------- Đọc Facebook ----------
+COT_CAMP = 'id,name,status,effective_status,daily_budget,lifetime_budget,account_id'
+COT_NHOM = 'id,name,status,effective_status,daily_budget,lifetime_budget,end_time,campaign_id,account_id'
+COT_BAI = 'id,name,status,effective_status,adset_id,campaign_id,account_id'
+COT = {'camp': COT_CAMP, 'nhom': COT_NHOM, 'bai': COT_BAI}
+
+
+def _doc(goi, cap, id_, ch):
+    """Trạng thái thật của một đối tượng. Không thuộc tài khoản đã mở thì từ chối, dù người bấm gửi lên ID gì."""
+    d = goi.get('/' + id_, fields=COT[cap])
+    if str(d.get('account_id') or '') not in ch['tk']:
+        raise Loi('Quảng cáo này thuộc tài khoản chưa mở quyền điều khiển trên CRM')
+    if not _hien(d):
+        raise Loi('Quảng cáo này đã bị xóa hoặc lưu trữ trên Facebook')
+    return d
+
+
+def _doc_cay(goi, camp_id, ch):
+    d = _doc(goi, 'camp', camp_id, ch)
+    nhom = [g for g in goi.het_trang(f'/{camp_id}/adsets', fields=COT_NHOM + ',promoted_object', limit=100) if _hien(g)]
+    bai = [a for a in goi.het_trang(f'/{camp_id}/ads', fields=COT_BAI, limit=200) if _hien(a)]
+    return d, nhom, bai
+
+
+def _bat(r):
+    return r.get('status') == 'ACTIVE'
+
+
+def _ns(r):
+    return fb.so(r.get('daily_budget'))
+
+
+def _ngan_sach_camp(d, nhom):
+    """(ngân sách ngày, ABO?). ABO: cộng các nhóm đang bật."""
+    if _ns(d):
+        return _ns(d), False
+    return sum(_ns(g) for g in nhom if _bat(g)), True
+
+
+def _so_bai(db, dk, ts, tu, den):
+    """{ID bài: chi, đơn, doanh số} trong khoảng ngày. Đơn lấy từ POS Cake, ghép bằng ID quảng cáo."""
+    ra = {}
+    for r in db.execute(f'SELECT n.qc_id, SUM(n.chi) chi FROM fb_qc_ngay n JOIN fb_camp c ON c.id=n.camp_id WHERE n.ngay BETWEEN ? AND ? AND {dk} GROUP BY 1', (tu, den, *ts)):
+        ra[r['qc_id']] = dict(chi=r['chi'] or 0, don=0, dt=0)
+    for r in db.execute(f"""SELECT q.id, COUNT(*) don, SUM(o.total) dt FROM fb_qc q JOIN fb_camp c ON c.id=q.camp_id JOIN don_pos p ON p.quang_cao=q.id JOIN orders o ON o.id=p.order_id
+            WHERE {dk} AND o.loai='Bán' AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND NOT(o.hang='' AND o.total=0) AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (*ts, tu, den)):
+        ra.setdefault(r['id'], dict(chi=0, don=0, dt=0)).update(don=r['don'], dt=r['dt'] or 0)
+    return ra
+
+
+def _gop(ds, n):
+    o = {k: sum(x[k] for x in ds) for k in ('chi', 'don', 'dt')}
+    return o | dict(roas=round(o['dt'] / o['chi'], 2) if o['chi'] else None, kq=danh_gia(o, n))
+
+
+TRONG = dict(chi=0, don=0, dt=0)
+
+
+def _tim_camp(db, ten, tk):
+    """Camp trên Facebook có đúng tên này. Trùng tên thì camp đang bật đứng trước."""
+    chuan = api_camp._chuan_ten(ten)
+    ds = [dict(r) for r in db.execute('SELECT id,ten,tk,tk_id,bat FROM fb_camp') if api_camp._chuan_ten(r['ten']) == chuan]
+    dung = [r for r in ds if r['tk'] == tk] or ds
+    return sorted(dung, key=lambda r: (-r['bat'], -int(r['id']) if r['id'].isdigit() else 0))
+
+
+def _mot_camp(db, ten, tk):
+    ds = _tim_camp(db, ten, tk)
+    bat = [r for r in ds if r['bat']]
+    return (bat[0] if len(bat) == 1 else ds[0] if len(ds) == 1 else None), ds
+
+
+# ---------- Trạng thái, mở quyền ----------
+def _dong_lenh(r):
+    r = dict(r)
+    ts, b = json.loads(r.pop('tham_so')), json.loads(r.pop('buoc'))
+    doi = json.loads(r.pop('doi'))
+    dut = r['tt'] in ('cho', 'dang') and r['id'] not in _dang
+    if dut:
+        r.update(tt='hong', loi='Việc bị ngắt giữa chừng. ' + ('Bấm Làm tiếp để chạy nốt' if r['loai'] == 'nhan_ban' else 'Mở camp để xem trạng thái thật'))
+    r['xong_buoc'] = len(b.get('nhom', {})) + len(b.get('bai', {})) + bool(b.get('goc'))
+    r['tong_buoc'] = b.get('tong', 0)
+    r['ngan_sach'], r['chay'], r['ngay'] = ts.get('ngan_sach'), ts.get('chay'), ts.get('ngay')
+    r['doi'] = [dict(ten=d['ten'], cu=d['cu'], moi=d['moi']) for d in doi]
+    r['lai'] = r['loai'] != 'nhan_ban' and r['tt'] == 'xong' and not r['hoan_tac'] and r['luc'] > ads_that._sau(-86400)
+    r['tiep'] = r['loai'] == 'nhan_ban' and r['tt'] == 'hong'
+    return r
+
+
+@route('GET', GOC + '/trang_thai', quyen='ms_camp')
+def trang_thai(x):
+    db, ch, tk = x.db, _ch(x.db), cau_hinh(x.db, 'ads_that').get('tk', [])
+    ds = [_dong_lenh(r) for r in db.execute('SELECT l.*, u.name nguoi FROM fb_lenh l LEFT JOIN users u ON u.id=l.user_id ORDER BY l.id DESC LIMIT 60')]
+    ten, khoa = ads_that.ten_tk(tk), bool(lay_khoa(fb.NGUON))
+    return dict(bat=bool(ch['bat'] and khoa), duoc=_duoc_bam(x, ch), mo=x.co(QUYEN_MO), co_khoa=khoa, ai=ch['ai'], tran=ch['tran'], it_nhat=IT_NHAT,
+                tk=[dict(id=t['id'], ten=ten[t['id']], chon=t['id'] in ch['tk']) for t in tk], ds=ds, dang=sum(r['tt'] in ('cho', 'dang') for r in ds))
+
+
+@route('POST', GOC + '/cai_dat', quyen=QUYEN_MO)
+def cai_dat(x):
+    """Mở hoặc khóa phần điều khiển. Mở thì hỏi Facebook xem khóa có quyền sửa không."""
+    b, cu = x.body, _ch(x.db)
+    if not b.get('bat'):
+        ghi_cau_hinh(x.db, 'fb_lenh', {**cu, 'bat': False})
+        nhat_ky(x.db, x.user['id'], 'Điều khiển Facebook', 'Khóa')
+        return dict(ok=True)
+    khoa, co = lay_khoa(fb.NGUON), {t['id'] for t in cau_hinh(x.db, 'ads_that').get('tk', [])}
+    if not khoa:
+        raise Loi('Chưa có khóa Facebook. Nối ở màn Ads từ POS, Facebook trước')
+    tk = [i for i in dict.fromkeys(map(str, b.get('tk') if isinstance(b.get('tk'), list) else [])) if i in co]
+    if not tk:
+        raise Loi('Chọn ít nhất một tài khoản quảng cáo')
+    ai, tran = b.get('ai') or cu['ai'], doc_int(b.get('tran') or cu['tran'], 'Mức cao nhất cho một camp', IT_NHAT, TRAN_CAO)
+    if ai not in ('quan_ly', 'camp'):
+        raise Loi('Chưa chọn ai được bấm')
+    goi = fb.GoiLenh(khoa, 15)
+    with ngoai_khoa():
+        try:
+            q = goi.quyen()
+        except fb.LoiFacebook as e:
+            raise _loi_fb(e)
+    if q and not q.get('ads_management'):
+        raise Loi('Khóa Facebook đang dùng chỉ xem được số, chưa có quyền ads_management. Tạo khóa mới có thêm quyền này, dán lại ở màn Ads từ POS, Facebook rồi mở lại')
+    ghi_cau_hinh(x.db, 'fb_lenh', dict(bat=True, tk=tk, tran=tran, ai=ai))
+    nhat_ky(x.db, x.user['id'], 'Điều khiển Facebook', f'Mở cho {len(tk)} tài khoản, mỗi camp tối đa {core.tien(tran)}/ngày')
+    return dict(ok=True, chac=bool(q))
+
+
+# ---------- Xem một camp ----------
+@route('GET', GOC + '/cay', quyen='ms_camp')
+def cay(x):
+    """Trạng thái thật của một camp, từng nhóm, từng bài, kèm kết quả 7 ngày. Trùng tên thì trả danh sách để chọn."""
+    db, ch, id_ = x.db, _mo(x), str(x.q.get('id') or '')
+    if not id_:
+        c, ds = _mot_camp(db, chuoi(x.q.get('camp'), 300), chuoi(x.q.get('tk'), 80))
+        if not ds:
+            raise Loi('Chưa thấy camp này trong số lấy từ Facebook. Vào Ads từ POS, Facebook bấm lấy số Facebook rồi thử lại', 404)
+        if not c:
+            return dict(chon=[dict(id=r['id'], ten=r['ten'], tk=r['tk'], bat=bool(r['bat'])) for r in ds])
+        id_ = c['id']
+    goi = fb.GoiLenh(lay_khoa(fb.NGUON), 25)
+    try:
+        d, nhom, bai = _doc_cay(goi, _so_id(id_), ch)
+    except fb.LoiFacebook as e:
+        raise _loi_fb(e)
+    n, so = nguong(db), _so_bai(db, 'c.id=?', (id_,), cong_ngay(hom_nay(), -6), hom_nay())
+    cua = {}
+    for a in bai:
+        cua.setdefault(str(a.get('adset_id')), []).append(dict(id=a['id'], ten=a.get('name') or a['id'], bat=_bat(a), tt=a.get('effective_status') or '', **_gop([so.get(a['id'], TRONG)], n)))
+    ns, abo = _ngan_sach_camp(d, nhom)
+    xep = lambda r: (not r['bat'], -(r['dt'] or 0), -r['chi'])  # noqa: E731
+    return dict(id=id_, ten=d.get('name') or id_, tk_id=str(d['account_id']), bat=_bat(d), tt=d.get('effective_status') or '', ngan_sach=ns, abo=abo, tron_doi=bool(fb.so(d.get('lifetime_budget'))) or any(fb.so(g.get('lifetime_budget')) for g in nhom),
+                tran=ch['tran'], **_gop(list(so.values()), n),
+                nhom=sorted((dict(id=g['id'], ten=g.get('name') or g['id'], bat=_bat(g), tt=g.get('effective_status') or '', ngan_sach=_ns(g), bai=sorted(cua.get(g['id'], []), key=xep),
+                                  **_gop([so.get(a['id'], TRONG) for a in cua.get(g['id'], [])], n)) for g in nhom), key=xep))
+
+
+# ---------- Bật, tắt, đổi ngân sách ----------
+def _nhu(d, moi):
+    """Trên Facebook đã đúng như muốn chưa."""
+    return all(fb.so(d.get(k)) == v if k == 'daily_budget' else d.get(k) == v for k, v in moi.items())
+
+
+def _sua(goi, id_, moi, kien=False):
+    """Sửa một đối tượng rồi đọc lại. Không rõ lệnh đã tới chưa thì đọc lại trước, chưa đổi mới gửi thêm một lần. kien: chờ được 30 giây, chỉ dùng ở luồng nền."""
+    for lan in range(4):
+        try:
+            goi.post('/' + id_, **moi)
+        except fb.LoiFacebook as e:
+            if kien and e.loai == 'cho_30' and lan < 3:
+                time.sleep(NGHI if fb.goc().startswith('https:') else 0)
+                continue
+            if not e.mo_ho:
+                raise
+        if _nhu(goi.get('/' + id_, fields=','.join(moi)), moi):
+            return
+        if lan:
+            break
+    raise fb.LoiFacebook('Đã gửi lệnh nhưng Facebook chưa đổi. Mở camp xem lại sau ít phút', tam=True)
+
+
+def _chia_ns(nhom, moi):
+    """ABO: chia ngân sách mới cho các nhóm đang bật theo tỷ lệ cũ, tròn nghìn, cộng lại đúng số đã nhập."""
+    bat = [g for g in nhom if _bat(g) and _ns(g)]
+    cu = sum(_ns(g) for g in bat)
+    if not cu:
+        raise Loi('Camp này chưa có nhóm nào đang bật và có ngân sách ngày')
+    phan = [max(IT_NHAT, _ns(g) * moi // cu // 1000 * 1000) for g in bat]
+    phan[phan.index(max(phan))] += moi - sum(phan)
+    if min(phan) < IT_NHAT:
+        raise Loi(f'Chia cho {len(bat)} nhóm thì mỗi nhóm dưới {core.tien(IT_NHAT)}. Tắt bớt nhóm hoặc đặt cao hơn')
+    return [(g, p) for g, p in zip(bat, phan) if p != _ns(g)]
+
+
+def _ghi_noi_bo(db, cap, id_, moi):
+    """Chép trạng thái mới vào số của CRM để các màn khác thấy ngay, không chờ lượt lấy số sau."""
+    bang = {'camp': 'fb_camp', 'nhom': 'fb_nhom'}.get(cap)
+    if bang and 'status' in moi:
+        db.execute(f'UPDATE {bang} SET bat=? WHERE id=?', (int(moi['status'] == 'ACTIVE'), id_))
+    if bang and 'daily_budget' in moi:
+        db.execute(f'UPDATE {bang} SET ngan_sach=? WHERE id=?', (moi['daily_budget'], id_))
+
+
+def _lam_doi(x, goi, dong, doi):
+    """Ghi lệnh, gửi từng thay đổi, ghi kết quả. doi: [dict(cap, id, ten, cu, moi)]. Trả dòng lệnh."""
+    db = x.db
+    if one(db.execute('SELECT 1 FROM fb_lenh WHERE ma=?', (dong['ma'],))):
+        raise Loi('Lệnh này đã gửi rồi, xem ở Lịch sử lệnh', 409)
+    lid = int(core.chen(db, 'fb_lenh', {**dong, 'doi': json.dumps(doi, ensure_ascii=False), 'tt': 'dang', 'user_id': x.user['id'], 'luc': bay_gio()}))
+    _dang.add(lid)
+    db.commit()
+    xong, loi = [], None
+    try:
+        with ngoai_khoa():
+            try:
+                for d in doi:
+                    _sua(goi, d['id'], d['moi'])
+                    xong.append(d)
+            except fb.LoiFacebook as e:
+                loi = e
+        for d in xong:
+            _ghi_noi_bo(db, d['cap'], d['id'], d['moi'])
+        dang_do = f'Mới đổi được {len(xong)}/{len(doi)} nhóm. ' if xong and loi else ''
+        core.sua(db, 'fb_lenh', lid, dict(tt='hong' if loi else 'xong', loi=dang_do + loi.msg if loi else '', xong_luc=bay_gio()))
+        nhat_ky(db, x.user['id'], 'Lệnh Facebook' + (' chưa được' if loi else ''), f"{_ta(dong['loai'], doi)}: {dong['ten']}")
+        db.commit()  # lệnh đã chạy thật, có báo lỗi phía sau cũng không được mất dòng ghi
+    finally:
+        _dang.discard(lid)
+    if loi:
+        raise Loi(dang_do + loi.msg, 502 if loi.tam else 400)
+    return lid
+
+
+def _ta(loai, doi):
+    tong = lambda k: core.tien(sum(d[k].get('daily_budget', 0) for d in doi))  # noqa: E731
+    return {'bat': 'Bật', 'tat': 'Tắt'}.get(loai) or f"Ngân sách {tong('cu')} thành {tong('moi')}"
+
+
+@route('POST', GOC + '/lenh', quyen='ms_camp')
+def lenh(x):
+    """viec: bat | tat | ngan_sach. thay: trạng thái người bấm đang nhìn (bat, ngan_sach), khác Facebook thì dừng."""
+    b, ch, db = x.body, _mo(x), x.db
+    cap, id_, viec, thay, ma = b.get('cap'), _so_id(b.get('id')), b.get('viec'), b.get('thay') if isinstance(b.get('thay'), dict) else {}, _ma_lenh(b)
+    if cap not in CAP or viec not in ('bat', 'tat', 'ngan_sach') or (viec == 'ngan_sach' and cap == 'bai'):
+        raise Loi('Lệnh chưa đúng')
+    moi = _ngan_sach(b.get('ngan_sach'), ch) if viec == 'ngan_sach' else None
+    goi, nhom = fb.GoiLenh(lay_khoa(fb.NGUON), 40), []
+    with ngoai_khoa():
+        try:
+            d = _doc(goi, cap, id_, ch)
+            if cap == 'camp' and not _ns(d):
+                nhom = [g for g in goi.het_trang(f'/{id_}/adsets', fields=COT_NHOM, limit=100) if _hien(g)]
+        except fb.LoiFacebook as e:
+            raise _loi_fb(e)
+    ten = str(d.get('name') or id_)
+    if viec == 'ngan_sach':
+        cu = _ngan_sach_camp(d, nhom)[0] if cap == 'camp' else _ns(d)
+        if fb.so(d.get('lifetime_budget')) or any(fb.so(g.get('lifetime_budget')) for g in nhom):
+            raise Loi('Camp này đặt ngân sách trọn đời, chỉ chỉnh được trên Facebook')
+        if cap == 'nhom' and not cu:
+            raise Loi('Ngân sách đang đặt ở camp, hãy đổi ở camp')
+        if 'ngan_sach' in thay and fb.so(thay['ngan_sach']) != cu:
+            raise Loi(f'Ngân sách trên Facebook đang là {core.tien(cu)}, khác số bạn đang thấy. Đã tải lại, xem rồi bấm lần nữa', 409)
+        if cu == moi:
+            raise Loi(f'Ngân sách đang đúng {core.tien(moi)} rồi')
+        doi = [dict(cap='nhom', id=g['id'], ten=g.get('name') or '', cu=dict(daily_budget=_ns(g)), moi=dict(daily_budget=p)) for g, p in _chia_ns(nhom, moi)] if cap == 'camp' and not _ns(d) \
+            else [dict(cap=cap, id=id_, ten=ten, cu=dict(daily_budget=cu), moi=dict(daily_budget=moi))]
+    else:
+        tt = 'ACTIVE' if viec == 'bat' else 'PAUSED'
+        if d.get('status') == tt:
+            raise Loi(f"{CAP[cap]} này đang {'bật' if viec == 'bat' else 'tắt'} sẵn rồi", 409)
+        if viec == 'bat' and cap == 'camp':
+            ns = _ngan_sach_camp(d, nhom)[0]
+            if ns > ch['tran']:
+                raise Loi(f"Camp này đang đặt {core.tien(ns)}/ngày, vượt mức cao nhất {core.tien(ch['tran'])}. Hạ ngân sách trước khi bật")
+        doi = [dict(cap=cap, id=id_, ten=ten, cu=dict(status=str(d.get('status') or 'PAUSED')), moi=dict(status=tt))]
+    lid = _lam_doi(x, goi, dict(ma=ma, loai=viec, cap=cap, doi_tuong=id_, ten=ten, tk_id=str(d['account_id'])), doi)
+    v = b.get('danh_dau') if cap == 'camp' and isinstance(b.get('danh_dau'), dict) else None
+    if v and v.get('hanh_dong') in api_camp.LENH:  # bấm từ bảng Quyết định: đánh dấu đã làm để sau đo lại
+        api_camp.ghi_da_lam(db, chuoi(v.get('camp'), 300), chuoi(v.get('tk'), 80), v['hanh_dong'], 1, x.user['id'])
+    return dict(id=lid, ta=_ta(viec, doi))
+
+
+@route('POST', GOC + '/hoan_tac', quyen='ms_camp')
+def hoan_tac(x):
+    ch, db = _mo(x), x.db
+    r = one(db.execute('SELECT * FROM fb_lenh WHERE id=?', (doc_int(x.body.get('id'), 'Lệnh', 1, 10**12),)))
+    if not r or not _dong_lenh({**r, 'nguoi': ''})['lai']:
+        raise Loi('Lệnh này không hoàn tác được nữa', 409)
+    cu, goi = json.loads(r['doi']), fb.GoiLenh(lay_khoa(fb.NGUON), 40)
+    with ngoai_khoa():
+        try:
+            for d in cu:
+                if not _nhu(_doc(goi, d['cap'], d['id'], ch), d['moi']):
+                    raise Loi('Sau lệnh này đã có người đổi tiếp trên Facebook, nên không tự trả lại được', 409)
+        except fb.LoiFacebook as e:
+            raise _loi_fb(e)
+    doi = [{**d, 'cu': d['moi'], 'moi': d['cu']} for d in cu]
+    lid = _lam_doi(x, goi, dict(ma=_ma_lenh(x.body), loai={'bat': 'tat', 'tat': 'bat'}.get(r['loai'], r['loai']), cap=r['cap'], doi_tuong=r['doi_tuong'], ten=r['ten'], tk_id=r['tk_id']), doi)
+    db.execute('UPDATE fb_lenh SET hoan_tac=? WHERE id=?', (lid, r['id']))
+    return dict(id=lid)
+
+
+# ---------- Nhân bản ----------
+class _Dung(Exception):
+    """Dừng việc nền với lời cho người dùng."""
+
+
+def _luu(lid, **d):
+    with pc._ghi() as db:
+        core.sua(db, 'fb_lenh', lid, d)
+
+
+def _chep(goi, duong, khoa_ra, tim, **d):
+    """Một lần nhân bản. Mất kết nối giữa chừng thì tìm bản sao trên Facebook trước, không gửi bừa lần hai."""
+    for lan in range(4):
+        co = tim() if lan else ''
+        if co:
+            return co
+        try:
+            kq = goi.post(duong, **d)
+            i = str(kq.get(khoa_ra) or '')
+            if i.isdigit():
+                return i
+            co = tim()
+            if co:
+                return co
+            raise _Dung('Facebook nhận lệnh nhân bản nhưng không trả mã camp mới. Mở Facebook kiểm tra trước khi làm tiếp')
+        except fb.LoiFacebook as e:
+            if not (e.mo_ho or e.loai == 'cho_30') or lan == 3:
+                raise
+            time.sleep((NGHI if e.loai == 'cho_30' else 8) if fb.goc().startswith('https:') else 0)
+    raise _Dung('Facebook chưa nhận lệnh nhân bản')
+
+
+def _sao_cua(goi, duong, cot, goc, bo=(), duoi=''):
+    """ID bản sao của `goc` nằm ở `duong`, hoặc ''."""
+    for r in goi.het_trang(duong, fields=f'id,name,{cot}', limit=200):
+        if str(r['id']) not in bo and (str(r.get('name') or '').endswith(duoi) if duoi else str(r.get(cot) or '') == goc):
+            return str(r['id'])
+    return ''
+
+
+def _hen(ts):
+    if ts['chay'] != 'hen':
+        return {}
+    if ts['ngay'] <= hom_nay():  # làm tiếp sau khi đã qua giờ hẹn thì chạy ngay khi bật
+        return {}
+    return dict(start_time=ts['ngay'] + 'T00:00:00+0700')
+
+
+KHONG_DOI_TEN = {'rename_strategy': 'NO_RENAME'}
+
+
+def _chep_nhom(goi, lid, ts, b, g, camp, moi_camp, luu):
+    """Nhân bản một nhóm cùng các bài đã chọn sang camp `camp`. Nhóm và bài để bật sẵn khi nằm trong camp mới còn đang tắt."""
+    gid = g['id']
+    if gid not in b['nhom']:
+        duoi = '' if moi_camp else f' CRM{lid}'
+        doi_ten = KHONG_DOI_TEN if moi_camp else dict(rename_strategy='ONLY_TOP_LEVEL_RENAME', rename_suffix=duoi)
+        b['nhom'][gid] = _chep(goi, f'/{gid}/copies', 'copied_adset_id', lambda: _sao_cua(goi, f'/{camp}/adsets', 'source_adset_id', gid, (gid, *b['nhom'].values()), duoi),
+                               campaign_id=camp, deep_copy=False, status_option='ACTIVE' if moi_camp else 'PAUSED', rename_options=doi_ten, **_hen(ts))
+        luu()
+    moi = b['nhom'][gid]
+    if g.get('ngan_moi') and moi not in b['ngan']:
+        _sua(goi, moi, dict(daily_budget=g['ngan_moi']) | ({} if moi_camp else dict(name=ts['ten'])), kien=True)
+        b['ngan'].append(moi)
+        luu()
+    elif not moi_camp and moi not in b['ngan']:
+        _sua(goi, moi, dict(name=ts['ten']), kien=True)
+        b['ngan'].append(moi)
+        luu()
+    for a in g['bai']:
+        k = f'{gid}:{a}'
+        if k not in b['bai']:
+            b['bai'][k] = _chep(goi, f'/{a}/copies', 'copied_ad_id', lambda a=a: _sao_cua(goi, f'/{moi}/ads', 'source_ad_id', a, tuple(b['bai'].values())),
+                                adset_id=moi, status_option='ACTIVE', rename_options=KHONG_DOI_TEN)
+            luu()
+    if ts.get('bai_viet') and 'bv:' + gid not in b['bai']:
+        if not b.get('mau'):
+            kq = goi.post(f"/act_{ts['tk_id']}/adcreatives", name=ts['ten'][:100], object_story_id=ts['bai_viet'])
+            b['mau'] = str(kq.get('id') or '')
+            if not b['mau'].isdigit():
+                raise _Dung('Facebook chưa tạo được mẫu quảng cáo từ bài viết này')
+            luu()
+        ten_bai = f"{ts['ten'][:80]} CRM{lid}"
+        b['bai']['bv:' + gid] = _chep(goi, f"/act_{ts['tk_id']}/ads", 'id', lambda: _sao_cua(goi, f'/{moi}/ads', 'adset_id', moi, (), ten_bai),
+                                      name=ten_bai, adset_id=moi, creative={'creative_id': b['mau']}, status='ACTIVE')
+        luu()
+    return moi
+
+
+def _soat(goi, camp, ts, so_nhom, so_bai):
+    """Đọc lại camp mới: đủ nhóm, đủ bài, đúng ngân sách mới được coi là xong."""
+    d = goi.get('/' + camp, fields=COT_CAMP)
+    nhom = [g for g in goi.het_trang(f'/{camp}/adsets', fields=COT_NHOM, limit=100) if _hien(g)]
+    bai = [a for a in goi.het_trang(f'/{camp}/ads', fields=COT_BAI, limit=200) if _hien(a)]
+    ns = _ngan_sach_camp(d, nhom)[0]
+    if len(nhom) != so_nhom or len(bai) != so_bai:
+        raise _Dung(f'Camp mới có {len(nhom)}/{so_nhom} nhóm, {len(bai)}/{so_bai} bài. Mở Facebook kiểm tra trước khi bật')
+    if ns != ts['ngan_sach']:
+        raise _Dung(f"Camp mới đang đặt {core.tien(ns)}/ngày, khác {core.tien(ts['ngan_sach'])} đã chọn. Sửa lại trước khi bật")
+
+
+def _nhan_ban(goi, lid, r, ts, b, luu):
+    cap, goc = r['cap'], r['doi_tuong']
+    if cap == 'bai':
+        moi = b.get('goc') or _chep(goi, f'/{goc}/copies', 'copied_ad_id', lambda: _sao_cua(goi, f"/{ts['dich']}/ads", 'source_ad_id', goc, (), f' CRM{lid}'), adset_id=ts['dich'], status_option='PAUSED',
+                                    rename_options=dict(rename_strategy='ONLY_TOP_LEVEL_RENAME', rename_suffix=f' CRM{lid}'))
+        b['goc'] = moi
+        luu(moi_id=moi)
+        _sua(goi, moi, dict(name=ts['ten']), kien=True)
+    elif cap == 'nhom':
+        moi = b['goc'] = _chep_nhom(goi, lid, ts, b, ts['nhom'][0], ts['dich'], False, luu)
+        luu(moi_id=moi)
+    else:
+        if not b.get('goc'):
+            duoi = f' CRM{lid}'
+            b['goc'] = _chep(goi, f'/{goc}/copies', 'copied_campaign_id', lambda: _sao_cua(goi, f"/act_{r['tk_id']}/campaigns", 'source_campaign_id', goc, (goc,), duoi), deep_copy=False, status_option='PAUSED',
+                             rename_options=dict(rename_strategy='ONLY_TOP_LEVEL_RENAME', rename_suffix=duoi))
+            luu(moi_id=b['goc'])
+        moi = b['goc']
+        if not b.get('dat'):  # đặt đúng tên, đúng ngân sách ngay khi camp còn rỗng và đang tắt
+            _sua(goi, moi, dict(name=ts['ten']) | ({} if ts['abo'] else dict(daily_budget=ts['ngan_sach'])), kien=True)
+            b['dat'] = True
+            luu()
+        for g in ts['nhom']:
+            _chep_nhom(goi, lid, ts, b, g, moi, True, luu)
+        _soat(goi, moi, ts, len(ts['nhom']), len(b['bai']))
+    if ts['chay'] != 'tat' and not b.get('bat'):
+        _sua(goi, moi, dict(status='ACTIVE'), kien=True)
+        b['bat'] = True
+        luu()
+    return moi
+
+
+def _chay(lid):
+    try:
+        with _viec:
+            with core.doc() as db:
+                r = one(db.execute('SELECT * FROM fb_lenh WHERE id=?', (lid,)))
+                ch = _ch(db)
+            ts, b = json.loads(r['tham_so']), {'nhom': {}, 'bai': {}, 'ngan': [], **json.loads(r['buoc'])}
+            b['tong'] = 1 if r['cap'] == 'bai' else len(ts['nhom']) + sum(len(g['bai']) + bool(ts.get('bai_viet')) for g in ts['nhom']) + (r['cap'] == 'camp') + (r['cap'] == 'nhom')
+            luu = lambda **d: _luu(lid, buoc=json.dumps(b), **d)  # noqa: E731
+            loi = ''
+            try:
+                if not ch['bat'] or r['tk_id'] not in ch['tk']:
+                    raise _Dung('Điều khiển Facebook đã bị khóa')
+                _luu(lid, tt='dang', loi='')
+                _nhan_ban(fb.GoiLenh(lay_khoa(fb.NGUON), 1500), lid, r, ts, b, luu)
+            except (fb.LoiFacebook, _Dung) as e:
+                loi = getattr(e, 'msg', '') or str(e)
+            except Exception as e:
+                logging.error('Nhân bản quảng cáo: hỏng (%s)', type(e).__name__)
+                loi = 'CRM gặp lỗi khi nhân bản'
+            with pc._ghi() as db:
+                bat = bool(b.get('bat'))
+                core.sua(db, 'fb_lenh', lid, dict(tt='hong' if loi else 'xong', loi=loi and loi.rstrip('.') + ('. Bản mới đang tắt, chưa tiêu tiền' if b.get('goc') and not bat else ''), buoc=json.dumps(b), xong_luc=bay_gio()))
+                if not loi:
+                    _xong(db, r, ts, b, bat)
+    except Exception as e:
+        logging.error('Nhân bản quảng cáo: không ghi được kết quả (%s)', type(e).__name__)
+    finally:
+        with _khoa_dang:
+            _dang.discard(lid)
+
+
+def _xong(db, r, ts, b, bat):
+    if r['cap'] == 'camp':
+        c = one(db.execute('SELECT tk FROM fb_camp WHERE id=?', (r['doi_tuong'],)))
+        ads_that._ghi_camp(db, b['goc'], ts['ten'], c['tk'] if c else 'Chưa rõ', r['tk_id'], bat=int(bat), ngan_sach=0 if ts['abo'] else ts['ngan_sach'])
+        for g in ts['nhom']:
+            ads_that._ghi_nhom(db, b['nhom'][g['id']], g['ten'], b['goc'], bat=1, ngan_sach=g.get('ngan_moi') or 0)
+        if r['ke_hoach']:
+            db.execute("UPDATE camp_ke_hoach SET tt='da_len', du_phong=0, ten_camp=?, ngan_sach=?, len_luc=?, sua_luc=? WHERE id=?", (ts['ten'], ts['ngan_sach'], bay_gio(), bay_gio(), r['ke_hoach']))
+    nhat_ky(db, r['user_id'], 'Lệnh Facebook', f"Nhân bản {CAP[r['cap']].lower()}{', đã bật' if bat else ', đang tắt'}: {ts['ten']}")
+
+
+def _xep_hang(db, lid):
+    """Cho việc vào hàng chờ sau khi đã ghi xuống đĩa."""
+    db.commit()
+    with _khoa_dang:
+        if lid in _dang:
+            raise Loi('Việc này đang chạy rồi', 409)
+        _dang.add(lid)
+    threading.Thread(target=_chay, args=(lid,), daemon=True).start()
+
+
+def _cach_chay(b):
+    chay = b.get('chay') or 'tat'
+    if chay not in ('tat', 'hen', 'ngay'):
+        raise Loi('Chưa chọn khi nào chạy')
+    ngay = core.doc_ngay(b.get('ngay'), 'Ngày bắt đầu') if chay == 'hen' else ''
+    if ngay and not hom_nay() < ngay <= cong_ngay(hom_nay(), 14):
+        raise Loi('Ngày hẹn chạy phải từ ngày mai, trong vòng 14 ngày')
+    return chay, ngay
+
+
+def _bai_viet(v, nhom):
+    """Đường dẫn hoặc mã bài viết trên Page -> 'page_bài'."""
+    v = chuoi(v, 500)
+    if not v:
+        return ''
+    page = next((str(g['promoted_object']['page_id']) for g in nhom if isinstance(g.get('promoted_object'), dict) and g['promoted_object'].get('page_id')), '')
+    m = re.fullmatch(r'(\d{5,})_(\d{5,})', v) or re.search(r'story_fbid=(?P<b>\d{5,}).*?[?&]id=(?P<p>\d{5,})', v)
+    if m:
+        p, bai = (m['p'], m['b']) if m.groupdict() else m.groups()
+        if page and p != page:
+            raise Loi('Bài viết này thuộc Page khác với Page của camp làm khung')
+        return f'{p}_{bai}'
+    m = re.fullmatch(r'\d{5,}', v) or re.search(r'facebook\.com/[^?#]*/(?:posts|videos|reel|photos)/(?:[^/?#]*/)*?(\d{5,})', v) or re.search(r'facebook\.com/reel/(\d{5,})', v)
+    if not m:
+        raise Loi('Chưa đọc được mã bài viết. Mở bài trên Page, chép đường dẫn có dãy số, hoặc dán thẳng mã bài viết')
+    if not page:
+        raise Loi('Không rõ Page của camp làm khung, hãy dán mã dạng PAGE_BÀIVIẾT')
+    return f'{page}_{m[m.lastindex or 0]}'
+
+
+def _tao(x, ch, b, kh=None):
+    """Đọc camp gốc trên Facebook, dựng việc nhân bản và cho vào hàng chờ. kh: dòng kế hoạch lên camp."""
+    db, cap, id_, ma = x.db, b.get('cap') or 'camp', _so_id(b.get('id')), _ma_lenh(b)
+    if cap not in CAP:
+        raise Loi('Chưa chọn nhân bản gì')
+    chay, ngay = _cach_chay(b)
+    if chay == 'hen' and cap != 'camp':
+        raise Loi('Chỉ hẹn giờ được khi nhân bản cả camp')
+    ten = ' '.join(chuoi(b.get('ten'), 200).split())
+    if not ten:
+        raise Loi('Chưa đặt tên cho bản mới')
+    if one(db.execute('SELECT 1 FROM fb_lenh WHERE ma=?', (ma,))):
+        raise Loi('Lệnh này đã gửi rồi, xem ở Lịch sử lệnh', 409)
+    chon = [_so_id(i, 'Bài quảng cáo') for i in b['bai']] if isinstance(b.get('bai'), list) else None
+    if chon is not None and len(chon) > 30:
+        raise Loi('Mỗi lần nhân bản tối đa 30 bài')
+    goi = fb.GoiLenh(lay_khoa(fb.NGUON), 40)
+    with ngoai_khoa():
+        try:
+            d = _doc(goi, cap, id_, ch)
+            if cap == 'bai':
+                nhom, bai, camp = [], [], d
+            else:
+                camp, nhom, bai = _doc_cay(goi, id_ if cap == 'camp' else str(d['campaign_id']), ch)
+            la = [_doc(goi, 'bai', i, ch) for i in chon or [] if cap != 'bai' and i not in {a['id'] for a in bai}]
+        except fb.LoiFacebook as e:
+            raise _loi_fb(e)
+    if any(str(a['account_id']) != str(d['account_id']) for a in la):
+        raise Loi('Facebook chỉ cho nhân bản trong cùng một tài khoản quảng cáo. Có bài thuộc tài khoản khác')
+    ts = dict(ten=ten, chay=chay, ngay=ngay, tk_id=str(d['account_id']), nhom=[], abo=False)
+    if cap == 'bai':
+        ts['dich'] = str(d['adset_id'])
+    else:
+        lay = [g for g in nhom if g['id'] == id_] if cap == 'nhom' else [g for g in nhom if g['id'] == str(b['nhom'])] if b.get('nhom') else [g for g in nhom if _bat(g)] or nhom[:1]
+        if not lay:
+            raise Loi('Camp gốc không còn nhóm quảng cáo nào')
+        ts['bai_viet'] = _bai_viet(b.get('bai_viet'), lay)
+        for g in lay:
+            cua = [a for a in bai if str(a['adset_id']) == g['id']]
+            g['lay'] = [a['id'] for a in cua if a['id'] in chon] if chon is not None else [a['id'] for a in cua if _bat(a)]
+        co = {a for g in lay for a in g['lay']}
+        lay[0]['lay'] += [i for i in chon or [] if i not in co]  # bài chọn từ camp khác thì vào nhóm đầu
+        lay = [g for g in lay if g['lay']] or (lay[:1] if ts['bai_viet'] else [])
+        if not lay:
+            raise Loi('Camp gốc không còn bài nào đang bật. Chọn bài muốn nhân bản')
+        if any(fb.so(g.get('lifetime_budget')) for g in lay) or fb.so(camp.get('lifetime_budget')):
+            raise Loi('Camp gốc đặt ngân sách trọn đời, chỉ nhân bản được trên Facebook')
+        if any(g.get('end_time') for g in lay):
+            raise Loi('Nhóm gốc có ngày kết thúc, bản sao sẽ dừng theo. Bỏ ngày kết thúc trên Facebook rồi nhân bản')
+        ts['abo'] = not _ns(camp)
+        ns = _ngan_sach(b.get('ngan_sach'), ch) if cap == 'camp' or ts['abo'] else 0
+        ngan = {}
+        if ts['abo']:
+            cu = sum(_ns(g) for g in lay) or 1
+            phan = [ns * _ns(g) // cu // 1000 * 1000 for g in lay]
+            phan[phan.index(max(phan))] += ns - sum(phan)
+            if min(phan) < IT_NHAT:
+                raise Loi(f'Chia cho {len(lay)} nhóm thì có nhóm dưới {core.tien(IT_NHAT)}. Đặt ngân sách cao hơn')
+            ngan = {g['id']: p for g, p in zip(lay, phan)}
+        ts.update(ngan_sach=ns, nhom=[dict(id=g['id'], ten=str(g.get('name') or g['id']), bai=g['lay'], ngan_moi=ngan.get(g['id'], 0)) for g in lay])
+        if cap == 'nhom':
+            ts['dich'] = str(d['campaign_id'])
+    if kh and one(db.execute("SELECT 1 FROM fb_lenh WHERE ke_hoach=? AND (tt='xong' OR moi_id<>'' OR tt IN('cho','dang'))", (kh['id'],))):
+        raise Loi('Dòng này đã được đưa lên Facebook hoặc đang chạy. Xem ở Lịch sử lệnh', 409)
+    lid = int(core.chen(db, 'fb_lenh', dict(ma=ma, loai='nhan_ban', cap=cap, doi_tuong=id_, ten=ten, tk_id=ts['tk_id'], tham_so=json.dumps(ts, ensure_ascii=False), tt='cho', ke_hoach=kh['id'] if kh else None, user_id=x.user['id'], luc=bay_gio())))
+    _xep_hang(db, lid)
+    return lid
+
+
+@route('POST', GOC + '/nhan_ban', quyen='ms_camp')
+def nhan_ban(x):
+    ch, kh = _mo(x), None
+    if x.body.get('ke_hoach'):
+        kh = _kh(x.db, x.body['ke_hoach'])
+        x.body['cap'] = 'camp'
+    return dict(id=_tao(x, ch, x.body, kh))
+
+
+@route('POST', GOC + '/tiep', quyen='ms_camp')
+def tiep(x):
+    _mo(x)
+    r = one(x.db.execute("SELECT * FROM fb_lenh WHERE id=? AND loai='nhan_ban'", (doc_int(x.body.get('id'), 'Việc', 1, 10**12),)))
+    if not r or not _dong_lenh({**r, 'nguoi': ''})['tiep']:
+        raise Loi('Việc này không cần làm tiếp', 409)
+    x.db.execute("UPDATE fb_lenh SET tt='cho', loi='' WHERE id=?", (r['id'],))
+    _xep_hang(x.db, r['id'])
+    return dict(id=r['id'])
+
+
+# ---------- Đưa camp đề xuất lên ----------
+def _kh(db, id_):
+    r = api_camp._dong(db, id_)
+    if r['tt'] == 'da_len':
+        raise Loi('Camp này đã lên rồi', 409)
+    return r
+
+
+@route('GET', GOC + '/khung', quyen='ms_camp')
+def khung(x):
+    """Cho một dòng đề xuất: camp nào làm khung (cùng tài khoản), bài nào của mã đó đang bán tốt."""
+    ch, db = _mo(x), x.db
+    r, n, tu = _kh(db, x.q.get('ke_hoach')), nguong(db), cong_ngay(hom_nay(), -13)
+    c = [dict(v) for v in db.execute('SELECT id,ten,tk_id,ma,page,bat FROM fb_camp WHERE tk=?', (r['tk'],)) if v['tk_id'] in ch['tk'] and v['id'].isdigit()]
+    if not c:
+        raise Loi(f"Tài khoản {r['tk']} chưa mở quyền điều khiển, hoặc CRM chưa lấy số của tài khoản này")
+    so = _so_bai(db, 'c.tk=?', (r['tk'],), tu, hom_nay())
+    qc = {q['id']: dict(q) for q in db.execute('SELECT q.id,q.ten,q.camp_id,q.nhom_id FROM fb_qc q JOIN fb_camp c ON c.id=q.camp_id WHERE c.tk=?', (r['tk'],))}
+    theo = {}
+    for i, v in so.items():
+        if i in qc:
+            theo.setdefault(qc[i]['camp_id'], []).append(v)
+    goc = api_camp._chuan_ten(r['camp_goc'])
+    for v in c:
+        v.update(_gop(theo.get(v['id'], []), n), dung=bool(goc) and api_camp._chuan_ten(v['ten']) == goc, bat=bool(v['bat']))
+    c.sort(key=lambda v: (not v['dung'], v['page'] != r['page'], v['ma'] != r['ma'], not v['bat'], -v['dt'], -v['chi']))
+    if r['kieu'] == 'nb':
+        c = [v for v in c if v['dung']] or c
+    ma = {v['id']: v for v in c}
+    bai = [dict(id=i, ten=qc[i]['ten'] or i, camp=ma[qc[i]['camp_id']]['ten'], page=ma[qc[i]['camp_id']]['page'], **_gop([v], n)) for i, v in so.items()
+           if i in qc and i.isdigit() and qc[i]['camp_id'] in ma and ma[qc[i]['camp_id']]['ma'] == r['ma']]
+    bai.sort(key=lambda v: (v['page'] != r['page'], -v['dt'], v['chi']))
+    return dict(dong=r, camp=c[:15], bai=bai[:12], khop=bool(c and c[0]['dung']), tran=ch['tran'])
+
+
+@route('POST', GOC + '/len', quyen='ms_camp')
+def len_nhieu(x):
+    """Đưa nhiều dòng nhân bản đã duyệt lên một lượt. Dòng làm mới phải tự chọn bài nên bỏ qua, có nói rõ."""
+    ch, b = _mo(x), x.body
+    ids, xong, bo = b.get('ids'), [], []
+    if not isinstance(ids, list) or not 1 <= len(ids) <= 30:
+        raise Loi('Chưa chọn camp nào, hoặc quá 30 camp một lượt')
+    goc_ma = _ma_lenh(b)
+    for i in dict.fromkeys(ids):
+        try:
+            r = _kh(x.db, i)
+            if r['tt'] != 'duyet':
+                raise Loi('Chưa duyệt')
+            if r['kieu'] != 'nb':
+                raise Loi('Camp làm mới, cần mở ra chọn bài')
+            c, ds = _mot_camp(x.db, r['camp_goc'], r['tk'])
+            ds = [v for v in ds if v['tk'] == r['tk']]
+            if not c or not ds:
+                raise Loi('Có nhiều camp gốc trùng tên, cần mở ra chọn' if ds else 'Không thấy camp gốc trong tài khoản này')
+            _tao(x, ch, dict(cap='camp', id=c['id'], ten=r['ten_camp'], ngan_sach=r['ngan_sach'], chay=b.get('chay'), ngay=b.get('ngay'), ma=f"{goc_ma[:40]}-{r['id']}"), r)
+            xong.append(r['id'])
+        except Loi as e:
+            bo.append(dict(id=i, loi=e.msg))
+            if e.code == 502:  # Facebook đang trục trặc hoặc giới hạn: dừng, đừng hỏi tiếp
+                break
+    return dict(xong=xong, bo=bo)

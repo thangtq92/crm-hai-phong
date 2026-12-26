@@ -1,4 +1,4 @@
-"""Đọc số quảng cáo từ Facebook (Marketing API). Chỉ có lệnh đọc: không tạo, không bật tắt, không đổi ngân sách gì trên tài khoản quảng cáo.
+"""Nối Facebook (Marketing API). Lớp Goi chỉ đọc. Lớp GoiLenh ở cuối tệp là nơi duy nhất đổi được tài khoản quảng cáo, chỉ gồm bật, tắt, đổi tên, đổi ngân sách ngày, nhân bản, tạo bài từ bài viết có sẵn; không có lệnh xóa.
 
 Khóa do người dùng tự dán, nằm trong bi-mat.json như khóa POS Cake, luôn gửi ở đầu thư chứ không nằm trên đường dẫn."""
 import datetime as dt
@@ -24,9 +24,10 @@ COT = 'ad_id,ad_name,adset_id,adset_name,campaign_id,campaign_name,spend,impress
 class LoiFacebook(Exception):
     """msg: lời cho người dùng, không bao giờ chứa khóa. khoa=True: khóa hỏng, phải chờ người sửa. nhieu=True: hỏi quá nhiều số một lần.
     loai: su_co (máy Facebook lỗi hoặc quá tải), gioi_han, quyen, het_han, mang, cham, khac. ma: mã lỗi của Facebook."""
-    def __init__(self, msg, khoa=False, nhieu=False, tam=False, loai='khac', ma=''):
+    def __init__(self, msg, khoa=False, nhieu=False, tam=False, loai='khac', ma='', phu=0, mo_ho=False):
         super().__init__(msg)
         self.msg, self.khoa, self.nhieu, self.tam, self.loai, self.ma = msg, khoa, nhieu, tam, loai, ma
+        self.phu, self.mo_ho = phu, mo_ho  # phu: mã con. mo_ho=True: lệnh có thể đã tới Facebook, phải đọc lại mới biết
 
 
 def goc():
@@ -230,3 +231,85 @@ class Goi:
                 else:
                     cho += [lo[:len(lo) // 2], lo[len(lo) // 2:]]
         return kq
+
+
+# ---------- Lệnh thay đổi ----------
+COT_SUA = {'status', 'daily_budget', 'name'}
+COT_CHEP = {'deep_copy', 'status_option', 'rename_options', 'start_time', 'campaign_id', 'adset_id'}
+COT_TAO = {'adcreatives': {'name', 'object_story_id'}, 'ads': {'name', 'adset_id', 'creative', 'status'}}
+
+
+def _duoc(duong, d):
+    """Chỉ cho qua đúng các lệnh phần mềm cần. Viết nhầm chỗ khác cũng không xóa hay sửa thứ khác được."""
+    m = re.fullmatch(r'/(\d+)(/copies)?', duong)
+    if m:
+        cho = COT_CHEP if m[2] else COT_SUA
+        tt = d.get('status_option' if m[2] else 'status', 'PAUSED')
+    else:
+        m = re.fullmatch(r'/act_\d+/(adcreatives|ads)', duong)
+        cho, tt = COT_TAO[m[1]] if m else set(), d.get('status', 'PAUSED')
+    return bool(m) and set(d) <= cho and tt in ('ACTIVE', 'PAUSED')
+
+
+def _loi_lenh(ma, than, khoa):
+    try:
+        e = json.loads(than).get('error')
+    except (ValueError, AttributeError):
+        e = None
+    e = e if isinstance(e, dict) else {}
+    c, phu = so(e.get('code')), so(e.get('error_subcode'))
+    chu = re.sub(r'\s+', ' ', ' '.join(str(e.get(k) or '') for k in ('error_user_title', 'error_user_msg')).strip() or str(e.get('message') or '')).replace(khoa, '')[:300]
+    kq = lambda msg, **k: LoiFacebook(msg, ma=str(c or ma), phu=phu, **k)  # noqa: E731
+    if c in (190, 102) or ma == 401:
+        return kq('Khóa Facebook đã hết hạn hoặc bị thu hồi. Tạo khóa mới rồi dán lại', khoa=True, loai='het_han')
+    if phu == 1487632:
+        return kq('Facebook chỉ cho đổi ngân sách một nhóm 4 lần mỗi giờ. Đợi một giờ rồi làm lại', loai='gioi_han')
+    if phu == 4841018:
+        return kq('Facebook chỉ cho sửa mỗi camp 30 giây một lần. Đợi chút rồi làm lại', tam=True, loai='cho_30')
+    if c in QUA_NHANH or ma == 429:
+        return kq('Facebook đang giới hạn số lần gọi. Đợi ít phút rồi làm lại', loai='gioi_han')
+    if c in THIEU_QUYEN or ma == 403:
+        return kq('Khóa Facebook chưa có quyền sửa quảng cáo này. Khóa cần quyền ads_management và được giao tài khoản với quyền quản lý chiến dịch' + (f'. Facebook báo: {chu}' if chu else ''), loai='quyen')
+    if c in (1, 2) or ma >= 500 or not e:
+        return kq('Facebook gặp sự cố khi đang nhận lệnh', tam=True, loai='su_co', mo_ho=True)
+    return kq('Facebook không nhận lệnh: ' + (chu or f'mã {c or ma}'))
+
+
+class GoiLenh(Goi):
+    def post(self, duong, **d):
+        """Gửi một lệnh, không bao giờ tự gửi lại: gửi lại lệnh nhân bản là ra hai camp. Lỗi mo_ho=True thì nơi gọi phải đọc lại để biết đã chạy chưa."""
+        if not _duoc(duong, d):
+            raise ValueError('Lệnh Facebook ngoài danh sách cho phép')
+        than = urlencode({k: json.dumps(v) if isinstance(v, (dict, bool)) else v for k, v in d.items()}).encode()
+        con = min(self.het - time.monotonic(), 60) if self.het else 60
+        if con <= 1:
+            raise LoiFacebook('Facebook trả lời quá chậm. Thử lại sau ít phút', tam=True, loai='cham')
+        yc = urllib.request.Request(goc() + duong, than, {'Authorization': 'Bearer ' + self.khoa, 'Accept': 'application/json', 'User-Agent': 'CRM', 'Content-Type': 'application/x-www-form-urlencoded'}, method='POST')
+        try:
+            with _mo.open(yc, timeout=con) as r:
+                self._ghi_muc(r.headers, duong)
+                kq = json.loads(r.read(5_000_001))
+            if isinstance(kq, dict):
+                return kq
+        except urllib.error.HTTPError as e:
+            self._ghi_muc(e.headers, duong)
+            try:
+                than = e.read(100_000)
+            except (OSError, http.client.HTTPException):
+                than = b''
+            e.close()
+            raise _loi_lenh(e.code, than, self.khoa) from None
+        except ValueError:
+            pass
+        except (OSError, http.client.HTTPException):
+            raise LoiFacebook('Mất kết nối khi đang gửi lệnh tới Facebook', tam=True, loai='mang', mo_ho=True) from None
+        raise LoiFacebook('Facebook trả về nội dung không đọc được', tam=True, mo_ho=True)
+
+    def quyen(self):
+        """{tên quyền: đã cấp}. Khóa loại không hỏi được thì trả {}."""
+        try:
+            return {str(x.get('permission')): x.get('status') == 'granted' for x in self.het_trang('/me/permissions')}
+        except LoiFacebook as e:
+            if e.tam or e.loai in ('het_han', 'gioi_han'):
+                raise
+            return {}
