@@ -124,7 +124,7 @@ truoc = dem(); t.lay_so(ng(-1), ng(-1)); ra['lai'] = dem() == truoc and len(truo
 SO['111'][0]['spend'] = '210000'; SO['111'].pop(1); t.lay_so(ng(-1), ng(-1)); ra['sua'] = [x[1:] for x in dem()]  # Facebook sửa số, mẩu bị bỏ thì mất dòng
 TT['chi_hai'] = True; ra['chia'] = [t.lay_so(ng(-4), NAY), len(dem())]; TT['chi_hai'] = False
 TT['loi'] = (400, dict(code=17, message='limit'), 'act_222'); ra['mot_hong'] = t.lay_so(); TT['loi'] = None
-TT['loi'] = (400, dict(code=190, message=KHOA), 'act_'); ra['khoa_hong'] = t.lay_so(); c = cau_hinh(db, 'ads_that'); ra['dung'] = [bool(c['dung']), t.den_luot(c, 'fb'), KHOA in json.dumps(c), len(dem())]; TT['loi'] = None
+TT['loi'] = (400, dict(code=190, message=KHOA), 'act_'); ra['khoa_hong'] = t.lay_so(); c = cau_hinh(db, 'ads_that'); ra['dung'] = [bool(c['dung']), t.den_luot(c, 'fb'), KHOA in json.dumps(c), len(dem())]; ra['tu_sua'] = [t.tu_sua(db, '2020-01-01T00:00:00')[0]]; TT['loi'] = None
 ghi_ch = lambda **k: (core.LOCK.acquire(), ghi_cau_hinh(db, 'ads_that', {**cau_hinh(db, 'ads_that'), **k}), db.commit(), core.LOCK.release())
 ghi_ch(dung=''); SC = dict(code=2, message='Service temporarily unavailable ' + KHOA)
 TT['loi'] = (500, SC, 'act_222/insights', lambda q: json.loads(q['time_range'])['since'] != json.loads(q['time_range'])['until']); a = dem(); ra['nang'] = [t.lay_so(), dem() == a, goi(t.xem_nguon)['fb']['hong']]
@@ -139,10 +139,10 @@ TT['loi'] = (400, dict(code=80000, error_subcode=2446079, message='limit'), 'act
 ra['han_mot'] = [[h['tk'] for h in s['hong']], s['hong'][0]['loai'], s['han']['tt'], s['han']['tk'], s['han']['het'] > core.bay_gio(), any('act_222' in h[0] for h in HOI), any('act_111' in h[0] for h in HOI), bam()['dang_lay']]
 ghi_ch(han={}); TT['loi'] = (400, dict(code=4, message='limit'), '/me'); TT['dau'] = lambda u: {'X-App-Usage': dict(call_count=100, total_time=5, total_cputime=5)}; s = bam(); ra['han_chan'] = [s['dang_lay'], s['han']['tt'], s['han']['het'], [h[0] for h in HOI], han()['tt']]
 TT['loi'] = None; ra['han_het'] = [bam()['dang_lay'], han()['tt']]
-sau = (__import__('datetime').datetime.now() + __import__('datetime').timedelta(minutes=20)).isoformat(timespec='seconds'); ghi_ch(han=dict(luc=core.bay_gio(), chan=True, muc={'': dict(pct=100, luc=core.bay_gio(), het=sau)})); s = bam(); ra['han_hen'] = [s['dang_lay'], s['han']['het'] == sau, len(HOI), t.den_luot({**cau_hinh(db, 'ads_that'), 'kiem_luc': '2020-01-01T00:00:00'}, 'fb')]
+sau = (__import__('datetime').datetime.now() + __import__('datetime').timedelta(minutes=20)).isoformat(timespec='seconds'); ghi_ch(han=dict(luc=core.bay_gio(), chan=True, muc={'': dict(pct=100, luc=core.bay_gio(), het=sau)})); s = bam(); ra['han_hen'] = [s['dang_lay'], s['han']['het'] == sau, len(HOI), t.den_luot({**cau_hinh(db, 'ads_that'), 'kiem_luc': '2020-01-01T00:00:00'}, 'fb')]; ra['tu_sua'] += t.tu_sua(db, '2020-01-01T00:00:00')
 from email.message import Message
 rac = Message(); [rac.add_header(k, v) for k, v in (('X-App-Usage', '[1]'), ('X-Ad-Account-Usage', 'hỏng'), ('X-Business-Use-Case-Usage', '{"1":[{"type":"ads_insights","call_count":"x"}, 5], "2": 3}'), ('X-FB-Ads-Insights-Throttle', '{"app_id_util_pct":null,"acc_id_util_pct":"a"}'))]; ra['han_rac'] = fb.doc_muc(rac, '1')
-TT['dau'] = lambda u: {}; ghi_ch(han={}); t.lay_so()
+TT['dau'] = lambda u: {}; ghi_ch(han={}); t.lay_so(); chay_cu, t.chay_nen = t.chay_nen, lambda *a: ra['tu_sua'].append('lay lai'); ra['tu_sua'] += [t.tu_sua(db, '2020-01-01T00:00:00')[0], t.tu_sua(db, '2099-01-01T00:00:00')[0]]; t.chay_nen = chay_cu
 ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=core.bay_gio()), 'fb')]
 c0 = cau_hinh(db, 'ads_that'); goc_keo = t.ghi_fb; GHI = []; t.ghi_fb = lambda db, i, *a: GHI.append((i, threading.get_ident()))
 SO.update({f'9{i}': [] for i in range(10)}); tk10 = [dict(id=f'9{i}', ten=f'TK {i} MSmile') for i in range(10)]
@@ -193,6 +193,7 @@ ok('một tài khoản bị giới hạn: nghỉ riêng tài khoản đó tới 
 ok('bị giới hạn chung: báo ngay lúc bấm, không hỏi thêm', d['han_chan'] == [[], 'chan', '', ['/me'], 'chan'], d['han_chan'])
 ok('hết giới hạn thì bấm là lấy được', d['han_het'] == [['fb'], 'gan'], d['han_het'])
 ok('Facebook đã hẹn giờ: không hỏi gì cho tới giờ đó, tự lấy cũng chờ', d['han_hen'] == [[], True, 0, False], d['han_hen'])
+x = d['tu_sua']; ok('Tự sửa lỗi: khóa hỏng, bị giới hạn thì báo chờ; đủ số thì xong; chưa lấy lại thì lấy ngay', len(x) == 6 and x[:2] == ['doi', 'doi'] and 'giới hạn' in x[2] and x[3:] == ['lay lai', 'xong', 'doi'], x)
 ok('mức sử dụng viết lạ thì bỏ qua, không hỏng', all(v == [0, 0] for v in d['han_rac'].values()), d['han_rac'])
 g = d['goc']
 ok('chi phí, đơn, doanh thu từ ads', [g['tong'][k] for k in ('chi', 'don', 'dt', 'tin_nhan', 'don_fb', 'dt_fb', 'hien_thi')] == [550000, 5, 2650000, 17, 1, 900000, 3000], g['tong'])
