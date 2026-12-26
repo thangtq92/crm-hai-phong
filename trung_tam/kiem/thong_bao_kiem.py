@@ -196,3 +196,77 @@ with May(8729) as m:
     thong_bao._don()
     kt('dọn tin quá hạn giữ', not sql("SELECT 1 FROM tb_tin WHERE tieu='cũ'"))
     kt('hỏng cũng không ném lỗi ra ngoài', thong_bao.bao('khong-co', [1], 'x') == 0)
+    # ---------- Tin từ dự án ----------
+    b = b2  # máy đầu của b, của la đã bị đăng xuất ở trên
+    kt('đổi giờ tóm tắt, tắt được, giờ lạ bị từ chối', chu.post(T + 'cai-dat-ht', {'khoa': 'tom_tat', 'gia_tri': 0})[0] == 200 and chu.post(T + 'cai-dat-ht', {'khoa': 'tom_tat', 'gia_tri': 5})[0] == 400)
+    kt('nhật ký ghi tắt tóm tắt', 'Tóm tắt buổi sáng: tắt' in str(chu.get(T + 'nhat-ky?moi=100')[1]))
+    from trung_tam import tin_du_an as D  # noqa: E402
+    sql("INSERT INTO du_an(ma,ten) VALUES('thu','Dự án Thử'),('hai','Dự án Hai')")
+    da = dict(sql('SELECT ma,id FROM du_an'))
+    tk = {u: sql('SELECT id FROM tai_khoan WHERE ten=?', f'Người {u}')[0][0] for u in ('a', 'b')}
+    sql('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,11),(?,?,12)', tk['a'], da['thu'], tk['b'], da['thu'])
+    sql('DELETE FROM tb_tin')
+
+    def nhan(*tin_, su_kien=(), hong=(), dau=()):
+        D.nhan('thu', 'Dự án Thử', {'moc': {'nk': 1}, 'hong': list(hong), 'tin': list(tin_), 'su_kien': list(su_kien), 'dau_ngay': list(dau),
+                                    'nhan': {'khach_moi': [11], 'don_vuong': [11, 12], 'tom_tat': [12], 'la_lam': [11]}})
+    v = lambda ids, ai=(11,), nghi=0, **k: {'khoa': 'v', 'loai': 'don_vuong', 'ai': list(ai), 'ids': ids, 'tieu': f'{len(ids)} đơn vướng', 'nd': '', 'duong': '#pos-hoan', 'nut': 'Xem', 'nghi': nghi, 'chu': False, **k}
+    nhan(v(['1', '2']))
+    t = tin(a, 'don_vuong')
+    kt('việc mở lên chuông, mở đúng dự án', len(t) == 1 and t[0]['duong'] == '/thu/#pos-hoan' and t[0]['noi'] == 'Dự án Thử' and not tin(b), t)
+    nhan(v(['1', '2']))
+    nhan(v(['1', '2', '3']))
+    kt('hỏi lại không thêm dòng, có việc mới thì sửa đúng dòng đó', [i['tieu'] for i in tin(a, 'don_vuong')] == ['3 đơn vướng'])
+    a.post(T + 'tb/doc', {'het': True})
+    nhan(v(['1', '3']))
+    kt('đọc rồi, chỉ bớt việc thì không báo lại', not tin(a, 'don_vuong'))
+    nhan(v(['1', '3', '4'], nghi=60))
+    kt('việc mới nhưng chưa hết giờ nghỉ thì chờ', not tin(a, 'don_vuong'))
+    nhan(v(['1', '3', '4']))
+    kt('hết giờ nghỉ thì báo, không sót', len(tin(a, 'don_vuong')) == 1)
+    nhan(hong=['don_vuong'])
+    kt('dự án tính lỗi thì giữ tin cũ', len(tin(a, 'don_vuong')) == 1)
+    nhan()
+    kt('hết việc thì tin tự hết', not tin(a, 'don_vuong') and not sql('SELECT 1 FROM tb_theo'))
+    nhan(v(['1'], chu=True), {**v(['1']), 'khoa': 'x', 'loai': 'loai-moi-chua-biet'})
+    kt('gửi kèm Chủ hệ thống, loại lạ bỏ qua', len(tin(chu, 'don_vuong')) == 1 and len(tin(a)) == 1)
+    nhan(v(['1'], duong='https://xau.vn'))
+    kt('dự án không đưa được link ra ngoài', tin(a, 'don_vuong')[0]['duong'] == '')
+    kh = lambda n: {'loai': 'khach_moi', 'ai': [11], 'n': n, 'nhieu': 'Bạn được chia {n} khách mới', 'nd': '', 'duong': '#khach', 'nut': 'Xem khách'}
+    nhan(su_kien=[kh(4)])
+    nhan(su_kien=[kh(2)])
+    kt('chia hai lượt sát nhau cộng thành một dòng', [i['tieu'] for i in tin(a, 'khach_moi')] == ['Bạn được chia 6 khách mới'], tin(a))
+    k = {i['loai'] for i in a.get(T + 'tb/cach')[1]['ds']}
+    kt('Cách nhận chỉ thêm loại dự án có thể gửi mình', {'khach_moi', 'don_vuong', 'nhac_ca'} <= k and not {'tom_tat', 'camp', 'pos_dung', 'la_lam'} & k, k)
+    a.post(T + 'tb/cach', {'loai': 'khach_moi', 'bat': False})
+    a.post(T + 'tb/doc', {'het': True})
+    nhan(su_kien=[kh(1)])
+    kt('tắt loại nào thì thôi nhận loại đó', not tin(a, 'khach_moi'))
+    dn = {'loai': 'toi_gio', 'ai': [11], 'tieu': 'Hôm nay bạn có 3 việc', 'nd': '', 'duong': '#viec', 'nut': 'Mở việc'}
+    cu_ = D.di_lam
+    D.di_lam = lambda *_: False
+    nhan(dau=[dn])
+    kt('ngày nghỉ không nhắc việc', not tin(a, 'toi_gio'))
+    D.di_lam = lambda *_: True
+    nhan(dau=[dn])
+    nhan(dau=[dn])
+    kt('nhắc đầu ngày đúng một lần', len(tin(a, 'toi_gio', 'tat')) == 1)
+    D.di_lam = cu_
+    sql('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=?', tk['a'])
+    nhan(v(['1', '9']))
+    kt('rút khỏi dự án thì hết tin của dự án', not tin(a, 'don_vuong'))
+    # Tóm tắt: thứ Hai 28/12 gộp từ ngày làm gần nhất; so với đúng các ngày đó tuần trước
+    kt('biết ngày nghỉ', D.di_lam('2026-12-28') and not D.di_lam('2026-12-27'))
+    tu = next(i for i in ('2026-12-26', '2026-12-25') if D.di_lam(i))
+    for ma, ngay, khoa, so in (('thu', tu, 'doanh_so', 2000000), ('thu', '2026-12-27', 'doanh_so', 1000000), ('thu', tu, 'don_moi', 5), ('hai', tu, 'doanh_so', 500000),
+                               ('thu', D._ngay(tu, -7), 'doanh_so', 2000000), ('thu', D._ngay(tu, -1), 'doanh_so', 99000000)):
+        sql("INSERT OR REPLACE INTO so_ngay VALUES(?,?,?,?,'')", da[ma], ngay, khoa, so)
+    sql("INSERT OR REPLACE INTO so_nay(du_an_id,nay) VALUES(?,'{\"qua_han\":7,\"su_co_mo\":0}')", da['thu'])
+    D.tom_tat('2026-12-28')
+    D.tom_tat('2026-12-28')
+    t, c_ = tin(b, 'tom_tat'), tin(chu, 'tom_tat')
+    kt('quản lý dự án nhận số dự án mình, một lần', len(t) == 1 and '3.000.000đ' in t[0]['tieu'] and 'tăng 50%' in t[0]['nd'] and '7 việc quá hạn' in t[0]['nd'] and 'sự cố' not in t[0]['nd'], t)
+    kt('Chủ và Ban lãnh đạo nhận một tin gộp mọi dự án', len(c_) == len(tin(gd, 'tom_tat')) == 1 and '3.500.000đ' in c_[0]['tieu'] and 'Dự án Hai: 500.000đ' in c_[0]['nd'], c_)
+    kt('người khác không nhận số', not tin(a, 'tom_tat') and not tin(hr, 'tom_tat'))
+    D.tom_tat('2026-12-30')
+    kt('ngày thường chỉ tính hôm qua', any(i['tieu'].startswith('Tóm tắt hôm qua: 0đ') for i in tin(b, 'tom_tat')), tin(b, 'tom_tat'))

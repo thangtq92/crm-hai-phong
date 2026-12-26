@@ -18,12 +18,24 @@ NHIP = float(os.environ.get('HP_TB_NHIP') or 60)
 MUC = ('gap', 'lam', 'biet')
 # khóa: (nhóm, tên, giải thích, icon, màu, mức, ai nhận, bắt buộc: 0 tùy, 1 bắt buộc nhưng Chủ đổi được, 2 luôn bắt buộc)
 LOAI = {
+    # Tin của dự án: dự án tính, tin_du_an.py đưa vào chuông
+    'khach_moi': ('Khách và đơn', 'Khách mới được chia cho bạn', 'Gộp nếu nhận nhiều khách cùng lúc', 'khach', 'xanh', 'lam', 'Sale được chia khách', 0),
+    'toi_gio': ('Khách và đơn', 'Tới giờ gọi, việc quá hạn', 'Nhắc trước 10 phút theo giờ hẹn, và một tin đầu ngày', 'goi', 'vang', 'lam', 'Người giữ việc', 0),
+    'don_vuong': ('Khách và đơn', 'Đơn giao lỗi, đang chuyển hoàn', 'Gọi cứu đơn càng sớm càng tốt', 'lui', 'do', 'gap', 'Sale của khách, quản lý dự án', 0),
+    'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
+    'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 30 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
+    'phieu_cham': ('Khách và đơn', 'Có phiếu chấm cuộc gọi mới', '', 'diem', 'xanh', 'biet', 'Sale được chấm', 0),
+    'camp': ('Quảng cáo', 'Camp nên tắt, camp đừng tắt vội', 'Tính lại mỗi khi có số mới', 'canh', 'do', 'gap', 'Người có quyền Tăng, tắt, lên camp', 0),
+    'khoa_fb': ('Quảng cáo', 'Khóa Facebook hỏng, chạm giới hạn', 'Số quảng cáo ngừng cập nhật', 'khoa', 'do', 'gap', 'Người chạy quảng cáo, Chủ hệ thống', 0),
+    'nhan_ban': ('Quảng cáo', 'Nhân bản, lên camp xong hoặc hỏng', '', 'loa', 'xanh', 'biet', 'Người bấm lệnh', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
+    'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
+    'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Sao lưu hỏng, máy chủ gần đầy, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
@@ -47,7 +59,9 @@ CREATE TABLE IF NOT EXISTS tb_ban_tin(
 
 
 def khoi_tao():
+    from . import tin_du_an
     nen.db().executescript(SCHEMA)
+    tin_du_an.khoi_tao()
 
 
 # ---------- Luật ----------
@@ -64,7 +78,13 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    n, vai, kq = N.cua(u), u['vai_he_thong'], []
+    from . import tin_du_an
+    n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
+    if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
+        da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
+    if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
+        da.add('tom_tat')
+    kq = [k for k in LOAI if k in da]
     if n and n['cham']:
         kq.append('nhac_ca')
     if n:
@@ -81,17 +101,17 @@ def nhan_duoc(u):
 
 
 # ---------- Phát tin ----------
-def bao(loai, ai, tieu, nd='', duong='', nut='', noi='', gop='', nhieu='', khoa=None, xac_nhan=False, ban_tin=None):
-    """Báo cho các tài khoản `ai`. gop + nhieu ('{n} đơn từ chờ duyệt'): cộng dồn với tin chưa đọc cùng gop. khoa: mỗi người chỉ nhận một lần.
+def bao(loai, ai, tieu, nd='', duong='', nut='', noi='', gop='', nhieu='', khoa=None, xac_nhan=False, ban_tin=None, cong=1, giu_nd=False):
+    """Báo cho các tài khoản `ai`. gop + nhieu ('{n} đơn từ chờ duyệt'): cộng dồn với tin chưa đọc cùng gop, mỗi lần thêm `cong`; giu_nd: gộp rồi vẫn giữ nội dung. khoa: mỗi người chỉ nhận một lần.
     duong: 'don-tu?tab=duyet' (màn Trung tâm), '/msmile/#don' hoặc https://. Trả số người nhận. Không bao giờ ném lỗi."""
     try:
-        return _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin)
+        return _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd)
     except Exception:  # noqa: BLE001 - thông báo hỏng không được làm hỏng việc chính
         logging.exception('Không gửi được thông báo %s', loai)
         return 0
 
 
-def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin):
+def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd):
     r, ai = luat()[loai], sorted({int(i) for i in ai if i})
     if not r['bat'] or not ai:
         return 0
@@ -106,11 +126,11 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
                 continue
             cu = gop and d.execute("SELECT id,so FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND gop=? AND luc>=? ORDER BY id DESC LIMIT 1", (i, gop, tu)).fetchone()
             if cu:
-                d.execute('UPDATE tb_tin SET so=so+1,tieu=?,nd=?,luc=? WHERE id=?', ((nhieu or tieu).replace('{n}', str(cu['so'] + 1)), '' if nhieu else nd, bay_gio(), cu['id']))
+                d.execute('UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=? WHERE id=?', (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), cu['id']))
                 so += 1
                 continue
-            so += d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                            (i, loai, r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin)).rowcount
+            so += d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (i, loai, r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong)).rowcount
     return so
 
 
@@ -402,10 +422,11 @@ def _don():
 
 
 def _vong():
+    from . import tin_du_an
     cu, lan, ngay = set(), 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (_hen_gio, _nhac_ca):
+        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang):
             _thu(viec)
         if lan % 10 == 4:
             cu = _thu(lambda: _soi_he_thong(cu)) or set()

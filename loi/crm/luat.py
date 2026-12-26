@@ -47,6 +47,10 @@ class Luat:
     def mau(self, db, nguoi):
         """Nạp dữ liệu mẫu, trả số khách đã tạo. nguoi = người đang bấm. Dự án không thay hàm này thì không có nút tạo mẫu."""
 
+    def bao_tin(self, db, moc, ng):
+        """Tin riêng của dự án cho chuông thông báo, cùng dạng với bao_tin.tat_ca: {moc, tin, su_kien, nhan}. ng: bao_tin.Nguoi."""
+        return {}
+
     def so_ngay(self, db, tu, den):
         """Số nộp Trung tâm, xem GIAO-KEO.md mục 5. Cùng cách tính với màn Báo cáo: đếm đơn chỉ đếm loại Bán, tiền gồm cả tiền thu thêm của đơn đổi."""
         ky = (tu, cong_ngay(den, 1))

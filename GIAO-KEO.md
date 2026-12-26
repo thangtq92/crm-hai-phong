@@ -75,6 +75,7 @@ Trung tâm mở `python -X utf8 loi/server.py` với biến: `CRM_DU_AN` (thư m
 | POST `/noi-bo/nguoi` `{id?, name, role, active, anh?, gioi?, giao_cho?, gop?}` | `{id}`; tạo hoặc sửa người trong dự án. `gop: true` cùng `active: 0, giao_cho`: hai hồ sơ là một người, chuyển cả khách lẫn việc đang chờ |
 | GET `/noi-bo/so-ngay?tu=&den=` | mục 5 |
 | GET `/noi-bo/ban-do?tu=&den=` | số cho Bản đồ giao hàng, không danh tính, tối đa 370 ngày; xem đầu `loi/crm/ban_do.py` |
+| GET `/noi-bo/bao-tin?moc=` | `{moc, tin, su_kien, dau_ngay, nhan, hong}` cho chuông thông báo, không danh tính khách; `moc` là JSON lần trước dự án trả; xem đầu `loi/crm/bao_tin.py` |
 
 ## 5. Số nộp Trung tâm
 `{"ngay": {"2026-12-24": {"khach_moi": 3, "don_moi": 2, "doanh_so": 640000, "tien_giao": 0, "tien_thu": 0, "don_hoan": 0, "tien_hoan": 0, "lien_he": 12}}, "nay": {"khach_tong": 641, "khach_kho": 0, "qua_han": 5, "su_co_mo": 1, "chua_giao_ai": 2}, "ghi_chu": {"doanh_so": "chữ ngắn nói cách tính"}, "tu_nguon": ""}`

@@ -69,6 +69,10 @@ class Luat(Chung):
         if c['page'] and not o['page']:
             sua(db, 'orders', o['id'], {'page': c['page']})
 
+    def bao_tin(self, db, moc, ng):
+        from . import bao_tin  # muộn để khỏi vòng
+        return bao_tin.tin(db, moc, ng)
+
     def so_ngay(self, db, tu, den):
         """Ngày có dòng trong bảng Doanh số cũ thì số đơn và doanh số lấy từ bảng đó, ngày khác lấy đơn trong CRM (gồm đơn POS Cake). Không cộng hai nguồn."""
         kq = super().so_ngay(db, tu, den)
