@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS tai_khoan(
   anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS phien(
   ma_bam TEXT PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), het_han TEXT NOT NULL, ip TEXT,
-  vao TEXT NOT NULL DEFAULT '') WITHOUT ROWID;
+  vao TEXT NOT NULL DEFAULT '', may TEXT NOT NULL DEFAULT '') WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS p_tk ON phien(tai_khoan_id);
 CREATE TABLE IF NOT EXISTS du_an(
   id INTEGER PRIMARY KEY, ma TEXT NOT NULL UNIQUE, ten TEXT NOT NULL, logo TEXT, bat INTEGER NOT NULL DEFAULT 1, thu_tu INTEGER NOT NULL DEFAULT 100);
@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS nhat_ky(
 CREATE INDEX IF NOT EXISTS nk_luc ON nhat_ky(luc);
 -- Nơi từng đăng nhập đúng, lưu dạng băm có khóa. Dùng khi một tài khoản đang bị dò mật khẩu (tai_khoan.kiem_mk)
 CREATE TABLE IF NOT EXISTS dia_chi_quen(
+  tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), dau TEXT NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(tai_khoan_id, dau)) WITHOUT ROWID;
+-- Trình duyệt từng đăng nhập đúng: dau = băm của cookie dài hạn trên máy đó. Dùng để báo "đăng nhập ở máy lạ", không dùng để cho vào
+CREATE TABLE IF NOT EXISTS may_quen(
   tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), dau TEXT NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(tai_khoan_id, dau)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS rieng(khoa TEXT PRIMARY KEY, gia_tri TEXT NOT NULL) WITHOUT ROWID;
 """
@@ -87,11 +90,20 @@ def di_dong(h):
     return h.get('Sec-CH-UA-Mobile') == '?1' or 'Android' in (h.get('Sec-CH-UA-Platform') or '') or bool(_DI_DONG.search(h.get('User-Agent') or ''))
 
 
+def ten_may(ua):
+    """'Chrome trên Windows' từ User-Agent, để người dùng nhận ra máy của mình."""
+    ua = str(ua or '')
+    t = next((ten for k, ten in (('Edg', 'Edge'), ('coc_coc', 'Cốc Cốc'), ('OPR/', 'Opera'), ('SamsungBrowser', 'Samsung Internet'), ('Firefox', 'Firefox'), ('FxiOS', 'Firefox'), ('CriOS', 'Chrome'), ('Chrome', 'Chrome'), ('Safari', 'Safari')) if k in ua), '')
+    h = next((ten for k, ten in (('iPhone', 'iPhone'), ('iPad', 'iPad'), ('Android', 'Android'), ('Windows', 'Windows'), ('Mac OS', 'máy Mac'), ('CrOS', 'Chromebook'), ('Linux', 'Linux')) if k in ua), '')
+    return f'{t} trên {h}' if t and h else t or h
+
+
 class Ctx:
     """x.db kết nối của luồng này, x.user dict tai_khoan (None nếu chưa đăng nhập), x.body dict, x.q dict tham số, x.raw bytes, x.ip."""
     def __init__(self, user, body, q, raw, ip, tk='', host=''):
         self.user, self.body, self.q, self.raw, self.ip, self.tk, self.host = user, body, q, raw, ip, tk, host
         self.cookie = None  # đặt chuỗi token mới, hoặc '' để xóa
+        self.may, self.dau_may, self.dat_may = '', '', None  # tên máy; cookie nhận ra máy cũ; đặt chuỗi mới để ghi cookie đó
         self.di_dong = False  # yêu cầu gửi từ điện thoại, máy tính bảng (xem di_dong)
 
     @property
@@ -141,7 +153,7 @@ def khoi_tao():
     c.execute('PRAGMA journal_mode=WAL')
     c.executescript(SCHEMA)
     for bang, cot, kieu in (('tai_khoan', 'anh', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'gioi', "TEXT NOT NULL DEFAULT ''"), ('thanh_vien', 'cho_gui', 'INTEGER NOT NULL DEFAULT 0'),
-                           ('phien', 'vao', "TEXT NOT NULL DEFAULT ''")):
+                           ('phien', 'vao', "TEXT NOT NULL DEFAULT ''"), ('phien', 'may', "TEXT NOT NULL DEFAULT ''")):
         if cot not in {r['name'] for r in c.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
             c.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')
     c.execute("UPDATE phien SET vao=? WHERE vao=''", (bay_gio(),))  # phiên có từ bản trước: tính 7 ngày từ lúc nâng cấp

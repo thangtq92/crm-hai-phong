@@ -137,7 +137,7 @@
     try { nhan(await goi('ns/cong/nay?gon=1')); } catch { if (!D) { hien(); if (lanHong++ < 5) setTimeout(tai, 15000); } /* mạng chớp lúc mở trang thì tự hỏi lại, khỏi mất nút cả buổi */ } finally { dangTai = false; }
   };
   /* Hai mục Nhân sự cho menu tài khoản và tấm Thêm. Người chỉ có một dự án vào phần Nhân sự qua đây */
-  App.mucNS = () => [...[['cham-cong', 'Chấm công', 'dong_ho'], ['don-tu', 'Đơn từ', 'viec']].filter(m => App.duAn?.ns?.includes(m[0])).map(([id, ten, i]) => ({ ten, icon: i, duong: '/?toi=' + id, lam: () => App.roi('/?toi=' + id) })),
+  App.mucNS = () => [...(App.duAn ? [{ ten: 'Thông báo của tôi', icon: 'chuong', duong: '/?o=1#thong-bao', lam: () => App.roi('/?o=1#thong-bao') }] : []), ...[['cham-cong', 'Chấm công', 'dong_ho'], ['don-tu', 'Đơn từ', 'viec']].filter(m => App.duAn?.ns?.includes(m[0])).map(([id, ten, i]) => ({ ten, icon: i, duong: '/?toi=' + id, lam: () => App.roi('/?toi=' + id) })),
     ...(App.duAn?.tong_quan || App.duAn?.nhan_su ? [{ ten: 'Quản trị', icon: 'caidat', duong: '/admin', lam: () => App.roi('/admin') }] : [])];
   App.chamNhanh = () => { if (ai !== App.me?.id) { ai = App.me?.id; D = null; } if (D) hien(); tai(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { if (D) hien(); });

@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, gom, nen, so_loi, suc_khoe, tai_khoan, tep
+from . import anh, du_an, gom, nen, so_loi, suc_khoe, tai_khoan, tep, thong_bao
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -29,7 +29,7 @@ CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-n
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
+for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -111,11 +111,16 @@ class H(BaseHTTPRequestHandler):
         return (self.headers.get_all('X-Forwarded-For')[-1].rsplit(',', 1)[-1].strip()[:45] or '?') if self.qua_web() else self.client_address[0]
 
     def cookie(self, tk):
-        return ('Set-Cookie', f'{COOKIE}={tk}; Path=/; HttpOnly; SameSite=Strict; Max-Age={tai_khoan.GIU_DANG_NHAP * 3600 if tk else 0}' + ('; Secure' if self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https' else ''))
+        return ('Set-Cookie', f'{COOKIE}={tk}; Path=/; HttpOnly; SameSite=Strict; Max-Age={tai_khoan.gio_giu() * 3600 if tk else 0}' + ('; Secure' if self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https' else ''))
+
+    def cookie_may(self, v):
+        """Để lần sau nhận ra máy này. Không cho vào được gì, chỉ dùng để khỏi báo nhầm "máy lạ"."""
+        return ('Set-Cookie', f'{COOKIE}may={v}; Path=/tt/api/; HttpOnly; SameSite=Strict; Max-Age=34560000' + ('; Secure' if self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https' else ''))
 
     def nguoi(self):
         """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
-        self.tk = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p).get(COOKIE, '')
+        ck = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p)
+        self.tk, self.dau_may = ck.get(COOKIE, ''), ck.get(COOKIE + 'may', '')[:100]
         u, gia_han = tai_khoan.theo_phien(self.tk)
         self.co_nguoi = bool(u)
         if gia_han:
@@ -262,10 +267,12 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
-        x.di_dong = nen.di_dong(self.headers)
+        x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
         kq = r[0](x)
         if x.cookie is not None:
             self.phien_moi = [self.cookie(x.cookie)]
+        if x.dat_may:
+            self.phien_moi = [self.cookie_may(x.dat_may), *self.phien_moi]
         if isinstance(kq, Tep):
             kieu = 'inline' if kq.xem else 'attachment'
             return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))])
@@ -422,6 +429,7 @@ def main():
     du_an.mo_het()
     gom.chay()
     suc_khoe.chay()
+    thong_bao.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
         print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')

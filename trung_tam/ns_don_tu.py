@@ -1,8 +1,9 @@
 """Nhân sự, mảng 3: đơn từ, nghỉ phép, ngày lễ. Hợp đồng: NHAN-SU.md.
 Mọi luật nhận đơn nằm ở _soan(): biểu mẫu (ns/don/tinh) và lúc gửi (ns/don/gui) dùng chung, nên màn báo gì thì máy chủ đúng như vậy."""
 import datetime as dt
+import logging
 
-from . import nen
+from . import nen, thong_bao
 from . import ns_nen as N
 from .nen import Loi, one, route, rows
 
@@ -78,6 +79,43 @@ def _dem_cho(x):
 
 
 N.DEM['don'] = _dem_cho
+
+
+# ---------- Báo cho người liên quan ----------
+def _nguoi_duyet(n, tru=()):
+    """Tài khoản cần được báo khi n gửi đơn: người quản lý gần nhất có tài khoản đang mở, và Quản trị nhân sự. Không có ai thì báo Chủ hệ thống."""
+    d, tk = N.db(), set(thong_bao.vai('nhan_su'))
+    mo_ = {r[0] for r in nen.db().execute('SELECT id FROM tai_khoan WHERE hoat_dong=1')}
+    i, qua = n, {n['id']}
+    while i:
+        p = d.execute('SELECT truong_id FROM phong WHERE id=?', (i['phong_id'],)).fetchone()
+        tren = i['quan_ly_id'] or (p and p[0])
+        if not tren or tren in qua:
+            break
+        qua.add(tren)
+        i = one(d.execute('SELECT * FROM nhan_vien WHERE id=? AND nghi_viec=0', (tren,)))
+        if i and i['tai_khoan_id'] in mo_:
+            tk.add(i['tai_khoan_id'])
+            break
+    tk -= {n['tai_khoan_id'], *tru}
+    return tk or set(thong_bao.vai('chu')) - {*tru}
+
+
+def _bao_nguoi_gui(x, r, n, chu, tra_loi):
+    if n['tai_khoan_id'] and n['tai_khoan_id'] != x.user['id']:
+        thong_bao.bao('don_kq', [n['tai_khoan_id']], f"Đơn {N.LOAI_DON[r['loai']]['ten']} {chu}", f'Ngày {_khoang(r)}.' + (f' Lời nhắn: {tra_loi}' if tra_loi else ''), 'don-tu?tab=toi', 'Xem đơn', 'Nhân sự')
+
+
+def _het_viec():
+    """Đơn đã có người xử lý: ai không còn đơn nào chờ thì tin nhắc duyệt của người đó tự hết."""
+    try:
+        ds = rows(nen.db().execute("SELECT id,vai_he_thong FROM tai_khoan WHERE id IN(SELECT tai_khoan_id FROM tb_tin WHERE loai='don_cho' AND doc='')"))
+        for u in ds:
+            dk, ts = _pham_vi(u)
+            if not N.db().execute(f"SELECT 1 FROM don WHERE trang_thai='cho' AND {dk} LIMIT 1", ts).fetchone():
+                thong_bao.xong([u['id']], 'don_cho')
+    except Exception:  # noqa: BLE001 - đơn đã xử lý xong, phần báo hỏng thì thôi
+        logging.exception('Không dọn được thông báo đơn chờ duyệt')
 
 
 # ---------- Luật nhận đơn ----------
@@ -324,6 +362,10 @@ def gui(x):
             _thi_hanh(d, r, boi)
     if ho:
         nen.nhat_ky(boi, 'Gửi đơn hộ', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}{', duyệt luôn' if luon else ''}")
+    if not luon:
+        thong_bao.bao('don_cho', _nguoi_duyet(n, {boi}), f"{n['ten']} gửi đơn chờ duyệt", f"{N.LOAI_DON[r['loai']]['ten']}, {_khoang(r)}.", 'don-tu?tab=duyet', 'Duyệt đơn', 'Nhân sự', gop='don_cho', nhieu='{n} đơn từ chờ bạn duyệt')
+    elif ho:
+        _bao_nguoi_gui(x, r, n, 'đã được gửi hộ và duyệt', '')
     return {'id': r['id'], 'trang_thai': r['trang_thai']}
 
 
@@ -366,6 +408,7 @@ def _duyet_mot(x, id_, dong_y, tra_loi):
             _thi_hanh(d, r, boi)
         nen.sua(d, 'don', r['id'], moi)
     nen.nhat_ky(boi, 'Duyệt đơn' if dong_y else 'Từ chối đơn', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}")
+    _bao_nguoi_gui(x, r, n, 'đã được duyệt' if dong_y else 'bị từ chối', tra_loi)
     return n['ten']
 
 
@@ -381,7 +424,9 @@ def duyet(x):
         raise Loi('Ghi lý do từ chối để người gửi biết')
     ids = list(dict.fromkeys(nen.so_nguyen(i, 'Đơn') for i in ids))
     if len(ids) == 1:
-        return {'xong': ids, 'loi': [], 'ten': _duyet_mot(x, ids[0], dong_y, tra_loi)}
+        ten = _duyet_mot(x, ids[0], dong_y, tra_loi)
+        _het_viec()
+        return {'xong': ids, 'loi': [], 'ten': ten}
     xong, loi = [], []
     for i in ids:
         try:
@@ -389,6 +434,7 @@ def duyet(x):
             xong.append(i)
         except Loi as e:
             loi.append({'id': i, 'loi': e.msg})
+    _het_viec()
     return {'xong': xong, 'loi': loi}
 
 
@@ -418,6 +464,8 @@ def rut(x):
         nen.sua(d, 'don', r['id'], moi)
     if ho:
         nen.nhat_ky(boi, 'Hủy đơn đã duyệt', f"{n['ten']}: {N.LOAI_DON[r['loai']]['ten']} {_khoang(r)}")
+        _bao_nguoi_gui(x, r, n, 'đã duyệt nay bị hủy', ly_do)
+    _het_viec()
 
 
 # ---------- Ngày lễ ----------

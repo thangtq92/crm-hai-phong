@@ -272,6 +272,37 @@ def _tuoi(luc):
     return (dt.datetime.now() - dt.datetime.fromisoformat(luc)).total_seconds() / 3600
 
 
+def _sao_cua(ma, r):
+    """(câu báo nếu tệp dữ liệu hay bản sao bị hỏng, số giờ từ bản sao mới nhất hoặc None)"""
+    sao = max((os.path.getmtime(f) for f in glob.glob(os.path.join(nen.DU_LIEU, ma, 'sao-luu', '*.db'))), default=0)
+    hong = 'Dữ liệu đang chạy bị hỏng' if r['chinh'] and r['chinh'] != 'ok' else 'Bản sao lưu mới nhất không mở được' if r['sao'] and r['sao'] != 'ok' else ''
+    return hong, (time.time() - sao) / 3600 if sao else None
+
+
+def nguy_cap():
+    """[(khóa, tiêu đề, chi tiết)] việc phải báo ngay cho Chủ hệ thống (thong_bao.py). Dự án mới chưa có bản sao nào thì chỉ hiện ở màn Sức khỏe."""
+    ds = du_an.danh_sach()
+    ten, kq = {'trung-tam': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}, []
+    tat = [d['ten'] for d in ds if d['bat'] and d['trang_thai'] != 'chay']
+    if tat:
+        kq.append(('tat', f"{', '.join(tat)} đang không chạy", 'Người trong dự án chưa vào được.'))
+    c = mo()
+    try:
+        may, dl = c.execute('SELECT dia,them FROM may ORDER BY luc DESC LIMIT 1').fetchone(), doc_kiem(c, 'du_lieu')[1]
+    finally:
+        c.close()
+    if may and may['dia'] and may['dia'] > 88:
+        con = f"{json.loads(may['them'])['dia_con']:g}".replace('.', ',')
+        kq.append(('dia', f"Ổ đĩa máy chủ đã dùng {may['dia']:.0f}%", f'Còn {con} GB. Đầy ổ là không lưu được đơn.'))
+    for ma, r in dl.items():
+        hong, gio = _sao_cua(ma, r)
+        if hong:
+            kq.append((f'hong-{ma}', f'{ten.get(ma, ma)}: {hong[0].lower()}{hong[1:]}', 'Dừng nhập liệu và gọi kỹ thuật ngay.'))
+        elif gio and gio > 30 and ma in ten:
+            kq.append((f'sao-{ma}', f'Sao lưu {ten[ma]} chưa chạy', f'Bản gần nhất từ {gio:.0f} giờ trước.'))
+    return kq
+
+
 def soi(x, c, toc, may):
     """Danh sách mục đã kiểm: (nhóm, mức, tên, chi tiết, nên làm, màn mở). mức: nguy, canh, tot."""
     kq = []
@@ -319,11 +350,10 @@ def soi(x, c, toc, may):
     cho_kiem = not luc
     for ma, r in dl.items():
         t = ten.get(ma, ma)
-        if r['chinh'] and r['chinh'] != 'ok' or r['sao'] and r['sao'] != 'ok':
-            them('du_lieu', 'nguy', f'Dữ liệu {t}', 'Dữ liệu đang chạy bị hỏng' if r['chinh'] != 'ok' else 'Bản sao lưu mới nhất không mở được', 'Dừng nhập liệu, gọi kỹ thuật chép lại bản sao lưu tốt gần nhất.')
+        hong, gio = _sao_cua(ma, r)
+        if hong:
+            them('du_lieu', 'nguy', f'Dữ liệu {t}', hong, 'Dừng nhập liệu, gọi kỹ thuật chép lại bản sao lưu tốt gần nhất.')
             continue
-        sao = max((os.path.getmtime(f) for f in glob.glob(os.path.join(nen.DU_LIEU, ma, 'sao-luu', '*.db'))), default=0)
-        gio = (time.time() - sao) / 3600 if sao else None
         them('du_lieu', 'nguy' if gio is None or gio > 50 else 'canh' if gio > 27 else 'tot', f'Sao lưu {t}', 'Chưa có bản nào' if gio is None else f'Bản mới nhất {gio:.0f} giờ trước, mở thử được' if gio >= 1 else 'Vừa sao lưu, mở thử được',
              'Kiểm ổ đĩa còn chỗ, rồi mở lại dự án để nó tự sao lưu.', 'du-an')
     if cho_kiem:

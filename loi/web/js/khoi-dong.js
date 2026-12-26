@@ -155,7 +155,7 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve(); App.demViec(); App.chamNhanh?.();
+  App._ve(); App.demViec(); App.chamNhanh?.(); App.chuong?.();
 };
 
 App._ve = async giuCuon => {

@@ -13,11 +13,9 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, du_an, nen, ns_nen
+from . import anh, cai_dat_ht, du_an, nen, ns_nen, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
-GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
-PHIEN_TOI_DA = 7  # ngày, tính từ lúc đăng nhập: dùng đều vẫn phải vào lại
 MAY_NAY = ('127.0.0.1', '::1')
 SAI_TEN, CUA_SO_TEN = 20, 900  # một tên bị nhập sai chừng này lần trong 15 phút, từ mọi nơi cộng lại, thì siết
 GIU_QUEN = 90  # ngày nhớ một địa chỉ đã đăng nhập đúng
@@ -37,7 +35,18 @@ def bam_tk(tk):
     return hashlib.sha256(tk.encode()).hexdigest()
 
 
-def _han(gio=GIU_DANG_NHAP):
+def gio_giu():
+    """Số giờ không dùng thì tự đăng xuất, tính từ lần dùng gần nhất. Mặc định 12, đổi ở Cài đặt hệ thống."""
+    return cai_dat_ht.lay()['phien_gio']
+
+
+def ngay_toi_da():
+    """Số ngày tính từ lúc đăng nhập: dùng đều vẫn phải vào lại. Mặc định 7."""
+    return cai_dat_ht.lay()['phien_ngay']
+
+
+def _han(gio=None):
+    gio = gio_giu() if gio is None else gio
     return (dt.datetime.now() + dt.timedelta(hours=gio)).isoformat(timespec='seconds')
 
 
@@ -47,11 +56,11 @@ def theo_phien(tk):
         return None, False
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
-        WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(PHIEN_TOI_DA))))
-    if not u or u['het_han'] > _han(GIU_DANG_NHAP - 1):
+        WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
+    if not u or u['het_han'] > _han(gio_giu() - 1):
         return u, False
-    han = min(_han(), nen.lui_ngay(-PHIEN_TOI_DA, u['vao']))
-    if han <= u['het_han']:  # đã chạm hạn 7 ngày
+    han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
+    if han <= u['het_han']:  # đã chạm hạn phải đăng nhập lại
         return u, False
     nen.db().execute('UPDATE phien SET het_han=? WHERE ma_bam=?', (han, b))
     return u, True
@@ -61,10 +70,25 @@ def tao_phien(x, uid):
     tk = secrets.token_urlsafe(32)
     with ghi() as d:
         d.execute('DELETE FROM phien WHERE het_han<?', (bay_gio(),))
-        chen(d, 'phien', dict(ma_bam=bam_tk(tk), tai_khoan_id=uid, het_han=_han(), ip=x.ip, vao=bay_gio()))
+        chen(d, 'phien', dict(ma_bam=bam_tk(tk), tai_khoan_id=uid, het_han=_han(), ip=x.ip, vao=bay_gio(), may=x.may))
         nho_dia_chi(d, uid, x.ip)
+        nho_may(x, d, uid)
         d.execute('UPDATE tai_khoan SET vao_luc=? WHERE id=?', (bay_gio(), uid))
     x.cookie = tk
+
+
+def nho_may(x, d, uid):
+    v = x.dau_may if re.fullmatch(r'[A-Za-z0-9_-]{43}', x.dau_may) else secrets.token_urlsafe(32)
+    d.execute('INSERT INTO may_quen(tai_khoan_id,dau,luc) VALUES(?,?,?) ON CONFLICT(tai_khoan_id,dau) DO UPDATE SET luc=excluded.luc', (uid, bam_tk(v), bay_gio()))
+    d.execute('DELETE FROM may_quen WHERE tai_khoan_id=? AND dau NOT IN(SELECT dau FROM may_quen WHERE tai_khoan_id=? ORDER BY luc DESC LIMIT 50)', (uid, uid))
+    x.dat_may = v
+
+
+def _may_la(x, uid):
+    """Vừa là trình duyệt chưa từng vào, vừa ở mạng chưa từng vào. Tài khoản đăng nhập lần đầu thì không tính. Gọi TRƯỚC tao_phien."""
+    if _la_quen(uid, x.ip) or x.dau_may and x.db.execute('SELECT 1 FROM may_quen WHERE tai_khoan_id=? AND dau=?', (uid, bam_tk(x.dau_may))).fetchone():
+        return False
+    return x.db.execute('SELECT 1 FROM dia_chi_quen WHERE tai_khoan_id=? LIMIT 1', (uid,)).fetchone() is not None
 
 
 def _mang(ip):
@@ -159,7 +183,7 @@ def _kiem_mk(ip, ten, pw, luu, uid, da_vao):
 
 
 def mat_khau(v, vai='thanh_vien'):
-    v, it = str(v or ''), 8 if vai == 'thanh_vien' else 10
+    v, it = str(v or ''), cai_dat_ht.mk_it(vai)
     if not it <= len(v) <= 200:
         raise Loi(f'Mật khẩu cần ít nhất {it} ký tự')
     return bam_mk(v)
@@ -203,10 +227,10 @@ def du_an_cua(uid):
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):
     if not x.user:
-        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x)}
+        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']}
     v = x.user['vai_he_thong']
-    man = {'chu': ['tong-quan', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe'], 'lanh_dao': ['tong-quan', 'ban-do'], 'ke_toan': ['tong-quan', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky'], 'thanh_vien': []}[v]
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user)}}
+    man = {'chu': ['tong-quan', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'ban-do', 'gui-tb'], 'ke_toan': ['tong-quan', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v)}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
@@ -240,7 +264,11 @@ def vao(x):
     if not kiem_mk(x.ip, ten, x.body.get('mat_khau'), u and u['mk'], u and u['id']):
         raise Loi('Tên đăng nhập hoặc mật khẩu chưa đúng', 401)
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
+    la = _may_la(x, u['id'])
     tao_phien(x, u['id'])
+    if la:
+        thong_bao.bao('may_la', [u['id']], 'Tài khoản vừa đăng nhập ở máy lạ', f"{x.may or 'Máy chưa rõ'}, lúc {bay_gio()[11:16]}. Không phải bạn thì đăng xuất máy đó rồi đổi mật khẩu ngay.",
+                      'thong-bao?may=1', 'Xem máy đang vào', 'Tài khoản')
 
 
 @route('POST', '/tt/api/ra')

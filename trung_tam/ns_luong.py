@@ -4,7 +4,7 @@ Số tiền là số nguyên đồng. Nhật ký KHÔNG ghi số tiền: ngườ
 Ba người ba việc: HR đặt mức lương theo hợp đồng, Kế toán tính và trình, Giám đốc duyệt. Không ai tự sửa lương của mình, trừ Chủ hệ thống."""
 import json
 
-from . import nen
+from . import nen, thong_bao
 from . import ns_bang_cong as BC
 from . import ns_nen as N
 from .nen import Loi, one, route, rows
@@ -416,6 +416,7 @@ def trinh(x):
         _, tong = _san_sang(x, t)
         d.execute('INSERT OR REPLACE INTO luong_trinh(thang,luc,boi,tong) VALUES(?,?,?,?)', (t, N.gio().isoformat(), x.user['id'], tong))
     nen.nhat_ky(x.user['id'], 'Trình bảng lương', f'Tháng {BC._thang_vn(t)}')
+    thong_bao.bao('luong_cho', set(thong_bao.vai('lanh_dao') or thong_bao.vai('chu')) - {x.user['id']}, f'Bảng lương tháng {BC._thang_vn(t)} chờ bạn duyệt', f"{x.user['ten']} vừa trình.", f'bang-luong?thang={t}', 'Mở bảng lương', 'Nhân sự')
 
 
 @route('POST', '/tt/api/ns/luong/tra-lai', vai=DUYET)
@@ -424,9 +425,12 @@ def tra_lai(x):
     if len(ly_do) < 3:
         raise Loi('Ghi lý do để Kế toán biết cần sửa gì')
     with N.ghi() as d:
+        boi = (d.execute('SELECT boi FROM luong_trinh WHERE thang=?', (t,)).fetchone() or [None])[0]
         if not d.execute("UPDATE luong_trinh SET tra_lai=? WHERE thang=? AND tra_lai=''", (ly_do, t)).rowcount:
             raise Loi('Tháng này không có bảng lương đang chờ duyệt', 409)
     nen.nhat_ky(x.user['id'], 'Trả lại bảng lương', f'Tháng {BC._thang_vn(t)}')
+    thong_bao.xong(thong_bao.vai(*DUYET, 'chu'), 'luong_cho')
+    thong_bao.bao('luong_cho', [boi], f'Bảng lương tháng {BC._thang_vn(t)} bị trả lại', f'Lý do: {ly_do}', f'bang-luong?thang={t}', 'Mở bảng lương', 'Nhân sự')
 
 
 @route('POST', '/tt/api/ns/luong/chot', vai=DUYET)
@@ -441,6 +445,10 @@ def chot(x):
         d.execute('DELETE FROM luong_trinh WHERE thang=?', (t,))
         d.execute('INSERT INTO luong_chot(thang,luc,boi,du_lieu) VALUES(?,?,?,?)', (t, N.gio().isoformat(), x.user['id'], json.dumps({'nv': ds, 'qd': quy_dinh(t)}, ensure_ascii=False, separators=(',', ':'))))
     nen.nhat_ky(x.user['id'], 'Duyệt bảng lương', f'Tháng {BC._thang_vn(t)}, {len(ds)} người')
+    thong_bao.xong(thong_bao.vai(*DUYET, *LAP, 'chu'), 'luong_cho')
+    ids = [r['nv']['id'] for r in ds]
+    tk = [r[0] for r in N.db().execute(f"SELECT tai_khoan_id FROM nhan_vien WHERE tai_khoan_id IS NOT NULL AND id IN({','.join('?' * len(ids))})", ids)]
+    thong_bao.bao('phieu_luong', tk, f'Có phiếu lương tháng {BC._thang_vn(t)}', 'Mở ra xem chi tiết công, thưởng và các khoản trừ.', f'phieu-luong?thang={t}', 'Xem phiếu lương', 'Nhân sự')
     return {'nguoi': len(ds)}
 
 

@@ -165,7 +165,7 @@ def pid_con(cha):
 
 def chay(la, db, goc):
     # ---- Lần đầu
-    kt('Lần đầu báo cần tạo Chủ', la.get('/tt/api/toi')[1] == {'user': None, 'can_cai': True, 'tai_may_chu': True})
+    kt('Lần đầu báo cần tạo Chủ', la.get('/tt/api/toi')[1] == {'user': None, 'can_cai': True, 'tai_may_chu': True, 'cong_ty': 'Hải Phong'})
     kt('Trang lạ trỏ tên miền về máy này không tạo được Chủ', la.post('/tt/api/cai', {'ten': 'X', 'ten_dang_nhap': 'xxx', 'mat_khau': 'x' * 12}, td={'Host': 'xau.example'})[0] == 403)
     kt('Mật khẩu Chủ dưới 10 ký tự bị từ chối', la.post('/tt/api/cai', {'ten': 'X', 'ten_dang_nhap': 'xxx', 'mat_khau': 'x' * 9})[0] == 400)
     chu = Nguoi()
