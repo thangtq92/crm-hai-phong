@@ -16,6 +16,7 @@ import ssl
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from . import du_an, nen, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
@@ -183,9 +184,20 @@ def _mo_doc(tep, ban_sao=False):
     return sqlite3.connect('file:' + tep.replace('\\', '/').replace('?', '%3f').replace('#', '%23') + ('?immutable=1' if ban_sao else '?mode=ro'), uri=True, timeout=5)
 
 
+def _doc_thu(tep, ban_sao):
+    try:
+        c = _mo_doc(tep, ban_sao)
+        try:
+            return str(c.execute('PRAGMA quick_check(1)').fetchone()[0])[:80]
+        finally:
+            c.close()
+    except sqlite3.Error as x:
+        return str(x)[:80]
+
+
 def kiem_du_lieu():
-    """Mở thử bản sao lưu mới nhất và dữ liệu đang chạy của từng nơi: đọc được, không hỏng."""
-    kq = {}
+    """Mở thử bản sao lưu mới nhất và dữ liệu đang chạy của từng nơi: đọc được, không hỏng. Đọc hai tệp một lúc, tệp to trước."""
+    kq, viec = {}, []
     for e in sorted(os.scandir(nen.DU_LIEU), key=lambda e: e.name):
         chinh = os.path.join(e.path, 'crm.db')
         if not e.is_dir() or not os.path.isfile(chinh):
@@ -193,18 +205,15 @@ def kiem_du_lieu():
         sao = max((t for t in glob.glob(os.path.join(e.path, 'sao-luu', '*.db'))), key=os.path.getmtime, default='')
         o = kq[e.name] = {'chinh': '', 'sao': '', 'sao_luc': '', 'mb': round(os.path.getsize(chinh) / 2**20, 1)}
         for k, t in (('chinh', chinh), ('sao', sao)):
-            if not t:
-                continue
-            try:
-                c = _mo_doc(t, k == 'sao')
-                try:
-                    o[k] = str(c.execute('PRAGMA quick_check(1)').fetchone()[0])[:80]
-                finally:
-                    c.close()
-            except sqlite3.Error as x:
-                o[k] = str(x)[:80]
+            if t:
+                viec.append((os.path.getsize(t), o, k, t))
         if sao:
             o['sao_luc'] = dt.datetime.fromtimestamp(os.path.getmtime(sao)).isoformat(timespec='seconds')
+
+    def lam(v):
+        v[1][v[2]] = _doc_thu(v[3], v[2] == 'sao')
+    with ThreadPoolExecutor(2) as p:
+        list(p.map(lam, sorted(viec, key=lambda v: -v[0])))
     return kq
 
 
@@ -406,8 +415,8 @@ def _toc(c, tu):
     ma, dg, gio = {}, {}, {}
     for r in c.execute('SELECT * FROM duong WHERE gio>=?', (tu,)):
         o = json.loads(r['o'])
-        tinh = 'Tệp giao diện' in r['duong']
-        for kho, k in ((dg, (r['ma'], r['duong'])), *(() if tinh else ((ma, r['ma']), (gio, r['gio'])))):  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm
+        tinh, duong = 'Tệp giao diện' in r['duong'], r['duong'].replace('/api/hoi_quy', '/api/cham_lai_khach_hang')  # số đo ghi trước khi đổi tên thì gộp vào tên mới
+        for kho, k in ((dg, (r['ma'], duong)), *(() if tinh else ((ma, r['ma']), (gio, r['gio'])))):  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm
             v = kho.setdefault(k, [0, 0.0, 0.0, 0, [0] * (len(MOC) + 1)])
             v[0], v[1], v[2], v[3], v[4] = v[0] + r['lan'], v[1] + r['tong'], max(v[2], r['lau']), v[3] + r['hong'], _cong_o(v[4], o)
 

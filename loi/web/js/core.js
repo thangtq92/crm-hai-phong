@@ -226,6 +226,7 @@ addEventListener('hashchange', e => {
   const daCo = history.state?.i != null; danhMuc();
   App.cuonVe = daCo ? _cuon.get(_muc) || 0 : 0;
 });
+if (/^#hoi-quy\b/.test(location.hash)) history.replaceState(history.state, '', location.hash.replace('hoi-quy', 'cham-lai-khach-hang'));  // dấu trang lưu từ trước khi đổi tên
 danhMuc(); if (history.state.hop) { _lop = true; _urlLop = location.href; setTimeout(lopHop); }
 /* Có mạng lại thì tự tải màn đang báo lỗi */
 addEventListener('online', () => { if ($('#trang [data-thu-lai]') && !$('dialog[open]')) App.lamMoi(); });

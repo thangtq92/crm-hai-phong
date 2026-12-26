@@ -1,7 +1,7 @@
 """Dữ liệu giả lập cho báo cáo Chăm lại khách hàng của An Cung: khách, đơn, dòng đơn trải đủ nhiều tháng tới hôm nay.
 
-Chạy: python -X utf8 -B mau_hoi_quy.py <đường dẫn crm.db>
-Dùng lại: from mau_hoi_quy import tao; tao(db)
+Chạy: python -X utf8 -B mau_cham_lai_khach_hang.py <đường dẫn crm.db>
+Dùng lại: from mau_cham_lai_khach_hang import tao; tao(db)
 
 Chỉ ghi vào CSDL trống khách (đã mở bằng CRM một lần cho đủ bảng). Có khách thật, có khách mẫu cũ, hoặc đang nối POS thì từ chối.
 Khách mang mau=1, SĐT 000000xxxx, tên có "(mẫu)" nên nút Xóa dữ liệu mẫu trong CRM dọn sạch.
@@ -237,7 +237,7 @@ def _ghi(db, rd, luc_nay, khach, don):
 
 if __name__ == '__main__':
     if len(sys.argv) != 2:
-        sys.exit('Cách chạy: python -X utf8 -B mau_hoi_quy.py <đường dẫn crm.db>')
+        sys.exit('Cách chạy: python -X utf8 -B mau_cham_lai_khach_hang.py <đường dẫn crm.db>')
     if not os.path.isfile(sys.argv[1]):  # sqlite3 tự tạo tệp mới khi gõ nhầm đường dẫn
         sys.exit(f'Không thấy tệp: {sys.argv[1]}')
     _db = sqlite3.connect(sys.argv[1], timeout=15)

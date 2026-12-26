@@ -182,17 +182,25 @@ class Tep:
 
 
 ROUTES = {}
+NHO_CA = set()  # màn đọc nặng: nhớ nguyên câu trả lời theo người và bộ lọc, tới khi bảng nó đọc đổi
 LON = {'/api/nhap/xem', '/api/nhap/luu'}  # lệnh nhận tệp tới 12 MB (lệnh khác tối đa 1 MB); phần riêng của dự án thêm đường của mình vào đây
 
 
-def route(method, path, quyen=None, raw=False):
-    """quyen='khoa' hoặc ('a','b') = cần một trong các quyền đó (xem quyen.py). raw=True = ctx.raw là bytes tệp tải lên."""
+def route(method, path, quyen=None, raw=False, nho_ca=False):
+    """quyen='khoa' hoặc ('a','b') = cần một trong các quyền đó (xem quyen.py). raw=True = ctx.raw là bytes tệp tải lên.
+    nho_ca=True = nhớ nguyên câu trả lời. Chỉ dùng khi kết quả chỉ tùy vào bảng dữ liệu, người xem, bộ lọc và ngày hôm nay (không tùy giờ phút, biến đang chạy, mạng)."""
     def deco(fn):
         if (method, path) in ROUTES:
             raise RuntimeError(f'Trùng đường dẫn {method} {path}')
         ROUTES[(method, path)] = (fn, (quyen,) if isinstance(quyen, str) else quyen, raw)
+        if nho_ca:
+            NHO_CA.add(path)
         return fn
     return deco
+
+
+class San(bytes):
+    """Câu trả lời đã đóng gói JSON."""
 
 
 class Ctx:
@@ -216,20 +224,90 @@ class KetNoiDoc(sqlite3.Connection):
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
+_nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (các bảng đã đọc kèm số phiên bản, kết quả)}, dùng chung cho mọi kết nối đọc
 
 
-def nho(db, ten, khoa, tinh):
-    """Kết quả tinh() của lượt trước nếu dữ liệu chưa đổi từ đó: lật trang, xếp lại cột khỏi phải cộng lại từ đầu. Mỗi tên giữ đúng một kết quả trên mỗi kết nối đọc.
-    Kết nối ghi không nhớ, vì nó không tự thấy thay đổi của chính mình. khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu. Không sửa kết quả nhận về."""
+# ---------- Dấu thay đổi của từng bảng ----------
+# Mỗi bảng có một số đếm, trigger tăng khi dữ liệu đổi thật. Nhờ vậy tin nhắn mới tới liên tục không làm báo cáo đơn hàng phải tính lại.
+def _bo_dau_bang(c):
+    """Gỡ trigger đếm trước khi nâng cấp: SQLite không cho bỏ cột đang có trigger nhắc tới."""
+    for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'nb!_%' ESCAPE '!'").fetchall():
+        c.execute(f'DROP TRIGGER "{t}"')
+
+
+def _dat_dau_bang(c):
+    c.execute('CREATE TABLE IF NOT EXISTS nhip_bang(bang TEXT PRIMARY KEY, so INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID')
+    ds = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!' AND name<>'nhip_bang' AND sql NOT LIKE 'CREATE VIRTUAL%'")]
+    c.execute('DELETE FROM nhip_bang WHERE bang NOT IN(SELECT value FROM json_each(?))', (json.dumps([b.lower() for b in ds]),))
+    for b in ds:
+        c.execute('INSERT OR IGNORE INTO nhip_bang(bang) VALUES(?)', (b.lower(),))
+        cot = [r[1] for r in c.execute(f'PRAGMA table_info("{b}")')]
+        khac = ' OR '.join(f'OLD."{k}" IS NOT NEW."{k}"' for k in cot)  # ghi đè đúng số cũ (đồng bộ hay làm vậy) thì không tính là đổi
+        for duoi, luc in (('i', 'INSERT'), ('d', 'DELETE'), ('u', 'UPDATE')):
+            c.execute(f"""CREATE TRIGGER "nb_{b}_{duoi}" AFTER {luc} ON "{b}" {f'WHEN {khac}' if duoi == 'u' else ''} BEGIN UPDATE nhip_bang SET so=so+1 WHERE bang='{b.lower()}'; END""")
+
+
+def _so_bang(db):
+    v = db.execute('PRAGMA data_version').fetchone()[0]
+    if db.__dict__.get('so_bang', (None,))[0] != v:
+        try:
+            db.so_bang = v, dict(db.execute('SELECT bang,so FROM nhip_bang').fetchall())
+        except sqlite3.OperationalError:  # tệp chưa qua mo_db thì coi như không theo dõi bảng nào
+            db.so_bang = v, {}
+    return db.so_bang[1]
+
+
+def nho(db, ten, khoa, tinh, giu=1):
+    """Kết quả tinh() của lượt trước nếu các bảng nó đã đọc chưa đổi từ đó. Mỗi tên giữ `giu` kết quả dùng gần nhất, mọi kết nối đọc dùng chung.
+    Tự ghi lại tinh() đọc những bảng nào, không phải khai. Kết nối ghi không nhớ, vì nó thấy cả thay đổi chưa lưu.
+    khoa phải gồm mọi thứ kết quả phụ thuộc, trừ dữ liệu trong bảng: người xem, bộ lọc, ngày hôm nay. Không sửa kết quả nhận về."""
     if not isinstance(db, KetNoiDoc):
         return tinh()
-    kho = db.__dict__.setdefault('nho', {})
-    khoa = (db.execute('PRAGMA data_version').fetchone()[0], khoa)
-    moi = ten not in kho or kho[ten][0] != khoa
-    _dem_nho[moi] += 1
-    if moi:
-        kho[ten] = khoa, tinh()
-    return kho[ten][1]
+    so, khoa, dang = _so_bang(db), (_the_he[0], khoa), db.__dict__.setdefault('dang_tinh', [])
+    with _khoa_nho:
+        kho = _nho_chung.setdefault(ten, {})
+        co = kho.get(khoa)
+        dung = co is not None and all(so.get(b) == n for b, n in co[0])
+        _dem_nho[not dung] += 1
+        if dung:
+            kho[khoa] = kho.pop(khoa)  # vừa dùng thì đưa xuống cuối, bỏ bớt từ đầu
+    if dung:
+        for d in dang:
+            d.update(b for b, _ in co[0])
+        return co[1]
+    da_doc = set()
+    dang.append(da_doc)
+
+    def ghi(viec, bang, *_):
+        if viec == sqlite3.SQLITE_READ and bang:
+            for d in dang:
+                d.add(bang.lower())
+        return sqlite3.SQLITE_OK
+    db.set_authorizer(ghi)  # đặt lại là mọi câu lệnh giữ sẵn phải soạn lại, nên câu nào chạy cũng được ghi
+    try:
+        kq = tinh()
+    finally:
+        dang.pop()
+        if not dang:
+            db.set_authorizer(None)
+    la = [b for b in da_doc if b not in so and not b.startswith('sqlite_')]  # tên tạm trong câu lệnh, hoặc bảng thật chưa được theo dõi
+    if la and db.execute('SELECT 1 FROM sqlite_master WHERE lower(name) IN(SELECT value FROM json_each(?)) LIMIT 1', (json.dumps(la),)).fetchone():
+        return kq  # không biết bảng đó đổi lúc nào thì không nhớ
+    with _khoa_nho:
+        if khoa[0] == _the_he[0]:
+            kho = _nho_chung.setdefault(ten, {})
+            kho.pop(khoa, None)
+            kho[khoa] = [(b, so[b]) for b in da_doc if b in so], kq
+            while len(kho) > giu:
+                del kho[next(iter(kho))]
+    return kq
+
+
+def doi_ngoai_bang():
+    """Gọi khi thứ báo cáo dùng mà không nằm trong bảng vừa đổi (quy trình trong tệp cấu hình)."""
+    with _khoa_nho:
+        _the_he[0] += 1
+        _nho_chung.clear()
 
 
 def _cot_thieu(c):
@@ -259,6 +337,7 @@ def mo_db(duong_dan):
         raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
     c.execute('PRAGMA journal_mode=WAL')
     m = du_an.du_lieu()
+    _bo_dau_bang(c)
     truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới
     lenh = _cot_thieu(c)
     if lenh or truoc:
@@ -282,6 +361,7 @@ def mo_db(duong_dan):
     marketing.tao_san(c)
     if hasattr(m, 'nang_cap'):
         m.nang_cap(c)
+    _dat_dau_bang(c)
     c.commit()
     _thong_ke(c)
     return c
@@ -341,13 +421,14 @@ def _ham_nho():
 
 def bo_nho():
     ham = [f.cache_info() for f in {id(f): f for f in _ham_nho()}.values()]
-    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(c.__dict__.get('nho', ())) for c in list(_kho_doc)) + sum(len(k) for k in NHO_KHAC.values()),
+    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(k) for k in list(_nho_chung.values())) + sum(len(k) for k in NHO_KHAC.values()),
                 ham_trung=sum(h.hits for h in ham), ham_tinh=sum(h.misses for h in ham), ham_muc=sum(h.currsize for h in ham))
 
 
 def xoa_nho():
     """Bỏ mọi thứ đang nhớ tạm, lượt sau tính lại từ dữ liệu gốc. Không đụng dữ liệu."""
     global _doi_doc
+    doi_ngoai_bang()
     _doi_doc += 1  # kết nối đang cho mượn sẽ tự đóng khi trả
     while _kho_doc:
         try:

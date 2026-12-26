@@ -4,6 +4,7 @@ Nhãn trên từng dòng, bộ lọc và số đếm đều ra từ phan_loai n�
 Số chưa biết là None, không bao giờ là 0."""
 import json
 import re
+from functools import lru_cache
 
 from . import core, don_pos, du_an
 from .core import Loi, bay_gio, bo_dau, cong_ngay, one, rows
@@ -33,6 +34,7 @@ HANG_THU = tuple(TEN_HANG)  # cao tới thấp; dự án có hạng riêng theo 
 XEP = ('moi', 'di', 'tien', 'cod', 'so_don')
 
 
+@lru_cache(20000)
 def hang_khach(so_don, tien):
     return next(ma for ma, _, muc in HANG if any(so_don >= n and tien >= t for n, t in muc))
 

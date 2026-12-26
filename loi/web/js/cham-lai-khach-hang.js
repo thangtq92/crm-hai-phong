@@ -1,6 +1,6 @@
 'use strict';
 /* Chăm lại khách hàng: khách mua lần đầu ở mỗi tháng, về sau quay lại bao nhiêu, mang về bao nhiêu tiền.
-   Số do bc_hoi_quy.py tính, tệp này chỉ vẽ. Bảng nhiệt, hộp danh sách khách lấy của App.bcKhach */
+   Số do bc_cham_lai_khach_hang.py tính, tệp này chỉ vẽ. Bảng nhiệt, hộp danh sách khách lấy của App.bcKhach */
 (() => {
   const B = App.bcKhach, { nhiet, it } = B;
   const TAB = [['bang', 'Bảng chăm lại'], ['duong', 'Đường quay lại'], ['san-pham', 'Sản phẩm'], ['nhom', 'So sánh nhóm'], ['toi-ky', 'Khách tới kỳ']];
@@ -117,7 +117,7 @@
     <h3>So với trước</h3><p>Mũi tên chỉ hiện khi chênh lệch đủ tin. Dưới ${d.it_mau} khách thì ghi số đếm, không ghi phần trăm.</p>
     ${d.bat_dau ? html`<h3>Dữ liệu từ ${fmt.ngay(d.bat_dau)}</h3><p>Khách từng mua trước ngày này mà chưa nạp vào CRM sẽ bị tính là khách mới.</p>` : ''}` });
 
-  App.page('hoi-quy', {
+  App.page('cham-lai-khach-hang', {
     ten: 'Chăm lại khách hàng', tenMenu: 'Chăm lại khách', icon: 'tim_yeu', quyen: ['bc_khach_hang'],
     async render(el, q) {
       const co = (ds, v, md) => ds.includes(v) ? v : md, het = App.co('xem_het');
@@ -130,7 +130,7 @@
       const than = $('.hq-than', el), ct = $('[data-ct]', el);
 
       const tham = () => ({ so_thang: st.so_thang, owner: st.owner, ...(st.gt ? { chieu: st.chieu, gt: st.gt } : {}) });
-      const dia = () => history.replaceState(null, '', '#hoi-quy?' + new URLSearchParams(Object.entries(st).filter(([k, v]) => v && !(k === 'chieu' && !st.gt) && !(['kieu', 'so'].includes(k) && st.tab !== 'bang') && !(k === 'so' && st.kieu !== 'tuoi') && !(k === 'nhom' && st.tab !== 'nhom'))));
+      const dia = () => history.replaceState(null, '', '#cham-lai-khach-hang?' + new URLSearchParams(Object.entries(st).filter(([k, v]) => v && !(k === 'chieu' && !st.gt) && !(['kieu', 'so'].includes(k) && st.tab !== 'bang') && !(k === 'so' && st.kieu !== 'tuoi') && !(k === 'nhom' && st.tab !== 'nhom'))));
 
       /* ---------- Bộ lọc: máy tính bày hết trên một hàng, điện thoại chỉ còn khung tháng và nút Lọc ---------- */
       const cacChieu = () => Object.entries(CHIEU).filter(([k]) => (k !== 'nguoi' || het) && (d?.lua_chon[k]?.length || k === st.chieu));
@@ -162,7 +162,7 @@
           ${oSo({ ten: 'Doanh thu từ khách cũ', so: BD.tienGon(cu), phu: tong ? `${pt(cu, tong)} doanh thu 30 ngày qua` : '30 ngày qua', giai: `${fmt.tien(cu)} trên ${fmt.tien(tong)} trong 30 ngày qua. 30 ngày trước đó: ${fmt.tien(k.ty_trong.truoc[0])} trên ${fmt.tien(k.ty_trong.truoc[1])}` })}
           ${oSo({ ten: `Mỗi khách sau ${k.n} ngày`, so: k.ltv.nay ? BD.tienGon(k.ltv.nay) : '–', phu: gap >= 1.05 ? `gấp ${so1(gap)} lần đơn đầu` : gap ? 'gần bằng đơn đầu' : '', giai: `Trung bình một khách đã mua ${fmt.tien(k.ltv.nay)} sau ${k.n} ngày, riêng đơn đầu ${fmt.tien(k.ltv.dau)}${k.ltv.truoc ? `. Nhóm khách trước đó: ${fmt.tien(k.ltv.truoc)}` : ''}` })}
           ${oSo({ ten: 'Thường quay lại sau', so: k.cach.giua == null ? '–' : `${fmt.so(k.cach.giua)} ngày`, phu: k.cach.giua == null ? 'chưa ai quay lại' : it(k.cach.so) ? `mới có ${fmt.so(k.cach.so)} khách quay lại` : `80% quay lại trong ${fmt.so(k.cach.p80)} ngày`, giai: `Tính trên ${fmt.so(k.cach.so)} khách đã quay lại` })}
-          ${oSo({ ten: 'Đúng kỳ, nên gọi', so: `${fmt.so(k.toi_ky)} khách`, phu: k.toi_ky && xemDs() ? 'bấm để xem danh sách' : '', href: '#hoi-quy?tab=toi-ky', giai: 'Khách đang ở quãng ngày hay mua lại' })}</div>
+          ${oSo({ ten: 'Đúng kỳ, nên gọi', so: `${fmt.so(k.toi_ky)} khách`, phu: k.toi_ky && xemDs() ? 'bấm để xem danh sách' : '', href: '#cham-lai-khach-hang?tab=toi-ky', giai: 'Khách đang ở quãng ngày hay mua lại' })}</div>
           ${d.nhan_dinh.length ? html`<section class="khoi hq-biet"><h2>Điều cần biết</h2><ul>${d.nhan_dinh.map(x => html`<li><button type="button" data-toi-tab="${x.tab}"><i class="${(CAU[x.loai] || CAU.viec)[1]}">${icon((CAU[x.loai] || CAU.viec)[0])}</i><span>${x.chu}</span>${icon('phai')}</button></li>`)}</ul></section>` : ''}`);
       };
 
@@ -209,7 +209,7 @@
 
       /* ---------- Tải số ---------- */
       const tai = async () => {
-        const l = ++luot, kq = await App.nap(than, () => api.get('/api/hoi_quy', tham()));
+        const l = ++luot, kq = await App.nap(than, () => api.get('/api/cham_lai_khach_hang', tham()));
         if (l !== luot) return;
         d = kq; B.itMau = d.it_mau; veLoc();
         /* Tháng chưa có khách mua đầu nào thì không thành cột, nhưng vẫn là một hàng */
@@ -227,7 +227,7 @@
       };
       const moDs = chuoi => {
         const x = Object.fromEntries(new URLSearchParams(chuoi)), { ten, ...loc } = x;
-        B.moDanhSach({ ten: tenDs(x), ghi: st.gt ? `Đang lọc ${CHIEU[st.chieu].toLowerCase()}: ${tenGt()}` : '', duong: '/api/hoi_quy/ds', q: { ...tham(), ...loc } });
+        B.moDanhSach({ ten: tenDs(x), ghi: st.gt ? `Đang lọc ${CHIEU[st.chieu].toLowerCase()}: ${tenGt()}` : '', duong: '/api/cham_lai_khach_hang/ds', q: { ...tham(), ...loc } });
       };
 
       const LOC = '[data-loc]';

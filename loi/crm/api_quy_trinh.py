@@ -28,7 +28,7 @@ def ngoai_quy_trinh(db):
     return nho(db, 'ngoai_quy_trinh', (hom_nay(), repr(quy_trinh.cho_giao_dien())), tinh)
 
 
-@route('GET', '/api/quy_trinh', quyen='cd_gia')
+@route('GET', '/api/quy_trinh', quyen='cd_gia', nho_ca=True)
 def xem(x):
     cho = {}
     for r in rows(x.db.execute("SELECT kind,milestone,COUNT(*) so FROM tasks WHERE status IN('cho','tam_dung') AND kind IN('follow','cskh') GROUP BY 1,2")):
@@ -47,6 +47,6 @@ def luu(x):
     return {'ok': True, 'doi': bool(doi), 'cd_v': phien_ban_cai_dat(x.db)}
 
 
-@route('GET', '/api/quy_trinh/ngoai', quyen=('cham-lai', 'khach_giao'))
+@route('GET', '/api/quy_trinh/ngoai', quyen=('cham-lai', 'khach_giao'), nho_ca=True)
 def ngoai(x):
     return ngoai_quy_trinh(x.db) if x.co('xem_het') else None
