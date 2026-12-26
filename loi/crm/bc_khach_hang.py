@@ -99,8 +99,8 @@ def _bac(n, moc):
     return next(t for m, t in reversed(moc) if n >= m)
 
 
-def nhom_mua(d, den):
-    n, (lai, het) = _cach(d['ngay'][-1], den), _nguong()
+def nhom_mua(d, den, nguong=None):
+    n, (lai, het) = _cach(d['ngay'][-1], den), nguong or _nguong()  # xếp cả nghìn khách thì nơi gọi tính ngưỡng một lần rồi đưa vào
     if n > MAT:
         return 'nguoi'
     if n > het:
@@ -194,7 +194,7 @@ def _so_lan(d):
     return min(len(d['ngay']), 3)
 
 
-@route('GET', '/api/bao_cao/khach_hang', quyen='bc_khach_hang')
+@route('GET', '/api/bao_cao/khach_hang', quyen='bc_khach_hang', nho_ca=True)
 def khach_hang(x):
     k = Ky(x)
     s, b = k.cua('c.owner_id')
@@ -213,8 +213,9 @@ def khach_hang(x):
     bac = Counter(_bac(d['ngay'], LAU) for d in lau)
     nhom = {n: dict(khoa=n, ten=t, mo=m, so=0, tien=0) for n, (t, m) in ten_nhom().items()}
     lan = {n: dict(khoa=n, ten=t, so=0, tien=0) for n, t in ((1, 'Mua 1 lần'), (2, 'Mua 2 lần'), (3, 'Từ 3 lần'))}
+    ng = _nguong()
     for d in mua:
-        for o in (nhom[nhom_mua(d, k.den)], lan[_so_lan(d)]):
+        for o in (nhom[nhom_mua(d, k.den, ng)], lan[_so_lan(d)]):
             o['so'] += 1
             o['tien'] += d['tien']
     tt = dict(x.db.execute(f'SELECT c.status, COUNT(*) FROM customers c WHERE {KHACH}{s} GROUP BY 1', b).fetchall())
@@ -239,7 +240,8 @@ def ds_sau_so(x):
         i = doc_int(khoa, 'Bước', 1, len(PHEU) - 1)
         ids = [c['id'] for c in khach_moi(x.db, k) if PHEU[i - 1][1](c) and not PHEU[i][1](c)]
     elif loai == 'nhom':
-        ids = [d['id'] for d in _da_mua(x.db, k, k.den) if nhom_mua(d, k.den) == khoa]
+        ng = _nguong()
+        ids = [d['id'] for d in _da_mua(x.db, k, k.den) if nhom_mua(d, k.den, ng) == khoa]
     elif loai == 'so_lan':
         ids = [d['id'] for d in _da_mua(x.db, k, k.den) if str(_so_lan(d)) == khoa]
     elif loai == 'lau':

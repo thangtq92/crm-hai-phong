@@ -493,7 +493,7 @@ def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False, ben_trong=None):
                 chon={k: xep_chon(k, v | chon[k]) for k, v in co.items()}, dt_chon=dt_chon)
 
 
-@route('GET', '/api/ads/phan_tich', quyen='ms_ads')
+@route('GET', '/api/ads/phan_tich', quyen='ms_ads', nho_ca=True)
 def phan_tich(x):
     nd, (tu, den) = ads.ngay_du(x.db), _khoang(x.q)
     if not nd:
@@ -524,7 +524,7 @@ def _roas(v, ten):
     return v
 
 
-@route('GET', ads_that.GOC, quyen='ms_ads')
+@route('GET', ads_that.GOC, quyen='ms_ads', nho_ca=True)
 def phan_tich_that(x):
     """Cùng cách tính, số lấy từ đơn POS Cake và Facebook."""
     nd, (tu, den) = ads_that.ngay_du(x.db), _khoang(x.q)

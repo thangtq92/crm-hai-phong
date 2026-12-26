@@ -8,8 +8,11 @@ import sys, threading
 sys.path.insert(0, sys.argv[1])
 from crm import core
 db = core.db()
+core._bo_dau_bang(db)
 db.execute('CREATE TABLE thu(v INTEGER)')
+db.execute('CREATE TABLE khac(v INTEGER)')
 db.execute('INSERT INTO thu VALUES(0)')
+core._dat_dau_bang(db)
 db.commit()
 dem = []
 
@@ -32,12 +35,20 @@ with core.doc() as a, core.doc() as b:
     with core.doc() as c:
         z = hoi(c)
         print('ghi xong thì tính lại:', z == [1])
-        print('lượt cũ không lấy số mới, không ghi đè:', hoi(b) == [0] and hoi(c) is z)
-        print('chỉ còn kết quả của bản mới:', sum(map(len, core._nho.values())) == 1)
-        moi = [hoi(c, i) for i in range(core.SO_NHO)]
-        print('mỗi tên giữ có hạn:', len(core._nho['thu']) == core.SO_NHO and hoi(c, 0) is moi[0])
+        print('lượt cũ không lấy số mới:', hoi(b) == [0])
+        moi = hoi(c)
+        for i in range(5):
+            hoi(c, i)
+        print('mỗi tên giữ có hạn:', moi == [1] and len(core._nho_chung['thu']) == 1)
+with core.LOCK:
+    db.execute('INSERT INTO khac VALUES(1)')
+    db.commit()
+with core.doc() as c:
+    n0 = len(dem)
+    hoi(c, 4)
+    print('bảng khác đổi thì không phải tính lại:', len(dem) == n0)
 core.xoa_nho()
-print('nút Làm mới xóa hết:', not core._nho)
+print('nút Làm mới xóa hết:', not core._nho_chung)
 print('kết nối ghi không nhớ:', hoi(db) is not hoi(db))
 
 lech, het, n = [], threading.Event(), [0]
