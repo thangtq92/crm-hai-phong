@@ -25,5 +25,13 @@
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && a.length) { e.preventDefault(); chon = (chon + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('chon', i === chon)); }
   });
   document.addEventListener('click', e => { if (!e.target.closest('.tim')) ra.hidden = true; });
-  if (matchMedia('(max-width:900px)').matches) document.querySelector('.ben details')?.removeAttribute('open');
+  /* Cây mục lục: nhớ chương người đọc đã mở khi sang bài khác; điện thoại thì gập cả cây */
+  const cay = document.querySelector('.ca-cay'), nhanh = cay ? [...cay.querySelectorAll('.nhanh')] : [], KHOA = 'huong-dan-mo';
+  let mo = []; try { mo = JSON.parse(sessionStorage.getItem(KHOA)) || []; } catch { }
+  nhanh.forEach(n => {
+    if (mo.includes(n.dataset.chuong)) n.open = true;
+    n.addEventListener('toggle', () => { try { sessionStorage.setItem(KHOA, JSON.stringify(nhanh.filter(x => x.open).map(x => x.dataset.chuong))); } catch { } });
+  });
+  if (cay && matchMedia('(max-width:900px)').matches) cay.open = false;
+  else if (cay) { const b = cay.parentElement, a = cay.querySelector('[aria-current]'); if (a) b.scrollTop = a.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight / 3; }
 })();

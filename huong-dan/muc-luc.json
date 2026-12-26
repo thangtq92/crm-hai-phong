@@ -5,17 +5,126 @@
   "chan": "Tên khách, số điện thoại và số tiền trong các bài đều là ví dụ.",
   "dia_chi": "",
   "bat_dau": {
-    "sale": ["mot-ngay-voi-crm", "len-don-dung", "khach-khong-nghe-may"],
-    "truong_nhom": ["khach-bi-bo-quen", "chia-khach-cu", "don-dang-o-dau"],
-    "quanly": ["doc-so-moi-sang", "ai-xem-duoc-gi", "do-cham-lai"]
+    "sale": [
+      "mot-ngay-voi-crm",
+      "len-don-dung",
+      "khach-khong-nghe-may"
+    ],
+    "truong_nhom": [
+      "khach-bi-bo-quen",
+      "chia-khach-cu",
+      "don-dang-o-dau"
+    ],
+    "quanly": [
+      "doc-so-moi-sang",
+      "ai-xem-duoc-gi",
+      "do-cham-lai"
+    ]
   },
-  "chuong": [
-    {"ten": "Không để rơi khách mới", "tom": "Từ lúc khách hỏi tới lúc chịu mua.", "bai": ["mot-ngay-voi-crm", "khach-moi-bi-nguoi", "khach-khong-nghe-may", "khach-bi-bo-quen"]},
-    {"ten": "Chốt đơn không sai, không lỗ", "tom": "Lên đơn, giá, giảm giá.", "bai": ["len-don-dung", "khach-xin-giam-gia"]},
-    {"ten": "Giao tới tay, bớt hàng hoàn", "tom": "Theo đơn trên đường và cứu đơn trục trặc.", "bai": ["don-dang-o-dau", "so-hay-hoan", "khach-khieu-nai", "ton-kho-dut-hang"]},
-    {"ten": "Kéo khách cũ quay lại", "tom": "Chăm sau mua, gọi lại khách cũ, đo kết quả.", "bai": ["khach-mua-mot-lan", "chia-khach-cu", "do-cham-lai"]},
-    {"ten": "Nhìn số để ra quyết định", "tom": "Đọc nhanh, hiểu đúng cách tính.", "bai": ["doc-so-moi-sang", "nhin-ca-cong-ty", "vi-sao-so-khac-nhau", "quang-cao-co-lai-khong"]},
-    {"ten": "Đội ngũ vào nếp", "tom": "Quyền xem, chấm công, đơn từ.", "bai": ["ai-xem-duoc-gi", "cham-cong"]},
-    {"ten": "Riêng Msmile", "tom": "Chỉ có ở bản nội bộ.", "bai": ["msmile-hoan-hang"]}
+  "nhom": [
+    {
+      "ten": "Bắt đầu",
+      "hinh": "co",
+      "chuong": [
+        {
+          "ten": "Làm quen với CRM",
+          "tom": "Việc ai cũng làm mỗi ngày.",
+          "bai": [
+            "mot-ngay-voi-crm",
+            "cham-cong"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Bán hàng",
+      "hinh": "gio",
+      "chuong": [
+        {
+          "ten": "Giữ khách mới",
+          "tom": "Từ lúc khách hỏi tới lúc chịu mua.",
+          "bai": [
+            "khach-moi-bi-nguoi",
+            "khach-khong-nghe-may",
+            "khach-bi-bo-quen"
+          ]
+        },
+        {
+          "ten": "Chốt đơn",
+          "tom": "Lên đơn đúng, giảm giá có kiểm soát.",
+          "bai": [
+            "len-don-dung",
+            "khach-xin-giam-gia"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Giao hàng",
+      "hinh": "xe",
+      "chuong": [
+        {
+          "ten": "Theo đơn, bớt hàng hoàn",
+          "tom": "Từ lúc gửi hàng tới khi khách nhận.",
+          "bai": [
+            "don-dang-o-dau",
+            "so-hay-hoan",
+            "khach-khieu-nai",
+            "ton-kho-dut-hang"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Chăm khách cũ",
+      "hinh": "tim",
+      "chuong": [
+        {
+          "ten": "Kéo khách quay lại",
+          "tom": "Chăm sau mua, gọi lại, đo kết quả.",
+          "bai": [
+            "khach-mua-mot-lan",
+            "chia-khach-cu",
+            "do-cham-lai"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Quản lý",
+      "hinh": "cot",
+      "chuong": [
+        {
+          "ten": "Đọc số để ra quyết định",
+          "tom": "Xem nhanh, hiểu đúng cách tính.",
+          "bai": [
+            "doc-so-moi-sang",
+            "nhin-ca-cong-ty",
+            "vi-sao-so-khac-nhau",
+            "quang-cao-co-lai-khong"
+          ]
+        },
+        {
+          "ten": "Phân quyền đội ngũ",
+          "tom": "Ai xem được gì, ai làm được gì.",
+          "bai": [
+            "ai-xem-duoc-gi"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Riêng từng dự án",
+      "hinh": "hop",
+      "chuong": [
+        {
+          "ten": "Msmile",
+          "tom": "Chỉ có ở bản nội bộ.",
+          "bai": [
+            "msmile-hoan-hang"
+          ]
+        }
+      ]
+    }
   ]
 }

@@ -60,10 +60,22 @@ def main():
             tim = f.read()
         dat('ô tìm không lộ bài nội bộ', len(json.loads(tim)) == len(ds) - 1 and 'Msmile' not in tim)
 
+        with open(os.path.join(ck, 'chia-khach-cu.html'), encoding='utf-8') as f:
+            s = f.read()
+        cay = s[s.index('<nav class="ben"'):s.index('<main')]
+        dat('cây mục lục có đủ mọi bài, mỗi bài một lần', all(cay.count(f'href="{x}"') == 1 for x in ds if x != 'index.html'))
+        so = [tuple(map(int, x.split('.'))) for x in re.findall(r'<a href="[\w-]+\.html"[^>]*><i>([\d.]+)</i>', cay)]
+        dat('số bài tăng dần, không trùng', len(so) == len(ds) - 1 and so == sorted(set(so)), str(so))
+        dat('chỉ chương đang đọc mở sẵn', len(re.findall(r'class="nhanh"[^>]* open', cay)) == 1 and cay.count('aria-current') == 1)
+        with open(os.path.join(nb, 'chia-khach-cu.html'), encoding='utf-8') as f:
+            dat('hai bản cùng một số bài', re.search(r'so-bai">([\d.]+)', s)[1] == re.search(r'so-bai">([\d.]+)', f.read())[1])
+        dat('nhóm không có bài công khai thì không hiện', 'Riêng từng dự án' not in cay)
+
         bai = 'huong-dan/bai/chung/chia-khach-cu.md'
         thu('loi/crm/khach_cu.py', 'MOI_NGAY = 20', 'MOI_NGAY_GOI = 20', 'MOI_NGAY', 'mã đổi tên số thì báo')
         thu('loi/web/js/chia-khach.js', 'Các đợt đã chia', 'Đợt cũ', 'Các đợt đã chia', 'màn đổi tên nút thì báo')
         thu(bai, 'man: chia-khach', 'man: man-la', 'man-la', 'khai màn không có')
+        thu('huong-dan/muc-luc.json', '"ai-xem-duoc-gi"\n          ]', '"ai-xem-duoc-gi",\n"cham-cong"\n          ]', 'nằm ở hai chỗ', 'xếp một bài vào hai chương')
         thu(bai, 'tiep: ', 'tiep: bai-la, ', 'bai-la', 'đọc tiếp trỏ sai')
         for chu, ten in (('Máy chủ 10.20.30.40', 'địa chỉ máy'), ('Gọi 0912345678', 'số thật'), ('Vào crm.haiphongglobal.com', 'tên miền'), ('Báo cáo Hồi quy', 'tên cũ'), ('mật khẩu: abc', 'mật khẩu')):
             thu(bai, '## Các bước', chu + '\n\n## Các bước', 'chia-khach-cu.html: có', 'chặn ' + ten)
