@@ -28,7 +28,7 @@ def kiem(t):
     tep, noi = giao_dien._JS.findall(goc), {}
     for g in js[:2]:  # màn ít dùng nằm ở gói tải sau: gói đầu chỉ có dòng khai báo trỏ tới gói đó
         noi[g] = _lay(t, g)[1].decode()
-    sau = sorted(set(re.findall(r"App\.manSau\(.*'(/goi/\w+\.js)'\);", noi[js[1]])))
+    sau = sorted(set(re.findall(r"'(/goi/\w+\.js)'\);", noi[js[1]])))
     for g in sau:
         noi[g] = _lay(t, g)[1].decode()
     vt = {g: [(m.start(), m[1]) for m in re.finditer(r'^/\* (/(?:da/)?js/\S+\.js) \*/$', chu, re.M)] for g, chu in noi.items()}
