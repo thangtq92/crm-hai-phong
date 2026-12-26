@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.28 (đang chạy)** | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
+| **3.29 (đang chạy)** | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
+| 3.28 | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
 | 3.27 | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
 | 3.26 | 26/12/2026 16:14 | Tăng, tắt, lên camp: số tổng quan, ảnh mã hàng, rê chuột phóng to ảnh | g396e11c5 |
 | 3.25 | 26/12/2026 16:01 | Ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số | g22a96aa8 |
@@ -56,6 +57,24 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.29, 26/12/2026 17:33
+
+**Cập nhật**
+- Thiết lập điều khiển Facebook có nút Kiểm tra quyền Page: hiện khóa của ai, Page nào chạy quảng cáo được, Page nào chưa, kèm cách sửa từng bước.
+- Nhân bản nay nhờ Facebook kiểm từng bài trước khi tạo. Có lỗi thì dừng khi chưa tạo gì, không để lại camp dở.
+- Bài nhân bản dùng lại đúng mẫu quảng cáo gốc, giữ nguyên bài viết, lượt thích, bình luận.
+
+**Đã sửa lỗi**
+- Hai lỗi "Insufficient Page permission" và "Post not owned by ad's Page" khi nhân bản: CRM nay xem quyền thật của khóa và nói rõ Page nào chưa được giao.
+- Bài gốc có gói cải tiến cũ mà Facebook đã bỏ thì tự dựng lại từ chính bài viết đó.
+
+**Lỗi phát hiện, chưa sửa**
+- Khóa Facebook thiếu quyền Page thì CRM không tự cấp được, phải giao trên Facebook.
+
+**Nguy cơ còn lại**
+- Cách nhân bản mới mới thử với Facebook giả, chưa có lần nào chạy trọn trên tài khoản thật.
+- Bản quay lại: `/root/truoc-ge794082e.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.28, 26/12/2026 16:33
 
