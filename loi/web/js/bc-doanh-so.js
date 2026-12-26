@@ -14,7 +14,7 @@ const BCB = {
   nutTai: id => html`<button type="button" class="nut-icon bcb-tai" data-tai="${id}" title="Tải bảng này (CSV)" aria-label="Tải bảng này (CSV)">${icon('tai')}</button>`,
   /* Gắn nút tải: bangTai = { id: [tên tệp, cột, dữ liệu] } */
   ganTai(than, st, bangTai) { on(than, 'click', '[data-tai]', b => { const [ten, cot, ds, luc] = bangTai[b.dataset.tai]; BCB.taiBang(`${ten}-${luc || st.tu + '-' + st.den}`, cot, ds); }); },
-  khoi: (rong, ten, than, { phu = '', phai = '' } = {}) => html`<section class="khoi bcb-khoi ${rong}"><div class="khoi-dau"><h2>${ten}${phu ? html` <small>${phu}</small>` : ''}</h2>${phai}</div>${than}</section>`,
+  khoi: (rong, ten, than, { phu = '', phai = '' } = {}) => html`<section class="khoi bcb-khoi ${rong}"><div class="khoi-dau">${BD.tieu(ten, { phu })}${phai}</div>${than}</section>`,
   /* Số ít mà ghi tăng 200% thì dễ hiểu lầm: dưới 5 lượt thì ghi thẳng số kỳ trước */
   soNho: (nay, cu, dem, dv, phu) => dem >= 5 ? { doi: doiKy(nay, cu, { nguoc: true }), phu } : { phu: `kỳ trước ${fmt.so(dem)} ${dv}` },
   trong: t => html`<p class="mo bcb-trong">${t}</p>`,
@@ -81,13 +81,19 @@ const BCB = {
       const lyDo = d.ly_do.slice(0, 6), khac = d.ly_do.slice(6), dem = s => d.giam.dem[s]?.so || 0;
       if (khac.length) lyDo.push({ ten: 'Lý do khác', ...Object.fromEntries(['huy', 'hoan', 'tien'].map(k => [k, khac.reduce((t, r) => t + r[k], 0)])) });
 
+      /* Đọc nhanh */
+      const lonNhat = nguon[0], tut = nguon.filter(n => n.truoc && n.tien < n.truoc).sort((a, b) => (a.tien - a.truoc) - (b.tien - b.truoc))[0], gia = d.no.nhom.at(-1);
+      const ket = BD.ket([BD.viSao(nay, truoc),
+        lonNhat && nay.so_don >= 5 && nay.doanh_thu ? { muc: 'tin', chu: `${lonNhat.ten} mang về ${fmt.pt(lonNhat.tien, nay.doanh_thu)} doanh thu`, phu: tut ? `${tut.ten} giảm nhiều nhất, bớt ${tr(tut.truoc - tut.tien)} so với kỳ trước` : `${tr(lonNhat.tien)} từ ${fmt.so(lonNhat.so_don)} đơn` } : null,
+        d.no.so ? { muc: gia.so ? 'xau' : 'y', chu: `Còn ${tr(d.no.tien)} chưa thu`, phu: gia.so ? `${fmt.so(gia.so)} đơn đã quá 30 ngày, hỏi lại trước` : `${fmt.so(d.no.so)} đơn, chưa đơn nào quá 30 ngày`, href: App.co('don') ? '#don?loc=chua_thu' : '' } : null]);
+      st.soVoi(d.truoc);
       ve(than, html`${coDon || nay.doanh_thu || nay.hoan_huy ? '' : st.rong('đơn nào')}<div class="dai-so bcb-so">
           ${oSo({ ten: 'Doanh thu', so: fmt.tien(nay.doanh_thu), chinh: true, doi: doiKy(nay.doanh_thu, truoc.doanh_thu), phu: truoc.doanh_thu ? 'kỳ trước ' + tr(truoc.doanh_thu) : '', giai: `Đơn đặt trong kỳ, không tính đơn hủy, hoàn. Kỳ trước: ${kyCu}` })}
           ${oSo({ ten: 'Đã thu tiền', so: fmt.tien(nay.da_thu), doi: doiKy(nay.da_thu, truoc.da_thu), phu: coDon ? fmt.pt(nay.da_thu, nay.doanh_thu) + ' doanh thu' : '', giai: 'Tiền đã thu của các đơn đặt trong kỳ. Kỳ trước tính tới cùng thời điểm như hôm nay' })}
           ${oSo({ ten: 'Đã giao', so: fmt.tien(nay.da_giao), doi: doiKy(nay.da_giao, truoc.da_giao), phu: coDon ? fmt.pt(nay.da_giao, nay.doanh_thu) + ' doanh thu' : '', giai: 'Giá trị đơn đặt trong kỳ mà khách đã nhận. Kỳ trước tính tới cùng thời điểm như hôm nay' })}
           ${oSo({ ten: 'Trung bình mỗi đơn', so: fmt.tien(nay.tb_don), doi: doiKy(nay.tb_don, truoc.tb_don), phu: fmt.so(nay.so_don) + ' đơn' })}
           ${oSo({ ten: 'Hủy, hoàn', so: fmt.so(nay.hoan_huy) + ' đơn', ...BCB.soNho(nay.hoan_huy, truoc.hoan_huy, truoc.hoan_huy, 'đơn', nay.tien_hoan ? tr(nay.tien_hoan) : ''), giai: 'Đơn bị hủy hoặc hoàn trong kỳ, kể cả đơn đặt từ kỳ trước' })}</div>
-        <div class="o-luoi">
+        ${ket}<div class="o-luoi">
           ${BCB.khoi('r8', d.theo_gio ? 'Doanh thu theo giờ' : 'Doanh thu theo thời gian', html`<div data-chinh></div>`, { phai: !d.theo_gio && cacMuc.length > 1 ? BCB.tab('gop', cacMuc, muc, 'Gộp theo') : '' })}
           ${BCB.khoi('r4', 'Khách mới hay mua lại', coDon ? html`${BD.ty([{ ten: 'Khách mới', so: cuaMoi.tien }, { ten: 'Mua lại', so: cuaLai.tien }], { dang: tr })}<div class="bcb-cach">${BCB.bang(COT.moiLai, [cuaMoi, cuaLai])}</div>${nay.tien_doi ? html`<p class="mo bcb-chan">Thu thêm khi đổi hàng: ${fmt.tien(nay.tien_doi)}, không tính vào số đơn</p>` : ''}` : BCB.trong('Chưa có đơn trong kỳ này.'))}
           ${BCB.khoi('r6', 'Khách đến từ nguồn nào', nguon.length ? BD.ngang(nguon.map(n => ({ ten: n.ten, so: n.tien, phu: n.so_don + ' đơn' })), { dang: tr }) : BCB.trong('Chưa có đơn trong kỳ này.'), { phai: nguon.length ? BCB.nutTai('nguon') : '' })}

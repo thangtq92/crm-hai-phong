@@ -80,7 +80,7 @@
       ...dots.map((x, i) => ({ ten: `Mua đầu ${th(x.thang)}`, mau: BD.MAU[i], so: cot.map(([, j]) => tron(x, j) ? tl(x.tuoi[j]) : null) }))];
     if (!dots.length && loat[0].so.every(v => v == null)) return ve(cho, html`<section class="khoi">${trong('Chưa đủ dữ liệu để vẽ', `Cần ít nhất ${d.it_mau} khách đã mua lần đầu từ ${d.moc[0]} ngày trước.`)}</section>`);
     const nhan = cot.map(([n]) => n + ' ngày');
-    ve(cho, html`<section class="khoi"><div class="khoi-dau"><div><h2>Bao nhiêu phần trăm khách đã quay lại</h2><p class="nho-chu">Tính từ ngày mua đầu, cộng dồn. Đợt nào mọi khách đều đủ ngày mới vẽ.</p></div>${BD.chuGiai(loat)}</div><div data-bd></div>${BD.bangSo({ nhan, loat, dang: 'pt', dau: 'Sau' })}</section>`);
+    ve(cho, html`<section class="khoi"><div class="khoi-dau"><div>${BD.tieu('Bao nhiêu phần trăm khách đã quay lại')}<p class="nho-chu">Tính từ ngày mua đầu, cộng dồn. Đợt nào mọi khách đều đủ ngày mới vẽ.</p></div>${BD.chuGiai(loat)}</div><div data-bd></div>${BD.bangSo({ nhan, loat, dang: 'pt', dau: 'Sau' })}</section>`);
     BD.duong($('[data-bd]', cho), { nhan, loat, dang: 'pt', cao: 300, moTa: 'Tỷ lệ khách quay lại theo số ngày từ lần mua đầu' });
   };
 
@@ -94,8 +94,8 @@
   const veSanPham = (cho, d) => {
     if (!d.sp.length) return ve(cho, html`<section class="khoi">${trong('Chưa có sản phẩm nào để so', 'Đơn cần ghi rõ món thì mới biết khách mua gì lần đầu.')}</section>`);
     const n = d.kpi.n, max = maxLai(d.sp), T = d.sp_tiep;
-    ve(cho, html`<div class="hq-muc"><h2>Khách mua món nào lần đầu thì hay quay lại</h2>${cauChung(d)}</div><div class="bang the hq-bang" data-b></div>
-      ${T?.ma.length ? html`<section class="khoi hq-tiep"><div class="khoi-dau"><div><h2>Mua lần đầu rồi mua gì tiếp</h2><p class="nho-chu">Hàng là món lần đầu, cột là món ở lần thứ hai. Chỉ tính khách đã quay lại.</p></div></div>${nhiet({
+    ve(cho, html`<div class="hq-muc">${BD.tieu('Khách mua món nào lần đầu thì hay quay lại')}${cauChung(d)}</div><div class="bang the hq-bang" data-b></div>
+      ${T?.ma.length ? html`<section class="khoi hq-tiep"><div class="khoi-dau"><div>${BD.tieu('Mua lần đầu rồi mua gì tiếp')}<p class="nho-chu">Hàng là món lần đầu, cột là món ở lần thứ hai. Chỉ tính khách đã quay lại.</p></div></div>${nhiet({
         tu0: true, cot: T.ten.map(t => html`<span class="hq-ten" title="${t}">${t}</span>`), hang: T.ten.map((t, i) => html`<span class="hq-ten" title="${t}">${t}</span><small>${fmt.so(T.tong[i])} khách</small>`),
         o: T.so.map((r, i) => r.map((v, j) => T.tong[i] ? { v: it(T.tong[i]) ? null : v / T.tong[i] * 100, chu: it(T.tong[i]) ? `${v}/${T.tong[i]}` : pt(v, T.tong[i]), ghi: `Lần đầu mua ${T.ten[i]}: ${fmt.so(v)} trong ${fmt.so(T.tong[i])} khách lần hai mua ${i === j ? 'lại đúng món này' : T.ten[j]}` } : null)),
       })}</section>` : ''}`);
@@ -163,7 +163,7 @@
           ${oSo({ ten: `Mỗi khách sau ${k.n} ngày`, so: k.ltv.nay ? BD.tienGon(k.ltv.nay) : '–', phu: gap >= 1.05 ? `gấp ${so1(gap)} lần đơn đầu` : gap ? 'gần bằng đơn đầu' : '', giai: `Trung bình một khách đã mua ${fmt.tien(k.ltv.nay)} sau ${k.n} ngày, riêng đơn đầu ${fmt.tien(k.ltv.dau)}${k.ltv.truoc ? `. Nhóm khách trước đó: ${fmt.tien(k.ltv.truoc)}` : ''}` })}
           ${oSo({ ten: 'Thường quay lại sau', so: k.cach.giua == null ? '–' : `${fmt.so(k.cach.giua)} ngày`, phu: k.cach.giua == null ? 'chưa ai quay lại' : it(k.cach.so) ? `mới có ${fmt.so(k.cach.so)} khách quay lại` : `80% quay lại trong ${fmt.so(k.cach.p80)} ngày`, giai: `Tính trên ${fmt.so(k.cach.so)} khách đã quay lại` })}
           ${oSo({ ten: 'Đúng kỳ, nên gọi', so: `${fmt.so(k.toi_ky)} khách`, phu: k.toi_ky && xemDs() ? 'bấm để xem danh sách' : '', href: '#cham-lai-khach-hang?tab=toi-ky', giai: 'Khách đang ở quãng ngày hay mua lại' })}</div>
-          ${d.nhan_dinh.length ? html`<section class="khoi hq-biet"><h2>Điều cần biết</h2><ul>${d.nhan_dinh.map(x => html`<li><button type="button" data-toi-tab="${x.tab}"><i class="${(CAU[x.loai] || CAU.viec)[1]}">${icon((CAU[x.loai] || CAU.viec)[0])}</i><span>${x.chu}</span>${icon('phai')}</button></li>`)}</ul></section>` : ''}`);
+          ${d.nhan_dinh.length ? html`<section class="khoi hq-biet">${BD.tieu('Điều cần biết')}<ul>${d.nhan_dinh.map(x => html`<li><button type="button" data-toi-tab="${x.tab}"><i class="${(CAU[x.loai] || CAU.viec)[1]}">${icon((CAU[x.loai] || CAU.viec)[0])}</i><span>${x.chu}</span>${icon('phai')}</button></li>`)}</ul></section>` : ''}`);
       };
 
       /* ---------- Từng tab ---------- */
@@ -172,7 +172,7 @@
         bang() {
           const tuoi = st.kieu === 'tuoi', dai = d.dot.length > 12;
           ve(ct, html`<div class="hq-kieu">${nutChon('Kiểu bảng', [['thang', 'Theo tháng'], ['tuoi', 'Theo tuổi khách']], st.kieu, 'kieu')}${tuoi ? nutChon('Con số', Object.entries(SO), st.so, 'so') : ''}
-            ${tuoi ? '' : html`<p class="mo nho-chu">Cột là tháng khách mua lần đầu, hàng là tháng khách quay lại</p>`}</div><div data-b class="${tuoi ? 'khoi hq-tuoi' : 'bang hq-khung'}">${tuoi ? html`<div class="khoi-dau"><h2>${TEN_TUOI[st.so]}</h2><p class="nho-chu hq-chu-ke"><i class="hq-o-ke"></i>Mới có một phần khách đủ ngày</p></div><div data-tuoi></div>` : ''}</div>`);
+            ${tuoi ? '' : html`<p class="mo nho-chu">Cột là tháng khách mua lần đầu, hàng là tháng khách quay lại</p>`}</div><div data-b class="${tuoi ? 'khoi hq-tuoi' : 'bang hq-khung'}">${tuoi ? html`<div class="khoi-dau">${BD.tieu(TEN_TUOI[st.so])}<p class="nho-chu hq-chu-ke"><i class="hq-o-ke"></i>Mới có một phần khách đủ ngày</p></div><div data-tuoi></div>` : ''}</div>`);
           const cho = $(tuoi ? '[data-tuoi]' : '[data-b]', ct);
           if (tuoi) {
             if (!cotTuoi(d).length) return ve(cho, trong(`Chưa có khách nào mua đủ ${d.moc[0]} ngày`, 'Xem kiểu Theo tháng trước, bảng này sẽ tự có số khi khách đủ ngày.'));

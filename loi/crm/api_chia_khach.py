@@ -113,12 +113,13 @@ def _dau(kh):
 @route('GET', '/api/chia_khach', quyen='khach_giao', nho_ca=True)
 def tong(x):
     db, nay = x.db, khach_cu.ngay_nay()
-    dem, hang = {k: dict(so=0, tien=0) for k in [*TEN, 'cho']}, Counter()
+    dem, hang = {k: dict(so=0, tien=0, hang=Counter()) for k in [*TEN, 'cho']}, Counter()  # hang trong từng nhóm: màn tính tại chỗ số khách khi lọc hạng
     for c in khach_cu.doc(db):
         o = dem[nhom(c, nay)]
         o['so'] += 1
         o['tien'] += 0 if c['xac_minh'] else c['tien_mua']
         hang[c['hang']] += 1
+        o['hang'][c['hang']] += 1
     giu = dict(db.execute('SELECT owner_id,COUNT(*) FROM customers WHERE owner_id IS NOT NULL AND trong_kho=0 AND dnc=0 GROUP BY 1').fetchall())
     viec = dict(db.execute(f"SELECT owner_id,COUNT(*) FROM tasks WHERE status='cho' AND kind IN({LIEN_HE}) AND due<=? GROUP BY 1", (hom_nay(),)).fetchall())
     # Kết quả từng đợt chỉ tính việc xảy ra sau lúc chia; khách đã chuyển người vẫn tính cho đợt

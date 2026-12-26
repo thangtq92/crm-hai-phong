@@ -45,3 +45,5 @@
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
 
 @media (max-width: 860px) { .db-so.it { grid-template-columns: 1fr 1fr; } .db-luoi.rieng > .khoi:not(.db-dt, .db-viec) { grid-column: 1 / -1; } }
+/* Ít việc thì các dòng giãn đều cho đầy khối */
+@media (min-width: 861px) { .db-viec { display: flex; flex-direction: column; } .db-viec .db-can { flex: 1; display: grid; align-content: space-between; max-height: calc(var(--n, 5) * 56px); } }

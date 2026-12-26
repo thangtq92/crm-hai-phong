@@ -16,7 +16,7 @@
     return { kieu: 'tuần', cot };
   };
 
-  const khoi = (ten, href, than, them = '') => html`<section class="khoi"><div class="khoi-dau"><h2>${href ? html`<a href="${href}">${ten}${icon('phai')}</a>` : ten}</h2>${them}</div>${than}</section>`;
+  const khoi = (ten, href, than, them = '') => html`<section class="khoi"><div class="khoi-dau">${BD.tieu(ten, href ? { than: html`<a href="${href}">${ten}${icon('phai')}</a>` } : {})}${them}</div>${than}</section>`;
   const rong = chu => html`<p class="mo">${chu}</p>`;
   /* Có báo cáo con để xem đủ thì chỉ hiện vài dòng đầu, không thì phần còn lại mở ra tại chỗ */
   const dsNgang = (ds, opt, href) => {
@@ -78,8 +78,15 @@
         })()),
       ].filter(Boolean) : [];
 
+      /* Đọc nhanh: vì sao doanh thu đổi, khách kẹt nhiều nhất ở bước nào, việc đang tồn. Chỉ ghép từ các số đã có ở dưới */
+      const roi = d.pheu.slice(0, -1).map((x, i) => i ? { ten: x.name, truoc: d.pheu[i - 1].name, mat: d.pheu[i - 1].so - x.so, tu: d.pheu[i - 1].so } : { mat: 0 }).reduce((m, x) => x.mat > m.mat ? x : m), tre = nv.filter(x => x.viec_qua_han).sort((x, y) => y.viec_qua_han - x.viec_qua_han)[0];
+      const ket = BD.ket([BD.viSao(a, b, den('doanh-so')),
+        a.data_moi >= 20 && roi.mat ? { muc: 'tin', chu: `Khách kẹt nhiều nhất ở bước ${roi.truoc}`, phu: `${fmt.so(roi.mat)} trong ${fmt.so(roi.tu)} khách chưa tới bước ${roi.ten}, ${fmt.pt(roi.mat, roi.tu)}`, href: dHQ } : null,
+        a.viec_qua_han ? { muc: 'y', chu: `${fmt.so(a.viec_qua_han)} việc quá hạn cần làm`, phu: tre ? `Nhiều nhất: ${tre.name}, ${fmt.so(tre.viec_qua_han)} việc` : 'Tính tới hôm nay', href: App.duocVao('viec') ? '#viec?muc=qua_han' : dNV } : null]);
+      st.soVoi([d.truoc.tu, d.truoc.den]);
+
       const coBieuDo = coGi && ngay.length > 1;
-      ve(than, html`${coGi ? '' : st.rong('khách mới hay đơn nào')}${so}${coGi ? html`<div class="o-luoi bc-tong-quan-tren">${coBieuDo ? html`<section class="khoi r8"><div class="khoi-dau"><h2>Theo ${g.kieu}</h2><div class="tab" role="group" aria-label="Biểu đồ"><button type="button" data-loat="tien">Doanh thu</button><button type="button" data-loat="moi">Khách mới</button></div></div><div data-bd></div><div data-bang></div></section>` : ''}<div class="${coBieuDo ? 'r4' : 'r12'}">${tien}</div></div>`
+      ve(than, html`${coGi ? '' : st.rong('khách mới hay đơn nào')}${so}${ket}${coGi ? html`<div class="o-luoi bc-tong-quan-tren">${coBieuDo ? html`<section class="khoi r8"><div class="khoi-dau">${BD.tieu(`Theo ${g.kieu}`)}<div class="tab" role="group" aria-label="Biểu đồ"><button type="button" data-loat="tien">Doanh thu</button><button type="button" data-loat="moi">Khách mới</button></div></div><div data-bd></div><div data-bang></div></section>` : ''}<div class="${coBieuDo ? 'r4' : 'r12'}">${tien}</div></div>`
         : ''}
         <div class="bc-tong-quan-cum n${cum.length}">${cum}</div>`);
 

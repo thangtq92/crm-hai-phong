@@ -1,12 +1,13 @@
 """Nói chuyện với Trung tâm: kiểm danh tính Trung tâm ký trên từng yêu cầu, và API nội bộ. Xem GIAO-KEO.md mục 4 và 5."""
 import base64
+import datetime as dt
 import hashlib
 import hmac
 import json
 import os
 import time
 
-from . import api_anh, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules
+from . import api_anh, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules, toan_canh
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -117,6 +118,19 @@ def so_ban_do(db, b, q):
     return ban_do.du_lieu(db, tu, den)
 
 
+def so_toan_canh(db, b, q):
+    """Số cho Tổng quan 360. ttu, tden: kỳ trước, bỏ trống thì lấy khoảng dài bằng thế ngay trước đó."""
+    def khoang(a, b):
+        tu, den = doc_ngay(a, 'Từ ngày'), doc_ngay(b, 'Đến ngày')
+        if not tu <= den or core.cong_ngay(tu, 370) < den:
+            raise Loi('Khoảng ngày chưa đúng')
+        return tu, den
+    ky = khoang(q.get('tu'), q.get('den'))
+    dai = (dt.date.fromisoformat(ky[1]) - dt.date.fromisoformat(ky[0])).days
+    truoc = khoang(q.get('ttu'), q.get('tden')) if q.get('ttu') or q.get('tden') else (core.cong_ngay(ky[0], -dai - 1), core.cong_ngay(ky[0], -1))
+    return toan_canh.du_lieu(db, ky, truoc)
+
+
 def tin(db, b, q):
     try:
         moc = json.loads(q.get('moc') or '{}')
@@ -146,4 +160,5 @@ def tu_sua(db, b, q):
 
 
 DUONG = {('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
-         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin}
+         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
+         ('GET', '/noi-bo/toan-canh'): so_toan_canh}

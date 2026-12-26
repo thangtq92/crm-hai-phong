@@ -68,7 +68,7 @@
       const veDs = () => {
         const h = $('[data-ds]', than), cuon = $('.tab', h)?.scrollLeft || 0; if (!h) return;
         const tab = [...LOAI, ...KEM].filter(([i]) => d.dem[i] || i === S.loai), coLay = d.lay_duoc && d.ds.some(r => r.lay);
-        ve(h, html`<div class="khoi-dau"><h2>Đơn lệch</h2></div>${tab.length ? html`<div class="tab" role="group" aria-label="Loại lệch"><button type="button" data-loai="" aria-pressed="${String(!S.loai)}">Tất cả ${dem(d.so_lech)}</button>${tab.map(([i, t]) => html`<button type="button" data-loai="${i}" aria-pressed="${String(i === S.loai)}">${t} ${dem(d.dem[i])}</button>`)}</div>` : ''}
+        ve(h, html`<div class="khoi-dau">${BD.tieu('Đơn lệch')}</div>${tab.length ? html`<div class="tab" role="group" aria-label="Loại lệch"><button type="button" data-loai="" aria-pressed="${String(!S.loai)}">Tất cả ${dem(d.so_lech)}</button>${tab.map(([i, t]) => html`<button type="button" data-loai="${i}" aria-pressed="${String(i === S.loai)}">${t} ${dem(d.dem[i])}</button>`)}</div>` : ''}
           ${S.loai === 'thieu_crm' && d.ds.length && App.duocVao('ket-noi') ? html`<p class="nhac">${icon('tai')}<span>Đơn thiếu ở CRM: mở <a href="#ket-noi">Kết nối</a>, bấm nút ba chấm rồi chọn Đối chiếu lại 7 ngày để CRM lấy bù.</span></p>` : ''}
           <div class="bang the pdc-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong_ds, trang: d.trang, moi: S.moi })}${bangLech(d, coLay)}` : trong(S.loai ? 'Không có đơn nào thuộc loại này' : 'Không có đơn nào lệch', S.loai ? '' : 'Đơn nào khác nhau giữa hai bên sẽ hiện ở đây.')}</div>`);
         const t = $('.tab', h); if (t) t.scrollLeft = cuon;
@@ -76,8 +76,8 @@
       const veHet = () => {
         $('[data-luc]', el).textContent = `Đọc thẳng từ POS Cake lúc ${fmt.gio(d.luc)}`;
         ve(than, html`${ketLuan()}${d.keo_loi ? html`<p class="nhac vang">${icon('canh')}<span>CRM đang không lấy được đơn từ POS Cake: ${cau(d.keo_loi)}.${App.duocVao('ket-noi') ? html` <a href="#ket-noi">Mở Kết nối</a>` : ''}</span></p>` : ''}
-          <section class="khoi"><div class="khoi-dau"><h2>Tổng hai bên</h2><small>${ky.chu(d.tu, d.den)}</small></div>${bangTong(d.tong)}${ghiChu()}</section>
-          <section class="pdc-ds" data-ds></section>${d.ngay.length > 1 ? html`<section class="khoi"><div class="khoi-dau"><h2>Theo ngày</h2></div><div data-ngay></div></section>` : ''}`);
+          <section class="khoi"><div class="khoi-dau">${BD.tieu('Tổng hai bên')}<small>${ky.chu(d.tu, d.den)}</small></div>${bangTong(d.tong)}${ghiChu()}</section>
+          <section class="pdc-ds" data-ds></section>${d.ngay.length > 1 ? html`<section class="khoi"><div class="khoi-dau">${BD.tieu('Theo ngày')}</div><div data-ngay></div></section>` : ''}`);
         veDs();
         if (d.ngay.length > 1) App.chiaTrang($('[data-ngay]', than), d.ngay, bangNgay);
       };

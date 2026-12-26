@@ -54,6 +54,28 @@ with May(8724) as m:
     kt('ngày: hiện tên ngày lễ', hr.get(B + 'ngay?ngay=2026-12-23')[1]['le'] == 'Ngày lễ mẫu')
     db.execute('DELETE FROM ngay_le')
 
+    # Dải giờ, dải tuần, ngày yên
+    db.execute("INSERT INTO tam_dung(nv_id,ngay,tu,den) VALUES(?,?,?,?)", (v['a'], H, H + 'T09:10:30', H + 'T09:30:30'))
+    db.execute("INSERT INTO tam_dung(nv_id,ngay,tu,den) VALUES(?,?,?,'')", (v['tn'], H, H + 'T09:50:00'))
+    r = hr.get(B + 'ngay')[1]
+    n = {i['nv']['id']: i for i in r['ds']}
+    kt('dải giờ: ca, đoạn tạm dừng, tổng giờ tới lúc này', n[v['a']]['ca']['ra'] == '17:30' and n[v['a']]['dung'] == [[550, 570]] and n[v['a']]['lam'] == 72 and n[v['tn']]['dung'] == [[590, 600]] and r['truc'][0] == 8 and r['truc'][1] == 18, (n[v['a']], n[v['tn']], r['truc']))
+    kt('thẻ số: đang làm, tạm dừng, trên số người có ca', r['so'] == {'can': 6, 'mien': 1, 've': 0, 'dung': 1, 'cho': 1, 'lam': 2} and r['ai']['tre'] == ['Người b'] and r['yen'] == '', r['so'])
+    kt('thẻ số không đổi khi đang lọc', hr.get(B + 'ngay?nhom=tre')[1]['so'] == r['so'] and hr.get(B + 'ngay?nhom=tre')[1]['truc'] == r['truc'])
+    kt('dải tuần: đủ bảy ngày từ Thứ Hai, hôm nay đếm đúng', [i['ngay'][8:] for i in r['tuan']] == ['21', '22', '23', '24', '25', '26', '27'] and (r['tuan'][1]['co'], r['tuan'][1]['can'], r['tuan'][1]['tre'], r['tuan'][1]['nghi']) == (3, 6, 1, 1) and r['tuan'][6]['nghi_het'], r['tuan'])
+    r = hr.get(B + 'ngay?ngay=2026-12-27')[1]
+    kt('ngày nghỉ: nói rõ, chỉ ngày làm gần nhất và cả tuần đó', r['yen'] == 'nghi' and r['gan']['ngay'] == H and r['tuan_xem'][0] == '2026-12-21' and {i['nv']['id']: i for i in r['ds']}[v['a']]['tuan'][H]['vao'] == '08:28', r)
+    kt('ngày chưa tới', hr.get(B + 'ngay?ngay=2026-12-23')[1]['yen'] == 'sau')
+    kt('trưởng phòng: dải tuần và tuần gần nhất chỉ tính người mình', tn.get(B + 'ngay')[1]['tuan'][1]['can'] == 2 and len(tn.get(B + 'ngay?ngay=2026-12-27')[1]['ds']) == 2)
+    kt('ngày qua không ai chấm: xem đúng tuần đó', (lambda r: r['yen'] == 'khong' and '2026-12-10' in r['tuan_xem'] and r['gan'] is None)(hr.get(B + 'ngay?ngay=2026-12-10')[1]))
+    m.gio(H + 'T07:30:00')
+    db.execute('UPDATE cham SET bo=1')
+    r = hr.get(B + 'ngay')[1]
+    kt('sáng sớm chưa ai bấm', r['yen'] == 'chua' and r['som_nhat'] == '08:30' and r['gan'] is None and r['tuan_xem'] == [], r)
+    db.execute('UPDATE cham SET bo=0')
+    db.execute('DELETE FROM tam_dung')
+    m.gio(H + 'T10:00:00')
+
     # ---------- Quyền ----------
     kt('trưởng phòng chỉ thấy người dưới quyền', {i['nv']['id'] for i in tn.get(B + 'ngay')[1]['ds']} == {v['a'], v['b']})
     kt('trưởng phòng: tháng cũng vậy', {i['nv']['id'] for i in thang(tn, '2026-12')['ds']} == {v['a'], v['b']})
@@ -130,6 +152,9 @@ with May(8724) as m:
     kt('tháng: ký hiệu ô', n[v['c']]['ngay']['2026-11-05']['hieu'] == 'P' and n[v['a']]['ngay']['2026-11-17']['hieu'] == '?' and n[v['b']]['ngay']['2026-11-12']['hieu'] == 'V' and n[v['a']]['ngay']['2026-11-10']['muon'] == 20)
     kt('tháng: số ngày cần xem', (n[v['a']]['can_xem'], n[v['b']]['can_xem'], n[v['c']]['can_xem']) == (1, 1, 0))
     kt('tháng: phân trang ở máy chủ', len(thang(hr, T, '&moi=10&trang=2')['ds']) == 0 and hr.get(B + 'thang?moi=3')[0] == 400)
+    kt('tháng: số gộp cho cả bảng, không theo trang', r['gop']['nguoi'] == 7 and r['gop']['chuan'] == 175 and r['gop']['tre'] == {'so': 1, 'nguoi': 1} and r['gop']['nghi'] == {'so': 2, 'nguoi': 1} and r['gop']['thieu'] == {'so': 1, 'nguoi': 1}, r['gop'])
+    kt('tháng: lọc người có nghỉ, có thiếu giờ', [i['nv']['id'] for i in thang(hr, T, '&nhom=nghi')['ds']] == [v['c']] and [i['nv']['id'] for i in thang(hr, T, '&nhom=thieu')['ds']] == [v['a']] and hr.get(B + 'thang?nhom=la')[0] == 400)
+    kt('tháng này: công phải có tới hết hôm qua', {i['nv']['id']: i['chuan_nay'] for i in thang(hr, '2026-12')['ds']}[v['a']] == 18 and n[v['a']]['chuan_nay'] == 25, thang(hr, '2026-12')['ds'][0]['chuan_nay'])
     m1 = thang(hr, T, f"&nv={v['a']}")
     kt('tháng: một người, có phép còn', len(m1['ds']) == 1 and m1['ds'][0]['phep']['con'] == 12, m1['ds'][0]['phep'])
     kt('người nghỉ việc không còn ở bảng hôm nay', v['c'] not in {i['nv']['id'] for i in hr.get(B + 'ngay')[1]['ds']})

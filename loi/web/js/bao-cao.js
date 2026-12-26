@@ -1,9 +1,13 @@
 'use strict';
 /* Khung màn Báo cáo: tab mục con, kỳ xem, nhân viên. Mỗi mục một tệp bc-*.js, đăng ký:
    App.baoCao('doanh-so', { ten:'Doanh số', quyen:'bc_doanh_so', async ve(than, st) {...} })
+   st.soVoi([từ, đến]) = ghi kỳ đem so ở đầu trang.
    st = { tu, den, ky, owner ('' = tất cả), q (tham số khác trên đường dẫn), di({...}) đổi tham số }. Tự gọi api rồi vẽ vào than.
    st.rong('đơn nào') = dòng báo kỳ này chưa có số kèm nút sang Tháng này, đặt đầu báo cáo khi kỳ đang xem trống. */
 (() => {
+  /* Một câu nói tab này trả lời điều gì */
+  const HOI = { 'tong-quan': 'Cả kỳ trong một màn', 'khach-vang': 'Hôm nay gọi ai, mời thêm món gì', 'tuy-chinh': 'Máy gợi ý việc nên làm, tự chọn số để xem', 'doanh-so': 'Tiền đến từ đâu, đơn nào chưa thu', 'pos-ban': 'Cửa hàng, Page, quảng cáo nào ra đơn', 'khach-hang': 'Khách từ đâu tới, ai sắp mất',
+    'san-pham': 'Món nào bán chạy, hay mua cùng gì', 'pos-hoan': 'Vì sao hoàn, hoàn ở đâu', 'hieu-qua': 'Khách rơi ở bước nào, gọi giờ nào dễ được', 'nhan-su': 'Ai bán tốt, ai cần kèm', 'hoi-thoai': 'Khách hay vướng gì khi nói chuyện' };
   const THU_TU = ['tong-quan', 'khach-vang', 'tuy-chinh', 'doanh-so', 'pos-ban', 'khach-hang', 'san-pham', 'pos-hoan', 'hieu-qua', 'nhan-su', 'hoi-thoai'], MUC = {};
   App.baoCao = (id, def) => { MUC[id] = def; };
 
@@ -15,7 +19,11 @@
       const di = them => App.diToi('bao-cao', Object.fromEntries(Object.entries({ ...q, muc, ky: k, ...them }).filter(([, v]) => v !== '' && v != null)));
       const goi = tu !== den ? 'Kỳ này' : tu === homNay() ? 'Hôm nay' : tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
       const rong = gi => html`<div class="nhac bc-rong">${icon('lich')}<span>${goi} chưa có ${gi}.</span>${k === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`}</div>`;
-      ve(el, html`<div class="dau bc-dau-trang"><div><h1>Báo cáo</h1>${App.co('xem_het') ? '' : html`<p>Số của bạn</p>`}</div></div>
+      /* Mọi mũi tên tăng giảm so với khoảng ngày nào: ghi rõ ở đầu trang, khỏi phải rê chuột */
+      const soVoi = ds => { const o = $('[data-so-voi]', el); if (o && ds?.[0]) o.textContent = `. Mũi tên so với ${[...new Set(ds)].map(x => x.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(x) : fmt.ngay(x)).join('\u00a0–\u00a0')}`; };
+      /* Điện thoại: tab đang mở luôn nằm trong tầm mắt */
+      const hienTab = () => setTimeout(() => { const h = $('.tab.gach', el), b = h && $('[aria-pressed=true]', h); if (b && h.scrollWidth > h.clientWidth) h.scrollLeft = b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2; });
+      ve(el, html`<div class="dau bc-dau-trang"><div><h1>Báo cáo</h1><p>${App.co('xem_het') ? '' : 'Số của bạn. '}${HOI[muc] || ''}<span data-so-voi></span></p></div></div>
         ${thanhKy(k, tu, den, { them: App.co('xem_het') ? chon('owner', App.meta.users.map(u => [u.id, u.name + (u.active ? '' : ' (đã khóa)')]), owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : '' })}
         ${App.meta.du_an.luu_y_bao_cao ? html`<p class="nhac vang bc-luu-y">${App.meta.du_an.luu_y_bao_cao}</p>` : ''}<div class="tab gach" role="group" aria-label="Loại báo cáo">${ds.map(m => html`<button type="button" data-muc="${m}" aria-pressed="${String(m === muc)}">${MUC[m].ten}</button>`)}</div>
         <div class="bc-than"></div>`);
@@ -24,7 +32,8 @@
       on(el, 'click', '[data-sang-thang]', () => di(ky.q('thang')));
       ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
       el.addEventListener('click', e => chamNhiet(el, e.target.closest('.nhiet td[title]')));
-      await MUC[muc].ve($('.bc-than', el), { tu, den, ky: k, owner, q, di, rong });
+      await MUC[muc].ve($('.bc-than', el), { tu, den, ky: k, owner, q, di, rong, soVoi });
+      hienTab();
     },
   });
 
