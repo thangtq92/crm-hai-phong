@@ -77,6 +77,7 @@ def nap(viet, user, dl, k):
             tu_sheet = cu and cu['tep'] == TEP  # vừa nạp tay một tệp khác thì phải so lại từ đầu
             if tu_sheet and the.get(loai) == dau:
                 db.execute('UPDATE nap_ads SET luc=? WHERE id=?', (bay_gio(), cu['id']))
+                na.luu_ten_page(db, p)
                 muc.append(dict(ten=na.TEN[loai], moi=0, doi=0, giu=len(p['ra']), bo=p['bo'], canh_bao=[]))
                 continue
             muc.append(na.ghi(db, loai, p, uid, TEP))

@@ -3,17 +3,27 @@ Chỉ tính quảng cáo tin nhắn (mess=1). Tỷ lệ ads thực, hoa hồng t
 import json
 import re
 from collections import defaultdict
+from functools import lru_cache
 
 from crm import core
 from crm.core import Loi, bo_dau, chuoi, doc_int, nhat_ky, route
 
 from . import ads
 from .api_ads import _khoang, _nap_luc
+from .api_camp import _nguoi
+from .api_nap_ads import KHOA_TEN_PAGE
 
 # Công thức ghi ngay trên Sheet: CP ads ÷ (DT/1,08 × 82%) và DT/1,01 × 82% × (42% − tỷ lệ ads)
 CHIA_TY_LE, CHIA_HOA_HONG, CON_LAI, MUC_LAI = 1.08, 1.01, 0.82, 0.42
 CAP = {'camp': 'Chiến dịch', 'nhom': 'Nhóm quảng cáo', 'ma': 'Mã hàng', 'page': 'Page', 'tk': 'Tài khoản', 'ngay': 'Ngày'}
-TUOI = {'1': (0, 1), '2-3': (2, 3), '4-7': (4, 7), '8': (8, 10**6)}
+TUOI = {'1': (0, 1), '1-3': (0, 3), '2-3': (2, 3), '4-7': (4, 7), '8': (8, 10**6)}
+LOAI_CAMP = ('CBO', 'ABO', 'Postwin')
+MUC_CHI = {'d150': (1, 149_999), '150': (150_000, 10**12), '500': (500_000, 10**12), '1000': (1_000_000, 10**12)}  # chi của một camp trong khoảng đang xem
+IT_TIN = 5  # từ từng này tin nhắn mà chưa có đơn thì đáng xem lại khâu tư vấn
+KQ = {'phi': lambda o, dg: o['chi'] > 0 and not o['don'], 'tin': lambda o, dg: o['tin_nhan'] >= IT_TIN and not o['don'], 'yeu': lambda o, dg: dg == 'yeu' and o['don'],
+      'dat': lambda o, dg: dg == 'dat', 'tot': lambda o, dg: dg == 'tot'}
+NHIEU = ('ma', 'tk', 'page', 'nguoi', 'uu')  # chọn được nhiều giá trị, cách nhau bằng dấu |
+KHOA_PAGE_TAY = 'ms_ten_page'
 KHOA_SAO, SAO = 'ms_phan_tich_sao', ('camp', 'ma', 'page', 'tk')  # dòng gắn sao, chung cho cả đội như trên Sheet
 KHOA_CD, NGUONG = 'ms_phan_tich_nguong', dict(tot=6, toi_thieu=4, chi=150_000)
 SO = ('chi', 'hien_thi', 'click', 'tin_nhan', 'don_fb', 'dt_fb', 'don', 'dt', 'mon')
@@ -36,6 +46,29 @@ def nguong(db):
 def sao(db):
     r = db.execute('SELECT value FROM settings WHERE key=?', (KHOA_SAO,)).fetchone()
     return {c: [] for c in SAO} | (json.loads(r[0]) if r else {})
+
+
+def _ten_pos(db):
+    """Đoán tên Page từ đơn POS: đơn trên Sheet ghi 'Page 1' và đơn POS cùng số điện thoại ghi tên Page thật.
+    Chỉ nhận khi có từ 5 đơn khớp, chiếm từ 80%, và một tên không trùng cho hai số."""
+    dem = defaultdict(lambda: defaultdict(int))
+    for r in db.execute("""SELECT d.page,p.page ten,COUNT(DISTINCT p.order_id) n FROM don_pos p JOIN orders o ON o.id=p.order_id JOIN customers c ON c.id=o.customer_id
+                           JOIN ds_dong d ON d.sdt=c.phone WHERE p.page<>'' AND d.sdt<>'' AND d.page LIKE 'Page %' GROUP BY 1,2"""):
+        dem[r['page']][r['ten']] += r['n']
+    ra = {}
+    for p, c in dem.items():
+        ten = max(c, key=c.get)
+        if c[ten] >= 5 and c[ten] >= .8 * sum(c.values()):
+            ra[p] = ten
+    return {p: t for p, t in ra.items() if list(ra.values()).count(t) == 1}
+
+
+def ten_goi(db):
+    """Chữ đi kèm để đỡ phải nhớ số: tên Page (gõ tay, rồi tới Sheet, rồi tới POS) và 4 số cuối ID tài khoản."""
+    r = {k: json.loads(v) for k, v in db.execute('SELECT key,value FROM settings WHERE key IN (?,?)', (KHOA_TEN_PAGE, KHOA_PAGE_TAY))}
+    page = _ten_pos(db) | r.get(KHOA_TEN_PAGE, {}) | r.get(KHOA_PAGE_TAY, {})
+    tk = {t: re.sub(r'\D', '', i)[-4:] for t, i, _ in db.execute("SELECT tk,tk_id,MAX(ngay) FROM ads_ngay WHERE mess=1 AND tk_id<>'' GROUP BY tk")}
+    return dict(page={k: v for k, v in page.items() if v}, tk={k: v for k, v in tk.items() if v})
 
 
 def danh_gia(o, n):
@@ -65,10 +98,11 @@ def _trang_thai_camp(db):
     Trạng thái lấy ở dòng mới nhất của từng nhóm: camp hôm nay chưa tiêu đồng nào vẫn là đang bật.
     Ngân sách lấy ở tab "Ngân sách Ads"; tab đó chỉ ghi camp đang bật nên có mặt cũng là đang bật."""
     ra = {}
-    moi = lambda: dict(bat=False, tuoi=0, ngan_sach=None, nhom={}, loai=set(), ten=set())  # noqa: E731
+    moi = lambda: dict(bat=False, tuoi=0, ngan_sach=None, nhom={}, loai=set(), ten=set(), uu='')  # noqa: E731
     for r in db.execute('SELECT camp,tk,COUNT(DISTINCT CASE WHEN chi>0 THEN ngay END) tuoi FROM ads_ngay WHERE mess=1 GROUP BY camp,tk'):
         ra[(r['camp'], r['tk'])] = moi() | dict(tuoi=r['tuoi'])
-    for r in db.execute('SELECT camp,tk,ma,page,nhom_qc,trang_thai,MAX(ngay) FROM ads_ngay WHERE mess=1 GROUP BY camp,tk,nhom_qc,nhom_id'):
+    for r in db.execute('SELECT camp,tk,ma,page,nhom_qc,trang_thai,toi_uu,MAX(ngay) FROM ads_ngay WHERE mess=1 GROUP BY camp,tk,nhom_qc,nhom_id'):
+        ra[(r['camp'], r['tk'])]['uu'] = r['toi_uu'] or ra[(r['camp'], r['tk'])]['uu']
         if r['trang_thai'] == 'Đang chạy':
             t = ra[(r['camp'], r['tk'])]
             t['bat'] = True
@@ -117,11 +151,13 @@ def bo_tim(chu):
 
 
 def _loc(q):
-    loc = {k: chuoi(q.get(k), 1000) for k in ('ma', 'tk', 'page', 'tt', 'tuoi', 'tim')}  # ma, tk, page: nhiều giá trị cách nhau bằng dấu |
+    loc = {k: chuoi(q.get(k), 1000) for k in (*NHIEU, 'tt', 'tuoi', 'loai', 'kq', 'chi', 'tim')}
     if loc['tt'] not in ('', 'bat', 'tat'):
         raise Loi('Trạng thái camp không đúng')
     if loc['tuoi'] and loc['tuoi'] not in TUOI:
         raise Loi('Số ngày chạy không đúng')
+    if (loc['loai'] and loc['loai'] not in LOAI_CAMP) or (loc['kq'] and loc['kq'] not in KQ) or (loc['chi'] and loc['chi'] not in MUC_CHI):
+        raise Loi('Điều kiện lọc không đúng')
     return loc
 
 
@@ -187,25 +223,48 @@ def _luy_so(t):
 def tinh(db, tu, den, loc, cap='camp'):
     if cap not in CAP:
         raise Loi('Cấp xem không đúng')
-    n, ds_sao = nguong(db), sao(db)
+    n, ds_sao, goi = nguong(db), sao(db), ten_goi(db)
+    loc = dict.fromkeys((*NHIEU, 'tt', 'tuoi', 'loai', 'kq', 'chi', 'tim'), '') | loc
     cuoi = db.execute('SELECT MAX(ngay) FROM ads_ngay WHERE mess=1').fetchone()[0] or ''
     tt = _trang_thai_camp(db)
 
+    chon = {k: set(loc[k].split('|')) - {''} for k in NHIEU}
+    nguoi = lru_cache(None)(lambda camp: _nguoi(camp) or 'Chưa rõ')
+    uu = lambda k: tt[k]['uu'] or 'Chưa rõ' if k in tt else 'Chưa rõ'  # noqa: E731
+
+    @lru_cache(None)
     def hop_camp(k):
         t = tt.get(k)
+        if (chon['nguoi'] and nguoi(k[0]) not in chon['nguoi']) or (chon['uu'] and uu(k) not in chon['uu']) or (loc['loai'] and ads.loai_camp(k[0]) != loc['loai']):
+            return False
         if loc['tt'] and (not t or t['bat'] != (loc['tt'] == 'bat')):
             return False
         return not loc['tuoi'] or bool(t and TUOI[loc['tuoi']][0] <= t['tuoi'] <= TUOI[loc['tuoi']][1])
 
-    chon = {k: set(loc[k].split('|')) - {''} for k in ('ma', 'tk', 'page')}
     tim = bo_tim(loc.get('tim'))
 
     def dk(r):
-        return all(not chon[k] or (r[k] or 'Chưa rõ') in chon[k] for k in chon) and (
-            not tim or tim((r['camp'] or '', r['nhom_qc'] or '', r['ma'] or '', r['page'] or '', r['tk'] or '')))
+        return all(not chon[k] or (r[k] or 'Chưa rõ') in chon[k] for k in ('ma', 'tk', 'page')) and (
+            not tim or tim((r['camp'] or '', r['nhom_qc'] or '', r['ma'] or '', ' '.join((r['page'] or '', goi['page'].get(r['page'], ''))), r['tk'] or '', goi['tk'].get(r['tk'], ''))))
 
-    theo_camp = bool(loc['tk'] or loc['tt'] or loc['tuoi'])  # đơn không gắn camp thì không biết thuộc camp nào
-    co = dict(ma=set(), tk=set(), page=set())
+    theo_camp = any(loc[x] for x in ('tk', 'tt', 'tuoi', 'loai', 'nguoi', 'uu', 'kq', 'chi'))  # đơn không gắn camp thì không biết thuộc camp nào
+    if loc['kq'] or loc['chi']:  # lọc theo kết quả của cả camp trong khoảng đang xem, tính sau các điều kiện khác
+        gom, hop0 = defaultdict(lambda: dict(chi=0, tin_nhan=0, don=0, dt=0)), hop_camp
+        for r in db.execute('SELECT camp,tk,nhom_qc,ma,page,SUM(chi) chi,SUM(tin_nhan) tin_nhan FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,nhom_qc,ma,page', (tu, den)):
+            if dk(r) and hop0((r['camp'], r['tk'])):
+                o = gom[(r['camp'], r['tk'])]
+                o['chi'] += r['chi'] or 0
+                o['tin_nhan'] += r['tin_nhan'] or 0
+        for r in db.execute("SELECT camp,tk,nhom_qc,ma,page,COUNT(*) don,SUM(doanh_thu) dt FROM ds_dong WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,nhom_qc,ma,page", (tu, den)):
+            if dk(r) and hop0((r['camp'], r['tk'])):
+                o = gom[(r['camp'], r['tk'])]
+                o['don'] += r['don']
+                o['dt'] += r['dt']
+        tu_chi, toi_chi = MUC_CHI.get(loc['chi'], (0, 10**12))
+        dat = {k for k, o in gom.items() if tu_chi <= o['chi'] <= toi_chi and (not loc['kq'] or KQ[loc['kq']](o, danh_gia(o, n)))}
+        hop_camp = dat.__contains__
+
+    co = {k: set() for k in NHIEU}
     nhom = {c: defaultdict(lambda: dict.fromkeys(SO, 0)) for c in CAP}
     phu = defaultdict(lambda: dict(ma=defaultdict(int), page=defaultdict(int)))
     tong = dict.fromkeys(SO, 0)
@@ -224,8 +283,10 @@ def tinh(db, tu, den, loc, cap='camp'):
 
     for r in db.execute("""SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(chi) chi,SUM(hien_thi) hien_thi,SUM(click) click,SUM(tin_nhan) tin_nhan,SUM(don_fb) don_fb,SUM(dt_fb) dt_fb
                            FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page""", (tu, den)):
-        for x in co:
+        for x in ('ma', 'tk', 'page'):
             co[x].add(r[x] or 'Chưa rõ')
+        co['nguoi'].add(nguoi(r['camp']))
+        co['uu'].add(uu((r['camp'], r['tk'])))
         if dk(r) and hop_camp((r['camp'], r['tk'])):
             cong(r, {x: r[x] or 0 for x in SO[:6]})
 
@@ -293,7 +354,7 @@ def tinh(db, tu, den, loc, cap='camp'):
                 dt_tong=tong['dt'] + khac['dt'] + sai['dt'] + doi, don_tong=tong['don'] + khac['don'] + sai['don'],
                 khac=None if theo_camp else khac, sai_id=sai, camp_la=la, doi=doi, khach_cu=cu, ngan_sach=ns, top=top, yeu=yeu,
                 lang_phi=dict(chi=tien_phi, camp=len(phi), pt=_chia(tien_phi, tong['chi']), thieu_id=tu < ads.NGAY_CO_ID,
-                              ds=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'chi', 'tin_nhan', 'bat', 'tuoi')} for d in phi[:5]]), luy=luy, ds=ds, nguong=n,
+                              ds=[{x: d[x] for x in ('ten', 'tk', 'ma', 'page', 'chi', 'tin_nhan', 'bat', 'tuoi')} for d in phi[:5]]), luy=luy, ds=ds, nguong=n, ten_goi=goi,
                 chon={k: sorted(v | chon[k]) for k, v in co.items()})
 
 
@@ -325,6 +386,22 @@ def dat_nguong(x):
     x.db.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (KHOA_CD, json.dumps(n)))
     nhat_ky(x.db, x.user['id'], 'Sửa ngưỡng Phân tích Ads', f"ROAS tốt {n['tot']}, tối thiểu {n['toi_thieu']}, chi từ {core.tien(n['chi'])}")
     return {'nguong': n}
+
+
+@route('POST', '/api/ads/phan_tich/ten_page', quyen='ms_camp')
+def dat_ten_page(x):
+    """Đặt tên cho các Page. Để trống thì quay lại tên CRM tự lấy từ Sheet, POS."""
+    ten = x.body.get('ten')
+    if not isinstance(ten, dict) or len(ten) > 100 or any(not re.fullmatch(r'Page \d{1,3}', k) for k in ten):
+        raise Loi('Không rõ Page cần đặt tên')
+    r = x.db.execute('SELECT value FROM settings WHERE key=?', (KHOA_PAGE_TAY,)).fetchone()
+    moi = (json.loads(r[0]) if r else {}) | {k: chuoi(v, 80) for k, v in ten.items()}
+    x.db.execute('DELETE FROM settings WHERE key=?', (KHOA_PAGE_TAY,))
+    goc = ten_goi(x.db)['page']
+    moi = {k: v for k, v in moi.items() if v and v != goc.get(k)}
+    x.db.execute('INSERT INTO settings(key,value) VALUES(?,?)', (KHOA_PAGE_TAY, json.dumps(moi, ensure_ascii=False)))
+    nhat_ky(x.db, x.user['id'], 'Đặt tên Page', ', '.join(f'{k}: {v}' for k, v in moi.items()) or 'Dùng tên tự lấy')
+    return {'ten_goi': ten_goi(x.db)}
 
 
 @route('POST', '/api/ads/phan_tich/sao', quyen='ms_ads')

@@ -247,9 +247,10 @@ img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64
 
 /* ---------- Thanh lọc ngày: cùng một chỗ ở mọi màn ---------- */
 .thanh-ky { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin-bottom: 14px; } .thanh-ky .icon { width: 15px; height: 15px; vertical-align: -3px; margin-left: 3px; }
+.ky-gon { display: none; } .ky-gon .icon { margin: 0 !important; color: var(--chu-mo); } .ky-gon .icon:last-child { margin-left: auto !important; } .ky-gon span { font-weight: 400; color: var(--chu-mo); }
 @media (max-width: 860px) {
   /* Hàng nút vuốt ngang riêng; ngày và ô lọc xuống hàng dưới để không bị khuất */
-  .thanh-ky { gap: 8px 10px; } .thanh-ky > .tab:first-child { flex: 1 0 100%; min-width: 0; }
+  .thanh-ky { gap: 8px; } .thanh-ky > .tab:has(> [data-ky]), .thanh-ky > .ky-chu { display: none; } .thanh-ky > .ky-gon { display: inline-flex; flex: 1 1 190px; min-width: 0; padding: 0 12px; } .thanh-ky > select { flex: 1 1 130px; min-width: 0; margin-left: 0 !important; }
 }
 
 /* Logo dự án ở menu đổi dự án */

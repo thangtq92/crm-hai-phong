@@ -75,6 +75,22 @@ ra['tim'] = dict(ma=tm('bd522'), dau=tm('BD5'), page2=tm('page 2'), page=tm('Pag
 p.ads.NGAY_CO_ID = ng(-5)
 ra['luy'] = t()['luy']; ra['luy_loc'] = t(tim='bd533')['luy'][-1]; ra['luy_tat'] = t(tt='tat')['luy'][-1]
 p.ads.NGAY_CO_ID = '2099-01-01'; ra['luy_thieu'] = t()['luy'][-1]
+p.ads.NGAY_CO_ID = '2026-12-09'
+# Tên Page, 4 số cuối ID tài khoản
+h = na.hang
+ra['ten_page'] = [h.ten_page(x) for x in ('Page 1 - Đồ Lụa', 'page 2: Lụa  Xinh', 'Page 3', 'Page 4 - ', 'Zalo', '', 'Page 5 (Lụa Mẹ)', 'Page 12 - 26.12')]
+na.luu_ten_page(db, dict(ten_page=na._ten_page([dict(page='Page 1 - Đồ Lụa')] * 3 + [dict(page='Page 1 - Gõ nhầm'), dict(page='Page 2')])))
+db.execute("UPDATE ads_ngay SET tk_id='act_9000001234' WHERE tk='TK 2'"); db.commit()
+ra['goi'] = [t()['ten_goi'], t(tim='đồ lụa')['tong']['chi'], t(tim='1234')['tong']['chi']]
+dat = lambda ten: p.dat_ten_page(X(body=dict(ten=ten)))['ten_goi']['page']
+ra['tay'] = [dat({'Page 1': 'Tên Tay', 'Page 2': 'Hai'}), dat({'Page 1': '', 'Page 2': 'Hai'}), dat({'Page 1': 'Đồ Lụa', 'Page 2': ''}), json.loads(db.execute("SELECT value FROM settings WHERE key='ms_ten_page'").fetchone()[0])]
+ra['loi'].append(loi(lambda: dat({'x': 'y'}))); ra['loi'].append(loi(lambda: p.phan_tich(X(dict(kq='x'))))); ra['loi'].append(loi(lambda: p.phan_tich(X(dict(chi='x'))))); ra['loi'].append(loi(lambda: p.phan_tich(X(dict(loai='x')))))
+# Bộ lọc thêm
+db.execute("UPDATE ads_ngay SET toi_uu='Tin nhắn mua hàng' WHERE tk='TK 2'")
+db.execute("INSERT INTO ads_ngay(ngay,tk,camp,nhom_qc,ma,page,trang_thai,chi,tin_nhan) VALUES(?,'TK 2','9-MSmile-BD522-Hải-Mess-26.12.26-ABO-Page1','n1','BD522','Page 1','Đang chạy',160000,7)", (NAY,)); db.commit()
+so_ = lambda **l: (lambda r: [r['tong']['chi'], r['tong']['don'], r['khac'], sorted(x['ten'][:1] for x in r['ds'])])(t(**l))
+ra['them'] = dict(tat_ca=so_(), phi=so_(kq='phi'), tin=so_(kq='tin'), tot=so_(kq='tot'), dat=so_(kq='dat'), nen_tat=so_(tt='bat', kq='phi', chi='150'), duoi=so_(chi='d150'), abo=so_(loai='ABO'), cbo=so_(loai='CBO'), hai=so_(nguoi='Hải'), uu=so_(uu='Tin nhắn mua hàng'), moi=so_(tuoi='1-3'), ma=so_(kq='phi', ma='BD533'), chon=[t()['chon'][x] for x in ('nguoi', 'uu')])
+db.execute("DELETE FROM ads_ngay WHERE camp LIKE '9-%'"); db.commit()
 # Tab ngân sách chỉ còn dòng tiêu đề
 na.ghi(db, 'ns', na.dich('ns', ns_[:1])); ra['khong_ns'] = t()['ngan_sach']
 print(json.dumps(ra, ensure_ascii=False))
@@ -140,5 +156,14 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('lũy kế theo bộ lọc', k['luy_loc']['chi'] == k['luy_loc']['phi'] == 138382 and k['luy_tat']['chi'] == 138382 and k['luy_loc']['ty_le'] is None, (k['luy_loc'], k['luy_tat']))
         ok('khoảng cũ thiếu ID thì báo', k['luy_thieu']['thieu_id'] and not l['thieu_id'], k['luy_thieu'])
         ok('Sheet thiếu ngân sách: báo chưa có, không ra 0', k['khong_ns']['tong'] is None and k['khong_ns']['camp'] == 2, k['khong_ns'])
+        ok('tách tên Page', k['ten_page'] == [['Page 1', 'Đồ Lụa'], ['Page 2', 'Lụa Xinh'], None, None, None, None, ['Page 5', 'Lụa Mẹ'], None], k['ten_page'])
+        ok('tên Page lấy tên gặp nhiều, ID còn 4 số cuối, tìm được theo cả hai', k['goi'][0] == dict(page={'Page 1': 'Đồ Lụa'}, tk={'TK 2': '1234'}) and k['goi'][1] == 384958 and k['goi'][2] == 523340, k['goi'])
+        ok('tên gõ tay thắng, để trống thì về tên tự lấy, trùng thì không lưu', k['tay'] == [{'Page 1': 'Tên Tay', 'Page 2': 'Hai'}, {'Page 1': 'Đồ Lụa', 'Page 2': 'Hai'}, {'Page 1': 'Đồ Lụa'}, {}], k['tay'])
+        th = k['them']
+        ok('lọc kết quả: không ra đơn, có tin mà chưa có đơn', th['phi'][:2] == [138382 + 160000, 0] and th['phi'][3] == ['3', '9'] and th['tin'][3] == ['3', '9'] and th['phi'][2] is None, th)
+        ok('lọc kết quả theo ngưỡng của đội', (th['tot'][3], th['dat'][3]) == (['1'], ['2']), th)
+        ok('nên tắt: đang bật, chi đủ, chưa có đơn', th['nen_tat'][3] == ['9'] and th['duoi'][3] == ['1', '3'], th)
+        ok('lọc loại camp, người chạy, mục tiêu, camp mới', th['abo'][3] == ['2', '9'] and th['cbo'][3] == ['1', '3', 'c'] and th['hai'][0] == 160000 and th['uu'][3] == ['2', '3'] and th['moi'][3] == ['1', '3', '9'], th)
+        ok('lọc kết quả đi cùng lọc mã', th['ma'][3] == ['3'] and th['chon'] == [['Chưa rõ', 'Hải'], ['Chưa rõ', 'Tin nhắn mua hàng']], th)
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))

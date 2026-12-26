@@ -157,7 +157,7 @@ let _soMuc = Date.now(), _muc = 0, _lop = false, _urlLop = '', _tuLui = null, _n
 const danhMuc = () => { if (history.state?.i == null) _suaLS({ ...history.state, i: ++_soMuc }, ''); _muc = history.state.i; };
 const lopHop = () => {
   if (_roi || _tuLui) return;
-  const mo = !!$('dialog[open]');
+  const mo = !!$('dialog[open]') || !!App.dangLon?.();
   if (mo && !history.state?.hop && (dienThoai() || camUng())) { _dayLS({ i: _muc, hop: 1 }, ''); _lop = true; _urlLop = location.href; }
   else if (!mo && history.state?.hop) {
     const t = _tuLui = {}; history.back();
@@ -181,7 +181,7 @@ addEventListener('popstate', () => {
   if (!tuLop || history.state?.i == null) return;
   /* Hộp có đổi đường dẫn lúc đang mở thì chỗ vừa về lấy đường dẫn mới, không vẽ lại màn */
   if (location.href !== _urlLop) { _nuotHash = location.hash !== new URL(_urlLop).hash; _suaLS(history.state, '', _urlLop); }
-  if (!t) { const d = $$('dialog[open]').at(-1); if (d) d.thuDong ? d.thuDong() : d.close(); }
+  if (!t) { const d = $$('dialog[open]').at(-1); if (d && !d.contains($('.dang-phong'))) d.thuDong ? d.thuDong() : d.close(); else App.thuNho?.(); }
   lopHop();
   if (t?.sau) diHash(t.sau);
 });
@@ -532,9 +532,11 @@ document.addEventListener('change', e => {
 /* Thanh lọc ngày, một kiểu ở mọi màn, luôn nằm ngay dưới tiêu đề: Hôm nay | Hôm qua | 7 ngày | Tháng này | Tháng trước | Khác.
    Vẽ: ${thanhKy(k, tu, den, { them: html`ô lọc khác` })}. Gắn một lần: ganKy(el, ({ ky, tu, den }) => ...) */
 const KY_CHINH = 5;
+/* Điện thoại, và thanh lọc hẹp: cả dãy ngày gọn thành một nút "Tháng này 01/12 – 26/12", bấm mở danh sách */
+const kyGon = (k, tu, den) => { const t = ky.DS.find(x => x[0] === k), n = s => s.slice(0, 4) === homNay().slice(0, 4) ? fmt.ngayNgan(s) : fmt.ngay(s); return html`${icon('lich')}${t ? html`${k === 'chon' ? '' : html`<b>${t[1]}</b>`}<span class="so">${tu === den ? n(tu) : `${n(tu)} – ${n(den)}`}</span>` : html`<b>Chọn ngày</b>`}${icon('xuong')}`; };
 const thanhKy = (k, tu, den, { them = '', chu = true } = {}) => {
   const khac = ky.DS.slice(KY_CHINH).find(x => x[0] === k);
-  return html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}"><div class="tab" role="group" aria-label="Khoảng ngày">${ky.DS.slice(0, KY_CHINH).map(([i, t]) => html`<button type="button" data-ky="${i}" aria-pressed="${String(i === k)}">${t}</button>`)}<button type="button" data-ky-khac aria-haspopup="menu" aria-pressed="${String(!!khac)}">${khac ? khac[1] : 'Khác'}${icon('xuong')}</button></div>
+  return html`<div class="thanh-ky" data-k="${k}" data-tu="${tu}" data-den="${den}"><div class="tab" role="group" aria-label="Khoảng ngày">${ky.DS.slice(0, KY_CHINH).map(([i, t]) => html`<button type="button" data-ky="${i}" aria-pressed="${String(i === k)}">${t}</button>`)}<button type="button" data-ky-khac aria-haspopup="menu" aria-pressed="${String(!!khac)}">${khac ? khac[1] : 'Khác'}${icon('xuong')}</button></div><button type="button" class="nut ky-gon" data-ky-gon aria-haspopup="menu" aria-label="Khoảng ngày">${kyGon(k, tu, den)}</button>
     ${chu ? html`<span class="so mo ky-chu">${ky.chu(tu, den)}</span>` : ''}${them}</div>`;
 };
 const hopKy = (tu, den, xong) => App.modal({
@@ -548,7 +550,9 @@ const ganKy = (el, doi) => {
     hopKy(h.dataset.tu, h.dataset.den, (tu, den) => doi({ ky: 'chon', tu, den }));
   };
   on(el, 'click', '.thanh-ky [data-ky]', b => chon1(b.dataset.ky, b.closest('.thanh-ky')));
-  on(el, 'click', '.thanh-ky [data-ky-khac]', b => { const h = b.closest('.thanh-ky'); App.menu(b, ky.DS.slice(KY_CHINH).map(([i, t]) => ({ ten: t, icon: i === h.dataset.k ? 'xong' : i === 'chon' ? 'lich' : 'phai', lam: () => chon1(i, h) }))); });
+  const moKy = (b, ds) => { const h = b.closest('.thanh-ky'); App.menu(b, ds.map(([i, t]) => ({ ten: t, icon: i === h.dataset.k ? 'xong' : i === 'chon' ? 'lich' : 'phai', lam: () => chon1(i, h) }))); };
+  on(el, 'click', '.thanh-ky [data-ky-khac]', b => moKy(b, ky.DS.slice(KY_CHINH)));
+  on(el, 'click', '.thanh-ky [data-ky-gon]', b => moKy(b, ky.DS));
 };
 /* Màn tự cập nhật tại chỗ (không vẽ lại cả thanh): đánh dấu kỳ đang chọn */
 const datKy = (el, k, tu, den) => {
@@ -559,6 +563,7 @@ const datKy = (el, k, tu, den) => {
   $$('[data-ky]', h).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ky === k)));
   n.setAttribute('aria-pressed', String(!!khac)); ve(n, html`${khac ? khac[1] : 'Khác'}${icon('xuong')}`);
   if (c) c.textContent = ky.chu(tu, den);
+  const g = $('[data-ky-gon]', h); if (g) ve(g, kyGon(k, tu, den));
 };
 /* Phân trang: đặt đầu .bang, hoặc trong thanh công cụ ở ô [data-cho-pt]. Tự gắn sự kiện: on(el,'click','[data-trang]',...) và on(el,'change','[name=moi]',...). Một trang và ít dòng thì chỉ hiện số dòng */
 const phanTrang = ({ tong, trang, moi, coTrang = CO_DONG }) => {

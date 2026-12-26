@@ -41,6 +41,7 @@ KET_THUC = ('giao thanh cong', 'ky nhan chuyen hoan', 'huy')  # nguồn cũ hơn
 # Đơn đã nạp từ tệp của hãng (tu_hang=1): bảng tổng, Google Sheet chỉ được đưa đơn tiến lên, không ghi lại trạng thái cũ
 BAC = {'doi lay hang': 1, 'da lay hang': 2, 'dang van chuyen': 3, 'dang giao hang': 3, 'kien van de': 4, 'dang ky chuyen hoan': 5, 'dang chuyen hoan': 6, **dict.fromkeys(KET_THUC, 7)}
 COT_TT = ('tt_goc', 'tt', 'thuc_thu', 'cod_sau', 'mot_phan', 'tinh_hoan')
+KHOA_TEN_PAGE = 'ms_ten_page_sheet'
 O_ID = {'tk_id', 'nhom_id', 'qc_id', 'ma_vd'}
 O_TRONG = {'nhom_qc', 'camp', 'camp_uoc', 'qc_id'}  # '-' trong Sheet nghĩa là trống
 core.LON |= {'/api/nap_ads', '/api/nap_vd/xem', '/api/nap_vd/luu'}
@@ -153,7 +154,7 @@ def _dich_ads(dong):
     km = [r for r in ra if not r['ma']]
     if km:
         cb.append(f"{len(km)} dòng không có mã hàng, đã chi {tien(sum(r['chi'] for r in km))}. Camp: {_liet_ke(dict.fromkeys(r['camp'] for r in km), 3)}")
-    return dict(ra=ra, co=co, bo=thieu_ngay, cb=cb)
+    return dict(ra=ra, co=co, bo=thieu_ngay, cb=cb, ten_page=_ten_page(ds))
 
 
 def _dich_ds(dong):
@@ -182,7 +183,7 @@ def _dich_ds(dong):
                    ('đơn chưa ghi xác nhận nên không tính là đã chốt', sum(not r['xac_nhan'] for r in ra))):
         if n:
             cb.append(f'{n} {chu}')
-    return dict(ra=ra, co=co, bo=trong + thieu_ngay, cb=cb)
+    return dict(ra=ra, co=co, bo=trong + thieu_ngay, cb=cb, ten_page=_ten_page(ds))
 
 
 def _camp_la(db, tu, den):
@@ -271,6 +272,24 @@ def _dich_ns(dong):
 DICH = {'ads': _dich_ads, 'ds': _dich_ds, 'vd': _dich_vd, 'ns': _dich_ns}
 
 
+def _ten_page(ds):
+    """{số Page: tên} đọc từ chữ gốc của cột Page, lấy tên gặp nhiều nhất."""
+    dem = defaultdict(Counter)
+    for s, n in Counter(r.get('page', '') for r in ds).items():
+        if t := hang.ten_page(s):
+            dem[t[0]][t[1]] += n
+    return {p: c.most_common(1)[0][0] for p, c in dem.items()}
+
+
+def luu_ten_page(db, p):
+    """Cột page trong CRM chỉ giữ 'Page 1' để gộp số cho khớp; tên đi kèm trên Sheet để riêng ở đây, màn Phân tích Ads hiện ra."""
+    if ten := p.get('ten_page'):
+        cu = db.execute('SELECT value FROM settings WHERE key=?', (KHOA_TEN_PAGE,)).fetchone()
+        cu = json.loads(cu[0]) if cu else {}
+        if cu | ten != cu:
+            db.execute('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (KHOA_TEN_PAGE, json.dumps(cu | ten, ensure_ascii=False)))
+
+
 def dich(loai, dong):
     """{ra: các dòng, co: các ngày có trong tệp, bo: số dòng bỏ, cb: lời nhắc}."""
     p = DICH[loai](dong)
@@ -343,6 +362,7 @@ def xem_truoc(db, loai, p):
 def ghi(db, loai, p, uid=None, tep=''):
     """Quảng cáo, doanh số: thay trọn những ngày có dòng khác. Vận đơn: theo mã vận đơn, không đụng các cột cuu_* (kết quả gọi cứu đơn)."""
     dem, doi = so_sanh(db, loai, p)
+    luu_ten_page(db, p)
     cb = list(p['cb'])
     if loai == 'vd':
         k = list(p['ra'][0])
