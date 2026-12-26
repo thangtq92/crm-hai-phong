@@ -37,6 +37,9 @@ NHOM = [
         ('cd_gia', 'Giá và chính sách', ''), ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'),
         ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
 ]
+CO_CHAT = 'chat' in D['ket_noi']  # dự án có nối hội thoại Pancake
+if CO_CHAT:
+    NHOM[0][1].insert(1, ('tin-nhan', 'Tin nhắn khách', 'Hội thoại Pancake của mình và khách chưa ai phụ trách'))
 CO_ADS_RIENG = 'api_ads' in D['api']  # dự án đã có nhóm Quảng cáo riêng (Msmile): không dùng màn quảng cáo chung
 if CO_ADS_RIENG:
     NHOM = [(n, [q for q in ds if q[0] not in ('mkt-quang-cao', 'mkt_tien')]) for n, ds in NHOM]
@@ -55,7 +58,7 @@ CAN = {'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cha
        **{k: ['ghi'] for k in ('khach_nhap', 'khach_xoa', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham',
                                'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')}}
 
-_MAN = ['viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']
+_MAN = [*(['tin-nhan'] if CO_CHAT else []), 'viec', 'khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'cham-diem']
 SALE = [*_MAN, 'dashboard', 'bc_tong_quan', 'bc_doanh_so', 'bc_hoi_thoai', 'ghi', 'nhan_khach', 'khach_nhap', 'don_tao']
 MKT = [k for k in ('mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu') if k in TEN]
 _MKT_GD = [*MKT, *(k for k in ('mkt_tien',) if k in TEN)]
@@ -129,6 +132,12 @@ def tao_san(db):
             q = json.loads(q)
             if 'dashboard' not in q and 'dashboard' not in _vt.get(k, {}).get('bot', []):
                 db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps(['dashboard', *q]), k))
+    # Một lần duy nhất: mở Tin nhắn khách cho các vai trò đang được lên đơn
+    if CO_CHAT and db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_tin_nhan_chung','1')").rowcount:
+        for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id<>'quanly'").fetchall():
+            q = json.loads(q)
+            if 'don_tao' in q and 'tin-nhan' not in q and 'tin-nhan' not in _vt.get(k, {}).get('bot', []):
+                db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps(['tin-nhan', *q]), k))
     # Một lần duy nhất: mở Bản đồ giao hàng cho Giám đốc, Trưởng nhóm. Vai trò khác dù đang xem cả đội cũng không tự có, quản lý bật ở Phân quyền
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_ban_do_chung','1')").rowcount:
         for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id IN('giam_doc','truong_nhom')").fetchall():

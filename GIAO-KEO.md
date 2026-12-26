@@ -95,6 +95,14 @@ Dự án khai `"ket_noi": {"pancake": {"shop": "<ID POS Shop>"}}` thì mới có
 - `crm/don_pos.py`: thông tin POS Cake ở màn Đơn hàng, tách ghi chú do form ghi, lượt khách để lại số (hủy khi chưa lên hàng) đứng riêng và không tính vào tỷ lệ hủy của báo cáo Nguồn bán.
 
 
+## 6b. Tin nhắn khách (hội thoại Pancake)
+Dự án khai thêm `"chat": {}` trong `ket_noi` (đi cùng `pancake`) thì có màn `tin-nhan`, quyền `tin-nhan`, API `/api/chat*`. Mặc định tắt tới khi quản lý dán khóa và bật ở nút Cài đặt của màn.
+- `nguon/pk_chat.py` kéo hội thoại 30 giây một lượt, chỉ đọc; chấm khách bằng luật, sinh lời báo ở `tao_bao`. `nguon/ai_chat.py` gọi Claude, có trần lượt và tiền mỗi ngày. `api_chat.py` là API, `web/js/chat.js` là màn.
+- Khóa Page `chat:<id>`, khóa Claude `claude` ở `bi-mat.json`. Pancake đặt khóa trên đường dẫn: không ghi địa chỉ đã gọi ra lỗi hay nhật ký. Khóa tài khoản chỉ dùng một lần, không lưu.
+- Trước khi gửi AI phải qua `che()`: bỏ tên, số, email, dòng địa chỉ. AI chỉ đề xuất; mã, màu, size đối chiếu lại danh mục. Người bán bấm mới thành đơn.
+- Lên đơn kèm `chat_id` thì `nguon.noi_chat` nối đơn với hội thoại, `pk_day.than` gửi kèm `conversation_id, page_id, ad_id, post_id` sang POS Cake.
+- Tin giữ 60 ngày. Biến `PANCAKE_CHAT_GOC`, `CLAUDE_GOC` chỉ nhận `http://127.0.0.1`, dùng để thử.
+
 ## 7. Cách làm việc của các luồng
 - Chỉ sửa tệp được giao. Cần đổi tệp của luồng khác thì ghi vào báo cáo cuối, trừ sửa nhỏ một dòng bằng Edit (đọc lại ngay trước khi sửa vì tệp có thể vừa đổi).
 - Thử trên thư mục tạm riêng, cổng riêng, dữ liệu mẫu tự sinh. **Không** đụng `crm-an-cung`, `crm-msmile`, `crm-ban-thu`, cổng 8686, 8690, 8787. **Không** ghi vào `du-lieu/` (chép ra thư mục tạm rồi thử). Không in tên, số điện thoại khách ra màn hình.

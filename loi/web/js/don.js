@@ -698,7 +698,8 @@
     return kq;
   };
 
-  App.taoDon = async (khach, xong = lamMoi, task_id) => {
+  /* dien = {sdt, ten, xung_ho, dia_chi, dong, chat_id}: điền sẵn từ hội thoại (chat.js), người bán xem lại rồi mới lên đơn */
+  App.taoDon = async (khach, xong = lamMoi, task_id, dien) => {
     if (dangMo) return;
     if (App.meta.don_ngoai && !App.dayBat()) return App.toast(`Lên đơn ở ${App.meta.don_ngoai.ten}, CRM tự lấy về sau ít phút`);
     dangMo = true;
@@ -707,7 +708,7 @@
       const [x, len] = await Promise.all([khach ? layChoDon(khach.id) : App.taiMeta().then(() => null), api.get('/api/don/len', { chay: 1 })]);
       if (x?.chan_ban?.length) {
         App.modal({ tieuDe: 'Chưa lên đơn được', rong: 'nho', than: html`<div class="nhac do">${icon('canh')}<div>${x.chan_ban.map(l => html`<p>${l}</p>`)}</div></div>` });
-      } else formDon(x, len, xong, task_id);
+      } else formDon(x, len, xong, task_id, null, dien);
       return true;
     } catch (e) { App.toast(e.message, 'loi'); }
     finally { dangMo = false; }
@@ -720,7 +721,7 @@
   };
 
   /* sd = đơn đang sửa (trả lời của /api/don/sua_xem, kèm d là dòng ở danh sách), trống là lên đơn mới */
-  function formDon(x, len, xong, task_id, sd) {
+  function formDon(x, len, xong, task_id, sd, dien) {
     const maCu = new Set(sd?.dong.map(g => g.ma)), sangPos = App.dayBat() && (!sd || App.donPos(sd.d));
     const DV = App.meta.du_an.don_vi, BT = App.meta.du_an.bien_the, MUC = App.meta.checklist, duyetGiam = App.co('don_giam'), suaGia = App.co('cd_gia');
     const coDinh = !!x, MOT_LAN = dienThoai() ? 9 : 12, thuTu = new Map(len.chay.map((m, i) => [m, i]));
@@ -1325,7 +1326,7 @@
           if (sd) return guiSua();
           const { tam, con, ten, ...d } = tinh(), k = f('consent_channel').value;
           d.dong = d.dong.map(({ cb, j, ...g }) => g);
-          const du = { ...d, combo: [...cbs].map(([id, so_luong]) => ({ id, so_luong })), hang: hang?.id || '', dich_vu: goi?.ten || '', qua: quaBt, ma_gui: maGui, task_id, them_don: f('them_don')?.checked, checklist: MUC.map(() => oDoc.checked) };
+          const du = { ...d, combo: [...cbs].map(([id, so_luong]) => ({ id, so_luong })), hang: hang?.id || '', dich_vu: goi?.ten || '', qua: quaBt, ma_gui: maGui, task_id, chat_id: dien?.chat_id, them_don: f('them_don')?.checked, checklist: MUC.map(() => oDoc.checked) };
           if (moi) du.khach_moi = { name: ten, phone: moi, xung_ho: f('xung_ho').value }; else du.customer_id = x.khach.id;
           if (k !== KHONG_HEN) Object.assign(du, { consent: 'Đồng ý', consent_channel: k, consent_time: f('consent_time').value.trim() });
           dangGui = true;
@@ -1339,7 +1340,22 @@
         $$('[data-combo] small', dlg).forEach((s, i) => { s.textContent = chuCombo(combo[i]); });
         veVC(); veHang();
         if (x) datKhach(x); else veDsKhach(len, '');
+        const napDien = async () => {
+          gio = dien.dong.filter(g => kho.has(g.ma)).map(g => ({ ma: g.ma, so_luong: g.so_luong, mau_sac: '', size: '', ...Object.fromEntries(BT.map(k => { const ds = kho.get(g.ma)[k]; return [k, ds.length === 1 ? ds[0] : ds.includes(g[k]) ? g[k] : '']; })) }));
+          if (gio.length) tab = 'le';
+          veHang(); dcDan = dien.dia_chi || '';
+          if (dien.sdt) {
+            const r = await api.get('/api/don/len', { q: dien.sdt }).catch(() => null), cu = r?.ds.find(c => c.phone === dien.sdt);
+            if (!dlg.open || x || themMoi) return;
+            if (cu) return void await chonK(cu.id);
+          }
+          oTimK.value = dien.sdt || ''; batMoi();
+          f('ten_moi').value = dien.ten || ''; f('address').value = dcDan;
+          if (dien.xung_ho && [...f('xung_ho').options].some(i => i.value === dien.xung_ho)) f('xung_ho').value = dien.xung_ho;
+          capNhatForm();
+        };
         if (sd) napSua();
+        else if (dien) napDien().catch(e => App.toast(e.message, 'loi'));
         else if (!camUng()) (x ? oTim || $('[data-combo]', dlg) || $('[data-them-ma]', dlg) : oTimK)?.focus({ preventScroll: true });
       },
       luu: async (_, dlg) => {

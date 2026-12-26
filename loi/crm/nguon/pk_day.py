@@ -19,7 +19,7 @@ from collections import Counter
 
 from .. import core, du_an, rules
 from ..core import Loi, bay_gio, bo_dau, chuoi, one, rows, sua
-from . import cau_hinh, ghi_cau_hinh, lay_khoa, pancake as pc
+from . import cau_hinh, ghi_cau_hinh, goc_chat, lay_khoa, pancake as pc
 
 MA_CH = 'pancake_day'  # {bat, kho, kho_ten, luc_bat, nguoi, dung}
 CK = 'Chuyển khoản'
@@ -273,7 +273,7 @@ def than(db, o):
     return {'shop_id': int(ch['shop']) if str(ch['shop']).isdigit() else ch['shop'], 'custom_id': r['custom'], 'status': 0, 'is_abandoned_order': False, 'merge_order': False, 'received_at_shop': False,
             'bill_full_name': c['name'], 'bill_phone_number': c['phone'], 'shipping_address': {'full_name': o['receiver'], 'phone_number': o['phone'], 'address': o['address']},
             'items': items(mon, _cong(mon) - _chia(o['subtotal'] - o['discount'], nhan)), 'activated_combo_products': [], 'shipping_fee': _chia(o['ship'], nhan), 'cod': _chia(0 if o['pay'] == CK else o['total'], nhan),
-            'transfer_money': _chia(o['total'] if da_thu else 0, nhan), 'note': o['note'] or '', **({'warehouse_id': day['kho']} if day.get('kho') else {}), **({'assigning_seller_id': nv} if nv else {})}
+            'transfer_money': _chia(o['total'] if da_thu else 0, nhan), 'note': o['note'] or '', **({'warehouse_id': day['kho']} if day.get('kho') else {}), **({'assigning_seller_id': nv} if nv else {}), **goc_chat(db, o['id'])}
 
 
 def _chup(db, o):

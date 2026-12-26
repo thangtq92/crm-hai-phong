@@ -343,6 +343,7 @@ def tao_don(x):
         hs.update(consent=b['consent'], consent_channel=chuoi(b.get('consent_channel'), 300), consent_time=chuoi(b.get('consent_time'), 300))
     sua(db, 'customers', c['id'], dict(updated=bay_gio(), **hs))
     rules.chot_don(db, c, x.user['id'], oid, eta, doc_int(b.get('task_id'), 'Mã việc') or None)
+    nguon.noi_chat(x, b.get('chat_id'), oid)
     nguon.xep_day(db, {'id': oid, 'nguon': ''}, x.user['id'], 'tao')
     return {'id': oid}
 

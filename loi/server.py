@@ -29,6 +29,8 @@ for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoa
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')
+if 'chat' in du_an.D['ket_noi']:
+    importlib.import_module('crm.api_chat')
 du_an.nap_api()
 
 PORT = int(os.environ.get('CRM_PORT') or 8686)
@@ -36,7 +38,7 @@ CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạ
 KHOA_THU = {'/api/setup', '/api/mau/xoa', '/api/nhan_vien/luu', '/api/password', '/api/vai_tro/luu', '/api/vai_tro/xoa'} if CONG_KHAI else set()
 GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
-KHONG_GHI = {'/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
+KHONG_GHI = {'/api/chat/da_xem', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON

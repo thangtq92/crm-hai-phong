@@ -28,9 +28,9 @@ MAC_DINH = {
     'moc_cskh': {'0': 'Hướng dẫn dùng sản phẩm', '7': 'Hỏi trải nghiệm tuần đầu', '15': 'Đồng hành sử dụng', '30': 'Đánh giá, hỏi lượng còn',
                  '45': 'Duy trì, hỏi mua bổ sung', '90': 'Chăm sóc khách trung thành'},
     'cai_dat': {}, 'tat_man': [], 'quyen': [], 'vai_tro': {}, 'api': [], 'js': [], 'css': [],
-    'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối
+    'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối. Thêm "chat": {} để có màn Tin nhắn khách
 }
-KET_NOI = {'pancake'}
+KET_NOI = {'pancake', 'chat'}  # chat: hội thoại Pancake (crm/nguon/pk_chat.py), đi kèm pancake
 
 
 def _chuoi(v, dai):
