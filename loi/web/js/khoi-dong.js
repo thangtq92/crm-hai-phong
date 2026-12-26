@@ -5,6 +5,9 @@ const NHOM_MAN = [['Hằng ngày', ['viec', 'tro-ly', 'lich']], ['Khách và đ�
 const TEN_DA = document.documentElement.dataset.ten || '';
 const HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/img/logo-trang.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div>`;
 let _luot = 0;
+/* Thanh Tìm khách, Thêm khách ở trên cùng chỉ hiện ở màn làm việc với khách. Màn báo cáo, quảng cáo, kho, cài đặt bỏ hẳn thanh này để nhường chỗ cho số.
+   Màn riêng của dự án cần thì khai thanhKhach: true */
+const MAN_KHACH = new Set(['viec', 'tro-ly', 'lich', 'khach', 'tien-trinh', 'don']);
 
 /* Các nhóm màn: màn riêng của dự án khai 'nhom' thì tự vào cuối nhóm đó, chưa có nhóm thì thêm trước nhóm cuối. Bỏ màn dự án tắt */
 const cacNhom = () => {
@@ -90,11 +93,11 @@ App.mo = async () => {
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten, nhomDong = new Set((nho.lay('nhom-dong') || '').split('|').filter(Boolean));
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = App.co('ghi');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
-      <a class="hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}"><img class="to" src="/img/logo-trang.png" alt=""><img class="nho" src="/img/bieu-tuong-trang.png" alt=""></a>
+      <a class="hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}"><img class="to" src="/img/logo-trang.png" alt=""><img class="nho" src="/img/bieu-tuong-trang.png" alt=""></a><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
       ${khac ? html`<button type="button" class="o-du-an" data-chuyen aria-haspopup="menu" title="${TEN_DA}. Bấm để chuyển dự án"><b>${TEN_DA}</b>${icon('xuong')}</button>` : html`<div class="o-du-an" title="${TEN_DA}"><b>${TEN_DA}</b></div>`}
       ${nhom.map(([ten, m]) => [ten, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(x => x[1].length).map(([ten, m]) => html`<div class="ben-nhom"><h3><button type="button" data-nhom="${ten}" aria-expanded="${String(!nhomDong.has(ten))}" title="Gập hoặc mở nhóm này">${ten}${icon('xuong')}</button></h3>${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${gon ? App.pages[i].ten : ''}">${icon(App.pages[i].icon)}<span>${tenMenu(i)}</span>${dem(i)}</a>`)}</div>`)}
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.name, '', App.me)}<span><b>${App.me.name}</b><small>${App.me.vai_tro}</small></span></button></div></nav>
-    <div class="phai"><header class="tren"><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
+    <div class="phai"><header class="tren">
       <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án"><img src="/img/logo-trang.png" alt=""><small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd"><img src="/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_DA}</b></small></div>`}<span></span></div>
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
       ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
@@ -161,6 +164,7 @@ App._ve = async giuCuon => {
   const mo = cacNhom().flatMap(n => n[1]), k = mo.includes(id) ? id : mo.length ? manDau(mo) : '', luot = ++_luot;
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('[data-them-man]')?.toggleAttribute('aria-current', !$('.duoi [data-nav][aria-current]')); /* màn không có ở thanh dưới thì sáng nút Thêm */
+  document.documentElement.classList.toggle('khong-khach', !!k && !(App.pages[k].thanhKhach ?? MAN_KHACH.has(k)));
   if (!k) return ve(el, html`<div class="trang">${trong('Tài khoản chưa được mở màn hình nào', 'Nhờ quản lý chọn quyền cho vai trò của bạn.')}</div>`);
   document.title = App.pages[k].ten + ' · CRM ' + TEN_DA; $('.ten-man span').textContent = App.pages[k].ten;
   await App.veMan(k, Object.fromEntries(new URLSearchParams(qs)), { conDung: () => luot === _luot, giuCuon });
@@ -168,7 +172,7 @@ App._ve = async giuCuon => {
 
 addEventListener('hashchange', () => { App.dongTim?.(); App._ve(); });
 addEventListener('click', e => { if (!e.target.closest('.tim, [data-mo-tim]')) { const k = $('#kq-tim'); if (k) k.hidden = true; } });
-addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { e.preventDefault(); $('#tim')?.focus(); } });
+addEventListener('keydown', e => { if (e.key === '/' && !e.target.closest('input,textarea,select,dialog')) { const o1 = [$('#tim'), ...$$('#trang input[type=search]')].find(x => x?.offsetParent); if (o1) { e.preventDefault(); o1.focus(); } } }); /* màn không có thanh trên thì phím / vào ô tìm của chính màn đó */
 addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.target.nextElementSibling.textContent = thuNgay(e.target.value); });
 /* Ô tiền tự thêm dấu chấm; chạm vùng tối thì đóng ngăn kéo */
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
