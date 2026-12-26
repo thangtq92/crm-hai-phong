@@ -31,3 +31,13 @@
 .sk-ba span { display: block; margin-top: 4px; font-weight: 600; }
 .sk-ba small { color: var(--chu-mo); font-size: var(--chu-nho); }
 @media (max-width: 860px) { .sk-ba { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Giám sát */
+.sk-mat { margin: 0 0 12px; padding: 11px 16px; font-weight: 600; color: #a3221a; background: #fdecea; border-radius: 12px; } .sk-mat[hidden] { display: none; }
+.sk-so { margin-bottom: 14px; } .sk-so .sk-ba { margin: 0; } .sk-cb, .sk-vao { margin-bottom: 14px; }
+.sk-nang { list-style: none; margin: 12px 0; padding: 0; } .sk-nang li + li { margin-top: 12px; } .sk-nang p { display: flex; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
+.sk-nang i { display: flex; gap: 2px; height: 12px; margin: 4px 0; overflow: hidden; border-radius: 99px; } .sk-nang small { color: var(--chu-mo); }
+.sk-xuat { display: grid; gap: 10px; margin-top: 12px; }
+.sk-ng > * { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; align-items: center; gap: 10px; padding: 7px 0; } .sk-ng > div { border-top: 1px solid var(--vien); } .sk-ng small { display: block; } .sk-ng-dau { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); }
+@media (max-width: 860px) { .sk-nut .tab { flex: 1; min-width: 0; } .sk-nut .tab button { flex: 1; padding-inline: 6px; white-space: nowrap; } .sk-nut [data-moi], .sk-ngay { display: none; } }
+@media print { .sk-cache, .sk-du, .sk-mat, .khoi:has([data-bang]) { display: none; } }

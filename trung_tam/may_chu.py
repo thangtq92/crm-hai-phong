@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao
+from . import anh, du_an, giam_sat, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -61,14 +61,24 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         self.phuc_vu('POST')
 
+    def do_HEAD(self):
+        """Chỉ cho nơi theo dõi bên ngoài hỏi còn sống không."""
+        self.phien_moi = []
+        self.close_connection = True
+        self.song() if self.path == '/healthz' else self.tra(405, b'', extra=[('Allow', 'GET, POST'), ('Connection', 'close')])
+
+    def song(self):
+        tot = giam_sat.khoe()
+        self.tra(200 if tot else 503, b'{"ok":true}' if tot else b'{"ok":false}')
+
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
-        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi = time.perf_counter(), 0, 0, None, False
+        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte = time.perf_counter(), 0, 0, None, False, 0
         try:
             self.xu_ly(method)
         finally:
             if self.ma_tra:
-                suc_khoe.do(method, self.sach, self.ma_tra, (self.xong - self.dau) * 1000, self.ip(), self.co_nguoi)
+                suc_khoe.do(method, self.sach, self.ma_tra, (self.xong - self.dau) * 1000, self.ip(), self.co_nguoi, self.so_byte)
 
     def send_response(self, code, message=None):
         self.ma_tra, self.xong = code, time.perf_counter()
@@ -89,7 +99,9 @@ class H(BaseHTTPRequestHandler):
                      ('Content-Security-Policy', CSP), *self.phien_moi, *extra]:
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != 'HEAD':
+            self.wfile.write(data)
+            self.so_byte = len(data)
 
     def loi(self, code, msg, dong=True):
         if dong:
@@ -141,6 +153,8 @@ class H(BaseHTTPRequestHandler):
                 d = None
             if d is None or not q.isascii() or not q.isprintable():
                 return self.loi(400, 'Đường dẫn không hợp lệ')
+            if method == 'GET' and d == '/healthz':
+                return self.song()
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
@@ -352,6 +366,7 @@ class H(BaseHTTPRequestHandler):
         if r.status not in (204, 304):
             self.send_header('Content-Length', str(len(dau) if dau is not None else dai))
         self.end_headers()
+        self.so_byte = len(dau) if dau is not None else dai or 0
         if dau is not None:
             self.wfile.write(dau)
             return du_an.tra(m, c, r)
