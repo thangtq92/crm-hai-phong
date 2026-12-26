@@ -1,11 +1,12 @@
-"""Màn "Nên tăng, nên tắt": số từng chiến dịch theo từng ngày. Tổng, từng dòng camp lấy thẳng từ Phân tích Ads nên hai màn luôn cùng một số.
-Chỉ tính quảng cáo tin nhắn (mess=1), đơn đã chốt. Không trả tên, số khách."""
+"""Thẻ Tra cứu camp của màn "Tăng, tắt, lên camp": số từng chiến dịch theo từng ngày. Tổng, từng dòng camp lấy thẳng từ Phân tích Ads nên hai màn luôn cùng một số.
+Chỉ tính quảng cáo tin nhắn (mess=1), đơn đã chốt. Không trả tên, số khách.
+Lời khuyên cho camp đang bật lấy ở api_camp.viec, cùng một luật với thẻ Quyết định, không tự suy từ ROAS ở đây."""
 from collections import defaultdict
 from datetime import date
 
 from crm.core import Loi, cong_ngay, hom_nay, route
 
-from . import ads
+from . import ads, api_camp
 from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 
@@ -42,13 +43,15 @@ def dao(x):
         raise Loi(f'Chọn tối đa {TOI_DA} ngày để xem lại từng ngày')
     ngay = [cong_ngay(tu, i) for i in range(dai)]
     t, tung = pt.tinh(db, tu, den, pt._loc({}), 'camp'), _tung_ngay(db, tu, den)
+    s = api_camp.So(db)
+    khuyen = {(r['camp'], r['tk']): dict(hanh_dong=r['hanh_dong'], pt=r['pt']) | {k: v for k, v in api_camp.viec(r).items() if k in ('nhom', 'noi')} for r in s.dang_chay()}
     camp = []
     for d in t['ds']:
         if not (d['chi'] or d['dt'] or d['don']):
             continue  # camp gắn sao mà khoảng này không có số
         o = tung.get((d['camp'], d['tk']), {})
         chi, dt, don = zip(*(o.get(n, (0, 0, 0)) for n in ngay))
-        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don))
+        camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don, khuyen=khuyen.get((d['camp'], d['tk']))))
     camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
     return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(HOA_VON, 4),
                 nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'])

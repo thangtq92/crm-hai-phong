@@ -35,7 +35,7 @@
 
   async function dangChay(el) {
     const d = await api.get('/api/camp/dang_chay'), ds = d.ds || [];
-    if (!ds.length) return ve(el, d.ngay_du ? trong('Không có camp nào đang chạy', `Số liệu đủ đến ngày ${fmt.ngay(d.ngay_du)}.`, html`<a class="nut" href="#len-camp">Xem kế hoạch lên camp</a>`)
+    if (!ds.length) return ve(el, d.ngay_du ? trong('Không có camp nào đang chạy', `Số liệu đủ đến ngày ${fmt.ngay(d.ngay_du)}.`, html`<a class="nut" href="#dao-ads">Xem kế hoạch lên camp</a>`)
       : trong('Chưa có số quảng cáo', 'Nạp số liệu để biết camp nào nên tăng, giảm hay tắt.', MS.nutNap()));
     const cac = k => [...new Set([...ds.map(r => r[k]), loc[k]].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
     const t = d.tong || {};
@@ -79,7 +79,7 @@
     ve(el, html`<section class="cc-phan"><h2>Nhân bản so với làm mới</h2>
         <div class="bang cc-ss"><table><thead><tr><th>Cách lên</th><th class="phai-chu">Số camp</th><th class="phai-chu">Có ra đơn</th><th class="phai-chu">ROAS</th></tr></thead><tbody>${oSs('nb')}${oSs('moi')}</tbody></table></div>
         ${ss.du_mau ? '' : html`<p class="mo cc-chu">Chưa đủ camp để kết luận${ss.can ? `, mỗi cách cần từ ${ss.can} camp` : ''}.</p>`}</section>
-      <section class="cc-phan"><h2>Camp đã lên ${dem(ds.length)}</h2>${lac ? html`<p class="mo cc-chu cc-duoi">${lac} camp chưa thấy số quảng cáo. Nếu trên Facebook đặt tên khác, sửa Tên camp ở <a href="#len-camp">bảng lên camp</a> đúng ngày đó cho khớp.</p>` : ''}<div class="bang cc-bang" data-da-len>${ds.length ? '' : trong('Chưa có camp nào đánh dấu đã lên', 'Bấm "Đã lên" ở bảng Lên camp ngày mai để CRM theo dõi kết quả.', html`<a class="nut" href="#len-camp">Mở bảng lên camp</a>`)}</div></section>
+      <section class="cc-phan"><h2>Camp đã lên ${dem(ds.length)}</h2>${lac ? html`<p class="mo cc-chu cc-duoi">${lac} camp chưa thấy số quảng cáo. Nếu trên Facebook đặt tên khác, sửa Tên camp ở <a href="#dao-ads">phần lên mới</a> đúng ngày đó cho khớp.</p>` : ''}<div class="bang cc-bang" data-da-len>${ds.length ? '' : trong('Chưa có camp nào đánh dấu đã lên', 'Bấm "Đã lên" ở màn Tăng, tắt, lên camp để CRM theo dõi kết quả.', html`<a class="nut" href="#dao-ads">Mở phần lên mới</a>`)}</div></section>
       <section class="cc-phan"><h2>Đề xuất trước đây có đúng không ${dem(lenh.length)}</h2><div class="bang cc-bang" data-lenh>${lenh.length ? '' : trong('Chưa có đề xuất cũ để đối chiếu')}</div></section>`);
     if (ds.length) App.chiaTrang($('[data-da-len]', el), ds, ds => html`<table><thead><tr><th>Camp</th><th>Ngày lên</th><th>Mã</th><th>Cách lên</th><th class="phai-chu">Ngân sách/ngày</th><th class="phai-chu">ROAS sau 1 ngày</th><th class="phai-chu">Sau 3 ngày</th><th class="phai-chu">Sau 7 ngày</th></tr></thead><tbody>${ds.map(r => html`<tr>
           <td class="cc-dinh"><span class="cc-ten" title="${r.ten_camp}">${r.ten_camp || '–'}</span><small class="cc-ten">${[r.tk, r.page].filter(Boolean).join(' · ')}</small></td><td class="so">${fmt.ngay(r.ngay)}</td><td>${MS.oMa(r.ma)}</td>

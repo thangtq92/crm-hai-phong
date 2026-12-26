@@ -1,5 +1,7 @@
-/* Màn Nên tăng, nên tắt */
-.trang-dao-ads .ta-ky { margin: 0; } @media (min-width: 861px) { .trang-dao-ads .ta-ky { flex-wrap: nowrap; } .trang-dao-ads > .dau { flex-wrap: nowrap; } .trang-dao-ads > .dau > :first-child { flex: 1 1 0; min-width: 0; } } .ta-loc { margin-bottom: 12px; } .ta-loc input { flex: 1 1 220px; max-width: 360px; } .ta-loi { margin-bottom: 10px; }
+/* Màn Tăng, tắt, lên camp: khung màn và thẻ Tra cứu. Thẻ Quyết định ở len-camp.css */
+.ta-the-man { margin-left: auto; } .ta-the-man button { padding: 8px 16px; }
+.trang-dao-ads .ta-ky { margin: 0 0 12px; } .ta-khuyen { display: block; margin-top: 4px; color: var(--q) !important; font-weight: 600; } .ta-khuyen-to { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; padding: 8px 12px; border-radius: 8px; background: var(--qn); } .ta-khuyen-to small { margin: 0; font-size: 14px; }
+.ta-loc { margin-bottom: 12px; } .ta-loc input { flex: 1 1 220px; max-width: 360px; } .ta-loi { margin-bottom: 10px; }
 /* Thẻ việc: vừa là số đếm vừa là nút lọc */
 .ta-the { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .ta-the button { --v: var(--vien-dam); display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--vien); border-top: 3px solid var(--v); border-radius: var(--bo); background: var(--mat); color: var(--chu); font: inherit; text-align: left; cursor: pointer; }

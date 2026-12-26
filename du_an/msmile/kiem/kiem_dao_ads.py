@@ -1,4 +1,4 @@
-"""Kiểm số của màn "Nên tăng, nên tắt" trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_dao_ads.py"""
+"""Kiểm số và luật xếp việc của màn "Tăng, tắt, lên camp" trên dữ liệu bịa, thư mục tạm. Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_dao_ads.py"""
 import json
 import os
 import sys
@@ -49,6 +49,45 @@ ra = dict(trong=trong, r=r, macdinh=[da_.dao(X())[k] for k in ('tu', 'den')], ky
 print(json.dumps(ra, ensure_ascii=False))
 """
 
+MA2 = """import json
+from crm import core, du_an
+du_an.nap_api()
+from da import api_camp as k, api_dao_ads as da_
+db = core.db()
+ng = lambda n: core.cong_ngay(core.hom_nay(), n)
+class X:
+    def __init__(s, body=None, **q): s.db, s.q, s.body, s.user = db, q, body or {}, {'id': None}
+i = [0]
+def a(n, camp, ma, chi, dt=0):
+    db.execute("INSERT INTO ads_ngay(ngay,tk,tk_id,camp,nhom_qc,nhom_id,ma,page,trang_thai,chi,mess) VALUES(?,'TK 1','TK 1',?,'n1',?,?,'Page 1','Đang chạy',?,1)", (ng(n), camp, 'n' + camp, ma, chi))
+    if dt:
+        i[0] += 1
+        db.execute("INSERT INTO ds_dong(dong_so,ngay,sdt,ma,doanh_thu,so_luong,camp,tk,page,nhom_qc,qc_id,chot,doi,mess) VALUES(?,?,?,?,?,1,?,'TK 1','Page 1','n1','',1,0,1)", (i[0], ng(n), '09000000%02d' % i[0], ma, dt, camp))
+trong = k.api_quyet_dinh(X())
+for n in (-4, -3, -2, -1):
+    a(n, '1-tot', 'BD1', 150000, 1500000)
+    a(n, '2-hoan', 'BD2', 150000, 1500000)
+    a(n, '3-lo', 'BD3', 150000, 150000)
+    a(n, '4-khong-don', 'BD4', 100000)
+for n in (-3, -2):
+    a(n, '7-da-nghi', 'BD1', 1500000, 9000000)          # hôm qua không chạy: chỉ góp vào trần, không ra lời khuyên
+a(-1, '5-it', 'BD1', 100000, 1000000)
+a(-1, '6-sap-cat', 'BD1', 160000)
+for ma, tt in (('BD1', 'giao thanh cong'), ('BD2', 'dang chuyen hoan')):
+    for j in range(8):
+        db.execute("INSERT INTO van_don(ma_vd,ngay,ma,cod,thuc_thu,tt_goc,tinh_hoan) VALUES(?,?,?,500000,?,?,1)", (ma + str(j), ng(-2), ma, 500000 if ma == 'BD1' else 0, tt))
+db.execute("INSERT INTO ngan_sach_ads(tk,camp,nhom_qc,ngan_sach,mess) VALUES('TK 1','1-tot','',200000,1)")
+db.execute("INSERT INTO nap_ads(luc,tep,bang,so,tu,den) VALUES(?,'t','ads',1,'','')", (core.bay_gio(),))
+db.commit()
+r = k.api_quyet_dinh(X()); cu = k.api_dang_chay(X()); dao = da_.dao(X())
+k.api_da_lam(X(dict(camp='1-tot', tk='TK 1', hanh_dong='tang')))
+k.api_lap(X({})); sau = k.api_quyet_dinh(X())
+db.execute("UPDATE camp_ke_hoach SET sua_luc='2020-01-01T00:00:00'")
+print(json.dumps(dict(trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+  tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
+  lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
+"""
+
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
     kq = chay_ma(os.path.join(tam, 'dao.db'), MA)
     if kq.returncode:
@@ -74,5 +113,24 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         ok('quá 200 ngày, ngày ngược thì báo; đúng 200 ngày được', all(k['loi']) and '200' in k['loi'][0] and not k['du200'], (k['loi'], k['du200']))
         ok('ở mức hòa vốn thì hoa hồng bằng 0', abs(k['hv']) <= 2 and abs(r['hoa_von'] - 1.08 / (.82 * .42)) < 1e-4, (k['hv'], r['hoa_von']))
         ok('chỉ người có quyền quảng cáo', k['quyen'] == ['ms_ads'], k['quyen'])
+    kq = chay_ma(os.path.join(tam, 'qd.db'), MA2)
+    if kq.returncode:
+        ok('phần quyết định chạy được', False, kq.stderr[-1800:])
+    else:
+        k = json.loads(kq.stdout.strip().split('\n')[-1]); c = k['chay']
+        nhom = {x: c[x]['nhom'] for x in c}
+        ok('chưa nạp số thì không khuyên gì', k['trong']['co_du_lieu'] is False and k['trong']['chay'] == [], k['trong'])
+        ok('mỗi camp đúng nhóm việc', nhom == {'1-tot': 'tang', '2-hoan': 'canh', '3-lo': 'cat', '4-khong-don': 'cat', '5-it': 'cho', '6-sap-cat': 'canh'}, {x: (c[x]['nhom'], c[x]['noi']) for x in c})
+        ok('ROAS cao mà hoàn cao thì cảnh báo, không khuyên tăng', c['2-hoan']['roas3'] == 10 and 'hoàn 100' in c['2-hoan']['noi'] and c['2-hoan']['pt'] == 0, c['2-hoan'])
+        ok('sắp chạm mức tắt thì nói rõ', '160.000đ' in c['6-sap-cat']['noi'] and '250.000đ' in c['6-sap-cat']['noi'], c['6-sap-cat']['noi'])
+        ok('đang tốt nhưng ít số thì chờ, nói còn thiếu bao nhiêu', c['5-it']['trien_vong'] and '150.000đ' in c['5-it']['noi'], c['5-it']['noi'])
+        ok('cùng lệnh với màn Camp đang chạy', {x: [c[x]['hanh_dong'], c[x]['pt']] for x in c} == k['cu'], k['cu'])
+        ok('thẻ Tra cứu khuyên y như thẻ Quyết định', {x: v and v['nhom'] for x, v in k['dao'].items()} == {**nhom, '7-da-nghi': None}, k['dao'])
+        ok('ngân sách mới tính từ ngân sách đang đặt, tắt thì về 0', c['1-tot']['da_dat'] and c['1-tot']['ngan_sach'] == 200000 and c['1-tot']['ngan_sach_moi'] == 200000 * (100 + c['1-tot']['pt']) // 100 and c['4-khong-don']['ngan_sach_moi'] == 0, (c['1-tot'], c['4-khong-don']))
+        ok('việc mất tiền đứng trước', k['thu'] == sorted(k['thu'], key=['cat', 'tang', 'canh', 'giu', 'cho'].index), k['thu'])
+        ok('tiền còn lại = trần trừ đang chạy trừ camp mới', k['tien'][3] == k['tien'][0] - k['tien'][1] - k['tien'][2] and k['sau'][3] == k['sau'][4] - k['sau'][5] - k['sau'][2] and k['sau'][1] == k['sau'][2] and k['sau'][0] > 0 and k['sau'][3] >= 0, (k['tien'], k['sau']))
+        ok('số đủ tới hôm qua thì không báo trễ; lập trước lần nạp số thì nhắc lập lại', k['tre'] == 0 and k['lap_cu'] == [False, False, True], (k['tre'], k['lap_cu']))
+        ok('đánh dấu đã làm còn nguyên', k['lam'] == ['1-tot'], k['lam'])
+        ok('chỉ người có quyền lên camp', k['quyen'] == ['ms_camp'], k['quyen'])
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(bool(so[1]))
