@@ -215,6 +215,7 @@ class KetNoiDoc(sqlite3.Connection):
 
 
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
+TU_SUA = {}  # {đầu câu cảnh báo: hàm tự kiểm, tự làm lại}, xem noi_bo.tu_sua
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
 
 

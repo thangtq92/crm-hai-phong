@@ -371,6 +371,25 @@ def den_luot(ch, ng, nay=None):
     return qua < 0 or qua >= (NHIP_LOI if ch.get('loi') else NHIP_FB if ng == 'fb' else NHIP_POS)
 
 
+def tu_sua(db, luc_loi):
+    """Nút Tự sửa lỗi ở Sổ lỗi: đã lấy lại đủ số sau lúc cảnh báo thì xong, chưa thì lấy lại ngay."""
+    ch, pos = cau_hinh(db, 'ads_that'), cau_hinh(db, pc.NGUON)
+    han, luc = xem_han(ch), ch.get('luc', '')
+    if not _nguon(ch, pos):
+        return 'doi', 'Chưa nối Facebook. Mở Phân tích Ads, Nguồn số liệu để nối'
+    if ch.get('dung'):
+        return 'doi', f"{ch['dung']}. Mở Phân tích Ads, Nguồn số liệu để nối lại"
+    if han['tt'] == 'chan':
+        return 'doi', 'Facebook đang giới hạn số lần đọc' + (f", mở lại lúc {han['het'][11:16]}" if han['het'] else '') + '. CRM sẽ tự lấy lại'
+    if luc > luc_loi and not ch.get('hong') and not ch.get('loi'):
+        return 'xong', f"Đã lấy lại đủ số quảng cáo lúc {luc[11:16]} {core.ngay_vn(luc[:10])}"
+    chay_nen()
+    return 'doi', 'Đang lấy lại số quảng cáo. Vài phút nữa bấm lại'
+
+
+core.TU_SUA.update({'Số quảng cáo': tu_sua, 'Ảnh quảng cáo': tu_sua, 'Mẫu quảng cáo': tu_sua})
+
+
 def _vong_lap():
     while True:
         time.sleep(60)
