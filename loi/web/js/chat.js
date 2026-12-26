@@ -340,12 +340,18 @@
 
   /* ---------- Cài đặt ---------- */
   const moCai = async xong => {
-    let c; try { c = await api.get(G + '/cai'); } catch (e) { return App.toast(e.message, 'loi'); }
+    let c, tk = null; /* tk: {khoa, ds, chon} trong lúc chọn Page, chỉ nằm ở trang này */
+    try { c = await api.get(G + '/cai'); } catch (e) { return App.toast(e.message, 'loi'); }
     const nv = App.meta.users.filter(u => u.active);
     const veCai = () => html`<section class="tnk-cai"><div class="khoi-dau"><h3>1. Nối Page Pancake</h3>${c.page.length ? html`<label class="cong-tac"><input type="checkbox" data-bat ${c.bat ? 'checked' : ''}>Lấy tin nhắn về CRM</label>` : ''}</div>
         ${c.page.map(p => html`<div class="tnk-pg"><div><b>${p.ten}</b><small class="${p.loi ? 'tnk-loi' : 'mo'}">${p.loi || (p.luc ? `Cập nhật ${luc(p.luc)}, ${fmt.so(p.so)} hội thoại` : 'Chưa lấy lần nào')}</small></div><label class="cong-tac"><input type="checkbox" data-pg="${p.id}" ${p.bat ? 'checked' : ''} aria-label="Lấy tin Page ${p.ten}"></label><button type="button" class="nut-icon" data-go="${p.id}" aria-label="Gỡ Page ${p.ten}">${icon('xoa')}</button></div>`)}
         ${c.page.length ? html`<label class="cong-tac tnk-cho-gui"><input type="checkbox" data-cho-gui ${c.gui ? 'checked' : ''}>Cho nhân viên trả lời, gắn thẻ, ghi chú từ CRM</label>` : ''}
-        <details class="tnk-them" ${c.page.length ? '' : 'open'}><summary>${c.page.length ? 'Thêm Page, đổi khóa' : 'Dán khóa để nối'}</summary>
+        ${tk ? html`<div class="tnk-chon"><div class="khoi-dau"><b>Chọn Page cần nối</b><small>Đã chọn ${tk.chon.size}/${tk.ds.length}</small></div>
+          ${tk.ds.length > 8 ? html`<input data-tk-tim value="${tk.tim}" placeholder="Tìm tên Page" aria-label="Tìm tên Page" autocomplete="off">` : ''}
+          <div class="tnk-chon-ds">${tk.ds.map(p => html`<label data-ten="${boDau(p.ten)}"><input type="checkbox" data-tk-chon="${p.id}" ${tk.chon.has(p.id) ? 'checked' : ''}><span class="cat">${p.ten}</span><small>${p.da ? 'Đã nối' : p.co ? 'Sẵn khóa' : 'CRM tạo khóa'}${p.so ? `, ${fmt.so(p.so)} đơn 30 ngày` : ''}</small></label>`)}</div>
+          ${tk.ds.some(p => tk.chon.has(p.id) && !p.co) ? html`<p class="tnk-nhanh">Page ghi "CRM tạo khóa" sẽ được tạo khóa mới. Nếu Page đó đang nối với phần mềm khác bằng khóa cũ thì bên kia phải dán lại khóa.</p>` : ''}
+          <div class="tnk-chon-nut"><button type="button" class="nut" data-tk-huy>Quay lại</button><button type="button" class="nut chinh" data-tk-noi ${tk.chon.size ? '' : 'disabled'}>${tk.chon.size ? `Nối ${tk.chon.size} Page` : 'Chọn Page để nối'}</button></div></div>` : ''}
+        <details class="tnk-them" ${tk ? 'hidden' : ''} ${c.page.length ? '' : 'open'}><summary>${c.page.length ? 'Thêm Page, đổi khóa' : 'Dán khóa để nối'}</summary>
           <p class="tnk-nhanh"><b>Cách nhanh, nối mọi Page một lần.</b> Trong Pancake: bấm tên tài khoản, Personal Settings, API Access Token. Khóa này chỉ dùng một lần để lấy khóa từng Page, CRM không lưu.</p>
           <div class="tnk-hang"><input type="password" data-k-tk placeholder="Khóa tài khoản" aria-label="Khóa tài khoản Pancake" autocomplete="off"><button type="button" class="nut chinh" data-lay-page>Lấy các Page</button></div>
           <p class="tnk-nhanh"><b>Hoặc nối từng Page.</b> Trong Pancake: chọn Page, Settings, Tools, Public API access token.</p>
@@ -368,8 +374,21 @@
     on(than, 'change', '[data-pg]', i => gui(i, 'page_doi', { id: i.dataset.pg, bat: i.checked }, 'Đã lưu'));
     on(than, 'click', '[data-go]', async b => { if (await App.hoi('Gỡ Page này?', { nut: 'Gỡ', nguy: true, giaiThich: 'CRM bỏ khóa và ngừng lấy tin mới. Tin đã lấy vẫn còn tới khi hết hạn giữ.' })) gui(b, 'page_doi', { id: b.dataset.go, bo: true }, 'Đã gỡ'); });
     on(than, 'click', '[data-lay-page]', b => App.lam(b, async () => {
-      const r = await api.post(G + '/cai/tai_khoan', { khoa: v('[data-k-tk]') }, LAU(40000)); await lai();
-      App.toast(r.co.length ? `Đã nối ${r.co.length} Page${r.thieu.length ? `. ${r.thieu.length} Page chưa có khóa hoặc bạn không phải quản trị: ${r.thieu.slice(0, 3).join(', ')}` : ''}` : 'Chưa Page nào có khóa. Vào từng Page ở Pancake bấm tạo khóa trước', r.co.length ? 'ok' : 'loi', { lau: 7000 });
+      const khoa = v('[data-k-tk]'), r = await api.post(G + '/cai/tai_khoan', { khoa }, LAU(40000));
+      tk = { khoa, ds: r.page, tim: '', chon: new Set(r.page.filter(p => p.so && !p.da).map(p => p.id)) }; ve(than, veCai());
+    }));
+    const locPage = () => { for (const l of $$('.tnk-chon-ds label', than)) l.hidden = !l.dataset.ten.includes(boDau(tk.tim.trim())); };
+    on(than, 'input', '[data-tk-tim]', i => { tk.tim = i.value; locPage(); });
+    on(than, 'change', '[data-tk-chon]', i => {
+      tk.chon[i.checked ? 'add' : 'delete'](i.dataset.tkChon); const cu = $('.tnk-chon-ds', than).scrollTop, id = i.dataset.tkChon;
+      ve(than, veCai()); locPage(); $('.tnk-chon-ds', than).scrollTop = cu; $(`[data-tk-chon="${CSS.escape(id)}"]`, than)?.focus({ preventScroll: true });
+    });
+    on(than, 'click', '[data-tk-huy]', () => { tk = null; ve(than, veCai()); });
+    on(than, 'click', '[data-tk-noi]', b => App.lam(b, async () => {
+      const r = await api.post(G + '/cai/tai_khoan', { khoa: tk.khoa, chon: [...tk.chon] }, LAU(90000));
+      if (r.co.length) tk = null; await lai();
+      const hong = r.hong.length ? `${r.hong.length} Page chưa nối được. ${r.hong[0].ten}: ${r.hong[0].vi}` : '';
+      App.toast(r.co.length ? `Đã nối ${r.co.length} Page. ${hong || (c.bat ? 'Đang lấy tin nhắn' : 'Bật "Lấy tin nhắn về CRM" để bắt đầu')}` : hong, r.co.length ? 'ok' : 'loi', { lau: 9000 });
     }));
     on(than, 'click', '[data-luu-page]', b => gui2(b));
     const gui2 = b => App.lam(b, async () => { await api.post(G + '/cai/page', { id: v('[data-k-id]'), ten: v('[data-k-ten]'), khoa: v('[data-k-pg]') }, LAU(40000)); await lai(); }, 'Đã nối Page');
