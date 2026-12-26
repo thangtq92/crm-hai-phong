@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.29 (đang chạy)** | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
+| **3.30 (đang chạy)** | 26/12/2026 17:42 | Hồi quy khách hàng cho mọi dự án | g969e49d7 |
+| 3.29 | 26/12/2026 17:33 | Msmile: nhân bản kiểm trước khi tạo, kiểm quyền Page, sửa hai lỗi nhân bản | ge794082e |
 | 3.28 | 26/12/2026 16:33 | Msmile: bật tắt, đổi ngân sách, nhân bản, lên camp Facebook ngay trên CRM (mặc định khóa) | g19b2a351 |
 | 3.27 | 26/12/2026 16:23 | Msmile: bỏ 6 màn trùng | g8bc81d40 |
 | 3.26 | 26/12/2026 16:14 | Tăng, tắt, lên camp: số tổng quan, ảnh mã hàng, rê chuột phóng to ảnh | g396e11c5 |
@@ -57,6 +58,27 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.30, 26/12/2026 17:42
+
+**Cập nhật**
+- Màn mới "Hồi quy khách hàng" ở nhóm Số liệu, có ở cả ba dự án. Ai có quyền xem báo cáo Khách hàng thì xem được; người không xem cả đội chỉ thấy khách của mình.
+- Bảng hồi quy theo tháng mua đầu, đúng bố cục bảng D9.4: khách mới, khách quay lại, doanh thu quay lại, doanh thu mỗi khách. Thêm kiểu xem theo tuổi khách để so tháng cũ với tháng mới cho công bằng.
+- Sản phẩm: mua món nào lần đầu thì hay quay lại, lần sau mua gì. So sánh theo nguồn, tỉnh, giá trị đơn đầu, số món, người phụ trách.
+- Danh sách khách sắp tới, đúng và vừa quá kỳ mua lại để gọi. Bấm vào con số thì ra danh sách khách.
+- Công cụ tạo dữ liệu giả lập cho An Cung, chỉ dùng trên máy thử, từ chối chạy khi có khách thật.
+
+**Đã sửa lỗi**
+- Bản đồ giao hàng không mở được ở cả ba dự án vì sai đường dẫn ảnh: đã sửa trong bản trước, ghi lại ở đây vì lần đó chưa ghi.
+
+**Lỗi phát hiện, chưa sửa**
+- Msmile: khoảng 1.300 khách chưa rõ kênh, nên so sánh theo nguồn chưa đủ.
+
+**Nguy cơ còn lại**
+- Khách từng mua trước ngày đầu tiên có đơn trong CRM sẽ bị tính là khách mới, nên vài tháng đầu của mỗi dự án chỉ để tham khảo.
+- Msmile có nhiều khách mua lần hai trong vòng hai tuần; một phần có thể là đơn đặt bổ sung hoặc đổi hàng lên thành đơn mới, chưa kiểm được.
+- Thezela mới có đơn từ tháng 9/2026 và ít khách quay lại, chưa nên kết luận theo sản phẩm.
+- Bản quay lại: `/root/truoc-g969e49d7.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.29, 26/12/2026 17:33
 
