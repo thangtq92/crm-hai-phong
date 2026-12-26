@@ -23,7 +23,7 @@ from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, 
 
 for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quyen', 'mau', 'san_pham', 'marketing'):
     importlib.import_module('crm.api_' + m)
-for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai'):
+for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'hoi_quy'):
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')

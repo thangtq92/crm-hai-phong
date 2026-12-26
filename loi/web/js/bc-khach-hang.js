@@ -52,22 +52,23 @@
   };
 
   /* Danh sách khách sau một con số */
-  function moDanhSach({ loai, khoa, ten }, st) {
+  /* duong, q: màn khác dùng lại hộp này với API và tham số riêng; ghi = một dòng chữ đứng trên danh sách */
+  function moDanhSach({ loai, khoa, ten, ghi = '', duong = '/api/bao_cao/khach_hang/ds', q }, st = {}) {
     let trang = 1, moi = soDong(), luot = 0;
     App.modal({
-      tieuDe: ten, rong: 'rong', than: html`<div data-ds-khach><div class="xuong-cho"><i></i><i></i></div></div>`,
+      tieuDe: ten, rong: 'rong', than: html`${ghi ? html`<p class="mo bc-khach-hang-ghi">${ghi}</p>` : ''}<div data-ds-khach><div class="xuong-cho"><i></i><i></i></div></div>`,
       mo: d => {
-        const cho = $('[data-ds-khach]', d);
+        const cho = $('[data-ds-khach]', d), loc = q || { loai, khoa, tu: st.tu, den: st.den, owner: st.owner };
         const tai = async () => {
           const l = ++luot; let r;
-          try { r = await App.nap(cho, () => api.get('/api/bao_cao/khach_hang/ds', { loai, khoa, trang, moi_trang: moi, tu: st.tu, den: st.den, owner: st.owner })); }
+          try { r = await App.nap(cho, () => api.get(duong, { ...loc, trang, moi_trang: moi })); }
           catch (e) { if (l === luot) ve(cho, trong('Chưa tải được danh sách', e.message)); return; }
           if (l !== luot) return;
           ve(cho, r.tong ? html`<div class="bang the bc-khach-hang-ds">${phanTrang({ tong: r.tong, trang, moi })}<table><thead><tr><th>Khách</th><th>Trạng thái</th><th>Phụ trách</th><th>Liên hệ gần nhất</th><th class="phai-chu">Đã mua</th></tr></thead><tbody>${r.ds.map(c => html`<tr data-id="${c.id}" tabindex="0">
               <td class="dau-the"><div class="co-dd">${ddKhach(c, 'be')}<div><b class="cat">${c.name}</b><small class="so">${fmt.sdt(c.phone)}</small></div></div></td>
               <td class="bc-khach-hang-tt">${nhanTT(c.status)}</td><td class="bo-dd" data-nhan="Phụ trách">${c.owner_name || 'Chưa giao'}</td>
               <td class="so" data-nhan="Liên hệ gần nhất">${c.lien_he ? fmt.ngay(c.lien_he) : 'Chưa gọi'}</td>
-              <td class="phai-chu so" data-nhan="Đã mua">${c.so_lan ? html`${fmt.tien(c.tien)}<small>${c.so_lan} lần</small>` : html`<span class="mo">Chưa mua</span>`}</td></tr>`)}</tbody></table></div>` : trong('Không có khách nào'));
+              <td class="phai-chu so" data-nhan="Đã mua">${c.so_lan ? html`${fmt.tien(c.tien)}<small>${c.so_lan} lần${c.cuoi ? `, gần nhất ${fmt.ngay(c.cuoi)}` : ''}</small>` : html`<span class="mo">Chưa mua</span>`}</td></tr>`)}</tbody></table></div>` : trong('Không có khách nào'));
           $('.than', d).scrollTop = 0;
         };
         on(d, 'click', '.phan-trang [data-trang]', b => { trang = +b.dataset.trang; tai(); });
@@ -83,7 +84,7 @@
     const { ds: loai, khoa, ten } = b.dataset;
     moDanhSach({ loai, khoa, ten: (kem[loai] || '') + ten }, st);
   });
-  App.bcKhach = { itMau: 20, it, IT, oTyLe, doiTyLe, phu, rong, ty, thanh, thanhChot, nhiet, khoiTab, ganDs };
+  App.bcKhach = { itMau: 20, it, IT, oTyLe, doiTyLe, phu, rong, ty, thanh, thanhChot, nhiet, khoiTab, ganDs, moDanhSach };
 
   const TT_MAU = ['var(--m2)', 'var(--m1)', 'var(--m4)', 'var(--m3)', 'var(--m5)', 'var(--m0)'];
   const CHIA_KY = { ngay: 'theo ngày', tuan: 'theo tuần', thang: 'theo tháng' };
