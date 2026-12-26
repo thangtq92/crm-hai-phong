@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.12 (đang chạy)** | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
+| **3.13 (đang chạy)** | 26/12/2026 11:40 | Phân tích Ads Msmile: nối Google Sheet ngay tại màn, báo đúng khi chưa có số | tz20ads |
+| 3.12 | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
 | 3.11 | 26/12/2026 09:44 | An Cung nối được POS Cake, đủ tính năng như Thezela | tz19 |
 | 3.10 | 26/12/2026 08:21 | Đơn nháp 0đ từ POS Cake không còn bị đếm là đơn (Thezela, Msmile) | tz18 |
 | 3.9 | 25/12/2026 23:15 | Cảnh báo số điện thoại từng hoàn; Msmile đồng bộ POS Cake như Thezela, đơn đủ màu, size, số lượng | tz16 |
@@ -39,6 +40,23 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.13, 26/12/2026 11:40
+
+**Cập nhật**
+- **Phân tích Ads (Msmile):** chưa nối Sheet thì bấm nút là mở ngay khung dán link, xem trước, nạp, đặt lịch tự lấy. Số cũ thì có dòng nhắc kèm nút nối. Lấy số lỗi thì mở khung Sheet có sẵn câu lỗi.
+- Mở màn từ menu mà hôm nay chưa có số thì tự hiện 7 ngày gần nhất có số.
+
+**Đã sửa lỗi**
+- Khoảng chưa có số chi mà màn ghi "0đ, camp nào cũng ra đơn". Giờ ghi là chưa có số chi.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có thêm.
+
+**Nguy cơ còn lại**
+- Chưa thử nối với Sheet thật. Công thức chưa đối chiếu với Sheet thật.
+- Bản đồ 3D mới ở bản chính (0c98e37) KHÔNG lên lần này, chờ người dùng duyệt riêng.
+- Bản quay lại: `/root/truoc-tz20ads.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.12, 26/12/2026 10:59
 
