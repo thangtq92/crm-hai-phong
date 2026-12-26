@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.36 (đang chạy)** | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
+| **3.37 (đang chạy)** | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
+| 3.36 | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
 | 3.35 | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
 | 3.34 | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
 | 3.33 | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
@@ -64,6 +65,30 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.37, 26/12/2026 23:17
+
+**Cập nhật**
+- Quản trị có màn Sức khỏe hệ thống: tốc độ, bảo mật, dữ liệu, máy chủ, vận hành và việc nên làm. Chỉ Chủ hệ thống xem được.
+- Chấm công chỉ ghi nhận trên máy tính. Điện thoại, máy tính bảng bị từ chối, có cảnh báo và lối gửi đơn; vẫn dùng CRM bình thường. Lượt cố chấm được ghi vào Nhật ký.
+- Báo cáo và xuất Excel chạy lần lượt, mỗi người một chỗ trong hàng, nên không làm chậm việc nhẹ của người khác.
+
+**Đã sửa lỗi**
+- Nhiều nơi cùng đăng nhập sai làm người đang làm việc bị chậm: nơi lạ nay phải đăng nhập lần lượt.
+- Gửi dữ liệu nhỏ giọt không còn giữ chỗ mãi; gói hỏng từ người ngoài không làm đầy nhật ký lỗi.
+- Sổ lỗi không ghi hiệu ứng chuyển trang bị trình duyệt bỏ, không ghi mất nối trong 90 giây đầu sau khi khởi động lại.
+- Dashboard đếm đơn nhanh hơn, bỏ mã không ai dùng.
+
+**Lỗi phát hiện, chưa sửa**
+- Màn Đơn chậm lại sau mỗi lần có người lưu, vì phần nhớ tạm bị xóa hết.
+- Sáu bài kiểm Nhân sự trước đây không nằm trong bộ kiểm chung; đã thêm, có hiệu lực từ lần gộp sau.
+
+**Nguy cơ còn lại**
+- Chưa có bản sao lưu để ngoài máy chủ.
+- Điện thoại cố giả dạng máy tính vẫn có thể chấm công; muốn chặt hơn thì bật chỉ chấm tại mạng văn phòng.
+- Đang bị dồn đăng nhập thì người vào từ nơi mới có thể phải thử lại.
+- Phần mềm cửa ngõ Caddy đã cũ, chưa đặt hạn thời gian nhận dữ liệu. Các số đo quá tải lấy trên máy Windows ghim 2 nhân, chưa đo trên máy chủ thật.
+- Bản quay lại: `/root/truoc-g3fad95de.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.36, 26/12/2026 22:54
 
