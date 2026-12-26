@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.23 (đang chạy)** | 26/12/2026 15:31 | Màn Ads xếp lại, thêm chỉ số bấm được, cảnh báo Facebook rõ | g84cc6990 |
+| **3.24 (đang chạy)** | 26/12/2026 15:54 | Cảnh báo giới hạn Facebook, nút đồng bộ riêng, về đầu trang, Sổ lỗi, Tăng tắt lên camp | gdac4811a |
+| 3.23 | 26/12/2026 15:31 | Màn Ads xếp lại, thêm chỉ số bấm được, cảnh báo Facebook rõ | g84cc6990 |
 | 3.22 | 26/12/2026 15:15 | Lấy số Facebook 4 tài khoản cùng lúc | g57cceaf0 |
 | 3.21 | 26/12/2026 15:11 | Sửa lỗi mở danh sách tài khoản quảng cáo Facebook | gba639c6f |
 | 3.20 | 26/12/2026 15:05 | Tỷ lệ hoàn ở Đơn hàng, Khách hàng; khách để lại số vào diện chăm | gce76e022 |
@@ -51,6 +52,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.24, 26/12/2026 15:54
+
+**Cập nhật**
+- Ads từ POS, Facebook: khi bấm đồng bộ, CRM hỏi Facebook xem có đang bị giới hạn không. Bị giới hạn thì báo ngay, ghi giờ lấy lại được nếu Facebook cho biết; dùng từ 75% lượt thì nhắc trước. Một tài khoản bị giới hạn thì chỉ nghỉ tài khoản đó.
+- Nút về đầu trang ở góc dưới bên phải, mọi dự án.
+- Sổ lỗi trong Quản trị, chỉ Quản trị xem được: phần mềm hỏng thì tự ghi, gộp lỗi giống nhau, báo tái phát. Không lưu tên, số điện thoại hay nội dung khách. Sổ ở tệp riêng, tự xóa sau 90 ngày.
+- Msmile (phiên Code FB Ads CRM): gộp Lên camp ngày mai vào màn Tăng, tắt, lên camp, một luật chung có tính hoàn; theo dõi Hôm nay, Hôm qua, 3 ngày, 7 ngày. Người dùng đã duyệt đưa màn này lên ở phiên đó.
+
+**Đã sửa lỗi**
+- Bấm một nút đồng bộ thì các nút khác cũng hiện đang chạy. Nay bấm nút nào chỉ nút đó quay.
+
+**Lỗi phát hiện, chưa sửa**
+- Dự án Thezela có 9 phép thử hỏng từ trước (đơn, số liệu, chấm lại, báo cáo khách hàng).
+
+**Nguy cơ còn lại**
+- Phần giới hạn mới thử với Facebook giả, chưa gặp lúc Facebook giới hạn thật.
+- Số liệu tính sai mà phần mềm không báo hỏng thì sổ không tự bắt được.
+- Trang đang mở từ trước phải tải lại mới tự báo lỗi.
+- Bản quay lại: `/root/truoc-gdac4811a.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.23, 26/12/2026 15:31
 
