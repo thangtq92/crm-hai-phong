@@ -9,7 +9,7 @@
   const duong = q => Object.fromEntries(Object.entries(q).filter(([, v]) => v));
 
   App.page('pos-kho', {
-    ten: 'Tồn kho', icon: 'kho', nhom: 'Khách và đơn', quyen: ['cd_gia', 'don'],
+    ten: 'Tồn kho', icon: 'kho', nhom: 'Đơn và kho', quyen: ['cd_gia', 'don'],
     async render(el, q) {
       const tab = TAB.some(t => t[0] === q.tab) ? q.tab : '';
       ve(el, html`<div class="dau"><div><h1>Tồn kho</h1><p data-luc>Số lấy từ POS Cake</p></div></div>

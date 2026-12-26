@@ -1,6 +1,15 @@
 'use strict';
 /* Khung trang, đăng nhập, điều hướng */
-const NHOM_MAN = [['Hằng ngày', ['viec', 'tro-ly', 'lich']], ['Khách và đơn', ['khach', 'tien-trinh', 'don', 'san-pham']], ['Marketing', ['mkt-noi-dung', 'mkt-quang-cao', 'mkt-nghien-cuu']], ['Số liệu', ['dashboard', 'ban-do', 'bao-cao', 'hoi-quy', 'cham-lai']], ['Đội ngũ', ['cham-diem', 'cai-dat']]];
+/* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, kéo khách về, chăm khách, đơn và kho, xem số, rồi tới kết nối và cài đặt.
+   Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
+const NHOM_MAN = [
+  ['Hằng ngày', ['dashboard', 'viec', 'tin-nhan', 'lich', 'tro-ly']],
+  ['Marketing', ['mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
+  ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
+  ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
+  ['Số liệu', ['bao-cao', 'hoi-quy', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'cham-diem']],
+  ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
+];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong ở trên, tên dự án ngay dưới; logo riêng của dự án chỉ ở menu chọn dự án */
 const TEN_DA = document.documentElement.dataset.ten || '';
 const HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/img/logo-trang.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div>`;
@@ -9,8 +18,8 @@ let _luot = 0;
    Màn riêng của dự án cần thì khai thanhKhach: true */
 const MAN_KHACH = new Set(['viec', 'tro-ly', 'lich', 'khach', 'tien-trinh', 'don']);
 
-/* Các nhóm màn: màn riêng của dự án khai 'nhom' thì tự vào cuối nhóm đó, chưa có nhóm thì thêm trước nhóm cuối. Bỏ màn dự án tắt */
-const cacNhom = () => {
+/* Các nhóm màn đã xếp, chỉ còn màn mà vao(id) cho vào. Màn Xem thử ở Phân quyền dùng chung hàm này nên luôn khớp menu thật */
+const cacNhom = (vao = App.duocVao) => {
   const n = NHOM_MAN.map(([ten, ds]) => [ten, [...ds]]), co = new Set(n.flatMap(x => x[1]));
   for (const [id, p] of Object.entries(App.pages)) {
     if (co.has(id) || !p.nhom) continue;
@@ -18,7 +27,7 @@ const cacNhom = () => {
     if (!g) n.splice(-1, 0, g = [p.nhom, []]);
     g[1].push(id);
   }
-  return n.map(([ten, ds]) => [ten, ds.filter(App.duocVao)]).filter(x => x[1].length);
+  return n.map(([ten, ds]) => [ten, ds.filter(id => App.pages[id] && vao(id))]).filter(x => x[1].length);
 };
 
 /* Màn mở đầu: Dashboard cho mọi tài khoản, riêng Sale (được chia khách, chỉ xem số của mình) là Việc hôm nay */
@@ -119,7 +128,7 @@ App.mo = async () => {
   if (khac) on(goc, 'click', '[data-chuyen]', chuyen);
   on(goc, 'click', '#gon', () => { const g = goc.classList.toggle('gon'); nho.dat('gon', g ? '1' : '0'); $$('.ben .muc').forEach(m => { m.title = g ? App.pages[m.dataset.nav].ten : ''; }); });
   on(goc, 'click', '[data-them-man]', () => {
-    const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="/img/logo.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div><div class="tam-man">${ds.filter(i => !(i === 'cai-dat' && caiOQT)).map(i => html`<a href="#${i}" ${i === App.hien ? html`aria-current="page"` : ''}>${icon(App.pages[i].icon)}${tenMenu(i)}</a>`)}${(App.mucNS?.() || []).map(m => html`<a href="${m.duong}" data-roi>${icon(m.icon)}${m.ten}</a>`)}</div>
+    const d = App.modal({ tieuDe: 'Tất cả màn hình', than: html`<div class="tam-hieu"><img src="/img/logo.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div><div class="tam-man">${nhom.map(([ten, m]) => [ten, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(x => x[1].length).map(([ten, m]) => html`<h3>${ten}</h3>${m.map(i => html`<a href="#${i}" ${i === App.hien ? html`aria-current="page"` : ''}>${icon(App.pages[i].icon)}${tenMenu(i)}</a>`)}`)}${App.mucNS?.().length ? html`<h3>Của tôi</h3>` : ''}${(App.mucNS?.() || []).map(m => html`<a href="${m.duong}" data-roi>${icon(m.icon)}${m.ten}</a>`)}</div>
       <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
     on(d, 'click', '[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); }); on(d, 'click', '.tam-man a:not([data-roi])', () => d.dong()); on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
   });

@@ -24,7 +24,7 @@
   };
 
   App.page('nap-so-lieu', {
-    ten: 'Nạp dữ liệu cũ', icon: 'len', nhom: 'Đội ngũ', quyen: ['ms_nap'],
+    ten: 'Nạp dữ liệu cũ', icon: 'len', nhom: 'Kết nối và cài đặt', quyen: ['ms_nap'],
     async render(el) {
       const [d, s] = await Promise.all([api.get('/api/nap_ads'), api.get('/api/nhap_sheet', { loai: 'du_an' })]);
       let dang = false;

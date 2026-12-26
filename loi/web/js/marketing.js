@@ -229,7 +229,7 @@ const Mkt = (() => {
   };
 
   App.page(MAN, {
-    ten: 'Nội dung và kênh', icon: 'lich',
+    ten: 'Nội dung và kênh', icon: 'sua',
     async render(el, q) {
       const tab = ['kho', 'kenh'].includes(q.tab) ? q.tab : 'lich', ngay = /^\d{4}-\d\d-\d\d$/.test(q.ngay || '') ? q.ngay : homNay(), moi = soDong(), sua = App.co('ghi');
       const [v, k, d] = await Promise.all([api.get('/api/mkt/viec'), api.get('/api/mkt/kenh'), tab === 'lich' ? api.get('/api/mkt/lich', { ngay }) : tab === 'kho' ? api.get('/api/mkt/bai', { q: q.q, kenh: q.kenh, tt: q.tt, gd: q.gd, can: q.can, trang: q.trang, moi }) : null]);

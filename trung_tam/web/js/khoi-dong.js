@@ -1,16 +1,16 @@
 'use strict';
 /* Khung Trung tâm: đăng nhập, menu, điều hướng */
-const MAN = ['chon', 'thong-bao', 'tong-quan', 'ban-do', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'nhan-vien', 'ho-so-toi', 'phieu-luong', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe', 'gui-tb', 'cai-dat-ht'];
-/* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri) */
-const QT = location.pathname === '/admin', QT_MAN = ['tong-quan', 'ban-do', 'don-tu', 'bang-cong', 'bang-luong', 'nhan-vien', 'cham-cong', 'du-an', 'nhan-su', 'gui-tb', 'cai-dat-ht', 'nhat-ky', 'so-loi', 'suc-khoe', 'thong-bao'], ND_MAN = ['chon', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'ho-so-toi', 'phieu-luong'];
-const NHOM = QT ? [['', ['tong-quan', 'ban-do']], ['Nhân sự', ['don-tu', 'bang-cong', 'bang-luong', 'nhan-vien', 'cham-cong']], ['Hệ thống', ['du-an', 'nhan-su', 'gui-tb', 'cai-dat-ht', 'suc-khoe', 'nhat-ky', 'so-loi']]]
-  : [['', ['chon', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'ho-so-toi', 'phieu-luong']]];
+/* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
+   Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
+const NHOM_QT = [['', ['tong-quan', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'suc-khoe', 'so-loi', 'nhat-ky']]];
+const NHOM_ND = [['', ['chon', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
+const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/$/;
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
 const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc', HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global">${QT ? html`<b>${TEN_KHU}</b>` : ''}</div>`;
 let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
 /* Có dự án thì màn đầu luôn là chọn dự án; chưa được gắn dự án nào mới vào màn quản trị */
-const manDau = ds => QT ? ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'thong-bao'].includes(i))) || 'chon';
+const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'thong-bao'].includes(i))) || 'chon';
 App.laQT = () => !!App.me && App.me.vai !== 'thanh_vien';
 /* Màn thuộc khu đang mở. Người quản trị: bảng công cả công ty ở /admin; chưa có hồ sơ nhân viên thì khu làm việc không có chấm công, đơn từ */
 const oKhu = id => App.duocVao(id) && (QT ? QT_MAN.includes(id) && (id !== 'cham-cong' || App.me.ns.hr)
@@ -113,8 +113,8 @@ App.mo = async () => {
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
       <a class="hieu" href="#${dau}" aria-label="CRM Hải Phong"><img class="to" src="/tt/img/logo-trang.png" alt=""><img class="nho" src="/tt/img/bieu-tuong-trang.png" alt=""></a>
       <div class="o-du-an" title="${TEN_KHU}"><b>${TEN_KHU}</b></div>
-      ${NHOM.map(([ten, m]) => [ten, m.filter(i => ds.includes(i))]).filter(([, m]) => m.length).map(([ten, m]) => html`<div class="ben-nhom">${ten ? html`<h3 class="ns-nhom">${ten}</h3>` : ''}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${App.pages[i].ten}">${icon(App.pages[i].icon)}<span>${App.pages[i].ten}</span>${demO(i)}</a>`)}</div>`)}
-      ${QT && ngoai.length > 1 ? html`<div class="ben-nhom"><h3 class="ns-nhom">Cài đặt dự án</h3>${ngoai.slice(0, -1).map(mucNgoai)}</div>` : ''}${sangKhu ? html`<div class="ben-nhom">${mucNgoai(sangKhu)}</div>` : ''}
+      ${NHOM.map(([ten, m]) => [ten, m.filter(i => ds.includes(i))]).filter(([, m]) => m.length).map(([ten, m]) => html`<div class="ben-nhom">${ten ? html`<h3 class="ns-nhom">${ten}</h3>` : ''}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${App.pages[i].ten}">${icon(App.pages[i].icon)}<span>${App.pages[i].ten}</span>${demO(i)}</a>`)}${QT && m.includes('du-an') ? ngoai.slice(0, -1).map(mucNgoai) : ''}</div>`)}
+      ${sangKhu ? html`<div class="ben-nhom">${mucNgoai(sangKhu)}</div>` : ''}
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.ten, '', App.me)}<span><b>${App.me.ten}</b><small>${App.me.ten_vai}</small></span></button></div></nav>
     <div class="phai"><header class="tren"><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
       <b class="tt-ten">${(QT ? 'Quản trị ' : 'CRM ') + CTY}</b><div class="ten-man"><div class="hieu-dd"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_KHU}</b></small></div><span></span></div>

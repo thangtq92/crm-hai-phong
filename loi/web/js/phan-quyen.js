@@ -172,8 +172,8 @@
 
   /* ---------- Xem thử: menu và việc làm được, tính từ quyền đang bật trên màn (kể cả chưa lưu) ---------- */
   function xemThu() {
-    const v = vai(), co = k => S.nhap.has(k), man = id => App.pages[id] && !App.meta.du_an.tat_man?.includes(id) && (App.pages[id].quyen || [id]).some(co);
-    const nhom = NHOM_MAN.map(([t, ds]) => [t, ds.filter(man)]).filter(n => n[1].length), dau = nhom[0]?.[1][0];
+    const v = vai(), co = k => S.nhap.has(k), man = id => App.pages[id] && !App.meta.du_an.tat_man?.includes(id) && (App.pages[id].quyen || [id]).some(co) && (App.pages[id].kem || []).every(co);
+    const nhom = cacNhom(man), coMan = nhom.flatMap(n => n[1]), dau = [co('nhan_khach') && !co('xem_het') ? 'viec' : 'dashboard', 'viec'].find(i => coMan.includes(i)) || coMan[0];
     const viec = S.nhom.filter(n => !['Phạm vi', 'Màn hình', 'Báo cáo'].includes(n.ten)).flatMap(n => n.quyen), duoc = viec.filter(q => co(q.khoa)), khong = viec.filter(q => !co(q.khoa));
     const bc = S.nhom.find(n => n.ten === 'Báo cáo').quyen.filter(q => co(q.khoa));
     const ds = (i, lop, x) => html`<ul class="${lop}">${x.map(t => html`<li>${icon(i)}${t}</li>`)}</ul>`;

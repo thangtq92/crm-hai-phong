@@ -103,7 +103,7 @@
   });
 
   App.page(MAN, {
-    ten: 'Tăng, tắt, lên camp', icon: 'dao_ads', nhom: 'Quảng cáo', quyen: ['ms_ads', 'ms_camp'],
+    ten: 'Tăng, tắt, lên camp', icon: 'dao_ads', nhom: 'Marketing', quyen: ['ms_ads', 'ms_camp'],
     async render(host, q) {
       const duocQd = App.co('ms_camp'), duocTra = App.co('ms_ads'), tra = duocTra && (!duocQd || q.the === 'tra-cuu'), nb = duocQd && q.the === 'nhan-ban', nut = (k, t, chon) => html`<button type="button" data-the-man="${k}" aria-pressed="${String(chon)}">${t}</button>`; nho30 = null;
       const the = duocQd ? html`<div class="tab ta-the-man" role="group" aria-label="Phần xem">${nut('', 'Quyết định ngày mai', !tra && !nb)}${nut('nhan-ban', 'Nhân bản', nb)}${duocTra ? nut('tra-cuu', 'Tra cứu camp', tra) : ''}</div>` : '';

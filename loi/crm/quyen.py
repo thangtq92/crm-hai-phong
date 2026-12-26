@@ -9,11 +9,10 @@ from .du_an import D
 
 # (nhóm, [(khóa, tên, giải thích ngắn)]). Khóa của nhóm "Màn hình" trùng id trang ở giao diện.
 NHOM = [
-    ('Màn hình', [
-        ('viec', 'Việc hôm nay', ''), ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''), ('tro-ly', 'Trợ lý cuộc gọi', ''),
-        ('don', 'Đơn hàng', ''), ('lich', 'Lịch chăm sóc', ''), ('cham-diem', 'Chấm điểm', ''),
-        ('dashboard', 'Dashboard', 'Không xem cả đội thì chỉ thấy số của mình'), ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'),
-        ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội')]),
+    ('Màn hình', [  # cùng thứ tự với menu (NHOM_MAN trong khoi-dong.js)
+        ('dashboard', 'Dashboard', 'Không xem cả đội thì chỉ thấy số của mình'), ('viec', 'Việc hôm nay', ''), ('lich', 'Lịch chăm sóc', ''), ('tro-ly', 'Trợ lý cuộc gọi', ''),
+        ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''), ('don', 'Đơn hàng', ''),
+        ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'), ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội'), ('cham-diem', 'Chấm điểm', '')]),
     ('Báo cáo', [
         ('bc_tong_quan', 'Tổng quan', ''), ('bc_doanh_so', 'Doanh số', ''), ('bc_khach_hang', 'Khách hàng', ''), ('bc_san_pham', 'Sản phẩm', ''),
         ('bc_hieu_qua', 'Hiệu quả', 'Nguồn, chiến dịch, phễu'), ('bc_nhan_su', 'Nhân sự', ''), ('bc_hoi_thoai', 'Hội thoại', 'Cuộc gọi, tin nhắn')]),

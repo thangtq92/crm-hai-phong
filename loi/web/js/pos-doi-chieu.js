@@ -35,7 +35,7 @@
     ${lay ? html`<td class="ca-dong">${r.lay ? html`<button type="button" class="nut be" data-lay="${r.id}">${icon('tai')}Lấy bản POS về</button>` : ''}</td>` : ''}</tr>`)}</tbody></table>`;
 
   App.page('pos-doi-chieu', {
-    ten: 'Đối chiếu POS', icon: 'cot', nhom: 'Đội ngũ',
+    ten: 'Đối chiếu POS', icon: 'hai_ben', nhom: 'Số liệu', kem: ['xem_het'],
     get quyen() { return App.co('xem_het') ? ['bc_hieu_qua'] : []; }, /* cần cả hai quyền */
     render(el, q) {
       const [k, tu, den] = ky.doc(q), S = { ky: k, tu, den, loai: coLoai(q.loai) ? q.loai : '', trang: +q.trang || 1, moi: soDong() };

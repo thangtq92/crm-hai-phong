@@ -171,7 +171,7 @@
   };
 
   App.page('khai-thac', {
-    thanhKhach: true, ten: 'Khai thác khách', icon: 'sao', nhom: 'Khách và đơn', quyen: ['ms_khai_thac'],
+    thanhKhach: true, ten: 'Khai thác khách', icon: 'dich', nhom: 'Chăm khách', quyen: ['ms_khai_thac'],
     async render(el, q) {
       const st = {
         the: THE.some(t => t[0] === q.the) ? q.the : 'goi', nhom_mua: q.nhom_mua in MS.nhom_mua ? q.nhom_mua : '', hang: MS.hang_khach.includes(q.hang) ? q.hang : '',

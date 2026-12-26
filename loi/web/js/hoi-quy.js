@@ -118,7 +118,7 @@
     ${d.bat_dau ? html`<h3>Dữ liệu từ ${fmt.ngay(d.bat_dau)}</h3><p>Khách từng mua trước ngày này mà chưa nạp vào CRM sẽ bị tính là khách mới.</p>` : ''}` });
 
   App.page('hoi-quy', {
-    ten: 'Chăm lại khách hàng', icon: 'lui', quyen: ['bc_khach_hang'],
+    ten: 'Chăm lại khách hàng', tenMenu: 'Chăm lại khách', icon: 'tim_yeu', quyen: ['bc_khach_hang'],
     async render(el, q) {
       const co = (ds, v, md) => ds.includes(v) ? v : md, het = App.co('xem_het');
       const st = { so_thang: co(KHUNG.map(x => x[0]), q.so_thang, '12'), chieu: co(Object.keys(CHIEU), q.chieu, ''), gt: q.gt || '', owner: het ? q.owner || '' : '',

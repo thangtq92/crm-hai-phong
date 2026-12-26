@@ -1,6 +1,6 @@
 'use strict';
 App.page('nhat-ky', {
-  ten: 'Nhật ký', icon: 'lap',
+  ten: 'Nhật ký', icon: 'viec',
   async render(el, q) {
     const [k, tu, den] = ky.doc(q), trang = +q.trang || 1, moi = soDong(), d = await api.get('/tt/api/nhat-ky', { trang, moi, q: q.q, ma: q.ma, tu, den });
     const di = them => App.diToi('nhat-ky', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));

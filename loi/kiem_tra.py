@@ -1,11 +1,13 @@
 """Kiểm tra toàn hệ thống qua HTTP. Mỗi nhóm chạy trên máy chủ và dữ liệu tạm riêng, không đụng dữ liệu thật.
 Chạy hết: python kiem_tra.py      Chạy một nhóm: python kiem_tra.py don"""
 import datetime as dt
+import glob
 import http.client
 import importlib
 import io
 import json
 import os
+import re
 import secrets
 import socket
 import sqlite3
@@ -526,6 +528,14 @@ def he_thong(t):
     with open(os.path.join(os.environ['CRM_DU_AN'], 'kich_ban.json'), encoding='utf-8') as f:
         khai = json.load(f)
     ok('kịch bản đủ', all(len(kb[k]) == len(khai[k]) for k in ('nhanh', 'tu_choi', 'chot')) and len(kb['cham_diem']) == 10)
+    # Màn nào cũng phải có chỗ trong bảng thứ tự menu, để màn mới không rơi bừa xuống cuối nhóm
+    goc = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    tep = [*glob.glob(os.path.join(goc, 'loi/web/js/*.js')), *glob.glob(os.path.join(goc, 'du_an/*/web/js/*.js'))]
+    chu = {p: open(p, encoding='utf-8').read() for p in tep}
+    bang = re.search(r'const NHOM_MAN = \[(.*?)\n\];', next(s for p, s in chu.items() if p.endswith('khoi-dong.js')), re.S).group(1)
+    co = re.findall(r"'([a-z0-9-]+)'", bang)
+    man = {m for s in chu.values() for m in re.findall(r"App\.page\('([a-z0-9-]+)'", s)}
+    ok('mọi màn có chỗ trong bảng thứ tự menu, không lặp', len(man) > 15 and man <= set(co) and len(co) == len(set(co)), man - set(co))
     for dau in ({'Content-Length': '-5'}, {'Content-Length': 'abc'}):
         c = http.client.HTTPConnection('127.0.0.1', t.port, timeout=10)
         c.putrequest('POST', '/api/khach/luu')

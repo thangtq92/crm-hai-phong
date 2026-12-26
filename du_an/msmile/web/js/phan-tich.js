@@ -346,7 +346,7 @@
   };
 
   const man = M => App.page(M.ma, {
-    ten: M.ten, icon: 'loc', nhom: 'Quảng cáo', quyen: ['ms_ads'],
+    ten: M.ten, tenMenu: M.tenMenu, icon: M.that ? 'loc' : 'bieudo', nhom: 'Marketing', quyen: ['ms_ads'],
     async render(el, q) {
       let [k, tu, den] = ky.doc(q), loc = Object.fromEntries(LOC.map(x => [x, q[x] || ''])), cap = CAP.some(c => c[0] === q.cap) ? q.cap : 'camp', lan = 0, thoi = null;
       const st = { trang: 1, cot: App.cot.moi(), loai: '', luy: nho.lay('pt-luy-ky') || 'ky', phi: 'xem' }, kho = new Map();
@@ -490,5 +490,5 @@
     },
   });
   man({ ma: 'phan-tich', ten: 'Phân tích Ads', goc: '/api/ads/phan_tich' });
-  man({ ma: 'ads-pos', ten: 'Ads từ POS, Facebook', goc: '/api/ads/pos_fb', that: true });
+  man({ ma: 'ads-pos', ten: 'Ads từ POS, Facebook', tenMenu: 'Ads POS, Facebook', goc: '/api/ads/pos_fb', that: true });
 })();

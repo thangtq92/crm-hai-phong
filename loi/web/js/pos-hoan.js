@@ -50,7 +50,7 @@
   };
 
   App.page('pos-hoan', {
-    thanhKhach: true, ten: 'Hàng hoàn', icon: 'lui', nhom: 'Khách và đơn', quyen: ['don'],
+    thanhKhach: true, ten: 'Hàng hoàn', icon: 'lui', nhom: 'Đơn và kho', quyen: ['don'],
     async render(el, q) {
       const [k, tu, den] = ky.doc(q, 'thang'), tab = q.tab in BANG ? q.tab : 'cuu', moi = soDong(), cuaHang = App.meta.cua_hang || [], owner = caDoi() ? q.owner || '' : '';
       const d = await api.get('/api/pos/hoan', { tab, tu, den, owner, cua_hang: q.cua_hang, q: q.q, trang: q.trang, moi_trang: moi }), s = d.so;

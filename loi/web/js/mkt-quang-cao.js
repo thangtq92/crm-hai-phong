@@ -123,7 +123,7 @@
       : html`<div class="khoi">${trong('Kỳ này chưa nhập chi phí', '', html`<div class="nhom-nut mk-giua">${App.co('ghi') ? html`<button type="button" class="nut chinh" data-nhap-chi>Nhập chi phí</button>` : ''}${k === 'thang' ? '' : html`<button type="button" class="nut" data-sang-thang>Xem tháng này</button>`}</div>`)}</div>`}`);
 
   App.page(MAN, {
-    ten: 'Quảng cáo', icon: 'bieudo',
+    ten: 'Quảng cáo', icon: 'loa',
     async render(el, q) {
       const tab = ['camp', 'chi'].includes(q.tab) ? q.tab : 'so', [k, tu, den] = ky.doc(q), moi = soDong(), sua = App.co('ghi'), kieu = q.kieu === 'kenh' ? 'kenh' : 'camp';
       const d = await (tab === 'so' ? api.get('/api/mkt/hieu_qua', { tu, den }) : tab === 'chi' ? api.get('/api/mkt/chi', { tu, den, trang: q.trang, moi }) : api.get('/api/mkt/camp', { q: q.q, nen: q.nen, tt: q.tt, trang: q.trang, moi }));
