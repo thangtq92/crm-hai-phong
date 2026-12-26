@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.37 (đang chạy)** | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
+| **3.38 (đang chạy)** | 27/12/2026 00:43 | Cây chiến dịch và mẫu quảng cáo, bộ chọn ngày chung, chạy nhẹ hơn, thống kê sử dụng, thông báo, sắp lại menu | ga30fa465 |
+| 3.37 | 26/12/2026 23:17 | Sức khỏe hệ thống, chấm công chỉ bằng máy tính, chịu dồn tốt hơn, Sổ lỗi bớt báo nhầm | g3fad95de |
 | 3.36 | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
 | 3.35 | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
 | 3.34 | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
@@ -65,6 +66,44 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.38, 27/12/2026 00:43
+
+**Cập nhật**
+- Msmile, Ads từ POS, Facebook: bấm chiến dịch mở cây nhóm, quảng cáo kèm mẫu đang chạy (ảnh, chữ, nút, link bài hoặc video). Cột có viền mờ; đổi ngày bảng đứng yên. Ba ô nguồn cùng đo bằng doanh thu: từ Ads, khách cũ, và Zalo, Gọi điện, Khác; cả màn dùng chung một chữ doanh thu.
+- Một bộ chọn ngày chung cho mọi dự án, mặc định Hôm nay, có mốc nhanh và lịch chọn khoảng.
+- Mở phần mềm nhẹ hơn: màn ít dùng tải sau, có khung chờ ngay, danh sách đơn và khách tự cập nhật, báo khi có bản mới.
+- Nút "Tải lại bản mới nhất". Sức khỏe hệ thống có thông số bộ nhớ đệm và nút làm mới.
+- Menu Thêm trên điện thoại gom theo nhóm, có hàng Hay dùng, cho Quản trị và mọi dự án.
+- Nhật ký có thêm Sử dụng (từng nhân viên hay dùng tính năng nào, bao lâu), Truy cập (lúc vào, thiết bị, địa chỉ, nơi mới, ngoài giờ) và xuất Excel.
+- Sắp lại menu của An Cung, Msmile, Thezela theo dòng việc: Hằng ngày, Marketing, Chăm khách, Đơn và kho, Số liệu, Kết nối và cài đặt. Msmile gộp hai nhóm Marketing và Quảng cáo làm một.
+- Sắp lại menu Quản trị: Nhân sự đi từ hồ sơ, ca, đơn từ, bảng công tới bảng lương; các mục cài đặt dự án nằm chung nhóm Dự án và tài khoản; Hệ thống ở cuối.
+- Mỗi màn trong dự án một biểu tượng riêng. Trên điện thoại, bảng Tất cả màn hình chia theo nhóm.
+- Chuông thông báo ở Trung tâm và trong mọi dự án, trên máy tính và điện thoại: xếp theo Gấp, Cần làm, Để biết; bấm là mở thẳng việc.
+- Thông báo của tôi: danh sách đã nhận, và tự bật tắt từng loại. Loại bắt buộc thì không tắt được.
+- Gửi thông báo (Chủ hệ thống, Quản trị nhân sự, Giám đốc): cả công ty, theo dự án, theo phòng hoặc chọn người; gửi ngay hoặc hẹn giờ; cần xác nhận đã đọc; xem ai chưa đọc và nhắc lại.
+- Cài đặt hệ thống (chỉ Chủ hệ thống): thông báo, công ty, giờ làm, đăng nhập và bảo mật, kết nối, sao lưu.
+- Tin tự động: nhắc bắt đầu, kết thúc làm việc; đơn từ chờ duyệt và kết quả; phiếu lương; bảng lương chờ duyệt; hợp đồng sắp hết hạn; đăng nhập máy lạ; dự án ngừng chạy, ổ đĩa gần đầy, sao lưu hỏng, lỗi mới.
+- Máy đang đăng nhập: xem và đăng xuất từ xa.
+
+**Đã sửa lỗi**
+- Màn Hàng hoàn theo POS báo lỗi khi mở thẳng.
+- Số trăm triệu tràn ô ở phần Lũy kế trên màn hình vừa.
+- Điện thoại mất nút Lọc ở màn Đơn, nút phóng to nằm lạc chỗ.
+- Xem thử ở Phân quyền thiếu các màn riêng của dự án và màn POS; nay khớp đúng menu thật.
+
+**Lỗi phát hiện, chưa sửa**
+- Màn Đơn chậm lại một chút sau mỗi lần có người lưu.
+
+**Nguy cơ còn lại**
+- Chưa có bản sao lưu để ngoài máy chủ.
+- Mẫu quảng cáo phụ thuộc quyền của khóa Facebook; mẫu không trả chữ thì chỉ có ảnh và link. Chưa thử với tài khoản Facebook thật.
+- Thống kê sử dụng chỉ có số từ lúc bản này lên; trước đó chỉ có giờ đăng nhập.
+- Tốc độ đo trên máy giả lập điện thoại yếu, chưa đo trên điện thoại thật.
+- Báo ra máy tính, điện thoại khi không mở CRM chưa có; tin khách, đơn, quảng cáo chưa có.
+- Tin chấm công, đơn từ, phiếu lương chỉ tới người đã có hồ sơ nhân viên.
+- Người đã dùng từ trước, lần đầu vào bằng mạng mới có thể bị báo máy lạ một lần.
+- Bản quay lại: `/root/truoc-ga30fa465.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.37, 26/12/2026 23:17
 
