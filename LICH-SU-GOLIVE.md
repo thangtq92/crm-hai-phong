@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.35 (đang chạy)** | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
+| **3.36 (đang chạy)** | 26/12/2026 22:54 | Msmile: cảnh báo trước khi tắt camp, tiền của camp không ra đơn nào, màn Ads bố cục lại | ged49a65e |
+| 3.35 | 26/12/2026 22:46 | Msmile: nhãn hạng khách có icon, lọc nhân viên có ảnh, Page kèm tên thật | g4e788e4d |
 | 3.34 | 26/12/2026 22:30 | Msmile: Khai thác khách giao diện mới; Hồi quy đổi tên thành Chăm lại khách hàng | g82ebb003 |
 | 3.33 | 26/12/2026 18:49 | Msmile: nhân bản quảng cáo tin nhắn kèm nút nhắn tin, hết lỗi mẫu không hợp mục tiêu | gb357c078 |
 | 3.32 | 26/12/2026 18:15 | Msmile: Khai thác khách có thống kê nhanh size, màu, mã, doanh số, bấm để lọc | gbd5d8588 |
@@ -63,6 +64,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.36, 26/12/2026 22:54
+
+**Cập nhật**
+- Msmile, màn Ads từ POS, Facebook và Phân tích Ads: thêm khu "Trước khi tắt camp, xem đã". So đơn thật với số Facebook báo của từng camp, chia ba nhóm: đang chạy đừng tắt vội, đã tắt có thể nhầm, kiểm tra số trước khi quyết. Bấm một nút là lọc bảng theo nhóm đó.
+- Bảng Chi tiết: thêm nhãn cảnh báo, viền màu, ba cột Facebook báo (đơn, doanh số, ROAS) và ba nút lọc mới.
+- Tiền lãng phí: thêm tổng tiền của những camp không ra đơn nào từ đầu kỳ, đầu tháng, từ đầu; giữ số cộng theo từng ngày làm số phụ; danh sách camp tốn nhất chuyển được sang tính từ đầu kỳ.
+- Bố cục lại: phễu từ hiển thị tới đơn thành một dải ngang; bảng ROAS cao nhất, thấp nhất mỗi dòng một hàng có đủ chi phí, đơn, hoa hồng; hai thẻ đối chiếu và ngân sách cao bằng nhau.
+
+**Đã sửa lỗi**
+- Bảng Facebook báo so với thực tế: cột lệch nay ghi rõ Facebook cao hay thấp hơn số thật.
+- Khai thác khách, Kéo mua lần 2: hai thẻ cạnh nhau cao bằng nhau.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Mức lệch 30% và cách nhắc giữ camp theo ROAS hòa vốn là mức tôi đặt, người dùng chưa chốt.
+- Đơn về chậm hoặc thiếu ID quảng cáo thì cảnh báo có thể thiếu camp.
+- Bản quay lại: `/root/truoc-ged49a65e.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.35, 26/12/2026 22:46
 
