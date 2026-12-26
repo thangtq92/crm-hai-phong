@@ -53,7 +53,7 @@ App.page('suc-khoe', {
         <section class="khoi"><h2>Bảng dữ liệu nặng nhất</h2>${n.bang.length ? html`<ul class="sk-nang">${n.bang.map(r => html`<li><p><b>${r.bang}</b><span class="so">${byte(r.byte)}</span></p><i style="width:${Math.max(2, r.byte / to * 100)}%"><u style="flex:1;background:${BD.MAU[0]}"></u></i><small>${d.ten[r.ma] || r.ma}</small></li>`)}</ul>` : trong('Máy này chưa đo được', 'Trên máy chủ chính sẽ có số.')}</section></div>`;
     };
     ve(el, html`<p class="sk-mat" role="alert" hidden></p><div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo"><span data-tuoi>Vừa cập nhật</span>${d.ban ? `, bản ${d.ban}` : ''}</p></div>
-        <div class="sk-nut">${d.chu ? skThe('') : ''}<div class="tab sk-ky" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut-icon" data-moi aria-label="Tải số mới" title="Tải số mới">${icon('lap')}</button><button type="button" class="nut-icon" data-xuat aria-label="Xuất số liệu" title="Xuất số liệu">${icon('tai')}</button>${d.chu ? html`<button type="button" class="nut" data-kiem>Kiểm lại<span class="sk-ngay"> ngay</span></button>` : ''}</div></div>
+        <div class="sk-nut"><div class="tab sk-ky" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut-icon" data-moi aria-label="Tải số mới" title="Tải số mới">${icon('lap')}</button><button type="button" class="nut-icon" data-xuat aria-label="Xuất số liệu" title="Xuất số liệu">${icon('tai')}</button>${d.chu ? html`<button type="button" class="nut" data-kiem>Kiểm lại</button>` : ''}</div></div>${d.chu ? skThe('') : ''}
       <div class="sk-tren"><section class="sk-chung ${chung}"><i>${icon(MUC[chung][1])}</i><div><h2>${TIEU[chung]}</h2><p>${d.kiem.length - viec.length} trong ${d.kiem.length} mục kiểm đang tốt</p></div></section><div class="sk-ds-nhom">${NHOM.map(oNhom)}</div></div>
       ${so4}
       <section class="khoi sk-cb"><div class="khoi-dau"><div class="tab" role="group" aria-label="Cảnh báo">${[['mo', `Cảnh báo đang mở (${dangMo.length})`], ['xong', `Đã ổn lại (${daXong.length})`]].map(([k, t]) => html`<button type="button" data-cb="${k}" aria-pressed="${k === xemCb}">${t}</button>`)}</div>${d.chu ? html`<button type="button" class="nut" data-nguong>${icon('caidat')}Mức cảnh báo</button>` : ''}</div><div class="bang the" data-bang-cb></div></section>
@@ -99,6 +99,7 @@ App.page('suc-khoe', {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint16Array.from(s, c => c.charCodeAt(0))], { type: 'text/csv' }));
       a.download = `suc-khoe-${ky_ === '1' ? '24-gio' : ky_ + '-ngay'}-${d.luc.slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); App.toast('Đã tải ' + a.download);
     };
+    skDoiThe(el);
     on(el, 'click', '[data-moi]', () => App.lamMoi());
     on(el, 'click', '[data-cb]', b => di({ cb: b.dataset.cb === 'xong' ? 'xong' : '' }));
     on(el, 'click', '[data-xuat]', () => {
