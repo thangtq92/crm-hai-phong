@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao
+from . import anh, du_an, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
