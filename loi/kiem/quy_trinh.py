@@ -140,6 +140,7 @@ def kiem(t):
     ch = ql.get('chia_khach')[1]
     dem = {x['khoa']: x['so'] for x in ch['nhom']}
     ok('chia khách cũ đếm khớp số khách rơi', dem['vua_mua'] == 2 and dem['chua_mua'] == 1 and sum(dem.values()) + ch['cho'] == n['cho_chia'], dem)
+    ok('số khách theo hạng trong từng nhóm cộng lại đúng số của nhóm', all(sum(x['hang'].values()) == x['so'] for x in ch['nhom']), ch['nhom'])
     b = dict(nhom=['vua_mua', 'chua_mua'], nguoi=[t.id1], moi_ngay=20, so_ngay=2, tu=ng(0), ca_chu_nhat=True)
     x = ql.post('chia_khach/xem', **b)[1]
     ok('xem trước đủ khách', x.get('so') == 3, x)
