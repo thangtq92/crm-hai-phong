@@ -214,16 +214,27 @@ class H(BaseHTTPRequestHandler):
         self.tra(200, data, mime, cache='private, max-age=31536000, immutable')
 
     # ---------- API của Trung tâm ----------
+    def doc_het(self, n):
+        """Đọc đủ n byte trong hạn tổng 15 giây cộng 1 giây mỗi 10 KB. Hạn của ổ nối tính lại sau mỗi byte nên gửi nhỏ giọt giữ chỗ mãi được."""
+        han, kq = time.monotonic() + 15 + n / 10_000, []
+        while n:
+            k = self.rfile.read1(min(n, 65536)) if time.monotonic() < han else b''
+            if not k:
+                raise TimeoutError
+            kq.append(k)
+            n -= len(k)
+        return b''.join(kq)
+
     def doc_than(self, n, tran, u_can):
         """Gói nhỏ đọc hết trước khi từ chối, để Windows không cắt ngang câu báo lỗi."""
-        data = self.rfile.read(n) if n <= 10_000 else None
+        data = self.doc_het(n) if n <= 10_000 else None
         if self.headers.get('X-CRM') != '1':
             raise Loi('Yêu cầu không hợp lệ', 403)
         if u_can:
             u_can()
         if n > tran:
             raise Loi('Tệp quá lớn (tối đa 12 MB)' if tran == LON_NHAT else 'Nội dung gửi lên quá dài', 413)
-        data = self.rfile.read(n) if data is None else data
+        data = self.doc_het(n) if data is None else data
         self.dau = time.perf_counter()
         return data
 
@@ -242,7 +253,10 @@ class H(BaseHTTPRequestHandler):
         if method == 'POST':
             data = self.doc_than(n, LON_NHAT if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
             if not r[2]:
-                body = json.loads(data or b'{}')
+                try:
+                    body = json.loads(data or b'{}')
+                except (ValueError, RecursionError):  # người ngoài gửi bừa: không ghi vết lỗi, kẻo đẩy mất lỗi thật
+                    raise Loi('Dữ liệu gửi lên chưa đúng') from None
                 if not isinstance(body, dict):
                     raise Loi('Dữ liệu gửi lên chưa đúng')
         else:

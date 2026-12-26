@@ -40,8 +40,17 @@ KHONG_GHI = {'/api/logout', '/api/password', '/api/login', '/api/setup', '/api/t
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
-NANG = ('/api/bao_cao', '/api/cham_lai', '/api/hoi_quy', '/api/ban_do')  # báo cáo đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
-_luot_nang, _KHONG_CHO = threading.BoundedSemaphore(1), contextlib.nullcontext()
+NANG = ('/api/bao_cao', '/api/cham_lai', '/api/hoi_quy', '/api/ban_do', '/api/xuat', '/api/don/xuat')  # báo cáo, xuất Excel đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
+_luot_nang, _KHONG_CHO, _nang_cua = threading.BoundedSemaphore(1), contextlib.nullcontext(), {}
+
+
+@contextlib.contextmanager
+def _xep_nang(ai):
+    """Mỗi người chỉ đứng một chỗ trong hàng việc nặng: một người mở dồn nhiều báo cáo thì tự chờ mình, không đẩy người khác xuống cuối."""
+    with _nang_cua.setdefault(ai, threading.Lock()), _luot_nang:
+        yield
+
+
 _sai = {}  # (ip, tên đăng nhập) hoặc ip -> [thời điểm nhập sai]
 _BAM_GIA = bam_mk(secrets.token_hex(8))  # tên không tồn tại vẫn tốn thời gian như thật
 
@@ -280,7 +289,7 @@ class H(BaseHTTPRequestHandler):
             xong = False
             if method == 'GET' or u.path in CHI_DOC:
                 try:
-                    with _luot_nang if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
+                    with _xep_nang((dt_ or {}).get('n') or 0) if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
                         kq, extra = chay(db)
                         cho_ghi = db.cho_ghi
                     core.ghi_sau(cho_ghi)

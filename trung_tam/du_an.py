@@ -334,6 +334,8 @@ def gui(m, method, duong, tieu_de, than=None, cho=10):
                 if than is None:
                     raise
                 loi_gui = e
+                if c.sock is None:  # đứt hẳn, không còn gì để đọc
+                    raise
             r = c.getresponse()
             r.hp_doi = doi
             r.hp_dong = bool(loi_gui) or r.will_close

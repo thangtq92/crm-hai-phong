@@ -26,6 +26,8 @@ XEM = '__xem'  # thay cho vai trò trong dự án: Lãnh đạo chỉ xem tổng
 GIOI = ('', 'nam', 'nu')
 _sai, _sai_ten, _da_bao, _khoa_sai = {}, {}, {}, threading.Lock()
 _BAM_GIA = bam_mk(secrets.token_hex(8))  # tên không tồn tại vẫn tốn thời gian như thật
+_bam_la = threading.BoundedSemaphore(1)  # nơi lạ băm mật khẩu lần lượt từng người
+CHO_LA = 5  # giây chờ tới lượt
 _lam = threading.Lock()  # thêm, nối, rút người: làm lần lượt để không tạo hai hồ sơ cho một người
 kho = ThreadPoolExecutor(8, thread_name_prefix='goi')
 
@@ -103,6 +105,18 @@ def _bao_do(khoa, uid, ten, ip, nay):
 
 
 def kiem_mk(ip, ten, pw, luu, uid=None, da_vao=False):
+    """Nơi chưa quen phải xếp hàng, mỗi lúc một lần băm: nhiều nơi cùng gửi mật khẩu bừa không chiếm hết máy của người đang làm."""
+    if da_vao or _la_quen(uid, ip):
+        return _kiem_mk(ip, ten, pw, luu, uid, da_vao)
+    if not _bam_la.acquire(timeout=CHO_LA):
+        raise Loi('Đang có quá nhiều lượt đăng nhập, thử lại sau ít phút', 429)
+    try:
+        return _kiem_mk(ip, ten, pw, luu, uid, da_vao)
+    finally:
+        _bam_la.release()
+
+
+def _kiem_mk(ip, ten, pw, luu, uid, da_vao):
     """Chặn dò: 8 lần sai mỗi (máy, tên), 30 lần sai mỗi máy trong 5 phút. Thêm: một tên bị sai SAI_TEN lần trong 15 phút từ nhiều nơi thì nơi chưa từng
     đăng nhập đúng chỉ còn được thử một lần; nơi quen vẫn như thường. Không khóa hẳn, để người ngoài không cố ý khóa được Chủ hệ thống.
     da_vao: đang đăng nhập và gõ lại mật khẩu (đổi mật khẩu), đếm riêng để người ngoài không làm ảnh hưởng."""
