@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.13 (đang chạy)** | 26/12/2026 11:40 | Phân tích Ads Msmile: nối Google Sheet ngay tại màn, báo đúng khi chưa có số | tz20ads |
+| **3.14 (đang chạy)** | 26/12/2026 12:07 | Bản đồ giao hàng: nhìn thẳng, xe tải theo hãng có logo Viettel Post, kéo và phóng dễ hơn | gf3a96c80 |
+| 3.13 | 26/12/2026 11:40 | Phân tích Ads Msmile: nối Google Sheet ngay tại màn, báo đúng khi chưa có số | tz20ads |
 | 3.12 | 26/12/2026 10:59 | Bản đồ giao hàng 3D cho từng dự án và màn tổng, logo Hải Phong, Phân tích Ads Msmile | tz20 |
 | 3.11 | 26/12/2026 09:44 | An Cung nối được POS Cake, đủ tính năng như Thezela | tz19 |
 | 3.10 | 26/12/2026 08:21 | Đơn nháp 0đ từ POS Cake không còn bị đếm là đơn (Thezela, Msmile) | tz18 |
@@ -40,6 +41,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.14, 26/12/2026 12:07
+
+**Cập nhật**
+- **Bản đồ giao hàng:** Việt Nam nổi khối, viền sáng, mặc định nhìn thẳng vuông góc. Xe tải nhỏ nhìn từ trên, chạy đúng trên tuyến đường, mỗi xe ứng với một đơn thật; có logo Viettel Post, J&T là chữ theo màu hãng, đơn chưa ghi hãng là xe trắng.
+- Đồng tiền thưa hơn, nhãn tỉnh đặt ngoài đất liền, các đảo dịu sáng.
+- Mở màn thì chiếu khoảng hai tuần gần nhất. Mục Hãng luôn hiện ít nhất ba hãng đầu.
+- Trên điện thoại bộ lọc gọn một hàng.
+
+**Đã sửa lỗi**
+- Phóng to rồi không kéo bản đồ lên xuống được: giờ kéo chuột trái là dời, chuột phải là xoay, lăn chuột phóng đúng chỗ con trỏ; điện thoại dùng hai ngón, đã phóng to thì vuốt một ngón để dời.
+- Không thấy xe Viettel Post của Thezela dù có đơn.
+
+**Lỗi phát hiện, chưa sửa**
+- Đơn Msmile, An Cung chưa ghi hãng nên chưa có logo hãng trên xe.
+
+**Nguy cơ còn lại**
+- Chưa thử trên điện thoại thật, mới thử bằng khung giả lập.
+- Kho An Cung, Msmile chưa khai nên tạm vẽ xuất phát từ Hà Nội.
+- Bản quay lại: `/root/truoc-gf3a96c80.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.13, 26/12/2026 11:40
 
