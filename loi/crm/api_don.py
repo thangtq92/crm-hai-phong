@@ -34,6 +34,7 @@ def _can_lam(db, dk, a):
     if don_pos.co():  # dò từng đơn nên chỉ dò đơn chưa xong
         kq.update(one(db.execute(f"""SELECT COALESCE(SUM({don_pos.GIAO_VUONG}),0) giao_vuong, COALESCE(SUM({don_pos.SO_HOAN}),0) so_hoan FROM orders o{noi}
             WHERE {' AND '.join(dk)} AND o.status IN('Chờ giao','Đang giao')""", a)), buoc=don_pos.dem_buoc(db, dk, a))
+    kq['rui_ro'] = don_xl.dem_rui_ro(db, dk, a)
     return kq
 
 
