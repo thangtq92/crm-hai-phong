@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.19 (đang chạy)** | 26/12/2026 14:44 | Msmile: báo cáo Ads từ POS, Facebook, có nút đồng bộ | gbf8f064f |
+| **3.20 (đang chạy)** | 26/12/2026 15:05 | Tỷ lệ hoàn ở Đơn hàng, Khách hàng; khách để lại số vào diện chăm | gce76e022 |
+| 3.19 | 26/12/2026 14:44 | Msmile: báo cáo Ads từ POS, Facebook, có nút đồng bộ | gbf8f064f |
 | 3.18 | 26/12/2026 14:20 | Đơn hàng thiết kế lại, sửa nút chấm công bị ẩn | g2ae76ba3 |
 | 3.17 | 26/12/2026 12:58 | Bảng Ads có ảnh, xếp và lọc từng cột; thanh tìm khách chỉ ở màn cần | gc963174e |
 | 3.17 | 26/12/2026 12:44 | Bản đồ chiến dịch Msmile, tỷ lệ hoàn trên nhãn bản đồ giao hàng, nút Xuất GIF | g84897ed2 |
@@ -47,6 +48,29 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.20, 26/12/2026 15:05
+
+**Cập nhật**
+- Tỷ lệ hoàn theo số điện thoại hiện ở Đơn hàng, chi tiết đơn, danh sách Khách hàng và đầu hồ sơ khách. Xám là bình thường, vàng là cần để ý, đỏ là hay hoàn; rê chuột xem số nhận, số hoàn và nguồn số.
+- Hồ sơ khách mức đỏ có lời nhắc: xin chuyển khoản hoặc đặt cọc, gọi xác nhận kỹ rồi mới gửi.
+- Khách hàng có mục "Để lại số, chưa mua", chọn nhiều rồi giao được. Tab "Để lại số" ở Đơn hàng gồm cả đơn trống đang chờ và đã hủy.
+- Khách mới để lại số có ngay việc "Gọi khách vừa để lại số" trong ngày. Lượt để lại số cũ không tự sinh việc.
+
+**Đã sửa lỗi**
+- Khách chỉ để lại số từng bị ghi là "Đã chốt đơn" nên không ai gọi.
+- Hướng dẫn Nối Facebook thiếu bước tạo ứng dụng và gán ứng dụng cho người dùng hệ thống.
+
+**Lỗi phát hiện, chưa sửa**
+- Dự án Thezela có 9 phép thử hỏng từ trước bản này (đơn, số liệu, chấm lại, báo cáo khách hàng).
+
+**Nguy cơ còn lại**
+- POS Cake chưa trả số đếm theo số điện thoại qua khóa hiện tại, nên phần trăm là của riêng cửa hàng và có thể khác màn POS Cake.
+- Đơn trống không còn tính vào Chờ giao, Trễ hẹn và ô việc cần làm, nên các số đó có thể giảm. Doanh số không đổi.
+- Lượt để lại số chưa có sale phụ trách thì quản lý phải giao.
+- Chưa đo tốc độ trên lượng dữ liệu thật.
+- Hướng dẫn Nối Facebook chưa được đi thử tới cuối bằng tài khoản thật.
+- Bản quay lại: `/root/truoc-gce76e022.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.19, 26/12/2026 14:44
 
