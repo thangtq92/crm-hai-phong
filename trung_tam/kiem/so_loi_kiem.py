@@ -95,6 +95,11 @@ with May(8727) as m:
     gui = dict(ma='tt', loai='TypeError', loi="Lỗi ở 'Chị Mẫu' 0912345678", dau=['mo (cham.js:12:5)', 'Khách Mẫu 0912345678', '<script>x</script>'], man='cham-cong', duong='/tt/api/don/90114', goi='abc', may='Máy tính Chrome/140', lan=3)
     bd = time.time()
     m.kt('trình duyệt gửi lỗi, không phải chờ', a.post('/tt/api/su-co', gui)[0] == 200 and time.time() - bd < 1)
+    m.kt('vừa mở lại phần mềm thì nhận báo mất nối nhưng không ghi sổ', a.post('/tt/api/su-co', {**gui, 'loai': 'Mất nối dự án'})[0] == 200)
+    so_loi._mo_luc = time.monotonic()
+    vua_mo = so_loi.dang_mo_may('Mất nối dự án'), so_loi.dang_mo_may('TypeError')
+    so_loi._mo_luc -= so_loi.MO_MAY + 1
+    m.kt('chỉ bỏ báo mất nối, chỉ trong lúc mở máy', vua_mo == (True, False) and not so_loi.dang_mo_may('Mất nối dự án'), vua_mo)
     for x in ({}, {'ma': 'a/b'}, {'ma': 'tt', 'dau': 5, 'lan': 'x'}, {'ma': 'tt', 'dau': [None, {}], 'loi': {'a': 1}}):
         m.kt('gói lạ không làm hỏng máy chủ', a.post('/tt/api/su-co', x)[0] in (200, 400), x)
     for _ in range(60):
@@ -107,6 +112,7 @@ with May(8727) as m:
     s = next((x for x in ds if x['loai'] == 'TypeError'), {})
     chu_ds = json.dumps(ds, ensure_ascii=False)
     m.kt('sổ có lỗi, không có dữ liệu khách', s.get('lan') == 3 and s['nguoi'] == 1 and s['ten'] == 'Trung tâm' and s['dau'] == ['mo (cham.js:12:5)'] and not any(x in chu_ds for x in ('Mẫu', '0912', '90114')), ds)
+    m.kt('mất nối lúc mở máy không nằm trong sổ', not any(x['loai'] == 'Mất nối dự án' for x in ds), [x['loai'] for x in ds])
     k = next((x for x in ds if x['loai'] == 'Khac'), {})
     m.kt('một người gửi dồn thì bị chặn bớt', 30 <= k.get('lan', 0) <= so_loi.MOI_GIO, k)
     m.kt('bỏ qua một lỗi', chu.post('/tt/api/so-loi/danh-dau', {'id': s.get('id'), 'tt': 'bo_qua'})[0] == 200 and chu.get('/tt/api/so-loi?tt=bo_qua')[1]['dem']['bo_qua'] == 1 and chu.post('/tt/api/so-loi/danh-dau', {'id': 99999, 'tt': 'moi'})[0] == 404)

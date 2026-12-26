@@ -24,6 +24,7 @@ _s.loader.exec_module(su_co)
 che = su_co.che
 
 GIU, TOI_DA, MOI_GIO = 90, 3000, 40  # ngày giữ; số lỗi khác nhau; số lần báo mỗi người mỗi giờ
+MO_MAY = 90  # giây sau khi phần mềm mở lại: dự án còn đang khởi động, mất nối là bình thường. Vẫn mất nối sau đó thì trình duyệt báo lại
 TT = {'moi': 'Mới', 'tai_phat': 'Tái phát', 'da_sua': 'Đã sửa', 'bo_qua': 'Bỏ qua'}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS su_co(
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS su_co_nguoi(su_co_id INTEGER NOT NULL, tk_id INTEGER 
 _cho = queue.Queue(maxsize=500)
 _dem = {}
 _dem_khoa = threading.Lock()
+_mo_luc = 0.0
 
 
 def _tep():
@@ -146,7 +148,13 @@ def _vong():
             time.sleep(60)
 
 
+def dang_mo_may(loai):
+    return loai == 'Mất nối dự án' and time.monotonic() - _mo_luc < MO_MAY
+
+
 def chay():
+    global _mo_luc
+    _mo_luc = time.monotonic()
     su_co.gan(os.path.dirname(nen.DB_PATH))
     threading.Thread(target=_vong, daemon=True, name='so-loi').start()
 
@@ -170,6 +178,8 @@ def nhan(x):
     # Vết chỉ nhận dạng "tênHàm (tệp:dòng:cột)", không nhận chữ tự do
     dau = [m[0] for m in (re.match(r'[\w$.<>\[\] ]{0,80} ?\([\w./-]{0,80}(?::\d{1,7}){0,2}\)', str(v)) for v in dau[:10]) if m]
     loai, loi = re.sub(r'[^\w ]', '', chuoi(b.get('loai'), 40)) or 'Lỗi', che(b.get('loi'))
+    if dang_mo_may(loai):
+        return {'ok': True}
     man, duong = re.sub(r'[^a-z0-9-]', '', chuoi(b.get('man'), 40)), re.sub(r'\d+', '#', re.sub(r'[^\w/#.-]', '', chuoi(b.get('duong'), 80)))
     ham = re.sub(r' ?\(.*', '', dau[0]) if dau else ''
     try:

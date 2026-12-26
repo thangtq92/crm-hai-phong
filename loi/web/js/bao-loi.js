@@ -25,7 +25,8 @@
       if (e.mang) { if (e.mang === 'cham' && navigator.onLine) gui('Chậm', 'Quá thời gian chờ', [], e.duong); return; }
       if (e.ma) { if (e.ma > 500) gui('Mất nối dự án', 'Mã ' + e.ma, [], e.duong); return; }
       const ten = e.name || 'Error', s = String(e.stack || '');
-      if (ten === 'AbortError' || /-extension:\/\//.test(s) || (ten === 'Error' && !chacChan)) return;
+      /* Trình duyệt bỏ hiệu ứng chuyển trang (bấm nhanh, trang kia không có hiệu ứng): trang vẫn mở bình thường */
+      if (ten === 'AbortError' || /^Transition was (aborted|skipped)/.test(e.message) || /-extension:\/\//.test(s) || (ten === 'Error' && !chacChan)) return;
       try { e._bao = true; } catch { }
       gui(ten, che(e.message), vet(s));
     } catch { }
