@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.24 (đang chạy)** | 26/12/2026 15:54 | Cảnh báo giới hạn Facebook, nút đồng bộ riêng, về đầu trang, Sổ lỗi, Tăng tắt lên camp | gdac4811a |
+| **3.25 (đang chạy)** | 26/12/2026 16:01 | Ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số | g22a96aa8 |
+| 3.24 | 26/12/2026 15:54 | Cảnh báo giới hạn Facebook, nút đồng bộ riêng, về đầu trang, Sổ lỗi, Tăng tắt lên camp | gdac4811a |
 | 3.23 | 26/12/2026 15:31 | Màn Ads xếp lại, thêm chỉ số bấm được, cảnh báo Facebook rõ | g84cc6990 |
 | 3.22 | 26/12/2026 15:15 | Lấy số Facebook 4 tài khoản cùng lúc | g57cceaf0 |
 | 3.21 | 26/12/2026 15:11 | Sửa lỗi mở danh sách tài khoản quảng cáo Facebook | gba639c6f |
@@ -52,6 +53,21 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.25, 26/12/2026 16:01
+
+**Cập nhật**
+- Msmile, "Phân tích Ads" và "Ads từ POS, Facebook": ô chọn Mã hàng, Tài khoản, Page xếp theo doanh số giảm dần, ghi doanh số rút gọn bên phải.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Doanh số trong ô chọn tính theo khoảng ngày đang xem, không theo các bộ lọc khác đang bật.
+- Bản quay lại: `/root/truoc-g22a96aa8.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.24, 26/12/2026 15:54
 

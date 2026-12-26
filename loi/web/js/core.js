@@ -489,7 +489,26 @@ const chuDau = (ten, co = '', { anh = '', gioi = '', xung_ho = '' } = {}) => {
 const ddNV = (id, co = 'be') => { const u = App.meta.users.find(x => x.id === id); return u ? chuDau(u.name, co, u) : ''; };
 const ddKhach = (c, co = '') => chuDau(c.name, co, c);
 /* Ảnh đại diện sản phẩm: ảnh đầu tiên, chưa có thì hình hộp. sp = {anh:[mã ảnh]} hoặc mã sản phẩm */
-const anhSP = (sp, co = '') => { const p = typeof sp === 'string' ? App.meta.san_pham.find(x => x.ma === sp) : sp, a = p?.anh?.[0]; return a ? html`<img class="anh-sp ${co}" src="${anhUrl(a, co !== 'lon')}" alt="" loading="lazy" decoding="async">` : html`<span class="anh-sp trong-anh ${co}" aria-hidden="true">${icon('hop')}</span>`; };
+const anhSP = (sp, co = '') => { const p = typeof sp === 'string' ? App.meta.san_pham.find(x => x.ma === sp) : sp, a = p?.anh?.[0]; return a ? html`<img class="anh-sp ${co}" data-ten="${p.ma || ''}" src="${anhUrl(a, co !== 'lon')}" alt="" loading="lazy" decoding="async">` : html`<span class="anh-sp trong-anh ${co}" aria-hidden="true">${icon('hop')}</span>`; };
+/* Rê chuột vào ảnh sản phẩm nhỏ thì hiện ảnh lớn kèm mã. Nằm trên cả hộp thoại (popover), chỉ có ở máy dùng chuột */
+(() => {
+  let hop = null, cho = 0;
+  const dong = () => { clearTimeout(cho); if (hop?.matches(':popover-open')) hop.hidePopover(); };
+  document.addEventListener('mouseover', e => {
+    const i = e.target.closest?.('img.anh-sp:not(.lon)'); if (!i || i.width > 120 || !matchMedia('(hover: hover)').matches) return;
+    clearTimeout(cho); cho = setTimeout(() => {
+      if (!i.isConnected) return;
+      if (!hop) { hop = document.createElement('div'); hop.className = 'xem-anh'; hop.popover = 'manual'; document.body.append(hop); }
+      ve(hop, html`<img src="${i.src}" alt="">${i.dataset.ten ? html`<b>${i.dataset.ten}</b>` : ''}`);
+      const lon = new Image(); lon.onload = () => { const h = $('img', hop); if (h && h.src === i.src) h.src = lon.src; }; if (/&nho=1$/.test(i.src)) lon.src = i.src.replace(/&nho=1$/, '');
+      if (!hop.matches(':popover-open')) hop.showPopover();
+      const o = i.getBoundingClientRect(), w = hop.offsetWidth, c = hop.offsetHeight;
+      hop.style.left = (o.right + 10 + w > innerWidth - 8 ? Math.max(8, o.left - w - 10) : o.right + 10) + 'px'; hop.style.top = Math.min(Math.max(8, o.top + o.height / 2 - c / 2), Math.max(8, innerHeight - c - 8)) + 'px';
+    }, 120);
+  });
+  document.addEventListener('mouseout', e => { if (e.target.closest?.('img.anh-sp')) dong(); });
+  for (const k of ['scroll', 'pointerdown', 'hashchange']) addEventListener(k, dong, true);
+})();
 /* Ô chọn avatar trong biểu mẫu, không bắt buộc. Giá trị nằm ở ô ẩn [name=ten]. Ảnh gửi lên ngay khi chọn. mac = thứ hiện khi chưa có ảnh */
 const oAnh = (name, gt = '', mac = '') => html`<div class="o-anh" data-o-anh><span data-xem>${gt ? html`<img class="dd lon" src="${anhUrl(gt)}" alt="">` : mac || chuDau('?', 'lon')}</span><template>${mac || chuDau('?', 'lon')}</template><input type="hidden" name="${name}" value="${gt}">
   <label class="nut be">${icon('len')}<span>Chọn ảnh</span><input type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="button" class="nut be" data-bo-anh ${gt ? '' : 'hidden'}>Bỏ ảnh</button></div>`;

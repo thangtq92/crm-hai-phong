@@ -14,7 +14,10 @@ const MS = {
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),
   ghiQ(man, q) { const p = new URLSearchParams(MS.sach(q)).toString(); history.replaceState(null, '', '#' + man + (p ? '?' + p : '')); },
   /* Ảnh nhỏ đứng trước mã hàng */
-  oMa: (ma, chu = ma, co = 'be') => ma ? html`<span class="ms-ma">${anhSP(ma, co)}<span>${chu}</span></span>` : '–',
+  /* Ảnh của một mã hàng: ảnh trong danh mục, chưa có thì ảnh lấy từ quảng cáo (anh_qc trong trả lời của máy chủ, nhớ lại bằng MS.nhoAnh) */
+  _anhQc: {}, nhoAnh: d => { Object.assign(MS._anhQc, d?.anh_qc); return d; },
+  anh: (ma, co = 'be') => { const a = MS._anhQc[ma]; return anhSP(a && !App.meta.san_pham.find(x => x.ma === ma)?.anh?.length ? { ma, anh: [a] } : ma || '', co); },
+  oMa: (ma, chu = ma, co = 'be') => ma ? html`<span class="ms-ma">${MS.anh(ma, co)}<span>${chu}</span></span>` : '–',
   oNguoi: (hinh, chu) => html`<span class="ms-ma">${hinh}<span>${chu}</span></span>`,
   /* Nút trong ô trống: xem một ngày cụ thể hoặc cả tháng. Gắn bằng MS.ganXem(el, doi), doi nhận {ky, tu, den} như ganKy */
   nutXem: ngay => html`<span class="nhom-nut ms-xem">${ngay ? html`<button type="button" class="nut chinh" data-xem="${ngay}">Xem ngày ${fmt.ngay(ngay)}</button>` : ''}<button type="button" class="nut" data-xem="thang">Xem tháng này</button></span>`,

@@ -16,7 +16,7 @@ from crm import core
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
 
-from . import hang
+from . import anh_qc, hang
 from .api_nap_ads import _ma
 
 GOC, QUYEN_NOI = '/api/ads/pos_fb', 'cd_du_lieu'
@@ -264,6 +264,11 @@ def _keo_fb_goi(goi, ch, tu, den):
         kq = goi.tra_id(thieu)
         with pc._ghi() as db:
             ghi_id(db, kq, ten)
+    if not dung:  # đang bị Facebook giới hạn thì đừng hỏi thêm
+        try:
+            anh_qc.lay(goi)
+        except Exception as e:  # thiếu ảnh không được làm hỏng lượt lấy số
+            logging.warning('Ảnh quảng cáo: chưa lấy được (%s)', type(e).__name__)
     if len(hong) == len(ch['tk']):
         e = next(iter(hong.values()))
         raise fb.LoiFacebook(e.msg, loai=e.loai, ma=e.ma)

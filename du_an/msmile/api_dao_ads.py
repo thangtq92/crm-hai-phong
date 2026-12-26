@@ -6,7 +6,7 @@ from datetime import date
 
 from crm.core import Loi, cong_ngay, hom_nay, route
 
-from . import ads, api_camp
+from . import ads, anh_qc, api_camp, fb_lenh  # noqa: F401  fb_lenh: các đường dẫn /api/fb/...
 from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 
@@ -58,4 +58,22 @@ def dao(x):
         camp.append(dict({k: d[k] for k in ('ten', 'tk', 'ma', 'page', 'bat', 'tuoi', 'ngan_sach', 'tin_nhan')}, loai=ads.loai_camp(d['ten']), chi=chi, dt=dt, don=don, khuyen=khuyen.get((d['camp'], d['tk']))))
     camp.sort(key=lambda c: (-sum(c['chi']), -sum(c['dt']), c['ten']))
     return dict(co_du_lieu=True, ngay_du=nd, nap_luc=_nap_luc(db), tu=tu, den=den, thieu_id=tu < ads.NGAY_CO_ID, ngay=ngay, hoa_von=round(HOA_VON, 4),
-                nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'])
+                nguong=t['nguong'], camp=camp, tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'hoa_hong')}, khac=t['khac'], sai_id=t['sai_id'], ten_goi=t['ten_goi'], anh_qc=anh_qc.cua_ma(db))
+
+
+@route('GET', '/api/camp/tong_quan', quyen='ms_camp')
+def tong_quan(x):
+    """Dải số đầu thẻ Quyết định: tổng của một mốc, cùng cách tính và cùng nguồn với Phân tích Ads. ky: nay, qua, ba, bay."""
+    db, k = x.db, x.q.get('ky') or 'nay'
+    nay, qua = hom_nay(), cong_ngay(hom_nay(), -1)
+    if k not in ('nay', 'qua', 'ba', 'bay'):
+        raise Loi('Khoảng ngày chưa đúng')
+    if not ads.ngay_du(db):
+        return {'co': False}
+    tu, den = {'nay': (nay, nay), 'qua': (qua, qua)}.get(k) or ads.khoang(db, '3ngay' if k == 'ba' else '7ngay')
+    if tu > (db.execute('SELECT MAX(ngay) FROM ads_ngay').fetchone()[0] or ''):
+        return {'co': False, 'tu': tu, 'den': den}
+    t = pt.tinh(db, tu, den, pt._loc({}), 'camp')
+    co_don = (db.execute('SELECT MAX(ngay) FROM ds_dong').fetchone()[0] or '') >= tu  # có chi mà chưa nạp đơn thì chưa thể nói lỗ hay lãng phí
+    return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=round(HOA_VON, 2), lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
+                tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'chi_don', 'tb_don', 'ty_le', 'hoa_hong', 'danh_gia')})

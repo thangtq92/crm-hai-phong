@@ -2,6 +2,7 @@
 /* Phân tích Ads: một bộ lọc cho mọi số trên màn, theo tab "Phân tích Ads MSmile" của Google Sheet. Dùng App.ads của kinh-doanh.js.
    Lọc thì chỉ thay phần số tại chỗ: không vẽ lại cả màn, không nhảy lên đầu trang */
 (() => {
+  const layAds = async (u, h) => MS.nhoAnh(await api.get(u, h));
   const { co, roas, tien: gon, chuaCo } = App.ads, { truc, tienGon } = App.bieuDo;
   const CAP = [['camp', 'Chiến dịch'], ['nhom', 'Nhóm quảng cáo'], ['ma', 'Mã hàng'], ['page', 'Page'], ['tk', 'Tài khoản'], ['ngay', 'Theo ngày']];
   const TT = [['bat', 'Đang bật'], ['tat', 'Đã tắt']], TUOI = [['1', 'Chạy 1 ngày'], ['2-3', 'Chạy 2 đến 3 ngày'], ['1-3', 'Chạy 1 đến 3 ngày'], ['4-7', 'Chạy 4 đến 7 ngày'], ['8', 'Chạy từ 8 ngày']];
@@ -179,7 +180,7 @@
   };
   const oTen = (d, r, dai) => {
     const camp = TREN_CAMP(d), ma = d.cap === 'ma' ? r.ten : r.ma, phu = !camp ? '' : [d.cap === 'nhom' && r.camp, ma, hien('tk', r.tk), hien('page', r.page)].filter(x => x && x !== 'Chưa rõ').join(' · ');
-    return html`<td class="dau-the"><div class="pt-o">${nutSao(d.cap, r)}${camp || d.cap === 'ma' ? html`<span class="pt-anh" title="${ma || 'Chưa rõ mã hàng'}">${anhSP(ma || '', 'be')}</span>` : ''}<div>${d.cap === 'ngay' ? html`<b class="so">${fmt.ngay(r.ten)}</b>` : tenLoc(d.cap, r.ten)}${phu ? html`<small class="pt-tk" ${dai ? '' : html`title="${phu}"`}>${phu}</small>` : ''}</div></div></td>`;
+    return html`<td class="dau-the"><div class="pt-o">${nutSao(d.cap, r)}${camp || d.cap === 'ma' ? html`<span class="pt-anh" title="${ma || 'Chưa rõ mã hàng'}">${MS.anh(ma || '', 'be')}</span>` : ''}<div>${d.cap === 'ngay' ? html`<b class="so">${fmt.ngay(r.ten)}</b>` : tenLoc(d.cap, r.ten)}${phu ? html`<small class="pt-tk" ${dai ? '' : html`title="${phu}"`}>${phu}</small>` : ''}</div></div></td>`;
   };
   const NHOM_COT = d => ({ xem: 'Khoảng đang xem', hq: 'Hiệu quả', tin: 'Tin nhắn', ...Object.fromEntries([3, 5, 7].map(n => [n, html`${n} ngày <small>${fmt.ngayNgan(congNgay(d.den, 1 - n))} – ${fmt.ngayNgan(d.den)}</small>`])) });
   const dongLop = r => `${r.sao ? 'pt-theo' : ''} ${khongDon(r) ? 'pt-xau' : ''}`;
@@ -321,10 +322,10 @@
       let [k, tu, den] = ky.doc(q), loc = Object.fromEntries(LOC.map(x => [x, q[x] || ''])), cap = CAP.some(c => c[0] === q.cap) ? q.cap : 'camp', lan = 0, thoi = null;
       const st = { trang: 1, cot: App.cot.moi(), loai: '', luy: nho.lay('pt-luy-ky') || 'ky' }, kho = new Map();
       const hoi = () => MS.sach({ tu, den, ...loc, cap }), nhanGoi = () => { GOI = d.ten_goi || GOI; };
-      let [d, sh] = await Promise.all([api.get(M.goc, hoi()), M.that || !App.co('ms_nap') ? null : api.get('/api/nhap_sheet', { loai: 'du_an' }).catch(() => null)]);
+      let [d, sh] = await Promise.all([layAds(M.goc, hoi()), M.that || !App.co('ms_nap') ? null : api.get('/api/nhap_sheet', { loai: 'du_an' }).catch(() => null)]);
       const nguon = M.that ? nguonThat(el, () => [tu, den], () => { if (!d.co_du_lieu) return App.lamMoi(); kho.clear(); return lay(); }) : null;
       /* Mở từ menu mà hôm nay chưa có số thì hiện luôn 7 ngày gần nhất có số, khỏi gặp màn trống */
-      if (d.co_du_lieu && !q.ky && !d.tong.chi) { if (d.ngay_du >= congNgay(homNay(), -6)) [k, tu, den] = ['7', ...ky.khoang('7')]; else [k, tu, den] = ['chon', congNgay(d.ngay_du, -6), d.ngay_du]; d = await api.get(M.goc, hoi()); }
+      if (d.co_du_lieu && !q.ky && !d.tong.chi) { if (d.ngay_du >= congNgay(homNay(), -6)) [k, tu, den] = ['7', ...ky.khoang('7')]; else [k, tu, den] = ['chon', congNgay(d.ngay_du, -6), d.ngay_du]; d = await layAds(M.goc, hoi()); }
       const moSheet = async (lam) => { try { sh ||= await api.get('/api/nhap_sheet', { loai: 'du_an' }); hopSheet(sh, (tt, moi) => { sh = tt; if (el.isConnected) lam(moi); }); } catch (e) { App.toast(e.message, 'loi'); } };
       if (!d.co_du_lieu && M.that) { ve(el, html`<div class="dau pt-dau-man">${o1('loc', 'chinh')}<div><h1>${M.ten}</h1><p>Đơn từ POS Cake, chi phí từ Facebook</p></div><div class="pt-ng" data-nguon></div><button type="button" class="nut chinh" data-lay="tat"></button></div><div data-nguon-loi></div><section class="khoi">${trong('Chưa có số quảng cáo', 'Nối Facebook rồi bấm Đồng bộ ngay, CRM lấy 30 ngày gần nhất.')}</section>`); return nguon.bat(); }
       if (!d.co_du_lieu) { ganKy(el, r => App.diToi(M.ma, MS.sach(ky.q(r.ky, r.tu, r.den)))); return ve(el, html`<div class="dau"><h1>${M.ten}</h1></div>${thanhKy(k, tu, den)}${sh && !sh.da_noi ? html`<section class="khoi">${trong('Chưa có số quảng cáo', 'Dán link Google Sheet đang dùng, CRM tự lấy số và cập nhật mỗi ngày.', html`<button type="button" class="nut chinh" data-noi-sheet>Nối Google Sheet</button>`)}</section>` : chuaCo}`), on(el, 'click', '[data-noi-sheet]', () => moSheet(moi => { if (moi) App.lamMoi(); })); }
@@ -381,7 +382,7 @@
       const lay = async (chiBang = false) => {
         const n = ++lan, h = hoi(), khoa = JSON.stringify(h); MS.ghiQ(M.ma, { ...ky.q(k, tu, den), ...loc, cap: cap === 'camp' ? '' : cap }); veLoc();
         try {
-          const moi = kho.get(khoa) || await App.nap(chiBang ? $('.pt-bang', than) || than : than, () => api.get(M.goc, h));
+          const moi = kho.get(khoa) || await App.nap(chiBang ? $('.pt-bang', than) || than : than, () => layAds(M.goc, h));
           kho.set(khoa, moi); if (n !== lan || !el.isConnected) return;
           d = moi; nhanGoi(); st.trang = 1; veLoc(); if (M.that) nguon.bat(); if (chiBang && $('.pt-bang', than)) veBang(); else veThan();
         } catch (e) { if (n === lan) App.toast(e.message, 'loi'); }
