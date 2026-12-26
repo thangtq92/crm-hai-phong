@@ -72,3 +72,6 @@
   .pt-bang td { white-space: normal; } .bang.the.pt-bang td.dau-the { position: static; box-shadow: none; padding-right: 0 !important; } .pt-bang .pt-ten { max-width: none; white-space: normal; overflow-wrap: anywhere; }
   .pt-bang tr.pt-xau { border-left: 3px solid var(--phi); } .pt-bang tr.pt-theo { background: #fff8e1; } .pt-bang tr.pt-theo td, .pt-bang tr.pt-theo td.dau-the, .pt-bang tbody tr:hover td, .pt-bang tbody tr:hover td.dau-the { background: none; }
 }
+.pt-chua-so { margin-bottom: 16px; } .pt-chua-so .trong { padding-block: 24px; }
+[data-nguon]:not(:empty) { margin-bottom: 16px; } [data-nguon] .nut { margin-left: 10px; white-space: nowrap; } .pt-noi-dau { margin: 0 0 14px; } .pt-noi-khac { margin: 16px 0 0; }
+@media (max-width: 767px) { [data-nguon] .nut { display: flex; margin: 10px 0 0; } }

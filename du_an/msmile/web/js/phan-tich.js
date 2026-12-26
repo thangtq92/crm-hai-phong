@@ -27,13 +27,13 @@
 
   /* ---------- Lãng phí và lũy kế ---------- */
   const veHero = (d, m) => {
-    const p = d.lang_phi, dinh = p.ds[0]?.chi || 1;
+    const p = d.lang_phi, dinh = p.ds[0]?.chi || 1, chuaSo = !d.tong.chi; // chưa có tiền chi thì chưa biết lãng phí, đừng khen là ổn
     return html`<div class="pt-hero"><section class="khoi pt-phi">${tieu('lua', 'do', 'Tiền lãng phí', 'Chi quảng cáo mà không ra đơn')}
-      <div class="pt-phi-so"><div><span>Khoảng đang xem</span><b class="so">${t0(p.chi)}</b><small>${p.camp ? `${s0(p.camp)} camp, bằng ${ptr(p.pt)} chi phí ads` : 'Camp nào cũng ra đơn'}</small></div>
+      <div class="pt-phi-so"><div><span>Khoảng đang xem</span><b class="so">${chuaSo ? '–' : t0(p.chi)}</b><small>${chuaSo ? 'Chưa có số chi' : p.camp ? `${s0(p.camp)} camp, bằng ${ptr(p.pt)} chi phí ads` : 'Camp nào cũng ra đơn'}</small></div>
         ${m ? html`<div title="Cộng tiền chi của từng camp ở những ngày camp đó không ra đơn nào"><span>Lũy kế ${m.ten.toLowerCase()}</span><b class="so">${t0(m.phi)}</b><small>Bằng ${ptr(m.phi_pt)} chi phí lũy kế</small></div>` : ''}</div>
       ${m ? html`${thanhPt(m.phi_pt, 'do')}<p class="pt-chac">${m.camp_chac ? html`Trong đó <b class="so">${t0(m.phi_chac)}</b> là của ${s0(m.camp_chac)} camp chưa ra đơn nào từ ${fmt.ngayNgan(m.tu)}.` : `Từ ${fmt.ngayNgan(m.tu)} camp nào cũng đã có đơn.`}</p>` : ''}
       ${p.ds.length ? html`<h3>Camp tốn nhất mà không ra đơn</h3><ul class="pt-ds-phi">${p.ds.slice(0, 4).map(x => html`<li><div><span title="${x.ten}">${x.ten}</span><small>${[x.tk, x.bat == null ? '' : x.bat ? 'Đang bật' : 'Đã tắt', x.tin_nhan ? `${s0(x.tin_nhan)} tin nhắn` : 'Không có tin nhắn'].filter(Boolean).join(', ')}</small></div><b class="so">${t0(x.chi)}</b>${thanhPt(x.chi / dinh, 'do')}</li>`)}</ul>
-        <button type="button" class="nut pt-xem-phi" data-xem-phi>${hinh('tim')}Xem ${s0(p.camp)} camp không ra đơn</button>` : html`<p class="kd-on">${icon('xong')}Khoảng này không có camp nào chi mà không ra đơn.</p>`}
+        <button type="button" class="nut pt-xem-phi" data-xem-phi>${hinh('tim')}Xem ${s0(p.camp)} camp không ra đơn</button>` : chuaSo ? html`<p class="mo">Khoảng đang xem chưa có số chi nên chưa biết camp nào lãng phí. Chọn khoảng dài hơn để xem.</p>` : html`<p class="kd-on">${icon('xong')}Khoảng này không có camp nào chi mà không ra đơn.</p>`}
       ${p.thieu_id ? html`<p class="mo nho-chu">Trước 09/12/2026 đơn chưa ghi đủ ID quảng cáo nên lãng phí của những ngày đó cao hơn thật.</p>` : ''}</section>
       ${m ? html`<section class="khoi pt-luy"><div class="pt-luy-tren">${tieu('chong', 'nen-dam', 'Lũy kế', `${ky.chu(m.tu, m.den)}, theo bộ lọc đang chọn`, d.luy.length > 1 ? html`<div class="tab" role="group" aria-label="Cộng dồn từ">${d.luy.map(x => html`<button type="button" data-luy="${x.ma}" aria-pressed="${String(x === m)}">${x.ten}</button>`)}</div>` : '')}
         <dl>${[['tien', 'Doanh số thực', t0(m.dt), `${s0(m.don)} đơn từ ads. Cả đơn tự nhiên ${gon(m.dt_tong)}`, 'Đơn đã chốt có ID quảng cáo', ''], ['loa', 'Chi phí ads', t0(m.chi), `ROAS thật ${roas(m.roas)}`, 'Quảng cáo tin nhắn, chưa gồm Shopee', ''],
@@ -150,18 +150,30 @@
     nut.setAttribute('aria-expanded', 'true'); if (!camUng()) o2.focus({ preventScroll: true });
   };
 
+  /* Nối Sheet ngay tại màn: dán link, xem trước, nạp, đặt lịch bằng khung chung App.oSheet. xong(tt, coSoMoi) gọi khi đóng hộp */
+  const hopSheet = (tt, xong) => {
+    let moi = false;
+    const d = App.modal({ tieuDe: tt.da_noi ? 'Google Sheet đang nối' : 'Nối Google Sheet', rong: 'rong', than: html`${tt.da_noi ? '' : html`<p class="mo pt-noi-dau">Nối một lần, từ đó CRM tự lấy số quảng cáo, doanh số, ngân sách theo lịch bạn chọn.</p>`}<div data-khung></div>${tt.da_noi ? '' : html`<p class="mo pt-noi-khac">Chưa tiện nối Sheet? <a href="#nap-so-lieu">Nạp bằng tệp Excel</a></p>`}` });
+    App.oSheet($('[data-khung]', d), { loai: 'du_an', tt, goi: 'CRM tự nhận các tab Quảng cáo, Doanh số, Ngân sách Ads, Vận đơn.', xong: s => { tt = s; if (s.vua_nap) { moi = true; if (!s.loi) d.dong(); } } });
+    if (!camUng()) $('[data-sh-o]', d)?.focus({ preventScroll: true });
+    d.addEventListener('close', () => xong(tt, moi));
+  };
+
   App.page('phan-tich', {
     ten: 'Phân tích Ads', icon: 'loc', nhom: 'Quảng cáo', quyen: ['ms_ads'],
     async render(el, q) {
       let [k, tu, den] = ky.doc(q), loc = Object.fromEntries(LOC.map(x => [x, q[x] || ''])), cap = CAP.some(c => c[0] === q.cap) ? q.cap : 'camp', lan = 0, thoi = null;
       const st = { trang: 1, xep: '', loai: '', luy: nho.lay('pt-luy') || 'thang' }, kho = new Map();
       const hoi = () => MS.sach({ tu, den, ...loc, cap });
-      let d = await api.get('/api/ads/phan_tich', hoi());
-      if (!d.co_du_lieu) { ganKy(el, r => App.diToi('phan-tich', MS.sach(ky.q(r.ky, r.tu, r.den)))); return ve(el, html`<div class="dau"><h1>Phân tích Ads</h1></div>${thanhKy(k, tu, den)}${chuaCo}`); }
+      let [d, sh] = await Promise.all([api.get('/api/ads/phan_tich', hoi()), App.co('ms_nap') ? api.get('/api/nhap_sheet', { loai: 'du_an' }).catch(() => null) : null]);
+      /* Mở từ menu mà hôm nay chưa có số thì hiện luôn 7 ngày gần nhất có số, khỏi gặp màn trống */
+      if (d.co_du_lieu && !q.ky && !d.tong.chi) { if (d.ngay_du >= congNgay(homNay(), -6)) [k, tu, den] = ['7', ...ky.khoang('7')]; else [k, tu, den] = ['chon', congNgay(d.ngay_du, -6), d.ngay_du]; d = await api.get('/api/ads/phan_tich', hoi()); }
+      const moSheet = async (lam) => { try { sh ||= await api.get('/api/nhap_sheet', { loai: 'du_an' }); hopSheet(sh, (tt, moi) => { sh = tt; if (el.isConnected) lam(moi); }); } catch (e) { App.toast(e.message, 'loi'); } };
+      if (!d.co_du_lieu) { ganKy(el, r => App.diToi('phan-tich', MS.sach(ky.q(r.ky, r.tu, r.den)))); return ve(el, html`<div class="dau"><h1>Phân tích Ads</h1></div>${thanhKy(k, tu, den)}${sh && !sh.da_noi ? html`<section class="khoi">${trong('Chưa có số quảng cáo', 'Dán link Google Sheet đang dùng, CRM tự lấy số và cập nhật mỗi ngày.', html`<button type="button" class="nut chinh" data-noi-sheet>Nối Google Sheet</button>`)}</section>` : chuaCo}`), on(el, 'click', '[data-noi-sheet]', () => moSheet(moi => { if (moi) App.lamMoi(); })); }
       const oLoc = (ten, ds, rong, nhan) => html`<select name="${ten}" aria-label="${nhan}"><option value="">${rong}</option>${ds.map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select>`;
-      ve(el, html`<div class="dau pt-dau-man">${o1('loc', 'chinh')}<div><h1>Phân tích Ads</h1><p data-nap></p></div>${App.co('ms_nap') ? html`<button type="button" class="nut" data-dong-bo>${icon('lap')}Đồng bộ số mới</button>` : ''}</div>
+      ve(el, html`<div class="dau pt-dau-man">${o1('loc', 'chinh')}<div><h1>Phân tích Ads</h1><p data-nap></p></div>${App.co('ms_nap') ? html`<button type="button" class="nut" data-dong-bo></button>` : ''}</div>
         <div class="khoi pt-dieu">${thanhKy(k, tu, den, { them: html`<div class="pt-tim">${icon('tim')}<input type="search" name="tim" maxlength="200" autocomplete="off" enterkeyhint="search" placeholder="Tìm mã, camp, nhóm, Page, tài khoản" aria-label="Tìm mã, camp, nhóm, Page, tài khoản" title="Gõ nhiều chữ để lọc hẹp hơn: BD577 Page 2. Dấu phẩy nghĩa là hoặc: BD577, BD522"></div>` })}<div class="pt-loc">${Object.keys(CHON).map(x => html`<button type="button" class="nut pt-chon" data-chon="${x}" aria-haspopup="dialog" aria-expanded="false"></button>`)}${oLoc('tt', TT, 'Bật và tắt', 'Trạng thái camp')}${oLoc('tuoi', TUOI, 'Mọi số ngày chạy', 'Số ngày chạy')}<button type="button" class="nut phu pt-an" data-bo-loc>${icon('dong')}Bỏ lọc</button></div></div>
-        <div data-than></div>`);
+        <div data-nguon></div><div data-than></div>`);
       const than = $('[data-than]', el), oTim = $('[name=tim]', el);
       const dangLoc = () => LOC.some(x => loc[x]);
       const veLoc = () => {
@@ -171,6 +183,13 @@
         if (document.activeElement !== oTim) oTim.value = loc.tim;
         oTim.parentElement.classList.toggle('dang-loc', !!loc.tim); $('[data-bo-loc]', el).classList.toggle('pt-an', !dangLoc());
         $('[data-nap]', el).textContent = (den > d.ngay_du ? `Số mới đủ tới ${fmt.ngay(d.ngay_du)}. Ngày sau đó còn đang đổ về nên ROAS và lãng phí có thể xấu hơn thật. ` : '') + (d.nap_luc ? `Nạp lúc ${fmt.gio(d.nap_luc)}.` : '');
+      };
+      /* Nút đồng bộ và lời nhắc đi theo tình trạng nối Sheet: chưa nối thì mời nối, lấy hỏng thì chỉ chỗ sửa */
+      const veNguon = () => {
+        const nut = $('[data-dong-bo]', el), cu = d.ngay_du < congNgay(homNay(), -1), noi = sh?.da_noi;
+        if (nut) ve(nut, html`${icon('lap')}${sh && !noi ? 'Nối Google Sheet' : 'Đồng bộ số mới'}`);
+        ve($('[data-nguon]', el), noi && sh.loi ? html`<div class="nhac do kd-nhac">${icon('canh')}<div>Lần lấy số gần nhất bị lỗi: ${sh.loi}.<button type="button" class="nut be" data-noi-sheet>Xem và sửa</button></div></div>`
+          : cu && !noi ? html`<div class="nhac vang kd-nhac">${icon('canh')}<div>Số quảng cáo mới đủ tới ${fmt.ngay(d.ngay_du)}. ${sh ? html`Nối Google Sheet một lần, CRM tự lấy số mới mỗi ngày.<button type="button" class="nut be chinh" data-noi-sheet>Nối Google Sheet</button>` : App.co('ms_nap') ? '' : 'Nhờ quản lý cập nhật số.'}</div></div>` : '');
       };
       const veBang = () => {
         const v = $('.pt-bang', than); if (!v) return;
@@ -185,10 +204,11 @@
       const veThan = () => {
         const coSo = d.tong.chi || d.dt_tong || d.don_tong, loc1 = dangLoc();
         than.style.minHeight = '';
-        ve(than, html`${coSo || d.luy.some(m => m.chi || m.dt) ? html`<div data-hero></div>` : ''}${coSo ? html`${veSo(d)}<div class="pt-ba">${doiSoat(d.tong)}${phieu(d.tong)}${nganSach(d)}</div><div class="pt-hai">${xepHang(d, d.top, true)}${xepHang(d, d.yeu, false)}</div>
+        const hero = coSo || d.luy.some(m => m.chi || m.dt) ? html`<div data-hero></div>` : '';
+        ve(than, html`${coSo ? html`${hero}${veSo(d)}<div class="pt-ba">${doiSoat(d.tong)}${phieu(d.tong)}${nganSach(d)}</div><div class="pt-hai">${xepHang(d, d.top, true)}${xepHang(d, d.yeu, false)}</div>
           <h2 class="pt-muc" id="pt-chi-tiet">Chi tiết</h2><div class="pt-dau"><div class="tab" role="group" aria-label="Cấp xem">${CAP.map(([c, t]) => html`<button type="button" data-cap="${c}">${t}</button>`)}</div>${chon('xep', XEP, st.xep, { nhan: 'Xếp theo' })}</div><div class="pt-chips" role="group" aria-label="Lọc theo đánh giá" data-loai-ds></div>
           <div class="bang the pt-bang" tabindex="0" role="region" aria-label="Bảng chi tiết"></div>${cachTinh}`
-          : html`<section class="khoi">${trong(loc1 ? 'Không có số nào khớp bộ lọc' : 'Khoảng này chưa có số', loc1 ? 'Thử bỏ bớt điều kiện lọc hoặc chọn khoảng ngày dài hơn.' : `Số quảng cáo có đủ tới ngày ${fmt.ngay(d.ngay_du)}.`, loc1 ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : MS.nutXem(d.ngay_du))}</section>`}`);
+          : html`<section class="khoi pt-chua-so">${trong(loc1 ? 'Không có số nào khớp bộ lọc' : 'Khoảng này chưa có số', loc1 ? 'Thử bỏ bớt điều kiện lọc hoặc chọn khoảng ngày dài hơn.' : `Số quảng cáo có đủ tới ngày ${fmt.ngay(d.ngay_du)}.`, loc1 ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : MS.nutXem(d.ngay_du))}</section>${hero}`}`);
         if ($('[data-hero]', than)) veHero1(); veBang();
       };
       /* Lấy số theo bộ lọc mới rồi thay tại chỗ. Bấm liên tiếp thì chỉ nhận lần cuối */
@@ -202,7 +222,7 @@
       };
       const doiLoc = x => { loc = { ...loc, ...x }; return lay(); };
       const doiKy1 = r => { k = r.ky; tu = r.tu; den = r.den; if (k !== 'chon') [tu, den] = ky.khoang(k); lay(); };
-      kho.set(JSON.stringify(hoi()), d); oTim.value = loc.tim; veLoc(); veThan();
+      kho.set(JSON.stringify(hoi()), d); oTim.value = loc.tim; veLoc(); veNguon(); veThan();
 
       ganKy(el, doiKy1); MS.ganXem(el, doiKy1);
       const timNgay = () => { const v = oTim.value.trim(); if (v !== loc.tim) doiLoc({ tim: v }); };
@@ -227,7 +247,16 @@
         d.ds.sort((x, y) => !!y.sao - !!x.sao || y.chi - x.chi || y.dt - x.dt);
         veBang();
       });
-      on(el, 'click', '[data-dong-bo]', async b => { if (await App.lam(b, () => api.post('/api/nhap_sheet/nap', { loai: 'du_an' }), 'Đã lấy số mới từ Google Sheet')) { kho.clear(); lay(); } });
+      const sauSheet = async moi => { if (moi) { kho.clear(); await lay(); } veNguon(); };
+      on(el, 'click', '[data-noi-sheet]', () => moSheet(sauSheet));
+      on(el, 'click', '[data-dong-bo]', async b => {
+        if (!sh?.da_noi) return moSheet(sauSheet);
+        let loi = '', kq = null;
+        await App.lam(b, async () => { try { kq = await api.post('/api/nhap_sheet/nap', { loai: 'du_an' }); } catch (e) { loi = e.message; } });
+        if (kq) { sh = kq; const n = kq.vua_nap.reduce((t, m) => t + m.moi + m.doi, 0); App.toast(kq.loi ? 'Có bảng chưa lấy được' : n ? `Đã lấy ${fmt.so(n)} dòng mới hoặc vừa đổi` : 'Sheet không có gì mới', kq.loi ? 'loi' : undefined); return sauSheet(true); }
+        /* Hỏng thì mở luôn chỗ sửa, có sẵn câu lỗi và nút đổi Sheet */
+        sh = await api.get('/api/nhap_sheet', { loai: 'du_an' }).catch(() => ({ ...sh, loi })); veNguon(); if (el.isConnected) moSheet(sauSheet);
+      });
       on(el, 'click', '[data-nguong]', () => App.modal({
         tieuDe: 'Ngưỡng đánh giá', rong: 'nho', nut: 'Lưu', than: html`<p class="mo">Dùng chung cho cả đội.</p><div class="luoi mot">${o('ROAS tốt từ', html`<input name="tot" inputmode="decimal" autocomplete="off" value="${String(d.nguong.tot).replace('.', ',')}">`)}${o('ROAS tối thiểu', html`<input name="toi_thieu" inputmode="decimal" autocomplete="off" value="${String(d.nguong.toi_thieu).replace('.', ',')}">`)}${o('Chi tối thiểu để kết luận (đồng)', html`<input name="chi" inputmode="numeric" autocomplete="off" value="${d.nguong.chi}">`)}</div>`,
         luu: async f => { await api.post('/api/ads/phan_tich/nguong', { tot: f.tot, toi_thieu: f.toi_thieu, chi: String(f.chi).replace(/[^\d]/g, '') }); kho.clear(); lay(); },
