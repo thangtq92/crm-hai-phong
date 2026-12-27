@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.50 (đang chạy)** | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
+| **3.51 (đang chạy)** | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
+| 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
 | 3.49 | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
 | 3.48 | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
 | 3.47 | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
@@ -78,6 +79,29 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.51, 27/12/2026 09:04
+
+**Cập nhật**
+- Sức khỏe hệ thống thành phòng điều hành: sa bàn chạy theo lượt dùng thật, bốn đồng hồ, dòng Vừa diễn ra; bấm vào từng dự án, máy chủ, bản sao để xem số và việc cần làm.
+- Màn mới Kiểm tra dữ liệu ở từng dự án và ở Quản trị: mỗi đêm tự soi tiền, đơn, kho, khách, phân quyền, cấu hình; có cách sửa, nút mở đúng đơn hoặc khách, và bỏ qua có ghi lý do.
+- Hướng dẫn sử dụng mở ngay trong CRM ở /huong-dan/: 46 bài, ảnh màn hình có đánh số. Dấu hỏi cạnh tên màn mở đúng bài của màn đó. Phải đăng nhập mới xem được.
+- Hướng dẫn đã đối chiếu tới bản 3.50. Trước mỗi lần đưa bản mới lên, máy tự liệt kê thay đổi chưa có bài.
+
+**Đã sửa lỗi**
+- Mở khách bằng liên kết có mã khách giờ hiện đúng hồ sơ khách đó.
+- Trước khi lên, thử tấn công thấy vai chỉ được xem vẫn ra lệnh Kiểm lại dữ liệu được. Đã chặn ở máy chủ và ẩn nút.
+
+**Lỗi phát hiện, chưa sửa**
+- Vài chỗ giao diện ở màn rộng khoảng 1100 điểm bị cắt chữ hoặc che cột: Hoàn hàng, Đơn hàng, Khai thác khách, Tăng tắt camp.
+- Hồ sơ khách đang có sự cố vẫn hiện gợi ý mời mua thêm.
+- Nhãn giảm giá tối đa ghi mỗi đơn, trong khi CRM tính mỗi khách một ngày.
+
+**Nguy cơ còn lại**
+- Các mức báo của Kiểm tra dữ liệu (đơn trễ 3 ngày, chờ thu 14 ngày, tỷ lệ hoàn cao) là mức tạm, chưa được chốt.
+- Số tiền liên quan có thể cộng một đơn hai lần khi đơn dính hai loại bất thường, màn có ghi rõ.
+- Sa bàn chưa thử trên tivi và điện thoại thật.
+- Bản quay lại: `/root/truoc-g7cc4070c.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.50, 27/12/2026 08:42
 
