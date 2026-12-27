@@ -105,7 +105,7 @@ class H(BaseHTTPRequestHandler):
             if p == '/noi-bo/ban-do':
                 return self.json({'ma': MA, 'ten': 'tên cũ trong dự án', 'tu': q['tu'], 'den': q['den'], 'cot': {'tien': [len(MA) * 1000], 'von': [500]}})
             if p == '/noi-bo/van-phong':
-                return self.json({'don': [['09:00:00', 1, 700], ['08:00:00', 99, 300]], 'viec': [['10:00:00', None, 0]], 'khong_gio': [[None, 2, 50]]})
+                return self.json({'don': [['09:00:00', 1, 700], ['08:00:00', 99, 300]], 'viec': [['10:00:00', None, 0]], 'khong_gio': [[None, 2, 50]], 'tung_nguoi': [[1, {'viec': [[2, 'goi', 3]], 'hen': ['15:00', 'goi'], 'bay': {'viec_han': 4, 'dung_hen': 2}}], [99, {'viec': [], 'hen': None, 'bay': {}}]]})
             if p == '/noi-bo/mk':
                 return self.json({'pw': next(n['pw'] for n in NGUOI if n['id'] == int(q['id']))})
             if p == '/noi-bo/nguoi' and self.command == 'GET':

@@ -1,5 +1,5 @@
 {
- "_ban": "3.50",
+ "_ban": "3.52",
  "ai-xem-duoc-gi": {
   "loi/crm/quyen.py": "b345c14bf716",
   "loi/web/js/phan-quyen.js": "4c370b5bb825",
@@ -186,8 +186,8 @@
   "trung_tam/web/js/tong-quan.js": "a01fb0ccdaeb",
   "trung_tam/toan_canh.py": "584b2375dd8e",
   "trung_tam/tai_khoan.py": "501306ba4d12",
-  "trung_tam/web/js/vp-khung.js": "442c3466a340",
-  "trung_tam/van_phong.py": "ab1464b9f7c0"
+  "trung_tam/web/js/vp-khung.js": "7ca8ce045263",
+  "trung_tam/van_phong.py": "48a759a82b02"
  },
  "noi-pos-cake": {
   "loi/web/js/ket-noi.js": "3916f3ed6dc8",

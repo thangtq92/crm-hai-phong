@@ -41,6 +41,8 @@ def sach(cot, v):
 def che(tep, ngay):
     c = sqlite3.connect(tep)
     c.execute('PRAGMA foreign_keys=OFF')
+    for t in ('t_tre_doi', 't_tre_huy'):  # dời cả bộ dữ liệu, không phải ai dời việc: đừng để máy ghi mọi việc là trễ. CRM tự tạo lại khi mở
+        c.execute(f'DROP TRIGGER IF EXISTS {t}')
     for (b,) in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
         for _, k, *_x in c.execute(f'PRAGMA table_info("{b}")').fetchall():
             if k in ('mk', 'quyen') or b == 'phien':
