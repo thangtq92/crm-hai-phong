@@ -279,7 +279,7 @@
       const loc = {
         khach: so(q.khach, ''), status: q.status in MUC ? q.status : MUC_CU[q.status] || '', loc: LOC.includes(q.loc) || coPos() && (LOC_POS.includes(q.loc) || /^buoc_(\d+|khac)$/.test(q.loc)) ? q.loc : '', q: q.q || (so(q.khach, '') ? '' : q.khach) || '',
         owner: coNV ? so(q.owner, '') : '', cua_hang: q.cua_hang || '',
-        kenh: q.kenh || '', page: q.page || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: /^[a-z]{1,9}$/.test(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
+        kenh: q.kenh || '', page: q.page || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: ['viettel', 'vina', 'mobi', 'khac'].includes(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
       };
       /* 'het' = mọi ngày. Đường dẫn tới đơn của một khách, một đơn, một trạng thái hay việc cần xử lý mà không nói kỳ thì xem mọi ngày, còn lại là Hôm nay */
       const kyMac = l => l.khach || l.q || l.status || l.loc ? 'het' : ky.MD;
