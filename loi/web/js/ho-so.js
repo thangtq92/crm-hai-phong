@@ -370,7 +370,7 @@
       'doi-lich': b => App.doiLich(viecDay(viecSo(b)), sau),
       'them-viec': () => {
         const h = App.modal({
-          tieuDe: 'Thêm việc', rong: 'nho hs-form', nut: 'Thêm việc', than: html`<div class="luoi mot">${o('Việc cần làm', html`<input name="title" maxlength="200" autocomplete="off">`, { bat: true })}${o('Ngày', oNgay('due', congNgay(homNay(), 1), { min: homNay() }), { bat: true })}${o('Giờ hẹn', html`<input type="time" name="gio">`, { goi: 'Để trống nếu khách không hẹn giờ' })}</div>`,
+          tieuDe: 'Thêm việc', huongDan: 'lich.them', rong: 'nho hs-form', nut: 'Thêm việc', than: html`<div class="luoi mot">${o('Việc cần làm', html`<input name="title" maxlength="200" autocomplete="off">`, { bat: true })}${o('Ngày', oNgay('due', congNgay(homNay(), 1), { min: homNay() }), { bat: true })}${o('Giờ hẹn', html`<input type="time" name="gio">`, { goi: 'Để trống nếu khách không hẹn giờ' })}</div>`,
           luu: x => guiForm(h, async () => {
             if (!x.title) throw new Error('Nhập việc cần làm');
             if (!x.due) throw new Error('Chọn ngày');

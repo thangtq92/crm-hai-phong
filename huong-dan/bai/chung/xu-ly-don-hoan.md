@@ -70,7 +70,7 @@ Người quản lý có thêm phần [[Tỷ lệ hoàn]] ở màn Hoàn hàng.
 :::hinh kho-ty-le Tỷ lệ hoàn theo ngày gửi hàng
 ky | Khoảng ngày | Tính theo ngày gửi. Vài ngày gần đây chưa đủ kết quả, nên xem từ một tuần trở lên.
 tl | Tỷ lệ hoàn | Tiền hàng bị hoàn chia cho tiền hàng đã gửi và có kết quả.
-xong | [[Đơn đã có kết quả]] | Đơn còn đang đi chưa tính vào.
+xong | Ô [[Đang đi]] | Số đơn chưa có kết quả, chưa tính vào tỷ lệ.
 mau | Ý nghĩa màu | Càng đỏ càng nặng. Mã quá ít đơn thì không tô, vì chưa nói lên điều gì.
 :::
 
