@@ -5,7 +5,7 @@ tom: Lịch chăm sóc cho thấy mỗi ngày bao nhiêu việc. Bấm vào ngà
 ai: sale, cskh, truong_nhom
 man: lich
 tep: loi/web/js/lich.js, loi/crm/rules.py
-tiep: mot-ngay-voi-crm, khach-mua-mot-lan
+tiep: quy-trinh-cham-lai, khach-mua-mot-lan
 ---
 Việc hôm nay cho biết bây giờ làm gì. Lịch chăm sóc cho biết những ngày tới có kịp không, để bạn sắp trước khi việc dồn lại.
 

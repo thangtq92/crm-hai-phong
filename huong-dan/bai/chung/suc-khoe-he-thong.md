@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-so.js
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -23,10 +23,19 @@ Chủ hệ thống nhận chuông khi có cảnh báo đỏ. Mức vàng chỉ h
 
 Chủ hệ thống và Giám đốc mở được màn này trong phần quản trị. Giám đốc chỉ xem, các nút nhận việc, kiểm lại và chỉnh mức dành cho Chủ hệ thống.
 
-:::hinh ht-suc-khoe Nhìn từ trên xuống
-chung | Dải màu trên cùng | Màu của việc nặng nhất. Xanh thì đóng màn lại được rồi.
-nhom | Năm nhóm | Nhóm nào có màu vàng hay đỏ thì chuyện nằm ở đó.
-chay | [[Thời gian web chạy]] | Càng gần 100% càng tốt. Dòng nhỏ ghi đã dừng mấy lần, bao lâu.
+:::hinh ht-suc-khoe Phòng điều hành ở đầu màn
+chung | Dòng chữ góc trái | Việc nặng nhất đang có. Màu xanh thì đóng màn lại được rồi.
+nut | Từng dự án | Bao nhiêu lượt dùng mỗi phút. Có vòng đỏ hoặc vàng thì bấm vào xem lý do.
+may | Máy chủ ở giữa | Các chấm chạy về đây là lượt dùng thật. Chấm đi chậm là CRM đang trả lời lâu.
+dh | Bốn đồng hồ | Máy đang gánh nặng tới đâu và trả lời mất mấy giây.
+tin | [[Vừa diễn ra]] | Việc mới xảy ra, mới nhất ở trên.
+:::
+
+Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Lúc không ai dùng thì không có chấm nào chạy, như vậy là bình thường.
+
+Ngay dưới hình là năm nhóm, nhóm nào vàng hay đỏ thì chuyện nằm ở đó. Kéo xuống nữa có khung cảnh báo.
+
+:::hinh ht-canh-bao Khung cảnh báo
 cb | [[Cảnh báo đang mở]] | Chuyện gì, bắt đầu lúc nào, kéo dài bao lâu.
 lo | [[Tôi lo việc này]] | Bấm để ghi tên người đang xử lý, kèm ghi chú bao giờ xong.
 nguong | [[Mức cảnh báo]] | Để người phụ trách kỹ thuật chỉnh.
@@ -50,7 +59,7 @@ mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
 4. Tới giờ hẹn mở lại, bấm [[Kiểm lại]].
 
 :::vi-du
-Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu được đơn. Bạn gọi kỹ thuật ngay buổi sáng, đến trưa dải màu trở lại xanh, đội sale không bị ngắt lúc nào.
+Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu được đơn. Bạn gọi kỹ thuật ngay buổi sáng, đến trưa màn trở lại xanh, đội sale không bị ngắt lúc nào.
 :::
 
 ## Sổ lỗi: chỗ nào của phần mềm hay hỏng
@@ -78,5 +87,5 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 :::
 
 :::do
-Dải trên cùng màu xanh, không còn cảnh báo đang mở, Sổ lỗi không còn lỗi nào nhiều người gặp.
+Dòng chữ đầu màn màu xanh, không còn cảnh báo đang mở, Sổ lỗi không còn lỗi nào nhiều người gặp.
 :::

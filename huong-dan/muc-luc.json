@@ -50,6 +50,7 @@
     "cham-lai": "do-cham-lai#cong-cham-co-ra-don-khong",
     "ban-do": "ban-do-giao-hang",
     "pos-doi-chieu": "doi-chieu-pos",
+    "kiem-so": "tim-cho-bat-thuong",
     "cham-diem": "cham-diem-cuoc-goi",
     "ket-noi": "noi-pos-cake",
     "dong-bo": "doi-chieu-pos#man-dong-bo-pos-don-co-sang-duoc-khong",
@@ -218,7 +219,8 @@
             "doc-so-moi-sang",
             "nhin-ca-cong-ty",
             "ban-do-giao-hang",
-            "vi-sao-so-khac-nhau"
+            "vi-sao-so-khac-nhau",
+            "tim-cho-bat-thuong"
           ]
         },
         {

@@ -51,6 +51,8 @@ Dòng đầu: mã ảnh rồi tên ảnh. Mỗi dòng: mã điểm, tên, giải
 2. Khai ảnh ở `anh/kich-ban/<tên>.json`: `ten`, `vai` (quantri, mau-tn trưởng nhóm, mau-gd giám đốc, mau-a mau-b nhân viên), `trang`, `may` (pc, dt), `buoc` (lệnh bấm: `await bam('chữ trên nút')`, `await go('ô', 'chữ')`), `cat` (cắt đúng một khối), `diem` (mã điểm: css hoặc chữ trên màn).
 3. `CONG=8871 node huong-dan/cong-cu/chup.mjs <tên kịch bản>`. Ảnh nào còn tên dự án, tên hàng, số điện thoại thật thì không lưu. Mở ảnh xem lại bằng mắt trước khi dùng.
 
+Ảnh chụp màn nhân sự (chấm công, lương) cần đặt `HP_NS_KIEM=1` trước khi mở máy mẫu, để giờ chấm công đổi được. Khối nằm thấp thì tăng `cao` cho cả khối lọt vào màn, đừng cuộn trang: cuộn làm số đánh lệch chỗ. Màn tự hỏi số liên tục (phòng điều hành) thì chặn `window.fetch` trước khi che tên.
+
 Phần mềm đổi giao diện thì chạy lại bước 3, số tự về đúng chỗ; điểm nào không còn thì lệnh báo tên điểm đó.
 
 ## Nút Hướng dẫn trên từng màn
