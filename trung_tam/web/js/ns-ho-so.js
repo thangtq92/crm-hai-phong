@@ -16,14 +16,12 @@
   const baoThem = (chu, bao) => App.toast([chu, ...bao || []].join('. '), 'ok', bao?.length ? { lau: 6000 } : {});
 
   /* ---------- Vị trí: một vị trí chính, nhiều vị trí kiêm nhiệm ---------- */
-  const goiChuc = c => html`<datalist id="nh-chuc">${[...new Set(c.nv.flatMap(n => [n.chuc_danh, ...n.kiem.map(k => k.chuc_danh)]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi')).map(t => html`<option value="${t}"></option>`)}</datalist>`;
-  const oChuc = (name, gt = '', goi = '') => html`<input name="${name}" value="${gt}" list="nh-chuc" maxlength="80" autocomplete="off" placeholder="${goi}" aria-label="Chức danh">`;
   const phongMo = (c, id) => c.phong.filter(p => !p.an || p.id === id).map(p => [p.id, p.ten]);
   /* sua: null = đang xem, 0 = đang thêm, số = đang sửa vị trí đó. c: danh mục, chỉ có khi được sửa */
   const khoiVT = (h, c, sua) => {
     const n = h.nv, ds = h.kiem_nhiem || [], con = ds.filter(k => k.tt !== 'cu'), cu = ds.filter(k => k.tt === 'cu');
     const ngay = k => k.tt === 'sap' ? `Bắt đầu ${fmt.ngay(k.tu)}` : `Từ ${fmt.ngay(k.tu)}${k.den ? ` tới ${fmt.ngay(k.den)}` : ''}`;
-    const mau = k => html`<li class="nh-vt-sua" data-vt="${k?.id || 0}"><div class="luoi">${o('Phòng', chon('vt_phong', phongMo(c, k?.phong_id), k?.phong_id || '', { rong: 'Chọn phòng' }), { bat: true })}${o('Chức danh', oChuc('vt_chuc', k?.chuc_danh, 'Ví dụ: Quay phim'), { bat: true })}
+    const mau = k => html`<li class="nh-vt-sua" data-vt="${k?.id || 0}"><div class="luoi">${o('Phòng', chon('vt_phong', phongMo(c, k?.phong_id), k?.phong_id || '', { rong: 'Chọn phòng' }), { bat: true })}${o('Chức danh', NS.oChuc(c, 'vt_chuc', k?.chuc_danh), { bat: true })}
       ${o('Từ ngày', oNgay('vt_tu', k?.tu || h.nay))}${o('Tới hết ngày', oNgay('vt_den', k?.den || ''), { goi: 'Để trống nếu chưa biết' })}</div><div class="nhom-nut"><button type="button" class="nut chinh" data-vt-luu>${k ? 'Lưu vị trí' : 'Thêm vị trí'}</button><button type="button" class="nut" data-vt-huy>Hủy</button></div></li>`;
     return html`<ul class="nh-vt"><li class="chinh"><span class="nh-vt-nhan">Chính</span><div><b>${chua(h.nguoi.phong, 'Chưa xếp phòng')}</b><span>${n.chuc_danh || html`<span class="mo">Chưa có chức danh</span>`}</span><small>${h.quan_ly ? `Quản lý: ${h.quan_ly}` : 'Quản lý theo trưởng phòng'}</small></div></li>
       ${con.map(k => c && sua === k.id ? mau(k) : html`<li><span class="nh-vt-nhan">Kiêm nhiệm</span><div><b>${k.phong}</b><span>${k.chuc_danh || html`<span class="mo">Chưa có chức danh</span>`}</span><small>${ngay(k)}</small></div>${c ? html`<span class="nhom-nut">${k.tt === 'dang' ? html`<button type="button" class="nut be" data-vt-chinh="${k.id}">Đặt làm chính</button>` : ''}<button type="button" class="nut-icon" data-vt-menu="${k.id}" aria-label="Sửa hoặc thôi kiêm nhiệm ${k.phong}">${icon('menu')}</button></span>` : ''}</li>`)}
@@ -58,7 +56,7 @@
       tieuDe: n ? `Sửa hồ sơ ${n.ten}` : 'Thêm nhân viên', nut: n ? 'Lưu' : 'Thêm nhân viên', huongDan: n ? 'nhan-vien' : 'nhan-vien.them',
       than: html`${minh ? html`<p class="nhac tt-duoi">Đây là hồ sơ của bạn. Ngày vào làm, loại, ca làm và chấm công phải nhờ Chủ hệ thống đổi.</p>` : ''}<div class="luoi">
         ${o('Họ tên', html`<input name="ten" value="${n?.ten || ''}" autocomplete="off">`, { bat: true })}${o('Tài khoản CRM', khoa(chon('tai_khoan_id', cac, n?.tai_khoan_id || '', { rong: 'Chưa có tài khoản' })), { goi: n ? '' : 'Có tài khoản thì mới tự chấm công, gửi đơn được' })}
-        ${o('Phòng chính', chon('phong_id', giu(c.phong, n?.phong_id), n?.phong_id || '', { rong: 'Chưa xếp phòng' }))}${o('Chức danh', oChuc('chuc_danh', n?.chuc_danh, 'Nhân viên Sale'))}${goiChuc(c)}
+        ${o('Phòng chính', chon('phong_id', giu(c.phong, n?.phong_id), n?.phong_id || '', { rong: 'Chưa xếp phòng' }))}${o('Chức danh', NS.oChuc(c, 'chuc_danh', n?.chuc_danh, 'Chưa có chức danh'))}
         ${n ? '' : html`<div class="ca nh-kn"><div data-kn></div><button type="button" class="nut be" data-kn-them>${icon('them')}Kiêm nhiệm phòng khác</button></div>`}
         ${o('Quản lý trực tiếp', NS.chonNV('quan_ly_id', c.nv.filter(i => i.id !== n?.id && (!i.nghi_viec || i.id === n?.quan_ly_id)), n?.quan_ly_id || '', { rong: 'Theo trưởng phòng' }), { goi: 'Người này duyệt đơn và xem công' })}${o('Loại nhân viên', khoa(chon('loai', LOAI, n?.loai || 'thu_viec')))}
         ${o('Ngày vào làm', khoa(oNgay('ngay_vao', n?.ngay_vao || nay)), { bat: true })}${o('Ngày chính thức', khoa(oNgay('ngay_chinh', n?.ngay_chinh || '')), { goi: 'Đang thử việc thì là ngày dự kiến' })}
@@ -72,13 +70,13 @@
         ${minh ? '' : o('Ghi chú riêng của nhân sự', html`<textarea name="ghi_chu" rows="2">${n?.ghi_chu || ''}</textarea>`, { ca: true, goi: 'Nhân viên không xem được ô này' })}</div></details>`,
       luu: async f => {
         let g = Object.fromEntries(Object.entries(f).filter(([k]) => !k.startsWith('kn_')));
-        if (!n) g.kiem = $$('.nh-kn-dong', d).map(r => ({ phong_id: $('select', r).value, chuc_danh: $('input', r).value.trim(), tu: f.ngay_vao > nay ? f.ngay_vao : '' }));
+        if (!n) g.kiem = $$('.nh-kn-dong', d).map(r => ({ phong_id: $('select', r).value, chuc_danh: $('[name=kn_chuc]', r).value, tu: f.ngay_vao > nay ? f.ngay_vao : '' }));
         if (n) { g = { id: n.id, sua: n.sua || '' }; for (const k in f) if (!k.startsWith('kn_') && String(k === 'cham' ? +f[k] : f[k]) !== String(n[k] ?? '')) g[k] = f[k]; }
         const kq = await api.post(A + '/luu', g); NS.bo(); baoThem(n ? 'Đã lưu hồ sơ' : `Đã thêm ${f.ten}, mã ${kq.ma}`, kq.bao); xong(kq.id);
       },
     });
     if (n) return;
-    on(d, 'click', '[data-kn-them]', b => { const t = document.createElement('div'); t.className = 'nh-kn-dong'; ve(t, html`${chon('kn_phong', phongMo(c), '', { rong: 'Phòng kiêm nhiệm', nhan: 'Phòng kiêm nhiệm' })}${oChuc('kn_chuc', '', 'Chức danh')}<button type="button" class="nut-icon" data-kn-bo aria-label="Bỏ vị trí này">${icon('dong')}</button>`); $('[data-kn]', d).append(t); b.hidden = $$('.nh-kn-dong', d).length >= 10; $('select', t).focus(); });
+    on(d, 'click', '[data-kn-them]', b => { const t = document.createElement('div'); t.className = 'nh-kn-dong'; ve(t, html`${chon('kn_phong', phongMo(c), '', { rong: 'Phòng kiêm nhiệm', nhan: 'Phòng kiêm nhiệm' })}${NS.oChuc(c, 'kn_chuc')}<button type="button" class="nut-icon" data-kn-bo aria-label="Bỏ vị trí này">${icon('dong')}</button>`); $('[data-kn]', d).append(t); b.hidden = $$('.nh-kn-dong', d).length >= 10; $('select', t).focus(); });
     on(d, 'click', '[data-kn-bo]', b => { b.closest('.nh-kn-dong').remove(); $('[data-kn-them]', d).hidden = false; });
     /* Chọn tài khoản thì điền luôn tên, giới tính; vào làm đã lâu thì không cần việc nhận người */
     on(d, 'change', '[name=tai_khoan_id]', s => { const t = D?.nhac.tai_khoan.find(i => i.id === +s.value); if (!t) return; const a = $('[name=ten]', d), g = $('[name=gioi]', d); a.value ||= t.ten; g.value ||= t.gioi; });
@@ -142,7 +140,7 @@
     d.addEventListener('close', () => { if (doiRoi) App.lamMoi(); });
     const tai = async t => { doiRoi = true; if (t in TAB) tab = t; h = await App.nap(khung, () => api.get(A + '/mot', { id })); hien(); };
     const than = {
-      tin: () => { const n = h.nv, t = h.tai_khoan; return html`<h3>Vị trí</h3>${n.nghi_viec ? khoiVT(h, null, null) : html`${goiChuc(vt.c())}${khoiVT(h, vt.c(), vt.sua())}`}<h3>Công việc</h3>${dl([['Mã nhân viên', n.ma], ['Loại', NS.LOAI[n.loai]],
+      tin: () => { const n = h.nv, t = h.tai_khoan; return html`<h3>Vị trí</h3>${n.nghi_viec ? khoiVT(h, null, null) : html`${khoiVT(h, vt.c(), vt.sua())}`}<h3>Công việc</h3>${dl([['Mã nhân viên', n.ma], ['Loại', NS.LOAI[n.loai]],
         ['Vào làm', html`${fmt.ngay(n.ngay_vao)}${thamNien(n.ngay_vao, h.nay) && !h.da_nghi ? html` <span class="mo">(${thamNien(n.ngay_vao, h.nay)})</span>` : ''}`], ['Chính thức từ', chua(fmt.ngay(n.ngay_chinh))], n.nghi_viec && ['Làm việc tới hết', fmt.ngay(n.ngay_nghi)], n.ly_do_nghi && ['Lý do nghỉ', n.ly_do_nghi],
         ['Ca làm', n.cham ? h.ca : 'Không phải chấm công'], ['Tài khoản CRM', t ? html`${t.ten_dang_nhap}${t.hoat_dong ? '' : ' (đã khóa)'}` : chua('')], [`Phép năm ${h.nam}`, phepChu(h.phep), true]])}
         <h3>Cá nhân</h3>${dl([['Số điện thoại', goi(n.sdt)], ['Email', n.email ? html`<a href="mailto:${n.email}">${n.email}</a>` : chua('')], ['Ngày sinh', chua(fmt.ngay(n.ngay_sinh))], ['Giới tính', chua(Object.fromEntries(GIOI)[n.gioi])],
@@ -253,7 +251,7 @@
       const lay = () => api.get(A, NS.sach({ ...q }));
       const [d1, c] = await Promise.all([lay(), NS.chung()]); D = d1;
       const soNhac = dongNhac(D.nhac).length + !!D.nhac.tai_khoan.length;
-      ve(el, html`<div class="dau"><h1>Nhân viên</h1>${soNhac || D.nhac.sinh_nhat.length ? html`<button type="button" class="nut nh-mo-nhac ${soNhac ? 'co' : ''}" data-mo-nhac aria-expanded="false" aria-label="${soNhac ? `${soNhac} việc cần xử lý` : 'Sinh nhật sắp tới'}">${icon(soNhac ? 'canh' : 'lich')}${soNhac || D.nhac.sinh_nhat.length}</button>` : ''}<button type="button" class="nut" data-phong-ban aria-label="Phòng ban">${icon('khach')}<span class="ns-dai">Phòng ban</span></button><button type="button" class="nut chinh" data-them aria-label="Thêm nhân viên">${icon('them')}Thêm<span class="ns-dai">nhân viên</span></button></div>
+      ve(el, html`<div class="dau"><h1>Nhân viên</h1>${soNhac || D.nhac.sinh_nhat.length ? html`<button type="button" class="nut nh-mo-nhac ${soNhac ? 'co' : ''}" data-mo-nhac aria-expanded="false" aria-label="${soNhac ? `${soNhac} việc cần xử lý` : 'Sinh nhật sắp tới'}">${icon(soNhac ? 'canh' : 'lich')}${soNhac || D.nhac.sinh_nhat.length}</button>` : ''}<button type="button" class="nut nh-may" data-phong-ban>${icon('van_phong')}Phòng ban</button><button type="button" class="nut nh-may" data-chuc-danh>${icon('cot')}Chức danh</button><button type="button" class="nut nh-dt" data-co-cau aria-label="Phòng ban, chức danh">${icon('van_phong')}</button><button type="button" class="nut chinh" data-them aria-label="Thêm nhân viên">${icon('them')}Thêm<span class="ns-dai">nhân viên</span></button></div>
         <div data-o-loc>${oLoc(q)}</div>${NS.khoiHinh('nhan-vien', 'Cơ cấu và việc cần làm', html`<div data-tam>${cacTam(q)}</div>`, 'Bấm vào phòng để lọc danh sách bên dưới')}
         <div class="loc"><input type="search" name="tim" value="${q.tim}" placeholder="Tìm tên, mã, số điện thoại" aria-label="Tìm nhân viên">${chon('phong', c.phong.filter(p => !p.an).map(p => [p.id, p.ten]), q.phong, { rong: 'Mọi phòng', nhan: 'Phòng' })}${NS.nutHinh('nhan-vien')}</div><div class="bang the" data-ds>${bang(q, D.nay)}</div>`);
       const host = $('[data-ds]', el); let luot = 0;
@@ -274,7 +272,7 @@
       on(host, 'keydown', 'tr[data-id]', (r, e) => { if (e.key === 'Enter' && e.target === r) moHoSo(+r.dataset.id); });
       on(el, 'click', '[data-mo]', b => moHoSo(+b.dataset.mo, b.dataset.o, b.dataset.viec));
       on(el, 'click', '[data-het]', b => { $$('.nh-can li', el).forEach(l => { l.hidden = false; }); b.remove(); });
-      on(el, 'click', '[data-tu-tk]', b => App.lam(b, hopTuTK)); on(el, 'click', '[data-phong-ban]', b => App.lam(b, hopPhong));
+      on(el, 'click', '[data-tu-tk]', b => App.lam(b, hopTuTK)); on(el, 'click', '[data-phong-ban]', b => App.lam(b, hopPhong)); on(el, 'click', '[data-chuc-danh]', b => App.lam(b, NS.hopChuc)); on(el, 'click', '[data-co-cau]', b => App.menu(b, [{ ten: 'Phòng ban', icon: 'van_phong', lam: hopPhong }, { ten: 'Chức danh', icon: 'cot', lam: NS.hopChuc }]));
       on(el, 'click', '[data-them]', b => App.lam(b, () => hopHoSo(null, null, async id => { await App.lamMoi(); moHoSo(id, 'viec'); })));
       if (/^\d+$/.test(q0.id || '')) { history.replaceState(null, '', '#nhan-vien'); setTimeout(() => moHoSo(+q0.id, q0.o in TAB ? q0.o : 'tin')); }
     },

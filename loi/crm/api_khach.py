@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, don_pos, du_an, hang, ho_so, khach_vang, nguon, rules
+from . import api_anh, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -36,7 +36,7 @@ def _loc(x):
         dk.append('c.owner_id=?' if o else 'c.owner_id IS NULL')
         if o:
             ts.append(o)
-    tim, t = dk_tim(x.q.get('q'), ('c.name',), ('c.phone',))
+    tim, t = dk_tim(x.q.get('q'), (khach_so.TIM_TEN,), ('c.phone',))
     dk.append(tim)
     ts += t
     return ' AND '.join(dk), ts

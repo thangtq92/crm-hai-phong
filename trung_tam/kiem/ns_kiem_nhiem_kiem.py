@@ -12,6 +12,8 @@ with May(8726) as m:
     db = m.db()
     db.isolation_level = None
     ph = {r['ten']: r['id'] for r in db.execute('SELECT id,ten FROM phong')}
+    # Chức danh phải có trong danh sách mới chọn được (ns_chuc_danh_kiem.py kiểm riêng), nên khai sẵn những tên dùng dưới đây
+    db.executemany('INSERT INTO chuc_danh(ten,cap) VALUES(?,4)', [(t,) for t in ('Nhân viên Sale', 'Viết bài', 'Đào tạo', 'Thử', 'X', 'Bấm đúp', 'Quay phim', 'Phụ trách', 'Sale', 'Trực tin nhắn', 'Chụp ảnh', 'Dựng phim', 'Thứ mười một', 'Cố vấn', *(f'Việc {i}' for i in range(12)), *map(str, range(12)))])
     SALE, MKT, MEDIA, IT, VH = (ph[i] for i in ('Sale', 'Marketing', 'Media', 'IT', 'Vận hành'))
 
     def loi(ten, kq, chu_='', ma=400):
@@ -67,7 +69,7 @@ with May(8726) as m:
         r = hr.post(K, {'nv_id': v['b'], 'phong_id': MKT, 'chuc_danh': 'Thử', **o})
         kt('chặn ' + t, r[0] in (400, 404) and r[1].get('loi'), r)
     loi('chặn người lạ', hr.post(K, {'nv_id': 9999, 'phong_id': MKT, 'chuc_danh': 'X'}), ma=404)
-    kt('chữ dài bị cắt, thẻ HTML giữ nguyên là chữ', them('b', IT, '<b>' + 'x' * 500)[0] == 200 and len(db.execute('SELECT chuc_danh FROM kiem_nhiem WHERE nv_id=?', (v['b'],)).fetchone()[0]) == 80)
+    loi('tên lạ, thẻ HTML không có trong danh sách thì từ chối', them('b', IT, '<b>' + 'x' * 500), 'chưa có trong danh sách')
     db.execute('DELETE FROM kiem_nhiem WHERE nv_id=?', (v['b'],))
     kq = cung_luc(*[lambda: them('b', MKT, 'Bấm đúp')] * 4)
     kt('bốn lần bấm cùng lúc chỉ được một', sorted(i[0] for i in kq) == [200, 400, 400, 400], kq)

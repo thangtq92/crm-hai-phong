@@ -177,8 +177,8 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
 /* Máy ngang đang mở bàn phím: chỗ còn lại rất thấp nên cả hộp cùng cuộn, tiêu đề và nút không chiếm chỗ cố định */
 @media (max-height: 480px) { .co-phim dialog form { display: block; overflow-y: auto; } .co-phim dialog form > .than { max-height: none; overflow: visible; } }
 #toast { pointer-events: none; position: fixed; inset: auto auto calc(22px + var(--cao-duoi)) 50%; margin: 0; padding: 0; border: 0; background: none; overflow: visible; transform: translateX(-50%); }
-/* Xếp cột dọc: Safari trên iPhone kéo khung popover cao hết màn, thông báo vẫn chỉ cao bằng chữ */
-#toast:popover-open { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: auto; } .toast { flex: none; background: var(--chinh-dam); color: #fff; padding: 10px 16px; border-radius: var(--bo); box-shadow: var(--bong-noi); } .toast.loi { background: var(--do); pointer-events: auto; cursor: pointer; }
+/* Safari trên iPhone kéo khung popover cao hết màn, thông báo vẫn chỉ cao bằng chữ */
+#toast:popover-open { display: flex; flex-flow: column; justify-content: flex-end; align-items: center; gap: 8px; height: auto; } .toast { flex: none; background: var(--chinh-dam); color: #fff; padding: 10px 16px; border-radius: var(--bo); box-shadow: var(--bong-noi); } .toast.loi { background: var(--do); pointer-events: auto; cursor: pointer; }
 .toast:has(button) { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 6px 8px 6px 16px; pointer-events: auto; } .toast button { min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--bo); background: #ffffff1f; color: #fff; font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
 
 /* ---------- Đăng nhập ---------- */
@@ -236,7 +236,7 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
 }
 /* Tên khách trong danh sách: vùng chạm cao 40px mà dòng không giãn thêm */
 @media (max-width: 860px) {
-  button:is(.viec-ten, .lich-ten, .kt-ten, .don-chu) { min-height: 40px; padding-block: 9px; margin-block: -9px; } :is(.bang-so, .lc-loai, .bc-khoi) > summary { min-height: 40px; align-content: center; }
+  button:is(.viec-ten, .lich-ten, .kt-ten, .don-chu) { min-height: 40px; padding-block: 9px; margin-block: -9px; } .bang-so > summary { min-height: 40px; align-content: center; }
 }
 /* Thanh lọc có ô chọn: xuống dòng để thấy hết, các ô chia đều bề ngang */
 @media (max-width: 860px) {

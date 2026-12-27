@@ -138,25 +138,27 @@ window.SaBan = (() => {
     clearTimeout(hen); hen = setTimeout(hoi, mat || mangYeu() ? 15000 : d?.nguoi == null ? 1200 : NHIP);
   };
 
-  /* ---------- Vòng vẽ: tối đa 30 hình mỗi giây, đang yên 12 hình, khuất hay ẩn thẻ thì dừng hẳn ---------- */
+  /* ---------- Vòng vẽ: có chấm chạy thì 30 hình mỗi giây, chỉ có đèn nháy thì 5 hình, khuất hay ẩn thẻ thì dừng hẳn ---------- */
   const hienRa = () => el?.isConnected && !document.hidden && thay;
   const khungTinh = () => { ve_.khung(performance.now(), it.matches); };
-  const buoc = t => { vong = 0; if (!hienRa() || it.matches) return; if (t - cuoi > (ve_.dangChay() ? 31 : 80)) { cuoi = t; ve_.khung(t, false); } vong = requestAnimationFrame(buoc); };
+  const buoc = t => { vong = 0; if (!hienRa() || it.matches) return; if (t - cuoi > (ve_.dangChay() ? 31 : 190)) { cuoi = t; ve_.khung(t, false); } vong = requestAnimationFrame(buoc); };
   const chay = () => { if (!vong && hienRa()) { if (it.matches) khungTinh(); else vong = requestAnimationFrame(buoc); } };
   const day = () => { if (!hienRa()) return; chay(); if (Date.now() - (d ? d.gio * 1000 : 0) > NHIP - 500) hoi(); else { clearTimeout(hen); hen = setTimeout(hoi, NHIP); } };
 
   const tao = () => {
     el = document.createElement('section'); el.className = 'sb'; el.dataset.khongPhong = ''; el.setAttribute('aria-label', 'Sa bàn điều hành');
-    ve(el, html`<div class="sb-ban"><canvas aria-hidden="true"></canvas><div class="sb-dau"><i></i><div><h2></h2><p></p></div></div><p class="sb-nhip" title="Lượt gọi trong một phút qua, không tính ảnh và tệp giao diện"><b class="so"></b><small>lượt mỗi phút</small><span></span></p>
+    ve(el, html`<div class="sb-ban"><canvas class="sb-tinh" aria-hidden="true"></canvas><div class="sb-quang" aria-hidden="true"></div><canvas class="sb-dong" aria-hidden="true"></canvas><div class="sb-dau"><i></i><div><h2></h2><p></p></div></div><p class="sb-nhip" title="Lượt gọi trong một phút qua, không tính ảnh và tệp giao diện"><b class="so"></b><small>lượt mỗi phút</small><span></span></p>
       <div class="sb-nhan-ds"></div><div class="sb-xl-ds"></div><div class="sb-bay-ds" aria-hidden="true"></div></div><div class="sb-viec" hidden></div><p class="sb-chu"><span data-chuthich hidden></span><span>Vệt nhỏ chảy đều là đường truyền đang thông</span><span>Chấm đi chậm là trả lời lâu</span><span>Ba tủ giữa: CPU, RAM, ổ đĩa</span><span>Màn lớn: lượt gọi 5 phút qua</span></p><div class="sb-phai"></div><aside class="sb-the" hidden></aside>`);
-    ban = $('.sb-ban', el); ve_ = SaBanVe($('canvas', el), ok => { ban.classList.toggle('hong', !ok); if (d) { xep(); if (!vong) khungTinh(); } }); so_ = SaBanSo($('.sb-phai', el), { chu, giay, cach, it });
+    ban = $('.sb-ban', el); ve_ = SaBanVe($('.sb-dong', el), $('.sb-tinh', el), $('.sb-quang', el), ok => { ban.classList.toggle('co-nen', ok); ban.classList.toggle('hong', !ok); if (d) { xep(); if (!vong) khungTinh(); } }); so_ = SaBanSo($('.sb-phai', el), { chu, giay, cach, it });
     on(el, 'click', '[data-k]', b => chon(b.dataset.k)); const o_ = e => { const r = $('canvas', ban).getBoundingClientRect(); return e.target === ban || e.target.matches('.sb-nhan-ds, .sb-xl-ds') ? ve_.trung(e.clientX - r.left, e.clientY - r.top) : ''; }; ban.addEventListener('click', e => { const k = o_(e); if (k) chon(k); }); ban.addEventListener('pointermove', e => { ban.style.cursor = o_(e) ? 'pointer' : ''; }); on(el, 'click', '[data-xl]', b => chon(b.dataset.xl)); on(el, 'click', '[data-viec]', () => chon('viec')); on(el, 'click', '[data-dong-the]', () => chon(mo));
     on(el, 'click', '[data-toi]', b => { const e = $(`[data-sk-noi="${b.dataset.toi}"]`); if (!e) return; const g = e.closest('details'); if (g) g.open = true; e.scrollIntoView({ behavior: it.matches ? 'auto' : 'smooth', block: 'center' }); });
-    new IntersectionObserver(ds => { thay = ds.at(-1).isIntersecting; day(); }).observe(ban); new ResizeObserver(() => { if (d) { xep(); if (!vong) khungTinh(); } }).observe(ban);
+    new IntersectionObserver(ds => { thay = ds.at(-1).isIntersecting; day(); }).observe(ban); new ResizeObserver(() => { if (d) { xep(); if (!vong) khungTinh(); } else if (ban.clientWidth) ve_.co(ban.clientWidth, ban.clientHeight); }).observe(ban); /* chưa có số vẫn hiện phòng trước */
     document.addEventListener('visibilitychange', day); it.addEventListener('change', () => { cancelAnimationFrame(vong); vong = 0; if (d) { xep(); chay(); } });
   };
   return {
     /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ], may: hàm nhận CPU, RAM, ổ đĩa mỗi lần có số mới, api: hàm nhận cả nhịp để vẽ khung kết nối} */
+    /* Gọi ngay khi mở màn, trong lúc chờ số của cả màn: hỏi nhịp sớm để có đủ cùng lúc */
+    som() { if (!el) tao(); if (!d) api._goi('/tt/api/suc-khoe/nhip').then(r => { if (!d) { d = r; lai(); } }, () => { }); },
     gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; datApi = x.api; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
     soDo: () => { const s = ve_.sd, m = [...s.mau].sort((a, b) => a - b); return { khung: s.khung, tb: s.tong / s.khung, p95: m[Math.floor(m.length * .95)], max: s.max, nac: ve_.nac(), dangChay: !!vong }; },
   };

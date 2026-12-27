@@ -2,6 +2,7 @@
 Mở một Trung tâm riêng trong thư mục tạm với dự án giả (kiem/du_an_gia.py), không đụng dữ liệu thật."""
 import concurrent.futures as cf
 import datetime as dt
+import ctypes
 import gzip
 import hashlib
 import http.client
@@ -85,14 +86,23 @@ def cho(dk, giay=15):
     return False
 
 
-def con_song(pid):
+def giu(pid):
+    """Giữ đúng tiến trình pid, trả hàm hỏi còn sống không. Phải gọi trước khi tắt: Windows cấp lại số tiến trình rất nhanh, hỏi theo số thì có lúc trúng chương trình khác."""
     if os.name != 'nt':
-        try:
-            with open(f'/proc/{pid}/stat') as f:
-                return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
-        except OSError:
-            return False
-    return str(pid) in subprocess.run(['tasklist', '/fi', f'pid eq {pid}', '/nh'], capture_output=True, text=True).stdout
+        def song():
+            try:
+                with open(f'/proc/{pid}/stat') as f:
+                    return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
+            except OSError:
+                return False
+        return song
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+    k.OpenProcess.restype, k.OpenProcess.argtypes = ctypes.c_void_p, (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
+    k.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    h = k.OpenProcess(0x100000, 0, pid)  # SYNCHRONIZE; bài kiểm kết thúc thì tự nhả
+    if not h:
+        return lambda loi=ctypes.get_last_error(): loi != 87  # 87: tiến trình này đã tắt từ trước
+    return lambda: k.WaitForSingleObject(h, 0) != 0
 
 
 GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
@@ -150,9 +160,10 @@ def main():
     finally:
         db.close()
         con = pid_con(p.pid)
+        song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(con_song(i) for i in con), 20), con)
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -188,8 +199,12 @@ def nang_cap():
 def pid_con(cha):
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
-    r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True)
-    return [int(x) for x in r.stdout.split() if x.isdigit()]
+    for _ in range(3):  # máy bận thì Windows có lúc trả về rỗng
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True, errors='replace')
+        if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
+            return con
+        print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
+    return []
 
 
 def chay(la, db, goc):
@@ -303,6 +318,8 @@ def chay(la, db, goc):
     # ---- Tổng quan
     m, d = chu.get('/tt/api/tong-quan')
     kt('Tổng quan đủ ba dự án', m == 200 and [x['ma'] for x in d['ds']] == ['cham', 'hai', 'mot'], d)
+    # Chờ lượt lấy số vừa kích hoạt xong đã: máy chậm thì nó còn dở, lần đo sau bám vào lượt cũ thay vì mở lượt mới 3 giây
+    cho(lambda: all(x['luc'] and not x['dang_lay'] for x in chu.get('/tt/api/tong-quan')[1]['ds']))
     t = time.time()
     db.execute("UPDATE so_nay SET luc='2020-01-01T00:00:00'")
     db.commit()

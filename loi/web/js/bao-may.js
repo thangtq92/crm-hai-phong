@@ -61,7 +61,7 @@
 
   /* ---------- Mời bật, mỗi máy một lần, Để sau thì bảy ngày nữa mới hỏi lại ---------- */
   const moi = () => {
-    if (Date.now() - (+nhoM('moi-bao') || 0) < 7 * 864e5 || $('dialog[open]')) return; const sau = () => nhoM('moi-bao', String(Date.now()));
+    if (Date.now() - (+nhoM('moi-bao') || 0) < 7 * 864e5 || $('dialog[open],.tb-bang')) return; const sau = () => nhoM('moi-bao', String(Date.now()));
     if (co() && Notification.permission === 'default') the({ khoa: 'moi', icon: 'chuong', noi: 'Thông báo', tieu: `Bật thông báo trên ${dienThoai() ? 'điện thoại' : 'máy tính'} này`, nd: 'Có việc mới thì kêu ting ting và hiện lên màn hình, kể cả khi đã đóng CRM.', lau: 0, nut: [['Bật', async () => { sau(); if (await App.lam(null, bat)) { the({ khoa: 'xong', icon: 'xong', noi: 'Thông báo', tieu: 'Đã bật trên máy này', nd: 'Từ giờ có việc mới là bạn thấy ngay.', lau: 6 }); ting('', true); } }], ['Để sau', sau]] });
     else if (iPhone && !daCai && !co()) the({ khoa: 'moi', icon: 'chuong', noi: 'Thông báo', tieu: 'Nhận thông báo trên iPhone', nd: 'Bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính. Mở CRM từ biểu tượng đó rồi bật thông báo.', lau: 0, nut: [['Đã hiểu', sau]] });
   };

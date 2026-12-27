@@ -94,7 +94,7 @@ with May(8726) as m:
     ma, gd = m.nguoi('gd').get(ns.DUONG)
     m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
     m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
-    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/ket-noi-api.js', 'css/sa-ban.css', 'js/pm-ngang.js', 'js/pm-doc.js', 'img/pm-ngang-5.jpg', *(f'img/pm-{k}{t}' for k in ('ngang', 'doc') for t in ('.jpg', '-1.jpg', '-2.jpg', '-3.jpg', '-4.jpg'))):
+    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/ket-noi-api.js', 'css/sa-ban.css', 'js/pm-ngang.js', 'js/pm-doc.js', *(f'img/phong-{k}{t}' for k in ('ngang', 'doc') for t in ('.jpg', '-tot.jpg', '-canh.jpg', '-nguy.jpg'))):
         m.kt(f'sa bàn: tải được {t}', Nguoi(m.cong).get('/tt/' + t)[0] == 200)
     # Kết nối với hệ thống khác
     from trung_tam import ket_noi_api as kn

@@ -333,13 +333,17 @@ def luu(x):
         if cu:
             if 'sua' in b and (b['sua'] or '') != (cu['sua'] or ''):
                 raise Loi('Hồ sơ vừa có người khác sửa. Đóng lại, mở lên rồi sửa tiếp', 409)
+            if 'chuc_danh' in o:
+                o['chuc_danh'] = CD.chuan(d, o['chuc_danh'], cu['chuc_danh'])
             o = {k: v for k, v in o.items() if v != cu[k]}
             if o.keys() & {'cham', 'ca_id', 'ngay_vao', 'tai_khoan_id', 'ghi_chu', 'loai', 'ngay_chinh'}:
                 _chan_tu(x, cu, 'đổi ' + ', '.join(TEN_COT[k] for k in ('cham', 'ca_id', 'ngay_vao', 'tai_khoan_id', 'loai', 'ngay_chinh', 'ghi_chu') if k in o))
             if not o:
                 return {'id': id_, 'bao': []}
-        elif o.get('tai_khoan_id') == x.user['id'] and not o.get('cham', 1):
-            _chan_tu(x, o, 'bỏ chấm công')
+        else:
+            o['chuc_danh'] = CD.chuan(d, o.get('chuc_danh', ''))
+            if o.get('tai_khoan_id') == x.user['id'] and not o.get('cham', 1):
+                _chan_tu(x, o, 'bỏ chấm công')
         _kiem_noi(d, o, id_)
         if cu:
             if o.keys() & {'phong_id', 'chuc_danh'}:
@@ -640,4 +644,5 @@ def luu_phong(x):
     return {'id': id_}
 
 
-from . import ns_kiem_nhiem as KN  # noqa: E402  để cuối vì tệp đó dùng lại các hàm kiểm dữ liệu ở trên
+from . import ns_chuc_danh as CD  # noqa: E402
+from . import ns_kiem_nhiem as KN  # noqa: E402  để cuối vì hai tệp này dùng lại các hàm kiểm dữ liệu ở trên

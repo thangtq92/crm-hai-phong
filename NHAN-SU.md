@@ -11,6 +11,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 | Nền (đã xong) | `ns_nen.py` | `ns-chung.js` | `ns-chung.css` | `ns_nen_kiem.py`, `ns_quyen_kiem.py` |
 | 1 Hồ sơ | `ns_ho_so.py` | `ns-ho-so.js` (`nhan-vien`, `ho-so-toi`) | `ns-ho-so.css` tiền tố `nh-` | `ns_ho_so_kiem.py` 8721 |
 | 1 Kiêm nhiệm | `ns_kiem_nhiem.py` | khối "Vị trí" trong `ns-ho-so.js`, nhãn `NS.kiem`, `NS.phong` trong `ns-chung.js` | `.nh-vt`, `.ns-kiem`, `.ns-kn` | `ns_kiem_nhiem_kiem.py` 8726 |
+| 1 Chức danh | `ns_chuc_danh.py` | `ns-chuc-danh.js` (hộp trong `nhan-vien`, ô chọn `NS.oChuc`) | `.nh-cd`, `.nh-gom` | `ns_chuc_danh_kiem.py` 8734 |
 | 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
@@ -34,6 +35,12 @@ Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự 
 - Việc làm mỗi ngày phải xong trong một chạm trên điện thoại. Nhân viên 390 và 360 px là chính; quản lý dùng máy tính 1366.
 - Chữ đời thường, không gạch ngang dài, không emoji. Báo lỗi nói luôn cách sửa.
 - Trước khi chốt một lựa chọn, tự hỏi "có cách gọn hơn không", chọn rồi làm, ghi lý do một dòng trong báo cáo. Không hỏi lại trừ khi bế tắc.
+
+## Chức danh
+Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ sơ và kiêm nhiệm vẫn lưu tên (không đổi dạng trả về), nhưng `CD.chuan` chỉ nhận tên có trong danh sách, đang dùng; tên cũ của chính người đó thì giữ được. Không liên quan tới quyền. API, chỉ HR:
+- `GET ns/ho-so/chuc-danh`: `{ds: [{id, ten, cap, phong_id, phong, an, so, kiem, nguoi}], la: [{ten, so, kiem, nguoi, phong, goi_y}], chua, tong, cap}`; `la` là tên gõ tay từ trước chưa có trong danh sách.
+- `POST ns/ho-so/chuc-danh` `{id?, ten, cap, phong_id, an}` trả `{id, doi}`: đổi tên thì mọi hồ sơ đang giữ đổi theo.
+- `POST ns/ho-so/chuc-danh/gom` `{ds: [{ten, sang: id | 'moi'}]}` trả `{so}`: xếp tên gõ tay, sai một dòng thì không dòng nào đổi.
 
 ## Mảng 1: Hồ sơ
 - `GET ns/ho-so?tim&phong&tt&trang&moi` (HR): danh sách; `tt`: lam (mặc định), nghi, thu_viec. Kèm `nhac`: hợp đồng hết hạn trong `cai_dat.nhac_hd` ngày hoặc đã quá hạn mà chưa có bản mới, thử việc sắp hết, sinh nhật 7 ngày tới (chỉ ngày tháng), việc nhận hoặc nghỉ việc chưa xong, tài khoản CRM chưa có hồ sơ. `DEM['ho_so']` = hợp đồng cần xử lý + việc chưa xong (0 nếu không phải HR).

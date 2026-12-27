@@ -146,6 +146,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - GET /tt/api/viec/gon {cua: toi|giao, xong?}: `{quan_ly, tong, ds}` tối đa 30, cho màn Việc được giao trong chat.
   - **Phản hồi việc** (`viec_phan_hoi.py`): GET /tt/api/viec/phan-hoi {thang?, ai?, trang?, moi?}: `{thang, cai:{bat,phut,lan}, nguoi:[{ai,giao,dung,cham,bo,cho,nhieu}], tong, ds:[{id,loai:phieu|chat,ma,luc,han,tra,bo,bo_ly_do,bo_boi,ai,giao,ten,p,bo_duoc}], sua}`. POST .../bo {id, bo, ly_do}: quản lý bỏ hoặc tính lại một lần chậm. POST .../cai {bat, phut 5 tới 240, lan 1 tới 30}: Giám đốc, Chủ hệ thống. `dem(ids, tu, den)` là nền cho KPI, chưa nối vào lương.
   - Ở `viec/mot` có `nhanh`: `{id, ten, tt, han, tre, duyet, xong_khi, lam:[nhan|xong|duyet|tra|hoi|lui|lui_duoc|lui_khong], lui:{id,han,nd}|null}`. Mỗi tin ở `tb` có `viec` cùng dạng, `hoi` (mã câu hỏi chờ mình trả lời), `hoi_lai` (hỏi lại người gửi được).
+  - GET /tt/api/tb?loc=tat|lam|chua (lam: gấp và cần làm, chưa đọc). GET /tt/api/tb/dem có `chua`, `gap`, `lam`.
   - POST /tt/api/tb/hoi {viec|tin, nd}, /tt/api/tb/tra-loi {id, nd}, /tt/api/viec/lui {viec, han, ly_do}, /tt/api/viec/lui-duyet {id, dong_y}. 429: quá 20 lần một giờ.
 - **Gửi tin, giao việc** (`trung_tam/gui_tin.py`; quyền nhan_su hoặc lanh_dao).
   - GET /tt/api/gui-tb {trang, moi}: `{ds:[{id, tieu, cho, hen, gui_luc, kieu, muc, lap, xac_nhan, nguoi_gui, tong, da_nhan, da_xem, da_doc, xong, tre}], tong, chon, giao:[mã người giao được], mau, toi, gio}`.
@@ -165,6 +166,14 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 ### crm/kich_ban.json
 `{buoc:[{buoc,tinh_huong,loi,thao_tac}], nhanh:{rung|kho|bet|gau|viem|bac:{ten,hoi:[câu],loi,giai_phap,an_toan}}, tu_choi:[{khach_noi,muc_tieu,loi,tiep}], chot:[{ten,khi,loi,dat}], follow:[{moc:int|null,ten,muc_tieu,loi,ghi}], cskh:[{moc:int|null,ten,muc_tieu,loi,ghi}], san_pham:[{ten,vai_tro,loi,cach_dung}], thuong_hieu:[{ten,noi_dung,loi}], combo:[{ten,goi,xa,xit}], cham_diem:[{ten,toi_da,chuan}], xep_loai:[{muc,ten,hanh_dong}]}`
+
+## Sổ tính sẵn (`loi/crm/san_so.py`, 27/12)
+Để màn Đơn hàng, tìm khách và các báo cáo không phải đọc cả bảng mỗi lần mở, kết quả phân loại được ghi sẵn vào vài bảng phụ. Bảng phụ chỉ là bản tính lại được, xóa đi thì lần mở sau tự dựng.
+- `don_so.py`: `don_so` (mỗi đơn một dòng) và `don_nhom` (các nhãn: chặng, bước, thẻ, rủi ro). `api_don`, `api_bao_cao` lọc, đếm, xếp, chia trang bằng SQL trên bảng này.
+- `khach_so.py`: `khach_so` (tên không dấu, các lần mua), `khach_mon` (món đã mua), `don_tim` (người nhận không dấu). Dự án muốn thêm sổ thì viết một tệp như `du_an/msmile/mon_so.py`, nạp trong `luat.py`.
+- Sửa `orders`, `customers`, `don_dong`, `don_pos`, `don_xl`, `pos_sdt`, `pos_nguon`: trigger ghi khách bị đổi vào `so_cho`, trước khi lưu thì tính lại đúng các khách đó. Bảng mới có ảnh hưởng tới phân loại thì khai thêm vào `san_so.THEO`.
+- Sổ hỏng không chặn việc lưu: lỗi vào nhật ký, lần đọc sau tính bù. Đổi mã cách tính hoặc cấu hình dự án thì lần khởi động kế tiếp dựng lại cả sổ, nên lần đó mở lâu hơn.
+- Kiểm: `python -X utf8 -B loi/kiem_tra.py san_so`.
 
 ## Giao diện
 - Tệp trang gọi `App.page('id',{ten,icon,quyen?,async render(el,q){...}})`. `el` là khung mới mỗi lần vẽ, chưa nằm trong trang (chỉ dùng `$('..',el)`, không dùng document.querySelector). Vẽ bằng `ve(el, html\`...\`)`, gắn sự kiện bằng `on(el,...)`. Lưu xong gọi `App.lamMoi()`. KHÔNG đặt biến toàn cục (bọc trong IIFE) và không dùng `innerHTML` với chuỗi tự ghép. CSP chặn onclick="" nội tuyến.

@@ -38,29 +38,49 @@ def buoi(gio):
     return 0 if gio >= 23 or gio < 6 else 1 if gio < 11 else 2 if gio < 14 else 3 if gio < 18 else 4
 
 
-def nhom(don, nay=None):
-    """don: các đơn bán của một khách, cũ trước. Trả (khóa nhóm hoặc 'dang' hoặc '', [lý do], số ngày)."""
-    nay = _ngay(nay or hom_nay())
+def goc(don):
+    """Phần không phụ thuộc hôm nay của nhom(): (loại, ngày mốc). loại: '' chưa có đơn, can_than, dang, nhan, de_so, huy. don: các đơn của một khách, cũ trước."""
     don = [d for d in don if d['ban']]
     if not don:
-        return '', [], 0
-    cho, di = [d for d in don if d['tt'] == 'Chờ giao' and not d['de_so']], any(d['tt'] == 'Đang giao' for d in don)
+        return '', ''
+    cho = [d for d in don if d['tt'] == 'Chờ giao' and not d['de_so']]
     huy, hoan = sum(d['tt'] == 'Hủy đơn' and not d['de_so'] for d in don), sum(d['tt'] == 'Hoàn hàng' for d in don)
     if cho:
-        vi = [v for v in (len(cho) > 1 and f'Đang có {len(cho)} đơn chờ gửi, có thể đặt trùng', hoan and f'Từng hoàn {hoan} đơn', huy > 1 and f'Từng hủy {huy} đơn') if v]
-        return ('can_than' if vi else 'dang'), vi, (nay - _ngay(cho[-1]['created'])).days
-    if di:
-        return 'dang', [], 0
+        return 'can_than' if len(cho) > 1 or hoan or huy > 1 else 'dang', cho[-1]['created'][:10]
+    if any(d['tt'] == 'Đang giao' for d in don):
+        return 'dang', ''
     nhan = [d for d in don if d['tt'] == 'Giao thành công']
     if nhan:
-        n = (nay - _ngay(max(d['delivered'] or d['closed_at'] or d['created'] for d in nhan))).days
-        vi = [f'Nhận hàng {n} ngày trước' if n > 0 else 'Nhận hàng hôm nay'] + ([f'Khách quen, đã mua {len(nhan)} lần'] if len(nhan) > 1 else [])
-        return ('dang' if n < HOI_THAM else 'hoi_tham' if n < MOI_THEM else 'moi_them' if n <= HET_MOI else 'lau'), vi, n
-    n = (nay - _ngay(don[-1]['created'])).days
+        return 'nhan', max(d['delivered'] or d['closed_at'] or d['created'] for d in nhan)[:10]
+    return 'de_so' if all(d['de_so'] for d in don) else 'huy', don[-1]['created'][:10]
+
+
+def xep(loai, moc, nay=None):
+    """(khóa nhóm, số ngày) của một khách từ goc() tính tới hôm nay."""
+    n = (_ngay(nay or hom_nay()) - _ngay(moc)).days if moc else 0
+    if loai == 'nhan':
+        return 'dang' if n < HOI_THAM else 'hoi_tham' if n < MOI_THEM else 'moi_them' if n <= HET_MOI else 'lau', n
+    return 'lau' if loai in ('de_so', 'huy') and n > GOI_LAI else loai, n
+
+
+def nhom(don, nay=None):
+    """don: các đơn bán của một khách, cũ trước. Trả (khóa nhóm hoặc 'dang' hoặc '', [lý do], số ngày)."""
+    loai, moc = goc(don)
+    k, n = xep(loai, moc, nay)
+    don = [d for d in don if d['ban']]
+    if loai in ('', 'dang'):
+        return k, [], n
+    if loai == 'can_than':
+        cho = sum(d['tt'] == 'Chờ giao' and not d['de_so'] for d in don)
+        huy, hoan = sum(d['tt'] == 'Hủy đơn' and not d['de_so'] for d in don), sum(d['tt'] == 'Hoàn hàng' for d in don)
+        return k, [v for v in (cho > 1 and f'Đang có {cho} đơn chờ gửi, có thể đặt trùng', hoan and f'Từng hoàn {hoan} đơn', huy > 1 and f'Từng hủy {huy} đơn') if v], n
+    if loai == 'nhan':
+        lan = sum(d['tt'] == 'Giao thành công' for d in don)
+        return k, [f'Nhận hàng {n} ngày trước' if n > 0 else 'Nhận hàng hôm nay'] + ([f'Khách quen, đã mua {lan} lần'] if lan > 1 else []), n
     khi = 'hôm nay' if n <= 0 else f'{n} ngày trước'
-    if all(d['de_so'] for d in don):
-        return ('de_so' if n <= GOI_LAI else 'lau'), [f'Để lại số {khi}' + (f', đã {len(don)} lần' if len(don) > 1 else '')], n
-    return ('huy' if n <= GOI_LAI else 'lau'), [('Hoàn hàng' if don[-1]['tt'] == 'Hoàn hàng' else 'Hủy đơn') + f', đặt {khi}'], n
+    if loai == 'de_so':
+        return k, [f'Để lại số {khi}' + (f', đã {len(don)} lần' if len(don) > 1 else '')], n
+    return k, [('Hoàn hàng' if don[-1]['tt'] == 'Hoàn hàng' else 'Hủy đơn') + f', đặt {khi}'], n
 
 
 def mon_kem(db, ma, bo=(), lay=2):
