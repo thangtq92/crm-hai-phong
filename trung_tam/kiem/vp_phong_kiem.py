@@ -65,3 +65,7 @@ with May360(0) as m:
     khai = {i for dong in re.findall(r"\b(?:sale|mkt|vh|it): '([^']+)'", js) for i in dong.split()}
     kt('mã màn gắn với phòng đều là màn có thật', len(khai) > 25 and not khai - man, khai - man)
     kt('không còn đi lại ngẫu nhiên', 'random' not in doc('web/js/vp-luat.js') and 'VP.rd' not in doc('web/js/vp-luat.js'))
+    nd, do_ = doc('web/js/vp-nhan-dien.js'), doc('web/js/vp-do.js')
+    kt('đồng phục không chọn ngẫu nhiên, đổi theo tháng', 'random' not in nd and 'VP.rd' not in nd.split('VP.songDiem')[0] and 'VP.muaCua' in nd and 'VP.dongPhuc(n.ph, n.nu, this.thangNay, p.h)' in doc('web/js/vp-luat.js'))
+    kt('nội thất dùng đúng ba màu chính của thương hiệu', all(m in do_ for m in ('#0D2B4D', '#2C5D91', '#C99D3E')))
+    kt('ảnh đại diện chỉ đọc trên máy người xem, không gửi đi', 'fetch' not in nd and 'POST' not in nd and 'toDataURL' not in nd)

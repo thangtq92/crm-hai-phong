@@ -1,5 +1,5 @@
 /* Tính trước ánh sáng cho màn Văn phòng: node ban-cat/nuong-van-phong.js <thư mục ra> [chất lượng 1..4]
-   Chạy lại mỗi khi đổi hình khối ở trung_tam/web/js/vp-hinh.js, vp-do.js, vp-mat-bang.js. Ra san.raw, dinh.raw; ban-cat/nuong-anh.py đổi thành ảnh.
+   Chạy lại mỗi khi đổi hình khối ở trung_tam/web/js/vp-hinh.js, vp-do.js, vp-thiet-bi.js, vp-mat-bang.js. Ra san.raw, dinh.raw; ban-cat/nuong-anh.py đổi thành ảnh.
    Tia từ mỗi điểm bắn đều lên nửa cầu: gặp đèn trần, trời ngoài cửa kính, hoặc đồ vật đã sáng ở lượt trước. Nắng tính riêng, có bóng. */
 import { Worker, isMainThread, workerData, parentPort } from 'worker_threads';
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
@@ -14,7 +14,7 @@ function min(P, N, B, nv) {
 }
 
 if (isMainThread) {
-  globalThis.window = globalThis; for (const f of ['vp-hinh', 'vp-do', 'vp-mat-bang']) vm.runInThisContext(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
+  globalThis.window = globalThis; for (const f of ['vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang']) vm.runInThisContext(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
   const c = VP.dungCanh(), ra = process.argv[2], q = +(process.argv[3] || 2), nv = c.nv, W = VP.RONG, H = VP.SAU, t0 = Date.now();
   const nT = c.i.length / 3, T = new Float32Array(nT * 9); for (let i = 0; i < c.i.length; i++) { const v = c.i[i] * 3; T[i * 3] = c.p[v]; T[i * 3 + 1] = c.p[v + 1]; T[i * 3 + 2] = c.p[v + 2]; }
   /* Cây hộp bao: chia đôi theo trục dài nhất */

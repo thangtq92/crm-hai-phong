@@ -6,9 +6,9 @@
   const NE = [0, 1].flatMap(i => [0, 14, -14, 28, -28].map(dx => [i, dx])); // cách đặt nhãn phòng, thử lần lượt
   VP.San = async (goc, bao, buoc) => {
     buoc('Đang dựng bàn ghế, vách kính'); await nhuong(); const canh = VP.canh ||= VP.dungCanh(), cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Văn phòng Hải Phong nhìn từ trên cao'); goc.prepend(cv);
-    buoc('Đang bật đèn'); await nhuong(); const may = new VP.May(cv, { san: VP.ANH.san, dinh: VP.ANH.dinh, man: VP.anhMan(VP.ANH.logo) }, canh); buoc('Đang mời mọi người vào'); await nhuong();
+    buoc('Đang bật đèn'); await nhuong(); const may = new VP.May(cv, { san: VP.ANH.san, dinh: VP.ANH.dinh, man: VP.anhMan(VP.ANH) }, canh); buoc('Đang mời mọi người vào'); await nhuong();
     const doan = new VP.Doan(may), luat = new VP.Luat(canh), lop = document.createElement('div'); lop.className = 'vp-nhan'; cv.after(lop);
-    const M = may.may, dich = { ...M }, the = new Map(), bong = []; let theo = null, chon = null, laToan = true, chay = false, truoc = 0, W = 0, H = 0, tre = 0, xepLuc = 0, cham = 0, dem = 0, gio = 0, veLuc = 0, hut = 0, nhanh = !yen && innerWidth > 860 && (navigator.hardwareConcurrency || 4) >= 6 && (navigator.deviceMemory || 8) >= 8;
+    const M = may.may, dich = { ...M }, the = new Map(), bong = []; let theo = null, chon = null, laToan = true, chay = false, truoc = 0, W = 0, H = 0, tre = 0, xepLuc = 0, cham = 0, dem = 0, gio = 0, veLuc = 0, hut = 0, nhanh = !yen && (navigator.hardwareConcurrency || 4) >= 4 && (navigator.deviceMemory || 4) >= 4, dtMuot = 0;
     /* Phần sân khấu còn trống sau khi trừ bảng số bên trái và trục giờ. Máy quay lùi vừa đủ để cả văn phòng nằm gọn trong đó */
     const trong = () => W > 700 ? [W > 1100 ? 300 : 250, 54, 20, 92] : [8, 118, 8, 104], datLe = () => { const [a, b, c, d] = trong(); may.le = [(a - c) / W, (d - b) / H]; };
     const toan = (nga = 0) => {
@@ -52,7 +52,7 @@
     }
     /* ---- Vòng vẽ ---- */
     function vong(t) {
-      if (!goc.isConnected || !W) { chay = false; tre ||= setTimeout(bo, 60000); return; } requestAnimationFrame(vong); const dong = Object.keys(dich).some(k => Math.abs(dich[k] - M[k]) > (k === 'd' ? .01 : .0008)); if (document.hidden || t - veLuc < (dong || nhanh ? 12 : 31)) return; const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; veLuc = t; gio += dt; luat.buoc(dt);
+      if (!goc.isConnected || !W) { chay = false; tre ||= setTimeout(bo, 60000); return; } requestAnimationFrame(vong); const dong = Object.keys(dich).some(k => Math.abs(dich[k] - M[k]) > (k === 'd' ? .01 : .0008)); if (document.hidden || t - veLuc < (dong || nhanh ? 12 : 31)) return; const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; veLuc = t; gio += dt; dtMuot = dtMuot ? dtMuot + (dt - dtMuot) * .2 : dt; luat.buoc(Math.abs(dt - dtMuot) < .02 ? dtMuot : dt); /* lấy nhịp trung bình để bước chân không khựng khi một khung hình đến trễ */
       if (theo) { const p = luat.ds.find(q => q.id === theo); if (p) { dich.x = p.x; dich.z = p.z; } else theo = null; } if (dong) { const k = 1 - Math.exp(-dt * 7); for (const i in dich) M[i] += (dich[i] - M[i]) * k; may.doi(); } else if (may.k === 0) Object.assign(M, dich);
       may.bat(luat.man()); if (!may.k) may.tinhMay(); const ds = luat.hien, trong_ = ds.filter(p => { const [x, y] = may.chieu(p.x, .9, p.z); return x > -90 && x < W + 90 && y > -130 && y < H + 150; }); if (M.d < 18) doan.gan(); may.ve(gio, m => doan.ve(m, trong_), luat.bong(trong_)); if (t - xepLuc > 260) { xepLuc = t; xepNhan(ds); } nhan(ds); datRe(dt);
       /* Máy khỏe thì người đi lại vẽ đủ 60 hình mỗi giây; đo thấy không kịp thì về 30 cho đỡ nóng máy, không thử lại */
@@ -70,7 +70,7 @@
       chon(id, theo_) { chon = id; theo = theo_ ? id : null; const p = id && luat.ds.find(q => q.id === id); if (p && theo_) laToan = false, toi({ x: p.x, z: p.z, d: Math.min(M.d, 9), nga: .62 }); xepLuc = 0; },
       tenPhong(f) { for (const e of phongTen) { ve(e.e, f(e.p)); e.rong = null; } xepLuc = 0; }, moiRe() { if (reId && !bao.the(reId, theRe)) re(null); }, re, moiNhan() { for (const t of the.values()) t.luc = 0; },
       no(id, chu, ph, kieu = '') { if (bong.length > 14) return; const e = document.createElement('div'), p = VP.PHONG.find(q => q.id === ph) || VP.PHONG[6]; e.className = 'vp-no ' + kieu; e.textContent = chu; lop.append(e); bong.push({ e, id, luc: gio + bong.filter(b => b.id === id).length * .25, x: (p.o[0] + p.o[2]) / 2, z: (p.o[1] + p.o[3]) / 2 }); },
-      tivi(so) { may.gl.deleteTexture(may.tx.uAnh); may.tx.uAnh = may.hoa(VP.anhMan(VP.ANH.logo, so), { muot: 1, mip: 1, a: 1 }); may.doi(); }, nut(k) { dich.d *= k; gioiHan(); }, _may: may,
+      tivi(so) { may.gl.deleteTexture(may.tx.uAnh); may.tx.uAnh = may.hoa(VP.anhMan(VP.ANH, so), { muot: 1, mip: 1, a: 1 }); may.doi(); }, nut(k) { dich.d *= k; gioiHan(); }, _may: may,
     }; return San;
   };
 })();
