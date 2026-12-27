@@ -34,9 +34,10 @@
 .qd-them { margin-top: 12px; } .qd-them summary { font-weight: 600; cursor: pointer; } .qd-them ul { margin: 12px 0 0; padding: 0; list-style: none; columns: 2 380px; column-gap: 32px; } .qd-them ul li { display: flex; align-items: center; gap: 12px; padding: 4px 0; break-inside: avoid; } .qd-them ul b { flex: 0 0 118px; } .qd-them ol { margin: 12px 0; padding-left: 22px; } .qd-them ol li { padding: 2px 0; }
 
 @media (max-width: 1500px) { .qd-tq-o b { font-size: 20px; } .qd-tq-o > div { padding: 12px; } }
-@media (max-width: 1150px) { .qd-tq-o { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qd-tq-o > div:last-child { grid-column: 1 / -1; } .qd-o { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 861px) and (max-width: 1240px) { .qd-bang :is(td, th) { padding-inline: 6px; } .qd-ten { min-width: 185px; } .qd-lenh { min-width: 175px; } .qd-tq-o { gap: 8px; } .qd-tq-o b { font-size: 18px; } .qd-o { gap: 8px; } .qd-o button { grid-template-columns: 36px 1fr auto; gap: 2px 10px; padding: 12px; } .qd-o button > i { width: 36px; height: 36px; } .qd-o b { font-size: 26px; } }
+@media (max-width: 1000px) { .qd-tq-o { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qd-tq-o > div:last-child { grid-column: 1 / -1; } .qd-o { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-  .ta-the-man { margin-left: 0; width: 100%; } .ta-the-man button { flex: 1 1 auto; padding: 8px 6px; }
+  .ta-the-man { margin-left: 0; width: 100%; } .tab.ta-the-man button { flex: 1 1 auto; padding: 8px 4px; font-size: 13.5px; }
   /* Việc phải làm đứng trước số tổng quan */
   [data-qd] { display: flex; flex-direction: column; } [data-qd] > * { min-width: 0; } [data-qd] > .qd-o { order: -1; } [data-qd] > [data-v=nhac] { order: -2; } .qd-tq-o { gap: 8px; } .qd-tq-o > div { padding: 9px 12px; } .qd-tq-o b { margin: 1px 0 0; font-size: 18px; } .qd-tq-dau .tab { order: 3; width: 100%; } .qd-tq-dau .tab button { flex: 1; }
   /* Thẻ camp: bốn mốc ROAS một hàng, nút bấm nằm cuối thẻ */

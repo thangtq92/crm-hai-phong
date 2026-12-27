@@ -162,7 +162,7 @@ Object.assign(_i, {
     on(el, 'click', '[data-chep]', b => App.lam(b, async () => App.chep((await api.get('/api/camp/chep', { ngay })).chu)));
     /* Thêm hoặc sửa một dòng. Camp đã lên chỉ sửa tên và ngân sách */
     const hopDong = r => App.modal({
-      tieuDe: r ? 'Sửa camp mới' : 'Thêm camp mới', nut: r ? 'Lưu' : 'Thêm dòng',
+      tieuDe: r ? 'Sửa camp mới' : 'Thêm camp mới', huongDan: 'dao-ads.nhan-ban', nut: r ? 'Lưu' : 'Thêm dòng',
       than: html`<div class="luoi">${O.map(([k, t, goi]) => { const v = r ? k === 'ngan_sach' ? so(r[k]) : r[k] : k === 'muc_tieu' ? MUC_TIEU : k === 'ngan_sach' ? so(NGAN_SACH) : '', khoa = r?.tt === 'da_len' && !['ten_camp', 'ngan_sach'].includes(k) ? html`disabled` : '';
         return o(t, k === 'loai' ? html`<select name="loai" ${khoa}>${LOAI.map(l => html`<option ${l === (v || 'CBO') ? 'selected' : ''}>${l}</option>`)}</select>` : html`<input name="${k}" ${khoa} class="${k === 'ngan_sach' ? 'o-tien' : ''}" ${k === 'ngan_sach' ? html`inputmode="numeric"` : ''} ${goi ? html`list="qd-ds-${goi}"` : ''} value="${v}" maxlength="${['camp_goc', 'ten_camp'].includes(k) ? 200 : 80}" autocomplete="off">`,
           { bat: ['ma', 'tk', 'page', 'ngan_sach'].includes(k), ca: ['camp_goc', 'ten_camp'].includes(k), goi: k === 'camp_goc' ? 'Để trống nếu làm mới' : k === 'ten_camp' ? 'Để trống thì CRM tự đặt' : '' }); })}</div>`,

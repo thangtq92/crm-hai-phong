@@ -11,7 +11,7 @@
     const { roas, tien: gon } = App.ads, so = v => Number(v || 0).toLocaleString('vi-VN');
     let S = null, F = null, dang = qc, loi = '';
     const dong = new Set();
-    const d = App.modal({ tieuDe: 'Chiến dịch', rong: 'cq-hop', than: html`<div class="cq"><div class="cq-cay" data-cay><p class="mo cq-cho">Đang lấy số…</p></div><div class="cq-xem" data-xem></div></div>` });
+    const d = App.modal({ tieuDe: 'Chiến dịch', huongDan: 'phan-tich', rong: 'cq-hop', than: html`<div class="cq"><div class="cq-cay" data-cay><p class="mo cq-cho">Đang lấy số…</p></div><div class="cq-xem" data-xem></div></div>` });
     const khung = $('.cq', d), oCay = $('[data-cay]', d), oXem = $('[data-xem]', d);
     ve($('header h2', d), html`<span class="cq-tieu" title="${camp}">${camp}</span>`);
 

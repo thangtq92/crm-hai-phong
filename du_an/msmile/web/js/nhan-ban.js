@@ -15,7 +15,7 @@
     them_bai: ['Thêm bài vào nhóm có sẵn', 'them', 'Không tạo camp mới, chỉ thêm bài', 'bai'],
   };
   const NUT = { MESSAGE_PAGE: 'Gửi tin nhắn', SHOP_NOW: 'Mua ngay', LEARN_MORE: 'Tìm hiểu thêm', ORDER_NOW: 'Đặt hàng', SIGN_UP: 'Đăng ký', CALL_NOW: 'Gọi ngay', GET_OFFER: 'Nhận ưu đãi' }, LOAI = { VIDEO: 'Video', PHOTO: 'Ảnh', SHARE: 'Bài chia sẻ', STATUS: 'Bài viết' };
-  const XEP = [['dt', 'Doanh số cao'], ['roas', 'ROAS cao'], ['chi', 'Chi nhiều'], ['ten', 'Tên A đến Z']], KY = [['7', 'Số 7 ngày'], ['3', 'Số 3 ngày'], ['14', 'Số 14 ngày'], ['30', 'Số 30 ngày']];
+  const TT = [['bat', 'Đang bật'], ['tat', 'Đã tắt'], ['', 'Tất cả']], XEP = [['dt', 'Doanh số cao'], ['roas', 'ROAS cao'], ['chi', 'Chi nhiều'], ['ten', 'Tên A đến Z']], KY = [['7', 'Số 7 ngày'], ['3', 'Số 3 ngày'], ['14', 'Số 14 ngày'], ['30', 'Số 30 ngày']];
   const BAI = 30, boDau = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase(), gon = v => App.ads.tien(v), so1 = v => Number(String(v).replace(/[^\d-]/g, '') || 0), rutTen = s => s.replace(/\s*(-\s*)?(Bản sao|Copy|NB \d\d-\d\d).*$/i, '').trim() || s;
 
   App.nhanBan = async (host, q = {}) => {
@@ -34,7 +34,7 @@
 
     ve(vung('chinh'), html`<div class="nb-khung"><section class="nb-trai"><div class="loc nb-loc"><input type="search" name="tim" value="${F.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page">
         ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Mọi tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Mọi Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
-        <div class="tab" role="group" aria-label="Trạng thái camp">${[['bat', 'Đang bật'], ['tat', 'Đã tắt'], ['', 'Tất cả']].map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div></div><div data-ds></div></section>
+        ${dienThoai() ? chon('tt', TT, F.tt, { nhan: 'Trạng thái camp' }) : html`<div class="tab" role="group" aria-label="Trạng thái camp">${TT.map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div>`}</div><div data-ds></div></section>
       <aside class="khoi nb-phai" data-phai aria-label="Cách nhân bản"></aside></div><button type="button" class="nut chinh nb-day" data-xuong hidden></button>`);
     const oDs = vung('ds'), oPhai = vung('phai');
 
@@ -156,7 +156,7 @@
       const ds = dung(), ma = maMoi(), loi = loiChung(ds); if (loi) return App.toast(loi, 'loi');
       const chay = C.chay, ngay = C.ngay, tongTien = d => { const t = $$('[name^=ns]', d).reduce((s, i) => s + so1(i.value), 0); return t ? html`Tổng ngân sách <b class="so">${fmt.tien(t)}</b> mỗi ngày. ` : ''; }, khi = { tat: 'Tạo xong để tắt, chưa tiêu tiền.', hen: `Chạy từ 0 giờ ${thuNgay(ngay)}.`, ngay: 'Chạy ngay, bắt đầu tiêu tiền khi tạo xong.' }[chay];
       App.modal({
-        tieuDe: `Nhân bản ${ds.length} ${{ camp: 'camp', nhom: 'nhóm', bai: 'bài' }[ds[0].cap]}`, rong: 'rong', nut: chay === 'ngay' ? 'Nhân bản và chạy ngay' : 'Nhân bản',
+        huongDan: 'dao-ads.nhan-ban', tieuDe: `Nhân bản ${ds.length} ${{ camp: 'camp', nhom: 'nhóm', bai: 'bài' }[ds[0].cap]}`, rong: 'rong', nut: chay === 'ngay' ? 'Nhân bản và chạy ngay' : 'Nhân bản',
         than: html`<p class="${chay === 'ngay' ? 'nhac vang' : ''}"><span><span data-tong></span>${khi}</span></p><p class="mo">${CACH[C.cach][0]}. ${CACH[C.cach][2]}. Sửa tên, ngân sách từng bản ngay ở đây nếu cần.</p>
           <div class="bang nb-xem"><table><thead><tr><th>#</th><th>Tên bản mới</th><th>Bài</th>${ds[0].cap !== 'bai' ? html`<th class="phai-chu">Ngân sách ngày</th>` : ''}</tr></thead><tbody>${ds.map((x, i) => html`<tr><td class="so">${i + 1}</td><td><input name="ten${i}" value="${x.ten}" maxlength="200" aria-label="Tên bản ${i + 1}" autocomplete="off"></td><td class="so">${x.bai ? x.bai.length : 1}</td>${x.cap !== 'bai' ? html`<td class="phai-chu">${x.coTien ? html`<input class="o-tien so" name="ns${i}" inputmode="numeric" value="${fmt.so(x.ngan_sach)}" aria-label="Ngân sách bản ${i + 1}">` : html`<span class="mo">Theo camp</span>`}</td>` : ''}</tr>`)}</tbody></table></div>`,
         mo: d => { const t = () => ve($('[data-tong]', d), tongTien(d)); t(); on(d, 'input', '[name^=ns]', t); },
@@ -166,7 +166,7 @@
           const kq = await api.post('/api/fb/nhan_nhieu', { ma, chay, ngay: chay === 'hen' ? ngay : '', viec: gui.map(({ cap, id, ten, bai, ngan_sach, nhom, tach, dich, coTien }) => ({ cap, id, ten, bai, nhom, tach, dich, ...(coTien ? { ngan_sach } : {}) })) });
           if (!kq.xong.length) throw new Error(kq.bo[0]?.loi || 'Chưa gửi được bản nào');
           App.toast(`Đã gửi ${kq.xong.length} việc. Theo dõi ở mục Việc trên Facebook phía dưới`); chonB.clear(); doiChon(); theo?.().then(() => vung('viec').scrollIntoView({ behavior: 'smooth', block: 'start' }));
-          if (kq.bo.length) App.modal({ tieuDe: `${kq.bo.length} bản chưa gửi được`, than: html`<ul class="dk-ds">${kq.bo.map(b => html`<li>${b.ten}<span class="qd-do">${b.loi}</span></li>`)}</ul>` });
+          if (kq.bo.length) App.modal({ huongDan: 'dao-ads.nhan-ban', tieuDe: `${kq.bo.length} bản chưa gửi được`, than: html`<ul class="dk-ds">${kq.bo.map(b => html`<li>${b.ten}<span class="qd-do">${b.loi}</span></li>`)}</ul>` });
         },
       });
     };

@@ -32,14 +32,14 @@ Có hai bộ mốc riêng:
 
 :::hinh so-quy-trinh Bộ mốc của khách đã mua
 nhip | Nhịp mua lại thật | Khách của bạn thường quay lại sau bao nhiêu ngày. Nên đặt mốc mời mua quanh đó.
-ngay | Ngày và việc cần làm | Sửa thẳng trong ô. Dòng dưới cho biết sẽ rơi vào thứ mấy.
+ngay | Ngày và việc cần làm | Bấm vào mốc để mở ra sửa. Dòng dưới cho biết sẽ rơi vào thứ mấy.
 loi | Lời nhắn mẫu | Viết sẵn câu nhắn, sale chép gửi khách.
 moi | [[Mời mua lại]] | Chọn đúng một mốc để mời khách mua tiếp.
 them | [[Thêm mốc]] | Tối đa {{loi/crm/quy_trinh.py:TOI_DA_MOC}} mốc. Ít mốc mà gọi đủ vẫn hơn nhiều mốc bỏ dở.
 ky | Hết mốc thì sao | Khách chưa mua lại vẫn được hỏi thăm đều, cách nhau chừng này ngày.
 :::
 
-Bấm hình thùng rác để bỏ một mốc. Trong mỗi bộ, hai mốc không được trùng ngày. Tên việc không được trùng nhau, kể cả giữa hai bộ.
+Mở mốc ra rồi bấm [[Bỏ mốc này]] để bỏ. Trong mỗi bộ, hai mốc không được trùng ngày. Tên việc không được trùng nhau, kể cả giữa hai bộ.
 
 :::vi-du
 Chị Lan nhận hàng hôm nay. Ngày 3, sale được nhắc hỏi chị dùng có hợp không. Ngày 15 hỏi mức hài lòng. Ngày 30 mời mua thêm. Chị mua đơn mới thì lịch tính lại từ đầu theo đơn đó.

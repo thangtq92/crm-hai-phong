@@ -31,3 +31,4 @@
   .bang.the tbody tr.ta-muc { display: block; padding: 6px 2px; margin: 0; border: 0; background: none; box-shadow: none; } .bang.the .ta-muc td { background: none; }
   .ta-nguon dl { grid-template-columns: 1fr; gap: 2px; } .ta-nguon dd { margin-bottom: 8px; } .ta-mot td, .ta-mot th { padding-inline: 6px; } .ta-cot { display: none; } .ta-nut .nut { flex: 1; }
 }
+@media (min-width: 861px) { .ta-ten b { -webkit-line-clamp: 3; } }

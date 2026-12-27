@@ -32,7 +32,7 @@ Mở Cài đặt, mục Chính sách. Đặt một lần, sale nào cũng theo c
 
 :::hinh ban-chinh-sach Mức sale được tự quyết và câu trả lời chung
 giam | [[Sale tự giảm tối đa]] | Tính gộp cho mỗi khách trong một ngày. Để 0 thì đồng nào cũng phải xin duyệt.
-nghe | [[Dừng gọi sau khi không nghe máy]] | Gọi đủ số lần này mà chưa được thì nhịp gọi giãn ra.
+nghe | [[Thôi gọi lại hằng ngày sau khi không nghe máy]] | Gọi đủ số lần này mà chưa được thì nhịp gọi giãn ra.
 uu | [[Ưu đãi]] | Ghi ưu đãi đang chạy. Sale mở xem được ngay khi đang gọi.
 doi | [[Đổi trả]] | Ghi rõ đổi trong mấy ngày, điều kiện gì, để sale không hứa quá.
 :::

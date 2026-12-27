@@ -79,5 +79,5 @@ def tin(db, moc, ng):
         ds.append(mo('camp_tat', 'camp', ai, ma(tat), f'{len(tat)} camp nên tắt hôm nay', 'Đang lỗ hoặc đã chi nhiều mà chưa ra đơn.', '#dao-ads', 'Xem camp', 180))
     if giu:
         nay = hom_nay()
-        ds.append(mo('camp_giu', 'camp', ng.co('ms_camp', 'ms_ads'), ma(giu), f'{len(giu)} camp đừng tắt vội', 'Facebook báo ít đơn, đơn thật vẫn có lãi.', f'#ads-pos?ky=chon&tu={cong_ngay(nay, -2)}&den={nay}', 'Xem đối chiếu', 180))
+        ds.append(mo('camp_giu', 'camp', ng.co('ms_camp', 'ms_ads'), ma(giu), f'{len(giu)} camp đừng tắt vội', 'Facebook báo ít đơn, đơn thật vẫn có lãi.', f'#ads-pos?ky=chon&tu={cong_ngay(nay, -2)}&den={nay}&muc=canh', 'Xem đối chiếu', 180))
     return {'moc': {'nb': luc}, 'tin': ds, 'su_kien': su_kien, 'nhan': {'camp': ai, 'nhan_ban': ai, 'khoa_fb': ai}}
