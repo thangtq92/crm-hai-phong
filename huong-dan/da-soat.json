@@ -1,5 +1,5 @@
 {
- "_ban": "3.55",
+ "_ban": "3.56",
  "ai-xem-duoc-gi": {
   "loi/crm/quyen.py": "b345c14bf716",
   "loi/web/js/phan-quyen.js": "8baa49e96c20",
@@ -240,9 +240,9 @@
   "trung_tam/giam_sat.py": "7f10d14530ea",
   "trung_tam/so_loi.py": "a3f2b2dcce2e",
   "trung_tam/suc_khoe.py": "bfdadba927b0",
-  "trung_tam/nhip_song.py": "00eda6263f12",
-  "trung_tam/web/js/sa-ban.js": "d1686b578251",
-  "trung_tam/web/js/sa-ban-ve.js": "b319184b541a",
+  "trung_tam/nhip_song.py": "a9a29be39b4f",
+  "trung_tam/web/js/sa-ban.js": "380b2019153b",
+  "trung_tam/web/js/sa-ban-ve.js": "8d35a296d3de",
   "trung_tam/web/js/sa-ban-so.js": "946f24bc0153",
   "trung_tam/web/js/ket-noi-api.js": "d12aa86c3f1f",
   "trung_tam/ket_noi_api.py": "a2bf2f77f981",

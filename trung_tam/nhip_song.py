@@ -146,7 +146,7 @@ def _ban_len():
     return kq
 
 
-GAN = {'mk': 'nguoi', 'sao': 'sao', 'hong': 'kho'}  # cảnh báo nằm ở nút nào trên sa bàn; không có ở đây thì ở máy chủ
+GAN = {'mk': 'nguoi', 'sao': 'sao', 'hong': 'kho', **dict.fromkeys(('cpu', 'ram', 'dia', 'inode', 'web', 'tat'), 'may')}  # cảnh báo nằm ở nút nào trên sa bàn; không có ở đây (lỗi phần mềm, chứng chỉ, mã bị sửa) thì ở dải việc dưới hình
 
 
 def _doc_nen():
@@ -166,7 +166,7 @@ def _doc_nen():
         if r['dong']:
             tin.append(dict(luc=r['dong'], loai='on', muc='tot', chu='Đã ổn lại: ' + r['tieu'], noi=''))
     tin += [dict(luc=r['den'], loai='cb', muc='canh', chu=f"Web dừng từ {r['tu'][11:16]}", noi=r['vi']) for r in sap] + _ban_len()
-    mo = [dict(muc=r['muc'], tieu=r['tieu'], mo=r['mo'], nut=GAN.get(r['khoa'].partition('-')[0], 'may')) for r in cb if not r['dong']]
+    mo = [dict(muc=r['muc'], tieu=r['tieu'], mo=r['mo'], nut=GAN.get(r['khoa'].partition('-')[0], 'viec')) for r in cb if not r['dong']]
     return dict(cb=mo, song=song, kho=kho, dang=dict(dang), nguoi=tong, tin=sorted(tin, key=lambda t: t['luc'], reverse=True))
 
 

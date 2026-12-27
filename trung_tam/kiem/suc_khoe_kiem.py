@@ -80,6 +80,7 @@ with May(8726) as m:
     ns._o[nay + 1] = {}
     ns._o.pop(nay, None)
     ns.dem('/tt/api/toi', 200, 1, 1)
+    m.kt('sa bàn: tủ máy chủ chỉ nhận chuyện của máy, lỗi phần mềm nằm ở dải dưới hình', ns.GAN.get('ram') == ns.GAN.get('tat') == 'may' and not {'loi', 'ssl', 'ma'} & set(ns.GAN), ns.GAN)
     m.kt('sa bàn: ô cũ quá 6 phút bị bỏ, bộ nhớ không phình', len(ns._o) <= ns.SO_O + 14, len(ns._o))
     ns.time.sleep(6)
     n0 = chu.get(ns.DUONG)[1]
