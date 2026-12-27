@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.65 (đang chạy)** | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
+| **3.66 (đang chạy)** | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
+| 3.65 | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
 | 3.64 | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
 | 3.63 | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
 | 3.62 | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
@@ -93,6 +94,49 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.66, 28/12/2026 01:41
+
+**Cập nhật**
+- Màn mới Khách thuê phần mềm (Quản trị, chỉ Chủ hệ thống): thêm công ty thuê, kiểm tên miền năm bước, gói, số người dùng, hạn dùng, khóa, mở lại, sao lưu, cấp lại link kích hoạt.
+- Mỗi công ty thuê chạy một CRM riêng, kho dữ liệu riêng, tên và logo riêng. Chủ công ty tự đặt mật khẩu bằng link dùng một lần, trong 7 ngày.
+- Gói còn 7 ngày thì nhắc chủ công ty. Quá hạn thì chỉ xem và tải, không mất dữ liệu. Đủ số người thì không thêm được nữa.
+- Mỗi lần lên bản mới, CRM của từng khách được mở lại lần lượt và kiểm còn sống.
+- Hướng dẫn: thêm bài Mở CRM cho một công ty thuê phần mềm.
+- Trợ lý Văn phòng, chạy bằng luật, không gọi AI. Bước đầu chỉ bật cho một tài khoản quản lý.
+- Giữa chiều ngày làm việc: gộp việc trễ, chưa nhận, hạn hôm nay chưa cập nhật, báo xong thiếu kết quả thành một tin riêng cho mỗi người, có nút mở việc.
+- Cuối ngày: báo cáo việc xong, việc trễ, việc chờ duyệt, ai trong ca chưa mở CRM. Quản lý chỉ nhận phần dự án mình.
+- Màn Văn phòng có ô Trợ lý: ai cần giúp, lý do, nút Nhắc và Giao việc.
+- Hỏi cách dùng: gõ câu hỏi, CRM đưa đúng bài và mục trong Hướng dẫn. Không có thì gửi câu hỏi cho quản lý.
+- Cài đặt hệ thống có mục bật, tắt Trợ lý cho toàn công ty và từng dự án.
+- Hướng dẫn: thêm bài Trợ lý Văn phòng.
+- Tạo dự án: bước Xem lại có công tắc "Nhập dữ liệu mẫu để dùng thử". Dự án bán lẻ có khoảng 600 khách giả trong 6 tháng, kèm đơn, lịch chăm, sự cố, phiếu chấm, xin giảm giá, quảng cáo, 3 nhân viên mẫu; chưa có sản phẩm thì thêm 5 món mẫu. Dự án dịch vụ có 18 hạng mục ở đủ các bước duyệt, kho tri thức và 4 người mẫu.
+- Bộ mẫu dựng theo đúng sản phẩm, mốc chăm, nguồn khách và ô hồ sơ đã khai của từng dự án.
+- Dự án dịch vụ có nút Xóa dữ liệu mẫu trong Cài đặt và trong màn Sao lưu của Quản trị.
+- Hướng dẫn: sửa ba bài về tạo dự án, dự án dịch vụ, xóa dữ liệu mẫu.
+
+**Đã sửa lỗi**
+- Lưu thiết lập dự án và tạo dự án mới báo "Chưa kiểm được thiết lập, thử lại sau ít giây" với mọi dự án. Lõi tìm khung mẫu trong thư mục mã, còn máy chủ để khung mẫu ở thư mục dữ liệu.
+- Dự án chưa có kịch bản riêng lấy đúng kịch bản mẫu trên máy chủ.
+- Nút Tự sửa ở Sổ lỗi dò được tệp phần riêng của dự án trên máy chủ.
+- Màn Văn phòng báo "Phần mềm gặp lỗi, thao tác chưa được lưu" ở hai dự án Dịch vụ.
+- Bộ kiểm phần đơn hàng đọc mốc chăm sau bán theo từng dự án, hết bốn phép báo hỏng sai ở Thezela.
+- Điện thoại: số thứ hạng không còn đè lên tên dài trong các khối xếp hạng.
+- Danh sách "Bắt đầu dùng" chỉ hiện bước Xóa dữ liệu mẫu khi dự án đang có mẫu.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Phần khởi tạo trên máy chủ phải cài riêng một lần. Chưa cài thì màn Khách thuê báo chưa cài và không thêm khách được.
+- Bản sao lưu của khách thuê nằm trên máy chủ, chưa gửi Google Drive.
+- Chủ công ty thuê quên mật khẩu thì chưa có nút tự lấy lại.
+- Bộ nhớ máy chủ hiện chỉ đủ cho vài khách nhỏ.
+- Hỏi cách dùng tìm theo từ khóa, câu hỏi viết quá khác bài hướng dẫn thì có thể đưa bài chưa đúng.
+- Trợ lý chỉ biết việc đã ghi trong CRM, việc giao miệng thì không tính.
+- Số mẫu của dự án bán lẻ cộng vào Tổng quan công ty cho tới khi xóa. Màn tạo dự án đã ghi rõ điều này.
+- Dữ liệu của An Cung, Msmile, Thezela, Vinalift, EIA không bị nạp thêm gì. Dự án đã có khách thật hoặc đang nối nơi bán thì không nạp mẫu chung được.
+- Bản quay lại: `/root/truoc-g14beb99f.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.65, 27/12/2026 22:40
 
