@@ -18,6 +18,11 @@
 - Bảng: thêm lớp `the` vào `.bang`; mỗi `td` có `data-nhan="Tên cột"`, `td.dau-the` (tiêu đề thẻ), `td.goc-the` (góc phải trên, thường là trạng thái), `td.ca-dong`, `td.bo-dd` (ẩn trên điện thoại). Điện thoại chỉ giữ 3–5 mẩu tin quan trọng mỗi thẻ.
 - Thanh lọc `.loc`, `.tab` tự vuốt ngang.
 
+## Tấm số có hình (mẫu: màn Khai thác khách)
+- `js/tam.js` + `css/tam.css`: `Tam.nhom` ô lọc có màu thay dãy tab chữ, `Tam.tien` một con số chính trên tấm xanh đậm, `Tam.cot / dai / hang / vong` mỗi tấm một hình, `Tam.luoi` xếp tấm. Bấm vào hình là lọc danh sách.
+- Hình phải trả lời câu người dùng hỏi khi mở màn. Số trên hình cùng điều kiện lọc, cùng phạm vi quyền với danh sách. Chưa có số thì ẩn tấm.
+- Màn làm việc hằng ngày của sale: danh sách vẫn thấy ngay, phần hình thu gọn được và nhớ lựa chọn; điện thoại mặc định thu gọn.
+
 ## Sinh động mà nhẹ
 - `chuyen-dong.js` và `chuyen-dong.css` tự lo cho mọi màn: khối hiện lần lượt, số chạy, cột và đường mọc lên, số vừa đổi sáng nhẹ, bộ lọc trên điện thoại gom vào nút Lọc. Không viết lại ở từng màn.
 - Chuyển động chỉ khi người dùng vừa thao tác hoặc số thật sự đổi, dưới 0,6 giây, chỉ `transform` và `opacity`. Không chạy lặp vô hạn, không `backdrop-filter`. Kiểu mới phải đặt sau `html:not(.nhe)`.
