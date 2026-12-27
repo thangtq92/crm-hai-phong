@@ -109,12 +109,13 @@ def _kiem(d):
     """Dùng đúng hàm kiểm của lõi, ở tiến trình riêng để lõi không nạp vào Trung tâm. Trả danh sách lỗi."""
     ma = 'import sys,json; sys.path.insert(0, sys.argv[1]); from crm import du_an; print(json.dumps(du_an.kiem(json.load(sys.stdin))))'
     mt = {k: v for k, v in os.environ.items() if not k.startswith('CRM_')}
+    p = None
     try:
         p = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', ma, nen.LOI], input=json.dumps(d), capture_output=True, text=True, encoding='utf-8',
                            env=mt, timeout=30, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         return json.loads(p.stdout.strip().splitlines()[-1])
     except (subprocess.TimeoutExpired, ValueError, IndexError):
-        logging.exception('Không kiểm được khai báo dự án')
+        logging.exception('Không kiểm được khai báo dự án: %s', (p.stderr if p else '').strip()[-500:])
         raise Loi('Chưa kiểm được thiết lập, thử lại sau ít giây', 500) from None
 
 

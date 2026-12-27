@@ -3,7 +3,7 @@ import datetime as dt
 import json
 import threading
 
-from . import nen
+from . import goi_thue, nen
 from .nen import Loi, chuoi, ghi, nhat_ky, route, rows
 
 VIEC = 'Cài đặt hệ thống'  # tên việc trong Nhật ký, nút "Ai đã đổi gì" lọc theo chữ này
@@ -12,6 +12,8 @@ MAC_DINH = {'luat': {}, 'gop': 10, 'giu': 60, 'ten_cty': 'Hải Phong', 'phien_g
 CHON = {'gop': ('Gộp thông báo giống nhau trong', 'phút', (5, 10, 30)), 'giu': ('Giữ thông báo cũ', 'ngày', (30, 60, 90)), 'phien_gio': ('Tự đăng xuất khi không dùng', 'giờ', (4, 12, 24)),
         'phien_ngay': ('Phải đăng nhập lại sau', 'ngày', (3, 7, 14)), 'mk': ('Mật khẩu tối thiểu', 'ký tự', (8, 10, 12)), 'tom_tat': ('Tóm tắt buổi sáng lúc', 'giờ', (0, 7, 8, 9)),
         'sl_gio': ('Sao lưu hằng ngày từ', 'giờ', (1, 2, 3, 4, 12, 22)), 'sl_may': ('Giữ bản sao trên máy chủ', 'ngày', (3, 7, 14)), 'sl_drive': ('Giữ bản sao trên Google Drive', 'ngày', (14, 30, 60, 90))}  # 0 = tắt
+if goi_thue.LA_KHACH:  # công ty mới bắt đầu bằng trang trống, không có người và số liệu mẫu
+    MAC_DINH |= {'ten_cty': goi_thue.goi()['ten'], 'mau_hien': 0}
 _kho, _khoa = None, threading.Lock()
 
 

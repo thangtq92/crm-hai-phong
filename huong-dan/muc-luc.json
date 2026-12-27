@@ -97,6 +97,7 @@
     "bang-cong.thang": "chot-cong-tinh-luong#cuoi-thang-chot-cong",
     "cai-dat.phan-quyen": "ai-xem-duoc-gi#khi-vai-tro-co-san-chua-vua",
     "cai-dat.nhan-vien": "ai-xem-duoc-gi#doi-vai-tro-cho-mot-nguoi",
+    "khach-thue": "khach-thue-phan-mem",
     "nhan-su.cu": "tai-khoan-du-an#mot-nguoi-hien-hai-lan-trong-danh-sach",
     "cai-dat-ht.tl": "tro-ly-van-phong#bat-tat-tro-ly",
     "cai-dat-ht.bm": "cai-dat-he-thong#giu-tai-khoan-an-toan",
@@ -254,7 +255,8 @@
           "bai": [
             "ai-xem-duoc-gi",
             "tai-khoan-du-an",
-            "cham-diem-cuoc-goi"
+            "cham-diem-cuoc-goi",
+            "khach-thue-phan-mem"
           ]
         },
         {

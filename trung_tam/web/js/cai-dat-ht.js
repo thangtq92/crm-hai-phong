@@ -4,6 +4,7 @@
   const { congTac, loai, theoNhom } = App.tbPhan;
   const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['tt', 'Trang của tôi', 'Dữ liệu mẫu, câu của ngày', 'nguoi', 'Công ty'], ['tl', 'Trợ lý', 'Nhắc việc, báo cáo cuối ngày', 'viec', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu']];
   /* Mục đang có chỗ hỏng thì có chấm đỏ ngay ở danh sách mục */
+  const mucCo = () => MUC.filter(m => m[0] !== 'sl' || !App.me.khach); /* khách thuê: máy chủ lo sao lưu */
   const HONG = { kn: D => D.du_an.some(d => d.bat && d.tt !== 'chay') && 'Có dự án không chạy', sl: D => D.sao.hong.length && 'Có bản sao hỏng' };
   const dong = (ten, mo, phai) => html`<div class="ch-dong"><div><b>${ten}</b>${mo ? html`<small class="mo">${mo}</small>` : ''}</div>${phai}</div>`;
   const mo = (duong, chu) => html`<a class="nut be" href="${duong}">${chu}</a>`;
@@ -51,9 +52,9 @@
   App.page('cai-dat-ht', {
     ten: 'Cài đặt hệ thống', icon: 'caidat',
     async render(el, q) {
-      const D = await api.get('/tt/api/cai-dat-ht'), [k, ten] = MUC.find(m => m[0] === q.muc) || MUC[0];
+      const D = await api.get('/tt/api/cai-dat-ht'), [k, ten] = mucCo().find(m => m[0] === q.muc) || MUC[0];
       ve(el, html`<div class="dau"><h1>Cài đặt hệ thống</h1><a class="nut" href="#nhat-ky?q=${encodeURIComponent('Cài đặt hệ thống')}&ky=nam">${icon('dong_ho')}Ai đã đổi gì</a></div>
-        <div class="ch-khung"><nav class="khoi" aria-label="Mục cài đặt">${MUC.map(([m, t, g, i, nh], j) => html`${MUC[j - 1]?.[4] === nh ? '' : html`<h2>${nh}</h2>`}<a href="#cai-dat-ht?muc=${m}" ${m === k ? html`aria-current="page"` : ''}>${icon(i)}<b>${t}</b><small>${g}</small>${HONG[m]?.(D) ? html`<em title="${HONG[m](D)}" aria-label="${HONG[m](D)}"></em>` : ''}</a>`)}</nav><div data-than aria-label="${ten}"></div></div>`);
+        <div class="ch-khung"><nav class="khoi" aria-label="Mục cài đặt">${mucCo().map(([m, t, g, i, nh], j) => html`${MUC[j - 1]?.[4] === nh ? '' : html`<h2>${nh}</h2>`}<a href="#cai-dat-ht?muc=${m}" ${m === k ? html`aria-current="page"` : ''}>${icon(i)}<b>${t}</b><small>${g}</small>${HONG[m]?.(D) ? html`<em title="${HONG[m](D)}" aria-label="${HONG[m](D)}"></em>` : ''}</a>`)}</nav><div data-than aria-label="${ten}"></div></div>`);
       const than = $('[data-than]', el);
       await phan[k](than, D);
       on(than, 'change', Object.keys(D.chon).map(i => `[name=${i}]`).join(), async s => { if (await App.lam(null, async () => { await api.post('/tt/api/cai-dat-ht', { khoa: s.name, gia_tri: +s.value }); return true; }, 'Đã lưu')) { D[s.name] = +s.value; if (s.name === 'mk') App.me.mk_it = Math.max(10, +s.value); } else s.value = D[s.name]; });
