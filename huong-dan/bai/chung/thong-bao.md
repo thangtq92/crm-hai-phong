@@ -35,7 +35,7 @@ Tin về việc được giao có sẵn nút, không phải mở màn khác.
 | [[Nhận việc]] | Bạn đã rõ việc và bắt đầu làm |
 | [[Báo xong]] | Đã đạt điều ghi ở "Xong khi". Ghi thêm kết quả cho người giao dễ duyệt |
 | [[Hỏi lại]] | Chưa rõ việc. Câu hỏi tới thẳng người giao, họ trả lời ngay trên chuông |
-| [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi |
+| [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi. Việc con không lùi quá hạn việc cha được |
 | [[Duyệt]], [[Trả lại]] | Dành cho người giao, khi nhân viên báo xong |
 
 Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở thẻ khác vẫn thấy.
