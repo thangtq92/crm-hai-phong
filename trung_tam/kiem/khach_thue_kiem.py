@@ -123,7 +123,7 @@ LINK = kq['link'].partition('#kich-hoat=')[2]
 r = crm('xu-ly')
 k, l = K.ds(xx({}))['ds'][0], lenh_moi()
 kt('Khởi tạo lại được', k['tt'] == 'chay' and not k['cho'] and not k['loi'], (r, k))
-kt('Mỗi khách một tài khoản hệ thống, một dịch vụ', 'useradd --system --user-group --no-create-home' in l and 'nologin kh-hoasen' in l and 'systemctl enable crm-khach@hoasen' in l and 'chown -R kh-hoasen:kh-hoasen' in l, l)
+kt('Mỗi khách một tài khoản hệ thống, một dịch vụ', 'useradd --system --user-group --no-create-home' in l and 'nologin kh-hoasen' in l and 'systemctl enable crm-khach@hoasen' in l and 'install -d -m 700 -o kh-hoasen' in l and 'runuser -u kh-hoasen -- mkdir' in l and 'chown -R' not in l, l)
 kt('Khai báo web được thử trước khi nạp', l.index('caddy validate') < l.index('reload caddy-crm'))
 web = open(P('etc/caddy/khach/hoasen.caddy'), encoding='utf-8').read()
 kt('Khai báo web đúng tên miền, đúng cổng', web.startswith('hoasen.haiphongglobal.com {') and 'reverse_proxy 127.0.0.1:8801' in web and web.count('{') == web.count('}'), web)

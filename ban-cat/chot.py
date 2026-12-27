@@ -69,6 +69,7 @@ bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f,
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
+os.environ['HP_KHACH_MA'] = os.path.join(nguon, 'ban-cat', 'khach')  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
     env = {**os.environ, 'PYTHONUTF8': '1', 'HP_GIAI_MA': os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1')}; env.pop('CRM_DU_AN', None)

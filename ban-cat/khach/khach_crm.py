@@ -80,18 +80,20 @@ def web(g, mo=True):
 
 
 def chep_mau(ma):
-    d, tam = f'{KHO}/{ma}/du_an/_mau', f'{ETC}/.mau-{ma}'
-    shutil.rmtree(tam, ignore_errors=True)
-    shutil.copytree(MAU, tam)
-    nguoi = f'kh-{ma}'
-    chay('chown', '-R', f'{nguoi}:{nguoi}', tam)
-    chay('chmod', '-R', 'u=rwX,go=', tam)
+    """Khung mẫu thuộc tài khoản crm, thư mục đích thuộc về khách. Đọc bằng tài khoản crm, ghi bằng tài khoản của khách: liên kết giả trong đó không lừa được quyền root."""
+    d = f'{KHO}/{ma}/du_an/_mau'
     if THU:
         shutil.rmtree(d, ignore_errors=True)
-        shutil.move(tam, d)
-    else:  # thư mục đích thuộc về khách: xóa và chép vào bằng tài khoản của khách
-        chay('/usr/sbin/runuser', '-u', nguoi, '--', 'rm', '-rf', d)
-        chay('mv', '-T', tam, d)
+        shutil.copytree(MAU, d)
+        return
+    khach = ('/usr/sbin/runuser', '-u', f'kh-{ma}', '--')
+    goi = subprocess.run(['/usr/sbin/runuser', '-u', 'crm', '--', 'tar', '-cf', '-', '-C', MAU, '.'], stdout=subprocess.PIPE, check=False, timeout=60, cwd='/')
+    if goi.returncode or not goi.stdout:
+        raise Hong('không đọc được khung mẫu')
+    chay(*khach, 'rm', '-rf', d)
+    chay(*khach, 'mkdir', '-p', '-m', '700', d)
+    if subprocess.run([*khach, 'tar', '-xf', '-', '--no-same-owner', '--no-same-permissions', '-C', d], input=goi.stdout, timeout=60, cwd='/').returncode:
+        raise Hong('không chép được khung mẫu')
 
 
 # ---------- Các việc ----------
@@ -105,7 +107,8 @@ def tao(y):
         if THU or not chay('getent', 'passwd', nguoi, loi=False):
             chay('useradd', '--system', '--user-group', '--no-create-home', '--home-dir', nha, '--shell', '/usr/sbin/nologin', nguoi)
         os.makedirs(nha, exist_ok=True)
-        chay('install', '-d', '-m', '700', '-o', nguoi, '-g', nguoi, nha, nha + '/du-lieu', nha + '/du_an')
+        chay('install', '-d', '-m', '700', '-o', nguoi, '-g', nguoi, nha)
+        chay('/usr/sbin/runuser', '-u', nguoi, '--', 'mkdir', '-p', '-m', '700', nha + '/du-lieu', nha + '/du_an')
         if THU:
             os.makedirs(nha + '/du_an', exist_ok=True)
         chep_mau(ma)

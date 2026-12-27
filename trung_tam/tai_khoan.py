@@ -242,7 +242,7 @@ def du_an_cua(uid):
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):
     if not x.user:
-        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'khach': goi_thue.LA_KHACH, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']} | ({'khach': True} if goi_thue.LA_KHACH else {})
     from . import tro_ly
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
