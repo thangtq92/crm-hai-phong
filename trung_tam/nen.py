@@ -119,15 +119,27 @@ class Ctx:
 _rieng = threading.local()
 
 
+class Giu:
+    """Giữ kết nối của một luồng, luồng xong là đóng ngay. Để trần thì Python 3.14 chờ đợt dọn rác mới đóng: 28/12 trang chính hết chỗ mở tệp sau bốn giờ."""
+    __slots__ = ('c',)
+
+    def __init__(self, tep):
+        self.c = sqlite3.connect(tep, timeout=15, isolation_level=None, check_same_thread=False)
+        self.c.row_factory = sqlite3.Row
+        self.c.execute('PRAGMA synchronous=NORMAL')
+        self.c.execute('PRAGMA foreign_keys=ON')
+
+    def __del__(self):
+        if hasattr(self, 'c'):  # mở không được thì chưa có gì để đóng
+            self.c.close()
+
+
 def db():
     """Kết nối của luồng đang chạy, mỗi câu lệnh tự lưu ngay. Cần nhiều câu lệnh cùng thành công hoặc cùng bỏ thì dùng ghi()."""
-    c = getattr(_rieng, 'c', None)
-    if c is None:
-        c = _rieng.c = sqlite3.connect(DB_PATH, timeout=15, isolation_level=None, check_same_thread=False)
-        c.row_factory = sqlite3.Row
-        c.execute('PRAGMA synchronous=NORMAL')
-        c.execute('PRAGMA foreign_keys=ON')
-    return c
+    g = getattr(_rieng, 'g', None)
+    if g is None:
+        g = _rieng.g = Giu(DB_PATH)
+    return g.c
 
 
 @contextmanager

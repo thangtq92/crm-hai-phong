@@ -89,13 +89,10 @@ _rieng = threading.local()
 
 
 def db():
-    c = getattr(_rieng, 'c', None)
-    if c is None:
-        c = _rieng.c = sqlite3.connect(duong(), timeout=15, isolation_level=None, check_same_thread=False)
-        c.row_factory = sqlite3.Row
-        c.execute('PRAGMA synchronous=NORMAL')
-        c.execute('PRAGMA foreign_keys=ON')
-    return c
+    g = getattr(_rieng, 'g', None)
+    if g is None:
+        g = _rieng.g = nen.Giu(duong())
+    return g.c
 
 
 @contextmanager

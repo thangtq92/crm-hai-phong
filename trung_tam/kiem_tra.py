@@ -138,8 +138,19 @@ def goi_gop(la):
     kt('Tệp gốc và ảnh vẫn mở được, gói lạ thì 404', [la.get(d)[0] for d in ('/tt/js/core.js', '/tt/css/chung.css', '/tt/img/logo.png', '/tt/goi/' + '0' * 16 + '.js')] == [200, 200, 200, 404])
 
 
+def dong_ket_noi():
+    """Luồng xong thì kết nối dữ liệu của nó đóng ngay, không chờ dọn rác: mỗi yêu cầu để sót một cái là vài giờ sau máy hết chỗ mở tệp."""
+    with tempfile.TemporaryDirectory(dir=os.environ.get('HP_TAM')) as g:
+        ma = ("import gc,sqlite3,threading\ngc.disable()\nfrom trung_tam import nen, ns_nen\nnen.khoi_tao()\nk=[]\ndef v():\n k.extend((nen.db(),ns_nen.db(),nen.db()))\n k.append(k[0] is k[2])\n"
+              "t=threading.Thread(target=v); t.start(); t.join()\ndef dong(c):\n try: c.execute('SELECT 1')\n except sqlite3.ProgrammingError: return True\n"
+              "print(dong(k[0]),dong(k[1]),k[3],nen.db().execute('SELECT 1').fetchone()[0])\nnen.db().close()")
+        r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', ma], cwd=os.path.dirname(DAY), env={**os.environ, 'HP_DU_LIEU': g}, capture_output=True, text=True, encoding='utf-8')
+        kt('Luồng xong thì kết nối dữ liệu đóng ngay', r.stdout.strip() == 'True True True 1', r.stdout + r.stderr[-600:])
+
+
 def main():
     nang_cap()
+    dong_ket_noi()
     goc = tempfile.mkdtemp(prefix='tt-kiem-', dir=os.environ.get('HP_TAM'))
     for ma, ten, them in (('mot', 'Dự án Một', {}), ('hai', 'Dự án Hai', {'du_so': False}), ('cham', 'Dự án Chậm', {'cham': 3})):
         os.makedirs(os.path.join(goc, 'du_an', ma))
