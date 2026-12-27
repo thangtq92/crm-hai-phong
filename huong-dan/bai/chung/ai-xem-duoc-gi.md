@@ -5,7 +5,7 @@ tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám 
 ai: quanly
 man: cai-dat
 tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js
-tiep: cham-cong, doc-so-moi-sang
+tiep: tai-khoan-du-an, nhat-ky-su-dung
 ---
 Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấy phần cần cho việc của mình.
 
@@ -22,16 +22,45 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 
 ## Khi vai trò có sẵn chưa vừa
 
-1. Mở Cài đặt, mục [[Phân quyền]], chọn [[Thêm vai trò]] và lấy quyền của vai gần giống nhất làm gốc.
-2. Bật tắt từng quyền.
-3. Bấm [[Xem thử]] để nhìn menu đúng như người đó sẽ thấy.
-4. Lưu, rồi đổi vai trò cho nhân viên.
+Mở Cài đặt, mục [[Phân quyền]]. Chỉ người có vai trò Quản lý mới thấy mục này.
+
+:::hinh ht-phan-quyen Bật tắt quyền của một vai trò
+vai | Chọn vai trò | Dưới tên có số người đang giữ vai trò đó.
+nhom | Từng nhóm quyền | Số bên cạnh là số quyền đang bật trong nhóm.
+o | Nút bật tắt | Dòng chữ nhỏ dưới tên quyền nói rõ tắt đi thì thế nào.
+thu | [[Xem thử]] | Xem đúng những gì người đó sẽ thấy, trước khi lưu.
+ss | [[So sánh]] | Đặt các vai trò cạnh nhau để thấy chỗ khác nhau.
+them | [[Thêm vai trò]] | Lấy quyền của vai gần giống nhất làm gốc rồi sửa.
+:::
+
+1. Chọn vai trò, bật tắt từng quyền. Có quyền đi cùng nhau thì CRM tự bật tắt theo.
+2. Bấm [[Xem thử]].
+3. Bấm lưu ở thanh cuối màn. Thay đổi áp dụng ngay cho mọi người đang giữ vai trò đó.
+
+:::hinh ht-xem-thu Xem trước màn hình của nhân viên sale
+menu | Menu của người đó | Màn nào không có ở đây là người đó không mở được.
+pv | Phạm vi | Chỉ khách của mình, hay khách của cả đội.
+lam | [[Làm được]] | Các việc được phép.
+khong | [[Không làm được]] | Đọc kỹ dòng này. Việc nào người đó cần thì quay lại bật.
+:::
 
 ## Ba quyền cần giao cẩn thận
 
 - [[Xem khách và số liệu cả đội]]: bật là thấy khách của mọi người.
 - [[Xuất danh sách khách]]: tệp tải về có số điện thoại khách.
 - [[Giảm giá, duyệt xin giảm]]: không bị giới hạn mức giảm.
+
+## Đổi vai trò cho một người
+
+Mở Cài đặt, mục [[Nhân viên]].
+
+:::hinh ht-nhan-vien Danh sách nhân viên của dự án
+tt | Thêm người mới | Mở Trung tâm để tạo tài khoản và đặt lại mật khẩu, một lần cho mọi dự án.
+loc | Lọc theo vai trò | Xem nhanh ai đang giữ một vai trò.
+vai | Vai trò | Quyết định người đó thấy gì trong dự án này.
+khach | [[Khách phụ trách]] | Số khách người đó đang giữ. Trước khi khóa thì nhìn số này.
+them | Nút ba chấm | Sửa vai trò, hoặc khóa tài khoản và giao khách cho người khác.
+:::
 
 :::luu-y
 Nhân viên nói thiếu màn hình hay thiếu số thì xem vai trò trước. Phần lớn là do quyền, không phải phần mềm mất dữ liệu. Người nghỉ việc thì khóa tài khoản ngay trong ngày.

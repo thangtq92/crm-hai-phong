@@ -1,0 +1,49 @@
+---
+ten: Xem phiếu lương và hồ sơ của mình
+hoi: Lương tháng này tính ra sao, sai thì báo ai?
+tom: Phiếu lương ghi rõ từng dòng cộng, từng dòng trừ. Hồ sơ của tôi giữ số điện thoại, hợp đồng, ngày phép.
+ai: moi_nguoi
+man: phieu-luong, ho-so-toi
+tep: trung_tam/ns_luong.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/ns-ho-so.js
+tiep: cham-cong, don-tu
+---
+Nhận lương mà không biết vì sao ra con số đó thì dễ sinh nghi ngờ. Phiếu lương trong CRM ghi cách tính từng dòng, bạn tự đối chiếu được.
+
+## Đọc phiếu lương
+
+Mở màn Phiếu lương, chọn tháng. Phiếu chỉ hiện sau khi Giám đốc duyệt lương tháng đó. Bạn chỉ thấy phiếu của mình.
+
+:::hinh ns-phieu Đọc từ trên xuống: phần cộng, phần trừ, rồi số thực lĩnh
+tra | Tình trạng trả | Đã trả ngày nào, hay đã duyệt và đang chờ trả.
+linh | Số tiền nhận | Bằng đúng dòng Thực lĩnh ở cuối phiếu.
+cong | [[Lương theo công]] | Lương tháng chia công chuẩn, nhân số công của bạn.
+bh | [[Bảo hiểm]] | Dòng nhỏ ghi mức đóng và từng phần trăm.
+thue | [[Thuế thu nhập cá nhân]] | Dòng nhỏ ghi thu nhập chịu thuế và mức giảm trừ.
+cuoi | [[Thực lĩnh]] | Tổng thu nhập trừ các khoản trừ.
+:::
+
+:::vi-du
+Lương tháng 10.000.000đ, tháng có 27 công chuẩn, chị Lan có 26 công. Lương theo công là 10.000.000 chia 27 nhân 26, ra 9.629.630đ.
+:::
+
+## Khi thấy số chưa đúng
+
+1. Xem số công trên phiếu trước. So với lịch ở màn Chấm công của tháng đó.
+2. Báo Kế toán, nói rõ tên dòng cần xem lại, ví dụ dòng Lương theo công.
+3. Lương được sửa và duyệt lại thì phiếu mới hiện lại.
+
+## Hồ sơ của tôi
+
+:::hinh ns-ho-so-toi Phần liên hệ bạn tự sửa, phần công việc thì báo nhân sự
+phep | Phép năm | Còn mấy ngày, đã duyệt mấy ngày.
+sua | [[Sửa]] | Đổi số điện thoại, email, địa chỉ, người liên hệ khẩn.
+khan | [[Người liên hệ khẩn]] | Nên có. Công ty gọi số này khi bạn gặp chuyện.
+hd | [[Hợp đồng]] | Loại hợp đồng và ngày hết hạn.
+ts | [[Thiết bị đang giữ]] | Những thứ công ty giao cho bạn. Thiếu hoặc thừa thì báo ngay.
+:::
+
+Sai phòng, chức danh, ngày vào làm hay quản lý trực tiếp thì báo Quản trị nhân sự sửa. Ngày vào làm sai có thể làm sai số ngày phép.
+
+:::do
+Số điện thoại và người liên hệ khẩn đúng, số công trên phiếu khớp với lịch công.
+:::

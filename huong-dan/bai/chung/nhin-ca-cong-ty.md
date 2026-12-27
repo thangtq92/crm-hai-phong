@@ -16,13 +16,21 @@ Tháng này | Dự báo so với mục tiêu
 Từng người | Ai làm gì, ai dồn việc
 :::
 
-## Đọc Cần chú ý trước
+## Bước 1: Đọc Cần chú ý, rồi nhìn tiền
+
+:::hinh so-tong-quan Nhìn từ khối Cần chú ý ngược lên hàng tiền
+canh | [[Cần chú ý]] | Chỗ bất thường, nặng đứng trước. Bấm Mở để vào nơi cần xử lý.
+tien | [[Đã giao xong]] | Tiền các đơn khách đã nhận.
+duong | [[Đang trên đường]] | Tiền các đơn đang giao, chưa chắc thu được.
+dubao | [[Dự báo hết tháng]] | Bán theo nhịp này thì cuối tháng được bao nhiêu, so với mục tiêu.
+hoan | [[Hoàn, hủy]] | Phần trăm đơn không thành trong kỳ.
+:::
 
 Khối [[Cần chú ý]] do máy tự soi: doanh số giảm mạnh, đơn hoàn tăng, quảng cáo dưới hòa vốn, việc quá hạn dồn lại, dữ liệu POS chưa về. Mục nào có nút Mở thì bấm để vào thẳng nơi cần xử lý.
 
 Ít đơn quá thì máy không nhận xét về tỷ lệ, vì một hai đơn cũng làm số nhảy.
 
-## Doanh số chưa phải tiền đã về
+### Doanh số chưa phải tiền đã về
 
 | Con số | Nghĩa là gì |
 |---|---|
@@ -36,9 +44,20 @@ Tháng này bán 500.000.000đ, đã giao xong 320.000.000đ, đang trên đư�
 
 Chỗ ghi "chưa có" nghĩa là dự án đó không có nguồn cho số này, không phải bằng 0.
 
-## So các dự án
+## Bước 2: So các dự án
+
+:::hinh so-tong-du-an Đổi góc nhìn ở góc trên bên phải
+tab | [[Bán hàng]] | Doanh số, số đơn, khách mới, hoàn hủy, việc quá hạn.
+tien | [[Dòng tiền]] | Tiền đã giao, đã thu và đang trên đường.
+cu | [[Khách cũ]] | Dự án nào giữ được khách mua lại.
+vao | [[Vào]] | Mở thẳng dự án đó để xem sâu.
+:::
 
 Khối [[Theo dự án]] có bốn góc nhìn: [[Bán hàng]], [[Dòng tiền]], [[Khách cũ]] và [[Quảng cáo, hoa hồng]]. Dự án bán nhiều nhất chưa chắc là dự án tốt nhất: xem thêm hoàn hủy và phần đơn đến từ khách cũ.
+
+## Bước 3: Xem từng người
+
+Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào.
 
 ## Đặt mục tiêu để có cái so
 

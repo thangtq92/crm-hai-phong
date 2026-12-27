@@ -3,8 +3,8 @@ ten: Khách xin giảm giá
 hoi: Khách mặc cả thì sale được quyết tới đâu?
 tom: Trong mức quản lý cho phép thì sale tự giảm. Quá mức thì xin duyệt ngay trên đơn, quản lý trả lời một chạm.
 ai: sale, truong_nhom, quanly
-man: don, viec
-tep: loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/quyen.py
+man: don, viec, cai-dat
+tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/quyen.py
 tiep: len-don-dung, doc-so-moi-sang
 ---
 Giảm giá không ai kiểm thì lãi mất dần mà không biết mất ở đâu. CRM để sale chủ động trong một mức, phần vượt mức có người duyệt và có lý do.
@@ -12,13 +12,30 @@ Giảm giá không ai kiểm thì lãi mất dần mà không biết mất ở �
 ## Sale làm gì
 
 1. Lên đơn như thường, ghi số tiền giảm ở ô [[Giảm giá]].
-2. Trong mức cho phép thì lưu được ngay.
-3. Quá mức thì CRM báo [[Mức giảm này cần xin duyệt]]. Ghi lý do rồi bấm [[Xin duyệt]].
+2. Trong mức cho phép thì lưu được ngay. Mức này tính chung cho mỗi khách trong một ngày, tách làm hai đơn cũng không được giảm thêm.
+3. Quá mức thì ghi lý do rồi bấm [[Xin duyệt]].
 4. Quản lý đồng ý thì quay lại đơn và lưu.
+
+:::hinh ban-xin-giam Xin duyệt ngay trên phiếu lên đơn
+giam | [[Giảm giá]] | Nhập số tiền muốn giảm cho khách.
+bao | Dòng báo màu vàng | Cho biết mức này cần quản lý duyệt. Ghi lý do ở ô ngay dưới.
+xin | [[Xin duyệt]] | Gửi cho quản lý. Bấm [[Kiểm tra lại]] để xem đã được duyệt chưa.
+:::
 
 ## Quản lý làm gì
 
 Phiếu xin giảm hiện ở Việc hôm nay, mục [[Cần bạn quyết]]. Đọc lý do rồi bấm [[Đồng ý]] hoặc [[Từ chối]].
+
+## Đặt mức và chính sách
+
+Mở Cài đặt, mục Chính sách. Đặt một lần, sale nào cũng theo cùng một mức và trả lời khách giống nhau.
+
+:::hinh ban-chinh-sach Mức sale được tự quyết và câu trả lời chung
+giam | [[Sale tự giảm tối đa mỗi đơn]] | Để 0 thì đồng nào cũng phải xin duyệt.
+nghe | [[Dừng gọi sau khi không nghe máy]] | Gọi đủ số lần này mà chưa được thì nhịp gọi giãn ra.
+uu | [[Ưu đãi]] | Ghi ưu đãi đang chạy. Sale mở xem được ngay khi đang gọi.
+doi | [[Đổi trả]] | Ghi rõ đổi trong mấy ngày, điều kiện gì, để sale không hứa quá.
+:::
 
 :::quan-ly
 Nên từ chối nếu lý do chỉ là khách đòi. Nên đồng ý nếu giữ được khách mua nhiều lần, hoặc đơn lớn vẫn còn lãi. Người có quyền Giảm giá, duyệt xin giảm thì không bị giới hạn mức, nên chỉ giao quyền này cho ít người.

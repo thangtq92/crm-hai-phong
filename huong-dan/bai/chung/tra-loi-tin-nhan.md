@@ -1,0 +1,71 @@
+---
+ten: Trả lời tin nhắn và lên đơn từ tin nhắn
+hoi: Khách nhắn nhiều Page, làm sao không bỏ sót ai?
+tom: Tin nhắn mọi Page về một màn. Trả lời khách sắp mua trước, xin đủ thông tin rồi lên đơn ngay tại chỗ.
+ai: sale, cskh, truong_nhom
+man: tin-nhan
+tep: loi/web/js/chat.js, loi/crm/api_chat.py, loi/crm/nguon/pk_chat.py
+tiep: len-don-dung, khach-moi-bi-nguoi
+---
+Khách nhắn hỏi mua mà chờ lâu thì sang chỗ khác. Màn Tin nhắn khách gom tin của mọi Page và chỉ ra ai đang chờ, ai sắp mua, để bạn trả lời đúng người trước.
+
+:::luu-y
+Màn này chỉ hiện ở dự án có bật nối tin nhắn Pancake.
+:::
+
+## Trả lời đúng người trước
+
+:::hinh ban-chat Chọn khách bên trái, trả lời bên phải
+tiem | [[Khách tiềm năng]] | Bấm ngôi sao để chỉ xem khách có ý mua. Ai đang chờ thì đứng trên.
+cho | Khách đang chờ | Dòng này ghi mức Nóng, Quan tâm và số phút khách đã chờ.
+nhan | Nút Nhận | Bấm để mọi người biết bạn đang lo khách này. Bấm Trả lại nếu nhận nhầm.
+the | Thẻ | Chạm để gắn thẻ hoặc bỏ thẻ. Thẻ này cũng đổi bên Pancake.
+soan | Ô trả lời | Gõ rồi bấm [[Gửi]]. Gõ dấu / để lấy câu trả lời nhanh.
+tt | [[Thông tin]] | Khách muốn gì, ghi chú, các đơn đã mua.
+:::
+
+1. Bấm ngôi sao, làm từ trên xuống. Khách [[Nóng]] là khách đã để lại số, hỏi mua, hỏi giá.
+2. Trả lời, xin nốt điều còn thiếu: số điện thoại, địa chỉ, màu, size.
+3. Khách chưa mua ngay thì gắn thẻ và ghi chú, để người sau đọc là hiểu.
+4. Xong câu chuyện thì bấm [[Xong]]. Khách nhắn tiếp thì tự hiện lại.
+
+CRM báo khi khách nóng chờ {{loi/crm/nguon/pk_chat.py:CHO_NONG}} phút mà chưa ai trả lời. Bấm [[Báo ra máy]] để nhận báo cả khi đang mở trang khác.
+
+:::luu-y
+- Khách im quá 7 ngày thì có thể không gửi được tin nữa. Nên xin số điện thoại sớm.
+- Trả lời bình luận thì mọi người đều thấy. Đừng ghi số điện thoại, địa chỉ của khách ở đó.
+:::
+
+## Lên đơn từ tin nhắn
+
+Khách đồng ý mua thì bấm [[Tạo đơn]]. CRM gom sẵn món, tên, số điện thoại, địa chỉ tìm thấy trong tin nhắn.
+
+:::hinh ban-chat-don Xem lại đơn nháp trước khi lên đơn
+mon | Món khách chọn | Kiểm mã, màu, size, số lượng.
+nguoi | [[Người nhận]] | Tên và số điện thoại khách đã nhắn.
+thieu | [[Còn thiếu:]] | Hỏi khách nốt những điều này.
+len | [[Lên đơn]] | Mở phiếu lên đơn, đã điền sẵn phần có rồi. Đọc lại cho khách rồi mới lưu.
+:::
+
+:::vi-du
+Chị Lan nhắn "lấy cho chị 1 áo xanh size M" kèm số điện thoại. Mục Còn thiếu ghi địa chỉ. Bạn nhắn xin địa chỉ, chị gửi, bạn bấm Lên đơn.
+:::
+
+Dự án có bật AI thì CRM còn tóm tắt khách muốn gì và gợi ý câu trả lời. Chạm vào câu gợi ý để đưa xuống ô trả lời, sửa rồi mới gửi. CRM không bao giờ tự nhắn khách.
+
+## Trên điện thoại
+
+:::hinh ban-chat-dt Chạm một khách để mở, chuyển phần ở hàng trên
+tab | [[Tin nhắn]], [[Thông tin]], [[Tạo đơn]] | Ba phần nằm chung một hàng, chạm để chuyển.
+the | Thẻ | Vuốt ngang nếu có nhiều thẻ.
+soan | Ô trả lời | Gõ, kèm ảnh rồi gửi như trên máy tính.
+:::
+
+:::quan-ly
+Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.
+:::
+
+:::do
+- Mục Khách tiềm năng không còn ai ghi Chờ màu đỏ.
+- Khách đã chốt nào cũng có đơn.
+:::

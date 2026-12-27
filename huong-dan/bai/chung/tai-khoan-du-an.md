@@ -1,0 +1,104 @@
+---
+ten: Tạo tài khoản và dự án
+hoi: Có người mới, có người nghỉ, mở thêm dự án thì làm ở đâu?
+tom: Mỗi người một tài khoản dùng cho mọi dự án. Người nghỉ thì khóa ngay và giao khách cho người khác trong cùng một lần.
+ai: quanly, giam_doc
+man: nhan-su, du-an, chon
+tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
+tiep: ai-xem-duoc-gi, nhat-ky-su-dung, cai-dat-he-thong
+---
+Người mới chờ cả buổi mới có tài khoản là mất một buổi làm. Người đã nghỉ mà vẫn vào được là mất khách. Hai việc này đều làm ở màn Tài khoản, mỗi việc chừng một phút.
+
+Trước hết, phân biệt hai loại vai:
+
+| Loại vai | Dùng để làm gì |
+|---|---|
+| [[Vai hệ thống]] | Quyền trong phần quản trị chung của công ty. Nhân viên bình thường là [[Thành viên]] |
+| Vai trò ở từng dự án | Quyền trong một dự án, ví dụ sale ở dự án này, marketing ở dự án kia |
+
+## Nhìn nhanh ai đang có quyền gì
+
+Mở màn Tài khoản trong phần quản trị. Chủ hệ thống và Quản trị nhân sự dùng được màn này.
+
+:::hinh ht-tai-khoan Màn Tài khoản
+tim | Ô tìm và hai ô lọc | Tìm theo tên, lọc theo dự án hoặc trạng thái.
+da | [[Dự án và vai trò]] | Người này vào được dự án nào, giữ vai trò gì.
+sua | [[Sửa]] | Đổi vai trò, đặt lại mật khẩu, khóa tài khoản.
+them | [[Thêm người]] | Tạo tài khoản cho người mới.
+vai | [[Vai nào làm gì]] | Bảng so sánh quyền của từng vai hệ thống.
+cu | [[Hồ sơ cũ chưa nối]] | Hồ sơ có từ trước mà chưa gắn với tài khoản nào.
+:::
+
+## Thêm người mới
+
+Bấm [[Thêm người]] rồi điền một lần cho mọi dự án:
+
+1. Gõ tên thật. CRM tự gợi ý [[Tên đăng nhập]], viết liền không dấu, sửa lại được.
+2. [[Vai hệ thống]] để [[Thành viên]], trừ khi người đó làm quản trị.
+3. Đặt [[Mật khẩu ban đầu]]. Ít nhất {{trung_tam/cai_dat_ht.py:MAC_DINH[mk]}} ký tự nếu chưa đổi trong Cài đặt hệ thống, vai quản trị 10 ký tự.
+4. Ở [[Vai trò ở từng dự án]], chọn vai trò cho dự án cần vào. Dự án khác để [[Không vào]].
+5. Bấm [[Tạo tài khoản]].
+
+:::do
+Người mới đăng nhập được và thấy đúng dự án của mình. Người chỉ có một dự án thì vào thẳng dự án đó.
+:::
+
+## Người nghỉ việc, quên mật khẩu, đổi việc
+
+Bấm [[Sửa]] ở dòng của người đó.
+
+:::hinh ht-sua-nguoi Sửa tài khoản của một người
+da | Vai trò ở từng dự án | Chọn Không vào là người đó hết vào dự án ấy. Đang giữ khách thì CRM hỏi giao cho ai.
+mk | [[Đặt lại mật khẩu]] | Người đó bị đăng xuất khỏi mọi máy, phải vào bằng mật khẩu mới.
+khoa | [[Khóa tài khoản]] | Người đó mất quyền vào ngay lập tức. CRM hỏi ai nhận khách ở từng dự án.
+luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án nào.
+:::
+
+:::luu-y
+Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
+:::
+
+Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn.
+
+## Một người hiện hai lần trong danh sách
+
+Người đó có một hồ sơ cũ trong dự án và một tài khoản mới. Mở thẻ [[Hồ sơ cũ chưa nối]]:
+
+- Người chưa có tài khoản: bấm [[Nối]].
+- Đúng là cùng một người: bấm [[Đây là cùng một người, gộp]]. Chỉ Chủ hệ thống gộp được, và gộp rồi không tách lại được, nên nhìn kỹ tên trước khi bấm.
+
+## Xem và mở thêm dự án
+
+Màn Dự án dành cho Chủ hệ thống.
+
+:::hinh ht-du-an Màn Dự án
+tt | Trạng thái | Đang chạy là bình thường. Gặp lỗi thì báo người phụ trách kỹ thuật.
+vao | [[Vào]] | Mở dự án để làm việc.
+tl | [[Thiết lập]] | Sửa tên, thông tin khách, mốc chăm, nguồn khách.
+them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
+tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
+:::
+
+### Tạo dự án mới
+
+Bấm [[Tạo dự án]], làm lần lượt bảy bước. Phần chưa có số liệu thì để sau.
+
+:::luong
+Tên | Tên, logo và đường dẫn. Đường dẫn tạo xong không đổi được, nên xem kỹ
+Khung | Làm giống một dự án đang chạy. CRM chép cách làm việc, không chép khách và đơn
+Sản phẩm | Gõ từng món, hoặc dán danh sách từ Excel
+Thông tin khách | Những điều cần ghi thêm về khách
+Mốc chăm | Nhắc gọi khách chưa mua và khách đã mua vào ngày nào
+Quản lý | Ai phụ trách dự án
+Xem lại | Đúng hết rồi mới tạo
+:::
+
+Tạo xong thì làm ba việc: duyệt giá sản phẩm, đọc lại câu tư vấn cho hợp hàng mới, rồi nhập khách từ Excel.
+
+:::vi-du
+Bạn mở thêm một nhãn hàng, cũng bán qua điện thoại như nhãn đang chạy. Chọn khung giống nhãn cũ, thay sản phẩm, chọn người quản lý. Nhân viên cũ không cần tài khoản mới, chỉ thêm vai trò ở dự án mới.
+:::
+
+## Chuyển qua lại giữa các dự án
+
+Mỗi người đăng nhập một lần, vào màn Vào dự án rồi chọn dự án cần làm. Ai thấy dòng [[Bạn chưa được cấp dự án nào]] thì nhờ quản trị thêm vai trò ở dự án đó.

@@ -1,0 +1,85 @@
+---
+ten: Chốt công và tính lương
+hoi: Cuối tháng chốt công, tính lương theo thứ tự nào?
+tom: Nhân sự chốt công, Kế toán trình, Giám đốc duyệt, rồi ghi ngày trả. Mỗi bước xong mới tới bước sau.
+ai: quanly, giam_doc
+man: bang-cong, bang-luong
+tep: trung_tam/ns_bang_cong.py, trung_tam/ns_luong.py, trung_tam/web/js/ns-bang-cong.js, trung_tam/web/js/ns-luong.js
+tiep: don-tu, ho-so-nhan-vien
+---
+Lương sai phần lớn vì công chưa sạch: thiếu giờ ra, đơn chưa duyệt, vắng không ai hỏi. Xem công mỗi ngày thì cuối tháng chốt rất nhanh.
+
+:::luong
+Chốt công | Nhân sự xử lý hết đơn và ngày thiếu giờ
+Trình | Kế toán nhập các khoản thêm, rồi trình
+Duyệt | Giám đốc xem và duyệt
+Trả | Trả xong thì ghi ngày trả
+:::
+
+## Mỗi ngày: xem ai chưa tới
+
+Màn Bảng công, mục [[Theo ngày]].
+
+:::hinh ns-cong-ngay Bấm vào từng ô số để lọc đúng nhóm người
+tuan | Bảy ngày trong tuần | Bấm một ngày để xem lại ngày đó.
+so | Đang làm việc | Bao nhiêu người đã vào làm trên tổng số.
+tre | Các nhóm cần để ý | Chưa bắt đầu, đi trễ, vắng, nghỉ có đơn. Bấm một ô để chỉ xem nhóm đó.
+dai | Dải giờ của từng người | Bấm vào dòng để xem các lần chấm và sửa giờ.
+:::
+
+Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
+
+## Cuối tháng: chốt công
+
+Mở mục [[Cả tháng]].
+
+:::hinh ns-cong-thang Tìm ô vàng và ô đỏ trước
+thang | Chọn tháng | Bấm mũi tên để lùi về tháng cần chốt.
+loc | Các con số cần xử lý | Lượt trễ, thiếu giờ, công vắng, công nghỉ. Bấm một ô để lọc ra người liên quan.
+o | Một ngày của một người | Bấm vào để xem và sửa. Dấu hỏi là thiếu giờ, chữ V là vắng.
+excel | [[Tải Excel]] | Lấy bảng công về máy để đối chiếu.
+:::
+
+1. Duyệt hết đơn đang chờ của tháng.
+2. Xử lý từng ngày thiếu giờ và ngày vắng chưa có đơn.
+3. Hết tháng thì nút [[Chốt công]] hiện ra. Bấm nút, đọc danh sách việc còn sót, rồi chốt.
+
+:::luu-y
+Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không đổi được nữa. Cần mở lại thì chỉ Chủ hệ thống làm được, và chỉ khi lương tháng đó chưa duyệt.
+:::
+
+## Tính lương, trình và duyệt
+
+Màn Bảng lương. Công chốt xong thì mới trình được lương.
+
+:::hinh ns-luong Hàng bốn bước cho biết tháng này đang ở đâu
+buoc | Bốn bước | Dấu tích là đã xong. Số đang sáng là bước đang chờ.
+tong | Tổng cả công ty | Thực lĩnh, tổng thu nhập, khoản trừ, tổng chi phí.
+nguoi | Một nhân viên | Bấm vào để xem cách tính từng dòng.
+cach | [[Cách tính]] | Mở ra khi có người hỏi vì sao ra số đó.
+lai | [[Trả lại]] | Thấy sai thì trả lại, ghi rõ lý do để Kế toán sửa.
+duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lương.
+:::
+
+| Ai | Làm gì |
+|---|---|
+| Nhân sự | Nhập và đổi mức lương từng người |
+| Kế toán | Bấm vào tên, chọn [[Thêm hoa hồng, thưởng, tạm ứng]], rồi [[Trình duyệt]] |
+| Giám đốc | Xem, rồi duyệt hoặc trả lại |
+| Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
+
+- Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
+- Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
+- Sửa số sau khi trình thì phải trình lại.
+
+:::luu-y
+CRM chỉ ghi nhận ngày trả, không chuyển tiền. Kế toán vẫn chuyển khoản như thường.
+:::
+
+:::vi-du
+Tháng có 27 công chuẩn, chị Lan đi làm 24 công, nghỉ phép 2 ngày, vắng 1 ngày. Công hưởng lương là 26. Lương tháng 10.000.000đ thì lương theo công là 9.629.630đ.
+:::
+
+:::do
+Cả bốn bước đều có dấu tích, không còn dòng nào trong phần cần xử lý.
+:::

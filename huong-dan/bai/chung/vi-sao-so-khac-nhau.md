@@ -20,6 +20,19 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
 
+## Doanh thu gồm những phần nào
+
+Mở Báo cáo, tìm khối [[Tiền của kỳ]]. Ba phần trên thanh màu cộng lại đúng bằng doanh thu của kỳ.
+
+:::hinh so-tien-ky Khối Tiền của kỳ trong Báo cáo
+thu | [[Đã thu]] | Tiền đã ghi nhận thu.
+giao | [[Đã giao, chưa thu]] | Khách đã nhận hàng, tiền chưa về công ty.
+chua | [[Chưa giao, chưa thu]] | Đơn còn đang chuẩn bị hoặc đang trên đường.
+hoan | [[Hoàn, hủy]] | Đơn không thành. Số này nằm ngoài doanh thu.
+:::
+
+Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đều đúng: một người đọc doanh thu, một người đọc tiền đã thu.
+
 ## Hay lệch ở đâu
 
 1. **Khác ngày.** CRM tính theo ngày lên đơn, sổ của hãng tính theo ngày giao.

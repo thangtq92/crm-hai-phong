@@ -12,7 +12,7 @@ const nutHuongDan = (khoa, ten = '') => {
   const dat = () => {
     if (!App.me || !App.hien || !co()) return;
     const h = $('#trang .dau h1') || $('#trang h1'); if (!h) return;
-    const tab = new URLSearchParams(location.hash.split('?')[1]).get('tab'), khoa = App.hien + (/^[a-z0-9-]+$/.test(tab || '') ? '.' + tab : ''), cu = $('.nut-hd', h);
+    const q = new URLSearchParams(location.hash.split('?')[1]), tab = q.get('tab') || q.get('muc') || q.get('xem') || q.get('the'), khoa = App.hien + (/^[a-z0-9-]+$/.test(tab || '') ? '.' + tab : ''), cu = $('.nut-hd', h);
     if (cu) { if (!cu.href.endsWith('/' + khoa)) cu.href = '/huong-dan/man/' + khoa; return; }
     h.append(nutHuongDan(khoa, h.textContent.trim()));
   };

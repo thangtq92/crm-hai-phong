@@ -1,10 +1,63 @@
 ---
 ten: Không hứa món đã hết hàng
-hoi: Món nào sắp hết, món nào nằm kho lâu?
-tom: Xem số bán được và số ngày còn bán, báo nhập hàng trước khi đứt.
+hoi: Món nào sắp hết, còn bán được mấy ngày?
+tom: Xem số bán được theo từng màu, size trước khi hứa với khách, và báo nhập hàng trước khi đứt.
 ai: sale, quanly
 man: pos-kho, san-pham
 tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py
-tt: nhap
+tiep: san-pham-gia-combo, doi-chieu-pos, len-don-dung
 ---
-Dàn ý: khác nhau giữa bán được và có thật trong kho, sắp hết và thiếu màu, size, nợ hàng khách, xuất nhập tồn trong ngày, đối chiếu với POS Cake.
+Chốt đơn xong mới biết hết hàng là vừa mất đơn vừa mất lòng khách. Màn Tồn kho cho bạn biết còn gì để bán, thiếu màu nào và nên nhập món nào trước.
+
+Màn này chỉ có số ở dự án có nối POS Cake. Số do POS Cake giữ, CRM lấy về để xem, không sửa ở đây.
+
+## Nhìn chỗ nào trước
+
+:::hinh kho-ton Màn Tồn kho
+luc | Giờ lấy số | Nhìn trước tiên. Bình thường 10 phút lấy một lần, quá {{loi/crm/api_pos_kho.py:CU_SAU}} phút chưa lấy được thì CRM nhắc.
+ban | [[Bán được]] | Số còn hứa với khách được, cộng mọi mẫu.
+het | [[Mẫu hết hàng]] | Bấm vào để xem đúng các mẫu đã hết.
+sap | [[Mẫu sắp hết]] | Theo mức báo đặt ở POS Cake. Đây là danh sách cần nhập.
+loc | Lọc theo tình trạng | Thiếu màu, size nghĩa là mẫu vẫn còn, nhưng có màu hoặc size đã hết.
+mo | Tên mẫu | Bấm vào dòng để xem từng màu, từng size.
+:::
+
+## Xem đúng màu, đúng size khách hỏi
+
+Gõ mã hoặc tên mẫu, bấm vào dòng. Bảng màu và size mở ra ngay bên dưới.
+
+:::hinh kho-ton-luoi Tồn của một mẫu theo màu và size
+ban | Bán được | Cả mẫu còn nhiều vẫn có thể hết đúng màu khách thích, nên phải xem bảng bên dưới.
+het | Ô đỏ | Màu và size này đã hết. Có chữ "về" là hàng hoàn đang trên đường quay lại.
+no | Nợ khách | Đã bán nhiều hơn số có. Các đơn này đang chờ hàng, đừng nhận thêm.
+sap | Ô vàng | Sắp hết. Hỏi khách chốt sớm, và báo nhập.
+con | [[Còn bán khoảng]] | Tính theo số bán ra mỗi ngày trong 14 ngày gần nhất.
+:::
+
+:::vi-du
+Chị Lan hỏi Mẫu áo 02 màu Đen size M. Ô đó đỏ và đang nợ khách. Bạn đừng hứa giao ngay. Mời chị xem màu Hồng size M, hoặc size L màu Đen còn 2 cái.
+:::
+
+## Bán được khác có thật trong kho
+
+- **Bán được**: số còn hứa với khách. Sale chỉ nhìn số này.
+- **Có thật trong kho**: số đếm được trên kệ. Trong đó có thể có hàng đã giữ cho đơn chưa gửi, nên thường lớn hơn.
+- **Đang hoàn về**: hàng khách không nhận, đang quay lại kho. Về tới nơi và kiểm xong mới bán tiếp.
+
+## Hàng vào, hàng ra trong kỳ
+
+Tab [[Xuất nhập tồn]] trả lời câu: đầu kỳ có bao nhiêu, nhập thêm, bán ra, hoàn về bao nhiêu và cuối kỳ còn mấy. Mỗi lần xem được tối đa {{loi/crm/api_pos_xnt.py:TOI_DA}} ngày. Số ở tab này hỏi thẳng POS Cake lúc bạn mở nên cần chờ một chút.
+
+Hai tab [[Combo]] và [[Khuyến mại]] cho xem ưu đãi đang chạy ở POS Cake, cũng chỉ để xem.
+
+:::luu-y
+Thấy lời nhắc màu vàng nói kết nối đang tắt hoặc lâu chưa lấy được số mới thì xem lại ở POS Cake trước khi hứa với khách.
+:::
+
+:::quan-ly
+Mỗi sáng mở [[Mẫu sắp hết]] và nhìn cột Còn bán khoảng. Mẫu nào còn ít ngày hơn thời gian nhập hàng thì đặt ngay hôm nay.
+:::
+
+:::do
+Không có đơn nào phải gọi lại xin lỗi vì hết hàng.
+:::

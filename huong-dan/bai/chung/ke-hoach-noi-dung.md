@@ -1,0 +1,64 @@
+---
+ten: Đăng bài đều, đúng giờ, không sót kênh
+hoi: Hôm nay phải đăng bài nào, ở đâu, ai duyệt?
+tom: Soạn một lần cho nhiều kênh, gửi duyệt, đăng đúng giờ rồi dán link bài.
+ai: marketing, quanly
+man: mkt-noi-dung
+tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py
+tiep: nghien-cuu-thi-truong, quang-cao-co-lai-khong
+---
+Kênh bỏ trống vài ngày là người theo dõi quên mình. Màn Nội dung và kênh cho biết hôm nay còn thiếu bài nào, bài nào đang chờ duyệt, kênh nào ngưng đăng.
+
+:::luong
+Soạn | Chưa đăng
+Gửi duyệt | Chờ duyệt
+Được duyệt | Đã duyệt
+Đăng xong | Dán link, thành Đã đăng
+:::
+
+## Bước 1: Xem việc hôm nay
+
+:::hinh mkt-nd-lich Làm hết phần Việc phải làm ngay trước
+viec | [[Việc phải làm ngay]] | Bài tới giờ, bài chờ duyệt, kênh còn thiếu bài. Bấm vào dòng để xử lý.
+tab | [[Lịch đăng]] | Bài theo từng ngày. Bên cạnh là [[Kho bài]] và Kênh.
+ngay | Chọn ngày | Số trong ngoặc là số bài của ngày đó.
+duyet | Trạng thái | Biết bài đang nằm ở đâu, chờ ai.
+chep | [[Chép caption]] | Chép chữ của bài để dán sang kênh. Đăng xong bấm nút Đã đăng và dán link.
+them | [[Thêm bài]] | Soạn bài mới.
+:::
+
+:::luu-y
+CRM không tự đăng bài. Bạn đăng trên kênh rồi quay lại báo đã đăng.
+:::
+
+## Bước 2: Soạn bài và gửi duyệt
+
+:::hinh mkt-nd-them Một chủ đề, mỗi kênh một đoạn chữ riêng
+chu | [[Chủ đề bài]] | Ngắn gọn, để cả đội biết bài nói về gì.
+link | [[Link tư liệu trên Drive]] | Ảnh hoặc video dùng chung cho mọi kênh. Thiếu link thì chưa gửi duyệt được.
+kenh | [[Đăng ở kênh nào]] | Chọn kênh nào thì hiện phần chữ, ngày, giờ của kênh đó.
+gui | [[Lưu và gửi duyệt]] | Bài chuyển sang người duyệt. Chưa xong thì bấm [[Lưu]].
+:::
+
+CRM nhắc ngay khi bài có câu cấm, có giá tiền hoặc phần trăm giảm. Bài Facebook có số điện thoại hay địa chỉ cũng bị nhắc. Hai trang Facebook không nên dùng chung một đoạn chữ, cũng không nên đăng sát giờ nhau.
+
+Người duyệt bấm vào bài để đọc. Chưa ổn thì trả lại và ghi lý do, người soạn sửa rồi gửi lại. Bài đã duyệt mà sửa nội dung thì phải duyệt lại.
+
+## Bước 3: Giữ nhịp từng kênh
+
+:::hinh mkt-nd-kenh Kênh nào đang bị bỏ quên
+them | [[Thêm kênh]] | Ghi người phụ trách, giờ đăng, số bài mỗi ngày. Để 0 bài thì CRM không nhắc.
+nhap | [[Nhập người theo dõi]] | Ghi mỗi tuần một lần để thấy kênh lớn lên hay đứng yên.
+cam | [[Câu cấm]] | Những câu cả đội không được viết. CRM soi mọi bài theo danh sách này.
+nay | Hôm nay | 1/2 là đã đăng 1 trên 2 bài. Số đỏ là còn thiếu.
+ngung | [[Đang ngưng đăng]] | Kênh quá {{loi/crm/api_marketing.py:NGUNG}} ngày chưa có bài mới.
+:::
+
+Tìm bài cũ thì mở [[Kho bài]], lọc theo kênh, trạng thái hoặc giai đoạn. Bài đã đăng được giữ nguyên, không sửa và không xóa.
+
+:::vi-du
+Trang mẫu 1 cần 2 bài mỗi ngày, mới đăng 1 bài lúc 11:30. Bài 20:00 đã duyệt sẵn. Tới giờ, bạn chép chữ, đăng lên trang, dán link là đủ 2/2.
+:::
+:::do
+Cuối ngày, phần Việc phải làm ngay không còn kênh nào thiếu bài.
+:::

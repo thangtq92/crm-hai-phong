@@ -40,6 +40,14 @@ Mỗi mốc có lời nhắn mẫu, bấm chép rồi gửi. Nên thêm một c�
 3. Khi đã có đủ khách mua lại, CRM cho biết khách thường quay lại sau bao nhiêu ngày. Đặt mốc mời ở quanh ngày đó.
 :::
 
+:::hinh ban-moc Chọn mốc mời mua theo ngày khách hay quay lại
+goi | Khách quay lại sau bao lâu | CRM tính từ đơn thật của bạn. Dùng số này để đặt ngày mời.
+ngay | Ngày | Tính từ lúc khách nhận hàng. Bên cạnh là việc cần làm hôm đó.
+loi | Lời nhắn mẫu | Sửa câu nhắn cho mốc này. Sale chỉ việc chép và gửi.
+moi | [[Mời mua lại]] | Chỉ một mốc được chọn. Mốc đang chọn có nền vàng.
+het | Sau mốc cuối | Khách chưa mua lại thì cứ cách từng này ngày CRM nhắc hỏi thăm.
+:::
+
 :::do
 Khách vừa nhận hàng nào cũng có lịch chăm, và bạn biết trước ngày nào sẽ mời mua lại.
 :::

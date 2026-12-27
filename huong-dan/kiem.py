@@ -24,6 +24,11 @@ def main():
         for d in ('loi', 'trung_tam', 'du_an', 'huong-dan'):
             shutil.copytree(os.path.join(GOC, d), os.path.join(t, d), ignore=shutil.ignore_patterns('__pycache__', 'lich-su', 'du-lieu*', 'ra', '*.db*'))
         hd = os.path.join(t, 'huong-dan')
+        # Bản thử dựng lại vài chục lần: thay ruột ảnh bằng vài chữ, không chép 10 MB ảnh mỗi lần. Khổ ảnh, các điểm đánh số vẫn đọc từ tệp .json thật
+        for x in os.listdir(os.path.join(hd, 'anh')):
+            if x.endswith('.jpg'):
+                with open(os.path.join(hd, 'anh', x), 'wb') as f:
+                    f.write(x.encode())
         # Một bài riêng dự án, một bài đang soạn, chỉ có trong bản thử, để chắc là không lọt ra ngoài
         os.makedirs(os.path.join(hd, 'bai', 'rieng'))
         for d, x, them in (('rieng', 'bai-rieng', ''), ('chung', 'bai-nhap', 'tt: nhap\n')):
@@ -96,7 +101,7 @@ def main():
         thu('huong-dan/muc-luc.json', '"cham-cong",', '"cham-cong",\n"ai-xem-duoc-gi",', 'nằm ở hai chỗ', 'xếp một bài vào hai chương')
         thu(bai, 'tiep: ', 'tiep: bai-la, ', 'bai-la', 'đọc tiếp trỏ sai')
         for chu, ten in (('Máy chủ 10.20.30.40', 'địa chỉ máy'), ('Gọi 0912345678', 'số thật'), ('Vào crm.haiphongglobal.com', 'tên miền'), ('Báo cáo Hồi quy', 'tên cũ'), ('mật khẩu: abc', 'mật khẩu')):
-            thu(bai, '## Các bước', chu + '\n\n## Các bước', 'chia-khach-cu.html: có', 'chặn ' + ten)
+            thu(bai, '## Bước 1: Chọn nhóm khách', chu + '\n\n## Bước 1: Chọn nhóm khách', 'chia-khach-cu.html: có', 'chặn ' + ten)
         with open(os.path.join(t, bai), encoding='utf-8') as f:
             goc = f.read()
         with open(os.path.join(t, bai), 'w', encoding='utf-8') as f:

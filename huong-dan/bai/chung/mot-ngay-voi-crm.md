@@ -3,9 +3,9 @@ ten: Một ngày làm việc với CRM
 hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
-man: viec, tro-ly, dashboard
+man: viec, dashboard
 tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py
-tiep: khach-moi-bi-nguoi, khach-khong-nghe-may
+tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
 
@@ -18,13 +18,20 @@ Cuối giờ | Mục Cần làm về 0 là xong
 
 ## Đầu giờ
 
-1. Mở màn Việc hôm nay. Nhân viên sale đăng nhập là vào thẳng màn này.
-2. Bấm mục [[Quá hạn]]. Đây là khách đã lỡ hẹn, để lâu dễ mất nhất.
-3. Hết quá hạn thì sang mục [[Cần làm]]. Việc có giờ hẹn thì gọi đúng giờ khách chọn.
+Mở màn Việc hôm nay. Nhân viên sale đăng nhập là vào thẳng màn này.
+
+:::hinh ban-viec Nhìn thanh tiến độ, rồi làm danh sách từ trên xuống
+tien | Hôm nay được bao nhiêu | Số việc đã xong trên tổng số. Phần đỏ là việc đã trễ.
+qua | [[Quá hạn]] | Khách đã lỡ hẹn, để lâu dễ mất nhất. Làm hết mục này trước.
+loai | Loại việc | Muốn gọi một mạch thì chọn Gọi điện, xong rồi sang loại khác.
+gio | Giờ hẹn | Khách đã chọn giờ thì gọi đúng giờ đó.
+goi | [[Gọi]] | Trên máy tính, nút này mở lời thoại để bạn vừa nói vừa ghi.
+ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
+:::
 
 ## Trong lúc gọi
 
-- Bấm [[Mở kịch bản gọi]] nếu chưa quen lời. Màn Trợ lý cuộc gọi có câu mở đầu, câu hỏi và cách trả lời khi khách băn khoăn.
+- Chưa quen lời thì dùng [Trợ lý cuộc gọi](goi-khach-voi-tro-ly), có câu mở đầu, câu hỏi và cách trả lời khi khách băn khoăn.
 - Gọi xong, chọn một kết quả rồi bấm [[Lưu kết quả]]. CRM dựa vào kết quả này để đặt việc kế tiếp.
 - Khách muốn mua thì bấm [[Khách chốt đơn]] để lên đơn luôn.
 
@@ -32,9 +39,29 @@ Cuối giờ | Mục Cần làm về 0 là xong
 Gọi mà không ghi thì với CRM là chưa gọi. Việc vẫn nằm đó, hôm sau thành quá hạn, và người khác không biết bạn đã nói gì với khách.
 :::
 
+## Làm trên điện thoại
+
+:::hinh ban-viec-dt Mỗi khách một thẻ, bấm bằng ngón cái
+qua | [[Quá hạn]] | Chạm để chỉ xem khách đã trễ.
+goi | [[Gọi]] | Điện thoại quay số luôn. Gọi xong quay lại CRM, hộp ghi kết quả tự mở.
+ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằng cách khác.
+them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
+:::
+
 ## Cuối giờ
 
 Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm mở Dashboard, xem ô Cần xử lý ngay để biết ai đang dồn việc.
+
+## Trưởng nhóm: việc chờ bạn quyết
+
+Bấm [[Cần bạn quyết]] ở đầu màn. Trả lời sớm thì sale không phải để khách chờ.
+
+:::hinh ban-quyet Mọi việc đang chờ quản lý, gom một chỗ
+so | Phiếu xin giảm giá | Số tiền, lý do, tên sale và khách đã mua mấy đơn.
+nut | [[Từ chối]], [[Đồng ý]] | Chạm một lần là sale nhận được trả lời.
+giao | [[Giao khách]] | Khách chưa có ai phụ trách. Giao ngay kẻo không ai gọi.
+don | [[Đang dồn việc quá hạn]] | Ai đang trễ nhiều. Hỏi xem cần san bớt việc không.
+:::
 
 :::do
 - Mục Quá hạn bằng 0.

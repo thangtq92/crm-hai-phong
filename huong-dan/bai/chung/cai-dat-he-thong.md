@@ -1,0 +1,72 @@
+---
+ten: Cài đặt chung cho cả công ty
+hoi: Muốn đổi cách báo tin, giờ làm, thời gian tự đăng xuất thì vào đâu?
+tom: Một màn cho mọi quy định chung. Đổi là lưu ngay, và luôn xem lại được ai đã đổi gì.
+ai: giam_doc
+man: cai-dat-ht
+tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js
+tiep: thong-bao, tai-khoan-du-an, suc-khoe-he-thong
+---
+Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đăng nhập quá lâu thì người lạ ngồi vào máy là xem được khách. Màn này chỉnh những quy định như vậy cho cả công ty.
+
+Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, không có nút lưu chung.
+
+## Sáu mục, cần gì vào đó
+
+| Mục | Vào khi cần |
+|---|---|
+| [[Thông báo]] | Chọn loại tin nào được báo, tin nào là gấp |
+| [[Công ty]] | Đổi tên công ty ở trang đăng nhập |
+| [[Giờ làm]] | Xem ca làm, mạng văn phòng, ngày lễ |
+| [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu |
+| [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |
+| [[Sao lưu]] | Gửi bản sao lên Google Drive, xóa dữ liệu mẫu |
+
+## Chọn tin nào được báo
+
+:::hinh ht-cai-dat Mục Thông báo
+muc | Các mục cài đặt | Bấm để chuyển mục.
+loai | Loại thông báo | Dòng nhỏ ghi rõ tin này tới ai.
+chon | [[Mức]] | Gấp, Cần làm hay Để biết. Mức gấp luôn nằm đầu danh sách.
+bb | [[Bắt buộc]] | Bật thì nhân viên không tự tắt loại tin này được.
+bat | [[Bật]] | Tắt thì cả công ty không nhận loại tin này nữa.
+ai | [[Ai đã đổi gì]] | Xem lại từng lần đổi cài đặt.
+:::
+
+Chỉ để mức Gấp cho việc chậm một giờ là mất tiền, như đơn giao lỗi. Cái gì cũng gấp thì không còn gì là gấp.
+
+Kéo xuống dưới còn ba ô:
+
+- [[Gộp thông báo giống nhau]]: nhiều đơn tới sát nhau thì chỉ hiện một dòng. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[gop]}} phút.
+- [[Giữ thông báo cũ]]: quá hạn thì tự xóa khỏi danh sách. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[giu]}} ngày.
+- [[Tóm tắt buổi sáng]]: quản lý nhận số của dự án mình, Chủ hệ thống nhận mọi dự án, vào ngày làm việc.
+
+## Giữ tài khoản an toàn
+
+:::hinh ht-bao-mat Mục Đăng nhập và bảo mật
+gio | [[Tự đăng xuất khi không dùng]] | Bỏ máy lâu hơn mức này thì phải đăng nhập lại.
+ngay | [[Phải đăng nhập lại sau]] | Dùng đều mỗi ngày cũng phải đăng nhập lại khi hết hạn.
+mk | [[Mật khẩu tối thiểu]] | Chỉ áp dụng cho mật khẩu đặt từ nay về sau.
+la | [[Báo khi đăng nhập ở máy lạ]] | Luôn bật, tin gửi cho chính người đó.
+may | [[Xem và đăng xuất]] | Xem mọi máy đang vào và đăng xuất máy không nhận ra.
+:::
+
+:::luu-y
+Rút ngắn thời gian tự đăng xuất có tác dụng ngay với người đang vào. Nên đổi ngoài giờ làm để không ai bị ngắt giữa lúc lên đơn.
+:::
+
+:::vi-du
+Văn phòng dùng chung máy: chọn tự đăng xuất sau {{trung_tam/cai_dat_ht.py:CHON[phien_gio][2][0]}} giờ. Mỗi người một máy riêng: để {{trung_tam/cai_dat_ht.py:MAC_DINH[phien_gio]}} giờ như ban đầu là đủ.
+:::
+
+## Giờ làm và chấm công
+
+Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trong giờ làm, trên máy tính, và không hỏi người đang nghỉ có đơn hay ngày lễ. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
+
+## Kiểm tra sao lưu
+
+Mở mục [[Sao lưu]], nhìn dòng [[Kiểm tra dữ liệu và bản sao]]. [[Đều tốt]] thì không phải làm gì, có nơi hỏng thì báo người phụ trách kỹ thuật trong ngày. Nối Google Drive, tạo khóa và xóa dữ liệu mẫu cũng ở mục này, xem [cách giữ bản sao dữ liệu](giu-ban-sao-du-lieu).
+
+:::do
+Đổi xong thấy chữ Đã lưu. Vài ngày sau hỏi lại nhân viên xem có tin nào thừa, tin nào thiếu.
+:::

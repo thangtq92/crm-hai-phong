@@ -4,7 +4,7 @@ hoi: Khách hỏi rồi im lặng, làm sao không bị nguội?
 tom: Khách đã tư vấn mà chưa mua được nhắc lại theo từng mốc ngày, mỗi mốc một lý do liên hệ khác nhau.
 ai: sale, cskh, truong_nhom
 man: viec, tien-trinh, khach
-tep: loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js
+tep: loi/crm/api_viec.py, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js
 tiep: khach-khong-nghe-may, khach-bi-bo-quen
 ---
 Phần lớn khách không mua ở lần nói chuyện đầu tiên. Người bán thường gọi thêm một lần rồi quên. CRM giữ nhịp thay bạn.
@@ -37,7 +37,18 @@ Khi khách chưa mua, luôn chọn [[Lý do chưa mua]]. Một khách thì giúp
 
 ## Nhìn cả nhóm khách
 
-Màn Tiến trình xếp khách thành các cột theo bước đang ở. Xếp theo [[Ở cột lâu nhất]] để thấy ai đang đứng yên. Đầu mỗi cột ghi số khách trễ hẹn, nên làm cột có nhiều khách trễ trước. Cột nào dồn khách là chỗ đội đang vướng.
+Màn Tiến trình xếp khách thành các cột theo bước đang ở. Cột nào dồn khách là chỗ đội đang vướng.
+
+:::hinh ban-tien-trinh Tìm cột nhiều khách trễ, rồi mở từng khách
+ngay | Khoảng ngày | Màn chỉ hiện khách trong khoảng đang chọn. Muốn thấy đủ thì chọn mọi ngày.
+xep | Cách xếp | Chọn [[Ở cột lâu nhất]] để thấy ai đang đứng yên.
+tab | Bốn nhóm bước | Tư vấn, đơn hàng, chăm sóc, ngoại lệ. Bấm để đổi nhóm cột.
+tre | Số khách trễ | Làm cột có nhiều khách trễ trước.
+the | Thẻ khách | Ghi việc sắp tới và khách đã ở cột này bao lâu. Bấm để mở hồ sơ.
+doi | Nút ba chấm | Chuyển khách sang bước khác. Trên máy tính, kéo thẻ sang cột mới cũng được.
+:::
+
+Cột có hình ổ khóa thì không kéo tay được. Khách tự vào, tự ra theo đơn hàng hoặc phiếu sự cố.
 
 :::quan-ly
 Sửa mốc ở Cài đặt, mục Quy trình chăm lại. Mốc mới chỉ áp dụng cho lịch tạo từ lúc đó, việc đã giao giữ nguyên.
