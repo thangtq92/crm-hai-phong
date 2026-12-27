@@ -14,9 +14,9 @@ Gọi dồn dập làm khách khó chịu, bỏ sớm thì mất khách còn mua
 :::hinh ban-ket-qua Chọn kết quả trước, các ô bên dưới đổi theo
 kq | Kết quả cuộc gọi | Chọn một ô. Trên máy tính bấm phím số ghi trên ô cho nhanh.
 chot | [[Khách chốt đơn]] | Lưu cuộc gọi rồi mở luôn phiếu lên đơn.
+ghi | [[Chi tiết cuộc gọi]] | Ô này mở sẵn, gõ được ngay trong lúc gọi. Ghi điều khách nói để lần sau nhắc lại đúng chuyện.
 hen | [[Hẹn liên hệ lại]] | Có dấu sao đỏ là phải chọn ngày. Khách nói giờ nào thì ghi giờ đó.
 tt | [[Chuyển trạng thái]] | Để nguyên thì CRM tự chuyển theo quy trình.
-ghi | Ghi chú | Một câu khách nói, để lần sau nhắc lại đúng chuyện.
 luu | [[Lưu kết quả]] | Việc này xong, CRM đặt việc kế tiếp.
 :::
 

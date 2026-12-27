@@ -1,5 +1,5 @@
 'use strict';
-/* Chat nội bộ: các hộp mở từ một tin (chọn người, chuyển tiếp, ai đã xem, xem ảnh, giao việc) */
+/* Chat nội bộ: các hộp mở từ một tin (chọn người, chuyển tiếp, ai đã xem, xem ảnh) */
 (() => {
   const NB = App.NB, S = NB.S, V = NB.V;
 
@@ -24,7 +24,7 @@
   NB.hopChuyen = (ds, xong) => {
     const chon = new Set(), kem = NB.khoaTheo();
     App.modal({
-      tieuDe: ds.length > 1 ? `Chuyển tiếp ${ds.length} tin` : 'Chuyển tiếp tin', nut: 'Chuyển tiếp', than: html`${ds.slice(0, 2).map(trich)}${ds.length > 2 ? html`<p class="mo cnb-goi-y">và ${ds.length - 2} tin nữa, giữ đúng thứ tự cũ</p>` : ''}<div data-chon></div><label class="o ca"><span>Lời nhắn kèm theo</span><textarea name="kem" rows="2" maxlength="2000" placeholder="Không bắt buộc"></textarea></label>`,
+      tieuDe: ds.length > 1 ? `Chuyển tiếp ${ds.length} tin` : 'Chuyển tiếp tin', nut: 'Chuyển tiếp', than: html`${ds.slice(0, 2).map(trich)}${ds.length > 2 ? html`<p class="mo cnb-goi-y">và ${ds.length - 2} tin nữa, giữ đúng thứ tự cũ</p>` : ''}<div data-chon></div><label class="o ca"><span>Lời nhắn kèm theo</span><textarea name="kem" rows="2" maxlength="20000" placeholder="Không bắt buộc"></textarea></label>`,
       mo: d => NB.chonNguoi($('[data-chon]', d), { chon, phong: true }),
       luu: async f => {
         if (!chon.size) throw new Error('Chọn người hoặc nhóm để chuyển tới'); if (chon.size > 10) throw new Error('Mỗi lần chuyển tới nhiều nhất 10 nơi');
@@ -53,18 +53,5 @@
     d.addEventListener('keydown', e => { if (t.anh.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) qua(e.key === 'ArrowLeft' ? -1 : 1); });
     let x = 0; d.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, { passive: true }); d.addEventListener('touchend', e => { const k = e.changedTouches[0].clientX - x; if (t.anh.length > 1 && Math.abs(k) > 60) qua(k < 0 ? 1 : -1); });
     d.showModal();
-  };
-
-  /* Giao việc: tên việc, người nhận trong cuộc trò chuyện, hạn */
-  const moc = (ngay, gio) => `${ngay}T${gio}`, bayGio = (them = 0) => { const n = new Date(Date.now() + them * 60000); return moc(_iso(n), n.toTimeString().slice(0, 5)); };
-  NB.hopViec = (p, nd = '', ai = [], xong) => {
-    const trong_ = p.tv.map(v => v[0]).filter(i => !V.ng(i).nghi), chon = new Set(ai.filter(i => trong_.includes(i))); if (!chon.size && p.kieu === 'rieng') chon.add(V.kia(p));
-    const kem = NB.khoaTheo(), mai = congNgay(homNay(), 1), nhanh = [['1 giờ nữa', bayGio(60)], ['17:00 hôm nay', moc(homNay(), '17:00')], ['9:00 ngày mai', moc(mai, '09:00')], ['17:00 ngày mai', moc(mai, '17:00')], ['Không hạn', '']].filter(([, h]) => !h || h > bayGio(5));
-    App.modal({
-      tieuDe: 'Giao việc', nut: 'Giao việc', than: html`<label class="o ca"><span>Việc cần làm<b class="bat"> *</b></span><textarea name="nd" rows="2" maxlength="500">${nd}</textarea></label>
-        <div class="cnb-han-chon"><label class="o"><span>Hạn</span><input type="datetime-local" name="han" min="${bayGio()}"></label><div class="cnb-chon-nhanh">${nhanh.map(([t, h]) => html`<button type="button" data-han="${h}">${t}</button>`)}</div></div><p class="cnb-nhan">Người làm<b class="bat"> *</b></p><div data-chon></div><p class="mo cnb-goi-y">CRM nhắc trước hạn 30 phút và khi tới hạn, ngay trong cuộc trò chuyện này.</p>`,
-      mo: d => { NB.chonNguoi($('[data-chon]', d), { chon, ds: trong_ }); on(d, 'click', '[data-han]', b => { $('[name=han]', d).value = b.dataset.han; }); },
-      luu: async f => { if (!f.nd) throw new Error('Ghi việc cần làm'); if (!chon.size) throw new Error('Chọn người làm việc này'); const r = await NB.goi('viec', kem({ p: p.id, nd: f.nd, ai: [...chon], han: f.han })); xong?.(); NB.nhanTin([r.tin]); NB.xuongCuoi?.(); },
-    });
   };
 })();

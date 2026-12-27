@@ -4,7 +4,7 @@
 (() => {
   const TT = document.documentElement.dataset.ma === 'tt', MAN = 'chat-nb';
   if (!TT && !GOC) return; /* dự án chạy riêng: không có Trung tâm để nhắn */
-  const TEP = ['trao-doi-ve', 'trao-doi-soan', 'trao-doi-hop', 'trao-doi-nhom', 'trao-doi-lenh', 'trao-doi-man'], HONG = 'Chưa tải được màn chat. Kiểm tra mạng rồi thử lại';
+  const TEP = ['trao-doi-ve', 'trao-doi-soan', 'trao-doi-hop', 'trao-doi-giao', 'trao-doi-nhom', 'trao-doi-lenh', 'trao-doi-man'], HONG = 'Chưa tải được màn chat. Kiểm tra mạng rồi thử lại';
   let stt = -1, so = {}, chay = false, ngat = null, tinh = null, giuCho = false, hong = 0, moiNhat = -1, san = null;
   const nghe = new Set(), nghi = ms => new Promise(x => { const t = setTimeout(x, ms); tinh = () => { clearTimeout(t); x(); }; });
   const goi = async (duong, than, cho = 15000) => {

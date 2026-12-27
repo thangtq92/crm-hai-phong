@@ -15,7 +15,7 @@ CHO = 25          # giây một lượt chờ dài nhất, dưới hạn 30 giâ
 DUONG = '/tt/api/tc/cho'
 TOI_DA_CHO = 300  # cả máy chủ
 MOI_NGUOI = 6     # mỗi tài khoản: nhiều thẻ, nhiều máy
-DAI = 4000        # chữ một tin
+DAI = 20000       # chữ một tin; giao diện thu gọn tin dài, bấm Xem thêm
 NHAC = re.compile(r'<@(\d{1,9}|all)>')
 CHINH = "(t.goc_id IS NULL OR t.ca_nhom=1)"  # tin nằm ở dòng chính của phòng, không chỉ trong chủ đề
 AN = 'EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id={} AND a.tin_id=t.id)'  # tin t đã bị người này xóa ở phía mình
@@ -219,7 +219,8 @@ def xep_tin(ds, uid=0):
     an = {r[0] for r in d.execute(f'SELECT tin_id FROM tc_an WHERE tk_id=? AND tin_id IN({o})', (uid, *ids))} if uid else ()
     for r in d.execute(f'SELECT tin_id,ma,rong,cao FROM tc_anh WHERE tin_id IN({o}) ORDER BY tin_id,so', ids):
         anh.setdefault(r[0], []).append([r[1], r[2], r[3]])
-    for r in d.execute(f'SELECT tin_id,icon,tk_id FROM tc_icon WHERE tin_id IN({o}) ORDER BY luc', ids):
+    # mỗi người một icon trên một tin; tin cũ từng thả nhiều icon thì lấy cái sau cùng
+    for r in d.execute(f'SELECT tin_id,icon,tk_id FROM (SELECT *,ROW_NUMBER() OVER(PARTITION BY tin_id,tk_id ORDER BY luc DESC,icon) thu FROM tc_icon WHERE tin_id IN({o})) WHERE thu=1 ORDER BY luc', ids):
         icon.setdefault(r[0], {}).setdefault(r[1], []).append(r[2])
     for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin t WHERE goc_id IN({o}) AND xoa='' AND {CON_} GROUP BY goc_id", (*ids, uid)):
         tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}}
@@ -229,6 +230,11 @@ def xep_tin(ds, uid=0):
     # mỗi người: [id, lúc xong, ai đánh dấu, mã phiếu, hạn phản hồi nếu còn chờ, kết quả]
     for r in d.execute(f"SELECT w.tin_id,w.tk_id,w.boi,w.han,w.xong,w.xong_boi,w.viec_id,COALESCE(h.han,''),w.kq FROM tc_viec w LEFT JOIN viec_phan_hoi h ON h.loai='chat' AND h.ma=w.tin_id AND h.ai=w.tk_id AND h.tra='' WHERE w.tin_id IN({o}) ORDER BY w.tk_id", ids):
         viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5], r[6], r[7], r[8]])
+    if viec:  # người phối hợp và hạn trên phiếu của việc
+        for r in d.execute(f"SELECT DISTINCT w.tin_id,n.ma FROM tc_viec w JOIN giao_viec_nguoi n ON n.viec_id=w.viec_id AND n.loai='phoi' WHERE w.tin_id IN({dau_hoi(viec)}) ORDER BY n.ma", list(viec)):
+            viec[r[0]].setdefault('phoi', []).append(r[1])
+        for r in d.execute(f"SELECT w.tin_id,MAX(v.han) FROM tc_viec w JOIN giao_viec v ON v.id=w.viec_id AND v.bo=0 WHERE w.tin_id IN({dau_hoi(viec)}) GROUP BY 1", list(viec)):
+            viec[r[0]]['han_phieu'] = r[1]
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}

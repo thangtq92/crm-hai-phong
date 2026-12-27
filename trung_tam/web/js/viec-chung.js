@@ -61,20 +61,31 @@
     d.showModal();
   };
 
-  /* Chọn nhiều: tên đã chọn hiện thành thẻ, bấm nút thì mở danh sách có ô tìm. ds: [{ k, ten, phu, hinh }]. o: { chon: Set, nut, tim, bo(): khóa không cho chọn, mo: mở sẵn, doi() } */
-  const chonNhieu = (khoi, ds, { chon: C, nut, tim = 'Tìm tên', bo, mo = false, doi }) => {
+  /* Chọn nhiều: tên đã chọn hiện thành thẻ, bấm nút thì mở danh sách có ô tìm. ds: [{ k, ten, phu, hinh }]. o: { chon: Set, nut, tim, bo(): khóa hoặc các khóa không cho chọn, ca: tên nút chọn tất cả (trừ dòng có toi), mo: mở sẵn, doi() } */
+  const chonNhieu = (khoi, ds, { chon: C, nut, tim = 'Tìm tên', bo, ca = '', mo = false, doi }) => {
     ve(khoi, html`<div class="vc-chon"><div class="vc-the" data-the></div><div class="vc-bang" data-bang ${mo ? '' : 'hidden'}><label class="vc-tim">${icon('tim')}<input type="search" placeholder="${tim}" aria-label="${tim}" autocomplete="off"></label><div class="vc-ds" data-ds>${ds.map(n => html`<label data-k="${n.k}" data-t="${boDau(n.ten + ' ' + (n.phu || ''))}">${n.hinh || ''}<span><b>${n.ten}</b>${n.phu ? html`<small>${n.phu}</small>` : ''}</span><input type="checkbox"></label>`)}<p class="mo" data-khong hidden>Không có ai khớp</p></div></div></div>`);
-    const loc = () => { const q = boDau($('[type=search]', khoi).value), cam = String(bo?.() ?? ''); let n = 0; $$('[data-k]', khoi).forEach(l => { l.hidden = l.dataset.k === cam || !!q && !l.dataset.t.includes(q); n += !l.hidden; }); $('[data-khong]', khoi).hidden = !!n; };
+    const camChon = () => new Set([bo?.() ?? ''].flat().map(String)), tatCa = cam => ca ? ds.filter(n => !n.toi && !cam.has(String(n.k))).map(n => String(n.k)) : [];
+    const loc = () => { const q = boDau($('[type=search]', khoi).value), cam = camChon(); let n = 0; $$('[data-k]', khoi).forEach(l => { l.hidden = cam.has(l.dataset.k) || !!q && !l.dataset.t.includes(q); n += !l.hidden; }); $('[data-khong]', khoi).hidden = !!n; };
     const v = that => {
-      const cam = String(bo?.() ?? ''); C.delete(cam); const co = ds.filter(n => C.has(String(n.k)));
-      ve($('[data-the]', khoi), html`${co.map(n => html`<span>${n.hinh || ''}<b>${n.ten}</b><button type="button" data-bo-ng="${n.k}" aria-label="Bỏ ${n.ten}">${icon('dong')}</button></span>`)}<button type="button" class="nut be" data-mo-chon aria-expanded="${String(!$('[data-bang]', khoi).hidden)}">${icon('them')}${nut}</button>`);
+      const cam = camChon(); cam.forEach(k => C.delete(k)); const het = tatCa(cam), du = het.length > 2 && het.every(k => C.has(k)), co = ds.filter(n => C.has(String(n.k)) && !(du && het.includes(String(n.k))));
+      ve($('[data-the]', khoi), html`${du ? html`<span><span class="vc-nhom">${icon('khach')}</span><b>${ca}, ${het.length} người</b><button type="button" data-bo-ca aria-label="Bỏ ${ca}">${icon('dong')}</button></span>` : ''}${co.map(n => html`<span>${n.hinh || ''}<b>${n.ten}</b><button type="button" data-bo-ng="${n.k}" aria-label="Bỏ ${n.ten}">${icon('dong')}</button></span>`)}<button type="button" class="nut be" data-mo-chon aria-expanded="${String(!$('[data-bang]', khoi).hidden)}">${icon('them')}${nut}</button>${het.length > 1 && !du ? html`<button type="button" class="nut be" data-chon-ca>${icon('khach')}${ca}</button>` : ''}`);
       $$('[data-k]', khoi).forEach(l => { $('input', l).checked = C.has(l.dataset.k); }); loc(); if (that) { khoi.dispatchEvent(new CustomEvent('doi-anh', { bubbles: true })); doi?.(); }
     };
     on(khoi, 'click', '[data-mo-chon]', () => { const b = $('[data-bang]', khoi); b.hidden = !b.hidden; v(); if (!b.hidden && !camUng()) $('[type=search]', khoi).focus(); });
+    on(khoi, 'click', '[data-chon-ca]', () => { tatCa(camChon()).forEach(k => C.add(k)); v(true); }); on(khoi, 'click', '[data-bo-ca]', () => { tatCa(camChon()).forEach(k => C.delete(k)); v(true); });
     on(khoi, 'click', '[data-bo-ng]', b => { C.delete(b.dataset.boNg); v(true); });
     on(khoi, 'change', '[data-k] input', i => { const k = i.closest('[data-k]').dataset.k; i.checked ? C.add(k) : C.delete(k); v(true); });
     $('[type=search]', khoi).addEventListener('input', loc); khoi.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.type === 'search') { e.preventDefault(); $('[data-k]:not([hidden]) input', khoi)?.click(); } });
     v(); return { ve: v };
+  };
+
+  /* Nút chèn icon dưới một ô chữ */
+  const ICON = '👍 ❤️ 😂 😊 😁 😍 🙏 👏 🎉 🔥 💯 💪 👌 🤝 😮 😢 😅 🤔 ❗ ❓ ⏰ 📌 📞 📦'.split(' ');
+  const oIcon = t => {
+    const h = document.createElement('div'); h.className = 'vc-icon'; ve(h, html`<button type="button" class="nut be" data-mo-icon aria-expanded="false">😊 Chèn icon</button><div hidden>${ICON.map(i => html`<button type="button" data-i="${i}" aria-label="${i}">${i}</button>`)}</div>`); t.after(h);
+    h.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); }); /* giữ con trỏ và bàn phím ở ô chữ */
+    on(h, 'click', '[data-mo-icon]', b => { const k = b.nextElementSibling; k.hidden = !k.hidden; b.setAttribute('aria-expanded', String(!k.hidden)); });
+    on(h, 'click', '[data-i]', b => { t.setRangeText(b.dataset.i, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); t.focus(); });
   };
 
   /* Báo xong phải kèm kết quả: ghi chú, ảnh hoặc link. o: { ten, xong_khi, tieuDe, nut, bao, link: nhận link, duong, gui({nd, anh, link}) }. Bỏ ngang thì gọi thoi() */
@@ -102,5 +113,5 @@
   /* Kiểu chữ tải kèm, xong mới cho mở hộp. Rớt mạng thì lần sau tải lại */
   let kieu = null;
   const san = () => kieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/viec-chung.css' }); e.onload = () => ok(App.VC); e.onerror = () => { kieu = null; e.remove(); hong(new Error(loiMang())); }; document.head.append(e); });
-  App.VC = { san, url, oTep, veTep, xemAnh, chonNhieu, ketQua, nutDau, nutToan };
+  App.VC = { san, url, oTep, veTep, xemAnh, chonNhieu, oIcon, ketQua, nutDau, nutToan };
 })();

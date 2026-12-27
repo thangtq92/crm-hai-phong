@@ -56,7 +56,7 @@
     const cu = NHAP.get(o.ma) || { chu: '', anh: [], chon: new Map() }; NHAP.set(o.ma, cu);
     let dangSua = null, goi = null, dang = 0;
     ve(khoi, html`<div class="cnb-soan"><div class="cnb-goi" data-goi-ten hidden role="listbox" aria-label="Chọn người"></div><div class="cnb-dang-sua" data-dang-sua hidden>${icon('sua')}<b>Đang sửa tin</b><button type="button" data-bo-sua>Bỏ sửa</button></div>
-      <textarea rows="1" maxlength="4000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea><div class="cnb-soan-anh" data-anh-cho hidden></div>
+      <textarea rows="1" maxlength="20000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea><div class="cnb-soan-anh" data-anh-cho hidden></div>
       <div class="cnb-soan-nut"><button type="button" data-anh-them title="Gửi ảnh, tối đa 1 MB mỗi ảnh" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>${o.ai().length > 1 ? html`<button type="button" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}
       ${o.viec ? html`<button type="button" data-viec-them title="Giao việc, có người nhận và hạn">${icon('viec')}<span>Giao việc</span></button>` : ''}<span class="cnb-day"></span>${o.them || ''}<button type="button" class="cnb-gui" data-gui title="${camUng() ? 'Gửi' : 'Gửi (Enter). Xuống dòng: Shift + Enter'}" aria-label="Gửi">${icon('nb_gui')}</button></div>
       <input type="file" accept="image/*" multiple hidden></div>`);
@@ -89,7 +89,7 @@
     const gui = async () => {
       const chu = t.value.trim(); if (dang || !(chu || (!dangSua && cu.anh.length))) return;
       const nd = sangMa(chu, o.ai(), cu.chon); dongGoi();
-      if (nd.length > 4000) return App.toast('Tin dài quá 4.000 chữ, chia làm nhiều tin', 'loi');
+      if (nd.length > 20000) return App.toast('Tin dài quá 20.000 chữ, chia làm nhiều tin', 'loi');
       if (dangSua) { const id = dangSua; dang = 1; if (await App.lam(nutGui, () => o.sua(id, nd))) thoiSua(); dang = 0; nut(); return; }
       if (cu.anh.some(a => a.hong)) return App.toast('Có ảnh chưa gửi được. Bỏ ảnh đó hoặc chọn lại', 'loi');
       /* Dọn ô soạn trước rồi mới chờ ảnh, để chữ gõ tiếp trong lúc chờ không bị mất */
@@ -118,7 +118,7 @@
     on(h, 'click', '[data-anh-them]', () => f.click()); on(h, 'click', '[data-icon-them]', b => NB.chonIcon(b, chen));
     on(h, 'click', '[data-nhac]', () => { const a = t.value.slice(0, t.selectionStart); chen(a && !/\s$/.test(a) ? ' @' : '@'); xemGoi(); });
     on(h, 'click', '[data-bo-anh]', b => { const [a] = cu.anh.splice(+b.dataset.boAnh, 1); URL.revokeObjectURL(a.xem); veAnh(); });
-    on(h, 'click', '[data-viec-them]', () => { const nd = sangMa(t.value.trim(), o.ai(), cu.chon), ai = [...nd.matchAll(/<@(\d+)>/g)].map(m => +m[1]); o.viec(nd.replace(/<@(\d+|all)>/g, '').replace(/\s+/g, ' ').trim(), ai, () => { cu.chu = ''; if (h.isConnected && !dangSua) { t.value = ''; luu(); } }); });
+    on(h, 'click', '[data-viec-them]', () => { const nd = sangMa(t.value.trim(), o.ai(), cu.chon), ai = nd.includes('<@all>') ? o.ai().filter(i => i !== S.toi) : [...nd.matchAll(/<@(\d+)>/g)].map(m => +m[1]); o.viec(nd.replace(/<@(\d+|all)>/g, '').replace(/[^\S\n]+/g, ' ').trim(), ai, () => { cu.chu = ''; if (h.isConnected && !dangSua) { t.value = ''; luu(); } }); });
     t.value = cu.chu; veAnh(); setTimeout(luu);
     return { nhin: () => { if (!camUng()) t.focus({ preventScroll: true }); }, sua, them: themAnh, bo: id => { if (dangSua === id) thoiSua(); } };
   };
