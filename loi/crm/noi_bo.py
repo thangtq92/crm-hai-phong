@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, kiem_so, quyen, rules, sao_luu, toan_canh
+from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, kiem_so, quyen, rules, sao_luu, toan_canh, van_phong
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -132,6 +132,10 @@ def so_toan_canh(db, b, q):
     return toan_canh.du_lieu(db, ky, truoc)
 
 
+def viec_van_phong(db, b, q):
+    return van_phong.du_lieu(db, doc_ngay(q.get('ngay'), 'Ngày'))
+
+
 def tin(db, b, q):
     try:
         moc = json.loads(q.get('moc') or '{}')
@@ -201,4 +205,4 @@ def sao_luu_ngay(db, b, q):
 
 DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
-         ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
+         ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}

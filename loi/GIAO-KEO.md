@@ -114,6 +114,11 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - POST /api/kiem_so/chay {ma?} (`xem_het`, người chỉ xem cũng bấm được): chạy ở nền, hỏi lại GET /api/kiem_so tới khi `dang` là null. POST /api/kiem_so/bo {ma, khoa, ly_do} và /bo_lai {ma, khoa} (`xem_het`, `ghi`): hiệu lực 90 ngày, số đổi thì báo lại, ghi nhật ký; dòng không còn thì 409.
   - Thêm phép: viết hàm có `@phep` trong một tệp của `crm/kiem_so/`, hoặc `du_an/<ma>/kiem_so.py` cho luật riêng. Cách khai ở đầu `crm/kiem_so/__init__.py`.
 
+### Nội bộ giữa Trung tâm và dự án, màn Văn phòng
+- GET /noi-bo/van-phong {ngay} (chỉ Trung tâm gọi được): `{don, doi, giao, lien_he, viec: [[HH:MM:SS, mã người|null, tiền]], khong_gio: [[mã người|null, số đơn, tiền]]}`. `don` + `khong_gio` luôn bằng `so_ngay` cùng ngày. Không có tên, số điện thoại, nội dung về khách. Xem `crm/van_phong.py`.
+- GET /tt/api/van-phong {ngay?} (Chủ hệ thống, Lãnh đạo, Kế toán): `{ngay, nay, luc, quan_so, nguoi:[{tk, ten, anh, gioi, phong, chuc, viec_nay, qua_han, khach, tt, dang_o, ly_do, dung, vao, ra, luot:[[vào,ra]], man:[[giờ,màn,dự án]], cua:[chỉ số dự án]}], viec:[[giờ, chỉ số người|-1, loại, chỉ số dự án, tiền]], khong_gio:[[chỉ số người|-1, chỉ số dự án, số đơn, tiền]], phong:[tên], du_an:[{ma, ten, loi}]}`. `man` chỉ Chủ hệ thống có. Ngày cũ thì `tt, dang_o, quan_so` trống.
+- Phần 3D ở `trung_tam/web/js/vp-*.js`. Sửa bàn ghế, tường (`vp-do.js`, `vp-mat-bang.js`) thì phải tính lại ánh sáng: `node ban-cat/nuong-van-phong.js <thư mục tạm>` rồi `python -X utf8 ban-cat/nuong-anh.py <thư mục tạm>`.
+
 ### Cách thêm
 - **Thêm quyền**: một dòng trong `NHOM` của `crm/quyen.py`, gắn vào `@route(..., quyen=)` và `App.co()`.
 - **Thêm báo cáo con**: xem mục trên, thêm tên vào danh sách import trong `server.py`, `THU_TU` trong `bao-cao.js` và `index.html`.

@@ -31,6 +31,7 @@ def goi(duong, **q):
     with core.doc() as d: return noi_bo.DUONG['GET', duong](d, {}, q)
 ky = dict(tu=ng(-5), den=ng(0), ttu=ng(-11), tden=ng(-6))
 kq = {'a': goi('/noi-bo/toan-canh', **ky), 'a_ngay': goi('/noi-bo/so-ngay', tu=ky['tu'], den=ky['den']), 'cu': goi('/noi-bo/toan-canh', tu=ng(-11), den=ng(-6))}
+kq['vp'] = [goi('/noi-bo/van-phong', ngay=ng(-i)) for i in range(12)]; kq['vp_ngay'] = [goi('/noi-bo/so-ngay', tu=ng(-i), den=ng(-i))['ngay'][ng(-i)] for i in range(12)]
 # Quảng cáo: chỉ có Sheet, rồi có thêm Facebook; so với chính màn Phân tích Ads
 for i in range(60): db.execute("INSERT INTO ads_ngay(ngay,tk,camp,ma,chi,tin_nhan,mess) VALUES(?,'TK 1',?,'BD1',?,?,?)", (ng(-(i % 12)), f'c{i % 5}', R.randint(10, 90) * 1000, i % 7, i % 9 > 0))
 for i in range(30): sheet(-(4 + i % 6), 'Thảo', R.randint(1, 9) * 100000, camp=f'c{i % 5}', kh=20 + i)
@@ -59,6 +60,8 @@ d = json.loads(r.stdout)
 a, nay = d['a'], d['a']['nay']
 p = {n['id'] or n['ten']: n for n in a['nguoi']}
 ok('doanh số khớp so_ngay, không cộng hai nguồn', [nay['tien'], nay['don']] == [sum(n[k] for n in d['a_ngay']['ngay'].values()) for k in ('doanh_so', 'don_moi')] == [14790, 10], nay)
+vp = [[len(x['don']) + sum(r[1] for r in x['khong_gio']), sum(r[2] for k in ('don', 'doi', 'khong_gio') for r in x[k])] for x in d['vp']]
+ok('màn Văn phòng: từng ngày bằng doanh số, không cộng hai nguồn', vp == [[n['don_moi'], n['doanh_so']] for n in d['vp_ngay']] and sum(v[0] for v in vp[:6]) == 10 and not d['vp'][5]['don'] and d['vp'][5]['khong_gio'], (vp, d['vp_ngay']))
 ok('chia theo người cộng chưa gán bằng tổng', [sum(n[k] for n in a['nguoi']) + a['chua_gan'][k] for k in ('tien', 'don')] == [14790, 10], (a['nguoi'], a['chua_gan']))
 ok('tên trong bảng khớp không dấu, không phân biệt hoa thường, khớp tên gọi', (p[1]['tien'], p[1]['don'], p[1]['tien_truoc'], p[2]['tien'], p[2]['don']) == (7500, 4, 100, 3440, 2), p)
 ok('hai người cùng tên gọi thì không gán bừa, giữ tên', p['Hoa']['id'] is None and p['Hoa']['tien'] == 550 and p['Hoa']['don'] == 1 and p[3]['tien'] == p[4]['tien'] == 0, p)

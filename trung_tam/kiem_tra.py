@@ -206,6 +206,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
     kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
+    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 15)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')
@@ -294,6 +295,16 @@ def chay(la, db, goc):
     kt('Nhân sự, thành viên, người lạ không xem được bản đồ tổng', [bd(n)[0] for n in (nsu, tv, la)] == [403, 403, 401])
     kt('Bỏ trống ngày thì lấy 90 ngày', (lambda r: (dt.date.fromisoformat(r['den']) - dt.date.fromisoformat(r['tu'])).days)(bd(chu, '')[1]) == 89)
     kt('Khoảng ngày sai bị từ chối', [bd(chu, q)[0] for q in ('?tu=2026-02-30', '?tu=2026-02-01&den=2026-01-01', '?tu=2024-01-01&den=2026-01-01', "?tu=2026-01-01'--")] == [400] * 4)
+    # ---- Văn phòng: ai đang làm gì, đơn từng người
+    vp = lambda n, q='': n.get('/tt/api/van-phong' + q)  # noqa: E731
+    m, d = vp(chu)
+    kt('Văn phòng: Chủ thấy mọi dự án, việc xếp theo giờ', m == 200 and [x['ma'] for x in d['du_an']] == ['cham', 'hai', 'mot'] and [v[0] for v in d['viec']] == sorted(v[0] for v in d['viec']) and len(d['viec']) == 9 and d['nay'], d)
+    kt('Văn phòng: đơn không rõ người bán không gán bừa, đơn không có giờ để riêng', all(v[1] == -1 for v in d['viec'] if v[4] == 300 or v[2] == 'viec') and sorted(d['khong_gio']) == [[-1, i, 2, 50] for i in range(3)], d)
+    m, l = vp(ld)
+    kt('Văn phòng: Lãnh đạo chỉ thấy dự án mình là thành viên, không thấy lịch sử mở màn', m == 200 and [x['ma'] for x in l['du_an']] == ['mot'] and len(l['viec']) == 3 and not any(p['man'] for p in l['nguoi']), l)
+    kt('Văn phòng: nhân sự, thành viên, người lạ không xem được', [vp(n)[0] for n in (nsu, tv, la)] == [403, 403, 401])
+    kt('Văn phòng: ngày cũ không có trạng thái lúc này', (lambda r: not r['nay'] and r['quan_so'] is None and not any(p['tt'] or p['dang_o'] for p in r['nguoi']))(vp(chu, '?ngay=2026-01-05')[1]))
+    kt('Văn phòng: ngày sai, ngày tương lai bị từ chối', [vp(chu, '?ngay=' + q)[0] for q in ('2026-02-30', '2999-01-01', "2026-01-01'--", 'abc')] == [400] * 4)
     kt('Tắt một dự án', chu.post('/tt/api/du-an/bat', {'ma': 'hai', 'bat': False})[0] == 200)
     m, d = bd(chu, '?tu=2026-02-01&den=2026-02-28')
     d = {x['ma']: x for x in d['ds']}

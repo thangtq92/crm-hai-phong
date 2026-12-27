@@ -3,8 +3,8 @@ ten: Nhìn cả công ty trong một màn
 hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
-man: tong-quan
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py
+man: tong-quan, van-phong
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/van_phong.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -58,6 +58,26 @@ Khối [[Theo dự án]] có bốn góc nhìn: [[Bán hàng]], [[Dòng tiền]],
 ## Bước 3: Xem từng người
 
 Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào.
+
+## Xem văn phòng đang làm gì
+
+Màn Văn phòng vẽ cả công ty nhìn từ trên cao: từng phòng, ai có mặt, đang mở màn nào, mang về bao nhiêu. Có đơn mới thì số tiền nổi lên ở chỗ người bán.
+
+:::hinh so-van-phong Màn Văn phòng, đã tắt vị trí mẫu
+so | Doanh số trong ngày | Kèm số đơn, số lần liên hệ, việc xong và bao nhiêu người có mặt.
+nguoi | Từng người | Ai mang về bao nhiêu. Bấm vào để xem người đó làm gì hôm nay.
+goc | Góc nhìn | Nhìn toàn cảnh, nhìn thẳng hoặc lại gần.
+gio | Nút chạy | Xem lại cả ngày theo giờ.
+:::
+
+- Bấm vào một người để xem đơn, cuộc liên hệ, việc đã xong trong ngày. Bấm tên phòng để chỉ xem phòng đó.
+- Chuột trái kéo để dời, chuột phải kéo để xoay, lăn chuột để lại gần. Trên điện thoại dùng một ngón để dời, hai ngón để phóng to.
+- Bấm nút chạy ở góc dưới để xem lại cả ngày theo giờ, từ đó thấy khung giờ nào ra đơn.
+- [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
+
+:::luu-y
+Có mặt, màn đang mở và đơn là số thật. Đi lại, họp và người gắn chữ "mẫu" chỉ để dễ hình dung, tắt được ở ô [[Hiện vị trí mẫu]]. Đừng dùng màn này để chấm công, công tính ở Bảng công.
+:::
 
 ## Đặt mục tiêu để có cái so
 
