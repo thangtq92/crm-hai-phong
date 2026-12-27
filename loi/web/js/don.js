@@ -775,7 +775,7 @@
         ${nutCombo(s)}${BT.some(k => coO(s, k)) ? html`<div class="don-bt">${oBienThe(d, i)}${coBt(s) ? html`<button type="button" class="don-chu-nut" data-loai-khac="${s.ma}">Thêm loại khác của mã này</button>` : ''}</div>` : ''}</div>`; };
 
     App.modal({
-      tieuDe: sd ? `Sửa đơn #${sd.id}` : 'Lên đơn', rong: 'rong don-len-don' + (sd ? ' don-sua-don' : ''), nut: sd ? 'Lưu đơn' : 'Lên đơn',
+      tieuDe: sd ? `Sửa đơn #${sd.id}` : 'Lên đơn', huongDan: 'don.len', rong: 'rong don-len-don' + (sd ? ' don-sua-don' : ''), nut: sd ? 'Lưu đơn' : 'Lên đơn',
       than: html`<div class="don-b1">
         <section class="don-cot-khach"><h3>Khách</h3>
           <div class="don-chon-khach"><input type="search" data-tim-khach placeholder="Số điện thoại hoặc tên khách" aria-label="Tìm khách hoặc nhập số khách mới" autocomplete="off" enterkeyhint="search"><button type="button" class="nut don-them-khach" data-them-khach>${icon('them')}Thêm khách mới</button><button type="button" class="nut don-them-khach" data-dan>${icon('chep')}Dán tin nhắn của khách</button><textarea class="don-o-dan" data-o-dan rows="3" maxlength="1000" placeholder="Dán tin nhắn có tên, số điện thoại, địa chỉ vào đây" aria-label="Tin nhắn của khách" hidden></textarea><div class="don-ds-khach" role="status"></div></div>

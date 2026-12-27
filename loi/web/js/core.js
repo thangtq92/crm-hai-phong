@@ -351,12 +351,12 @@ const App = {
     finally { clearTimeout(cham); if (nut) { nut.disabled = false; nut.classList.remove('dang-gui'); } }
   },
   /* App.modal({tieuDe, than:html``, rong:'', nut:'Lưu', luu:async(dl,dlg)=>{}, mo:(dlg)=>{}, keo:false})
-     keo:true = ngăn kéo bên phải. huy = chữ trên nút bên trái. luu nhận dữ liệu form; không ném lỗi thì tự đóng.
+     keo:true = ngăn kéo bên phải. huongDan:'don.len' = có nút Hướng dẫn mở bài đó. huy = chữ trên nút bên trái. luu nhận dữ liệu form; không ném lỗi thì tự đóng.
      Đang nhập dở mà bấm Esc, X, Hủy hay vùng tối thì hỏi lại. d.dong() đóng luôn không hỏi. */
-  modal({ tieuDe, than, rong = '', nut = 'Lưu', huy = 'Hủy', luu, mo, keo = false }) {
+  modal({ tieuDe, than, rong = '', nut = 'Lưu', huy = 'Hủy', luu, mo, keo = false, huongDan = '' }) {
     const d = document.createElement('dialog');
     d.className = (keo ? 'keo ' : 'hop ') + rong;
-    ve(d, html`<form method="dialog" novalidate><header><h2>${tieuDe}</h2><button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header>
+    ve(d, html`<form method="dialog" novalidate><header><h2>${tieuDe}</h2>${huongDan && (App.trungTam || document.documentElement.dataset.ma === 'tt') ? new An(nutHuongDan(huongDan).outerHTML) : ''}<button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header>
       <div class="than">${than}</div>${luu ? html`<footer><button type="button" class="nut" data-dong>${huy}</button><button type="submit" class="nut chinh">${nut}</button></footer>` : ''}</form>`);
     document.body.append(d);
     const dong = () => { d.close(); };

@@ -1,6 +1,8 @@
 """Dựng tài liệu hướng dẫn thành trang tĩnh, và nhắc bài nào phải soát lại khi phần mềm đổi. Cách viết bài: DOC.md.
 
-python -X utf8 -B huong-dan/dung.py            dựng ra/cong-khai (chỉ phần chung) và ra/noi-bo (thêm bài riêng từng dự án, bài đang soạn)
+python -X utf8 -B huong-dan/dung.py            dựng ra/cong-khai (chỉ phần chung), ra/trong-crm (như công khai, thêm lối về CRM) và ra/noi-bo (thêm bài riêng từng dự án, bài đang soạn)
+python -X utf8 -B huong-dan/dung.py goi <thư mục>   chỉ dựng bản trong CRM vào thư mục đó, chot.py gọi lúc đóng gói
+python -X utf8 -B huong-dan/dung.py thu <bài...>   chỉ xét các bài đang viết, dựng vào ra/thu-<bài đầu>, bỏ qua lỗi của bài khác
 python -X utf8 -B huong-dan/dung.py soat       bài nào dựa vào tệp đã đổi kể từ lần soát trước
 python -X utf8 -B huong-dan/dung.py xong <bài...|tat-ca>   ghi nhận đã soát, sau khi đọc lại bài
 """
@@ -26,7 +28,7 @@ CAM = ((r'\b\d{1,3}(?:\.\d{1,3}){3}\b', 'địa chỉ máy chủ'), (r'(?i)haiph
 
 # Hình của từng nhóm trong mục lục, khai bằng "hinh" ở muc-luc.json
 HINH = {'co': 'M5 21V4M5 5h12l-2.5 4L17 13H5', 'gio': 'M3 4h2.5l2.2 10.5h9.8L20 7H6.5M9 19.5h.01M16 19.5h.01', 'xe': 'M2.5 6h11v10h-11zM13.5 10h4l3.5 3.5V16h-7.5M7 18.5h.01M17 18.5h.01',
-        'tim': 'M12 20S4 15 4 9.3A4.2 4.2 0 0 1 12 7.400a4.200 4.200 0 0 1 8 1.900C20 15 12 20 12 20z', 'cot': 'M5 20v-7M12 20V5M19 20v-11', 'hop': 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'}
+        'tim': 'M12 20S4 15 4 9.3A4.2 4.2 0 0 1 12 7.400a4.200 4.200 0 0 1 8 1.900C20 15 12 20 12 20z', 'cot': 'M5 20v-7M12 20V5M19 20v-11', 'hop': 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', 'loa': 'M4 10v4h3l6 4V6L7 10zM16.5 9.5a4 4 0 0 1 0 5M19 7a8 8 0 0 1 0 10', 'may': 'M4 5h16v6H4zM4 13h16v6H4zM8 8h.01M8 16h.01'}
 
 
 class Sai(Exception):
@@ -38,7 +40,7 @@ def doc(tep):
         return f.read()
 
 
-def nap():
+def nap(bo_qua=False):
     """(cấu hình, {mã bài: bài}). Bài nào khai sai thì dừng ngay, nói rõ sai gì."""
     ch, bai, loi = json.loads(doc(os.path.join(DAY, 'muc-luc.json'))), {}, []
     man = doc_ma.cac_man(GOC)
@@ -71,9 +73,31 @@ def nap():
     co = [x for c in ch['chuong'] for x in c['bai']]
     loi += [f'mục lục: bài {x} nằm ở hai chỗ' for x in sorted({x for x in co if co.count(x) > 1})] + [f'mục lục: nhóm {n["ten"]} khai hình lạ' for n in ch['nhom'] if n['hinh'] not in HINH]
     loi += [f'mục lục: không có bài {x}' for x in co if x not in bai] + [f'{x}: chưa có trong mục lục' for x in bai if x not in co] + [f'{b["ma"]}: đọc tiếp trỏ tới bài không có: {x}' for b in bai.values() for x in b['tiep'] if x not in bai]
-    if loi:
+    for k, v in ch['man'].items():  # màn nào mở bài nào: "ma-bai" hoặc "ma-bai#phan"
+        x, _, phan = v.partition('#')
+        if k.partition('.')[0] not in man:
+            loi.append(f'nối màn: không có màn {k}')
+        if x not in bai or bai[x]['tt'] == 'nhap' or bai[x]['pham_vi'] != 'chung':
+            loi.append(f'nối màn: {k} trỏ tới bài không có hoặc chưa công khai: {x}')
+        elif phan and phan not in [viet.khoa(t) for t in re.findall(r'^## (.+)$', bai[x]['chu'], re.M)]:
+            loi.append(f'nối màn: bài {x} không có phần {phan}')
+    ch['man_thieu'] = {k: t for k, t in man.items() if k not in ch['man']}
+    if bo_qua:
+        for c in ch['chuong']:
+            c['bai'] = [x for x in c['bai'] if x in bai]
+    if loi and not bo_qua:
         raise Sai('\n'.join(loi))
     return ch, bai
+
+
+def anh(ten):
+    """Ảnh đã chụp bằng cong-cu/chup.mjs. Tên tệp ra trang mang dấu nội dung nên trình duyệt nhớ được mãi."""
+    p = os.path.join(DAY, 'anh', ten)
+    if not re.fullmatch(r'[a-z0-9-]+', ten) or not os.path.isfile(p + '.jpg'):
+        raise ValueError(f'chưa có ảnh {ten}')
+    with open(p + '.jpg', 'rb') as f:
+        dau = hashlib.sha256(f.read()).hexdigest()[:8]
+    return {**json.loads(doc(p + '.json')), 'tep': f'{ten}-{dau}.jpg', 'goc': p + '.jpg'}
 
 
 def soan(b, bai, loi):
@@ -89,7 +113,11 @@ def soan(b, bai, loi):
     chu = re.sub(r'\{\{(.+?)\}\}', so, b['chu'])
     loi.extend(f'{b["ma"]}: phần mềm không còn chữ "{x}" trong các tệp đã khai' for x in dict.fromkeys(re.findall(r'\[\[(.+?)\]\]', chu)) if x not in chu_man)
     loi.extend(f'{b["ma"]}: liên kết tới bài không có: {x}' for x in re.findall(r'\]\(([\w-]+)\)', chu) if x not in bai)
-    return viet.html_cua(chu)
+    try:
+        return viet.html_cua(chu, anh)
+    except ValueError as e:
+        loi.append(f'{b["ma"]}: {e}')
+        return ''
 
 
 # ---------- Dựng ----------
@@ -104,7 +132,7 @@ def trang(ch, ten, tom, than, duong, lop=''):
 <meta property="og:title" content="{e(ten)}"><meta property="og:description" content="{e(tom)}"><meta name="theme-color" content="#eef4fc">
 <link rel="icon" href="bieu-tuong.png"><link rel="stylesheet" href="{ch['_css']}"></head>
 <body class="{lop}"><a class="nhay" href="#noi-dung">Tới nội dung</a>
-<header class="dau"><a class="hieu" href="index.html"><img src="logo.png" alt="Hải Phong Global" width="112" height="42"><span>{e(ch['ten'])}</span></a>
+<header class="dau"><a class="hieu" href="index.html"><img src="logo.png" alt="Hải Phong Global" width="112" height="42"><span>{e(ch['ten'])}</span></a>{'<a class="ve-crm" href="/">Về CRM</a>' if ch.get('ve_crm') else ''}
 <form class="tim" role="search"><input type="search" placeholder="Tìm: khách không nghe máy, đơn hoàn…" aria-label="Tìm bài" autocomplete="off"><div class="tim-ra" hidden></div></form></header>
 {than}
 <footer class="chan">{e(ch['chan'])}</footer><script src="{ch['_js']}" defer></script></body></html>'''
@@ -153,11 +181,11 @@ def trang_dau(ch, bai, co):
     return trang(ch, ch['ten'], ch['tom'], f'<main id="noi-dung" class="nha"><section class="mo"><h1>{e(ch["cau_dau"])}</h1><p>{e(ch["tom"])}</p></section>{khoi}<section class="vai"><h2>Người mới bắt đầu từ đâu</h2><ul>{vai}</ul></section></main>', '', 'dau-trang')
 
 
-def mot_ban(ten, ch, bai, co, than, loi):
-    ra = os.path.join(RA, ten)
+def mot_ban(ten, ch, bai, co, than, loi, noi=None):
+    ra = noi or os.path.join(RA, ten)
     shutil.rmtree(ra, ignore_errors=True)
     os.makedirs(ra)
-    ch = dict(ch)
+    ch = dict(ch, ve_crm=ten == 'trong-crm')
     for k, f in (('_css', 'mau/trang.css'), ('_js', 'mau/trang.js')):  # tên tệp mang dấu nội dung nên trình duyệt nhớ được mãi
         s = doc(os.path.join(DAY, f))
         ch[k] = f'{"trang"}-{hashlib.sha256(s.encode()).hexdigest()[:8]}{os.path.splitext(f)[1]}'
@@ -166,12 +194,17 @@ def mot_ban(ten, ch, bai, co, than, loi):
         shutil.copyfile(os.path.join(GOC, 'loi', 'web', 'img', a), os.path.join(ra, b))
     tep = {'index.html': trang_dau(ch, bai, co), **{x + '.html': trang_bai(ch, bai, co, bai[x], than[x]) for x in co}}
     tep['tim.json'] = json.dumps([[x, f"{bai[x]['so']} {bai[x]['ten']}", bai[x]['hoi'], re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(than[x])))[:6000]] for x in co], ensure_ascii=False)
+    for m in sorted({m for x in co for m in re.findall(r'<img src="([a-z0-9-]+)-[0-9a-f]{8}\.jpg"', than[x])}):
+        a = anh(m)
+        shutil.copyfile(a['goc'], os.path.join(ra, a['tep']))
+    if ten == 'trong-crm':  # bảng nối màn với bài cho trung_tam/huong_dan.py
+        tep['man.json'] = json.dumps({k: [v.partition('#')[0], v.partition('#')[2]] for k, v in ch['man'].items()})
     if ch['dia_chi']:
         g = ch['dia_chi'].rstrip('/')
         tep['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{g}/{x}</loc></url>' for x in ('', *(c + '.html' for c in co))) + '</urlset>'
     tep['robots.txt'] = f"User-agent: *\n{'Allow: /' if ch['dia_chi'] else 'Disallow: /'}\n"
     for t, s in tep.items():
-        if ten == 'cong-khai':
+        if ten != 'noi-bo':
             thay = re.sub(r'https?://[^\s"<]+', '', s) if t in ('sitemap.xml', 'index.html') or t.endswith('.html') else s
             loi += [f'{t}: có {n} ({m[0][:40]})' for mau, n in CAM for m in [re.search(mau, thay)] if m]
         viet_ra(ra, t, s)
@@ -183,17 +216,36 @@ def viet_ra(ra, t, s):
         f.write(s)
 
 
-def dung():
+def dung(goi=None):
     ch, bai = nap()
     loi = []
     than = {x: soan(b, bai, loi) for x, b in bai.items()}
     thu = [x for c in ch['chuong'] for x in c['bai']]
     chung = [x for x in thu if bai[x]['pham_vi'] == 'chung' and bai[x]['tt'] != 'nhap']
-    kq = [(t, *mot_ban(t, ch, bai, co, than, loi)) for t, co in (('cong-khai', chung), ('noi-bo', thu))]
+    kq = [('trong-crm', *mot_ban('trong-crm', ch, bai, chung, than, loi, goi))] if goi else [(t, *mot_ban(t, ch, bai, co, than, loi)) for t, co in (('cong-khai', chung), ('trong-crm', chung), ('noi-bo', thu))]
     if loi:
         raise Sai('\n'.join(loi))
     for t, n, cb in kq:
         print(f'{t}: {n} bài, {cb // 1024} KB')
+
+
+def thu(ds):
+    try:
+        ch, bai = nap()
+    except Sai as e:
+        cua = [x for x in str(e).split('\n') if x.split(':')[0] in ds]
+        if cua:
+            raise Sai('\n'.join(cua)) from None
+        ch, bai = nap(bo_qua=True)
+    la, loi = [x for x in ds if x not in bai], []
+    if la:
+        raise Sai('không có bài ' + ', '.join(la))
+    than = {x: soan(bai[x], bai, loi) for x in ds}
+    loi = [x for x in loi if 'liên kết tới bài không có' not in x]
+    mot_ban('thu-' + ds[0], ch, bai, ds, than, loi)
+    if loi:
+        raise Sai('\n'.join(loi))
+    print('đạt:', ', '.join(f'ra/thu-{ds[0]}/{x}.html' for x in ds))
 
 
 # ---------- Soát ----------
@@ -224,14 +276,20 @@ if __name__ == '__main__':
     try:
         lenh = sys.argv[1] if len(sys.argv) > 1 else 'dung'
         if lenh == 'soat':
-            ds = can_soat()
+            ds, thieu = can_soat(), nap()[0]['man_thieu']
+            if thieu:
+                print('Màn chưa nối với bài nào (nút Hướng dẫn mở mục lục): ' + ', '.join(f'{t} ({k})' for k, t in thieu.items()))
             print('Tài liệu: không bài nào phải soát' if not ds else f'Tài liệu: {len(ds)} bài cần soát lại\n' + '\n'.join(f'  {x}: {", ".join(t)}' for x, t in ds.items()))
         elif lenh == 'xong' and sys.argv[2:]:
             dung()  # số, tên nút phải khớp đã, rồi mới ghi nhận
             xong(sys.argv[2:])
+        elif lenh == 'thu' and sys.argv[2:]:
+            thu(sys.argv[2:])
+        elif lenh == 'goi' and len(sys.argv) == 3:
+            dung(os.path.abspath(sys.argv[2]))
         elif lenh == 'dung':
             dung()
         else:
-            raise Sai('lệnh: dung | soat | xong <bài...|tat-ca>')
+            raise Sai('lệnh: dung | thu <bài...> | goi <thư mục> | soat | xong <bài...|tat-ca>')
     except Sai as e:
         sys.exit(f'CHƯA ĐẠT\n{e}')

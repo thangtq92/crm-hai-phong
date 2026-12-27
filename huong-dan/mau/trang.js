@@ -25,6 +25,19 @@
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && a.length) { e.preventDefault(); chon = (chon + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('chon', i === chon)); }
   });
   document.addEventListener('click', e => { if (!e.target.closest('.tim')) ra.hidden = true; });
+  /* Ảnh có số: rê vào dòng nào thì số đó nổi lên, bấm ảnh thì phóng to còn nguyên số */
+  document.querySelectorAll('.hinh').forEach(h => {
+    const so = h.querySelectorAll('.khung-hinh i'), khung = h.querySelector('.khung-hinh');
+    h.querySelectorAll('.cham li').forEach((li, i) => { li.addEventListener('mouseenter', () => so[i]?.classList.add('sang')); li.addEventListener('mouseleave', () => so[i]?.classList.remove('sang')); });
+    khung.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return;
+      e.preventDefault();
+      const d = document.createElement('dialog'), b = document.createElement('button'), a = khung.cloneNode(true);
+      d.className = 'xem-hinh'; b.type = 'button'; b.textContent = 'Đóng'; a.classList.toggle('dt', h.classList.contains('dt')); a.removeAttribute('title');
+      d.append(b, a); d.addEventListener('click', x => { x.preventDefault(); d.close(); }); d.addEventListener('close', () => { d.remove(); khung.focus({ preventScroll: true }); });
+      document.body.append(d); d.showModal();
+    });
+  });
   /* Cây mục lục: nhớ chương người đọc đã mở khi sang bài khác; điện thoại thì gập cả cây */
   const cay = document.querySelector('.ca-cay'), nhanh = cay ? [...cay.querySelectorAll('.nhanh')] : [], KHOA = 'huong-dan-mo';
   let mo = []; try { mo = JSON.parse(sessionStorage.getItem(KHOA)) || []; } catch { }

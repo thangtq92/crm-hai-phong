@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, giam_sat, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
+from . import anh, du_an, giam_sat, golive, gom, huong_dan, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -166,7 +166,10 @@ class H(BaseHTTPRequestHandler):
             if method == 'GET' and d == '/tt/anh':
                 return self.anh(dict(parse_qsl(q)))
             if method == 'GET' and (d.startswith('/tt/') or d == '/favicon.ico'):
-                return self.tinh(d, q)
+                f = tep.lay(d)
+                return self.tinh(f, f and q == 'v=' + f.the)
+            if method == 'GET' and (d == '/huong-dan' or d.startswith('/huong-dan/')):
+                return self.huong_dan(d[11:])
             self.chuyen(method, tho, d, q, int(n))
         except Loi as e:
             self.loi(e.code, e.msg)
@@ -202,18 +205,30 @@ class H(BaseHTTPRequestHandler):
             return self.sang('/admin')
         self.tra(200, tep.trang(), 'text/html; charset=utf-8')
 
-    def tinh(self, d, q):
-        f = tep.lay(d)
+    def huong_dan(self, ten):
+        """Tài liệu hướng dẫn, phải đăng nhập. ten: tên tệp, bỏ trống là mục lục, man/<mã màn> là bài của màn đó."""
+        if not self.nguoi():
+            return self.trang_bao(401, 'Đăng nhập để xem hướng dẫn', 'Tài liệu này dành cho người đang dùng CRM. Đăng nhập xong, mở lại trang này.', ('/', 'Đăng nhập'))
+        if self.path.partition('?')[0] == '/huong-dan':  # thiếu gạch cuối thì ảnh, kiểu chữ sẽ gọi sai chỗ
+            return self.sang('/huong-dan/')
+        if ten.startswith('man/'):
+            return self.sang('/huong-dan/' + huong_dan.bai_cua(ten[4:]))
+        kq = huong_dan.lay(ten or 'index.html')
+        if not kq:
+            return self.trang_bao(404, 'Chưa có bài này', 'Bài có thể đã đổi tên. Mở mục lục để tìm lại.', ('/huong-dan/', 'Mở mục lục'))
+        self.tinh(*kq, 'private')
+
+    def tinh(self, f, lau, ai='public'):
         if not f:
             return self.loi(404, 'Không tìm thấy', dong=False)
-        giu = 'public, max-age=31536000, immutable' if q == 'v=' + f.the else 'no-cache'
+        giu = ai + ', max-age=31536000, immutable' if lau else 'no-cache'
         the = f'"{f.the}"'
         if self.headers.get('If-None-Match') == the:
             self.send_response(304)
             self.send_header('ETag', the)
             self.send_header('Cache-Control', giu)
             return self.end_headers()
-        nen_ = f.nen and self.nen_duoc()
+        nen_ = f.nen and self.nen_duoc() and not f.mime.startswith('text/html')  # trang html thì tra() tự nén
         self.tra(200, f.nen if nen_ else f.data, f.mime, [('ETag', the), ('Vary', 'Accept-Encoding'), *([('Content-Encoding', 'gzip')] if nen_ else [])], giu)
 
     def logo(self, ma):

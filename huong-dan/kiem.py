@@ -24,6 +24,16 @@ def main():
         for d in ('loi', 'trung_tam', 'du_an', 'huong-dan'):
             shutil.copytree(os.path.join(GOC, d), os.path.join(t, d), ignore=shutil.ignore_patterns('__pycache__', 'lich-su', 'du-lieu*', 'ra', '*.db*'))
         hd = os.path.join(t, 'huong-dan')
+        # Một bài riêng dự án, một bài đang soạn, chỉ có trong bản thử, để chắc là không lọt ra ngoài
+        os.makedirs(os.path.join(hd, 'bai', 'rieng'))
+        for d, x, them in (('rieng', 'bai-rieng', ''), ('chung', 'bai-nhap', 'tt: nhap\n')):
+            with open(os.path.join(hd, 'bai', d, x + '.md'), 'w', encoding='utf-8') as f:
+                f.write(f'---\nten: Bài thử\nhoi: Hỏi thử?\ntom: Tóm tắt.\nai: sale\ntep: loi/web/js/don.js\n{them}---\nChữ kín trong bài thử.\n')
+        with open(os.path.join(hd, 'muc-luc.json'), encoding='utf-8') as f:
+            c = json.load(f)
+        c['nhom'].append(dict(ten='Riêng từng dự án', hinh='hop', chuong=[dict(ten='Bài kín', tom='Chỉ nội bộ.', bai=['bai-rieng', 'bai-nhap'])]))
+        with open(os.path.join(hd, 'muc-luc.json'), 'w', encoding='utf-8') as f:
+            json.dump(c, f, ensure_ascii=False, indent=2)
 
         def chay(*a):
             r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(hd, 'dung.py'), *a], capture_output=True, text=True, encoding='utf-8')
@@ -43,22 +53,27 @@ def main():
                 g.write(goc)
         k, ra = chay()
         dat('dựng được', k == 0, ra)
-        ck, nb = os.path.join(hd, 'ra', 'cong-khai'), os.path.join(hd, 'ra', 'noi-bo')
+        ck, nb, tc = (os.path.join(hd, 'ra', x) for x in ('cong-khai', 'noi-bo', 'trong-crm'))
         ds = [x for x in os.listdir(ck) if x.endswith('.html')]
         for x in ds:
             with open(os.path.join(ck, x), encoding='utf-8') as f:
                 s = f.read()
             dat(f'{x}: chưa công khai thì chặn máy tìm kiếm', 'noindex' in s)
             dat(f'{x}: không gọi ra ngoài', not re.search(r'(?:src|href)="(?:https?:)?//', s))
-            dat(f'{x}: không script, style nội tuyến', not re.search(r'<style|\son\w+=|style="|<script>', s))
+            dat(f'{x}: không script, style nội tuyến', not re.search(r'<style|\son\w+=|style="(?!left:[\d.]+%;top:[\d.]+%")|<script>', s))
             dat(f'{x}: đúng một h1', s.count('<h1') == 1)
             dat(f'{x}: không sót ký hiệu', not re.search(r'\[\[|\{\{|:::|\*\*', s))
             for k2 in re.findall(r'(?:href|src)="([^"#]+)"', s):
                 dat(f'{x}: có {k2}', os.path.isfile(os.path.join(ck, k2)))
-        dat('bài riêng dự án, bài đang soạn không ra bản công khai', os.path.isfile(os.path.join(nb, 'msmile-hoan-hang.html')) and not os.path.exists(os.path.join(ck, 'msmile-hoan-hang.html')) and not os.path.exists(os.path.join(ck, 'khach-khieu-nai.html')))
+        dat('bài riêng dự án, bài đang soạn không ra bản công khai', all(os.path.isfile(os.path.join(nb, x)) and not os.path.exists(os.path.join(ck, x)) and not os.path.exists(os.path.join(tc, x)) for x in ('bai-rieng.html', 'bai-nhap.html')))
         with open(os.path.join(ck, 'tim.json'), encoding='utf-8') as f:
             tim = f.read()
-        dat('ô tìm không lộ bài nội bộ', len(json.loads(tim)) == len(ds) - 1 and 'Msmile' not in tim)
+        dat('ô tìm không lộ bài nội bộ', len(json.loads(tim)) == len(ds) - 1 and 'Chữ kín' not in tim)
+        with open(os.path.join(tc, 'man.json'), encoding='utf-8') as f:
+            noi = json.load(f)
+        dat('mọi màn có nút Hướng dẫn mở được bài', 'Màn chưa nối' not in chay('soat')[1] and all(os.path.isfile(os.path.join(tc, x[0] + '.html')) for x in noi.values()), chay('soat')[1][:300])
+        dat('chỉ bản trong CRM có lối về CRM', open(os.path.join(tc, 'index.html'), encoding='utf-8').read().count('ve-crm') == 1 and 've-crm' not in open(os.path.join(ck, 'index.html'), encoding='utf-8').read())
+        dat('không bài nào nhắc tên dự án thật', not any(re.search('An Cung|Msmile|Thezela', open(os.path.join(ck, x), encoding='utf-8').read(), re.I) for x in ds))
 
         with open(os.path.join(ck, 'chia-khach-cu.html'), encoding='utf-8') as f:
             s = f.read()
@@ -75,7 +90,10 @@ def main():
         thu('loi/crm/khach_cu.py', 'MOI_NGAY = 20', 'MOI_NGAY_GOI = 20', 'MOI_NGAY', 'mã đổi tên số thì báo')
         thu('loi/web/js/chia-khach.js', 'Các đợt đã chia', 'Đợt cũ', 'Các đợt đã chia', 'màn đổi tên nút thì báo')
         thu(bai, 'man: chia-khach', 'man: man-la', 'man-la', 'khai màn không có')
-        thu('huong-dan/muc-luc.json', '"ai-xem-duoc-gi"\n          ]', '"ai-xem-duoc-gi",\n"cham-cong"\n          ]', 'nằm ở hai chỗ', 'xếp một bài vào hai chương')
+        thu('huong-dan/muc-luc.json', '"don.len": "len-don-dung"', '"don.len": "bai-nhap"', 'bai-nhap', 'nút trên màn trỏ vào bài đang soạn')
+        thu('huong-dan/bai/chung/len-don-dung.md', 'tim | ', 'diem-la | ', 'diem-la', 'ảnh không có điểm đã gọi')
+        thu('huong-dan/bai/chung/len-don-dung.md', ':::hinh don-len-khach', ':::hinh anh-la', 'anh-la', 'gọi ảnh chưa chụp')
+        thu('huong-dan/muc-luc.json', '"cham-cong",', '"cham-cong",\n"ai-xem-duoc-gi",', 'nằm ở hai chỗ', 'xếp một bài vào hai chương')
         thu(bai, 'tiep: ', 'tiep: bai-la, ', 'bai-la', 'đọc tiếp trỏ sai')
         for chu, ten in (('Máy chủ 10.20.30.40', 'địa chỉ máy'), ('Gọi 0912345678', 'số thật'), ('Vào crm.haiphongglobal.com', 'tên miền'), ('Báo cáo Hồi quy', 'tên cũ'), ('mật khẩu: abc', 'mật khẩu')):
             thu(bai, '## Các bước', chu + '\n\n## Các bước', 'chia-khach-cu.html: có', 'chặn ' + ten)

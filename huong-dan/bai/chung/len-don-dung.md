@@ -16,15 +16,28 @@ Giao | Địa chỉ, phí giao, ngày hẹn
 Đọc lại | Khách đồng ý rồi mới lưu
 :::
 
-## Các bước
+## Bước 1: Chọn khách, chọn món
 
-1. Ở màn Đơn hàng, bấm [[Lên đơn]].
-2. Gõ số điện thoại. Khách đã có thì chọn, chưa có thì bấm [[Thêm khách mới]] ngay trên đơn.
-3. Khách gửi thông tin qua tin nhắn thì bấm [[Dán tin nhắn của khách]] để CRM điền tên, số, địa chỉ. Xem lại rồi hãy đi tiếp.
-4. Chạm vào món khách mua. Combo và ưu đãi đủ điều kiện thì CRM tự tính, bạn không cộng tay.
-5. Nhập phí giao, hoặc bấm [[Miễn phí]].
-6. Mở [[Lời đọc]], đọc lại cả đơn cho khách nghe, rồi đánh dấu [[Đã đọc lại đơn, khách đồng ý]].
+Ở màn Đơn hàng, bấm [[Lên đơn]]. Phiếu mở ra, bên trái là khách, bên phải là hàng.
 
+:::hinh don-len-khach Chọn khách bên trái, chọn hàng bên phải
+tim | Gõ số điện thoại hoặc tên | Khách đã có trong CRM thì hiện ngay để chọn.
+them | [[Thêm khách mới]] | Khách chưa có thì thêm ngay trên đơn, không phải thoát ra.
+dan | [[Dán tin nhắn của khách]] | Dán nguyên đoạn khách nhắn, CRM điền tên, số, địa chỉ. Xem lại rồi hãy đi tiếp.
+combo | Chọn combo | Chạm một lần là đủ các món trong combo, giá ưu đãi tự tính.
+mon | Chọn món lẻ | Chạm vào món để thêm vào đơn.
+:::
+
+## Bước 2: Kiểm địa chỉ, tiền, đọc lại cho khách
+
+:::hinh don-len-tien Đọc lại từng phần trước khi bấm Lên đơn
+dc | Địa chỉ giao | Đủ số nhà, phường xã, tỉnh thành.
+phi | [[Phí giao]] | Nhập số tiền, hoặc bấm [[Miễn phí]].
+hen | [[Thanh toán, hẹn giao]] | Khách trả khi nhận hay chuyển khoản, hẹn ngày nào.
+loi | [[Lời đọc]] | Mở ra để đọc nguyên đơn cho khách nghe.
+ok | [[Đã đọc lại đơn, khách đồng ý]] | Chỉ đánh dấu khi khách đã đồng ý.
+tong | Tổng tiền khách trả | Đúng với số vừa đọc cho khách thì bấm [[Lên đơn]].
+:::
 :::vi-du
 Chị Lan mua 2 hộp giá 200.000đ, phí giao 30.000đ. Lời đọc ghi đủ tên món, tổng 430.000đ, địa chỉ và ngày giao. Chị sửa lại số nhà, bạn sửa ngay và đọc lại lần nữa.
 :::

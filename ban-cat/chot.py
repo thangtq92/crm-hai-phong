@@ -19,6 +19,8 @@ _bd = time.time()
 while subprocess.run(['netstat', '-an', '-p', 'tcp'], capture_output=True, text=True, errors='replace').stdout.count('TIME_WAIT') > 3000 and time.time() - _bd < 240: time.sleep(3)
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
+r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'huong-dan', 'dung.py'), 'goi', os.path.join(B, 'trung_tam', 'web', 'huong-dan')], capture_output=True, text=True, encoding='utf-8', errors='replace')  # trang /huong-dan/ dựng từ đúng mã của gói
+if r.returncode: shutil.rmtree(B, ignore_errors=True); sys.exit('Tài liệu hướng dẫn chưa dựng được:\n' + r.stdout + r.stderr)
 for f in ('chay.py', 'kiem_he_thong.py'): shutil.copy2(os.path.join(nguon, f), B)
 k = os.path.join(B, 'kiem_he_thong.py'); t = open(k, encoding='utf-8').read()
 cu, moi = "os.path.join(H, 'du-lieu', ma, 'crm.db')", "os.path.join(os.path.dirname(os.path.dirname(H)), 'du-lieu', ma, 'crm.db')"

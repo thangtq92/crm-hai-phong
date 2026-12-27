@@ -26,7 +26,22 @@ def _bang(ds):
         '<tr>' + ''.join(f'<td data-ten="{html.escape(re.sub(r"<[^>]+>", "", dau[i]))}">{x}</td>' for i, x in enumerate(d)) + '</tr>' for d in than) + '</tbody></table></div>'
 
 
-def html_cua(chu):
+def _hinh(dau, trong, hinh):
+    """Ảnh màn hình có số: ':::hinh <ảnh> <tên ảnh>', mỗi dòng 'mã điểm | tên | giải thích'. Số tự đánh theo thứ tự dòng."""
+    ten, _, chu = dau.strip().partition(' ')
+    a = hinh(ten)  # {tep, rong, cao, may, diem}
+    ds = [[x.strip() for x in (t + '||').split('|')[:3]] for t in trong if t.strip()]
+    la = [d[0] for d in ds if d[0] not in a['diem']]
+    if la:
+        raise ValueError(f'ảnh {ten} không có điểm {", ".join(la)}')
+    if not chu or not ds:
+        raise ValueError(f'ảnh {ten} thiếu tên ảnh hoặc chưa có điểm nào')
+    so = ''.join(f'<i style="left:{a["diem"][k][0]}%;top:{a["diem"][k][1]}%">{i}</i>' for i, (k, *_) in enumerate(ds, 1))
+    return (f'<figure class="hinh {a["may"]}"><figcaption>{dong(chu)}</figcaption><a class="khung-hinh" href="{a["tep"]}" target="_blank" title="Bấm để phóng to"><img src="{a["tep"]}" alt="{html.escape(chu)}" width="{a["rong"]}" height="{a["cao"]}" loading="lazy">{so}</a>'
+            '<ol class="cham">' + ''.join(f'<li><b>{dong(t)}</b>{f"<span>{dong(g)}</span>" if g else ""}</li>' for _, t, g in ds) + '</ol></figure>')
+
+
+def html_cua(chu, hinh=None):
     ra, ds, i = [], chu.strip().split('\n'), 0
 
     def gom(mau):
@@ -48,8 +63,10 @@ def html_cua(chu):
             i += 1
             if ten == 'luong':  # dòng việc: mỗi dòng một chặng, "Tên | giải thích"
                 ra.append('<ol class="luong">' + ''.join('<li><b>{}</b><span>{}</span></li>'.format(*(dong(x.strip()) for x in (t + '|').split('|')[:2])) for t in trong if t.strip()) + '</ol>')
+            elif ten.startswith('hinh '):
+                ra.append(_hinh(ten[5:], trong, hinh))
             elif ten in KHUNG:
-                ra.append(f'<aside class="o {ten}"><p class="o-ten">{KHUNG[ten]}</p>{html_cua(chr(10).join(trong))}</aside>')
+                ra.append(f'<aside class="o {ten}"><p class="o-ten">{KHUNG[ten]}</p>{html_cua(chr(10).join(trong), hinh)}</aside>')
             else:
                 raise ValueError(f'không có khung :::{ten}')
         elif d.startswith('### '):

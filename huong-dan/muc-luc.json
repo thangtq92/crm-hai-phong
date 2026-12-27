@@ -21,6 +21,62 @@
       "do-cham-lai"
     ]
   },
+  "man": {
+    "dashboard": "doc-so-moi-sang",
+    "viec": "mot-ngay-voi-crm",
+    "viec.ghi": "khach-khong-nghe-may",
+    "tin-nhan": "tra-loi-tin-nhan",
+    "lich": "lich-cham-soc",
+    "tro-ly": "goi-khach-voi-tro-ly",
+    "mkt-nghien-cuu": "nghien-cuu-thi-truong",
+    "mkt-noi-dung": "ke-hoach-noi-dung",
+    "mkt-quang-cao": "quang-cao-co-lai-khong",
+    "dao-ads": "tang-tat-len-camp",
+    "ads-pos": "doc-ads-theo-ma",
+    "phan-tich": "doc-ads-theo-ma",
+    "khach": "khach-bi-bo-quen",
+    "khach.ho-so": "khach-bi-bo-quen",
+    "tien-trinh": "khach-moi-bi-nguoi",
+    "khai-thac": "khai-thac-khach",
+    "chia-khach": "chia-khach-cu",
+    "don": "don-dang-o-dau",
+    "don.len": "len-don-dung",
+    "hoan-hang": "xu-ly-don-hoan",
+    "pos-hoan": "xu-ly-don-hoan",
+    "san-pham": "san-pham-gia-combo",
+    "pos-kho": "ton-kho-dut-hang",
+    "bao-cao": "doc-so-moi-sang",
+    "cham-lai-khach-hang": "do-cham-lai",
+    "cham-lai": "do-cham-lai",
+    "ban-do": "ban-do-giao-hang",
+    "pos-doi-chieu": "doi-chieu-pos",
+    "cham-diem": "cham-diem-cuoc-goi",
+    "ket-noi": "noi-pos-cake",
+    "dong-bo": "doi-chieu-pos",
+    "nap-so-lieu": "nap-du-lieu-cu",
+    "cai-dat": "ai-xem-duoc-gi",
+    "cai-dat.quy-trinh": "quy-trinh-cham-lai",
+    "cai-dat.chinh-sach": "khach-xin-giam-gia",
+    "cai-dat.du-lieu": "nap-du-lieu-cu",
+    "cai-dat.nhat-ky": "nhat-ky-su-dung",
+    "chon": "mot-ngay-voi-crm",
+    "tong-quan": "nhin-ca-cong-ty",
+    "nhan-vien": "ho-so-nhan-vien",
+    "cham-cong": "cham-cong",
+    "don-tu": "don-tu",
+    "bang-cong": "chot-cong-tinh-luong",
+    "bang-luong": "chot-cong-tinh-luong",
+    "phieu-luong": "cong-luong-cua-toi",
+    "ho-so-toi": "cong-luong-cua-toi",
+    "du-an": "tai-khoan-du-an",
+    "nhan-su": "tai-khoan-du-an",
+    "cai-dat-ht": "cai-dat-he-thong",
+    "thong-bao": "thong-bao",
+    "gui-tb": "thong-bao",
+    "suc-khoe": "suc-khoe-he-thong",
+    "so-loi": "suc-khoe-he-thong",
+    "nhat-ky": "nhat-ky-su-dung"
+  },
   "nhom": [
     {
       "ten": "Bắt đầu",
@@ -31,7 +87,10 @@
           "tom": "Việc ai cũng làm mỗi ngày.",
           "bai": [
             "mot-ngay-voi-crm",
-            "cham-cong"
+            "cham-cong",
+            "don-tu",
+            "cong-luong-cua-toi",
+            "thong-bao"
           ]
         }
       ]
@@ -45,8 +104,11 @@
           "tom": "Từ lúc khách hỏi tới lúc chịu mua.",
           "bai": [
             "khach-moi-bi-nguoi",
+            "goi-khach-voi-tro-ly",
             "khach-khong-nghe-may",
-            "khach-bi-bo-quen"
+            "khach-bi-bo-quen",
+            "lich-cham-soc",
+            "tra-loi-tin-nhan"
           ]
         },
         {
@@ -69,8 +131,18 @@
           "bai": [
             "don-dang-o-dau",
             "so-hay-hoan",
-            "khach-khieu-nai",
-            "ton-kho-dut-hang"
+            "xu-ly-don-hoan",
+            "khach-khieu-nai"
+          ]
+        },
+        {
+          "ten": "Hàng hóa, kho và POS Cake",
+          "tom": "Giá đúng, đủ hàng, số khớp hai bên.",
+          "bai": [
+            "san-pham-gia-combo",
+            "ton-kho-dut-hang",
+            "noi-pos-cake",
+            "doi-chieu-pos"
           ]
         }
       ]
@@ -84,8 +156,33 @@
           "tom": "Chăm sau mua, gọi lại, đo kết quả.",
           "bai": [
             "khach-mua-mot-lan",
+            "quy-trinh-cham-lai",
             "chia-khach-cu",
+            "khai-thac-khach",
             "do-cham-lai"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Marketing",
+      "hinh": "loa",
+      "chuong": [
+        {
+          "ten": "Nội dung",
+          "tom": "Biết khách cần gì, đăng đều đúng hẹn.",
+          "bai": [
+            "nghien-cuu-thi-truong",
+            "ke-hoach-noi-dung"
+          ]
+        },
+        {
+          "ten": "Quảng cáo",
+          "tom": "Tiền vào đâu, ra bao nhiêu đơn thật.",
+          "bai": [
+            "quang-cao-co-lai-khong",
+            "doc-ads-theo-ma",
+            "tang-tat-len-camp"
           ]
         }
       ]
@@ -100,28 +197,41 @@
           "bai": [
             "doc-so-moi-sang",
             "nhin-ca-cong-ty",
-            "vi-sao-so-khac-nhau",
-            "quang-cao-co-lai-khong"
+            "ban-do-giao-hang",
+            "vi-sao-so-khac-nhau"
           ]
         },
         {
-          "ten": "Phân quyền đội ngũ",
-          "tom": "Ai xem được gì, ai làm được gì.",
+          "ten": "Đội ngũ và phân quyền",
+          "tom": "Ai xem được gì, ai làm được gì, làm tốt tới đâu.",
           "bai": [
-            "ai-xem-duoc-gi"
+            "ai-xem-duoc-gi",
+            "tai-khoan-du-an",
+            "cham-diem-cuoc-goi"
+          ]
+        },
+        {
+          "ten": "Nhân sự, công và lương",
+          "tom": "Từ hồ sơ tới phiếu lương.",
+          "bai": [
+            "ho-so-nhan-vien",
+            "chot-cong-tinh-luong"
           ]
         }
       ]
     },
     {
-      "ten": "Riêng từng dự án",
-      "hinh": "hop",
+      "ten": "Vận hành hệ thống",
+      "hinh": "may",
       "chuong": [
         {
-          "ten": "Msmile",
-          "tom": "Chỉ có ở bản nội bộ.",
+          "ten": "Giữ phần mềm chạy tốt",
+          "tom": "Cài đặt, dữ liệu, cảnh báo.",
           "bai": [
-            "msmile-hoan-hang"
+            "cai-dat-he-thong",
+            "nap-du-lieu-cu",
+            "suc-khoe-he-thong",
+            "nhat-ky-su-dung"
           ]
         }
       ]

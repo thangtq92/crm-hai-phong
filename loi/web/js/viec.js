@@ -284,7 +284,7 @@
     };
 
     const d = App.modal({
-      tieuDe: 'Ghi kết quả: ' + c.name, rong: 'viec-hop',
+      tieuDe: 'Ghi kết quả: ' + c.name, huongDan: 'viec.ghi', rong: 'viec-hop',
       nut: 'Lưu kết quả',
       than: html`<div class="viec-ghi">
         <div class="viec-dau"><p class="mo"><span class="so">${fmt.sdt(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
