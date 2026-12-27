@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
+tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -30,6 +30,8 @@ Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận,
 
 :::luu-y
 Ảnh tối đa 1 MB. Ảnh nặng hơn thì CRM báo và cho thu nhỏ rồi gửi. Chat không gửi được video, hãy dán link video vào tin.
+
+Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat kèm nút [[Gửi lại]]. Bấm là gửi tiếp, không ra hai tin.
 :::
 
 ## Giao việc ngay trong nhóm
@@ -56,6 +58,8 @@ Chạm giữ một tin để thả icon, trả lời, chuyển tiếp hoặc gia
 ## Đưa tin của CRM vào nhóm
 
 Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]], rồi tích loại tin cần nhận. Từ đó khi có khách mới hay đơn giao lỗi, CRM tự nhắn vào nhóm kèm nút mở đúng màn. Tin chỉ có số lượng, không có tên hay số điện thoại khách.
+
+Nhóm nhận tóm tắt doanh số buổi sáng thì chỉ trưởng nhóm thêm được người, để số bán không lọt ra ngoài.
 
 :::quan-ly
 Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Người mới vào nhóm xem được cả tin cũ, nên đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa.
