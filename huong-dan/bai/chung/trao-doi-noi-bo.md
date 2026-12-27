@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
+tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
