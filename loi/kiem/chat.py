@@ -117,8 +117,8 @@ def kiem(t):
     ok('chưa đọc theo trạng thái bên Pancake', 'h-nong' in lo(tin='chua_doc') and 'h-chao' not in lo(tin='chua_doc'), lo(tin='chua_doc'))
     ok('lọc theo quảng cáo', lo(qc='ad-77,ad-0') == {'h-nong'})
     ok('nguồn quảng cáo đếm đúng', [(r['id'], r['so']) for r in ql.get('chat/nguon')[1]['ds']] == [('ad-77', 1)] and s2.get('chat/nguon')[1]['ds'] == [], ql.get('chat/nguon'))
-    nay = time.strftime('%Y-%m-%d')
-    ok('lọc khoảng ngày', lo(tu='2020-01-01', den='2020-01-02') == set() and 'h-bl' in lo(tu=nay, den=nay) and ql.get('chat', tu="1' OR 1")[0] == 400)
+    nay, tu = time.strftime('%Y-%m-%d'), time.strftime('%Y-%m-%d', time.localtime(time.time() - 86400))  # tin thử lùi vài giờ, chạy sau nửa đêm thì rơi vào hôm qua
+    ok('lọc khoảng ngày', lo(tu='2020-01-01', den='2020-01-02') == set() and 'h-bl' in lo(tu=tu, den=nay) and ql.get('chat', tu="1' OR 1")[0] == 400)
     ok('lọc nhân viên, chưa ai phụ trách', 'h-nong' in lo(nguoi=t.id1) and 'h-am' not in lo(nguoi=t.id1) and 'h-nong' not in lo(nguoi='chua'), lo(nguoi=t.id1))
     d = ql.get('chat')[1]
     ok('không có gì đổi thì không gửi lại danh sách', ql.get('chat', ban=d['ban'])[1] == {'ban': d['ban'], 'cu': True})
@@ -182,7 +182,9 @@ def kiem(t):
     n = len(g.ghi)
     lap = [ql.post('chat/gui', id='h-bl', chu='Dạ em chào chị')[0] for _ in range(7)]
     ok('lặp một câu tới lần thứ sáu thì dừng, khách không nhận thêm', lap[:5] == [200] * 5 and lap[5:] == [429] * 2 and len(g.ghi) == n + 5, lap)
-    don_ = [ql.post('chat/gui', id='h-bl', chu=f'Dạ mẫu số {i}')[0] for i in range(12)]
+    don_ = []
+    while 429 not in don_ and len(don_) < 45:  # mức 10 tin trong 12 giây, 40 tin trong một phút: máy đang bận thì gửi chậm hơn, phải gửi nhiều hơn mới chạm
+        don_.append(ql.post('chat/gui', id='h-bl', chu=f'Dạ mẫu số {len(don_)}')[0])
     ok('gửi quá nhanh thì bị bảo chờ, người khác vẫn gửi được', 429 in don_ and don_[0] == 200 and len(g.ghi) == n + 5 + don_.count(200) and s1.post('chat/gui', id='h-nong', chu='Dạ em đây ạ')[0] == 200, don_)
     bom = png[:16] + b'\0\0\x4e\x20' * 2 + png[24:]
     ok('ảnh vài KB nhưng bung ra 400 triệu điểm bị chặn', s1.goi('POST', '/api/chat/len_anh?id=h-nong', raw=bom)[0] == 400)
