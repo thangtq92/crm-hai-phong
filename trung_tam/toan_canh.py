@@ -13,21 +13,49 @@ from .gom import _cong
 from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
 
 CHO, NHO, TOI_DA = 6, 60, 40  # giây chờ mỗi dự án; giây nhớ kết quả; số khóa nhớ tối đa
+CU, NHIP = 900, 300  # giây: số cũ tới mức này vẫn đưa ra ngay rồi tính lại ở nền; nhịp tính sẵn số hôm nay để ai mở cũng có liền
 SO = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
 TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau')
 DAT0 = {'muc_tieu': None, 'hoa_hong': None, 'tru_ads': False}
 MAU = 20  # dưới số này không nói gì về tỷ lệ
-_kho, _khoa = {}, threading.Lock()
+_kho, _khoa = {}, threading.Lock()  # (mã, từ, đến): (lúc lấy, số)
+_dang = set()  # khóa đang tính lại ở nền
 _ht, _ht_khoa = (0, None), threading.Lock()
 
 
 # ---------- Lấy số từ các dự án ----------
-def _hoi(ma, tu, den):
-    """Số của một dự án, nhớ 60 giây. Kết quả dùng chung giữa các yêu cầu: chỉ đọc, không sửa."""
-    k, luc = (ma, tu, den), time.monotonic()
+def _hoi(ma, tu, den, dang=None):
+    """Số của một dự án, nhớ 60 giây. Đưa danh sách `dang` vào là chịu nhận số cũ: trả ngay, ghi mã vào đó rồi tính lại ở nền; quá cũ mới bắt chờ.
+    Kết quả dùng chung giữa các yêu cầu: chỉ đọc, không sửa."""
+    k = (ma, tu, den)
     with _khoa:
-        if k in _kho and _kho[k][0] > luc:
+        tuoi = time.monotonic() - _kho[k][0] if k in _kho else CU
+        if tuoi < NHO:
             return _kho[k][1]
+        if dang is not None and tuoi < CU:
+            dang.append(ma)
+            if k not in _dang:
+                _dang.add(k)
+                threading.Thread(target=_lai, args=(k,), daemon=True).start()
+            return _kho[k][1]
+    return _lay(*k)
+
+
+def _lai(k):
+    try:
+        _lay(*k)
+    except Loi:  # dự án đang mở lại hay báo lỗi: bỏ số cũ để lượt sau thấy đúng tình trạng
+        with _khoa:
+            _kho.pop(k, None)
+    except Exception:  # noqa: BLE001 - lượt sau thử lại
+        logging.exception('Tổng quan 360, tính lại số %s', k[0])
+    finally:
+        with _khoa:
+            _dang.discard(k)
+
+
+def _lay(ma, tu, den):
+    k = (ma, tu, den)
     ttu, tden = gom.ky_truoc(tu, den)
     try:
         kq = du_an.goi(ma, 'GET', f'/noi-bo/toan-canh?tu={tu}&den={den}&ttu={ttu}&tden={tden}', cho=CHO)
@@ -39,17 +67,35 @@ def _hoi(ma, tu, den):
         _kho.pop(k, None)
         while len(_kho) >= TOI_DA:
             _kho.pop(min(_kho, key=lambda i: _kho[i][0]))
-        _kho[k] = (time.monotonic() + NHO, kq)
+        _kho[k] = (time.monotonic(), kq)
     return kq
 
 
-def _hoi_het(cac_ma, tu, den):
-    """{mã: số hoặc câu báo lỗi (chữ)}, hỏi cùng lúc nên lâu bằng dự án chậm nhất."""
+def _vong():
+    """Tính sẵn số hôm nay (màn Tổng quan mở ra là hôm nay) để người mở không phải chờ dự án tính."""
+    while True:
+        time.sleep(NHIP)
+        try:
+            for r in rows(nen.db().execute('SELECT ma FROM du_an WHERE bat=1')):
+                if du_an.dang_chay(r['ma']):
+                    _hoi(r['ma'], hom_nay(), hom_nay())
+        except Loi:
+            pass
+        except Exception:  # noqa: BLE001 - hỏng một lượt thì lượt sau làm tiếp
+            logging.exception('Vòng tính sẵn Tổng quan')
+
+
+def chay():
+    threading.Thread(target=_vong, daemon=True, name='toan-canh').start()
+
+
+def _hoi_het(cac_ma, tu, den, dang=None):
+    """{mã: số hoặc câu báo lỗi (chữ)}, hỏi cùng lúc nên lâu bằng dự án chậm nhất. dang: xem _hoi."""
     kq = {}
 
     def lam(ma):
         try:
-            kq[ma] = _hoi(ma, tu, den)
+            kq[ma] = _hoi(ma, tu, den, dang)
         except Loi as e:
             kq[ma] = e.msg
         except Exception:
@@ -383,11 +429,12 @@ def _so_sanh(x, ds, tu, den):
 # ---------- Màn ----------
 @route('GET', '/tt/api/toan-canh', vai=('lanh_dao', 'ke_toan'))
 def xem(x):
-    """?tu=&den= . Chọn dự án, kiểm ngày, làm tươi số gom đều dùng lại màn Tổng quan."""
-    tq = gom.tong_quan(x)
+    """?tu=&den= . Chọn dự án, kiểm ngày, làm tươi số gom đều dùng lại màn Tổng quan. dang_moi: số vừa trả còn cũ, vài giây nữa hỏi lại là có số mới."""
+    tq = gom.tong_quan(x, cho=0)  # màn đã hỏi /tong-quan song song, ở đây không chờ thêm
     tu, den, ids = tq['tu'], tq['den'], {r[0]: r[1] for r in x.db.execute('SELECT ma,id FROM du_an')}
     ds = [d | {'id': ids[d['ma']]} for d in tq['ds']]
-    so, dat = _hoi_het([d['ma'] for d in ds], tu, den), _dat()
+    dang = []
+    so, dat = _hoi_het([d['ma'] for d in ds], tu, den, dang), _dat()
 
     def cua(ma):
         return DAT0 | dat.get(ma, {})
@@ -404,7 +451,7 @@ def xem(x):
     for n in nguoi:
         if any(c['ma'] in thieu for c in n['cua']):
             n['tien_truoc'] = None
-    kq = {'tu': tu, 'den': den, 'truoc': tq['truoc'], 'luc': bay_gio(), 'du_an': ra, 'nguoi': nguoi, 'quan_so': quan_so, 'chua_gan': [{'ma': d['ma'], **d['chua_gan']} for d in ra if d['chua_gan']],
+    kq = {'tu': tu, 'den': den, 'dang_moi': bool(dang), 'truoc': tq['truoc'], 'luc': bay_gio(), 'du_an': ra, 'nguoi': nguoi, 'quan_so': quan_so, 'chua_gan': [{'ma': d['ma'], **d['chua_gan']} for d in ra if d['chua_gan']],
           'luong': _luong(x, den[:7]), 'he_thong': _he_thong(x) if x.la('chu') else None, 'thang': _thang(x, ds, cua)}
     co_man, vao = su_dung.ten_man(), {d['ma'] for d in ds if d['vao']}
 

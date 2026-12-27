@@ -480,6 +480,7 @@ def main():
     ns_diem_danh.BAO_NGAY.append(trao_doi.danh_thuc)  # màn hình đổi ngay qua đường chờ tin của chat
     ns_diem_danh.chay()
     su_dung.chay()
+    toan_canh.chay()
     api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
