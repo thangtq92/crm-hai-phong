@@ -62,6 +62,7 @@
     "cai-dat.nhat-ky": "nhat-ky-su-dung#ai-da-sua-gi",
     "chon": "mot-ngay-voi-crm",
     "tong-quan": "nhin-ca-cong-ty",
+    "muc-tieu": "giao-viec-theo-muc-tieu",
     "van-phong": "nhin-ca-cong-ty#xem-van-phong-dang-lam-gi",
     "nhan-vien": "ho-so-nhan-vien",
     "cham-cong": "cham-cong#dat-ca-lam",
@@ -222,6 +223,14 @@
             "ban-do-giao-hang",
             "vi-sao-so-khac-nhau",
             "tim-cho-bat-thuong"
+          ]
+        },
+        {
+          "ten": "Mục tiêu và giao việc",
+          "tom": "Cả công ty cùng nhìn một đích, ai cũng biết tuần này làm gì.",
+          "bai": [
+            "giao-viec-theo-muc-tieu",
+            "viec-duoc-giao"
           ]
         },
         {

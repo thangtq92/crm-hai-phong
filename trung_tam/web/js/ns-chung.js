@@ -24,7 +24,7 @@ const NS = {
   async dem() {
     if (!App.me?.ns || App.choDangNhap) return;
     let d; try { d = await api.get('/tt/api/ns/dem'); } catch { return; }
-    for (const [k, n, t] of [['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
+    for (const [k, n, t] of [['muc-tieu', d.viec, `${d.viec} việc chờ bạn nhận, duyệt hoặc đã trễ`], ['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
   },
   /* Bỏ tham số rỗng khỏi đường dẫn */
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),

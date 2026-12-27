@@ -215,7 +215,7 @@ def chuoi(v, dai=200):
 def so_nguyen(v, ten='Mã'):
     try:
         n = int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         n = 0
     if not 0 < n < 2**53:
         raise Loi(ten + ' chưa đúng')

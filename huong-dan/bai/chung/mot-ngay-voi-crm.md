@@ -48,6 +48,10 @@ ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằ
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
 
+## Việc quản lý giao riêng
+
+Màn Việc hôm nay chỉ có việc chăm khách. Việc quản lý giao riêng cho bạn nằm ở Việc của tôi, chuông sẽ báo khi có, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
+
 ## Cuối giờ
 
 Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm mở Dashboard, xem ô Cần xử lý ngay để biết ai đang dồn việc.

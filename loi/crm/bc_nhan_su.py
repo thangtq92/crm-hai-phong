@@ -34,6 +34,12 @@ def _chia(a, b, nhan=1, tien=False):
     return None if not b else round(a * nhan / b) if tien else round(a * nhan / b, 1)
 
 
+# Tham số: từ ngày, tới ngày, hôm nay
+DUNG_HEN = """SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_han, SUM(status='xong' AND substr(done_at,1,10)<=due AND tre=0) dung_hen
+        FROM tasks WHERE +status IN('xong','cho','huy') AND due>=? AND due<=? AND kind IN('goi','follow','cskh','khac') AND NOT (kind='cskh' AND milestone=0)
+        AND (+status='xong' OR (+status='cho' AND due<?) OR (+status='huy' AND (tre=1 OR result='Gộp vào mốc sau')))"""
+
+
 def _so(db, tu, den):
     """({id nhân viên: số thô trong kỳ}, đơn chưa rõ người bán {so_don, doanh_thu}). Chỉ phần đơn của id 0 được giữ, để tổng đội bằng Dashboard."""
     k, kq = (tu, cong_ngay(den, 1)), {}
@@ -52,9 +58,7 @@ def _so(db, tu, den):
     cong("SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_xong FROM tasks WHERE +status='xong' AND done_at>=? AND done_at<? GROUP BY 1", k)
     # Đúng hẹn: cùng cách tính với Hiệu quả chăm lại (việc hẹn hôm nay chưa làm thì chưa tính)
     nay = hom_nay()
-    cong("""SELECT COALESCE(owner_id,0) ai, COUNT(*) viec_han, SUM(status='xong' AND substr(done_at,1,10)<=due AND tre=0) dung_hen
-        FROM tasks WHERE +status IN('xong','cho','huy') AND due>=? AND due<=? AND kind IN('goi','follow','cskh','khac') AND NOT (kind='cskh' AND milestone=0)
-        AND (+status='xong' OR (+status='cho' AND due<?) OR (+status='huy' AND (tre=1 OR result='Gộp vào mốc sau'))) GROUP BY 1""", (tu, min(den, nay), nay))
+    cong(DUNG_HEN + ' GROUP BY 1', (tu, min(den, nay), nay))
     cong("""SELECT user_id ai, COUNT(*) so_phieu, SUM(total) diem_tong, SUM(violation='Có') vi_pham
         FROM scores WHERE rank<>? AND call_date>=? AND call_date<=? GROUP BY 1""", (CHUA_DU, tu, den))
     cong("""SELECT user_id ai, COUNT(*) xin_lan, SUM(discount) xin_tien, SUM(status IN('duyet','da_dung')) xin_duyet, SUM(status='tu_choi') xin_tu_choi,
