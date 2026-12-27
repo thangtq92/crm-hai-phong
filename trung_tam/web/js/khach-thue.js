@@ -6,6 +6,7 @@
   const byte = n => n == null ? '–' : n > 1e9 ? `${(n / 1e9).toFixed(1).replace('.', ',')} GB` : `${Math.max(1, Math.round(n / 1e6))} MB`;
   const cong = n => { const d = new Date(); d.setMonth(d.getMonth() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const han = k => k.con < 0 ? html`<b class="do-chu">Quá hạn ${-k.con} ngày</b>` : k.con <= 7 ? html`<b class="cam-chu">${k.con ? `Còn ${k.con} ngày` : 'Hết hôm nay'}</b>` : html`Còn ${fmt.so(k.con)} ngày`;
+  const ten = m => html`${m.split('.')[0]}<wbr>.${m.split('.').slice(1).join('.')}`; /* hẹp thì xuống dòng ở dấu chấm */
   const buoc = ds => html`<ol class="kt-buoc">${ds.map(b => html`<li class="${b.dat ? 'dat' : b.dat === false ? 'hong' : ''}"><i>${b.dat == null ? '' : icon(b.dat ? 'xong' : 'dong')}</i><span><b>${b.ten}</b>${b.chu ? html`<small>${b.chu}</small>` : ''}</span></li>`)}</ol>`;
 
   /* Link kích hoạt chỉ hiện đúng một lần: hệ thống chỉ giữ dạng băm */
@@ -46,7 +47,7 @@
       const dong = k => {
         const [mau, chu] = k.cho && k.tt !== 'cho' ? ['chu-y', 'Đang làm'] : TT[k.tt] || TT.moi;
         return html`<tr data-id="${k.id}"><td data-nhan="Công ty"><b>${k.ten}</b><small>${k.lien_he || 'Chưa ghi người liên hệ'}</small></td>
-          <td data-nhan="Tên miền">${k.tt === 'chay' ? html`<a href="https://${k.mien}/" target="_blank" rel="noopener noreferrer">${k.mien}</a>` : k.mien}${k.tt === 'chay' && !k.kich_hoat ? html`<small>Chủ công ty chưa kích hoạt</small>` : ''}</td>
+          <td data-nhan="Tên miền">${k.tt === 'chay' ? html`<a href="https://${k.mien}/" target="_blank" rel="noopener noreferrer">${ten(k.mien)}</a>` : ten(k.mien)}${k.tt === 'chay' && !k.kich_hoat ? html`<small>Chủ công ty chưa kích hoạt</small>` : ''}</td>
           <td data-nhan="Tình trạng"><span class="tt ${mau}">${chu}</span>${k.loi ? html`<small class="do-chu">${k.loi}</small>` : k.lau ? html`<small class="do-chu">Quá 5 phút chưa xong, xem lại máy chủ</small>` : ''}</td>
           <td data-nhan="Người dùng" class="so">${k.nguoi ?? 0}/${k.so_nguoi}</td><td data-nhan="Gói">${k.ten_goi}</td><td data-nhan="Hạn dùng">${han(k)}<small>${ngay(k.het_han)}</small></td>
           <td data-nhan="Dữ liệu" class="so">${byte(k.byte)}<small>${k.sao_luc ? `Sao lưu ${ngay(k.sao_luc.slice(0, 10)).slice(0, 5)}` : 'Chưa có bản sao'}</small></td>

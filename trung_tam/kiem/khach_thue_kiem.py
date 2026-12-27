@@ -1,7 +1,6 @@
 """Kiểm khách thuê từ đầu tới cuối: Bàn điều hành gửi yêu cầu, chương trình máy chủ kiểm lại và khởi tạo, hai công ty chạy riêng, thử xâm nhập chéo.
 Chạy: python -X utf8 -B trung_tam/kiem/khach_thue_kiem.py. Mọi thứ nằm trong thư mục tạm; lệnh hệ thống của khach-crm chỉ được ghi lại."""
 import datetime as dt
-import http.client
 import json
 import os
 import re
@@ -20,6 +19,7 @@ P = lambda *d: os.path.join(T, *d)
 KHACH = os.environ.get('HP_KHACH_MA') or os.path.join(H, 'ban-cat', 'khach')
 os.environ.update(HP_DU_LIEU=P('var/lib/crm-hai-phong/du-lieu'), HP_DU_AN=P('var/lib/crm-hai-phong/du_an'), HP_KHACH_KQ=P('var/lib/crm-khach/_ket-qua'))
 sys.path.insert(0, H)
+from khach_chung import Nguoi, mo_khach  # noqa: E402
 from trung_tam import khach_thue as K, nen  # noqa: E402
 
 hong, so, MK = 0, 0, 'mat-khau-thu-2026'  # chỉ dùng trong thư mục tạm
@@ -53,51 +53,6 @@ def lenh_moi():
     return s
 
 
-class Nguoi:
-    def __init__(self, cong):
-        self.cong, self.ck = cong, ''
-
-    def goi(self, m, d, b=None, tho=False, **h):
-        c = http.client.HTTPConnection('127.0.0.1', self.cong, timeout=60)
-        c.request(m, d, json.dumps(b or {}) if m == 'POST' else None, {'X-CRM': '1', 'Cookie': self.ck, 'X-Forwarded-For': '203.0.113.9', 'X-Forwarded-Proto': 'https', **h})
-        r = c.getresponse()
-        chu = r.read()
-        for v in r.headers.get_all('Set-Cookie') or []:
-            if re.match(r'hp\d*=', v):
-                self.ck = v.split(';')[0]
-        self.mime = r.headers.get('Content-Type') or ''
-        c.close()
-        return (r.status, chu) if tho else (r.status, json.loads(chu))
-
-    get = lambda s, d, **k: s.goi('GET', d, **k)
-    post = lambda s, d, b=None, **k: s.goi('POST', d, b, **k)
-
-
-def mo_khach(ma):
-    """Chạy đúng như crm-khach@.service: biến môi trường lấy từ tệp dịch vụ và tệp khach-crm vừa ghi."""
-    mt = {k: v for k, v in os.environ.items() if not k.startswith(('HP_', 'CRM_'))}
-    dv = DV.replace('%i', ma)
-    for dong in re.findall(r'(?m)^Environment=(.*)$', dv):
-        mt |= {k: (T + v if v.startswith('/') else v) for k, v in (x.split('=', 1) for x in dong.split())}
-    with socket.socket() as s:  # cổng 88xx trên máy phát triển có thể đang bận
-        s.bind(('127.0.0.1', 0))
-        cong = s.getsockname()[1]
-    mt['HP_PORT'] = str(cong)
-    if os.name == 'nt':
-        del mt['TZ']  # Windows đọc tên múi giờ này thành UTC
-    f = open(P(ma + '.log'), 'wb')
-    p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(H, 'chay.py')], cwd=H, env=mt, stdout=f, stderr=f)
-    n = Nguoi(cong)
-    for _ in range(200):
-        try:
-            if n.get('/healthz')[1].get('khach') == ma:
-                return p, cong
-        except (OSError, http.client.HTTPException, ValueError):
-            pass
-        time.sleep(.1)
-    raise SystemExit(f'Khách {ma} không mở được: ' + open(P(ma + '.log'), encoding='utf-8', errors='replace').read()[-1500:])
-
-
 def dat_goi(ma, **o):
     f = P('etc/crm-khach', ma + '.json')
     g = json.load(open(f, encoding='utf-8')) | o
@@ -114,6 +69,7 @@ def xx(body, **q):
 for d in ('etc/crm-khach', 'etc/caddy/khach', 'var/lib/crm-khach/_ket-qua', 'var/backups/crm-khach', 'usr/local/sbin', 'usr/local/lib/crm-khach', 'opt/crm-hai-phong/loi/crm', 'var/lib/crm-hai-phong/du-lieu/trung-tam'):
     os.makedirs(P(d))
 shutil.copy(os.path.join(KHACH, 'khach_crm.py'), P('usr/local/sbin/khach-crm'))
+shutil.copy(os.path.join(KHACH, 'khach_nen.py'), P('usr/local/lib/crm-khach'))
 shutil.copy(os.path.join(KHACH, 'goi_du_lieu.py'), P('usr/local/lib/crm-khach/goi-du-lieu.py'))
 DV = open(os.path.join(KHACH, 'cai.sh'), encoding='utf-8').read().split("crm-khach@.service <<'HET'\n")[1].split('\nHET\n')[0] + '\n'
 shutil.copy(os.path.join(H, 'loi/crm/nhan.py'), P('opt/crm-hai-phong/loi/crm'))
@@ -211,9 +167,9 @@ kt('Dịch vụ khách: khóa quyền, không thấy kho công ty', all(x in dv 
 # ---------- Hai công ty chạy thật ----------
 may = []
 try:
-    pa, ca = mo_khach('hoasen')
+    pa, ca = mo_khach('hoasen', H, T, DV)
     may.append(pa)
-    pb, cb = mo_khach('senvang')
+    pb, cb = mo_khach('senvang', H, T, DV)
     may.append(pb)
     a, b_, la = Nguoi(ca), Nguoi(cb), Nguoi(ca)
     t = la.get('/tt/api/toi')[1]

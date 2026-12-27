@@ -6,11 +6,9 @@
   khach-crm mo-lai       mở lại mọi khách sau khi lên bản mới, lần lượt từng khách
 Không có lệnh xóa dữ liệu: bỏ hẳn một khách phải làm tay, sau khi đã trả bản sao."""
 import datetime as dt
-import importlib.util
 import json
 import os
 import re
-import secrets
 import shutil
 import subprocess
 import sys
@@ -19,114 +17,8 @@ import time
 import urllib.error
 import urllib.request
 
-sys.stdout.reconfigure(encoding='utf-8')
-THU = os.environ.get('KHACH_THU', '') if not hasattr(os, 'geteuid') or os.geteuid() else ''  # bài kiểm: mọi đường dẫn nằm trong thư mục này, lệnh hệ thống chỉ ghi lại. Quyền root thì bỏ qua
-P = lambda d: THU + d
-ETC, KHO, SAO, CADDY, MA_NGUON = P('/etc/crm-khach'), P('/var/lib/crm-khach'), P('/var/backups/crm-khach'), P('/etc/caddy/khach'), P('/opt/crm-hai-phong')
-KQ, YC, MAU, GIUP = KHO + '/_ket-qua', P('/var/lib/crm-hai-phong/khach/yeu-cau'), P('/var/lib/crm-hai-phong/du_an/_mau'), P('/usr/local/lib/crm-khach/goi-du-lieu.py')
-MA = re.compile(r'[a-z](?:[a-z0-9]|-(?!-)){0,22}[a-z0-9]')
-DANH_RIENG = {'www', 'crm', 'demo', 'demo-crm', 'mail', 'email', 'webmail', 'ftp', 'smtp', 'imap', 'pop', 'ns1', 'ns2', 'mx', 'api', 'admin', 'root', 'cpanel', 'autodiscover', 'huong-dan', 'docs', 'vps', 'crm-demo'}
-RAM_CAN, GIU = 300, 14  # MB còn trống mới nhận khách mới; số bản sao mỗi khách
-
-
-class Hong(Exception):
-    pass
-
-
-def chay(*lenh, loi=True, vao=None, **k):
-    """Không qua shell. Bài kiểm chỉ ghi lại lệnh."""
-    if THU:
-        with open(P('/lenh.txt'), 'a', encoding='utf-8') as f:
-            f.write(' '.join(lenh) + '\n')
-        if os.environ.get('KHACH_HONG') and os.environ['KHACH_HONG'] in ' '.join(lenh):
-            raise Hong('lệnh thử hỏng')
-        return ''
-    r = subprocess.run(lenh, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, **k)
-    if r.returncode and loi:
-        raise Hong(f"{os.path.basename(lenh[0])}: {(r.stderr or r.stdout).strip()[-300:]}")
-    return r.stdout
-
-
-def giup(nguoi, *lenh, ra=subprocess.PIPE):
-    """Chạy goi-du-lieu.py bằng tài khoản của chủ tệp."""
-    truoc = [] if THU else ['/usr/sbin/runuser', '-u', nguoi, '--']
-    r = subprocess.run([*truoc, sys.executable, '-I', '-X', 'utf8', GIUP, *lenh], stdout=ra, stderr=subprocess.PIPE, timeout=900, cwd=P('/') if THU else '/')
-    if r.returncode:
-        raise Hong(r.stderr.decode('utf-8', 'replace').strip()[-300:] or 'không đọc được dữ liệu')
-    return r.stdout.decode('utf-8') if ra is subprocess.PIPE else ''
-
-
-def doc(tep):
-    try:
-        with open(tep, encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
-
-
-def ghi(tep, chu, quyen=0o640, nhom='root'):
-    tam = f'{tep}.{secrets.token_hex(4)}.tam'
-    fd = os.open(tam, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(chu)
-    chay('chown', 'root:' + nhom, tam)
-    os.chmod(tam, quyen)
-    os.replace(tam, tep)
-
-
-def ghi_goi(g):
-    ghi(f"{ETC}/{g['ma']}.json", json.dumps(g, ensure_ascii=False), nhom='kh-' + g['ma'])
-
-
-def ket_qua(ma, **o):
-    """Ghi cho Bàn điều hành đọc. Chỉ có số đếm, không có dữ liệu của khách."""
-    ghi(f'{KQ}/{ma}.json', json.dumps(doc(f'{KQ}/{ma}.json') | {'luc': dt.datetime.now().isoformat(timespec='seconds')} | o, ensure_ascii=False), nhom='crm')
-
-
-def cac_khach():
-    return sorted(t[:-5] for t in os.listdir(ETC) if t.endswith('.json') and t != 'may-chu.json' and MA.fullmatch(t[:-5]))
-
-
-# ---------- Kiểm yêu cầu ----------
-def kiem(y):
-    """Trả bản sạch của yêu cầu. Không tin gì trong tệp: CRM có bị chiếm thì cũng chỉ làm được các việc hẹp này."""
-    if not isinstance(y, dict) or not re.fullmatch(r'\d{14}-[0-9a-f]{8}', str(y.get('yc'))) or not MA.fullmatch(str(y.get('ma'))) or y['ma'] in DANH_RIENG:
-        raise Hong('yêu cầu không đúng dạng')
-    if y.get('viec') not in ('tao', 'sua', 'link', 'khoa', 'mo', 'sao'):
-        raise Hong('việc không đúng')
-    s = importlib.util.spec_from_file_location('nhan', MA_NGUON + '/loi/crm/nhan.py')
-    nhan = importlib.util.module_from_spec(s)
-    s.loader.exec_module(nhan)
-    if not isinstance(y.get('ten'), str) or not nhan.HOP_LE.fullmatch(y['ten']):
-        raise Hong('tên công ty có ký tự không dùng được')
-    if y.get('mien') not in [f"{y['ma']}.{d}" for d in cau_hinh()['duoi']]:
-        raise Hong('tên miền không nằm trong danh sách được phép')
-    if type(y.get('so_nguoi')) is not int or not 1 <= y['so_nguoi'] <= 500 or y.get('goi') not in ('dung_thu', 'thang', 'nam'):
-        raise Hong('gói không đúng')
-    try:
-        het = dt.date.fromisoformat(str(y.get('het_han'))).isoformat()
-    except ValueError:
-        raise Hong('ngày hết hạn không đúng') from None
-    kq = {k: y[k] for k in ('yc', 'viec', 'ma', 'ten', 'mien', 'goi', 'so_nguoi')} | {'het_han': het}
-    if y['viec'] in ('tao', 'link'):
-        if not re.fullmatch(r'[0-9a-f]{64}', str(y.get('bam'))) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d', str(y.get('bam_het'))):
-            raise Hong('link kích hoạt không đúng')
-        kq['kich_hoat'] = {'bam': y['bam'], 'het': y['bam_het']}
-    return kq
-
-
-def cau_hinh():
-    c = doc(ETC + '/may-chu.json')
-    if not c.get('ip') or not c.get('duoi'):
-        raise Hong('chưa có /etc/crm-khach/may-chu.json')
-    return c
-
-
-def ram():
-    if THU:
-        return int(os.environ.get('KHACH_RAM') or 800)
-    with open('/proc/meminfo') as f:
-        return next(int(d.split()[1]) // 1024 for d in f if d.startswith('MemAvailable'))
+sys.path.insert(0, (os.environ.get('KHACH_THU', '') if not hasattr(os, 'geteuid') or os.geteuid() else '') + '/usr/local/lib/crm-khach')
+from khach_nen import CADDY, ETC, GIU, KHO, KQ, MA, MAU, RAM_CAN, SAO, THU, YC, Hong, cac_khach, cau_hinh, chay, doc, ghi, ghi_goi, giup, ket_qua, kiem, ram  # noqa: E402
 
 
 # ---------- Dịch vụ, trang web ----------

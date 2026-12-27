@@ -11,6 +11,7 @@ install -d -m 755 -o root -g root /etc/caddy/khach /usr/local/lib/crm-khach
 install -d -m 700 -o crm -g crm /var/lib/crm-hai-phong/khach /var/lib/crm-hai-phong/khach/yeu-cau
 install -m 755 -o root -g root "$D/khach_crm.py" /usr/local/sbin/khach-crm
 install -m 755 -o root -g root "$D/goi_du_lieu.py" /usr/local/lib/crm-khach/goi-du-lieu.py
+install -m 644 -o root -g root "$D/khach_nen.py" /usr/local/lib/crm-khach/khach_nen.py
 printf '{"ip": "%s", "duoi": ["%s"]}\n' "$IP" "$DUOI" > /etc/crm-khach/may-chu.json; chmod 600 /etc/crm-khach/may-chu.json
 don_vi() { cat > "/etc/systemd/system/$1"; }
 don_vi crm-khach@.service <<'HET'
