@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.49 (đang chạy)** | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
+| **3.50 (đang chạy)** | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
+| 3.49 | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
 | 3.48 | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
 | 3.47 | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
 | 3.46 | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
@@ -77,6 +78,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.50, 27/12/2026 08:42
+
+**Cập nhật**
+- Quản trị có màn Văn phòng: nhìn từ trên cao cả công ty, chia từng phòng, thấy ai có mặt, đang mở màn nào, mang về bao nhiêu. Có đơn mới thì tiền nổi lên ở chỗ người bán.
+- Bấm một người để xem việc trong ngày, bấm tên phòng để lại gần, xem lại cả ngày theo giờ, có Bảng số và Nguồn số. Dùng được trên điện thoại.
+- Chủ hệ thống, Lãnh đạo, Kế toán xem được. Lãnh đạo, Kế toán chỉ thấy dự án mình là thành viên. Lịch sử mở màn của từng người chỉ Chủ hệ thống thấy.
+- 18 vị trí gắn chữ "mẫu" để văn phòng đủ người, không có doanh số, tắt được.
+
+**Đã sửa lỗi**
+- Không có lỗi của bản đang chạy. Hai lỗi của màn mới (đổi cỡ cửa sổ, ngày cũ báo không ai có mặt) đã sửa trước khi lên.
+
+**Lỗi phát hiện, chưa sửa**
+- Bộ kiểm có lúc hỏng oan khi máy tải nặng: nhóm pos_day dừng lúc đăng nhập tài khoản thử, nhóm Trung tâm sai một phép về dự án tắt. Chạy lại đều đạt. Chưa rõ hẳn nguyên nhân, không thuộc màn Văn phòng.
+
+**Nguy cơ còn lại**
+- Đi lại và họp là minh họa, không phải vị trí thật; trên màn có ghi. Không dùng màn này để chấm công.
+- Đơn Msmile lấy từ bảng Doanh số cũ không có giờ nên chỉ cộng vào tổng, không nằm trên trục giờ.
+- Máy không có card đồ họa đã đo khoảng 30 hình mỗi giây; máy yếu hơn có thể chậm.
+- Bản quay lại: `/root/truoc-g5b24e412.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.49, 27/12/2026 08:23
 
