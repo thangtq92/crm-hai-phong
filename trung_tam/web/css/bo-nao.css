@@ -46,6 +46,6 @@
   .bn-da { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 2px 12px; scroll-snap-type: x proximity; } .bn-da button { flex: none; width: 168px; scroll-snap-align: center; }
   .bn-loc { flex-wrap: wrap; } .bn-tim { flex: 1; } .bn-tt { order: 3; flex-basis: 100%; margin: 0 -12px; padding: 2px 12px; } .bn-dang button { padding: 0 10px; }
   .bn-than { grid-template-columns: minmax(0, 1fr); height: auto; } .bn-san { height: min(64vh, 520px); } .bn-ben { overflow: visible; } .bn-ben > header { position: static; } .bn-ds { columns: auto; }
-  .bn-ten { left: 14px; top: 11px; } .bn-ten b { font-size: 17px; } .bn-nut { right: 8px; top: 8px; } .bn-moc { left: 8px; right: 8px; bottom: 8px; } .bn-nhan button { max-width: 150px; font-size: 12px; } .bn-nguon { width: 100%; } .bn-kn { flex: 1 0 100%; }
+  .bn-ten { left: 14px; top: 11px; } .bn-ten b { font-size: 17px; } .bn-nut { right: 8px; top: 8px; } .bn-moc { left: 8px; right: 8px; bottom: 8px; } .bn-nhan button { max-width: 150px; font-size: 12px; } .bn-nguon { width: 100%; } .bn-kn { flex: 1 0 100%; } .bn-nguon .nut { flex: 1 1 auto; padding-inline: 9px; } .bn-nguon [data-su] .icon { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bn *, .bn-kn.cho i { animation: none !important; transition: none !important; } }

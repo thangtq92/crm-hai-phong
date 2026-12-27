@@ -1,5 +1,7 @@
 """Kiểm mảng Hồ sơ nhân viên. Chạy: python -X utf8 -B trung_tam/kiem/ns_ho_so_kiem.py"""
 import json
+import os
+import sqlite3
 import threading
 
 from ns_chung import May
@@ -38,6 +40,18 @@ with May(8721) as m:
             return r
         finally:
             c.close()
+
+    # ---------- Cột Dự án phụ trách ----------
+    tk = sql('SELECT tai_khoan_id t FROM nhan_vien WHERE id=?', nv['b'])[0]['t']
+    crm = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10)
+    for i, (ten, bat, mo) in enumerate((('Dự án thử một', 1, 1), ('Dự án thử tắt', 0, 1), ('Dự án thử đã rút', 1, 0))):
+        crm.execute('INSERT INTO du_an(id,ma,ten,bat) VALUES(?,?,?,?)', (9001 + i, f'thu-{i}', ten, bat))
+        crm.execute('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id,mo) VALUES(?,?,1,?)', (tk, 9001 + i, mo))
+    crm.commit()
+    pt = {n['id']: n['du_an'] for n in hr.get(A + '?moi=100')[1]['ds']}
+    kt('cột dự án phụ trách: chỉ dự án đang chạy và còn được mở', pt[nv['b']] == ['Dự án thử một'] and pt[nv['a']] == [], pt)
+    crm.executescript('DELETE FROM thanh_vien WHERE du_an_id>9000; DELETE FROM du_an WHERE id>9000')
+    crm.close()
 
     # ---------- Quyền ----------
     POST = ('luu', 'tu-tai-khoan', 'nghi-viec', 'di-lam-lai', 'hop-dong', 'hop-dong/bo', 'tai-san', 'tai-san/tra', 'viec', 'viec/xong', 'phong')

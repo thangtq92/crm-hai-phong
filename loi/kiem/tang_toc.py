@@ -52,6 +52,18 @@ t = time.monotonic()
 tang_toc.gop_nhat_ky(core.DB_PATH)
 giu.rollback()
 print('đang có người ghi thì không treo:', time.monotonic() - t < 5)
+from crm import api_bao_cao, don_pos
+if don_pos.co():  # đơn POS chưa gắn tài khoản: đếm theo tên người bán ở POS, không lẫn đơn đã có chủ
+    with core.LOCK:
+        kh = db.execute("INSERT INTO customers(name,phone,created,updated) VALUES('Khách thử','0900000009','2020-05-06','2020-05-06')").lastrowid
+        for i, (chu, tien) in enumerate(((None, 100), (None, 250), (ql['id'], 900))):
+            o = db.execute("INSERT INTO orders(customer_id,user_id,loai,status,subtotal,total,created,receiver,phone,address,pay,eta) VALUES(?,?,'Bán','Chờ giao',?,?,'2020-05-06 08:00:00','','','','COD','')", (kh, chu, tien, tien)).lastrowid
+            db.execute("INSERT INTO don_pos(order_id,shop,ma,tt_goc) VALUES(?,'s',?,1)", (o, f'np{i}'))
+            db.execute("INSERT INTO nguon_cho VALUES('pancake','s',?,?)", (f'np{i}', '{"nv_ten": " Người bán thử "}'))
+        r = [dict(d) for d in api_bao_cao._nv_pos(db, None, ('2020-05-01', '2020-06-01'))]
+        db.rollback()
+    print('xếp hạng người bán ghi ở POS, không cộng trùng:', r == [{'ten': 'Người bán thử', 'so_don': 2, 'doanh_thu': 350}])
+    print('nhân viên không thấy bảng này:', api_bao_cao._nv_pos(db, ql['id'], ('2020-05-01', '2020-06-01')) == [])
 '''
 
 
@@ -59,6 +71,6 @@ def kiem(t):
     p = subprocess.run([sys.executable, '-c', MA, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))], capture_output=True, text=True, encoding='utf-8', timeout=120,
                        env={**os.environ, 'CRM_DU_AN': t.du_an, 'CRM_DB': os.path.join(t.tmp.name, 'tang', 't.db'), 'PYTHONUTF8': '1'})
     dong = [d.rsplit(': ', 1) for d in p.stdout.splitlines() if ': ' in d]
-    t.ok('chạy hết các phép thử Tăng tốc', p.returncode == 0 and len(dong) == 9, p.stderr[-700:])
+    t.ok('chạy hết các phép thử Tăng tốc', p.returncode == 0 and len(dong) >= 9, p.stderr[-700:])
     for ten, kq in dong:
         t.ok(ten, kq == 'True', kq)

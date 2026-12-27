@@ -53,6 +53,11 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `POST /tt/api/suc-khoe/tang-toc` (Chủ hệ thống) bắt đầu chạy nền, `GET` hỏi tiến độ → `{dang, xong, tong, noi, luc, khuyen: [câu], kq: [{ma, ten, ram, wal, man, truoc, sau} hoặc {ma, ten, loi}]}`. Đang chạy: 409; hai lượt cách nhau dưới 60 giây: 429. Mã ở `tang_toc.py`, phần dự án `loi/crm/tang_toc.py`.
 - `GET /tt/api/ns/...` danh sách nhân viên: mỗi người có thêm `du_an`: [tên dự án đang được mở].
 
+## Bản đồ bộ não
+- `GET /tt/api/bo-nao` (Chủ hệ thống, Giám đốc) danh sách bản đồ người đó được xem và tình trạng cập nhật. `GET /tt/api/bo-nao/xem?ma=` nội dung một bản. `POST /tt/api/bo-nao/cap-nhat` ghi yêu cầu đọc lại, đang chờ thì giữ yêu cầu cũ.
+- Giám đốc chỉ thấy bản đồ của dự án mình, không có đường dẫn bản gốc. Bản đồ công ty chỉ Chủ hệ thống thấy.
+- Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên: `ban-cat/bo-nao/dong_bo.py`. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
+
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
   - `noi`: từng nơi, Trung tâm trước: `ma, ten, logo, muc` (tot, canh, nguy, tat), `chu` (vấn đề, ngắn), `phut, hong, ms, byte` (một phút qua), `nam` (lượt 5 phút), `nguoi`, `o` (3 ô 5 giây gần nhất, mỗi ô `[lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]`), `ghi, sao` (giờ epoch), `db, sao_byte`.

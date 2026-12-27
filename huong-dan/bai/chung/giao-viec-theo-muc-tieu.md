@@ -82,6 +82,8 @@ uu | [[Ưu tiên của tuần]] | Mỗi người tối đa {{trung_tam/giao_viec
 duyet | [[Xong thì chờ duyệt]] | Tắt đi thì người làm tự đánh dấu xong.
 :::
 
+Chọn người xong, bấm [[Xong, đã chọn]] ở cuối danh sách để thu gọn lại. Chọn nhầm thì bấm lần nữa vào tên đó để bỏ.
+
 ### Việc con hay việc cần làm?
 
 | Dùng | Khi nào |

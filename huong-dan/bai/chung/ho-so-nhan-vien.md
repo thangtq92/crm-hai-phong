@@ -21,6 +21,8 @@ chuc | [[Chức danh]] | Danh sách chức danh theo cấp bậc, ai đang giữ
 them | [[Thêm nhân viên]] | Tạo hồ sơ cho người mới.
 :::
 
+Cột [[Dự án phụ trách]] cho biết mỗi người đang ở những dự án nào. Người chưa có tài khoản hoặc chưa được thêm vào dự án thì ô này trống.
+
 Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có con số cạnh tên màn để mở. Phòng ban và Chức danh nằm chung một nút hình tòa nhà.
 
 CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
