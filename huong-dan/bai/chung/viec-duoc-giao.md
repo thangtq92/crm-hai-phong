@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py
+tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
