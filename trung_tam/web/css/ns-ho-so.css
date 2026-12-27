@@ -24,7 +24,7 @@
 .nh-vt li > div:not(.luoi, .nhom-nut) { flex: 1; min-width: 0; overflow-wrap: anywhere; } .nh-vt li > div > b { margin-right: 8px; } .nh-vt small { display: block; color: var(--chu-mo); } .nh-vt .nhom-nut { flex: none; }
 .nh-vt-nhan { flex: 0 0 80px; padding: 2px 0; border-radius: 6px; background: #ece7f8; color: #4a3590; font-size: 12px; font-weight: 650; text-align: center; } .chinh > .nh-vt-nhan { background: var(--chinh); color: #fff; }
 .nh-vt .nh-vt-sua { display: grid; } .nh-vt-them { margin-bottom: 4px; } .nh-vt-cu summary { width: fit-content; padding: 6px 0; font-size: var(--chu-nho); color: var(--chu-mo); cursor: pointer; } .nh-vt-cu p { margin: 0 0 6px; } .nh-vt-cu small { display: block; color: var(--chu-mo); }
-.nh-kn-dong { display: flex; gap: 8px; margin-bottom: 8px; } .nh-kn-dong > select { flex: 1; min-width: 0; } .nh-kn-dong .nut-icon { flex: none; } .nh-phong { font-weight: 650; } .nh-dau p .ns-kiem { margin-left: 8px; }
+.nh-kn-dong { display: flex; gap: 8px; margin-bottom: 8px; } .nh-kn-dong > select { flex: 1; min-width: 0; } .nh-kn-dong .nut-icon { flex: none; } .nh-phong { font-weight: 650; } .nh-da span { display: inline-flex; flex-wrap: wrap; gap: 4px; } .nh-da i { padding: 1px 8px; font-style: normal; font-size: var(--chu-nho); font-weight: 600; border-radius: 9px; background: var(--chinh-nhat); color: var(--chinh); white-space: nowrap; } .nh-dau p .ns-kiem { margin-left: 8px; }
 .khoi .nh-vt { margin-bottom: 16px; }
 
 /* Danh sách chức danh, xếp theo cấp bậc */

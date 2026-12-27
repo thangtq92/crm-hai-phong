@@ -21,7 +21,7 @@ CREATE INDEX IF NOT EXISTS ds_di ON don_so(di) WHERE di IS NOT NULL;
 BO = ('Hủy đơn', 'Hoàn hàng')
 CHUA_THU = "o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công')"
 # Nhãn của một nhóm, đúng thứ tự lưu trong don_nhom.khoa
-NHAN = ('status', 'muc', 'ban', 'thu', 'tinh', 'trong', 'nhap', 'so_hoan', 'buoc', 'kenh', 'page', 'page_ten', 'goi', 'no', 'the', 'hang', 'canh', 'rui_ro', 'de_so')
+NHAN = ('status', 'muc', 'ban', 'thu', 'tinh', 'trong', 'nhap', 'so_hoan', 'buoc', 'kenh', 'page', 'page_ten', 'goi', 'no', 'the', 'hang', 'canh', 'rui_ro', 'de_so', 'mang')
 _COT = ('id', 'customer_id', 'user_id', 'cua_hang', 'created', 'han', 'total', 'nhom', 'di', 'cod', 'so_don')
 _LUU = f"""INSERT INTO don_so({','.join(_COT)}) VALUES({','.join('?' * len(_COT))}) ON CONFLICT(id) DO UPDATE SET {','.join(f'{c}=excluded.{c}' for c in _COT[1:])}
     WHERE ({','.join(_COT[1:])}) IS NOT ({','.join('excluded.' + c for c in _COT[1:])})"""
@@ -38,7 +38,7 @@ def tinh(db, ids):
         FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN don_xl x ON x.order_id=o.id WHERE {trong}""", (ma,)).fetchall():
         l = pl[r['id']]
         khoa = (r['status'], r['muc'], r['ban'], r['thu'], r['tinh'], r['trong'], r['nhap'], r['so_hoan'], r['tt_goc'] if r['co_pos'] and r['status'] == pc.CHO else None,
-                l['kenh'], l['page'], l['page_ten'], l['goi'], int(l['no']), tuple(l['the']), l['hang'], None if l['canh'] is None else 1, l['rui_ro'], int(l['de_so']))
+                l['kenh'], l['page'], l['page_ten'], l['goi'], int(l['no']), tuple(l['the']), l['hang'], None if l['canh'] is None else 1, l['rui_ro'], int(l['de_so']), l['mang'])
         n = kho.get(khoa)
         if n is None:
             chu = json.dumps(khoa, ensure_ascii=False)

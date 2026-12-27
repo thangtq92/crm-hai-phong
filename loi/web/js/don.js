@@ -26,7 +26,7 @@
   const HINH_GOI = { da_xac_nhan: 'xong', khong_nghe: 'goi', hen_lai: 'lich', sai_so: 'canh', khach_huy: 'dong' };
   const THE = { hoan: 'Hoàn', doi_size: 'Đổi size', doi_mau: 'Đổi mẫu', gui_lai: 'Gửi lại' };
   const KENH = { ads_fb: 'Ads Facebook', ads_khac: 'Ads khác', zalo: 'Zalo', tu_nhien: 'Tự nhiên', goi_dien: 'Gọi điện', khac: 'Khác' };
-  const LOC_MOI = { kenh: 'Mọi nguồn', page: 'Mọi Page', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro' }, NHAN_MOI = { kenh: 'Nguồn khách', page: 'Page ra đơn', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro' };
+  const LOC_MOI = { kenh: 'Mọi nguồn', page: 'Mọi Page', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Mọi nhà mạng' }, NHAN_MOI = { kenh: 'Nguồn khách', page: 'Page ra đơn', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Nhà mạng' };
   const XEP = ['di', 'tien', 'cod', 'so_don'];
   const LOC = ['tre', 'chua_thu'], LOC_POS = ['giao_vuong', 'so_hoan', 'de_so']; /* các cái sau chỉ dự án nối POS Cake */
   const ETA_TOI_DA = 60;
@@ -91,6 +91,8 @@
   const buocCua = d => d.cu || App.donKhoa(d) ? [] : App.donPos(d) ? (d.status === 'Chờ giao' ? ['Hủy đơn'] : []) : BUOC[d.status] || [];
   const DANG_DI = ['cho', 'dang', 'cho_ma'];
   const diDuoc = d => App.donPos(d) && d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt);
+  /* Nhà mạng theo đầu số, để chọn đúng sim gọi nội mạng */
+  const theMang = d => d.mang ? html`<em class="don-mang m-${d.mang}" title="Theo đầu số. Khách chuyển mạng giữ số thì có thể khác">${d.mang_ten}</em>` : '';
   const goiSo = (sdt, dnc, cid) => dnc ? fmt.sdt(sdt) : html`<a class="don-sdt" href="tel:${sdt}" ${cid ? html`data-goi-k="${cid}"` : ''}>${fmt.sdt(sdt)}</a>`;
   /* Cùng cách hiểu với bộ lọc "Chưa thu" ở máy chủ: chuyển khoản chưa vào, hoặc COD đã giao mà chưa thu về */
   const chuaThu = d => !d.paid_at && !d.cu && !DUNG.includes(d.status) && (d.pay === 'Chuyển khoản' || d.status === 'Giao thành công');
@@ -218,7 +220,7 @@
   const dong = d => {
     const ke = viecKe(d), sale = oSale(d);
     return html`<tr data-id="${d.id}">
-      <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o"><button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button></span><small class="so">${goiSo(d.phone, d.dnc, d.customer_id)}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''} ${App.tyLeHoan(d.ty_le_hoan)}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
+      <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o"><button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button></span><small class="so">${goiSo(d.phone, d.dnc, d.customer_id)}${theMang(d)}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''} ${App.tyLeHoan(d.ty_le_hoan)}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
       <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small></div></div></td>
       <td class="don-nguon" data-nhan="Nguồn">${oNguon(d)}</td>
       <td class="phai-chu so don-tien-o" data-nhan="Tiền">${oTien(d)}</td>
@@ -277,14 +279,14 @@
       const loc = {
         khach: so(q.khach, ''), status: q.status in MUC ? q.status : MUC_CU[q.status] || '', loc: LOC.includes(q.loc) || coPos() && (LOC_POS.includes(q.loc) || /^buoc_(\d+|khac)$/.test(q.loc)) ? q.loc : '', q: q.q || (so(q.khach, '') ? '' : q.khach) || '',
         owner: coNV ? so(q.owner, '') : '', cua_hang: q.cua_hang || '',
-        kenh: q.kenh || '', page: q.page || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
+        kenh: q.kenh || '', page: q.page || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: /^[a-z]{1,9}$/.test(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
       };
       /* 'het' = mọi ngày. Đường dẫn tới đơn của một khách, một đơn, một trạng thái hay việc cần xử lý mà không nói kỳ thì xem mọi ngày, còn lại là Hôm nay */
       const kyMac = l => l.khach || l.q || l.status || l.loc ? 'het' : ky.MD;
       if (q.ky === 'het') loc.ky = 'het';
       else [loc.ky, loc.tu, loc.den] = !q.ky && kyMac(loc) === 'het' ? ['het', '', ''] : ky.doc(q);
       let ds = [], luot = 0, khach = null, canLam = {}, cuoi = null, kyTruoc = null, tong = 0, chonNhieu = false, lm = null;
-      const PHU = ['kenh', 'page', 'goi', 'the', 'hang', 'no', 'canh', 'rui_ro']; /* lọc theo dữ liệu mới, máy chủ cũ không có thì tự ẩn */
+      const PHU = ['kenh', 'page', 'goi', 'the', 'hang', 'no', 'canh', 'rui_ro', 'mang']; /* lọc theo dữ liệu mới, máy chủ cũ không có thì tự ẩn */
       const thamSo = () => { const { tu, den } = loc.ky === 'het' ? { tu: '', den: '' } : loc; return { ...Object.fromEntries(['khach', 'status', 'loc', 'q', 'owner', 'cua_hang', ...PHU, 'ngay_theo', 'xep', 'giam'].map(k => [k, loc[k]]).filter(([k, v]) => v !== '' || !PHU.includes(k) && !['ngay_theo', 'xep', 'giam'].includes(k))), tu, den }; };
       const chonDon = new Map(); /* id đơn đang chọn -> trạng thái đang thấy */
       const duong = (them = {}) => {
@@ -304,14 +306,14 @@
         const oOwner = lop => coNV && !loc.khach ? html`<select name="owner" class="${lop} ${loc.owner ? 'dang-loc' : ''}" aria-label="Sale chốt"><option value="">Mọi sale</option>${App.meta.users.filter(u => u.active || u.id === loc.owner).map(u => html`<option value="${u.id}" ${u.id === loc.owner ? 'selected' : ''}>${App.tenRo?.(u) ?? u.name}</option>`)}</select>` : '';
         const oTheo = lop => lm ? html`<select name="ngay_theo" class="${lop}" aria-label="Tính ngày theo"><option value="">Ngày lên đơn</option><option value="di" ${loc.ngay_theo ? 'selected' : ''}>Ngày đi đơn</option></select>` : '';
         const cuaHang = (App.meta.cua_hang || []).length > 1 && !loc.khach ? html`<select name="cua_hang" class="${loc.cua_hang ? 'dang-loc' : ''}" aria-label="${coPos() ? 'Nơi lên đơn' : 'Cửa hàng'}"><option value="">${coPos() ? 'Mọi nơi lên đơn' : 'Mọi cửa hàng'}</option>${App.meta.cua_hang.map(c => html`<option ${c === loc.cua_hang ? 'selected' : ''}>${c}</option>`)}</select>` : '';
-        ve($('.don-theo', el), oTheo('')); ve($('.don-chinh', el), html`${oOwner('')}${chonMoi('kenh')}`);
-        const them = ['rui_ro', 'page', 'goi', 'the', 'hang'].map(k => chonMoi(k)), dtThem = html`${oTheo('chi-dt')}${oOwner('chi-dt')}${chonMoi('kenh', 'chi-dt')}`, soThem = ['rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k]).length, soDt = soThem + [loc.ngay_theo, loc.owner, loc.kenh].filter(Boolean).length;
+        ve($('.don-theo', el), oTheo('')); ve($('.don-chinh', el), html`${oOwner('')}${chonMoi('mang')}${chonMoi('kenh')}`);
+        const them = ['rui_ro', 'page', 'goi', 'the', 'hang'].map(k => chonMoi(k)), dtThem = html`${oTheo('chi-dt')}${oOwner('chi-dt')}${chonMoi('mang', 'chi-dt')}${chonMoi('kenh', 'chi-dt')}`, soThem = ['rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k]).length, soDt = soThem + [loc.ngay_theo, loc.owner, loc.mang, loc.kenh].filter(Boolean).length;
         ve($('.don-them', el), html`<h2>Lọc đơn hàng</h2>${dtThem}${them}${cuaHang}<div class="phan-trang chi-dt">${chon('moi', [10, 20, 50, 100].map(i => [i, `${i} đơn mỗi trang`]), loc.moi, { nhan: 'Số đơn mỗi trang' })}</div><div class="don-them-duoi"><button type="button" class="nut be phu" data-xoa-loc>Bỏ lọc</button><button type="button" class="nut be chinh" data-xong-loc>Xong</button></div>`);
         const nt = $('[data-them-loc]', el); nt.hidden = !them.some(x => x) && !cuaHang && !`${dtThem}`.trim(); nt.classList.toggle('chi-dt', !them.some(x => x) && !cuaHang);
         ve(nt, html`${icon('loc')}<span>Thêm lọc</span>${soThem ? html`<em class="don-du">${soThem}</em>` : ''}${soDt ? html`<em class="don-gon">${soDt}</em>` : ''}`); nt.classList.toggle('dang-loc', !!soDt);
         /* Điều kiện đang lọc: bấm thẻ nào bỏ thẻ đó. Việc cần làm đã sáng ở hàng dưới nên không lặp lại */
         const ten1 = k => k === 'owner' ? App.tenNV(loc.owner) : k === 'cua_hang' ? loc.cua_hang : k === 'ngay_theo' ? 'Theo ngày đi đơn' : lm?.[k]?.find(x => String(x.ma) === loc[k])?.ten || ({ goi: GOI[loc[k]]?.[0], the: THE[loc[k]], kenh: KENH[loc[k]] })[k] || NHAN_MOI[k];
-        const dang = ['ngay_theo', 'owner', 'kenh', 'rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k] && !(k === 'goi' && loc.goi === 'chua') && !(k === 'hang' && loc.hang === 'vip') && !(k === 'rui_ro' && loc.rui_ro === 'co' && loc.status === 'cho'));
+        const dang = ['ngay_theo', 'owner', 'mang', 'kenh', 'rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k] && !(k === 'goi' && loc.goi === 'chua') && !(k === 'hang' && loc.hang === 'vip') && !(k === 'rui_ro' && loc.rui_ro === 'co' && loc.status === 'cho'));
         ve($('.don-dang', el), dang.length ? html`${dang.map(k => html`<button type="button" data-bo="${k}" aria-label="Bỏ lọc ${ten1(k)}">${ten1(k)}${icon('dong')}</button>`)}` : '');
         if (cu) $(cu, giu)?.focus({ preventScroll: true });
       };
@@ -572,7 +574,7 @@
         <div class="don-hoa-don"><div data-dong-hang>${veDong(d.dong)}</div>
           ${uuDai.map(u => tien(`Ưu đãi: ${u.ten}`, u.tien + u.ship ? `-${fmt.tien(u.tien + u.ship)}` : 'Có quà tặng', 'don-ud'))}${d.discount ? tien('Giảm giá', `-${fmt.tien(d.discount)}`) : ''}${tien('Phí giao', phi ? fmt.tien(phi) : 'Miễn phí')}
           ${tien(html`Tổng <span class="mo">${d.pay}${d.cu || dung ? '' : d.paid_at ? ', đã thu' : ', chưa thu'}</span>`, fmt.tien(d.total), 'tong')}</div>
-        <div class="don-nhan-hang co-dd">${d.name ? ddKhach(d) : chuDau(d.receiver)}<div><b>${d.receiver}</b> ${goiSo(d.phone, d.dnc, d.customer_id)} <span data-ty-le>${App.tyLeHoan(d.ty_le_hoan, true)}</span><p>${d.address}</p>${d.van_chuyen || d.ma_vd ? html`<p>${App.dayBat() && d.van_chuyen ? App.hinhHang(d.van_chuyen) : ''}${d.van_chuyen || 'Vận đơn'}${d.ma_vd ? html`: <b class="so">${d.ma_vd}</b>` : ''}</p>` : ''}${d.note ? html`<p class="mo">Ghi chú: ${d.note}</p>` : ''}</div></div><div data-don-doi hidden></div>
+        <div class="don-nhan-hang co-dd">${d.name ? ddKhach(d) : chuDau(d.receiver)}<div><b>${d.receiver}</b> ${goiSo(d.phone, d.dnc, d.customer_id)}${theMang(d)} <span data-ty-le>${App.tyLeHoan(d.ty_le_hoan, true)}</span><p>${d.address}</p>${d.van_chuyen || d.ma_vd ? html`<p>${App.dayBat() && d.van_chuyen ? App.hinhHang(d.van_chuyen) : ''}${d.van_chuyen || 'Vận đơn'}${d.ma_vd ? html`: <b class="so">${d.ma_vd}</b>` : ''}</p>` : ''}${d.note ? html`<p class="mo">Ghi chú: ${d.note}</p>` : ''}</div></div><div data-don-doi hidden></div>
         ${d.pos ? html`<div class="don-pos" data-don-pos>${bangPos(d, d.pos)}</div>` : ''}
         <div class="don-xl" data-don-xl hidden></div>
         ${nguoi ? html`<div class="mo nho-chu co-dd">${ddNV(d.user_id || d.created_by)}<div>${nguoi}</div></div>` : ''}`,

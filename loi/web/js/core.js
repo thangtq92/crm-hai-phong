@@ -732,3 +732,9 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
   /* Máy rảnh, mạng tốt: tải sẵn các gói màn còn lại để bấm là mở ngay */
   App.taiTruoc = () => { if (mangYeu()) return; const ds = [..._goiSau].filter(u => !_daTai.has(u)); (window.requestIdleCallback || setTimeout)(() => { for (const u of ds) { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.append(l); } }, { timeout: 8000 }); };
 }
+/* Bấm lần hai vào ô đang chọn thì bỏ chọn. Chỉ ở nhóm được để trống: khung có data-bo-chon */
+document.addEventListener('click', e => {
+  const i = e.target; if (i.type !== 'radio' || !i.closest('[data-bo-chon]')) return;
+  const cu = i._da; for (const r of i.closest('[data-bo-chon]').querySelectorAll('[type=radio]')) if (r.name === i.name) r._da = r === i && !cu;
+  if (cu) { i.checked = false; i.dispatchEvent(new Event('change', { bubbles: true })); }
+});

@@ -20,7 +20,7 @@
 }
 
 /* Bộ nhớ đệm */
-.sk-cache { margin-bottom: 14px; }
+.sk-cache { margin-bottom: 14px; } .sk-cache > .khoi-dau { flex-wrap: wrap; } .sk-tt { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--bo-to); background: var(--chinh-nhat); } .sk-tt > p { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .sk-tt .bang { margin-top: 10px; } .sk-tt .nhac { margin-top: 10px; } .sk-tt-thanh { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: #fff; overflow: hidden; } .sk-tt-thanh u { display: block; height: 100%; border-radius: 4px; background: var(--chinh); transition: width .5s; }
 .sk-ba { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
 .sk-ba > div { padding: 14px 16px; border-radius: 12px; background: var(--nen); }
 .sk-ba b { display: block; font-size: 26px; line-height: 1.2; color: var(--chinh); }

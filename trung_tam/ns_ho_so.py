@@ -253,7 +253,9 @@ def ds_ho_so(x):
     trang = min(trang, max(1, -(-len(loc) // moi)))
     viec = _viec_mo()
     ten = {n['id']: n['ten'] for n in het}
-    ds = [gon[n['id']] | {k: n[k] for k in ('sdt', 'ngay_vao', 'ngay_nghi')} | {'quan_ly': ten.get(n['quan_ly_id'], ''), 'viec': viec.get((n['id'], 'vao'), 0) + viec.get((n['id'], 'nghi'), 0),
+    from . import tai_khoan  # để trong hàm: tai_khoan có dùng lại phần nhân sự
+    phu_trach = tai_khoan.ten_du_an()
+    ds = [gon[n['id']] | {k: n[k] for k in ('sdt', 'ngay_vao', 'ngay_nghi')} | {'quan_ly': ten.get(n['quan_ly_id'], ''), 'du_an': phu_trach.get(n['tai_khoan_id'], []), 'viec': viec.get((n['id'], 'vao'), 0) + viec.get((n['id'], 'nghi'), 0),
           'hd': {'loai': h['loai'], 'den': h['den'], 'con': _cach(h['den'], nay) if h['den'] else None} if (h := hd.get(n['id'])) else None} for n in loc[(trang - 1) * moi:trang * moi]]
 
     def kem(i):

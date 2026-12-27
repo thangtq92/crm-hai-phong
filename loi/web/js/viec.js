@@ -296,7 +296,7 @@
       nut: 'Lưu kết quả',
       than: html`<div class="viec-ghi">
         <div class="viec-dau"><p class="mo"><span class="so">${fmt.sdt(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
-        <div role="radiogroup" aria-label="Kết quả" class="viec-kq">${m.ket_qua.map((k, i) => html`<label class="the-chon"><input type="radio" name="result" value="${k}"><kbd>${i + 1}</kbd>${k}</label>`)}${chotDuoc ? html`<button type="button" class="nut viec-chot" data-chot>${icon('don')}Khách chốt đơn</button>` : ''}</div>
+        <div role="radiogroup" data-bo-chon aria-label="Kết quả" class="viec-kq">${m.ket_qua.map((k, i) => html`<label class="the-chon"><input type="radio" name="result" value="${k}"><kbd>${i + 1}</kbd>${k}</label>`)}${chotDuoc ? html`<button type="button" class="nut viec-chot" data-chot>${icon('don')}Khách chốt đơn</button>` : ''}</div>
         ${o('Chi tiết cuộc gọi', html`<textarea name="note" rows="3" maxlength="2000" placeholder="Khách nói gì, hẹn gì, cần nhớ gì cho lần sau. Gõ được ngay trong lúc gọi"></textarea>`)}
         <div class="viec-sau" hidden><div class="nhac do" data-phan="tu-choi" role="alert" hidden>${icon('canh')}<span>Lưu xong sẽ dừng mọi lịch gọi, nhắn và chăm sóc khách này. Chỉ quản lý mở lại được.</span></div>
         <div class="nhac vang" data-phan="dung" hidden>${icon('canh')}<span></span></div>
@@ -378,7 +378,7 @@
       const tat = App.toast(`${c.name}: không nghe máy`, 'ok', { lau: 5000, nut: [['Hoàn tác', () => { nghi(); moLai(); }], ['Chép tin nhắn', () => App.chep(App.dienLoi(TIN['Không nghe máy'], c), 'Đã chép tin nhắn')]] });
       const hen = setTimeout(gui_, 5000);
     };
-    on(d, 'change', '[name=result]', i => { if (i.value === 'Không nghe máy' && motCham && camUng() && !$('[name=note]', d).value.trim() && !ngay.value) ghiNgay(); else doiKQ(i.value); });
+    on(d, 'change', '[name=result]', i => { if (!i.checked) $('.viec-sau', d).hidden = true; else if (i.value === 'Không nghe máy' && motCham && camUng() && !$('[name=note]', d).value.trim() && !ngay.value) ghiNgay(); else doiKQ(i.value); });
     on(d, 'click', '[data-chot]', () => { $('[name=result][value="Đã nói chuyện"]', d).checked = true; doiKQ('Đã nói chuyện'); chot = true; $('form', d).requestSubmit(); });
     nut.addEventListener('click', () => { chot = false; });
     on(d, 'change', '[name=channel]', () => { tuChonKenh = true; });

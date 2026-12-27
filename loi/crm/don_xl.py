@@ -31,12 +31,20 @@ HANG = (('vip', 'VIP', ((4, 0), (2, 5_000_000))), ('than_thiet', 'Thân thiết'
 TEN_HANG = {ma: ten for ma, ten, _ in HANG}
 _MA_HANG = {ten: ma for ma, ten in TEN_HANG.items()}
 HANG_THU = tuple(TEN_HANG)  # cao tới thấp; dự án có hạng riêng theo số đơn thì lấy hạng cao hơn giữa hạng đó và hạng tính cả tiền mua
+# Nhà mạng theo ba số đầu, để sale chọn đúng sim gọi nội mạng. Khách chuyển mạng giữ số thì đầu số vẫn là mạng cũ
+MANG = {'viettel': 'Viettel', 'vina': 'Vinaphone', 'mobi': 'Mobifone', 'khac': 'Mạng khác'}
+_DAU_MANG = {d: m for m, ds in (('viettel', '032 033 034 035 036 037 038 039 086 096 097 098'), ('vina', '081 082 083 084 085 088 091 094'),
+                                ('mobi', '070 076 077 078 079 089 090 093')) for d in ds.split()}
 XEP = ('moi', 'di', 'tien', 'cod', 'so_don')
 
 
 @lru_cache(20000)
 def hang_khach(so_don, tien):
     return next(ma for ma, _, muc in HANG if any(so_don >= n and tien >= t for n, t in muc))
+
+
+def nha_mang(sdt):
+    return _DAU_MANG.get(sdt[:3], 'khac') if sdt else ''
 
 
 def phan_kenh(quang_cao='', page='', utm='', tk='', nguon_khach='', pos=False):
@@ -111,7 +119,7 @@ def phan_loai(db, dk, a, theo_lo=False):
     theo_lo: một phần nhỏ của bảng lớn (san_so tính từng lô khách), chỉ đọc đúng các khách, các đơn đó."""
     noi = ' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''
     rieng = 'o.page' if 'page' in _cot(db, 'orders') else "''"  # dự án có ghi Page trên đơn
-    ds = db.execute(f"""SELECT o.id, o.customer_id, o.status, o.nguon, p.quang_cao, p.page_id, p.utm_nguon, p.nguon, p.the, p.tt_goc, p.page, {rieng}, {CHUA_LEN}
+    ds = db.execute(f"""SELECT o.id, o.customer_id, o.status, o.nguon, p.quang_cao, p.page_id, p.utm_nguon, p.nguon, p.the, p.tt_goc, p.page, {rieng}, {CHUA_LEN}, o.phone
         FROM orders o{noi} LEFT JOIN don_pos p ON p.order_id=o.id WHERE {' AND '.join(dk)}""", a).fetchall()
     ids = {r[1] for r in ds}
     khach = _khach(db, list(ids) if theo_lo or len(ids) < 1500 else None)
@@ -120,7 +128,7 @@ def phan_loai(db, dk, a, theo_lo=False):
     ten = {r[0]: r[1] for r in db.execute('SELECT id, ten FROM pos_nguon')} if don_pos.co() else {}
     ma_page = {t: m for m, t in ten.items()}
     nho_kenh, nho_the, kq = {}, {}, {}
-    for oid, cid, tt, nguon, qc, page_id, utm, tk, the, goc, page, page_don, de_so in ds:
+    for oid, cid, tt, nguon, qc, page_id, utm, tk, the, goc, page, page_don, de_so, sdt in ds:
         k, x = khach[cid], xl.get(oid)
         khoa = (bool(qc), bool(page_id), utm, tk, k[0], bool(nguon))
         kenh = x and x['kenh'] or nho_kenh.get(khoa)
@@ -138,14 +146,14 @@ def phan_loai(db, dk, a, theo_lo=False):
         no = tt == pc.CHO and (goc == 11 if x is None or x['no_hang'] is None else x['no_hang'] == 1)
         the_crm = json.loads(x['the']) if x and x['the'] != '[]' else ()
         kq[oid] = dict(kenh=kenh, page=ma, page_ten=ten.get(ma) or rieng or ma, goi=goi, no=no, the_pos=the_pos,
-                       the=[m for m in THE if m in the_pos or m in the_crm] if the_crm else the_pos, hang=k[3], canh=k[4], rui_ro=k[5], huy=k[6], de_so=bool(de_so), so_don=k[1], tien=k[2], xl=x)
+                       the=[m for m in THE if m in the_pos or m in the_crm] if the_crm else the_pos, hang=k[3], canh=k[4], rui_ro=k[5], huy=k[6], de_so=bool(de_so), so_don=k[1], tien=k[2], mang=nha_mang(sdt), xl=x)
     return kq
 
 
 def doc_loc(q):
     """Các bộ lọc mới người dùng đang chọn: {tên: giá trị}. Giá trị lạ thì báo lỗi chứ không lặng lẽ bỏ qua."""
     kq = {}
-    for k, bang in (('kenh', KENH), ('goi', GOI), ('the', THE), ('hang', TEN_HANG), ('rui_ro', RUI_RO)):
+    for k, bang in (('kenh', KENH), ('goi', GOI), ('the', THE), ('hang', TEN_HANG), ('rui_ro', RUI_RO), ('mang', MANG)):
         if q.get(k):
             if q[k] not in bang:
                 raise Loi('Bộ lọc đơn không hợp lệ')
@@ -164,12 +172,14 @@ def khop(p, loc):
 
 def dem(ds):
     """ds: [(nhãn, số đơn)]. Số đếm cho các bộ lọc. Page xếp nhiều đơn trước, các nhóm khác giữ thứ tự cố định và có cả nhóm 0 đơn."""
-    so, page, no, canh = {k: dict.fromkeys(b, 0) for k, b in (('kenh', KENH), ('goi', GOI), ('the', THE), ('hang', TEN_HANG), ('rui_ro', RUI_RO))}, {}, 0, 0
+    so, page, no, canh = {k: dict.fromkeys(b, 0) for k, b in (('kenh', KENH), ('goi', GOI), ('the', THE), ('hang', TEN_HANG), ('rui_ro', RUI_RO), ('mang', MANG))}, {}, 0, 0
     for p, n in ds:
         so['kenh'][p['kenh']] += n
         if p['goi']:
             so['goi'][p['goi']] += n
         so['hang'][p['hang']] += n
+        if p['mang']:
+            so['mang'][p['mang']] += n
         for k in ('the', 'rui_ro'):
             for m in p[k]:
                 so[k][m] += n
@@ -177,7 +187,7 @@ def dem(ds):
         canh += n * (p['canh'] is not None)
         if p['page']:
             page.setdefault(p['page'], [p['page_ten'], 0])[1] += n
-    ten = {'kenh': KENH, 'goi': GOI, 'the': THE, 'hang': TEN_HANG, 'rui_ro': RUI_RO}
+    ten = {'kenh': KENH, 'goi': GOI, 'the': THE, 'hang': TEN_HANG, 'rui_ro': RUI_RO, 'mang': MANG}
     return {**{k: [dict(ma=m, ten=ten[k][m], so=n) for m, n in v.items()] for k, v in so.items()},
             'page': [dict(ma=m, ten=t, so=n) for m, (t, n) in sorted(page.items(), key=lambda r: (-r[1][1], r[1][0]))], 'no': no, 'canh': canh}
 
@@ -239,7 +249,7 @@ def kem(db, ds):
         l, p = pl[d['id']], pos.get(d['id'], {})
         x = l['xl'] or dict(goi_lan=0, goi_luc='', goi_boi=None, goi_ghi='', no_ghi='', no_hen='', kenh='', di_luc='')
         da, no = tien_don(d, p.get('da_tra'), p.get('cod'))
-        d.update(sale_chot=p.get('nv') or nv.get(d['user_id']) or nv.get(d['created_by']) or '', kenh=l['kenh'], kenh_ten=KENH[l['kenh']], kenh_tay=int(bool(x['kenh'])),
+        d.update(mang=l['mang'], mang_ten=MANG.get(l['mang'], ''), sale_chot=p.get('nv') or nv.get(d['user_id']) or nv.get(d['created_by']) or '', kenh=l['kenh'], kenh_ten=KENH[l['kenh']], kenh_tay=int(bool(x['kenh'])),
                  page_ten=l['page_ten'], quang_cao=p.get('quang_cao', ''), camp_ten=camp.get(d['id'], ''), di_luc=p.get('gui_luc') or x['di_luc'], da_ck=da, cod=no,
                  so_don_mua=l['so_don'], tien_mua=l['tien'], hang_khach=dict(ma=l['hang'], ten=TEN_HANG[l['hang']]), canh_bao=l['canh'], hay_huy=l['huy'] if 'huy' in l['rui_ro'] else 0, ty_le_hoan=hoan.get(d['customer_id']),
                  goi=dict(tt=x.get('goi_tt', 'chua'), ten=GOI[x.get('goi_tt', 'chua')], lan=x['goi_lan'], luc=x['goi_luc'], boi=nv.get(x['goi_boi'], ''), ghi=x['goi_ghi']),
@@ -247,7 +257,7 @@ def kem(db, ds):
                  the=[dict(ma=m, ten=THE[m], pos=int(m in l['the_pos'])) for m in l['the']])
 
 
-COT_KEM = ('sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'hay_huy', 'ty_le_hoan', 'goi', 'no_hang', 'the')
+COT_KEM = ('mang', 'mang_ten', 'sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'hay_huy', 'ty_le_hoan', 'goi', 'no_hang', 'the')
 
 
 # ---------- Ghi ----------

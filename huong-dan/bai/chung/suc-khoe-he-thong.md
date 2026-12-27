@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -117,6 +117,14 @@ Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ Lịch sử
 ## Chất lượng mã: hỏi đội làm phần mềm
 
 Khối [[Chất lượng mã]] chỉ Chủ hệ thống thấy. CRM tự đọc phần mềm của chính nó, tìm chỗ dễ bị tấn công, thiếu kiểm quyền hoặc dễ chậm. Bạn không cần hiểu từng dòng: dòng nào đỏ thì gửi kỹ thuật và hỏi bao giờ sửa. Khối này không thay cho việc thử tấn công trước khi đưa bản mới lên.
+
+## Thấy chậm thì bấm Tăng tốc
+
+Khối [[Bộ nhớ đệm (cache)]] có nút [[Tăng tốc]], chỉ Chủ hệ thống thấy. Bấm một lần, CRM lần lượt dọn bộ nhớ, sắp lại dữ liệu và tính sẵn các màn mọi người vừa mở ở từng dự án. Không xóa dữ liệu, không ai bị ngắt giữa chừng.
+
+Xong thì hiện bảng trước và sau của từng nơi. Cột [[Mở các màn đó mất]] giảm mạnh là đúng: lần mở sau lấy luôn kết quả đã tính. Bấm lúc ít người dùng thì thấy rõ nhất.
+
+Nút [[Làm mới cache]] bên cạnh thì khác: nó bỏ các kết quả đang nhớ, nên lần mở kế tiếp chậm hơn một chút. Chỉ dùng khi nghi số trên màn là số cũ.
 
 ## Sổ lỗi: chỗ nào của phần mềm hay hỏng
 

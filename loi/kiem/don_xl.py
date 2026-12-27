@@ -70,6 +70,12 @@ def kiem(t):
     ok('nguồn theo hồ sơ khách', x['kenh'] == 'zalo' and mot(ob)['kenh'] == 'chua_ro', x['kenh'])
     ok('tiền đơn CRM', (x['da_ck'], x['cod']) == (0, x['total']) and mot(ob)['cod'] == 0)
 
+    # Nhà mạng theo đầu số
+    ok('nhà mạng: đủ đầu số', [don_xl.nha_mang(x) for x in ('0961234567', '0861234567', '0321234567', '0911234567', '0881234567', '0851234567', '0901234567', '0701234567', '0891234567', '0921234567', '0561234567', '0591234567', '')]
+       == ['viettel'] * 3 + ['vina'] * 3 + ['mobi'] * 3 + ['khac'] * 3 + [''])
+    dem_mang = {m: {o['id'] for o in lay(mang=m)['ds']} for m in don_xl.MANG}
+    ok('nhà mạng: lọc đúng nhãn từng dòng, không sót đơn nào', all(o['id'] in dem_mang[o['mang']] and o['mang_ten'] == don_xl.MANG[o['mang']] for o in lay()['ds']) and sum(map(len, dem_mang.values())) == 3, dem_mang)
+
     # Gọi xác nhận
     lh = t.sql("SELECT COUNT(*) FROM activities WHERE type='lien_he'")
     ok('gọi lần 1, lần 2', s1.post('don/goi', id=oa, tt='khong_nghe', ghi='máy bận')[0] == 200 and s1.post('don/goi', id=oa, tt='da_xac_nhan')[1]['goi']['lan'] == 2)

@@ -158,6 +158,7 @@ CREATE INDEX IF NOT EXISTS o_dong ON orders(closed_at);
 CREATE INDEX IF NOT EXISTS d_don ON don_dong(order_id);
 CREATE INDEX IF NOT EXISTS d_ma ON don_dong(ma, order_id);
 CREATE INDEX IF NOT EXISTS o_tao ON orders(created);
+CREATE INDEX IF NOT EXISTS o_trong ON orders(customer_id, nguon, status, total) WHERE hang='';
 CREATE INDEX IF NOT EXISTS o_ngoai ON orders(ma_ngoai) WHERE ma_ngoai<>'';
 CREATE INDEX IF NOT EXISTS o_vd ON orders(ma_vd) WHERE ma_vd<>'';
 CREATE INDEX IF NOT EXISTS o_sdt ON orders(phone) WHERE nguon<>'';
@@ -246,6 +247,11 @@ class KetNoiDoc(sqlite3.Connection):
 NHO_KHAC = {}  # tên -> dict: chỗ nhớ tạm riêng của từng phần, khai vào đây thì nút Làm mới cache xóa được
 TU_SUA = {}  # {đầu câu cảnh báo: hàm tự kiểm, tự làm lại}, xem noi_bo.tu_sua
 _dem_nho = [0, 0]  # lượt lấy lại từ bộ nhớ, lượt phải tính
+def dong_goi(kq):
+    """Kết quả trả về trình duyệt, dạng byte."""
+    return json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode()
+
+
 _nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (các bảng đã đọc kèm số phiên bản, kết quả)}, dùng chung cho mọi kết nối đọc
 
 

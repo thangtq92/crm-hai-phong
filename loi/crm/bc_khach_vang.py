@@ -67,7 +67,7 @@ def _mon(x, k):
     return sorted(kq, key=lambda r: (-r['khach'], r['ten']))
 
 
-@route('GET', '/api/bao_cao/khach_vang', quyen=QUYEN)
+@route('GET', '/api/bao_cao/khach_vang', quyen=QUYEN, nho_ca=True)
 def khach_vang(x):
     k, von = Ky(x), hang.gia_von(x.db)
     dem = _dem(x, k)

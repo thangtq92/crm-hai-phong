@@ -64,7 +64,8 @@ COT_DS = f"""c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.status,c.owne
   (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công' AND o.loai='Bán') so_don,
   (SELECT COALESCE(SUM(total),0) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công') gia_tri"""
 # Khách để lại số mà chưa mua lần nào: mọi đơn đều chưa có món. Khách đã báo sai số, không nhu cầu thì thôi
-DE_SO = (f"c.dnc=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND c.id IN(SELECT o.customer_id FROM orders o GROUP BY o.customer_id HAVING MIN({CHUA_LEN})=1)")
+DE_SO = (f"c.dnc=0 AND c.status NOT IN('Sai số','Không nhu cầu') AND c.id IN(SELECT o.customer_id FROM orders o WHERE o.hang='' AND {CHUA_LEN})"
+         f" AND NOT EXISTS(SELECT 1 FROM orders o WHERE o.customer_id=c.id AND NOT {CHUA_LEN})")  # o.hang='' viết riêng để máy dùng chỉ mục o_trong
 LUC_DE_SO = '(SELECT MAX(o.created) FROM orders o WHERE o.customer_id=c.id)'
 TOI_DA_CHON = 2000  # số khách chọn một lượt để giao
 

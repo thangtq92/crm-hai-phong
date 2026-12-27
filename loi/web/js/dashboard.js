@@ -6,6 +6,7 @@
    Hinh.chia([{ten, so, phu?}])   dải kèm chú giải có số đếm, màu theo thứ tự
    Hinh.cot([{ten, so, chu?, phu?, mau?, khoa?}], {loai})   cột đứng cho mục có thứ tự (khoảng ngày, số lần); có loai thì bấm ra danh sách khách như App.bcKhach.thanh */
 const Hinh = (() => {
+  const CUP = html`<svg class="hi-cup" viewBox="0 0 48 48" aria-hidden="true"><path class="tai" d="M13 10H5c0 9 3 14 10 15M35 10h8c0 9-3 14-10 15"/><path class="than" d="M12 6h24v11c0 8-5 13-12 13s-12-5-12-13z"/><path class="than" d="M21 29h6v7h-6zM14 36h20v6H14z"/><path class="sang" d="M17 10v8c0 3 1 5 2 6"/></svg>`;
   const pt = (a, b) => b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0;
   return {
     pheu(ds, { cau = false } = {}) {
@@ -14,9 +15,10 @@ const Hinh = (() => {
       return html`<ol class="hi-pheu">${ds.map((b, i) => html`<li class="${max && i === k ? 'tut' : ''}" title="${i ? `Mất ${fmt.so(mat[i])} khách so với bước trước` : ''}"><span>${b.ten}</span><i class="hi-khuc" aria-hidden="true"><i style="--a:${rong(b.so).toFixed(1)}%;--c:${rong((nguoc ? b : ds[i + 1] || b).so).toFixed(1)}%;--x:${Math.round(i / n * 100)}%"></i></i><b class="so">${fmt.so(b.so)}</b><small class="so">${fmt.pt(b.so, dau)}</small></li>`)}</ol>
         ${cau && max ? html`<p class="hi-roi">${icon('canh')}<span>Rơi nhiều nhất sau bước ${ds[k - 1].ten}: <b class="so">${fmt.so(max)}</b> khách</span></p>` : ''}`;
     },
+    /* Cúp phía trên, ảnh người đứng trên bục */
     buc(ds) {
       const top = ds.slice(0, 3).filter(x => x.so > 0); if (top.length < 2) return '';
-      return html`<div class="hi-buc">${[1, 0, 2].filter(i => top[i]).map(i => { const x = top[i], t = html`${x.dd}<b class="cat">${x.ten}</b><strong class="so">${x.chu}</strong>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}<i style="height:${Math.max(24, pt(x.so, top[0].so) * .8).toFixed(0)}px" aria-hidden="true">${i + 1}</i>`; return x.href ? html`<a class="h${i + 1}" href="${x.href}" title="Hạng ${i + 1}: ${x.ten}">${t}</a>` : html`<div class="h${i + 1}" title="Hạng ${i + 1}: ${x.ten}">${t}</div>`; })}</div>`;
+      return html`<div class="hi-buc">${[1, 0, 2].filter(i => top[i]).map(i => { const x = top[i], t = html`${CUP}<b class="cat">${x.ten}</b><strong class="so">${x.chu}</strong>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}<i style="height:${(58 + pt(x.so, top[0].so) * .4).toFixed(0)}px">${x.dd}<em aria-hidden="true">${i + 1}</em></i>`; return x.href ? html`<a class="h${i + 1}" href="${x.href}" title="Hạng ${i + 1}: ${x.ten}">${t}</a>` : html`<div class="h${i + 1}" title="Hạng ${i + 1}: ${x.ten}">${t}</div>`; })}</div>`;
     },
     dai: ds => html`<div class="tm-dai" aria-hidden="true">${ds.filter(x => x.so > 0).map(x => html`<i title="${x.ten}" style="flex:${x.so};background:${x.mau}"></i>`)}</div>`,
     chia(ds) { const co = ds.map((x, i) => ({ mau: Tam.MAU[Math.min(i, 7)], ...x })); return html`${this.dai(co)}<div class="tm-chu hi-chia">${co.map(x => html`<div>${this.cham(x.mau)}<span>${x.ten}</span><b class="so">${fmt.so(x.so)}</b>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}</div>`)}</div>`; },
@@ -96,22 +98,25 @@ const Hinh = (() => {
     <tbody>${ds.map(x => html`<tr><td><div class="co-dd">${x.dd || ''}<div class="db-ten"><div class="cat" title="${x.ten}">${x.href ? html`<a href="${x.href}">${x.ten}</a>` : x.ten}</div></div></div></td>
       <td class="phai-chu so" title="${fmt.tien(x.dt)}"><b>${BD.tienGon(x.dt)}</b></td>${x.o}</tr>`)}</tbody></table>`;
 
-  const nhanVien = (ds, k, ghi) => {
-    const co = ds.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k), nguoi = x => den && `${den}&owner=${x.id}`;
-    const buc = Hinh.buc(co.map(x => ({ ten: x.name, dd: ddNV(x.id), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), href: nguoi(x), phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}` })));
-    const con = co.slice(buc ? co.slice(0, 3).filter(x => x.doanh_thu > 0).length : 0, den ? 5 : 99);
+  const nhanVien = (ds, k, ghi, pos = []) => {
+    /* Người bán chỉ có tên ở POS, chưa nối với tài khoản CRM: vẫn xếp hạng theo tiền, không có số chốt và việc quá hạn */
+    const co = [...ds, ...pos.map(x => ({ name: x.ten, doanh_thu: x.doanh_thu, don: x.so_don, chot: 0, pos: 1 }))].filter(x => x.pos ? x.doanh_thu > 0 : x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k), nguoi = x => den && !x.pos && `${den}&owner=${x.id}`;
+    const dd = x => x.pos ? chuDau(x.name) : ddNV(x.id), buc = Hinh.buc(co.map(x => ({ ten: x.name, dd: dd(x), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), href: nguoi(x), phu: x.pos ? `${fmt.so(x.don)} đơn` : html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}` })));
+    const con = co.slice(buc ? co.slice(0, 3).filter(x => x.doanh_thu > 0).length : 0).slice(0, den ? 3 : 8);
     return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${buc}${con.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], con.map(x => ({
-      ten: x.name, dd: ddNV(x.id), dt: x.doanh_thu, href: nguoi(x),
-      o: html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
+      ten: x.name, dd: dd(x), dt: x.doanh_thu, href: nguoi(x),
+      o: x.pos ? html`<td class="phai-chu so mo" colspan="2">${fmt.so(x.don)} đơn</td>` : html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
     }))) : co.length ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}</section>`;
   };
 
-  /* Dải chia đủ mọi nguồn, bảng chỉ kể nguồn đứng đầu; phần còn lại gộp màu xám */
+  /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Tên dài xuống hàng chứ không cắt: nhiều nguồn chỉ khác nhau ở đuôi tên */
   const nguon = (ds, k, ghi) => {
-    const den = bc('hieu-qua', k), co = ds.filter(x => x.data_moi || x.doanh_thu).sort((a, b) => b.doanh_thu - a.doanh_thu || b.data_moi - a.data_moi).map((x, i) => ({ ...x, ten: x.name, so: x.doanh_thu, mau: Tam.MAU[den && i >= 5 ? 7 : Math.min(i, 7)] }));
-    return html`<section class="khoi">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? html`${co.some(x => x.so > 0) ? Hinh.dai(co) : ''}${bang('Nguồn', ['Khách', 'Chốt'], co.slice(0, den ? 5 : 99).map(x => ({
-      ten: x.name, dd: Hinh.cham(x.mau), dt: x.doanh_thu, o: html`<td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>`,
-    })))}` : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
+    const den = bc('hieu-qua', k), co = ds.filter(x => x.data_moi || x.doanh_thu).sort((a, b) => b.doanh_thu - a.doanh_thu || b.data_moi - a.data_moi), n = co.length > 6 ? 5 : co.length;
+    const dau5 = co.slice(0, n).map((x, i) => ({ ...x, mau: Tam.MAU[i] })), con = co.slice(n), cong = c => con.reduce((t, x) => t + x[c], 0), tong = co.reduce((t, x) => t + x.doanh_thu, 0);
+    const gop = con.length ? [{ name: `${con.length} nguồn khác`, doanh_thu: cong('doanh_thu'), data_moi: cong('data_moi'), chot: cong('chot'), mau: Tam.MAU[7] }] : [], hang = [...dau5, ...gop];
+    const dong = (x, mau) => ({ ten: x.name, dd: mau && Hinh.cham(mau), dt: x.doanh_thu, o: html`<td class="phai-chu so">${fmt.pt(x.doanh_thu, tong)}</td><td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>` });
+    return html`<section class="khoi db-nguon">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? html`${tong > 0 ? Hinh.dai(hang.map(x => ({ ten: x.name, so: x.doanh_thu, mau: x.mau }))) : ''}${bang('Nguồn', ['Tỷ trọng', 'Khách', 'Chốt'], hang.map(x => dong(x, x.mau)))}${
+      con.length ? html`<details><summary>Xem ${fmt.so(con.length)} nguồn khác</summary>${bang('Nguồn', ['Tỷ trọng', 'Khách', 'Chốt'], con.map(x => dong(x)))}</details>` : ''}` : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
   };
 
   const pheu = (ds, k, ghi) => html`<section class="khoi">${dau('Phễu khách mới', bc('hieu-qua', k), MUC['hieu-qua'], ghi)}${ds[0].so ? Hinh.pheu(ds.map(b => ({ ten: b.name, so: b.so })), { cau: true }) : html`<p class="mo">Kỳ này chưa có khách mới</p>`}</section>`;
@@ -162,7 +167,7 @@ const Hinh = (() => {
         p.textContent = (rieng ? 'Số của bạn. ' : '') + (mot?.cung_gio ? `So với hôm qua tới cùng giờ, ${mot.luc}` : `So với ${tu === den ? cu.toLowerCase() + ', ' : ''}${ky.chu(truoc.tu, truoc.den)}`); p.title = `Cập nhật lúc ${new Date().toTimeString().slice(0, 5)}, tự lấy số mới mỗi 5 phút`;
         /* Trong ngày chưa có gì thì ba khối dưới lấy số 7 ngày gần nhất làm nền, có ghi rõ */
         const GHI = nay.den === homNay() ? '7 ngày gần nhất' : '7 ngày tới ' + fmt.ngayNgan(nay.den), coTien = nay.tong.doanh_thu || truoc.tong.doanh_thu || nen?.tong.doanh_thu, rong = !coSo(nay.tong);
-        const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI) : ham(nay[truong], tk);
+        const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI, nen.nv_pos) : ham(nay[truong], tk, '', nay.nv_pos);
         ve(than, html`${rong ? html`<div class="nhac db-nhac db-rong">${icon('lich')}<span>${ten} chưa có đơn hay khách mới.${nen && coSo(nen.tong) ? ` Các khối bên dưới là số ${GHI}.` : ''}</span>${k === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`}</div>` : ''}
           ${co('don') || co('khach') ? oChinh(dl, [ten, cu], tk) : ''}
           <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b>${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>

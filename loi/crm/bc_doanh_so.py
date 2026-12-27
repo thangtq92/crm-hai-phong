@@ -2,10 +2,11 @@
 Đơn đổi hàng chỉ góp tiền thu thêm (tien_doi), không đếm vào số đơn."""
 import datetime as dt
 
+from .api_bao_cao import _gop
 from .api_don import CHUA_THU
 from .bc_chung import DON, Ky
 from .core import bo_dau, cong_ngay, hom_nay, route, rows
-from .doanh_so import HONG, LUC_XONG, MUA_LAI, da_giao, da_thu, han_truoc
+from .doanh_so import HONG, MUA_LAI, han_truoc, sql_giao, sql_thu
 
 TUOI_NO = ((7, 'Tới 7 ngày'), (15, '8–15 ngày'), (30, '16–30 ngày'), (10**6, 'Trên 30 ngày'))
 TOI_DA_DS = 100
@@ -19,30 +20,32 @@ def _an_khach(x, ds):
     return ds
 
 
-def _tong(ds, bo):
-    t = sum(d['total'] for d in ds)
-    lai, n = [d for d in ds if d['mua_lai']], sum(d['ban'] for d in ds)
-    return dict(so_don=n, doanh_thu=t, tb_don=round(t / n) if n else 0, tien_doi=sum(d['total'] for d in ds if not d['ban']), da_giao=sum(d['total'] for d in ds if d['giao']),
-                da_thu=sum(d['total'] for d in ds if d['thu']), so_lai=len(lai), tien_lai=sum(d['total'] for d in lai),
-                giam=sum(d['discount'] for d in ds), don_giam=sum(d['discount'] > 0 for d in ds), tien_hang=sum(d['subtotal'] for d in ds),
-                hoan_huy=sum(b['so'] for b in bo), tien_hoan=sum(b['tien'] for b in bo))
+COT = """SUM(ban) so_don, SUM(total) tien, SUM((1-ban)*total) tien_doi, SUM(giao*total) da_giao, SUM(thu*total) da_thu, SUM(lai) so_lai, SUM(lai*total) tien_lai,
+    SUM(discount) giam, SUM(discount>0) don_giam, SUM(subtotal) tien_hang"""
 
 
-@route('GET', '/api/bao_cao/doanh_so', quyen='bc_doanh_so')
+def _tong(moc, bo):
+    """moc: số của từng mốc giờ, ngày trong kỳ."""
+    t = {k: sum(r[k] for r in moc) for k in ('so_don', 'tien', 'tien_doi', 'da_giao', 'da_thu', 'so_lai', 'tien_lai', 'giam', 'don_giam', 'tien_hang')}
+    tien, n = t.pop('tien'), t['so_don']
+    return dict(t, doanh_thu=tien, tb_don=round(tien / n) if n else 0, hoan_huy=sum(b['so'] for b in bo), tien_hoan=sum(b['tien'] for b in bo))
+
+
+@route('GET', '/api/bao_cao/doanh_so', quyen='bc_doanh_so', nho_ca=True)
 def doanh_so(x):
     k = Ky(x)
     s, a = k.cua('o.user_id')
 
+    gio = k.so_ngay == 1
+
     def lay(truoc):
-        """Đơn hiệu lực của kỳ. Kỳ trước chỉ tính tiền đã thu, hàng đã giao tới cùng thời điểm như hôm nay, để so công bằng."""
+        """Đơn hiệu lực của kỳ, cộng theo mốc thời gian, nguồn, cách trả tiền. Kỳ trước chỉ tính tiền đã thu, hàng đã giao tới cùng thời điểm như hôm nay, để so công bằng."""
         w, b = k.trong('o.created', truoc)
-        ds = rows(x.db.execute(f"""SELECT o.created, o.total, o.subtotal, o.discount, o.pay, o.status, o.paid_at, o.loai='Bán' ban, {MUA_LAI} mua_lai,
-              {LUC_XONG} xong, COALESCE(NULLIF(TRIM(c.source),''),'Chưa rõ') nguon
-            FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE {DON} AND {w}{s}""", [*b, *a]))
         han = han_truoc(k.tu, k.truoc[0]) if truoc else ''
-        for d in ds:
-            d['thu'], d['giao'] = da_thu(d, han), da_giao(d, han)
-        return ds
+        (giao, g), (thu, t) = sql_giao(han), sql_thu(han)
+        return _gop(x.db, f"""SELECT {'substr(o.created,12,2)' if gio else 'substr(o.created,1,10)'} moc, o.total, o.subtotal, o.discount, o.pay, o.loai='Bán' ban, COALESCE({MUA_LAI},0) lai,
+              {giao} giao, {thu} thu, COALESCE(NULLIF(TRIM(c.source),''),'Chưa rõ') nguon
+            FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE {DON} AND {w}{s}""", [*g, *t, *b, *a], [(n, n, COT, '') for n in ('moc', 'nguon', 'pay')])
 
     def bo(truoc):
         w, b = k.trong('o.closed_at', truoc)
@@ -52,7 +55,6 @@ def doanh_so(x):
     nay, truoc, bo_nay = lay(False), lay(True), bo(False)
 
     # Đường theo ngày (một ngày thì theo giờ)
-    gio = k.so_ngay == 1
     if gio:
         moc = moc_truoc = [f'{h:02d}' for h in range(24)]
     else:
@@ -61,29 +63,25 @@ def doanh_so(x):
         moc_truoc = [cong_ngay(k.truoc[0], i) for i in range(so)]
 
     def duong(ds, moc):
-        o = dict.fromkeys(moc, 0)
-        for d in ds:
-            o[d['created'][11:13] if gio else d['created'][:10]] += d['total']
-        return [[m, v] for m, v in o.items()]
+        return [[m, ds['moc'][m]['tien'] if m in ds['moc'] else 0] for m in moc]
 
     def nhom(cot):
         o = {}
         for ds, ten in ((nay, 'tien'), (truoc, 'truoc')):
-            for d in ds:
-                g = o.setdefault(d[cot], dict(ten=d[cot], so_don=0, tien=0, truoc=0, da_thu=0))
-                g[ten] += d['total']
+            for n, r in ds[cot].items():
+                g = o.setdefault(n, dict(ten=n, so_don=0, tien=0, truoc=0, da_thu=0))
+                g[ten] = r['tien']
                 if ds is nay:
-                    g['so_don'] += d['ban']
-                    g['da_thu'] += d['total'] if d['thu'] else 0
+                    g['so_don'], g['da_thu'] = r['so_don'], r['da_thu']
         return sorted(o.values(), key=lambda g: (-g['tien'], -g['truoc'], g['ten']))
 
     thu = [dict(tien=0, so_don=0, so_ngay=0) for _ in range(7)]  # 0 = thứ Hai
     for n in k.ngay():
         thu[dt.date.fromisoformat(n).weekday()]['so_ngay'] += 1
-    for d in nay:
-        t = thu[dt.date.fromisoformat(d['created'][:10]).weekday()]
-        t['tien'] += d['total']
-        t['so_don'] += d['ban']
+    for n, r in nay['moc'].items():
+        t = thu[dt.date.fromisoformat(k.tu if gio else n).weekday()]
+        t['tien'] += r['tien']
+        t['so_don'] += r['so_don']
 
     # Tỷ lệ hoàn hủy theo cách trả tiền: trên chính các đơn tạo trong kỳ
     w, b = k.trong('o.created')
@@ -99,9 +97,10 @@ def doanh_so(x):
         g['huy' if r['tt'] == 'Hủy đơn' else 'hoan'] += r['so']
         g['tien'] += r['tien']
 
+    # Chọn 50 đơn trước rồi mới ghép tên khách
     lon = _an_khach(x, rows(x.db.execute(f"""SELECT o.id, o.created, o.total, o.discount, o.hang, o.loai, o.status, o.customer_id, c.name, c.owner_id, u.name nv
-        FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN users u ON u.id=o.user_id
-        WHERE {DON} AND {w}{s} ORDER BY o.total DESC, o.id DESC LIMIT 50""", [*b, *a])))
+        FROM (SELECT o.id FROM orders o WHERE {DON} AND {w}{s} ORDER BY o.total DESC, o.id DESC LIMIT 50) m JOIN orders o ON o.id=m.id
+        JOIN customers c ON c.id=o.customer_id LEFT JOIN users u ON u.id=o.user_id ORDER BY o.total DESC, o.id DESC""", [*b, *a])))
 
     # Phiếu xin giảm theo người xin
     w, b = k.trong('g.created')
@@ -113,7 +112,7 @@ def doanh_so(x):
         f'SELECT g.status, COUNT(*) so, SUM(g.discount) tien FROM xin_giam g WHERE {w}{s2} GROUP BY 1', [*b, *a2])}
 
     return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'theo_gio': gio,
-            'tong': {'nay': _tong(nay, bo_nay), 'truoc': _tong(truoc, bo(True))},
+            'tong': {'nay': _tong(nay['moc'].values(), bo_nay), 'truoc': _tong(truoc['moc'].values(), bo(True))},
             'duong': {'nay': duong(nay, moc), 'truoc': duong(truoc, moc_truoc)},
             'nguon': nhom('nguon'), 'tra': tra, 'thu': thu,
             'ly_do': sorted(ly_do.values(), key=lambda g: (-g['huy'] - g['hoan'], -g['tien'], g['ten'])),

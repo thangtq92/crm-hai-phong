@@ -53,7 +53,7 @@ with May(8726) as m:
     m.kt('đếm lượt theo loại trả lời và dung lượng gửi đi', kq['gs']['luu'][-1][0] >= 3 and kq['gs']['luu'][-1][2] >= 9 and kq['gs']['luu'][-1][4] > 1000, kq['gs']['luu'][-1])
     ma, gd = m.nguoi('gd').get('/tt/api/suc-khoe')
     m.kt('Lãnh đạo chỉ thấy tổng quan: không địa chỉ mạng, tên chức năng, cấu hình', ma == 200 and gd['kiem'] and not (gd['la'] or gd['duong'] or gd['cache'] or gd['thu'] or gd['gs']['nguong'] or gd['gs']['ma'] or gd['ban']) and '127.0.0.1' not in json.dumps(gd), gd)
-    m.kt('Lãnh đạo không bấm được gì', all(m.nguoi('gd').post('/tt/api/suc-khoe/' + d, {})[0] == 403 for d in ('kiem', 'cache', 'nhan', 'nguong')))
+    m.kt('Lãnh đạo không bấm được gì', all(m.nguoi('gd').post('/tt/api/suc-khoe/' + d, {})[0] == 403 for d in ('kiem', 'cache', 'nhan', 'nguong', 'tang-toc')))
     ma, song = la.get('/healthz')
     m.kt('/healthz trả lời không cần đăng nhập, không lộ gì', ma == 200 and song == {'ok': True}, song)
     m.kt('/healthz không tính vào số đo', not any('healthz' in r['duong'] for r in chu.get('/tt/api/suc-khoe')[1]['duong']))
@@ -68,6 +68,20 @@ with May(8726) as m:
     for t in ('hr', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
+    # Tăng tốc: chạy nền, không chồng, không đổi dữ liệu
+    import time
+    truoc = chu.get('/tt/api/nhan-su')[1]
+    hai = [chu.post('/tt/api/suc-khoe/tang-toc', {})[0] for _ in range(2)]
+    m.kt('Tăng tốc: bấm lần hai liền tay thì bị từ chối', hai[0] == 200 and hai[1] in (409, 429), hai)
+    for _ in range(100):
+        tt = chu.get('/tt/api/suc-khoe/tang-toc')[1]
+        if not tt['dang']:
+            break
+        time.sleep(.1)
+    m.kt('Tăng tốc: Trung tâm xong, có số đo', not tt['dang'] and tt['kq'][0]['ma'] == 'trung-tam' and 'loi' not in tt['kq'][0] and tt['kq'][0]['wal'][1] <= tt['kq'][0]['wal'][0], tt)
+    m.kt('Tăng tốc: dữ liệu không đổi', chu.get('/tt/api/nhan-su')[1] == truoc)
+    m.kt('Tăng tốc: người khác không xem, không bấm được', all(m.nguoi(t).get('/tt/api/suc-khoe/tang-toc')[0] == 403 and m.nguoi(t).post('/tt/api/suc-khoe/tang-toc', {})[0] == 403 for t in ('gd', 'hr', 'a')))
+    m.kt('Tăng tốc: có ghi nhật ký', 'Tăng tốc hệ thống' in json.dumps(chu.get('/tt/api/nhat-ky?moi=100')[1], ensure_ascii=False))
     # Sa bàn điều hành: đếm đúng, không tự đếm lượt hỏi của mình, giữ quyền xem
     from trung_tam import nhip_song as ns
     nay = int(ns.time.time() // ns.O)

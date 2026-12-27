@@ -46,29 +46,34 @@ def khach_moi(db, k, truoc=False):
 def _da_mua(db, k, den):
     """Khách đã nhận hàng tính tới hết ngày den: {id, ngay: [ngày nhận, tăng dần], tien}."""
     s, b = k.cua('c.owner_id')
-    kh = {}
-    for r in db.execute(f"""SELECT o.customer_id id, substr(o.delivered,1,10) ngay, o.total, o.loai='Bán' ban FROM orders o JOIN customers c ON c.id=o.customer_id
-        WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} ORDER BY o.delivered, o.id""", [cong_ngay(den, 1), *b]):
-        d = kh.setdefault(r['id'], dict(id=r['id'], ngay=[], tien=0))
-        if r['ban']:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
-            d['ngay'].append(r['ngay'])
-        d['tien'] += r['total']
-    return [d for d in kh.values() if d['ngay']]
+    kq, truoc = [], None
+    # Đi theo từng khách trên chỉ mục, khỏi xếp lại mọi đơn theo ngày
+    for i, ngay, tien, ban in db.execute(f"""SELECT o.customer_id, substr(o.delivered,1,10), o.total, o.loai='Bán' FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
+        WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} ORDER BY o.customer_id, o.delivered, o.id""", [cong_ngay(den, 1), *b]):
+        if i != truoc:
+            d, truoc = dict(id=i, ngay=[], tien=0), i
+            kq.append(d)
+        if ban:  # đơn đổi hàng chỉ góp tiền thu thêm, không phải một lần mua
+            d['ngay'].append(ngay)
+        d['tien'] += tien
+    return [d for d in kq if d['ngay']]
 
 
 def _tong_da_mua(db, k, den):
     """(số khách, tổng tiền) của _da_mua(), để so kỳ trước mà không phải đọc từng đơn."""
     s, b = k.cua('c.owner_id')
-    return db.execute(f"""SELECT COUNT(*), COALESCE(SUM(t),0) FROM (SELECT SUM(o.total) t FROM orders o JOIN customers c ON c.id=o.customer_id
+    return db.execute(f"""SELECT COUNT(*), COALESCE(SUM(t),0) FROM (SELECT SUM(o.total) t FROM orders o{' JOIN customers c ON c.id=o.customer_id' if s else ''}
         WHERE o.status='Giao thành công' AND o.delivered<>'' AND o.delivered<?{s} GROUP BY o.customer_id HAVING SUM(o.loai='Bán')>0)""", [cong_ngay(den, 1), *b]).fetchone()
 
 
-def _lau(db, k):
-    """Khách còn chăm được mà từ NGUOI ngày trở lên không ai liên hệ, tính tới hôm nay."""
+def _lau(db, k, dem=False):
+    """Khách còn chăm được mà từ NGUOI ngày trở lên không ai liên hệ, tính tới hôm nay. dem: chỉ cần {số ngày: số khách}."""
     s, b = k.cua('c.owner_id')
     nay = hom_nay()
-    ds = db.execute(f"""SELECT id, cuoi FROM (SELECT c.id, COALESCE((SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he'), c.created) cuoi
-        FROM customers c WHERE c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN(?,?){s}) WHERE cuoi<?""", [*DUNG_HAN, *b, cong_ngay(nay, 1 - NGUOI)])
+    ds = db.execute(f"""SELECT {'substr(cuoi,1,10), COUNT(*)' if dem else 'id, cuoi'} FROM (SELECT c.id, COALESCE((SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he'), c.created) cuoi
+        FROM customers c WHERE c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN(?,?){s}) WHERE cuoi<?{' GROUP BY 1' if dem else ''}""", [*DUNG_HAN, *b, cong_ngay(nay, 1 - NGUOI)])
+    if dem:
+        return {_cach(r[0], nay): r[1] for r in ds}
     return [dict(id=r['id'], ngay=_cach(r['cuoi'], nay)) for r in ds]
 
 
@@ -209,8 +214,9 @@ def khach_hang(x):
         return ds, mua, dict(moi=len(ds), chot=sum(c['so_don'] > 0 for c in ds), mua_lai=lai, da_mua=so,
                              vong_doi=round(tien / so) if so else 0)
     ds, mua, nay = tong(False)
-    lau = _lau(x.db, k)
-    bac = Counter(_bac(d['ngay'], LAU) for d in lau)
+    lau, bac = _lau(x.db, k, True), Counter()
+    for n, so in lau.items():
+        bac[_bac(n, LAU)] += so
     nhom = {n: dict(khoa=n, ten=t, mo=m, so=0, tien=0) for n, (t, m) in ten_nhom().items()}
     lan = {n: dict(khoa=n, ten=t, so=0, tien=0) for n, t in ((1, 'Mua 1 lần'), (2, 'Mua 2 lần'), (3, 'Từ 3 lần'))}
     ng = _nguong()
@@ -219,7 +225,7 @@ def khach_hang(x):
             o['so'] += 1
             o['tien'] += d['tien']
     tt = dict(x.db.execute(f'SELECT c.status, COUNT(*) FROM customers c WHERE {KHACH}{s} GROUP BY 1', b).fetchall())
-    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'it_mau': IT_MAU, 'nay': {**nay, 'lau': len(lau)}, 'cu': tong(True)[2],
+    return {'tu': k.tu, 'den': k.den, 'truoc': k.truoc, 'it_mau': IT_MAU, 'nay': {**nay, 'lau': sum(lau.values())}, 'cu': tong(True)[2],
             'thoi_gian': _theo_thoi_gian(k, ds),
             'chia': {n: chia(ds, n, [t for _, t in TUOI] if n == 'tuoi' else None) for n in CHIA},
             'nhom': list(nhom.values()), 'so_lan': list(lan.values()), 'quay_lai': dict(moc=QUAY_LAI, hang=_quay_lai(mua, k.den)),

@@ -49,6 +49,10 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `POST /tt/api/nhan-su/luu`: một lần cho tài khoản và mọi dự án (`du_an: {ma: vai trò | '__xem' | ''}`, `giao_cho`). Kiểm hết rồi mới ghi. `POST /tt/api/nhan-su/gop` (Chủ): gộp hồ sơ trùng. `POST /tt/api/toi/anh`: tự đổi avatar.
 - Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.
 
+## Tăng tốc (màn Sức khỏe hệ thống)
+- `POST /tt/api/suc-khoe/tang-toc` (Chủ hệ thống) bắt đầu chạy nền, `GET` hỏi tiến độ → `{dang, xong, tong, noi, luc, khuyen: [câu], kq: [{ma, ten, ram, wal, man, truoc, sau} hoặc {ma, ten, loi}]}`. Đang chạy: 409; hai lượt cách nhau dưới 60 giây: 429. Mã ở `tang_toc.py`, phần dự án `loi/crm/tang_toc.py`.
+- `GET /tt/api/ns/...` danh sách nhân viên: mỗi người có thêm `du_an`: [tên dự án đang được mở].
+
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
   - `noi`: từng nơi, Trung tâm trước: `ma, ten, logo, muc` (tot, canh, nguy, tat), `chu` (vấn đề, ngắn), `phut, hong, ms, byte` (một phút qua), `nam` (lượt 5 phút), `nguoi`, `o` (3 ô 5 giây gần nhất, mỗi ô `[lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]`), `ghi, sao` (giờ epoch), `db, sao_byte`.

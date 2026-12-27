@@ -238,6 +238,15 @@ def du_an_cua(uid):
         WHERE v.tai_khoan_id=? AND v.mo=1 AND v.nguoi_id IS NOT NULL AND d.bat=1 ORDER BY d.thu_tu,d.id""", (uid,)))
 
 
+def ten_du_an():
+    """{tài khoản: [tên dự án đang được mở]}, để hiện cả danh sách người mà không hỏi từng người."""
+    kq = {}
+    for tk, ten in nen.db().execute("""SELECT v.tai_khoan_id,d.ten FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id
+            WHERE v.mo=1 AND v.nguoi_id IS NOT NULL AND d.bat=1 ORDER BY d.thu_tu,d.id"""):
+        kq.setdefault(tk, []).append(ten)
+    return kq
+
+
 # ---------- Đăng nhập ----------
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):

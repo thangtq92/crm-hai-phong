@@ -51,6 +51,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/mau/co , POST /api/mau/tao , POST /api/mau/xoa | | quản lý; {co:bool,so} |
 | GET /noi-bo/mau | | chỉ Trung tâm gọi; {khach, don, nv, phieu, that}: số dữ liệu mẫu và số khách thật |
 | POST /noi-bo/mau/xoa | {giu:[id nhân viên]} | chỉ Trung tâm gọi; xóa mọi dữ liệu mẫu, người trong `giu` chỉ gỡ dấu mẫu; trả số đã xóa |
+| POST, GET /noi-bo/tang-toc | {} | chỉ Trung tâm gọi; POST bắt đầu chạy nền (đang chạy thì thôi), GET hỏi tiến độ: {dang, xong, tong, kq: null hoặc {ram:[trước,sau] MB, wal:[trước,sau] byte, man, truoc, sau (ms)}} |
 | POST /noi-bo/sao-luu | {} | chỉ Trung tâm gọi; sao lưu dự án ngay |
 
 **/api/bao_cao** ra: `{tong:{data_moi, da_lien_he, chot, doanh_thu, da_nhan_tien, so_don, tb_don, hoan_huy, khach_da_mua, khach_mua_lai, viec_qua_han}, theo_sale:[{id,name,data_moi,chot,so_don,doanh_thu,viec_qua_han}], theo_nguon:[{name,data_moi,chot,doanh_thu}], ly_do:[{name,so}], theo_ngay:[{ngay,data_moi,doanh_thu}], pheu:[{name,so}]}`. Định nghĩa: data_moi = khách tạo trong kỳ; da_lien_he = trong số đó có activity 'lien_he'; chot = trong số đó có ≥1 đơn không hủy/hoàn; doanh_thu = tổng total đơn tạo trong kỳ trừ hủy/hoàn; da_nhan_tien = phần đã Giao thành công; khach_da_mua/khach_mua_lai = toàn thời gian, khách có ≥1 / ≥2 đơn Giao thành công; ly_do = lost_reason của khách tạo trong kỳ; pheu = Data mới→Đã liên hệ→Có nhu cầu (có hair hoặc wish)→Chốt đơn→Đã nhận hàng.

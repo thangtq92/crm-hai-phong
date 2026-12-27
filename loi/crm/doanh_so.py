@@ -32,8 +32,9 @@ CON_HIEU_LUC = "status NOT IN('Hủy đơn','Hoàn hàng')"
 DON = f"{TINH} AND o.{CON_HIEU_LUC}"    # đơn được tính doanh thu
 MUA = f"{DON} AND o.loai='Bán'"         # tính là một lần mua; đơn đổi hàng chỉ góp tiền thu thêm
 HONG = f"{TINH} AND o.status IN('Hủy đơn','Hoàn hàng')"  # đơn hủy, hoàn: số đơn đếm thêm o.loai='Bán'
-# Đơn đầu của khách, tính cả đơn cũ. Theo ngày lên đơn chứ không theo số thứ tự: đơn nạp từ nơi khác có thể vào CRM ngược thứ tự
-DON_DAU = f"(SELECT p.id FROM orders p WHERE p.customer_id=o.customer_id AND p.loai='Bán' AND p.{CON_HIEU_LUC} AND NOT {nhap('p.')} ORDER BY p.created, p.id LIMIT 1)"
+# Đơn đầu của khách, tính cả đơn cũ. Theo ngày lên đơn chứ không theo số thứ tự: đơn nạp từ nơi khác có thể vào CRM ngược thứ tự.
+# Lấy từ sổ khách (khach_so.LAN_MUA) nên khỏi dò lại đơn của từng khách
+DON_DAU = "(SELECT NULLIF(s.lan_don,0) FROM khach_so s WHERE s.id=o.customer_id)"
 MUA_LAI = f"(o.loai='Bán' AND o.id<>{DON_DAU})"
 LUC_XONG = "COALESCE(NULLIF(o.closed_at,''),o.delivered,'')"
 
@@ -41,6 +42,15 @@ LUC_XONG = "COALESCE(NULLIF(o.closed_at,''),o.delivered,'')"
 def han_truoc(tu, truoc_tu):
     """Kỳ trước chỉ tính hàng đã giao, tiền đã thu trước mốc này, tức cùng thời điểm như hôm nay của kỳ đang xem. Không cắt thì kỳ trước luôn cao hơn."""
     return cong_ngay(hom_nay(), 1 - (dt.date.fromisoformat(tu) - dt.date.fromisoformat(truoc_tu)).days)
+
+
+def sql_giao(han=''):
+    """da_giao, da_thu viết bằng SQL, để cộng ngay trong kho dữ liệu: (câu, tham số)."""
+    return ("(o.status='Giao thành công'" + (f' AND {LUC_XONG}<?)' if han else ')'), [han] if han else [])
+
+
+def sql_thu(han=''):
+    return ("(o.paid_at<>''" + (' AND o.paid_at<?)' if han else ')'), [han] if han else [])
 
 
 def da_giao(d, han=''):

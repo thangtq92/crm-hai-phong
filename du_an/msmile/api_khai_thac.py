@@ -330,7 +330,7 @@ def _ty_le(khach, mua_lai):
     return dict(khach=khach, mua_lai=mua_lai, pt=round(mua_lai * 100 / khach, 1) if khach else None, it_mau=khach < IT_MAU)
 
 
-@route('GET', '/api/khai_thac/lan_2', quyen='ms_khai_thac')
+@route('GET', '/api/khai_thac/lan_2', quyen='ms_khai_thac', nho_ca=True)
 def lan_2(x):
     """Xếp khách theo tháng của lần mua ĐẦU. Mua lại = có đơn Bán đã giao vào một ngày khác, trong CUA_SO ngày kể từ lần đầu
     (hai đơn cùng ngày là tách đơn). Tỷ lệ chung, theo mã, theo Page chỉ tính khách đã đủ CUA_SO ngày theo dõi."""

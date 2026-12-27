@@ -171,8 +171,7 @@ def meta(x):
             'hom_nay': core.hom_nay(), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
 
 
-def dong_goi(kq):
-    return json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode()
+dong_goi = core.dong_goi
 
 
 class H(BaseHTTPRequestHandler):

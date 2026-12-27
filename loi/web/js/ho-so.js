@@ -195,7 +195,7 @@
       <div class="hs-tiep-dau"><div><small class="mo">Nên làm tiếp</small><h3>${tieu}</h3></div>${sc ? html`<span class="hs-han mo">Lịch khác tạm dừng</span>` : t ? hanViec(t) : g && !dung ? html`<span class="hs-han mo">Chưa có lịch</span>` : ''}</div>
       ${g ? html`<p>${tieu === g.ten ? '' : html`<b>${g.ten}.</b> `}${g.lam}${g.moi.length ? html` Mời thêm: ${g.moi.map(([, ten, n], i) => html`${i ? ', ' : ''}<b title="${n} khách đã mua cả hai món">${ten}</b>`)}.` : ''}</p>${vi.length ? html`<ul class="hs-vi" aria-label="Vì sao">${vi.map(v => html`<li>${v}</li>`)}</ul>` : ''}` : ''}
       ${nut.length ? html`<div class="nhom-nut">${nut}</div>` : ''}
-      ${ghi ? html`<div class="hs-nhanh hs-pc"><div class="cac-chon" role="radiogroup" aria-label="Ghi nhanh kết quả liên hệ">${NHANH.map(([k]) => html`<label class="the-chon"><input type="radio" name="hs_kq" value="${k}">${k}</label>`)}<button type="button" class="nut phu" data-lam="ghi">Kết quả khác</button></div>
+      ${ghi ? html`<div class="hs-nhanh hs-pc"><div class="cac-chon" role="radiogroup" data-bo-chon aria-label="Ghi nhanh kết quả liên hệ">${NHANH.map(([k]) => html`<label class="the-chon"><input type="radio" name="hs_kq" value="${k}">${k}</label>`)}<button type="button" class="nut phu" data-lam="ghi">Kết quả khác</button></div>
         <div class="hs-nhanh-them" hidden><div class="hs-hen"><span>Hẹn lại</span>${HEN.map(([ten, n]) => html`<button type="button" class="nut be" data-hen="${congNgay(homNay(), n)}" aria-pressed="false">${ten}</button>`)}<input type="date" name="hs_ngay" min="${homNay()}" aria-label="Ngày hẹn"><input type="time" name="hs_gio" aria-label="Giờ hẹn"></div>
           <div class="hs-luu"><input name="hs_note" data-giu maxlength="2000" autocomplete="off" placeholder="Khách nói gì, cần nhớ gì" aria-label="Ghi chú cuộc gọi"><button type="button" class="nut chinh" data-lam="luu-nhanh">Lưu kết quả</button></div></div></div>` : ''}</section>`;
   }
@@ -412,7 +412,7 @@
     on(dlg, 'click', '[data-loc]', b => App.lam(b, async () => { if (await taiLS(S, b.dataset.loc)) veDongLS(S); }));
     /* Ghi nhanh: chọn kết quả thì hiện ô hẹn và ghi chú */
     const veHen = () => { const v = $('[name=hs_ngay]', dlg).value; $$('[data-hen]', dlg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hen === v))); };
-    on(dlg, 'change', '[name=hs_kq]', i => { $('.hs-nhanh-them', dlg).hidden = false; if (i.value !== 'Khách hẹn gọi lại') $('[name=hs_note]', dlg).focus({ preventScroll: true }); });
+    on(dlg, 'change', '[name=hs_kq]', i => { $('.hs-nhanh-them', dlg).hidden = !i.checked; if (i.checked && i.value !== 'Khách hẹn gọi lại') $('[name=hs_note]', dlg).focus({ preventScroll: true }); });
     on(dlg, 'click', '[data-hen]', b => { const n = $('[name=hs_ngay]', dlg); n.value = n.value === b.dataset.hen ? '' : b.dataset.hen; veHen(); });
     on(dlg, 'change', '[name=hs_ngay]', veHen);
     dlg.addEventListener('keydown', e => {
@@ -524,7 +524,7 @@
       tieuDe: `${chuSC().bao}: ${khach.name}`, nut: 'Gửi quản lý', rong: 'hs-form',
       than: html`<div class="luoi">
         <div class="nhac vang ca">${icon('canh')}<div><b>${chuSC().dan}</b>${buocNgung()}<small>Gửi xong, các lịch gọi tạm dừng tới khi quản lý xử lý.</small></div></div>
-        <div class="o ca" role="radiogroup" aria-label="Mức độ"><span>Mức độ<b class="bat"> *</b></span><div class="cac-chon">${['Nhẹ', 'Vừa', 'Nặng'].map(x => html`<label class="the-chon"><input type="radio" name="severity" value="${x}">${x}</label>`)}</div></div>
+        <div class="o ca" role="radiogroup" data-bo-chon aria-label="Mức độ"><span>Mức độ<b class="bat"> *</b></span><div class="cac-chon">${['Nhẹ', 'Vừa', 'Nặng'].map(x => html`<label class="the-chon"><input type="radio" name="severity" value="${x}">${x}</label>`)}</div></div>
         ${o('Sản phẩm', App.meta.san_pham.length ? chon('product', [...App.meta.san_pham.map(s => s.ten), 'Nhiều sản phẩm'], '', { rong: 'Chọn sản phẩm' }) : chu('product', ''), { bat: true })}
         ${o('Ngày xảy ra', oNgay('occurred', homNay(), { max: homNay() }), { bat: true })}
         ${o(chuSC().hoi, html`<textarea name="description" maxlength="2000" rows="3"></textarea>`, { ca: true, bat: true })}
