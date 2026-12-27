@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.56 (đang chạy)** | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
+| **3.57 (đang chạy)** | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
+| 3.56 | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
 | 3.55 | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
 | 3.54 | 27/12/2026 12:40 | Chat nội bộ cho mọi dự án; điểm danh ngẫu nhiên trong ca (đang tắt) và lịch sử lỗi theo ngày | g32dc3520 |
 | 3.53 | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
@@ -84,6 +85,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.57, 27/12/2026 17:10
+
+**Cập nhật**
+- Màn Bắt đầu ca làm việc hiện vào mọi ngày, kể cả Chủ nhật, ngày lễ và ngoài giờ ca, vì vẫn có người tăng ca. Khung 00:00 đến 05:00 và buổi đã được duyệt nghỉ hoặc làm ngoài thì không chặn.
+- Tài khoản mới tự có hồ sơ nhân sự và phải chấm công ngay từ lần đăng nhập đầu. Chủ hệ thống tự được trừ.
+- Việc giao trong chat hiện thêm ở màn Việc của tôi và thẻ người ở Văn phòng 5D.
+
+**Đã sửa lỗi**
+- Có tài khoản đang làm việc nhưng chưa có hồ sơ nên không bị hỏi chấm công.
+- Tiến trình soi mã chạy sót lại sau khi tắt Trung tâm làm máy nặng dần. Nay tắt cùng Trung tâm.
+
+**Lỗi phát hiện, chưa sửa**
+- Màn Đơn hàng, Dashboard và vài báo cáo chậm dần khi dữ liệu lớn, đo trên dữ liệu giả từ 100 nghìn đơn. Cỡ dữ liệu hiện nay chưa bị ảnh hưởng.
+
+**Nguy cơ còn lại**
+- Ngày nghỉ mở CRM chỉ để xem cũng phải bấm Bắt đầu. Tăng ca vẫn cần đơn Làm thêm giờ được duyệt mới tính công.
+- Hồ sơ tự tạo chưa có phòng ban, quản lý cần chọn phòng.
+- Bản quay lại: `/root/truoc-gc10f221c.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.56, 27/12/2026 13:44
 
