@@ -151,7 +151,7 @@ def ghi_them(d, id_, ai, o, k, u):
     d.executemany('INSERT INTO giao_viec_muc(viec_id,nd) VALUES(?,?)', [(id_, m) for m in k['muc']])
     bao = []
     for c in k['con']:
-        i = chen(d, 'giao_viec', c | {'giao': u['id'], 'cha_id': id_, 'han': o['han'], 'kq_id': o['kq_id'], 'phong_id': o.get('phong_id'), 'duyet': int(c['ai'] != ai), 'tt': LAM if c['ai'] == u['id'] else k['tt'] if c['ai'] == ai else CHO, 'tao': bay_gio()})
+        i = chen(d, 'giao_viec', {'ten': c['ten'], 'xong_khi': c['xong_khi'], 'ai': c['ai'], 'giao': u['id'], 'cha_id': id_, 'han': o['han'], 'kq_id': o['kq_id'], 'phong_id': o.get('phong_id'), 'duyet': int(c['ai'] != ai), 'tt': LAM if c['ai'] == u['id'] else k['tt'] if c['ai'] == ai else CHO, 'tao': bay_gio()})
         G._buoc(d, i, u['id'], 'giao')
         if c['ai'] not in (ai, u['id']):
             bao.append((c['ai'], i, c['ten']))
@@ -259,9 +259,8 @@ def _con_thay(uid, id_):
 
 def lich_su(d, id_):
     """Lời trao đổi và các lần đổi, mới nhất trước. Lấy riêng hai loại để lời trao đổi không bị lịch sử đẩy mất."""
-    loi_ = "viec IN('loi','hoi','dap')"
-    lay = lambda dk, n: rows(d.execute(f'SELECT id,ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? AND {dk} ORDER BY id DESC LIMIT {n}', (id_,)))  # noqa: E731
-    return sorted(lay(loi_, LOI) + lay('NOT ' + loi_, 50), key=lambda r: -r['id'])
+    lay = lambda la_loi, n: rows(d.execute("SELECT id,ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? AND (viec IN('loi','hoi','dap'))=? ORDER BY id DESC LIMIT ?", (id_, la_loi, n)))  # noqa: E731
+    return sorted(lay(1, LOI) + lay(0, 50), key=lambda r: -r['id'])
 
 
 def chi_tiet(x, v):

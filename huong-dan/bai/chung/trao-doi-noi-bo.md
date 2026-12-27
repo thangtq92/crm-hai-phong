@@ -15,7 +15,7 @@ Mở [[Chat nội bộ]] ở menu bên trái. Menu tự thu gọn còn biểu t�
 
 :::hinh nb-chat Một nhóm đang trao đổi
 tao | Nút dấu cộng | Tạo nhóm chat, hoặc nhắn riêng cho một người.
-tin | Rê chuột vào tin | Thanh nút hiện ra: thả icon, trả lời, chuyển tiếp.
+tin | Rê chuột vào tin | Thanh nút hiện ra: 👀 là đã xem, đã nhận; icon khác, trả lời, chuyển tiếp.
 cd | Số trả lời dưới tin | Bấm để mở cả chuyện đó ở bên phải.
 soan | Ô nhắn tin | Gõ @ rồi chọn tên để nhắc đúng người.
 xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin này.

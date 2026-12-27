@@ -84,3 +84,4 @@ html:has(.trang-chat-nb) { overflow: hidden; } .trang.trang-chat-nb { max-width:
 @media (max-width: 380px) { .cnb-soan-nut [data-viec-them] span { display: none; } }
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) { .cnb.mo-p .cnb-giua, .cnb.mo-cd .cnb-ben { animation: cnb-vao .18s ease-out; } @keyframes cnb-vao { from { transform: translateX(28px); opacity: .4; } } }
 @media (prefers-reduced-motion: reduce) { .cnb-tin.sang { animation: none; background: #fdf4d3; } }
+.cnb-phieu { margin: 2px 0 6px 28px; }

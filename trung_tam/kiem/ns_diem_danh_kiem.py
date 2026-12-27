@@ -233,7 +233,7 @@ def qua_mang(m):
 
     def dat(ten, tt, goi='', het='', hen=HOM + 'T16:07:00', ngay=HOM):
         lenh('DELETE FROM diem_danh WHERE nv_id=? AND ngay=?', m.nv[ten], ngay)
-        lenh('INSERT INTO diem_danh(nv_id,ngay,hen,goi,het,tt) VALUES(?,?,?,?,?,?)', m.nv[ten], ngay, hen, goi and f'{ngay}T{goi}:00', het and f'{ngay}T{het}:00', tt)
+        lenh('INSERT OR REPLACE INTO diem_danh(nv_id,ngay,hen,goi,het,tt) VALUES(?,?,?,?,?,?)', m.nv[ten], ngay, hen, goi and f'{ngay}T{goi}:00', het and f'{ngay}T{het}:00', tt)
         lenh('INSERT OR REPLACE INTO dd_nhip VALUES(1,?)', f'{ngay}T{goi or "08:30"}:00')
         return lenh('SELECT id FROM diem_danh WHERE nv_id=? AND ngay=?', m.nv[ten], ngay)[0][0]
 
