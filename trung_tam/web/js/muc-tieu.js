@@ -20,7 +20,7 @@ const MT = {
       ${MT.thanh(k.p, k.muc, D.nhip)}<span class="mt-nay"><b class="so">${k.an ? (k.p == null ? '–' : k.p + '%') : k.nay == null ? '' : MT.so(k.nay, k.dv)}</b>${MT.nhan(k.muc)}</span></button>
     <div class="mt-duoi">${MT.mat(k.ai)}<span>${k.ai?.ten || 'Chưa có ai đứng tên'}</span><small class="${k.viec.tre ? 'mt-tre' : 'mo'}">${k.viec.mo ? `${k.viec.mo} việc chưa xong${k.viec.tre ? `, ${k.viec.tre} trễ` : ''}` : k.viec.xong ? `${k.viec.xong} việc đã xong` : 'Chưa có việc nào'}</small>
       ${k.nhap && D.nhip > 0 ? html`<button type="button" class="nut be" data-nhap="${k.id}">${icon('sua')}Nhập số</button>` : ''}${MT.quanLy() ? html`<button type="button" class="nut be" data-giao-kq="${k.id}">${icon('them')}Giao việc</button>` : ''}</div>
-    ${k.loi && k.muc !== 'sau' ? html`<p class="nho-chu mt-loi">${icon('canh')}${k.loi}</p>` : ''}<div data-viec-kq hidden></div></li>`;
+    ${k.loi && k.muc !== 'sau' ? html`<p class="nho-chu mt-loi">${icon('canh')}${k.loi}</p>` : ''}<div class="mt-viec-kq" data-viec-kq hidden></div></li>`;
   const motMt = (m, D) => html`<section class="khoi mt-khoi"><header><div class="mt-vong ${m.muc}" style="--p:${m.p ?? 0}"><b class="so">${m.p == null ? '–' : m.p + '%'}</b></div><div><h2>${m.ten}</h2><p>${m.ai?.ten || ''} chịu trách nhiệm ${MT.nhan(m.muc)}${m.thieu && m.p != null ? html`<small class="mo">${m.thieu} kết quả chưa có số, chưa tính vào</small>` : ''}</p></div>
       ${D.sua ? html`<button type="button" class="nut-icon" data-sua-mt="${m.id}" aria-label="Sửa mục tiêu ${m.ten}">${icon('ba_cham')}</button>` : ''}</header><ul>${m.kq.map(k => motKq(k, D))}</ul></section>`;
 

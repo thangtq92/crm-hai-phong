@@ -47,8 +47,8 @@
         ${v || !nhieu ? '' : o('Giao cho', chon('ai', D.nguoi.map(n => [n.id, n.id === minh ? `${n.ten} (tôi)` : n.ten + (n.chuc ? `, ${n.chuc}` : '')]), D.nguoi.some(n => n.id === ai) ? ai : '', { rong: 'Chọn người' }), { bat: true })}${o('Hạn', oNgay('han', han0, { min: v && v.han < D.nay ? v.han : D.nay }), { bat: true, ca: !!v || !nhieu })}
         ${o('Thế nào là xong', html`<textarea name="xong_khi" maxlength="200" rows="2" placeholder="Điều nhìn vào là biết xong hay chưa">${v?.xong_khi || ''}</textarea>`, { ca: true, bat: true })}
         ${D.kq.length || v?.kq_id ? o('Phục vụ kết quả nào', chonKq, { ca: true }) : ''}
-        <label class="cong-tac ca"><input type="checkbox" name="uu" ${v?.uu ? 'checked' : ''}><span>Ưu tiên của tuần<small class="mo" data-uu></small></span></label>
-        <label class="cong-tac ca"><input type="checkbox" name="duyet" ${v ? v.duyet ? 'checked' : '' : 'checked'}><span data-duyet>Xong thì chờ duyệt<small class="mo"></small></span></label></div>`,
+        <label class="cong-tac ca mt-ct"><input type="checkbox" name="uu" ${v?.uu ? 'checked' : ''}><span>Ưu tiên của tuần<small class="mo" data-uu></small></span></label>
+        <label class="cong-tac ca mt-ct"><input type="checkbox" name="duyet" ${v ? v.duyet ? 'checked' : '' : 'checked'}><span data-duyet>Xong thì chờ duyệt<small class="mo"></small></span></label></div>`,
       luu: async f => {
         const lam_ = v ? v.ai.id : nhieu ? +f.ai : minh; if (!lam_) throw new Error('Chọn người làm');
         await api.post(U, { ...(v ? { id: v.id } : { ai: lam_ }), ten: f.ten, xong_khi: f.xong_khi, han: f.han, uu: f.uu, duyet: f.duyet, kq_id: f.kq_id ? +f.kq_id : null });

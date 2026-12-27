@@ -10,7 +10,7 @@ DONG = 200  # người một nhóm
 def ds(x):
     """Mọi thứ cần để mở màn chat: phòng của tôi, danh bạ, nhóm người chọn nhanh, số chưa đọc. stt lấy TRƯỚC để không sót tin tới giữa chừng."""
     from . import trao_doi_ht
-    from .thong_bao import _noi_nhan
+    from .gui_tin import _noi_nhan
     stt = x.db.execute('SELECT n FROM tc_dem').fetchone()[0]
     n = _noi_nhan()
     phong = {}

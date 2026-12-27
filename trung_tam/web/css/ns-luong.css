@@ -1,7 +1,7 @@
 /* Nhân sự, mảng 5: bảng lương. Dùng lại .nb-ten, .nb-ds, .nb-h3 của bảng công */
 .nl-kn { flex: 1 0 100%; margin: 0; }
 .nl-keo { width: min(600px, 100vw); } .nl-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .nl-dau h2 { margin: 0; }
-.dau > select, .nl-tren select { width: auto; } .nl-them { display: none; }
+.trang-bang-luong .dau > select, .nl-tren select { width: auto; } .nl-them { display: none; }
 .nl-tren { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; } .nl-tren > * { margin: 0 !important; }
 .nl-tien { position: relative; display: block; } .o > .nl-tien { margin: 0; font-size: inherit; font-weight: 400; } .nl-tien input { padding-right: 30px; } .nl-tien i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--chu-mo); }
 
@@ -24,7 +24,7 @@
 
 .nl-cach { margin: 0; padding-left: 22px; } .nl-cach > li { margin-bottom: 12px; } .nl-cach p { margin: 2px 0 0; color: var(--chu-mo); } .nl-cach ul { margin: 4px 0; padding-left: 18px; }
 
-.nl-vai { width: min(980px, calc(100vw - 32px)); } .nl-cuon { overflow-x: auto; } .nl-vai table { width: 100%; border-collapse: collapse; font-size: 14px; } .nl-vai :is(th, td) { padding: 9px 10px; border-top: 1px solid var(--vien); text-align: left; vertical-align: top; } .nl-vai thead th { border-top: 0; font-size: 13px; white-space: nowrap; } .nl-vai tbody th { min-width: 132px; font-weight: 600; } .nl-vai td.mo { color: #97a3b6; }
+.nl-vai { width: min(980px, calc(100vw - 32px)); } .nl-vai .nl-cuon { overflow-x: auto; } .nl-vai table { width: 100%; border-collapse: collapse; font-size: 14px; } .nl-vai :is(th, td) { padding: 9px 10px; border-top: 1px solid var(--vien); text-align: left; vertical-align: top; } .nl-vai thead th { border-top: 0; font-size: 13px; white-space: nowrap; } .nl-vai tbody th { min-width: 132px; font-weight: 600; } .nl-vai td.mo { color: #97a3b6; }
 
 @media (max-width: 860px) {
   .nl-bang :is(th, td) { white-space: normal; } .nl-bang.the td:has(> .nl-khong) { display: none; } .nl-bang.the td.dau-the { padding-right: 132px !important; } .nl-bang.the .goc-the { text-align: right; } .nl-bang.the td[data-nhan]::before { display: inline; margin-right: 6px; font-size: 13px; }

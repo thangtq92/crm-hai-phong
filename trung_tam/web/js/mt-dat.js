@@ -21,7 +21,7 @@
     const d = App.modal({
       tieuDe: m ? 'Sửa mục tiêu' : `Mục tiêu ${MT.chuQuy(D.quy).toLowerCase()}`, rong: 'rong', nut: m ? 'Lưu' : 'Đặt mục tiêu',
       than: html`<div class="luoi">${o('Mục tiêu', html`<input name="ten" maxlength="120" value="${m?.ten || ''}" autocomplete="off" placeholder="Ví dụ: Bán được nhiều hơn cho khách đã mua">`, { bat: true, goi: 'Nói điều muốn đạt, chưa cần con số' })}${o('Người chịu trách nhiệm', chonNg('ai', m?.ai?.id), { bat: true })}</div>
-        <div data-cac-o>${m ? m.kq.map(motO) : [motO(), motO()]}</div><button type="button" class="nut" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương.</p>`,
+        <div data-cac-o>${m ? m.kq.map(motO) : [motO(), motO()]}</div><button type="button" class="nut mt-them-o" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương.</p>`,
       luu: async f => {
         const kq = $$('.mt-o', d).map((h, i) => { const l = t => $(`[name^=${t}]`, h).value.trim(), an = h.dataset.cu && !l('dau') && !l('dich'), nguon = l('nguon');
           const v = { ...(h.dataset.o ? { id: +h.dataset.o } : {}), ten: l('ten'), nguon, ma: nguon && l('ma') !== '*' ? l('ma') : '', dv: l('dv'), ai: +l('ai'), dau: an ? null : docSo(l('dau')), dich: an ? null : docSo(l('dich')) };

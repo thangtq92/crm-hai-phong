@@ -42,7 +42,7 @@
 .sk-xuat { display: grid; gap: 10px; margin-top: 12px; }
 .sk-ng > * { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; align-items: center; gap: 10px; padding: 7px 0; } .sk-ng > div { border-top: 1px solid var(--vien); } .sk-ng small { display: block; } .sk-ng-dau { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); }
 @media (max-width: 860px) { .sk-nut .tab { flex: 1; min-width: 0; } .sk-nut .tab button { flex: 1; padding-inline: 6px; white-space: nowrap; } .sk-nut [data-moi] { display: none; } .sk-the { display: flex; width: auto; } .sk-the button { flex: 1; } }
-@media print { .sk-cache, .sk-du, .sk-mat, .khoi:has([data-bang]) { display: none; } }
+@media print { .sk-cache, .sk-du, .sk-mat, .trang-suc-khoe .khoi:has([data-bang]) { display: none; } }
 
 /* Lịch sử Golive (js/golive.js) */
 .gl-tren .tm-luoi { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .gl-tren .tm-tien { min-height: 220px; } .gl-tren .gl-xem { margin-left: auto; } .gl-co { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; } .gl-co li { display: flex; gap: 8px; } .gl-co .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #1c9a6c; } .gl-co .xanh .icon { color: #2f6fc4; } .gl-co span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
