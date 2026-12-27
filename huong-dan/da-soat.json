@@ -16,7 +16,7 @@
   "trung_tam/web/js/sao-luu.js": "19d818f7f22a",
   "trung_tam/cai_dat_ht.py": "5651f5093a08",
   "trung_tam/thong_bao.py": "9928d6223c5c",
-  "loi/web/js/chuong.js": "d476c00f8729"
+  "loi/web/js/chuong.js": "401822914585"
  },
  "cham-cong": {
   "trung_tam/ns_cham_cong.py": "ebcf4ebf8381",
@@ -267,9 +267,10 @@
  },
  "thong-bao": {
   "trung_tam/web/js/thong-bao.js": "2e812e6afdb2",
-  "trung_tam/web/js/gui-tin.js": "379a9cd2a563",
+  "trung_tam/web/js/gui-tin.js": "ced157e16cf1",
   "trung_tam/web/js/theo-doi-tin.js": "243bd6145451",
-  "loi/web/js/chuong.js": "d476c00f8729",
+  "loi/web/js/chuong.js": "401822914585",
+  "loi/web/js/chuong-viec.js": "3cb4a344e632",
   "trung_tam/thong_bao.py": "9928d6223c5c",
   "trung_tam/gui_tin.py": "183b040c2e2a",
   "trung_tam/tra_loi_tin.py": "f5b7fd265205",

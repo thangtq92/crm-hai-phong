@@ -20,7 +20,7 @@ them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý 
 
 ## Từ lúc nhận tới lúc xong
 
-1. Có việc mới thì chuông báo. Đọc phần Xong khi, chưa rõ thì hỏi lại ngay rồi hãy bấm [[Nhận việc]].
+1. Có việc mới thì chuông báo. Bấm [[Xem việc]], đọc phần Xong khi, chưa rõ thì hỏi lại ngay rồi hãy bấm [[Nhận việc]].
 2. Làm xong, bấm [[Gửi duyệt]]. Việc không cần duyệt thì nút là [[Đã xong]].
 3. Bị trả lại thì lý do hiện ngay trên việc. Sửa rồi gửi lại.
 
