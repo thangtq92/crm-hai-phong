@@ -38,7 +38,7 @@
 .hs .than { position: relative; padding-bottom: 28px; }
 .hs-dd { display: none; }
 .hs .hs-tab { position: sticky; top: -18px; z-index: 2; margin: 8px 0 14px; background: var(--mat); }
-.hs-noi { min-height: 300px; } .hs header [data-lam=menu] .icon { stroke-width: 2.8; }
+.hs-noi { min-height: 300px; } .hs header [data-lam=menu] .icon { stroke-width: 2.8; } .hs header > .nut-hd { width: 40px; height: 40px; margin: 0 0 0 auto; }
 .hs-tren { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 .hs-tong { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; } .hs-tong > section { min-width: 0; } .hs-tong h3 { min-height: 32px; line-height: 32px; } .hs-tieu { display: flex; align-items: center; justify-content: space-between; }
 .hs-nhu { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; } .hs-nhu span { padding: 3px 10px; border-radius: 6px; background: var(--dong-nhat); color: var(--dong); font-size: 14px; font-weight: 600; }
@@ -70,7 +70,7 @@
 @media (min-width: 861px) { .hs-sua .hs-nhom[data-phan] { min-height: 330px; } }
 
 @media (max-width: 860px) {
-  .hs > form > header { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(6px + var(--mep-phai)) 10px calc(16px + var(--mep-trai)); } .hs-ai { gap: 12px; align-items: flex-start; } .hs-ten h2 { font-size: 18px; } .hs-ai .dd.lon { width: 52px; height: 52px; } .hs-dong { flex-direction: column; align-items: flex-start; gap: 0; } .hs-sdt a { padding: 9px 0; } .hs-nhan { flex-wrap: wrap; gap: 4px 10px; } .hs-nv { white-space: normal; } .hs-sdt .nut-icon { width: 44px; height: 44px; margin-block: -4px; } .hs header > .nut-icon { width: 44px; height: 44px; }
+  .hs > form > header { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(6px + var(--mep-phai)) 10px calc(16px + var(--mep-trai)); } .hs-ai { gap: 12px; align-items: flex-start; } .hs-ten h2 { font-size: 18px; } .hs-ai .dd.lon { width: 52px; height: 52px; } .hs-dong { flex-direction: column; align-items: flex-start; gap: 0; } .hs-sdt a { padding: 9px 0; } .hs-nhan { flex-wrap: wrap; gap: 4px 10px; } .hs-nv { white-space: normal; } .hs-sdt .nut-icon { width: 44px; height: 44px; margin-block: -4px; } .hs header > .nut-icon, .hs header > .nut-hd { width: 44px; height: 44px; }
   /* Nhãn trạng thái nhỏ nhưng vùng chạm đủ 44px */
   .hs-tt { position: relative; } .hs-tt::after { content: ""; position: absolute; inset: -9px -4px; }
   .hs .nut.be, .hs .tab button, .hs-form .tab button { min-height: 44px; } .hs-noi .phan-trang select { min-height: 40px; font-size: 16px; } .hs-chitiet summary { padding: 10px 0; }

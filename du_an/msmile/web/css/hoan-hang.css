@@ -28,6 +28,8 @@
 .hh-bang tr > :first-child { position: sticky; left: 0; padding-left: 0; background: var(--mat); } .hh-bang th:first-child { z-index: 2; }
 .hh-luoi + .hh-luoi { margin-top: 14px; } .hh-vi-sao { align-items: stretch; }
 
+/* Màn hẹp: ba nút kết quả chia đều, chữ xuống dòng, không đẩy bảng tràn */
+@media (min-width: 861px) and (max-width: 1360px) { .hh-cuu :is(th, td) { padding-inline: 8px; } .hh-cuu .hh-hang { min-width: 130px; } .hh-kq { width: 246px; } .hh-kq .tab { display: grid; grid-template-columns: repeat(3, 1fr); } .hh-kq .tab button { padding: 4px 5px; white-space: normal; line-height: 1.25; } }
 @media (max-width: 1100px) { .hh-luoi { grid-template-columns: minmax(0, 1fr); } .hh-so { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 860px) {
   .trang-hoan-hang .dau .tab { order: 1; flex: 1 0 100%; } .trang-hoan-hang .dau .tab button { flex: 1; } .hh-theo { display: none; } .hh-dai { grid-template-columns: 1fr 1fr; } .hh-cach summary { min-height: 44px; align-content: center; }

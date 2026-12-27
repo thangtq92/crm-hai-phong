@@ -17,9 +17,6 @@
 }
 
 /* Dòng gợi ý trong hồ sơ khách */
-.hs-goi-y { margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--vien-dam); border-radius: var(--bo-to); } .hs-goi-y.gap { border-color: var(--do); }
-.hs-goi-y > div { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; } .hs-goi-y > div b { font-size: 16px; } .hs-goi-y > div span { color: var(--chu-mo); font-size: 14px; } .hs-goi-y.gap > div b { color: var(--do); }
-.hs-goi-y p { margin: 4px 0 0; }
 
 /* Icon của nhóm nằm cùng hàng với số, nhìn icon là biết nhóm nào */
 .kv-nhom button { grid-template-columns: minmax(0, 1fr) auto; } .kv-nhom button .o-icon { grid-column: 2; grid-row: 1; width: 28px; height: 28px; border-radius: 8px; } .kv-nhom button b { grid-column: 1; grid-row: 1; } .kv-nhom button > span { grid-column: 1 / -1; }

@@ -167,7 +167,7 @@
     ];
     const nhanhDau = () => dangCo().find(m => GAP.includes(m)) || dangCo()[0] || (sua ? '' : dsNhanh[0]?.[0] || '');
     const khoaPhien = App.me.id + ':' + (c.id || 0) + ':' + (viec?.id || 0);
-    if (phien.khoa !== khoaPhien) phien = { khoa: khoaPhien, tab: coMoc ? 'moc' : 'mo-dau', cau: 0, re: '', nhanh: nhanhDau(), tick: new Set(), qua: new Set() };
+    if (phien.khoa !== khoaPhien) phien = { khoa: khoaPhien, tab: coMoc && d?.goi_y?.nhom !== 'su_co' ? 'moc' : 'mo-dau', cau: 0, re: '', nhanh: nhanhDau(), tick: new Set(), qua: new Set() };
     const p = phien;
     if (!p.nhanh) p.nhanh = nhanhDau();
     if (!BUOC.some(b => b[0] === p.tab)) Object.assign(p, { tab: BUOC[0][0], cau: 0, re: '' });
@@ -270,7 +270,7 @@
         ${ghi ? html`<button type="button" class="nut tro-ly-nut-hang" data-mo-hang aria-label="Danh sách chờ gọi">${icon('viec')}<span>Chờ gọi</span><b class="so" data-so-hang></b></button>` : ''}
         ${khoa ? '' : html`<button type="button" class="nut-icon" data-them aria-label="Thao tác khác">${icon('ba_cham')}</button>`}</div></header>`;
     const gy = d?.goi_y?.nhom === 'dang' ? null : d?.goi_y, buocGy = gy && (BUOC_GOI_Y[gy.nhom] ? BUOC.find(b => b[0] === BUOC_GOI_Y[gy.nhom]) || BUOC[0] : null);
-    const veGy = () => gy ? html`<button type="button" class="tro-ly-gy ${gy.gap ? 'gap' : ''}" ${buocGy ? html`data-gy="${buocGy[0]}"` : html`data-ho-so`}><span><b>${gy.ten}.</b> ${gy.lam}${gy.moi.length ? ` Mời thêm: ${gy.moi.map(x => x[1]).join(', ')}.` : ''}</span><em>${buocGy ? buocGy[2] || buocGy[1] : 'Xem đơn'}${icon('phai')}</em></button>` : '';
+    const veGy = () => gy ? html`<button type="button" class="tro-ly-gy ${gy.gap ? 'gap' : ''}" ${buocGy ? html`data-gy="${buocGy[0]}"` : html`data-ho-so`}><span><b>${gy.ten}.</b> ${gy.lam}${gy.moi.length ? ` Mời thêm: ${gy.moi.map(x => x[1]).join(', ')}.` : ''}</span><em>${buocGy ? buocGy[2] || buocGy[1] : gy.nhom === 'su_co' ? 'Xem sự cố' : 'Xem đơn'}${icon('phai')}</em></button>` : '';
     const dauDoc = () => html`<div class="dau"><div><h1>Kịch bản cuộc gọi</h1></div>${ghi ? html`<button type="button" class="nut" data-khac>${icon('trai')}Danh sách chờ gọi</button>` : ''}</div>`;
 
     ve(el, html`<div class="tro-ly-man ${coKhach ? '' : 'doc'}">${coKhach ? dauKhach() : dauDoc()}
@@ -410,7 +410,7 @@
     function moTuChoi(san = '') {
       const ds = [...kham().map(x => ({ ...x, nhom: '' })), ...boc(kb.tu_choi).map(t => ({ ten: t.khach_noi, truoc: t.muc_tieu, loi: t.loi, sau: t.tiep ? 'Tiếp theo: ' + t.tiep : '', tim: khongDau(' ' + t.khach_noi + ' ' + t.muc_tieu + ' ' + t.tim), ghi: true })),
         ...buoc('5').map(x => ({ ...x, chung: true }))].map(x => ({ tim: khongDau(' ' + x.ten), ...x }));
-      const dl = App.modal({ tieuDe: 'Khách từ chối', keo: true, rong: 'tro-ly-tc', than: html`<div class="tro-ly-tc-trai"><input type="search" data-loc placeholder="Khách nói gì? Gõ: đắt, để nghĩ…" aria-label="Lọc câu từ chối" autocomplete="off">
+      const dl = App.modal({ tieuDe: 'Khách từ chối', huongDan: 'tro-ly.tu-choi', keo: true, rong: 'tro-ly-tc', than: html`<div class="tro-ly-tc-trai"><input type="search" data-loc placeholder="Khách nói gì? Gõ: đắt, để nghĩ…" aria-label="Lọc câu từ chối" autocomplete="off">
           <div class="tro-ly-ds-tc">${ds.map((x, i) => html`${x.chung && !ds[i - 1]?.chung ? html`<h3 class="tro-ly-phu">Câu dùng chung</h3>` : ''}<button type="button" data-i="${i}">${x.ten}${icon('phai')}</button>`)}</div><p class="mo" data-khong hidden>Không có câu nào khớp. Thử từ ngắn hơn, ví dụ “giá”.</p></div>
         <div class="tro-ly-tc-phai" data-dap></div>`,
         mo: x => { if (!matchMedia('(hover: hover)').matches) $('[data-i]', x)?.focus({ preventScroll: true }); } });

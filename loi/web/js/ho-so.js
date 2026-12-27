@@ -190,9 +190,9 @@
       ghi && html`<button type="button" class="nut hs-dd" data-lam="ghi">${icon('viec')}Ghi kết quả</button>`,
       ghi && App.duocVao('tro-ly') && html`<button type="button" class="nut hs-dd" data-lam="goi">${icon('chat')}Kịch bản gọi</button>`,
     ].filter(Boolean);
-    const tieu = t ? t.title : sc ? 'Theo dõi sự cố' : dung ? 'Đã dừng chăm' : g ? g.ten : 'Chưa có lịch', vi = g ? [...g.vi, ...g.quen] : [];
-    return html`<section class="hs-tiep ${g?.gap ? 'gap' : ''}" aria-label="Nên làm tiếp">
-      <div class="hs-tiep-dau"><div><small class="mo">Nên làm tiếp</small><h3>${tieu}</h3></div>${t ? hanViec(t) : sc ? html`<span class="hs-han mo">Lịch khác tạm dừng</span>` : g && !dung ? html`<span class="hs-han mo">Chưa có lịch</span>` : ''}</div>
+    const tieu = sc ? 'Xử lý sự cố trước' : t ? t.title : dung ? 'Đã dừng chăm' : g ? g.ten : 'Chưa có lịch', vi = g ? [...g.vi, ...g.quen] : [];
+    return html`<section class="hs-tiep ${g?.gap && !sc ? 'gap' : ''}" aria-label="Nên làm tiếp">
+      <div class="hs-tiep-dau"><div><small class="mo">Nên làm tiếp</small><h3>${tieu}</h3></div>${sc ? html`<span class="hs-han mo">Lịch khác tạm dừng</span>` : t ? hanViec(t) : g && !dung ? html`<span class="hs-han mo">Chưa có lịch</span>` : ''}</div>
       ${g ? html`<p>${tieu === g.ten ? '' : html`<b>${g.ten}.</b> `}${g.lam}${g.moi.length ? html` Mời thêm: ${g.moi.map(([, ten, n], i) => html`${i ? ', ' : ''}<b title="${n} khách đã mua cả hai món">${ten}</b>`)}.` : ''}</p>${vi.length ? html`<ul class="hs-vi" aria-label="Vì sao">${vi.map(v => html`<li>${v}</li>`)}</ul>` : ''}` : ''}
       ${nut.length ? html`<div class="nhom-nut">${nut}</div>` : ''}
       ${ghi ? html`<div class="hs-nhanh hs-pc"><div class="cac-chon" role="radiogroup" aria-label="Ghi nhanh kết quả liên hệ">${NHANH.map(([k]) => html`<label class="the-chon"><input type="radio" name="hs_kq" value="${k}">${k}</label>`)}<button type="button" class="nut phu" data-lam="ghi">Kết quả khác</button></div>

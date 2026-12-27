@@ -26,7 +26,8 @@ JS = ('bao-loi.js', 'core.js', 'chuyen-dong.js', 'bieu-do.js', 'phong-to.js', 'h
 SAU = {'nhan-su': ('nhan-su', 'ns-ho-so', 'ns-luong', 'ns-bang-cong'), 'cong': ('ns-cham-cong', 'ns-don-tu'), 'du-an': ('du-an',),
        'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe', 'sao-luu', 'cai-dat-ht'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'van-phong': ('van-phong',), 'tong-quan': ('tong-quan',)}
 # Mở xong vài giây thì tải ngầm sẵn gói của các màn người này được vào. Mạng yếu thì thôi (App.taiTruoc tự xét)
-_TAI_NGAM = """addEventListener('load', () => setTimeout(() => {
+_TAI_NGAM = """if (QT && !location.hash) taiJs(App.pages['tong-quan']._sau).catch(() => { }); // màn đầu của khu quản trị, tải cùng lúc với lần hỏi đầu tiên
+addEventListener('load', () => setTimeout(() => {
   if (!App.me || !App.pages.chon) return;
   const can = new Set(manKhu().map(i => App.pages[i]._sau)); for (const u of _goiSau) if (!can.has(u)) _goiSau.delete(u);
   App.taiTruoc?.();

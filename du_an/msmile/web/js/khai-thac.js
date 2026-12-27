@@ -14,22 +14,29 @@
   const cachDay = ngay => { const n = soNgay(ngay.slice(0, 10), homNay()); return n <= 0 ? 'hôm nay' : `${fmt.so(n)} ngày trước`; };
   const nhanMau = m => html`<span class="kt-mau" title="${m.ly_do || ''}">${anhSP(m.ma, 'be')}<span><b>${m.ma}</b> ${m.mau_sac}</span></span>`;
 
-  /* ---- Bảng khách dùng chung cho cả ba thẻ ---- */
+  /* ---- Bảng khách dùng chung cho cả ba thẻ ----
+     Nhãn nhịp mua chỉ ghi số ngày, màu đã nói nhóm; câu đủ nằm ở title. chung = lý do mọi khách ở trang đều có, ghi một lần phía trên bảng */
+  const conLy = (c, chung) => mang(c.ly_do).slice(c.nhom_mua ? 1 : 0).filter(l => !chung.includes(l));
+  const khongLy = (c, chung) => !c.nhom_mua && !c.hang && !mang(c.canh_bao).length && !conLy(c, chung).length;
+  const gonVi = l => l.replace(/^Khách (.)/, (_, k) => k.toUpperCase());
   const COT = {
     diem: ['Điểm', c => html`<td class="phai-chu so kt-o-diem ${c.diem ? '' : 'bo-dd'}" data-nhan="Điểm"><b class="kt-diem ${c.diem >= 80 ? 'cao' : c.diem >= 50 ? 'vua' : ''}">${c.diem}</b></td>`, 'Từ 0 đến 100: đúng nhịp mua lại, hạng khách, tiền đã mua; trừ điểm khách hay hoàn', 'phai-chu'],
-    ly_do: ['Vì sao nên gọi', c => html`<td class="kt-ly ca-dong" data-nhan="Vì sao nên gọi"><span class="kt-cac-nhan">${c.nhom_mua ? html`<span class="kt-nhan kt-n-${c.nhom_mua}">${icon(BIEU[c.nhom_mua])}${mang(c.ly_do)[0]}</span>` : ''}${MS.nhanHang(c.hang)}</span>${mang(c.ly_do).slice(c.nhom_mua ? 1 : 0).map(l => html`<span>${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
-    moi: ['Mẫu nên mời', c => html`<td class="kt-moi ca-dong ${c.mau_nen_moi?.length ? '' : 'bo-dd'}" data-nhan="Mẫu nên mời">${c.mau_nen_moi?.length ? html`${c.mau_nen_moi.map(nhanMau)}<small>${[...new Set(c.mau_nen_moi.map(m => m.ly_do).filter(Boolean))].join('. ')}</small>` : html`<span class="mo">Chưa có mẫu phù hợp</span>`}</td>`],
+    ly_do: ['Vì sao nên gọi', (c, chung) => html`<td class="kt-ly ca-dong ${khongLy(c, chung) ? 'bo-dd' : ''}" data-nhan="Vì sao nên gọi"><span class="kt-cac-nhan">${c.nhom_mua ? html`<span class="kt-nhan kt-n-${c.nhom_mua}" title="${mang(c.ly_do)[0]}">${icon(BIEU[c.nhom_mua])}${mang(c.ly_do)[0].split(', ')[0]}</span>` : ''}${MS.nhanHang(c.hang)}</span>${conLy(c, chung).map(l => html`<span>${l}</span>`)}${mang(c.canh_bao).map(l => html`<span class="kt-canh">${icon('canh')}${l}</span>`)}</td>`],
+    moi: ['Mẫu nên mời', c => html`<td class="kt-moi ca-dong ${c.mau_nen_moi?.length ? '' : 'bo-dd'}" data-nhan="Mẫu nên mời">${c.mau_nen_moi?.length ? html`${c.mau_nen_moi.map(nhanMau)}<small>${[...new Set(c.mau_nen_moi.map(m => m.ly_do).filter(Boolean))].map(gonVi).join('. ')}</small>` : html`<span class="mo" title="Chưa có mẫu phù hợp">–</span>`}</td>`],
     mua: ['Đã mua', c => html`<td class="kt-mua ${c.so_don_mua ? '' : 'bo-dd'}" data-nhan="Đã mua">${c.so_don_mua ? html`<span class="so">${fmt.so(c.so_don_mua)} đơn, ${tr(c.tien_mua)}</span> ${MS.nhanHang(c.hang)}` : html`<span class="mo">Chưa mua</span>`}${c.mua_cuoi ? html`<small>${fmt.ngay(c.mua_cuoi)}, ${cachDay(c.mua_cuoi)}</small>` : ''}</td>`],
     mac: ['Size, màu', c => html`<td class="kt-mac ${c.size || c.mau_thich ? '' : 'bo-dd'}" data-nhan="Size, màu">${c.size || '–'}<small>${c.mau_thich || ''}</small></td>`],
     nv: ['Phụ trách', c => html`<td class="kt-mua kt-nv ${c.owner_name ? '' : 'bo-dd'}" data-nhan="Phụ trách">${c.owner_name ? MS.oNguoi(ddNV(c.owner_id), c.owner_name) : html`<span class="mo">Chưa giao</span>`}</td>`],
   };
   const bangKhach = (ds, chon, cot, pt1) => {
-    cot = cot.filter(k => k !== 'nv' || App.co('xem_het')).map(k => COT[k]);
+    const moi_ = f => ds.length > 1 && ds.every(f), chung = moi_(() => true) ? mang(ds[0].ly_do).slice(ds[0].nhom_mua ? 1 : 0).filter(l => ds.every(c => conLy(c, []).includes(l))) : [];
+    const an = { ly_do: moi_(c => khongLy(c, chung)), moi: cot.includes('moi') && moi_(c => !c.mau_nen_moi?.length), mac: moi_(c => !c.size && !c.mau_thich) };
+    const ghi = [...chung, an.moi && 'chưa có mẫu phù hợp để mời', an.mac && 'chưa rõ size, màu'].filter(Boolean).join(', ');
+    cot = cot.filter(k => !an[k] && (k !== 'nv' || App.co('xem_het'))).map(k => COT[k]);
     const du = ds.length && ds.every(c => chon.has(c.id));
-    return html`<div class="bang the kt-bang">${phanTrang(pt1)}<table><thead><tr><th class="kt-dinh"><label><input type="checkbox" data-het ${du ? 'checked' : ''} aria-label="Chọn mọi khách ở trang này"><span>Khách</span></label></th>${cot.map(([ten, , giai, lop]) => html`<th class="${lop || ''}" title="${giai || ''}">${ten}</th>`)}<th><span class="bc-an">Thao tác</span></th></tr></thead>
+    return html`<div class="bang the kt-bang">${phanTrang(pt1)}${ghi ? html`<p class="kt-chung">Cả ${fmt.so(ds.length)} khách ở trang này: ${ghi[0].toLowerCase() + ghi.slice(1)}.</p>` : ''}<table><thead><tr><th class="kt-dinh"><label><input type="checkbox" data-het ${du ? 'checked' : ''} aria-label="Chọn mọi khách ở trang này"><span>Khách</span></label></th>${cot.map(([ten, , giai, lop]) => html`<th class="${lop || ''}" title="${giai || ''}">${ten}</th>`)}<th><span class="bc-an">Thao tác</span></th></tr></thead>
       <tbody>${ds.map(c => html`<tr data-id="${c.id}"><td class="kt-dinh dau-the"><div><label class="kt-cham"><input type="checkbox" data-chon="${c.id}" ${chon.has(c.id) ? 'checked' : ''} aria-label="Chọn ${c.name}"></label>${ddKhach(c)}<div>
           <button type="button" class="kt-ten" data-mo>${c.name}</button>${c.phone ? html`<a class="kt-sdt so" href="tel:${c.phone}">${fmt.sdt(c.phone)}</a>` : ''}${c.next_due ? html`<small title="${c.next_title || ''}">Đã có việc ${fmt.ngayNgan(c.next_due)}</small>` : ''}${c.da_co ? html`<span class="tt">Đã có mẫu này</span>` : ''}</div></div></td>
-        ${cot.map(x => x[1](c))}<td class="phai-chu goc-the"><button type="button" class="nut be" data-goi title="Gọi xong ghi lại kết quả" aria-label="Gọi và ghi kết quả cho ${c.name}">${icon('goi')}Gọi</button></td></tr>`)}</tbody></table></div>`;
+        ${cot.map(x => x[1](c, chung))}<td class="phai-chu goc-the"><button type="button" class="nut be" data-goi title="Gọi xong ghi lại kết quả" aria-label="Gọi và ghi kết quả cho ${c.name}">${icon('goi')}Gọi</button></td></tr>`)}</tbody></table></div>`;
   };
 
   /* ---- Lên việc hàng loạt ---- */

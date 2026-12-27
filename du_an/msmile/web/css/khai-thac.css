@@ -52,6 +52,10 @@
 .kt-ly { min-width: 280px; } .kt-ly > span { display: block; } .kt-ly .kt-canh { display: flex; gap: 5px; align-items: flex-start; font-size: var(--chu-nho); color: var(--vang); } .kt-canh .icon { width: 15px; height: 15px; margin-top: 2px; }
 .kt-moi { min-width: 170px; } .kt-mau { display: inline-flex; align-items: center; gap: 7px; margin: 0 5px 4px 0; padding: 2px 9px 2px 3px; border-radius: 8px; background: var(--dau-nhat); color: var(--dau-dam); font-size: var(--chu-nho); white-space: nowrap; }
 .kt-mua { white-space: nowrap; }
+.kt-chung { padding: 9px 14px; font-size: var(--chu-nho); color: var(--chu-mo); border-bottom: 1px solid var(--vien); }
+/* Nút Gọi luôn thấy: bảng rộng quá thì cột này đứng yên ở mép phải */
+@media (min-width: 861px) { .kt-bang :is(th, td):last-child { position: sticky; right: 0; z-index: 1; background: var(--mat); } .kt-bang > table > thead th:is(:last-child, .kt-dinh) { background: #f8fafc; } .kt-bang tbody tr:hover > td:last-child { background: var(--nen); } }
+@media (min-width: 861px) and (max-width: 1280px) { .kt-bang :is(th, td) { padding-inline: 8px; } .kt-bang .kt-dinh { min-width: 170px; } .kt-ly { min-width: 190px; } .kt-moi { min-width: 140px; } .kt-bang .kt-nv .ms-ma { gap: 6px; } }
 .kt-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 10px; } .kt-than > .kt-dau:first-child { margin-top: 0; }
 
 /* Thanh việc hiện khi đã chọn khách, luôn thấy ở cuối màn hình */
@@ -80,7 +84,7 @@
   .kt-luoi { grid-template-columns: minmax(0, 1fr); gap: 12px; } .kt-mausac button { min-height: 44px; } .kt-cot { min-height: 170px; } .kt-the h3 button { min-height: 44px; margin-block: -10px; }
 
   /* Thẻ khách: tên, số và nút Gọi; vì sao nên gọi; mẫu nên mời; dòng cuối là điểm, size, người phụ trách */
-  .kt-bang.the > .phan-trang { flex-wrap: nowrap; gap: 4px; padding: 0 0 6px; white-space: nowrap; font-size: 13px; } .kt-bang.the > .phan-trang > .nut-lon.hang { width: 40px; margin: 0; font-size: 0; }
+  .kt-chung { min-height: 40px; padding: 0 2px 6px; border: 0; line-height: 1.35; } .kt-bang.the > .nut-lon.hang { float: right; justify-content: center; width: 40px; margin: -4px 0 0 8px; font-size: 0; } .kt-bang.the > table { clear: both; } .kt-bang.the > .phan-trang { flex-wrap: nowrap; gap: 4px; padding: 0 0 6px; white-space: nowrap; font-size: 13px; } .kt-bang.the > .phan-trang > .nut-lon.hang { width: 40px; margin: 0; font-size: 0; }
   .kt-bang.the tbody tr .kt-dinh { position: static; z-index: auto; background: none; } .kt-bang.the .kt-cham { flex: none; justify-content: center; width: 44px; height: 44px; margin: -4px -4px -4px -12px; } .kt-bang.the .kt-cham input { width: 24px; height: 24px; }
   .kt-bang.the tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 14px; font-size: 15px; } .kt-bang.the .goc-the .nut { min-height: 44px; border-color: var(--chinh); color: var(--chinh); }
   .kt-bang.the td:is(.kt-ly, .kt-o-diem, .kt-moi, .kt-nv)::before { display: none; } .kt-bang.the td:is(.kt-ly, .kt-moi, .kt-dinh) { order: -1; min-width: 0; } .kt-bang.the td.kt-mua:not(.kt-nv) { order: -1; grid-column: 1 / -1; } .kt-bang.the td:is(.kt-o-diem, .kt-mac, .kt-nv) { align-self: center; } .kt-bang.the .kt-nv { grid-column: 3; }

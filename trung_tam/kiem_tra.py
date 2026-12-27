@@ -117,7 +117,7 @@ def goi_gop(la):
     that = [t for d in sau for t in o[d]]
     kt('Mọi tệp khai tải sau đều tách được, mỗi tệp một gói', sorted(that) == sorted(t for v in tep.SAU.values() for t in v if t + '.js' in tep.JS), that)
     kt('Đủ mọi tệp js', {t for v in o.values() for t in v} == {t[:-3] for t in tep.JS})
-    kt('Màn tổng quan ở gói đầu, màn nhân viên thì không', "App.page('tong-quan'" in nd[dau[3]] and "App.page('nhan-vien'" not in nd[dau[3]])
+    kt('Màn chọn dự án ở gói đầu; màn của quản lý thì tải sau, trang quản trị tải sẵn Tổng quan', "App.page('chon'" in nd[dau[3]] and not any(f"App.page('{t}'" in nd[dau[3]] for t in ('tong-quan', 'nhan-vien')) and "App.pages['tong-quan']._sau" in nd[dau[3]])
     ten = [m for t in tep.JS for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', tep._doc('/tt/js/' + t), re.M)]
     kt('Không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
     kt(f'Gói đầu {lon / 1000:.0f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
