@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.66 (đang chạy)** | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
+| **3.67 (đang chạy)** | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
+| 3.66 | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
 | 3.65 | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
 | 3.64 | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
 | 3.63 | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
@@ -94,6 +95,29 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.67, 28/12/2026 02:08
+
+**Cập nhật**
+- Màn Đơn hàng có nút Xuất Excel: tệp .xlsx đúng các đơn đang lọc, đúng thứ tự, mỗi tệp tối đa 20.000 đơn. Trên điện thoại nút nằm trong tấm Lọc.
+- Hộp xuất chọn được cột trong gần 40 cột, xếp thứ tự cột, về mặc định. CRM nhớ cột từng người đã chọn.
+- Quản lý đặt được bộ cột mặc định cho cả dự án.
+- Các bảng trong Báo cáo (Doanh số, Nguồn bán, Sản phẩm, Hàng hoàn, Chăm khách, Phân tích) xuất ra .xlsx thay cho CSV. Tiền là số thật, cộng được ngay trong Excel.
+- Quyền mới "Xuất đơn hàng, báo cáo ra Excel" ở Phân quyền. Mở sẵn cho Quản lý, Giám đốc và vai trò đang được xuất danh sách khách.
+- Mỗi lần xuất đều ghi vào nhật ký: ai, bao nhiêu đơn, có thông tin khách hay không.
+- Hướng dẫn: sửa hai bài về theo dõi đơn và phân quyền.
+
+**Đã sửa lỗi**
+- Không có lỗi trên trang chính. Phần này là tính năng mới.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Vai trò chưa có quyền xuất sẽ không còn nút tải bảng báo cáo như trước, cho tới khi quản lý bật quyền.
+- Tệp gần 20.000 đơn mất khoảng 10 đến 20 giây.
+- Tệp đã tải về máy thì CRM không kiểm soát được nữa, nên chỉ bật quyền cho người cần.
+- Bản quay lại: `/root/truoc-gfec6884f.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.66, 28/12/2026 01:41
 
