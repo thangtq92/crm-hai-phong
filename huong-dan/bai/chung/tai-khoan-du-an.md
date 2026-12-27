@@ -39,6 +39,8 @@ Bấm [[Thêm người]] rồi điền một lần cho mọi dự án:
 4. Ở [[Vai trò ở từng dự án]], chọn vai trò cho dự án cần vào. Dự án khác để [[Không vào]].
 5. Bấm [[Tạo tài khoản]].
 
+CRM tự tạo luôn hồ sơ nhân viên và người đó phải chấm công từ hôm nay. Tài khoản [[Chủ hệ thống]] thì không phải chấm công. Sau đó mở màn Nhân viên để chọn phòng, ca làm và sửa ngày vào làm. Nếu đã có hồ sơ cùng tên từ trước, CRM không tạo thêm mà nhắc bạn nối tài khoản vào hồ sơ đó.
+
 :::do
 Người mới đăng nhập được và thấy đúng dự án của mình. Người chỉ có một dự án thì vào thẳng dự án đó.
 :::

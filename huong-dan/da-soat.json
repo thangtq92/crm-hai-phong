@@ -19,9 +19,9 @@
   "loi/web/js/chuong.js": "95ba5df960f3"
  },
  "cham-cong": {
-  "trung_tam/ns_cham_cong.py": "ed99d2666d1d",
-  "trung_tam/web/js/ns-cham-cong.js": "e0285946022e",
-  "loi/web/js/cham-nhanh.js": "b33c6067e250"
+  "trung_tam/ns_cham_cong.py": "2f0d904008ce",
+  "trung_tam/web/js/ns-cham-cong.js": "6826954b5af8",
+  "loi/web/js/cham-nhanh.js": "1dde41da6ab8"
  },
  "cham-diem-cuoc-goi": {
   "loi/web/js/cham-diem.js": "a0c279719bd6",
@@ -185,7 +185,7 @@
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "a01fb0ccdaeb",
   "trung_tam/toan_canh.py": "584b2375dd8e",
-  "trung_tam/tai_khoan.py": "501306ba4d12",
+  "trung_tam/tai_khoan.py": "a5b4a414d5b2",
   "trung_tam/web/js/vp-khung.js": "7ca8ce045263",
   "trung_tam/van_phong.py": "48a759a82b02"
  },
@@ -231,7 +231,7 @@
   "trung_tam/web/js/khoi-dong.js": "9313b9af4079",
   "trung_tam/web/js/ns-luong.js": "6b05b76c2ec4",
   "trung_tam/web/js/dang-nhap.js": "ee79a720d6dd",
-  "trung_tam/tai_khoan.py": "501306ba4d12",
+  "trung_tam/tai_khoan.py": "a5b4a414d5b2",
   "trung_tam/nen.py": "d36eb7df1c2c",
   "trung_tam/cai_dat_ht.py": "5651f5093a08"
  },

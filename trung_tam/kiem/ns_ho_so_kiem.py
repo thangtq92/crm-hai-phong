@@ -278,6 +278,37 @@ with May(8721) as m:
     ok('tạo từ tài khoản', hr.post(T, {'ds': [{'tai_khoan_id': 8, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}]}))
     kt('người đó vào được hồ sơ của mình', la.get(A + '/mot')[0] == 200 and not hr.get(A)[1]['nhac']['tai_khoan'])
 
+    # ---------- Tài khoản mới tự có hồ sơ ----------
+    def tk(ten, vai='thanh_vien', u=None, **k):
+        return (u or chu).post('/tt/api/nhan-su/luu', {'ten': ten, 'ten_dang_nhap': k.pop('dn', _khong(ten)), 'vai_he_thong': vai, 'mat_khau': m.mk, **k})
+
+    def _khong(ten):
+        return 'tk' + str(abs(sum(map(ord, ten)) * 7 + len(ten)))
+
+    def ho_so(i):
+        c = m.db()
+        r = c.execute('SELECT * FROM nhan_vien WHERE tai_khoan_id=?', (i,)).fetchall()
+        c.close()
+        return [dict(i) for i in r]
+    ma, d = tk('Mới Thử', u=hr, gioi='nu')
+    r = ho_so(d['id'])
+    kt('tài khoản mới có hồ sơ, phải chấm công', ma == 200 and len(r) == 1 and r[0]['cham'] == 1 and r[0]['gioi'] == 'nu' and r[0]['ngay_vao'] == r[0]['tao'][:10] and r[0]['ma'] in ' '.join(d['bao']) and not d['loi'], (d, r))
+    i = d['id']
+    ma, d = tk('Mới Thử', 'chu', id=i)
+    kt('lên Chủ hệ thống thì thôi chấm công', ma == 200 and ho_so(i)[0]['cham'] == 0 and 'không phải chấm công' in ' '.join(d['bao']), d)
+    hr.post(A + '/luu', {'id': ho_so(i)[0]['id'], 'cham': True})
+    ma, d = tk('Mới Thử Hai', 'chu', id=i, dn=_khong('Mới Thử'))
+    kt('không đổi vai thì giữ nguyên lựa chọn chấm công', ma == 200 and ho_so(i)[0]['cham'] == 1 and not d['bao'], d)
+    hr.post(A + '/luu', {'id': ho_so(i)[0]['id'], 'cham': False})
+    tk('Mới Thử', 'thanh_vien', id=i)
+    kt('rời vai Chủ thì phải chấm công lại', ho_so(i)[0]['cham'] == 1)
+    ma, d = tk('Chủ Thử', 'chu')
+    kt('tài khoản Chủ mới: có hồ sơ, không phải chấm công', ma == 200 and [r['cham'] for r in ho_so(d['id'])] == [0], d)
+    ok('nhân sự lập hồ sơ trước', hr.post(A + '/luu', {'ten': 'Lập Trước', 'ngay_vao': '2026-01-01'}))
+    ma, d = tk('Lập Trước')
+    kt('trùng tên hồ sơ chưa nối thì báo, không tạo thêm', ma == 200 and not ho_so(d['id']) and 'cùng tên' in ' '.join(d['bao']), d)
+    kt('tạo tài khoản hỏng thì không có hồ sơ thừa', tk('Trùng Tên', dn=_khong('Mới Thử'))[0] == 400 and not hr.get(A + '?tim=trung%20ten')[1]['ds'])
+
     # 29/2 và phân trang
     ok('sinh 29/2', hr.post(A + '/luu', {'id': nv['b'], 'ngay_sinh': '2000-02-29'}))
     m.gio('2027-02-25T09:00:00')
