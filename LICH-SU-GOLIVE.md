@@ -6,7 +6,9 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.58 (đang chạy)** | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
+| **3.60 (đang chạy)** | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
+| 3.59 | 27/12/2026 18:57 | Xem việc trước khi nhận; danh sách chức danh; đơn, tìm khách, báo cáo nhanh hơn khi dữ liệu nhiều | g6b52e396 |
+| 3.58 | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
 | 3.57 | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
 | 3.56 | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
 | 3.55 | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
@@ -86,6 +88,63 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.60, 27/12/2026 19:09
+
+**Cập nhật**
+- Giao việc: một người phụ trách chính, nhiều người phối hợp, việc cần làm, việc con, tối đa 5 ảnh và nhiều link. Hộp giao và phiếu xem được toàn màn hình.
+- Phiếu việc: tiến độ, ảnh và link, việc con, ba tab Bình luận, Việc cần làm (thêm được nhiều danh sách), Lịch sử. Mỗi việc có mã như V12.
+- Chia sẻ phiếu cho người hoặc nhóm chat, chép link phiếu. Người mở link vẫn phải có quyền xem.
+- Chat nội bộ: mục Việc được giao có nút Giao việc, chỉ quản lý trở lên thấy, chọn được người mình quản lý.
+- Báo xong phải kèm kết quả: ghi chú, ảnh hoặc link. Áp dụng ở phiếu, chat và chuông.
+- Việc mới giao phải phản hồi trong 30 phút giờ làm. Còn 10 phút thì nhắc, quá hạn thì báo hai bên và ghi một lần chậm.
+- Tab Phản hồi việc: báo cáo theo tháng, từng người, từng lần chậm. Quản lý bỏ được lần chậm có lý do. Giám đốc và Chủ hệ thống đổi được số phút, số lần.
+- Bảng việc theo cột hoặc danh sách, tab Tổng hợp cho quản lý, tab Mẫu làm theo có 4 mục tiêu mẫu.
+- Việc cha chỉ báo xong khi mọi việc con đã xong. Hạn việc con không sau hạn việc cha.
+- Khung Xem việc trên chuông có thêm mô tả, người phối hợp, hạn phản hồi và số ảnh, link đính kèm.
+- Chat nội bộ: tin mình gửi nằm bên phải. Icon 👀 nghĩa là đã xem, đã nhận; bỏ icon tích xanh và giơ tay khỏi thanh chọn nhanh.
+
+**Đã sửa lỗi**
+- iPhone: thông báo nổi kéo thành vệt xanh cao hết màn. Giờ chỉ cao bằng dòng chữ.
+- Nút Mở phiếu việc trong chat không chạy khi đang ở trang dự án.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Số lần chậm mới chỉ để theo dõi, chưa tự trừ lương hay KPI. Mức 3 lần một tháng là mức tạm.
+- Vệt xanh chưa thử trên iPhone thật.
+- Việc giao trước bản này không bị tính hạn phản hồi.
+- Tin việc đã có phiếu thì phải hủy phiếu mới thu hồi được.
+- Bản quay lại: `/root/truoc-g51bb37e5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.59, 27/12/2026 18:57
+
+**Cập nhật**
+- Tin giao việc trên chuông có nút chính là Xem việc. Bấm vào mới thấy đủ nội dung, thế nào là xong, hạn, ai giao, rồi mới tới nút Nhận việc, Hỏi lại, Xin lùi hạn. Trước đây các nút này nằm ngay trên tin, dễ nhận khi chưa đọc.
+- Nhân viên có mục Chức danh: danh sách dùng chung, năm cấp bậc, có sẵn bảy chức danh. Hồ sơ và kiêm nhiệm chọn từ danh sách, không gõ tay nữa. Tên đã gõ từ trước giữ nguyên, bấm Xem và xếp để duyệt từng tên. Đổi chức danh không đổi quyền.
+- Chuông có nền: xanh khi có tin, đỏ khi có tin gấp. Trong khung, nhóm Gấp nền đỏ, Cần làm nền vàng, Để biết nền xanh. Thêm nút lọc Cần làm.
+- Đơn hàng, tìm khách, Dashboard, Khách vắng, Chăm lại khách hàng, báo cáo tùy chỉnh và Gọi hôm nay của Msmile mở nhanh hơn khi dữ liệu nhiều. Phần mềm ghi sẵn kết quả phân loại đơn và khách, sửa đơn nào thì chỉ tính lại khách đó. Các con số giữ nguyên.
+- Ads từ POS, Facebook: hàng lọc nhanh Tất cả, Yếu, Đạt, Tốt nằm ngay trên đầu bảng; hàng tên cột đậm màu hơn.
+- Sức khỏe hệ thống: phòng máy dùng hình tính sẵn, trên máy thử hiện sau 0,77 giây thay vì 1,7 giây; dòng dữ liệu chảy giữ nguyên.
+- Khu quản trị chung tải nhẹ hơn lúc mở: nút Phóng to và Về đầu trang tải sau.
+- Hướng dẫn: đọc lại các bài về Ads, Thông báo, Việc được giao, Sức khỏe hệ thống, Hồ sơ nhân viên, có hình mới.
+
+**Đã sửa lỗi**
+- Phòng máy làm trang đứng hình gần một giây khi mở.
+- Thẻ mời Bật thông báo che đầu bảng chuông khi đang mở.
+- Msmile: lần mở màn Đơn hàng đầu tiên sau khi khởi động đếm thiếu mục Giao một phần.
+- Nhập khách từ Excel không còn hỏi dữ liệu từng dòng ở bước tư vấn và trạng thái.
+- Lên đơn: gợi ý khách giữ thứ tự cố định khi cùng giờ cập nhật.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Các hồ sơ cũ vẫn mang tên chức danh gõ tay cho tới khi Chủ hệ thống bấm Xem và xếp.
+- Đổi cách tính hoặc cấu hình dự án thì lần khởi động kế tiếp dựng lại sổ tính sẵn, lâu hơn vài giây.
+- Từ 100 nghìn đơn, báo cáo tùy chỉnh một năm và Chăm lại khách hàng vẫn mất vài giây ở lần xem đầu; báo cáo Doanh số chưa nhanh hơn.
+- Bản quay lại: `/root/truoc-g6b52e396.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.58, 27/12/2026 18:21
 
