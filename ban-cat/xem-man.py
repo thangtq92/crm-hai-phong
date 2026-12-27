@@ -1,9 +1,11 @@
 """Mở bằng trình duyệt thật: mọi vai, mọi màn trên menu của một bản mã, dữ liệu bịa. Bắt màn trắng, lỗi JS, tràn ngang.
 Dùng: python -X utf8 -B xem-man.py <thư mục bản mã> <thư mục trong scratchpad> [cổng 88xx]. Hỏng thì thoát mã 1."""
-import json, os, re, shutil, subprocess, sys, time, urllib.request
+import json, os, re, shutil, socket, subprocess, sys, time, urllib.request
 B, T, cong = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), (sys.argv[3:] or ['8851'])[0]
 W = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'slide-crm-hai-phong'); dl = os.path.join(T, 'du-lieu')
 assert 'scratchpad' in T.lower() and 8800 <= int(cong) < 8900
+with socket.socket() as o:
+    if not o.connect_ex(('127.0.0.1', int(cong))): sys.exit(f'Cổng {cong} đang có máy thử khác, chọn cổng khác trong 8800 tới 8899')
 shutil.rmtree(dl, ignore_errors=True); os.makedirs(os.path.join(T, 'anh'), exist_ok=True); shutil.copytree(os.path.join(W, 'du-lieu'), dl)
 env = {**os.environ, 'HP_PORT': cong, 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': dl, 'HP_DU_AN': os.path.join(B, 'du_an'), 'PYTHONUTF8': '1'}
 p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(B, 'chay.py')], cwd=B, env=env, stdout=open(os.path.join(T, 'log.txt'), 'w'), stderr=subprocess.STDOUT)
@@ -23,6 +25,14 @@ try:
     for _ in range(80):
         try: urllib.request.urlopen(f'http://127.0.0.1:{cong}/', timeout=1); break
         except Exception: time.sleep(.3)
+    # Dự án mới bật thì Trung tâm trả trang chờ tự làm mới: chờ hết trang chờ rồi mới thử, không thì mất trạng thái giữa chừng
+    for d in sorted({d for _, d in VAI}):
+        for _ in range(100):
+            try:
+                if 'http-equiv="refresh"' not in urllib.request.urlopen(f'http://127.0.0.1:{cong}/{d}/', timeout=5).read().decode('utf-8', 'replace'): break
+            except Exception: pass
+            time.sleep(.3)
+        else: sys.exit(f'Dự án {d} không khởi động được')
     ps = []
     for i in range(3):
         f = os.path.join(T, f'kb{i}.json'); json.dump(kb[i::3], open(f, 'w', encoding='utf-8'), ensure_ascii=False)
