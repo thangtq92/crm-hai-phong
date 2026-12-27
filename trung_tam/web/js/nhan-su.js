@@ -19,7 +19,7 @@
     return new Promise(res => {
       let kq = null;
       const d = App.modal({
-        tieuDe, rong: 'nho', nut, than: html`<p>${giai}</p>${ds.filter(x => x.loi).map(x => html`<p class="nhac vang tt-tren">${x.loi}, chưa đếm được khách đang giữ ở đó.</p>`)}
+        tieuDe, huongDan: 'nhan-su', rong: 'nho', nut, than: html`<p>${giai}</p>${ds.filter(x => x.loi).map(x => html`<p class="nhac vang tt-tren">${x.loi}, chưa đếm được khách đang giữ ở đó.</p>`)}
           ${con.length ? html`<div class="luoi mot tt-cach">${con.map(x => o(`${x.ten}: còn ${fmt.so(x.so_khach)} khách, giao cho`, chon(x.ma, [...x.nguoi.map(n => [n.id, n.ten]), [0, 'Để nguyên, chia sau']], '', { rong: 'Chọn người nhận' })))}</div>` : ''}`,
         luu: async f => { if (con.some(x => f[x.ma] === '')) throw new Error('Chọn người nhận khách ở từng dự án'); kq = Object.fromEntries(con.map(x => [x.ma, +f[x.ma]])); },
       });
@@ -66,7 +66,7 @@
       App.toast([t ? 'Đã lưu' : 'Đã tạo tài khoản', ...kq.bao].join('. '));
     };
     const d = App.modal({
-      tieuDe: t ? t.ten : 'Thêm người', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
+      tieuDe: t ? t.ten : 'Thêm người', huongDan: 'nhan-su', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
       than: html`<p class="nhac do tt-duoi" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
         ${sua ? html`<div class="ns-anh">${oAnh('anh', t?.anh || '', mac(t?.ten, t?.gioi))}</div>` : ''}
         <div class="luoi tt-cach">${o('Tên', html`<input name="ten" value="${t?.ten || ''}" autocomplete="off" ${sua ? '' : 'disabled'}>`, { bat: !t })}${o('Giới tính', sua ? chon('gioi', GIOI, t?.gioi || '', { rong: 'Chưa chọn' }) : html`<input value="${Object.fromEntries(GIOI)[t.gioi] || 'Chưa chọn'}" disabled>`)}
@@ -93,7 +93,7 @@
     on(d, 'change', '[name=vai_he_thong]', s => { for (const p of D.du_an) { const h = $(`[data-o="${p.ma}"]`, d), c = $('select', h); if (c) ve(h, vaiO(p, s.value, c.value)); } });
     on(d, 'click', '[data-doi]', App.doiMatKhau);
     on(d, 'click', '[data-mk]', () => App.modal({
-      tieuDe: 'Đặt lại mật khẩu', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
+      tieuDe: 'Đặt lại mật khẩu', huongDan: 'nhan-su', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
       luu: async f => { await api.post('/tt/api/nhan-su/mk', { id: t.id, ...f }); App.toast('Đã đặt lại mật khẩu'); },
     }));
     on(d, 'click', '[data-khoa]', b => App.lam(b, async () => {
@@ -115,7 +115,7 @@
 
   const noi = (ma, n, taiKhoan, lai) => {
     const d = App.modal({
-      tieuDe: `Nối hồ sơ ${n.ten}`, nut: 'Xác nhận nối', than: html`<p class="mo">Hồ sơ ${n.vai_tro} ở ${da(ma).ten}${n.so_khach ? `, đang giữ ${fmt.so(n.so_khach)} khách` : ''}. Khách, đơn, lịch sử cũ giữ nguyên.</p>
+      tieuDe: `Nối hồ sơ ${n.ten}`, huongDan: 'nhan-su.cu', nut: 'Xác nhận nối', than: html`<p class="mo">Hồ sơ ${n.vai_tro} ở ${da(ma).ten}${n.so_khach ? `, đang giữ ${fmt.so(n.so_khach)} khách` : ''}. Khách, đơn, lịch sử cũ giữ nguyên.</p>
         ${n.trung ? html`<p class="nhac vang tt-tren">Đã có tài khoản tên đăng nhập "${n.ten_dang_nhap}". Trùng tên chưa chắc là một người, hãy hỏi lại trước khi nối.</p>` : ''}
         <div class="cac-chon tt-cach"><label class="the-chon"><input type="radio" name="cach" value="moi" ${n.trung ? '' : 'checked'}>Tạo tài khoản mới</label><label class="the-chon"><input type="radio" name="cach" value="co" ${n.trung ? 'checked' : ''}>Người này đã có tài khoản</label></div><div data-o></div><p class="nhac vang tt-tren" data-gop hidden></p>`,
       luu: async f => {

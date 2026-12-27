@@ -5,7 +5,7 @@
 window.SaBan = (() => {
   const YEN = 10, DONG = 120, NHIP = 5000, bac = { nguy: 0, canh: 1, tot: 2, tat: 2 }; // dưới 10 lượt mỗi phút là đang yên
   const it = matchMedia('(prefers-reduced-motion: reduce)');
-  let el, ban, ve_, so_, d = null, kiem = [], tieu = ['tot', '', ''], nut = [], oCu = 0, moc = {}, thay = false, vong = 0, hen = 0, cuoi = 0, mat = false, mo = '', gs = null;
+  let el, ban, ve_, so_, d = null, kiem = [], tieu = ['tot', '', ''], nut = [], datMay = null, oCu = 0, moc = {}, thay = false, vong = 0, hen = 0, cuoi = 0, mat = false, mo = '', gs = null;
   const chu = (n, s) => { s = String(s); if (!n) return; if (n.firstChild) { if (n.firstChild.data !== s) n.firstChild.data = s; } else n.append(s || '\u200b'); }; // chỉ đổi chữ, để phong-to.js khỏi phải quét lại màn
   const giay = ms => ms == null ? 'chưa có lượt' : `${(Math.max(10, ms) / 1000).toFixed(ms >= 1000 ? 1 : 2).replace('.', ',')} giây`;
   const cach = s => s == null ? '' : s < 60 ? 'vừa xong' : s < 3600 ? `${Math.floor(s / 60)} phút trước` : s < 172800 ? `${Math.floor(s / 3600)} giờ trước` : `${Math.floor(s / 86400)} ngày trước`;
@@ -34,7 +34,7 @@ window.SaBan = (() => {
     for (const o of ds) {
       const cb = d.cb.filter(c => (duAn(c.tieu) || c.nut) === o.k), km = kiem.filter(k => k.muc !== 'tot' && noiCua(k) === o.k && !cb.some(c => c.tieu.startsWith(k.ten) || k.ten === 'Dự án đang chạy' && c.tieu.endsWith('đang không chạy'))).sort((a, b) => bac[a.muc] - bac[b.muc]);
       o.kiem = km; o.cb = cb; for (const x of [...cb, ...km]) if (bac[x.muc] < bac[o.muc] || o.muc === 'tat') { if (o.muc !== 'tat') o.muc = x.muc; }
-      if (!o.viec) { const so = d.may[['CPU', 'RAM', 'Ổ đĩa'].indexOf(km[0]?.ten)]?.so, x = cb[0]?.tieu || (so == null ? km[0]?.ten : `${km[0].ten} đã dùng ${pt(so)}`); if (x) o.viec = x + (cb.length + km.length > 1 ? ` và ${cb.length + km.length - 1} mục nữa` : ''); }
+      if (!o.viec) { const so = d.may[['CPU', 'RAM', 'Ổ đĩa'].indexOf(km[0]?.ten)]?.so, x = cb[0]?.tieu.replace(/ máy chủ (đang|đã) dùng \d+%$/, ' đang cao') || (so == null ? km[0]?.ten : `${km[0].ten} đã dùng ${pt(so)}`); if (x) o.viec = x + (cb.length + km.length > 1 ? ` và ${cb.length + km.length - 1} mục nữa` : ''); }
       o.goi = !mat && (o.muc === 'nguy' || o.muc === 'canh' && (o.song || cb.length > 0)); if (mat) { o.muc = 'tat'; o.goi = false; o.viec = ''; }
     }
     return ds;
@@ -99,7 +99,7 @@ window.SaBan = (() => {
     const moi = (khoa, v, f) => { if (v && moc[khoa] && moc[khoa] !== v) f(); moc[khoa] = v || moc[khoa]; }, loat = (den, so, them) => { for (let i = 0; i < so; i++) ve_.tha(den, { muc: 'tot', co: 4.2, lau: 1600, dau: nay + i * 260, ...them }); };
     for (const n of d.noi) { moi('g' + n.ma, n.ghi, () => loat('kho', 1, { dau: nay + 300 + d.noi.indexOf(n) * 500 })); moi('s' + n.ma, n.sao, () => loat('sao', 6)); } moi('pos', d.pos?.luc, () => loat('pos', 4, { nguoc: true }));
   };
-  const lai = () => { if (!d) return; nut = dung(); veChu(); xep(); so_.dat(d, mat); if (mo && !$('.sb-the:hover, .sb-the:focus-within', el)) veThe(); if (!vong) khungTinh(); };
+  const lai = () => { if (!d) return; nut = dung(); veChu(); xep(); so_.dat(d, mat); if (!mat) datMay?.(d.may); if (mo && !$('.sb-the:hover, .sb-the:focus-within', el)) veThe(); if (!vong) khungTinh(); };
   const hoi = async () => {
     clearTimeout(hen); if (!hienRa()) return;
     try { const moi = await api._goi('/tt/api/suc-khoe/nhip'); mat = false; d = moi; lai(); tha(); chay(); } catch (e) { if (e.ma === 401) return; if (!mat && d) { mat = true; lai(); } }
@@ -124,8 +124,8 @@ window.SaBan = (() => {
     document.addEventListener('visibilitychange', day); it.addEventListener('change', () => { cancelAnimationFrame(vong); vong = 0; if (d) { xep(); chay(); } });
   };
   return {
-    /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ]} */
-    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
+    /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ], may: hàm nhận CPU, RAM, ổ đĩa mỗi lần có số mới} */
+    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
     soDo: () => { const s = ve_.sd, m = [...s.mau].sort((a, b) => a - b); return { khung: s.khung, tb: s.tong / s.khung, p95: m[Math.floor(m.length * .95)], max: s.max, nac: ve_.nac(), dangChay: !!vong }; },
   };
 })();

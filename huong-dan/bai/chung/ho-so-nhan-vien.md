@@ -1,10 +1,10 @@
 ---
 ten: Quản lý hồ sơ nhân viên
 hoi: Nhận người mới, ký hợp đồng, cho nghỉ việc thì làm gì trong CRM?
-tom: Một chỗ giữ hồ sơ, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
+tom: Một chỗ giữ hồ sơ, vị trí, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
 ai: quanly
 man: nhan-vien
-tep: trung_tam/ns_ho_so.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js
+tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js
 tiep: chot-cong-tinh-luong, ai-xem-duoc-gi
 ---
 Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản vẫn mở. Màn Nhân viên gom những việc đó lên đầu trang để bạn xử lý trước. Màn này dành cho Quản trị nhân sự và Chủ hệ thống.
@@ -31,6 +31,29 @@ ql | [[Quản lý trực tiếp]] | Người này duyệt đơn và xem công.
 vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng.
 cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không cần chấm công.
 viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các việc cần làm, khỏi quên.
+:::
+
+## Một người làm ở nhiều phòng
+
+Mỗi người có một vị trí chính và có thể kiêm nhiệm thêm tới {{trung_tam/ns_kiem_nhiem.py:TOI_DA}} vị trí, ở phòng khác hoặc cùng phòng với chức danh khác.
+
+:::hinh ns-kiem-nhiem Khối Vị trí nằm đầu hồ sơ
+chinh | Vị trí chính | Công, lương và người duyệt đơn tính theo dòng này.
+kn | [[Kiêm nhiệm]] | Phòng, chức danh làm thêm và ngày bắt đầu.
+doi | [[Đặt làm chính]] | Đổi hai vị trí cho nhau. Vị trí chính cũ thành kiêm nhiệm.
+sua | Nút ba gạch | Sửa, hoặc thôi kiêm nhiệm.
+them | [[Thêm kiêm nhiệm]] | Chọn phòng, gõ chức danh, chọn ngày bắt đầu. Biết ngày hết thì điền luôn.
+:::
+
+| Việc | Tính theo |
+|---|---|
+| Sĩ số, ngày công, lương | Phòng chính, đếm một lần |
+| Duyệt đơn, xem công | Quản lý của vị trí chính |
+| Lọc danh sách, bảng công theo phòng | Hiện cả người kiêm nhiệm, có nhãn riêng |
+| Thông báo gửi theo phòng | Người kiêm nhiệm cũng nhận, mỗi người một lần |
+
+:::luu-y
+Đổi vị trí chính thì quản lý trực tiếp vẫn là người cũ. Cần đổi thì bấm [[Sửa]] để chọn lại.
 :::
 
 ## Hợp đồng, thiết bị, việc cần làm

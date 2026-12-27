@@ -1,7 +1,7 @@
 /* Màn Dự án: danh sách, tạo, thiết lập */
 .da-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
 .da-luoi .khoi { margin: 0; display: flex; flex-direction: column; gap: 14px; }
-.da-the .nhom-nut { margin-top: auto; } .da-the .nut-icon { margin-left: auto; }
+.da-the :is(.nhom-nut, .da-giua) { margin-top: auto; } .da-the .da-giua ~ .nhom-nut { margin-top: 0; } .da-the .nut-icon { margin-left: auto; }
 .da-the { --s: #8291a8; background: linear-gradient(160deg, color-mix(in srgb, var(--s) 11%, #fff), #fff 46%); } .da-the.tot { --s: #1f9d6b; } .da-the.chu-y { --s: #d9981f; } .da-the.xau { --s: #cf4a3f; }
 .da-the.tat .da-logo { filter: grayscale(1); opacity: .6; }
 .da-the-dau { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; } .da-the-dau .tt { align-self: start; }

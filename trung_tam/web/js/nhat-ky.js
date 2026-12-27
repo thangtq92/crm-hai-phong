@@ -25,7 +25,7 @@ const sdGhi = d => html`<p class="sd-ghi mo">${d.bat_dau ? `Thống kê tính t�
 
 /* Ngăn kéo của một nhân viên, cùng khoảng ngày và dự án đang lọc */
 const sdMoNguoi = async (id, loc) => {
-  const m = App.modal({ tieuDe: 'Nhân viên dùng CRM', keo: true, rong: 'sd-keo', than: html`<div data-sd>${App.xuong()}</div>` }), o = $('[data-sd]', m); let d;
+  const m = App.modal({ tieuDe: 'Nhân viên dùng CRM', huongDan: 'nhat-ky', keo: true, rong: 'sd-keo', than: html`<div data-sd>${App.xuong()}</div>` }), o = $('[data-sd]', m); let d;
   try { d = await api.get('/tt/api/dung/nguoi', { id, tu: loc.tu, den: loc.den, ma: loc.ma }); } catch (e) { return ve(o, trong('Chưa tải được', e.message)); }
   const u = d.nguoi, giay = d.man.reduce((a, x) => a + x.giay, 0), viec = d.man.reduce((a, x) => a + x.viec, 0);
   ve(o, html`<div class="sd-ai">${chuDau(u.ten, 'to', u)}<div><h3>${u.ten}</h3><p class="mo">${u.vai}${d.cuoi ? `. Lần cuối ${fmt.gio(d.cuoi)}` : '. Chưa vào lần nào'}</p></div></div>

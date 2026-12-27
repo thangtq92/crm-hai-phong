@@ -27,6 +27,8 @@ tre | Các nhóm cần để ý | Chưa bắt đầu, đi trễ, vắng, nghỉ 
 dai | Dải giờ của từng người | Bấm vào dòng để xem các lần chấm và sửa giờ.
 :::
 
+Lọc theo phòng thì thấy cả người kiêm nhiệm ở phòng đó, có nhãn riêng.
+
 Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
 
 ## Cuối tháng: chốt công
@@ -50,7 +52,7 @@ Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không
 
 ## Tính lương, trình và duyệt
 
-Màn Bảng lương. Công chốt xong thì mới trình được lương.
+Màn Bảng lương. Công chốt xong thì mới trình được lương. Người làm nhiều phòng chỉ có một phiếu lương, tính ở phòng chính.
 
 :::hinh ns-luong Hàng bốn bước cho biết tháng này đang ở đâu
 buoc | Bốn bước | Dấu tích là đã xong. Số đang sáng là bước đang chờ.

@@ -373,7 +373,7 @@ def soi(x, c, toc, may):
             v = [m[k] for m in may[-1 if k == 'dia' else -60:] if m[k] is not None]  # CPU, RAM lên xuống nên lấy một giờ gần nhất
             if v:
                 tb = sum(v) / len(v)
-                them('may_chu', giam_sat.muc(k, tb), t, f'Đang dùng {tb:.0f}%' + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
+                them('may_chu', giam_sat.muc(k, tb), t, f"{'Đang dùng' if k == 'dia' else 'Trung bình một giờ qua'} {tb:.0f}%" + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
         n = may[-1]['them'].get('inode')
         if n is not None:
             them('may_chu', giam_sat.muc('inode', n), 'Số tệp trên ổ', f'Đã dùng {n:.0f}%', 'Dọn tệp tạm, bản sao lưu cũ.')

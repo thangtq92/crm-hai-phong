@@ -29,7 +29,7 @@ chua | [[Chưa đọc]] | Chỉ hiện tin còn sót.
 gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm.
 mo | Nút trong tin | Mở đúng chỗ cần xử lý.
 xn | [[Đã đọc]] | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc.
-het | [[Đánh dấu đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
+het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
 cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::
 
@@ -46,7 +46,7 @@ Thông báo chỉ hiện khi bạn đang mở CRM. Nội dung không ghi tên kh
 Chủ hệ thống, Giám đốc và Quản trị nhân sự gửi được. Mở màn Gửi thông báo trong phần quản trị.
 
 :::hinh ht-gui-tb Soạn tin và theo dõi ai đã đọc
-noi | Gửi cho ai | Cả công ty, theo dự án, theo phòng, hoặc chọn từng người.
+noi | Gửi cho ai | Cả công ty, theo dự án, theo phòng, hoặc chọn từng người. Gửi theo phòng thì người kiêm nhiệm ở phòng đó cũng nhận.
 tieu | [[Tiêu đề]] | Viết đủ ý ngay ở đây: việc gì, lúc nào.
 xn | [[Cần xác nhận đã đọc]] | Bật cho quy định, lịch họp. Tin thường thì để tắt.
 luc | [[Lúc gửi]] | Gửi ngay, sáng mai 8:00, hoặc chọn ngày giờ.

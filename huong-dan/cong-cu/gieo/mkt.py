@@ -18,6 +18,9 @@ def _chen(c, bang_, /, **d):
 def _chung(c):
     """Dự án mẫu: kênh, bài đăng, nghiên cứu, camp, chi phí."""
     ten = {'facebook': ['Trang mẫu 1', 'Trang mẫu 2', 'Trang mẫu 3']}
+    if not c.execute("SELECT 1 FROM mkt_kenh WHERE nen='facebook' LIMIT 1").fetchone():  # dự án không khai kenh_san thì tự thêm kênh mẫu
+        for i, (t, nen, ct, gio) in enumerate([('Trang mẫu 1', 'facebook', 2, '11:30, 20:00'), ('Trang mẫu 2', 'facebook', 2, '11:30, 20:00'), ('Trang mẫu 3', 'facebook', 2, '11:30, 20:00'), ('YouTube', 'youtube', 0, ''), ('TikTok', 'tiktok', 0, '')]):
+            _chen(c, 'mkt_kenh', ten=t, nen=nen, chi_tieu=ct, gio=gio, trang_thai='Đang chạy', thu_tu=i)
     for i, nen in c.execute('SELECT id,nen FROM mkt_kenh ORDER BY thu_tu,id').fetchall():
         if ten.get(nen):
             c.execute('UPDATE mkt_kenh SET ten=?, phu_trach=5 WHERE id=?', (ten[nen].pop(0), i))

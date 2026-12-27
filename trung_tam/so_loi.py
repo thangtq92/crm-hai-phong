@@ -212,6 +212,7 @@ def ds_loi(c, tt='mo', ma='', tu=''):
 
 @route('GET', '/tt/api/so-loi', vai=('chu',))
 def xem(x):
+    from . import su_dung  # chỉ màn này cần tên màn; lệnh chạy trên máy chủ khỏi nạp theo
     tt = x.q.get('tt') or 'mo'
     if tt not in ('mo', 'da_sua', 'bo_qua'):
         raise Loi('Bộ lọc chưa đúng')
@@ -219,7 +220,14 @@ def xem(x):
     try:
         dem = {k: 0 for k in TT} | dict(c.execute('SELECT tt,COUNT(*) FROM su_co GROUP BY tt').fetchall())
         ten = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
-        return {'ds': [{**d, 'ten': ten.get(d['ma'], d['ma'])} for d in ds_loi(c, tt, chuoi(x.q.get('ma'), 31))], 'dem': {'mo': dem['moi'] + dem['tai_phat'], 'da_sua': dem['da_sua'], 'bo_qua': dem['bo_qua'], 'tai_phat': dem['tai_phat']},
+        # Người xem đọc tên màn, tên dự án thay cho mã. Mã nằm trong đường dẫn thì để nguyên
+        ma_da = re.compile(r'(?<![\w/.-])(' + '|'.join(map(re.escape, ten)) + r')(?![\w/-])')
+
+        def chu(d):
+            noi = re.sub(r'^Màn ([a-z0-9-]+)', lambda m: 'Màn ' + su_dung._goi_ten('tt' if d['ma'] == 'trung-tam' else d['ma'], m[1]), d['noi'])
+            return {'noi': noi, 'loi': d['loi']} if d['muc'] != 'canh-bao' else {k: ma_da.sub(lambda m: ten[m[1]], v) for k, v in (('noi', noi), ('loi', d['loi']))}
+
+        return {'ds': [{**d, 'ten': ten.get(d['ma']) or 'Dự án đã gỡ', **chu(d)} for d in ds_loi(c, tt, chuoi(x.q.get('ma'), 31))], 'dem': {'mo': dem['moi'] + dem['tai_phat'], 'da_sua': dem['da_sua'], 'bo_qua': dem['bo_qua'], 'tai_phat': dem['tai_phat']},
                 'nay': c.execute('SELECT COALESCE(SUM(lan),0) FROM su_co_ngay WHERE ngay=?', (hom_nay(),)).fetchone()[0], 'du_an': [{'ma': k, 'ten': v} for k, v in ten.items()], 'ban': BAN}
     finally:
         c.close()

@@ -9,7 +9,7 @@
   /* ---------- Máy đang đăng nhập ---------- */
   App.mayDangVao = async (het = false) => {
     let ds; try { ds = (await api.get('/tt/api/phien', het ? { het: 1 } : {})).ds; } catch (e) { return App.toast(e.message, 'loi'); }
-    const d = App.modal({ tieuDe: het ? 'Máy đang đăng nhập của mọi người' : 'Máy đang đăng nhập', than: html`<div data-may></div>` });
+    const d = App.modal({ tieuDe: het ? 'Máy đang đăng nhập của mọi người' : 'Máy đang đăng nhập', huongDan: 'cai-dat-ht.bm', than: html`<div data-may></div>` });
     const veMay = () => ve($('[data-may]', d), html`<p class="mo">Thấy máy lạ thì đăng xuất máy đó rồi đổi mật khẩu ngay.</p><ul class="tb-may">${ds.map(p => html`<li><span class="tb-i ${p.nay ? 'tot' : ''}">${icon(p.nay ? 'xong' : 'may')}</span><div><b>${het ? p.ten : p.may || 'Máy chưa rõ'}</b><small class="mo">${het ? (p.may || 'Máy chưa rõ') + ', ' : ''}vào ${TB.khi(p.vao).toLowerCase()}${p.ip ? `, mạng ${p.ip}` : ''}</small></div>${p.nay ? html`<span class="tt tot">Máy này</span>` : html`<button type="button" class="nut be" data-ra="${p.id}">Đăng xuất</button>`}</li>`)}</ul>
       <div class="tb-may-nut">${!het && ds.length > 1 ? html`<button type="button" class="nut" data-khac>Đăng xuất mọi máy khác</button>` : ''}${het ? '' : html`<button type="button" class="nut" data-mk>${icon('khoa')}Đổi mật khẩu</button>`}</div>`);
     veMay();
@@ -92,7 +92,7 @@
       on(el, 'click', '[data-huy]', async b => { if (await App.hoi('Hủy thông báo hẹn giờ này?', { nut: 'Hủy thông báo', nguy: true }) && await App.lam(b, async () => { await api.post('/tt/api/gui-tb/huy', { id: +b.dataset.huy }); return true; }, 'Đã hủy')) App.lamMoi(); });
       on(el, 'click', '[data-ai]', b => App.lam(b, async () => {
         const r = await api.get('/tt/api/gui-tb/ai', { id: b.dataset.ai }), chua = r.ds.filter(i => !i.doc).length;
-        App.modal({ tieuDe: r.tieu, than: html`${r.nd ? html`<p class="tb-nd">${r.nd}</p>` : ''}${r.link ? html`<p class="tb-nd mo">${r.link}</p>` : ''}<h3 class="tb-h3">${chua ? `${chua} người chưa đọc` : 'Mọi người đã đọc'}</h3><ul class="tb-may">${r.ds.map(i => html`<li>${chuDau(i.ten, 'be', i)}<div><b>${i.ten}</b></div>${i.doc ? html`<span class="mo so">Đọc ${luc(i.doc)}</span>` : html`<span class="tt chu-y">Chưa đọc</span>`}</li>`)}</ul>` });
+        App.modal({ tieuDe: r.tieu, huongDan: 'gui-tb', than: html`${r.nd ? html`<p class="tb-nd">${r.nd}</p>` : ''}${r.link ? html`<p class="tb-nd mo">${r.link}</p>` : ''}<h3 class="tb-h3">${chua ? `${chua} người chưa đọc` : 'Mọi người đã đọc'}</h3><ul class="tb-may">${r.ds.map(i => html`<li>${chuDau(i.ten, 'be', i)}<div><b>${i.ten}</b></div>${i.doc ? html`<span class="mo so">Đọc ${luc(i.doc)}</span>` : html`<span class="tt chu-y">Chưa đọc</span>`}</li>`)}</ul>` });
       }));
     },
   });

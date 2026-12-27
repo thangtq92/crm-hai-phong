@@ -88,8 +88,8 @@ App.mo = async () => {
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.me = null; location.hash = ''; App.dangNhap(); };
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */
   const sangKhu = QT ? { ten: 'Về trang làm việc', icon: 'phai', duong: _cua.ds.length ? '/' : '/?o=1' } : App.laQT() ? { ten: 'Quản trị', icon: 'caidat', duong: '/admin' } : null;
-  const ngoai = [...(QT ? (App.la('chu') ? _cua.ds : []).map(d => ({ ten: 'Cài đặt ' + d.ten, icon: 'caidat', duong: d.duong + '#cai-dat' })) : []), sangKhu].filter(Boolean);
-  const mucNgoai = m => html`<a class="muc" href="${m.duong}" title="${m.ten}" data-roi>${icon(m.icon)}<span>${m.ten}</span></a>`;
+  const ngoai = [...(QT ? (App.la('chu') ? _cua.ds : []).map(d => ({ ten: 'Cài đặt ' + d.ten, icon: 'caidat', anh: d.logo, duong: d.duong + '#cai-dat' })) : []), sangKhu].filter(Boolean);
+  const mucNgoai = m => html`<a class="muc" href="${m.duong}" title="${m.ten}" data-roi>${m.anh ? html`<img class="logo-da" src="${m.anh}" alt="">` : icon(m.icon)}<span>${m.ten}</span></a>`;
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
       <a class="hieu" href="#${dau}" aria-label="CRM Hải Phong"><img class="to" src="/tt/img/logo-trang.png" alt=""><img class="nho" src="/tt/img/bieu-tuong-trang.png" alt=""></a>
       <div class="o-du-an" title="${TEN_KHU}"><b>${TEN_KHU}</b></div>

@@ -197,7 +197,7 @@
   function hopO(i, lai) {
     const t = i < 0 ? { ten: '', kieu: 'chu', lua_chon: [], loc: false, nhap: true, giu: '' } : S.truong[i], giu = !!t.giu, doiTen = giu && t.kieu === 'nhieu';
     App.modal({
-      tieuDe: i < 0 ? 'Thêm ô thông tin' : 'Sửa ô thông tin', nut: 'Xong',
+      tieuDe: i < 0 ? 'Thêm ô thông tin' : 'Sửa ô thông tin', huongDan: 'du-an', nut: 'Xong',
       than: html`<div class="luoi mot">${o('Tên ô', html`<input name="ten" value="${t.ten}" maxlength="60" autocomplete="off" placeholder="Ví dụ: Size hay mặc">`, { bat: true })}
         <div class="o"><span>Kiểu</span><div class="da-kieu">${KIEU.map(([k, ten, vd]) => html`<label class="the-chon" title="${vd}"><input type="radio" name="kieu" value="${k}" ${k === t.kieu ? 'checked' : ''} ${giu ? 'disabled' : ''}>${ten}</label>`)}</div>${giu ? html`<small>${t.giu === 'du_lieu' ? 'Đã có khách điền ô này nên không đổi kiểu, không bỏ lựa chọn cũ.' : 'Phần riêng của dự án đang dùng ô này nên không đổi kiểu, không bỏ lựa chọn cũ.'}</small>` : ''}</div>
         <div data-lc hidden>${giu && t.lua_chon.length ? html`<div class="o"><span>Lựa chọn đang có</span>${doiTen ? html`<div class="da-lc">${t.lua_chon.map((c, j) => html`<input data-lc-ten="${j}" value="${c.ten}" maxlength="100" aria-label="Lựa chọn ${j + 1}">`)}</div>` : html`<p>${t.lua_chon.map(c => c.ten).join(', ')}</p>`}</div>` : ''}
@@ -227,7 +227,7 @@
     const c = S.combo[i] || { ten: '', dong: [] }, sp = S.san_pham.filter(s => s.ten.trim());
     if (!sp.length) return App.toast('Nhập tên sản phẩm trước', 'loi');
     App.modal({
-      tieuDe: i < 0 ? 'Thêm combo' : 'Sửa combo', nut: 'Xong',
+      tieuDe: i < 0 ? 'Thêm combo' : 'Sửa combo', huongDan: 'du-an', nut: 'Xong',
       than: html`${o('Tên combo', html`<input name="ten" value="${c.ten}" maxlength="100" autocomplete="off">`, { bat: true })}<div class="da-chon-sp">${sp.map(s => html`<label><span>${s.ten}</span><input type="number" min="0" max="1000" inputmode="numeric" class="so" data-k="${s.k}" name="sl${s.k}" value="${c.dong.find(d => d.k === s.k)?.so || ''}" placeholder="0" aria-label="Số lượng ${s.ten}"></label>`)}</div>`,
       luu: async (f, d) => {
         const dong = $$('[data-k]', d).map(x => ({ k: +x.dataset.k, so: Math.trunc(+x.value || 0) })).filter(x => x.so);
@@ -263,7 +263,7 @@
   function hopDan(lai) {
     let ds = [];
     App.modal({
-      tieuDe: 'Dán danh sách từ Excel', rong: 'rong', nut: 'Thêm vào danh sách',
+      tieuDe: 'Dán danh sách từ Excel', huongDan: 'du-an', rong: 'rong', nut: 'Thêm vào danh sách',
       than: html`<p class="mo da-loi-dan">Chọn các cột Tên, Giá${S.bien_the.length ? ', Màu, Size' : ''} trong Excel, bấm Ctrl+C rồi dán vào đây.</p><textarea name="bang" rows="7" class="so" aria-label="Danh sách" placeholder="Trà sen hộp 100g	180.000&#10;Trà nhài hộp 100g	150.000"></textarea><div data-xem></div>`,
       mo: d => on(d, 'input', 'textarea', tre(() => {
         ds = docBang($('textarea', d).value);

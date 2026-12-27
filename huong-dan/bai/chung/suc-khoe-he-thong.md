@@ -33,6 +33,8 @@ tin | [[Vừa diễn ra]] | Việc mới xảy ra, mới nhất ở trên.
 
 Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Lúc không ai dùng thì không có chấm nào chạy, như vậy là bình thường.
 
+Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Khung Việc nên làm tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
+
 Ngay dưới hình là năm nhóm, nhóm nào vàng hay đỏ thì chuyện nằm ở đó. Kéo xuống nữa có khung cảnh báo.
 
 :::hinh ht-canh-bao Khung cảnh báo
