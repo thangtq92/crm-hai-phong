@@ -7,7 +7,7 @@
   const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error(HONG)); e.src = u; });
   let san = null;
   /* Tải cùng lúc, chạy đúng thứ tự (async = false) */
-  const tai = () => san ||= Promise.all([Promise.all(['vp-san.jpg', 'vp-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(t => anh('/tt/img/' + t))), the('link', { rel: 'stylesheet', href: '/tt/css/ban-do.css' }).then(() => the('link', { rel: 'stylesheet', href: '/tt/css/van-phong.css' })), ...TEP.flat().map(t => the('script', { src: `/tt/js/${t}.js`, async: false }))]).then(([[s, dinh, logo, nd]]) => { window.VP.ANH = { san: s, dinh, logo, nd }; }).catch(e => { san = null; throw e; });
+  const tai = () => san ||= Promise.all([Promise.all(['vp-san.jpg', 'vp-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(t => anh('/tt/img/' + t))), the('link', { rel: 'stylesheet', href: '/tt/css/ban-do.css' }).then(() => the('link', { rel: 'stylesheet', href: '/tt/css/van-phong.css' })).then(() => App.me.tro_ly && the('link', { rel: 'stylesheet', href: '/tt/css/tro-ly.css' })), ...[...TEP.flat(), ...(App.me.tro_ly ? ['tro-ly-hoi', 'tro-ly-vp'] : [])].map(t => the('script', { src: `/tt/js/${t}.js`, async: false }))]).then(([[s, dinh, logo, nd]]) => { window.VP.ANH = { san: s, dinh, logo, nd }; }).catch(e => { san = null; throw e; });
 
   App.page('van-phong', {
     ten: 'Văn phòng', icon: 'van_phong',
