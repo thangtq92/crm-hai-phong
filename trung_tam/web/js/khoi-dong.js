@@ -2,7 +2,7 @@
 /* Khung Trung tâm: menu, điều hướng (cổng đăng nhập ở dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'muc-tieu', 'chat-nb', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
+const NHOM_QT = [['', ['tong-quan', 'muc-tieu', 'chat-nb', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-thue']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
 const NHOM_ND = [['', ['trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
@@ -10,7 +10,7 @@ const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)
 const LINK_MAN = location.pathname.match(/^\/([a-z][a-z0-9-]{1,30})\/([a-z][a-z0-9-]{1,30})$/);
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
 const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc';
-let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
+let CTY = 'Hải Phong', NHAC_GOI = '', _luot = 0, _cua = null, _toi = '';
 /* Có dự án thì màn đầu luôn là chọn dự án; chưa được gắn dự án nào mới vào màn quản trị */
 const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : 'trang-toi';
 App.laQT = () => !!App.me && App.me.vai !== 'thanh_vien';
@@ -55,7 +55,7 @@ App.hetPhien = () => {
 
 App.mo = async () => {
   const q = new URLSearchParams(location.search), noi = q.get('ve') || '', vaiTro = q.get('toi') || '';
-  try { const r = await api.get('/tt/api/toi'); App.me = r.user; if (r.cong_ty) CTY = r.cong_ty; } catch { App.me = null; }
+  try { const r = await api.get('/tt/api/toi'); App.me = r.user; NHAC_GOI = r.nhac || ''; if (r.cong_ty) CTY = r.cong_ty; } catch { App.me = null; }
   if (!App.me) return App.dangNhap();
   if (LINK_MAN) { const [, khu, man] = LINK_MAN; return location.replace(({ admin: '/admin#', toi: '/?o=1#' }[khu] || `/${khu}/#`) + man + location.search); }
   if (QT && !App.laQT()) return location.replace('/'); /* vừa đăng nhập ở /admin bằng tài khoản nhân viên */
@@ -71,7 +71,7 @@ App.mo = async () => {
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', chon: 'Vào dự án', 'chat-nb': 'Chat', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', chon: 'Vào dự án', 'chat-nb': 'Chat', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'khach-thue': 'Khách thuê', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
   const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), ...(QT ? [] : ['trang-toi', 'chon', 'muc-tieu']), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k && i !== 'chat-nb').slice(0, ds.includes('chat-nb') ? 3 : 4).concat(ds.includes('chat-nb') ? 'chat-nb' : []).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.me = null; location.hash = ''; App.dangNhap(); };
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */
@@ -86,7 +86,7 @@ App.mo = async () => {
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.ten, '', App.me)}<span><b>${App.me.ten}</b><small>${App.me.ten_vai}</small></span></button></div></nav>
     <div class="phai"><header class="tren"><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
       <b class="tt-ten">${(QT ? 'Quản trị ' : 'CRM ') + CTY}</b><div class="ten-man"><div class="hieu-dd"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_KHU}</b></small></div><span></span></div>${nutTaiLai()}
-      <button type="button" class="nut-icon chi-dd" data-toi aria-label="Tài khoản của tôi">${App.me.anh ? chuDau(App.me.ten, 'be', App.me) : icon('nguoi')}</button></header><main id="trang"></main></div>
+      <button type="button" class="nut-icon chi-dd" data-toi aria-label="Tài khoản của tôi">${App.me.anh ? chuDau(App.me.ten, 'be', App.me) : icon('nguoi')}</button></header>${NHAC_GOI ? html`<p class="goi-nhac ${/hết hạn|Chưa đọc/.test(NHAC_GOI) ? 'het' : ''}" role="status">${NHAC_GOI}</p>` : ''}<main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map(i => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i]}</span>${demO(i)}</a>`)}${ds.length > 5 ? html`<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button>` : ''}</nav></div>`);
   const goc = $('.khung');
   on(goc, 'click', '[data-toi]', b => App.menu(b, [...(dienThoai() ? _cua.ds.map(d => ({ ten: 'Vào ' + d.ten, anh: d.logo, icon: 'hop', lam: () => App.roi(d.duong) })) : []), ...ngoai.slice(-1).map(m => ({ ...m, lam: () => App.roi(m.duong) })), { ten: 'Thông báo của tôi', icon: 'chuong', lam: () => App.diToi('thong-bao') }, { ten: 'Máy đang đăng nhập', icon: 'khoa', lam: () => App.mayDangVao() }, MUC_TAI_LAI, { ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: () => App.doiMatKhau() }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));

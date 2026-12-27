@@ -15,7 +15,7 @@ import ssl
 import threading
 import time
 
-from . import cai_dat_ht, du_an, nen, thong_bao
+from . import cai_dat_ht, du_an, goi_thue, nen, thong_bao
 from .nen import Loi, bay_gio, chuoi, lui_ngay, nhat_ky, route
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -256,6 +256,8 @@ def xet(c, m):
 
 
 def _keu(k, tieu, ct, dau):
+    if goi_thue.LA_KHACH:  # máy chủ do đơn vị vận hành trông, khách thuê không phải lo
+        return
     thong_bao.bao('he_thong', thong_bao.vai('chu'), tieu, ct, 'suc-khoe', 'Xem sức khỏe', 'Hệ thống', khoa=f'cb:{dau}')
 
 

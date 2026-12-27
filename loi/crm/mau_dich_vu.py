@@ -1,6 +1,7 @@
 """Bộ dữ liệu mẫu cho dự án Dịch vụ: người mẫu, hạng mục ở mọi bước kèm lịch sử duyệt, kho tri thức. Gọi qua Trung tâm lúc tạo dự án.
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
+from . import nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
 LINK = 'https://example.com/tai-lieu-mau'
@@ -15,7 +16,7 @@ HM = [('Bản kế hoạch tổng thể', 0, -34, 'gdk', 1, 0), ('Bộ câu hỏ
 TRI = [('tl', 'Hồ sơ công ty khách hàng', 'Giới thiệu, ngành nghề, sản phẩm chính.', LINK, ''), ('tl', 'Biên bản họp khởi động', 'Mục tiêu, phạm vi, người liên hệ hai bên.', LINK, ''),
        ('so', 'Số năm hoạt động', '12 năm', 'Hồ sơ công ty, trang 2', 'dung'), ('so', 'Số khách đã phục vụ', 'Hai tài liệu ghi hai số khác nhau', 'Hồ sơ công ty và website', 'lech'),
        ('cam', 'tốt nhất thị trường', 'Không có căn cứ để chứng minh.', '', ''), ('cam', 'cam kết 100%', '', '', '')]
-CHU = {'g': ('Gửi duyệt', 'Đã làm xong, mời xem ở link'), 'd': ('Hải Phong duyệt', 'Đạt yêu cầu'), 't': ('Hải Phong trả sửa', 'Phần mở đầu còn dài, rút gọn lại giúp'),
+CHU = {'g': ('Gửi duyệt', 'Đã làm xong, mời xem ở link'), 'd': (f'{nhan.TEN} duyệt', 'Đạt yêu cầu'), 't': (f'{nhan.TEN} trả sửa', 'Phần mở đầu còn dài, rút gọn lại giúp'),
        'k': (f'{dv.TEN_KHACH} duyệt: Người liên hệ (mẫu)', 'Khách xác nhận qua email'), 's': (f'{dv.TEN_KHACH} yêu cầu sửa', 'Khách muốn đổi hình và bổ sung số liệu')}
 
 

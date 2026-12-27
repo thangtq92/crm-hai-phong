@@ -5,7 +5,7 @@ Trả sửa ở bước nào cũng về 0 và bắt buộc có lý do. Trạng t
 Khách chưa đăng nhập: người của Hải Phong ghi lại kết quả khách duyệt, kèm tên người duyệt, ngày và bằng chứng."""
 import re
 
-from . import core, du_an, quyen
+from . import core, du_an, nhan, quyen
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -28,9 +28,9 @@ CREATE INDEX IF NOT EXISTS dvt_loai ON dv_tri(bo, loai, id);
 LAM, HP, KHACH, XONG = range(4)
 C = du_an.D['dich_vu']
 TEN_KHACH = C.get('khach') or 'Khách'
-TT = ['Đang làm', 'Chờ Hải Phong duyệt', f'Chờ {TEN_KHACH} duyệt', 'Xong']
+TT = ['Đang làm', f'Chờ {nhan.TEN} duyệt', f'Chờ {TEN_KHACH} duyệt', 'Xong']
 # việc: (từ trạng thái, câu ghi trong lịch sử)
-BUOC = {'gui': (LAM, 'Gửi duyệt'), 'duyet': (HP, 'Hải Phong duyệt'), 'tra': (HP, 'Hải Phong trả sửa'),
+BUOC = {'gui': (LAM, 'Gửi duyệt'), 'duyet': (HP, f'{nhan.TEN} duyệt'), 'tra': (HP, f'{nhan.TEN} trả sửa'),
         'khach_duyet': (KHACH, f'{TEN_KHACH} duyệt'), 'khach_tra': (KHACH, f'{TEN_KHACH} yêu cầu sửa'), 'mo_lai': (XONG, 'Mở lại')}
 
 

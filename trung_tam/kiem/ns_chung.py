@@ -71,7 +71,7 @@ class May:
         t = os.path.join(self.tam, 'trung-tam', 'gio-gia.txt')
         with open(t + '.moi', 'w', encoding='ascii') as f:
             f.write(s)
-        for lan in range(20):  # máy chủ đang đọc đúng lúc đó thì Windows không cho thay tệp
+        for lan in range(20):  # Windows từ chối thay tệp đúng lúc máy chủ thử đang đọc
             try:
                 return os.replace(t + '.moi', t)
             except PermissionError:
