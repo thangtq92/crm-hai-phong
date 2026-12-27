@@ -1,0 +1,10 @@
+/* Hộp Xuất ra Excel */
+.xuat-phu { margin: 0 0 10px; }
+.xuat-nhanh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .xuat-nhanh b { margin-right: auto; }
+.xuat-nhom { margin: 14px 0 0; padding: 0; border: 0; } .xuat-nhom legend { margin-bottom: 6px; padding: 0; font-size: var(--chu-nho); font-weight: 650; }
+.xuat-thu-tu { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: xuat; }
+.xuat-thu-tu > [data-k] { display: inline-flex; align-items: center; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); cursor: grab; counter-increment: xuat; }
+.xuat-thu-tu > [data-k] > span::before { content: counter(xuat) '. '; color: var(--mo, inherit); }
+.xuat-thu-tu > [data-k] > button { min-width: 28px; min-height: 32px; border: 0; background: none; font: inherit; font-size: 18px; cursor: pointer; } .xuat-thu-tu > [data-k] > button:disabled { opacity: .25; cursor: default; }
+.xuat-chung { margin-top: 16px; }
+@media (max-width: 860px) { .xuat-thu-tu > [data-k] > button { min-width: 40px; min-height: 42px; } }

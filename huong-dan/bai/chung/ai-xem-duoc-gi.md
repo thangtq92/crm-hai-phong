@@ -46,10 +46,11 @@ lam | [[Làm được]] | Các việc được phép.
 khong | [[Không làm được]] | Đọc kỹ dòng này. Việc nào người đó cần thì quay lại bật.
 :::
 
-## Ba quyền cần giao cẩn thận
+## Bốn quyền cần giao cẩn thận
 
 - [[Xem khách và số liệu cả đội]]: bật là thấy khách của mọi người.
 - [[Xuất danh sách khách]]: tệp tải về có số điện thoại khách.
+- [[Xuất đơn hàng, báo cáo ra Excel]]: tắt thì mọi nút xuất đơn hàng, xuất bảng báo cáo đều ẩn. Bật mà không bật quyền Xuất danh sách khách thì tệp không có tên, số điện thoại, địa chỉ.
 - [[Giảm giá, duyệt xin giảm]]: không bị giới hạn mức giảm.
 
 ## Đổi vai trò cho một người

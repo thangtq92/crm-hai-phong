@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong chín mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_pos.py
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -38,6 +38,18 @@ Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng n
 | {{loi/crm/muc_don.py:TEN[huy]}} | Đơn đã hủy | Xem lại lý do hủy |
 
 Cộng chín mục luôn bằng tổng số đơn, nên không có đơn nào nằm ngoài.
+
+## Xuất đơn ra Excel
+
+Nút [[Xuất Excel]] ở đầu màn Đơn hàng (trên điện thoại nằm trong nút Lọc) xuất đúng các đơn đang lọc, mỗi tệp tối đa {{loi/crm/api_xuat.py:TOI_DA_DON}} đơn.
+
+1. Lọc ngày, trạng thái, sale như muốn có trong tệp, rồi bấm [[Xuất Excel]].
+2. Tích cột cần lấy. Kéo hoặc bấm mũi tên ở phần Thứ tự cột để xếp lại.
+3. Bấm [[Tải tệp .xlsx]]. Lần sau mở ra, CRM nhớ sẵn các cột vừa chọn.
+
+Quản lý bật [[Đặt làm cột mặc định cho cả dự án]] thì ai chưa tự chọn cột sẽ dùng bộ cột đó. Các bảng trong Báo cáo cũng xuất được: bấm nút mũi tên tải ở góc bảng.
+
+Không thấy nút là vai trò của bạn chưa được bật quyền xuất, hãy nhờ quản lý.
 
 ## Ai cập nhật các mục này
 

@@ -4,16 +4,11 @@ const BCB = {
   /* cot: [{ten, v: d => html, csv?: d => giá trị, phai?: số căn phải, an?: ẩn trên điện thoại}] */
   bang: (cot, ds) => html`<div class="bang"><table class="bcb-bang ${cot[0].ten === 'Khách' ? 'bcb-ds' : ''}"><thead><tr>${cot.map(c => html`<th scope="col" class="${c.phai ? 'phai-chu' : ''} ${c.an ? 'bcb-an' : ''}">${c.ten}</th>`)}</tr></thead>
     <tbody>${ds.map(d => html`<tr>${cot.map(c => html`<td class="${c.phai ? 'phai-chu so' : ''} ${c.an ? 'bcb-an' : ''}">${c.v(d)}</td>`)}</tr>`)}</tbody></table></div>`,
-  /* Tệp mở thẳng bằng Excel ra đúng cột và dấu tiếng Việt ở mọi máy: cách nhau bằng tab, mã UTF-16 */
-  taiBang(ten, cot, ds) {
-    const o = v => { let s = String(v ?? ''); if (typeof v !== 'number' && /^[=+\-@\t]/.test(s)) s = "'" + s; return /["\t\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-    const s = '\uFEFF' + [cot.map(c => c.ten), ...ds.map(d => cot.map(c => (c.csv || c.v)(d)))].map(h => h.map(o).join('\t')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([Uint16Array.from(s, c => c.charCodeAt(0))], { type: 'text/csv' }));
-    a.download = ten + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); App.toast('Đã tải ' + a.download);
-  },
-  nutTai: id => html`<button type="button" class="nut-icon bcb-tai" data-tai="${id}" title="Tải bảng này (CSV)" aria-label="Tải bảng này (CSV)">${icon('tai')}</button>`,
+  /* Mở hộp chọn cột rồi tải .xlsx (js/xuat.js). ma: tên bảng cố định để nhớ cột đã chọn; ky: khoảng ngày ghi thêm vào tên tệp */
+  taiBang(ma, ky, cot, ds) { return App.xuatBang({ ma, ky, cot, ds }); },
+  nutTai: id => App.co('xuat_bc') ? html`<button type="button" class="nut-icon bcb-tai" data-tai="${id}" title="Xuất bảng này ra Excel" aria-label="Xuất bảng này ra Excel">${icon('tai')}</button>` : '',
   /* Gắn nút tải: bangTai = { id: [tên tệp, cột, dữ liệu] } */
-  ganTai(than, st, bangTai) { on(than, 'click', '[data-tai]', b => { const [ten, cot, ds, luc] = bangTai[b.dataset.tai]; BCB.taiBang(`${ten}-${luc || st.tu + '-' + st.den}`, cot, ds); }); },
+  ganTai(than, st, bangTai) { on(than, 'click', '[data-tai]', b => { const [ten, cot, ds, luc] = bangTai[b.dataset.tai]; BCB.taiBang(ten, luc || st.tu + '-' + st.den, cot, ds); }); },
   khoi: (rong, ten, than, { phu = '', phai = '' } = {}) => html`<section class="khoi bcb-khoi ${rong}"><div class="khoi-dau">${BD.tieu(ten, { phu })}${phai}</div>${than}</section>`,
   /* Số ít mà ghi tăng 200% thì dễ hiểu lầm: dưới 5 lượt thì ghi thẳng số kỳ trước */
   soNho: (nay, cu, dem, dv, phu) => dem >= 5 ? { doi: doiKy(nay, cu, { nguoc: true }), phu } : { phu: `kỳ trước ${fmt.so(dem)} ${dv}` },

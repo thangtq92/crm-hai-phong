@@ -1,7 +1,7 @@
 {
  "_ban": "3.64",
  "ai-xem-duoc-gi": {
-  "loi/crm/quyen.py": "ef3ed7e5925a",
+  "loi/crm/quyen.py": "537ba7459f47",
   "loi/web/js/phan-quyen.js": "9132c73d39c2",
   "loi/web/js/cai-dat.js": "e9e6850a24e4"
  },
@@ -82,8 +82,10 @@
  },
  "don-dang-o-dau": {
   "loi/crm/muc_don.py": "d94159145c86",
-  "loi/web/js/don.js": "72586813be0f",
-  "loi/crm/don_pos.py": "00128acb1e6b"
+  "loi/web/js/don.js": "3c7db3d405f3",
+  "loi/crm/don_pos.py": "4cafa7b84cca",
+  "loi/crm/api_xuat.py": "f0b670fb3528",
+  "loi/web/js/xuat.js": "c809fe0e7370"
  },
  "don-tu": {
   "trung_tam/ns_don_tu.py": "d3833999a443",
@@ -188,10 +190,10 @@
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "e9e6850a24e4",
-  "loi/web/js/don.js": "72586813be0f",
+  "loi/web/js/don.js": "3c7db3d405f3",
   "loi/web/js/viec.js": "ad578f072ac8",
-  "loi/crm/api_don.py": "7b4213dbe6b0",
-  "loi/crm/quyen.py": "ef3ed7e5925a"
+  "loi/crm/api_don.py": "d8e73ec5c262",
+  "loi/crm/quyen.py": "537ba7459f47"
  },
  "khai-thac-khach": {
   "du_an/msmile/web/js/khai-thac.js": "79bfce5a6423",
@@ -200,8 +202,8 @@
   "loi/crm/khach_cu.py": "b960c9405276"
  },
  "len-don-dung": {
-  "loi/web/js/don.js": "72586813be0f",
-  "loi/crm/api_don.py": "7b4213dbe6b0",
+  "loi/web/js/don.js": "3c7db3d405f3",
+  "loi/crm/api_don.py": "d8e73ec5c262",
   "loi/crm/du_an.py": "10a8d7f170c2"
  },
  "lich-cham-soc": {
@@ -264,10 +266,10 @@
   "loi/crm/api_san_pham.py": "1f33ae444594"
  },
  "so-hay-hoan": {
-  "loi/crm/don_pos.py": "00128acb1e6b",
+  "loi/crm/don_pos.py": "4cafa7b84cca",
   "loi/crm/don_xl.py": "4029133716c6",
   "loi/crm/muc_don.py": "d94159145c86",
-  "loi/web/js/don.js": "72586813be0f"
+  "loi/web/js/don.js": "3c7db3d405f3"
  },
  "suc-khoe-he-thong": {
   "trung_tam/web/js/suc-khoe.js": "5c317dfe6141",
@@ -367,7 +369,7 @@
  "vi-sao-so-khac-nhau": {
   "loi/crm/doanh_so.py": "d7d7f15e0ef2",
   "loi/web/js/bc-tong-quan.js": "76f51adf77e8",
-  "loi/web/js/don.js": "72586813be0f"
+  "loi/web/js/don.js": "3c7db3d405f3"
  },
  "viec-duoc-giao": {
   "trung_tam/viec_dv.py": "2dd4ea2b4264",

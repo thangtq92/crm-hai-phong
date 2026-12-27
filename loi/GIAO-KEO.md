@@ -45,7 +45,11 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | POST /api/cai_dat/luu | các khóa CAI_DAT | quản lý |
 | GET /api/nhan_vien | | quản lý: {ds:[id,name,username,role,active,co_mk,so_khach]} |
 | POST /api/nhan_vien/luu | id?,name,username,role,active,password? | quản lý. Không tự khóa/hạ quyền mình; đổi mật khẩu hoặc khóa ⇒ xóa sessions người đó. Mật khẩu ≥8 |
-| GET /api/xuat/khach | | quản lý; Tep CSV UTF-8 có BOM; ô bắt đầu bằng = + - @ thêm dấu ' phía trước |
+| GET /api/xuat/khach | | quyền khach_xuat; tệp .xlsx |
+| GET /api/don/xuat_bang | cot (khóa cột cách nhau dấu phẩy, đúng thứ tự) + mọi bộ lọc của /api/don | quyền xuat_bc và don; tệp .xlsx, đơn trong phạm vi người gọi, tối đa 20.000 đơn. Cột name, receiver, phone, address, note cần thêm khach_xuat, thiếu ⇒ 403. Ghi nhật ký |
+| POST /api/xuat/bang | ten, cot[tên cột], dong[[ô chữ hoặc số]] | quyền xuat_bc; đóng bảng đang xem thành tệp .xlsx, tối đa 5.000 dòng, 80 cột. Không đọc dữ liệu CRM. Ghi nhật ký |
+| GET /api/xuat/cot | bang | quyền xuat_bc; {rieng, chung: {chon[], bo[]} hoặc null, dat_chung}. bang=don thêm cot [{k, ten, nhom, san}], toi_da |
+| POST /api/xuat/cot | bang, chon[], bo[], chung | nhớ cột cho mình; chon trống = quên. chung=true: mặc định cả dự án, cần xem_het và ghi |
 | POST /api/nhap/xem (raw, q.ten) | tệp .xlsx/.csv | {cot:[tiêu đề], dong:[{hang, name,phone,area,age,source,campaign,ad_content,note,xung_ho, tt:'moi'/'trung'/'loi', ly_do}], dem:{moi,trung,loi}} |
 | POST /api/nhap/luu | dong[],chia_deu:[owner_ids],source | {so,bo_qua}. Quản lý chia cho ai cũng được, sale chỉ nhận về mình. Kiểm lại SĐT ở máy chủ |
 | GET /api/mau/co , POST /api/mau/tao , POST /api/mau/xoa | | quản lý; {co:bool,so} |
