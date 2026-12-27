@@ -28,7 +28,9 @@
     if (TT && khu === QT) { const [id, q] = duong.split('?'); return App.diToi(id, Object.fromEntries(new URLSearchParams(q))); }
     App.roi((khu ? '/admin#' : '/?o=1#') + duong);
   };
-  const MUC = { gap: 'Gấp', lam: 'Cần làm', biet: 'Để biết' };
+  const MUC = { gap: 'Gấp', lam: 'Cần làm', biet: 'Để biết' }, HINH_MUC = { gap: 'canh', lam: 'viec', biet: 'chuong' };
+  const LOC = [['tat', 'Tất cả'], ['lam', 'Cần làm'], ['chua', 'Chưa đọc']], HET = { tat: 'Chưa có thông báo nào', lam: 'Không còn việc nào chờ bạn', chua: 'Bạn đã đọc hết' };
+  const so = (k, d) => d?.[k] && k !== 'tat' ? html`<em class="${k === 'lam' ? d.gap ? 'gap' : 'lam' : ''}">${d[k] > 99 ? '99+' : d[k]}</em>` : '';
   /* ---------- Xử lý ngay trên tin ---------- */
   const VIEC = [['Chờ nhận', 'moi'], ['Đang làm', 'dang'], ['Chờ duyệt', 'chu-y'], ['Đã xong', 'tot']];
   const LAM = { nhan: 'Nhận việc', xong: 'Báo xong', duyet: 'Duyệt', tra: 'Trả lại', lui_duoc: 'Đồng ý lùi', lui_khong: 'Giữ hạn cũ', hoi: 'Hỏi lại', lui: 'Xin lùi hạn', tra_loi: 'Trả lời' };
@@ -47,16 +49,16 @@
     if (k === 'tra_loi') return hop('Trả lời', html`<b>${t.tieu}</b><small class="mo">${t.nd}</small>`, 'Gửi', oChu('Câu trả lời'), async f => { await goi('tb/tra-loi', { id: t.hoi, nd: f.nd }); await xong(); }, 'Đã trả lời');
     if (k === 'lui') { const toi = congNgay(v.han < homNay() ? homNay() : v.han, 1); return hop('Xin lùi hạn', html`<b>${ten}</b><small class="mo">Hạn đang là ${fmt.ngay(v.han)}</small>`, 'Gửi', html`${o('Lùi tới ngày', oNgay('han', toi, { min: toi }), { bat: true })}${oChu('Lý do')}`, async f => { await goi('viec/lui', { viec: v.id, han: f.han, ly_do: f.nd }); sau?.(); }, 'Đã gửi, chờ người giao đồng ý'); }
   };
-  const dong = t => html`<div class="tb-dong ${t.doc ? 'da' : 'moi'}" data-tin="${t.id}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
+  const dong = t => html`<div class="tb-dong ${t.doc ? 'da' : 'moi'}" data-tin="${t.id}" data-muc="${t.muc}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
     <div><b>${t.tieu}</b>${t.nd ? html`<p>${t.nd}</p>` : ''}${t.viec ? html`<p class="tb-viec"><span class="tt ${VIEC[t.viec.tt][1]}">${VIEC[t.viec.tt][0]}</span>${t.viec.tt < 3 ? html`<span class="${t.viec.tre ? 'tre' : ''}">${t.viec.tre ? 'Trễ hạn' : 'Hạn'} ${fmt.ngayNgan(t.viec.han)}</span>` : ''}${t.viec.lui ? html`<span>Xin lùi tới ${fmt.ngayNgan(t.viec.lui.han)}</span>` : ''}</p>` : ''}</div><small><time>${khi(t.luc)}</time><span>${t.noi}</span></small>
     <div class="tb-lam">${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${nutXuLy(t)}${t.duong ? html`<button type="button" class="nut be" data-mo>${nutDuong(t) || 'Mở'}</button>` : ''}${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}</div></div>`;
   /* Chưa đọc lên trước, chia theo mức gấp; đã đọc gom theo ngày */
   const nhom = ds => {
     let cu = null;
     const ngay = s => s === homNay() ? 'Hôm nay' : s === congNgay(homNay(), -1) ? 'Hôm qua' : thuNgay(s);
-    return ds.map(t => { const k = t.doc ? t.luc.slice(0, 10) : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${t.doc ? 'da' : k}">${t.doc ? html`${ngay(k)}<small>Đã đọc</small>` : MUC[k]}</h3>` : ''}${dong(t)}`; });
+    return ds.map(t => { const k = t.doc ? t.luc.slice(0, 10) : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${t.doc ? 'da' : k}">${t.doc ? html`${ngay(k)}<small>Đã đọc</small>` : html`<span>${icon(HINH_MUC[k])}${MUC[k]}</span><small>${ds.filter(i => !i.doc && i.muc === k).length} tin</small>`}</h3>` : ''}${dong(t)}`; });
   };
-  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); if ('dd' in r) App.diemDanh?.(r.dd); };
+  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, lam: r.lam, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); if ('dd' in r) App.diemDanh?.(r.dd); };
   /* Gắn cho mọi nơi có danh sách tin: lay() trả mảng tin đang hiện, sau() gọi khi có tin vừa đọc */
   const gan = (el, lay, sau) => {
     const tin = b => lay().find(t => t.id === +b.closest('[data-tin]').dataset.tin);
@@ -78,12 +80,14 @@
     if (!noi || !co()) return b?.remove();
     if (b && b.parentElement !== noi) { b.remove(); b = null; }
     if (!b) {
-      b = document.createElement('button'); b.type = 'button'; b.className = 'nut-icon chuong'; b.dataset.chuong = ''; b.setAttribute('aria-haspopup', 'dialog');
+      b = document.createElement('button'); b.type = 'button'; b.className = 'chuong'; b.dataset.chuong = ''; b.setAttribute('aria-haspopup', 'dialog');
       if (oBen) $('#gon', oBen).before(b); else noi.append(b);
       b.addEventListener('click', () => moBang(b));
     }
     const n = D?.chua || 0;
-    ve(b, html`${icon('chuong')}${n ? html`<em class="${D.gap ? 'gap' : ''}">${n > 99 ? '99+' : n}</em>` : ''}`);
+    b.classList.toggle('co-tin', n > 0); b.classList.toggle('co-gap', !!D?.gap);
+    if (n > (+b.dataset.n || 0)) { b.classList.remove('rung'); void b.offsetWidth; b.classList.add('rung'); } b.dataset.n = n; /* có tin mới thì lắc một lần */
+    ve(b, html`${icon('chuong')}<span>Thông báo</span>${n ? html`<em class="${D.gap ? 'gap' : ''}">${n > 99 ? '99+' : n}</em>` : ''}`);
     b.title = n ? `${n} thông báo chưa đọc` : 'Thông báo'; b.setAttribute('aria-label', b.title);
     tenThe();
   };
@@ -92,14 +96,14 @@
     if (bang) return dongBang();
     const h = bang = document.createElement('section'); h.className = 'tb-bang'; h.popover = 'auto'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Thông báo');
     let loc = 'tat', ds = [], tong = 0;
-    ve(h, html`<header><h2>Thông báo</h2><div class="tab" role="group" aria-label="Lọc">${[['tat', 'Tất cả'], ['chua', 'Chưa đọc']].map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}</button>`)}</div></header>
+    ve(h, html`<header><h2>Thông báo</h2><div class="tab" role="group" aria-label="Lọc">${LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${so(k, D)}</button>`)}</div></header>
       <div class="tb-cuon" data-ds><p class="mo tb-rong">Đang tải</p></div><footer><button type="button" data-het>Đánh dấu đã đọc</button><button type="button" data-tat-ca>Xem tất cả, cách nhận</button></footer>`);
     document.body.append(h); h.showPopover();
     const dat_ = () => { const r = nut.getBoundingClientRect(), w = h.offsetWidth; h.style.top = r.bottom + 8 + 'px'; if (!dienThoai()) h.style.left = Math.max(8, r.left > innerWidth / 2 ? r.right - w : Math.min(r.left, innerWidth - w - 8)) + 'px'; h.style.maxHeight = innerHeight - r.bottom - 20 - (dienThoai() ? 58 : 0) + 'px'; };
     dat_();
     h.addEventListener('toggle', e => { if (e.newState === 'closed') { h.remove(); if (bang === h) setTimeout(() => { bang = null; }, 0); } });
-    const veDs = () => ve($('[data-ds]', h), ds.length ? html`${nhom(ds)}${tong > ds.length ? html`<p class="mo tb-rong">Còn ${tong - ds.length} thông báo ở Xem tất cả</p>` : ''}` : html`<div class="tb-rong"><b>${loc === 'chua' ? 'Bạn đã đọc hết' : 'Chưa có thông báo nào'}</b><p class="mo">Việc mới sẽ hiện ở đây.</p></div>`);
-    const tai_ = async () => { try { const r = await goi(`tb?loc=${loc}&moi=20`); ds = r.ds; tong = r.tong; dat(r); ghiMoi(r.moi); veDs(); } catch (e) { ve($('[data-ds]', h), html`<p class="mo tb-rong">${e.message}</p>`); } };
+    const veDs = () => ve($('[data-ds]', h), ds.length ? html`${nhom(ds)}${tong > ds.length ? html`<p class="mo tb-rong">Còn ${tong - ds.length} thông báo ở Xem tất cả</p>` : ''}` : html`<div class="tb-rong"><b>${HET[loc]}</b><p class="mo">Việc mới sẽ hiện ở đây.</p></div>`);
+    const tai_ = async () => { try { const r = await goi(`tb?loc=${loc}&moi=20`); ds = r.ds; tong = r.tong; dat(r); ghiMoi(r.moi); veDs(); $$('[data-loc]', h).forEach(i => { const [k, t] = LOC.find(l => l[0] === i.dataset.loc); ve(i, html`${t}${so(k, D)}`); }); } catch (e) { ve($('[data-ds]', h), html`<p class="mo tb-rong">${e.message}</p>`); } };
     gan(h, () => ds, roi => roi || tai_());
     on(h, 'click', '[data-loc]', b => { loc = b.dataset.loc; $$('[data-loc]', h).forEach(i => i.setAttribute('aria-pressed', String(i === b))); tai_(); });
     on(h, 'click', '[data-het]', b => App.lam(b, async () => { dat(await goi('tb/doc', { het: true })); await tai_(); if (TT && App.hien === 'thong-bao') App.lamMoi(); }));
@@ -130,7 +134,7 @@
     dangTai = true; luc = Date.now();
     try { const r = await goi('tb/dem' + (document.hidden ? '?an=1' : '')); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
   };
-  App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM, RA };
+  App.TB = { LOC, HET, so, goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM, RA };
   App.chuong = () => { D = null; hien(); tai(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 3000) tai(); });

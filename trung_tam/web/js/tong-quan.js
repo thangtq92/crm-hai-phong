@@ -23,8 +23,7 @@
   App.page('tong-quan', {
     ten: 'Tổng quan', icon: 'dong_ho',
     async render(el, q) {
-      /* Mặc định Tháng này: sáng sớm mở ra vẫn có số để đọc, hôm nay nằm ngay trong thẻ lớn */
-      const [k, tu, den] = ky.doc(q, 'thang'), so = SO.find(x => x[0] === q.so) || SO[0], xem = ['tien', 'khach', 'ads'].includes(q.xem) ? q.xem : 'ban';
+      const [k, tu, den] = ky.doc(q), so = SO.find(x => x[0] === q.so) || SO[0], xem = ['tien', 'khach', 'ads'].includes(q.xem) ? q.xem : 'ban';
       const lay = () => api.get('/tt/api/tong-quan', { tu, den }), layT = () => api.get('/tt/api/toan-canh', { tu, den });
       const di = them => App.diToi('tong-quan', Object.fromEntries(Object.entries({ ...(q.ky ? ky.q(k, tu, den) : {}), so: q.so, xem: q.xem, ...them }).filter(([, v]) => v)));
       let d = await lay(), T = null, hongT = '', locN = '';

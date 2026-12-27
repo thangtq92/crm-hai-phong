@@ -20,14 +20,14 @@
 
   /* ---------- Thông báo của tôi ---------- */
   const daNhan = async (el, q) => {
-    const loc = q.loc === 'chua' ? 'chua' : 'tat', trang = +q.trang || 1, moi = soDong(), D = await api.get('/tt/api/tb', { loc, trang, moi });
+    const loc = TB.LOC.some(l => l[0] === q.loc) ? q.loc : 'tat', trang = +q.trang || 1, moi = soDong(), D = await api.get('/tt/api/tb', { loc, trang, moi });
     const di = them => App.diToi('thong-bao', Object.fromEntries(Object.entries({ loc: q.loc, ...them }).filter(([, v]) => v)));
     TB.dat(D);
-    ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${[['tat', 'Tất cả'], ['chua', 'Chưa đọc']].map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${k === 'chua' && D.chua ? ` (${D.chua})` : ''}</button>`)}</div>
+    ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${TB.LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${TB.so(k, D)}</button>`)}</div>
         ${D.chua ? html`<button type="button" class="nut" data-het title="Đánh dấu đã đọc hết">${icon('xong')}Đã đọc hết</button>` : ''}</div>
-      ${D.ds.length ? html`${phanTrang({ tong: D.tong, trang, moi })}${TB.nhom(D.ds)}` : trong(loc === 'chua' ? 'Bạn đã đọc hết' : 'Chưa có thông báo nào', 'Việc mới sẽ hiện ở đây và ở chuông góc trên.')}</section>`);
+      ${D.ds.length ? html`${phanTrang({ tong: D.tong, trang, moi })}${TB.nhom(D.ds)}` : trong(TB.HET[loc], 'Việc mới sẽ hiện ở đây và ở chuông góc trên.')}</section>`);
     TB.gan(el, () => D.ds, roi => roi || App.lamMoi());
-    on(el, 'click', '[data-loc]', b => di({ loc: b.dataset.loc === 'chua' ? 'chua' : '' }));
+    on(el, 'click', '[data-loc]', b => di({ loc: b.dataset.loc === 'tat' ? '' : b.dataset.loc }));
     on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({ trang: '' }));
     on(el, 'click', '[data-het]', b => App.lam(b, async () => { const r = await api.post('/tt/api/tb/doc', { het: true }); TB.dat(r); if (r.chua) App.toast(`Còn ${r.chua} thông báo cần bạn bấm Đã đọc từng tin`); App.lamMoi(); }));
   };

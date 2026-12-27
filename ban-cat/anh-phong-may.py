@@ -1,7 +1,7 @@
 """Lọc hạt kết quả của ve-phong-may.js rồi ghi ảnh cho sa bàn Sức khỏe hệ thống.
 python -X utf8 ban-cat/anh-phong-may.py <thư mục của bước trước> <ngang|doc> [xem]
-Ra trung_tam/web/img/pm-<kiểu>.jpg (nền), pm-<kiểu>-1..n.jpg (mỗi kênh màu là đèn của một nút), web/js/pm-<kiểu>.js (tọa độ).
-Giá trị lưu = căn bậc hai (sáng / MAX), sa-ban-ve.js đọc ngược lại đúng cách này. Thêm chữ xem: chỉ ghép thử ra xem.jpg."""
+Ra ban-cat/phong-may/pm-<kiểu>.jpg (nền), pm-<kiểu>-1..n.jpg (mỗi kênh màu là đèn của một nút), web/js/pm-<kiểu>.js (tọa độ).
+Giá trị lưu = căn bậc hai (sáng / MAX). Xong thì chạy ghep-phong-may.py để ra hình cho trang. Thêm chữ xem: chỉ ghép thử ra xem.jpg."""
 import json
 import os
 import sys
@@ -82,7 +82,8 @@ if xem:
     x = x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14)
     Image.fromarray((np.clip(x, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save(os.path.join(vao, 'xem.jpg'), quality=92)
 else:
-    ra = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'trung_tam', 'web', 'img', f'pm-{kieu}')
+    goc = os.path.dirname(os.path.abspath(__file__))
+    ra = os.path.join(goc, 'phong-may', f'pm-{kieu}')
     print('nền', ghi(nen, ra + '.jpg', W, 88, MAX))
     lop = np.concatenate([lop, mn], 2)
     while lop.shape[2] % 3:
@@ -90,7 +91,7 @@ else:
     for i in range(0, lop.shape[2], 3):
         print('lớp', i // 3 + 1, ghi(lop[..., i:i + 3], f'{ra}-{i // 3 + 1}.jpg', round(W * .75), 82, MAX_LOP))
     so['lop'] = lop.shape[2] // 3
-    js = os.path.join(os.path.dirname(ra), '..', 'js', f'pm-{kieu}.js')
+    js = os.path.join(goc, '..', 'trung_tam', 'web', 'js', f'pm-{kieu}.js')
     with open(js, 'w', encoding='utf-8', newline='\n') as f:
         f.write(f"/* Tọa độ trong ảnh phòng máy, do ban-cat/anh-phong-may.py ghi ra, không sửa tay */\n(window.PhongMay ||= {{}}).{kieu} = {json.dumps(so, separators=(',', ':'))};\n")
     print('tọa độ', os.path.getsize(js))

@@ -11,7 +11,7 @@ tiep: mot-ngay-voi-crm, cai-dat-he-thong
 
 ## Đọc chuông trên điện thoại
 
-Số đỏ trên chuông là số tin chưa đọc. Chạm vào chuông để mở.
+Số trên chuông là số tin chưa đọc. Chuông nền đỏ là đang có việc gấp. Chạm vào chuông để mở.
 
 :::hinh ht-thong-bao-dt Chuông trên điện thoại
 chuong | Chuông | Ở góc trên, màn nào cũng có.
@@ -20,11 +20,13 @@ mo | Nút trong tin | Chạm là tới đúng đơn, đúng việc.
 tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn loại tin muốn nhận.
 :::
 
-Tin chưa đọc đứng trên, xếp theo mức gấp. Tin đã đọc nằm dưới, gom theo ngày.
+Tin chưa đọc đứng trên, xếp theo mức gấp. Mỗi mức một màu nền: đỏ là gấp, vàng là cần làm, xanh là để biết. Tin đã đọc nằm dưới, gom theo ngày.
+
+Nhiều tin quá thì bấm [[Cần làm]] ở đầu khung. Lúc đó chỉ còn việc gấp và việc cần làm mà bạn chưa đọc.
 
 Có việc mới được giao, việc sắp tới hạn, việc được duyệt hay bị trả lại cũng báo ở đây, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
-Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái.
+Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái. Ở Trung tâm thì là nút [[Thông báo]] ở góc trên bên phải.
 
 ## Xử lý ngay trên chuông
 
@@ -44,7 +46,7 @@ Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở th�
 
 :::hinh ht-thong-bao Màn Thông báo của tôi
 chua | [[Chưa đọc]] | Chỉ hiện tin còn sót.
-gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm.
+gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm, xanh là để biết.
 mo | Nút trong tin | Mở đúng chỗ cần xử lý.
 xn | [[Đã đọc]] | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc.
 het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.

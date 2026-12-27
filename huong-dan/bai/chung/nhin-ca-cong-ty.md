@@ -18,6 +18,8 @@ Từng người | Ai làm gì, ai dồn việc
 
 ## Bước 1: Đọc Cần chú ý, rồi nhìn tiền
 
+Mở màn là thấy số của hôm nay. Muốn xem dài hơn thì bấm nút [[Hôm nay]] dưới tiêu đề rồi chọn mốc, ví dụ Tháng này như ảnh dưới.
+
 :::hinh so-tong-quan Nhìn từ khối Cần chú ý ngược lên hàng tiền
 canh | [[Cần chú ý]] | Chỗ bất thường, nặng đứng trước. Bấm Mở để vào nơi cần xử lý.
 tien | [[Đã giao xong]] | Tiền các đơn khách đã nhận.

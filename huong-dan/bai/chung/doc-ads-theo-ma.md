@@ -34,7 +34,7 @@ Mục [[Lãng phí]] gom tiền đã chi cho camp không ra đơn. Chưa có đ�
 :::hinh mkt-ads-bang Đổi cách xem để tìm đúng chỗ ra tiền
 canh | Mục [[Cần xem]] | Có phần [[Trước khi tắt camp, xem đã]], nhắc những camp dễ bị tắt nhầm. Đọc phần này trước khi tắt.
 cap | Cách xem | Theo chiến dịch, nhóm quảng cáo, mã hàng, Page, tài khoản hoặc từng ngày.
-muc | Lọc theo đánh giá | Bấm Yếu để chỉ còn camp cần xử lý.
+muc | Lọc nhanh | Nằm ngay trên đầu bảng. Bấm Yếu để chỉ còn camp cần xử lý.
 cot | [[Đánh giá]] | CRM xếp theo mức đội đã đặt. Quản lý sửa mức này ở phần [[Ngưỡng đánh giá]].
 ten | Tên camp | Bấm để xem các nhóm và quảng cáo bên trong.
 sao | Ngôi sao | Gắn để theo dõi. Dòng có sao luôn nằm trên cùng, cả đội cùng thấy.
