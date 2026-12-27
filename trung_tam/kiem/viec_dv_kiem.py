@@ -114,6 +114,27 @@ with May(8729) as m:
     kt('gửi rồi Chủ duyệt là xong hẳn', tn.post('/tt/api/viec/buoc', {'id': v[0]['id'], 'viec': 'xong', 'ly_do': 'Đã lên trang'})[0] == 200
        and chu.post('/tt/api/viec/buoc', {'id': v[0]['id'], 'viec': 'duyet'})[0] == 200 and cua('Trang chủ')[0]['tt'] == 3)
 
+    # Tạo kèm dữ liệu mẫu, rồi xóa trong lúc một hạng mục mẫu đã giao cho người thật
+    r = chu.post('/tt/api/du-an/tao', {**goc, 'ma': 'khach-mau', 'ten': 'Khách mẫu', 'mau': True})
+    kt('tạo dự án dịch vụ kèm mẫu', r[0] == 200 and r[1].get('mau') == 18, r)
+    kh = chu.get('/khach-mau/api/dv/hm?moi_trang=100')[1]
+    hm = next(h for h in kh['ds'] if h['ten'] == 'Báo cáo giữa kỳ (mẫu)')
+    nv = {n['name']: n['id'] for n in chu.get('/khach-mau/api/nhan_vien')[1]['ds']}
+    h = chu.get(f"/khach-mau/api/dv/hm/mot?id={hm['id']}")[1]
+    h = h.get('hm') or h
+    r = chu.post('/khach-mau/api/dv/hm', {**{x: h.get(x) for x in ('id', 'ten', 'gd_id', 'nhom', 'mo_ta', 'xong_khi', 'link', 'tu', 'han', 'updated')}, 'lam_id': nv['Người a'], 'duyet_id': None, 'khach_duyet': True})
+    kt('giao hạng mục mẫu cho người thật thì có phiếu', r[0] == 200 and len(cua('Báo cáo giữa kỳ (mẫu)')) == 1, r)
+    r = next(r for r in chu.get('/tt/api/mau')[1]['ds'] if r['ma'] == 'khach-mau')
+    kt('đếm được hạng mục mẫu', r['hang_muc'] == 18 and r['nv'] == 4, r)
+    r = chu.post('/tt/api/mau/xoa', {'ma': 'khach-mau', 'go': 'XÓA'})
+    kh = chu.get('/khach-mau/api/dv/hm')[1]
+    kt('xóa mẫu giữ hạng mục đã nhập', r[0] == 200 and kh['tong'] == 2, (r, kh['tong']))
+    for _ in range(90):  # nhịp kéo hạng mục về phiếu là 60 giây
+        if not cua('Báo cáo giữa kỳ (mẫu)'):
+            break
+        time.sleep(1)
+    kt('phiếu của hạng mục mẫu được hủy theo', not cua('Báo cáo giữa kỳ (mẫu)'), cua('Báo cáo giữa kỳ (mẫu)'))
+
     # Dự án tắt thì không bấm được, bật lại thì bấm được
     r = chu.post(P + 'dv/hm', {'ten': 'Bài viết', 'lam_id': N['Người a'], 'han': ng(4), 'khach_duyet': False})
     v = cua('Bài viết')

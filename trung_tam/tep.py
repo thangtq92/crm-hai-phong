@@ -6,13 +6,18 @@ import importlib.util
 import os
 import re
 
-from . import man_hinh
+from . import goi_thue, man_hinh
 from .nen import LOI
 
 # Nạp đúng một tệp, không nạp gói crm của dự án
-_s = importlib.util.spec_from_file_location('goi_giao_dien', os.path.join(LOI, 'crm', 'goi.py'))
-goi = importlib.util.module_from_spec(_s)
-_s.loader.exec_module(goi)
+def _nap(ten, tep):
+    s = importlib.util.spec_from_file_location(ten, os.path.join(LOI, 'crm', tep))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+goi, nhan = _nap('goi_giao_dien', 'goi.py'), _nap('nhan_cong_ty', 'nhan.py')  # nhan đọc tên do goi_thue đặt lúc nạp
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 MIME, MAI, HOI_LAI = goi.MIME, goi.MAI, goi.HOI_LAI
@@ -21,10 +26,10 @@ CHUNG = {'/sw.js': 'js/sw.js', '/tt/js/bao-may.js': 'js/bao-may.js', '/tt/js/bao
          **{f'/tt/js/{t}.js': f'js/{t}.js' for t in ('ban-do', 'ban-do-3d', 'ban-do-canh', 'ban-do-dia', 'anh-dong', 'trao-doi', 'chuong-viec')}, '/tt/css/ban-do.css': 'css/ban-do.css', '/tt/js/kiem-so-chung.js': 'js/kiem-so-chung.js', '/tt/css/kiem-so.css': 'css/kiem-so.css',  # chỉ ban-do.js, chuong.js nằm trong trang, phần còn lại tải khi mở màn
          **{f'/tt/img/{t}.png': f'img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512')},
          '/tt/img/ban-do-dat.jpg': 'img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png': 'img/ban-do-cao.png', '/favicon.ico': 'img/icon-192.png'}
-CSS = ('chung.css', 'tam.css', 'trung-tam.css', 'tong-quan.css', 'du-an.css', 'so-loi.css', 'suc-khoe.css', 'hieu-nang.css', 'su-dung.css', 'cham-nhanh.css', 'diem-danh.css', 'chuong.css', 'thong-bao.css', 'gui-tin.css', 'phong-to.css', 'cot.css', 'muc-tieu.css', 'viec.css', 'trang-toi.css', 'chuyen-dong.css', 'kiem-so.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css', 'ns-loi.css', 'cai-dat-trang-toi.css', 'dang-nhap.css')
-JS = ('bao-loi.js', 'core.js', 'chuyen-dong.js', 'bieu-do.js', 'tam.js', 'huong-dan.js', 'theo-doi.js', 'cot.js', 'muc-tieu.js', 'mt-dat.js', 'giao-viec.js', 'viec-phieu.js', 'viec-giao.js', 'viec-bang.js', 'viec-phan-hoi.js', 'viec-mau.js', 'trang-toi.js', 'vinh-danh.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'hieu-nang.js', 'kiem-so-chung.js', 'kiem-so.js', 'du-an-dv.js', 'du-an.js', 'ns-chung.js', 'ns-loi.js', 'ns-chuc-danh.js', 'ns-ho-so.js', 'ns-khong-dung.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'thong-tin-toi.js', 'diem-danh.js', 'bao-may.js', 'chuong.js', 'trao-doi.js', 'thong-bao.js', 'gui-tin.js', 'theo-doi-tin.js', 'sao-luu.js', 'cai-dat-trang-toi.js', 'cai-dat-tro-ly.js', 'cai-dat-ht.js', 'dang-nhap.js', 'khoi-dong.js')
+CSS = ('chung.css', 'tam.css', 'trung-tam.css', 'tong-quan.css', 'du-an.css', 'khach-thue.css', 'so-loi.css', 'suc-khoe.css', 'hieu-nang.css', 'su-dung.css', 'cham-nhanh.css', 'diem-danh.css', 'chuong.css', 'thong-bao.css', 'gui-tin.css', 'phong-to.css', 'cot.css', 'muc-tieu.css', 'viec.css', 'trang-toi.css', 'chuyen-dong.css', 'kiem-so.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css', 'ns-loi.css', 'cai-dat-trang-toi.css', 'dang-nhap.css')
+JS = ('bao-loi.js', 'core.js', 'chuyen-dong.js', 'bieu-do.js', 'tam.js', 'huong-dan.js', 'theo-doi.js', 'cot.js', 'muc-tieu.js', 'mt-dat.js', 'giao-viec.js', 'viec-phieu.js', 'viec-giao.js', 'viec-bang.js', 'viec-phan-hoi.js', 'viec-mau.js', 'trang-toi.js', 'vinh-danh.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'hieu-nang.js', 'kiem-so-chung.js', 'kiem-so.js', 'du-an-dv.js', 'du-an.js', 'khach-thue.js', 'ns-chung.js', 'ns-loi.js', 'ns-chuc-danh.js', 'ns-ho-so.js', 'ns-khong-dung.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'thong-tin-toi.js', 'diem-danh.js', 'bao-may.js', 'chuong.js', 'trao-doi.js', 'thong-bao.js', 'gui-tin.js', 'theo-doi-tin.js', 'sao-luu.js', 'cai-dat-trang-toi.js', 'cai-dat-tro-ly.js', 'cai-dat-ht.js', 'dang-nhap.js', 'khoi-dong.js')
 # Gói tải sau, luật như SAU ở loi/crm/giao_dien.py. Tên ở đây là tên tệp js và css
-SAU = {'trang-toi': ('trang-toi', 'vinh-danh'), 'nhan-su': ('nhan-su', 'ns-chuc-danh', 'ns-ho-so', 'ns-luong'), 'cong': ('ns-loi', 'ns-khong-dung', 'ns-cham-cong', 'ns-don-tu', 'ns-bang-cong'), 'du-an': ('du-an-dv', 'du-an'),
+SAU = {'trang-toi': ('trang-toi', 'vinh-danh'), 'nhan-su': ('nhan-su', 'ns-chuc-danh', 'ns-ho-so', 'ns-luong'), 'cong': ('ns-loi', 'ns-khong-dung', 'ns-cham-cong', 'ns-don-tu', 'ns-bang-cong'), 'du-an': ('du-an-dv', 'du-an', 'khach-thue'),
        'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe', 'hieu-nang'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'viec': ('viec', 'muc-tieu', 'mt-dat', 'giao-viec', 'viec-phieu', 'viec-giao', 'viec-bang', 'viec-phan-hoi', 'viec-mau', 'gui-tin', 'theo-doi-tin', 'van-phong'),  # Văn phòng dùng MT.so để viết số mục tiêu
         'tong-quan': ('tong-quan',), 'ban-do': ('ban-do',), 'thong-bao': ('thong-bao', 'cai-dat-trang-toi', 'cai-dat-tro-ly', 'cai-dat-ht', 'sao-luu')}  # cai-dat-ht dùng App.tbPhan của thong-bao
 HAM_SAU = {'thong-bao': ('mayDangVao',)}  # hàm màn khác gọi, luật như loi/crm/giao_dien.py
@@ -48,6 +53,18 @@ def _duong(d):
     return os.path.join(WEB, *d.split('/')[2:]) if re.fullmatch(r'/tt/(js|css|img)/[a-z0-9][a-z0-9-]*\.(js|css|png|jpg|webp|svg)', d) else None
 
 
+def _phan(d, data, mime):
+    """Bản của khách thuê: logo, tên công ty đổi theo khách."""
+    if nhan.RIENG:
+        if svg := nhan.anh('icon-192.png' if d == '/favicon.ico' else d if d.startswith('/tt/img/') else ''):
+            return goi.Phan(svg, nhan.SVG)
+        if mime.startswith(('text/', 'application/javascript', 'application/manifest')):
+            data = nhan.doi(data.decode('utf-8-sig')).encode()
+            if 'manifest' in mime:
+                data = data.replace(b'image/png', nhan.SVG.encode())
+    return goi.Phan(data, mime)
+
+
 def lay(d, q=''):
     """(Phan, cách giữ) theo đường dẫn /tt/..., None nếu không có. Tự đọc lại khi tệp đổi."""
     if d.startswith('/tt/goi/'):
@@ -60,7 +77,7 @@ def lay(d, q=''):
         dau, cu = goi.dau(tep), _kho.get(d)
         if not cu or cu[0] != dau:
             with open(tep, 'rb') as f:
-                cu = _kho[d] = (dau, goi.Phan(f.read(), MIME[os.path.splitext(tep)[1].lower()]))
+                cu = _kho[d] = (dau, _phan(d, f.read(), MIME[os.path.splitext(tep)[1].lower()]))
     except OSError:
         return None
     return cu[1], MAI if q == 'v=' + cu[1].the[1:-1] else HOI_LAI
@@ -68,14 +85,14 @@ def lay(d, q=''):
 
 def _doc(d):
     with open(_duong(d), encoding='utf-8-sig') as f:
-        return f.read()
+        return nhan.doi(f.read())
 
 
 def _trang_goc():
     co = lambda kieu, ds: [d for t in ds if os.path.isfile(_duong(d := f'/tt/{kieu}/{t}'))]
     css = ''.join(f'<link rel="stylesheet" href="{d}">\n' for d in co('css', CSS))
     js = ''.join(f'<script src="{d}"></script>\n' for d in co('js', JS))
-    return f"""<!doctype html>
+    return nhan.doi(f"""<!doctype html>
 <html lang="vi" data-ma="tt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b4f">
@@ -84,7 +101,7 @@ def _trang_goc():
 {css}</head><body>
 <div id="app"><main class="mo-dau" role="status" aria-label="Đang mở"><img src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="220" height="59"><i></i></main></div>
 <div id="toast" popover="manual" role="status" aria-live="polite"></div>
-{js}</body></html>"""
+{js}</body></html>""")
 
 
 _ANH = tuple(d for d in CHUNG if d.startswith('/tt/img/'))
@@ -101,14 +118,14 @@ ban, so_lieu = _bo.ban, _bo.so_lieu
 
 
 def anh_xem(ten):
-    f = lay(d := f'/tt/img/{ten}.jpg')
+    f = None if nhan.RIENG else lay(d := f'/tt/img/{ten}.jpg')  # ảnh vẽ sẵn có logo gốc
     return f'{d}?v={f[0].the[1:-1]}' if f else ''
 
 
 def trang(man='', goc_='', duong='/'):
     """Trang khung, thẻ tên và ảnh đại diện theo màn đang được mở."""
     s = _trang_goc().encode() if GO_LOI else _bo.trang().data
-    return s.replace('<title>CRM Hải Phong</title>'.encode(), man_hinh.dau(man, goc_, duong, anh_xem).encode(), 1)
+    return s.replace(nhan.doi('<title>CRM Hải Phong</title>').encode(), nhan.doi(man_hinh.dau(man, goc_, duong, anh_xem)).encode(), 1)
 
 
 def trang_bao(tieu, mo, nut, tu_lai=0):
@@ -116,5 +133,5 @@ def trang_bao(tieu, mo, nut, tu_lai=0):
     return f"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 {f'<meta http-equiv="refresh" content="{tu_lai}">' if tu_lai else ''}<title>{e(tieu)}</title><link rel="stylesheet" href="/tt/css/chung.css"></head>
-<body><main class="cong"><div><img class="cong-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global">
+<body><main class="cong"><div><img class="cong-logo" src="/tt/img/logo-trang.png" alt="{e(nhan.doi('Hải Phong Global'))}">
 <div class="cong-hop"><h1>{e(tieu)}</h1><p class="mo">{e(mo)}</p><a class="nut chinh to" href="{e(nut[0])}">{e(nut[1])}</a></div></div></main></body></html>""".encode()

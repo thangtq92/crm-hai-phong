@@ -14,7 +14,7 @@
   let S = null, dsDA = [], dsNguoi = null;
   const Dv = App.DaDv, laDv = () => S?.loai === 'dich_vu', cacBuoc = () => [['loai', 'Loại dự án', 'Dự án này thuộc loại nào?'], ...(laDv() ? Dv.BUOC : BUOC)];
   const kiem = id => { const l = KIEM[id]?.() || ''; return l || (laDv() && Dv.KIEM(S)[id]?.()) || ''; };
-  const vePhan = id => laDv() && Dv.PHAN(S, dsNguoi || [])[id] ? html`${id === 'ng' ? PHAN.ql() : ''}${Dv.PHAN(S, dsNguoi || [])[id]()}` : PHAN[id]();
+  const vePhan = id => laDv() && Dv.PHAN(S, dsNguoi || [])[id] ? html`${id === 'ng' ? PHAN.ql() : ''}${Dv.PHAN(S, dsNguoi || [])[id]()}${id === 'lai' ? oMau() : ''}` : PHAN[id]();
 
   /* Mở dự án có thể mất hơn 15 giây nên tự đặt hạn chờ */
   const gui = (viec, body) => api._goi(D + viec, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(body), signal: AbortSignal.timeout(150000) });
@@ -114,9 +114,12 @@
       const dong = (b, ten, nd) => html`<div class="da-dong"><div><small>${ten}</small><b>${nd}</b></div><a class="nut be" href="#du-an?xem=tao&b=${b}">Sửa</a></div>`, k = dsDA.find(d => d.ma === S.khung), chuaGia = S.san_pham.filter(s => !s.gia).length;
       return html`${dong(2, 'Tên và đường dẫn', html`${S.ten || 'Chưa đặt tên'} <span class="mo da-thuong">${location.host}/${S.ma}/</span>`)}${dong(3, 'Khung', k ? 'Giống ' + k.ten : 'Khung chung')}
         ${dong(4, 'Sản phẩm', S.san_pham.length ? `${S.san_pham.length} sản phẩm${S.combo.length ? `, ${S.combo.length} combo` : ''}${chuaGia ? `, ${chuaGia} chưa có giá` : ''}` : 'Thêm sau')}${dong(5, 'Thông tin khách ghi thêm', S.truong.length ? S.truong.map(t => t.ten).join(', ') : 'Không thêm')}
-        ${dong(6, 'Mốc chăm', `Chưa mua: ngày ${S.moc_follow.map(m => m.n).join(', ')}. Đã mua: ngày ${S.moc_cskh.map(m => m.n).join(', ')}`)}${dong(7, 'Quản lý', dsNguoi.find(n => n.id === S.quan_ly)?.ten || 'Chưa chọn')}`;
+        ${dong(6, 'Mốc chăm', `Chưa mua: ngày ${S.moc_follow.map(m => m.n).join(', ')}. Đã mua: ngày ${S.moc_cskh.map(m => m.n).join(', ')}`)}${dong(7, 'Quản lý', dsNguoi.find(n => n.id === S.quan_ly)?.ten || 'Chưa chọn')}${oMau()}`;
     },
   };
+  /* Công tắc nhập dữ liệu mẫu, ở bước Xem lại của cả hai loại dự án */
+  const oMau = () => html`<div class="da-mau"><label class="cong-tac"><input type="checkbox" data-g="mau" data-co ${S.mau ? 'checked' : ''}><span><b>Nhập dữ liệu mẫu để dùng thử</b></span></label>
+    <p class="mo nho-chu">${laDv() ? `Thêm 18 hạng mục ở mọi bước duyệt, kho tri thức và 4 người mẫu.` : `Thêm khoảng 600 khách giả trong 6 tháng, kèm đơn hàng, lịch chăm, sự cố, phiếu chấm, quảng cáo và 3 nhân viên mẫu.${S.san_pham.length ? '' : ' Chưa có sản phẩm thì thêm 5 món mẫu.'} Số mẫu cộng vào Tổng quan công ty cho tới khi xóa.`} Xóa sạch bằng một nút trong Cài đặt của dự án.</p></div>`;
   const bienThe = () => html`<div class="cac-chon">${BIEN.map(([k, t]) => html`<label class="the-chon"><input type="checkbox" data-bien="${k}" ${S.bien_the.includes(k) ? 'checked' : ''} ${S.bienCu?.includes(k) ? 'disabled' : ''}>Nhiều ${t.toLowerCase()}</label>`)}</div>`;
 
   /* ---------- Kiểm từng phần trước khi đi tiếp. Trả câu lỗi hoặc '' ---------- */
@@ -334,13 +337,15 @@
       bao(l); luuNhap();
       if (l) { ve(host, vePhan(id)); return; }
       if (!cuoi) return App.diToi('du-an', { xem: 'tao', b: b + 1 });
-      nut.textContent = 'Đang tạo, chờ khoảng 10 giây';
+      nut.textContent = S.mau ? 'Đang tạo, nhập dữ liệu mẫu, chờ khoảng 20 giây' : 'Đang tạo, chờ khoảng 10 giây';
       const xong = await App.lam(nut, async () => {
         try {
-          const kq = await gui('tao', { ...sach(), ma: S.ma, quan_ly: S.quan_ly, kem_toi: S.kem_toi, ...(laDv() ? {} : { khung: S.khung, san_pham: S.san_pham, combo: S.combo }) });
-          const cong = S.quan_ly === App.me.id || S.kem_toi, tiepDv = laDv() && Dv.LAM_TIEP(S), coSP = S.san_pham?.length;
+          const kq = await gui('tao', { ...sach(), ma: S.ma, quan_ly: S.quan_ly, kem_toi: S.kem_toi, mau: !!S.mau, ...(laDv() ? {} : { khung: S.khung, san_pham: S.san_pham, combo: S.combo }) });
+          const cong = S.quan_ly === App.me.id || S.kem_toi, tiepDv = laDv() && Dv.LAM_TIEP(S), coSP = S.san_pham?.length, dv = laDv();
           S = null; sessionStorage.removeItem(NHAP);
-          ve(el, html`<section class="khoi da-xong"><span class="da-xong-dau">${icon('xong')}</span><h1>Đã tạo ${kq.ten}</h1><p class="mo">${cong ? 'Vào dự án để làm tiếp:' : 'Người quản lý vào dự án để làm tiếp:'}</p>
+          ve(el, html`<section class="khoi da-xong"><span class="da-xong-dau">${icon('xong')}</span><h1>Đã tạo ${kq.ten}</h1>${kq.mau ? html`<p class="nhac">${icon('hop')}<span>Đã nhập ${fmt.so(kq.mau)} ${dv ? 'hạng mục' : 'khách'} mẫu. Khi dùng thật thì vào Cài đặt của dự án, mục Dữ liệu và sao lưu, bấm Xóa dữ liệu mẫu.</span></p>` : ''}
+            ${kq.mau_loi ? html`<p class="nhac do" role="alert">${icon('canh')}<span>Dự án đã tạo xong nhưng chưa nhập được dữ liệu mẫu: ${kq.mau_loi}</span></p>` : ''}
+            <p class="mo">${cong ? 'Vào dự án để làm tiếp:' : 'Người quản lý vào dự án để làm tiếp:'}</p>
             <ol>${tiepDv ? tiepDv : html`${coSP ? html`<li>Duyệt giá sản phẩm trong Cài đặt</li>` : html`<li>Thêm sản phẩm và giá trong Cài đặt</li>`}<li>Đọc lại bộ câu tư vấn</li><li>Nhập khách từ Excel</li>`}</ol>
             <div class="nhom-nut">${cong ? html`<a class="nut chinh" href="/${kq.ma}/">Vào ${kq.ten}</a>` : ''}<button type="button" class="nut" data-ve-ds>Về danh sách dự án</button></div></section>`);
           $('[data-ve-ds]', el).onclick = () => { history.replaceState(null, '', '#du-an'); App.mo(); }; /* vẽ lại cả khung để menu có dự án mới */

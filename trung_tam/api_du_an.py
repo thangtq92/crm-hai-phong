@@ -18,7 +18,7 @@ import threading
 import time
 import unicodedata
 
-from . import du_an, du_an_dv, nen
+from . import du_an, du_an_dv, gom, nen
 from .nen import Loi, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 KIEU = {'chu', 'dai', 'chon', 'nhieu', 'ngay', 'so', 'co'}
@@ -109,12 +109,13 @@ def _kiem(d):
     """Dùng đúng hàm kiểm của lõi, ở tiến trình riêng để lõi không nạp vào Trung tâm. Trả danh sách lỗi."""
     ma = 'import sys,json; sys.path.insert(0, sys.argv[1]); from crm import du_an; print(json.dumps(du_an.kiem(json.load(sys.stdin))))'
     mt = {k: v for k, v in os.environ.items() if not k.startswith('CRM_')}
+    p = None
     try:
         p = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', ma, nen.LOI], input=json.dumps(d), capture_output=True, text=True, encoding='utf-8',
                            env=mt, timeout=30, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         return json.loads(p.stdout.strip().splitlines()[-1])
     except (subprocess.TimeoutExpired, ValueError, IndexError):
-        logging.exception('Không kiểm được khai báo dự án')
+        logging.exception('Không kiểm được khai báo dự án: %s', (p.stderr if p else '').strip()[-500:])
         raise Loi('Chưa kiểm được thiết lập, thử lại sau ít giây', 500) from None
 
 
@@ -622,6 +623,17 @@ def khoi_tao():
         os.remove(_dau_vet())
 
 
+def _nhap_mau(ma, nguoi):
+    """Nạp bộ mẫu cho dự án vừa tạo. Hỏng thì vẫn giữ dự án, chỉ báo lại: dữ liệu mẫu ghi trong một lượt nên không bao giờ nạp dở."""
+    try:
+        so = du_an.goi(ma, 'POST', '/noi-bo/mau/tao', {'nguoi': nguoi}, 120)['so']
+    except Loi as e:
+        logging.warning('Dự án %s chưa nhập được dữ liệu mẫu: %s', ma, e.msg)
+        return {'mau_loi': e.msg}
+    gom.lay(ma, gom.TU_DAU)
+    return {'mau': so}
+
+
 @route('POST', '/tt/api/du-an/tao', vai=('chu',))
 def tao(x):
     b, ma = x.body, x.body.get('ma')
@@ -685,9 +697,12 @@ def tao(x):
                 logging.exception('Chưa dọn hết dự án %s', ma)
                 raise Loi(f'Tạo chưa xong và còn sót thư mục "{ma}". Mở lại Trung tâm để dọn nốt', 500) from e
             raise Loi(f'Chưa tạo được dự án, chưa có gì được lưu. Lý do: {e.msg if isinstance(e, Loi) else "lỗi phần mềm, xem nhật ký"}', 502) from e
+    kq = {'ma': ma, 'ten': khai['ten']}
+    if b.get('mau') is True:
+        kq |= _nhap_mau(ma, co[0][1])
     _bo_logo_tam(b.get('logo'))
-    nhat_ky(x.user['id'], 'Tạo dự án', f'{khai["ten"]}, {"loại Dịch vụ" if dv else "khung: " + str(b.get("khung") or "chung")}, quản lý: {ql["ten"]}', ma=ma)
-    return {'ma': ma, 'ten': khai['ten']}
+    nhat_ky(x.user['id'], 'Tạo dự án', f'{khai["ten"]}, {"loại Dịch vụ" if dv else "khung: " + str(b.get("khung") or "chung")}, quản lý: {ql["ten"]}{", kèm dữ liệu mẫu" if kq.get("mau") else ""}', ma=ma)
+    return kq
 
 
 # ---------- Sửa thiết lập ----------

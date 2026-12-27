@@ -80,7 +80,7 @@
       [App.meta.san_pham.length > 0 && App.meta.san_pham.every(s => s.gia_duyet), App.meta.san_pham.length ? 'Duyệt giá bán' : 'Thêm sản phẩm', 'san-pham'],
       [App.meta.users.some(u => u.active && !u.mau && u.id !== App.me.id), 'Thêm nhân viên', 'nhan-vien'],
       [tong > mau.so, 'Nhập khách từ Excel', 'du-lieu', 'nhap'],
-      (mau.co || mau.tao_duoc) && [!mau.co, 'Xóa dữ liệu mẫu', 'du-lieu'],
+      mau.co && [false, 'Xóa dữ liệu mẫu', 'du-lieu'],
     ].filter(Boolean);
     const xong = buoc.filter(b => b[0]).length;
     if (xong === buoc.length) return nho.dat('bat-dau-xong', '1');
@@ -249,9 +249,9 @@
         <p class="mo">Tự sao lưu khi phần mềm đang mở.${sl.so_ban ? ` Đang giữ ${sl.so_ban} bản.` : ''}</p></div><button type="button" class="nut chinh" data-sao-luu>Sao lưu ngay</button></div>
       <details class="cai-dat-cach"><summary>Lấy lại dữ liệu cũ</summary><ol><li>Đóng cửa sổ CRM trên máy chủ.</li><li>Mở <b>KHOI-PHUC.bat</b>, gõ số thứ tự của bản cần lấy.</li><li>Mở lại bằng <b>MO-CRM.bat</b>.</li></ol>
         ${sl.thu_muc ? html`<p class="mo">Bản sao nằm ở <span class="cai-dat-duong">${sl.thu_muc}</span>. Thỉnh thoảng chép thư mục này sang USB để phòng hỏng máy.</p>` : ''}</details></section>
-      ${App.dv() ? '' : html`<section class="khoi">
-      ${App.co('khach_nhap') ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
-      ${App.co('khach_xuat') ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
+      ${App.dv() && !mau.co ? '' : html`<section class="khoi">
+      ${App.co('khach_nhap') && !App.dv() ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
+      ${App.co('khach_xuat') && !App.dv() ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
       ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
         mau.co ? html`<button type="button" class="nut" data-mau="xoa">Xóa dữ liệu mẫu</button>` : html`<button type="button" class="nut" data-mau="tao">Tạo dữ liệu mẫu</button>`)}
       </section>`}</div>`);
@@ -262,7 +262,7 @@
       const xoa = b.dataset.mau === 'xoa';
       if (!await App.hoi(xoa ? 'Xóa toàn bộ dữ liệu mẫu?' : 'Tạo dữ liệu mẫu?', {
         nut: xoa ? 'Xóa dữ liệu mẫu' : 'Tạo dữ liệu mẫu', nguy: xoa,
-        giaiThich: xoa ? 'Khách mẫu, nhân viên mẫu cùng đơn, lịch, phiếu chấm và ghi chú sẽ mất hẳn, kể cả phần bạn đã sửa. Khách thật giữ nguyên; khách thật đang giao cho nhân viên mẫu sẽ về mục chưa giao.' : 'Khách giả sẽ hiện chung với khách thật và tính vào báo cáo cho tới khi bạn xóa.',
+        giaiThich: App.dv() ? 'Hạng mục mẫu, tri thức mẫu và người mẫu sẽ mất hẳn, kể cả phần bạn đã sửa. Hạng mục bạn tự thêm giữ nguyên.' : xoa ? 'Khách mẫu, nhân viên mẫu cùng đơn, lịch, phiếu chấm và ghi chú sẽ mất hẳn, kể cả phần bạn đã sửa. Khách thật giữ nguyên; khách thật đang giao cho nhân viên mẫu sẽ về mục chưa giao.' : 'Khách giả sẽ hiện chung với khách thật và tính vào báo cáo cho tới khi bạn xóa.',
       })) return;
       /* App.mo dựng lại cả khung để nhãn "Có dữ liệu mẫu" trên thanh đầu đổi theo */
       await App.lam(b, async () => { await api.post('/api/mau/' + b.dataset.mau); await App.mo(); }, xoa ? 'Đã xóa dữ liệu mẫu' : 'Đã tạo dữ liệu mẫu');

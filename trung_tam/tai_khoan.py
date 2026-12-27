@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, goi_thue, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -251,11 +251,14 @@ def ten_du_an():
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):
     if not x.user:
-        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+        return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']} | ({'khach': True} if goi_thue.LA_KHACH else {})
     from . import tro_ly
     v = x.user['vai_he_thong']
-    man = {'chu': ['tong-quan', 'van-phong', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id'])}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    man = {'chu': ['tong-quan', 'van-phong', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
+    if goi_thue.LA_KHACH:
+        man = [m for m in man if m not in goi_thue.CAM_MAN]
+    nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
@@ -266,7 +269,10 @@ def cua_toi(x):
 
 @route('POST', '/tt/api/cai', mo=True)
 def cai(x):
-    if not tai_may(x):
+    if goi_thue.LA_KHACH:
+        if not goi_thue.dung_link(x.body.get('link')):
+            raise Loi('Link kích hoạt không đúng hoặc đã hết hạn. Hãy xin link mới từ đơn vị cung cấp phần mềm', 403)
+    elif not tai_may(x):
         raise Loi('Tài khoản Chủ hệ thống phải tạo ngay trên máy chủ, mở bằng http://localhost', 403)
     if not chua_cai():
         raise Loi('Phần mềm đã có tài khoản', 403)
@@ -483,6 +489,7 @@ def luu(x):
                     nhat_ky(x.user['id'], 'Sửa tài khoản', f"{ten}. {'; '.join(doi)}")
                 uid = t['id']
             else:
+                goi_thue.con_cho(d)
                 uid = chen(d, 'tai_khoan', {**o, 'mk': mk, 'tao': bay_gio()})
                 nhat_ky(x.user['id'], 'Thêm tài khoản', f'{ten} ({dn}), {VAI[vai]}')
         doi = ns_ho_so.luu_ca_nhan(uid, rieng)
@@ -618,6 +625,8 @@ def mo(x):
     t = lay_tk(x, x.body.get('id'), dung_minh=False)
     chan_quan_ly(x, t, 'mở khóa được')
     with ghi() as d:
+        if not t['hoat_dong']:
+            goi_thue.con_cho(d)
         sua(d, 'tai_khoan', t['id'], dict(hoat_dong=1))
         d.execute('UPDATE thanh_vien SET cho_khoa=0 WHERE tai_khoan_id=? AND mo=1', (t['id'],))
         nhat_ky(x.user['id'], 'Mở khóa tài khoản', t['ten'])
@@ -795,6 +804,7 @@ def noi(x):
         with ghi() as d:
             if d.execute('SELECT 1 FROM tai_khoan WHERE ten_dang_nhap=?', (dn,)).fetchone():
                 raise Loi('Tên đăng nhập này đã có. Nếu là cùng một người, chọn nối vào tài khoản đã có')
+            goi_thue.con_cho(d)
             uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, tao=bay_gio(), email=dn if '@' in dn else ''))
             _ghi_tv(uid, da['id'], ng['id'], 1)
             nhat_ky(x.user['id'], 'Nối hồ sơ cũ', f"{ng['name']}, tạo tài khoản {dn}, {'giữ mật khẩu cũ' if b.get('giu_mk') else 'mật khẩu mới'}", da['ma'])

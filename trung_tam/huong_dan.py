@@ -23,7 +23,7 @@ def lay(ten):
         f = _nho.get(ten)
         if not f or f[0] != moc:
             with open(d, 'rb') as t:
-                f = moc, tep.goi.Phan(t.read(), tep.MIME[os.path.splitext(d)[1]])
+                f = moc, tep._phan('/huong-dan/' + ten, t.read(), tep.MIME[os.path.splitext(d)[1]])
             if not ten.endswith(('.jpg', '.png')):
                 _nho[ten] = f
     except OSError:

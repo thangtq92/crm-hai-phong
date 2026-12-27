@@ -1,4 +1,5 @@
 """Quyền và vai trò có sẵn của dự án Dịch vụ (du_an.json: "loai": "dich_vu"). quyen.py dùng thay cho bộ của bán lẻ; cách tính, lưu, chỉnh vẫn ở quyen.py."""
+from . import nhan
 
 NHOM = [
     ('Màn hình', [
@@ -9,11 +10,11 @@ NHOM = [
         ('ghi', 'Thêm và sửa dữ liệu', 'Tắt thì chỉ xem, không lưu được gì')]),
     ('Hạng mục', [
         ('hm_giao', 'Lập kế hoạch, giao người làm', 'Thêm, sửa, bỏ giai đoạn và hạng mục'),
-        ('hm_duyet', 'Duyệt phía Hải Phong', 'Không tự duyệt phần mình làm'),
+        ('hm_duyet', f'Duyệt phía {nhan.TEN}', 'Không tự duyệt phần mình làm'),
         ('hm_khach', 'Ghi kết quả khách duyệt', 'Phải có tên người duyệt phía khách và bằng chứng')]),
     ('Kho tri thức', [('tri_sua', 'Thêm, sửa kho tri thức', '')]),
     ('Cài đặt', [
-        ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'), ('cd_du_lieu', 'Sao lưu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
+        ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'), ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
 ]
 CAN = {'hm_giao': ['ke-hoach', 'xem_het', 'ghi'], 'hm_duyet': ['cho-duyet', 'xem_het', 'ghi'], 'hm_khach': ['cho-duyet', 'xem_het', 'ghi'], 'tri_sua': ['tri-thuc', 'ghi'],
        'cd_nhan_vien': ['ghi'], 'cd_du_lieu': ['ghi']}
@@ -25,7 +26,7 @@ CO_SAN = {
 }
 # API lõi mà dự án Dịch vụ dùng. Đường khác (khách, đơn, báo cáo bán hàng...) không được đăng ký, xem core.route
 DUONG = ('/api/dv/', '/api/me', '/api/setup', '/api/login', '/api/logout', '/api/password', '/api/tuy_chon', '/api/anh', '/api/nhan_vien', '/api/vai_tro', '/api/nhat_ky', '/api/sao_luu',
-         '/api/nhip', '/api/viec/dem', '/api/mau/co')
+         '/api/nhip', '/api/viec/dem', '/api/mau/')
 
 
 def duoc_mo(duong):

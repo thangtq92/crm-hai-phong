@@ -48,3 +48,5 @@ for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; 
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
 L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
 /usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"
+# Khach thue dung chung ma nay: mo lai lan luot tung khach. Hong thi bao, khong keo ban cua cong ty lui lai
+if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CO KHACH THUE CHUA MO LAI DUOC, xem ngay"; fi
