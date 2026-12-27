@@ -11,3 +11,4 @@
   .pos-ban-bang td:first-child { max-width: none; }
   .bang.the tbody tr.pos-ban-lech { background: var(--do-nhat); } .pos-ban-lech > td { background: none; }
 }
+.pos-ban-bang td .hi-cham { display: inline-block; margin-right: 8px; vertical-align: -2px; }

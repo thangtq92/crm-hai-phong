@@ -165,19 +165,24 @@ def dem(x):
 
 
 def _hang_goi(x):
-    """Khách chờ gọi cho Trợ lý cuộc gọi: mỗi khách một dòng, quá hạn trước, hẹn giờ chưa tới (sau=1) xếp cuối."""
+    """Khách chờ gọi cho Trợ lý cuộc gọi: mỗi khách một dòng, quá hạn trước, hẹn giờ chưa tới (sau=1) xếp cuối.
+    loc = qua_han | hom_nay | hen_sau: chỉ danh sách và tong_loc đổi theo, các số đếm khác luôn đủ."""
     nay, gio = hom_nay(), bay_gio()[11:16]
     dk, a = _loc(x, x.q.get('owner') if x.co('xem_het') else x.user['id'])
     xong = x.db.execute('SELECT COUNT(*)' + BANG + ' AND '.join([*dk, "+t.status='xong'", 't.done_at>=?', "+t.kind IN('goi','follow','cskh','khac')"]), [*a, nay]).fetchone()[0]
     dk += ["t.status='cho'", 't.due<=?', "t.kind IN('goi','follow','cskh','khac')", 'c.dnc=0']
-    a = [nay, gio, *a, nay]
+    a = [nay, gio, nay, gio, *a, nay]
+    muc = x.q.get('loc') or ''
+    if muc not in ('', 'qua_han', 'hom_nay', 'hen_sau'):
+        raise Loi('Mục lọc không hợp lệ')
     hang = """WITH v AS (SELECT t.id,t.customer_id,t.owner_id,t.kind,t.title,t.due,t.gio,c.name,c.phone,c.xung_ho,c.anh,c.status c_status,u.name owner_name,
-        (t.due=? AND t.gio>?) sau""" + BANG + ' AND '.join(dk) + """), k AS (SELECT *,
+        CASE WHEN t.due<? THEN 'qua_han' WHEN t.gio>? THEN 'hen_sau' ELSE 'hom_nay' END muc,(t.due=? AND t.gio>?) sau""" + BANG + ' AND '.join(dk) + """), k AS (SELECT *,
         ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY sau,due,gio='',gio,id) stt FROM v) """
-    dem = one(x.db.execute(hang + 'SELECT COUNT(*) tong,COALESCE(SUM(due<?),0) qua_han,COALESCE(SUM(sau),0) hen_sau FROM k WHERE stt=1', [*a, nay]))
+    dem = one(x.db.execute(hang + "SELECT COUNT(*) tong,COALESCE(SUM(muc='qua_han'),0) qua_han,COALESCE(SUM(muc='hom_nay'),0) hom_nay,COALESCE(SUM(sau),0) hen_sau FROM k WHERE stt=1", a))
+    dem['tong_loc'] = dem[muc or 'tong']
     moi = doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 200)
     trang = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6)
-    ds = rows(x.db.execute(hang + "SELECT * FROM k WHERE stt=1 ORDER BY sau,due,gio='',gio,id LIMIT ? OFFSET ?", [*a, moi, (trang - 1) * moi]))
+    ds = rows(x.db.execute(hang + "SELECT * FROM k WHERE stt=1 AND ? IN('',muc) ORDER BY sau,due,gio='',gio,id LIMIT ? OFFSET ?", [*a, muc, moi, (trang - 1) * moi]))
     return {'ds': ds, **dem, 'xong': xong}
 
 

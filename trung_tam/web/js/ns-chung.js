@@ -36,8 +36,17 @@ const NS = {
   async dem() {
     if (!App.me?.ns || App.choDangNhap) return;
     let d; try { d = await api.get('/tt/api/ns/dem'); } catch { return; }
-    for (const [k, n, t] of [['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
+    for (const [k, n, t] of [['muc-tieu', d.viec, `${d.viec} việc chờ bạn nhận, duyệt hoặc đã trễ`], ['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
   },
+  /* Khối hình đầu màn quản lý: máy tính mở sẵn, điện thoại gập, nhớ lựa chọn. tam = '' thì không vẽ gì. Gắn một lần: NS.ganHinh(el) */
+  khoiHinh: (khoa, ten, tam, phu = '') => { if (!tam) return ''; const mo = (nho.lay('hinh-' + khoa) ?? (innerWidth > 860 ? '1' : '0')) === '1';
+    return html`<section class="ns-hinh ${mo ? '' : 'dong'}"><div class="ns-hinh-dau"><h2><button type="button" data-mo-hinh="${khoa}" aria-expanded="${String(mo)}">${icon('xuong')}${ten}</button></h2>${phu ? html`<p class="mo">${phu}</p>` : ''}</div>${tam}</section>`; },
+  /* Nút mở hình trong hàng lọc của điện thoại; máy tính ẩn vì đã có tên khối */
+  nutHinh: khoa => html`<button type="button" class="nut ns-nut-hinh" data-mo-hinh="${khoa}" aria-label="Xem hình" title="Xem hình">${icon('bieudo')}</button>`,
+  ganHinh: el => on(el, 'click', '[data-mo-hinh]', b => { const k = $('.ns-hinh', el); if (!k) return; const dong = k.classList.toggle('dong'); $$('[data-mo-hinh]', el).forEach(x => x.setAttribute('aria-expanded', String(!dong))); nho.dat('hinh-' + b.dataset.moHinh, dong ? '0' : '1'); }),
+  /* Thanh ngang bấm được, dùng khi tên dài: ds = [{khoa, ten, so, chu?}]. Bấm lại dòng đang chọn thì khoa trả về vẫn thế, màn tự bỏ lọc */
+  thanh: (ds, { thuoc, dang = '' } = {}) => { const max = Math.max(1, ...ds.map(x => x.so)); return html`<div class="ns-thanh">${ds.map(x => { const o = html`<span title="${x.ten}">${x.hinh || ''}${x.ten}</span><i><u style="width:${(x.so / max * 100).toFixed(1)}%"></u></i><b class="so">${x.chu ?? fmt.so(x.so)}</b>`;
+    return thuoc && x.khoa ? html`<button type="button" ${new An(thuoc)}="${x.khoa}" aria-pressed="${String(String(x.khoa) === String(dang))}">${o}</button>` : html`<div>${o}</div>`; })}</div>`; },
   /* Bỏ tham số rỗng khỏi đường dẫn */
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),
   thangNay: () => homNay().slice(0, 7),

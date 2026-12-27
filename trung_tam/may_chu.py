@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, nhip_song, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -28,8 +28,9 @@ LON_NHAT = 12_000_000
 CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'muc_tieu', 'viec_nhac', 'ns_diem_danh', 'trao_doi', 'trao_doi_phong', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -77,7 +78,7 @@ class H(BaseHTTPRequestHandler):
         try:
             self.xu_ly(method)
         finally:
-            if self.ma_tra and not (self.sach == nhip_song.DUONG and self.ma_tra == 200):  # sa bàn tự hỏi 5 giây một lần, tính vào thì hệ thống yên cũng thành đông
+            if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
@@ -135,7 +136,7 @@ class H(BaseHTTPRequestHandler):
         """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
         ck = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p)
         self.tk, self.dau_may = ck.get(COOKIE, ''), ck.get(COOKIE + 'may', '')[:100]
-        u, gia_han = tai_khoan.theo_phien(self.tk)
+        u, gia_han = tai_khoan.theo_phien(self.tk, not (self.sach == '/tt/api/tb/dem' and 'an=1' in self.path))
         self.co_nguoi = bool(u)
         if gia_han:
             self.phien_moi = [self.cookie(self.tk)]
@@ -163,6 +164,10 @@ class H(BaseHTTPRequestHandler):
                 return self.trang_chu(q)
             if method == 'GET' and d in ('/admin', '/admin/'):
                 return self.quan_tri(d)
+            if method == 'GET' and d == '/robots.txt':
+                return self.tra(200, man_hinh.ROBOTS.encode(), 'text/plain; charset=utf-8', cache='public, max-age=86400')
+            if method == 'GET' and (m := man_hinh.tach(d, du_an.CAM)):
+                return self.xem_man(*m, d, q)
             if method == 'GET' and d.startswith('/tt/logo/'):
                 return self.logo(d[9:])
             if method == 'GET' and d == '/tt/anh':
@@ -195,7 +200,17 @@ class H(BaseHTTPRequestHandler):
             ds = tai_khoan.du_an_cua(u['id'])
             if len(ds) == 1:
                 return self.sang(f"/{ds[0]['ma']}/")
-        self.tra(200, tep.trang(), 'text/html; charset=utf-8')
+        self.khung('/')
+
+    def khung(self, duong, man=''):
+        https = self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https'
+        self.tra(200, tep.trang(man, man_hinh.goc(self.headers.get('Host'), https), duong), 'text/html; charset=utf-8')
+
+    def xem_man(self, khu, man, d, q):
+        """Link gửi cho nhau của một màn. Đã đăng nhập: vào thẳng màn, quyền do màn đó tự kiểm. Chưa: khung đăng nhập kèm tên, ảnh của màn, dự án nào cũng trả y như nhau."""
+        if self.nguoi():
+            return self.sang(man_hinh.dich(khu, man, q))
+        self.khung(d, man)
 
     def quan_tri(self, d):
         """Khu quản trị: cùng khung với trang chính, trình duyệt nhìn đường dẫn để chọn menu. Nhân viên thường bị chặn ngay ở đây; dữ liệu vẫn do từng API tự kiểm vai."""
@@ -204,7 +219,7 @@ class H(BaseHTTPRequestHandler):
             return self.trang_bao(403, 'Khu này dành cho quản trị', 'Tài khoản của bạn không có quyền quản trị.', ('/', 'Về trang làm việc'))
         if d != '/admin':
             return self.sang('/admin')
-        self.tra(200, tep.trang(), 'text/html; charset=utf-8')
+        self.khung('/admin', 'tong-quan')
 
     def huong_dan(self, ten):
         """Tài liệu hướng dẫn, phải đăng nhập. ten: tên tệp, bỏ trống là mục lục, man/<mã màn> là bài của màn đó."""
@@ -306,7 +321,7 @@ class H(BaseHTTPRequestHandler):
             self.phien_moi = [self.cookie_may(x.dat_may), *self.phien_moi]
         if isinstance(kq, Tep):
             kieu = 'inline' if kq.xem else 'attachment'
-            return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))])
+            return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))], kq.giu)
         self.tra(200, json.dumps(kq if kq is not None else {'ok': True}, ensure_ascii=False, separators=(',', ':')).encode())
 
     # ---------- Chuyển tiếp sang dự án ----------
@@ -462,6 +477,8 @@ def main():
     gom.chay()
     suc_khoe.chay()
     thong_bao.chay()
+    ns_diem_danh.BAO_NGAY.append(trao_doi.danh_thuc)  # màn hình đổi ngay qua đường chờ tin của chat
+    ns_diem_danh.chay()
     su_dung.chay()
     api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')

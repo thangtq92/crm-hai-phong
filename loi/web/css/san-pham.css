@@ -62,3 +62,8 @@
   .sp-loc select { max-width: none; flex: 1 0 100%; } .ud-ngay { grid-template-columns: 1fr 1fr; } .sua-ud .the-chon { flex: 1 1 40%; } .ud-ma summary { padding-block: 10px; } .don-sl button { width: 44px; height: 44px; }
   @media (max-width: 359px) { .ud-ngay { grid-template-columns: 1fr; } }
 }
+/* Phần hình đầu màn: đã bán 14 ngày, mã bán chạy */
+.trang-san-pham [data-cho-gap] { margin-left: auto; } .trang-san-pham .tm-luoi { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); } .trang-san-pham .tm-hang { grid-template-columns: repeat(4, minmax(0, 1fr)); } .trang-san-pham .tm-hang :is(b, small) { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 861px) { .trang-san-pham .tm-nhom i { width: 36px; height: 36px; } .trang-san-pham .tm-nhom > * { padding: 11px 12px; gap: 10px; } }
+@media (max-width: 1100px) { .trang-san-pham .tm-hang { grid-template-columns: 1fr 1fr; } } @media (max-width: 860px) { .trang-san-pham .tm-luoi { grid-template-columns: minmax(0, 1fr); } .trang-san-pham .tm-hang small { white-space: normal; } }
+@media (max-width: 860px) { .trang-san-pham .sp-tim { flex-wrap: wrap; } .trang-san-pham .loc.sp-tim:not(.da-gom) > :is(input, select) { flex: 1 1 90px; width: auto; min-width: 0; } }

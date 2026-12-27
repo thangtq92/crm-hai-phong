@@ -89,7 +89,7 @@
   const BUOC = 20, XEP = [['viec', 'Việc tới trước'], ['lau', 'Ở cột lâu nhất'], ['moi', 'Mới cập nhật']];
   const NGAN = { 'Chăm sóc & mua lại': 'Chăm sóc', 'Đơn hàng': 'Đơn' };
   /* Hình và màu của giai đoạn, của từng cột: cùng cột thì luôn cùng hình */
-  const HINH_GD = [['chat', 'xanh'], ['xe', 'vang'], ['hai_chieu', 'ngoc'], ['canh', 'do']];
+  const HINH_GD = [['chat', 'xanh'], ['xe', 'cam'], ['hai_chieu', 'ngoc'], ['canh', 'do']];
   const HINH = { 'Data mới': ['them', 'xanh'], 'Đã liên hệ': ['goi', 'tim'], 'Đã khai thác nhu cầu': ['tim', 'ngoc'], 'Đã tư vấn giải pháp': ['chat', 'vang'], 'Đang Follow': ['lap', 'la'], 'Đã chốt đơn': ['don', 'vang'], 'Đang giao hàng': ['xe', 'xanh'], 'Giao hàng thành công': ['xong', 'la'],
     'Đang CSKH': ['chat', 'xanh'], 'Đến kỳ Resale': ['lich', 'vang'], 'Khách mua lại': ['hai_chieu', 'ngoc'], 'Khách trung thành': ['tim_yeu', 'tim'], 'Không nghe máy': ['goi', 'vang'], 'Sai số': ['dong', 'tim'], 'Không nhu cầu': ['nguoi', 'xanh'], 'Từ chối liên hệ': ['khoa', 'do'], 'Hủy đơn': ['xoa', 'tim'], 'Hoàn hàng': ['lui', 'vang'], 'Khiếu nại': ['canh', 'do'] };
   const hinhCot = s => HINH[s] || ['khach', 'xanh'];
@@ -129,14 +129,16 @@
           ${doi ? html`<button type="button" class="nut-icon" data-doi tabindex="-1" title="Đổi trạng thái (phím cách)" aria-label="Đổi trạng thái của ${k.name}">${icon('ba_cham')}</button>` : ''}</article>`;
       };
       const nutThem = c => c.ds.length < c.tong ? html`<button type="button" class="nut phu be" data-them="${c.status}">Còn ${fmt.so(c.tong - c.ds.length)} khách, tải thêm</button>` : '';
-      /* Số khách trễ trong các thẻ đã tải. Còn thẻ chưa tải mà thẻ cuối vẫn trễ, hoặc không xếp theo việc, thì chỉ biết là "từ N trở lên" */
-      const soTre = c => { const n = c.ds.filter(tre).length, them = n && c.ds.length < c.tong && (st.xep !== 'viec' || tre(c.ds.at(-1))); return n ? html`<span class="tien-trinh-tre" title="${them ? 'Tính trên các thẻ đã tải' : 'Khách có việc quá hạn'}">${icon('canh')}${fmt.so(n)}${them ? '+' : ''} trễ</span>` : ''; };
-      const veCot = (s, coTien) => {
-        const c = cot[s], k = tuDong(s), h = hinhCot(s), bang = App.duocVao('khach') ? '#khach?' + new URLSearchParams({ status: s, ...(het && st.owner ? { owner: st.owner } : {}) }) : '';
+      let treCua = null; // số khách trễ theo cột do máy chủ đếm đủ
+      /* Máy chủ chưa trả số trễ thì đếm trong các thẻ đã tải. Còn thẻ chưa tải mà thẻ cuối vẫn trễ, hoặc không xếp theo việc, thì chỉ biết là "từ N trở lên" */
+      const soTre = c => { const n = treCua ? treCua[c.status] || 0 : c.ds.filter(tre).length, them = !treCua && n && c.ds.length < c.tong && (st.xep !== 'viec' || tre(c.ds.at(-1))); return n ? html`<span class="tien-trinh-tre" title="${them ? 'Tính trên các thẻ đã tải' : 'Khách có việc quá hạn'}">${icon('canh')}${fmt.so(n)}${them ? '+' : ''} trễ</span>` : ''; };
+      const veCot = (s, coTien, max) => {
+        const c = cot[s], tr_ = treCua?.[s] || 0, k = tuDong(s), h = hinhCot(s), bang = App.duocVao('khach') ? '#khach?' + new URLSearchParams({ status: s, ...(het && st.owner ? { owner: st.owner } : {}) }) : '';
         return html`<section class="tien-trinh-cot ${h[1]} ${s === chonCot(gdCua(s)) ? 'chon' : ''}" data-cot="${s}" aria-label="${s}, ${c.tong} khách">
           <header>${oHinh(h)}<h2 class="cat" title="${k ? viSao(s) : s}">${s}</h2>${k ? html`<span class="tien-trinh-tu" title="${viSao(s)}">${icon('khoa')}</span>` : ''}
-            ${bang && st.tat ? html`<a class="tien-trinh-so" href="${bang}" title="Mở dạng bảng">${dem(c.tong)}</a>` : html`<span class="tien-trinh-so">${dem(c.tong)}</span>`}
-            <p>${coTien ? html`<span title="${fmt.tien(c.gia_tri)}">${dangDi(s) ? 'Đơn đang đi' : 'Đã mua'} <b class="so">${BD.tienGon(c.gia_tri)}</b></span>` : ''}<span data-tre="${s}">${soTre(c)}</span></p></header>
+            ${bang && st.tat ? html`<a class="tien-trinh-so" href="${bang}" title="Mở dạng bảng">${fmt.so(c.tong)}</a>` : html`<span class="tien-trinh-so">${fmt.so(c.tong)}</span>`}
+            <p>${coTien ? html`<span title="${fmt.tien(c.gia_tri)}">${dangDi(s) ? 'Đơn đang đi' : 'Đã mua'} <b class="so">${BD.tienGon(c.gia_tri)}</b></span>` : ''}<span data-tre="${s}">${soTre(c)}</span></p>
+            <span class="tien-trinh-ty" title="${fmt.so(c.tong)} khách${tr_ ? `, ${fmt.so(tr_)} trễ việc` : ''}" aria-hidden="true"><i class="tre" style="width:${BD.phan(tr_, max).toFixed(1)}%"></i><i style="width:${BD.phan(c.tong - tr_, max).toFixed(1)}%"></i></span></header>
           <p class="tien-trinh-khoa"></p>
           <div class="tien-trinh-ds" data-ds="${s}">${c.ds.length ? c.ds.map(the) : html`<p class="tien-trinh-rong">${c.ngoai ? html`Không có trong khoảng này, còn ${dem(c.ngoai)} ở ngày khác` : 'Không có khách'}</p>`}${nutThem(c)}</div></section>`;
       };
@@ -146,7 +148,7 @@
       ve(el, html`<div class="dau"><h1>Tiến trình</h1><div class="tien-trinh-loc">${chon('xep', XEP, st.xep, { nhan: 'Xếp thẻ theo' })}</div></div>
         ${thanh()}
         <p class="tien-trinh-nghia"></p>
-        <div class="tien-trinh-gd" role="group" aria-label="Giai đoạn"></div>
+        <div class="tien-trinh-gd"></div>
         <div class="tab gach tien-trinh-tab" role="group" aria-label="Trạng thái"></div>
         ${gd.map((_, i) => html`<div class="tien-trinh-bang" data-bang="${i}" hidden></div>`)}
         <p class="an-chu" id="tien-trinh-phim">Phím mũi tên chuyển thẻ, Enter mở hồ sơ${ghi ? ', phím cách đổi trạng thái' : ''}.</p>`);
@@ -159,17 +161,18 @@
 
       const ngoai = () => st.tat ? 0 : Object.values(cot).reduce((t, c) => t + (c.ngoai || 0), 0);
       const veDau = () => {
-        ve($('.tien-trinh-gd', el), gd.map(([ten, ds], i) => {
-          const n = ds.reduce((t, s) => t + cot[s].tong, 0), tien = ds.reduce((t, s) => t + cot[s].gia_tri, 0);
-          return html`<button type="button" data-tab="${i}" aria-pressed="${i === st.tab}">${oHinh(HINH_GD[i])}<span class="dai">${ten}</span><span class="ngan">${NGAN[ten] || ten}</span>${dem(n)}${tien ? html`<small class="so" title="${fmt.tien(tien)}">${BD.tienGon(tien)}</small>` : ''}</button>`;
-        }));
+        ve($('.tien-trinh-gd', el), Tam.nhom({ thuoc: 'data-tab', dang: st.tab, nhan: 'Giai đoạn', ds: gd.map(([ten, ds], i) => {
+          const cong = f => ds.reduce((t, s) => t + (f(s) || 0), 0), tien = cong(s => cot[s].gia_tri), tr_ = treCua ? cong(s => treCua[s]) : 0;
+          return { khoa: i, ten: NGAN[ten] || ten, icon: HINH_GD[i][0], mau: HINH_GD[i][1], so: cong(s => cot[s].tong), giai: `${ten}${tien ? ', ' + fmt.tien(tien) : ''}`,
+            phu: [tr_ && `${fmt.so(tr_)} trễ việc`, tien && `${i === 1 ? 'Đơn' : 'Đã mua'} ${BD.tienGon(tien)}`].filter(Boolean).join(', ') || (!cong(s => cot[s].tong) ? 'Chưa có khách' : treCua ? 'Không trễ ai' : '') };
+        }) }));
         ve($('.tien-trinh-tab', el), gd[st.tab][1].map(s => html`<button type="button" data-chon="${s}" aria-pressed="${s === chonCot(st.tab)}">${s} ${dem(cot[s].tong)}</button>`));
         ve($('.tien-trinh-nghia', el), html`<span>${st.tat ? 'Đang xem mọi khách trong tiến trình, không lọc ngày.' : html`Khách mới hoặc có cập nhật trong khoảng này<span class="dai"> (đổi giai đoạn, liên hệ, ghi chú, đơn)</span>`}</span>
           ${ngoai() ? html`<button type="button" data-moi-ngay>Còn ${dem(ngoai())} khách ngoài khoảng này</button>` : ''}`);
       };
       const veBang = i => {
         const ds = gd[i][1], b = oBang(i);
-        ve(b, Object.values(cot).some(c => c.tong) ? ds.map(s => veCot(s, ds.some(x => cot[x].gia_tri)))
+        ve(b, Object.values(cot).some(c => c.tong) ? ds.map(s => veCot(s, ds.some(x => cot[x].gia_tri), Math.max(...ds.map(x => cot[x].tong))))
           : html`<div class="khoi">${ngoai() ? trong('Chưa có khách mới hay cập nhật trong khoảng này', `Còn ${fmt.so(ngoai())} khách ở những ngày khác.`, html`<div class="tien-trinh-nut">${st.ky === 'thang' ? '' : html`<button type="button" class="nut" data-thang-nay>Tháng này</button>`}<button type="button" class="nut chinh" data-moi-ngay>Xem mọi ngày</button></div>`) : st.owner ? trong('Người này chưa có khách nào') : trong('Chưa có khách nào', ghi ? 'Thêm khách đầu tiên, khách sẽ nằm ở cột Data mới.' : '', ghi ? html`<button type="button" class="nut chinh" data-them-dau>Thêm khách</button>` : '')}</div>`);
         ds.forEach(s => { const d = $(`[data-ds="${s}"]`, b); if (d) d.scrollTop = st.cuon[s] || 0; });
         datPhim(); ngam(); if (keo) danhDauKeo();
@@ -184,7 +187,7 @@
         if (l !== luot) return;
         /* Số thì mới cho mọi cột, thẻ chỉ thay ở giai đoạn đang xem */
         for (const c of kq.flatMap(k => k.cot)) cot[c.status] = gd[i][1].includes(c.status) || !cot[c.status] ? c : { ...cot[c.status], tong: c.tong, gia_tri: c.gia_tri, ngoai: c.ngoai };
-        khach.clear(); Object.values(cot).forEach(c => c.ds.forEach(k => khach.set(k.id, k)));
+        treCua = kq[0].tre || null; khach.clear(); Object.values(cot).forEach(c => c.ds.forEach(k => khach.set(k.id, k)));
         daTai.add(i); veDau(); veBang(i); hienBang(); cuonTab();
       };
       const taiThem = async s => {

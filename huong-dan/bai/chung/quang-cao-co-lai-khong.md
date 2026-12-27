@@ -50,7 +50,7 @@ Mở [[Hiệu quả]]. ROAS là số tiền bán được trên mỗi đồng qu
 
 :::hinh mkt-qc-so So ROAS với ROAS hòa vốn trước, rồi mới xem từng camp
 roas | [[ROAS]] | 1,74 nghĩa là chi 1 đồng quảng cáo, bán được 1,74 đồng.
-hoa | [[ROAS hòa vốn]] | ROAS thấp hơn số này là đang lỗ.
+hoa | [[ROAS so với hòa vốn]] | ROAS thấp hơn mức hòa vốn là đang lỗ.
 lai | [[Lợi nhuận]] | Doanh thu trừ giá vốn, trừ tiền quảng cáo. Đơn hủy, đơn hoàn không tính.
 thieu | Nhắc thiếu chi phí | Còn ngày chưa nhập thì ROAS đang đẹp hơn thật. Nhập đủ rồi hãy kết luận.
 gan | [[Xem và gắn]] | Khách, đơn chưa biết thuộc camp nào. Gắn một lần, lần sau CRM tự nhận.

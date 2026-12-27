@@ -4,7 +4,7 @@
 .pdc > [data-than] > .nhac, .pdc-ds > .nhac { margin-bottom: 12px; }
 .pdc-tong tbody th { color: var(--chu); font-size: inherit; white-space: normal; } .pdc-tong tbody .con th { padding-left: 22px !important; color: var(--chu-mo); font-weight: 400; } .pdc-tong tbody tr:last-child th { border-bottom: 0; } .pdc-tong td { white-space: nowrap; } .pdc-lech { color: var(--do); }
 .pdc-chu { margin: 12px 0 0; padding-left: 18px; font-size: 14px; } .pdc-chu li + li { margin-top: 4px; }
-.pdc-ds { margin: 24px 0; } .pdc-ds > .tab { margin-bottom: 10px; }
+.pdc-ds { margin: 24px 0; }
 .pdc-bang td { vertical-align: top; } .pdc-bang td small { display: block; } .pdc-loai { max-width: 260px; } .pdc-loai p { margin-top: 5px; font-size: 14px; } .pdc-loai .tt { margin-bottom: 3px; }
 .pdc-phia mark { padding: 0 4px; border-radius: 4px; background: var(--vang-nhat); color: var(--vang); font-weight: 650; } .pdc-khong { color: var(--do); }
 .pdc-doc { display: grid; justify-items: center; gap: 10px; padding: 48px 16px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); } .pdc-doc progress { width: min(320px, 100%); accent-color: var(--chinh); }
@@ -15,3 +15,5 @@
   .pdc-loai { max-width: none; } .pdc-phia { overflow-wrap: anywhere; } .pdc-bang td .nut { width: 100%; }
   .pdc-kl { padding: 12px 14px; } .pdc-kl b { font-size: 17px; }
 }
+.pdc-kl .tm-vong { flex: none; width: 92px; margin: 0; } .pdc-kl .tm-vong b { font-size: 21px; color: #12694a; } .pdc-kl .tm-vong small { font-size: 12px; } .pdc-kl .tm-vong circle:first-child { stroke: #cf4a3f; }
+@media (min-width: 861px) { .pdc-ds .tm-nhom { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); } .pdc-ds .tm-nhom i { width: 36px; height: 36px; } }

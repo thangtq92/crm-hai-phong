@@ -31,7 +31,7 @@
           <section class="khoi r12"><div class="khoi-dau">${BD.tieu(`Liên hệ ${st.tu === st.den ? 'trong ngày' : d.buoc === 7 ? 'theo tuần' : 'theo ngày'}`)}<div data-cg></div></div><div data-ve-ngay></div></section>
           <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Giờ nào dễ gặp khách')}<div class="tab" role="group" aria-label="Xem số"><button type="button" data-gio="nghe" aria-pressed="true">Nghe máy</button><button type="button" data-gio="lan" aria-pressed="false">Số lần</button></div></div><div data-ve-gio></div></section>
           <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Kết quả')}${chon('kenh', [...new Set(d.kenh.map(k => k.kenh))], '', { rong: 'Mọi kênh', nhan: 'Kênh' })}</div><div data-ve-kq></div></section>
-          <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Lý do khách chần chừ')}<small>Bấm để xem cách trả lời</small></div><div data-ve-ly></div></section>
+          <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Lý do khách chần chừ')}<div class="chu-giai"><span><i class="mau bc-hoi-thoai-da"></i>Đã mua</span><span><i class="mau bc-hoi-thoai-chua"></i>Chưa mua</span></div></div><div data-ve-ly></div></section>
           <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Khách hay nhắc')}<small>Đếm trong ghi chú</small></div><div data-ve-cd></div></section>
           <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Tiêu chí hay mất điểm')}${d.tieu_chi.so ? html`<small>${fmt.so(d.tieu_chi.so)} phiếu${d.tieu_chi.so < 3 ? ', còn ít' : ''}</small>` : ''}</div>${tieuChi(d.tieu_chi)}</section>
           <section class="khoi r6">${BD.tieu('Ghi chú sau khi nói chuyện')}${ghiChu(d)}</section>
@@ -48,18 +48,18 @@
       const ketQua = kenh => {
         const kq = {}; for (const k of d.kenh) if (!kenh || k.kenh === kenh) kq[k.kq] = (kq[k.kq] || 0) + k.n;
         const ds = Object.entries(kq).sort((a, b) => b[1] - a[1]), t = ds.reduce((a, x) => a + x[1], 0);
-        ve($('[data-ve-kq]', than), ds.length ? BD.ngang(ds.map(([ten, so]) => ({ ten, so, phu: fmt.pt(so, t) }))) : html`<p class="mo">Chưa có.</p>`);
+        ve($('[data-ve-kq]', than), ds.length ? Hinh.chia(ds.map(([ten, so]) => ({ ten, so, phu: fmt.pt(so, t) }))) : html`<p class="mo">Chưa có.</p>`);
       };
       ketQua(''); on(than, 'change', '[name=kenh]', s => ketQua(s.value));
 
       const ly = $('[data-ve-ly]', than), maxLy = Math.max(0, ...d.ly_do.map(x => x.khach));
-      if (d.ly_do.length) App.chiaTrang(ly, d.ly_do, tr => html`<ul class="bc-hoi-thoai-ds">${tr.map(x => html`<li><button type="button" data-ly="${x.ten}"><span class="ten cat">${x.ten}</span>${BD.vach(x.khach, maxLy)}<b class="so">${fmt.so(x.khach)}<small> khách</small></b><small class="so phu" title="${fmt.so(x.chot)}/${fmt.so(x.khach)} khách đã có đơn">${fmt.pt(x.chot, x.khach)} đã mua</small></button></li>`)}</ul>
+      if (d.ly_do.length) App.chiaTrang(ly, d.ly_do, tr => html`<ul class="bc-hoi-thoai-ds">${tr.map(x => html`<li><button type="button" data-ly="${x.ten}"><span class="ten cat">${x.ten}</span><span class="bc-vach hai" aria-hidden="true"><i style="width:${BD.phan(x.khach, maxLy).toFixed(1)}%"><i style="width:${BD.phan(x.chot, x.khach).toFixed(1)}%"></i></i></span><b class="so">${fmt.so(x.khach)}<small> khách</small></b><small class="so phu" title="${fmt.so(x.chot)}/${fmt.so(x.khach)} khách đã có đơn">${fmt.pt(x.chot, x.khach)} đã mua</small></button></li>`)}</ul>
         ${d.chua_ghi_ly_do ? html`<p class="mo nho-chu">Còn ${fmt.so(d.chua_ghi_ly_do)} khách chưa mua mà chưa ghi lý do.</p>` : ''}`);
       else ve(ly, html`<p class="mo">${d.chua_ghi_ly_do ? `${fmt.so(d.chua_ghi_ly_do)} khách chưa mua nhưng chưa ai ghi lý do.` : 'Chưa có lý do nào được ghi.'}</p>`);
       on(than, 'click', '[data-ly]', b => moLyDo(d.ly_do.find(x => x.ten === b.dataset.ly)));
 
       const cd = $('[data-ve-cd]', than), maxCd = Math.max(0, ...d.chu_de.map(x => x.khach));
-      if (d.chu_de.length) App.chiaTrang(cd, d.chu_de, tr => html`<ul class="bc-hoi-thoai-ds hep">${tr.map(x => html`<li><button type="button" data-cd="${x.ten}"><span class="ten cat">${x.ten}</span>${BD.vach(x.khach, maxCd)}<b class="so">${fmt.so(x.khach)}<small> khách</small></b></button></li>`)}</ul>`);
+      if (d.chu_de.length) ve(cd, html`<div class="bc-hoi-thoai-the">${d.chu_de.map(x => html`<button type="button" data-cd="${x.ten}" style="--k:${(x.khach / maxCd).toFixed(3)}" title="${fmt.so(x.khach)} khách, kỳ trước ${fmt.so(x.truoc)}">${x.ten} <b class="so">${fmt.so(x.khach)}</b></button>`)}</div><p class="mo nho-chu">Chữ càng to càng nhiều khách nhắc. Bấm để xem ghi chú.</p>`);
       else ve(cd, html`<p class="mo">Ghi chú trong kỳ chưa nhắc tới chủ đề nào.</p>`);
       on(than, 'click', '[data-cd]', b => { const x = d.chu_de.find(y => y.ten === b.dataset.cd); moGhiChu(x.ten, x.vi_du, x.vi_du.length ? `${fmt.so(x.khach)} khách, kỳ trước ${fmt.so(x.truoc)}. Ghi chú gần đây:` : `${fmt.so(x.khach)} khách, kỳ trước ${fmt.so(x.truoc)}. Các khách này đã chuyển cho người khác.`); });
 

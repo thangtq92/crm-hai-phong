@@ -2,7 +2,6 @@
 /* Bản đồ giao hàng. Tệp nhỏ này nằm trong gói chung của dự án và của Trung tâm; phần 3D (ban-do-3d, ban-do-canh, ban-do-dia) chỉ tải khi mở màn lần đầu.
    Trong dự án: số của dự án đó. Ở Trung tâm: mọi dự án người đang xem được phép xem, lọc và so cạnh nhau. */
 (() => {
-  _i.ban_do ??= 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500';
   const giuTruoc = {}; // số kỳ trước, chỉ lấy một lần cho mỗi kỳ
   let san = null, giu = null; // giu: số vừa lấy, để mở lại màn trong nửa phút là hiện ngay
 

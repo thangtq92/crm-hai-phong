@@ -9,8 +9,8 @@
   const XEP = [['', 'Mới cập nhật'], ['moi', 'Mới thêm'], ['viec', 'Việc gần nhất'], ['gia_tri', 'Mua nhiều nhất']];
   /* Hình và màu của từng nhóm trên đầu trang; nhóm lạ thì hình khách */
   const HINH_NHOM = [[/^tất cả/i, 'khach', 'xanh'], [/^mới/i, 'them', 'la'], [/tư vấn/i, 'chat', 'ngoc'], [/chờ nhận|giao/i, 'xe', 'vang'], [/đã mua/i, 'don', 'la'], [/cần xử lý/i, 'canh', 'do'], [/ngừng/i, 'khoa', 'tim'], [/khách cũ/i, 'dong_ho', 'vang'], [/để lại số/i, 'goi', 'ngoc']];
-  const oHinh = ten => { const [, i, m] = HINH_NHOM.find(x => x[0].test(ten)) || [0, 'khach', 'xanh']; return html`<i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i>`; };
-  const oNhomDau = (ten, n, tong, thuoc) => html`<button type="button" ${thuoc}>${oHinh(ten)}<span><small>${ten}</small><b class="so">${fmt.so(n)}</b></span><i class="khach-ty" aria-hidden="true"><i style="width:${BD.phan(n, tong).toFixed(1)}%"></i></i></button>`;
+  const oHinh = ten => { const [, i, m] = HINH_NHOM.find(x => x[0].test(ten)) || [0, 'khach', 'xanh']; return [m === 'vang' ? 'cam' : m, html`<i class="o-icon" aria-hidden="true">${icon(i)}</i>`]; };
+  const oNhomDau = (ten, n, tong, thuoc) => html`<button type="button" class="tm-${oHinh(ten)[0]}" ${thuoc}>${oHinh(ten)[1]}<span><small>${ten}</small><b class="so">${fmt.so(n)}</b></span><i class="khach-ty" aria-hidden="true"><i style="width:${BD.phan(n, tong).toFixed(1)}%"></i></i></button>`;
   const KHONG_CAN_LICH = ['Sai số', 'Không nhu cầu'];
 
   /* Khách đang chọn: giữ khi sang trang, bỏ khi đổi bộ lọc hoặc rời màn hình */

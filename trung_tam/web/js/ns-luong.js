@@ -125,10 +125,18 @@
     <div class="bang the nl-bang">${phanTrang({ tong: D.tong, trang: +q.trang || 1, moi: soDong() })}<table><thead><tr><th>Nhân viên</th><th class="phai-chu">Lương tháng</th><th>Áp dụng từ</th><th>Bảo hiểm</th><th>Người phụ thuộc</th></tr></thead><tbody>${D.ds.map(({ nv, muc: m }) => html`<tr data-id="${nv.id}"><td class="dau-the"><button type="button" class="nb-ten">${NS.nguoi(nv)}</button></td>
       ${m ? html`<td class="phai-chu so" data-nhan="Lương"><b>${m.luong ? tien(m.luong) : 'Không nhận'}</b></td><td class="so" data-nhan="Từ">${fmt.ngay(m.tu)}</td><td data-nhan="Bảo hiểm">${m.bh ? 'Có đóng' : 'Không'}</td><td class="so" data-nhan="Phụ thuộc">${m.npt}</td>` : html`<td colspan="4" class="ca-dong"><span class="tt chu-y">Chưa nhập</span></td>`}</tr>`)}</tbody></table></div>`);
 
+  /* Cột tháng chỉ vẽ khi có từ hai tháng đã duyệt liền kề, thiếu tháng thì không vẽ để khỏi so nhầm. */
+  /* Đầu bảng lương: một số chính, tiền đi đâu, phòng nào bao nhiêu. Các phần của dải cộng lại đúng bằng tổng chi phí công ty */
+  const hinhLuong = (D, q, tenPhong) => { const m = D.cong_tien, het = D.truoc || [], lien = het.filter((x, i) => x.thang === NS.congThang(D.thang, i - het.length)), tr = lien.length > 1 ? lien : [], n = D.co_luong, cu = lien.at(-1), cung = cu && cu.thuc_linh > 0 && D.cong_chot, doi = cung ? (m.thuc_linh / cu.thuc_linh - 1) * 100 : 0, th = t => `${t.slice(5)}/${t.slice(0, 4)}`;
+    return Tam.luoi([Tam.tien({ ten: `Thực lĩnh ${tenPhong ? 'phòng ' + tenPhong : 'cả công ty'}`, so: tien(m.thuc_linh), phu: cung ? `${doi >= 0 ? 'tăng' : 'giảm'} ${Math.abs(doi).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% so với tháng trước` : '', cot: tr.length ? [...tr, { thang: D.thang, thuc_linh: m.thuc_linh }].map(x => ({ nhan: th(x.thang), so: Math.max(0, x.thuc_linh), chu: tien(x.thuc_linh) })) : [],
+      duoi: [[BD.tienGon(m.tong), 'tổng thu nhập', tien(m.tong)], [BD.tienGon(m.chi_phi), 'tổng chi phí', `${tien(m.chi_phi)}. Tổng thu nhập cộng bảo hiểm và công đoàn phần công ty đóng`], n ? [BD.tienGon(m.thuc_linh / n), 'bình quân một người', `${n} người có lương`] : null].filter(Boolean) }),
+    Tam.dai({ icon: 'tien', ten: 'Tiền công ty chi đi đâu', phu: tien(m.chi_phi), ds: [['Nhân viên nhận', m.thuc_linh, '#1f8f7a'], ['Bảo hiểm trừ vào lương', m.bh, '#7d68c4'], ['Thuế', m.thue, '#e2852a'], ['Tạm ứng, trừ khác', m.tam_ung + m.tru, '#b08a2e'], ['Công ty đóng thêm', m.bh_dn, '#2f62b5']].map(([ten, so_, mau]) => ({ ten, so: so_, chu: tien(so_), mau })) }),
+    D.theo_phong?.length > 1 ? Tam.the({ icon: 'van_phong', ten: 'Chi phí theo phòng', phu: 'Bấm để lọc' }, NS.thanh(D.theo_phong.map(p => ({ khoa: p.id, ten: p.ten || 'Chưa xếp phòng', so: p.chi_phi, chu: BD.tienGon(p.chi_phi) })), { thuoc: 'data-loc-phong', dang: q.phong })) : '']); };
+
   App.page('bang-luong', {
     ten: 'Bảng lương', icon: 'tien',
     async render(el, q) {
-      const c = await NS.chung(), trang = +q.trang || 1, D = await api.get(U + 'thang', { thang: q.thang, phong: q.phong, trang, moi: soDong() }), t = D.thang, m = D.cong_tien, du = D.duoc || {}, chot = D.chot, tr = D.trinh;
+      const c = await NS.chung(), trang = +q.trang || 1, D = await api.get(U + 'thang', { thang: q.thang, phong: q.phong, trang, moi: soDong() }), t = D.thang, du = D.duoc || {}, chot = D.chot, tr = D.trinh;
       const di = them => App.diToi('bang-luong', NS.sach({ ...q, trang: '', ...them })), thang = NS.chuThang(t).toLowerCase();
       const ph = NS.coPhong(c, false), coKiem = c.nv.some(n => n.kiem?.length), loc = ph.length > 1 ? chon('phong', ph, q.phong, { rong: 'Mọi phòng', nhan: 'Phòng' }) : '';
       const buoc = [['Chốt công', D.cong_chot], ['Kế toán trình', !!chot || !!tr && !tr.tra_lai && !tr.lech], ['Giám đốc duyệt', !!chot], ['Trả lương', !!chot?.tra]], dang = buoc.findIndex(b => !b[1]);
@@ -136,9 +144,9 @@
           ${du.mo ? html`<button type="button" class="nut" data-mo>Mở lại</button>` : ''}${du.tra_lai ? html`<button type="button" class="nut" data-tra-lai>Trả lại</button>` : ''}${du.trinh ? html`<button type="button" class="nut ${du.chot ? '' : 'chinh'}" data-trinh>Trình duyệt</button>` : ''}${du.chot ? html`<button type="button" class="nut chinh" data-chot>${icon('xong')}Duyệt lương</button>` : ''}${du.tra ? html`<button type="button" class="nut ${chot.tra ? '' : 'chinh'}" data-tra>${chot.tra ? 'Sửa ngày trả' : 'Ghi ngày trả'}</button>` : ''}</div>`}</div><div data-than></div>`);
       const than = $('[data-than]', el);
       if (D.chi_muc) veMuc(than, D, q);
-      else ve(than, html`<div class="nl-tren">${NS.thanhThang(t, loc)}
+      else ve(than, html`<div class="nl-tren">${NS.thanhThang(t, html`${loc}${NS.nutHinh('bang-luong')}`)}
         <ol class="nl-buoc">${buoc.map(([n, xong], i) => html`<li class="${xong ? 'xong' : i === dang ? 'dang' : ''}"><i>${xong ? icon('xong') : i + 1}</i>${n}${i === 3 && chot?.tra ? ` ${fmt.ngayNgan(chot.tra)}` : ''}</li>`)}</ol>${coKiem && q.phong ? html`<p class="mo nho-chu nl-kn">Người kiêm nhiệm được tính lương ở phòng chính, nên không có trong phòng đang lọc.</p>` : ''}</div>
-        <div class="dai-so nl-so">${oSo({ ten: 'Thực lĩnh cả công ty', so: tien(m.thuc_linh), chinh: true })}${oSo({ ten: 'Tổng thu nhập', so: tien(m.tong) })}${oSo({ ten: 'Trừ bảo hiểm, thuế', so: tien(m.bh + m.thue), icon: 'khoa', mau: 'tim' })}${oSo({ ten: 'Tổng chi phí công ty', so: tien(m.chi_phi), icon: 'bieudo', mau: 'vang', giai: 'Tổng thu nhập cộng bảo hiểm và công đoàn phần công ty đóng' })}</div>
+        ${NS.khoiHinh('bang-luong', 'Tiền lương trong tháng', hinhLuong(D, q, q.phong && c.phong.find(p => p.id === +q.phong)?.ten))}
         ${tr?.tra_lai && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Giám đốc trả lại: ${tr.tra_lai}</span></p>` : tr?.lech && !chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Bảng lương đã đổi sau khi trình. Kế toán cần trình lại.</span></p>` : ''}
         ${!D.cong_chot ? html`<p class="nhac tt-duoi">${icon('lich')}<span>Đang tạm tính${t === D.nay.slice(0, 7) ? ' tới hôm nay' : ''} vì công ${thang} chưa chốt. <a href="#bang-cong?tab=thang&amp;thang=${t}">Mở bảng công</a></span></p>` : ''}
         ${D.viec.length ? html`<div class="nhac vang tt-duoi nl-viec">${icon('canh')}<div><b>Cần xử lý trước khi trình</b>${D.viec.map(v => html`<button type="button" data-id="${v.nv}">${v.ten}: ${v.viec}</button>`)}</div></div>` : ''}
@@ -146,7 +154,7 @@
           <tbody>${D.ds.map(r => { const k = r.k, s = (n, v, am) => html`<td class="phai-chu so" ${v ? html`data-nhan="${n}"` : ''}>${v ? (am ? '−' : '') + fmt.so(v) : html`<span class="mo nl-khong">0</span>`}</td>`; return html`<tr data-id="${r.nv.id}"><td class="dau-the"><button type="button" class="nb-ten">${NS.nguoi(r.nv)}</button></td>
             ${k ? html`<td class="phai-chu so" data-nhan="Công">${cong(k.cong)}<span class="mo">/${cong(k.chuan)}</span></td>${s('Lương công', k.t_luong)}${s('Phụ cấp', k.t_pc)}${s('Làm thêm', k.t_them)}${s('Hoa hồng, thưởng', k.t_khoan)}${s('Bảo hiểm', k.bh, 1)}${s('Thuế', k.thue, 1)}${s('Tạm ứng, trừ', k.tam_ung + k.tru, 1)}<td class="phai-chu so goc-the"><b class="${k.thuc_linh < 0 ? 'qua-han' : ''}">${tien(k.thuc_linh)}</b>${r.canh_bao.length ? html`<small title="${r.canh_bao.join('. ')}">${r.canh_bao.length} lưu ý</small>` : ''}</td>` : html`<td colspan="9" class="ca-dong"><span class="tt chu-y">${r.chan[0]}</span></td>`}</tr>`; })}</tbody></table></div>` : html`<div class="khoi">${trong('Tháng này chưa có ai trong bảng lương')}</div>`}`);
       NS.ganThang(el, x => di({ thang: x === D.nay.slice(0, 7) ? '' : x }));
-      on(el, 'change', '[name=phong]', s => di({ phong: s.value }));
+      on(el, 'change', '[name=phong]', s => di({ phong: s.value })); NS.ganHinh(el); on(el, 'click', '[data-loc-phong]', b => di({ phong: b.dataset.locPhong === q.phong ? '' : b.dataset.locPhong }));
       on(el, 'click', '.phan-trang [data-trang]', b => di({ trang: b.dataset.trang }));
       on(el, 'change', '.phan-trang [name=moi]', () => (q.trang ? di({}) : App.lamMoi()));
       on(el, 'click', '[data-id]', b => hopNguoi(+b.dataset.id, t).catch(loi));

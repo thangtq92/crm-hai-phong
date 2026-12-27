@@ -107,6 +107,8 @@ def _quang_cao(t, mkt, gd):
     ok('theo kênh gồm cả phần chưa gắn', (fb['khach'], fb['doanh_thu'], fb['chi']) == (4, 1950000, 500000), fb)
     ok('gắn tên lạ vào camp thì tính cho camp đó', mkt.post('mkt/camp/gan', id=a['id'], chien_dich='Tên lạ')[0] == 200 and hq()['tong']['doanh_thu'] == 1950000)
     ok('tên đã gắn không gắn sang camp khác', mkt.post('mkt/camp/gan', id=b['id'], chien_dich='tên lạ')[0] == 400)
+    d = ql.get('mkt/hieu_qua', tu=(dt.date.today() - 9 * NGAY).isoformat(), den=NAY)[1]
+    ok('doanh thu theo ngày cộng lại bằng tổng, đủ mọi ngày của kỳ', len(d['theo_ngay']) == 10 and sum(x['doanh_thu'] for x in d['theo_ngay']) == d['tong']['doanh_thu'] > 0, d['theo_ngay'])
     k2 = t.khach(source='TikTok', campaign=b['ma'])
     _don(t, k2, [('xit', 1)])
     d = hq()
@@ -118,9 +120,12 @@ def _quang_cao(t, mkt, gd):
     # Tiền: Giám đốc thấy, Marketing chỉ thấy số mình nhập
     ok('Giám đốc thấy tiền, không sửa được', hq(gd)['tong']['chi'] == 500000 and gd.post('mkt/chi/luu', ngay=NAY, ds=[dict(camp_id=a['id'], chi=1)])[0] == 403)
     d = json.dumps(hq(mkt))
-    ok('Marketing không thấy chi, doanh thu, lãi, giá vốn', not any(f'"{x}"' in d for x in ('chi', 'doanh_thu', 'loi_nhuan', 'gia_von', 'roas', 'hoa_von', 'thieu_gia_von', 'ly_do')), d[:300])
+    ok('Marketing không thấy chi, doanh thu, lãi, giá vốn', not any(f'"{x}"' in d for x in ('chi', 'doanh_thu', 'theo_ngay', 'loi_nhuan', 'gia_von', 'roas', 'hoa_von', 'thieu_gia_von', 'ly_do')), d[:300])
     ok('Marketing không thấy, không đè số người khác nhập', mkt.get('mkt/chi', tu=NAY, den=NAY)[1]['ds'] == [] and mkt.post('mkt/chi/luu', ngay=NAY, ds=[dict(camp_id=a['id'], chi=1)])[0] == 403)
     ok('Marketing nhập được số của mình', mkt.post('mkt/chi/luu', ngay=NAY, ds=[dict(camp_id=b['id'], chi=70000)])[0] == 200 and mkt.get('mkt/chi', tu=NAY, den=NAY)[1]['tien'] == 70000)
+    for ten, m in (('Quản lý', ql), ('Marketing', mkt)):
+        d = m.get('mkt/chi', tu=NAY, den=NAY, moi=1)[1]
+        ok(f'{ten}: chi theo ngày, theo camp cộng lại bằng tổng chi mình được thấy', d['tien'] == sum(x['chi'] for x in d['theo_ngay']) == sum(x['chi'] for x in d['theo_camp']) == (570000 if m is ql else 70000), d)
     mai = (dt.date.today() + NGAY).isoformat()
     ok('không nhập chi cho ngày mai', ql.post('mkt/chi/luu', ngay=mai, ds=[dict(camp_id=a['id'], chi=1)])[0] == 400)
     ok('camp có chi phí thì không xóa', ql.post('mkt/camp/xoa', id=a['id'])[0] == 400)

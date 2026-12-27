@@ -1,13 +1,13 @@
 /* Trợ lý cuộc gọi */
 
 /* ---------- Chọn khách ---------- */
-.tro-ly-tien { max-width: 240px; margin-top: 5px; } .tro-ly-tien .bc-vach { height: 6px; border-radius: 3px; background: var(--vien); overflow: hidden; }
-.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 12px; padding: 16px 20px; border: 1px solid var(--chinh-vien); border-radius: var(--bo-to); background: var(--chinh-nhat); }
+.tro-ly-tien { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; font-size: var(--chu-nho); color: #dbe7fb; white-space: nowrap; } .tro-ly-tien .bc-vach { flex: 1; height: 8px; border-radius: 4px; background: #ffffff33; overflow: hidden; }
+.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; padding: 16px 20px; } .tro-ly-ke.tm-the { flex-direction: row; } .tro-ly-ke .mo { color: #dbe7fb; } .tro-ly-ke .qua-han { display: inline-block; white-space: nowrap; padding: 1px 9px; border-radius: 10px; background: var(--do-nhat); }
 .tro-ly-ke-ai { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 320px; }
 .tro-ly-ke-ai > div { min-width: 0; }
-.tro-ly-ke small { color: var(--chinh); font-weight: 600; }
-.tro-ly-ke h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 21px; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .tro-ly-ke h2 button:hover { color: var(--chinh); text-decoration: underline; }
-.tro-ly-ke .nut { min-width: 190px; min-height: 46px; font-size: 15px; }
+.tro-ly-ke small { color: #ffd98a; font-weight: 600; }
+.tro-ly-ke h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 21px; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .tro-ly-ke h2 button:hover { text-decoration: underline; }
+.tro-ly-ke .nut, .tro-ly-ke .nut:hover { min-width: 190px; min-height: 46px; font-size: 15px; background: #fff; border-color: #fff; color: #1d4a94; } .tro-ly-ke .nut:hover { background: #ffe9bd; }
 .tro-ly-trong { justify-content: center; }
 .tro-ly-loc input[type=search] { flex: 0 1 420px; }
 

@@ -1,4 +1,34 @@
 'use strict';
+/* Hình dùng chung cho Dashboard và các báo cáo (kiểu: css/dashboard.css, tiền tố hi-). Mọi hàm trả html, tên khối do màn tự đặt.
+   Hinh.pheu([{ten, so}], {cau})   phễu, bước đầu là 100%; cau = kèm dòng nói rơi nhiều nhất ở đâu
+   Hinh.buc([{ten, dd, so, chu, phu?, href?}])   bục ba người đầu, cao theo số; ds đã xếp giảm dần, dưới 2 người có số thì trả ''
+   Hinh.dai([{ten, so, mau}])   một dải chia phần      Hinh.cham(màu)   chấm màu đứng trước tên, khớp với dải
+   Hinh.chia([{ten, so, phu?}])   dải kèm chú giải có số đếm, màu theo thứ tự
+   Hinh.cot([{ten, so, chu?, phu?, mau?, khoa?}], {loai})   cột đứng cho mục có thứ tự (khoảng ngày, số lần); có loai thì bấm ra danh sách khách như App.bcKhach.thanh */
+const Hinh = (() => {
+  const pt = (a, b) => b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0;
+  return {
+    pheu(ds, { cau = false } = {}) {
+      /* Bước sau đông hơn bước trước (có dự án không ghi bước gọi) thì vẽ khúc thẳng, không nói rơi ở đâu */
+      const dau = ds[0].so, mat = ds.map((b, i) => i ? ds[i - 1].so - b.so : 0), nguoc = Math.min(...mat) < 0, max = nguoc ? 0 : Math.max(...mat), rong = v => v > 0 ? Math.max(3, pt(v, dau)) : 1, n = Math.max(1, ds.length - 1), k = mat.indexOf(max);
+      return html`<ol class="hi-pheu">${ds.map((b, i) => html`<li class="${max && i === k ? 'tut' : ''}" title="${i ? `Mất ${fmt.so(mat[i])} khách so với bước trước` : ''}"><span>${b.ten}</span><i class="hi-khuc" aria-hidden="true"><i style="--a:${rong(b.so).toFixed(1)}%;--c:${rong((nguoc ? b : ds[i + 1] || b).so).toFixed(1)}%;--x:${Math.round(i / n * 100)}%"></i></i><b class="so">${fmt.so(b.so)}</b><small class="so">${fmt.pt(b.so, dau)}</small></li>`)}</ol>
+        ${cau && max ? html`<p class="hi-roi">${icon('canh')}<span>Rơi nhiều nhất sau bước ${ds[k - 1].ten}: <b class="so">${fmt.so(max)}</b> khách</span></p>` : ''}`;
+    },
+    buc(ds) {
+      const top = ds.slice(0, 3).filter(x => x.so > 0); if (top.length < 2) return '';
+      return html`<div class="hi-buc">${[1, 0, 2].filter(i => top[i]).map(i => { const x = top[i], t = html`${x.dd}<b class="cat">${x.ten}</b><strong class="so">${x.chu}</strong>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}<i style="height:${Math.max(24, pt(x.so, top[0].so) * .8).toFixed(0)}px" aria-hidden="true">${i + 1}</i>`; return x.href ? html`<a class="h${i + 1}" href="${x.href}" title="Hạng ${i + 1}: ${x.ten}">${t}</a>` : html`<div class="h${i + 1}" title="Hạng ${i + 1}: ${x.ten}">${t}</div>`; })}</div>`;
+    },
+    dai: ds => html`<div class="tm-dai" aria-hidden="true">${ds.filter(x => x.so > 0).map(x => html`<i title="${x.ten}" style="flex:${x.so};background:${x.mau}"></i>`)}</div>`,
+    chia(ds) { const co = ds.map((x, i) => ({ mau: Tam.MAU[Math.min(i, 7)], ...x })); return html`${this.dai(co)}<div class="tm-chu hi-chia">${co.map(x => html`<div>${this.cham(x.mau)}<span>${x.ten}</span><b class="so">${fmt.so(x.so)}</b>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}</div>`)}</div>`; },
+    cham: mau => html`<i class="hi-cham" style="background:${mau}" aria-hidden="true"></i>`,
+    cot(ds, { loai = '', dang = 'so' } = {}) {
+      const max = Math.max(0, ...ds.map(x => x.so));
+      return html`<div class="tm-cot hi-cot ${ds.some(x => x.phu) ? 'co-phu' : ''}">${ds.map(x => { const t = html`<b class="so">${x.chu ?? BD.chu(dang, x.so)}</b><i style="--h:${(pt(x.so, max) / 100).toFixed(3)}${x.mau ? ';background:' + x.mau : ''}" aria-hidden="true"></i><span>${x.ten}</span>${x.phu ? html`<small class="so">${x.phu}</small>` : ''}`, lop = max && x.so === max ? 'nhat' : '';
+        return loai && x.so > 0 && App.co('khach') ? html`<button type="button" class="${lop}" data-ds="${loai}" data-khoa="${x.khoa ?? x.ten}" data-ten="${x.ten}" title="Xem danh sách: ${x.ten}">${t}</button>` : html`<div class="${lop}">${t}</div>`; })}</div>`;
+    },
+  };
+})();
+
 /* Dashboard: xem cả đội thì thấy sức khỏe kinh doanh chung, còn lại chỉ thấy số của mình và phần được mở (máy chủ đã lọc, xem `phan`). Số cùng cách tính với màn Báo cáo nên hai màn luôn khớp */
 (() => {
   const LAM_MOI = 5 * 60000;
@@ -47,44 +77,44 @@
   /* Đầu khối: tên và mũi tên sang màn chi tiết */
   const dau = (ten, href, toi, ghi = '') => html`<div class="khoi-dau">${BD.tieu(ten)}${ghi ? html`<small class="db-ghi">${ghi}</small>` : ''}${href ? html`<a class="nut-icon db-den" href="${href}" title="Xem báo cáo ${toi}" aria-label="Xem báo cáo ${toi}">${icon('phai')}</a>` : ''}</div>`;
 
+  /* Ô việc: màu đỏ là phải làm trước, mỗi loại một hình để nhìn là biết */
   const canXuLy = (c, k) => {
     const muc = [
-      [c.su_co, 'khách có sự cố', man('viec', '?kind=su_co'), 'do'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do'], [c.xin_giam, 'phiếu xin giảm giá', man('viec'), 'do'],
-      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do'], [c.chua_thu, 'đơn chưa thu tiền', man('don', '?loc=chua_thu'), '', BD.tienGon(c.tien_chua_thu)],
-      [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), ''],
-      ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), '']),
+      [c.su_co, 'khách có sự cố', man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', man('viec'), 'do', 'tien'],
+      [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, 'đơn chưa thu tiền', man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)],
+      [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), 'xanh', 'khach'],
+      ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), 'xam', 'khoa']),
     ].filter(m => m[0]);
-    return html`<section class="khoi db-viec"><div class="khoi-dau">${BD.tieu('Cần xử lý ngay', { giai: 'Tính đến lúc này, không theo kỳ đang chọn' })}<small class="db-ghi">tính tới lúc này</small></div>${muc.length ? html`<ul class="db-can" style="--n:${muc.length}">${muc.map(([n, ten, den, mau, tien]) => {
-      const trong_ = html`<b class="so ${mau}">${fmt.so(n)}</b><span>${ten}</span>${tien ? html`<small class="so mo">${tien}</small>` : ''}`;
-      return html`<li>${den ? html`<a href="${den}">${trong_}${icon('phai')}</a>` : html`<div>${trong_}</div>`}</li>`;
+    return html`<section class="khoi db-viec"><div class="khoi-dau">${BD.tieu('Cần xử lý ngay', { giai: 'Tính đến lúc này, không theo kỳ đang chọn' })}<small class="db-ghi">tính tới lúc này</small></div>${muc.length ? html`<ul class="db-can ${muc.length > 4 ? 'hai' : ''}">${muc.map(([n, ten, den, mau, hinh, tien]) => {
+      const trong_ = html`<i>${icon(hinh)}</i><span><b class="so">${fmt.so(n)}</b>${tien ? html`<em class="so">${tien}</em>` : ''}<small>${ten}</small></span>`;
+      return html`<li class="tm-${mau}">${den ? html`<a href="${den}">${trong_}</a>` : html`<div>${trong_}</div>`}</li>`;
     })}</ul>` : html`<p class="db-on"><i class="o-icon la">${icon('xong')}</i>Không có việc nào tồn đọng</p>`}</section>`;
   };
 
-  /* Bảng xếp hạng gọn dùng cho nhân viên và nguồn khách: tên kèm thanh nhỏ, doanh thu, hai cột số */
+  /* Bảng gọn dưới bục nhân viên và dưới dải nguồn khách: tên, doanh thu, hai cột số */
   const bang = (ten, cot, ds) => html`<table class="db-bang"><thead><tr><th>${ten}</th><th class="phai-chu">Doanh thu</th>${cot.map(c => html`<th class="phai-chu">${c}</th>`)}</tr></thead>
-    <tbody>${ds.map(x => html`<tr><td><div class="co-dd">${x.dd || ''}<div class="db-ten"><div class="cat" title="${x.ten}">${x.href ? html`<a href="${x.href}">${x.ten}</a>` : x.ten}</div><i class="db-thanh" aria-hidden="true"><i style="width:${BD.phan(x.dt, ds[0].dt).toFixed(1)}%"></i></i></div></div></td>
+    <tbody>${ds.map(x => html`<tr><td><div class="co-dd">${x.dd || ''}<div class="db-ten"><div class="cat" title="${x.ten}">${x.href ? html`<a href="${x.href}">${x.ten}</a>` : x.ten}</div></div></div></td>
       <td class="phai-chu so" title="${fmt.tien(x.dt)}"><b>${BD.tienGon(x.dt)}</b></td>${x.o}</tr>`)}</tbody></table>`;
 
   const nhanVien = (ds, k, ghi) => {
-    const co = ds.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k);
-    return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${co.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], co.slice(0, den ? 5 : 99).map(x => ({
-      ten: x.name, dd: ddNV(x.id), dt: x.doanh_thu, href: den && `${den}&owner=${x.id}`,
+    const co = ds.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k), nguoi = x => den && `${den}&owner=${x.id}`;
+    const buc = Hinh.buc(co.map(x => ({ ten: x.name, dd: ddNV(x.id), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), href: nguoi(x), phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}` })));
+    const con = co.slice(buc ? co.slice(0, 3).filter(x => x.doanh_thu > 0).length : 0, den ? 5 : 99);
+    return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${buc}${con.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], con.map(x => ({
+      ten: x.name, dd: ddNV(x.id), dt: x.doanh_thu, href: nguoi(x),
       o: html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
-    }))) : html`<p class="mo">Chưa có số liệu nhân viên</p>`}</section>`;
+    }))) : co.length ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}</section>`;
   };
 
+  /* Dải chia đủ mọi nguồn, bảng chỉ kể nguồn đứng đầu; phần còn lại gộp màu xám */
   const nguon = (ds, k, ghi) => {
-    const co = ds.filter(x => x.data_moi || x.doanh_thu).sort((a, b) => b.doanh_thu - a.doanh_thu || b.data_moi - a.data_moi), den = bc('hieu-qua', k);
-    return html`<section class="khoi">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? bang('Nguồn', ['Khách', 'Chốt'], co.slice(0, den ? 5 : 99).map(x => ({
-      ten: x.name, dt: x.doanh_thu, o: html`<td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>`,
-    }))) : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
+    const den = bc('hieu-qua', k), co = ds.filter(x => x.data_moi || x.doanh_thu).sort((a, b) => b.doanh_thu - a.doanh_thu || b.data_moi - a.data_moi).map((x, i) => ({ ...x, ten: x.name, so: x.doanh_thu, mau: Tam.MAU[den && i >= 5 ? 7 : Math.min(i, 7)] }));
+    return html`<section class="khoi">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? html`${co.some(x => x.so > 0) ? Hinh.dai(co) : ''}${bang('Nguồn', ['Khách', 'Chốt'], co.slice(0, den ? 5 : 99).map(x => ({
+      ten: x.name, dd: Hinh.cham(x.mau), dt: x.doanh_thu, o: html`<td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>`,
+    })))}` : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
   };
 
-  const pheu = (ds, k, ghi) => {
-    const dau_ = ds[0].so, mat = ds.map((b, i) => i ? ds[i - 1].so - b.so : 0), max = Math.max(...mat);
-    return html`<section class="khoi">${dau('Phễu khách mới', bc('hieu-qua', k), MUC['hieu-qua'], ghi)}${dau_ ? html`<ul class="db-pheu">${ds.map((b, i) => html`<li class="${max && mat[i] === max ? 'tut' : ''}" title="${i ? `Mất ${fmt.so(mat[i])} khách so với bước trước` : ''}"><span>${b.name}</span><b class="so">${fmt.so(b.so)}</b><small class="so">${fmt.pt(b.so, dau_)}</small><i class="db-thanh" aria-hidden="true"><i style="width:${BD.phan(b.so, dau_).toFixed(1)}%"></i></i></li>`)}</ul>
-      ` : html`<p class="mo">Kỳ này chưa có khách mới</p>`}</section>`;
-  };
+  const pheu = (ds, k, ghi) => html`<section class="khoi">${dau('Phễu khách mới', bc('hieu-qua', k), MUC['hieu-qua'], ghi)}${ds[0].so ? Hinh.pheu(ds.map(b => ({ ten: b.name, so: b.so })), { cau: true }) : html`<p class="mo">Kỳ này chưa có khách mới</p>`}</section>`;
 
   /* Nhiều ngày: cộng dồn so với kỳ trước, hoặc từng ngày. Một ngày: cộng dồn theo giờ so với ngày trước, hoặc cột 7 ngày gần nhất */
   const KIEU = [['don', 'Cộng dồn'], ['ngay', 'Theo ngày']], KIEU_MOT = [['gio', 'Theo giờ'], ['tuan', '7 ngày gần nhất']];

@@ -225,6 +225,26 @@ def _chot_gon(c):
     return c and {'luc': c['luc'], 'boi': BC._ten_tk().get(c['boi'], ''), 'tra': c['tra']}
 
 
+def _theo_phong(ds):
+    """Chi phí công ty theo phòng chính, mỗi người một lần nên cộng lại bằng cả công ty."""
+    kq = {}
+    for r in ds:
+        if r['k']:
+            o = kq.setdefault(r['nv']['phong_id'], {'id': r['nv']['phong_id'], 'ten': r['nv']['phong'], 'nguoi': 0, 'chi_phi': 0})
+            o['nguoi'] += 1
+            o['chi_phi'] += r['k']['chi_phi']
+    return sorted(kq.values(), key=lambda p: -p['chi_phi'])
+
+
+def _thang_truoc(t, phong, nhieu=5):
+    """Thực lĩnh, số người của các tháng đã duyệt ngay trước t, đọc từ bản chốt."""
+    kq = []
+    for r in N.db().execute('SELECT thang,du_lieu FROM luong_chot WHERE thang<? ORDER BY thang DESC LIMIT ?', (t, nhieu)):
+        co = [i['k'] for i in json.loads(r['du_lieu'])['nv'] if i['k'] and (not phong or i['nv']['phong_id'] == phong)]
+        kq.append({'thang': r['thang'], 'thuc_linh': sum(k['thuc_linh'] for k in co), 'nguoi': len(co)})
+    return kq[::-1]
+
+
 # ---------- Bảng lương của quản lý ----------
 @route('GET', '/tt/api/ns/luong/thang', vai=XEM + MUC)
 def theo_thang(x):
@@ -245,7 +265,7 @@ def theo_thang(x):
     cho = bool(tr and not tr['tra_lai'] and not tr['lech'])
     gon = [{'nv': r['nv'], 'canh_bao': r['canh_bao'], 'chan': r['chan'], 'k': r['k'] and {i: r['k'][i] for i in ('chuan', 'cong', *COT_TONG)} | {'bh': r['k']['bh']['tong']}} for r in ds]
     return {'thang': t, 'nay': nay, 'ds': BC._trang(x, gon), 'tong': len(gon), 'cong_tien': _tong(ds), 'viec': viec, 'cong_chot': cong_chot, 'chot': _chot_gon(c),
-            'tong_ct': _tong(ca_ct)['thuc_linh'], 'trinh': tr,
+            'tong_ct': _tong(ca_ct)['thuc_linh'], 'trinh': tr, 'co_luong': sum(bool(r['k']) for r in ds), 'theo_phong': _theo_phong(ca_ct), 'truoc': _thang_truoc(t, phong),
             'duoc': {'trinh': x.la('chu', *LAP) and san and not cho, 'chot': san and (x.la('chu') or x.la(*DUYET) and cho), 'tra_lai': x.la('chu', *DUYET) and cho, 'mo': x.la('chu', *DUYET) and bool(c), 'tra': x.la('chu', *LAP) and bool(c), 'qd': x.la('chu', *LAP)}}
 
 

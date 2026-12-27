@@ -1,9 +1,10 @@
 'use strict';
-/* Việc hôm nay: trả lời "còn bao nhiêu, giờ làm gì trước". Trên cùng là tiến độ và việc kế tiếp, dưới là danh sách. Máy chủ xếp thứ tự và chia trang; bộ lọc nằm trên đường dẫn
+/* Việc hôm nay: trả lời "còn bao nhiêu, giờ làm gì trước". Trên cùng là ô đếm theo hạn, việc kế tiếp và phần việc theo loại, dưới là danh sách. Máy chủ xếp thứ tự và chia trang; bộ lọc nằm trên đường dẫn
    (#viec?muc=qua_han&kind=goi&owner=2&trang=2) nên vẽ lại sau mỗi lần lưu vẫn giữ nguyên chỗ. */
 (() => {
   const LOAI = [['goi', 'Gọi điện', 'goi'], ['follow', 'Follow', 'chat'], ['cskh', 'CSKH', 'nguoi'], ['giao', 'Giao hàng', 'xe'], ['su_co', 'Sự cố', 'canh'], ['khac', 'Khác', 'viec']];
-  const MUC = [['can_lam', 'Cần làm'], ['qua_han', 'Quá hạn'], ['sap_toi', '3 ngày tới'], ['xong', 'Đã xong']];
+  const MUC = [['can_lam', 'Cần làm', 'viec', 'xanh'], ['qua_han', 'Quá hạn', 'canh', 'do'], ['sap_toi', '3 ngày tới', 'lich', 'cam'], ['xong', 'Đã xong', 'xong', 'la']];
+  const MAU_LOAI = { goi: '#2f62b5', follow: '#2d9bc7', cskh: '#1f8f7a', giao: '#e2852a', su_co: '#cf4a3f', khac: '#8b97a8' };
   const NHOM = { den_gio: 'Đến giờ hẹn', su_co: 'Sự cố', qua_han: 'Quá hạn', hom_nay: 'Hôm nay' };
   const QUA_NHIEU = 5; // từ ngần này việc quá hạn thì nhắc quản lý về sale đó
   const dienThoai = matchMedia('(max-width: 860px)');
@@ -84,6 +85,8 @@
       n.can_lam = n.qua_han + nay;
       const caNgay = n.can_lam + n.xong, pt = x => (caNgay ? x / caNgay * 100 : 0) + '%';
       const theoLoai = k => muc === 'can_lam' ? (so.qua_han[k] || 0) + (so.hom_nay[k] || 0) : so[muc][k] || 0;
+      const nhieu = k => { const [t, m] = Object.entries(so[k]).sort((a, b) => b[1] - a[1])[0] || []; return m ? `${loaiCua(t)[1]} nhiều nhất` : ''; };
+      const PHU = { can_lam: nay ? `${fmt.so(nay)} hẹn hôm nay` : '', qua_han: n.qua_han ? nhieu('qua_han') : 'Không trễ việc nào', sap_toi: nhieu('sap_toi'), xong: !n.xong ? 'Chưa xong việc nào' : caNgay ? `${fmt.pt(n.xong, caNgay)} việc cả ngày` : '' };
       const cacLoai = LOAI.filter(([k]) => theoLoai(k) || k === loc.kind);
       quyet = khoiQuyet(d, giam, loc);
       const coLoai = cacLoai.length > 1 || loc.kind, conLai = d.ds.some(v => v.id !== ke?.id);
@@ -101,15 +104,15 @@
       };
 
       ve(el, html`${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
-        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1></div>
-        <div class="viec-tren ${ke ? 'co-ke' : ''}"><div class="khoi viec-tom"><div class="viec-tien-chu"><p>${n.can_lam ? html`Còn <b class="so" data-chay="viec-con">${n.can_lam}</b> việc` : n.xong ? html`<b>Xong hết việc</b>` : 'Hôm nay không có việc'}${caNgay ? html`<small class="so">Đã xong ${n.xong}/${caNgay}</small>` : ''}</p>
-              ${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}</div>
-            <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i><i class="q" style="width:${pt(n.qua_han)}"></i></div>
-          <div class="viec-muc" role="group" aria-label="Xem việc theo hạn">${MUC.map(([k, ten]) => html`<button type="button" data-muc="${k}" class="${k === 'qua_han' && n[k] ? 'do' : ''}" aria-pressed="${String(k === muc)}"><span>${ten}</span> ${dem(n[k])}</button>`)}</div></div>
-          ${ke ? html`<section class="khoi viec-ke" aria-label="Việc kế tiếp"><h2>Việc kế tiếp</h2><ul class="viec-ds">${dong(ke, 'can_lam', caDoi)}</ul></section>` : ''}</div>
-        ${quyet.so || coLoai || chuaLich ? html`<div class="loc viec-loc ${coLoai || chuaLich ? '' : 'viec-chi-q'}">${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
-          ${coLoai ? html`<div class="tab" role="group" aria-label="Loại việc">${[['', 'Tất cả'], ...cacLoai].map(([k, ten]) => html`<button type="button" data-kind="${k}" aria-pressed="${String(loc.kind === k)}">${ten} ${dem(k ? theoLoai(k) : n[muc])}</button>`)}</div>` : ''}
-          ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}
+        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1>${het || quyet.so || chuaLich ? html`<div class="viec-cu">${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}
+          ${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
+          ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}</div>
+        ${!MUC.some(m => n[m[0]]) ? '' : Tam.nhom({ thuoc: 'data-muc', dang: muc, nhan: 'Xem việc theo hạn', ds: MUC.map(([khoa, ten, icon, mau]) => ({ khoa, ten, icon, mau: khoa === 'qua_han' && !n[khoa] ? 'xam' : mau, so: n[khoa], phu: PHU[khoa], chay: 'viec-' + khoa })) })}
+        ${ke || coLoai ? html`<div class="viec-tren ${ke ? 'co-ke' : ''}">
+          ${ke ? html`<section class="tm-the tm-tien viec-ke" aria-label="Việc kế tiếp"><h3>${icon('goi')}<span>Việc kế tiếp</span><small class="so">Đã xong ${fmt.so(n.xong)}/${fmt.so(caNgay)}</small></h3><ul class="viec-ds">${dong(ke, 'can_lam', caDoi)}</ul>
+            <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i></div></section>` : ''}
+          ${coLoai ? Tam.dai({ icon: 'viec', ten: 'Loại việc', thuoc: 'data-kind', dang: loc.kind, phu: loc.kind ? '' : 'Bấm để lọc', nut: loc.kind ? html`<button type="button" data-kind="">Xem tất cả</button>` : '',
+            ds: cacLoai.map(([khoa, ten]) => ({ khoa, ten, so: theoLoai(khoa), chu: fmt.so(theoLoai(khoa)), mau: MAU_LOAI[khoa] })) }) : ''}</div>` : ''}
         <div class="viec-khung ${quyet.so ? 'co-q' : ''}"><div class="viec-trai">
           <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
           ${quyet.so ? html`<aside class="khoi viec-quyet" aria-label="Cần bạn quyết"><h2>Cần bạn quyết</h2>${quyet.than}</aside>` : ''}</div>`);
@@ -127,9 +130,9 @@
         try {
           const kq = await App.nap($('.viec-bang', el), () => tai(l, trang, moi));
           if (!con()) return;
-          const cuon = $('.viec-loc', el)?.scrollLeft || 0;
+          const cuon = $('.viec-tren .tm-chu', el)?.scrollLeft || 0;
           veLai(l, kq[0].trang, moi, kq);
-          const t = $('.viec-loc', el), b = t && $('[aria-pressed=true]', t);
+          const t = $('.viec-tren .tm-chu', el), b = t && $('[aria-pressed=true]', t);
           if (b) { t.scrollLeft = cuon; const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60; } // loại đang chọn luôn trong tầm nhìn khi vuốt ngang
           if (tieu) $(tieu, el)?.focus({ preventScroll: true });
         } catch (e) {
@@ -138,7 +141,8 @@
         }
       };
       on(el, 'click', '[data-muc]', b => di({ muc: b.dataset.muc, kind: '' }, `[data-muc=${b.dataset.muc}]`));
-      on(el, 'click', '[data-kind]', b => di({ kind: b.dataset.kind }, `[data-kind="${b.dataset.kind}"]`));
+      /* Bấm lại loại đang chọn là bỏ lọc */
+      on(el, 'click', '[data-kind]', b => di({ kind: b.dataset.kind === loc.kind ? '' : b.dataset.kind }, `[data-kind="${b.dataset.kind || loc.kind}"]`));
       on(el, 'change', '[name=owner]', s => di({ owner: s.value, kind: '' }, '[name=owner]'));
       on(el, 'change', '[name=moi]', () => di({}, '[name=moi]'));
       on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang }, '.viec-ten'));

@@ -23,7 +23,7 @@ Dự án có nối POS Cake thì đơn giao hụt tự hiện ở đây, không 
 :::hinh kho-pos-hoan Đơn cần cứu, theo tin của hãng vận chuyển
 cuu | [[Cần cứu]] | Nhìn trước tiên. Đơn hãng giao chưa được, còn kịp gọi.
 ve | [[Đang hoàn về]] | Hàng đang quay lại kho, đơn nào lâu quá thì CRM đếm riêng.
-tab | Bốn tab | Hai tab đầu hiện đủ mọi ngày. Hai tab sau theo khoảng ngày đang chọn.
+tab | Hàng ô đầu màn | Bấm một ô để xem riêng. Ba ô đầu hiện đủ mọi ngày, ô [[Đã hoàn]] theo khoảng ngày đang chọn.
 thu | Đã thử mấy lần | Đơn thử nhiều lần xếp trên cùng vì sắp bị trả về. Dưới đó là lý do hãng ghi.
 buuta | [[Gọi bưu tá]] | Hỏi nhanh vì sao chưa giao được và hẹn giờ giao lại.
 goi | Gọi khách, mở hồ sơ | Bấm [[Mã vận đơn]] để chép mã khi nói chuyện với hãng.

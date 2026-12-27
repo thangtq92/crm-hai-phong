@@ -15,6 +15,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
 | 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
+| 6 Điểm danh, lịch sử lỗi | `ns_diem_danh.py`, `ns_loi_ngay.py` | `ns-loi.js` (tab trong `cham-cong`, `bang-cong`) + `loi/web/js/diem-danh.js` | `ns-loi.css` tiền tố `nx-`, `diem-danh.css` tiền tố `dd-` | `ns_diem_danh_kiem.py` 8733 |
 
 Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự nạp. Lỗi ở `ns_nen.py`, `ns-chung.*`: báo lại, chỉ tự sửa nếu một hai dòng và chắc chắn (đọc lại ngay trước khi sửa; chạy lại `ns_nen_kiem.py`).
 
@@ -80,6 +81,17 @@ Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự 
 - `POST ns/bang/chot {thang}` (HR; tháng đã qua): từ chối khi còn đơn chờ hoặc ngày thiếu giờ, trả danh sách để bấm xử lý, cho chốt vẫn nếu gửi `van_chot: true` kèm lý do; lưu JSON đủ để vẽ lại bảng và làm lương sau này (từng người: thông tin gọn, ngày, tổng, chuẩn, phép còn). `POST ns/bang/mo-chot` (chỉ chủ, có lý do).
 - `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
 - Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
+
+## Mảng 6: Điểm danh ngẫu nhiên, lịch sử lỗi
+Mỗi người `cham=1` đang trong ca được gọi đúng một lần mỗi ngày làm, vào phút ngẫu nhiên. Không đổi công, không đổi lương. Mặc định **tắt** (`cai_dat.dd_bat`), thời hạn bấm `dd_phut` 3 tới 30 phút.
+- Bảng `diem_danh` (một dòng mỗi người mỗi ngày). `tt`: `hen` đã chọn giờ, `goi` đang chờ bấm, `dat`, `lo` trượt, `mien` không gọi được, không tính lỗi. **Giờ hẹn là bí mật**: dòng `hen`, `mien` và cột `hen` không ra API nào, kể cả với HR và Chủ.
+- `ns_diem_danh.soi()` chạy mỗi phút (`HP_DD_NHIP` giây, cho bài kiểm). Giờ gọi từ 20 phút sau lúc Bắt đầu tới trước giờ tan 10 phút, cả lượt gọi không chạm nghỉ trưa. Đang tạm dừng, đơn vừa duyệt, máy chủ vừa nghỉ quá 5 phút thì chọn lại trong phần ca còn lại. Máy chủ nghỉ trùm lên giờ hết hạn thì `mien`.
+- `POST ns/dd/bam`: chỉ trên máy tính (403 trên di động), theo `chi_vp`; bấm đúp trả kết quả cũ. Trả `{moi, luc, bao}`.
+- `POST ns/dd/giai-trinh {id, nd}`: chính người đó, 5 tới 500 ký tự, một lần, trong 7 ngày. `POST ns/dd/xet {id, bo: true|false, ly_do}`: theo `N.duoc_duyet`, bỏ lỗi phải có lý do, có nhật ký, báo lại người bị ghi lỗi.
+- `GET ns/dd/loi?thang&nv&loai&trang&moi`: `nv` là id hoặc `toi`; `loai`: `muon|som|vang|quen|dd|cho` (`cho` = giải trình chờ xem). Trả `{thang, nay, loai, ds, tong, so: {loại: số lỗi}, tom: [{nv, ...hien_dien}], bat, gt_ngay}`; mỗi dòng `ds` có `nv, ngay, loai, vao, ra, phut|cong|thieu`, loại `dd` có thêm `id, goi, het, giai_trinh, gt_luc, bo, bo_ten, bo_ly_do, bo_luc, duoc_gt, duoc_xet`. Người thường chỉ thấy của mình.
+- `POST ns/cong/cai-dat {viec: 'diem_danh', bat, phut}` (HR, Chủ). Tắt thì lượt đang hẹn, đang gọi thành `mien`.
+- **Nền cho KPI hiện diện**: `ns_diem_danh.hien_dien(ds_nv, tu, den)` trả `{nv_id: {so_ngay_phai_lam, ngay_du, lan_muon, phut_muon, lan_som, vang, quen, dd_goi, dd_dat, dd_lo, dd_bo}}`; `loi_ngay(nv, tu, den)` trả từng lỗi của một người. `nv` là dòng `nhan_vien` đủ cột. Tháng đã chốt lấy theo bản chốt. Ngày phải làm chỉ đếm ngày đã qua, trừ ngày nghỉ có đơn; `vang` tính bằng công; `dd_lo` không gồm lỗi đã bỏ.
+- **Để màn hình hiện ngay, không chờ nhịp 60 giây**: thêm hàm nhận `[id tài khoản]` vào `ns_diem_danh.BAO_NGAY` (gọi khi bắt đầu gọi và khi đã bấm); phía trình duyệt gọi `App.diemDanh(dd)` với `dd = ns_diem_danh.dang_goi(uid)`, dạng `{id, het, con, tong}` hoặc `null`. `GET tb/dem` trả sẵn `dd` và `dd_hoi` (đang trong ca nên thẻ ẩn cũng hỏi).
 
 ## Mảng 5: Bảng lương và vai
 Vai hệ thống (mỗi tài khoản một vai): `chu`; `lanh_dao` = Giám đốc; `ke_toan`; `nhan_su`; `thanh_vien`. Trưởng phòng không phải vai, là `quan_ly_id` trong hồ sơ.

@@ -259,6 +259,17 @@
     });
   };
 
+  /* Nút ẩn, xem phần biểu đồ đầu màn, dùng chung cho các màn Đơn và kho. Máy tính nhớ lựa chọn, điện thoại mặc định thu gọn. mac: hàm trả lời lúc đầu có mở không */
+  App.gapHinh = (khoa, mac = () => true) => {
+    let mo; const mo_ = () => mo ??= !dienThoai() && (nho.lay(khoa) ? nho.lay(khoa) === '1' : mac());
+    return { mo: mo_, doi: () => { mo = !mo_(); if (!dienThoai()) nho.dat(khoa, mo ? '1' : '0'); }, nut: () => html`<button type="button" class="nut gap-hinh" data-gap aria-expanded="${String(mo_())}" title="${mo_() ? 'Ẩn' : 'Xem'} biểu đồ">${icon('bieudo')}<span>${mo_() ? 'Ẩn' : 'Xem'} biểu đồ</span></button>` };
+  };
+  /* Dòng chảy của đơn: màu, biểu tượng từng mục. Bốn mục đầu là đường đi thuận của một đơn nên có mũi tên nối */
+  const CHAY = { '': ['xanh', 'don'], cho: ['vang', 'hop'], van_chuyen: ['troi', 'xe'], giao: ['ngoc', 'nguoi'], xong: ['la', 'xong'], van_de: ['do', 'canh'], ve: ['cam', 'lui'], phan: ['tim', 'hai_chieu'], hoan: ['do', 'kho'], huy: ['xam', 'dong'], de_so: ['xam', 'goi'] };
+  const oChay = (k, ten, so, tong, dang, giai, gan) => html`<button type="button" class="tm-${CHAY[k][0]} ${so ? '' : 'khong'} ${['cho', 'van_chuyen', 'giao'].includes(k) ? 'noi' : ''}" ${gan} title="${giai}" aria-pressed="${String(dang)}"><i>${icon(CHAY[k][1])}</i><b class="so">${fmt.so(so)}</b><span>${ten}</span><em style="--c:${k && tong ? Math.min(100, so / tong * 100).toFixed(1) : 0}%"></em></button>`;
+  const NGAN = { cho: 'Chờ chuyển', van_chuyen: 'Vận chuyển', giao: 'Giao hàng', van_de: 'Vấn đề', ve: 'Chuyển hoàn' };
+  const gapDon = App.gapHinh('don-hinh', () => App.co('xem_het'));
+
   App.page('don', {
     ten: 'Đơn hàng', icon: 'don',
     async render(el, q) {
@@ -320,21 +331,34 @@
         ve($('.don-viec', el), html`${NHANH.map(([k, v, ten, n, mau, hinh, giai, tien]) => html`<button type="button" class="${mau} ${n ? '' : 'khong'}" data-nhanh="${k}" data-gt="${v}" aria-pressed="${String(loc[k] === v && (k !== 'rui_ro' || loc.status === 'cho'))}" title="${giai}. Bấm để lọc">${hinh === 'sao' ? SAO : icon(hinh)}<span>${ten}</span><b class="so">${fmt.so(n || 0)}</b>${tien ? html`<small class="so">${BD.tienGon(tien)}</small>` : ''}</button>`)}`);
       };
 
+      /* Phần hình: tiền 14 ngày, đơn chưa xong đang dồn ở chặng nào, đơn đến từ đâu */
+      const veHinh = d => {
+        const h = d.hinh, mo = gapDon.mo() && !!h, coTien = mo && (d.tinh.doanh_thu || h.ngay.some(x => x.tien)); el.classList.toggle('co-hinh', !!coTien);
+        const nutGap = $('[data-gap]', el); if (nutGap) nutGap.outerHTML = String(gapDon.nut());
+        if (!mo) return ve($('.don-hinh', el), '');
+        const max = Math.max(1, ...h.ket.map(x => x.so)), kenh = (lm?.kenh || []).filter(x => x.so), chuKy = loc.ky === 'het' ? 'mọi ngày' : ky.chu(loc.tu, loc.den).toLowerCase();
+        ve($('.don-hinh', el), Tam.luoi([
+          coTien && Tam.tien({ ten: 'Doanh thu', so: fmt.tien(d.tinh.doanh_thu), phu: `${fmt.so(d.tinh.so_don)} đơn, ${chuKy}`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.tien, chu: `${fmt.tien(x.tien)}, ${fmt.so(x.so)} đơn` })) }),
+          h.ket.some(x => x.so) && Tam.the({ icon: 'xe', ten: 'Đơn chưa xong đang ở đâu', phu: 'mọi ngày' }, html`<div class="don-ket">${h.ket.map(x => html`<button type="button" class="tm-${CHAY[x.muc][0]}" data-ket="${x.muc}" aria-pressed="${String(loc.status === x.muc && loc.ky === 'het')}" title="${GIAI_MUC[x.muc]}. ${fmt.so(x.so)} đơn, ${fmt.so(x.tre)} đơn đã quá ngày hẹn giao"><span class="so"><b>${fmt.so(x.so)}</b>${x.tre ? html` <em>${fmt.so(x.tre)} trễ</em>` : ''}</span><i style="--c:${(x.so / max).toFixed(3)};--t:${x.so ? (x.tre / x.so * 100).toFixed(1) : 0}%"></i><small>${NGAN[x.muc]}</small></button>`)}</div>`),
+          kenh.length > 1 ? Tam.dai({ icon: 'loa', ten: 'Đơn đến từ đâu', phu: chuKy, thuoc: 'data-kenh-hinh', dang: loc.kenh, nhieu: 6, ds: kenh.map(x => ({ khoa: x.ma, ten: x.ten, so: x.so, chu: fmt.so(x.so) })) }) : '',
+        ]));
+      };
+
       const tai = async () => {
         const l = ++luot;
-        const d = await App.nap($('.don-kq', el), () => api.get('/api/don', { ...thamSo(), trang: loc.trang, moi_trang: loc.moi }));
+        const d = await App.nap($('.don-kq', el), () => api.get('/api/don', { ...thamSo(), trang: loc.trang, moi_trang: loc.moi, ...(gapDon.mo() && !loc.khach ? { hinh: 1 } : {}) }));
         if (l !== luot) return;
         ds = d.ds.map(chuan); lm = d.loc_moi || null; cuoi = d; khach = d.khach; canLam = d.can_lam; tong = d.tong; chonDon.clear();
         if (loc.trang !== d.trang) { loc.trang = d.trang; cat(); }
         const dangLoc = !!(loc.owner || loc.cua_hang || loc.q || loc.loc && loc.loc !== 'de_so' || PHU.some(k => loc[k])), tatCa = Object.values(d.muc).reduce((a, b) => a + b, 0);
-        veKy(); veNhanh(d);
+        veKy(); veNhanh(d); veHinh(d);
         /* Đơn chờ giao đang ở bước nào bên POS Cake, mọi ngày. Chỉ hiện bước có đơn */
         const buoc = canLam.buoc || [];
         ve($('.don-cho', el), !buoc.length || loc.rui_ro || !(loc.status === 'cho' || /^buoc_/.test(loc.loc)) ? '' : html`<b>Đang ở bước</b><div class="tab" role="group" aria-label="Đơn chờ giao theo bước ở POS Cake, mọi ngày">${buoc.map(b => html`<button type="button" data-buoc="buoc_${b.ma}" aria-pressed="${String(loc.loc === `buoc_${b.ma}`)}" title="${b.lau ? `${b.lau} đơn đứng ở bước này từ ${DUNG_LAU} ngày` : 'Đơn mọi ngày. Bấm để lọc'}">${b.ten} ${dem(b.so)}${b.lau ? html` <span class="qua-han">${fmt.so(b.lau)} đứng lâu</span>` : ''}</button>`)}</div>`);
-        ve($('.don-tab', el), ['', ...Object.keys(MUC)].map(t => html`<button type="button" data-tt="${t}" class="${t && !d.muc[t] ? 'khong' : ''}" title="${GIAI_MUC[t] || 'Mọi đơn, mọi mục'}" aria-pressed="${String(loc.loc !== 'de_so' && loc.status === t)}">${t ? MUC[t][0] : 'Tất cả'} <span class="so">${fmt.so(t ? d.muc[t] : tatCa)}</span></button>`).concat(
-          d.de_so != null ? html`<button type="button" data-de-so aria-pressed="${String(loc.loc === 'de_so')}" title="Khách để lại số mà chưa mua: đơn ở POS Cake chưa có sản phẩm, đang chờ hoặc đã hủy">Để lại số <span class="so">${fmt.so(d.de_so)}</span></button>` : []));
+        ve($('.don-chay', el), ['', ...Object.keys(MUC)].map(t => oChay(t, t ? MUC[t][0] : 'Tất cả', t ? d.muc[t] : tatCa, tatCa, loc.loc !== 'de_so' && loc.status === t, GIAI_MUC[t] || 'Mọi đơn, mọi mục', html`data-tt="${t}"`)).concat(
+          d.de_so != null ? oChay('de_so', 'Để lại số', d.de_so, 0, loc.loc === 'de_so', 'Khách để lại số mà chưa mua: đơn ở POS Cake chưa có sản phẩm, đang chờ hoặc đã hủy', html`data-de-so`) : []));
         /* Điện thoại: tab đang chọn nằm khuất thì cuộn tới */
-        requestAnimationFrame(() => { for (const t of $$('.don-tab, .don-viec', el)) { const b = $('[aria-pressed=true]', t); if (b) t.scrollLeft += b.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - b.offsetWidth) / 2; } });
+        requestAnimationFrame(() => { for (const t of $$('.don-chay, .don-viec', el)) { const b = $('[aria-pressed=true]', t); if (b) t.scrollLeft += b.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - b.offsetWidth) / 2; } });
         const mocKy = loc.ky === 'nay' ? 'Hôm nay' : loc.ky === 'qua' ? 'Hôm qua' : `Từ ${fmt.ngay(loc.tu)} đến ${fmt.ngay(loc.den)}`, chiKy = !dangLoc && !loc.status && !loc.khach;
         const nutKy = html`<div class="nhom-nut don-trong-nut">${loc.ky === 'thang' ? '' : html`<button type="button" class="nut" data-xem-ky="thang">Xem Tháng này</button>`}${chiKy && canLam.cho_giao ? html`<button type="button" class="nut" data-xem-cho>Đơn chờ chuyển hàng ${dem(canLam.cho_giao)}</button>` : html`<button type="button" class="nut" data-xem-ky="het">Xem mọi ngày</button>`}${dangLoc ? html`<button type="button" class="nut" data-xoa-loc>Bỏ lọc</button>` : ''}</div>`;
         const rong = loc.ky !== 'het' ? trong(chiKy ? `${mocKy} chưa có đơn nào` : `${mocKy} không có đơn nào khớp`, chiKy ? loc.ngay_theo ? 'Đang xem theo ngày đi đơn.' : 'Đơn được xếp theo ngày tạo.' : 'Thử xem khoảng ngày rộng hơn hoặc đổi trạng thái.', nutKy)
@@ -387,9 +411,10 @@
       /* Trễ hẹn, chưa thu là việc phải xử lý nên bấm vào là xem ở mọi ngày; bấm lần nữa thì về Hôm nay */
       const locMoi = k => loc.loc === k ? { loc: '', trang: 1, ...veKyMac() } : { loc: k, status: '', q: '', ky: 'het', tu: '', den: '', trang: 1, ...Object.fromEntries(PHU.map(p => [p, ''])) };
       const nutLen = App.lenDon() ? html`<button type="button" class="nut chinh don-len" data-tao aria-label="Lên đơn">${icon('them')}<span>Lên đơn</span></button>` : '';
-      ve(el, html`<div class="dau"><h1>Đơn hàng</h1><div class="don-dt"></div>${nutLen}</div>
+      ve(el, html`<div class="dau"><h1>Đơn hàng</h1><div class="don-dt"></div>${loc.khach || dienThoai() ? '' : gapDon.nut()}${nutLen}</div>
         <div class="khoi don-loc"><div class="don-ky"></div><span class="don-theo"></span>${loc.khach ? '' : html`<div class="don-tim-o">${icon('tim')}<input type="search" name="q" class="don-tim" value="${loc.q}" placeholder="Tên, SĐT, mã đơn" title="Tìm trong đơn của mọi ngày" aria-label="Tìm đơn ở mọi ngày" enterkeyhint="search"></div>`}<span class="don-chinh"></span><button type="button" class="nut don-nut-them" data-them-loc aria-label="Lọc đơn hàng" aria-haspopup="dialog" aria-expanded="false"></button><div class="don-them" role="dialog" aria-label="Thêm điều kiện lọc" popover="auto"></div><div class="don-dang"></div></div>
-        <div class="don-thanh"><div class="tab don-tab" role="group" aria-label="Trạng thái đơn"></div><div class="don-cho"></div><div class="don-viec" role="group" aria-label="Lọc nhanh việc cần làm"></div><div class="cho-pt" data-cho-pt></div><div class="don-loat" role="toolbar" aria-label="Xử lý các đơn đã chọn"></div></div>
+        <div class="don-hinh"></div>
+        <div class="don-thanh"><div class="don-chay" role="group" aria-label="Trạng thái đơn"></div>${loc.khach || !dienThoai() ? '' : gapDon.nut()}<div class="don-cho"></div><div class="don-viec" role="group" aria-label="Lọc nhanh việc cần làm"></div><div class="cho-pt" data-cho-pt></div><div class="don-loat" role="toolbar" aria-label="Xử lý các đơn đã chọn"></div></div>
         <div class="don-bao" role="status"></div>
         <div class="don-kq"></div>`);
       el.classList.toggle('di-day', App.dayBat());
@@ -428,6 +453,9 @@
       on(el, 'click', '[data-xoa-loc]', xoaLoc);
       on(el, 'click', '[data-buoc]', b => { if (oTimDon) oTimDon.value = ''; kyTruoc = null; doi(locMoi(b.dataset.buoc)); });
       on(el, 'click', '[data-tt]', b => doi({ status: b.dataset.tt, ...(loc.loc === 'de_so' ? { loc: '' } : {}) }));
+      on(el, 'click', '[data-gap]', () => { gapDon.doi(); if (gapDon.mo()) return tai().catch(e => App.toast(e.message, 'loi')); veHinh(cuoi); });
+      on(el, 'click', '[data-ket]', b => { const k = b.dataset.ket, bo = loc.status === k && loc.ky === 'het'; if (oTimDon) oTimDon.value = ''; kyTruoc = null; doi({ status: bo ? '' : k, loc: '', q: '', ...(bo ? veKyMac() : { ky: 'het', tu: '', den: '' }), ...Object.fromEntries(PHU.map(p => [p, ''])) }); });
+      on(el, 'click', '[data-kenh-hinh]', b => doi({ kenh: loc.kenh === b.dataset.kenhHinh ? '' : b.dataset.kenhHinh }));
       on(el, 'click', '[data-de-so]', () => doi({ loc: 'de_so', status: '' }));
       on(el, 'click', '[data-trang]', async b => { await doi({ trang: +b.dataset.trang }); $('.don-thanh', el).scrollIntoView({ block: 'start' }); });
       on(el, 'change', '[name=moi]', s => doi({ moi: +s.value }));

@@ -59,7 +59,9 @@ class Loi(Exception):
 
 
 class Tep:
-    """Trả về để trình duyệt tải tệp. xem=True: hiện thẳng (ảnh)."""
+    """Trả về để trình duyệt tải tệp. xem=True: hiện thẳng (ảnh). giu: cách trình duyệt được nhớ tệp này."""
+    giu = 'no-store'
+
     def __init__(self, name, mime, data, xem=False):
         self.name, self.mime, self.data, self.xem = name, mime, data, xem
 
@@ -215,7 +217,7 @@ def chuoi(v, dai=200):
 def so_nguyen(v, ten='Mã'):
     try:
         n = int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         n = 0
     if not 0 < n < 2**53:
         raise Loi(ten + ' chưa đúng')

@@ -18,7 +18,7 @@
         const n = nay.pheu[i], truoc = nay.pheu[i - 1], roi = i ? truoc - n : 0, mo = roi > 0 && App.co('khach');
         const chu = html`${fmt.so(roi)} khách chưa đi tiếp${it(truoc) ? '' : html` <b>(${fmt.pt(roi, truoc)})</b>`}`;
         return html`${roi > 0 ? html`<li class="roi">${mo ? html`<button type="button" data-ds="pheu" data-khoa="${i}" data-ten="${d.pheu[i - 1]}, chưa tới bước ${t}" title="Xem khách chưa tới bước ${t}">${chu}${icon('phai')}</button>` : html`<span>${chu}</span>`}</li>` : ''}
-          <li class="buoc"><span class="ten">${t}</span><span class="thanh" aria-hidden="true"><i style="width:${BD.phan(n, nay.moi).toFixed(1)}%"></i></span><b class="so">${fmt.so(n)}</b><span class="so mo">${it(nay.moi) ? '' : fmt.pt(n, nay.moi)}</span></li>`;
+          <li class="buoc"><span class="ten">${t}</span><span class="thanh" aria-hidden="true"><i style="width:${BD.phan(n, nay.moi).toFixed(1)}%;--x:${Math.round(i / Math.max(1, d.pheu.length - 1) * 100)}%"></i></span><b class="so">${fmt.so(n)}</b><span class="so mo">${it(nay.moi) ? '' : fmt.pt(n, nay.moi)}</span></li>`;
       };
       const phan = (ds, tong) => ds.map(x => ({ ...x, phu: it(tong) ? '' : fmt.pt(x.so, tong) }));
       const ghiChu = chu => html`<p class="mo bc-khach-hang-con">${chu}</p>`;
@@ -53,7 +53,7 @@
             ${K.nhiet({ hang: thu.map(t => THU[t]), cot: gio.map(khung), o: thu.map(t => gio.map(g => { const x = o[t + '-' + g]; return x ? { v: x[0] < IT_CUOC ? null : x[1] / x[0] * 100, chu: x[0] < IT_CUOC ? `${x[1]}/${x[0]}` : fmt.pt(x[1], x[0]), ghi: `${THU[t]}, ${khung(g)}: ${x[1]} trong ${x[0]} cuộc có người nghe${x[0] < IT_CUOC ? ', ' + IT : ''}` } : null; })) })}
             ${ghiChu('Tỷ lệ cuộc có người nghe. Ô xám dạng 2/5 là ít dữ liệu')}` : K.rong('Chưa có cuộc gọi trong kỳ này')}</section>
           <section class="khoi r6" data-toc-do></section>
-          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Kết quả cuộc gọi')}<small>${fmt.so(nay.cuoc)} cuộc</small></div>${d.ket_qua.length ? K.thanh(phan(d.ket_qua, nay.cuoc)) : K.rong('Chưa có cuộc gọi trong kỳ này')}</section>
+          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Kết quả cuộc gọi')}<small>${fmt.so(nay.cuoc)} cuộc</small></div>${d.ket_qua.length ? Hinh.chia(phan(d.ket_qua, nay.cuoc)) : K.rong('Chưa có cuộc gọi trong kỳ này')}</section>
           <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Làm đúng hẹn')}<small>${fmt.so(nay.viec)} việc tới hạn</small></div>${nay.viec ? html`${K.ty([{ ten: 'Đúng hẹn', so: tongHen.dung, mau: 'var(--m3)' }, { ten: 'Làm trễ', so: tongHen.tre, mau: 'var(--m2)' }, { ten: 'Chưa làm hoặc bỏ', so: tongHen.bo, mau: 'var(--m0)' }])}
             <div class="bc-hieu-qua-hen">${K.thanh(d.hen.filter(h => h.viec).map(h => it(h.viec) ? { ten: h.ten, so: 0, chu: `${h.dung}/${h.viec}`, phu: IT, nhat: true } : { ten: h.ten, so: h.dung / h.viec * 100, chu: fmt.pt(h.dung, h.viec), phu: `${fmt.so(h.dung)}/${fmt.so(h.viec)}`, mau: 'var(--m3)' }), { max: 100 })}</div>` : K.rong('Chưa có việc tới hạn trong kỳ này')}</section>
           <section class="khoi"><div class="khoi-dau">${BD.tieu('Từng mốc chăm sau bán')}<small>Theo ngày chăm trong kỳ</small></div>${moc.some(m => m.khach) ? html`<div class="bang bc-hieu-qua-moc"><table><thead><tr><th>Mốc</th><th class="phai-chu">Đã chăm</th><th class="phai-chu">Nói chuyện được</th><th class="phai-chu">Mua lại</th><th class="phai-chu" title="Chỉ tính đơn đã giao thành công">Doanh thu</th></tr></thead><tbody>${moc.map(m => { const [a, b] = m.name.split(': '); return html`<tr>
@@ -64,9 +64,9 @@
 
       const chot = loai => () => d.chot[loai].length ? K.thanhChot(d.chot[loai], loai) : K.rong('Chưa có khách mới trong kỳ này');
       K.khoiTab($('[data-chot]', than), 'Tỷ lệ chốt', [['nguon', 'Nguồn', chot('nguon')], ...(App.meta.du_an.nhom_khach ? [['nhom_khach', App.meta.du_an.nhom_khach.ten || 'Nhóm khách', chot('nhom_khach')]] : [])]);
-      const donDau = (ds, chu) => () => nay.don_dau ? html`${K.thanh(phan(ds, nay.don_dau))}${ghiChu(chu)}` : K.rong('Chưa có đơn đầu trong kỳ này');
+      const donDau = (ds, chu) => () => nay.don_dau ? html`${Hinh.cot(phan(ds, nay.don_dau))}${ghiChu(chu)}` : K.rong('Chưa có đơn đầu trong kỳ này');
       K.khoiTab($('[data-toc-do]', than), 'Nhanh hay chậm', [
-        ['goi', 'Cuộc gọi đầu', () => nay.moi ? html`${K.thanh(phan(d.goi_dau, nay.moi).map(x => x.ten === 'Chưa gọi' ? { ...x, mau: 'var(--m0)' } : x))}${ghiChu(`Từ lúc nhận khách, ${fmt.so(nay.moi)} khách mới`)}` : K.rong('Chưa có khách mới trong kỳ này')],
+        ['goi', 'Cuộc gọi đầu', () => nay.moi ? html`${Hinh.cot(phan(d.goi_dau, nay.moi).map(x => x.ten === 'Chưa gọi' ? { ...x, mau: 'var(--do)' } : x))}${ghiChu(`Từ lúc nhận khách, ${fmt.so(nay.moi)} khách mới`)}` : K.rong('Chưa có khách mới trong kỳ này')],
         ['don', 'Đơn đầu', donDau(d.don_dau, `Từ lúc nhận khách, ${fmt.so(nay.don_dau)} đơn đầu`)],
         ['cham', 'Số lần chạm', donDau(d.cham, `Số lần gọi, nhắn tới khi chốt, ${fmt.so(nay.don_dau)} đơn đầu`)]]);
       K.ganDs(than, st, { nguon: 'Khách mới từ ', nhom_khach: 'Khách mới: ' });

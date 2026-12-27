@@ -210,6 +210,13 @@ def ds_loi(c, tt='mo', ma='', tu=''):
     return kq
 
 
+def _hinh(c, tt, ma):
+    """Số lần gặp lỗi 14 ngày gần nhất (theo dự án đang lọc) và số lỗi của từng dự án ở mục đang xem."""
+    tu, dk = lui_ngay(13)[:10], {'mo': "tt IN('moi','tai_phat')", 'da_sua': "tt='da_sua'", 'bo_qua': "tt='bo_qua'"}[tt]
+    lan = dict(c.execute(f"SELECT n.ngay,SUM(n.lan) FROM su_co_ngay n JOIN su_co s ON s.id=n.su_co_id WHERE n.ngay>=?{' AND s.ma=?' if ma else ''} GROUP BY n.ngay", (tu, *([ma] if ma else []))).fetchall())
+    return {'theo_ngay': [{'ngay': i, 'lan': lan.get(i, 0)} for i in (lui_ngay(k)[:10] for k in range(13, -1, -1))], 'theo_da': dict(c.execute(f'SELECT ma,COUNT(*) FROM su_co WHERE {dk} GROUP BY ma').fetchall())}
+
+
 @route('GET', '/tt/api/so-loi', vai=('chu',))
 def xem(x):
     from . import su_dung  # chỉ màn này cần tên màn; lệnh chạy trên máy chủ khỏi nạp theo
@@ -228,7 +235,7 @@ def xem(x):
             return {'noi': noi, 'loi': d['loi']} if d['muc'] != 'canh-bao' else {k: ma_da.sub(lambda m: ten[m[1]], v) for k, v in (('noi', noi), ('loi', d['loi']))}
 
         return {'ds': [{**d, 'ten': ten.get(d['ma']) or 'Dự án đã gỡ', **chu(d)} for d in ds_loi(c, tt, chuoi(x.q.get('ma'), 31))], 'dem': {'mo': dem['moi'] + dem['tai_phat'], 'da_sua': dem['da_sua'], 'bo_qua': dem['bo_qua'], 'tai_phat': dem['tai_phat']},
-                'nay': c.execute('SELECT COALESCE(SUM(lan),0) FROM su_co_ngay WHERE ngay=?', (hom_nay(),)).fetchone()[0], 'du_an': [{'ma': k, 'ten': v} for k, v in ten.items()], 'ban': BAN}
+                'nay': c.execute('SELECT COALESCE(SUM(lan),0) FROM su_co_ngay WHERE ngay=?', (hom_nay(),)).fetchone()[0], 'du_an': [{'ma': k, 'ten': v} for k, v in ten.items()], 'ban': BAN, 'hinh': _hinh(c, tt, chuoi(x.q.get('ma'), 31))}
     finally:
         c.close()
 

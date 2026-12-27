@@ -6,7 +6,9 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.53 (đang chạy)** | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
+| **3.55 (đang chạy)** | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
+| 3.54 | 27/12/2026 12:40 | Chat nội bộ cho mọi dự án; điểm danh ngẫu nhiên trong ca (đang tắt) và lịch sử lỗi theo ngày | g32dc3520 |
+| 3.53 | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
 | 3.52 | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
 | 3.51 | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
 | 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
@@ -81,6 +83,62 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.55, 27/12/2026 13:09
+
+**Cập nhật**
+- Giao diện mới ở cả ba dự án và phần Quản trị: đầu mỗi màn có hàng ô số bấm để lọc, hình vẽ thay cho bảng chữ, đồng bộ theo màn Khai thác khách. Nút Ẩn biểu đồ ở các màn nhiều bảng.
+- Điện thoại: thanh dưới có Chat và nút cộng để lên đơn, thêm khách, thêm việc từ mọi màn; bộ lọc gọn một hàng.
+- Gửi thông báo, giao việc: gửi theo công ty, dự án, phòng, từng người; tin gấp, hẹn giờ, mẫu tin, xem trước, giao một việc cho nhiều người. Người nhận xử lý ngay trên chuông, không phải mở màn khác.
+- Màn mới Theo dõi: ai đã nhận, đã xem, đã xác nhận, đang làm, xong, trễ; xem theo tin, theo người, theo phòng; nhắc lại hàng loạt.
+- Chuông hỏi tin mới khoảng 12 giây một lần, hiện số trên tên thẻ trình duyệt, có thể bật báo ở góc màn hình máy tính.
+- Mục tiêu và việc (OKR): đặt mục tiêu, giao việc cho người mình quản lý trực tiếp.
+- Một nhân viên thuộc nhiều phòng, kiêm nhiệm tới 10 vị trí. Sĩ số, công, lương chỉ tính một lần ở vị trí chính.
+- Sức khỏe hệ thống có khối Kết nối API: POS Cake, tin nhắn, Facebook Ads, Google Sheet, Drive, lần đồng bộ cuối, chỗ nào đang trễ.
+- Mỗi màn có link riêng, tên, mô tả và ảnh xem trước khi gửi qua Zalo, Slack; nút Chép link màn này.
+- Google và các máy tìm kiếm khác bị chặn trên toàn hệ thống.
+- Hướng dẫn: ảnh chụp lại theo giao diện mới, thêm phần theo dõi tin, giao nhiều người, gửi link đúng màn.
+
+**Đã sửa lỗi**
+- Số trang trên điện thoại bị che chữ; tên màn Tin nhắn khách bị cắt; nhiều chỗ cắt chữ ở màn rộng khoảng 1100 điểm.
+- Quản trị tải nhẹ hơn: các màn ít dùng chỉ tải khi mở.
+
+**Lỗi phát hiện, chưa sửa**
+- Người có quyền sửa hồ sơ nhân sự đổi được tài khoản gắn với hồ sơ người khác, nhờ đó xem được phiếu lương. Đã báo, chờ duyệt cách sửa.
+- Lên và nhân bản quảng cáo chưa có trần tổng ngân sách mỗi ngày.
+- Màn Văn phòng ở điện thoại hẹp: hàng nút sát mép.
+
+**Nguy cơ còn lại**
+- Tắt hẳn CRM thì chưa có tin báo ra điện thoại.
+- Mức báo trễ đồng bộ, 30 phút tự nhắc tin gấp là mức tạm, chưa được chốt.
+- Ảnh xem trước link chưa thử trên Zalo thật; Zalo giữ bản cũ một thời gian.
+- Dữ liệu chưa có bản sao ngoài máy chủ cho tới khi nối Google Drive.
+- Bản quay lại: `/root/truoc-g7a19c9c8.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.54, 27/12/2026 12:40
+
+**Cập nhật**
+- Màn mới Chat nội bộ, có ở mọi dự án và trang Quản trị: lập nhóm, nhắn riêng, trả lời theo từng chủ đề, thả icon, chuyển tiếp, sửa và thu hồi tin, tìm lại tin cũ.
+- Mỗi tin cho biết đã gửi, đã nhận, đã xem và ai đã xem. Gõ @ để nhắc đúng người.
+- Giao việc ngay trong nhóm, có người làm và hạn. CRM nhắc trước hạn 30 phút và khi tới hạn.
+- Trưởng nhóm chọn được loại tin CRM tự gửi vào nhóm. Tin chỉ có số lượng, không có tên hay số điện thoại khách.
+- Gửi ảnh tối đa 1 MB, ảnh nặng hơn thì báo và cho thu nhỏ. Không nhận video, gửi link thì được.
+- Mở chat thì menu bên trái tự thu gọn còn biểu tượng. Trên điện thoại dùng toàn màn hình như ứng dụng.
+- Điểm danh ngẫu nhiên một lần trong ca, có 10 phút để bấm. Đang tắt sẵn, bật ở Ca làm việc, mục Cài đặt ca.
+- Bảng công có thêm thẻ Lỗi và điểm danh: đi trễ, về sớm, vắng, quên bấm giờ, trượt điểm danh theo từng ngày; nhân viên gửi giải trình, quản lý xét. Chưa trừ vào lương.
+- Hướng dẫn: hai bài mới về chat nội bộ và điểm danh.
+
+**Đã sửa lỗi**
+- Không có lỗi cũ nào được sửa trong bản này.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Người để dồn hàng chục nghìn tin chưa đọc thì chat của người đó mở chậm thêm khoảng 0,3 giây.
+- Đóng hẳn trình duyệt thì chưa nhận được báo tin ra điện thoại.
+- Hộp điểm danh có tiếng chuông nhưng trình duyệt có thể chặn tiếng nếu người dùng chưa bấm gì trên trang.
+- Bản quay lại: `/root/truoc-g32dc3520.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.53, 27/12/2026 10:49
 

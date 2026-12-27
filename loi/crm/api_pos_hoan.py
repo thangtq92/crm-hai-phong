@@ -75,12 +75,30 @@ def _so(x, ky, dk, a):
     return r
 
 
+def _hinh(db, dk, a):
+    """Số cho phần hình đầu màn, cùng phạm vi với danh sách. cho: đơn đang về theo số ngày đã chờ, cộng lại bằng so.ve, nhóm cuối bằng so.ve_lau.
+    ly_do: vì sao đơn cần cứu giao hụt, cộng lại bằng so.cuu. tuan: 8 tuần gần nhất, tuần cuối kết thúc hôm nay, đếm như so.hoan và so.xong."""
+    nay = hom_nay()
+    moc = [cong_ngay(nay, -n) for n in (3, 7, DOI_HANG)]
+    r = db.execute(f"""SELECT COUNT(*), {','.join(['COALESCE(SUM(substr(d.ve_luc,1,10)>=?),0)'] * 3)} {BANG} WHERE {VE} AND {dk}""", [*moc, *a]).fetchone()
+    ly_do = [[t, n] for t, n in db.execute(f"SELECT COALESCE(NULLIF(TRIM(d.hut_ly_do),''),'Chưa ghi lý do'), COUNT(*) {BANG} WHERE {CUU} AND {dk} GROUP BY 1 ORDER BY 2 DESC, 1", a)]
+    tuan = {t[0]: t for t in db.execute(f"""SELECT CAST((julianday(?)-julianday(substr(o.closed_at,1,10)))/7 AS INTEGER), SUM({HOAN}), SUM(o.status='Giao thành công') {BANG}
+        WHERE o.status IN('Giao thành công','Hoàn hàng') AND {BAN} AND o.closed_at>=? AND o.closed_at<? AND {dk} GROUP BY 1""", [nay, cong_ngay(nay, -55), cong_ngay(nay, 1), *a])}
+    return {'cho': [r[1], r[2] - r[1], r[3] - r[2], r[0] - r[3]],
+            'ly_do': [{'ten': t, 'so': n} for t, n in ly_do[:5]] + ([{'ten': 'Lý do khác', 'so': sum(n for _, n in ly_do[5:])}] if ly_do[5:] else []),
+            'tuan': [{'tu': cong_ngay(nay, -7 * w - 6), 'den': cong_ngay(nay, -7 * w), 'hoan': tuan[w][1] if w in tuan else 0, 'xong': tuan[w][2] if w in tuan else 0} for w in range(7, -1, -1)]}
+
+
+def _bang_phieu(dk):
+    return f"""FROM pos_phieu_tra p LEFT JOIN nguon_don g ON g.nguon='{pc.NGUON}' AND g.shop=p.shop AND g.ma_ngoai=p.goc_ma AND p.goc_ma<>''
+        LEFT JOIN nguon_don h ON h.nguon='{pc.NGUON}' AND h.shop=p.shop AND h.ma_ngoai=p.doi_ma AND p.doi_ma<>''
+        LEFT JOIN orders o ON o.id=COALESCE(g.order_id,h.order_id) LEFT JOIN customers c ON c.id=o.customer_id WHERE {dk}"""
+
+
 def _phieu(x, ky, dk, a):
     """Phiếu đổi trả của cửa hàng. Đơn gốc (không có thì đơn đổi) trong CRM quyết định ai được xem; phiếu chưa nối được đơn nào thì chỉ người xem cả đội thấy."""
     tim, b = _tim(x, ('p.so', 'p.goc_so', 'p.doi_so', 'o.ma_vd'), ('p.ten', "COALESCE(c.name,'')"), ('p.sdt', "COALESCE(o.phone,'')"))
-    bang = f"""FROM pos_phieu_tra p LEFT JOIN nguon_don g ON g.nguon='{pc.NGUON}' AND g.shop=p.shop AND g.ma_ngoai=p.goc_ma AND p.goc_ma<>''
-        LEFT JOIN nguon_don h ON h.nguon='{pc.NGUON}' AND h.shop=p.shop AND h.ma_ngoai=p.doi_ma AND p.doi_ma<>''
-        LEFT JOIN orders o ON o.id=COALESCE(g.order_id,h.order_id) LEFT JOIN customers c ON c.id=o.customer_id WHERE {dk}{tim}"""
+    bang = _bang_phieu(dk) + tim
     a = [*a, *b]
     if not tim:
         bang, a = bang + ' AND p.tao>=? AND p.tao<?', [*a, *ky]
@@ -117,6 +135,9 @@ def ds_hoan(x):
     ch, nho = cau_hinh(x.db, pc.NGUON), cau_hinh(x.db, pc.NGUON + '_hoan')
     kq = {'tu': k.tu, 'den': k.den, 'bat': bool(ch.get('bat')), 'loi': ((ch.get('phan') or {}).get('hoan') or {}).get('loi', ''), 'san_loi': nho.get('san_loi', ''), 'doi_hang': DOI_HANG,
           'co_san': x.db.execute('SELECT EXISTS(SELECT 1 FROM pos_hoan_san)').fetchone()[0], 'so': _so(x, ky, dk, a)}
+    kq['so']['phieu'] = x.db.execute(f'SELECT COUNT(*) {_bang_phieu(dk)} AND p.tao>=? AND p.tao<?', [*a, *ky]).fetchone()[0]
+    if x.q.get('hinh') == '1':
+        kq['hinh'] = _hinh(x.db, dk, a)
     if tab in TAB:
         loc, xep = TAB[tab]
         tim, b = _tim(x, ('o.ma_ngoai', 'o.ma_vd'), ('c.name', 'o.receiver'), ('c.phone', 'o.phone'))
