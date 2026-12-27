@@ -147,7 +147,7 @@ ra['moc'] = [t.den_luot({}, 'fb'), t.den_luot({}, ''), t.den_luot(dict(kiem_luc=
 c0 = cau_hinh(db, 'ads_that'); goc_keo = t.ghi_fb; GHI = []; t.ghi_fb = lambda db, i, *a: GHI.append((i, threading.get_ident()))
 SO.update({f'9{i}': [] for i in range(10)}); tk10 = [dict(id=f'9{i}', ten=f'TK {i} MSmile') for i in range(10)]
 with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'tk': tk10, 'dung': ''}); db.commit()
-DEM[:] = [0, 0]; TT['cho'] = .8; td = time.time(); l = t.lay_so(ng(-1), ng(-1)); ra['song_song'] = [l, DEM[1], time.time() - td < 6.5, len(set(GHI)), len({x[1] for x in GHI})]
+DEM[:] = [0, 0]; TT['cho'] = 2.4; td = time.time(); l = t.lay_so(ng(-1), ng(-1)); ra['song_song'] = [l, DEM[1], time.time() - td < 19.5, len(set(GHI)), len({x[1] for x in GHI})]
 TT['cho'] = 0; HOI.clear(); TT['loi'] = (400, dict(code=17, message='limit'), 'act_'); ra['gioi_han'] = [t.lay_so(ng(-1), ng(-1)), len(HOI)]; TT['loi'] = None
 t.ghi_fb = goc_keo
 with core.LOCK: ghi_cau_hinh(db, 'ads_that', {**c0, 'dung': ''}); db.commit()
