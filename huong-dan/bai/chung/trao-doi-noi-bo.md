@@ -26,6 +26,8 @@ xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin n�
 3. Trả lời một tin cũ thì bấm nút trả lời của đúng tin đó. Câu trả lời nằm trong chủ đề, không chen vào chuyện khác của nhóm.
 4. Câu trả lời cả nhóm cần thấy thì tích [[Gửi cả vào nhóm]].
 
+Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm bên trái, có ảnh và tên. Tin nhắc tên bạn có nền vàng.
+
 Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
 :::luu-y
