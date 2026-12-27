@@ -2,7 +2,7 @@
 /* Cài đặt hệ thống, chỉ Chủ hệ thống. Bấm là lưu ngay. Phần đã có màn riêng thì chỉ hiện tình trạng và nối sang */
 (() => {
   const { congTac, loai, theoNhom } = App.tbPhan;
-  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['tt', 'Trang của tôi', 'Dữ liệu mẫu, câu của ngày', 'nguoi', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu']];
+  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['tt', 'Trang của tôi', 'Dữ liệu mẫu, câu của ngày', 'nguoi', 'Công ty'], ['tl', 'Trợ lý', 'Nhắc việc, báo cáo cuối ngày', 'viec', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu']];
   /* Mục đang có chỗ hỏng thì có chấm đỏ ngay ở danh sách mục */
   const mucCo = () => MUC.filter(m => m[0] !== 'sl' || !App.me.khach); /* khách thuê: máy chủ lo sao lưu */
   const HONG = { kn: D => D.du_an.some(d => d.bat && d.tt !== 'chay') && 'Có dự án không chạy', sl: D => D.sao.hong.length && 'Có bản sao hỏng' };
@@ -46,6 +46,7 @@
       ve(el, html`<section class="khoi"><p class="mo ch-mo">Khóa kết nối của mỗi dự án giữ riêng trong dự án đó.</p>${D.du_an.map(d => html`<div class="ch-dong">${ttLogo(d)}<div><b>${d.ten}</b><small class="mo">POS, Facebook và các kết nối khác</small></div><span class="tt ${!d.bat ? '' : d.tt === 'chay' ? 'tot' : 'xau'}">${!d.bat ? 'Đã tắt' : d.tt === 'chay' ? 'Đang chạy' : 'Không chạy'}</span>${d.bat ? mo(`/${d.ma}/#ket-noi`, 'Mở kết nối') : ''}</div>`)}</section>`);
     },
     tt: el => App.caiDatTrangToi(el, dong),
+    tl: el => App.caiDatTroLy(el, dong),
     sl: (el, D) => App.saoLuu(el, D, { dong, mo, muc }),
   };
   App.page('cai-dat-ht', {

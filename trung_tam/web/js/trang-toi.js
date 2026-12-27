@@ -48,7 +48,7 @@
       ve(el, html`${bia(D)}
         <div class="tto-dau"><h2>${k === 'nay' ? 'Hôm nay' : k === 'thang' ? 'Tháng này' : '7 ngày qua'}${D.mau ? App.nhanMau : ''}</h2>
           ${D.cty && D.so && (coMinh || q.xem === 'toi') ? html`<div class="tab" role="group" aria-label="Xem số của ai">${[['', 'Công ty'], ['toi', 'Của tôi']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String((q.xem || '') === v)}">${t}</button>`)}</div>` : ''}
-          <div class="tab" role="group" aria-label="Kỳ xem">${KY.map(([v, t]) => html`<button type="button" data-ky="${v}" aria-pressed="${String(v === k)}">${t}</button>`)}</div></div>
+          <div class="tab" role="group" aria-label="Kỳ xem">${KY.map(([v, t]) => html`<button type="button" data-ky="${v}" aria-pressed="${String(v === k)}">${t}</button>`)}</div>${App.me.tro_ly ? html`<button type="button" class="nut" data-hoi-dung>Hỏi cách dùng</button>` : ''}</div>
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
         ${s ? oSo(D, s, k) : ''}
         <div class="tto-giua">${Tam.luoi([theBay(D, xemCty ? D.cty.bay : D.bay, xemCty), Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)])}</div>
@@ -56,6 +56,7 @@
       on(el, 'click', '[data-ky]', b => App.diToi('trang-toi', { ...q, ky: b.dataset.ky }));
       on(el, 'click', '[data-xem]', b => App.diToi('trang-toi', { ...q, xem: b.dataset.xem }));
       on(el, 'click', 'a[data-roi]', (a, e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); App.roi(a.getAttribute('href')); });
+      on(el, 'click', '[data-hoi-dung]', b => App.lam(b, async () => { await taiJs('/tt/js/tro-ly-hoi.js'); App.troLyHoi(); }));
       on(el, 'click', '[data-doi]', () => { nhich++; const c = cauNay(D.cham_ngon); ve($('[data-cau]', el), veCau(c)); $('[data-bia]', el).style.cssText = anhCau(c); });
       on(el, 'click', '[data-viec]', async b => { await taiMan('muc-tieu'); MT.moViec(+b.dataset.viec); });
       const viec = api.get('/tt/api/viec/toi').then(V => { { const c = $('.tm-the.cho', el); if (c) c.outerHTML = String(theViec(V)); } }).catch(e => { const c = $('.tm-the.cho p', el); if (c) c.textContent = 'Chưa lấy được việc. ' + e.message; });
