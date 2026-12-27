@@ -46,6 +46,7 @@ bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\tho
 bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', [], 0))
+bo_kiem.append(('Link từng màn, chặn Google', B, r'trung_tam\kiem\xem_man_kiem.py', [], 0))
 bo_kiem.append(('Kiểm tra dữ liệu', B, r'trung_tam\kiem\kiem_so_kiem.py', [], 0))
 bo_kiem.append(('Kiểm dữ liệu quảng cáo Msmile', L, M + r'\kiem\kiem_so_qc.py', [], 1))
 bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0))

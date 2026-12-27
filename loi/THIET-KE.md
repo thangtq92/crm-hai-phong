@@ -23,6 +23,10 @@
 - Hình phải trả lời câu người dùng hỏi khi mở màn. Số trên hình cùng điều kiện lọc, cùng phạm vi quyền với danh sách. Chưa có số thì ẩn tấm.
 - Màn làm việc hằng ngày của sale: danh sách vẫn thấy ngay, phần hình thu gọn được và nhớ lựa chọn; điện thoại mặc định thu gọn.
 
+## Tên, mô tả, ảnh khi gửi link
+- Màn mới: thêm một dòng vào `trung_tam/man_hinh.py` rồi chạy `node huong-dan/cong-cu/ve-anh-xem.mjs <mã màn>`. Bài kiểm `xem_man_kiem.py` báo hỏng nếu quên.
+- Link gửi cho nhau là `/<dự án>/<màn>`, `/admin/<màn>`, `/toi/<màn>`. Trang này ai cũng mở được: chỉ tên màn và mô tả chung, không tên dự án, không số liệu, không ảnh chụp màn thật.
+
 ## Sinh động mà nhẹ
 - `chuyen-dong.js` và `chuyen-dong.css` tự lo cho mọi màn: khối hiện lần lượt, số chạy, cột và đường mọc lên, số vừa đổi sáng nhẹ, bộ lọc trên điện thoại gom vào nút Lọc. Không viết lại ở từng màn.
 - Chuyển động chỉ khi người dùng vừa thao tác hoặc số thật sự đổi, dưới 0,6 giây, chỉ `transform` và `opacity`. Không chạy lặp vô hạn, không `backdrop-filter`. Kiểu mới phải đặt sau `html:not(.nhe)`.

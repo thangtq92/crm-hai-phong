@@ -5,7 +5,9 @@
 const NHOM_QT = [['', ['tong-quan', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
 const NHOM_ND = [['', ['chon', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
-const VE = /^\/([a-z][a-z0-9-]{1,30})\/$/;
+const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
+/* Link gửi cho nhau: /<dự án>/<màn>, /admin/<màn>, /toi/<màn>. Máy chủ trả tên và ảnh của màn cho Zalo, Facebook (man_hinh.py); đăng nhập xong thì vào màn thật */
+const LINK_MAN = location.pathname.match(/^\/([a-z][a-z0-9-]{1,30})\/([a-z][a-z0-9-]{1,30})$/);
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
 const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc';
 let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
@@ -69,14 +71,15 @@ App.mo = async () => {
   const q = new URLSearchParams(location.search), noi = q.get('ve') || '', vaiTro = q.get('toi') || '';
   try { const r = await api.get('/tt/api/toi'); App.me = r.user; if (r.cong_ty) CTY = r.cong_ty; } catch { App.me = null; }
   if (!App.me) return App.dangNhap();
+  if (LINK_MAN) { const [, khu, man] = LINK_MAN; return location.replace(({ admin: '/admin#', toi: '/?o=1#' }[khu] || `/${khu}/#`) + man + location.search); }
   if (QT && !App.laQT()) return location.replace('/'); /* vừa đăng nhập ở /admin bằng tài khoản nhân viên */
   _cua = await api.get('/tt/api/cua-toi');
-  const kia = MAN.includes(vaiTro) ? khuKia(vaiTro) : location.hash ? khuKia(location.hash) : !QT && App.laQT() && !_cua.ds.length && !vaiTro && !noi && !q.has('o') ? '/admin' : '';
+  const kia = MAN.includes(vaiTro) ? khuKia(vaiTro) : location.hash && !noi ? khuKia(location.hash) : !QT && App.laQT() && !_cua.ds.length && !vaiTro && !noi && !q.has('o') ? '/admin' : '';
   if (kia) return location.replace(kia);
-  const ma = noi.match(VE)?.[1], dich = _cua.ds.find(d => d.ma === ma);
+  const [, ma, manVe] = noi.match(VE) || [], dich = _cua.ds.find(d => d.ma === ma);
   /* Vừa được dự án đẩy về mà lại gửi sang ngay thì có thể lặp mãi: trong 10 giây chỉ gửi một lần */
   const vuaGui = Date.now() - (+sessionStorage.getItem('tt-ve') || 0) < 10000;
-  if (dich && !vuaGui) { sessionStorage.setItem('tt-ve', Date.now()); return location.replace(dich.duong); }
+  if (dich && !vuaGui) { sessionStorage.setItem('tt-ve', Date.now()); return location.replace(dich.duong + (manVe || (VE.test('/da/' + location.hash) ? location.hash : ''))); } /* mở link có màn sẵn mà chưa đăng nhập: vào đúng màn đó */
   if (!QT && !vaiTro && !noi && (!location.hash || App.la('thanh_vien') && !q.has('o')) && _cua.ds.length === 1 && !vuaGui) return location.replace(_cua.ds[0].duong);
   if (location.search) history.replaceState(null, '', (QT ? '/admin' : App.la('thanh_vien') && MAN.includes(vaiTro) && vaiTro !== 'chon' || q.has('o') ? '/?o=1' : '/') + location.hash); /* o=1: tải lại trang vẫn ở phần Nhân sự, không bị đẩy sang dự án */
   App.me.name = App.me.ten; _toi = vaiTro;

@@ -6,6 +6,7 @@ import importlib.util
 import os
 import re
 
+from . import man_hinh
 from .nen import LOI
 
 # Nạp đúng một tệp, không nạp gói crm của dự án
@@ -94,14 +95,21 @@ _bo = goi.BoGoi(trang=_trang_goc, doc=_doc, moc=lambda d: goi.dau(_duong(d)), ph
 ban, so_lieu = _bo.ban, _bo.so_lieu
 
 
-def trang():
-    return _trang_goc().encode() if GO_LOI else _bo.trang().data
+def anh_xem(ten):
+    f = lay(d := f'/tt/img/{ten}.jpg')
+    return f'{d}?v={f[0].the[1:-1]}' if f else ''
+
+
+def trang(man='', goc_='', duong='/'):
+    """Trang khung, thẻ tên và ảnh đại diện theo màn đang được mở."""
+    s = _trang_goc().encode() if GO_LOI else _bo.trang().data
+    return s.replace('<title>CRM Hải Phong</title>'.encode(), man_hinh.dau(man, goc_, duong, anh_xem).encode(), 1)
 
 
 def trang_bao(tieu, mo, nut, tu_lai=0):
     e = html.escape
     return f"""<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 {f'<meta http-equiv="refresh" content="{tu_lai}">' if tu_lai else ''}<title>{e(tieu)}</title><link rel="stylesheet" href="/tt/css/chung.css"></head>
 <body><main class="cong"><div><img class="cong-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global">
 <div class="cong-hop"><h1>{e(tieu)}</h1><p class="mo">{e(mo)}</p><a class="nut chinh to" href="{e(nut[0])}">{e(nut[1])}</a></div></div></main></body></html>""".encode()

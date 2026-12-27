@@ -1,0 +1,95 @@
+"""Tên, mô tả, ảnh đại diện của từng màn, để link gửi qua Zalo, Facebook, Slack hiện đúng màn đó.
+Link của một màn: /<mã dự án>/<mã màn>, /admin/<mã màn>, /toi/<mã màn>. Trang này ai cũng mở được nên CHỈ có tên màn và mô tả chung:
+không tên dự án, không số liệu, không cho biết dự án có thật hay không. Đăng nhập rồi thì được đưa vào thẳng màn.
+Thêm màn mới: thêm một dòng vào MAN rồi chạy: node huong-dan/cong-cu/ve-anh-xem.mjs <mã màn>. Google bị chặn ở may_chu.tra (X-Robots-Tag) và thẻ robots."""
+import html
+import re
+
+TEN = 'CRM Hải Phong'
+MO = 'Phần mềm quản lý bán hàng và chăm sóc khách hàng của Hải Phong Global: khách, đơn, kho, quảng cáo, nhân sự trong một nơi.'
+# mã màn: (tên, mô tả một câu, biểu tượng ở core.js, kiểu hình minh họa, màu)
+MAN = {
+    'dashboard': ('Dashboard', 'Doanh thu, đơn hàng và việc cần xử lý trong ngày, xem gọn trên một màn hình.', 'dong_ho', 'cot', '#2f7de1'),
+    'viec': ('Việc hôm nay', 'Danh sách khách cần gọi, cần chăm trong ngày, việc gấp nằm trên đầu.', 'viec', 'bang', '#2f7de1'),
+    'tin-nhan': ('Tin nhắn khách', 'Đọc và trả lời tin nhắn của khách từ các trang bán hàng, lên đơn ngay trong khung chat.', 'chat', 'chat', '#1f9bb5'),
+    'lich': ('Lịch chăm sóc', 'Lịch hẹn gọi lại và chăm khách theo ngày, theo tuần, theo từng người.', 'lich', 'lich', '#d98a16'),
+    'tro-ly': ('Trợ lý cuộc gọi', 'Kịch bản từng bước và câu trả lời gợi ý khi đang nói chuyện với khách.', 'goi', 'chat', '#1f9d6b'),
+    'mkt-nghien-cuu': ('Nghiên cứu thị trường', 'Đối thủ, khách hàng và ý tưởng bán hàng được gom về một chỗ.', 'tim', 'the', '#7a5bd0'),
+    'mkt-noi-dung': ('Nội dung và kênh', 'Kế hoạch bài đăng theo kênh, ai viết, ai duyệt, khi nào đăng.', 'sua', 'lich', '#7a5bd0'),
+    'mkt-quang-cao': ('Quảng cáo', 'Chi phí, khách và đơn từ quảng cáo theo ngày, theo kênh.', 'loa', 'cot', '#d0583f'),
+    'dao-ads': ('Tăng, tắt, lên camp', 'Gợi ý nên tăng, giữ hay tắt từng chiến dịch dựa trên chi phí, đơn và tỷ lệ hoàn.', 'loa', 'bang', '#d0583f'),
+    'ads-pos': ('Ads từ POS, Facebook', 'So tiền quảng cáo với doanh thu thật từ đơn hàng, tới từng chiến dịch.', 'loc', 'cot', '#d0583f'),
+    'phan-tich': ('Phân tích Ads', 'Hiệu quả quảng cáo theo mã hàng, trang và tài khoản.', 'bieudo', 'duong', '#d0583f'),
+    'khach': ('Khách hàng', 'Hồ sơ khách, lịch sử mua và lần chăm gần nhất.', 'khach', 'bang', '#2f7de1'),
+    'tien-trinh': ('Tiến trình', 'Khách đang ở bước nào, từ mới biết tới mua lại.', 'cot', 'cot', '#1f9bb5'),
+    'khai-thac': ('Khai thác khách', 'Khách cũ nên chào gì: size, màu, mã đã mua và lúc nào nên gọi.', 'dich', 'the', '#1f9d6b'),
+    'chia-khach': ('Chia khách cũ', 'Chia đều khách chưa có người chăm cho từng nhân viên.', 'nguoi', 'vong', '#7a5bd0'),
+    'don': ('Đơn hàng', 'Lên đơn, theo dõi giao hàng và xử lý đơn vướng theo từng trạng thái.', 'don', 'bang', '#d98a16'),
+    'hoan-hang': ('Hoàn hàng', 'Đơn hoàn, lý do hoàn và tỷ lệ hoàn theo mã hàng.', 'lui', 'vong', '#c8453b'),
+    'pos-hoan': ('Hàng hoàn', 'Đơn cần cứu, đơn đang về và đơn đã hoàn.', 'lui', 'vong', '#c8453b'),
+    'san-pham': ('Sản phẩm', 'Danh mục hàng, giá bán, combo và ưu đãi.', 'hop', 'the', '#1f9d6b'),
+    'pos-kho': ('Tồn kho', 'Còn bao nhiêu hàng, mã nào sắp hết, nhập xuất trong ngày.', 'kho', 'cot', '#1f9d6b'),
+    'bao-cao': ('Báo cáo', 'Doanh số, khách, sản phẩm và nhân viên theo kỳ bạn chọn.', 'bieudo', 'duong', '#2f7de1'),
+    'cham-lai-khach-hang': ('Chăm lại khách hàng', 'Khách mua lại theo từng tháng, nhóm nào đang rơi mất.', 'tim_yeu', 'duong', '#c8457f'),
+    'cham-lai': ('Hiệu quả chăm lại', 'Mỗi lần chăm lại đem về bao nhiêu đơn, bao nhiêu doanh thu.', 'lap', 'cot', '#c8457f'),
+    'ban-do': ('Bản đồ giao hàng', 'Đơn hàng, doanh số và tỷ lệ hoàn của từng tỉnh trên bản đồ.', 'xe', 'vong', '#1f9bb5'),
+    'pos-doi-chieu': ('Đối chiếu POS', 'So số đơn, số tiền giữa CRM và POS, chỉ ra chỗ lệch.', 'hai_ben', 'bang', '#1f9bb5'),
+    'kiem-so': ('Kiểm tra dữ liệu', 'Tự tìm số liệu bất thường và việc còn sót để xử lý.', 'dich', 'the', '#c8453b'),
+    'cham-diem': ('Chấm điểm', 'Chấm cuộc gọi, xem điểm mạnh và chỗ cần luyện của từng người.', 'diem', 'vong', '#d98a16'),
+    'ket-noi': ('Kết nối', 'Nối CRM với phần mềm bán hàng, quảng cáo và tin nhắn.', 'tai', 'the', '#5b6f8c'),
+    'dong-bo': ('Đồng bộ POS', 'Đơn và hàng đi về giữa CRM và POS, mục nào còn kẹt.', 'hai_chieu', 'bang', '#5b6f8c'),
+    'nap-so-lieu': ('Nạp dữ liệu cũ', 'Đưa số liệu cũ từ tệp vào CRM, kiểm trước khi ghi.', 'len', 'bang', '#5b6f8c'),
+    'cai-dat': ('Cài đặt', 'Quy trình chăm khách, phân quyền và cách làm việc của dự án.', 'caidat', 'the', '#5b6f8c'),
+    'chon': ('Vào dự án', 'Chọn dự án bạn đang phụ trách để bắt đầu làm việc.', 'phai', 'the', '#2f7de1'),
+    'tong-quan': ('Tổng quan', 'Tình hình cả công ty trên một màn: doanh thu, đơn, nhân sự, rủi ro.', 'dong_ho', 'duong', '#2f7de1'),
+    'van-phong': ('Văn phòng', 'Từng phòng, từng người đang làm gì trong lúc này.', 'van_phong', 'the', '#1f9bb5'),
+    'nhan-vien': ('Nhân viên', 'Hồ sơ, phòng ban, vị trí và hợp đồng của từng người.', 'khach', 'bang', '#7a5bd0'),
+    'cham-cong': ('Chấm công', 'Bắt đầu, tạm dừng, kết thúc ca làm và xem giờ đã làm.', 'xong', 'vong', '#1f9d6b'),
+    'don-tu': ('Đơn từ', 'Xin nghỉ, đi muộn, làm thêm giờ và duyệt đơn.', 'chep', 'the', '#d98a16'),
+    'bang-cong': ('Bảng công', 'Ngày công, giờ làm và ngày nghỉ trong tháng.', 'lich', 'lich', '#1f9d6b'),
+    'bang-luong': ('Bảng lương', 'Lập, duyệt và gửi phiếu lương hàng tháng.', 'tien', 'bang', '#d98a16'),
+    'phieu-luong': ('Phiếu lương', 'Phiếu lương từng tháng của riêng bạn.', 'tien', 'bang', '#d98a16'),
+    'ho-so-toi': ('Hồ sơ của tôi', 'Thông tin làm việc, phòng ban và hợp đồng của bạn.', 'nguoi', 'the', '#7a5bd0'),
+    'du-an': ('Dự án', 'Các dự án đang chạy, mở thêm hoặc tạm dừng dự án.', 'hop', 'the', '#2f7de1'),
+    'nhan-su': ('Tài khoản', 'Ai được vào dự án nào, giữ vai gì.', 'khoa', 'bang', '#5b6f8c'),
+    'cai-dat-ht': ('Cài đặt hệ thống', 'Thông báo, bảo mật và sao lưu cho cả công ty.', 'caidat', 'the', '#5b6f8c'),
+    'gui-tb': ('Gửi thông báo, giao việc', 'Gửi tin, giao việc và theo dõi ai đã nhận, đã xem, đã làm xong.', 'loa', 'chat', '#7a5bd0'),
+    'thong-bao': ('Thông báo của tôi', 'Tin mới và việc đang chờ bạn xử lý.', 'chuong', 'chat', '#d98a16'),
+    'suc-khoe': ('Sức khỏe hệ thống', 'Máy chủ, tốc độ, kết nối và sao lưu đang chạy ra sao.', 'may', 'duong', '#1f9d6b'),
+    'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
+    'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
+}
+# Google phải đọc được trang thì mới thấy lệnh đừng ghi lại (noindex), nên không cấm Google vào ở đây. Máy gom dữ liệu cho AI thì cấm hẳn
+CAM_MAY = ('GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Bytespider', 'PerplexityBot', 'Amazonbot', 'AhrefsBot', 'SemrushBot', 'MJ12bot')
+ROBOTS = ''.join(f'User-agent: {b}\nDisallow: /\n\n' for b in CAM_MAY) + 'User-agent: *\nDisallow: /*/api/\n'
+_LINK = re.compile(r'/([a-z][a-z0-9-]{1,30})/([a-z][a-z0-9-]{1,30})')
+
+
+def tach(d, cam):
+    """'/msmile/don' -> ('msmile', 'don'); không phải link của một màn thì None."""
+    m = _LINK.fullmatch(d)
+    return (m[1], m[2]) if m and m[2] in MAN and (m[1] in ('admin', 'toi') or m[1] not in cam) else None
+
+
+def dich(khu, man, q=''):
+    """Địa chỉ thật của màn trong phần mềm."""
+    return {'admin': '/admin#', 'toi': '/?o=1#'}.get(khu, f'/{khu}/#') + man + ('?' + q if q else '')
+
+
+def goc(host, https):
+    """Phần đầu của link. Host do người gọi gửi lên nên phải đúng dạng mới dùng."""
+    return ('https://' if https else 'http://') + host if re.fullmatch(r'[a-z0-9.-]{1,120}(:\d{1,5})?', host or '', re.I) else ''
+
+
+def dau(man, goc_, duong, anh):
+    """Các thẻ trong <head>. anh(tên) trả đường dẫn ảnh có mã phiên bản, hoặc '' nếu chưa vẽ."""
+    e = html.escape
+    ten, mo = MAN[man][:2] if man in MAN else (TEN, MO)
+    tieu, hinh = f'{ten} · {TEN}' if man in MAN else ten, man in MAN and anh(f'xem-{man}') or anh('xem-chung')
+    the = [('og:type', 'website'), ('og:site_name', 'Hải Phong Global'), ('og:locale', 'vi_VN'), ('og:title', tieu), ('og:description', mo)]
+    if goc_:
+        the.append(('og:url', goc_ + duong))
+        if hinh:
+            the += [('og:image', goc_ + hinh), ('og:image:type', 'image/jpeg'), ('og:image:width', '1200'), ('og:image:height', '630'), ('og:image:alt', tieu)]
+    return (f'<title>{e(tieu)}</title>\n<meta name="description" content="{e(mo)}">\n<meta name="robots" content="noindex,nofollow,noarchive">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n' + ''.join(f'<meta property="{k}" content="{e(v)}">\n' for k, v in the))
