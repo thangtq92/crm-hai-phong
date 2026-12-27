@@ -3,10 +3,10 @@
    Thứ gì đổi theo số liệu (đèn nhỏ, màn hình, luồng chạy) không vẽ ở đây mà ghi tọa độ vào `moc`, trình duyệt vẽ lên sau. */
 export const BO = {
   ngang: { W: 1920, H: 1040, may: { p: [0, 6.9, 12.6], t: [0, 1.02, -.5], f: 30.5 }, giua: -.1, sau: -3.7, truoc: 2.35, khe: [-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2], tu: 22, ben: 9.4, nutX: [-4.5, -2.2, 2.35, 4.45], man: [4.6, .92, 3.02] },
-  doc: { W: 900, H: 1260, may: { p: [0, 10.6, 13.6], t: [0, .45, -.5], f: 32 }, giua: -.5, sau: -4.4, truoc: 3.5, khe: [-2.9, -1.45, 0, 1.45, 2.9], tu: 14, ben: 5.2, nutX: [-2.12, -.8, .82, 2.3], man: [3.5, .85, 2.95] },
+  doc: { W: 900, H: 1260, may: { p: [0, 10.6, 13.6], t: [0, .85, -.5], f: 32 }, giua: -.5, sau: -4.4, truoc: 3.5, khe: [-2.9, -1.45, 0, 1.45, 2.9], tu: 14, ben: 5.2, nutX: [-2.06, -.78, .82, 2.24], man: [3.5, .85, 2.95] },
 };
 const VL = { // màu phản xạ, độ nhám, phản chiếu nhìn thẳng, kim loại
-  san: { a: [.1, .17, .275], r: .15, f: .06, hoa: 'san' }, tuong: { a: [.11, .2, .35], r: .5, f: .03, hoa: 'tuong' }, tuongs: { a: [.5, .56, .64], r: .4, f: .03 },
+  san: { a: [.1, .17, .275], r: .15, f: .06, hoa: 'san' }, sanmo: { a: [.12, .2, .32], r: .62, f: .03, hoa: 'san' }, tuong: { a: [.11, .2, .35], r: .5, f: .03, hoa: 'tuong' }, tuongs: { a: [.5, .56, .64], r: .4, f: .03 },
   den: { a: [.085, .095, .115], r: .3, f: .06 }, denmo: { a: [.07, .08, .098], r: .5, f: .04 }, xam: { a: [.3, .33, .38], r: .35, f: .05 }, sang: { a: [.66, .7, .76], r: .3, f: .05 },
   thep: { a: [.56, .59, .63], r: .2, f: .6, kim: 1 }, thepmo: { a: [.38, .41, .46], r: .36, f: .5, kim: 1 }, luoi: { a: [.2, .23, .28], r: .4, f: .05 }, kinh: { kinh: 1, a: [.86, .92, .97], f: .045 },
   go: { a: [.42, .27, .16], r: .3, f: .045, hoa: 'go' }, manden: { a: [.008, .01, .014], r: .08, f: .05 }, vai: { a: [.05, .075, .13], r: .8, f: .02 }, xanh: { a: [.03, .2, .5], r: .35, f: .05 }, ngoc: { a: [.05, .42, .46], r: .35, f: .05 }, cam: { a: [.65, .3, .05], r: .35, f: .05 },
@@ -39,10 +39,10 @@ export function dung(kieu) {
 
   /* ---------- Phòng ---------- */
   const TT = 4.7, R = B.ben + (doc ? 1 : 2.2), S0 = B.sau - 1.15, S1 = B.may.p[2] + 3;
-  tu4([-R, 0, S1], [R, 0, S1], [R, 0, S0], [-R, 0, S0], 'san'); tu4([-R, 0, S0], [R, 0, S0], [R, TT, S0], [-R, TT, S0], 'tuong');
+  tu4([-R, 0, S1], [R, 0, S1], [R, 0, S0], [-R, 0, S0], doc ? 'sanmo' : 'san'); tu4([-R, 0, S0], [R, 0, S0], [R, TT, S0], [-R, TT, S0], 'tuong');
   tu4([-R, 0, S1], [-R, 0, S0], [-R, TT, S0], [-R, TT, S1], 'tuong'); tu4([R, 0, S0], [R, 0, S1], [R, TT, S1], [R, TT, S0], 'tuong'); tu4([-R, TT, S0], [R, TT, S0], [R, TT, S1], [-R, TT, S1], 'tuongs');
   /* Đèn trần chạy dài, hắt bóng xuống sàn */
-  const dn = doc ? [-5, 5] : [-7.6, -3.8, 0, 3.8, 7.6]; for (const x of dn) den.push([x - .35, TT - .02, S0 + 1.6, .7, 0, 0, 0, 0, S1 - S0 - 3.4]);
+  const dn = doc ? [-3.1, 0, 3.1] : [-7.6, -3.8, 0, 3.8, 7.6]; for (const x of dn) den.push([x - .35, TT - .02, S0 + 1.6, .7, 0, 0, 0, 0, S1 - S0 - 3.4]);
   /* Tường sau: nẹp đứng, màn hình lớn, khe đèn trên nóc tủ */
   for (let x = -Math.floor(R / 1.2) * 1.2; x <= R; x += 1.2) hop(x, TT / 2, S0 + .02, .018, TT, .04, 'thepmo', .003);
   { const [w, h, y] = B.man, z = S0 + .16; hop(0, y + h / 2, z, w + .1, h + .1, .12, 'den', .02); hop(0, y + h / 2, z + .062, w, h, .008, 'manden', .001); moc.man = [[-w / 2, y + h, z + .07], [w / 2, y + h, z + .07], [w / 2, y, z + .07], [-w / 2, y, z + .07]]; }

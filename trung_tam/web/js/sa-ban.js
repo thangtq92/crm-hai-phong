@@ -48,11 +48,12 @@ window.SaBan = (() => {
     const c = $('canvas', ban), W = c.clientWidth, H = c.clientHeight; if (!W || !nut.length) return;
     const canh = nut.slice(1).map(o => ({ tu: o.k === 'sao' ? 'kho' : 'may', den: o.k, muc: mat || o.muc === 'tat' ? 'tat' : o.goi ? o.muc : 'tot', nguoc: o.k === 'nguoi' || o.k === 'api', tinh: Math.min(10, Math.ceil(o.phut / 12)) }));
     ban.style.setProperty('--s', Math.max(1, Math.min(1.6, W / 1150)).toFixed(3)); ve_.dat({ nut, canh, vong: d.vong, mat }); if (gs?.[0] !== W || gs?.[1] !== H) { gs = [W, H]; ve_.co(W, H); }
-    if (!ve_.sanSang()) return; ban.classList.add('xong'); const da = [];
-    for (const o of nut) {
-      const e = $(`[data-k="${o.k}"]`, ban), v = ve_.nhan(o); if (!e || !v) continue; const w = e.offsetWidth, h = e.offsetHeight, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, v[0])); let y = v[2] ? v[1] - h - 8 : Math.min(H - h - 6, v[1] + 4);
-      const cham = da.find(q => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 && Math.abs(q[1] - y) < Math.max(h, q[3])); if (cham) y = v[2] ? cham[1] - h - 4 : Math.min(H - h - 4, cham[1] + cham[3] + 4);
-      da.push([x, y, w, h]); e.style.left = x + 'px'; e.style.top = y + 'px';
+    if (!ve_.sanSang()) return; ban.classList.add('xong');
+    /* Ba hàng: dự án trên nóc tủ, máy chủ ở giữa, hàng trước. Cùng hàng thì đẩy ngang cho khỏi đè nhau */
+    const nhan = nut.map(o => { const e = $(`[data-k="${o.k}"]`, ban), v = ve_.nhan(o); return e && v && { e, x: v[0], y: v[1], w: e.offsetWidth + 5, h: e.offsetHeight, hang: o.loai === 'du_an' ? 0 : o.k === 'may' ? 1 : 2 }; }).filter(Boolean);
+    for (const hang of [0, 1, 2]) {
+      const ds = nhan.filter(n => n.hang === hang).sort((p, q) => p.x - q.x); let bien = 3; for (const n of ds) { n.x = Math.max(n.x, bien + n.w / 2); bien = n.x + n.w / 2; } bien = W - 3; for (const n of [...ds].reverse()) { n.x = Math.min(n.x, bien - n.w / 2); bien = n.x - n.w / 2; }
+      const y = Math.max(...ds.map(n => n.y)), cao = Math.max(...ds.map(n => n.h)); for (const n of ds) { n.e.style.left = n.x + 'px'; n.e.style.top = (hang ? Math.min(H - cao - 5, y + 4) : y - n.h - 6) + 'px'; }
     }
   };
 
@@ -62,7 +63,7 @@ window.SaBan = (() => {
     if (ban.dataset.khoa !== khoa) {
       ban.dataset.khoa = khoa; ve($('.sb-nhan-ds', ban), nut.map(o => html`<button type="button" class="sb-nhan" data-k="${o.k}"><b>${o.logo ? html`<img src="${o.logo}" alt="">` : ''}<span>${o.ten}</span></b><small class="so">${o.dong || ' '}</small><em>${o.viec || ' '}</em></button>`)); gs = null;
     }
-    for (const o of nut) { const e = $(`[data-k="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.k === mo ? ' chon' : ''}`; chu($('small', e), mat ? 'Chưa rõ' : o.dong); $('small', e).hidden = !mat && (!o.dong || !!o.viec); /* có chuyện thì chỉ nói chuyện đó cho gọn, số vẫn ở thẻ khi bấm vào */ chu($('em', e), o.viec || ''); $('em', e).hidden = !o.viec; }
+    for (const o of nut) { const e = $(`[data-k="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.k === mo ? ' chon' : ''}`; chu($('small', e), mat ? 'Chưa rõ' : o.dong); $('small', e).hidden = !mat && (!o.dong || !!o.viec); /* có chuyện thì chỉ nói chuyện đó cho gọn, số vẫn ở thẻ khi bấm vào */ chu($('em', e), !o.viec ? '' : ban.clientWidth < 640 && o.k !== 'may' ? o.muc === 'nguy' ? 'Cần xử lý' : 'Nên xem' : o.viec); /* điện thoại: nhãn nhỏ, bấm vào mới hiện đủ câu */ $('em', e).hidden = !o.viec; }
     const dem = d.phut, nhip = mat ? 'Mất kết nối' : dem < YEN ? 'Đang yên' : dem < DONG ? 'Hoạt động đều' : 'Đang đông', n = $('.sb-nhip', ban);
     n.className = `sb-nhip ${mat ? 'nguy' : dem < YEN ? 'yen' : 'chay'}`; so_.so($('b', n), mat ? null : dem); chu($('span', n), nhip);
     const h = $('.sb-dau', ban), m = mat ? 'tat' : tieu[0]; if (h.dataset.m !== m) { h.dataset.m = m; h.className = `sb-dau ${m}`; ve($('i', h), icon(m === 'tot' ? 'xong' : 'canh')); }
@@ -121,7 +122,7 @@ window.SaBan = (() => {
     ve(el, html`<div class="sb-ban"><canvas aria-hidden="true"></canvas><div class="sb-dau"><i></i><div><h2></h2><p></p></div></div><p class="sb-nhip" title="Lượt gọi trong một phút qua, không tính ảnh và tệp giao diện"><b class="so"></b><small>lượt mỗi phút</small><span></span></p>
       <div class="sb-nhan-ds"></div></div><p class="sb-chu"><span data-chuthich hidden></span><span>Chấm đi chậm là trả lời lâu</span><span>Ba tủ giữa: CPU, RAM, ổ đĩa</span><span>Màn lớn: lượt gọi 5 phút qua</span></p><div class="sb-phai"></div><aside class="sb-the" hidden></aside>`);
     ban = $('.sb-ban', el); ve_ = SaBanVe($('canvas', el), ok => { ban.classList.toggle('hong', !ok); if (d) { xep(); if (!vong) khungTinh(); } }); so_ = SaBanSo($('.sb-phai', el), { chu, giay, cach, it });
-    on(el, 'click', '[data-k]', b => chon(b.dataset.k)); const o_ = e => { const r = ban.getBoundingClientRect(); return e.target === ban || e.target.matches('.sb-nhan-ds') ? ve_.trung(e.clientX - r.left, e.clientY - r.top) : ''; }; ban.addEventListener('click', e => { const k = o_(e); if (k) chon(k); }); ban.addEventListener('pointermove', e => { ban.style.cursor = o_(e) ? 'pointer' : ''; }); on(el, 'click', '[data-dong-the]', () => chon(mo));
+    on(el, 'click', '[data-k]', b => chon(b.dataset.k)); const o_ = e => { const r = $('canvas', ban).getBoundingClientRect(); return e.target === ban || e.target.matches('.sb-nhan-ds') ? ve_.trung(e.clientX - r.left, e.clientY - r.top) : ''; }; ban.addEventListener('click', e => { const k = o_(e); if (k) chon(k); }); ban.addEventListener('pointermove', e => { ban.style.cursor = o_(e) ? 'pointer' : ''; }); on(el, 'click', '[data-dong-the]', () => chon(mo));
     on(el, 'click', '[data-toi]', b => { const e = $(`[data-sk-noi="${b.dataset.toi}"]`); if (!e) return; const g = e.closest('details'); if (g) g.open = true; e.scrollIntoView({ behavior: it.matches ? 'auto' : 'smooth', block: 'center' }); });
     new IntersectionObserver(ds => { thay = ds.at(-1).isIntersecting; day(); }).observe(ban); new ResizeObserver(() => { if (d) { xep(); if (!vong) khungTinh(); } }).observe(ban);
     document.addEventListener('visibilitychange', day); it.addEventListener('change', () => { cancelAnimationFrame(vong); vong = 0; if (d) { xep(); chay(); } });
