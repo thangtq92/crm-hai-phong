@@ -246,6 +246,16 @@
     goc.addEventListener('touchmove', e => { if (Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 10) thoi(); }, { passive: true }); for (const ev of ['touchend', 'touchcancel']) goc.addEventListener(ev, thoi, { passive: true });
     goc.addEventListener('contextmenu', e => { if (camUng() && e.target.closest('.cnb-tin') && !e.target.closest('a')) return e.preventDefault();
       const h = e.target.closest('.cnb-tin'), t = !camUng() && !S.chon && h && !e.target.closest('a, img, input') && String(getSelection()) === '' && tinO(h); if (!t || t.an || !so(t)) return; e.preventDefault(); NB.moLenh(t, nhomO(h), { x: e.clientX, y: e.clientY }); }); /* máy tính: bấm phải. Đang bôi chữ thì để menu của trình duyệt */
+    /* Máy tính: thanh thả icon, trả lời nằm sát cạnh tin; hết chỗ thì nằm ngay trên góc tin */
+    let tinCong = null;
+    const canhCong = e => {
+      const h = e.target.closest('.cnb-tin'); if (h === tinCong) return; tinCong = h;
+      const c = h && $(':scope > .cnb-cong', h), ds = c ? $$(':scope > .cnb-than :is(.cnb-nd, .cnb-anh button, .cnb-viec, .cnb-xoa, .cnb-ph, .nut)', h).map(x => x.getBoundingClientRect()).filter(r => r.width) : []; if (!ds.length) return;
+      const k = h.getBoundingClientRect(), w = c.offsetWidth, cao = c.offsetHeight, minh = h.classList.contains('minh'), trai = Math.min(...ds.map(r => r.left)) - k.left, phai = Math.max(...ds.map(r => r.right)) - k.left, tren = ds[0].top - k.top;
+      const x = minh ? trai - w - 6 : phai + 6, vua = x >= 6 && x + w <= k.width - 6;
+      c.style.right = 'auto'; c.style.left = Math.max(6, Math.min(vua ? x : minh ? trai : phai - w, k.width - w - 6)) + 'px'; c.style.top = (vua ? tren + (Math.min(ds[0].height, 44) - cao) / 2 : tren - cao + 8) + 'px';
+    };
+    goc.addEventListener('mouseover', canhCong); goc.addEventListener('focusin', canhCong);
     NB.ganChon(goc); bam('[data-ghim-het]', () => NB.hopGhim(S.phong.get(S.p)));
     /* Kéo ảnh thả vào */
     goc.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files') && e.target.closest('[data-giua], [data-ben]') && S.p) { e.preventDefault(); goc.classList.add('keo-anh'); } }); goc.addEventListener('dragleave', e => { if (!goc.contains(e.relatedTarget)) goc.classList.remove('keo-anh'); });

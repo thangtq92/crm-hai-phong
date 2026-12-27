@@ -7,6 +7,13 @@ const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK
 /* Sa bàn điều hành chỉ tải khi mở màn này. Tải hỏng thì phần còn lại của màn vẫn dùng được */
 let _skSaBan = null;
 const skTaiSaBan = () => _skSaBan ||= Promise.all([(() => { const k = innerWidth < 700 ? 'doc' : 'ngang'; for (const t of ['', '-tot']) new Image().src = `/tt/img/phong-${k}${t}.jpg`; return taiJs(`/tt/js/pm-${k}.js`); })(), /* ảnh phòng máy tải cùng lúc với mã, khỏi chờ nhau */ new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so', 'ket-noi-api'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => { SaBan.som(); return true; }, () => { _skSaBan = null; return false; });
+/* Máy tính: hai nút Làm mới cache, Tăng tốc nằm ở thanh trên cùng, chỉ hiện ở màn này (suc-khoe.css). Bấm thì chạy việc của màn đang mở */
+const skNutTren = (el, cache, tt) => {
+  el._nut = { cache, tt }; const t = $('.tren .nut-tai-lai'); if (!t || $('.tren .sk-tren')) return;
+  const o = document.createElement('div'); o.className = 'sk-tren'; t.before(o);
+  ve(o, html`<button type="button" class="nut" data-tang-toc title="Tăng tốc">${icon('tia')}<span>Tăng tốc</span></button><button type="button" class="nut" data-cache title="Làm mới cache">${icon('lap')}<span>Làm mới cache</span></button>`);
+  const goi = k => b => $('#trang > .trang-suc-khoe')?._nut?.[k](b); on(o, 'click', '[data-cache]', goi('cache')); on(o, 'click', '[data-tang-toc]', goi('tt'));
+};
 /* Sức khỏe hệ thống: sa bàn điều hành, năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'may',
@@ -132,14 +139,14 @@ App.page('suc-khoe', {
     on(el, 'click', '[data-ky]', b => di({ ky: b.dataset.ky === '1' ? '' : b.dataset.ky }));
     on(el, 'click', '[data-xem]', b => di({ xem: b.dataset.xem === 'la' ? 'la' : '' }));
     on(el, 'click', '[data-nhom]', b => { $('.sk-du', el).open = true; $('#sk-' + b.dataset.nhom, el)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-    on(el, 'click', '[data-cache]', async b => {
+    const lamCache = async b => {
       let r; if (!await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/cache', {}); })) return;
       App.toast(r.hong.length ? `Đã làm mới ${r.xong} nơi. ${r.hong.join('. ')}` : `Đã làm mới cache ở ${r.xong} nơi`, r.hong.length ? 'loi' : 'ok'); App.lamMoi();
-    });
+    };
     /* Tăng tốc chạy nền ở máy chủ, màn hỏi tiến độ. Rời màn rồi quay lại vẫn thấy lượt đang chạy */
     const oTT = $('[data-kq-tt]', el), nutTT = $('[data-tang-toc]', el);
     const veTT = r => {
-      nutTT.disabled = r.dang;
+      $$('[data-tang-toc]').concat(nutTT).forEach(b => { b.disabled = r.dang; });
       if (r.dang) return ve(oTT, html`<p><b>Đang tăng tốc${r.noi ? ': ' + r.noi : ''}</b> <span class="so mo">${r.xong}/${r.tong}</span></p><i class="sk-tt-thanh"><u style="width:${Math.max(4, r.xong / r.tong * 100)}%"></u></i>`);
       if (!r.kq) return;
       const giay = n => n >= 1000 ? fmt.so(Math.round(n / 100) / 10) + ' giây' : fmt.so(n) + ' ms', mb = n => fmt.so(Math.round(n / 104857.6) / 10) + ' MB', cap = (a, b, f) => a === b ? f(b) : html`${f(a)} → <b>${f(b)}</b>`;
@@ -147,7 +154,9 @@ App.page('suc-khoe', {
     };
     const hoiTT = async () => { while (oTT.isConnected) { const r = await api.get('/tt/api/suc-khoe/tang-toc').catch(() => null); if (!oTT.isConnected) return; if (r) veTT(r); if (r && !r.dang) return; await new Promise(k => setTimeout(k, 1000)); } };
     if (oTT) hoiTT();
-    on(el, 'click', '[data-tang-toc]', async b => { let r; if (await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/tang-toc', {}); })) { veTT(r); hoiTT(); } });
+    const lamTT = async b => { let r; if (await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/tang-toc', {}); })) { veTT(r); hoiTT(); $('.sk-cache', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    on(el, 'click', '[data-cache]', lamCache); on(el, 'click', '[data-tang-toc]', lamTT);
+    if (d.cache.length) skNutTren(el, lamCache, lamTT);
     on(el, 'click', '[data-kiem]', async b => { if (await App.lam(b, () => api.post('/tt/api/suc-khoe/kiem', {}), 'Đã kiểm lại')) App.lamMoi(); });
   },
 });

@@ -120,9 +120,9 @@ Khối [[Chất lượng mã]] chỉ Chủ hệ thống thấy. CRM tự đọc 
 
 ## Thấy chậm thì bấm Tăng tốc
 
-Khối [[Bộ nhớ đệm (cache)]] có nút [[Tăng tốc]], chỉ Chủ hệ thống thấy. Bấm một lần, CRM lần lượt dọn bộ nhớ, sắp lại dữ liệu và tính sẵn các màn mọi người vừa mở ở từng dự án. Không xóa dữ liệu, không ai bị ngắt giữa chừng.
+Trên máy tính, nút [[Tăng tốc]] nằm ở thanh trên cùng, cạnh nút [[Tải lại bản mới nhất]]. Trên điện thoại, nút nằm ở khối [[Bộ nhớ đệm (cache)]]. Chỉ Chủ hệ thống thấy. Bấm một lần, CRM lần lượt dọn bộ nhớ, sắp lại dữ liệu và tính sẵn các màn mọi người vừa mở ở từng dự án. Không xóa dữ liệu, không ai bị ngắt giữa chừng.
 
-Xong thì hiện bảng trước và sau của từng nơi. Cột [[Mở các màn đó mất]] giảm mạnh là đúng: lần mở sau lấy luôn kết quả đã tính. Bấm lúc ít người dùng thì thấy rõ nhất.
+Xong thì khối [[Bộ nhớ đệm (cache)]] hiện bảng trước và sau của từng nơi. Cột [[Mở các màn đó mất]] giảm mạnh là đúng: lần mở sau lấy luôn kết quả đã tính. Bấm lúc ít người dùng thì thấy rõ nhất.
 
 Nút [[Làm mới cache]] bên cạnh thì khác: nó bỏ các kết quả đang nhớ, nên lần mở kế tiếp chậm hơn một chút. Chỉ dùng khi nghi số trên màn là số cũ.
 
