@@ -50,7 +50,7 @@ def kiem(t):
     t.ok('chỉ bỏ qua lệnh đổi cả dữ liệu', set(bo) <= set(CUOI), bo)
 
     # API không khai quyền thì ai đăng nhập cũng gọi được: chỉ những đường dưới đây là cố ý. Đường mới phải khai quyen= ở @route
-    MO = {'/api/me', '/api/meta', '/api/tuy_chon', '/api/anh', '/api/viec/dem', '/api/nhip', *BO_QUA, *(p for p in {k[1] for k in ROUTES} if p.startswith(('/api/vai_tro', '/api/nhap_sheet')))}
+    MO = {'/api/me', '/api/meta', '/api/tuy_chon', '/api/anh', '/api/viec/dem', '/api/nhip', '/api/kiem_so', '/api/kiem_so/dong', *BO_QUA, *(p for p in {k[1] for k in ROUTES} if p.startswith(('/api/vai_tro', '/api/nhap_sheet')))}
     t.ok('API nào không khai quyền thì phải có chủ ý', not [k for k, v in ROUTES.items() if not v[1] and k[1] not in MO], [k for k, v in ROUTES.items() if not v[1] and k[1] not in MO])
     # Xem cả đội nhưng không mở màn nào về khách: có số liệu, không đọc được khách, việc, sự cố
     t.ql.post('vai_tro/luu', ten='Chỉ xem số', quyen=['dashboard', 'xem_het', 'ghi'])

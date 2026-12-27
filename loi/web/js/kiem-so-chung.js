@@ -1,0 +1,107 @@
+'use strict';
+/* Phần vẽ chung của màn Kiểm tra dữ liệu: trong từng dự án (kiem-so.js) và ở Trung tâm (trung_tam/web/js/kiem-so.js).
+   KS.man(el, q, n): n = { id, lay(), chay(), dong(p, trang, bo), bo(p, khoa, ly_do), boLai(p, khoa), loc(d), ngoai(p) }
+   lay() trả { ds, dang, duoc_bo, han_bo, luc }. Mỗi phép: { ma, ten, nhom, muc, tt, so, tien, bo, doi, luc, loi, vi_sao, cach_sua, duong } và nếu ở Trung tâm: { da, ten_da }.
+   tt: dat, co, chua_nguon, hong. Hai loại sau so = null, không bao giờ hiện thành 0 */
+const KS = {
+  NHOM: { tien: 'Tiền và đơn', kho: 'Kho và giá', khach: 'Khách và chăm sóc', pos: 'Đồng bộ POS', qc: 'Quảng cáo', ns: 'Nhân sự, lương', quyen: 'Phân quyền', cau_hinh: 'Cấu hình thiếu', dung: 'Chưa ai dùng' },
+  NGAN: { khach: 'Khách hàng', pos: 'POS', ns: 'Nhân sự', cau_hinh: 'Cấu hình' }, /* tên ngắn trên hàng lọc, để mười nhóm vừa một hàng */
+  MUC: [['nguy', 'Cần xử lý ngay', 'xau'], ['canh', 'Cần chú ý', 'chu-y'], ['goi_y', 'Gợi ý', 'moi']],
+  mo: new Map(), /* phép đang mở: khóa -> { trang, bo }. Giữ lại khi màn tự làm mới */
+  khoa: p => (p.da || '') + ':' + p.ma,
+  xep: ds => [...ds].sort((a, b) => (b.tien || 0) - (a.tien || 0) || (b.so || 0) - (a.so || 0)),
+  cong: (ds, k) => ds.reduce((t, p) => t + (p[k] || 0), 0),
+  /* Chỉ hiện đường dẫn khi người xem vào được màn đó */
+  vaoDuoc: d => !!d && App.duocVao(d.slice(1).split('?')[0]),
+
+  dauPhep(p) {
+    const mo = KS.mo.has(KS.khoa(p));
+    return html`<button type="button" class="ks-dau" data-phep="${KS.khoa(p)}" aria-expanded="${String(mo)}">
+      <span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${KS.NHOM[p.nhom] || ''}${p.doi ? html`, <em class="${p.doi > 0 ? 'ks-tang' : 'ks-giam'}">${p.doi > 0 ? 'thêm' : 'bớt'} ${fmt.so(Math.abs(p.doi))} so với hôm trước</em>` : ''}</small></span>
+      <span class="ks-so so"><b>${fmt.so(p.so)}</b><small>${p.tien ? fmt.tien(p.tien) : 'dòng'}</small></span>${icon('xuong')}</button>`;
+  },
+
+  bang(p, d, st, duocBo) {
+    const coTien = d.ds.some(r => r.tien), coChu = d.ds.some(r => r.chu_ten);
+    if (!d.ds.length) return trong(st.bo ? 'Không còn dòng nào đang bỏ qua' : 'Không còn dòng nào ở đây');
+    return html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi: d.moi_trang, coTrang: [d.moi_trang] })}<table>
+      <thead><tr><th>Chỗ cần xem</th>${coChu ? html`<th>Phụ trách</th>` : ''}${coTien ? html`<th class="phai-chu">Số tiền</th>` : ''}<th>${st.bo ? 'Lý do bỏ qua' : 'Thấy từ'}</th><th><span class="an-chu">Việc làm được</span></th></tr></thead>
+      <tbody>${d.ds.map(r => html`<tr><td class="dau-the ks-cho"><b>${r.ten}</b>${r.ct ? html`<small>${r.ct}</small>` : ''}</td>
+        ${coChu ? html`<td data-nhan="Phụ trách">${r.chu_ten || 'Chưa có ai'}</td>` : ''}${coTien ? html`<td class="phai-chu so" data-nhan="Số tiền">${r.tien ? fmt.tien(r.tien) : '–'}</td>` : ''}
+        ${st.bo ? html`<td class="ca-dong ks-cho" data-nhan="Lý do bỏ qua">${r.bo_ly_do}<small>${[r.bo_boi, `tới ${fmt.ngay(r.bo_den)}`].filter(Boolean).join(', ')}</small></td>` : html`<td class="so" data-nhan="Thấy từ">${fmt.ngay(r.lan_dau)}</td>`}
+        <td class="ca-dong"><div class="nhom-nut ks-nut">${KS.vaoDuoc(r.duong) ? html`<a class="nut be" href="${r.duong}">Mở để sửa</a>` : ''}${!duocBo ? '' : st.bo ? html`<button type="button" class="nut be" data-bo-lai="${r.khoa}">Báo lại</button>` : html`<button type="button" class="nut be phu" data-bo="${r.khoa}">Đúng là vậy</button>`}</div></td></tr>`)}</tbody></table></div>`;
+  },
+
+  async man(el, q, n) {
+    let d = await n.lay(), het = [];
+    const di = them => App.diToi(n.id, Object.fromEntries(Object.entries({ ...q, ma: '', ...them }).filter(([, v]) => v)));
+    if (q.ma) { const p = d.ds.find(x => x.ma === q.ma && x.tt === 'co'); if (p && !KS.mo.has(KS.khoa(p))) KS.mo.set(KS.khoa(p), { trang: 1, bo: false }); }
+    ve(el, html`<div class="ks"></div>`);
+    const goc = $('.ks', el), tim = k => het.find(p => KS.khoa(p) === k), cua = b => tim(b.closest('[data-khoi]').dataset.khoi);
+
+    /* Phần mở ra của một phép: việc cần làm, rồi các dòng. Phép của dự án khác thì chỉ có lối sang dự án */
+    const veThan = async p => {
+      const k = KS.khoa(p), st = KS.mo.get(k), h = $(`[data-khoi="${CSS.escape(k)}"] .ks-than`, goc); if (!h || !st) return;
+      const ngoai = n.ngoai?.(p), dau = p.vi_sao || p.cach_sua ? html`<div class="ks-lam"><p>${p.vi_sao || ''}</p>${p.cach_sua ? html`<p><b>Cách sửa:</b> ${p.cach_sua}</p>` : ''}</div>` : '';
+      if (ngoai != null) return ve(h, html`${dau}${ngoai ? html`<a class="nut" href="${ngoai}">Xem ${fmt.so(p.so)} dòng ở ${p.ten_da}</a>` : html`<p class="mo">Bạn chưa được mở dự án này nên chỉ thấy số tổng.</p>`}`);
+      if (!h.childElementCount) ve(h, html`${dau}<p class="mo" aria-busy="true">Đang lấy các dòng</p>`);
+      try {
+        const r = await n.dong(p, st.trang, st.bo); if (!h.isConnected || KS.mo.get(k) !== st) return;
+        ve(h, html`${dau}${p.con_nua ? html`<p class="nhac vang">Có ${fmt.so(p.so)} dòng, ở đây giữ ${fmt.so(r.tong)} dòng đầu. Sửa bớt rồi bấm Kiểm lại để thấy phần còn lại.</p>` : ''}
+          ${p.bo ? html`<div class="tab ks-tab" role="group" aria-label="Loại dòng"><button type="button" data-xem="" aria-pressed="${String(!st.bo)}">Cần xem ${dem(p.so)}</button><button type="button" data-xem="1" aria-pressed="${String(st.bo)}">Đang bỏ qua ${dem(p.bo)}</button></div>` : ''}${KS.bang(p, r, st, d.duoc_bo)}`);
+      } catch (e) { if (h.isConnected) ve(h, html`${dau}<p class="nhac do">${e.message}</p>`); }
+    };
+
+    const ve1 = () => {
+      het = d.ds.filter(p => !q.da || (p.da || 'tt') === q.da);
+      const co = het.filter(p => p.tt === 'co'), nhom = Object.keys(KS.NHOM).filter(k => het.some(p => p.nhom === k)), chonN = nhom.includes(q.nhom) ? q.nhom : '', ds = chonN ? het.filter(p => p.nhom === chonN) : het;
+      const cua = tt => ds.filter(p => p.tt === tt && p.luc !== ''), chua = ds.filter(p => p.luc === ''), dat = cua('dat'), hong = cua('hong'), nguon = cua('chua_nguon'), nguy = co.filter(p => p.muc === 'nguy'), canh = co.filter(p => p.muc === 'canh');
+      const o = (ten, l, them) => oSo({ ten, so: fmt.so(KS.cong(l, 'so')), phu: l.length ? `ở ${fmt.so(l.length)} phép kiểm` : 'Không có', ...them }), tien = KS.cong(co, 'tien'), dang = d.dang;
+      const veHong = l => l.length ? html`<section class="khoi ks-khoi"><div class="ks-tieu"><h2>${fmt.so(l.length)} phép bị hỏng, chưa biết đúng hay sai</h2></div>${l.map(p => html`<div class="ks-yen"><span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${p.loi || 'Chưa kiểm được, xem lý do trong dự án'}</small></span><span class="tt xau">Kiểm hỏng</span></div>`)}</section>` : '';
+      const daKiem = het.some(p => p.luc !== '');
+      ve(goc, html`<div class="dau"><div><h1>Kiểm tra dữ liệu</h1><p>${dang ? 'Đang kiểm lại, số sẽ tự cập nhật' : d.luc ? `Kiểm gần nhất ${fmt.gio(d.luc)}` : 'Chưa kiểm lần nào'}</p></div>
+          <button type="button" class="nut chinh" data-chay ${dang ? 'disabled' : ''}>${icon('lap')}<span>${dang ? `Đang kiểm ${dang.tong ? `${dang.xong}/${dang.tong}` : ''}` : 'Kiểm lại'}</span></button></div>
+        ${daKiem ? html`<div class="dai-so ks-dai">${o('Cần xử lý ngay', nguy, { icon: 'canh', mau: 'do' })}${o('Cần chú ý', canh, { icon: 'chuong', mau: 'vang' })}
+          ${oSo({ ten: 'Số tiền liên quan', so: fmt.tien(tien), icon: 'tien', mau: 'xanh', phu: 'Một đơn có thể nằm ở nhiều phép', giai: 'Cộng số tiền ở mọi phép đang có vấn đề. Đơn dính hai phép thì được cộng hai lần' })}</div>` : ''}
+        ${n.loc?.(d) || ''}
+        <div class="loc ks-loc"><div class="tab" role="group" aria-label="Nhóm phép kiểm"><button type="button" data-nhom="" aria-pressed="${String(!chonN)}">Tất cả ${dem(co.length)}</button>${nhom.map(k => { const s = co.filter(p => p.nhom === k).length; return html`<button type="button" data-nhom="${k}" aria-pressed="${String(k === chonN)}">${KS.NGAN[k] || KS.NHOM[k]}${s ? html` ${dem(s)}` : ''}</button>`; })}</div></div>
+        ${KS.MUC.map(([m, ten, lop]) => { const l = KS.xep(ds.filter(p => p.tt === 'co' && p.muc === m)); return l.length ? html`<section class="khoi ks-khoi"><div class="ks-tieu"><h2>${ten}</h2><span class="tt ${lop}">${fmt.so(l.length)} phép</span></div>
+          ${l.map(p => html`<div class="ks-phep" data-khoi="${KS.khoa(p)}">${KS.dauPhep(p)}<div class="ks-than" ${KS.mo.has(KS.khoa(p)) ? '' : 'hidden'}></div></div>`)}</section>` : ''; })}
+        ${daKiem && !ds.some(p => p.tt === 'co') && dat.length ? html`<section class="khoi">${trong('Không thấy chỗ nào bất thường', hong.length || nguon.length ? 'Chỉ tính các phép đã kiểm được. Xem thêm phần chưa kiểm được bên dưới.' : '')}</section>` : ''}
+        ${veHong(hong)}
+        ${chua.length ? html`<section class="khoi">${trong(`${fmt.so(chua.length)} phép chưa kiểm lần nào`, 'Bấm Kiểm lại để chạy ngay, hoặc chờ lượt tự chạy sau 3 giờ sáng.')}</section>` : ''}
+        ${nguon.length ? html`<details class="khoi ks-dat"><summary><span class="tt">${fmt.so(nguon.length)} phép chưa có nguồn số để kiểm</span>${icon('xuong')}</summary><ul>${nguon.map(p => html`<li>${p.ten} <small>${[p.ten_da, p.loi || 'Chưa nối nơi có số này'].filter(Boolean).join(', ')}</small></li>`)}</ul></details>` : ''}
+        ${dat.length ? html`<details class="khoi ks-dat"><summary><span class="tt tot">${fmt.so(dat.length)} phép đạt</span>${icon('xuong')}</summary><ul>${dat.map(p => html`<li>${p.ten}${p.ten_da ? html` <small>${p.ten_da}</small>` : ''}${p.bo ? html` <small>đang bỏ qua ${fmt.so(p.bo)} dòng</small> ${p.da ? '' : html`<button type="button" class="nut be phu" data-xem-bo="${KS.khoa(p)}">Xem</button>`}` : ''}</li>`)}</ul></details>` : ''}`);
+      het.filter(p => p.tt === 'co' && KS.mo.has(KS.khoa(p))).forEach(veThan);
+    };
+    const tai = async () => { const m = await n.lay(); if (goc.isConnected) { d = m; ve1(); } };
+    const theoDoi = async () => { while (d.dang && goc.isConnected) { await new Promise(r => setTimeout(r, 1500)); if (!goc.isConnected) return; try { await tai(); } catch { return; } } };
+    ve1(); theoDoi();
+
+    on(goc, 'click', '[data-phep]', b => {
+      const k = b.dataset.phep, h = b.nextElementSibling, mo = !KS.mo.has(k);
+      if (mo) KS.mo.set(k, { trang: 1, bo: false }); else KS.mo.delete(k);
+      b.setAttribute('aria-expanded', String(mo)); h.hidden = !mo; if (mo) veThan(tim(k));
+    });
+    on(goc, 'click', '[data-nhom]', b => di({ nhom: b.dataset.nhom }));
+    on(goc, 'change', '[name=da]', s => di({ da: s.value, nhom: '' }));
+    on(goc, 'click', '.phan-trang [data-trang]', b => { const p = cua(b); KS.mo.set(KS.khoa(p), { ...KS.mo.get(KS.khoa(p)), trang: +b.dataset.trang }); veThan(p); });
+    on(goc, 'click', '[data-xem]', b => { const p = cua(b); KS.mo.set(KS.khoa(p), { trang: 1, bo: !!b.dataset.xem }); veThan(p); });
+    on(goc, 'click', '[data-chay]', b => App.lam(b, async () => { await n.chay(); await tai(); theoDoi(); }));
+    const boLai = (b, p) => App.lam(b, async () => { await n.boLai(p, b.dataset.boLai); await tai(); }, 'Dòng này sẽ được báo lại');
+    on(goc, 'click', '[data-bo-lai]', b => boLai(b, cua(b)));
+    /* Phép đã đạt vì mọi dòng đều được bỏ qua: vẫn xem và gỡ được */
+    on(goc, 'click', '[data-xem-bo]', async b => {
+      const p = tim(b.dataset.xemBo); let r; if (!await App.lam(b, async () => { r = await n.dong(p, 1, true); })) return;
+      const m = App.modal({ tieuDe: p.ten, rong: 'rong', than: html`<div class="ks">${KS.bang(p, r, { bo: true }, d.duoc_bo)}</div>` });
+      on(m, 'click', '[data-bo-lai]', async x => { if (await boLai(x, p)) m.close(); });
+      on(m, 'click', '.phan-trang [data-trang]', x => App.lam(x, async () => ve($('.ks', m), KS.bang(p, await n.dong(p, +x.dataset.trang, true), { bo: true }, d.duoc_bo))));
+    });
+    on(goc, 'click', '[data-bo]', b => {
+      const p = cua(b);
+      App.modal({ tieuDe: 'Đúng là vậy, đừng báo nữa', rong: 'nho', nut: 'Lưu lý do', than: html`<p class="ks-bo"><b>${$('.dau-the b', b.closest('tr')).textContent}</b><br><span class="mo">${p.ten}</span></p>
+        ${o('Vì sao đúng', html`<textarea name="ly_do" rows="3" maxlength="300"></textarea>`, { goi: `Có hiệu lực ${d.han_bo || 90} ngày. Số thay đổi thì sẽ báo lại`, bat: true })}`,
+        luu: async f => { if (f.ly_do.length < 3) throw new Error('Ghi lý do vì sao dòng này là đúng'); await n.bo(p, b.dataset.bo, f.ly_do); App.toast('Đã ghi lý do, dòng này thôi báo'); await tai(); } });
+    });
+  },
+};

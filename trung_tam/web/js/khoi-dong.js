@@ -2,7 +2,7 @@
 /* Khung Trung tâm: đăng nhập, menu, điều hướng */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'suc-khoe', 'so-loi', 'nhat-ky']]];
+const NHOM_QT = [['', ['tong-quan', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
 const NHOM_ND = [['', ['chon', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/$/;
@@ -103,7 +103,7 @@ App.mo = async () => {
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'ban-do': 'Bản đồ', chon: 'Vào dự án', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'ban-do': 'Bản đồ', chon: 'Vào dự án', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
   const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.me = null; location.hash = ''; App.dangNhap(); };
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */

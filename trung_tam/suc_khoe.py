@@ -26,6 +26,7 @@ MOC = (25, 50, 100, 200, 400, 800, 1500, 3000, 6000)  # ms, ranh giới các ô 
 CHAM, RAT_CHAM = 800, 2000  # ms: 95 trong 100 lượt phải nhanh hơn mốc này
 TOI_DA = 600  # số đường dẫn khác nhau giữ trong bộ nhớ giữa hai lần ghi
 NHIP = 60
+SO_CHU, BO_KHONG = 2, 45  # số Chủ hệ thống nên có; ngày không vào thì coi là bỏ không
 # Python hết được vá lỗi bảo mật vào cuối tháng này
 PYTHON_HET = {(3, 10): '2026-10', (3, 11): '2027-10', (3, 12): '2028-10', (3, 13): '2029-10', (3, 14): '2030-10'}
 SCHEMA = """
@@ -327,6 +328,14 @@ def _sao_cua(ma, r):
     return hong, (time.time() - sao) / 3600 if sao else None
 
 
+def tk_mo():
+    return nen.rows(nen.db().execute('SELECT id,ten,vai_he_thong,vao_luc,tao FROM tai_khoan WHERE hoat_dong=1 ORDER BY ten'))
+
+
+def tk_bo(tk):
+    return [t for t in tk if (t['vao_luc'] or t['tao'] or '9') < lui_ngay(BO_KHONG)]
+
+
 def soi(x, c, toc, may):
     """Danh sách mục đã kiểm: (nhóm, mức, tên, chi tiết, nên làm, màn mở). mức: nguy, canh, tot."""
     kq = []
@@ -400,11 +409,11 @@ def soi(x, c, toc, may):
     them('bao_mat', 'canh' if n else 'tot', 'Dò mật khẩu', f'{n} lượt bị chặn từ {ip} địa chỉ trong 24 giờ' if n else 'Không có ai bị chặn trong 24 giờ', 'Xem bảng Dấu hiệu lạ. Trùng địa chỉ văn phòng thì hỏi xem ai quên mật khẩu.')
     n, ip = an.get('cam', (0, 0))
     them('bao_mat', 'canh' if n >= 50 else 'tot', 'Gọi chức năng không được phép', f'{n} lượt từ {ip} địa chỉ trong 24 giờ' if n else 'Không có trong 24 giờ', 'Xem địa chỉ gọi nhiều nhất ở bảng Dấu hiệu lạ.')
-    tk = nen.rows(x.db.execute('SELECT ten,vai_he_thong,vao_luc,tao FROM tai_khoan WHERE hoat_dong=1'))
+    tk = tk_mo()
     chu = [t['ten'] for t in tk if t['vai_he_thong'] == 'chu']
-    them('bao_mat', 'canh' if len(chu) > 2 else 'tot', 'Tài khoản Chủ hệ thống', f'{len(chu)} người có toàn quyền', 'Giữ tối đa 2 người, còn lại hạ xuống Quản lý dự án.', 'nhan-su')
-    bo = [t['ten'] for t in tk if (t['vao_luc'] or t['tao'] or '9') < lui_ngay(45)]
-    them('bao_mat', 'canh' if bo else 'tot', 'Tài khoản bỏ không', f"{len(bo)} tài khoản quá 45 ngày không vào" if bo else 'Không có', 'Khóa tài khoản của người đã nghỉ.', 'nhan-su')
+    them('bao_mat', 'canh' if len(chu) > SO_CHU else 'tot', 'Tài khoản Chủ hệ thống', f'{len(chu)} người có toàn quyền', f'Giữ tối đa {SO_CHU} người, còn lại hạ xuống Quản lý dự án.', 'nhan-su')
+    bo = tk_bo(tk)
+    them('bao_mat', 'canh' if bo else 'tot', 'Tài khoản bỏ không', f"{len(bo)} tài khoản quá {BO_KHONG} ngày không vào" if bo else 'Không có', 'Khóa tài khoản của người đã nghỉ.', 'nhan-su')
     from . import may_chu
     if may_chu.PROXY:
         luc_h, h = doc_kiem(c, 'https')
