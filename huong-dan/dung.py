@@ -24,6 +24,11 @@ CAM = ((r'\b\d{1,3}(?:\.\d{1,3}){3}\b', 'địa chỉ máy chủ'), (r'(?i)haiph
        (r'(?i)mật khẩu\s*(là|:)|\btoken\b|\bapi key\b', 'mật khẩu, khóa'), (r'(?i)hồi quy', 'tên cũ, nay là Chăm lại khách hàng'), (r'\b0(?!9000001)\d{9}\b', 'số điện thoại (bài mẫu chỉ dùng 0900000 1xx)'))
 
 
+# Hình của từng nhóm trong mục lục, khai bằng "hinh" ở muc-luc.json
+HINH = {'co': 'M5 21V4M5 5h12l-2.5 4L17 13H5', 'gio': 'M3 4h2.5l2.2 10.5h9.8L20 7H6.5M9 19.5h.01M16 19.5h.01', 'xe': 'M2.5 6h11v10h-11zM13.5 10h4l3.5 3.5V16h-7.5M7 18.5h.01M17 18.5h.01',
+        'tim': 'M12 20S4 15 4 9.3A4.2 4.2 0 0 1 12 7.400a4.200 4.200 0 0 1 8 1.900C20 15 12 20 12 20z', 'cot': 'M5 20v-7M12 20V5M19 20v-11', 'hop': 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'}
+
+
 class Sai(Exception):
     pass
 
@@ -56,7 +61,15 @@ def nap():
             if ma in bai:
                 loi.append(f'{ma}: trùng tên bài')
             bai[ma] = b
+    # Số chương, số bài tính trên mục lục đầy đủ: bản công khai và bản nội bộ luôn cùng một số
+    ch['chuong'] = [c for n in ch['nhom'] for c in n['chuong']]
+    for i, c in enumerate(ch['chuong'], 1):
+        c['so'] = i
+        for j, x in enumerate(c['bai'], 1):
+            if x in bai:
+                bai[x]['so'] = f'{i}.{j}'
     co = [x for c in ch['chuong'] for x in c['bai']]
+    loi += [f'mục lục: bài {x} nằm ở hai chỗ' for x in sorted({x for x in co if co.count(x) > 1})] + [f'mục lục: nhóm {n["ten"]} khai hình lạ' for n in ch['nhom'] if n['hinh'] not in HINH]
     loi += [f'mục lục: không có bài {x}' for x in co if x not in bai] + [f'{x}: chưa có trong mục lục' for x in bai if x not in co] + [f'{b["ma"]}: đọc tiếp trỏ tới bài không có: {x}' for b in bai.values() for x in b['tiep'] if x not in bai]
     if loi:
         raise Sai('\n'.join(loi))
@@ -97,20 +110,36 @@ def trang(ch, ten, tom, than, duong, lop=''):
 <footer class="chan">{e(ch['chan'])}</footer><script src="{ch['_js']}" defer></script></body></html>'''
 
 
-def muc_ben(ch, bai, co, nay=''):
-    nhom = ''.join(f'<li><b>{html.escape(c["ten"])}</b><ul>' + ''.join(f'<li><a href="{x}.html"{" aria-current=page" if x == nay else ""}>{html.escape(bai[x]["ten"])}</a></li>' for x in c['bai'] if x in co) + '</ul></li>'
-                   for c in ch['chuong'] if any(x in co for x in c['bai']))
-    return f'<nav class="ben" aria-label="Mục lục"><details open><summary>Mục lục</summary><ul>{nhom}</ul></details></nav>'
+def cac_nhom(ch, co):
+    """[(thứ tự, nhóm, [chương có bài])]: nhóm, chương chưa có bài nào ở bản này thì không hiện."""
+    kq = [(i, n, [c for c in n['chuong'] if any(x in co for x in c['bai'])]) for i, n in enumerate(ch['nhom'])]
+    return [x for x in kq if x[2]]
+
+
+def ten_nhom(i, n, the):
+    return f'<{the} class="ten-nhom m{i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{HINH[n["hinh"]]}"/></svg>{html.escape(n["ten"])}</{the}>'
+
+
+def muc_ben(ch, bai, co, nay='', muc=()):
+    """Cây mục lục: nhóm, chương bấm để mở, bài. Chương của bài đang đọc mở sẵn, dưới bài đó có các phần trong bài."""
+    e = html.escape
+
+    def nhanh(x):
+        trong = '<ul class="phan">' + ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in muc) + '</ul>' if x == nay and len(muc) > 1 else ''
+        return f'<li><a href="{x}.html"{" aria-current=page" if x == nay else ""}><i>{bai[x]["so"]}</i><span>{e(bai[x]["ten"])}</span></a>{trong}</li>'
+    cay = ''.join(ten_nhom(i, n, 'h2') + ''.join(f'<details class="nhanh" data-chuong="{c["so"]}"{" open" if nay in c["bai"] else ""}><summary><i>{c["so"]}</i><span>{e(c["ten"])}</span></summary><ul>{"".join(nhanh(x) for x in c["bai"] if x in co)}</ul></details>' for c in ds)
+                  for i, n, ds in cac_nhom(ch, co))
+    return f'<nav class="ben" aria-label="Mục lục"><details class="ca-cay" open><summary>Mục lục</summary>{cay}</details></nav>'
 
 
 def trang_bai(ch, bai, co, b, than):
     e, thu = html.escape, [x for c in ch['chuong'] for x in c['bai'] if x in co]
-    i, chuong = thu.index(b['ma']), next(c['ten'] for c in ch['chuong'] if b['ma'] in c['bai'])
+    i, (nhom, chuong) = thu.index(b['ma']), next((n, c) for n in ch['nhom'] for c in n['chuong'] if b['ma'] in c['bai'])
     muc = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', than)
     tiep = [x for x in b['tiep'] if x in co] or thu[i + 1:i + 2]
     o_man = f'<div><dt>Làm ở màn</dt><dd>{", ".join(e(t) for _, t in b["man"])}</dd></div>' if b['man'] else ''
-    return trang(ch, f'{b["ten"]} · {ch["ten"]}', b['tom'], f'''<div class="khung">{muc_ben(ch, bai, co, b['ma'])}<main id="noi-dung"><p class="duong"><a href="index.html">Trang đầu</a> / {e(chuong)}</p>
-<h1>{e(b['ten'])}</h1><p class="hoi">{e(b['hoi'])}</p><p class="tom">{e(b['tom'])}</p>{'<p class="nhap">Bài đang soạn, chưa công khai.</p>' if b['tt'] == 'nhap' else ''}
+    return trang(ch, f'{b["ten"]} · {ch["ten"]}', b['tom'], f'''<div class="khung">{muc_ben(ch, bai, co, b['ma'], muc)}<main id="noi-dung"><p class="duong"><a href="index.html">Trang đầu</a> / {e(nhom['ten'])} / {chuong['so']}. {e(chuong['ten'])}</p>
+<h1><span class="so-bai">{b['so']}</span> {e(b['ten'])}</h1><p class="hoi">{e(b['hoi'])}</p><p class="tom">{e(b['tom'])}</p>{'<p class="nhap">Bài đang soạn, chưa công khai.</p>' if b['tt'] == 'nhap' else ''}
 <dl class="cho-ai"><div><dt>Dành cho</dt><dd>{", ".join(AI[x] for x in b['ai'])}</dd></div>{o_man}</dl>
 {'<nav class="trong" aria-label="Trong bài"><ul>' + ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in muc) + '</ul></nav>' if len(muc) > 2 else ''}
 <article>{than}</article>{'<section class="tiep"><h2>Đọc tiếp</h2>' + ''.join(f'<a href="{x}.html"><b>{e(bai[x]["ten"])}</b><span>{e(bai[x]["hoi"])}</span></a>' for x in tiep) + '</section>' if tiep else ''}</main></div>''', b['ma'] + '.html', 'bai')
@@ -118,8 +147,8 @@ def trang_bai(ch, bai, co, b, than):
 
 def trang_dau(ch, bai, co):
     e = html.escape
-    khoi = ''.join(f'<section class="chuong m{i % 6}"><div><h2>{e(c["ten"])}</h2><p>{e(c["tom"])}</p></div><ul>' + ''.join(f'<li><a href="{x}.html"><b>{e(bai[x]["hoi"])}</b><span>{e(bai[x]["ten"])}</span></a></li>' for x in c['bai'] if x in co) + '</ul></section>'
-                   for i, c in enumerate(ch['chuong']) if any(x in co for x in c['bai']))
+    khoi = ''.join(f'<section class="nhom m{i}">{ten_nhom(i, n, "h2")}' + ''.join(f'<div class="chuong"><div><h3><i>{c["so"]}</i>{e(c["ten"])}</h3><p>{e(c["tom"])}</p></div><ul>' + ''.join(f'<li><a href="{x}.html"><b>{e(bai[x]["hoi"])}</b><span>{bai[x]["so"]} {e(bai[x]["ten"])}</span></a></li>' for x in c['bai'] if x in co) + '</ul></div>' for c in ds) + '</section>'
+                   for i, n, ds in cac_nhom(ch, co))
     vai = ''.join(f'<li><b>{e(AI[k])}</b>' + ' '.join(f'<a href="{x}.html">{e(bai[x]["ten"])}</a>' for x in ds if x in co) + '</li>' for k, ds in ch['bat_dau'].items())
     return trang(ch, ch['ten'], ch['tom'], f'<main id="noi-dung" class="nha"><section class="mo"><h1>{e(ch["cau_dau"])}</h1><p>{e(ch["tom"])}</p></section>{khoi}<section class="vai"><h2>Người mới bắt đầu từ đâu</h2><ul>{vai}</ul></section></main>', '', 'dau-trang')
 
@@ -136,7 +165,7 @@ def mot_ban(ten, ch, bai, co, than, loi):
     for a, b in (('logo.png', 'logo.png'), ('icon-192.png', 'bieu-tuong.png')):
         shutil.copyfile(os.path.join(GOC, 'loi', 'web', 'img', a), os.path.join(ra, b))
     tep = {'index.html': trang_dau(ch, bai, co), **{x + '.html': trang_bai(ch, bai, co, bai[x], than[x]) for x in co}}
-    tep['tim.json'] = json.dumps([[x, bai[x]['ten'], bai[x]['hoi'], re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(than[x])))[:6000]] for x in co], ensure_ascii=False)
+    tep['tim.json'] = json.dumps([[x, f"{bai[x]['so']} {bai[x]['ten']}", bai[x]['hoi'], re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', html.unescape(than[x])))[:6000]] for x in co], ensure_ascii=False)
     if ch['dia_chi']:
         g = ch['dia_chi'].rstrip('/')
         tep['sitemap.xml'] = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{g}/{x}</loc></url>' for x in ('', *(c + '.html' for c in co))) + '</urlset>'

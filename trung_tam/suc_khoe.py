@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, nen, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, nen, ra_ma, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -233,6 +233,36 @@ def kiem_https(ten):
 luu_kiem, doc_kiem = giam_sat.luu, giam_sat.doc
 
 
+_dang_ma = threading.Lock()
+
+
+def do_ma():
+    """Chất lượng mã. Mã không đổi thì giữ kết quả cũ trong suc-khoe.db; đổi mới đọc lại, ở tiến trình con. Chỉ mục thì soi trên dữ liệu, vài chục ms."""
+    if not _dang_ma.acquire(blocking=False):
+        return
+    c = None
+    try:
+        goc = [nen.LOI, os.path.dirname(os.path.abspath(__file__)), nen.DU_AN]
+        c, dau = mo(), ra_ma.dau(goc)
+        kq = doc_kiem(c, 'ma')[1]
+        if kq.get('dau') != dau:
+            kq = ra_ma.chay_rieng(goc)
+            if not kq or not kq['tep']:
+                return
+        kq['phep']['chi_muc'] = ra_ma.chi_muc(nen.DU_LIEU, _mo_doc, kq['tim'])
+        luu_kiem(c, 'ma', kq | {'dau': dau})
+    except (OSError, sqlite3.Error):
+        logging.info('Chưa đọc được mã để đo chất lượng', exc_info=True)
+    finally:
+        c and c.close()
+        _dang_ma.release()
+
+
+def _do_ma_nen():
+    """Đọc mã mất ít phút: vòng đo đứng chờ thì giám sát tưởng web đã dừng, còn người bấm Kiểm lại thì phải chờ."""
+    threading.Thread(target=do_ma, daemon=True, name='doc-ma').start()
+
+
 def _vong():
     global _truoc
     c, lan, _truoc = None, 0, _cpu()
@@ -257,6 +287,8 @@ def _vong():
                 giam_sat.don(c)
                 for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
+            if lan % 60 == 1:
+                _do_ma_nen()
             lan += 1
             time.sleep(NHIP)
         except Exception:  # noqa: BLE001 - phần đo hỏng thì nghỉ rồi thử lại, không kéo theo phần mềm
@@ -383,11 +415,20 @@ def soi(x, c, toc, may):
             them('bao_mat', 'canh', 'Chứng chỉ https', 'Chưa đọc được: ' + h.get('loi', ''), 'Mở trang bằng máy khác xem có báo lỗi không.')
     elif may_chu.HOST not in ('127.0.0.1', 'localhost'):
         them('bao_mat', 'canh', 'Đường truyền', 'Mở trong mạng nội bộ, không mã hóa', 'Chỉ dùng trong wifi công ty, không mở cổng ra internet.')
+    # Chất lượng mã: phép chỉ nói về cấu trúc (nhóm trống) nằm ở khối riêng, không tính vào đây
+    for m in _ma(c, toc)['ds']:
+        if m['nhom']:
+            them(m['nhom'], m['muc'], m['ten'], m['ct'], m['lam'] + ' Xem khối Chất lượng mã.')
     thu = _thu()
     if thu:
         tuoi = (dt.date.today() - dt.date.fromisoformat(thu['ngay'])).days
         them('bao_mat', 'nguy' if thu['hong'] else 'canh' if tuoi > 30 else 'tot', 'Thử tấn công giả lập', f"{thu['dat']} cách thử bị chặn, {thu['hong']} cách lọt, ngày {thu['ngay'][8:]}/{thu['ngay'][5:7]}", 'Vá các cách còn lọt rồi thử lại.' if thu['hong'] else 'Chạy lại bộ thử tấn công, nên làm mỗi tháng.')
     return kq
+
+
+def _ma(c, toc):
+    luc, kq = doc_kiem(c, 'ma')
+    return dict(luc=luc, tep=kq.get('tep', 0), dong=kq.get('dong', 0), ds=ra_ma.bang(kq, any(r['lan'] >= 20 and r['p95'] > CHAM for r in toc['theo_ma'].values())))
 
 
 def _thu():
@@ -474,7 +515,8 @@ def xem(x):
         tu = lui_ngay(n)
         toc = _toc(c, tu[:13])
         may = [{**dict(r), 'them': json.loads(r['them'])} for r in c.execute('SELECT * FROM may WHERE luc>=? ORDER BY luc DESC LIMIT 60', (lui_ngay(1)[:16],))][::-1]  # một giờ gần nhất
-        kt = soi(x, c, toc if n == 1 else _toc(c, lui_ngay(1)[:13]), may)
+        toc1 = toc if n == 1 else _toc(c, lui_ngay(1)[:13])
+        kt = soi(x, c, toc1, may)
         # Điểm trên hình: theo giờ nếu xem một ngày, theo ngày nếu dài hơn
         dai = 13 if n == 1 else 10
         nhom = {r['k']: r for r in c.execute(f'SELECT substr(luc,1,{dai}) k,ROUND(AVG(cpu),1) cpu,ROUND(AVG(ram),1) ram,ROUND(AVG(dia),1) dia FROM may WHERE luc>=? GROUP BY 1', (tu[:16],))}
@@ -504,7 +546,7 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
+                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
         return kq if kq['chu'] else _rut_gon(kq)
     finally:
         c.close()
@@ -534,6 +576,7 @@ def kiem_ngay(x):
                 luu_kiem(c, 'dung_luong', b.result())
             giam_sat.soi_ma()
             _https(c, x)
+            _do_ma_nen()
         finally:
             c.close()
     finally:
