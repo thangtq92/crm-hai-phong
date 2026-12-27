@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.48 (đang chạy)** | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
+| **3.49 (đang chạy)** | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
+| 3.48 | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
 | 3.47 | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
 | 3.46 | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
 | 3.45 | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
@@ -76,6 +77,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.49, 27/12/2026 08:23
+
+**Cập nhật**
+- Cài đặt hệ thống, mục Sao lưu: nối Google Drive ngay trên màn, tạo khóa mở bản sao, đổi giờ sao lưu, số ngày giữ trên Drive và trên máy chủ, bấm Sao lưu ngay, xem bản đã gửi.
+- Mỗi đêm CRM nén, khóa rồi gửi bản sao mọi dự án, Trung tâm, Nhân sự và ảnh lên Drive. Có nút Kết nối lại khi Google ngắt.
+- Bản sao cũ trên máy chủ được nén lại. Chỉ xóa bản quá hạn khi Drive đã nhận và đối chiếu đúng.
+- Xóa toàn bộ dữ liệu mẫu của từng dự án để chạy thật: đếm trước, gõ XÓA mới làm, tự sao lưu trước, giữ nguyên khách thật.
+
+**Đã sửa lỗi**
+- Mục Sao lưu trước đây chỉ xem được, muốn gửi bản sao ra ngoài phải làm bằng lệnh trên máy chủ.
+
+**Lỗi phát hiện, chưa sửa**
+- Chưa có nút khôi phục trên màn: lấy lại dữ liệu vẫn phải làm trên máy chủ theo hướng dẫn.
+
+**Nguy cơ còn lại**
+- Chưa nối Google Drive thì bản sao vẫn nằm chung máy với dữ liệu. Chủ hệ thống phải tự nối và tạo khóa.
+- Mất tệp khóa hoặc quên mật khẩu của khóa thì không ai mở được bản sao trên Drive.
+- Các gói mã cũ trong thư mục quản trị máy chủ (khoảng 670 MB) chưa dọn, chờ Drive nối xong.
+- Bản quay lại: `/root/truoc-g77130c0b.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.48, 27/12/2026 08:01
 
