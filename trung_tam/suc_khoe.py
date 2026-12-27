@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, nen, ra_ma, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -390,7 +390,10 @@ def soi(x, c, toc, may):
     ngoai = os.path.join(nen.DU_LIEU, 'trung-tam', 'sao-luu-ngoai.txt')  # nơi chép bản sao ra ngoài ghi dấu sau mỗi lần xong
     g = (time.time() - os.path.getmtime(ngoai)) / 86400 if os.path.exists(ngoai) else None
     them('du_lieu', 'nguy' if g is None else 'canh' if g > 7 else 'tot', 'Bản sao để ngoài máy chủ', 'Chưa ghi nhận lần nào. Mất máy chủ là mất cả dữ liệu lẫn bản sao' if g is None else f'Lần gần nhất {g:.0f} ngày trước',
-         'Chạy lệnh chép bản mã hóa về máy công ty mỗi tuần, hoặc mở gửi Google Drive.')
+         'Mở Cài đặt hệ thống, mục Sao lưu, nối Google Drive.', 'cai-dat-ht?muc=sl')
+    loi_gui = kho_sao.doc(kho_sao.SO).get('loi')
+    if loi_gui:
+        them('du_lieu', 'canh', 'Lần sao lưu gần nhất', loi_gui, 'Mở Cài đặt hệ thống, mục Sao lưu, xử lý rồi bấm Sao lưu ngay.', 'cai-dat-ht?muc=sl')
     rong = _mo_rong()
     them('du_lieu', 'nguy' if rong else 'tot', 'Quyền đọc tệp dữ liệu', f'{len(rong)} tệp để tài khoản khác trên máy đọc được' if rong else 'Chỉ CRM đọc được', 'Nhờ kỹ thuật đóng quyền thư mục dữ liệu.')
 

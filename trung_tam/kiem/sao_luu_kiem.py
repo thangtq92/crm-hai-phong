@@ -1,0 +1,244 @@
+"""Kiểm sao lưu lên Google Drive (Google giả ở máy này), nén, dọn, khóa mở và xóa dữ liệu mẫu. Dữ liệu bịa. Chạy: python -X utf8 -B trung_tam/kiem/sao_luu_kiem.py"""
+import base64
+import datetime as dt
+import glob
+import gzip
+import hashlib
+import http.server
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import threading
+import time
+import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+KHO, HONG, DEM = {}, {'md5': 0, '500': 0, 'thu_quyen': 0, 'pham_vi': 0}, [0]
+
+
+class Google(http.server.BaseHTTPRequestHandler):
+    def tra(self, d, ma=200, **h):
+        b = json.dumps(d).encode()
+        self.send_response(ma)
+        for k, v in h.items():
+            self.send_header(k, v)
+        self.send_header('Content-Length', str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def xu_ly(self):
+        nd, u = self.rfile.read(int(self.headers.get('Content-Length') or 0)), urllib.parse.urlparse(self.path)
+        if u.path == '/token':
+            q = dict(urllib.parse.parse_qsl(nd.decode()))
+            if HONG['thu_quyen'] or q['grant_type'] == 'authorization_code' and (q['code'] != 'ma-tot' or len(q['code_verifier']) < 43):
+                return self.tra({'error': 'invalid_grant'}, 400)
+            return self.tra({'access_token': 'x', 'refresh_token': 'giu-lau', 'scope': '' if HONG['pham_vi'] else 'https://www.googleapis.com/auth/drive.file'})
+        if not u.path.startswith('/len/') and self.headers['Authorization'] != 'Bearer x':
+            return self.tra({}, 401)
+        if HONG['500']:
+            HONG['500'] -= 1
+            return self.tra({}, 503)
+        if u.path == '/drive/v3/about':
+            return self.tra({'user': {'emailAddress': 'giu-ban-sao@example.com'}})
+        if u.path == '/upload/drive/v3/files':
+            DEM[0] += 1
+            KHO[f'f{DEM[0]}'] = dict(json.loads(nd), trashed=False)
+            return self.tra({}, Location=f'http://127.0.0.1:{CONG}/len/f{DEM[0]}')
+        if u.path.startswith('/len/'):
+            KHO[u.path[5:]]['nd'] = nd
+            return self.tra({'id': u.path[5:], 'size': str(len(nd)), 'md5Checksum': 'sai' if HONG['md5'] else hashlib.md5(nd).hexdigest()})
+        i = u.path.rsplit('/', 1)[1]
+        if self.command == 'POST':
+            KHO['thumuc'] = dict(json.loads(nd), trashed=False)
+            return self.tra({'id': 'thumuc'})
+        if self.command == 'PATCH':
+            KHO[i].update(json.loads(nd))
+            return self.tra({})
+        if i == 'files':
+            return self.tra({'files': [{'id': k, 'name': v['name'], 'size': str(len(v['nd']))} for k, v in KHO.items() if 'nd' in v and not v['trashed']]})
+        self.tra({'id': i, 'trashed': KHO[i]['trashed']} if i in KHO else {}, 200 if i in KHO else 404)
+
+    do_GET = do_POST = do_PUT = do_PATCH = xu_ly
+
+    def log_message(self, *a):
+        pass
+
+
+g = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Google)
+CONG = g.server_port
+threading.Thread(target=g.serve_forever, daemon=True).start()
+os.environ |= {'HP_GOOGLE_API': f'http://127.0.0.1:{CONG}', 'HP_GOOGLE_TOKEN': f'http://127.0.0.1:{CONG}/token'}
+SSL = shutil.which('openssl') or next(iter(glob.glob(r'C:\Program Files\Git\usr\bin\openssl.exe')), '')
+os.environ['HP_OPENSSL'] = SSL
+from ns_chung import GOC, May  # noqa: E402
+
+T = '/tt/api/sao-luu'
+MK = 'thu-khoa-' + os.urandom(6).hex()
+
+
+def tep_db(f, dong=3000, cu=0):
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    c = sqlite3.connect(f)
+    c.execute('CREATE TABLE k(ten)')
+    c.executemany('INSERT INTO k VALUES(?)', [(f'Khách bịa {i}',) for i in range(dong)])
+    c.commit()
+    c.close()
+    os.utime(f, (time.time() - cu * 86400,) * 2)
+
+
+def ten_tren_drive():
+    return sorted(v['name'] for v in KHO.values() if 'nd' in v and not v['trashed'])
+
+
+with May(8730) as m:
+    kt, chu = m.kt, m.nguoi('chu')
+    sao = os.path.join(m.tam, 'mot', 'sao-luu')
+    ngay = lambda n: (dt.date.today() - dt.timedelta(n)).isoformat()
+    tep_db(os.path.join(m.tam, 'mot', 'crm.db'))
+    for n in range(20):
+        tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n)
+    os.link(os.path.join(sao, f'crm-{ngay(0)}.db'), os.path.join(sao, 'tuan-2026-52.db'))
+    tep_db(os.path.join(sao, 'truoc-nang-cap-2026-12-01-010101.db'), cu=26)
+    os.makedirs(os.path.join(m.tam, 'mot', 'anh', 'ab'))
+    with open(os.path.join(m.tam, 'mot', 'anh', 'ab', '1.jpg'), 'wb') as f:
+        f.write(os.urandom(4000))
+
+    def chay():
+        ma, d = chu.post(T + '/ngay')
+        assert ma == 200, d
+        for _ in range(300):
+            d = chu.get(T)[1]
+            if not d['dang']:
+                return d
+            time.sleep(.2)
+        raise RuntimeError(f'Sao lưu chạy quá lâu: {d}')
+
+    def ds():
+        return sorted(os.listdir(sao))
+
+    # ---------- Quyền ----------
+    kt('chỉ Chủ hệ thống', [m.nguoi(t).get(T)[0] for t in ('hr', 'gd', 'a')] == [403] * 3 and m.nguoi('hr').post(T + '/ngay')[0] == 403 and m.nguoi('gd').post('/tt/api/mau/xoa', {'ma': 'mot', 'go': 'XÓA'})[0] == 403)
+
+    # ---------- Chưa nối Drive: nén, không mất bản nào ngoài luật cũ ----------
+    d = chay()
+    con = ds()
+    kt('bản mới nhất để nguyên, bản cũ nén', f'crm-{ngay(0)}.db' in con and 'tuan-2026-52.db' in con and f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(3)}.db' not in con, con)
+    kt('chưa nối thì giữ 14 bản ngày và mọi bản trước nâng cấp', sum(t.startswith('crm-') for t in con) == 14 and 'truoc-nang-cap-2026-12-01-010101.db.gz' in con, con)
+    with gzip.open(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) as f:
+        dau = f.read(16)
+    kt('bản nén mở ra đúng, giữ giờ cũ', dau.startswith(b'SQLite format 3') and abs(time.time() - os.path.getmtime(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) - 3 * 86400) < 300)
+    kt('chưa nối thì không gọi Google', not KHO and not d['loi'] and not d['luc'], d)
+
+    # ---------- Khai ứng dụng, nối ----------
+    ve = f'http://127.0.0.1:{m.cong}/admin'
+    ud = lambda **k: json.dumps({'web': {'client_id': 'thu.apps.googleusercontent.com', 'client_secret': 'gia', 'redirect_uris': [ve]} | k})
+    kt('tệp sai bị từ chối', [chu.post(T + '/ung-dung', {'json': j})[0] for j in ('', '{}', '[]', '{"installed":{}}', ud(client_id='x'), ud(redirect_uris=['https://khac.vn/admin']), None, 5)] == [400] * 8)
+    kt('chưa khai thì chưa nối', chu.post(T + '/noi')[0] == 400)
+    ma, d = chu.post(T + '/ung-dung', {'json': ud()})
+    kt('khai được, không trả khóa ra', ma == 200 and d['ung_dung'] and not d['email'] and 'gia' not in json.dumps(d).split('"'), d)
+    u = urllib.parse.urlparse(chu.post(T + '/noi')[1]['url'])
+    q = dict(urllib.parse.parse_qsl(u.query))
+    kt('địa chỉ xin quyền: đúng Google, chỉ quyền tệp do CRM tạo, có PKCE', u.netloc == 'accounts.google.com' and q['scope'].endswith('/drive.file') and q['redirect_uri'] == ve and q['code_challenge_method'] == 'S256' and q['access_type'] == 'offline', q)
+    kt('state sai bị từ chối và lượt đó bỏ', chu.post(T + '/xong', {'code': 'ma-tot', 'state': 'sai'})[0] == 400 and chu.post(T + '/xong', {'code': 'ma-tot', 'state': q['state']})[0] == 400)
+
+    def noi(code='ma-tot'):
+        s = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(chu.post(T + '/noi')[1]['url']).query))['state']
+        return s, *chu.post(T + '/xong', {'code': code, 'state': s})
+    kt('mã Google sai báo lỗi dễ hiểu', noi('ma-sai')[1] == 400)
+    HONG['pham_vi'] = 1
+    kt('thiếu quyền Drive thì không nhận', noi()[1] == 400 and not chu.get(T)[1]['email'])
+    HONG['pham_vi'] = 0
+    s, ma, d = noi()
+    kt('nối được, hiện email', ma == 200 and d['email'] == 'giu-ban-sao@example.com', d)
+    kt('state chỉ dùng một lần', chu.post(T + '/xong', {'code': 'ma-tot', 'state': s})[0] == 400)
+    chay()
+    kt('chưa có khóa mở thì không gửi', not KHO)
+
+    # ---------- Khóa ----------
+    kt('mật khẩu ngắn bị từ chối', [chu.post(T + '/khoa', {'mat_khau': v})[0] for v in ('ngan', None, 'x' * 101, 'co\nxuong-dong-dai')] == [400] * 4)
+    ma, d = chu.post(T + '/khoa', {'mat_khau': MK})
+    kt('tạo được khóa', ma == 200 and d['khoa'] and d['ten'].endswith('.pfx'), d)
+    pfx = base64.b64decode(d['tep'])
+    kt('không tạo đè khi chưa xác nhận', chu.post(T + '/khoa', {'mat_khau': MK})[0] == 409)
+    moi_tep = [os.path.join(a, t) for a, _, f in os.walk(m.tam) for t in f]
+    kt('máy chủ không giữ khóa mở, mật khẩu', not [t for t in moi_tep if t.endswith('.pfx')] and not any(b'PRIVATE KEY' in x or MK.encode() in x for x in (open(t, 'rb').read() for t in moi_tep)))
+
+    # ---------- Gửi ----------
+    truoc = ds()
+    HONG['md5'] = 1
+    d = chay()
+    kt('bản trên Drive không khớp: báo lỗi, không dọn gì', 'không khớp' in d['loi'] and ds() == truoc and not d['luc'], d)
+    HONG['md5'] = 0
+    HONG['500'] = 1
+    KHO.clear()
+    so = os.path.join(m.tam, 'trung-tam', 'kho-sao.json')
+    os.remove(so)
+    d = chay()
+    ten = ten_tren_drive()
+    kt('gửi đủ gói dữ liệu, bản cũ, ảnh; tự thử lại khi Google bận', not d['loi'] and d['luc'] and [t.split('-')[0] for t in ten] == ['anh', 'ban', 'crm'], (d, ten))
+    con = ds()
+    kt('gửi xong mới dọn, giữ 7 ngày', f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(9)}.db.gz' not in con and f'crm-{ngay(0)}.db' in con and not any(t.startswith('truoc-nang-cap') for t in con), con)
+    goi = {v['name'].split('-')[0]: v['nd'] for v in KHO.values() if 'nd' in v and not v['trashed']}
+    kt('nội dung đã khóa', all('Khách bịa'.encode() not in v and v[:2] != b'\x1f\x8b' for v in goi.values()))
+    with tempfile.TemporaryDirectory() as t:
+        for k, v in goi.items():
+            with open(f'{t}/{k}.cms', 'wb') as f:
+                f.write(v)
+        with open(t + '/k.pfx', 'wb') as f:
+            f.write(pfx)
+        if os.name == 'nt':  # đúng cách người dùng sẽ mở: giai-ma.ps1, không cần cài gì
+            for k in goi:
+                r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', f"& '{GOC}\\ban-cat\\sao-luu\\giai-ma.ps1' -Tep '{t}/{k}.cms' -Khoa '{t}/k.pfx' -MatKhau (ConvertTo-SecureString $env:MK_THU -AsPlainText -Force)"],
+                                   env={**os.environ, 'MK_THU': MK}, capture_output=True, text=True, errors='replace')
+                kt(f'mở được gói {k} bằng khóa đã tải', os.path.exists(f'{t}/{k}'), r.stderr[-600:])
+        else:
+            subprocess.run([SSL, 'pkcs12', '-in', t + '/k.pfx', '-out', t + '/k.pem', '-nodes', '-passin', 'pass:' + MK], check=True)
+            for k in goi:
+                subprocess.run([SSL, 'cms', '-decrypt', '-binary', '-inform', 'DER', '-in', f'{t}/{k}.cms', '-inkey', t + '/k.pem', '-out', f'{t}/{k}'], check=True)
+        with tarfile.open(t + '/crm') as f:
+            trong = f.getnames()
+            f.extractall(t + '/mo', filter='data')
+        c = sqlite3.connect(t + '/mo/mot.db')
+        n = c.execute('SELECT COUNT(*) FROM k').fetchone()[0]
+        c.close()
+        kt('gói có đủ dữ liệu, không có khóa kết nối', n == 3000 and {'./mot.db', './trung-tam.db', './trung-tam.nhan-su.db'} <= set(trong) and not any('bi-mat' in i or i.endswith(('.pem', '.json')) for i in trong), trong)
+        with tarfile.open(t + '/ban') as f:
+            kt('bản cũ đã xóa ở máy chủ đều nằm trong gói bản cũ', {f'crm-{ngay(9)}.db.gz', 'truoc-nang-cap-2026-12-01-010101.db.gz'} <= set(f.getnames()), f.getnames())
+
+    with open(os.path.join(m.tam, 'mot', 'anh', 'ab', '2.jpg'), 'wb') as f:
+        f.write(os.urandom(3000))
+    d = chay()
+    ten = ten_tren_drive()
+    kt('lần sau chỉ gửi ảnh mới, không gửi lại bản cũ, một ngày giữ một gói', not d['loi'] and [t.split('-')[0] for t in ten] == ['anh', 'anh', 'ban', 'crm'], ten)
+    HONG['thu_quyen'] = 1
+    truoc = ds()
+    d = chay()
+    kt('Google thu quyền: nói rõ phải làm gì', 'Kết nối lại' in d['loi'] and ds() == truoc, d)
+    HONG['thu_quyen'] = 0
+    KHO['thumuc']['trashed'] = True
+    kt('thư mục trong thùng rác thì báo', 'thùng rác' in chay()['loi'])
+    KHO.clear()
+    d = chay()
+    kt('thư mục bị xóa hẳn: lập lại, gửi lại cả ảnh', not d['loi'] and [t.split('-')[0] for t in ten_tren_drive()] in (['anh', 'crm'], ['anh', 'ban', 'crm']), (d, ten_tren_drive()))
+    kt('không sót tệp tạm', not glob.glob(os.path.join(m.tam, 'trung-tam', 'tam-sao-*')) and not glob.glob(sao + '/*.tam'))
+    ma, d = chu.post(T + '/ngat')
+    kt('ngắt được', ma == 200 and not d['email'] and d['ung_dung'] and 'giu-lau' not in open(os.path.join(m.tam, 'trung-tam', 'bi-mat-drive.json'), encoding='utf-8').read())
+    kt('cài đặt: mức hợp lệ mới nhận', chu.post('/tt/api/cai-dat-ht', {'khoa': 'sl_may', 'gia_tri': 14})[0] == 200 and chu.post('/tt/api/cai-dat-ht', {'khoa': 'sl_may', 'gia_tri': 0})[0] == 400)
+    c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'))
+    nk = ' '.join(str(r) for r in c.execute('SELECT viec,chi_tiet FROM nhat_ky'))
+    c.close()
+    kt('nhật ký ghi việc, không ghi mật khẩu', 'Nối Google Drive' in nk and 'Tạo khóa mở' in nk and MK not in nk)
+    kt('không có dự án: danh sách mẫu trống, xóa bị từ chối', chu.get('/tt/api/mau')[1]['ds'] == [] and chu.post('/tt/api/mau/xoa', {'ma': 'mot', 'go': 'XÓA'})[0] == 400)
+
+    # ---------- Luật dọn trên Drive ----------
+    sys.path.insert(0, GOC)
+    from trung_tam import kho_sao as K
+    d0 = dt.date(2027, 1, 1)
+    tep = [{'name': f'crm-{d0 + dt.timedelta(i)}_014500.tgz.cms', 'id': str(i)} for i in range(500)] + [{'name': 'anh-2027-01-01_014500.tar.cms', 'id': 'anh'}, {'name': 'ban-cu-mot-2027-01-01_014500.tar.cms', 'id': 'cu'}, {'name': 'viec-khac.txt', 'id': 'la'}]
+    bo = set(K.can_bo(tep, 30))
+    kt('Drive giữ 30 ngày và 12 tháng, không đụng ảnh, bản cũ, tệp lạ', len(tep) - len(bo) == 30 + 12 - 1 + 3 and not bo & {'anh', 'cu', 'la', '499'}, len(tep) - len(bo))

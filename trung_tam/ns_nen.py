@@ -145,7 +145,7 @@ def sao_luu(giu=30):
     finally:
         b.close()
     os.replace(tep + '.tam', tep)
-    for cu in sorted(glob.glob(os.path.join(d, 'nhan-su-????-??-??.db')))[:-giu]:
+    for cu in sorted(glob.glob(os.path.join(d, 'nhan-su-????-??-??.db*')))[:-giu]:
         os.remove(cu)
 
 

@@ -1,45 +1,27 @@
-# Sao lưu mã hóa lên Google Drive công ty
+# Sao lưu mã hóa lên Google Drive
 
-> **Tạm hoãn (25/12/2026):** hỏi luật sư về việc lưu dữ liệu khách ở nước ngoài trước khi làm. Trong lúc chờ, dùng `HUONG-DAN-CHEP-VE-MAY.md`.
+Làm ngay trên CRM: **Quản trị > Cài đặt hệ thống > Sao lưu**. Chỉ tài khoản Chủ hệ thống thấy màn này.
 
-Mỗi đêm 1:45, VPS khóa bản sao lưu rồi gửi lên Drive. Bạn chỉ làm phần này một lần, khoảng 10 phút.
+1. Bấm **Nối Google Drive** và làm theo năm bước trong hộp hiện ra. Chỉ làm một lần, khoảng 10 phút. Nhớ bấm **Publish app** ở Google, không thì cứ 7 ngày phải nối lại.
+2. Bấm **Tạo khóa**, đặt mật khẩu ít nhất 12 ký tự. Tệp `khoa-mo-sao-luu-….pfx` tải về một lần duy nhất. Cất tệp ở USB hoặc máy công ty, cất mật khẩu ở nơi khác. **Mất tệp hoặc quên mật khẩu thì không ai mở được bản sao lưu.**
+3. Bấm **Sao lưu ngay** để gửi bản đầu tiên. Từ đó CRM tự gửi mỗi đêm.
 
-## Bước 1. Tạo ứng dụng Google (trên trình duyệt, đăng nhập tài khoản công ty)
-
-1. Vào https://console.cloud.google.com, tạo dự án mới tên `CRM sao luu`.
-2. Tìm **Google Drive API**, bấm **Enable** (Bật).
-3. Vào **Google Auth Platform**, bấm **Get started**: đặt tên `CRM sao luu`, chọn email của bạn.
-   - Audience: chọn **Internal** nếu có (tài khoản Google Workspace). Không có thì chọn **External**.
-4. Nếu đã chọn External: vào **Audience**, bấm **Publish app**. Bỏ bước này thì quyền tự hết hạn sau 7 ngày và sao lưu sẽ dừng.
-5. Vào **Clients**, bấm **Create client**, chọn loại **Desktop app**, bấm tạo rồi **Download JSON**. Để tệp ở thư mục Downloads.
-
-Tên nút của Google có thể khác đôi chút.
-
-## Bước 2. Chạy lệnh thiết lập
-
-```powershell
-python -X utf8 "C:\Users\ADMIN\Desktop\AGENT\crm-hai-phong\ban-cat\sao-luu\thiet-lap.py"
-```
-
-Lệnh sẽ hỏi lần lượt:
-- Đặt mật khẩu cho khóa mở (ít nhất 12 ký tự). Bạn tự gõ, không gửi cho ai.
-- Mở trình duyệt để chọn tài khoản công ty và bấm đồng ý. Ứng dụng chỉ thấy tệp do chính nó tạo, không đọc được tệp khác trong Drive.
-- Cho xem địa chỉ email để bạn xác nhận, rồi gửi thử bản đầu tiên.
-
-## Bước 3. Cất khóa
-
-Chép thư mục `Documents\Khoa sao luu CRM` ra USB, cất mật khẩu ở nơi khác. **Mất khóa hoặc quên mật khẩu thì không ai mở được bản sao lưu.** Không để khóa trong cùng Drive với bản sao lưu.
+CRM chỉ thấy tệp do chính nó tạo trong Drive. Có thể đổi tên hoặc chuyển thư mục đi chỗ khác, đừng xóa nó.
 
 ## Giữ bao lâu
 
-30 ngày gần nhất và bản đầu tiên của mỗi tháng trong 12 tháng. Bản cũ hơn vào thùng rác Drive. Ảnh chỉ gửi phần mới mỗi đêm và không tự bỏ.
-
-Trong Drive có thể chuyển thư mục đi chỗ khác hoặc đổi tên, vẫn gửi bình thường. Đừng xóa nó.
+- Trên Drive: số ngày chọn ở màn Sao lưu (mặc định 30), thêm bản đầu mỗi tháng trong 12 tháng. Bản cũ hơn vào thùng rác Drive. Ảnh và gói `ban-cu-…` không tự bỏ.
+- Trên máy chủ: số ngày chọn ở màn Sao lưu (mặc định 7). Chỉ bỏ bản đã có trên Drive, và chỉ khi lần gửi gần nhất dưới 3 ngày. Bản mới nhất luôn còn và mở được ngay.
+- Chưa nối Drive: chỉ nén lại, không xóa thêm.
 
 ## Khi cần mở lại một bản
 
-Tải tệp `.cms` từ Drive về rồi chạy (thay đường dẫn cho đúng):
+Tải tệp `.cms` từ Drive về rồi chạy (thay đường dẫn cho đúng). Máy sẽ hỏi mật khẩu của khóa:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Users\ADMIN\Desktop\AGENT\crm-hai-phong\ban-cat\sao-luu\giai-ma.ps1" -Tep "C:\Users\ADMIN\Downloads\crm-….tgz.cms" -Khoa "C:\Users\ADMIN\Documents\Khoa sao luu CRM\khoa-mo.pfx"
+powershell -ExecutionPolicy Bypass -File "C:\Users\ADMIN\Desktop\AGENT\crm-hai-phong\ban-cat\sao-luu\giai-ma.ps1" -Tep "C:\Users\ADMIN\Downloads\crm-….tgz.cms" -Khoa "C:\Users\ADMIN\Documents\khoa-mo-sao-luu-….pfx"
 ```
+
+Trong gói `crm-…tgz` mỗi dự án là một tệp `.db`. Đưa dữ liệu cũ vào lại hệ thống là việc của người phụ trách phần mềm (`loi/khoi_phuc.py`), chưa có nút trên màn.
+
+Chép bản mã hóa về máy này thay cho Drive: xem `HUONG-DAN-CHEP-VE-MAY.md`.

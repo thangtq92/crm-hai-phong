@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, giam_sat, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -29,7 +29,7 @@ CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-n
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
+for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -446,6 +446,7 @@ def main():
     suc_khoe.chay()
     thong_bao.chay()
     su_dung.chay()
+    api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
         print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')

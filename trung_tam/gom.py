@@ -109,7 +109,7 @@ def sao_luu(giu=30):
     if not tot:
         raise RuntimeError('Bản sao lưu Trung tâm bị lỗi')
     os.replace(tep + '.tam', tep)
-    for cu in sorted(glob.glob(os.path.join(d, 'crm-????-??-??.db')))[:-giu]:
+    for cu in sorted(glob.glob(os.path.join(d, 'crm-????-??-??.db*')))[:-giu]:
         os.remove(cu)
 
 
