@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.51 (đang chạy)** | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
+| **3.52 (đang chạy)** | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
+| 3.51 | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
 | 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
 | 3.49 | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
 | 3.48 | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
@@ -79,6 +80,21 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.52, 27/12/2026 09:59
+
+**Cập nhật**
+- Màn Văn phòng: thêm năm ảnh AI cho Trưởng nhóm sale, Tư vấn bán hàng, hai vị trí Chăm sóc khách và Sale vận đơn. Nay 11 trong 18 vị trí mẫu có mặt người.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Hai trong năm ảnh mới có dấu tài khoản Rednote ở góc (đã cắt khỏi khung). Chủ dự án xác nhận là ảnh AI; nếu có người nhận là ảnh của họ thì phải gỡ ngay.
+- Bản quay lại: `/root/truoc-g906e17a5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.51, 27/12/2026 09:04
 
