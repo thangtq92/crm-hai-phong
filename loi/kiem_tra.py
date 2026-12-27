@@ -42,7 +42,7 @@ CO_MAU = os.path.isfile(_luat) and 'def mau(' in open(_luat, encoding='utf-8').r
 from crm.core import _bo_dau_bang, NGOAI_LE, PIPELINE  # noqa: E402  phải sau CRM_DU_AN, vì crm đọc khai báo dự án ngay khi nạp
 from crm.quy_trinh import mua_lai  # noqa: E402
 MOC_SAU_BAN = [0, *MOC_CU] if '0' in _KB.get('moc_cskh', {'0': ''}) else MOC_CU  # đủ các mốc chăm sau bán của dự án
-MOC_MUA_LAI = mua_lai()  # mốc mời mua lại: An Cung, Msmile là 45, Thezela là 30
+MOC_MUA_LAI = mua_lai()  # mốc mời mua lại, mỗi dự án một khác
 NAY = dt.date.today()
 
 
