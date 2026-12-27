@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.47 (đang chạy)** | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
+| **3.48 (đang chạy)** | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
+| 3.47 | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
 | 3.46 | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
 | 3.45 | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
 | 3.44 | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
@@ -75,6 +76,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.48, 27/12/2026 08:01
+
+**Cập nhật**
+- Trang đăng nhập thiết kế lại thành cảnh 3D cảng Hải Phong, bố cục thoáng: mặt trời là quả địa cầu xoay, cầu dây văng, một tàu hàng và một dòng sáng lướt trên mặt nước.
+- Rê chuột thì máy quay lia theo, bấm vào mặt nước thì sóng lan ra. Trời tự đổi theo giờ: bình minh, ban ngày, hoàng hôn, đêm.
+- Thêm khẩu hiệu công ty, lời chào theo buổi, ngày tháng; trên máy tính có hàng năm bước: Quảng cáo, Tin nhắn, Đơn hàng, Giao hàng, Chăm lại.
+- Điện thoại: cảnh ở trên, biểu mẫu ở dưới. Máy yếu tự hạ độ nét cho mượt; máy không vẽ được 3D thì hiện cảnh phẳng.
+- Có nút hiện, ẩn mật khẩu; báo khi đang bật Caps Lock; dòng hướng dẫn khi quên mật khẩu.
+- Nhập thiếu hoặc sai thì báo ngay trong biểu mẫu, con trỏ nhảy về đúng ô cần sửa.
+- Trang đăng nhập Quản trị (/admin) có tiêu đề riêng để khỏi nhầm.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Chưa có tự lấy lại mật khẩu qua email. Người quên mật khẩu vẫn phải nhờ quản trị nhân sự đặt lại.
+- Cảnh 3D mới đo trên một máy có card đồ họa liền (khoảng 28 đến 30 hình mỗi giây), chưa thử trên điện thoại thật.
+- Bản quay lại: `/root/truoc-ga671ebab.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.47, 27/12/2026 07:04
 

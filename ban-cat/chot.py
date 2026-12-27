@@ -41,13 +41,14 @@ bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
+bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0))
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
-    env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)
+    env = {**os.environ, 'PYTHONUTF8': '1', 'HP_GIAI_MA': os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1')}; env.pop('CRM_DU_AN', None)
     env.pop('KIEM_DU_AN', None)
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')

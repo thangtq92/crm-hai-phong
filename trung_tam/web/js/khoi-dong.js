@@ -1,5 +1,5 @@
 'use strict';
-/* Khung Trung tâm: đăng nhập, menu, điều hướng */
+/* Khung Trung tâm: menu, điều hướng (cổng đăng nhập ở dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
 const NHOM_QT = [['', ['tong-quan', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'suc-khoe', 'so-loi', 'nhat-ky']]];
@@ -7,7 +7,7 @@ const NHOM_ND = [['', ['chon', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/$/;
 /* Dòng chữ dưới logo Hải Phong, cùng chỗ với tên dự án ở trong từng dự án */
-const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc', HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global">${QT ? html`<b>${TEN_KHU}</b>` : ''}</div>`;
+const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc';
 let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
 /* Có dự án thì màn đầu luôn là chọn dự án; chưa được gắn dự án nào mới vào màn quản trị */
 const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'thong-bao'].includes(i))) || 'chon';
@@ -37,26 +37,6 @@ App.page('chon', {
   },
 });
 const ttLogo = d => d.logo ? html`<span class="tt-logo"><img src="${d.logo}" alt="" loading="lazy"></span>` : html`<span class="tt-logo">${chuDau(d.ten)}</span>`;
-
-App.dangNhap = async () => {
-  $$('dialog').forEach(d => d.remove());
-  const me = await api.get('/tt/api/toi').catch(e => ({ loi: e.message })); if (me.cong_ty) CTY = me.cong_ty;
-  const cong = t => ve($('#app'), html`<main class="cong"><div>${HIEU}${t}</div></main>`);
-  if (me.loi) { cong(html`<div class="cong-hop"><h1>Chưa kết nối được</h1><p class="mo">${me.loi}</p><button class="nut chinh" id="lai">Thử lại</button></div>`); return $('#lai').addEventListener('click', App.mo); }
-  if (me.user) return App.mo();
-  const cai = me.can_cai;
-  if (cai && !me.tai_may_chu) return cong(html`<div class="cong-hop"><h1>CRM Hải Phong</h1><p>Phần mềm chưa có tài khoản. Hãy mở http://localhost trên máy chủ để tạo tài khoản Chủ hệ thống trước.</p></div>`);
-  cong(html`<form class="cong-hop" novalidate><h1>${QT ? 'Đăng nhập' : 'CRM ' + CTY}</h1><p class="mo">${cai ? 'Tạo tài khoản Chủ hệ thống. Bạn tự đặt mật khẩu và giữ kín.' : 'Đăng nhập một lần, dùng cho mọi dự án của bạn.'}</p>
-    ${cai ? o('Tên của bạn', html`<input name="ten" autocomplete="name">`) : ''}
-    ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" autocomplete="username" autocapitalize="none" spellcheck="false">`, { goi: cai ? 'Viết liền, không dấu' : '' })}
-    ${o('Mật khẩu', html`<input name="mat_khau" type="password" autocomplete="${cai ? 'new-password' : 'current-password'}">`, { goi: cai ? 'Ít nhất 10 ký tự' : '' })}
-    <button class="nut chinh to">${cai ? 'Tạo tài khoản' : 'Đăng nhập'}</button></form>`);
-  const f = $('form'); $('input', f).focus();
-  f.addEventListener('submit', async e => {
-    e.preventDefault();
-    await App.lam($('button', f), async () => { await api.post(cai ? '/tt/api/cai' : '/tt/api/vao', App.form(f)); if (!location.hash.includes('?')) history.replaceState(null, '', location.pathname + location.search); /* bỏ màn quản trị còn sót từ lần trước */ await App.mo(); });
-  });
-};
 
 /* Hết phiên giữa chừng: đăng nhập lại ngay trên màn đang làm, chữ đang nhập vẫn còn */
 App.hetPhien = () => {

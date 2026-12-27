@@ -14,8 +14,8 @@ CHUNG = {'/tt/js/bao-loi.js': 'js/bao-loi.js', '/tt/js/core.js': 'js/core.js', '
          **{f'/tt/js/{t}.js': f'js/{t}.js' for t in ('ban-do', 'ban-do-3d', 'ban-do-canh', 'ban-do-dia', 'anh-dong')}, '/tt/css/ban-do.css': 'css/ban-do.css',  # chỉ ban-do.js nằm trong trang, phần còn lại tải khi mở màn
          **{f'/tt/img/{t}.png': f'img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512')},
          '/tt/img/ban-do-dat.jpg': 'img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png': 'img/ban-do-cao.png', '/favicon.ico': 'img/icon-192.png'}
-CSS = ('chung.css', 'trung-tam.css', 'du-an.css', 'so-loi.css', 'suc-khoe.css', 'su-dung.css', 'cham-nhanh.css', 'chuong.css', 'thong-bao.css', 'phong-to.css', 'cot.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css')
-JS = ('bao-loi.js', 'core.js', 'bieu-do.js', 'phong-to.js', 'theo-doi.js', 'cot.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'du-an.js', 'ns-chung.js', 'ns-ho-so.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'chuong.js', 'thong-bao.js', 'cai-dat-ht.js', 'khoi-dong.js')
+CSS = ('chung.css', 'trung-tam.css', 'du-an.css', 'so-loi.css', 'suc-khoe.css', 'su-dung.css', 'cham-nhanh.css', 'chuong.css', 'thong-bao.css', 'phong-to.css', 'cot.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css', 'dang-nhap.css')
+JS = ('bao-loi.js', 'core.js', 'bieu-do.js', 'phong-to.js', 'theo-doi.js', 'cot.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'du-an.js', 'ns-chung.js', 'ns-ho-so.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'chuong.js', 'thong-bao.js', 'sao-luu.js', 'cai-dat-ht.js', 'canh-cang.js', 'dang-nhap.js', 'khoi-dong.js')
 _kho = {}
 
 

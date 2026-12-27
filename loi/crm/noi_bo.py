@@ -5,9 +5,10 @@ import hashlib
 import hmac
 import json
 import os
+import sqlite3
 import time
 
-from . import api_anh, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules, toan_canh, van_phong
+from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules, sao_luu, toan_canh, van_phong
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -163,6 +164,28 @@ def tu_sua(db, b, q):
     return {'kq': kq, 'ly': ly}
 
 
-DUONG = {('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+def mau(db, b, q):
+    return api_mau.dem(db)
+
+
+def mau_xoa(db, b, q):
+    """Chủ hệ thống xóa mọi dữ liệu mẫu để chạy thật. giu: nhân viên đang nối với tài khoản, không xóa."""
+    so = api_mau.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
+    nhat_ky(db, None, 'Xóa dữ liệu mẫu từ Trung tâm', f"{so['khach']} khách, {so['don']} đơn, {so['nv']} nhân viên")
+    return so
+
+
+def sao_luu_ngay(db, b, q):
+    core.LOCK.release()  # đọc bằng kết nối riêng, không bắt người đang lưu phải chờ
+    try:
+        sao_luu.tao()
+    except (OSError, sqlite3.Error):
+        raise Loi(sao_luu.loi_gan_nhat) from None
+    finally:
+        core.LOCK.acquire()
+    return {}
+
+
+DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong}

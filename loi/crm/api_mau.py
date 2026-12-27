@@ -33,7 +33,19 @@ def tao(x):
 
 @route('POST', '/api/mau/xoa', quyen='cd_du_lieu')
 def xoa(x):
-    db, so = x.db, _co(x.db)['so']
+    return {'so': xoa_het(x.db)['khach']}
+
+
+def dem(db):
+    r = _co(db)
+    return {'khach': r['so'], 'nv': r['nv'], 'phieu': r['ph'], 'don': db.execute('SELECT COUNT(*) FROM orders WHERE customer_id IN(SELECT id FROM customers WHERE mau=1)').fetchone()[0],
+            'that': db.execute('SELECT COUNT(*) FROM customers WHERE mau=0').fetchone()[0]}
+
+
+def xoa_het(db, giu=()):
+    """Xóa mọi dữ liệu mẫu, trả số đã xóa. giu: mã nhân viên mẫu đang có người thật dùng, chỉ gỡ dấu mẫu."""
+    db.executemany('UPDATE users SET mau=0 WHERE id=? AND mau=1', [(i,) for i in giu])
+    so = dem(db)
     kh, nv = '(SELECT id FROM customers WHERE mau=1)', '(SELECT id FROM users WHERE mau=1)'
     db.execute(f'DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
     for bang in ('don_xl', 'don_goi'):  # số đơn mẫu sẽ được dùng lại cho đơn thật
@@ -52,4 +64,4 @@ def xoa(x):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')
     db.execute(f'DELETE FROM sessions WHERE user_id IN {nv}')
     db.execute('DELETE FROM users WHERE mau=1')
-    return {'so': so}
+    return so

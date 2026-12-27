@@ -10,7 +10,6 @@ import datetime as dt
 import hashlib
 import json
 import os
-import runpy
 import sqlite3
 import subprocess
 import sys
@@ -18,10 +17,10 @@ import tarfile
 import tempfile
 
 DAY = os.path.dirname(os.path.abspath(__file__))
-TL = runpy.run_path(os.path.join(DAY, 'thiet-lap.py'), run_name='thiet_lap')
-KHOA = TL['KHOA']
+NHA = os.path.expanduser('~')
+KHOA = os.path.join(NHA, 'Documents', 'Khoa sao luu CRM')
 KHO = os.path.join(os.path.expanduser('~'), 'Documents', 'Sao luu CRM')
-LENH = TL['SSH'] + ['python3', '-I', '-']
+LENH = ['ssh', '-i', os.path.join(NHA, '.ssh', 'vps-hpg.pem'), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', 'root@150.95.105.189', 'python3', '-I', '-']
 BAN, OPENSSL, DAU = '/var/backups/crm-hai-phong', ['openssl'], '/var/lib/crm-hai-phong/du-lieu/trung-tam'
 
 # Chạy trên máy chủ, nhận qua đường ssh nên không để lại tệp nào ở đó
