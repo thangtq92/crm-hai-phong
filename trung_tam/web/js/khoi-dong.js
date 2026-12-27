@@ -131,3 +131,5 @@ addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.targ
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
 addEventListener('mousedown', e => { if (e.target.matches?.('dialog.keo')) e.target.thuDong(); });
 App.mo();
+/* Nút Phóng to, Về đầu trang: không cần cho lần hiện đầu nên tải khi trang đã mở xong */
+addEventListener('load', () => taiJs('/tt/js/phong-to.js').catch(() => { }));
