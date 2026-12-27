@@ -62,6 +62,19 @@ mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
 Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu được đơn. Bạn gọi kỹ thuật ngay buổi sáng, đến trưa màn trở lại xanh, đội sale không bị ngắt lúc nào.
 :::
 
+## Xem cả tháng, xuất báo cáo
+
+Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở đầu màn, số lượt dùng và thời gian web chạy đổi theo. Chủ hệ thống bấm nút xuất ở cạnh đó:
+
+- [[Tệp CSV, mở bằng Excel]] khi cần tính thêm hoặc gửi kỹ thuật.
+- [[In hoặc lưu PDF]] khi cần đính kèm báo cáo tháng.
+
+Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ Lịch sử Golive cũng ở màn này.
+
+## Chất lượng mã: hỏi đội làm phần mềm
+
+Khối [[Chất lượng mã]] chỉ Chủ hệ thống thấy. CRM tự đọc phần mềm của chính nó, tìm chỗ dễ bị tấn công, thiếu kiểm quyền hoặc dễ chậm. Bạn không cần hiểu từng dòng: dòng nào đỏ thì gửi kỹ thuật và hỏi bao giờ sửa. Khối này không thay cho việc thử tấn công trước khi đưa bản mới lên.
+
 ## Sổ lỗi: chỗ nào của phần mềm hay hỏng
 
 Khi một màn bị hỏng, CRM tự ghi lại, nhân viên không cần báo. Sổ không lưu tên, số điện thoại hay nội dung của khách. Chỉ Chủ hệ thống mở được màn này.

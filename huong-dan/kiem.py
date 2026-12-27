@@ -123,6 +123,16 @@ def main():
         dat('soát bài khác không tắt lời nhắc này', 'chia-khach-cu' in chay('soat')[1])
         chay('xong', *dung)
         dat('soát xong thì hết nhắc', 'không bài nào' in chay('soat')[1])
+        with open(os.path.join(t, 'LICH-SU-GOLIVE.md'), 'w', encoding='utf-8') as g:
+            g.write('# Lịch sử\n\n## 9.10, nay\n\n**Cập nhật**\n- Màn thử mới\n\n**Đã sửa lỗi**\n- Lỗi thử\n\n## 9.9, trước\n\n**Cập nhật**\n- Việc cũ\n')
+        k, _ = chay('den', '9.9')
+        ra = chay('soat')[1]
+        dat('bản Golive chưa đối chiếu thì in mục Cập nhật, bản đã đối chiếu thì thôi', k == 0 and '9.10: Màn thử mới' in ra and 'Việc cũ' not in ra and 'Lỗi thử' not in ra, ra)
+        chay('xong', 'len-don-dung')
+        dat('ghi nhận bài không làm mất mốc bản', 'Việc cũ' not in chay('soat')[1])
+        dat('mốc bản lạ bị từ chối', chay('den', '99.9')[0] != 0)
+        chay('den', '9.10')
+        dat('đối chiếu xong thì hết nhắc bản', 'Lịch sử Golive' not in chay('soat')[1])
         f = os.path.join(hd, 'muc-luc.json')
         with open(f, encoding='utf-8') as g:
             c = json.load(g)

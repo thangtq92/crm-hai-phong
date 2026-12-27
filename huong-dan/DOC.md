@@ -4,7 +4,7 @@ Trang tĩnh, chép cả thư mục `ra/cong-khai` lên đâu cũng chạy. Trong
 
 ## Khi sửa phần mềm
 
-1. `python -X utf8 -B huong-dan/dung.py soat` liệt kê bài dựa vào tệp vừa đổi. Lệnh `viec.py xem` và `viec.py len` cũng tự in danh sách này.
+1. `python -X utf8 -B huong-dan/dung.py soat` liệt kê bài dựa vào tệp vừa đổi. Lệnh `viec.py xem` và `viec.py len` cũng tự in danh sách này. Lệnh này còn in mục Cập nhật của các bản Golive chưa đối chiếu: tính năng nào người dùng nhìn thấy mà chưa có bài thì viết thêm, xong chạy `dung.py den <số bản>`.
 2. Mở từng bài, đối chiếu với màn thật, sửa chỗ không còn đúng. Tính năng mới mà chưa bài nào nói tới thì viết thêm hoặc mở bài `tt: nhap`.
 3. `python -X utf8 -B huong-dan/dung.py xong <bài...>` ghi nhận đã soát. Chỉ chạy sau khi đã đọc lại bài, đừng dùng để tắt lời nhắc.
 4. Commit cùng đợt với phần mềm.

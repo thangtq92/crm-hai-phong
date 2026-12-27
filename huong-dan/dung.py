@@ -5,6 +5,7 @@ python -X utf8 -B huong-dan/dung.py goi <thư mục>   chỉ dựng bản trong 
 python -X utf8 -B huong-dan/dung.py thu <bài...>   chỉ xét các bài đang viết, dựng vào ra/thu-<bài đầu>, bỏ qua lỗi của bài khác
 python -X utf8 -B huong-dan/dung.py soat       bài nào dựa vào tệp đã đổi kể từ lần soát trước
 python -X utf8 -B huong-dan/dung.py xong <bài...|tat-ca>   ghi nhận đã soát, sau khi đọc lại bài
+python -X utf8 -B huong-dan/dung.py den <số bản>   ghi nhận đã đọc lịch sử Golive tới bản đó, mọi thay đổi người dùng thấy đều đã có bài
 """
 import hashlib
 import html
@@ -20,6 +21,7 @@ import viet
 DAY = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.dirname(DAY)
 RA, SO = os.path.join(DAY, 'ra'), os.path.join(DAY, 'da-soat.json')
+BAN = '_ban'  # khóa trong da-soat.json: đã đối chiếu lịch sử Golive tới bản nào
 AI = {'sale': 'Nhân viên sale', 'cskh': 'Chăm sóc khách', 'truong_nhom': 'Trưởng nhóm', 'quanly': 'Quản lý', 'giam_doc': 'Giám đốc', 'marketing': 'Marketing', 'moi_nguoi': 'Mọi nhân viên'}
 # Thứ không bao giờ được ra trang công khai, kể cả khi viết nhầm
 CAM = ((r'\b\d{1,3}(?:\.\d{1,3}){3}\b', 'địa chỉ máy chủ'), (r'(?i)haiphongglobal|localhost|\b[\w.-]+@[\w-]+\.\w+', 'tên miền, email nội bộ'), (r'(?i)[A-Z]:\\|/opt/|/var/|/root', 'đường dẫn trên máy'),
@@ -268,8 +270,34 @@ def xong(ds):
     la = [x for x in ds if x not in bai and x != 'tat-ca']
     if la:
         raise Sai('không có bài ' + ', '.join(la))
-    moi = {x: {t: dau_tep(t) for t in b['tep']} if x in ds or 'tat-ca' in ds else cu.get(x, {}) for x, b in sorted(bai.items())}
+    moi = {**{k: v for k, v in cu.items() if k == BAN}, **{x: {t: dau_tep(t) for t in b['tep']} if x in ds or 'tat-ca' in ds else cu.get(x, {}) for x, b in sorted(bai.items())}}
     viet_ra(DAY, 'da-soat.json', json.dumps(moi, ensure_ascii=False, indent=1) + '\n')
+
+
+def cac_ban():
+    """[(số bản, [dòng Cập nhật])] trong lịch sử Golive, mới trước."""
+    p = os.path.join(GOC, 'LICH-SU-GOLIVE.md')
+    kq = []
+    for k in re.split(r'^## ', doc(p), flags=re.M)[1:] if os.path.isfile(p) else []:
+        so = re.match(r'(\d+)\.(\d+)\b', k)
+        cn = re.search(r'\*\*Cập nhật\*\*\n(.*?)(?=\n\*\*|\Z)', k, re.S)
+        if so:
+            kq.append(((int(so[1]), int(so[2])), re.findall(r'^- (.+)$', cn[1], re.M) if cn else []))
+    return kq
+
+
+def ban_chua_doc():
+    """Bản đã lên mà chưa ai đối chiếu với hướng dẫn. Bắt được tính năng mới chưa có bài, thứ mà so tệp không thấy."""
+    da = json.loads(doc(SO)).get(BAN, '0.0') if os.path.isfile(SO) else '0.0'
+    moc = tuple(int(x) for x in da.split('.'))
+    return da, [(f'{a}.{b}', ds) for (a, b), ds in cac_ban() if (a, b) > moc]
+
+
+def den(so):
+    if so not in [f'{a}.{b}' for (a, b), _ in cac_ban()]:
+        raise Sai(f'lịch sử Golive không có bản {so}')
+    cu = json.loads(doc(SO)) if os.path.isfile(SO) else {}
+    viet_ra(DAY, 'da-soat.json', json.dumps({**cu, BAN: so}, ensure_ascii=False, indent=1) + '\n')
 
 
 if __name__ == '__main__':
@@ -280,6 +308,11 @@ if __name__ == '__main__':
             if thieu:
                 print('Màn chưa nối với bài nào (nút Hướng dẫn mở mục lục): ' + ', '.join(f'{t} ({k})' for k, t in thieu.items()))
             print('Tài liệu: không bài nào phải soát' if not ds else f'Tài liệu: {len(ds)} bài cần soát lại\n' + '\n'.join(f'  {x}: {", ".join(t)}' for x, t in ds.items()))
+            da, moi = ban_chua_doc()
+            if moi:
+                print(f'Lịch sử Golive: hướng dẫn mới đối chiếu tới bản {da}. Đọc các mục dưới, thiếu bài thì viết, rồi chạy: dung.py den {moi[0][0]}\n' + '\n'.join(f'  {s}: {x}' for s, ds in moi for x in ds or ['(không ghi mục Cập nhật)']))
+        elif lenh == 'den' and len(sys.argv) == 3:
+            den(sys.argv[2])
         elif lenh == 'xong' and sys.argv[2:]:
             dung()  # số, tên nút phải khớp đã, rồi mới ghi nhận
             xong(sys.argv[2:])
@@ -290,6 +323,6 @@ if __name__ == '__main__':
         elif lenh == 'dung':
             dung()
         else:
-            raise Sai('lệnh: dung | thu <bài...> | goi <thư mục> | soat | xong <bài...|tat-ca>')
+            raise Sai('lệnh: dung | thu <bài...> | goi <thư mục> | soat | xong <bài...|tat-ca> | den <số bản>')
     except Sai as e:
         sys.exit(f'CHƯA ĐẠT\n{e}')

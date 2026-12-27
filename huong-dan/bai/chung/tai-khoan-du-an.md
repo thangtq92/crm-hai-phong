@@ -4,7 +4,7 @@ hoi: Có người mới, có người nghỉ, mở thêm dự án thì làm ở 
 tom: Mỗi người một tài khoản dùng cho mọi dự án. Người nghỉ thì khóa ngay và giao khách cho người khác trong cùng một lần.
 ai: quanly, giam_doc
 man: nhan-su, du-an, chon
-tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
+tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/web/js/dang-nhap.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
 tiep: ai-xem-duoc-gi, nhat-ky-su-dung, cai-dat-he-thong
 ---
 Người mới chờ cả buổi mới có tài khoản là mất một buổi làm. Người đã nghỉ mà vẫn vào được là mất khách. Hai việc này đều làm ở màn Tài khoản, mỗi việc chừng một phút.
@@ -59,6 +59,14 @@ Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chi
 :::
 
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn.
+
+## Nhân viên báo không đăng nhập được
+
+Hỏi theo thứ tự này, phần lớn xong ngay ở bước 1 hoặc 2:
+
+1. Trên trang có dòng [[Đang bật Caps Lock]] không? Có thì tắt phím đó rồi gõ lại.
+2. Bấm hình con mắt cạnh ô [[Mật khẩu]] để xem mình đã gõ đúng chưa. Chỉ bấm khi không có ai đứng cạnh.
+3. Vẫn không vào được thì bấm [[Sửa]] ở dòng của người đó và [[Đặt lại mật khẩu]]. CRM chưa tự gửi lại mật khẩu qua email.
 
 ## Một người hiện hai lần trong danh sách
 

@@ -227,6 +227,7 @@
   "trung_tam/web/js/du-an.js": "082f1adccff7",
   "trung_tam/web/js/khoi-dong.js": "134b81b01686",
   "trung_tam/web/js/ns-luong.js": "6b05b76c2ec4",
+  "trung_tam/web/js/dang-nhap.js": "ee79a720d6dd",
   "trung_tam/tai_khoan.py": "4524aa3f12bd",
   "trung_tam/nen.py": "d36eb7df1c2c",
   "trung_tam/cai_dat_ht.py": "5651f5093a08"
@@ -271,5 +272,6 @@
   "loi/crm/api_pos_hoan.py": "fa12ec63134b",
   "du_an/msmile/web/js/hoan-hang.js": "fa38e7f20aa1",
   "du_an/msmile/api_hoan.py": "1d0fd55ac654"
- }
+ },
+ "_ban": "3.49"
 }
