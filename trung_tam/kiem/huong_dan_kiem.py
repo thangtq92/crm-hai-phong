@@ -44,6 +44,7 @@ with May(8731) as m:
     a.get('/huong-dan/' + next(x for x in sorted(anh) if x.endswith('.jpg')))
     m.kt('ảnh được trình duyệt nhớ lâu, nhưng chỉ của riêng người đó', 'immutable' in a.td.get('cache-control', '') and 'private' in a.td.get('cache-control', ''), a.td.get('cache-control'))
 
+    m.kt('tệp tìm kiếm đọc được, không bị nén hai lần', isinstance(a.get('/huong-dan/tim.json')[1], list), a.td)
     man, sai = a.get('/huong-dan/man.json')[1], []
     for k, (bai, phan) in man.items():
         ma, _ = a.get('/huong-dan/man/' + k)
