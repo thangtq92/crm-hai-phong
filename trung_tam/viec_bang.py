@@ -89,3 +89,17 @@ def tong(x):
     ng = rows(x.db.execute(f"""SELECT v.ai,SUM(v.tt<3) mo,SUM(v.tt<2 AND v.han<?) tre,SUM(v.tt=3 AND v.xong_luc>=?) xong FROM giao_viec v WHERE {dk} GROUP BY 1 HAVING mo+xong>0 ORDER BY xong DESC,tre,mo DESC LIMIT 50""", (nay, lui(29), *ts)))
     ten = muc_tieu.nguoi({r['ai'] for r in ng})
     return dict(s) | {'ngay': [{'ngay': n, 'tao': tao.get(n, 0), 'xong': xong.get(n, 0)} for n in (lui(i) for i in range(13, -1, -1))], 'nguoi': [r | {'ai': ten.get(r['ai'])} for r in ng]}
+
+
+@route('GET', '/tt/api/viec/gon')
+def gon(x):
+    """Phiếu việc cho màn Việc được giao của Chat nội bộ. ?cua=toi: mình phụ trách hoặc phối hợp; giao: mình giao người khác; xong=1: đã xong. Trả {quan_ly, tong, ds} tối đa 30 việc, việc gần hạn trước."""
+    u, xong = x.user, x.q.get('xong') == '1'
+    if x.q.get('cua') == 'giao':
+        dk, ts = 'v.giao=? AND v.ai<>v.giao', (u['id'],)
+    else:
+        dk, ts = "(v.ai=? OR v.id IN(SELECT viec_id FROM giao_viec_nguoi WHERE loai='phoi' AND ma=?))", (u['id'], u['id'])
+    dk = f"v.bo=0 AND v.tt{'=' if xong else '<'}3 AND {dk}"
+    tong = x.db.execute(f'SELECT COUNT(*) FROM giao_viec v WHERE {dk}', ts).fetchone()[0]
+    ds = rows(x.db.execute(f"{G.COT} WHERE {dk} ORDER BY {'v.xong_luc DESC' if xong else 'v.han'},v.id LIMIT 30", ts))
+    return {'quan_ly': G.het(u) or bool(G.duoi(u)), 'tong': tong, 'ds': G.hien(ds, u)}

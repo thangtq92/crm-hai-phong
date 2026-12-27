@@ -214,12 +214,13 @@ def thu_hoi(x):
         raise Loi('Chỉ người gửi hoặc trưởng nhóm thu hồi được tin này', 403)
     if t['kieu'] == 'dong':
         raise Loi('Dòng này không thu hồi được')
-    from . import trao_doi_viec
+    from . import trao_doi_viec, viec_phan_hoi
     with ghi() as d:
         if t['kieu'] == 'viec':
             if d.execute("SELECT 1 FROM tc_viec WHERE tin_id=? AND viec_id IS NOT NULL AND xong=''", (t['id'],)).fetchone():
                 raise Loi('Việc này đã có phiếu chi tiết. Mở phiếu, hủy việc trước rồi hãy thu hồi tin', 409)
             trao_doi_viec.go(d, t)
+            viec_phan_hoi.bo_cho(d, 'chat', t['id'])
         d.execute("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=? AND xoa=''", (bay_gio(), T.stt(d), t['id']))
         for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec'):
             d.execute(f'DELETE FROM {b} WHERE tin_id=?', (t['id'],))
@@ -231,6 +232,7 @@ def thu_hoi(x):
 
 @route('POST', '/tt/api/tc/icon')
 def tha_icon(x):
+    from . import viec_phan_hoi
     t, p = T.tin_cua(x.user['id'], so_nguyen(x.body.get('id'), 'Tin'))
     i, co = x.body.get('icon'), x.body.get('co')
     if i not in ICON or not isinstance(co, bool) or t['xoa'] or t['kieu'] == 'dong':
@@ -239,6 +241,8 @@ def tha_icon(x):
         n = d.execute('INSERT OR IGNORE INTO tc_icon VALUES(?,?,?,?)', (t['id'], i, x.user['id'], bay_gio())) if co else d.execute('DELETE FROM tc_icon WHERE tin_id=? AND icon=? AND tk_id=?', (t['id'], i, x.user['id']))
         if n.rowcount:
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
+            if co and t['kieu'] == 'viec':
+                viec_phan_hoi.tra(d, 'chat', t['id'], x.user['id'])
     if n.rowcount:
         T.danh_thuc(T.nguoi_trong(p['id']))
     return {'tin': _xem(x.user['id'], t['id'])}

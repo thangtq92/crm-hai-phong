@@ -62,8 +62,11 @@ CREATE TABLE IF NOT EXISTS tc_ht(phong_id INTEGER NOT NULL, ma TEXT NOT NULL, lo
 def khoi_tao():
     d = nen.db()
     d.executescript(SCHEMA)
-    if 'viec_id' not in {r['name'] for r in d.execute('PRAGMA table_info(tc_viec)')}:  # dữ liệu tạo từ bản trước
+    co = {r['name'] for r in d.execute('PRAGMA table_info(tc_viec)')}  # dữ liệu tạo từ bản trước
+    if 'viec_id' not in co:
         d.execute('ALTER TABLE tc_viec ADD COLUMN viec_id INTEGER')
+    if 'kq' not in co:  # kết quả ghi lúc đánh dấu xong
+        d.execute("ALTER TABLE tc_viec ADD COLUMN kq TEXT NOT NULL DEFAULT ''")
     d.execute('CREATE INDEX IF NOT EXISTS tc_viec_phieu ON tc_viec(viec_id) WHERE viec_id IS NOT NULL')
 
 
@@ -173,6 +176,9 @@ def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(),
     tid = chen(d, 'tc_tin', dict(phong_id=pid, tk_id=uid, kieu=kieu, nd=nd, goc_id=goc, ca_nhom=int(bool(ca_nhom)), chuyen=chuyen, luc=luc, khoa=khoa, tim=bo_dau(chu_thuong(nd)), stt=stt(d)))
     d.executemany('INSERT INTO tc_anh VALUES(?,?,?,?,?)', [(tid, i, *a) for i, a in enumerate(anh)])
     nhac = ghi_nhac(d, tid, nd, trong, uid)
+    if uid:
+        from . import viec_phan_hoi
+        viec_phan_hoi.tra_loi_chat(d, uid, pid, goc)
     if goc is None or ca_nhom:
         d.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (tid, luc, pid))
     if uid and (goc is None or ca_nhom):  # đã trả lời thì coi như đã đọc tới đây
@@ -210,8 +216,9 @@ def xep_tin(ds):
     if tl:
         for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
             tl[r[0]]['doc'][r[1]] = r[2]
-    for r in d.execute(f'SELECT tin_id,tk_id,boi,han,xong,xong_boi,viec_id FROM tc_viec WHERE tin_id IN({o}) ORDER BY tk_id', ids):
-        viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5], r[6]])
+    # mỗi người: [id, lúc xong, ai đánh dấu, mã phiếu, hạn phản hồi nếu còn chờ, kết quả]
+    for r in d.execute(f"SELECT w.tin_id,w.tk_id,w.boi,w.han,w.xong,w.xong_boi,w.viec_id,COALESCE(h.han,''),w.kq FROM tc_viec w LEFT JOIN viec_phan_hoi h ON h.loai='chat' AND h.ma=w.tin_id AND h.ai=w.tk_id AND h.tra='' WHERE w.tin_id IN({o}) ORDER BY w.tk_id", ids):
+        viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5], r[6], r[7], r[8]])
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}

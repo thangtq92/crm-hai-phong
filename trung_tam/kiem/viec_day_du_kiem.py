@@ -26,7 +26,7 @@ with May360(0) as m:
         return u.post(V, {'ten': 'Gọi lại khách cũ', 'xong_khi': 'Có ghi kết quả', 'han': ngay(5), 'ai': I[ai], 'uu': False, 'duyet': True} | k)
 
     def buoc(u, i, v, **k):
-        return u.post(V + '/buoc', {'id': i, 'viec': v} | k)[0]
+        return u.post(V + '/buoc', {'id': i, 'viec': v} | ({'ly_do': 'Đã làm xong'} if v == 'xong' else {}) | k)[0]
 
     def mot(u, i):
         return u.get(f'{V}/mot?id={i}')[1]
@@ -51,7 +51,7 @@ with May360(0) as m:
     kt('không tích được bước của việc khác', a.post(V + '/muc', {'id': c2['id'], 'viec': 'tich', 'muc': D['muc'][1]['id'], 'xong': True})[0] == 409 and [i['xong'] for i in mot(a, p)['muc']] == ['', ''])
     kt('chỉ một cấp việc con, hạn không sau việc cha', giao(a, 'a', cha_id=p, han=ngay(9))[0] == 400 and giao(tn, 'b', cha_id=c1['id'])[0] == 400)
     kt('không giao việc con cho người ngoài quyền', giao(a, 'b', cha_id=p)[0] == 403 and giao(tn, 'a', con=[{'ten': 'Việc con', 'ai': I['c']}])[0] == 403 and giao(b, 'b', cha_id=p)[0] == 403)
-    kt('việc con sai dạng bị từ chối, không ghi nửa chừng', [giao(tn, 'a', ten='Không được ghi', **n)[0] for n in ({'con': [{'ten': ''}]}, {'con': 'x'}, {'con': [1]}, {'con': [{'ten': 'Việc con'}] * 11}, {'muc': ['x'] * 31}, {'cha_id': 999})] == [400] * 5 + [404] and not tn.get(f"{V}/bang?q={quote('khong duoc ghi')}")[1]['tong'])
+    kt('việc con sai dạng bị từ chối, không ghi nửa chừng', [giao(tn, 'a', ten='Không được ghi', **n)[0] for n in ({'con': [{'ten': ''}]}, {'con': 'x'}, {'con': [1]}, {'con': [{'ten': 'Việc con'}] * 11}, {'muc': ['x'] * 61}, {'cha_id': 999})] == [400] * 5 + [404] and not tn.get(f"{V}/bang?q={quote('khong duoc ghi')}")[1]['tong'])
     c3 = giao(a, 'a', ten='Tự chia thêm', cha_id=p)[1]['id']
     kt('người làm tự chia thêm việc con cho mình', mot(tn, p)['viec']['con'] == {'tong': 3, 'xong': 2} and mot(a, c3)['viec']['tt'] == 1 and mot(a, c3)['viec']['duyet'] == 0)
     kt('xong hết thì gửi duyệt được, sau đó khóa các bước', buoc(a, c3, 'xong') == 200 and buoc(a, p, 'xong') == 200 and a.post(V + '/muc', {'id': p, 'viec': 'them', 'nd': 'x'})[0] == 409 and giao(a, 'a', cha_id=p)[0] == 409 and buoc(tn, p, 'duyet') == 200 and mot(a, p)['viec']['pt'] == 100)
