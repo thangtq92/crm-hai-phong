@@ -116,11 +116,12 @@ def main():
         dat('ghi nhận đã soát', k == 0 and 'không bài nào' in chay('soat')[1], ra)
         with open(os.path.join(t, 'loi/crm/khach_cu.py'), 'a', encoding='utf-8') as f:
             f.write('\n# đổi thử\n')
+        dung = sorted(x[:-3] for x in os.listdir(os.path.join(hd, 'bai', 'chung')) if re.search(r'^tep:.*loi/crm/khach_cu\.py', open(os.path.join(hd, 'bai', 'chung', x), encoding='utf-8').read(), re.M))
         ra = chay('soat')[1]
-        dat('đổi mã thì nhắc đúng bài dùng tệp đó', '1 bài' in ra and 'chia-khach-cu: loi/crm/khach_cu.py' in ra, ra)
+        dat('đổi mã thì nhắc đúng mọi bài dùng tệp đó, không nhắc bài khác', 'chia-khach-cu' in dung and sorted(re.findall(r'^  ([\w-]+): loi/crm/khach_cu\.py$', ra, re.M)) == dung and f'{len(dung)} bài' in ra, ra)
         chay('xong', 'len-don-dung')
         dat('soát bài khác không tắt lời nhắc này', 'chia-khach-cu' in chay('soat')[1])
-        chay('xong', 'chia-khach-cu')
+        chay('xong', *dung)
         dat('soát xong thì hết nhắc', 'không bài nào' in chay('soat')[1])
         f = os.path.join(hd, 'muc-luc.json')
         with open(f, encoding='utf-8') as g:

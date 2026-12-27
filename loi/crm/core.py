@@ -365,6 +365,7 @@ def mo_db(duong_dan):
     _dat_dau_bang(c)
     c.commit()
     _thong_ke(c)
+    c.execute('PRAGMA shrink_memory')  # quick_check vừa kéo cả tệp dữ liệu vào bộ đệm của kết nối này, trả lại
     return c
 
 
@@ -399,7 +400,7 @@ def doc():
         try:
             c = _kho_doc.pop()
         except IndexError:
-            c = _noi(DB_PATH, KetNoiDoc, 16)
+            c = _noi(DB_PATH, KetNoiDoc, 4)  # hệ điều hành đã giữ sẵn tệp dữ liệu trong RAM. Đo 27/12/2026: 16 MB không nhanh hơn mà nhân lên theo số kết nối
             c.execute('PRAGMA query_only=1')
         try:
             c.cho_ghi = []

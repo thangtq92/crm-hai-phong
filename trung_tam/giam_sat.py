@@ -146,11 +146,14 @@ def thoi_gian_chay(c, ngay):
 
 # ---------- Dung lượng, mã ----------
 def _nang(d):
-    kq = 0
+    kq, da = 0, set()
     for g, _, f in os.walk(d):
         for t in f:
             try:
-                kq += os.path.getsize(os.path.join(g, t))
+                s = os.stat(os.path.join(g, t))
+                if s.st_nlink < 2 or (s.st_dev, s.st_ino) not in da:  # hai tên cùng một tệp thì chỉ tính một lần
+                    kq += s.st_size
+                    da.add((s.st_dev, s.st_ino))
             except OSError:
                 pass
     return kq
@@ -170,7 +173,7 @@ def dung_luong():
         if ds:
             with open(ds[-1], 'rb') as f:
                 ma = hashlib.file_digest(f, 'sha256').hexdigest()
-            o['ban_sao'] = dict(so=len(ds), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
+            o['ban_sao'] = dict(so=len(ds) + len(glob.glob(os.path.join(e.path, 'sao-luu', '*.db.gz'))), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
         noi.append(o)
         chinh = os.path.join(e.path, 'crm.db')
         if os.path.isfile(chinh):

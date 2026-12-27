@@ -1,10 +1,13 @@
 """Sao lưu tự động. Bản ngày làm mới mỗi 2 giờ (giữ 14), bản tuần (giữ 8). Bản hỏng không bao giờ thay bản tốt."""
+import contextlib
 import datetime as dt
 import glob
+import gzip
 import logging
 import os
 import shutil
 import sqlite3
+import tempfile
 import threading
 import time
 
@@ -24,22 +27,32 @@ def thu_muc():
 
 
 def danh_sach():
-    """Mọi bản sao, mới nhất trước."""
-    return sorted(glob.glob(os.path.join(thu_muc(), '*.db')), key=os.path.getmtime, reverse=True)
+    """Mọi bản sao, mới nhất trước. Bản cũ được Trung tâm nén thành .db.gz (trung_tam/kho_sao.py)."""
+    return sorted((f for f in glob.glob(os.path.join(thu_muc(), '*')) if f.endswith(('.db', '.db.gz'))), key=os.path.getmtime, reverse=True)
+
+
+@contextlib.contextmanager
+def mo_ban(tep):
+    """Đường dẫn .db đọc được của một bản sao; bản nén thì mở ra tệp tạm cạnh đó, dùng xong tự xóa."""
+    if not tep.endswith('.gz'):
+        yield tep
+        return
+    with tempfile.TemporaryDirectory(prefix='mo-', dir=thu_muc()) as t:
+        ra = os.path.join(t, 'ban.db')
+        with gzip.open(tep, 'rb') as a, open(ra, 'wb') as b:
+            shutil.copyfileobj(a, b, 1 << 20)
+        yield ra
 
 
 def doc_ban_sao(tep):
     """{tot, tai_khoan, khach, don} của một bản sao, không ghi gì vào nó."""
     try:
-        c = sqlite3.connect(f"file:{tep.replace(os.sep, '/')}?mode=ro", uri=True)
-        try:
+        with mo_ban(tep) as goc, contextlib.closing(sqlite3.connect(f"file:{goc.replace(os.sep, '/')}?mode=ro", uri=True)) as c:
             if c.execute('PRAGMA quick_check(1)').fetchone()[0] != 'ok':
                 return dict(tot=False, tai_khoan=0, khach=0, don=0)
             dem = [c.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('users WHERE pw IS NOT NULL', 'customers', 'orders')]
             return dict(tot=True, tai_khoan=dem[0], khach=dem[1], don=dem[2])
-        finally:
-            c.close()
-    except sqlite3.Error:
+    except (sqlite3.Error, OSError, EOFError):
         return dict(tot=False, tai_khoan=0, khach=0, don=0)
 
 
@@ -62,7 +75,13 @@ def tao():
                 raise sqlite3.DatabaseError('bản sao không đọc lại được')
             os.replace(tam, f)
             nam, tuan, _ = nay.isocalendar()
-            shutil.copy2(f, os.path.join(d, f'tuan-{nam}-{tuan:02d}.db'))
+            ban_tuan = os.path.join(d, f'tuan-{nam}-{tuan:02d}.db')
+            if os.path.exists(ban_tuan):
+                os.remove(ban_tuan)
+            try:
+                os.link(f, ban_tuan)  # cùng một tệp với bản ngày nên không tốn thêm chỗ
+            except OSError:
+                shutil.copy2(f, ban_tuan)
             for mau, giu in (('crm-????-??-??.db', GIU_NGAY), ('tuan-????-??.db', GIU_TUAN)):
                 for cu in sorted(glob.glob(os.path.join(d, mau)))[:-giu]:
                     os.remove(cu)

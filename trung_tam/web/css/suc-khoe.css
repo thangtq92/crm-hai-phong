@@ -31,6 +31,12 @@
 .sk-ba span { display: block; margin-top: 4px; font-weight: 600; }
 .sk-ba small { color: var(--chu-mo); font-size: var(--chu-nho); }
 @media (max-width: 860px) { .sk-ba { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Chất lượng mã */
+.sk-ma { margin-bottom: 14px; } .sk-ma details { border-top: 1px solid var(--vien); } .sk-ma .khoi-dau + details { margin-top: 10px; }
+.sk-ma summary { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 46px; cursor: pointer; list-style: none; } .sk-ma summary::-webkit-details-marker { display: none; } .sk-ma summary .nhan { justify-self: start; padding: 1px 10px; font-size: var(--chu-nho); font-weight: 600; color: var(--dc); background: var(--dn); border-radius: 99px; }
+.sk-ma summary .so { color: var(--chu-mo); white-space: nowrap; } .sk-ma summary .so::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 4px 3px 12px; border: solid var(--chu-mo); border-width: 0 2px 2px 0; transform: rotate(45deg); } .sk-ma details[open] summary .so::after { margin-bottom: -1px; transform: rotate(-135deg); }
+.sk-ma details p { margin: 0 0 8px; } .sk-ma ul { margin: 0 0 8px; padding: 0; list-style: none; columns: 2; column-gap: 24px; font-size: var(--chu-nho); } .sk-ma li { padding: 3px 0; overflow-wrap: anywhere; break-inside: avoid; } .sk-ma details > small { display: block; margin-bottom: 10px; }
+@media (max-width: 860px) { .sk-ma summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; } .sk-ma summary .nhan { grid-row: 2; } .sk-ma summary .so { grid-row: 2; } .sk-ma summary b { grid-column: 1 / -1; } .sk-ma ul { columns: 1; } }
 
 /* Giám sát */
 .sk-mat { margin: 0 0 12px; padding: 11px 16px; font-weight: 600; color: #a3221a; background: #fdecea; border-radius: 12px; } .sk-mat[hidden] { display: none; }
