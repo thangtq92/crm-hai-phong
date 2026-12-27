@@ -144,7 +144,7 @@ def kiem(t):
     t.sql("UPDATE users SET role='giam_doc' WHERE id=?", t.id2)
     g = xem(s2)
     ok('giám đốc: thấy cả đội, trừ phân quyền và phép cần quyền giá', g['thu_nguoi']['so'] == 3 and 'thu_chung' in g and not {'thu_gia', 'thu_quyen'} & set(g), list(g))
-    ok('giám đốc chỉ xem: kiểm lại được, bỏ qua thì không', s2.post('kiem_so/chay', ma='thu_dat')[0] == 200 and s2.post('kiem_so/chay', ma='thu_quyen')[0] == 404 and s2.post('kiem_so/bo', ma='thu_nguoi', khoa='don:1', ly_do='đúng')[0] == 403)
+    ok('giám đốc chỉ xem: không ra lệnh kiểm lại, không bỏ qua được, màn được báo để ẩn nút', s2.post('kiem_so/chay', ma='thu_dat')[0] == 403 and s2.post('kiem_so/chay')[0] == 403 and not s2.get('kiem_so')[1]['duoc_bo'] and s2.post('kiem_so/bo', ma='thu_nguoi', khoa='don:1', ly_do='đúng')[0] == 403)
     t.sql("UPDATE users SET role='sale' WHERE id=?", t.id2)
 
     # ---------- Phân trang ----------

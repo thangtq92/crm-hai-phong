@@ -19,7 +19,7 @@ canh | [[Cần chú ý]] | Chưa gấp, xem trong tuần.
 tien | [[Số tiền liên quan]] | Cộng tiền ở các chỗ có vấn đề. Một đơn dính hai chỗ thì được cộng hai lần.
 nhom | Hàng nhóm | Chỉ xem tiền, kho, khách hay phân quyền.
 dong | Từng loại bất thường | Bấm để xem vì sao đáng lo, cách sửa và từng dòng.
-lai | [[Kiểm lại]] | Sửa xong bấm để có số mới ngay.
+lai | [[Kiểm lại]] | Sửa xong bấm để có số mới ngay. Người chỉ được xem không có nút này.
 :::
 
 ## Bước 2: Mở từng loại và sửa

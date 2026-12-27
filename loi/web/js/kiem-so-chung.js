@@ -60,7 +60,7 @@ const KS = {
       const veHong = l => l.length ? html`<section class="khoi ks-khoi"><div class="ks-tieu"><h2>${fmt.so(l.length)} phép bị hỏng, chưa biết đúng hay sai</h2></div>${l.map(p => html`<div class="ks-yen"><span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${p.loi || 'Chưa kiểm được, xem lý do trong dự án'}</small></span><span class="tt xau">Kiểm hỏng</span></div>`)}</section>` : '';
       const daKiem = het.some(p => p.luc !== '');
       ve(goc, html`<div class="dau"><div><h1>Kiểm tra dữ liệu</h1><p>${dang ? 'Đang kiểm lại, số sẽ tự cập nhật' : d.luc ? `Kiểm gần nhất ${fmt.gio(d.luc)}` : 'Chưa kiểm lần nào'}</p></div>
-          <button type="button" class="nut chinh" data-chay ${dang ? 'disabled' : ''}>${icon('lap')}<span>${dang ? `Đang kiểm ${dang.tong ? `${dang.xong}/${dang.tong}` : ''}` : 'Kiểm lại'}</span></button></div>
+          ${d.duoc_bo ? html`<button type="button" class="nut chinh" data-chay ${dang ? 'disabled' : ''}>${icon('lap')}<span>${dang ? `Đang kiểm ${dang.tong ? `${dang.xong}/${dang.tong}` : ''}` : 'Kiểm lại'}</span></button>` : ''}</div>
         ${daKiem ? html`<div class="dai-so ks-dai">${o('Cần xử lý ngay', nguy, { icon: 'canh', mau: 'do' })}${o('Cần chú ý', canh, { icon: 'chuong', mau: 'vang' })}
           ${oSo({ ten: 'Số tiền liên quan', so: fmt.tien(tien), icon: 'tien', mau: 'xanh', phu: 'Một đơn có thể nằm ở nhiều phép', giai: 'Cộng số tiền ở mọi phép đang có vấn đề. Đơn dính hai phép thì được cộng hai lần' })}</div>` : ''}
         ${n.loc?.(d) || ''}
@@ -69,7 +69,7 @@ const KS = {
           ${l.map(p => html`<div class="ks-phep" data-khoi="${KS.khoa(p)}">${KS.dauPhep(p)}<div class="ks-than" ${KS.mo.has(KS.khoa(p)) ? '' : 'hidden'}></div></div>`)}</section>` : ''; })}
         ${daKiem && !ds.some(p => p.tt === 'co') && dat.length ? html`<section class="khoi">${trong('Không thấy chỗ nào bất thường', hong.length || nguon.length ? 'Chỉ tính các phép đã kiểm được. Xem thêm phần chưa kiểm được bên dưới.' : '')}</section>` : ''}
         ${veHong(hong)}
-        ${chua.length ? html`<section class="khoi">${trong(`${fmt.so(chua.length)} phép chưa kiểm lần nào`, 'Bấm Kiểm lại để chạy ngay, hoặc chờ lượt tự chạy sau 3 giờ sáng.')}</section>` : ''}
+        ${chua.length ? html`<section class="khoi">${trong(`${fmt.so(chua.length)} phép chưa kiểm lần nào`, d.duoc_bo ? 'Bấm Kiểm lại để chạy ngay, hoặc chờ lượt tự chạy sau 3 giờ sáng.' : 'CRM tự kiểm sau 3 giờ sáng mỗi ngày.')}</section>` : ''}
         ${nguon.length ? html`<details class="khoi ks-dat"><summary><span class="tt">${fmt.so(nguon.length)} phép chưa có nguồn số để kiểm</span>${icon('xuong')}</summary><ul>${nguon.map(p => html`<li>${p.ten} <small>${[p.ten_da, p.loi || 'Chưa nối nơi có số này'].filter(Boolean).join(', ')}</small></li>`)}</ul></details>` : ''}
         ${dat.length ? html`<details class="khoi ks-dat"><summary><span class="tt tot">${fmt.so(dat.length)} phép đạt</span>${icon('xuong')}</summary><ul>${dat.map(p => html`<li>${p.ten}${p.ten_da ? html` <small>${p.ten_da}</small>` : ''}${p.bo ? html` <small>đang bỏ qua ${fmt.so(p.bo)} dòng</small> ${p.da ? '' : html`<button type="button" class="nut be phu" data-xem-bo="${KS.khoa(p)}">Xem</button>`}` : ''}</li>`)}</ul></details>` : ''}`);
       het.filter(p => p.tt === 'co' && KS.mo.has(KS.khoa(p))).forEach(veThan);
