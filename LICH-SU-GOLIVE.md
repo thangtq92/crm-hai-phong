@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.64 (đang chạy)** | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
+| **3.65 (đang chạy)** | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
+| 3.64 | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
 | 3.63 | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
 | 3.62 | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
 | 3.61 | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
@@ -92,6 +93,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.65, 27/12/2026 22:40
+
+**Cập nhật**
+- Ghi kết quả cuộc gọi: ô Chi tiết cuộc gọi mở sẵn ngay dưới hàng kết quả, gõ được trong lúc gọi.
+- Giao việc trong Chat nội bộ đủ mục: việc chính, người phụ trách chính, hạn, người phối hợp, việc cần làm, việc con, thế nào là xong, mô tả, ảnh và link. Có chi tiết thì CRM mở luôn phiếu cho từng người.
+- Gõ @ trong ô Việc chính để giao cả nhóm hoặc từng người. Việc từ ba người trở lên hiện gọn: mấy người đã xong, còn chờ ai.
+- Tin chat, câu hỏi, câu trả lời viết được tới 20.000 chữ, tin dài tự thu gọn. Hộp Hỏi lại, Trả lời có nút Chèn icon.
+- Mỗi người một icon trên một tin, icon mới thay icon cũ.
+- Hướng dẫn: sửa ba bài, chụp lại bảy hình.
+
+**Đã sửa lỗi**
+- Câu hỏi, câu trả lời quá dài trước đây bị cắt mà không báo, nay báo rõ.
+
+**Lỗi phát hiện, chưa sửa**
+- Bốn phép kiểm phần đơn hàng Thezela chưa đạt khi chạy riêng từng nhóm, đang tìm nguyên nhân.
+
+**Nguy cơ còn lại**
+- Giao cho nhiều người kèm chi tiết thì mỗi người có một phiếu riêng, sửa phiếu này không đổi phiếu kia.
+- Bản quay lại: `/root/truoc-g4f8c2895.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.64, 27/12/2026 21:40
 
