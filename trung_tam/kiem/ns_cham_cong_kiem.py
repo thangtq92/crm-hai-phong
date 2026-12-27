@@ -89,13 +89,21 @@ with May(8722) as m:
         m.gio(luc)
         return u.get(A + 'nay?gon=1')[1]['buoc']
     kt('buộc: trong ca chưa bắt đầu thì phải bắt đầu', buoc(c, '2026-12-21T09:00:00') == 'vao' and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '08:30')
-    kt('buộc: từ một giờ trước ca tới hết ca, ngoài ra không hỏi', [buoc(c, f'2026-12-21T{g}:00') for g in ('00:30', '07:29', '07:30', '12:10', '17:29', '17:30')] == ['', '', 'vao', '', 'vao', ''])
-    kt('buộc: Chủ nhật không hỏi', buoc(c, '2026-12-20T09:00:00') == '')
+    kt('buộc: cả ngoài giờ ca, chỉ trừ 00:00 tới 05:00', [buoc(c, f'2026-12-21T{g}:00') for g in ('00:30', '04:59', '05:00', '07:29', '07:30', '12:10', '17:30', '22:00')] == ['', ''] + ['vao'] * 6)
+    kt('buộc: Chủ nhật cũng hỏi', buoc(c, '2026-12-20T09:00:00') == 'vao' and c.get(A + 'nay?gon=1')[1]['nghi'])
+    sql("INSERT INTO ngay_le VALUES('2026-12-18','Lễ thử')")
+    kt('buộc: ngày lễ cũng hỏi', buoc(c, '2026-12-18T09:00:00') == 'vao')
+    sql("DELETE FROM ngay_le WHERE ngay='2026-12-18'")
+    def dt_nhac(luc):
+        m.gio(luc)
+        d = c.goi('GET', A + 'nay?gon=1', None, DD['iPhone'])[1]
+        return d['buoc'], d['nhac']
+    kt('điện thoại chỉ nhắc trong giờ ca', [dt_nhac(i) for i in ('2026-12-21T09:00:00', '2026-12-21T20:00:00', '2026-12-20T09:00:00')] == [('', 'vao'), ('', ''), ('', '')])
     don('c', 'phep', '2026-12-17')
     don('c', 'ngoai', '2026-12-16')
     don('c', 'phep', '2026-12-15', buoi='sang')
     don('c', 'phep', '2026-12-14', tt='cho')
-    kt('buộc: nghỉ cả ngày, làm ngoài có đơn thì không hỏi', [buoc(c, f'2026-12-{i}T09:00:00') for i in (17, 16)] == ['', ''])
+    kt('buộc: nghỉ cả ngày, làm ngoài có đơn thì không hỏi', [buoc(c, f'2026-12-{i}T{g}:00:00') for i in (17, 16) for g in ('09', '19')] == [''] * 4)
     kt('buộc: nghỉ buổi sáng thì chỉ hỏi buổi chiều', [buoc(c, f'2026-12-15T{g}:00') for g in ('09:00', '13:00')] == ['', 'vao'] and c.get(A + 'nay?gon=1')[1]['bat_dau'] == '13:30')
     kt('buộc: đơn chờ duyệt vẫn hỏi', buoc(c, '2026-12-14T09:00:00') == 'vao')
     kt('buộc: không phải HR thì không tắt được', a.post(A + 'cai-dat', {'viec': 'bat_buoc', 'bat': False})[0] == 403 and hr.get(A + 'cai-dat')[1]['bat_buoc'] is True)
@@ -169,7 +177,7 @@ with May(8722) as m:
 
     # ---------- Ngày nghỉ, lễ, đơn ----------
     ma, d = bam(a, 'vao', '2026-12-27T09:00:00')
-    kt('Chủ nhật vẫn chấm được', ma == 200 and d['ca'] is None and d['nghi'] and d['ra_tu'] == '2026-12-27T09:10:00', d)
+    kt('Chủ nhật vẫn chấm được, chấm rồi thì thôi chặn', ma == 200 and d['buoc'] == '' and d['ca'] is None and d['nghi'] and d['ra_tu'] == '2026-12-27T09:10:00', d)
     sql("INSERT INTO ngay_le VALUES('2026-12-28','Lễ thử')")
     ma, d = bam(a, 'vao', '2026-12-28T09:00:00')
     kt('ngày lễ chấm được, không tính trễ', ma == 200 and d['nghi'] and not d['muon'], d)

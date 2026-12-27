@@ -23,6 +23,8 @@ quen | [[Bổ sung giờ công]] | Đã tới từ sớm mà quên bấm thì g�
 
 Các nút này cũng có sẵn trên thanh đầu trang, đang ở màn nào cũng bấm được.
 
+Mở CRM trên máy tính mà chưa bấm thì màn [[Xác nhận bắt đầu làm việc]] hiện ra trước, ngày nào cũng vậy, kể cả Chủ nhật, ngày lễ và buổi tối. Ngày không có ca thì gửi thêm đơn [[Làm thêm giờ]] để được tính tăng ca.
+
 :::luu-y
 Bấm kết thúc trước giờ hết ca là tính về sớm. Nếu chỉ ra ngoài một lúc thì dùng Tạm dừng.
 :::
@@ -64,7 +66,7 @@ them | [[Thêm ca]] | Tạo ca mới khi có nhóm làm giờ khác.
 gio | Giờ của ca | Ngày làm trong tuần, giờ vào, giờ ra, nghỉ trưa.
 tre | Mức trễ cho phép | Tới trễ trong số phút này thì không tính trễ.
 sua | [[Sửa]] | Đổi giờ, đổi mức trễ, chọn người làm ca này.
-bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì trong giờ làm, ai chưa bấm sẽ được nhắc bấm trước khi vào việc.
+bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ngày nào mở CRM trên máy tính cũng phải bấm Bắt đầu trước, cả Chủ nhật và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi.
 :::
 
 :::luu-y

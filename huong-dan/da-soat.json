@@ -19,12 +19,12 @@
   "loi/web/js/chuong.js": "04adaa736041"
  },
  "cham-cong": {
-  "trung_tam/ns_cham_cong.py": "063e6d9bf549",
-  "trung_tam/web/js/ns-cham-cong.js": "d68117b65723",
+  "trung_tam/ns_cham_cong.py": "394cfb83a667",
+  "trung_tam/web/js/ns-cham-cong.js": "ccb5df332ff4",
   "trung_tam/ns_khong_dung.py": "d91358b9f4cd",
   "trung_tam/gui_thu.py": "c0dbc9fb50e6",
   "trung_tam/web/js/ns-khong-dung.js": "ff336a9dfc1b",
-  "loi/web/js/cham-nhanh.js": "a3ecfee5039b"
+  "loi/web/js/cham-nhanh.js": "f3a9ef48c491"
  },
  "cham-diem-cuoc-goi": {
   "loi/web/js/cham-diem.js": "c3f42f592f2b",
@@ -51,7 +51,7 @@
   "trung_tam/ns_loi_ngay.py": "6f2a94723ce7",
   "loi/web/js/diem-danh.js": "ff186f2067d4",
   "trung_tam/web/js/ns-loi.js": "4626a0ba9e77",
-  "trung_tam/web/js/ns-cham-cong.js": "d68117b65723",
+  "trung_tam/web/js/ns-cham-cong.js": "ccb5df332ff4",
   "trung_tam/web/js/ns-bang-cong.js": "c2fc32cc25e8"
  },
  "do-cham-lai": {
@@ -206,7 +206,7 @@
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "ac2da743d292",
   "trung_tam/toan_canh.py": "97e0774ae6bf",
-  "trung_tam/tai_khoan.py": "cd979a50be15",
+  "trung_tam/tai_khoan.py": "c69ed3c8abb7",
   "trung_tam/web/js/vp-khung.js": "e0efaded83e3",
   "trung_tam/web/js/vp-phong.js": "14850350485b",
   "trung_tam/van_phong.py": "388d2b055a05",
@@ -244,7 +244,7 @@
   "trung_tam/web/js/so-loi.js": "80727a4c1509",
   "trung_tam/giam_sat.py": "7f10d14530ea",
   "trung_tam/so_loi.py": "a3f2b2dcce2e",
-  "trung_tam/suc_khoe.py": "bfdadba927b0",
+  "trung_tam/suc_khoe.py": "38f67c15ed8b",
   "trung_tam/nhip_song.py": "a9a29be39b4f",
   "trung_tam/web/js/sa-ban.js": "380b2019153b",
   "trung_tam/web/js/sa-ban-ve.js": "8d35a296d3de",
@@ -259,7 +259,7 @@
   "trung_tam/web/js/khoi-dong.js": "fc5aa8fb1f3e",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
   "trung_tam/web/js/dang-nhap.js": "b3482478f6dc",
-  "trung_tam/tai_khoan.py": "cd979a50be15",
+  "trung_tam/tai_khoan.py": "c69ed3c8abb7",
   "trung_tam/nen.py": "148ebadc0906",
   "trung_tam/cai_dat_ht.py": "5651f5093a08"
  },

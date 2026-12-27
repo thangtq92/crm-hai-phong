@@ -25,8 +25,9 @@ CSS = ('chung.css', 'tam.css', 'trung-tam.css', 'du-an.css', 'so-loi.css', 'suc-
 JS = ('bao-loi.js', 'core.js', 'chuyen-dong.js', 'bieu-do.js', 'tam.js', 'phong-to.js', 'huong-dan.js', 'theo-doi.js', 'cot.js', 'muc-tieu.js', 'mt-dat.js', 'giao-viec.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'kiem-so-chung.js', 'kiem-so.js', 'du-an.js', 'ns-chung.js', 'ns-loi.js', 'ns-ho-so.js', 'ns-khong-dung.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'diem-danh.js', 'bao-may.js', 'chuong.js', 'trao-doi.js', 'thong-bao.js', 'gui-tin.js', 'theo-doi-tin.js', 'sao-luu.js', 'cai-dat-ht.js', 'dang-nhap.js', 'khoi-dong.js')
 # Gói tải sau, luật như SAU ở loi/crm/giao_dien.py. Tên ở đây là tên tệp js và css
 SAU = {'nhan-su': ('nhan-su', 'ns-ho-so', 'ns-luong'), 'cong': ('ns-loi', 'ns-khong-dung', 'ns-cham-cong', 'ns-don-tu', 'ns-bang-cong'), 'du-an': ('du-an',),
-       'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe', 'sao-luu', 'cai-dat-ht'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'viec': ('muc-tieu', 'mt-dat', 'giao-viec', 'gui-tin', 'theo-doi-tin', 'van-phong'),  # Văn phòng dùng MT.so để viết số mục tiêu
-        'tong-quan': ('tong-quan',), 'ban-do': ('ban-do',)}
+       'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'viec': ('muc-tieu', 'mt-dat', 'giao-viec', 'gui-tin', 'theo-doi-tin', 'van-phong'),  # Văn phòng dùng MT.so để viết số mục tiêu
+        'tong-quan': ('tong-quan',), 'ban-do': ('ban-do',), 'thong-bao': ('thong-bao', 'cai-dat-ht', 'sao-luu')}  # cai-dat-ht dùng App.tbPhan của thong-bao
+HAM_SAU = {'thong-bao': ('mayDangVao',)}  # hàm màn khác gọi, luật như loi/crm/giao_dien.py
 # Mở xong vài giây thì tải ngầm sẵn gói của các màn người này được vào. Mạng yếu thì thôi (App.taiTruoc tự xét)
 _TAI_NGAM = """if (QT && !location.hash) taiJs(App.pages['tong-quan']._sau).catch(() => { }); // màn đầu của khu quản trị, tải cùng lúc với lần hỏi đầu tiên
 addEventListener('load', () => setTimeout(() => {
@@ -94,7 +95,7 @@ def _anh_ma():
     return lambda chu: re.sub(r'/tt/img/[\w.-]+', lambda m: f'{m[0]}?v={ma[m[0]]}' if m[0] in ma else m[0], chu)
 
 
-_bo = goi.BoGoi(trang=_trang_goc, doc=_doc, moc=lambda d: goi.dau(_duong(d)), phu=lambda: (goi.dau(_duong(d)) for d in _ANH), anh=_anh_ma, sau=lambda: SAU, dau_goi='/tt/goi/', cuoi=_TAI_NGAM)
+_bo = goi.BoGoi(trang=_trang_goc, doc=_doc, moc=lambda d: goi.dau(_duong(d)), phu=lambda: (goi.dau(_duong(d)) for d in _ANH), anh=_anh_ma, sau=lambda: SAU, ham=HAM_SAU, dau_goi='/tt/goi/', cuoi=_TAI_NGAM)
 ban, so_lieu = _bo.ban, _bo.so_lieu
 
 
