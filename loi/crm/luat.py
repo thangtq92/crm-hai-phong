@@ -2,6 +2,7 @@
 
 Không thêm hàm ở đây nếu mới có một dự án cần: để ở phần riêng của dự án đó.
 """
+from . import du_an
 from .core import bo_dau, cong_ngay, hom_nay, ngay_vn, rows
 from .doanh_so import DON, HONG, KHACH, TINH
 
@@ -51,7 +52,12 @@ class Luat:
         """Sau mọi thay đổi đơn hàng của một khách."""
 
     def mau(self, db, nguoi):
-        """Nạp dữ liệu mẫu, trả số khách đã tạo. nguoi = người đang bấm. Dự án không thay hàm này thì không có nút tạo mẫu."""
+        """Nạp dữ liệu mẫu, trả số khách (dự án Dịch vụ: số hạng mục) đã tạo. nguoi = người đang bấm. Mặc định là bộ mẫu chung, dựng theo khai báo của dự án."""
+        if du_an.DV:
+            from . import mau_dich_vu as m  # nặng, chỉ nạp khi bấm tạo
+        else:
+            from . import mau_bo as m
+        return m.tao(db, nguoi)
 
     def bao_tin(self, db, moc, ng):
         """Tin riêng của dự án cho chuông thông báo, cùng dạng với bao_tin.tat_ca: {moc, tin, su_kien, nhan}. ng: bao_tin.Nguoi."""

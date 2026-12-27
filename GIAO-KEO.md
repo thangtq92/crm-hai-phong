@@ -54,7 +54,7 @@ Phần riêng: `du_an/<ma>/*.py` là gói `da` (`from crm.core import route`, `f
 | `kiem_ho_so(db, c, moi)` | sửa, kiểm ô riêng trước khi lưu; trả dict |
 | `sau_don(db, cid)` | sau mọi thay đổi đơn của khách; không làm gì |
 | `so_ngay(db, tu, den)` | số nộp Trung tâm (mục 5); tính từ `orders` |
-| `mau(db, nguoi)` | nạp dữ liệu mẫu, trả số khách; không thay hàm này = không có mẫu |
+| `mau(db, nguoi)` | nạp dữ liệu mẫu, trả số khách; không thay hàm này = dùng bộ mẫu chung (`crm/mau_bo.py`, loại Dịch vụ là `crm/mau_dich_vu.py`), dựng theo khai báo của dự án |
 
 `customers.trong_kho=1`: khách cũ nạp vào chưa đem ra chăm. Không tính "chưa giao ai", "chưa có lịch", phễu khách mới. Giao cho ai thì về 0.
 
@@ -70,6 +70,7 @@ Trung tâm mở `python -X utf8 loi/server.py` với biến: `CRM_DU_AN` (thư m
 | Đường | Trả |
 |---|---|
 | GET `/noi-bo/song` | `{ma, ten, phien_ban}` |
+| POST `/noi-bo/mau/tao` `{nguoi}` | nạp dữ liệu mẫu cho dự án vừa tạo, đã có dữ liệu thì 409; trả `{so}` |
 | GET `/noi-bo/nguoi` | `{ds:[{id,name,username,role,active,mau,anh,gioi,co_mk,so_khach}], vai_tro:[{id,ten,mo_ta,xem_het}]}`; `xem_het: true` = vai đọc hoặc tải được khách cả đội, chỉ Chủ hệ thống cấp được. Thiếu cờ thì Trung tâm coi như `true` |
 | GET `/noi-bo/mk?id=` | `{pw}` chuỗi băm scrypt cùng định dạng `bam_mk`, chỉ dùng khi Quản trị xác nhận nối tài khoản cũ và giữ mật khẩu |
 | POST `/noi-bo/nguoi` `{id?, name, role, active, anh?, gioi?, giao_cho?, gop?}` | `{id}`; tạo hoặc sửa người trong dự án. `gop: true` cùng `active: 0, giao_cho`: hai hồ sơ là một người, chuyển cả khách lẫn việc đang chờ |

@@ -236,6 +236,18 @@ def main():
         kt('Lịch sử giữ nguyên', sql('SELECT user_id FROM activities WHERE id=901') == [(90,)] and sql('SELECT owner_id FROM tasks WHERE id=904') == [(90,)])
         kt('Gộp rồi thì hết trong danh sách, không gộp lại được', not chu.get('/tt/api/nhan-su/cu?ma=khach-thu')[1]['ds'] and gop(chu)[0] == 400)
         nk = json.dumps(chu.get('/tt/api/nhat-ky?moi=50')[1], ensure_ascii=False)
+        # ---- Tạo kèm dữ liệu mẫu
+        t0 = time.time()
+        m, d = tao(ma='thu-mau', ten='Thử mẫu', logo='', mau=True)
+        kt('Tạo kèm dữ liệu mẫu', m == 200 and d.get('mau', 0) > 500 and 'mau_loi' not in d, (m, d))
+        print(f'  Tạo kèm mẫu mất {time.time() - t0:.1f} giây')
+        r = next(r for r in chu.get('/tt/api/mau')[1]['ds'] if r['ma'] == 'thu-mau')
+        kt('Mẫu có đủ khách, đơn, nhân viên, chưa lẫn khách thật', r['khach'] == d['mau'] and r['don'] > 200 and r['nv'] == 3 and r['that'] == 0, r)
+        kt('Không chọn thì không có mẫu', next(r for r in chu.get('/tt/api/mau')[1]['ds'] if r['ma'] == 'khach-thu')['nv'] == 0)
+        kt('Vào dự án thấy khách mẫu', chu.get('/thu-mau/api/me')[0] == 200 and chu.get('/thu-mau/api/mau/co')[1]['co'] is True, chu.get('/thu-mau/api/mau/co'))
+        m, d = chu.post('/tt/api/mau/xoa', {'ma': 'thu-mau', 'go': 'XÓA'})
+        r = next(r for r in chu.get('/tt/api/mau')[1]['ds'] if r['ma'] == 'thu-mau')
+        kt('Một nút xóa sạch', m == 200 and not (r['khach'] or r['don'] or r['nv'] or r['phieu']), (m, d, r))
         kt('Nhật ký có ghi', all(v in nk for v in ('Tạo dự án', 'Sửa thiết lập dự án', 'Tắt dự án')))
 
         # ---- Hỏng giữa chừng khi tạo: dự án không mở được
@@ -247,7 +259,8 @@ def main():
             with open(hong, 'w', encoding='utf-8') as f:
                 f.write(f"import os, runpy, sys\nif os.environ['CRM_DU_AN'].endswith('hong-mo'):\n    open(os.environ['CRM_DB'], 'w').close()\n    print('Cố ý hỏng để thử'); sys.exit(3)\n"
                         f"sys.path.insert(0, {os.path.dirname(that)!r})\nif os.environ['CRM_DU_AN'].endswith('hong-nguoi'):\n    from crm import noi_bo\n    def _h(*a):\n        raise noi_bo.Loi('Cố ý không thêm được người')\n"
-                        f"    noi_bo.DUONG[('POST', '/noi-bo/nguoi')] = _h\nrunpy.run_path({that!r}, run_name='__main__')\n")
+                        f"    noi_bo.DUONG[('POST', '/noi-bo/nguoi')] = _h\n"
+                        f"if os.environ['CRM_DU_AN'].endswith('hong-mau'):\n    from crm import noi_bo\n    def _m(*a):\n        raise noi_bo.Loi('Cố ý không nhập được mẫu')\n    noi_bo.DUONG[('POST', '/noi-bo/mau/tao')] = _m\nrunpy.run_path({that!r}, run_name='__main__')\n")
             p = mo_may(goc, {'HP_MAY_DU_AN': hong})
             chu.c.close()
             for ma, vi in (('hong-mo', 'Cố ý hỏng để thử'), ('hong-nguoi', 'Cố ý không thêm được người')):
@@ -255,6 +268,8 @@ def main():
                 kt(f'Tạo hỏng ({ma}): báo rõ lý do', m == 502 and vi in d.get('loi', ''), (m, d))
                 kt(f'Tạo hỏng ({ma}): không sót thư mục, dữ liệu, dòng trong bảng', not os.path.exists(os.path.join(da, ma)) and not os.path.exists(os.path.join(dl, ma)) and not [t for g in (da, dl) for t in os.listdir(g) if t.startswith('_tam')]
                    and not os.path.exists(os.path.join(dl, 'trung-tam', 'dang-tao.json')) and ma not in [x['ma'] for x in chu.get('/tt/api/du-an/ds')[1]['ds']], (os.listdir(da), os.listdir(dl)))
+            m, d = tao(ma='hong-mau', ten='Hỏng mẫu', logo='', mau=True)
+            kt('Nhập mẫu hỏng: vẫn có dự án, báo rõ lý do', m == 200 and 'Cố ý không nhập được mẫu' in d.get('mau_loi', '') and chu.get('/hong-mau/api/me')[0] == 200, (m, d))
             kt('Dự án khác không bị ảnh hưởng', cho(lambda: nv.get('/khach-thu/api/me')[0] == 200, 20))
         from kiem_tra import _so
         print(f'{_so - len(_sai)}/{_so} phép kiểm đạt. Thư mục thử: {goc}')

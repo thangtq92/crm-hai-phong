@@ -46,8 +46,8 @@
   });
 
   const xoaMau = (r, xong) => App.modal({
-    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn <b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả, kể cả phần bạn đã sửa trên đó.</p>
-      <p>${r.that ? `${fmt.so(r.that)} khách thật giữ nguyên.` : 'Dự án này chưa có khách thật nào, xóa xong danh sách khách sẽ trống.'} Nhân viên mẫu đang có người thật đăng nhập thì được giữ lại. CRM sao lưu dự án trước khi xóa.</p>
+    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn ${r.hang_muc != null ? html`<b>${fmt.so(r.hang_muc)}</b> hạng mục và <b>${fmt.so(r.nv)}</b> người giả` : html`<b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả`}, kể cả phần bạn đã sửa trên đó.</p>
+      <p>${r.hang_muc != null ? 'Hạng mục bạn tự thêm giữ nguyên.' : r.that ? `${fmt.so(r.that)} khách thật giữ nguyên.` : 'Dự án này chưa có khách thật nào, xóa xong danh sách khách sẽ trống.'} Nhân viên mẫu đang có người thật đăng nhập thì được giữ lại. CRM sao lưu dự án trước khi xóa.</p>
       ${o('Gõ XÓA để xác nhận', html`<input name="go" autocomplete="off" autocapitalize="characters">`)}`,
     luu: async f => { await api.post('/tt/api/mau/xoa', { ma: r.ma, go: f.go }); App.toast(`Đã xóa dữ liệu mẫu của ${r.ten}`); xong(); },
     mo: d => $('footer .chinh', d).classList.add('nguy'),
@@ -87,7 +87,7 @@
       M = (await api.get('/tt/api/mau')).ds;
       const co = r => r.khach || r.nv || r.phieu;
       const k = $('[data-mau]', el); if (k) ve(k, html`<h2>Dữ liệu mẫu</h2><p class="mo ch-mo">Khách, đơn, nhân viên giả để tập dùng. Xóa trước khi chạy thật để báo cáo đúng.</p>
-        ${M.map(r => dong(r.ten, r.loi || (co(r) ? `${fmt.so(r.khach)} khách, ${fmt.so(r.don)} đơn, ${fmt.so(r.nv)} nhân viên, ${fmt.so(r.phieu)} phiếu chấm` : 'Không có dữ liệu mẫu'), r.loi ? the('Chưa đọc được', 'xau') : co(r) ? html`<button type="button" class="nut" data-xoa-mau="${r.ma}">Xóa dữ liệu mẫu</button>` : the('Sạch', 'tot')))}`);
+        ${M.map(r => dong(r.ten, r.loi || (co(r) && r.hang_muc != null ? `${fmt.so(r.hang_muc)} hạng mục, ${fmt.so(r.nv)} người mẫu` : co(r) ? `${fmt.so(r.khach)} khách, ${fmt.so(r.don)} đơn, ${fmt.so(r.nv)} nhân viên, ${fmt.so(r.phieu)} phiếu chấm` : 'Không có dữ liệu mẫu'), r.loi ? the('Chưa đọc được', 'xau') : co(r) ? html`<button type="button" class="nut" data-xoa-mau="${r.ma}">Xóa dữ liệu mẫu</button>` : the('Sạch', 'tot')))}`);
     };
     const VIEC = {
       khai: () => khaiUngDung(S, async () => { await tai(); VIEC.noi(); }),

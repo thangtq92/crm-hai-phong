@@ -25,7 +25,7 @@ Các bước còn lại:
 2. **Giai đoạn.** Mỗi giai đoạn một dòng, có ngày bắt đầu và kết thúc. Chưa rõ ngày thì để trống.
 3. **Hạng mục.** Gõ từng dòng, hoặc bấm [[Dán từ Excel]] với bốn cột Tên, Giai đoạn, Loại, Hạn. Hạn ghi ngày/tháng/năm. Bỏ tích [[Khách duyệt]] ở hạng mục nội bộ.
 4. **Người tham gia.** Chọn người và vai trò.
-5. **Xem lại** rồi bấm [[Tạo dự án]].
+5. **Xem lại** rồi bấm [[Tạo dự án]]. Muốn tập dùng trước thì bật [[Nhập dữ liệu mẫu để dùng thử]]: có thêm hạng mục mẫu ở đủ các bước duyệt, xóa sạch được trong Cài đặt.
 
 | Vai trò | Làm được gì |
 |---|---|

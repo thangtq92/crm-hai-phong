@@ -116,7 +116,17 @@ Sản phẩm | Gõ từng món, hoặc dán danh sách từ Excel
 Thông tin khách | Những điều cần ghi thêm về khách
 Mốc chăm | Nhắc gọi khách chưa mua và khách đã mua vào ngày nào
 Quản lý | Ai phụ trách dự án
-Xem lại | Đúng hết rồi mới tạo
+Xem lại | Đúng hết rồi mới tạo. Muốn xem thử thì bật thêm dữ liệu mẫu
+:::
+
+### Nhập dữ liệu mẫu để dùng thử
+
+Ở bước [[Xem lại]], bật [[Nhập dữ liệu mẫu để dùng thử]] rồi mới bấm tạo. Dự án mở ra đã có khách, đơn, lịch chăm, sự cố, phiếu chấm, quảng cáo và nhân viên giả, nên màn nào cũng có số để xem và tập bấm. Tên khách mẫu đều có chữ "(mẫu)". Nhân viên mẫu không đăng nhập được.
+
+Dự án chưa có sản phẩm nào thì CRM thêm luôn năm món mẫu. Dự án dịch vụ thì có hạng mục ở đủ các bước duyệt.
+
+:::luu-y
+Số mẫu cộng vào Tổng quan công ty cho tới khi xóa. Trước khi nhập khách thật, vào Cài đặt của dự án, mục Dữ liệu và sao lưu, bấm [[Xóa dữ liệu mẫu]]. Đã có khách thật thì không nhập mẫu được nữa.
 :::
 
 Tạo xong thì làm ba việc: duyệt giá sản phẩm, đọc lại câu tư vấn cho hợp hàng mới, rồi nhập khách từ Excel.
