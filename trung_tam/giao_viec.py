@@ -2,7 +2,7 @@
 Quyền theo người quản lý trực tiếp trong hồ sơ nhân viên: quản lý giao cho người dưới quyền, Giám đốc và Chủ hệ thống giao cho mọi người, ai cũng đề xuất được việc cho chính mình. Việc nhắc khách hằng ngày vẫn ở màn Việc hôm nay của từng dự án, không trộn vào đây."""
 import datetime as dt
 
-from . import muc_tieu, nen, thong_bao
+from . import muc_tieu, nen, thong_bao, viec_chat
 from . import ns_nen as N
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
@@ -118,12 +118,12 @@ def ds_viec(x):
 
 @route('GET', '/tt/api/viec/toi')
 def cua_toi(x):
-    """Việc của mình: đang mở, chờ mình duyệt, kết quả mình đứng tên."""
+    """Việc của mình: đang mở, giao trong chat, chờ mình duyệt, kết quả mình đứng tên. xong_tuan gồm cả việc trong chat."""
     u, nay = x.user, N.nay()
     mo = hien(rows(x.db.execute(f'{COT} WHERE v.bo=0 AND v.ai=? AND v.tt<3 ORDER BY v.uu DESC,v.han,v.id LIMIT 100', (u['id'],))), u)
     t2 = _tuan(nay)[0]
-    xong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE bo=0 AND ai=? AND tt=3 AND xong_luc>=?', (u['id'], t2)).fetchone()[0]
-    return {'mo': mo, 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
+    xong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE bo=0 AND ai=? AND tt=3 AND xong_luc>=?', (u['id'], t2)).fetchone()[0] + viec_chat.xong_tu(u['id'], t2)
+    return {'mo': mo, 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
 
 
 def cho_duyet(u):

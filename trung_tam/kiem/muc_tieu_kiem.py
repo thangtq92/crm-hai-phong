@@ -131,6 +131,27 @@ with May360(0) as m:
     # ---------- Văn phòng, nhắc hạn ----------
     W = {p['tk']: p.get('giao') for p in gd.get(T + 'van-phong')[1]['nguoi']}
     kt('thẻ Văn phòng: tối đa 3 việc, ưu tiên trước', len(W[I['b']]['viec']) == 3 and W[I['b']]['viec'][0]['uu'] == 1 and W[I['b']]['so'] >= 4 and W[I['a']]['kq'][0]['ten'] == 'Video đạt chuẩn' and W[I['c']] is None, W)
+    # ---------- Việc giao trong chat ----------
+    C = T + 'tc/'
+    rieng = b.post(C + 'rieng', {'nguoi': I['c']})[1]['phong']['id']
+    nhom = tn.post(C + 'nhom', {'ten': 'Nhóm sale', 'nguoi': [I['b'], I['gd'], I['c']]})[1]['phong']['id']
+    vc = [b.post(C + 'viec', {'p': rieng, 'nd': 'Chuyện riêng hai người', 'ai': [I['c']], 'han': ngay(2) + 'T09:00'})[1]['tin']['id'],
+          tn.post(C + 'viec', {'p': nhom, 'nd': f"Gửi ảnh cho <@{I['b']}>", 'ai': [I['c'], I['b']], 'han': ngay(1) + 'T10:00'})[1]['tin']['id'], c.post(C + 'viec', {'p': nhom, 'nd': 'Tự nhớ', 'ai': [I['c']]})[1]['tin']['id']]
+    CT = lambda u: u.get(V + '/toi')[1]['chat']  # noqa: E731
+    THE = lambda u, i: next(p for p in u.get(T + 'van-phong')[1]['nguoi'] if p['tk'] == I[i])['giao']  # noqa: E731
+    r = CT(c)
+    kt('việc trong chat vào Việc của tôi: gần hạn trước, không hạn cuối, đúng người giao', r['tong'] == 3 and [v['tin'] for v in r['ds']] == [vc[1], vc[0], vc[2]] and [(bool(v['giao']), v['phong']) for v in r['ds']] == [(True, 'Nhóm sale'), (True, ''), (False, 'Nhóm sale')] and '<@' not in r['ds'][0]['ten'], r)
+    kt('chỉ thấy việc của mình', [CT(u)['tong'] for u in (b, tn, gd, la)] == [1, 0, 0, 0])
+    r = THE(gd, 'c')
+    kt('thẻ Văn phòng đếm đủ, chỉ bày lời ở nhóm người xem có mặt', r['chat']['so'] == 3 and len(r['chat']['viec']) == 2 and 'Chuyện riêng' not in str(r) and r['so'] == 0, r)
+    kt('Chủ hệ thống không ở trong nhóm thì chỉ thấy số', THE(chu, 'c')['chat'] == {'so': 3, 'tre': 0, 'viec': []}, THE(chu, 'c'))
+    m.crm('UPDATE tc_viec SET han=? WHERE tin_id=?', ngay(-1) + 'T10:00', vc[1])
+    kt('quá hạn thì báo trễ ở cả hai chỗ', CT(c)['ds'][0]['tre'] and THE(gd, 'c')['chat']['tre'] == 1 and THE(gd, 'c')['chat']['viec'][0]['tre'])
+    xt = c.get(V + '/toi')[1]['xong_tuan']
+    kt('đánh dấu xong thì rời cả hai chỗ, cộng vào số việc xong trong tuần', c.post(C + 'viec/xong', {'id': vc[1], 'xong': True})[0] == 200 and CT(c)['tong'] == 2 and THE(gd, 'c')['chat']['so'] == 2 and c.get(V + '/toi')[1]['xong_tuan'] == xt + 1 and CT(b)['tong'] == 1)
+    m.crm("UPDATE tc_tin SET xoa='x' WHERE id=?", vc[0])
+    m.crm("UPDATE tc_tv SET ra='x' WHERE phong_id=? AND tk_id=?", nhom, I['c'])
+    kt('việc đã thu hồi, nhóm đã rời thì không còn', CT(c) == {'tong': 0, 'ds': []} and THE(gd, 'c') is None)
     m.crm('UPDATE giao_viec SET han=? WHERE ai=? AND tt<2', ngay(-1), I['b'])
     m.gio(NAY + 'T09:00:00')
     m.crm('DELETE FROM tb_tin')

@@ -126,6 +126,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - POST /tt/api/muc-tieu/nhap {id, gia_tri}: số của kết quả nhập tay.
 - **Giao việc** (`trung_tam/giao_viec.py`; nhắc hạn, số chờ, thẻ Văn phòng ở `viec_nhac.py`). Bước `tt`: 0 chờ nhận, 1 đang làm, 2 chờ duyệt, 3 đã xong.
   - GET /tt/api/viec {ai?, kq?, cot?, tu?}: `{cot:[{tt, tong, ds}]}`, mỗi cột 20 việc; có `cot` và `tu` thì lấy tiếp một cột. Việc: `{id, ten, kq_id, kq_ten, han, uu, xong_khi, duyet, tt, xong_luc, tra, ai, giao, tre, lam:[nút người xem bấm được]}`.
+  - Việc giao trong Chat nội bộ (`viec_chat.py`, chỉ đọc): `viec/toi` có `chat:{tong, ds:[{tin, p, ten, han:'YYYY-MM-DDTHH:MM'|'', tre, giao, phong}]}` tối đa 50 việc, `giao` rỗng là tự ghi, `phong` rỗng là nhắn riêng; `xong_tuan` gồm cả việc này. `/tt/api/van-phong`: `giao` có thêm `chat:{so, tre, viec:[{ten, han, tre}] tối đa 2}`; `viec` chỉ gồm việc ở cuộc trò chuyện mà người xem cũng đang ở trong. Đánh dấu xong: POST /tt/api/tc/viec/xong.
   - GET /tt/api/viec/toi, /tt/api/viec/mot {id}, /tt/api/viec/giao (dữ liệu cho hộp giao việc).
   - POST /tt/api/viec {id?, ten, xong_khi, han, uu, duyet, kq_id?, ai}; POST /tt/api/viec/buoc {id, viec: nhan|xong|duyet|tra|bo, ly_do?}. 409: việc vừa đổi bước.
   - Ở `viec/mot` có `nhanh`: `{id, ten, tt, han, tre, duyet, xong_khi, lam:[nhan|xong|duyet|tra|hoi|lui|lui_duoc|lui_khong], lui:{id,han,nd}|null}`. Mỗi tin ở `tb` có `viec` cùng dạng, `hoi` (mã câu hỏi chờ mình trả lời), `hoi_lai` (hỏi lại người gửi được).

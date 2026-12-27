@@ -157,9 +157,9 @@ def ten_nguoi(ids):
     return {r[0]: r[1] for r in nen.db().execute(f'SELECT id,ten FROM tai_khoan WHERE id IN({dau_hoi(ids)})', ids)} if ids else {}
 
 
-def chu_thuong(nd):
-    """Đổi mã nhắc tên trong tin thành tên người."""
-    ten = ten_nguoi({int(i) for i in NHAC.findall(nd) if i != 'all'})
+def chu_thuong(nd, ten=None):
+    """Đổi mã nhắc tên trong tin thành tên người. ten: {id: tên} đã hỏi sẵn khi đổi cả danh sách."""
+    ten = ten if ten is not None else ten_nguoi({int(i) for i in NHAC.findall(nd) if i != 'all'})
     return NHAC.sub(lambda m: '@Tất cả' if m[1] == 'all' else '@' + ten.get(int(m[1]), 'người đã xóa'), nd)
 
 

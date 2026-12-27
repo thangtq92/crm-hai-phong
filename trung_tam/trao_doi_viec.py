@@ -1,4 +1,4 @@
-"""Chat nội bộ: giao việc ngay trong cuộc trò chuyện, có người nhận, hạn, tự nhắc trước hạn và khi quá hạn. Việc nhẹ trong chat, không phải mục tiêu OKR."""
+"""Chat nội bộ: giao việc ngay trong cuộc trò chuyện, có người nhận, hạn, tự nhắc trước hạn và khi quá hạn. Việc nhẹ trong chat, không phải mục tiêu OKR; hiện thêm ở Việc của tôi và thẻ Văn phòng qua viec_chat.py."""
 import datetime as dt
 import json
 

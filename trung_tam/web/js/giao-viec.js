@@ -19,6 +19,10 @@
     if (viec === 'xong') return App.modal({ tieuDe: v.duyet ? 'Gửi duyệt việc này?' : 'Việc này đã xong?', rong: 'nho', nut: nutCua(v, viec), than: html`<p class="mt-hop-ten"><b>${v.ten}</b><br><span class="mo">Xong khi: ${v.xong_khi}</span></p>${o('Ghi kết quả', html`<textarea name="ly_do" maxlength="300" rows="2" placeholder="Ví dụ: đã gọi 40 khách, 6 khách đặt lại"></textarea>`)}`, luu: async f => { await api.post(U + '/buoc', { id: v.id, viec, ly_do: f.ly_do }); App.toast(v.duyet ? 'Đã gửi duyệt' : 'Đã xong việc'); App.demViec(); App.lamMoi(); } });
     return guiBuoc(nut, v.id, viec);
   };
+  /* Việc giao trong Chat nội bộ: hai bước, đánh dấu xong ngay tại đây hoặc mở đúng tin để hỏi lại */
+  const hanChat = v => !v.han ? 'Không hạn' : `${v.tre ? 'Trễ' : 'Hạn'} ${v.han.slice(11)}${v.han.slice(0, 10) === homNay() ? ' hôm nay' : ' ' + fmt.ngayNgan(v.han)}`;
+  const theChat = v => html`<article class="mt-v ${v.tre ? 'tre' : ''}"><button type="button" class="mt-v-ten" data-mo-chat="${v.tin}">${v.ten}</button><small>${icon('chat')}<span>${v.phong || 'Nhắn riêng'}</span></small>
+    <footer><span>${v.giao ? `${v.giao} giao` : 'Tự ghi'}</span><time class="so">${hanChat(v)}</time></footer><div class="mt-nut"><button type="button" class="nut be chinh" data-xong-chat="${v.tin}">Đã xong</button><button type="button" class="nut be" data-mo-chat="${v.tin}">Mở chat</button></div></article>`;
   const gan = (el, tim) => { on(el, 'click', '[data-buoc]', b => lam(b, tim(+b.dataset.id), b.dataset.buoc)); on(el, 'click', '[data-viec]', b => MT.moViec(+b.dataset.viec)); };
 
   MT.moViec = async id => {
@@ -66,13 +70,16 @@
 
   /* ---------- Tab Việc của tôi ---------- */
   MT.veToi = async el => {
-    const D = await api.get(U + '/toi'), ds = [...D.mo, ...D.cho_duyet], uu = D.mo.filter(v => v.uu && v.tt < 2), khac = D.mo.filter(v => !v.uu && v.tt < 2), cho = D.mo.filter(v => v.tt === 2);
+    const D = await api.get(U + '/toi'), chat = D.chat, ds = [...D.mo, ...D.cho_duyet], uu = D.mo.filter(v => v.uu && v.tt < 2), khac = D.mo.filter(v => !v.uu && v.tt < 2), cho = D.mo.filter(v => v.tt === 2);
     const nhom = (ten, c, ai) => c.length ? html`<section><h2>${ten} ${dem(c.length)}</h2><div class="mt-luoi">${c.map(v => the(v, ai))}</div></section>` : '';
-    ve(el, html`<div class="mt-hai"><div class="mt-cot-chinh">${nhom('Chờ bạn duyệt', D.cho_duyet, true)}${nhom('Ưu tiên tuần này', uu, false)}${nhom('Việc khác', khac, false)}${nhom('Đang chờ duyệt', cho, false)}
-        ${ds.length ? '' : html`<div class="khoi">${trong('Bạn chưa có việc nào được giao', 'Việc quản lý giao sẽ hiện ở đây và ở chuông. Bạn cũng tự thêm được việc cho mình.')}</div>`}</div>
+    ve(el, html`<div class="mt-hai"><div class="mt-cot-chinh">${nhom('Chờ bạn duyệt', D.cho_duyet, true)}${nhom('Ưu tiên tuần này', uu, false)}${nhom('Việc khác', khac, false)}${chat.tong ? html`<section><h2>Giao trong chat ${dem(chat.tong)}</h2><div class="mt-luoi">${chat.ds.map(theChat)}</div>${chat.tong > chat.ds.length ? html`<button type="button" class="nut mt-them-o" data-het-chat>Xem đủ ${chat.tong} việc trong Chat nội bộ</button>` : ''}</section>` : ''}${nhom('Đang chờ duyệt', cho, false)}
+        ${ds.length || chat.tong ? '' : html`<div class="khoi">${trong('Bạn chưa có việc nào được giao', 'Việc quản lý giao sẽ hiện ở đây và ở chuông. Bạn cũng tự thêm được việc cho mình.')}</div>`}</div>
       <aside class="khoi"><h2>Kết quả tôi chịu trách nhiệm</h2>${D.kq.length ? html`<ul class="mt-toi-kq">${D.kq.map(k => html`<li><b>${k.ten}</b><p><span class="so">${k.an ? '' : `${k.nay == null ? '' : `Đang ${MT.so(k.nay, k.dv)}, `}đích ${MT.so(k.dich, k.dv)}`}</span> ${MT.nhan(k.muc)}</p>${MT.thanh(k.p, k.muc, k.nhip)}${k.nhap ? html`<button type="button" class="nut be" data-nhap="${k.id}">${icon('sua')}Nhập số</button>` : ''}</li>`)}</ul>` : html`<p class="mo">Quý này bạn chưa đứng tên kết quả nào.</p>`}
         <p class="mo nho-chu mt-ghi">${D.xong_tuan ? `Tuần này bạn đã xong ${D.xong_tuan} việc. ` : ''}Việc gọi, nhắn khách hằng ngày nằm ở màn Việc hôm nay của từng dự án.</p></aside></div>`);
     gan(el, id => ds.find(v => v.id === id));
+    on(el, 'click', '[data-mo-chat]', b => { const v = chat.ds.find(i => i.tin === +b.dataset.moChat); App.diToi('chat-nb', { p: v.p, tin: v.tin }); });
+    on(el, 'click', '[data-het-chat]', () => App.diToi('chat-nb', { x: 'viec' }));
+    on(el, 'click', '[data-xong-chat]', async b => { if (await App.lam(b, async () => { await api.post('/tt/api/tc/viec/xong', { id: +b.dataset.xongChat, xong: true }); return true; }, 'Đã xong, người giao thấy ngay trong chat')) App.lamMoi(); });
     on(el, 'click', '[data-nhap]', b => MT.nhapSo(D.kq.find(k => k.id === +b.dataset.nhap)));
   };
 

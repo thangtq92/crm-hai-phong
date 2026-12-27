@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Làm việc ưu tiên trước, xong thì gửi duyệt kèm một câu kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/web/js/giao-viec.js
+tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -29,6 +29,13 @@ Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm n
 :::luu-y
 Thấy không kịp hạn thì báo người giao sớm để họ dời. Người làm không tự đổi hạn được.
 :::
+
+## Việc giao trong Chat nội bộ
+
+Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện ở đây, mục [[Giao trong chat]], việc gần hạn đứng trước. Mỗi việc ghi rõ ai giao, ở nhóm nào.
+
+- Làm xong thì bấm [[Đã xong]] ngay tại đây, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
+- Chưa rõ thì bấm [[Mở chat]], CRM đưa tới đúng tin giao việc để hỏi lại.
 
 ## Con số mình đứng tên
 
