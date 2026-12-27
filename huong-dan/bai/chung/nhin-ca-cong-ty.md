@@ -102,6 +102,8 @@ Người chưa được giao việc, chưa đứng tên mục tiêu nào thì th
 
 Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
 
+Dưới cảnh văn phòng có thể có ô Trợ lý, nêu ai đang cần giúp và vì sao, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
 ### Đồng phục, nội thất và nét mặt
 
 Bàn ghế, cốc, sổ, bút, ấn phẩm và biển tên trong màn này theo nhận diện thương hiệu của công ty. Đồng phục tự đổi theo tháng:

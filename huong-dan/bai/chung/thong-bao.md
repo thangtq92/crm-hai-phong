@@ -26,6 +26,8 @@ Nhiều tin quá thì bấm [[Cần làm]] ở đầu khung. Lúc đó chỉ cò
 
 Có việc mới được giao, việc sắp tới hạn, việc được duyệt hay bị trả lại cũng báo ở đây, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
+Công ty bật Trợ lý thì giữa chiều có thêm một tin gộp các việc bạn còn dở, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
 Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái. Ở Trung tâm thì là nút [[Thông báo]] ở góc trên bên phải.
 
 ## Xử lý ngay trên chuông
