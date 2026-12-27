@@ -4,7 +4,7 @@ import os
 import re
 
 from . import api_anh, du_an, hang, san_pham
-from .core import Loi, bay_gio, bo_dau, chen, chuoi, doc_int, doc_ngay, ngay_vn, nhat_ky, one, route, sua, tien
+from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, route, sua, tien
 
 LOC_SP = {'': '1', 'ngoai_pos': "dang_ban=1 AND ma NOT IN(SELECT ma FROM sp_ngoai WHERE ma<>'')", 'ban': 'dang_ban=1', 'chua_duyet': 'dang_ban=1 AND gia_duyet=0', 'thieu_anh': "dang_ban=1 AND anh IN('','[]')", 'ngung': 'dang_ban=0'}
 ANH_TOI_DA = 8
@@ -58,6 +58,18 @@ def _ds_anh(v, cu=()):
     return ds
 
 
+def _ban_chay(x, ds):
+    """Số món bán ra trong 14 ngày gần nhất, trừ đơn hủy, đơn hoàn, món khách trả: theo ngày (đủ cả ngày trống) và 8 mã nhiều nhất trong ds. Người không xem cả đội thì chỉ tính khách mình phụ trách."""
+    dau, het = cong_ngay(hom_nay(), -13), x.co('xem_het')
+    ngay, ma = {cong_ngay(dau, i): 0 for i in range(14)}, {}
+    for m, n, so in x.db.execute(f"""SELECT d.ma, substr(o.created,1,10), SUM(d.so_luong-d.tra) FROM orders o JOIN don_dong d ON d.order_id=o.id {'' if het else 'JOIN customers c ON c.id=o.customer_id'}
+            WHERE o.created>=? AND o.created<? AND o.status NOT IN('Hủy đơn','Hoàn hàng') {'' if het else 'AND c.owner_id=?'} GROUP BY 1,2""", (dau, cong_ngay(hom_nay(), 1), *(() if het else (x.user['id'],)))):
+        ngay[n] += so
+        ma[m] = ma.get(m, 0) + so
+    co = sorted((d for d in ds if ma.get(d['ma'], 0) > 0), key=lambda d: (-ma[d['ma']], d['ma']))
+    return {'tong': sum(ngay.values()), 'so_ma': len(co), 'ngay': [{'ngay': n, 'so': s} for n, s in ngay.items()], 'top': [{'ma': d['ma'], 'ten': d['ten'], 'so': ma[d['ma']], **({'ton': d['ton']} if d.get('ton') else {})} for d in co[:8]]}
+
+
 @route('GET', '/api/san_pham', quyen=XEM)
 def ds_san_pham(x):
     """q (mã, tên), loc ('' | ban | chua_duyet | thieu_anh | ngung | con | het), nhom, trang, moi_trang. Mỗi mã kèm vi_tri (thứ tự trong cả danh mục).
@@ -81,6 +93,7 @@ def ds_san_pham(x):
             d['ton'] = {k: ton[d['ma']][k] for k in ('ban', 'no', 'tt')} if d['ma'] in ton else None
         if not sua_duoc:
             del d['ghi_chu']
+    hinh = {'hinh': _ban_chay(x, ds)} if x.q.get('hinh') == '1' else {}
     giu = {m for m, t in (ton or {}).items() if loc in t['muc']} if loc in ('con', 'het') else {r[0] for r in x.db.execute(f'SELECT ma FROM san_pham WHERE {LOC_SP[loc]}')}
     tim = bo_dau(x.q.get('q') or '').split()
     cac_nhom = sorted({d['nhom'] for d in ds if d['nhom']})
@@ -91,7 +104,7 @@ def ds_san_pham(x):
         von = hang.gia_von(x.db)
         for d in kq:
             d['gia_von'] = von.get(d['ma'])
-    return {'ds': kq, 'tong': len(ds), 'trang': trang, 'dem': dem, 'nhom': cac_nhom, 'ton': luc}
+    return {'ds': kq, 'tong': len(ds), 'trang': trang, 'dem': dem, 'nhom': cac_nhom, 'ton': luc, **hinh}
 
 
 @route('GET', '/api/san_pham/ma', quyen='cd_gia')

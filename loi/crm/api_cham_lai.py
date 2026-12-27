@@ -111,6 +111,18 @@ def _tong(db, tu, den):
     return ds, {n: dict(khoa=n, name=NHOM[n], **_cong([a for a in ds if a['nhom'] == n]), **han[n], chua_du=cho[n]) for n in NHOM}
 
 
+def _theo_ngay(ds):
+    """Theo nhóm khách rồi theo ngày chăm: tiền và đơn nhờ lần chăm của ngày đó. Cộng lại đúng bằng số của nhóm."""
+    kho = {}
+    for a in ds:
+        kho.setdefault((a['nhom'], a['ngay']), []).append(a)
+    kq = {n: [] for n in NHOM}
+    for (n, ngay), v in sorted(kho.items()):
+        d = _cong(v)
+        kq[n].append(dict(ngay=ngay, khach=d['khach'], don_con=d['don_con'], doanh_thu=d['doanh_thu']))
+    return kq
+
+
 def _tuoi(a):
     return max(t for t, _ in TUOI if a['nghi'] >= t)
 
@@ -135,5 +147,5 @@ def bao_cao_cham_lai(x):
                          theo_dot=sorted(_bang(nguoi, lambda a: min(a['dot'], 5), lambda k: 'Từ đợt 5' if k == 5 else f'Đợt {k}'), key=lambda d: d['khoa']))
     khac = x.db.execute(f"""SELECT COALESCE(SUM(loai='Bán'),0) so, COALESCE(SUM(total),0) tien FROM orders WHERE cu=0 AND cham_id IS NULL
         AND {CON_HIEU_LUC} AND NOT {nhap('')} AND created>=? AND created<?""", (tu, cong_ngay(den, 1))).fetchone()
-    return {'tu': tu, 'den': den, 'tong': tong, 'truoc': dict(tu=t2, den=d2, tong=_tong(x.db, t2, d2)[1]), 'chi_tiet': chi_tiet,
+    return {'tu': tu, 'den': den, 'tong': tong, 'truoc': dict(tu=t2, den=d2, tong=_tong(x.db, t2, d2)[1]), 'chi_tiet': chi_tiet, 'theo_ngay': _theo_ngay(ds),
             'tu_dat': dict(khac), 'co_mau': x.db.execute('SELECT 1 FROM customers WHERE mau=1').fetchone() is not None, 'quy_tac': dict(nguoi=NGUOI, tinh_don=TINH_DON, it_mau=IT_MAU)}

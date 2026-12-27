@@ -11,7 +11,7 @@ const C = 9333 + Math.floor(Math.random() * 500), tam = fs.mkdtempSync(path.join
 const cr = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${C}`, `--user-data-dir=${tam}`, '--no-first-run', '--no-proxy-server', '--disable-extensions', '--remote-allow-origins=*', '--lang=vi', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 setTimeout(() => { console.log('QUÁ GIỜ'); cr.kill(); process.exit(1); }, 30000 + 12000 * ds.length).unref();
 const MAY = { pc: [1100, 680, 1.5, false], dt: [390, 800, 1.6, true] };
-const TRO = `window.cho=ms=>new Promise(r=>setTimeout(r,ms));window.thay=e=>e&&e.getClientRects().length>0;window.tim=q=>{let e;try{e=[...document.querySelectorAll(q)].find(thay)}catch{}return e||[...document.querySelectorAll('button,a,summary,label,th,td,h1,h2,h3,b,small,span,p,div')].filter(e=>thay(e)&&e.textContent.trim().startsWith(q)).sort((a,b)=>a.textContent.length-b.textContent.length)[0]};
+const TRO = `window.cho=ms=>new Promise(r=>setTimeout(r,ms));window.thay=e=>e&&e.getClientRects().length>0;window.tim=q=>{let e;try{e=[...document.querySelectorAll(q)].find(thay)}catch{}return e||[...document.querySelectorAll('button,a,summary,label,th,td,h1,h2,h3,b,small,span,p,div,dt,em')].filter(e=>thay(e)&&e.textContent.trim().startsWith(q)).sort((a,b)=>a.textContent.length-b.textContent.length)[0]};
 window.bam=async q=>{let e;for(let i=0;i<40&&!(e=tim(q));i++)await cho(100);if(!e)throw Error('Không thấy: '+q);e.scrollIntoView({block:'nearest'});e.click();await cho(600)};window.go=async(q,v)=>{const e=tim(q);if(!e)throw Error('Không thấy ô: '+q);e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));await cho(600)};0`;
 let t; for (let i = 0; i < 60 && !t; i++) { await ngu(200); try { t = await (await fetch(`http://127.0.0.1:${C}/json/new?about:blank`, { method: 'PUT' })).json(); } catch { } }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
@@ -19,6 +19,7 @@ let n = 0, hong = 0, dang; const doi = {}; ws.onmessage = e => { const m = JSON.
 const g = (method, params = {}) => new Promise((r, x) => { const k = ++n; doi[k] = r; setTimeout(() => { if (doi[k]) { delete doi[k]; x(Error('quá 15 giây ở ' + method)); } }, 15000).unref(); ws.send(JSON.stringify({ id: k, method, params })); });
 const js = async s => { const r = await g('Runtime.evaluate', { expression: `(async()=>{${s}})()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description?.split('\n')[0]); return r.result?.result?.value; };
 await g('Page.enable'); await g('Runtime.enable');
+await g('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('hp-moi-bao',String(Date.now()))}catch{}" }); // lời mời bật thông báo che mất màn
 for (const s of ds) try {
   const [w, h, z, dt] = MAY[s.may || 'pc'];
   await g('Emulation.setDeviceMetricsOverride', { width: w, height: s.cao || h, deviceScaleFactor: z, mobile: dt });

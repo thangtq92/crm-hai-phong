@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, nen, ns_ho_so, ns_nen, thong_bao
+from . import anh, cai_dat_ht, du_an, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -50,14 +50,14 @@ def _han(gio=None):
     return (dt.datetime.now() + dt.timedelta(hours=gio)).isoformat(timespec='seconds')
 
 
-def theo_phien(tk):
-    """(tài khoản hoặc None, có vừa gia hạn không)"""
+def theo_phien(tk, giu=True):
+    """(tài khoản hoặc None, có vừa gia hạn không). giu=False: chuông của thẻ đang ẩn tự hỏi, không phải người đang dùng, nên không gia hạn phiên."""
     if not tk or len(tk) > 100:
         return None, False
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
         WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
-    if not u or u['het_han'] > _han(gio_giu() - 1):
+    if not u or not giu or u['het_han'] > _han(gio_giu() - 1):
         return u, False
     han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
     if han <= u['het_han']:  # đã chạm hạn phải đăng nhập lại
@@ -245,7 +245,7 @@ def toi(x):
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']}
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v)}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v)}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
@@ -430,7 +430,7 @@ def luu(x):
     """Thêm hoặc sửa một người, một lần cho mọi thứ: {id?, ten, ten_dang_nhap, vai_he_thong, mat_khau (khi thêm), anh?, gioi?, email?, ngay_sinh?,
     du_an?: {ma: vai trò | '__xem' | '' (rút)}, giao_cho?: {ma: hồ sơ nhận khách, 0 = chia sau}}. du_an chỉ cần nêu dự án có đổi.
     Kiểm hết quyền và dữ liệu ở mọi dự án rồi mới ghi. Lúc ghi mà một dự án hỏng thì các phần khác vẫn lưu:
-    trả {id, da_luu: [...], loi: [...], bao: [...]}. Dự án đang tắt thì nhận tên, avatar mới khi mở lại (khoa_bu)."""
+    trả {id, da_luu: [...], loi: [...], bao: [...]}. Tài khoản mới có luôn hồ sơ nhân viên, vai Chủ thì không phải chấm công (ns_tu_ho_so). Dự án đang tắt thì nhận tên, avatar mới khi mở lại (khoa_bu)."""
     b, t = x.body, None
     if b.get('id'):
         t = lay_tk(x, b['id'])
@@ -491,6 +491,7 @@ def luu(x):
             if all(isinstance(l, Bao) for l in kq):
                 da_luu.append(da['ten'])
                 xong.add(da['ma'])
+    loi += [Bao(c) for c in ns_tu_ho_so.theo_tai_khoan(x.user['id'], moi, t and t['vai_he_thong'])]
     if t:  # tên, avatar, giới tính trong từng dự án đi theo; dự án vừa đổi vai trò đã nhận rồi
         doi = {k2: moi[k] for k, k2 in (('ten', 'name'), ('anh', 'anh'), ('gioi', 'gioi')) if t[k] != moi[k]}
         for v in cho_trong(uid):

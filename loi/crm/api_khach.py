@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, don_pos, du_an, hang, ho_so, khach_vang, nguon, rules
+from . import api_anh, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -36,7 +36,7 @@ def _loc(x):
         dk.append('c.owner_id=?' if o else 'c.owner_id IS NULL')
         if o:
             ts.append(o)
-    tim, t = dk_tim(x.q.get('q'), ('c.name',), ('c.phone',))
+    tim, t = dk_tim(x.q.get('q'), (khach_so.TIM_TEN,), ('c.phone',))
     dk.append(tim)
     ts += t
     return ' AND '.join(dk), ts
@@ -217,7 +217,12 @@ def bang(x):
             LEFT JOIN tasks v ON v.id=(SELECT t.id FROM tasks t WHERE t.customer_id=c.id AND t.status='cho' ORDER BY t.due,t.id LIMIT 1)
           WHERE k.stt>? AND k.stt<=? ORDER BY k.stt""", [*ts, *xem, bo, bo + moi])):
         cot[d['status']]['ds'].append(d)
-    return {'cot': list(cot.values())}
+    if mot:
+        return {'cot': list(cot.values())}
+    # Mỗi cột bao nhiêu khách đang trễ việc, đếm trên mọi khách chứ không riêng các thẻ đã trả
+    tre = {r[0]: r[1] for r in x.db.execute(f"""SELECT c.status,COUNT(*) FROM customers c WHERE {dk}
+        AND c.id IN(SELECT customer_id FROM tasks WHERE status='cho' AND due<?) GROUP BY c.status""", [*ts, hom_nay()])}
+    return {'cot': list(cot.values()), 'tre': tre}
 
 
 LS_DAU = 20  # số dòng lịch sử trả kèm hồ sơ

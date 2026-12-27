@@ -5,10 +5,9 @@ Chỉ đơn loai='Bán' là một lần mua: số đơn, chốt, đơn đầu, m
 import calendar
 import datetime as dt
 
-from . import don_pos, du_an, hang, quyen
-from .api_don import CHUA_THU
+from . import don_so, du_an, hang, quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, doc_ngay, hom_nay, route, rows
-from .doanh_so import CON_HIEU_LUC, HONG, KHACH, LUC_XONG, MUA, MUA_LAI, POS_GOC, TINH, da_giao, da_thu, han_truoc, nhap
+from .doanh_so import CON_HIEU_LUC, HONG, KHACH, LUC_XONG, MUA, MUA_LAI, POS_GOC, TINH, da_giao, da_thu, han_truoc
 
 TOI_DA_NGAY = 366
 TOP_SP = 8  # danh mục tới số này thì hiện đủ, nhiều hơn thì hiện mấy mã bán chạy và gộp phần còn lại
@@ -273,9 +272,9 @@ def dashboard(x):
         return {'phan': [], 'rieng': True}
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
-    noi, a = ('', []) if ai is None else (' JOIN customers c ON c.id=o.customer_id WHERE c.owner_id=?', [ai])  # như danh sách ở màn Đơn hàng
-    d = dict(x.db.execute(f"""SELECT COALESCE(SUM(thu),0) chua_thu, COALESCE(SUM(thu*total),0) tien_chua_thu, COALESCE(SUM(tre),0) don_tre, COALESCE(SUM(so_hoan),0) don_so_hoan FROM (
-          SELECT o.total, ({CHUA_THU}) thu, (o.status IN('Chờ giao','Đang giao') AND o.eta<? AND NOT {nhap()}) tre, {f'({don_pos.SO_HOAN} AND NOT {nhap()})' if don_pos.co() else 0} so_hoan FROM orders o{noi}{' AND' if noi else ' WHERE'} (o.paid_at='' OR o.status IN('Chờ giao','Đang giao')))""", (hom_nay(), *a)).fetchone())
+    don = don_so.cong(x.db, *((['1'], []) if ai is None else (['c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
+    thu, that = [g for g in don if g[0]['thu']], [g for g in don if not g[0]['nhap']]
+    d = dict(chua_thu=sum(g[2] for g in thu), tien_chua_thu=sum(g[3] for g in thu), don_tre=sum(g[4] for g in that), don_so_hoan=sum(g[2] for g in that if g[0]['so_hoan']))
     qua_han = nay['tong']['viec_qua_han']
     if ai is None:
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,

@@ -9,76 +9,8 @@ import time
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DAY)
-from ns_chung import GOC, May, Nguoi  # noqa: E402
-
-GIA = f"""import json, os, sys, time
-sys.path.insert(0, {DAY!r})
-import datetime as dt
-import du_an_gia as g
-T = os.path.join(os.path.dirname(os.environ['CRM_DB']), 'toan-canh.json')
-cu = g.H.lam
-def so_ngay(tu, den):
-    nay, dau = dt.date.today(), max(dt.date.fromisoformat(tu), dt.date.today() - dt.timedelta(90))
-    return {{'ngay': {{(dau + dt.timedelta(i)).isoformat(): {{'don_moi': 10, 'doanh_so': 10_000_000}} for i in range((min(nay, dt.date.fromisoformat(den)) - dau).days + 1)}}, 'nay': {{}}, 'ghi_chu': {{}}, 'tu_nguon': 'thử'}}
-def lam(self, than):
-    o = self.ai()
-    if o and o.get('nb') and self.path.startswith('/noi-bo/toan-canh?'):
-        if not os.path.exists(T):
-            return self.json({{'loi': 'Không có'}}, 404)
-        with open(T, encoding='utf-8') as f:
-            d = json.load(f)
-        time.sleep(d.pop('cho', 0))
-        with open(T + '.dem', 'a') as f:
-            f.write('x')
-        return self.json(d, 400 if 'loi' in d else 200)
-    return cu(self, than)
-g.so_ngay, g.H.lam = so_ngay, lam
-s = g.ThreadingHTTPServer(('127.0.0.1', int(os.environ['CRM_PORT'])), g.H)
-s.daemon_threads = True
-s.serve_forever()
-"""
-DU_AN = (('mot', 'Dự án Một'), ('hai', 'Dự án Hai'), ('ba', 'Dự án Ba'), ('bon', 'Dự án Bốn'))
-
-
-def ky(**k):
-    return {'don': 100, 'tien': 50_000_000, 'da_giao': 40_000_000, 'da_thu': 1, 'hoan': 5, 'huy': 3, 'ads': None, 'hoa_hong': None} | k
-
-
-def ng(id_, ten, **k):
-    return {'id': id_, 'ten': ten, 'tien': 0, 'don': 0, 'tien_truoc': 0, 'lai': 0, 'khach': 0, 'lien_he': 0, 'viec_nay': 0, 'qua_han': 0, 'sap': 0, 'xong': 0} | k
-
-
-def goi(nguoi, **k):
-    return {'nay': ky(), 'truoc': ky(), 'nguoi': nguoi, 'chua_gan': {'don': 1, 'tien': 5, 'viec': 0}, 'khach': None, 'ton': None, 'ads_nguon': '', 'pos': None} | k
-
-
-class May360(May):
-    def gio(self, s):  # chạy lần đầu trước khi máy chủ mở: đặt sẵn các dự án
-        super().gio(s)
-        os.environ['HP_MAY_DU_AN'] = tep = os.path.join(self.tam, 'gia.py')
-        with open(tep, 'w', encoding='utf-8') as f:
-            f.write(GIA)
-        for ma, ten in DU_AN:
-            t = os.path.join(self.tam, 'du_an', ma)
-            if not os.path.exists(t):
-                os.makedirs(t)
-                with open(os.path.join(t, 'du_an.json'), 'w', encoding='utf-8') as f:
-                    json.dump({'ma': ma, 'ten': ten}, f)
-
-    def ghi_so(self, ma, d):
-        os.makedirs(os.path.join(self.tam, ma), exist_ok=True)
-        with open(os.path.join(self.tam, ma, 'toan-canh.json'), 'w', encoding='utf-8') as f:
-            json.dump(d, f)
-
-    def crm(self, lenh, *a):
-        c = sqlite3.connect(os.path.join(self.tam, 'trung-tam', 'crm.db'), timeout=10)
-        try:
-            kq = c.execute(lenh, a).fetchall()
-            c.commit()
-            return kq
-        finally:
-            c.close()
-
+from ns_chung import GOC, Nguoi  # noqa: E402
+from ns_du_an import DU_AN, May360, goi, ky, ng  # noqa: E402
 
 D = '/tt/api/toan-canh'
 
@@ -87,6 +19,52 @@ with May360(0) as m:
     sys.path.insert(0, GOC)
     from trung_tam import toan_canh as tc
     kt = m.kt
+
+    # ---------- 0. Số cũ trả ngay, tính lại ở nền ----------
+    goi_that, dem, cham, hong = tc.du_an.goi, [], [0], [False]
+
+    def gia_goi(ma, *a, **k):
+        dem.append(ma)
+        time.sleep(cham[0])
+        if hong[0]:
+            raise tc.Loi('Dự án đang mở lại')
+        return goi([]) | {'lan': len(dem)}
+    tc.du_an.goi = gia_goi
+    K = ('thu', '2026-12-01', '2026-12-01')
+
+    def gia_di(giay):
+        with tc._khoa:
+            tc._kho[K] = (time.monotonic() - giay, tc._kho[K][1])
+
+    def cho_nen():
+        het = time.time() + 20
+        while K in tc._dang and time.time() < het:
+            time.sleep(.02)
+    r1, r2 = tc._hoi(*K, []), tc._hoi(*K, [])
+    kt('còn mới thì không hỏi lại dự án', r1 is r2 and len(dem) == 1)
+    gia_di(tc.NHO + 1)
+    cham[0] = 3  # dự án trả lời chậm hẳn, để máy đang bận vẫn phân biệt được trả ngay với phải chờ
+    d1, d2, t0 = [], [], time.monotonic()
+    r3, r4 = tc._hoi(*K, d1), tc._hoi(*K, d2)
+    kt('số cũ trả ngay, báo đang tính lại, hai người cùng mở chỉ hỏi dự án một lần', r3 is r1 and r4 is r1 and d1 == d2 == ['thu'] and time.monotonic() - t0 < 2 and (cho_nen() or len(dem) == 2), dem)
+    d3, cham[0] = [], .1
+    kt('tính xong thì lượt sau có số mới, hết báo đang tính', tc._hoi(*K, d3)['lan'] == 2 and not d3)
+    gia_di(tc.CU + 1)
+    kt('quá cũ thì chờ số mới chứ không đưa số cũ', tc._hoi(*K, d3)['lan'] == 3 and not d3)
+    gia_di(tc.NHO + 1)
+    kt('chỗ không nhận số cũ thì luôn chờ số mới', tc._hoi(*K)['lan'] == 4)
+    gia_di(tc.NHO + 1)
+    hong[0], cham[0] = True, 0
+    tc._hoi(*K, [])
+    cho_nen()
+    try:
+        tc._hoi(*K, [])
+        r5 = 'có số'
+    except tc.Loi:
+        r5 = 'báo lỗi'
+    kt('tính lại không được thì bỏ số cũ, lượt sau báo đúng tình trạng', r5 == 'báo lỗi')
+    tc.du_an.goi = goi_that
+    tc._kho.clear()
 
     # ---------- 1. Hoa hồng ----------
     f = tc.hoa_hong

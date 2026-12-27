@@ -11,6 +11,8 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlencode, urlsplit
 
+from . import nhip_api
+
 NGUON, BAN = 'facebook', 'v26.0'
 CHUNG = {4, 17, 32, 341, 429, 613}  # giới hạn chung cho cả ứng dụng hoặc người dùng; mã 800xx chỉ riêng một tài khoản quảng cáo
 QUA_NHANH = {4, 17, 32, 341, 613, *range(80000, 80015)}
@@ -47,7 +49,7 @@ class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
         return None  # đi theo chuyển hướng là đưa khóa cho máy khác
 
 
-_mo = urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else []))
+_mo = nhip_api.Cua('facebook', urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else [])))
 
 
 def so(v):

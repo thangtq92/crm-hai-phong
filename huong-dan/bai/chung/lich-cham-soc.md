@@ -12,19 +12,19 @@ Việc hôm nay cho biết bây giờ làm gì. Lịch chăm sóc cho biết nh�
 ## Đọc lịch
 
 :::hinh ban-lich Nhìn ngày đỏ trước, rồi tới ngày đông
-qua | [[Việc quá hạn]] | Bấm để gom mọi việc đã trễ vào một danh sách. Xử lý chỗ này trước.
+qua | [[Quá hạn]] | Bấm để gom mọi việc đã trễ vào một danh sách. Xử lý chỗ này trước. Bấm [[Xem theo ngày]] để quay lại.
 them | [[Thêm việc]] | Tự đặt một việc cho khách, như hẹn gọi sau Tết.
-loai | Loại việc | Lọc theo từng loại. Mỗi loại một màu, vạch màu trong ô ngày cho biết ngày đó nhiều loại nào.
+loai | Loại việc | Lọc theo từng loại. Mỗi loại một màu, vạch màu trong ô ngày càng dài là loại đó càng nhiều việc.
 ngay | Ô ngày | Số bên phải là số việc. Ô đỏ là ngày đã qua mà còn việc chưa làm.
 kieu | [[Tuần]], [[Tháng]] | Xem gần để làm, xem xa để sắp.
 moc | [[Lịch tự đặt theo mốc nào?]] | Xem vì sao CRM đặt việc vào ngày đó.
 :::
 
-Bấm vào một ngày, danh sách khách của ngày đó hiện ra ở phần danh sách. Từ đây gọi được luôn.
+Bấm vào một ngày, danh sách khách của ngày đó hiện ra bên cạnh lịch. Từ đây gọi hoặc ghi kết quả được luôn.
 
 ## Dời một việc
 
-1. Kéo việc trong danh sách, thả vào ngày mới trên lịch. Giờ hẹn cũ được giữ nguyên.
+1. Kéo việc trong danh sách, thả vào ngày mới trên lịch. Giờ hẹn cũ được giữ nguyên. Không thả được vào ngày đã qua.
 2. Muốn đổi cả giờ thì bấm nút ba chấm ở cuối dòng, chọn [[Dời lịch]].
 3. Chọn ngày, thêm giờ nếu khách có hẹn giờ.
 
@@ -43,10 +43,10 @@ Chị Lan nói ra Tết mới mua. Bạn thêm việc "Gọi lại, chị hẹn 
 ## Trên điện thoại
 
 :::hinh ban-lich-dt Điện thoại mở sẵn lịch theo tuần
-qua | [[Việc quá hạn]] | Số trong ngoặc là số việc đã trễ.
+qua | [[Quá hạn]] | Số trong ngoặc là số việc đã trễ.
 tuan | Chuyển tuần | Bấm mũi tên, hoặc vuốt ngang trên lịch.
 ngay | Chọn ngày | Chạm vào ngày nào thì danh sách bên dưới đổi theo.
-ds | Danh sách việc | Nút điện thoại để gọi, nút ba chấm để dời lịch.
+ds | Danh sách việc | Nút điện thoại để gọi, nút ba chấm để dời lịch, mở hồ sơ.
 :::
 
 :::do

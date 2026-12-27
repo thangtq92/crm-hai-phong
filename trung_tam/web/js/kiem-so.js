@@ -9,8 +9,13 @@ App.page('kiem-so', {
       dong: (p, trang, bo) => api.get(A + '/dong', { ma: p.ma, trang, bo: bo ? 1 : '' }),
       bo: (p, khoa, ly_do) => api.post(A + '/bo', { ma: p.ma, khoa, ly_do }), boLai: (p, khoa) => api.post(A + '/bo-lai', { ma: p.ma, khoa }),
       ngoai: p => p.da ? (p.vao ? `/${p.da}/#kiem-so?ma=${p.ma}` : '') : null,
-      loc: d => html`${d.du_an.filter(x => x.loi).map(x => html`<p class="nhac vang ks-loi">${icon('canh')}<span><b>${x.ten}:</b> chưa lấy được kết quả kiểm. ${x.loi}</span></p>`)}
-        ${d.du_an.length ? html`<div class="loc ks-loc-da">${chon('da', [['tt', 'Phần chung công ty'], ...d.du_an.map(x => [x.ma, x.ten])], q.da, { rong: 'Mọi dự án', nhan: 'Dự án' })}</div>` : ''}`,
+      loc: d => html`${d.du_an.filter(x => x.loi).map(x => html`<p class="nhac vang ks-loi">${icon('canh')}<span><b>${x.ten}:</b> chưa lấy được kết quả kiểm. ${x.loi}</span></p>`)}`,
+      /* Dự án nào còn nhiều dòng cần xem nhất. Bấm cột để lọc, bấm lại để bỏ */
+      tam: (d, da) => {
+        if (!d.du_an.length) return '';
+        const cot = [...d.du_an.map(x => [x.ma, x.ten]), ['tt', 'Chung']].map(([khoa, ten]) => ({ khoa, ten, so: KS.cong(d.ds.filter(p => p.tt === 'co' && (p.da || 'tt') === khoa), 'so'), giai: khoa === 'tt' ? 'Phần chung công ty' : ten }));
+        return Tam.cot({ icon: 'gon', ten: 'Dòng cần xem theo dự án', nut: da ? html`<button type="button" class="ks-bo-da" data-da="">Mọi dự án</button>` : '', thuoc: 'data-da', dang: da || '-', ds: cot });
+      },
     });
   },
 });

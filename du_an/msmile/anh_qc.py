@@ -19,7 +19,7 @@ def _tai(url):
     u = urlsplit(url)
     if not (u.scheme == 'https' and not u.username and u.port in (None, 443) and (u.hostname or '').endswith('.fbcdn.net') or url.startswith(fb.goc() + '/') and fb.goc().startswith('http://127.0.0.1')):
         return ''
-    with fb._mo.open(urllib.request.Request(url, headers={'User-Agent': 'CRM'}), timeout=15) as r:
+    with fb._mo.tho.open(urllib.request.Request(url, headers={'User-Agent': 'CRM'}), timeout=15) as r:
         return api_anh.ghi_anh(api_anh.thu_muc(), r.read(NANG + 1), '', 'fb', 5000, NANG)
 
 

@@ -22,7 +22,7 @@ from urllib.parse import quote, urlencode, urljoin, urlsplit
 from .. import core, du_an, kho_anh
 from ..core import bay_gio, bo_dau, chuoi, rows
 from ..doanh_so import CHUA_LEN
-from . import cau_hinh, ghi_cau_hinh, lay_khoa, pancake as pc
+from . import cau_hinh, ghi_cau_hinh, lay_khoa, nhip_api, pancake as pc
 from .pancake import LoiPancake
 
 MA = 'chat'                     # settings nguon_chat: {bat, ngay, bat_luc, ai: {...}}; khóa từng Page: bi-mat.json 'chat:<id>'
@@ -83,7 +83,7 @@ def goc():
     return 'https://pages.fm/api'
 
 
-_mo = urllib.request.build_opener(pc._KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else []))
+_mo = nhip_api.Cua('chat', urllib.request.build_opener(pc._KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else [])))
 _khoa_nhip, _lan_goi = threading.Lock(), {}
 
 

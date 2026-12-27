@@ -12,22 +12,22 @@ Khách mất nhiều nhất không phải vì từ chối, mà vì không ai đ�
 ## Ba kiểu khách bị rơi
 
 :::hinh ban-roi Bấm vào con số để xem đúng những khách đó
-chua | [[Chưa ai phụ trách]] | Số này lớn hơn 0 thì giao khách ngay trong ngày.
+chua | [[Khách chờ chia]] | Số này lớn hơn 0 thì giao khách ngay trong ngày.
 trong | [[Đã giao nhưng trống lịch]] | Nguy hiểm nhất, vì nhìn qua tưởng đã có người lo.
 qua | [[Quá hạn chưa gọi]] | Có lịch rồi, chỉ cần người gọi.
 :::
 
 | Kiểu | Nghĩa là gì | Xử lý |
 |---|---|---|
-| [[Chưa ai phụ trách]] | Có khách, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
+| [[Khách chờ chia]] | Khách gọi được, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
 | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không việc nào nhắc gọi | Đặt việc tiếp theo |
 | [[Quá hạn chưa gọi]] | Có việc, đã qua ngày mà chưa làm | Nhắc người phụ trách, hoặc giao lại |
 
 ## Làm mỗi sáng, chừng năm phút
 
-1. Mở màn Hiệu quả chăm lại. Ô này cũng có ở Cài đặt, mục Quy trình chăm lại.
+1. Mở màn Hiệu quả chăm lại, hoặc Cài đặt, mục Quy trình chăm lại. Số nào còn khách thì có màu đỏ, bằng 0 thì màu nhạt.
 2. Bấm vào con số để xem đúng những khách đó.
-3. Xử lý Quá hạn trước, vì đây là khách đã được hẹn.
+3. Xử lý Quá hạn trước, vì đây là khách đã được hẹn. Còn khách chờ chia thì bấm [[Chia khách cho sale]].
 4. Ở Việc hôm nay, bấm tên người có dòng [[Đang dồn việc quá hạn]] để biết ai cần san bớt việc.
 
 :::luu-y
@@ -49,10 +49,10 @@ phu | [[Phụ trách]] | Người đang giữ khách.
 
 Bấm vào tên khách để biết đã nói gì, mua gì và cần làm gì tiếp.
 
-:::hinh ban-ho-so Đọc việc tiếp theo trước, rồi mới gọi
+:::hinh ban-ho-so Đọc ô Nên làm tiếp trước, rồi mới gọi
 ten | Khách là ai | Tên, số, trạng thái, người phụ trách, tỷ lệ hoàn hàng.
-tiep | [[Việc tiếp theo]] | Việc CRM đang nhắc. Gọi, lên đơn, dời ngày ngay ở đây.
-nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải quay lại Việc hôm nay.
+tiep | [[Nên làm tiếp]] | Việc CRM đang nhắc và lời gợi ý cho khách này. Gọi, nhắn, lên đơn, dời hẹn ngay ở đây.
+nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải quay lại Việc hôm nay. Không thấy kết quả cần chọn thì bấm [[Kết quả khác]].
 tab | Các phần | Lịch sử, đơn hàng, việc, sự cố của riêng khách này.
 gan | [[Gần đây]] | Những lần nói chuyện gần nhất và ai đã nói.
 :::

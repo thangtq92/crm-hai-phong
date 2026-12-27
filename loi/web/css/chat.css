@@ -75,3 +75,4 @@ html:has(.trang-tin-nhan) { --cao-tren: 0px; --cao-duoi: 0px; } html:has(.trang-
   .tnk-hop .tnk-bang-the { display: flex; max-height: none; overflow-x: auto; scrollbar-width: none; padding: 5px 8px; gap: 5px; } .tnk-hop .tnk-bang-the:empty { display: none; } .tnk-bang-the button { flex: none; height: 34px; padding: 0 12px; border-radius: 17px; font-size: 12.5px; line-height: 34px; } .tnk-soan { padding-bottom: calc(8px + var(--an-toan)); } .tnk-soan-nut .nut { min-height: 42px; } .tnk-nhap .nhom-nut .nut { flex: 1; min-height: 44px; } .tnk-pop-mau button { grid-template-columns: 1fr; gap: 0; }
   .tnk-hang.ba { grid-template-columns: 1fr; } .tnk-chi { flex-wrap: wrap; } .tnk-nv select { width: 54%; }
 }
+@media (max-width: 480px) { .tnk-ve { gap: 9px; } .tnk-ve .nut { padding-inline: 9px; } .tnk-ve h1 { font-size: 16.5px; letter-spacing: -.3px; } }

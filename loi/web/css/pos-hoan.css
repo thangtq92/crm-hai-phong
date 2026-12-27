@@ -16,3 +16,6 @@
   .pos-hoan-hut { max-width: none; } .pos-hoan-bt { min-height: 42px; }
   .pos-hoan-hang { max-width: none; } .pos-hoan-nut .nut { flex: 1 1 auto; min-height: 42px; }
 }
+.pos-hoan .loc { align-items: center; } .pos-hoan .loc .pos-hoan-chu { flex: 1 1 300px; margin: 0; }
+.pos-hoan .tm-cot { min-height: 132px; } .pos-hoan .tm-cot > * { max-width: 110px; } .pos-hoan .tm-cot i { background: #f0c48f; } .pos-hoan .tm-cot > :last-child i { background: #cf4a3f; } .pos-hoan .tm-chu { grid-template-columns: minmax(0, 1fr); } .pos-hoan .tm-chu > * { min-height: 28px; } .pos-hoan .tm-chu span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) { .pos-hoan .loc:has(> input[name=q]) { flex-wrap: wrap; } .pos-hoan .loc > input[name=q], .pos-hoan .loc .pos-hoan-chu { flex: 1 0 100%; width: 100%; } }

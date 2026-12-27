@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-so.js
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -25,13 +25,22 @@ Chủ hệ thống và Giám đốc mở được màn này trong phần quản 
 
 :::hinh ht-suc-khoe Phòng điều hành ở đầu màn
 chung | Dòng chữ góc trái | Việc nặng nhất đang có. Màu xanh thì đóng màn lại được rồi.
-nut | Từng dự án | Bao nhiêu lượt dùng mỗi phút. Có vòng đỏ hoặc vàng thì bấm vào xem lý do.
-may | Máy chủ ở giữa | Các chấm chạy về đây là lượt dùng thật. Chấm đi chậm là CRM đang trả lời lâu.
+nut | Dãy tủ phía sau | Mỗi dự án hai tủ, nhãn ghi số lượt dùng mỗi phút. Đèn viền tủ đỏ hoặc vàng thì bấm vào xem lý do.
+may | Máy chủ ở giữa | Ba tủ từ trái sang là CPU, RAM, ổ đĩa; đèn sáng càng cao là dùng càng nhiều. Chấm sáng to là lượt dùng thật, đi chậm là CRM đang trả lời lâu.
+xl | Bốn nhãn xanh | Bốn bước dữ liệu đi qua: nhận yêu cầu, đồng bộ với hệ thống ngoài, ghi dữ liệu, sao lưu.
 dh | Bốn đồng hồ | Máy đang gánh nặng tới đâu và trả lời mất mấy giây.
 tin | [[Vừa diễn ra]] | Việc mới xảy ra, mới nhất ở trên.
 :::
 
-Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Lúc không ai dùng thì không có chấm nào chạy, như vậy là bình thường.
+Hàng phía trước là người đang dùng (bàn làm việc), các kết nối (tủ mạng), kho dữ liệu (tủ ổ đĩa) và bản sao lưu (két). Màn lớn trên tường là số lượt dùng trong 5 phút qua.
+
+Vạch dưới nhãn xanh chạy là bước đó vừa có việc. Con số bay lên, như +4 lượt, là số vừa phát sinh.
+
+Có chuyện cần xử lý thì hàng [[Cần xem]] hiện ngay dưới hình. Bấm vào để đọc cách xử lý từng việc.
+
+Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Vệt sáng nhỏ chảy đều là đường truyền đang thông. Lúc không ai dùng thì chỉ còn vệt nhỏ, không có chấm to, như vậy là bình thường.
+
+Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Khung Việc nên làm tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
 
 Ngay dưới hình là năm nhóm, nhóm nào vàng hay đỏ thì chuyện nằm ở đó. Kéo xuống nữa có khung cảnh báo.
 
@@ -42,6 +51,40 @@ nguong | [[Mức cảnh báo]] | Để người phụ trách kỹ thuật chỉn
 :::
 
 Cảnh báo tự chuyển sang [[Đã ổn lại]] sau khi mọi thứ bình thường {{trung_tam/giam_sat.py:ON}} phút liền. Bạn không phải tự đóng.
+
+## Xem các kết nối với hệ thống khác
+
+CRM lấy đơn, tin nhắn và chi phí quảng cáo từ nơi khác về. Kết nối đứt thì số trên CRM cũ dần mà không ai hay.
+
+Trên hình đầu màn, khối [[Kết nối API]] cho biết đang nối mấy hệ thống. Bấm vào khối đó, chọn [[Xem từng kết nối]] để tới khung [[Kết nối với hệ thống khác]]. Mỗi hệ thống có một thẻ, thẻ có chuyện đứng trước:
+
+| Hệ thống | CRM dùng để làm gì |
+|---|---|
+| POS Cake | Lấy đơn, sản phẩm, tồn kho |
+| Facebook Ads | Lấy chi phí, chiến dịch; bật tắt, lên camp |
+| Tin nhắn Pancake | Lấy và gửi tin nhắn Facebook |
+| Claude AI | Đọc tin nhắn, soạn đơn nháp |
+| Google Sheet | Tự lấy số từ bảng tính |
+| Google Drive | Giữ bản sao lưu |
+
+Hệ thống chưa dùng thì nằm ở dòng [[Chưa nối]] dưới cùng.
+
+Trên mỗi thẻ, đọc theo thứ tự:
+
+1. Đồng bộ lúc nào. Đây là lần gần nhất CRM lấy được số.
+2. [[Lượt gọi 24 giờ]] và [[Lượt hỏng]]. Vài lượt hỏng rồi chạy lại được thì không sao.
+3. [[Chờ trả lời]]. Số này lớn là bên kia đang chậm, không phải CRM chậm.
+4. Từng dự án. Chủ hệ thống bấm [[Mở]] để tới đúng chỗ nối của dự án đó.
+
+| Màu trên thẻ | Nghĩa là | Bạn làm gì |
+|---|---|---|
+| Xanh, [[Đang đồng bộ]] | Số đang về đều | Không phải làm gì |
+| Cam, [[Cần xem]] | Lượt gần nhất hỏng hoặc về trễ | CRM tự thử lại. Quá một giờ chưa hết thì mở dự án xem lý do |
+| Đỏ, [[Cần nối lại]] | Kết nối đã dừng hoặc quá lâu chưa có số mới | Mở dự án đó và nối lại |
+
+:::luu-y
+Thẻ Google Drive không có số lượt gọi vì chạy theo lịch riêng. Claude AI chỉ chạy khi có khách nhắn, nên lâu không có lượt nào vẫn có thể bình thường.
+:::
 
 ## Khi có vàng hoặc đỏ
 

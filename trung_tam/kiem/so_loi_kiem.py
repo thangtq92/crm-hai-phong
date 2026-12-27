@@ -152,3 +152,5 @@ with May(8727) as m:
     m.kt('bỏ qua một lỗi', chu.post('/tt/api/so-loi/danh-dau', {'id': s.get('id'), 'tt': 'bo_qua'})[0] == 200 and chu.get('/tt/api/so-loi?tt=bo_qua')[1]['dem']['bo_qua'] == 1 and chu.post('/tt/api/so-loi/danh-dau', {'id': 99999, 'tt': 'moi'})[0] == 404)
     m.kt('sổ nằm riêng, không chung tệp với tài khoản', os.path.exists(os.path.join(m.tam, 'trung-tam', 'so-loi.db')))
     m.kt('trang Trung tâm nạp phần báo lỗi trước tiên', 'bao-loi.js' in str(chu.get('/')[1]).split('core.js')[0])
+    d = chu.get('/tt/api/so-loi')[1]
+    m.kt('hình 14 ngày: cột cuối bằng số lần hôm nay, lỗi theo dự án cộng lại bằng ô Chưa sửa', len(d['hinh']['theo_ngay']) == 14 and d['hinh']['theo_ngay'][-1]['lan'] == d['nay'] > 0 and sum(d['hinh']['theo_da'].values()) == d['dem']['mo'], d['hinh'])

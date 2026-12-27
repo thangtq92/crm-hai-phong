@@ -1,4 +1,5 @@
 /* Thẻ Nhân bản của màn Tăng, tắt, lên camp (nhan-ban.js) */
+[data-nb] .dk-moi { margin: 0 0 12px; }
 .nb-khung { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 16px; align-items: start; }
 .nb-loc { margin-bottom: 12px; } .nb-loc [type=search] { flex: 1 1 240px; } .nb-loc select { max-width: 190px; }
 .nb-camp { margin-top: 10px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); } .nb-camp.chon { border-color: var(--chinh); }
@@ -26,4 +27,6 @@
 .nb-xem input[name^=ten] { width: 100%; min-width: 260px; } .nb-xem .o-tien { width: 122px; text-align: right; } .nb-xem :is(td, th):nth-child(2) { width: 100%; }
 .nb-day { display: none; }
 @media (max-width: 1240px) { .nb-khung { grid-template-columns: minmax(0, 1fr); } .nb-phai { position: static; max-height: none; } .nb-day:not([hidden]) { display: flex; position: sticky; bottom: calc(var(--cao-duoi) + 12px); z-index: 3; margin: 12px auto 0; box-shadow: var(--bong-noi); } }
-@media (max-width: 860px) { .nb-dau { grid-template-columns: auto minmax(0, 1fr); } .nb-kq { grid-column: 1 / -1; justify-content: flex-start; padding-left: 8px; } .nb-dai { grid-column: 1 / -1; padding-left: 8px; overflow: hidden; } .nb-loc select { max-width: none; } .nb-bai-ds { grid-template-columns: minmax(0, 1fr); margin-left: 0; } .nb-nhom-dau .dk-so { margin: 0 0 8px 12px; } .nb-ten b { white-space: normal; } .nb-xem input[name^=ten] { min-width: 180px; } }
+@media (max-width: 860px) { .nb-tick { min-width: 44px; min-height: 44px; } .nb-dau { grid-template-columns: auto minmax(0, 1fr); } .nb-kq { grid-column: 1 / -1; justify-content: flex-start; padding-left: 8px; } .nb-dai { grid-column: 1 / -1; padding-left: 8px; overflow: hidden; } .nb-loc { margin-bottom: 4px; } .dau:has(+ [data-nb]) p { display: none; } .nb-cach label { min-height: 44px; } .nb-bai-ds { grid-template-columns: minmax(0, 1fr); margin-left: 0; } .nb-nhom-dau .dk-so { margin: 0 0 8px 12px; } .nb-ten b { white-space: normal; } .nb-xem input[name^=ten] { min-width: 180px; } }
+/* Máy tính: tên camp chiếm cả hàng đầu, mẫu và kết quả ở hàng hai, để không cắt mất đuôi tên */
+@media (min-width: 861px) { .nb-mo { grid-column: 2 / -1; } .nb-dai { grid-area: 2 / 2; flex-wrap: wrap; } .nb-kq { grid-area: 2 / 3; } .nb-ten b { white-space: normal; overflow-wrap: anywhere; } }

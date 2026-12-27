@@ -23,7 +23,7 @@ Dự án có nối POS Cake thì đơn giao hụt tự hiện ở đây, không 
 :::hinh kho-pos-hoan Đơn cần cứu, theo tin của hãng vận chuyển
 cuu | [[Cần cứu]] | Nhìn trước tiên. Đơn hãng giao chưa được, còn kịp gọi.
 ve | [[Đang hoàn về]] | Hàng đang quay lại kho, đơn nào lâu quá thì CRM đếm riêng.
-tab | Bốn tab | Hai tab đầu hiện đủ mọi ngày. Hai tab sau theo khoảng ngày đang chọn.
+tab | Hàng ô đầu màn | Bấm một ô để xem riêng. Ba ô đầu hiện đủ mọi ngày, ô [[Đã hoàn]] theo khoảng ngày đang chọn.
 thu | Đã thử mấy lần | Đơn thử nhiều lần xếp trên cùng vì sắp bị trả về. Dưới đó là lý do hãng ghi.
 buuta | [[Gọi bưu tá]] | Hỏi nhanh vì sao chưa giao được và hẹn giờ giao lại.
 goi | Gọi khách, mở hồ sơ | Bấm [[Mã vận đơn]] để chép mã khi nói chuyện với hãng.
@@ -70,7 +70,7 @@ Người quản lý có thêm phần [[Tỷ lệ hoàn]] ở màn Hoàn hàng.
 :::hinh kho-ty-le Tỷ lệ hoàn theo ngày gửi hàng
 ky | Khoảng ngày | Tính theo ngày gửi. Vài ngày gần đây chưa đủ kết quả, nên xem từ một tuần trở lên.
 tl | Tỷ lệ hoàn | Tiền hàng bị hoàn chia cho tiền hàng đã gửi và có kết quả.
-xong | [[Đơn đã có kết quả]] | Đơn còn đang đi chưa tính vào.
+xong | Ô [[Đang đi]] | Số đơn chưa có kết quả, chưa tính vào tỷ lệ.
 mau | Ý nghĩa màu | Càng đỏ càng nặng. Mã quá ít đơn thì không tô, vì chưa nói lên điều gì.
 :::
 

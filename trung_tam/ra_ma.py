@@ -69,12 +69,17 @@ def ra(goc):
         vong=gon([f'{t}:{d}' for t, d in lap], 'canh'), dai=gon([f'{t}: {n} dòng' for n, t in sorted(dai, reverse=True)], 'canh')))
 
 
-def chay_rieng(goc):
-    """Đọc mã trong tiến trình con, nhường máy cho việc khác. Hỏng thì None."""
+def chay_rieng(goc, tat_theo=None):
+    """Đọc mã trong tiến trình con, nhường máy cho việc khác. Hỏng thì None. tat_theo(tiến trình): gắn vào nhóm tắt cùng Trung tâm, để không chạy sót."""
     them = {'creationflags': 0x08004000} if os.name == 'nt' else {'preexec_fn': lambda: os.nice(15)}  # không mở cửa sổ, ưu tiên thấp
     try:
-        r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.abspath(__file__), *goc], capture_output=True, timeout=400, check=True, stdin=subprocess.DEVNULL, **them)
-        return json.loads(r.stdout)
+        with subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.abspath(__file__), *goc], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **them) as p:
+            try:
+                if tat_theo:
+                    tat_theo(p)
+                return json.loads(p.communicate(timeout=400)[0])
+            finally:
+                p.kill()
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
 

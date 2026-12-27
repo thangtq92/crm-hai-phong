@@ -116,6 +116,10 @@ def _vong():
 
 
 def chay():
+    try:
+        mo().close()  # tạo tệp trước, để hai luồng không cùng tạo một lúc
+    except (sqlite3.Error, OSError):
+        pass  # tệp thống kê hỏng thì luồng ghi tự thử lại
     threading.Thread(target=_vong, daemon=True, name='su-dung').start()
 
 

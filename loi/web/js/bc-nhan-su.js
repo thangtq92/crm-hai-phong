@@ -75,10 +75,10 @@
       ve($('[data-ve-hang]', than), ds.length ? html`<ol class="bc-nhan-su-hang" style="--tb:${BD.phan(tb, max).toFixed(1)}%"></ol>` : trong('Kỳ này chưa có số để xếp hạng'));
       if (!ds.length) return;
       App.chiaTrang($('[data-ve-hang]', than), ds.map(n => ({ ...n, hang: it(k, n) ? 0 : ++so })), tr => html`<ol class="bc-nhan-su-hang" style="--tb:${BD.phan(tb, max).toFixed(1)}%">${tr.map(n => html`<li><button type="button" data-nguoi="${n.id}">
-          <span class="hang so ${n.hang === 1 ? 'nhat' : ''}">${n.hang || '–'}</span>${ddNV(n.id)}
+          <span class="hang so ${n.hang && n.hang < 4 && n[k] > 0 ? 'nhat h' + n.hang : ''}">${n.hang || '–'}</span>${ddNV(n.id)}
           <span class="ten"><b class="cat">${tenGon(n.name)}</b>${it(k, n) ? html`<small title="${giaiIt(k, n)}">Mới ${fmt.so(n[c.mau[0]])} ${c.mau[2]}</small>` : ''}</span>
-          <span class="thanh ${it(k, n) ? 'mo-di' : ''}" aria-hidden="true"><i style="width:${BD.phan(n[k], max).toFixed(1)}%"></i></span><b class="gt so">${nhin(k, n[k])}</b></button></li>`)}</ol>
-        <p class="bc-nhan-su-tb"><i></i>Trung bình đội <b class="so">${nhin(k, tb)}</b></p>`);
+          <span class="thanh ${it(k, n) ? 'mo-di' : tb != null && n[k] < tb ? 'kem' : ''}" aria-hidden="true"><i style="width:${BD.phan(n[k], max).toFixed(1)}%"></i></span><b class="gt so">${nhin(k, n[k])}</b></button></li>`)}</ol>
+        <p class="bc-nhan-su-tb"><i></i><span>Trung bình đội <b class="so">${nhin(k, tb)}</b>, thanh cam là dưới mức này</span></p>`);
     };
     hang('doanh_thu');
     on(than, 'click', '[data-hang]', b => { bam(than, '[data-hang]', b); hang(b.dataset.hang); });

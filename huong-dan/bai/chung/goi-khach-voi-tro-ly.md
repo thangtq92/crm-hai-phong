@@ -14,12 +14,16 @@ Người mới hay lúng túng ở hai chỗ: không biết gọi ai trước, v
 :::hinh ban-tro-ly Khách cần gọi trước nằm sẵn trên cùng
 ke | [[Gọi tiếp theo]] | Khách nên gọi ngay. Khách quá hạn được xếp lên trước.
 bat | [[Bắt đầu gọi]] | Bấm để mở kịch bản cho khách này.
-tim | Gọi khách khác | Khách vừa gọi tới hay không có trong danh sách thì tìm tên hoặc số ở đây.
+tim | [[Tìm tên hoặc số]] | Khách vừa gọi tới hay không có trong danh sách thì tìm ở đây.
 han | Hạn | Chữ đỏ là đã trễ. Khách hẹn giờ mà chưa tới giờ thì xếp cuối.
 doc | [[Đọc kịch bản]] | Xem trước lời nói khi rảnh, không gắn với khách nào.
 :::
 
+Đầu màn ghi còn bao nhiêu khách, bao nhiêu khách quá hạn và bạn đã gọi được mấy người.
+
 ## Trong cuộc gọi
+
+Phía trên các bước có một dòng gợi ý nên làm gì với khách này. Bấm vào đó để nhảy tới đúng bước.
 
 :::hinh ban-goi Đọc bên trái, ghi bên phải
 lan | Lần trước | Xem khách đã nói gì để không hỏi lại từ đầu.
@@ -56,5 +60,5 @@ Trợ lý không tự quay số. Bấm số điện thoại ở góc trên để
 :::
 
 :::do
-Cuối buổi, số khách chờ gọi ở đầu màn giảm dần và không còn khách nào quá hạn.
+Cuối buổi, số khách còn lại ở đầu màn giảm dần và không còn khách nào quá hạn.
 :::

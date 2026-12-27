@@ -10,8 +10,10 @@
   const tyLe = (n, t) => t ? html`${fmt.pt(n, t)}${n ? html`<small>${fmt.so(n)} đơn</small>` : ''}` : '–';
   const soVoi = r => doiKy(r.tien, r.truoc_tien) || (r.tien ? 'Mới có' : '–');
 
+  /* Trang đầu, xếp theo tiền: dải chia doanh số, phần của các dòng sau gộp thành Còn lại. Màu trong bảng khớp với dải */
+  const daiNguon = (x, t) => { const con = t.tien - x.ds.reduce((a, r) => a + r.tien, 0), ds = x.ds.map((r, i) => ({ ten: r.ten, so: r.tien, mau: r.mau || BD.XAM })); return x.ds[0]?.mau ? Hinh.dai(con > 0 ? [...ds, { ten: 'Còn lại', so: con, mau: '#d5dce7' }] : ds) : ''; };
   const bangNguon = (ds, t) => html`<div class="bang the pos-ban-bang"><table><thead><tr><th>${CHIEU.find(c => c[0] === xem.chieu)[1]}</th><th class="phai-chu">Đơn</th><th class="phai-chu">Doanh số</th><th class="phai-chu">Đã giao</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hủy</th><th class="phai-chu" title="Trên mọi đơn lên trong kỳ">Hoàn</th><th class="phai-chu">TB mỗi đơn</th><th class="phai-chu">So kỳ trước</th></tr></thead><tbody>${ds.map(r => html`<tr>
-    <td class="dau-the ${r.trong ? 'mo' : ''}">${r.link ? html`<a href="${r.link}" target="_blank" rel="noopener noreferrer">${r.ten}</a>` : r.ten}${r.phu ? html`<small>${r.phu}</small>` : ''}</td>
+    <td class="dau-the ${r.trong ? 'mo' : ''}">${r.mau ? Hinh.cham(r.mau) : ''}${r.link ? html`<a href="${r.link}" target="_blank" rel="noopener noreferrer">${r.ten}</a>` : r.ten}${r.phu ? html`<small>${r.phu}</small>` : ''}</td>
     <td class="phai-chu so" data-nhan="Đơn">${fmt.so(r.so_don)}</td><td class="phai-chu so" data-nhan="Doanh số">${BD.oVach(html`<b>${fmt.tien(r.tien)}</b>`, r.tien, t.tien, `${fmt.pt(r.tien, t.tien)} doanh số cả kỳ`)}</td>
     <td class="phai-chu so" data-nhan="Đã giao">${fmt.tien(r.giao_tien)}${r.giao_so ? html`<small>${fmt.so(r.giao_so)} đơn</small>` : ''}</td>
     <td class="phai-chu so" data-nhan="Hủy">${tyLe(r.huy, het(r))}</td><td class="phai-chu so" data-nhan="Hoàn">${tyLe(r.hoan, het(r))}</td>
@@ -84,7 +86,7 @@
       on(than, 'change', '[data-ca-cu]', i => st.di({ ca_cu: i.checked ? 1 : '' }));
 
       const host = $('[data-bang]', than); let moi = soDong(), lan = 0;
-      const veBang = x => ve(host, x.ds.length ? html`${phanTrang({ tong: x.tong, trang: x.trang, moi })}${bangNguon(x.ds, nay)}` : BCB.trong('Chưa có đơn trong kỳ này.'));
+      const veBang = x => { if (xem.xep === 'tien' && x.trang === 1 && x.ds.filter(r => r.tien > 0).length > 1) x.ds.forEach((r, i) => { if (r.tien > 0) r.mau = r.trong ? BD.XAM : Tam.MAU[i] || BD.XAM; }); return ve(host, x.ds.length ? html`${daiNguon(x, nay)}${phanTrang({ tong: x.tong, trang: x.trang, moi })}${bangNguon(x.ds, nay)}` : BCB.trong('Chưa có đơn trong kỳ này.')); };
       const taiBang = trang => { const l = ++lan; return App.nap(host, async () => { const x = await layBang(trang, moi); if (l === lan) veBang(x); }).catch(e => App.toast(e.message, 'loi')); };
       veBang(dau);
       on(than, 'click', '[data-chieu]', b => { xem.chieu = b.dataset.chieu; BCB.bamTab(than, b); taiBang(1); });

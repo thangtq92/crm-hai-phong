@@ -2,17 +2,18 @@
 .bc-hieu-qua-pheu { margin: 0; padding: 0; list-style: none; }
 .bc-hieu-qua-pheu .buoc { display: grid; grid-template-columns: 116px 1fr 46px 44px; align-items: center; gap: 12px; }
 .bc-hieu-qua-pheu .ten { font-weight: 600; } .bc-hieu-qua-pheu .so { text-align: right; }
-.bc-hieu-qua-pheu .thanh { height: 26px; } .bc-hieu-qua-pheu .thanh i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--m1); }
+.bc-hieu-qua-pheu .thanh { height: 26px; } .bc-hieu-qua-pheu .thanh i { display: block; height: 100%; margin: auto; border-radius: 6px; background: color-mix(in srgb, #2f62b5, #1c9a6c var(--x)); }
 /* Dòng rơi đứng thẳng dưới thanh */
-.bc-hieu-qua-pheu .roi { margin-left: 128px; padding: 2px 0; font-size: var(--chu-nho); color: var(--chu-mo); } .bc-hieu-qua-pheu .roi b { color: var(--chu); }
+.bc-hieu-qua-pheu .roi { margin: 0 114px 0 128px; padding: 2px 0; text-align: center; font-size: var(--chu-nho); color: var(--chu-mo); } .bc-hieu-qua-pheu .roi b { color: var(--chu); }
 .bc-hieu-qua-pheu button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; } .bc-hieu-qua-pheu button:hover { color: var(--chinh); text-decoration: underline; text-underline-offset: 3px; } .bc-hieu-qua-pheu button .icon { width: 14px; height: 14px; }
 .bc-hieu-qua-nhat { margin-bottom: 10px; }
 .bc-hieu-qua-hen { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--vien); }
 
 @media (max-width: 860px) {
   .bc-hieu-qua-pheu .buoc { grid-template-columns: 1fr auto 40px; gap: 3px 8px; } .bc-hieu-qua-pheu .thanh { grid-column: 1 / -1; grid-row: 2; height: 14px; }
-  .bc-hieu-qua-pheu .roi { margin-left: 0; padding: 0; } .bc-hieu-qua-pheu button { min-height: 44px; }
+  .bc-hieu-qua-pheu .roi { margin: 0; padding: 0; } .bc-hieu-qua-pheu button { min-height: 44px; }
   /* Bảng mốc: mỗi mốc một nhóm bốn số, không thành thẻ lồng trong khối */
   .bc-hieu-qua-moc thead { display: none; } .bc-hieu-qua-moc :is(table, tbody) { display: block; } .bc-hieu-qua-moc tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--vien); } .bc-hieu-qua-moc tr:last-child { border: 0; }
   .khoi .bc-hieu-qua-moc td { display: block; padding: 0; border: 0; text-align: left; } .bc-hieu-qua-moc td:first-child { grid-column: 1 / -1; } .bc-hieu-qua-moc td[data-nhan]::before { content: attr(data-nhan); display: block; font-size: 12px; color: var(--chu-mo); } .bc-hieu-qua-moc td[data-nhan] small { display: inline; margin-left: 6px; }
 }
+@media (min-width: 861px) { .bc-hieu-qua [data-toc-do] .hi-cot { min-height: 280px; } }

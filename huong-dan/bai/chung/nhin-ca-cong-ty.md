@@ -4,10 +4,12 @@ hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
 man: tong-quan, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/van_phong.py
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
+
+Mở ra là số của hôm nay. Muốn xem cả tuần, cả tháng thì bấm ô ngày ở đầu trang.
 
 :::luong
 Cần chú ý | Chỗ bất thường, nặng đứng trước
@@ -17,6 +19,8 @@ Từng người | Ai làm gì, ai dồn việc
 :::
 
 ## Bước 1: Đọc Cần chú ý, rồi nhìn tiền
+
+Mở màn là thấy số của hôm nay. Muốn xem dài hơn thì bấm nút [[Hôm nay]] dưới tiêu đề rồi chọn mốc, ví dụ Tháng này như ảnh dưới.
 
 :::hinh so-tong-quan Nhìn từ khối Cần chú ý ngược lên hàng tiền
 canh | [[Cần chú ý]] | Chỗ bất thường, nặng đứng trước. Bấm Mở để vào nơi cần xử lý.
@@ -61,33 +65,72 @@ Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao n
 
 ## Xem văn phòng đang làm gì
 
-Màn Văn phòng vẽ cả công ty nhìn từ trên cao: từng phòng, ai có mặt, đang mở màn nào, mang về bao nhiêu. Có đơn mới thì số tiền nổi lên ở chỗ người bán.
+Màn Văn phòng vẽ cả công ty nhìn từ trên cao: ai đang làm, đang ở phòng nào, phối hợp với ai. Có đơn mới thì số tiền nổi lên ở phòng Sale.
 
-:::hinh so-van-phong Màn Văn phòng, đã tắt vị trí mẫu
-so | Doanh số trong ngày | Kèm số đơn, số lần liên hệ, việc xong và bao nhiêu người có mặt.
-nguoi | Từng người | Ai mang về bao nhiêu. Bấm vào để xem người đó làm gì hôm nay.
+Mỗi người đứng ở đâu là theo việc đang làm trên CRM:
+
+| Bạn thấy | Nghĩa là |
+|---|---|
+| Ngồi ở phòng mình | Đang làm việc của phòng, hoặc mở màn chung như chấm công, báo cáo |
+| Sang phòng khác | Đang mở màn của phòng đó để phối hợp. Ví dụ người Media mở lịch nội dung thì sang phòng Marketing |
+| Vào Phòng họp dự án | Từ hai người cùng mở Chat nội bộ |
+| Ở Phòng chờ | Không sẵn sàng làm việc: chưa mở CRM, đã ngừng thao tác, đang tạm dừng hoặc nghỉ. Chạm vào để xem lý do |
+
+:::hinh so-van-phong Màn Văn phòng
+so | Doanh số trong ngày | Kèm số đơn, số lần liên hệ, việc xong và bao nhiêu người đang làm.
+nguoi | Từng người | Người đang làm đứng trước. Bấm vào để xem người đó làm gì hôm nay.
 goc | Góc nhìn | Nhìn toàn cảnh, nhìn thẳng hoặc lại gần.
 gio | Nút chạy | Xem lại cả ngày theo giờ.
 :::
 
 Trên máy tính, đưa chuột vào một người trong phòng hoặc một tên ở danh sách bên trái, thẻ của người đó hiện ngay. Số tự cập nhật khoảng 20 giây một lần. Trên điện thoại, chạm vào người đó để mở thẻ đầy đủ.
 
-:::hinh so-van-phong-the Thẻ hiện ra khi đưa chuột vào một người
-viec | Việc đang phụ trách | Xếp theo thứ tự nên làm trước: sự cố, đến giờ hẹn, quá hạn, rồi việc trong hôm nay.
+:::hinh so-van-phong-the Thẻ của một người phòng Sale
+muc | Mục tiêu đang gánh | Con số người đó đứng tên và đang ở đâu so với đích. Vạch vàng là thời gian của quý đã qua.
+uu | Đang ưu tiên làm | Việc được giao, tối đa 3 việc, chữ đỏ là đã trễ.
+chat | Giao trong chat | Việc giao trong Chat nội bộ. Bạn không ở trong cuộc trò chuyện đó thì chỉ thấy số việc.
+viec | Việc với khách | Việc chăm khách, xếp theo thứ tự nên làm trước: sự cố, đến giờ hẹn, quá hạn, rồi việc trong hôm nay.
 nay | Kết quả hôm nay | Doanh số, đơn, cuộc liên hệ, việc đã xong.
-suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không.
-vach | Vạch mức chung | Mức của cả nhóm đang xem, để biết người này trên hay dưới.
+suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không. Vạch trên thanh là mức chung của nhóm đang xem.
 :::
+
+Doanh số, đơn và tỷ lệ chốt chỉ có trên thẻ của người phòng Sale. Người phòng khác thì thẻ nói về việc của phòng đó: việc đang giữ, việc trễ, việc đã xong, đúng hạn bao nhiêu, và con số của phòng.
+
+Người chưa được giao việc, chưa đứng tên mục tiêu nào thì thẻ không có hai mục đầu. Không còn việc nào trong chat thì cũng không có mục Giao trong chat. Muốn giao việc ngay, bấm vào người đó rồi bấm [[Giao việc]], xem [Đặt mục tiêu quý và giao việc](giao-viec-theo-muc-tieu).
 
 Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
 
-- Bấm vào một người để xem đơn, cuộc liên hệ, việc đã xong trong ngày. Bấm tên phòng để chỉ xem phòng đó.
+### Đồng phục, nội thất và nét mặt
+
+Bàn ghế, cốc, sổ, bút, ấn phẩm và biển tên trong màn này theo nhận diện thương hiệu của công ty. Đồng phục tự đổi theo tháng:
+
+| Tháng | Mọi người mặc |
+|---|---|
+| 11 đến tháng 3 | Vest xanh đậm cài ghim vàng. Phòng Vận hành có người mặc áo gió để đi kho |
+| 4 và 10 | Như mùa lạnh |
+| 5 đến 9 | Sơ mi trắng, Vận hành áo phông. Giám đốc và Lễ tân vẫn mặc vest |
+
+Màu da và màu tóc của nhân vật lấy gần theo ảnh đại diện. Ai chưa có ảnh, hoặc ảnh không rõ mặt, thì dùng nét chung. Muốn giống hơn, hãy đổi ảnh đại diện sang ảnh chụp thẳng, đủ sáng. Nhân vật là hình minh họa, không phải ảnh chụp.
+
+### Phòng này làm gì, ai đang ở đó
+
+Bấm vào tên phòng để mở thẻ của phòng.
+
+:::hinh so-van-phong-phong Thẻ của phòng Marketing
+mo | Mô tả công việc | Phòng này lo những đầu việc nào.
+so | Số của phòng | Marketing là tiền quảng cáo, Vận hành là đơn chờ giao, sự cố. Phòng chưa có nguồn số thì không hiện mục này.
+o | [[Đang làm ở phòng]] | Người của phòng đang làm việc.
+khach | [[Sang phối hợp]] | Người phòng khác đang mở màn của phòng này.
+sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng việc của công ty mình.
+:::
+
+- Bấm vào một người để xem đơn, cuộc liên hệ, việc đã xong trong ngày. Bấm tên phòng để chỉ xem phòng đó, bấm dấu đóng để về cả công ty.
 - Chuột trái kéo để dời, chuột phải kéo để xoay, lăn chuột để lại gần. Trên điện thoại dùng một ngón để dời, hai ngón để phóng to.
 - Bấm nút chạy ở góc dưới để xem lại cả ngày theo giờ, từ đó thấy khung giờ nào ra đơn.
 - [[Bảng số]] là cùng số liệu đó ở dạng bảng. [[Nguồn số]] nói rõ từng số lấy từ đâu.
 
 :::luu-y
-Có mặt, màn đang mở và đơn là số thật. Đi lại, họp và người gắn chữ "mẫu" chỉ để dễ hình dung, tắt được ở ô [[Hiện vị trí mẫu]]. Đừng dùng màn này để chấm công, công tính ở Bảng công.
+Màn chỉ biết việc làm trên CRM. Người đang gọi điện, quay phim hay gặp khách mà không động tới CRM vẫn nằm ở Phòng chờ, nên hỏi trước khi kết luận. Đừng dùng màn này để chấm công, công tính ở Bảng công. Người gắn chữ "mẫu" chỉ hiện khi bạn bật [[Thêm vị trí mẫu]].
 :::
 
 ## Đặt mục tiêu để có cái so

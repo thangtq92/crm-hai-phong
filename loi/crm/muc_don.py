@@ -12,17 +12,18 @@ MUC = {'cho': 'Chờ giao', 'van_chuyen': 'Đang giao', 'giao': 'Đang giao', 'x
 TEN = {'cho': 'Chờ chuyển hàng', 'van_chuyen': 'Đang vận chuyển', 'giao': 'Đang giao hàng', 'xong': 'Đã nhận', 'van_de': 'Kiện vấn đề',
        've': 'Đang chuyển hoàn', 'phan': 'Hoàn 1 phần', 'hoan': 'Đã hoàn', 'huy': 'Đã hủy'}
 TU_GHI = {'Đang giao': ('van_chuyen', 'giao', 'van_de', 've'), 'Giao thành công': ('xong', 'phan')}
-MOT_PHAN = ["o.id IN(SELECT order_id FROM don_pos WHERE tt_goc=15)"]  # dự án có nguồn khác (tệp vận đơn) thì thêm vào đây
+CHUA_XONG = ('cho', 'van_chuyen', 'giao', 'van_de', 've')  # chặng hàng còn nằm ngoài, chưa có kết quả
+MOT_PHAN = ["EXISTS(SELECT 1 FROM don_pos WHERE order_id=o.id AND tt_goc=15)"]  # dự án có nguồn khác (tệp vận đơn) thì thêm vào đây
 
 
 def case():
     """Biểu thức SQL ra mã mục của đơn o. van_de và ve gộp lại đúng bằng don_pos.GIAO_VUONG."""
-    p = "SELECT order_id FROM don_pos WHERE"
+    p = "EXISTS(SELECT 1 FROM don_pos WHERE order_id=o.id AND"
     return f"""CASE o.status WHEN 'Chờ giao' THEN 'cho' WHEN 'Hoàn hàng' THEN 'hoan' WHEN 'Hủy đơn' THEN 'huy'
         WHEN 'Giao thành công' THEN CASE WHEN o.buoc_giao='phan' OR {' OR '.join(f'({d})' for d in MOT_PHAN)} THEN 'phan' ELSE 'xong' END
-        ELSE CASE WHEN o.buoc_giao='ve' OR o.id IN({p} tt_goc=4) THEN 've'
-            WHEN o.buoc_giao='van_de' OR o.id IN({p} loi_giao<>'' AND giao_lai=0) THEN 'van_de'
-            WHEN o.buoc_giao='giao' OR o.id IN({p} giao_lai=1 OR hang_tt='out_for_delivery') THEN 'giao' ELSE 'van_chuyen' END END"""
+        ELSE CASE WHEN o.buoc_giao='ve' OR {p} tt_goc=4) THEN 've'
+            WHEN o.buoc_giao='van_de' OR {p} loi_giao<>'' AND giao_lai=0) THEN 'van_de'
+            WHEN o.buoc_giao='giao' OR {p} (giao_lai=1 OR hang_tt='out_for_delivery')) THEN 'giao' ELSE 'van_chuyen' END END"""
 
 
 @route('POST', '/api/don/buoc_giao', quyen='don_tao')

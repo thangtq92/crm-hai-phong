@@ -17,7 +17,7 @@ Vào Cài đặt, mở [[Dữ liệu và sao lưu]], bấm [[Nhập khách]].
 tep | [[Chọn tệp Excel]] | Bấm để chọn, hoặc kéo tệp thả vào khung.
 mau | [[Tải tệp mẫu]] | Chưa có tệp thì điền theo mẫu này.
 cot | [[Các cột nhận được]] | Mở ra xem CRM hiểu những cột nào. Chỉ cột số điện thoại là bắt buộc.
-sheet | [[Hoặc lấy từ Google Sheet]] | Dán link nếu danh sách đang ở Google Sheet.
+sheet | [[Google Sheet]] | Bấm để dán link nếu danh sách đang ở Google Sheet.
 :::
 
 1. Chọn tệp. Mỗi tệp tối đa {{loi/crm/api_nhap.py:TOI_DA_DONG}} dòng, nhiều hơn thì tách ra.

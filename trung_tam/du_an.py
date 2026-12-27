@@ -22,7 +22,7 @@ from urllib.parse import quote
 from . import nen
 from .nen import Loi, ghi, one, rows
 
-CAM = {'admin', 'huong-dan', 'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
+CAM = {'admin', 'toi', 'huong-dan', 'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 MAY_CHU = os.environ.get('HP_MAY_DU_AN') or os.path.join(nen.LOI, 'server.py')  # bài kiểm trỏ sang dự án giả
 GIAN = (1, 2, 5, 10, 30, 60)  # giây chờ trước khi mở lại, chết liên tục thì chờ lâu dần
 _may = {}      # ma -> May
@@ -127,8 +127,16 @@ def _tep_nhat_ky(ma):
     return os.path.join(d, ma + '.log')
 
 
-def _sinh(m):
+def tat_theo(p):
+    """Cho tiến trình con p tắt cùng Trung tâm (Windows). Linux dùng _TAT_THEO lúc mở."""
     global _vao_nhom
+    with _khoa:
+        if _vao_nhom is None:
+            _vao_nhom = _gan_nhom() or (lambda p: None)
+    _vao_nhom(p)
+
+
+def _sinh(m):
     m.cong, m.khoa = _cong_trong(), secrets.token_bytes(32)
     m.doi += 1
     _bo_kho(m)
@@ -140,10 +148,7 @@ def _sinh(m):
     with open(tep, 'ab' if os.path.exists(tep) and os.path.getsize(tep) < 1_000_000 else 'wb') as f:
         m.p = subprocess.Popen([*_TAT_THEO, sys.executable, '-X', 'utf8', MAY_CHU], env=mt, cwd=os.path.dirname(MAY_CHU), stdin=subprocess.DEVNULL, stdout=f, stderr=f,
                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    with _khoa:
-        if _vao_nhom is None:
-            _vao_nhom = _gan_nhom() or (lambda p: None)
-    _vao_nhom(m.p)
+    tat_theo(m.p)
 
 
 def _vi_sao(m, ma_thoat):

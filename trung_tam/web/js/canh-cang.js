@@ -1,7 +1,7 @@
 'use strict';
 /* Cảnh nền cổng đăng nhập: cảng Hải Phong lúc bình minh. Chín tia nắng và mặt sóng trong logo thành các luồng sáng chạy ra khơi.
    Phần đứng yên (trời, phố, cầu, cần cẩu) vẽ một lần vào ảnh đệm, mỗi khung hình chỉ vẽ phần chuyển động. Tự dừng khi canvas bị gỡ hoặc thẻ bị ẩn. */
-const canhCang = cv => {
+window.canhCang = cv => {
   const c = cv.getContext('2d'), dem = document.createElement('canvas'), yen = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const VANG = '255,205,112', XANH = '92,200,255', NGA = '255,246,224', TAU = Math.PI * 2;
   let W, H, hep, X, Y, R, cau, tau, luoi, truoc = 0;

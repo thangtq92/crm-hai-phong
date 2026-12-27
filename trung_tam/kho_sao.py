@@ -64,6 +64,7 @@ def openssl(*a, vao=None):
     r = subprocess.run([exe, *a], input=vao, capture_output=True)
     if r.returncode:
         raise Hong('Không mã hóa được bản sao lưu')
+    return r.stdout
 
 
 # ---------- Google Drive ----------

@@ -4,6 +4,8 @@
   const CHUA = 'Chưa chấm đủ', KEM = 70; // dưới 70% là mức "Chưa đạt" thì tô vàng
   /* 10 tiêu chí của sổ tay gộp thành ba chặng của cuộc gọi */
   const NHOM = [['Khai thác', [0, 1, 2, 3]], ['Tư vấn', [4, 5, 6]], ['Chốt đơn', [7, 8, 9]]];
+  const XL = { 'Xuất sắc': ['tim_yeu', 'la'], 'Tốt': ['xong', 'ngoc'], 'Đạt': ['diem', 'xanh'], 'Chưa đạt': ['lap', 'cam'], 'Không đạt': ['canh', 'do'], [CHUA]: ['sua', 'xam'] };
+  const MAU_NHOM = ['#2f62b5', '#1f8f7a', '#7d68c4'];
   const MUC = [['Không làm', 0], ['Yếu', .25], ['Tạm', .5], ['Khá', .75], ['Đủ', 1]];
   const tieuChi = () => App.meta.kich_ban.cham_diem || [];
   const max1 = i => Number(tieuChi()[i].toi_da), maxNhom = ds => ds.reduce((t, i) => t + max1(i), 0);
@@ -17,7 +19,6 @@
   const thanh = pt => html`<span class="cd-thanh" aria-hidden="true"><i class="${pt < KEM ? 'kem' : ''}" style="width:${Math.max(0, Math.min(100, pt)).toFixed(0)}%"></i></span>`;
   const baNhom = (ds, gon) => html`<div class="cd-ba ${gon ? 'gon' : ''}">${ds.map(n => html`<div title="${n.ten}: ${n.ghi}"><span>${n.ten}</span><b class="so">${gon ? n.ngan : n.ghi}</b>${thanh(n.pt)}</div>`)}</div>`;
   const nhomPhieu = p => NHOM.map(([ten, ds]) => { const d = ds.reduce((t, i) => t + (Number(p?.[i]) || 0), 0), m = maxNhom(ds); return { ten, pt: d / m * 100, ghi: `${d}/${m}`, ngan: `${d}/${m}` }; });
-  const nhomTB = tc => NHOM.map(([ten, ds]) => { const pt = ds.reduce((t, i) => t + tc[i] * max1(i), 0) / maxNhom(ds), g = Math.round(pt) + '%'; return { ten, pt, ghi: g, ngan: g }; });
 
   /* Cùng quy tắc với máy chủ, chỉ để hiện ngay khi đang chấm */
   const tinh = (points, violation) => {
@@ -195,7 +196,7 @@
       /* Đường dẫn cũ ghi ?thang=2026-11 hoặc chỉ có tu, den */
       const cuoiThang = t => { const c = congNgay(congNgay(t + '-01', 31).slice(0, 8) + '01', -1); return c > homNay() ? homNay() : c; };
       const [k0, tu0, den0] = ky.doc(q.ky ? q : /^\d{4}-\d\d$/.test(q.thang) ? { ky: 'chon', tu: q.thang + '-01', den: cuoiThang(q.thang) } : q.tu || q.den ? { ...q, ky: 'chon' } : q);
-      const loc = { nv: caDoi ? q.nv || '' : '', ky: k0, tu: tu0, den: den0, trang: +q.trang || 1, moi: soDong() };
+      const loc = { nv: caDoi ? q.nv || '' : '', ky: k0, tu: tu0, den: den0, loai: XL[q.loai] ? q.loai : '', trang: +q.trang || 1, moi: soDong() };
       const moiXem = new Set(); /* máy chủ đánh dấu đã xem ngay khi tải, nên nhớ lại để nhãn Mới không mất khi đổi bộ lọc */
       let d = null, luot = 0;
       ve(el, html`<div class="dau"><h1>Chấm điểm cuộc gọi</h1>${cham ? html`<button class="nut chinh cd-nut-cham" data-cham>${icon('them')}Chấm cuộc gọi</button>` : ''}</div>
@@ -204,17 +205,25 @@
       const than = $('[data-than]', el);
 
       const goi = () => loc.tu !== loc.den ? 'Kỳ này' : loc.tu === homNay() ? 'Hôm nay' : loc.tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
-      const khoiChung = () => {
-        const c = d.chung, i = ['thang', 'truoc'].includes(loc.ky) ? d.theo_thang.findIndex(t => t.thang === loc.tu.slice(0, 7)) : 0, cu = i > 0 ? d.theo_thang[i - 1] : null, yeu = c.tc.indexOf(Math.min(...c.tc));
-        return html`<section class="khoi r4 cd-chung">${BD.tieu(!caDoi ? 'Điểm của tôi' : loc.nv ? App.tenNV(+loc.nv) : 'Cả đội', { icon: 'diem', mau: 'tim' })}${c.so ? html`
-          <p class="cd-lon"><b class="so">${diem1(c.diem_tb)}</b><small>/${toiDa()}</small>${cu ? doiKy(c.diem_tb, cu.diem_tb, { diem: true }) : ''}</p>
-          <p class="mo nho-chu">${c.so} phiếu${c.do_dang ? `, ${c.do_dang} đang chấm dở` : ''}${c.vi_pham ? html`, <b class="cd-do">${c.vi_pham} vi phạm</b>` : ''}</p>
-          ${baNhom(nhomTB(c.tc))}<p class="cd-yeu"><span class="mo">Cần luyện:</span> ${tieuChi()[yeu].ten}</p>` : html`<p class="mo">${goi()} chưa có phiếu nào chấm đủ.</p>`}</section>`;
+      /* Ô xếp loại, bấm để lọc danh sách phiếu. Chỉ hiện loại đang có, và khi có từ hai loại */
+      const oLoai = () => {
+        const x = d.xep_loai || {}, co = Object.keys(XL).filter(k => x[k] || k === loc.loai), tong = Object.values(x).reduce((a, b) => a + b, 0);
+        return co.length > 1 || loc.loai ? Tam.nhom({ thuoc: 'data-xep', dang: loc.loai, nhan: 'Xếp loại', ds: [{ khoa: '', ten: 'Tất cả phiếu', so: tong, icon: 'viec', mau: 'xanh', phu: goi() }, ...co.map(k => ({ khoa: k, ten: k, so: x[k] || 0, icon: XL[k][0], mau: XL[k][1], phu: k === CHUA ? 'Cần chấm tiếp' : `${fmt.pt(x[k] || 0, tong)} số phiếu` }))] }) : '';
       };
-      const bangNV = ds => html`<table><thead><tr><th>Nhân viên</th><th>Theo nhóm tiêu chí</th><th>Cần luyện</th><th class="phai-chu">Điểm</th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.user_id}" tabindex="0">
-        <td class="dau-the"><div class="co-dd">${ddNV(t.user_id) || chuDau(t.name, 'be')}<div><b>${t.name}</b><small>${t.so} phiếu${t.vi_pham ? html`, <b class="cd-do">${t.vi_pham} vi phạm</b>` : ''}</small></div></div></td>
-        <td class="ca-dong">${baNhom(nhomTB(t.tc), true)}</td><td class="bo-dd"><span class="cd-cat" title="${tieuChi()[t.yeu].ten}">${tieuChi()[t.yeu].ten}</span></td>
-        <td class="goc-the phai-chu"><b class="cd-so so">${diem1(t.diem_tb)}</b>${t.tien_bo ? html`<small title="Phiếu mới nhất so với phiếu đầu trong kỳ">${doiKy(t.tien_bo, 0, { diem: true })}</small>` : ''}</td></tr>`)}</tbody></table>`;
+      /* Kỳ này chưa có phiếu chấm đủ thì tấm xanh lấy tháng gần nhất có điểm, ghi rõ tháng nào */
+      const tamDiem = () => {
+        const c = d.chung, tt = d.theo_thang, cuoi = tt.at(-1), ten = t => `${t.slice(5)}/${t.slice(0, 4)}`, i = ['thang', 'truoc'].includes(loc.ky) ? tt.findIndex(t => t.thang === loc.tu.slice(0, 7)) : 0, cu = c.so && i > 0 ? tt[i - 1] : null, hon = cu ? Math.round(c.diem_tb - cu.diem_tb) : 0;
+        return Tam.tien({ icon: 'diem', ten: !caDoi ? 'Điểm của tôi' : loc.nv ? `Điểm của ${App.tenNV(+loc.nv)}` : 'Điểm cả đội', so: diem1(c.so ? c.diem_tb : cuoi.diem_tb),
+          phu: c.so ? `trên ${toiDa()}${hon ? `, ${hon > 0 ? 'tăng' : 'giảm'} ${Math.abs(hon)} so với tháng trước` : ''}` : `trên ${toiDa()}, tháng ${ten(cuoi.thang)}. ${goi()} chưa có phiếu`,
+          cot: tt.length > 1 ? tt.map(t => ({ nhan: ten(t.thang), so: t.diem_tb, chu: `${diem1(t.diem_tb)} điểm, ${t.so} phiếu` })) : [], duoi: c.so ? [[fmt.so(c.so), 'phiếu đã chấm'], [fmt.so(c.vi_pham), 'vi phạm'], [fmt.so(c.do_dang), 'đang chấm dở']] : [[fmt.so(cuoi.so), 'phiếu đã chấm tháng đó']] });
+      };
+      /* Từng tiêu chí đạt bao nhiêu phần trăm: màu theo chặng của cuộc gọi, dưới mức Đạt thì cam */
+      const tamTieuChi = () => {
+        const tc = d.chung.tc, yeu = tc.indexOf(Math.min(...tc)), nutDoi = caDoi && loc.nv ? html`<button type="button" data-ca-doi>${icon('trai')}Cả đội</button>` : '';
+        return tc.length ? Tam.the({ icon: 'dich', ten: 'Mạnh, yếu ở đâu', phu: 'Phần trăm điểm đạt được', nut: nutDoi }, html`<div class="cd-tc">${NHOM.map(([ten, ds], k) => html`<h4 style="--cd:${MAU_NHOM[k]}">${ten}<b class="so">${Math.round(ds.reduce((t, i) => t + tc[i] * max1(i), 0) / maxNhom(ds))}%</b></h4>${ds.map(i => html`<div class="${i === yeu ? 'yeu' : ''}" title="${tieuChi()[i].chuan}"><span>${tieuChi()[i].ten}</span>${i === yeu ? html`<em>Cần luyện</em>` : ''}<i style="--cd:${tc[i] < KEM ? '#e2852a' : MAU_NHOM[k]}"><u style="width:${tc[i].toFixed(0)}%"></u></i><b class="so">${Math.round(tc[i])}%</b></div>`)}`)}</div>`) : '';
+      };
+      const tamNV = () => d.tb.length ? Tam.hang({ icon: 'khach', ten: 'Từng nhân viên', phu: 'Bấm để xem riêng', thuoc: 'data-xem-nv', het: true, ds: d.tb.map(t => ({ khoa: t.user_id, ten: t.name, hinh: ddNV(t.user_id) || chuDau(t.name, 'be'), hang: diem1(t.diem_tb), giai: `Cần luyện: ${tieuChi()[t.yeu].ten}`,
+        phu: html`${t.so} phiếu${t.vi_pham ? html`, <b class="cd-do">${t.vi_pham} vi phạm</b>` : t.tien_bo ? `, ${t.tien_bo > 0 ? 'tăng' : 'giảm'} ${Math.abs(t.tien_bo)} điểm` : ''}` })) }) : '';
       const bangPhieu = () => html`<table><thead><tr><th>${caDoi ? 'Nhân viên' : 'Ngày gọi'}</th><th>Theo nhóm tiêu chí</th><th>Xếp loại</th><th>Cần cải thiện</th><th class="phai-chu">Điểm</th></tr></thead><tbody>${d.ds.map(s => {
         const moi = moiXem.has(s.id) ? html` <span class="tt moi">Mới</span>` : '';
         return html`<tr data-id="${s.id}" tabindex="0"><td class="dau-the">${caDoi ? html`<div class="co-dd">${ddNV(s.user_id) || chuDau(s.user_name, 'be')}<div><b>${s.user_name}</b><small>${[fmt.ngay(s.call_date), s.call_code].filter(Boolean).join(' · ')}</small></div></div>`
@@ -227,14 +236,11 @@
         const doi = caDoi && !loc.nv, nm = d.moi_ngoai, nutThang = loc.ky === 'thang' ? '' : html`<button type="button" class="nut" data-sang-thang>Xem tháng này</button>`;
         if (!d.thang.length) return ve(than, html`<section class="khoi">${trong('Chưa có phiếu chấm nào', cham ? 'Nghe lại một cuộc gọi rồi chấm theo 10 tiêu chí. Bấm Chấm cuộc gọi ở góc trên để bắt đầu.' : 'Khi cuộc gọi của bạn được chấm, điểm và góp ý sẽ hiện ở đây.')}</section>`);
         ve(than, html`${nm ? html`<div class="nhac cd-nhac cd-moi">${icon('chuong')}<span>Có ${fmt.so(nm.so)} phiếu chấm mới của cuộc gọi ngày khác.</span><button type="button" data-moi-ngoai>Xem ngay</button></div>` : ''}${d.kem.length ? html`<div class="nhac vang cd-nhac">${icon('lich')}<span><b>Đến ngày kèm lại:</b> ${d.kem.slice(0, 6).map((s, i) => html`${i ? ', ' : ''}<button type="button" data-kem="${s.id}">${caDoi ? s.user_name : 'phiếu ' + fmt.ngay(s.call_date)} (${fmt.ngayNgan(s.ngay_kem)})</button>`)}${d.kem.length > 6 ? ` và ${d.kem.length - 6} người nữa` : ''}</span></div>` : ''}
-          ${d.tong || !doi ? html`<div class="o-luoi cd-tren">${khoiChung()}<section class="khoi r8">${doi ? html`${BD.tieu('Từng nhân viên')}${d.tb.length ? html`<div class="bang the cd-nv" data-tb></div>` : html`<p class="mo">${goi()} chưa có phiếu nào chấm đủ.</p>`}`
-            : html`<div class="khoi-dau">${BD.tieu('Điểm theo tháng')}${caDoi ? html`<button type="button" class="nut phu be" data-ca-doi>${icon('trai')}Cả đội</button>` : ''}</div>${d.theo_thang.length ? html`<div data-bd></div>` : html`<p class="mo">Chưa có phiếu nào chấm đủ.</p>`}`}</section></div>` : ''}
-          <div class="bang the cd-ds" data-ds>${d.tong ? html`${phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi })}${bangPhieu()}` : trong(`${goi()} chưa có phiếu chấm nào${loc.nv ? ' của ' + App.tenNV(+loc.nv) : ''}`, '', nutThang)}</div>`);
-        if ($('[data-tb]', than)) App.chiaTrang($('[data-tb]', than), d.tb, bangNV);
-        if ($('[data-bd]', than)) BD.duong($('[data-bd]', than), { nhan: d.theo_thang.map(t => `${t.thang.slice(5)}/${t.thang.slice(2, 4)}`), loat: [{ ten: 'Điểm trung bình', so: d.theo_thang.map(t => t.diem_tb) }], dang: diem1, cao: innerWidth <= 860 ? 180 : 236 });
+          ${oLoai()}${d.theo_thang.length ? html`<div class="cd-tren">${Tam.luoi([tamDiem(), tamTieuChi(), doi ? tamNV() : ''])}</div>` : ''}
+          <div class="bang the cd-ds" data-ds>${d.tong ? html`${phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi })}${bangPhieu()}` : trong(`${goi()} chưa có phiếu chấm nào${loc.loai ? ` xếp loại ${loc.loai}` : ''}${loc.nv ? ' của ' + App.tenNV(+loc.nv) : ''}`, '', nutThang)}</div>`);
       };
       const tai = async () => {
-        const l = ++luot, k = await App.nap(than, () => api.get('/api/diem', { user_id: loc.nv, tu: loc.tu, den: loc.den, trang: loc.trang, moi_trang: loc.moi }));
+        const l = ++luot, k = await App.nap(than, () => api.get('/api/diem', { user_id: loc.nv, loai: loc.loai, tu: loc.tu, den: loc.den, trang: loc.trang, moi_trang: loc.moi }));
         if (l !== luot) return;
         d = k; loc.trang = k.trang;
         if (!caDoi) { const m = k.ds.filter(s => !s.seen_at); m.forEach(s => moiXem.add(s.id)); if (m.length && App.dem?.diem_moi) App.demViec(); }
@@ -246,8 +252,8 @@
         const nv = $('[name=nv]', el); if (nv) { nv.value = loc.nv; nv.classList.toggle('dang-loc', !!loc.nv); }
       };
       const doi = async (moi = {}) => {
-        const cu = { ...loc }, l = luot + 1; Object.assign(loc, { trang: 1 }, moi); danhDau();
-        const dia = () => history.replaceState(null, '', '#cham-diem?' + new URLSearchParams(Object.entries({ nv: loc.nv, ...ky.q(loc.ky, loc.tu, loc.den), trang: loc.trang > 1 ? loc.trang : '' }).filter(([, v]) => v)));
+        const cu = { ...loc }, l = luot + 1; Object.assign(loc, { trang: 1, ...('nv' in moi || 'ky' in moi ? { loai: '' } : {}) }, moi); danhDau();
+        const dia = () => history.replaceState(null, '', '#cham-diem?' + new URLSearchParams(Object.entries({ nv: loc.nv, loai: loc.loai, ...ky.q(loc.ky, loc.tu, loc.den), trang: loc.trang > 1 ? loc.trang : '' }).filter(([, v]) => v)));
         dia();
         try { await tai(); } catch (e) { if (l !== luot) return; Object.assign(loc, cu); danhDau(); dia(); App.toast(e.message, 'loi'); }
       };
@@ -259,9 +265,11 @@
       on(than, 'click', '[data-ds] [data-trang]', async b => { await doi({ trang: +b.dataset.trang }); $('[data-ds]', than)?.scrollIntoView({ block: 'start' }); });
       on(than, 'change', '[data-ds] [name=moi]', s => doi({ moi: +s.value }));
       on(than, 'click', '[data-ca-doi]', () => doi({ nv: '' }));
+      on(than, 'click', '[data-xem-nv]', b => doi({ nv: b.dataset.xemNv }));
+      on(than, 'click', '[data-xep]', b => doi({ loai: b.dataset.xep }).then(() => $(`[data-xep="${loc.loai}"]`, than)?.focus({ preventScroll: true })));
       /* Phiếu đang chấm dở mở thẳng ra để chấm tiếp */
       const moPhieu = s => { if (s) (cham && s.rank === CHUA ? chamPhieu : xemPhieu)(s); };
-      const mo = tr => tr.closest('[data-tb]') ? doi({ nv: tr.dataset.id }) : moPhieu(d.ds.find(x => x.id === +tr.dataset.id));
+      const mo = tr => moPhieu(d.ds.find(x => x.id === +tr.dataset.id));
       on(than, 'click', '[data-kem]', b => moPhieu(d.kem.find(x => x.id === +b.dataset.kem)));
       on(than, 'click', 'tr[data-id]', mo);
       on(than, 'keydown', 'tr[data-id]', (tr, e) => { if (e.key === 'Enter') { e.preventDefault(); mo(tr); } });

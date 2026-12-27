@@ -22,17 +22,19 @@ ky | Khoảng ngày | Nên xem 3 hoặc 7 ngày. Số hôm nay còn đang về.
 loc | [[Thêm lọc]] | Lọc nhanh camp nên tắt, nên tăng tiền, hoặc cần xem lại khâu tư vấn.
 roas | [[ROAS thật]] | Tiền bán được từ đơn thật trên mỗi đồng quảng cáo.
 hh | [[Hoa hồng thực]] | Phần còn lại theo cách tính của đội. Số âm là đang lỗ.
-phi | [[Tiền lãng phí]] | Tiền đã chi cho camp không ra đơn. Chưa có đơn hôm nay chưa hẳn là phí, xem thêm vài ngày.
+muc | Bốn mục bên dưới | [[Tổng quan]], [[Lãng phí]], [[Cần xem]], [[Chi tiết]]. Mỗi lần chỉ mở một mục cho dễ đọc.
 :::
 
-Bấm vào một số lớn để mở phần chi tiết phía sau số đó. Phần [[Facebook báo so với thực tế]] ở bên dưới cho thấy hai bên lệch nhau bao nhiêu.
+Bấm vào một số lớn để mở phần chi tiết phía sau số đó. Phần [[Facebook báo so với thực tế]] trong mục Tổng quan cho thấy hai bên lệch nhau bao nhiêu.
+
+Mục [[Lãng phí]] gom tiền đã chi cho camp không ra đơn. Chưa có đơn hôm nay chưa hẳn là phí, xem thêm vài ngày.
 
 ## Bước 2: Đi vào từng camp, từng mã
 
 :::hinh mkt-ads-bang Đổi cách xem để tìm đúng chỗ ra tiền
-canh | [[Trước khi tắt camp, xem đã]] | Nhắc những camp dễ bị tắt nhầm. Đọc phần này trước khi tắt.
+canh | Mục [[Cần xem]] | Có phần [[Trước khi tắt camp, xem đã]], nhắc những camp dễ bị tắt nhầm. Đọc phần này trước khi tắt.
 cap | Cách xem | Theo chiến dịch, nhóm quảng cáo, mã hàng, Page, tài khoản hoặc từng ngày.
-muc | Lọc theo đánh giá | Bấm Yếu để chỉ còn camp cần xử lý.
+muc | Lọc nhanh | Nằm ngay trên đầu bảng. Bấm Yếu để chỉ còn camp cần xử lý.
 cot | [[Đánh giá]] | CRM xếp theo mức đội đã đặt. Quản lý sửa mức này ở phần [[Ngưỡng đánh giá]].
 ten | Tên camp | Bấm để xem các nhóm và quảng cáo bên trong.
 sao | Ngôi sao | Gắn để theo dõi. Dòng có sao luôn nằm trên cùng, cả đội cùng thấy.

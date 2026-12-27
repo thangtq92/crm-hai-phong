@@ -5,7 +5,8 @@
   const LOAI = [['thieu_crm', 'Thiếu ở CRM'], ['thieu_pos', 'Thiếu ở POS'], ['tien', 'Khác tiền'], ['tt', 'Khác trạng thái'], ['vd', 'Khác mã vận đơn'], ['mon', 'Khác số món'], ['chua_sang', 'Chưa sang POS'], ['chua_doc', 'Chưa đọc được']];
   const KEM = [['cho', 'Đang chờ đồng bộ'], ['giu', 'Đơn cũ giữ số CRM']];
   const TEN = Object.fromEntries([...LOAI, ...KEM]), coLoai = k => k in TEN;
-  const RIENG = { xoa: 'đã xóa ở POS trước khi CRM lấy', huy_khong_so: 'đơn hủy không có số điện thoại', bo_qua: 'đã bấm Bỏ qua ở màn Kết nối', truoc_noi: 'lên trước ngày CRM bắt đầu lấy' };
+  const HINH = { '': ['hai_ben', 'xanh'], thieu_crm: ['tai', 'do'], thieu_pos: ['len', 'do'], tien: ['tien', 'cam'], tt: ['xe', 'tim'], vd: ['chep', 'troi'], mon: ['hop', 'vang'], chua_sang: ['lap', 'ngoc'], chua_doc: ['canh', 'xam'], cho: ['dong_ho', 'xam'], giu: ['khoa', 'xam'] };
+  const RIENG = { xoa: 'đã xóa ở POS trước khi CRM lấy', huy_khong_so: 'đã hủy, không có số điện thoại', bo_qua: 'đã bấm Bỏ qua ở màn Kết nối', truoc_noi: 'lên trước ngày CRM bắt đầu lấy' };
   const don = n => fmt.so(n) + ' đơn', cau = s => String(s || '').trim().replace(/\.+$/, '');
 
   const chenh = (a, b, dang) => b === a ? html`<span class="mo">0</span>` : html`<b class="pdc-lech">${b > a ? '+' : '-'}${dang(Math.abs(b - a))}</b>`;
@@ -53,7 +54,8 @@
       const ketLuan = () => {
         const { cho, giu } = d.dem, t = d.tong, kem = [cho && `${don(cho)} vừa đổi đang chờ đồng bộ`, giu && `${don(giu)} cũ giữ số riêng của CRM`].filter(Boolean).join(', ');
         if (!t.pos.so_don && !t.crm.so_don) return html`<div class="pdc-kl">${icon('lich')}<div><b>Khoảng ngày này chưa có đơn nào</b><span>${ky.chu(d.tu, d.den)}</span></div></div>`;
-        if (d.so_lech) return html`<div class="pdc-kl xau" role="status">${icon('canh')}<div><b>${don(d.so_lech)} lệch trong ${don(Math.max(t.pos.so_don, t.crm.so_don))}</b><span>Xem từng đơn ở phần Đơn lệch bên dưới${kem ? `. Ngoài ra ${kem}, không tính là lệch` : ''}.</span></div></div>`;
+        const tong = Math.max(t.pos.so_don, t.crm.so_don), khop = Math.max(0, tong - d.so_lech);
+        if (d.so_lech) return html`<div class="pdc-kl xau" role="status">${Tam.vong({ pt: khop / tong * 100, so: Math.floor(khop / tong * 100) + '%', chu: 'khớp', mau: '#1c9a6c' })}<div><b>${don(d.so_lech)} lệch trong ${don(tong)}</b><span>Xem từng đơn ở phần Đơn lệch bên dưới${kem ? `. Ngoài ra ${kem}, không tính là lệch` : ''}.</span></div></div>`;
         return html`<div class="pdc-kl tot" role="status">${icon('xong')}<div><b>${kem ? 'Không có đơn lệch' : 'Khớp hoàn toàn'}</b><span>${kem ? `Còn ${kem}.` : `${don(t.pos.so_don)}, ${fmt.tien(t.pos.tien)}, hai bên giống nhau từng đơn.`}</span></div></div>`;
       };
       const ghiChu = () => {
@@ -66,12 +68,12 @@
       };
 
       const veDs = () => {
-        const h = $('[data-ds]', than), cuon = $('.tab', h)?.scrollLeft || 0; if (!h) return;
+        const h = $('[data-ds]', than), cuon = $('.tm-nhom', h)?.scrollLeft || 0; if (!h) return;
         const tab = [...LOAI, ...KEM].filter(([i]) => d.dem[i] || i === S.loai), coLay = d.lay_duoc && d.ds.some(r => r.lay);
-        ve(h, html`<div class="khoi-dau">${BD.tieu('Đơn lệch')}</div>${tab.length ? html`<div class="tab" role="group" aria-label="Loại lệch"><button type="button" data-loai="" aria-pressed="${String(!S.loai)}">Tất cả ${dem(d.so_lech)}</button>${tab.map(([i, t]) => html`<button type="button" data-loai="${i}" aria-pressed="${String(i === S.loai)}">${t} ${dem(d.dem[i])}</button>`)}</div>` : ''}
+        ve(h, html`<div class="khoi-dau">${BD.tieu('Đơn lệch')}</div>${tab.length ? Tam.nhom({ thuoc: 'data-loai', dang: S.loai, nhan: 'Loại lệch', ds: [['', 'Tất cả'], ...tab].map(([i, t]) => ({ khoa: i, ten: t, so: i ? d.dem[i] || 0 : d.so_lech, phu: i ? KEM.some(k => k[0] === i) ? 'không tính là lệch' : '' : 'đơn lệch', icon: HINH[i][0], mau: HINH[i][1] })) }) : ''}
           ${S.loai === 'thieu_crm' && d.ds.length && App.duocVao('ket-noi') ? html`<p class="nhac">${icon('tai')}<span>Đơn thiếu ở CRM: mở <a href="#ket-noi">Kết nối</a>, bấm nút ba chấm rồi chọn Đối chiếu lại 7 ngày để CRM lấy bù.</span></p>` : ''}
           <div class="bang the pdc-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong_ds, trang: d.trang, moi: S.moi })}${bangLech(d, coLay)}` : trong(S.loai ? 'Không có đơn nào thuộc loại này' : 'Không có đơn nào lệch', S.loai ? '' : 'Đơn nào khác nhau giữa hai bên sẽ hiện ở đây.')}</div>`);
-        const t = $('.tab', h); if (t) t.scrollLeft = cuon;
+        const t = $('.tm-nhom', h); if (t) t.scrollLeft = cuon;
       };
       const veHet = () => {
         $('[data-luc]', el).textContent = `Đọc thẳng từ POS Cake lúc ${fmt.gio(d.luc)}`;

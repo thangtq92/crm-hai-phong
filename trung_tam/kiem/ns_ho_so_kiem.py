@@ -54,7 +54,7 @@ with May(8721) as m:
 
     # ---------- Danh sách ----------
     d = ok('HR xem danh sách', hr.get(A))
-    kt('đủ 7 người', d['tong'] == 7 and d['dem'] == {'lam': 7, 'thu_viec': 0, 'nghi': 0}, d['dem'])
+    kt('đủ 7 người', d['tong'] == 7 and d['dem'] == {'lam': 7, 'thu_viec': 0, 'nghi': 0, 'sap_het': 0}, d['dem'])
     kt('gợi mã kế tiếp', d['ma_moi'] == 'NV8', d['ma_moi'])
     kt('tài khoản chưa có hồ sơ', [t['ten_dang_nhap'] for t in d['nhac']['tai_khoan']] == ['la'], d['nhac']['tai_khoan'])
     kt('tìm không dấu', hr.get(A + '?tim=nguoi%20TN')[1]['tong'] == 1)
@@ -97,6 +97,7 @@ with May(8721) as m:
 
     m.gio('2026-12-22T08:31:00')
     cu = mot(dao)['nv']
+    ok('khai chức danh', hr.post(A + '/chuc-danh', {'ten': 'Quay phim', 'cap': 4}))
     ok('sửa một ô', hr.post(A + '/luu', {'id': dao, 'sua': cu['sua'], 'chuc_danh': 'Quay phim'}))
     kt('ô khác giữ nguyên', mot(dao)['nv']['sdt'] == '0900000111' and mot(dao)['nv']['chuc_danh'] == 'Quay phim')
     loi('sửa trên bản cũ thì báo', chu.post(A + '/luu', {'id': dao, 'sua': cu['sua'], 'chuc_danh': 'Khác'}), 'người khác sửa', 409)
@@ -284,6 +285,42 @@ with May(8721) as m:
     kt('nhân sự thấy ngày sinh mới', la.get('/tt/api/toi/ho-so')[1]['ngay_sinh'] == '1998-03-05' == next(t for t in hr.get('/tt/api/nhan-su')[1]['ds'] if t['id'] == 8)['ngay_sinh'])
     kt('người đó vào được hồ sơ của mình', la.get(A + '/mot')[0] == 200 and not hr.get(A)[1]['nhac']['tai_khoan'])
 
+    # ---------- Tài khoản mới tự có hồ sơ ----------
+    def tk(ten, vai='thanh_vien', u=None, **k):
+        return (u or chu).post('/tt/api/nhan-su/luu', {'ten': ten, 'ten_dang_nhap': k.pop('dn', _khong(ten)), 'vai_he_thong': vai, 'mat_khau': m.mk, **k})
+
+    def _khong(ten):
+        return 'tk' + str(abs(sum(map(ord, ten)) * 7 + len(ten))) + '@thu.vn'
+
+    def ho_so(i):
+        c = m.db()
+        r = c.execute('SELECT * FROM nhan_vien WHERE tai_khoan_id=?', (i,)).fetchall()
+        c.close()
+        return [dict(i) for i in r]
+    ma, d = tk('Có Thư', u=hr, dn='0987 654 321', email='cothu@thu.vn', ngay_sinh='1997-07-07')
+    kt('hồ sơ tự tạo giữ email, ngày sinh, số điện thoại vừa nhập', [(r['email'], r['ngay_sinh'], r['sdt']) for r in ho_so(d['id'])] == [('cothu@thu.vn', '1997-07-07', '0987654321')], (d, ho_so(d['id'])))
+    tk('Có Thư', u=hr, id=d['id'], dn='0987654321', email='doi@thu.vn')
+    kt('sửa email ở màn Tài khoản thì vào hồ sơ, nơi thư nhắc lấy địa chỉ', ho_so(d['id'])[0]['email'] == 'doi@thu.vn')
+    ma, d = tk('Mới Thử', u=hr, gioi='nu')
+    r = ho_so(d['id'])
+    kt('tên đăng nhập là email thì hồ sơ có luôn email', r[0]['email'] == _khong('Mới Thử'))
+    kt('tài khoản mới có hồ sơ, phải chấm công', ma == 200 and len(r) == 1 and r[0]['cham'] == 1 and r[0]['gioi'] == 'nu' and r[0]['ngay_vao'] == r[0]['tao'][:10] and r[0]['ma'] in ' '.join(d['bao']) and not d['loi'], (d, r))
+    i = d['id']
+    ma, d = tk('Mới Thử', 'chu', id=i)
+    kt('lên Chủ hệ thống thì thôi chấm công', ma == 200 and ho_so(i)[0]['cham'] == 0 and 'không phải chấm công' in ' '.join(d['bao']), d)
+    hr.post(A + '/luu', {'id': ho_so(i)[0]['id'], 'cham': True})
+    ma, d = tk('Mới Thử Hai', 'chu', id=i, dn=_khong('Mới Thử'))
+    kt('không đổi vai thì giữ nguyên lựa chọn chấm công', ma == 200 and ho_so(i)[0]['cham'] == 1 and not d['bao'], d)
+    hr.post(A + '/luu', {'id': ho_so(i)[0]['id'], 'cham': False})
+    tk('Mới Thử', 'thanh_vien', id=i)
+    kt('rời vai Chủ thì phải chấm công lại', ho_so(i)[0]['cham'] == 1)
+    ma, d = tk('Chủ Thử', 'chu')
+    kt('tài khoản Chủ mới: có hồ sơ, không phải chấm công', ma == 200 and [r['cham'] for r in ho_so(d['id'])] == [0], d)
+    ok('nhân sự lập hồ sơ trước', hr.post(A + '/luu', {'ten': 'Lập Trước', 'ngay_vao': '2026-01-01'}))
+    ma, d = tk('Lập Trước')
+    kt('trùng tên hồ sơ chưa nối thì báo, không tạo thêm', ma == 200 and not ho_so(d['id']) and 'cùng tên' in ' '.join(d['bao']), d)
+    kt('tạo tài khoản hỏng thì không có hồ sơ thừa', tk('Trùng Tên', dn=_khong('Mới Thử'))[0] == 400 and not hr.get(A + '?tim=trung%20ten')[1]['ds'])
+
     # 29/2 và phân trang
     ok('sinh 29/2', hr.post(A + '/luu', {'id': nv['b'], 'ngay_sinh': '2000-02-29'}))
     m.gio('2027-02-25T09:00:00')
@@ -296,3 +333,11 @@ with May(8721) as m:
     c.close()
     d1, d2 = hr.get(A + '?tim=dong%20nguoi&trang=1')[1], hr.get(A + '?tim=dong%20nguoi&trang=3')[1]
     kt('phân trang', d1['tong'] == 25 and len(d1['ds']) == 10 and len(d2['ds']) == 5 and not {i['id'] for i in d1['ds']} & {i['id'] for i in d2['ds']})
+    # ---------- Số để vẽ đầu màn ----------
+    d = hr.get(A)[1]
+    h, q = d['hinh'], d['hinh']['quan_so']
+    kt('các phòng cộng lại đúng bằng số đang làm, không đếm hai lần người kiêm nhiệm', sum(p['so'] for p in h['phong']) == d['dem']['lam'], h)
+    kt('quân số: 12 tháng, tháng cuối bằng số đang làm', len(q) == 12 and q[-1]['thang'] == '2028-02' and q[-1]['so'] == d['dem']['lam'], q)
+    kt('vào trừ nghỉ bằng mức tăng giảm', q[-1]['so'] - q[0]['so'] == h['vao'] - h['nghi'], h)
+    s = hr.get(A + '?tt=sap_het&moi=100')[1]
+    kt('ô sắp hết hạn: số bằng danh sách, khớp phần nhắc', s['tong'] == s['dem']['sap_het'] == len({i['nv'] for i in s['nhac']['hop_dong'] + s['nhac']['thu_viec']}) == len(s['ds']), s['dem'])

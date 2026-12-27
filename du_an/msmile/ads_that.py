@@ -12,7 +12,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import nullcontext
 
-from crm import core
+from crm import core, ket_noi_api
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
 
@@ -388,6 +388,20 @@ def tu_sua(db, luc_loi):
 
 
 core.TU_SUA.update({'Số quảng cáo': tu_sua, 'Ảnh quảng cáo': tu_sua, 'Mẫu quảng cáo': tu_sua})
+
+
+def ket_noi_fb(db):
+    """Facebook Ads trong khung Kết nối API ở màn Sức khỏe hệ thống."""
+    ch, lenh = cau_hinh(db, 'ads_that'), cau_hinh(db, 'fb_lenh')
+    han = xem_han(ch)
+    kq = ket_noi_api.mot('facebook', 'Facebook Ads', 'Lấy chi phí, chiến dịch; bật tắt, lên camp', 'ads-pos', ch.get('tk') and lay_khoa(fb.NGUON), ch.get('luc', ''), ch.get('dung', ''), ch.get('loi', ''), 3 * NHIP_FB // 60,
+                         [('Tài khoản quảng cáo', len(ch.get('tk', []))), ('Mức gọi đã dùng', f"{han['pct']}%"), ('Điều khiển từ CRM', 'Đang mở' if lenh.get('bat') else 'Đang khóa')])
+    if kq['muc'] in ('tot', 'canh') and han['tt'] == 'chan':
+        kq.update(muc='canh', chu='Facebook đang giới hạn', ct='Facebook đang giới hạn số lần đọc' + (f", mở lại lúc {han['het'][11:16]}" if han['het'] else '') + '. CRM sẽ tự lấy lại')
+    return kq
+
+
+ket_noi_api.KHAI.append(ket_noi_fb)
 
 
 def _vong_lap():

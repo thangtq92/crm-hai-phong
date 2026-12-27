@@ -13,7 +13,7 @@
   const ngoai = (duong, chu) => html`<a href="${duong}" target="_blank" rel="noopener noreferrer">${chu}</a>`;
 
   const khaiUngDung = (S, xong) => App.modal({
-    tieuDe: 'Chuẩn bị nối Google Drive', nut: 'Lưu và nối', than: html`<p>Chỉ làm một lần, khoảng 10 phút. Đăng nhập Google bằng tài khoản sẽ giữ bản sao lưu.</p>
+    tieuDe: 'Chuẩn bị nối Google Drive', huongDan: 'cai-dat-ht.sl', nut: 'Lưu và nối', than: html`<p>Chỉ làm một lần, khoảng 10 phút. Đăng nhập Google bằng tài khoản sẽ giữ bản sao lưu.</p>
       <ol class="sl-buoc"><li>Mở ${ngoai('https://console.cloud.google.com/projectcreate', 'Google Cloud')}, tạo một dự án, đặt tên bất kỳ.</li>
       <li>Mở ${ngoai('https://console.cloud.google.com/apis/library/drive.googleapis.com', 'Google Drive API')}, bấm <b>Enable</b>.</li>
       <li>Mở ${ngoai('https://console.cloud.google.com/auth/overview', 'Google Auth Platform')}, bấm <b>Get started</b>, điền tên và email, chọn <b>External</b>. Xong vào <b>Audience</b>, bấm <b>Publish app</b>. Bỏ bước này thì cứ 7 ngày phải nối lại.</li>
@@ -31,7 +31,7 @@
   });
 
   const taoKhoa = (S, xong) => App.modal({
-    tieuDe: S.khoa ? 'Tạo khóa mở mới' : 'Tạo khóa mở bản sao', rong: 'nho', nut: 'Tạo và tải khóa', than: html`<p>Bản sao được khóa lại trước khi gửi đi, nên người khác vào được Drive cũng không đọc được dữ liệu khách.</p>
+    tieuDe: S.khoa ? 'Tạo khóa mở mới' : 'Tạo khóa mở bản sao', huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Tạo và tải khóa', than: html`<p>Bản sao được khóa lại trước khi gửi đi, nên người khác vào được Drive cũng không đọc được dữ liệu khách.</p>
       <p>Tệp khóa chỉ tải về <b>một lần</b>, CRM không giữ lại. Mất tệp hoặc quên mật khẩu thì không ai mở được bản sao, kể cả người làm phần mềm. Hãy cất tệp ở USB hoặc máy công ty, đừng để trong cùng Drive.</p>
       ${S.khoa ? html`<p class="nhac">Giữ cả khóa cũ: các bản đã gửi trước đây vẫn phải mở bằng khóa cũ.</p>` : ''}
       <div class="luoi mot tt-cach">${o('Mật khẩu của khóa', html`<input type="password" name="mat_khau" autocomplete="new-password">`, { goi: 'Ít nhất 12 ký tự, khác mật khẩu đăng nhập' })}${o('Gõ lại mật khẩu', html`<input type="password" name="lai" autocomplete="new-password">`)}</div>`,
@@ -46,7 +46,7 @@
   });
 
   const xoaMau = (r, xong) => App.modal({
-    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn <b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả, kể cả phần bạn đã sửa trên đó.</p>
+    tieuDe: `Xóa dữ liệu mẫu của ${r.ten}`, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Xóa dữ liệu mẫu', than: html`<p>Sẽ xóa hẳn <b>${fmt.so(r.khach)}</b> khách, <b>${fmt.so(r.don)}</b> đơn, <b>${fmt.so(r.nv)}</b> nhân viên và <b>${fmt.so(r.phieu)}</b> phiếu chấm giả, kể cả phần bạn đã sửa trên đó.</p>
       <p>${r.that ? `${fmt.so(r.that)} khách thật giữ nguyên.` : 'Dự án này chưa có khách thật nào, xóa xong danh sách khách sẽ trống.'} Nhân viên mẫu đang có người thật đăng nhập thì được giữ lại. CRM sao lưu dự án trước khi xóa.</p>
       ${o('Gõ XÓA để xác nhận', html`<input name="go" autocomplete="off" autocapitalize="characters">`)}`,
     luu: async f => { await api.post('/tt/api/mau/xoa', { ma: r.ma, go: f.go }); App.toast(`Đã xóa dữ liệu mẫu của ${r.ten}`); xong(); },

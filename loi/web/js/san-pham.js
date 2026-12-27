@@ -59,36 +59,45 @@
     };
   };
 
+  const GAP = App.gapHinh('sp-hinh'), LOAI_TT = { '': ['hop', 'xanh', 'trong danh mục'], ban: ['don', 'ngoc', 'sale thấy khi lên đơn'], con: ['xong', 'la', 'còn bán được'], het: ['canh', 'do', 'theo POS Cake'], ngoai_pos: ['khoa', 'cam', 'chưa khớp mã'], chua_duyet: ['tien', 'vang', 'sale chưa bán được'], thieu_anh: ['tai', 'tim', 'nên thêm ảnh'], ngung: ['dong', 'xam', 'đã cất đi'] };
   const locSP = { q: '', loc: '', nhom: '', trang: 1 }; /* giữ bộ lọc sau khi lưu */
   async function veSanPham(el, nut) {
-    const BT = App.meta.du_an.bien_the, sua = App.co('cd_gia'), chon1 = new Map(); /* mã đang chọn để duyệt: mã -> giá đang thấy */
+    const BT = App.meta.du_an.bien_the, sua = App.co('cd_gia'), dt = dienThoai(), chon1 = new Map(); /* mã đang chọn để duyệt: mã -> giá đang thấy */
     let d = null, luot = 0, moi = soDong();
-    ve(nut, !sua ? '' : html`<button type="button" class="nut" data-loat>${icon('len')}Tải ảnh hàng loạt</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm sản phẩm</button>`);
-    ve(el, html`<div class="sp-loc"><input type="search" name="q" value="${locSP.q}" placeholder="Tìm mã, tên sản phẩm" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="nhom" aria-label="Nhóm hàng" hidden></select><div class="tab" role="group" aria-label="Tình trạng" data-tab></div></div>
+    ve(nut, !sua ? '' : html`<button type="button" class="nut" data-loat aria-label="Tải ảnh hàng loạt" title="Tải ảnh hàng loạt">${icon('len')}<span class="sp-may">Tải ảnh hàng loạt</span></button><button type="button" class="nut chinh" data-them>${icon('them')}<span>Thêm<span class="sp-may"> sản phẩm</span></span></button>`);
+    ve(el, html`${dt ? '' : html`<div data-tt></div>`}<div data-hinh-sp></div><div class="loc sp-tim"><input type="search" name="q" value="${locSP.q}" placeholder="Tìm mã, tên" aria-label="Tìm sản phẩm" enterkeyhint="search">${dt ? html`<select name="tt" aria-label="Tình trạng" data-tt hidden></select>` : ''}<select name="nhom" aria-label="Nhóm hàng" hidden></select><span data-cho-gap></span></div>
       <div class="sp-duyet" data-duyet-thanh hidden></div><div class="sp-ds" data-bang></div>`);
     const bang = $('[data-bang]', el);
     const veDuyet = () => {
-      const co = sua ? d.ds.filter(duyetDuoc) : [], t = $('[data-duyet-thanh]', el); t.hidden = !co.length;
-      if (co.length) ve(t, html`<label class="kiem"><input type="checkbox" data-ca-trang ${co.every(s => chon1.has(s.ma)) ? 'checked' : ''}>Chọn cả trang</label><button type="button" class="nut" data-duyet ${chon1.size ? '' : 'disabled'}>Duyệt giá${chon1.size ? ` ${fmt.so(chon1.size)} mã` : ''}</button>`);
+      const co = sua ? d.ds.filter(duyetDuoc) : [], t = $('[data-duyet-thanh]', el); t.hidden = !co.length || (dt && !chon1.size && locSP.loc !== 'chua_duyet'); /* điện thoại: đánh dấu một mã, hoặc lọc Chưa duyệt giá thì thanh này mới hiện */
+      if (co.length) ve(t, html`<label class="kiem"><input type="checkbox" data-ca-trang ${co.every(s => chon1.has(s.ma)) ? 'checked' : ''}><span>${chon1.size ? `Đã chọn ${fmt.so(chon1.size)} trong ${fmt.so(co.length)} mã` : html`<b>${fmt.so(co.length)} mã chưa duyệt giá</b><span class="sp-may">, sale chưa lên đơn được</span>`}</span></label>${chon1.size ? html`<button type="button" class="nut chinh" data-duyet>Duyệt giá</button>` : html`<small>Chọn để duyệt</small>`}`);
     };
-    const the = s => html`<article class="sp-the ${s.dang_ban ? '' : 'ngung'}" data-ma="${s.ma}">
+    const the = s => { const bt = [...BT].sort((a, b) => (b === 'size') - (a === 'size')).map(k => s[k].join(', ')).filter(Boolean).join(' · '); return html`<article class="sp-the ${s.dang_ban ? '' : 'ngung'}" data-ma="${s.ma}">
       <div class="sp-the-anh"><button type="button" data-xem aria-label="Xem ${s.ten}">${s.anh.length ? html`<img class="anh-sp lon" src="${anhUrl(s.anh[0])}" alt="" loading="lazy" decoding="async">` : html`<span class="anh-sp lon trong-anh">${icon('hop')}<small>Chưa có ảnh</small></span>`}</button>
         ${sua && duyetDuoc(s) ? html`<label class="sp-the-chon"><input type="checkbox" data-chon aria-label="Chọn ${s.ten} để duyệt giá"></label>` : ''}${s.anh.length > 1 ? html`<span class="sp-the-so so">${s.anh.length} ảnh</span>` : ''}</div>
-      <div class="sp-the-chu"><h3>${s.ten}</h3>${s.ma !== s.ten ? html`<small class="mo">${s.ma}</small>` : ''}<b class="so">${giaChu(s)}</b>${s.ton ? html`<small class="sp-ton">${tonChu(s.ton)}</small>` : ''}
-        ${BT.map(k => s[k].length ? html`<small class="cat" title="${s[k].join(', ')}">${k === 'size' ? 'Cỡ' : 'Màu'}: ${s[k].join(', ')}</small>` : '')}${s.thuoc_tinh.slice(0, 2).map(([a, b]) => html`<small class="cat" title="${a}: ${b}">${a}: ${b}</small>`)}${ttSP(s)}</div>
-      ${sua ? html`<button type="button" class="nut-icon" data-viec aria-label="Thao tác với ${s.ten}">${icon('ba_cham')}</button>` : ''}</article>`;
+      <div class="sp-the-chu"><h3>${s.ten}</h3>${s.ma !== s.ten ? html`<small class="mo">${s.ma}</small>` : ''}<div class="sp-the-gia"><b class="so">${giaChu(s)}</b>${s.ton ? html`<small class="sp-ton">${tonChu(s.ton)}</small>` : ''}</div>
+        ${bt ? html`<small class="cat" title="${bt}">${bt}</small>` : ''}${s.thuoc_tinh.slice(0, 2).map(([a, b]) => html`<small class="cat sp-may" title="${a}: ${b}">${a}: ${b}</small>`)}${ttSP(s)}</div>
+      ${sua ? html`<button type="button" class="nut-icon" data-viec aria-label="Thao tác với ${s.ten}">${icon('ba_cham')}</button>` : ''}</article>`; };
     const tai = async () => {
-      const l = ++luot, kq = await App.nap(bang, () => api.get('/api/san_pham', { q: locSP.q, loc: locSP.loc, nhom: locSP.nhom, trang: locSP.trang, moi_trang: moi }));
+      const l = ++luot, kq = await App.nap(bang, () => api.get('/api/san_pham', { q: locSP.q, loc: locSP.loc, nhom: locSP.nhom, trang: locSP.trang, moi_trang: moi, ...(GAP.mo() ? { hinh: 1 } : {}) }));
       if (l !== luot) return;
       d = kq; chuaNhapTon = !!kq.ton?.chua_nhap; locSP.trang = d.trang; chon1.clear();
-      const tab = $('[data-tab]', el), x = tab.scrollLeft;
-      ve(tab, [['', 'Tất cả', 'tat_ca'], ['ban', 'Đang bán', 'ban'], ['con', 'Còn hàng', 'con'], ['het', 'Hết hàng', 'het'], ['ngoai_pos', 'Không có ở POS Cake', 'ngoai_pos'], ['chua_duyet', 'Chưa duyệt giá', 'chua_duyet'], ['thieu_anh', 'Chưa có ảnh', 'thieu_anh'], ['ngung', 'Ngừng bán', 'ngung']].filter(([k, , n]) => d.dem[n] != null && (sua || ['', 'con', 'het'].includes(k))).map(([k, t, n]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(locSP.loc === k)}">${t} ${dem(d.dem[n])}</button>`));
-      tab.scrollLeft = x; tab.hidden = !sua && d.dem.con == null;
+      const oTT = $('[data-tt]', el), tt = [['', 'Tất cả', 'tat_ca'], ['ban', 'Đang bán', 'ban'], ['con', 'Còn hàng', 'con'], ['het', 'Hết hàng', 'het'], ['ngoai_pos', 'Không có ở POS Cake', 'ngoai_pos'], ['chua_duyet', 'Chưa duyệt giá', 'chua_duyet'], ['thieu_anh', 'Chưa có ảnh', 'thieu_anh'], ['ngung', 'Ngừng bán', 'ngung']].filter(([k, , n]) => d.dem[n] != null && (sua || ['', 'con', 'het'].includes(k)) && (!k || d.dem[n] || locSP.loc === k));
+      /* Mọi mã đều đang bán thì ô Đang bán chỉ lặp lại ô Tất cả */
+      ve(oTT, dt ? tt.map(([k, t, n]) => html`<option value="${k}" ${locSP.loc === k ? 'selected' : ''}>${t} (${fmt.so(d.dem[n])})</option>`)
+        : !d.dem.tat_ca && !locSP.loc ? '' : Tam.nhom({ thuoc: 'data-loc', dang: locSP.loc, nhan: 'Tình trạng', ds: tt.filter(([k]) => k !== 'ban' || locSP.loc === k || d.dem.ban !== d.dem.tat_ca).map(([k, t, n]) => ({ khoa: k, ten: t, so: d.dem[n], icon: LOAI_TT[k][0], mau: LOAI_TT[k][1], phu: LOAI_TT[k][2] })) }));
+      const h = d.hinh, minh = !App.co('xem_het');
+      ve($('[data-cho-gap]', el), GAP.nut());
+      ve($('[data-hinh-sp]', el), !GAP.mo() || !h?.top.length ? '' : Tam.luoi([
+        Tam.tien({ icon: 'don', ten: minh ? 'Khách của bạn đã mua' : 'Đã bán', so: fmt.so(h.tong), phu: `món trong 14 ngày, ${fmt.so(h.so_ma)} mã`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.so, chu: `${fmt.so(x.so)} món` })) }),
+        Tam.hang({ icon: 'bieudo', ten: minh ? 'Khách của bạn mua nhiều' : 'Bán chạy', phu: '14 ngày qua', thuoc: 'data-xem-ma', dang: null, ds: h.top.map(r => ({ khoa: r.ma, ten: r.ten, hinh: anhSP(r.ma), giai: `${r.ten}, bán ${fmt.so(r.so)}. Bấm để xem`, phu: html`${fmt.so(r.so)} món${r.ton && !['an', 'ngung'].includes(r.ton.tt) ? r.ton.ban > 0 ? html`, <span class="${r.ton.tt === 'sap' ? 'sp-ton-sap' : ''}">còn ${fmt.so(r.ton.ban)}</span>` : html`, <span class="qua-han">hết hàng</span>` : ''}` })) }),
+      ]));
+      oTT.hidden = !sua && d.dem.con == null; oTT.classList.toggle('dang-loc', dt && !!locSP.loc);
       const oNhom = $('[name=nhom]', el); oNhom.hidden = !d.nhom.length && !locSP.nhom;
       ve(oNhom, [['', 'Mọi nhóm hàng'], ...d.nhom.map(n => [n, n])].map(([v, n]) => html`<option value="${v}" ${v === locSP.nhom ? 'selected' : ''}>${n}</option>`));
       const loc = locSP.q || locSP.loc || locSP.nhom;
-      ve(bang, d.ds.length ? html`${d.ton?.cu ? html`<p class="mo">Số tồn lấy từ lúc ${fmt.gio(d.ton.luc)}, ${d.ton.bat ? 'hơn 1 giờ chưa có số mới' : 'đã tắt kết nối'}. Xem lại ở POS Cake trước khi hứa với khách.</p>` : ''}${phanTrang({ tong: d.tong, trang: d.trang, moi })}<div class="sp-luoi">${d.ds.map(the)}</div>`
-        : html`<div class="bang">${trong(locSP.loc === 'thieu_anh' && !locSP.q ? 'Mã đang bán nào cũng có ảnh rồi' : loc ? 'Không có sản phẩm nào khớp' : 'Chưa có sản phẩm nào', loc || !sua ? '' : 'Bấm Thêm sản phẩm để bắt đầu lên đơn.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
+      ve(bang, d.ds.length ? html`${d.ton?.cu ? html`<p class="mo">${d.ton.bat ? `Số tồn lấy lúc ${fmt.gio(d.ton.luc)}, hơn 1 giờ chưa có số mới` : `Kết nối POS Cake đang tắt nên đây là số tồn cũ, lấy lúc ${fmt.gio(d.ton.luc)}`}. Xem lại ở POS Cake trước khi hứa với khách.</p>` : ''}${phanTrang({ tong: d.tong, trang: d.trang, moi })}<div class="sp-luoi ${d.ds.length < 5 ? 'it' : ''}">${d.ds.map(the)}</div>`
+        : html`<div class="bang">${trong(locSP.loc === 'thieu_anh' && !locSP.q ? 'Mã đang bán nào cũng có ảnh rồi' : loc ? 'Không có sản phẩm nào khớp' : 'Chưa có sản phẩm nào', loc || !sua ? '' : 'Bấm nút Thêm ở trên để bắt đầu lên đơn.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
       veDuyet();
     };
     const doi = them => { Object.assign(locSP, { trang: 1 }, them); return tai().catch(e => App.toast(e.message, 'loi')); };
@@ -101,7 +110,10 @@
     on(nut, 'click', '[data-loat]', b => App.lam(b, () => anhHangLoat(xong)));
     on(el, 'input', '[name=q]', tre(i => { if (locSP.q !== i.value.trim()) doi({ q: i.value.trim() }); }));
     on(el, 'click', '[data-loc]', b => doi({ loc: b.dataset.loc }));
-    on(el, 'click', '[data-bo-loc]', () => { $('[name=q]', el).value = ''; doi({ q: '', loc: '', nhom: '' }); });
+    on(el, 'click', '[data-gap]', () => { GAP.doi(); doi(); });
+    on(el, 'click', '[data-xem-ma]', b => App.xemSP(b.dataset.xemMa));
+    on(el, 'click', '[data-bo-loc]', async () => { $('[name=q]', el).value = ''; await doi({ q: '', loc: '', nhom: '' }); $('.loc-tam', el)?.dispatchEvent(new Event('change')); /* nút Lọc đếm lại */ });
+    on(el, 'change', '[name=tt]', s => doi({ loc: s.value }));
     on(el, 'change', '[name=nhom]', s => doi({ nhom: s.value }));
     on(el, 'click', '[data-trang]', b => doi({ trang: +b.dataset.trang }));
     on(el, 'change', '[name=moi]', s => { moi = +s.value; doi(); });
@@ -366,7 +378,7 @@
       if (l !== luot) return;
       d = kq; loc.trang = d.trang;
       ve($('[data-tab]', el), [['', 'Tất cả'], ...Object.entries(TT_UD).map(([k, v]) => [k, v[0]])].filter(([k]) => !k || k === loc.loc || d.dem[k]).map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(loc.loc === k)}">${t} ${dem(d.dem[k])}</button>`));
-      const dang = loc.q || loc.loc;
+      const dang = loc.q || loc.loc; $('[data-tab]', el).hidden = !dang && !d.ds.length;
       ve(bang, d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}<div class="ud-luoi">${d.ds.map(the)}</div>`
         : html`<div class="bang">${trong(dang ? `Không có ${L.ten} nào khớp` : L.trong, dang ? '' : L.mo, dang ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
       /* Nhóm món khai sẵn của dự án: chỉ để chọn nhanh khi lên đơn, giá vẫn là giá lẻ */

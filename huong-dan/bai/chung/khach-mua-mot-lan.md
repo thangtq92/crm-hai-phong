@@ -36,7 +36,7 @@ Mỗi mốc có lời nhắn mẫu, bấm chép rồi gửi. Nên thêm một c�
 
 :::quan-ly
 1. Mở Cài đặt, mục [[Quy trình chăm lại]].
-2. Ở phần [[Khách đã mua]], đánh dấu [[Mời mua lại]] vào một mốc.
+2. Ở phần [[Khách đã mua]], bấm vào một mốc để mở, rồi chọn [[Mời mua lại ở mốc này]].
 3. Khi đã có đủ khách mua lại, CRM cho biết khách thường quay lại sau bao nhiêu ngày. Đặt mốc mời ở quanh ngày đó.
 :::
 

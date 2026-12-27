@@ -26,6 +26,11 @@ def kiem(t):
     if dt.datetime.now().strftime('%H:%M') < '23:59':
         ok('thứ tự: quá hạn lâu trước, có giờ đã tới, không giờ, hẹn giờ sau ở cuối', ten(h) == [b, f, e, a, c], ten(h))
         ok('số đếm', (h['tong'], h['qua_han'], h['hen_sau'], h['xong']) == (5, 2, 1, 0), {k: v for k, v in h.items() if k != 'ds'})
+    ok('ba mục cộng lại bằng tổng', h['qua_han'] + h['hom_nay'] + h['hen_sau'] == h['tong'] == h['tong_loc'], h)
+    for m in ('qua_han', 'hom_nay', 'hen_sau'):
+        l = hang(s1, loc=m)
+        ok(f'lọc {m}: danh sách khớp số trên ô, số khác giữ nguyên', len(l['ds']) == l['tong_loc'] == h[m] and l['tong'] == h['tong'] and ten(l) == [v['customer_id'] for v in h['ds'] if v['muc'] == m], l)
+    ok('mục lọc lạ báo lỗi', s1.get('viec/hom_nay', goi=1, loc='x')[0] == 400)
     p = hang(s1, moi_trang=2, trang=2)
     ok('phân trang, tổng không đổi', ten(p) == ten(h)[2:4] and p['tong'] == 5, ten(p))
     ok('sale chỉ thấy khách mình, kể cả khi gửi mã người khác', ten(hang(s2)) == [k2] and ten(hang(s2, owner=t.id1)) == [k2])

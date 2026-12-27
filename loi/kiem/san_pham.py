@@ -42,6 +42,9 @@ def kiem(t):
     lo = json.dumps([s[1], s1.get('meta')[1], s1.get('uu_dai', loai='combo')[1], s1.get('don/len', chay=1)[1]])
     ok('không lộ giá vốn', 'gia_von' not in lo and '123457' not in lo and 'ghi_chu' not in s[1]['ds'][0])
     ok('ghi chú nội bộ chỉ người quản lý giá thấy', 'nội bộ' in str(ql.get('meta')[1]['san_pham']) and 'ghi_chu' not in str(s1.get('meta')[1]['san_pham']))
+    h, hs = (m.get('san_pham', hinh=1)[1]['hinh'] for m in (ql, s1))
+    ban = lambda dk='': t.sql(f"SELECT COALESCE(SUM(d.so_luong-d.tra),0) FROM don_dong d JOIN orders o ON o.id=d.order_id JOIN customers c ON c.id=o.customer_id WHERE o.status NOT IN('Hủy đơn','Hoàn hàng') AND o.created>=date('now','+7 hours','-13 days') {dk}")[0][0]
+    ok('bán chạy 14 ngày: khớp số món trong đơn, sale chỉ tính khách của mình', h['tong'] == sum(r['so'] for r in h['ngay']) == ban() and hs['tong'] == ban(f'AND c.owner_id={t.id1}') and len(h['ngay']) == 14 and sum(r['so'] for r in h['top']) <= h['tong'] and 'hinh' not in s[1], (h, hs))
     ok('sale không sửa được', s1.post('san_pham/luu', ma='goi', gia_von=1)[0] == 403 and s1.post('uu_dai/luu', loai='km', ten='x')[0] == 403 and t.la.get('san_pham')[0] == 401)
     ok('thuộc tính sai', all(ql.post('san_pham/luu', ma='goi', thuoc_tinh=v)[0] == 400 for v in ([['a', '']], [['a', '1'], ['A', '2']], 'x', [['a']])))
     ql.post('san_pham/luu', ma='goi', ngan='')

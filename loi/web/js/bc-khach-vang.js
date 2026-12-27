@@ -4,7 +4,7 @@
   const xem = { nhom: '' }, ICON = [[/hủy|hoàn/i, 'lui', 'do'], [/số/i, 'goi', 'ngoc'], [/kiểm|gửi/i, 'canh', 'vang'], [/nhận/i, 'hop', 'la'], [/lâu/i, 'lich', 'tim'], [/thêm/i, 'them', 'xanh']], hinh = t => ICON.find(x => x[0].test(t)) || [0, 'khach', 'xanh'];
   const pt = (a, b) => b ? a / b * 100 : null, ptChu = v => v == null ? '–' : `${v.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
   const mon = g => html`${g.kem.map(([ten, n], i) => html`${i ? ', ' : ''}${ten} <small class="kv-cung">(${fmt.so(n)} khách)</small>`)}`;
-  const COT = [{ ten: 'Mua lần đầu', v: g => g.ten }, { ten: 'Khách', phai: 1, v: g => fmt.so(g.khach), csv: g => g.khach },
+  const COT = [{ ten: 'Mua lần đầu', v: g => html`<span class="co-dd">${anhSP(g.ma || '', 'be')}<b>${g.ten}</b></span>`, csv: g => g.ten }, { ten: 'Khách', phai: 1, v: g => fmt.so(g.khach), csv: g => g.khach },
     { ten: 'Quay lại mua', phai: 1, v: g => html`${ptChu(pt(g.lai, g.khach))}<small>${fmt.so(g.lai)} khách</small>`, csv: g => g.lai }, { ten: 'Nên mời kèm', v: g => g.kem.length ? mon(g) : html`<span class="mo">Chưa đủ khách để gợi ý</span>`, csv: g => g.kem.map(k => k[0]).join(', ') }];
 
   const dongKhach = ds => html`<ul class="kv-ds">${ds.map(c => html`<li><button type="button" class="kv-ai" data-khach="${c.id}">${ddKhach(c, 'be')}<span><b>${c.name}</b><small>${c.vi.join('. ')}${c.hang ? html`. ${c.hang}` : ''}</small></span></button>
@@ -20,7 +20,7 @@
       const tien = v => v == null ? '–' : fmt.tien(v);
       st.soVoi(d.truoc);
       ve(than, html`<div class="o-luoi">
-        ${BCB.khoi('', 'Hôm nay nên chăm ai', con.length ? html`<div class="kv-nhom" role="group" aria-label="Nhóm khách">${d.nhom.map(n => html`<button type="button" data-nhom="${n.k}" aria-pressed="${String(n === chon1)}" ${n.so ? '' : 'disabled'}><i class="o-icon ${hinh(n.ten)[2]}" aria-hidden="true">${icon(hinh(n.ten)[1])}</i><b class="so ${n.gap && n.so ? 'gap' : ''}">${fmt.so(n.so)}</b><span>${n.ten}</span></button>`)}</div><div data-kv-ds></div>`
+        ${BCB.khoi('', 'Hôm nay nên chăm ai', con.length ? html`<div class="kv-nhom">${Tam.nhom({ thuoc: 'data-nhom', dang: chon1.k, nhan: 'Nhóm khách', ds: d.nhom.map(n => ({ khoa: n.k, ten: n.ten, so: n.so, icon: hinh(n.ten)[1], mau: n.gap ? 'do' : hinh(n.ten)[2], giai: n.lam })) })}</div><div data-kv-ds></div>`
           : BCB.trong('Hôm nay không còn khách nào cần chăm.'), { phu: `khách đã liên hệ trong ${d.da_cham} ngày qua không hiện lại` })}
         ${BCB.khoi('', 'Sáu chỉ số khách hàng', html`<div class="dai-so kv-so">
           ${tyLe('Tỷ lệ mất đơn', 'mat', 'len_', { nguoc: true }, 'Đơn hủy thật trên mọi đơn lên trong kỳ, đã bỏ đơn khách đặt trùng')}

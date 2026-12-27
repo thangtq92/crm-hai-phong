@@ -35,7 +35,7 @@ def _tai(url):
     if not _duoc_tai(url):
         return '', 'Ảnh nằm ở nơi khác, không phải máy chủ của Pancake'
     try:
-        with pc._mo.open(urllib.request.Request(quote(url, safe=":/?&=%#+,;@!$'()*~"), headers={'User-Agent': 'crm'}), timeout=15) as r:
+        with pc._mo.tho.open(urllib.request.Request(quote(url, safe=":/?&=%#+,;@!$'()*~"), headers={'User-Agent': 'crm'}), timeout=15) as r:
             d = r.read(NANG + 1)
         return api_anh.ghi_anh(api_anh.thu_muc(), d, '', 'pos', 5000, NANG), ''
     except Loi as e:

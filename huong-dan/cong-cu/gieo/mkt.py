@@ -18,6 +18,9 @@ def _chen(c, bang_, /, **d):
 def _chung(c):
     """Dự án mẫu: kênh, bài đăng, nghiên cứu, camp, chi phí."""
     ten = {'facebook': ['Trang mẫu 1', 'Trang mẫu 2', 'Trang mẫu 3']}
+    if not c.execute("SELECT 1 FROM mkt_kenh WHERE nen='facebook' LIMIT 1").fetchone():  # dự án không khai kenh_san thì tự thêm kênh mẫu
+        for i, (t, nen, ct, gio) in enumerate([('Trang mẫu 1', 'facebook', 2, '11:30, 20:00'), ('Trang mẫu 2', 'facebook', 2, '11:30, 20:00'), ('Trang mẫu 3', 'facebook', 2, '11:30, 20:00'), ('YouTube', 'youtube', 0, ''), ('TikTok', 'tiktok', 0, '')]):
+            _chen(c, 'mkt_kenh', ten=t, nen=nen, chi_tieu=ct, gio=gio, trang_thai='Đang chạy', thu_tu=i)
     for i, nen in c.execute('SELECT id,nen FROM mkt_kenh ORDER BY thu_tu,id').fetchall():
         if ten.get(nen):
             c.execute('UPDATE mkt_kenh SET ten=?, phu_trach=5 WHERE id=?', (ten[nen].pop(0), i))
@@ -39,6 +42,7 @@ def _chung(c):
         ('Mẹo dùng tiết kiệm mà vẫn đủ', '3. Biết sản phẩm', [(0, -1, '20:00', 'Chưa đăng', 'Dùng bao nhiêu là đủ?')]),
         ('Gặp gỡ khách quen', '4. Tin', [(1, -2, '11:30', 'Chưa đăng', 'Khách quen kể chuyện.')]),
         ('Sản phẩm A có gì bên trong', '3. Biết sản phẩm', [(0, 1, '11:30', 'Đã đăng', 'Mở hộp Sản phẩm A.'), (1, 1, '20:00', 'Đã đăng', 'Trong hộp có gì?')]),
+        ('Nhắc ưu đãi cuối tuần', '5. Mua và dùng lại', [(1, 1, '19:30', 'Đã duyệt', 'Ưu đãi còn tới hết Chủ nhật.')]),  # quá giờ chưa đăng: màn luôn có mục Đăng ngay, không tùy giờ chụp
         ('Vì sao chúng tôi làm nghề này', '1. Biết thương hiệu', [(0, 2, '20:00', 'Đã đăng', 'Câu chuyện ngày đầu.')]),
     ]
     for i, (chu_de, gd, ds) in enumerate(bai):

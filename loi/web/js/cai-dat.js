@@ -2,32 +2,53 @@
 /* Cài đặt: mỗi mục một quyền cd_ riêng, chọn mục bằng ?tab=. Mục Phân quyền nằm ở phan-quyen.js, Quy trình chăm lại ở quy-trinh.js */
 (() => {
   const MUC = [
-    ['chinh-sach', 'Chính sách', 'chat', 'Mức giảm, ưu đãi, đổi trả', () => App.co('cd_gia')],
-    ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia')],
-    ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien')],
-    ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly'],
-    ['du-lieu', 'Dữ liệu và sao lưu', 'hop', 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu')],
-    ['nhat-ky', 'Nhật ký', 'dong_ho', 'Ai đã làm gì, lúc nào', () => App.co('cd_nhat_ky')],
+    ['chinh-sach', 'Chính sách', 'chat', 'Mức giảm, ưu đãi, đổi trả', () => App.co('cd_gia'), 'Bán hàng', 'vang', 'Lưu xong là áp dụng cho cả đội.'],
+    ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia'), 'Bán hàng', 'ngoc', 'Đổi mốc là đổi lịch nhắc gọi khách của cả đội.'],
+    ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien'), 'Con người', 'xanh', 'Đổi vai trò là đổi ngay phần người đó thấy và làm được.'],
+    ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly', 'Con người', 'do', 'Lưu xong là áp dụng ngay cho mọi người trong vai trò.'],
+    ['du-lieu', 'Dữ liệu và sao lưu', 'hop', 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu'), 'Hệ thống', 'la', 'Sao lưu và xuất tệp không làm đổi số liệu. Nhập và xóa thì có.'],
+    ['nhat-ky', 'Nhật ký', 'dong_ho', 'Ai đã làm gì, lúc nào', () => App.co('cd_nhat_ky'), 'Hệ thống', 'xanh', 'Chỉ để xem lại, không sửa được.'],
   ];
+  /* Từng việc nhỏ trong mỗi mục, để gõ là ra: [mục, tên, chữ hay gõ khác, ô cần đưa tới] */
+  const VIEC = [
+    ['chinh-sach', 'Mức sale tự giảm', 'giảm giá khuyến mại xin duyệt', 'giam_toi_da_sale'], ['chinh-sach', 'Khách trung thành từ mấy đơn', 'vip thân thiết', 'so_don_trung_thanh'], ['chinh-sach', 'Số lần gọi không nghe máy', 'gọi nhỡ gọi lại', 'so_lan_goi_nho'],
+    ['chinh-sach', 'Nội dung ưu đãi', 'khuyến mại quà', 'chinh_sach_uu_dai'], ['chinh-sach', 'Nội dung đổi trả', 'bảo hành hoàn', 'chinh_sach_doi_tra'], ['chinh-sach', 'Nội dung giao hàng', 'phí ship vận chuyển', 'chinh_sach_giao_hang'],
+    ['quy-trinh', 'Ngày gọi khách chưa mua', 'mốc lịch nhắc tư vấn', 'follow'], ['quy-trinh', 'Ngày gọi khách đã mua', 'mốc lịch nhắc chăm sóc', 'cskh'], ['quy-trinh', 'Ngày mời mua lại, lời nhắn mẫu', 'zalo tin nhắn', 'cskh'],
+    ['nhan-vien', 'Đổi vai trò, khóa tài khoản', 'nghỉ việc mật khẩu thêm người'], ['phan-quyen', 'Quyền xem, quyền sửa', 'mở màn hình báo cáo cho phép'], ['phan-quyen', 'Thêm, nhân bản vai trò', 'chức vụ'],
+    ['du-lieu', 'Sao lưu ngay, lấy lại dữ liệu cũ', 'khôi phục backup'], ['du-lieu', 'Nhập khách từ Excel, xuất danh sách', 'tải tệp file'], ['du-lieu', 'Dữ liệu mẫu', 'xóa thử demo'], ['nhat-ky', 'Xem ai đã sửa gì', 'lịch sử'],
+  ];
+  const khongDau = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
   App.page('cai-dat', {
     ten: 'Cài đặt', icon: 'caidat', quyen: ['cd_gia', 'cd_nhan_vien', 'cd_du_lieu', 'cd_nhat_ky'],
     async render(el, q) {
       /* Sản phẩm đã tách thành màn riêng, đường dẫn cũ vẫn mở đúng chỗ */
       if (q.tab === 'san-pham') { location.replace('#san-pham'); return new Promise(r => setTimeout(r, 300)); }
-      const muc = MUC.filter(m => m[4]()), chonTay = muc.some(m => m[0] === q.tab), [tab, ten] = muc.find(m => m[0] === q.tab) || muc[0], nhieu = muc.length > 1;
+      const muc = MUC.filter(m => m[4]()), chonTay = muc.some(m => m[0] === q.tab), [tab, ten, , , , , , anhHuong] = muc.find(m => m[0] === q.tab) || muc[0], nhieu = muc.length > 1;
+      const o1 = ([k, t, i, mo, , , mau], chu = t, phu = mo, toi = '') => html`<a href="#cai-dat?tab=${k}${toi && '&toi=' + toi}" ${k === tab && !toi && chu === t ? html`aria-current="page"` : ''}><i class="o-icon ${mau}">${icon(i)}</i><span>${chu}<small>${phu}</small></span>${icon('phai')}</a>`;
+      const danhMuc = () => [...new Set(muc.map(m => m[5]))].map(n => html`<h3>${n}</h3><div>${muc.filter(m => m[5] === n).map(m => o1(m))}</div>`);
+      const timMuc = chu => {
+        const tu = khongDau(chu).split(/\s+/).filter(Boolean), hop = s => { const k = khongDau(s); return tu.every(t => k.includes(t)); };
+        if (!tu.length) return danhMuc();
+        const kq = [...muc.filter(m => hop(m[1] + ' ' + m[3])).map(m => o1(m)), ...VIEC.filter(v => muc.some(m => m[0] === v[0]) && hop(v[1] + ' ' + v[2])).map(v => { const m = muc.find(x => x[0] === v[0]); return o1(m, v[1], 'Trong ' + m[1], v[3]); })];
+        return kq.length ? html`<div class="tim-ra">${kq}</div>` : html`<p class="mo">Không có mục nào khớp</p>`;
+      };
       /* Điện thoại: chưa chọn mục thì hiện danh sách mục, chọn rồi thì hiện nội dung kèm nút quay lại */
       ve(el, html`<div class="dau"><h1>Cài đặt</h1></div>
         <div class="cai-dat ${nhieu ? '' : 'mot-muc'} ${chonTay || !nhieu ? '' : 'chua-chon'}">
-          ${nhieu ? html`<div class="cai-dat-ben"><nav class="cai-dat-muc" aria-label="Mục cài đặt">${muc.map(([k, t, i, mo]) => html`<a href="#cai-dat?tab=${k}" ${k === tab ? html`aria-current="page"` : ''}>${icon(i)}<span>${t}<small>${mo}</small></span>${icon('phai')}</a>`)}</nav><div data-bat-dau></div></div>` : ''}
-          <section class="cai-dat-noi"><header class="cai-dat-dau">${nhieu ? html`<a class="nut-icon cai-dat-ve" href="#cai-dat" aria-label="Về danh sách cài đặt">${icon('trai')}</a>` : ''}<h2>${ten}</h2><div class="nhom-nut" data-nut></div></header><div data-than></div></section>
+          ${nhieu ? html`<div class="cai-dat-ben"><label class="cai-dat-tim">${icon('tim')}<input type="search" data-tim-cd placeholder="Tìm mục cài đặt" aria-label="Tìm mục cài đặt" autocomplete="off"></label><nav class="cai-dat-muc" aria-label="Mục cài đặt">${danhMuc()}</nav><div data-bat-dau></div></div>` : ''}
+          <section class="cai-dat-noi"><header class="cai-dat-dau">${nhieu ? html`<a class="nut-icon cai-dat-ve" href="#cai-dat" aria-label="Về danh sách cài đặt">${icon('trai')}</a>` : ''}<h2>${ten}</h2><div class="nhom-nut" data-nut></div><p>${anhHuong}</p></header><div data-than></div></section>
         </div>`);
       on(el, 'click', '[data-bat-dau-nhap]', (a, e) => { e.preventDefault(); App.nhapKhach(); });
+      on(el, 'input', '[data-tim-cd]', i => ve($('.cai-dat-muc', el), html`${timMuc(i.value)}`));
       const noi = $('[data-than]', el), nut = $('[data-nut]', el);
       await Promise.all([
         { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
         nhieu && batDau($('[data-bat-dau]', el)),
       ]);
+      /* Tới từ ô tìm: đưa đúng ô cần sửa vào giữa màn và làm sáng nhẹ */
+      const dich = /^[a-z_]+$/.test(q.toi || '') && $(`[name=${q.toi}], [data-bo=${q.toi}]`, noi);
+      if (dich) setTimeout(() => { if (!dich.isConnected) return; const k = dich.closest('.cai-dat-o') || dich; k.scrollIntoView({ block: 'center' }); k.classList.add('vua-doi'); if (dich.name && !dienThoai()) dich.focus({ preventScroll: true }); }, 80);
     },
   });
 
@@ -67,20 +88,21 @@
 
   const oTien = (name, v) => html`<span class="cai-dat-tien"><input class="o-tien" name="${name}" inputmode="numeric" autocomplete="off" value="${v === '' ? '' : fmt.so(v)}"><i>đ</i></span>`;
 
+  /* Một ô cài đặt: hình, tên, đổi thì ảnh hưởng gì, ô nhập bên phải */
+  const oDat = (i, mau, ten, anhHuong, o_) => html`<label class="cai-dat-o"><i class="o-icon ${mau}">${icon(i)}</i><span class="cai-dat-chu"><b>${ten}</b><small>${anhHuong}</small></span>${o_}</label>`;
+
   /* ---------- Chính sách ---------- */
   let formGia = null;
   async function veChinhSach(el) {
     const s = App.meta.settings, cu = formGia?.isConnected && dangDo() ? App.form(formGia) : null;
     ve(el, html`<form class="cai-dat-form" novalidate>
       <section class="khoi"><h2>Quy định</h2>
-        <div class="luoi ba">
-          ${o('Sale tự giảm tối đa mỗi đơn', oTien('giam_toi_da_sale', s.giam_toi_da_sale), { goi: 'Để 0 là không được tự giảm' })}
-          ${o('Khách trung thành khi đã nhận', html`<span class="cai-dat-tien"><input type="number" name="so_don_trung_thanh" min="2" step="1" value="${s.so_don_trung_thanh}"><i>đơn</i></span>`)}
-          ${o('Dừng gọi sau khi không nghe máy', html`<span class="cai-dat-tien"><input type="number" name="so_lan_goi_nho" min="1" step="1" value="${s.so_lan_goi_nho}"><i>lần</i></span>`)}
-        </div></section>
-      <section class="khoi"><h2>Chính sách <small class="mo">Sale xem được khi gọi khách</small></h2>
-        <div class="luoi mot">
-          ${[['Ưu đãi', 'chinh_sach_uu_dai'], ['Đổi trả', 'chinh_sach_doi_tra'], ['Giao hàng', 'chinh_sach_giao_hang']].map(([t, k]) => o(t, html`<textarea name="${k}" maxlength="2000" rows="3" placeholder="Chưa có">${s[k]}</textarea>`))}
+        ${oDat('tien', 'la', 'Sale tự giảm tối đa', 'Tính gộp cho mỗi khách trong một ngày. Giảm quá mức này thì sale phải xin duyệt. Để 0 là không được tự giảm.', oTien('giam_toi_da_sale', s.giam_toi_da_sale))}
+        ${oDat('diem', 'vang', 'Thành khách trung thành khi đã nhận', 'Khách nhận đủ số đơn này được xếp vào Khách trung thành.', html`<span class="cai-dat-tien"><input type="number" name="so_don_trung_thanh" min="2" step="1" value="${s.so_don_trung_thanh}"><i>đơn</i></span>`)}
+        ${oDat('goi', 'do', 'Thôi gọi lại hằng ngày sau khi không nghe máy', 'Chưa đủ số lần thì hôm sau nhắc gọi lại. Đủ rồi thì giãn ra, chuyển sang nhắn Zalo hoặc gọi thử.', html`<span class="cai-dat-tien"><input type="number" name="so_lan_goi_nho" min="1" step="1" value="${s.so_lan_goi_nho}"><i>lần</i></span>`)}</section>
+      <section class="khoi"><h2>Lời sale được nói với khách</h2><p class="mo">Sale đọc phần này trong Trợ lý cuộc gọi. Để trống thì sale được nhắc hỏi quản lý trước khi hứa với khách.</p>
+        <div class="cai-dat-loi-noi">
+          ${[['Ưu đãi', 'chinh_sach_uu_dai', 'tien', 'la'], ['Đổi trả', 'chinh_sach_doi_tra', 'hai_chieu', 'vang'], ['Giao hàng', 'chinh_sach_giao_hang', 'xe', 'xanh']].map(([t, k, i, mau]) => html`<label class="cai-dat-o doc"><i class="o-icon ${mau}">${icon(i)}</i><b>${t}</b><textarea name="${k}" maxlength="2000" rows="5" placeholder="Chưa có">${s[k]}</textarea></label>`)}
         </div></section>
       <div class="cai-dat-luu" hidden><span>Có thay đổi chưa lưu</span><button type="button" class="nut" data-bo>Bỏ thay đổi</button><button class="nut chinh">Lưu</button></div>
     </form>`);
@@ -123,8 +145,9 @@
     if ('vai' in q) { locNV.vai = q.vai; locNV.khoa = !ds.some(u => u.role === q.vai && u.active); }
     /* Chạy sau Trung tâm thì tài khoản đăng nhập do Trung tâm giữ, ở đây chỉ đặt tên, vai trò, khóa */
     const tt = App.trungTam;
-    if (!tt) { ve(nut, html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm nhân viên</button>`); on(nut, 'click', '[data-them]', () => suaNV(null, kq)); }
-    ve(el, html`${tt ? html`<p class="cai-dat-tt">Thêm người và mật khẩu ở <a href="/">Trung tâm</a></p>` : ''}<div class="loc"><div class="tab" role="group" aria-label="Tình trạng">${[[false, 'Đang dùng'], [true, 'Đã khóa']].map(([k, t]) => html`<button type="button" data-khoa="${k ? 1 : ''}">${t} ${dem(ds.filter(u => !u.active === k).length)}</button>`)}</div>
+    if (tt) ve(nut, html`<a class="nut" href="/" title="Thêm người và đặt mật khẩu ở Trung tâm">${icon('ra')}Thêm người ở Trung tâm</a>`);
+    else { ve(nut, html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm nhân viên</button>`); on(nut, 'click', '[data-them]', () => suaNV(null, kq)); }
+    ve(el, html`<div class="loc"><div class="tab" role="group" aria-label="Tình trạng">${[[false, 'Đang dùng'], [true, 'Đã khóa']].map(([k, t]) => html`<button type="button" data-khoa="${k ? 1 : ''}">${t} ${dem(ds.filter(u => !u.active === k).length)}</button>`)}</div>
       ${chon('vai', App.meta.vai_tro.filter(v => ds.some(u => u.role === v.id)).map(v => [v.id, v.ten]), locNV.vai, { rong: 'Mọi vai trò', nhan: 'Vai trò' })}</div><div class="bang the" data-bang></div>`);
     const loc = () => ds.filter(u => !u.active === locNV.khoa && (!locNV.vai || u.role === locNV.vai));
     const doi = App.chiaTrang($('[data-bang]', el), loc(), d1 => d1.length ? html`<table><thead><tr><th>Nhân viên</th><th>Vai trò</th><th class="phai-chu">Khách phụ trách</th><th>Trạng thái</th><th><span class="an-chu">Thao tác</span></th></tr></thead>
@@ -217,7 +240,7 @@
   /* ---------- Dữ liệu và sao lưu ---------- */
   async function veDuLieu(el) {
     const [mau, sl] = await Promise.all([api.get('/api/mau/co'), api.get('/api/sao_luu')]);
-    const dong = (i, ten, mo, nut) => html`<div class="cai-dat-dong"><span class="cai-dat-hinh">${icon(i)}</span><div><h3>${ten}</h3><p class="mo">${mo}</p></div>${nut}</div>`;
+    const dong = (i, mau, ten, mo, nut) => html`<div class="cai-dat-dong"><span class="cai-dat-hinh o-icon ${mau}">${icon(i)}</span><div><h3>${ten}</h3><p class="mo">${mo}</p></div>${nut}</div>`;
     ve(el, html`<div class="cai-dat-form"><section class="khoi">
       ${sl.loi ? html`<div class="nhac do cai-dat-loi" role="alert">${icon('canh')}<span>${sl.loi}</span></div>` : ''}
       <div class="cai-dat-dong"><span class="cai-dat-hinh ${sl.loi || !sl.gan_nhat ? 'xau' : 'tot'}">${icon(sl.loi || !sl.gan_nhat ? 'canh' : 'xong')}</span><div><h3>${sl.gan_nhat ? `Đã sao lưu lúc ${fmt.gio(sl.gan_nhat)}` : 'Chưa có bản sao lưu nào'}</h3>
@@ -225,9 +248,9 @@
       <details class="cai-dat-cach"><summary>Lấy lại dữ liệu cũ</summary><ol><li>Đóng cửa sổ CRM trên máy chủ.</li><li>Mở <b>KHOI-PHUC.bat</b>, gõ số thứ tự của bản cần lấy.</li><li>Mở lại bằng <b>MO-CRM.bat</b>.</li></ol>
         ${sl.thu_muc ? html`<p class="mo">Bản sao nằm ở <span class="cai-dat-duong">${sl.thu_muc}</span>. Thỉnh thoảng chép thư mục này sang USB để phòng hỏng máy.</p>` : ''}</details></section>
       <section class="khoi">
-      ${App.co('khach_nhap') ? dong('len', 'Nhập khách từ Excel', 'Tệp .xlsx hoặc .csv, xem trước rồi mới nhập.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
-      ${App.co('khach_xuat') ? dong('tai', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
-      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
+      ${App.co('khach_nhap') ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
+      ${App.co('khach_xuat') ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
+      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
         mau.co ? html`<button type="button" class="nut" data-mau="xoa">Xóa dữ liệu mẫu</button>` : html`<button type="button" class="nut" data-mau="tao">Tạo dữ liệu mẫu</button>`)}
       </section></div>`);
     on(el, 'click', '[data-sao-luu]', async b => { await App.lam(b, () => api.post('/api/sao_luu/ngay'), 'Đã sao lưu'); App.lamMoi(); });

@@ -6,10 +6,10 @@ const SK_RIENG = { '/api/chat/gui': 'Gửi tin cho khách (chờ Pancake)', '/ap
 const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK_RIENG[p]; const t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
 /* Sa bàn điều hành chỉ tải khi mở màn này. Tải hỏng thì phần còn lại của màn vẫn dùng được */
 let _skSaBan = null;
-const skTaiSaBan = () => _skSaBan ||= Promise.all([new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => true, () => { _skSaBan = null; return false; });
+const skTaiSaBan = () => _skSaBan ||= Promise.all([(() => { const k = innerWidth < 700 ? 'doc' : 'ngang'; for (const t of ['', '-tot']) new Image().src = `/tt/img/phong-${k}${t}.jpg`; return taiJs(`/tt/js/pm-${k}.js`); })(), /* ảnh phòng máy tải cùng lúc với mã, khỏi chờ nhau */ new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so', 'ket-noi-api'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => { SaBan.som(); return true; }, () => { _skSaBan = null; return false; });
 /* Sức khỏe hệ thống: sa bàn điều hành, năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
-  ten: 'Sức khỏe hệ thống', icon: 'lap',
+  ten: 'Sức khỏe hệ thống', icon: 'may',
   async render(el, q) {
     if (q.the === 'golive') return veGolive(el, q);
     const ky_ = ['7', '30'].includes(q.ky) ? q.ky : '1', [d, coSaBan] = await Promise.all([api.get('/tt/api/suc-khoe', { ky: ky_ }), skTaiSaBan()]);
@@ -28,7 +28,7 @@ App.page('suc-khoe', {
     const bangCham = ds => html`<table><thead><tr><th>Chỗ mở</th><th>Dự án</th><th class="so">Số lượt</th><th class="so">Thường mất</th><th class="so">Lúc chậm</th><th class="so">Lâu nhất</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the sk-duong">${skTen(r.duong)}${skTen(r.duong) === r.duong ? '' : html`<small class="mo sl-nho">${r.duong}</small>`}${r.hong ? html`<small class="qua-han">${fmt.so(r.hong)} lượt hỏng</small>` : ''}</td><td data-nhan="Dự án">${r.ten}</td>
       <td class="so" data-nhan="Số lượt">${fmt.so(r.lan)}</td><td class="so" data-nhan="Thường mất">${ms(r.p50)}</td><td class="so ${r.p95 > d.cham ? 'sk-cham' : ''}" data-nhan="Lúc chậm">${ms(r.p95)}</td><td class="so" data-nhan="Lâu nhất">${ms(r.lau)}</td></tr>`)}</tbody></table>`;
     const bangLa = ds => html`<table><thead><tr><th>Địa chỉ</th><th>Dấu hiệu</th><th class="so">Số lượt</th><th>Gần nhất</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.ip}${r.quen ? html`<small class="mo sl-nho">Từng có người của mình đăng nhập</small>` : ''}</td><td data-nhan="Dấu hiệu">${r.ten}</td><td class="so" data-nhan="Số lượt">${fmt.so(r.lan)}</td><td data-nhan="Gần nhất">${r.cuoi.slice(11, 13)}h ${fmt.ngayNgan(r.cuoi.slice(0, 10))}</td></tr>`)}</tbody></table>`;
-    const may = d.may, thanh = (ten, n, phu) => n == null ? '' : html`<div class="sk-may ${n > 90 ? 'nguy' : n > 75 ? 'canh' : 'tot'}"><p><b>${ten}</b><span class="so">${fmt.so(Math.round(n))}%</span></p><i><u style="width:${Math.min(100, n)}%"></u></i><small>${phu}</small></div>`;
+    const may = d.may, thanh = (ten, n, phu) => n == null ? '' : html`<div class="sk-may ${n > 90 ? 'nguy' : n > 75 ? 'canh' : 'tot'}" data-tuc="${ten}"><p><b>${ten}</b><span class="so">${fmt.so(Math.round(n))}%</span></p><i><u style="width:${Math.min(100, n)}%"></u></i><small>${phu}</small></div>`;
     const gb = n => fmt.so(Math.round(n / 102.4) / 10) + ' GB', rieng = may ? Object.entries(may.them.rieng).filter(([, v]) => v) : [];
     const tenMa = Object.fromEntries([...d.duong.map(r => [r.ma, r.ten]), ['trung-tam', 'Trung tâm']]);
     /* Bộ nhớ đệm: ba số chính rồi bảng từng nơi */
@@ -62,11 +62,12 @@ App.page('suc-khoe', {
         <div class="sk-nut"><div class="tab sk-ky" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut-icon" data-moi aria-label="Tải số mới" title="Tải số mới">${icon('lap')}</button><button type="button" class="nut-icon" data-xuat aria-label="Xuất số liệu" title="Xuất số liệu">${icon('tai')}</button>${d.chu ? html`<button type="button" class="nut" data-kiem>Kiểm lại</button>` : ''}</div></div>${d.chu ? skThe('') : ''}
       <div data-sa-ban>${coSaBan ? '' : html`<section class="khoi sk-thay ${chung}"><h2>${TIEU[chung]}</h2><p>${tot}</p><p class="mo">Chưa tải được sa bàn. Bấm Tải số mới để thử lại.</p></section>`}</div>
       <div class="sk-ds-nhom">${NHOM.map(oNhom)}</div>
+      <section class="khoi kn" data-sk-noi="api" hidden></section>
       ${viec.length ? html`<section class="khoi sk-viec"><h2>Việc nên làm</h2><ol>${viec.map(x => html`<li class="${x.muc}"><i>${icon(NHOM.find(n => n[0] === x.nhom)[2])}</i><div><b>${x.ten}</b><p>${x.ct}</p></div><p class="sk-lam">${x.lam}</p>${x.man ? html`<a class="nut be" href="#${x.man}">Mở</a>` : ''}</li>`)}</ol></section>` : ''}
       <section class="khoi sk-cb ${dsCb.length ? '' : 'gon'}"><div class="khoi-dau"><div class="tab" role="group" aria-label="Cảnh báo">${[['mo', `Cảnh báo đang mở (${dangMo.length})`], ['xong', `Đã ổn lại (${daXong.length})`]].map(([k, t]) => html`<button type="button" data-cb="${k}" aria-pressed="${k === xemCb}">${t}</button>`)}</div>${dsCb.length ? '' : html`<p class="mo">${xemCb === 'xong' ? 'Chưa có cảnh báo nào đã ổn lại.' : 'Không có cảnh báo nào. CRM tự soi mỗi phút, có chuyện sẽ báo ở chuông.'}</p>`}${d.chu ? html`<button type="button" class="nut" data-nguong>${icon('caidat')}Mức cảnh báo</button>` : ''}</div>${dsCb.length ? html`<div class="bang the" data-bang-cb></div>` : ''}</section>
       ${so4}
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
-        <section class="khoi" data-sk-noi="may"><h2>Máy chủ đang dùng</h2>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
+        <section class="khoi" data-sk-noi="may"><div class="khoi-dau"><h2>Máy chủ đang dùng</h2><small class="mo">${coSaBan ? 'Số ngay lúc này' : 'Số một phút trước'}</small></div>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
           ${rieng.length ? html`<p class="sk-rieng">${rieng.map(([k, v]) => html`<span>${tenMa[k] || k} <b class="so">${fmt.so(v)} MB</b></span>`)}</p>` : ''}<div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
       <section class="khoi sk-vao"><div class="khoi-dau"><h2>Lượt truy cập</h2><small class="mo">Tính cả ảnh và tệp giao diện</small></div>${cong(0) + cong(2) + cong(3) ? html`<div data-cgl></div><div data-luu></div>` : trong('Chưa có số đo', 'Bắt đầu đếm từ khi có bản này.')}</section>
       ${veNang()}
@@ -91,7 +92,10 @@ App.page('suc-khoe', {
       ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
     }
     if (dsCb.length) App.chiaTrang($('[data-bang-cb]', el), dsCb, bangCb);
-    if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot] });
+    if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot], api: so => KetNoiApi.ve($('.kn', el), so), may: ds => ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
+      const e = $(`[data-tuc="${ten}"]`, el), { so, muc } = ds[i]; if (!e || so == null) return;
+      e.className = `sk-may ${muc}`; $('.so', e).firstChild.data = Math.round(so) + '%'; $('u', e).style.width = Math.min(100, so) + '%';
+    }) });
     /* Số cũ dần: ghi rõ cập nhật bao lâu trước. Mỗi 30 giây hỏi máy chủ còn sống không, mỗi phút tự tải số mới nếu người xem không đang mở gì */
     const dau = Date.now(), nhip = setInterval(async () => {
       if (!el.isConnected || App.hien !== 'suc-khoe' || !$('[data-tuoi]', el)) return clearInterval(nhip);
@@ -111,14 +115,14 @@ App.page('suc-khoe', {
     on(el, 'click', '[data-moi]', () => App.lamMoi());
     on(el, 'click', '[data-cb]', b => di({ cb: b.dataset.cb === 'xong' ? 'xong' : '' }));
     on(el, 'click', '[data-xuat]', () => {
-      const m = App.modal({ tieuDe: `Xuất số liệu ${KY}`, rong: 'nho', than: html`<p class="mo">Đổi khoảng thời gian ở đầu trang nếu cần tuần hoặc tháng.</p><div class="sk-xuat"><button type="button" class="nut" data-csv>${icon('tai')}Tệp CSV, mở bằng Excel</button><button type="button" class="nut" data-in>${icon('chep')}In hoặc lưu PDF</button></div>` });
+      const m = App.modal({ tieuDe: `Xuất số liệu ${KY}`, huongDan: 'suc-khoe', rong: 'nho', than: html`<p class="mo">Đổi khoảng thời gian ở đầu trang nếu cần tuần hoặc tháng.</p><div class="sk-xuat"><button type="button" class="nut" data-csv>${icon('tai')}Tệp CSV, mở bằng Excel</button><button type="button" class="nut" data-in>${icon('chep')}In hoặc lưu PDF</button></div>` });
       on(m, 'click', '[data-csv]', () => { m.close(); taiCsv(); }); on(m, 'click', '[data-in]', () => { m.close(); setTimeout(() => print(), 300); });
     });
     on(el, 'click', '[data-nhan-cb]', b => {
       const r = gs.cb.find(x => x.id === +b.dataset.nhanCb);
-      App.modal({ tieuDe: 'Nhận xử lý cảnh báo', rong: 'nho', nut: 'Lưu', than: html`<p><b>${r.tieu}</b></p><label class="o"><span>Ghi chú (không bắt buộc)</span><textarea name="ghi" rows="3" maxlength="300" placeholder="Đang làm gì, bao giờ xong">${r.ghi}</textarea></label>`, luu: async dl => { await api.post('/tt/api/suc-khoe/nhan', { id: r.id, ghi: dl.ghi || '' }); App.toast('Đã ghi tên bạn'); App.lamMoi(); } });
+      App.modal({ tieuDe: 'Nhận xử lý cảnh báo', huongDan: 'suc-khoe', rong: 'nho', nut: 'Lưu', than: html`<p><b>${r.tieu}</b></p><label class="o"><span>Ghi chú (không bắt buộc)</span><textarea name="ghi" rows="3" maxlength="300" placeholder="Đang làm gì, bao giờ xong">${r.ghi}</textarea></label>`, luu: async dl => { await api.post('/tt/api/suc-khoe/nhan', { id: r.id, ghi: dl.ghi || '' }); App.toast('Đã ghi tên bạn'); App.lamMoi(); } });
     });
-    on(el, 'click', '[data-nguong]', () => App.modal({ tieuDe: 'Mức cảnh báo', nut: 'Lưu', than: html`<p class="mo">Mức nguy kêu chuông Chủ hệ thống. Mức nên xem chỉ hiện ở màn này.</p><div class="sk-ng"><p class="sk-ng-dau"><span></span><span>Nên xem</span><span>Nguy</span></p>${gs.nguong.map(g => html`<div><p><b>${g.ten}</b><small class="mo">${g.don}${g.phut > 1 ? `, ${g.phut} phút liền` : ''}</small></p>${['canh', 'nguy'].map(k => html`<input type="number" inputmode="numeric" name="${g.khoa}_${k}" value="${g[k]}" min="${g.it}" max="${g.nhieu}" required aria-label="${g.ten}, mức ${k === 'canh' ? 'nên xem' : 'nguy'}">`)}</div>`)}</div>`,
+    on(el, 'click', '[data-nguong]', () => App.modal({ tieuDe: 'Mức cảnh báo', huongDan: 'suc-khoe', nut: 'Lưu', than: html`<p class="mo">Mức nguy kêu chuông Chủ hệ thống. Mức nên xem chỉ hiện ở màn này.</p><div class="sk-ng"><p class="sk-ng-dau"><span></span><span>Nên xem</span><span>Nguy</span></p>${gs.nguong.map(g => html`<div><p><b>${g.ten}</b><small class="mo">${g.don}${g.phut > 1 ? `, ${g.phut} phút liền` : ''}</small></p>${['canh', 'nguy'].map(k => html`<input type="number" inputmode="numeric" name="${g.khoa}_${k}" value="${g[k]}" min="${g.it}" max="${g.nhieu}" required aria-label="${g.ten}, mức ${k === 'canh' ? 'nên xem' : 'nguy'}">`)}</div>`)}</div>`,
       luu: async dl => { await api.post('/tt/api/suc-khoe/nguong', Object.fromEntries(gs.nguong.map(g => [g.khoa, [+dl[g.khoa + '_canh'], +dl[g.khoa + '_nguy']]]))); App.toast('Đã lưu mức cảnh báo'); App.lamMoi(); } }));
     const bang = $('[data-bang]', el), ds = xem === 'la' ? d.la : d.duong;
     if (bang) ds.length ? App.chiaTrang(bang, ds, xem === 'la' ? bangLa : bangCham) : ve(bang, trong(xem === 'la' ? 'Không có dấu hiệu lạ' : 'Chưa có số đo'));

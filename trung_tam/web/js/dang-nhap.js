@@ -2,12 +2,13 @@
 /* Cổng đăng nhập: cảnh cảng biển phủ kín (canh-cang-3d.js), dòng việc của công ty và tấm biểu mẫu nổi bên trên. Trang công khai nên không để tên dự án hay số liệu ở đây */
 const DONG_VIEC = [['loa', 'Quảng cáo'], ['chat', 'Tin nhắn'], ['don', 'Đơn hàng'], ['xe', 'Giao hàng'], ['lap', 'Chăm lại']];
 
-/* Cảnh 3D tải riêng cho trang này; máy không vẽ được hoặc mất kết nối đồ họa thì dùng cảnh phẳng canh-cang.js */
+/* Cảnh 3D tải riêng cho trang này; máy không vẽ được hoặc mất kết nối đồ họa thì mới tải cảnh phẳng canh-cang.js */
 const duaCanh = async khung => {
   const thay = () => { const cu = $('.dn-canh', khung), moi = cu.cloneNode(); cu.replaceWith(moi); return moi; };
-  khung.addEventListener('mat-3d', () => { if (khung.isConnected) canhCang(thay()); }, { once: true });
+  const phang = async () => { try { await taiJs('/tt/js/canh-cang.js'); if (khung.isConnected) canhCang(thay()); } catch (e) { window.baoLoi?.(e); } };
+  khung.addEventListener('mat-3d', () => { phang(); }, { once: true });
   try { await taiJs('/tt/js/canh-cang-3d.js'); if (!khung.isConnected || canhCang3D($('.dn-canh', khung), khung)) return; } catch (e) { window.baoLoi?.(e); }
-  if (khung.isConnected) canhCang(thay());
+  phang();
 };
 
 App.dangNhap = async () => {

@@ -4,7 +4,7 @@ Lịch sử mở màn chỉ Chủ hệ thống xem được; Lãnh đạo, Kế 
 import threading
 import time
 
-from . import du_an, gom, su_dung, toan_canh
+from . import du_an, gom, su_dung, toan_canh, viec_nhac, vp_phong
 from . import ns_nen as N
 from .nen import Loi, bay_gio, hom_nay, route
 
@@ -49,7 +49,7 @@ def _viec_het(cac_ma, ngay):
 
 
 def _co_mat(ngay, xem_man, ten):
-    """{tài khoản: ([[vào, ra]] các lượt dùng CRM, [[giờ, màn, dự án]])} trong ngày. ten: {mã dự án: tên} người xem được biết."""
+    """{tài khoản: ([[vào, ra]] các lượt dùng CRM, [[giờ, màn, dự án, mã màn]])} trong ngày. ten: {mã dự án: tên} người xem được biết."""
     c, luot, man = su_dung.mo(), {}, {}
     try:
         for r in c.execute('SELECT tk_id,dau,cuoi FROM phien WHERE dau<=? AND cuoi>=? ORDER BY dau', (ngay + 'T23:59:59', ngay)):
@@ -57,7 +57,7 @@ def _co_mat(ngay, xem_man, ten):
             luot.setdefault(r['tk_id'], []).append([dau[11:16], cuoi[11:16]])
         if xem_man:
             for r in c.execute('SELECT luc,tk_id,ma,man FROM mo WHERE luc>=? AND luc<=? ORDER BY id LIMIT 4000', (ngay, ngay + 'T23:59:59')):
-                man.setdefault(r['tk_id'], []).append([r['luc'][11:19], su_dung._goi_ten(r['ma'], r['man']), ten.get(r['ma'], '')])
+                man.setdefault(r['tk_id'], []).append([r['luc'][11:19], su_dung._goi_ten(r['ma'], r['man']), ten.get(r['ma'], ''), r['man'] if r['ma'] in ten else ''])
     finally:
         c.close()
     return luot, man
@@ -79,9 +79,9 @@ def xem(x):
     ids = {r[0]: r[1] for r in x.db.execute('SELECT ma,id FROM du_an')}
     ds = [d | {'id': ids[d['ma']]} for d in gom.tong_quan(x)['ds']]
     ma = [d['ma'] for d in ds]
-    so, viec = toan_canh._hoi_het(ma, ngay, ngay), _viec_het(ma, ngay)
+    so_da, viec = toan_canh._hoi_het(ma, ngay, ngay), _viec_het(ma, ngay)
     ten = {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}
-    nguoi, quan_so = toan_canh._nguoi(x, ds, so, ten)
+    nguoi, quan_so = toan_canh._nguoi(x, ds, so_da, ten)
     luot, man = _co_mat(ngay, x.la('chu'), ten)
     cong, nay, cho, ra = _cong_ngay(ngay), ngay == hom_nay(), {}, []
     for p in nguoi:
@@ -91,7 +91,7 @@ def xem(x):
             cho[c['ma'], c['id']] = len(ra)
         c = cong.get(p['tk'], (None, None, False)) if p['tk'] else (None, None, False)
         ra.append({k: p[k] for k in ('tk', 'ten', 'anh', 'gioi', 'phong', 'chuc', 'viec_nay', 'qua_han', 'khach')} | {
-            'tt': p['tt'] if nay else '', 'dang_o': p['dang_o'] if nay else '', 'ly_do': (p['cong'] or {}).get('ly_do', '') if nay else '', 'dung': nay and c[2],
+            'tt': p['tt'] if nay else '', 'dang_o': p['dang_o'] if nay else '', 'o_man': p['o_man'] if nay else '', 'cuoi': p['cuoi'][11:16] if nay and p['cuoi'][:10] == ngay else '', 'kiem': [k['phong'] for k in p['kiem']], 'ly_do': (p['cong'] or {}).get('ly_do', '') if nay else '', 'dung': nay and c[2],
             'vao': c[0], 'ra': c[1], 'luot': luot.get(p['tk'], []), 'man': man.get(p['tk'], []), 'cua': [i for i, m in enumerate(ma) if any(k['ma'] == m for k in p['cua'])]})
     sk, khong_gio = [], []
     for p in ra:
@@ -104,7 +104,14 @@ def xem(x):
             for ai, so in v.get('tung_nguoi', []):
                 if (d['ma'], ai) in cho:
                     ra[cho[d['ma'], ai]]['lam'][i] = so
+    if nay:  # mục tiêu, việc được giao là của lúc này, xem lại ngày cũ thì không có
+        giao = viec_nhac.cho_van_phong(x.user, [p['tk'] for p in ra])
+        for p in ra:
+            p['giao'] = giao.get(p['tk'])
+    xong = vp_phong.viec_xong(x.user, [p['tk'] for p in ra], ngay)
+    for p in ra:
+        p['giao_xong'] = xong.get(p['tk'])
     sk.sort(key=lambda s: s[0])
     return {'ngay': ngay, 'nay': nay, 'luc': bay_gio(), 'quan_so': quan_so if nay else None, 'nguoi': ra, 'viec': sk, 'khong_gio': khong_gio,
-            'phong': [r[0] for r in N.db().execute('SELECT ten FROM phong ORDER BY id')],
-            'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'loi': viec[d['ma']] if isinstance(viec[d['ma']], str) else ''} for d in ds]}
+            'phong': [r[0] for r in N.db().execute('SELECT ten FROM phong ORDER BY id')], 'mo_ta': vp_phong.mo_ta(), 'chung': vp_phong.so_chung(x) if nay else None,
+            'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'loi': viec[d['ma']] if isinstance(viec[d['ma']], str) else '', 'so': vp_phong.so_du_an(so_da[d['ma']], nay)} for d in ds]}

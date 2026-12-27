@@ -21,6 +21,8 @@ tim | Ô tìm | Gõ tên, số điện thoại hoặc mã đơn.
 len | [[Lên đơn]] | Tạo đơn mới.
 :::
 
+Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
+
 ## Chín mục theo thứ tự
 
 | Mục | Nghĩa là gì | Bạn làm gì |

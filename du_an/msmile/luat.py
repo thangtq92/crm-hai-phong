@@ -5,7 +5,7 @@ from crm.core import cong_ngay, ngay_vn, one, rows, sua
 from crm.doanh_so import CON_HIEU_LUC, nhap
 from crm.luat import Luat as Chung
 
-from . import gop, hang, van_don_pos
+from . import gop, hang, mon_so, van_don_pos  # noqa: F401  mon_so tự khai vào san_so
 
 # Ngày có trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM: đơn tạo ở đây và đơn từ POS Cake, trừ hủy, hoàn. Không cộng hai nguồn
 TU_DON = f"""(o.cu=0 OR EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=o.id)) AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND substr(o.created,1,10) NOT IN(SELECT ngay FROM ds_dong)"""

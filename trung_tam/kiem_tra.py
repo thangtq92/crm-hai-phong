@@ -2,6 +2,7 @@
 Mở một Trung tâm riêng trong thư mục tạm với dự án giả (kiem/du_an_gia.py), không đụng dữ liệu thật."""
 import concurrent.futures as cf
 import datetime as dt
+import ctypes
 import gzip
 import hashlib
 import http.client
@@ -89,14 +90,52 @@ def cho(dk, giay=15):
     return False
 
 
-def con_song(pid):
+def giu(pid):
+    """Giữ đúng tiến trình pid, trả hàm hỏi còn sống không. Phải gọi trước khi tắt: Windows cấp lại số tiến trình rất nhanh, hỏi theo số thì có lúc trúng chương trình khác."""
     if os.name != 'nt':
-        try:
-            with open(f'/proc/{pid}/stat') as f:
-                return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
-        except OSError:
-            return False
-    return str(pid) in subprocess.run(['tasklist', '/fi', f'pid eq {pid}', '/nh'], capture_output=True, text=True).stdout
+        def song():
+            try:
+                with open(f'/proc/{pid}/stat') as f:
+                    return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
+            except OSError:
+                return False
+        return song
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+    k.OpenProcess.restype, k.OpenProcess.argtypes = ctypes.c_void_p, (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
+    k.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    h = k.OpenProcess(0x100000, 0, pid)  # SYNCHRONIZE; bài kiểm kết thúc thì tự nhả
+    if not h:
+        return lambda loi=ctypes.get_last_error(): loi != 87  # 87: tiến trình này đã tắt từ trước
+    return lambda: k.WaitForSingleObject(h, 0) != 0
+
+
+GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
+
+
+def goi_gop(la):
+    """Trang gửi gói gộp, nén, giữ mãi; màn ít mở ở gói tải sau."""
+    sys.path.insert(0, os.path.dirname(DAY))
+    from trung_tam import tep
+    ma, trang = la.get('/')
+    dau = re.findall(r'(?:src|href)="(/tt/goi/\w{16}\.(?:js|css))"', trang)
+    kt('Trang chỉ còn 2 css, gói nền, gói màn và mã dự phòng', ma == 200 and [d[-3:] for d in dau] == ['css'] * 2 + ['.js'] * 3 and '<script src="/tt/js/' not in trang, dau)
+    nd, lon = {}, 0
+    for d in dau:
+        nd[d] = la.get(d)[1]
+        ma, nen = la.goi('GET', d, tho=True, td={'Accept-Encoding': 'gzip'})
+        lon += len(nen)
+        kt(f'{d[-7:]}: giữ lâu, nén sẵn, 304 khi không đổi', ma == 200 and 'immutable' in la.td['cache-control'] and (len(nen) < 1000 or gzip.decompress(nen).decode() == nd[d]) and la.goi('GET', d, td={'If-None-Match': la.td['etag']})[0] == 304)
+    sau = sorted(set(re.findall(r"'(/tt/goi/\w+\.js)'\);", nd[dau[3]])))
+    nd.update((d, la.get(d)[1]) for d in sau)
+    o = {d: re.findall(r'^/\* /tt/js/(\S+)\.js \*/$', nd[d], re.M) for d in nd}
+    that = [t for d in sau for t in o[d]]
+    kt('Mọi tệp khai tải sau đều tách được, mỗi tệp một gói', sorted(that) == sorted(t for v in tep.SAU.values() for t in v if t + '.js' in tep.JS), that)
+    kt('Đủ mọi tệp js', {t for v in o.values() for t in v} == {t[:-3] for t in tep.JS})
+    kt('Màn chọn dự án ở gói đầu; màn của quản lý thì tải sau, trang quản trị tải sẵn Tổng quan', "App.page('chon'" in nd[dau[3]] and not any(f"App.page('{t}'" in nd[dau[3]] for t in ('tong-quan', 'nhan-vien')) and "App.pages['tong-quan']._sau" in nd[dau[3]])
+    ten = [m for t in tep.JS for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', tep._doc('/tt/js/' + t), re.M)]
+    kt('Không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
+    kt(f'Gói đầu {lon / 1000:.0f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
+    kt('Tệp gốc và ảnh vẫn mở được, gói lạ thì 404', [la.get(d)[0] for d in ('/tt/js/core.js', '/tt/css/chung.css', '/tt/img/logo.png', '/tt/goi/' + '0' * 16 + '.js')] == [200, 200, 200, 404])
 
 
 def main():
@@ -125,9 +164,10 @@ def main():
     finally:
         db.close()
         con = pid_con(p.pid)
+        song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(con_song(i) for i in con), 5), con)
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -163,8 +203,12 @@ def nang_cap():
 def pid_con(cha):
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
-    r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True)
-    return [int(x) for x in r.stdout.split() if x.isdigit()]
+    for _ in range(3):  # máy bận thì Windows có lúc trả về rỗng
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True, errors='replace')
+        if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
+            return con
+        print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
+    return []
 
 
 def chay(la, db, goc):
@@ -210,7 +254,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
     kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
-    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 15)
+    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'thiet-bi', 'nhan-dien', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg', '/tt/img/vp-logo.png')] == [200] * 19)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')
@@ -220,7 +264,7 @@ def chay(la, db, goc):
     kt('/admin: không gửi lệnh vào được, không đặt dự án tên admin', chu.post('/admin', {})[0] == 404 and chu.get('/admin/api/soi')[0] == 404 and "CAM = {'admin'" in open(os.path.join(DAY, 'du_an.py'), encoding='utf-8').read())
     kt('Có tham số thì ở lại Trung tâm', tv.get('/?toi=mk')[0] == 200)
     kt('Thiếu gạch cuối thì chuyển', tv.get('/mot')[0] == 302 and tv.td['location'] == '/mot/')
-    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': [], 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
+    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': ['cham-cong', 'don-tu', 'ho-so-toi', 'phieu-luong'], 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
     kt('Lãnh đạo chỉ xem tổng quan', them(chu, i_ld, 'mot', '')[0] == 200 and ld.get('/mot/api/soi')[0] == 403 and [d['ma'] for d in ld.get('/tt/api/tong-quan')[1]['ds']] == ['mot'])
     kt('Lãnh đạo không sửa nhân sự', ld.get('/tt/api/nhan-su')[0] == 403)
     kt('Thành viên không nhận quyền chỉ xem tổng quan', them(chu, i_hai, 'mot', '')[0] == 400)
@@ -278,6 +322,8 @@ def chay(la, db, goc):
     # ---- Tổng quan
     m, d = chu.get('/tt/api/tong-quan')
     kt('Tổng quan đủ ba dự án', m == 200 and [x['ma'] for x in d['ds']] == ['cham', 'hai', 'mot'], d)
+    # Chờ lượt lấy số vừa kích hoạt xong đã: máy chậm thì nó còn dở, lần đo sau bám vào lượt cũ thay vì mở lượt mới 3 giây
+    cho(lambda: all(x['luc'] and not x['dang_lay'] for x in chu.get('/tt/api/tong-quan')[1]['ds']))
     t = time.time()
     db.execute("UPDATE so_nay SET luc='2020-01-01T00:00:00'")
     db.commit()
@@ -382,7 +428,7 @@ def chay(la, db, goc):
     luu_toi = lambda ai, **k: ai.goi('POST', '/tt/api/toi/ho-so', k)
     kt('Tự sửa email, ngày sinh, giới tính', luu_toi(tv, email='moi@thu.vn', ngay_sinh='2000-01-02', gioi='nam') == (200, {'loi': []}) and (tt(tv)['email'], tt(tv)['ngay_sinh'], tt(tv)['gioi']) == ('moi@thu.vn', '2000-01-02', 'nam') and hs('mot', 'sale1').get('gioi') == 'nam', tt(tv))
     kt('Không tự đổi được tên đăng nhập, tên, vai', luu_toi(tv, ten_dang_nhap='khac@thu.vn', email='x@thu.vn')[0] == 403 and luu_toi(tv, ten='xxx', vai_he_thong='chu', email='moi@thu.vn')[0] == 200
-       and db.execute('SELECT ten,ten_dang_nhap,vai_he_thong,email FROM tai_khoan WHERE id=?', (i_tv,)).fetchone() == ('sale1', 'sale1@thu.vn', 'thanh_vien', 'moi@thu.vn'))
+       and db.execute('SELECT ten,ten_dang_nhap,vai_he_thong FROM tai_khoan WHERE id=?', (i_tv,)).fetchone() == ('sale1', 'sale1@thu.vn', 'thanh_vien') and tt(tv)['email'] == 'moi@thu.vn')
     kt('Email, ngày sinh sai bị từ chối', [luu_toi(tv, **k)[0] for k in ({'email': 'abc'}, {'ngay_sinh': '2024-01-01'}, {'ngay_sinh': 'x'}, {'email': ['a@b.vn']}, {})] == [400] * 5 and la.get('/tt/api/toi/ho-so')[0] == 401)
     kt('Nhân sự, Chủ không tự đổi tên đăng nhập của mình', [ai.post('/tt/api/nhan-su/luu', {'id': i, 'ten': 'x', 'ten_dang_nhap': 'khac', 'vai_he_thong': v})[0] for ai, i, v in ((nsu, i_ns, 'nhan_su'), (chu, i_chu, 'chu'))] == [403] * 2)
     c = sqlite3.connect(os.path.join(goc, 'dl', 'trung-tam', 'crm.db'), timeout=10)
@@ -486,7 +532,7 @@ def chay(la, db, goc):
     m, d = chu.get('/tt/api/nhat-ky')
     chu_ = json.dumps(d, ensure_ascii=False)
     kt('Nhật ký đủ và không lộ mật khẩu', m == 200 and d['tong'] > 15 and 'mat-khau' not in chu_ and 'Khóa tài khoản' in chu_)
-    kt('Trang và tệp giao diện', la.get('/')[0] == 200 and 'core.js?v=' in la.get('/')[1] and la.get('/tt/js/core.js')[0] == 200 and la.get('/tt/css/chung.css')[0] == 200)
+    goi_gop(la)
     assert con
 
 

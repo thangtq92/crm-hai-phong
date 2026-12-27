@@ -1,17 +1,17 @@
 ---
-ten: Nhận và gửi thông báo
-hoi: Làm sao để không sót việc gấp, và biết ai đã đọc tin của công ty?
-tom: Chuông xếp việc gấp lên đầu, bấm một lần là tới đúng chỗ cần làm. Tin gửi cả công ty thì xem được ai chưa đọc.
+ten: Nhận, gửi thông báo và giao việc nhanh
+hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã làm xong?
+tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/thong-bao.js, loi/web/js/chuong.js, trung_tam/thong_bao.py
+tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
 
 ## Đọc chuông trên điện thoại
 
-Số đỏ trên chuông là số tin chưa đọc. Chạm vào chuông để mở.
+Số trên chuông là số tin chưa đọc. Chuông nền đỏ là đang có việc gấp. Chạm vào chuông để mở.
 
 :::hinh ht-thong-bao-dt Chuông trên điện thoại
 chuong | Chuông | Ở góc trên, màn nào cũng có.
@@ -20,16 +20,72 @@ mo | Nút trong tin | Chạm là tới đúng đơn, đúng việc.
 tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn loại tin muốn nhận.
 :::
 
-Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái.
+Tin chưa đọc đứng trên, xếp theo mức gấp. Mỗi mức một màu nền: đỏ là gấp, vàng là cần làm, xanh là để biết. Tin đã đọc nằm dưới, gom theo ngày.
+
+Nhiều tin quá thì bấm [[Cần làm]] ở đầu khung. Lúc đó chỉ còn việc gấp và việc cần làm mà bạn chưa đọc.
+
+Có việc mới được giao, việc sắp tới hạn, việc được duyệt hay bị trả lại cũng báo ở đây, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
+
+Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái. Ở Trung tâm thì là nút [[Thông báo]] ở góc trên bên phải.
+
+## Xử lý ngay trên chuông
+
+Tin về việc được giao chỉ có một nút chính là [[Xem việc]]. Bấm vào thì khung việc mở ngay tại chỗ: nội dung, thế nào là xong, hạn, ai giao. Đọc rồi mới bấm tiếp ở dưới khung.
+
+:::hinh ht-xem-viec Khung mở ra khi bấm Xem việc
+tt | Trạng thái, hạn | Chữ đỏ là đã trễ.
+xong | [[Xong khi]] | Đọc kỹ dòng này trước khi nhận.
+nhan | [[Nhận việc]] | Báo người giao là bạn bắt đầu làm.
+hoi | [[Hỏi lại]] | Còn chưa rõ thì hỏi trước.
+lui | [[Xin lùi hạn]] | Thấy không kịp thì xin sớm.
+mo | [[Mở phiếu việc]] | Xem ảnh, link, việc con và lịch sử.
+:::
+
+| Nút trong khung việc | Dùng khi |
+|---|---|
+| [[Nhận việc]] | Bạn đã rõ việc và bắt đầu làm |
+| [[Báo xong]] hoặc [[Gửi duyệt]] | Đã đạt điều ghi ở "Xong khi". Ghi kết quả, hoặc gửi ảnh, link kết quả |
+| [[Hỏi lại]] | Chưa rõ việc. Câu hỏi tới thẳng người giao, họ trả lời ngay trên chuông |
+| [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi. Việc con không lùi quá hạn việc cha được |
+| [[Duyệt]], [[Trả lại]] | Dành cho người giao, khi nhân viên báo xong |
+
+Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai hỏi lại bạn thì nút [[Trả lời]] có ngay trên tin.
+
+Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hoặc hỏi lại đều được. Xem [Nhận và báo xong việc được giao](viec-duoc-giao).
+
+Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở thẻ khác vẫn thấy.
+
+## Nghe tiếng ting ting, thấy tin ngay trên màn hình
+
+Đang mở CRM mà có tin mới thì máy kêu ting ting và một thẻ báo hiện ở góc trên. Tin gấp nằm lại tới khi bạn bấm.
+
+Muốn thấy tin cả khi đang ở phần mềm khác hoặc đã đóng CRM thì bật một lần trên từng máy, cả máy tính lẫn điện thoại.
+
+1. Mở Thông báo của tôi, chọn [[Cách nhận]].
+2. Bật [[Hiện lên màn hình]]. Trình duyệt hỏi thì chọn Cho phép.
+3. Bấm [[Báo thử]], khóa màn hình hoặc sang cửa sổ khác. Năm giây sau tin thử hiện ra là được.
+
+:::hinh ht-cach-nhan Chọn cách máy này báo tin
+tieng | [[Kêu ting ting trên máy này]] | Tắt khi đang họp hoặc ngồi chung phòng cần yên lặng.
+ra | [[Hiện lên màn hình]] | Mỗi máy bật một lần. Chỉ tin cần làm và tin gấp mới hiện, tin để biết nằm ở chuông.
+thu | [[Báo thử]] | Kiểm tra máy đã nhận được chưa.
+may | [[Máy đang đăng nhập]] | Xem tài khoản của bạn đang mở ở đâu.
+:::
+
+Trên iPhone phải làm thêm một bước trước: mở CRM bằng Safari, bấm nút Chia sẻ, chọn Thêm vào Màn hình chính, rồi mở CRM từ biểu tượng đó và bật như trên.
+
+:::luu-y
+Bật rồi mà không thấy tin thì xem máy có đang ở chế độ Không làm phiền, hoặc trình duyệt đang bị tắt thông báo trong cài đặt của máy. Đóng hẳn trình duyệt trên máy tính thì tin tới khi mở lại.
+:::
 
 ## Xem lại mọi thông báo
 
 :::hinh ht-thong-bao Màn Thông báo của tôi
 chua | [[Chưa đọc]] | Chỉ hiện tin còn sót.
-gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm.
+gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm, xanh là để biết.
 mo | Nút trong tin | Mở đúng chỗ cần xử lý.
 xn | [[Đã đọc]] | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc.
-het | [[Đánh dấu đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
+het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
 cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::
 
@@ -39,25 +95,52 @@ cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 Nhận tin báo đăng nhập ở máy lạ mà không phải bạn thì mở [[Máy đang đăng nhập]], bấm [[Đăng xuất mọi máy khác]] rồi đổi mật khẩu ngay.
 :::
 
-Thông báo chỉ hiện khi bạn đang mở CRM. Nội dung không ghi tên khách, số điện thoại hay tiền lương, nên người ngồi cạnh nhìn thấy cũng không sao.
+Nội dung không ghi tên khách, số điện thoại hay tiền lương, nên người ngồi cạnh nhìn thấy cũng không sao.
 
 ## Gửi tin cho nhân viên
 
-Chủ hệ thống, Giám đốc và Quản trị nhân sự gửi được. Mở màn Gửi thông báo trong phần quản trị.
+Chủ hệ thống, Giám đốc và Quản trị nhân sự gửi được. Mở màn Gửi thông báo, giao việc trong phần quản trị.
 
-:::hinh ht-gui-tb Soạn tin và theo dõi ai đã đọc
-noi | Gửi cho ai | Cả công ty, theo dự án, theo phòng, hoặc chọn từng người.
-tieu | [[Tiêu đề]] | Viết đủ ý ngay ở đây: việc gì, lúc nào.
-xn | [[Cần xác nhận đã đọc]] | Bật cho quy định, lịch họp. Tin thường thì để tắt.
-luc | [[Lúc gửi]] | Gửi ngay, sáng mai 8:00, hoặc chọn ngày giờ.
-gui | Nút gửi | Ghi sẵn số người sẽ nhận. Nhìn số này trước khi bấm.
-da | [[Đã gửi]] | Mỗi tin có bao nhiêu người đã đọc.
+:::hinh ht-gui-tb Soạn tin
+kieu | [[Gửi tin]] hoặc [[Giao việc]] | Tin là để biết. Việc thì có hạn và theo dõi tới khi xong.
+noi | Gửi cho | Từng người, theo phòng, theo dự án hoặc cả công ty. Gửi theo phòng thì người kiêm nhiệm ở phòng đó cũng nhận.
+muc | [[Mức báo]] | Tin [[Gấp]] mà sau 30 phút còn người chưa xem thì CRM nhắc lại một lần và báo bạn.
+xem | Người nhận sẽ thấy | Tin hiện ra thế nào, đổi theo chữ bạn gõ.
+mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm mẫu]] để thêm.
 :::
 
-1. Bấm [[Gửi thử cho tôi]] để xem tin hiện ra thế nào.
-2. Gửi. Tin đã gửi thì không thu lại được. Tin hẹn giờ thì còn bấm [[Hủy]] được.
-3. Sau vài giờ, xem mục [[Đã gửi]]. Bấm [[Xem ai]] để biết ai chưa đọc, bấm [[Nhắc]] để nhắc riêng những người đó.
+1. Chọn người nhận, viết tiêu đề đủ ý: việc gì, lúc nào.
+2. Bật [[Cần xác nhận đã đọc]] cho quy định, lịch họp.
+3. Muốn gửi sau thì chọn ở [[Lúc gửi]]. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được.
+4. Bấm nút gửi, trên nút ghi sẵn số người nhận. Tin đã gửi thì không thu lại được.
+
+## Giao việc cho nhiều người một lần
+
+1. Chọn [[Giao việc]]. Danh sách chỉ có người do bạn quản lý trực tiếp, theo Hồ sơ nhân viên.
+2. Viết việc cần làm và thế nào là xong. Ví dụ: "Đủ 40 cuộc, có ghi chú từng khách".
+3. Chọn hạn. Bật [[Ưu tiên của tuần]] nếu cần làm trước.
+4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận.
+
+:::luu-y
+Mỗi người tối đa 3 việc ưu tiên mỗi tuần. Ai đã đủ thì việc mới vào ở mức bình thường, CRM báo lại cho bạn có mấy người như vậy.
+:::
+
+## Theo dõi ai đã xem, ai đã làm xong
+
+Mở thẻ [[Theo dõi]]. Mặc định là hôm nay.
+
+:::hinh ht-theo-doi-tin Bảng theo dõi
+loc | Bộ lọc | Đổi khoảng ngày, chọn riêng tin hay việc, chọn phòng.
+nhom | Hàng ô số | Bấm một ô để chỉ xem nhóm đó, ví dụ [[Chưa xem]] hoặc [[Trễ hạn]].
+nhac | Người cần nhắc | Ai còn nhiều tin, việc chưa xử lý nhất.
+theo | Cách xem | Từng tin một, gộp theo người hoặc theo phòng.
+bang | Bảng | Giờ nhận, giờ xem, lúc bắt đầu làm, lúc xong.
+:::
+
+"Chưa tới máy" nghĩa là người đó chưa mở CRM từ lúc bạn gửi. "Chưa xem" là máy đã nhận nhưng chưa mở chuông. Hai trường hợp này nên gọi điện nếu việc gấp.
+
+Tích các dòng cần nhắc rồi bấm nút nhắc. Hai lần nhắc cách nhau ít nhất 10 phút.
 
 :::vi-du
-Sáng gửi "Họp toàn công ty 14:00" cho 6 người. Trưa mở lại thấy 4/6 đã đọc. Bấm Nhắc, hai người còn lại nhận chuông lần nữa.
+Sáng giao "Gọi lại khách mua cách đây 60 ngày" cho 4 người. Trưa mở bảng: 1 xong, 1 đang làm, 2 chưa xem. Tích hai dòng chưa xem, bấm nhắc, hai người đó nhận chuông lần nữa.
 :::

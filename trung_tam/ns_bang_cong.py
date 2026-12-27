@@ -60,21 +60,28 @@ def _nhan_vien(tu, den):
     return rows(N.db().execute("SELECT * FROM nhan_vien WHERE ngay_vao<=? AND NOT(nghi_viec=1 AND ngay_nghi<>'' AND ngay_nghi<?)", (den, tu)))
 
 
+def _kiem(r, phong):
+    """Đang lọc theo phòng và người này chỉ kiêm nhiệm ở đó. Số công của họ tính ở phòng chính."""
+    return bool(phong) and r['nv']['phong_id'] != phong
+
+
 def bang_thang(t, xem=None, phong=0, nv=0, phep=True):
     """(danh sách {nv, ngay, tong, chuan, phep}, {ngày lễ: tên}, dòng chốt hoặc None). Đã chốt thì lấy nguyên bản đã lưu."""
     tu, den = N.dau_cuoi(t)
     c = _chot(t)
 
-    def giu(i, p):
-        return (xem is None or i in xem) and (not nv or i == nv) and (not phong or p == phong)
+    def giu(i):
+        return (xem is None or i in xem) and (not nv or i == nv)
     if c:
-        le, ds = c['du_lieu']['le'], [r for r in c['du_lieu']['nv'].values() if giu(r['nv']['id'], r['nv']['phong_id'])]
+        le, ds = c['du_lieu']['le'], [r for r in c['du_lieu']['nv'].values() if giu(r['nv']['id']) and N.o_phong(r['nv'], phong)]
     else:
         le = {r['ngay']: r['ten'] for r in N.db().execute('SELECT * FROM ngay_le WHERE ngay BETWEEN ? AND ?', (tu, den))}
-        nguoi = [n for n in _nhan_vien(tu, den) if giu(n['id'], n['phong_id'])]
+        goc = [n for n in _nhan_vien(tu, den) if giu(n['id'])]
+        gon = {g['id']: g for g in N.gon(goc, N.kiem_nhiem(tu, max(tu, min(den, N.nay())))) if N.o_phong(g, phong)}
+        nguoi = [n for n in goc if n['id'] in gon]
         k = N.tinh(nguoi, tu, den)
-        ds = [{'nv': g, 'ngay': k[n['id']], 'tong': N.tong(k[n['id']]), 'chuan': N.chuan(n, tu, den), 'phep': N.phep(n, int(t[:4])) if phep else None} for n, g in zip(nguoi, N.gon(nguoi))]
-    return sorted(ds, key=lambda r: (r['nv']['phong'], r['nv']['ma'])), le, c
+        ds = [{'nv': gon[n['id']], 'ngay': k[n['id']], 'tong': N.tong(k[n['id']]), 'chuan': N.chuan(n, tu, den), 'phep': N.phep(n, int(t[:4])) if phep else None} for n in nguoi]
+    return sorted(ds, key=lambda r: (_kiem(r, phong), r['nv']['phong'], r['nv']['ma'])), le, c
 
 
 def _can_xem(k, d, nay):
@@ -134,9 +141,11 @@ def _khoang(tu, den, d, xem, phong):
             moi = [(r['nv'], {i: k for i, k in r['ngay'].items() if a <= i <= b}) for r in chot]
             le |= {i: ten for i, ten in le_t.items() if a <= i <= b}
         else:
-            nguoi = [n for n in _nhan_vien(a, b) if (xem is None or n['id'] in xem) and (not phong or n['phong_id'] == phong)]
+            nguoi = [n for n in _nhan_vien(a, b) if xem is None or n['id'] in xem]
+            gon = {g['id']: g for g in N.gon(nguoi, N.kiem_nhiem(d)) if N.o_phong(g, phong)}
+            nguoi = [n for n in nguoi if n['id'] in gon]
             k = N.tinh(nguoi, a, b)
-            moi = [(g, k[g['id']]) for g in N.gon(nguoi)]
+            moi = [(g, k[i]) for i, g in gon.items()]
             le |= {r['ngay']: r['ten'] for r in N.db().execute('SELECT * FROM ngay_le WHERE ngay BETWEEN ? AND ?', (a, b))}
             if t == d[:7]:
                 goc = {n['id']: n for n in nguoi}
@@ -232,7 +241,7 @@ def theo_ngay(x):
           'cho': sum(any(i['trang_thai'] == 'cho' for i in r['don']) for r in ds)}
     so['lam'] = len(lam) - so['ve'] - so['dung']
     kq = {'ngay': d, 'nay': nay, 'gio': luc.strftime('%H:%M'), 'le': le.get(d, ''), 'chot': N.da_chot(d), 'dem': dem, 'so': so, 'ai': {n: [r['nv']['ten'] for r in ds if trong_nhom(r, n)][:3] for n in NHOM}, 'yen': yen,
-          'truc': _truc(ds, luc.hour * 60 + luc.minute if d == nay else 0), 'som_nhat': min((r['ca_vao'] for r in ds if r['nhom'] == 'chua' and r['ca_vao']), default=''), 'tuan': [_dem_ngay(bang, i, le) for i in N.cac_ngay(tu, lui(tu, -6))], 'gan': None, 'tuan_xem': [], 'moi_nguoi': len(ds), 'tong': len(loc)}
+          'truc': _truc(ds, luc.hour * 60 + luc.minute if d == nay else 0), 'som_nhat': min((r['ca_vao'] for r in ds if r['nhom'] == 'chua' and r['ca_vao']), default=''), 'tuan': [_dem_ngay(bang, i, le) for i in N.cac_ngay(tu, lui(tu, -6))], 'gan': None, 'tuan_xem': [], 'moi_nguoi': len(ds), 'kiem': sum(_kiem(r, phong) for r in ds), 'tong': len(loc)}
     if yen:  # không có gì để vẽ: đưa ngày làm gần nhất và cả tuần của ngày đó
         dau = min(lui(d, 1), nay)
         cu, le2, _ = _khoang(lui(dau, 20), dau, dau, xem, phong)
@@ -253,31 +262,49 @@ def theo_ngay(x):
 
 
 # ---------- Cả tháng ----------
+def _tung_ngay(ds, nay):
+    """Mỗi người có ca mỗi ngày đếm đúng một lần: đúng giờ, trễ hoặc về sớm (chữ T trên lưới), thiếu giờ, vắng, nghỉ có đơn. ds chỉ gồm người có phòng chính đang xem."""
+    kq = {}
+    for r in ds:
+        for d, k in r['ngay'].items():
+            g = _nhom(r['nv'], k) if d <= nay else 'khong'
+            if g in ('khong', 'mien', 'chua'):
+                continue
+            o = kq.setdefault(d, {'ngay': d, 'dung': 0, 'tre': 0, 'thieu': 0, 'vang': 0, 'nghi': 0})
+            o['tre' if g == 'dang' and (k['muon'] > 0 or k['som'] > 0) else 'dung' if g == 'dang' else g] += 1
+    return [kq[d] for d in sorted(kq)]
+
+
 @route('GET', '/tt/api/ns/bang/thang')
 def theo_thang(x):
     """nv=<id>: chỉ một người, kèm phép còn (để vẽ lịch của người đó). nhom: chỉ người có trễ, vắng, thiếu giờ hoặc nghỉ trong tháng."""
     xem, nay = _xem(x), N.nay()
     t = N.thang(x.q.get('thang') or nay[:7])
     nv = N.nhan_vien(x.q['nv'], xem)['id'] if x.q.get('nv') else 0
-    ds, le, c = bang_thang(t, xem, _loc(x), nv, phep=bool(nv))
+    phong = _loc(x)
+    ds, le, c = bang_thang(t, xem, phong, nv, phep=bool(nv))
+    chinh = [r for r in ds if not _kiem(r, phong)]  # tổng công chỉ tính người có phòng chính ở đây, cộng các phòng lại mới đúng bằng cả công ty
     nhom = x.q.get('nhom') or ''
     if nhom and nhom not in NHOM_THANG:
         raise Loi('Nhóm lọc chưa đúng')
-    gop = {'nguoi': len(ds), 'luong': sum(r['tong']['luong'] for r in ds), 'chuan': sum(r['chuan'] for r in ds)} | {n: {'so': sum(f(r['tong']) for r in ds), 'nguoi': sum(f(r['tong']) > 0 for r in ds)} for n, f in NHOM_THANG.items()}
+    gop = {'nguoi': len(chinh), 'kiem': len(ds) - len(chinh), 'luong': sum(r['tong']['luong'] for r in chinh), 'chuan': sum(r['chuan'] for r in chinh)} | {n: {'so': sum(f(r['tong']) for r in ds), 'nguoi': sum(f(r['tong']) > 0 for r in ds)} for n, f in NHOM_THANG.items()}
+    hinh = {} if nv else {'tung_ngay': _tung_ngay(chinh, nay), 'hay_tre': [{'nv': r['nv'], 'lan': r['tong']['lan_muon'], 'phut': r['tong']['muon']} for r in sorted(chinh, key=lambda r: (-r['tong']['lan_muon'], -r['tong']['muon'])) if r['tong']['lan_muon']][:6]}
     ds = [r for r in ds if not nhom or NHOM_THANG[nhom](r['tong']) > 0]
     tong, ds = len(ds), _trang(x, ds)
     # Công chuẩn tới hết hôm qua: giữa tháng nhìn vào biết ai đang hụt
     tu, qua = N.dau_cuoi(t)[0], (dt.date.fromisoformat(nay) - dt.timedelta(1)).isoformat()
     goc = {n['id']: n for n in _nhan_vien(tu, nay)} if t == nay[:7] and not c else {}
+    from .ns_loi_ngay import ngay_lo  # hai tệp gọi lẫn nhau
+    lo = ngay_lo([r['nv']['id'] for r in ds], *N.dau_cuoi(t))
     for r in ds:
         r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
-        r['ngay'] = {d: _o_gon(k) for d, k in r['ngay'].items()}
+        r['ngay'] = {d: _o_gon(k) | ({'dd_lo': 1} if (r['nv']['id'], d) in lo else {}) for d, k in r['ngay'].items()}
         if not nv:
             r['phep'] = None
     truoc = (dt.date.fromisoformat(nay[:7] + '-01') - dt.timedelta(1)).isoformat()[:7]
     hr = N.la_hr(x.user)
-    return {'thang': t, 'nay': nay, 'cac_ngay': N.cac_ngay(*N.dau_cuoi(t)), 'le': le, 'ds': ds, 'tong': tong, 'gop': gop,
+    return {**hinh, 'thang': t, 'nay': nay, 'cac_ngay': N.cac_ngay(*N.dau_cuoi(t)), 'le': le, 'ds': ds, 'tong': tong, 'gop': gop,
             'chot': c and {'luc': c['luc'], 'boi': _ten_tk().get(c['boi'], ''), 'ly_do': c['du_lieu'].get('ly_do', ''), 'con': len(c['du_lieu'].get('canh_bao', []))},
             'duoc': {'chot': hr and not c and t < nay[:7], 'mo': bool(c) and x.la('chu'), 'excel': hr or x.la('lanh_dao', 'ke_toan')},
             'nhac_chot': truoc if hr and t == nay[:7] and not N.da_chot(truoc) and _nhan_vien(*N.dau_cuoi(truoc)) else ''}
@@ -421,10 +448,10 @@ def excel(x):
     ngay = N.cac_ngay(*N.dau_cuoi(t))
     so = lambda v: round(v, 2)
     cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Công chuẩn', 11), ('Công làm', 10), ('Nghỉ phép', 10), ('Ngày lễ', 9), ('Công hưởng lương', 17), ('Nghỉ chế độ', 12), ('Nghỉ không lương', 17), ('Vắng không đơn', 15), ('Ngày thiếu giờ', 14),
-           ('Số lần trễ', 11), ('Phút trễ', 9), ('Số lần về sớm', 14), ('Phút về sớm', 12), ('Làm thêm (phút)', 16)] + [(f'{i[8:]} {THU[dt.date.fromisoformat(i).weekday()]}', 7) for i in ngay]
+           ('Số lần trễ', 11), ('Phút trễ', 9), ('Số lần về sớm', 14), ('Phút về sớm', 12), ('Làm thêm (phút)', 16)] + [(f'{i[8:]} {THU[dt.date.fromisoformat(i).weekday()]}', 7) for i in ngay] + [('Kiêm nhiệm', 30)]
     dong = [[c_[0] for c_ in cot]]
     for r in ds:
         g = r['tong']
         dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], so(r['chuan']), *(so(g[k]) for k in ('cong', 'phep', 'le', 'luong', 'che_do', 'khong_luong', 'vang', 'thieu', 'lan_muon', 'muon', 'lan_som', 'som', 'them')),
-                     *(r['ngay'].get(i, {}).get('hieu', '') for i in ngay)])
+                     *(r['ngay'].get(i, {}).get('hieu', '') for i in ngay), N.chu_kiem(r['nv'])])
     return N.xlsx(f'Bảng công {t[5:]}-{t[:4]}' + ('' if c else ' (chưa chốt)'), dong, [w for _, w in cot])

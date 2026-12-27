@@ -34,24 +34,35 @@
   const thanh = (k, d) => { const [a, b, m] = TY[k]?.(d) || []; return b ? html`<span class="cl-vach ${m}" aria-hidden="true"><i style="width:${BD.phan(a, b).toFixed(1)}%"></i></span>` : ''; };
   /* Gom theo ý: bỏ bao nhiêu công, được gì */
   const Y = [['Công sức', 'goi', 'xanh', ['khach', 'dung_hen', 'noi', 'lan']], ['Kết quả', 'tien', 'la', ['chot', 'don', 'giao', 'tien', 'm_khach', 'tu_choi']]];
-  const chiSo = (d, ks, dau = 'h3') => html`<div class="cl-y">${Y.map(([ten, i, m, cua]) => html`<section class="${dau === 'h2' ? 'khoi' : ''}"><div class="cl-y-dau"><i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i>${dau === 'h2' ? html`<h2>${ten}</h2>` : html`<h3>${ten}</h3>`}</div>
+  const chiSo = (d, ks) => html`<div class="cl-y">${Y.map(([ten, i, m, cua]) => html`<section><div class="cl-y-dau"><i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i><h3>${ten}</h3></div>
     <dl class="cl-so">${cua.filter(k => ks.includes(k)).map(k => html`<div title="${SO[k][1]}"><dt>${SO[k][0]}</dt><dd class="so ${d.khach && it(d) && !['khach', 'don', 'tien'].includes(k) ? 'cl-it' : ''}">${SO[k][2](d)}</dd>${thanh(k, d)}<dd class="cl-phu so">${SO[k][3](d)}</dd></div>`)}</dl></section>`)}</div>`;
   /* Một dòng đầy đủ mọi số, mở khi bấm vào dòng */
   const xemDong = (d, ten) => App.modal({ tieuDe: ten, than: html`${chiSo(d, Object.keys(SO).filter(k => k !== 'dung_hen' || 'viec' in d))}${d.khach && it(d) ? html`<p class="mo nho-chu">Dưới ${IT} khách, tỷ lệ chỉ để tham khảo.</p>` : ''}` });
 
-  /* ---------- Câu trả lời ---------- */
-  const soKy = doiKy;
-  const cong = (t, k) => ABC.reduce((s, n) => s + t[n][k], 0);
-  const dauTrang = (d, ngan) => {
-    const doiKy = (...a) => ngan ? '' : soKy(...a); /* xem ít ngày thì đơn chưa về đủ, so với kỳ trước sẽ sai */
-    const t = d.tong, cu = d.truoc.tong, dt = cong(t, 'doanh_thu'), don = cong(t, 'don_con'), lan = cong(t, 'lan'), cho = cong(t, 'chua_du'), dg = cong(t, 'dang_giao');
-    const gap = t.M.doanh_thu && dt ? dt / t.M.doanh_thu : 0, m = (a, b) => b ? Math.round(a / b * 10) / 10 : null, cong1 = m(lan, don), congCu = m(cong(cu, 'lan'), cong(cu, 'don_con')), congM = m(t.M.lan, t.M.don_con);
-    return html`<div class="cl-dau"><div class="dai-so">
-        ${oSo({ ten: 'Doanh thu nhờ chăm lại', so: fmt.tien(dt), doi: doiKy(dt, cong(cu, 'doanh_thu')), phu: !gap ? '' : gap >= 1.05 ? `Gấp ${gap.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần data mới` : `Bằng ${Math.round(gap * 100)}% data mới`, chinh: true, icon: 'tien', giai: 'Tiền các đơn đã giao thành công nhờ chăm khách đang theo, data nguội và khách cũ' })}
-        ${oSo({ ten: 'Đơn nhờ chăm lại', so: fmt.so(don), doi: doiKy(don, cong(cu, 'don_con')), phu: dg ? `${fmt.so(dg)} đang giao` : '', icon: 'xe', mau: 'xanh', giai: 'Không tính đơn hủy và hoàn' })}
-        ${oSo({ ten: 'Công để có một đơn', so: cong1 == null ? '–' : fmt.so(cong1) + ' lần', doi: cong1 == null ? '' : doiKy(cong1, congCu, { nguoc: true }), phu: congM == null ? '' : `Data mới ${fmt.so(congM)} lần`, icon: 'goi', mau: 'ngoc', giai: 'Số lần liên hệ chia cho số đơn' })}
-        ${oSo({ ten: 'Còn có thể ra đơn', so: fmt.so(cho) + ' khách', phu: `Nói chuyện chưa quá ${d.quy_tac.tinh_don} ngày`, icon: 'khach', mau: 'vang', giai: 'Khách đã nói chuyện, chưa có đơn và chưa từ chối' })}</div>
-      <section class="khoi"><div class="khoi-dau"><h2>Doanh thu theo nhóm khách</h2>${BD.chuGiai(loatDT(d))}</div><div data-bd></div></section></div>`;
+  /* ---------- Câu trả lời: ô chọn nhóm khách, tấm tiền, từ chăm tới có đơn, tấm thứ ba tùy đang xem gì ---------- */
+  const HINH = { A: ['goi', 'xanh'], B: ['lap', 'troi'], C: ['tim_yeu', 'tim'] };
+  const CONG = ['khach', 'noi', 'tu_choi', 'chot', 'don', 'don_con', 'giao', 'dang_giao', 'doanh_thu', 'lan', 'viec', 'dung_hen', 'chua_du', 'den_han', 'da_cham_han'];
+  const gopNhom = (t, nhom) => nhom ? t[nhom] : Object.fromEntries(CONG.map(k => [k, ABC.reduce((s, n) => s + t[n][k], 0)]));
+  const oNhom = (d, nhom) => { const phu = t => t.don_con ? `${fmt.so(t.don_con)} đơn, ${BD.tienGon(t.doanh_thu)}` : t.khach ? 'Chưa có đơn' : 'Chưa chăm ai', het = gopNhom(d.tong, '');
+    return Tam.nhom({ thuoc: 'data-nhom', dang: nhom, nhan: 'Nhóm khách đã chăm', ds: [{ khoa: '', ten: 'So sánh các nhóm', so: het.khach, chu: `${fmt.so(het.khach)} khách`, icon: 'hai_chieu', mau: 'ngoc', phu: phu(het) },
+      ...NHOM.map(([khoa, ten, giai]) => ({ khoa, ten, giai, so: d.tong[khoa].khach, chu: `${fmt.so(d.tong[khoa].khach)} khách`, icon: HINH[khoa][0], mau: HINH[khoa][1], phu: phu(d.tong[khoa]) }))] }); };
+  /* Tiền theo ngày chăm, gom còn nhiều nhất 16 cột */
+  const cotNgay = (d, nhom) => {
+    const n = soNgay(d.tu, d.den) + 1, buoc = Math.ceil(n / 16), theo = {}; if (n < 3 || !d.theo_ngay) return [];
+    for (const k of nhom ? [nhom] : ABC) for (const x of d.theo_ngay[k]) theo[x.ngay] = (theo[x.ngay] || 0) + x.doanh_thu;
+    return Array.from({ length: Math.ceil(n / buoc) }, (_, i) => { const tu = congNgay(d.tu, i * buoc), ds = Array.from({ length: buoc }, (_, j) => congNgay(tu, j)).filter(x => x <= d.den), so = ds.reduce((t, x) => t + (theo[x] || 0), 0); return { nhan: `Chăm ${fmt.ngayNgan(ds[0])}${ds.length > 1 ? ' đến ' + fmt.ngayNgan(ds.at(-1)) : ''}`, so, chu: fmt.tien(so) }; });
+  };
+  const dauTrang = (d, ngan, nhom) => {
+    const t = gopNhom(d.tong, nhom), cu = gopNhom(d.truoc.tong, nhom), M = d.tong.M, chan = Math.min(t.khach, Math.max(0, t.chua_du)), hon = !ngan && t.doanh_thu && cu.doanh_thu ? Math.round((t.doanh_thu - cu.doanh_thu) / cu.doanh_thu * 100) : null, gap = !nhom && M.doanh_thu && t.doanh_thu ? t.doanh_thu / M.doanh_thu : 0;
+    const chamDuoc = t.doanh_thu ? '' : ngan ? 'Doanh thu chờ khách nhận hàng' : 'Chưa có đơn nào giao xong';
+    const cho = [`${fmt.so(t.chua_du)} khách`, 'Còn có thể ra đơn', `Khách nói chuyện chưa quá ${d.quy_tac.tinh_don} ngày, chưa có đơn, chưa từ chối`], cong1 = [t.don_con ? lanDon(t) + ' lần' : '–', 'Công để có một đơn', `Số lần liên hệ chia cho số đơn${M.don_con ? `. Data mới: ${lanDon(M)} lần` : ''}`];
+    /* Chưa có tiền thì con số chính là số khách còn cơ hội ra đơn. Số khách đã chăm đã nằm ở ô trên */
+    const tien = t.doanh_thu ? Tam.tien({ icon: 'tien', ten: 'Doanh thu nhờ chăm lại', so: fmt.tien(t.doanh_thu), phu: [hon == null ? '' : hon ? `${hon > 0 ? 'Tăng' : 'Giảm'} ${fmt.so(Math.abs(hon))}% so với kỳ trước` : 'Bằng kỳ trước', !gap ? '' : gap >= 1.05 ? `gấp ${gap.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần data mới` : `bằng ${Math.round(gap * 100)}% data mới`].filter(Boolean).join(', '), cot: cotNgay(d, nhom), duoi: [[fmt.so(t.don_con), 'Đơn nhờ chăm lại', t.dang_giao ? `${fmt.so(t.dang_giao)} đang giao` : ''], cong1, cho] })
+      : Tam.tien({ icon: 'dich', ten: 'Còn có thể ra đơn', so: cho[0], phu: chamDuoc, duoi: [[fmt.so(t.lan), 'Lần liên hệ'], [fmt.pt(t.noi, t.khach), 'Nói chuyện được'], [fmt.so(t.don_con), 'Đơn nhờ chăm lại', t.dang_giao ? `${fmt.so(t.dang_giao)} đang giao` : '']] });
+    const duong = Tam.cot({ icon: 'loc', ten: 'Từ chăm tới có đơn', phu: t.khach ? `Chốt ${fmt.pt(t.chot, t.khach)}` : '', ds: [['Đã chăm', t.khach], ['Nói chuyện', t.noi], ['Còn chờ', chan], ['Có đơn', t.chot]].map(([ten, so]) => ({ ten, so, giai: `${ten}: ${fmt.so(so)} khách, ${fmt.pt(so, t.khach)} khách đã chăm` })) });
+    const ba = !nhom && loatDT(d).some(l => l.so.some(Boolean)) ? Tam.the({ icon: 'bieudo', ten: 'Doanh thu theo nhóm khách', nut: BD.chuGiai(loatDT(d)) }, html`<div data-bd></div>`)
+      : Tam.the({ icon: 'lich', ten: 'Làm đúng hẹn', phu: phan(t.dung_hen, t.viec) && phan(t.dung_hen, t.viec) + ' việc' }, html`<div class="cl-hen">${t.viec ? Tam.vong({ pt: t.dung_hen / t.viec * 100, so: fmt.pt(t.dung_hen, t.viec), chu: 'đúng hẹn', mau: t.dung_hen / t.viec < .7 ? '#e2852a' : '#1f8f7a' }) : html`<p class="mo">Chưa có việc chăm nào tới hạn.</p>`}<dl>${['tu_choi', 'giao', 'm_khach', 'lan'].map(k => html`<div title="${SO[k][1]}"><dt>${SO[k][0]}</dt><dd class="so">${SO[k][2](t)}</dd></div>`)}</dl></div>`);
+    return Tam.luoi([tien, duong, ba]);
   };
   const loatDT = d => { const so = t => [...ABC, 'M'].map(k => t[k].doanh_thu); return [{ ten: 'Kỳ trước', so: so(d.truoc.tong), mau: BD.XAM }, { ten: 'Kỳ này', so: so(d.tong), mau: BD.MAU[0] }]; };
 
@@ -59,7 +70,7 @@
   const soSanh = d => {
     const ks = ['khach', 'dung_hen', 'noi', 'tu_choi', 'chot', 'giao', 'tien', 'm_khach', 'lan'], an = ['dung_hen', 'noi', 'tu_choi', 'giao', 'lan'];
     const lech = (t, k) => { const c = d.truoc.tong[t.khoa]; if (!c.khach || !t.khach || it(t) || it(c)) return ''; return k === 'chot' ? doiKy(Math.round(chia(t.chot, t.khach) * 100), Math.round(chia(c.chot, c.khach) * 100), { diem: true }) : doiKy(mKhach(t), mKhach(c)); };
-    return html`<div class="bang the cl-tong"><table>${dauBang('Nhóm', ks)}<tbody>${[...ABC, 'M'].map(k => { const t = d.tong[k]; return html`<tr class="${k === 'M' ? 'cl-moi' : ''}" ${k === 'M' ? '' : html`data-id="${k}" tabindex="0"`}><td class="dau-the"><b>${t.name}</b><small>${k === 'M' ? 'Để so sánh' : ''}</small></td>${ks.map(c => {
+    return html`<div class="bang the cl-tong"><table>${dauBang('Nhóm', ks)}<tbody>${[...ABC, 'M'].map(k => { const t = d.tong[k]; return html`<tr class="${k === 'M' ? 'cl-moi' : ''}" ${k === 'M' ? '' : html`data-id="${k}" tabindex="0"`}><td class="dau-the">${k === 'M' ? html`<b>${t.name}</b>` : html`<div class="co-dd"><i class="o-icon cl-hinh tm-${HINH[k][1]}" aria-hidden="true">${icon(HINH[k][0])}</i><b>${t.name}</b></div>`}<small>${k === 'M' ? 'Để so sánh' : ''}</small></td>${ks.map(c => {
       const td = oBang(t, c, { an: an.includes(c), dam: ['chot', 'm_khach'].includes(c) });
       return c === 'chot' || c === 'm_khach' ? new An(String(td).replace('</td>', _v(html`<small>${lech(t, c)}</small>`) + '</td>')) : td;
     })}</tr>`; })}</tbody></table></div>
@@ -120,9 +131,9 @@
       const [k0, tu0, den0] = ky.doc(q), st = { ky: k0, tu: tu0, den: den0, nhom: ABC.includes(q.nhom) ? q.nhom : '', xem: CHIA[q.xem] ? q.xem : 'moc' };
       let luot = 0, d = null;
       ve(el, html`<div class="dau"><div><h1>Hiệu quả chăm lại</h1><p class="cl-ky so" aria-live="polite"></p></div><button type="button" class="nut cl-nut-cach" data-cach>Cách tính</button></div>${thanhKy(st.ky, st.tu, st.den)}
-        <div data-roi></div><div class="cl-than"><div data-dau></div><div class="tab gach" role="group" aria-label="Nhóm khách" data-tab><button type="button" data-nhom="">So sánh các nhóm</button>${NHOM.map(([k, t]) => html`<button type="button" data-nhom="${k}">${t} <span data-dem-nhom="${k}"></span></button>`)}</div><div data-ct></div></div>`);
+        <div data-roi></div><div class="cl-than"><div data-tab></div><div data-dau></div><div data-ct></div></div>`);
       const than = $('.cl-than', el), ct = $('[data-ct]', el);
-      if (App.co('xem_het')) api.get('/api/quy_trinh/ngoai').then(r => { if (el.isConnected) ve($('[data-roi]', el), App.khachRoi(r)); }).catch(() => { });
+      if (App.co('xem_het')) api.get('/api/quy_trinh/ngoai').then(r => ve($('[data-roi]', el), App.khachRoi(r))) /* không xét isConnected: số có sẵn thì về trước lúc màn gắn vào trang */.catch(() => { });
 
       const goi = () => st.tu !== st.den ? 'Kỳ này' : st.tu === homNay() ? 'Hôm nay' : st.tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
       const nutThang = () => st.ky === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`;
@@ -137,28 +148,29 @@
         on(h.lastElementChild, 'keydown', 'tr[data-id]', (tr, e) => { if (e.key === 'Enter') { e.preventDefault(); mo(tr); } });
       };
       const veNhom = () => {
-        chonTab($$('[data-tab] [data-nhom]', el), b => b.dataset.nhom === st.nhom);
-        for (const k of ABC) ve($(`[data-dem-nhom="${k}"]`, el), dem(d.tong[k].khach));
         if (!coCham()) return ve(ct, html`<section class="khoi">${trong(`${goi()} chưa có lần chăm nào`, 'Ghi kết quả gọi, nhắn cho khách thì số hiện ở đây ngay.', nutThang())}</section>`);
         if (!st.nhom) return ve(ct, soSanh(d));
         const t = d.tong[st.nhom];
         if (!cachChia(st.nhom).includes(st.xem)) st.xem = 'moc';
-        ve(ct, html`${chiSo(t, ['khach', 'dung_hen', 'noi', 'tu_choi', 'chot', 'giao', 'm_khach', 'lan'], 'h2')}
+        ve(ct, html`
           ${t.khach ? html`<div class="cl-chia-tab"><div class="tab" role="group" aria-label="Chia theo">${cachChia(st.nhom).map(k => html`<button type="button" data-xem="${k}">${CHIA[k][0]}</button>`)}</div></div><div data-bang></div>` : trong(`${goi()} chưa chăm khách nào trong nhóm này`, '', nutThang())}`);
         if (t.khach) veBang();
+      };
+      const veDau = () => {
+        const co = coCham(), ngan = soNgay(st.tu, st.den) + 1 < d.quy_tac.tinh_don, bd = () => $('[data-bd]', el);
+        ve($('[data-tab]', el), co ? oNhom(d, st.nhom) : '');
+        /* Đơn về sau lần chăm vài ngày, nên xem một hai ngày thì số đơn luôn thấp */
+        ve($('[data-dau]', el), co ? html`${ngan ? html`<div class="nhac cl-nhac">${icon('lich')}<span>${[...ABC, 'M'].some(k => d.tong[k].khach) ? '' : `${goi()} chưa chăm khách nào. `}Đơn được tính trong ${d.quy_tac.tinh_don} ngày sau lần chăm, nên xem ít ngày thì đơn chưa về đủ.</span>${nutThang()}</div>` : ''}${ABC.some(k => d.tong[k].khach || d.tong[k].den_han) ? dauTrang(d, ngan, st.nhom) : ''}` : '');
+        const nhan = [...NHOM.map(n => n[1]), 'Data mới'];
+        if (bd()) BD.cot(bd(), { nhan: innerWidth <= 1500 ? nhan.map(t => t.replace('Data n', 'N').replace('Data m', 'M')) : nhan, loat: loatDT(d), dang: 'tien', cao: 180, moTa: 'Doanh thu theo nhóm khách, kỳ trước và kỳ này' });
       };
       const dia = () => history.replaceState(null, '', '#cham-lai?' + new URLSearchParams(Object.entries(st).filter(([k, v]) => v && !(['tu', 'den'].includes(k) && st.ky !== 'chon') && !(k === 'xem' && !st.nhom))));
       const tai = async () => {
         const l = ++luot, kq = await App.nap(than, () => api.get('/api/cham_lai', { tu: st.tu, den: st.den }));
         if (l !== luot) return;
         d = kq;
-        const co = coCham(), ngan = soNgay(st.tu, st.den) + 1 < d.quy_tac.tinh_don;
-        $('.cl-ky', el).textContent = `So với ${ky.chu(d.truoc.tu, d.truoc.den)}`; $('[data-tab]', el).hidden = !co;
-        /* Đơn về sau lần chăm vài ngày, nên xem một hai ngày thì số đơn luôn thấp */
-        ve($('[data-dau]', el), co ? html`${ngan ? html`<div class="nhac cl-nhac">${icon('lich')}<span>${[...ABC, 'M'].some(k => d.tong[k].khach) ? '' : `${goi()} chưa chăm khách nào. `}Đơn được tính trong ${d.quy_tac.tinh_don} ngày sau lần chăm, nên xem ít ngày thì đơn chưa về đủ.</span>${nutThang()}</div>` : ''}${dauTrang(d, ngan)}` : '');
-        const nhan = [...NHOM.map(n => n[1]), 'Data mới'];
-        if (co && !loatDT(d).some(l => l.so.some(Boolean))) ve($('[data-bd]', el), trong('Chưa có đơn nào giao xong', 'Doanh thu chỉ tính khi khách đã nhận hàng.'));
-        else if (co) BD.cot($('[data-bd]', el), { nhan: innerWidth <= 860 ? nhan.map(t => t.replace('Data n', 'N')) : nhan, loat: loatDT(d), dang: 'tien', cao: 200, moTa: 'Doanh thu theo nhóm khách, kỳ trước và kỳ này' });
+        $('.cl-ky', el).textContent = `So với ${ky.chu(d.truoc.tu, d.truoc.den)}`;
+        veDau();
         veNhom();
       };
       const danhDau = () => { datKy(el, st.ky, st.tu, st.den); dia(); };
@@ -169,10 +181,10 @@
       };
       ganKy(el, doi);
       on(el, 'click', '[data-sang-thang]', () => { const [tu, den] = ky.khoang('thang'); doi({ ky: 'thang', tu, den }); });
-      const sangNhom = k => { st.nhom = k; dia(); veNhom(); };
+      const sangNhom = k => { st.nhom = k; dia(); veDau(); veNhom(); $(`[data-tab] [data-nhom="${k}"]`, el)?.focus({ preventScroll: true }); };
       on(el, 'click', '[data-tab] [data-nhom]', b => sangNhom(b.dataset.nhom));
       on(el, 'click', '.cl-tong tr[data-id]', tr => sangNhom(tr.dataset.id));
-      on(el, 'keydown', '.cl-tong tr[data-id]', (tr, e) => { if (e.key === 'Enter') { sangNhom(tr.dataset.id); $(`[data-tab] [data-nhom="${st.nhom}"]`, el).focus(); } });
+      on(el, 'keydown', '.cl-tong tr[data-id]', (tr, e) => { if (e.key === 'Enter') sangNhom(tr.dataset.id); });
       on(el, 'click', '[data-xem]', b => { st.xem = b.dataset.xem; dia(); veBang(); });
       on(el, 'click', '[data-cach]', () => d && cachTinh(d));
       await tai();

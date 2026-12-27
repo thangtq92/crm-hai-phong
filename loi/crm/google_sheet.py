@@ -23,6 +23,7 @@ from urllib.parse import unquote, urlsplit
 
 from . import core, du_an, quyen
 from .core import LOCK, Loi, bay_gio, chuoi, ngoai_khoa, nhat_ky, one, route
+from .nguon import nhip_api
 
 TOI_DA, THOI_GIAN = 60_000_000, 70  # byte, giây cho một lần tải
 LICH = {'': 'Tắt', 'ngay': 'Mỗi ngày', 'gio': 'Mỗi giờ'}
@@ -82,7 +83,7 @@ class _Chuyen(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-_mo = urllib.request.build_opener(_Chuyen)
+_mo = nhip_api.Cua('sheet', urllib.request.build_opener(_Chuyen))
 
 
 def doc_link(s):
@@ -298,7 +299,7 @@ def den_luot(k, nay=None):
 def _vong_lap():
     while True:
         time.sleep(NHIP)
-        for loai in NGUON:
+        for loai in list(NGUON):  # bản sao: lúc khởi động các tệp khác còn đang khai thêm nguồn
             try:
                 if den_luot(_doc(loai)):
                     tu_lay(loai)

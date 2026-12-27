@@ -27,7 +27,7 @@ cuoi | [[Lần cuối]] | Quá {{trung_tam/su_dung.py:LAU}} ngày chưa dùng th
 xuat | [[Xuất Excel]] | Tải bảng về để họp hoặc lưu lại.
 :::
 
-Kéo xuống dưới có thêm giờ nào hay dùng, tính năng nào dùng nhiều và tính năng chưa ai mở.
+Cũng ở thẻ này có tính năng nào dùng nhiều, giờ nào hay dùng, tính năng chưa ai mở, và khung [[Ít vào gần đây]] gom sẵn những người lâu chưa dùng để bạn hỏi thăm trước.
 
 :::vi-du
 Một bạn sale có thời gian dùng bằng một phần ba người khác. Bấm vào tên thấy bạn ấy chỉ mở Đơn hàng, không mở Việc hôm nay. Bạn ngồi cạnh chỉ cách làm 10 phút là xong.
@@ -53,10 +53,10 @@ la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày t
 
 ## Ai đã sửa gì
 
-Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]]. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
+Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
 
 :::hinh ht-nhat-ky-du-an Nhật ký trong một dự án
-muc | Mục Nhật ký | Nằm trong Cài đặt của dự án.
+muc | Mục Nhật ký | Nằm trong Cài đặt của dự án. Khó thấy thì gõ vào ô [[Tìm mục cài đặt]].
 ky | Khoảng ngày | Chọn quanh ngày xảy ra chuyện.
 nv | [[Mọi nhân viên]] | Lọc riêng việc của một người.
 dong | Một việc | Ai làm, việc gì, lúc nào.

@@ -6,7 +6,14 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.53 (đang chạy)** | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
+| **3.60 (đang chạy)** | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
+| 3.59 | 27/12/2026 18:57 | Xem việc trước khi nhận; danh sách chức danh; đơn, tìm khách, báo cáo nhanh hơn khi dữ liệu nhiều | g6b52e396 |
+| 3.58 | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
+| 3.57 | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
+| 3.56 | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
+| 3.55 | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
+| 3.54 | 27/12/2026 12:40 | Chat nội bộ cho mọi dự án; điểm danh ngẫu nhiên trong ca (đang tắt) và lịch sử lỗi theo ngày | g32dc3520 |
+| 3.53 | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
 | 3.52 | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
 | 3.51 | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
 | 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
@@ -81,6 +88,201 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.60, 27/12/2026 19:09
+
+**Cập nhật**
+- Giao việc: một người phụ trách chính, nhiều người phối hợp, việc cần làm, việc con, tối đa 5 ảnh và nhiều link. Hộp giao và phiếu xem được toàn màn hình.
+- Phiếu việc: tiến độ, ảnh và link, việc con, ba tab Bình luận, Việc cần làm (thêm được nhiều danh sách), Lịch sử. Mỗi việc có mã như V12.
+- Chia sẻ phiếu cho người hoặc nhóm chat, chép link phiếu. Người mở link vẫn phải có quyền xem.
+- Chat nội bộ: mục Việc được giao có nút Giao việc, chỉ quản lý trở lên thấy, chọn được người mình quản lý.
+- Báo xong phải kèm kết quả: ghi chú, ảnh hoặc link. Áp dụng ở phiếu, chat và chuông.
+- Việc mới giao phải phản hồi trong 30 phút giờ làm. Còn 10 phút thì nhắc, quá hạn thì báo hai bên và ghi một lần chậm.
+- Tab Phản hồi việc: báo cáo theo tháng, từng người, từng lần chậm. Quản lý bỏ được lần chậm có lý do. Giám đốc và Chủ hệ thống đổi được số phút, số lần.
+- Bảng việc theo cột hoặc danh sách, tab Tổng hợp cho quản lý, tab Mẫu làm theo có 4 mục tiêu mẫu.
+- Việc cha chỉ báo xong khi mọi việc con đã xong. Hạn việc con không sau hạn việc cha.
+- Khung Xem việc trên chuông có thêm mô tả, người phối hợp, hạn phản hồi và số ảnh, link đính kèm.
+- Chat nội bộ: tin mình gửi nằm bên phải. Icon 👀 nghĩa là đã xem, đã nhận; bỏ icon tích xanh và giơ tay khỏi thanh chọn nhanh.
+
+**Đã sửa lỗi**
+- iPhone: thông báo nổi kéo thành vệt xanh cao hết màn. Giờ chỉ cao bằng dòng chữ.
+- Nút Mở phiếu việc trong chat không chạy khi đang ở trang dự án.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Số lần chậm mới chỉ để theo dõi, chưa tự trừ lương hay KPI. Mức 3 lần một tháng là mức tạm.
+- Vệt xanh chưa thử trên iPhone thật.
+- Việc giao trước bản này không bị tính hạn phản hồi.
+- Tin việc đã có phiếu thì phải hủy phiếu mới thu hồi được.
+- Bản quay lại: `/root/truoc-g51bb37e5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.59, 27/12/2026 18:57
+
+**Cập nhật**
+- Tin giao việc trên chuông có nút chính là Xem việc. Bấm vào mới thấy đủ nội dung, thế nào là xong, hạn, ai giao, rồi mới tới nút Nhận việc, Hỏi lại, Xin lùi hạn. Trước đây các nút này nằm ngay trên tin, dễ nhận khi chưa đọc.
+- Nhân viên có mục Chức danh: danh sách dùng chung, năm cấp bậc, có sẵn bảy chức danh. Hồ sơ và kiêm nhiệm chọn từ danh sách, không gõ tay nữa. Tên đã gõ từ trước giữ nguyên, bấm Xem và xếp để duyệt từng tên. Đổi chức danh không đổi quyền.
+- Chuông có nền: xanh khi có tin, đỏ khi có tin gấp. Trong khung, nhóm Gấp nền đỏ, Cần làm nền vàng, Để biết nền xanh. Thêm nút lọc Cần làm.
+- Đơn hàng, tìm khách, Dashboard, Khách vắng, Chăm lại khách hàng, báo cáo tùy chỉnh và Gọi hôm nay của Msmile mở nhanh hơn khi dữ liệu nhiều. Phần mềm ghi sẵn kết quả phân loại đơn và khách, sửa đơn nào thì chỉ tính lại khách đó. Các con số giữ nguyên.
+- Ads từ POS, Facebook: hàng lọc nhanh Tất cả, Yếu, Đạt, Tốt nằm ngay trên đầu bảng; hàng tên cột đậm màu hơn.
+- Sức khỏe hệ thống: phòng máy dùng hình tính sẵn, trên máy thử hiện sau 0,77 giây thay vì 1,7 giây; dòng dữ liệu chảy giữ nguyên.
+- Khu quản trị chung tải nhẹ hơn lúc mở: nút Phóng to và Về đầu trang tải sau.
+- Hướng dẫn: đọc lại các bài về Ads, Thông báo, Việc được giao, Sức khỏe hệ thống, Hồ sơ nhân viên, có hình mới.
+
+**Đã sửa lỗi**
+- Phòng máy làm trang đứng hình gần một giây khi mở.
+- Thẻ mời Bật thông báo che đầu bảng chuông khi đang mở.
+- Msmile: lần mở màn Đơn hàng đầu tiên sau khi khởi động đếm thiếu mục Giao một phần.
+- Nhập khách từ Excel không còn hỏi dữ liệu từng dòng ở bước tư vấn và trạng thái.
+- Lên đơn: gợi ý khách giữ thứ tự cố định khi cùng giờ cập nhật.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Các hồ sơ cũ vẫn mang tên chức danh gõ tay cho tới khi Chủ hệ thống bấm Xem và xếp.
+- Đổi cách tính hoặc cấu hình dự án thì lần khởi động kế tiếp dựng lại sổ tính sẵn, lâu hơn vài giây.
+- Từ 100 nghìn đơn, báo cáo tùy chỉnh một năm và Chăm lại khách hàng vẫn mất vài giây ở lần xem đầu; báo cáo Doanh số chưa nhanh hơn.
+- Bản quay lại: `/root/truoc-g6b52e396.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.58, 27/12/2026 18:21
+
+**Cập nhật**
+- Văn phòng theo nhận diện Hải Phong: sổ, bút, cốc, danh thiếp, hồ sơ, lịch, bàn ghế, chậu cây, quầy lễ tân, biển chữ nổi, tranh, màn hình dùng chung một bộ màu và biểu tượng.
+- Đồng phục tự đổi theo tháng: mùa lạnh mặc vest xanh đậm cài ghim vàng, Vận hành có người mặc áo gió; mùa nóng mặc sơ mi. Giám đốc và Lễ tân mặc vest quanh năm.
+- Nhân vật đi lại mượt hơn, rẽ lượn và bước chân theo tốc độ; mặt sáng, tóc gọn. Màu da, màu tóc lấy gần theo ảnh đại diện, đọc ngay trên máy người xem.
+- Thêm thiết bị: điện thoại bàn, tai nghe, máy tính xách tay, máy in, cây nước, đồng hồ, màn hình viền mỏng.
+- Hướng dẫn: thêm phần đồng phục, nét mặt; hình Văn phòng chụp lại.
+- Chat nội bộ: ghim tin lên đầu cuộc trò chuyện cho cả phòng cùng thấy, tối đa 5 tin, bấm để nhảy tới tin.
+- Chọn nhiều tin rồi chép, chuyển tiếp, thu hồi hoặc xóa một lần.
+- Thu hồi gỡ tin cho cả nhóm. Xóa chỉ ẩn ở phía mình, trên mọi máy của mình. Hai nút ghi rõ khác nhau.
+- Bảng thao tác mới dạng lưới biểu tượng: chạm giữ tin trên điện thoại, bấm chuột phải hoặc nút ba chấm trên máy tính.
+- Văn phòng: mỗi phòng có mô tả công việc, Chủ hệ thống và Giám đốc sửa được. Ai mở màn của phòng nào thì sang phòng đó phối hợp, từ hai người cùng mở Chat nội bộ thì vào Phòng họp dự án. Ai không làm trên CRM thì ở Phòng chờ, có ghi lý do. Không còn đi lại ngẫu nhiên.
+- Văn phòng: doanh số, đơn, tỷ lệ chốt chỉ hiện cho phòng Sale. Phòng khác thấy việc được giao, đúng hạn và con số của phòng mình.
+- Nhắc khi đang trong ca mà 60 phút liền không động tới CRM: báo chuông, kèm email từ Bộ phận Nhân sự khi đã khai hộp thư. Đang bật sẵn, chỉnh ở Chấm công, Ca làm việc. Chỉ nhắc, không trừ công.
+- Có thông báo mới thì kêu ting ting và hiện thẻ báo ở góc trên. Bật thêm trên từng máy thì tin hiện cả lên màn hình điện thoại, máy tính khi đã đóng CRM.
+- Tổng quan mặc định Hôm nay. Phần dưới hiện số có sẵn trước rồi tự cập nhật.
+- Sức khỏe hệ thống: dữ liệu chảy liên tục theo lượt dùng thật, có bốn nhãn xử lý kèm con số. Lỗi phần mềm chuyển xuống hàng Cần xem ngay dưới hình.
+- Bài hướng dẫn mới cho các phần trên.
+
+**Đã sửa lỗi**
+- Nhân vật giật khi rẽ và khi một khung hình đến trễ.
+- Tổng quan phần dưới có lúc trống tới 20 giây.
+- Cảnh báo sức khỏe ghi tên mục kiểm nên đọc ngược nghĩa.
+- Khung báo "Bạn chưa vào được dự án này" bị lệch trái.
+- Tên phòng ở Văn phòng bị nhãn bên cạnh che khi cửa sổ hẹp.
+- Đổi tên nhóm, thêm người không còn làm mất dấu tin chưa đọc của người vừa bấm.
+
+**Lỗi phát hiện, chưa sửa**
+- Bài kiểm phần tự lấy khách từ Google Sheet có một lượt trượt khi máy kiểm quá tải, chạy riêng lại đạt 35/35. Phần này không đổi trong bản 3.58, chưa rõ nguyên nhân chắc chắn.
+- Người có quyền sửa hồ sơ nhân sự đổi được tài khoản gắn với hồ sơ người khác, nhờ đó xem được phiếu lương. Đã báo, chờ duyệt cách sửa.
+- Lên và nhân bản quảng cáo chưa có trần tổng ngân sách mỗi ngày.
+- Hình thẻ phòng Marketing trong hướng dẫn còn nền văn phòng cũ.
+- Phòng Media chưa có nguồn số riêng, thẻ chỉ có việc được giao.
+
+**Nguy cơ còn lại**
+- Chưa đo độ mượt trên máy yếu và điện thoại thật; máy yếu tự giảm số khung hình.
+- Tháng nào mặc gì và ai mặc áo gió là mức tạm, chưa được chốt.
+- Dữ liệu chưa có bản sao ngoài máy chủ cho tới khi nối Google Drive.
+- Email nhắc chưa gửi được tới khi Chủ hệ thống khai hộp thư và hồ sơ nhân viên có email.
+- Mỗi người phải tự cho phép thông báo trên từng máy. iPhone phải thêm CRM vào Màn hình chính trước.
+- Người làm việc ngoài CRM lâu mà không bấm Tạm dừng, không có đơn thì vẫn bị nhắc.
+- Tin đã xóa ở phía mình không lấy lại được từ màn hình. Việc chưa làm xong thì CRM không cho xóa.
+- Bản quay lại: `/root/truoc-g0d4edfc2.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.57, 27/12/2026 17:10
+
+**Cập nhật**
+- Màn Bắt đầu ca làm việc hiện vào mọi ngày, kể cả Chủ nhật, ngày lễ và ngoài giờ ca, vì vẫn có người tăng ca. Khung 00:00 đến 05:00 và buổi đã được duyệt nghỉ hoặc làm ngoài thì không chặn.
+- Tài khoản mới tự có hồ sơ nhân sự và phải chấm công ngay từ lần đăng nhập đầu. Chủ hệ thống tự được trừ.
+- Việc giao trong chat hiện thêm ở màn Việc của tôi và thẻ người ở Văn phòng 5D.
+
+**Đã sửa lỗi**
+- Có tài khoản đang làm việc nhưng chưa có hồ sơ nên không bị hỏi chấm công.
+- Tiến trình soi mã chạy sót lại sau khi tắt Trung tâm làm máy nặng dần. Nay tắt cùng Trung tâm.
+
+**Lỗi phát hiện, chưa sửa**
+- Màn Đơn hàng, Dashboard và vài báo cáo chậm dần khi dữ liệu lớn, đo trên dữ liệu giả từ 100 nghìn đơn. Cỡ dữ liệu hiện nay chưa bị ảnh hưởng.
+
+**Nguy cơ còn lại**
+- Ngày nghỉ mở CRM chỉ để xem cũng phải bấm Bắt đầu. Tăng ca vẫn cần đơn Làm thêm giờ được duyệt mới tính công.
+- Hồ sơ tự tạo chưa có phòng ban, quản lý cần chọn phòng.
+- Bản quay lại: `/root/truoc-gc10f221c.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.56, 27/12/2026 13:44
+
+**Cập nhật**
+- Sức khỏe hệ thống: hình ở đầu màn làm lại thành phòng máy chủ nhìn như thật. Dãy tủ sau là từng dự án, ba tủ giữa là CPU, RAM, ổ đĩa, phía trước là bàn người dùng, tủ kết nối API, tủ ổ đĩa và két sao lưu.
+- Tủ nào có chuyện thì viền đèn đổi vàng hoặc đỏ, ánh sáng hắt xuống sàn. Chấm chạy trong cáp vẫn là lượt gọi thật. Màn lớn trên tường là số lượt 5 phút qua.
+- Bấm thẳng vào tủ hoặc két để xem số chi tiết, không phải bấm đúng nhãn.
+- Nhãn gọn hơn, không che hình, không đè nhau. Điện thoại có hình riêng khổ dọc.
+
+**Đã sửa lỗi**
+- Nhãn dự án che máy chủ, nhãn cảnh báo dài đè lên nhãn bên cạnh.
+
+**Lỗi phát hiện, chưa sửa**
+- Lưu khóa kết nối (bi-mat.json) trên máy Windows đôi khi báo lỗi nếu đúng lúc có lượt khác đang đọc tệp. Gặp một lần khi thử tấn công trên máy này, chạy lại thì đạt 57/57. Có từ trước; máy chủ Linux không khóa tệp kiểu này.
+
+**Nguy cơ còn lại**
+- Hình là ảnh tính sẵn: thêm loại thiết bị mới vào phòng thì phải tính lại ảnh. Quá 7 dự án (điện thoại quá 5) thì các dự án sau đứng chung một tủ, nhãn vẫn đủ.
+- Bản quay lại: `/root/truoc-gca044c93.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.55, 27/12/2026 13:09
+
+**Cập nhật**
+- Giao diện mới ở cả ba dự án và phần Quản trị: đầu mỗi màn có hàng ô số bấm để lọc, hình vẽ thay cho bảng chữ, đồng bộ theo màn Khai thác khách. Nút Ẩn biểu đồ ở các màn nhiều bảng.
+- Điện thoại: thanh dưới có Chat và nút cộng để lên đơn, thêm khách, thêm việc từ mọi màn; bộ lọc gọn một hàng.
+- Gửi thông báo, giao việc: gửi theo công ty, dự án, phòng, từng người; tin gấp, hẹn giờ, mẫu tin, xem trước, giao một việc cho nhiều người. Người nhận xử lý ngay trên chuông, không phải mở màn khác.
+- Màn mới Theo dõi: ai đã nhận, đã xem, đã xác nhận, đang làm, xong, trễ; xem theo tin, theo người, theo phòng; nhắc lại hàng loạt.
+- Chuông hỏi tin mới khoảng 12 giây một lần, hiện số trên tên thẻ trình duyệt, có thể bật báo ở góc màn hình máy tính.
+- Mục tiêu và việc (OKR): đặt mục tiêu, giao việc cho người mình quản lý trực tiếp.
+- Một nhân viên thuộc nhiều phòng, kiêm nhiệm tới 10 vị trí. Sĩ số, công, lương chỉ tính một lần ở vị trí chính.
+- Sức khỏe hệ thống có khối Kết nối API: POS Cake, tin nhắn, Facebook Ads, Google Sheet, Drive, lần đồng bộ cuối, chỗ nào đang trễ.
+- Mỗi màn có link riêng, tên, mô tả và ảnh xem trước khi gửi qua Zalo, Slack; nút Chép link màn này.
+- Google và các máy tìm kiếm khác bị chặn trên toàn hệ thống.
+- Hướng dẫn: ảnh chụp lại theo giao diện mới, thêm phần theo dõi tin, giao nhiều người, gửi link đúng màn.
+
+**Đã sửa lỗi**
+- Số trang trên điện thoại bị che chữ; tên màn Tin nhắn khách bị cắt; nhiều chỗ cắt chữ ở màn rộng khoảng 1100 điểm.
+- Quản trị tải nhẹ hơn: các màn ít dùng chỉ tải khi mở.
+
+**Lỗi phát hiện, chưa sửa**
+- Người có quyền sửa hồ sơ nhân sự đổi được tài khoản gắn với hồ sơ người khác, nhờ đó xem được phiếu lương. Đã báo, chờ duyệt cách sửa.
+- Lên và nhân bản quảng cáo chưa có trần tổng ngân sách mỗi ngày.
+- Màn Văn phòng ở điện thoại hẹp: hàng nút sát mép.
+
+**Nguy cơ còn lại**
+- Tắt hẳn CRM thì chưa có tin báo ra điện thoại.
+- Mức báo trễ đồng bộ, 30 phút tự nhắc tin gấp là mức tạm, chưa được chốt.
+- Ảnh xem trước link chưa thử trên Zalo thật; Zalo giữ bản cũ một thời gian.
+- Dữ liệu chưa có bản sao ngoài máy chủ cho tới khi nối Google Drive.
+- Bản quay lại: `/root/truoc-g7a19c9c8.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.54, 27/12/2026 12:40
+
+**Cập nhật**
+- Màn mới Chat nội bộ, có ở mọi dự án và trang Quản trị: lập nhóm, nhắn riêng, trả lời theo từng chủ đề, thả icon, chuyển tiếp, sửa và thu hồi tin, tìm lại tin cũ.
+- Mỗi tin cho biết đã gửi, đã nhận, đã xem và ai đã xem. Gõ @ để nhắc đúng người.
+- Giao việc ngay trong nhóm, có người làm và hạn. CRM nhắc trước hạn 30 phút và khi tới hạn.
+- Trưởng nhóm chọn được loại tin CRM tự gửi vào nhóm. Tin chỉ có số lượng, không có tên hay số điện thoại khách.
+- Gửi ảnh tối đa 1 MB, ảnh nặng hơn thì báo và cho thu nhỏ. Không nhận video, gửi link thì được.
+- Mở chat thì menu bên trái tự thu gọn còn biểu tượng. Trên điện thoại dùng toàn màn hình như ứng dụng.
+- Điểm danh ngẫu nhiên một lần trong ca, có 10 phút để bấm. Đang tắt sẵn, bật ở Ca làm việc, mục Cài đặt ca.
+- Bảng công có thêm thẻ Lỗi và điểm danh: đi trễ, về sớm, vắng, quên bấm giờ, trượt điểm danh theo từng ngày; nhân viên gửi giải trình, quản lý xét. Chưa trừ vào lương.
+- Hướng dẫn: hai bài mới về chat nội bộ và điểm danh.
+
+**Đã sửa lỗi**
+- Không có lỗi cũ nào được sửa trong bản này.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Người để dồn hàng chục nghìn tin chưa đọc thì chat của người đó mở chậm thêm khoảng 0,3 giây.
+- Đóng hẳn trình duyệt thì chưa nhận được báo tin ra điện thoại.
+- Hộp điểm danh có tiếng chuông nhưng trình duyệt có thể chặn tiếng nếu người dùng chưa bấm gì trên trang.
+- Bản quay lại: `/root/truoc-g32dc3520.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.53, 27/12/2026 10:49
 
