@@ -30,6 +30,7 @@ if not os.path.isfile(os.path.join(DU_AN, 'du_an.json')):
 os.environ['CRM_DU_AN'] = DU_AN
 with open(os.path.join(DU_AN, 'du_an.json'), encoding='utf-8') as _f:
     _KB = json.load(_f)
+MOC_CU = sorted(int(m) for m in _KB.get('moc_cskh') or (7, 15, 30, 45, 90) if int(m))  # mốc chăm khách cũ của dự án, không tính mốc 0
 # Ba món dùng để thử đơn hàng. Dự án không bán thì thêm vào CSDL tạm, để luồng đơn, việc, báo cáo vẫn được kiểm trên cấu hình của dự án đó
 HANG_THU = [('goi', 'Dầu gội', 320000), ('xa', 'Dầu xả', 320000), ('xit', 'Xịt dưỡng', 299000)]
 # Luật tạm dừng bán khi da đầu viêm chỉ có ở dự án khai lựa chọn này
@@ -506,7 +507,7 @@ def so_lieu(t):
     st, d = ql.post('nhap/luu', dong=d['dong'], chia_deu=[t.id2], source='', moi_ngay=1)
     ok('nhập', st == 200 and d['so'] == 4, d)
     cu = ql.get('khach', q='0351234567')[1]['ds'][0]
-    ok('khách cũ: đổi đầu số, vào lịch chăm sóc', cu['status'] == 'Đang CSKH' and [v['milestone'] for v in t.viec(cu['id'])] == [7, 15, 30, 45, 90], cu)
+    ok('khách cũ: đổi đầu số, vào lịch chăm sóc', cu['status'] == 'Đang CSKH' and [v['milestone'] for v in t.viec(cu['id'])] == MOC_CU, cu)
     ok('đơn cũ không tính doanh thu', ql.get('bao_cao', tu=ng(-20), den=ng(0))[1]['tong']['doanh_thu'] == 1938000)
     ghet = ql.get('khach', q='0912000113')[1]['ds'][0]
     ok('khách từ chối trong tệp: không gọi', ghet['dnc'] and t.viec(ghet['id']) == [])
@@ -772,13 +773,14 @@ def cham_lai(t):
     ok('gọi nhỡ rồi bỏ 30 ngày cũng là data nguội', dau(m) == [('M', 0, None), ('B', 2, 30)], dau(m))
     # khách cũ
     c = t.da_mua(1, source='Zalo')
+    m1, m2 = MOC_CU[:2]
     noi(c)
-    noi(c, 7)
-    troi(c, 8)
+    noi(c, m1)
+    troi(c, m2 - m1)
     c2 = t.don(c)[1]['id']
     t.giao(c2)
-    noi(c, 7)
-    ok('khách cũ: mốc 0 không tính, đợt theo số đơn đã nhận', dau(c, 'nhom,dot,moc') == [('M', 0, None), ('', 0, 0), ('C', 1, 7), ('C', 1, 15), ('C', 2, 7)], dau(c, 'nhom,dot,moc'))
+    noi(c, m1)
+    ok('khách cũ: mốc 0 không tính, đợt theo số đơn đã nhận', dau(c, 'nhom,dot,moc') == [('M', 0, None), ('', 0, 0), ('C', 1, m1), ('C', 1, m2), ('C', 2, m1)], dau(c, 'nhom,dot,moc'))
     ok('đơn mua lại thuộc lần chăm mốc 15', cua_don(c2) == ('C', 0), cua_don(c2))
     # đang theo, có đơn đang giao
     f = t.khach(s2, source='TikTok')
@@ -840,7 +842,7 @@ def cham_lai(t):
     for b in ('theo_moc', 'theo_nguon', 'theo_nv', 'theo_ly_do', 'theo_tuoi', 'theo_dot'):
         lech = [(n, x) for n in ct if b in ct[n] for x in cong if sum(v[x] for v in ct[n][b]) != tg[n][x]]
         ok(f'bảng {b} cộng lại bằng tổng', not lech and b in ct['B'], lech)
-    ok('mốc 0 không có trong bảng', [v['khoa'] for v in ct['C']['theo_moc']] == [7, 15, 30, 45, 90, None])
+    ok('mốc 0 không có trong bảng', [v['khoa'] for v in ct['C']['theo_moc']] == [*MOC_CU, None])
     ok('đúng dòng: lý do, nhân viên, tuổi data, đợt', {v['name']: v['don'] for v in ct['A']['theo_ly_do']} == {'Giá cao': 1, 'Chưa ghi lý do': 0}
        and {v['name']: v['don'] for v in ct['B']['theo_nv']} == {'sale1': 1, 'sale2': 1}
        and [(v['khoa'], v['khach']) for v in ct['B']['theo_tuoi']] == [(30, 3), (60, 1), (90, 0)]
