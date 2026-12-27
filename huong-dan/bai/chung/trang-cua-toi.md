@@ -26,6 +26,8 @@ cong | [[Công tháng này tới hôm nay]] | Số công đã có trên số cô
 Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũng có số bán hàng riêng thì có thêm nút [[Của tôi]] để đổi qua lại. Giám đốc và Kế toán chỉ thấy dự án mình tham gia.
 :::
 
+Công ty bật Trợ lý thì cạnh các nút chọn ngày có thêm nút [[Hỏi cách dùng]]. Gõ câu hỏi là ra bài hướng dẫn, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
 ## Bảng vinh danh tính thế nào
 
 Chọn [[Tuần này]], [[Tháng này]] hoặc [[Tháng trước]]. Mỗi mục lên bảng tối đa {{trung_tam/vinh_danh.py:DAU}} người. Hạng 1 nhận huy hiệu [[Kim cương]], hạng 2 [[Vàng]], hạng 3 [[Bạc]], hạng 4 và 5 [[Đồng]].

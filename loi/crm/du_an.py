@@ -219,8 +219,9 @@ def nap_api():
 
 
 def tep_kich_ban():
-    f = os.path.join(THU_MUC, 'kich_ban.json')
-    return f if os.path.isfile(f) else os.path.join(MAU, 'kich_ban.json')
+    """Của dự án; không có thì khung chung _mau. Trên máy chủ thư mục dự án nằm ngoài gói mã, nên tìm _mau cạnh dự án trước."""
+    cac = [os.path.join(d, 'kich_ban.json') for d in (THU_MUC, os.path.join(os.path.dirname(THU_MUC), '_mau'), MAU)]
+    return next((f for f in cac if os.path.isfile(f)), cac[-1])
 
 
 def _kiem_luc_mo():
