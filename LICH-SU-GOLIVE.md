@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.62 (đang chạy)** | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
+| **3.63 (đang chạy)** | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
+| 3.62 | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
 | 3.61 | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
 | 3.60 | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
 | 3.59 | 27/12/2026 18:57 | Xem việc trước khi nhận; danh sách chức danh; đơn, tìm khách, báo cáo nhanh hơn khi dữ liệu nhiều | g6b52e396 |
@@ -90,6 +91,24 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.63, 27/12/2026 19:59
+
+**Cập nhật**
+- Hướng dẫn: thêm hình có chú thích cho Bảng vinh danh, hộp Thông tin của tôi và khối Hiệu năng, chịu tải.
+- Hướng dẫn: chụp lại khoảng 30 hình đã cũ theo màn hiện nay, như Tài khoản, Sửa tài khoản, Hồ sơ của tôi, Đơn hàng, Khách hàng, Văn phòng, Cài đặt hệ thống.
+- Hướng dẫn: thêm nghĩa của nhãn Trong ca, chưa mở CRM và cách gõ số điện thoại khi đăng nhập. Đã đối chiếu tới bản 3.62.
+
+**Đã sửa lỗi**
+- Khối Hiệu năng, chịu tải ở Sức khỏe hệ thống: chữ trong các ô số bị cắt, nay xuống dòng đủ chữ.
+- Hình thẻ phòng Marketing trong hướng dẫn còn nền văn phòng cũ, đã chụp lại.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Vài hình chấm công vẫn là hình cũ, vì hôm chụp là Chủ nhật, màn không có ca làm. Cần chụp lại vào ngày làm việc.
+- Bản quay lại: `/root/truoc-gc285d547.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.62, 27/12/2026 19:49
 
