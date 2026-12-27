@@ -73,15 +73,18 @@ def mo(i):
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
     chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
+# Mỗi đợt mở tối đa 16 bộ một lúc: mở hết hơn 40 bộ thì máy 8 nhân quá tải, phép kiểm có đo giờ hỏng ngẫu nhiên
 for dot in (range(5), range(5, 10), range(10, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
-    luc = time.time()
-    for i in dot: mo(i)
-    while any(c[3] is None for c in chay) and time.time() - luc < 300:
+    cho = list(dot)
+    while cho or any(c[3] is None for c in chay):
+        while cho and sum(c[3] is None for c in chay) < 16:
+            mo(cho.pop(0)); chay[-1].append(time.time())
         for c in chay:
-            if c[3] is None and c[1].poll() is not None: c[3] = time.time() - luc
+            if c[3] is not None: continue
+            if c[1].poll() is not None: c[3] = time.time() - c[4]
+            elif time.time() - c[4] > 300:  # quá giờ: tính là hỏng
+                subprocess.run(['taskkill', '/T', '/F', '/PID', str(c[1].pid)], capture_output=True); c[3] = -1
         time.sleep(.1)
-    for c in chay:
-        if c[3] is None: subprocess.run(['taskkill', '/T', '/F', '/PID', str(c[1].pid)], capture_output=True); c[3] = -1  # quá giờ: tính là hỏng
 assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'
 hong = 0
 for n, p, log, giay in chay:

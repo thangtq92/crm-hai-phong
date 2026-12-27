@@ -50,7 +50,13 @@ def ghi(tep, d):
         json.dump(d, f, ensure_ascii=False)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tam, tep)
+    for con in range(20, -1, -1):
+        try:
+            return os.replace(tam, tep)
+        except PermissionError:  # Windows không cho thay tệp đúng lúc nơi khác đang đọc; máy chủ Linux không gặp
+            if not con:
+                raise
+            time.sleep(.05)
 
 
 def san_sang():

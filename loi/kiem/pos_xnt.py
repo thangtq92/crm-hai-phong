@@ -177,7 +177,7 @@ def kiem(t):
     so.loi = None
 
     # ---------- Gọi mạng không giữ chỗ người khác ----------
-    so.cham, kq = 1.2, []
+    so.cham, kq = 3, []  # bị giữ chỗ thì chờ ít nhất 2,6 giây; mốc 2 giây bên dưới tách được với máy chỉ đang bận
     ds = [threading.Thread(target=lambda i=i: kq.append(type(ql)(t.port)) or setattr(kq[-1], 'ck', ql.ck) or lay(kq[-1], tu=ngay(-5 - i % 2))) for i in range(20)]
     for x in ds:
         x.start()
@@ -188,7 +188,7 @@ def kiem(t):
     for x in ds:
         x.join()
     so.cham = 0
-    ok('20 người chờ POS Cake thì người khác vẫn đọc, ghi ngay', st == [200, 200] and lau < 1, (st, lau))
+    ok('20 người chờ POS Cake thì người khác vẫn đọc, ghi ngay', st == [200, 200] and lau < 2, (st, lau))
 
     if os.environ.get('POS_XNT_GIU'):  # giữ máy chủ thử để xem giao diện: ghi cổng, cookie rồi chờ tới khi xóa tệp đó
         t.sql("UPDATE pos_ton SET that=that+7 WHERE bt='v-B1-T'")
