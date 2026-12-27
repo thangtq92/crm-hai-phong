@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong
+from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 if du_an.DV:
     from . import dich_vu, dv_noi_bo
@@ -117,7 +117,10 @@ def so_ngay(db, b, q):
     tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
     if not tu <= den or core.cong_ngay(tu, 1100) < den:
         raise Loi('Khoảng ngày chưa đúng')
-    return du_an.luat().so_ngay(db, tu, den) | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
+    kq = du_an.luat().so_ngay(db, tu, den)
+    if not du_an.DV and (g := nguon_so.goc(db)):
+        kq['nay']['nguon'] = g | {'cho': nguon_so.cho_xac_nhan(db, core.hom_nay(), core.hom_nay())}
+    return kq | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
 
 
 def so_ban_do(db, b, q):

@@ -33,7 +33,7 @@
       ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
       el.addEventListener('click', e => chamNhiet(el, e.target.closest('.nhiet td[title]')));
       await MUC[muc].ve($('.bc-than', el), { tu, den, ky: k, owner, q, di, rong, soVoi });
-      hienTab();
+      hienTab(); App.nguonSo($('.thanh-ky', el), tu, den);
     },
   });
 

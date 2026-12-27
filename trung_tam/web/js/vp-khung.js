@@ -43,6 +43,7 @@
         <b class="bd-nh">Lọc</b>${d.du_an.length > 1 ? html`<select name="da" aria-label="Dự án"><option value="-1">Mọi dự án</option>${d.du_an.map((a, i) => html`<option value="${i}" ${S.da === i ? 'selected' : ''}>${a.ten}</option>`)}</select>` : ''}
         <select name="ph" aria-label="Phòng"><option value="">Mọi phòng</option>${VP.PHONG.filter(p => p.khop).map(p => html`<option value="${p.id}" ${S.ph === p.id ? 'selected' : ''}>${p.ten}</option>`)}</select>
         <label class="vp-mau"><input type="checkbox" name="mau" ${S.mau ? 'checked' : ''}> Thêm vị trí mẫu</label></div><footer><button type="button" class="nut chinh" data-xong>Xem</button></footer></dialog>
+      ${d.du_an.some(a => a.nguon) ? html`<p class="nguon-so">${d.du_an.filter(a => a.nguon).map(a => html`<span>${[App.nguonChu(a.nguon, `${a.ten}: nguồn `), App.nguonCho(a.nguon)].filter(Boolean).join('. ')}</span>`)}</p>` : ''}
       ${loi.length ? html`<p class="bao canh bd-nhac">${loi.map(a => `${a.ten}: ${a.loi}`).join('. ')}</p>` : ''}
       <div data-o="canh" ${S.tab === 'canh' ? '' : 'hidden'}><div data-cho-san></div><p class="vp-chu-y" data-chuy></p></div><div data-o="bang" ${S.tab === 'bang' ? '' : 'hidden'}></div><div data-o="nguon" ${S.tab === 'nguon' ? '' : 'hidden'}></div>`);
     const tam = $('.bd-tam', el); on(el, 'click', '[data-mo]', () => tam.showModal()); on(el, 'click', '[data-xong]', () => tam.close()); tam.addEventListener('click', e => { if (e.target === tam) tam.close(); });

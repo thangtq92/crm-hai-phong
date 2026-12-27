@@ -20,6 +20,17 @@ Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. 
 
 Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
 
+## Dòng Nguồn ở đầu màn
+
+Dự án lấy đơn từ POS Cake có một dòng chữ ngay dưới ô chọn ngày. Dòng này giống nhau ở mọi màn:
+
+- **Nguồn: POS, lúc mấy giờ**: lần gần nhất CRM lấy đơn xong. Đơn lên POS sau giờ này chưa có trong số.
+- **Tổng doanh thu**: mọi đơn đã xác nhận trong kỳ.
+- **Từ ads**: phần đến từ quảng cáo. Chỉ tính đơn có ID quảng cáo.
+- **Chờ xác nhận**: đơn đã lên POS nhưng chưa xác nhận. Phần này đếm riêng, chưa cộng vào doanh thu.
+
+Bạn chỉ xem được số của mình thì dòng này chỉ có tên nguồn và giờ lấy.
+
 ## Doanh thu gồm những phần nào
 
 Mở Báo cáo, tìm khối [[Tiền của kỳ]]. Ba phần trên thanh màu cộng lại đúng bằng doanh thu của kỳ.
@@ -38,12 +49,13 @@ Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đề
 1. **Khác ngày.** CRM tính theo ngày lên đơn, sổ của hãng tính theo ngày giao.
 2. **Đơn vừa hoàn.** Đơn lên tuần trước, hôm nay mới hoàn, thì doanh thu tuần trước giảm đi.
 3. **Khác bộ lọc.** Một màn xem cả đội, màn kia chỉ xem một người.
-4. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
+4. **Đơn chờ xác nhận.** Đơn đã nằm trên POS nhưng chưa xác nhận thì chưa có trong doanh thu.
+5. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
 
 :::vi-du
 Thứ Hai lên 10 đơn, tổng 5.000.000đ. Thứ Sáu có 1 đơn 500.000đ bị hoàn. Mở lại số của thứ Hai sẽ thấy 9 đơn, 4.500.000đ. Số không sai, chỉ là đơn đó không còn tính.
 :::
 
 :::luu-y
-Vẫn lệch sau khi kiểm bốn điều trên thì ghi lại ngày, tên màn, hai con số rồi báo quản lý. Có đủ ba thứ đó mới tìm ra nhanh.
+Vẫn lệch sau khi kiểm năm điều trên thì ghi lại ngày, tên màn, hai con số rồi báo quản lý. Có đủ ba thứ đó mới tìm ra nhanh.
 :::

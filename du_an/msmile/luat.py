@@ -2,17 +2,9 @@
 import json
 
 from crm.core import cong_ngay, ngay_vn, one, rows, sua
-from crm.doanh_so import CON_HIEU_LUC, nhap
 from crm.luat import Luat as Chung
 
 from . import gop, hang, mon_so, van_don_pos  # noqa: F401  mon_so tự khai vào san_so
-
-# Ngày có trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM: đơn tạo ở đây và đơn từ POS Cake, trừ hủy, hoàn. Không cộng hai nguồn
-TU_DON = f"""(o.cu=0 OR EXISTS(SELECT 1 FROM nguon_don n WHERE n.order_id=o.id)) AND o.{CON_HIEU_LUC} AND NOT {nhap()} AND substr(o.created,1,10) NOT IN(SELECT ngay FROM ds_dong)"""
-NGUON = f"""(SELECT ngay,sale,page,ma,chot,doi,so_luong,doanh_thu,camp,mess FROM ds_dong UNION ALL
-  SELECT substr(o.created,1,10),COALESCE(u.name,''),o.page,COALESCE((SELECT ma FROM don_dong WHERE order_id=o.id ORDER BY id LIMIT 1),''),
-    o.loai<>'Đổi',o.loai='Đổi',o.so_luong,o.total,COALESCE((SELECT quang_cao FROM don_pos WHERE order_id=o.id),''),1 FROM orders o LEFT JOIN users u ON u.id=o.user_id
-  WHERE {TU_DON})"""
 
 
 class Luat(Chung):
@@ -85,13 +77,19 @@ class Luat(Chung):
         return bao_tin.tin(db, moc, ng)
 
     def so_ngay(self, db, tu, den):
-        """Ngày có dòng trong bảng Doanh số cũ thì số đơn và doanh số lấy từ bảng đó, ngày khác lấy đơn trong CRM (gồm đơn POS Cake). Không cộng hai nguồn."""
-        kq = super().so_ngay(db, tu, den)
-        for r in db.execute(f"""SELECT ngay, SUM(chot) don, SUM(CASE WHEN chot=1 OR doi=1 THEN doanh_thu ELSE 0 END) tien FROM {NGUON}
-                WHERE ngay BETWEEN ? AND ? GROUP BY ngay""", (tu, den)):
+        """Từ nguon_so.MOC lấy đơn POS Cake trong CRM. Trước đó: ngày có dòng trong bảng Doanh số cũ thì lấy bảng đó, ngày khác lấy đơn trong CRM. Không cộng hai nguồn."""
+        from . import nguon_so  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        kq, moc = super().so_ngay(db, tu, den), nguon_so.MOC
+        for r in db.execute(f"""SELECT ngay, SUM(don) don, SUM(tien) tien FROM (
+              SELECT ngay, chot don, CASE WHEN chot=1 OR doi=1 THEN doanh_thu ELSE 0 END tien FROM ds_dong WHERE ngay<:moc AND ngay BETWEEN :tu AND :den
+              UNION ALL SELECT substr(o.created,1,10), o.loai<>'Đổi', o.total FROM orders o WHERE {nguon_so.TU_DON} AND substr(o.created,1,10) BETWEEN :tu AND :den) GROUP BY ngay""",
+                            dict(moc=moc, tu=tu, den=den)):
             kq['ngay'][r['ngay']].update(don_moi=r['don'] or 0, doanh_so=r['tien'] or 0)
-        cuoi = db.execute('SELECT MAX(ngay) FROM ds_dong').fetchone()[0]
-        if cuoi:
+        cuoi = db.execute('SELECT MAX(ngay) FROM ds_dong WHERE ngay<?', (moc,)).fetchone()[0]
+        if nguon_so.CO_POS:
+            kq['tu_nguon'] = 'CRM' if tu >= moc else 'Bảng Doanh số cũ' if den < moc else 'Bảng Doanh số cũ và CRM'
+            kq['ghi_chu']['doanh_so'] = f'Từ {ngay_vn(moc)}: đơn POS Cake đã xác nhận, gồm phí giao, trừ đơn hủy và hoàn. Trước đó: bảng Doanh số cũ'
+        elif cuoi:
             kq['ghi_chu']['doanh_so'] = (f'Đến {ngay_vn(cuoi)}: lấy từ bảng Doanh số cũ, chưa trừ hoàn. Từ {ngay_vn(cong_ngay(cuoi, 1))}: '
                                          'đơn trong CRM, gồm phí giao, trừ đơn hủy và hoàn')
             if tu <= cuoi:

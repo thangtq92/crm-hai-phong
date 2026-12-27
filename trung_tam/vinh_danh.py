@@ -137,7 +137,9 @@ def _tinh(db, ky):
         if p and luot >= IT_LUOT and (p[0] not in nhanh or luot > nhanh[p[0]][1][1]):
             nhanh[p[0]] = (p[1], [phut, luot], {m})
     co_cong, cong = _chuyen_can(ai, tu, den)
-    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'mat': {
+    ten = {d['ma']: d['ten'] for d in du_an.danh_sach()}
+    nguon = [{'ma': m, 'ten': ten[m], 'nguon': {k: d['nguon'][k] for k in ('ten', 'luc')}} for m, d in so.items() if isinstance(d, dict) and d.get('nguon')]
+    return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'mat': {
         'sale': (bool([s for s in sale if s[1][0] > 0]), sorted((s for s in sale if s[1][0] > 0), key=lambda r: -r[1][0])),
         'ads': (bool(ads), sorted((a for a in ads if a[1][0] >= IT_CHI and a[1][2] >= IT_DON and a[1][1] > 0), key=lambda r: r[1][0] / r[1][1])),
         'cong': (co_cong, cong),
@@ -195,4 +197,5 @@ def xem(x):
     if ky not in KY:
         raise Loi('Khoảng thời gian chưa đúng')
     kq = tinh(x.db, ky)
-    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'mat': cua(x.user, kq)}
+    minh = {d['ma'] for d in tai_khoan.du_an_cua(x.user['id'])}
+    return {'ky': ky, 'tu': kq['tu'], 'den': kq['den'], 'luc': kq['luc'], 'nguon': [n for n in kq['nguon'] if n['ma'] in minh or x.la('chu')], 'mat': cua(x.user, kq)}

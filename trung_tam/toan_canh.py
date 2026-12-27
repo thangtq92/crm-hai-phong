@@ -15,7 +15,7 @@ from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
 CHO, NHO, TOI_DA = 6, 60, 40  # giây chờ mỗi dự án; giây nhớ kết quả; số khóa nhớ tối đa
 CU, NHIP = 900, 300  # giây: số cũ tới mức này vẫn đưa ra ngay rồi tính lại ở nền; nhịp tính sẵn số hôm nay để ai mở cũng có liền
 SO = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
-TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau')
+TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau', 'nguon')
 DAT0 = {'muc_tieu': None, 'hoa_hong': None, 'tru_ads': False}
 MAU = 20  # dưới số này không nói gì về tỷ lệ
 _kho, _khoa = {}, threading.Lock()  # (mã, từ, đến): (lúc lấy, số)

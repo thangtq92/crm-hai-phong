@@ -135,7 +135,7 @@
         <div class="loc ta-loc"><div class="tab" role="group" aria-label="Xem theo">${XEM.map(([i, c]) => html`<button type="button" data-xem="${i}">${c}</button>`)}</div><div class="tab" role="group" aria-label="Trạng thái camp" data-nhom-tt>${TT.map(([i, c]) => html`<button type="button" data-tt="${i}">${c}</button>`)}</div>
           <input type="search" name="tim" value="${S.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page"><span data-o></span></div>
         <div data-the></div><div data-ds-camp></div>${nguon()}`);
-      ve1();
+      ve1(); App.nguonSo($('.thanh-ky', el), d.tu, d.den);
       ganKy(el, r => di(r.ky === '7' ? '' : r.ky, r.tu, r.den));
       on(el, 'click', '[data-xem]', b => { S.xem = b.dataset.xem; S.o = null; S.viec = ''; S.tim = $('[name=tim]', el).value = ''; ghi(); });
       on(el, 'click', '[data-tt]', b => { S.tt = b.dataset.tt; ghi(); }); on(el, 'click', '[data-viec]', b => { S.viec = S.viec === b.dataset.viec ? '' : b.dataset.viec; ghi(); $(`[data-viec="${b.dataset.viec}"]`, el)?.focus(); });

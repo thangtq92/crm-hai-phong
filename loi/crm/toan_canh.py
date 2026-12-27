@@ -142,6 +142,8 @@ def _tinh(db, ky, truoc):
 def du_lieu(db, ky, truoc):
     """ky, truoc: (từ ngày, đến ngày)."""
     nay = hom_nay()
-    return {**nho(db, 'toan_canh', (ky, truoc, nay), lambda: _tinh(db, ky, truoc)),
+    from . import nguon_so  # muộn để khỏi vòng
+    g = nguon_so.goc(db)
+    return {**({'nguon': g | {'cho': nguon_so.cho_xac_nhan(db, *ky)}} if g else {}), **nho(db, 'toan_canh', (ky, truoc, nay), lambda: _tinh(db, ky, truoc)),
             **nho(db, 'toan_canh_nay', nay, lambda: dict(khach=_khach(db), ton=_ton(db), pos=_pos(db),
                                                                     mau=int(db.execute('SELECT EXISTS(SELECT 1 FROM customers WHERE mau=1)').fetchone()[0])))}  # lúc này, đổi kỳ xem khỏi tính lại

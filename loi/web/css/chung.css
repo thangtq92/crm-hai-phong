@@ -19,6 +19,7 @@ h2 { font-size: 16px; line-height: 1.35; font-weight: 660; }
 h3 { font-size: 15px; font-weight: 650; }
 small, .nho-chu { font-size: var(--chu-nho); }
 .mo { color: var(--chu-mo); }
+.nguon-so { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: .86rem; color: var(--chu-mo); } .nguon-so[hidden] { display: none; }
 .so { font-variant-numeric: tabular-nums; }
 .phai-chu { text-align: right; }
 .xuong { white-space: pre-line; }

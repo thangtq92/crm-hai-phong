@@ -75,7 +75,7 @@ Object.assign(_i, {
     const [chia, dv] = a >= 1e9 ? [1e9, ' tỷ'] : a >= 1e6 ? [1e6, ' tr'] : a >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
     return n ? (n / chia).toLocaleString('vi-VN', { maximumFractionDigits: a >= 1e9 ? 2 : 1 }) + dv : '0';
   };
-  const chuaCo = MS.muon(() => html`<section class="khoi">${trong('Chưa có số quảng cáo', 'Tải Google Sheet về thành Excel rồi nạp vào, màn này sẽ tự có số.', MS.nutNap())}</section>`);
+  const chuaCo = MS.muon(() => html`<section class="khoi">${trong('Chưa có số quảng cáo', 'Số lấy từ POS Cake và Facebook. Nối hai nơi này thì màn tự có số.', App.co('ms_ads') ? html`<a class="nut chinh" href="#ads-pos">Mở Ads từ POS, Facebook</a>` : '')}</section>`);
   App.ads = { co, roas, tien, chuaCo };
 })();
 /* Sáu màn đã gỡ: đường dẫn cũ tự sang màn thay. Người không có quyền xem màn thay thì khung tự về màn đầu của họ */

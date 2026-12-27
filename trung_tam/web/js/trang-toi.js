@@ -39,6 +39,7 @@
     : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...[...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn`, hinh: ttLogo(d) })),
       ...(D.cty.dv || []).map(d => ({ ten: d.ten, phu: d.so ? `${d.so.xong}/${d.so.tong} hạng mục xong${d.so.tre ? `, ${d.so.tre} trễ hạn` : ''}` : 'Chưa có số', hinh: ttLogo(d) }))] }) : '';
 
+  const chuNguon = (ds, nay) => { const co = ds.filter(d => d.nguon); return co.length ? html`<p class="nguon-so">${co.map(d => html`<span>${App.nguonChu(d.nguon, `${d.ten}: nguồn `)}${nay && d.nguon.cho?.so ? `. ${App.nguonCho(d.nguon)}` : ''}</span>`)}</p>` : ''; };
   App.page('trang-toi', {
     ten: 'Trang của tôi', icon: 'nguoi',
     async render(el, q) {
@@ -50,7 +51,7 @@
           ${D.cty && D.so && (coMinh || q.xem === 'toi') ? html`<div class="tab" role="group" aria-label="Xem số của ai">${[['', 'Công ty'], ['toi', 'Của tôi']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String((q.xem || '') === v)}">${t}</button>`)}</div>` : ''}
           <div class="tab" role="group" aria-label="Kỳ xem">${KY.map(([v, t]) => html`<button type="button" data-ky="${v}" aria-pressed="${String(v === k)}">${t}</button>`)}</div></div>
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
-        ${s ? oSo(D, s, k) : ''}
+        ${s ? oSo(D, s, k) : ''}${chuNguon(xemCty ? D.cty.du_an : D.du_an, k === 'nay')}
         <div class="tto-giua">${Tam.luoi([theBay(D, xemCty ? D.cty.bay : D.bay, xemCty), Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)])}</div>
         <div data-vinh-danh></div>`);
       on(el, 'click', '[data-ky]', b => App.diToi('trang-toi', { ...q, ky: b.dataset.ky }));

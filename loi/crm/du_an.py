@@ -148,7 +148,8 @@ def kiem(d, ten_thu_muc=None):
         loi.append('Tên tệp phần riêng không đúng')
     if any(not isinstance(v, list) or any(t not in d.get('js', []) for t in v) for v in d.get('js_sau', {}).values()):
         loi.append('Gói tải sau chỉ gồm tệp đã khai trong js')
-    if any(k not in KET_NOI or not isinstance(v, dict) or not re.fullmatch(r'\d{0,20}', str(v.get('shop', ''))) or any(not isinstance(v.get(c, False), bool) for c in ('giu_don_cu', 'day')) for k, v in d.get('ket_noi', {}).items()):
+    if any(k not in KET_NOI or not isinstance(v, dict) or not re.fullmatch(r'\d{0,20}', str(v.get('shop', ''))) or any(not isinstance(v.get(c, False), bool) for c in ('giu_don_cu', 'day', 'cho_rieng', 'ads_can_id'))
+           or not re.fullmatch(r'(\d{4}-\d\d-\d\d)?', str(v.get('tinh_tu', ''))) for k, v in d.get('ket_noi', {}).items()):
         loi.append('Mục kết nối nơi bán chưa đúng')
     return loi
 

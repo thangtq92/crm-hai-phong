@@ -31,6 +31,7 @@ HANG = (('vip', 'VIP', ((4, 0), (2, 5_000_000))), ('than_thiet', 'Thân thiết'
 TEN_HANG = {ma: ten for ma, ten, _ in HANG}
 _MA_HANG = {ten: ma for ma, ten in TEN_HANG.items()}
 HANG_THU = tuple(TEN_HANG)  # cao tới thấp; dự án có hạng riêng theo số đơn thì lấy hạng cao hơn giữa hạng đó và hạng tính cả tiền mua
+CAN_ID = bool((du_an.D['ket_noi'].get('pancake') or {}).get('ads_can_id'))  # đơn chỉ là từ quảng cáo khi có ID quảng cáo; không có thì là Zalo hoặc tự nhiên
 XEP = ('moi', 'di', 'tien', 'cod', 'so_don')
 
 
@@ -42,6 +43,8 @@ def hang_khach(so_don, tien):
 def phan_kenh(quang_cao='', page='', utm='', tk='', nguon_khach='', pos=False):
     """Nguồn của một đơn. Có mã quảng cáo thì là đơn quảng cáo; đến từ Page mà không có mã thì là tự nhiên. tk: tên nguồn nơi bán ghi trên đơn, nguon_khach: ô Nguồn trong hồ sơ khách.
     Với đơn POS Cake ô Nguồn thường là tên gian hàng, đọc không ra kênh thì nói là chưa rõ."""
+    if not quang_cao and CAN_ID:
+        return 'zalo' if 'Zalo' in (don_pos.kenh(utm) if utm else '', don_pos.kenh(tk), don_pos.kenh(nguon_khach)) else 'tu_nhien'
     k = don_pos.kenh(utm) if utm else ''
     if quang_cao:
         return 'ads_khac' if k in ('Google', 'TikTok') else 'ads_fb'
@@ -124,6 +127,8 @@ def phan_loai(db, dk, a, theo_lo=False):
         k, x = khach[cid], xl.get(oid)
         khoa = (bool(qc), bool(page_id), utm, tk, k[0], bool(nguon))
         kenh = x and x['kenh'] or nho_kenh.get(khoa)
+        if kenh in ('ads_fb', 'ads_khac') and CAN_ID and not qc:  # sửa tay cũng không thay được ID
+            kenh = None
         if not kenh:
             kenh = nho_kenh[khoa] = phan_kenh(qc, page_id, utm or '', tk or '', k[0], bool(nguon))
         if not the or the == '[]':
