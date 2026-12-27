@@ -1,6 +1,6 @@
 'use strict';
 /* Cảnh 3D cổng đăng nhập: cảng Hải Phong bằng WebGL2, tự viết, không thư viện ngoài. Chỉ tải khi mở trang đăng nhập.
-   Mặt trời là quả địa cầu xoay (Global), chín tia nắng và sóng lấy từ logo, dải sáng bay qua máy quay là dòng chảy đơn hàng.
+   Mặt trời là quả địa cầu xoay (Global), chín tia nắng và sóng lấy từ logo, dải sáng lướt trên mặt nước là dòng chảy đơn hàng. Giữ cảnh thoáng: một mặt trời, một dòng sáng, một con tàu.
    Trời đổi theo giờ thật; chuột lia thì máy quay lia, chạm thì mặt nước lan sóng. Trả về false nếu máy không vẽ được, khi đó dang-nhap.js dùng canh-cang.js */
 window.canhCang3D = (cv, khung) => {
   const gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
@@ -40,18 +40,17 @@ window.canhCang3D = (cv, khung) => {
 
   /* Phố, cầu, cần cẩu */
   const P = kho(), NHA = [[.035, .10, .20], [.045, .13, .25], [.03, .085, .17], [.06, .15, .27]], THEP = [.10, .17, .28], CAM = [.92, .45, .12];
-  for (const [z, n, cao, rong] of [[-98, 40, 30, 7.5], [-80, 34, 22, 6.5]]) for (let i = 0; i < n; i++) {
+  for (const [z, n, cao, rong] of [[-96, 30, 17, 8]]) for (let i = 0; i < n; i++) {
     const x = (i / (n - 1) - .5) * 230 + (r() - .5) * 4, xa = Math.min(1, Math.abs(x) / 62), h = cao * (.12 + xa * .88) * (.35 + r() * .75), w = rong * (.6 + r() * .6), s = r() * 90 | 0, zz = z + (r() - .5) * 9, mau = NHA[r() * 4 | 0];
     if (Math.abs(x) < 24 && z > -90) continue;
-    P.hop(x, 0, zz, w, h, w * .8, mau, 1, s); if (r() > .45) P.hop(x, h, zz, w * .62, h * .22, w * .5, mau, 1, s + 7);
-    if (r() > .55) { P.thanh([x, h, zz], [x, h * 1.42, zz], .22, THEP); P.hop(x, h * 1.42, zz, .5, .5, .5, [1, .32, .2], 2); }
+    P.hop(x, 0, zz, w, h, w * .8, mau, 1, s); if (r() > .7) P.hop(x, h, zz, w * .62, h * .22, w * .5, mau, 1, s + 7);
   }
   P.hop(0, -.2, -84, 260, 1.1, 34, [.05, .10, .17]);
   /* Cầu dây văng: hai trụ, mặt cầu, dây */
   P.hop(0, 4.2, -62, 150, .7, 3.4, [.09, .16, .27]); for (let x = -70; x <= 70; x += 14) if (Math.abs(x) !== 0) P.hop(x, 0, -62, .9, 4.2, 2, THEP);
   for (const s of [-1, 1]) {
     const x = s * 19; for (const q of [-1, 1]) P.thanh([x, 0, -62 + q * 2.6], [x, 21, -62 + q * .3], .95, [.16, .25, .38]); P.hop(x, 21, -62, .7, .7, .7, [1, .75, .35], 2);
-    for (let i = 1; i <= 11; i++) for (const h of [-1, 1]) for (const q of [-1.6, 1.6]) P.thanh([x, 20.4 - i * .62, -62], [x + h * i * 1.62, 4.8, -62 + q], .085, [.85, .62, .30], 4);
+    for (let i = 1; i <= 7; i++) for (const h of [-1, 1]) P.thanh([x, 20.6 - i * .5, -62], [x + h * i * 2.5, 4.8, -62], .1, [.85, .62, .30], 4);
   }
   /* Cần cẩu giàn và bãi container */
   const MAU = [[.93, .47, .13], [.13, .45, .75], [.78, .84, .90], [.78, .24, .17], [.10, .52, .48], [.95, .72, .25]];
@@ -62,9 +61,9 @@ window.canhCang3D = (cv, khung) => {
     P.hop(x + 9.3 * k * h, 6.4 * k, z, 3.6 * k, 1.7 * k, 1.6 * k, MAU[0]); P.hop(x - 7 * k * h, 13.4 * k, z, 4 * k, 2 * k, 2.4 * k, [.20, .32, .50]);
     for (const [a, b] of [[-1.4, 20.5], [19, 13.2], [-9, 13.2]]) P.hop(x + a * k * h, b * k, z, .5 * k, .5 * k, .5 * k, [1, .28, .18], 2);
   };
-  for (const [x, z, k] of [[-46, -34, 1.02], [-34, -40, .94], [-23, -47, .84]]) canCau(x, z, k, 1); for (const [x, z, k] of [[47, -38, 1], [35, -46, .88]]) canCau(x, z, k, -1);
+  for (const [x, z, k] of [[-43, -46, .8]]) canCau(x, z, k, 1); for (const [x, z, k] of [[43, -46, .8]]) canCau(x, z, k, -1);
   P.hop(-46, -.2, -44, 46, 1.4, 17, [.07, .13, .21]); P.hop(48, -.2, -46, 40, 1.4, 17, [.07, .13, .21]);
-  for (let i = 0; i < 90; i++) { const s = i % 2 ? 1 : -1, x = s * (28 + (i >> 1) % 12 * 3.1), z = -46 - ((i / 24) | 0) * 2.1, n = 1 + r() * 3 | 0; for (let j = 0; j < n; j++) P.hop(x, 1.2 + j * 1.15, z, 2.9, 1.1, 1.4, MAU[r() * 6 | 0]); }
+
 
   /* Tàu container, dọc theo trục x, mũi ở +x */
   const S = kho(), DO = [.55, .13, .10], XANH = [.03, .09, .18];
@@ -72,14 +71,12 @@ window.canhCang3D = (cv, khung) => {
   S.tam([[7.9, 2.2, 1.8], [11.4, 2.8, 0], [11.4, 2.8, 0], [7.9, 2.2, -1.8]], [0, 1, 0], [.10, .18, .30], 0, [[0, 0], [1, 0], [1, 1], [0, 1]], 0);
   S.hop(-7.4, 2.2, 0, 1.9, 4.3, 3.2, [.80, .86, .93]); S.hop(-7.4, 6.5, 0, 2.2, .7, 4, [.88, .92, .97]); S.hop(-8.3, 6.8, 0, .7, 1.6, .9, CAM); S.hop(-6.4, 5.4, 0, .1, .6, 2.8, [1, .85, .5], 2); for (let i = 0; i < 3; i++) S.hop(-7.4, 2.9 + i * .85, 1.62, 1.5, .3, .06, [1, .82, .48], 2); S.thanh([-7.2, 7.2, 0], [-7.2, 9, 0], .12, THEP); S.hop(-7.2, 9, 0, .22, .22, .22, [1, .3, .2], 2);
   for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) { const n = 2 + (i * 5 + k * 3) % 3; for (let j = 0; j < n; j++) S.hop(-4.9 + i * 2.25, 2.2 + j * .86, (k - 1) * 1.14, 2.15, .82, 1.08, MAU[(i * 3 + j * 2 + k * 5) % 6]); }
-  /* Gói hàng bay theo dòng chảy: khối trong suốt viền sáng */
-  const G = kho(); G.hop(0, -.5, 0, 1, 1, 1, [1, .78, .36], 3); const G2 = kho(); G2.hop(0, -.5, 0, 1, 1, 1, [.36, .78, 1], 3);
 
   /* ===== Bộ đổ bóng ===== */
   const CHUNG = `#version 300 es\nprecision highp float;uniform float t;uniform vec3 mTren,mGiua,mChan,mSang;uniform float den;float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
   const SONG = `vec3 song(vec2 p,float d){float h=0.;vec2 g=vec2(0.);float k=exp(-d*.012);
     #define S(ax,az,bien,toc,pha) {float f=dot(p,vec2(ax,az))+t*toc+pha;h+=bien*k*sin(f);g+=bien*k*cos(f)*vec2(ax,az);}
-    S(.21,.34,.30,1.05,0.) S(-.33,.27,.20,1.35,1.7) S(.62,.71,.085,1.9,.4) S(-.95,.58,.055,2.3,2.2)
+    S(.13,.30,.20,.8,0.) S(-.20,.25,.13,1.,1.7) S(.40,.62,.045,1.5,.4) S(-.7,.52,.03,1.8,2.2)
     return vec3(h,g);}`;
   const dung = (v, f) => {
     const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error('Cảnh 3D: ' + gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
@@ -93,20 +90,17 @@ window.canhCang3D = (cv, khung) => {
     void main(){
       float y=q.y-chan;vec3 c=mix(mChan,mGiua,smoothstep(0.,.34,y));c=mix(c,mTren,smoothstep(.22,1.25,y));
       vec2 p=(q-mt)*vec2(ti,1.);float l=length(p),a=atan(p.y,p.x)/3.14159265;
-      vec2 s=floor(q*vec2(ti,1.)*150.);float h=hs(s);c+=step(.9965,h)*sao*smoothstep(.1,.7,y)*(.45+.55*sin(t*(1.+h*3.)+h*90.))*vec3(.9,.95,1.);
+      vec2 s=floor(q*vec2(ti,1.)*150.);float h=hs(s);c+=step(.9988,h)*sao*smoothstep(.1,.7,y)*(.55+.45*sin(t*(1.+h*3.)+h*90.))*vec3(.9,.95,1.);
       float m=may(vec2(q.x*ti*1.5+t*.018,y*7.+t*.006));c=mix(c,mix(mChan,mSang,.45),smoothstep(.46,.78,m)*smoothstep(.62,.05,y)*.5);
       c+=mSang*(exp(-l*2.1)*.55+exp(-l*6.)*.6);
-      /* tia mờ xoay chậm, rồi chín tia của logo với hạt sáng bắn ra */
-      c+=mSang*.13*exp(-l*1.1)*pow(.5+.5*sin(a*61.+t*.35)*sin(a*37.-t*.22),2.);
+      /* chín tia của logo, mỗi tia một hạt sáng */
       float lech=q.x<mt.x||nong>.5?diu:1.;float i=(a-.045)/.11375,k=floor(i+.5);
-      if(k>=0.&&k<=8.&&l>ban*1.12){float da=abs(i-k)*.11375*3.14159*l,w=.006+l*.017,tia=smoothstep(w,w*.35,da)*exp(-l*.75);c+=mix(mSang,vec3(1.),.25)*tia*.55*lech;
-        for(int j=0;j<2;j++){float f=fract(l*.8-t*(.2+.05*hs(vec2(k,j)))+hs(vec2(k,float(j)+4.)));float v=pow(f,9.)*smoothstep(1.,.985,f);c+=(j==0?vec3(1.,.95,.82):mSang)*v*smoothstep(w*.55,0.,da)*1.6*smoothstep(2.2,.5,l)*lech;}}
+      if(k>=0.&&k<=8.&&l>ban*1.12){float da=abs(i-k)*.11375*3.14159*l,w=.006+l*.017,tia=smoothstep(w,w*.35,da)*exp(-l*.75);c+=mix(mSang,vec3(1.),.25)*tia*.38*lech;
+        for(int j=0;j<1;j++){float f=fract(l*.6-t*(.13+.03*hs(vec2(k,j)))+hs(vec2(k,float(j)+4.)));float v=pow(f,9.)*smoothstep(1.,.985,f);c+=(j==0?vec3(1.,.95,.82):mSang)*v*smoothstep(w*.55,0.,da)*1.6*smoothstep(2.2,.5,l)*lech;}}
       /* quả địa cầu mặt trời: kinh tuyến, vĩ tuyến xoay */
       float d=l/ban;
-      for(int j=0;j<3;j++){float g=float(j)*1.05-.75,cg=cos(g),sg=sin(g);vec2 e=mat2(cg,sg,-sg,cg)*p;e.y*=3.4+float(j)*.5;float R=ban*(1.55+float(j)*.36),v=abs(length(e)-R);
-        if(!(d<1.&&e.y>0.)){vec3 mv=j==1?vec3(.40,.80,1.):mSang;float ph=atan(e.y,e.x)/6.28318;c+=mv*smoothstep(.0042,.0008,v*.6)*.42;float f=fract(ph-t*(.07+float(j)*.025)*(j==1?-1.:1.)+float(j)*.3);c+=mix(mv,vec3(1.),.5)*pow(f,26.)*smoothstep(.02,.002,v*.7)*1.9;}}
       if(d<1.){vec3 n=vec3(p/ban,sqrt(max(0.,1.-d*d)));float kd=atan(n.x,n.z)+t*.16,vd=asin(clamp(n.y,-1.,1.));vec2 g=vec2(kd*12./6.28318,vd*8./3.14159);vec2 e=abs(fract(g-.5)-.5)/fwidth(g);float luoi=1.-min(min(e.x,e.y)*.7,1.);
-        float dat=smoothstep(.5,.56,may(vec2(kd*1.6+4.,vd*2.4)));vec3 m2=mix(vec3(1.,.985,.93),mSang,d*d*.75);m2=mix(m2,mSang*vec3(1.,.72,.42),dat*.5);m2-=luoi*.30*vec3(.25,.5,.8);c=mix(c,m2,smoothstep(1.,.985,d));}
+        float dat=smoothstep(.5,.56,may(vec2(kd*1.6+4.,vd*2.4)));vec3 m2=mix(vec3(1.,.985,.93),mSang,d*d*.75);m2=mix(m2,mSang*vec3(1.,.72,.42),dat*.5);m2-=luoi*.20*vec3(.25,.5,.8);c=mix(c,m2,smoothstep(1.,.985,d));}
       o=vec4(c,1.);}`);
   const mVat = dung(CHUNG + `
     layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec4 aL;
@@ -116,13 +110,11 @@ window.canhCang3D = (cv, khung) => {
     void main(){vec3 N=normalize(n),v=mat-w;float d=length(v);v/=d;float loai=floor(k.x+.5);vec3 m;float al=1.;
       float nguoc=max(dot(N,normalize(vec3(-w.x*.012,.22,-1.))),0.),vien=pow(1.-abs(dot(N,v)),3.);
       m=c*(mix(mGiua,mChan,.18)*1.3+.55)+c*mSang*nguoc*1.6+mix(mSang,mGiua,.4)*vien*.22+c*max(N.y,0.)*.4;
-      if(loai==1.){vec2 g=k.yz/vec2(1.05,1.45),i=floor(g),f=fract(g);float h=hs(i+k.w*3.7),nhay=step(.965,hs(i+k.w+floor(t*.7)));
-        float cua=step(.22,f.x)*step(f.x,.78)*step(.28,f.y)*step(f.y,.82)*step(.5-.12*nhay,h);vec3 mau=h>.88?vec3(.40,.82,1.):h>.60?vec3(1.,.80,.46):vec3(1.,.62,.30);m+=mau*cua*den*(.7+1.0*fract(h*17.));
-        float cot=step(.93,hs(vec2(i.x,k.w)))*step(.38,f.x)*step(f.x,.62),chay=pow(fract(k.z*.035-t*.22+k.w*.37),14.);m+=vec3(.45,.86,1.)*cot*(chay*3.2+.10)*(.4+den);}
+      if(loai==1.){vec2 g=k.yz/vec2(1.05,1.45),i=floor(g),f=fract(g);float h=hs(i+k.w*3.7);
+        float cua=step(.22,f.x)*step(f.x,.78)*step(.28,f.y)*step(f.y,.82)*step(.72,h);vec3 mau=h>.88?vec3(.40,.82,1.):h>.60?vec3(1.,.80,.46):vec3(1.,.62,.30);m+=mau*cua*den*(.35+.45*fract(h*17.));}
       else if(loai==2.)m=c*(1.3+.9*step(.35,fract(t*.55+w.x*.13)));
-      else if(loai==3.){vec2 e=min(k.yz,1.-k.yz);float b=min(e.x,e.y),s=smoothstep(.085,.02,b),ch=smoothstep(.03,.0,abs(k.y-k.z))*.35;m=c*(.30+s*1.15+ch+vien*.3);al=.16+s*.84+vien*.15;}
       else if(loai==4.)m=c*.55+mSang*(.18+1.5*pow(fract(k.z*1.-t*.5+w.x*.09),12.));
-      if(loai!=3.)m=mix(m,mix(mGiua,mChan,.16)*.85,(1.-exp(-d*.0048))*.72);
+      m=mix(m,mix(mGiua,mChan,.16)*.85,(1.-exp(-d*.0048))*.72);
       if(lat<0.){m*=.62;al=smoothstep(26.,1.,w.y)*.85;}
       o=vec4(m,al*mo2);}`);
   const mBien = dung(CHUNG + SONG + `
@@ -132,26 +124,20 @@ window.canhCang3D = (cv, khung) => {
       vec3 s=song(p,d)+lan;w=vec3(p.x,s.x,p.y);gl_Position=vp*vec4(w,1.);}`, CHUNG + SONG + `
     in vec3 w,lan;in float xa;out vec4 o;uniform vec3 mat,mDay;uniform float diu;
     void main(){vec3 v=mat-w;float d=length(v);v/=d;vec3 s=song(w.xz,d)+lan;s.yz+=vec2(sin(w.x*2.3+w.z*1.1+t*2.1),cos(w.z*2.9-w.x*.8+t*1.7))*.045*exp(-d*.03);vec3 n=normalize(vec3(-s.y,1.,-s.z));float fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);r.y=abs(r.y);
-      vec3 tr=mix(mChan,mGiua,smoothstep(0.,.32,r.y));tr=mix(tr,mTren,smoothstep(.2,.9,r.y));vec3 c=mix(mDay*1.25+mGiua*.22*max(s.x+.35,0.),tr,.10+fr*.62);
+      vec3 tr=mix(mChan,mGiua,smoothstep(0.,.32,r.y));tr=mix(tr,mTren,smoothstep(.2,.9,r.y));vec3 c=mix(mDay*1.25+mGiua*.22*max(s.x+.35,0.),tr,.10+fr*.5);
       vec3 mt=normalize(vec3(0.,.075,-1.));float g=max(dot(r,mt),0.);c+=mSang*(pow(g,420.)*2.4+pow(g,60.)*.26+pow(g,10.)*.05);
       float gan=exp(-d*.022);
-      /* lưới điểm số nằm trên mặt sóng */
-      vec2 q=w.xz/1.25,e=fract(q)-.5;float px=fwidth(q.y)+fwidth(q.x)*.5,R=.055,cham=smoothstep(R+px,R-px*.3,length(e))*min(1.,.16/px);float nhay=.35+.65*smoothstep(-.2,.55,s.x);vec3 md=mix(vec3(.36,.80,1.),mSang,smoothstep(16.,2.,abs(w.x)));c+=md*cham*nhay*1.15*exp(-d*.013)+md*min(length(lan),1.)*.55;
-      /* đỉnh sóng trắng ngà như sóng trong logo */
-      float b=abs(fract((w.z+s.x*4.2+sin(w.x*.10+t*.25)*2.6)/9.+t*.045)-.5)*9.;c+=vec3(1.,.97,.89)*smoothstep(.10+px*.6,.0,b-.02)*.34*gan;
-      /* luồng hàng: các làn sáng tỏa từ cầu ra khơi và ngược về */
-      float z=62.+w.z,la=w.x/max(z,1.)*7.+.5,i=floor(la),lx=abs(fract(la)-.5)*max(z,1.)/7.+.0001;if(z>3.&&abs(i)<8.){float hv=hs(vec2(i,3.)),ch=mod(i,2.)<.5?1.:-1.,u=log(z)*1.15;vec3 ml=ch>0.?mSang:vec3(.30,.80,1.);float net=.045+px*.35;
-        c+=ml*smoothstep(net*2.,0.,lx)*.20;for(int j=0;j<2;j++){float f=fract(ch*(u*.55)-t*(.20+.10*hv)*1.+hv*7.+float(j)*.5);f=ch>0.?f:f;float he=pow(f,11.)*smoothstep(1.,.985,f);c+=mix(ml,vec3(1.),.35)*he*(smoothstep(net*2.6,0.,lx)*2.2+exp(-lx*3.2)*.40);}}
+      c+=mSang*min(length(lan),1.)*.4;
       c=mix(c,mix(mChan,mSang,.25),smoothstep(70.,235.,d)*.62);float al=mix(.66,.98,smoothstep(75.,12.,d));o=vec4(c,al);}`);
   /* Dải sáng bay từ thành phố qua đầu máy quay; đường cong bậc hai trong không gian */
-  const CONG = `vec3 cong(float s,vec4 a,float b){vec3 p0=vec3((a.x-.5)*70.,1.5+a.y*7.,-76.);float ben=a.z>.42?1.:-1.;vec3 p2=vec3(ben*(13.+fract(a.z*7.3)*36.),2.5+b*b*30.,33.);vec3 p1=vec3(mix(p0.x,p2.x,.3),9.+a.w*30.,-26.);return mix(mix(p0,p1,s),mix(p1,p2,s),s);}`;
+  const CONG = `vec3 cong(float s,vec4 a,float b){float k=a.x-.5;vec3 p0=vec3(k*1.5,3.,-150.),p1=vec3(34.+k*4.,1.6+a.y*.8,-62.),p2=vec3(14.+k*7.,.9+a.y*1.,2.),p3=vec3(-24.+k*13.,1.2+a.y*1.4,31.);float u=1.-s;return u*u*u*p0+3.*u*u*s*p1+3.*u*s*s*p2+s*s*s*p3;}`;
   const mDai = dung(CHUNG + CONG + `
     layout(location=0)in vec4 aS;layout(location=1)in vec4 aR;uniform mat4 vp;uniform float ti;out vec2 q;out float g,be;
-    void main(){float s=aS.x;vec3 p=cong(s,aR,aS.z),p2=cong(s+.01,aR,aS.z);float x=sin(s*9.+t*.8+aS.w*40.)*.9*s;p.y+=x;p2.y+=x;vec4 a=vp*vec4(p,1.),b=vp*vec4(p2,1.);
+    void main(){float s=aS.x;vec3 p=cong(s,aR,aS.z),p2=cong(s+.01,aR,aS.z);float x=sin(s*7.+t*.7+aR.x*2.)*.35*s;p.y+=x;p2.y+=x;vec4 a=vp*vec4(p,1.),b=vp*vec4(p2,1.);
       vec2 h=normalize((b.xy/max(b.w,.1)-a.xy/max(a.w,.1))*vec2(ti,1.)+1e-5);float r=min(.10*(1.+aS.w)/max(a.w,2.)*2.,.012);a.xy+=vec2(-h.y/ti,h.x)*aS.y*r*a.w;q=vec2(s,aS.y);g=aS.w;be=p.x;gl_Position=a;}`, CHUNG + `
     in vec2 q;in float g,be;out vec4 o;uniform float diu;
-    void main(){float f=fract(q.x*1.25-t*(.13+g*.13)+g*9.),v=pow(f,7.)*smoothstep(1.,.97,f),b=pow(1.-abs(q.y),1.6),ria=smoothstep(0.,.10,q.x)*smoothstep(1.,.82,q.x);vec3 m=g>.52?vec3(.34,.80,1.):g>.2?mSang:vec3(1.,.96,.86);
-      o=vec4(mix(m,vec3(1.),v*.45)*b*ria*(.12+v*2.1)*(be<0.?mix(1.,diu,.6):1.),1.);}`);
+    void main(){float f=fract(q.x*1.1-t*(.10+g*.06)+g*9.),v=pow(f,7.)*smoothstep(1.,.97,f),b=pow(1.-abs(q.y),1.6),ria=smoothstep(0.,.10,q.x)*smoothstep(1.,.82,q.x);vec3 m=g>.7?vec3(.45,.84,1.):mSang;
+      o=vec4(mix(m,vec3(1.),v*.45)*b*ria*(.16+v*1.3),1.);}`);
   /* Bụi sáng trôi về phía máy quay (loại 0), xe chạy trên cầu (loại 1) */
   const mHat = dung(CHUNG + `
     layout(location=0)in vec4 aS;layout(location=1)in float aL;uniform mat4 vp;uniform float cao;out vec4 c;
@@ -161,10 +147,10 @@ window.canhCang3D = (cv, khung) => {
 
   /* ===== Bộ nhớ hình ===== */
   const dem = (du, cot, buoc, chiMuc) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(du), gl.STATIC_DRAW); let o = 0; cot.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, buoc * 4, o * 4); o += n; }); if (chiMuc) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(chiMuc), gl.STATIC_DRAW); } return { v, n: chiMuc ? chiMuc.length : du.length / buoc }; };
-  const vat = k => dem(k.d, [3, 3, 3, 4], 13), bPho = vat(P), bTau = vat(S), bGoi = vat(G), bGoi2 = vat(G2), rong = gl.createVertexArray();
+  const vat = k => dem(k.d, [3, 3, 3, 4], 13), bPho = vat(P), bTau = vat(S), rong = gl.createVertexArray();
   const NX = 110, NZ = 130, luoi = [], chi = []; for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) luoi.push(i / NX * 2 - 1, j / NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; chi.push(a, a + 1, b, a + 1, b + 1, b); } const bBien = dem(luoi, [2], 2, chi);
-  const dai = [], DOAN = 70, SO_DAI = 34, R4 = []; for (let i = 0; i < SO_DAI; i++) { const a = [r(), r(), r(), r()], b = r(), g = r(); R4.push([a, b]); for (let j = 0; j < DOAN; j++) for (const [s, y] of [[j, -1], [j + 1, -1], [j, 1], [j, 1], [j + 1, -1], [j + 1, 1]]) dai.push(s / DOAN, y, b, g, ...a); } const bDai = dem(dai, [4, 4], 8);
-  const hat = []; for (let i = 0; i < 420; i++) hat.push(r(), r(), r(), r(), 0); for (let i = 0; i < 46; i++) hat.push(r(), r(), r(), r(), 1 + i % 2); const bHat = dem(hat, [4, 1], 5);
+  const dai = [], DOAN = 70, SO_DAI = 12; for (let i = 0; i < SO_DAI; i++) { const a = [r(), r(), r(), r()], b = r(), g = r(); a[0] = i / (SO_DAI - 1); for (let j = 0; j < DOAN; j++) for (const [s, y] of [[j, -1], [j + 1, -1], [j, 1], [j, 1], [j + 1, -1], [j + 1, 1]]) dai.push(s / DOAN, y, b, g, ...a); } const bDai = dem(dai, [4, 4], 8);
+  const hat = []; for (let i = 0; i < 46; i++) hat.push(r(), r(), r(), r(), 0); for (let i = 0; i < 18; i++) hat.push(r(), r(), r(), r(), 1 + i % 2); const bHat = dem(hat, [4, 1], 5);
 
   /* ===== Máy quay ===== */
   const nhan = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3]; return o; };
@@ -172,7 +158,7 @@ window.canhCang3D = (cv, khung) => {
   const dat = (x, y, z, k, xoay = 0, nghieng = 0) => { const c = Math.cos(xoay), s = Math.sin(xoay), a = Math.cos(nghieng), b = Math.sin(nghieng); return new Float32Array([c * a * k, b * k, -s * a * k, 0, -c * b * k, a * k, s * b * k, 0, s * k, 0, c * k, 0, x, y, z, 1]); };
   const TRO = 26 * Math.PI / 180, ch = { x: 0, y: 0, dx: 0, dy: 0 }, gon = new Float32Array(16).fill(-99); let W = 0, H = 0, tiLe = 1, vpNay, matNay, iGon = 0, bat = 0, truoc = 0, cham_ = 0, dem_ = 0, xong = false;
   const co = () => { const b = cv.getBoundingClientRect(); W = b.width; H = b.height; if (!W || !H) return; const d = Math.min(devicePixelRatio || 1, 1.75) * tiLe; cv.width = Math.round(W * d); cv.height = Math.round(H * d); };
-  const congJS = (s, [a, b]) => { const p0 = [(a[0] - .5) * 70, 1.5 + a[1] * 7, -76], ben = a[2] > .42 ? 1 : -1, p2 = [ben * (13 + (a[2] * 7.3 % 1) * 36), 2.5 + b * b * 30, 33], p1 = [p0[0] * .7 + p2[0] * .3, 9 + a[3] * 30, -26], m = (u, v) => u.map((x, i) => x + (v[i] - x) * s); return m(m(p0, p1), m(p1, p2)); };
+
 
   const ve = t => {
     const nho = H < 420, hep = W < 700, vao = yen ? 1 : Math.min(1, (t - bat) / 2.8), e = 1 - (1 - vao) ** 4, ti = W / H, xa = hep ? 6 : 0;
@@ -187,13 +173,13 @@ window.canhCang3D = (cv, khung) => {
     gl.viewport(0, 0, cv.width, cv.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
     dung_(mTroi, (u, F) => { gl.uniform2f(u.mt, ...sun); F('ban', nho ? .27 : .245); F('chan', ngang[1]); F('sao', T[6]); F('nong', nho ? 1 : 0); }); gl.bindVertexArray(rong); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    const tau1 = dat((t * .55 + 8) % 120 - 26 - (hep ? -14 : 0), Math.sin(t * .9) * .16 + .1, hep ? -26 : -16, hep ? .8 : 1.05, .16, Math.sin(t * .7) * .018), tau2 = dat(56 - (t * .4 + 30) % 130, .1, -50, .62, Math.PI, 0), NGUYEN = dat(0, 0, 0, 1);
-    const vatThe = lat => dung_(mVat, (u, F) => { F('lat', lat); F('mo2', 1); for (const [b, m] of [[bPho, NGUYEN], [bTau, tau1], [bTau, tau2]]) { gl.uniformMatrix4fv(u.mo, false, m); hinh(b); } });
+    const tau1 = dat((t * .55 + 8) % 120 - 26 - (hep ? -14 : 0), Math.sin(t * .9) * .16 + .1, hep ? -26 : -16, hep ? .8 : 1.05, .16, Math.sin(t * .7) * .018), NGUYEN = dat(0, 0, 0, 1);
+    const vatThe = lat => dung_(mVat, (u, F) => { F('lat', lat); F('mo2', 1); for (const [b, m] of [[bPho, NGUYEN], [bTau, tau1]]) { gl.uniformMatrix4fv(u.mo, false, m); hinh(b); } });
     vatThe(-1); gl.clear(gl.DEPTH_BUFFER_BIT);
     dung_(mBien); gl.bindVertexArray(bBien.v); gl.drawElements(gl.TRIANGLES, bBien.n, gl.UNSIGNED_SHORT, 0);
     vatThe(1);
     gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE); dung_(mDai); hinh(bDai); dung_(mHat, (u, F) => F('cao', cv.height * f)); hinh(bHat, gl.POINTS);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE); dung_(mVat, (u, F) => { F('lat', 1); for (let i = 0; i < (hep ? 7 : 14); i++) { const s = (t * (.035 + i % 4 * .008) + i * .131) % 1, p = congJS(s, R4[i * 2 % SO_DAI]); F('mo2', Math.min(1, s * 7, (1 - s) * 7)); gl.uniformMatrix4fv(u.mo, false, dat(...p, 1.05 + i % 3 * .3, t * .6 + i, t * .4 + i * 2)); hinh(i % 2 ? bGoi2 : bGoi); } });
+
     gl.bindVertexArray(null);
     khung.style.setProperty('--lx', ch.x.toFixed(4)); khung.style.setProperty('--ly', ch.y.toFixed(4));
   };
@@ -212,13 +198,16 @@ window.canhCang3D = (cv, khung) => {
     document.documentElement.addEventListener('pointerleave', () => { ch.dx = ch.dy = 0; }, { signal: bo.signal });
   }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); xong = true; bo.abort(); ro.disconnect(); khung.dispatchEvent(new Event('mat-3d')); });
+  /* Hạ nét mà không nhanh hơn thì chậm không phải do cảnh (trình duyệt tự giảm nhịp): trả lại nét cũ và thôi dò */
+  let nhipCu = 0, thoiDo = false;
+  const chinhNet = tb => { if (thoiDo) return; if (nhipCu && tb > nhipCu * .9) { tiLe = 1; thoiDo = true; co(); } else if (tb > 45 && tiLe > .6) { nhipCu = tb; tiLe *= .7; co(); } else nhipCu = 0; };
   const vong = luc => {
     if (xong) return;
     if (!cv.isConnected) { xong = true; bo.abort(); ro.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); return; }
     if (!document.hidden && W && H && luc - truoc > 24) { /* khoảng 30 đến 40 hình một giây là đủ mượt, để dành sức cho máy yếu */
       const cach = luc - truoc; truoc = luc; ve(luc / 1000);
       /* Máy yếu: hạ độ nét từng nấc cho tới khi mượt */
-      if (cach < 400) { cham_ += cach; if (++dem_ >= 45) { if (cham_ / dem_ > 45 && tiLe > .6) { tiLe *= .85; co(); } cham_ = dem_ = 0; } }
+      if (cach < 400) { cham_ += cach; if (++dem_ >= 45) { chinhNet(cham_ / dem_); cham_ = dem_ = 0; } }
     }
     requestAnimationFrame(vong);
   };

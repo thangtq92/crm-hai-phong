@@ -1,6 +1,6 @@
 'use strict';
 /* Cổng đăng nhập: cảnh cảng biển phủ kín (canh-cang-3d.js), dòng việc của công ty và tấm biểu mẫu nổi bên trên. Trang công khai nên không để tên dự án hay số liệu ở đây */
-const DONG_VIEC = [['loa', 'Quảng cáo', 'Kéo khách tới'], ['chat', 'Tin nhắn', 'Tư vấn, chốt đơn'], ['don', 'Đơn hàng', 'Lên đơn, giữ kho'], ['xe', 'Giao hàng', 'Theo từng chặng'], ['lap', 'Chăm lại', 'Khách quay lại mua']];
+const DONG_VIEC = [['loa', 'Quảng cáo'], ['chat', 'Tin nhắn'], ['don', 'Đơn hàng'], ['xe', 'Giao hàng'], ['lap', 'Chăm lại']];
 
 /* Cảnh 3D tải riêng cho trang này; máy không vẽ được hoặc mất kết nối đồ họa thì dùng cảnh phẳng canh-cang.js */
 const duaCanh = async khung => {
@@ -17,7 +17,7 @@ App.dangNhap = async () => {
   const cong = t => {
     ve($('#app'), html`<main class="dn"><canvas class="dn-canh" aria-hidden="true"></canvas><img class="dn-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="512" height="137">
       <div class="dn-chao"><p>Kiến tạo hệ thống,<b>đồng hành tăng trưởng</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
-      <ol class="dn-dong">${DONG_VIEC.map(([i, ten, mo]) => html`<li><i>${icon(i)}</i><b>${ten}</b><small>${mo}</small></li>`)}</ol>
+      <ol class="dn-dong">${DONG_VIEC.map(([i, ten]) => html`<li><i>${icon(i)}</i><b>${ten}</b></li>`)}</ol>
       <div class="dn-tam">${t}</div></main>`);
     duaCanh($('.dn'));
   };
