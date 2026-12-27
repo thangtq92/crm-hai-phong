@@ -55,7 +55,7 @@
     }
     const S = { id, dlg: null, doi, d: null, luot: 0, tab: 'tong', ls: null };
     dang = S;
-    const dlg = S.dlg = App.modal({ tieuDe: 'Hồ sơ khách', keo: true, rong: 'hs', than: html`<div class="xuong-cho" role="status" aria-label="Đang tải hồ sơ"><i></i><i></i><i></i></div>` });
+    const dlg = S.dlg = App.modal({ tieuDe: 'Hồ sơ khách', huongDan: 'khach.ho-so', keo: true, rong: 'hs', than: html`<div class="xuong-cho" role="status" aria-label="Đang tải hồ sơ"><i></i><i></i><i></i></div>` });
     const ai = document.createElement('div'); ai.className = 'hs-ai';
     $('header h2', dlg).replaceWith(ai);
     ve(ai, html`<h2>Hồ sơ khách</h2>`);

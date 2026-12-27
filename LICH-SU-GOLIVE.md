@@ -6,7 +6,15 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.43 (đang chạy)** | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
+| **3.51 (đang chạy)** | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
+| 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
+| 3.49 | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
+| 3.48 | 27/12/2026 08:01 | Trang đăng nhập mới: cảnh 3D cảng Hải Phong | ga671ebab |
+| 3.47 | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
+| 3.46 | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
+| 3.45 | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
+| 3.44 | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
+| 3.43 | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
 | 3.42 | 27/12/2026 01:54 | Quy trình chăm lại sửa được trong Cài đặt từng dự án, khách đang rơi, Chia khách cũ cho cả ba dự án; Cách tư vấn cho AI ở Tin nhắn khách | g3f64101c |
 | 3.41 | 27/12/2026 01:30 | Chuông báo khách, đơn, quảng cáo, POS Cake và tóm tắt buổi sáng; Tin nhắn khách: chọn Page để nối, chiếm cả trang | gc341871e |
 | 3.40 | 27/12/2026 01:02 | Msmile: Tin nhắn khách theo kiểu Pancake, trả lời và gắn thẻ từ CRM, AI soạn đơn, báo khách tiềm năng (mặc định tắt) | g5ae875ac |
@@ -71,6 +79,190 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.51, 27/12/2026 09:04
+
+**Cập nhật**
+- Sức khỏe hệ thống thành phòng điều hành: sa bàn chạy theo lượt dùng thật, bốn đồng hồ, dòng Vừa diễn ra; bấm vào từng dự án, máy chủ, bản sao để xem số và việc cần làm.
+- Màn mới Kiểm tra dữ liệu ở từng dự án và ở Quản trị: mỗi đêm tự soi tiền, đơn, kho, khách, phân quyền, cấu hình; có cách sửa, nút mở đúng đơn hoặc khách, và bỏ qua có ghi lý do.
+- Hướng dẫn sử dụng mở ngay trong CRM ở /huong-dan/: 46 bài, ảnh màn hình có đánh số. Dấu hỏi cạnh tên màn mở đúng bài của màn đó. Phải đăng nhập mới xem được.
+- Hướng dẫn đã đối chiếu tới bản 3.50. Trước mỗi lần đưa bản mới lên, máy tự liệt kê thay đổi chưa có bài.
+
+**Đã sửa lỗi**
+- Mở khách bằng liên kết có mã khách giờ hiện đúng hồ sơ khách đó.
+- Trước khi lên, thử tấn công thấy vai chỉ được xem vẫn ra lệnh Kiểm lại dữ liệu được. Đã chặn ở máy chủ và ẩn nút.
+
+**Lỗi phát hiện, chưa sửa**
+- Vài chỗ giao diện ở màn rộng khoảng 1100 điểm bị cắt chữ hoặc che cột: Hoàn hàng, Đơn hàng, Khai thác khách, Tăng tắt camp.
+- Hồ sơ khách đang có sự cố vẫn hiện gợi ý mời mua thêm.
+- Nhãn giảm giá tối đa ghi mỗi đơn, trong khi CRM tính mỗi khách một ngày.
+
+**Nguy cơ còn lại**
+- Các mức báo của Kiểm tra dữ liệu (đơn trễ 3 ngày, chờ thu 14 ngày, tỷ lệ hoàn cao) là mức tạm, chưa được chốt.
+- Số tiền liên quan có thể cộng một đơn hai lần khi đơn dính hai loại bất thường, màn có ghi rõ.
+- Sa bàn chưa thử trên tivi và điện thoại thật.
+- Bản quay lại: `/root/truoc-g7cc4070c.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.50, 27/12/2026 08:42
+
+**Cập nhật**
+- Quản trị có màn Văn phòng: nhìn từ trên cao cả công ty, chia từng phòng, thấy ai có mặt, đang mở màn nào, mang về bao nhiêu. Có đơn mới thì tiền nổi lên ở chỗ người bán.
+- Bấm một người để xem việc trong ngày, bấm tên phòng để lại gần, xem lại cả ngày theo giờ, có Bảng số và Nguồn số. Dùng được trên điện thoại.
+- Chủ hệ thống, Lãnh đạo, Kế toán xem được. Lãnh đạo, Kế toán chỉ thấy dự án mình là thành viên. Lịch sử mở màn của từng người chỉ Chủ hệ thống thấy.
+- 18 vị trí gắn chữ "mẫu" để văn phòng đủ người, không có doanh số, tắt được.
+
+**Đã sửa lỗi**
+- Không có lỗi của bản đang chạy. Hai lỗi của màn mới (đổi cỡ cửa sổ, ngày cũ báo không ai có mặt) đã sửa trước khi lên.
+
+**Lỗi phát hiện, chưa sửa**
+- Bộ kiểm có lúc hỏng oan khi máy tải nặng: nhóm pos_day dừng lúc đăng nhập tài khoản thử, nhóm Trung tâm sai một phép về dự án tắt. Chạy lại đều đạt. Chưa rõ hẳn nguyên nhân, không thuộc màn Văn phòng.
+
+**Nguy cơ còn lại**
+- Đi lại và họp là minh họa, không phải vị trí thật; trên màn có ghi. Không dùng màn này để chấm công.
+- Đơn Msmile lấy từ bảng Doanh số cũ không có giờ nên chỉ cộng vào tổng, không nằm trên trục giờ.
+- Máy không có card đồ họa đã đo khoảng 30 hình mỗi giây; máy yếu hơn có thể chậm.
+- Bản quay lại: `/root/truoc-g5b24e412.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.49, 27/12/2026 08:23
+
+**Cập nhật**
+- Cài đặt hệ thống, mục Sao lưu: nối Google Drive ngay trên màn, tạo khóa mở bản sao, đổi giờ sao lưu, số ngày giữ trên Drive và trên máy chủ, bấm Sao lưu ngay, xem bản đã gửi.
+- Mỗi đêm CRM nén, khóa rồi gửi bản sao mọi dự án, Trung tâm, Nhân sự và ảnh lên Drive. Có nút Kết nối lại khi Google ngắt.
+- Bản sao cũ trên máy chủ được nén lại. Chỉ xóa bản quá hạn khi Drive đã nhận và đối chiếu đúng.
+- Xóa toàn bộ dữ liệu mẫu của từng dự án để chạy thật: đếm trước, gõ XÓA mới làm, tự sao lưu trước, giữ nguyên khách thật.
+
+**Đã sửa lỗi**
+- Mục Sao lưu trước đây chỉ xem được, muốn gửi bản sao ra ngoài phải làm bằng lệnh trên máy chủ.
+
+**Lỗi phát hiện, chưa sửa**
+- Chưa có nút khôi phục trên màn: lấy lại dữ liệu vẫn phải làm trên máy chủ theo hướng dẫn.
+
+**Nguy cơ còn lại**
+- Chưa nối Google Drive thì bản sao vẫn nằm chung máy với dữ liệu. Chủ hệ thống phải tự nối và tạo khóa.
+- Mất tệp khóa hoặc quên mật khẩu của khóa thì không ai mở được bản sao trên Drive.
+- Các gói mã cũ trong thư mục quản trị máy chủ (khoảng 670 MB) chưa dọn, chờ Drive nối xong.
+- Bản quay lại: `/root/truoc-g77130c0b.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.48, 27/12/2026 08:01
+
+**Cập nhật**
+- Trang đăng nhập thiết kế lại thành cảnh 3D cảng Hải Phong, bố cục thoáng: mặt trời là quả địa cầu xoay, cầu dây văng, một tàu hàng và một dòng sáng lướt trên mặt nước.
+- Rê chuột thì máy quay lia theo, bấm vào mặt nước thì sóng lan ra. Trời tự đổi theo giờ: bình minh, ban ngày, hoàng hôn, đêm.
+- Thêm khẩu hiệu công ty, lời chào theo buổi, ngày tháng; trên máy tính có hàng năm bước: Quảng cáo, Tin nhắn, Đơn hàng, Giao hàng, Chăm lại.
+- Điện thoại: cảnh ở trên, biểu mẫu ở dưới. Máy yếu tự hạ độ nét cho mượt; máy không vẽ được 3D thì hiện cảnh phẳng.
+- Có nút hiện, ẩn mật khẩu; báo khi đang bật Caps Lock; dòng hướng dẫn khi quên mật khẩu.
+- Nhập thiếu hoặc sai thì báo ngay trong biểu mẫu, con trỏ nhảy về đúng ô cần sửa.
+- Trang đăng nhập Quản trị (/admin) có tiêu đề riêng để khỏi nhầm.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- Chưa có tự lấy lại mật khẩu qua email. Người quên mật khẩu vẫn phải nhờ quản trị nhân sự đặt lại.
+- Cảnh 3D mới đo trên một máy có card đồ họa liền (khoảng 28 đến 30 hình mỗi giây), chưa thử trên điện thoại thật.
+- Bản quay lại: `/root/truoc-ga671ebab.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.47, 27/12/2026 07:04
+
+**Cập nhật**
+- Sức khỏe hệ thống có khối Chất lượng mã, chỉ Chủ hệ thống thấy. Máy tự đọc mã và soi sáu điều: dữ liệu người dùng ghép vào câu lệnh, khóa nằm trong mã, chức năng chưa kiểm quyền, cột thiếu chỉ mục, hỏi dữ liệu lặp từng dòng, tệp quá dài. Bấm từng dòng để xem ở tệp nào.
+- Kho mã có bộ quy tắc phát triển, bảo mật (CLAUDE.md) và lệnh rà soát /audit-fix.
+- Trang hướng dẫn (chưa công khai): mục lục dạng cây có đánh số, soát 12 bài theo bản 3.45, thêm bài xem số cả công ty.
+
+**Đã sửa lỗi**
+- Mỗi dự án giữ RAM nhiều hơn cần thiết: bộ đệm của kết nối đọc nay nhỏ lại, kết nối ghi trả bộ đệm sau khi dùng.
+- Bước đưa bản mới lên trước đây in cả lỗi cũ trong nhật ký và chưa đếm số liệu Thezela. Nay chỉ in lỗi mới và đếm mọi dự án.
+
+**Lỗi phát hiện, chưa sửa**
+- Ba cột ở bảng lớn chưa có chỉ mục, 45 chỗ hỏi dữ liệu lặp từng dòng. Hiện chưa làm màn nào chậm.
+- Năm điểm nên siết từ lần rà soát trước đang chờ chủ dự án đồng ý mới sửa.
+
+**Nguy cơ còn lại**
+- Phép soi mã chỉ bắt được các dạng lỗi đã khai, không thay cho thử tấn công trước mỗi lần đưa lên.
+- Chưa có bản sao lưu nằm ngoài máy chủ.
+- Bản quay lại: `/root/truoc-g332f1364.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.46, 27/12/2026 06:43
+
+**Cập nhật**
+- Sức khỏe hệ thống có cảnh báo thật: CRM tự soi mỗi phút, mở cảnh báo khi web không mở được, dự án dừng, CPU, RAM, ổ đĩa cao, sao lưu trễ hoặc hỏng, chứng chỉ https sắp hết hạn, nhiều lượt hỏng, nhiều lượt sai mật khẩu, mã phần mềm bị sửa. Mức nguy kêu chuông Chủ hệ thống, ổn lại ba phút thì tự đóng và báo.
+- Mỗi cảnh báo có nút Tôi lo việc này, ghi tên và ghi chú. Mức cảnh báo sửa được ngay trên màn.
+- Thêm thời gian web chạy 30 ngày, lượt truy cập tốt, bị từ chối, bị hỏng, dữ liệu gửi đi, chỗ đã dùng của từng dự án, bảng nặng nhất, bản sao lưu mới nhất kèm mã kiểm, lớp bảo vệ trên trình duyệt.
+- Màn tự cập nhật mỗi phút, ghi rõ số cũ bao lâu, mất kết nối thì có dòng báo đỏ. Xuất CSV, in hoặc lưu PDF theo 24 giờ, 7 ngày, 30 ngày.
+- Lãnh đạo xem được phần tổng quan, không thấy địa chỉ mạng, cấu hình, không bấm được nút nào.
+- Có địa chỉ /healthz để nối dịch vụ theo dõi từ bên ngoài. Số từng phút giữ 7 ngày, số theo giờ giữ 90 ngày.
+
+**Đã sửa lỗi**
+- Chứng chỉ https trước đây chỉ được xem khi có người bấm Kiểm lại, nay tự xem sáu giờ một lần.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- CRM tự soi từ trong máy chủ: máy chủ sập hẳn thì chỉ biết khi nó chạy lại. Muốn báo ngay cần nối một dịch vụ theo dõi bên ngoài vào /healthz.
+- Chưa có xác thực hai lớp cho tài khoản quản trị.
+- Cảnh báo mới chỉ vào chuông trong CRM, chưa gửi Slack, Telegram hay email.
+- Bản quay lại: `/root/truoc-g42e0f374.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.45, 27/12/2026 06:27
+
+**Cập nhật**
+- Tổng quan công ty 360 độ: doanh số, tiền đã giao, đã thu, đang trên đường; mục tiêu và dự báo hết tháng; khách cũ mua lại; hoàn, hủy; chi quảng cáo; hoa hồng ước tính.
+- Cũng ở Tổng quan: ai đang online, đang nghỉ, việc được giao và doanh số từng người; so các dự án theo bán hàng, dòng tiền, khách cũ, quảng cáo; danh sách Cần chú ý; tình trạng hệ thống.
+- Nút Mục tiêu, hoa hồng ở Tổng quan: Chủ hệ thống đặt mức cho từng dự án.
+- Bảng công mới: theo ngày có dải giờ từng người, cả tháng là lịch màu, điện thoại dạng thẻ.
+- Đơn hàng: bộ lọc Khách rủi ro (hay bom, từng hoàn, hay hủy) và nút Khách bom, hoàn đếm đơn đang chờ giao. Có ở cả ba dự án.
+- Chia khách cũ, Khách hàng, Tiến trình, Hiệu quả chăm lại, Dashboard, Chấm điểm và các tab Báo cáo có giao diện mới; báo cáo thêm dòng Đọc nhanh.
+- Bản đồ giao hàng mặc định xem 90 ngày.
+- Ô số có icon và màu theo loại số, giống nhau ở mọi màn.
+
+**Đã sửa lỗi**
+- Báo cáo, tab Phân tích: khối Nên làm gì bị trống dù đã có dữ liệu.
+- Icon nền tím bị lệch, trên điện thoại bị ẩn.
+- Tab Phân tích có chỉ số trùng tên Tỷ lệ chốt nhưng tính cách khác, nay gọi là Lượt đặt thành đơn.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có.
+
+**Nguy cơ còn lại**
+- POS Cake không gửi qua kết nối cảnh báo bom hàng của toàn hệ thống. Bộ lọc dựa vào lịch sử hoàn, hủy của khách trong dữ liệu của mình.
+- POS Cake không báo lúc thu tiền; bảng Doanh số cũ của Msmile không ghi đơn đã giao, hoàn. Các ô đó ghi rõ mấy dự án có số.
+- Msmile chỉ có số từ 15/11/2026 nên Tháng này chưa so được với tháng trước.
+- Phần lớn đơn Thezela chưa có người bán, nên doanh số từng người ở dự án này còn thiếu.
+- Ngưỡng Tốt, Kém ở Hiệu quả chăm lại và ngưỡng Cần chú ý ở Tổng quan do máy đặt, chưa được chốt.
+- Bản quay lại: `/root/truoc-g235eed55.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.44, 27/12/2026 06:18
+
+**Cập nhật**
+- Đơn hàng có đủ chín mục trạng thái theo thứ tự: Chờ chuyển hàng, Đang vận chuyển, Đang giao hàng, Đã nhận, Kiện vấn đề, Đang chuyển hoàn, Hoàn 1 phần, Đã hoàn, Đã hủy. Áp dụng cho cả ba dự án. Dự án có nối POS thì mục tự nhảy theo hãng vận chuyển; An Cung chưa nối POS nên người bán ghi chặng ở menu ba chấm của đơn.
+- Sổ lỗi có nút Tự sửa lỗi, cho cả danh sách và từng lỗi: thử lại, kiểm từng lỗi rồi báo lỗi nào đã xong, lỗi nào chờ, lỗi nào cần sửa mã. Lỗi cần sửa mã đứng đầu danh sách, tên lỗi hiện bằng tiếng Việt.
+- Sức khỏe hệ thống có thêm thẻ Lịch sử Golive: bản đang chạy, mọi bản đã lên, tìm và lọc theo cập nhật, lỗi đã sửa, lỗi chưa sửa, điều cần lưu ý. Chỉ Chủ hệ thống xem được. Mỗi lần đưa bản mới lên, lịch sử tự gửi lên máy chủ.
+- Mở màn nhanh hơn: tin chat mới tới không còn làm phần mềm tính lại mọi báo cáo, chỉ tính lại khi đúng dữ liệu của báo cáo đó đổi. Đo trên dữ liệu Msmile, mở lại ngay sau khi có tin chat mới: Chăm lại khách hàng từ 1,3 giây, Đơn hàng từ 0,65 giây, Khai thác khách từ 0,6 giây, đều còn dưới 0,01 giây.
+- Tên hoi_quy đổi thành cham_lai_khach_hang ở đường gọi dữ liệu, tệp, địa chỉ trang. Dấu trang cũ tự chuyển sang địa chỉ mới.
+
+**Đã sửa lỗi**
+- Mạng đứt giữa lúc nhận dữ liệu làm màn hình vẽ hỏng: nay báo rõ mất kết nối, có nút Thử lại.
+- Trang mở từ trước lúc lên bản mới bị thiếu phần mã khi mở Bản đồ giao hàng: nay tự mở lại trang.
+- Quá thời gian chờ không còn bị ghi thành lỗi phần mềm.
+- Báo cáo tính lại liên tục trong giờ có nhiều tin nhắn.
+- Bài kiểm quy trình đưa bản lên tạo thư mục sai chỗ nên báo hỏng nhầm.
+
+**Lỗi phát hiện, chưa sửa**
+- Lần đầu mở báo cáo sau khi có đơn mới hoặc khách mới vẫn phải tính: Chăm lại khách hàng khoảng 1 giây, Đơn hàng, Khai thác khách khoảng 0,6 giây.
+- Gửi tin, gửi ảnh cho khách vẫn chờ Pancake trả lời, khoảng 0,5 tới 1,2 giây.
+- Rà mã ngày 27/12 thấy năm điểm mức cảnh báo về quyền hồ sơ nhân sự, trần tiền quảng cáo và lúc chờ Facebook, đang chờ duyệt để sửa.
+
+**Nguy cơ còn lại**
+- POS chưa từng báo đơn nào hoàn một phần nên mục đó có thể trống. Ghi chặng bằng tay không làm đổi doanh thu.
+- Nút Tự sửa lỗi không tự viết lại mã, lỗi trong mã vẫn cần người sửa.
+- Trang đang mở từ bản cũ cần tải lại một lần.
+- Lần mở đầu sau khi lên bản, mỗi tệp dữ liệu được thêm phần đếm thay đổi. Ghi hàng nghìn dòng một lúc chậm thêm khoảng 0,03 giây mỗi 3.000 dòng.
+- Gửi lịch sử lên máy chủ hỏng thì bản mới vẫn chạy bình thường, màn Lịch sử Golive chỉ thiếu bản đó.
+- Bản quay lại: `/root/truoc-gd69d68b5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.43, 27/12/2026 02:05
 

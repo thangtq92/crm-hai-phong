@@ -1,0 +1,57 @@
+---
+ten: Đọc quảng cáo tới từng mã hàng
+hoi: Mã nào, trang nào đang ra tiền, chỗ nào đang đốt tiền?
+tom: Xem bốn số lớn, tìm tiền lãng phí, rồi đi từ chiến dịch vào từng mã hàng.
+ai: marketing, quanly, giam_doc
+man: ads-pos, phan-tich
+tep: du_an/msmile/web/js/phan-tich.js, du_an/msmile/api_phan_tich.py, du_an/msmile/ads_that.py
+tiep: tang-tat-len-camp, vi-sao-so-khac-nhau, noi-pos-cake
+---
+Số đơn Facebook báo thường khác số đơn thật. Hai màn này ghép tiền quảng cáo với đơn thật, để bạn biết mã hàng, trang và tài khoản nào đang có lãi.
+
+Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng. Hai màn dùng giống nhau, chỉ khác nơi lấy số:
+
+- **Ads từ POS, Facebook**: đơn lấy từ POS Cake, tiền chi lấy từ Facebook. Đơn hủy, đơn hoàn đã trừ ra.
+- **Phân tích Ads**: số lấy từ Google Sheet hoặc tệp đã nạp. Đơn đã chốt, chưa trừ hàng hoàn.
+
+## Bước 1: Nhìn bốn số lớn
+
+:::hinh mkt-ads-pos Chọn khoảng ngày trước, rồi đọc từ trên xuống
+nguon | Nguồn số | Xem đã nối chưa, lấy số lúc nào. Bấm [[Đồng bộ ngay]] khi cần số mới.
+ky | Khoảng ngày | Nên xem 3 hoặc 7 ngày. Số hôm nay còn đang về.
+loc | [[Thêm lọc]] | Lọc nhanh camp nên tắt, nên tăng tiền, hoặc cần xem lại khâu tư vấn.
+roas | [[ROAS thật]] | Tiền bán được từ đơn thật trên mỗi đồng quảng cáo.
+hh | [[Hoa hồng thực]] | Phần còn lại theo cách tính của đội. Số âm là đang lỗ.
+phi | [[Tiền lãng phí]] | Tiền đã chi cho camp không ra đơn. Chưa có đơn hôm nay chưa hẳn là phí, xem thêm vài ngày.
+:::
+
+Bấm vào một số lớn để mở phần chi tiết phía sau số đó. Phần [[Facebook báo so với thực tế]] ở bên dưới cho thấy hai bên lệch nhau bao nhiêu.
+
+## Bước 2: Đi vào từng camp, từng mã
+
+:::hinh mkt-ads-bang Đổi cách xem để tìm đúng chỗ ra tiền
+canh | [[Trước khi tắt camp, xem đã]] | Nhắc những camp dễ bị tắt nhầm. Đọc phần này trước khi tắt.
+cap | Cách xem | Theo chiến dịch, nhóm quảng cáo, mã hàng, Page, tài khoản hoặc từng ngày.
+muc | Lọc theo đánh giá | Bấm Yếu để chỉ còn camp cần xử lý.
+cot | [[Đánh giá]] | CRM xếp theo mức đội đã đặt. Quản lý sửa mức này ở phần [[Ngưỡng đánh giá]].
+ten | Tên camp | Bấm để xem các nhóm và quảng cáo bên trong.
+sao | Ngôi sao | Gắn để theo dõi. Dòng có sao luôn nằm trên cùng, cả đội cùng thấy.
+:::
+
+:::vi-du
+Xem theo mã hàng, 7 ngày: mã 01 chi 6 triệu, ROAS 6. Mã 03 chi 4 triệu, ROAS 3,6. Tiền tuần sau nên dồn thêm cho mã 01. Mã 03 bấm vào để tìm camp yếu.
+:::
+
+## Đọc đúng, tránh tắt nhầm
+
+- Nhìn dòng chữ dưới tên màn để biết số đã đủ tới ngày nào.
+- So cột 3 ngày với cột 7 ngày. Đang giảm thì theo dõi sát, đừng vội tăng tiền.
+- Nhiều tin nhắn mà không có đơn: xem lại khâu tư vấn trước khi đổ lỗi cho quảng cáo.
+- Đơn không ghi quảng cáo nào thì nằm ở phần Zalo, Gọi điện, Khác. Phần này lớn bất thường thì kiểm lại cách tạo đơn.
+
+:::luu-y
+Hai màn lấy số từ hai nơi nên có thể khác nhau. Cả đội nên thống nhất dùng một màn khi họp.
+:::
+:::do
+Bạn nói được trong một phút: mã nào nên thêm tiền, camp nào cần xem lại, và số đang đủ tới ngày nào.
+:::

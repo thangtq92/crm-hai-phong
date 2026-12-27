@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, du_an, golive, gom, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, nhip_song, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -29,7 +29,7 @@ CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-n
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -61,14 +61,26 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         self.phuc_vu('POST')
 
+    def do_HEAD(self):
+        """Chỉ cho nơi theo dõi bên ngoài hỏi còn sống không."""
+        self.phien_moi = []
+        self.close_connection = True
+        self.song() if self.path == '/healthz' else self.tra(405, b'', extra=[('Allow', 'GET, POST'), ('Connection', 'close')])
+
+    def song(self):
+        tot = giam_sat.khoe()
+        self.tra(200 if tot else 503, b'{"ok":true}' if tot else b'{"ok":false}')
+
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
-        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi = time.perf_counter(), 0, 0, None, False
+        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte = time.perf_counter(), 0, 0, None, False, 0
         try:
             self.xu_ly(method)
         finally:
-            if self.ma_tra:
-                suc_khoe.do(method, self.sach, self.ma_tra, (self.xong - self.dau) * 1000, self.ip(), self.co_nguoi)
+            if self.ma_tra and not (self.sach == nhip_song.DUONG and self.ma_tra == 200):  # sa bàn tự hỏi 5 giây một lần, tính vào thì hệ thống yên cũng thành đông
+                ms = (self.xong - self.dau) * 1000
+                nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
+                suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
 
     def send_response(self, code, message=None):
         self.ma_tra, self.xong = code, time.perf_counter()
@@ -89,7 +101,9 @@ class H(BaseHTTPRequestHandler):
                      ('Content-Security-Policy', CSP), *self.phien_moi, *extra]:
             self.send_header(k, v)
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != 'HEAD':
+            self.wfile.write(data)
+            self.so_byte = len(data)
 
     def loi(self, code, msg, dong=True):
         if dong:
@@ -141,6 +155,8 @@ class H(BaseHTTPRequestHandler):
                 d = None
             if d is None or not q.isascii() or not q.isprintable():
                 return self.loi(400, 'Đường dẫn không hợp lệ')
+            if method == 'GET' and d == '/healthz':
+                return self.song()
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
@@ -152,7 +168,9 @@ class H(BaseHTTPRequestHandler):
             if method == 'GET' and d == '/tt/anh':
                 return self.anh(dict(parse_qsl(q)))
             if method == 'GET' and (d.startswith('/tt/') or d == '/favicon.ico'):
-                return self.tinh(d, q)
+                return self.tinh(tep.lay(d, q))
+            if method == 'GET' and (d == '/huong-dan' or d.startswith('/huong-dan/')):
+                return self.huong_dan(d[11:])
             self.chuyen(method, tho, d, q, int(n))
         except Loi as e:
             self.loi(e.code, e.msg)
@@ -188,8 +206,21 @@ class H(BaseHTTPRequestHandler):
             return self.sang('/admin')
         self.tra(200, tep.trang(), 'text/html; charset=utf-8')
 
-    def tinh(self, d, q):
-        kq = tep.lay(d, q)
+    def huong_dan(self, ten):
+        """Tài liệu hướng dẫn, phải đăng nhập. ten: tên tệp, bỏ trống là mục lục, man/<mã màn> là bài của màn đó."""
+        if not self.nguoi():
+            return self.trang_bao(401, 'Đăng nhập để xem hướng dẫn', 'Tài liệu này dành cho người đang dùng CRM. Đăng nhập xong, mở lại trang này.', ('/', 'Đăng nhập'))
+        if self.path.partition('?')[0] == '/huong-dan':  # thiếu gạch cuối thì ảnh, kiểu chữ sẽ gọi sai chỗ
+            return self.sang('/huong-dan/')
+        if ten.startswith('man/'):
+            return self.sang('/huong-dan/' + huong_dan.bai_cua(ten[4:]))
+        kq = huong_dan.lay(ten or 'index.html')
+        if not kq:
+            return self.trang_bao(404, 'Chưa có bài này', 'Bài có thể đã đổi tên. Mở mục lục để tìm lại.', ('/huong-dan/', 'Mở mục lục'))
+        self.tinh(kq)
+
+    def tinh(self, kq):
+        """kq: (Phan, cách giữ) hoặc None."""
         if not kq:
             return self.loi(404, 'Không tìm thấy', dong=False)
         f, giu = kq
@@ -199,7 +230,7 @@ class H(BaseHTTPRequestHandler):
             self.send_header('ETag', the)
             self.send_header('Cache-Control', giu)
             return self.end_headers()
-        nen_ = f.nen and self.nen_duoc()
+        nen_ = f.nen and self.nen_duoc() and not f.mime.startswith('text/html')  # trang html thì tra() tự nén
         self.tra(200, f.nen if nen_ else f.data, f.mime, [('ETag', the), ('Vary', 'Accept-Encoding'), *([('Content-Encoding', 'gzip')] if nen_ else [])], giu)
 
     def logo(self, ma):
@@ -352,6 +383,7 @@ class H(BaseHTTPRequestHandler):
         if r.status not in (204, 304):
             self.send_header('Content-Length', str(len(dau) if dau is not None else dai))
         self.end_headers()
+        self.so_byte = len(dau) if dau is not None else dai or 0
         if dau is not None:
             self.wfile.write(dau)
             return du_an.tra(m, c, r)
@@ -431,6 +463,7 @@ def main():
     suc_khoe.chay()
     thong_bao.chay()
     su_dung.chay()
+    api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():
         print(f'  Máy cùng wifi: http://{ip_mang()}:{PORT}')

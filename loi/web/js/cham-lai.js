@@ -12,7 +12,7 @@
 
   /* Mọi con số của một dòng: tên ngắn, cách tính, giá trị, phân số kèm theo. Nơi duy nhất ghi lời giải thích */
   const SO = {
-    khach: ['Khách đã chăm', 'Số khách được liên hệ trong kỳ, mỗi khách tính một lần.', d => fmt.so(d.khach), d => d.den_han ? `${phan(d.da_cham_han, d.den_han)} khách tới hạn` : ''],
+    khach: ['Khách đã chăm', 'Số khách được liên hệ trong kỳ, mỗi khách tính một lần.', d => fmt.so(d.khach), d => d.den_han ? `${phan(d.da_cham_han, d.den_han)} tới hạn` : ''],
     dung_hen: ['Đúng hẹn', 'Việc chăm làm xong đúng ngày hẹn hoặc sớm hơn, chia cho việc tới hạn trong kỳ. Quá hạn rồi mới dời ngày hoặc hủy vẫn là trễ.', d => fmt.pt(d.dung_hen, d.viec), d => phan(d.dung_hen, d.viec) && phan(d.dung_hen, d.viec) + ' việc'],
     noi: ['Nói chuyện được', 'Khách đã nói chuyện hoặc hẹn gọi lại, chia cho khách đã chăm.', d => fmt.pt(d.noi, d.khach), d => phan(d.noi, d.khach) && phan(d.noi, d.khach) + ' khách'],
     tu_choi: ['Từ chối', 'Khách từ chối liên hệ, chia cho khách đã chăm.', d => fmt.pt(d.tu_choi, d.khach), d => phan(d.tu_choi, d.khach) && phan(d.tu_choi, d.khach) + ' khách'],
@@ -26,10 +26,16 @@
   /* Ô bảng; ít khách thì tỷ lệ in mờ */
   const oBang = (d, k, { an = false, dam = false } = {}) => {
     const co = d.khach > 0 || k === 'khach', gt = co ? SO[k][2](d) : '–', mo = d.khach && it(d) && !['khach', 'don', 'tien'].includes(k);
-    return html`<td class="phai-chu so ${an ? 'bo-dd' : ''}" data-nhan="${SO[k][0]}" title="${mo ? `Dưới ${IT} khách, chỉ để tham khảo. ` : ''}${co ? SO[k][3](d) : ''}">${mo ? html`<span class="cl-it">${gt}</span>` : dam ? html`<b>${gt}</b>` : gt}</td>`;
+    return html`<td class="phai-chu so ${an ? 'bo-dd' : ''}" data-nhan="${SO[k][0]}" title="${mo ? `Dưới ${IT} khách, chỉ để tham khảo. ` : ''}${co ? SO[k][3](d) : ''}">${mo ? html`<span class="cl-it">${gt}</span>` : dam ? html`<b>${gt}</b>` : gt}${k === 'chot' && co ? thanh(k, d) : ''}</td>`;
   };
   const dauBang = (ten, ks) => html`<thead><tr><th>${ten}</th>${ks.map(k => html`<th class="phai-chu" title="${SO[k][1]}">${SO[k][0]}</th>`)}</tr></thead>`;
-  const chiSo = (d, ks) => html`<dl class="cl-so">${ks.map(k => html`<div title="${SO[k][1]}"><dt>${SO[k][0]}</dt><dd class="so ${d.khach && it(d) && !['khach', 'don', 'tien'].includes(k) ? 'cl-it' : ''}">${SO[k][2](d)}</dd><dd class="cl-phu so">${SO[k][3](d)}</dd></div>`)}</dl>`;
+  /* Số nào là một tỷ lệ thì có thanh: [tử, mẫu, màu] */
+  const TY = { khach: d => [d.da_cham_han, d.den_han, 'xanh'], dung_hen: d => [d.dung_hen, d.viec, 'xanh'], noi: d => [d.noi, d.khach, 'xanh'], tu_choi: d => [d.tu_choi, d.khach, 'do'], chot: d => [d.chot, d.khach, 'la'], giao: d => [d.giao, d.don, 'la'] };
+  const thanh = (k, d) => { const [a, b, m] = TY[k]?.(d) || []; return b ? html`<span class="cl-vach ${m}" aria-hidden="true"><i style="width:${BD.phan(a, b).toFixed(1)}%"></i></span>` : ''; };
+  /* Gom theo ý: bỏ bao nhiêu công, được gì */
+  const Y = [['Công sức', 'goi', 'xanh', ['khach', 'dung_hen', 'noi', 'lan']], ['Kết quả', 'tien', 'la', ['chot', 'don', 'giao', 'tien', 'm_khach', 'tu_choi']]];
+  const chiSo = (d, ks, dau = 'h3') => html`<div class="cl-y">${Y.map(([ten, i, m, cua]) => html`<section class="${dau === 'h2' ? 'khoi' : ''}"><div class="cl-y-dau"><i class="o-icon ${m}" aria-hidden="true">${icon(i)}</i>${dau === 'h2' ? html`<h2>${ten}</h2>` : html`<h3>${ten}</h3>`}</div>
+    <dl class="cl-so">${cua.filter(k => ks.includes(k)).map(k => html`<div title="${SO[k][1]}"><dt>${SO[k][0]}</dt><dd class="so ${d.khach && it(d) && !['khach', 'don', 'tien'].includes(k) ? 'cl-it' : ''}">${SO[k][2](d)}</dd>${thanh(k, d)}<dd class="cl-phu so">${SO[k][3](d)}</dd></div>`)}</dl></section>`)}</div>`;
   /* Một dòng đầy đủ mọi số, mở khi bấm vào dòng */
   const xemDong = (d, ten) => App.modal({ tieuDe: ten, than: html`${chiSo(d, Object.keys(SO).filter(k => k !== 'dung_hen' || 'viec' in d))}${d.khach && it(d) ? html`<p class="mo nho-chu">Dưới ${IT} khách, tỷ lệ chỉ để tham khảo.</p>` : ''}` });
 
@@ -41,10 +47,10 @@
     const t = d.tong, cu = d.truoc.tong, dt = cong(t, 'doanh_thu'), don = cong(t, 'don_con'), lan = cong(t, 'lan'), cho = cong(t, 'chua_du'), dg = cong(t, 'dang_giao');
     const gap = t.M.doanh_thu && dt ? dt / t.M.doanh_thu : 0, m = (a, b) => b ? Math.round(a / b * 10) / 10 : null, cong1 = m(lan, don), congCu = m(cong(cu, 'lan'), cong(cu, 'don_con')), congM = m(t.M.lan, t.M.don_con);
     return html`<div class="cl-dau"><div class="dai-so">
-        ${oSo({ ten: 'Doanh thu nhờ chăm lại', so: fmt.tien(dt), doi: doiKy(dt, cong(cu, 'doanh_thu')), phu: !gap ? '' : gap >= 1.05 ? `Gấp ${gap.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần data mới` : `Bằng ${Math.round(gap * 100)}% data mới`, chinh: true, giai: 'Tiền các đơn đã giao thành công nhờ chăm khách đang theo, data nguội và khách cũ' })}
-        ${oSo({ ten: 'Đơn nhờ chăm lại', so: fmt.so(don), doi: doiKy(don, cong(cu, 'don_con')), phu: dg ? `${fmt.so(dg)} đang giao` : '', giai: 'Không tính đơn hủy và hoàn' })}
-        ${oSo({ ten: 'Công để có một đơn', so: cong1 == null ? '–' : fmt.so(cong1) + ' lần', doi: cong1 == null ? '' : doiKy(cong1, congCu, { nguoc: true }), phu: congM == null ? '' : `Data mới ${fmt.so(congM)} lần`, giai: 'Số lần liên hệ chia cho số đơn' })}
-        ${oSo({ ten: 'Còn có thể ra đơn', so: fmt.so(cho) + ' khách', phu: `Nói chuyện chưa quá ${d.quy_tac.tinh_don} ngày`, giai: 'Khách đã nói chuyện, chưa có đơn và chưa từ chối' })}</div>
+        ${oSo({ ten: 'Doanh thu nhờ chăm lại', so: fmt.tien(dt), doi: doiKy(dt, cong(cu, 'doanh_thu')), phu: !gap ? '' : gap >= 1.05 ? `Gấp ${gap.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần data mới` : `Bằng ${Math.round(gap * 100)}% data mới`, chinh: true, icon: 'tien', giai: 'Tiền các đơn đã giao thành công nhờ chăm khách đang theo, data nguội và khách cũ' })}
+        ${oSo({ ten: 'Đơn nhờ chăm lại', so: fmt.so(don), doi: doiKy(don, cong(cu, 'don_con')), phu: dg ? `${fmt.so(dg)} đang giao` : '', icon: 'xe', mau: 'xanh', giai: 'Không tính đơn hủy và hoàn' })}
+        ${oSo({ ten: 'Công để có một đơn', so: cong1 == null ? '–' : fmt.so(cong1) + ' lần', doi: cong1 == null ? '' : doiKy(cong1, congCu, { nguoc: true }), phu: congM == null ? '' : `Data mới ${fmt.so(congM)} lần`, icon: 'goi', mau: 'ngoc', giai: 'Số lần liên hệ chia cho số đơn' })}
+        ${oSo({ ten: 'Còn có thể ra đơn', so: fmt.so(cho) + ' khách', phu: `Nói chuyện chưa quá ${d.quy_tac.tinh_don} ngày`, icon: 'khach', mau: 'vang', giai: 'Khách đã nói chuyện, chưa có đơn và chưa từ chối' })}</div>
       <section class="khoi"><div class="khoi-dau"><h2>Doanh thu theo nhóm khách</h2>${BD.chuGiai(loatDT(d))}</div><div data-bd></div></section></div>`;
   };
   const loatDT = d => { const so = t => [...ABC, 'M'].map(k => t[k].doanh_thu); return [{ ten: 'Kỳ trước', so: so(d.truoc.tong), mau: BD.XAM }, { ten: 'Kỳ này', so: so(d.tong), mau: BD.MAU[0] }]; };
@@ -85,9 +91,15 @@
   };
   const cachChia = nhom => ['moc', 'ly_do', 'nv', 'nguon', ...(nhom === 'B' ? ['tuoi', 'dot'] : [])];
   const COT = ['khach', 'noi', 'tu_choi', 'don', 'chot', 'tien', 'm_khach', 'lan'];
+  /* Dòng tốt, dòng kém: tỷ lệ chốt so với mức chung của cả bảng. Chỉ xét dòng đủ khách, và cần từ hai dòng để có cái mà so */
+  const xet = ds => {
+    const du = ds.filter(d => d.khach && !it(d)), chung = chia(ds.reduce((t, d) => t + d.chot, 0), ds.reduce((t, d) => t + d.khach, 0));
+    return d => { if (du.length < 2 || !chung || !du.includes(d)) return ''; const r = d.chot / d.khach / chung; return r >= 1.25 ? 'tot' : r <= .6 ? 'kem' : ''; };
+  };
   const bangChia = (ds, ten, nv) => {
+    const loai = xet(ds), nhan = d => ({ tot: html`<span class="cl-nhan tot" title="Tỷ lệ chốt cao hơn mức chung của bảng từ 25%">▲ Tốt</span>`, kem: html`<span class="cl-nhan kem" title="Tỷ lệ chốt thấp hơn mức chung của bảng từ 40%">▼ Kém</span>` })[loai(d)] || '';
     const max = Math.max(1, ...ds.map(d => d.khach));
-    return phanDs => html`<table class="cl-chia">${dauBang(ten, COT)}<tbody>${phanDs.map(d => html`<tr data-id="${ds.indexOf(d)}" tabindex="0"><td class="dau-the">${nv ? html`<div class="co-dd">${ddNV(d.khoa)}<b>${d.name}</b></div>` : html`<b>${d.name}</b>`}<span class="cl-vach" aria-hidden="true"><i style="width:${(d.khach / max * 100).toFixed(1)}%"></i></span></td>${COT.map(k => oBang(d, k, { an: ['noi', 'tu_choi', 'tien', 'lan'].includes(k), dam: k === 'don' || k === 'm_khach' }))}</tr>`)}</tbody></table>`;
+    return phanDs => html`<table class="cl-chia">${dauBang(ten, COT)}<tbody>${phanDs.map(d => html`<tr class="${loai(d)}" data-id="${ds.indexOf(d)}" tabindex="0"><td class="dau-the">${nv ? html`<div class="co-dd">${ddNV(d.khoa)}<b>${d.name}</b>${nhan(d)}</div>` : html`<b>${d.name}</b>${nhan(d)}`}<span class="cl-vach" aria-hidden="true"><i style="width:${(d.khach / max * 100).toFixed(1)}%"></i></span></td>${COT.map(k => oBang(d, k, { an: ['noi', 'tu_choi', 'tien', 'lan'].includes(k), dam: k === 'don' || k === 'm_khach' }))}</tr>`)}</tbody></table>`;
   };
 
   const cachTinh = d => App.modal({ tieuDe: 'Cách tính', keo: true, rong: 'cl-cach', than: html`
@@ -96,6 +108,7 @@
     <h3>Kỳ xem</h3><p>Tính theo ngày chăm, không theo ngày lên đơn. Khách vừa chăm còn có thể ra đơn, nên số của kỳ đang chạy sẽ còn tăng.</p>
     <h3>Từng con số</h3><dl>${Object.values(SO).map(s => html`<div><dt>${s[0]}</dt><dd>${s[1]}</dd></div>`)}<div><dt>Còn có thể ra đơn</dt><dd>Khách nói chuyện chưa quá ${d.quy_tac.tinh_don} ngày, chưa có đơn, chưa từ chối.</dd></div></dl>
     <h3>Data nguội</h3><dl><div><dt>Để nguội bao lâu</dt><dd>Số ngày từ lần liên hệ trước tới lần chăm lại.</dd></div><div><dt>Đợt chăm lại</dt><dd>Mỗi lần khách nguội từ ${d.quy_tac.nguoi} ngày rồi được chăm lại là một đợt mới. Đợt 1 là lần theo đầu tiên.</dd></div></dl>
+    <h3>Dòng tốt, dòng kém</h3><p>So tỷ lệ chốt của dòng với mức chung của cả bảng: cao hơn từ 25% là tốt, thấp hơn từ 40% là kém. Dòng dưới ${IT} khách thì không xét.</p>
     <h3>Số in mờ</h3><p>Dưới ${IT} khách, tỷ lệ chỉ để tham khảo.</p>` });
 
   /* Tab đang chọn luôn nằm trong tầm nhìn khi hàng tab vuốt ngang */
@@ -117,7 +130,7 @@
       const veBang = () => {
         const [, cot, lay, ket] = CHIA[st.xem], ds = lay(d.chi_tiet[st.nhom]), cau = ket?.(ds);
         chonTab($$('[data-xem]', ct), b => b.dataset.xem === st.xem);
-        const h = ve($('[data-bang]', ct), html`${cau ? html`<p class="cl-ket">${cau}</p>` : ''}<div class="bang the" data-b></div>`);
+        const h = ve($('[data-bang]', ct), html`${cau ? html`<p class="cl-ket"><i class="o-icon vang" aria-hidden="true">${icon('dich')}</i><span>${cau}</span></p>` : ''}<div class="bang the" data-b></div>`);
         App.chiaTrang($('[data-b]', h), ds, bangChia(ds, cot, st.xem === 'nv'));
         const mo = tr => { const x = ds[+tr.dataset.id]; xemDong(x, x.name); };
         on(h.lastElementChild, 'click', 'tr[data-id]', mo);
@@ -130,7 +143,7 @@
         if (!st.nhom) return ve(ct, soSanh(d));
         const t = d.tong[st.nhom];
         if (!cachChia(st.nhom).includes(st.xem)) st.xem = 'moc';
-        ve(ct, html`<section class="khoi">${chiSo(t, ['khach', 'dung_hen', 'noi', 'tu_choi', 'chot', 'giao', 'm_khach', 'lan'])}</section>
+        ve(ct, html`${chiSo(t, ['khach', 'dung_hen', 'noi', 'tu_choi', 'chot', 'giao', 'm_khach', 'lan'], 'h2')}
           ${t.khach ? html`<div class="cl-chia-tab"><div class="tab" role="group" aria-label="Chia theo">${cachChia(st.nhom).map(k => html`<button type="button" data-xem="${k}">${CHIA[k][0]}</button>`)}</div></div><div data-bang></div>` : trong(`${goi()} chưa chăm khách nào trong nhóm này`, '', nutThang())}`);
         if (t.khach) veBang();
       };

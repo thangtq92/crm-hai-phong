@@ -1,0 +1,49 @@
+---
+ten: Đơn nào được tính vào doanh thu
+hoi: Vì sao số trên CRM khác số tôi tự cộng?
+tom: Mọi màn dùng chung một cách tính. Khác nhau thường do đơn hủy, đơn hoàn, đơn đổi hoặc khác ngày.
+ai: quanly, giam_doc, truong_nhom, sale
+man: don, bao-cao, dashboard
+tep: loi/crm/doanh_so.py, loi/web/js/bc-tong-quan.js, loi/web/js/don.js
+tiep: doc-so-moi-sang, do-cham-lai
+---
+Khi hai con số khác nhau, trước hết hỏi chúng đang đếm cái gì. Đây là cách CRM đếm.
+
+## Cách tính chung
+
+| Con số | Tính những gì |
+|---|---|
+| Doanh thu | Tiền của đơn lên trong kỳ, trừ đơn hủy và đơn hoàn |
+| Số đơn | Đơn bán còn hiệu lực, không đếm đơn đổi hàng |
+| [[Đã giao]] | Phần doanh thu mà khách đã nhận hàng |
+| [[Khách mua lại]] | Doanh thu từ đơn thứ hai trở đi của mỗi khách |
+
+Đơn đổi hàng không đếm là một đơn mới, nhưng tiền khách trả thêm vẫn cộng vào doanh thu. Số điện thoại khách vừa để lại mà chưa chọn món thì chưa phải đơn.
+
+## Doanh thu gồm những phần nào
+
+Mở Báo cáo, tìm khối [[Tiền của kỳ]]. Ba phần trên thanh màu cộng lại đúng bằng doanh thu của kỳ.
+
+:::hinh so-tien-ky Khối Tiền của kỳ trong Báo cáo
+thu | [[Đã thu]] | Tiền đã ghi nhận thu.
+giao | [[Đã giao, chưa thu]] | Khách đã nhận hàng, tiền chưa về công ty.
+chua | [[Chưa giao, chưa thu]] | Đơn còn đang chuẩn bị hoặc đang trên đường.
+hoan | [[Hoàn, hủy]] | Đơn không thành. Số này nằm ngoài doanh thu.
+:::
+
+Người nói 41 triệu, người nói 23 triệu thì có thể cả hai đều đúng: một người đọc doanh thu, một người đọc tiền đã thu.
+
+## Hay lệch ở đâu
+
+1. **Khác ngày.** CRM tính theo ngày lên đơn, sổ của hãng tính theo ngày giao.
+2. **Đơn vừa hoàn.** Đơn lên tuần trước, hôm nay mới hoàn, thì doanh thu tuần trước giảm đi.
+3. **Khác bộ lọc.** Một màn xem cả đội, màn kia chỉ xem một người.
+4. **Quyền xem.** Nhân viên chỉ thấy số của mình nên thấp hơn số của quản lý.
+
+:::vi-du
+Thứ Hai lên 10 đơn, tổng 5.000.000đ. Thứ Sáu có 1 đơn 500.000đ bị hoàn. Mở lại số của thứ Hai sẽ thấy 9 đơn, 4.500.000đ. Số không sai, chỉ là đơn đó không còn tính.
+:::
+
+:::luu-y
+Vẫn lệch sau khi kiểm bốn điều trên thì ghi lại ngày, tên màn, hai con số rồi báo quản lý. Có đủ ba thứ đó mới tìm ra nhanh.
+:::

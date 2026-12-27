@@ -16,21 +16,26 @@
       than.classList.add('bc-hoi-thoai');
       if (!n.lan && !d.su_co.length && !d.tieu_chi.so && !d.chu_de.length) { ve(than, html`${st.rong('cuộc gọi hay tin nhắn nào')}<section class="khoi">${trong('Chưa có cuộc gọi hay tin nhắn nào', 'Kết quả ghi sau mỗi lần liên hệ khách sẽ hiện ở đây.')}</section>`); return; }
       const oPt = (ten, a, b, a2, b2, giai) => oSo({ ten, so: chuPt(pt(a, b)), giai, doi: b ? doiKy(pt(a, b), pt(a2, b2), { diem: true }) : '', phu: b ? `${fmt.so(a)}/${fmt.so(b)}` : 'Chưa có' });
+      /* Đọc nhanh: lý do cản nhiều nhất, khách nhắc khó chịu chưa có phiếu, tiêu chí yếu nhất */
+      const lyDo1 = [...d.ly_do].sort((a, b) => b.khach - a.khach)[0], tc = d.tieu_chi, yeu = tc.so >= 3 ? tc.pt.map((v, i) => ({ v, i })).reduce((m, x) => x.v < m.v ? x : m) : null;
+      const ket = BD.ket([d.chua_phieu.length ? { muc: 'xau', chu: `${fmt.so(d.chua_phieu.length)} khách kêu khó chịu chưa có phiếu sự cố`, phu: 'Mở hồ sơ xem lại, cần thì lập phiếu', nut: { 'chua-phieu': '' } } : null,
+        lyDo1?.khach >= 5 ? { muc: 'y', chu: `Tập trả lời lý do "${lyDo1.ten}"`, phu: `${fmt.so(lyDo1.khach)} khách nêu, ${fmt.pt(lyDo1.chot, lyDo1.khach)} đã mua. Bấm xem câu trả lời`, nut: { ly: lyDo1.ten } } : null,
+        yeu ? { muc: 'y', chu: `Cần luyện: ${App.meta.kich_ban.cham_diem[yeu.i]?.ten || 'tiêu chí ' + (yeu.i + 1)}`, phu: `Chỉ đạt ${chuPt(yeu.v)}, thấp nhất trong ${tc.pt.length} tiêu chí`, href: App.duocVao('cham-diem') ? '#cham-diem' : '' } : null]);
       ve(than, html`<div class="dai-so">
           ${oSo({ ten: 'Lần liên hệ', so: fmt.so(n.lan), chinh: true, doi: doiKy(n.lan, c.lan), phu: `${fmt.so(n.khach)} khách`, giai: 'Cuộc gọi và tin nhắn đã ghi kết quả' })}
           ${oPt('Nói chuyện được', n.noi, n.lan, c.noi, c.lan, 'Lần liên hệ mà khách nói chuyện hoặc hẹn gọi lại')}
           ${oPt('Khách nghe máy', n.nghe, n.goi, c.nghe, c.goi, 'Cuộc gọi có người bắt máy, chia cho mọi cuộc gọi')}
           ${oPt('Ghi chú đủ ý', g.vua + g.dai, g.can, g2.vua + g2.dai, g2.can, `Lần nói chuyện có ghi chú từ ${g.tu_ro} từ trở lên, không kể chữ phần mềm tự thêm`)}
           ${oSo({ ten: 'Khách báo sự cố', so: fmt.so(n.su_co), phu: `Kỳ trước ${fmt.so(c.su_co)}${d.su_co.some(s => s.status === 'Đang xử lý') ? `, ${d.su_co.filter(s => s.status === 'Đang xử lý').length} đang xử lý` : ''}`, giai: 'Phiếu sự cố lập trong kỳ' })}</div>
-        <div class="o-luoi">
-          <section class="khoi r12"><div class="khoi-dau"><h2>Liên hệ ${st.tu === st.den ? 'trong ngày' : d.buoc === 7 ? 'theo tuần' : 'theo ngày'}</h2><div data-cg></div></div><div data-ve-ngay></div></section>
-          <section class="khoi r7"><div class="khoi-dau"><h2>Giờ nào dễ gặp khách</h2><div class="tab" role="group" aria-label="Xem số"><button type="button" data-gio="nghe" aria-pressed="true">Nghe máy</button><button type="button" data-gio="lan" aria-pressed="false">Số lần</button></div></div><div data-ve-gio></div></section>
-          <section class="khoi r5"><div class="khoi-dau"><h2>Kết quả</h2>${chon('kenh', [...new Set(d.kenh.map(k => k.kenh))], '', { rong: 'Mọi kênh', nhan: 'Kênh' })}</div><div data-ve-kq></div></section>
-          <section class="khoi r7"><div class="khoi-dau"><h2>Lý do khách chần chừ</h2><small>Bấm để xem cách trả lời</small></div><div data-ve-ly></div></section>
-          <section class="khoi r5"><div class="khoi-dau"><h2>Khách hay nhắc</h2><small>Đếm trong ghi chú</small></div><div data-ve-cd></div></section>
-          <section class="khoi r6"><div class="khoi-dau"><h2>Tiêu chí hay mất điểm</h2>${d.tieu_chi.so ? html`<small>${fmt.so(d.tieu_chi.so)} phiếu${d.tieu_chi.so < 3 ? ', còn ít' : ''}</small>` : ''}</div>${tieuChi(d.tieu_chi)}</section>
-          <section class="khoi r6"><h2>Ghi chú sau khi nói chuyện</h2>${ghiChu(d)}</section>
-          <section class="khoi r12"><h2>Sự cố khách nhắc tới</h2>${d.chua_phieu.length ? html`<button type="button" class="nhac vang bc-hoi-thoai-nhac" data-chua-phieu>${icon('canh')}<span><b>${fmt.so(d.chua_phieu.length)} khách</b> nhắc khó chịu, kích ứng trong ghi chú mà chưa có phiếu sự cố</span>${icon('phai')}</button>` : ''}<div data-ve-sc></div></section></div>`);
+        ${ket}<div class="o-luoi">
+          <section class="khoi r12"><div class="khoi-dau">${BD.tieu(`Liên hệ ${st.tu === st.den ? 'trong ngày' : d.buoc === 7 ? 'theo tuần' : 'theo ngày'}`)}<div data-cg></div></div><div data-ve-ngay></div></section>
+          <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Giờ nào dễ gặp khách')}<div class="tab" role="group" aria-label="Xem số"><button type="button" data-gio="nghe" aria-pressed="true">Nghe máy</button><button type="button" data-gio="lan" aria-pressed="false">Số lần</button></div></div><div data-ve-gio></div></section>
+          <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Kết quả')}${chon('kenh', [...new Set(d.kenh.map(k => k.kenh))], '', { rong: 'Mọi kênh', nhan: 'Kênh' })}</div><div data-ve-kq></div></section>
+          <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Lý do khách chần chừ')}<small>Bấm để xem cách trả lời</small></div><div data-ve-ly></div></section>
+          <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Khách hay nhắc')}<small>Đếm trong ghi chú</small></div><div data-ve-cd></div></section>
+          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Tiêu chí hay mất điểm')}${d.tieu_chi.so ? html`<small>${fmt.so(d.tieu_chi.so)} phiếu${d.tieu_chi.so < 3 ? ', còn ít' : ''}</small>` : ''}</div>${tieuChi(d.tieu_chi)}</section>
+          <section class="khoi r6">${BD.tieu('Ghi chú sau khi nói chuyện')}${ghiChu(d)}</section>
+          <section class="khoi r12">${BD.tieu('Sự cố khách nhắc tới')}${d.chua_phieu.length ? html`<button type="button" class="nhac vang bc-hoi-thoai-nhac" data-chua-phieu>${icon('canh')}<span><b>${fmt.so(d.chua_phieu.length)} khách</b> nhắc khó chịu, kích ứng trong ghi chú mà chưa có phiếu sự cố</span>${icon('phai')}</button>` : ''}<div data-ve-sc></div></section></div>`);
 
       /* Biểu đồ chính */
       const loat = [{ ten: 'Nói chuyện được', so: d.theo_ngay.map(x => x.noi) }, { ten: 'Chưa nói chuyện được', so: d.theo_ngay.map(x => x.lan - x.noi), mau: 'var(--m0)' }], bd = { nhan: d.theo_ngay.map(x => fmt.ngayNgan(x.tu)), loat, dang: 'so', chong: true, cao: 230 }, o = $('[data-ve-ngay]', than);

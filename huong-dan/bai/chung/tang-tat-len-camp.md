@@ -1,0 +1,73 @@
+---
+ten: Mỗi ngày quyết tăng, tắt, lên camp nào
+hoi: Ngày mai nên dồn tiền vào đâu và dừng chỗ nào?
+tom: Xử lý camp lỗ trước, tăng camp lãi sau, rồi lên camp mới trong mức tiền cho phép.
+ai: marketing, quanly
+man: dao-ads
+tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py
+tiep: doc-ads-theo-ma, quang-cao-co-lai-khong, xu-ly-don-hoan
+---
+Để camp lỗ chạy thêm một ngày là mất thêm một ngày tiền. Màn này xếp sẵn việc cho ngày mai và nói rõ vì sao, bạn chỉ cần xem lại rồi làm.
+
+Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng.
+
+:::luong
+Tắt, giảm | Chặn chỗ mất tiền trước
+Tăng | Thêm tiền cho camp lãi đều
+Cảnh báo | Theo dõi, chưa tăng
+Lên mới | Dùng phần tiền còn lại
+:::
+
+## Bước 1: Xem việc của ngày mai
+
+:::hinh mkt-dao Bốn ô màu là bốn nhóm việc
+the | [[Quyết định ngày mai]] | Phần làm hằng ngày. Hai phần bên cạnh để nhân bản và tra cứu.
+ky | Khoảng ngày | Xem hôm nay, hôm qua, 3 ngày hoặc 7 ngày. Hôm nay đơn còn về thêm.
+tat | [[Tắt, giảm]] | Camp đang mất tiền. Làm nhóm này trước.
+tang | [[Tăng ngân sách]] | Camp lãi đều, hoàn thấp.
+canh | [[Cảnh báo]] | Chưa phải tắt, nhưng đừng tăng.
+tran | Tiền chạy ngày mai | Còn được chi thêm bao nhiêu. Mức trần là trung bình 3 ngày gần nhất, thêm 20%.
+:::
+
+## Bước 2: Làm từng dòng
+
+:::hinh mkt-dao-bang Đọc lý do trước khi làm
+nen | [[Nên làm và vì sao]] | Tăng, giảm hay tắt, kèm lý do. Có dấu cảnh báo thì đọc kỹ.
+ns | [[Ngân sách]] | Số gạch ngang là mức đang tiêu, số đậm là mức nên đặt.
+ba | 3 ngày | Cột dùng để ra lời khuyên. Xanh là có lãi, đỏ là dưới hòa vốn.
+hoan | [[Hoàn, hòa vốn]] | Hàng hoàn càng nhiều thì mức hòa vốn càng cao.
+lam | [[Đã làm]] | Chỉnh trên Facebook xong thì đánh dấu, để người khác không làm lại.
+:::
+
+CRM khuyên theo những mốc này:
+
+- Đã chi từ {{du_an/msmile/ads.py:NGUONG[camp]}}đ mà chưa có đơn: tắt.
+- Dưới hòa vốn hai ngày liền, hoặc cộng ba ngày vẫn dưới hòa vốn: giảm 30%, lỗ nặng thì tắt.
+- Tỷ lệ hoàn từ {{du_an/msmile/ads.py:HOAN_LOAI}}%: không tăng, không nhân bản, dù ROAS đẹp.
+- Ba ngày chi chưa tới {{du_an/msmile/ads.py:NGUONG[camp]}}đ: chưa đủ để kết luận.
+
+:::luu-y
+CRM không tự bật, tắt hay đổi tiền. Khi quản lý chưa mở quyền điều khiển Facebook, bạn làm trên Facebook rồi quay lại đánh dấu Đã làm.
+:::
+
+## Bước 3: Lên camp mới
+
+Kéo xuống phần lên mới, bấm [[Lập đề xuất]]. CRM chọn mã hàng, trang, tài khoản đang tốt và ghi lý do từng dòng.
+
+1. Đọc lý do, sửa ngân sách ngay tại ô nếu cần. Muốn thêm camp riêng thì bấm [[Thêm dòng]].
+2. Duyệt từng dòng, hoặc bấm [[Duyệt tất cả]].
+3. Bấm [[Chép bảng]] để gửi cho người lên camp.
+4. Lên xong thì đánh dấu đã lên.
+
+Camp đang lãi có dòng nhắc nên nhân bản. Mở phần [[Nhân bản]] để chọn camp, bài và số bản. Phần này chỉ dùng được khi đã mở quyền điều khiển Facebook.
+
+## Xem lại camp cũ
+
+Mở [[Tra cứu camp]]. Mỗi camp có kết quả Không ra đơn, Yếu, Đạt, Tốt hoặc Chi còn ít. Xem được theo mã hàng, Page và tài khoản, cả camp đã tắt.
+
+:::vi-du
+Một camp có ROAS 3 ngày là 2,49, hòa vốn 2,79. CRM khuyên giảm từ 240.000đ xuống 170.000đ mỗi ngày. Bạn giảm trên Facebook, đánh dấu Đã làm. Ngày mai xem lại cột 3 ngày.
+:::
+:::do
+Cuối ngày, nhóm Tắt, giảm đã xong hết và tiền ngày mai không vượt mức trần.
+:::

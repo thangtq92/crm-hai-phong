@@ -1,0 +1,64 @@
+---
+ten: Đưa dữ liệu cũ vào và giữ dữ liệu an toàn
+hoi: Khách, đơn cũ đang ở Excel, Google Sheet thì đưa vào CRM ra sao?
+tom: Xem trước rồi mới nạp, biết cách sao lưu và chỉ xuất tệp khi thật cần.
+ai: quanly, giam_doc, marketing
+man: nap-so-lieu, cai-dat
+tep: du_an/msmile/web/js/nap-so-lieu.js, du_an/msmile/web/js/nap-khach.js, loi/web/js/nhap.js, loi/web/js/cai-dat.js, loi/crm/api_nhap.py, loi/crm/sao_luu.py
+tiep: chia-khach-cu, giu-ban-sao-du-lieu, vi-sao-so-khac-nhau
+---
+Danh sách khách cũ là tiền đang nằm trong tệp. Đưa vào CRM thì khách được chia người gọi, được nhắc lịch. CRM luôn cho xem trước, nên bạn không sợ nạp nhầm.
+
+## Nhập danh sách khách từ Excel
+
+Vào Cài đặt, mở [[Dữ liệu và sao lưu]], bấm [[Nhập khách]].
+
+:::hinh mkt-nhap Ba bước: chọn nguồn, kiểm tra, nhập
+tep | [[Chọn tệp Excel]] | Bấm để chọn, hoặc kéo tệp thả vào khung.
+mau | [[Tải tệp mẫu]] | Chưa có tệp thì điền theo mẫu này.
+cot | [[Các cột nhận được]] | Mở ra xem CRM hiểu những cột nào. Chỉ cột số điện thoại là bắt buộc.
+sheet | [[Hoặc lấy từ Google Sheet]] | Dán link nếu danh sách đang ở Google Sheet.
+:::
+
+1. Chọn tệp. Mỗi tệp tối đa {{loi/crm/api_nhap.py:TOI_DA_DONG}} dòng, nhiều hơn thì tách ra.
+2. Xem phần kiểm tra: bao nhiêu khách mới, bao nhiêu trùng, dòng nào lỗi. Sai cột thì sửa tệp rồi chọn lại.
+3. Chọn chia đều cho những ai, mỗi người gọi bao nhiêu khách một ngày, rồi mới nhập.
+
+:::luu-y
+Chia quá nhiều khách một ngày thì việc dồn lại, không ai gọi hết. Bắt đầu ít, theo kịp rồi tăng.
+:::
+
+## Nạp số quảng cáo, đơn, vận đơn cũ
+
+Màn Nạp dữ liệu cũ chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng.
+
+:::hinh mkt-nap Dán link, kiểm tra, rồi nạp
+link | [[Link Google Sheet]] | Dán link bảng tính đang dùng. CRM tự nhận phần nào là quảng cáo, đơn, khách.
+nap | [[Kiểm tra và nạp]] | Cho xem trước dòng mới, dòng cập nhật, dòng bỏ qua. Bạn đồng ý mới nạp.
+rieng | [[Giữ Sheet riêng tư]] | Nên dùng khi bảng có tên, số điện thoại khách. Làm một lần theo hướng dẫn hiện ra.
+excel | Nạp bằng Excel | Mở phần này nếu không dùng Google Sheet.
+moi | Số mới tới ngày nào | Ngày cũ hơn hôm qua là cần nạp thêm.
+su | [[Lịch sử nạp]] | Ai nạp, lúc nào, bao nhiêu dòng, có gì cần xem lại.
+:::
+
+Nạp lại số quảng cáo của cùng một ngày thì số mới thay số cũ, không bị cộng hai lần. Bảng vẫn cập nhật hằng ngày thì đặt CRM tự lấy mới mỗi ngày hoặc mỗi giờ.
+
+## Sao lưu và xuất dữ liệu
+
+:::hinh mkt-dl Phần Dữ liệu và sao lưu trong Cài đặt
+luu | [[Sao lưu ngay]] | CRM tự sao lưu khi đang mở. Bấm thêm trước khi nhập một tệp lớn.
+lay | [[Lấy lại dữ liệu cũ]] | Các bước đưa CRM về bản đã sao lưu. Nhờ người quản trị làm trên máy chủ.
+nhap | [[Nhập khách]] | Mở hộp nhập ở phần đầu bài.
+xuat | [[Xuất Excel]] | Tải danh sách khách. Chỉ người được cấp quyền mới thấy.
+mau | [[Xóa dữ liệu mẫu]] | Xóa khách dùng thử trước khi làm thật, để số liệu đúng.
+:::
+
+:::luu-y
+Lấy lại bản cũ thì những gì ghi sau lúc sao lưu sẽ không còn. Chỉ làm khi thật cần, và báo cả đội trước.
+:::
+:::quan-ly
+Tệp xuất ra có số điện thoại khách. Đừng gửi qua nhóm chat, dùng xong thì xóa. Chỉ cấp quyền xuất cho người thật sự cần.
+:::
+:::do
+Tổng số khách sau khi nhập khớp với phần kiểm tra, không có khách trùng, và lần sao lưu gần nhất là trong ngày.
+:::

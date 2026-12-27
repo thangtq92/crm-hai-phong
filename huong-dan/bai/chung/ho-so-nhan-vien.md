@@ -1,0 +1,62 @@
+---
+ten: Quản lý hồ sơ nhân viên
+hoi: Nhận người mới, ký hợp đồng, cho nghỉ việc thì làm gì trong CRM?
+tom: Một chỗ giữ hồ sơ, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
+ai: quanly
+man: nhan-vien
+tep: trung_tam/ns_ho_so.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js
+tiep: chot-cong-tinh-luong, ai-xem-duoc-gi
+---
+Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản vẫn mở. Màn Nhân viên gom những việc đó lên đầu trang để bạn xử lý trước. Màn này dành cho Quản trị nhân sự và Chủ hệ thống.
+
+## Mở màn, nhìn chỗ nào trước
+
+:::hinh ns-nv-ds Xử lý hết ô trên cùng rồi mới xem danh sách
+can | [[Cần xử lý]] | Hợp đồng, thử việc sắp hết hạn và việc nhận người, nghỉ việc còn dở. Bấm nút bên phải để làm luôn.
+tab | Nhóm nhân viên | Đang làm, thử việc, đã nghỉ.
+tim | Ô tìm | Gõ tên, mã hoặc số điện thoại.
+nguoi | Một nhân viên | Bấm vào dòng để mở hồ sơ.
+phong | [[Phòng ban]] | Thêm phòng, chọn trưởng phòng.
+them | [[Thêm nhân viên]] | Tạo hồ sơ cho người mới.
+:::
+
+CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
+
+## Nhận người mới
+
+:::hinh ns-nv-them Những ô ảnh hưởng tới chấm công, đơn từ và phép
+tk | [[Tài khoản CRM]] | Nối với tài khoản của người đó. Chưa nối thì họ chưa tự chấm công, gửi đơn được.
+phong | [[Phòng]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.
+ql | [[Quản lý trực tiếp]] | Người này duyệt đơn và xem công.
+vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng.
+cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không cần chấm công.
+viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các việc cần làm, khỏi quên.
+:::
+
+## Hợp đồng, thiết bị, việc cần làm
+
+:::hinh ns-nv-mo Mỗi hồ sơ có bốn mục
+nhac | Lời nhắc | Sắp hết hạn thì hiện ngay đầu hồ sơ, kèm nút xử lý.
+tab | Bốn mục | Thông tin, hợp đồng, tài sản, việc cần làm.
+tin | Thông tin công việc | Phòng, quản lý, ca làm, ngày phép.
+sua | [[Sửa]] | Đổi phòng, chức danh, quản lý, ca làm.
+khac | Nút ba gạch | Ghi nghỉ việc nằm ở đây.
+:::
+
+- Hết thử việc: bấm [[Chuyển chính thức]].
+- Hợp đồng sắp hết: mở mục Hợp đồng, bấm [[Gia hạn, ký mới]]. Hợp đồng cũ vẫn được giữ.
+- Giao máy, điện thoại: mở mục Tài sản, bấm [[Giao thiết bị]]. Nhận lại thì bấm [[Ghi đã trả]].
+
+## Khi có người nghỉ việc
+
+1. Mở hồ sơ, bấm nút ba gạch, chọn [[Ghi nghỉ việc]].
+2. Nhập ngày làm việc cuối và lý do. Người đó đang quản lý ai thì chọn người thay.
+3. Mở mục Việc cần làm, làm lần lượt: thu thiết bị, khóa tài khoản, bàn giao.
+
+:::luu-y
+Ghi nghỉ việc chưa khóa tài khoản CRM. Phải khóa tài khoản và giao lại khách trong ngày làm việc cuối.
+:::
+
+:::do
+Ô Cần xử lý không còn dòng nào quá hạn.
+:::

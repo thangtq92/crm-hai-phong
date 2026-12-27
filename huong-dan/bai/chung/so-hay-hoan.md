@@ -1,0 +1,66 @@
+---
+ten: Nhận ra số hay hoàn hàng trước khi gửi
+hoi: Làm sao tránh gửi hàng cho khách hay bom?
+tom: Mỗi sáng lọc đơn chờ gửi của khách từng hoàn, hay hủy. Gọi xác nhận kỹ hoặc xin cọc rồi mới gửi.
+ai: sale, truong_nhom
+man: don
+tep: loi/crm/don_pos.py, loi/crm/don_xl.py, loi/crm/muc_don.py, loi/web/js/don.js
+tiep: don-dang-o-dau, len-don-dung
+---
+Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. CRM xét lịch sử nhận, hoàn, hủy của từng khách để chỉ ra đơn nên cẩn thận.
+
+## Ai bị xếp vào khách rủi ro
+
+| Nhóm | Nghĩa là gì |
+|---|---|
+| {{loi/crm/don_xl.py:RUI_RO[bom]}} | Hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và chiếm từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc bị POS Cake báo xấu |
+| {{loi/crm/don_xl.py:RUI_RO[hoan]}} | Đã hoàn ít nhất một đơn |
+| {{loi/crm/don_xl.py:RUI_RO[huy]}} | Hủy từ {{loi/crm/don_xl.py:HAY_HUY}} đơn và nhiều hơn số đơn đã nhận |
+
+Một khách có thể thuộc nhiều nhóm. Tỷ lệ hoàn tính trên tổng đơn đã nhận và đã hoàn.
+
+## CRM nhắc lúc lên đơn
+
+Ở dự án có nối POS Cake, gõ số điện thoại là thấy cảnh báo ngay:
+
+- [[Số này từng hoàn hàng]]: tỷ lệ hoàn cao nhưng mới ít đơn.
+- [[Số này hay hoàn hàng]]: đủ cả số đơn lẫn tỷ lệ, nên xin cọc.
+- [[POS Cake đang cảnh báo số này]].
+
+:::vi-du
+Số 0900000 101 nhận 1 đơn, hoàn 2 đơn, tức hoàn khoảng 67%. CRM xếp vào hay hoàn. Số 0900000 102 nhận 9 đơn, hoàn 1 đơn, tức 10%: không cảnh báo.
+:::
+
+## Nên làm gì
+
+1. Đừng từ chối khách ngay. Gọi xác nhận lại món, giá, địa chỉ, ngày nhận.
+2. Hỏi khéo lần trước vì sao không nhận hàng. Nhiều khi do bưu tá không gọi được.
+3. Khách hay hoàn thì đề nghị chuyển khoản trước một phần.
+4. Ghi kết quả gọi vào đơn để người đóng hàng biết đã được gửi chưa.
+
+## Lọc cả loạt trước giờ gửi
+
+Ở màn Đơn hàng, bấm [[Khách bom, hoàn]]. Bạn sẽ thấy mọi đơn đang chờ gửi của khách rủi ro, không kể ngày lên đơn. Gọi lần lượt trước khi giao cho hãng.
+
+:::hinh kho-rui-ro Đơn chờ gửi của khách rủi ro
+nut | [[Khách bom, hoàn]] | Số bên cạnh là số đơn chưa gửi của khách rủi ro. Bấm để lọc.
+loc | Ô [[Khách rủi ro]] | Chỉ muốn xem một nhóm thì chọn ở đây, ví dụ {{loi/crm/don_xl.py:RUI_RO[huy]}}.
+chang | {{loi/crm/muc_don.py:TEN[cho]}} | Chỉ đơn ở mục này là còn kịp giữ lại. Mục khác thì hàng đã đi hoặc đã xong.
+tyle | Tỷ lệ hoàn của khách | Nằm ngay dưới số điện thoại. Màu đỏ là cao, nên xin cọc.
+:::
+
+Gọi xong thì ghi kết quả ngay trên đơn. Trên điện thoại mỗi đơn là một thẻ:
+
+:::hinh kho-rui-ro-dt Ghi kết quả gọi trên điện thoại
+tyle | Tỷ lệ hoàn | Nhìn trước khi gọi để biết nên hỏi gì.
+goi | [[Chưa gọi]] | Bấm vào để ghi: đã xác nhận, không nghe máy, hẹn gọi lại, sai số hoặc khách báo hủy.
+gui | [[Đã gửi hàng]] | Chỉ bấm khi khách đã xác nhận và hàng đã giao cho hãng.
+:::
+
+:::luu-y
+Lịch sử này chỉ gồm đơn dự án của bạn biết. Khách từng bom ở nơi khác có thể chưa hiện, nên đơn lớn vẫn nên gọi xác nhận.
+:::
+
+:::do
+Đơn có cảnh báo nào cũng đã có kết quả gọi xác nhận trước khi gửi.
+:::

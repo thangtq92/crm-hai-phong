@@ -32,10 +32,11 @@ def main():
             return 'Không khôi phục gì. Dữ liệu giữ nguyên'
         nguon = ds[int(chon) - 1][0]
     moi = DB_PATH + '.moi'
-    a, b = sqlite3.connect(nguon), sqlite3.connect(moi)
-    a.backup(b)
-    b.close()
-    a.close()
+    with sao_luu.mo_ban(nguon) as goc:
+        a, b = sqlite3.connect(goc), sqlite3.connect(moi)
+        a.backup(b)
+        b.close()
+        a.close()
     cat = time.strftime('.truoc-khoi-phuc-%Y%m%d-%H%M%S')
     for duoi in ('-wal', '-shm', ''):
         if os.path.exists(DB_PATH + duoi):

@@ -1,12 +1,14 @@
 """Nói chuyện với Trung tâm: kiểm danh tính Trung tâm ký trên từng yêu cầu, và API nội bộ. Xem GIAO-KEO.md mục 4 và 5."""
 import base64
+import datetime as dt
 import hashlib
 import hmac
 import json
 import os
+import sqlite3
 import time
 
-from . import api_anh, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules
+from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, kiem_so, quyen, rules, sao_luu, toan_canh, van_phong
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -117,12 +119,46 @@ def so_ban_do(db, b, q):
     return ban_do.du_lieu(db, tu, den)
 
 
+def so_toan_canh(db, b, q):
+    """Số cho Tổng quan 360. ttu, tden: kỳ trước, bỏ trống thì lấy khoảng dài bằng thế ngay trước đó."""
+    def khoang(a, b):
+        tu, den = doc_ngay(a, 'Từ ngày'), doc_ngay(b, 'Đến ngày')
+        if not tu <= den or core.cong_ngay(tu, 370) < den:
+            raise Loi('Khoảng ngày chưa đúng')
+        return tu, den
+    ky = khoang(q.get('tu'), q.get('den'))
+    dai = (dt.date.fromisoformat(ky[1]) - dt.date.fromisoformat(ky[0])).days
+    truoc = khoang(q.get('ttu'), q.get('tden')) if q.get('ttu') or q.get('tden') else (core.cong_ngay(ky[0], -dai - 1), core.cong_ngay(ky[0], -1))
+    return toan_canh.du_lieu(db, ky, truoc)
+
+
+def viec_van_phong(db, b, q):
+    return van_phong.du_lieu(db, doc_ngay(q.get('ngay'), 'Ngày'))
+
+
 def tin(db, b, q):
     try:
         moc = json.loads(q.get('moc') or '{}')
     except ValueError:
         moc = {}
     return bao_tin.tat_ca(db, moc if isinstance(moc, dict) else {})
+
+
+def so_kiem(db, b, q):
+    """Kết quả Kiểm tra dữ liệu, chỉ số đếm: không có tên dòng, mã đơn hay tên người. Chưa kiểm được thì so, tien là None.
+    Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không."""
+    kiem_so.nap()
+    ds = kiem_so.tom_tat(db)
+    kin = {m for m, p in kiem_so.SO.items() if set(p.quyen) - {'don', 'xem_het'}}
+    return {'luc': max((d['luc'] for d in ds), default=''), 'dang': bool(kiem_so.dang()),
+            'ds': [{k: d[k] for k in ('ma', 'ten', 'nhom', 'muc', 'tt', 'so', 'tien', 'loi', 'vi_sao', 'cach_sua')} | ({'tien': None} if d['ma'] in kin else {}) for d in ds]}
+
+
+def chay_kiem(db, b, q):
+    """Kiểm lại ngay, chạy nền. Trả {dang}: Trung tâm hỏi lại GET /noi-bo/kiem-so tới khi xong."""
+    kiem_so.nap()
+    kiem_so.chay_nen()
+    return {'dang': True}
 
 
 def bo_nho(db, b, q):
@@ -145,5 +181,28 @@ def tu_sua(db, b, q):
     return {'kq': kq, 'ly': ly}
 
 
-DUONG = {('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
-         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin}
+def mau(db, b, q):
+    return api_mau.dem(db)
+
+
+def mau_xoa(db, b, q):
+    """Chủ hệ thống xóa mọi dữ liệu mẫu để chạy thật. giu: nhân viên đang nối với tài khoản, không xóa."""
+    so = api_mau.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
+    nhat_ky(db, None, 'Xóa dữ liệu mẫu từ Trung tâm', f"{so['khach']} khách, {so['don']} đơn, {so['nv']} nhân viên")
+    return so
+
+
+def sao_luu_ngay(db, b, q):
+    core.LOCK.release()  # đọc bằng kết nối riêng, không bắt người đang lưu phải chờ
+    try:
+        sao_luu.tao()
+    except (OSError, sqlite3.Error):
+        raise Loi(sao_luu.loi_gan_nhat) from None
+    finally:
+        core.LOCK.acquire()
+    return {}
+
+
+DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
+         ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}

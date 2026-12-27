@@ -206,7 +206,7 @@
       const goi = () => loc.tu !== loc.den ? 'Kỳ này' : loc.tu === homNay() ? 'Hôm nay' : loc.tu === congNgay(homNay(), -1) ? 'Hôm qua' : 'Ngày này';
       const khoiChung = () => {
         const c = d.chung, i = ['thang', 'truoc'].includes(loc.ky) ? d.theo_thang.findIndex(t => t.thang === loc.tu.slice(0, 7)) : 0, cu = i > 0 ? d.theo_thang[i - 1] : null, yeu = c.tc.indexOf(Math.min(...c.tc));
-        return html`<section class="khoi r4 cd-chung"><h2>${!caDoi ? 'Điểm của tôi' : loc.nv ? App.tenNV(+loc.nv) : 'Cả đội'}</h2>${c.so ? html`
+        return html`<section class="khoi r4 cd-chung">${BD.tieu(!caDoi ? 'Điểm của tôi' : loc.nv ? App.tenNV(+loc.nv) : 'Cả đội', { icon: 'diem', mau: 'tim' })}${c.so ? html`
           <p class="cd-lon"><b class="so">${diem1(c.diem_tb)}</b><small>/${toiDa()}</small>${cu ? doiKy(c.diem_tb, cu.diem_tb, { diem: true }) : ''}</p>
           <p class="mo nho-chu">${c.so} phiếu${c.do_dang ? `, ${c.do_dang} đang chấm dở` : ''}${c.vi_pham ? html`, <b class="cd-do">${c.vi_pham} vi phạm</b>` : ''}</p>
           ${baNhom(nhomTB(c.tc))}<p class="cd-yeu"><span class="mo">Cần luyện:</span> ${tieuChi()[yeu].ten}</p>` : html`<p class="mo">${goi()} chưa có phiếu nào chấm đủ.</p>`}</section>`;
@@ -225,10 +225,10 @@
 
       const veThan = () => {
         const doi = caDoi && !loc.nv, nm = d.moi_ngoai, nutThang = loc.ky === 'thang' ? '' : html`<button type="button" class="nut" data-sang-thang>Xem tháng này</button>`;
-        if (!d.thang.length) return ve(than, trong('Chưa có phiếu chấm nào', cham ? 'Nghe lại một cuộc gọi rồi chấm theo 10 tiêu chí.' : 'Khi cuộc gọi của bạn được chấm, điểm và góp ý sẽ hiện ở đây.'));
+        if (!d.thang.length) return ve(than, html`<section class="khoi">${trong('Chưa có phiếu chấm nào', cham ? 'Nghe lại một cuộc gọi rồi chấm theo 10 tiêu chí. Bấm Chấm cuộc gọi ở góc trên để bắt đầu.' : 'Khi cuộc gọi của bạn được chấm, điểm và góp ý sẽ hiện ở đây.')}</section>`);
         ve(than, html`${nm ? html`<div class="nhac cd-nhac cd-moi">${icon('chuong')}<span>Có ${fmt.so(nm.so)} phiếu chấm mới của cuộc gọi ngày khác.</span><button type="button" data-moi-ngoai>Xem ngay</button></div>` : ''}${d.kem.length ? html`<div class="nhac vang cd-nhac">${icon('lich')}<span><b>Đến ngày kèm lại:</b> ${d.kem.slice(0, 6).map((s, i) => html`${i ? ', ' : ''}<button type="button" data-kem="${s.id}">${caDoi ? s.user_name : 'phiếu ' + fmt.ngay(s.call_date)} (${fmt.ngayNgan(s.ngay_kem)})</button>`)}${d.kem.length > 6 ? ` và ${d.kem.length - 6} người nữa` : ''}</span></div>` : ''}
-          ${d.tong || !doi ? html`<div class="o-luoi cd-tren">${khoiChung()}<section class="khoi r8">${doi ? html`<h2>Từng nhân viên</h2>${d.tb.length ? html`<div class="bang the cd-nv" data-tb></div>` : html`<p class="mo">${goi()} chưa có phiếu nào chấm đủ.</p>`}`
-            : html`<div class="khoi-dau"><h2>Điểm theo tháng</h2>${caDoi ? html`<button type="button" class="nut phu be" data-ca-doi>${icon('trai')}Cả đội</button>` : ''}</div>${d.theo_thang.length ? html`<div data-bd></div>` : html`<p class="mo">Chưa có phiếu nào chấm đủ.</p>`}`}</section></div>` : ''}
+          ${d.tong || !doi ? html`<div class="o-luoi cd-tren">${khoiChung()}<section class="khoi r8">${doi ? html`${BD.tieu('Từng nhân viên')}${d.tb.length ? html`<div class="bang the cd-nv" data-tb></div>` : html`<p class="mo">${goi()} chưa có phiếu nào chấm đủ.</p>`}`
+            : html`<div class="khoi-dau">${BD.tieu('Điểm theo tháng')}${caDoi ? html`<button type="button" class="nut phu be" data-ca-doi>${icon('trai')}Cả đội</button>` : ''}</div>${d.theo_thang.length ? html`<div data-bd></div>` : html`<p class="mo">Chưa có phiếu nào chấm đủ.</p>`}`}</section></div>` : ''}
           <div class="bang the cd-ds" data-ds>${d.tong ? html`${phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi })}${bangPhieu()}` : trong(`${goi()} chưa có phiếu chấm nào${loc.nv ? ' của ' + App.tenNV(+loc.nv) : ''}`, '', nutThang)}</div>`);
         if ($('[data-tb]', than)) App.chiaTrang($('[data-tb]', than), d.tb, bangNV);
         if ($('[data-bd]', than)) BD.duong($('[data-bd]', than), { nhan: d.theo_thang.map(t => `${t.thang.slice(5)}/${t.thang.slice(2, 4)}`), loat: [{ ten: 'Điểm trung bình', so: d.theo_thang.map(t => t.diem_tb) }], dang: diem1, cao: innerWidth <= 860 ? 180 : 236 });

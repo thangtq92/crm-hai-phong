@@ -1,0 +1,76 @@
+---
+ten: Đặt giá, combo và khuyến mại một lần cho cả nhóm
+hoi: Làm sao để ai cũng báo khách cùng một giá?
+tom: Khai sản phẩm và duyệt giá, tạo combo, tạo khuyến mại. Lên đơn đúng điều kiện là CRM tự giảm.
+ai: quanly, giam_doc, sale
+man: san-pham
+tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py
+tiep: len-don-dung, khach-xin-giam-gia, ton-kho-dut-hang
+---
+Mỗi người nhớ một giá thì khách mua hai lần thấy hai số khác nhau. Đặt giá và ưu đãi ở màn Sản phẩm, mọi đơn đều tính theo đó.
+
+Người quản lý giá thêm, sửa và duyệt được. Người khác mở màn này để xem giá, xem ảnh gửi khách.
+
+## Nhìn chỗ nào trước
+
+:::hinh kho-san-pham Màn Sản phẩm
+loc | Lọc theo tình trạng | Xem [[Chưa duyệt giá]] trước. Mã chưa duyệt thì sale chưa lên đơn được.
+tab | Ba tab | Sản phẩm, Combo và Khuyến mại.
+them | [[Thêm sản phẩm]] | Khai mã mới.
+anh | [[Tải ảnh hàng loạt]] | Đưa ảnh nhiều mã lên một lượt.
+menu | Nút ba chấm | Sửa, duyệt giá, ngừng bán hoặc bán lại.
+:::
+
+## Thêm một sản phẩm
+
+1. Bấm [[Thêm sản phẩm]], nhập mã, tên và giá bán. Mã không đổi được về sau, nên đặt ngắn và dễ nhớ.
+2. Hàng có màu, size thì khai đủ để sale chọn đúng lúc lên đơn.
+3. Thêm ảnh để sale gửi khách.
+4. Bật [[Giá đã duyệt]] khi giá đã chốt, rồi lưu.
+
+Sửa giá thì dấu duyệt tự bỏ, phải duyệt lại. Nhờ vậy không ai bán theo giá mới khi quản lý chưa xem. Đơn đã lên vẫn giữ giá cũ.
+
+:::luu-y
+Không bán nữa thì chọn ngừng bán, đừng xóa. Mã đã có trong đơn không xóa hẳn được, vì xóa là mất lịch sử của khách.
+:::
+
+## Tạo combo
+
+Combo là nhiều món bán chung với giá tốt hơn mua lẻ. Mở tab Combo, bấm [[Tạo combo]].
+
+:::hinh kho-combo Tạo combo hai món
+ten | Tên combo | Đặt tên sale đọc lên là hiểu.
+mon | Chọn món | Bấm vào món để thêm, chỉnh số lượng bên phải. Phải có từ hai món.
+gia | Giá combo | Đặt [[Giá trọn gói]], hoặc giảm một số tiền, hoặc giảm phần trăm.
+han | Thời gian | Để trống là chạy mãi.
+lai | Dòng tóm tắt | Mua lẻ bao nhiêu, khách trả bao nhiêu. Đọc lại dòng này trước khi lưu.
+:::
+
+Khi lên đơn đủ món của combo, CRM tự tính giá combo.
+
+## Tạo khuyến mại
+
+Mở tab Khuyến mại, bấm [[Tạo khuyến mại]].
+
+:::hinh kho-km Tạo khuyến mại giảm 5% cho đơn từ 500.000đ
+gi | Khách được gì | Giảm tiền, giảm phần trăm, [[Miễn phí giao]] hoặc [[Tặng sản phẩm]].
+tu | [[Đơn từ]] | Đơn đạt mức này mới được giảm. Để trống là mọi đơn.
+ai | Khách nào | Mọi khách, chỉ khách mới, hoặc chỉ khách cũ.
+cong | [[Cộng thêm với combo]] | Tắt thì đơn chỉ được một ưu đãi, CRM chọn mức lợi hơn cho khách.
+bat | [[Đang bật]] | Tắt để dừng ngay, không cần xóa.
+tom | Dòng tóm tắt | Đọc như đọc cho khách nghe. Thấy lạ thì sửa điều kiện.
+:::
+
+:::vi-du
+Combo 2 áo bớt 88.000đ. Khuyến mại giảm 5% cho đơn từ 500.000đ không cộng với combo. Chị Lan mua đúng 2 áo đó, mua lẻ 688.000đ, giảm 5% được khoảng 34.000đ. CRM lấy giá combo vì chị được lợi hơn.
+:::
+
+Khuyến mại hay combo đã có đơn dùng thì chỉ tắt, không xóa được.
+
+## Khi dự án nối POS Cake
+
+Lúc kết nối đang bật, combo và khuyến mại lấy từ POS Cake về và chỉ xem ở CRM. Muốn thêm, sửa thì làm bên POS Cake.
+
+:::do
+Không còn mã nào đang bán ở mục Chưa duyệt giá, và sale không phải hỏi lại giá khi đang nói chuyện với khách.
+:::

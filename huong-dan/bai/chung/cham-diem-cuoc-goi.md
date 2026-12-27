@@ -1,0 +1,68 @@
+---
+ten: Chấm cuộc gọi để kèm sale
+hoi: Sale gọi nhiều mà chốt ít, làm sao biết yếu ở khâu nào?
+tom: Nghe lại cuộc gọi, chấm theo 10 tiêu chí. Máy chỉ ra tiêu chí cần luyện và nhắc ngày kèm lại.
+ai: truong_nhom, quanly, sale, cskh
+man: cham-diem
+tep: loi/web/js/cham-diem.js, loi/crm/api_diem.py
+tiep: goi-khach-voi-tro-ly, khach-moi-bi-nguoi, doc-so-moi-sang
+---
+Nói "em gọi chưa tốt" thì không ai biết sửa gì. Chấm theo từng tiêu chí thì thấy rõ người này hỏi khách chưa kỹ, người kia chưa biết chốt.
+
+:::luong
+Nghe lại | Chọn một cuộc gọi
+Chấm | 10 tiêu chí, thang 100 điểm
+Kèm | Chọn một điểm để luyện
+Chấm lại | Xem có tiến bộ không
+:::
+
+## Bước 1: Xem đội đang yếu ở đâu
+
+:::hinh so-cham-diem Màn Chấm điểm cuộc gọi
+nhac | [[Đến ngày kèm lại]] | Người đã hẹn kèm lại hôm nay. Bấm vào tên để mở phiếu cũ.
+chung | Điểm cả đội | Trung bình các phiếu trong kỳ, so với tháng trước.
+luyen | [[Cần luyện]] | Tiêu chí cả đội đang yếu nhất. Lấy làm chủ đề họp tuần này.
+nv | [[Từng nhân viên]] | Bấm vào một người để xem điểm theo tháng.
+ds | Danh sách phiếu | Bấm vào phiếu để đọc lại góp ý.
+cham | [[Chấm cuộc gọi]] | Mở phiếu chấm mới.
+:::
+
+## Bước 2: Chấm một cuộc gọi
+
+:::hinh so-cham-phieu Nghe tới đâu bấm tới đó
+dau | [[Nhân viên]] | Chọn người gọi, ngày gọi. Có mã cuộc gọi thì ghi để sau tìm lại.
+chuan | [[Chuẩn chấm]] | Mở ra để xem thế nào là làm đủ ở từng tiêu chí.
+muc | Mức điểm | Từ [[Không làm]] đến [[Đủ]]. Bấm lại lần nữa là bỏ chọn.
+gop | Góp ý | Ghi câu nên nói lại cho đúng, ngay ở tiêu chí đó.
+tong | Tổng điểm | Tự cộng khi bạn chấm. Bên cạnh ghi còn mấy tiêu chí.
+luu | [[Lưu dở]] | Chấm đủ hết thì nút đổi thành [[Lưu phiếu]].
+:::
+
+Kéo xuống cuối phiếu để điền phần còn lại:
+
+- **Vi phạm nghiêm trọng:** cam kết điều trị, nói sai thông tin, tự ý ưu đãi, ép khách. Chọn Có thì phiếu là Không đạt, dù điểm cao.
+- **Điểm mạnh, cần cải thiện:** mỗi phần một ý là đủ.
+- **Cam kết và ngày kèm lại:** đến ngày, tên người đó hiện ở đầu màn.
+
+| Tổng điểm | Xếp loại |
+|---|---|
+| Từ 90 | Xuất sắc |
+| Từ 85 | Tốt |
+| Từ 70 | Đạt |
+| Dưới 70 | Chưa đạt |
+
+:::vi-du
+Sale mẫu 3 được 78 điểm, thấp nhất ở phần khai thác nhu cầu. Trưởng nhóm chọn đúng một việc để luyện: tóm lại nhu cầu của khách trước khi tư vấn. Hẹn một tuần sau nghe lại một cuộc mới.
+:::
+
+## Người được chấm thấy gì
+
+Nhân viên chỉ thấy phiếu của mình, phiếu mới có nhãn Mới. Phiếu đang chấm dở thì nhân viên chưa thấy.
+
+:::quan-ly
+Chấm đều vài cuộc mỗi tuần tốt hơn chấm dồn cuối tháng. Nên lấy cả cuộc chốt được lẫn cuộc không chốt được.
+:::
+
+:::do
+Mỗi sale biết một điều cần luyện tuần này, và lần chấm sau điểm ở tiêu chí đó tăng lên.
+:::

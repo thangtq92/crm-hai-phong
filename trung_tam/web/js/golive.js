@@ -7,7 +7,7 @@ const veGolive = async (el, q) => {
   const { ds } = await api.get('/tt/api/golive'), nay = ds[0];
   const ngay = b => { const m = b.luc.match(/^(\d+)\/(\d+)\/(\d+)/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; }, tuan = ds.filter(b => ngay(b) > congNgay(homNay(), -7));
   const tong = (d, k) => d.reduce((a, b) => a + b[k].length, 0);
-  ve(el, html`<div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo">Mỗi lần đưa bản mới lên trang chính được ghi lại ở đây</p></div>${skThe('golive')}</div>
+  ve(el, html`<div class="dau"><div><h1>Sức khỏe hệ thống</h1><p class="mo">Mỗi lần đưa bản mới lên trang chính được ghi lại ở đây</p></div></div>${skThe('golive')}
     ${nay ? html`<div class="gl-tren"><section class="gl-nay"><small>Đang chạy</small><b>Bản ${nay.so}</b><p>${nay.tom}</p><span>Lên lúc ${nay.luc}</span></section>
       ${[[tuan.length, 'lần lên trong 7 ngày'], [tong(tuan, 'moi'), 'cập nhật trong 7 ngày'], [tong(tuan, 'sua'), 'lỗi đã sửa trong 7 ngày'], [ds.length, 'bản từ trước tới nay']].map(([n, t]) => html`<div class="gl-so"><b class="so">${fmt.so(n)}</b><span>${t}</span></div>`)}</div>
     <div class="gl-loc"><input type="search" data-tim placeholder="Tìm: Msmile, đơn hàng, 3.4..." aria-label="Tìm trong lịch sử Golive" autocomplete="off"><div class="tab" role="group" aria-label="Loại">${[['', 'Tất cả'], ...GL_NHOM].map(([k, t]) => html`<button type="button" data-loai="${k}" aria-pressed="${String(!k)}">${t}</button>`)}</div></div>

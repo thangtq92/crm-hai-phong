@@ -1,6 +1,13 @@
 /* Trang Khách hàng */
 .khach-chi-dd, .khach-xep-dd { display: none; }
-.khach-tab { margin-bottom: 14px; }
+/* Nhóm khách: vừa là số tổng, vừa là nút lọc */
+.khach-tab { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 14px; }
+.khach-tab button { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 10px 13px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong); color: var(--chu); font: inherit; text-align: left; overflow: hidden; cursor: pointer; } .khach-tab button:hover { border-color: var(--chinh-vien); }
+.khach-tab button > span { min-width: 0; } .khach-tab small { display: block; color: var(--chu-mo); font-weight: 600; line-height: 1.25; } .khach-tab b { font-size: 19px; line-height: 1.25; font-weight: 680; }
+.khach-ty { position: absolute; inset: auto 0 0; height: 4px; background: #e8edf5; } .khach-ty i { display: block; height: 100%; background: var(--m1); }
+.khach-tab [aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: #fff; } .khach-tab [aria-pressed=true] small { color: #c6d4e8; } .khach-tab [aria-pressed=true] .o-icon { background: #ffffff24; color: #fff; } .khach-tab [aria-pressed=true] .khach-ty { background: #ffffff2b; } .khach-tab [aria-pressed=true] .khach-ty i { background: var(--vang-hp); }
+@media (min-width: 861px) and (max-width: 1300px) { .khach-tab .o-icon { display: none; } }
+@media (min-width: 861px) { .khach-tab:has(> :nth-child(9)) .o-icon { display: none; } }
 
 /* Hàng công cụ: tìm, lọc, xếp */
 .khach-cong-cu { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -18,7 +25,10 @@
 /* Bảng */
 [data-bang][aria-busy] { opacity: .55; transition: opacity .15s .12s; }
 .khach-bang .cat { display: block; } .khach-bang b.cat { font-weight: 600; }
-.khach-han { font-weight: 600; } .khach-thieu { color: var(--vang); font-weight: 600; }
+/* Hẹn gọi: quá hạn đỏ, hôm nay vàng, còn lại để yên */
+.khach-hen { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; font-weight: 600; white-space: nowrap; } .khach-hen .icon { width: 15px; height: 15px; color: var(--chu-mo); } .khach-hen:is(.tre, .nay) { padding: 0 9px 0 7px; border-radius: 11px; font-size: var(--chu-nho); line-height: 22px; } .khach-hen.tre { background: var(--do-nhat); color: var(--do); } .khach-hen.nay { background: var(--vang-nhat); color: var(--vang); } .khach-hen:is(.tre, .nay) .icon { color: inherit; }
+.khach-thieu { display: inline-flex; align-items: center; gap: 5px; color: var(--vang); font-weight: 600; } .khach-thieu .icon { width: 15px; height: 15px; }
+.khach-nv { display: flex; align-items: center; gap: 8px; min-width: 0; } .khach-o-tien b { font-weight: 650; } .khach-vach { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: #e8edf5; overflow: hidden; } .khach-vach i { display: block; height: 100%; margin-left: auto; border-radius: 2px; background: var(--m2); }
 .khach-bang th button { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; } .khach-bang th button:hover, .khach-bang th[aria-sort$=ending] { color: var(--chinh); }
 .khach-bang th i { width: 9px; font-size: 9px; font-style: normal; } .khach-bang th:not([aria-sort$=ending]) i { display: none; }
 .khach-bang tr.khach-duoc-chon, .khach-bang tbody tr.khach-duoc-chon:hover { background: var(--chinh-nhat); }
@@ -40,11 +50,11 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
   .khach-bang th:first-child { border-top-left-radius: 11px; } .khach-bang th:nth-last-child(2) { border-top-right-radius: 11px; }
   .khach-bang tbody tr { scroll-margin: 110px 0 80px; } .khach-bang tbody tr:focus-visible { outline-offset: -2px; }
   .khach-bang .khach-o-chon { width: 44px; padding: 0; } .khach-bang .khach-o-chon + * { padding-left: 4px; }
-  .khach-bang .khach-o-tt { width: 178px; } .khach-bang .khach-o-nhom { width: 15%; } .khach-bang .khach-o-viec { width: 19%; } .khach-bang .khach-o-nv { width: 150px; } .khach-bang .khach-o-tien { width: 122px; text-align: right; }
-  .khach-o-goi { display: none; }
+  .khach-bang .khach-o-tt { width: 178px; } .khach-bang .khach-o-nhom { width: 15%; } .khach-bang .khach-o-viec { width: 19%; } .khach-bang .khach-o-nv { width: 176px; } .khach-bang .khach-o-tien { width: 122px; text-align: right; }
+  .khach-o-goi, .khach-bang .khach-o-nguon { display: none; }
 }
-@media (min-width: 1500px) {
-  .khach-bang .khach-o-tt { width: 200px; } .khach-bang .khach-o-nhom { width: 19%; } .khach-bang .khach-o-viec { width: 23%; } .khach-bang .khach-o-nv { width: 170px; } .khach-bang .khach-o-tien { width: 150px; }
+@media (min-width: 1500px) { /* màn rộng: thêm cột Nguồn thay cho khoảng trống, không cột nào quá 250px */
+  .khach-bang .khach-o-nguon { display: table-cell; width: 170px; } .khach-bang .khach-o-ten { width: 245px; } .khach-bang .khach-o-tt { width: 200px; } .khach-bang .khach-o-nhom { width: 205px; } .khach-bang .khach-o-viec { width: 225px; } .khach-bang .khach-o-nv { width: 185px; } .khach-bang .khach-o-tien { width: 155px; }
 }
 @media (min-width: 861px) and (max-width: 1180px) {
   .khach-bang .khach-o-nhom { display: none; } .khach-bang .dd { width: 28px; height: 28px; font-size: 11px; } .khach-bang .co-dd { gap: 8px; } .khach-bang .khach-o-tt { width: 172px; } .khach-bang .khach-o-nv { width: 146px; } .khach-bang .khach-o-tien { width: 118px; }
@@ -52,7 +62,7 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
 
 @media (max-width: 860px) {
   .khach-chi-dd { display: inline; } .khach-nut { display: none; } .trang-khach .dau { margin: 0; }
-  .tab.khach-tab { max-width: none; margin-bottom: 8px; }
+  .khach-tab { grid-auto-columns: max-content; gap: 8px; margin: 0 -12px 8px; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; } .khach-tab button { min-height: 52px; padding: 6px 12px 9px 8px; } .khach-tab b { font-size: 16px; }
   .khach-cong-cu { position: sticky; top: calc(var(--cao-tren) + env(safe-area-inset-top, 0px)); z-index: 3; margin: 0 -12px 4px; padding: 6px 12px; background: var(--nen); }
   .khach-tim { flex: 1 1 0; } .khach-chu-loc, .khach-xep { display: none; } .khach-xep-dd { display: block; } .khach-cong-cu .nut { padding: 0 12px; } .khach-cong-cu .khach-them { display: inline-flex; padding: 0 8px; }
   .khach-chip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; margin-bottom: 8px; } .khach-chip button { flex: none; min-height: 36px; border-radius: 18px; }
@@ -62,7 +72,7 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
   .khach-o-goi a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tot-nhat); color: var(--tot); } .khach-o-goi a:active { background: var(--tot); color: #fff; }
   .bang.the.khach-bang td.khach-o-tt { grid-column: 1; grid-row: 2; } .bang.the.khach-bang td.khach-o-viec { grid-column: 2 / 4; grid-row: 2; display: flex; justify-content: flex-end; gap: 6px; font-size: 14px; }
   .khach-o-viec > * { flex: none; } .khach-bang .khach-o-viec small { flex: 0 1 auto; min-width: 0; font-size: 14px; }
-  .bang.the.khach-bang :is(.khach-o-nhom, .khach-o-nv, .khach-o-tien, .khach-o-chon) { display: none; }
+  .bang.the.khach-bang :is(.khach-o-nguon, .khach-o-nhom, .khach-o-nv, .khach-o-tien, .khach-o-chon) { display: none; }
   .khach-dang-chon .bang.the.khach-bang tbody tr { padding-left: 48px; } .khach-dang-chon .bang.the.khach-bang td.khach-o-chon { display: grid; place-items: center; position: absolute; inset: 0 auto 0 0; width: 48px; } .khach-dang-chon .bang.the.khach-bang td.khach-o-goi { visibility: hidden; }
   .khach-o-chon input { width: 22px; height: 22px; } .khach-bang tr.khach-duoc-chon { border-color: var(--chinh-vien) !important; background: var(--chinh-nhat) !important; }
   .khach-cong-cu { flex-wrap: wrap; } .khach-cong-cu .cho-pt { order: 9; }

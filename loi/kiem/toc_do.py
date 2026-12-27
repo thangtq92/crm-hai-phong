@@ -1,4 +1,5 @@
 """Giao diện gộp và nén, bộ nhớ đệm trình duyệt, nhiều người đọc ghi cùng lúc."""
+import datetime as dt
 import gzip
 import http.client
 import json
@@ -11,6 +12,8 @@ from crm import du_an, giao_dien, goi
 
 # Cỡ gói đầu sau nén, tính bằng nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển phần ít dùng sang gói tải sau (SAU trong giao_dien.py) trước khi nghĩ tới nâng số
 GOI_DAU, GOI_CHAT, GOI_RIENG = 245, 29, 24  # phần chung; thêm khi dự án có hộp chat; thêm khi dự án có tệp riêng
+
+NAY = dt.date.today()
 
 
 def _lay(t, p, **dau):
@@ -72,6 +75,28 @@ def kiem(t):
     t.ok('tệp gốc vẫn mở được', _lay(t, giao_dien._JS.findall(goc)[0])[0] == 200)
     anh = re.search(r'/img/[\w.-]+\?v=\w+', trang + d.decode() + kieu)
     t.ok('ảnh có mã phiên bản, giữ lâu', not anh or 'immutable' in _lay(t, anh[0])[2].getheader('Cache-Control'))
+
+    # Bộ nhớ báo cáo: bảng nào đổi thì báo cáo đọc bảng đó mới tính lại
+    def dem():
+        return t.sql("SELECT bang,so FROM nhip_bang ORDER BY 1")
+    kh = t.khach()
+    truoc = t.ql.get('cham_lai_khach_hang')[1]['khach']
+    t.sql("INSERT INTO orders(customer_id,subtotal,total,receiver,phone,address,pay,eta,status,created,hang,so_luong) VALUES(?,500000,500000,'Thử','0900000000','Hà Nội','cod','','Giao thành công',?,'thử',1)", kh, f'{NAY - dt.timedelta(days=20)}T09:00:00')
+    t.ok('báo cáo thấy ngay đơn vừa thêm', t.ql.get('cham_lai_khach_hang')[1]['khach'] == truoc + 1)
+    t.sql("UPDATE orders SET status='Hủy đơn' WHERE customer_id=?", kh)
+    t.ok('báo cáo thấy ngay đơn vừa hủy', t.ql.get('cham_lai_khach_hang')[1]['khach'] == truoc)
+    t.sql("UPDATE orders SET status='Giao thành công' WHERE customer_id=?", kh)
+    t.sql('DELETE FROM orders WHERE customer_id=?', kh)
+    t.ok('báo cáo thấy ngay đơn vừa xóa', t.ql.get('cham_lai_khach_hang')[1]['khach'] == truoc)
+    a = dem()
+    t.sql('UPDATE customers SET name=name, updated=updated WHERE id=?', kh)
+    t.ok('ghi đè đúng số cũ thì không tính là đổi', dem() == a)
+    t.sql("INSERT INTO nhat_ky(viec,chi_tiet,created) VALUES('thử','',?)", f'{NAY}T00:00:00')
+    khac = {x[0] for x, y in zip(dem(), a) if x != y}
+    t.ok('mỗi bảng đếm riêng, ghi bảng này không làm bảng khác tính lại', khac == {'nhat_ky'}, khac)
+    bang = {r[0].lower() for r in t.sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite%' AND name<>'nhip_bang'")}
+    t.ok('mọi bảng đều có dấu thay đổi', bang == {r[0] for r in a}, bang ^ {r[0] for r in a})
+    t.ok('người khác quyền không lấy nhầm kết quả của quản lý', t.s1.get('cham_lai_khach_hang')[0] == 403)
 
     # 30 người vừa đọc vừa ghi: không ai bị lỗi, không mất ghi chú nào
     ids = [t.khach() for _ in range(10)]

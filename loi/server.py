@@ -18,20 +18,21 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing'):
     importlib.import_module('crm.api_' + m)
-for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'hoi_quy'):
+for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'cham_lai_khach_hang'):
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
 du_an.nap_api()
+importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên
 
 PORT = int(os.environ.get('CRM_PORT') or 8686)
 CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạng: tên header mang IP thật, vd CF-Connecting-IP
@@ -42,7 +43,7 @@ KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password'
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
-NANG = ('/api/bao_cao', '/api/cham_lai', '/api/hoi_quy', '/api/ban_do', '/api/xuat', '/api/don/xuat')  # báo cáo, xuất Excel đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
+NANG = ('/api/bao_cao', '/api/cham_lai', '/api/ban_do', '/api/xuat', '/api/don/xuat')  # báo cáo, xuất Excel đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
 _luot_nang, _KHONG_CHO, _nang_cua = threading.BoundedSemaphore(1), contextlib.nullcontext(), {}
 
 
@@ -168,6 +169,10 @@ def meta(x):
             'hom_nay': core.hom_nay(), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
 
 
+def dong_goi(kq):
+    return json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode()
+
+
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     server_version = 'CRM'
@@ -229,7 +234,11 @@ class H(BaseHTTPRequestHandler):
                 db.execute(*gia_han)
                 db.commit()  # chức năng báo lỗi thì phiên vẫn được gia hạn
             extra = [self.cookie(tk)]
-        return fn(Ctx(db, us, body, q, data, ip)), extra
+        tinh = lambda: fn(Ctx(db, us, body, q, data, ip))
+        if method != 'GET' or duong not in core.NHO_CA or not isinstance(db, core.KetNoiDoc):
+            return tinh(), extra
+        khoa = us['id'], us['role'], tuple(sorted(us['quyen'])), core.hom_nay(), tuple(sorted(q.items()))
+        return core.nho(db, duong, khoa, lambda: core.San(dong_goi(tinh())), 12), extra
 
     def duoc_goi(self, db, tk, method, duong, can, mo):
         us = self.nguoi_dung(db, tk)
@@ -312,10 +321,12 @@ class H(BaseHTTPRequestHandler):
                 return self.tra(200, kq.data, kq.mime, cache='private, max-age=31536000, immutable')
             if isinstance(kq, Tep):
                 return self.tra(200, kq.data, kq.mime, [('Content-Disposition', "attachment; filename*=UTF-8''" + quote(kq.name))])
+            if isinstance(kq, core.San):
+                return self.tra(200, kq, extra=extra)
             kq = kq if kq is not None else {'ok': True}
             if '_cookie' in kq:
                 extra, kq = [self.cookie(kq['_cookie'])], {'ok': True}
-            self.tra(200, json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode(), extra=extra)
+            self.tra(200, dong_goi(kq), extra=extra)
         except Loi as e:
             self.loi(e.code, e.msg)
         except (ConnectionError, TimeoutError):
@@ -353,7 +364,7 @@ class H(BaseHTTPRequestHandler):
                 except BaseException:
                     db.rollback()
                     raise
-        self.tra(200, json.dumps(kq, ensure_ascii=False, separators=(',', ':')).encode())
+        self.tra(200, dong_goi(kq))
 
     def cookie(self, tk):
         return ('Set-Cookie', f'crm={tk}; Path=/; HttpOnly; SameSite=Strict;{" Secure;" if CONG_KHAI else ""} Max-Age={GIU_DANG_NHAP * 3600 if tk else 0}')
@@ -446,6 +457,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
+    threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
     ip = ip_mang()
     print(f'CRM {du_an.TEN} đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if ip:

@@ -12,7 +12,7 @@ import threading
 import time
 
 MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-        '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'}
+        '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.json': 'application/json; charset=utf-8'}
 MAI, HOI_LAI = 'public, max-age=31536000, immutable', 'no-cache'
 CSS = re.compile(r'<link rel="stylesheet" href="(/(?:da/|tt/)?css/[^"?]+)">\n?')
 JS = re.compile(r'<script src="(/(?:da/|tt/)?js/[^"?]+)"></script>\n?')

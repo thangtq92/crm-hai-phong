@@ -1,0 +1,264 @@
+{
+  "ten": "Hướng dẫn CRM Hải Phong",
+  "cau_dau": "Bạn đang cần giải quyết việc gì?",
+  "tom": "Hướng dẫn dùng CRM theo việc kinh doanh: giữ khách mới, chốt đơn, giao hàng, kéo khách cũ quay lại, đọc số và quản lý đội ngũ.",
+  "chan": "Tên khách, số điện thoại và số tiền trong các bài đều là ví dụ.",
+  "dia_chi": "",
+  "bat_dau": {
+    "sale": [
+      "mot-ngay-voi-crm",
+      "len-don-dung",
+      "khach-khong-nghe-may"
+    ],
+    "truong_nhom": [
+      "khach-bi-bo-quen",
+      "chia-khach-cu",
+      "don-dang-o-dau"
+    ],
+    "quanly": [
+      "doc-so-moi-sang",
+      "ai-xem-duoc-gi",
+      "do-cham-lai"
+    ]
+  },
+  "man": {
+    "dashboard": "doc-so-moi-sang",
+    "viec": "mot-ngay-voi-crm",
+    "viec.ghi": "khach-khong-nghe-may#ghi-ket-qua-trong-nua-phut",
+    "tin-nhan": "tra-loi-tin-nhan",
+    "lich": "lich-cham-soc",
+    "tro-ly": "goi-khach-voi-tro-ly",
+    "mkt-nghien-cuu": "nghien-cuu-thi-truong",
+    "mkt-noi-dung": "ke-hoach-noi-dung",
+    "mkt-quang-cao": "quang-cao-co-lai-khong",
+    "dao-ads": "tang-tat-len-camp",
+    "ads-pos": "doc-ads-theo-ma",
+    "phan-tich": "doc-ads-theo-ma#buoc-2-di-vao-tung-camp-tung-ma",
+    "khach": "khach-bi-bo-quen#tim-va-giao-khach-o-man-khach-hang",
+    "khach.ho-so": "khach-bi-bo-quen#mo-ho-so-mot-khach",
+    "tien-trinh": "khach-moi-bi-nguoi#nhin-ca-nhom-khach",
+    "khai-thac": "khai-thac-khach",
+    "chia-khach": "chia-khach-cu",
+    "don": "don-dang-o-dau",
+    "don.len": "len-don-dung",
+    "hoan-hang": "xu-ly-don-hoan#man-hoan-hang-ghi-ket-qua-tung-cuoc-goi",
+    "pos-hoan": "xu-ly-don-hoan#man-hang-hoan-theo-pos-cake",
+    "san-pham": "san-pham-gia-combo",
+    "pos-kho": "ton-kho-dut-hang",
+    "bao-cao": "doc-so-moi-sang",
+    "cham-lai-khach-hang": "do-cham-lai#khach-co-quay-lai-khong",
+    "cham-lai": "do-cham-lai#cong-cham-co-ra-don-khong",
+    "ban-do": "ban-do-giao-hang",
+    "pos-doi-chieu": "doi-chieu-pos",
+    "kiem-so": "tim-cho-bat-thuong",
+    "cham-diem": "cham-diem-cuoc-goi",
+    "ket-noi": "noi-pos-cake",
+    "dong-bo": "doi-chieu-pos#man-dong-bo-pos-don-co-sang-duoc-khong",
+    "nap-so-lieu": "nap-du-lieu-cu#nap-so-quang-cao-don-van-don-cu",
+    "cai-dat": "ai-xem-duoc-gi",
+    "cai-dat.quy-trinh": "quy-trinh-cham-lai",
+    "cai-dat.chinh-sach": "khach-xin-giam-gia#dat-muc-va-chinh-sach",
+    "cai-dat.du-lieu": "nap-du-lieu-cu#sao-luu-va-xuat-du-lieu",
+    "cai-dat.nhat-ky": "nhat-ky-su-dung#ai-da-sua-gi",
+    "chon": "mot-ngay-voi-crm",
+    "tong-quan": "nhin-ca-cong-ty",
+    "van-phong": "nhin-ca-cong-ty#xem-van-phong-dang-lam-gi",
+    "nhan-vien": "ho-so-nhan-vien",
+    "cham-cong": "cham-cong#dat-ca-lam",
+    "don-tu": "don-tu",
+    "bang-cong": "chot-cong-tinh-luong",
+    "bang-luong": "chot-cong-tinh-luong#tinh-luong-trinh-va-duyet",
+    "phieu-luong": "cong-luong-cua-toi",
+    "ho-so-toi": "cong-luong-cua-toi#ho-so-cua-toi",
+    "du-an": "tai-khoan-du-an#xem-va-mo-them-du-an",
+    "nhan-su": "tai-khoan-du-an",
+    "cai-dat-ht": "cai-dat-he-thong",
+    "thong-bao": "thong-bao",
+    "gui-tb": "thong-bao#gui-tin-cho-nhan-vien",
+    "suc-khoe": "suc-khoe-he-thong",
+    "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
+    "nhat-ky": "nhat-ky-su-dung",
+    "don-tu.duyet": "don-tu#duyet-don",
+    "don-tu.phep": "don-tu#dat-ngay-le-va-ngay-phep",
+    "bang-cong.ngay": "chot-cong-tinh-luong#moi-ngay-xem-ai-chua-toi",
+    "bang-cong.thang": "chot-cong-tinh-luong#cuoi-thang-chot-cong",
+    "cai-dat.phan-quyen": "ai-xem-duoc-gi#khi-vai-tro-co-san-chua-vua",
+    "cai-dat.nhan-vien": "ai-xem-duoc-gi#doi-vai-tro-cho-mot-nguoi",
+    "nhan-su.cu": "tai-khoan-du-an#mot-nguoi-hien-hai-lan-trong-danh-sach",
+    "cai-dat-ht.bm": "cai-dat-he-thong#giu-tai-khoan-an-toan",
+    "cai-dat-ht.gio": "cai-dat-he-thong#gio-lam-va-cham-cong",
+    "cai-dat-ht.sl": "giu-ban-sao-du-lieu",
+    "nhat-ky.truy-cap": "nhat-ky-su-dung#co-ai-vao-la-khong",
+    "mkt-noi-dung.kenh": "ke-hoach-noi-dung#buoc-3-giu-nhip-tung-kenh",
+    "mkt-quang-cao.camp": "quang-cao-co-lai-khong#buoc-1-len-camp",
+    "mkt-quang-cao.chi": "quang-cao-co-lai-khong#buoc-2-nhap-chi-phi-moi-ngay",
+    "dao-ads.tra-cuu": "tang-tat-len-camp#xem-lai-camp-cu",
+    "dao-ads.nhan-ban": "tang-tat-len-camp#buoc-3-len-camp-moi",
+    "san-pham.combo": "san-pham-gia-combo#tao-combo",
+    "san-pham.km": "san-pham-gia-combo#tao-khuyen-mai",
+    "khai-thac.hang": "khai-thac-khach#co-hang-moi-ve-thi-bao-ai",
+    "khai-thac.lan2": "khai-thac-khach#keo-khach-mua-lan-2"
+  },
+  "nhom": [
+    {
+      "ten": "Bắt đầu",
+      "hinh": "co",
+      "chuong": [
+        {
+          "ten": "Làm quen với CRM",
+          "tom": "Việc ai cũng làm mỗi ngày.",
+          "bai": [
+            "mot-ngay-voi-crm",
+            "cham-cong",
+            "don-tu",
+            "cong-luong-cua-toi",
+            "thong-bao"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Bán hàng",
+      "hinh": "gio",
+      "chuong": [
+        {
+          "ten": "Giữ khách mới",
+          "tom": "Từ lúc khách hỏi tới lúc chịu mua.",
+          "bai": [
+            "khach-moi-bi-nguoi",
+            "goi-khach-voi-tro-ly",
+            "khach-khong-nghe-may",
+            "khach-bi-bo-quen",
+            "lich-cham-soc",
+            "tra-loi-tin-nhan"
+          ]
+        },
+        {
+          "ten": "Chốt đơn",
+          "tom": "Lên đơn đúng, giảm giá có kiểm soát.",
+          "bai": [
+            "len-don-dung",
+            "khach-xin-giam-gia"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Giao hàng",
+      "hinh": "xe",
+      "chuong": [
+        {
+          "ten": "Theo đơn, bớt hàng hoàn",
+          "tom": "Từ lúc gửi hàng tới khi khách nhận.",
+          "bai": [
+            "don-dang-o-dau",
+            "so-hay-hoan",
+            "xu-ly-don-hoan",
+            "khach-khieu-nai"
+          ]
+        },
+        {
+          "ten": "Hàng hóa, kho và POS Cake",
+          "tom": "Giá đúng, đủ hàng, số khớp hai bên.",
+          "bai": [
+            "san-pham-gia-combo",
+            "ton-kho-dut-hang",
+            "noi-pos-cake",
+            "doi-chieu-pos"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Chăm khách cũ",
+      "hinh": "tim",
+      "chuong": [
+        {
+          "ten": "Kéo khách quay lại",
+          "tom": "Chăm sau mua, gọi lại, đo kết quả.",
+          "bai": [
+            "khach-mua-mot-lan",
+            "quy-trinh-cham-lai",
+            "chia-khach-cu",
+            "khai-thac-khach",
+            "do-cham-lai"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Marketing",
+      "hinh": "loa",
+      "chuong": [
+        {
+          "ten": "Nội dung",
+          "tom": "Biết khách cần gì, đăng đều đúng hẹn.",
+          "bai": [
+            "nghien-cuu-thi-truong",
+            "ke-hoach-noi-dung"
+          ]
+        },
+        {
+          "ten": "Quảng cáo",
+          "tom": "Tiền vào đâu, ra bao nhiêu đơn thật.",
+          "bai": [
+            "quang-cao-co-lai-khong",
+            "doc-ads-theo-ma",
+            "tang-tat-len-camp"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Quản lý",
+      "hinh": "cot",
+      "chuong": [
+        {
+          "ten": "Đọc số để ra quyết định",
+          "tom": "Xem nhanh, hiểu đúng cách tính.",
+          "bai": [
+            "doc-so-moi-sang",
+            "nhin-ca-cong-ty",
+            "ban-do-giao-hang",
+            "vi-sao-so-khac-nhau",
+            "tim-cho-bat-thuong"
+          ]
+        },
+        {
+          "ten": "Đội ngũ và phân quyền",
+          "tom": "Ai xem được gì, ai làm được gì, làm tốt tới đâu.",
+          "bai": [
+            "ai-xem-duoc-gi",
+            "tai-khoan-du-an",
+            "cham-diem-cuoc-goi"
+          ]
+        },
+        {
+          "ten": "Nhân sự, công và lương",
+          "tom": "Từ hồ sơ tới phiếu lương.",
+          "bai": [
+            "ho-so-nhan-vien",
+            "chot-cong-tinh-luong"
+          ]
+        }
+      ]
+    },
+    {
+      "ten": "Vận hành hệ thống",
+      "hinh": "may",
+      "chuong": [
+        {
+          "ten": "Giữ phần mềm chạy tốt",
+          "tom": "Cài đặt, dữ liệu, cảnh báo.",
+          "bai": [
+            "cai-dat-he-thong",
+            "giu-ban-sao-du-lieu",
+            "nap-du-lieu-cu",
+            "suc-khoe-he-thong",
+            "nhat-ky-su-dung"
+          ]
+        }
+      ]
+    }
+  ]
+}

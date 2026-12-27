@@ -28,12 +28,14 @@
     tai(1);
   }
 
+  /* Số nào oSo đoán icon chưa đúng thì khai ở đây */
+  const HINH = { lai: ['tien', 'la'], lai_sau_qc: ['tien', 'la'], tl_mat: ['lui', 'do'] };
   /* ---------- Bảng, biểu đồ ---------- */
-  const bang = (d, ds) => html`<div class="bang the tc-bang"><table><thead><tr><th>${chieu(d.ch.dong)}</th>${d.ch.so.map(k => html`<th class="phai-chu" title="${cs(k).giai}">${cs(k).ten}</th>`)}</tr></thead><tbody>${ds.map(r => r.tong ? html`<tr class="tc-tong"><td class="dau-the">Tổng</td>${d.ch.so.map(k => html`<td class="phai-chu so" data-nhan="${cs(k).ten}">${so(k, r.so[k])}</td>`)}</tr>` : html`<tr>
-    <td class="dau-the"><button type="button" class="bcb-lk" data-dong-don="${r.k}" title="${r.ten}">${r.ten}</button></td>${d.ch.so.map(k => html`<td class="phai-chu so" data-nhan="${cs(k).ten}">${so(k, r.so[k])}${r.thieu && ['von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'].includes(k) ? '*' : ''}${r.truoc ? html`<small>${doi(k, r.so[k], r.truoc[k])}</small>` : ''}</td>`)}</tr>`)}</tbody></table></div>`;
+  const bang = (d, ds) => html`<div class="bang the tc-bang"><table><thead><tr><th>${chieu(d.ch.dong)}</th>${d.ch.so.map(k => html`<th class="phai-chu" title="${cs(k).giai}">${cs(k).ten}</th>`)}</tr></thead><tbody>${ds.map(r => r.tong ? html`<tr class="tc-tong dong-tong"><td class="dau-the">Tổng</td>${d.ch.so.map(k => html`<td class="phai-chu so" data-nhan="${cs(k).ten}">${so(k, r.so[k])}</td>`)}</tr>` : html`<tr>
+    <td class="dau-the"><button type="button" class="bcb-lk" data-dong-don="${r.k}" title="${r.ten}">${r.ten}</button></td>${d.ch.so.map(k => html`<td class="phai-chu so" data-nhan="${cs(k).ten}">${k === d.ch.o && r.so[k] > 0 ? BD.oVach(so(k, r.so[k]), r.so[k], Math.max(...d.dong.map(x => x.so[k] || 0))) : so(k, r.so[k])}${r.thieu && ['von', 'lai', 'tl_lai', 'tran_qc', 'lai_sau_qc'].includes(k) ? '*' : ''}${r.truoc ? html`<small>${doi(k, r.so[k], r.truoc[k])}</small>` : ''}</td>`)}</tr>`)}</tbody></table></div>`;
   const cheo = (d, ds) => { const k = d.ch.o, { cot } = d.cheo, o = ds.map(r => d.cheo.so[r.k].map(v => v?.[0] ?? null)), max = Math.max(0, ...d.dong.flatMap(r => (d.cheo.so[r.k] || []).map(v => v?.[0] || 0)));
     return html`<div class="bang tc-cheo"><table><thead><tr><th>${chieu(d.ch.dong)}</th>${cot.map(c => html`<th class="phai-chu">${c[1]}</th>`)}<th class="phai-chu">Tổng</th></tr></thead><tbody>${ds.map((r, i) => html`<tr><td title="${r.ten}">${r.ten}</td>${o[i].map((v, j) => html`<td class="phai-chu so" style="--dam:${max && v > 0 ? Math.round(v / max * 42) : 0}%" title="${cot[j][1]}: ${fmt.so(d.cheo.so[r.k][j]?.[1] || 0)} lượt đặt">${v ? gon(k, v) : v === 0 ? '0' : ''}</td>`)}<td class="phai-chu so"><b>${gon(k, r.so[k])}</b></td></tr>`)}
-      <tr class="tc-tong"><td>Tổng</td>${d.cheo.tong.map(v => html`<td class="phai-chu so">${gon(k, v)}</td>`)}<td class="phai-chu so">${gon(k, d.tong[k])}</td></tr></tbody></table></div>`; };
+      <tr class="tc-tong dong-tong"><td>Tổng</td>${d.cheo.tong.map(v => html`<td class="phai-chu so">${gon(k, v)}</td>`)}<td class="phai-chu so">${gon(k, d.tong[k])}</td></tr></tbody></table></div>`; };
   function veHinh(host, d) {
     const k = d.ch.o, tg = d.thu_tu, kieu = d.ch.kieu || (TG.includes(d.ch.dong) && d.dong.length > 12 ? 'duong' : tg ? 'cot' : 'ngang'), ds = d.dong.filter(r => r.so[k] != null);
     if (kieu === 'bang' || d.cheo || ds.length < 2) return host.remove();
@@ -81,7 +83,7 @@
       const tim = id => khai.mau.find(m => m.id === id) || khai.luu.find(b => b.id === id);
       const mo = id => { const b = tim(id) || khai.mau[0]; Object.assign(xem, { id: b.id, ten: b.ten, ch: structuredClone(b.ch) }); };
       if (!xem.ch || (xem.id && !tim(xem.id))) mo(xem.id);
-      ve(than, html`<div class="o-luoi">${BCB.khoi('', 'Nên làm gì', html`<div data-viec></div>`, { phu: 'máy tự tìm từ đơn hàng' })}
+      ve(than, html`<div class="o-luoi">${BCB.khoi('', 'Nên làm gì', html`<div data-viec><p class="mo tc-cho">Đang soát đơn hàng để tìm việc nên làm...</p></div>`, { phu: 'máy tự tìm từ đơn hàng' })}
         <section class="khoi bcb-khoi"><div class="tc-dau"><select name="mau" aria-label="Chọn báo cáo"></select><div class="nhom-nut"><button type="button" class="nut" data-chinh-bc>${icon('loc')}Tự chỉnh</button><button type="button" class="nut-icon" data-xoa-bc title="Xóa báo cáo đã lưu" aria-label="Xóa báo cáo đã lưu" hidden>${icon('xoa')}</button><button type="button" class="nut-icon" data-tai-bc title="Tải bảng, mở bằng Excel" aria-label="Tải bảng, mở bằng Excel">${icon('tai')}</button></div></div><div data-bc></div></section></div>`);
       const host = $('[data-bc]', than), oMau = $('[name=mau]', than), nutXoa = $('[data-xoa-bc]', than); let d = null, luot = 0;
       const veMau = () => {
@@ -92,10 +94,10 @@
       const tai = () => {
         const l = ++luot; veMau();
         return App.nap(host, async () => {
-          const r = await api.get('/api/bao_cao/tuy_chinh', { ...loc, ch: JSON.stringify(xem.ch) }); if (l !== luot) return; d = r;
+          const r = await api.get('/api/bao_cao/tuy_chinh', { ...loc, ch: JSON.stringify(xem.ch) }); if (l !== luot) return; d = r; st.soVoi(d.truoc);
           const mta = khai.mau.find(m => m.id === xem.id)?.mo_ta, locChu = Object.entries(d.ten_loc).map(([k, v]) => `${chieu(k)}: ${v.map(i => i[1]).join(', ')}`).join('. ');
           ve(host, html`${mta || locChu ? html`<p class="mo tc-mo">${[mta, locChu].filter(Boolean).join('. ')}</p>` : ''}${d.co ? '' : st.rong('đơn nào')}
-            <div class="dai-so tc-so">${d.ch.so.filter(k => k !== 'ty_trong').slice(0, 6).map(k => oSo({ ten: cs(k).ten, so: so(k, d.tong[k]), doi: d.tong_truoc ? doi(k, d.tong[k], d.tong_truoc[k]) : '', giai: cs(k).giai }))}</div>
+            <div class="dai-so tc-so">${d.ch.so.filter(k => k !== 'ty_trong').slice(0, 6).map(k => oSo({ ten: cs(k).ten, so: so(k, d.tong[k]), doi: d.tong_truoc ? doi(k, d.tong[k], d.tong_truoc[k]) : '', giai: cs(k).giai, icon: HINH[k]?.[0], mau: HINH[k]?.[1] }))}</div>
             ${d.co ? html`<div class="tc-hinh" data-hinh></div>${d.cheo ? html`<h3 class="tc-h3">${cs(d.ch.o).ten} theo ${chieu(d.ch.dong).toLowerCase()} và ${chieu(d.ch.cot).toLowerCase()}</h3>` : ''}<div data-bang-bc></div>${d.luu_y.map(t => html`<p class="mo bcb-chan">${t}</p>`)}` : ''}`);
           if (!d.co) return;
           veHinh($('[data-hinh]', host), d);
@@ -110,7 +112,7 @@
 
       const hv = $('[data-viec]', than);
       App.nap(hv, async () => {
-        const v = await api.get('/api/bao_cao/tuy_chinh/de_xuat', loc); if (!hv.isConnected) return; veDeXuat(hv, v);
+        const v = await api.get('/api/bao_cao/tuy_chinh/de_xuat', loc); veDeXuat(hv, v); // không xét isConnected: màn được vẽ xong mới gắn vào trang, xét là khối này trống mãi
         on(hv, 'click', '[data-het]', () => veDeXuat(hv, v, true));
         on(hv, 'click', '[data-xem-viec]', b => { const g = v.ds[+b.dataset.xemViec];
           if (g.treo) return moDon(g.tieu, { tu: congNgay(homNay(), -364), den: homNay(), owner: st.owner }, { dong: 'ngay', so: ['tao'] }, g.treo);

@@ -76,11 +76,16 @@ Trung tâm mở `python -X utf8 loi/server.py` với biến: `CRM_DU_AN` (thư m
 | GET `/noi-bo/so-ngay?tu=&den=` | mục 5 |
 | GET `/noi-bo/ban-do?tu=&den=` | số cho Bản đồ giao hàng, không danh tính, tối đa 370 ngày; xem đầu `loi/crm/ban_do.py` |
 | GET `/noi-bo/bao-tin?moc=` | `{moc, tin, su_kien, dau_ngay, nhan, hong}` cho chuông thông báo, không danh tính khách; `moc` là JSON lần trước dự án trả; xem đầu `loi/crm/bao_tin.py` |
+| POST `/noi-bo/kiem-so` | `{dang:true}` chạy lại mọi phép kiểm ở nền |
+| GET `/noi-bo/kiem-so` | `{luc, dang, ds:[{ma,ten,nhom,muc,tt,so,tien,loi,vi_sao,cach_sua}]}` kết quả Kiểm tra dữ liệu, chỉ số đếm. Phép đòi quyền riêng (giá vốn, quảng cáo) thì `tien` là `null`. `tt`: `dat`, `co`, `chua_nguon`, `hong`; hai loại sau thì `so`, `tien` là `null` |
 
 ## 5. Số nộp Trung tâm
 `{"ngay": {"2026-12-24": {"khach_moi": 3, "don_moi": 2, "doanh_so": 640000, "tien_giao": 0, "tien_thu": 0, "don_hoan": 0, "tien_hoan": 0, "lien_he": 12}}, "nay": {"khach_tong": 641, "khach_kho": 0, "qua_han": 5, "su_co_mo": 1, "chua_giao_ai": 2}, "ghi_chu": {"doanh_so": "chữ ngắn nói cách tính"}, "tu_nguon": ""}`
 - Theo ngày tạo, **trừ đơn hủy và hoàn**: `don_moi` chỉ đếm đơn `loai='Bán'`; `doanh_so` cộng cả tiền thu thêm của đơn đổi, gồm phí giao (đúng cách màn Báo cáo tính `doanh_thu`). `don_hoan` (chỉ loại Bán), `tien_hoan`: theo ngày đóng đơn. `khach_moi` không tính khách `trong_kho` nạp cũ.
 - Khóa nào dự án không có thì bỏ hẳn khóa, Trung tâm hiện "chưa có", không hiện 0.
+- Tổng quan 360, GET `/noi-bo/toan-canh?tu=&den=&ttu=&tden=` (kỳ trước bỏ trống thì lấy khoảng liền trước, mỗi kỳ tối đa 370 ngày): `{nay, truoc, nguoi, chua_gan, khach, ton, ads_nguon, pos}`, xem `loi/crm/toan_canh.py`. Không danh tính khách; `nguoi` có tên nhân viên.
+- Trong đó: tiền và số đơn lấy từ `so_ngay`; tổng `nguoi` cộng `chua_gan` bằng tổng của kỳ; **chưa có nguồn thì `null`, không trả 0**. Tỷ lệ quay lại = `don_cu / don_dem`, không chia cho `don`.
+- Dự án thay được hai bước trong `crm/luat.py`: `ban_theo_nguoi(db, tu, den)` (cộng lại phải bằng `so_ngay`) và `quang_cao(db, tu, den)` (quảng cáo, hoa hồng).
 
 ## 6. Nguồn đơn ngoài (POS Cake)
 Dự án khai `"ket_noi": {"pancake": {"shop": "<ID POS Shop>"}}` thì mới có màn, API và vòng đọc. Mặc định chỉ đọc (GET).

@@ -22,3 +22,4 @@
   .ch-dong { flex-wrap: wrap; } .ch-dong > div { flex: 1 1 180px; } .ch-dong:has(.ch-ten) > div { flex: 1 0 100%; } .ch-ten { width: 100%; } .ch-ten input { flex: 1; width: auto; }
   .tb-da li { grid-template-columns: minmax(0, 1fr) auto; } .tb-da li > div:first-child { grid-column: 1 / -1; } .tb-hen { grid-template-columns: 1fr; } .tb-nut .nut { flex: 1; } .tb-gui .tab { display: flex; } .tb-gui .tab button { flex: 1 1 auto; padding-inline: 8px; }
 }
+dialog p + .sl-buoc, dialog p + p, dialog p + .o { margin-top: 10px; } .sl-buoc { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; } .sl-dia { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .sl-dia code { flex: 1; min-width: 0; padding: 8px 10px; border-radius: var(--bo); background: var(--nen); overflow-wrap: anywhere; } [data-drive] > .nhac { margin: 0 0 8px; } .ch-dong > .nut + .nut { margin-left: 0; } h2 + .ch-mo { padding-top: 0; margin-top: -6px; }

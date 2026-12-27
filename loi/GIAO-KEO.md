@@ -49,6 +49,9 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | POST /api/nhap/xem (raw, q.ten) | tệp .xlsx/.csv | {cot:[tiêu đề], dong:[{hang, name,phone,area,age,source,campaign,ad_content,note,xung_ho, tt:'moi'/'trung'/'loi', ly_do}], dem:{moi,trung,loi}} |
 | POST /api/nhap/luu | dong[],chia_deu:[owner_ids],source | {so,bo_qua}. Quản lý chia cho ai cũng được, sale chỉ nhận về mình. Kiểm lại SĐT ở máy chủ |
 | GET /api/mau/co , POST /api/mau/tao , POST /api/mau/xoa | | quản lý; {co:bool,so} |
+| GET /noi-bo/mau | | chỉ Trung tâm gọi; {khach, don, nv, phieu, that}: số dữ liệu mẫu và số khách thật |
+| POST /noi-bo/mau/xoa | {giu:[id nhân viên]} | chỉ Trung tâm gọi; xóa mọi dữ liệu mẫu, người trong `giu` chỉ gỡ dấu mẫu; trả số đã xóa |
+| POST /noi-bo/sao-luu | {} | chỉ Trung tâm gọi; sao lưu dự án ngay |
 
 **/api/bao_cao** ra: `{tong:{data_moi, da_lien_he, chot, doanh_thu, da_nhan_tien, so_don, tb_don, hoan_huy, khach_da_mua, khach_mua_lai, viec_qua_han}, theo_sale:[{id,name,data_moi,chot,so_don,doanh_thu,viec_qua_han}], theo_nguon:[{name,data_moi,chot,doanh_thu}], ly_do:[{name,so}], theo_ngay:[{ngay,data_moi,doanh_thu}], pheu:[{name,so}]}`. Định nghĩa: data_moi = khách tạo trong kỳ; da_lien_he = trong số đó có activity 'lien_he'; chot = trong số đó có ≥1 đơn không hủy/hoàn; doanh_thu = tổng total đơn tạo trong kỳ trừ hủy/hoàn; da_nhan_tien = phần đã Giao thành công; khach_da_mua/khach_mua_lai = toàn thời gian, khách có ≥1 / ≥2 đơn Giao thành công; ly_do = lost_reason của khách tạo trong kỳ; pheu = Data mới→Đã liên hệ→Có nhu cầu (có hair hoặc wish)→Chốt đơn→Đã nhận hàng.
 
@@ -104,6 +107,17 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 - **Sửa đơn** (quyền don_tao, đơn Bán còn Chờ giao): GET /api/don/sua_xem?id trả đơn, món, ưu đãi, `dau`; `vi` khác rỗng là chưa sửa được món, tiền. POST /api/don/sua_hang {id, dau, dong[{ma,mau_sac,size,so_luong,gia}], discount, ship, pay, eta, receiver, phone, address, note, combo, qua, giu_ud, giu_qua, tong, hang}. `dau` cũ hoặc `tong` lệch thì 409. Giá cũ giữ được cho đúng số món đã đặt; đổi đơn giá cần quyền don_giam.
 - **Đồng bộ POS Cake** nằm hết trong lõi (`crm/nguon`, `crm/api_day.py`), dự án chỉ khai trong du_an.json: `"bien_the": ["mau_sac","size"]`, `"ket_noi": {"pancake": {"shop": "<ID POS Shop>", "day": true}}`. Thiếu `day` thì chỉ lấy về, không đẩy. Dự án đã nạp đơn cũ thì thêm `"giu_don_cu": true`. Khai xong vẫn phải dán khóa và bấm bật ở màn Kết nối; còn khách mẫu thì chưa bật được, đang bật thì không tạo mẫu được. Sản phẩm khai sẵn trong `san_pham` nối với hàng POS qua `Luat.ma_tu_ngoai`; giá chưa duyệt thì lần đầu lấy theo POS (trừ dự án `giu_don_cu`). Đổi món, tiền thì gọi `nguon.xep_day(db, đơn trước khi đổi, uid, 'sua', dòng cũ)`.
+
+- **Kiểm tra dữ liệu** (`crm/kiem_so/`, `crm/api_kiem_so.py`, bảng `kiem_lan`, `kiem_kq`, `kiem_bo`). Tự chạy mỗi ngày sau 3 giờ sáng. Kết quả lưu chung, lọc quyền lúc trả: quản lý thấy hết; phép nhóm `quyen` chỉ quản lý; người khác phải đủ `quyen` của phép; không có `xem_het` thì chỉ thấy phép `theo_nguoi` và chỉ dòng, số của mình.
+  - GET /api/kiem_so: `{ds:[PHEP], dem:{nguy,canh,goi_y,dat,chua_nguon,hong}, nhom:[{khoa,ten}], luc, dang:null|{xong,tong}, duoc_bo, han_bo}`. PHEP = `{ma,ten,nhom,muc,tt,so,tien,bo (số dòng đang bỏ qua),con_nua (hơn 500 dòng, chỉ lưu 500),luc,loi,doi (tăng giảm so với lượt cuối hôm trước, hoặc null),vi_sao,cach_sua,man,duong,nguong}`. `tt`: `dat`, `co`, `chua_nguon`, `hong`; hai loại sau thì `so`, `tien` là null.
+  - GET /api/kiem_so/dong `ma, trang, bo=1 (các dòng đang bỏ qua)`: PHEP kèm `{ds:[{khoa,ten,ct,tien,chu,chu_ten,duong,lan_dau,bo_ly_do,bo_luc,bo_den,bo_boi}], tong, trang, moi_trang:20}`. Ở danh sách thường mà `bo_ly_do` có chữ: từng bỏ qua nhưng số đã đổi hoặc hết hạn.
+  - POST /api/kiem_so/chay {ma?} (`xem_het`, `ghi`; người chỉ xem chờ lượt đêm, `duoc_bo` sai thì màn ẩn nút): chạy ở nền, hỏi lại GET /api/kiem_so tới khi `dang` là null. POST /api/kiem_so/bo {ma, khoa, ly_do} và /bo_lai {ma, khoa} (`xem_het`, `ghi`): hiệu lực 90 ngày, số đổi thì báo lại, ghi nhật ký; dòng không còn thì 409.
+  - Thêm phép: viết hàm có `@phep` trong một tệp của `crm/kiem_so/`, hoặc `du_an/<ma>/kiem_so.py` cho luật riêng. Cách khai ở đầu `crm/kiem_so/__init__.py`.
+
+### Nội bộ giữa Trung tâm và dự án, màn Văn phòng
+- GET /noi-bo/van-phong {ngay} (chỉ Trung tâm gọi được): `{don, doi, giao, lien_he, viec: [[HH:MM:SS, mã người|null, tiền]], khong_gio: [[mã người|null, số đơn, tiền]]}`. `don` + `khong_gio` luôn bằng `so_ngay` cùng ngày. Không có tên, số điện thoại, nội dung về khách. Xem `crm/van_phong.py`.
+- GET /tt/api/van-phong {ngay?} (Chủ hệ thống, Lãnh đạo, Kế toán): `{ngay, nay, luc, quan_so, nguoi:[{tk, ten, anh, gioi, phong, chuc, viec_nay, qua_han, khach, tt, dang_o, ly_do, dung, vao, ra, luot:[[vào,ra]], man:[[giờ,màn,dự án]], cua:[chỉ số dự án]}], viec:[[giờ, chỉ số người|-1, loại, chỉ số dự án, tiền]], khong_gio:[[chỉ số người|-1, chỉ số dự án, số đơn, tiền]], phong:[tên], du_an:[{ma, ten, loi}]}`. `man` chỉ Chủ hệ thống có. Ngày cũ thì `tt, dang_o, quan_so` trống.
+- Phần 3D ở `trung_tam/web/js/vp-*.js`. Sửa bàn ghế, tường (`vp-do.js`, `vp-mat-bang.js`) thì phải tính lại ánh sáng: `node ban-cat/nuong-van-phong.js <thư mục tạm>` rồi `python -X utf8 ban-cat/nuong-anh.py <thư mục tạm>`.
 
 ### Cách thêm
 - **Thêm quyền**: một dòng trong `NHOM` của `crm/quyen.py`, gắn vào `@route(..., quyen=)` và `App.co()`.

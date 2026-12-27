@@ -8,6 +8,7 @@ from . import ns_nen as N
 from .nen import Loi, one, route, rows
 
 NHOM = ('vang', 'chua', 'thieu', 'tre', 'nghi', 'dang')
+NHOM_THANG = {'tre': lambda g: g['lan_muon'], 'vang': lambda g: g['vang'], 'thieu': lambda g: g['thieu'], 'nghi': lambda g: g['phep'] + g['che_do'] + g['khong_luong']}
 THU = ('T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN')
 SO_LOI = 100  # chỉ kèm chừng này việc cần xử lý khi chốt, còn lại báo bằng số đếm
 
@@ -90,6 +91,11 @@ def _don_gon(r):
     return {k: r[k] for k in ('id', 'loai', 'tu', 'den', 'buoi', 'gio_vao', 'gio_ra', 'phut', 'ly_do', 'trang_thai')}
 
 
+def _o_gon(k):
+    """Phần của một ngày công đủ để vẽ một ô."""
+    return {i: k[i] for i in ('tt', 'hieu', 'vao', 'ra', 'muon', 'som', 'cong', 'vang', 'ngoai_vp')}
+
+
 # ---------- Một ngày ----------
 def _nhom(n, k):
     """Nhóm để đếm và lọc. 'khong': ngày nghỉ, ngày lễ, chưa tới. 'mien': người không phải chấm công."""
@@ -116,52 +122,162 @@ def _hang(r):
     return {'vang': 0, 'chua': 1, 'thieu': 2, 'nghi': 5, 'mien': 7, 'khong': 8}[r['nhom']]
 
 
+def _khoang(tu, den, d, xem, phong):
+    """({nv_id: {nv, ngay: {ngày: kết quả}}}, {ngày lễ: tên}, {nv_id: dòng nhân viên}) của vài ngày liền nhau. Ngày thuộc tháng đã chốt thì lấy bản chốt.
+    Hai tháng khác nhau thì tên, phòng lấy theo tháng của ngày d; dòng nhân viên chỉ có khi tháng của d chưa chốt."""
+    ds, le, goc = {}, {}, {}
+    for t in sorted({tu[:7], den[:7]}, key=lambda t: t == d[:7]):
+        a, b = N.dau_cuoi(t)
+        a, b = max(a, tu), min(b, den)
+        if N.da_chot(t):
+            chot, le_t, _ = bang_thang(t, xem, phong)
+            moi = [(r['nv'], {i: k for i, k in r['ngay'].items() if a <= i <= b}) for r in chot]
+            le |= {i: ten for i, ten in le_t.items() if a <= i <= b}
+        else:
+            nguoi = [n for n in _nhan_vien(a, b) if (xem is None or n['id'] in xem) and (not phong or n['phong_id'] == phong)]
+            k = N.tinh(nguoi, a, b)
+            moi = [(g, k[g['id']]) for g in N.gon(nguoi)]
+            le |= {r['ngay']: r['ten'] for r in N.db().execute('SELECT * FROM ngay_le WHERE ngay BETWEEN ? AND ?', (a, b))}
+            if t == d[:7]:
+                goc = {n['id']: n for n in nguoi}
+        for g, k in moi:
+            o = ds.setdefault(g['id'], {'ngay': {}})
+            o['nv'] = g
+            o['ngay'] |= k
+    return ds, le, goc
+
+
+def _dem_ngay(ds, i, le):
+    """Tóm tắt một ngày cho dải tuần. can: số người phải có mặt; co: số người có đi làm."""
+    o = [(r['nv'], r['ngay'][i]) for r in ds.values() if i in r['ngay']]
+    nhom = [_nhom(n, k) for n, k in o]
+    can = sum(g not in ('khong', 'mien') for g in nhom)
+    return {'ngay': i, 'le': le.get(i, ''), 'can': can, 'nghi_het': not any(k['tt'] not in ('nghi', 'le') for _, k in o), 'co': sum(bool(k['vao']) or g == 'dang' for g, (_, k) in zip(nhom, o)),
+            'tre': sum(k['muon'] > 0 for _, k in o), **{g: nhom.count(g) for g in ('vang', 'thieu', 'nghi', 'chua')}}
+
+
+def _phut_ngay(d, s):
+    return int((dt.datetime.fromisoformat(s) - dt.datetime.fromisoformat(d + 'T00:00:00')).total_seconds() // 60)
+
+
+def _them_gio(r, d, ca, dung, luc):
+    """Thêm thứ để vẽ dải giờ: ca, các đoạn tạm dừng (phút kể từ 0 giờ), tổng giờ làm tới lúc này."""
+    k, lam = r['kq'], r['kq']['lam'] if r['kq']['ra'] else 0
+    dang = k['vao'] and not k['ra'] and d == luc.date().isoformat()
+    het = _phut_ngay(d, luc.isoformat()) if dang else 0
+    if k['ra']:
+        het = N.phut(k['ra']) + (1440 if k['vao'] and k['ra'] < k['vao'] else 0)
+    if dang:
+        vao = N.phut(k['vao'])
+        lam = het - vao - k.get('dung', 0)
+        if ca and ca.get('nghi_tu'):
+            lam -= max(0, min(het, N.phut(ca['nghi_den'])) - max(vao, N.phut(ca['nghi_tu'])))
+    doan = [[max(_phut_ngay(d, x['tu']), N.phut(k['vao'])), min(_phut_ngay(d, x['den']) if x['den'] else het, het)] for x in dung] if k['vao'] and het else []
+    r.update(ca=ca, dung=[x for x in doan if x[1] > x[0]], lam=max(0, lam))
+
+
+def _truc(ds, luc_nay):
+    """Giờ đầu, giờ cuối của dải thời gian, chung cho mọi trang của bảng."""
+    p = [N.phut(v) for r in ds for v in ((r['ca'] or {}).get('vao'), (r['ca'] or {}).get('ra'), r['kq']['vao'], r['kq']['ra']) if v]
+    p += [N.phut(r['kq']['ra']) + 1440 for r in ds if r['kq']['ra'] and r['kq']['ra'] < r['kq']['vao']]
+    if luc_nay and any(r['kq']['vao'] and not r['kq']['ra'] for r in ds):
+        p.append(luc_nay)
+    a, b = (min(p) // 60, -(-max(p) // 60)) if p else (8, 18)
+    return [a, max(b, a + 6)]
+
+
+def _yen(ds, d, nay, le):
+    """Vì sao ngày này không có gì để vẽ: 'le', 'nghi', 'sau' (chưa tới), 'chua' (chưa ai bắt đầu), 'khong' (đã qua mà không ai chấm). '' nếu có người đi làm."""
+    if not ds or any(r['kq']['vao'] or r['kq']['ra'] or r['nhom'] == 'dang' for r in ds):
+        return ''
+    if all(r['kq']['tt'] in ('nghi', 'le') for r in ds):
+        return 'le' if le else 'nghi'
+    return 'sau' if d > nay else 'khong' if d < nay else 'chua' if any(r['nhom'] == 'chua' for r in ds) else ''
+
+
 @route('GET', '/tt/api/ns/bang/ngay')
 def theo_ngay(x):
-    xem, nay = _xem(x), N.nay()
+    xem, luc = _xem(x), N.gio()
+    nay = luc.date().isoformat()
     d = N.ngay(x.q.get('ngay') or nay)
     phong, nhom = _loc(x), x.q.get('nhom') or ''
     if nhom and nhom not in NHOM:
         raise Loi('Nhóm lọc chưa đúng')
-    c = _chot(d[:7])
-    if c:
-        ds, le, _ = bang_thang(d[:7], xem, phong)
-        ds = [{'nv': r['nv'], 'kq': r['ngay'][d]} for r in ds if d in r['ngay']]
-        ten_le, ca = le.get(d, ''), {}
-    else:
-        nguoi = [n for n in _nhan_vien(d, d) if (xem is None or n['id'] in xem) and (not phong or n['phong_id'] == phong)]
-        k = N.tinh(nguoi, d, d)
-        ds = [{'nv': g, 'kq': k[n['id']][d]} for n, g in zip(nguoi, N.gon(nguoi)) if d in k[n['id']]]
-        r = N.db().execute('SELECT ten FROM ngay_le WHERE ngay=?', (d,)).fetchone()
-        lc = N.lich_ca()
-        ten_le, ca = r['ten'] if r else '', {n['id']: (N.lich_ngay(N.ca_cua(n, lc), d) or {}).get('vao', '') for n in nguoi}
-    dn = {}
-    for r in _don_ngay(d, d, [r['nv']['id'] for r in ds], ('cho', 'duyet')):
+    lui = lambda i, n: (dt.date.fromisoformat(i) - dt.timedelta(n)).isoformat()
+    hai = lambda i: lui(i, dt.date.fromisoformat(i).weekday())
+    tu = hai(d)
+    bang, le, goc = _khoang(tu, lui(tu, -6), d, xem, phong)
+    ds, lc = [{'nv': r['nv'], 'kq': r['ngay'][d]} for r in bang.values() if d in r['ngay']], N.lich_ca()
+    ids = [r['nv']['id'] for r in ds]
+    dn, dg = {}, {}
+    for r in _don_ngay(d, d, ids, ('cho', 'duyet')):
         dn.setdefault(r['nv_id'], []).append(_don_gon(r))
+    for r in N.db().execute('SELECT nv_id,tu,den FROM tam_dung WHERE ngay=? ORDER BY tu', (d,)):
+        dg.setdefault(r['nv_id'], []).append(r)
     for r in ds:
-        r.update(nhom=_nhom(r['nv'], r['kq']), don=dn.get(r['nv']['id'], []), ca_vao=ca.get(r['nv']['id'], ''))
+        i = r['nv']['id']
+        ca = N.lich_ngay(N.ca_cua(goc[i], lc), d) if i in goc and d not in le else None
+        r.update(nhom=_nhom(r['nv'], r['kq']), don=dn.get(i, []), ca_vao=ca['vao'] if ca else '')
+        _them_gio(r, d, ca, dg.get(i, []), luc)
     dem = {n: sum(r['nhom'] == n for r in ds) for n in NHOM} | {'tre': sum(r['kq']['muon'] > 0 for r in ds)}
-    loc = sorted((r for r in ds if not nhom or r['nhom'] == nhom or nhom == 'tre' and r['kq']['muon'] > 0), key=lambda r: (_hang(r), -r['kq']['muon'], r['nv']['phong'], r['nv']['ma']))
-    return {'ngay': d, 'nay': nay, 'le': ten_le, 'chot': bool(c), 'dem': dem, 'moi_nguoi': len(ds), 'ds': _trang(x, loc), 'tong': len(loc)}
+    # Ngày đã qua: nhóm có đi làm gồm cả người thiếu giờ ra, người vắng nửa ngày
+    trong_nhom = lambda r, n: r['nhom'] == n or n == 'tre' and r['kq']['muon'] > 0 or n == 'dang' and d < nay and bool(r['kq']['vao'])
+    yen = _yen(ds, d, nay, le.get(d, ''))
+    if yen:
+        nhom = ''
+    ds.sort(key=lambda r: (_hang(r), -r['kq']['muon'], r['nv']['phong'], r['nv']['ma']))
+    loc = [r for r in ds if not nhom or trong_nhom(r, nhom)]
+    lam = [r for r in ds if r['nhom'] == 'dang']
+    so = {'can': sum(r['nhom'] not in ('khong', 'mien') for r in ds), 'mien': sum(r['nhom'] == 'mien' for r in ds), 've': sum(bool(r['kq']['ra']) for r in lam), 'dung': sum(bool(r['kq'].get('dang_dung')) for r in lam),
+          'cho': sum(any(i['trang_thai'] == 'cho' for i in r['don']) for r in ds)}
+    so['lam'] = len(lam) - so['ve'] - so['dung']
+    kq = {'ngay': d, 'nay': nay, 'gio': luc.strftime('%H:%M'), 'le': le.get(d, ''), 'chot': N.da_chot(d), 'dem': dem, 'so': so, 'ai': {n: [r['nv']['ten'] for r in ds if trong_nhom(r, n)][:3] for n in NHOM}, 'yen': yen,
+          'truc': _truc(ds, luc.hour * 60 + luc.minute if d == nay else 0), 'som_nhat': min((r['ca_vao'] for r in ds if r['nhom'] == 'chua' and r['ca_vao']), default=''), 'tuan': [_dem_ngay(bang, i, le) for i in N.cac_ngay(tu, lui(tu, -6))], 'gan': None, 'tuan_xem': [], 'moi_nguoi': len(ds), 'tong': len(loc)}
+    if yen:  # không có gì để vẽ: đưa ngày làm gần nhất và cả tuần của ngày đó
+        dau = min(lui(d, 1), nay)
+        cu, le2, _ = _khoang(lui(dau, 20), dau, dau, xem, phong)
+        gan = next((i for i in reversed(N.cac_ngay(lui(dau, 20), dau)) if any(r['ngay'].get(i, {}).get('vao') for r in cu.values())), '')
+        if gan:
+            kq['gan'] = _dem_ngay(cu, gan, le2)
+        # Ngày đã qua mà không ai chấm thì xem đúng tuần đó để còn sửa giờ; còn lại xem tuần của ngày làm gần nhất
+        xem_tuan = d if yen == 'khong' else gan
+        if xem_tuan:
+            tu2 = hai(xem_tuan)
+            if tu2 != tu:
+                bang, _, _ = _khoang(tu2, lui(tu2, -6), xem_tuan, xem, phong)
+            kq['tuan_xem'] = N.cac_ngay(tu2, lui(tu2, -6))
+            for r in loc:
+                ng = bang.get(r['nv']['id'], {'ngay': {}})['ngay']
+                r['tuan'], r['gop'] = {i: _o_gon(k) for i, k in ng.items()}, N.tong(ng)
+    return {**kq, 'ds': _trang(x, loc)}
 
 
 # ---------- Cả tháng ----------
 @route('GET', '/tt/api/ns/bang/thang')
 def theo_thang(x):
-    """nv=<id>: chỉ một người, kèm phép còn (để vẽ lịch của người đó)."""
+    """nv=<id>: chỉ một người, kèm phép còn (để vẽ lịch của người đó). nhom: chỉ người có trễ, vắng, thiếu giờ hoặc nghỉ trong tháng."""
     xem, nay = _xem(x), N.nay()
     t = N.thang(x.q.get('thang') or nay[:7])
     nv = N.nhan_vien(x.q['nv'], xem)['id'] if x.q.get('nv') else 0
     ds, le, c = bang_thang(t, xem, _loc(x), nv, phep=bool(nv))
+    nhom = x.q.get('nhom') or ''
+    if nhom and nhom not in NHOM_THANG:
+        raise Loi('Nhóm lọc chưa đúng')
+    gop = {'nguoi': len(ds), 'luong': sum(r['tong']['luong'] for r in ds), 'chuan': sum(r['chuan'] for r in ds)} | {n: {'so': sum(f(r['tong']) for r in ds), 'nguoi': sum(f(r['tong']) > 0 for r in ds)} for n, f in NHOM_THANG.items()}
+    ds = [r for r in ds if not nhom or NHOM_THANG[nhom](r['tong']) > 0]
     tong, ds = len(ds), _trang(x, ds)
+    # Công chuẩn tới hết hôm qua: giữa tháng nhìn vào biết ai đang hụt
+    tu, qua = N.dau_cuoi(t)[0], (dt.date.fromisoformat(nay) - dt.timedelta(1)).isoformat()
+    goc = {n['id']: n for n in _nhan_vien(tu, nay)} if t == nay[:7] and not c else {}
     for r in ds:
+        r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
-        r['ngay'] = {d: {i: k[i] for i in ('tt', 'hieu', 'vao', 'ra', 'muon', 'som', 'cong', 'vang', 'ngoai_vp')} for d, k in r['ngay'].items()}
+        r['ngay'] = {d: _o_gon(k) for d, k in r['ngay'].items()}
         if not nv:
             r['phep'] = None
     truoc = (dt.date.fromisoformat(nay[:7] + '-01') - dt.timedelta(1)).isoformat()[:7]
     hr = N.la_hr(x.user)
-    return {'thang': t, 'nay': nay, 'cac_ngay': N.cac_ngay(*N.dau_cuoi(t)), 'le': le, 'ds': ds, 'tong': tong,
+    return {'thang': t, 'nay': nay, 'cac_ngay': N.cac_ngay(*N.dau_cuoi(t)), 'le': le, 'ds': ds, 'tong': tong, 'gop': gop,
             'chot': c and {'luc': c['luc'], 'boi': _ten_tk().get(c['boi'], ''), 'ly_do': c['du_lieu'].get('ly_do', ''), 'con': len(c['du_lieu'].get('canh_bao', []))},
             'duoc': {'chot': hr and not c and t < nay[:7], 'mo': bool(c) and x.la('chu'), 'excel': hr or x.la('lanh_dao', 'ke_toan')},
             'nhac_chot': truoc if hr and t == nay[:7] and not N.da_chot(truoc) and _nhan_vien(*N.dau_cuoi(truoc)) else ''}

@@ -1,0 +1,70 @@
+---
+ten: Mười phút xem số mỗi sáng
+hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
+tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
+ai: quanly, giam_doc, truong_nhom
+man: dashboard, bao-cao
+tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/crm/doanh_so.py
+tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
+---
+Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
+
+:::luong
+Có gì cháy không? | Ô Cần xử lý ngay
+Tiền thế nào? | Doanh thu so với kỳ trước
+Bán có tốt không? | Khách mới và tỷ lệ chốt
+Ai cần giúp? | Bảng nhân viên
+:::
+
+## Bước 1: Có gì cháy không, ai cần giúp
+
+Mở Dashboard, kéo xuống dưới biểu đồ doanh thu.
+
+:::hinh so-dash-viec Bấm vào dòng nào là mở đúng danh sách của dòng đó
+can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn.
+han | Việc quá hạn | Khách đáng lẽ đã được gọi. Xử lý trước khi nhận thêm khách mới.
+nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc.
+nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt.
+pheu | [[Phễu khách mới]] | Khách rơi nhiều nhất ở bước nào.
+:::
+
+Ai nhiều việc quá hạn thì hỏi người đó đang vướng gì trước khi so doanh số.
+
+## Bước 2: Tiền thế nào, bán có tốt không
+
+Dashboard mặc định xem hôm nay, so với hôm qua. Buổi sáng số luôn thấp vì ngày chưa hết, nên muốn đánh giá thì xem 7 ngày hoặc cả tháng.
+
+:::hinh so-dash Hàng ô số ở đầu Dashboard
+ky | Khoảng ngày | Bấm để đổi sang 7 ngày hoặc cả tháng.
+tien | [[Doanh thu]] | Mũi tên cho biết tăng hay giảm so với kỳ trước.
+giao | [[Đã giao xong]] | Phần doanh thu mà khách đã nhận hàng.
+moi | [[Khách mới]] | Khách vào ít đi thì xem lại quảng cáo.
+chot | [[Tỷ lệ chốt]] | Trong số khách mới, bao nhiêu phần trăm mua.
+hoan | [[Hoàn, hủy]] | Tăng nhanh thì xem lại khâu xác nhận đơn và giao hàng.
+:::
+
+| Dấu hiệu | Thường là do | Xem tiếp |
+|---|---|---|
+| Khách mới giảm, tỷ lệ chốt vẫn đều | Quảng cáo hoặc nguồn khách | Báo cáo Hiệu quả |
+| Khách mới đều, [[Tỷ lệ chốt]] giảm | Cách tư vấn, giá, gọi chậm | Lý do chưa mua |
+| Chốt tốt mà [[Hoàn, hủy]] tăng | Xác nhận đơn, giao hàng | Mục Kiện vấn đề ở Đơn hàng |
+
+## Bước 3: Muốn biết vì sao, mở Báo cáo
+
+:::hinh so-bao-cao Đọc ba dòng máy rút ra trước khi xem biểu đồ
+nguoi | Chọn nhân viên | Xem cả đội hoặc riêng một người.
+tab | Các mục báo cáo | [[Tổng quan]] cho cái nhìn chung. Mục khác để xem sâu từng phần.
+so | [[Đơn hàng]] | Số đơn và tiền trung bình mỗi đơn.
+lam | [[Nên làm]] | Việc cần làm ngay, kèm người đang dồn việc nhất.
+chu | [[Đáng chú ý]] | Khách đang kẹt nhiều nhất ở bước nào.
+:::
+
+Mấy dòng này nói rõ doanh thu đổi do số đơn hay do tiền mỗi đơn. Kỳ có ít đơn thì CRM không kết luận.
+
+:::vi-du
+Doanh thu tháng này tăng 31%, số đơn tăng 35%, tiền mỗi đơn giảm 3%. Nghĩa là đội bán được nhiều đơn hơn, nhưng mỗi khách mua ít đi một chút. Việc nên thử là mời khách mua thêm món.
+:::
+
+:::do
+Sau mười phút, bạn nói được một việc cần làm hôm nay và ai làm việc đó.
+:::

@@ -94,8 +94,9 @@
     ten: 'Hàng hoàn', quyen: 'bc_doanh_so',
     async ve(than, st) {
       const d = await api.get('/api/pos/hoan/bao_cao', { tu: st.tu, den: st.den, owner: st.owner }), t = d.tong, cu = d.truoc;
-      if (!t.don) return ve(than, html`${st.rong('đơn nào giao xong hay hoàn')}${trong('Chưa tính được tỷ lệ hoàn', 'Tỷ lệ này tính trên đơn đã giao xong hoặc đã hoàn. Đơn còn đang giao thì chưa tính.')}`);
-      const tyLe = r => r.it ? html`<span class="mo">ít đơn</span>` : html`<b>${fmt.pt(r.hoan, r.don)}</b>`, trongKy = BCB.trong('Không có đơn nào hoàn trong kỳ này.');
+      on(than, 'click', '[data-90]', () => st.di(ky.q('90')));
+      if (!t.don) return ve(than, html`<section class="khoi">${trong(`${st.tu === st.den ? 'Ngày này' : 'Kỳ này'} chưa có đơn nào giao xong hay hoàn`, 'Tỷ lệ hoàn tính trên đơn đã có kết quả. Đơn còn đang giao thì chưa tính, chọn kỳ dài hơn để có số.', html`<div class="nhom-nut giua-nut">${st.ky === '90' ? '' : html`<button type="button" class="nut chinh" data-90>Xem 90 ngày</button>`}${App.duocVao('pos-hoan') ? html`<a class="nut" href="#pos-hoan">Mở màn Hàng hoàn</a>` : ''}</div>`)}</section>`);
+      const tyLe = r => r.it ? html`<span class="mo">ít đơn</span>` : BD.oVach(html`<b>${fmt.pt(r.hoan, r.don)}</b>`, r.hoan, r.don), trongKy = BCB.trong('Không có đơn nào hoàn trong kỳ này.');
       const so = [{ ten: 'Đơn', phai: 1, v: r => fmt.so(r.don), csv: r => r.don }, { ten: 'Hoàn', phai: 1, v: r => fmt.so(r.hoan), csv: r => r.hoan }, { ten: 'Hoàn trên đơn xong', phai: 1, v: tyLe, csv: r => r.it ? 'ít đơn' : fmt.pt(r.hoan, r.don) }];
       const cot = ten => [{ ten, v: r => r.ten }, ...so, { ten: 'Tiền hoàn', phai: 1, an: 1, v: r => BD.tienGon(r.tien), csv: r => r.tien }], mon = { ten: 'Món trả', phai: 1, an: 1, v: r => fmt.so(r.mon), csv: r => r.mon };
       const COT = { san_pham: [{ ten: 'Sản phẩm', v: r => r.ten }, ...so, mon], bien_the: [{ ten: 'Sản phẩm', v: r => r.ten }, { ten: 'Màu', v: r => r.mau_sac || '–' }, { ten: 'Size', v: r => r.size || '–' }, ...so, mon],
@@ -103,12 +104,17 @@
         ly_do: [{ ten: 'Lý do', v: r => r.ten }, { ten: 'Đơn hoàn', csv: r => r.hoan }, { ten: 'Tiền', csv: r => r.tien }] };
       const itHoan = t.hoan < d.it, coBT = d.bien_the.some(r => r.mau_sac || r.size);
       const bang = (k, rong, ten, phu = '') => BCB.khoi(rong, ten, html`<div class="pos-hoan-bang" data-bang="${k}"></div>`, { phu, phai: BCB.nutTai(k) });
+      const ld = d.ly_do[0], sp = d.san_pham.filter(r => !r.it && r.hoan).sort((a, b) => b.hoan / b.don - a.hoan / a.don)[0], duSo = cu.don >= d.it && t.don >= d.it, hon = duSo ? Math.round(t.hoan / t.don * 100 - cu.hoan / cu.don * 100) : 0;
+      const ket = BD.ket([duSo && hon ? { muc: hon > 0 ? 'xau' : 'tot', chu: `Tỷ lệ hoàn ${hon > 0 ? 'tăng' : 'giảm'} ${Math.abs(hon)} điểm`, phu: `Từ ${fmt.pt(cu.hoan, cu.don)} sang ${fmt.pt(t.hoan, t.don)}${t.phi ? `, đã mất ${BD.tienGon(t.phi)} phí giao` : ''}` } : null,
+        ld && !itHoan && ld.ten === 'Chưa ghi lý do' ? { muc: 'y', chu: `${don(ld.hoan)} hoàn chưa ghi lý do`, phu: `${fmt.pt(ld.hoan, t.hoan)} đơn hoàn. Ghi đủ mới biết chỗ cần sửa`, href: App.duocVao('pos-hoan') ? '#pos-hoan' : '' } : ld && !itHoan ? { muc: 'y', chu: `Xử lý trước: ${ld.ten}`, phu: `Lý do nhiều nhất, ${don(ld.hoan)}, ${fmt.pt(ld.hoan, t.hoan)} đơn hoàn` } : null,
+        sp ? { muc: 'tin', chu: `${sp.ten} hoàn nhiều nhất`, phu: `${fmt.pt(sp.hoan, sp.don)}, ${fmt.so(sp.hoan)} trong ${don(sp.don)}` } : null]);
+      st.soVoi(cu.ky);
       ve(than, html`<div class="dai-so">
           ${oSo({ ten: 'Hoàn trên đơn đã xong', so: fmt.pt(t.hoan, t.don), chinh: true, doi: cu.don >= d.it && t.don >= d.it ? doiKy(t.hoan / t.don * 100, cu.hoan / cu.don * 100, { nguoc: true, diem: true }) : '', phu: cu.don ? `kỳ trước ${fmt.pt(cu.hoan, cu.don)}` : '', giai: `Đơn hoàn chia cho đơn giao xong cộng đơn hoàn, theo ngày kết thúc. Khác số Hoàn trên đơn lên ở mục Nguồn bán. Kỳ trước: ${ky.chu(...cu.ky)}` })}
           ${oSo({ ten: 'Đơn hoàn', so: fmt.so(t.hoan), phu: `trong ${don(t.don)} đã kết thúc${d.doi.so ? `, thêm ${fmt.so(d.doi.so)} đơn đổi` : ''}`, giai: 'Không đếm đơn đổi hàng, như các báo cáo khác' })}
           ${oSo({ ten: 'Tiền hoàn', so: fmt.tien(t.tien), phu: t.phi ? `phí giao đã mất ${BD.tienGon(t.phi)}` : '', giai: `Tổng tiền các đơn hoàn cả đơn${d.doi.so ? `, gồm ${fmt.tien(d.doi.tien)} của đơn đổi` : ''}` })}
           ${oSo({ ten: 'Hoàn một phần', so: fmt.so(t.phan), phu: 'đơn, tính là giao xong' })}</div>
-        <p class="mo pos-hoan-chu">Tính theo ngày giao xong hoặc hoàn xong, gồm cả đơn cũ có từ trước lúc bật kết nối${t.cu ? ` (${don(t.cu)})` : ''}. Dòng dưới ${d.it} đơn ghi "ít đơn" và không xếp hạng.</p>
+        ${ket}<p class="mo pos-hoan-chu">Tính theo ngày giao xong hoặc hoàn xong, gồm cả đơn cũ có từ trước lúc bật kết nối${t.cu ? ` (${don(t.cu)})` : ''}. Dòng dưới ${d.it} đơn ghi "ít đơn" và không xếp hạng.</p>
         <div class="o-luoi">
           ${BCB.khoi('r6', 'Vì sao hoàn', d.ly_do.length ? html`${itHoan ? html`<p class="mo">Mới có ${don(t.hoan)} hoàn, ít đơn nên chưa kết luận được.</p>` : ''}${BD.ngang(d.ly_do.slice(0, 10).map(r => ({ ten: r.ten, so: r.hoan, phu: itHoan ? '' : fmt.pt(r.hoan, t.hoan) })), { dang: don })}` : trongKy, { phai: d.ly_do.length ? BCB.nutTai('ly_do') : '' })}
           ${bang('cua_hang', 'r6', 'Cửa hàng')}

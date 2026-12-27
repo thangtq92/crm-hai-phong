@@ -449,7 +449,7 @@ def _ngan_sach(db):
         SUM(CASE WHEN nhom_qc<>'' THEN ngan_sach END) FROM ngan_sach_ads WHERE mess=1 GROUP BY camp,tk""")}
 
 
-@route('GET', '/api/camp/quyet_dinh', quyen='ms_camp')
+@route('GET', '/api/camp/quyet_dinh', quyen='ms_camp', nho_ca=True)
 def api_quyet_dinh(x):
     """Màn "Tăng, tắt, lên camp": camp đang chạy đã xếp theo việc, cùng kế hoạch lên mới và trần chi của ngày đó."""
     db, ngay = x.db, _doc_ngay_kh(x.q.get('ngay'))

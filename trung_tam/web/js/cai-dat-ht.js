@@ -2,7 +2,7 @@
 /* Cài đặt hệ thống, chỉ Chủ hệ thống. Bấm là lưu ngay. Phần đã có màn riêng thì chỉ hiện tình trạng và nối sang */
 (() => {
   const { congTac, loai, theoNhom } = App.tbPhan;
-  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Dữ liệu và nhật ký', 'kho', 'An toàn và dữ liệu']];
+  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Google Drive, dữ liệu mẫu', 'kho', 'An toàn và dữ liệu']];
   /* Mục đang có chỗ hỏng thì có chấm đỏ ngay ở danh sách mục */
   const HONG = { kn: D => D.du_an.some(d => d.bat && d.tt !== 'chay') && 'Có dự án không chạy', sl: D => D.sao.hong.length && 'Có bản sao hỏng' };
   const dong = (ten, mo, phai) => html`<div class="ch-dong"><div><b>${ten}</b>${mo ? html`<small class="mo">${mo}</small>` : ''}</div>${phai}</div>`;
@@ -43,12 +43,7 @@
     kn(el, D) {
       ve(el, html`<section class="khoi"><p class="mo ch-mo">Khóa kết nối của mỗi dự án giữ riêng trong dự án đó.</p>${D.du_an.map(d => html`<div class="ch-dong">${ttLogo(d)}<div><b>${d.ten}</b><small class="mo">POS, Facebook và các kết nối khác</small></div><span class="tt ${!d.bat ? '' : d.tt === 'chay' ? 'tot' : 'xau'}">${!d.bat ? 'Đã tắt' : d.tt === 'chay' ? 'Đang chạy' : 'Không chạy'}</span>${d.bat ? mo(`/${d.ma}/#ket-noi`, 'Mở kết nối') : ''}</div>`)}</section>`);
     },
-    sl(el, D) {
-      const S = D.sao;
-      ve(el, html`<section class="khoi">${dong('Tự sao lưu', `Mỗi ngày một bản cho từng dự án và Trung tâm, giữ ${D.giu_sao} ngày`, html`<span class="tt tot">Luôn bật</span>`)}
-        ${dong('Kiểm tra dữ liệu và bản sao', S.kiem ? `Lần gần nhất ${fmt.gio(S.kiem)}, ${S.so} nơi` : 'Chưa kiểm lần nào', html`<span class="tt ${!S.kiem ? '' : S.hong.length ? 'xau' : 'tot'}">${!S.kiem ? 'Chưa có' : S.hong.length ? `${S.hong.length} nơi hỏng` : 'Đều tốt'}</span>`)}
-        ${dong('Sức khỏe máy chủ', 'Tốc độ, ổ đĩa, từng dự án', mo('#suc-khoe', 'Mở sức khỏe'))}${dong('Lịch sử Golive', 'Từng bản đã lên: cập nhật, lỗi đã sửa, chỗ cần lưu ý', mo('#suc-khoe?the=golive', 'Xem lịch sử'))}${dong('Nhật ký', 'Giữ mãi, không tự xóa', mo('#nhat-ky', 'Mở nhật ký'))}</section>`);
-    },
+    sl: (el, D) => App.saoLuu(el, D, { dong, mo, muc }),
   };
   App.page('cai-dat-ht', {
     ten: 'Cài đặt hệ thống', icon: 'caidat',

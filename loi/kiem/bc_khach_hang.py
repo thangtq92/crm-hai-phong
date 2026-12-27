@@ -97,7 +97,7 @@ def kiem(t):
     ok('cuộc gọi chỉ tính gọi điện', (n['cuoc'], n['nghe']) == (6, 5) and sum(o[2] for o in q['gio']) == 6 and sum(o[3] for o in q['gio']) == 5, q['gio'])
     ok('đúng hẹn: trễ, dời, bỏ không tính; hôm nay chưa làm chưa tính', (n['viec'], n['dung']) == (6, 2) and q['hen'][0]['tre'] == 2, q['hen'])
     ok('chốt theo nguồn', {o['ten']: (o['so'], o['chot']) for o in q['chot']['nguon']}.get('TikTok') == (2, 2), q['chot'])
-    ok('mốc sau bán đủ năm mốc', [o['khoa'] for o in q['moc']] == [7, 15, 30, 45, 90, None], q['moc'])
+    ok('mốc sau bán đủ các mốc của dự án', [o['khoa'] for o in q['moc']] == [*(n for n in sorted(map(int, ql.get('meta')[1]['moc_cskh'])) if n), None], q['moc'])
 
     # Lọc nhân viên và quyền
     ok('lọc theo người phụ trách', ql.get('bao_cao/khach_hang', **ky, owner=t.id2)[1]['nay']['moi'] == 1 and ds(loai='nguon', khoa='Zalo', owner=t.id2)[1]['ds'][0]['id'] == h)

@@ -49,5 +49,13 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `POST /tt/api/nhan-su/luu`: một lần cho tài khoản và mọi dự án (`du_an: {ma: vai trò | '__xem' | ''}`, `giao_cho`). Kiểm hết rồi mới ghi. `POST /tt/api/nhan-su/gop` (Chủ): gộp hồ sơ trùng. `POST /tt/api/toi/anh`: tự đổi avatar.
 - Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.
 
+## Sa bàn điều hành (màn Sức khỏe hệ thống)
+- `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
+  - `noi`: từng nơi, Trung tâm trước: `ma, ten, logo, muc` (tot, canh, nguy, tat), `chu` (vấn đề, ngắn), `phut, hong, ms, byte` (một phút qua), `nam` (lượt 5 phút), `nguoi`, `o` (3 ô 5 giây gần nhất, mỗi ô `[lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]`), `ghi, sao` (giờ epoch), `db, sao_byte`.
+  - `o` (số của ô mới nhất), `vong` (60 ô 5 giây), `song_ms`, `may` (CPU, RAM, ổ đĩa), `song` (60 phút), `nguoi` (`null`: đang đếm), `cb` (cảnh báo đang mở, `nut` là chỗ trên sa bàn), `tin` (16 sự kiện mới nhất), `pos` (`null`: chưa dự án nào nối), `phut, chan, hong, ms, byte, cham, gio, luc, chu`.
+  - Lãnh đạo: `db`, `sao_byte` là `null`, `tin` không có `mo` (ai mở gì) và `ban` (bản đã lên).
+- Lượt gọi không gồm ảnh, tệp giao diện. Lượt hỏi của chính sa bàn không tính vào số đo nào.
+- Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.

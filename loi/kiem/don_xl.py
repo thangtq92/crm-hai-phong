@@ -136,6 +136,14 @@ def kiem(t):
         t.giao(o, st='Hoàn hàng', reason='khách không nhận')
     x = lay(canh=1)
     ok('cảnh báo hoàn nhiều', {o['customer_id'] for o in x['ds']} == {b} and x['ds'][0]['canh_bao'] == dict(bao_xau=0, hoan=2, nhan=0) and x['loc_moi']['canh'] == x['tong'] == 3, x['ds'][:1])
+    so = {r['ma']: r['so'] for r in x['loc_moi']['rui_ro']}
+    ok('khách rủi ro: lọc và đếm khớp', {o['customer_id'] for o in lay(rui_ro='bom')['ds']} == {b} and so == dict(co=3, bom=3, hoan=3, huy=0) and x['can_lam']['rui_ro'] == lay(rui_ro='co', status='Chờ giao')['tong'] == 1, (so, x['can_lam']))
+    huy = [t.don(a, them_don=True)[1]['id'] for _ in range(2)]
+    ok('chưa hủy thì chưa rủi ro', ids(rui_ro='huy') == [])
+    for o in huy:
+        t.giao(o, st='Hủy đơn', reason='khách đổi ý')
+    ok('hủy từ 2 đơn, nhiều hơn số đã nhận: hay hủy', set(ids(rui_ro='huy')) >= set(huy) and mot(huy[0])['hay_huy'] == 2 and ql.get('don', rui_ro='la')[0] == 400)
+    t.sql(f"DELETE FROM orders WHERE id IN({','.join(map(str, huy))})")
     khop_so(t, lay)
     v, d = ql.get('don/xem', id=oa)[1], mot(oa)
     ok('xem một đơn có cùng các trường', all(v[k] == d[k] for k in don_xl.COT_KEM), v)

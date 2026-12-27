@@ -201,7 +201,7 @@ def _khop_mon(db, loc, tu):
 def _thong_ke(db, ds, loc, tu, nay):
     """Số gộp của đúng các khách trong ds. Mỗi thẻ size, màu, mã bỏ qua điều kiện của chính nó để còn chỗ so và đổi lựa chọn.
     12 tháng không theo tu."""
-    ids, co_mon = {c['id'] for c in ds}, set()
+    ids, co_mon, co_loc = {c['id'] for c in ds}, set(), [i for i in (0, 1, 2) if loc[i]]
     n = nay.year * 12 + nay.month - 12
     thang = {f'{t // 12}-{t % 12 + 1:02d}': [0, 0, set()] for t in range(n, n + 12)}
     gom = {}, {}, {}
@@ -216,12 +216,12 @@ def _thong_ke(db, ds, loc, tu, nay):
         if cid not in ids:
             continue
         co_mon.add(cid)
-        lech = [i for i in (0, 1, 2) if loc[i] and loc[i] != mon[i]]
+        lech = [i for i in co_loc if loc[i] != mon[i]]
         if not lech and ngay[:7] in thang:
             cong(thang, ngay[:7], con, tien, cid)
-        if ngay < tu:
+        if ngay < tu or len(lech) > 1:
             continue
-        for i in lech if len(lech) == 1 else () if lech else (0, 1, 2):
+        for i in lech or (0, 1, 2):
             cong(gom[i], mon[i], con, tien, cid)
 
     def gon(g):
@@ -244,7 +244,7 @@ def _so_page(db):
 
 
 # ---------- API ----------
-@route('GET', '/api/khai_thac/goi_hom_nay', quyen='ms_khai_thac')
+@route('GET', '/api/khai_thac/goi_hom_nay', quyen='ms_khai_thac', nho_ca=True)
 def goi_hom_nay(x):
     nay, dk, ts = dt.date.today(), '', []
     nhom = x.q.get('nhom_mua')
@@ -262,24 +262,26 @@ def goi_hom_nay(x):
         dk += f' AND c.page IN({_hoi(cung)})'
         ts += cung
     loc, tu = _loc_mon(x.q)
-    ds, dem = _goi_duoc(x, dk, ts), {k: dict(so=0, tien=0) for k in NHOM_MUA}
-    if any(loc):
-        khop = _khop_mon(x.db, loc, tu)
-        ds = [c for c in ds if c['id'] in khop]
-    for c in ds:
-        c['nhom'] = _nhom(c['mua_cuoi'], nay)
-        o = dem.setdefault(c['nhom'], dict(so=0, tien=0))
-        o['so'] += 1
-        o['tien'] += c['tien_mua']
-    if nhom:
-        ds = [c for c in ds if c['nhom'] == nhom]
+
+    def tinh():
+        ds, dem = _goi_duoc(x, dk, ts), {k: dict(so=0, tien=0) for k in NHOM_MUA}
+        if any(loc):
+            khop = _khop_mon(x.db, loc, tu)
+            ds = [c for c in ds if c['id'] in khop]
+        for c in ds:
+            c['nhom'] = _nhom(c['mua_cuoi'], nay)
+            o = dem.setdefault(c['nhom'], dict(so=0, tien=0))
+            o['so'] += 1
+            o['tien'] += c['tien_mua']
+        return _xep([c for c in ds if c['nhom'] == nhom] if nhom else ds, nay), dem
     khoa = (*_pham_vi(x)[1], x.co('xem_het'), x.q.get('owner'), nhom, *ts, x.q.get('hang'), loc, tu, nay)  # lật trang thì khỏi tính lại
-    trang, hien = _trang(x, _xep(ds, nay))
+    ds, dem = nho(x.db, 'kt_ds', khoa, tinh, 3)
+    trang, hien = _trang(x, ds)
     return {'ds': _tra_ve(x.db, hien, nay), 'tong': len(ds), 'trang': trang, 'dem_nhom': dem,
-            'thong_ke': nho(x.db, 'kt_tk', khoa, lambda: _thong_ke(x.db, ds, loc, tu, nay))}
+            'thong_ke': nho(x.db, 'kt_tk', khoa, lambda: _thong_ke(x.db, ds, loc, tu, nay), 6)}
 
 
-@route('GET', '/api/khai_thac/hang_moi', quyen='ms_khai_thac')
+@route('GET', '/api/khai_thac/hang_moi', quyen='ms_khai_thac', nho_ca=True)
 def hang_moi(x):
     db, nay = x.db, dt.date.today()
     ma, mau, size = (f(x.q.get(k)) for k, f in (('ma', hang.chuan_ma), ('mau_sac', hang.chuan_mau), ('size', hang.chuan_size)))

@@ -52,3 +52,4 @@
   .cd-xoa.nut { flex: none; padding: 0 8px; }
 }
 /* Điện thoại: hàng kỳ vuốt ngang, ngày đang xem và ô lọc nằm hàng dưới để không bị khuất */
+.cd-nv .dau-the { white-space: nowrap; }

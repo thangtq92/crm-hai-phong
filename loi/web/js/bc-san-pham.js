@@ -27,13 +27,18 @@
       const tenNhom = d.nhom?.ten.toLowerCase(), cachTinh = html`<details class="bang-so"><summary>Cách tính tiền</summary><p class="mo bcb-chan">Đơn có giảm giá thì số giảm chia cho từng món theo giá trị món đó trong đơn. Phí giao không tính vào sản phẩm, nên tiền hàng mỗi đơn thấp hơn TB mỗi đơn ở mục Doanh số.${nay.so_doi ? ` Có ${fmt.so(nay.so_doi)} lần đổi hàng: hàng trả về đã trừ, hàng đổi đã cộng.` : ''}</p></details>`;
       const bienThe = [['mau_sac', 'Màu nào bán nhiều'], ['size', 'Size nào bán nhiều']].filter(([k]) => d.bien_the?.[k]?.length);
 
+      const chay = [...d.bang].sort((a, b) => b.mon - a.mon)[0], nhieu = d.kieu[0], motLoai = d.kieu.at(-1), tbKieu = k => k.so_don ? k.tien / k.so_don : 0, gap = tbKieu(motLoai) ? tbKieu(nhieu) / tbKieu(motLoai) : 0;
+      const ket = BD.ket([chay && nay.mon >= 10 ? { muc: 'tin', chu: `${chay.ten} bán chạy nhất`, phu: `${fmt.so(chay.mon)} ${DV}, ${fmt.pt(chay.mon, nay.mon)} số bán ra${BD.tangGiam(chay.mon, chay.truoc) ? ', ' + BD.tangGiam(chay.mon, chay.truoc) : ''}` } : null,
+        nhieu !== motLoai && nhieu.so_don >= 5 && motLoai.so_don >= 5 && gap >= 1.2 ? { muc: 'y', chu: 'Mời khách mua thêm loại khi chốt', phu: `Đơn ${thuong(nhieu.ten)} lớn gấp ${motSo(gap)} lần đơn ${thuong(motLoai.ten)}` } : null,
+        nay.su_co >= 5 && truoc.su_co && nay.su_co > truoc.su_co ? { muc: 'xau', chu: `Sự cố tăng lên ${fmt.so(nay.su_co)}`, phu: `Kỳ trước ${fmt.so(truoc.su_co)} sự cố` } : d.dung.so >= 5 ? { muc: 'y', chu: `Nhắc mua lại trước ngày thứ ${d.dung.ngay}`, phu: `Một nửa số lần mua lại diễn ra trong ${d.dung.ngay} ngày sau khi nhận hàng` } : null]);
+      st.soVoi(d.truoc);
       ve(than, html`${coDon ? '' : st.rong('đơn nào')}<div class="dai-so bcb-so">
-          ${oSo({ ten: `Số ${DV} đã bán`, so: fmt.so(nay.mon), chinh: true, doi: doiKy(nay.mon, truoc.mon), phu: truoc.mon ? 'kỳ trước ' + fmt.so(truoc.mon) : '', giai: `Trong các đơn không hủy, không hoàn. Kỳ trước: ${ky.chu(...d.truoc)}` })}
+          ${oSo({ ten: `Số ${DV} đã bán`, so: fmt.so(nay.mon), icon: 'hop', chinh: true, doi: doiKy(nay.mon, truoc.mon), phu: truoc.mon ? 'kỳ trước ' + fmt.so(truoc.mon) : '', giai: `Trong các đơn không hủy, không hoàn. Kỳ trước: ${ky.chu(...d.truoc)}` })}
           ${oSo({ ten: 'Tiền hàng', so: fmt.tien(nay.tien), doi: doiKy(nay.tien, truoc.tien), phu: nay.ship ? `phí giao ${tr(nay.ship)}` : '', giai: 'Đã trừ giảm giá. Cộng phí giao thì bằng doanh thu ở mục Doanh số' })}
           ${oSo({ ten: `${DVH} mỗi đơn`, so: motSo(mon1), doi: doiKy(mon1, mon0), phu: fmt.so(nay.so_don) + ' đơn' })}
           ${oSo({ ten: d.ten_bo, so: fmt.pt(nay.bo, nay.so_don), doi: truoc.so_don && nay.so_don ? doiKy(nay.bo / nay.so_don * 100, truoc.bo / truoc.so_don * 100, { diem: true }) : '', phu: fmt.so(nay.bo) + ' đơn' })}
           ${oSo({ ten: `Sự cố trên 100 ${DV}`, so: sc(nay) == null ? '–' : motSo(sc(nay)), ...BCB.soNho(sc(nay) || 0, sc(truoc), truoc.su_co, 'sự cố', fmt.so(nay.su_co) + ' sự cố'), giai: `${fmt.so(nay.su_co)} sự cố trên ${fmt.so(nay.mon)} ${DV} đã bán trong kỳ` })}</div>
-        <div class="o-luoi">
+        ${ket}<div class="o-luoi">
           ${BCB.khoi(d.nhieu_ma ? '' : 'r8', soNgay > 1 ? 'Bán ra theo thời gian' : 'Bán ra trong ngày', html`<div data-chinh></div>`, { phai: coDon ? html`<div class="nhom-nut">${BCB.tab('theo', [['mon', DVH], ['tien', 'Tiền']], theo, 'Tính theo')}${cacMuc.length > 1 ? BCB.tab('gop', cacMuc, muc, 'Gộp theo') : ''}</div>` : '' })}
           ${BCB.khoi(d.nhieu_ma ? 'r6' : 'r4', 'Sản phẩm nào bán nhiều', coDon ? html`${d.nhieu_ma ? '' : BD.ty(d.bang.map(s => ({ ten: s.ten, so: s.mon })))}<div class="${d.nhieu_ma ? '' : 'bcb-cach'}" data-sp></div>${cachTinh}` : trongKy, { phu: d.nhieu_ma && coDon ? `${fmt.so(d.so_ma)} mã có bán` : '', phai: coDon ? BCB.nutTai('sp') : '' })}
           ${BCB.khoi('r6', 'Mua bộ hay mua lẻ', nay.so_don ? html`${BD.ty(d.kieu.map(r => ({ ten: r.ten, so: r.so_don })), { dang: n => fmt.so(n) + ' đơn' })}<div class="bcb-cach">${BCB.bang(COT.kieu, d.kieu)}</div>` : trongKy)}

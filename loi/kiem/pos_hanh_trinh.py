@@ -140,7 +140,7 @@ def kiem(t):
     bo = {'don_pos', 'pos_sdt', 'settings', 'nguon_don', 'nguon_chay', 'sessions', 'sqlite_sequence'}
 
     def chup():
-        bang = [b for b, in t.sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_stat%' ORDER BY name") if b not in bo]
+        bang = [b for b, in t.sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_stat%' AND name<>'nhip_bang' ORDER BY name") if b not in bo]
         return {b: sorted(t.sql(f'SELECT * FROM {b}'), key=repr) for b in bang}
     thu = os.path.join(t.tmp.name, 'du_an', t.kb['ma'])
     dem = lambda: t.sql('SELECT COALESCE(MAX(id),0) FROM nguon_chay')[0][0]

@@ -50,9 +50,51 @@ with May(8726) as m:
     m.kt('có người bị chặn thì báo Dò mật khẩu', muc['Dò mật khẩu']['muc'] == 'canh', muc['Dò mật khẩu'])
     m.kt('chưa có bản sao ngoài máy chủ thì báo nguy', muc['Bản sao để ngoài máy chủ']['muc'] == 'nguy')
     m.kt('mục nguy, cảnh báo đều có cách làm', all(k['lam'] for k in kq['kiem'] if k['muc'] != 'tot'), [k for k in kq['kiem'] if k['muc'] != 'tot'])
-    for t in ('hr', 'gd', 'a'):
+    m.kt('đếm lượt theo loại trả lời và dung lượng gửi đi', kq['gs']['luu'][-1][0] >= 3 and kq['gs']['luu'][-1][2] >= 9 and kq['gs']['luu'][-1][4] > 1000, kq['gs']['luu'][-1])
+    ma, gd = m.nguoi('gd').get('/tt/api/suc-khoe')
+    m.kt('Lãnh đạo chỉ thấy tổng quan: không địa chỉ mạng, tên chức năng, cấu hình', ma == 200 and gd['kiem'] and not (gd['la'] or gd['duong'] or gd['cache'] or gd['thu'] or gd['gs']['nguong'] or gd['gs']['ma'] or gd['ban']) and '127.0.0.1' not in json.dumps(gd), gd)
+    m.kt('Lãnh đạo không bấm được gì', all(m.nguoi('gd').post('/tt/api/suc-khoe/' + d, {})[0] == 403 for d in ('kiem', 'cache', 'nhan', 'nguong')))
+    ma, song = la.get('/healthz')
+    m.kt('/healthz trả lời không cần đăng nhập, không lộ gì', ma == 200 and song == {'ok': True}, song)
+    m.kt('/healthz không tính vào số đo', not any('healthz' in r['duong'] for r in chu.get('/tt/api/suc-khoe')[1]['duong']))
+    ng = {g['khoa']: g for g in kq['gs']['nguong']}
+    m.kt('mức cảnh báo có sẵn', (ng['cpu']['canh'], ng['cpu']['nguy'], ng['ssl']['nguy']) == (75, 90, 7), ng.get('cpu'))
+    for sai in ({'cpu': [90, 80]}, {'ssl': [5, 10]}, {'cpu': [10, 20]}, {'cpu': ['a', 90]}, {'cpu': [80]}, {'la': [1, 2]}, {'cpu': [True, 90]}):
+        m.kt(f'mức sai bị từ chối {sai}', chu.post('/tt/api/suc-khoe/nguong', sai)[0] == 400)
+    ma = chu.post('/tt/api/suc-khoe/nguong', {'cpu': [60, 85], 'ssl': [30, 10]})[0]
+    ng = {g['khoa']: g for g in chu.get('/tt/api/suc-khoe')[1]['gs']['nguong']}
+    m.kt('đổi mức cảnh báo, có ghi nhật ký', ma == 200 and ng['cpu']['canh'] == 60 and ng['ssl']['nguy'] == 10 and 'CPU: 75, 90 thành 60, 85' in json.dumps(chu.get('/tt/api/nhat-ky?moi=100')[1], ensure_ascii=False))
+    m.kt('nhận cảnh báo không có thì 404', chu.post('/tt/api/suc-khoe/nhan', {'id': 9999})[0] == 404)
+    for t in ('hr', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
+    # Sa bàn điều hành: đếm đúng, không tự đếm lượt hỏi của mình, giữ quyền xem
+    from trung_tam import nhip_song as ns
+    nay = int(ns.time.time() // ns.O)
+    for d, code, ms in (('/tt/api/toi', 200, 100), ('/tt/api/toi', 500, 300), ('/tt/api/toi', 403, 1), ('/tt/js/a.js', 200, 1), ('/healthz', 200, 1)):
+        ns.dem(d, code, ms, 10)
+    r = ns._gop(ns._o, nay, nay + 2)
+    m.kt('sa bàn: tệp giao diện chỉ tính byte, lượt bị từ chối không kéo thời gian chờ xuống', r == [3, 1, 1, 40, 1, 100], r)
+    for i in range(500):
+        ns._o.setdefault(i, {})
+    ns._o[nay + 1] = {}
+    ns._o.pop(nay, None)
+    ns.dem('/tt/api/toi', 200, 1, 1)
+    m.kt('sa bàn: ô cũ quá 6 phút bị bỏ, bộ nhớ không phình', len(ns._o) <= ns.SO_O + 14, len(ns._o))
+    ns.time.sleep(6)
+    n0 = chu.get(ns.DUONG)[1]
+    for _ in range(20):
+        ma, kq = chu.get(ns.DUONG)
+    ns.time.sleep(6)
+    ma, kq = chu.get(ns.DUONG)
+    m.kt('sa bàn: hỏi liên tục không làm tăng số lượt', ma == 200 and kq['phut'] <= n0['phut'], (n0['phut'], kq.get('phut')))
+    m.kt('sa bàn: đủ 60 ô, ba đồng hồ, có Trung tâm và lượt bị từ chối', len(kq['vong']) == 60 and len(kq['may']) == 3 and kq['noi'][0]['ma'] == 'trung-tam' and sum(v[2] for v in kq['vong']) > 0, kq['vong'])
+    m.kt('sa bàn: sự kiện không có tên người, địa chỉ mạng', not any(t in json.dumps(kq, ensure_ascii=False) for t in ('127.0.0.1', 'ten_dang_nhap')) and any(t['loai'] == 'mo' for t in kq['tin']) == bool([t for t in kq['tin'] if 'người mở' in t['chu']]))
+    ma, gd = m.nguoi('gd').get(ns.DUONG)
+    m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
+    m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
+    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'css/sa-ban.css'):
+        m.kt(f'sa bàn: tải được {t}', Nguoi(m.cong).get('/tt/' + t)[0] == 200)
     # Lịch sử Golive
     from trung_tam import golive
     mau = '''| Phiên bản | Lên lúc | Nội dung chính | Tên gói |
