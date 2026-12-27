@@ -18,6 +18,7 @@
   const daToi = t => { if (t.khoa && t.tk_id === S.toi) choGui.delete(t.khoa); };
   const nhan1 = t => {
     const d = S.tin.get(t.p), c = S.cd.get(t.goc_id || t.id); daToi(t);
+    if (t.an) { if (d) d.ds = d.ds.filter(x => x.id !== t.id); if (c) c.goc.id === t.id ? c.goc = t : c.ds = c.ds.filter(x => x.id !== t.id); S.chon?.ids.delete(t.id); return NB.veChon(); } /* đã xóa ở phía mình, có khi từ máy khác */
     if (d && chinh(t) && (d.ds.some(x => x.id === t.id) || !d.sau && (!d.ds.length || t.id > d.ds[0].id || !d.truoc))) ghep(d.ds, t);
     if (c) { if (c.goc.id !== t.id) ghep(c.ds, t); else if (!(c.goc.stt > t.stt)) c.goc = t; }
   };
@@ -58,6 +59,7 @@
   const lui = () => { if (history.state?.nb) return history.back(); const c = docHash(); den(c.cd ? { p: c.p } : {}); };
   const ap = (c, lai) => {
     const p = +c.p || 0, x = ['cd', 'viec', 'tb'].includes(c.x) ? c.x : '';
+    if (p !== S.p || (+c.cd || 0) !== S.goc) NB.thoiChon();
     const doiPhong = lai || p !== S.p || x !== xx; S.p = p; xx = x; goc.classList.toggle('mo-p', !!(p || x));
     if (doiPhong) { o1 = null; if (p) moPhong(p, +c.tin); else x ? veXem() : veTrong(); } else if (p && +c.tin) nhayToi(+c.tin); else if (p) saukhi(() => { if (dinh1) cuoi1(); });
     moCd(+c.cd || 0); NB.veDs();
@@ -88,14 +90,14 @@
   const veTrong = () => { S.p = 0; ve(G('[data-giua]'), html`<div class="cnb-trong">${icon('chat')}<b>Chọn một cuộc trò chuyện để bắt đầu</b><p>Nhắn riêng từng người, lập nhóm theo dự án, giao việc có hạn ngay trong chat.</p><div class="nhom-nut"><button type="button" class="nut chinh" data-tao>${icon('them')}Tạo nhóm</button><button type="button" class="nut" data-rieng>Nhắn riêng</button></div></div>`); };
   const dauPhong = p => { const k = V.kia(p), on_ = p.tv.filter(v => NB.on.has(v[0])).length; return html`<button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button><button type="button" class="cnb-dau-ten" data-tt>${V.ddPhong(p)}<span><b>${V.tenPhong(p)}</b><small>${p.kieu === 'nhom' ? `${p.tv.length} người, ${on_} đang mở CRM` : k === S.toi ? 'Chỉ mình bạn thấy' : NB.on.has(k) ? 'Đang mở CRM' : V.ng(k).phong || 'Chưa mở CRM'}</small></span></button>
     <button type="button" class="nut-icon" data-tim-trong title="Tìm trong cuộc trò chuyện này" aria-label="Tìm trong cuộc trò chuyện này">${icon('tim')}</button><button type="button" class="nut-icon" data-tt title="Thông tin" aria-label="Thông tin cuộc trò chuyện">${icon('ba_cham')}</button>`; };
-  const vePhongDau = NB.vePhong = () => { const p = S.phong.get(S.p), h = goc && G('[data-phong-dau]'); if (p && h) { const s = String(dauPhong(p)); if (h._s !== s) { ve(h, dauPhong(p)); h._s = s; } } };
+  const vePhongDau = NB.vePhong = () => { const p = S.phong.get(S.p), h = goc && G('[data-phong-dau]'); if (p && h) { const s = String(dauPhong(p)); if (h._s !== s) { ve(h, dauPhong(p)); h._s = s; } const g = G('[data-ghim-tin]'), m = String(NB.veGhim(p)); if (g && g._s !== m) { ve(g, NB.veGhim(p)); g._s = m; } } };
   const cuoi1 = NB.xuongCuoi = () => { const c = G('[data-cuon]'); if (c) { c.scrollTop = c.scrollHeight; dinh1 = true; nutXuong(); xemRoi(); } };
   const nutXuong = moi => { const b = G('[data-xuong]'), d = S.tin.get(S.p); if (!b) return; b.hidden = dinh1 && !d?.sau; if (moi && !b.hidden) b.classList.add('moi'); if (b.hidden) b.classList.remove('moi'); };
   const moPhong = async (pid, tin) => {
     let p = S.phong.get(pid);
     if (!p) { ve(G('[data-giua]'), html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button></header>${trong('Không mở được cuộc trò chuyện này', 'Cuộc trò chuyện đã đóng, hoặc bạn không còn ở trong đó.')}`); return; }
     moiTu = p.chua ? p.doc_den : 0; dinh1 = true; nhay = 0;
-    ve(G('[data-giua]'), html`<header class="cnb-dau" data-phong-dau></header><div class="cnb-cuon" data-cuon tabindex="-1"><div class="cnb-dau-dong" data-dau-dong></div><div class="cnb-dong-tin" data-tins role="log" aria-label="Tin nhắn"></div></div><button type="button" class="cnb-xuong" data-xuong hidden>${icon('xuong')}<span>Tin mới nhất</span></button><div data-soan></div>`); vePhongDau();
+    ve(G('[data-giua]'), html`<header class="cnb-dau" data-phong-dau></header><div data-ghim-tin></div><div class="cnb-cuon" data-cuon tabindex="-1"><div class="cnb-dau-dong" data-dau-dong></div><div class="cnb-dong-tin" data-tins role="log" aria-label="Tin nhắn"></div></div><button type="button" class="cnb-xuong" data-xuong hidden>${icon('xuong')}<span>Tin mới nhất</span></button><div data-soan></div>`); vePhongDau();
     const kia = V.kia(p), c = G('[data-cuon]');
     o1 = NB.soan(G('[data-soan]'), { ma: 'p' + pid, ai: () => S.phong.get(pid)?.tv.map(v => v[0]) || [], nhom: p.kieu === 'nhom', goi: camUng() ? 'Nhắn tin' : `Nhắn ${p.kieu === 'nhom' ? 'vào ' + p.ten : kia === S.toi ? 'cho chính mình' : 'cho ' + V.ten(kia)}`, ngung: p.kieu === 'rieng' && V.ng(kia).nghi ? 'Người này không còn dùng CRM nên không nhận được tin.' : '',
       gui: m => gui(pid, 0, m), sua: suaTin, suaCuoi: () => cuoiCuaToi(S.tin.get(pid)?.ds), viec: (nd, ai, xong) => NB.hopViec(S.phong.get(pid), nd, ai, xong) });
@@ -104,7 +106,7 @@
     if (!tin && S.tin.get(pid)?.sau) S.tin.delete(pid); /* lần trước đang xem đoạn cũ: mở lại thì về tin mới nhất */
     if (tin) return nhayToi(tin);
     if (S.tin.has(pid)) veTin(); else { ve(G('[data-dau-dong]'), html`<p class="mo cnb-khong">Đang tải tin</p>`); veTin(); try { await taiTin(pid); if (S.p !== pid) return; veTin(); } catch (e) { if (S.p === pid) ve(G('[data-dau-dong]'), trong('Chưa tải được tin', e.message, html`<button type="button" class="nut" data-tai-tin>Thử lại</button>`)); return; } }
-    saukhi(() => { if (S.p !== pid) return; const v = G('.cnb-vach'); if (v) { c.scrollTop = Math.max(0, v.offsetTop - 90); dinh1 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; nutXuong(); xemRoi(); } else cuoi1(); o1?.nhin(); if (camUng() && !nho.lay('cnb-goi-y')) { nho.dat('cnb-goi-y', '1'); App.toast('Chạm giữ một tin để thả icon, trả lời', 'ok', { lau: 4000 }); } });
+    saukhi(() => { if (S.p !== pid) return; const v = G('.cnb-vach'); if (v) { c.scrollTop = Math.max(0, v.offsetTop - 90); dinh1 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; nutXuong(); xemRoi(); } else cuoi1(); o1?.nhin(); if (camUng() && !nho.lay('cnb-goi-y')) { nho.dat('cnb-goi-y', '1'); App.toast('Chạm giữ một tin để trả lời, ghim, chọn nhiều', 'ok', { lau: 4000 }); } });
   };
   const themTin = async (pid, huong) => {
     const d = S.tin.get(pid), c = G('[data-cuon]'); if (dangTai || !d) return; const cai = d.ds.filter(so), moc = huong === 'truoc' ? cai[0] : cai.at(-1); if (!moc) return;
@@ -200,16 +202,7 @@
 
   /* ---------- Bấm vào tin ---------- */
   const tinO = el => { const h = el.closest('[data-tin]'), k = h?.dataset.tin; if (!k) return null; const hop = t => String(t.id) === k; return S.tin.get(S.p)?.ds.find(hop) || S.cd.get(S.goc)?.ds.find(hop) || [S.cd.get(S.goc)?.goc].find(t => t && hop(t)) || [...choGui.values()].find(hop) || S.viec?.find(hop); };
-  const thuHoi = async t => { if (await App.hoi('Thu hồi tin này?', { nut: 'Thu hồi', nguy: true, giaiThich: 'Mọi người không xem được nội dung và ảnh của tin này nữa.' })) try { const r = await goi('thu-hoi', { id: t.id }); o1?.bo(t.id); o2?.bo(t.id); NB.nhanTin([r.tin]); } catch (e) { loi(e); } };
-  const cacLenh = (t, noi) => {
-    const p = S.phong.get(t.p), toi = t.tk_id === S.toi, id = t.goc_id || t.id;
-    return [noi !== 'cd' && { ten: 'Trả lời trong chủ đề', icon: 'nb_chu_de', cam: true, lam: () => den({ p: t.p, cd: id }) }, { ten: 'Chuyển tiếp', icon: 'nb_chuyen', cam: true, lam: () => NB.hopChuyen(t) },
-      t.kieu !== 'viec' && { ten: 'Giao việc từ tin này', icon: 'viec', lam: () => NB.hopViec(p, NB.chuThuong(t.nd, V.ten).slice(0, 500), [...(t.nd || '').matchAll(/<@(\d+)>/g)].map(m => +m[1])) }, t.nd && { ten: 'Chép nội dung', icon: 'chep', lam: () => navigator.clipboard.writeText(NB.chuThuong(t.nd, V.ten)).then(() => App.toast('Đã chép'), () => App.toast('Trình duyệt chưa cho chép', 'loi')) },
-      { ten: 'Ai đã xem', icon: 'nb_mat', lam: () => NB.hopXem(t, p) }, !toi && noi !== 'cd' && { ten: 'Đánh dấu chưa đọc từ đây', icon: 'chuong', lam: () => goi('xem', { p: t.p, den: t.id, chua: true }).then(r => { NB.datSo(r.so); den({}); }).catch(loi) },
-      toi && ['tin', 'viec'].includes(t.kieu) && !t.chuyen && { ten: 'Sửa tin', icon: 'sua', lam: () => (noi === 'cd' ? o2 : o1)?.sua(t) }, (toi || p?.kieu === 'nhom' && p.truong) && { ten: toi ? 'Thu hồi tin' : 'Gỡ tin này', icon: 'xoa', do: true, lam: () => thuHoi(t) }].filter(Boolean);
-  };
-  const tamTin = (t, noi) => { const ds = cacLenh(t, noi), d = App.modal({ tieuDe: t.tk_id === S.toi ? 'Tin của bạn' : 'Tin của ' + V.ten(t.tk_id), rong: 'nho', than: html`<div class="cnb-tam-icon">${['✅', '👀', '🙌', '👍', '❤️', '😂'].map(i => html`<button type="button" data-i="${i}" aria-pressed="${String(!!t.icon?.[i]?.includes(S.toi))}">${i}</button>`)}<button type="button" data-them-i aria-label="Thêm icon">${icon('nb_cuoi')}</button></div><div class="cnb-tam-lenh">${ds.map((l, i) => html`<button type="button" data-k="${i}" class="${l.do ? 'do' : ''}">${icon(l.icon)}${l.ten}</button>`)}</div>` });
-    on(d, 'click', '[data-i]', b => { d.dong(); thaIcon(t, b.dataset.i); }); on(d, 'click', '[data-them-i]', b => NB.chonIcon(b, i => { d.dong(); thaIcon(t, i); })); on(d, 'click', '[data-k]', b => { d.dong(); ds[b.dataset.k].lam(); }); };
+  NB.o = { goc: () => goc, thaIcon, sua: (t, noi) => (noi === 'cd' ? o2 : o1)?.sua(t), boNhap: id => { o1?.bo(id); o2?.bo(id); }, veLai: () => { veTin(); veCd(); } };
 
   const dung = () => {
     goc = document.createElement('div'); goc.className = 'cnb';
@@ -229,19 +222,21 @@
     on(goc, 'change', '[data-viec]', i => { const t = tinO(i); App.lam(i, async () => { const r = await goi('viec/xong', { id: t.id, nguoi: +i.dataset.viec, xong: i.checked }); NB.nhanTin([r.tin]); if (xx === 'viec') setTimeout(() => xx === 'viec' && veXem(true), 500); }).then(ok => { if (!ok) i.checked = !i.checked; }); });
     bam('[data-lam]', b => {
       const t = tinO(b), l = b.dataset.lam; if (!t) return;
-      if (l === 'icon') return NB.chonIcon(b, i => thaIcon(t, i)); if (l === 'tl') return den({ p: t.p, cd: t.goc_id || t.id }); if (l === 'chuyen') return NB.hopChuyen(t); if (l === 'ai-xem') return NB.hopXem(t, S.phong.get(t.p));
-      if (l === 'them') return App.menu(b, cacLenh(t, nhomO(b)).filter(x => !x.cam)); if (l === 'mo-ht') { const c = JSON.parse(t.chuyen); return c.viec ? den({ p: t.p, tin: c.viec }) : App.TB.di(c.duong); }
+      if (l === 'icon') return NB.chonIcon(b, i => thaIcon(t, i)); if (l === 'tl') return den({ p: t.p, cd: t.goc_id || t.id }); if (l === 'chuyen') return NB.hopChuyen([t]); if (l === 'ai-xem') return NB.hopXem(t, S.phong.get(t.p));
+      if (l === 'them') return NB.moLenh(t, nhomO(b), b); if (l === 'mo-ht') { const c = JSON.parse(t.chuyen); return c.viec ? den({ p: t.p, tin: c.viec }) : App.TB.di(c.duong); }
       if (l === 'gui-lai') { t.cho = 'dang'; veTin(); veCd(); return day(t, t.than); } if (l === 'bo') { choGui.delete(t.khoa); veTin(); veCd(); }
     });
     /* Điện thoại: chạm giữ một tin để mở bảng lệnh */
     let hen = 0, x0 = 0, y0 = 0; const thoi = () => clearTimeout(hen);
-    goc.addEventListener('touchstart', e => { thoi(); const h = e.target.closest('.cnb-tin'); if (!h || e.touches.length > 1 || e.target.closest('a, input, label')) return; [x0, y0] = [e.touches[0].clientX, e.touches[0].clientY]; hen = setTimeout(() => { const t = tinO(h); if (!t || t.xoa || !so(t)) return; navigator.vibrate?.(12); document.activeElement?.blur(); tamTin(t, nhomO(h)); }, 430); }, { passive: true });
+    goc.addEventListener('touchstart', e => { thoi(); const h = e.target.closest('.cnb-tin'); if (!h || S.chon || e.touches.length > 1 || e.target.closest('a, input, label')) return; [x0, y0] = [e.touches[0].clientX, e.touches[0].clientY]; hen = setTimeout(() => { const t = tinO(h); if (!t || t.an || !so(t)) return; navigator.vibrate?.(12); document.activeElement?.blur(); NB.moLenh(t, nhomO(h)); }, 430); }, { passive: true });
     goc.addEventListener('touchmove', e => { if (Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 10) thoi(); }, { passive: true }); for (const ev of ['touchend', 'touchcancel']) goc.addEventListener(ev, thoi, { passive: true });
-    goc.addEventListener('contextmenu', e => { if (camUng() && e.target.closest('.cnb-tin') && !e.target.closest('a')) e.preventDefault(); });
+    goc.addEventListener('contextmenu', e => { if (camUng() && e.target.closest('.cnb-tin') && !e.target.closest('a')) return e.preventDefault();
+      const h = e.target.closest('.cnb-tin'), t = !camUng() && !S.chon && h && !e.target.closest('a, img, input') && String(getSelection()) === '' && tinO(h); if (!t || t.an || !so(t)) return; e.preventDefault(); NB.moLenh(t, nhomO(h), { x: e.clientX, y: e.clientY }); }); /* máy tính: bấm phải. Đang bôi chữ thì để menu của trình duyệt */
+    NB.ganChon(goc); bam('[data-ghim-het]', () => NB.hopGhim(S.phong.get(S.p)));
     /* Kéo ảnh thả vào */
     goc.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files') && e.target.closest('[data-giua], [data-ben]') && S.p) { e.preventDefault(); goc.classList.add('keo-anh'); } }); goc.addEventListener('dragleave', e => { if (!goc.contains(e.relatedTarget)) goc.classList.remove('keo-anh'); });
     goc.addEventListener('drop', e => { goc.classList.remove('keo-anh'); if (!e.dataTransfer?.files.length) return; e.preventDefault(); (e.target.closest('[data-ben]') ? o2 : o1)?.them(e.dataTransfer.files); });
-    goc.addEventListener('keydown', e => { if (e.key === 'Escape' && S.goc && !e.defaultPrevented && !$('dialog[open]')) den({ p: S.p }); });
+    goc.addEventListener('keydown', e => { if (e.key === 'Escape' && S.chon && !$('dialog[open]')) return NB.thoiChon(); if (e.key === 'Escape' && S.goc && !e.defaultPrevented && !$('dialog[open]')) den({ p: S.p }); });
   };
   for (const ev of ['focus', 'visibilitychange']) (ev === 'focus' ? window : document).addEventListener(ev, () => { if (hienMan()) { xemRoi(); xemCd(); } });
 

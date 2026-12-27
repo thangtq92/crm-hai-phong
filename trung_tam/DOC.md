@@ -52,7 +52,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
   - `noi`: từng nơi, Trung tâm trước: `ma, ten, logo, muc` (tot, canh, nguy, tat), `chu` (vấn đề, ngắn), `phut, hong, ms, byte` (một phút qua), `nam` (lượt 5 phút), `nguoi`, `o` (3 ô 5 giây gần nhất, mỗi ô `[lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]`), `ghi, sao` (giờ epoch), `db, sao_byte`.
-  - `o` (số của ô mới nhất), `vong` (60 ô 5 giây), `song_ms`, `may` (CPU, RAM, ổ đĩa), `song` (60 phút), `nguoi` (`null`: đang đếm), `cb` (cảnh báo đang mở, `nut` là chỗ trên sa bàn), `tin` (16 sự kiện mới nhất), `api` (mỗi hệ thống ngoài một dòng, xấu nhất đứng trước: `ma, ten, noi, tong_noi, muc (nguy, canh, tot, tat), chu, luc, lan, hong, ms, cot` 24 giờ `[lượt, hỏng]`, `tong` lượt từ lúc mở máy, `xau`, `ds` từng dự án; gom ở `ket_noi_api.py`), `phut, chan, hong, ms, byte, cham, gio, luc, chu`.
+  - `o` (số của ô mới nhất), `vong` (60 ô 5 giây), `song_ms`, `may` (CPU, RAM, ổ đĩa), `song` (60 phút), `nguoi` (`null`: đang đếm), `cb` (cảnh báo đang mở, `nut` là chỗ trên sa bàn, `viec` là không thuộc vật nào thì nằm ở dải Cần xem dưới hình), `tin` (16 sự kiện mới nhất), `api` (mỗi hệ thống ngoài một dòng, xấu nhất đứng trước: `ma, ten, noi, tong_noi, muc (nguy, canh, tot, tat), chu, luc, lan, hong, ms, cot` 24 giờ `[lượt, hỏng]`, `tong` lượt từ lúc mở máy, `xau`, `ds` từng dự án; gom ở `ket_noi_api.py`), `phut, chan, hong, ms, byte, cham, gio, luc, chu`.
   - Lãnh đạo: `db`, `sao_byte` là `null`, `tin` không có `mo` (ai mở gì) và `ban` (bản đã lên).
 - Lượt gọi không gồm ảnh, tệp giao diện. Lượt hỏi của chính sa bàn không tính vào số đo nào.
 - Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
@@ -62,9 +62,18 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `GET cho?tu=<stt>&lau=0|1&ddc=` : đường chờ tin. Trả `{stt, toi, so:{chua, nhac, chu_de, viec}, on:[id đang mở CRM], dd: điểm danh đang gọi}`, thêm `tin, ten, phong, ra` khi có gì đổi từ số `tu`, `lai: true` khi phải tải lại từ đầu, `nghi`: số giây nên nghỉ trước khi hỏi tiếp.
 - `GET phong` → `{toi, phong:[...], nguoi:[...], ht:[...]}`. `POST rieng {nguoi}`, `nhom {ten, mo_ta, nguoi}`, `nhom/sua | them | bot | truong | roi | dong | tin-ht`, `tuy {id, ghim, tat}`: trả `{phong}`.
 - `GET tin?p=&truoc=&sau=&quanh=` → `{ds, truoc, sau}`; `chu-de?goc=` → `{goc, ds}`; `chu-de-cua-toi`, `tim?q=&p=`, `viec?cua=toi|giao&xong=0|1` có phân trang.
-- `POST gui {p, nd, khoa, goc, anh:[[mã, rộng, cao]]}`: `khoa` do trình duyệt sinh, gửi lại cùng khóa không ra tin thứ hai. Nhắc tên trong `nd` là `<@id>` hoặc `<@all>`. `sua`, `thu-hoi`, `icon {id, icon, co}`, `chuyen {id, phong, nguoi, kem, khoa}`, `xem {p, den}`, `viec {p, nd, ai, han, khoa}`, `viec/xong {id, xong}`.
+- `POST gui {p, nd, khoa, goc, anh:[[mã, rộng, cao]]}`: `khoa` do trình duyệt sinh, gửi lại cùng khóa không ra tin thứ hai. Nhắc tên trong `nd` là `<@id>` hoặc `<@all>`. `sua`, `icon {id, icon, co}`, `chuyen {id hoặc ds (tới 20 tin), phong, nguoi, kem, khoa}`, `xem {p, den}`, `viec {p, nd, ai, han, khoa}`, `viec/xong {id, xong}`.
+- `trao_doi_ghim.py`: nhận `{id}` hoặc `{ds: [id]}` tới 50 tin, phải cùng một phòng mình đang ở; một tin không được phép thì không làm tin nào.
+  - `POST thu-hoi` gỡ cho cả phòng (người gửi, trưởng nhóm). `POST xoa` chỉ ẩn ở phía mình (bảng `tc_an`), có việc mình chưa xong thì 400. Hai đường trả `{ds, phong, so}`, `thu-hoi` thêm `tin`.
+  - `POST ghim {id, co}` → `{phong}`, tối đa 5 tin một phòng. Mỗi phòng trả về có `tin_ghim: [{id, tk_id, kieu, nd, luc, anh, boi}]`, mới ghim đứng đầu.
+  - Tin đã xóa ở phía mình trả `an: 1`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
+
+## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
+- Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.
+- `GET /tt/api/tb/may` → `{khoa}`; `POST tb/may {dau}` đăng ký máy này, `tb/may/bo {dau}`, `tb/may/thu` (5 giây sau gửi tin thử cho chính mình). Chỉ nhận địa chỉ của dịch vụ đẩy tin đã biết.
+- Trong trang: `App.BM.ting()` kêu, `App.BM.the({khoa, tieu, nd, noi, gap, lau, nut})` hiện thẻ. Màn mới cần báo thì dùng hai hàm này, đừng tự vẽ.
 
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
