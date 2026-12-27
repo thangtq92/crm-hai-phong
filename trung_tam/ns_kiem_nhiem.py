@@ -2,6 +2,7 @@
 Vị trí chính vẫn là ba cột phong_id, chuc_danh, quan_ly_id của nhan_vien: quân số, công, lương, người duyệt đơn chỉ tính theo đó.
 Kiêm nhiệm chỉ để biết người này còn làm ở đâu, không mở thêm quyền xem hay duyệt. ns_ho_so.py nạp tệp này."""
 from . import nen
+from . import ns_chuc_danh as CD
 from . import ns_ho_so as H
 from . import ns_nen as N
 from .nen import Loi, one, route, rows
@@ -31,7 +32,7 @@ def _doc(b, n):
     if not o['phong_id']:
         raise Loi('Chọn phòng kiêm nhiệm')
     if not o['chuc_danh']:
-        raise Loi('Nhập chức danh kiêm nhiệm')
+        raise Loi('Chọn chức danh kiêm nhiệm')
     o['tu'] = N.ngay(b.get('tu') or max(N.nay(), n['ngay_vao']), 'Ngày bắt đầu kiêm nhiệm')
     o['den'] = N.ngay(b.get('den'), 'Ngày kết thúc kiêm nhiệm', rong=True)
     if o['tu'] < n['ngay_vao']:
@@ -43,13 +44,14 @@ def _doc(b, n):
     return o
 
 
-def _kiem(d, n, o, tru=0):
-    """Phòng còn dùng, không trùng vị trí chính hay vị trí kiêm nhiệm khác, không quá trần. Gọi trong ghi(). Trả tên phòng."""
+def _kiem(d, n, o, tru=0, giu=''):
+    """Phòng còn dùng, chức danh có trong danh sách (giu = tên đang có, để nguyên được), không trùng vị trí chính hay vị trí kiêm nhiệm khác, không quá trần. Gọi trong ghi(). Trả tên phòng."""
     p = H._dong_ma('phong', o['phong_id'], 'Phòng')
     if p['an']:
         raise Loi(f"Phòng {p['ten']} đã ẩn, chọn phòng khác")
     if not n['phong_id']:
         raise Loi('Xếp phòng chính trước rồi mới thêm kiêm nhiệm')
+    o['chuc_danh'] = CD.chuan(d, o['chuc_danh'], giu)
     if _trung(n['phong_id'], n['chuc_danh'], o['phong_id'], o['chuc_danh']):
         raise Loi(f"{_ten(p['ten'], o['chuc_danh'])} đang là vị trí chính. Chọn phòng khác hoặc chức danh khác")
     co = _con(d, n['id'], tru)
@@ -128,7 +130,7 @@ def luu(x):
     with N.ghi() as d:
         cu, n = _lay(d, id_) if id_ else (None, H._con_lam(b.get('nv_id'), 'người'))
         o = _doc({**cu, **{k: b[k] for k in ('phong_id', 'chuc_danh', 'tu', 'den') if k in b}} if cu else b, n)
-        phong = _kiem(d, n, o, id_ or 0)
+        phong = _kiem(d, n, o, id_ or 0, cu['chuc_danh'] if cu else '')
         if cu:
             nen.sua(d, 'kiem_nhiem', id_, o)
         else:

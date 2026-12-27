@@ -89,6 +89,7 @@
     "don-tu.gui": "don-tu#gui-don",
     "don-tu.duyet": "don-tu#duyet-don",
     "nhan-vien.them": "ho-so-nhan-vien#nhan-nguoi-moi",
+    "nhan-vien.chuc": "ho-so-nhan-vien#danh-sach-chuc-danh",
     "don-tu.phep": "don-tu#dat-ngay-le-va-ngay-phep",
     "bang-cong.ngay": "chot-cong-tinh-luong#moi-ngay-xem-ai-chua-toi",
     "bang-cong.thang": "chot-cong-tinh-luong#cuoi-thang-chot-cong",

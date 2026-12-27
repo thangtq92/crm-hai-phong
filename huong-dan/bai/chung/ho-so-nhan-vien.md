@@ -4,7 +4,7 @@ hoi: Nhận người mới, ký hợp đồng, cho nghỉ việc thì làm gì t
 tom: Một chỗ giữ hồ sơ, vị trí, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
 ai: quanly
 man: nhan-vien
-tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js
+tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_chuc_danh.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js, trung_tam/web/js/ns-chuc-danh.js
 tiep: chot-cong-tinh-luong, ai-xem-duoc-gi
 ---
 Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản vẫn mở. Màn Nhân viên gom những việc đó lên đầu trang để bạn xử lý trước. Màn này dành cho Quản trị nhân sự và Chủ hệ thống.
@@ -17,10 +17,11 @@ tab | Nhóm nhân viên | Đang làm, thử việc, sắp hết hạn, đã ngh�
 tim | Ô tìm | Gõ tên, mã hoặc số điện thoại.
 nguoi | Một nhân viên | Bấm vào dòng để mở hồ sơ.
 phong | [[Phòng ban]] | Thêm phòng, chọn trưởng phòng.
+chuc | [[Chức danh]] | Danh sách chức danh theo cấp bậc, ai đang giữ.
 them | [[Thêm nhân viên]] | Tạo hồ sơ cho người mới.
 :::
 
-Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có con số cạnh tên màn để mở.
+Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có con số cạnh tên màn để mở. Phòng ban và Chức danh nằm chung một nút hình tòa nhà.
 
 CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
 
@@ -31,6 +32,7 @@ Tạo tài khoản CRM thì hồ sơ có luôn, chỉ cần mở ra điền ti�
 :::hinh ns-nv-them Những ô ảnh hưởng tới chấm công, đơn từ và phép
 tk | [[Tài khoản CRM]] | Nối với tài khoản của người đó. Chưa nối thì họ chưa tự chấm công, gửi đơn được.
 phong | [[Phòng chính]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.
+chuc | [[Chức danh]] | Chọn trong danh sách chung. Chưa có thì thêm ở nút Chức danh.
 ql | [[Quản lý trực tiếp]] | Người này duyệt đơn và xem công.
 vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng.
 cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không cần chấm công.
@@ -38,6 +40,24 @@ viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các vi�
 :::
 
 Người mới làm ở hai phòng thì bấm [[Kiêm nhiệm phòng khác]] ngay trong phiếu này.
+
+## Danh sách chức danh
+
+Cả công ty dùng chung một danh sách, nên cùng một việc không còn mỗi nơi ghi một kiểu. Có sẵn bảy chức danh từ Giám đốc tới Cộng tác viên, xếp theo năm cấp bậc.
+
+:::hinh ns-chuc-danh Bấm Chức danh ở đầu màn Nhân viên
+them | [[Thêm chức danh]] | Đặt tên, chọn cấp bậc. Chỉ một phòng dùng thì chọn phòng đó.
+cap | Cấp bậc | Cấp 1 cao nhất. Trong ô chọn, chức danh xếp theo thứ tự này.
+nguoi | Ai đang giữ | Số người và tên, gồm cả người kiêm nhiệm.
+sua | [[Sửa]] | Đổi tên thì mọi hồ sơ đang giữ đổi theo. Ngừng dùng thì người đang giữ vẫn giữ, chỉ không chọn mới được.
+xep | [[Xem và xếp]] | Hiện khi còn tên gõ tay từ trước.
+:::
+
+Lần đầu dùng, bấm [[Xem và xếp]]. Mỗi tên gõ tay là một dòng, chọn giữ tên đó hay đổi sang chức danh có sẵn, rồi bấm [[Lưu cách xếp]]. Chưa bấm thì chưa hồ sơ nào đổi.
+
+:::luu-y
+Chức danh chỉ để gọi tên và xếp cấp. Đặt ai làm Giám đốc cũng không mở thêm quyền trong CRM, quyền đổi ở màn Tài khoản.
+:::
 
 ## Một người làm ở nhiều phòng
 
@@ -48,7 +68,7 @@ chinh | Vị trí chính | Công, lương và người duyệt đơn tính theo 
 kn | [[Kiêm nhiệm]] | Phòng, chức danh làm thêm và ngày bắt đầu.
 doi | [[Đặt làm chính]] | Đổi hai vị trí cho nhau. Vị trí chính cũ thành kiêm nhiệm.
 sua | Nút ba gạch | Sửa, hoặc thôi kiêm nhiệm.
-them | [[Thêm kiêm nhiệm]] | Chọn phòng, gõ chức danh, chọn ngày bắt đầu. Biết ngày hết thì điền luôn.
+them | [[Thêm kiêm nhiệm]] | Chọn phòng, chọn chức danh, chọn ngày bắt đầu. Biết ngày hết thì điền luôn.
 :::
 
 | Việc | Tính theo |

@@ -41,7 +41,7 @@
  "cong-luong-cua-toi": {
   "trung_tam/ns_luong.py": "44cd65594f11",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
-  "trung_tam/web/js/ns-ho-so.js": "e609754e7777"
+  "trung_tam/web/js/ns-ho-so.js": "eee0b1e0ce64"
  },
  "diem-danh": {
   "trung_tam/ns_diem_danh.py": "14800d1980eb",
@@ -83,7 +83,7 @@
  },
  "don-tu": {
   "trung_tam/ns_don_tu.py": "d3833999a443",
-  "trung_tam/ns_nen.py": "9388aa10f4fa",
+  "trung_tam/ns_nen.py": "d6d0596855f2",
   "trung_tam/web/js/ns-don-tu.js": "7ee629f75032"
  },
  "giao-viec-theo-muc-tieu": {
@@ -106,10 +106,12 @@
   "loi/crm/api_viec.py": "162c20f16183"
  },
  "ho-so-nhan-vien": {
-  "trung_tam/ns_ho_so.py": "2658dca1fa9a",
-  "trung_tam/ns_kiem_nhiem.py": "18d8f63650aa",
-  "trung_tam/ns_nen.py": "9388aa10f4fa",
-  "trung_tam/web/js/ns-ho-so.js": "e609754e7777"
+  "trung_tam/ns_ho_so.py": "272c984aadf0",
+  "trung_tam/ns_kiem_nhiem.py": "7a317bc5b081",
+  "trung_tam/ns_chuc_danh.py": "cd6e6711202a",
+  "trung_tam/ns_nen.py": "d6d0596855f2",
+  "trung_tam/web/js/ns-ho-so.js": "eee0b1e0ce64",
+  "trung_tam/web/js/ns-chuc-danh.js": "e97cfb955e4e"
  },
  "ke-hoach-noi-dung": {
   "loi/web/js/marketing.js": "740696e7af8c",
