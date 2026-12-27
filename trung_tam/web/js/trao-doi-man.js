@@ -3,27 +3,36 @@
    Đường dẫn: #chat-nb?p=<cuộc trò chuyện>&tin=<nhảy tới tin>&cd=<tin gốc của chủ đề>, hoặc ?x=cd|viec|tb */
 (() => {
   const NB = App.NB, S = NB.S, V = NB.V, goi = NB.goi;
-  let goc = null, taiDau = null, o1 = null, o2 = null, dinh1 = true, moiTu = 0, nhay = 0, dangTai = false, xx = '', cua = 'toi', trangX = 1, q = '', luotTim = 0;
+  let goc = null, taiDau = null, o1 = null, o2 = null, dinh1 = true, moiTu = 0, nhay = 0, dangTai = false, xx = '', cua = 'toi', trangX = 1, q = '', luotTim = 0, choNap = null;
+  const choGui = new Map(), hung = new Set(); /* tin của mình đang gửi hoặc gửi hỏng, theo khóa; các lượt đang tải tin cần hứng thêm tin vừa tới */
   const G = s => $(s, goc), hienMan = () => !!goc?.isConnected && !document.hidden, saukhi = fn => setTimeout(fn), chinh = t => !t.goc_id || t.ca_nhom, so = t => typeof t.id === 'number';
   const loi = e => App.toast(e.message, 'loi');
 
   /* ---------- Dữ liệu ---------- */
-  const napDau = () => taiDau ||= goi('phong').then(r => { S.toi = r.toi; S.nhanh = r.nhanh; S.ht = r.ht; S.nguoi = new Map(r.nguoi.map(n => [n.id, n])); S.phong = new Map(r.phong.map(p => [p.id, p])); NB.on = new Set(r.on); NB.datSo(r.so); }).catch(e => { taiDau = null; throw e; });
+  const napDau = () => taiDau ||= (choNap = [], goi('phong')).then(r => { S.toi = r.toi; S.nhanh = r.nhanh; S.ht = r.ht; S.nguoi = new Map(r.nguoi.map(n => [n.id, n])); S.phong = new Map(r.phong.map(p => [p.id, p])); NB.on = new Set(r.on); NB.datSo(r.so); const c = choNap || []; choNap = null; c.filter(x => x.stt > r.stt && !x.lai).forEach(nhanDot); }).catch(e => { taiDau = null; choNap = null; throw e; });
   /* Ghép tin mới hoặc vừa đổi vào danh sách đang cầm: trùng mã hoặc trùng khóa gửi thì thay chỗ, chưa có thì thêm vào cuối (trước các tin đang gửi) */
   const ghep = (ds, t) => {
-    const k = ds.findIndex(x => x.id === t.id || t.khoa && x.khoa === t.khoa && x.tk_id === t.tk_id); if (k >= 0) { if (ds[k].khoa) t.khoa = ds[k].khoa; ds[k] = t; return; }
-    let i = ds.length; while (i && (!so(ds[i - 1]) || ds[i - 1].id > t.id)) i--; ds.splice(i, 0, t);
+    const k = ds.findIndex(x => x.id === t.id || t.khoa && x.khoa === t.khoa && x.tk_id === t.tk_id); if (k >= 0) { if (ds[k].stt > t.stt) return; /* bản đang cầm mới hơn */ if (ds[k].khoa) t.khoa = ds[k].khoa; ds[k] = t; return; }
+    let i = ds.length; while (i && ds[i - 1].id > t.id) i--; ds.splice(i, 0, t);
   };
+  const daToi = t => { if (t.khoa && t.tk_id === S.toi) choGui.delete(t.khoa); };
+  const nhan1 = t => {
+    const d = S.tin.get(t.p), c = S.cd.get(t.goc_id || t.id); daToi(t);
+    if (d && chinh(t) && (d.ds.some(x => x.id === t.id) || !d.sau && (!d.ds.length || t.id > d.ds[0].id || !d.truoc))) ghep(d.ds, t);
+    if (c) { if (c.goc.id !== t.id) ghep(c.ds, t); else if (!(c.goc.stt > t.stt)) c.goc = t; }
+  };
+  /* Tải một đoạn tin hay một chủ đề. Tin về bằng đường chờ trong lúc tải được giữ lại, ghi xong thì ghép vào, để không sót */
+  const tai = async (duong, ghi) => { const moi = []; hung.add(moi); try { const r = await goi(duong); r.ds.forEach(daToi); if (ghi(r) !== false) moi.forEach(nhan1); return r; } finally { hung.delete(moi); } };
+  const taiTin = (pid, them = '') => tai(`tin?p=${pid}${them}`, r => { S.tin.set(pid, r); });
+  const taiCd = id => tai('chu-de?goc=' + id, r => { S.cd.set(r.goc.id, r); });
+  const dangGui = (pid, goc_) => [...choGui.values()].filter(t => t.p === pid && (goc_ ? t.goc_id === goc_ : chinh(t)));
   NB.nhanTin = (ds, ve_ = true) => {
-    for (const t of ds) {
-      const d = S.tin.get(t.p), c = S.cd.get(t.goc_id || t.id);
-      if (d && chinh(t) && (d.ds.some(x => x.id === t.id) || !d.sau && (!d.ds.length || !so(d.ds[0]) || t.id > d.ds[0].id || !d.truoc))) ghep(d.ds, t);
-      if (c) { if (c.goc.id === t.id) c.goc = t; else ghep(c.ds, t); }
-    }
+    for (const h of hung) h.push(...ds);
+    ds.forEach(nhan1);
     if (ve_) { veTin(); veCd(); }
   };
-  NB.nghe.add(r => {
-    if (!S.toi) return;
+  const nhanDot = r => {
+    choNap?.push(r); if (!S.toi) return;
     if (r.lai) { taiDau = null; S.tin.clear(); S.cd.clear(); return void napDau().then(() => { if (hienMan()) ap(docHash(), true); else NB.veDs(); }).catch(() => { }); }
     for (const [i, ten] of Object.entries(r.ten || {})) if (!S.nguoi.has(+i)) S.nguoi.set(+i, { id: +i, ten });
     for (const p of r.phong || []) { if (p.tv.some(v => !S.nguoi.has(v[0]))) { taiDau = null; napDau().then(NB.veDs).catch(() => { }); } S.phong.set(p.id, p); }
@@ -31,7 +40,9 @@
     if (r.tin) NB.nhanTin(r.tin, false);
     if (!goc?.isConnected) return;
     if (r.phong || r.ra || r.tin) { NB.veDs(); vePhongDau(); veTin(); veCd(); if (['cd', 'viec'].includes(xx) && r.tin) veXem(true); } else veOn();
-  });
+  };
+  NB.nghe.add(nhanDot);
+  addEventListener('beforeunload', e => { if (choGui.size) e.preventDefault(); }); /* còn tin chưa gửi được: trình duyệt hỏi lại trước khi đóng */
   NB.dangXem = t => hienMan() && S.p === t.p && (chinh(t) || S.goc === t.goc_id);
 
   /* ---------- Đường dẫn ---------- */
@@ -44,7 +55,7 @@
     if (location.hash !== h) dienThoai() && sau({ p, x, cd }) > sau(docHash()) ? history.pushState({ nb: 1 }, '', h) : history.replaceState(history.state, '', h);
     ap({ p, tin, cd, x });
   };
-  const lui = () => { if (history.state?.cnb) return history.back(); const c = docHash(); den(c.cd ? { p: c.p } : {}); };
+  const lui = () => { if (history.state?.nb) return history.back(); const c = docHash(); den(c.cd ? { p: c.p } : {}); };
   const ap = (c, lai) => {
     const p = +c.p || 0, x = ['cd', 'viec', 'tb'].includes(c.x) ? c.x : '';
     const doiPhong = lai || p !== S.p || x !== xx; S.p = p; xx = x; goc.classList.toggle('mo-p', !!(p || x));
@@ -92,29 +103,30 @@
     new ResizeObserver(() => { if (dinh1 && c.isConnected) c.scrollTop = c.scrollHeight; }).observe(c);
     if (!tin && S.tin.get(pid)?.sau) S.tin.delete(pid); /* lần trước đang xem đoạn cũ: mở lại thì về tin mới nhất */
     if (tin) return nhayToi(tin);
-    if (S.tin.has(pid)) veTin(); else { ve(G('[data-dau-dong]'), html`<p class="mo cnb-khong">Đang tải tin</p>`); try { const r = await goi('tin?p=' + pid); S.tin.set(pid, r); if (S.p !== pid) return; veTin(); } catch (e) { if (S.p === pid) ve(G('[data-dau-dong]'), trong('Chưa tải được tin', e.message, html`<button type="button" class="nut" data-tai-tin>Thử lại</button>`)); return; } }
+    if (S.tin.has(pid)) veTin(); else { ve(G('[data-dau-dong]'), html`<p class="mo cnb-khong">Đang tải tin</p>`); veTin(); try { await taiTin(pid); if (S.p !== pid) return; veTin(); } catch (e) { if (S.p === pid) ve(G('[data-dau-dong]'), trong('Chưa tải được tin', e.message, html`<button type="button" class="nut" data-tai-tin>Thử lại</button>`)); return; } }
     saukhi(() => { if (S.p !== pid) return; const v = G('.cnb-vach'); if (v) { c.scrollTop = Math.max(0, v.offsetTop - 90); dinh1 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; nutXuong(); xemRoi(); } else cuoi1(); o1?.nhin(); if (camUng() && !nho.lay('cnb-goi-y')) { nho.dat('cnb-goi-y', '1'); App.toast('Chạm giữ một tin để thả icon, trả lời', 'ok', { lau: 4000 }); } });
   };
   const themTin = async (pid, huong) => {
     const d = S.tin.get(pid), c = G('[data-cuon]'); if (dangTai || !d) return; const cai = d.ds.filter(so), moc = huong === 'truoc' ? cai[0] : cai.at(-1); if (!moc) return;
     dangTai = true;
-    try { const r = await goi(`tin?p=${pid}&${huong}=${moc.id}`); if (S.tin.get(pid) !== d) return; if (huong === 'truoc') { d.ds.unshift(...r.ds); d.truoc = r.truoc; } else { const co = new Set(d.ds.map(t => t.id)); d.sau = r.sau; r.ds.filter(t => !co.has(t.id)).forEach(t => ghep(d.ds, t)); }
+    try { await tai(`tin?p=${pid}&${huong}=${moc.id}`, r => { if (S.tin.get(pid) !== d) return false; if (huong === 'truoc') { const co = new Set(d.ds.map(t => t.id)); d.ds.unshift(...r.ds.filter(t => !co.has(t.id))); d.truoc = r.truoc; } else { d.sau = r.sau; r.ds.forEach(t => ghep(d.ds, t)); } }); if (S.tin.get(pid) !== d) return;
       if (S.p === pid && c?.isConnected) { const day = c.scrollHeight - c.scrollTop; dinh1 = false; veTin(); if (huong === 'truoc') c.scrollTop = c.scrollHeight - day; } } catch (e) { loi(e); await new Promise(x => setTimeout(x, 3000)); } finally { dangTai = false; }
   };
   const nhayToi = async id => {
     const pid = S.p, thay = () => G(`[data-tins] [data-tin="${id}"]`), sang = () => saukhi(() => { const h = thay(); if (!h) return; h.scrollIntoView({ block: 'center' }); h.classList.remove('sang'); void h.offsetWidth; h.classList.add('sang'); dinh1 = false; nutXuong(); xemRoi(); });
     const d = S.tin.get(pid); if (d?.ds.some(t => t.id === id)) { veTin(); return sang(); }
     try {
-      const r = await goi(`tin?p=${pid}&quanh=${id}`); if (S.p !== pid) return;
-      if (r.ds.some(t => t.id === id)) { S.tin.set(pid, r); veTin(); return sang(); }
-      const c = await goi('chu-de?goc=' + id); S.cd.set(c.goc.id, c); if (S.p !== pid) return; if (!S.tin.has(pid)) S.tin.set(pid, await goi('tin?p=' + pid)); veTin(); saukhi(cuoi1); nhay = id; den({ p: pid, cd: c.goc.id }); /* tin nằm trong một chủ đề */
-    } catch (e) { loi(e); if (!S.tin.has(pid)) { S.tin.set(pid, await goi('tin?p=' + pid).catch(() => ({ ds: [] }))); veTin(); saukhi(cuoi1); } }
+      const r = await tai(`tin?p=${pid}&quanh=${id}`, r => { if (!r.ds.some(t => t.id === id)) return false; S.tin.set(pid, r); }); if (S.p !== pid) return;
+      if (r.ds.some(t => t.id === id)) { veTin(); return sang(); }
+      const c = await taiCd(id); if (S.p !== pid) return; if (!S.tin.has(pid)) await taiTin(pid); veTin(); saukhi(cuoi1); nhay = id; den({ p: pid, cd: c.goc.id }); /* tin nằm trong một chủ đề */
+    } catch (e) { loi(e); if (!S.tin.has(pid)) { await taiTin(pid).catch(() => { }); if (S.p !== pid) return; if (S.tin.has(pid)) { veTin(); saukhi(cuoi1); } else ve(G('[data-dau-dong]'), trong('Chưa tải được tin', e.message, html`<button type="button" class="nut" data-tai-tin>Thử lại</button>`)); } }
   };
   const veTin = () => {
-    const p = S.phong.get(S.p), d = S.tin.get(S.p), o = goc && G('[data-tins]'); if (!p || !d || !o) return;
+    const p = S.phong.get(S.p), d = S.tin.get(S.p), o = goc && G('[data-tins]'), cho = p && o ? dangGui(p.id) : []; if (!p || !o) return;
+    if (!d) return V.khop(o, V.dongTin(cho)); /* chưa tải được phòng mà đã gửi: vẫn thấy tin mình đang gửi */
     const c = G('[data-cuon]'), n = o.childElementCount, cuoiCu = o.lastElementChild?._k;
     ve(G('[data-dau-dong]'), d.truoc ? html`<p class="mo cnb-khong">Kéo lên để xem tin cũ hơn</p>` : html`<div class="cnb-mo-dau">${V.ddPhong(p, 'lon')}<b>${V.tenPhong(p)}</b><p class="mo">${p.kieu === 'nhom' ? p.mo_ta || 'Đây là lúc bắt đầu của nhóm.' : V.kia(p) === S.toi ? 'Chỗ ghi chú riêng, chỉ mình bạn thấy.' : 'Chỉ hai người thấy các tin ở đây.'}</p></div>`);
-    V.khop(o, V.dongTin(d.ds, { doc: d.sau ? [] : p.tv, moiTu }));
+    V.khop(o, V.dongTin([...d.ds, ...cho], { doc: d.sau ? [] : p.tv, moiTu }));
     const moi = n && cuoiCu !== o.lastElementChild?._k; if (dinh1 && !d.sau) { c.scrollTop = c.scrollHeight; xemRoi(); } else nutXuong(moi);
   };
   /* Đã xem: chỉ khi thật sự đang nhìn cuối cuộc trò chuyện */
@@ -126,14 +138,14 @@
   /* ---------- Gửi, thả icon ---------- */
   const _bay = () => { const n = new Date(); return `${_iso(n)}T${n.toTimeString().slice(0, 8)}`; };
   const day = async (t, than) => {
-    try { const r = await goi('gui', than, 30000); NB.nhanTin([r.tin]); if (than.goc) S.goc && xemCd(); }
-    catch (e) { if (!so(t)) return; t.cho = 'loi'; t.vi = e.message; veTin(); veCd(); }
+    try { if (typeof than.anh === 'function') than.anh = await than.anh(); const r = await goi('gui', than, 30000); NB.nhanTin([r.tin]); if (than.goc) S.goc && xemCd(); }
+    catch (e) { t.cho = 'loi'; t.vi = e.message; veTin(); veCd(); }
   };
   const gui = (pid, goc_, { nd, anh, xem, caNhom }) => {
-    const khoa = NB.khoa(), t = { id: 'c' + khoa, khoa, p: pid, tk_id: S.toi, kieu: 'tin', nd, luc: _bay(), cho: 'dang', ...(anh.length ? { anh: xem } : {}), ...(goc_ ? { goc_id: goc_, ca_nhom: caNhom ? 1 : 0 } : {}) };
+    const khoa = NB.khoa(), t = { id: 'c' + khoa, khoa, p: pid, tk_id: S.toi, kieu: 'tin', nd, luc: _bay(), cho: 'dang', ...(xem.length ? { anh: xem } : {}), ...(goc_ ? { goc_id: goc_, ca_nhom: caNhom ? 1 : 0 } : {}) };
     t.than = { p: pid, nd, anh, khoa, ...(goc_ ? { goc: goc_, ca_nhom: caNhom } : {}) };
-    const them = () => { const d = S.tin.get(pid), c = S.cd.get(goc_); if (d && chinh(t)) d.ds.push(t); if (c) c.ds.push(t); veTin(); veCd(true); if (!goc_) cuoi1(); };
-    if (!goc_ && S.tin.get(pid)?.sau) goi('tin?p=' + pid).then(r => { S.tin.set(pid, r); them(); }).catch(them); else them();
+    const them = () => { veTin(); veCd(!!goc_); if (!goc_) cuoi1(); }; choGui.set(khoa, t);
+    if (!goc_ && S.tin.get(pid)?.sau) taiTin(pid).then(them, them); else them();
     moiTu = 0; day(t, t.than);
   };
   const suaTin = async (id, nd) => { const r = await goi('sua', { id, nd }); NB.nhanTin([r.tin]); };
@@ -150,7 +162,7 @@
     const p = S.phong.get(S.p); if (!p) return; dinh2 = true;
     ve(b, html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-dong-cd aria-label="Quay lại">${icon('trai')}</button><div class="cnb-dau-ten"><span><b>Chủ đề</b><small>${V.tenPhong(p)}</small></span></div><button type="button" class="nut-icon cnb-chi-may" data-dong-cd aria-label="Đóng chủ đề">${icon('dong')}</button></header><div class="cnb-cuon" data-cuon2><div class="cnb-dong-tin" data-tins2></div></div><div data-soan2></div>`);
     const c = G('[data-cuon2]'); c.addEventListener('scroll', () => { dinh2 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; if (dinh2) xemCd(); }, { passive: true }); new ResizeObserver(() => { if (dinh2 && c.isConnected) c.scrollTop = c.scrollHeight; }).observe(c);
-    if (!S.cd.has(id)) try { const r = await goi('chu-de?goc=' + id); S.cd.set(r.goc.id, r); if (S.goc !== id) return; if (r.goc.id !== id) return den({ p: S.p, cd: r.goc.id }); } catch (e) { if (S.goc !== id) return; loi(e); return den({ p: S.p }); }
+    if (!S.cd.has(id)) try { const r = await taiCd(id); if (S.goc !== id) return; if (r.goc.id !== id) return den({ p: S.p, cd: r.goc.id }); } catch (e) { if (S.goc !== id) return; loi(e); return den({ p: S.p }); }
     const g = S.cd.get(id).goc, kia = V.kia(p);
     o2 = NB.soan(G('[data-soan2]'), { ma: 'c' + id, ai: () => S.phong.get(p.id)?.tv.map(v => v[0]) || [], nhom: p.kieu === 'nhom', goi: 'Trả lời trong chủ đề', ngung: g.xoa ? 'Tin gốc đã thu hồi nên không trả lời thêm được.' : p.kieu === 'rieng' && V.ng(kia).nghi ? 'Người này không còn dùng CRM nên không nhận được tin.' : '',
       gui: m => gui(p.id, id, m), sua: suaTin, suaCuoi: () => cuoiCuaToi(S.cd.get(id)?.ds), them: html`<label class="cnb-ca-nhom" title="Trả lời hiện cả ở cuộc trò chuyện chính"><input type="checkbox" name="ca_nhom">${p.kieu === 'nhom' ? 'Gửi cả vào nhóm' : 'Gửi cả ra ngoài'}</label>` });
@@ -159,7 +171,7 @@
   const veCd = xuong => {
     const c = S.cd.get(S.goc), o = goc && G('[data-tins2]'), k = goc && G('[data-cuon2]'); if (!c || !o) return;
     const doc = Object.entries(c.goc.tl?.doc || {}).map(([i, d]) => [+i, 0, d, d]), n = c.ds.filter(t => !t.xoa).length;
-    V.khop(o, [...V.dongTin([c.goc], { noi: 'cd' }).slice(-1), ['vach', html`<div class="cnb-so-tl"><span>${n ? n + ' trả lời' : 'Chưa có trả lời'}</span></div>`], ...V.dongTin(c.ds, { noi: 'cd', doc })]);
+    V.khop(o, [...V.dongTin([c.goc], { noi: 'cd' }).slice(-1), ['vach', html`<div class="cnb-so-tl"><span>${n ? n + ' trả lời' : 'Chưa có trả lời'}</span></div>`], ...V.dongTin([...c.ds, ...dangGui(c.goc.p, c.goc.id)], { noi: 'cd', doc })]);
     if (xuong) dinh2 = true; if (dinh2) { k.scrollTop = k.scrollHeight; xemCd(); }
   };
   const xemCd = tre(() => {
@@ -187,7 +199,7 @@
   };
 
   /* ---------- Bấm vào tin ---------- */
-  const tinO = el => { const h = el.closest('[data-tin]'), k = h?.dataset.tin; if (!k) return null; const hop = t => String(t.id) === k; return S.tin.get(S.p)?.ds.find(hop) || S.cd.get(S.goc)?.ds.find(hop) || [S.cd.get(S.goc)?.goc].find(t => t && hop(t)) || S.viec?.find(hop); };
+  const tinO = el => { const h = el.closest('[data-tin]'), k = h?.dataset.tin; if (!k) return null; const hop = t => String(t.id) === k; return S.tin.get(S.p)?.ds.find(hop) || S.cd.get(S.goc)?.ds.find(hop) || [S.cd.get(S.goc)?.goc].find(t => t && hop(t)) || [...choGui.values()].find(hop) || S.viec?.find(hop); };
   const thuHoi = async t => { if (await App.hoi('Thu hồi tin này?', { nut: 'Thu hồi', nguy: true, giaiThich: 'Mọi người không xem được nội dung và ảnh của tin này nữa.' })) try { const r = await goi('thu-hoi', { id: t.id }); o1?.bo(t.id); o2?.bo(t.id); NB.nhanTin([r.tin]); } catch (e) { loi(e); } };
   const cacLenh = (t, noi) => {
     const p = S.phong.get(t.p), toi = t.tk_id === S.toi, id = t.goc_id || t.id;
@@ -208,7 +220,7 @@
     bam('[data-tao-moi]', b => App.menu(b, [{ ten: 'Nhắn riêng', icon: 'chat', lam: () => NB.hopNguoi() }, { ten: 'Tạo nhóm', icon: 'nb_nhom', lam: () => NB.hopNhom() }]));
     bam('[data-cai]', b => App.menu(b, [{ ten: NB.baoMay() ? 'Tắt báo tin ra màn hình máy này' : 'Bật báo tin ra màn hình máy này', icon: 'chuong', lam: async () => { if (NB.baoMay()) { NB.baoMay(false); return App.toast('Đã tắt báo ra màn hình'); } if (!window.Notification) return App.toast('Trình duyệt này không báo ra màn hình được', 'loi'); if (await Notification.requestPermission() !== 'granted') return App.toast('Trình duyệt đang chặn thông báo. Bấm biểu tượng ổ khóa cạnh địa chỉ web để mở', 'loi'); NB.baoMay(true); App.toast('Đã bật. Có tin riêng hoặc nhắc tên lúc bạn ở cửa sổ khác thì máy báo'); } }]));
     bam('[data-toi]', b => den({ p: +b.dataset.tp, tin: +b.dataset.toi })); bam('[data-mo-cd]', b => den({ p: +b.dataset.tp, cd: +b.dataset.moCd }));
-    bam('[data-tt]', () => NB.hopTin(S.p)); bam('[data-xuong]', async () => { const p = S.p; if (S.tin.get(p)?.sau) try { S.tin.set(p, await goi('tin?p=' + p)); dinh1 = true; if (S.p === p) veTin(); } catch (e) { return loi(e); } cuoi1(); }); bam('[data-tai-tin]', () => moPhong(S.p)); bam('[data-lai-x]', () => veXem());
+    bam('[data-tt]', () => NB.hopTin(S.p)); bam('[data-xuong]', async () => { const p = S.p; if (S.tin.get(p)?.sau) try { await taiTin(p); dinh1 = true; if (S.p === p) veTin(); } catch (e) { return loi(e); } cuoi1(); }); bam('[data-tai-tin]', () => moPhong(S.p)); bam('[data-lai-x]', () => veXem());
     bam('[data-tim-trong]', () => { const p = S.phong.get(S.p), d = App.modal({ tieuDe: 'Tìm trong ' + V.tenPhong(p), than: html`<div class="cnb-chon"><div class="cnb-chon-tim">${icon('tim')}<input type="search" placeholder="Gõ chữ cần tìm, không cần dấu" aria-label="Tìm" autocomplete="off"></div><div class="cnb-chon-ds cao" data-kq></div></div>` }); let l = 0;
       d.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }); on(d, 'input', '[type=search]', tre(async i => { const n = ++l; if (!i) return; try { const r = await goi(`tim?p=${p.id}&q=${encodeURIComponent(i.value)}`); if (n === l) ve($('[data-kq]', d), r.ds.length ? r.ds.map(t => html`<button type="button" class="cnb-p" data-t="${t.id}">${V.dd(t.tk_id)}<span class="cnb-p-ten"><b>${V.ten(t.tk_id)}</b><small>${V.gon(t)}</small></span><span class="cnb-p-phai"><time>${V.luc(t.luc)}</time></span></button>`) : i.value.trim().length > 1 ? html`<p class="mo cnb-khong">Không có tin nào khớp</p>` : ''); } catch (e) { loi(e); } }, 300)); on(d, 'click', '[data-t]', b => { d.dong(); den({ p: p.id, tin: +b.dataset.t }); }); });
     on(goc, 'input', '[data-tim]', tre(i => { const o = i || G('[data-tim]'); q = o.value.trim(); tim(); }, 220));
@@ -219,7 +231,7 @@
       const t = tinO(b), l = b.dataset.lam; if (!t) return;
       if (l === 'icon') return NB.chonIcon(b, i => thaIcon(t, i)); if (l === 'tl') return den({ p: t.p, cd: t.goc_id || t.id }); if (l === 'chuyen') return NB.hopChuyen(t); if (l === 'ai-xem') return NB.hopXem(t, S.phong.get(t.p));
       if (l === 'them') return App.menu(b, cacLenh(t, nhomO(b)).filter(x => !x.cam)); if (l === 'mo-ht') { const c = JSON.parse(t.chuyen); return c.viec ? den({ p: t.p, tin: c.viec }) : App.TB.di(c.duong); }
-      if (l === 'gui-lai') { t.cho = 'dang'; veTin(); veCd(); return day(t, t.than); } if (l === 'bo') { for (const k of [S.tin.get(t.p), S.cd.get(t.goc_id)]) if (k) k.ds = k.ds.filter(x => x !== t); veTin(); veCd(); }
+      if (l === 'gui-lai') { t.cho = 'dang'; veTin(); veCd(); return day(t, t.than); } if (l === 'bo') { choGui.delete(t.khoa); veTin(); veCd(); }
     });
     /* Điện thoại: chạm giữ một tin để mở bảng lệnh */
     let hen = 0, x0 = 0, y0 = 0; const thoi = () => clearTimeout(hen);

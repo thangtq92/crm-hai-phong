@@ -118,6 +118,8 @@ def sua(x):
 def them(x):
     p, trong = _nhom(x, False), None
     ai = ds_nguoi(x.body.get('nguoi') or [])
+    if not p['truong'] and x.db.execute("SELECT 1 FROM tc_ht WHERE phong_id=? AND loai='tom_tat'", (p['id'],)).fetchone():
+        raise Loi('Nhóm này nhận tóm tắt doanh số nên chỉ trưởng nhóm thêm được người', 403)
     with ghi() as d:
         trong = T.nguoi_trong(p['id'], d)
         ai = [i for i in ai if i not in trong]

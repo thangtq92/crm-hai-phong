@@ -6,7 +6,7 @@ import logging
 
 from . import nen
 from . import trao_doi as T
-from .nen import Loi, bay_gio, ghi, route, rows, so_nguyen
+from .nen import Loi, bay_gio, ghi, one, route, rows, so_nguyen
 
 NGHI = 60  # phút: cùng một loại, báo lại cách nhau ít nhất chừng này
 # loại: (tên trên màn chọn, câu gửi vào nhóm)
@@ -54,8 +54,24 @@ def dat(x):
     return {'phong': T.xep_phong(x.user['id'], [p['id']])[0]}
 
 
-def _gui(pid, tieu, nd, duong, nut, ten):
+def _con_quyen(r, ma, ten):
+    """Người đã bật loại tin này còn dùng CRM, còn trong nhóm và còn được nhận nó không. Không thì tắt và báo cho nhóm."""
+    u = one(nen.db().execute("SELECT k.id,k.vai_he_thong FROM tai_khoan k JOIN tc_tv v ON v.tk_id=k.id AND v.phong_id=? AND v.ra='' WHERE k.id=? AND k.hoat_dong=1", (r['phong_id'], r['boi'])))
+    if u and any(d['ma'] == ma and r['loai'] == k[0] for d in chon_duoc(u) for k in d['loai']):
+        return True
     with ghi() as d:
+        d.execute('DELETE FROM tc_ht WHERE phong_id=? AND ma=? AND loai=?', (r['phong_id'], ma, r['loai']))
+        d.execute('UPDATE tc_phong SET stt=? WHERE id=?', (T.stt(d), r['phong_id']))
+        T.ghi_tin(d, r['phong_id'], None, f"Đã ngừng đưa tin “{LOAI[r['loai']][0]}” vào nhóm, vì người bật không còn được xem. Trưởng nhóm có quyền xem bật lại được.", 'ht', chuyen=json.dumps({'noi': ten}, ensure_ascii=False))
+    T.danh_thuc(T.nguoi_trong(r['phong_id']))
+    return False
+
+
+def _gui(pid, tieu, nd, duong, nut, ten, truoc=None):
+    """truoc(d): việc ghi cùng lúc với tin, trả False thì thôi không gửi."""
+    with ghi() as d:
+        if truoc and not truoc(d):
+            return
         T.ghi_tin(d, pid, None, tieu + ('\n' + nd if nd else ''), 'ht', chuyen=json.dumps({'duong': duong, 'nut': nut, 'noi': ten}, ensure_ascii=False))
     T.danh_thuc(T.nguoi_trong(pid))
 
@@ -63,7 +79,7 @@ def _gui(pid, tieu, nd, duong, nut, ten):
 def du_an(ma, ten, kq):
     """Gọi mỗi phút sau khi dự án trả lời (tin_du_an.nhan). Chỉ gửi khi có việc mới so với lần trước."""
     try:
-        can = rows(nen.db().execute('SELECT h.phong_id,h.loai,h.ids,h.luc FROM tc_ht h JOIN tc_phong p ON p.id=h.phong_id AND p.an=0 WHERE h.ma=?', (ma,)))
+        can = rows(nen.db().execute('SELECT h.phong_id,h.loai,h.ids,h.luc,h.boi FROM tc_ht h JOIN tc_phong p ON p.id=h.phong_id AND p.an=0 WHERE h.ma=?', (ma,)))
         if not can:
             return
         gom = {}
@@ -79,6 +95,8 @@ def du_an(ma, ten, kq):
             moi = bool(ids - da) and r['luc'] <= han
             if g is None and kq.get('hong') or not moi and ids >= da:
                 continue
+            if moi and not _con_quyen(r, ma, ten):
+                continue
             nen.db().execute('UPDATE tc_ht SET ids=?,luc=? WHERE phong_id=? AND ma=? AND loai=?', (json.dumps(sorted(ids if moi else ids & da)), bay_gio() if moi else r['luc'], r['phong_id'], ma, r['loai']))
             if moi:
                 ds_, cau = list(g['t'].values()), LOAI[r['loai']][1]
@@ -91,7 +109,9 @@ def du_an(ma, ten, kq):
 
 def tom_tat(ma, ten, tieu, nd, duong):
     try:
-        for r in rows(nen.db().execute("SELECT h.phong_id FROM tc_ht h JOIN tc_phong p ON p.id=h.phong_id AND p.an=0 WHERE h.ma=? AND h.loai='tom_tat'", (ma,))):
-            _gui(r['phong_id'], tieu, nd, duong, 'Xem số', ten)
+        for r in rows(nen.db().execute("SELECT h.phong_id,h.loai,h.boi FROM tc_ht h JOIN tc_phong p ON p.id=h.phong_id AND p.an=0 WHERE h.ma=? AND h.loai='tom_tat'", (ma,))):
+            if _con_quyen(r, ma, ten):
+                nay = nen.hom_nay()  # nhớ ngày đã gửi, để mở lại máy chủ trong buổi sáng không gửi lần nữa
+                _gui(r['phong_id'], tieu, nd, duong, 'Xem số', ten, lambda d, r=r: d.execute("UPDATE tc_ht SET luc=? WHERE phong_id=? AND ma=? AND loai='tom_tat' AND luc<>?", (nay, r['phong_id'], ma, nay)).rowcount)
     except Exception:  # noqa: BLE001
         logging.exception('Không đưa được tóm tắt vào nhóm chat')

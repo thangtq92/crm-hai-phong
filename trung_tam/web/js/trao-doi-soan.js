@@ -41,10 +41,14 @@
     } catch (e) { App.toast(e.message, 'loi'); }
     return kq;
   };
+  const doAnh = a => a.kt ||= createImageBitmap(a.f).then(b => { a.r = b.width; a.c = b.height; b.close(); }, () => { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); });
   const taiAnh = async a => {
-    const b = await createImageBitmap(a.f).catch(() => { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); }); a.r = b.width; a.c = b.height; b.close();
+    await doAnh(a);
     const { ma } = await NB.goi('anh', a.f, 60000); await NB.goi('anh?nho=' + ma, await thuNho(a.f, 640), 60000).catch(() => { }); a.ma = ma; /* thiếu bản nhỏ thì máy chủ dùng bản lớn */
   };
+
+  /* Ảnh của một tin đã bấm gửi: chờ tải xong, ảnh nào hỏng thì tải lại */
+  const anhXong = ds => Promise.all(ds.map(async a => { await a.cho; if (!a.ma) await taiAnh(a); return [a.ma, a.r, a.c]; }));
 
   /* o: { ma: mã nháp, ai(): id người nhắc được, goi: chữ mờ, nhom: có nhắc cả nhóm, gui({nd, anh, xem, caNhom}), sua(id, nd), suaCuoi(), viec(nd, ai), them: html ở chân, ngung: chữ báo không nhắn được } */
   NB.soan = (khoi, o) => {
@@ -87,10 +91,13 @@
       const nd = sangMa(chu, o.ai(), cu.chon); dongGoi();
       if (nd.length > 4000) return App.toast('Tin dài quá 4.000 chữ, chia làm nhiều tin', 'loi');
       if (dangSua) { const id = dangSua; dang = 1; if (await App.lam(nutGui, () => o.sua(id, nd))) thoiSua(); dang = 0; nut(); return; }
-      if (cu.anh.length) { dang = 1; nutGui.classList.add('dang'); await Promise.all(cu.anh.map(a => a.cho)); dang = 0; nutGui.classList.remove('dang'); if (cu.anh.some(a => !a.ma)) return App.toast('Có ảnh chưa gửi được. Bỏ ảnh đó hoặc chọn lại', 'loi'); }
-      const anh = cu.anh.map(a => [a.ma, a.r, a.c]), xem = cu.anh.map(a => [a.xem, a.r, a.c]);
-      cu.chu = ''; cu.anh = []; cu.chon = new Map(); if (h.isConnected) { t.value = ''; veAnh(); luu(); t.focus(); }
-      o.gui({ nd, anh, xem, caNhom: !!$('[name=ca_nhom]', h)?.checked }); const c = $('[name=ca_nhom]', h); if (c) c.checked = false;
+      if (cu.anh.some(a => a.hong)) return App.toast('Có ảnh chưa gửi được. Bỏ ảnh đó hoặc chọn lại', 'loi');
+      /* Dọn ô soạn trước rồi mới chờ ảnh, để chữ gõ tiếp trong lúc chờ không bị mất */
+      const lay = cu.anh, chonCu = cu.chon, c = $('[name=ca_nhom]', h), caNhom = !!c?.checked; if (c) c.checked = false;
+      const datO = () => { if (h.isConnected && !dangSua) { t.value = cu.chu; veAnh(); luu(); t.focus(); } };
+      cu.chu = ''; cu.anh = []; cu.chon = new Map(); datO();
+      try { await Promise.all(lay.map(doAnh)); } catch (e) { cu.chu = [chu, cu.chu].filter(Boolean).join('\n'); cu.anh = [...lay, ...cu.anh]; cu.chon = new Map([...chonCu, ...cu.chon]); datO(); return App.toast(e.message, 'loi'); }
+      o.gui({ nd, anh: lay.length ? () => anhXong(lay) : [], xem: lay.map(a => [a.xem, a.r, a.c]), caNhom });
     };
     const sua = tin => { dangSua = tin.id; t.value = sangTen(tin.nd || '', cu.chon); $('[data-dang-sua]', h).hidden = false; veAnh(); cao(); nut(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
 
@@ -116,4 +123,6 @@
     return { nhin: () => { if (!camUng()) t.focus({ preventScroll: true }); }, sua, them: themAnh, bo: id => { if (dangSua === id) thoiSua(); } };
   };
   NB.khoa = khoa;
+  /* Hộp có nút gửi: bấm lại đúng nội dung cũ thì cùng một khóa (không thành hai tin), sửa nội dung thì khóa mới */
+  NB.khoaTheo = () => { let k, c; return v => { const s = JSON.stringify(v); if (s !== c) { c = s; k = khoa(); } return { ...v, khoa: k }; }; };
 })();

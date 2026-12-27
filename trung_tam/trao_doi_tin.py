@@ -1,22 +1,17 @@
-"""Chat nội bộ: đọc, gửi, sửa, thu hồi, thả icon, chủ đề, chuyển tiếp, tìm, ảnh."""
+"""Chat nội bộ: đọc, gửi, sửa, thu hồi, thả icon, chủ đề, chuyển tiếp, tìm."""
 import json
-import os
 import re
+import secrets
 import threading
 import time
 
-from . import anh as kho
 from . import nen, thong_bao
 from . import trao_doi as T
-from .nen import Loi, Tep, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
+from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
+from .trao_doi_anh import anh_gui
 
 TRANG = 40
-ANH_NANG = 1024 * 1024  # 1 MB một ảnh
-ANH_TIN = 6             # ảnh một tin
-ANH_NGAY = 200          # ảnh một người gửi mỗi ngày
-THU_MUC = os.path.join(kho.THU_MUC, 'chat')  # nằm trong kho ảnh nên bản sao lưu tự có; /tt/anh không đọc tới thư mục con
 ICON = '👍 ❤️ 😂 😮 😢 🙏 👏 🎉 🔥 ✅ 👀 🙌 💯 💪 🚀 ⭐ 👌 🤝 😍 😊 😁 😅 🤔 😴 😡 👎 ❌ ❗ ❓ ⏰ 📌 📞 📦 💰 🎁 🌸 ☕ 🍻'.split()
-_kho = kho._m.Kho(Loi)
 _nhip, _khoa = {}, threading.Lock()
 
 
@@ -139,16 +134,11 @@ def _xong_nhac(uid, pid):
 
 
 # ---------- Gửi ----------
-def _anh_gui(v):
-    """[[mã, rộng, cao]] của ảnh đã tải lên."""
-    if not isinstance(v, list) or len(v) > ANH_TIN:
-        raise Loi(f'Mỗi tin tối đa {ANH_TIN} ảnh')
-    kq = []
-    for a in v:
-        if not isinstance(a, list) or len(a) != 3 or not isinstance(a[0], str) or not kho._m.MA.fullmatch(a[0]) or any(type(i) is not int or not 0 < i < 30000 for i in a[1:]) or not os.path.isfile(os.path.join(THU_MUC, a[0])):
-            raise Loi('Ảnh chưa gửi được, chọn lại ảnh')
-        kq.append(tuple(a))
-    return kq
+def khoa_gui(v):
+    """Khóa do trình duyệt sinh cho một lần gửi: mạng chậm bấm lại vẫn là một tin."""
+    if not isinstance(v, str) or not re.fullmatch(r'[a-z0-9]{10,40}', v):
+        raise Loi('Tin gửi lên chưa đúng, tải lại trang rồi gửi lại')
+    return v
 
 
 def _nguoi_nhan_con(x, p):
@@ -171,14 +161,12 @@ def gui(x):
     """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, khoa}. khoa: chuỗi ngẫu nhiên của trình duyệt, gửi lại cùng khóa thì không thành hai tin."""
     b, uid = x.body, x.user['id']
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
-    khoa = b.get('khoa')
-    if not isinstance(khoa, str) or not re.fullmatch(r'[a-z0-9]{10,40}', khoa):
-        raise Loi('Tin gửi lên chưa đúng, tải lại trang rồi gửi lại')
+    khoa = khoa_gui(b.get('khoa'))
     cu = one(x.db.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)))
     if cu:
         return {'tin': _xem(uid, cu['id'])}
     _nguoi_nhan_con(x, p)
-    anh_ = _anh_gui(b.get('anh') or [])
+    anh_ = anh_gui(b.get('anh') or [])
     nd = _loi_tin(b.get('nd'), bool(anh_))
     goc = None
     if b.get('goc'):
@@ -199,6 +187,7 @@ def gui(x):
 
 @route('POST', '/tt/api/tc/sua')
 def sua(x):
+    from . import trao_doi_viec
     t, p = T.tin_cua(x.user['id'], so_nguyen(x.body.get('id'), 'Tin'))
     if t['tk_id'] != x.user['id'] or t['xoa'] or t['kieu'] not in ('tin', 'viec') or t['chuyen']:
         raise Loi('Chỉ sửa được tin của chính bạn, chưa thu hồi và không phải tin chuyển tiếp', 403)
@@ -208,6 +197,10 @@ def sua(x):
             cu = {r[0] for r in d.execute('SELECT tk_id FROM tc_nhac WHERE tin_id=?', (t['id'],))}
             d.execute('UPDATE tc_tin SET nd=?,sua=?,tim=?,stt=? WHERE id=?', (nd, bay_gio(), T.bo_dau(T.chu_thuong(nd)), T.stt(d), t['id']))
             nhac = T.ghi_nhac(d, t['id'], nd, T.nguoi_trong(p['id'], d), x.user['id'])
+            if t['goc_id']:
+                d.executemany('INSERT OR IGNORE INTO tc_chu_de VALUES(?,?,?)', [(t['goc_id'], i, t['id'] - 1) for i in nhac])
+            if t['kieu'] == 'viec':
+                trao_doi_viec.doi_ten(d, t, nd)
         T.danh_thuc(T.nguoi_trong(p['id']))
         bao_nhac(x, p, t['id'], set(nhac) - cu)
     return {'tin': _xem(x.user['id'], t['id'])}
@@ -221,7 +214,10 @@ def thu_hoi(x):
         raise Loi('Chỉ người gửi hoặc trưởng nhóm thu hồi được tin này', 403)
     if t['kieu'] == 'dong':
         raise Loi('Dòng này không thu hồi được')
+    from . import trao_doi_viec
     with ghi() as d:
+        if t['kieu'] == 'viec':
+            trao_doi_viec.go(d, t)
         d.execute("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=? AND xoa=''", (bay_gio(), T.stt(d), t['id']))
         for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec'):
             d.execute(f'DELETE FROM {b} WHERE tin_id=?', (t['id'],))
@@ -248,7 +244,7 @@ def tha_icon(x):
 
 @route('POST', '/tt/api/tc/chuyen')
 def chuyen(x):
-    """Chuyển tiếp tin id sang các phòng `phong` và người `nguoi`, kèm lời nhắn kem."""
+    """Chuyển tiếp tin id sang các phòng `phong` và người `nguoi`, kèm lời nhắn kem. khoa: như ở gui."""
     from .trao_doi_phong import ds_nguoi, phong_rieng
     b, uid = x.body, x.user['id']
     t, p = T.tin_cua(uid, so_nguyen(b.get('id'), 'Tin'))
@@ -261,39 +257,22 @@ def chuyen(x):
     for i in noi:
         _nguoi_nhan_con(x, i)
     kem = _loi_tin(b.get('kem'), True)
+    khoa = khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(10)
+    da = lambda d: [r[0] for r in d.execute('SELECT DISTINCT phong_id FROM tc_tin WHERE tk_id=? AND khoa>=? AND khoa<?', (uid, khoa + '-', khoa + '.'))]  # noqa: E731
     _qua_nhanh(uid)
     tu = json.loads(t['chuyen']) if t['chuyen'] and t['kieu'] == 'tin' else {'ten': T.ten_nguoi([t['tk_id']]).get(t['tk_id'], 'Hệ thống') if t['tk_id'] else 'Hệ thống CRM', 'noi': p['ten'] if p['kieu'] == 'nhom' else '', 'luc': t['luc']}
     nd = T.chu_thuong(t['nd'])[:T.DAI]  # tên đã thành chữ, để không nhắc lại người trong nhóm cũ
-    anh_, ids = [tuple(r) for r in x.db.execute('SELECT ma,rong,cao FROM tc_anh WHERE tin_id=? ORDER BY so', (t['id'],))], []
+    anh_ = [tuple(r) for r in x.db.execute('SELECT ma,rong,cao FROM tc_anh WHERE tin_id=? ORDER BY so', (t['id'],))]
+    nhac = []
     with ghi() as d:
-        for pid in dict.fromkeys([i['id'] for i in noi] + [phong_rieng(d, uid, i) for i in ng]):
-            ids.append(pid)
-            T.ghi_tin(d, pid, uid, nd, chuyen=json.dumps(tu, ensure_ascii=False), anh=anh_)
+        ids = da(d)
+        for pid in [] if ids else dict.fromkeys([i['id'] for i in noi] + [phong_rieng(d, uid, i) for i in ng]):
+            T.ghi_tin(d, pid, uid, nd, chuyen=json.dumps(tu, ensure_ascii=False), anh=anh_, khoa=f'{khoa}-{pid}')
             if kem:
-                T.ghi_tin(d, pid, uid, kem)
+                nhac.append((pid, *T.ghi_tin(d, pid, uid, kem)))
+        ids = ids or da(d)
     T.danh_thuc({i for pid in ids for i in T.nguoi_trong(pid)})
+    for pid, tid, ai in nhac:
+        if ai:
+            bao_nhac(x, T.trong_phong(uid, pid), tid, ai)
     return {'phong': T.xep_phong(uid, ids)}
-
-
-# ---------- Ảnh ----------
-@route('POST', '/tt/api/tc/anh', raw=True)
-def tai_anh(x):
-    if x.raw[4:8] == b'ftyp' and x.raw[8:12] not in (b'heic', b'heix', b'mif1', b'avif') or x.raw[:4] == b'\x1aE\xdf\xa3':
-        raise Loi('Chat không gửi được video. Hãy gửi link video')
-    if len(x.raw) > ANH_NANG:
-        raise Loi('Ảnh nặng quá 1 MB, thu nhỏ rồi gửi lại', 413)
-    return {'ma': _kho.ghi_anh(THU_MUC, x.raw, x.q.get('nho', ''), x.user['id'], ANH_NGAY, ANH_NANG)}
-
-
-@route('GET', '/tt/api/tc/anh')
-def xem_anh(x):
-    """Chỉ người ở trong phòng có tin mang ảnh này."""
-    ma = x.q.get('ma') or ''
-    if not x.db.execute("""SELECT 1 FROM tc_anh a JOIN tc_tin t ON t.id=a.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-            WHERE a.ma=? LIMIT 1""", (x.user['id'], ma)).fetchone():
-        raise Loi('Không có ảnh', 404)
-    d = _kho.doc_anh(THU_MUC, ma, x.q.get('nho') == '1')
-    mime = kho._m.loai(d)
-    f = Tep(f"anh-{ma[:8]}.{mime.split('/')[1].replace('jpeg', 'jpg')}", mime, d, xem=x.q.get('tai') != '1')
-    f.giu = 'private, max-age=86400'
-    return f

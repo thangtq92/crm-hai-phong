@@ -58,7 +58,7 @@ def cho(x):
     except ValueError:
         raise Loi('Mốc tin chưa đúng') from None
     han, dai = time.monotonic() + T.CHO, q.get('lau') != '0'
-    T._thay[uid] = time.monotonic()
+    T.thay(uid)
     if tu >= 0:
         _da_nhan(uid, tu)
     nghi = 0
@@ -71,7 +71,7 @@ def cho(x):
         if not T.ngu(uid, truoc, han):
             nghi = 20
             break
-        T._thay[uid] = time.monotonic()
+        T.thay(uid)
         if not theo_phien(x.tk)[0]:  # trong lúc chờ: đăng xuất, bị khóa
             raise Loi('Hãy đăng nhập lại', 401)
     return {'stt': n, 'toi': uid, **({'cuoi': x.db.execute('SELECT COALESCE(MAX(id),0) FROM tc_tin').fetchone()[0]} if tu < 0 else {}), **(kq or {}), 'so': T.so_chua(uid), 'on': T.dang_mo(), 'dd': dd, **({'nghi': nghi} if nghi else {})}

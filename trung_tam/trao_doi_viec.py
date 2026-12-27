@@ -2,21 +2,25 @@
 import datetime as dt
 import json
 
-from . import nen, thong_bao
+from . import nen, thong_bao, trao_doi_anh
 from . import trao_doi as T
 from .nen import Loi, bay_gio, ghi, route, rows, so_nguyen
-from .trao_doi_tin import _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
+from .trao_doi_tin import khoa_gui, _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
 
 NHAC_TRUOC = 30  # phút
+_don = [None]     # ngày đã dọn ảnh thừa
 
 
 
-def giao_viec(boi, pid, nd, ai, han='', lo=''):
+def giao_viec(boi, pid, nd, ai, han='', lo='', khoa=None):
     """Kho việc chung của Trung tâm: ghi một việc vào cuộc trò chuyện pid, báo người nhận, trả mã tin. Nơi gọi đã kiểm quyền và dữ liệu.
-    boi: {id, ten}. lo: mã lần gửi, để gom khi giao cùng một việc cho nhiều người qua nhiều cuộc trò chuyện riêng."""
+    boi: {id, ten}. lo: mã lần gửi, để gom khi giao cùng một việc cho nhiều người qua nhiều cuộc trò chuyện riêng. khoa: gửi lại cùng khóa thì trả việc đã ghi."""
     uid = boi['id']
     with ghi() as d:
-        tid, _ = T.ghi_tin(d, pid, uid, nd, 'viec')
+        cu = khoa and d.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone()
+        if cu:
+            return cu[0]
+        tid, _ = T.ghi_tin(d, pid, uid, nd, 'viec', khoa=khoa)
         d.executemany('INSERT INTO tc_viec(tin_id,tk_id,boi,han,lo) VALUES(?,?,?,?,?)', [(tid, i, uid, han, lo) for i in ai])
         d.executemany('INSERT OR IGNORE INTO tc_nhac VALUES(?,?)', [(tid, i) for i in ai if i != uid])
     T.danh_thuc(T.nguoi_trong(pid))
@@ -36,8 +40,8 @@ def giao(x):
     if not isinstance(b.get('ai'), list) or not 0 < len(b['ai']) <= 50:
         raise Loi('Chọn người làm việc này')
     ai = sorted({so_nguyen(i, 'Người') for i in b['ai']})
-    if set(ai) - set(trong):
-        raise Loi('Người nhận việc phải ở trong cuộc trò chuyện này')
+    if set(ai) - set(trong) or x.db.execute(f'SELECT 1 FROM tai_khoan WHERE hoat_dong=0 AND id IN({T.dau_hoi(ai)})', ai).fetchone():
+        raise Loi('Người nhận việc phải còn dùng CRM và ở trong cuộc trò chuyện này')
     if han:
         try:
             h = dt.datetime.strptime(han, '%Y-%m-%dT%H:%M')
@@ -46,7 +50,32 @@ def giao(x):
         if not dt.datetime.now() < h < dt.datetime.now() + dt.timedelta(days=732):
             raise Loi('Hạn phải sau lúc này')
     _qua_nhanh(uid)
-    return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han))}
+    return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han, khoa=khoa_gui(b['khoa']) if b.get('khoa') else None))}
+
+
+
+def _tin_nhac(d, t):
+    """Các tin CRM đã nhắc hạn của một việc, trong cùng phòng."""
+    return [r[0] for r in d.execute("SELECT id FROM tc_tin WHERE phong_id=? AND id>? AND kieu='ht' AND chuyen=? AND xoa=''", (t['phong_id'], t['id'], json.dumps({'viec': t['id']})))]
+
+
+def _khoa_chuong(t):
+    return [f"{k}:{t['id']}" for k in ('tcv', 'tcv1', 'tcv2')]
+
+
+def doi_ten(d, t, nd):
+    """Sửa lời việc: chuông và tin nhắc hạn đổi theo, người nhận việc vẫn được tính là có nhắc tên."""
+    d.execute('INSERT OR IGNORE INTO tc_nhac SELECT tin_id,tk_id FROM tc_viec WHERE tin_id=? AND tk_id<>boi', (t['id'],))
+    d.execute('UPDATE tb_tin SET nd=? WHERE khoa IN(?,?,?)', (T.chu_thuong(nd)[:200], *_khoa_chuong(t)))
+    for i in _tin_nhac(d, t):
+        d.execute('UPDATE tc_tin SET nd=SUBSTR(nd,1,INSTR(nd,CHAR(10)))||?,stt=? WHERE id=?', (nd, T.stt(d), i))
+
+
+def go(d, t):
+    """Thu hồi việc: gỡ luôn tin trên chuông và các tin nhắc hạn, vì đều chép lời của việc."""
+    d.execute('DELETE FROM tb_tin WHERE khoa IN(?,?,?)', _khoa_chuong(t))
+    for i in _tin_nhac(d, t):
+        d.execute("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=?", (bay_gio(), T.stt(d), i))
 
 
 @route('POST', '/tt/api/tc/viec/xong')
@@ -89,6 +118,9 @@ def ds(x):
 def nhac(nay=None):
     """Vòng của thong_bao gọi mỗi phút: việc còn dưới 30 phút thì nhắc, quá hạn thì nhắc thêm một lần. Nhắc cả trong cuộc trò chuyện lẫn trên chuông của người chưa làm xong."""
     nay = nay or dt.datetime.now()
+    if _don[0] != nay.date():
+        _don[0] = nay.date()
+        trao_doi_anh.don()
     moc = lambda ph: (nay + dt.timedelta(minutes=ph)).strftime('%Y-%m-%dT%H:%M')  # noqa: E731
     ds_ = rows(nen.db().execute("""SELECT w.tin_id,w.tk_id,w.han,w.nhac,t.phong_id,t.nd,t.luc FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_phong p ON p.id=t.phong_id AND p.an=0
         JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))

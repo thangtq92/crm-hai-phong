@@ -77,6 +77,16 @@ def danh_thuc(ai):
         _co.notify_all()
 
 
+class _Luot:
+    """Một lượt đang chờ của một thẻ. bo=True: phải nhường chỗ cho thẻ mới hơn."""
+    bo = False
+
+
+def thay(uid):
+    with _co:
+        _thay[uid] = time.monotonic()
+
+
 def dang_mo():
     """Người đang mở CRM: có hỏi tin trong hơn một phút gần đây."""
     han = time.monotonic() - 75
@@ -88,23 +98,23 @@ def dang_mo():
 
 def ngu(uid, truoc, han):
     """Chờ tới khi có gì mới cho người này hoặc hết giờ. Trả False khi phải nhường chỗ."""
-    luot = {'bo': False}
+    luot = _Luot()
     with _co:
         ds = _cho.setdefault(uid, [])
         if sum(map(len, _cho.values())) >= TOI_DA_CHO:
             return False
         if len(ds) >= MOI_NGUOI:
-            ds.pop(0)['bo'] = True
+            ds.pop(0).bo = True
             _co.notify_all()
         ds.append(luot)
         try:
-            _co.wait_for(lambda: luot['bo'] or _ban.get(uid, 0) != truoc, max(0, han - time.monotonic()))
+            _co.wait_for(lambda: luot.bo or _ban.get(uid, 0) != truoc, max(0, han - time.monotonic()))
         finally:
             if luot in ds:
                 ds.remove(luot)
             if not ds and _cho.get(uid) is ds:
                 del _cho[uid]
-        return not luot['bo']
+        return not luot.bo
 
 
 # ---------- Dùng chung ----------
@@ -191,8 +201,8 @@ def xep_tin(ds):
         anh.setdefault(r[0], []).append([r[1], r[2], r[3]])
     for r in d.execute(f'SELECT tin_id,icon,tk_id FROM tc_icon WHERE tin_id IN({o}) ORDER BY luc', ids):
         icon.setdefault(r[0], {}).setdefault(r[1], []).append(r[2])
-    for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id) FROM tc_tin WHERE goc_id IN({o}) AND xoa='' GROUP BY goc_id", ids):
-        tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'doc': {}}
+    for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin WHERE goc_id IN({o}) AND xoa='' GROUP BY goc_id", ids):
+        tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}}
     if tl:
         for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
             tl[r[0]]['doc'][r[1]] = r[2]
@@ -200,7 +210,7 @@ def xep_tin(ds):
         viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5]])
     kq = []
     for r in ds:
-        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
+        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
         if r['xoa']:
             i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | {'xoa': 1}
         else:

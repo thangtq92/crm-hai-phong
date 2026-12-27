@@ -55,7 +55,7 @@
         if (moiNhat < 0) moiNhat = r.cuoi || 0;
         for (const f of nghe) try { f(r); } catch (e) { console.error(e); }
         if (r.tin) bao(r);
-        if (r.nghi) await nghi(r.nghi * 1000); else if (!lau) await nghi(30000);
+        if (r.nghi) await nghi(r.nghi * 1000); else if (!lau) await nghi(30000); else if (r.phong && !r.tin) await nghi(300); /* chỉ có dấu đã nhận, đã xem: gom một nhịp cho nhẹ máy chủ */
       } catch (e) {
         if (e.ma === 401) { if (App.me && !App.choDangNhap) App.hetPhien(); await nghi(5000); }
         else if (e.name !== 'AbortError' || hong) await nghi(Math.min(60000, 2000 * 2 ** hong++) * (.7 + Math.random() * .6));

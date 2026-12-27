@@ -104,7 +104,10 @@ with May(8731) as m:
         k.ck = goc.ck
         return k
     [i.start() for i in ls]
-    time.sleep(1.5)
+    han_ = time.time() + 12  # máy đang bận thì đợi thêm, đủ hai lượt là thôi
+    while len(ra) < 2 and time.time() < han_:
+        time.sleep(.1)
+    time.sleep(.5)
     kt('một người mở quá nhiều thẻ: thẻ cũ nhường chỗ, được dặn nghỉ', len(ra) == 2 and all(i[1].get('nghi') for i in ra), ra)
     gui(a, P, 'đánh thức')
     [i.join(8) for i in ls]
@@ -194,6 +197,36 @@ with May(8731) as m:
     kt('tới hạn nhắc thêm một lần; chuông có đủ lúc giao, sắp tới hạn, tới hạn', len(ht()) == 2 and [i['loai'] for i in tn.get('/tt/api/tb?loc=chua')[1]['ds']].count('viec_chat') == 3)
     tn.post(T + 'viec/xong', {'id': V['id'], 'xong': True})
     kt('làm xong thì chuông tự hết, việc sang mục đã xong', not any(i['loai'] == 'viec_chat' for i in tn.get('/tt/api/tb?loc=chua')[1]['ds']) and tn.get(T + 'viec?cua=toi')[1]['tong'] == 0 and tn.get(T + 'viec?cua=toi&xong=1')[1]['tong'] == 1 and b.get(T + 'viec?cua=giao&xong=1')[1]['tong'] == 1)
+    # ---------- Sửa, thu hồi việc; gửi lại không thành hai ----------
+    k_ = secrets.token_hex(8)
+    V = [b.post(T + 'viec', {'p': P, 'nd': 'Lời việc cũ', 'ai': [ID['tn']], 'han': han, 'khoa': k_})[1]['tin']['id'] for _ in range(2)]
+    kt('giao việc bấm lại cùng khóa vẫn là một việc', V[0] == V[1])
+    nhac(95)
+    b.post(T + 'sua', {'id': V[0], 'nd': 'Lời việc mới'})
+    tb = [i for i in tn.get('/tt/api/tb?loc=chua')[1]['ds'] if i['loai'] == 'viec_chat']
+    kt('sửa lời việc: chuông, tin nhắc hạn đổi theo, người nhận vẫn có dấu nhắc', tb and all(i['nd'] == 'Lời việc mới' for i in tb) and ht()[-1]['nd'].endswith('\nLời việc mới') and sql('SELECT 1 FROM tc_nhac WHERE tin_id=? AND tk_id=?', V[0], ID['tn']), (tb, ht()))
+    b.post(T + 'thu-hoi', {'id': V[0]})
+    kt('thu hồi việc: chuông và tin nhắc hạn cũng gỡ', 'Lời việc' not in str(tn.get('/tt/api/tb?loc=tat')[1]['ds']) and not sql("SELECT 1 FROM tc_tin WHERE nd LIKE '%Lời việc%'"))
+    t_ = gui(b, P, 'Tin để chuyển')[1]['tin']['id']
+    truoc = sql('SELECT COUNT(*) FROM tc_tin')[0][0]
+    kq = [b.post(T + 'chuyen', {'id': t_, 'nguoi': [ID['hr']], 'kem': f"<@{ID['hr']}> xem", 'khoa': k_[::-1] + 'c'}) for _ in range(2)]
+    kt('chuyển tiếp bấm lại không thành hai; nhắc tên trong lời kèm có báo chuông', [i[0] for i in kq] == [200, 200] and sql('SELECT COUNT(*) FROM tc_tin')[0][0] == truoc + 2 and any(i['loai'] == 'nhac_ten' for i in hr.get('/tt/api/tb?loc=chua')[1]['ds']), kq)
+    g_ = gui(b, P, 'Gốc')[1]['tin']['id']
+    r_ = gui(b, P, 'trả lời', goc=g_)[1]['tin']['id']
+    b.post(T + 'sua', {'id': r_, 'nd': f"<@{ID['tn']}> trả lời"})
+    kt('sửa trả lời để thêm tên thì người đó theo dõi chủ đề; tin gốc cho biết trả lời cuối', sql('SELECT 1 FROM tc_chu_de WHERE goc_id=? AND tk_id=?', g_, ID['tn']) and b.get(T + f'chu-de?goc={g_}')[1]['goc']['tl']['cuoi'] == r_)
+    # ---------- Dọn ảnh thừa ----------
+    kho_ = os.path.join(m.tam, 'trung-tam', 'anh', 'chat')
+    con = {r[0] for r in sql('SELECT ma FROM tc_anh')}
+    thua = [secrets.token_hex(12), secrets.token_hex(12)]
+    for f in thua:
+        open(os.path.join(kho_, f), 'wb').write(JPG)
+    for f in os.listdir(kho_):
+        if f != thua[1]:
+            os.utime(os.path.join(kho_, f), (time.time() - 90000,) * 2)
+    subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f"import sys;sys.path.insert(0,{GOC!r});from trung_tam import trao_doi_anh as a;a.don()"], env={**os.environ, 'HP_DU_LIEU': m.tam}, check=True)
+    lai = {f[:24] for f in os.listdir(kho_)}
+    kt('dọn ảnh: bỏ ảnh không tin nào mang và cũ hơn một ngày, giữ ảnh đang dùng và ảnh vừa tải', con and con <= lai and thua[0] not in lai and thua[1] in lai, (con, lai, thua))
     # ---------- Nhắc tên khi người đó không mở CRM ----------
     gui(b, P, '<@all> họp lúc 3 giờ')
     sql('DELETE FROM tb_tin')
@@ -222,6 +255,20 @@ with May(8731) as m:
     sql("UPDATE tc_ht SET luc='2020-01-01T00:00:00'")
     du_an(['1', '2', '3'])
     kt('hết giờ nghỉ mà có thêm việc thì báo tiếp', len(ht()) == 2)
+    # ---------- Tóm tắt sáng: một ngày một lần, đúng quyền người bật ----------
+    sql("UPDATE tb_du_an SET nhan=? WHERE ma='thu-nghiem'", json.dumps({'chua_nhan': [7], 'tom_tat': [7]}))
+    b.post(T + 'nhom/tin-ht', {'id': pg, 'ds': [['thu-nghiem', 'chua_nhan'], ['thu-nghiem', 'tom_tat']]})
+
+    def tom_tat():
+        subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f"import sys;sys.path.insert(0,{GOC!r});from trung_tam import thong_bao,trao_doi_ht as h;h.tom_tat('thu-nghiem','Thử nghiệm','Hôm qua 5 triệu','','/thu-nghiem/#dashboard')"], env={**os.environ, 'HP_DU_LIEU': m.tam}, check=True)
+    tom_tat()
+    tom_tat()
+    kt('tóm tắt sáng: mở lại máy chủ cũng chỉ gửi một lần trong ngày', sum('5 triệu' in i['nd'] for i in ht()) == 1, ht())
+    kt('nhóm có doanh số: chỉ trưởng nhóm thêm được người', gd.post(T + 'nhom/them', {'id': pg, 'nguoi': [ID['la']]})[0] == 403)
+    sql("UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=?", ID['b'])
+    sql("UPDATE tc_ht SET luc=''")
+    tom_tat()
+    kt('người bật mất quyền ở dự án: thôi gửi, tắt và báo cho nhóm', sum('5 triệu' in i['nd'] for i in ht()) == 1 and 'Đã ngừng' in ht()[-1]['nd'] and ['thu-nghiem', 'tom_tat'] not in phong(b, pg)['ht'], ht())
     b.post(T + 'nhom/dong', {'id': pg})
     kt('đóng nhóm: không ai mở được nữa', gd.get(T + f'tin?p={pg}')[0] == 404 and phong(b, pg) is None)
     # ---------- Dồn, khóa tài khoản ----------

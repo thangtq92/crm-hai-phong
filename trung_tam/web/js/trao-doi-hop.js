@@ -22,13 +22,13 @@
   const trich = t => html`<blockquote class="cnb-trich"><b>${V.ten(t.tk_id)}</b><p>${V.gon(t).slice(0, 220)}</p>${t.anh ? html`<div>${t.anh.slice(0, 4).map(a => html`<img src="${V.url(a[0], true)}" alt="">`)}</div>` : ''}</blockquote>`;
 
   NB.hopChuyen = t => {
-    const chon = new Set();
+    const chon = new Set(), kem = NB.khoaTheo();
     App.modal({
       tieuDe: 'Chuyển tiếp tin', nut: 'Chuyển tiếp', than: html`${trich(t)}<div data-chon></div><label class="o ca"><span>Lời nhắn kèm theo</span><textarea name="kem" rows="2" maxlength="2000" placeholder="Không bắt buộc"></textarea></label>`,
       mo: d => NB.chonNguoi($('[data-chon]', d), { chon, phong: true }),
       luu: async f => {
         if (!chon.size) throw new Error('Chọn người hoặc nhóm để chuyển tới'); if (chon.size > 10) throw new Error('Mỗi lần chuyển tới nhiều nhất 10 nơi');
-        const r = await NB.goi('chuyen', { id: t.id, phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem });
+        const r = await NB.goi('chuyen', kem({ id: t.id, phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }));
         r.phong.forEach(p => S.phong.set(p.id, p)); NB.veDs(); const p = r.phong[0];
         App.toast(r.phong.length > 1 ? `Đã chuyển tới ${r.phong.length} nơi` : `Đã chuyển tới ${V.tenPhong(p)}`, 'ok', { lau: 5000, nut: p ? [['Mở', () => NB.den({ p: p.id })]] : [] });
       },
@@ -59,12 +59,12 @@
   const moc = (ngay, gio) => `${ngay}T${gio}`, bayGio = (them = 0) => { const n = new Date(Date.now() + them * 60000); return moc(_iso(n), n.toTimeString().slice(0, 5)); };
   NB.hopViec = (p, nd = '', ai = [], xong) => {
     const trong_ = p.tv.map(v => v[0]).filter(i => !V.ng(i).nghi), chon = new Set(ai.filter(i => trong_.includes(i))); if (!chon.size && p.kieu === 'rieng') chon.add(V.kia(p));
-    const mai = congNgay(homNay(), 1), nhanh = [['1 giờ nữa', bayGio(60)], ['17:00 hôm nay', moc(homNay(), '17:00')], ['9:00 ngày mai', moc(mai, '09:00')], ['17:00 ngày mai', moc(mai, '17:00')], ['Không hạn', '']].filter(([, h]) => !h || h > bayGio(5));
+    const kem = NB.khoaTheo(), mai = congNgay(homNay(), 1), nhanh = [['1 giờ nữa', bayGio(60)], ['17:00 hôm nay', moc(homNay(), '17:00')], ['9:00 ngày mai', moc(mai, '09:00')], ['17:00 ngày mai', moc(mai, '17:00')], ['Không hạn', '']].filter(([, h]) => !h || h > bayGio(5));
     App.modal({
       tieuDe: 'Giao việc', nut: 'Giao việc', than: html`<label class="o ca"><span>Việc cần làm<b class="bat"> *</b></span><textarea name="nd" rows="2" maxlength="500">${nd}</textarea></label>
         <div class="cnb-han-chon"><label class="o"><span>Hạn</span><input type="datetime-local" name="han" min="${bayGio()}"></label><div class="cnb-chon-nhanh">${nhanh.map(([t, h]) => html`<button type="button" data-han="${h}">${t}</button>`)}</div></div><p class="cnb-nhan">Người làm<b class="bat"> *</b></p><div data-chon></div><p class="mo cnb-goi-y">CRM nhắc trước hạn 30 phút và khi tới hạn, ngay trong cuộc trò chuyện này.</p>`,
       mo: d => { NB.chonNguoi($('[data-chon]', d), { chon, ds: trong_ }); on(d, 'click', '[data-han]', b => { $('[name=han]', d).value = b.dataset.han; }); },
-      luu: async f => { if (!f.nd) throw new Error('Ghi việc cần làm'); if (!chon.size) throw new Error('Chọn người làm việc này'); const r = await NB.goi('viec', { p: p.id, nd: f.nd, ai: [...chon], han: f.han }); xong?.(); NB.nhanTin([r.tin]); NB.xuongCuoi?.(); },
+      luu: async f => { if (!f.nd) throw new Error('Ghi việc cần làm'); if (!chon.size) throw new Error('Chọn người làm việc này'); const r = await NB.goi('viec', kem({ p: p.id, nd: f.nd, ai: [...chon], han: f.han })); xong?.(); NB.nhanTin([r.tin]); NB.xuongCuoi?.(); },
     });
   };
 })();
