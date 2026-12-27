@@ -48,7 +48,6 @@
   .cai-dat-o { flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; } .cai-dat-o:not(.doc) > .cai-dat-tien { flex: 1 0 100%; padding-left: 46px; } .cai-dat-loi-noi { grid-template-columns: minmax(0, 1fr); } .cai-dat-o.doc { align-items: center; } .cai-dat-form .cai-dat-o.doc textarea { min-height: 96px; }
   .cai-dat-ve { display: inline-grid; margin-left: -10px; color: var(--chinh); } .cai-dat-dau { gap: 4px; } .cai-dat-dau h2 { font-size: 17px; } .cai-dat-dau p { margin-top: 0; font-size: var(--chu-nho); } .cai-dat-dau .nhom-nut { flex-wrap: nowrap; min-width: 0; max-width: 100%; } .cai-dat-dau .nhom-nut > .nut { flex: none; }
   .cai-dat-mk .nut { min-height: 40px; } .cai-dat-cach summary { padding-block: 10px; }
-  .cai-dat-luu { bottom: calc(var(--cao-duoi) + 8px); }
   .cai-dat-dong { flex-wrap: wrap; } .cai-dat-dong > .nut { width: 100%; }
   .cai-dat-bat-dau li { min-height: 36px; } .cai-dat .loc:has(> select) { flex-wrap: nowrap; } .cai-dat .loc:has(> select) > .tab { flex: none; } .cai-dat .loc:has(> select) > .tab button { padding-inline: 9px; } .cai-dat .loc:has(> select) > select { flex: 1 1 0; }
   .cai-dat-nk li { grid-template-columns: 38px 28px minmax(0, 1fr); gap: 10px; padding: 10px 14px; } .cai-dat-nk time { line-height: 26px; } .cai-dat-nk h3 { padding-inline: 14px; }

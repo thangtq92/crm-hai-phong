@@ -24,6 +24,9 @@
 /* ---------- Thanh dưới có nút cộng ---------- */
 .duoi .cong-nhanh i { display: grid; place-items: center; width: 50px; height: 50px; margin-top: -20px; border: 4px solid var(--mat); border-radius: 50%; background: linear-gradient(135deg, #1b3a6b, #2f62b5); color: #fff; box-shadow: 0 5px 14px #1b3a6b52; } .duoi .cong-nhanh .icon { width: 24px; height: 24px; transition: transform var(--nhanh) var(--cong); } .duoi .cong-nhanh:active .icon { transform: rotate(90deg); }
 
+/* ---------- Thanh nút nổi trên điện thoại: dính liền thanh dưới, không hở nền ở giữa; cuộn hết trang cũng vậy ---------- */
+@media (max-width: 860px) { .trang :is(.khach-thanh, .ck-thanh, .cai-dat-luu) { bottom: var(--cao-duoi); margin: 14px -12px -28px; border-width: 1px 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px #102b4f1f; } }
+
 /* ---------- Đầu màn và bộ lọc trên điện thoại ---------- */
 .loc-nut em { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--chinh); color: #fff; font-size: 12px; font-style: normal; } .loc-nut.dang-loc { border-color: var(--chinh); background: var(--chinh-nhat); color: var(--chinh); }
 @media (max-width: 860px) {
@@ -41,7 +44,18 @@ html:not(.nhe) .bd .net-ve { animation: net-ve .9s var(--cong); } @keyframes net
 html:not(.nhe) .bd .vung-mo { animation: vung-mo .7s ease-out .25s backwards; } @keyframes vung-mo { from { opacity: 0; } }
 html:not(.nhe) .vua-doi { animation: vua-doi 1.5s ease-out; } @keyframes vua-doi { from { box-shadow: 0 0 0 3px #c9a96199; } to { box-shadow: 0 0 0 9px #c9a96100; } }
 html:not(.nhe) .ben .muc[aria-current] .icon { animation: nay .35s var(--cong); } html:not(.nhe) .duoi [aria-current] .icon { animation: nay .35s var(--cong); } @keyframes nay { 40% { transform: translateY(-3px) scale(1.12); } }
+/* Mọi thứ bấm được đều đáp lại nhẹ. :where giữ độ ưu tiên thấp nhất, nên kiểu riêng của từng màn vẫn thắng */
+:where(html:not(.nhe)) :where(button, summary, a.nut, a.o-so, label.nut, [role=button], input, select, textarea) { transition: background-color .18s, border-color .18s, color .18s, box-shadow .2s, opacity .18s, scale .18s var(--cong), transform .18s var(--cong); }
+html:not(.nhe) :is(button, summary, a.nut, a.o-so, [role=button]):active:not(:disabled, .nut, .nut-icon) { scale: .975; } :where(html:not(.nhe)) :where(tbody tr, li, article) { transition: background-color .16s; }
+html:not(.nhe) details[open]::details-content { animation: mo-ra .28s var(--cong); } @keyframes mo-ra { from { opacity: 0; transform: translateY(-8px); } }
+html:not(.nhe) .ve-dan:not(.vao) [data-than] > * { animation: hien-nhe .26s ease-out; } @keyframes hien-nhe { from { opacity: .2; } } html:not(.nhe) .toast { animation: toast-vao .3s var(--cong); } @keyframes toast-vao { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
 @supports (transition-behavior: allow-discrete) {
-  html:not(.nhe) :is(.menu, .loc-tam):popover-open { opacity: 1; transform: none; transition: opacity var(--nhanh), transform var(--nhanh) var(--cong); @starting-style { opacity: 0; transform: translateY(8px) scale(.98); } }
+  /* Hộp, ngăn kéo, menu: hiện ra và đóng lại đều trượt. Lúc đang đóng hộp không còn là :modal nên phải tự giữ vị trí */
+  html:not(.nhe) dialog:is(.hop, .keo, .menu) { animation: none; transition: transform .3s var(--cong), opacity .22s, overlay .3s allow-discrete, display .3s allow-discrete; } html:not(.nhe) dialog::backdrop { transition: opacity .28s, overlay .3s allow-discrete, display .3s allow-discrete; }
+  html:not(.nhe) dialog:is(.hop, .keo, .menu)[open], html:not(.nhe) dialog[open]::backdrop { opacity: 1; } @starting-style { html:not(.nhe) dialog[open]::backdrop { opacity: 0; } } html:not(.nhe) dialog:not([open])::backdrop { opacity: 0; }
+  :where(dialog:is(.hop, .keo, .menu):not([open])) { position: fixed; inset-block: 0; } html:not(.nhe) dialog:is(.hop, .keo, .menu):not([open]) { pointer-events: none; }
+  html:not(.nhe) dialog.hop:not([open]) { opacity: 0; transform: translateY(16px) scale(.97); } html:not(.nhe) dialog.keo:not([open]) { opacity: .4; transform: translateX(100%); } @starting-style { html:not(.nhe) dialog.hop[open] { opacity: 0; transform: translateY(16px) scale(.97); } html:not(.nhe) dialog.keo[open] { opacity: .4; transform: translateX(100%); } }
+  @media (max-width: 860px) { html:not(.nhe) dialog:is(.hop, .menu):not([open]) { opacity: 1; transform: translateY(100%); } @starting-style { html:not(.nhe) dialog:is(.hop, .menu)[open] { opacity: 1; transform: translateY(100%); } } }
+  html:not(.nhe) :is(.menu, .loc-tam):popover-open { opacity: 1; transform: none; transition: opacity .2s, transform .24s var(--cong); @starting-style { opacity: 0; transform: translateY(8px) scale(.98); } }
 }
 html.nhe .trang.vao, html.nhe .hop[open], html.nhe .keo[open] { animation: none; }

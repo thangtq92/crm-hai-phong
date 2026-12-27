@@ -129,11 +129,11 @@ const keoDong = d => {
     }
     if (e.cancelable) e.preventDefault();
     c.dy = Math.max(0, dy); c.phim = !c.dau && document.documentElement.classList.contains('co-phim');
-    if (!c.phim) d.style.transform = `translateY(${c.dy}px)`;
+    if (!c.phim) { d.style.transition = 'none'; d.style.transform = `translateY(${c.dy}px)`; }
   }, { passive: false });
   for (const ev of ['touchend', 'touchcancel']) d.addEventListener(ev, () => {
     const k = c; c = null; if (!k?.keo) return;
-    d.style.transform = '';
+    d.style.transition = ''; requestAnimationFrame(() => { d.style.transform = ''; }); /* đóng thì trượt tiếp từ chỗ đang kéo, không đóng thì về chỗ cũ */
     if (ev === 'touchcancel') return;
     if (k.phim) { if (k.dy > 30) document.activeElement?.blur(); return; }
     if (k.dy > (k.dau ? 90 : Math.min(140, d.offsetHeight * .4))) d.thuDong ? d.thuDong() : d.close();
@@ -157,12 +157,13 @@ const chanCuon = d => d.addEventListener('touchmove', e => {
   if (e.cancelable) e.preventDefault();
 }, { passive: false });
 /* App.menu trên điện thoại là hộp thoại thật: chạm ra ngoài chỉ đóng menu, không bấm trúng thứ phía sau; chạy cả trên iPhone cũ */
+const boSau = d => d.addEventListener('close', () => { if (document.documentElement.classList.contains('nhe')) return d.remove(); d.inert = true; setTimeout(() => d.remove(), 320); }); /* để kịp trượt đi rồi mới gỡ */
 const menuDt = (nut, ds) => {
   const m = document.createElement('dialog'); m.className = 'menu'; m.setAttribute('aria-label', 'Chọn thao tác'); m._hash = location.hash;
   ve(m, ds.map((x, i) => html`<button type="button" data-i="${i}" class="${x.do ? 'do' : ''}" ${x.dang ? html`aria-current="true"` : ''}>${x.anh ? html`<img class="logo-da" src="${x.anh}" alt="">` : x.icon ? icon(x.icon) : ''}${x.ten}</button>`));
   document.body.append(m); keoDong(m); chanCuon(m);
   const luc = performance.now(), noi = _ngon;
-  m.addEventListener('close', () => m.remove());
+  boSau(m);
   m.addEventListener('click', e => { if (e.isTrusted && performance.now() - luc < 400 && trungCho(e, noi)) return; const b = e.target.closest('[data-i]'), r = m.getBoundingClientRect(); if (b) { m.close(); ds[b.dataset.i].lam(nut); } else if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) m.close(); });
   m.showModal();
 };
@@ -369,7 +370,7 @@ const App = {
       if (ban) { dangHoi = true; const bo = await App.hoi('Bỏ nội dung đang nhập?', { nut: 'Bỏ, không lưu', huy: 'Nhập tiếp', nguy: true, giaiThich: 'Nội dung vừa nhập chưa được lưu.' }); dangHoi = false; if (!bo) return; }
       dong();
     };
-    d.addEventListener('close', () => d.remove());
+    boSau(d);
     const luc = performance.now(), noi = _ngon; d.addEventListener('click', e => { if (e.isTrusted && performance.now() - luc < 450 && trungCho(e, noi)) { e.preventDefault(); e.stopPropagation(); } }, true);
     d._hash = location.hash; d.dangBan = () => ban;
     /* Điện thoại: chạm vùng tối hoặc kéo thanh tiêu đề xuống thì đóng */
