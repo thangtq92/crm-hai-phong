@@ -114,6 +114,7 @@
   addEventListener('hashchange', () => { if (lon && man() !== lon.man) dong(); if (caMan && man() !== caMan) doiMan(false); });
   matchMedia('(max-width: 860px)').addEventListener('change', quet);
   App.dangLon = () => !!lon; App.thuNho = dong;
+  quet(); /* khu Trung tâm tải tệp này sau, lúc màn đã vẽ xong */
 })();
 
 /* Nút về đầu trang ở góc dưới bên phải, tự có ở mọi màn của mọi dự án. Chỉ hiện khi đã cuộn quá một màn hình. */
