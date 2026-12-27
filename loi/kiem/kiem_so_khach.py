@@ -16,6 +16,7 @@ from crm import core, du_an, khach_cu, kiem_so, quyen, quy_trinh, rules
 from crm.nguon import pancake as pc
 import server
 db = core.db()
+core.LOCK.acquire()  # các vòng chạy nền của server ghi chung kết nối này, hủy lượt ghi của chúng là mất luôn dữ liệu bài kiểm
 ng = lambda n: core.cong_ngay(core.hom_nay(), n)
 kiem_so.nap()
 def them(bang, **d): return core.chen(db, bang, d)

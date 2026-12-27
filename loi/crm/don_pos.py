@@ -99,12 +99,12 @@ def lich_mua(db, cid):
         FROM orders o WHERE customer_id=? AND loai<>'Đổi' AND NOT {CHUA_LEN}""", (cid,)))
 
 
-def dem_buoc(db, dk, a):
-    """Đơn Chờ giao có ở POS Cake đang nằm ở bước nào, mọi ngày. dk, a: điều kiện trên orders o, customers c. Bước không có đơn thì không trả."""
+def dem_buoc(db, dk, a, nhom):
+    """Đơn Chờ giao có ở POS Cake đang nằm ở bước nào, mọi ngày. dk, a: điều kiện trên sổ đơn o, customers c. nhom: các nhóm nhãn của đơn Chờ giao (don_so). Bước không có đơn thì không trả."""
     noi = ' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''
     so = {}
-    for r in db.execute(f"""SELECT p.tt_goc ma, COUNT(*) so, SUM(p.buoc_luc<>'' AND p.buoc_luc<?) lau FROM orders o JOIN don_pos p ON p.order_id=o.id{noi}
-            WHERE o.status='{pc.CHO}' AND {' AND '.join(dk)} GROUP BY p.tt_goc""", [cong_ngay(hom_nay(), 1 - DUNG_LAU), *a]):
+    for r in db.execute(f"""SELECT p.tt_goc ma, COUNT(*) so, SUM(p.buoc_luc<>'' AND p.buoc_luc<?) lau FROM don_so o JOIN don_pos p ON p.order_id=o.id{noi}
+            WHERE o.nhom IN(SELECT value FROM json_each(?)) AND {' AND '.join(dk)} GROUP BY p.tt_goc""", [cong_ngay(hom_nay(), 1 - DUNG_LAU), json.dumps(nhom), *a]):
         g = so.setdefault(r['ma'] if r['ma'] in BUOC else BUOC_KHAC, [0, 0])
         g[0] += r['so']
         g[1] += r['lau']

@@ -13,7 +13,7 @@ from ._don import dong, gon, lay, so_ngay
 @phep('don_tre', 'Đơn trễ hẹn giao', 'tien', 'canh', vi_sao='Khách chờ quá hẹn dễ từ chối nhận, thành đơn hoàn.', cach_sua='Gọi hãng giao hoặc báo lại khách, sửa ngày giao dự kiến nếu đã hẹn lại.',
       man='don', duong='#don?loc=tre', theo_nguoi=True, nguong={'ngay': 3})
 def don_tre(db, ng):
-    from ..api_don import TRE
+    from ..don_so import TRE
     ds = lay(db, f"{TRE} AND o.eta<>'' AND NOT {CHUA_LEN}", (cong_ngay(hom_nay(), -ng['ngay']),), ', o.eta, o.nguon', xep='o.eta, o.id')
     # Đơn POS Cake không có ngày hẹn, CRM tạm tính từ ngày lên đơn
     return gon([dong(r, f"{r['status']}, quá {'hẹn tạm tính' if r['nguon'] == pc.NGUON else 'hẹn'} {so_ngay(r['eta'])} ngày") for r in ds])

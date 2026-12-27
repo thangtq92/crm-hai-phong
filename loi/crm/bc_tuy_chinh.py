@@ -5,6 +5,7 @@ Xem theo sản phẩm, màu, size: tiền của đơn chia theo giá trị từn
 Phần đề xuất tự động nằm ở bc_de_xuat.py, dùng chung _nap và gom."""
 import datetime as dt
 import json
+from functools import lru_cache
 
 from . import don_pos, hang, marketing as mk
 from .api_pos_ban import _camp
@@ -53,6 +54,8 @@ TRUNG = 7  # hủy mà khách có đơn khác không hủy trong 7 ngày trướ
 GOC = ('tao', 'so_don', 'huy', 'hoan', 'cho', 'dang', 'giao', 'giao_het', 'gui', 'de_so', 'mua_lai', 'trung', 'huy_trung', 'don_phi', 'giao_n', 'gui_n', 'mon', 'thieu_von',
        'tien', 'hang', 'giam', 'ship', 'giao_tien', 'tien_huy', 'tien_hoan', 'phi', 'phi_hoan', 'von', 'giao_ngay', 'gui_gio')
 VT = {k: i for i, k in enumerate(GOC)}
+_TAO, _SO_DON, _HUY, _HOAN, _CHO, _DANG, _GIAO, _GIAO_HET, _GUI, _DE_SO, _MUA_LAI, _TRUNG, _HUY_TRUNG, _DON_PHI, _GIAO_N, _GUI_N, _MON, _THIEU_VON, \
+    _TIEN, _HANG, _GIAM, _SHIP, _GIAO_TIEN, _TIEN_HUY, _TIEN_HOAN, _PHI, _PHI_HOAN, _VON, _GIAO_NGAY, _GUI_GIO = range(len(GOC))
 
 
 def _chia(a, b, nhan=1, le=None):
@@ -178,6 +181,7 @@ def _doc_ch(x):
 
 
 # ---------- Đọc đơn ----------
+@lru_cache(4000)
 def _tuan(ngay):
     return cong_ngay(ngay, -dt.date.fromisoformat(ngay).weekday())
 
@@ -195,13 +199,53 @@ def _gio_giua(a, b):
     return n if n >= 0 else None
 
 
+def _so_mon(d):
+    n = sum(g[3] for g in d['dong'])  # số món lúc đặt, đơn hoàn vẫn giữ số cũ
+    return '0' if n <= 0 else str(n) if n < 3 else '3' if n < 5 else '4'
+
+
+# Cách đọc từng chiều từ một đơn. camp_crm tính trong _nap vì cần danh sách camp
+TINH_NHAN = {
+    'ngay': lambda d: d['r']['luc'][:10], 'tuan': lambda d: _tuan(d['r']['luc'][:10]), 'thang': lambda d: d['r']['luc'][:7],
+    'quy': lambda d: f"{d['r']['luc'][:4]}-{(int(d['r']['luc'][5:7]) + 2) // 3}", 'thu': lambda d: str(dt.date.fromisoformat(d['r']['luc'][:10]).weekday()),
+    'gio': lambda d: f"{int(d['r']['luc'][11:13] or 0):02d}", 'buoi': lambda d: _buoi(int(d['r']['luc'][11:13] or 0)),
+    'so_mon': _so_mon, 'gia_don': lambda d: str(next(i for i, (n, _) in enumerate(GIA_DON) if d['r']['total'] < n)),
+    'nguon': lambda d: d['r']['nguon'] or '', 'kenh': lambda d: don_pos.kenh(d['r']['utm_nguon']) if d['r']['utm_nguon'] else '', 'tai_khoan': lambda d: d['r']['utm_nguon'] or '',
+    'page': lambda d: d['r']['page_id'] or d['r']['page'] or '', 'camp': lambda d: d['r']['utm_camp'] or ('\x01' + d['r']['quang_cao'] if d['r']['quang_cao'] else ''),
+    'noi_dung': lambda d: d['r']['utm_noi_dung'] or '', 'marketer': lambda d: d['r']['marketer'] or '',
+    'nguoi_ban': lambda d: f"u{d['r']['user_id']}" if d['r']['user_id'] else d['r']['nv'], 'khach': lambda d: '1' if d['r']['mua_lai'] else '0',
+    'tinh': lambda d: d['r']['tinh'] or '', 'hang_vc': lambda d: d['r']['van_chuyen'], 'kho': lambda d: d['r']['kho'] or '',
+    'xu_ly': lambda d: '3' if d['cho'] is None else '0' if d['cho'] < 24 else '1' if d['cho'] < 48 else '2',
+    'ly_do_hoan': lambda d: (d['r']['ly_do_hoan'] or '') if d['r']['tt'] == 'Hoàn hàng' else '', 'trang_thai': lambda d: d['r']['tt'], 'thanh_toan': lambda d: d['r']['pay'],
+}
+
+
+class Nhan(dict):
+    """Nhãn của một đơn theo từng chiều, chiều nào hỏi tới mới tính: một báo cáo chỉ dùng một, hai chiều trong hơn hai mươi chiều."""
+    __slots__ = ('don', 'cach')
+
+    def __init__(self, don, cach):
+        self.don, self.cach = don, cach
+
+    def __missing__(self, k):
+        v = self[k] = self.cach[k](self.don)
+        return v
+
+
 def _nap(x, k, truoc=False, moc='len'):
     """Mọi đơn của kỳ, mỗi đơn một dict: g = số gốc, chieu = giá trị từng chiều, dong = các món."""
     w, a = k.trong(MOC[moc][1], truoc)
     s, b = k.cua('o.user_id')
     # Hàng đã giao của kỳ trước chỉ tính tới cùng thời điểm như hôm nay, như báo cáo Doanh số
     han = han_truoc(k.tu, k.truoc[0]) if truoc else ''
-    khop = mk.Khop(rows(x.db.execute('SELECT * FROM mkt_camp')))
+    khop, camp = mk.Khop(rows(x.db.execute('SELECT * FROM mkt_camp'))), {}
+
+    def camp_crm(r):
+        c = r['utm_camp'] or '', r['utm_nguon'] or ''
+        if c not in camp:
+            camp[c] = str(khop.tim('', c[0]) or khop.tim('', c[1]) or '')
+        return camp[c]
+    tinh_nhan = {**TINH_NHAN, 'camp_crm': lambda d: camp_crm(d['r'])}
     nhom = {r[0]: r[1] for r in x.db.execute('SELECT ma,nhom FROM san_pham')}
     kq = {}
     for r in x.db.execute(f"""SELECT o.id, o.customer_id kh, o.user_id, o.loai='Bán' ban, o.status, o.status tt, ({DON}) con, {LUC_XONG} xong, o.subtotal, o.discount, o.ship, o.total, o.pay, o.created, o.delivered, o.closed_at, o.hang, o.van_chuyen,
@@ -210,61 +254,49 @@ def _nap(x, k, truoc=False, moc='len'):
           COALESCE(json_extract(n.du_lieu,'$.nv_ten'),'') nv
         FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN nguon_cho n ON n.nguon='{pc.NGUON}' AND n.shop=p.shop AND n.ma_ngoai=p.ma
         WHERE {TRONG} AND {w}{s}""", [*a, *b]):
-        luc, gui = r['luc'], r['gui_luc'] or ''
-        ngay, gio = luc[:10], int(luc[11:13] or 0)
-        cho = _gio_giua(r['created'], gui) if gui else None
-        utm = r['utm_nguon'] or ''
-        camp = khop.tim('', r['utm_camp'] or '') or khop.tim('', utm)
-        kq[r['id']] = dict(r=r, id=r['id'], dong=[], han=han, cho=cho, chieu=dict(
-            ngay=ngay, tuan=_tuan(ngay), thang=ngay[:7], quy=f'{ngay[:4]}-{(int(ngay[5:7]) + 2) // 3}', thu=str(dt.date.fromisoformat(ngay).weekday()), gio=f'{gio:02d}', buoi=_buoi(gio),
-            gia_don=str(next(i for i, (n, _) in enumerate(GIA_DON) if r['total'] < n)),
-            nguon=r['nguon'] or '', kenh=don_pos.kenh(utm) if utm else '', tai_khoan=utm, page=r['page_id'] or r['page'] or '',
-            camp=r['utm_camp'] or ('\x01' + r['quang_cao'] if r['quang_cao'] else ''), noi_dung=r['utm_noi_dung'] or '', marketer=r['marketer'] or '', camp_crm=str(camp or ''),
-            nguoi_ban=f"u{r['user_id']}" if r['user_id'] else r['nv'], khach='1' if r['mua_lai'] else '0', tinh=r['tinh'] or '', hang_vc=r['van_chuyen'], kho=r['kho'] or '',
-            xu_ly='3' if cho is None else '0' if cho < 24 else '1' if cho < 48 else '2', ly_do_hoan=(r['ly_do_hoan'] or '') if r['tt'] == 'Hoàn hàng' else '',
-            trang_thai=r['tt'], thanh_toan=r['pay']))
+        gui = r['gui_luc'] or ''
+        d = kq[r['id']] = dict(r=r, id=r['id'], dong=[], han=han, cho=_gio_giua(r['created'], gui) if gui else None)
+        d['chieu'] = Nhan(d, tinh_nhan)
+    mon = {}  # nhiều đơn cùng một món: dùng chung một nhãn cho đỡ tốn RAM
     for oid, ma, mau, size, sl, gia, dat in x.db.execute(f"""SELECT d.order_id, d.ma, d.mau_sac, d.size, d.so_luong-d.tra, d.so_luong*d.gia, d.so_luong FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id JOIN don_dong d ON d.order_id=o.id
             WHERE {TRONG} AND {w}{s} ORDER BY d.id""", [*a, *b]):
-        kq[oid]['dong'].append((dict(san_pham=ma, nhom_hang=nhom.get(ma, ''), mau=mau, size=size), sl, gia, dat))
-    for d in kq.values():
-        n = sum(g[3] for g in d['dong'])  # số món lúc đặt, đơn hoàn vẫn giữ số cũ
-        d['chieu']['so_mon'] = '0' if n <= 0 else str(n) if n < 3 else '3' if n < 5 else '4'
+        m = mon.get((ma, mau, size))
+        if m is None:
+            m = mon[(ma, mau, size)] = dict(san_pham=ma, nhom_hang=nhom.get(ma, ''), mau=mau, size=size)
+        kq[oid]['dong'].append((m, sl, gia, dat))
     return list(kq.values())
 
 
 def _so_don(d, von):
     """Số gốc của cả đơn, theo thứ tự GOC. Tiền chưa chia theo món."""
     r, g = d['r'], [0] * len(GOC)
-
-    def dat(**k):
-        for t, v in k.items():
-            g[VT[t]] = v
-    ban, tt = int(r['ban']), r['tt']
+    ban, tt = r['ban'], r['tt']
     if r['de_so']:
-        dat(de_so=1, trung=int(bool(r['trung'])))
+        g[_DE_SO], g[_TRUNG] = 1, int(bool(r['trung']))
         return g
-    con, phi = r['con'], r['phi_vc'] or 0
-    dat(tao=ban)
+    con, phi, tong = r['con'], r['phi_vc'] or 0, r['total']
+    g[_TAO] = ban
     if tt == 'Hủy đơn':
-        dat(huy=ban, tien_huy=r['total'], trung=ban and int(bool(r['trung'])), huy_trung=ban and int(bool(r['trung'])))
+        g[_HUY], g[_TIEN_HUY] = ban, tong
+        g[_TRUNG] = g[_HUY_TRUNG] = ban and int(bool(r['trung']))
         return g
     gui = (r['gui_luc'] or '') if r['pos'] else r['created'] if tt != 'Chờ giao' else ''
-    dat(gui=ban if gui or tt != 'Chờ giao' else 0, phi=phi, don_phi=int(phi > 0))
+    g[_GUI], g[_PHI], g[_DON_PHI] = ban if gui or tt != 'Chờ giao' else 0, phi, int(phi > 0)
     if r['pos'] and d['cho'] is not None:
-        dat(gui_n=1, gui_gio=d['cho'])
+        g[_GUI_N], g[_GUI_GIO] = 1, d['cho']
     if not con:
-        dat(hoan=ban, tien_hoan=r['total'], phi_hoan=phi)
+        g[_HOAN], g[_TIEN_HOAN], g[_PHI_HOAN] = ban, tong, phi
         return g
-    dat(so_don=ban, tien=r['total'], hang=r['subtotal'], giam=r['discount'], ship=r['ship'], mua_lai=int(bool(ban and r['mua_lai'])))
+    g[_SO_DON], g[_TIEN], g[_HANG], g[_GIAM], g[_SHIP], g[_MUA_LAI] = ban, tong, r['subtotal'], r['discount'], r['ship'], int(bool(ban and r['mua_lai']))
     if da_giao(r):
-        dat(giao_het=ban)
+        g[_GIAO_HET] = ban
         if da_giao(r, d['han']):
-            dat(giao=ban, giao_tien=r['total'])
+            g[_GIAO], g[_GIAO_TIEN] = ban, tong
         ngay = _gio_giua(gui[:10] + 'T00:00:00', r['delivered'][:10] + 'T00:00:00') if r['pos'] and gui and r['delivered'] else None
         if ngay is not None:
-            dat(giao_n=1, giao_ngay=ngay / 24)
+            g[_GIAO_N], g[_GIAO_NGAY] = 1, ngay / 24
     else:
-        dat(**{'cho' if tt == 'Chờ giao' else 'dang': ban})
+        g[_CHO if tt == 'Chờ giao' else _DANG] = ban
     return g
 
 
@@ -459,9 +491,8 @@ def xem(x):
     """ch = cấu hình báo cáo dạng JSON (dong, cot, so[], o, loc{}, moc, kieu), cùng tu, den, owner."""
     c, k = _doc_ch(x), Ky(x)
     von, ten = hang.gia_von(x.db), Ten(x.db)
-    ds, ds0 = _nap(x, k, False, c['moc']), _nap(x, k, True, c['moc'])
-    o, tong = gom(ds, von, c['dong'], c['cot'], c['loc'])
-    o0, tong0 = gom(ds0, von, c['dong'], '', c['loc'])
+    o, tong = gom(_nap(x, k, False, c['moc']), von, c['dong'], c['cot'], c['loc'])  # từng kỳ một, xong kỳ nào bỏ đơn của kỳ đó khỏi RAM
+    o0, tong0 = gom(_nap(x, k, True, c['moc']), von, c['dong'], '', c['loc'])
     luu_y, can_chi = [], bool(CAN_CHI & set(c['so']))
     chi, chi_tong = _chi(x, k, c) if can_chi else (None, None)
     chi0, chi0_tong = _chi(x, k, c, True) if can_chi and chi is not None else (None, None)
