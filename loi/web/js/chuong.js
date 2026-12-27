@@ -83,6 +83,7 @@
   const dongBang = () => { if (bang?.matches(':popover-open')) bang.hidePopover(); };
   const moBang = async nut => {
     if (bang) return dongBang();
+    $('[data-bm=moi] [data-dong]')?.click(); /* trong bảng đã có dòng mời bật thông báo */
     const h = bang = document.createElement('section'); h.className = 'tb-bang'; h.popover = 'auto'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Thông báo');
     let loc = 'tat', ds = [], tong = 0;
     ve(h, html`<header><h2>Thông báo</h2><div class="tab" role="group" aria-label="Lọc">${LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${so(k, D)}</button>`)}</div></header>
