@@ -43,7 +43,8 @@ chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
 systemctl start crm 9>&-
 song || quay
 trap - ERR
-sleep 4; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
+# Du an vua them con dang tao bang thi cho, toi da 1 phut
+for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
 L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
 /usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"
