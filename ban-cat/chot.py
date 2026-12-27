@@ -82,7 +82,7 @@ for n, p, log, giay in chay:
     print(f"{'ĐẠT ' if dat else 'HỎNG'} {n} ({'quá giờ' if giay < 0 else f'{giay:.0f} giây'}): {d[-1][:150] if d else 'không in gì'}")
     if not dat: print('\n'.join('    ' + x[:220] for x in ([x for x in d if 'HỎNG' in x or 'Error' in x][:8] or d[-8:])))
 if [c[0] for c in chay if c[3] < 0 or c[1].returncode] == ['Trung tâm']:  # bộ này có phép đo tốc độ, dễ sai khi máy đang nặng: chạy riêng lại đúng một lần, vẫn hỏng là hỏng
-    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', r'trung_tam\kiem_tra.py', '8891'], cwd=B, capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONUTF8': '1'}, timeout=120)
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', r'trung_tam\kiem_tra.py', cong_trong()], cwd=B, capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONUTF8': '1'}, timeout=120)
     hong = int(r.returncode != 0); print('Trung tâm chạy riêng lại:', 'ĐẠT' if not hong else 'VẪN HỎNG', '\n'.join(x for x in r.stdout.splitlines() if 'SAI' in x or 'phép kiểm' in x))
 for d in set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc: shutil.rmtree(d, ignore_errors=True)  # bản sao khách thật do lần kiểm này tạo
 con = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc

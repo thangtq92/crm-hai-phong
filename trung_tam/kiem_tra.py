@@ -86,23 +86,23 @@ def cho(dk, giay=15):
     return False
 
 
-def con_song(pid):
+def giu(pid):
+    """Giữ đúng tiến trình pid, trả hàm hỏi còn sống không. Phải gọi trước khi tắt: Windows cấp lại số tiến trình rất nhanh, hỏi theo số thì có lúc trúng chương trình khác."""
     if os.name != 'nt':
-        try:
-            with open(f'/proc/{pid}/stat') as f:
-                return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
-        except OSError:
-            return False
-    k = ctypes.WinDLL('kernel32', use_last_error=True)  # hỏi thẳng Windows: gọi tasklist mất tới 3 giây khi máy bận, đo sai thời gian tắt
+        def song():
+            try:
+                with open(f'/proc/{pid}/stat') as f:
+                    return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
+            except OSError:
+                return False
+        return song
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
     k.OpenProcess.restype, k.OpenProcess.argtypes = ctypes.c_void_p, (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
-    k.WaitForSingleObject.argtypes, k.CloseHandle.argtypes = (ctypes.c_void_p, ctypes.c_uint32), (ctypes.c_void_p,)
-    h = k.OpenProcess(0x100000, 0, pid)  # SYNCHRONIZE
+    k.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint32)
+    h = k.OpenProcess(0x100000, 0, pid)  # SYNCHRONIZE; bài kiểm kết thúc thì tự nhả
     if not h:
-        return ctypes.get_last_error() != 87  # 87: không còn tiến trình này
-    try:
-        return k.WaitForSingleObject(h, 0) != 0
-    finally:
-        k.CloseHandle(h)
+        return lambda loi=ctypes.get_last_error(): loi != 87  # 87: tiến trình này đã tắt từ trước
+    return lambda: k.WaitForSingleObject(h, 0) != 0
 
 
 GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
@@ -160,9 +160,10 @@ def main():
     finally:
         db.close()
         con = pid_con(p.pid)
+        song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(con_song(i) for i in con), 5), con)
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 5), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
