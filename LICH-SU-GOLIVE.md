@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.55 (đang chạy)** | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
+| **3.56 (đang chạy)** | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
+| 3.55 | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
 | 3.54 | 27/12/2026 12:40 | Chat nội bộ cho mọi dự án; điểm danh ngẫu nhiên trong ca (đang tắt) và lịch sử lỗi theo ngày | g32dc3520 |
 | 3.53 | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
 | 3.52 | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
@@ -83,6 +84,24 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.56, 27/12/2026 13:44
+
+**Cập nhật**
+- Sức khỏe hệ thống: hình ở đầu màn làm lại thành phòng máy chủ nhìn như thật. Dãy tủ sau là từng dự án, ba tủ giữa là CPU, RAM, ổ đĩa, phía trước là bàn người dùng, tủ kết nối API, tủ ổ đĩa và két sao lưu.
+- Tủ nào có chuyện thì viền đèn đổi vàng hoặc đỏ, ánh sáng hắt xuống sàn. Chấm chạy trong cáp vẫn là lượt gọi thật. Màn lớn trên tường là số lượt 5 phút qua.
+- Bấm thẳng vào tủ hoặc két để xem số chi tiết, không phải bấm đúng nhãn.
+- Nhãn gọn hơn, không che hình, không đè nhau. Điện thoại có hình riêng khổ dọc.
+
+**Đã sửa lỗi**
+- Nhãn dự án che máy chủ, nhãn cảnh báo dài đè lên nhãn bên cạnh.
+
+**Lỗi phát hiện, chưa sửa**
+- Lưu khóa kết nối (bi-mat.json) trên máy Windows đôi khi báo lỗi nếu đúng lúc có lượt khác đang đọc tệp. Gặp một lần khi thử tấn công trên máy này, chạy lại thì đạt 57/57. Có từ trước; máy chủ Linux không khóa tệp kiểu này.
+
+**Nguy cơ còn lại**
+- Hình là ảnh tính sẵn: thêm loại thiết bị mới vào phòng thì phải tính lại ảnh. Quá 7 dự án (điện thoại quá 5) thì các dự án sau đứng chung một tủ, nhãn vẫn đủ.
+- Bản quay lại: `/root/truoc-gca044c93.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.55, 27/12/2026 13:09
 
