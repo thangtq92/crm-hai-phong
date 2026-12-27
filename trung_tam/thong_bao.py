@@ -29,6 +29,7 @@ LOAI = {
     'khoa_fb': ('Quảng cáo', 'Khóa Facebook hỏng, chạm giới hạn', 'Số quảng cáo ngừng cập nhật', 'khoa', 'do', 'gap', 'Người chạy quảng cáo, Chủ hệ thống', 0),
     'nhan_ban': ('Quảng cáo', 'Nhân bản, lên camp xong hoặc hỏng', '', 'loa', 'xanh', 'biet', 'Người bấm lệnh', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
+    'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
@@ -88,7 +89,7 @@ def nhan_duoc(u):
         da.add('tom_tat')
     kq = [k for k in LOAI if k in da]
     if n and n['cham']:
-        kq.append('nhac_ca')
+        kq += ['nhac_ca', 'diem_danh']
     if n:
         kq.append('don_kq')
     if N.la_hr(u) or n and N.cap_duoi(n['id']):
@@ -157,9 +158,11 @@ COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 @route('GET', '/tt/api/tb/dem')
 def dem(x):
     """Chuông hỏi mỗi phút nên giữ thật nhẹ. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
+    from . import ns_diem_danh  # hai tệp gọi lẫn nhau
     r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
     moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
-    return {'chua': r[0], 'gap': r[1], 'moi': moi}
+    # dd: lượt điểm danh đang chờ người này bấm; dd_hoi: đang trong ca nên thẻ trình duyệt bị ẩn cũng phải hỏi
+    return {'chua': r[0], 'gap': r[1], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
 
 
 def trang(q):

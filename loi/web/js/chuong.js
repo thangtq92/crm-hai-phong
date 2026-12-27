@@ -37,7 +37,7 @@
     let cu = null;
     return ds.map(t => { const k = t.doc ? 'da' : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${k}">${t.doc ? 'Đã đọc' : MUC[k]}</h3>` : ''}${dong(t)}`; });
   };
-  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi }; luc = Date.now(); hien(); };
+  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); if ('dd' in r) App.diemDanh?.(r.dd); };
   /* Gắn cho mọi nơi có danh sách tin: lay() trả mảng tin đang hiện, sau() gọi khi có tin vừa đọc */
   const gan = (el, lay, sau) => {
     const tin = b => lay().find(t => t.id === +b.closest('[data-tin]').dataset.tin);
@@ -102,5 +102,6 @@
   App.chuong = () => { D = null; hien(); tai(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 15000) tai(); });
-  setInterval(() => { if (!document.hidden && Date.now() - luc > NHIP - 5000) tai(); }, NHIP);
+  /* Đang trong ca có điểm danh thì thẻ ẩn cũng hỏi, để tiêu đề thẻ kịp nhấp nháy */
+  setInterval(() => { if ((!document.hidden || D?.ddHoi) && Date.now() - luc > NHIP - 5000) tai(); }, NHIP);
 })();
