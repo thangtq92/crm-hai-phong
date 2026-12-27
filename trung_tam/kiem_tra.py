@@ -329,6 +329,7 @@ def chay(la, db, goc):
     m, d = vp(chu)
     kt('Văn phòng: Chủ thấy mọi dự án, việc xếp theo giờ', m == 200 and [x['ma'] for x in d['du_an']] == ['cham', 'hai', 'mot'] and [v[0] for v in d['viec']] == sorted(v[0] for v in d['viec']) and len(d['viec']) == 9 and d['nay'], d)
     kt('Văn phòng: đơn không rõ người bán không gán bừa, đơn không có giờ để riêng', all(v[1] == -1 for v in d['viec'] if v[4] == 300 or v[2] == 'viec') and sorted(d['khong_gio']) == [[-1, i, 2, 50] for i in range(3)], d)
+    kt('Văn phòng: việc đang giữ của người không có trong danh sách thì bỏ, không lẫn vào việc trong ngày', all(p['lam'] == {} for p in d['nguoi']) and 'tung_nguoi' not in {v[2] for v in d['viec']}, d['nguoi'])
     m, l = vp(ld)
     kt('Văn phòng: Lãnh đạo chỉ thấy dự án mình là thành viên, không thấy lịch sử mở màn', m == 200 and [x['ma'] for x in l['du_an']] == ['mot'] and len(l['viec']) == 3 and not any(p['man'] for p in l['nguoi']), l)
     kt('Văn phòng: nhân sự, thành viên, người lạ không xem được', [vp(n)[0] for n in (nsu, tv, la)] == [403, 403, 401])

@@ -70,6 +70,17 @@ goc | Góc nhìn | Nhìn toàn cảnh, nhìn thẳng hoặc lại gần.
 gio | Nút chạy | Xem lại cả ngày theo giờ.
 :::
 
+Trên máy tính, đưa chuột vào một người trong phòng hoặc một tên ở danh sách bên trái, thẻ của người đó hiện ngay. Số tự cập nhật khoảng 20 giây một lần. Trên điện thoại, chạm vào người đó để mở thẻ đầy đủ.
+
+:::hinh so-van-phong-the Thẻ hiện ra khi đưa chuột vào một người
+viec | Việc đang phụ trách | Xếp theo thứ tự nên làm trước: sự cố, đến giờ hẹn, quá hạn, rồi việc trong hôm nay.
+nay | Kết quả hôm nay | Doanh số, đơn, cuộc liên hệ, việc đã xong.
+suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không.
+vach | Vạch mức chung | Mức của cả nhóm đang xem, để biết người này trên hay dưới.
+:::
+
+Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
+
 - Bấm vào một người để xem đơn, cuộc liên hệ, việc đã xong trong ngày. Bấm tên phòng để chỉ xem phòng đó.
 - Chuột trái kéo để dời, chuột phải kéo để xoay, lăn chuột để lại gần. Trên điện thoại dùng một ngón để dời, hai ngón để phóng to.
 - Bấm nút chạy ở góc dưới để xem lại cả ngày theo giờ, từ đó thấy khung giờ nào ra đơn.
