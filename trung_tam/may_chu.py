@@ -95,7 +95,7 @@ class H(BaseHTTPRequestHandler):
 
     def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
         extra = list(extra)
-        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc():
+        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc() and all(k != 'Content-Encoding' for k, _ in extra):
             data = gzip.compress(data, 1)
             extra.append(('Content-Encoding', 'gzip'))
         self.send_response(code)
