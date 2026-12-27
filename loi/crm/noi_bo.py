@@ -137,7 +137,8 @@ def so_toan_canh(db, b, q):
     ky = khoang(q.get('tu'), q.get('den'))
     dai = (dt.date.fromisoformat(ky[1]) - dt.date.fromisoformat(ky[0])).days
     truoc = khoang(q.get('ttu'), q.get('tden')) if q.get('ttu') or q.get('tden') else (core.cong_ngay(ky[0], -dai - 1), core.cong_ngay(ky[0], -1))
-    return toan_canh.du_lieu(db, ky, truoc) | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
+    kq = toan_canh.du_lieu(db, ky, truoc)
+    return kq | {'dich_vu': dv_noi_bo.toan_canh(db), 'nguoi': dv_noi_bo.nguoi(db, ky)} if du_an.DV else kq
 
 
 def so_thanh_tich(db, b, q):

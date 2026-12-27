@@ -1,7 +1,7 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
 from . import bao_tin, dich_vu as dv
 from . import quyen
-from .core import Loi, bay_gio, doc_int, hom_nay, one, rows
+from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
 TOI_DA = 300
 
@@ -28,6 +28,14 @@ def buoc(db, b, q):
 def toan_canh(db):
     sap = rows(db.execute("SELECT ten,han,tt FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' ORDER BY han,id LIMIT 5"))
     return dv.tong(db) | {'khach': dv.TEN_KHACH, 'sap': sap}
+
+
+def nguoi(db, ky):
+    """Từng người ở màn Tổng quan của Trung tâm: việc là hạng mục mình làm. Không có tiền, đơn, khách nên để None, không phải 0."""
+    nay, khong = hom_nay(), dict.fromkeys(('tien', 'don', 'tien_truoc', 'khach', 'lien_he', 'lai'))
+    return [dict(r) | khong for r in db.execute("""SELECT u.id, u.name ten, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<?),0) qua_han, COALESCE(SUM(h.tt=0 AND h.han=?),0) viec_nay,
+        COALESCE(SUM(h.tt=0 AND (h.han='' OR h.han>?)),0) sap, COALESCE(SUM(h.xong_luc>=? AND h.xong_luc<?),0) xong
+        FROM users u LEFT JOIN dv_hm h ON h.lam_id=u.id AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY u.name""", (nay, nay, nay, ky[0], cong_ngay(ky[1], 1)))]
 
 
 def tin(db):

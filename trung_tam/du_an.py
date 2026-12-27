@@ -72,8 +72,13 @@ def danh_sach():
         k, m = _khai.get(r['ma']), _may.get(r['ma'])
         tt = 'thieu' if k is None else m.trang_thai if m else 'tat'
         ds.append({**r, 'mo_ta': (k or {}).get('mo_ta', ''), 'mau': (k or {}).get('mau', ''), 'logo': (k or {}).get('logo', ''),
-                   'thu_muc': os.path.join(nen.DU_AN, r['ma']), 'trang_thai': tt, 'loi': m.loi if m else '', 'cong': m.cong if m else 0})
+                   'loai': (k or {}).get('loai') or 'ban_le', 'thu_muc': os.path.join(nen.DU_AN, r['ma']), 'trang_thai': tt, 'loi': m.loi if m else '', 'cong': m.cong if m else 0})
     return ds
+
+
+def loai(ma):
+    """'ban_le' hoặc 'dich_vu'."""
+    return (_khai.get(ma) or {}).get('loai') or 'ban_le'
 
 
 def theo_ma(ma):
@@ -374,7 +379,7 @@ def _goi(m, method, duong, body=None, cho=10):
     finally:
         tra(m, c, r)
     if r.status != 200:
-        raise Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 404, 409) else 502)
+        raise Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 403, 404, 409) else 502)
     return d
 
 

@@ -9,6 +9,12 @@
 .da-the-dau p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; }
 .da-giua { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; } .da-so { white-space: nowrap; } .da-so b { font-size: 26px; font-weight: 680; } .da-giua nav { display: flex; gap: 6px; } .da-giua nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--chinh-nhat); color: var(--chinh); font-size: 14px; font-weight: 600; text-decoration: none; } .da-giua nav a:hover { background: var(--chinh); color: #fff; }
 
+/* Loại Dịch vụ: các dòng giai đoạn, hạng mục, người tham gia */
+.dd-loai { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dd-loai .the-chon { padding: 16px; gap: 14px; align-items: flex-start; } .dd-loai i { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--chinh-nhat); color: var(--chinh); } .dd-loai .icon { width: 24px; height: 24px; } .dd-loai :is(b, small) { display: block; } .dd-loai small { margin-top: 3px; color: var(--chu-mo); }
+.dd-vai { margin-top: 16px; } .da-phan.rong { max-width: 1080px; } .da-tao:has(.rong) { grid-template-columns: 190px minmax(0, 1080px); }
+.dd-gd, .dd-hm, .dd-ng { display: grid; gap: 8px; margin-bottom: 10px; } .dd-ng { margin-top: 18px; max-width: 560px; } :is(.dd-gd, .dd-hm, .dd-ng) > div { display: grid; gap: 8px; align-items: center; } .dd-gd > div { grid-template-columns: minmax(0, 1fr) 150px 150px 36px; } .dd-hm > div { grid-template-columns: minmax(0, 1fr) 150px 150px 150px 86px 36px; } .dd-ng > div { grid-template-columns: minmax(0, 1fr) 170px 36px; }
+.dd-dau { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .dd-hm .kiem { justify-self: center; } .dd-hm .kiem span { display: none; } .dd-dong > :is(input:not([type=checkbox]), select) { width: 100%; min-width: 0; }
+
 /* Tạo theo bước */
 .da-tao { display: grid; grid-template-columns: 190px minmax(0, 780px); gap: 24px; align-items: start; }
 .da-buoc { list-style: none; margin: 0; padding: 8px 0; counter-reset: b; } .da-buoc li { counter-increment: b; }
@@ -46,7 +52,7 @@
 .da-kq { margin: 14px 0 4px; }
 .da-xong { max-width: 520px; margin: 32px auto; padding: 36px; text-align: center; } .da-xong-dau { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 50%; background: var(--tot-nhat); color: var(--tot); } .da-xong-dau .icon { width: 28px; height: 28px; } .da-xong ol { width: fit-content; margin: 12px auto 22px; padding-left: 20px; text-align: left; line-height: 1.9; } .da-xong .nhom-nut { justify-content: center; }
 
-@media (max-width: 1080px) { .da-tao { grid-template-columns: minmax(0, 1fr); gap: 12px; } .da-buoc { display: flex; gap: 6px; padding: 0; } .da-buoc li { flex: 1 1 0; min-width: 0; height: 5px; border-radius: 3px; background: var(--vien-dam); overflow: hidden; } .da-buoc :is(.xong, .nay) { background: var(--chinh); } .da-buoc :is(a, span) { opacity: 0; min-height: 5px; } }
+@media (max-width: 1080px) { .da-tao, .da-tao:has(.rong) { grid-template-columns: minmax(0, 1fr); gap: 12px; } .da-buoc { display: flex; gap: 6px; padding: 0; } .da-buoc li { flex: 1 1 0; min-width: 0; height: 5px; border-radius: 3px; background: var(--vien-dam); overflow: hidden; } .da-buoc :is(.xong, .nay) { background: var(--chinh); } .da-buoc :is(a, span) { opacity: 0; min-height: 5px; } }
 @media (max-width: 860px) {
   .da-luoi { grid-template-columns: 1fr; gap: 10px; } .da-luoi .khoi { gap: 10px; } .da-giua nav a { min-height: 44px; } .da-ds { flex-wrap: nowrap; } .da-ds p { font-size: 14px; } .da-ds .nut { flex: none; } .da-khung, .da-moc2, .da-lc { grid-template-columns: 1fr; }
   .da-dau { justify-content: flex-end; } .da-dau > :first-child:not(:has(.da-ve)) { display: none; }
@@ -54,4 +60,9 @@
   .da-sp-dau { display: none !important; } .da-sp > .da-sp-dong, .da-sp:is(.bt1, .bt2) > .da-sp-dong { grid-template-columns: minmax(0, 1fr) 112px 42px; padding-bottom: 8px; border-bottom: 1px solid var(--vien); }
   .da-sp.bt1 .da-sp-dong > :nth-child(3) { grid-column: 1 / 3; } .da-sp.bt1 .nut-icon, .da-sp.bt2 .nut-icon { grid-area: 1 / 3; } .da-sp.bt2 .da-sp-dong > :nth-child(4) { grid-column: 2 / 4; }
   .da-moc label input { width: 56px; font-size: 16px; } .da-xong { margin: 8px 0; padding: 28px 16px; } .da-xong .nut { width: 100%; }
+}
+@media (max-width: 860px) {
+  .dd-loai { grid-template-columns: 1fr; } .dd-dau { display: none !important; } .dd-dong { padding-bottom: 10px; border-bottom: 1px solid var(--vien); }
+  .dd-gd > .dd-dong { grid-template-columns: 1fr 1fr 42px; } .dd-gd .dd-dong > :first-child { grid-column: 1 / 3; } .dd-gd .nut-icon { grid-area: 1 / 3; }
+  .dd-hm > .dd-dong { grid-template-columns: 1fr 1fr 42px; } .dd-hm .dd-dong > :first-child { grid-column: 1 / 3; } .dd-hm .nut-icon { grid-area: 1 / 3; } .dd-hm .kiem { justify-self: start; } .dd-hm .kiem span { display: inline; } .dd-ng > div { grid-template-columns: minmax(0, 1fr) 128px 42px; }
 }

@@ -77,7 +77,8 @@ def xem(x):
     ngay = gom._ngay(x.q.get('ngay'), hom_nay())
     x.q = {**x.q, 'tu': ngay, 'den': ngay}
     ids = {r[0]: r[1] for r in x.db.execute('SELECT ma,id FROM du_an')}
-    ds = [d | {'id': ids[d['ma']]} for d in gom.tong_quan(x)['ds']]
+    tq = gom.tong_quan(x)
+    ds = [d | {'id': ids[d['ma']], 'ky': d.get('ky', {})} for d in [*tq['ds'], *tq['dv']]]
     ma = [d['ma'] for d in ds]
     so_da, viec = toan_canh._hoi_het(ma, ngay, ngay), _viec_het(ma, ngay)
     ten = {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}

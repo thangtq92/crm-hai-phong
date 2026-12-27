@@ -28,7 +28,7 @@ def kem(ds, u):
             minh, l = r['ai'] == u['id'], lui.get(v['id']) if r['tt'] < giao_viec.DUYET else None
             lam = [k for k in v['lam'] if k not in ('sua', 'bo')]
             if minh and r['tt'] < giao_viec.DUYET and r['giao'] != u['id']:
-                lam += ['hoi'] + ([] if l else ['lui'])
+                lam += ['hoi'] + ([] if l or r['hm_id'] else ['lui'])
             if l and not minh and giao_viec._sua_duoc(u, r, cap):
                 lam += ['lui_duoc', 'lui_khong']
             viec[v['id']] = {k: v[k] for k in ('id', 'ten', 'tt', 'han', 'tre', 'duyet', 'xong_khi')} | {'lam': lam, 'lui': l}
@@ -100,6 +100,8 @@ def tra_loi(x):
 def xin_lui(x):
     """{viec, han, ly_do}: người làm xin lùi hạn. Xin lại thì thay lần trước."""
     u, v, ly_do, han = x.user, _viec_cua(x), chuoi(x.body.get('ly_do'), 300), N.ngay(x.body.get('han'), 'Hạn mới')
+    if v['hm_id']:
+        raise Loi('Hạn này theo kế hoạch của dự án. Hỏi lại người giao để họ đổi ở hạng mục', 409)
     if not max(v['han'], N.nay()) <= han <= nen.lui_ngay(-366, N.nay())[:10] or han == v['han']:
         raise Loi('Hạn mới phải sau hạn đang có')
     if len(ly_do) < 3:

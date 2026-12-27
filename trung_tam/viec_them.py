@@ -2,7 +2,7 @@
 Quyền giao và bốn bước vẫn ở giao_viec.py. Việc con chỉ một cấp. Việc con của chính người làm việc cha thì không phải duyệt riêng, vì việc cha đã được duyệt."""
 import json
 
-from . import muc_tieu, nen, thong_bao, viec_nguoi, viec_phan_hoi
+from . import muc_tieu, nen, thong_bao, viec_dv, viec_nguoi, viec_phan_hoi
 from . import ns_nen as N
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chen, chuoi, ghi, route, rows, so_nguyen
@@ -24,6 +24,7 @@ def khoi_tao():
         if cot not in co:
             d.execute(f'ALTER TABLE giao_viec ADD COLUMN {cot} {kieu}')
     d.executescript(SCHEMA)
+    viec_dv.khoi_tao()
     if 'ds' not in {r['name'] for r in d.execute('PRAGMA table_info(giao_viec_muc)')}:
         d.execute("ALTER TABLE giao_viec_muc ADD COLUMN ds TEXT NOT NULL DEFAULT ''")  # tên danh sách, trống là danh sách chung
     viec_nguoi.khoi_tao()

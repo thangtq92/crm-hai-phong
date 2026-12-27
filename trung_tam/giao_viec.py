@@ -2,7 +2,7 @@
 Quyền theo người quản lý trực tiếp trong hồ sơ nhân viên: quản lý giao cho người dưới quyền, Giám đốc và Chủ hệ thống giao cho mọi người, ai cũng đề xuất được việc cho chính mình. Việc nhắc khách hằng ngày vẫn ở màn Việc hôm nay của từng dự án, không trộn vào đây."""
 import datetime as dt
 
-from . import muc_tieu, nen, thong_bao, viec_chat, viec_nguoi, viec_phan_hoi, viec_them
+from . import muc_tieu, nen, thong_bao, viec_chat, viec_dv, viec_nguoi, viec_phan_hoi, viec_them
 from . import ns_nen as N
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
@@ -85,11 +85,13 @@ COT = 'SELECT v.*,k.ten kq_ten FROM giao_viec v LEFT JOIN ket_qua k ON k.id=v.kq
 def hien(ds, u):
     cap, nay, them = duoi(u), N.nay(), viec_them.kem(ds, u['id'])
     ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'], *them[v['id']]['phoi'])})
-    kq = []
+    kq, noi = [], viec_dv.noi(ds)
     for v in ds:
         minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap)
         lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap) else [])
-        kq.append({k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
+        if v['hm_id']:
+            lam = viec_dv.nut(u, v)
+        kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
     return kq
 
 
@@ -134,7 +136,7 @@ def cho_duyet(u):
     """Việc đang chờ chính người này duyệt. Giám đốc duyệt được mọi việc nhưng chỉ bày việc mình giao và việc tự đề xuất chưa có ai quản lý."""
     cap = () if het(u) else tuple(duoi(u))
     tu_giao = '1' if het(u) else f"v.ai IN({','.join('?' * len(cap))})"
-    ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? OR (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], *cap)))
+    ds = rows(nen.db().execute(f'{COT} WHERE v.bo=0 AND v.tt=2 AND v.ai<>? AND (v.giao=? OR v.hm_id IS NULL AND (v.giao=v.ai OR v.giao IN(SELECT id FROM tai_khoan WHERE hoat_dong=0)) AND {tu_giao}) ORDER BY v.han,v.id LIMIT 100', (u['id'], u['id'], *cap)))
     ai = {}  # mỗi cặp người làm, người giao chỉ tìm người duyệt một lần
     for v in ds:
         if (v['ai'], v['giao']) not in ai:
@@ -233,6 +235,8 @@ def luu(x):
     cu = _mot(x, b['id']) if b.get('id') else None
     if cu and not (cu['tt'] < DUYET and _sua_duoc(u, cu, duoi(u))):
         raise Loi('Chỉ người giao việc sửa được, và chỉ khi việc chưa gửi duyệt', 403)
+    if cu and cu['hm_id']:
+        raise Loi('Việc này thuộc kế hoạch của dự án. Mở hạng mục trong dự án để sửa', 409)
     o = _doc(b, cu)
     ai = cu['ai'] if cu else so_nguyen(b.get('ai'), 'Người làm')
     duoc, minh = set() if cu else {n['id'] for n in _giao_cho(u)}, ai == u['id']
@@ -307,6 +311,14 @@ def buoc(x):
     tep = viec_nguoi.doc_tep(b) if viec == 'xong' else []
     if viec == 'xong' and len(ly_do) < 2 and not tep:
         raise Loi('Ghi kết quả hoặc ghi chú, hoặc gửi ảnh, link kết quả')
+    if v['hm_id'] and viec != 'nhan':
+        if viec == 'bo':
+            raise Loi('Việc này thuộc kế hoạch của dự án. Mở hạng mục trong dự án để bỏ', 409)
+        if v['tt'] not in tu[viec]:
+            raise Loi('Việc này vừa đổi bước, tải lại để xem', 409)
+        if viec in ('xong', 'duyet'):
+            viec_them.truoc_xong(x.db, v)
+        return viec_dv.buoc(x, v, viec, ly_do, tep)
     with ghi() as d:
         v = _con(d, v['id'])
         if v['tt'] not in tu[viec]:

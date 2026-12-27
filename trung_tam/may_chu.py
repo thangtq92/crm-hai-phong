@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -386,6 +386,8 @@ class H(BaseHTTPRequestHandler):
             except (OSError, http.client.HTTPException):
                 return self.dang_tat(ma, la_trang, method == 'POST')
             self.tra_tiep(m, c, r)
+            if method == 'POST' and r.status == 200 and sau.startswith(('/api/dv/hm', '/api/nhan_vien')) and du_an.loai(ma) == 'dich_vu':
+                viec_dv.thu(ma, u['id'])  # hạng mục vừa đổi thì phiếu giao việc theo ngay, không đợi vòng nền
         finally:
             with m.dem:
                 m.dang -= 1
@@ -492,6 +494,7 @@ def main():
     su_dung.chay()  # trước ns_khong_dung: nơi đó đọc tệp thống kê này
     ns_khong_dung.chay()
     toan_canh.chay()
+    viec_dv.chay()
     api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():

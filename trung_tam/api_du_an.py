@@ -18,7 +18,7 @@ import threading
 import time
 import unicodedata
 
-from . import du_an, nen
+from . import du_an, du_an_dv, nen
 from .nen import Loi, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 KIEU = {'chu', 'dai', 'chon', 'nhieu', 'ngay', 'so', 'co'}
@@ -353,11 +353,11 @@ def ds(x):
             so[r['du_an_id']] = json.loads(r['nay'] or '{}').get('khach_tong')
         except ValueError:
             pass
-    kq = []
+    kq, tien = [], du_an_dv.so()
     for d in du_an.danh_sach():
-        if so.get(d['id']) is None:  # chưa gom số lần nào thì đếm thẳng, chỉ đọc
+        if d['loai'] != 'dich_vu' and so.get(d['id']) is None:  # chưa gom số lần nào thì đếm thẳng, chỉ đọc
             so[d['id']] = _dem_khach(d['ma'])
-        kq.append({**{k: d[k] for k in ('ma', 'ten', 'mo_ta', 'bat', 'trang_thai', 'loi')}, 'co_logo': bool(d['logo']), 'khach': so[d['id']]})
+        kq.append({**{k: d[k] for k in ('ma', 'ten', 'mo_ta', 'loai', 'bat', 'trang_thai', 'loi')}, 'co_logo': bool(d['logo']), 'khach': so.get(d['id']), 'dich_vu': tien.get(d['ma'])})
     cua_toi = {r['ma'] for r in x.db.execute('SELECT d.ma FROM thanh_vien t JOIN du_an d ON d.id=t.du_an_id WHERE t.tai_khoan_id=? AND t.mo=1 AND t.nguoi_id IS NOT NULL', (x.user['id'],))}
     return {'ds': [{**d, 'vao': d['ma'] in cua_toi} for d in kq]}
 
@@ -447,11 +447,16 @@ def _khung(ma):
     """(khai báo, thư mục) của khung chung (ma rỗng) hoặc của một dự án đang có."""
     if not ma:
         return _json(os.path.join(_mau(), 'du_an.json')), _mau()
-    return _doc_khai(ma), _thu_muc(ma)
+    khai = _doc_khai(ma)
+    if du_an_dv.la(khai):
+        raise Loi('Dự án này là loại Dịch vụ, không dùng làm khung bán lẻ được')
+    return khai, _thu_muc(ma)
 
 
 @route('GET', '/tt/api/du-an/khung', vai=('chu',))
 def khung(x):
+    if x.q.get('loai') == 'dich_vu':
+        return {'khung': du_an_dv.khung()}
     return {'khung': _cho_man(_khung(x.q.get('ma'))[0])}
 
 
@@ -465,7 +470,7 @@ def xem(x):
     ma = x.q.get('ma')
     khai = _doc_khai(ma)
     r = du_an.theo_ma(ma)
-    return {'ma': ma, 'phien': _phien(ma), 'co_logo': bool(khai.get('logo')), 'bat': r['bat'], **_cho_man(khai, _giu(ma, khai)[1])}
+    return {'ma': ma, 'phien': _phien(ma), 'co_logo': bool(khai.get('logo')), 'bat': r['bat'], **(du_an_dv.cho_man(khai) if du_an_dv.la(khai) else _cho_man(khai, _giu(ma, khai)[1]))}
 
 
 # ---------- Bật, tắt ----------
@@ -629,7 +634,11 @@ def tao(x):
         raise Loi('Chọn người quản lý đang hoạt động')
     _con_trong(ma)  # báo sớm; kiểm lại trong khóa trước khi ghi
     nguoi = [ql] if ql['id'] == x.user['id'] or b.get('kem_toi') is not True else [ql, x.user]
-    khai, kb = _dung_khai(b, ma)
+    dv = b.get('loai') == 'dich_vu'
+    if b.get('loai') not in (None, 'ban_le', 'dich_vu'):
+        raise Loi('Chọn loại dự án')
+    them = du_an_dv.nguoi(x.db, b, nguoi) if dv else []
+    khai, kb = (du_an_dv.khai_moi(b, ma), None) if dv else _dung_khai(b, ma)
     logo = _lay_logo(b['logo']) if b.get('logo') else None
     if logo:
         khai['logo'] = 'hinh/' + logo[0]
@@ -642,7 +651,8 @@ def tao(x):
         try:
             os.makedirs(os.path.join(tam, 'hinh'))
             _ghi_tep(os.path.join(tam, 'du_an.json'), _ra_json(khai))
-            _ghi_tep(os.path.join(tam, 'kich_ban.json'), _ra_json(kb))
+            if kb:
+                _ghi_tep(os.path.join(tam, 'kich_ban.json'), _ra_json(kb))
             if logo:
                 _ghi_tep(os.path.join(tam, 'hinh', logo[0]), logo[1])
             else:
@@ -661,7 +671,7 @@ def tao(x):
             loi = _cho_song(ma, CHO_MO)
             if loi:
                 raise Loi(loi, 502)
-            co = [(n['id'], so_nguyen(du_an.goi(ma, 'POST', '/noi-bo/nguoi', {'name': n['ten'], 'role': 'quanly', 'active': 1, 'anh': n['anh'], 'gioi': n['gioi']}).get('id'), 'Mã người')) for n in nguoi]
+            co = [(n['id'], so_nguyen(du_an.goi(ma, 'POST', '/noi-bo/nguoi', {'name': n['ten'], 'role': vai, 'active': 1, 'anh': n['anh'], 'gioi': n['gioi']}).get('id'), 'Mã người')) for n, vai in [*((n, 'quanly') for n in nguoi), *them]]
             with ghi() as d:
                 da = one(d.execute('SELECT id FROM du_an WHERE ma=?', (ma,)))['id']
                 d.executemany('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,?)', [(tk, da, ng) for tk, ng in co])
@@ -675,7 +685,7 @@ def tao(x):
                 raise Loi(f'Tạo chưa xong và còn sót thư mục "{ma}". Mở lại Trung tâm để dọn nốt', 500) from e
             raise Loi(f'Chưa tạo được dự án, chưa có gì được lưu. Lý do: {e.msg if isinstance(e, Loi) else "lỗi phần mềm, xem nhật ký"}', 502) from e
     _bo_logo_tam(b.get('logo'))
-    nhat_ky(x.user['id'], 'Tạo dự án', f'{khai["ten"]}, khung: {b.get("khung") or "chung"}, quản lý: {ql["ten"]}', ma=ma)
+    nhat_ky(x.user['id'], 'Tạo dự án', f'{khai["ten"]}, {"loại Dịch vụ" if dv else "khung: " + str(b.get("khung") or "chung")}, quản lý: {ql["ten"]}', ma=ma)
     return {'ma': ma, 'ten': khai['ten']}
 
 
@@ -688,10 +698,13 @@ def sua(x):
         r = du_an.theo_ma(ma)
         if b.get('phien') != _phien(ma):
             raise Loi('Thiết lập vừa được người khác sửa. Tải lại trang rồi sửa lại', 409)
-        cot, giu = _giu(ma, khai)
-        moi = {**khai, **_doc_chung(b)}
-        moi['truong'] = _doc_truong(b.get('truong'), {t['khoa']: t for t in khai.get('truong', [])}, giu, cot)
-        moi['bien_the'] = [k for k in ('mau_sac', 'size') if k in khai.get('bien_the', []) or k in _bien_the(b)]  # chỉ thêm, đơn cũ còn dùng
+        if du_an_dv.la(khai):
+            moi = du_an_dv.khai_sua(khai, b)
+        else:
+            cot, giu = _giu(ma, khai)
+            moi = {**khai, **_doc_chung(b)}
+            moi['truong'] = _doc_truong(b.get('truong'), {t['khoa']: t for t in khai.get('truong', [])}, giu, cot)
+            moi['bien_the'] = [k for k in ('mau_sac', 'size') if k in khai.get('bien_the', []) or k in _bien_the(b)]  # chỉ thêm, đơn cũ còn dùng
         logo = _lay_logo(b['logo']) if b.get('logo') else None
         if logo:
             moi['logo'] = 'hinh/' + logo[0]

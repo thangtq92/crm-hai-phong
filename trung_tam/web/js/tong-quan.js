@@ -69,7 +69,7 @@
       const veNguoi = () => {
         const dem = {}, max = Math.max(1, ...T.nguoi.map(n => n.tien || 0)), maxV = Math.max(1, ...T.nguoi.map(n => (n.qua_han || 0) + (n.viec_nay || 0) + (n.sap || 0)));
         T.nguoi.forEach(n => { const t = tinhTrang(n); dem[t] = (dem[t] || 0) + 1; });
-        const ds = T.nguoi.filter(n => !locN || tinhTrang(n) === locN), cg = T.chua_gan.filter(x => x.don || x.viec), P = ma => cua(ma)?.ten || ma;
+        const ds = T.nguoi.filter(n => !locN || tinhTrang(n) === locN), cg = T.chua_gan.filter(x => x.don || x.viec), P = ma => cua(ma)?.ten || d.dv?.find(x => x.ma === ma)?.ten || ma;
         const o = $('[data-nguoi]', el);
         ve(o, html`<div class="khoi-dau"><h2>Từng người</h2></div><div class="tq-loc">${Tam.nhom({ thuoc: 'data-loc-n', dang: locN, nhan: 'Tình trạng', ds: [{ khoa: '', ten: 'Tất cả', so: T.nguoi.length, icon: 'khach', mau: 'tim' }, ...Object.entries(TT).filter(([t]) => dem[t]).map(([t, v]) => ({ khoa: t, ten: v[0], so: dem[t], icon: TT_HINH[t][0], mau: TT_HINH[t][1] }))] })}</div>
           ${cg.length ? html`<p class="nhac vang tq-cg">${icon('canh')}<span>${[cg.some(x => x.don) && `Đơn chưa rõ người bán, chưa tính vào bảng dưới: ${cg.filter(x => x.don).map(x => `${P(x.ma)} ${fmt.so(x.don)} đơn, ${BD.tienGon(x.tien)}`).join('; ')}`, cg.some(x => x.viec) && `Việc chưa giao cho ai: ${cg.filter(x => x.viec).map(x => `${P(x.ma)} ${fmt.so(x.viec)}`).join(', ')}`].filter(Boolean).join('. ')}.</span></p>` : ''}<div class="bang the" data-bn></div>`);
@@ -98,6 +98,13 @@
             ${ds.length > 1 ? html`<tr class="tq-tong"><td class="dau-the"><b>Tổng</b></td>${cot.map(c => { const v = cong(c); return html`<td class="phai-chu so" data-nhan="${c[0]}">${v === undefined ? '' : viet(v, c[2])}</td>`; })}<td></td></tr>` : ''}</tbody></table></div>`);
       };
 
+      /* Dự án Dịch vụ không có doanh số nên không nằm trong các số ở trên: xem tiến độ và chỗ đang chờ */
+      const veDv = dv => html`<section class="khoi"><div class="khoi-dau"><h2>Dự án dịch vụ</h2><small class="mo">Tính tới lúc này, không theo kỳ đang chọn</small></div><div class="bang the"><table><thead><tr><th>Dự án</th><th>Tiến độ</th><th class="phai-chu">Chờ Hải Phong duyệt</th><th class="phai-chu">Chờ khách duyệt</th><th class="phai-chu">Trễ hạn</th><th class="phai-chu">Chưa giao</th><th></th></tr></thead><tbody>${dv.map(x => { const s = x.so, o = (k, ten, xau) => html`<td class="phai-chu so ${xau && s?.[k] ? 'qua-han' : ''}" data-nhan="${ten}">${s ? fmt.so(s[k]) : CHUA}</td>`; return html`<tr>
+          <td class="dau-the"><div class="co-dd">${ttLogo(x)}<div><b>${x.ten}</b>${x.trang_thai !== 'chay' ? html`<small class="qua-han">${x.trang_thai === 'tat' ? 'Đang tắt' : 'Đang mở lại'}</small>` : html`<small>${s?.khach ? 'Làm cho ' + s.khach : x.mo_ta}</small>`}</div></div></td>
+          <td class="tq-dv" data-nhan="Tiến độ">${!s ? CHUA : s.tong ? html`<div><b class="so">${s.xong}/${s.tong}</b> hạng mục</div>${BD.vach(s.xong, s.tong)}` : html`<span class="mo">Chưa có hạng mục</span>`}</td>
+          ${o('cho_hp', 'Chờ Hải Phong duyệt')}${o('cho_khach', 'Chờ khách duyệt')}${o('tre', 'Trễ hạn', true)}${o('chua_giao', 'Chưa giao')}
+          <td class="goc-the">${x.vao ? html`<a class="nut be" href="/${x.ma}/">Vào</a>` : App.la('chu') ? html`<a class="nut be phu" href="#nhan-su?id=${App.me.id}" title="Bạn chưa có hồ sơ trong dự án này">Thêm tôi</a>` : ''}</td></tr>`; })}</tbody></table></div></section>`;
+
       const veNgay = ds => {
         /* Màu đi theo dự án (thứ tự cố định), không theo hạng */
         const co = ds.map((x, i) => ({ x, mau: BD.MAU[i] || BD.XAM })).filter(({ x }) => x.ngay[so[0]]), nhan = d.ngay.map(fmt.ngayNgan);
@@ -111,16 +118,17 @@
       };
 
       const ve_ = () => {
-        const ds = d.ds, luc = ds.map(x => x.luc).filter(Boolean).sort()[0], tat = ds.filter(x => x.trang_thai !== 'chay'), P = T?.luong;
+        const ds = d.ds, dv = d.dv || [], luc = [...ds, ...dv].map(x => x.luc).filter(Boolean).sort()[0], tat = ds.filter(x => x.trang_thai !== 'chay'), P = T?.luong;
+        if (!ds.length && dv.length) return ve(el, html`<div class="dau"><div><h1>Tổng quan</h1><p class="mo tq-luc"><i class="tq-cham"></i>${luc ? 'Số lúc ' + gio(luc) : ''}, ${dv.length} dự án</p></div></div>${veDv(dv)}${T ? html`<div class="tq-hai">${veCanh()}${veNay()}</div>` : ''}`);
         if (!ds.length) return ve(el, html`<div class="dau"><h1>Tổng quan</h1></div><div class="khoi">${trong('Chưa có dự án nào để xem', App.la('chu') ? 'Mở mục Dự án để thêm dự án đầu tiên.' : 'Nhờ Chủ hệ thống cho bạn xem tổng quan của dự án.')}</div>`);
-        ve(el, html`<div class="dau"><div><h1>Tổng quan</h1><p class="mo tq-luc"><i class="tq-cham"></i>${ds.some(x => x.dang_lay) ? 'Đang lấy số mới' : luc ? 'Số lúc ' + gio(luc) : ''}, ${ds.length} dự án</p></div>${App.la('chu') ? html`<button type="button" class="nut" data-dat>${icon('diem')}Mục tiêu, hoa hồng</button>` : ''}</div>
+        ve(el, html`<div class="dau"><div><h1>Tổng quan</h1><p class="mo tq-luc"><i class="tq-cham"></i>${ds.some(x => x.dang_lay) ? 'Đang lấy số mới' : luc ? 'Số lúc ' + gio(luc) : ''}, ${ds.length + dv.length} dự án</p></div>${App.la('chu') ? html`<button type="button" class="nut" data-dat>${icon('diem')}Mục tiêu, hoa hồng</button>` : ''}</div>
           ${thanhKy(k, tu, den)}
           ${tat.length ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${tat.map(x => `${x.ten} ${x.trang_thai === 'tat' ? 'đang tắt' : 'đang mở lại'}, ${x.luc ? 'số dưới đây lấy lúc ' + gio(x.luc) : 'chưa lấy được số'}`).join('. ')}.</span></p>` : ''}
           ${T?.du_an.some(x => x.mau) ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>${T.du_an.filter(x => x.mau).map(x => x.ten).join(', ')} đang có dữ liệu mẫu, các số tổng dưới đây gồm cả phần mẫu.</span></p>` : ''}
           ${hongT ? html`<p class="nhac do tt-duoi">${icon('canh')}<span>Chưa lấy được phần chi tiết: ${hongT}</span></p>` : ''}
           ${veTren(ds)}
           ${T ? html`<div class="tq-hai">${veCanh()}${veNay()}</div>` : hongT ? '' : html`<div class="tq-hai"><section class="khoi tq-cho"></section><section class="khoi tq-cho"></section></div>`}
-          ${T ? html`<section class="khoi" data-nguoi></section>` : ''}<section class="khoi" data-da></section>
+          ${T ? html`<section class="khoi" data-nguoi></section>` : ''}<section class="khoi" data-da></section>${dv.length ? veDv(dv) : ''}
           ${d.ngay.length < 2 ? '' : html`<section class="khoi tq-ngay"><div class="khoi-dau"><h2>Từng ngày</h2><div class="tab" role="group" aria-label="Chỉ số">${SO.map(([v, t]) => html`<button type="button" data-so="${v}" aria-pressed="${String(v === so[0])}">${t}</button>`)}</div></div><div data-hinh></div></section>`}
           ${P ? html`<p class="mo nho-chu tt-tren">Chi phí lương tháng ${+P.thang.slice(5)}${P.chot ? '' : ', tạm tính tới hôm nay'}: <b class="so">${fmt.tien(P.tong)}</b>. <a href="#bang-luong">Mở bảng lương</a></p>` : ''}`);
         const ngay = d.ngay.map((_, i) => ds.reduce((a, x) => a + (x.ngay.doanh_so?.[i] || 0), 0));
@@ -159,7 +167,7 @@
       const theo = lan => setTimeout(async () => {
         if (!el.isConnected) return;
         if (!document.hidden && !$('dialog[open]')) {
-          const moi = await lay().catch(() => null), dau = x => JSON.stringify(x.ds.map(y => [y.luc, y.trang_thai, y.dang_lay]));
+          const moi = await lay().catch(() => null), dau = x => JSON.stringify([...x.ds, ...x.dv].map(y => [y.luc, y.trang_thai, y.dang_lay, y.so]));
           if (moi && el.isConnected && dau(moi) !== dau(d)) { d = moi; await lamT(); }
         }
         theo(lan + 1);

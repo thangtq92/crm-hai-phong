@@ -148,6 +148,18 @@ def _so(tu, den):
     return kq
 
 
+def _tom_dv(r, sep, nay):
+    """Tóm tắt sáng của dự án Dịch vụ: tiến độ và việc đang chờ, không có tiền. Trả một câu để gộp vào tin của Ban lãnh đạo."""
+    n = json.loads(r['nay'] or '{}').get('dich_vu') or {}
+    if not n.get('tong'):
+        return ''
+    cho = [f'{n[k]} {t}' for k, t in (('cho_hp', 'chờ Hải Phong duyệt'), ('cho_khach', 'chờ khách duyệt'), ('tre', 'trễ hạn'), ('chua_giao', 'chưa giao ai')) if n.get(k)]
+    cau = f"Xong {n['xong']} trên {n['tong']} hạng mục" + (f", {', '.join(cho)}" if cho else '') + '.'
+    ai = {t for i, t in _nguoi(r['ma']).items() if i in json.loads(r['nhan'] or '{}').get('tom_tat', [])} - sep
+    thong_bao.bao('tom_tat', ai, f"Tiến độ {r['ten']}", cau, f"/{r['ma']}/#dashboard", 'Xem tiến độ', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")
+    return f"{r['ten']}: {cau[0].lower()}{cau[1:]}"
+
+
 def tom_tat(nay=None):
     """Quản lý nhận số của từng dự án mình phụ trách, Chủ hệ thống và Ban lãnh đạo nhận một tin gộp mọi dự án. Sau ngày nghỉ thì tính từ ngày làm gần nhất."""
     nay = nay or hom_nay()
@@ -158,6 +170,9 @@ def tom_tat(nay=None):
     s, truoc = _so(tu, den), _so(_ngay(tu, -7), _ngay(den, -7))
     da = rows(nen.db().execute('SELECT d.ma,d.ten,b.nhan,y.nay FROM du_an d LEFT JOIN tb_du_an b ON b.ma=d.ma LEFT JOIN so_nay y ON y.du_an_id=d.id WHERE d.bat=1 ORDER BY d.thu_tu,d.id'))
     sep, dong, tong, tong_cu = set(thong_bao.vai('chu', 'lanh_dao')), [], 0, 0
+    dv = [r for r in da if du_an.loai(r['ma']) == 'dich_vu']
+    da = [r for r in da if r not in dv]
+    dong_dv = [c for c in (_tom_dv(r, sep, nay) for r in dv) if c]
     for r in da:
         o, cu = s.get(r['ma'], {}), truoc.get(r['ma'], {})
         ds, don, moi, hong = (int(o.get(k) or 0) for k in ('doanh_so', 'don_moi', 'khach_moi', 'don_hoan'))
@@ -172,7 +187,7 @@ def tom_tat(nay=None):
         trao_doi_ht.tom_tat(r['ma'], r['ten'], *tin)
         thong_bao.bao('tom_tat', ai, *tin, 'Xem số', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")
     if da:
-        thong_bao.bao('tom_tat', sep, f'{dau}: {_tien(tong)}', f"{len(da)} dự án{_so_sanh(tong, tong_cu)}. " + ' '.join(dong), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án', khoa=f'tom-tat:tat-ca:{nay}')
+        thong_bao.bao('tom_tat', sep, f'{dau}: {_tien(tong)}', f"{len(da)} dự án{_so_sanh(tong, tong_cu)}. " + ' '.join(dong + dong_dv), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án', khoa=f'tom-tat:tat-ca:{nay}')
 
 
 def sang():

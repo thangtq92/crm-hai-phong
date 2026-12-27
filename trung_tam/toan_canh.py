@@ -435,7 +435,8 @@ def xem(x):
     tu, den, ids = tq['tu'], tq['den'], {r[0]: r[1] for r in x.db.execute('SELECT ma,id FROM du_an')}
     ds = [d | {'id': ids[d['ma']]} for d in tq['ds']]
     dang = []
-    so, dat = _hoi_het([d['ma'] for d in ds], tu, den, dang), _dat()
+    dv = [d | {'id': ids[d['ma']], 'ky': {}} for d in tq['dv']]  # dự án Dịch vụ: chỉ góp người và việc, không góp tiền
+    so, dat = _hoi_het([d['ma'] for d in [*ds, *dv]], tu, den, dang), _dat()
 
     def cua(ma):
         return DAT0 | dat.get(ma, {})
@@ -447,7 +448,7 @@ def xem(x):
         o['hoa_hong'], o['hoa_hong_cach'] = hoa_hong(o['nay'], o['dat'])
         o['hoa_hong_truoc'] = hoa_hong(o['truoc'], o['dat'])[0]
         ra.append(o)
-    nguoi, quan_so = _nguoi(x, ds, so, {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}})
+    nguoi, quan_so = _nguoi(x, [*ds, *dv], so, {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in [*ds, *dv]}})
     thieu = {d['ma'] for d in ra if d['truoc_thieu']}
     for n in nguoi:
         if any(c['ma'] in thieu for c in n['cua']):

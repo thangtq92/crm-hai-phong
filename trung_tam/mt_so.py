@@ -6,7 +6,7 @@ import logging
 import re
 import threading
 
-from . import nen, toan_canh
+from . import du_an, nen, toan_canh
 from . import ns_nen as N
 from .nen import Loi, bay_gio, ghi, rows
 
@@ -59,7 +59,7 @@ def nhip(q):
 # ---------- Tính một chỉ số ----------
 def cac_du_an(ma):
     """Các dự án của một kết quả: một mã, hoặc '' = mọi dự án đang bật."""
-    return [r[0] for r in nen.db().execute("SELECT ma FROM du_an WHERE bat=1 AND (?='' OR ma=?) ORDER BY thu_tu,id", (ma, ma))]
+    return [r[0] for r in nen.db().execute("SELECT ma FROM du_an WHERE bat=1 AND (?='' OR ma=?) ORDER BY thu_tu,id", (ma, ma)) if du_an.loai(r[0]) != 'dich_vu']  # dự án Dịch vụ không có số bán hàng
 
 
 def _phan(nguon, k):

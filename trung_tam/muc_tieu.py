@@ -108,7 +108,7 @@ def xem(x):
 
 def _du_an_dat(x):
     """Các dự án người này được lấy số; thêm 'mọi dự án' nếu thuộc hết."""
-    ds = [d for d in du_an.danh_sach() if d['bat'] and (x.la('chu') or tai_khoan.la_thanh_vien(x.user['id'], d['ma']))]
+    ds = [d for d in du_an.danh_sach() if d['bat'] and d['loai'] != 'dich_vu' and (x.la('chu') or tai_khoan.la_thanh_vien(x.user['id'], d['ma']))]
     return [{'ma': d['ma'], 'ten': d['ten']} for d in ds], len(ds) == len(mt_so.cac_du_an('')) and bool(ds)
 
 

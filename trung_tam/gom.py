@@ -40,7 +40,7 @@ def _lay(ma, tu):
         d.executemany('INSERT INTO so_ngay VALUES(?,?,?,?,?)', ds)
         d.execute("""INSERT INTO so_nay(du_an_id,nay,ghi_chu,khoa,tu_nguon,luc,toan_bo) VALUES(?,?,?,?,?,?,?) ON CONFLICT(du_an_id) DO UPDATE SET
             nay=excluded.nay, ghi_chu=excluded.ghi_chu, khoa=excluded.khoa, tu_nguon=excluded.tu_nguon, luc=excluded.luc, toan_bo=COALESCE(excluded.toan_bo,toan_bo)""",
-                  (da['id'], json.dumps(kq.get('nay') or {}), json.dumps(kq.get('ghi_chu') or {}, ensure_ascii=False), json.dumps(khoa),
+                  (da['id'], json.dumps((kq.get('nay') or {}) | ({'dich_vu': kq['dich_vu']} if kq.get('dich_vu') else {}), ensure_ascii=False), json.dumps(kq.get('ghi_chu') or {}, ensure_ascii=False), json.dumps(khoa),
                    str(kq.get('tu_nguon') or '')[:100], luc, luc if tu == TU_DAU else None))
 
 
@@ -171,9 +171,13 @@ def tong_quan(x, cho=.8):
 
     def tong(did, a, b):
         return {r[0]: r[1] for r in x.db.execute('SELECT khoa,SUM(gia_tri) FROM so_ngay WHERE du_an_id=? AND ngay BETWEEN ? AND ? GROUP BY khoa', (did, a, b))}
-    kq = []
+    kq, dv = [], []
     for d in ds:
         s = so.get(d['id'])
+        if d['loai'] == 'dich_vu':  # để riêng: các màn cộng doanh số, đơn, khách không bao giờ lẫn dự án không bán hàng
+            dv.append({k: d[k] for k in ('ma', 'ten', 'mo_ta', 'trang_thai')} | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'vao': d['ma'] in vao, 'luc': s['luc'] if s else '',
+                      'so': json.loads(s['nay']).get('dich_vu') if s else None})
+            continue
         khoa = json.loads(s['khoa']) if s else []
         ky, truoc, h = (({k: t.get(k, 0) for k in khoa}) for t in (tong(d['id'], tu, den), tong(d['id'], ttu, tden), tong(d['id'], nay, nay)))
         ban = [x.db.execute("SELECT COUNT(*) FROM so_ngay WHERE du_an_id=? AND khoa='doanh_so' AND gia_tri>0 AND ngay BETWEEN ? AND ?", (d['id'], *k)).fetchone()[0] for k in ((tu, den), (ttu, tden))]
@@ -185,4 +189,4 @@ def tong_quan(x, cho=.8):
                    'vao': d['ma'] in vao, 'luc': s['luc'] if s else '', 'dang_lay': d['ma'] in _dang, 'nay': json.loads(s['nay']) if s else {}, 'hom_nay': h, 'ky': ky,
                    'truoc': truoc, 'truoc_thieu': ban[1] < ban[0] * .7, 'ngay': o,  # kỳ trước có bán quá ít ngày (dự án mới, dữ liệu chưa đủ) thì đem so sẽ ra mức tăng ảo
                    'ghi_chu': json.loads(s['ghi_chu']) if s else {}, 'tu_nguon': s['tu_nguon'] if s else ''})
-    return {'tu': tu, 'den': den, 'truoc': [ttu, tden], 'ngay': ngay, 'ds': kq}
+    return {'tu': tu, 'den': den, 'truoc': [ttu, tden], 'ngay': ngay, 'ds': kq, 'dv': dv}

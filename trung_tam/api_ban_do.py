@@ -28,7 +28,7 @@ def ban_do(x):
     tu = _ngay(x.q.get('tu'), _cong(den, -89))
     if tu > den or (dt.date.fromisoformat(den) - dt.date.fromisoformat(tu)).days > 366:
         raise Loi('Chọn khoảng ngày trong vòng một năm')
-    ds = [d for d in du_an.danh_sach() if d['trang_thai'] != 'thieu' and (x.la('chu') or tai_khoan.la_thanh_vien(x.user['id'], d['ma']))]
+    ds = [d for d in du_an.danh_sach() if d['trang_thai'] != 'thieu' and d['loai'] != 'dich_vu' and (x.la('chu') or tai_khoan.la_thanh_vien(x.user['id'], d['ma']))]
     kq = [None] * len(ds)
     luong = [threading.Thread(target=_lay, args=(d, tu, den, x.la('chu'), kq, i), daemon=True) for i, d in enumerate(ds)]
     for t in luong:
