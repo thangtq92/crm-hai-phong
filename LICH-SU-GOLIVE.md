@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.46 (đang chạy)** | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
+| **3.47 (đang chạy)** | 27/12/2026 07:04 | Giảm RAM mỗi dự án, khối Chất lượng mã trong Sức khỏe hệ thống | g332f1364 |
+| 3.46 | 27/12/2026 06:43 | Sức khỏe hệ thống: cảnh báo tự mở, tự đóng, nhận xử lý; thời gian web chạy, dung lượng, mã bị sửa, xuất báo cáo | g42e0f374 |
 | 3.45 | 27/12/2026 06:27 | Tổng quan 360 độ, Bảng công mới, lọc khách rủi ro, giao diện Chăm khách và Báo cáo | g235eed55 |
 | 3.44 | 27/12/2026 06:18 | Đơn hàng đủ chín mục trạng thái, nút Tự sửa lỗi ở Sổ lỗi, Lịch sử Golive trong Sức khỏe hệ thống, mở báo cáo nhanh hơn | gd69d68b5 |
 | 3.43 | 27/12/2026 02:05 | Tin nhắn khách: câu trả lời nhanh kèm ảnh, khay ảnh chờ gửi, tự điền tên khách | g5ad1fa28 |
@@ -74,6 +75,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.47, 27/12/2026 07:04
+
+**Cập nhật**
+- Sức khỏe hệ thống có khối Chất lượng mã, chỉ Chủ hệ thống thấy. Máy tự đọc mã và soi sáu điều: dữ liệu người dùng ghép vào câu lệnh, khóa nằm trong mã, chức năng chưa kiểm quyền, cột thiếu chỉ mục, hỏi dữ liệu lặp từng dòng, tệp quá dài. Bấm từng dòng để xem ở tệp nào.
+- Kho mã có bộ quy tắc phát triển, bảo mật (CLAUDE.md) và lệnh rà soát /audit-fix.
+- Trang hướng dẫn (chưa công khai): mục lục dạng cây có đánh số, soát 12 bài theo bản 3.45, thêm bài xem số cả công ty.
+
+**Đã sửa lỗi**
+- Mỗi dự án giữ RAM nhiều hơn cần thiết: bộ đệm của kết nối đọc nay nhỏ lại, kết nối ghi trả bộ đệm sau khi dùng.
+- Bước đưa bản mới lên trước đây in cả lỗi cũ trong nhật ký và chưa đếm số liệu Thezela. Nay chỉ in lỗi mới và đếm mọi dự án.
+
+**Lỗi phát hiện, chưa sửa**
+- Ba cột ở bảng lớn chưa có chỉ mục, 45 chỗ hỏi dữ liệu lặp từng dòng. Hiện chưa làm màn nào chậm.
+- Năm điểm nên siết từ lần rà soát trước đang chờ chủ dự án đồng ý mới sửa.
+
+**Nguy cơ còn lại**
+- Phép soi mã chỉ bắt được các dạng lỗi đã khai, không thay cho thử tấn công trước mỗi lần đưa lên.
+- Chưa có bản sao lưu nằm ngoài máy chủ.
+- Bản quay lại: `/root/truoc-g332f1364.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.46, 27/12/2026 06:43
 
