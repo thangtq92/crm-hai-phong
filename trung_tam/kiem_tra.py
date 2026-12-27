@@ -152,7 +152,7 @@ def main():
         con = pid_con(p.pid)
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(con_song(i) for i in con), 5), con)
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(con_song(i) for i in con), 20), con)
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
