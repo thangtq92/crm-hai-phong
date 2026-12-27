@@ -54,6 +54,7 @@ bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) fo
 bo_kiem.append(('Gửi tin, giao việc, theo dõi', B, r'trung_tam\kiem\gui_giao_kiem.py', [], 0))
 bo_kiem.append(('Mục tiêu, giao việc', B, r'trung_tam\kiem\muc_tieu_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ', B, r'trung_tam\kiem\trao_doi_kiem.py', [], 0))
+bo_kiem.append(('Chat nội bộ: ghim, xóa, thu hồi', B, r'trung_tam\kiem\trao_doi_ghim_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: điểm danh', B, r'trung_tam\kiem\ns_diem_danh_kiem.py', [], 0))
 bo_kiem.append(('Văn phòng theo phòng', B, r'trung_tam\kiem\vp_phong_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: nhắc khi lâu không thao tác', B, r'trung_tam\kiem\ns_khong_dung_kiem.py', [], 0))

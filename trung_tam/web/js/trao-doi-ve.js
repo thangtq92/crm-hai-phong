@@ -28,7 +28,7 @@
     }
     if (i < nd.length) kq.push(nd.slice(i)); return kq;
   };
-  const gon = t => t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : ''));
+  const gon = t => t.an ? 'Bạn đã xóa tin này ở phía mình' : t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : '')) || 'Tin nhắn';
   const url = (ma, nho) => `/tt/api/tc/anh?ma=${ma}${nho ? '&nho=1' : ''}`;
   const anhTin = t => html`<div class="cnb-anh ${t.anh.length > 1 ? 'nhieu' : ''}">${t.anh.map(([ma, r, c], i) => { const w = Math.min(340, r, Math.round(260 * r / c)); return html`<button type="button" data-anh="${i}" aria-label="Xem ảnh ${i + 1}"><img src="${ma.startsWith('blob:') ? ma : url(ma, true)}" width="${w}" height="${Math.max(1, Math.round(w * c / r))}" alt="" loading="lazy"></button>`; })}</div>`;
 
@@ -44,14 +44,15 @@
   const tin = (t, o = {}) => {
     if (t.kieu === 'dong') return html`<div class="cnb-dong" data-tin="${t.id}"><span><b>${t.tk_id === S.toi ? 'Bạn' : ten(t.tk_id)}</b> ${t.nd} · ${gio(t.luc)}</span></div>`;
     const nut = t.kieu === 'ht' && t.chuyen ? JSON.parse(t.chuyen) : null, ch = t.kieu !== 'ht' && t.chuyen ? JSON.parse(t.chuyen) : null, cho = t.cho;
-    const than = t.xoa ? html`<p class="cnb-xoa">Tin đã thu hồi</p>` : html`${ch ? html`<small class="cnb-chuyen">${icon('nb_chuyen')}Chuyển tiếp từ ${ch.ten}${ch.noi ? ` · ${ch.noi}` : ''} · ${luc(ch.luc)}</small>` : ''}${t.goc_id && o.noi !== 'cd' ? html`<button type="button" class="cnb-tu-cd" data-lam="tl">${icon('nb_chu_de')}Trả lời trong một chủ đề</button>` : ''}
+    const chon = S.chon?.noi === (o.noi || 'phong') && !cho && !t.an, da = chon && S.chon.ids.has(t.id);
+    const than = t.xoa || t.an ? html`<p class="cnb-xoa">${gon(t)}</p>` : html`${ch ? html`<small class="cnb-chuyen">${icon('nb_chuyen')}Chuyển tiếp từ ${ch.ten}${ch.noi ? ` · ${ch.noi}` : ''} · ${luc(ch.luc)}</small>` : ''}${t.goc_id && o.noi !== 'cd' ? html`<button type="button" class="cnb-tu-cd" data-lam="tl">${icon('nb_chu_de')}Trả lời trong một chủ đề</button>` : ''}
       ${t.viec ? theViec(t) : t.nd ? html`<p class="cnb-nd ${/^(\p{Extended_Pictographic}|\uFE0F|\u200D|\s){1,12}$/u.test(t.nd) ? 'to' : ''}">${chu(t.nd)}${t.sua ? html` <small class="cnb-sua">(đã sửa)</small>` : ''}</p>` : ''}${t.anh ? anhTin(t) : ''}
       ${nut?.duong || nut?.viec ? html`<button type="button" class="nut be" data-lam="mo-ht">${nut.viec ? 'Xem việc' : nut.nut || 'Mở'}</button>` : ''}${icons(t)}`;
-    return html`<div class="cnb-tin ${o.lien ? 'lien' : ''} ${t.kieu === 'ht' ? 'ht' : ''} ${cho || ''} ${t.nd?.includes(`<@${S.toi}>`) || t.nd?.includes('<@all>') && t.tk_id !== S.toi ? 'nhac-toi' : ''}" data-tin="${t.id}" ${cho ? '' : 'tabindex="-1"'}>
+    return html`<div class="cnb-tin ${o.lien ? 'lien' : ''} ${t.kieu === 'ht' ? 'ht' : ''} ${cho || ''} ${t.nd?.includes(`<@${S.toi}>`) || t.nd?.includes('<@all>') && t.tk_id !== S.toi ? 'nhac-toi' : ''} ${chon ? 'chon' : ''} ${da ? 'da-chon' : ''}" data-tin="${t.id}" ${cho ? '' : 'tabindex="-1"'}>${chon ? html`<input type="checkbox" class="cnb-o-chon" ${da ? 'checked' : ''} aria-label="Chọn tin này">` : ''}
       <div class="cnb-trai">${o.lien ? html`<time>${gio(t.luc)}</time>` : dd(t.tk_id)}</div><div class="cnb-than">${o.lien ? '' : html`<div class="cnb-ai"><b>${t.tk_id ? ten(t.tk_id) : 'CRM'}</b>${nut?.noi ? html`<span class="cnb-nguon">${nut.noi}</span>` : ''}<time title="${ngay(t.luc)}">${gio(t.luc)}</time></div>`}
       ${than}${o.noi === 'cd' ? '' : chuDe(t)}${cho === 'loi' ? html`<div class="cnb-hong">${icon('canh')}${t.vi || 'Chưa gửi được'}<button type="button" data-lam="gui-lai">Gửi lại</button><button type="button" data-lam="bo">Bỏ</button></div>` : ''}
       ${o.xem?.length ? html`<button type="button" class="cnb-da-xem" data-lam="ai-xem" title="${'Đã xem: ' + o.xem.map(ten).join(', ')}"><small>Đã xem</small>${o.xem.slice(0, 6).map(i => dd(i, 'be'))}${o.xem.length > 6 ? html`<small>+${o.xem.length - 6}</small>` : ''}</button>` : o.tt ? html`<button type="button" class="cnb-da-xem" data-lam="ai-xem"><small>${o.tt}</small></button>` : ''}</div>
-      ${t.xoa || cho || camUng() ? '' : nutTin(t, o.noi)}</div>`;
+      ${t.xoa || t.an || cho || S.chon || camUng() ? '' : nutTin(t, o.noi)}</div>`;
   };
 
   /* Cả dòng tin thành [khóa, html]: vạch ngày, vạch tin mới, gom tin liền nhau của cùng người, ai đã xem tới đâu */

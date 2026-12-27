@@ -47,5 +47,36 @@
    "soan": ".cnb-giua .cnb-soan textarea",
    "xem": ".cnb-giua .cnb-da-xem"
   }
+ },
+ {
+  "ten": "nb-lenh",
+  "vai": "mau-tn",
+  "trang": "/an-cung/#chat-nb",
+  "cho": 4000,
+  "buoc": [
+   "const api=(d,b)=>fetch('/tt/api/tc/'+d,b?{method:'POST',headers:{'X-CRM':'1','Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const x=await r.json();if(!r.ok)throw Error(d+' '+x.loi);return x});const kh=()=>'k'+Date.now()+Math.random().toString(36).slice(2,12);const d0=await api('phong');const p=d0.phong.find(x=>x.ten==='Sale ca chiều').id;const x=await api('tin?p='+p);const m=x.ds.find(t=>/12 khách/.test(t.nd));App.NB.den({p});await cho(1500);await fetch('/tt/api/tc/ghim',{method:'POST',headers:{'X-CRM':'1','Content-Type':'application/json'},body:JSON.stringify({id:x.ds.find(t=>/phí giao/.test(t.nd)).id,co:true})});await cho(1200);document.querySelector('#toast').replaceChildren();const e=document.querySelector('[data-tins] [data-tin=\"'+m.id+'\"] .cnb-nd'),r=e.getBoundingClientRect();e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+200,clientY:r.top+6}));await cho(500);const D=(s,t)=>{const b=[...document.querySelectorAll('.cnb-lenh button')].find(b=>b.innerText.trim().startsWith(t));b.classList.add('hd-'+s)};D('ghim','Ghim');D('chon','Chọn');D('thu','Thu');D('xoa','Xóa')"
+  ],
+  "diem": {
+   "dau": ".cnb-ghim",
+   "ghim": ".hd-ghim",
+   "chon": ".hd-chon",
+   "thu": ".hd-thu",
+   "xoa": ".hd-xoa"
+  }
+ },
+ {
+  "ten": "nb-chon",
+  "vai": "mau-tn",
+  "trang": "/an-cung/#chat-nb",
+  "may": "dt",
+  "cho": 4000,
+  "buoc": [
+   "const api=(d,b)=>fetch('/tt/api/tc/'+d,b?{method:'POST',headers:{'X-CRM':'1','Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(async r=>{const x=await r.json();if(!r.ok)throw Error(d+' '+x.loi);return x});const kh=()=>'k'+Date.now()+Math.random().toString(36).slice(2,12);const d0=await api('phong');const p=d0.phong.find(x=>x.ten==='Sale ca chiều').id;const x=await api('tin?p='+p);const m=x.ds.find(t=>/12 khách/.test(t.nd));App.NB.den({p});await cho(1500);document.querySelector('#toast').replaceChildren();App.NB.chonNhieu('phong',m.id);await cho(200);document.querySelector('[data-tins] [data-tin=\"'+x.ds.find(t=>/phí giao/.test(t.nd)).id+'\"]').click();await cho(400)"
+  ],
+  "diem": {
+   "tin": ".da-chon .cnb-o-chon",
+   "nut": ".cnb-thanh-nut",
+   "huy": "[data-ch=thoi]"
+  }
  }
 ]
