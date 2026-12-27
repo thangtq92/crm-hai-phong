@@ -163,6 +163,14 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 ### crm/kich_ban.json
 `{buoc:[{buoc,tinh_huong,loi,thao_tac}], nhanh:{rung|kho|bet|gau|viem|bac:{ten,hoi:[câu],loi,giai_phap,an_toan}}, tu_choi:[{khach_noi,muc_tieu,loi,tiep}], chot:[{ten,khi,loi,dat}], follow:[{moc:int|null,ten,muc_tieu,loi,ghi}], cskh:[{moc:int|null,ten,muc_tieu,loi,ghi}], san_pham:[{ten,vai_tro,loi,cach_dung}], thuong_hieu:[{ten,noi_dung,loi}], combo:[{ten,goi,xa,xit}], cham_diem:[{ten,toi_da,chuan}], xep_loai:[{muc,ten,hanh_dong}]}`
 
+## Sổ tính sẵn (`loi/crm/san_so.py`, 27/12)
+Để màn Đơn hàng, tìm khách và các báo cáo không phải đọc cả bảng mỗi lần mở, kết quả phân loại được ghi sẵn vào vài bảng phụ. Bảng phụ chỉ là bản tính lại được, xóa đi thì lần mở sau tự dựng.
+- `don_so.py`: `don_so` (mỗi đơn một dòng) và `don_nhom` (các nhãn: chặng, bước, thẻ, rủi ro). `api_don`, `api_bao_cao` lọc, đếm, xếp, chia trang bằng SQL trên bảng này.
+- `khach_so.py`: `khach_so` (tên không dấu, các lần mua), `khach_mon` (món đã mua), `don_tim` (người nhận không dấu). Dự án muốn thêm sổ thì viết một tệp như `du_an/msmile/mon_so.py`, nạp trong `luat.py`.
+- Sửa `orders`, `customers`, `don_dong`, `don_pos`, `don_xl`, `pos_sdt`, `pos_nguon`: trigger ghi khách bị đổi vào `so_cho`, trước khi lưu thì tính lại đúng các khách đó. Bảng mới có ảnh hưởng tới phân loại thì khai thêm vào `san_so.THEO`.
+- Sổ hỏng không chặn việc lưu: lỗi vào nhật ký, lần đọc sau tính bù. Đổi mã cách tính hoặc cấu hình dự án thì lần khởi động kế tiếp dựng lại cả sổ, nên lần đó mở lâu hơn.
+- Kiểm: `python -X utf8 -B loi/kiem_tra.py san_so`.
+
 ## Giao diện
 - Tệp trang gọi `App.page('id',{ten,icon,quyen?,async render(el,q){...}})`. `el` là khung mới mỗi lần vẽ, chưa nằm trong trang (chỉ dùng `$('..',el)`, không dùng document.querySelector). Vẽ bằng `ve(el, html\`...\`)`, gắn sự kiện bằng `on(el,...)`. Lưu xong gọi `App.lamMoi()`. KHÔNG đặt biến toàn cục (bọc trong IIFE) và không dùng `innerHTML` với chuỗi tự ghép. CSP chặn onclick="" nội tuyến.
 - Có sẵn: `api.get/post/upload, html, ve, on, $, $$, esc, tre, fmt, homNay, congNgay, soNgay, hanChu, icon, nhanTT, mauTT, chon, o, trong, nvChon, App.modal/hoi/form/lam/toast/dienLoi/chep/menu/chiaTrang/diToi/tenNV/co/duocVao/me/meta`. Ô tiền: `<input class="o-tien" inputmode="numeric">`.

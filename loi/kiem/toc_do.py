@@ -94,7 +94,7 @@ def kiem(t):
     t.sql("INSERT INTO nhat_ky(viec,chi_tiet,created) VALUES('thử','',?)", f'{NAY}T00:00:00')
     khac = {x[0] for x, y in zip(dem(), a) if x != y}
     t.ok('mỗi bảng đếm riêng, ghi bảng này không làm bảng khác tính lại', khac == {'nhat_ky'}, khac)
-    bang = {r[0].lower() for r in t.sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite%' AND name<>'nhip_bang'")}
+    bang = {r[0].lower() for r in t.sql("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite%' AND name NOT IN('nhip_bang','so_cho')")}
     t.ok('mọi bảng đều có dấu thay đổi', bang == {r[0] for r in a}, bang ^ {r[0] for r in a})
     t.ok('người khác quyền không lấy nhầm kết quả của quản lý', t.s1.get('cham_lai_khach_hang')[0] == 403)
 

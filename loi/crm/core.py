@@ -158,6 +158,9 @@ CREATE INDEX IF NOT EXISTS o_dong ON orders(closed_at);
 CREATE INDEX IF NOT EXISTS d_don ON don_dong(order_id);
 CREATE INDEX IF NOT EXISTS d_ma ON don_dong(ma, order_id);
 CREATE INDEX IF NOT EXISTS o_tao ON orders(created);
+CREATE INDEX IF NOT EXISTS o_ngoai ON orders(ma_ngoai) WHERE ma_ngoai<>'';
+CREATE INDEX IF NOT EXISTS o_vd ON orders(ma_vd) WHERE ma_vd<>'';
+CREATE INDEX IF NOT EXISTS o_sdt ON orders(phone) WHERE nguon<>'';
 CREATE UNIQUE INDEX IF NOT EXISTS o_ma ON orders(ma_gui) WHERE ma_gui IS NOT NULL;
 -- Việc đã quá hạn mà bị dời ngày hoặc hủy thì nhớ là trễ, để báo cáo Đúng hẹn không bị đẹp lên nhờ dời ngày
 CREATE TRIGGER IF NOT EXISTS t_tre_doi AFTER UPDATE OF due ON tasks WHEN NEW.due>OLD.due AND OLD.due<date('now','localtime') AND OLD.status<>'tam_dung'
@@ -224,6 +227,15 @@ DOC_CUNG_LUC = 3  # số yêu cầu chỉ đọc chạy cùng lúc. Đo với 30
 _kho_doc, _luot_doc, _doi_doc = [], threading.BoundedSemaphore(DOC_CUNG_LUC), 0
 
 
+class KetNoi(sqlite3.Connection):
+    """Kết nối ghi: lưu cái gì thì sổ tính sẵn (san_so) cập nhật luôn trong cùng giao dịch."""
+    def commit(self):
+        if self.in_transaction:
+            from . import san_so
+            san_so.truoc_luu(self)
+        super().commit()
+
+
 class KetNoiDoc(sqlite3.Connection):
     """Kết nối chỉ đọc. Dòng nhật ký phát sinh trong lúc đọc được xếp vào cho_ghi, server.py ghi ngay sau đó bằng kết nối ghi."""
     cho_ghi = ()
@@ -238,14 +250,14 @@ _nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (c
 # ---------- Dấu thay đổi của từng bảng ----------
 # Mỗi bảng có một số đếm, trigger tăng khi dữ liệu đổi thật. Nhờ vậy tin nhắn mới tới liên tục không làm báo cáo đơn hàng phải tính lại.
 def _bo_dau_bang(c):
-    """Gỡ trigger đếm trước khi nâng cấp: SQLite không cho bỏ cột đang có trigger nhắc tới."""
-    for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'nb!_%' ESCAPE '!'").fetchall():
+    """Gỡ trigger đếm và trigger của sổ tính sẵn trước khi nâng cấp: SQLite không cho bỏ cột đang có trigger nhắc tới."""
+    for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND (name LIKE 'nb!_%' ESCAPE '!' OR name LIKE 'so!_%' ESCAPE '!')").fetchall():
         c.execute(f'DROP TRIGGER "{t}"')
 
 
 def _dat_dau_bang(c):
     c.execute('CREATE TABLE IF NOT EXISTS nhip_bang(bang TEXT PRIMARY KEY, so INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID')
-    ds = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!' AND name<>'nhip_bang' AND sql NOT LIKE 'CREATE VIRTUAL%'")]
+    ds = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!' AND name NOT IN('nhip_bang','so_cho') AND sql NOT LIKE 'CREATE VIRTUAL%'")]
     c.execute('DELETE FROM nhip_bang WHERE bang NOT IN(SELECT value FROM json_each(?))', (json.dumps([b.lower() for b in ds]),))
     for b in ds:
         c.execute('INSERT OR IGNORE INTO nhip_bang(bang) VALUES(?)', (b.lower(),))
@@ -336,6 +348,8 @@ def _cot_thieu(c):
 def mo_db(duong_dan):
     """Mở dữ liệu, tự nâng cấp nếu là bản cũ (sao lưu trước khi nâng cấp)."""
     os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
+    from . import san_so
+    san_so.nap()  # trước khi đọc SCHEMA: các phần này khai thêm bảng
     c = _noi(duong_dan)
     try:
         tot = c.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
@@ -345,6 +359,7 @@ def mo_db(duong_dan):
         raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
     c.execute('PRAGMA journal_mode=WAL')
     m = du_an.du_lieu()
+    con_du = san_so.con_du(c)
     _bo_dau_bang(c)
     truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới
     lenh = _cot_thieu(c)
@@ -361,6 +376,7 @@ def mo_db(duong_dan):
     for x in lenh:
         c.execute(x)
     c.executescript(CHI_MUC + getattr(m, 'CHI_MUC', ''))
+    san_so.dat_trigger(c, con_du and not truoc)  # từ đây ai sửa đơn, khách thì sổ biết
     quyen.tao_san(c)
     from . import hang
     hang.tao_san(c)
@@ -369,6 +385,7 @@ def mo_db(duong_dan):
     marketing.tao_san(c)
     if hasattr(m, 'nang_cap'):
         m.nang_cap(c)
+    san_so.mo(c)
     _dat_dau_bang(c)
     c.commit()
     _thong_ke(c)
@@ -376,7 +393,7 @@ def mo_db(duong_dan):
     return c
 
 
-def _noi(duong_dan, lop=sqlite3.Connection, bo_dem=32):
+def _noi(duong_dan, lop=KetNoi, bo_dem=32):
     """Mở một kết nối với bộ đệm bo_dem MB. Chờ tối đa 15 giây nếu chương trình khác (khôi phục, sao lưu) đang giữ tệp."""
     c = sqlite3.connect(duong_dan, timeout=15, check_same_thread=False, factory=lop, cached_statements=300)
     c.row_factory = sqlite3.Row
@@ -399,9 +416,26 @@ def db():
     return _db
 
 
+def _tinh_so_cho():
+    """Có nơi ghi mà không đi qua KetNoi.commit (công cụ ngoài, lần trước tính hỏng) thì tính nốt sổ trước khi đọc. Bình thường chỉ là một câu hỏi vào bảng trống."""
+    with _khoa_nhip:
+        try:
+            cho = _ket_noi_nhip().execute('SELECT 1 FROM so_cho LIMIT 1').fetchone()
+        except sqlite3.OperationalError:
+            return
+    if cho and LOCK.acquire(timeout=5):  # đang có việc ghi dài thì đọc số cũ, lượt sau tính
+        try:
+            if not db().in_transaction:
+                db().execute('BEGIN IMMEDIATE')
+                db().commit()
+        finally:
+            LOCK.release()
+
+
 @contextmanager
 def doc():
     """Mượn một kết nối chỉ đọc. Nhiều người đọc cùng lúc, không chờ người đang ghi; cả lượt thấy cùng một ảnh dữ liệu."""
+    _tinh_so_cho()
     with _luot_doc:
         doi = _doi_doc
         try:
@@ -453,13 +487,17 @@ def xoa_nho():
 _nhip, _khoa_nhip = {}, threading.Lock()
 
 
+def _ket_noi_nhip():
+    c = _nhip.get(DB_PATH)
+    if not c:
+        c = _nhip[DB_PATH] = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
+    return c
+
+
 def nhip():
     """Dấu của dữ liệu: đổi khi có ai ghi. Một câu hỏi vào bộ nhớ, không đọc bảng nào, nên màn hình hỏi thường xuyên được."""
     with _khoa_nhip:
-        c = _nhip.get(DB_PATH)
-        if not c:
-            c = _nhip[DB_PATH] = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=5)
-        return f"{os.getpid()}-{c.execute('PRAGMA data_version').fetchone()[0]}"
+        return f"{os.getpid()}-{_ket_noi_nhip().execute('PRAGMA data_version').fetchone()[0]}"
 
 
 def bao_duong():
@@ -614,20 +652,21 @@ def bo_dau(s):
 
 
 def dk_tim(q, ten, sdt, ma=None):
-    """Điều kiện tìm dùng chung: tên (không dấu), số điện thoại (mọi cách gõ), mã. Trả (SQL, tham số)."""
+    """Điều kiện tìm dùng chung: tên (không dấu), số điện thoại (mọi cách gõ), mã. Trả (SQL, tham số).
+    ten, sdt: tên cột, hoặc mẫu có {} là chỗ đặt phép so, dùng khi tìm trong bảng tính sẵn (san_so) thay vì bỏ dấu từng dòng."""
     q = bo_dau(chuoi(q, 100))
     if not q:
         return '1=1', []
-    dk, ts = [f'instr(bo_dau({c}),?)>0' for c in ten], [q] * len(ten)
+    dk, ts = [c.format('instr(ten,?)>0') if '{' in c else f'instr(bo_dau({c}),?)>0' for c in ten], [q] * len(ten)
     so = ''.join(ch for ch in q if ch in '0123456789')
     if so and not any(ch.isalpha() for ch in q):
         if q.startswith('+84') or so.startswith('0084'):
             so = '0' + so[2 if q.startswith('+84') else 4:].lstrip('0')
         du = chuan_sdt(so)
         if du and len(du) == (11 if du.startswith('02') else 10):  # gõ đủ số: tra thẳng theo chỉ mục
-            return f"({' OR '.join(f'{c}=?' for c in sdt)})", [du] * len(sdt)
+            return f"({' OR '.join(c.format('phone=?') if '{' in c else f'{c}=?' for c in sdt)})", [du] * len(sdt)
         if len(so) >= 2:
-            dk += [f'instr({c},?)>0' for c in sdt]
+            dk += [c.format('instr(phone,?)>0') if '{' in c else f'instr({c},?)>0' for c in sdt]
             ts += [chuan_sdt(so) or so] * len(sdt)
         if ma and len(so) < 10:
             dk.append(f'{ma}=?')

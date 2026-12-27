@@ -81,11 +81,6 @@ def _rui_ro(canh, hoan, huy, nhan):
     return ('co', *kq) if kq else ()
 
 
-def dem_rui_ro(db, dk, a):
-    """Số đơn Chờ giao, mọi ngày, của khách rủi ro. dk, a: điều kiện trên orders o, customers c."""
-    return sum(bool(p['rui_ro']) for p in phan_loai(db, [*dk, "o.status='Chờ giao'", f'NOT {CHUA_LEN}'], a).values())
-
-
 def _cot(db, bang):
     return {r[1] for r in db.execute(f'PRAGMA table_info({bang})')}
 
@@ -111,15 +106,16 @@ def _khach(db, ids):
     return kq
 
 
-def phan_loai(db, dk, a):
-    """{số đơn: {kenh, page, page_ten, goi, no, the, the_pos, hang, canh, so_don, tien, xl}} của mọi đơn khớp dk (trên orders o, customers c)."""
+def phan_loai(db, dk, a, theo_lo=False):
+    """{số đơn: {kenh, page, page_ten, goi, no, the, the_pos, hang, canh, so_don, tien, xl}} của mọi đơn khớp dk (trên orders o, customers c).
+    theo_lo: một phần nhỏ của bảng lớn (san_so tính từng lô khách), chỉ đọc đúng các khách, các đơn đó."""
     noi = ' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''
     rieng = 'o.page' if 'page' in _cot(db, 'orders') else "''"  # dự án có ghi Page trên đơn
     ds = db.execute(f"""SELECT o.id, o.customer_id, o.status, o.nguon, p.quang_cao, p.page_id, p.utm_nguon, p.nguon, p.the, p.tt_goc, p.page, {rieng}, {CHUA_LEN}
         FROM orders o{noi} LEFT JOIN don_pos p ON p.order_id=o.id WHERE {' AND '.join(dk)}""", a).fetchall()
     ids = {r[1] for r in ds}
-    khach = _khach(db, list(ids) if len(ids) < 1500 else None)
-    xl = {r['order_id']: dict(r) for r in (db.execute('SELECT * FROM don_xl') if len(ds) > 500 else
+    khach = _khach(db, list(ids) if theo_lo or len(ids) < 1500 else None)
+    xl = {r['order_id']: dict(r) for r in (db.execute('SELECT * FROM don_xl') if len(ds) > 500 and not theo_lo else
                                            db.execute('SELECT * FROM don_xl WHERE order_id IN(SELECT value FROM json_each(?))', (json.dumps([r[0] for r in ds]),)))}
     ten = {r[0]: r[1] for r in db.execute('SELECT id, ten FROM pos_nguon')} if don_pos.co() else {}
     ma_page = {t: m for m, t in ten.items()}
@@ -167,31 +163,29 @@ def khop(p, loc):
 
 
 def dem(ds):
-    """Số đếm cho các bộ lọc. Page xếp nhiều đơn trước, các nhóm khác giữ thứ tự cố định và có cả nhóm 0 đơn."""
+    """ds: [(nhãn, số đơn)]. Số đếm cho các bộ lọc. Page xếp nhiều đơn trước, các nhóm khác giữ thứ tự cố định và có cả nhóm 0 đơn."""
     so, page, no, canh = {k: dict.fromkeys(b, 0) for k, b in (('kenh', KENH), ('goi', GOI), ('the', THE), ('hang', TEN_HANG), ('rui_ro', RUI_RO))}, {}, 0, 0
-    for p in ds:
-        so['kenh'][p['kenh']] += 1
+    for p, n in ds:
+        so['kenh'][p['kenh']] += n
         if p['goi']:
-            so['goi'][p['goi']] += 1
-        so['hang'][p['hang']] += 1
+            so['goi'][p['goi']] += n
+        so['hang'][p['hang']] += n
         for k in ('the', 'rui_ro'):
             for m in p[k]:
-                so[k][m] += 1
-        no += p['no']
-        canh += p['canh'] is not None
+                so[k][m] += n
+        no += n * p['no']
+        canh += n * (p['canh'] is not None)
         if p['page']:
-            page.setdefault(p['page'], [p['page_ten'], 0])[1] += 1
+            page.setdefault(p['page'], [p['page_ten'], 0])[1] += n
     ten = {'kenh': KENH, 'goi': GOI, 'the': THE, 'hang': TEN_HANG, 'rui_ro': RUI_RO}
     return {**{k: [dict(ma=m, ten=ten[k][m], so=n) for m, n in v.items()] for k, v in so.items()},
             'page': [dict(ma=m, ten=t, so=n) for m, (t, n) in sorted(page.items(), key=lambda r: (-r[1][1], r[1][0]))], 'no': no, 'canh': canh}
 
 
 def dk_ngay_di(tu, den):
-    """Điều kiện theo ngày đi đơn: lúc hãng lấy hàng ở nơi bán, hoặc lúc bấm Đang giao trong CRM."""
+    """Điều kiện trên sổ đơn (don_so o) theo ngày đi đơn: lúc hãng lấy hàng ở nơi bán, hoặc lúc bấm Đang giao trong CRM."""
     moc = [('>?', '')] + ([('>=?', tu)] if tu else []) + ([('<?', cong_ngay(den, 1))] if den else [])
-    d = lambda cot: ' AND '.join(cot + m for m, _ in moc)
-    return (f"o.id IN(SELECT order_id FROM don_pos WHERE {d('gui_luc')} UNION ALL SELECT x.order_id FROM don_xl x WHERE x.di_luc<>'' AND {d('x.di_luc')}"
-            " AND NOT EXISTS(SELECT 1 FROM don_pos p WHERE p.order_id=x.order_id AND p.gui_luc<>''))"), [v for _, v in moc] * 2
+    return ' AND '.join('o.di' + m for m, _ in moc), [v for _, v in moc]
 
 
 def tien_don(o, da_tra, cod):
@@ -217,21 +211,6 @@ def tien_don(o, da_tra, cod):
 _DI = "COALESCE(NULLIF(p.gui_luc,''), x.di_luc, '')"
 
 
-def sap_xep(db, ids, xep, giam, pl):
-    """Xếp các số đơn. Đơn không có số để so thì luôn đứng cuối."""
-    if xep == 'moi':
-        cot = dict(db.execute('SELECT id, created FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())
-    elif xep == 'so_don':
-        cot = {i: pl[i]['so_don'] for i in ids}
-    else:
-        cot = {}
-        for r in db.execute(f"""SELECT o.id, o.status, o.paid_at, o.pay, o.total, o.nguon, o.cu, p.da_tra, p.cod, {_DI} di FROM json_each(?) i JOIN orders o ON o.id=i.value
-                LEFT JOIN don_pos p ON p.order_id=o.id LEFT JOIN don_xl x ON x.order_id=o.id""", (json.dumps(ids),)):
-            cot[r['id']] = r['total'] if xep == 'tien' else (r['di'] or None) if xep == 'di' else tien_don(r, r['da_tra'], r['cod'])[1]
-    co = sorted((i for i in ids if cot[i] is not None), key=lambda i: (cot[i], i), reverse=giam)
-    return co + sorted((i for i in ids if cot[i] is None), reverse=True)
-
-
 def _ten_camp(db, ds):
     """{số đơn: tên chiến dịch} tra từ dữ liệu quảng cáo đang có. Không tra được thì không có mặt."""
     qc = [r['quang_cao'] for r in ds if r['quang_cao']]
@@ -246,12 +225,12 @@ def _ten_camp(db, ds):
     return {k: v for k, v in kq.items() if v}
 
 
-def kem(db, ds, pl=None):
+def kem(db, ds):
     """Gắn phần xử lý đơn vào từng đơn của trang đang xem. d cần đủ cột của orders."""
     if not ds:
         return
     ids = json.dumps([d['id'] for d in ds])
-    pl = pl or phan_loai(db, ['o.id IN(SELECT value FROM json_each(?))'], [ids])
+    pl = phan_loai(db, ['o.id IN(SELECT value FROM json_each(?))'], [ids])
     pos = {r['order_id']: r for r in rows(db.execute(f"""SELECT p.order_id, p.quang_cao, p.utm_camp, p.gui_luc, p.da_tra, p.cod, COALESCE(json_extract(c.du_lieu,'$.nv_ten'),'') nv
         FROM json_each(?) i JOIN don_pos p ON p.order_id=i.value LEFT JOIN nguon_cho c ON c.nguon='{pc.NGUON}' AND c.shop=p.shop AND c.ma_ngoai=p.ma""", (ids,)))}
     camp, nv = _ten_camp(db, list(pos.values())), dict(db.execute('SELECT id, name FROM users').fetchall())
