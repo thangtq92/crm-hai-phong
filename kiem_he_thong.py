@@ -49,7 +49,7 @@ try:
     for _ in range(100):
         try: la.goi('GET', '/tt/api/toi'); break
         except OSError: time.sleep(.1)
-    kt('Tạo Chủ hệ thống', chu.goi('POST', '/tt/api/cai', {'ten': 'Quản trị thử', 'ten_dang_nhap': 'quantri', 'mat_khau': secrets.token_urlsafe(16)})[0] == 200)
+    kt('Tạo Chủ hệ thống', chu.goi('POST', '/tt/api/cai', {'ten': 'Quản trị thử', 'ten_dang_nhap': 'quantri@thu.vn', 'mat_khau': secrets.token_urlsafe(16)})[0] == 200)
     t0 = time.time()
     while time.time() - t0 < 60:
         ds = {d['ma']: d for d in chu.goi('GET', '/tt/api/tong-quan')[1]['ds']}
@@ -86,10 +86,10 @@ try:
         time.sleep(.3)
     kt('Dự án nào cũng gửi được tin lên chuông', so(tt_db, "SELECT COUNT(*) FROM tb_du_an WHERE nhan<>'{}'")[0] >= 3)
     s = Nguoi(); mk = secrets.token_urlsafe(12)
-    r = chu.goi('POST', '/tt/api/nhan-su/luu', {'ten': 'Sale thử', 'ten_dang_nhap': 'salethu', 'mat_khau': mk, 'vai_he_thong': 'thanh_vien'})
+    r = chu.goi('POST', '/tt/api/nhan-su/luu', {'ten': 'Sale thử', 'ten_dang_nhap': 'salethu@thu.vn', 'mat_khau': mk, 'vai_he_thong': 'thanh_vien'})
     i = r[1].get('id'); r2 = chu.goi('POST', '/tt/api/nhan-su/du-an', {'id': i, 'ma': 'msmile', 'vai_tro': 'sale'})
     kt('Thêm nhân viên chỉ vào Msmile', r[0] == r2[0] == 200, (r, r2))
-    s.goi('POST', '/tt/api/vao', {'ten_dang_nhap': 'salethu', 'mat_khau': mk})
+    s.goi('POST', '/tt/api/vao', {'ten_dang_nhap': 'salethu@thu.vn', 'mat_khau': mk})
     kt('Nhân viên vào được Msmile, không vào được An Cung, không xem Tổng quan', [s.goi('GET', u)[0] for u in ('/msmile/api/me', '/an-cung/api/khach', '/tt/api/tong-quan')] == [200, 403, 403])
     kt('Nhân viên không xem được chi phí quảng cáo', s.goi('GET', '/msmile/api/ads/phan_tich')[0] == 403)
     kt('Khách kho không lộ cho nhân viên mới', s.goi('GET', '/msmile/api/khach')[1].get('tong') == 0, s.goi('GET', '/msmile/api/khach')[1].get('tong'))

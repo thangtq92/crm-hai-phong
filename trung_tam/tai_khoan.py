@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, nen, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -189,11 +189,26 @@ def mat_khau(v, vai='thanh_vien'):
     return bam_mk(v)
 
 
-def ten_dn(v):
-    v = chuoi(v, 41).lower()
-    if not re.fullmatch(r'[a-z0-9._-]{3,40}', v):
-        raise Loi('Tên đăng nhập từ 3 đến 40 ký tự, viết liền, không dấu')
-    return v
+def _so_dt(v):
+    """Đưa về 0xxxxxxxxx dù gõ có dấu cách, dấu chấm hay +84. Không phải số điện thoại thì trả ''."""
+    v = re.sub(r'^(\+84|84(?=\d{9}$))', '0', re.sub(r'[\s.()-]', '', v))
+    return v if re.fullmatch(r'0\d{9,10}', v) else ''
+
+
+def ten_dn(v, cu=''):
+    """Tên đăng nhập là email hoặc số điện thoại. cu = tên đang dùng: tên kiểu cũ (đặt trước 27/12/2026) để nguyên thì vẫn được."""
+    v = chuoi(v, 101).lower()
+    if cu and v == cu:
+        return cu
+    if len(v) <= 100 and re.fullmatch(r'[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+', v):
+        return v
+    if not _so_dt(v):
+        raise Loi('Tên đăng nhập phải là email hoặc số điện thoại, ví dụ ten@gmail.com hoặc 0912345678')
+    return _so_dt(v)
+
+
+def kieu_cu(dn):
+    return '@' not in dn and not _so_dt(dn)
 
 
 def chua_cai():
@@ -252,7 +267,7 @@ def cai(x):
     with ghi() as d:
         if not chua_cai():  # kiểm lại trong khóa: hai người bấm cùng lúc chỉ một người được tạo
             raise Loi('Phần mềm đã có tài khoản', 403)
-        uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, vai_he_thong='chu', tao=bay_gio()))
+        uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, vai_he_thong='chu', tao=bay_gio(), email=dn if '@' in dn else ''))
         nhat_ky(uid, 'Tạo tài khoản Chủ hệ thống đầu tiên', ten)
     tao_phien(x, uid)
 
@@ -260,7 +275,11 @@ def cai(x):
 @route('POST', '/tt/api/vao', mo=True)
 def vao(x):
     ten = chuoi(x.body.get('ten_dang_nhap'), 100).lower()
-    u = one(x.db.execute('SELECT id,mk FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (ten,)))
+    tim = lambda t: one(x.db.execute('SELECT id,mk FROM tai_khoan WHERE ten_dang_nhap=? AND hoat_dong=1', (t,)))
+    u = tim(ten)
+    if not u and _so_dt(ten):  # 0912 345 678 và +84912345678 là một; đếm lần sai cũng chung một tên
+        ten = _so_dt(ten)
+        u = tim(ten)
     if not kiem_mk(x.ip, ten, x.body.get('mat_khau'), u and u['mk'], u and u['id']):
         raise Loi('Tên đăng nhập hoặc mật khẩu chưa đúng', 401)
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
@@ -301,15 +320,28 @@ def _anh_gioi(b):
     return o
 
 
-@route('POST', '/tt/api/toi/anh')
-def anh_cua_toi(x):
-    """Mỗi người tự đổi avatar, giới tính của chính mình. Không đổi được gì khác."""
-    o = _anh_gioi(x.body)
-    if not o:
+@route('GET', '/tt/api/toi/ho-so')
+def ho_so_toi(x):
+    u = x.user
+    return {k: u[k] for k in ('ten', 'ten_dang_nhap', 'anh', 'gioi')} | ns_ho_so.ca_nhan(u['id'])[u['id']] | {'mk_it': cai_dat_ht.mk_it(u['vai_he_thong'])}
+
+
+@route('POST', '/tt/api/toi/anh')  # trang mở từ trước bản này còn gọi
+@route('POST', '/tt/api/toi/ho-so')
+def luu_ho_so_toi(x):
+    """Mỗi người tự đổi avatar, giới tính, email, ngày sinh của chính mình. Tên và tên đăng nhập thì không."""
+    if 'ten_dang_nhap' in x.body and x.body['ten_dang_nhap'] != x.user['ten_dang_nhap']:
+        raise Loi('Không tự đổi được tên đăng nhập. Cần đổi thì nhờ quản trị nhân sự', 403)
+    o, rieng = _anh_gioi(x.body), ns_ho_so.doc_ca_nhan(x.body)
+    if not o and not rieng:
         raise Loi('Chưa có gì để lưu')
-    sua(x.db, 'tai_khoan', x.user['id'], o)
-    nhat_ky(x.user['id'], 'Đổi avatar', x.user['ten'])
-    return {'loi': [l for v in cho_trong(x.user['id']) if v['mo'] == 1 for l in _dat(v, o)]}
+    o = {k: v for k, v in o.items() if v != x.user[k]}
+    if o:
+        sua(x.db, 'tai_khoan', x.user['id'], o)
+    doi = [{'anh': 'avatar', 'gioi': 'giới tính'}[k] for k in o] + ns_ho_so.luu_ca_nhan(x.user['id'], rieng)
+    if doi:
+        nhat_ky(x.user['id'], 'Tự sửa thông tin', ', '.join(doi))
+    return {'loi': [l for v in cho_trong(x.user['id']) if o and v['mo'] == 1 for l in _dat(v, o)]}
 
 
 # ---------- Nhân sự ----------
@@ -381,8 +413,11 @@ def nhan_su(x):
             'khoa': bool(ng) and not ng['active'], 'chi_chu': bool(ng) and not x.la('chu') and vai_nhay(n, ng['role'])})
     da_noi = {(r[0], r[1]) for r in x.db.execute('SELECT d.ma,v.nguoi_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.nguoi_id IS NOT NULL')}
     tk = rows(x.db.execute('SELECT id,ten,ten_dang_nhap,vai_he_thong,hoat_dong,vao_luc,anh,gioi FROM tai_khoan ORDER BY hoat_dong DESC,ten'))
+    rieng = ns_ho_so.ca_nhan()
     for t in tk:
         t['du_an'] = tv.get(t['id'], [])
+        t |= {k: rieng[t['id']][k] for k in ns_ho_so.CA_NHAN}
+        t['kieu_cu'] = kieu_cu(t['ten_dang_nhap'])
         t['sua'] = x.la('chu') or t['vai_he_thong'] == 'thanh_vien'
     return {'ds': tk, 'vai': [[k, v] for k, v in VAI.items() if x.la('chu') or k == 'thanh_vien'], 'du_an': [
         {'ma': d['ma'], 'ten': d['ten'], 'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'loi': trong[d['ma']].get('loi', ''), 'vai_tro': [v for v in trong[d['ma']].get('vai_tro', []) if x.la('chu') or not vai_nhay(trong[d['ma']], v['id'])],
@@ -392,21 +427,25 @@ def nhan_su(x):
 
 @route('POST', '/tt/api/nhan-su/luu', vai=QL)
 def luu(x):
-    """Thêm hoặc sửa một người, một lần cho mọi thứ: {id?, ten, ten_dang_nhap, vai_he_thong, mat_khau (khi thêm), anh?, gioi?,
+    """Thêm hoặc sửa một người, một lần cho mọi thứ: {id?, ten, ten_dang_nhap, vai_he_thong, mat_khau (khi thêm), anh?, gioi?, email?, ngay_sinh?,
     du_an?: {ma: vai trò | '__xem' | '' (rút)}, giao_cho?: {ma: hồ sơ nhận khách, 0 = chia sau}}. du_an chỉ cần nêu dự án có đổi.
     Kiểm hết quyền và dữ liệu ở mọi dự án rồi mới ghi. Lúc ghi mà một dự án hỏng thì các phần khác vẫn lưu:
     trả {id, da_luu: [...], loi: [...], bao: [...]}. Tài khoản mới có luôn hồ sơ nhân viên, vai Chủ thì không phải chấm công (ns_tu_ho_so). Dự án đang tắt thì nhận tên, avatar mới khi mở lại (khoa_bu)."""
     b, t = x.body, None
     if b.get('id'):
         t = lay_tk(x, b['id'])
-    ten, dn, vai = chuoi(b.get('ten'), 80), ten_dn(b.get('ten_dang_nhap')), b.get('vai_he_thong') or 'thanh_vien'
+    ten, dn, vai = chuoi(b.get('ten'), 80), ten_dn(b.get('ten_dang_nhap'), t['ten_dang_nhap'] if t else ''), b.get('vai_he_thong') or 'thanh_vien'
     if not ten:
         raise Loi('Nhập tên nhân viên')
     if t and dn != t['ten_dang_nhap']:
+        if t['id'] == x.user['id'] and not (x.la('chu') and kieu_cu(t['ten_dang_nhap'])):  # Chủ được đổi đúng một lần, từ tên kiểu cũ
+            raise Loi('Không tự đổi được tên đăng nhập của mình', 403)
         chan_quan_ly(x, t, 'đổi được tên đăng nhập')
     if vai not in VAI or (vai != 'thanh_vien' and not x.la('chu')):
         raise Loi('Chỉ Chủ hệ thống cấp được vai này', 403)
-    o = dict(ten=ten, ten_dang_nhap=dn, vai_he_thong=vai, **_anh_gioi(b))
+    o, rieng = dict(ten=ten, ten_dang_nhap=dn, vai_he_thong=vai, **_anh_gioi(b)), ns_ho_so.doc_ca_nhan(b)
+    if not t and '@' in dn and not rieng.get('email'):
+        rieng['email'] = dn
     muon = b.get('du_an') or {}
     if not isinstance(muon, dict) or len(muon) > 200:
         raise Loi('Danh sách dự án chưa đúng')
@@ -436,6 +475,11 @@ def luu(x):
             else:
                 uid = chen(d, 'tai_khoan', {**o, 'mk': mk, 'tao': bay_gio()})
                 nhat_ky(x.user['id'], 'Thêm tài khoản', f'{ten} ({dn}), {VAI[vai]}')
+        doi = ns_ho_so.luu_ca_nhan(uid, rieng)
+        if t and doi:
+            nhat_ky(x.user['id'], 'Sửa tài khoản', f"{ten}. Đổi {', '.join(doi)}")
+        if t and dn != t['ten_dang_nhap'] and uid != x.user['id']:
+            thong_bao.bao('cong_ty', [uid], 'Tên đăng nhập của bạn đã đổi', f'Lần đăng nhập sau, dùng {dn}. Mật khẩu giữ nguyên.', '', '', 'Tài khoản')
         moi = {'anh': '', 'gioi': '', **(t or {}), **o, 'id': uid}
         da_luu, xong, loi = ['Tài khoản'], set(), []
         for da, lam in buoc:
@@ -741,7 +785,7 @@ def noi(x):
         with ghi() as d:
             if d.execute('SELECT 1 FROM tai_khoan WHERE ten_dang_nhap=?', (dn,)).fetchone():
                 raise Loi('Tên đăng nhập này đã có. Nếu là cùng một người, chọn nối vào tài khoản đã có')
-            uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, tao=bay_gio()))
+            uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, tao=bay_gio(), email=dn if '@' in dn else ''))
             _ghi_tv(uid, da['id'], ng['id'], 1)
             nhat_ky(x.user['id'], 'Nối hồ sơ cũ', f"{ng['name']}, tạo tài khoản {dn}, {'giữ mật khẩu cũ' if b.get('giu_mk') else 'mật khẩu mới'}", da['ma'])
         return {'id': uid}

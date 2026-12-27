@@ -4,7 +4,7 @@ import sqlite3
 from . import nen
 from . import ns_nen as N
 from .nen import one, rows
-from .ns_ho_so import _ma_moi
+from .ns_ho_so import _ma_moi, _tu_tk
 
 
 def theo_tai_khoan(boi, tk, vai_cu=None):
@@ -28,7 +28,9 @@ def _tao(boi, tk):
         if cu:
             return [f"Đã có hồ sơ cùng tên ({', '.join(r['ma'] for r in cu)}). Vào Quản trị, Nhân viên nối tài khoản này để chấm công được"]
         ma = _ma_moi()
-        nen.chen(d, 'nhan_vien', {'ma': ma, 'ten': tk['ten'], 'tai_khoan_id': tk['id'], 'gioi': tk.get('gioi') or '', 'cham': cham, 'ngay_vao': luc[:10], 'tao': luc, 'sua': luc})
+        o = {'ma': ma, 'ten': tk['ten'], 'tai_khoan_id': tk['id'], 'gioi': tk.get('gioi') or '', 'cham': cham, 'ngay_vao': luc[:10], 'tao': luc, 'sua': luc}
+        _tu_tk(o)  # email, ngày sinh, SĐT vừa nhập ở tài khoản: từ đây hồ sơ là nơi giữ
+        nen.chen(d, 'nhan_vien', o)
     nen.nhat_ky(boi, 'Thêm nhân viên', f"{tk['ten']} ({ma}), tự tạo cùng tài khoản")
     return [f"Đã tạo hồ sơ nhân viên {ma}, {'phải' if cham else 'không phải'} chấm công"]
 

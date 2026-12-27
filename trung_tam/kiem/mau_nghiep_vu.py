@@ -62,7 +62,11 @@ def tai_khoan(p):
             break
         time.sleep(.5)
     for dn, ten, da in TK_MOI:
-        p.goi('quantri', '/tt/api/nhan-su/luu', {'ten': ten, 'ten_dang_nhap': dn, 'vai_he_thong': 'thanh_vien', 'mat_khau': p.mk, 'du_an': da})
+        p.goi('quantri', '/tt/api/nhan-su/luu', {'ten': ten, 'ten_dang_nhap': dn + '@example.com', 'vai_he_thong': 'thanh_vien', 'mat_khau': p.mk, 'du_an': da})
+    c = sqlite3.connect(os.path.join(p.dl, 'trung-tam', 'crm.db'), timeout=10)  # bản mẫu gọi tên ngắn cho gọn
+    c.execute("UPDATE tai_khoan SET ten_dang_nhap=replace(ten_dang_nhap,'@example.com','')")
+    c.commit()
+    c.close()
 
 
 def san_pham(p, ma):

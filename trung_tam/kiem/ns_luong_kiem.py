@@ -64,14 +64,14 @@ with May(8725) as m:
     # ---------- 2. Quyền: gọi thẳng máy chủ ----------
     db = m.db()
     db.isolation_level = None
-    ntk = m.nguoi('chu').post('/tt/api/nhan-su/luu', {'ten': 'Người kt', 'ten_dang_nhap': 'ketoan', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})
+    ntk = m.nguoi('chu').post('/tt/api/nhan-su/luu', {'ten': 'Người kt', 'ten_dang_nhap': 'ketoan@thu.vn', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})
     kt('Chủ tạo được tài khoản Kế toán', ntk[0] == 200, ntk)
     # Tài khoản mới đã tự có hồ sơ: chỉ đặt lại mã, phòng, ngày vào cho giống bộ mẫu
     db.execute("UPDATE nhan_vien SET ma='NV9',phong_id=(SELECT phong_id FROM nhan_vien WHERE ten='Người hr'),ngay_vao='2025-01-01' WHERE tai_khoan_id=?", (ntk[1]['id'],))
     v['kt'] = db.execute("SELECT id FROM nhan_vien WHERE ma='NV9'").fetchone()[0]
-    ng = {t: m.nguoi(t) for t in ('chu', 'hr', 'gd', 'ketoan', 'tn', 'a', 'la')}
+    ng = {t.split('@')[0]: m.nguoi(t) for t in ('chu', 'hr', 'gd', 'ketoan@thu.vn', 'tn', 'a', 'la')}
     chu, hr, gd, ktn, tn, a, la = ng.values()
-    kt('HR không cấp được vai Kế toán', hr.post('/tt/api/nhan-su/luu', {'ten': 'X', 'ten_dang_nhap': 'xyz', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})[0] == 403)
+    kt('HR không cấp được vai Kế toán', hr.post('/tt/api/nhan-su/luu', {'ten': 'X', 'ten_dang_nhap': 'xyz@thu.vn', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})[0] == 403)
     kt('màn của Kế toán', ktn.get('/tt/api/toi')[1]['user']['quyen'] == ['tong-quan', 'van-phong', 'ban-do', 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'ho-so-toi', 'phieu-luong'], ktn.get('/tt/api/toi')[1]['user']['quyen'])
     T, tr = '2026-11', {'thang': '2026-11'}
     CHO = {  # đường: vai được qua (mã khác 403)

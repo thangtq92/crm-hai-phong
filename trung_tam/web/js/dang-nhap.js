@@ -29,7 +29,7 @@ App.dangNhap = async () => {
   const gio = new Date().getHours(), chao = gio < 11 ? 'Chào buổi sáng' : gio < 14 ? 'Chào buổi trưa' : gio < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   cong(html`<form class="dn-hop" novalidate><p class="dn-ngay">${icon('lich')}${thuNgay(homNay())}</p><h1>${cai ? 'Tạo tài khoản đầu tiên' : QT ? 'Đăng nhập Quản trị' : chao}</h1><p class="mo">${cai ? 'Đây là tài khoản Chủ hệ thống. Bạn tự đặt mật khẩu và giữ kín.' : QT ? 'Dành cho quản lý và nhân sự.' : 'Đăng nhập một lần, dùng cho mọi dự án của bạn.'}</p>
     ${cai ? oNhap('ten', 'Tên của bạn', html`autocomplete="name"`) : ''}
-    ${oNhap('ten_dang_nhap', 'Tên đăng nhập', html`autocomplete="username" autocapitalize="none" spellcheck="false"`, cai ? 'Viết liền, không dấu' : '')}
+    ${oNhap('ten_dang_nhap', cai ? 'Tên đăng nhập' : 'Email hoặc số điện thoại', html`autocomplete="username" autocapitalize="none" spellcheck="false"`, cai ? 'Email hoặc số điện thoại' : '')}
     ${oNhap('mat_khau', 'Mật khẩu', html`type="password" autocomplete="${cai ? 'new-password' : 'current-password'}"`, cai ? 'Ít nhất 10 ký tự' : '', html`<button type="button" class="dn-mat" aria-pressed="false" aria-label="Hiện mật khẩu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/><path class="gach" d="M4 4l16 16"/></svg></button>`)}
     <p class="dn-hoa" hidden>${icon('canh')}Đang bật Caps Lock</p><p class="dn-loi" role="alert" hidden></p>
     <button class="nut chinh to">${cai ? 'Tạo tài khoản' : 'Đăng nhập'}</button>${cai ? '' : html`<p class="dn-quen">Quên mật khẩu? Nhờ quản trị nhân sự đặt lại giúp bạn.</p>`}</form>`);

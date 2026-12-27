@@ -36,11 +36,12 @@ Hàng ô đầu màn vừa là số đếm vừa là nút lọc. Thỉnh thoản
 
 Bấm [[Thêm người]] rồi điền một lần cho mọi dự án:
 
-1. Gõ tên thật. CRM tự gợi ý [[Tên đăng nhập]], viết liền không dấu, sửa lại được.
+1. Gõ tên thật. Ở ô [[Tên đăng nhập]], nhập email hoặc số điện thoại của người đó. CRM không nhận tên kiểu khác.
 2. [[Vai hệ thống]] để [[Thành viên]], trừ khi người đó làm quản trị.
 3. Đặt [[Mật khẩu ban đầu]]. Ít nhất {{trung_tam/cai_dat_ht.py:MAC_DINH[mk]}} ký tự nếu chưa đổi trong Cài đặt hệ thống, vai quản trị 10 ký tự.
-4. Ở [[Vai trò ở từng dự án]], chọn vai trò cho dự án cần vào. Dự án khác để [[Không vào]].
-5. Bấm [[Tạo tài khoản]].
+4. Điền [[Email]] và [[Ngày sinh]] nếu có. Tên đăng nhập là email thì ô Email để trống cũng được.
+5. Ở [[Vai trò ở từng dự án]], chọn vai trò cho dự án cần vào. Dự án khác để [[Không vào]].
+6. Bấm [[Tạo tài khoản]].
 
 CRM tự tạo luôn hồ sơ nhân viên và người đó phải chấm công từ hôm nay. Tài khoản [[Chủ hệ thống]] thì không phải chấm công. Sau đó mở màn Nhân viên để chọn phòng, ca làm và sửa ngày vào làm. Nếu đã có hồ sơ cùng tên từ trước, CRM không tạo thêm mà nhắc bạn nối tài khoản vào hồ sơ đó.
 
@@ -64,6 +65,16 @@ Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chi
 :::
 
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn.
+
+## Đổi tên đăng nhập kiểu cũ
+
+Tài khoản tạo từ trước có thể đang dùng tên viết liền. Tên đó vẫn đăng nhập được, nhưng nên đổi sang email hoặc số điện thoại:
+
+1. Ở ô lọc [[Mọi tên đăng nhập]], chọn [[Tên đăng nhập kiểu cũ]].
+2. Bấm [[Sửa]] ở từng người, nhập email hoặc số điện thoại, rồi bấm [[Lưu]].
+3. Báo cho người đó tên mới. CRM cũng gửi một thông báo. Mật khẩu giữ nguyên.
+
+Nhân viên không tự đổi được tên đăng nhập, chỉ quản trị đổi được.
 
 ## Nhân viên báo không đăng nhập được
 

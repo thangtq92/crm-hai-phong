@@ -4,7 +4,7 @@ hoi: Lương tháng này tính ra sao, sai thì báo ai?
 tom: Phiếu lương ghi rõ từng dòng cộng, từng dòng trừ. Hồ sơ của tôi giữ số điện thoại, hợp đồng, ngày phép.
 ai: moi_nguoi
 man: phieu-luong, ho-so-toi
-tep: trung_tam/ns_luong.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/ns-ho-so.js
+tep: trung_tam/ns_luong.py, trung_tam/web/js/ns-luong.js, trung_tam/web/js/ns-ho-so.js, loi/web/js/thong-tin-toi.js
 tiep: cham-cong, don-tu
 ---
 Nhận lương mà không biết vì sao ra con số đó thì dễ sinh nghi ngờ. Phiếu lương trong CRM ghi cách tính từng dòng, bạn tự đối chiếu được.
@@ -36,7 +36,7 @@ Lương tháng 10.000.000đ, tháng có 27 công chuẩn, chị Lan có 26 công
 
 :::hinh ns-ho-so-toi Phần liên hệ bạn tự sửa, phần công việc thì báo nhân sự
 phep | Phép năm | Còn mấy ngày, đã duyệt mấy ngày.
-sua | [[Sửa]] | Đổi số điện thoại, email, địa chỉ, người liên hệ khẩn.
+sua | [[Sửa]] | Đổi số điện thoại, email, ngày sinh, địa chỉ, người liên hệ khẩn.
 khan | [[Người liên hệ khẩn]] | Nên có. Công ty gọi số này khi bạn gặp chuyện.
 hd | [[Hợp đồng]] | Loại hợp đồng và ngày hết hạn.
 ts | [[Thiết bị đang giữ]] | Những thứ công ty giao cho bạn. Thiếu hoặc thừa thì báo ngay.
@@ -45,6 +45,16 @@ ts | [[Thiết bị đang giữ]] | Những thứ công ty giao cho bạn. Thi�
 Còn thiếu số điện thoại, địa chỉ hay người liên hệ khẩn thì có dòng nhắc màu vàng. Bấm Sửa để điền.
 
 Sai phòng, chức danh, ngày vào làm hay quản lý trực tiếp thì báo Quản trị nhân sự sửa. Ngày vào làm sai có thể làm sai số ngày phép.
+
+## Đổi avatar, mật khẩu
+
+Bấm tên của bạn ở góc màn hình, chọn [[Thông tin của tôi]]. Trên điện thoại, trong dự án thì bấm Thêm rồi bấm hình người cạnh tên bạn.
+
+- Muốn đổi avatar thì bấm Chọn ảnh, rồi Lưu.
+- Sửa [[Email]], [[Ngày sinh]], [[Giới tính]] ngay trong hộp đó.
+- Muốn đổi mật khẩu thì bấm [[Đổi mật khẩu]], nhập mật khẩu đang dùng rồi nhập mật khẩu mới. Các máy khác đang vào sẽ bị đăng xuất.
+
+[[Tên đăng nhập]] là email hoặc số điện thoại của bạn, chỉ quản trị nhân sự đổi được.
 
 :::do
 Số điện thoại và người liên hệ khẩn đúng, số công trên phiếu khớp với lịch công.

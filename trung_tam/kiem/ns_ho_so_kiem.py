@@ -276,7 +276,13 @@ with May(8721) as m:
                    ('một người đã có hồ sơ thì bỏ cả lượt', {'ds': [{'tai_khoan_id': 8, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}, {'tai_khoan_id': 5, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}]})):
         loi('tạo hàng loạt từ chối ' + ten, hr.post(T, o))
     kt('không tạo dở', [t['id'] for t in hr.get(A)[1]['nhac']['tai_khoan']] == [8])
+    ok('chưa có hồ sơ vẫn lưu được email, ngày sinh', la.post('/tt/api/toi/ho-so', {'email': 'la@thu.vn', 'ngay_sinh': '1998-03-04'}))
     ok('tạo từ tài khoản', hr.post(T, {'ds': [{'tai_khoan_id': 8, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}]}))
+    kt('email, ngày sinh đã khai ở tài khoản đi theo vào hồ sơ', (la.get(A + '/mot')[1]['nv']['email'], la.get(A + '/mot')[1]['nv']['ngay_sinh']) == ('la@thu.vn', '1998-03-04'))
+    ok('có hồ sơ rồi thì tự sửa vào hồ sơ', la.post('/tt/api/toi/ho-so', {'email': 'la2@thu.vn'}))
+    kt('một nguồn: hồ sơ và hộp Thông tin của tôi khớp nhau', la.get(A + '/mot')[1]['nv']['email'] == la.get('/tt/api/toi/ho-so')[1]['email'] == 'la2@thu.vn')
+    ok('nhân viên tự sửa ngày sinh ở Hồ sơ của tôi', la.post(A + '/toi', {'ngay_sinh': '1998-03-05'}))
+    kt('nhân sự thấy ngày sinh mới', la.get('/tt/api/toi/ho-so')[1]['ngay_sinh'] == '1998-03-05' == next(t for t in hr.get('/tt/api/nhan-su')[1]['ds'] if t['id'] == 8)['ngay_sinh'])
     kt('người đó vào được hồ sơ của mình', la.get(A + '/mot')[0] == 200 and not hr.get(A)[1]['nhac']['tai_khoan'])
 
     # ---------- Tài khoản mới tự có hồ sơ ----------
@@ -284,15 +290,20 @@ with May(8721) as m:
         return (u or chu).post('/tt/api/nhan-su/luu', {'ten': ten, 'ten_dang_nhap': k.pop('dn', _khong(ten)), 'vai_he_thong': vai, 'mat_khau': m.mk, **k})
 
     def _khong(ten):
-        return 'tk' + str(abs(sum(map(ord, ten)) * 7 + len(ten)))
+        return 'tk' + str(abs(sum(map(ord, ten)) * 7 + len(ten))) + '@thu.vn'
 
     def ho_so(i):
         c = m.db()
         r = c.execute('SELECT * FROM nhan_vien WHERE tai_khoan_id=?', (i,)).fetchall()
         c.close()
         return [dict(i) for i in r]
+    ma, d = tk('Có Thư', u=hr, dn='0987 654 321', email='cothu@thu.vn', ngay_sinh='1997-07-07')
+    kt('hồ sơ tự tạo giữ email, ngày sinh, số điện thoại vừa nhập', [(r['email'], r['ngay_sinh'], r['sdt']) for r in ho_so(d['id'])] == [('cothu@thu.vn', '1997-07-07', '0987654321')], (d, ho_so(d['id'])))
+    tk('Có Thư', u=hr, id=d['id'], dn='0987654321', email='doi@thu.vn')
+    kt('sửa email ở màn Tài khoản thì vào hồ sơ, nơi thư nhắc lấy địa chỉ', ho_so(d['id'])[0]['email'] == 'doi@thu.vn')
     ma, d = tk('Mới Thử', u=hr, gioi='nu')
     r = ho_so(d['id'])
+    kt('tên đăng nhập là email thì hồ sơ có luôn email', r[0]['email'] == _khong('Mới Thử'))
     kt('tài khoản mới có hồ sơ, phải chấm công', ma == 200 and len(r) == 1 and r[0]['cham'] == 1 and r[0]['gioi'] == 'nu' and r[0]['ngay_vao'] == r[0]['tao'][:10] and r[0]['ma'] in ' '.join(d['bao']) and not d['loi'], (d, r))
     i = d['id']
     ma, d = tk('Mới Thử', 'chu', id=i)

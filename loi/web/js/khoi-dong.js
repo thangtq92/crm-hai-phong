@@ -116,16 +116,13 @@ App.mo = async () => {
       <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`
       <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map((i, k) => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>${sua && k === 1 ? html`<button type="button" class="cong-nhanh" data-cong aria-haspopup="menu" aria-label="Tạo nhanh"><i>${icon('them')}</i></button>` : ''}`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
-  const doiMk = () => App.modal({
-    tieuDe: 'Đổi mật khẩu', rong: 'nho', than: html`<div class="luoi mot">${o('Mật khẩu hiện tại', html`<input type="password" name="old" autocomplete="current-password">`)}${o('Mật khẩu mới', html`<input type="password" name="new" autocomplete="new-password">`, { goi: 'Ít nhất 8 ký tự' })}</div>`,
-    luu: async d => { if (App.trungTam) await trungTam('doi-mk', { cu: d.old, moi: d.new }); else await api.post('/api/password', d); App.toast('Đã đổi mật khẩu'); },
-  });
+  const doiMk = () => App.doiMatKhau(), toiLa = App.trungTam ? [{ ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }] : [];
   const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
   /* Sang dự án khác thì giữ nguyên màn đang xem; dự án kia không có màn đó thì tự về màn đầu */
   const chuyen = b => App.menu(b, [...daCo.ds.map(d => ({ ten: d.ten, anh: d.logo, icon: 'hop', dang: d.ma === MA, lam: () => { if (d.ma !== MA) App.roi(d.duong + (App.hien ? '#' + App.hien : '')); } })),
     (daCo.tong_quan || daCo.nhan_su) && { ten: 'Quản trị', icon: 'caidat', lam: () => App.roi('/admin') }]);
   const goc = $('.khung');
-  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), MUC_TAI_LAI, { ten: Dong.dangTat() ? 'Bật chuyển động' : 'Giảm chuyển động', icon: 'loc', lam: () => Dong.doi() }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
+  on(goc, 'click', '[data-toi]', b => App.menu(b, [...(App.mucNS?.() || []), MUC_TAI_LAI, { ten: Dong.dangTat() ? 'Bật chuyển động' : 'Giảm chuyển động', icon: 'loc', lam: () => Dong.doi() }, ...toiLa, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: doiMk }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
   on(goc, 'click', '[data-them-khach]', () => App.suaKhach());
   on(goc, 'click', '[data-cong]', b => App.menu(b, [App.lenDon?.() && { ten: 'Lên đơn', icon: 'don', lam: () => App.taoDon() }, { ten: 'Thêm khách', icon: 'nguoi', lam: () => App.suaKhach() }, { ten: 'Thêm việc', icon: 'lich', lam: () => App.themViec(homNay(), () => App.lamMoi()) }, { ten: 'Tìm khách để gọi', icon: 'tim', lam: () => { oTim.classList.add('mo-ra'); $('#tim').focus(); } }]));
   on(goc, 'click', '[data-nhom]', b => { const n = b.dataset.nhom, mo = nhomDong.delete(n); if (!mo) nhomDong.add(n); b.setAttribute('aria-expanded', String(mo)); nho.dat('nhom-dong', [...nhomDong].join('|')); });
@@ -134,8 +131,8 @@ App.mo = async () => {
   on(goc, 'click', '[data-them-man]', () => {
     const cho = nhom.map(([t, ds]) => [t, ds.filter(i => !(i === 'cai-dat' && caiOQT)).map(i => ({ ten: tenMenu(i), icon: App.pages[i].icon, duong: '#' + i }))]), cong = (App.mucNS?.() || []).map(m => ({ ...m, roi: true }));
     const d = tamMan({ logo: '/img/logo.png', ten: TEN_DA, duoi, nhom: [...cho, ['Công của tôi', cong]].filter(n => n[1].length), cuoi: html`
-      <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div><button type="button" class="nut-icon" data-tai-lai aria-label="Tải lại bản mới nhất" title="Tải lại bản mới nhất">${icon('lap')}</button><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
-    on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
+      <div class="tam-toi">${chuDau(App.me.name, '', App.me)}<div><b>${App.me.name}</b><small>${App.me.vai_tro}</small></div>${App.trungTam ? html`<button type="button" class="nut-icon" data-tt-toi aria-label="Thông tin của tôi" title="Thông tin của tôi">${icon('nguoi')}</button>` : ''}<button type="button" class="nut-icon" data-tai-lai aria-label="Tải lại bản mới nhất" title="Tải lại bản mới nhất">${icon('lap')}</button><button type="button" class="nut-icon" data-mk aria-label="Đổi mật khẩu">${icon('khoa')}</button><button type="button" class="nut-icon" data-ra aria-label="Đăng xuất">${icon('ra')}</button></div>` });
+    on(d, 'click', '[data-tt-toi]', () => { d.dong(); App.thongTinToi(); }); on(d, 'click', '[data-mk]', () => { d.dong(); doiMk(); }); on(d, 'click', '[data-ra]', () => { d.dong(); ra(); });
   });
   const oTim = $('.tim'), dongTim = App.dongTim = () => { if (!$('#tim')) return; oTim.classList.remove('mo-ra'); $('#tim').value = ''; $('#kq-tim').hidden = true; };
   on(goc, 'click', '[data-mo-tim]', () => { oTim.classList.add('mo-ra'); $('#tim').focus(); });
