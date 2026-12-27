@@ -28,7 +28,7 @@
       const n = ++luot; $$('[data-vd]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vd === ky_)));
       try {
         const D = await api.get('/tt/api/vinh-danh', { ky: ky_ }); if (n !== luot) return;
-        $('[data-vd-ky]', el).textContent = [ky.chu(D.tu, D.den), ...(D.nguon || []).map(d => App.nguonChu(d.nguon, `${d.ten}: nguồn `))].join('. ');
+        $('[data-vd-ky]', el).textContent = [ky.chu(D.tu, D.den), ...(D.nguon || []).map(d => `${d.ten}: nguồn ${d.nguon.chu}`)].join('. ');
         ve($('[data-vd-than]', el), html`<div class="vd-luoi">${Object.keys(MAT).map(k => the(k, D.mat[k]))}</div>`);
       } catch (e) { if (n === luot) ve($('[data-vd-than]', el), html`<p class="mo">Chưa lấy được bảng vinh danh. ${e.message}</p>`); }
     };

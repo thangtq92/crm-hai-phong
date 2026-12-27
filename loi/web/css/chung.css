@@ -19,7 +19,7 @@ h2 { font-size: 16px; line-height: 1.35; font-weight: 660; }
 h3 { font-size: 15px; font-weight: 650; }
 small, .nho-chu { font-size: var(--chu-nho); }
 .mo { color: var(--chu-mo); }
-.nguon-so { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: .86rem; color: var(--chu-mo); } .nguon-so[hidden] { display: none; }
+.nguon-so { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: .86rem; color: var(--chu-mo); }
 .so { font-variant-numeric: tabular-nums; }
 .phai-chu { text-align: right; }
 .xuong { white-space: pre-line; }
@@ -306,7 +306,6 @@ img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64
 .h-khoi > .o-icon { width: 28px; height: 28px; border-radius: 8px; } .h-khoi > .o-icon .icon { width: 16px; height: 16px; color: inherit; margin: 0; }
 
 /* Lớp .tim còn là ô tìm kiếm, làm icon nền tím lệch khỏi ô và biến mất trên điện thoại: trả về đúng chỗ */
-.o-icon.tim { display: grid; flex: none; } .o-icon.tim > .icon { position: static; color: inherit; }
 
 .ket { display: grid; gap: 14px; margin: 0 0 14px; } .ket.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ket.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ket > * { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong); color: var(--chu); font: inherit; text-align: left; text-decoration: none; }

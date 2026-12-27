@@ -24,6 +24,12 @@ _ht, _ht_khoa = (0, None), threading.Lock()
 
 
 # ---------- Lấy số từ các dự án ----------
+def nguon_gon(d):
+    """{ten, luc, chu} của dòng nguồn số, bỏ phần chờ xác nhận vì đó là số cả đội. None nếu dự án không khai."""
+    n = d.get('nguon') if isinstance(d, dict) else None
+    return n and {k: n[k] for k in ('ten', 'luc', 'chu') if k in n}
+
+
 def _hoi(ma, tu, den, dang=None):
     """Số của một dự án, nhớ 60 giây. Đưa danh sách `dang` vào là chịu nhận số cũ: trả ngay, ghi mã vào đó rồi tính lại ở nền; quá cũ mới bắt chờ.
     Kết quả dùng chung giữa các yêu cầu: chỉ đọc, không sửa."""

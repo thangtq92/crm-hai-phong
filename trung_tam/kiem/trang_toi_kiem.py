@@ -12,7 +12,7 @@ with May360(0) as m:
     kt = m.kt
     m.gio(NAY + 'T09:00:00')
     for ma in ('mot', 'hai', 'ba', 'bon'):
-        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6)]))
+        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6)]) | ({'nguon': dict(ten='POS', luc=NAY + 'T08:50:00', chu='POS, lúc 08:50', cho=dict(so=2, tien=9, chu='Chờ xác nhận: 2 đơn'))}))
     chu, a = m.nguoi('chu'), m.nguoi('a')
     T = '/tt/api/'
 
@@ -29,6 +29,9 @@ with May360(0) as m:
 
     # ---------- Vinh danh ----------
     vc, va = chu.get(T + 'vinh-danh?ky=thang')[1]['mat'], a.get(T + 'vinh-danh?ky=thang')[1]['mat']
+    n = chu.get(T + 'vinh-danh?ky=thang')[1]['nguon']
+    gon = {'ten': 'POS', 'luc': NAY + 'T08:50:00', 'chu': 'POS, lúc 08:50'}
+    kt('Vinh danh, trang của nhân viên có câu nguồn số để hiện, không kèm phần chờ của cả đội', n and r['du_an'] and all(d['nguon'] == gon for d in [*n, *r['du_an']]), (n, r['du_an']))
     kt('Đủ năm mặt', set(vc) == {'sale', 'ads', 'cong', 'tra_loi', 'viec'}, list(vc))
     sale = vc['sale']['ds']
     kt('Doanh số: cộng theo người qua mọi dự án, xếp từ cao xuống', sale and not vc['sale']['mau'] and [d['hang'] for d in sale] == list(range(1, len(sale) + 1)) and sorted((d['tien'] for d in sale), reverse=True) == [d['tien'] for d in sale], sale)

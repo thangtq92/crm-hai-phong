@@ -727,18 +727,13 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
       v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }
     } catch { /* mất mạng: lượt sau hỏi lại */ } finally { dang = false; }
   };
-  /* Dòng "Nguồn: POS, lúc mấy giờ" trên các màn có số bán hàng. Dự án không khai thì máy chủ trả rỗng, chỉ hỏi một lần */
-  let khongNguon = false;
-  App.nguonChu = (n, dau = 'Nguồn: ') => n ? `${dau}${n.ten}${n.luc ? `, lúc ${n.luc.slice(0, 10) === homNay() ? n.luc.slice(11, 16) : fmt.gio(n.luc)}` : ', chưa lấy được số'}` : '';
-  App.nguonCho = n => n?.cho?.so ? `Chờ xác nhận: ${fmt.so(n.cho.so)} đơn, ${fmt.tien(n.cho.tien)}, chưa cộng doanh thu` : '';
+  /* Dòng nguồn số, xem nguon_so.py */
   App.nguonSo = async (sau, tu, den) => {
-    if (khongNguon || !sau) return;
-    let o = sau.nextElementSibling; if (!o?.matches('.nguon-so')) { o = document.createElement('p'); o.className = 'nguon-so'; o.hidden = true; sau.after(o); }
-    const k = o.dataset.k = `${tu}|${den}`;
-    try {
-      const n = await api.get('/api/nguon_so', tu && den ? { tu, den } : {}); if (!n.ten) { khongNguon = true; return o.remove(); } if (o.dataset.k !== k) return;
-      o.hidden = false; ve(o, [App.nguonChu(n), n.tien != null && `Tổng doanh thu: ${fmt.tien(n.tien)}, ${fmt.so(n.don)} đơn`, n.ads && `Từ ads: ${fmt.tien(n.ads.dt)}, ${fmt.so(n.ads.don)} đơn`, App.nguonCho(n)].filter(Boolean).map(t => html`<span>${t}</span>`));
-    } catch { if (o.dataset.k === k) o.remove(); } /* màn tự báo lỗi của nó, dòng này không chen thêm */
+    if (!sau || App.koNguon) return;
+    const k = sau.dataset.nguon = tu + '|' + den, n = await api.get('/api/nguon_so', tu && den ? { tu, den } : {}).catch(() => 0);
+    if (sau.dataset.nguon !== k) return;
+    sau.parentNode?.querySelector('.nguon-so')?.remove();
+    if (n.dong) sau.insertAdjacentHTML('afterend', html`<p class="nguon-so">${n.dong.map(t => html`<span>${t}</span>`)}</p>`); else App.koNguon = !!n;
   };
   setInterval(() => App.nhip(), 5000);
   document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true));

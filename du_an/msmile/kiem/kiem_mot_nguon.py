@@ -64,9 +64,9 @@ d = json.loads(r.stdout)
 ok('một ngày: mọi màn cùng số đơn, cùng số tiền', all(v == [6, 6465] for v in d['man'].values()), d['man'])
 ok('một ngày: mọi màn cùng chi ads Facebook, cùng số đơn từ ads', all(v == [4000, 2, 3000] for v in d['ads'].values()), d['ads'])
 n = d['nguon']
-ok('dòng nguồn: tên, tổng doanh thu, từ ads, chờ xác nhận tách riêng', (n['ten'], n['don'], n['tien'], n['ads'], n['cho']) == ('POS', 6, 6465, dict(don=2, dt=3000, chi=4000), dict(so=2, tien=90000)), n)
-ok('người chỉ xem phần mình: dòng nguồn không có số của cả đội', set(d['nguon_sale']) == {'ten', 'luc'}, d['nguon_sale'])
-ok('số gửi Trung tâm có nguồn và phần chờ', all(x['ten'] == 'POS' and x['cho'] == dict(so=2, tien=90000) for x in d['nb']), d['nb'])
+ok('dòng nguồn: tên, tổng doanh thu, từ ads, chờ xác nhận tách riêng', (n['ten'], n['don'], n['tien'], n['ads'], (n['cho']['so'], n['cho']['tien']), len(n['dong'])) == ('POS', 6, 6465, dict(don=2, dt=3000, chi=4000), (2, 90000), 4), n)
+ok('người chỉ xem phần mình: dòng nguồn không có số của cả đội', set(d['nguon_sale']) == {'ten', 'luc', 'chu', 'dong'}, d['nguon_sale'])
+ok('số gửi Trung tâm có nguồn và phần chờ', all(x['ten'] == 'POS' and (x['cho']['so'], x['cho']['tien']) == (2, 90000) for x in d['nb']), d['nb'])
 ok('trước mốc vẫn là bảng cũ', d['cu'] == [[3, 1500], [3, 1500, 7777]], d['cu'])
 ok('khoảng nằm qua mốc: mỗi ngày một nguồn, không cộng hai lần', d['hai'] == [[3 * 2 + 1 + 6, 3000 + 700 + 6465], [13, 10165, 7777 * 2 + 8000]], d['hai'])
 k = {str(i): v for i, v in d['kenh'].items()}

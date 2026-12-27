@@ -138,7 +138,7 @@ def _tinh(db, ky):
             nhanh[p[0]] = (p[1], [phut, luot], {m})
     co_cong, cong = _chuyen_can(ai, tu, den)
     ten = {d['ma']: d['ten'] for d in du_an.danh_sach()}
-    nguon = [{'ma': m, 'ten': ten[m], 'nguon': {k: d['nguon'][k] for k in ('ten', 'luc')}} for m, d in so.items() if isinstance(d, dict) and d.get('nguon')]
+    nguon = [{'ma': m, 'ten': ten[m], 'nguon': g} for m, d in so.items() if (g := toan_canh.nguon_gon(d))]
     return {'tu': tu, 'den': den, 'luc': nen.bay_gio(), 'nguon': nguon, 'mat': {
         'sale': (bool([s for s in sale if s[1][0] > 0]), sorted((s for s in sale if s[1][0] > 0), key=lambda r: -r[1][0])),
         'ads': (bool(ads), sorted((a for a in ads if a[1][0] >= IT_CHI and a[1][2] >= IT_DON and a[1][1] > 0), key=lambda r: r[1][0] / r[1][1])),

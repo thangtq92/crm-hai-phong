@@ -26,7 +26,7 @@ for ma in ('an-cung', 'msmile'):
     d = os.path.join(T, ma); os.makedirs(d, exist_ok=True)
     a = sqlite3.connect('file:' + os.path.join(H, 'du-lieu', ma, 'crm.db').replace('\\', '/') + '?mode=ro', uri=True); b = sqlite3.connect(os.path.join(d, 'crm.db'))
     a.backup(b); a.close(); b.close(); truoc[ma] = so(os.path.join(d, 'crm.db'), *CHUNG)
-bang_cu = so(os.path.join(T, 'msmile', 'crm.db'), "SELECT SUM(doanh_thu) FROM ds_dong WHERE ngay BETWEEN '2026-12-01' AND '2026-12-24' AND (chot=1 OR doi=1)")[0]
+bang_cu = so(os.path.join(T, 'msmile', 'crm.db'), "SELECT SUM(doanh_thu) FROM ds_dong WHERE ngay BETWEEN '2026-11-01' AND '2026-11-26' AND (chot=1 OR doi=1)")[0]
 
 log = open(os.path.join(T, 'may.log'), 'w', encoding='utf-8')
 p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(H, 'chay.py')], cwd=H, stdout=log, stderr=log, env={**os.environ, 'HP_PORT': str(PORT), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': T, 'HP_TB_NHIP': '2'})
@@ -66,11 +66,15 @@ try:
     k = 'tu=2026-12-01&den=2026-12-24'
     for _ in range(40):
         tq = {d['ma']: d for d in chu.goi('GET', '/tt/api/tong-quan?' + k)[1]['ds']}
-        if all(sum(d['ngay'].get('doanh_so', [0])) for d in tq.values()): break
+        if sum(tq['an-cung']['ngay'].get('doanh_so', [0])): break
         time.sleep(.25)
     bc = chu.goi('GET', '/an-cung/api/bao_cao?' + k)[1]['tong']['doanh_thu']
     kt(f'An Cung: Trung tâm khớp màn Báo cáo ({bc:,})', tq['an-cung']['ky']['doanh_so'] == bc, tq['an-cung']['ky'])
-    kt(f'Msmile: Trung tâm khớp bảng Doanh số cũ ({bang_cu:,})', tq['msmile']['ky']['doanh_so'] == bang_cu, tq['msmile']['ky'])
+    for _ in range(40):  # từ 27/11 số lấy từ POS Cake (tinh_tu trong du_an.json), ngày trước đó vẫn là bảng Doanh số cũ
+        ms = next(d for d in chu.goi('GET', '/tt/api/tong-quan?tu=2026-11-01&den=2026-11-26')[1]['ds'] if d['ma'] == 'msmile')['ky']
+        if ms['doanh_so']: break
+        time.sleep(.25)
+    kt(f'Msmile: Trung tâm khớp bảng Doanh số cũ trước ngày lấy số từ POS ({bang_cu:,})', ms['doanh_so'] == bang_cu, ms)
     for ma in truoc:
         h = chu.goi('GET', f'/{ma}/')[1]
         kt(f'{ma}: trang mở đúng dự án', f'data-goc="/{ma}"' in h and 'data-ten=' in h)

@@ -39,7 +39,7 @@
     : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...[...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn`, hinh: ttLogo(d) })),
       ...(D.cty.dv || []).map(d => ({ ten: d.ten, phu: d.so ? `${d.so.xong}/${d.so.tong} hạng mục xong${d.so.tre ? `, ${d.so.tre} trễ hạn` : ''}` : 'Chưa có số', hinh: ttLogo(d) }))] }) : '';
 
-  const chuNguon = (ds, nay) => { const co = ds.filter(d => d.nguon); return co.length ? html`<p class="nguon-so">${co.map(d => html`<span>${App.nguonChu(d.nguon, `${d.ten}: nguồn `)}${nay && d.nguon.cho?.so ? `. ${App.nguonCho(d.nguon)}` : ''}</span>`)}</p>` : ''; };
+  const chuNguon = (ds, nay) => { const co = ds.filter(d => d.nguon); return co.length ? html`<p class="nguon-so">${co.map(d => html`<span>${d.ten}: nguồn ${d.nguon.chu}${nay && d.nguon.cho?.chu ? `. ${d.nguon.cho.chu}` : ''}</span>`)}</p>` : ''; };
   App.page('trang-toi', {
     ten: 'Trang của tôi', icon: 'nguoi',
     async render(el, q) {

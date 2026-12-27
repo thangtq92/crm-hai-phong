@@ -19,7 +19,7 @@ def _cua_minh(x, tu, den):
         s = so.get(d['ma'])
         r = next((r for r in s['nguoi'] if r.get('id') == noi[d['ma']]), {}) if isinstance(s, dict) else None
         kq.append((d | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'duong': f"/{d['ma']}/", 'id': noi[d['ma']], 'loi': s if isinstance(s, str) else '',
-                   'nguon': {k: s['nguon'][k] for k in ('ten', 'luc')} if isinstance(s, dict) and s.get('nguon') else None}, r))
+                   'nguon': toan_canh.nguon_gon(s)}, r))
     return kq
 
 
