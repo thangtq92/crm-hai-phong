@@ -1,5 +1,5 @@
 {
- "_ban": "3.57",
+ "_ban": "3.59",
  "ai-xem-duoc-gi": {
   "loi/crm/quyen.py": "b345c14bf716",
   "loi/web/js/phan-quyen.js": "8baa49e96c20",
@@ -258,7 +258,7 @@
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "ce23caa06537",
   "trung_tam/web/js/du-an.js": "9915384b51df",
-  "trung_tam/web/js/khoi-dong.js": "fc5aa8fb1f3e",
+  "trung_tam/web/js/khoi-dong.js": "91aea4d88b17",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
   "trung_tam/web/js/dang-nhap.js": "b3482478f6dc",
   "trung_tam/tai_khoan.py": "c69ed3c8abb7",
