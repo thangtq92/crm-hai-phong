@@ -4,6 +4,7 @@ from crm.toan_canh import khach_cu
 
 from . import ads_that
 from . import api_phan_tich as pt
+from .api_camp import _nguoi
 from .api_ads import _nap_luc
 from .luat import TU_DON
 
@@ -42,6 +43,25 @@ def _tong(db, tu, den, g):
         return None
     don, dt = db.execute(f"SELECT COUNT(*),COALESCE(SUM(doanh_thu),0) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ?", (tu, den)).fetchone()
     return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.HOA_VON, 2)), pt.hoa_hong(chi, dt) if chi or dt else None
+
+
+def ads_theo_nguoi(db, tu, den):
+    """[[mã người hoặc None, tên, chi, doanh thu, đơn]]. Người làm lấy từ tên chiến dịch (125-MSmile-<mã>-<người>-Mess-...); chiến dịch không ghi người thì bỏ qua.
+    Cùng nguồn với quang_cao(): có số Facebook thì dùng, không thì bảng Google Sheet, không cộng hai nguồn."""
+    nv = [(r['id'], bo_dau(r['name']).split()) for r in db.execute('SELECT id,name FROM users')]
+    for g in (pt.THAT, pt.SHEET):
+        camp = db.execute(f'SELECT camp,SUM(chi) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp', (tu, den)).fetchall()
+        if not camp:
+            continue
+        thu, kq = {r[0]: r for r in db.execute(f"SELECT camp,SUM(doanh_thu),COUNT(*) FROM {g.don} WHERE chot=1 AND camp<>'' AND mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp", (tu, den))}, {}
+        for ten_camp, chi in camp:
+            ten = _nguoi(ten_camp)
+            if ten and chi:
+                o = kq.setdefault(bo_dau(ten), [ai_ban(nv, ten)['id'], ten, 0, 0, 0])
+                _, dt, don = thu.get(ten_camp) or (0, 0, 0)
+                o[2], o[3], o[4] = o[2] + chi, o[3] + (dt or 0), o[4] + don
+        return list(kq.values())
+    return []
 
 
 def quang_cao(db, tu, den):

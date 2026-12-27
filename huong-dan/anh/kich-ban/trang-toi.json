@@ -1,0 +1,3 @@
+[
+ {"ten": "tto-dau", "vai": "mau-a", "trang": "/#trang-toi", "cho": 4000, "cao": 800, "diem": {"cau": "#trang [data-cau]", "vao": "#trang .tto-vao a", "ky": "#trang [data-ky='nay']", "so": "#trang .tm-nhom > *", "viec": "#trang .tto-dem", "cong": "#trang .tto-cong"}}
+]

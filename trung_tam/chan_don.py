@@ -1,0 +1,27 @@
+"""Mức gửi tối đa của chat nội bộ. Bộ đếm nằm ở loi/crm/chong_don.py, dùng chung với phần trả lời khách của dự án."""
+import importlib.util
+import os
+
+from . import nen
+from .nen import Loi, nhat_ky
+
+_s = importlib.util.spec_from_file_location('chong_don', os.path.join(nen.LOI, 'crm', 'chong_don.py'))
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+anh_an_toan = _m.anh_an_toan
+MB = 1024 * 1024
+NHANH = 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'
+MUC = {
+    'tin': [(10, 25, NHANH), (60, 60, 'Bạn gửi hơn 60 tin trong một phút. Chờ một phút rồi gửi tiếp'), (3600, 800, 'Bạn gửi quá nhiều tin trong một giờ. Nghỉ một lát rồi gửi tiếp')],
+    'ca_nhom': [(3600, 10, 'Bạn đã gọi cả nhóm 10 lần trong một giờ. Hãy nhắc đúng người cần xem')],
+    'sua': [(10, 25, NHANH), (60, 90, 'Bạn thao tác nhanh quá, chờ một phút rồi làm tiếp')],
+    'tim': [(60, 90, 'Bạn tìm nhanh quá, chờ một phút rồi tìm tiếp')],
+    'anh': [(60, 60, 'Bạn gửi quá nhiều ảnh trong một phút. Chờ một phút rồi gửi tiếp')],
+    'anh_nang': [(86400, 100 * MB, 'Hôm nay bạn đã gửi hơn 100 MB ảnh. Hãy gửi link thư mục ảnh thay cho từng tấm')],
+}
+TEN = {'tin': 'gửi tin', 'ca_nhom': 'gọi cả nhóm', 'sua': 'sửa tin, thả icon', 'tim': 'tìm tin', 'anh': 'gửi ảnh', 'anh_nang': 'gửi ảnh'}
+_chan = _m.ChongDon(Loi, lambda uid, loai: nhat_ky(uid, 'Chat nội bộ', f'Tạm khóa gửi 5 phút vì {TEN[loai]} dồn dập'))
+
+
+def qua(uid, loai, nang=1, noi_dung=None):
+    _chan.qua(uid, loai, MUC[loai], nang, noi_dung)

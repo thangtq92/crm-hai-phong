@@ -45,7 +45,7 @@ Bấm [[Thêm người]] rồi điền một lần cho mọi dự án:
 CRM tự tạo luôn hồ sơ nhân viên và người đó phải chấm công từ hôm nay. Tài khoản [[Chủ hệ thống]] thì không phải chấm công. Sau đó mở màn Nhân viên để chọn phòng, ca làm và sửa ngày vào làm. Nếu đã có hồ sơ cùng tên từ trước, CRM không tạo thêm mà nhắc bạn nối tài khoản vào hồ sơ đó.
 
 :::do
-Người mới đăng nhập được và thấy đúng dự án của mình. Người chỉ có một dự án thì vào thẳng dự án đó.
+Người mới đăng nhập được và thấy đúng dự án của mình. Màn đầu tiên là [Trang của tôi](trang-cua-toi), bấm tên dự án ở đầu trang để vào làm.
 :::
 
 ## Người nghỉ việc, quên mật khẩu, đổi việc
@@ -114,4 +114,4 @@ Bạn mở thêm một nhãn hàng, cũng bán qua điện thoại như nhãn đ
 
 ## Chuyển qua lại giữa các dự án
 
-Mỗi người đăng nhập một lần, vào màn Vào dự án rồi chọn dự án cần làm. Ai thấy dòng [[Bạn chưa được cấp dự án nào]] thì nhờ quản trị thêm vai trò ở dự án đó.
+Mỗi người đăng nhập một lần, rồi bấm tên dự án ở đầu Trang của tôi, hoặc mở màn Vào dự án để chọn. Ai thấy dòng [[Bạn chưa được cấp dự án nào]] thì nhờ quản trị thêm vai trò ở dự án đó.

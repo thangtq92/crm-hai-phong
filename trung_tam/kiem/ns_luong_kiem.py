@@ -72,7 +72,7 @@ with May(8725) as m:
     ng = {t: m.nguoi(t) for t in ('chu', 'hr', 'gd', 'ketoan', 'tn', 'a', 'la')}
     chu, hr, gd, ktn, tn, a, la = ng.values()
     kt('HR không cấp được vai Kế toán', hr.post('/tt/api/nhan-su/luu', {'ten': 'X', 'ten_dang_nhap': 'xyz', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})[0] == 403)
-    kt('màn của Kế toán', ktn.get('/tt/api/toi')[1]['user']['quyen'] == ['tong-quan', 'van-phong', 'ban-do', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'ho-so-toi', 'phieu-luong'], ktn.get('/tt/api/toi')[1]['user']['quyen'])
+    kt('màn của Kế toán', ktn.get('/tt/api/toi')[1]['user']['quyen'] == ['tong-quan', 'van-phong', 'ban-do', 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'ho-so-toi', 'phieu-luong'], ktn.get('/tt/api/toi')[1]['user']['quyen'])
     T, tr = '2026-11', {'thang': '2026-11'}
     CHO = {  # đường: vai được qua (mã khác 403)
         ('GET', 'thang?thang=2026-11'): 'chu hr gd ketoan', ('GET', f"nguoi?nv={v['a']}&thang=2026-11"): 'chu hr gd ketoan', ('GET', 'quy-dinh'): 'chu gd ketoan', ('GET', 'excel?thang=2026-11'): 'chu gd ketoan',

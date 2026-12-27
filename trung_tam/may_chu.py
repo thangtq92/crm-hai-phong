@@ -24,13 +24,15 @@ HOST = os.environ.get('HP_HOST') or '0.0.0.0'
 PROXY = os.environ.get('HP_PROXY') == '1'  # đứng sau máy chủ web https trên cùng máy: tin địa chỉ do nó ghi
 COOKIE = 'hp' if PORT == 8686 else f'hp{PORT}'  # trình duyệt không tách cookie theo cổng
 LON_NHAT = 12_000_000
+GOI_LON, NHAN_NGUOI, NHAN_HET = 200_000, 8, 24  # gói từ mức này phải giữ chỗ: mỗi người, cả máy chủ
+_dang_nhan, _khoa_nhan = {}, threading.Lock()
 # Chỉ những tiêu đề này của trình duyệt được sang dự án. X-HP-*, Cookie và mọi thứ khác đều bị bỏ
 CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'muc_tieu', 'viec_nhac', 'ns_diem_danh', 'trao_doi', 'trao_doi_phong', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'ns_diem_danh', 'trao_doi', 'trao_doi_phong', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -161,7 +163,7 @@ class H(BaseHTTPRequestHandler):
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
-                return self.trang_chu(q)
+                return self.khung('/')  # màn đầu của mọi người là Trang của tôi, kể cả người chỉ có một dự án
             if method == 'GET' and d in ('/admin', '/admin/'):
                 return self.quan_tri(d)
             if method == 'GET' and d == '/robots.txt':
@@ -193,14 +195,6 @@ class H(BaseHTTPRequestHandler):
 
     def ghi_loi(self):
         logging.exception('%s %s', self.command, self.path.partition('?')[0][:200])
-
-    def trang_chu(self, q):
-        u = self.nguoi()
-        if u and not q and u['vai_he_thong'] == 'thanh_vien':
-            ds = tai_khoan.du_an_cua(u['id'])
-            if len(ds) == 1:
-                return self.sang(f"/{ds[0]['ma']}/")
-        self.khung('/')
 
     def khung(self, duong, man=''):
         https = self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https'
@@ -276,6 +270,22 @@ class H(BaseHTTPRequestHandler):
             n -= len(k)
         return b''.join(kq)
 
+    def doc_lon(self, n):
+        """Đọc gói lớn, có giữ chỗ: nhiều tệp nặng tới cùng lúc thì báo chờ thay vì để máy chủ hết bộ nhớ."""
+        if n <= GOI_LON:
+            return self.doc_het(n)
+        with _khoa_nhan:
+            if _dang_nhan.get(self.tk, 0) >= NHAN_NGUOI or sum(_dang_nhan.values()) >= NHAN_HET:
+                raise Loi('Đang có nhiều tệp tải lên cùng lúc. Chờ vài giây rồi gửi lại', 429)
+            _dang_nhan[self.tk] = _dang_nhan.get(self.tk, 0) + 1
+        try:
+            return self.doc_het(n)
+        finally:
+            with _khoa_nhan:
+                _dang_nhan[self.tk] -= 1
+                if not _dang_nhan[self.tk]:
+                    del _dang_nhan[self.tk]
+
     def doc_than(self, n, tran, u_can):
         """Gói nhỏ đọc hết trước khi từ chối, để Windows không cắt ngang câu báo lỗi."""
         data = self.doc_het(n) if n <= 10_000 else None
@@ -285,7 +295,7 @@ class H(BaseHTTPRequestHandler):
             u_can()
         if n > tran:
             raise Loi('Tệp quá lớn (tối đa 12 MB)' if tran == LON_NHAT else 'Nội dung gửi lên quá dài', 413)
-        data = self.doc_het(n) if data is None else data
+        data = self.doc_lon(n) if data is None else data
         self.dau = time.perf_counter()
         return data
 
@@ -302,7 +312,7 @@ class H(BaseHTTPRequestHandler):
                 raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
         body, data = {}, b''
         if method == 'POST':
-            data = self.doc_than(n, LON_NHAT if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
+            data = self.doc_than(n, (LON_NHAT if r[2] is True else r[2]) if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
             if not r[2]:
                 try:
                     body = json.loads(data or b'{}')

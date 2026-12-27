@@ -1,0 +1,53 @@
+---
+ten: Trang của tôi và bảng vinh danh
+hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm gì, đang đứng ở đâu?
+tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
+ai: moi_nguoi
+man: trang-toi
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
+---
+Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
+
+## Đọc trang này trong nửa phút
+
+:::hinh tto-dau Nửa trên của Trang của tôi
+cau | Câu của ngày | Mỗi ngày một câu, mỗi người một câu khác nhau. Nút tròn ở góc phải đổi sang câu khác.
+vao | Nút vào dự án | Bấm là vào thẳng dự án đó để làm việc.
+ky | [[Hôm nay]] | Đổi sang 7 ngày hoặc tháng này, các ô số đổi theo.
+so | Số của bạn | Doanh số, đơn, khách mới, khách cần gọi, việc quá hạn.
+viec | [[Việc được giao]] | Việc sắp tới hạn đứng trước. Bấm vào việc để mở và báo xong.
+cong | [[Công tháng này tới hôm nay]] | Số công đã có trên số công phải có tới hôm nay.
+:::
+
+Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
+
+:::quan-ly
+Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũng có số bán hàng riêng thì có thêm nút [[Của tôi]] để đổi qua lại. Giám đốc và Kế toán chỉ thấy dự án mình tham gia.
+:::
+
+## Bảng vinh danh tính thế nào
+
+Chọn [[Tuần này]], [[Tháng này]] hoặc [[Tháng trước]]. Mỗi mục lên bảng tối đa {{trung_tam/vinh_danh.py:DAU}} người. Hạng 1 nhận huy hiệu [[Kim cương]], hạng 2 [[Vàng]], hạng 3 [[Bạc]], hạng 4 và 5 [[Đồng]].
+
+| Mục | Ai đứng đầu | Cần ít nhất |
+|---|---|---|
+| [[Ngôi sao doanh số]] | Tổng doanh số ở mọi dự án cao nhất | Có đơn trong kỳ |
+| [[Quảng cáo tối ưu]] | Tiền quảng cáo trên doanh thu thấp nhất | 1 triệu tiền quảng cáo và {{trung_tam/vinh_danh.py:IT_DON}} đơn |
+| [[Chuyên cần]] | Nhiều công nhất trong số người không vắng, không đi muộn | Có chấm công |
+| [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
+| [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
+
+Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+
+:::luu-y
+Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
+:::
+
+## Chỗ ghi chữ Mẫu là gì
+
+Chỗ nào chưa có số thật thì CRM hiện số mẫu cho dễ hình dung, luôn kèm nhãn [[Mẫu]]. Số mẫu không nằm trong khách, đơn, công hay lương. Có số thật thì số mẫu tự biến mất.
+
+:::quan-ly
+Chủ hệ thống xóa hết trong một lần: mở Cài đặt hệ thống, mục [[Trang của tôi]], bấm [[Xóa hết dữ liệu mẫu]]. Cũng ở đó, thêm hoặc sửa danh sách câu của ngày cho hợp với công ty.
+:::

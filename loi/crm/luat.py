@@ -94,6 +94,18 @@ class Luat:
         return rows(db.execute(f"""SELECT o.user_id id, '' ten, SUM(o.loai='Bán') don, SUM(o.total) tien, SUM({khach_cu(db)}) lai
             FROM orders o WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1""", (tu, cong_ngay(den, 1))))
 
+    def ads_theo_nguoi(self, db, tu, den):
+        """Quảng cáo trong kỳ chia theo người làm chiến dịch, cho bảng Vinh danh: [[mã người hoặc None, tên, chi, doanh thu, đơn]]."""
+        if not db.execute('SELECT 1 FROM mkt_chi WHERE ngay BETWEEN ? AND ? LIMIT 1', (tu, den)).fetchone():
+            return []
+        from . import mkt_quang_cao
+        ai, kq = {r[0]: r[1] for r in db.execute('SELECT id,nguoi FROM mkt_camp')}, {}
+        for c in mkt_quang_cao.tinh(db, tu, den)['camp']:
+            if ai.get(c['id']) and c['chi']:
+                g = kq.setdefault(ai[c['id']], [ai[c['id']], '', 0, 0, 0])
+                g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
+        return list(kq.values())
+
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""
         luc = db.execute('SELECT MAX(luc) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]

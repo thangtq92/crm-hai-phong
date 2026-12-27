@@ -15,7 +15,7 @@
   const pt = (a, b) => a == null || !b ? null : a / b * 100;
   const DUOI = { nguy: ['canh', 'Gấp'], canh: ['canh', 'Nên xem'], tin: ['bieudo', 'Để biết'], tot: ['xong', 'Tốt'] };
   /* Tình trạng một người lúc này: đang dùng CRM là chắc nhất, rồi mới tới chấm công */
-  const TT = { on: ['Đang online', 'tot'], lam: ['Đang làm', 'xanh'], roi: ['Hôm nay đã vào', 'tin'], nghi: ['Nghỉ', 'cho'], le: ['Ngày nghỉ', ''], chua: ['Chưa vào', ''], khoa: ['Đã khóa', ''] };
+  const TT = { on: ['Đang mở CRM', 'tot'], lam: ['Trong ca, chưa mở CRM', 'xanh'], roi: ['Hôm nay đã vào', 'tin'], nghi: ['Nghỉ', 'cho'], le: ['Ngày nghỉ', ''], chua: ['Chưa vào', ''], khoa: ['Đã khóa', ''] };
   const TT_HINH = { on: ['may', 'la'], lam: ['viec', 'xanh'], roi: ['dong_ho', 'troi'], nghi: ['lich', 'cam'], le: ['lich', 'xam'], chua: ['nguoi', 'xam'], khoa: ['khoa', 'xam'] };
   const tinhTrang = n => n.tt === 'online' ? 'on' : n.tt === 'khoa' ? 'khoa' : n.tt === 'dang_lam' ? 'lam' : n.tt === 'nghi' ? 'nghi' : n.cong && ['nghi_don', 'nua'].includes(n.cong.tt) ? 'nghi' : n.cong?.tt === 'dang' ? 'lam' : n.giay > 0 || (n.cuoi || '').slice(0, 10) === homNay() ? 'roi' : n.cong && ['nghi', 'le'].includes(n.cong.tt) ? 'le' : 'chua';
   const vong = (tu, mau, chu, nho) => html`<div class="tq-vong" style="--p:${Math.max(0, Math.min(100, tu || 0)).toFixed(1)};--v:${mau}"><b class="so">${chu}</b><small>${nho}</small></div>`;

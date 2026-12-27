@@ -238,7 +238,7 @@ def chay(la, db, goc):
     kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 15)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
-    kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')
+    kt('Một dự án thì trang chính vẫn mở Trang của tôi, không nhảy thẳng vào dự án', tv.get('/')[0] == 200 and not tv.td.get('location'))
     kt('Người quản trị: trang chính để trình duyệt quyết, cua-toi báo đúng màn quản trị', [c.get('/')[0] for c in (chu, nsu, ld)] == [200] * 3 and [(d['tong_quan'], d['nhan_su']) for d in (c.get('/tt/api/cua-toi')[1] for c in (chu, nsu, ld))] == [(True, True), (False, True), (True, False)])
     kt('/admin: nhân viên bị chặn, ba vai quản trị vào được', tv.get('/admin')[0] == 403 and tv.get('/admin/')[0] == 403 and [c.get('/admin')[0] for c in (chu, nsu, ld)] == [200] * 3)
     kt('/admin: chưa đăng nhập chỉ thấy khung đăng nhập, có gạch cuối thì chuyển', la.get('/admin')[0] == 200 and la.get('/admin/')[0] == 302 and la.td['location'] == '/admin')

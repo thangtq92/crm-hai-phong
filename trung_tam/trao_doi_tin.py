@@ -2,27 +2,21 @@
 import json
 import re
 import secrets
-import threading
-import time
 
-from . import nen, thong_bao
+from . import chan_don, nen, thong_bao
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 from .trao_doi_anh import anh_gui
 
 TRANG = 40
 ICON = '👍 ❤️ 😂 😮 😢 🙏 👏 🎉 🔥 ✅ 👀 🙌 💯 💪 🚀 ⭐ 👌 🤝 😍 😊 😁 😅 🤔 😴 😡 👎 ❌ ❗ ❓ ⏰ 📌 📞 📦 💰 🎁 🌸 ☕ 🍻'.split()
-_nhip, _khoa = {}, threading.Lock()
 
 
-def _qua_nhanh(uid):
-    """Chặn gửi dồn: 25 tin trong 10 giây."""
-    nay = time.monotonic()
-    with _khoa:
-        ds = [t for t in _nhip.get(uid, []) if t > nay - 10]
-        if len(ds) >= 25:
-            raise Loi('Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp', 429)
-        _nhip[uid] = ds + [nay]
+def _qua_nhanh(uid, nd='', noi=1):
+    """Chặn gửi dồn, lặp cùng một nội dung, gọi cả nhóm liên tục. noi: số cuộc trò chuyện nhận tin này."""
+    chan_don.qua(uid, 'tin', noi, nd or None)
+    if 'all' in T.NHAC.findall(nd):
+        chan_don.qua(uid, 'ca_nhom')
 
 
 def _loi_tin(v, trong_duoc=False):
@@ -92,6 +86,7 @@ def tim(x):
     q = T.bo_dau(chuoi(x.q.get('q'), 80))
     if len(q) < 2:
         return {'ds': []}
+    chan_don.qua(x.user['id'], 'tim')
     pid = T.trong_phong(x.user['id'], so_nguyen(x.q['p'], 'Cuộc trò chuyện'))['id'] if x.q.get('p') else 0
     mau = '%' + re.sub(r'([\\%_])', r'\\\1', q) + '%'
     return {'ds': T.xep_tin(rows(x.db.execute(f"""SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
@@ -174,7 +169,7 @@ def gui(x):
         if pg['id'] != p['id'] or g['xoa'] or g['kieu'] == 'dong':
             raise Loi('Tin gốc đã thu hồi nên không trả lời được')
         goc = g['goc_id'] or g['id']
-    _qua_nhanh(uid)
+    _qua_nhanh(uid, nd)
     with ghi() as d:
         if d.execute('SELECT 1 FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone():  # hai lượt gửi lại tới cùng lúc
             tid, nhac = d.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone()[0], []
@@ -193,6 +188,7 @@ def sua(x):
         raise Loi('Chỉ sửa được tin của chính bạn, chưa thu hồi và không phải tin chuyển tiếp', 403)
     nd = _loi_tin(x.body.get('nd'), bool(x.db.execute('SELECT 1 FROM tc_anh WHERE tin_id=?', (t['id'],)).fetchone()))
     if nd != t['nd']:
+        chan_don.qua(x.user['id'], 'sua')
         with ghi() as d:
             cu = {r[0] for r in d.execute('SELECT tk_id FROM tc_nhac WHERE tin_id=?', (t['id'],))}
             d.execute('UPDATE tc_tin SET nd=?,sua=?,tim=?,stt=? WHERE id=?', (nd, bay_gio(), T.bo_dau(T.chu_thuong(nd)), T.stt(d), t['id']))
@@ -233,6 +229,7 @@ def tha_icon(x):
     i, co = x.body.get('icon'), x.body.get('co')
     if i not in ICON or not isinstance(co, bool) or t['xoa'] or t['kieu'] == 'dong':
         raise Loi('Không thả được icon này')
+    chan_don.qua(x.user['id'], 'sua')
     with ghi() as d:
         n = d.execute('INSERT OR IGNORE INTO tc_icon VALUES(?,?,?,?)', (t['id'], i, x.user['id'], bay_gio())) if co else d.execute('DELETE FROM tc_icon WHERE tin_id=? AND icon=? AND tk_id=?', (t['id'], i, x.user['id']))
         if n.rowcount:
@@ -259,7 +256,7 @@ def chuyen(x):
     kem = _loi_tin(b.get('kem'), True)
     khoa = khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(10)
     da = lambda d: [r[0] for r in d.execute('SELECT DISTINCT phong_id FROM tc_tin WHERE tk_id=? AND khoa>=? AND khoa<?', (uid, khoa + '-', khoa + '.'))]  # noqa: E731
-    _qua_nhanh(uid)
+    _qua_nhanh(uid, kem, len(noi) + len(ng))
     tu = json.loads(t['chuyen']) if t['chuyen'] and t['kieu'] == 'tin' else {'ten': T.ten_nguoi([t['tk_id']]).get(t['tk_id'], 'Hệ thống') if t['tk_id'] else 'Hệ thống CRM', 'noi': p['ten'] if p['kieu'] == 'nhom' else '', 'luc': t['luc']}
     nd = T.chu_thuong(t['nd'])[:T.DAI]  # tên đã thành chữ, để không nhắc lại người trong nhóm cũ
     anh_ = [tuple(r) for r in x.db.execute('SELECT ma,rong,cao FROM tc_anh WHERE tin_id=? ORDER BY so', (t['id'],))]

@@ -8,6 +8,7 @@ import threading
 import time
 
 from . import don_pos
+from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import ai_chat as ai, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
 
@@ -242,6 +243,13 @@ def tai_lai(x):
 
 
 # ---------- Lệnh ghi sang Pancake, chỉ khi nhân viên bấm ----------
+_chan = ChongDon(Loi)
+MUC = {  # trả lời khách dồn dập thì Facebook dễ khóa Page
+    'tin': [(10, 12, 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'), (60, 40, 'Bạn gửi hơn 40 tin trong một phút, Facebook dễ khóa Page. Chờ một phút rồi gửi tiếp'), (3600, 600, 'Bạn gửi quá nhiều tin trong một giờ, Facebook dễ khóa Page. Nghỉ một lát rồi gửi tiếp')],
+    'anh': [(60, 40, 'Bạn đưa lên quá nhiều ảnh trong một phút. Chờ một phút rồi gửi tiếp'), (3600, 400, 'Bạn đưa lên quá nhiều ảnh trong một giờ. Nghỉ một lát rồi gửi tiếp')],
+}
+
+
 def _duoc_gui(x, hid):
     h = _mot(x, hid)
     if cau_hinh(x.db, ch.MA).get('gui') is False:
@@ -284,6 +292,7 @@ def gui(x):
             raise Loi('Bình luận chỉ gửi được chữ')
         if chu or not isinstance(anh, list) or len(anh) > 10 or not all(isinstance(a, str) and 0 < len(a) <= 300 for a in anh):
             raise Loi('Mỗi lần gửi tối đa 10 ảnh, không kèm chữ')
+        _chan.qua(x.user['id'], 'tin', MUC['tin'])
         return _gui_tin(x, h, {'action': 'reply_inbox', 'content_ids': anh}, '', [['Ảnh', '', '']] * len(anh))
     if not chu:
         raise Loi('Nhập nội dung trước khi gửi')
@@ -295,6 +304,7 @@ def gui(x):
         if not r:
             raise Loi('Chưa có bình luận nào của khách để trả lời')
         than = {'action': 'reply_comment', 'message_id': r[0], 'message': chu}
+    _chan.qua(x.user['id'], 'tin', MUC['tin'], noi_dung=f"{h['id']} {chu}")
     return _gui_tin(x, h, than, chu, [])
 
 
@@ -306,6 +316,9 @@ def len_anh(x):
         raise Loi('Bình luận chỉ gửi được chữ')
     if not kieu or len(x.raw) > 500_000:
         raise Loi('Ảnh chưa đúng loại hoặc quá nặng')
+    if not anh_an_toan(x.raw):
+        raise Loi('Ảnh hỏng hoặc kích thước quá lớn')
+    _chan.qua(x.user['id'], 'anh', MUC['anh'])
     goi = ch.Goi(h['page_id'])
     return {'ma': _goi_pc(lambda: goi.len_anh(x.raw, kieu))}
 

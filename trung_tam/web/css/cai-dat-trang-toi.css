@@ -1,0 +1,3 @@
+/* Cài đặt hệ thống, mục Trang của tôi */
+.ct-khoi { margin-top: 14px; } .ct-hang { display: flex; align-items: center; gap: 8px; padding: 4px 0; } .ct-hang select { flex: 0 0 170px; } .ct-hang input { flex: 1; min-width: 0; } .ct-duoi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 860px) { .ct-hang { flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--vien); } .ct-hang select { flex: 1; } .ct-hang input { order: 1; flex: 1 0 100%; } }

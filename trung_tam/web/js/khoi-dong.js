@@ -3,7 +3,7 @@
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
 const NHOM_QT = [['', ['tong-quan', 'muc-tieu', 'chat-nb', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
-const NHOM_ND = [['', ['chon', 'muc-tieu', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
+const NHOM_ND = [['', ['trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
 /* Link gửi cho nhau: /<dự án>/<màn>, /admin/<màn>, /toi/<màn>. Máy chủ trả tên và ảnh của màn cho Zalo, Facebook (man_hinh.py); đăng nhập xong thì vào màn thật */
@@ -12,7 +12,7 @@ const LINK_MAN = location.pathname.match(/^\/([a-z][a-z0-9-]{1,30})\/([a-z][a-z0
 const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc';
 let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
 /* Có dự án thì màn đầu luôn là chọn dự án; chưa được gắn dự án nào mới vào màn quản trị */
-const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'muc-tieu', 'chat-nb', 'thong-bao'].includes(i))) || 'chon';
+const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : 'trang-toi';
 App.laQT = () => !!App.me && App.me.vai !== 'thanh_vien';
 /* Màn thuộc khu đang mở. Người quản trị: bảng công cả công ty ở /admin; chưa có hồ sơ nhân viên thì khu làm việc không có chấm công, đơn từ */
 const oKhu = id => App.duocVao(id) && (QT ? QT_MAN.includes(id) && (id !== 'cham-cong' || App.me.ns.hr)
@@ -74,23 +74,22 @@ App.mo = async () => {
   if (LINK_MAN) { const [, khu, man] = LINK_MAN; return location.replace(({ admin: '/admin#', toi: '/?o=1#' }[khu] || `/${khu}/#`) + man + location.search); }
   if (QT && !App.laQT()) return location.replace('/'); /* vừa đăng nhập ở /admin bằng tài khoản nhân viên */
   _cua = await api.get('/tt/api/cua-toi');
-  const kia = MAN.includes(vaiTro) ? khuKia(vaiTro) : location.hash && !noi ? khuKia(location.hash) : !QT && App.laQT() && !_cua.ds.length && !vaiTro && !noi && !q.has('o') ? '/admin' : '';
+  const kia = MAN.includes(vaiTro) ? khuKia(vaiTro) : location.hash && !noi ? khuKia(location.hash) : '';
   if (kia) return location.replace(kia);
   const [, ma, manVe] = noi.match(VE) || [], dich = _cua.ds.find(d => d.ma === ma);
   /* Vừa được dự án đẩy về mà lại gửi sang ngay thì có thể lặp mãi: trong 10 giây chỉ gửi một lần */
   const vuaGui = Date.now() - (+sessionStorage.getItem('tt-ve') || 0) < 10000;
   if (dich && !vuaGui) { sessionStorage.setItem('tt-ve', Date.now()); return location.replace(dich.duong + (manVe || (VE.test('/da/' + location.hash) ? location.hash : ''))); } /* mở link có màn sẵn mà chưa đăng nhập: vào đúng màn đó */
-  if (!QT && !vaiTro && !noi && (!location.hash || App.la('thanh_vien') && !q.has('o')) && _cua.ds.length === 1 && !vuaGui) return location.replace(_cua.ds[0].duong);
   if (location.search) history.replaceState(null, '', (QT ? '/admin' : App.la('thanh_vien') && MAN.includes(vaiTro) && vaiTro !== 'chon' || q.has('o') ? '/?o=1' : '/') + location.hash); /* o=1: tải lại trang vẫn ở phần Nhân sự, không bị đẩy sang dự án */
   App.me.name = App.me.ten; _toi = vaiTro;
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', chon: 'Vào dự án', 'chat-nb': 'Chat', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
-  const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), ...(QT ? [] : ['muc-tieu', 'chon']), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k && i !== 'chat-nb').slice(0, ds.includes('chat-nb') ? 3 : 4).concat(ds.includes('chat-nb') ? 'chat-nb' : []).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
+  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', 'trang-toi': 'Của tôi', chon: 'Vào dự án', 'chat-nb': 'Chat', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), ...(QT ? [] : ['trang-toi', 'chon', 'muc-tieu']), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k && i !== 'chat-nb').slice(0, ds.includes('chat-nb') ? 3 : 4).concat(ds.includes('chat-nb') ? 'chat-nb' : []).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.me = null; location.hash = ''; App.dangNhap(); };
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */
-  const sangKhu = QT ? { ten: 'Về trang làm việc', icon: 'phai', duong: _cua.ds.length ? '/' : '/?o=1' } : App.laQT() ? { ten: 'Quản trị', icon: 'caidat', duong: '/admin' } : null;
+  const sangKhu = QT ? { ten: 'Về trang làm việc', icon: 'phai', duong: '/' } : App.laQT() ? { ten: 'Quản trị', icon: 'caidat', duong: '/admin' } : null;
   const ngoai = [...(QT ? (App.la('chu') ? _cua.ds : []).map(d => ({ ten: 'Cài đặt ' + d.ten, icon: 'caidat', anh: d.logo, duong: d.duong + '#cai-dat' })) : []), sangKhu].filter(Boolean);
   const mucNgoai = m => html`<a class="muc" href="${m.duong}" title="${m.ten}" data-roi>${m.anh ? html`<img class="logo-da" src="${m.anh}" alt="">` : icon(m.icon)}<span>${m.ten}</span></a>`;
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
