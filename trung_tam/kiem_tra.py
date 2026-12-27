@@ -2,6 +2,7 @@
 Mở một Trung tâm riêng trong thư mục tạm với dự án giả (kiem/du_an_gia.py), không đụng dữ liệu thật."""
 import concurrent.futures as cf
 import datetime as dt
+import ctypes
 import gzip
 import hashlib
 import http.client
@@ -92,7 +93,16 @@ def con_song(pid):
                 return f.read().rsplit(')', 1)[1].split()[0] != 'Z'
         except OSError:
             return False
-    return str(pid) in subprocess.run(['tasklist', '/fi', f'pid eq {pid}', '/nh'], capture_output=True, text=True).stdout
+    k = ctypes.WinDLL('kernel32', use_last_error=True)  # hỏi thẳng Windows: gọi tasklist mất tới 3 giây khi máy bận, đo sai thời gian tắt
+    k.OpenProcess.restype, k.OpenProcess.argtypes = ctypes.c_void_p, (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
+    k.WaitForSingleObject.argtypes, k.CloseHandle.argtypes = (ctypes.c_void_p, ctypes.c_uint32), (ctypes.c_void_p,)
+    h = k.OpenProcess(0x100000, 0, pid)  # SYNCHRONIZE
+    if not h:
+        return ctypes.get_last_error() != 87  # 87: không còn tiến trình này
+    try:
+        return k.WaitForSingleObject(h, 0) != 0
+    finally:
+        k.CloseHandle(h)
 
 
 GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
@@ -188,8 +198,12 @@ def nang_cap():
 def pid_con(cha):
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
-    r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True)
-    return [int(x) for x in r.stdout.split() if x.isdigit()]
+    for _ in range(3):  # máy bận thì Windows có lúc trả về rỗng
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True, errors='replace')
+        if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
+            return con
+        print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
+    return []
 
 
 def chay(la, db, goc):
