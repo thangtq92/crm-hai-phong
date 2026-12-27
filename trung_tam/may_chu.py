@@ -29,7 +29,7 @@ CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-n
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong'):
+for _m in ('api_du_an', 'api_ban_do', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 

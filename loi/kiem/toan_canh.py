@@ -9,9 +9,9 @@ MA = """import sys, json; sys.path.insert(0, sys.argv[1])
 from crm import core, du_an, noi_bo
 du_an.nap_api()
 import crm.api_don
-def goi(duong, q):
+def goi(duong, q, m='GET'):
     try:
-        with core.doc() as db: return noi_bo.DUONG['GET', duong](db, {}, q)
+        with core.doc() as db: return noi_bo.DUONG[m, duong](db, {}, q)
     except core.Loi as e: return {'loi': e.msg}
 print(json.dumps([goi(*x) for x in json.loads(sys.argv[2])]))"""
 

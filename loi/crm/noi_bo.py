@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, quyen, rules, sao_luu, toan_canh
+from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, kiem_so, quyen, rules, sao_luu, toan_canh
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
@@ -140,6 +140,23 @@ def tin(db, b, q):
     return bao_tin.tat_ca(db, moc if isinstance(moc, dict) else {})
 
 
+def so_kiem(db, b, q):
+    """Kết quả Kiểm tra dữ liệu, chỉ số đếm: không có tên dòng, mã đơn hay tên người. Chưa kiểm được thì so, tien là None.
+    Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không."""
+    kiem_so.nap()
+    ds = kiem_so.tom_tat(db)
+    kin = {m for m, p in kiem_so.SO.items() if set(p.quyen) - {'don', 'xem_het'}}
+    return {'luc': max((d['luc'] for d in ds), default=''), 'dang': bool(kiem_so.dang()),
+            'ds': [{k: d[k] for k in ('ma', 'ten', 'nhom', 'muc', 'tt', 'so', 'tien', 'loi', 'vi_sao', 'cach_sua')} | ({'tien': None} if d['ma'] in kin else {}) for d in ds]}
+
+
+def chay_kiem(db, b, q):
+    """Kiểm lại ngay, chạy nền. Trả {dang}: Trung tâm hỏi lại GET /noi-bo/kiem-so tới khi xong."""
+    kiem_so.nap()
+    kiem_so.chay_nen()
+    return {'dang': True}
+
+
 def bo_nho(db, b, q):
     return core.bo_nho() | giao_dien.so_lieu()
 
@@ -184,4 +201,4 @@ def sao_luu_ngay(db, b, q):
 
 DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
-         ('GET', '/noi-bo/toan-canh'): so_toan_canh}
+         ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}

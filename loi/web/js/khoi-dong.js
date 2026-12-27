@@ -7,7 +7,7 @@ const NHOM_MAN = [
   ['Marketing', ['mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
-  ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'cham-diem']],
+  ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'cham-diem']],
   ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
 ];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong ở trên, tên dự án ngay dưới; logo riêng của dự án chỉ ở menu chọn dự án */

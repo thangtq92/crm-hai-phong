@@ -259,6 +259,7 @@
 
       d = await nap();
       veDau(); veBang();
+      if (q0.mo) { history.replaceState(null, '', '#khach'); App.moKhach(q0.mo); } // liên kết mở thẳng một khách
     },
   });
 })();

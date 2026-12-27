@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
@@ -32,13 +32,14 @@ if du_an.D['ket_noi']:
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
 du_an.nap_api()
+importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên
 
 PORT = int(os.environ.get('CRM_PORT') or 8686)
 CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạng: tên header mang IP thật, vd CF-Connecting-IP
 KHOA_THU = {'/api/setup', '/api/mau/xoa', '/api/nhan_vien/luu', '/api/password', '/api/vai_tro/luu', '/api/vai_tro/xoa'} if CONG_KHAI else set()
 GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
-KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
+KHONG_GHI = {'/api/kiem_so/chay', '/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
@@ -456,6 +457,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
+    threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
     ip = ip_mang()
     print(f'CRM {du_an.TEN} đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if ip:
