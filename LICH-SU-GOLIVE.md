@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.60 (đang chạy)** | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
+| **3.61 (đang chạy)** | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
+| 3.60 | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
 | 3.59 | 27/12/2026 18:57 | Xem việc trước khi nhận; danh sách chức danh; đơn, tìm khách, báo cáo nhanh hơn khi dữ liệu nhiều | g6b52e396 |
 | 3.58 | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
 | 3.57 | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
@@ -88,6 +89,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.61, 27/12/2026 19:29
+
+**Cập nhật**
+- Trang của tôi: màn đầu tiên sau khi đăng nhập. Có câu của ngày trên ảnh cảng Hải Phong, số của mình hôm nay, việc được giao, công trong tháng và nút vào từng dự án.
+- Bảng vinh danh năm mặt: Ngôi sao doanh số, Quảng cáo tối ưu, Chuyên cần, Phản hồi nhanh, Hiệu suất công việc. Huy hiệu Kim cương, Vàng, Bạc, Đồng. Số tiền của người khác chỉ người có quyền mới thấy.
+- Dữ liệu mẫu có nhãn Mẫu ở chỗ chưa có số thật. Chủ hệ thống xóa hết ở Cài đặt hệ thống, mục Trang của tôi. Cũng ở đó sửa được danh sách câu của ngày.
+- Sức khỏe hệ thống có khối Hiệu năng, chịu tải: số thật 7 ngày và kết quả thử tải trên bản sao.
+- Chat nội bộ và trả lời khách: giới hạn số tin mỗi 10 giây, mỗi phút, mỗi giờ; chặn lặp một câu; giới hạn tổng dung lượng ảnh mỗi ngày; cố gửi tiếp thì tạm khóa gửi 5 phút.
+- Tổng quan, Từng người: đổi nhãn thành Đang mở CRM và Trong ca, chưa mở CRM cho khỏi hiểu nhầm.
+
+**Đã sửa lỗi**
+- Một ảnh nhẹ vài KB nhưng bung ra hàng trăm triệu điểm có thể làm treo máy người nhận: nay bị chặn.
+- Nhiều người cùng đưa ảnh nặng lên một lúc có thể làm máy chủ hết bộ nhớ: nay có giới hạn số tệp nhận cùng lúc.
+
+**Lỗi phát hiện, chưa sửa**
+- Khi số đơn lên gấp tám lần hiện nay, báo cáo tùy chỉnh cả năm và Chăm lại khách hàng vẫn còn chậm.
+
+**Nguy cơ còn lại**
+- Các mức chặn gửi dồn và mức tối thiểu để lên bảng vinh danh là mức tự đặt, theo dõi vài ngày rồi chỉnh nếu có người bị chặn nhầm.
+- Người chỉ có một dự án trước đây vào thẳng dự án, nay qua Trang của tôi nên thêm một lần bấm.
+- Bản quay lại: `/root/truoc-gde5ac0a1.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.60, 27/12/2026 19:09
 
