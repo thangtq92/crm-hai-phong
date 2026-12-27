@@ -6,7 +6,7 @@ import re
 
 # Đường cố ý mở cho mọi người đã đăng nhập, hoặc chưa đăng nhập: chỉ trả, sửa phần của chính người gọi hay thông tin chung
 CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/nhip', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao', '/tt/api/ra', '/tt/api/nhip', '/tt/api/su-co',
-       '/api/anh', '/tt/api/ns/dem'}  # ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
+       '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau'}  # bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
 CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao'}  # chưa đăng nhập cũng gọi được
 
 
