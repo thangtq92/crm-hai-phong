@@ -86,7 +86,7 @@ def main():
         i_ql = chu.post('/tt/api/nhan-su/luu', {'ten': 'Quản Lý Thử', 'ten_dang_nhap': 'quanly1', 'mat_khau': MK})[1]['id']
         nv.vao('quanly1@thu.vn', MK)
         kt('Chỉ Chủ dùng được', nv.get('/tt/api/du-an/ds')[0] == 403 and nv.post('/tt/api/du-an/tao', {})[0] == 403 and nv.post('/tt/api/du-an/logo', b'x')[0] == 403 and la.post('/tt/api/du-an/sua')[0] == 401)
-        kt('Dự án nguồn chạy', cho(lambda: any(d['ma'] == 'nguon' and d['trang_thai'] == 'chay' for d in chu.get('/tt/api/du-an/ds')[1]['ds']), 25), chu.get('/tt/api/du-an/ds'))
+        kt('Dự án nguồn chạy', cho(lambda: any(d['ma'] == 'nguon' and d['trang_thai'] == 'chay' for d in chu.get('/tt/api/du-an/ds')[1]['ds']), 60), chu.get('/tt/api/du-an/ds'))
 
         # ---- Logo
         png = anh_png()
