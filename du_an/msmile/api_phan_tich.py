@@ -297,6 +297,7 @@ def _ngan(db, den, dk, hop_camp, khoa, caps, g=CHUNG, moc_id=ads.NGAY_CO_ID, qc=
                 x['ss'] = _doi(x['roas'], o[NGAN[0]]['roas']) if n != NGAN[0] and moc[n][0] >= moc_id else None
                 x['ss_chi'] = _doi(x['chi'], x.pop('chi_truoc'))
                 x['ss_dt'] = _doi(x['dt'], x.pop('dt_truoc')) if moc[n][1] >= moc_id else None
+        nhom.default_factory = lambda: {n: dict(chi=0, dt=0, don=0, roas=None, ss=None, ss_chi=None, ss_dt=None) for n in NGAN}  # dòng đã ngừng từ trước đó: vẫn đủ ô, không có số
     return ra
 
 

@@ -52,6 +52,9 @@ kq['cu'] = [nb('/noi-bo/so-ngay', tu=ng(-3), den=ng(-3))['ngay'][ng(-3)][k] for 
 kq['hai'] = [sum(d[k] for d in nb('/noi-bo/so-ngay', tu=ng(-3), den=ng(0))['ngay'].values()) for k in ('don_moi', 'doanh_so')], tong(api('/api/ads/phan_tich', tu=ng(-3), den=ng(0)))[:3]
 kq['kenh'] = {d['id']: d['kenh'] for d in ds['ds']}; kq['ma'] = [fbkh, zl, tay]
 kq['xem_don'] = sorted(r['doanh_thu'] for r in api('/api/ads/phan_tich/don', tu=ng(-3), den=ng(0))['ds'])
+db.execute("INSERT INTO fb_camp(id,ten,tk,mess) VALUES('k2','lâu rồi','TK 1',1)"); db.execute("INSERT INTO fb_qc(id,camp_id) VALUES('100000002','k2')")
+db.execute("INSERT INTO fb_qc_ngay(ngay,qc_id,camp_id,chi,tin_nhan) VALUES(?,'100000002','k2',900,1)", (ng(-20),))
+r = p.tinh(db, ng(-25), ng(0), p._loc({}), 'camp', p.THAT); kq['lau'] = [(x['chi'], x['roas3']) for x in r['lang_phi']['ds'] if x['ten'] == 'lâu rồi']
 print(json.dumps(kq))"""
 
 moc = (dt.date.today() - dt.timedelta(days=1)).isoformat()
@@ -72,5 +75,6 @@ ok('khoảng nằm qua mốc: mỗi ngày một nguồn, không cộng hai lần
 k = {str(i): v for i, v in d['kenh'].items()}
 ok('không có ID quảng cáo thì là tự nhiên hoặc Zalo, kể cả khi hồ sơ hay người sửa ghi Facebook', [k[str(i)] for i in d['ma']] == ['tu_nhien', 'zalo', 'tu_nhien'], (d['kenh'], d['ma']))
 ok('danh sách đơn đứng sau con số cộng đúng bằng tổng', sum(d['xem_don']) == 10165, d['xem_don'])
+ok('camp ngừng chạy hơn 14 ngày: xem khoảng dài vẫn ra số, ROAS 3 ngày để trống', d['lau'] == [[900, None]], d['lau'])
 print(f'Đúng {so[0]}, sai {so[1]}')
 sys.exit(so[1] > 0)
