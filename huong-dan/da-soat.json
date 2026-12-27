@@ -301,15 +301,17 @@
   "loi/crm/nguon/pk_chat.py": "becff6e921d4"
  },
  "trao-doi-noi-bo": {
-  "loi/web/js/trao-doi.js": "7efc7e8e0617",
-  "trung_tam/web/js/trao-doi-man.js": "a389f93c5e19",
-  "trung_tam/web/js/trao-doi-ve.js": "562bed41af44",
+  "loi/web/js/trao-doi.js": "7c0e6285f004",
+  "trung_tam/web/js/trao-doi-man.js": "87940446a3bf",
+  "trung_tam/web/js/trao-doi-ve.js": "9d1b2c818258",
   "trung_tam/web/js/trao-doi-soan.js": "71a3791a75d6",
-  "trung_tam/web/js/trao-doi-hop.js": "23a78f5ffe80",
+  "trung_tam/web/js/trao-doi-hop.js": "6896694d4566",
+  "trung_tam/web/js/trao-doi-lenh.js": "4e3e6b330cb0",
   "trung_tam/web/js/trao-doi-nhom.js": "2d8f8dd00a21",
-  "trung_tam/trao_doi.py": "586473d27bf7",
+  "trung_tam/trao_doi.py": "2eff27ce329a",
   "trung_tam/trao_doi_phong.py": "f83a4f732587",
-  "trung_tam/trao_doi_tin.py": "6ef1b4f6f17b",
+  "trung_tam/trao_doi_tin.py": "80d0a3326b7f",
+  "trung_tam/trao_doi_ghim.py": "887047e9533f",
   "trung_tam/trao_doi_anh.py": "84659536d047",
   "trung_tam/trao_doi_viec.py": "9cbba22d35b1",
   "trung_tam/trao_doi_ht.py": "d0cf5a19e7f4"
