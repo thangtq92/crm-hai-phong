@@ -4,7 +4,7 @@ hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã l�
 tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
