@@ -1,4 +1,5 @@
 """Quyền và vai trò có sẵn của dự án Dịch vụ (du_an.json: "loai": "dich_vu"). quyen.py dùng thay cho bộ của bán lẻ; cách tính, lưu, chỉnh vẫn ở quyen.py."""
+from . import nhan
 
 NHOM = [
     ('Màn hình', [
@@ -9,7 +10,7 @@ NHOM = [
         ('ghi', 'Thêm và sửa dữ liệu', 'Tắt thì chỉ xem, không lưu được gì')]),
     ('Hạng mục', [
         ('hm_giao', 'Lập kế hoạch, giao người làm', 'Thêm, sửa, bỏ giai đoạn và hạng mục'),
-        ('hm_duyet', 'Duyệt phía Hải Phong', 'Không tự duyệt phần mình làm'),
+        ('hm_duyet', f'Duyệt phía {nhan.TEN}', 'Không tự duyệt phần mình làm'),
         ('hm_khach', 'Ghi kết quả khách duyệt', 'Phải có tên người duyệt phía khách và bằng chứng')]),
     ('Kho tri thức', [('tri_sua', 'Thêm, sửa kho tri thức', '')]),
     ('Cài đặt', [
