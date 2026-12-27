@@ -61,7 +61,7 @@
         <small class="mo"><button type="button" class="viec-lien" data-khach="${g.customer_id}">${g.name}</button>${g.so_don ? `, đã mua ${g.so_don} đơn` : ', chưa mua'}</small>
         <div class="viec-hai"><button type="button" class="nut be" data-duyet="0">Từ chối</button><button type="button" class="nut be viec-chinh" data-duyet="1">Đồng ý</button></div></li>`)}</ul>
         ${giam.length > 2 ? html`<button type="button" class="nut phu be viec-du" data-xem-du>Xem thêm ${giam.length - 2} phiếu</button>` : ''}</section>`,
-      d.chua_giao && html`<section class="viec-hang-q"><h3>${d.chua_giao} khách chưa giao</h3><a class="nut be" href="#khach?owner=0">Giao khách</a></section>`,
+      d.chua_giao && html`<section class="viec-hang-q" title="Khách đang theo dõi mà chưa có người phụ trách, không tính khách cũ còn trong kho"><h3>${fmt.so(d.chua_giao)} khách chưa giao ai</h3><a class="nut be" href="#khach?owner=0">Giao khách</a></section>`,
       don.length && html`<section><h3>Đang dồn việc quá hạn</h3><ul class="viec-don">${don.slice(0, 5).map(x => html`<li><button type="button" data-xem-nv="${x.id}" title="Xem việc quá hạn của ${x.name}">${ddNV(x.id)}<span>${x.name}</span><i><u style="width:${Math.round(x.n / max * 100)}%"></u></i><b class="so">${x.n}</b></button></li>`)}</ul></section>`,
     ].filter(Boolean);
     return { so: giam.length + (d.chua_giao ? 1 : 0) + don.length, than: phan };
@@ -100,8 +100,8 @@
             : d.chua_lich && App.co('khach') ? html`<a class="nut" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}">Đặt lịch cho ${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : '');
       };
 
-      ve(el, html`<div class="dau viec-dau-trang"><h1>Việc hôm nay</h1></div>
-        ${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
+      ve(el, html`${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
+        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1></div>
         <div class="viec-tren ${ke ? 'co-ke' : ''}"><div class="khoi viec-tom"><div class="viec-tien-chu"><p>${n.can_lam ? html`Còn <b class="so" data-chay="viec-con">${n.can_lam}</b> việc` : n.xong ? html`<b>Xong hết việc</b>` : 'Hôm nay không có việc'}${caNgay ? html`<small class="so">Đã xong ${n.xong}/${caNgay}</small>` : ''}</p>
               ${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}</div>
             <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i><i class="q" style="width:${pt(n.qua_han)}"></i></div>
@@ -161,7 +161,7 @@
         }));
       };
       on(el, 'click', '[data-mo-quyet]', () => {
-        const h = App.modal({ tieuDe: 'Cần bạn quyết', rong: 'nho', than: html`<div class="viec-quyet">${quyet.than}</div>` });
+        const h = App.modal({ tieuDe: 'Cần bạn quyết', huongDan: 'viec.quyet', rong: 'nho', than: html`<div class="viec-quyet">${quyet.than}</div>` });
         ganQuyet(h, h.dong);
         h.addEventListener('close', () => { if (h.doi) App.lamMoi(); });
       });

@@ -14,12 +14,12 @@ Vào Cài đặt, chọn Quy trình chăm lại.
 ## Bước 1: Xem khách nào đang bị bỏ rơi
 
 :::hinh so-quy-roi Bấm vào từng ô để mở danh sách khách
-ai | [[Chưa ai phụ trách]] | Khách gọi được mà chưa giao cho sale nào.
+ai | [[Khách chờ chia]] | Khách gọi được mà chưa giao cho sale nào.
 trong | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không có ngày gọi, nên không ai được nhắc.
 han | [[Quá hạn chưa gọi]] | Đã tới ngày mà sale chưa gọi.
 :::
 
-Có khách chưa ai phụ trách thì bấm [[Chia khách cho sale]]. Cách chia xem ở bài [Chia khách cũ cho sale gọi lại](chia-khach-cu).
+Có khách chờ chia thì bấm [[Chia khách cho sale]]. Cách chia xem ở bài [Chia khách cũ cho sale gọi lại](chia-khach-cu).
 
 ## Bước 2: Đặt các mốc ngày
 

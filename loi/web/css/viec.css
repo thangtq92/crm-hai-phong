@@ -96,9 +96,10 @@
 @media (max-width: 1000px) and (min-width: 861px) { .viec-dong { grid-template-columns: 34px minmax(110px, 150px) minmax(0, 1fr) 112px 212px; gap: 10px; } .viec-ca-doi .viec-dong:not(.viec-da-xong) { grid-template-columns: 34px minmax(110px, 140px) minmax(0, 1fr) 116px 212px; } .viec-tren.co-ke { grid-template-columns: 1fr; } }
 @media (min-width: 861px) and (pointer: coarse) { .viec-nut .nut.be, .viec-nut .nut-icon { min-height: 40px; min-width: 40px; } .viec-nut { gap: 4px; } }
 @media (max-width: 860px) {
-  .dau.viec-dau-trang { margin: 0 !important; } .viec-dau-trang h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Tên màn nhường chỗ cho câu "Còn mấy việc", nút hướng dẫn nằm cùng hàng câu đó */
+  .dau.viec-dau-trang { position: relative; display: block; height: 0; margin: 0 !important; } .viec-dau-trang h1 { font-size: 0; line-height: 0; } .viec-dau-trang .nut-hd { position: absolute; z-index: 1; top: 7px; right: 8px; margin: 0; width: 44px; height: 44px; } .viec-dau-trang:has(+ .viec-tren .viec-nv) .nut-hd { right: 146px; }
   .viec-tren, .viec-tren.co-ke { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
-  .viec-tom { padding: 6px; } .viec-tien-chu { min-height: 34px; } .viec-tien-chu:has(.viec-nv) { min-height: 44px; } .viec-tien-chu small { display: inline-block; margin-left: 8px; } .viec-nv { flex: 0 1 148px; } .viec-nv select { font-size: 14px; }
+  .viec-tom { padding: 6px; } .viec-tien-chu { min-height: 44px; } .viec-tien-chu p { flex: 0 1 auto; max-width: calc(100% - 184px); line-height: 20px; } .viec-tien-chu p b { font-size: 24px; } .viec-tien-chu p > b:not(.so) { font-size: 17px; } .viec-tien-chu small { display: block; margin: 0; line-height: 18px; white-space: nowrap; } .viec-nv { flex: 0 0 136px; } .viec-nv select { font-size: 14px; }
   .viec-thanh { height: 8px; margin: 5px 6px; } .viec-muc button { flex-direction: column; flex-wrap: nowrap; align-items: center; min-height: 46px; padding: 3px 2px; font-size: 14px; line-height: 19px; }
   /* Một hàng vuốt ngang: việc cần quyết, loại việc, khách chưa có lịch */
   .viec-loc { flex-wrap: nowrap; margin-bottom: 8px; } .viec-loc .tab { max-width: none; padding: 2px; overflow: visible; } .viec-loc .tab button { min-height: 44px; } .viec-chua { margin: 0; }
@@ -118,3 +119,4 @@
   .viec-kq { grid-template-columns: 1fr 1fr; } .viec-kq .the-chon { min-height: 48px; } .viec-kq kbd { display: none; }
   .viec-ghi .nhom-nut:has(.viec-hen) { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); } .viec-hen { padding: 0 4px; } .viec-hang > :first-child { flex: 1 1 100%; } .viec-ghi .cac-chon { display: grid; grid-template-columns: repeat(2, 1fr); } .viec-doi { gap: 10px; } .viec-tin { flex-wrap: wrap; gap: 8px; } .viec-tin p { flex: 1 0 100%; } .viec-ngay { flex-wrap: wrap; }
 }
+.viec-hang-q h3 { text-wrap: balance; }

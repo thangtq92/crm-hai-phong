@@ -12,14 +12,14 @@ Khách mất nhiều nhất không phải vì từ chối, mà vì không ai đ�
 ## Ba kiểu khách bị rơi
 
 :::hinh ban-roi Bấm vào con số để xem đúng những khách đó
-chua | [[Chưa ai phụ trách]] | Số này lớn hơn 0 thì giao khách ngay trong ngày.
+chua | [[Khách chờ chia]] | Số này lớn hơn 0 thì giao khách ngay trong ngày.
 trong | [[Đã giao nhưng trống lịch]] | Nguy hiểm nhất, vì nhìn qua tưởng đã có người lo.
 qua | [[Quá hạn chưa gọi]] | Có lịch rồi, chỉ cần người gọi.
 :::
 
 | Kiểu | Nghĩa là gì | Xử lý |
 |---|---|---|
-| [[Chưa ai phụ trách]] | Có khách, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
+| [[Khách chờ chia]] | Khách gọi được, chưa giao cho ai và chưa có lịch | Giao hoặc chia cho sale |
 | [[Đã giao nhưng trống lịch]] | Có người phụ trách nhưng không việc nào nhắc gọi | Đặt việc tiếp theo |
 | [[Quá hạn chưa gọi]] | Có việc, đã qua ngày mà chưa làm | Nhắc người phụ trách, hoặc giao lại |
 

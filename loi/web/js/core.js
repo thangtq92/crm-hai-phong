@@ -384,9 +384,9 @@ const App = {
       e.preventDefault();
       if (luu && await App.lam($('footer .chinh', d), () => luu(App.form($('form', d)), d))) dong();
     });
-    d.showModal(); mo?.(d);
+    d.showModal(); if (camUng() && document.activeElement?.matches('.nut-hd')) document.activeElement.blur(); mo?.(d);
     /* Máy cảm ứng không tự nhảy vào ô chữ: bàn phím bật lên sẽ che nửa hộp */
-    if (!camUng() && document.activeElement?.matches('dialog, [data-dong]')) $('.than :is(input,select,textarea):not([type=hidden],[type=date],:disabled)', d)?.focus({ preventScroll: true });
+    if (!camUng() && document.activeElement?.matches('dialog, [data-dong], .nut-hd')) $('.than :is(input,select,textarea):not([type=hidden],[type=date],:disabled)', d)?.focus({ preventScroll: true });
     return d;
   },
   hoi(cau, { nut = 'Đồng ý', huy = 'Quay lại', nguy = false, giaiThich = '' } = {}) {
@@ -679,7 +679,8 @@ const LOAI_SO = [[/quá hạn|cần cứu|sự cố|chưa khớp|chưa ai|trốn
   [/nhập|bán ra|bán được|kho|tồn|cuối kỳ|đầu kỳ|món|sản phẩm/, 'hop', 'vang'], [/khách|người|nhân viên|data/, 'khach', 'xanh'], [/ngày|giờ|phép|lễ|lần lấy|chờ/, 'lich', 'vang']];
 const loaiSo = ten => (LOAI_SO.find(([re]) => re.test(String(ten).toLowerCase())) || [0, 'bieudo', 'xanh']).slice(1);
 const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh = false, giai = '' }) => {
-  const [i0, m0] = loaiSo(ten), trong_ = html`<i class="o-icon ${mau || m0}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
+  const [i0, m0] = loaiSo(ten); if ((mau ||= m0) === 'do' && String(so) === '0') mau = 'xam'; /* không có gì xấu thì không đỏ */
+  const trong_ = html`<i class="o-icon ${mau}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
   return href ? html`<a class="o-so ${chinh ? 'chinh' : ''}" href="${href}" title="${giai}">${trong_}</a>` : html`<div class="o-so ${chinh ? 'chinh' : ''}" title="${giai}">${trong_}</div>`;
 };
 

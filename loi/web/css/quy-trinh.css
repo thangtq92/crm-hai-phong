@@ -1,5 +1,5 @@
 /* Quy trình chăm lại trong Cài đặt, và khối khách đang rơi khỏi quy trình */
-.qt-roi { margin-bottom: 14px; } .qt-roi .dai-so { margin-bottom: 0; } .qt-roi-het { margin-bottom: 14px; background: var(--tot-nhat); color: var(--tot); }
+.qt-roi { margin-bottom: 14px; } .qt-roi .dai-so { margin-bottom: 0; } .qt-roi .o-icon.nhat { background: #eef1f6; color: var(--chu-mo); } .qt-roi .o-so:has(> .o-icon.nhat) { --s: #97a3b6; } .qt-roi .o-icon.nhat ~ b { color: var(--chu-mo); } .qt-roi-het { margin-bottom: 14px; background: var(--tot-nhat); color: var(--tot); }
 .qt-roi-lam { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 14px; } .qt-roi-lam p { max-width: 76ch; color: var(--chu-mo); } .qt-roi-lam .nut { flex: none; }
 .qt-ghi { margin-bottom: 14px; }
 .qt-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .qt-hai > .khoi { margin: 0; }

@@ -49,7 +49,7 @@
   App.doiLich = (viec, xong) => {
     const mai = congNgay(homNay(), 1), gio = viec.gio || '';
     App.modal({
-      tieuDe: 'Dời lịch', rong: 'nho', nut: 'Dời lịch',
+      tieuDe: 'Dời lịch', huongDan: 'lich.doi', rong: 'nho', nut: 'Dời lịch',
       than: html`<div class="luoi mot"><div><p><b>${viec.name}</b></p><p class="mo">${tenMoc(viec)}, đang hẹn ${gio ? gioChu(gio) + ' ' : ''}${fmt.ngay(viec.due)}</p>${daDoi(viec)}</div>
         ${oHen('Ngày mới', viec.due < mai ? mai : viec.due, gio)}</div>`,
       luu: async (d, dlg) => {
@@ -63,11 +63,11 @@
     });
   };
 
-  const themViec = (ngay, xong) => {
+  const themViec = App.themViec = (ngay, xong) => {
     const nay = homNay();
     let khach = null, ds = [], luot = 0;
     App.modal({
-      tieuDe: 'Thêm việc', rong: 'nho', nut: 'Thêm việc',
+      tieuDe: 'Thêm việc', huongDan: 'lich.them', rong: 'nho', nut: 'Thêm việc',
       than: html`<div class="luoi mot">
         <div class="o"><span>Khách</span><div data-khach></div></div>
         ${o('Việc cần làm', html`<input name="title" maxlength="200" placeholder="Ví dụ: Gọi hỏi lại về sản phẩm đã tư vấn">`)}
