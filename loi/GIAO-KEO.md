@@ -141,7 +141,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - GET /tt/api/gui-tb/theo-doi {tu, den, id?, kieu?, muc?, tre?, phong?, ai?, trang, moi} (`theo_doi_tin.py`): `{mot, tong, ds, dem, nguoi, phong, cac_phong, giu, nay}`. `muc`: cho (chưa tới máy), nhan, xem, lam, xong, chua_xem. `phut_xem` là tổng phút, chia `co_xem` ra trung bình. POST .../nhac {id} hoặc {dong:[mã]}, cách nhau 10 phút.
   - Chuông hỏi `tb/dem` mỗi 12 giây khi đang mở; thẻ ẩn 30 giây với `?an=1`, không gia hạn phiên. Tin gấp quá 30 phút chưa xem thì tự nhắc một lần, 8 tới 18 giờ.
   - GET /tt/api/ns/dem có thêm `viec`. Loại chuông mới: viec_moi, viec_han, viec_kq, viec_duyet.
-- Phần 3D ở `trung_tam/web/js/vp-*.js`. Sửa bàn ghế, tường (`vp-do.js`, `vp-mat-bang.js`) thì phải tính lại ánh sáng: `node ban-cat/nuong-van-phong.js <thư mục tạm>` rồi `python -X utf8 ban-cat/nuong-anh.py <thư mục tạm>`.
+- Phần 3D ở `trung_tam/web/js/vp-*.js`. Màu, đồng phục theo mùa và ấn phẩm lấy theo Cẩm nang thương hiệu, gom ở `vp-nhan-dien.js` (`VP.dongPhuc(phòng, nữ, tháng, h)` luôn cho cùng kết quả với cùng một người; `VP.sacAnh` đọc màu da, tóc từ ảnh đại diện ngay trên máy người xem). Sửa bàn ghế, thiết bị, tường (`vp-do.js`, `vp-thiet-bi.js`, `vp-mat-bang.js`) thì phải tính lại ánh sáng: `node ban-cat/nuong-van-phong.js <thư mục tạm>` rồi `python -X utf8 ban-cat/nuong-anh.py <thư mục tạm>`.
 
 ### Cách thêm
 - **Thêm quyền**: một dòng trong `NHOM` của `crm/quyen.py`, gắn vào `@route(..., quyen=)` và `App.co()`.

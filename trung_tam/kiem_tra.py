@@ -235,7 +235,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
     kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
-    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 16)
+    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'thiet-bi', 'nhan-dien', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg', '/tt/img/vp-logo.png')] == [200] * 19)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')

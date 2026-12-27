@@ -98,6 +98,18 @@ Người chưa được giao việc, chưa đứng tên mục tiêu nào thì th
 
 Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
 
+### Đồng phục, nội thất và nét mặt
+
+Bàn ghế, cốc, sổ, bút, ấn phẩm và biển tên trong màn này theo nhận diện thương hiệu của công ty. Đồng phục tự đổi theo tháng:
+
+| Tháng | Mọi người mặc |
+|---|---|
+| 11 đến tháng 3 | Vest xanh đậm cài ghim vàng. Phòng Vận hành có người mặc áo gió để đi kho |
+| 4 và 10 | Như mùa lạnh |
+| 5 đến 9 | Sơ mi trắng, Vận hành áo phông. Giám đốc và Lễ tân vẫn mặc vest |
+
+Màu da và màu tóc của nhân vật lấy gần theo ảnh đại diện. Ai chưa có ảnh, hoặc ảnh không rõ mặt, thì dùng nét chung. Muốn giống hơn, hãy đổi ảnh đại diện sang ảnh chụp thẳng, đủ sáng. Nhân vật là hình minh họa, không phải ảnh chụp.
+
 ### Phòng này làm gì, ai đang ở đó
 
 Bấm vào tên phòng để mở thẻ của phòng.
