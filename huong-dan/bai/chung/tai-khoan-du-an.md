@@ -74,7 +74,7 @@ Tài khoản tạo từ trước có thể đang dùng tên viết liền. Tên 
 2. Bấm [[Sửa]] ở từng người, nhập email hoặc số điện thoại, rồi bấm [[Lưu]].
 3. Báo cho người đó tên mới. CRM cũng gửi một thông báo. Mật khẩu giữ nguyên.
 
-Nhân viên không tự đổi được tên đăng nhập, chỉ quản trị đổi được.
+Nhân viên không tự đổi được tên đăng nhập, chỉ quản trị đổi được. Tên đăng nhập là số điện thoại thì gõ có dấu cách hay bắt đầu bằng +84 đều vào được.
 
 ## Nhân viên báo không đăng nhập được
 
