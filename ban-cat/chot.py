@@ -87,7 +87,7 @@ for dot in (range(5), range(5, 10), range(10, len(bo_kiem) - 1), range(len(bo_ki
         time.sleep(.1)
 assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'
 hong = 0
-for n, p, log, giay in chay:
+for n, p, log, giay, _ in chay:
     log.seek(0); d = [x for x in log.read().splitlines() if x.strip()]; dat = giay >= 0 and p.returncode == 0; hong += not dat; log.close()
     print(f"{'ĐẠT ' if dat else 'HỎNG'} {n} ({'quá giờ' if giay < 0 else f'{giay:.0f} giây'}): {d[-1][:150] if d else 'không in gì'}")
     if not dat: print('\n'.join('    ' + x[:220] for x in ([x for x in d if 'HỎNG' in x or 'Error' in x][:8] or d[-8:])))
