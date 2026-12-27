@@ -73,7 +73,7 @@
     "du-an": "tai-khoan-du-an#xem-va-mo-them-du-an",
     "nhan-su": "tai-khoan-du-an",
     "cai-dat-ht": "cai-dat-he-thong",
-    "thong-bao": "thong-bao",
+    "thong-bao": "thong-bao", "chat-nb": "trao-doi-noi-bo",
     "gui-tb": "thong-bao#gui-tin-cho-nhan-vien",
     "suc-khoe": "suc-khoe-he-thong",
     "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
@@ -112,7 +112,7 @@
             "cham-cong",
             "don-tu",
             "cong-luong-cua-toi",
-            "thong-bao"
+            "trao-doi-noi-bo", "thong-bao"
           ]
         }
       ]

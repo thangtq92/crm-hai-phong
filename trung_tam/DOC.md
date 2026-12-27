@@ -57,5 +57,14 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - Lượt gọi không gồm ảnh, tệp giao diện. Lượt hỏi của chính sa bàn không tính vào số đo nào.
 - Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
 
+## Chat nội bộ (mã `trao_doi*.py`, dữ liệu `trao-doi.db`)
+Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy chủ tự kiểm có ở trong phòng không. Người ngoài phòng nhận 404.
+- `GET cho?tu=<stt>&lau=0|1&ddc=` : đường chờ tin. Trả `{stt, toi, so:{chua, nhac, chu_de, viec}, on:[id đang mở CRM], dd: điểm danh đang gọi}`, thêm `tin, ten, phong, ra` khi có gì đổi từ số `tu`, `lai: true` khi phải tải lại từ đầu, `nghi`: số giây nên nghỉ trước khi hỏi tiếp.
+- `GET phong` → `{toi, phong:[...], nguoi:[...], ht:[...]}`. `POST rieng {nguoi}`, `nhom {ten, mo_ta, nguoi}`, `nhom/sua | them | bot | truong | roi | dong | tin-ht`, `tuy {id, ghim, tat}`: trả `{phong}`.
+- `GET tin?p=&truoc=&sau=&quanh=` → `{ds, truoc, sau}`; `chu-de?goc=` → `{goc, ds}`; `chu-de-cua-toi`, `tim?q=&p=`, `viec?cua=toi|giao&xong=0|1` có phân trang.
+- `POST gui {p, nd, khoa, goc, anh:[[mã, rộng, cao]]}`: `khoa` do trình duyệt sinh, gửi lại cùng khóa không ra tin thứ hai. Nhắc tên trong `nd` là `<@id>` hoặc `<@all>`. `sua`, `thu-hoi`, `icon {id, icon, co}`, `chuyen`, `xem {p, den}`, `viec {p, nd, ai, han}`, `viec/xong {id, xong}`.
+- `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
+- Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.

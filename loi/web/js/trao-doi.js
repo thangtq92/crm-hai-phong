@@ -35,7 +35,7 @@
     const t = can.at(-1); if (!t) return;
     const p = ph.get(t.p), chu = chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : '');
     if (document.hidden) {
-      if (NB.baoMay() && giuCho) { const n = new Notification(dau, { body: chu, tag: 'nb' + t.p, icon: (TT ? '/tt' : '') + '/img/icon-192.png' }); n.onclick = () => { focus(); mo(t.p, t.id); n.close(); }; }
+      if (NB.baoMay() && giuCho) { const n = new Notification(dau, { body: chu, tag: 'nb' + t.p, icon: '/tt/img/icon-192.png' }); n.onclick = () => { focus(); mo(t.p, t.id); n.close(); }; }
     } else if (!$('dialog[open]')) App.toast(`${dau}: ${chu}`, 'ok', { lau: 7000, nut: [['Xem', () => mo(t.p, t.id)]] });
   };
 
