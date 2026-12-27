@@ -218,11 +218,11 @@ def _thi_hanh(d, r, boi):
 
 
 def _cung_nghi(n, tu, den):
-    """Người cùng phòng cũng nghỉ hoặc xin nghỉ những ngày đó. Không nói loại nghỉ hay lý do."""
-    if not n['phong_id']:
-        return []
-    return rows(N.db().execute(f"""SELECT n.ten,d.tu,d.den,d.buoi,d.trang_thai FROM don d JOIN nhan_vien n ON n.id=d.nv_id
-        WHERE n.phong_id=? AND n.id<>? AND d.trang_thai IN('cho','duyet') AND d.loai IN({','.join('?' * len(NGHI))}) AND d.tu<=? AND d.den>=? ORDER BY d.tu,n.ten LIMIT 20""", (n['phong_id'], n['id'], *NGHI, den, tu)))
+    """Người cùng phòng cũng nghỉ hoặc xin nghỉ những ngày đó, xét mọi phòng người này đang làm kể cả kiêm nhiệm. Không nói loại nghỉ hay lý do."""
+    con = "tu<=? AND (den='' OR den>=?)"
+    return rows(N.db().execute(f"""WITH o(id) AS (SELECT phong_id FROM nhan_vien WHERE id=? AND phong_id IS NOT NULL UNION SELECT phong_id FROM kiem_nhiem WHERE nv_id=? AND {con})
+        SELECT n.ten,d.tu,d.den,d.buoi,d.trang_thai FROM don d JOIN nhan_vien n ON n.id=d.nv_id
+        WHERE (n.phong_id IN(SELECT id FROM o) OR n.id IN(SELECT nv_id FROM kiem_nhiem WHERE phong_id IN(SELECT id FROM o) AND {con})) AND n.id<>? AND d.trang_thai IN('cho','duyet') AND d.loai IN({','.join('?' * len(NGHI))}) AND d.tu<=? AND d.den>=? ORDER BY d.tu,n.ten LIMIT 20""", (n['id'], n['id'], den, tu, den, tu, n['id'], *NGHI, den, tu)))
 
 
 # ---------- Danh sách ----------

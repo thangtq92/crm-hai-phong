@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS nhan_vien(
 CREATE TABLE IF NOT EXISTS hop_dong(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), loai TEXT NOT NULL, so TEXT NOT NULL DEFAULT '',
   tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', bo INTEGER NOT NULL DEFAULT 0, tao TEXT);
 CREATE INDEX IF NOT EXISTS hd_nv ON hop_dong(nv_id);
+-- Vị trí chính là phong_id, chuc_danh của nhan_vien. Đây là các vị trí làm thêm; den trống = còn hiệu lực. Luật ở ns_kiem_nhiem.py
+CREATE TABLE IF NOT EXISTS kiem_nhiem(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), phong_id INTEGER NOT NULL REFERENCES phong(id), chuc_danh TEXT NOT NULL DEFAULT '', tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '', tao TEXT);
+CREATE INDEX IF NOT EXISTS kn_nv ON kiem_nhiem(nv_id);
+CREATE INDEX IF NOT EXISTS kn_phong ON kiem_nhiem(phong_id);
 CREATE TABLE IF NOT EXISTS tai_san(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), ten TEXT NOT NULL, ma TEXT NOT NULL DEFAULT '', giao TEXT NOT NULL, tra TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS ts_nv ON tai_san(nv_id);
 -- Việc cần làm khi nhận người (vao) và khi nghỉ việc (nghi)
@@ -303,14 +307,37 @@ def dang_lam(n, d):
     return n['ngay_vao'] <= d and not (n['nghi_viec'] and n['ngay_nghi'] and d > n['ngay_nghi'])
 
 
-def gon(ds):
-    """Thêm ảnh, giới tính (từ tài khoản) và tên phòng vào danh sách nhân viên, trả bản ngắn để hiện."""
+def kiem_nhiem(tu=None, den=None):
+    """{nv_id: [{phong_id, phong, chuc_danh}]} những vị trí kiêm nhiệm có hiệu lực trong khoảng ngày, mặc định hôm nay. Bỏ dòng trùng vị trí chính đang giữ."""
+    tu = tu or nay()
+    kq = {}
+    for r in db().execute("""SELECT k.nv_id,k.phong_id,p.ten phong,k.chuc_danh,n.phong_id chinh,n.chuc_danh cd FROM kiem_nhiem k JOIN phong p ON p.id=k.phong_id JOIN nhan_vien n ON n.id=k.nv_id
+        WHERE k.tu<=? AND (k.den='' OR k.den>=?) ORDER BY k.nv_id,k.tu,k.id""", (den or tu, tu)):
+        o, ds = {i: r[i] for i in ('phong_id', 'phong', 'chuc_danh')}, kq.setdefault(r['nv_id'], [])
+        if (r['phong_id'], r['chuc_danh'].casefold()) != (r['chinh'], r['cd'].casefold()) and o not in ds:
+            ds.append(o)
+    return kq
+
+
+def o_phong(g, phong):
+    """Người này (bản gon) có làm ở phòng đó không, kể cả kiêm nhiệm. Bản chốt cũ chưa có 'kiem' thì chỉ tính phòng chính."""
+    return not phong or g['phong_id'] == phong or any(k['phong_id'] == phong for k in g.get('kiem') or [])
+
+
+def chu_kiem(g):
+    """'Marketing (Quay phim), Media' để ghi vào Excel."""
+    return ', '.join(k['phong'] + (f" ({k['chuc_danh']})" if k['chuc_danh'] else '') for k in g.get('kiem') or [])
+
+
+def gon(ds, kiem=None):
+    """Thêm ảnh, giới tính (từ tài khoản), tên phòng và vị trí kiêm nhiệm vào danh sách nhân viên, trả bản ngắn để hiện. kiem: kết quả kiem_nhiem() của khoảng ngày khác hôm nay."""
+    kiem = kiem_nhiem() if kiem is None else kiem
     tk = {r['id']: r for r in nen.db().execute('SELECT id,anh,gioi,ten_dang_nhap,hoat_dong FROM tai_khoan')}
     ph = {r['id']: r['ten'] for r in db().execute('SELECT id,ten FROM phong')}
     kq = []
     for n in ds:
         t = tk.get(n['tai_khoan_id'])
-        kq.append({'id': n['id'], 'ma': n['ma'], 'ten': n['ten'], 'phong_id': n['phong_id'], 'phong': ph.get(n['phong_id'], ''), 'chuc_danh': n['chuc_danh'], 'quan_ly_id': n['quan_ly_id'],
+        kq.append({'id': n['id'], 'ma': n['ma'], 'ten': n['ten'], 'phong_id': n['phong_id'], 'phong': ph.get(n['phong_id'], ''), 'chuc_danh': n['chuc_danh'], 'kiem': kiem.get(n['id'], []), 'quan_ly_id': n['quan_ly_id'],
                    'loai': n['loai'], 'nghi_viec': n['nghi_viec'], 'cham': n['cham'], 'anh': t['anh'] if t else '', 'gioi': n['gioi'] or (t['gioi'] if t else ''), 'dang_nhap': t['ten_dang_nhap'] if t else ''})
     return kq
 

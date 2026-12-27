@@ -178,7 +178,7 @@ with May(8725) as m:
     ma, data = ktn.get(L + 'excel?thang=2026-11')
     bg = doc_xlsx(data)
     cot = bg[0].index('Thực lĩnh')
-    kt('Excel đọc được, dòng cộng khớp', ma == 200 and bg[-1][1] == 'Tổng cộng' and bg[-1][cot] == S2 == sum(i[cot] for i in bg[1:-1]) and {len(i) for i in bg} == {25}, bg[-1])
+    kt('Excel đọc được, dòng cộng khớp', ma == 200 and bg[-1][1] == 'Tổng cộng' and bg[-1][cot] == S2 == sum(i[cot] for i in bg[1:-1]) and {len(i) for i in bg} == {26}, bg[-1])
     kt('mở lại cần lý do, Kế toán không mở được', gd.post(L + 'mo-chot', {'thang': T, 'ly_do': ''})[0] == 400 and ktn.post(L + 'mo-chot', {'thang': T, 'ly_do': 'abc'})[0] == 403)
     kt('Giám đốc mở lại: phiếu ẩn, bản cũ còn', gd.post(L + 'mo-chot', {'thang': T, 'ly_do': 'Tính lại thưởng'})[0] == 200 and a.get(L + 'toi')[1]['phieu'] is None and db.execute('SELECT COUNT(*) FROM luong_chot_cu').fetchone()[0] == 1 and D()['tong_ct'] == S2)
     trinh(S2)

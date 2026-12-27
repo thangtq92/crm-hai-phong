@@ -29,9 +29,10 @@
 .nd-dien { width: 100%; margin-bottom: 14px; } .nd-con { display: none; } .nd-h3 { margin: 18px 0 4px; }
 .nd-phep { overflow-x: visible; }
 
+.nd-ngan { display: none; }
 @media (max-width: 860px) {
   /* Điện thoại: hàng ô tạo nhanh thay cho nút Tạo đơn; tab, tháng và bộ lọc mỗi thứ một hàng */
-  .nd-an-nut { display: none; } .nd-co-tab > h1 { display: none; } .nd-co-tab > .tab { flex: 1 1 0; min-width: 0; } .nd-co-tab > .tab button { flex: 1 0 auto; padding-inline: 9px; } .nd-dau > .nut { padding: 0 13px; }
+  .nd-an-nut { display: none; } .nd-dau .nd-ngan { display: inline; } .trang.trang-don-tu .nd-thanh > .loc select { padding: 0 20px 0 9px; background-position: right 5px center; } .nd-phep.bang.the td .co-dd small { display: block; } .trang-don-tu .khoi-dau:has(.tab) > div:first-child { flex: 1 0 100%; } .trang-don-tu .khoi-dau .tab button { padding-inline: 9px; } .nd-dau > .nut { padding: 0 13px; }
   .nd-nhanh { gap: 6px; } .nd-nhanh button { flex-direction: column; justify-content: flex-start; gap: 6px; padding: 9px 3px; font-size: 12.5px; text-align: center; }
   .nd-so { gap: 10px; } .nd-so > * { flex: 1 1 140px; } .nd-so > .chinh { flex: 1 0 100%; }
   .nd-thanh { align-items: center; gap: 8px; margin-bottom: 10px; } .nd-thanh > .ns-thang { flex: none; gap: 0; margin: 0; } .nd-thanh .ns-thang > b { min-width: 0; font-size: 14px; } .nd-thanh > .loc { flex: 1 1 150px; min-width: 0; margin: 0; padding: 0; }

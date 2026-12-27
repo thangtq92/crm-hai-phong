@@ -503,19 +503,19 @@ def excel(x):
     t = N.thang(x.q.get('thang') or N.nay()[:7])
     ds, c, _ = bang(t)
     cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Lương tháng', 14), ('Công chuẩn', 11), ('Công hưởng lương', 17), ('Lương theo công', 16), ('Phụ cấp', 13), ('Làm thêm', 13), ('Hoa hồng', 13), ('Thưởng, cộng khác', 17), ('Tổng thu nhập', 15),
-           ('Thu nhập chịu thuế', 18), ('BHXH 8%', 12), ('BHYT 1,5%', 12), ('BHTN 1%', 12), ('Giảm trừ gia cảnh', 17), ('Thu nhập tính thuế', 18), ('Thuế TNCN', 12), ('Tạm ứng', 12), ('Trừ khác', 12), ('Thực lĩnh', 15), ('Công ty đóng BH, công đoàn', 26), ('Tổng chi phí', 15), ('Ghi chú', 50)]
+           ('Thu nhập chịu thuế', 18), ('BHXH 8%', 12), ('BHYT 1,5%', 12), ('BHTN 1%', 12), ('Giảm trừ gia cảnh', 17), ('Thu nhập tính thuế', 18), ('Thuế TNCN', 12), ('Tạm ứng', 12), ('Trừ khác', 12), ('Thực lĩnh', 15), ('Công ty đóng BH, công đoàn', 26), ('Tổng chi phí', 15), ('Ghi chú', 50), ('Kiêm nhiệm', 30)]
     qd = c['du_lieu']['qd'] if c else quy_dinh(t)
     ten = {'BHXH 8%': f"BHXH {qd['xh']:g}%", 'BHYT 1,5%': f"BHYT {qd['yt']:g}%".replace('.', ','), 'BHTN 1%': f"BHTN {qd['tn']:g}%"}
-    dong, tong = [[ten.get(i, i) for i, _ in cot]], ['', 'Tổng cộng', ''] + [0] * 21 + ['']
+    dong, tong = [[ten.get(i, i) for i, _ in cot]], ['', 'Tổng cộng', ''] + [0] * 21 + ['', '']
     for r in ds:
         k = r['k']
         if not k:
-            dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *[''] * 21, '. '.join(r['chan'])])
+            dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *[''] * 21, '. '.join(r['chan']), N.chu_kiem(r['nv'])])
             continue
         hh = sum(i['tien'] for i in k['khoan'] if i['loai'] == 'hoa_hong')
         so = [k['luong'][-1]['luong'] if k['luong'] else 0, k['chuan'], k['cong'], k['t_luong'], k['t_pc'], k['t_them'], hh, k['t_khoan'] - hh, k['tong'], k['chiu'], k['bh']['xh'], k['bh']['yt'], k['bh']['tn'], k['giam']['ban_than'] + k['giam']['npt'], k['tinh_thue'], k['thue'], k['tam_ung'], k['tru'],
               k['thuc_linh'], k['bh']['dn'] + k['bh']['kpcd'], k['chi_phi']]
-        dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *so, '. '.join(r['chan'] + r['canh_bao'])])
+        dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *so, '. '.join(r['chan'] + r['canh_bao']), N.chu_kiem(r['nv'])])
         for i, v in enumerate(so):
             tong[3 + i] += v
     if len(dong) > 1:

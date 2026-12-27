@@ -10,6 +10,7 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 |---|---|---|---|---|
 | Nền (đã xong) | `ns_nen.py` | `ns-chung.js` | `ns-chung.css` | `ns_nen_kiem.py`, `ns_quyen_kiem.py` |
 | 1 Hồ sơ | `ns_ho_so.py` | `ns-ho-so.js` (`nhan-vien`, `ho-so-toi`) | `ns-ho-so.css` tiền tố `nh-` | `ns_ho_so_kiem.py` 8721 |
+| 1 Kiêm nhiệm | `ns_kiem_nhiem.py` | khối "Vị trí" trong `ns-ho-so.js`, nhãn `NS.kiem`, `NS.phong` trong `ns-chung.js` | `.nh-vt`, `.ns-kiem`, `.ns-kn` | `ns_kiem_nhiem_kiem.py` 8726 |
 | 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
@@ -42,6 +43,15 @@ Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự 
 - `POST ns/ho-so/nghi-viec` (HR; ngày, lý do, giao cấp dưới cho ai) và `/di-lam-lai`. Tự sinh việc nghỉ việc (Thu hồi thiết bị, Khóa tài khoản CRM và giao lại khách, Bàn giao công việc, Chốt công và phép còn lại, Rút quyền Drive, Slack, trang bán hàng). KHÔNG tự khóa tài khoản: đưa liên kết sang màn Tài khoản (`#nhan-su?id=<tài khoản>`). Quản lý nghỉ thì cấp dưới chuyển sang người được chọn, trưởng phòng bỏ trống.
 - Hợp đồng (thêm, gia hạn, bỏ), tài sản (giao, trả), việc (đánh dấu xong, thêm), phòng ban (thêm, đổi tên, trưởng phòng, ẩn; phòng còn người thì không ẩn được).
 - Màn: danh sách có tab, thẻ nhắc ở trên; bấm mở ngăn kéo có tab Thông tin, Hợp đồng, Tài sản, Việc cần làm. Liên kết `#nhan-vien?id=`. Mục "Phòng ban" trong nút phụ.
+
+### Kiêm nhiệm: một người, nhiều phòng, nhiều chức danh
+- `nhan_vien.phong_id, chuc_danh, quan_ly_id` là **vị trí chính**. Vị trí thêm nằm ở bảng `kiem_nhiem(id, nv_id, phong_id, chuc_danh, tu, den)`; `den` trống là còn làm, còn hay hết xét theo ngày. Tối đa 10, không trùng cả phòng lẫn chức danh; cùng phòng khác chức danh thì được.
+- **Đếm một lần ở phòng chính**: số người từng phòng, tổng công cả tháng, bảng lương. Cộng các phòng phải bằng cả công ty.
+- **Lọc theo phòng**: danh sách nhân viên và bảng công hiện cả người kiêm nhiệm, có nhãn. Riêng bảng công theo ngày, các ô đếm gồm cả người kiêm nhiệm để khớp danh sách bên dưới. Bảng lương chỉ theo phòng chính.
+- **Không mở thêm quyền**: duyệt đơn, xem công vẫn theo quản lý trực tiếp và trưởng phòng chính. Cảnh báo cùng nghỉ xét mọi phòng. Thông báo gửi theo phòng tới cả người kiêm nhiệm, mỗi tài khoản một lần.
+- Nghỉ việc thì mọi kiêm nhiệm kết thúc; đi làm lại không tự mở lại. Phòng còn người kiêm nhiệm thì không ẩn được. Bản công, lương đã chốt giữ nguyên, có thể không có trường `kiem`.
+- API, chỉ HR: `POST ns/ho-so/kiem-nhiem` `{id | nv_id, phong_id, chuc_danh, tu, den}` trả `{id}` (có `id` là sửa); `POST .../kiem-nhiem/bo` `{id}`: thôi từ hôm nay; `POST .../kiem-nhiem/chinh` `{id}`: đổi chỗ với vị trí chính, trả `{bao: [câu cần báo]}`. `ho-so/luu` khi tạo mới nhận thêm `kiem: [{phong_id, chuc_danh, tu}]`.
+- Dữ liệu trả về: `N.gon` thêm `kiem: [{phong_id, phong, chuc_danh}]` (đang hiệu lực); `ho-so/mot` thêm `kiem_nhiem: [{id, phong_id, phong, chuc_danh, tu, den, tt}]`, `tt`: dang, sap, cu (`cu` chỉ HR thấy); danh sách phòng, `ho-so`, `bang/ngay` có số `kiem`; `bang/thang` có `gop.kiem`. Excel: cột "Kiêm nhiệm" ở cuối.
 
 ## Mảng 2: Chấm công
 - `GET ns/cong/nay`: giờ máy chủ, ca hôm nay, đã vào, đã ra, kết quả `tinh_ngay`, 7 ngày gần nhất, đơn chờ duyệt của mình, việc nên làm (ngày thiếu giờ trong tháng chưa chốt và chưa có đơn → nút mở biểu mẫu Bổ sung giờ công).

@@ -207,7 +207,7 @@ with May(8724) as m:
     ma, tep = gd.get(f'{B}excel?thang={T}')
     kt('excel: lãnh đạo tải được', ma == 200 and tep[:2] == b'PK' and unquote(gd.td['content-disposition']).endswith('Bảng công 11-2026.xlsx'), gd.td)
     d = doc_xlsx(tep)
-    kt('excel: đủ cột, đủ dòng', len(d) == 8 and len(d[0]) == 17 + 30 and all(len(i) == len(d[0]) for i in d) and d[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn'] and d[0][17] == '01 CN' and d[0][18] == '02 T2', d[0])
+    kt('excel: đủ cột, đủ dòng', len(d) == 8 and len(d[0]) == 17 + 30 + 1 and all(len(i) == len(d[0]) for i in d) and d[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn'] and d[0][17] == '01 CN' and d[0][18] == '02 T2', d[0])
     rc = dict(zip(d[0], next(i for i in d if i[1] == 'Người c')))
     kt('excel: số đúng như bảng, ở dạng số', (rc['Công chuẩn'], rc['Công làm'], rc['Nghỉ phép'], rc['Công hưởng lương'], rc['05 T5']) == (25, 23, 2, 25, 'P'), rc)
     ra = dict(zip(d[0], next(i for i in d if i[1] == 'Người a')))

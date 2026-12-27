@@ -1,4 +1,5 @@
 /* Nhân sự, mảng 5: bảng lương. Dùng lại .nb-ten, .nb-ds, .nb-h3 của bảng công */
+.nl-kn { flex: 1 0 100%; margin: 0; }
 .nl-keo { width: min(600px, 100vw); } .nl-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .nl-dau h2 { margin: 0; }
 .dau > select, .nl-tren select { width: auto; } .nl-them { display: none; }
 .nl-tren { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; } .nl-tren > * { margin: 0 !important; }

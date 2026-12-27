@@ -247,7 +247,9 @@ def _noi_nhan():
     for ma, i in d.execute('SELECT d.ma,v.tai_khoan_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.mo=1 AND v.nguoi_id IS NOT NULL AND d.bat=1'):
         da.setdefault(ma, []).append(i)
     ph = {}
-    for p, i in N.db().execute('SELECT phong_id,tai_khoan_id FROM nhan_vien WHERE nghi_viec=0 AND tai_khoan_id IS NOT NULL AND phong_id IS NOT NULL'):
+    # UNION bỏ dòng trùng: người vừa thuộc phòng chính vừa kiêm nhiệm cùng phòng chỉ có một tên
+    for p, i in N.db().execute("""SELECT phong_id,tai_khoan_id FROM nhan_vien WHERE nghi_viec=0 AND tai_khoan_id IS NOT NULL AND phong_id IS NOT NULL
+        UNION SELECT k.phong_id,n.tai_khoan_id FROM kiem_nhiem k JOIN nhan_vien n ON n.id=k.nv_id WHERE n.nghi_viec=0 AND n.tai_khoan_id IS NOT NULL AND k.tu<=? AND (k.den='' OR k.den>=?)""", (N.nay(), N.nay())):
         ph.setdefault(p, []).append(i)
     return {'du-an': [{'id': m['ma'], 'ten': m['ten'], 'ai': [i for i in da.get(m['ma'], []) if i in co]} for m in rows(d.execute('SELECT ma,ten FROM du_an WHERE bat=1 ORDER BY thu_tu,id'))],
             'phong': [{'id': p['id'], 'ten': p['ten'], 'ai': [i for i in ph.get(p['id'], []) if i in co]} for p in rows(N.db().execute('SELECT id,ten FROM phong WHERE an=0 ORDER BY thu_tu,ten'))],

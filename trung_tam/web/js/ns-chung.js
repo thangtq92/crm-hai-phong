@@ -20,6 +20,13 @@ const NS = {
   phut: v => { const h = Math.floor(v / 60), p = v % 60; return [h && `${h} giờ`, (p || !h) && `${p} phút`].filter(Boolean).join(' '); },
   /* Một người trong bảng: avatar, tên, dòng nhỏ. n = phần tử do ns_nen.gon() trả */
   nguoi: (n, phu) => html`<div class="co-dd">${chuDau(n.ten, 'be', n)}<div><b>${n.ten}</b><small>${phu ?? [n.chuc_danh, n.phong].filter(Boolean).join(', ')}</small></div></div>`,
+  /* Vị trí kiêm nhiệm (n.kiem): nhãn nhỏ "+ Marketing". Quá hai thì gộp thành "+N", chỉ vào thấy đủ. Bản chốt cũ không có trường này */
+  tenVT: k => [k.phong, k.chuc_danh].filter(Boolean).join(', '),
+  kiem: (n, nhieu = 2) => { const ds = n.kiem || []; return ds.length ? html`<span class="ns-kiem" title="Kiêm nhiệm: ${ds.map(NS.tenVT).join('; ')}">${ds.length > nhieu ? html`<i>+${ds.length}<span class="an-chu"> kiêm nhiệm: ${ds.map(NS.tenVT).join('; ')}</span></i>` : ds.map(k => html`<i>+ ${k.phong_id === n.phong_id ? k.chuc_danh : k.phong}</i>`)}</span>` : ''; },
+  /* Dòng phòng dưới tên. Đang lọc theo phòng loc mà người này chỉ kiêm ở đó thì nói rõ */
+  phong: (n, loc) => +loc && n.phong_id !== +loc ? html`<em class="ns-kn">Kiêm nhiệm</em> ${n.phong}` : html`${n.phong}${NS.kiem(n, 1)}`,
+  /* Phòng có ít nhất một người mình được thấy, tính cả kiêm nhiệm */
+  coPhong: (c, kiem = true) => { const co = new Set(c.nv.flatMap(n => [n.phong_id, ...(kiem ? n.kiem || [] : []).map(k => k.phong_id)])); return c.phong.filter(p => co.has(p.id)).map(p => [p.id, p.ten]); },
   chonNV: (name, ds, gt, opt) => chon(name, ds.map(n => [n.id, n.ten + (n.phong ? ` (${n.phong})` : '')]), gt, opt),
   /* {phong, nv, ca, hr} những thứ người này được thấy; nhớ trong 60 giây, đổi hồ sơ thì gọi NS.bo() */
   _c: null, _luc: 0,
