@@ -4,7 +4,7 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py
+tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js
 tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
@@ -21,9 +21,9 @@ Cuối giờ | Mục Cần làm về 0 là xong
 Mở màn Việc hôm nay. Nhân viên sale đăng nhập là vào thẳng màn này.
 
 :::hinh ban-viec Nhìn thanh tiến độ, rồi làm danh sách từ trên xuống
-tien | Hôm nay được bao nhiêu | Còn mấy việc, đã xong mấy việc trên tổng số. Phần xanh là đã xong, phần đỏ là việc đã trễ.
+tien | Hôm nay được bao nhiêu | Đã xong mấy việc trên tổng số việc cả ngày.
 qua | [[Quá hạn]] | Khách đã lỡ hẹn, để lâu dễ mất nhất. Làm hết mục này trước.
-loai | Loại việc | Muốn gọi một mạch thì chọn Gọi điện, xong rồi sang loại khác.
+loai | [[Loại việc]] | Muốn gọi một mạch thì chọn Gọi điện, xong rồi sang loại khác.
 gio | Giờ hẹn | Khách đã chọn giờ thì gọi đúng giờ đó.
 goi | [[Gọi]] | Trên máy tính, nút này mở lời thoại để bạn vừa nói vừa ghi.
 ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
@@ -49,6 +49,17 @@ goi | [[Gọi]] | Điện thoại quay số luôn. Gọi xong quay lại CRM, h�
 ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằng cách khác. Trên thẻ, nút này ghi gọn là Ghi.
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
+
+Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng và [[Thêm]]:
+
+- Nút dấu cộng ở giữa để thêm nhanh: lên đơn, thêm khách, thêm việc, tìm khách để gọi. Đang ở màn nào cũng bấm được. Vai chỉ xem thì không có nút này.
+- [[Thêm]] mở toàn bộ các màn còn lại.
+
+## Gửi cho đồng nghiệp đúng màn đang xem
+
+Trên máy tính, cạnh tên màn có nút hình mắt xích: [[Chép link màn này]]. Bấm rồi dán vào Zalo hoặc chat. Bộ lọc đang chọn đi theo link, riêng chữ trong ô tìm thì không, vì có thể là tên hay số điện thoại khách.
+
+Người nhận phải đăng nhập và có quyền mới thấy số liệu. Người chưa đăng nhập chỉ thấy tên màn và ảnh minh họa.
 
 ## Việc quản lý giao riêng
 

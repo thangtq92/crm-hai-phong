@@ -26,8 +26,11 @@ da | [[Dự án và vai trò]] | Người này vào được dự án nào, gi�
 sua | [[Sửa]] | Đổi vai trò, đặt lại mật khẩu, khóa tài khoản.
 them | [[Thêm người]] | Tạo tài khoản cho người mới.
 vai | [[Vai nào làm gì]] | Bảng so sánh quyền của từng vai hệ thống.
-cu | [[Hồ sơ cũ chưa nối]] | Hồ sơ có từ trước mà chưa gắn với tài khoản nào. Nối hết thì thẻ này tự ẩn.
 :::
+
+Thấy thêm thẻ [[Hồ sơ cũ chưa nối]] nghĩa là còn hồ sơ có từ trước chưa gắn với tài khoản nào. Nối hết thì thẻ này tự ẩn.
+
+Hàng ô đầu màn vừa là số đếm vừa là nút lọc. Thỉnh thoảng bấm [[Lâu chưa vào]] và [[Chưa vào lần nào]]: ai không còn dùng thì khóa lại.
 
 ## Thêm người mới
 
