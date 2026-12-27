@@ -2,9 +2,9 @@
 import datetime as dt
 import json
 
-from . import nen, thong_bao, trao_doi_anh
+from . import nen, thong_bao, trao_doi_anh, viec_nguoi, viec_phan_hoi
 from . import trao_doi as T
-from .nen import Loi, bay_gio, ghi, route, rows, so_nguyen
+from .nen import Loi, bay_gio, chuoi, ghi, route, rows, so_nguyen
 from .trao_doi_tin import khoa_gui, _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
 
 NHAC_TRUOC = 30  # phút
@@ -23,6 +23,7 @@ def giao_viec(boi, pid, nd, ai, han='', lo='', khoa=None):
         tid, _ = T.ghi_tin(d, pid, uid, nd, 'viec', khoa=khoa)
         d.executemany('INSERT INTO tc_viec(tin_id,tk_id,boi,han,lo) VALUES(?,?,?,?,?)', [(tid, i, uid, han, lo) for i in ai])
         d.executemany('INSERT OR IGNORE INTO tc_nhac VALUES(?,?)', [(tid, i) for i in ai if i != uid])
+        viec_phan_hoi.them(d, 'chat', tid, ai, uid)
     T.danh_thuc(T.nguoi_trong(pid))
     thong_bao.bao('viec_chat', set(ai) - set(T.dang_mo()) - {uid}, f"{boi['ten']} giao việc cho bạn", T.chu_thuong(nd)[:200], f'chat-nb?p={pid}&tin={tid}', 'Xem việc', 'Chat nội bộ', khoa=f'tcv:{tid}')
     return tid
@@ -80,17 +81,27 @@ def go(d, t):
 
 @route('POST', '/tt/api/tc/viec/xong')
 def xong(x):
-    """{id: mã tin, nguoi, xong}: người nhận tự đánh dấu, hoặc người giao đánh dấu giúp."""
+    """{id: mã tin, nguoi, xong, kq?, anh?}: người nhận tự đánh dấu, hoặc người giao đánh dấu giúp. Đánh dấu xong phải kèm kết quả: lời ghi hoặc ảnh. Ảnh gửi vào chủ đề của việc."""
     t, p = T.tin_cua(x.user['id'], so_nguyen(x.body.get('id'), 'Việc'))
     i, co = so_nguyen(x.body.get('nguoi') or x.user['id'], 'Người'), x.body.get('xong')
-    r = x.db.execute('SELECT boi,xong FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], i)).fetchone()
+    r = x.db.execute('SELECT boi,xong,viec_id FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], i)).fetchone()
     if not r or not isinstance(co, bool):
         raise Loi('Không thấy việc này')
     if x.user['id'] not in (i, r['boi']):
         raise Loi('Chỉ người nhận hoặc người giao đánh dấu được', 403)
+    if r['viec_id']:
+        raise Loi('Việc này đã có phiếu chi tiết. Mở phiếu để báo xong', 409)
     if bool(r['xong']) != co:
+        kq, anh = chuoi(x.body.get('kq'), 500) if co else '', trao_doi_anh.anh_gui(x.body.get('anh') or [], tran=viec_nguoi.ANH, noi='kết quả') if co else []
+        if co and len(kq) < 2 and not anh:
+            raise Loi('Ghi kết quả hoặc ghi chú rồi mới đánh dấu xong')
         with ghi() as d:
-            d.execute('UPDATE tc_viec SET xong=?,xong_boi=? WHERE tin_id=? AND tk_id=?', (bay_gio() if co else '', x.user['id'] if co else None, t['id'], i))
+            if not d.execute("UPDATE tc_viec SET xong=?,xong_boi=?,kq=? WHERE tin_id=? AND tk_id=? AND (xong<>'')<>? AND viec_id IS NULL", (bay_gio() if co else '', x.user['id'] if co else None, kq or ('Đã gửi ảnh kết quả' if anh else ''), t['id'], i, co)).rowcount:
+                raise Loi('Việc này vừa đổi, tải lại để xem', 409)
+            if co:
+                viec_phan_hoi.tra(d, 'chat', t['id'], i)
+            if anh:
+                T.ghi_tin(d, p['id'], x.user['id'], 'Kết quả: ' + (kq or 'xem ảnh'), goc=t['goc_id'] or t['id'], anh=anh)
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
         T.danh_thuc(T.nguoi_trong(p['id']))
         if co:
@@ -98,18 +109,18 @@ def xong(x):
             thong_bao.xong([i], khoa=f"tcv1:{t['id']}")
             thong_bao.xong([i], khoa=f"tcv2:{t['id']}")
             if x.user['id'] != r['boi'] and r['boi'] not in T.dang_mo():
-                thong_bao.bao('viec_chat', [r['boi']], f"{x.user['ten']} đã làm xong việc bạn giao", T.chu_thuong(t['nd'])[:200], f"chat-nb?p={p['id']}&tin={t['id']}", 'Xem việc', 'Chat nội bộ')
+                thong_bao.bao('viec_chat', [r['boi']], f"{x.user['ten']} đã làm xong việc bạn giao", T.chu_thuong(t['nd'])[:200] + (f'\nKết quả: {kq}' if kq else ''), f"chat-nb?p={p['id']}&tin={t['id']}", 'Xem việc', 'Chat nội bộ')
     return {'tin': _xem(x.user['id'], t['id'])}
 
 
 @route('GET', '/tt/api/tc/viec')
 def ds(x):
-    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước."""
+    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước. Việc đã có phiếu thì nằm ở viec/gon."""
     uid, da = x.user['id'], x.q.get('xong') == '1'
     moi, t = thong_bao.trang(x.q)
     cot, ngoai = ('boi', ' AND w.tk_id<>w.boi') if x.q.get('cua') == 'giao' else ('tk_id', '')
     tu = f"""FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        JOIN (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} GROUP BY 1) g ON g.tin_id=t.id WHERE t.xoa='' AND g.con{'=' if da else '>'}0"""
+        JOIN (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} AND w.viec_id IS NULL GROUP BY 1) g ON g.tin_id=t.id WHERE t.xoa='' AND g.con{'=' if da else '>'}0"""
     tong = x.db.execute('SELECT COUNT(*) ' + tu, (uid, uid)).fetchone()[0]
     return {'tong': tong, 'ds': T.xep_tin(rows(x.db.execute(f"SELECT t.* {tu} ORDER BY {'g.luc DESC' if da else chr(39) + chr(39) + '=g.han,g.han'},t.id DESC LIMIT ? OFFSET ?", (uid, uid, moi, (t - 1) * moi))))}
 
@@ -121,9 +132,10 @@ def nhac(nay=None):
     if _don[0] != nay.date():
         _don[0] = nay.date()
         trao_doi_anh.don()
+        viec_nguoi.don()
     moc = lambda ph: (nay + dt.timedelta(minutes=ph)).strftime('%Y-%m-%dT%H:%M')  # noqa: E731
     ds_ = rows(nen.db().execute("""SELECT w.tin_id,w.tk_id,w.han,w.nhac,t.phong_id,t.nd,t.luc FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_phong p ON p.id=t.phong_id AND p.an=0
-        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.viec_id IS NULL AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
     nhom = {}
     for r in ds_:
         qua = r['han'] <= moc(0)

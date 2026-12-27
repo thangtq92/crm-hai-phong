@@ -58,7 +58,7 @@ with May(8731) as m:
     ma, kq = gui(a, P, 'Chào cả nhóm')
     t1 = kq['tin']['id']
     ngoai = [c.get(T + f'tin?p={P}')[0], gui(c, P, 'x')[0], c.get(T + f'chu-de?goc={t1}')[0], c.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': True})[0], c.post(T + 'chuyen', {'id': t1, 'nguoi': [ID['la']]})[0],
-             c.post(T + 'xem', {'p': P, 'den': t1})[0], c.post(T + 'viec', {'p': P, 'nd': 'x', 'ai': [ID['a']]})[0], c.post(T + 'viec/xong', {'id': t1, 'xong': True})[0], c.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c']]})[0],
+             c.post(T + 'xem', {'p': P, 'den': t1})[0], c.post(T + 'viec', {'p': P, 'nd': 'x', 'ai': [ID['a']]})[0], c.post(T + 'viec/xong', {'id': t1, 'xong': True, 'kq': 'Đã làm'})[0], c.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c']]})[0],
              c.post(T + 'nhom/roi', {'id': P})[0], c.post(T + 'thu-hoi', {'id': t1})[0], c.post(T + 'sua', {'id': t1, 'nd': 'x'})[0], c.get(T + f'tim?q=chao&p={P}')[0], c.post(T + 'tuy', {'id': P, 'tat': True})[0], c.post(T + 'nhom/tin-ht', {'id': P, 'ds': []})[0]]
     kt('người ngoài không đọc, không đụng được gì', ngoai == [404] * 15, ngoai)
     kt('Chủ hệ thống không ở trong phòng cũng không đọc được', chu.get(T + f'tin?p={P}')[0] == 404 and chu.get(T + f'tin?p={R}')[0] == 404 and chu.get(T + 'tim?q=chao')[1]['ds'] == [])
@@ -156,7 +156,7 @@ with May(8731) as m:
     kt('tin chỉ có ảnh; thành viên xem được, người ngoài không', ta['anh'] == [[A, 100, 50]] and b.get(T + f'anh?ma={A}') == (200, JPG) and c.get(T + f'anh?ma={A}')[0] == 404)
     kt('không lấy được qua đường ảnh avatar', c.get(f'/tt/anh?ma={A}')[0] == 404 and c.get(f'/tt/anh?ma=chat/{A}')[0] == 404)
     kt('ảnh quá 1 MB bị chặn', tai(a, JPG + b'0' * 1024 * 1024)[0] == 413)
-    kt('video, svg, tệp khác bị chặn', [tai(a, v)[0] for v in (b'\0\0\0\x18ftypmp42' + b'0' * 50, b'\x1aE\xdf\xa3webm', b'<svg onload=1>', b'GIF89a', b'')] == [400] * 5 and 'video' in tai(a, b'\0\0\0\x18ftypisom')[1]['loi'])
+    kt('video, svg, tệp khác bị chặn', [tai(a, v)[0] for v in (b'\0\0\0\x18ftypmp42' + b'0' * 50, b'\x1aE\xdf\xa3webm', b'<svg onload=1>', b'GIF89a', b'')] == [400] * 5 and 'Video' in tai(a, b'\0\0\0\x18ftypisom')[1]['loi'])
     # ---------- Chuyển tiếp ----------
     kq = b.post(T + 'chuyen', {'id': ta['id'], 'nguoi': [ID['c']], 'kem': 'Xem giúp'})
     pc = kq[1]['phong'][0]['id']
@@ -188,14 +188,14 @@ with May(8731) as m:
     ht = lambda: [i for i in b.get(T + f'tin?p={P}')[1]['ds'] if i['kieu'] == 'ht']  # noqa: E731
     nhac(0)
     kt('chưa tới giờ thì chưa nhắc', not ht())
-    kt('người ngoài không đánh dấu xong, người nhận thì được', truong.post(T + 'viec/xong', {'id': V['id'], 'nguoi': ID['la'], 'xong': True})[0] in ((200,) if truong is b else (403,)) and la.post(T + 'viec/xong', {'id': V['id'], 'xong': True})[1]['tin']['viec']['ai'][1][1])
+    kt('người ngoài không đánh dấu xong, người nhận thì được', truong.post(T + 'viec/xong', {'id': V['id'], 'nguoi': ID['la'], 'xong': True, 'kq': 'Đã làm'})[0] in ((200,) if truong is b else (403,)) and la.post(T + 'viec/xong', {'id': V['id'], 'xong': True, 'kq': 'Đã làm'})[1]['tin']['viec']['ai'][1][1])
     nhac(95)
     nhac(96)
     kt('trước hạn 30 phút nhắc một lần, chỉ người chưa xong', len(ht()) == 1 and f"<@{ID['tn']}>" in ht()[0]['nd'] and f"<@{ID['la']}>" not in ht()[0]['nd'], ht())
     nhac(121)
     nhac(125)
     kt('tới hạn nhắc thêm một lần; chuông có đủ lúc giao, sắp tới hạn, tới hạn', len(ht()) == 2 and [i['loai'] for i in tn.get('/tt/api/tb?loc=chua')[1]['ds']].count('viec_chat') == 3)
-    tn.post(T + 'viec/xong', {'id': V['id'], 'xong': True})
+    tn.post(T + 'viec/xong', {'id': V['id'], 'xong': True, 'kq': 'Đã làm'})
     kt('làm xong thì chuông tự hết, việc sang mục đã xong', not any(i['loai'] == 'viec_chat' for i in tn.get('/tt/api/tb?loc=chua')[1]['ds']) and tn.get(T + 'viec?cua=toi')[1]['tong'] == 0 and tn.get(T + 'viec?cua=toi&xong=1')[1]['tong'] == 1 and b.get(T + 'viec?cua=giao&xong=1')[1]['tong'] == 1)
     # ---------- Sửa, thu hồi việc; gửi lại không thành hai ----------
     k_ = secrets.token_hex(8)

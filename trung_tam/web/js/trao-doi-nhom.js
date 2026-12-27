@@ -45,7 +45,7 @@
       const tv = [...p.tv].sort((a, b) => b[1] - a[1] || V.ten(a[0]).localeCompare(V.ten(b[0]), 'vi'));
       ve($('.than', d), html`<div class="cnb-tt-dau">${V.ddPhong(p, 'lon')}<div><b>${V.tenPhong(p)}</b><p class="mo">${nhom ? p.mo_ta || `${p.tv.length} người` : V.ng(V.kia(p)).phong || ''}</p></div>${nhom && p.truong ? html`<button type="button" class="nut be" data-l="ten">${icon('sua')}Sửa</button>` : ''}</div>
         <label class="kiem cnb-gat"><input type="checkbox" data-tuy="ghim" ${p.ghim ? 'checked' : ''}><span>Ghim lên đầu danh sách</span></label><label class="kiem cnb-gat"><input type="checkbox" data-tuy="tat" ${p.tat ? 'checked' : ''}><span>Tắt báo<small>Chỉ báo khi có người nhắc tên bạn</small></span></label>
-        ${nhom ? html`${p.truong ? html`<button type="button" class="cnb-hang" data-l="ht">${icon('chuong')}<span><b>Tin hệ thống vào nhóm</b><small>${p.ht.length ? `Đang bật ${p.ht.length} loại` : 'Khách mới, đơn giao lỗi, camp cần xử lý'}</small></span>${icon('phai')}</button>` : ''}
+        ${nhom ? html`<button type="button" class="cnb-hang" data-l="viec">${icon('viec')}<span><b>Công việc của nhóm</b><small>Việc đã giao trong nhóm, ai làm, tới đâu</small></span>${icon('phai')}</button>${p.truong ? html`<button type="button" class="cnb-hang" data-l="ht">${icon('chuong')}<span><b>Tin hệ thống vào nhóm</b><small>${p.ht.length ? `Đang bật ${p.ht.length} loại` : 'Khách mới, đơn giao lỗi, camp cần xử lý'}</small></span>${icon('phai')}</button>` : ''}
         <div class="cnb-tv-dau"><h3>${p.tv.length} người trong nhóm</h3><button type="button" class="nut be" data-l="them">${icon('them')}Thêm người</button></div>
         <ul class="cnb-tv">${tv.map(([i, tr]) => html`<li><span class="cnb-on ${NB.on.has(i) ? 'co' : ''}">${V.dd(i)}</span><span><b>${V.ten(i)}${i === S.toi ? ' (bạn)' : ''}</b><small>${tr ? 'Trưởng nhóm' : V.ng(i).phong || ''}</small></span>${i === S.toi ? '' : html`<button type="button" class="nut-icon" data-ng="${i}" aria-label="Thao tác với ${V.ten(i)}">${icon('ba_cham')}</button>`}</li>`)}</ul>
         <div class="cnb-cuoi"><button type="button" class="nut" data-l="roi">${icon('ra')}Rời nhóm</button>${p.truong ? html`<button type="button" class="nut do" data-l="dong">Đóng nhóm</button>` : ''}</div>` : ''}`);
@@ -60,6 +60,7 @@
     });
     on(d, 'click', '[data-l]', async b => {
       const p = S.phong.get(pid), l = b.dataset.l;
+      if (l === 'viec') { d.dong(); return App.diToi('muc-tieu', { tab: 'giao', phong: pid }); }
       if (l === 'ten') return hopTen(p).addEventListener('close', v); if (l === 'ht') return hopTinHT(p).addEventListener('close', v); if (l === 'them') return hopThem(p).addEventListener('close', v);
       const roi = l === 'roi'; if (!await App.hoi(roi ? 'Rời nhóm này?' : 'Đóng nhóm này?', { nut: roi ? 'Rời nhóm' : 'Đóng nhóm', nguy: true, giaiThich: roi ? 'Bạn không xem được tin của nhóm nữa cho tới khi có người thêm lại.' : 'Cả nhóm không mở được nữa, kể cả tin cũ.' })) return;
       App.lam(b, async () => { await NB.goi('nhom/' + l, { id: pid }); S.phong.delete(pid); d.dong(); NB.den({}); });

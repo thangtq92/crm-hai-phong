@@ -48,7 +48,7 @@
   };
   NB.moLenh = (t, noi, neo) => {
     const l = lenh(t, noi), dt = dienThoai() || !neo;
-    const than = html`${l.song ? html`<div class="cnb-tam-icon">${['✅', '👀', '🙌', '👍', '❤️', '😂'].map(i => html`<button type="button" data-i="${i}" aria-label="Thả ${i}" aria-pressed="${String(!!t.icon?.[i]?.includes(S.toi))}">${i}</button>`)}<button type="button" data-them-i aria-label="Thêm icon">${icon('nb_cuoi')}</button></div>` : ''}
+    const than = html`${l.song ? html`<div class="cnb-tam-icon">${['👀', '👍', '❤️', '😂', '🙏'].map(i => html`<button type="button" data-i="${i}" title="${V.NGHIA[i] || ''}" aria-label="${V.NGHIA[i] || 'Thả ' + i}" aria-pressed="${String(!!t.icon?.[i]?.includes(S.toi))}">${i}</button>`)}<button type="button" data-them-i aria-label="Thêm icon">${icon('nb_cuoi')}</button></div>` : ''}
       <div class="cnb-luoi">${l.o.map(([ten, i, mau], k) => html`<button type="button" data-k="${k}" class="${mau}">${icon(i)}<span>${ten}</span></button>`)}</div><div class="cnb-go">${l.go.map(([ten, giai, i], k) => html`<button type="button" data-g="${k}">${icon(i)}<span><b>${ten}</b><small>${giai}</small></span></button>`)}</div>`;
     let d, dong;
     if (dt) { d = App.modal({ tieuDe: t.tk_id === S.toi ? 'Tin của bạn' : 'Tin của ' + V.ten(t.tk_id), rong: 'nho', than }); dong = () => d.dong(); } else {

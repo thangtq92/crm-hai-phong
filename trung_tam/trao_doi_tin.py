@@ -215,6 +215,7 @@ def sua(x):
 
 @route('POST', '/tt/api/tc/icon')
 def tha_icon(x):
+    from . import viec_phan_hoi
     t, p = T.tin_cua(x.user['id'], so_nguyen(x.body.get('id'), 'Tin'))
     i, co = x.body.get('icon'), x.body.get('co')
     if i not in ICON or not isinstance(co, bool) or t['xoa'] or t['kieu'] == 'dong':
@@ -224,6 +225,8 @@ def tha_icon(x):
         n = d.execute('INSERT OR IGNORE INTO tc_icon VALUES(?,?,?,?)', (t['id'], i, x.user['id'], bay_gio())) if co else d.execute('DELETE FROM tc_icon WHERE tin_id=? AND icon=? AND tk_id=?', (t['id'], i, x.user['id']))
         if n.rowcount:
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
+            if co and t['kieu'] == 'viec':
+                viec_phan_hoi.tra_tin(d, t['id'], x.user['id'])
     if n.rowcount:
         T.danh_thuc(T.nguoi_trong(p['id']))
     return {'tin': _xem(x.user['id'], t['id'])}

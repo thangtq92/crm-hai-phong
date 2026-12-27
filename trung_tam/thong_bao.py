@@ -30,6 +30,7 @@ LOAI = {
     'viec_han': ('Việc được giao', 'Việc sắp tới hạn, trễ hạn', 'Một tin mỗi sáng ngày làm việc', 'dong_ho', 'vang', 'lam', 'Người được giao', 0),
     'viec_kq': ('Việc được giao', 'Việc được duyệt, bị trả lại, bị hủy', '', 'xong', 'tot', 'lam', 'Người được giao', 0),
     'viec_duyet': ('Việc được giao', 'Có việc chờ bạn duyệt', '', 'viec', 'vang', 'lam', 'Người giao việc, quản lý trực tiếp', 0),
+    'viec_cham': ('Việc được giao', 'Chưa phản hồi việc được giao', 'Nhắc 10 phút trước khi hết hạn phản hồi và khi quá hạn', 'dong_ho', 'do', 'gap', 'Người được giao, người giao việc', 1),
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
@@ -107,7 +108,7 @@ def nhan_duoc(u):
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
-    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'hoi_dap']
+    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap']
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
@@ -322,11 +323,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, viec_nhac
+    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

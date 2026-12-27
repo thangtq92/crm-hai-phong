@@ -37,17 +37,17 @@ with May360(0) as m:
             tc._kho[K] = (time.monotonic() - giay, tc._kho[K][1])
 
     def cho_nen():
-        het = time.time() + 5
+        het = time.time() + 20
         while K in tc._dang and time.time() < het:
             time.sleep(.02)
     r1, r2 = tc._hoi(*K, []), tc._hoi(*K, [])
     kt('còn mới thì không hỏi lại dự án', r1 is r2 and len(dem) == 1)
     gia_di(tc.NHO + 1)
-    cham[0] = .4
+    cham[0] = 3  # dự án trả lời chậm hẳn, để máy đang bận vẫn phân biệt được trả ngay với phải chờ
     d1, d2, t0 = [], [], time.monotonic()
     r3, r4 = tc._hoi(*K, d1), tc._hoi(*K, d2)
-    kt('số cũ trả ngay, báo đang tính lại, hai người cùng mở chỉ hỏi dự án một lần', r3 is r1 and r4 is r1 and d1 == d2 == ['thu'] and time.monotonic() - t0 < .3 and (cho_nen() or len(dem) == 2), dem)
-    d3 = []
+    kt('số cũ trả ngay, báo đang tính lại, hai người cùng mở chỉ hỏi dự án một lần', r3 is r1 and r4 is r1 and d1 == d2 == ['thu'] and time.monotonic() - t0 < 2 and (cho_nen() or len(dem) == 2), dem)
+    d3, cham[0] = [], .1
     kt('tính xong thì lượt sau có số mới, hết báo đang tính', tc._hoi(*K, d3)['lan'] == 2 and not d3)
     gia_di(tc.CU + 1)
     kt('quá cũ thì chờ số mới chứ không đưa số cũ', tc._hoi(*K, d3)['lan'] == 3 and not d3)

@@ -41,7 +41,7 @@
     const buoc = (viec, ly_do = '') => goi('viec/buoc', { id: v.id, viec, ly_do }), xong = async () => { if (t && !t.doc) dat(await goi('tb/doc', { id: t.id, xac_nhan: true })); App.demViec?.(); sau?.(); }, ten = v?.ten || t?.tieu;
     if (k === 'nhan' || k === 'duyet') return App.lam(nut, async () => { await buoc(k); await xong(); }, k === 'nhan' ? 'Đã nhận việc' : 'Đã duyệt, việc xong');
     if (k === 'lui_duoc' || k === 'lui_khong') return App.lam(nut, async () => { await goi('viec/lui-duyet', { id: v.lui.id, dong_y: k === 'lui_duoc' }); await xong(); }, k === 'lui_duoc' ? 'Đã lùi hạn' : 'Đã giữ hạn cũ');
-    if (k === 'xong') return hop(v.duyet ? 'Gửi duyệt việc này?' : 'Việc này đã xong?', html`<b>${ten}</b><small class="mo">Xong khi: ${v.xong_khi}</small>`, v.duyet ? 'Gửi duyệt' : 'Đã xong', oChu('Ghi kết quả', 'Ví dụ: đã gọi 40 khách, 6 khách đặt lại', false), async f => { await buoc(k, f.nd); await xong(); }, v.duyet ? 'Đã gửi duyệt' : 'Đã xong việc');
+    if (k === 'xong') return App.viecChung().then(c => c.ketQua({ ten, xong_khi: v.xong_khi, duyet: v.duyet, tieuDe: v.duyet ? 'Gửi duyệt việc này?' : '', nut: v.duyet ? 'Gửi duyệt' : '', bao: v.duyet ? 'Đã gửi duyệt' : 'Đã xong việc', gui: async r => { await goi('viec/buoc', { id: v.id, viec: k, ly_do: r.nd, anh: r.anh, link: r.link }); await xong(); } }), e => App.toast(e.message, 'loi'));
     if (k === 'tra') return hop('Trả lại để làm thêm', html`<b>${ten}</b>`, 'Trả lại', oChu('Cần sửa gì'), async f => { await buoc(k, f.nd); await xong(); }, 'Đã trả lại');
     if (k === 'hoi') return hop('Hỏi lại người giao', html`<b>${ten}</b>`, 'Gửi câu hỏi', oChu('Bạn cần hỏi gì', 'Ví dụ: lấy danh sách khách ở đâu?'), async f => { await goi('tb/hoi', { ...(v ? { viec: v.id } : { tin: t.id }), nd: f.nd }); sau?.(); }, 'Đã gửi, người giao nhận được ngay');
     if (k === 'tra_loi') return hop('Trả lời', html`<b>${t.tieu}</b><small class="mo">${t.nd}</small>`, 'Gửi', oChu('Câu trả lời'), async f => { await goi('tb/tra-loi', { id: t.hoi, nd: f.nd }); await xong(); }, 'Đã trả lời');
@@ -133,6 +133,9 @@
     dangTai = true; luc = Date.now();
     try { const r = await goi('tb/dem' + (document.hidden ? '?an=1' : '')); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
   };
+  /* Phần chung của giao việc (trung_tam/web/js/viec-chung.js): tải khi cần lần đầu */
+  let _vc = null; const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(loiMang())); }; document.head.append(e); });
+  App.viecChung = () => _vc ||= Promise.all([the('link', { rel: 'stylesheet', href: '/tt/css/viec-chung.css' }), the('script', { src: '/tt/js/viec-chung.js' })]).then(() => App.VC).catch(e => { _vc = null; throw e; });
   App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM };
   App.chuong = () => { D = null; hien(); tai(); App.BM?.vao(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
