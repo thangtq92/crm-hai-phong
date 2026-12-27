@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -25,11 +25,13 @@ Chủ hệ thống và Giám đốc mở được màn này trong phần quản 
 
 :::hinh ht-suc-khoe Phòng điều hành ở đầu màn
 chung | Dòng chữ góc trái | Việc nặng nhất đang có. Màu xanh thì đóng màn lại được rồi.
-nut | Từng dự án | Bao nhiêu lượt dùng mỗi phút. Có vòng đỏ hoặc vàng thì bấm vào xem lý do.
-may | Máy chủ ở giữa | Các chấm chạy về đây là lượt dùng thật. Chấm đi chậm là CRM đang trả lời lâu.
+nut | Dãy tủ phía sau | Mỗi dự án hai tủ, nhãn ghi số lượt dùng mỗi phút. Đèn viền tủ đỏ hoặc vàng thì bấm vào xem lý do.
+may | Máy chủ ở giữa | Ba tủ từ trái sang là CPU, RAM, ổ đĩa; đèn sáng càng cao là dùng càng nhiều. Các chấm chạy trên sàn là lượt dùng thật. Chấm đi chậm là CRM đang trả lời lâu.
 dh | Bốn đồng hồ | Máy đang gánh nặng tới đâu và trả lời mất mấy giây.
 tin | [[Vừa diễn ra]] | Việc mới xảy ra, mới nhất ở trên.
 :::
+
+Hàng phía trước là người đang dùng (bàn làm việc), các kết nối (tủ mạng), kho dữ liệu (tủ ổ đĩa) và bản sao lưu (két). Màn lớn trên tường là số lượt dùng trong 5 phút qua.
 
 Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Lúc không ai dùng thì không có chấm nào chạy, như vậy là bình thường.
 
