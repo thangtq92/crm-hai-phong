@@ -77,6 +77,8 @@ SSL = shutil.which('openssl') or next(iter(glob.glob(r'C:\Program Files\Git\usr\
 os.environ['HP_OPENSSL'] = SSL
 from ns_chung import GOC, May  # noqa: E402
 
+GIAI_MA = os.environ.get('HP_GIAI_MA') or os.path.join(GOC, 'ban-cat', 'sao-luu', 'giai-ma.ps1')  # gói đưa lên không mang ban-cat, chot.py chỉ đường tới kho mã
+
 T = '/tt/api/sao-luu'
 MK = 'thu-khoa-' + os.urandom(6).hex()
 
@@ -193,7 +195,7 @@ with May(8730) as m:
             f.write(pfx)
         if os.name == 'nt':  # đúng cách người dùng sẽ mở: giai-ma.ps1, không cần cài gì
             for k in goi:
-                r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', f"& '{GOC}\\ban-cat\\sao-luu\\giai-ma.ps1' -Tep '{t}/{k}.cms' -Khoa '{t}/k.pfx' -MatKhau (ConvertTo-SecureString $env:MK_THU -AsPlainText -Force)"],
+                r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', f"& '{GIAI_MA}' -Tep '{t}/{k}.cms' -Khoa '{t}/k.pfx' -MatKhau (ConvertTo-SecureString $env:MK_THU -AsPlainText -Force)"],
                                    env={**os.environ, 'MK_THU': MK}, capture_output=True, text=True, errors='replace')
                 kt(f'mở được gói {k} bằng khóa đã tải', os.path.exists(f'{t}/{k}'), r.stderr[-600:])
         else:

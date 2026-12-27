@@ -50,7 +50,7 @@ bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) fo
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
-    env = {**os.environ, 'PYTHONUTF8': '1'}; env.pop('CRM_DU_AN', None)
+    env = {**os.environ, 'PYTHONUTF8': '1', 'HP_GIAI_MA': os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1')}; env.pop('CRM_DU_AN', None)
     env.pop('KIEM_DU_AN', None)
     if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
     log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
