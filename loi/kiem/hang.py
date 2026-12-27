@@ -163,7 +163,7 @@ def nang_cap(t):
     c.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('gia_da_xac_nhan','true')")
     truoc = c.execute('SELECT id,total,goi,xa,xit,gia_goi,gia_xa,gia_xit FROM orders ORDER BY id').fetchall()
     core._bo_dau_bang(c)  # bản cũ chưa có trigger đếm thay đổi
-    c.executescript('DROP TABLE don_dong; DROP TABLE san_pham; ALTER TABLE orders DROP COLUMN so_luong; ALTER TABLE orders DROP COLUMN hang;')
+    c.executescript('DROP INDEX IF EXISTS o_trong; DROP TABLE don_dong; DROP TABLE san_pham; ALTER TABLE orders DROP COLUMN so_luong; ALTER TABLE orders DROP COLUMN hang;')
     c.commit()
     c.close()
     ok('có đơn cũ để thử', len(truoc) >= 2, len(truoc))
