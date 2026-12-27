@@ -2,7 +2,7 @@
 /* Phần dùng chung của giao việc ở Trung tâm, ở chuông và ở Chat nội bộ của mọi dự án: ô gửi ảnh và link, xem ảnh, chọn nhiều người, hộp gửi kết quả, nút toàn màn hình.
    Chỉ tải khi cần, qua App.viecChung() ở loi/web/js/chuong.js. Dữ liệu: viec_nguoi.py */
 (() => {
-  const NANG = 1048576, url = (ma, nho) => `/tt/api/viec/anh?ma=${ma}${nho ? '&nho=1' : ''}`;
+  const url = (ma, nho) => `/tt/api/viec/anh?ma=${ma}${nho ? '&nho=1' : ''}`;
   const boDau = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
   const tenMien = u => { try { const x = new URL(u); return x.hostname.replace(/^www\./, ''); } catch { return 'link'; } };
 
@@ -10,10 +10,10 @@
     let r, d; try { r = await fetch(duong, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: blob, signal: AbortSignal.timeout(60000) }); d = await r.json().catch(() => null); } catch { throw new Error(loiMang()); }
     if (!r.ok || !d) throw new Error(d?.loi || 'Chưa gửi được ảnh, thử lại'); return d;
   };
-  /* Ảnh quá 1 MB thì tự thu nhỏ, chữ trong ảnh vẫn đọc rõ */
+  /* Ảnh nặng tự nén, chữ trong ảnh vẫn đọc rõ */
   const taiAnh = async (a, duong) => {
     let f = a.f; const b = await createImageBitmap(f).catch(() => { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); }); a.r = b.width; a.c = b.height; b.close();
-    if (f.size > NANG || !/(jpeg|png|webp)$/.test(f.type)) for (const canh of [2000, 1500, 1000]) { f = await thuNho(a.f, canh); if (f.size <= NANG) break; }
+    f = await nenAnh(f);
     const { ma } = await gui(duong, f); await gui(`${duong}?nho=${ma}`, await thuNho(a.f, 640)).catch(() => { }); a.ma = ma;
   };
 

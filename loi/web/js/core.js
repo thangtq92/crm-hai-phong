@@ -587,6 +587,12 @@ document.addEventListener('load', e => {
   _daNho.add(m[1]);
   _dangNho = _dangNho.then(async () => { try { await api.tep('/api/anh?nho=' + m[1], await thuNho(await (await fetch(e.target.src)).blob(), 400, true)); } catch { /* không sao, vẫn hiện ảnh lớn */ } });
 }, true);
+/* Mọi ảnh tải lên đi qua đây: cạnh dài tối đa 1920 (đủ xem HD), nhắm dưới 400 KB. Ảnh vốn đã nhẹ thì giữ nguyên */
+async function nenAnh(f) {
+  const web = /(jpeg|png|webp)$/.test(f.type); if (web && f.size < 3e5) return f;
+  let n; for (const canh of [1920, 1600, 1280]) if ((n = await thuNho(f, canh)).size < 4e5) break;
+  return web && f.size < n.size ? f : n;
+}
 /* Thu ảnh trong trình duyệt. vuong = cắt vuông giữa ảnh */
 async function thuNho(file, canh, vuong = false) {
   let a; try { a = await createImageBitmap(file); } catch { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); }

@@ -35,7 +35,7 @@ Mỗi người thả một icon trên một tin. Thả icon khác thì icon mớ
 Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
 :::luu-y
-Ảnh tối đa 1 MB. Ảnh nặng hơn thì CRM báo và cho thu nhỏ rồi gửi. Mỗi tin tối đa 6 ảnh. Chat không gửi được video, hãy dán link video vào tin.
+Ảnh nặng thì CRM tự nén lại trước khi gửi, vẫn đủ rõ để xem trên màn hình. Mỗi tin tối đa 6 ảnh. Chat không gửi được video, hãy dán link video vào tin.
 
 Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu, thì CRM bảo chờ một chút. Cố gửi tiếp nhiều lần thì phần gửi tin tạm khóa 5 phút, rồi tự mở lại. Làm việc bình thường không chạm tới mức này.
 

@@ -3,7 +3,6 @@
 (() => {
   const NB = App.NB, S = NB.S, V = NB.V, ANH_NANG = 1048576, ANH_TIN = 6, NHAP = new Map(); /* nháp đang gõ dở của từng cuộc trò chuyện */
   const khoa = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const MB = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
 
   /* Bảng icon nhỏ cạnh nút */
   NB.chonIcon = (nut, fn) => {
@@ -26,17 +25,15 @@
   };
   const sangTen = (nd, chon) => nd.replace(/<@(\d+|all)>/g, (_, i) => { const t = i === 'all' ? 'Tất cả' : V.ten(+i); chon.set(t, i === 'all' ? i : +i); return '@' + t; });
 
-  /* Kiểm ảnh trước khi gửi: không nhận video, quá 1 MB thì báo và cho thu nhỏ. Trả ảnh dùng được */
+  /* Kiểm ảnh trước khi gửi: không nhận video, ảnh nặng thì tự nén. Trả ảnh dùng được */
   const locAnh = async (ds, con) => {
     const kq = []; ds = [...ds];
     if (ds.some(f => f.type.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm|m4v|3gp)$/i.test(f.name))) App.toast('Chat không gửi được video. Hãy dán link video vào tin', 'loi');
     else if (ds.some(f => !f.type.startsWith('image/'))) App.toast('Chat chỉ gửi được ảnh và link', 'loi');
     ds = ds.filter(f => f.type.startsWith('image/'));
     if (ds.length > con) { App.toast(`Mỗi tin tối đa ${ANH_TIN} ảnh`, 'loi'); ds = ds.slice(0, con); }
-    const nang = ds.filter(f => f.size > ANH_NANG);
-    if (nang.length && !await App.hoi(nang.length === 1 ? 'Ảnh này nặng quá 1 MB' : `${nang.length} ảnh nặng quá 1 MB`, { nut: 'Thu nhỏ rồi gửi', huy: 'Không gửi ảnh này', giaiThich: `${nang.map(f => `${f.name || 'Ảnh'}: ${MB(f.size)}`).slice(0, 4).join('. ')}. Mỗi ảnh tối đa 1 MB. Thu nhỏ xong ảnh vẫn đọc rõ trên màn hình.` })) ds = ds.filter(f => f.size <= ANH_NANG);
     for (let f of ds) try {
-      if (f.size > ANH_NANG) for (const canh of [2000, 1500, 1000]) { const n = await thuNho(f, canh); if (n.size <= ANH_NANG) { f = n; break; } }
+      f = await nenAnh(f);
       if (f.size > ANH_NANG) throw new Error('Ảnh này không thu nhỏ được xuống dưới 1 MB'); kq.push(f);
     } catch (e) { App.toast(e.message, 'loi'); }
     return kq;
@@ -57,7 +54,7 @@
     let dangSua = null, goi = null, dang = 0;
     ve(khoi, html`<div class="cnb-soan"><div class="cnb-goi" data-goi-ten hidden role="listbox" aria-label="Chọn người"></div><div class="cnb-dang-sua" data-dang-sua hidden>${icon('sua')}<b>Đang sửa tin</b><button type="button" data-bo-sua>Bỏ sửa</button></div>
       <textarea rows="1" maxlength="20000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea><div class="cnb-soan-anh" data-anh-cho hidden></div>
-      <div class="cnb-soan-nut"><button type="button" data-anh-them title="Gửi ảnh, tối đa 1 MB mỗi ảnh" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>${o.ai().length > 1 ? html`<button type="button" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}
+      <div class="cnb-soan-nut"><button type="button" data-anh-them title="Gửi ảnh, ảnh nặng tự nén lại" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>${o.ai().length > 1 ? html`<button type="button" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}
       ${o.viec ? html`<button type="button" data-viec-them title="Giao việc, có người nhận và hạn">${icon('viec')}<span>Giao việc</span></button>` : ''}<span class="cnb-day"></span>${o.them || ''}<button type="button" class="cnb-gui" data-gui title="${camUng() ? 'Gửi' : 'Gửi (Enter). Xuống dòng: Shift + Enter'}" aria-label="Gửi">${icon('nb_gui')}</button></div>
       <input type="file" accept="image/*" multiple hidden></div>`);
     const h = $('.cnb-soan', khoi), t = $('textarea', h), f = $('input[type=file]', h), gt = $('[data-goi-ten]', h), nutGui = $('[data-gui]', h);
