@@ -13,7 +13,10 @@ from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOC = os.path.dirname(ROOT)
-MAU = os.path.join(GOC, 'du_an', '_mau')
+# Máy chủ để dự án ngoài thư mục mã (HP_DU_AN), khung mẫu nằm cùng chỗ đó
+MAU = os.path.join(os.environ.get('HP_DU_AN') or '', '_mau')
+if not os.path.isfile(os.path.join(MAU, 'du_an.json')):
+    MAU = os.path.join(GOC, 'du_an', '_mau')
 CAM = {'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 KIEU = {'chu': "TEXT DEFAULT ''", 'dai': "TEXT DEFAULT ''", 'chon': "TEXT DEFAULT ''", 'ngay': "TEXT DEFAULT ''",
         'nhieu': "TEXT NOT NULL DEFAULT '[]'", 'so': 'INTEGER NOT NULL DEFAULT 0', 'co': 'INTEGER NOT NULL DEFAULT 0'}

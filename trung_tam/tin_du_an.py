@@ -8,7 +8,7 @@ import logging
 import os
 from urllib.parse import quote
 
-from . import cai_dat_ht, du_an, nen, thong_bao, trao_doi_ht
+from . import cai_dat_ht, du_an, nen, tep, thong_bao, trao_doi_ht
 from .nen import Loi, bay_gio, ghi, hom_nay, rows
 
 GIO = (0, 24) if os.environ.get('HP_TB_NHIP') else (7, 21)  # ngoài giờ này không hỏi; việc trong đêm gom lại báo một lần lúc 7 giờ sáng. Bài kiểm thì chạy cả ngày
@@ -153,7 +153,7 @@ def _tom_dv(r, sep, nay):
     n = json.loads(r['nay'] or '{}').get('dich_vu') or {}
     if not n.get('tong'):
         return ''
-    cho = [f'{n[k]} {t}' for k, t in (('cho_hp', 'chờ Hải Phong duyệt'), ('cho_khach', 'chờ khách duyệt'), ('tre', 'trễ hạn'), ('chua_giao', 'chưa giao ai')) if n.get(k)]
+    cho = [f'{n[k]} {t}' for k, t in (('cho_hp', tep.nhan.doi('chờ Hải Phong duyệt')), ('cho_khach', 'chờ khách duyệt'), ('tre', 'trễ hạn'), ('chua_giao', 'chưa giao ai')) if n.get(k)]
     cau = f"Xong {n['xong']} trên {n['tong']} hạng mục" + (f", {', '.join(cho)}" if cho else '') + '.'
     ai = {t for i, t in _nguoi(r['ma']).items() if i in json.loads(r['nhan'] or '{}').get('tom_tat', [])} - sep
     thong_bao.bao('tom_tat', ai, f"Tiến độ {r['ten']}", cau, f"/{r['ma']}/#dashboard", 'Xem tiến độ', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")

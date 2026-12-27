@@ -6,7 +6,7 @@ import os
 import re
 import threading
 
-from . import du_an, goi
+from . import du_an, goi, nhan
 from .core import ROOT
 from .goi import CSS as _CSS, HOI_LAI, JS as _JS, MAI, MIME, Phan, dau as _dau  # _CSS, _JS: bộ kiểm dùng
 
@@ -54,7 +54,7 @@ def _doc(p):
     if not f:
         raise FileNotFoundError(p)
     with open(f, encoding='utf-8-sig') as fh:
-        chu = fh.read()
+        chu = nhan.doi(fh.read())
     if p.lstrip('/') == 'index.html':
         import html as h
         import json
@@ -97,9 +97,9 @@ def lay(p, q=''):
         return (f, MAI) if f else None
     if p == '/manifest.webmanifest':
         import json
-        m = {'name': f"CRM {du_an.TEN} - Hải Phong Global", 'short_name': du_an.TEN, 'start_url': GOC + '/', 'scope': GOC + '/', 'display': 'standalone',
+        m = {'name': nhan.doi(f'CRM {du_an.TEN} - Hải Phong Global'), 'short_name': du_an.TEN, 'start_url': GOC + '/', 'scope': GOC + '/', 'display': 'standalone',
              'background_color': '#102b4f', 'theme_color': '#102b4f', 'lang': 'vi',
-             'icons': [{'src': f'{GOC}/img/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512) if os.path.isfile(os.path.join(WEB, 'img', f'icon-{n}.png'))]}
+             'icons': [{'src': f'{GOC}/img/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': nhan.SVG if nhan.RIENG else 'image/png'} for n in (192, 512) if os.path.isfile(os.path.join(WEB, 'img', f'icon-{n}.png'))]}
         return Phan(json.dumps(m, ensure_ascii=False).encode(), MIME['.webmanifest']), HOI_LAI
     if p in ('/', '/index.html'):
         return Phan(_doc('index.html').encode(), MIME['.html']), HOI_LAI
@@ -109,5 +109,10 @@ def lay(p, q=''):
     dau, cu = _dau(f), _tep.get(f)
     if not cu or cu[0] != dau:
         with open(f, 'rb') as fh:
-            cu = _tep[f] = (dau, Phan(fh.read(), MIME.get(os.path.splitext(f)[1].lower(), 'application/octet-stream')))
+            data, mime = fh.read(), MIME.get(os.path.splitext(f)[1].lower(), 'application/octet-stream')
+        if nhan.RIENG and (svg := nhan.anh(p) if p.startswith('/img/') else None):
+            data, mime = svg, nhan.SVG
+        elif nhan.RIENG and mime.startswith(('text/', 'application/javascript')) and not p.startswith('/da/'):
+            data = nhan.doi(data.decode('utf-8-sig')).encode()
+        cu = _tep[f] = (dau, Phan(data, mime))
     return cu[1], HOI_LAI if GO_LOI or not p.startswith('/img/') else MAI if q.startswith('v=') else MOT_NGAY

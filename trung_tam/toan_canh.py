@@ -7,7 +7,7 @@ import threading
 import time
 import unicodedata
 
-from . import du_an, gom, ns_luong, nen, so_loi, su_dung, suc_khoe
+from . import du_an, goi_thue, gom, ns_luong, nen, so_loi, su_dung, suc_khoe
 from . import ns_nen as N
 from .gom import _cong
 from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
@@ -313,6 +313,8 @@ def _luong(x, thang):
 # ---------- Sức khỏe hệ thống ----------
 def _he_thong(x):
     global _ht
+    if goi_thue.LA_KHACH:
+        return None
     with _ht_khoa:
         if _ht[0] > time.monotonic():
             return _ht[1]

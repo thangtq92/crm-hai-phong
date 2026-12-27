@@ -269,7 +269,7 @@ VUA, NHIEU = 300, 5  # giây: vừa gặp thì chờ thêm; chậm từ ngần n
 def _co_trong_ma(ma, ten):
     """Mã đang chạy có khai báo tên này ở ngoài cùng không."""
     mau = re.compile(rf'^(?:const|let|var|function|class) (?:.*, )?{re.escape(ten)}\b', re.M)
-    for goc in (os.path.join(nen.LOI, 'web', 'js'), os.path.join(nen.GOC, 'trung_tam', 'web', 'js'), os.path.join(nen.GOC, 'du_an', ma, 'web', 'js')):
+    for goc in (os.path.join(nen.LOI, 'web', 'js'), os.path.join(nen.GOC, 'trung_tam', 'web', 'js'), os.path.join(nen.DU_AN, ma, 'web', 'js')):
         for e in os.scandir(goc) if os.path.isdir(goc) else ():
             if e.name.endswith('.js'):
                 with open(e.path, encoding='utf-8') as f:

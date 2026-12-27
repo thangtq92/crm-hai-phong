@@ -29,9 +29,14 @@ def anh_png(n=8):
 
 
 def mo_may(goc, them=None):
+    ma = os.path.join(goc, 'ma')  # xếp như máy chủ thật: thư mục mã không có du_an, các dự án nằm nơi khác
+    if not os.path.isdir(ma):
+        for t in ('loi', 'trung_tam'):
+            shutil.copytree(os.path.join(H, t), os.path.join(ma, t), ignore=shutil.ignore_patterns('__pycache__', 'kiem'))
+        shutil.copyfile(os.path.join(H, 'chay.py'), os.path.join(ma, 'chay.py'))
     mt = {**os.environ, 'HP_PORT': str(CONG), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': os.path.join(goc, 'dl'), 'HP_DU_AN': os.path.join(goc, 'du_an'), 'HP_NHIP_GOM': '3600', **(them or {})}
     with open(os.path.join(goc, 'ra.log'), 'ab') as f:
-        p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(H, 'chay.py')], env=mt, stdout=f, stderr=f)
+        p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(ma, 'chay.py')], env=mt, stdout=f, stderr=f)
     la = Nguoi()
 
     def len_chua():

@@ -71,7 +71,13 @@ class May:
         t = os.path.join(self.tam, 'trung-tam', 'gio-gia.txt')
         with open(t + '.moi', 'w', encoding='ascii') as f:
             f.write(s)
-        os.replace(t + '.moi', t)
+        for lan in range(20):  # Windows từ chối thay tệp đúng lúc máy chủ thử đang đọc
+            try:
+                return os.replace(t + '.moi', t)
+            except PermissionError:
+                if lan == 19:
+                    raise
+                time.sleep(.05)
 
     def db(self):
         c = sqlite3.connect(os.path.join(self.tam, 'trung-tam', 'nhan-su.db'), timeout=10)
