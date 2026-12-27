@@ -253,7 +253,7 @@
   "loi/web/js/don.js": "72586813be0f"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/web/js/suc-khoe.js": "6117c5ec8a76",
+  "trung_tam/web/js/suc-khoe.js": "5c317dfe6141",
   "trung_tam/web/js/so-loi.js": "80727a4c1509",
   "trung_tam/giam_sat.py": "7f10d14530ea",
   "trung_tam/so_loi.py": "a3f2b2dcce2e",
@@ -271,7 +271,7 @@
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "ce23caa06537",
   "trung_tam/web/js/du-an.js": "9915384b51df",
-  "trung_tam/web/js/khoi-dong.js": "3712ddb3f766",
+  "trung_tam/web/js/khoi-dong.js": "75f570e706b0",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
   "trung_tam/web/js/dang-nhap.js": "b3482478f6dc",
   "trung_tam/tai_khoan.py": "9ddd69a393c1",
