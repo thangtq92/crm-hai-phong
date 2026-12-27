@@ -1,5 +1,5 @@
 /* Riêng của Trung tâm. tt- khung, tq- tổng quan, ns- nhân sự */
-.tt-ten { color: var(--chu-mo); font-weight: 600; }
+.tt-ten { min-width: 0; overflow: hidden; color: var(--chu-mo); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .tt-chu { display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0 -1px; border-radius: 5px; background: #ffffff24; font: 700 11px "Segoe UI", sans-serif; flex: none; }
 .tt-cach { margin: 12px 0; } .tt-duoi { margin-bottom: 14px; } .tt-tren { margin-top: 12px; }
 .tt-xuong { overflow-wrap: anywhere; }

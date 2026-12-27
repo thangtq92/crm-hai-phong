@@ -15,7 +15,8 @@ NHOM = [
         ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'), ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội'), ('cham-diem', 'Chấm điểm', '')]),
     ('Báo cáo', [
         ('bc_tong_quan', 'Tổng quan', ''), ('bc_doanh_so', 'Doanh số', ''), ('bc_khach_hang', 'Khách hàng', ''), ('bc_san_pham', 'Sản phẩm', ''),
-        ('bc_hieu_qua', 'Hiệu quả', 'Nguồn, chiến dịch, phễu'), ('bc_nhan_su', 'Nhân sự', ''), ('bc_hoi_thoai', 'Hội thoại', 'Cuộc gọi, tin nhắn')]),
+        ('bc_hieu_qua', 'Hiệu quả', 'Nguồn, chiến dịch, phễu'), ('bc_nhan_su', 'Nhân sự', ''), ('bc_hoi_thoai', 'Hội thoại', 'Cuộc gọi, tin nhắn'),
+        ('xuat_bc', 'Xuất đơn hàng, báo cáo ra Excel', 'Cột tên, SĐT, địa chỉ khách cần thêm quyền Xuất danh sách khách')]),
     ('Phạm vi', [
         ('xem_het', 'Xem khách và số liệu cả đội', 'Tắt thì chỉ thấy phần mình phụ trách'),
         ('ghi', 'Thêm và sửa dữ liệu', 'Tắt thì chỉ xem, không lưu được gì'),
@@ -75,6 +76,7 @@ CO_SAN = {
     'marketing': ('Marketing', 'Nội dung, quảng cáo, nghiên cứu. Không tự duyệt bài, không thấy khách', ['dashboard', *MKT, 'ghi']),
 }
 
+XUAT_SAN = 'giam_doc'  # vai trò có sẵn quyền Xuất báo cáo, cùng các vai trò đã được xuất danh sách khách. Còn lại quản lý bật ở Phân quyền
 if DV:  # bộ quyền, vai trò của dự án Dịch vụ thay hẳn bộ bán lẻ ở trên
     CAN, CO_SAN = dict(dv_quyen.CAN), dict(dv_quyen.CO_SAN)
 VAI_MOI = 'nv' if DV else 'sale'  # vai mặc định khi thêm người
@@ -90,6 +92,8 @@ for _k, _v in _vt.items():  # dự án khai: vai trò mới, hoặc thêm bớt 
 if 'quyen' in _vt.get('marketing', {}):  # dự án khai riêng quyền marketing thì vẫn có thêm các màn chung
     _t, _m, _q = CO_SAN['marketing']
     CO_SAN['marketing'] = (_t, _m, [*_q, *(k for k in MKT if k not in _q and k not in _vt['marketing'].get('bot', []))])
+if 'xuat_bc' in TEN:
+    CO_SAN = {k: (t, m, [*q, 'xuat_bc'] if (k == XUAT_SAN or 'khach_xuat' in q) and 'xuat_bc' not in [*q, *_vt.get(k, {}).get('bot', [])] else q) for k, (t, m, q) in CO_SAN.items()}
 
 
 def hieu_luc(ds):
@@ -152,6 +156,12 @@ def tao_san(db):
             q = json.loads(q)
             if 'ban-do' not in q and 'xem_het' in q and 'ban-do' not in _vt.get(k, {}).get('bot', []):
                 db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps([*q, 'ban-do']), k))
+    # Một lần duy nhất: quyền Xuất báo cáo tách riêng, mở cho Giám đốc và vai trò đang được xuất danh sách khách
+    if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_xuat_bc','1')").rowcount:
+        for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id<>'quanly'").fetchall():
+            q = json.loads(q)
+            if (k == XUAT_SAN or 'khach_xuat' in q) and 'xuat_bc' not in [*q, *_vt.get(k, {}).get('bot', [])]:
+                db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps([*q, 'xuat_bc']), k))
     # Một lần duy nhất: mở nhóm Marketing cho dữ liệu cũ, thêm vai trò Marketing nếu chưa có. Sau đó quản lý chỉnh hay xóa thì giữ nguyên
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_marketing_chung','1')").rowcount:
         for k, them in (('marketing', MKT), ('giam_doc', _MKT_GD)):

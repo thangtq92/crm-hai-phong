@@ -119,7 +119,7 @@ soan | Ô nhắn tin | Có nút gửi ảnh, icon, nhắc tên và giao việc.
 viec | Việc trong nhóm | Tích ngay tại đây khi làm xong, kèm kết quả.
 :::
 
-Chạm giữ một tin để mở bảng thao tác: thả icon, trả lời, ghim, chép, chọn nhiều, thu hồi, xóa.
+Trên máy tính, đưa chuột vào tin thì các nút thả icon, trả lời, chuyển tiếp hiện ngay cạnh tin. Trên điện thoại, chạm giữ một tin để mở bảng thao tác: thả icon, trả lời, ghim, chép, chọn nhiều, thu hồi, xóa.
 
 ## Đưa tin của CRM vào nhóm
 

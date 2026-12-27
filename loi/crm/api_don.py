@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+from types import SimpleNamespace
 
 from . import don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
@@ -40,8 +41,8 @@ def _tim(x, dk, a):
     return [r[0] for r in x.db.execute(f'SELECT o.id {don_so.bang([*dk, tim])}', [*a, *t])]
 
 
-@route('GET', '/api/don', quyen='don', nho_ca=True)
-def ds_don(x):
+def loc_don(x):
+    """Đọc bộ lọc trên đường dẫn, kiểm phạm vi người gọi. Màn Đơn hàng và tệp xuất ra dùng chung nên luôn cùng một tập đơn."""
     dk, a = ['1=1'], []
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
@@ -61,8 +62,7 @@ def ds_don(x):
     if not isinstance(x.db, KetNoiDoc):  # đang trên kết nối ghi: có thể có thay đổi chưa lưu, sổ chưa kịp tính
         san_so.lam_moi(x.db)
     bo_nhap = don_pos.co() and not khach  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
-    can_lam = don_so.can_lam(x.db, dk, a, bo_nhap)  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
-    hinh = don_so.hinh(x.db, dk, a, bo_nhap) if x.q.get('hinh') == '1' else None
+    goc = list(dk), list(a), bo_nhap  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
     tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày', False), doc_ngay(x.q.get('den'), 'Đến ngày', False)
     if x.q.get('ngay_theo') not in (None, '', 'len', 'di') or x.q.get('xep') not in (None, '', *don_xl.XEP):
         raise Loi('Cách lọc ngày hoặc sắp xếp không hợp lệ')
@@ -95,6 +95,26 @@ def ds_don(x):
     # Lượt khách để lại số đứng tab riêng; tìm chữ hay xem đơn của một khách thì vẫn thấy hết
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
+    return SimpleNamespace(dk=dk, a=a, goc=goc, khach=khach, loc=loc, loc_moi=loc_moi, tach=tach, dem=dem, muc=muc, so=so, tinh=tinh, nhom=ds_nhom)
+
+
+def dong_don(db, ids, ca_doi, canh=True):
+    """Các đơn theo đúng thứ tự ids, kèm dòng hàng, phần POS Cake, nguồn, thẻ, hạng khách."""
+    dong = {d['id']: d for d in rows(db.execute(f"""SELECT o.*, {muc_don.case()} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
+          (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)))}
+    ds = [dong[i] for i in ids if i in dong]
+    hang.kem_dong(db, ds)
+    don_pos.kem(db, ds, ca_doi, canh=canh)
+    don_xl.kem(db, ds)
+    return ds
+
+
+@route('GET', '/api/don', quyen='don', nho_ca=True)
+def ds_don(x):
+    l = loc_don(x)
+    dk, a, loc, so, ds_nhom, tach = l.dk, l.a, l.loc, l.so, l.nhom, l.tach
+    can_lam = don_so.can_lam(x.db, *l.goc)
+    hinh = don_so.hinh(x.db, *l.goc) if x.q.get('hinh') == '1' else None
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
         ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', 'moi', True, 500, 0)
         tt_don = dict(x.db.execute('SELECT id,status FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())
@@ -103,16 +123,11 @@ def ds_don(x):
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # quá trang cuối thì về trang cuối
     ids = don_so.lay_trang(x.db, dk, a, ds_nhom, tong, loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', moi, (trang - 1) * moi) if tong else []
-    dong = {d['id']: d for d in rows(x.db.execute(f"""SELECT o.*, {muc_don.case()} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
-          (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)))}
-    ds = [dong[i] for i in ids]
-    hang.kem_dong(x.db, ds)
+    ds = dong_don(x.db, ids, x.co('xem_het'))
     _kem_anh(x.db, [s for d in ds for s in d['dong']])
-    don_pos.kem(x.db, ds, x.co('xem_het'))
     nguon.kem(x.db, ds)
-    don_xl.kem(x.db, ds)
-    return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else so['tien'], 'dem': dem, 'muc': muc, 'tinh': tinh,
-            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
+    return {'ds': ds, 'loc_moi': l.loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else so['tien'], 'dem': l.dem, 'muc': l.muc, 'tinh': l.tinh,
+            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': l.khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')
@@ -601,4 +616,4 @@ def duyet(x):
     return {'ok': True}
 
 
-from . import api_don_loat, api_don_xl  # noqa: E402,F401  xử lý hàng loạt, dùng lại các hàm ở trên
+from . import api_don_loat, api_don_xl, api_xuat  # noqa: E402,F401  xử lý hàng loạt, xuất tệp, dùng lại các hàm ở trên

@@ -5,7 +5,7 @@
   const XEP = [['tien', 'Doanh số cao trước'], ['so_don', 'Nhiều đơn trước'], ['bo', 'Hủy, hoàn nhiều trước']];
   const TOI_DA = 4; /* số cửa hàng có màu riêng trên biểu đồ */
   const xem = { chieu: 'cua_hang', xep: 'tien' };
-  const tr = n => BD.tienGon(n), het = r => r.so_don + r.huy + r.hoan, tb = (t, n) => n ? Math.round(t / n) : 0;
+  const tr = n => BD.tienGon(n), het = r => r.so_don + r.huy + r.hoan, tb = (t, n) => n ? Math.round(t / n) : 0, pt1 = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
   const cu = t => Object.fromEntries(['so_don', 'tien', 'giao_so', 'giao_tien', 'huy', 'hoan'].map(k => [k, t['truoc_' + k]]));
   const tyLe = (n, t) => t ? html`${fmt.pt(n, t)}${n ? html`<small>${fmt.so(n)} đơn</small>` : ''}` : '–';
   const soVoi = r => doiKy(r.tien, r.truoc_tien) || (r.tien ? 'Mới có' : '–');
@@ -64,7 +64,7 @@
           ${oBo('Hủy trên đơn lên', 'huy', 'Đơn đã hủy trên mọi đơn lên trong kỳ')}${oBo('Hoàn trên đơn lên', 'hoan', 'Đơn đã hoàn trên mọi đơn lên trong kỳ. Đơn mới gửi chưa biết có hoàn không, nên kỳ gần đây thường thấp hơn. Muốn xem trên đơn đã có kết quả thì mở mục Hàng hoàn')}</div>
         ${ket}<div class="o-luoi">
           ${BCB.khoi('', d.theo_gio ? 'Doanh số theo giờ' : 'Doanh số theo cửa hàng', html`<div data-chinh></div>`, { phai: !d.theo_gio && cacMuc.length > 1 ? BCB.tab('gop', cacMuc, muc, 'Gộp theo') : '' })}
-          ${BCB.khoi('', 'Đơn đến từ đâu', html`<div class="pos-ban-chon">${BCB.tab('chieu', CHIEU, xem.chieu, 'Xem theo')}${chon('xep', XEP, xem.xep, { nhan: 'Xếp theo' })}</div><div data-bang></div>`)}
+          ${BCB.khoi('', 'Đơn đến từ đâu', html`<div class="pos-ban-chon">${BCB.tab('chieu', CHIEU, xem.chieu, 'Xem theo')}${chon('xep', XEP, xem.xep, { nhan: 'Xếp theo' })}</div><div data-bang></div>`, { phai: coDon ? BCB.nutTai('nguon') : '' })}
           ${d.qc ? BCB.khoi('', 'Chi quảng cáo', html`${d.qc.tk_dung ? html`<p class="nhac vang pos-ban-nhac">${icon('canh')}<span>${fmt.so(d.qc.tk_dung)} tài khoản quảng cáo đang bị khóa hoặc vướng thanh toán.</span></p>` : ''}<div data-qc></div>`, { phu: `từ ${fmt.ngayNgan(d.qc.tu)} tới ${fmt.gio(d.qc.luc)}` }) : ''}
           ${doi ? BCB.khoi('', 'So với thống kê POS Cake', html`${doi.ds.length && doi.loi ? html`<p class="nhac vang pos-ban-nhac">${icon('canh')}<span>Số POS Cake chưa cập nhật được: ${doi.loi}.</span></p>` : ''}<div data-doi></div><p class="mo bcb-chan">Tiền hàng đã trừ giảm giá, chưa gồm phí giao, tính cả đơn trước lúc nối. Hai bên có thể khác vì có đơn chưa vào được CRM, đơn đang hoàn về, hoặc đơn vừa sửa sau lần so gần nhất${doi.luc ? ` (${fmt.gio(doi.luc)})` : ''}.</p>`,
             { phai: doi.ds.length ? lech ? html`<span class="tt xau">${fmt.so(lech)} ngày lệch</span>` : html`<span class="tt tot">Khớp</span>` : '' }) : ''}
@@ -92,6 +92,12 @@
       on(than, 'click', '[data-chieu]', b => { xem.chieu = b.dataset.chieu; BCB.bamTab(than, b); taiBang(1); });
       on(than, 'change', '[name=xep]', s => { xem.xep = s.value; taiBang(1); });
       on(host, 'click', '[data-trang]', b => taiBang(+b.dataset.trang));
+      on(than, 'click', '[data-tai=nguon]', b => App.lam(b, async () => {
+        const het1 = []; for (let t = 1; t <= 50; t++) { const x = await layBang(t, 100); het1.push(...x.ds); if (het1.length >= x.tong || !x.ds.length) break; }
+        const so1 = (ten, k) => ({ ten, csv: r => r[k] });
+        BCB.taiBang('nguon-ban', `${xem.chieu.replace('_', '-')}-${st.tu}-${st.den}`, [{ ten: CHIEU.find(c => c[0] === xem.chieu)[1], csv: r => r.ten }, so1('Đơn', 'so_don'), so1('Doanh số', 'tien'), so1('Đơn đã giao', 'giao_so'), so1('Tiền đã giao', 'giao_tien'), so1('Đơn hủy', 'huy'), so1('Đơn hoàn', 'hoan'),
+          { ten: 'Hủy trên đơn lên (%)', csv: r => pt1(r.huy, het(r)) }, { ten: 'Hoàn trên đơn lên (%)', csv: r => pt1(r.hoan, het(r)) }, { ten: 'TB mỗi đơn', csv: r => tb(r.tien, r.so_don) }, so1('Doanh số kỳ trước', 'truoc_tien')], het1);
+      }));
       on(host, 'change', '[name=moi]', s => { moi = +s.value; taiBang(1); });
 
       if (d.qc) { const h = $('[data-qc]', than); d.qc.ds.length ? App.chiaTrang(h, d.qc.ds, bangQC) : ve(h, BCB.trong('Không có chiến dịch nào chi tiền trong 7 ngày qua.')); }

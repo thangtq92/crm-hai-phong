@@ -67,13 +67,13 @@ def kenh(utm):
     return next((ten for ten, ds in KENH if any(t in ds for t in tu)), utm)
 
 
-def kem(db, ds, ca_doi=False, du=False):
-    """Gắn d['pos'] vào từng đơn POS Cake và bỏ phần máy ghi khỏi ghi chú. ca_doi: người xem được cả đội thì thấy thêm phí vận chuyển. du: kèm cả hành trình, cho hộp một đơn."""
+def kem(db, ds, ca_doi=False, du=False, canh=True):
+    """Gắn d['pos'] vào từng đơn POS Cake và bỏ phần máy ghi khỏi ghi chú. ca_doi: người xem được cả đội thì thấy thêm phí vận chuyển. du: kèm cả hành trình, cho hộp một đơn. canh=False: bỏ cảnh báo số từng hoàn, vì phần đó hỏi dữ liệu từng khách một."""
     if not ds or not co():
         return
     them = {r['order_id']: r for r in rows(db.execute(f"""SELECT p.*, COALESCE(json_extract(c.du_lieu,'$.nv_ten'),'') nv FROM json_each(?) i JOIN don_pos p ON p.order_id=i.value
         LEFT JOIN nguon_cho c ON c.nguon='{pc.NGUON}' AND c.shop=p.shop AND c.ma_ngoai=p.ma""", (json.dumps([d['id'] for d in ds]),)))}
-    cho = [d for d in ds if d.get('status') == pc.CHO and d.get('customer_id')]
+    cho = [d for d in ds if canh and d.get('status') == pc.CHO and d.get('customer_id')]
     so = dict(db.execute('SELECT id, phone FROM customers WHERE id IN(SELECT value FROM json_each(?))', (json.dumps([d['customer_id'] for d in cho]),)).fetchall()) if cho else {}
     for d in cho:
         r = nhan_hoan(db, so.get(d['customer_id']), d['customer_id'])
