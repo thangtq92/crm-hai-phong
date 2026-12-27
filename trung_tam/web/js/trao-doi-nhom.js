@@ -25,7 +25,7 @@
 
   const hopThem = p => {
     const chon = new Set();
-    App.modal({ tieuDe: 'Thêm người vào nhóm', nut: 'Thêm vào nhóm', than: html`<p class="mo cnb-goi-y">Người mới xem được cả tin cũ của nhóm.</p><div data-chon></div>`, mo: d => NB.chonNguoi($('[data-chon]', d), { chon, bo: p.tv.map(v => v[0]) }),
+    return App.modal({ tieuDe: 'Thêm người vào nhóm', nut: 'Thêm vào nhóm', than: html`<p class="mo cnb-goi-y">Người mới xem được cả tin cũ của nhóm.</p><div data-chon></div>`, mo: d => NB.chonNguoi($('[data-chon]', d), { chon, bo: p.tv.map(v => v[0]) }),
       luu: async () => { if (!chon.size) throw new Error('Chọn ít nhất một người'); nhan(await NB.goi('nhom/them', { id: p.id, nguoi: [...chon] })); App.toast('Đã thêm vào nhóm'); } });
   };
   const hopTen = p => App.modal({ tieuDe: 'Sửa thông tin nhóm', rong: 'nho', than: html`<div class="luoi mot"><label class="o ca"><span>Tên nhóm</span><input name="ten" maxlength="80" value="${p.ten}"></label><label class="o ca"><span>Nhóm dùng để làm gì</span><input name="mo_ta" maxlength="300" value="${p.mo_ta || ''}"></label></div>`, luu: async f => { nhan(await NB.goi('nhom/sua', { id: p.id, ...f })); } });
