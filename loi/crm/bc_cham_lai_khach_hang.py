@@ -4,9 +4,11 @@ Một lần mua = đơn Bán còn hiệu lực, đã lên món. Gồm cả đơn
 bỏ đi thì khách cũ thành khách mới. Nhiều đơn cùng ngày là một lần mua. Quay lại = mua vào một ngày khác, kể cả trong cùng tháng.
 Theo tuổi khách: chỉ tính người đã đủ N ngày kể từ lần đầu, người chưa đủ thì chưa biết chứ không phải là không quay lại."""
 import datetime as dt
+import json
 import math
 from bisect import bisect_right
 from collections import Counter
+from functools import lru_cache
 from itertools import accumulate
 
 from . import hang
@@ -15,10 +17,8 @@ from .ban_do import CHUA_RO, CHUA_RO_KENH, TEN_TINH, _kenh, _phieu, tinh_cua
 from .bc_khach_hang import IT_MAU, dong_khach
 from .bc_san_pham import _giua
 from .core import Loi, chuoi, doc_int, hom_nay, nho, route
-from .doanh_so import CHUA_LEN, CON_HIEU_LUC
 from .rules import DUNG_HAN
 
-LAN_MUA = f"o.loai='Bán' AND o.{CON_HIEU_LUC} AND NOT {CHUA_LEN}"
 MOC = (30, 60, 90, 120, 180, 270, 365)
 MOC_CHINH = (90, 60, 30)  # mốc của tỷ lệ chính: lấy mốc dài nhất mà dữ liệu đã đủ
 SO_THANG = (6, 12, 24)
@@ -40,31 +40,24 @@ def _vi_tri(ds, p):
 
 # ---------- Đọc ----------
 def doc(db, ai):
-    """[khách], mỗi khách: id, lan = [[ngày dạng số, 'YYYY-MM', tiền]] tăng dần, dau và sau = {mã: số món} của lần một, lần hai, kèm các nhãn để chia nhóm."""
+    """[khách], mỗi khách: id, lan = [[ngày dạng số, 'YYYY-MM', tiền]] tăng dần, dau và sau = {mã: số món} của lần một, lần hai, kèm các nhãn để chia nhóm.
+    Lấy từ sổ khách (khach_so.lan), chỉ phần đổi theo người giữ khách, khu vực, kênh của gian hàng mới tính ở đây."""
     s, a = ('', []) if ai is None else (' AND COALESCE(c.owner_id,0)=?', [ai])
-    phieu, kh, ve = _phieu(db), {}, {}
-    for r in db.execute(f"""SELECT o.id, o.customer_id kid, substr(o.created,1,10) ngay, o.total, o.address, o.cua_hang, c.area, c.source, COALESCE(c.owner_id,0) nguoi,
-          c.dnc, c.status, p.order_id co_pos, COALESCE(p.utm_nguon,'') utm_nguon, COALESCE(p.page_id,'') page_id, COALESCE(p.tinh,'') tinh
-        FROM orders o JOIN customers c ON c.id=o.customer_id LEFT JOIN don_pos p ON p.order_id=o.id WHERE {LAN_MUA}{s} ORDER BY o.created, o.id""", a):
-        k, n = kh.get(r['kid']), _so(r['ngay'])
-        if not k:
-            t = next((i for i in (tinh_cua(r[c]) for c in ('tinh', 'address', 'area') if r[c]) if i != CHUA_RO), CHUA_RO)
-            k = kh[r['kid']] = dict(id=r['kid'], lan=[], dau={}, sau={}, nguon=_kenh(r, phieu), tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
-                                    nguoi=str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN)
-        if k['lan'] and k['lan'][-1][0] == n:
-            k['lan'][-1][2] += r['total']
-        else:
-            k['lan'].append([n, r['ngay'][:7], r['total']])
-        if len(k['lan']) < 3:
-            ve[r['id']] = k['dau'] if len(k['lan']) == 1 else k['sau']
-    for oid, ma, n in db.execute(f"""SELECT d.order_id, d.ma, d.so_luong-d.tra FROM orders o JOIN customers c ON c.id=o.customer_id JOIN don_dong d ON d.order_id=o.id
-            WHERE {LAN_MUA}{s} AND d.tang=0 AND d.ma<>''""", a):
-        if oid in ve and n > 0:
-            ve[oid][ma] = ve[oid].get(ma, 0) + n
-    for k in kh.values():
-        k['cach'] = k['lan'][1][0] - k['lan'][0][0] if len(k['lan']) > 1 else None
+    phieu, kq, so, kenh = _phieu(db), [], lru_cache(None)(_so), {}
+    for r in db.execute(f"""SELECT c.id, s.lan, c.area, c.source, COALESCE(c.owner_id,0) nguoi, c.dnc, c.status FROM khach_so s JOIN customers c ON c.id=s.id
+            WHERE s.lan<>''{s} ORDER BY s.lan_luc, s.lan_don""", a):
+        lan, dau, sau, t, goc = json.loads(r['lan'])
+        if t is None:
+            t = tinh_cua(r['area']) if r['area'] else CHUA_RO
+        o = (r['source'], *goc)
+        if o not in kenh:
+            kenh[o] = _kenh(dict(zip(('source', 'page_id', 'utm_nguon', 'cua_hang', 'co_pos'), o)), phieu)
+        lan = [[so(n), n[:7], tien] for n, tien in lan]
+        k = dict(id=r['id'], lan=lan, dau=dau, sau=sau, nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
+                 nguoi=str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN, cach=lan[1][0] - lan[0][0] if len(lan) > 1 else None)
         k['sau_n'] = {n: _tien_trong(k, n) for n in MOC_CHINH}
-    return list(kh.values())
+        kq.append(k)
+    return kq
 
 
 def _muc_tien(ds):

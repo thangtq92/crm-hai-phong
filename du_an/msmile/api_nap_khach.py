@@ -331,27 +331,33 @@ def _tru_thu_ve(db, oid, cid, d, kq):
 
 def _nap_tu_van(db, tu_van, tim, kq):
     """Dòng 'Tư vấn' không phải đơn: ghi thành ghi chú trong lịch sử khách, mã đơn ở đầu để lần sau không ghi lại."""
+    ids = json.dumps(list({tim[d['sdt']] for d in tu_van if tim.get(d['sdt'])}))
+    da_ghi = {(r[0], r[1]) for r in db.execute("""SELECT customer_id, substr(content,1,instr(content,']')+1) FROM activities
+        WHERE type='ghi_chu' AND content LIKE '[%] %' AND customer_id IN(SELECT value FROM json_each(?))""", (ids,))}
     for d in tu_van:
         cid = tim.get(d['sdt'])
         if not cid:
             kq['bo_qua']['Lời tư vấn không tìm thấy khách trong các tab khách'] += 1
             continue
         dau = f"[{d['ma']}] "
-        if db.execute("SELECT 1 FROM activities WHERE customer_id=? AND type='ghi_chu' AND substr(content,1,?)=?", (cid, len(dau), dau)).fetchone():
+        if (cid, dau) in da_ghi:
             kq['bo_qua']['Lời tư vấn đã có trong CRM'] += 1
             continue
         chu = '. '.join(x for x in (d['noi'], d['ghi'], d['page'] and hang.chuan_page(d['page']), d['sale'] and f"Sale {d['sale']}") if x)
         chen(db, 'activities', dict(customer_id=cid, type='ghi_chu', content=f"{dau}Tư vấn ngày {ngay_vn(d['ngay'])}: {chu or 'không ghi nội dung'}",
                                     created=d['ngay'] + 'T00:00:00'))
+        da_ghi.add((cid, dau))
         kq['them']['ghi_chu'] += 1
 
 
 def _dat_trang_thai(db, moi, co_don, uid):
-    for cid, (k, r) in moi.items():
-        dnc = db.execute('SELECT dnc FROM customers WHERE id=?', (cid,)).fetchone()['dnc']
-        cuoi = db.execute('SELECT status FROM orders WHERE customer_id=? ORDER BY created DESC,id DESC LIMIT 1', (cid,)).fetchone()
-        tt = 'Từ chối liên hệ' if dnc else rules.tt_tu_don(db, cid) or (cuoi['status'] if cuoi else _tt_tiem_nang(r) if k == 'tn' else 'Đang CSKH')
-        db.execute('UPDATE customers SET status=? WHERE id=?', (tt, cid))
+    dat = []
+    # Khách vừa nạp phần lớn chưa có đơn: đọc gộp một lượt, chỉ khách có đơn mới phải suy trạng thái từ đơn
+    for cid, dnc, cuoi in db.execute("""SELECT id, dnc, (SELECT status FROM orders WHERE customer_id=c.id ORDER BY created DESC,id DESC LIMIT 1) FROM customers c
+            WHERE id IN(SELECT value FROM json_each(?))""", (json.dumps(list(moi)),)).fetchall():
+        k, r = moi[cid]
+        dat.append(('Từ chối liên hệ' if dnc else (rules.tt_tu_don(db, cid) or cuoi) if cuoi else _tt_tiem_nang(r) if k == 'tn' else 'Đang CSKH', cid))
+    db.executemany('UPDATE customers SET status=? WHERE id=?', dat)
     for cid in co_don - set(moi):  # khách đang chăm trong CRM vừa có thêm đơn cũ
         c = rules.lay_khach(db, cid)
         if c['status'] not in rules.DUNG_HAN:

@@ -3,11 +3,12 @@ import copy
 import hashlib
 import json
 
-from . import don_pos, don_xl, du_an, hang, muc_don, nguon, quy_trinh, rules, san_pham
+from . import don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
-from .core import (CHECKLIST, DON_TT, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
+from .core import (CHECKLIST, DON_TT, KetNoiDoc, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
 from .doanh_so import CON_HIEU_LUC, DON, MUA, TINH, TRONG, nhap
+from .don_so import CHUA_THU  # noqa: F401  các nơi khác lấy từ đây
 
 THANH_TOAN = ('COD', 'Chuyển khoản')
 BO = ('Hủy đơn', 'Hoàn hàng')
@@ -16,36 +17,8 @@ BUOC = {'Chờ giao': ('Đang giao', 'Giao thành công', 'Hủy đơn'),
         'Giao thành công': ('Hoàn hàng',)}
 LUI = {'Đang giao': 'Chờ giao', 'Giao thành công': 'Đang giao', 'Hủy đơn': 'Chờ giao', 'Hoàn hàng': 'Đang giao'}
 ETA_TOI_DA = 60  # ngày
-# Đáng lẽ đã có tiền mà chưa ghi nhận: chuyển khoản chưa vào, hoặc COD đã giao mà chưa thu về
-CHUA_THU = "o.paid_at='' AND o.cu=0 AND o.status NOT IN('Hủy đơn','Hoàn hàng') AND (o.pay='Chuyển khoản' OR o.status='Giao thành công')"
-TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong
-LOC = {'': '1', 'tre': f'({TRE})', 'chua_thu': f'({CHUA_THU})'}
-LOC_POS = {'giao_vuong': don_pos.GIAO_VUONG, 'so_hoan': don_pos.SO_HOAN, 'de_so': don_pos.CHUA_LEN, **don_pos.LOC_BUOC}  # chỉ dự án nối POS Cake
 TEN_O = {'receiver': 'Người nhận', 'phone': 'SĐT nhận', 'address': 'Địa chỉ', 'eta': 'Ngày giao dự kiến', 'note': 'Ghi chú', 'delivered': 'Ngày nhận',
          'hang': 'Sản phẩm', 'subtotal': 'Tiền hàng', 'discount': 'Giảm giá', 'ship': 'Phí giao', 'total': 'Tổng tiền', 'pay': 'Thanh toán', 'van_chuyen': 'Hãng vận chuyển'}
-
-
-def _can_lam(db, dk, a):
-    """Đơn cần xử lý ở mọi ngày: chờ giao, trễ hẹn, chưa thu tiền."""
-    noi = ' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''
-    kq = one(db.execute(f"""SELECT COALESCE(SUM(o.status='Chờ giao'),0) cho_giao, COALESCE(SUM({TRE}),0) tre, COALESCE(SUM({CHUA_THU}),0) chua_thu,
-        COALESCE(SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END),0) tien_chua_thu FROM orders o{noi}
-        WHERE {' AND '.join(dk)} AND (o.paid_at='' OR o.status IN('Chờ giao','Đang giao'))""", [hom_nay(), *a]))
-    if don_pos.co():  # dò từng đơn nên chỉ dò đơn chưa xong
-        kq.update(one(db.execute(f"""SELECT COALESCE(SUM({don_pos.GIAO_VUONG}),0) giao_vuong, COALESCE(SUM({don_pos.SO_HOAN}),0) so_hoan FROM orders o{noi}
-            WHERE {' AND '.join(dk)} AND o.status IN('Chờ giao','Đang giao')""", a)), buoc=don_pos.dem_buoc(db, dk, a))
-    kq['rui_ro'] = don_xl.dem_rui_ro(db, dk, a)
-    return kq
-
-
-def _hinh(db, dk, a):
-    """Số cho phần hình đầu màn, mọi ngày, cùng phạm vi với danh sách. ngay: tiền, đơn của 14 ngày gần nhất, đủ cả ngày trống. ket: đơn chưa xong đang ở chặng nào, bao nhiêu trễ hẹn."""
-    noi = f"FROM orders o{' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''} WHERE {' AND '.join(dk)}"
-    dau = cong_ngay(hom_nay(), -13)
-    ban = {r[0]: r for r in db.execute(f"SELECT substr(o.created,1,10), COALESCE(SUM(CASE WHEN {DON} THEN o.total END),0), COALESCE(SUM({MUA}),0) {noi} AND o.created>=? AND o.created<? GROUP BY 1", [*a, dau, cong_ngay(hom_nay(), 1)])}
-    ket = {r[0]: r for r in db.execute(f"SELECT {muc_don.case()}, COUNT(*), SUM({TRE}) {noi} AND o.status IN('Chờ giao','Đang giao') GROUP BY 1", [hom_nay(), *a])}
-    return {'ngay': [{'ngay': n, 'tien': ban[n][1] if n in ban else 0, 'so': ban[n][2] if n in ban else 0} for n in (cong_ngay(dau, i) for i in range(14))],
-            'ket': [{'muc': m, 'so': ket[m][1] if m in ket else 0, 'tre': ket[m][2] if m in ket else 0} for m in muc_don.CHUA_XONG]}
 
 
 def _kem_anh(db, dong):
@@ -55,6 +28,16 @@ def _kem_anh(db, dong):
         'SELECT ma,anh FROM san_pham WHERE ma IN(SELECT value FROM json_each(?))', (json.dumps(ma),))} if ma else {}
     for s in dong:
         s['anh'] = anh.get(s['ma'], [])
+
+
+def _tim(x, dk, a):
+    """Số các đơn khớp chữ đang tìm, trong phạm vi dk: tên khách, người nhận, số điện thoại, mã đơn, mã ở nơi bán, mã vận đơn."""
+    cua_khach = 'o.customer_id IN(SELECT id FROM {} WHERE {{}})'
+    tim, t = dk_tim(x.q['q'], (cua_khach.format('khach_so'), khach_so.TIM_NHAN), (cua_khach.format('customers'), khach_so.TIM_NHAN), 'o.id')
+    if du_an.D['ket_noi']:  # nhân viên quen gọi đơn bằng mã ở nơi bán, mã vận đơn
+        ma = chuoi(x.q['q'], 60).lstrip('#')
+        tim, t = f"({tim} OR o.id IN(SELECT id FROM orders WHERE ma_ngoai=? AND ma_ngoai<>'' UNION ALL SELECT id FROM orders WHERE ma_vd=? AND ma_vd<>''))", [*t, ma, ma]
+    return [r[0] for r in x.db.execute(f'SELECT o.id {don_so.bang([*dk, tim])}', [*a, *t])]
 
 
 @route('GET', '/api/don', quyen='don', nho_ca=True)
@@ -75,9 +58,11 @@ def ds_don(x):
         khach = {k: c[k] for k in ('id', 'name', 'dnc')}
         dk.append('o.customer_id=?')
         a.append(c['id'])
-    dk_viec = [*dk, f'NOT {nhap()}'] if don_pos.co() and not khach else dk  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
-    can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk_viec, *a), lambda: _can_lam(x.db, dk_viec, a), 4)  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
-    hinh = nho(x.db, 'don_hinh', (hom_nay(), *dk_viec, *a), lambda: _hinh(x.db, dk_viec, a), 4) if x.q.get('hinh') == '1' else None
+    if not isinstance(x.db, KetNoiDoc):  # đang trên kết nối ghi: có thể có thay đổi chưa lưu, sổ chưa kịp tính
+        san_so.lam_moi(x.db)
+    bo_nhap = don_pos.co() and not khach  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
+    can_lam = don_so.can_lam(x.db, dk, a, bo_nhap)  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
+    hinh = don_so.hinh(x.db, dk, a, bo_nhap) if x.q.get('hinh') == '1' else None
     tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày', False), doc_ngay(x.q.get('den'), 'Đến ngày', False)
     if x.q.get('ngay_theo') not in (None, '', 'len', 'di') or x.q.get('xep') not in (None, '', *don_xl.XEP):
         raise Loi('Cách lọc ngày hoặc sắp xếp không hợp lệ')
@@ -92,86 +77,42 @@ def ds_don(x):
         if den:
             dk.append('o.created<?')
             a.append(cong_ngay(den, 1))
-    loc_them = don_xl.doc_loc(x.q)
-    dang_de_so = x.q.get('loc') == 'de_so'
-    pl, loc_moi = None, None
-    if loc_them or not x.q.get('chi_id'):
-        pl = nho(x.db, 'don_phan_loai', (*dk, *a), lambda: don_xl.phan_loai(x.db, dk, a), 3)
-        # Đếm đúng những đơn bấm vào sẽ thấy: lượt khách để lại số đứng tab riêng (xem tach bên dưới)
-        loc_moi = don_xl.dem(p for p in pl.values() if khach or x.q.get('q') or not don_pos.co() or p['de_so'] == dang_de_so)
-    if loc_them:
-        a, dk = [json.dumps([i for i, p in pl.items() if don_xl.khop(p, loc_them)])], ['o.id IN(SELECT value FROM json_each(?))']
-    if x.q.get('q'):  # tìm chữ tốn công: dò một lần, rồi đếm và lấy trang trên kết quả
-        tim, t = dk_tim(x.q['q'], ('c.name', 'o.receiver'), ('c.phone', 'o.phone'), 'o.id')
-        if du_an.D['ket_noi']:  # nhân viên quen gọi đơn bằng mã ở nơi bán, mã vận đơn
-            tim, t = f'({tim} OR o.ma_ngoai=? OR (o.ma_vd<>\'\' AND o.ma_vd=?))', [*t, *[chuoi(x.q['q'], 60).lstrip('#')] * 2]
-        a = [json.dumps([r[0] for r in x.db.execute(f"SELECT o.id FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {' AND '.join([*dk, tim])}", [*a, *t])])]
-        dk = ['o.id IN(SELECT value FROM json_each(?))']
-    loc, tt = x.q.get('loc') or '', x.q.get('status') or ''
-    cac_loc = {**LOC, **LOC_POS} if don_pos.co() else LOC
-    if loc not in cac_loc:
+    loc_them, loc, tt = don_xl.doc_loc(x.q), x.q.get('loc') or '', x.q.get('status') or ''
+    if loc not in ({**don_so.LOC_NHOM, **don_so.LOC_POS} if don_pos.co() else don_so.LOC_NHOM):
         raise Loi('Bộ lọc đơn không hợp lệ')
     if tt and tt not in DON_TT and tt not in muc_don.MUC:
         raise Loi('Trạng thái đơn không hợp lệ')
-    ma_muc = muc_don.case()
-    dk_tt = '' if not tt else 'AND o.status=?' if tt in DON_TT else f"AND o.status='{muc_don.MUC[tt]}' AND {ma_muc}=?"
-    nay, tu_bang = hom_nay(), f"FROM orders o JOIN customers c ON c.id=o.customer_id WHERE {' AND '.join(dk)}"
-    # Đơn nào cũng có khách, nên chỉ nối bảng khách khi điều kiện cần tới
-    dem_bang = tu_bang if any('c.' in d for d in dk) else f"FROM orders o WHERE {' AND '.join(dk)}"
-    dk_loc, a_loc = cac_loc[loc], [nay] * cac_loc[loc].count('?')
+    nhom = don_so.cong(x.db, dk, a)
+    # Đếm đúng những đơn bấm vào sẽ thấy: lượt khách để lại số đứng tab riêng (xem tach bên dưới)
+    loc_moi = None if x.q.get('chi_id') and not loc_them else don_xl.dem(
+        (d[0], d[2]) for d in nhom if khach or x.q.get('q') or not don_pos.co() or bool(d[0]['de_so']) == (loc == 'de_so'))
+    if x.q.get('q'):  # tìm chữ tốn công: dò một lần, rồi đếm và lấy trang trên kết quả
+        a = [json.dumps(_tim(x, dk, a))]
+        dk = ['o.id IN(SELECT value FROM json_each(?))']
+        nhom = don_so.cong(x.db, dk, a)
+    if loc_them:
+        nhom = [d for d in nhom if don_xl.khop(d[0], loc_them)]
     # Lượt khách để lại số đứng tab riêng; tìm chữ hay xem đơn của một khách thì vẫn thấy hết
     tach = don_pos.co() and not x.q.get('q') and not khach
-    dk_tab = '1' if loc == 'de_so' else dk_loc
-    if tach:
-        dk_tab = f'({dk_tab} AND NOT {don_pos.CHUA_LEN})'
-        dk_loc = dk_loc if loc == 'de_so' else dk_tab
-
-    # Tab trạng thái đếm theo mọi điều kiện trừ chính trạng thái; số trễ hẹn và chưa thu theo mọi điều kiện trừ chính hai bộ lọc đó
-    dem, muc, tong_tt, tien_loc = dict.fromkeys(DON_TT, 0), dict.fromkeys(muc_don.MUC, 0), 0, 0
-    tre = chua_thu = tien_chua_thu = 0
-    de_so, that = dict.fromkeys(DON_TT, 0), f' AND NOT {don_pos.CHUA_LEN}' if tach else ''
-    lenh, ts = f"""SELECT o.status, {ma_muc} muc, SUM({dk_tab}) n, {f'SUM({don_pos.CHUA_LEN})' if tach or loc == 'de_so' else '0'} ds, SUM(CASE WHEN {dk_tab} THEN o.total ELSE 0 END) t, SUM({TRE}{that}) tre, SUM({CHUA_THU}) ct,
-              SUM(CASE WHEN {CHUA_THU} THEN o.total ELSE 0 END) tct {dem_bang} GROUP BY 1,2""", [*a_loc, *a_loc, nay, *a]
-    for r in nho(x.db, 'don_tab', (lenh, *ts), lambda: x.db.execute(lenh, ts).fetchall(), 8):
-        dem[r['status']] += r['n']
-        muc[r['muc']] += r['n']
-        de_so[r['status']] += r['ds']
-        if not tt or tt in (r['status'], r['muc']):
-            tong_tt += r['ds'] if loc == 'de_so' else r['n']
-            tien_loc += r['t'] if r['status'] not in BO else 0
-            tre, chua_thu, tien_chua_thu = tre + r['tre'], chua_thu + r['ct'], tien_chua_thu + r['tct']
+    dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
-        return {'ds': rows(x.db.execute(f"SELECT o.id,o.status {tu_bang} AND {dk_loc} {dk_tt} ORDER BY o.created DESC, o.id DESC LIMIT 500",
-                                        [*a, *a_loc, *([tt] if tt else [])]))}
-    # Phần được tính doanh thu trong các đơn đang xem, cùng định nghĩa với Dashboard: số đơn và tiền luôn đi thành cặp
-    lenh2, ts2 = f"""SELECT COALESCE(SUM({MUA}),0) so_don, COALESCE(SUM(CASE WHEN {DON} THEN o.total END),0) doanh_thu, COALESCE(SUM({DON} AND o.loai<>'Bán'),0) doi,
-        COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hủy đơn'),0) huy, COALESCE(SUM({TINH} AND o.loai='Bán' AND o.status='Hoàn hàng'),0) hoan,
-        COALESCE(SUM(NOT {TRONG} AND o.{CON_HIEU_LUC} AND NOT {nhap()}),0) cu, COALESCE(SUM(CASE WHEN NOT {TRONG} AND o.{CON_HIEU_LUC} THEN o.total END),0) tien_cu
-        {dem_bang} AND {dk_loc} {dk_tt}""", [*a, *a_loc, *([tt] if tt else [])]
-    tinh = nho(x.db, 'don_tinh', (lenh2, *ts2), lambda: one(x.db.execute(lenh2, ts2)), 8)
-    tong = tong_tt
-
+        ids = don_so.lay_trang(x.db, dk, a, ds_nhom, loc == 'tre', 'moi', True, 500, 0)
+        tt_don = dict(x.db.execute('SELECT id,status FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())
+        return {'ds': [{'id': i, 'status': tt_don[i]} for i in ids]}
+    tong = so['tong']
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # quá trang cuối thì về trang cuối
-    xep, a_loc_tt = x.q.get('xep') or '', [*a_loc, *([tt] if tt else [])]
-    if xep and tong:  # xếp theo cột: tính thứ tự trên mọi đơn đang lọc rồi mới cắt trang
-        ids = [r[0] for r in x.db.execute(f"SELECT o.id {dem_bang} AND {dk_loc} {dk_tt}", [*a, *a_loc_tt])]
-        ids = don_xl.sap_xep(x.db, ids, xep, x.q.get('giam') != '0', pl)[(trang - 1) * moi:trang * moi]
-        tu_bang, a, dk_loc, a_loc_tt = 'FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))', [json.dumps(ids)], '1', []
-    ds = rows(x.db.execute(
-        f"""SELECT o.*, {ma_muc} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
-          (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao {tu_bang} AND {dk_loc}
-        {dk_tt if not xep else ''} ORDER BY {'o.eta, o.id' if loc == 'tre' else 'o.created DESC, o.id DESC'} LIMIT ? OFFSET ?""",
-        [*a, *a_loc_tt, moi, 0 if xep else (trang - 1) * moi])) if tong else []
-    if xep:
-        ds.sort(key=lambda d: ids.index(d['id']))
+    ids = don_so.lay_trang(x.db, dk, a, ds_nhom, loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', moi, (trang - 1) * moi) if tong else []
+    dong = {d['id']: d for d in rows(x.db.execute(f"""SELECT o.*, {muc_don.case()} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
+          (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)))}
+    ds = [dong[i] for i in ids]
     hang.kem_dong(x.db, ds)
     _kem_anh(x.db, [s for d in ds for s in d['dong']])
     don_pos.kem(x.db, ds, x.co('xem_het'))
     nguon.kem(x.db, ds)
-    don_xl.kem(x.db, ds, pl)
-    return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else tien_loc, 'dem': dem, 'muc': muc, 'tinh': tinh,
-            'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': sum(de_so.values())} if tach or loc == 'de_so' else {})}
+    don_xl.kem(x.db, ds)
+    return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else so['tien'], 'dem': dem, 'muc': muc, 'tinh': tinh,
+            'tre': so['tre'], 'chua_thu': so['chua_thu'], 'tien_chua_thu': so['tien_chua_thu'], 'khach': khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': so['de_so']} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')
@@ -227,7 +168,7 @@ def _kiem_giam(x, c, giam, toi_da, sua_don=None):
 def de_len_don(x):
     """Cho màn Lên đơn: khách khớp số hoặc tên (kèm địa chỉ, đơn gần nhất), câu báo nếu số không thêm mới được, và mã bán chạy 90 ngày."""
     q, het = chuoi(x.q.get('q'), 100), x.co('xem_het')
-    tim, a = dk_tim(q, ('c.name',), ('c.phone',))
+    tim, a = dk_tim(q, (khach_so.TIM_TEN,), ('c.phone',))
     ds = rows(x.db.execute(f"""SELECT c.id,c.name,c.phone,c.xung_ho,c.anh,c.status,c.dnc,o.id don_id,o.hang,o.address,o.created don_ngay,o.total
         FROM (SELECT * FROM customers c WHERE {tim}{'' if het else ' AND c.owner_id=?'} ORDER BY c.updated DESC LIMIT 8) c
         LEFT JOIN orders o ON o.id=(SELECT MAX(id) FROM orders WHERE customer_id=c.id AND loai<>'Đổi') ORDER BY c.updated DESC""", [*a, *([] if het else [x.user['id']])]))

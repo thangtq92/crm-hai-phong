@@ -11,6 +11,7 @@ from crm.core import Loi, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn,
 
 from . import ads_that, api_phan_tich, gop, hang
 from .gop import HANG_KHACH, NHOM_MUA
+from .mon_so import NGAY_MUA
 
 quyen.MAN_KHACH.append('ms_khai_thac')  # màn này mở hồ sơ và ghi kết quả gọi của khách
 KEO = (5, 75)    # mua đúng 1 đơn, cách đây từng này ngày: lúc nên kéo mua lần 2. Hơn nửa khách quay lại là trong 15 ngày đầu
@@ -28,7 +29,6 @@ COT_GON = """c.id,c.xung_ho,c.anh,c.name,c.phone,c.area,c.source,c.page,c.size,c
   (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công') so_don"""
 COT_CHAM = 'c.id,c.hang,c.so_don_mua,c.tien_mua,c.mua_cuoi,c.so_hoan,c.xac_minh,c.ma_quan_tam,c.size,c.owner_id,c.so_doi,c.so_bo'  # đọc cho mọi khách nên lấy ít cột
 COT_THEM = 'c.so_doi,c.canh_bao,c.mau_hay_mua,c.ma_quan_tam'
-NGAY_MUA = "CASE WHEN o.cu=1 OR COALESCE(o.delivered,'')='' THEN substr(o.created,1,10) ELSE substr(o.delivered,1,10) END"
 
 
 # ---------- Đọc và chấm điểm ----------
@@ -173,14 +173,6 @@ KY_MON = (30, 90, 365)  # chỉ xét món mua trong ngần này ngày; bỏ tr�
 CHIEU = ('size', 'mau_sac', 'ma')
 
 
-def _mon(db):
-    """Mọi món đã giao: (khách, ngày, (size, màu, mã), số bộ khách đang giữ, tiền). Nhớ tới khi dữ liệu đổi.
-    Đang giữ = đã trừ món trả, có món đổi về, nên đúng size khách mặc. Tiền không trừ, để cộng lại bằng "Đã mua" của khách."""
-    return nho(db, 'kt_mon', None, lambda: [(r[0], r[1], (r[2], r[3], r[4]), r[5], r[6]) for r in db.execute(
-        f"""SELECT o.customer_id,{NGAY_MUA},d.size,d.mau_sac,d.ma,d.so_luong-d.tra,d.so_luong*d.gia
-            FROM don_dong d JOIN orders o ON o.id=d.order_id WHERE o.status='Giao thành công'""")])
-
-
 def _loc_mon(q):
     """Điều kiện "khách đang giữ món nào": ((size, màu, mã), từ ngày). Ba điều kiện phải nằm trên cùng một món."""
     loc = []
@@ -195,37 +187,29 @@ def _loc_mon(q):
 
 
 def _khop_mon(db, loc, tu):
-    return {cid for cid, ngay, mon, con, _ in _mon(db) if con > 0 and ngay >= tu and all(not v or v == m for v, m in zip(loc, mon))}
+    dk = [f'{c}=?' for c, v in zip(CHIEU, loc) if v]
+    return {r[0] for r in db.execute(f"SELECT DISTINCT customer_id FROM mon_so WHERE {' AND '.join(['con>0', 'ngay>=?', *dk])}", [tu, *(v for v in loc if v)])}
 
 
 def _thong_ke(db, ds, loc, tu, nay):
     """Số gộp của đúng các khách trong ds. Mỗi thẻ size, màu, mã bỏ qua điều kiện của chính nó để còn chỗ so và đổi lựa chọn.
     12 tháng không theo tu."""
-    ids, co_mon, co_loc = {c['id'] for c in ds}, set(), [i for i in (0, 1, 2) if loc[i]]
     n = nay.year * 12 + nay.month - 12
-    thang = {f'{t // 12}-{t % 12 + 1:02d}': [0, 0, set()] for t in range(n, n + 12)}
-    gom = {}, {}, {}
+    thang = {f'{t // 12}-{t % 12 + 1:02d}': (0, 0, 0) for t in range(n, n + 12)}
+    # Đủ mọi khách thì khỏi lọc từng dòng
+    cua = '' if len(ds) == db.execute('SELECT COUNT(*) FROM customers').fetchone()[0] else ' AND customer_id IN(SELECT value FROM json_each(?))'
+    cua_a = [json.dumps([c['id'] for c in ds])] if cua else []
 
-    def cong(d, khoa, con, tien, cid):
-        g = d.get(khoa) or d.setdefault(khoa, [0, 0, set()])
-        g[0] += con
-        g[1] += tien
-        if con > 0:
-            g[2].add(cid)
-    for cid, ngay, mon, con, tien in _mon(db):
-        if cid not in ids:
-            continue
-        co_mon.add(cid)
-        lech = [i for i in co_loc if loc[i] != mon[i]]
-        if not lech and ngay[:7] in thang:
-            cong(thang, ngay[:7], con, tien, cid)
-        if ngay < tu or len(lech) > 1:
-            continue
-        for i in lech or (0, 1, 2):
-            cong(gom[i], mon[i], con, tien, cid)
+    def gop_theo(cot, tu_ngay, bo=''):
+        dk = [(f' AND {c}=?', v) for c, v in zip(CHIEU, loc) if v and c != bo]
+        return {r[0]: tuple(r)[1:] for r in db.execute(f"""SELECT {cot}, SUM(con), SUM(tien), COUNT(DISTINCT CASE WHEN con>0 THEN customer_id END) FROM mon_so
+            WHERE ngay>=?{''.join(d for d, _ in dk)}{cua} GROUP BY 1""", [tu_ngay, *(v for _, v in dk), *cua_a])}
+    thang |= {t: g for t, g in gop_theo('substr(ngay,1,7)', min(thang)).items() if t in thang}
+    gom = [gop_theo(c, tu, c) for c in CHIEU]
+    co_mon = {r[0] for r in db.execute(f'SELECT DISTINCT customer_id FROM mon_so WHERE 1{cua}', cua_a)}
 
     def gon(g):
-        return dict(bo=g[0], tien=g[1], khach=len(g[2]))
+        return dict(bo=g[0], tien=g[1], khach=g[2])
     chac = [c for c in ds if c['so_don_mua'] and not c['xac_minh']]  # số đơn, số tiền cũ chưa chắc thì không lấy trung bình
     mua = [c for c in ds if c['so_don_mua']]
     don = sum(c['so_don_mua'] for c in chac)
