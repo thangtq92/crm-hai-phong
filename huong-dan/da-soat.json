@@ -88,7 +88,9 @@
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "a01fb0ccdaeb",
   "trung_tam/toan_canh.py": "584b2375dd8e",
-  "trung_tam/tai_khoan.py": "a30c15bf7cf3"
+  "trung_tam/tai_khoan.py": "e1e7e9f93943",
+  "trung_tam/web/js/vp-khung.js": "442c3466a340",
+  "trung_tam/van_phong.py": "ab1464b9f7c0"
  },
  "quang-cao-co-lai-khong": {
   "loi/crm/mkt_quang_cao.py": "bacc1a71a099",

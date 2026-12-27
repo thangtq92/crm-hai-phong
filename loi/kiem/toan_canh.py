@@ -100,6 +100,15 @@ def kiem(t):
     ok('khách: tổng, đã mua, mua lại, ngủ quên, chưa giao', kq['khach'] == dict(tong=6, da_mua=3, mua_lai=1, ngu=2, chua_giao=1), kq['khach'])
     ton = kq['ton']
     ok('tồn lúc này', ton['cho_giao'] == dict(so=2, tien=550000) and ton['dang_giao'] == dict(so=1, tien=50000) and ton['su_co'] == 1 and ton['chua_thu'] == dict(so=1, tien=500000), ton)
+    # ---------- Văn phòng: từng việc trong ngày cộng lại bằng doanh số ngày đó ----------
+    VP = '/noi-bo/van-phong'
+    ngay = [goi(t, *([VP, dict(ngay=ng(-i))] for i in range(14)))][0]
+    ban = lambda x: [sum(len(x[k]) for k in ('don',)) + sum(r[1] for r in x['khong_gio']), sum(r[2] for k in ('don', 'doi', 'khong_gio') for r in x[k])]  # noqa: E731
+    ok('văn phòng: đơn, tiền từng ngày bằng so_ngay', all(ban(x) == [(so if i < 7 else so_cu)['ngay'][ng(-i)][k] for k in ('don_moi', 'doanh_so')] for i, x in enumerate(ngay)), [ban(x) for x in ngay])
+    ok('văn phòng: đủ giờ, người, liên hệ, việc xong, đơn giao', ngay[2]['don'] == [['08:00:00', t.id1, 700000]] and ngay[1]['doi'] == [['07:00:00', t.id1, 50000]] and ngay[0]['lien_he'] == [['08:00:00', t.id1, 0]]
+       and ngay[1]['viec'] == [['09:00:00', t.id1, 0]] and ngay[0]['giao'] == [['10:00:00', t.id1, 700000]] and [0, None] == [len(ngay[3]['don']), ngay[0]['don'][0][1]], ngay[:4])
+    ok('văn phòng: ngày sai bị từ chối, không lộ khách, không vào được bằng đường thường', 'loi' in goi(t, [VP, dict(ngay='2026-02-30')])[0] and '09000' not in json.dumps(ngay) and t.ql.goi('GET', VP + '?ngay=' + ng(0))[0] in (403, 404))
+
     ok('không lộ khách', '09000' not in json.dumps(kq) and 'Khách' not in json.dumps(kq, ensure_ascii=False))
 
     if co_cot:  # dự án giữ số gộp của khách cũ không có trong bảng đơn
