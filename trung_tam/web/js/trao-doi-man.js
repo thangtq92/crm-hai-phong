@@ -1,0 +1,241 @@
+'use strict';
+/* Chat nội bộ: màn chính. Danh sách bên trái, cuộc trò chuyện ở giữa, chủ đề bên phải. Dữ liệu luôn mới nhờ NB.nghe nên mở lại màn là thấy ngay.
+   Đường dẫn: #chat-nb?p=<cuộc trò chuyện>&tin=<nhảy tới tin>&cd=<tin gốc của chủ đề>, hoặc ?x=cd|viec|tb */
+(() => {
+  const NB = App.NB, S = NB.S, V = NB.V, goi = NB.goi;
+  let goc = null, taiDau = null, o1 = null, o2 = null, dinh1 = true, moiTu = 0, nhay = 0, dangTai = false, xx = '', cua = 'toi', trangX = 1, q = '', luotTim = 0;
+  const G = s => $(s, goc), hienMan = () => !!goc?.isConnected && !document.hidden, saukhi = fn => setTimeout(fn), chinh = t => !t.goc_id || t.ca_nhom, so = t => typeof t.id === 'number';
+  const loi = e => App.toast(e.message, 'loi');
+
+  /* ---------- Dữ liệu ---------- */
+  const napDau = () => taiDau ||= goi('phong').then(r => { S.toi = r.toi; S.nhanh = r.nhanh; S.ht = r.ht; S.nguoi = new Map(r.nguoi.map(n => [n.id, n])); S.phong = new Map(r.phong.map(p => [p.id, p])); NB.on = new Set(r.on); NB.datSo(r.so); }).catch(e => { taiDau = null; throw e; });
+  /* Ghép tin mới hoặc vừa đổi vào danh sách đang cầm: trùng mã hoặc trùng khóa gửi thì thay chỗ, chưa có thì thêm vào cuối (trước các tin đang gửi) */
+  const ghep = (ds, t) => {
+    const k = ds.findIndex(x => x.id === t.id || t.khoa && x.khoa === t.khoa && x.tk_id === t.tk_id); if (k >= 0) { if (ds[k].khoa) t.khoa = ds[k].khoa; ds[k] = t; return; }
+    let i = ds.length; while (i && (!so(ds[i - 1]) || ds[i - 1].id > t.id)) i--; ds.splice(i, 0, t);
+  };
+  NB.nhanTin = (ds, ve_ = true) => {
+    for (const t of ds) {
+      const d = S.tin.get(t.p), c = S.cd.get(t.goc_id || t.id);
+      if (d && chinh(t) && (d.ds.some(x => x.id === t.id) || !d.sau && (!d.ds.length || !so(d.ds[0]) || t.id > d.ds[0].id || !d.truoc))) ghep(d.ds, t);
+      if (c) { if (c.goc.id === t.id) c.goc = t; else ghep(c.ds, t); }
+    }
+    if (ve_) { veTin(); veCd(); }
+  };
+  NB.nghe.add(r => {
+    if (!S.toi) return;
+    if (r.lai) { taiDau = null; S.tin.clear(); S.cd.clear(); return void napDau().then(() => { if (hienMan()) ap(docHash(), true); else NB.veDs(); }).catch(() => { }); }
+    for (const [i, ten] of Object.entries(r.ten || {})) if (!S.nguoi.has(+i)) S.nguoi.set(+i, { id: +i, ten });
+    for (const p of r.phong || []) { if (p.tv.some(v => !S.nguoi.has(v[0]))) { taiDau = null; napDau().then(NB.veDs).catch(() => { }); } S.phong.set(p.id, p); }
+    for (const i of r.ra || []) { S.phong.delete(i); S.tin.delete(i); if (S.p === i && goc?.isConnected) { App.toast('Bạn không còn ở trong cuộc trò chuyện này'); den({}); } }
+    if (r.tin) NB.nhanTin(r.tin, false);
+    if (!goc?.isConnected) return;
+    if (r.phong || r.ra || r.tin) { NB.veDs(); vePhongDau(); veTin(); veCd(); if (['cd', 'viec'].includes(xx) && r.tin) veXem(true); } else veOn();
+  });
+  NB.dangXem = t => hienMan() && S.p === t.p && (chinh(t) || S.goc === t.goc_id);
+
+  /* ---------- Đường dẫn ---------- */
+  const docHash = () => Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]));
+  const den = NB.den = ({ p, tin, cd, x } = {}) => {
+    const k = new URLSearchParams(Object.entries({ x, p, tin, cd }).filter(e => e[1])).toString(), h = '#chat-nb' + (k ? '?' + k : '');
+    if (App.hien !== NB.MAN || !goc?.isConnected) return App.diToi(NB.MAN, Object.fromEntries(new URLSearchParams(k)));
+    /* Điện thoại: đi sâu thêm một lớp thì thêm một mục lịch sử, để nút Lùi của máy quay ra đúng từng lớp. Máy tính: thay tại chỗ */
+    const sau = o => (o.p || o.x ? 1 : 0) + (o.cd ? 1 : 0);
+    if (location.hash !== h) dienThoai() && sau({ p, x, cd }) > sau(docHash()) ? history.pushState({ nb: 1 }, '', h) : history.replaceState(history.state, '', h);
+    ap({ p, tin, cd, x });
+  };
+  const lui = () => { if (history.state?.cnb) return history.back(); const c = docHash(); den(c.cd ? { p: c.p } : {}); };
+  const ap = (c, lai) => {
+    const p = +c.p || 0, x = ['cd', 'viec', 'tb'].includes(c.x) ? c.x : '';
+    const doiPhong = lai || p !== S.p || x !== xx; S.p = p; xx = x; goc.classList.toggle('mo-p', !!(p || x));
+    if (doiPhong) { o1 = null; if (p) moPhong(p, +c.tin); else x ? veXem() : veTrong(); } else if (p && +c.tin) nhayToi(+c.tin); else if (p) saukhi(() => { if (dinh1) cuoi1(); });
+    moCd(+c.cd || 0); NB.veDs();
+  };
+
+  /* ---------- Danh sách bên trái ---------- */
+  const muc = (x, i, ten, n, do_) => html`<button type="button" class="cnb-muc" data-x="${x}" ${xx === x ? html`aria-current="true"` : ''}>${icon(i)}<b>${ten}</b>${n ? html`<em class="${do_ ? 'do' : ''}">${n > 99 ? '99+' : n}</em>` : ''}</button>`;
+  NB.veDs = () => {
+    if (!goc || q) return;
+    const s = NB.so(), ds = [...S.phong.values()].filter(p => p.kieu === 'nhom' || p.cuoi || p.id === S.p).sort((a, b) => (b.cuoi_luc || b.tao).localeCompare(a.cuoi_luc || a.tao)), ghim = ds.filter(p => p.ghim), nhom = ds.filter(p => !p.ghim && p.kieu === 'nhom'), rieng = ds.filter(p => !p.ghim && p.kieu !== 'nhom');
+    const khuc = (ten, d, nut) => d.length || nut ? html`<div class="cnb-khuc"><h2>${ten}</h2>${nut || ''}</div>${d.map(V.dongPhong)}` : '';
+    const o = G('[data-ds]'), y = o.scrollTop;
+    ve(o, html`<div class="cnb-mucs">${muc('cd', 'nb_chu_de', 'Chủ đề', s.chu_de, true)}${muc('viec', 'viec', 'Việc được giao', s.viec)}${muc('tb', 'chuong', 'Thông báo CRM', 0)}</div>${khuc('Đã ghim', ghim)}
+      ${khuc('Nhóm', nhom, html`<button type="button" data-tao title="Tạo nhóm" aria-label="Tạo nhóm">${icon('them')}</button>`)}${nhom.length + ghim.length ? '' : html`<button type="button" class="cnb-goi-tao" data-tao>${icon('them')}Tạo nhóm đầu tiên</button>`}
+      ${khuc('Nhắn riêng', rieng, html`<button type="button" data-rieng title="Nhắn cho một người" aria-label="Nhắn cho một người">${icon('them')}</button>`)}${rieng.length ? '' : NB.dongNguoi([...S.nguoi.values()].filter(n => !n.nghi && n.id !== S.toi).slice(0, 30))}`);
+    o.scrollTop = y;
+  };
+  const veOn = () => { for (const b of $$('[data-ds] [data-p]', goc)) { const p = S.phong.get(+b.dataset.p); if (p?.kieu === 'rieng') $('.cnb-on', b)?.classList.toggle('co', NB.on.has(V.kia(p))); } vePhongDau(); };
+  const tim = async () => {
+    const luot = ++luotTim, o = G('[data-ds]'), k = V.boDau(q); if (!k) { q = ''; return NB.veDs(); }
+    const ph = [...S.phong.values()].filter(p => p.kieu === 'nhom' && V.boDau(p.ten).includes(k)), ng = [...S.nguoi.values()].filter(n => !n.nghi && V.boDau(n.ten).includes(k)).slice(0, 20);
+    const v = tin => ve(o, html`${ph.length ? html`<div class="cnb-khuc"><h2>Nhóm</h2></div>${ph.map(V.dongPhong)}` : ''}${ng.length ? html`<div class="cnb-khuc"><h2>Người</h2></div>${NB.dongNguoi(ng)}` : ''}<div class="cnb-khuc"><h2>Tin nhắn</h2></div>${!tin ? html`<p class="mo cnb-khong">Đang tìm</p>` : tin.length ? tin.map(t => { const p = S.phong.get(t.p); return p ? html`<button type="button" class="cnb-p" data-toi="${t.id}" data-tp="${t.p}">${V.dd(t.tk_id)}<span class="cnb-p-ten"><b>${V.ten(t.tk_id)}${p.kieu === 'nhom' ? html` <small>trong ${p.ten}</small>` : ''}</b><small>${V.gon(t)}</small></span><span class="cnb-p-phai"><time>${V.luc(t.luc)}</time></span></button>` : ''; }) : html`<p class="mo cnb-khong">Không có tin nào khớp</p>`}`);
+    v(null); if (k.length < 2) return v([]);
+    try { const r = await goi('tim?q=' + encodeURIComponent(q)); if (luot === luotTim && q) v(r.ds); } catch (e) { loi(e); }
+  };
+
+  /* ---------- Cuộc trò chuyện ---------- */
+  const veTrong = () => { S.p = 0; ve(G('[data-giua]'), html`<div class="cnb-trong">${icon('chat')}<b>Chọn một cuộc trò chuyện để bắt đầu</b><p>Nhắn riêng từng người, lập nhóm theo dự án, giao việc có hạn ngay trong chat.</p><div class="nhom-nut"><button type="button" class="nut chinh" data-tao>${icon('them')}Tạo nhóm</button><button type="button" class="nut" data-rieng>Nhắn riêng</button></div></div>`); };
+  const dauPhong = p => { const k = V.kia(p), on_ = p.tv.filter(v => NB.on.has(v[0])).length; return html`<button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button><button type="button" class="cnb-dau-ten" data-tt>${V.ddPhong(p)}<span><b>${V.tenPhong(p)}</b><small>${p.kieu === 'nhom' ? `${p.tv.length} người, ${on_} đang mở CRM` : k === S.toi ? 'Chỉ mình bạn thấy' : NB.on.has(k) ? 'Đang mở CRM' : V.ng(k).phong || 'Chưa mở CRM'}</small></span></button>
+    <button type="button" class="nut-icon" data-tim-trong title="Tìm trong cuộc trò chuyện này" aria-label="Tìm trong cuộc trò chuyện này">${icon('tim')}</button><button type="button" class="nut-icon" data-tt title="Thông tin" aria-label="Thông tin cuộc trò chuyện">${icon('ba_cham')}</button>`; };
+  const vePhongDau = NB.vePhong = () => { const p = S.phong.get(S.p), h = goc && G('[data-phong-dau]'); if (p && h) { const s = String(dauPhong(p)); if (h._s !== s) { ve(h, dauPhong(p)); h._s = s; } } };
+  const cuoi1 = NB.xuongCuoi = () => { const c = G('[data-cuon]'); if (c) { c.scrollTop = c.scrollHeight; dinh1 = true; nutXuong(); xemRoi(); } };
+  const nutXuong = moi => { const b = G('[data-xuong]'), d = S.tin.get(S.p); if (!b) return; b.hidden = dinh1 && !d?.sau; if (moi && !b.hidden) b.classList.add('moi'); if (b.hidden) b.classList.remove('moi'); };
+  const moPhong = async (pid, tin) => {
+    let p = S.phong.get(pid);
+    if (!p) { ve(G('[data-giua]'), html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button></header>${trong('Không mở được cuộc trò chuyện này', 'Cuộc trò chuyện đã đóng, hoặc bạn không còn ở trong đó.')}`); return; }
+    moiTu = p.chua ? p.doc_den : 0; dinh1 = true; nhay = 0;
+    ve(G('[data-giua]'), html`<header class="cnb-dau" data-phong-dau></header><div class="cnb-cuon" data-cuon tabindex="-1"><div class="cnb-dau-dong" data-dau-dong></div><div class="cnb-dong-tin" data-tins role="log" aria-label="Tin nhắn"></div></div><button type="button" class="cnb-xuong" data-xuong hidden>${icon('xuong')}<span>Tin mới nhất</span></button><div data-soan></div>`); vePhongDau();
+    const kia = V.kia(p), c = G('[data-cuon]');
+    o1 = NB.soan(G('[data-soan]'), { ma: 'p' + pid, ai: () => S.phong.get(pid)?.tv.map(v => v[0]) || [], nhom: p.kieu === 'nhom', goi: camUng() ? 'Nhắn tin' : `Nhắn ${p.kieu === 'nhom' ? 'vào ' + p.ten : kia === S.toi ? 'cho chính mình' : 'cho ' + V.ten(kia)}`, ngung: p.kieu === 'rieng' && V.ng(kia).nghi ? 'Người này không còn dùng CRM nên không nhận được tin.' : '',
+      gui: m => gui(pid, 0, m), sua: suaTin, suaCuoi: () => cuoiCuaToi(S.tin.get(pid)?.ds), viec: (nd, ai, xong) => NB.hopViec(S.phong.get(pid), nd, ai, xong) });
+    c.addEventListener('scroll', () => { const d = S.tin.get(pid), cu = dinh1; dinh1 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; if (cu !== dinh1) nutXuong(); if (dinh1) xemRoi(); if (c.scrollTop < 240 && d?.truoc) themTin(pid, 'truoc'); if (d?.sau && c.scrollHeight - c.scrollTop - c.clientHeight < 240) themTin(pid, 'sau'); }, { passive: true });
+    new ResizeObserver(() => { if (dinh1 && c.isConnected) c.scrollTop = c.scrollHeight; }).observe(c);
+    if (!tin && S.tin.get(pid)?.sau) S.tin.delete(pid); /* lần trước đang xem đoạn cũ: mở lại thì về tin mới nhất */
+    if (tin) return nhayToi(tin);
+    if (S.tin.has(pid)) veTin(); else { ve(G('[data-dau-dong]'), html`<p class="mo cnb-khong">Đang tải tin</p>`); try { const r = await goi('tin?p=' + pid); S.tin.set(pid, r); if (S.p !== pid) return; veTin(); } catch (e) { if (S.p === pid) ve(G('[data-dau-dong]'), trong('Chưa tải được tin', e.message, html`<button type="button" class="nut" data-tai-tin>Thử lại</button>`)); return; } }
+    saukhi(() => { if (S.p !== pid) return; const v = G('.cnb-vach'); if (v) { c.scrollTop = Math.max(0, v.offsetTop - 90); dinh1 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; nutXuong(); xemRoi(); } else cuoi1(); o1?.nhin(); if (camUng() && !nho.lay('cnb-goi-y')) { nho.dat('cnb-goi-y', '1'); App.toast('Chạm giữ một tin để thả icon, trả lời', 'ok', { lau: 4000 }); } });
+  };
+  const themTin = async (pid, huong) => {
+    const d = S.tin.get(pid), c = G('[data-cuon]'); if (dangTai || !d) return; const cai = d.ds.filter(so), moc = huong === 'truoc' ? cai[0] : cai.at(-1); if (!moc) return;
+    dangTai = true;
+    try { const r = await goi(`tin?p=${pid}&${huong}=${moc.id}`); if (S.tin.get(pid) !== d) return; if (huong === 'truoc') { d.ds.unshift(...r.ds); d.truoc = r.truoc; } else { const co = new Set(d.ds.map(t => t.id)); d.sau = r.sau; r.ds.filter(t => !co.has(t.id)).forEach(t => ghep(d.ds, t)); }
+      if (S.p === pid && c?.isConnected) { const day = c.scrollHeight - c.scrollTop; dinh1 = false; veTin(); if (huong === 'truoc') c.scrollTop = c.scrollHeight - day; } } catch (e) { loi(e); await new Promise(x => setTimeout(x, 3000)); } finally { dangTai = false; }
+  };
+  const nhayToi = async id => {
+    const pid = S.p, thay = () => G(`[data-tins] [data-tin="${id}"]`), sang = () => saukhi(() => { const h = thay(); if (!h) return; h.scrollIntoView({ block: 'center' }); h.classList.remove('sang'); void h.offsetWidth; h.classList.add('sang'); dinh1 = false; nutXuong(); xemRoi(); });
+    const d = S.tin.get(pid); if (d?.ds.some(t => t.id === id)) { veTin(); return sang(); }
+    try {
+      const r = await goi(`tin?p=${pid}&quanh=${id}`); if (S.p !== pid) return;
+      if (r.ds.some(t => t.id === id)) { S.tin.set(pid, r); veTin(); return sang(); }
+      const c = await goi('chu-de?goc=' + id); S.cd.set(c.goc.id, c); if (S.p !== pid) return; if (!S.tin.has(pid)) S.tin.set(pid, await goi('tin?p=' + pid)); veTin(); saukhi(cuoi1); nhay = id; den({ p: pid, cd: c.goc.id }); /* tin nằm trong một chủ đề */
+    } catch (e) { loi(e); if (!S.tin.has(pid)) { S.tin.set(pid, await goi('tin?p=' + pid).catch(() => ({ ds: [] }))); veTin(); saukhi(cuoi1); } }
+  };
+  const veTin = () => {
+    const p = S.phong.get(S.p), d = S.tin.get(S.p), o = goc && G('[data-tins]'); if (!p || !d || !o) return;
+    const c = G('[data-cuon]'), n = o.childElementCount, cuoiCu = o.lastElementChild?._k;
+    ve(G('[data-dau-dong]'), d.truoc ? html`<p class="mo cnb-khong">Kéo lên để xem tin cũ hơn</p>` : html`<div class="cnb-mo-dau">${V.ddPhong(p, 'lon')}<b>${V.tenPhong(p)}</b><p class="mo">${p.kieu === 'nhom' ? p.mo_ta || 'Đây là lúc bắt đầu của nhóm.' : V.kia(p) === S.toi ? 'Chỗ ghi chú riêng, chỉ mình bạn thấy.' : 'Chỉ hai người thấy các tin ở đây.'}</p></div>`);
+    V.khop(o, V.dongTin(d.ds, { doc: d.sau ? [] : p.tv, moiTu }));
+    const moi = n && cuoiCu !== o.lastElementChild?._k; if (dinh1 && !d.sau) { c.scrollTop = c.scrollHeight; xemRoi(); } else nutXuong(moi);
+  };
+  /* Đã xem: chỉ khi thật sự đang nhìn cuối cuộc trò chuyện */
+  const xemRoi = tre(() => {
+    const p = S.phong.get(S.p), d = S.tin.get(S.p), t = d?.ds.filter(so).at(-1); if (!p || !t || d.sau || !dinh1 || !hienMan() || !document.hasFocus() || t.id <= p.doc_den) return;
+    p.doc_den = t.id; p.chua = p.nhac = 0; NB.veDs(); goi('xem', { p: p.id, den: t.id }).then(r => { NB.datSo(r.so); NB.veDs(); App.TB?.tai(); }).catch(() => { p.doc_den = 0; });
+  }, 250);
+
+  /* ---------- Gửi, thả icon ---------- */
+  const _bay = () => { const n = new Date(); return `${_iso(n)}T${n.toTimeString().slice(0, 8)}`; };
+  const day = async (t, than) => {
+    try { const r = await goi('gui', than, 30000); NB.nhanTin([r.tin]); if (than.goc) S.goc && xemCd(); }
+    catch (e) { if (!so(t)) return; t.cho = 'loi'; t.vi = e.message; veTin(); veCd(); }
+  };
+  const gui = (pid, goc_, { nd, anh, xem, caNhom }) => {
+    const khoa = NB.khoa(), t = { id: 'c' + khoa, khoa, p: pid, tk_id: S.toi, kieu: 'tin', nd, luc: _bay(), cho: 'dang', ...(anh.length ? { anh: xem } : {}), ...(goc_ ? { goc_id: goc_, ca_nhom: caNhom ? 1 : 0 } : {}) };
+    t.than = { p: pid, nd, anh, khoa, ...(goc_ ? { goc: goc_, ca_nhom: caNhom } : {}) };
+    const them = () => { const d = S.tin.get(pid), c = S.cd.get(goc_); if (d && chinh(t)) d.ds.push(t); if (c) c.ds.push(t); veTin(); veCd(true); if (!goc_) cuoi1(); };
+    if (!goc_ && S.tin.get(pid)?.sau) goi('tin?p=' + pid).then(r => { S.tin.set(pid, r); them(); }).catch(them); else them();
+    moiTu = 0; day(t, t.than);
+  };
+  const suaTin = async (id, nd) => { const r = await goi('sua', { id, nd }); NB.nhanTin([r.tin]); };
+  const cuoiCuaToi = ds => ds?.filter(t => so(t) && t.tk_id === S.toi && !t.xoa && ['tin', 'viec'].includes(t.kieu) && !t.chuyen).at(-1);
+  const thaIcon = (t, i) => {
+    const cu = t.icon, ai = cu?.[i] || [], co = !ai.includes(S.toi), m = { ...cu, [i]: co ? [...ai, S.toi] : ai.filter(a => a !== S.toi) }; if (!m[i].length) delete m[i];
+    t.icon = Object.keys(m).length ? m : undefined; veTin(); veCd(); goi('icon', { id: t.id, icon: i, co }).then(r => NB.nhanTin([r.tin])).catch(e => { t.icon = cu; veTin(); veCd(); loi(e); });
+  };
+
+  /* ---------- Chủ đề ---------- */
+  let dinh2 = true;
+  const moCd = async id => {
+    const b = G('[data-ben]'); if (S.goc === id && (!id || b.childElementCount)) return; S.goc = id; o2 = null; goc.classList.toggle('mo-cd', !!id); if (!id) return void ve(b, '');
+    const p = S.phong.get(S.p); if (!p) return; dinh2 = true;
+    ve(b, html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-dong-cd aria-label="Quay lại">${icon('trai')}</button><div class="cnb-dau-ten"><span><b>Chủ đề</b><small>${V.tenPhong(p)}</small></span></div><button type="button" class="nut-icon cnb-chi-may" data-dong-cd aria-label="Đóng chủ đề">${icon('dong')}</button></header><div class="cnb-cuon" data-cuon2><div class="cnb-dong-tin" data-tins2></div></div><div data-soan2></div>`);
+    const c = G('[data-cuon2]'); c.addEventListener('scroll', () => { dinh2 = c.scrollHeight - c.scrollTop - c.clientHeight < 60; if (dinh2) xemCd(); }, { passive: true }); new ResizeObserver(() => { if (dinh2 && c.isConnected) c.scrollTop = c.scrollHeight; }).observe(c);
+    if (!S.cd.has(id)) try { const r = await goi('chu-de?goc=' + id); S.cd.set(r.goc.id, r); if (S.goc !== id) return; if (r.goc.id !== id) return den({ p: S.p, cd: r.goc.id }); } catch (e) { if (S.goc !== id) return; loi(e); return den({ p: S.p }); }
+    const g = S.cd.get(id).goc, kia = V.kia(p);
+    o2 = NB.soan(G('[data-soan2]'), { ma: 'c' + id, ai: () => S.phong.get(p.id)?.tv.map(v => v[0]) || [], nhom: p.kieu === 'nhom', goi: 'Trả lời trong chủ đề', ngung: g.xoa ? 'Tin gốc đã thu hồi nên không trả lời thêm được.' : p.kieu === 'rieng' && V.ng(kia).nghi ? 'Người này không còn dùng CRM nên không nhận được tin.' : '',
+      gui: m => gui(p.id, id, m), sua: suaTin, suaCuoi: () => cuoiCuaToi(S.cd.get(id)?.ds), them: html`<label class="cnb-ca-nhom" title="Trả lời hiện cả ở cuộc trò chuyện chính"><input type="checkbox" name="ca_nhom">${p.kieu === 'nhom' ? 'Gửi cả vào nhóm' : 'Gửi cả ra ngoài'}</label>` });
+    veCd(true); const n = nhay; nhay = 0; saukhi(() => { o2?.nhin(); const h = n && G(`[data-tins2] [data-tin="${n}"]`); if (h) { h.scrollIntoView({ block: 'center' }); h.classList.add('sang'); } });
+  };
+  const veCd = xuong => {
+    const c = S.cd.get(S.goc), o = goc && G('[data-tins2]'), k = goc && G('[data-cuon2]'); if (!c || !o) return;
+    const doc = Object.entries(c.goc.tl?.doc || {}).map(([i, d]) => [+i, 0, d, d]), n = c.ds.filter(t => !t.xoa).length;
+    V.khop(o, [...V.dongTin([c.goc], { noi: 'cd' }).slice(-1), ['vach', html`<div class="cnb-so-tl"><span>${n ? n + ' trả lời' : 'Chưa có trả lời'}</span></div>`], ...V.dongTin(c.ds, { noi: 'cd', doc })]);
+    if (xuong) dinh2 = true; if (dinh2) { k.scrollTop = k.scrollHeight; xemCd(); }
+  };
+  const xemCd = tre(() => {
+    const c = S.cd.get(S.goc), t = c?.ds.filter(so).at(-1), d = c?.goc.tl?.doc; if (!t || !d || !(S.toi in d) || d[S.toi] >= t.id || !dinh2 || !hienMan() || !document.hasFocus()) return;
+    const cu = d[S.toi]; d[S.toi] = t.id; goi('xem', { goc: c.goc.id, den: t.id }).then(r => { NB.datSo(r.so); NB.veDs(); }).catch(() => { d[S.toi] = cu; });
+  }, 250);
+
+  /* ---------- Chủ đề của tôi, việc được giao, thông báo CRM ---------- */
+  const veXem = async giu => {
+    const x = xx, g = G('[data-giua]'), dau = (ten, them = '') => html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button><div class="cnb-dau-ten"><span><b>${ten}</b></span></div>${them}</header>`;
+    if (!giu) trangX = 1; const TEN = { cd: 'Chủ đề của tôi', viec: 'Việc được giao', tb: 'Thông báo CRM' }[x];
+    if (!giu) ve(g, html`${dau(TEN)}<div class="cnb-cuon"><p class="mo cnb-khong">Đang tải</p></div>`);
+    try {
+      if (x === 'cd') {
+        const r = await goi('chu-de-cua-toi?trang=' + trangX); if (xx !== x) return; const y = $('.cnb-cuon', g)?.scrollTop || 0;
+        ve(g, html`${dau(TEN)}<div class="cnb-cuon"><div class="cnb-the-ds">${r.ds.length ? r.ds.map(({ goc: t, cuoi, chua }) => { const p = S.phong.get(t.p); return p ? html`<button type="button" class="cnb-the ${chua ? 'moi' : ''}" data-mo-cd="${t.id}" data-tp="${t.p}"><small>${V.tenPhong(p)}</small><span class="cnb-the-goc">${V.dd(t.tk_id)}<span><b>${V.ten(t.tk_id)}</b><span>${V.gon(t)}</span></span></span><span class="cnb-the-tl">${V.dd(cuoi.tk_id, 'be')}<span><b>${cuoi.tk_id === S.toi ? 'Bạn' : V.ten(cuoi.tk_id)}</b> ${V.gon(cuoi)}</span><time>${V.luc(cuoi.luc)}</time></span><em>${chua ? `${chua} trả lời mới` : `${t.tl?.n || 0} trả lời`}</em></button>` : ''; }) : trong('Chưa có chủ đề nào', 'Bấm nút Trả lời ở một tin để bàn riêng về tin đó, cả nhóm vẫn theo dõi được.')}</div>${trangX > 1 || r.con ? html`<div class="cnb-qua-trang"><button type="button" class="nut be" data-qua="-1" ${trangX > 1 ? '' : 'disabled'}>Trang trước</button><button type="button" class="nut be" data-qua="1" ${r.con ? '' : 'disabled'}>Trang sau</button></div>` : ''}</div>`); $('.cnb-cuon', g).scrollTop = y;
+      } else if (x === 'viec') {
+        const moi = soDong(), r = await goi(`viec?cua=${cua === 'giao' ? 'giao' : 'toi'}&xong=${cua === 'xong' ? 1 : 0}&trang=${trangX}&moi=${moi}`); if (xx !== x) return; const y = $('.cnb-cuon', g)?.scrollTop || 0; S.viec = r.ds;
+        ve(g, html`${dau(TEN)}<div class="cnb-cuon"><div class="cnb-loc-viec"><div class="tab" role="group" aria-label="Lọc việc">${[['toi', 'Tôi cần làm'], ['giao', 'Tôi giao'], ['xong', 'Đã xong']].map(([k, t]) => html`<button type="button" data-cua="${k}" aria-pressed="${String(k === cua)}">${t}</button>`)}</div>${phanTrang({ tong: r.tong, trang: trangX, moi })}</div><div class="cnb-the-ds">${r.ds.length ? r.ds.map(t => { const p = S.phong.get(t.p); return p ? html`<div class="cnb-the" data-tin="${t.id}"><small>${V.ten(t.viec.boi)} giao trong ${p.kieu === 'nhom' ? p.ten : 'tin nhắn riêng'}, ${V.luc(t.luc)}<button type="button" data-toi="${t.id}" data-tp="${t.p}">Mở trong chat</button></small>${V.theViec(t)}</div>` : ''; }) : trong(cua === 'toi' ? 'Bạn không còn việc nào' : cua === 'giao' ? 'Bạn chưa giao việc nào còn dở' : 'Chưa có việc nào xong', 'Giao việc bằng nút Giao việc ở ô soạn tin, có người nhận và hạn.')}</div></div>`); $('.cnb-cuon', g).scrollTop = y;
+      } else if (x === 'tb') {
+        const moi = 20, r = await App.TB.goi(`tb?loc=tat&moi=${moi}&trang=${trangX}`); if (xx !== x) return; S.tb = r.ds;
+        ve(g, html`${dau(TEN, r.chua ? html`<button type="button" class="nut be" data-doc-het>Đánh dấu đã đọc</button>` : '')}<div class="cnb-cuon">${r.tong > moi ? html`<div class="cnb-loc-viec">${phanTrang({ tong: r.tong, trang: trangX, moi, coTrang: [20] })}</div>` : ''}<div class="cnb-tb" data-tb>${r.ds.length ? App.TB.nhom(r.ds) : trong('Chưa có thông báo nào', 'Khách mới, đơn vướng, việc cần làm từ CRM sẽ hiện ở đây.')}</div></div>`); App.TB.dat(r); App.TB.gan($('[data-tb]', g), () => S.tb, roi => roi || veXem(true));
+      }
+    } catch (e) { if (xx === x && !giu) ve($('.cnb-cuon', g), trong('Chưa tải được', e.message, html`<button type="button" class="nut" data-lai-x>Thử lại</button>`)); }
+  };
+
+  /* ---------- Bấm vào tin ---------- */
+  const tinO = el => { const h = el.closest('[data-tin]'), k = h?.dataset.tin; if (!k) return null; const hop = t => String(t.id) === k; return S.tin.get(S.p)?.ds.find(hop) || S.cd.get(S.goc)?.ds.find(hop) || [S.cd.get(S.goc)?.goc].find(t => t && hop(t)) || S.viec?.find(hop); };
+  const thuHoi = async t => { if (await App.hoi('Thu hồi tin này?', { nut: 'Thu hồi', nguy: true, giaiThich: 'Mọi người không xem được nội dung và ảnh của tin này nữa.' })) try { const r = await goi('thu-hoi', { id: t.id }); o1?.bo(t.id); o2?.bo(t.id); NB.nhanTin([r.tin]); } catch (e) { loi(e); } };
+  const cacLenh = (t, noi) => {
+    const p = S.phong.get(t.p), toi = t.tk_id === S.toi, id = t.goc_id || t.id;
+    return [noi !== 'cd' && { ten: 'Trả lời trong chủ đề', icon: 'nb_chu_de', cam: true, lam: () => den({ p: t.p, cd: id }) }, { ten: 'Chuyển tiếp', icon: 'nb_chuyen', cam: true, lam: () => NB.hopChuyen(t) },
+      t.kieu !== 'viec' && { ten: 'Giao việc từ tin này', icon: 'viec', lam: () => NB.hopViec(p, NB.chuThuong(t.nd, V.ten).slice(0, 500), [...(t.nd || '').matchAll(/<@(\d+)>/g)].map(m => +m[1])) }, t.nd && { ten: 'Chép nội dung', icon: 'chep', lam: () => navigator.clipboard.writeText(NB.chuThuong(t.nd, V.ten)).then(() => App.toast('Đã chép'), () => App.toast('Trình duyệt chưa cho chép', 'loi')) },
+      { ten: 'Ai đã xem', icon: 'nb_mat', lam: () => NB.hopXem(t, p) }, !toi && noi !== 'cd' && { ten: 'Đánh dấu chưa đọc từ đây', icon: 'chuong', lam: () => goi('xem', { p: t.p, den: t.id, chua: true }).then(r => { NB.datSo(r.so); den({}); }).catch(loi) },
+      toi && ['tin', 'viec'].includes(t.kieu) && !t.chuyen && { ten: 'Sửa tin', icon: 'sua', lam: () => (noi === 'cd' ? o2 : o1)?.sua(t) }, (toi || p?.kieu === 'nhom' && p.truong) && { ten: toi ? 'Thu hồi tin' : 'Gỡ tin này', icon: 'xoa', do: true, lam: () => thuHoi(t) }].filter(Boolean);
+  };
+  const tamTin = (t, noi) => { const ds = cacLenh(t, noi), d = App.modal({ tieuDe: t.tk_id === S.toi ? 'Tin của bạn' : 'Tin của ' + V.ten(t.tk_id), rong: 'nho', than: html`<div class="cnb-tam-icon">${['✅', '👀', '🙌', '👍', '❤️', '😂'].map(i => html`<button type="button" data-i="${i}" aria-pressed="${String(!!t.icon?.[i]?.includes(S.toi))}">${i}</button>`)}<button type="button" data-them-i aria-label="Thêm icon">${icon('nb_cuoi')}</button></div><div class="cnb-tam-lenh">${ds.map((l, i) => html`<button type="button" data-k="${i}" class="${l.do ? 'do' : ''}">${icon(l.icon)}${l.ten}</button>`)}</div>` });
+    on(d, 'click', '[data-i]', b => { d.dong(); thaIcon(t, b.dataset.i); }); on(d, 'click', '[data-them-i]', b => NB.chonIcon(b, i => { d.dong(); thaIcon(t, i); })); on(d, 'click', '[data-k]', b => { d.dong(); ds[b.dataset.k].lam(); }); };
+
+  const dung = () => {
+    goc = document.createElement('div'); goc.className = 'cnb';
+    ve(goc, html`<aside class="cnb-ds" aria-label="Các cuộc trò chuyện"><header class="cnb-dau"><h1>Chat nội bộ</h1><button type="button" class="nut-icon" data-cai title="Cách báo tin" aria-label="Cách báo tin">${icon('caidat')}</button><button type="button" class="nut-icon" data-tao-moi title="Tạo mới" aria-label="Tạo mới">${icon('them')}</button></header><div class="cnb-chon-tim">${icon('tim')}<input type="search" data-tim placeholder="Tìm người, nhóm, tin nhắn" aria-label="Tìm người, nhóm, tin nhắn" autocomplete="off"></div><div class="cnb-cuon" data-ds></div></aside><section class="cnb-giua" data-giua aria-label="Cuộc trò chuyện"></section><aside class="cnb-ben" data-ben aria-label="Chủ đề"></aside>`);
+    const bam = (sel, fn) => on(goc, 'click', sel, fn), nhomO = b => b.closest('[data-ben]') ? 'cd' : 'phong';
+    bam('[data-p]', b => den({ p: +b.dataset.p })); bam('[data-x]', b => den({ x: b.dataset.x })); bam('[data-lui]', lui); bam('[data-dong-cd]', () => dienThoai() ? lui() : den({ p: S.p }));
+    bam('[data-nguoi]', b => App.lam(b, () => NB.moRieng(+b.dataset.nguoi))); bam('[data-tao]', () => NB.hopNhom()); bam('[data-rieng]', () => NB.hopNguoi());
+    bam('[data-tao-moi]', b => App.menu(b, [{ ten: 'Nhắn riêng', icon: 'chat', lam: () => NB.hopNguoi() }, { ten: 'Tạo nhóm', icon: 'nb_nhom', lam: () => NB.hopNhom() }]));
+    bam('[data-cai]', b => App.menu(b, [{ ten: NB.baoMay() ? 'Tắt báo tin ra màn hình máy này' : 'Bật báo tin ra màn hình máy này', icon: 'chuong', lam: async () => { if (NB.baoMay()) { NB.baoMay(false); return App.toast('Đã tắt báo ra màn hình'); } if (!window.Notification) return App.toast('Trình duyệt này không báo ra màn hình được', 'loi'); if (await Notification.requestPermission() !== 'granted') return App.toast('Trình duyệt đang chặn thông báo. Bấm biểu tượng ổ khóa cạnh địa chỉ web để mở', 'loi'); NB.baoMay(true); App.toast('Đã bật. Có tin riêng hoặc nhắc tên lúc bạn ở cửa sổ khác thì máy báo'); } }]));
+    bam('[data-toi]', b => den({ p: +b.dataset.tp, tin: +b.dataset.toi })); bam('[data-mo-cd]', b => den({ p: +b.dataset.tp, cd: +b.dataset.moCd }));
+    bam('[data-tt]', () => NB.hopTin(S.p)); bam('[data-xuong]', async () => { const p = S.p; if (S.tin.get(p)?.sau) try { S.tin.set(p, await goi('tin?p=' + p)); dinh1 = true; if (S.p === p) veTin(); } catch (e) { return loi(e); } cuoi1(); }); bam('[data-tai-tin]', () => moPhong(S.p)); bam('[data-lai-x]', () => veXem());
+    bam('[data-tim-trong]', () => { const p = S.phong.get(S.p), d = App.modal({ tieuDe: 'Tìm trong ' + V.tenPhong(p), than: html`<div class="cnb-chon"><div class="cnb-chon-tim">${icon('tim')}<input type="search" placeholder="Gõ chữ cần tìm, không cần dấu" aria-label="Tìm" autocomplete="off"></div><div class="cnb-chon-ds cao" data-kq></div></div>` }); let l = 0;
+      d.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); }); on(d, 'input', '[type=search]', tre(async i => { const n = ++l; if (!i) return; try { const r = await goi(`tim?p=${p.id}&q=${encodeURIComponent(i.value)}`); if (n === l) ve($('[data-kq]', d), r.ds.length ? r.ds.map(t => html`<button type="button" class="cnb-p" data-t="${t.id}">${V.dd(t.tk_id)}<span class="cnb-p-ten"><b>${V.ten(t.tk_id)}</b><small>${V.gon(t)}</small></span><span class="cnb-p-phai"><time>${V.luc(t.luc)}</time></span></button>`) : i.value.trim().length > 1 ? html`<p class="mo cnb-khong">Không có tin nào khớp</p>` : ''); } catch (e) { loi(e); } }, 300)); on(d, 'click', '[data-t]', b => { d.dong(); den({ p: p.id, tin: +b.dataset.t }); }); });
+    on(goc, 'input', '[data-tim]', tre(i => { const o = i || G('[data-tim]'); q = o.value.trim(); tim(); }, 220));
+    bam('[data-cua]', b => { cua = b.dataset.cua; trangX = 1; veXem(true); }); bam('.phan-trang [data-trang]', b => { trangX = +b.dataset.trang; veXem(true); }); on(goc, 'change', '.phan-trang [name=moi]', s => { nho.dat('dong', s.value); trangX = 1; veXem(true); }); bam('[data-qua]', b => { trangX += +b.dataset.qua; veXem(true); }); bam('[data-doc-het]', b => App.lam(b, async () => { App.TB.dat(await App.TB.goi('tb/doc', { het: true })); await veXem(true); }));
+    bam('[data-tin] [data-icon]', b => thaIcon(tinO(b), b.dataset.icon)); bam('[data-anh]', b => { const t = tinO(b); if (t && so(t)) NB.hopAnh(t, +b.dataset.anh); });
+    on(goc, 'change', '[data-viec]', i => { const t = tinO(i); App.lam(i, async () => { const r = await goi('viec/xong', { id: t.id, nguoi: +i.dataset.viec, xong: i.checked }); NB.nhanTin([r.tin]); if (xx === 'viec') setTimeout(() => xx === 'viec' && veXem(true), 500); }).then(ok => { if (!ok) i.checked = !i.checked; }); });
+    bam('[data-lam]', b => {
+      const t = tinO(b), l = b.dataset.lam; if (!t) return;
+      if (l === 'icon') return NB.chonIcon(b, i => thaIcon(t, i)); if (l === 'tl') return den({ p: t.p, cd: t.goc_id || t.id }); if (l === 'chuyen') return NB.hopChuyen(t); if (l === 'ai-xem') return NB.hopXem(t, S.phong.get(t.p));
+      if (l === 'them') return App.menu(b, cacLenh(t, nhomO(b)).filter(x => !x.cam)); if (l === 'mo-ht') { const c = JSON.parse(t.chuyen); return c.viec ? den({ p: t.p, tin: c.viec }) : App.TB.di(c.duong); }
+      if (l === 'gui-lai') { t.cho = 'dang'; veTin(); veCd(); return day(t, t.than); } if (l === 'bo') { for (const k of [S.tin.get(t.p), S.cd.get(t.goc_id)]) if (k) k.ds = k.ds.filter(x => x !== t); veTin(); veCd(); }
+    });
+    /* Điện thoại: chạm giữ một tin để mở bảng lệnh */
+    let hen = 0, x0 = 0, y0 = 0; const thoi = () => clearTimeout(hen);
+    goc.addEventListener('touchstart', e => { thoi(); const h = e.target.closest('.cnb-tin'); if (!h || e.touches.length > 1 || e.target.closest('a, input, label')) return; [x0, y0] = [e.touches[0].clientX, e.touches[0].clientY]; hen = setTimeout(() => { const t = tinO(h); if (!t || t.xoa || !so(t)) return; navigator.vibrate?.(12); document.activeElement?.blur(); tamTin(t, nhomO(h)); }, 430); }, { passive: true });
+    goc.addEventListener('touchmove', e => { if (Math.hypot(e.touches[0].clientX - x0, e.touches[0].clientY - y0) > 10) thoi(); }, { passive: true }); for (const ev of ['touchend', 'touchcancel']) goc.addEventListener(ev, thoi, { passive: true });
+    goc.addEventListener('contextmenu', e => { if (camUng() && e.target.closest('.cnb-tin') && !e.target.closest('a')) e.preventDefault(); });
+    /* Kéo ảnh thả vào */
+    goc.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files') && e.target.closest('[data-giua], [data-ben]') && S.p) { e.preventDefault(); goc.classList.add('keo-anh'); } }); goc.addEventListener('dragleave', e => { if (!goc.contains(e.relatedTarget)) goc.classList.remove('keo-anh'); });
+    goc.addEventListener('drop', e => { goc.classList.remove('keo-anh'); if (!e.dataTransfer?.files.length) return; e.preventDefault(); (e.target.closest('[data-ben]') ? o2 : o1)?.them(e.dataTransfer.files); });
+    goc.addEventListener('keydown', e => { if (e.key === 'Escape' && S.goc && !e.defaultPrevented && !$('dialog[open]')) den({ p: S.p }); });
+  };
+  for (const ev of ['focus', 'visibilitychange']) (ev === 'focus' ? window : document).addEventListener(ev, () => { if (hienMan()) { xemRoi(); xemCd(); } });
+
+  NB.man = async (el, c) => {
+    await napDau(); if (!goc) dung();
+    const cu = ['[data-ds]', '[data-cuon]', '[data-cuon2]'].map(s => [G(s), G(s)?.scrollTop]); el.append(goc);
+    ap(c, !G('[data-giua]').childElementCount); saukhi(() => { for (const [k, y] of cu) if (k?.isConnected) k.scrollTop = k.matches('[data-cuon]') && dinh1 || k.matches('[data-cuon2]') && dinh2 ? k.scrollHeight : y; xemRoi(); });
+  };
+})();

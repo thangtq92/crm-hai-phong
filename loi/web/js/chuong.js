@@ -23,6 +23,7 @@
       if (man == null || noi !== location.pathname) return App.roi(duong);
       const [id, q] = man.split('?'); return App.diToi(id, Object.fromEntries(new URLSearchParams(q))); /* đang ở chính dự án này: chỉ đổi màn */
     }
+    if (duong.startsWith('chat-nb') && App.NB) return App.diToi('chat-nb', Object.fromEntries(new URLSearchParams(duong.split('?')[1]))); /* chat mở được ngay ở nơi đang đứng */
     const admin = laQT() && !RIENG.test(duong), khu = duong.startsWith('thong-bao') && TT ? QT : admin;
     if (TT && khu === QT) { const [id, q] = duong.split('?'); return App.diToi(id, Object.fromEntries(new URLSearchParams(q))); }
     App.roi((khu ? '/admin#' : '/?o=1#') + duong);

@@ -9,7 +9,7 @@ import time
 import unicodedata
 
 from . import nen
-from .nen import Loi, bay_gio, chen, ghi, one, route, rows
+from .nen import Loi, bay_gio, chen, one, rows
 
 CHO = 25          # giây một lượt chờ dài nhất, dưới hạn 30 giây của ổ nối
 DUONG = '/tt/api/tc/cho'
@@ -85,7 +85,7 @@ def dang_mo():
         return sorted(_thay)
 
 
-def _ngu(uid, truoc, han):
+def ngu(uid, truoc, han):
     """Chờ tới khi có gì mới cho người này hoặc hết giờ. Trả False khi phải nhường chỗ."""
     luot = {'bo': False}
     with _co:
@@ -199,9 +199,9 @@ def xep_tin(ds):
         viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5]])
     kq = []
     for r in ds:
-        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
+        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
         if r['xoa']:
-            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua')} | {'xoa': 1}
+            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | {'xoa': 1}
         else:
             i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v}
         kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))
@@ -240,73 +240,3 @@ def so_chua(uid):
         JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE c.tk_id=?""", (uid,)).fetchone()
     c = d.execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE w.tk_id=? AND w.xong=''", (uid,)).fetchone()
     return {'chua': a[0], 'nhac': a[1], 'chu_de': b[0], 'viec': c[0]}
-
-
-# ---------- Chờ tin mới ----------
-def _da_nhan(uid, tu):
-    """Trình duyệt hỏi tiếp từ số tu, tức là đã cầm mọi tin tới số đó: ghi là máy đã nhận, báo cho người gửi."""
-    ds = nen.db().execute("""SELECT v.phong_id,MAX(t.id),MIN(v.nhan_den) FROM tc_tv v JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>v.nhan_den AND t.stt<=? WHERE v.tk_id=? AND v.ra='' GROUP BY 1""", (tu, uid)).fetchall()
-    if not ds:
-        return
-    ai = set()
-    with ghi() as d:
-        for p, den, cu in ds:
-            d.execute('UPDATE tc_tv SET nhan_den=MAX(nhan_den,?),stt=? WHERE phong_id=? AND tk_id=?', (den, stt(d), p, uid))
-            ai |= {r[0] for r in d.execute('SELECT DISTINCT tk_id FROM tc_tin WHERE phong_id=? AND id>? AND id<=? AND tk_id IS NOT NULL', (p, cu, den))}
-    danh_thuc(ai - {uid})
-
-
-def _moi(uid, tu):
-    """(số mới nhất, những gì đổi từ số tu tới đó ở các phòng của người này hoặc None)."""
-    d = nen.db()
-    n = d.execute('SELECT n FROM tc_dem').fetchone()[0]
-    if tu < 0 or tu > n:  # lần đầu, hoặc dữ liệu vừa khôi phục từ bản sao cũ
-        return n, {'lai': tu >= 0}
-    if tu == n:
-        return n, None
-    tin = rows(d.execute("SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' WHERE t.stt>? AND t.stt<=? ORDER BY t.id LIMIT 301", (uid, tu, n)))
-    if len(tin) > 300:
-        return n, {'lai': True}
-    pid = {t['phong_id'] for t in tin} | {r[0] for r in d.execute("SELECT DISTINCT b.phong_id FROM tc_tv b JOIN tc_tv v ON v.phong_id=b.phong_id AND v.tk_id=? AND v.ra='' WHERE b.stt>?", (uid, tu))} | {
-        r[0] for r in d.execute("SELECT p.id FROM tc_phong p JOIN tc_tv v ON v.phong_id=p.id AND v.tk_id=? WHERE p.stt>?", (uid, tu))}
-    ra = [r[0] for r in d.execute("SELECT v.phong_id FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id WHERE v.tk_id=? AND ((v.ra<>'' AND v.stt>?) OR (p.an=1 AND p.stt>?))", (uid, tu, tu))]
-    if not pid and not ra:
-        return n, None
-    return n, {'tin': xep_tin(tin), 'phong': xep_phong(uid, list(pid)) if pid else [], 'ra': ra}
-
-
-def _diem_danh(uid):
-    try:
-        from . import ns_diem_danh
-    except ImportError:
-        return None
-    return ns_diem_danh.dang_goi(uid)
-
-
-@route('GET', DUONG)
-def cho(x):
-    """?tu=<stt đang có>&lau=0: hỏi rồi về ngay. nghi: số giây nên nghỉ trước khi hỏi lại. dd: điểm danh đang gọi; ddc: mã điểm danh màn đang hiện, để hết gọi thì cũng báo ngay."""
-    from .tai_khoan import theo_phien
-    q, uid = x.q, x.user['id']
-    try:
-        tu = int(q.get('tu') or -1)
-    except ValueError:
-        raise Loi('Mốc tin chưa đúng') from None
-    han, dai = time.monotonic() + CHO, q.get('lau') != '0'
-    _thay[uid] = time.monotonic()
-    if tu >= 0:
-        _da_nhan(uid, tu)
-    nghi = 0
-    while True:
-        with _co:
-            truoc = _ban.get(uid, 0)
-        (n, kq), dd = _moi(uid, tu), _diem_danh(uid)
-        if kq or not dai or str((dd or {}).get('id') or '') != (q.get('ddc') or '') or time.monotonic() >= han:
-            break
-        if not _ngu(uid, truoc, han):
-            nghi = 20
-            break
-        _thay[uid] = time.monotonic()
-        if not theo_phien(x.tk)[0]:  # trong lúc chờ: đăng xuất, bị khóa
-            raise Loi('Hãy đăng nhập lại', 401)
-    return {'stt': n, **(kq or {}), 'so': so_chua(uid), 'on': dang_mo(), 'dd': dd, **({'nghi': nghi} if nghi else {})}
