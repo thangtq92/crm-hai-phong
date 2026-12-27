@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.61 (đang chạy)** | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
+| **3.62 (đang chạy)** | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
+| 3.61 | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
 | 3.60 | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
 | 3.59 | 27/12/2026 18:57 | Xem việc trước khi nhận; danh sách chức danh; đơn, tìm khách, báo cáo nhanh hơn khi dữ liệu nhiều | g6b52e396 |
 | 3.58 | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
@@ -89,6 +90,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.62, 27/12/2026 19:49
+
+**Cập nhật**
+- Thông tin của tôi: mỗi người tự đổi avatar, giới tính, email, ngày sinh, mật khẩu. Bấm tên mình ở góc màn hình, có trong khu làm việc chung, trong từng dự án và trên điện thoại. Họ tên, tên đăng nhập chỉ xem.
+- Tài khoản có thêm Email, Ngày sinh. Tài khoản mới tạo thì hồ sơ nhân viên nhận luôn hai mục này và số điện thoại. Thư nhắc của Nhân sự gửi tới đúng email đó.
+- Tạo tài khoản mới: tên đăng nhập chỉ nhận email hoặc số điện thoại. Gõ số có dấu cách hoặc +84 vẫn vào được.
+- Màn Tài khoản: ô lọc Tên đăng nhập kiểu cũ để đổi dần. Đổi tên thì mật khẩu giữ nguyên, người đó nhận thông báo.
+- Hướng dẫn: sửa ba bài Tài khoản, Xem phiếu lương và hồ sơ của mình, Quản lý hồ sơ nhân viên.
+
+**Đã sửa lỗi**
+- Không có lỗi cũ nào được sửa trong bản này.
+
+**Lỗi phát hiện, chưa sửa**
+- Máy chạy quá tải mà máy chủ bị ép tắt đúng lúc đang chấm Chất lượng mã thì tiến trình đọc mã chạy nốt một lúc rồi mới dừng.
+
+**Nguy cơ còn lại**
+- Tài khoản cũ giữ tên cũ cho tới khi quản trị đổi. Đổi xong thì tên cũ hết dùng ngay, nên báo trước cho người đó.
+- Bản quay lại: `/root/truoc-g2b9f3a97.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.61, 27/12/2026 19:29
 
