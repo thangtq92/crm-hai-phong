@@ -56,7 +56,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 ## Bản đồ bộ não
 - `GET /tt/api/bo-nao` (Chủ hệ thống, Giám đốc) danh sách bản đồ người đó được xem và tình trạng cập nhật. `GET /tt/api/bo-nao/xem?ma=` nội dung một bản. `POST /tt/api/bo-nao/cap-nhat` ghi yêu cầu đọc lại, đang chờ thì giữ yêu cầu cũ.
 - Giám đốc chỉ thấy bản đồ của dự án mình, không có đường dẫn bản gốc. Bản đồ công ty chỉ Chủ hệ thống thấy.
-- Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên: `ban-cat/bo-nao/dong_bo.py`. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
+- Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên, công cụ để ngoài kho mã. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
 
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
