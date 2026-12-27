@@ -10,7 +10,7 @@
   const goi = (duong, than) => TT ? than ? api.post('/tt/api/' + duong, than) : api._goi('/tt/api/' + duong) : trungTam(duong, than);
   const co = () => TT ? App.me?.quyen.includes('cham-cong') : App.duAn?.ns?.includes('cham-cong');
   const di = (man, q = '') => TT ? QT ? App.roi('/?o=1#' + man + q) : (location.hash = '#' + man + q) : App.roi((q ? '/?o=1#' : '/?toi=') + man + q);
-  const nhan = d => { if (DI_DONG && d.buoc) d = { ...d, nhac: d.buoc, buoc: '' }; D = d; luc = Date.now(); if (d.gio) lech = Date.parse(d.gio) - luc; hien(); xet(); };
+  const nhan = d => { if (DI_DONG && d.buoc) d = { ...d, buoc: '' }; D = d; luc = Date.now(); if (d.gio) lech = Date.parse(d.gio) - luc; hien(); xet(); };
   const may = () => new Date(Date.now() + lech), bayGio = () => _iso(may()) + 'T' + may().toTimeString().slice(0, 8);
   const gio = s => s.slice(11, 16), phut = v => [v >= 60 && `${Math.floor(v / 60)} giờ`, (v % 60 || v < 60) && `${v % 60} phút`].filter(Boolean).join(' ');
   const tuLuc = s => Math.max(0, Math.floor((Date.parse(bayGio()) - Date.parse(s)) / 60000));
@@ -71,7 +71,7 @@
   /* ---------- Màn xác nhận bắt đầu, màn đang tạm dừng ---------- */
   const dongHo = () => html`<div class="cn-gio so" role="timer"><b data-cn-gio>${bayGio().slice(11, 16)}</b><i>${bayGio().slice(16)}</i></div>`;
   const cauTre = () => {
-    if (!D.bat_dau || D.ngay !== D.hom_nay || !D.ca) return '';
+    if (!D.bat_dau || D.ngay !== D.hom_nay || !D.ca || bayGio().slice(11, 16) >= D.ca.ra) return '';
     const v = tuLuc(`${D.hom_nay}T${D.bat_dau}:00`);
     return v > D.ca.muon_cho ? html`<span class="tt chu-y">Trễ ${phut(v)}</span>` : html`<span class="tt tot">Đúng giờ</span>`;
   };
@@ -87,7 +87,7 @@
       if (m === 'ra') return App.cham(null, 'ra');
       if (m === 'thoat') { if (await App.lam(b, async () => { await goi('ra', {}); return true; })) TT ? location.href = '/' : App.roi('/'); return; }
       if (TT) d.dong();
-      di('don-tu', m === 'nghi' ? '?tao=phep' : `?tao=sua_cong&ngay=${D.hom_nay}`);
+      di('don-tu', m === 'nghi' ? '?tao=phep' : m === 'them' ? `?tao=them_gio&ngay=${D.hom_nay}` : `?tao=sua_cong&ngay=${D.hom_nay}`);
     });
     return d;
   };
@@ -97,9 +97,9 @@
     mo('vao', buoc, {
       tieuDe: 'Xác nhận bắt đầu làm việc', nut: 'Bắt đầu làm việc', luu: () => gui('vao'),
       than: html`<div class="cn-than"><p>Chào <b>${ten}</b></p><p class="mo">${thuNgay(D.hom_nay)}</p>${dongHo()}
-        <p>${D.ngay === D.hom_nay && D.ca ? html`<span class="mo">${D.ca.ten} ${D.ca.vao} tới ${D.ca.ra}</span> ${D.nghi ? '' : html`<span data-cn-tre>${cauTre()}</span>`}` : html`<span class="mo">Hôm nay không có ca. Muốn tính làm thêm thì gửi đơn Làm thêm giờ.</span>`}</p>
+        <p>${D.ngay === D.hom_nay && D.ca && !D.nghi ? html`<span class="mo">${D.ca.ten} ${D.ca.vao} tới ${D.ca.ra}</span> <span data-cn-tre>${cauTre()}</span>` : html`<span class="mo">Hôm nay không có ca. Muốn tính làm thêm thì gửi đơn Làm thêm giờ.</span>`}</p>
         ${D.chan_mang ? html`<p class="nhac vang">Bạn đang ở ngoài mạng văn phòng nên chưa bắt đầu được. Nối wifi công ty rồi bấm lại.</p>` : D.vp ? '' : html`<p class="mo nho-chu">Bạn đang ở ngoài mạng văn phòng, lần bấm này sẽ ghi như vậy.</p>`}
-        ${buoc ? html`<p class="mo nho-chu">Bắt đầu làm việc rồi mới dùng CRM.</p>${loi(['nghi', 'Hôm nay tôi nghỉ'], ['quen', 'Tôi quên bấm lúc đến'], ['thoat', 'Đăng xuất'])}` : ''}</div>`,
+        ${buoc ? html`<p class="mo nho-chu">Bắt đầu làm việc rồi mới dùng CRM.</p>${loi(D.nghi ? ['them', 'Gửi đơn làm thêm giờ'] : ['nghi', 'Hôm nay tôi nghỉ'], ['quen', 'Tôi quên bấm lúc đến'], ['thoat', 'Đăng xuất'])}` : ''}</div>`,
     });
   };
   const moDung = () => mo('dung', true, {

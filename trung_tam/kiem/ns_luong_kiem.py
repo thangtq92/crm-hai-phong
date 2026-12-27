@@ -66,7 +66,8 @@ with May(8725) as m:
     db.isolation_level = None
     ntk = m.nguoi('chu').post('/tt/api/nhan-su/luu', {'ten': 'Người kt', 'ten_dang_nhap': 'ketoan', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})
     kt('Chủ tạo được tài khoản Kế toán', ntk[0] == 200, ntk)
-    db.execute("INSERT INTO nhan_vien(ma,ten,tai_khoan_id,phong_id,ngay_vao,cham) SELECT 'NV9','Người kt',?,phong_id,'2025-01-01',1 FROM nhan_vien WHERE ten='Người hr'", (ntk[1]['id'],))
+    # Tài khoản mới đã tự có hồ sơ: chỉ đặt lại mã, phòng, ngày vào cho giống bộ mẫu
+    db.execute("UPDATE nhan_vien SET ma='NV9',phong_id=(SELECT phong_id FROM nhan_vien WHERE ten='Người hr'),ngay_vao='2025-01-01' WHERE tai_khoan_id=?", (ntk[1]['id'],))
     v['kt'] = db.execute("SELECT id FROM nhan_vien WHERE ma='NV9'").fetchone()[0]
     ng = {t: m.nguoi(t) for t in ('chu', 'hr', 'gd', 'ketoan', 'tn', 'a', 'la')}
     chu, hr, gd, ktn, tn, a, la = ng.values()

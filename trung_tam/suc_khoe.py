@@ -247,7 +247,7 @@ def do_ma():
         c, dau = mo(), ra_ma.dau(goc)
         kq = doc_kiem(c, 'ma')[1]
         if kq.get('dau') != dau:
-            kq = ra_ma.chay_rieng(goc)
+            kq = ra_ma.chay_rieng(goc, du_an.tat_theo)
             if not kq or not kq['tep']:
                 return
         kq['phep']['chi_muc'] = ra_ma.chi_muc(nen.DU_LIEU, _mo_doc, kq['tim'])

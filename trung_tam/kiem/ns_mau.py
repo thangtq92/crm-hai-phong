@@ -179,7 +179,7 @@ def main():
     nen.khoi_tao()
     nen.db().execute("INSERT INTO tai_khoan(ten,ten_dang_nhap,mk,vai_he_thong,tao) SELECT 'Quản trị nhân sự mẫu','mau-ns',mk,'nhan_su',tao FROM tai_khoan WHERE ten_dang_nhap='quantri' UNION ALL SELECT 'Kế toán mẫu','mau-kt',mk,'ke_toan',tao FROM tai_khoan WHERE ten_dang_nhap='quantri'")
     chay = [sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'chay.py')]
-    # Lượt mở đầu chỉ để nạp nghiệp vụ hai dự án: chưa có hồ sơ nhân viên nên chưa ai bị chặn vì chưa bấm Bắt đầu
+    # Lượt mở đầu chỉ để nạp nghiệp vụ hai dự án: gọi thẳng máy chủ nên không vướng màn Bắt đầu làm việc
     p = subprocess.Popen(chay, cwd=GOC)
     try:
         cho_mo(cong)
@@ -187,6 +187,7 @@ def main():
     finally:
         subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], stdout=subprocess.DEVNULL)
         p.wait()
+    ns_nen.db().execute('DELETE FROM nhan_vien')  # hồ sơ tự tạo cùng tài khoản mẫu, bộ 17 người dưới đây thay vào
     print('CRM mẫu:', f'{len(sai)} bước hỏng' if sai else 'nạp đủ', *sai[:25], sep='\n  ', flush=True)
     ns_nen.khoi_tao()
     ns_luong.khoi_tao()
