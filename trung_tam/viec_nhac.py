@@ -1,5 +1,5 @@
 """Phần đưa việc được giao ra ngoài màn của nó: nhắc hạn vào chuông, số chờ trên menu, thẻ từng người ở Văn phòng."""
-from . import giao_viec, mt_so, muc_tieu, nen, thong_bao, tin_du_an
+from . import giao_viec, mt_so, muc_tieu, nen, thong_bao, tin_du_an, viec_chat
 from . import ns_nen as N
 from .nen import rows
 
@@ -28,7 +28,7 @@ N.DEM['viec'] = dem
 
 
 def cho_van_phong(u, ids):
-    """{tài khoản: {kq: tối đa 2, viec: tối đa 3 ưu tiên trước, so, tre}} cho thẻ ở màn Văn phòng. Chỉ những người mà người xem được thấy việc."""
+    """{tài khoản: {kq: tối đa 2, viec: tối đa 3 ưu tiên trước, so, tre, chat?: việc giao trong chat}} cho thẻ ở màn Văn phòng. Chỉ những người mà người xem được thấy việc."""
     thay = None if giao_viec.het(u) else giao_viec.duoi(u) | {u['id']}
     ids = [i for i in ids if i and (thay is None or i in thay)]
     if not ids:
@@ -47,4 +47,6 @@ def cho_van_phong(u, ids):
     for i in ids:  # kết quả mình đứng tên trước, chưa đứng tên kết quả nào thì lấy kết quả mà việc của mình đang phục vụ
         minh = [k for k in ds if k['ai'] and k['ai']['id'] == i] or [k for k in ds if k['id'] in theo.get(i, ())]
         kq[i]['kq'] = [{c: k[c] for c in ('ten', 'p', 'nhip', 'muc', 'nay', 'dich', 'dv', 'an')} for k in minh[:2]]
-    return {i: k for i, k in kq.items() if k['kq'] or k['so']}
+    for i, c in viec_chat.cho_the(u['id'], ids).items():
+        kq[i]['chat'] = c
+    return {i: k for i, k in kq.items() if k['kq'] or k['so'] or 'chat' in k}

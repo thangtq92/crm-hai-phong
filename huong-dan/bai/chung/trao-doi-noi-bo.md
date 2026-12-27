@@ -45,6 +45,10 @@ gui | [[Giao việc]] | Việc hiện trong nhóm và báo riêng cho người n
 
 CRM nhắc trước hạn 30 phút và khi tới hạn. Người làm tích vào ô cạnh tên mình là xong, người giao nhận được báo. Xem lại mọi việc ở mục [[Việc được giao]].
 
+Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
+
+Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.
+
 ## Dùng trên điện thoại
 
 :::hinh nb-chat-dt Chat trên điện thoại

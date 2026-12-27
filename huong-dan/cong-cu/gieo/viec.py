@@ -46,5 +46,15 @@ def gieo(du_lieu):
             c.execute('INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) VALUES(?,?,?,?)', (i, tk[giao if b in ('giao', 'duyet') else ai], b, luc))
         if tra:
             c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,nd,luc) VALUES(?,?,'tra',?,?)", (i, tk[giao], tra, luc))
+    # Việc giao trong Chat nội bộ, hiện thêm ở Việc của tôi và thẻ Văn phòng
+    stt = c.execute('SELECT n FROM tc_dem').fetchone()[0]
+    ai = [tk[i] for i in ('mau-gd', 'mau-tn', 'mau-a', 'mau-b')]
+    p = c.execute("INSERT INTO tc_phong(kieu,ten,tao_boi,tao,stt) VALUES('nhom','Sale ca sáng',?,?,?)", (tk['mau-tn'], luc, stt + 1)).lastrowid
+    c.executemany('INSERT INTO tc_tv(phong_id,tk_id,truong,vao,stt) VALUES(?,?,?,?,?)', [(p, i, int(i == tk['mau-tn']), luc, stt + 1) for i in ai])
+    for n, (nd, a, han) in enumerate((('Gửi danh sách khách chưa nghe máy', 'mau-a', ngay(1) + 'T09:00'), ('Chụp lại 3 mẫu hàng mới về', 'mau-a', ngay(2) + 'T15:00'), ('Kiểm lại địa chỉ đơn giao lỗi', 'mau-b', ngay(1) + 'T11:00')), 2):
+        i = c.execute("INSERT INTO tc_tin(phong_id,tk_id,kieu,nd,luc,stt) VALUES(?,?,'viec',?,?,?)", (p, tk['mau-tn'], nd, luc, stt + n)).lastrowid
+        c.execute('INSERT INTO tc_viec(tin_id,tk_id,boi,han) VALUES(?,?,?,?)', (i, tk[a], tk['mau-tn'], han))
+    c.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (i, luc, p))
+    c.execute('UPDATE tc_dem SET n=?', (stt + n,))
     c.commit()
     c.close()

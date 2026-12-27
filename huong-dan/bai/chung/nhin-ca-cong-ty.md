@@ -75,12 +75,13 @@ Trên máy tính, đưa chuột vào một người trong phòng hoặc một t�
 :::hinh so-van-phong-the Thẻ hiện ra khi đưa chuột vào một người
 muc | Mục tiêu đang gánh | Con số người đó đứng tên và đang ở đâu so với đích. Vạch vàng là thời gian của quý đã qua.
 uu | Đang ưu tiên làm | Việc được giao, tối đa 3 việc, chữ đỏ là đã trễ.
+chat | Giao trong chat | Việc giao trong Chat nội bộ. Bạn không ở trong cuộc trò chuyện đó thì chỉ thấy số việc.
 viec | Việc đang phụ trách | Việc chăm khách, xếp theo thứ tự nên làm trước: sự cố, đến giờ hẹn, quá hạn, rồi việc trong hôm nay.
 nay | Kết quả hôm nay | Doanh số, đơn, cuộc liên hệ, việc đã xong.
 suat | Hiệu suất và hiệu quả | Tính trong 7 ngày gần nhất. Đúng hẹn cho biết làm việc có trễ không, Chốt được cho biết khách nhận về có thành đơn không. Vạch trên thanh là mức chung của nhóm đang xem.
 :::
 
-Người chưa được giao việc, chưa đứng tên mục tiêu nào thì thẻ không có hai mục đầu. Muốn giao việc ngay, bấm vào người đó rồi bấm [[Giao việc]], xem [Đặt mục tiêu quý và giao việc](giao-viec-theo-muc-tieu).
+Người chưa được giao việc, chưa đứng tên mục tiêu nào thì thẻ không có hai mục đầu. Không còn việc nào trong chat thì cũng không có mục Giao trong chat. Muốn giao việc ngay, bấm vào người đó rồi bấm [[Giao việc]], xem [Đặt mục tiêu quý và giao việc](giao-viec-theo-muc-tieu).
 
 Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
 
