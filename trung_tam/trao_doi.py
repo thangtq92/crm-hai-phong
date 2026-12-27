@@ -50,7 +50,8 @@ CREATE TABLE IF NOT EXISTS tc_chu_de(goc_id INTEGER NOT NULL, tk_id INTEGER NOT 
 CREATE INDEX IF NOT EXISTS tc_cd_tk ON tc_chu_de(tk_id);
 -- Việc giao trong chat: mỗi người nhận một dòng. nhac: 0 chưa nhắc, 1 đã nhắc trước hạn, 2 đã nhắc quá hạn
 CREATE TABLE IF NOT EXISTS tc_viec(
-  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;
+  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
+CREATE INDEX IF NOT EXISTS tc_viec_lo ON tc_viec(lo) WHERE lo<>'';
 CREATE INDEX IF NOT EXISTS tc_viec_tk ON tc_viec(tk_id, xong);
 CREATE INDEX IF NOT EXISTS tc_viec_han ON tc_viec(han) WHERE xong='' AND nhac<2 AND han<>'';
 -- Tin hệ thống nhóm này nhận: ma = mã dự án. ids, luc: việc đã báo và lần báo gần nhất

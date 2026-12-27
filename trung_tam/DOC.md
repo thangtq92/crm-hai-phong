@@ -57,7 +57,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - Lượt gọi không gồm ảnh, tệp giao diện. Lượt hỏi của chính sa bàn không tính vào số đo nào.
 - Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
 
-## Chat nội bộ (mã `trao_doi*.py`, dữ liệu `trao-doi.db`)
+## Chat nội bộ (mã `trao_doi*.py`, bảng `tc_*` trong `crm.db` của Trung tâm)
 Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy chủ tự kiểm có ở trong phòng không. Người ngoài phòng nhận 404.
 - `GET cho?tu=<stt>&lau=0|1&ddc=` : đường chờ tin. Trả `{stt, toi, so:{chua, nhac, chu_de, viec}, on:[id đang mở CRM], dd: điểm danh đang gọi}`, thêm `tin, ten, phong, ra` khi có gì đổi từ số `tu`, `lai: true` khi phải tải lại từ đầu, `nghi`: số giây nên nghỉ trước khi hỏi tiếp.
 - `GET phong` → `{toi, phong:[...], nguoi:[...], ht:[...]}`. `POST rieng {nguoi}`, `nhom {ten, mo_ta, nguoi}`, `nhom/sua | them | bot | truong | roi | dong | tin-ht`, `tuy {id, ghim, tat}`: trả `{phong}`.

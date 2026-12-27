@@ -10,6 +10,20 @@ from .trao_doi_tin import _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
 NHAC_TRUOC = 30  # phút
 
 
+
+def giao_viec(boi, pid, nd, ai, han='', lo=''):
+    """Kho việc chung của Trung tâm: ghi một việc vào cuộc trò chuyện pid, báo người nhận, trả mã tin. Nơi gọi đã kiểm quyền và dữ liệu.
+    boi: {id, ten}. lo: mã lần gửi, để gom khi giao cùng một việc cho nhiều người qua nhiều cuộc trò chuyện riêng."""
+    uid = boi['id']
+    with ghi() as d:
+        tid, _ = T.ghi_tin(d, pid, uid, nd, 'viec')
+        d.executemany('INSERT INTO tc_viec(tin_id,tk_id,boi,han,lo) VALUES(?,?,?,?,?)', [(tid, i, uid, han, lo) for i in ai])
+        d.executemany('INSERT OR IGNORE INTO tc_nhac VALUES(?,?)', [(tid, i) for i in ai if i != uid])
+    T.danh_thuc(T.nguoi_trong(pid))
+    thong_bao.bao('viec_chat', set(ai) - set(T.dang_mo()) - {uid}, f"{boi['ten']} giao việc cho bạn", T.chu_thuong(nd)[:200], f'chat-nb?p={pid}&tin={tid}', 'Xem việc', 'Chat nội bộ', khoa=f'tcv:{tid}')
+    return tid
+
+
 @route('POST', '/tt/api/tc/viec')
 def giao(x):
     """{p, nd, ai: [id], han: 'YYYY-MM-DDTHH:MM' hoặc rỗng}. Người nhận phải đang ở trong cuộc trò chuyện."""
@@ -32,14 +46,7 @@ def giao(x):
         if not dt.datetime.now() < h < dt.datetime.now() + dt.timedelta(days=732):
             raise Loi('Hạn phải sau lúc này')
     _qua_nhanh(uid)
-    with ghi() as d:
-        tid, _ = T.ghi_tin(d, p['id'], uid, nd, 'viec')
-        d.executemany('INSERT INTO tc_viec(tin_id,tk_id,boi,han) VALUES(?,?,?,?)', [(tid, i, uid, han) for i in ai])
-        d.executemany('INSERT OR IGNORE INTO tc_nhac VALUES(?,?)', [(tid, i) for i in ai if i != uid])
-    T.danh_thuc(trong)
-    vang = set(ai) - set(T.dang_mo()) - {uid}
-    thong_bao.bao('viec_chat', vang, f"{x.user['ten']} giao việc cho bạn", T.chu_thuong(nd)[:200], f"chat-nb?p={p['id']}&tin={tid}", 'Xem việc', 'Chat nội bộ', khoa=f'tcv:{tid}')
-    return {'tin': _xem(uid, tid)}
+    return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han))}
 
 
 @route('POST', '/tt/api/tc/viec/xong')
