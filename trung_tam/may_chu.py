@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, nhip_song, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, nhip_song, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -28,8 +28,9 @@ LON_NHAT = 12_000_000
 CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG)  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'trao_doi', 'trao_doi_phong', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -77,7 +78,7 @@ class H(BaseHTTPRequestHandler):
         try:
             self.xu_ly(method)
         finally:
-            if self.ma_tra and not (self.sach == nhip_song.DUONG and self.ma_tra == 200):  # sa bàn tự hỏi 5 giây một lần, tính vào thì hệ thống yên cũng thành đông
+            if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
@@ -306,7 +307,7 @@ class H(BaseHTTPRequestHandler):
             self.phien_moi = [self.cookie_may(x.dat_may), *self.phien_moi]
         if isinstance(kq, Tep):
             kieu = 'inline' if kq.xem else 'attachment'
-            return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))])
+            return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))], kq.giu)
         self.tra(200, json.dumps(kq if kq is not None else {'ok': True}, ensure_ascii=False, separators=(',', ':')).encode())
 
     # ---------- Chuyển tiếp sang dự án ----------

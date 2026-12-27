@@ -36,6 +36,8 @@ LOAI = {
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
+    'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
+    'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
@@ -97,7 +99,7 @@ def nhan_duoc(u):
         kq.append('luong_cho')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat', 'cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -417,11 +419,11 @@ def _don():
 
 
 def _vong():
-    from . import tin_du_an
+    from . import tin_du_an, trao_doi_viec
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang):
+        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang, trao_doi_viec.nhac):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)
