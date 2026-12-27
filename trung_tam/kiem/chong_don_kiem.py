@@ -65,6 +65,10 @@ with May(8748) as m:
     kt('đọc kích thước JPG, PNG, WebP', [C.kich_thuoc(i) for i in (jpg(640, 480), png(300, 200), webp)] == [(640, 480), (300, 200), (2000, 1000)])
     kt('tệp cụt, tệp rác không làm hỏng', [C.kich_thuoc(i) for i in (b'', b'\xff\xd8\xff', b'\xff\xd8' + b'\xff' * 500, b'\xff\xd8\xff\xe0\0\0' * 9, b'\x89PNG\r\n\x1a\n', b'RIFF0000WEBP')] == [None] * 6)
 
+    sys.path.insert(0, GOC)
+    from trung_tam import chan_don
+    kt('chuyển tiếp một lượt lớn nhất vẫn qua, lượt thứ hai liền sau thì chặn', [thu(20, chan_don.MUC['chuyen'], n, loai='chuyen') for n in (200, 40)] == [200, 429])
+
     # ---------- Trên máy chủ thật ----------
     a, b, c, chu = (m.nguoi(t) for t in ('a', 'b', 'c', 'chu'))
     P = a.post(T + 'nhom', {'ten': 'Nhóm thử', 'nguoi': [6, 7]})[1]['phong']['id']

@@ -61,3 +61,7 @@
 @media (max-width: 1280px) { .tq-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tq-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) { .tq-dau { grid-template-columns: minmax(0, 1fr); } .tq-lon { grid-template-columns: minmax(0, 1fr); padding: 16px; } .tq-ds > b { font-size: 29px; } .tq-buoc { gap: 12px; } .tq-buoc b { font-size: 16px; } .tq-buoc span { font-size: 12.5px; } .tq-so { grid-template-columns: 1fr 1fr; } .tq-dat { grid-template-columns: 1fr; } .tq-nho, .tq-cv, .tq-tien { max-width: none; min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .tq-cham, .tq-cho { animation: none; } }
+/* Hộp danh sách tin, dùng ở Thông báo của tôi, Gửi tin, Cài đặt */
+.khoi.tb-hop { padding: 0; overflow: hidden; } .tb-hop > h2 { margin: 0; padding: 14px 16px 12px; } .tb-hop > .tb-nhom { border-top: 1px solid var(--vien); } .tb-hop .cong-tac { justify-content: center; } .tt.an-tt { visibility: hidden; padding: 0; }
+.tb-h3 { margin: 12px 0 0; font-size: 15px; } dialog p + p, dialog p + .o { margin-top: 10px; }
+[data-drive] > .nhac { margin: 0 0 8px; }

@@ -9,7 +9,7 @@ import sqlite3
 import threading
 import time
 
-from . import cai_dat_ht, nen
+from . import cai_dat_ht, day_may, nen
 from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
 
 NHIP = float(os.environ.get('HP_TB_NHIP') or 60)
@@ -34,6 +34,7 @@ LOAI = {
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
+    'khong_dung': ('Nhân sự', 'Lâu không thao tác trên CRM', 'Trong ca, sau khi đã bấm Bắt đầu. Có thể kèm email của Nhân sự', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
@@ -112,7 +113,7 @@ def nhan_duoc(u):
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:
-        kq += ['nhac_ca', 'diem_danh']
+        kq += ['nhac_ca', 'diem_danh', 'khong_dung']
     if n:
         kq.append('don_kq')
     if N.la_hr(u) or n and N.cap_duoi(n['id']):
@@ -141,7 +142,7 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
     r, ai = luat()[loai], sorted({int(i) for i in ai if i})
     if not r['bat'] or not ai:
         return 0
-    so = 0
+    so, toi = 0, []
     with ghi() as d:
         o = ','.join('?' * len(ai))
         con = [i[0] for i in d.execute(f'SELECT id FROM tai_khoan WHERE hoat_dong=1 AND id IN({o})', ai)]
@@ -154,9 +155,14 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
             if cu:
                 d.execute("UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=?,nhan='',xem='' WHERE id=?", (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), cu['id']))
                 so += 1
+                toi.append(i)
                 continue
-            so += d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                             (i, loai, muc or r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio())).rowcount
+            so += vao
+            toi += [i] * vao
+    if (muc or r['muc']) != 'biet':
+        day_may.goi(toi)  # hiện lên màn hình điện thoại, máy tính đã bật
     return so
 
 

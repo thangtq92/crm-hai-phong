@@ -19,6 +19,7 @@ let n = 0, hong = 0, dang; const doi = {}; ws.onmessage = e => { const m = JSON.
 const g = (method, params = {}) => new Promise((r, x) => { const k = ++n; doi[k] = r; setTimeout(() => { if (doi[k]) { delete doi[k]; x(Error('quá 15 giây ở ' + method)); } }, 15000).unref(); ws.send(JSON.stringify({ id: k, method, params })); });
 const js = async s => { const r = await g('Runtime.evaluate', { expression: `(async()=>{${s}})()`, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) throw Error(r.result.exceptionDetails.exception?.description?.split('\n')[0]); return r.result?.result?.value; };
 await g('Page.enable'); await g('Runtime.enable');
+await g('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('hp-moi-bao',String(Date.now()))}catch{}" }); // lời mời bật thông báo che mất màn
 for (const s of ds) try {
   const [w, h, z, dt] = MAY[s.may || 'pc'];
   await g('Emulation.setDeviceMetricsOverride', { width: w, height: s.cao || h, deviceScaleFactor: z, mobile: dt });

@@ -26,14 +26,19 @@ Chủ hệ thống và Giám đốc mở được màn này trong phần quản 
 :::hinh ht-suc-khoe Phòng điều hành ở đầu màn
 chung | Dòng chữ góc trái | Việc nặng nhất đang có. Màu xanh thì đóng màn lại được rồi.
 nut | Dãy tủ phía sau | Mỗi dự án hai tủ, nhãn ghi số lượt dùng mỗi phút. Đèn viền tủ đỏ hoặc vàng thì bấm vào xem lý do.
-may | Máy chủ ở giữa | Ba tủ từ trái sang là CPU, RAM, ổ đĩa; đèn sáng càng cao là dùng càng nhiều. Các chấm chạy trên sàn là lượt dùng thật. Chấm đi chậm là CRM đang trả lời lâu.
+may | Máy chủ ở giữa | Ba tủ từ trái sang là CPU, RAM, ổ đĩa; đèn sáng càng cao là dùng càng nhiều. Chấm sáng to là lượt dùng thật, đi chậm là CRM đang trả lời lâu.
+xl | Bốn nhãn xanh | Bốn bước dữ liệu đi qua: nhận yêu cầu, đồng bộ với hệ thống ngoài, ghi dữ liệu, sao lưu.
 dh | Bốn đồng hồ | Máy đang gánh nặng tới đâu và trả lời mất mấy giây.
 tin | [[Vừa diễn ra]] | Việc mới xảy ra, mới nhất ở trên.
 :::
 
 Hàng phía trước là người đang dùng (bàn làm việc), các kết nối (tủ mạng), kho dữ liệu (tủ ổ đĩa) và bản sao lưu (két). Màn lớn trên tường là số lượt dùng trong 5 phút qua.
 
-Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Lúc không ai dùng thì không có chấm nào chạy, như vậy là bình thường.
+Vạch dưới nhãn xanh chạy là bước đó vừa có việc. Con số bay lên, như +4 lượt, là số vừa phát sinh.
+
+Có chuyện cần xử lý thì hàng [[Cần xem]] hiện ngay dưới hình. Bấm vào để đọc cách xử lý từng việc.
+
+Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Vệt sáng nhỏ chảy đều là đường truyền đang thông. Lúc không ai dùng thì chỉ còn vệt nhỏ, không có chấm to, như vậy là bình thường.
 
 Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Khung Việc nên làm tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
 

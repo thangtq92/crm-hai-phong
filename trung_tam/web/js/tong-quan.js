@@ -20,16 +20,23 @@
   const tinhTrang = n => n.tt === 'online' ? 'on' : n.tt === 'khoa' ? 'khoa' : n.tt === 'dang_lam' ? 'lam' : n.tt === 'nghi' ? 'nghi' : n.cong && ['nghi_don', 'nua'].includes(n.cong.tt) ? 'nghi' : n.cong?.tt === 'dang' ? 'lam' : n.giay > 0 || (n.cuoi || '').slice(0, 10) === homNay() ? 'roi' : n.cong && ['nghi', 'le'].includes(n.cong.tt) ? 'le' : 'chua';
   const vong = (tu, mau, chu, nho) => html`<div class="tq-vong" style="--p:${Math.max(0, Math.min(100, tu || 0)).toFixed(1)};--v:${mau}"><b class="so">${chu}</b><small>${nho}</small></div>`;
 
+  /* Phần chi tiết của kỳ đã xem: mở lại, đổi tab hay số vừa đổi thì vẽ ngay bằng số lần trước, không để trống rồi chờ. Tải lại trang là hết */
+  const nhoT = new Map(), NHO_T = 8;
+
   App.page('tong-quan', {
     ten: 'Tổng quan', icon: 'dong_ho',
     async render(el, q) {
-      /* Mặc định Tháng này: sáng sớm mở ra vẫn có số để đọc, hôm nay nằm ngay trong thẻ lớn */
-      const [k, tu, den] = ky.doc(q, 'thang'), so = SO.find(x => x[0] === q.so) || SO[0], xem = ['tien', 'khach', 'ads'].includes(q.xem) ? q.xem : 'ban';
-      const lay = () => api.get('/tt/api/tong-quan', { tu, den }), layT = () => api.get('/tt/api/toan-canh', { tu, den });
+      const [k, tu, den] = ky.doc(q, 'nay'), so = SO.find(x => x[0] === q.so) || SO[0], xem = ['tien', 'khach', 'ads'].includes(q.xem) ? q.xem : 'ban';
+      const lay = () => api.get('/tt/api/tong-quan', { tu, den }), khoaT = `${tu} ${den}`;
+      const layT = async () => { const t = await api._layMoi(`/tt/api/toan-canh?tu=${tu}&den=${den}`); nhoT.delete(khoaT); nhoT.set(khoaT, t); if (nhoT.size > NHO_T) nhoT.delete(nhoT.keys().next().value); return t; };
       const di = them => App.diToi('tong-quan', Object.fromEntries(Object.entries({ ...(q.ky ? ky.q(k, tu, den) : {}), so: q.so, xem: q.xem, ...them }).filter(([, v]) => v)));
-      let d = await lay(), T = null, hongT = '', locN = '';
+      /* Hai lượt hỏi đi cùng lúc, không lượt nào chờ lượt nào */
+      const dauT = layT().then(t => ({ t }), e => ({ e }));
+      /* Đọc nhoT sau khi có d: phần chi tiết về trước thì vẽ luôn trong lượt đầu, vì lúc đó màn chưa gắn vào trang nên lamT chưa vẽ được */
+      let d = await lay(), T = nhoT.get(khoaT) || null, hongT = '', locN = '';
       const cua = ma => T?.du_an.find(x => x.ma === ma), gk = (f, truoc) => T && !(truoc && T.du_an.some(x => x.truoc_thieu)) ? gop(T.du_an, x => x[truoc ? 'truoc' : 'nay'] ? f(x[truoc ? 'truoc' : 'nay'], x) : null) : null;
 
+      const cho_ = html`<span class="mo tq-chua" aria-label="Đang tính">…</span>`, vT = (...a) => T ? viet(...a) : cho_;
       const veTren = ds => {
         const tong = kh => gop(ds, x => x.ky[kh]), khuyet = ds.filter(x => x.truoc_thieu).map(x => x.ten), tr = kh => khuyet.length ? null : gop(ds, x => x.truoc[kh]), nay = kh => gop(ds, x => x.hom_nay[kh]), M = T?.thang, truocChu = khuyet.length ? `Không so với kỳ trước: ${khuyet.join(', ')} chưa có đủ số của ${ky.chu(...d.truoc)}` : `So với ${ky.chu(...d.truoc)}`;
         const daGiao = gk(y => y.da_giao), daThu = gk(y => y.da_thu), hong = gk(hong_), hongT_ = gk(hong_, 1), donH = gk(y => hong_(y) == null ? null : y.don), donHT = gk(y => hong_(y) == null ? null : y.don, 1);
@@ -44,10 +51,10 @@
             <dl><dt>Từ đầu tháng</dt><dd class="so">${viet(M.da, 'gon')}</dd><dt title="Tính theo nhịp bán của các ngày đã qua, xét cả thứ trong tuần">Dự báo hết tháng</dt><dd class="so">${viet(M.du_bao, 'gon')}</dd><dt>Mục tiêu</dt><dd class="so">${M.muc_tieu ? viet(M.muc_tieu, 'gon') : App.la('chu') ? html`<button type="button" class="nut be" data-dat>Đặt mục tiêu</button>` : 'Chưa đặt'}</dd></dl>` : html`<p class="mo">Đang tính dự báo…</p>`}</section></div>
           <div class="dai-so tq-so ${cho}">${oSo({ ten: 'Đơn', so: viet(tong('don_moi')), doi: doiKy(tong('don_moi'), tr('don_moi')), phu: tong('don_moi') ? `${BD.tienGon(tong('doanh_so') / tong('don_moi'))} mỗi đơn` : '', giai: truocChu })}
             ${oSo({ ten: 'Khách mới', so: viet(tong('khach_moi')), doi: doiKy(tong('khach_moi'), tr('khach_moi')), phu: `Tổng ${viet(gop(ds, x => x.nay.khach_tong))} khách`, giai: truocChu })}
-            ${oSo({ ten: 'Khách cũ mua lại', so: viet(lai, 'pt'), doi: lai != null && laiT != null ? doiKy(lai, laiT, { diem: true }) : '', phu: T ? `${viet(gk(y => y.don_cu))} đơn` : '', giai: 'Phần đơn đến từ khách đã từng mua' })}
-            ${oSo({ ten: 'Hoàn, hủy', so: viet(hp, 'pt'), doi: hp != null && hpT != null ? doiKy(hp, hpT, { diem: true, nguoc: true }) : '', phu: T && hong != null ? [`${fmt.so(gk(y => y.hoan))} hoàn, ${fmt.so(gk(y => y.huy))} hủy`, thieu(coH, 'có số')].filter(Boolean).join(', ') : '', giai: `Đơn hoàn, hủy trong kỳ so với tổng số đơn. ${truocChu}` })}
-            ${oSo({ ten: 'Chi quảng cáo', so: viet(chi, 'gon'), doi: chi != null && chiT != null ? doiKy(chi, chiT) : '', phu: chi ? `ROAS ${viet(dtAds / chi, 'lan')}` : '', giai: thieu(coAds.length, 'có số quảng cáo') || truocChu })}
-            ${oSo({ ten: 'Hoa hồng ước tính', so: viet(hh, 'gon'), doi: hh != null && hhT > 0 ? doiKy(hh, hhT) : '', phu: thieu(coHh, 'có mức'), giai: 'Msmile theo công thức trên Google Sheet; dự án khác theo mức đã đặt ở Mục tiêu, hoa hồng' })}</div>`;
+            ${oSo({ ten: 'Khách cũ mua lại', so: vT(lai, 'pt'), doi: lai != null && laiT != null ? doiKy(lai, laiT, { diem: true }) : '', phu: T ? `${viet(gk(y => y.don_cu))} đơn` : '', giai: 'Phần đơn đến từ khách đã từng mua' })}
+            ${oSo({ ten: 'Hoàn, hủy', so: vT(hp, 'pt'), doi: hp != null && hpT != null ? doiKy(hp, hpT, { diem: true, nguoc: true }) : '', phu: T && hong != null ? [`${fmt.so(gk(y => y.hoan))} hoàn, ${fmt.so(gk(y => y.huy))} hủy`, thieu(coH, 'có số')].filter(Boolean).join(', ') : '', giai: `Đơn hoàn, hủy trong kỳ so với tổng số đơn. ${truocChu}` })}
+            ${oSo({ ten: 'Chi quảng cáo', so: vT(chi, 'gon'), doi: chi != null && chiT != null ? doiKy(chi, chiT) : '', phu: chi ? `ROAS ${viet(dtAds / chi, 'lan')}` : '', giai: thieu(coAds.length, 'có số quảng cáo') || truocChu })}
+            ${oSo({ ten: 'Hoa hồng ước tính', so: vT(hh, 'gon'), doi: hh != null && hhT > 0 ? doiKy(hh, hhT) : '', phu: thieu(coHh, 'có mức'), giai: 'Msmile theo công thức trên Google Sheet; dự án khác theo mức đã đặt ở Mục tiêu, hoa hồng' })}</div>`;
       };
 
       const veCanh = () => html`<section class="khoi tq-canh"><div class="khoi-dau"><h2>Cần chú ý</h2><small class="mo">Máy tự soi từ số thật</small></div>${T.canh.length ? html`<ul>${T.canh.map(c => html`<li class="${c.muc}"><i>${icon(DUOI[c.muc][0])}</i><div><b>${c.ten}</b><p>${c.ct}</p></div>${c.man ? html`<a class="nut be" href="${c.man}">Mở</a>` : ''}</li>`)}</ul>` : trong('Không có gì bất thường')}</section>`;
@@ -135,14 +142,19 @@
           } });
         return m;
       };
-      const lamT = async () => { try { T = await layT(); hongT = ''; } catch (e) { if (!T) hongT = e.message; } if (el.isConnected) ve_(); };
+      const lamT = async (san, lan = 0) => {
+        const { t, e } = await (san || layT().then(t => ({ t }), e => ({ e }))), giong = t && T && JSON.stringify({ ...t, luc: 0, dang_moi: 0 }) === JSON.stringify({ ...T, luc: 0, dang_moi: 0 });
+        if (t) { T = t; hongT = ''; } else if (!T) hongT = e.message;
+        if (t?.dang_moi && lan < 3) setTimeout(() => { if (el.isConnected && !document.hidden) lamT(null, lan + 1); }, 2000);
+        if (el.isConnected && !giong && !$('dialog[open]')) ve_();
+      };
       ve_();
       ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
       on(el, 'click', '[data-so]', b => di({ so: b.dataset.so }));
       on(el, 'click', '[data-xem]', b => { const y = scrollY; di({ xem: b.dataset.xem === 'ban' ? '' : b.dataset.xem }); requestAnimationFrame(() => scrollTo(0, y)); });
       on(el, 'click', '[data-loc-n]', b => { locN = b.dataset.locN; veNguoi(); });
       on(el, 'click', '[data-dat]', dat);
-      lamT();
+      lamT(dauT);
       /* Số tươi về sau thì tự vẽ lại; để màn mở cả ngày thì một phút lấy một lần. Đang mở hộp hay lật trang thì thôi */
       const theo = lan => setTimeout(async () => {
         if (!el.isConnected) return;

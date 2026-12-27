@@ -4,7 +4,7 @@ hoi: Chấm công thế nào, quên bấm thì sao?
 tom: Bấm Bắt đầu và Kết thúc trên máy tính. Quên bấm thì bổ sung giờ ngay trên lịch công.
 ai: moi_nguoi
 man: cham-cong
-tep: trung_tam/ns_cham_cong.py, trung_tam/web/js/ns-cham-cong.js, loi/web/js/cham-nhanh.js
+tep: trung_tam/ns_cham_cong.py, trung_tam/web/js/ns-cham-cong.js, trung_tam/ns_khong_dung.py, trung_tam/gui_thu.py, trung_tam/web/js/ns-khong-dung.js, loi/web/js/cham-nhanh.js
 tiep: diem-danh, don-tu, cong-luong-cua-toi
 ---
 Công của bạn tính từ giờ bấm trên CRM. Bấm đủ hai đầu thì cuối tháng không phải giải trình.
@@ -28,6 +28,8 @@ Mở CRM trên máy tính mà chưa bấm thì màn [[Xác nhận bắt đầu l
 :::luu-y
 Bấm kết thúc trước giờ hết ca là tính về sớm. Nếu chỉ ra ngoài một lúc thì dùng Tạm dừng.
 :::
+
+Đang trong ca mà một tiếng liền không động tới CRM thì chuông nhắc bạn, và Bộ phận Nhân sự gửi thêm email nếu công ty đã nối hộp thư. Chỉ là lời nhắc, không trừ công. Đi gặp khách, họp lâu thì bấm [[Tạm dừng]] hoặc gửi đơn làm ngoài để không bị nhắc.
 
 Công ty có bật điểm danh thì mỗi ngày CRM hỏi thêm một lần giữa ca, xem bài [Điểm danh trong ca](diem-danh).
 
@@ -70,6 +72,27 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 :::luu-y
 Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới. Báo cho mọi người trước khi đổi.
 :::
+
+## Nhắc người lâu không thao tác
+
+Cũng ở màn Ca làm việc. Phần này đang bật sẵn, nhắc sau 60 phút.
+
+:::hinh ns-nhac Nhắc khi lâu không thao tác
+bat | Công tắc nhắc | Tắt đi thì không nhắc ai nữa.
+phut | [[Nhắc sau]] | Từ {{trung_tam/ns_khong_dung.py:IT}} tới {{trung_tam/ns_khong_dung.py:NHIEU}} phút.
+thu | [[Gửi thêm email từ Bộ phận Nhân sự]] | Gửi cùng lúc với chuông, tới email trong hồ sơ nhân viên.
+khai | [[Khai hộp thư gửi]] | Chủ hệ thống làm một lần. Chưa khai thì chỉ báo chuông.
+:::
+
+CRM chỉ tính lúc người đó đang trong ca: đã bấm Bắt đầu, không ở giờ nghỉ trưa, không Tạm dừng, không có đơn nghỉ hay làm ngoài.
+
+Để gửi được email:
+
+1. Chủ hệ thống bấm [[Khai hộp thư gửi]], điền địa chỉ hộp thư công ty và mật khẩu ứng dụng. Với Gmail, trong hộp khai có sẵn từng bước lấy mật khẩu này.
+2. Bấm [[Gửi thư thử]] để chắc thư đi được.
+3. Quản trị nhân sự điền email cho từng người ở màn Nhân viên. Ai còn thiếu thì tên hiện ngay trong khung vàng.
+
+[[Đã nhắc gần đây]] cho biết nhắc ai, từ mấy giờ, mấy giờ người đó làm lại. Nhắc nhiều lần cùng một người thì nên hỏi họ đang vướng gì, có thể họ làm việc ngoài CRM.
 
 :::do
 Ô Cần bổ sung không còn ngày nào.

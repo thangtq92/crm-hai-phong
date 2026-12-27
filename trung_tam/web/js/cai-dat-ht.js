@@ -28,6 +28,7 @@
       const gio = c => { const l = c.lich[1] || Object.values(c.lich)[0]; return l ? `${l.vao} tới ${l.ra}` : ''; };
       ve(el, html`<section class="khoi">${dong('Ca làm', D.ca.map(c => `${c.ten} ${gio(c)}`).join('. '), mo('#cham-cong?tab=ca', 'Sửa ca làm'))}
         ${dong('Phải bấm Bắt đầu mới dùng CRM', 'Trong giờ làm, trên máy tính. Không hỏi người đang nghỉ có đơn, ngày lễ', congTac('Phải bấm Bắt đầu mới dùng CRM', D.bat_buoc, false, 'data-buoc'))}
+        ${dong('Nhắc khi lâu không thao tác', 'Đang trong ca mà lặng quá lâu thì báo chuông và gửi email từ Bộ phận Nhân sự', mo('#cham-cong?tab=ca', 'Mở'))}
         ${dong('Ai không phải chấm công', 'Bỏ chọn “Phải chấm công hằng ngày” ở hồ sơ của người đó', mo('#nhan-vien', 'Mở hồ sơ nhân viên'))}
         ${dong('Chấm công bằng điện thoại', 'Luôn tắt, chỉ ghi nhận trên máy tính', html`<span class="tt">Tắt</span>`)}
         ${dong('Mạng văn phòng', D.mang ? `${D.mang} mạng. ${D.chi_vp ? 'Chỉ chấm được tại văn phòng' : 'Chấm ở ngoài vẫn được, có ghi lại'}` : 'Chưa khai mạng nào, mọi nơi đều tính là văn phòng', mo('#cham-cong?tab=ca', 'Mở'))}
