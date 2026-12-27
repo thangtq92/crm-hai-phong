@@ -28,6 +28,10 @@ LOAI = {
     'camp': ('Quảng cáo', 'Camp nên tắt, camp đừng tắt vội', 'Tính lại mỗi khi có số mới', 'canh', 'do', 'gap', 'Người có quyền Tăng, tắt, lên camp', 0),
     'khoa_fb': ('Quảng cáo', 'Khóa Facebook hỏng, chạm giới hạn', 'Số quảng cáo ngừng cập nhật', 'khoa', 'do', 'gap', 'Người chạy quảng cáo, Chủ hệ thống', 0),
     'nhan_ban': ('Quảng cáo', 'Nhân bản, lên camp xong hoặc hỏng', '', 'loa', 'xanh', 'biet', 'Người bấm lệnh', 0),
+    'viec_moi': ('Việc được giao', 'Có việc mới giao cho bạn', 'Cả khi việc đổi hạn', 'viec', 'xanh', 'lam', 'Người được giao', 0),
+    'viec_han': ('Việc được giao', 'Việc sắp tới hạn, trễ hạn', 'Một tin mỗi sáng ngày làm việc', 'dong_ho', 'vang', 'lam', 'Người được giao', 0),
+    'viec_kq': ('Việc được giao', 'Việc được duyệt, bị trả lại, bị hủy', '', 'xong', 'tot', 'lam', 'Người được giao', 0),
+    'viec_duyet': ('Việc được giao', 'Có việc chờ bạn duyệt', '', 'viec', 'vang', 'lam', 'Người giao việc, quản lý trực tiếp', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
@@ -84,7 +88,9 @@ def nhan_duoc(u):
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
-    kq = [k for k in LOAI if k in da]
+    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq']
+    if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
+        kq.append('viec_duyet')
     if n and n['cham']:
         kq.append('nhac_ca')
     if n:
@@ -419,14 +425,15 @@ def _don():
 
 
 def _vong():
-    from . import tin_du_an
+    from . import mt_so, tin_du_an, viec_nhac
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang):
+        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)
+            threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()
             _thu(_nhac_hop_dong)

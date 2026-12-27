@@ -7,4 +7,4 @@ with May(8719) as m:
         d = u.get('/tt/api/ns/chung')[1]
         m.kt('người '+t+' thấy', len(d['nv']) == {'chu':7,'hr':7,'gd':7,'tn':3,'a':1,'la':0}[t], [i['ten'] for i in d['nv']])
         m.kt('không lộ số điện thoại', 'sdt' not in str(d))
-    m.kt('đếm', u.get('/tt/api/ns/dem') == (200, {'don':0,'ho_so':0,'luong':0}))
+    m.kt('đếm', u.get('/tt/api/ns/dem') == (200, {'don':0,'ho_so':0,'luong':0,'viec':0}))

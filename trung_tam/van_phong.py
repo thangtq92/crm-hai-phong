@@ -4,7 +4,7 @@ Lịch sử mở màn chỉ Chủ hệ thống xem được; Lãnh đạo, Kế 
 import threading
 import time
 
-from . import du_an, gom, su_dung, toan_canh
+from . import du_an, gom, su_dung, toan_canh, viec_nhac
 from . import ns_nen as N
 from .nen import Loi, bay_gio, hom_nay, route
 
@@ -104,6 +104,10 @@ def xem(x):
             for ai, so in v.get('tung_nguoi', []):
                 if (d['ma'], ai) in cho:
                     ra[cho[d['ma'], ai]]['lam'][i] = so
+    if nay:  # mục tiêu, việc được giao là của lúc này, xem lại ngày cũ thì không có
+        giao = viec_nhac.cho_van_phong(x.user, [p['tk'] for p in ra])
+        for p in ra:
+            p['giao'] = giao.get(p['tk'])
     sk.sort(key=lambda s: s[0])
     return {'ngay': ngay, 'nay': nay, 'luc': bay_gio(), 'quan_so': quan_so if nay else None, 'nguoi': ra, 'viec': sk, 'khong_gio': khong_gio,
             'phong': [r[0] for r in N.db().execute('SELECT ten FROM phong ORDER BY id')],

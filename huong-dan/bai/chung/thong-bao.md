@@ -22,6 +22,8 @@ tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn
 
 Tin chưa đọc đứng trên, xếp theo mức gấp. Tin đã đọc nằm dưới, gom theo ngày.
 
+Có việc mới được giao, việc sắp tới hạn, việc được duyệt hay bị trả lại cũng báo ở đây, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
+
 Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái.
 
 ## Xem lại mọi thông báo
