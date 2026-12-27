@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.67 (đang chạy)** | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
+| **3.68 (đang chạy)** | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
+| 3.67 | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
 | 3.66 | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
 | 3.65 | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
 | 3.64 | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
@@ -95,6 +96,44 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.68, 28/12/2026 02:20
+
+**Cập nhật**
+- Msmile: mọi màn dùng chung một nguồn, đơn lấy từ POS Cake, chi ads lấy từ Facebook. Công thức hoa hồng giữ nguyên.
+- Msmile: đơn chỉ tính là từ ads khi có ID quảng cáo. Không có ID thì là Tự nhiên hoặc Zalo, giống nhau ở mọi màn.
+- Msmile: đơn chờ xác nhận chưa cộng doanh thu, hiện riêng số đơn và số tiền.
+- Mỗi màn ghi rõ nguồn POS, lúc mấy giờ, tách Tổng doanh thu và Từ ads.
+- Màn Đơn hàng, Dashboard Msmile xem được đơn POS từ 27/11.
+- Màn mới Bản đồ bộ não trong Trung tâm: tri thức từng dự án dạng hình 3D xoay, bấm được, có tìm, lọc, dạng danh sách và nút Cập nhật từ Claude.
+- Đơn hàng: mỗi số có nhãn Viettel, Vinaphone, Mobifone hoặc Mạng khác, kèm ô lọc theo nhà mạng.
+- Sức khỏe hệ thống: nút Tăng tốc dọn bộ nhớ, sắp lại dữ liệu và tính sẵn các màn hay mở.
+- Nhân sự có cột Dự án phụ trách. Bục xếp hạng có cúp và ảnh đại diện. Dashboard mọi dự án có Xếp hạng nhân viên, Nguồn khách sắp lại dễ nhìn.
+- Bấm lần hai vào ô đang chọn thì bỏ chọn. Chọn người ở Giao việc xong có nút thu gọn.
+- Điện thoại: menu, hộp, thanh nút nằm sát đáy, không còn khe hở. Cả CRM mở, đóng mượt hơn.
+- Báo cáo, danh sách đơn và khách mở nhanh hơn khi dữ liệu lớn.
+- Ảnh gửi trong Chat nội bộ và phiếu việc tự nén trước khi tải lên.
+- Hướng dẫn: thêm bài Bản đồ bộ não, sửa bài Đơn đang ở đâu, Hồ sơ nhân viên, Giao việc theo mục tiêu, Đọc quảng cáo tới từng mã hàng, Đơn nào được tính vào doanh thu.
+- Chat nội bộ: thanh thả icon, trả lời, chuyển tiếp nằm sát cạnh tin, không còn ở mép phải màn hình.
+- Sức khỏe hệ thống: nút Tăng tốc và Làm mới cache nằm ở thanh trên cùng.
+
+**Đã sửa lỗi**
+- Phân tích Ads và Tăng, tắt, lên camp trước đây lấy số từ Google Sheet nên lệch với Ads từ POS, Facebook.
+- Đơn không có ID quảng cáo từng bị ghi nguồn Ads Facebook.
+- Msmile: Phân tích Ads không mở được khi xem khoảng dài mà có camp đã ngừng hơn 14 ngày.
+- Chat nội bộ: mở Thêm người, Tin hệ thống trong nhóm báo lỗi ngầm và không vẽ lại sau khi đóng.
+
+**Lỗi phát hiện, chưa sửa**
+- Người chốt đơn Msmile lấy theo người đang được gán trên đơn POS. Đơn do quản lý nhập hộ thì ghi tên quản lý.
+- Đơn Msmile từ 29/11 không có mã vận đơn trên POS, nên danh sách hoàn vẫn cần nạp vận đơn từ Google Sheet.
+
+- Nhãn nhà mạng đoán theo ba số đầu. Khách chuyển mạng giữ số thì nhãn vẫn ghi mạng cũ.
+
+**Nguy cơ còn lại**
+- Bản đồ bộ não chỉ mới khi máy của chủ dự án mở và ứng dụng Claude đang chạy, vì bản gốc trên Claude là riêng tư.
+- Hiệu ứng mới đã thử trên trình duyệt giả lập điện thoại, chưa thử trên máy iPhone, Android thật.
+- 22 đơn từ 15/12 có trên bảng cũ nhưng không có mã POS, nên không nằm trong số mới. Dữ liệu cũ vẫn giữ nguyên.
+- Bản quay lại: `/root/truoc-g9be740dc.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.67, 28/12/2026 02:08
 
