@@ -11,7 +11,7 @@ Nhận lương mà không biết vì sao ra con số đó thì dễ sinh nghi ng
 
 ## Đọc phiếu lương
 
-Mở màn Phiếu lương, chọn tháng. Phiếu chỉ hiện sau khi Giám đốc duyệt lương tháng đó. Bạn chỉ thấy phiếu của mình.
+Mở màn Phiếu lương, chọn tháng. Phiếu chỉ hiện sau khi Giám đốc duyệt lương tháng đó. Bạn chỉ thấy phiếu của mình. Ô trên cùng là số bạn thực nhận, thanh màu cho biết tổng thu nhập đã chia vào đâu.
 
 :::hinh ns-phieu Đọc từ trên xuống: phần cộng, phần trừ, rồi số thực lĩnh
 tra | Tình trạng trả | Đã trả ngày nào, hay đã duyệt và đang chờ trả.
@@ -41,6 +41,8 @@ khan | [[Người liên hệ khẩn]] | Nên có. Công ty gọi số này khi b
 hd | [[Hợp đồng]] | Loại hợp đồng và ngày hết hạn.
 ts | [[Thiết bị đang giữ]] | Những thứ công ty giao cho bạn. Thiếu hoặc thừa thì báo ngay.
 :::
+
+Còn thiếu số điện thoại, địa chỉ hay người liên hệ khẩn thì có dòng nhắc màu vàng. Bấm Sửa để điền.
 
 Sai phòng, chức danh, ngày vào làm hay quản lý trực tiếp thì báo Quản trị nhân sự sửa. Ngày vào làm sai có thể làm sai số ngày phép.
 

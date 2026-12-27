@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -356,6 +356,8 @@ def soi(x, c, toc, may):
     finally:
         s.close()
     them('van_hanh', 'nguy' if tai else 'canh' if mo_ else 'tot', 'Lỗi phần mềm chưa sửa', f'{mo_} lỗi' + (f', {tai} lỗi đã sửa mà gặp lại' if tai else '') if mo_ else 'Không có', 'Mở Sổ lỗi, sửa lỗi nhiều người gặp trước.', 'so-loi')
+    for muc, ten_, ct, lam in ket_noi_api.muc_kiem():
+        them('van_hanh', muc, ten_, ct, lam)
 
     # Tốc độ
     for ma, r in toc['theo_ma'].items():

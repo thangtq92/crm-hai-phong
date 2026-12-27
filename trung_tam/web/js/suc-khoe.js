@@ -6,7 +6,7 @@ const SK_RIENG = { '/api/chat/gui': 'Gửi tin cho khách (chờ Pancake)', '/ap
 const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK_RIENG[p]; const t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
 /* Sa bàn điều hành chỉ tải khi mở màn này. Tải hỏng thì phần còn lại của màn vẫn dùng được */
 let _skSaBan = null;
-const skTaiSaBan = () => _skSaBan ||= Promise.all([new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => true, () => { _skSaBan = null; return false; });
+const skTaiSaBan = () => _skSaBan ||= Promise.all([new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so', 'ket-noi-api'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => true, () => { _skSaBan = null; return false; });
 /* Sức khỏe hệ thống: sa bàn điều hành, năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'may',
@@ -62,6 +62,7 @@ App.page('suc-khoe', {
         <div class="sk-nut"><div class="tab sk-ky" role="group" aria-label="Khoảng thời gian">${[['1', '24 giờ'], ['7', '7 ngày'], ['30', '30 ngày']].map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${k === ky_}">${t}</button>`)}</div><button type="button" class="nut-icon" data-moi aria-label="Tải số mới" title="Tải số mới">${icon('lap')}</button><button type="button" class="nut-icon" data-xuat aria-label="Xuất số liệu" title="Xuất số liệu">${icon('tai')}</button>${d.chu ? html`<button type="button" class="nut" data-kiem>Kiểm lại</button>` : ''}</div></div>${d.chu ? skThe('') : ''}
       <div data-sa-ban>${coSaBan ? '' : html`<section class="khoi sk-thay ${chung}"><h2>${TIEU[chung]}</h2><p>${tot}</p><p class="mo">Chưa tải được sa bàn. Bấm Tải số mới để thử lại.</p></section>`}</div>
       <div class="sk-ds-nhom">${NHOM.map(oNhom)}</div>
+      <section class="khoi kn" data-sk-noi="api" hidden></section>
       ${viec.length ? html`<section class="khoi sk-viec"><h2>Việc nên làm</h2><ol>${viec.map(x => html`<li class="${x.muc}"><i>${icon(NHOM.find(n => n[0] === x.nhom)[2])}</i><div><b>${x.ten}</b><p>${x.ct}</p></div><p class="sk-lam">${x.lam}</p>${x.man ? html`<a class="nut be" href="#${x.man}">Mở</a>` : ''}</li>`)}</ol></section>` : ''}
       <section class="khoi sk-cb ${dsCb.length ? '' : 'gon'}"><div class="khoi-dau"><div class="tab" role="group" aria-label="Cảnh báo">${[['mo', `Cảnh báo đang mở (${dangMo.length})`], ['xong', `Đã ổn lại (${daXong.length})`]].map(([k, t]) => html`<button type="button" data-cb="${k}" aria-pressed="${k === xemCb}">${t}</button>`)}</div>${dsCb.length ? '' : html`<p class="mo">${xemCb === 'xong' ? 'Chưa có cảnh báo nào đã ổn lại.' : 'Không có cảnh báo nào. CRM tự soi mỗi phút, có chuyện sẽ báo ở chuông.'}</p>`}${d.chu ? html`<button type="button" class="nut" data-nguong>${icon('caidat')}Mức cảnh báo</button>` : ''}</div>${dsCb.length ? html`<div class="bang the" data-bang-cb></div>` : ''}</section>
       ${so4}
@@ -91,7 +92,7 @@ App.page('suc-khoe', {
       ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
     }
     if (dsCb.length) App.chiaTrang($('[data-bang-cb]', el), dsCb, bangCb);
-    if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot], may: ds => ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
+    if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot], api: so => KetNoiApi.ve($('.kn', el), so), may: ds => ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
       const e = $(`[data-tuc="${ten}"]`, el), { so, muc } = ds[i]; if (!e || so == null) return;
       e.className = `sk-may ${muc}`; $('.so', e).firstChild.data = Math.round(so) + '%'; $('u', e).style.width = Math.min(100, so) + '%';
     }) });

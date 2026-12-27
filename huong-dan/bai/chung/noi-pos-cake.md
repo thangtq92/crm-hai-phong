@@ -53,7 +53,7 @@ Bật xong, làm nốt ba việc:
 
 ## Mỗi ngày nhìn gì
 
-- Lần lấy gần nhất: cách đây vài phút là bình thường.
+- Dòng [[Lấy gần nhất]] ở đầu màn: cách đây vài phút là bình thường.
 - Số đơn cần xử lý: nên về 0 trước khi hết ngày.
 - Tab [[Có thể trùng]]: hai đơn rất giống nhau, một ở CRM, một ở POS Cake. Xem rồi chọn [[Là một đơn]] hoặc [[Hai đơn khác nhau]].
 

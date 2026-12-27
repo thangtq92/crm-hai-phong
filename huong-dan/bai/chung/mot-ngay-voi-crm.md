@@ -21,13 +21,15 @@ Cuối giờ | Mục Cần làm về 0 là xong
 Mở màn Việc hôm nay. Nhân viên sale đăng nhập là vào thẳng màn này.
 
 :::hinh ban-viec Nhìn thanh tiến độ, rồi làm danh sách từ trên xuống
-tien | Hôm nay được bao nhiêu | Số việc đã xong trên tổng số. Phần đỏ là việc đã trễ.
+tien | Hôm nay được bao nhiêu | Còn mấy việc, đã xong mấy việc trên tổng số. Phần xanh là đã xong, phần đỏ là việc đã trễ.
 qua | [[Quá hạn]] | Khách đã lỡ hẹn, để lâu dễ mất nhất. Làm hết mục này trước.
 loai | Loại việc | Muốn gọi một mạch thì chọn Gọi điện, xong rồi sang loại khác.
 gio | Giờ hẹn | Khách đã chọn giờ thì gọi đúng giờ đó.
 goi | [[Gọi]] | Trên máy tính, nút này mở lời thoại để bạn vừa nói vừa ghi.
 ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 :::
+
+Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
 
 ## Trong lúc gọi
 
@@ -44,7 +46,7 @@ Gọi mà không ghi thì với CRM là chưa gọi. Việc vẫn nằm đó, h�
 :::hinh ban-viec-dt Mỗi khách một thẻ, bấm bằng ngón cái
 qua | [[Quá hạn]] | Chạm để chỉ xem khách đã trễ.
 goi | [[Gọi]] | Điện thoại quay số luôn. Gọi xong quay lại CRM, hộp ghi kết quả tự mở.
-ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằng cách khác.
+ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằng cách khác. Trên thẻ, nút này ghi gọn là Ghi.
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
 
@@ -54,7 +56,7 @@ Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm 
 
 ## Trưởng nhóm: việc chờ bạn quyết
 
-Bấm [[Cần bạn quyết]] ở đầu màn. Trả lời sớm thì sale không phải để khách chờ.
+Khối [[Cần bạn quyết]] nằm sẵn ở cột bên phải trên máy tính. Màn hẹp hoặc điện thoại thì bấm nút cùng tên để mở. Trả lời sớm thì sale không phải để khách chờ.
 
 :::hinh ban-quyet Mọi việc đang chờ quản lý, gom một chỗ
 so | Phiếu xin giảm giá | Số tiền, lý do, tên sale và khách đã mua mấy đơn.

@@ -12,6 +12,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 import zlib
 
 DAY = os.path.dirname(os.path.abspath(__file__))
@@ -85,6 +86,23 @@ def du_an(noi):
             json.dump(j, f, ensure_ascii=False, indent=1)
 
 
+def cho_san(dl, ds, giay=150):
+    """Chờ tới khi mỗi dự án tạo xong bảng của bản mới. Máy bận thì lâu hơn, nên không chờ cứng một số giây."""
+    het, truoc = time.time() + giay, None
+    while True:
+        so = {}
+        for ma in ds:
+            c = sqlite3.connect(os.path.join(dl, ma, 'crm.db'), timeout=10)
+            so[ma] = c.execute("SELECT COUNT(*), SUM(name='pos_kho') FROM sqlite_master").fetchone()
+            c.close()
+        if so == truoc and all(x[1] for x in so.values()):
+            return
+        if time.time() > het:
+            raise SystemExit(f'Dự án mẫu chưa tạo đủ bảng sau {giay} giây: {so}')
+        truoc = so
+        time.sleep(1.5)
+
+
 def main():
     cong, tam = sys.argv[1], os.path.abspath(sys.argv[2])
     assert 8800 <= int(cong) < 8900 and 'scratchpad' in tam.lower(), 'chỉ dựng trong thư mục tạm, cổng 8800 đến 8899'
@@ -101,8 +119,8 @@ def main():
     # Chạy một lần cho máy tự thêm cột, bảng mới rồi mới gieo
     p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(KHO, 'chay.py')], cwd=KHO, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        p.wait(12)
-    except subprocess.TimeoutExpired:
+        cho_san(dl, [os.path.basename(d) for d in glob.glob(os.path.join(da, '*')) if os.path.isfile(os.path.join(d, 'du_an.json'))])
+    finally:
         subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
     for t in sorted(glob.glob(os.path.join(DAY, 'gieo', '*.py'))):
         s = importlib.util.spec_from_file_location(os.path.basename(t)[:-3], t)

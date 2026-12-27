@@ -21,9 +21,9 @@ Xin nghỉ bằng lời thì cuối tháng không ai nhớ, công bị tính v�
 
 :::hinh ns-don-toi Màn Đơn từ trên điện thoại
 nhanh | Các loại đơn hay dùng | Chạm một loại là mở phiếu, đã chọn sẵn loại đơn.
-con | Phép còn | Xem trước khi xin nghỉ.
+con | Phép còn | Còn mấy ngày, đã nghỉ mấy ngày. Xem trước khi xin nghỉ.
 cho | Đơn của bạn | Đơn nào đang chờ, đơn nào đã duyệt.
-rut | [[Rút đơn]] | Đổi ý thì rút khi đơn còn chờ. Đơn nghỉ đã duyệt cũng rút được nếu chưa tới ngày.
+rut | [[Rút đơn]] | Đổi ý thì rút khi đơn còn chờ. Trên điện thoại, chạm vào đơn để mở rồi bấm nút này. Đơn nghỉ đã duyệt cũng rút được nếu chưa tới ngày.
 :::
 
 ## Gửi đơn

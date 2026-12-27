@@ -20,6 +20,8 @@ mo | Nút trong tin | Chạm là tới đúng đơn, đúng việc.
 tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn loại tin muốn nhận.
 :::
 
+Tin chưa đọc đứng trên, xếp theo mức gấp. Tin đã đọc nằm dưới, gom theo ngày.
+
 Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái.
 
 ## Xem lại mọi thông báo

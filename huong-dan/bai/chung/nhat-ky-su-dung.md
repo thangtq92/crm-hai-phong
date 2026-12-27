@@ -56,7 +56,7 @@ la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày t
 Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt nằm ở thẻ [[Việc đã làm]], xếp theo từng ngày, mới nhất ở trên. Một việc làm cùng lúc ở nhiều dự án thì gộp một dòng, ghi rõ tên các dự án. Việc với khách và đơn thì xem trong dự án: mở Cài đặt, mục Nhật ký.
 
 :::hinh ht-nhat-ky-du-an Nhật ký trong một dự án
-muc | Mục Nhật ký | Nằm trong Cài đặt của dự án.
+muc | Mục Nhật ký | Nằm trong Cài đặt của dự án. Khó thấy thì gõ vào ô [[Tìm mục cài đặt]].
 ky | Khoảng ngày | Chọn quanh ngày xảy ra chuyện.
 nv | [[Mọi nhân viên]] | Lọc riêng việc của một người.
 dong | Một việc | Ai làm, việc gì, lúc nào.

@@ -5,7 +5,7 @@
 window.SaBan = (() => {
   const YEN = 10, DONG = 120, NHIP = 5000, bac = { nguy: 0, canh: 1, tot: 2, tat: 2 }; // dưới 10 lượt mỗi phút là đang yên
   const it = matchMedia('(prefers-reduced-motion: reduce)');
-  let el, ban, ve_, so_, d = null, kiem = [], tieu = ['tot', '', ''], nut = [], datMay = null, oCu = 0, moc = {}, thay = false, vong = 0, hen = 0, cuoi = 0, mat = false, mo = '', gs = null;
+  let el, ban, ve_, so_, d = null, kiem = [], tieu = ['tot', '', ''], nut = [], datMay = null, datApi = null, oCu = 0, moc = {}, thay = false, vong = 0, hen = 0, cuoi = 0, mat = false, mo = '', gs = null;
   const chu = (n, s) => { s = String(s); if (!n) return; if (n.firstChild) { if (n.firstChild.data !== s) n.firstChild.data = s; } else n.append(s || '\u200b'); }; // chỉ đổi chữ, để phong-to.js khỏi phải quét lại màn
   const giay = ms => ms == null ? 'chưa có lượt' : `${(Math.max(10, ms) / 1000).toFixed(ms >= 1000 ? 1 : 2).replace('.', ',')} giây`;
   const cach = s => s == null ? '' : s < 60 ? 'vừa xong' : s < 3600 ? `${Math.floor(s / 60)} phút trước` : s < 172800 ? `${Math.floor(s / 3600)} giờ trước` : `${Math.floor(s / 86400)} ngày trước`;
@@ -15,8 +15,10 @@ window.SaBan = (() => {
 
   /* Mục kiểm nào nằm ở nút nào, để số việc ở đầu sa bàn khớp với nút đang sáng */
   const duAn = s => d.noi.find(n => n.ma !== 'trung-tam' && String(s).startsWith(n.ten + ' '))?.ma;
-  const noiCua = k => /^Dự án /.test(k.ten) && duAn(k.ct) ? duAn(k.ct) : /^(Sao lưu |Bản sao |Thử mở bản sao)/.test(k.ten) ? 'sao' : /^(Dữ liệu |Quyền đọc tệp)/.test(k.ten) ? 'kho' : /^(Dò mật khẩu|Gọi chức năng|Tài khoản )/.test(k.ten) ? 'nguoi'
+  const noiCua = k => /^Kết nối /.test(k.ten) ? 'api' : /^Dự án /.test(k.ten) && duAn(k.ct) ? duAn(k.ct) : /^(Sao lưu |Bản sao |Thử mở bản sao)/.test(k.ten) ? 'sao' : /^(Dữ liệu |Quyền đọc tệp)/.test(k.ten) ? 'kho' : /^(Dò mật khẩu|Gọi chức năng|Tài khoản )/.test(k.ten) ? 'nguoi'
     : /^Tốc độ /.test(k.ten) ? d.noi.find(n => 'Tốc độ ' + n.ten === k.ten && n.ma !== 'trung-tam')?.ma || 'may' : 'may';
+
+  const noiApi = () => (d.api || []).filter(h => h.noi); // máy chủ đã xếp hệ thống xấu nhất lên đầu
 
   /* ---------- Từ số của máy chủ ra các nút ---------- */
   const dung = () => {
@@ -26,7 +28,7 @@ window.SaBan = (() => {
       { k: 'may', loai: 'may', ten: 'Máy chủ, Trung tâm', muc: tt.muc, viec: tt.chu, song: !!tt.chu, dong: `CPU ${pt(d.may[0].so)}, RAM ${pt(d.may[1].so)}`, vong: d.may, phut: d.phut, byte: d.byte },
       ...da.map(n => ({ k: n.ma, loai: 'du_an', ten: n.ten, logo: n.logo, muc: n.muc, viec: n.chu, song: !!n.chu && n.muc !== 'tat', dong: n.muc === 'tat' ? '' : n.phut ? `${fmt.so(n.phut)} lượt/phút${n.ms == null || ban.clientWidth < 640 ? '' : ', ' + giay(n.ms)}` : ban.clientWidth < 640 ? 'Chưa có lượt' : 'Chưa có lượt gọi', cao: Math.min(1, n.phut / max), phut: n.phut, byte: n.byte, n })),
       { k: 'nguoi', loai: 'nguoi', ten: 'Người dùng', muc: 'tot', dong: d.nguoi == null ? 'Đang đếm' : d.nguoi ? `${fmt.so(d.nguoi)} người đang dùng` : 'Chưa có ai đang dùng', so: d.nguoi || 0, phut: d.phut, byte: d.byte },
-      ...(d.pos ? [{ k: 'pos', loai: 'pos', ten: 'POS Cake', muc: d.pos.muc, viec: d.pos.chu, song: !!d.pos.chu, dong: d.pos.luc ? `Lấy đơn ${cach(tuChu(d.pos.luc))}` : 'Chưa lấy đơn lần nào', phut: 0, byte: 0 }] : []),
+      ...(noiApi().length ? [{ k: 'api', loai: 'api', ten: 'Kết nối API', muc: noiApi()[0].muc, viec: noiApi()[0].muc === 'tot' ? '' : `${noiApi()[0].ten}: ${noiApi()[0].chu.toLowerCase()}`, song: noiApi()[0].muc !== 'tot', he: noiApi().map(h => h.muc), dong: `${noiApi().length} hệ thống, ${cach(tuChu(noiApi().reduce((a, h) => h.luc > a ? h.luc : a, '')) ?? 0)}`, phut: 0, byte: 0 }] : []),
       { k: 'kho', loai: 'kho', ten: 'Kho dữ liệu', muc: 'tot', dong: kho.length ? `Ghi ${cach(tuoi(ghi))}` : 'Đang đọc', tang: kho.map(n => n.db ? n.db / nang : .4), phut: 0, byte: 0 },
       { k: 'sao', loai: 'sao', ten: 'Bản sao lưu', muc: kho.length ? sao.map(hanSao).reduce((a, m) => bac[m] < bac[a] ? m : a, 'tot') : 'tot', dong: !kho.length ? 'Đang đọc' : saoMoi ? `Mới nhất ${cach(tuoi(saoMoi))}` : 'Chưa có bản nào', tang: sao.map(hanSao), phut: 0, byte: 0 },
     ];
@@ -43,13 +45,13 @@ window.SaBan = (() => {
   /* ---------- Xếp chỗ: rộng thì vòng quanh máy chủ, hẹp thì ba hàng ---------- */
   const xep = () => {
     const c = $('canvas', ban), W = c.clientWidth, H = c.clientHeight; if (!W || !nut.length) return;
-    const hep = W < 640, dau = nut.slice(1).filter(o => o.loai === 'du_an'), duoi = ['nguoi', 'pos', 'kho', 'sao'].map(k => nut.find(o => o.k === k)).filter(Boolean), S = hep ? Math.max(.5, Math.min(.62, W / 620)) : Math.max(.7, Math.min(1.75, W / 960, H / 520));
+    const hep = W < 640, dau = nut.slice(1).filter(o => o.loai === 'du_an'), duoi = ['nguoi', 'api', 'kho', 'sao'].map(k => nut.find(o => o.k === k)).filter(Boolean), S = hep ? Math.max(.5, Math.min(.62, W / 620)) : Math.max(.7, Math.min(1.75, W / 960, H / 520));
     const rai = (ds, a, b, x) => ds.forEach((o, i) => { const t = ds.length > 1 ? i / (ds.length - 1) : .5; x(o, a + (b - a) * t, t); });
     Object.assign(nut[0], { x: W / 2, y: hep ? H * .47 : H * .535 }); const l = nut[0];
     if (hep) { const le = Math.max(48, W / 8); ban.style.setProperty('--nhan', `${Math.floor(Math.min(170, W / Math.max(dau.length, duoi.length)) - 6)}px`); rai(dau, dau.length > 3 ? le : W / 6, dau.length > 3 ? W - le : W * 5 / 6, (o, x) => { o.x = x; o.y = H * .165; }); rai(duoi, le, W - le, (o, x) => { o.x = x; o.y = H * .8; }); if (dau.length === 1) dau[0].x = W / 2; }
     else { const rx = Math.min(W * .4, H * 1.02), ry = H * .3; rai(dau, 204, 336, (o, g) => { const a = g * Math.PI / 180; o.x = l.x + rx * Math.cos(a); o.y = l.y + ry * Math.sin(a); }); rai(duoi, 156, 24, (o, g) => { const a = (g === 90 ? 58 : g) * Math.PI / 180; /* ngay dưới máy chủ là nhãn của nó, đứng đó thì bị che */ o.x = l.x + rx * Math.cos(a); o.y = l.y + ry * .96 * Math.sin(a); }); }
     const day = b => b ? Math.min(1, Math.log2(1 + b / 20000) / 9) : 0; // 20 KB mỗi phút là mảnh, 10 MB là dày nhất
-    const canh = nut.slice(1).map(o => ({ tu: o.k === 'sao' ? 'kho' : 'may', den: o.k, muc: mat || o.muc === 'tat' ? 'tat' : o.goi ? o.muc : 'tot', day: day(o.byte), nguoc: o.k === 'nguoi' || o.k === 'pos', tinh: Math.min(10, Math.ceil(o.phut / 12)) }));
+    const canh = nut.slice(1).map(o => ({ tu: o.k === 'sao' ? 'kho' : 'may', den: o.k, muc: mat || o.muc === 'tat' ? 'tat' : o.goi ? o.muc : 'tot', day: day(o.byte), nguoc: o.k === 'nguoi' || o.k === 'api', tinh: Math.min(10, Math.ceil(o.phut / 12)) }));
     ve_.dat({ S, nut, canh, vong: d.vong, quay: mat ? 0 : d.phut / 90, mat });
     if (gs?.[0] !== W || gs?.[1] !== H || gs[2] !== S) { gs = [W, H, S]; ban.style.setProperty('--s', S.toFixed(3)); ve_.co(W, H); }
     for (const o of nut) { const e = $(`[data-k="${o.k}"]`, ban); if (!e) continue; const nua = e.offsetWidth / 2 + 3; e.style.left = Math.max(nua, Math.min(W - nua, o.x)) + 'px'; e.style.top = o.y + (o.k === 'may' ? 74 : 21) * S + 'px'; }
@@ -74,10 +76,10 @@ window.SaBan = (() => {
     const n = o.n, tt = d.noi[0], kho = d.noi.filter(x => x.ghi), chan = d.vong.reduce((a, r) => a + r[2], 0), dong = {
       may: [['CPU', pt(d.may[0].so)], ['RAM', pt(d.may[1].so)], ['Ổ đĩa', pt(d.may[2].so)], ['Trung tâm trả lời', giay(tt.ms)], ['Mọi nơi, một phút qua', `${fmt.so(d.phut)} lượt`], ['Đã gửi đi', byte(d.byte) + ' trong một phút']],
       nguoi: [['Đang dùng', d.nguoi == null ? 'Đang đếm' : `${d.nguoi} người`], ...d.noi.filter(x => x.nguoi).map(x => [x.ten, `${x.nguoi} người`]), ['Bị từ chối, 5 phút qua', `${fmt.so(chan)} lượt`]],
-      pos: d.pos && [['Lần lấy đơn gần nhất', d.pos.luc ? `${d.pos.luc.slice(11, 16)} ${fmt.ngayNgan(d.pos.luc)}` : 'Chưa có'], ['Dự án đang nối', `${d.pos.ma.length}`]],
+      api: noiApi().map(h => [h.ten, h.muc === 'tot' ? cach(tuChu(h.luc)) || 'Chưa có lượt nào' : h.chu]),
       kho: kho.map(x => [x.ten, `${x.db ? byte(x.db) + ', ' : ''}ghi ${cach(tuoi(x.ghi))}`]), sao: kho.map(x => [x.ten, x.sao ? `${cach(tuoi(x.sao))}${x.sao_byte ? ', ' + byte(x.sao_byte) : ''}` : 'Chưa có bản nào']),
     }[o.k] || [['Một phút qua', `${fmt.so(n.phut)} lượt`], ['Năm phút qua', `${fmt.so(n.nam)} lượt`], ['Thường trả lời', giay(n.ms)], ['Lượt hỏng, một phút qua', fmt.so(n.hong)], ['Đang dùng', `${n.nguoi} người`], ['Đã gửi đi', byte(n.byte) + ' trong một phút']];
-    const sang = { may: [['', 'Xem máy chủ', 'may']], nguoi: d.chu ? [['#nhat-ky', 'Xem ai đang dùng']] : [], pos: d.chu ? d.pos?.ma.map(m => [`/${m}/#dong-bo`, `Đồng bộ ${d.noi.find(x => x.ma === m)?.ten || m}`]) : [], kho: d.chu ? [['', 'Xem chỗ đã dùng', 'nang']] : [], sao: [['', 'Xem các mục đã kiểm', 'du_lieu']] }[o.k] || (d.chu ? [['#du-an', 'Mở mục Dự án'], [`/${o.k}/`, `Vào ${o.ten}`], ...(n.hong ? [['#so-loi', 'Mở Sổ lỗi']] : [])] : []);
+    const sang = { may: [['', 'Xem máy chủ', 'may']], nguoi: d.chu ? [['#nhat-ky', 'Xem ai đang dùng']] : [], api: [['', 'Xem từng kết nối', 'api']], kho: d.chu ? [['', 'Xem chỗ đã dùng', 'nang']] : [], sao: [['', 'Xem các mục đã kiểm', 'du_lieu']] }[o.k] || (d.chu ? [['#du-an', 'Mở mục Dự án'], [`/${o.k}/`, `Vào ${o.ten}`], ...(n.hong ? [['#so-loi', 'Mở Sổ lỗi']] : [])] : []);
     const viec = [...o.cb.map(c => ({ muc: c.muc, ten: c.tieu, lam: `Từ ${c.mo.slice(11, 16)} ${fmt.ngayNgan(c.mo)}` })), ...o.kiem.map(k => ({ ...k, lam: k.lam || k.ct }))].slice(0, 4);
     ve(e, html`<header><h3>${o.ten}</h3><button type="button" class="nut-icon" data-dong-the aria-label="Đóng">${icon('dong')}</button></header><dl>${dong.map(([a, b]) => html`<div><dt>${a}</dt><dd class="so">${b}</dd></div>`)}</dl>
       ${viec.length ? html`<ul>${viec.map(v => html`<li class="${v.muc}"><b>${v.ten}</b><small>${v.lam}</small>${v.man ? html`<a href="#${v.man}">Mở</a>` : ''}</li>`)}</ul>` : ''}${sang.length ? html`<footer>${sang.map(([h, t, toi]) => h ? html`<a class="nut be" href="${h}">${t}</a>` : html`<button type="button" class="nut be" data-toi="${toi}">${t}</button>`)}</footer>` : ''}`);
@@ -97,9 +99,11 @@ window.SaBan = (() => {
     oCu = d.o;
     /* Kho vừa ghi, vừa có bản sao, vừa lấy đơn POS: mỗi lần thật thả một loạt nhỏ */
     const moi = (khoa, v, f) => { if (v && moc[khoa] && moc[khoa] !== v) f(); moc[khoa] = v || moc[khoa]; }, loat = (den, so, them) => { for (let i = 0; i < so; i++) ve_.tha(den, { muc: 'tot', co: 4.2, lau: 1600, dau: nay + i * 260, ...them }); };
-    for (const n of d.noi) { moi('g' + n.ma, n.ghi, () => loat('kho', 1, { dau: nay + 300 + d.noi.indexOf(n) * 500 })); moi('s' + n.ma, n.sao, () => loat('sao', 6)); } moi('pos', d.pos?.luc, () => loat('pos', 4, { nguoc: true }));
+    for (const n of d.noi) { moi('g' + n.ma, n.ghi, () => loat('kho', 1, { dau: nay + 300 + d.noi.indexOf(n) * 500 })); moi('s' + n.ma, n.sao, () => loat('sao', 6)); } 
+    /* Mỗi hệ thống bên ngoài: số lượt CRM vừa gọi thêm, hỏng thì đỏ */
+    for (const h of noiApi()) { const them = h.tong - (moc['a' + h.ma] ?? h.tong), xau = h.hong > (moc['x' + h.ma] ?? h.hong); moc['a' + h.ma] = h.tong; moc['x' + h.ma] = h.hong; if (them > 0) loat('api', Math.min(6, them), { nguoc: true, muc: xau ? 'nguy' : 'tot' }); }
   };
-  const lai = () => { if (!d) return; nut = dung(); veChu(); xep(); so_.dat(d, mat); if (!mat) datMay?.(d.may); if (mo && !$('.sb-the:hover, .sb-the:focus-within', el)) veThe(); if (!vong) khungTinh(); };
+  const lai = () => { if (!d) return; nut = dung(); veChu(); xep(); so_.dat(d, mat); if (!mat) { datMay?.(d.may); datApi?.(d); } if (mo && !$('.sb-the:hover, .sb-the:focus-within', el)) veThe(); if (!vong) khungTinh(); };
   const hoi = async () => {
     clearTimeout(hen); if (!hienRa()) return;
     try { const moi = await api._goi('/tt/api/suc-khoe/nhip'); mat = false; d = moi; lai(); tha(); chay(); } catch (e) { if (e.ma === 401) return; if (!mat && d) { mat = true; lai(); } }
@@ -124,8 +128,8 @@ window.SaBan = (() => {
     document.addEventListener('visibilitychange', day); it.addEventListener('change', () => { cancelAnimationFrame(vong); vong = 0; if (d) { xep(); chay(); } });
   };
   return {
-    /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ], may: hàm nhận CPU, RAM, ổ đĩa mỗi lần có số mới} */
-    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
+    /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ], may: hàm nhận CPU, RAM, ổ đĩa mỗi lần có số mới, api: hàm nhận cả nhịp để vẽ khung kết nối} */
+    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; datApi = x.api; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
     soDo: () => { const s = ve_.sd, m = [...s.mau].sort((a, b) => a - b); return { khung: s.khung, tb: s.tong / s.khung, p95: m[Math.floor(m.length * .95)], max: s.max, nac: ve_.nac(), dangChay: !!vong }; },
   };
 })();

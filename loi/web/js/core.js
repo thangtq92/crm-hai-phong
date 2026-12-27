@@ -493,7 +493,7 @@ const mauTT = s => s === 'Data mới' ? 'moi' : ['Từ chối liên hệ', 'Sai 
 const nhanTT = s => html`<span class="tt ${mauTT(s)}">${s === 'Giao thành công' ? 'Đã giao' : s}</span>`;
 const chon = (name, ds, gt = '', { rong, nhan } = {}) => html`<select name="${name}" ${nhan ? html`aria-label="${nhan}"` : ''}>${rong != null ? html`<option value="">${rong}</option>` : ''}${ds.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return html`<option value="${v}" ${String(v) === String(gt) ? 'selected' : ''}>${t}</option>`; })}</select>`;
 const o = (nhan, inner, { goi = '', ca = false, bat = false } = {}) => html`<label class="o ${ca ? 'ca' : ''}"><span>${nhan}${bat ? html`<b class="bat"> *</b>` : ''}</span>${inner}${goi ? html`<small>${goi}</small>` : ''}</label>`;
-const trong = (tieu, mo = '', nut = '') => html`<div class="trong"><strong>${tieu}</strong>${mo ? html`<p>${mo}</p>` : ''}${nut}</div>`;
+const trong = (tieu, mo = '', nut = '') => html`<div class="trong"><i class="trong-hinh" aria-hidden="true">${icon(loaiSo(tieu)[0])}</i><strong>${tieu}</strong>${mo ? html`<p>${mo}</p>` : ''}${nut}</div>`;
 /* Ô ngày kèm chữ "Thứ Ba, 29/12/2026" để khỏi nhầm ngày với tháng khi trình duyệt hiện kiểu Mỹ */
 const thuNgay = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(s + 'T00:00').getDay()] + ', ' + fmt.ngay(s) : '';
 /* Ô hồ sơ riêng của dự án, khai ở du_an.json mục "truong" (xem crm/ho_so.py). Giá trị nằm ở c[khoa] (hồ sơ đầy đủ) hoặc c.o[khoa] (danh sách, việc) */
@@ -679,7 +679,7 @@ const LOAI_SO = [[/quá hạn|cần cứu|sự cố|chưa khớp|chưa ai|trốn
   [/nhập|bán ra|bán được|kho|tồn|cuối kỳ|đầu kỳ|món|sản phẩm/, 'hop', 'vang'], [/khách|người|nhân viên|data/, 'khach', 'xanh'], [/ngày|giờ|phép|lễ|lần lấy|chờ/, 'lich', 'vang']];
 const loaiSo = ten => (LOAI_SO.find(([re]) => re.test(String(ten).toLowerCase())) || [0, 'bieudo', 'xanh']).slice(1);
 const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh = false, giai = '' }) => {
-  const [i0, m0] = loaiSo(ten); if ((mau ||= m0) === 'do' && String(so) === '0') mau = 'xam'; /* không có gì xấu thì không đỏ */
+  const [i0, m0] = loaiSo(ten); if ((mau ||= m0) === 'do' && /^0(đ| \p{L}+)?$/u.test(String(so))) mau = 'xam'; /* không có gì xấu thì không đỏ */
   const trong_ = html`<i class="o-icon ${mau}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
   return href ? html`<a class="o-so ${chinh ? 'chinh' : ''}" href="${href}" title="${giai}">${trong_}</a>` : html`<div class="o-so ${chinh ? 'chinh' : ''}" title="${giai}">${trong_}</div>`;
 };

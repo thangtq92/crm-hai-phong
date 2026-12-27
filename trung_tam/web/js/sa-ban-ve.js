@@ -43,8 +43,9 @@ window.SaBanVe = canvas => {
         c.beginPath(); c.arc(px, py - 22 * S, 5 * S, 0, 7); c.fillStyle = '#ffd9b0'; c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.stroke();
       } });
     },
-    /* POS Cake: khối hộp có hai mũi tên lấy và đẩy đơn */
-    pos(c, o, x, y) {
+    /* Kết nối API: khối hộp có hai mũi tên lấy và gửi, trên bệ mỗi viên ngọc là một hệ thống đang nối, màu theo tình trạng */
+    api(c, o, x, y) {
+      o.he.forEach((m, i) => { const g_ = (i + .5) / o.he.length * Math.PI * .92 + Math.PI * .04, px = x + Math.cos(g_) * 47 * S, py = y + Math.sin(g_) * 47 * S * DET + 2 * S, k = c.createRadialGradient(px - 2 * S, py - 7 * S, 1, px, py - 5 * S, 7 * S), f = MAU[m === 'tot' ? 'xanh' : m]; k.addColorStop(0, '#fff'); k.addColorStop(.45, f[0]); k.addColorStop(1, f[1]); c.beginPath(); c.arc(px, py - 5 * S, 5.6 * S, 0, 7); c.fillStyle = k; c.fill(); });
       const a = 25 * S, h = 30 * S, k = DET * 1.25, m = MAU[o.muc === 'tot' ? 'xanh' : o.muc], mat = (ds, f) => { c.beginPath(); ds.forEach(([u, v], i) => i ? c.lineTo(u, v) : c.moveTo(u, v)); c.closePath(); c.fillStyle = f; c.fill(); }, t = y - h;
       mat([[x - a, y], [x, y + a * k], [x, t + a * k], [x - a, t]], m[1]); mat([[x + a, y], [x, y + a * k], [x, t + a * k], [x + a, t]], m[2]); mat([[x - a, t], [x, t + a * k], [x + a, t], [x, t - a * k]], m[0]);
       c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 2.4 * S; c.lineCap = c.lineJoin = 'round'; c.beginPath();

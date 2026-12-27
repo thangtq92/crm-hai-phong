@@ -24,7 +24,7 @@ from urllib.parse import urlencode, urlsplit
 from .. import cham_lai, core, du_an, hang, rules
 from ..core import Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, hom_nay, one, rows, sua
 from ..doanh_so import POS_GOC
-from . import cau_hinh, ghi_cau_hinh, lay_khoa
+from . import cau_hinh, ghi_cau_hinh, lay_khoa, nhip_api
 
 NGUON = 'pancake'
 NHIP = 60         # giây giữa hai lần kéo; không có gì mới thì mỗi lần chỉ tốn ba lệnh đọc
@@ -92,7 +92,7 @@ class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
         return None  # khóa nằm trên đường dẫn, đi theo chuyển hướng là đưa khóa cho máy khác
 
 
-_mo = urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else []))
+_mo = nhip_api.Cua('pancake', urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else [])))
 _nhip_khoa, _lan_goi = threading.Lock(), 0.0
 
 

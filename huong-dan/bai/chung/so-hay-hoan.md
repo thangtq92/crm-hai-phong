@@ -40,7 +40,7 @@ Số 0900000 101 nhận 1 đơn, hoàn 2 đơn, tức hoàn khoảng 67%. CRM x�
 
 ## Lọc cả loạt trước giờ gửi
 
-Ở màn Đơn hàng, bấm [[Khách bom, hoàn]]. Bạn sẽ thấy mọi đơn đang chờ gửi của khách rủi ro, không kể ngày lên đơn. Gọi lần lượt trước khi giao cho hãng.
+Ở màn Đơn hàng, bấm [[Khách bom, hoàn]]. Trên điện thoại nút này ghi gọn là "bom, hoàn". Bạn sẽ thấy mọi đơn đang chờ gửi của khách rủi ro, không kể ngày lên đơn. Gọi lần lượt trước khi giao cho hãng.
 
 :::hinh kho-rui-ro Đơn chờ gửi của khách rủi ro
 nut | [[Khách bom, hoàn]] | Số bên cạnh là số đơn chưa gửi của khách rủi ro. Bấm để lọc.

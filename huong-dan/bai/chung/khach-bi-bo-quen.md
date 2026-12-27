@@ -25,9 +25,9 @@ qua | [[Quá hạn chưa gọi]] | Có lịch rồi, chỉ cần người gọi.
 
 ## Làm mỗi sáng, chừng năm phút
 
-1. Mở màn Hiệu quả chăm lại. Ô này cũng có ở Cài đặt, mục Quy trình chăm lại.
+1. Mở màn Hiệu quả chăm lại, hoặc Cài đặt, mục Quy trình chăm lại. Số nào còn khách thì có màu đỏ, bằng 0 thì màu nhạt.
 2. Bấm vào con số để xem đúng những khách đó.
-3. Xử lý Quá hạn trước, vì đây là khách đã được hẹn.
+3. Xử lý Quá hạn trước, vì đây là khách đã được hẹn. Còn khách chờ chia thì bấm [[Chia khách cho sale]].
 4. Ở Việc hôm nay, bấm tên người có dòng [[Đang dồn việc quá hạn]] để biết ai cần san bớt việc.
 
 :::luu-y
@@ -49,10 +49,10 @@ phu | [[Phụ trách]] | Người đang giữ khách.
 
 Bấm vào tên khách để biết đã nói gì, mua gì và cần làm gì tiếp.
 
-:::hinh ban-ho-so Đọc việc tiếp theo trước, rồi mới gọi
+:::hinh ban-ho-so Đọc ô Nên làm tiếp trước, rồi mới gọi
 ten | Khách là ai | Tên, số, trạng thái, người phụ trách, tỷ lệ hoàn hàng.
-tiep | [[Việc tiếp theo]] | Việc CRM đang nhắc. Gọi, lên đơn, dời ngày ngay ở đây.
-nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải quay lại Việc hôm nay.
+tiep | [[Nên làm tiếp]] | Việc CRM đang nhắc và lời gợi ý cho khách này. Gọi, nhắn, lên đơn, dời hẹn ngay ở đây.
+nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải quay lại Việc hôm nay. Không thấy kết quả cần chọn thì bấm [[Kết quả khác]].
 tab | Các phần | Lịch sử, đơn hàng, việc, sự cố của riêng khách này.
 gan | [[Gần đây]] | Những lần nói chuyện gần nhất và ai đã nói.
 :::

@@ -20,18 +20,22 @@ phong | [[Phòng ban]] | Thêm phòng, chọn trưởng phòng.
 them | [[Thêm nhân viên]] | Tạo hồ sơ cho người mới.
 :::
 
+Trên điện thoại, khung Cần xử lý được thu gọn. Bấm nút có con số cạnh tên màn để mở.
+
 CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT[nhac_hd]}} ngày.
 
 ## Nhận người mới
 
 :::hinh ns-nv-them Những ô ảnh hưởng tới chấm công, đơn từ và phép
 tk | [[Tài khoản CRM]] | Nối với tài khoản của người đó. Chưa nối thì họ chưa tự chấm công, gửi đơn được.
-phong | [[Phòng]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.
+phong | [[Phòng chính]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.
 ql | [[Quản lý trực tiếp]] | Người này duyệt đơn và xem công.
 vao | [[Ngày vào làm]] | Phép năm tính từ ngày này, nhập cho đúng.
 cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không cần chấm công.
 viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các việc cần làm, khỏi quên.
 :::
+
+Người mới làm ở hai phòng thì bấm [[Kiêm nhiệm phòng khác]] ngay trong phiếu này.
 
 ## Một người làm ở nhiều phòng
 

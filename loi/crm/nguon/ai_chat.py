@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from .. import core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
-from . import cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
+from . import cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
 KHOA = 'claude'
 DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
@@ -74,7 +74,7 @@ def goc():
     return 'https://api.anthropic.com'
 
 
-_mo = urllib.request.build_opener(pc._KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else []))
+_mo = nhip_api.Cua('claude', urllib.request.build_opener(pc._KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc().startswith('http:') else [])))
 
 
 def cai(db):

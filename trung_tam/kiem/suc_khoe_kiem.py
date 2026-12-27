@@ -93,8 +93,16 @@ with May(8726) as m:
     ma, gd = m.nguoi('gd').get(ns.DUONG)
     m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
     m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
-    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'css/sa-ban.css'):
+    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/ket-noi-api.js', 'css/sa-ban.css'):
         m.kt(f'sa bàn: tải được {t}', Nguoi(m.cong).get('/tt/' + t)[0] == 200)
+    # Kết nối với hệ thống khác
+    from trung_tam import ket_noi_api as kn
+    g = lambda lan, hong, ms: dict(lan=lan, hong=hong, ms=ms, cot=[[0, 0]] * 23 + [[lan, hong]], tot='', xau=dict(luc='2027-01-01T01:00:00', chu='x') if hong else None, tong=lan)  # noqa: E731
+    k = lambda muc, luc, noi=True, goi=None: dict(ma='pancake', ten='POS Cake', viec='', man='dong-bo', the='ket-noi', noi=noi, luc=luc, muc=muc, chu='', ct='', dong=[], goi=goi)  # noqa: E731
+    r = kn._gop({'a': [k('tot', '2027-01-01T03:00:00', goi=g(30, 0, 100))], 'b': [k('canh', '2027-01-01T02:00:00', goi=g(10, 2, 500))], 'c': [k('tat', '', False)]})
+    m.kt('kết nối: gộp nhiều dự án lấy mức xấu nhất, cộng lượt, chờ trung bình theo lượt', len(r) == 1 and (r[0]['muc'], r[0]['noi'], r[0]['tong_noi'], r[0]['lan'], r[0]['hong'], r[0]['ms'], r[0]['cot'][23], r[0]['luc'][11:13]) == ('canh', 2, 3, 40, 2, 200, [40, 2], '03'), r)
+    m.kt('kết nối: đường mở đúng dự án, đúng màn', r[0]['ds'][1]['duong'] == '/b/#dong-bo?the=ket-noi', r[0]['ds'])
+    m.kt('kết nối: nhịp có danh sách hệ thống, không có khóa, chưa nối thì không vào mục kiểm', any(h['ma'] == 'drive' for h in kq['api']) and 'refresh_token' not in json.dumps(kq['api']), kq['api'])
     # Lịch sử Golive
     from trung_tam import golive
     mau = '''| Phiên bản | Lên lúc | Nội dung chính | Tên gói |
