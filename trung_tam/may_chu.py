@@ -29,7 +29,7 @@ CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-n
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'muc_tieu', 'viec_nhac'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'muc_tieu', 'viec_nhac'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -77,7 +77,7 @@ class H(BaseHTTPRequestHandler):
         try:
             self.xu_ly(method)
         finally:
-            if self.ma_tra and not (self.sach == nhip_song.DUONG and self.ma_tra == 200):  # sa bàn tự hỏi 5 giây một lần, tính vào thì hệ thống yên cũng thành đông
+            if self.ma_tra and not (self.sach in (nhip_song.DUONG, '/tt/api/tb/dem') and self.ma_tra == 200):  # sa bàn, chuông tự hỏi vài giây một lần, tính vào thì hệ thống yên cũng thành đông
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
@@ -135,7 +135,7 @@ class H(BaseHTTPRequestHandler):
         """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
         ck = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p)
         self.tk, self.dau_may = ck.get(COOKIE, ''), ck.get(COOKIE + 'may', '')[:100]
-        u, gia_han = tai_khoan.theo_phien(self.tk)
+        u, gia_han = tai_khoan.theo_phien(self.tk, not (self.sach == '/tt/api/tb/dem' and 'an=1' in self.path))
         self.co_nguoi = bool(u)
         if gia_han:
             self.phien_moi = [self.cookie(self.tk)]

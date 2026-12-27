@@ -3,16 +3,14 @@
 Tin không ghi tên, số điện thoại khách, không ghi số tiền lương. Hỏng phần này thì việc chính vẫn chạy: bao() và xong() nuốt lỗi, chỉ ghi sổ lỗi.
 Thêm loại mới: thêm một dòng vào LOAI, thêm luật "ai nhận được" vào nhan_duoc(), rồi gọi bao(). Cách nhận, luật chung, chuông tự có."""
 import datetime as dt
-import json
 import logging
 import os
-import re
 import sqlite3
 import threading
 import time
 
 from . import cai_dat_ht, nen
-from .nen import Loi, bay_gio, chen, chuoi, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
+from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
 
 NHIP = float(os.environ.get('HP_TB_NHIP') or 60)
 MUC = ('gap', 'lam', 'biet')
@@ -32,6 +30,8 @@ LOAI = {
     'viec_han': ('Việc được giao', 'Việc sắp tới hạn, trễ hạn', 'Một tin mỗi sáng ngày làm việc', 'dong_ho', 'vang', 'lam', 'Người được giao', 0),
     'viec_kq': ('Việc được giao', 'Việc được duyệt, bị trả lại, bị hủy', '', 'xong', 'tot', 'lam', 'Người được giao', 0),
     'viec_duyet': ('Việc được giao', 'Có việc chờ bạn duyệt', '', 'viec', 'vang', 'lam', 'Người giao việc, quản lý trực tiếp', 0),
+    'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
+    'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
@@ -45,11 +45,12 @@ LOAI = {
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
 }
 SCHEMA = """
+-- gui: lúc gửi (luc đổi khi nhắc lại). nhan: lúc tới máy người nhận. xem: lúc hiện trong danh sách người đó mở. doc: đã đọc hoặc đã xử lý.
 -- khoa: chống báo hai lần cùng một việc. gop: tin chưa đọc cùng gop trong ít phút thì cộng dồn vào so. xac_nhan=1: phải bấm Đã đọc
 CREATE TABLE IF NOT EXISTS tb_tin(
   id INTEGER PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), loai TEXT NOT NULL, muc TEXT NOT NULL, tieu TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '',
   duong TEXT NOT NULL DEFAULT '', nut TEXT NOT NULL DEFAULT '', noi TEXT NOT NULL DEFAULT '', gop TEXT NOT NULL DEFAULT '', khoa TEXT, so INTEGER NOT NULL DEFAULT 1,
-  luc TEXT NOT NULL, doc TEXT NOT NULL DEFAULT '', xac_nhan INTEGER NOT NULL DEFAULT 0, ban_tin_id INTEGER);
+  luc TEXT NOT NULL, doc TEXT NOT NULL DEFAULT '', xac_nhan INTEGER NOT NULL DEFAULT 0, ban_tin_id INTEGER, nhan TEXT NOT NULL DEFAULT '', xem TEXT NOT NULL DEFAULT '', gui TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS tb_nguoi ON tb_tin(tai_khoan_id, luc);
 CREATE INDEX IF NOT EXISTS tb_chua ON tb_tin(tai_khoan_id) WHERE doc='';
 CREATE UNIQUE INDEX IF NOT EXISTS tb_khoa ON tb_tin(tai_khoan_id, khoa) WHERE khoa IS NOT NULL;
@@ -58,13 +59,27 @@ CREATE TABLE IF NOT EXISTS tb_tat(tai_khoan_id INTEGER NOT NULL REFERENCES tai_k
 -- gui_luc rỗng: đang hẹn giờ. pham_vi, chon: để tính lại người nhận đúng lúc gửi
 CREATE TABLE IF NOT EXISTS tb_ban_tin(
   id INTEGER PRIMARY KEY, nguoi_gui INTEGER NOT NULL, pham_vi TEXT NOT NULL, chon TEXT NOT NULL, cho TEXT NOT NULL, tieu TEXT NOT NULL, nd TEXT NOT NULL, link TEXT NOT NULL,
-  xac_nhan INTEGER NOT NULL, tao TEXT NOT NULL, hen TEXT NOT NULL, gui_luc TEXT NOT NULL DEFAULT '', nhac_luc TEXT NOT NULL DEFAULT '', bo INTEGER NOT NULL DEFAULT 0);
+  xac_nhan INTEGER NOT NULL, tao TEXT NOT NULL, hen TEXT NOT NULL, gui_luc TEXT NOT NULL DEFAULT '', nhac_luc TEXT NOT NULL DEFAULT '', bo INTEGER NOT NULL DEFAULT 0,
+  kieu TEXT NOT NULL DEFAULT 'tin', muc TEXT NOT NULL DEFAULT '', lap TEXT NOT NULL DEFAULT '', viec TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS tb_mau(id INTEGER PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), ten TEXT NOT NULL, nd TEXT NOT NULL, UNIQUE(tai_khoan_id, ten));
+-- kieu: hoi (hỏi lại, tra = câu trả lời) hoặc lui (xin lùi hạn tới han; xu: rỗng chờ, co, khong, thay = xin lại lần khác)
+CREATE TABLE IF NOT EXISTS tb_hoi(
+  id INTEGER PRIMARY KEY, viec_id INTEGER, ban_tin_id INTEGER, kieu TEXT NOT NULL, ai INTEGER NOT NULL, den INTEGER NOT NULL, nd TEXT NOT NULL, han TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL,
+  tra TEXT NOT NULL DEFAULT '', tra_luc TEXT NOT NULL DEFAULT '', xu TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS tbh_viec ON tb_hoi(viec_id) WHERE viec_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS tbh_ai ON tb_hoi(ai, luc);
 """
 
 
 def khoi_tao():
     from . import tin_du_an
-    nen.db().executescript(SCHEMA)
+    d = nen.db()
+    d.executescript(SCHEMA)
+    for bang, cot, kieu in [('tb_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('nhan', 'xem', 'gui')] + [('tb_ban_tin', 'kieu', "TEXT NOT NULL DEFAULT 'tin'")] + [('tb_ban_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('muc', 'lap', 'viec')]:
+        if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
+            d.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')
+    d.execute("UPDATE tb_tin SET gui=luc WHERE gui=''")
+    d.execute("CREATE INDEX IF NOT EXISTS tb_viec ON tb_tin(gui) WHERE khoa GLOB 'viec-moi:*' OR ban_tin_id IS NOT NULL")
     tin_du_an.khoi_tao()
 
 
@@ -88,9 +103,11 @@ def nhan_duoc(u):
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
-    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq']
+    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'hoi_dap']
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
+    if vai in ('chu', 'nhan_su', 'lanh_dao'):
+        kq.append('gui_cham')
     if n and n['cham']:
         kq.append('nhac_ca')
     if n:
@@ -107,17 +124,17 @@ def nhan_duoc(u):
 
 
 # ---------- Phát tin ----------
-def bao(loai, ai, tieu, nd='', duong='', nut='', noi='', gop='', nhieu='', khoa=None, xac_nhan=False, ban_tin=None, cong=1, giu_nd=False):
-    """Báo cho các tài khoản `ai`. gop + nhieu ('{n} đơn từ chờ duyệt'): cộng dồn với tin chưa đọc cùng gop, mỗi lần thêm `cong`; giu_nd: gộp rồi vẫn giữ nội dung. khoa: mỗi người chỉ nhận một lần.
+def bao(loai, ai, tieu, nd='', duong='', nut='', noi='', gop='', nhieu='', khoa=None, xac_nhan=False, ban_tin=None, cong=1, giu_nd=False, muc=''):
+    """Báo cho các tài khoản `ai`. gop + nhieu ('{n} đơn từ chờ duyệt'): cộng dồn với tin chưa đọc cùng gop, mỗi lần thêm `cong`; giu_nd: gộp rồi vẫn giữ nội dung. khoa: mỗi người chỉ nhận một lần. muc: đặt riêng cho tin này, trống thì theo luật của loại.
     duong: 'don-tu?tab=duyet' (màn Trung tâm), '/msmile/#don' hoặc https://. Trả số người nhận. Không bao giờ ném lỗi."""
     try:
-        return _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd)
+        return _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd, muc)
     except Exception:  # noqa: BLE001 - thông báo hỏng không được làm hỏng việc chính
         logging.exception('Không gửi được thông báo %s', loai)
         return 0
 
 
-def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd):
+def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_tin, cong, giu_nd, muc):
     r, ai = luat()[loai], sorted({int(i) for i in ai if i})
     if not r['bat'] or not ai:
         return 0
@@ -132,11 +149,11 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
                 continue
             cu = gop and d.execute("SELECT id,so FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND gop=? AND luc>=? ORDER BY id DESC LIMIT 1", (i, gop, tu)).fetchone()
             if cu:
-                d.execute('UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=? WHERE id=?', (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), cu['id']))
+                d.execute("UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=?,nhan='',xem='' WHERE id=?", (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), cu['id']))
                 so += 1
                 continue
-            so += d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                            (i, loai, r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong)).rowcount
+            so += d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (i, loai, muc or r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio())).rowcount
     return so
 
 
@@ -160,8 +177,10 @@ COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 
 @route('GET', '/tt/api/tb/dem')
 def dem(x):
-    """Chuông hỏi mỗi phút nên giữ thật nhẹ. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
-    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
+    """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
+    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
+    if r[2]:
+        x.db.execute("UPDATE tb_tin SET nhan=? WHERE tai_khoan_id=? AND doc='' AND nhan=''", (bay_gio(), x.user['id']))
     moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
     return {'chua': r[0], 'gap': r[1], 'moi': moi}
 
@@ -173,11 +192,15 @@ def trang(q):
 
 @route('GET', '/tt/api/tb')
 def ds_tin(x):
-    """Chưa đọc lên trước, trong đó việc gấp lên đầu; còn lại theo giờ."""
+    """Chưa đọc lên trước, trong đó việc gấp lên đầu; còn lại theo giờ. Mỗi tin kèm phần xử lý được ngay (xem tra_loi_tin.kem). Hiện ra ở đây tính là đã xem."""
+    from . import tra_loi_tin
     dk, (moi, t) = 'tai_khoan_id=?' + (" AND doc=''" if x.q.get('loc') == 'chua' else ''), trang(x.q)
     tong = x.db.execute(f'SELECT COUNT(*) FROM tb_tin WHERE {dk}', (x.user['id'],)).fetchone()[0]
-    ds = rows(x.db.execute(f"""SELECT {COT} FROM tb_tin WHERE {dk} ORDER BY doc<>'',CASE WHEN doc<>'' THEN 0 WHEN muc='gap' THEN 0 WHEN muc='lam' THEN 1 ELSE 2 END,luc DESC,id DESC LIMIT ? OFFSET ?""",
+    ds = rows(x.db.execute(f"""SELECT {COT},khoa,ban_tin_id IS NOT NULL AND loai='cong_ty' hoi_lai,xem FROM tb_tin WHERE {dk} ORDER BY doc<>'',CASE WHEN doc<>'' THEN 0 WHEN muc='gap' THEN 0 WHEN muc='lam' THEN 1 ELSE 2 END,luc DESC,id DESC LIMIT ? OFFSET ?""",
                            (x.user['id'], moi, (t - 1) * moi)))
+    if chua := [i['id'] for i in ds if not i.pop('xem') and not i['doc']]:
+        x.db.execute(f"UPDATE tb_tin SET xem=? WHERE id IN({','.join('?' * len(chua))})", (bay_gio(), *chua))
+    tra_loi_tin.kem(ds, x.user)
     for i in ds:
         i['icon'], i['mau'] = (LOAI.get(i['loai']) or LOAI['cong_ty'])[3:5]
     return {'ds': ds, 'tong': tong, **dem(x)}
@@ -238,145 +261,7 @@ def dat_luat(x):
         f"mức {ten[v]}" if i == 'muc' else ('bật' if v else 'tắt') if i == 'bat' else 'bắt buộc' if v else 'không bắt buộc' for i, v in o.items()))
 
 
-# ---------- Gửi thông báo ----------
-GUI = ('nhan_su', 'lanh_dao')  # Chủ hệ thống luôn được
-PHAM_VI = {'cong-ty': 'Cả công ty', 'du-an': 'Dự án', 'phong': 'Phòng', 'nguoi': ''}
-
-
-def _noi_nhan():
-    """Những nhóm chọn được: dự án, phòng, người; kèm id tài khoản của từng nhóm."""
-    from . import ns_nen as N
-    d = nen.db()
-    tk = rows(d.execute('SELECT id,ten,anh,gioi,vai_he_thong FROM tai_khoan WHERE hoat_dong=1 ORDER BY ten'))
-    co = {t['id'] for t in tk}
-    da = {}
-    for ma, i in d.execute('SELECT d.ma,v.tai_khoan_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.mo=1 AND v.nguoi_id IS NOT NULL AND d.bat=1'):
-        da.setdefault(ma, []).append(i)
-    ph = {}
-    # UNION bỏ dòng trùng: người vừa thuộc phòng chính vừa kiêm nhiệm cùng phòng chỉ có một tên
-    for p, i in N.db().execute("""SELECT phong_id,tai_khoan_id FROM nhan_vien WHERE nghi_viec=0 AND tai_khoan_id IS NOT NULL AND phong_id IS NOT NULL
-        UNION SELECT k.phong_id,n.tai_khoan_id FROM kiem_nhiem k JOIN nhan_vien n ON n.id=k.nv_id WHERE n.nghi_viec=0 AND n.tai_khoan_id IS NOT NULL AND k.tu<=? AND (k.den='' OR k.den>=?)""", (N.nay(), N.nay())):
-        ph.setdefault(p, []).append(i)
-    return {'du-an': [{'id': m['ma'], 'ten': m['ten'], 'ai': [i for i in da.get(m['ma'], []) if i in co]} for m in rows(d.execute('SELECT ma,ten FROM du_an WHERE bat=1 ORDER BY thu_tu,id'))],
-            'phong': [{'id': p['id'], 'ten': p['ten'], 'ai': [i for i in ph.get(p['id'], []) if i in co]} for p in rows(N.db().execute('SELECT id,ten FROM phong WHERE an=0 ORDER BY thu_tu,ten'))],
-            'nguoi': [{'id': t['id'], 'ten': t['ten'], 'ai': [t['id']], 'anh': t['anh'], 'gioi': t['gioi']} for t in tk], 'cong-ty': [t['id'] for t in tk]}
-
-
-def _nguoi_nhan(pham_vi, chon, gui):
-    """(id người nhận, câu tả nơi nhận). Người gửi không tự nhận."""
-    n = _noi_nhan()
-    if pham_vi == 'cong-ty':
-        return [i for i in n['cong-ty'] if i != gui], PHAM_VI[pham_vi]
-    co = [m for m in n[pham_vi] if m['id'] in chon]
-    ten = ', '.join(m['ten'] for m in co[:3]) + (f' và {len(co) - 3} nơi khác' if len(co) > 3 and pham_vi != 'nguoi' else f' và {len(co) - 3} người khác' if len(co) > 3 else '')
-    return sorted({i for m in co for i in m['ai'] if i != gui}), f'{PHAM_VI[pham_vi]} {ten}'.strip()
-
-
-def _phat(b):
-    """Gửi một bản tin đã lưu. Đánh dấu trước khi phát để hai vòng cùng chạy không gửi đôi."""
-    if not nen.db().execute("UPDATE tb_ban_tin SET gui_luc=? WHERE id=? AND gui_luc='' AND bo=0", (bay_gio(), b['id'])).rowcount:
-        return 0
-    ai, _ = _nguoi_nhan(b['pham_vi'], json.loads(b['chon']), b['nguoi_gui'])
-    return bao('cong_ty', ai, b['tieu'], b['nd'], b['link'], 'Mở link' if b['link'] else '', 'Công ty', xac_nhan=b['xac_nhan'], ban_tin=b['id'])
-
-
-def _link(v):
-    v = chuoi(v, 500)
-    if v and not re.fullmatch(r'(https?://[^\s<>"]+|/(?!/)[^\s<>"\\]*)', v):
-        raise Loi('Link phải bắt đầu bằng https://')
-    return v
-
-
-@route('GET', '/tt/api/gui-tb', vai=GUI)
-def xem_gui(x):
-    moi, t = trang(x.q)
-    dk, ts = ('', ()) if x.la('chu') else ('AND b.nguoi_gui=?', (x.user['id'],))
-    tong = x.db.execute(f'SELECT COUNT(*) FROM tb_ban_tin b WHERE bo=0 {dk}', ts).fetchone()[0]
-    ds = rows(x.db.execute(f"""SELECT b.id,b.tieu,b.cho,b.hen,b.gui_luc,b.nhac_luc,b.xac_nhan,t.ten nguoi_gui,(SELECT COUNT(*) FROM tb_tin i WHERE i.ban_tin_id=b.id) tong,
-        (SELECT COUNT(*) FROM tb_tin i WHERE i.ban_tin_id=b.id AND i.doc<>'') da_doc FROM tb_ban_tin b LEFT JOIN tai_khoan t ON t.id=b.nguoi_gui WHERE b.bo=0 {dk}
-        ORDER BY b.gui_luc<>'',CASE WHEN b.gui_luc='' THEN b.hen END,b.id DESC LIMIT ? OFFSET ?""", (*ts, moi, (t - 1) * moi)))
-    n = _noi_nhan()
-    return {'ds': ds, 'tong': tong, 'toi': x.user['id'], 'chon': {k: n[k] for k in ('du-an', 'phong', 'nguoi')}, 'cong_ty': len([i for i in n['cong-ty'] if i != x.user['id']]), 'gio': bay_gio()[:16]}
-
-
-@route('POST', '/tt/api/gui-tb', vai=GUI)
-def gui(x):
-    """{pham_vi, chon: [...], tieu, nd, link, xac_nhan, hen: '' hoặc 'YYYY-MM-DDTHH:MM', thu: true = chỉ gửi cho mình}"""
-    b = x.body
-    pv, chon, tieu, nd, link, xn, hen = b.get('pham_vi'), b.get('chon') or [], chuoi(b.get('tieu'), 120), chuoi(b.get('nd'), 1000), _link(b.get('link')), b.get('xac_nhan') is True, str(b.get('hen') or '')
-    if len(tieu) < 3:
-        raise Loi('Nhập tiêu đề thông báo')
-    if b.get('thu') is True:
-        bao('cong_ty', [x.user['id']], tieu, nd, link, 'Mở link' if link else '', 'Gửi thử', xac_nhan=xn)
-        return {'nguoi': 1}
-    if pv not in PHAM_VI or not isinstance(chon, list) or len(chon) > 500 or any(not isinstance(i, (str, int)) for i in chon):
-        raise Loi('Chọn nơi nhận')
-    ai, cho = _nguoi_nhan(pv, chon, x.user['id'])
-    if not ai:
-        raise Loi('Chưa có ai ở nơi nhận này' if chon or pv == 'cong-ty' else 'Chọn ít nhất một nơi nhận')
-    if hen:
-        try:
-            m = dt.datetime.strptime(hen, '%Y-%m-%dT%H:%M')
-        except ValueError:
-            raise Loi('Giờ hẹn chưa đúng') from None
-        if not dt.datetime.now() < m < dt.datetime.now() + dt.timedelta(days=365):
-            raise Loi('Giờ hẹn phải sau lúc này và trong một năm tới')
-    o = dict(nguoi_gui=x.user['id'], pham_vi=pv, chon=json.dumps(chon, ensure_ascii=False), cho=cho, tieu=tieu, nd=nd, link=link, xac_nhan=int(xn), tao=bay_gio(), hen=hen)
-    # Bấm đúp: cùng người, cùng nội dung trong một phút thì coi là một
-    with ghi() as d:
-        if d.execute('SELECT 1 FROM tb_ban_tin WHERE nguoi_gui=? AND tieu=? AND nd=? AND chon=? AND pham_vi=? AND bo=0 AND tao>?',
-                     (o['nguoi_gui'], tieu, nd, o['chon'], pv, (dt.datetime.now() - dt.timedelta(seconds=60)).isoformat(timespec='seconds'))).fetchone():
-            raise Loi('Bạn vừa gửi đúng thông báo này', 409)
-        o['id'] = chen(d, 'tb_ban_tin', o)
-    if not hen:
-        _phat(o)
-    nhat_ky(x.user['id'], 'Hẹn gửi thông báo' if hen else 'Gửi thông báo', f"{tieu}. {cho}, {len(ai)} người" + (f", lúc {hen[11:]} {hen[8:10]}/{hen[5:7]}" if hen else ''))
-    return {'nguoi': len(ai)}
-
-
-def _ban_tin(x):
-    b = one(x.db.execute('SELECT * FROM tb_ban_tin WHERE id=? AND bo=0', (so_nguyen(x.body.get('id') or x.q.get('id'), 'Thông báo'),)))
-    if not b or not x.la('chu') and b['nguoi_gui'] != x.user['id']:
-        raise Loi('Không tìm thấy thông báo này', 404)
-    return b
-
-
-@route('GET', '/tt/api/gui-tb/ai', vai=GUI)
-def ai_doc(x):
-    b = _ban_tin(x)
-    return {'tieu': b['tieu'], 'nd': b['nd'], 'link': b['link'], 'ds': rows(x.db.execute(
-        "SELECT t.ten,t.anh,t.gioi,i.doc FROM tb_tin i JOIN tai_khoan t ON t.id=i.tai_khoan_id WHERE i.ban_tin_id=? ORDER BY i.doc<>'',t.ten", (b['id'],)))}
-
-
-@route('POST', '/tt/api/gui-tb/nhac', vai=GUI)
-def nhac(x):
-    """Đưa tin lên đầu chuông của người chưa đọc."""
-    b = _ban_tin(x)
-    if b['nhac_luc'] > (dt.datetime.now() - dt.timedelta(minutes=10)).isoformat(timespec='seconds'):
-        raise Loi('Vừa nhắc rồi, chờ 10 phút nữa hãy nhắc lại')
-    with ghi() as d:
-        n = d.execute("UPDATE tb_tin SET luc=?,noi='Công ty, nhắc lại' WHERE ban_tin_id=? AND doc=''", (bay_gio(), b['id'])).rowcount
-        if n:
-            d.execute('UPDATE tb_ban_tin SET nhac_luc=? WHERE id=?', (bay_gio(), b['id']))
-    if not n:
-        raise Loi('Mọi người đã đọc rồi')
-    return {'nguoi': n}
-
-
-@route('POST', '/tt/api/gui-tb/huy', vai=GUI)
-def huy(x):
-    b = _ban_tin(x)
-    if not x.db.execute("UPDATE tb_ban_tin SET bo=1 WHERE id=? AND gui_luc=''", (b['id'],)).rowcount:
-        raise Loi('Thông báo này đã gửi rồi', 409)
-    nhat_ky(x.user['id'], 'Hủy thông báo hẹn giờ', b['tieu'])
-
-
 # ---------- Vòng nền ----------
-def _hen_gio():
-    for b in rows(nen.db().execute("SELECT * FROM tb_ban_tin WHERE gui_luc='' AND bo=0 AND hen<=?", (bay_gio()[:16],))):
-        _phat(b)
-
-
 def _nhac_ca():
     """Tới giờ làm mà chưa bấm Bắt đầu; quá giờ tan 15 phút mà chưa bấm Kết thúc. Mỗi việc mỗi ngày một lần."""
     if not luat()['nhac_ca']['bat']:
@@ -422,14 +307,15 @@ def _don():
     with ghi() as d:
         d.execute('DELETE FROM tb_tin WHERE luc<?', (lui_ngay(cai_dat_ht.lay()['giu']),))
         d.execute('DELETE FROM tb_ban_tin WHERE tao<? AND id NOT IN(SELECT ban_tin_id FROM tb_tin WHERE ban_tin_id IS NOT NULL) AND (gui_luc<>\'\' OR bo=1)', (lui_ngay(365),))
+        d.execute('DELETE FROM tb_hoi WHERE luc<?', (lui_ngay(365),))
 
 
 def _vong():
-    from . import mt_so, tin_du_an, viec_nhac
+    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, viec_nhac
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (_hen_gio, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

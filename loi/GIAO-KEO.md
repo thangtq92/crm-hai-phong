@@ -128,6 +128,13 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - GET /tt/api/viec {ai?, kq?, cot?, tu?}: `{cot:[{tt, tong, ds}]}`, mỗi cột 20 việc; có `cot` và `tu` thì lấy tiếp một cột. Việc: `{id, ten, kq_id, kq_ten, han, uu, xong_khi, duyet, tt, xong_luc, tra, ai, giao, tre, lam:[nút người xem bấm được]}`.
   - GET /tt/api/viec/toi, /tt/api/viec/mot {id}, /tt/api/viec/giao (dữ liệu cho hộp giao việc).
   - POST /tt/api/viec {id?, ten, xong_khi, han, uu, duyet, kq_id?, ai}; POST /tt/api/viec/buoc {id, viec: nhan|xong|duyet|tra|bo, ly_do?}. 409: việc vừa đổi bước.
+  - Ở `viec/mot` có `nhanh`: `{id, ten, tt, han, tre, duyet, xong_khi, lam:[nhan|xong|duyet|tra|hoi|lui|lui_duoc|lui_khong], lui:{id,han,nd}|null}`. Mỗi tin ở `tb` có `viec` cùng dạng, `hoi` (mã câu hỏi chờ mình trả lời), `hoi_lai` (hỏi lại người gửi được).
+  - POST /tt/api/tb/hoi {viec|tin, nd}, /tt/api/tb/tra-loi {id, nd}, /tt/api/viec/lui {viec, han, ly_do}, /tt/api/viec/lui-duyet {id, dong_y}. 429: quá 20 lần một giờ.
+- **Gửi tin, giao việc** (`trung_tam/gui_tin.py`; quyền nhan_su hoặc lanh_dao).
+  - GET /tt/api/gui-tb {trang, moi}: `{ds:[{id, tieu, cho, hen, gui_luc, kieu, muc, lap, xac_nhan, nguoi_gui, tong, da_nhan, da_xem, da_doc, xong, tre}], tong, chon, giao:[mã người giao được], mau, toi, gio}`.
+  - POST /tt/api/gui-tb {kieu: tin|viec, pham_vi, chon, tieu, nd, link, muc: gap|lam|biet, xac_nhan, hen, lap: ngay|tuan, thu; việc thêm han, xong_khi, uu, duyet}: `{nguoi}`, việc có thêm `ha` (đủ 3 việc ưu tiên nên nhận mức thường), `bo` (không do người gửi quản lý). POST .../huy {id}; .../mau {ten, ...} hoặc {id, xoa}.
+  - GET /tt/api/gui-tb/theo-doi {tu, den, id?, kieu?, muc?, tre?, phong?, ai?, trang, moi} (`theo_doi_tin.py`): `{mot, tong, ds, dem, nguoi, phong, cac_phong, giu, nay}`. `muc`: cho (chưa tới máy), nhan, xem, lam, xong, chua_xem. `phut_xem` là tổng phút, chia `co_xem` ra trung bình. POST .../nhac {id} hoặc {dong:[mã]}, cách nhau 10 phút.
+  - Chuông hỏi `tb/dem` mỗi 12 giây khi đang mở; thẻ ẩn 30 giây với `?an=1`, không gia hạn phiên. Tin gấp quá 30 phút chưa xem thì tự nhắc một lần, 8 tới 18 giờ.
   - GET /tt/api/ns/dem có thêm `viec`. Loại chuông mới: viec_moi, viec_han, viec_kq, viec_duyet.
 - Phần 3D ở `trung_tam/web/js/vp-*.js`. Sửa bàn ghế, tường (`vp-do.js`, `vp-mat-bang.js`) thì phải tính lại ánh sáng: `node ban-cat/nuong-van-phong.js <thư mục tạm>` rồi `python -X utf8 ban-cat/nuong-anh.py <thư mục tạm>`.
 

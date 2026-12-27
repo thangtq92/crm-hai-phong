@@ -3,7 +3,7 @@
 (() => {
   const U = '/tt/api/viec', TT = [['Chờ nhận', 'moi'], ['Đang làm', 'dang'], ['Chờ duyệt', 'chu-y'], ['Đã xong', 'tot']];
   const NUT = { nhan: 'Nhận việc', duyet: 'Duyệt', tra: 'Trả lại' }, BAO = { nhan: 'Đã nhận việc', duyet: 'Đã duyệt, việc xong', tra: 'Đã trả lại, người làm nhận được chuông', bo: 'Đã hủy việc' };
-  const BUOC = { giao: 'giao việc', nhan: 'nhận việc', gui: 'gửi duyệt', xong: 'báo xong', duyet: 'duyệt', tra: 'trả lại', sua: 'sửa việc', bo: 'hủy' };
+  const BUOC = { giao: 'giao việc', nhan: 'nhận việc', gui: 'gửi duyệt', xong: 'báo xong', duyet: 'duyệt', tra: 'trả lại', sua: 'sửa việc', bo: 'hủy', hoi: 'hỏi lại', dap: 'trả lời', xin_lui: 'xin lùi hạn', lui_duoc: 'đồng ý lùi hạn', lui_khong: 'giữ hạn cũ' };
   const nutCua = (v, k) => k === 'xong' ? (v.duyet ? 'Gửi duyệt' : 'Đã xong') : NUT[k];
   const hanGon = v => v.tt === 3 ? `Xong ${fmt.ngayNgan(v.xong_luc)}` : v.tt === 2 ? `Hạn ${fmt.ngayNgan(v.han)}` : v.tre ? `Trễ ${-soNgay(homNay(), v.han)} ngày` : hanChu(v.han);
   const the = (v, aiLam = true) => html`<article class="mt-v ${v.uu ? 'uu' : ''} ${v.tre ? 'tre' : ''}"><button type="button" class="mt-v-ten" data-viec="${v.id}">${v.ten}</button><small>${v.uu && aiLam ? html`<em>Ưu tiên</em>` : ''}${v.kq_ten ? html`${icon('dich')}<span>${v.kq_ten}</span>` : 'Việc thường ngày'}</small>
@@ -23,12 +23,14 @@
 
   MT.moViec = async id => {
     let D; try { D = await api.get(U + '/mot', { id }); } catch (e) { return App.toast(e.message, 'loi'); }
-    const v = D.viec, d = App.modal({ tieuDe: v.ten, than: html`<p class="mt-d-tt"><span class="tt ${TT[v.tt][1]}">${TT[v.tt][0]}</span>${v.uu ? html`<span class="tt chu-y">Ưu tiên</span>` : ''}<span class="${v.tre ? 'mt-tre' : ''}">${hanGon(v)}${v.tt < 2 ? `, ${fmt.ngay(v.han)}` : ''}</span></p>
+    const v = D.viec, phu = (D.nhanh?.lam || []).filter(k => /^(hoi|lui)/.test(k)), d = App.modal({ tieuDe: v.ten, than: html`<p class="mt-d-tt"><span class="tt ${TT[v.tt][1]}">${TT[v.tt][0]}</span>${v.uu ? html`<span class="tt chu-y">Ưu tiên</span>` : ''}<span class="${v.tre ? 'mt-tre' : ''}">${hanGon(v)}${v.tt < 2 ? `, ${fmt.ngay(v.han)}` : ''}</span></p>
       ${v.tra && v.tt < 2 ? html`<p class="mt-tra"><b>Cần sửa:</b> ${v.tra}</p>` : ''}
       <dl class="mt-dl"><dt>Xong khi</dt><dd>${v.xong_khi}</dd><dt>Phục vụ kết quả</dt><dd>${v.kq_ten || 'Việc thường ngày, không gắn mục tiêu'}</dd><dt>Người làm</dt><dd>${v.ai?.ten || ''}</dd><dt>Người giao</dt><dd>${v.giao?.id === v.ai?.id ? 'Tự đề xuất' : v.giao?.ten || ''}</dd></dl>
       ${v.lam.length ? html`<div class="mt-d-nut">${v.lam.map((k, i) => k === 'sua' ? html`<button type="button" class="nut" data-sua>${icon('sua')}Sửa</button>` : k === 'bo' ? html`<button type="button" class="nut" data-bo>Hủy việc</button>` : html`<button type="button" class="nut ${i ? '' : 'chinh'}" data-b="${k}">${nutCua(v, k)}</button>`)}</div>` : ''}
+      ${phu.length ? html`${D.nhanh.lui ? html`<p class="mt-tra"><b>Xin lùi tới ${fmt.ngay(D.nhanh.lui.han)}:</b> ${D.nhanh.lui.nd}</p>` : ''}<div class="mt-d-nut">${phu.map(k => html`<button type="button" class="nut" data-phu="${k}">${App.TB.LAM[k]}</button>`)}</div>` : ''}
       <h3 class="tb-h3">Đã qua</h3><ul class="mt-qua">${D.buoc.map(b => html`<li><time class="so">${b.luc.slice(11, 16)} ${fmt.ngayNgan(b.luc)}</time><span><b>${b.ai}</b> ${BUOC[b.viec] || b.viec}${b.nd ? html`<small>${b.nd}</small>` : ''}</span></li>`)}</ul>` });
     on(d, 'click', '[data-b]', b => { d.dong(); lam(null, v, b.dataset.b); });
+    on(d, 'click', '[data-phu]', b => { d.dong(); App.TB.xuLy(null, b.dataset.phu, { v: D.nhanh }, () => App.lamMoi()); });
     on(d, 'click', '[data-sua]', () => { d.dong(); MT.giao({}, v); });
     on(d, 'click', '[data-bo]', async () => { if (await App.hoi('Hủy việc này?', { nut: 'Hủy việc', nguy: true, giaiThich: v.ai?.id === App.me.id ? 'Việc sẽ biến khỏi danh sách.' : 'Việc sẽ biến khỏi danh sách của người làm, và họ nhận được chuông.' }) && await guiBuoc(null, v.id, 'bo')) d.dong(); });
   };

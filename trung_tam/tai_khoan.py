@@ -50,14 +50,14 @@ def _han(gio=None):
     return (dt.datetime.now() + dt.timedelta(hours=gio)).isoformat(timespec='seconds')
 
 
-def theo_phien(tk):
-    """(tài khoản hoặc None, có vừa gia hạn không)"""
+def theo_phien(tk, giu=True):
+    """(tài khoản hoặc None, có vừa gia hạn không). giu=False: chuông của thẻ đang ẩn tự hỏi, không phải người đang dùng, nên không gia hạn phiên."""
     if not tk or len(tk) > 100:
         return None, False
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
         WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
-    if not u or u['het_han'] > _han(gio_giu() - 1):
+    if not u or not giu or u['het_han'] > _han(gio_giu() - 1):
         return u, False
     han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
     if han <= u['het_han']:  # đã chạm hạn phải đăng nhập lại

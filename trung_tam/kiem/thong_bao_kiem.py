@@ -64,8 +64,8 @@ with May(8729) as m:
     kt('màn theo vai', [('cai-dat-ht' in q, 'gui-tb' in q, 'thong-bao' in q) for q in (u.get(T + 'toi')[1]['user']['quyen'] for u in (chu, hr, a))] == [(True, True, True), (False, True, True), (False, False, True)])
     # ---------- Cách nhận, luật chung ----------
     k = {i['loai']: i for i in a.get(T + 'tb/cach')[1]['ds']}
-    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'nhac_ca', 'don_kq', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
-    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'cong_ty', 'may_la'})
+    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'hoi_dap', 'nhac_ca', 'don_kq', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
+    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'hoi_dap', 'cong_ty', 'may_la'})
     kt('không tắt được loại bắt buộc', a.post(T + 'tb/cach', {'loai': 'may_la', 'bat': False})[0] == 400 and a.post(T + 'tb/cach', {'loai': 'cong_ty', 'bat': False})[0] == 400)
     kt('loại bậy bị từ chối', a.post(T + 'tb/cach', {'loai': ['x'], 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': {}, 'bat': False})[0] == 400)
     a.post(T + 'tb/cach', {'loai': 'don_kq', 'bat': False})
@@ -103,7 +103,7 @@ with May(8729) as m:
     s = hr.get(T + 'gui-tb')[1]
     phong = next(p for p in s['chon']['phong'] if p['ten'] == 'Sale')
     kt('biết mỗi phòng có mấy người', len(phong['ai']) == 3, phong)
-    kt('gửi theo phòng', hr.post(T + 'gui-tb', {'pham_vi': 'phong', 'chon': [phong['id']], 'tieu': 'Họp Sale 14:00', 'xac_nhan': True})[1] == {'nguoi': 3} and len(tin(a, 'cong_ty')) == 1 and not tin(c, 'cong_ty'))
+    kt('gửi theo phòng', hr.post(T + 'gui-tb', {'pham_vi': 'phong', 'chon': [phong['id']], 'tieu': 'Họp Sale 14:00', 'xac_nhan': True})[1]['nguoi'] == 3 and len(tin(a, 'cong_ty')) == 1 and not tin(c, 'cong_ty'))
     kt('bấm đúp chỉ gửi một', hr.post(T + 'gui-tb', {'pham_vi': 'phong', 'chon': [phong['id']], 'tieu': 'Họp Sale 14:00', 'xac_nhan': True})[0] == 409)
     i = tin(a, 'cong_ty')[0]['id']
     a.post(T + 'tb/doc', {'het': True})
