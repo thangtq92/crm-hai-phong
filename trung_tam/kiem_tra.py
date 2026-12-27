@@ -317,6 +317,8 @@ def chay(la, db, goc):
     # ---- Tổng quan
     m, d = chu.get('/tt/api/tong-quan')
     kt('Tổng quan đủ ba dự án', m == 200 and [x['ma'] for x in d['ds']] == ['cham', 'hai', 'mot'], d)
+    # Chờ lượt lấy số vừa kích hoạt xong đã: máy chậm thì nó còn dở, lần đo sau bám vào lượt cũ thay vì mở lượt mới 3 giây
+    cho(lambda: all(x['luc'] and not x['dang_lay'] for x in chu.get('/tt/api/tong-quan')[1]['ds']))
     t = time.time()
     db.execute("UPDATE so_nay SET luc='2020-01-01T00:00:00'")
     db.commit()
