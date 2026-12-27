@@ -78,7 +78,7 @@ KQ_NGAN = 15  # lời ghi kết quả ngắn hơn ngần này, lại không có 
 
 
 def viec_can(ids, nay=None):
-    """{tài khoản: {'tre': [mã phiếu], 'nhan': [], 'nay': [], 'kq': []}} của người phụ trách chính, chỉ những ai có việc. Mỗi phiếu nằm ở đúng một nhóm, nhóm trước được ưu tiên."""
+    """{tài khoản: {'tre': [mã phiếu], 'nhan': [], 'nay': [], 'kq': []}} của người phụ trách chính, chỉ những ai có việc. Mỗi phiếu nằm ở đúng một nhóm, nhóm trước được ưu tiên. Người làm đã bình luận thêm sau lần gửi duyệt gần nhất thì không còn tính là thiếu kết quả."""
     nay, ids = nay or N.nay(), [i for i in ids if i]
     if not ids:
         return {}
@@ -88,11 +88,13 @@ def viec_can(ids, nay=None):
         EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.ai=v.ai AND b.luc>=:nay) OR EXISTS(SELECT 1 FROM giao_viec_muc m WHERE m.viec_id=v.id AND m.boi=v.ai AND m.xong>=:nay)
           OR EXISTS(SELECT 1 FROM giao_viec_tep t WHERE t.viec_id=v.id AND t.ai=v.ai AND t.luc>=:nay) da_lam,
         (SELECT b.nd FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.viec IN('gui','xong') ORDER BY b.id DESC LIMIT 1) loi,
-        EXISTS(SELECT 1 FROM giao_viec_tep t WHERE t.viec_id=v.id AND t.buoc_id IS NOT NULL) co_tep
+        EXISTS(SELECT 1 FROM giao_viec_tep t WHERE t.viec_id=v.id AND t.buoc_id IS NOT NULL) co_tep,
+        v.tt=2 AND EXISTS(SELECT 1 FROM giao_viec_buoc b WHERE b.viec_id=v.id AND b.ai=v.ai AND b.viec='loi'
+          AND b.id>(SELECT MAX(g.id) FROM giao_viec_buoc g WHERE g.viec_id=v.id AND g.viec IN('gui','xong'))) viet_them
         FROM giao_viec v WHERE v.bo=0 AND v.tt<3 AND v.ai IN({o}) ORDER BY v.han,v.id LIMIT 5000""".replace(':nay', '?'), (nay, nay, nay, *ids)):
         if v['tt'] == 2:
             loi = v['loi'] or ''
-            k = 'kq' if not v['co_tep'] and len(loi) < KQ_NGAN and 'http' not in loi else ''
+            k = 'kq' if not v['co_tep'] and not v['viet_them'] and len(loi) < KQ_NGAN and 'http' not in loi else ''
         else:
             k = 'tre' if v['han'] < nay else 'nhan' if v['tt'] == 0 else 'nay' if v['han'] == nay and not v['da_lam'] else ''
         if k:
