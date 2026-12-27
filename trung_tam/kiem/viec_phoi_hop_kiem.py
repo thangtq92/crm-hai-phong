@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_du_an import May360  # noqa: E402
 
 T, V, C = '/tt/api/', '/tt/api/viec', '/tt/api/tc/'
-JPG = b'\xff\xd8\xff\xe0' + b'anh bia' * 20
+JPG = b'\xff\xd8\xff\xe0\0\x10JFIF\0' + b'\0' * 9 + b'\xff\xc0\0\x11\x08\0\x32\0\x64\x03' + b'anh bia' * 20  # 100 x 50
 # Thứ Hai tuần sau: ngày làm việc, không phụ thuộc hôm chạy
 _t = time.time() + 86400 * (7 - time.localtime().tm_wday)
 HAI, BA = (time.strftime('%Y-%m-%d', time.localtime(_t + 86400 * i)) for i in (0, 1))
