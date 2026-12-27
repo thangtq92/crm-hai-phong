@@ -201,14 +201,15 @@ def _khoa_ten(s):
 
 
 def _dung_crm(thay):
-    """(đang online {tk: chỗ đang mở}, lần dùng cuối, giây dùng hôm nay). thay: {mã: tên} những dự án người xem được biết."""
+    """(đang online {tk: chỗ đang mở}, {tk: mã màn đang mở}, lần dùng cuối, giây dùng hôm nay). thay: {mã: tên} những dự án người xem được biết."""
     c = su_dung.mo()
     try:
-        dang = {}
+        dang, man = {}, {}
         for r in c.execute('SELECT p.tk_id,m.ma,m.man FROM phien p LEFT JOIN mo m ON m.id=(SELECT MAX(id) FROM mo WHERE phien=p.id) WHERE p.cuoi>=? ORDER BY p.cuoi DESC', (lui_ngay(su_dung.DANG / 1440),)):
             if r['tk_id'] not in dang:
                 dang[r['tk_id']] = '' if not r['man'] else f"{su_dung._goi_ten(r['ma'], r['man'])}, {thay[r['ma']]}" if r['ma'] in thay else 'Dự án khác'
-        return dang, {r[0]: r[1] for r in c.execute('SELECT tk_id,MAX(cuoi) FROM phien GROUP BY 1')}, {r[0]: r[1] for r in c.execute('SELECT tk_id,SUM(giay) FROM dung WHERE ngay=? GROUP BY 1', (hom_nay(),))}
+                man[r['tk_id']] = r['man'] if r['man'] and r['ma'] in thay else ''
+        return dang, man, {r[0]: r[1] for r in c.execute('SELECT tk_id,MAX(cuoi) FROM phien GROUP BY 1')}, {r[0]: r[1] for r in c.execute('SELECT tk_id,SUM(giay) FROM dung WHERE ngay=? GROUP BY 1', (hom_nay(),))}
     finally:
         c.close()
 
@@ -243,7 +244,7 @@ def _cham_cong():
 
 def _nguoi(x, ds, so, thay):
     """(danh sách người, quan số). Gộp một người ở nhiều dự án theo tài khoản; người dự án chưa nối tài khoản thì gộp theo tên."""
-    dang, cuoi, giay = _dung_crm(thay)
+    dang, man, cuoi, giay = _dung_crm(thay)
     vao = su_dung._vao_cuoi(x)
     nv, cong, co = _cham_cong()
     kiem = N.kiem_nhiem()
@@ -257,7 +258,7 @@ def _nguoi(x, ds, so, thay):
         i = t and t['id']
         tt = 'khoa' if t and not t['hoat_dong'] else 'online' if i in dang else 'nghi' if nghi else 'dang_lam' if lam else 'vang_mat'
         kq[khoa] = {'tk': i, 'ten': ten, 'anh': t['anh'] if t else '', 'gioi': (n and n['gioi']) or (t['gioi'] if t else ''), 'phong': (n and n['phong']) or '',
-                    'chuc': (n and n['chuc_danh']) or (nen.VAI[t['vai']] if t and t['vai'] != 'thanh_vien' else ''), 'kiem': kiem.get(n['id'], []) if n else [], 'tt': tt, 'dang_o': dang.get(i, ''),
+                    'chuc': (n and n['chuc_danh']) or (nen.VAI[t['vai']] if t and t['vai'] != 'thanh_vien' else ''), 'kiem': kiem.get(n['id'], []) if n else [], 'tt': tt, 'dang_o': dang.get(i, ''), 'o_man': man.get(i, ''),
                     'cuoi': max(cuoi.get(i, ''), vao.get(i) or ''), 'giay': giay.get(i, 0) if i else None, 'cong': c, 'cua': [], '_dem': bool(t['hoat_dong'] if t else n), '_chua': chua}
         return kq[khoa]
     for t in tk.values():

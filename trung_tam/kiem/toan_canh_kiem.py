@@ -20,6 +20,52 @@ with May360(0) as m:
     from trung_tam import toan_canh as tc
     kt = m.kt
 
+    # ---------- 0. Số cũ trả ngay, tính lại ở nền ----------
+    goi_that, dem, cham, hong = tc.du_an.goi, [], [0], [False]
+
+    def gia_goi(ma, *a, **k):
+        dem.append(ma)
+        time.sleep(cham[0])
+        if hong[0]:
+            raise tc.Loi('Dự án đang mở lại')
+        return {'nay': len(dem)}
+    tc.du_an.goi = gia_goi
+    K = ('thu', '2026-12-01', '2026-12-01')
+
+    def gia_di(giay):
+        with tc._khoa:
+            tc._kho[K] = (time.monotonic() - giay, tc._kho[K][1])
+
+    def cho_nen():
+        het = time.time() + 5
+        while K in tc._dang and time.time() < het:
+            time.sleep(.02)
+    r1, r2 = tc._hoi(*K, []), tc._hoi(*K, [])
+    kt('còn mới thì không hỏi lại dự án', r1 is r2 and len(dem) == 1)
+    gia_di(tc.NHO + 1)
+    cham[0] = .4
+    d1, d2, t0 = [], [], time.monotonic()
+    r3, r4 = tc._hoi(*K, d1), tc._hoi(*K, d2)
+    kt('số cũ trả ngay, báo đang tính lại, hai người cùng mở chỉ hỏi dự án một lần', r3 is r1 and r4 is r1 and d1 == d2 == ['thu'] and time.monotonic() - t0 < .3 and (cho_nen() or len(dem) == 2), dem)
+    d3 = []
+    kt('tính xong thì lượt sau có số mới, hết báo đang tính', tc._hoi(*K, d3) == {'nay': 2} and not d3)
+    gia_di(tc.CU + 1)
+    kt('quá cũ thì chờ số mới chứ không đưa số cũ', tc._hoi(*K, d3) == {'nay': 3} and not d3)
+    gia_di(tc.NHO + 1)
+    kt('chỗ không nhận số cũ thì luôn chờ số mới', tc._hoi(*K) == {'nay': 4})
+    gia_di(tc.NHO + 1)
+    hong[0], cham[0] = True, 0
+    tc._hoi(*K, [])
+    cho_nen()
+    try:
+        tc._hoi(*K, [])
+        r5 = 'có số'
+    except tc.Loi:
+        r5 = 'báo lỗi'
+    kt('tính lại không được thì bỏ số cũ, lượt sau báo đúng tình trạng', r5 == 'báo lỗi')
+    tc.du_an.goi = goi_that
+    tc._kho.clear()
+
     # ---------- 1. Hoa hồng ----------
     f = tc.hoa_hong
     kt('dự án nộp sẵn thì dùng, kể cả bằng 0', f(ky(hoa_hong=7), tc.DAT0 | {'hoa_hong': 10}) == (7, 'rieng') and f(ky(hoa_hong=0), tc.DAT0) == (0, 'rieng'))
