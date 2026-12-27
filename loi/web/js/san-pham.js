@@ -87,7 +87,7 @@
       const oNhom = $('[name=nhom]', el); oNhom.hidden = !d.nhom.length && !locSP.nhom;
       ve(oNhom, [['', 'Mọi nhóm hàng'], ...d.nhom.map(n => [n, n])].map(([v, n]) => html`<option value="${v}" ${v === locSP.nhom ? 'selected' : ''}>${n}</option>`));
       const loc = locSP.q || locSP.loc || locSP.nhom;
-      ve(bang, d.ds.length ? html`${d.ton?.cu ? html`<p class="mo">Số tồn lấy từ lúc ${fmt.gio(d.ton.luc)}, ${d.ton.bat ? 'hơn 1 giờ chưa có số mới' : 'đã tắt kết nối'}. Xem lại ở POS Cake trước khi hứa với khách.</p>` : ''}${phanTrang({ tong: d.tong, trang: d.trang, moi })}<div class="sp-luoi ${d.ds.length < 5 ? 'it' : ''}">${d.ds.map(the)}</div>`
+      ve(bang, d.ds.length ? html`${d.ton?.cu ? html`<p class="mo">${d.ton.bat ? `Số tồn lấy lúc ${fmt.gio(d.ton.luc)}, hơn 1 giờ chưa có số mới` : `Kết nối POS Cake đang tắt nên đây là số tồn cũ, lấy lúc ${fmt.gio(d.ton.luc)}`}. Xem lại ở POS Cake trước khi hứa với khách.</p>` : ''}${phanTrang({ tong: d.tong, trang: d.trang, moi })}<div class="sp-luoi ${d.ds.length < 5 ? 'it' : ''}">${d.ds.map(the)}</div>`
         : html`<div class="bang">${trong(locSP.loc === 'thieu_anh' && !locSP.q ? 'Mã đang bán nào cũng có ảnh rồi' : loc ? 'Không có sản phẩm nào khớp' : 'Chưa có sản phẩm nào', loc || !sua ? '' : 'Bấm nút Thêm ở trên để bắt đầu lên đơn.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
       veDuyet();
     };

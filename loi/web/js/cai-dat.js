@@ -240,7 +240,7 @@
   /* ---------- Dữ liệu và sao lưu ---------- */
   async function veDuLieu(el) {
     const [mau, sl] = await Promise.all([api.get('/api/mau/co'), api.get('/api/sao_luu')]);
-    const dong = (i, ten, mo, nut) => html`<div class="cai-dat-dong"><span class="cai-dat-hinh">${icon(i)}</span><div><h3>${ten}</h3><p class="mo">${mo}</p></div>${nut}</div>`;
+    const dong = (i, mau, ten, mo, nut) => html`<div class="cai-dat-dong"><span class="cai-dat-hinh o-icon ${mau}">${icon(i)}</span><div><h3>${ten}</h3><p class="mo">${mo}</p></div>${nut}</div>`;
     ve(el, html`<div class="cai-dat-form"><section class="khoi">
       ${sl.loi ? html`<div class="nhac do cai-dat-loi" role="alert">${icon('canh')}<span>${sl.loi}</span></div>` : ''}
       <div class="cai-dat-dong"><span class="cai-dat-hinh ${sl.loi || !sl.gan_nhat ? 'xau' : 'tot'}">${icon(sl.loi || !sl.gan_nhat ? 'canh' : 'xong')}</span><div><h3>${sl.gan_nhat ? `Đã sao lưu lúc ${fmt.gio(sl.gan_nhat)}` : 'Chưa có bản sao lưu nào'}</h3>
@@ -248,9 +248,9 @@
       <details class="cai-dat-cach"><summary>Lấy lại dữ liệu cũ</summary><ol><li>Đóng cửa sổ CRM trên máy chủ.</li><li>Mở <b>KHOI-PHUC.bat</b>, gõ số thứ tự của bản cần lấy.</li><li>Mở lại bằng <b>MO-CRM.bat</b>.</li></ol>
         ${sl.thu_muc ? html`<p class="mo">Bản sao nằm ở <span class="cai-dat-duong">${sl.thu_muc}</span>. Thỉnh thoảng chép thư mục này sang USB để phòng hỏng máy.</p>` : ''}</details></section>
       <section class="khoi">
-      ${App.co('khach_nhap') ? dong('len', 'Nhập khách từ Excel', 'Tệp .xlsx hoặc .csv, xem trước rồi mới nhập.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
-      ${App.co('khach_xuat') ? dong('tai', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
-      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
+      ${App.co('khach_nhap') ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
+      ${App.co('khach_xuat') ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
+      ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
         mau.co ? html`<button type="button" class="nut" data-mau="xoa">Xóa dữ liệu mẫu</button>` : html`<button type="button" class="nut" data-mau="tao">Tạo dữ liệu mẫu</button>`)}
       </section></div>`);
     on(el, 'click', '[data-sao-luu]', async b => { await App.lam(b, () => api.post('/api/sao_luu/ngay'), 'Đã sao lưu'); App.lamMoi(); });

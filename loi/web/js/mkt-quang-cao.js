@@ -30,7 +30,7 @@
           ${o('Sở thích', chu('so_thich'), { ca: true })}${o('Vị trí hiện', chu('vi_tri', { mau: 'Tự động' }))}${o('Thiết bị', chu('thiet_bi', { mau: 'Tất cả' }))}${o('Tên nhóm quảng cáo', chu('nhom'))}${o('Tên quảng cáo', chu('quang_cao'))}</div></details>`,
     };
     const m = App.modal({
-      tieuDe: c ? `${c.ma} ${c.ten}` : 'Lên camp mới', rong: 'rong', nut: 'Lưu',
+      tieuDe: c ? `${c.ma} ${c.ten}` : 'Lên camp mới', rong: 'rong', nut: 'Lưu', huongDan: 'mkt-quang-cao.camp',
       than: html`<div class="luoi">${o('Tên camp', html`<input name="ten" value="${c?.ten || ''}" maxlength="200">`, { bat: true })}${o('Chạy ở đâu', chon('nen', Object.entries(kh.nen).filter(([k]) => k !== 'khac'), c?.nen || 'facebook'))}</div>
         <div class="mk-thieu" data-thieu></div>
         ${NHOM.map(([p, t]) => html`<details class="mk-nhom" data-p="${p}"><summary><b>${p}</b><span class="mo">${t}</span><i data-tt></i></summary><div class="luoi">${NOI[p]}</div></details>`)}
@@ -63,7 +63,7 @@
     let d; try { d = await api.get('/api/mkt/chi/ngay', { ngay }); } catch (e) { return App.toast(e.message, 'loi'); }
     const bang = () => d.ds.length ? html`<div class="mk-chi">${d.ds.map(c => html`<label>${nen(c.nen)}<span><b>${c.ma}</b> ${c.ten}${c.nguon === 'sheet' ? html`<small class="mo">Lấy từ Sheet</small>` : ''}${c.da_co ? html`<small class="mo">Đã có người khác nhập</small>` : ''}</span>${c.da_co ? '' : oTien('chi_' + c.id, c.chi, 'Chi của ' + c.ten)}</label>`)}</div>` : trong('Chưa có camp nào đang chạy', 'Lên camp và chuyển sang Đang chạy trước, rồi nhập chi phí từng ngày.', html`<button type="button" class="nut chinh" data-len-camp>Lên camp mới</button>`);
     const m = App.modal({
-      tieuDe: 'Nhập chi phí', nut: 'Lưu', than: html`${o('Ngày', oNgay('ngay', ngay, { max: homNay() }))}<div data-bang>${bang()}</div>`,
+      tieuDe: 'Nhập chi phí', nut: 'Lưu', huongDan: 'mkt-quang-cao.chi', than: html`${o('Ngày', oNgay('ngay', ngay, { max: homNay() }))}<div data-bang>${bang()}</div>`,
       luu: async f => {
         const ds = d.ds.filter(c => !c.da_co).map(c => { const i = $(`[name=chi_${c.id}]`, m).value.replace(/\D/g, ''); return { camp_id: c.id, chi: i === '' ? null : +i, cu: c.chi }; }).filter(x => x.chi !== x.cu);
         if (!ds.length) throw new Error('Chưa có số nào thay đổi');
@@ -79,7 +79,7 @@
   const ganCamp = async cd => {
     const { ds } = await api.get('/api/mkt/camp', { moi: 100 }).catch(e => { App.toast(e.message, 'loi'); return { ds: [] }; });
     if (!ds.length) return App.toast('Chưa có camp nào để gắn', 'loi');
-    App.modal({ tieuDe: 'Gắn vào camp', rong: 'nho', nut: 'Gắn', than: html`<p class="mk-duoi">Khách ghi chiến dịch <b>${cd}</b> sẽ được tính cho camp:</p>${chon('id', ds.map(c => [c.id, `${c.ma} ${c.ten}`]), '', { rong: 'Chọn camp', nhan: 'Camp' })}`,
+    App.modal({ tieuDe: 'Gắn vào camp', rong: 'nho', nut: 'Gắn', huongDan: 'mkt-quang-cao', than: html`<p class="mk-duoi">Khách ghi chiến dịch <b>${cd}</b> sẽ được tính cho camp:</p>${chon('id', ds.map(c => [c.id, `${c.ma} ${c.ten}`]), '', { rong: 'Chọn camp', nhan: 'Camp' })}`,
       luu: async f => { if (!f.id) throw new Error('Chọn camp'); await api.post('/api/mkt/camp/gan', { id: +f.id, chien_dich: cd }); App.toast('Đã gắn'); App.lamMoi(); } });
   };
 

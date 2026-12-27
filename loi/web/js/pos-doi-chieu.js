@@ -5,7 +5,7 @@
   const LOAI = [['thieu_crm', 'Thiếu ở CRM'], ['thieu_pos', 'Thiếu ở POS'], ['tien', 'Khác tiền'], ['tt', 'Khác trạng thái'], ['vd', 'Khác mã vận đơn'], ['mon', 'Khác số món'], ['chua_sang', 'Chưa sang POS'], ['chua_doc', 'Chưa đọc được']];
   const KEM = [['cho', 'Đang chờ đồng bộ'], ['giu', 'Đơn cũ giữ số CRM']];
   const TEN = Object.fromEntries([...LOAI, ...KEM]), coLoai = k => k in TEN;
-  const RIENG = { xoa: 'đã xóa ở POS trước khi CRM lấy', huy_khong_so: 'đơn hủy không có số điện thoại', bo_qua: 'đã bấm Bỏ qua ở màn Kết nối', truoc_noi: 'lên trước ngày CRM bắt đầu lấy' };
+  const RIENG = { xoa: 'đã xóa ở POS trước khi CRM lấy', huy_khong_so: 'đã hủy, không có số điện thoại', bo_qua: 'đã bấm Bỏ qua ở màn Kết nối', truoc_noi: 'lên trước ngày CRM bắt đầu lấy' };
   const don = n => fmt.so(n) + ' đơn', cau = s => String(s || '').trim().replace(/\.+$/, '');
 
   const chenh = (a, b, dang) => b === a ? html`<span class="mo">0</span>` : html`<b class="pdc-lech">${b > a ? '+' : '-'}${dang(Math.abs(b - a))}</b>`;

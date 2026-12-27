@@ -9,7 +9,7 @@
   const VIEC = { tao: 'Đơn mới', sua: 'Sửa đơn', huy: 'Hủy đơn' };
   const NHAN = { cho: ['Đang chờ', 'chu-y'], dang: ['Đang gửi', 'dang'], xong: ['Đã sang POS', 'tot'], loi: ['Chưa sang được', 'xau'] };
   const XONG = { tao: 'Đã tạo ở POS', sua: 'Đã sửa ở POS', huy: 'Đã hủy ở POS' };
-  const huong = d => html`<span class="dp-huong ${d}"><b>${d === 've' ? 'POS Cake' : 'CRM'}</b>${icon('phai')}<b>${d === 've' ? 'CRM' : 'POS Cake'}</b></span>`;
+  const huong = (d, chay) => html`<span class="dp-huong ${d} ${chay ? 'chay' : ''}"><b>${d === 've' ? 'POS Cake' : 'CRM'}</b>${icon('phai')}<b>${d === 've' ? 'CRM' : 'POS Cake'}</b></span>`;
   const dangChay = d => d.keo.dang || d.day.dang > 0;
   const cau = s => String(s || '').trim().replace(/\.+$/, '');
 
@@ -40,6 +40,9 @@
   /* Khối tình trạng: một câu, một màu. mau: tot | vang | do | dang | tat. Màn Kết nối cũng dùng */
   App.tinhTrangNoi = ({ mau, icon: i, ten, phu, nut = '' }) => html`<section class="noi-tt ${mau}" role="${mau === 'do' ? 'alert' : 'status'}"><i>${icon(i || { tot: 'xong', dang: 'lap', tat: 'khoa' }[mau] || 'canh')}</i><div><h2>${ten}</h2><p>${phu}</p></div>${nut}</section>`;
 
+  /* Hình đơn, hàng, tồn kho đi từ POS Cake sang CRM. chay = đang lấy thật nên hình chuyển động */
+  App.luongPos = (chay = false) => html`<div class="pos-luong ${chay ? 'chay' : ''}" aria-hidden="true"><b>POS Cake</b><span>${['don', 'hop', 'kho'].map(i => html`<i>${icon(i)}</i>`)}</span><b>CRM</b></div>`;
+
   /* ---------- Màn ---------- */
   App.page('dong-bo', {
     ten: 'Đồng bộ POS', icon: 'hai_chieu', nhom: 'Kết nối và cài đặt',
@@ -53,8 +56,8 @@
 
       const veTren = () => {
         ve($('[data-bao]', el), html`${d.thu ? html`<p class="nhac">${icon('canh')}<span>Đây là bản xem thử. Mọi việc ở đây chỉ chạy với POS giả, không đụng cửa hàng thật.</span></p>` : ''}
-          ${d.noi ? App.tinhTrangNoi(tinhTrang(d)) : ''}`);
-        ve(oHai, d.noi ? html`${khoiVe(d)}${khoiDay(d, ghi)}` : html`<div class="khoi dp-chua">${trong('Chưa nối POS Cake', 'Nối xong mới lấy đơn về hoặc đẩy đơn đi được.', html`<a class="nut chinh" href="#ket-noi">Nối POS Cake</a>`)}</div>`);
+          ${App.tinhTrangNoi(d.noi ? tinhTrang(d) : { mau: 'tat', ten: 'Chưa nối POS Cake', phu: 'Nối xong mới lấy đơn về hoặc đẩy đơn đi được', nut: html`<a class="nut chinh" href="#ket-noi">Nối POS Cake</a>` })}`);
+        ve(oHai, d.noi ? html`${khoiVe(d)}${khoiDay(d, ghi)}` : html`${khoiChua('ve', 'Đơn mới, tình trạng giao, tồn kho từ POS Cake tự vào CRM. Không đổi gì ở POS Cake.', 'Tự chạy ngay khi nối xong')}${khoiChua('day', 'Đơn lên hoặc sửa ở CRM tự sang POS Cake, không phải nhập hai lần.', 'Bật riêng sau khi nối, có xem trước')}`);
       };
 
       /* ---------- Danh sách đơn đẩy đi ---------- */
@@ -198,14 +201,16 @@
   }
   const dongTin = (ten, gt, phu = '') => html`<div><dt>${ten}</dt><dd>${gt}${phu ? html`<small>${phu}</small>` : ''}</dd></div>`;
   const lucGan = s => s ? fmt.gio(s) : 'Chưa có lần nào';
-  const khung = (huongDi, { cauDau, tt, tin, quyet, nut, them = '' }) => html`<section class="khoi dp-khoi ${huongDi}" aria-label="${huongDi === 've' ? 'Lấy về: POS Cake sang CRM' : 'Đẩy đi: CRM sang POS Cake'}">
-      <header>${icon(huongDi === 've' ? 'tai' : 'len')}<h2>${huongDi === 've' ? 'Lấy về' : 'Đẩy đi'}</h2>${huong(huongDi)}</header>
+  const dauKhoi = (h, chay) => html`<header>${icon(h === 've' ? 'tai' : 'len')}<h2>${h === 've' ? 'Lấy về' : 'Đẩy đi'}</h2>${huong(h, chay)}</header>`;
+  const khoiChua = (h, cau1, phu) => html`<section class="khoi dp-khoi ${h}">${dauKhoi(h)}<div class="dp-than"><p>${cau1}</p><p class="mo dp-se">${icon('dong_ho')}${phu}</p></div></section>`;
+  const khung = (huongDi, { cauDau, tt, tin, quyet, nut, chay = false, them = '' }) => html`<section class="khoi dp-khoi ${huongDi}" aria-label="${huongDi === 've' ? 'Lấy về: POS Cake sang CRM' : 'Đẩy đi: CRM sang POS Cake'}">
+      ${dauKhoi(huongDi, chay)}
       <div class="dp-than"><dl>${dongTin('Hiện tại', tt)}${tin}</dl>${them}
         <details class="dp-quyet"><summary>${huongDi === 've' ? 'Lấy những gì, bên nào quyết' : 'Đẩy những gì, bên nào quyết'}${icon('xuong')}</summary><p>${cauDau}</p><p>${quyet}</p></details><div class="nhom-nut dp-chan">${nut}</div></div></section>`;
 
   function khoiVe(d) {
     const k = d.keo, { phan: phanLoi, chu, n } = loiVe(d);
-    return khung('ve', {
+    return khung('ve', { chay: k.dang,
       cauDau: 'Chép đơn mới và tình trạng giao từ POS Cake vào CRM. Không đổi gì ở POS Cake.',
       tt: k.dang ? html`<span class="tt dang">Đang lấy</span>` : html`<span class="tt ${n ? 'chu-y' : 'tot'}">${n ? 'Đang bật, có chỗ lỗi' : 'Đang bật, tự chạy'}</span>`,
       tin: html`${k.dang ? dongTin('Đã đọc', html`<span class="so">${k.tong ? `${fmt.so(k.da_doc)} trong ${fmt.so(k.tong)} đơn` : `${fmt.so(k.da_doc)} đơn`}</span>`) : ''}
@@ -227,7 +232,7 @@
       nut: html`<button type="button" class="nut dp-nut-day" data-bat-day>${icon('len')}Bật đẩy đi</button><small class="mo">Xem trước những gì sẽ đổi rồi mới bật</small>`,
     });
     return khung('day', {
-      cauDau: 'Đơn lên hoặc sửa ở CRM tự sang POS Cake.', quyet,
+      cauDau: 'Đơn lên hoặc sửa ở CRM tự sang POS Cake.', quyet, chay: y.dang > 0,
       tt: d.dung ? html`<span class="tt xau">Tạm dừng</span>` : y.dang ? html`<span class="tt dang">Đang gửi ${fmt.so(y.dang)} đơn</span>` : html`<span class="tt tot">Đang bật, tự chạy</span>`,
       tin: html`${dongTin('Đang chờ', html`<span class="so">${fmt.so(y.cho)} đơn</span>`)}
         ${dongTin('Lần gần nhất', html`<span class="so">${lucGan(y.luc)}</span>`, `Hôm nay đã sang ${fmt.so(y.xong_nay)} đơn`)}

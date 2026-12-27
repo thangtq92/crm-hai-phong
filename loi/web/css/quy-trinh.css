@@ -17,7 +17,7 @@
 .qt-het { display: flex; padding-left: 10px; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 44px; } .qt-het input { flex: none; width: 74px; text-align: center; font-weight: 650; }
 .qt-nhip { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border-radius: var(--bo); background: var(--chinh-nhat); } p.qt-nhip { display: block; } .qt-nhip p { flex: 1; min-width: 0; } .qt-nhip .icon { flex: none; margin-top: 2px; color: var(--chinh); } .qt-nhip .nut { flex: none; background: var(--mat); }
 .ck-nguoi { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
-@media (max-width: 1280px) { .qt-hai { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px), (min-width: 1181px) and (max-width: 1280px) { .qt-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .qt-roi-lam { display: block; } .qt-roi-lam .nut { width: 100%; margin-top: 12px; }
   .qt-sua { grid-column: 1 / -1; margin-top: 8px; } .qt-moc.mo-ra::before { display: none; } .qt-sua .nut { min-height: 44px; }

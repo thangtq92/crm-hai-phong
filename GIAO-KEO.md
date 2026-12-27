@@ -32,7 +32,7 @@ crm-hai-phong/
 ```
 Chỉ `ma`, `ten` là bắt buộc; thiếu mục nào lấy mặc định chung. Kiểu ô (`kieu`): `chu` một dòng, `dai` nhiều dòng, `chon` chọn một (lua_chon là danh sách), `nhieu` chọn nhiều (lua_chon là {mã: tên}, lưu mảng JSON), `ngay`, `so`, `co` (0/1). `loc`: có ở bộ lọc danh sách khách. `nhap`: có ở màn nhập Excel. `an`: có cột nhưng không tự vẽ.
 
-**Khóa thêm sau** (chưa được `du_an.kiem()` kiểm hết, xem mẫu ở `du_an/an-cung/`): ô trong `truong` nhận thêm `nhan, giai, goi_y, cung, khi, cho, goi`; `du_an.json` nhận `the, tam_dung, phan_rieng, nhom_khach.ngan`, và `luu_y_bao_cao` (dòng nhắc hiện trên Dashboard, Báo cáo); `kich_ban.json` nhận `ngung_dung, chu_de, buoc[].o, tu_choi[].ly_do`.
+**Khóa thêm sau** (chưa được `du_an.kiem()` kiểm hết, xem mẫu ở `du_an/an-cung/`): ô trong `truong` nhận thêm `nhan, giai, goi_y, cung, khi, cho, goi`; `du_an.json` nhận `the, tam_dung, phan_rieng, nhom_khach.ngan`, `kenh_san` (kênh Marketing có sẵn khi mở lần đầu, mỗi kênh `[tên, nền tảng, chỉ tiêu bài mỗi ngày, giờ đăng, trạng thái]`), và `luu_y_bao_cao` (dòng nhắc hiện trên Dashboard, Báo cáo); `kich_ban.json` nhận `ngung_dung, chu_de, buoc[].o, tu_choi[].ly_do`.
 
 `crm/du_an.py` đọc tệp này: `D` (dict đã điền đủ mặc định), `MA`, `TEN`, `THU_MUC`, `TRUONG`, `kiem(d)` trả danh sách lỗi tiếng Việt (Trung tâm dùng chung để kiểm trước khi lưu). Giao diện nhận qua `App.meta.du_an` (cả `D`, trừ `api/js/css`).
 

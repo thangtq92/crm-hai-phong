@@ -13,11 +13,8 @@ TT_BAI = ['Chưa đăng', 'Chờ duyệt', 'Đã duyệt', 'Đã đăng']
 TT_KENH = ['Đang chạy', 'Đang chuẩn bị', 'Tạm ngưng']
 CAU_CAM = ['trị', 'chữa', 'dứt điểm', 'mọc tóc', 'kích mọc', 'hết gàu vĩnh viễn', 'không hóa chất', 'không sulfate', '100% thiên nhiên', 'thuần thảo dược',
            'không tác dụng phụ', 'an toàn cho bà bầu', 'an toàn cho mẹ sau sinh', 'hoàn tiền 100%', 'cam kết 100%']
-# Kênh có sẵn khi mở lần đầu: (tên, nền tảng, chỉ tiêu bài mỗi ngày, giờ đăng, trạng thái). Dự án không khai thì bắt đầu trống
-KENH_SAN = {'an-cung': [
-    ('Thang Thảo Mộc An Cung', 'facebook', 2, '11:30, 20:00', 'Đang chạy'), ('Thang Thảo Mộc Cung Đình', 'facebook', 2, '11:30, 20:00', 'Đang chạy'),
-    ('Dầu Gội Cung Đình Huế', 'facebook', 2, '11:30, 20:00', 'Đang chạy'), ('YouTube', 'youtube', 0, '', 'Đang chạy'),
-    ('TikTok', 'tiktok', 0, '', 'Đang chuẩn bị'), ('TikTok Shop', 'tiktok_shop', 0, '', 'Đang chuẩn bị'), ('Shopee', 'shopee', 0, '', 'Đang chuẩn bị'), ('Google', 'google', 0, '', 'Đang chuẩn bị')]}
+# Kênh có sẵn khi mở lần đầu, dự án khai ở "kenh_san" trong du_an.json: [tên, nền tảng, chỉ tiêu bài mỗi ngày, giờ đăng, trạng thái]. Không khai thì bắt đầu trống
+KENH_SAN = du_an.D.get('kenh_san') or []
 
 BANG = """
 CREATE TABLE IF NOT EXISTS mkt_kenh(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, nen TEXT NOT NULL, link TEXT NOT NULL DEFAULT '', phu_trach INTEGER,
@@ -56,7 +53,7 @@ def tao_san(db):
     """Tạo bảng khi mở phần mềm. Chạy lại nhiều lần không hỏng gì."""
     db.executescript(BANG)
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_mkt_kenh_san','1')").rowcount:
-        for i, (ten, nen, ct, gio, tt) in enumerate(KENH_SAN.get(du_an.MA, [])):
+        for i, (ten, nen, ct, gio, tt) in enumerate(KENH_SAN):
             chen(db, 'mkt_kenh', dict(ten=ten, nen=nen, chi_tieu=ct, gio=gio, trang_thai=tt, thu_tu=i))
 
 

@@ -121,7 +121,7 @@ const Mkt = (() => {
     const lay = (d, k, t) => $(`[name="${t}_${k}"]`, d)?.value.trim() || '';
     const m = App.modal({
       tieuDe: b ? 'Sửa bài' : 'Thêm bài đăng', rong: 'rong', nut: 'Lưu',
-      than: html`<div class="luoi">${o('Chủ đề bài', html`<input name="chu_de" value="${b?.chu_de || ''}" maxlength="300" placeholder="Ví dụ: Cách gội đầu đúng cho tóc khô">`, { bat: true, ca: true })}
+      than: html`<div class="luoi">${o('Chủ đề bài', html`<input name="chu_de" value="${b?.chu_de || ''}" maxlength="300" placeholder="Ví dụ: 3 điều khách hay hỏi trước khi mua">`, { bat: true, ca: true })}
           ${o('Link tư liệu trên Drive', html`<input type="url" name="link" inputmode="url" autocomplete="off" value="${b?.link || ''}" placeholder="https://drive.google.com/...">`, { goi: 'Một ảnh hoặc video dùng chung cho mọi kênh' })}
           ${o('Giai đoạn', chon('giai_doan', kn.giai_doan, b?.giai_doan, { rong: 'Chưa chọn' }))}</div>
         <details class="mk-them" ${them ? 'open' : ''}><summary>Thêm nhánh, mục tiêu, ghi chú</summary><div class="luoi">${o('Nhánh', html`<input name="nhanh" value="${b?.nhanh || ''}">`)}${o('Loại', html`<input name="loai" value="${b?.loai || ''}" placeholder="Ảnh, video ngắn...">`)}

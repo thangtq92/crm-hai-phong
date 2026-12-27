@@ -67,7 +67,7 @@
       xem();
     });
     on(f, 'input', '[data-ky]', i => { S[i.dataset.ky] = i.value === '' ? null : Number(i.value); xem(); });
-    on(f, 'change', '[name=qt-ml]', i => { S.ml = cua(i).m; $$('.qt-moc', i.closest('ol')).forEach((li, j) => li.classList.toggle('qt-ml', S.cskh[j] === S.ml)); veNhip(); xem(); });
+    on(f, 'change', '[name=qt-ml]', i => { const { m, li } = cua(i); S.ml = m; veLai(); $(`[data-bo=cskh] [data-i="${li.dataset.i}"] [name=qt-ml]`, hai).focus({ preventScroll: true }); });
     on(f, 'click', '[data-nen]', b => { S.ml = S.cskh[+b.dataset.nen]; veLai(); });
     on(f, 'click', '[data-mo-moc]', b => { const { m, k, li } = cua(b), i = li.dataset.i; m.mo = !m.mo; veLai(); const moi = $(`[data-bo="${k}"] [data-i="${i}"]`, hai); $(m.mo && !dienThoai() ? '[data-o=ten]' : '[data-mo-moc]', moi).focus({ preventScroll: !m.mo }); });
     on(f, 'click', '[data-xoa]', b => { const { m, ds, k } = cua(b); ds.splice(ds.indexOf(m), 1); if (m === S.ml) S.ml = gan(ds, m.n ?? 45); veLai(); $(`[data-bo="${k}"] .qt-nut[data-them]`, hai).focus(); });

@@ -19,8 +19,8 @@
 .nhap-tep { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .nhap-dem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .nhap-dem button { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px; border: 1px solid var(--vien); border-radius: var(--bo); background: var(--mat); font: 600 14px "Segoe UI", system-ui, sans-serif; color: var(--chu-mo); text-align: left; cursor: pointer; } .nhap-dem button:hover:enabled { border-color: var(--chinh-vien); }
-.nhap-dem b { font-size: 22px; line-height: 1.2; font-weight: 680; } .nhap-dem .tot b { color: var(--tot); } .nhap-dem .chu-y b { color: var(--vang); } .nhap-dem .xau b { color: var(--do); }
-.nhap-dem button:disabled { cursor: default; } .nhap-dem button:disabled b { color: inherit; } .nhap-dem [aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); box-shadow: inset 0 0 0 1px var(--chinh); color: var(--chu); }
+.nhap-dem b { font-size: 22px; line-height: 1.2; font-weight: 680; } .nhap-dem .tot:enabled { background: var(--tot-nhat); } .nhap-dem .chu-y:enabled { background: var(--vang-nhat); } .nhap-dem .xau:enabled { background: var(--do-nhat); } .nhap-dem .tot b { color: var(--tot); } .nhap-dem .chu-y b { color: var(--vang); } .nhap-dem .xau b { color: var(--do); }
+.nhap-dem button:disabled { cursor: default; } .nhap-dem button:disabled b { color: inherit; } .nhap-dem button[aria-pressed=true]:enabled { border-color: var(--chinh); background: var(--chinh-nhat); box-shadow: inset 0 0 0 1px var(--chinh); color: var(--chu); }
 .nhap-y { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--chu-mo); } .nhap-y b { color: var(--chu); }
 .nhap-xem .cat { display: block; } .nhap-xem b.cat { font-weight: 600; }
 /* Bước 3 */

@@ -232,6 +232,16 @@
   "canh_nhanh": "Không chốt đơn khi da đầu đang viêm, mụn.",
   "canh_da_on": "Hồ sơ ghi da đầu đã ổn định. Hỏi lại khách trước khi tư vấn mua."
  },
+ "kenh_san": [
+  ["Thang Thảo Mộc An Cung", "facebook", 2, "11:30, 20:00", "Đang chạy"],
+  ["Thang Thảo Mộc Cung Đình", "facebook", 2, "11:30, 20:00", "Đang chạy"],
+  ["Dầu Gội Cung Đình Huế", "facebook", 2, "11:30, 20:00", "Đang chạy"],
+  ["YouTube", "youtube", 0, "", "Đang chạy"],
+  ["TikTok", "tiktok", 0, "", "Đang chuẩn bị"],
+  ["TikTok Shop", "tiktok_shop", 0, "", "Đang chuẩn bị"],
+  ["Shopee", "shopee", 0, "", "Đang chuẩn bị"],
+  ["Google", "google", 0, "", "Đang chuẩn bị"]
+ ],
  "ket_noi": {
   "pancake": {
    "shop": "",

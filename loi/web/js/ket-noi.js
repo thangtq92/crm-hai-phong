@@ -16,11 +16,11 @@
     async render(el, q) {
       clearTimeout(cho);
       const d = await api.get(G);
-      ve(el, html`<div class="ket-noi"><div class="dau"><h1>Kết nối</h1><div class="nhom-nut">${choDay() ? html`<a class="nut" href="#dong-bo">Đồng bộ POS</a>` : ''}<button type="button" class="nut" data-huong-dan>Hướng dẫn</button>${d.bat ? html`<button type="button" class="nut-icon" data-them aria-label="Thao tác với kết nối">${icon('ba_cham')}</button>` : ''}</div></div>
+      ve(el, html`<div class="ket-noi"><div class="dau"><h1>Kết nối</h1><div class="nhom-nut">${choDay() ? html`<a class="nut" href="#dong-bo">Đồng bộ POS</a>` : ''}${d.bat ? html`<button type="button" class="nut-icon" data-them aria-label="Thao tác với kết nối">${icon('ba_cham')}</button>` : ''}</div></div>
         ${d.thu ? html`<p class="nhac do" role="alert">${icon('canh')}<span>Đây là bản xem thử, đơn trong này là mẫu. Đừng dán khóa POS Cake thật vào đây.</span></p>` : ''}
         <div data-tren></div><div data-duoi></div></div>`);
       on(el, 'click', '[data-ngay]', b => App.lam(b, async () => { await api.post(G + '/ngay', { ca_kho: true }); b.disabled = true; setTimeout(moiHet, 700); }));
-      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Tắt kết nối', icon: 'dong', lam: tat }, { ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }]));
+      on(el, 'click', '[data-them]', b => App.menu(b, [{ ten: 'Đối chiếu lại 7 ngày', icon: 'lap', lam: () => App.lam(null, async () => { await api.post(G + '/ngay', { doi_chieu: true, ca_kho: true }); setTimeout(App.lamMoi, 700); }, 'Đang đọc lại 7 ngày') }, ...(d.thu ? [] : [{ ten: 'Đổi khóa', icon: 'khoa', lam: doiKhoa }]), { ten: 'Hướng dẫn', icon: 'chat', lam: () => huongDan(d) }, { ten: 'Tắt kết nối', icon: 'dong', lam: tat }, { ten: 'Xóa khóa', icon: 'xoa', do: true, lam: xoaKhoa }]));
       on(el, 'click', '[data-huong-dan]', () => huongDan(d));
       on(el, 'click', '[data-doi-khoa]', doiKhoa);
       on(el, 'click', '[data-xoa-khoa]', xoaKhoa);
@@ -47,20 +47,20 @@
 
   /* ---------- Đang bật ---------- */
   const lech = d => (d.doi.ds || []).filter(r => r.so_pos !== r.so_crm || r.tien_pos !== r.tien_crm), nvChua = d => d.nv.filter(v => !v.uid).length;
-  /* Việc còn phải làm: [số, chữ, vì sao, đi đâu, màu] */
-  const viecCan = d => [[d.so_can, 'đơn chưa vào được CRM', 'Xem lý do, nhập nốt số còn thiếu', '#ket-noi?tab=can', 'do'], [d.so_trung, 'đơn có thể trùng', 'Chọn gộp hoặc giữ cả hai', '#ket-noi?tab=trung', 'do'],
-    [d.so_sp, 'món chưa khớp mã', 'Đơn vẫn vào, đủ tiền', '#ket-noi?tab=sp', 'vang'], [nvChua(d), 'nhân viên chưa nối', 'Nối để tính đúng doanh số từng người', '#ket-noi?tab=nv', 'vang'], [lech(d).length, 'ngày lệch số với POS Cake', 'Xem ngày nào lệch', '#ket-noi?tab=doi', 'vang'],
-    [d.ngoai_pos, 'mã đang bán không có ở POS Cake', 'Đơn có mã này không đẩy sang được', '#san-pham?loc=ngoai_pos', 'vang'], [d.chua_nhap ? 1 : 0, 'POS Cake chưa nhập tồn kho', 'CRM chưa báo được còn hay hết hàng', '', 'vang']].filter(v => v[0]);
+  /* Việc còn phải làm: [số, chữ, vì sao, đi đâu, màu, hình] */
+  const viecCan = d => [[d.so_can, 'đơn chưa vào được CRM', 'Xem lý do, nhập nốt số còn thiếu', '#ket-noi?tab=can', 'do', 'don'], [d.so_trung, 'đơn có thể trùng', 'Chọn gộp hoặc giữ cả hai', '#ket-noi?tab=trung', 'do', 'hai_ben'],
+    [d.so_sp, 'món chưa khớp mã', 'Đơn vẫn vào, đủ tiền', '#ket-noi?tab=sp', 'vang', 'hop'], [nvChua(d), 'nhân viên chưa nối', 'Nối để tính đúng doanh số từng người', '#ket-noi?tab=nv', 'vang', 'khach'], [lech(d).length, 'ngày lệch số với POS Cake', 'Xem ngày nào lệch', '#ket-noi?tab=doi', 'vang', 'lich'],
+    [d.ngoai_pos, 'mã đang bán không có ở POS Cake', 'Đơn có mã này không đẩy sang được', '#san-pham?loc=ngoai_pos', 'vang', 'hop'], [d.chua_nhap ? 1 : 0, 'POS Cake chưa nhập tồn kho', 'CRM chưa báo được còn hay hết hàng', '', 'vang', 'kho']].filter(v => v[0]);
   function veDang(el, d) {
     const cuoi = d.lan.find(l => l.xong), loi = d.dung || (cuoi?.loi ?? ''), hong = d.phan.filter(p => p.loi).map(p => p.ten), viec = viecCan(d), c = d.chay;
     const lan = cuoi ? `Lấy gần nhất ${fmt.gio(cuoi.xong)}, tự lấy ${d.nhip} phút một lần` : `Chưa lấy lần nào, tự lấy ${d.nhip} phút một lần`;
     const nut = html`<button type="button" class="nut chinh" data-ngay ${c.dang ? 'disabled' : ''}>${icon('lap')}${c.dang ? 'Đang lấy đơn' : 'Lấy ngay'}</button>`;
-    ve(el, html`<div class="kn-dau">${App.tinhTrangNoi(c.dang ? { mau: 'dang', ten: 'Đang lấy đơn về', phu: html`<span class="so">${fmt.so(c.da_doc)} trong ${fmt.so(c.tong)} đơn</span>${c.tong ? html`<progress max="${c.tong}" value="${c.da_doc}"></progress>` : ''}`, nut }
+    ve(el, html`<div class="kn-dau">${App.tinhTrangNoi(c.dang ? { mau: 'dang', ten: 'Đang lấy đơn về', phu: html`<span class="so">${fmt.so(c.da_doc)} trong ${fmt.so(c.tong)} đơn</span>${c.tong ? html`<progress max="${c.tong}" value="${c.da_doc}"></progress>` : ''}${App.luongPos(true)}`, nut }
       : d.dung ? { mau: 'do', ten: 'Đã tạm dừng lấy đơn', phu: html`${loi}. ${d.thu ? '' : html`<a href="#" data-doi-khoa>Đổi khóa</a>, hoặc bấm Lấy ngay sau khi sửa xong ở POS Cake. `}${lan}`, nut }
       : loi || hong.length ? { mau: 'vang', ten: 'Đang chạy, có chỗ lỗi', phu: `${loi || `Chưa lấy được: ${hong.join(', ')}`}. ${lan}`, nut } : { mau: 'tot', ten: 'Đang chạy tốt', phu: lan, nut })}
       <div class="dai-so">${oSo({ ten: 'Đơn đã lấy về', icon: 'don', so: fmt.so(d.so_don), phu: d.ten_shop, href: '#don' })}
         ${oSo({ ten: 'Sản phẩm từ POS Cake', icon: 'hop', so: fmt.so(d.sp.co), phu: d.sp.co ? [d.sp.khop < d.sp.co ? `${fmt.so(d.sp.khop)} đã vào CRM` : 'Đã vào CRM hết', d.sp.anh ? `${fmt.so(d.sp.anh)} có ảnh` : 'POS Cake chưa có ảnh nào'].join(', ') : 'Chưa lấy được', href: '#san-pham' })}</div></div>
-      <div class="o-luoi kn-hai"><section class="khoi r6"><h2>Việc cần làm</h2>${viec.length ? html`<ul class="kn-viec">${viec.map(([n, t, vi, toi, mau]) => html`<li><${toi ? html`a href="${toi}"` : html`div`}><i class="o-icon ${mau}">${icon('canh')}</i><span><b>${toi ? `${fmt.so(n)} ` : ''}${t}</b><small>${vi}</small></span>${toi ? icon('phai') : ''}</${toi ? 'a' : 'div'}></li>`)}</ul>` : html`<p class="kn-het">${icon('xong')}Không có việc nào</p>`}</section>
+      <div class="o-luoi kn-hai"><section class="khoi r6"><h2>Việc cần làm</h2>${viec.length ? html`<ul class="kn-viec">${viec.map(([n, t, vi, toi, mau, hinh]) => html`<li><${toi ? html`a href="${toi}"` : html`div`}><i class="o-icon ${mau}">${icon(hinh)}</i><span><b>${toi ? `${fmt.so(n)} ` : ''}${t}</b><small>${vi}</small></span>${toi ? icon('phai') : ''}</${toi ? 'a' : 'div'}></li>`)}</ul>` : html`<p class="kn-het">${icon('xong')}Không có việc nào</p>`}</section>
         <section class="khoi r6"><h2>Từng phần dữ liệu</h2><ul class="kn-phan">${d.phan.map(p => html`<li class="${p.loi ? 'loi' : p.luc ? 'tot' : ''}"><i>${icon(p.loi ? 'canh' : p.luc ? 'xong' : 'dong_ho')}</i><span><b>${p.ten}</b><small>${p.loi || (p.luc ? `Đã lấy lúc ${fmt.gio(p.luc)}` : 'Chưa lấy lần nào')}</small></span></li>`)}</ul></section></div>`);
   }
 
@@ -80,17 +80,18 @@
   /* ---------- Cài lần đầu, hoặc đang tắt ---------- */
   const BUOC = ['Dán khóa', 'Kiểm tra', 'Xem trước', 'Bật'];
   const veBuoc = (el, n) => ve($('[data-buoc]', el), html`<ol class="nhap-buoc kn-buoc">${BUOC.map((t, i) => html`<li class="${i + 1 < n ? 'xong' : ''}" ${i + 1 === n ? html`aria-current="step"` : ''}><b>${i + 1 < n ? icon('xong') : i + 1}</b><span>${t}</span></li>`)}</ol>`);
+  const nutHD = html`<button type="button" class="nut phu" data-huong-dan>Hướng dẫn</button>`;
   function veCai(el, d) {
-    if (d.thu) return ve(el, trong('Bản xem thử không nhận khóa', 'Mở bản nối thật để dán khóa POS Cake.'));
+    if (d.thu) return ve(el, trong('Bản xem thử không nhận khóa', 'Mở bản nối thật để dán khóa POS Cake.', nutHD));
     if (!d.khoa) {
-      ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Chưa nối POS Cake', phu: 'Dán khóa một lần, đơn, sản phẩm và tồn kho tự về CRM' })}<div data-buoc></div><div class="ket-noi-cai hai"><section class="khoi"><h2>Lấy khóa ở POS Cake</h2>
+      ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Chưa nối POS Cake', phu: 'Dán khóa một lần, đơn, sản phẩm và tồn kho tự về CRM', nut: App.luongPos() })}<div data-buoc></div><div class="ket-noi-cai hai"><section class="khoi"><div class="khoi-dau"><h2>Lấy khóa ở POS Cake</h2>${nutHD}</div>
         <ol class="ket-noi-buoc gon"><li>Mở POS Cake, vào Cấu hình › Nâng cao › Kết nối bên thứ ba › Webhook/API.</li><li>Tạo khóa mới, chọn <b>Chỉ đọc</b> và cho xem đơn hàng, khách hàng, sản phẩm, kho, khuyến mại, thống kê, nhân viên.</li>${choDay() ? html`<li>Muốn đẩy đơn từ CRM sang POS Cake thì cho khóa thêm <b>quyền ghi đơn hàng</b>, và giới hạn IP theo địa chỉ máy chạy CRM.</li>` : ''}<li>Chép khóa rồi ${choDay() ? 'tự ' : ''}dán vào ô Khóa API.</li></ol></section>
         <section class="khoi"><h2>Dán khóa vào CRM</h2><form class="ket-noi-hang" novalidate>${oKhoa()}<button class="nut chinh">Lưu khóa</button></form><p class="mo kn-giu">Đừng gửi khóa qua chat, Zalo, email. Ai có khóa là xem được đơn và khách.</p></section></div>`); veBuoc(el, 1);
       $('form', el).addEventListener('submit', e => { e.preventDefault(); App.lam($('button', e.target), async () => { await api.post(G + '/khoa', App.form(e.target)); e.target.reset(); App.lamMoi(); }, 'Đã lưu khóa'); });
       return;
     }
     ve(el, html`${App.tinhTrangNoi({ mau: 'tat', ten: 'Đang tắt, CRM không lấy đơn mới', phu: 'Đã có khóa. Kiểm tra, xem trước rồi bật' })}<div data-buoc></div><div class="ket-noi-cai"><section class="khoi"><div class="ket-noi-khoa">${icon('khoa')}<span>Đã lưu khóa, 4 ký tự cuối <b class="so">${d.khoa}</b></span><button type="button" class="nut be" data-doi-khoa>Đổi</button><button type="button" class="nut be" data-xoa-khoa>Xóa</button></div></section>
-      <section class="khoi"><div class="khoi-dau"><h2>${d.shop ? 'Bật lại kết nối' : 'Chọn cửa hàng'}</h2><button type="button" class="nut" data-kiem>Kiểm tra kết nối</button></div><div data-chon><p class="mo">Bấm Kiểm tra kết nối để lấy danh sách cửa hàng.</p></div></section></div>`);
+      <section class="khoi"><div class="khoi-dau"><h2>${d.shop ? 'Bật lại kết nối' : 'Chọn cửa hàng'}</h2><div class="nhom-nut">${nutHD}<button type="button" class="nut chinh" data-kiem>Kiểm tra kết nối</button></div></div><div data-chon><p class="mo">Bấm Kiểm tra kết nối để lấy danh sách cửa hàng.</p></div></section></div>`);
     if (d.so_mau) $('.ket-noi-cai', el).insertAdjacentHTML('afterbegin', String(html`<p class="nhac vang">${icon('canh')}<span>CRM đang có ${fmt.so(d.so_mau)} khách mẫu. <a href="#cai-dat?tab=du-lieu">Xóa dữ liệu mẫu</a> trước, rồi mới bật được kết nối.</span></p>`));
     const vung = $('[data-chon]', el); veBuoc(el, 2);
     on(el, 'click', '[data-kiem]', b => App.lam(b, async () => {

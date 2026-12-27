@@ -1,7 +1,7 @@
 'use strict';
 /* Cài đặt > Phân quyền: App.vePhanQuyen(vùng, tham số, vùng nút). Danh mục quyền do máy chủ trả (crm/quyen.py), tệp này không chép lại */
 (() => {
-  const HINH = { 'Phạm vi': 'dich', 'Màn hình': 'cot', 'Báo cáo': 'bieudo', 'Khách hàng': 'khach', 'Đơn hàng và chăm sóc': 'don', 'Cài đặt': 'caidat' };
+  const HINH = { 'Phạm vi': 'dich', 'Màn hình': 'cot', 'Báo cáo': 'bieudo', 'Khách hàng': 'khach', 'Đơn hàng và chăm sóc': 'don', 'Marketing': 'loa', 'Cài đặt': 'caidat' };
   const LOAI = { xem: ['Quyền xem', 'Xem'], sua: ['Quyền sửa', 'Sửa'] };
   /* Máy chủ buộc quyền nào đi kèm "Thêm và sửa dữ liệu" thì đó là quyền sửa. Được chia khách không phải xem, cũng không phải sửa */
   const loai = q => q.khoa === 'ghi' || q.can.includes('ghi') ? 'sua' : q.khoa === 'nhan_khach' ? '' : 'xem';
@@ -64,7 +64,7 @@
         ${S.nhom.map((n, i) => html`<section class="phan-quyen-nhom ${S.mo.has(n.ten) ? 'mo-ra' : ''}"><header>
           <button type="button" data-mo="${n.ten}" aria-expanded="${String(S.mo.has(n.ten))}">${icon(HINH[n.ten] || 'caidat')}<b>${n.ten}</b><span class="phan-quyen-dem" data-so="${i}"></span>${icon('phai')}</button>
           <label class="cong-tac" title="Bật hoặc tắt cả nhóm"><span class="an-chu">Cả nhóm ${n.ten}</span><input type="checkbox" role="switch" data-ca="${i}" ${v.khoa ? 'disabled' : ''}></label></header>
-          <div class="phan-quyen-o">${['xem', 'sua', ''].map(k => [k, n.quyen.filter(q => loai(q) === k)]).filter(x => x[1].length).map(([k, ds]) => html`${k ? html`<h4 class="${k}">${LOAI[k][0]}</h4>` : html`<h4>Vai trò trong đội</h4>`}${ds.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${v.khoa ? 'disabled' : ''}></label>`)}`)}</div></section>`)}
+          <div class="phan-quyen-o">${['xem', 'sua', ''].map(k => [k, n.quyen.filter(q => loai(q) === k)]).filter(x => x[1].length).map(([k, ds]) => html`<div class="phan-quyen-loai ${ds.length === 1 ? 'mot' : ''}">${k ? html`<h4 class="${k}">${LOAI[k][0]}</h4>` : html`<h4>Vai trò trong đội</h4>`}${ds.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${v.khoa ? 'disabled' : ''}></label>`)}</div>`)}</div></section>`)}
         <div class="cai-dat-luu" hidden><span data-doi></span><button type="button" class="nut" data-bo>Bỏ thay đổi</button><button type="button" class="nut chinh" data-luu>Lưu</button></div>
       </div></div>`);
     dongBo();
