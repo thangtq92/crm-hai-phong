@@ -132,6 +132,19 @@ db.execute('UPDATE don_so SET total=-1')
 san_so.mo(db)
 db.commit()
 print('cách tính đổi thì dựng lại', khop(), sep='|')
+core._bo_dau_bang(db)
+db.execute("UPDATE orders SET status='Hủy đơn' WHERE id<30")
+db.commit()
+db.close()
+core.LOCK.release()
+db = core.mo_db(core.DB_PATH)
+print('sửa lúc trigger bị gỡ thì mở lại dựng lại', khop(), sep='|')
+truoc = db.execute("SELECT gt FROM so_dau WHERE khoa='dau'").fetchone()[0]
+db.execute('UPDATE don_so SET total=total')
+db.commit()
+db.execute('CREATE TEMP TRIGGER dem AFTER DELETE ON don_so BEGIN SELECT RAISE(ABORT, "dựng lại thừa"); END')
+san_so.dat_trigger(db, san_so.con_du(db)), san_so.mo(db)
+print('mở lại bình thường thì không dựng lại', 'KHỚP' if san_so.con_du(db) else 'mất trigger', sep='|')
 tre = db.execute("SELECT COUNT(*) FROM orders o WHERE o.status IN('Chờ giao','Đang giao') AND o.eta<?", (core.hom_nay(),)).fetchone()[0]
 print('số trễ hẹn cộng từ sổ', 'KHỚP' if sum(g[4] for g in don_so.cong(db, ['1'], [])) == tre else tre, sep='|', flush=True)
 os._exit(0)
@@ -145,4 +158,4 @@ def kiem(t):
     dong = [x.split('|', 1) for x in r.stdout.splitlines() if '|' in x]
     for ten, ra in dong:
         t.ok('sổ tính sẵn: ' + ten, ra == 'KHỚP', ra)
-    t.ok('sổ tính sẵn: chạy đủ các bước', len(dong) == 11, r.stderr[-1500:])
+    t.ok('sổ tính sẵn: chạy đủ các bước', len(dong) == 13, r.stderr[-1500:])

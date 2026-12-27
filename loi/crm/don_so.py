@@ -73,6 +73,7 @@ def cong(db, dk, a):
     return nho(db, 'don_cong', (hom_nay(), *dk, *a), lam, 8)
 
 
+TRE = "o.status IN('Chờ giao','Đang giao') AND o.eta<?"  # quá ngày hẹn giao mà chưa xong, cho câu đọc thẳng bảng orders; cột han của sổ theo đúng luật này
 LOC_NHOM = {'': lambda p: True, 'tre': lambda p: True, 'chua_thu': lambda p: p['thu']}
 LOC_POS = {'giao_vuong': lambda p: p['muc'] in ('van_de', 've'), 'so_hoan': lambda p: p['so_hoan'], 'de_so': lambda p: p['de_so'],
            **{f'buoc_{k}': (lambda p, k=k: p['buoc'] == k) for k in don_pos.BUOC}, f'buoc_{don_pos.BUOC_KHAC}': lambda p: p['buoc'] is not None and p['buoc'] not in don_pos.BUOC}

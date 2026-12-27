@@ -250,8 +250,8 @@ _nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (c
 # ---------- Dấu thay đổi của từng bảng ----------
 # Mỗi bảng có một số đếm, trigger tăng khi dữ liệu đổi thật. Nhờ vậy tin nhắn mới tới liên tục không làm báo cáo đơn hàng phải tính lại.
 def _bo_dau_bang(c):
-    """Gỡ trigger đếm trước khi nâng cấp: SQLite không cho bỏ cột đang có trigger nhắc tới."""
-    for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'nb!_%' ESCAPE '!'").fetchall():
+    """Gỡ trigger đếm và trigger của sổ tính sẵn trước khi nâng cấp: SQLite không cho bỏ cột đang có trigger nhắc tới."""
+    for (t,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND (name LIKE 'nb!_%' ESCAPE '!' OR name LIKE 'so!_%' ESCAPE '!')").fetchall():
         c.execute(f'DROP TRIGGER "{t}"')
 
 
@@ -359,6 +359,7 @@ def mo_db(duong_dan):
         raise SystemExit('Tệp dữ liệu bị hỏng. Hãy chạy KHOI-PHUC.bat để lấy lại bản sao lưu gần nhất')
     c.execute('PRAGMA journal_mode=WAL')
     m = du_an.du_lieu()
+    con_du = san_so.con_du(c)
     _bo_dau_bang(c)
     truoc = getattr(m, 'can_truoc', lambda c: False)(c)  # dự án cần đổi tên, tách cột trước khi thêm cột mới
     lenh = _cot_thieu(c)
@@ -375,6 +376,7 @@ def mo_db(duong_dan):
     for x in lenh:
         c.execute(x)
     c.executescript(CHI_MUC + getattr(m, 'CHI_MUC', ''))
+    san_so.dat_trigger(c, con_du and not truoc)  # từ đây ai sửa đơn, khách thì sổ biết
     quyen.tao_san(c)
     from . import hang
     hang.tao_san(c)

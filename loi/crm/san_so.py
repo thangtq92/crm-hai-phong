@@ -57,7 +57,21 @@ def _dau(db):
     return h.hexdigest()
 
 
-def _dat_trigger(db):
+def _dau_trigger(db):
+    return hashlib.sha256(json.dumps([tuple(r) for r in db.execute("SELECT name, sql FROM sqlite_master WHERE type='trigger' AND name LIKE 'so!_%' ESCAPE '!' ORDER BY name")]).encode()).hexdigest()
+
+
+def con_du(db):
+    """Trigger còn nguyên như lần đặt trước. Thiếu cái nào thì có thể đã có thay đổi mà sổ không biết, phải dựng lại."""
+    try:
+        r = db.execute("SELECT gt FROM so_dau WHERE khoa='trigger'").fetchone()
+    except core.sqlite3.OperationalError:  # dữ liệu đời trước, chưa có sổ
+        return False
+    return bool(r) and r[0] == _dau_trigger(db)
+
+
+def dat_trigger(db, tin=True):
+    """tin: sổ đang có còn đúng. Không thì bỏ dấu, lát nữa mo() dựng lại."""
     for (t,) in db.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'so!_%' ESCAPE '!'").fetchall():
         db.execute(f'DROP TRIGGER "{t}"')
     for b, (cot, cua) in THEO.items():
@@ -71,6 +85,9 @@ def _dat_trigger(db):
             # Không dùng OR IGNORE: trong trigger, cách xử lý trùng của câu lệnh gọi nó mới có hiệu lực
             db.execute(f"""CREATE TRIGGER so_{b}_{duoi} AFTER {luc} ON {b} {khac} BEGIN
                 INSERT INTO so_cho(id) SELECT DISTINCT k FROM (SELECT customer_id k FROM orders WHERE 0 UNION {nguon}) WHERE k IS NOT NULL AND k NOT IN(SELECT id FROM so_cho); END""")
+    db.execute("INSERT OR REPLACE INTO so_dau(khoa,gt) VALUES('trigger',?)", (_dau_trigger(db),))
+    if not tin:
+        db.execute("DELETE FROM so_dau WHERE khoa='dau'")
 
 
 def _ten_page(db):
@@ -129,7 +146,7 @@ def mo(db):
         db.execute('DELETE FROM so_dau')
         for b in (*BANG, 'so_cho'):
             db.execute(f'DELETE FROM {b}')
-        _dat_trigger(db)
+        dat_trigger(db)
         db.execute('INSERT INTO so_cho(id) SELECT 0 UNION SELECT id FROM customers UNION SELECT customer_id FROM orders WHERE customer_id IS NOT NULL')
         db.execute("INSERT INTO so_dau(khoa,gt) VALUES('dau',?)", (dau,))
     lam_moi(db)
