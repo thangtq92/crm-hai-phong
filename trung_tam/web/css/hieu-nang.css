@@ -1,0 +1,2 @@
+/* Khối Hiệu năng, chịu tải ở màn Sức khỏe */
+.hn .khoi-dau { justify-content: flex-start; } .hn .khoi-dau small { margin-left: auto; } .hn h3 { margin: 16px 0 2px; font-size: 16px; } .hn .tm-nhom > * { box-shadow: none; background: var(--nen); } .hn-bang { margin-top: 8px; } .hn-bang td:last-child { min-width: 260px; white-space: normal; }

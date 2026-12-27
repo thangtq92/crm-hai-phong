@@ -50,7 +50,7 @@ def giao(x):
             raise Loi('Hạn chưa đúng') from None
         if not dt.datetime.now() < h < dt.datetime.now() + dt.timedelta(days=732):
             raise Loi('Hạn phải sau lúc này')
-    _qua_nhanh(uid)
+    _qua_nhanh(uid, nd)
     return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han, khoa=khoa_gui(b['khoa']) if b.get('khoa') else None))}
 
 

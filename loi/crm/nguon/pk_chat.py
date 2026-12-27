@@ -31,6 +31,7 @@ PHU = 1800                      # giây giữa hai lần hỏi lại thẻ và t
 GIAN = .25                      # giây giữa hai lệnh của một Page: Pancake cho 5 lệnh mỗi giây
 CHONG = 180                     # đọc lùi so với mốc trước
 MOI_LUOT = 40                   # hội thoại tải tin mỗi lượt mỗi Page, còn lại để lượt sau
+TIN_CHAM = 1000                 # chấm điểm chỉ nhìn chừng này tin gần nhất
 TOI_DA_TIN = 90                 # tin tối đa tải một lần cho một hội thoại mới
 GIU = 60                        # ngày giữ nội dung tin; quá hạn thì xóa, bảng khách và đơn không đổi
 DOT = 3                         # khách im quá số ngày này rồi nhắn lại thì tính là lần hỏi mới
@@ -410,7 +411,7 @@ def ma_ban(db):
 def tinh_lai(db, hid, ds_ma=None):
     """Tính lại mốc thời gian, số điện thoại, điểm của một hội thoại từ các tin đang có."""
     h = db.execute('SELECT * FROM chat_hoi WHERE id=?', (hid,)).fetchone()
-    tin = [dict(r) for r in db.execute('SELECT luc,ben,chu FROM chat_tin WHERE hoi_id=? ORDER BY luc,id', (hid,))]
+    tin = [dict(r) for r in db.execute('SELECT luc,ben,chu FROM (SELECT * FROM chat_tin WHERE hoi_id=? ORDER BY luc DESC,id DESC LIMIT ?) ORDER BY luc,id', (hid, TIN_CHAM))]  # khách nhắn dồn cả nghìn tin cũng không làm chậm lượt kéo
     khach = [m['luc'] for m in tin if m['ben'] == 'khach']
     shop_luc = max((m['luc'] for m in tin if m['ben'] == 'shop'), default='')
     dot, truoc = '', ''

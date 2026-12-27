@@ -102,6 +102,10 @@ class Luat(Chung):
         from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
         return toan_canh.ban_theo_nguoi(db, tu, den)
 
+    def ads_theo_nguoi(self, db, tu, den):
+        from . import toan_canh
+        return toan_canh.ads_theo_nguoi(db, tu, den)
+
     def quang_cao(self, db, tu, den):
         from . import toan_canh
         return toan_canh.quang_cao(db, tu, den)

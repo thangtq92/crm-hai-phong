@@ -22,6 +22,8 @@
     ]
   },
   "man": {
+    "trang-toi": "trang-cua-toi",
+    "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
     "dashboard": "doc-so-moi-sang",
     "viec": "mot-ngay-voi-crm",
     "viec.ghi": "khach-khong-nghe-may#ghi-ket-qua-trong-nua-phut",
@@ -119,6 +121,7 @@
           "ten": "Làm quen với CRM",
           "tom": "Việc ai cũng làm mỗi ngày.",
           "bai": [
+            "trang-cua-toi",
             "mot-ngay-voi-crm",
             "cham-cong",
             "diem-danh",

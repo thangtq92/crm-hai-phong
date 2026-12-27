@@ -18,7 +18,7 @@ Cuối giờ | Mục Cần làm về 0 là xong
 
 ## Đầu giờ
 
-Mở màn Việc hôm nay. Nhân viên sale đăng nhập là vào thẳng màn này.
+Mở màn Việc hôm nay. Đăng nhập xong, bấm tên dự án ở [Trang của tôi](trang-cua-toi) là tới màn này.
 
 :::hinh ban-viec Nhìn thanh tiến độ, rồi làm danh sách từ trên xuống
 tien | Hôm nay được bao nhiêu | Đã xong mấy việc trên tổng số việc cả ngày.

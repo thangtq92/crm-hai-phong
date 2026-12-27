@@ -66,6 +66,7 @@ App.page('suc-khoe', {
       ${viec.length ? html`<section class="khoi sk-viec"><h2>Việc nên làm</h2><ol>${viec.map(x => html`<li class="${x.muc}"><i>${icon(NHOM.find(n => n[0] === x.nhom)[2])}</i><div><b>${x.ten}</b><p>${x.ct}</p></div><p class="sk-lam">${x.lam}</p>${x.man ? html`<a class="nut be" href="#${x.man}">Mở</a>` : ''}</li>`)}</ol></section>` : ''}
       <section class="khoi sk-cb ${dsCb.length ? '' : 'gon'}"><div class="khoi-dau"><div class="tab" role="group" aria-label="Cảnh báo">${[['mo', `Cảnh báo đang mở (${dangMo.length})`], ['xong', `Đã ổn lại (${daXong.length})`]].map(([k, t]) => html`<button type="button" data-cb="${k}" aria-pressed="${k === xemCb}">${t}</button>`)}</div>${dsCb.length ? '' : html`<p class="mo">${xemCb === 'xong' ? 'Chưa có cảnh báo nào đã ổn lại.' : 'Không có cảnh báo nào. CRM tự soi mỗi phút, có chuyện sẽ báo ở chuông.'}</p>`}${d.chu ? html`<button type="button" class="nut" data-nguong>${icon('caidat')}Mức cảnh báo</button>` : ''}</div>${dsCb.length ? html`<div class="bang the" data-bang-cb></div>` : ''}</section>
       ${so4}
+      <div data-hieu-nang></div>
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
         <section class="khoi" data-sk-noi="may"><div class="khoi-dau"><h2>Máy chủ đang dùng</h2><small class="mo">${coSaBan ? 'Số ngay lúc này' : 'Số một phút trước'}</small></div>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
           ${rieng.length ? html`<p class="sk-rieng">${rieng.map(([k, v]) => html`<span>${tenMa[k] || k} <b class="so">${fmt.so(v)} MB</b></span>`)}</p>` : ''}<div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
@@ -91,6 +92,7 @@ App.page('suc-khoe', {
       const loat = [{ ten: 'Trả lời tốt', so: gs.luu.map(r => r[0] + r[1]), mau: BD.MAU[0] }, { ten: 'Bị từ chối', so: gs.luu.map(r => r[2]), mau: BD.MAU[2] }, { ten: 'Bị hỏng', so: gs.luu.map(r => r[3]), mau: BD.MAU[4] }];
       ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
     }
+    App.hieuNang($('[data-hieu-nang]', el));
     if (dsCb.length) App.chiaTrang($('[data-bang-cb]', el), dsCb, bangCb);
     if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot], api: so => KetNoiApi.ve($('.kn', el), so), may: ds => ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
       const e = $(`[data-tuc="${ten}"]`, el), { so, muc } = ds[i]; if (!e || so == null) return;

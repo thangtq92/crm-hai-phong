@@ -40,6 +40,7 @@ MAN = {
     'dong-bo': ('Đồng bộ POS', 'Đơn và hàng đi về giữa CRM và POS, mục nào còn kẹt.', 'hai_chieu', 'bang', '#5b6f8c'),
     'nap-so-lieu': ('Nạp dữ liệu cũ', 'Đưa số liệu cũ từ tệp vào CRM, kiểm trước khi ghi.', 'len', 'bang', '#5b6f8c'),
     'cai-dat': ('Cài đặt', 'Quy trình chăm khách, phân quyền và cách làm việc của dự án.', 'caidat', 'the', '#5b6f8c'),
+    'trang-toi': ('Trang của tôi', 'Số của bạn hôm nay, việc được giao, chấm công và bảng vinh danh.', 'diem', 'the', '#c08a1c'),
     'chon': ('Vào dự án', 'Chọn dự án bạn đang phụ trách để bắt đầu làm việc.', 'phai', 'the', '#2f7de1'),
     'tong-quan': ('Tổng quan', 'Tình hình cả công ty trên một màn: doanh thu, đơn, nhân sự, rủi ro.', 'dong_ho', 'duong', '#2f7de1'),
     'muc-tieu': ('Mục tiêu và giao việc', 'Mục tiêu từng quý, kết quả cần đạt và việc của từng người.', 'dich', 'cot', '#2f7de1'),

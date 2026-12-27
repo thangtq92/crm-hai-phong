@@ -11,12 +11,13 @@ Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đ
 
 Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, không có nút lưu chung.
 
-## Sáu mục, cần gì vào đó
+## Bảy mục, cần gì vào đó
 
 | Mục | Vào khi cần |
 |---|---|
 | [[Thông báo]] | Chọn loại tin nào được báo, tin nào là gấp |
 | [[Công ty]] | Đổi tên công ty ở trang đăng nhập |
+| [[Trang của tôi]] | Xóa dữ liệu mẫu ở trang đầu và bảng vinh danh, sửa câu của ngày |
 | [[Giờ làm]] | Xem ca làm, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
 | [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu |
 | [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |

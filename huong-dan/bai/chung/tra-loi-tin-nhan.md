@@ -36,6 +36,10 @@ CRM báo khi khách nóng chờ {{loi/crm/nguon/pk_chat.py:CHO_NONG}} phút mà 
 - Trả lời bình luận thì mọi người đều thấy. Đừng ghi số điện thoại, địa chỉ của khách ở đó.
 :::
 
+:::luu-y
+Mỗi ảnh gửi khách tối đa 500 KB. Gửi quá nhanh, hoặc gửi một câu tới lần thứ sáu trong một phút, thì CRM bảo chờ một chút và tin đó chưa tới khách. Mức này để khách không bị dội tin và Page không bị Facebook hạn chế.
+:::
+
 ## Lên đơn từ tin nhắn
 
 Khách đồng ý mua thì bấm [[Tạo đơn]]. CRM gom sẵn món, tên, số điện thoại, địa chỉ tìm thấy trong tin nhắn.

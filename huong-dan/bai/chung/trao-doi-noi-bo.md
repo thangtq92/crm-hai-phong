@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
+tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -31,7 +31,9 @@ Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm b�
 Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
 :::luu-y
-Ảnh tối đa 1 MB. Ảnh nặng hơn thì CRM báo và cho thu nhỏ rồi gửi. Chat không gửi được video, hãy dán link video vào tin.
+Ảnh tối đa 1 MB. Ảnh nặng hơn thì CRM báo và cho thu nhỏ rồi gửi. Mỗi tin tối đa 6 ảnh. Chat không gửi được video, hãy dán link video vào tin.
+
+Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu, thì CRM bảo chờ một chút. Cố gửi tiếp nhiều lần thì phần gửi tin tạm khóa 5 phút, rồi tự mở lại. Làm việc bình thường không chạm tới mức này.
 
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat kèm nút [[Gửi lại]]. Bấm là gửi tiếp, không ra hai tin.
 :::

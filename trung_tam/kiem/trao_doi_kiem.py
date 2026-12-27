@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May, Nguoi  # noqa: E402
 
 T = '/tt/api/tc/'
-JPG = b'\xff\xd8\xff\xe0' + b'anh bia' * 20
+JPG = b'\xff\xd8\xff\xe0\0\x10JFIF\0' + b'\0' * 9 + b'\xff\xc0\0\x11\x08\0\x32\0\x64\x03' + b'anh bia' * 20  # 100 x 50
 with May(8731) as m:
     kt = m.kt
     chu, hr, tn, a, b, c, la = (m.nguoi(t) for t in ('chu', 'hr', 'tn', 'a', 'b', 'c', 'la'))

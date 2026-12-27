@@ -125,7 +125,7 @@ def kiem(t):
     ok('thẻ của Page về CRM kèm màu', ['HỦY ĐƠN', '#b01217'] in d['the'], d['the'])
 
     # ---------- Trả lời, thẻ, ghi chú, ảnh ----------
-    g.anh['k-h-nong'] = b'\x89PNG\r\n\x1a\n' + b'0' * 50
+    g.anh['k-h-nong'] = b'\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x28\0\0\0\x28' + b'0' * 50
     r = s1.post('chat/anh', hoi='h-nong')
     ok('sale lấy được ảnh đại diện khách của mình', r[0] == 200 and r[1] == g.anh['k-h-nong'], r)
     ok('sale khác không lấy được ảnh khách', s2.post('chat/anh', hoi='h-nong')[0] == 404)
@@ -178,6 +178,14 @@ def kiem(t):
     n = len(g.ghi)
     ok('mở xem thì đánh dấu đã đọc bên Pancake, đọc rồi thì thôi', s2.post('chat/doc', id='h-am')[0] == 200 and s2.post('chat/doc', id='h-am')[0] == 200 and len(g.ghi) == n + 1 and g.ghi[-1][0].endswith('/h-am/read'), g.ghi[n:])
     ok('để lại chưa đọc', s2.post('chat/doc', id='h-am', chua=True)[0] == 200 and 'h-am' in lo(tin='chua_doc'))
+    # Gửi dồn: chặn trước khi gọi Pancake, khách không bị dội tin
+    n = len(g.ghi)
+    lap = [ql.post('chat/gui', id='h-bl', chu='Dạ em chào chị')[0] for _ in range(7)]
+    ok('lặp một câu tới lần thứ sáu thì dừng, khách không nhận thêm', lap[:5] == [200] * 5 and lap[5:] == [429] * 2 and len(g.ghi) == n + 5, lap)
+    don_ = [ql.post('chat/gui', id='h-bl', chu=f'Dạ mẫu số {i}')[0] for i in range(12)]
+    ok('gửi quá nhanh thì bị bảo chờ, người khác vẫn gửi được', 429 in don_ and don_[0] == 200 and len(g.ghi) == n + 5 + don_.count(200) and s1.post('chat/gui', id='h-nong', chu='Dạ em đây ạ')[0] == 200, don_)
+    bom = png[:16] + b'\0\0\x4e\x20' * 2 + png[24:]
+    ok('ảnh vài KB nhưng bung ra 400 triệu điểm bị chặn', s1.goi('POST', '/api/chat/len_anh?id=h-nong', raw=bom)[0] == 400)
     ql.post('chat/cai/gui', bat=False)
     n = len(g.ghi)
     ok('quản lý tắt trả lời thì không lệnh ghi nào đi', s1.post('chat/gui', id='h-nong', chu='a')[0] == 400 and s1.post('chat/the', id='h-nong', the='1', them=True)[0] == 400 and len(g.ghi) == n and s1.get('chat/xem', id='h-nong')[1]['gui'] is False)

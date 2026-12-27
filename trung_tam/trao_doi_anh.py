@@ -3,7 +3,7 @@ import os
 import time
 
 from . import anh as kho
-from . import nen
+from . import chan_don, nen
 from .nen import Loi, Tep, route
 
 ANH_NANG = 1024 * 1024  # 1 MB một ảnh
@@ -31,12 +31,16 @@ def nhan(x, thu_muc):
         raise Loi('Chỉ gửi được ảnh. Video thì hãy gửi link')
     if len(x.raw) > ANH_NANG:
         raise Loi('Ảnh nặng quá 1 MB, thu nhỏ rồi gửi lại', 413)
+    if kho._m.loai(x.raw) and not chan_don.anh_an_toan(x.raw):
+        raise Loi('Ảnh hỏng hoặc kích thước quá lớn. Chụp lại màn hình ảnh rồi gửi')
+    chan_don.qua(x.user['id'], 'anh')
+    chan_don.qua(x.user['id'], 'anh_nang', len(x.raw))
     ma = _kho.ghi_anh(thu_muc, x.raw, x.q.get('nho', ''), x.user['id'], ANH_NGAY, ANH_NANG)
     os.utime(os.path.join(thu_muc, ma))  # ảnh cũ chọn lại: tính là vừa tải lên, để lượt dọn không xóa trước khi gửi
     return ma
 
 
-@route('POST', '/tt/api/tc/anh', raw=True)
+@route('POST', '/tt/api/tc/anh', raw=1_500_000)  # hơn mức cho phép một chút để còn báo được câu dễ hiểu; nặng hơn nữa thì không đọc
 def tai_anh(x):
     return {'ma': nhan(x, THU_MUC)}
 

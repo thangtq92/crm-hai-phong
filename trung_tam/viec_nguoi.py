@@ -101,7 +101,7 @@ def ghi_tep(d, viec_id, tep, uid, buoc_id=None):
         chen(d, 'giao_viec_tep', {'viec_id': viec_id, 'buoc_id': buoc_id, 'kieu': t['kieu'], 'nd': t['nd'], 'ten': t.get('ten', ''), 'rong': t.get('rong'), 'cao': t.get('cao'), 'ai': uid, 'luc': bay_gio()})
 
 
-@route('POST', '/tt/api/viec/anh', raw=True)
+@route('POST', '/tt/api/viec/anh', raw=1_500_000)
 def tai_anh(x):
     return {'ma': A.nhan(x, THU_MUC)}
 

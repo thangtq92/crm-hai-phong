@@ -1,0 +1,8 @@
+{
+  "luc": "2026-12-27",
+  "noi": "bản sao trên máy thử, dữ liệu bịa, không bắn tải vào máy chủ đang dùng",
+  "ds": [
+    {"ten": "Cỡ dữ liệu hiện nay", "don": 12000, "nguoi": 50, "giua": 0.08, "p95": null, "lau": 0.78, "ket": "tot", "ghi": "50 người mở màn cùng lúc, ai cũng xong trong chưa đầy 1 giây"},
+    {"ten": "Gấp 8 lần hiện nay", "don": 100000, "nguoi": 20, "giua": 1.04, "p95": 3.01, "lau": 3.84, "ket": "canh", "ghi": "Sau tối ưu bản 3.59. Trước đó lượt lâu nhất là 20,54 giây. Chăm lại khách và báo cáo cả năm còn chậm"}
+  ]
+}

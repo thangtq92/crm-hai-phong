@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -145,3 +145,12 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 :::do
 Dòng chữ đầu màn màu xanh, không còn cảnh báo đang mở, Sổ lỗi không còn lỗi nào nhiều người gặp.
 :::
+
+## CRM chịu được bao nhiêu người, bao nhiêu đơn
+
+Khối [[Hiệu năng, chịu tải]] có hai phần:
+
+- Hàng ô là số thật 7 ngày qua: mỗi lượt mở phải chờ bao lâu, lúc đông nhất có mấy người dùng cùng lúc, có lượt nào hỏng không.
+- Bảng [[Mức thử]] là kết quả thử trên một bản sao với dữ liệu bịa, để biết trước khi đơn tăng gấp nhiều lần thì chỗ nào chậm. Việc thử không chạm vào CRM đang dùng.
+
+Ô [[Lúc chậm]] dưới 1 giây là tốt. Từ 3 giây trở lên thì báo người phụ trách kỹ thuật.

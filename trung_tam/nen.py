@@ -71,7 +71,7 @@ ROUTES = {}
 
 def route(method, path, vai=(), raw=False, mo=False):
     """path đầy đủ, bắt đầu bằng /tt/api/. vai=('chu','nhan_su'): cần một trong các vai hệ thống đó; bỏ trống = ai đăng nhập cũng gọi được.
-    Chủ hệ thống luôn được. raw=True: x.raw là bytes tệp tải lên (tới 12 MB). mo=True: chưa đăng nhập cũng gọi được."""
+    Chủ hệ thống luôn được. raw=True: x.raw là bytes tệp tải lên (tới 12 MB), raw=<số byte>: mức riêng. mo=True: chưa đăng nhập cũng gọi được."""
     vai = (vai,) if isinstance(vai, str) else tuple(vai)
     if not path.startswith('/tt/api/') or set(vai) - set(VAI):
         raise RuntimeError(f'Khai báo sai {method} {path}')
