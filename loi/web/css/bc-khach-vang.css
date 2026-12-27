@@ -1,8 +1,5 @@
 /* Báo cáo Chăm khách */
-.kv-nhom { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-.kv-nhom button { display: grid; gap: 2px; align-content: start; padding: 12px 14px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); color: var(--chu); font: inherit; text-align: left; cursor: pointer; }
-.kv-nhom button:hover:enabled { border-color: var(--chinh); } .kv-nhom button[aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); } .kv-nhom button:disabled { color: var(--chu-mo); cursor: default; }
-.kv-nhom b { font-size: 22px; font-weight: 680; line-height: 1.2; } .kv-nhom b.gap { color: var(--do); } .kv-nhom span { font-size: 14px; line-height: 1.35; }
+.kv-nhom .tm-nhom { margin: 0; } .kv-nhom .tm-nhom > * { background: var(--mn); box-shadow: none; } .kv-nhom .tm-nhom > .rong { background: var(--nen); } .kv-nhom .tm-nhom > .rong i { opacity: .45; } .kv-nhom .tm-nhom small { white-space: normal; line-height: 1.3; }
 .kv-lam { display: flex; gap: 10px; margin: 14px 0; font-weight: 600; } .kv-lam .icon { flex: none; margin-top: 2px; color: var(--chinh); }
 .kv-ds { list-style: none; margin: 0; padding: 0; } .kv-ds li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--vien); }
 .kv-ai { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 10px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .kv-ai:hover b { color: var(--chinh); text-decoration: underline; }
@@ -10,15 +7,13 @@
 .kv-ds .nut { flex: none; }
 .kv-so { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; }
 .kv-mon td:last-child { max-width: 420px; } .kv-mon td small.kv-cung { display: inline; }
-@media (max-width: 1180px) { .kv-nhom, .kv-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1180px) { .kv-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-  .kv-nhom, .kv-so { grid-template-columns: 1fr 1fr; } .kv-mon td:last-child { max-width: none; }
+  .kv-so { grid-template-columns: 1fr 1fr; } .kv-mon td:last-child { max-width: none; }
   .kv-ds .nut .so { display: none; } .kv-ds .nut { width: 44px; padding: 0; justify-content: center; }
 }
 
 /* Dòng gợi ý trong hồ sơ khách */
 
-/* Icon của nhóm nằm cùng hàng với số, nhìn icon là biết nhóm nào */
-.kv-nhom button { grid-template-columns: minmax(0, 1fr) auto; } .kv-nhom button .o-icon { grid-column: 2; grid-row: 1; width: 28px; height: 28px; border-radius: 8px; } .kv-nhom button b { grid-column: 1; grid-row: 1; } .kv-nhom button > span { grid-column: 1 / -1; }
 /* Màn rộng: danh sách khách chia hai cột, khỏi kéo dài và khỏi trống giữa dòng */
 @media (min-width: 1181px) { .kv-ds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } }

@@ -24,10 +24,10 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | POST /api/khach/ghi_chu | id,note | thêm activity type 'ghi_chu' |
 | POST /api/khach/giao | ids[],owner_id hoặc chia_deu:[owner_ids] | quản lý; {so} |
 | POST /api/khach/xoa | id | quản lý; xóa hẳn khách và mọi dữ liệu kèm; khách có đơn thì báo lỗi |
-| GET /api/bang | owner,q | {cot:[{status, tong, ds:[gọn ≤60]}]} đủ 12 PIPELINE + 7 NGOAI_LE, đúng thứ tự; gọi rules.quet |
+| GET /api/bang | owner,q | {cot:[{status, tong, ds:[gọn ≤60]}], tre:{status: số khách có việc quá hạn, tính mọi khách cùng bộ lọc; tải thêm một cột thì không có}} đủ 12 PIPELINE + 7 NGOAI_LE, đúng thứ tự; gọi rules.quet |
 | GET /api/viec | tu,den,owner,kind,tt ('cho' mặc định) | {ds:[viec] theo due rồi id}. Không truyền `tu` = gồm cả quá hạn. Gọi rules.quet. ≤1000 |
 | GET /api/viec/dem | | {can_lam, qua_han (quản lý: cả đội; sale: của mình), cd_v (đổi khi cài đặt đổi ⇒ tải lại /api/meta), hom_nay, quản lý: xin_giam, sao_luu_loi; sale: diem_moi} |
-| GET /api/viec/hom_nay | owner (mặc định: sale=mình; quản lý= tất cả nếu trống) | {qua_han:[viec], hom_nay:[viec], sap_toi:[viec 3 ngày tới], xong: số việc xong hôm nay, chua_giao: số khách chưa có người phụ trách (sale=0)} |
+| GET /api/viec/hom_nay | owner (mặc định: sale=mình; quản lý= tất cả nếu trống) | {qua_han:[viec], hom_nay:[viec], sap_toi:[viec 3 ngày tới], xong: số việc xong hôm nay, chua_giao: số khách chưa có người phụ trách (sale=0)}. Thêm goi=1 (Trợ lý cuộc gọi): {ds, tong, qua_han, hom_nay, hen_sau, xong, tong_loc}, ba số giữa cộng lại bằng tong; loc=qua_han, hom_nay, hen_sau chỉ lọc ds và tong_loc |
 | GET /api/viec/thang | thang=YYYY-MM,owner,kind | {ngay:{'YYYY-MM-DD':{tong,follow,cskh,goi,khac}}} việc 'cho' |
 | POST /api/viec/doi | id,due | dời ngày (≥ hôm nay), ghi activity |
 | POST /api/viec/them | customer_id,title,due | kind 'khac'; khách dnc ⇒ lỗi |
@@ -38,7 +38,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/su_co | tt | quản lý thấy hết, sale thấy của khách mình; {ds:[incidents+name,phone,user_name,assignee_name]} |
 | POST /api/su_co/tao | customer_id,product,lot,occurred,severity('Nhẹ'/'Vừa'/'Nặng'),description | chuyển quản lý phụ trách (quản lý active đầu tiên, ưu tiên không phải tài khoản mẫu); lưu prev_status; việc 'cho' goi/follow/cskh/khac của khách → 'tam_dung'; trạng thái 'Khiếu nại' (trừ khi dnc); việc 'su_co' cho người phụ trách hạn hôm nay. Mỗi khách chỉ một sự cố đang xử lý |
 | POST /api/su_co/xong | id,resolution | quản lý; việc su_co → xong; việc 'tam_dung' → cho; các mốc đã trôi qua chỉ giữ mốc gần nhất và dời về hôm nay; trả về prev_status (nếu là 'Khiếu nại' hoặc trống thì 'Đang CSKH'); dnc thì giữ nguyên |
-| GET /api/diem | user_id,tu,den | {ds:[scores+user_name,reviewer_name; points/comments là object], tb:[{user_id,name,so,diem_tb}] chỉ phiếu đã xếp loại}. Sale chỉ thấy của mình |
+| GET /api/diem | user_id,tu,den | {ds:[scores+user_name,reviewer_name; points/comments là object], tb:[{user_id,name,so,diem_tb}] chỉ phiếu đã xếp loại}. Có trang thì thêm xep_loai {xếp loại: số phiếu trong kỳ}; loai=<một xếp loại> chỉ lọc ds và tong. Sale chỉ thấy của mình |
 | POST /api/diem/luu | id?,user_id,call_code,call_date,points{0..9:int},comments{0..9},violation,strength,improve,commitment | quản lý. Đủ 10 điểm và violation Có/Không mới xếp loại: Có⇒'Không đạt'; ≥90 'Xuất sắc'; ≥85 'Tốt'; ≥70 'Đạt'; còn lại 'Chưa đạt'. Trả {id,total,rank} |
 | POST /api/diem/xoa | id | quản lý |
 | GET /api/bao_cao | tu,den,owner | xem dưới. Sale chỉ thấy số của mình |
@@ -85,7 +85,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 - **GET /api/dashboard** (quản lý; `tu, den`): `{nay: <như bao_cao>, truoc: {tu, den, tong, theo_ngay}, can: {qua_han, su_co, xin_giam, don_tre, chua_giao, chua_thu, tien_chua_thu}}`. Số lấy từ `bao_cao()`, không tính riêng. Biểu đồ dùng `BD` trong `bieu-do.js`.
 
-- **GET /api/cham_lai** (quản lý; `tu, den`): `{tu, den, tong:{A,B,C,M: DONG+HAN}, truoc:{tu,den,tong}, chi_tiet:{A|B|C:{theo_moc,theo_ly_do,theo_nguon,theo_nv}, riêng B thêm theo_tuoi,theo_dot}, tu_dat:{so,tien}, co_mau, quy_tac:{nguoi:30,tinh_don:15,it_mau:30}}`; mỗi bảng trong chi_tiet là `[DONG]`.
+- **GET /api/cham_lai** (quản lý; `tu, den`): `{tu, den, tong:{A,B,C,M: DONG+HAN}, truoc:{tu,den,tong}, chi_tiet:{A|B|C:{theo_moc,theo_ly_do,theo_nguon,theo_nv}, riêng B thêm theo_tuoi,theo_dot}, theo_ngay:{A|B|C|M:[{ngay,khach,don_con,doanh_thu}] theo ngày chăm, chỉ ngày có chăm}, tu_dat:{so,tien}, co_mau, quy_tac:{nguoi:30,tinh_don:15,it_mau:30}}`; mỗi bảng trong chi_tiet là `[DONG]`.
   - Nhóm: A đang theo, B data nguội, C khách cũ, M data mới (chỉ để so). Không cộng chung tỷ lệ chốt của A, B, C. Kỳ tính theo **ngày chăm**, không theo ngày lên đơn.
   - DONG = `{khoa,name, khach (đã chăm), noi (nói chuyện được), tu_choi, chot (có đơn không hủy/hoàn), lan (số lần liên hệ), don (mọi đơn), don_con (trừ hủy/hoàn), giao, dang_giao, doanh_thu (chỉ đơn Giao thành công)}`. khach, noi, tu_choi, chot đếm theo khách.
   - HAN = `{den_han (khách có việc tới hạn trong kỳ, tính đến hôm nay), da_cham_han (trong số đó đã được chăm từ ngày hẹn trở đi, hoặc việc đã xong trong kỳ), viec, dung_hen (xong đúng ngày hoặc sớm hơn, `tre`=0), da_doi (đếm theo việc), chua_du (lần nói chuyện cuối chưa quá 15 ngày, chưa có đơn, không từ chối)}`.
@@ -103,6 +103,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **diem**: nhận `trang, moi_trang`; khi có trang trả thêm `chung, theo_thang, thang, kem`; `tb` thêm `tc[10]`. **su_co** có phân trang, `tong`. **nhat_ky** thêm `tu, den, moi_trang`.
 - **bao_cao**, **dashboard** thêm `tia, san_pham, tong.giao_chua_thu, tong.gio_phan_hoi, can.khoa`, và `truoc` khi gửi `so_sanh=1`.
 - **Báo cáo con**: GET /api/bao_cao/{doanh_so|khach_hang|san_pham|hieu_qua|nhan_su|hoi_thoai} (`tu, den, owner`), mỗi mục một tệp `crm/bc_<mục>.py` + `web/js/bc-<mục>.js`, đăng ký bằng `App.baoCao(id, {ten, quyen, ve})`; phần chung ở `crm/bc_chung.py`. Mốc chia nhóm khách theo ngày mời mua lại của từng dự án (`quy_trinh.mua_lai()`), không viết cứng số ngày ở báo cáo hay việc nhắc.
+- **Quảng cáo chung** (màn `mkt-quang-cao`): GET /api/mkt/hieu_qua (`tu, den`) có thêm `theo_ngay: [{ngay, doanh_thu}]`, đủ mọi ngày của kỳ tới hôm nay, cộng lại bằng `tong.doanh_thu` (chỉ các đơn đã khớp camp); không có quyền `mkt_tien` thì không trả. GET /api/mkt/chi (`tu, den, trang, moi`) có thêm `theo_ngay: [{ngay, chi}]` (ngày có chi) và `theo_camp: [{id, ten, chi}]`, tính trên cả kỳ chứ không theo trang, cùng phạm vi với `tien` nên cộng lại bằng `tien`.
 - **Chăm khách, Phân tích** (chỉ dự án có kết nối): GET /api/bao_cao/khach_vang, …/khach_vang/ds (nhom, trang, moi_trang); GET /api/bao_cao/tuy_chinh (ch = JSON), …/khai, …/gia_tri, …/don, …/de_xuat; POST …/luu, …/xoa. /api/khach/xem trả thêm goi_y. Xem crm/bc_tuy_chinh.py, crm/khach_vang.py.
 
 - **Sửa đơn** (quyền don_tao, đơn Bán còn Chờ giao): GET /api/don/sua_xem?id trả đơn, món, ưu đãi, `dau`; `vi` khác rỗng là chưa sửa được món, tiền. POST /api/don/sua_hang {id, dau, dong[{ma,mau_sac,size,so_luong,gia}], discount, ship, pay, eta, receiver, phone, address, note, combo, qua, giu_ud, giu_qua, tong, hang}. `dau` cũ hoặc `tong` lệch thì 409. Giá cũ giữ được cho đúng số món đã đặt; đổi đơn giá cần quyền don_giam.
@@ -159,3 +160,15 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 - `crm/api_mau.py`: lớp `K` (một khách chạy lại theo thời gian) và 50 khách dựng tay; `crm/mau_day_du.py`: khoảng 620 khách theo nhóm, gọi qua `them(db, ql, sale, ds)`. Đổi luật trong `rules.py` thì sửa `K`/`KC` theo; `kiem_tra.py` có phép kiểm trạng thái khách mẫu khớp đơn và lịch.
 - Biến `CRM_CONG_KHAI` (tên header mang IP thật, vd `CF-Connecting-IP`) bật chế độ bản thử: khóa tạo quản lý đầu tiên, xóa mẫu, sửa nhân viên, đổi mật khẩu; cookie Secure. Chỉ dùng cùng `CRM_HOST=127.0.0.1` và DB riêng. Xem thư mục `crm-ban-thu` bên cạnh.
 - Đơn cũ nhập từ tệp (`cu=1`) không tính vào doanh thu, số đơn và tỷ lệ chốt.
+
+## Số cho phần hình đầu màn (27/12)
+Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền với danh sách. Màn chỉ xin khi phần biểu đồ đang mở.
+- GET /api/don `hinh=1` thêm `hinh`: `ngay` [{ngay, tien, so}] 14 ngày gần nhất (tiền, đơn được tính doanh thu); `ket` [{muc, so, tre}] đơn chưa xong ở mỗi chặng, mọi ngày. Theo `owner`, `cua_hang`, không theo kỳ và các bộ lọc khác.
+- GET /api/pos/hoan thêm `so.phieu` (phiếu đổi trả trong kỳ). `hinh=1` thêm `hinh`: `cho` [tới 3, 4 đến 7, 8 đến 10, quá 10 ngày] cộng lại bằng `so.ve`; `ly_do` [{ten, so}] cộng lại bằng `so.cuu`; `tuan` 8 tuần [{tu, den, hoan, xong}].
+- GET /api/pos/kho thêm `hinh` {dem {d7, d14, d30, d90, dai, khong}, gap [{sp, ma, ten, ban, ngay}], lau [...]}, là null khi xem riêng một kho hoặc chưa đủ 3 ngày đơn. Lọc theo nhóm: `con=d7|d14|d30|d90|dai|khong`.
+- GET /api/san_pham `hinh=1` thêm `hinh` {tong, so_ma, ngay [{ngay, so}], top [{ma, ten, so, ton?}]}: món bán trong 14 ngày; người không có quyền xem_het chỉ tính khách mình phụ trách.
+- GET /tt/api/ns/ho-so thêm `tt=sap_het` (hợp đồng, thử việc sắp hết), `dem.sap_het`, `hinh` {phong [{id, ten, so}] theo phòng chính, cộng lại bằng `dem.lam`; quan_so 12 tháng [{thang, so}]; vao, nghi trong khoảng đó; tham_nien (tháng)}.
+- GET /tt/api/ns/don: `xem=tat-ca` thêm `dem` {tt {cho, duyet, tu_choi, huy}, loai {loại: số}}, mỗi nhóm đếm theo bộ lọc còn lại; `xem=duyet|tat-ca` thêm `tuan` 7 ngày từ hôm nay [{ngay, le, ds [{id, nv, loai, buoi, trang_thai}]}], chỉ người được xem, không kèm lý do.
+- GET /tt/api/ns/bang/thang (không có `nv`) thêm `tung_ngay` [{ngay, dung, tre, thieu, vang, nghi}] và `hay_tre` [{nv, lan, phut}] tới 6 người; đếm ở phòng chính, không theo `nhom`.
+- GET /tt/api/ns/luong/thang thêm `co_luong`, `theo_phong` [{id, ten, nguoi, chi_phi}] cả công ty, `truoc` tới 5 tháng đã duyệt [{thang, thuc_linh, nguoi}] theo `phong`. Nhân sự (chỉ xem mức lương) không nhận các trường này.
+- GET /tt/api/so-loi thêm `hinh` {theo_ngay 14 ngày [{ngay, lan}] theo `ma`; theo_da {ma: số lỗi} ở mục đang xem}.

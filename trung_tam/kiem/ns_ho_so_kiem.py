@@ -54,7 +54,7 @@ with May(8721) as m:
 
     # ---------- Danh sách ----------
     d = ok('HR xem danh sách', hr.get(A))
-    kt('đủ 7 người', d['tong'] == 7 and d['dem'] == {'lam': 7, 'thu_viec': 0, 'nghi': 0}, d['dem'])
+    kt('đủ 7 người', d['tong'] == 7 and d['dem'] == {'lam': 7, 'thu_viec': 0, 'nghi': 0, 'sap_het': 0}, d['dem'])
     kt('gợi mã kế tiếp', d['ma_moi'] == 'NV8', d['ma_moi'])
     kt('tài khoản chưa có hồ sơ', [t['ten_dang_nhap'] for t in d['nhac']['tai_khoan']] == ['la'], d['nhac']['tai_khoan'])
     kt('tìm không dấu', hr.get(A + '?tim=nguoi%20TN')[1]['tong'] == 1)
@@ -290,3 +290,11 @@ with May(8721) as m:
     c.close()
     d1, d2 = hr.get(A + '?tim=dong%20nguoi&trang=1')[1], hr.get(A + '?tim=dong%20nguoi&trang=3')[1]
     kt('phân trang', d1['tong'] == 25 and len(d1['ds']) == 10 and len(d2['ds']) == 5 and not {i['id'] for i in d1['ds']} & {i['id'] for i in d2['ds']})
+    # ---------- Số để vẽ đầu màn ----------
+    d = hr.get(A)[1]
+    h, q = d['hinh'], d['hinh']['quan_so']
+    kt('các phòng cộng lại đúng bằng số đang làm, không đếm hai lần người kiêm nhiệm', sum(p['so'] for p in h['phong']) == d['dem']['lam'], h)
+    kt('quân số: 12 tháng, tháng cuối bằng số đang làm', len(q) == 12 and q[-1]['thang'] == '2028-02' and q[-1]['so'] == d['dem']['lam'], q)
+    kt('vào trừ nghỉ bằng mức tăng giảm', q[-1]['so'] - q[0]['so'] == h['vao'] - h['nghi'], h)
+    s = hr.get(A + '?tt=sap_het&moi=100')[1]
+    kt('ô sắp hết hạn: số bằng danh sách, khớp phần nhắc', s['tong'] == s['dem']['sap_het'] == len({i['nv'] for i in s['nhac']['hop_dong'] + s['nhac']['thu_viec']}) == len(s['ds']), s['dem'])

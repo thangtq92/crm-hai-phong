@@ -165,17 +165,21 @@
         on(than, 'click', '[data-noi]', b => { const [ma, id] = b.dataset.noi.split(':'), k = ds.find(x => x.p.ma === ma); noi(ma, k.ds.find(n => n.id === +id), k.tai_khoan, lai); });
         return;
       }
-      ve(than, html`<div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}${chon('tt', [['1', 'Đang hoạt động'], ['0', 'Đã khóa']], '', { rong: 'Mọi trạng thái', nhan: 'Trạng thái' })}</div><div class="bang the" data-ds></div>`);
+      ve(than, html`<div data-o-tk></div><div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}</div><div class="bang the" data-ds></div>`);
+      /* Mỗi tài khoản thuộc đúng một ô: đang dùng, bỏ lâu, chưa vào, đã khóa. Số trên ô theo dự án và chữ đang tìm */
+      const moc = congNgay(homNay(), -7), nhomTK = x => !x.hoat_dong ? 'khoa' : !x.vao_luc ? 'chua' : x.vao_luc.slice(0, 10) > moc ? 'dang' : 'lau', O_TK = [['', 'Tất cả', 'khach', 'xanh', 'tài khoản'], ['dang', 'Đang dùng', 'xong', 'la', 'vào trong 7 ngày'], ['lau', 'Lâu chưa vào', 'dong_ho', 'cam', 'từ 7 ngày trở lên'], ['chua', 'Chưa vào lần nào', 'canh', 'do', 'nhắc đăng nhập'], ['khoa', 'Đã khóa', 'khoa', 'xam', 'không vào được']];
+      let xem = '';
       const loc = () => {
-        const f = App.form($('.loc', than)), t = goiTen(f.tim).join(' ');
-        return D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)) && (!f.tt || +f.tt === x.hoat_dong));
+        const f = App.form($('.loc', than)), t = goiTen(f.tim).join(' '), co = D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)));
+        ve($('[data-o-tk]', than), Tam.nhom({ thuoc: 'data-nhom-tk', dang: xem, nhan: 'Lọc tài khoản', ds: O_TK.map(([k, ten, i, mau, phu]) => { const n = k ? co.filter(x => nhomTK(x) === k).length : co.length; return { khoa: k, ten, icon: i, mau: n ? mau : 'xam', so: n, phu }; }) }));
+        return co.filter(x => !xem || nhomTK(x) === xem);
       };
       const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" class="${t.hoat_dong ? '' : 'ns-tat'}">
         <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td class="${!t.hoat_dong || !MAU_VAI[t.vai_he_thong] ? 'bo-dd' : 'goc-the'}">${MAU_VAI[t.vai_he_thong] ? html`<span class="tt ${MAU_VAI[t.vai_he_thong]}">${vaiHT(t.vai_he_thong)}</span>` : html`<span class="mo">${vaiHT(t.vai_he_thong)}</span>`}</td>
         <td class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
         <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
       const locLai = () => doi(loc());
-      on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai);
+      on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai); on(than, 'click', '[data-nhom-tk]', b => { xem = b.dataset.nhomTk; locLai(); });
       on(than, 'click', 'tr[data-id]', r => hopNguoi(D.ds.find(t => t.id === +r.dataset.id), lai));
       const mo = D.ds.find(t => t.id === +q.id);
       if (mo) { history.replaceState(null, '', '#nhan-su'); setTimeout(() => hopNguoi(mo, lai)); }

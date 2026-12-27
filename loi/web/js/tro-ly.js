@@ -92,28 +92,33 @@
 
   /* ================= Chọn khách ================= */
   async function veChonKhach(el, q) {
-    const het = App.co('xem_het'), trang = Number(q.trang) || 1, moi = soDong(), owner = het ? q.owner || '' : '';
-    const d = await layHang({ owner, trang, moi_trang: moi });
-    if (!d.ds.length && d.tong && trang > 1) return veChonKhach(el, { ...q, trang: Math.ceil(d.tong / moi) });
-    const dau = trang === 1 ? d.ds[0] : null, di = x => App.diToi('tro-ly', Object.fromEntries(Object.entries({ owner, trang, ...x }).filter(([n, v]) => v && !(n === 'trang' && +v === 1))));
+    const het = App.co('xem_het'), trang = Number(q.trang) || 1, moi = soDong(), owner = het ? q.owner || '' : '', loc = ['qua_han', 'hom_nay', 'hen_sau'].includes(q.loc) ? q.loc : '';
+    const d = await layHang({ owner, loc, trang, moi_trang: moi }), tongLoc = d.tong_loc ?? d.tong;
+    if (!d.ds.length && tongLoc && trang > 1) return veChonKhach(el, { ...q, trang: Math.ceil(tongLoc / moi) });
+    const dau = trang === 1 ? d.ds[0] : null, di = x => App.diToi('tro-ly', Object.fromEntries(Object.entries({ owner, loc, trang, ...x }).filter(([n, v]) => v && !(n === 'trang' && +v === 1))));
     const bang = (ds, chan) => html`<div class="bang the tro-ly-bang">${chan}<table><thead><tr><th>Khách</th><th>Việc</th><th>Hạn</th><th>Trạng thái</th>${het && !owner ? html`<th>Phụ trách</th>` : ''}<th></th></tr></thead><tbody>
       ${ds.map(v => html`<tr data-id="${v.customer_id || v.id}"><td class="dau-the"><div class="co-dd">${ddKhach(v)}<div><b>${v.name}</b><small class="so">${fmt.sdt(v.phone)}</small></div></div></td>
         <td class="ca-dong ${v.title ? '' : 'mo'}">${v.title || v.next_title || 'Chưa có lịch'}</td><td class="goc-the">${v.due ? hanViec(v) : v.next_due ? hanViec({ due: v.next_due }) : ''}</td><td class="bo-dd">${nhanTT(v.c_status || v.status)}</td>${het && !owner ? html`<td class="bo-dd">${v.owner_id ? html`<div class="co-dd">${ddNV(v.owner_id)}<span>${v.owner_name}</span></div>` : v.owner_name || 'Chưa giao'}</td>` : ''}
         <td class="phai-chu bo-dd"><button type="button" class="nut be" data-mo="${v.customer_id || v.id}" data-viec="${v.customer_id ? v.id : ''}">${icon('goi')}Gọi</button></td></tr>`)}</tbody></table></div>`;
 
     const ca = d.tong + d.xong, nutTrong = [['viec', 'Xem việc hôm nay', 'viec'], ['khach', 'Chọn từ danh sách khách', 'khach']].filter(x => App.duocVao(x[0]));
-    ve(el, html`<div class="dau"><div><h1>Trợ lý cuộc gọi</h1><p class="so">Còn <b>${d.tong}</b> khách${d.qua_han ? html`, <span class="qua-han">${d.qua_han} quá hạn</span>` : ''}, đã gọi <b>${d.xong}</b></p>${ca ? html`<div class="tro-ly-tien" title="Đã gọi ${d.xong} trong ${ca} khách hôm nay">${BD.vach(d.xong, ca, 'var(--tot)')}</div>` : ''}</div>
+    ve(el, html`<div class="dau"><h1>Trợ lý cuộc gọi</h1>
         <button type="button" class="nut" data-xem>Đọc kịch bản</button></div>
-      ${dau ? html`<section class="tro-ly-ke"><div class="tro-ly-ke-ai">${ddKhach(dau, 'to')}<div><small>${dau.sau ? 'Hẹn sớm nhất' : 'Gọi tiếp theo'}</small><h2><button type="button" data-ho-so="${dau.customer_id}" title="Mở hồ sơ">${dau.xung_ho} ${dau.name}</button></h2>
+      ${d.tong && 'hom_nay' in d ? Tam.nhom({ thuoc: 'data-muc-goi', dang: loc, nhan: 'Khách cần gọi theo hạn', ds: [{ khoa: '', ten: 'Cần gọi', so: d.tong, icon: 'goi', mau: 'xanh', phu: 'Quá hạn xếp trước' }, { khoa: 'qua_han', ten: 'Quá hạn', so: d.qua_han, icon: 'canh', mau: d.qua_han ? 'do' : 'xam', phu: d.qua_han ? 'Gọi trước' : 'Không trễ ai' },
+        { khoa: 'hom_nay', ten: 'Hôm nay', so: d.hom_nay, icon: 'lich', mau: 'la', phu: 'Gọi được ngay' }, { khoa: 'hen_sau', ten: 'Hẹn giờ', so: d.hen_sau, icon: 'dong_ho', mau: 'tim', phu: 'Chưa tới giờ khách hẹn' }] }) : ''}
+      ${dau ? html`<section class="tm-the tm-tien tro-ly-ke"><div class="tro-ly-ke-ai">${ddKhach(dau, 'to')}<div><small>${dau.sau ? 'Hẹn sớm nhất' : 'Gọi tiếp theo'}</small><h2><button type="button" data-ho-so="${dau.customer_id}" title="Mở hồ sơ">${dau.xung_ho} ${dau.name}</button></h2>
           <p><b>${dau.title}</b>, ${hanViec(dau)}</p><p class="mo"><span class="so">${fmt.sdt(dau.phone)}</span>${dau.wish ? `, mong muốn ${thuong(dau.wish)}` : ''}</p></div></div>
-        <button type="button" class="nut chinh" data-mo="${dau.customer_id}" data-viec="${dau.id}">${icon('goi')}Bắt đầu gọi</button></section>` : ''}
+        <button type="button" class="nut chinh" data-mo="${dau.customer_id}" data-viec="${dau.id}">${icon('goi')}Bắt đầu gọi</button>
+        <div class="tro-ly-tien"><span class="so">Đã gọi ${fmt.so(d.xong)}/${fmt.so(ca)}</span>${BD.vach(d.xong, ca, '#ffd98a')}<span class="so">Còn ${fmt.so(d.tong)} khách</span></div></section>` : ''}
       <div class="loc tro-ly-loc"><input type="search" data-tim-khach placeholder="Tìm tên hoặc số" aria-label="Tìm khách khác để gọi" autocomplete="off">
         ${het ? nvChon('owner', Number(owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' }) : ''}</div>
-      <div data-kq hidden></div><div data-hang class="${dau ? 'co-ke' : ''}">${d.ds.length ? bang(d.ds, phanTrang({ tong: d.tong, trang, moi }))
+      <div data-kq hidden></div><div data-hang class="${dau ? 'co-ke' : ''}">${d.ds.length ? bang(d.ds, phanTrang({ tong: tongLoc, trang, moi }))
+        : loc && d.tong ? html`<div class="khoi">${trong('Không có khách nào ở mục này', '', html`<button type="button" class="nut" data-muc-goi="">Xem ${fmt.so(d.tong)} khách cần gọi</button>`)}</div>`
         : html`<div class="khoi">${trong(d.xong ? 'Đã gọi hết khách cần gọi hôm nay' : 'Hôm nay chưa có khách nào cần gọi', 'Gõ tên hoặc số ở ô phía trên để gọi thêm.', nutTrong.length ? html`<div class="nhom-nut tro-ly-trong">${nutTrong.map(([m, ten, ic]) => html`<button type="button" class="nut" data-sang="${m}">${icon(ic)}${ten}</button>`)}</div>` : '')}</div>`}</div>`);
 
     const viecCua = new Map(d.ds.map(v => [String(v.customer_id), v.id]));
     on(el, 'click', '[data-xem]', () => App.diToi('tro-ly', { xem: 1 }));
+    on(el, 'click', '[data-muc-goi]', b => di({ loc: b.dataset.mucGoi, trang: 1 }));
     on(el, 'click', '[data-mo]', moKhachGoi);
     on(el, 'click', '[data-ho-so]', b => App.moKhach(b.dataset.hoSo));
     on(el, 'click', '[data-sang]', b => App.diToi(b.dataset.sang));

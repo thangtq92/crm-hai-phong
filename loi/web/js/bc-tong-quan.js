@@ -19,10 +19,10 @@
   const khoi = (ten, href, than, them = '') => html`<section class="khoi"><div class="khoi-dau">${BD.tieu(ten, href ? { than: html`<a href="${href}">${ten}${icon('phai')}</a>` } : {})}${them}</div>${than}</section>`;
   const rong = chu => html`<p class="mo">${chu}</p>`;
   /* Có báo cáo con để xem đủ thì chỉ hiện vài dòng đầu, không thì phần còn lại mở ra tại chỗ */
-  const dsNgang = (ds, opt, href) => {
-    const max = Math.max(0, ...ds.map(d => d.so));
+  const dsNgang = (ds, { top = TOP, ...opt }, href) => {
+    const max = opt.max ?? Math.max(0, ...ds.map(d => d.so));
     const ve1 = ds.some(d => d.dd) ? ngangAnh : BD.ngang;
-    return html`${ve1(ds.slice(0, TOP), { ...opt, max })}${ds.length > TOP && !href ? html`<details class="bc-tong-quan-them"><summary>Xem thêm ${dem(ds.length - TOP)}</summary>${ve1(ds.slice(TOP), { ...opt, max })}</details>` : ''}`;
+    return html`${ve1(ds.slice(0, top), { ...opt, max })}${ds.length > top && !href ? html`<details class="bc-tong-quan-them"><summary>Xem thêm ${dem(ds.length - top)}</summary>${ve1(ds.slice(top), { ...opt, max })}</details>` : ''}`;
   };
   /* Như BD.ngang nhưng đứng đầu dòng là ảnh nhân viên hoặc ảnh sản phẩm: {dd, ten, so, phu, href} */
   const ngangAnh = (ds, { dang = 'so', max }) => html`<ul class="ngang">${ds.map(d => html`<li><span class="co-dd">${d.dd}<span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.ten}</a>` : d.ten}</span></span><span class="thanh" aria-hidden="true"><i style="width:${BD.phan(d.so, max).toFixed(1)}%"></i></span><b class="so">${BD.chu(dang, d.so)}<small>${d.phu}</small></b></li>`)}</ul>`;
@@ -59,22 +59,27 @@
       const nv = App.co('xem_het') && !st.owner ? d.theo_sale.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.lien_he)) : [], dNV = den('nhan-su'), dHQ = den('hieu-qua'), dKH = den('khach-hang');
       const nguonKhach = kieu => {
         const cd = kieu === 'chien_dich', ds = (cd ? d.theo_chien_dich : d.theo_nguon).filter(x => x.data_moi || x.doanh_thu).sort((x, y) => y.doanh_thu - x.doanh_thu || y.data_moi - x.data_moi);
-        return ds.length ? dsNgang(ds.map(x => ({ ten: x.name, so: x.doanh_thu, phu: `${fmt.so(x.data_moi)} khách, chốt ${fmt.pt(x.chot, x.data_moi)}` })), { dang: BD.tienGon }, dHQ) : rong('Chưa có số liệu');
+        /* Dải chia đủ mọi nguồn; dòng chữ kể năm nguồn đứng đầu, phần gộp trong dải màu xám */
+        const mau = i => Tam.MAU[i < TOP ? i : 7], dong = (m, k = 0) => dongSo(m.map((x, i) => [html`${Hinh.cham(mau(i + k))}<span class="cat" title="${x.name}">${x.name}</span>`, BD.tienGon(x.doanh_thu), `${fmt.so(x.data_moi)} khách, chốt ${fmt.pt(x.chot, x.data_moi)}`]));
+        return ds.length ? html`${ds.some(x => x.doanh_thu > 0) ? Hinh.dai(ds.map((x, i) => ({ ten: x.name, so: x.doanh_thu, mau: mau(i) }))) : ''}<div class="bc-tong-quan-nguon">${dong(ds.slice(0, TOP))}${ds.length > TOP && !dHQ ? html`<details class="bc-tong-quan-them"><summary>Xem thêm ${dem(ds.length - TOP)}</summary>${dong(ds.slice(TOP), TOP)}</details>` : ''}</div>` : rong('Chưa có số liệu');
       };
+      /* Ba người đầu đứng bục, còn lại là thanh so với người đứng đầu */
+      const phuNV = x => html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, xep = [...nv].sort((x, y) => y.doanh_thu - x.doanh_thu), buc = Hinh.buc(xep.map(x => ({ ten: x.name, dd: ddNV(x.id), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), phu: phuNV(x), href: den('nhan-su', { owner: x.id }) }))), sau = buc ? xep.slice(xep.slice(0, 3).filter(x => x.doanh_thu > 0).length) : xep;
       const cum = coGi || nv.length || a.viec_qua_han ? [
-        nv.length ? khoi('Nhân viên', dNV, dsNgang(nv.map(x => ({ dd: ddNV(x.id), ten: x.name, so: x.doanh_thu, phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`, <span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, href: den('nhan-su', { owner: x.id }) })), { dang: BD.tienGon }, dNV)) : '',
-        khoi('Phễu khách mới', dHQ, a.data_moi ? html`<div class="bc-tong-quan-pheu">${BD.ngang(d.pheu.map(x => ({ ten: x.name, so: x.so, phu: fmt.pt(x.so, a.data_moi) })))}</div>` : rong('Kỳ này chưa có khách mới')),
+        nv.length ? khoi('Nhân viên', dNV, html`${buc}${sau.length ? dsNgang(sau.map(x => ({ dd: ddNV(x.id), ten: x.name, so: x.doanh_thu, phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`, <span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, href: den('nhan-su', { owner: x.id }) })), { dang: BD.tienGon, max: xep[0].doanh_thu, top: buc ? 2 : TOP }, dNV) : ''}`) : '',
+        khoi('Phễu khách mới', dHQ, a.data_moi ? Hinh.pheu(d.pheu.map(x => ({ ten: x.name, so: x.so }))) : rong('Kỳ này chưa có khách mới')),
         khoi('Nguồn khách', dHQ, html`<div data-nguon>${nguonKhach('nguon')}</div>`, html`<div class="tab" role="group" aria-label="Xem theo"><button type="button" data-nhom="nguon" aria-pressed="true">Nguồn</button><button type="button" data-nhom="chien_dich" aria-pressed="false">Chiến dịch</button></div>`),
-        khoi('Lý do chưa mua', dKH, d.ly_do.length ? dsNgang(d.ly_do.map(x => ({ ten: x.name, so: x.so })), {}, dKH) : rong('Chưa ghi lý do nào cho khách mới trong kỳ')),
-        khoi('Sản phẩm bán ra', den('san-pham'), d.san_pham.some(x => x.so) ? ngangAnh(d.san_pham.map(x => ({ dd: anhSP(x.ma, 'be'), ten: x.ten, so: x.so, phu: App.meta.du_an.don_vi })), { max: Math.max(...d.san_pham.map(x => x.so)) }) : rong('Kỳ này chưa có đơn')),
+        khoi('Lý do chưa mua', dKH, d.ly_do.length ? dsNgang(d.ly_do.map(x => ({ ten: x.name, so: x.so, mau: 'var(--m2)' })), {}, dKH) : rong('Chưa ghi lý do nào cho khách mới trong kỳ')),
+        khoi('Sản phẩm bán ra', den('san-pham'), d.san_pham.some(x => x.so) ? html`<div class="tm-hang bc-tong-quan-mon ${d.san_pham.length > 4 ? '' : 'mot'}">${[...d.san_pham].sort((x, y) => y.so - x.so).map((x, i) => html`<div title="${x.ten}">${anhSP(x.ma)}<span><b class="cat">${x.ten}</b><small class="so">${fmt.so(x.so)} ${App.meta.du_an.don_vi}</small></span><em class="so ${i < 3 ? 'dau' : ''}">${i + 1}</em></div>`)}</div>` : rong('Kỳ này chưa có đơn')),
         khoi('Gọi và chăm khách', den('hoi-thoai'), (() => {
           const t = k => d.theo_sale.reduce((s, x) => s + x[k], 0);
-          return dongSo([
-            ['Cuộc gọi', fmt.so(t('cuoc_goi')), t('cuoc_goi') ? `${fmt.pt(t('nghe_may'), t('cuoc_goi'))} nghe máy` : '', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn'],
+          const o = (pt_, chu, ghi, mau, giai) => html`<div title="${giai}">${Tam.vong({ pt: pt_, so: pt_ == null ? '–' : pt_ + '%', chu, mau })}<small class="so">${ghi}</small></div>`;
+          const vong = [t('cuoc_goi') && o(pt(t('nghe_may'), t('cuoc_goi')), 'nghe máy', `${fmt.so(t('cuoc_goi'))} cuộc gọi`, '#1f8f7a', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn'), a.khach_da_mua && o(pt(a.khach_mua_lai, a.khach_da_mua), 'mua lại', `${fmt.so(a.khach_mua_lai)}/${fmt.so(a.khach_da_mua)} khách từng mua`, '#7d68c4', 'Khách nhận từ 2 đơn trên tổng khách đã nhận hàng, từ trước tới nay, không theo kỳ đang chọn')].filter(Boolean);
+          return html`${vong.length ? html`<div class="bc-tong-quan-vong">${vong}</div>` : ''}${dongSo([
+            ...(t('cuoc_goi') ? [] : [['Cuộc gọi', '0', '', 'Cuộc gọi đã ghi trong kỳ, không tính tin nhắn']]),
             ['Phản hồi khách mới', choGoi(a.gio_phan_hoi), '', 'Từ lúc có khách tới lần gọi, nhắn đầu tiên. Một nửa số khách được liên hệ nhanh hơn mức này. Tính cả giờ nghỉ, không tính khách chưa liên hệ'],
             ['Việc quá hạn', html`<span class="${a.viec_qua_han ? 'qua-han' : ''}">${fmt.so(a.viec_qua_han)}</span>`, '', 'Tính đến hôm nay, không theo kỳ đang chọn'],
-            ['Khách từng mua lại', `${fmt.so(a.khach_mua_lai)}/${fmt.so(a.khach_da_mua)}`, a.khach_da_mua ? fmt.pt(a.khach_mua_lai, a.khach_da_mua) : '', 'Khách nhận từ 2 đơn trên tổng khách đã nhận hàng, từ trước tới nay, không theo kỳ đang chọn'],
-          ]);
+          ])}`;
         })()),
       ].filter(Boolean) : [];
 

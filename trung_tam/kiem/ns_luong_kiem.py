@@ -184,6 +184,15 @@ with May(8725) as m:
     trinh(S2)
     kt('mở chốt công thì bỏ bản trình', chu.post('/tt/api/ns/bang/mo-chot', {'thang': T, 'ly_do': 'thử xem'})[0] == 200 and D()['trinh'] is None)
 
+    # ---------- Số để vẽ đầu bảng lương ----------
+    r = D()
+    kt('chi phí theo phòng cộng lại bằng cả công ty, mỗi người một lần', sum(p['chi_phi'] for p in r['theo_phong']) == r['cong_tien']['chi_phi'] and sum(p['nguoi'] for p in r['theo_phong']) == r['co_luong'], r['theo_phong'])
+    kt('dải tiền chi đi đâu cộng lại bằng tổng chi phí', sum(r['cong_tien'][k_] for k_ in ('thuc_linh', 'bh', 'thue', 'tam_ung', 'tru', 'bh_dn')) == r['cong_tien']['chi_phi'], r['cong_tien'])
+    kt('nhân sự, nhân viên không nhận số tiền để vẽ', not {'theo_phong', 'truoc', 'cong_tien', 'co_luong'} & set(hr.get(L + 'thang?thang=' + T)[1]) and a.get(L + 'thang?thang=' + T)[0] == 403)
+    db.execute('INSERT INTO luong_chot(thang,luc,boi,du_lieu) VALUES(?,?,1,?)', ('2026-10', 'x', json.dumps({'nv': [{'nv': {'phong_id': 1}, 'k': {'thuc_linh': 5}}, {'nv': {'phong_id': 2}, 'k': {'thuc_linh': 7}}, {'nv': {'phong_id': 2}, 'k': None}]})))
+    kt('tháng trước: chỉ tháng đã duyệt, theo phòng đúng phần phòng đó', D()['truoc'] == [{'thang': '2026-10', 'thuc_linh': 12, 'nguoi': 2}] and ktn.get(L + f'thang?thang={T}&phong=1')[1]['truoc'] == [{'thang': '2026-10', 'thuc_linh': 5, 'nguoi': 1}], D()['truoc'])
+    db.execute("DELETE FROM luong_chot WHERE thang='2026-10'")
+
     # ---------- 8. Vào giữa tháng, tháng đang chạy, nhật ký ----------
     giua = ngay_lam[len(ngay_lam) // 2]
     db.execute('UPDATE nhan_vien SET ngay_vao=? WHERE id=?', (giua, v['c']))

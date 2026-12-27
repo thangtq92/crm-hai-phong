@@ -6,9 +6,6 @@
 .nap-cho { display: grid; place-content: center; flex: 1; min-height: 210px; text-align: center; } .nap-cho b, .nap-cho span { display: block; }
 .nhac.nap-ok { background: var(--tot-nhat); color: var(--tot); }
 .nap-kq td { vertical-align: top; } .nap-canh { margin: 0; padding-left: 18px; font-size: var(--chu-nho); } .nap-on { color: var(--tot); }
-.nap-moi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; } .nap-moi > div + div { padding-left: 18px; border-left: 1px solid var(--vien); }
-.nap-moi dt { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); } .nap-moi dd { margin: 0; } .nap-moi b { font-size: 19px; font-weight: 650; } .nap-moi small { display: block; color: var(--chu-mo); } .nap-moi .nap-cu { color: var(--vang); font-weight: 600; }
-.nap-moi + h2 { margin-bottom: 12px; }
 .nap-ls { max-height: 460px; overflow: auto; } .nap-ls th { position: sticky; top: 0; background: var(--mat); } .nap-ls td { white-space: nowrap; } .nap-ls .nap-canh { white-space: normal; min-width: 260px; } .nap-ls summary { cursor: pointer; color: var(--vang); font-weight: 600; }
 .nap-tep { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .nap-noi { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; } .nap-noi h2, .nap-noi p { margin: 0 0 4px; } .nap-do { color: var(--do); }
@@ -19,4 +16,5 @@
 .nap-cu-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; align-items: start; margin-top: 14px; } .nap-cu-so th, .nap-cu-so td { padding: 7px 12px; }
 .nap-cu-ghi { max-width: 360px; font-size: var(--chu-nho); } .nap-cu-bo summary { cursor: pointer; font-weight: 600; color: var(--dau); } .nap-cu-bo .bang { margin-top: 8px; }
 @media (max-width: 860px) { .nap-cu-hai { grid-template-columns: 1fr; } }
-@media (max-width: 400px) { .nap-moi { grid-template-columns: minmax(0, 1fr); gap: 10px; } .nap-moi > div + div { padding-left: 0; border-left: 0; } }
+[data-ls] > .tm-nhom > div { background: var(--mn); box-shadow: none; } @media (min-width: 861px) { [data-ls] > .tm-nhom { margin-right: 36px; } }
+@media (max-width: 860px) { [data-ls] > .tm-nhom { flex-wrap: wrap; margin: 0 36px 12px 0; padding: 0; } }

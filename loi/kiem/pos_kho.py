@@ -90,6 +90,9 @@ def kiem(t):
     ok('số chung khi không có kho', next(s for s in d['ds'] if s['ma_pos'] == 'C1')['ban'] == 5)
     ok('mẫu đã xóa không vào, mẫu thiếu trường vẫn vào', not any(s['ma_pos'] == 'D1' for s in d['ds']) and any(s['tt'] == 'an' and s['ten'] == 'Không tên' for s in d['ds']))
     ok('ô số tổng', d['dem'] == {'tat_ca': 44, 'con': 42, 'sap': 1, 'thieu': 1, 'het': 1, 've': 1, 'ngung': 0} and (d['so']['ban'], d['so']['ve'], d['so']['bt_het'], d['so']['bt_sap'], d['so']['ngung_that']) == (416, 3, 2, 1, 11), (d['dem'], d['so']))
+    h = d['hinh']
+    ok('phần hình: mỗi nhóm ngày bằng đúng số mẫu khi bấm vào, A1 hết trong 1 tuần', h['dem']['d7'] == 1 and all(xem(con=k)['tong'] == n for k, n in h['dem'].items()) and [(r['ma'], r['ngay'], r['ban']) for r in h['gap']] == [('A1', 5, 11)] and len(h['lau']) == min(6, h['dem']['khong']) and [r['ban'] for r in h['lau']] == sorted((r['ban'] for r in h['lau']), reverse=True), h)
+    ok('xem riêng một kho thì không tính số ngày; nhóm lạ báo lỗi', xem(kho=H)['hinh'] is None and ql.get('pos/kho', con='la')[0] == 400)
     ok('không lộ giá vốn', '91234' not in json.dumps([d, ql.get('pos/kho/ton', ma='A1')[1]]))
 
     if os.environ.get('POS_KHO_MAU'):  # ghi dữ liệu mẫu để dựng thử màn ngoài trình duyệt

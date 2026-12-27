@@ -488,6 +488,12 @@ def so_lieu(t):
        and ql.post('diem/luu', user_id=t.id1, call_date=ng(0), points={'0': 6})[0] == 400)
     ok('sale có phiếu mới', s1.get('viec/dem')[1]['diem_moi'] == 8)
     ok('sale chỉ thấy phiếu đã chấm xong của mình', len(s1.get('diem')[1]['ds']) == 8 and s2.get('diem', user_id=t.id1)[1]['ds'] == [] and s1.get('viec/dem')[1]['diem_moi'] == 0)
+    d = ql.get('diem', tu=ng(0), den=ng(0), trang=1)[1]
+    ok('đếm theo xếp loại cộng lại đủ phiếu trong kỳ', sum(d['xep_loai'].values()) == d['tong'] == 9 and d['xep_loai']['Chưa chấm đủ'] == 1, d['xep_loai'])
+    for loai, n in d['xep_loai'].items():
+        l = ql.get('diem', tu=ng(0), den=ng(0), trang=1, loai=loai)[1]
+        ok(f'lọc phiếu {loai}', l['tong'] == n == len(l['ds']) and {x['rank'] for x in l['ds']} == {loai} and l['xep_loai'] == d['xep_loai'] and l['chung'] == d['chung'], l['tong'])
+    ok('xếp loại lạ báo lỗi, sale không thấy phiếu chấm dở', ql.get('diem', trang=1, loai='x')[0] == 400 and s1.get('diem', trang=1, loai='Chưa chấm đủ')[1]['tong'] == 0)
     ok('xóa phiếu', ql.post('diem/xoa', id=p['id'])[0] == 200 and p['id'] not in [s['id'] for s in ql.get('diem')[1]['ds']])
     # nhập
     def xem(txt, ten='a.csv'):
@@ -855,6 +861,9 @@ def cham_lai(t):
         lech = [(a, b) for a, b in zip(t.sql(lenh), cs.execute(lenh).fetchall(), strict=True) if a != b]
         ok(f'dò lại cùng dấu với ghi thật: {ten}', not lech, f'{len(lech)} dòng lệch (ghi thật, dò lại): {lech}')
     cs.close()
+    r = ql.get('cham_lai', tu=ng(-130), den=ng(0))[1]
+    ok('tiền, đơn theo ngày chăm cộng lại đúng bằng số của nhóm', any(r['theo_ngay'].values()) and all(
+        [sum(x[k] for x in r['theo_ngay'][n]) for k in ('don_con', 'doanh_thu')] == [r['tong'][n]['don_con'], r['tong'][n]['doanh_thu']] for n in 'ABCM'), r['theo_ngay'])
 
 
 def _nhu(m):

@@ -15,7 +15,6 @@
 .bc-tong-quan-cum h2 a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; } .bc-tong-quan-cum h2 a:hover { color: var(--chinh); text-decoration: underline; } .bc-tong-quan-cum h2 .icon { width: 16px; height: 16px; color: var(--chu-mo); }
 /* Khối hẹp: tên và số một hàng, thanh nằm dưới */
 .bc-tong-quan-cum .ngang li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; } .bc-tong-quan-cum .ngang .thanh { grid-column: 1 / -1; grid-row: 2; height: 6px; } .bc-tong-quan-cum .ngang a { color: inherit; text-decoration: none; } .bc-tong-quan-cum .ngang a:hover { color: var(--chinh); text-decoration: underline; }
-.bc-tong-quan-pheu .ngang small { display: inline-block; min-width: 38px; }
 .bc-tong-quan-them summary { width: fit-content; margin-top: 10px; font-size: var(--chu-nho); font-weight: 600; color: var(--chinh); cursor: pointer; } .bc-tong-quan-them[open] summary { margin-bottom: 10px; }
 
 @media (max-width: 1180px) { .bc-tong-quan-cum > .khoi, .bc-tong-quan-cum.n5 > .khoi:nth-child(n+4) { grid-column: span 3; } .bc-tong-quan-cum.n5 > .khoi:last-child { grid-column: 1 / -1; } .bc-tong-quan-tren .chu-giai { flex-direction: row; } }
@@ -24,3 +23,8 @@
   .bc-tong-quan-cum, .bc-tong-quan-tren { gap: 12px; } .bc-tong-quan-cum > .khoi, .bc-tong-quan-cum.n5 > .khoi:nth-child(n+4) { grid-column: 1 / -1; } .bc-tong-quan-tren .chu-giai { flex-direction: column; }
   .bc-tong-quan-cum h2 a { min-height: 44px; margin-block: -6px; } .bc-tong-quan-cum .tab button { min-height: 38px; } .bc-tong-quan-them summary { min-height: 44px; margin: 0; line-height: 44px; } .bc-tong-quan-cum .ngang { gap: 12px; }
 }
+/* Bục, dải, vòng trong các khối */
+.bc-tong-quan-cum .hi-buc + .ngang { margin-top: 14px; } .bc-tong-quan-nguon dt { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--chu); } .bc-tong-quan-nguon .bc-tong-quan-dong > div { padding: 8px 0; } .bc-tong-quan-nguon .bc-tong-quan-dong > div:first-child { border-top: 0; }
+.bc-tong-quan-mon.mot { grid-template-columns: minmax(0, 1fr); } .bc-tong-quan-mon > * { min-height: 60px; } .bc-tong-quan-mon .cat { display: block; }
+.bc-tong-quan-vong { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-bottom: 14px; text-align: center; } .bc-tong-quan-vong .tm-vong { width: 116px; } .bc-tong-quan-vong .tm-vong b { font-size: 22px; } .bc-tong-quan-vong > div > small { display: block; margin-top: 6px; color: var(--chu-mo); }
+@media (min-width: 861px) { .bc-tong-quan-cum .hi-pheu li { min-height: 43px; } }

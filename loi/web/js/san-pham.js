@@ -59,12 +59,13 @@
     };
   };
 
+  const GAP = App.gapHinh('sp-hinh'), LOAI_TT = { '': ['hop', 'xanh', 'trong danh mục'], ban: ['don', 'ngoc', 'sale thấy khi lên đơn'], con: ['xong', 'la', 'còn bán được'], het: ['canh', 'do', 'theo POS Cake'], ngoai_pos: ['khoa', 'cam', 'chưa khớp mã'], chua_duyet: ['tien', 'vang', 'sale chưa bán được'], thieu_anh: ['tai', 'tim', 'nên thêm ảnh'], ngung: ['dong', 'xam', 'đã cất đi'] };
   const locSP = { q: '', loc: '', nhom: '', trang: 1 }; /* giữ bộ lọc sau khi lưu */
   async function veSanPham(el, nut) {
     const BT = App.meta.du_an.bien_the, sua = App.co('cd_gia'), dt = dienThoai(), chon1 = new Map(); /* mã đang chọn để duyệt: mã -> giá đang thấy */
     let d = null, luot = 0, moi = soDong();
     ve(nut, !sua ? '' : html`<button type="button" class="nut" data-loat aria-label="Tải ảnh hàng loạt" title="Tải ảnh hàng loạt">${icon('len')}<span class="sp-may">Tải ảnh hàng loạt</span></button><button type="button" class="nut chinh" data-them>${icon('them')}<span>Thêm<span class="sp-may"> sản phẩm</span></span></button>`);
-    ve(el, html`<div class="loc sp-tim"><input type="search" name="q" value="${locSP.q}" placeholder="Tìm mã, tên" aria-label="Tìm sản phẩm" enterkeyhint="search">${dt ? html`<select name="tt" aria-label="Tình trạng" data-tt hidden></select>` : ''}<select name="nhom" aria-label="Nhóm hàng" hidden></select>${dt ? '' : html`<div class="tab" role="group" aria-label="Tình trạng" data-tt></div>`}</div>
+    ve(el, html`${dt ? '' : html`<div data-tt></div>`}<div data-hinh-sp></div><div class="loc sp-tim"><input type="search" name="q" value="${locSP.q}" placeholder="Tìm mã, tên" aria-label="Tìm sản phẩm" enterkeyhint="search">${dt ? html`<select name="tt" aria-label="Tình trạng" data-tt hidden></select>` : ''}<select name="nhom" aria-label="Nhóm hàng" hidden></select><span data-cho-gap></span></div>
       <div class="sp-duyet" data-duyet-thanh hidden></div><div class="sp-ds" data-bang></div>`);
     const bang = $('[data-bang]', el);
     const veDuyet = () => {
@@ -78,11 +79,19 @@
         ${bt ? html`<small class="cat" title="${bt}">${bt}</small>` : ''}${s.thuoc_tinh.slice(0, 2).map(([a, b]) => html`<small class="cat sp-may" title="${a}: ${b}">${a}: ${b}</small>`)}${ttSP(s)}</div>
       ${sua ? html`<button type="button" class="nut-icon" data-viec aria-label="Thao tác với ${s.ten}">${icon('ba_cham')}</button>` : ''}</article>`; };
     const tai = async () => {
-      const l = ++luot, kq = await App.nap(bang, () => api.get('/api/san_pham', { q: locSP.q, loc: locSP.loc, nhom: locSP.nhom, trang: locSP.trang, moi_trang: moi }));
+      const l = ++luot, kq = await App.nap(bang, () => api.get('/api/san_pham', { q: locSP.q, loc: locSP.loc, nhom: locSP.nhom, trang: locSP.trang, moi_trang: moi, ...(GAP.mo() ? { hinh: 1 } : {}) }));
       if (l !== luot) return;
       d = kq; chuaNhapTon = !!kq.ton?.chua_nhap; locSP.trang = d.trang; chon1.clear();
       const oTT = $('[data-tt]', el), tt = [['', 'Tất cả', 'tat_ca'], ['ban', 'Đang bán', 'ban'], ['con', 'Còn hàng', 'con'], ['het', 'Hết hàng', 'het'], ['ngoai_pos', 'Không có ở POS Cake', 'ngoai_pos'], ['chua_duyet', 'Chưa duyệt giá', 'chua_duyet'], ['thieu_anh', 'Chưa có ảnh', 'thieu_anh'], ['ngung', 'Ngừng bán', 'ngung']].filter(([k, , n]) => d.dem[n] != null && (sua || ['', 'con', 'het'].includes(k)) && (!k || d.dem[n] || locSP.loc === k));
-      ve(oTT, tt.map(([k, t, n]) => dt ? html`<option value="${k}" ${locSP.loc === k ? 'selected' : ''}>${t} (${fmt.so(d.dem[n])})</option>` : html`<button type="button" data-loc="${k}" aria-pressed="${String(locSP.loc === k)}">${t} ${dem(d.dem[n])}</button>`));
+      /* Mọi mã đều đang bán thì ô Đang bán chỉ lặp lại ô Tất cả */
+      ve(oTT, dt ? tt.map(([k, t, n]) => html`<option value="${k}" ${locSP.loc === k ? 'selected' : ''}>${t} (${fmt.so(d.dem[n])})</option>`)
+        : Tam.nhom({ thuoc: 'data-loc', dang: locSP.loc, nhan: 'Tình trạng', ds: tt.filter(([k]) => k !== 'ban' || locSP.loc === k || d.dem.ban !== d.dem.tat_ca).map(([k, t, n]) => ({ khoa: k, ten: t, so: d.dem[n], icon: LOAI_TT[k][0], mau: LOAI_TT[k][1], phu: LOAI_TT[k][2] })) }));
+      const h = d.hinh, minh = !App.co('xem_het');
+      ve($('[data-cho-gap]', el), GAP.nut());
+      ve($('[data-hinh-sp]', el), !GAP.mo() || !h?.tong ? '' : Tam.luoi([
+        Tam.tien({ icon: 'don', ten: minh ? 'Khách của bạn đã mua' : 'Đã bán', so: fmt.so(h.tong), phu: `món trong 14 ngày, ${fmt.so(h.so_ma)} mã`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.so, chu: `${fmt.so(x.so)} món` })) }),
+        Tam.hang({ icon: 'bieudo', ten: minh ? 'Khách của bạn mua nhiều' : 'Bán chạy', phu: '14 ngày qua', thuoc: 'data-xem-ma', dang: null, ds: h.top.map(r => ({ khoa: r.ma, ten: r.ten, hinh: anhSP(r.ma), giai: `${r.ten}, bán ${fmt.so(r.so)}. Bấm để xem`, phu: html`${fmt.so(r.so)} món${r.ton && !['an', 'ngung'].includes(r.ton.tt) ? r.ton.ban > 0 ? html`, <span class="${r.ton.tt === 'sap' ? 'sp-ton-sap' : ''}">còn ${fmt.so(r.ton.ban)}</span>` : html`, <span class="qua-han">hết hàng</span>` : ''}` })) }),
+      ]));
       oTT.hidden = !sua && d.dem.con == null; oTT.classList.toggle('dang-loc', dt && !!locSP.loc);
       const oNhom = $('[name=nhom]', el); oNhom.hidden = !d.nhom.length && !locSP.nhom;
       ve(oNhom, [['', 'Mọi nhóm hàng'], ...d.nhom.map(n => [n, n])].map(([v, n]) => html`<option value="${v}" ${v === locSP.nhom ? 'selected' : ''}>${n}</option>`));
@@ -101,6 +110,8 @@
     on(nut, 'click', '[data-loat]', b => App.lam(b, () => anhHangLoat(xong)));
     on(el, 'input', '[name=q]', tre(i => { if (locSP.q !== i.value.trim()) doi({ q: i.value.trim() }); }));
     on(el, 'click', '[data-loc]', b => doi({ loc: b.dataset.loc }));
+    on(el, 'click', '[data-gap]', () => { GAP.doi(); doi(); });
+    on(el, 'click', '[data-xem-ma]', b => App.xemSP(b.dataset.xemMa));
     on(el, 'click', '[data-bo-loc]', async () => { $('[name=q]', el).value = ''; await doi({ q: '', loc: '', nhom: '' }); $('.loc-tam', el)?.dispatchEvent(new Event('change')); /* nút Lọc đếm lại */ });
     on(el, 'change', '[name=tt]', s => doi({ loc: s.value }));
     on(el, 'change', '[name=nhom]', s => doi({ nhom: s.value }));

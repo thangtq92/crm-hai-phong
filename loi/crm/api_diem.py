@@ -6,6 +6,7 @@ from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, kich_ba
 # Điểm tối đa từng tiêu chí, theo sổ tay của dự án (kich_ban.json, mục cham_diem); thiếu thì theo khung chung
 TOI_DA = [int(t['toi_da']) for t in kich_ban().get('cham_diem') or ()] or [5, 15, 10, 10, 10, 10, 15, 10, 10, 5]
 CHUA_DU = 'Chưa chấm đủ'
+XEP_LOAI = ('Xuất sắc', 'Tốt', 'Đạt', 'Chưa đạt', 'Không đạt', CHUA_DU)
 VI_PHAM = ('Chưa xác nhận', 'Có', 'Không')
 
 
@@ -94,6 +95,7 @@ def _doc_phieu(db, ids):
 def ds_diem(x):
     """Lọc user_id, tu, den. Có `trang` thì chia trang và trả thêm phần tổng hợp cho màn Chấm điểm:
     tb luôn là cả đội trong kỳ; chung, theo_thang theo người đang lọc; thang, kem không theo kỳ.
+    loai: một xếp loại, chỉ lọc danh sách và tong; xep_loai {xếp loại: số phiếu} luôn đủ trong kỳ.
     moi_ngoai: phiếu của mình chưa xem mà nằm ngoài khoảng ngày đang lọc {so, tu, den}."""
     ca_doi, uid = x.co('diem_cham', 'xem_het'), None
     dk, a = '', []
@@ -108,20 +110,27 @@ def ds_diem(x):
     trong_ky = lambda ds: [s for s in ds if (not tu or s['call_date'] >= tu) and (not den or s['call_date'] <= den)]
     loc = trong_ky(cua)
     trang = doc_int(x.q.get('trang'), 'Trang') if x.q.get('trang') else 0
+    theo_loai = {}
+    for s in loc:
+        theo_loai[s['rank']] = theo_loai.get(s['rank'], 0) + 1
+    loai = x.q.get('loai') or ''
+    if loai not in ('', *XEP_LOAI):
+        raise Loi('Xếp loại không hợp lệ')
+    hien = [s for s in loc if s['rank'] == loai] if loai else loc
     xep = [s for s in (trong_ky(het) if trang else loc) if s['rank'] != CHUA_DU]
     for s in xep:
         s['points'] = json.loads(s['points'])
     moi = min(max(doc_int(x.q.get('moi_trang') or 20, 'Số dòng'), 1), 100) if trang else 300
-    trang = max(1, min(trang, -(-len(loc) // moi)))
-    ids = [s['id'] for s in loc[(trang - 1) * moi:trang * moi]]
-    kq = {'ds': _doc_phieu(x.db, ids), 'tong': len(loc), 'tb': _tb(xep)}
+    trang = max(1, min(trang, -(-len(hien) // moi)))
+    ids = [s['id'] for s in hien[(trang - 1) * moi:trang * moi]]
+    kq = {'ds': _doc_phieu(x.db, ids), 'tong': len(hien), 'tb': _tb(xep)}
     if x.q.get('trang'):
         d = [s for s in xep if uid is None or s['user_id'] == uid]
         thang = {}
         for s in cua:
             if s['rank'] != CHUA_DU:
                 thang.setdefault(s['call_date'][:7], []).append(s['total'])
-        kq.update(trang=trang, chung=dict(so=len(d), do_dang=len(loc) - len(d), vi_pham=sum(s['violation'] == 'Có' for s in d),
+        kq.update(trang=trang, xep_loai=theo_loai, chung=dict(so=len(d), do_dang=len(loc) - len(d), vi_pham=sum(s['violation'] == 'Có' for s in d),
                                           diem_tb=round(sum(s['total'] for s in d) / len(d), 1) if d else None,
                                           tc=[round(t * 100, 1) for t in _ty_le(d)] if d else []),
                   theo_thang=[dict(thang=k, so=len(v), diem_tb=round(sum(v) / len(v), 1)) for k, v in sorted(thang.items())][-12:],

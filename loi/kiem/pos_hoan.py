@@ -108,6 +108,12 @@ def kiem(t):
     ok('phân trang ở máy chủ', len(xem(moi_trang=2)['ds']) == 2 and len(xem(moi_trang=2, trang=2)['ds']) == 1 and xem(moi_trang=2, trang=99)['trang'] == 2)
     ok('mục lạ, ngày lạ thì báo', ql.get(P, tab='x')[0] == 400 and ql.get(P, tu='2026-02-01', den='2026-01-01')[0] == 400)
 
+    khop = lambda d: sum(d['hinh']['cho']) == d['so']['ve'] and d['hinh']['cho'][3] == d['so']['ve_lau'] and sum(r['so'] for r in d['hinh']['ly_do']) == d['so']['cuu']
+    d = xem(hinh=1, **kho)
+    ok('phần hình: ngày đã chờ, lý do hụt, tuần này khớp số ở các ô', 'hinh' not in xem() and khop(d) and len(d['hinh']['tuan']) == 8 and (d['hinh']['tuan'][-1]['hoan'], d['hinh']['tuan'][-1]['xong']) == (d['so']['hoan'], d['so']['xong']), (d.get('hinh'), d['so']))
+    ok('phần hình của nhân viên chỉ tính khách của mình', all(khop(xem(m, hinh=1)) for m in (s1, s2)) and xem(s2, hinh=1)['so']['cuu'] == 1)
+    ok('số phiếu đổi trả bằng danh sách phiếu', all(xem(m, **kho)['so']['phieu'] == xem(m, tab='phieu', **kho)['tong'] for m in (ql, s1, s2)))
+
     # ---------- Phân quyền ----------
     ok('chưa đăng nhập thì chặn', t.la.get(P)[0] == 401 and t.la.get(P + '/bao_cao')[0] == 401)
     a, b = xem(s1), xem(s2)

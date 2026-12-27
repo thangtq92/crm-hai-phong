@@ -93,9 +93,14 @@
   };
 
   /* ---------- Cài đặt ca (HR) ---------- */
-  const tomTat = l => { /* gộp các thứ liền nhau cùng giờ: "Thứ Hai tới Thứ Sáu 08:30 tới 17:30" */
+  /* Dải giờ của một nhóm ngày trên trục chung của mọi ca, nhìn là thấy ca nào vào sớm, nghỉ trưa lúc nào */
+  const PHUT = s => +s.slice(0, 2) * 60 + +s.slice(3, 5);
+  const trucCa = ds => { const x = ds.flatMap(c => Object.values(c.lich)).filter(Boolean), v = x.map(i => PHUT(i.vao)), r = x.map((i, k) => PHUT(i.ra) + (PHUT(i.ra) <= v[k] ? 1440 : 0)); return [Math.min(6, Math.floor(Math.min(...v) / 60)), Math.max(20, Math.ceil(Math.max(...r) / 60))]; };
+  const daiCa = (x, [a, b]) => { const p = m => ((m - a * 60) / ((b - a) * 60) * 100).toFixed(2), v = PHUT(x.vao), qua = m => m < v ? m + 1440 : m, r = qua(PHUT(x.ra)) === v ? v + 1440 : qua(PHUT(x.ra)), doan = x.nghi_tu ? [[v, qua(PHUT(x.nghi_tu))], [qua(PHUT(x.nghi_den)), r]] : [[v, r]];
+    return html`<div class="nc-dai" aria-hidden="true">${doan.map(([t, d]) => html`<i style="left:${p(t)}%;width:${(p(d) - p(t)).toFixed(2)}%"></i>`)}${Array.from({ length: Math.floor((b - a) / 3) + 1 }, (_, i) => a + i * 3).map(h => html`<small class="so" style="left:${p(h * 60)}%">${h % 24}h</small>`)}</div>`; };
+  const tomTat = (l, truc) => { /* gộp các thứ liền nhau cùng giờ: "Thứ Hai tới Thứ Sáu 08:30 tới 17:30" */
     const nhom = []; for (let i = 1; i <= 7; i++) { const x = l[i]; if (!x) continue; const s = JSON.stringify([x.vao, x.ra, x.nghi_tu, x.nghi_den, x.cong]), c = nhom.at(-1); if (c && c.s === s && c.den === i - 1) c.den = i; else nhom.push({ s, tu: i, den: i, x }); }
-    return nhom.map(n => html`<li><b>${THU[n.tu]}${n.den > n.tu ? ' tới ' + THU[n.den] : ''}</b> <span class="so">${n.x.vao} tới ${n.x.ra}</span><small class="mo">${n.x.nghi_tu ? `nghỉ trưa ${n.x.nghi_tu} tới ${n.x.nghi_den}` : 'không nghỉ trưa'}${n.x.cong === 1 ? '' : `, ${NS.cong(n.x.cong)} công`}</small></li>`);
+    return nhom.map(n => html`<li><b>${THU[n.tu]}${n.den > n.tu ? ' tới ' + THU[n.den] : ''}</b> <span class="so">${n.x.vao} tới ${n.x.ra}</span><small class="mo">${n.x.nghi_tu ? `nghỉ trưa ${n.x.nghi_tu} tới ${n.x.nghi_den}` : 'không nghỉ trưa'}${n.x.cong === 1 ? '' : `, ${NS.cong(n.x.cong)} công`}</small>${daiCa(n.x, truc)}</li>`);
   };
 
   const suaCa = (D, c) => {
@@ -125,10 +130,10 @@
   };
 
   const veCai = async el => {
-    const D = await api.get(API + 'cai-dat'), nv = Object.fromEntries(D.nv.map(n => [n.id, n]));
+    const D = await api.get(API + 'cai-dat'), truc = trucCa(D.ca), nv = Object.fromEntries(D.nv.map(n => [n.id, n]));
     const luuMang = async (nut, mang, chi, bao) => { if (await App.lam(nut, () => api.post(API + 'cai-dat', { viec: 'mang', mang_vp: mang, chi_vp: chi }), bao)) App.lamMoi(); else $('[name=chi_vp]', el).checked = D.chi_vp; };
     ve(el, html`<div class="nc-cai"><section class="khoi"><div class="khoi-dau"><div><h2>Ca làm ${dem(D.ca.length)}</h2></div><button type="button" class="nut chinh" data-ca="">${icon('them')}Thêm ca</button></div>
-        <ul class="nc-ca">${D.ca.map(c => html`<li><i class="o-icon ${c.mac_dinh ? 'xanh' : 'tim'}">${icon('dong_ho')}</i><div><h3>${c.ten}${c.mac_dinh ? html` <span class="tt dung">Mặc định</span>` : ''}</h3><ul>${tomTat(c.lich)}</ul><p class="mo nho-chu">Trễ tới ${c.muon_cho} phút không tính. ${c.nv.length ? `${c.nv.length} người: ${c.nv.slice(0, 6).map(i => nv[i].ten).join(', ')}${c.nv.length > 6 ? '...' : ''}` : 'Chưa có ai làm ca này'}</p></div>
+        <ul class="nc-ca">${D.ca.map(c => html`<li><i class="o-icon ${c.mac_dinh ? 'xanh' : 'tim'}">${icon('dong_ho')}</i><div><h3>${c.ten}${c.mac_dinh ? html` <span class="tt dung">Mặc định</span>` : ''}</h3><ul>${tomTat(c.lich, truc)}</ul>${c.nv.length ? html`<div class="nc-nguoi"><b>${c.nv.length} người</b>${c.nv.slice(0, 12).map(i => html`<span title="${nv[i].ten}">${chuDau(nv[i].ten, 'be', nv[i])}</span>`)}${c.nv.length > 12 ? html`<small class="mo">và ${c.nv.length - 12} người</small>` : ''}</div>` : ''}<p class="mo nho-chu">Trễ tới ${c.muon_cho} phút không tính.${c.nv.length ? '' : ' Chưa có ai làm ca này'}</p></div>
           <button type="button" class="nut be" data-ca="${c.id}">Sửa</button></li>`)}</ul>
         <p class="nhac tt-cach">${icon('canh')}<span>Chỉ ghi nhận chấm công trên máy tính. Bấm trên điện thoại, máy tính bảng bị từ chối và ghi vào Nhật ký; nhân viên vẫn gửi đơn Bổ sung giờ công được.</span></p>
         <label class="cong-tac tt-cach"><input type="checkbox" name="bat_buoc" ${D.bat_buoc ? 'checked' : ''}><span>Phải bấm Bắt đầu làm việc mới dùng CRM<small class="mo">Áp dụng trong giờ làm, từ một giờ trước ca. Không hỏi người đang nghỉ hoặc làm ngoài có đơn, ngày lễ, người không phải chấm công. Trên điện thoại chỉ nhắc, không chặn</small></span></label></section>

@@ -220,6 +220,14 @@ with May(8724) as m:
     kt('excel: lọc phòng', len(doc_xlsx(hr.get(f'{B}excel?thang={T}&phong={sale}')[1])) == 4)
     db.execute("UPDATE nhan_vien SET ten='Người a' WHERE id=?", (v['a'],))
 
+    # ---------- Hình từng ngày ----------
+    r = thang(hr, T)
+    tn_ = r['tung_ngay']
+    kt('từng ngày: trễ cộng lại không quá số lần trễ, vắng khớp bảng', 0 < sum(i['tre'] for i in tn_) <= sum(i['tong']['lan_muon'] for i in r['ds']) and len(tn_) == len({i['ngay'] for i in tn_}), tn_)
+    kt('từng ngày: mỗi người một lần mỗi ngày', all(sum(v_ for k_, v_ in i.items() if k_ != 'ngay') <= r['gop']['nguoi'] for i in tn_), (tn_, r['gop']))
+    kt('từng ngày: các phòng cộng lại bằng cả công ty', all(sum(i[k_] for p in hr.get('/tt/api/ns/ho-so/phong')[1]['ds'] for i in thang(hr, f"{T}&phong={p['id']}").get('tung_ngay', [])) == sum(i[k_] for i in tn_) for k_ in ('dung', 'tre', 'thieu', 'vang', 'nghi')))
+    kt('hay trễ: xếp giảm dần, đúng số của bảng', r['hay_tre'] and [i['lan'] for i in r['hay_tre']] == sorted((i['lan'] for i in r['hay_tre']), reverse=True) and all(next(j for j in r['ds'] if j['nv']['id'] == i['nv']['id'])['tong']['lan_muon'] == i['lan'] for i in r['hay_tre']), r['hay_tre'])
+
     # ---------- Mở chốt, vẫn chốt ----------
     kt('mở chốt: HR không được', hr.post(B + 'mo-chot', {'thang': T, 'ly_do': 'thử xem'})[0] == 403)
     kt('mở chốt: phải có lý do', chu.post(B + 'mo-chot', {'thang': T})[0] == 400)

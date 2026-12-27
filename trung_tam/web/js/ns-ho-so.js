@@ -227,39 +227,47 @@
   ].sort((a, b) => b.gap - a.gap);
   const khoiNhac = n => {
     const ds = dongNhac(n);
-    return html`${ds.length ? html`<section class="khoi nh-khoi"><h2>Cần xử lý ${dem(ds.length)}</h2><ul class="nh-can">${ds.map((x, k) => html`<li ${k >= NHAC_GON ? 'hidden' : ''}><button type="button" class="nh-ai" data-mo="${x.i.nv}" data-o="${x.tab}">${chuDau(x.i.nguoi.ten, 'be', x.i.nguoi)}<span><b>${x.i.nguoi.ten}</b><small class="${x.gap ? 'qua-han' : ''}">${x.chu}</small></span></button><button type="button" class="nut be" data-mo="${x.i.nv}" data-o="${x.tab}" data-viec="${x.viec}">${x.nut}</button></li>`)}</ul>
-        ${ds.length > NHAC_GON ? html`<button type="button" class="nut phu be" data-het>Xem thêm ${ds.length - NHAC_GON}</button>` : ''}</section>` : ''}
-      ${n.sinh_nhat.length ? html`<p class="nh-sn">${icon('lich')}<span>Sinh nhật: ${n.sinh_nhat.map((i, k) => html`${k ? '; ' : ''}<b>${i.nguoi.ten}</b> ${i.con ? `${i.ngay}` : 'hôm nay'}`)}</span></p>` : ''}
-      ${n.tai_khoan.length ? html`<div class="nhac nh-nhac"><span>${n.tai_khoan.length} tài khoản CRM chưa có hồ sơ nhân viên nên chưa chấm công được</span><button type="button" class="nut be" data-tu-tk>Tạo hồ sơ</button></div>` : ''}`;
+    return !ds.length && !n.sinh_nhat.length && !n.tai_khoan.length ? '' : Tam.the({ icon: ds.length ? 'canh' : 'lich', ten: ds.length ? html`Cần xử lý ${dem(ds.length)}` : 'Sắp tới' }, html`${n.tai_khoan.length ? html`<div class="nhac nh-nhac"><span>${n.tai_khoan.length} tài khoản CRM chưa có hồ sơ nên chưa chấm công được</span><button type="button" class="nut be" data-tu-tk>Tạo hồ sơ</button></div>` : ''}
+      ${ds.length ? html`<ul class="nh-can">${ds.map((x, k) => html`<li ${k >= NHAC_GON ? 'hidden' : ''}><button type="button" class="nh-ai" data-mo="${x.i.nv}" data-o="${x.tab}">${chuDau(x.i.nguoi.ten, 'be', x.i.nguoi)}<span><b>${x.i.nguoi.ten}</b><small class="${x.gap ? 'qua-han' : ''}">${x.chu}</small></span></button><button type="button" class="nut be" data-mo="${x.i.nv}" data-o="${x.tab}" data-viec="${x.viec}">${x.nut}</button></li>`)}</ul>
+        ${ds.length > NHAC_GON ? html`<button type="button" class="nut phu be" data-het>Xem thêm ${ds.length - NHAC_GON}</button>` : ''}` : ''}
+      ${n.sinh_nhat.length ? html`<p class="nh-sn">${icon('lich')}<span>Sinh nhật: ${n.sinh_nhat.map((i, k) => html`${k ? '; ' : ''}<b>${i.nguoi.ten}</b> ${i.con ? `${i.ngay}` : 'hôm nay'}`)}</span></p>` : ''}`);
   };
+  /* Đầu màn: ô lọc theo tình trạng, rồi quân số đi lên hay xuống, phòng nào bao nhiêu người, việc nào phải làm */
+  const oLoc = q => { const h = D.hinh, d = D.dem; return Tam.nhom({ thuoc: 'data-tt', dang: q.tt, nhan: 'Lọc theo tình trạng', ds: [
+    { khoa: 'lam', ten: 'Đang làm', so: d.lam, icon: 'khach', mau: 'xanh', phu: h ? `${h.phong.filter(p => p.id).length} phòng` : '' }, { khoa: 'thu_viec', ten: 'Thử việc', so: d.thu_viec, icon: 'viec', mau: 'cam', phu: d.thu_viec ? `${D.nhac.thu_viec.length} người sắp hết` : 'Không có ai' },
+    d.sap_het != null && { khoa: 'sap_het', ten: 'Sắp hết hạn', so: d.sap_het, icon: 'canh', mau: d.sap_het ? 'do' : 'xam', phu: 'Hợp đồng, thử việc' }, { khoa: 'nghi', ten: 'Đã nghỉ', so: d.nghi, icon: 'ra', mau: 'xam', phu: h ? `${h.nghi} người trong 12 tháng` : '' }].filter(Boolean) }); };
+  const cacTam = q => { const h = D.hinh, s = h?.quan_so, doi = s && s.at(-1).so - s[0].so, chuT = t => `${t.slice(5)}/${t.slice(0, 4)}`, ten = h?.phong.filter(p => p.id) || [], trong_ = h?.phong.find(p => !p.id)?.so;
+    return Tam.luoi([s?.at(-1).so ? Tam.tien({ icon: 'bieudo', ten: 'Quân số 12 tháng', so: doi > 0 ? `Tăng ${doi}` : doi < 0 ? `Giảm ${-doi}` : 'Không đổi', phu: `${doi ? 'người ' : ''}so với cuối tháng ${chuT(s[0].thang)}`, cot: s.map(x => ({ nhan: chuT(x.thang), so: x.so, chu: `${x.so} người` })),
+      duoi: [[h.vao, 'vào mới'], [h.nghi, 'nghỉ việc'], [h.tham_nien < 12 ? `${h.tham_nien} tháng` : `${(h.tham_nien / 12).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} năm`, 'gắn bó trung bình', 'Tính từ ngày vào làm của người đang làm']] }) : '',
+      ten.length ? Tam.the({ icon: 'van_phong', ten: 'Người theo phòng', phu: trong_ ? `${trong_} người chưa xếp` : 'Tính theo phòng chính' }, NS.thanh(ten.map(p => ({ khoa: p.id, ten: p.ten, so: p.so })), { thuoc: 'data-loc-phong', dang: q.phong })) : '', khoiNhac(D.nhac)]); };
   const chuHD = h => !h ? html`<span class="mo">Chưa có</span>` : !h.den ? 'Không thời hạn' : html`<span class="${h.con < 0 ? 'qua-han' : ''}" title="${h.loai}">${h.con < 0 ? 'Hết hạn' : 'Tới'} ${fmt.ngay(h.den)}</span>`;
   const bang = (q, nay) => html`${phanTrang({ tong: D.tong, trang: D.trang, moi: q.moi })}${D.ds.length ? html`<table><thead><tr><th>Nhân viên</th><th>Phòng</th><th>Quản lý</th><th>Điện thoại</th><th>${q.tt === 'nghi' ? 'Ngày cuối' : 'Vào làm'}</th><th>Hợp đồng</th><th></th></tr></thead><tbody>${D.ds.map(n => html`<tr data-id="${n.id}" tabindex="0">
     <td class="dau-the">${NS.nguoi(n, [n.ma, n.chuc_danh].filter(Boolean).join(', '))}</td><td data-nhan="Phòng"><b class="nh-phong">${chua(n.phong, 'Chưa xếp')}</b>${q.phong && n.phong_id !== +q.phong ? html`<em class="ns-kn">Kiêm nhiệm</em>` : NS.kiem(n)}</td><td class="bo-dd">${n.quan_ly}</td><td data-nhan="Điện thoại" class="so nh-sdt ${n.sdt ? '' : 'bo-dd'}">${goi(n.sdt)}</td>
     <td class="so bo-dd">${fmt.ngay(q.tt === 'nghi' ? n.ngay_nghi : n.ngay_vao)}</td><td class="bo-dd">${chuHD(n.hd)}</td><td class="goc-the phai-chu">${nhanNV(n, nay)}</td></tr>`)}</tbody></table>`
-    : q.tim || q.phong ? trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.') : q.tt === 'nghi' ? trong('Chưa có ai nghỉ việc') : q.tt === 'thu_viec' ? trong('Không có ai đang thử việc') : trong('Chưa có nhân viên nào', D.nhac.tai_khoan.length ? 'Bấm Tạo hồ sơ ở trên để lấy sẵn từ tài khoản CRM.' : 'Bấm Thêm nhân viên để bắt đầu.')}`;
+    : q.tim || q.phong ? trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.') : q.tt === 'nghi' ? trong('Chưa có ai nghỉ việc') : q.tt === 'thu_viec' ? trong('Không có ai đang thử việc') : q.tt === 'sap_het' ? trong('Chưa có hợp đồng nào sắp hết hạn') : trong('Chưa có nhân viên nào', D.nhac.tai_khoan.length ? 'Bấm Tạo hồ sơ ở trên để lấy sẵn từ tài khoản CRM.' : 'Bấm Thêm nhân viên để bắt đầu.')}`;
 
   App.page('nhan-vien', {
     ten: 'Nhân viên', icon: 'khach',
     async render(el, q0) {
-      const q = { tt: ['nghi', 'thu_viec'].includes(q0.tt) ? q0.tt : 'lam', tim: q0.tim || '', phong: q0.phong || '', trang: +q0.trang || 1, moi: soDong() };
+      const q = { tt: ['nghi', 'thu_viec', 'sap_het'].includes(q0.tt) ? q0.tt : 'lam', tim: q0.tim || '', phong: q0.phong || '', trang: +q0.trang || 1, moi: soDong() };
       const lay = () => api.get(A, NS.sach({ ...q }));
       const [d1, c] = await Promise.all([lay(), NS.chung()]); D = d1;
-      const soNhac = dongNhac(D.nhac).length + !!D.nhac.tai_khoan.length, TT = [['lam', 'Đang làm'], ['thu_viec', 'Thử việc'], ['nghi', 'Đã nghỉ']];
-      const tab = () => TT.map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${k === q.tt}">${t} ${dem(D.dem[k])}</button>`);
+      const soNhac = dongNhac(D.nhac).length + !!D.nhac.tai_khoan.length;
       ve(el, html`<div class="dau"><h1>Nhân viên</h1>${soNhac || D.nhac.sinh_nhat.length ? html`<button type="button" class="nut nh-mo-nhac ${soNhac ? 'co' : ''}" data-mo-nhac aria-expanded="false" aria-label="${soNhac ? `${soNhac} việc cần xử lý` : 'Sinh nhật sắp tới'}">${icon(soNhac ? 'canh' : 'lich')}${soNhac || D.nhac.sinh_nhat.length}</button>` : ''}<button type="button" class="nut" data-phong-ban aria-label="Phòng ban">${icon('khach')}<span class="ns-dai">Phòng ban</span></button><button type="button" class="nut chinh" data-them aria-label="Thêm nhân viên">${icon('them')}Thêm<span class="ns-dai">nhân viên</span></button></div>
-        <div class="nh-nhac-khoi">${khoiNhac(D.nhac)}</div>
-        <div class="loc"><div class="tab nh-tab" data-cac-tab>${tab()}</div><input type="search" name="tim" value="${q.tim}" placeholder="Tìm tên, mã, số điện thoại" aria-label="Tìm nhân viên">${chon('tt', TT, q.tt, { nhan: 'Tình trạng' })}${chon('phong', c.phong.filter(p => !p.an).map(p => [p.id, p.ten]), q.phong, { rong: 'Mọi phòng', nhan: 'Phòng' })}</div><div class="bang the" data-ds>${bang(q, D.nay)}</div>`);
+        <div data-o-loc>${oLoc(q)}</div>${NS.khoiHinh('nhan-vien', 'Cơ cấu và việc cần làm', html`<div data-tam>${cacTam(q)}</div>`, 'Bấm vào phòng để lọc danh sách bên dưới')}
+        <div class="loc"><input type="search" name="tim" value="${q.tim}" placeholder="Tìm tên, mã, số điện thoại" aria-label="Tìm nhân viên">${chon('phong', c.phong.filter(p => !p.an).map(p => [p.id, p.ten]), q.phong, { rong: 'Mọi phòng', nhan: 'Phòng' })}${NS.nutHinh('nhan-vien')}</div><div class="bang the" data-ds>${bang(q, D.nay)}</div>`);
       const host = $('[data-ds]', el); let luot = 0;
       const tai = async (them, giuTrang) => {
         Object.assign(q, giuTrang ? {} : { trang: 1 }, them); const l = ++luot;
         history.replaceState(history.state, '', '#nhan-vien' + ((s => s && '?' + s)(new URLSearchParams(NS.sach({ tt: q.tt === 'lam' ? '' : q.tt, tim: q.tim, phong: q.phong, trang: q.trang > 1 ? q.trang : '' })).toString())));
         let m; try { m = await App.nap(host, lay); } catch (e) { return App.toast(e.message, 'loi'); }
         if (l !== luot) return;
-        D = m; q.trang = D.trang; ve(host, bang(q, D.nay)); ve($('[data-cac-tab]', el), tab());
+        D = m; q.trang = D.trang; ve(host, bang(q, D.nay)); ve($('[data-o-loc]', el), oLoc(q)); ve($('[data-tam]', el), cacTam(q));
       };
-      /* Máy tính bấm tab, điện thoại chọn trong nút Lọc: cùng một điều kiện */
-      on(el, 'click', '[data-tab]', b => { $('[name=tt]', el).value = b.dataset.tab; tai({ tt: b.dataset.tab }); }); on(el, 'change', '[name=tt]', s => tai({ tt: s.value }));
-      on(el, 'click', '[data-mo-nhac]', b => b.setAttribute('aria-expanded', $('.nh-nhac-khoi', el).classList.toggle('mo')));
+      NS.ganHinh(el); on(el, 'click', '[data-tt]', b => tai({ tt: b.dataset.tt }));
+      on(el, 'click', '[data-loc-phong]', b => { const p = b.dataset.locPhong === String(q.phong) ? '' : b.dataset.locPhong; $('[name=phong]', el).value = p; tai({ phong: p }); });
+      /* Điện thoại: nút cảnh báo cạnh tên màn mở khối hình, cuộn tới việc cần làm */
+      on(el, 'click', '[data-mo-nhac]', b => { const m = $('[data-mo-hinh]', el); m.click(); const mo = m.getAttribute('aria-expanded'); b.setAttribute('aria-expanded', mo); if (mo === 'true') $('.nh-can, .nh-sn, .nh-nhac', el)?.closest('.tm-the').scrollIntoView({ block: 'center' }); });
       on(el, 'input', '[name=tim]', tre(i => tai({ tim: i.value.trim() }))); on(el, 'change', '[name=phong]', s => tai({ phong: s.value }));
       on(host, 'click', '[data-trang]', b => tai({ trang: +b.dataset.trang }, true)); on(host, 'change', '[name=moi]', s => tai({ moi: +s.value }));
       on(host, 'click', 'tr[data-id]', (r, e) => { if (!e.target.closest('a')) moHoSo(+r.dataset.id); });

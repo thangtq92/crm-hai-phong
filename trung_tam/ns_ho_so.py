@@ -159,11 +159,27 @@ def _dem(x):
 N.DEM['ho_so'] = _dem
 
 
+def _hinh(het, lam, gon, nay):
+    """Số để vẽ đầu màn Nhân viên. Người kiêm nhiệm chỉ đếm ở phòng chính nên cộng các phòng bằng số đang làm.
+    Quân số cuối tháng của 12 tháng gần nhất, cột cuối là hôm nay; tăng giảm = vào - nghỉ trong đúng khoảng đó."""
+    phong = {}
+    for n in lam:
+        g = gon[n['id']]
+        phong.setdefault(g['phong_id'], {'id': g['phong_id'], 'ten': g['phong'], 'so': 0})['so'] += 1
+    nam, thang = int(nay[:4]), int(nay[5:7])
+    moc = [f'{(k := nam * 12 + thang - 1 - i) // 12}-{k % 12 + 1:02d}' for i in range(11, 0, -1)]
+    cuoi = [N.dau_cuoi(t)[1] for t in moc] + [nay]
+    co = [n for n in lam if n['ngay_vao'] <= nay]
+    return {'phong': sorted(phong.values(), key=lambda p: (not p['id'], -p['so'], p['ten'])), 'quan_so': [{'thang': t, 'so': sum(N.dang_lam(n, d) for n in het)} for t, d in zip([*moc, nay[:7]], cuoi)],
+            'vao': sum(cuoi[0] < n['ngay_vao'] <= nay for n in het), 'nghi': sum(n['ngay_vao'] <= nay and _da_nghi(n, nay) and n['ngay_nghi'] >= cuoi[0] for n in het),
+            'tham_nien': round(sum(_cach(nay, n['ngay_vao']) for n in co) / len(co) / 30.4375) if co else 0}
+
+
 # ---------- Xem ----------
 @route('GET', '/tt/api/ns/ho-so', vai=HR)
 def ds_ho_so(x):
     nay, tt = N.nay(), x.q.get('tt') or 'lam'
-    if tt not in ('lam', 'nghi', 'thu_viec'):
+    if tt not in ('lam', 'nghi', 'thu_viec', 'sap_het'):
         raise Loi('Trạng thái chưa đúng')
     phong, trang, moi = _ma(x.q.get('phong'), 'Phòng'), nen.so_nguyen(x.q.get('trang') or 1, 'Trang'), nen.so_nguyen(x.q.get('moi') or 10, 'Số dòng')
     if moi not in (10, 20, 50, 100):
@@ -172,22 +188,27 @@ def ds_ho_so(x):
     gon = {g['id']: g for g in N.gon(het)}
     nhom = {'lam': [n for n in het if not _da_nghi(n, nay)], 'nghi': [n for n in het if _da_nghi(n, nay)]}
     nhom['thu_viec'] = [n for n in nhom['lam'] if n['loai'] == 'thu_viec']
+    hd = _hd_cuoi()
+    a, b = _nhac_hd(het, nay, hd)
+    han = {i['nv']: i['het'] for i in a + b}
+    nhom['sap_het'] = [n for n in nhom['lam'] if n['id'] in han]
     tim = _khong_dau(_chu(x.q.get('tim'), 80))
     loc = [n for n in nhom[tt] if N.o_phong(gon[n['id']], phong)
            and (not tim or tim in _khong_dau(' '.join((n['ten'], n['ma'], n['chuc_danh'], n['email'], gon[n['id']]['dang_nhap'], *(k['chuc_danh'] for k in gon[n['id']]['kiem'])))) or len(tim) > 3 and tim.replace(' ', '') in n['sdt'])]
     loc.sort(key=(lambda n: n['ngay_nghi']) if tt == 'nghi' else (lambda n: _khong_dau(n['ten'])), reverse=tt == 'nghi')
+    if tt == 'sap_het':
+        loc.sort(key=lambda n: han[n['id']])
     if phong:  # người của phòng lên trước, người kiêm nhiệm ở sau
         loc.sort(key=lambda n: n['phong_id'] != phong)
     trang = min(trang, max(1, -(-len(loc) // moi)))
-    hd, viec = _hd_cuoi(), _viec_mo()
+    viec = _viec_mo()
     ten = {n['id']: n['ten'] for n in het}
     ds = [gon[n['id']] | {k: n[k] for k in ('sdt', 'ngay_vao', 'ngay_nghi')} | {'quan_ly': ten.get(n['quan_ly_id'], ''), 'viec': viec.get((n['id'], 'vao'), 0) + viec.get((n['id'], 'nghi'), 0),
           'hd': {'loai': h['loai'], 'den': h['den'], 'con': _cach(h['den'], nay) if h['den'] else None} if (h := hd.get(n['id'])) else None} for n in loc[(trang - 1) * moi:trang * moi]]
-    a, b = _nhac_hd(het, nay, hd)
 
     def kem(i):
         return i | {'nguoi': gon[i['nv']]}
-    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD,
+    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
             'nhac': {'hop_dong': [kem(i) for i in a], 'thu_viec': [kem(i) for i in b], 'sinh_nhat': [kem(i) for i in _sinh_nhat(het, nay)],
                      'viec': [kem({'nv': k[0], 'nhom': k[1], 'so': v}) for k, v in sorted(viec.items(), key=lambda i: (i[0][1] != 'nghi', i[0][0]))], 'tai_khoan': _tk_trong()}}
 

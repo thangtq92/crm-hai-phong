@@ -32,7 +32,10 @@
   /* Việc ít dùng vào nút ba chấm; bốn bước của tháng một hàng */
   .trang-bang-luong .dau { flex-wrap: nowrap; } .nl-phu { display: none; } .nl-them { display: inline-flex; padding: 0 12px; } .trang-bang-luong .dau .nhom-nut { justify-content: flex-end; }
   .nl-tren { gap: 10px; } .nl-tren .ns-thang { width: 100%; gap: 0; } .nl-tren .ns-thang select { flex: 1; min-width: 0; margin-left: 8px; } .nl-buoc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 4px; font-size: 12px; line-height: 1.25; text-align: center; } .nl-buoc li { flex-direction: column; gap: 4px; }
- .nl-so { grid-template-columns: 1fr 1fr; } .nl-so :is(.chinh, .o-so:last-child) { grid-column: 1 / -1; } .nl-so .o-so b { font-size: 18px; } .nl-so .o-so.chinh b { font-size: 26px; }
   .nl-viec button { min-height: 44px; }
   .nl-pc li { grid-template-columns: minmax(0, 1fr) 128px 40px; }
 }
+/* Đầu bảng lương: chú giải một cột vì kèm số tiền đủ */
+.trang-bang-luong .tm-chu { grid-template-columns: minmax(0, 1fr); } .trang-bang-luong .tm-chu > * { min-height: 32px; } .trang-bang-luong .tm-tien { min-height: 190px; } .trang-bang-luong .tm-tien dl { margin-top: auto; } .trang-bang-luong .tm-thang { margin-bottom: 0; }
+/* Điện thoại: chỉ còn con số chính, nút hình mở phần còn lại */
+@media (max-width: 860px) { .trang-bang-luong .ns-hinh.dong { display: block; } .trang-bang-luong .ns-hinh.dong > .tm-luoi { display: grid; margin-bottom: 10px; } .trang-bang-luong .ns-hinh.dong :is(.ns-hinh-dau, .tm-luoi > :not(.tm-tien), .tm-thang, .tm-moc) { display: none; } .trang-bang-luong .ns-hinh.dong .tm-tien { min-height: 0; } .trang-bang-luong .tm-chu > * { min-height: 34px; } }
