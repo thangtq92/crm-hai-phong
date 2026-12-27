@@ -4,7 +4,7 @@
 (() => {
   const TT = document.documentElement.dataset.ma === 'tt', MAN = 'chat-nb';
   if (!TT && !GOC) return; /* dự án chạy riêng: không có Trung tâm để nhắn */
-  const TEP = ['trao-doi-ve', 'trao-doi-soan', 'trao-doi-hop', 'trao-doi-nhom', 'trao-doi-man'], HONG = 'Chưa tải được màn chat. Kiểm tra mạng rồi thử lại';
+  const TEP = ['trao-doi-ve', 'trao-doi-soan', 'trao-doi-hop', 'trao-doi-nhom', 'trao-doi-lenh', 'trao-doi-man'], HONG = 'Chưa tải được màn chat. Kiểm tra mạng rồi thử lại';
   let stt = -1, so = {}, chay = false, ngat = null, tinh = null, giuCho = false, hong = 0, moiNhat = -1, san = null;
   const nghe = new Set(), nghi = ms => new Promise(x => { const t = setTimeout(x, ms); tinh = () => { clearTimeout(t); x(); }; });
   const goi = async (duong, than, cho = 15000) => {
@@ -31,7 +31,7 @@
     const cu = moiNhat, tin = (r.tin || []).filter(t => t.id > cu); moiNhat = Math.max(cu, ...tin.map(t => t.id));
     if (cu < 0) return;
     const toi = r.toi, ph = new Map((r.phong || []).map(p => [p.id, p])), ten = i => r.ten?.[i];
-    const can = tin.filter(t => t.tk_id !== toi && !t.xoa && t.kieu !== 'dong' && ph.get(t.p) && (t.toi || ph.get(t.p).kieu === 'rieng' && !ph.get(t.p).tat) && !NB.dangXem?.(t));
+    const can = tin.filter(t => t.tk_id !== toi && !t.xoa && !t.an && t.kieu !== 'dong' && ph.get(t.p) && (t.toi || ph.get(t.p).kieu === 'rieng' && !ph.get(t.p).tat) && !NB.dangXem?.(t));
     const t = can.at(-1); if (!t) return;
     const p = ph.get(t.p), chu = chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : '');
     App.BM?.ting('nb' + t.id);

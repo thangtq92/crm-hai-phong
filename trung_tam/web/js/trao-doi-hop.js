@@ -21,15 +21,15 @@
   };
   const trich = t => html`<blockquote class="cnb-trich"><b>${V.ten(t.tk_id)}</b><p>${V.gon(t).slice(0, 220)}</p>${t.anh ? html`<div>${t.anh.slice(0, 4).map(a => html`<img src="${V.url(a[0], true)}" alt="">`)}</div>` : ''}</blockquote>`;
 
-  NB.hopChuyen = t => {
+  NB.hopChuyen = (ds, xong) => {
     const chon = new Set(), kem = NB.khoaTheo();
     App.modal({
-      tieuDe: 'Chuyển tiếp tin', nut: 'Chuyển tiếp', than: html`${trich(t)}<div data-chon></div><label class="o ca"><span>Lời nhắn kèm theo</span><textarea name="kem" rows="2" maxlength="2000" placeholder="Không bắt buộc"></textarea></label>`,
+      tieuDe: ds.length > 1 ? `Chuyển tiếp ${ds.length} tin` : 'Chuyển tiếp tin', nut: 'Chuyển tiếp', than: html`${ds.slice(0, 2).map(trich)}${ds.length > 2 ? html`<p class="mo cnb-goi-y">và ${ds.length - 2} tin nữa, giữ đúng thứ tự cũ</p>` : ''}<div data-chon></div><label class="o ca"><span>Lời nhắn kèm theo</span><textarea name="kem" rows="2" maxlength="2000" placeholder="Không bắt buộc"></textarea></label>`,
       mo: d => NB.chonNguoi($('[data-chon]', d), { chon, phong: true }),
       luu: async f => {
         if (!chon.size) throw new Error('Chọn người hoặc nhóm để chuyển tới'); if (chon.size > 10) throw new Error('Mỗi lần chuyển tới nhiều nhất 10 nơi');
-        const r = await NB.goi('chuyen', kem({ id: t.id, phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }));
-        r.phong.forEach(p => S.phong.set(p.id, p)); NB.veDs(); const p = r.phong[0];
+        const r = await NB.goi('chuyen', kem({ ds: ds.map(t => t.id), phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }));
+        r.phong.forEach(p => S.phong.set(p.id, p)); NB.veDs(); xong?.(); const p = r.phong[0];
         App.toast(r.phong.length > 1 ? `Đã chuyển tới ${r.phong.length} nơi` : `Đã chuyển tới ${V.tenPhong(p)}`, 'ok', { lau: 5000, nut: p ? [['Mở', () => NB.den({ p: p.id })]] : [] });
       },
     });
