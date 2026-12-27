@@ -38,7 +38,8 @@ def _buoi(n, ngay, ca, don, le):
         return []
     co = [i for i in don if i['tu'] <= ngay <= i['den']]
     tan = min([24 * 60, *(N.phut(i['gio_ra']) for i in co if i['loai'] == 'som' and i['gio_ra'])])
-    return [(a, min(b, tan)) for ten, a, b, _ in N.buoi_cua(lich) if a < tan and not any((i['loai'] == 'ngoai' or N.LOAI_DON[i['loai']].get('nghi')) and N._trung(i, ten) for i in co)]
+    vao = max([0, *(N.phut(i['gio_vao']) for i in co if i['loai'] == 'muon' and i['gio_vao'])])
+    return [(max(a, vao), min(b, tan)) for ten, a, b, _ in N.buoi_cua(lich) if a < tan and vao < b and not any((i['loai'] == 'ngoai' or N.LOAI_DON[i['loai']].get('nghi')) and N._trung(i, ten) for i in co)]
 
 
 def tinh_han(ids, luc, phut):
@@ -85,13 +86,19 @@ def tra(d, loai, ma, ai):
     d.execute("UPDATE viec_phan_hoi SET tra=?,tre=MAX(tre,han<?) WHERE loai=? AND ma=? AND ai=? AND tra=''", (luc, luc, loai, ma, ai))
 
 
+def tra_tin(d, tin, uid):
+    """Thả icon hoặc trả lời một tin giao việc. Người giao đã mở phiếu cho việc này thì tính cho phiếu."""
+    tra(d, 'chat', tin, uid)
+    for r in d.execute('SELECT viec_id FROM tc_viec WHERE tin_id=? AND tk_id=? AND viec_id IS NOT NULL', (tin, uid)).fetchall():
+        tra(d, 'phieu', r[0], uid)
+
+
 def tra_loi_chat(d, uid, pid, goc):
     """Nhắn trong chủ đề của việc, hoặc nhắn tiếp trong cuộc trò chuyện riêng, đều là đã phản hồi."""
-    cho = [r[0] for r in d.execute("SELECT ma FROM viec_phan_hoi WHERE ai=? AND loai='chat' AND tra=''", (uid,))]
-    if cho:
-        for r in d.execute(f"SELECT t.id,t.goc_id,p.kieu FROM tc_tin t JOIN tc_phong p ON p.id=t.phong_id WHERE t.phong_id=? AND t.id IN({','.join('?' * len(cho))})", (pid, *cho)).fetchall():
-            if r['kieu'] == 'rieng' or goc and goc in (r['id'], r['goc_id']):
-                tra(d, 'chat', r['id'], uid)
+    for r in d.execute("""SELECT DISTINCT t.id,t.goc_id,p.kieu FROM viec_phan_hoi h JOIN tc_tin t ON t.id=CASE h.loai WHEN 'chat' THEN h.ma ELSE (SELECT tin_id FROM tc_viec WHERE viec_id=h.ma) END
+            JOIN tc_phong p ON p.id=t.phong_id WHERE h.ai=? AND h.tra='' AND t.phong_id=?""", (uid, pid)).fetchall():
+        if r['kieu'] == 'rieng' or goc and goc in (r['id'], r['goc_id']):
+            tra_tin(d, r['id'], uid)
 
 
 def bo_cho(d, loai, ma):
@@ -106,6 +113,11 @@ def sang_phieu(d, tin, ai, viec_id, tu_mo):
     d.execute("UPDATE viec_phan_hoi SET loai='phieu',ma=? WHERE loai='chat' AND ma=? AND ai=? AND tra=''", (viec_id, tin, ai))
 
 
+def ve_chat(d, viec_id, tin):
+    """Phiếu mở từ chat vừa bị hủy: việc trong chat còn đó nên chuyển phần đang chờ về lại tin."""
+    d.execute("UPDATE OR IGNORE viec_phan_hoi SET loai='chat',ma=? WHERE loai='phieu' AND ma=? AND tra=''", (tin, viec_id))
+
+
 def dang_cho(ids):
     """{mã phiếu: hạn phản hồi} của những phiếu còn chờ người phụ trách phản hồi."""
     return {r[0]: r[1] for r in nen.db().execute(f"SELECT ma,han FROM viec_phan_hoi WHERE loai='phieu' AND tra='' AND ma IN({','.join('?' * len(ids))})", ids)} if ids else {}
@@ -113,13 +125,18 @@ def dang_cho(ids):
 
 # ---------- Nhắc, ghi chậm ----------
 def _viec(r):
-    """(lời việc, đường mở) để báo cho đúng hai người trong cuộc. None: việc không còn."""
+    """(lời việc cho người làm, lời việc cho người giao, đường mở). None: việc không còn, hoặc người làm đã khóa tài khoản, đã ra khỏi nhóm."""
     from . import trao_doi as T
+    d = nen.db()
     if r['loai'] == 'phieu':
-        v = nen.db().execute('SELECT ten FROM giao_viec WHERE id=? AND bo=0', (r['ma'],)).fetchone()
-        return v and (v[0], f"muc-tieu?tab=toi&viec={r['ma']}")
-    t = nen.db().execute("SELECT nd,phong_id FROM tc_tin WHERE id=? AND xoa=''", (r['ma'],)).fetchone()
-    return t and (T.chu_thuong(t[0])[:200], f"chat-nb?p={t[1]}&tin={r['ma']}")
+        v = d.execute('SELECT v.ten FROM giao_viec v JOIN tai_khoan k ON k.id=? AND k.hoat_dong=1 WHERE v.id=? AND v.bo=0', (r['ai'], r['ma'])).fetchone()
+        return v and (v[0], v[0], f"muc-tieu?tab=toi&viec={r['ma']}")
+    t = d.execute("""SELECT t.nd,t.phong_id FROM tc_tin t JOIN tc_phong p ON p.id=t.phong_id AND p.an=0 JOIN tc_tv v ON v.phong_id=p.id AND v.tk_id=? AND v.ra='' JOIN tai_khoan k ON k.id=v.tk_id AND k.hoat_dong=1
+        WHERE t.id=? AND t.xoa=''""", (r['ai'], r['ma'])).fetchone()
+    if not t:
+        return None
+    loi = T.chu_thuong(t[0])[:200]
+    return loi, loi if r['giao'] in T.nguoi_trong(t[1]) else 'Việc trong một nhóm chat bạn đã rời', f"chat-nb?p={t[1]}&tin={r['ma']}"
 
 
 def soi():
@@ -131,15 +148,13 @@ def soi():
     nay = luc.isoformat()
     for r in rows(nen.db().execute("SELECT * FROM viec_phan_hoi WHERE tra='' AND nhac<2 AND han<=? ORDER BY han LIMIT 300", ((luc + dt.timedelta(minutes=NHAC_TRUOC)).isoformat(),))):
         qua, v = r['han'] <= nay, _viec(r)
-        if not v or qua and not (moi := tinh_han([r['ai']], dt.datetime.fromisoformat(r['luc']), c['phut']).get(r['ai'])):
-            with ghi() as d:
-                bo_cho(d, r['loai'], r['ma']) if not v else d.execute('DELETE FROM viec_phan_hoi WHERE id=?', (r['id'],))
-            continue
-        if qua and moi > nay:  # đơn nghỉ vừa được duyệt, hoặc thời gian chờ vừa được nới
-            with ghi() as d:
-                d.execute("UPDATE viec_phan_hoi SET han=?,nhac=0 WHERE id=? AND tra=''", (moi, r['id']))
-            continue
         if not qua and (r['nhac'] or c['phut'] <= NHAC_TRUOC):
+            continue
+        # tính lại: đơn nghỉ có thể vừa được duyệt, thời gian chờ có thể vừa được nới
+        moi = tinh_han([r['ai']], dt.datetime.fromisoformat(r['luc']), c['phut']).get(r['ai']) if v else None
+        if not moi or moi > r['han'] and moi > nay:
+            with ghi() as d:
+                d.execute("UPDATE viec_phan_hoi SET han=?,nhac=0 WHERE id=? AND tra=''", (moi, r['id'])) if moi else d.execute("DELETE FROM viec_phan_hoi WHERE id=? AND tra=''", (r['id'],))
             continue
         with ghi() as d:  # vừa phản hồi xong thì thôi
             doi = d.execute("UPDATE viec_phan_hoi SET nhac=?,tre=? WHERE id=? AND tra='' AND nhac<?", (2 if qua else 1, int(qua), r['id'], 2 if qua else 1)).rowcount
@@ -147,11 +162,11 @@ def soi():
             continue
         khoa = f"vph{2 if qua else 1}:{r['id']}"
         if not qua:
-            thong_bao.bao('viec_cham', [r['ai']], f"Còn {NHAC_TRUOC} phút để phản hồi việc được giao", v[0], v[1], 'Phản hồi', 'Giao việc', khoa=khoa)
+            thong_bao.bao('viec_cham', [r['ai']], f"Còn {NHAC_TRUOC} phút để phản hồi việc được giao", v[0], v[2], 'Phản hồi', 'Giao việc', khoa=khoa)
             continue
         ten = nen.db().execute('SELECT ten FROM tai_khoan WHERE id=?', (r['ai'],)).fetchone()[0]
-        thong_bao.bao('viec_cham', [r['ai']], f"Bạn chưa phản hồi việc sau {c['phut']} phút", f'{v[0]}\nLần chậm này đã được ghi vào báo cáo phản hồi.', v[1], 'Phản hồi ngay', 'Giao việc', khoa=khoa)
-        thong_bao.bao('viec_cham', [r['giao']], f"{ten} chưa phản hồi việc bạn giao", v[0], v[1], 'Xem việc', 'Giao việc', khoa=khoa)
+        thong_bao.bao('viec_cham', [r['ai']], f"Bạn chưa phản hồi việc sau {c['phut']} phút", f'{v[0]}\nLần chậm này đã được ghi vào báo cáo phản hồi.', v[2], 'Phản hồi ngay', 'Giao việc', khoa=khoa)
+        thong_bao.bao('viec_cham', [r['giao']], f"{ten} chưa phản hồi việc bạn giao", v[1], v[2], 'Xem việc', 'Giao việc', khoa=khoa)
 
 
 # ---------- Báo cáo ----------
@@ -239,5 +254,7 @@ def dat(x):
     moi = {'bat': b['bat'], 'phut': b['phut'], 'lan': b['lan']}
     with ghi() as d:
         d.execute("INSERT OR REPLACE INTO rieng VALUES('viec_phan_hoi',?)", (json.dumps(moi),))
+        if not moi['bat']:  # bật lại thì không ghi chậm dồn cho việc giao từ trước
+            d.execute("DELETE FROM viec_phan_hoi WHERE tra='' AND tre=0")
     nhat_ky(x.user['id'], 'Đổi hạn phản hồi việc', f"{'Bật' if moi['bat'] else 'Tắt'}, {moi['phut']} phút, từ {moi['lan']} lần")
     return moi

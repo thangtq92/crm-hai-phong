@@ -242,7 +242,7 @@ def tha_icon(x):
         if n.rowcount:
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
             if co and t['kieu'] == 'viec':
-                viec_phan_hoi.tra(d, 'chat', t['id'], x.user['id'])
+                viec_phan_hoi.tra_tin(d, t['id'], x.user['id'])
     if n.rowcount:
         T.danh_thuc(T.nguoi_trong(p['id']))
     return {'tin': _xem(x.user['id'], t['id'])}

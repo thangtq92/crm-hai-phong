@@ -1,10 +1,10 @@
 ---
 ten: Nhận và báo xong việc được giao
 hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
-tom: Mở Việc của tôi. Làm việc ưu tiên trước, xong thì gửi duyệt kèm một câu kết quả.
+tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js
+tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -14,15 +14,21 @@ Mở màn Mục tiêu và việc ở trang làm việc chung. Đang ở trong m�
 :::hinh gv-toi Việc của tôi trên điện thoại
 uu | [[Ưu tiên tuần này]] | Làm nhóm này trước, nhiều nhất {{trung_tam/giao_viec.py:UU_TIEN}} việc.
 han | Hạn | Chữ đỏ là đã trễ.
-gui | [[Gửi duyệt]] | Xong thì bấm, ghi một câu kết quả.
+gui | [[Gửi duyệt]] | Xong thì bấm, gửi kèm kết quả.
 them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý trực tiếp sẽ duyệt.
 :::
 
 ## Từ lúc nhận tới lúc xong
 
-1. Có việc mới thì chuông báo. Đọc phần Xong khi, chưa rõ thì hỏi lại ngay rồi hãy bấm [[Nhận việc]].
-2. Làm xong, bấm [[Gửi duyệt]]. Việc không cần duyệt thì nút là [[Đã xong]].
+1. Có việc mới thì chuông báo. Đọc phần Xong khi, rồi bấm [[Nhận việc]]. Chưa rõ thì viết bình luận hỏi lại.
+2. Làm xong, bấm [[Gửi duyệt]]. Phải ghi một dòng kết quả, hoặc gửi ảnh, link kết quả. Việc không cần duyệt thì nút là [[Đã xong]].
 3. Bị trả lại thì lý do hiện ngay trên việc. Sửa rồi gửi lại.
+
+### Phản hồi trong 30 phút
+
+Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Quá hạn thì ghi một lần chậm, quản lý xem được.
+
+Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ lần chậm đó được. Xem các lần chậm của mình ở tab [[Phản hồi việc]].
 
 Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm nay và ngày mai vào một tin chuông.
 
@@ -32,14 +38,17 @@ Thấy không kịp hạn thì báo người giao sớm để họ dời. Ngư�
 
 ## Mở phiếu để xem chi tiết
 
-Bấm vào tên việc để mở phiếu.
+Bấm vào tên việc để mở phiếu. Trên máy tính có nút xem toàn màn hình ở góc trên.
 
 :::hinh gv-phieu Phiếu một việc
-tien | Thanh tiến độ | Tính theo số bước và việc con đã xong.
-buoc | Các bước | Xong bước nào tích bước đó.
+tien | Thanh tiến độ | Tính theo việc cần làm và việc con đã xong.
+nguoi | Người trong việc | Ai phụ trách chính, ai giao, ai phối hợp.
+tep | Ảnh, link đính kèm | Người phụ trách và người phối hợp gửi thêm được.
 con | Việc con | Bấm để mở phiếu của việc con.
-loi | Trao đổi | Hỏi lại, báo tiến độ, dán link file. Người giao nhận chuông.
+tab | Ba tab | Bình luận để hỏi, báo tiến độ. Việc cần làm để tích từng dòng. Lịch sử để xem ai làm gì lúc nào.
 :::
+
+Việc bạn chỉ phối hợp nằm ở mục [[Việc tôi phối hợp]]. Bạn tích việc cần làm và gửi tệp được, còn báo xong là phần của người phụ trách chính.
 
 Việc có việc con thì phải đợi các việc con xong hết mới gửi duyệt được.
 
@@ -47,7 +56,7 @@ Việc có việc con thì phải đợi các việc con xong hết mới gửi 
 
 Việc ai đó giao cho bạn trong nhóm chat hay nhắn riêng cũng hiện ở đây, mục [[Giao trong chat]], việc gần hạn đứng trước. Mỗi việc ghi rõ ai giao, ở nhóm nào.
 
-- Làm xong thì bấm [[Đã xong]] ngay tại đây, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
+- Làm xong thì bấm [[Đã xong]] ngay tại đây và ghi kết quả, không cần quay lại nhóm. Loại việc này không phải chờ duyệt.
 - Chưa rõ thì bấm [[Mở chat]], CRM đưa tới đúng tin giao việc để hỏi lại.
 
 ## Con số mình đứng tên

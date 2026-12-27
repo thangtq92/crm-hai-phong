@@ -33,7 +33,7 @@
   const nguoi = w => html`<div class="mt-p-nguoi"><div>${MT.mat(w.ai)}<span><small>Phụ trách chính</small><b>${w.ai?.ten || ''}</b></span></div><div>${MT.mat(w.giao)}<span><small>${w.giao?.id === w.ai?.id ? 'Tự đề xuất' : 'Người giao'}</small><b>${w.giao?.ten || ''}</b></span></div>
     ${w.phoi.length ? html`<div class="mt-p-phoi"><small>Phối hợp</small><span>${w.phoi.map(n => html`<span class="mt-ng-the">${MT.mat(n)}${n.ten}</span>`)}</span></div>` : ''}</div>`;
   const phanTrai = D => {
-    const w = D.viec, kq = D.ket_qua, xoaTep = t => D.gui_tep && (D.chia_duoc || t.ai === App.me.id);
+    const w = D.viec, kq = D.ket_qua, xoaTep = t => D.gui_tep && (D.xoa_tep || t.ai === App.me.id);
     return html`${w.cha ? html`<button type="button" class="mt-len" data-viec="${w.cha.id}">${icon('trai')}<span>Thuộc việc: <b>${w.cha.ten}</b></span></button>` : ''}
       <h3 class="mt-p-ten">${w.ten}</h3>
       <p class="mt-d-tt"><span class="tt ${TT[w.tt][1]}">${TT[w.tt][0]}</span>${w.uu ? html`<span class="tt chu-y">Ưu tiên</span>` : ''}<span class="${w.tre ? 'mt-tre' : ''}">${hanGon(w)}${w.tt < 2 ? `, ${fmt.ngay(w.han)}` : ''}</span></p>
@@ -68,8 +68,9 @@
     if (D.chia_duoc) App.VC.nutDau(d, [{ ten: 'Chia sẻ việc này', icon: 'chia', lam: () => chiaSe(D, () => { doi = true; tai(); }) }]);
     App.VC.nutDau(d, [{ ten: 'Chép link việc', icon: 'link', lam: () => chep(id) }]); App.VC.nutToan(d, 'phieu-toan');
     const tai = async () => { D = await api.get(U + '/mot', { id }); doi = true; v(); };
+    const taiLai = () => tai().catch(() => App.toast('Đã lưu. Mạng chậm nên phiếu chưa cập nhật, đóng rồi mở lại để xem', 'loi'));
     /* Gửi xong mà tải lại hỏng thì vẫn là đã gửi, đừng để người dùng gửi lần nữa */
-    const goi = (nut, duong, than) => App.lam(nut, async () => { await api.post(U + duong, { id, ...than }); doi = true; try { await tai(); } catch { App.toast('Đã lưu. Mạng chậm nên phiếu chưa cập nhật, đóng rồi mở lại để xem', 'loi'); } return true; });
+    const goi = (nut, duong, than) => App.lam(nut, async () => { await api.post(U + duong, { id, ...than }); doi = true; await taiLai(); return true; });
     const NHAP = new Map(), giu = () => $$('[data-giu]', T).forEach(i => NHAP.set(i.dataset.giu, i.value));
     const v = () => {
       giu(); const dang = document.activeElement, cho = T.contains(dang) && dang.dataset.giu != null ? [dang.dataset.giu, dang.selectionStart, dang.selectionEnd] : null, so = { bl: D.viec.loi, muc: D.muc.length };
@@ -98,13 +99,13 @@
     on(d, 'click', '[data-xoa-tep]', async b => { if (await App.hoi('Xóa tệp đính kèm này?', { nut: 'Xóa', nguy: true })) goi(b, '/tep', { viec: 'xoa', tep: +b.dataset.xoaTep }); });
     on(d, 'click', '[data-them-tep]', () => {
       const so = k => D.tep.filter(t => t.kieu === k).length; let o_; if (so('anh') >= 5 && so('link') >= 20) return App.toast('Việc này đã đủ 5 ảnh và 20 link', 'loi');
-      App.modal({ tieuDe: 'Thêm ảnh, link', nut: 'Đính kèm', rong: 'vc-kq', than: html`<div data-tep></div>`, mo: h => { o_ = App.VC.oTep($('[data-tep]', h), { anh: 5 - so('anh'), link: 20 - so('link') }); }, luu: async () => { if (!o_.co()) throw new Error('Chọn ảnh hoặc dán link'); await api.post(U + '/tep', { id, viec: 'them', ...await o_.lay() }); await tai(); } });
+      App.modal({ tieuDe: 'Thêm ảnh, link', nut: 'Đính kèm', rong: 'vc-kq', than: html`<div data-tep></div>`, mo: h => { o_ = App.VC.oTep($('[data-tep]', h), { anh: 5 - so('anh'), link: 20 - so('link') }); }, luu: async () => { if (!o_.co()) throw new Error('Chọn ảnh hoặc dán link'); await api.post(U + '/tep', { id, viec: 'them', ...await o_.lay() }); await taiLai(); } });
     });
     on(d, 'change', '[data-muc]', i => goi(i, '/muc', { viec: 'tich', muc: +i.dataset.muc, xong: i.checked }).then(ok => { if (!ok) i.checked = !i.checked; }));
     on(d, 'click', '[data-bo-muc]', b => goi(b, '/muc', { viec: 'xoa', muc: +b.dataset.boMuc }));
     const themMuc = i => { const nd = i.value.trim(), k = i.dataset.giu, lai = () => $$('[data-giu]', T).find(x => x.dataset.giu === k); if (!nd) return i.focus(); i.value = ''; goi(i.nextElementSibling, '/muc', { viec: 'them', nd, ds: i.dataset.ds }).then(ok => { const m = lai(); if (!ok && m) m.value = nd; m?.focus(); }); };
     on(d, 'click', '[data-them-muc]', b => themMuc(b.previousElementSibling));
-    on(d, 'click', '[data-ds-moi]', () => App.modal({ tieuDe: 'Thêm danh sách việc cần làm', nut: 'Thêm', rong: 'nho', than: html`${o('Tên danh sách', html`<input name="ds" maxlength="80" placeholder="Ví dụ: Chuẩn bị trước khi chạy" autocomplete="off">`, { bat: true })}${o('Việc cần làm, mỗi dòng một việc', html`<textarea name="nd" rows="5" maxlength="6000"></textarea>`, { bat: true })}`, luu: async f => { const nd = f.nd.split('\n').map(x => x.trim()).filter(Boolean); if (!f.ds) throw new Error('Ghi tên danh sách'); if (!nd.length) throw new Error('Ghi ít nhất một việc cần làm'); await api.post(U + '/muc', { id, viec: 'them', ds: f.ds, nd }); await tai(); } }));
+    on(d, 'click', '[data-ds-moi]', () => App.modal({ tieuDe: 'Thêm danh sách việc cần làm', nut: 'Thêm', rong: 'nho', than: html`${o('Tên danh sách', html`<input name="ds" maxlength="80" placeholder="Ví dụ: Chuẩn bị trước khi chạy" autocomplete="off">`, { bat: true })}${o('Việc cần làm, mỗi dòng một việc', html`<textarea name="nd" rows="5" maxlength="6000"></textarea>`, { bat: true })}`, luu: async f => { const nd = f.nd.split('\n').map(x => x.trim()).filter(Boolean); if (!f.ds) throw new Error('Ghi tên danh sách'); if (!nd.length) throw new Error('Ghi ít nhất một việc cần làm'); await api.post(U + '/muc', { id, viec: 'them', ds: f.ds, nd }); await taiLai(); } }));
     const guiLoi = b => { const i = $('[name=loi]', T), nd = i.value.trim(); if (!nd) return i.focus(); i.value = ''; goi(b, '/loi', { nd }).then(ok => { const m = $('[name=loi]', T); if (!ok && m) m.value = nd; }); };
     on(d, 'click', '[data-gui-loi]', guiLoi);
     d.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; if (e.target.dataset?.ds != null) { e.preventDefault(); themMuc(e.target); } if (e.target.name === 'loi' && !e.shiftKey && !camUng()) { e.preventDefault(); guiLoi($('[data-gui-loi]', T)); } });

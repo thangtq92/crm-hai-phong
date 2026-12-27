@@ -229,7 +229,7 @@
     on(goc, 'input', '[data-tim]', tre(i => { const o = i || G('[data-tim]'); q = o.value.trim(); tim(); }, 220));
     bam('[data-cua]', b => { cua = b.dataset.cua; trangX = 1; veXem(true); }); bam('.phan-trang [data-trang]', b => { trangX = +b.dataset.trang; veXem(true); }); on(goc, 'change', '.phan-trang [name=moi]', s => { nho.dat('dong', s.value); trangX = 1; veXem(true); }); bam('[data-qua]', b => { trangX += +b.dataset.qua; veXem(true); }); bam('[data-doc-het]', b => App.lam(b, async () => { App.TB.dat(await App.TB.goi('tb/doc', { het: true })); await veXem(true); }));
     bam('[data-tin] [data-icon]', b => thaIcon(tinO(b), b.dataset.icon)); bam('[data-anh]', b => { const t = tinO(b); if (t && so(t)) NB.hopAnh(t, +b.dataset.anh); });
-    on(goc, 'click', '[data-phieu]', b => { const t = tinO(b); App.diToi('muc-tieu', { tab: 'toi', tuchat: t.id, nguoi: b.dataset.phieu }); });
+    on(goc, 'click', '[data-phieu]', b => { const t = tinO(b), nguoi = b.dataset.phieu; moMT(b, mt => mt.tuChat(t.id, +nguoi), `tuchat=${t.id}&nguoi=${nguoi}`); });
     on(goc, 'click', '[data-mo-phieu]', b => moMT(b, mt => mt.moViec(+b.dataset.moPhieu), 'viec=' + b.dataset.moPhieu)); on(goc, 'click', '[data-het-phieu]', () => App.TB.di(cua === 'giao' ? 'muc-tieu?tab=giao&giao=' + S.toi : 'muc-tieu?tab=toi')); on(goc, 'click', '[data-giao-viec]', b => moMT(b, mt => mt.giao({}), 'tao=0'));
     on(goc, 'change', '[data-viec]', async i => {
       const t = tinO(i), nguoi = +i.dataset.viec, gui = async kq => { const r = await goi('viec/xong', { id: t.id, nguoi, xong: !!kq, ...(kq ? { kq: kq.nd, anh: kq.anh } : {}) }); NB.nhanTin([r.tin]); if (xx === 'viec') setTimeout(() => xx === 'viec' && veXem(true), 500); };

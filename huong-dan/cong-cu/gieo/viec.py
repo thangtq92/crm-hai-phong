@@ -13,7 +13,7 @@ def gieo(du_lieu):
     cn = 6 - nay.weekday()  # Chủ nhật tuần này
     quy = f'{nay.year}-{(nay.month + 2) // 3}'
     c.execute('DELETE FROM giao_viec_buoc')
-    for b in ('giao_viec_muc', 'giao_viec', 'ket_qua_so', 'ket_qua', 'muc_tieu'):
+    for b in ('viec_phan_hoi', 'giao_viec_tep', 'giao_viec_nguoi', 'giao_viec_muc', 'giao_viec', 'ket_qua_so', 'ket_qua', 'muc_tieu'):
         c.execute(f'DELETE FROM {b}')
     kq = {}
     for ten, ai, ds in (
@@ -56,6 +56,15 @@ def gieo(du_lieu):
         c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) VALUES(?,?,'giao',?)", (i, tk['mau-tn'], luc))
     for a, nd in (('mau-a', 'Em gọi được 12 khách rồi, 3 khách hẹn cuối tuần'), ('mau-tn', 'Tốt, khách hẹn thì nhớ đặt ngày gọi lại nhé')):
         c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,nd,luc) VALUES(?,?,'loi',?,?)", (cha, tk[a], nd, luc))
+    # Người phối hợp, link đính kèm, phản hồi việc trong tháng
+    c.executemany("INSERT INTO giao_viec_nguoi VALUES(?,'phoi',?,?,?)", [(cha, tk[i], tk['mau-tn'], luc) for i in ('mau-b', 'mau-cs') if i in tk])
+    c.execute("INSERT INTO giao_viec_tep(viec_id,kieu,nd,ten,ai,luc) VALUES(?,'link','https://vi-du.vn/danh-sach-khach','Danh sách khách cần gọi',?,?)", (cha, tk['mau-tn'], luc))
+    viec = {t: (i, g, a) for i, t, g, a in c.execute('SELECT id,ten,giao,ai FROM giao_viec WHERE giao<>ai ORDER BY id DESC')}
+    for ten, gio, tra, bo in (('Gọi lại 40 khách', 9, 9, ''), ('Dọn hết việc', 10, 13, ''), ('Soạn 3 lời', 8, 8, ''), ('Gọi xác nhận', 9, 11, ''), ('Hỏi lý do 20', 14, 16, ''), ('Sửa kịch bản', 10, 15, ''), ('Gọi 20 khách', 14, 14, ''), ('Nhắn tin cho', 15, 17, 'Đang gặp khách theo lịch')):
+        i, g, a = next(v for t, v in viec.items() if t.startswith(ten))
+        if g != a:
+            n = ngay(-min(1, nay.day - 1)) + 'T'
+            c.execute('INSERT INTO viec_phan_hoi(loai,ma,ai,giao,luc,han,nhac,tra,tre,bo,bo_boi,bo_ly_do) VALUES(?,?,?,?,?,?,2,?,?,?,?,?)', ('phieu', i, a, g, f'{n}{gio:02}:05:00', f'{n}{gio:02}:35:00', f'{n}{tra:02}:20:00', int(tra > gio), luc.replace(' ', 'T') if bo else '', g if bo else None, bo))
     # Việc giao trong Chat nội bộ, hiện thêm ở Việc của tôi và thẻ Văn phòng
     stt = c.execute('SELECT n FROM tc_dem').fetchone()[0]
     ai = [tk[i] for i in ('mau-gd', 'mau-tn', 'mau-a', 'mau-b')]

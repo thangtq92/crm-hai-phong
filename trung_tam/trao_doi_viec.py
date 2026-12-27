@@ -115,12 +115,12 @@ def xong(x):
 
 @route('GET', '/tt/api/tc/viec')
 def ds(x):
-    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước."""
+    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước. Việc đã có phiếu thì nằm ở viec/gon."""
     uid, da = x.user['id'], x.q.get('xong') == '1'
     moi, t = thong_bao.trang(x.q)
     cot, ngoai = ('boi', ' AND w.tk_id<>w.boi') if x.q.get('cua') == 'giao' else ('tk_id', '')
     tu = f"""FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        JOIN (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} GROUP BY 1) g ON g.tin_id=t.id WHERE t.xoa='' AND g.con{'=' if da else '>'}0"""
+        JOIN (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} AND w.viec_id IS NULL GROUP BY 1) g ON g.tin_id=t.id WHERE t.xoa='' AND g.con{'=' if da else '>'}0"""
     tong = x.db.execute('SELECT COUNT(*) ' + tu, (uid, uid)).fetchone()[0]
     return {'tong': tong, 'ds': T.xep_tin(rows(x.db.execute(f"SELECT t.* {tu} ORDER BY {'g.luc DESC' if da else chr(39) + chr(39) + '=g.han,g.han'},t.id DESC LIMIT ? OFFSET ?", (uid, uid, moi, (t - 1) * moi))))}
 

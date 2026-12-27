@@ -36,7 +36,7 @@ def thay(uid):
 def phoi_cua(ids):
     """{mã việc: [tài khoản phối hợp]} cho cả danh sách."""
     kq = {}
-    for r in nen.db().execute(f"SELECT viec_id,ma FROM giao_viec_nguoi WHERE loai='phoi' AND viec_id IN({T.dau_hoi(ids)}) ORDER BY luc,ma", ids) if ids else ():
+    for r in nen.db().execute(f"SELECT viec_id,ma FROM giao_viec_nguoi WHERE loai='phoi' AND viec_id IN({','.join('?' * len(ids))}) ORDER BY luc,ma", ids) if ids else ():
         kq.setdefault(r[0], []).append(r[1])
     return kq
 
@@ -161,6 +161,7 @@ def _chia_duoc(u, v):
 
 def chi_tiet(x, v):
     """Phần người và tệp của phiếu."""
+    from . import giao_viec as G
     u, chia = x.user, []
     ds = x.db.execute("SELECT loai,ma FROM giao_viec_nguoi WHERE viec_id=? AND loai<>'phoi' ORDER BY luc", (v['id'],)).fetchall()
     ng = muc_tieu.nguoi({r['ma'] for r in ds if r['loai'] == 'chia'})
@@ -171,7 +172,7 @@ def chi_tiet(x, v):
         if t:
             chia.append({'loai': r['loai'], 'ma': r['ma'], 'ten': t})
     chu = _chia_duoc(u, v)
-    return {'tep': cac_tep(v['id']), 'ket_qua': ket_qua(v['id']), 'chia': chia, 'chia_duoc': chu, 'gui_tep': v['tt'] < 2 and (chu or la_phoi(x.db, v['id'], u['id']))}
+    return {'tep': cac_tep(v['id']), 'ket_qua': ket_qua(v['id']), 'chia': chia, 'chia_duoc': chu, 'xoa_tep': G._sua_duoc(u, v, G.duoi(u)), 'gui_tep': v['tt'] < 2 and (chu or la_phoi(x.db, v['id'], u['id']))}
 
 
 @route('GET', '/tt/api/viec/chia')
@@ -208,7 +209,7 @@ def chia_se(x):
         ids = [*dict.fromkeys([p['id'] for p in noi] + [phong_rieng(d, u['id'], i) for i in ng])]
         for pid in ids:
             T.ghi_tin(d, pid, u['id'], f"Chia sẻ việc V{v['id']}: {v['ten']}" + (f'\n{kem}' if kem else ''), chuyen=the)
-        G._buoc(d, v['id'], u['id'], 'chia', ', '.join([p['ten'] for p in noi] + [n['ten'] for n in muc_tieu.nguoi(set(ng)).values()])[:300])
+        G._buoc(d, v['id'], u['id'], 'chia', ', '.join((['nhóm chat'] if noi else []) + [n['ten'] for n in muc_tieu.nguoi(set(ng)).values()])[:300])
     T.danh_thuc({i for pid in ids for i in T.nguoi_trong(pid)})
     return {'so': len(ids)}
 

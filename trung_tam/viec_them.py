@@ -166,7 +166,7 @@ def ghi_them(d, id_, ai, o, k, u):
             raise Loi('Việc này vừa được đánh dấu xong hoặc vừa có phiếu, tải lại để xem', 409)
         d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), k['chat']['id']))
         viec_phan_hoi.sang_phieu(d, k['chat']['id'], ai, id_, ai == u['id'])
-    else:
+    elif k['tt'] == CHO:
         viec_phan_hoi.them(d, 'phieu', id_, [ai], k['boi'])
     if k['bao_phong']:
         T.ghi_tin(d, k['bao_phong'], None, f"<@{k['boi']}> giao việc cho <@{ai}>, hạn {G._ngay(o['han'])}\n{o['ten']}", 'ht', chuyen=_nut(id_))
@@ -188,9 +188,14 @@ def theo_buoc(d, v, viec, het_viec, u):
     """Gọi trong khóa ghi, sau khi việc v đổi bước. Trả (người của việc con vừa bị hủy theo, phòng chat cần đánh thức)."""
     from . import giao_viec as G
     huy = []
+    t = d.execute('SELECT w.tin_id,t.phong_id FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id WHERE w.viec_id=?', (v['id'],)).fetchone() if het_viec or viec == 'bo' else None
     if viec == 'nhan':
-        d.execute('UPDATE giao_viec SET tt=? WHERE cha_id=? AND ai=? AND tt=? AND bo=0', (LAM, v['id'], v['ai'], CHO))
+        for c in d.execute('SELECT id FROM giao_viec WHERE cha_id=? AND ai=? AND tt=? AND bo=0', (v['id'], v['ai'], CHO)).fetchall():
+            d.execute('UPDATE giao_viec SET tt=? WHERE id=?', (LAM, c[0]))
+            viec_phan_hoi.tra(d, 'phieu', c[0], v['ai'])
     if viec == 'bo':
+        if t:
+            viec_phan_hoi.ve_chat(d, v['id'], t['tin_id'])
         huy = rows(d.execute('SELECT id,ai,ten FROM giao_viec WHERE cha_id=? AND bo=0 AND tt<3', (v['id'],)))
         for c in huy:
             d.execute('UPDATE giao_viec SET bo=1 WHERE id=?', (c['id'],))
@@ -198,7 +203,6 @@ def theo_buoc(d, v, viec, het_viec, u):
         for i in (v['id'], *(c['id'] for c in huy)):
             viec_phan_hoi.bo_cho(d, 'phieu', i)
     phong = None
-    t = d.execute('SELECT w.tin_id,t.phong_id FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id WHERE w.viec_id=?', (v['id'],)).fetchone() if het_viec or viec == 'bo' else None
     if t:
         d.execute("UPDATE tc_viec SET xong=?,xong_boi=?,kq=COALESCE((SELECT SUBSTR(nd,1,500) FROM giao_viec_buoc WHERE viec_id=? AND viec IN('gui','xong') ORDER BY id DESC LIMIT 1),'') WHERE viec_id=?", (bay_gio(), v['ai'], v['id'], v['id'])) if het_viec else d.execute('UPDATE tc_viec SET viec_id=NULL WHERE viec_id=?', (v['id'],))
         d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['tin_id']))
@@ -286,16 +290,3 @@ def chi_tiet(x, v):
     duoc = v['tt'] < DUYET and (u['id'] == v['ai'] or G._sua_duoc(u, v, G.duoi(u)))
     t = v['phong_id'] and x.db.execute('SELECT tin_id FROM tc_viec WHERE viec_id=?', (v['id'],)).fetchone()
     return {'mo_ta': v['mo_ta'], 'muc': cac_muc(v['id']), 'con': G.hien(con, u), 'con_khac': tong - len(con), 'doi_muc': duoc or v['tt'] < DUYET and viec_nguoi.la_phoi(x.db, v['id'], u['id']), 'them_con': duoc and not v['cha_id'], 'tin': t[0] if t else None} | viec_nguoi.chi_tiet(x, v)
-
-
-@route('GET', '/tt/api/viec/tu-chat')
-def tu_chat(x):
-    """?tin=&nguoi=: lời việc trong chat để điền sẵn vào phiếu, hoặc mã phiếu nếu đã có."""
-    t, p = T.tin_cua(x.user['id'], so_nguyen(x.q.get('tin'), 'Tin'))
-    ai = so_nguyen(x.q.get('nguoi') or x.user['id'], 'Người')
-    r = x.db.execute('SELECT boi,han,viec_id,xong FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], ai)).fetchone()
-    if not r or x.user['id'] not in (ai, r['boi']):
-        raise Loi('Không thấy việc này', 404)
-    nd = T.chu_thuong(t['nd'])
-    ten = nd.split('\n')[0][:120]
-    return {'viec_id': r['viec_id'], 'xong': bool(r['xong']), 'tin': t['id'], 'ten': ten, 'mo_ta': nd if nd != ten else '', 'han': r['han'][:10], 'nhom': p['kieu'] == 'nhom', 'ai': muc_tieu.nguoi({ai}).get(ai)}

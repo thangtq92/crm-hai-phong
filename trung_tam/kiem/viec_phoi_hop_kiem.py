@@ -123,14 +123,46 @@ with May360(0) as m:
     x4 = giao(tn, 'b')[1]['id']
     buoc(tn, x4, 'bo')
     kt('hủy việc thì thôi chờ', cho(lambda: nguoi(tn, 'b')['cho'] == 1), nguoi(tn, 'b'))
+    # ---------- Không ghi chậm oan ----------
+    def ph(u, i):
+        return mot(u, i)['viec']['ph']
+    buoc(b, x3, 'nhan')
+    m.gio(BA + 'T09:00:00')
+    cha = giao(tn, 'b')[1]['id']
+    con1 = giao(tn, 'b', cha_id=cha)[1]['id']
+    buoc(b, cha, 'nhan')
+    kt('nhận việc cha là nhận cả việc con của mình; việc con thêm sau không bắt chờ', not ph(b, con1) and not ph(b, giao(tn, 'b', cha_id=cha)[1]['id']))
+    t2 = tn.post(C + 'viec', {'p': nhom, 'nd': 'Chụp ảnh hàng', 'ai': [I['a'], I['c']], 'han': han + 'T17:00'})[1]['tin']['id']
+    x5 = tn.post(V, {'ten': 'Chụp ảnh hàng', 'xong_khi': 'Có ảnh', 'han': han, 'ai': I['a'], 'uu': False, 'duyet': True, 'tin': t2})[1]['id']
+    co = bool(ph(a, x5))
+    a.post(C + 'icon', {'id': t2, 'icon': '👀', 'co': True})
+    kt('người giao đã mở phiếu, người làm thả icon trong chat vẫn là phản hồi', co and not ph(a, x5))
+    kt('việc đã có phiếu không hiện hai lần', t2 not in [i['id'] for i in a.get(C + 'viec?cua=toi')[1]['ds']] and x5 in [i['id'] for i in a.get(V + '/gon?cua=toi')[1]['ds']])
+    t3 = tn.post(C + 'viec', {'p': nhom, 'nd': 'Dán nhãn hàng', 'ai': [I['a']], 'han': han + 'T17:00'})[1]['tin']['id']
+    x6 = tn.post(V, {'ten': 'Dán nhãn hàng', 'xong_khi': 'Dán đủ', 'han': han, 'ai': I['a'], 'uu': False, 'duyet': True, 'tin': t3})[1]['id']
+    buoc(tn, x6, 'bo')
+    q = next(t for t in a.get(f'{C}tin?p={nhom}')[1]['ds'] if t['id'] == t3)['viec']['ai'][0]
+    kt('hủy phiếu thì việc trong chat còn hạn phản hồi', q[3] is None and q[4], q)
+    a.post(C + 'icon', {'id': t3, 'icon': '👀', 'co': True})
+    d = m.db()
+    d.execute("INSERT INTO don(nv_id,loai,tu,den,gio_vao,trang_thai,tao) VALUES(?,'muon',?,?,'10:00','duyet','x')", (m.nv['b'], BA, BA))
+    d.commit()
+    d.close()
+    h = ph(b, giao(tn, 'b')[1]['id'])
+    kt('được duyệt đi muộn thì tính từ giờ được đến', h == BA + 'T10:30:00', h)
+    m.crm("UPDATE tc_tv SET ra='x' WHERE phong_id=? AND tk_id=?", nhom, I['c'])
+    m.gio(BA + 'T09:45:00')
+    kt('đã ra khỏi nhóm thì không bị ghi chậm', cho(lambda: not m.crm("SELECT id FROM viec_phan_hoi WHERE ai=? AND loai='chat' AND ma=?", I['c'], t2)), m.crm('SELECT loai,ma,luc,han,tra,tre,nhac FROM viec_phan_hoi WHERE ai=?', I['c']))
     # ---------- Báo cáo, quyền ----------
     kt('nhân viên chỉ xem của mình; người phòng khác không thấy', {i['ai']['id'] for i in b.get(P + '?thang=' + HAI[:7])[1]['nguoi']} == {I['b']} and not any(i['ai']['id'] == I['b'] for i in la.get(P + '?thang=' + HAI[:7])[1]['nguoi']))
-    lan = tn.get(P + '?thang=' + HAI[:7])[1]['ds'][0]
+    lan = tn.get(P + f"?thang={HAI[:7]}&ai={I['b']}")[1]['ds'][0]
     kt('không tự bỏ lần chậm của mình, phải có lý do', b.post(P + '/bo', {'id': lan['id'], 'bo': True, 'ly_do': 'bận họp'})[0] == 403 and tn.post(P + '/bo', {'id': lan['id'], 'bo': True, 'ly_do': ''})[0] == 400 and la.post(P + '/bo', {'id': lan['id'], 'bo': True, 'ly_do': 'bận họp'})[0] == 404)
     kt('quản lý bỏ rồi tính lại', tn.post(P + '/bo', {'id': lan['id'], 'bo': True, 'ly_do': 'Đang họp khách'})[0] == 200 and nguoi(tn, 'b')['cham'] == 0 and nguoi(tn, 'b')['bo'] == 1 and tn.post(P + '/bo', {'id': lan['id'], 'bo': False})[0] == 200 and nguoi(tn, 'b')['cham'] == 1)
     kt('chỉ Giám đốc, Chủ hệ thống đặt hạn', tn.post(P + '/cai', {'bat': True, 'phut': 60, 'lan': 1})[0] == 403 and [gd.post(P + '/cai', k)[0] for k in ({'bat': True, 'phut': 4, 'lan': 1}, {'bat': 1, 'phut': 30, 'lan': 1}, {'bat': True, 'phut': '30', 'lan': 1})] == [400] * 3 and gd.post(P + '/cai', {'bat': True, 'phut': 60, 'lan': 1})[0] == 200)
     kt('đổi mức nhiều lần thì báo cáo theo mức mới', nguoi(tn, 'b')['nhieu'] is True)
+    x7 = giao(tn, 'b')[1]['id']
     gd.post(P + '/cai', {'bat': False, 'phut': 30, 'lan': 3})
+    kt('tắt theo dõi thì thôi chờ việc cũ, bật lại không ghi dồn', not ph(b, x7))
     kt('tắt theo dõi thì việc mới không chờ phản hồi', not mot(b, giao(tn, 'b')[1]['id'])['viec']['ph'])
     r = b.get(V + '/gon?cua=toi')[1]
     kt('danh sách gọn cho chat, nút Giao việc chỉ quản lý có', not r['quan_ly'] and tn.get(V + '/gon?cua=giao')[1]['quan_ly'] and x3 in [i['id'] for i in r['ds']])

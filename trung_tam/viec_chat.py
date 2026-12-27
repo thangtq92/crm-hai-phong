@@ -3,7 +3,7 @@ Lời của việc là tin nhắn, nên chỉ người đang ở trong cuộc tr
 from . import nen
 from . import ns_nen as N
 from . import trao_doi as T
-from .nen import rows
+from .nen import Loi, route, rows, so_nguyen
 
 MOI_LAN = 50   # số việc bày ở Việc của tôi
 TREN_THE = 2   # số việc bày trên thẻ Văn phòng
@@ -50,3 +50,16 @@ def cho_the(uid, ids):
     for v, ten in zip(ds, _loi(ds)):
         kq[v['tk_id']]['viec'].append({'ten': ten[:120], 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc})
     return kq
+
+
+@route('GET', '/tt/api/viec/tu-chat')
+def tu_chat(x):
+    """?tin=&nguoi=: lời việc trong chat để điền sẵn vào phiếu, hoặc mã phiếu nếu đã có."""
+    t, p = T.tin_cua(x.user['id'], so_nguyen(x.q.get('tin'), 'Tin'))
+    ai = so_nguyen(x.q.get('nguoi') or x.user['id'], 'Người')
+    r = x.db.execute('SELECT boi,han,viec_id,xong FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], ai)).fetchone()
+    if not r or x.user['id'] not in (ai, r['boi']):
+        raise Loi('Không thấy việc này', 404)
+    nd = T.chu_thuong(t['nd'])
+    ten = nd.split('\n')[0][:120]
+    return {'viec_id': r['viec_id'], 'xong': bool(r['xong']), 'tin': t['id'], 'ten': ten, 'mo_ta': nd if nd != ten else '', 'han': r['han'][:10], 'nhom': p['kieu'] == 'nhom', 'ai': muc_tieu.nguoi({ai}).get(ai)}
