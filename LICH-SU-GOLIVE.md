@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.68 (đang chạy)** | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
+| **3.69 (đang chạy)** | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
+| 3.68 | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
 | 3.67 | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
 | 3.66 | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
 | 3.65 | 27/12/2026 22:40 | Giao việc cả nhóm trong chat, ô chi tiết cuộc gọi, tin dài, một icon mỗi người | g4f8c2895 |
@@ -96,6 +97,21 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.69, 28/12/2026 06:41
+
+**Cập nhật**
+- Không đổi màn, nút hay con số nào. Bản này chỉ để trang chính chạy bền.
+
+**Đã sửa lỗi**
+- Sáng 28/12 từ khoảng 6:00 tới 6:28, đăng nhập và mọi màn báo lỗi vì phần Trung tâm giữ quá nhiều kết nối dữ liệu đã dùng xong. Nay dùng xong là đóng ngay. Dữ liệu không bị mất.
+
+**Lỗi phát hiện, chưa sửa**
+- Trang thử demo cũng dính lỗi này, chưa cập nhật.
+
+**Nguy cơ còn lại**
+- Lỗi chỉ lộ ra trên Python của máy chủ, máy làm việc dùng bản Python khác nên bộ kiểm cũ không thấy. Đã thêm phép kiểm riêng.
+- Bản quay lại: `/root/truoc-ge82acb6a.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.68, 28/12/2026 02:20
 
