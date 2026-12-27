@@ -81,27 +81,19 @@ class Nhom:
     def __enter__(self):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db_path = os.path.join(self.tmp.name, 't.db')
-        with socket.socket() as s:
-            s.bind(('127.0.0.1', 0))
-            self.port = s.getsockname()[1]
         self.du_an = DU_AN
         if getattr(NHOM.get(self.ten), 'chep', False):  # bài kiểm có sửa du_an.json: làm trên bản chép
             self.du_an = os.path.join(self.tmp.name, os.path.basename(DU_AN))
             shutil.copytree(DU_AN, self.du_an, ignore=shutil.ignore_patterns('hinh', '__pycache__', 'lich-su'))
             if getattr(NHOM[self.ten], 'sua_khai', None):
                 NHOM[self.ten].sua_khai(self.du_an)
-        env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
-        self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.ql, self.s1, self.s2, self.la = (May(self.port) for _ in range(4))
-        for _ in range(150):
-            try:
-                self.la.get('me')
+        for _ in range(3):  # nhiều bộ kiểm chạy cùng lúc có thể giành mất cổng vừa chọn: đổi cổng, mở lại
+            if self._mo_may():
                 break
-            except (OSError, http.client.HTTPException):  # cổng chưa mở: Windows có lúc nối vào chính mình
-                if self.sv.poll() is not None:
-                    self.tmp.cleanup()
-                    raise RuntimeError(f'Máy chủ thử không mở được, mã {self.sv.returncode}. Chạy server.py bằng tay để xem lỗi')
-                time.sleep(.1)
+        else:
+            self.tmp.cleanup()
+            raise RuntimeError(f'Máy chủ thử không mở được, mã {self.sv.returncode}. Chạy server.py bằng tay để xem lỗi')
+        self.ql, self.s1, self.s2, self.la = (May(self.port) for _ in range(4))
         self.mk = secrets.token_urlsafe(12)
         self.ql.post('setup', name='Quản lý', username='quanly', password=self.mk)
         for m, u in ((self.s1, 'sale1'), (self.s2, 'sale2')):
@@ -112,6 +104,26 @@ class Nhom:
             self.sql('INSERT OR IGNORE INTO san_pham(ma,ten,ngan,gia) VALUES(?,?,?,?)', ma, ten, ten, gia)
         self.sql('UPDATE san_pham SET gia_duyet=1')
         return self
+
+    def _mo_may(self):
+        """Mở máy chủ thử, chờ tới khi chính nó trả lời và đã tạo xong bảng trong dữ liệu của nhóm này."""
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            self.port = s.getsockname()[1]
+        env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
+        self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        het = time.time() + 60
+        while time.time() < het and self.sv.poll() is None:
+            try:
+                if May(self.port).get('me')[0] != 503 and self.sql("SELECT 1 FROM sqlite_master WHERE name='san_pham'"):
+                    time.sleep(.05)
+                    return self.sv.poll() is None  # máy mình đã tắt thì vừa rồi là máy khác trả lời
+            except (OSError, http.client.HTTPException, sqlite3.OperationalError):  # cổng chưa mở: Windows có lúc nối vào chính mình
+                pass
+            time.sleep(.1)
+        self.sv.kill()
+        self.sv.wait()
+        return False
 
     def __exit__(self, *a):
         self.sv.terminate()

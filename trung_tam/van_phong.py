@@ -94,11 +94,16 @@ def xem(x):
             'tt': p['tt'] if nay else '', 'dang_o': p['dang_o'] if nay else '', 'ly_do': (p['cong'] or {}).get('ly_do', '') if nay else '', 'dung': nay and c[2],
             'vao': c[0], 'ra': c[1], 'luot': luot.get(p['tk'], []), 'man': man.get(p['tk'], []), 'cua': [i for i, m in enumerate(ma) if any(k['ma'] == m for k in p['cua'])]})
     sk, khong_gio = [], []
+    for p in ra:
+        p['lam'] = {}
     for i, d in enumerate(ds):
         v = viec[d['ma']]
         if isinstance(v, dict):
-            sk += [[luc, cho.get((d['ma'], ai), -1), loai, i, tien] for loai, dong in v.items() if loai != 'khong_gio' for luc, ai, tien in dong]
+            sk += [[luc, cho.get((d['ma'], ai), -1), loai, i, tien] for loai, dong in v.items() if loai not in ('khong_gio', 'tung_nguoi') for luc, ai, tien in dong]
             khong_gio += [[cho.get((d['ma'], ai), -1), i, don, tien] for ai, don, tien in v.get('khong_gio', [])]
+            for ai, so in v.get('tung_nguoi', []):
+                if (d['ma'], ai) in cho:
+                    ra[cho[d['ma'], ai]]['lam'][i] = so
     sk.sort(key=lambda s: s[0])
     return {'ngay': ngay, 'nay': nay, 'luc': bay_gio(), 'quan_so': quan_so if nay else None, 'nguoi': ra, 'viec': sk, 'khong_gio': khong_gio,
             'phong': [r[0] for r in N.db().execute('SELECT ten FROM phong ORDER BY id')],

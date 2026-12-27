@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.52 (đang chạy)** | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
+| **3.53 (đang chạy)** | 27/12/2026 10:49 | Văn phòng: đưa chuột vào từng người để xem việc đang giữ, kết quả, hiệu suất, hiệu quả | g2a8d2745 |
+| 3.52 | 27/12/2026 09:59 | Văn phòng: thêm năm ảnh cho vị trí mẫu | g906e17a5 |
 | 3.51 | 27/12/2026 09:04 | Phòng điều hành Sức khỏe hệ thống, màn Kiểm tra dữ liệu, hướng dẫn mở ngay trong CRM | g7cc4070c |
 | 3.50 | 27/12/2026 08:42 | Văn phòng 5D: nhìn từng phòng, từng người đang làm gì và mang về bao nhiêu | g5b24e412 |
 | 3.49 | 27/12/2026 08:23 | Sao lưu mã hóa lên Google Drive cấu hình ngay trên màn, xóa dữ liệu mẫu để chạy thật | g77130c0b |
@@ -80,6 +81,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.53, 27/12/2026 10:49
+
+**Cập nhật**
+- Màn Văn phòng: đưa chuột vào một người trong phòng hoặc một tên ở danh sách bên trái, thẻ hiện ngay việc đang phụ trách xếp theo thứ tự nên làm trước, kết quả hôm nay, hiệu suất và hiệu quả 7 ngày so với mức chung. Số tự cập nhật khoảng 20 giây một lần.
+- Bấm vào một người thì thẻ đầy đủ cũng có các phần này. Trên điện thoại chạm vào người để mở.
+- Người đi lại mượt hơn trên máy khỏe, tự giảm nhịp vẽ nếu máy không kịp.
+- Hướng dẫn: bài Nhìn cả công ty có thêm phần thẻ nhân sự kèm ảnh; đã đối chiếu tới bản 3.52.
+
+**Đã sửa lỗi**
+- Nhãn tên người nhích từng nấc khi người đi, nay trôi đều.
+- Bộ kiểm tự động có lúc báo hỏng oan khi chạy nhiều bài cùng lúc, nay mỗi bài chờ đúng máy chủ thử của mình.
+
+**Lỗi phát hiện, chưa sửa**
+- Chưa phát hiện thêm lỗi trong phần này.
+
+**Nguy cơ còn lại**
+- Dưới 10 việc hoặc dưới 10 khách trong 7 ngày thì không hiện tỷ lệ, nên người mới sẽ thấy dấu gạch.
+- Người chưa nối tài khoản với dự án thì thẻ không có việc và số 7 ngày.
+- Bản quay lại: `/root/truoc-g2a8d2745.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.52, 27/12/2026 09:59
 

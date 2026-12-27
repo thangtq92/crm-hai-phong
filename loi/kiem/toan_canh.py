@@ -107,6 +107,16 @@ def kiem(t):
     ok('văn phòng: đơn, tiền từng ngày bằng so_ngay', all(ban(x) == [(so if i < 7 else so_cu)['ngay'][ng(-i)][k] for k in ('don_moi', 'doanh_so')] for i, x in enumerate(ngay)), [ban(x) for x in ngay])
     ok('văn phòng: đủ giờ, người, liên hệ, việc xong, đơn giao', ngay[2]['don'] == [['08:00:00', t.id1, 700000]] and ngay[1]['doi'] == [['07:00:00', t.id1, 50000]] and ngay[0]['lien_he'] == [['08:00:00', t.id1, 0]]
        and ngay[1]['viec'] == [['09:00:00', t.id1, 0]] and ngay[0]['giao'] == [['10:00:00', t.id1, 700000]] and [0, None] == [len(ngay[3]['don']), ngay[0]['don'][0][1]], ngay[:4])
+    t.sql("INSERT INTO tasks(customer_id,owner_id,kind,title,due,gio,status,created) SELECT customer_id,?,'su_co','x',?,'','cho',created FROM tasks LIMIT 1", t.id2, ng(0))
+    t.sql("INSERT INTO tasks(customer_id,owner_id,kind,title,due,gio,status,created) SELECT customer_id,?,'goi','x',?,'00:00','cho',created FROM tasks LIMIT 1", t.id2, ng(0))
+    t.sql("INSERT INTO tasks(customer_id,owner_id,kind,title,due,gio,status,created) SELECT customer_id,?,'goi','x',?,'','cho',created FROM tasks LIMIT 1", t.id2, ng(-1))
+    x = goi(t, [VP, dict(ngay=ng(0))])[0]
+    tn, bc = dict(x['tung_nguoi']), {n['id']: n for n in t.ql.goi('GET', f'/api/bao_cao/nhan_su?tu={ng(-6)}&den={ng(0)}')[1]['ds']}
+    ok('văn phòng: việc đang giữ xếp sự cố, đến giờ hẹn, quá hạn', [v[:2] for v in tn[t.id2]['viec']][:3] == [[0, 'su_co'], [1, 'goi'], [2, 'goi']], tn[t.id2])
+    ok('văn phòng: 7 ngày từng người bằng báo cáo Nhân sự', bool(bc) and all(tn[i]['bay'][k] == n[k] for i, n in bc.items() if i in tn for k in ('viec_han', 'dung_hen', 'lien_he', 'ngay_lam', 'nhan', 'chot')), (tn, bc))
+    ok('văn phòng: doanh số 7 ngày từng người bằng Tổng quan', all(tn.get(n['id'], {'bay': {'tien': 0}})['bay']['tien'] == n['tien'] for n in goi(t, ['/noi-bo/toan-canh', dict(tu=ng(-6), den=ng(0), ttu=ng(-13), tden=ng(-7))])[0]['nguoi'] if n['id']), tn)
+    ok('văn phòng: ngày cũ không kèm việc lúc này', 'tung_nguoi' not in ngay[1])
+    t.sql("DELETE FROM tasks WHERE title='x' AND owner_id=?", t.id2)
     ok('văn phòng: ngày sai bị từ chối, không lộ khách, không vào được bằng đường thường', 'loi' in goi(t, [VP, dict(ngay='2026-02-30')])[0] and '09000' not in json.dumps(ngay) and t.ql.goi('GET', VP + '?ngay=' + ng(0))[0] in (403, 404))
 
     ok('không lộ khách', '09000' not in json.dumps(kq) and 'Khách' not in json.dumps(kq, ensure_ascii=False))
