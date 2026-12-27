@@ -69,6 +69,10 @@ class Nguoi:
         return self.goi('GET', d, **k)
 
     def post(self, d, b=None, **k):
+        """Tên đăng nhập viết gọn ('sale1') tự thành email. Muốn gửi nguyên tên thì dùng goi()."""
+        dn = b.get('ten_dang_nhap') if isinstance(b, dict) else None
+        if isinstance(dn, str) and dn.isalnum() and not dn.isdigit():
+            b = {**b, 'ten_dang_nhap': dn + '@thu.vn'}
         return self.goi('POST', d, b, **k)
 
     def vao(self, ten, mk):
@@ -326,7 +330,7 @@ def chay(la, db, goc):
     kt('Băm mật khẩu không lộ qua API', not re.search(r'[0-9a-f]{64}', json.dumps(ns())))
 
     # ---- Khóa người
-    i_scu = db.execute("SELECT id FROM tai_khoan WHERE ten_dang_nhap='salecu'").fetchone()[0]
+    i_scu = db.execute("SELECT id FROM tai_khoan WHERE ten_dang_nhap='salecu@thu.vn'").fetchone()[0]
     m, d = nsu.post('/tt/api/nhan-su/khoa', {'id': i_scu})
     kt('Còn khách thì nhắc trước khi khóa', m == 409 and '7 khách' in d['loi'], d)
     m, d = nsu.get(f'/tt/api/nhan-su/khach?id={i_scu}')
@@ -364,6 +368,35 @@ def chay(la, db, goc):
        and (hs('mot', 'sale1').get('anh'), hs('mot', 'sale1').get('gioi')) == ('tt:' + ma, 'nu') and db.execute('SELECT ten,vai_he_thong FROM tai_khoan WHERE id=?', (i_tv,)).fetchone() == ('sale1', 'thanh_vien'))
     kt('Avatar không có trong kho, giới tính lạ bị từ chối', [tv.post('/tt/api/toi/anh', b)[0] for b in ({'anh': 'tt:' + '0' * 24}, {'anh': ma}, {'anh': 'x'}, {'gioi': 'x'}, {'gioi': ['nam']}, {})] == [400] * 6)
 
+    # ---- Tên đăng nhập là email hoặc số điện thoại, hồ sơ cá nhân
+    tho = lambda ai, dn, **k: ai.goi('POST', '/tt/api/nhan-su/luu', {'ten': 'Người Tên', 'ten_dang_nhap': dn, 'mat_khau': 'mat-khau-10x', **k})
+    vao = lambda dn: Nguoi().goi('POST', '/tt/api/vao', {'ten_dang_nhap': dn, 'mat_khau': 'mat-khau-10x'})[0]
+    tt = lambda ai: ai.get('/tt/api/toi/ho-so')[1]
+    kt('Tên đăng nhập không phải email hay số điện thoại bị từ chối', [tho(nsu, v)[0] for v in ('nguyenvana', 'nguyen.van-a', 'a@b', '@b.vn', 'a b@c.vn', '0912', '12345678901234', '')] == [400] * 8)
+    m, d = tho(nsu, '+84 912.345.678', email='Rieng@Thu.vn', ngay_sinh='1999-05-20')
+    i_sdt = d.get('id')
+    kt('Tạo bằng số điện thoại, đưa về một dạng', m == 200 and db.execute('SELECT ten_dang_nhap FROM tai_khoan WHERE id=?', (i_sdt,)).fetchone()[0] == '0912345678', d)
+    kt('Đăng nhập gõ số kiểu nào cũng vào', [vao(v) for v in ('0912345678', '0912 345 678', '+84912345678', '84912345678', '0912345679')] == [200] * 4 + [401])
+    kt('Cùng số viết kiểu khác vẫn là trùng', tho(nsu, '84912345678')[0] == 400)
+    kt('Tên đăng nhập là email thì email hồ sơ tự có', tt(tv)['email'] == 'sale1@thu.vn' and tt(tv)['ten_dang_nhap'] == 'sale1@thu.vn', tt(tv))
+    luu_toi = lambda ai, **k: ai.goi('POST', '/tt/api/toi/ho-so', k)
+    kt('Tự sửa email, ngày sinh, giới tính', luu_toi(tv, email='moi@thu.vn', ngay_sinh='2000-01-02', gioi='nam') == (200, {'loi': []}) and (tt(tv)['email'], tt(tv)['ngay_sinh'], tt(tv)['gioi']) == ('moi@thu.vn', '2000-01-02', 'nam') and hs('mot', 'sale1').get('gioi') == 'nam', tt(tv))
+    kt('Không tự đổi được tên đăng nhập, tên, vai', luu_toi(tv, ten_dang_nhap='khac@thu.vn', email='x@thu.vn')[0] == 403 and luu_toi(tv, ten='xxx', vai_he_thong='chu', email='moi@thu.vn')[0] == 200
+       and db.execute('SELECT ten,ten_dang_nhap,vai_he_thong,email FROM tai_khoan WHERE id=?', (i_tv,)).fetchone() == ('sale1', 'sale1@thu.vn', 'thanh_vien', 'moi@thu.vn'))
+    kt('Email, ngày sinh sai bị từ chối', [luu_toi(tv, **k)[0] for k in ({'email': 'abc'}, {'ngay_sinh': '2024-01-01'}, {'ngay_sinh': 'x'}, {'email': ['a@b.vn']}, {})] == [400] * 5 and la.get('/tt/api/toi/ho-so')[0] == 401)
+    kt('Nhân sự, Chủ không tự đổi tên đăng nhập của mình', [ai.post('/tt/api/nhan-su/luu', {'id': i, 'ten': 'x', 'ten_dang_nhap': 'khac', 'vai_he_thong': v})[0] for ai, i, v in ((nsu, i_ns, 'nhan_su'), (chu, i_chu, 'chu'))] == [403] * 2)
+    c = sqlite3.connect(os.path.join(goc, 'dl', 'trung-tam', 'crm.db'), timeout=10)
+    c.execute("UPDATE tai_khoan SET ten_dang_nhap='ten.cu' WHERE id=?", (i_sdt,))
+    c.execute("UPDATE tai_khoan SET ten_dang_nhap='chu.cu' WHERE id=?", (i_chu,))
+    c.commit()
+    ds = {t['id']: t for t in ns()['ds']}
+    kt('Tên kiểu cũ vẫn vào được, có dấu nhắc đổi', vao('ten.cu') == 200 and ds[i_sdt]['kieu_cu'] and not ds[i_tv]['kieu_cu'] and (ds[i_sdt]['email'], ds[i_sdt]['ngay_sinh']) == ('Rieng@Thu.vn', '1999-05-20'), ds[i_sdt])
+    kt('Sửa người có tên kiểu cũ mà không đụng tên thì được, đổi sang tên kiểu cũ khác thì không', [tho(nsu, v, id=i_sdt)[0] for v in ('ten.cu', 'ten.khac')] == [200, 400])
+    kt('Đổi sang email: vào bằng tên mới, tên cũ hết dùng', tho(nsu, 'ten.moi@thu.vn', id=i_sdt)[0] == 200 and [vao(v) for v in ('ten.moi@thu.vn', 'ten.cu')] == [200, 401])
+    kt('Người đó nhận thông báo tên mới', c.execute("SELECT COUNT(*) FROM tb_tin WHERE tai_khoan_id=? AND nd LIKE '%ten.moi@thu.vn%'", (i_sdt,)).fetchone()[0] == 1)
+    c.close()
+    kt('Chủ đổi một lần từ tên kiểu cũ, sau đó hết đổi', [chu.post('/tt/api/nhan-su/luu', {'id': i_chu, 'ten': 'Chủ', 'ten_dang_nhap': v, 'vai_he_thong': 'chu'})[0] for v in ('chu', 'chu', 'chukhac')] == [200, 200, 403])
+
     # ---- Lưu một lần
     def mot_lan(ai, i, ten, **k):
         return ai.post('/tt/api/nhan-su/luu', {'id': i, 'ten': ten, 'ten_dang_nhap': ten, **k})
@@ -374,7 +407,7 @@ def chay(la, db, goc):
     kt('Sai quyền ở một dự án thì không lưu gì', mot_lan(nsu, i_ml, 'motlan9', du_an={'mot': 'cskh', 'hai': 'quanly'})[0] == 403 and hs('mot', 'motlan').get('role') == 'sale'
        and db.execute('SELECT ten FROM tai_khoan WHERE id=?', (i_ml,)).fetchone()[0] == 'motlan')
     kt('Thêm người mà sai vai trò thì không tạo tài khoản', nsu.post('/tt/api/nhan-su/luu', {'ten': 'hong', 'ten_dang_nhap': 'hong', 'mat_khau': 'mat-khau-10x', 'du_an': {'mot': 'quanly'}})[0] == 403
-       and not db.execute("SELECT 1 FROM tai_khoan WHERE ten_dang_nhap='hong'").fetchone())
+       and not db.execute("SELECT 1 FROM tai_khoan WHERE ten_dang_nhap='hong@thu.vn'").fetchone())
     kt('Thành viên, Lãnh đạo không gọi được', [mot_lan(ai, i_ml, 'motlan')[0] for ai in (tv, ld)] == [403] * 2)
     kt('Nhân sự không lưu gộp để nâng mình hay đụng Chủ', [mot_lan(nsu, i, 'abc', du_an={'mot': 'sale'})[0] for i in (i_ns, i_chu)] == [403] * 2 and mot_lan(nsu, i_ml, 'motlan', vai_he_thong='lanh_dao', du_an={'mot': '__xem'})[0] == 403)
     m, d = mot_lan(nsu, i_scu, 'salecu', du_an={'hai': ''})
@@ -448,7 +481,7 @@ def chay(la, db, goc):
     for _ in range(9):
         la.vao('mat-khau-go-nham', 'x')
     nk_ = [r[0] for r in db.execute("SELECT chi_tiet FROM nhat_ky WHERE viec='Chặn đăng nhập sai nhiều lần' ORDER BY id")]
-    kt('Bị chặn thì có một dòng nhật ký, tên lạ không chép lại', len(nk_) == 2 and nk_[0].startswith('Tài khoản sale2, từ máy') and 'go-nham' not in ''.join(nk_), nk_)
+    kt('Bị chặn thì có một dòng nhật ký, tên lạ không chép lại', len(nk_) == 2 and nk_[0].startswith('Tài khoản sale2@thu.vn, từ máy') and 'go-nham' not in ''.join(nk_), nk_)
     kt('Người khác vẫn đăng nhập được', Nguoi().vao('nhansu', 'mat-khau-10x') == 200)
     m, d = chu.get('/tt/api/nhat-ky')
     chu_ = json.dumps(d, ensure_ascii=False)

@@ -53,6 +53,56 @@ def _lien_he(b):
     return kq
 
 
+def _ngay_sinh(v):
+    v = N.ngay(v, 'Ngày sinh', rong=True)
+    if v and int(N.nay()[:4]) - int(v[:4]) < 15:
+        raise Loi('Ngày sinh chưa đúng, nhân viên phải từ 15 tuổi')
+    return v
+
+
+# Email, ngày sinh nằm ở hồ sơ nhân viên; tài khoản chưa có hồ sơ (như Chủ hệ thống) thì nằm tạm ở bảng tài khoản, có hồ sơ là chuyển sang
+CA_NHAN = {'email': 'email', 'ngay_sinh': 'ngày sinh'}
+
+
+def ca_nhan(uid=None):
+    """{tài khoản: {email, ngay_sinh, co_ho_so}} của mọi người, hoặc chỉ của uid."""
+    dk, a = (' WHERE id=?', (uid,)) if uid else ('', ())
+    kq = {r['id']: {'email': r['email'], 'ngay_sinh': r['ngay_sinh'], 'co_ho_so': False} for r in nen.db().execute('SELECT id,email,ngay_sinh FROM tai_khoan' + dk, a)}
+    for r in N.db().execute('SELECT tai_khoan_id,email,ngay_sinh FROM nhan_vien WHERE tai_khoan_id' + ('=?' if uid else ' IS NOT NULL'), a):
+        if r['tai_khoan_id'] in kq:
+            kq[r['tai_khoan_id']] = {'email': r['email'], 'ngay_sinh': r['ngay_sinh'], 'co_ho_so': True}
+    return kq
+
+
+def doc_ca_nhan(b):
+    """Phần email, ngày sinh có gửi lên, đã kiểm."""
+    o = _lien_he({'email': b['email']}) if 'email' in b else {}
+    return o | ({'ngay_sinh': _ngay_sinh(b['ngay_sinh'])} if 'ngay_sinh' in b else {})
+
+
+def luu_ca_nhan(uid, o):
+    """o từ doc_ca_nhan. Trả tên các mục thật sự đổi."""
+    cu = ca_nhan(uid)[uid]
+    o = {k: v for k, v in o.items() if v != cu[k]}
+    if o and cu['co_ho_so']:
+        with N.ghi() as d:
+            d.execute(f"UPDATE nhan_vien SET {','.join(k + '=?' for k in o)},sua=? WHERE tai_khoan_id=?", (*o.values(), N.gio().isoformat(), uid))
+    elif o:
+        with nen.ghi() as d:
+            nen.sua(d, 'tai_khoan', uid, o)
+    return [CA_NHAN[k] for k in o]
+
+
+def _tu_tk(o, cu=None):
+    """Vừa nối tài khoản: ô email, ngày sinh, SĐT còn trống thì lấy từ tài khoản, khỏi nhập lại."""
+    t = one(nen.db().execute('SELECT ten_dang_nhap,email,ngay_sinh FROM tai_khoan WHERE id=?', (o['tai_khoan_id'],))) if o.get('tai_khoan_id') else None
+    if t:
+        dn = t['ten_dang_nhap']
+        for k, v in (('email', t['email'] or (dn if '@' in dn else '')), ('ngay_sinh', t['ngay_sinh']), ('sdt', dn if re.fullmatch(r'0\d{9,10}', dn) else '')):
+            if v and not (o.get(k) or cu and cu[k]):
+                o[k] = v
+
+
 def _khong_dau(s):
     return ''.join(c for c in unicodedata.normalize('NFD', str(s).lower().replace('đ', 'd')) if not unicodedata.combining(c))
 
@@ -258,9 +308,7 @@ def _doc_ho_so(b, cu):
     if 'ngay_chinh' in b:
         o['ngay_chinh'] = N.ngay(b['ngay_chinh'], 'Ngày chính thức', rong=True)
     if 'ngay_sinh' in b:
-        o['ngay_sinh'] = N.ngay(b['ngay_sinh'], 'Ngày sinh', rong=True)
-        if o['ngay_sinh'] and int(nay[:4]) - int(o['ngay_sinh'][:4]) < 15:
-            raise Loi('Ngày sinh chưa đúng, nhân viên phải từ 15 tuổi')
+        o['ngay_sinh'] = _ngay_sinh(b['ngay_sinh'])
     for k, ten in (('phong_id', 'Phòng'), ('quan_ly_id', 'Quản lý'), ('ca_id', 'Ca làm'), ('tai_khoan_id', 'Tài khoản')):
         if k in b:
             o[k] = _ma(b[k], ten)
@@ -318,6 +366,7 @@ def luu(x):
         elif o.get('tai_khoan_id') == x.user['id'] and not o.get('cham', 1):
             _chan_tu(x, o, 'bỏ chấm công')
         _kiem_noi(d, o, id_)
+        _tu_tk(o, cu)
         if cu:
             if 'ngay_vao' in o:
                 r = d.execute('SELECT MIN(ngay) FROM cham WHERE nv_id=? AND bo=0', (id_,)).fetchone()[0]
@@ -343,11 +392,11 @@ def sua_toi(x):
     n = N.cua(x.user)
     if not n:
         raise Loi('Tài khoản của bạn chưa có hồ sơ nhân viên. Nhờ Quản trị nhân sự tạo hồ sơ', 404)
-    o = {k: v for k, v in _lien_he(x.body).items() if v != n[k]}
+    o = {k: v for k, v in (_lien_he(x.body) | doc_ca_nhan(x.body)).items() if v != n[k]}
     if o:
         with N.ghi() as d:
             nen.sua(d, 'nhan_vien', n['id'], o | {'sua': N.gio().isoformat()})
-        nen.nhat_ky(x.user['id'], 'Tự sửa hồ sơ', ', '.join(LIEN_HE[k] for k in o))
+        nen.nhat_ky(x.user['id'], 'Tự sửa hồ sơ', ', '.join(TEN_COT[k] for k in o))
 
 
 @route('POST', '/tt/api/ns/ho-so/tu-tai-khoan', vai=HR)
@@ -366,6 +415,7 @@ def tu_tai_khoan(x):
                 if not o['phong_id']:
                     raise Loi('chưa chọn phòng')
                 _kiem_noi(d, o, None)
+                _tu_tk(o)
             except Loi as e:
                 raise Loi(f"{t['ten']}: {e.msg[0].lower()}{e.msg[1:]}", e.code) from None
             nen.chen(d, 'nhan_vien', o | {'ma': _ma_moi(), 'tao': luc, 'sua': luc})

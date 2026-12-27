@@ -20,7 +20,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS tai_khoan(
   id INTEGER PRIMARY KEY, ten TEXT NOT NULL, ten_dang_nhap TEXT NOT NULL UNIQUE, mk TEXT,
   vai_he_thong TEXT NOT NULL DEFAULT 'thanh_vien', hoat_dong INTEGER NOT NULL DEFAULT 1, tao TEXT, vao_luc TEXT,
-  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '');
+  anh TEXT NOT NULL DEFAULT '', gioi TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', ngay_sinh TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS phien(
   ma_bam TEXT PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), het_han TEXT NOT NULL, ip TEXT,
   vao TEXT NOT NULL DEFAULT '', may TEXT NOT NULL DEFAULT '') WITHOUT ROWID;
@@ -152,7 +152,7 @@ def khoi_tao():
         raise SystemExit('Dữ liệu Trung tâm bị hỏng. Chép lại bản gần nhất trong du-lieu/trung-tam/sao-luu')
     c.execute('PRAGMA journal_mode=WAL')
     c.executescript(SCHEMA)
-    for bang, cot, kieu in (('tai_khoan', 'anh', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'gioi', "TEXT NOT NULL DEFAULT ''"), ('thanh_vien', 'cho_gui', 'INTEGER NOT NULL DEFAULT 0'),
+    for bang, cot, kieu in (('tai_khoan', 'anh', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'gioi', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'email', "TEXT NOT NULL DEFAULT ''"), ('tai_khoan', 'ngay_sinh', "TEXT NOT NULL DEFAULT ''"), ('thanh_vien', 'cho_gui', 'INTEGER NOT NULL DEFAULT 0'),
                            ('phien', 'vao', "TEXT NOT NULL DEFAULT ''"), ('phien', 'may', "TEXT NOT NULL DEFAULT ''")):
         if cot not in {r['name'] for r in c.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
             c.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')

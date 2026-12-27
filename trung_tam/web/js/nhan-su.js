@@ -3,7 +3,6 @@
 (() => {
   const KHONG = '', XEM = '__xem', GIOI = [['nam', 'Nam'], ['nu', 'Nữ']];
   const goiTen = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const goiY = ten => { const t = goiTen(ten); return t.length ? (t.at(-1) + t.slice(0, -1).map(x => x[0]).join('')).replace(/[^a-z0-9]/g, '') : ''; };
   const baoLoi = kq => { if (kq?.loi?.length) App.toast(kq.loi.join('. '), 'loi'); };
   let D = null;
   const da = ma => D.du_an.find(x => x.ma === ma) || { ten: ma, vai_tro: [], ten_vai_tro: {} };
@@ -39,6 +38,7 @@
     const minh = t?.id === App.me.id, sua = !t || t.sua, khoa = !!t && !t.hoat_dong, chanDA = !sua || khoa,
       chu = sua && t?.du_an.filter(v => v.chi_chu).map(v => `${tenVai(v)} ở ${da(v.ma).ten}`).join(', '); /* có chữ = giữ vai xem khách cả đội, chỉ Chủ đụng được */
     let doiRoi = false;
+    const khoaTen = chu || t && t.id === App.me.id && !(App.la('chu') && t.kieu_cu);
     const mac = (ten, gioi) => chuDau(ten || '?', 'lon', { gioi });
     const vaiO = (p, vaiHe, dang) => { const cu = hienTai(t, p.ma), v = t?.du_an.find(x => x.ma === p.ma); return p.loi || chanDA || v?.chi_chu ? html`<span class="mo">${v ? tenVai(v) : p.loi ? '' : 'Không vào'}</span>` : chonVai(p, vaiHe, cu, dang); };
     const luu = async (f, d) => {
@@ -50,8 +50,8 @@
         giao = await hoiKhach(t, { cac: rut, tieuDe: `Rút ${t.ten} khỏi ${rut.map(ma => da(ma).ten).join(', ')}?`, giai: 'Người này không vào được dự án nữa. Lịch sử chăm khách vẫn giữ nguyên.', nut: 'Rút và lưu' });
         if (!giao) throw new Error('Chưa lưu gì');
       }
-      const { ten, ten_dang_nhap, mat_khau, anh, gioi } = f;
-      const kq = await api.post('/tt/api/nhan-su/luu', { id: t?.id, ten, ten_dang_nhap, mat_khau, anh, gioi, vai_he_thong: f.vai_he_thong || t?.vai_he_thong || 'thanh_vien', du_an: doi, giao_cho: giao });
+      const { ten, ten_dang_nhap, mat_khau, anh, gioi, email, ngay_sinh } = f;
+      const kq = await api.post('/tt/api/nhan-su/luu', { id: t?.id, ten, ten_dang_nhap, mat_khau, anh, gioi, email, ngay_sinh, vai_he_thong: f.vai_he_thong || t?.vai_he_thong || 'thanh_vien', du_an: doi, giao_cho: giao });
       doiRoi = true;
       if (kq.loi.length) {
         /* Phần nào vào được thì đã vào: lấy lại trạng thái thật để bấm Lưu lần nữa chỉ gửi phần còn thiếu */
@@ -69,7 +69,8 @@
       than: html`<p class="nhac do tt-duoi" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
         ${sua ? html`<div class="ns-anh">${oAnh('anh', t?.anh || '', mac(t?.ten, t?.gioi))}</div>` : ''}
         <div class="luoi tt-cach">${o('Tên', html`<input name="ten" value="${t?.ten || ''}" autocomplete="off" ${sua ? '' : 'disabled'}>`, { bat: !t })}${o('Giới tính', sua ? chon('gioi', GIOI, t?.gioi || '', { rong: 'Chưa chọn' }) : html`<input value="${Object.fromEntries(GIOI)[t.gioi] || 'Chưa chọn'}" disabled>`)}
-          ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" value="${t?.ten_dang_nhap || ''}" autocomplete="off" autocapitalize="none" ${sua ? chu ? 'readonly' : '' : 'disabled'}>`, { bat: !t, goi: chu ? 'Chỉ Chủ hệ thống đổi được' : t ? '' : 'Viết liền, không dấu' })}
+          ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" value="${t?.ten_dang_nhap || ''}" autocomplete="off" autocapitalize="none" ${sua ? khoaTen ? 'readonly' : '' : 'disabled'}>`, { bat: !t, goi: chu ? 'Chỉ Chủ hệ thống đổi được' : khoaTen ? 'Không tự đổi được tên đăng nhập của mình' : t?.kieu_cu ? 'Tên kiểu cũ, nên đổi sang email hoặc số điện thoại. Mật khẩu giữ nguyên' : 'Email hoặc số điện thoại' })}
+          ${o('Email', html`<input name="email" type="email" value="${t?.email || ''}" autocomplete="off" autocapitalize="none" ${sua ? '' : 'disabled'}>`, { goi: t ? '' : 'Để trống nếu trùng tên đăng nhập' })}${o('Ngày sinh', sua ? oNgay('ngay_sinh', t?.ngay_sinh || '') : html`<input value="${t.ngay_sinh ? fmt.ngay(t.ngay_sinh) : ''}" disabled>`)}
           ${sua && D.vai.length > 1 ? o('Vai hệ thống', chon('vai_he_thong', D.vai, t?.vai_he_thong || 'thanh_vien')) : t ? o('Vai hệ thống', html`<input value="${vaiHT(t.vai_he_thong)}" disabled>`) : ''}
           ${t ? '' : html`<div class="ca" data-mk-dau>${o('Mật khẩu ban đầu', html`<input name="mat_khau" type="text" autocomplete="off">`, { bat: true, goi: 'Ít nhất 8 ký tự, vai quản trị 10 ký tự' })}</div>`}</div>
         <h3 class="ns-h3">Vai trò ở từng dự án</h3>${chanDA ? '' : html`<p class="mo nho-chu">Chọn đủ các dự án rồi bấm ${t ? 'Lưu' : 'Tạo tài khoản'} một lần.</p>`}
@@ -84,13 +85,8 @@
     /* Hình mặc định đi theo tên và giới tính cho tới khi có ảnh thật */
     const hinh = () => { const h = $('[data-o-anh]', d), m = String(mac($('[name=ten]', d).value, $('[name=gioi]', d).value)); $('template', h).innerHTML = m; if (!$('[name=anh]', h).value) $('[data-xem]', h).innerHTML = m; };
     on(d, 'change', '[name=gioi]', hinh); on(d, 'input', '[name=ten]', hinh);
-    if (!t) {
-      const dn = $('[name=ten_dang_nhap]', d); let tu = true;
-      dn.addEventListener('input', () => { tu = false; });
-      on(d, 'input', '[name=ten]', i => { if (tu) dn.value = goiY(i.value); });
-    }
     on(d, 'change', '[name=vai_he_thong]', s => { for (const p of D.du_an) { const h = $(`[data-o="${p.ma}"]`, d), c = $('select', h); if (c) ve(h, vaiO(p, s.value, c.value)); } });
-    on(d, 'click', '[data-doi]', App.doiMatKhau);
+    on(d, 'click', '[data-doi]', () => App.doiMatKhau());
     on(d, 'click', '[data-mk]', () => App.modal({
       tieuDe: 'Đặt lại mật khẩu', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
       luu: async f => { await api.post('/tt/api/nhan-su/mk', { id: t.id, ...f }); App.toast('Đã đặt lại mật khẩu'); },
@@ -128,7 +124,7 @@
     const oMk = () => { const g = $('[name=giu_mk]', d), h = $('[data-mk-moi]', d); if (h) { h.hidden = !!g?.checked; $('input', h).disabled = !!g?.checked; } };
     const doi = () => {
       ve($('[data-o]', d), $('[name=cach]:checked', d).value === 'co' ? o('Tài khoản', html`${chon('tai_khoan_id', taiKhoan.map(t => [t.id, `${t.ten} (${t.ten_dang_nhap})${t.ho_so ? ', đã có hồ sơ' : ''}`]), '', { rong: 'Chọn đúng người' })}`)
-        : html`<div class="luoi">${o('Tên', html`<input name="ten" value="${n.ten}">`)}${o('Tên đăng nhập', html`<input name="ten_dang_nhap" autocapitalize="none" value="${n.trung ? '' : n.ten_dang_nhap || goiY(n.ten)}">`)}
+        : html`<div class="luoi">${o('Tên', html`<input name="ten" value="${n.ten}">`)}${o('Tên đăng nhập', html`<input name="ten_dang_nhap" autocapitalize="none" value="${n.trung || !/@|^0\d{9,10}$/.test(n.ten_dang_nhap || '') ? '' : n.ten_dang_nhap}">`, { goi: 'Email hoặc số điện thoại' })}
           ${n.co_mk ? html`<label class="kiem ca"><input type="checkbox" name="giu_mk" checked>Giữ mật khẩu người này đang dùng</label>` : ''}<div class="ca" data-mk-moi>${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: 'Ít nhất 8 ký tự' })}</div></div>`);
       oMk(); nutGop();
     };
@@ -165,13 +161,13 @@
         on(than, 'click', '[data-noi]', b => { const [ma, id] = b.dataset.noi.split(':'), k = ds.find(x => x.p.ma === ma); noi(ma, k.ds.find(n => n.id === +id), k.tai_khoan, lai); });
         return;
       }
-      ve(than, html`<div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}${chon('tt', [['1', 'Đang hoạt động'], ['0', 'Đã khóa']], '', { rong: 'Mọi trạng thái', nhan: 'Trạng thái' })}</div><div class="bang the" data-ds></div>`);
+      ve(than, html`<div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}${chon('tt', [['1', 'Đang hoạt động'], ['0', 'Đã khóa'], ['cu', 'Tên đăng nhập kiểu cũ']], '', { rong: 'Mọi trạng thái', nhan: 'Trạng thái' })}</div><div class="bang the" data-ds></div>`);
       const loc = () => {
         const f = App.form($('.loc', than)), t = goiTen(f.tim).join(' ');
-        return D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)) && (!f.tt || +f.tt === x.hoat_dong));
+        return D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap + ' ' + x.email).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)) && (!f.tt || (f.tt === 'cu' ? x.kieu_cu && x.hoat_dong : +f.tt === x.hoat_dong)));
       };
       const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" class="${t.hoat_dong ? '' : 'ns-tat'}">
-        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td data-nhan="Vai hệ thống">${vaiHT(t.vai_he_thong)}</td>
+        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small>${t.kieu_cu && t.hoat_dong && t.sua ? html`<small class="mo">Nên đổi sang email hoặc số điện thoại</small>` : ''}</div></div></td><td data-nhan="Vai hệ thống">${vaiHT(t.vai_he_thong)}</td>
         <td data-nhan="Dự án" class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
         <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="goc-the phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
       const locLai = () => doi(loc());

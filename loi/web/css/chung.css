@@ -327,3 +327,4 @@ img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64
   .ket, .ket.n2 { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 12px; } .ket > * { min-height: 44px; padding: 10px 12px; }
   .bang.the .o-vach { min-width: 96px; justify-items: start; } .bang.the tr.dong-tong { border-top: 2px solid var(--vien-dam); background: var(--nen); } .bang.the tr.dong-tong > * { border-top: 0; } .nhac > .nut { min-height: 44px; }
 }
+/* Hộp Thông tin của tôi (thong-tin-toi.js) */ .tt-toi { display: grid; gap: 14px; } .tt-toi input[readonly] { background: var(--nen); color: var(--chu-mo); }

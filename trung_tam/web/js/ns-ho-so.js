@@ -236,18 +236,18 @@
   App.page('ho-so-toi', {
     ten: 'Hồ sơ của tôi', icon: 'nguoi',
     async render(el) {
-      const h = await api.get(A + '/mot'), n = h.nv, thieu = [!n.sdt && 'số điện thoại', !n.dia_chi && 'địa chỉ', !n.khan_sdt && 'người liên hệ khẩn'].filter(Boolean), viec = h.viec.filter(v => !v.xong_luc);
+      const h = await api.get(A + '/mot'), n = h.nv, thieu = [!n.sdt && 'số điện thoại', !n.email && 'email', !n.ngay_sinh && 'ngày sinh', !n.dia_chi && 'địa chỉ', !n.khan_sdt && 'người liên hệ khẩn'].filter(Boolean), viec = h.viec.filter(v => !v.xong_luc);
       ve(el, html`<div class="dau"><h1>Hồ sơ của tôi</h1></div>
         <div class="o-luoi"><section class="khoi r6"><div class="nh-dau">${chuDau(n.ten, 'lon', h.nguoi)}<div><h2>${n.ten}</h2><p class="mo">${[n.chuc_danh, h.nguoi.phong].filter(Boolean).join(', ')}</p>${nhanNV(n, h.nay)}</div></div>
           ${dl([['Mã nhân viên', n.ma], ['Quản lý trực tiếp', chua(h.quan_ly, 'Theo trưởng phòng')], ['Vào làm', html`${fmt.ngay(n.ngay_vao)}${thamNien(n.ngay_vao, h.nay) ? html` <span class="mo">(${thamNien(n.ngay_vao, h.nay)})</span>` : ''}`], ['Ca làm', n.cham ? h.ca : 'Không phải chấm công'], [`Phép năm ${h.nam}`, phepChu(h.phep), true]])}
           <p class="mo nho-chu tt-tren">Sai thông tin ở phần này thì báo Quản trị nhân sự sửa.</p></section>
         <section class="khoi r6"><div class="khoi-dau"><h2>Liên hệ của tôi</h2><button type="button" class="nut ${thieu.length ? 'chinh' : ''}" data-sua>${icon('sua')}Sửa</button></div>${thieu.length ? html`<p class="nhac vang tt-duoi">Còn thiếu ${thieu.join(', ')}. Bấm Sửa để điền.</p>` : ''}
-          ${dl([['Số điện thoại', goi(n.sdt)], ['Email', chua(n.email)], ['Địa chỉ', chua(n.dia_chi), true], ['Người liên hệ khẩn', n.khan_ten || n.khan_sdt ? html`${n.khan_ten} ${n.khan_sdt ? goi(n.khan_sdt) : ''}` : chua(''), true]])}</section>
+          ${dl([['Số điện thoại', goi(n.sdt)], ['Email', chua(n.email)], ['Ngày sinh', n.ngay_sinh ? fmt.ngay(n.ngay_sinh) : chua('')], ['Tên đăng nhập', h.tai_khoan.ten_dang_nhap], ['Địa chỉ', chua(n.dia_chi), true], ['Người liên hệ khẩn', n.khan_ten || n.khan_sdt ? html`${n.khan_ten} ${n.khan_sdt ? goi(n.khan_sdt) : ''}` : chua(''), true]])}</section>
         <section class="khoi r6"><h2>Hợp đồng</h2>${h.hop_dong.length ? html`<ul class="nh-ds">${h.hop_dong.map(i => theHD(i))}</ul>` : html`<p class="mo">Chưa có hợp đồng trong hồ sơ.</p>`}</section>
         <section class="khoi r6"><h2>Thiết bị đang giữ</h2>${h.tai_san.some(t => !t.tra) ? html`<ul class="nh-ds">${h.tai_san.filter(t => !t.tra).map(t => theTS(t))}</ul>` : html`<p class="mo">Bạn chưa giữ thiết bị nào của công ty.</p>`}</section>
         ${viec.length ? html`<section class="khoi"><h2>Việc còn chờ nhân sự làm cho bạn</h2><ul class="nh-cho">${viec.map(v => html`<li>${v.ten}</li>`)}</ul></section>` : ''}</div>`);
       on(el, 'click', '[data-sua]', () => App.modal({
-        tieuDe: 'Sửa liên hệ của tôi', than: html`<div class="luoi">${o('Số điện thoại', html`<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" value="${n.sdt}">`)}${o('Email', html`<input name="email" type="email" autocomplete="email" autocapitalize="none" value="${n.email}">`)}${o('Địa chỉ đang ở', html`<input name="dia_chi" autocomplete="street-address" value="${n.dia_chi}">`, { ca: true })}
+        tieuDe: 'Sửa liên hệ của tôi', than: html`<div class="luoi">${o('Số điện thoại', html`<input name="sdt" type="tel" inputmode="tel" autocomplete="tel" value="${n.sdt}">`)}${o('Email', html`<input name="email" type="email" autocomplete="email" autocapitalize="none" value="${n.email}">`)}${o('Ngày sinh', oNgay('ngay_sinh', n.ngay_sinh))}${o('Địa chỉ đang ở', html`<input name="dia_chi" autocomplete="street-address" value="${n.dia_chi}">`, { ca: true })}
           ${o('Người liên hệ khẩn', html`<input name="khan_ten" value="${n.khan_ten}" placeholder="Tên, quan hệ">`, { goi: 'Người công ty gọi khi có việc gấp' })}${o('SĐT người liên hệ khẩn', html`<input name="khan_sdt" type="tel" inputmode="tel" value="${n.khan_sdt}">`)}</div>`,
         luu: async f => { await api.post(A + '/toi', f); App.toast('Đã lưu'); App.lamMoi(); },
       }));

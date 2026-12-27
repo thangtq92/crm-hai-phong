@@ -275,7 +275,13 @@ with May(8721) as m:
                    ('một người đã có hồ sơ thì bỏ cả lượt', {'ds': [{'tai_khoan_id': 8, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}, {'tai_khoan_id': 5, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}]})):
         loi('tạo hàng loạt từ chối ' + ten, hr.post(T, o))
     kt('không tạo dở', [t['id'] for t in hr.get(A)[1]['nhac']['tai_khoan']] == [8])
+    ok('chưa có hồ sơ vẫn lưu được email, ngày sinh', la.post('/tt/api/toi/ho-so', {'email': 'la@thu.vn', 'ngay_sinh': '1998-03-04'}))
     ok('tạo từ tài khoản', hr.post(T, {'ds': [{'tai_khoan_id': 8, 'phong_id': ph['Media'], 'ngay_vao': '2026-01-01'}]}))
+    kt('email, ngày sinh đã khai ở tài khoản đi theo vào hồ sơ', (la.get(A + '/mot')[1]['nv']['email'], la.get(A + '/mot')[1]['nv']['ngay_sinh']) == ('la@thu.vn', '1998-03-04'))
+    ok('có hồ sơ rồi thì tự sửa vào hồ sơ', la.post('/tt/api/toi/ho-so', {'email': 'la2@thu.vn'}))
+    kt('một nguồn: hồ sơ và hộp Thông tin của tôi khớp nhau', la.get(A + '/mot')[1]['nv']['email'] == la.get('/tt/api/toi/ho-so')[1]['email'] == 'la2@thu.vn')
+    ok('nhân viên tự sửa ngày sinh ở Hồ sơ của tôi', la.post(A + '/toi', {'ngay_sinh': '1998-03-05'}))
+    kt('nhân sự thấy ngày sinh mới', la.get('/tt/api/toi/ho-so')[1]['ngay_sinh'] == '1998-03-05' == next(t for t in hr.get('/tt/api/nhan-su')[1]['ds'] if t['id'] == 8)['ngay_sinh'])
     kt('người đó vào được hồ sơ của mình', la.get(A + '/mot')[0] == 200 and not hr.get(A)[1]['nhac']['tai_khoan'])
 
     # 29/2 và phân trang

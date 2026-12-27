@@ -33,6 +33,8 @@ cham | [[Phải chấm công hằng ngày]] | Bỏ chọn với người không 
 viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các việc cần làm, khỏi quên.
 :::
 
+Nối với tài khoản thì [[Email]], [[Ngày sinh]] đã khai ở tài khoản tự điền vào hồ sơ. Sau đó nhân viên tự sửa hai ô này được.
+
 ## Hợp đồng, thiết bị, việc cần làm
 
 :::hinh ns-nv-mo Mỗi hồ sơ có bốn mục

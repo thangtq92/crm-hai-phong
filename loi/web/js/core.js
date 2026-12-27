@@ -91,7 +91,7 @@ const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wif
 const api = {
   async _goi(path, opt) {
     let r, chu;
-    const goi = async () => { chu = null; r = await fetch(GOC + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
+    const goi = async () => { chu = null; r = await fetch((path.startsWith('/tt/') ? '' : GOC) + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
     try { await goi().catch(async e => { if (opt || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && r ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Tải lại để xem trước khi bấm lưu lần nữa' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
@@ -318,11 +318,11 @@ const App = {
     const h = setTimeout(() => khoi.classList.add('dang-nap'), 150);
     try { return await fn(); } finally { clearTimeout(h); khoi.classList.remove('dang-nap'); }
   },
-  /* Gửi ảnh: thu nhỏ ngay trên máy rồi mới gửi (bản lớn và bản nhỏ vuông). Trả giá trị để lưu vào cột anh */
-  async taiAnh(file, { lon = 1280, nho: n = 200 } = {}) {
-    const noi = App.meta ? '/api/anh' : '/tt/api/anh', to = await thuNho(file, lon), be = await thuNho(file, n, true);
+  /* Gửi ảnh: thu nhỏ ngay trên máy rồi mới gửi (bản lớn và bản nhỏ vuông). Trả giá trị để lưu vào cột anh. tt: gửi vào kho của Trung tâm */
+  async taiAnh(file, { lon = 1280, nho: n = 200, tt = !App.meta } = {}) {
+    const noi = tt ? '/tt/api/anh' : '/api/anh', to = await thuNho(file, lon), be = await thuNho(file, n, true);
     const { ma } = await api.tep(noi, to); await api.tep(noi + '?nho=' + ma, be);
-    return (App.meta ? '' : 'tt:') + ma;
+    return (tt ? 'tt:' : '') + ma;
   },
   tenNV: id => App.meta.users.find(u => u.id === id)?.name || 'Chưa giao',
   /* nut = [[tên, việc]]: nút bấm ngay trên thông báo; lau = số mili giây hiện */
@@ -573,7 +573,7 @@ const oAnh = (name, gt = '', mac = '') => html`<div class="o-anh" data-o-anh><sp
 document.addEventListener('change', async e => {
   const f = e.target.closest?.('[data-o-anh] input[type=file]'); if (!f?.files[0]) return;
   const h = f.closest('[data-o-anh]'), tep = f.files[0]; f.value = ''; h.classList.add('dang-nap');
-  try { const a = await App.taiAnh(tep, { lon: 512 }); $('input[type=hidden]', h).value = a; ve($('[data-xem]', h), html`<img class="dd lon" src="${anhUrl(a)}" alt="">`); $('[data-bo-anh]', h).hidden = false; h.dispatchEvent(new Event('doi-anh', { bubbles: true })); }
+  try { const a = await App.taiAnh(tep, { lon: 512, tt: !App.meta || 'tt' in h.dataset }); $('input[type=hidden]', h).value = a; ve($('[data-xem]', h), html`<img class="dd lon" src="${anhUrl(a)}" alt="">`); $('[data-bo-anh]', h).hidden = false; h.dispatchEvent(new Event('doi-anh', { bubbles: true })); }
   catch (err) { App.toast(err.message, 'loi'); } finally { h.classList.remove('dang-nap'); }
 });
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-bo-anh]'); if (!b) return; const h = b.closest('[data-o-anh]'); $('input[type=hidden]', h).value = ''; $('[data-xem]', h).innerHTML = $('template', h).innerHTML; b.hidden = true; h.dispatchEvent(new Event('doi-anh', { bubbles: true })); });
