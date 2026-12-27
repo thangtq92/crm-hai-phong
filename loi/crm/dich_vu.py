@@ -1,0 +1,241 @@
+"""Dự án Dịch vụ: giai đoạn, hạng mục bàn giao, luồng duyệt hai bên, kho tri thức. Mọi luật nghiệp vụ nằm ở đây; api_dich_vu.py, api_tri_thuc.py, dv_noi_bo.py chỉ gọi lại.
+
+Hạng mục đi một chiều: 0 đang làm -> 1 chờ Hải Phong duyệt -> 2 chờ khách duyệt -> 3 xong. Hạng mục không cần khách duyệt thì từ 1 sang thẳng 3.
+Trả sửa ở bước nào cũng về 0 và bắt buộc có lý do. Trạng thái chỉ đổi qua buoc(), không sửa thẳng cột tt.
+Khách chưa đăng nhập: người của Hải Phong ghi lại kết quả khách duyệt, kèm tên người duyệt, ngày và bằng chứng."""
+import re
+
+from . import core, du_an, quyen
+from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
+
+core.SCHEMA += """
+CREATE TABLE IF NOT EXISTS dv_gd(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, tu TEXT NOT NULL DEFAULT '', den TEXT NOT NULL DEFAULT '', thu_tu INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT NOT NULL, nhom TEXT NOT NULL DEFAULT '', mo_ta TEXT NOT NULL DEFAULT '', xong_khi TEXT NOT NULL DEFAULT '',
+  link TEXT NOT NULL DEFAULT '', lam_id INTEGER, lam_ngoai TEXT NOT NULL DEFAULT '', duyet_id INTEGER, boi INTEGER, tu TEXT NOT NULL DEFAULT '', han TEXT NOT NULL DEFAULT '',
+  tt INTEGER NOT NULL DEFAULT 0, khach_duyet INTEGER NOT NULL DEFAULT 1, lan INTEGER NOT NULL DEFAULT 0, tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '',
+  duyet_luc TEXT NOT NULL DEFAULT '', khach_ten TEXT NOT NULL DEFAULT '', khach_ngay TEXT NOT NULL DEFAULT '', xong_luc TEXT NOT NULL DEFAULT '',
+  created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS dv_tri(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', nguon TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL DEFAULT '',
+  boi INTEGER, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS dvh_tt ON dv_hm(bo, tt, han);
+CREATE INDEX IF NOT EXISTS dvh_gd ON dv_hm(gd_id);
+CREATE INDEX IF NOT EXISTS dvh_lam ON dv_hm(lam_id);
+CREATE INDEX IF NOT EXISTS dvh_v ON dv_hm(v);
+CREATE INDEX IF NOT EXISTS dvb_hm ON dv_buoc(hm_id, id);
+CREATE INDEX IF NOT EXISTS dvt_loai ON dv_tri(bo, loai, id);
+"""
+LAM, HP, KHACH, XONG = range(4)
+C = du_an.D['dich_vu']
+TEN_KHACH = C.get('khach') or 'Khách'
+TT = ['Đang làm', 'Chờ Hải Phong duyệt', f'Chờ {TEN_KHACH} duyệt', 'Xong']
+# việc: (từ trạng thái, câu ghi trong lịch sử)
+BUOC = {'gui': (LAM, 'Gửi duyệt'), 'duyet': (HP, 'Hải Phong duyệt'), 'tra': (HP, 'Hải Phong trả sửa'),
+        'khach_duyet': (KHACH, f'{TEN_KHACH} duyệt'), 'khach_tra': (KHACH, f'{TEN_KHACH} yêu cầu sửa'), 'mo_lai': (XONG, 'Mở lại')}
+
+
+def tao_san(db):
+    """Nạp giai đoạn, hạng mục, câu cấm khai trong du_an.json, một lần duy nhất khi dự án mới mở. Sau đó sửa trên màn."""
+    if not db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dich_vu_san','1')").rowcount:
+        return
+    gd = [chen(db, 'dv_gd', dict(ten=g['ten'], tu=g.get('tu', ''), den=g.get('den', ''), thu_tu=i)) for i, g in enumerate(C.get('giai_doan', []))]
+    luc = bay_gio()
+    for i, h in enumerate(C.get('hang_muc', []), 1):
+        g = h.get('gd')
+        chen(db, 'dv_hm', dict(ten=h['ten'], gd_id=gd[g] if isinstance(g, int) and 0 <= g < len(gd) else None, nhom=h.get('nhom', ''), han=h.get('han', ''),
+                               khach_duyet=int(h.get('khach_duyet', True)), lam_ngoai=C.get('doi_lam', ''), created=luc, updated=luc, v=i))
+    for c in C.get('cau_cam', []):
+        chen(db, 'dv_tri', dict(loai='cam', ten=c, updated=luc))
+
+
+# ---------- Ai được làm gì ----------
+def pham_vi(x):
+    """(điều kiện SQL, tham số) cho các hạng mục người này được thấy."""
+    if x.co('xem_het'):
+        return 'h.bo=0', []
+    return 'h.bo=0 AND (h.lam_id=? OR h.duyet_id=? OR h.boi=?)', [x.user['id']] * 3
+
+
+def nguoi_duyet(db):
+    """Người đang hoạt động có quyền duyệt."""
+    return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if 'hm_duyet' in quyen.cua(db, r['role'])}
+
+
+def duoc_lam(h, user, duyet_khac):
+    """Các việc người này bấm được ở hạng mục h lúc này. Nút trên màn và máy chủ cùng đọc từ đây.
+    duyet_khac: tập người duyệt được. Người làm không tự duyệt phần mình, trừ khi dự án không còn ai khác duyệt được."""
+    co, ds = (lambda k: quyen.co(user, k)), []
+    if not co('ghi') or h['bo']:
+        return ds
+    minh = h['lam_id'] == user['id']
+    if h['tt'] == LAM and (minh or co('hm_giao')):
+        ds.append('gui')
+    if h['tt'] == HP and co('hm_duyet') and (not minh or not duyet_khac - {user['id']}):
+        ds += ['duyet', 'tra']
+    if h['tt'] == KHACH and co('hm_khach'):
+        ds += ['khach_duyet', 'khach_tra']
+    if h['tt'] == XONG and co('hm_giao'):
+        ds.append('mo_lai')
+    if co('hm_giao'):
+        ds += ['sua', 'bo']
+    return ds
+
+
+def lay(db, id_, dk='h.bo=0', a=()):
+    h = one(db.execute(f'SELECT h.* FROM dv_hm h WHERE h.id=? AND {dk}', (doc_int(id_, 'Mã hạng mục'), *a)))
+    if not h:
+        raise Loi('Không có hạng mục này, hoặc bạn không được xem', 404)
+    return h
+
+
+# ---------- Ghi ----------
+def _ghi(db, id_, d):
+    """Mọi lần đổi hạng mục đều qua đây: v tăng dần để Trung tâm biết hạng mục nào vừa đổi (dv_noi_bo.doi)."""
+    d |= dict(updated=bay_gio(), v=db.execute('SELECT COALESCE(MAX(v),0)+1 FROM dv_hm').fetchone()[0])
+    if id_:
+        sua(db, 'dv_hm', id_, d)
+        return id_
+    return chen(db, 'dv_hm', d | dict(created=d['updated']))
+
+
+def ghi_buoc(db, hm, uid, viec, nd='', link=''):
+    chen(db, 'dv_buoc', dict(hm_id=hm, user_id=uid, viec=viec, nd=nd, link=link, luc=bay_gio()))
+
+
+def doc_link(v, ten='Link'):
+    v = chuoi(v, 501)
+    if v and (len(v) > 500 or not re.fullmatch(r'https?://[^\s<>"]+', v)):
+        raise Loi(f'{ten} phải bắt đầu bằng http:// hoặc https://, không có dấu cách')
+    return v
+
+
+def _nguoi(db, v, ten):
+    i = doc_int(v, ten) or None
+    if i and not db.execute('SELECT 1 FROM users WHERE id=? AND active=1', (i,)).fetchone():
+        raise Loi(f'{ten} không còn làm trong dự án, chọn người khác')
+    return i
+
+
+def luu(db, user, b):
+    """Thêm hoặc sửa một hạng mục. Trạng thái không đổi ở đây."""
+    cu = lay(db, b['id']) if b.get('id') else None
+    d = dict(ten=chuoi(b.get('ten'), 160), gd_id=doc_int(b.get('gd_id'), 'Giai đoạn') or None, nhom=chuoi(b.get('nhom'), 40), mo_ta=chuoi(b.get('mo_ta'), 4000), xong_khi=chuoi(b.get('xong_khi'), 1000),
+             link=doc_link(b.get('link')), lam_id=_nguoi(db, b.get('lam_id'), 'Người làm'), lam_ngoai=chuoi(b.get('lam_ngoai'), 60), duyet_id=_nguoi(db, b.get('duyet_id'), 'Người duyệt'),
+             tu=doc_ngay(b.get('tu'), 'Ngày bắt đầu', False), han=doc_ngay(b.get('han'), 'Hạn', False), khach_duyet=int(b.get('khach_duyet') is not False))
+    if not d['ten']:
+        raise Loi('Nhập tên hạng mục')
+    if d['gd_id'] and not db.execute('SELECT 1 FROM dv_gd WHERE id=? AND bo=0', (d['gd_id'],)).fetchone():
+        raise Loi('Giai đoạn này không còn, chọn lại')
+    if d['tu'] and d['han'] and d['tu'] > d['han']:
+        raise Loi('Hạn phải sau ngày bắt đầu')
+    if d['lam_id']:
+        d['lam_ngoai'] = ''
+        if not d['han']:
+            raise Loi('Giao người làm thì phải có hạn')
+    if d['duyet_id'] and d['duyet_id'] == d['lam_id']:
+        raise Loi('Người duyệt phải khác người làm')
+    if d['duyet_id'] and d['duyet_id'] not in nguoi_duyet(db):
+        raise Loi('Người được chọn chưa có quyền duyệt. Đổi vai trò cho họ trước')
+    if cu:
+        if cu['tt'] == KHACH and not d['khach_duyet']:
+            raise Loi('Đang chờ khách duyệt nên không bỏ bước khách duyệt được')
+        if b.get('updated') and b['updated'] != cu['updated']:
+            raise Loi('Hạng mục vừa được người khác sửa. Mở lại để xem bản mới', 409)
+        doi = {k: v for k, v in d.items() if v != cu[k]}
+        if not doi:
+            return cu['id']
+        _ghi(db, cu['id'], doi)
+        ten = [t for k, t in (('ten', 'tên'), ('gd_id', 'giai đoạn'), ('nhom', 'loại'), ('mo_ta', 'mô tả'), ('xong_khi', 'điều kiện xong'), ('link', 'link'), ('duyet_id', 'người duyệt'), ('khach_duyet', 'bước khách duyệt')) if k in doi]
+        if 'han' in doi:
+            ten.append(f"hạn thành {core.ngay_vn(d['han'])}" if d['han'] else 'bỏ hạn')
+        if 'lam_id' in doi or 'lam_ngoai' in doi:
+            ten.append('người làm')
+        ghi_buoc(db, cu['id'], user['id'], 'Sửa', ', '.join(ten))
+        return cu['id']
+    id_ = _ghi(db, None, d | dict(boi=user['id']))
+    ghi_buoc(db, id_, user['id'], 'Tạo hạng mục')
+    nhat_ky(db, user['id'], 'Thêm hạng mục', d['ten'])
+    return id_
+
+
+def buoc(db, user, id_, viec, b):
+    """Chuyển trạng thái. Nơi duy nhất đổi tt, dùng cho cả nút trong dự án và nút ở phiếu giao việc của Trung tâm."""
+    if viec not in BUOC:
+        raise Loi('Thao tác không hợp lệ')
+    dk, a = ('h.bo=0', ()) if quyen.co(user, 'xem_het') else ('h.bo=0 AND (h.lam_id=? OR h.duyet_id=? OR h.boi=?)', [user['id']] * 3)
+    h, (tu, ten) = lay(db, id_, dk, a), BUOC[viec]
+    duyet = nguoi_duyet(db)
+    if h['tt'] != tu:
+        raise Loi(f'Hạng mục đang ở bước "{TT[h["tt"]]}", tải lại để xem bản mới', 409)
+    if viec not in duoc_lam(h, user, duyet):
+        raise Loi('Người làm không tự duyệt phần của mình. Nhờ người duyệt khác' if viec in ('duyet', 'tra') and h['lam_id'] == user['id'] else 'Bạn không có quyền làm bước này', 403)
+    nd, link, luc = chuoi(b.get('nd'), 2000), doc_link(b.get('link')), bay_gio()
+    if viec in ('tra', 'khach_tra', 'mo_lai') and len(nd) < 5:
+        raise Loi('Ghi rõ lý do để người làm biết phải sửa gì')
+    d = {}
+    if viec == 'gui':
+        d = dict(tt=HP, lan=h['lan'] + 1, gui_luc=luc, tra='', **({'link': link} if link else {}))
+        if not (link or h['link'] or nd):
+            raise Loi('Gắn link kết quả hoặc ghi vài chữ để người duyệt biết xem ở đâu')
+    elif viec == 'duyet':
+        d = dict(tt=KHACH if h['khach_duyet'] else XONG, duyet_luc=luc, **({} if h['khach_duyet'] else {'xong_luc': luc}))
+        if h['lam_id'] == user['id']:
+            ten = 'Tự duyệt, dự án chưa có người duyệt khác'
+    elif viec == 'khach_duyet':
+        ai, ngay = chuoi(b.get('khach_ten'), 80), doc_ngay(b.get('khach_ngay'), 'Ngày khách duyệt')
+        if not ai:
+            raise Loi(f'Nhập tên người duyệt phía {TEN_KHACH}')
+        if ngay > hom_nay():
+            raise Loi('Ngày khách duyệt không được ở tương lai')
+        if not (link or nd):
+            raise Loi('Cần bằng chứng: dán link email, tin nhắn, hoặc ghi khách xác nhận ở đâu')
+        d, ten = dict(tt=XONG, khach_ten=ai, khach_ngay=ngay, xong_luc=luc), f'{ten}: {ai}, {core.ngay_vn(ngay)}'
+    else:
+        d = dict(tt=LAM, tra=nd, xong_luc='', khach_ten='', khach_ngay='')
+    _ghi(db, h['id'], d)
+    ghi_buoc(db, h['id'], user['id'], ten, nd, link)
+    nhat_ky(db, user['id'], ten, h['ten'])
+    return lay(db, h['id'])
+
+
+def nghi(db, cu, moi=None, boi=None):
+    """Người nghỉ: việc chưa xong chuyển cho người nhận; không có người nhận thì về chưa giao, để không nằm ở tài khoản đã khóa."""
+    ten = lambda i: (one(db.execute('SELECT name FROM users WHERE id=?', (i,))) or {}).get('name', '')  # noqa: E731
+    duyet = nguoi_duyet(db)
+    for h in rows(db.execute('SELECT id,lam_id,duyet_id FROM dv_hm WHERE bo=0 AND tt<3 AND (lam_id=? OR duyet_id=?)', (cu, cu))):
+        d = {}
+        if h['lam_id'] == cu:
+            d['lam_id'] = moi
+        lam = d.get('lam_id', h['lam_id'])
+        if h['duyet_id'] == cu:
+            d['duyet_id'] = moi if moi in duyet and moi != lam else None
+        elif h['duyet_id'] and h['duyet_id'] == lam:
+            d['duyet_id'] = None
+        _ghi(db, h['id'], d)
+        ghi_buoc(db, h['id'], boi, 'Đổi người', f'{ten(cu)} nghỉ' + (f', chuyển cho {ten(moi)}' if moi else ', chưa có người nhận'))
+
+
+def dem(x):
+    """Số trên menu: việc đang chờ chính người này bấm."""
+    dk, a = pham_vi(x)
+    r = one(x.db.execute(f"""SELECT COALESCE(SUM(tt=1 AND COALESCE(lam_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)),0) hp, COALESCE(SUM(tt=2),0) khach,
+        COALESCE(SUM(tt=0 AND lam_id=?),0) lam, COALESCE(SUM(tt=0 AND lam_id=? AND han<>'' AND han<?),0) tre FROM dv_hm h WHERE {dk}""", (x.user['id'],) * 4 + (hom_nay(), *a)))
+    return {'cho_duyet': (r['hp'] if x.co('hm_duyet') else 0) + (r['khach'] if x.co('hm_khach') else 0), 'ke_hoach': r['lam'], 'ke_hoach_tre': r['tre']}
+
+
+def bo(db, user, id_):
+    h = lay(db, id_)
+    _ghi(db, h['id'], dict(bo=1))
+    ghi_buoc(db, h['id'], user['id'], 'Bỏ hạng mục')
+    nhat_ky(db, user['id'], 'Bỏ hạng mục', h['ten'])
+
+
+# ---------- Đọc ----------
+def tong(db, dk='h.bo=0', a=()):
+    """Tiến độ: các con số chung và từng giai đoạn. Trễ = quá hạn mà chưa xong."""
+    nay = hom_nay()
+    so = one(db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(tt=3),0) xong, COALESCE(SUM(tt=0),0) lam, COALESCE(SUM(tt=1),0) cho_hp, COALESCE(SUM(tt=2),0) cho_khach,
+        COALESCE(SUM(tt<3 AND han<>'' AND han<?),0) tre, COALESCE(SUM(tt<3 AND lam_id IS NULL AND lam_ngoai=''),0) chua_giao, COALESCE(SUM(tt<3 AND han=''),0) chua_han FROM dv_hm h WHERE {dk}""", (nay, *a)))
+    gd = rows(db.execute(f"""SELECT g.id,g.ten,g.tu,g.den,COUNT(h.id) tong,COALESCE(SUM(h.tt=3),0) xong,COALESCE(SUM(h.tt<3 AND h.han<>'' AND h.han<?),0) tre
+        FROM dv_gd g LEFT JOIN dv_hm h ON h.gd_id=g.id AND {dk} WHERE g.bo=0 GROUP BY g.id ORDER BY g.thu_tu,g.id""", (nay, *a)))
+    return so | {'gd': gd}

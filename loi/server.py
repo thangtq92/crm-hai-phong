@@ -23,16 +23,18 @@ from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
-for m in ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing'):
+BAN_LE = not du_an.DV
+for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'tri_thuc') if du_an.DV else ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing'):
     importlib.import_module('crm.api_' + m)
-for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'cham_lai_khach_hang'):
+for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
 du_an.nap_api()
-importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên
+if BAN_LE:
+    importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên
 
 PORT = int(os.environ.get('CRM_PORT') or 8686)
 CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạng: tên header mang IP thật, vd CF-Connecting-IP
@@ -446,7 +448,8 @@ def main():
     try:
         with LOCK:
             db = core.db()
-            cham_lai.nang_cap(db)
+            if BAN_LE:
+                cham_lai.nang_cap(db)
             if chua_cai(db) and sao_luu.co_ban_dung_duoc():
                 print('CHÚ Ý: dữ liệu đang trống nhưng có bản sao lưu. Đóng cửa sổ này rồi chạy KHOI-PHUC.bat nếu muốn lấy lại.')
             cuoi = db.execute('SELECT MAX(created) FROM activities').fetchone()[0] or ''
@@ -457,7 +460,8 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
-    threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
+    if BAN_LE:
+        threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
     ip = ip_mang()
     print(f'CRM {du_an.TEN} đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if ip:

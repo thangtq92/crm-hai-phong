@@ -23,6 +23,10 @@ SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'b
        'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',)}
 HAM = {'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec')}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 
+# Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
+CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
+DICH_VU = ('dv-chung', 'dv-tong-quan', 'dv-ke-hoach', 'dv-duyet', 'dv-tri-thuc')
+
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)
 
@@ -37,6 +41,14 @@ def _duong(p):
     return f if f.startswith(goc + os.sep) and os.path.isfile(f) else None
 
 
+def _loc_dich_vu(chu):
+    """Dự án Dịch vụ: bỏ thẻ của màn bán lẻ, thêm các màn của Dịch vụ, để trang nhẹ và không gọi API không có."""
+    for mau, duoi in ((_CSS, 'css'), (_JS, 'js')):
+        chu = mau.sub(lambda m: m[0] if goi.ten(m[1]) in CHUNG else '', chu)
+    chu = chu.replace('<!--du-an:css-->', '<link rel="stylesheet" href="/css/dich-vu.css">\n<!--du-an:css-->')
+    return chu.replace('<!--du-an:js-->', ''.join(f'<script src="/js/{t}.js"></script>\n' for t in DICH_VU) + '<!--du-an:js-->').replace('Quản lý bán hàng và chăm sóc khách hàng của', 'Kế hoạch, hạng mục và duyệt của')
+
+
 def _doc(p):
     f = _duong(p)
     if not f:
@@ -47,10 +59,12 @@ def _doc(p):
         import html as h
         import json
         d = du_an.D
+        if du_an.DV:
+            chu = _loc_dich_vu(chu)
         noi = [''.join(m.format(t) for t in ('ket-noi', 'pos-kho', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'di-don', *(['chat'] if 'chat' in d['ket_noi'] else []))) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
         chu = chu.replace('<!--du-an:css-->', noi[0] + ''.join(f'<link rel="stylesheet" href="/da/css/{t}">\n' for t in d['css']))
         chu = chu.replace('<!--du-an:js-->', noi[1] + ''.join(f'<script src="/da/js/{t}"></script>\n' for t in d['js']))
-        chu = chu.replace('{{ten}}', h.escape(d['ten'])).replace('{{goc}}', GOC).replace('{{ma}}', d['ma'])
+        chu = chu.replace('{{ten}}', h.escape(d['ten'])).replace('{{goc}}', GOC).replace('{{ma}}', d['ma']).replace('{{loai}}', d['loai'])
     return chu
 
 

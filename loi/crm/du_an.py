@@ -2,6 +2,7 @@
 
 Lõi không biết tên dự án nào. Khác nhau thì khai trong du_an.json, thay hàm trong luat.py, hoặc viết phần riêng trong thư mục dự án.
 """
+import datetime as dt
 import importlib
 import importlib.util
 import json
@@ -17,7 +18,10 @@ CAM = {'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 KIEU = {'chu': "TEXT DEFAULT ''", 'dai': "TEXT DEFAULT ''", 'chon': "TEXT DEFAULT ''", 'ngay': "TEXT DEFAULT ''",
         'nhieu': "TEXT NOT NULL DEFAULT '[]'", 'so': 'INTEGER NOT NULL DEFAULT 0', 'co': 'INTEGER NOT NULL DEFAULT 0'}
 
+LOAI = {'ban_le': 'Bán lẻ', 'dich_vu': 'Dịch vụ'}  # loại dự án: quyết định bộ màn, bộ quyền, API được nạp. Thiếu thì là bán lẻ
 MAC_DINH = {
+    'loai': 'ban_le',
+    'dich_vu': {},  # chỉ loại Dịch vụ: khach, doi_lam (đội làm bên ngoài), nhom, giai_doan, hang_muc, cau_cam. Ba mục cuối chỉ nạp một lần lúc mở dự án
     'mo_ta': '', 'luu_y_bao_cao': '', 'logo': '', 'mau': '#1b3a6b', 'don_vi': 'sản phẩm', 'bien_the': [], 'san_pham': [], 'combo': [], 'truong': [], 'nhom_khach': None,
     'ly_do': ['Giá cao', 'Muốn thử trước', 'Mất niềm tin', 'Đang dùng loại khác', 'Chưa biết thương hiệu', 'Cần giấy tờ, nguồn gốc',
               'Lo đổi trả', 'Hỏi người nhà', 'Để suy nghĩ thêm', 'Khác'],
@@ -44,6 +48,39 @@ def _cot_chung():
     return core.COT_KHACH_CHUNG
 
 
+def _kiem_dich_vu(d):
+    v, loi = d.get('dich_vu') or {}, []
+    if not _chuoi(v.get('khach'), 60):
+        loi.append('Nhập tên khách hàng, tối đa 60 ký tự')
+    if not isinstance(v.get('doi_lam', ''), str) or len(v.get('doi_lam', '')) > 60:
+        loi.append('Tên đội làm phía khách tối đa 60 ký tự')
+    ds = {k: v.get(k, []) for k in ('nhom', 'giai_doan', 'hang_muc', 'cau_cam')}
+    if any(not isinstance(x, list) for x in ds.values()):
+        return [*loi, 'Kế hoạch của dự án chưa đúng dạng']
+    if len(ds['nhom']) > 30 or len(ds['giai_doan']) > 40 or len(ds['hang_muc']) > 300 or len(ds['cau_cam']) > 200:
+        loi.append('Tối đa 40 giai đoạn, 300 hạng mục, 30 loại, 200 câu cấm')
+    if not all(_chuoi(x, 40) for x in ds['nhom']) or not all(_chuoi(x, 160) for x in ds['cau_cam']):
+        loi.append('Tên loại hạng mục, câu cấm không được trống')
+    for g in ds['giai_doan']:
+        if not isinstance(g, dict) or not _chuoi(g.get('ten'), 80) or not all(_ngay(g.get(k, '')) for k in ('tu', 'den')) or g.get('tu') and g.get('den') and g['tu'] > g['den']:
+            loi.append('Mỗi giai đoạn cần tên, ngày kết thúc phải sau ngày bắt đầu')
+            break
+    for h in ds['hang_muc']:
+        if not isinstance(h, dict) or not _chuoi(h.get('ten'), 160) or not _ngay(h.get('han', '')) or not isinstance(h.get('nhom', ''), str) or len(h.get('nhom', '')) > 40 \
+                or 'gd' in h and (not isinstance(h['gd'], int) or isinstance(h['gd'], bool) or not 0 <= h['gd'] < len(ds['giai_doan'])) or not isinstance(h.get('khach_duyet', True), bool):
+            loi.append('Mỗi hạng mục cần tên, giai đoạn và hạn phải đúng')
+            break
+    return loi
+
+
+def _ngay(s):
+    """'' hoặc YYYY-MM-DD có thật."""
+    try:
+        return s == '' or bool(re.fullmatch(r'\d{4}-\d\d-\d\d', s) and dt.date.fromisoformat(s))
+    except (TypeError, ValueError):
+        return False
+
+
 def kiem(d, ten_thu_muc=None):
     """Kiểm một bản khai báo. Trả danh sách lỗi bằng tiếng Việt, rỗng = dùng được. Trung tâm cũng gọi hàm này trước khi lưu."""
     if not isinstance(d, dict):
@@ -58,8 +95,12 @@ def kiem(d, ten_thu_muc=None):
     for k, goc in MAC_DINH.items():
         if k in d and goc is not None and not isinstance(d[k], type(goc)):
             loi.append(f'Mục "{k}" không đúng dạng')
+    if d.get('loai', 'ban_le') not in LOAI:
+        loi.append('Loại dự án chưa đúng')
     if loi:
         return loi
+    if d.get('loai') == 'dich_vu':
+        loi += _kiem_dich_vu(d)
     ma_sp = set()
     for s in d.get('san_pham', []):
         if not isinstance(s, dict) or not isinstance(s.get('ma'), str) or not re.fullmatch(r'[\w.-]{1,40}', s['ma']) or not _chuoi(s.get('ten'), 100):
@@ -128,6 +169,7 @@ D = {**MAC_DINH, **KHAI}
 for _k in ('moc_follow', 'moc_cskh'):
     D[_k] = {int(n): v for n, v in sorted(D[_k].items(), key=lambda x: int(x[0]))}
 MA, TEN = D['ma'], D['ten']
+DV = D['loai'] == 'dich_vu'
 TRUONG = D['truong']
 O = {t['khoa']: t for t in TRUONG}
 RIENG = ('api', 'js', 'css', 'js_sau')
@@ -135,7 +177,9 @@ RIENG = ('api', 'js', 'css', 'js_sau')
 
 def cho_giao_dien():
     """Phần khai báo gửi ra trình duyệt."""
-    return {k: v for k, v in D.items() if k not in RIENG and k != 'san_pham'}
+    d = {k: v for k, v in D.items() if k not in RIENG and k != 'san_pham'}
+    d['dich_vu'] = {k: D['dich_vu'].get(k, '' if k != 'nhom' else []) for k in ('khach', 'doi_lam', 'nhom')} if DV else {}  # kế hoạch đã nằm trong dữ liệu, đọc qua API có kiểm quyền
+    return d
 
 
 def cot_truong():

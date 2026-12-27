@@ -6,7 +6,7 @@
     ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia'), 'Bán hàng', 'ngoc', 'Đổi mốc là đổi lịch nhắc gọi khách của cả đội.'],
     ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien'), 'Con người', 'xanh', 'Đổi vai trò là đổi ngay phần người đó thấy và làm được.'],
     ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly', 'Con người', 'do', 'Lưu xong là áp dụng ngay cho mọi người trong vai trò.'],
-    ['du-lieu', 'Dữ liệu và sao lưu', 'hop', 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu'), 'Hệ thống', 'la', 'Sao lưu và xuất tệp không làm đổi số liệu. Nhập và xóa thì có.'],
+    ['du-lieu', 'Dữ liệu và sao lưu', 'hop', document.documentElement.dataset.loai === 'dich_vu' ? 'Sao lưu, lấy lại dữ liệu cũ' : 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu'), 'Hệ thống', 'la', document.documentElement.dataset.loai === 'dich_vu' ? 'Sao lưu không làm đổi dữ liệu đang dùng.' : 'Sao lưu và xuất tệp không làm đổi số liệu. Nhập và xóa thì có.'],
     ['nhat-ky', 'Nhật ký', 'dong_ho', 'Ai đã làm gì, lúc nào', () => App.co('cd_nhat_ky'), 'Hệ thống', 'xanh', 'Chỉ để xem lại, không sửa được.'],
   ];
   /* Từng việc nhỏ trong mỗi mục, để gõ là ra: [mục, tên, chữ hay gõ khác, ô cần đưa tới] */
@@ -15,8 +15,10 @@
     ['chinh-sach', 'Nội dung ưu đãi', 'khuyến mại quà', 'chinh_sach_uu_dai'], ['chinh-sach', 'Nội dung đổi trả', 'bảo hành hoàn', 'chinh_sach_doi_tra'], ['chinh-sach', 'Nội dung giao hàng', 'phí ship vận chuyển', 'chinh_sach_giao_hang'],
     ['quy-trinh', 'Ngày gọi khách chưa mua', 'mốc lịch nhắc tư vấn', 'follow'], ['quy-trinh', 'Ngày gọi khách đã mua', 'mốc lịch nhắc chăm sóc', 'cskh'], ['quy-trinh', 'Ngày mời mua lại, lời nhắn mẫu', 'zalo tin nhắn', 'cskh'],
     ['nhan-vien', 'Đổi vai trò, khóa tài khoản', 'nghỉ việc mật khẩu thêm người'], ['phan-quyen', 'Quyền xem, quyền sửa', 'mở màn hình báo cáo cho phép'], ['phan-quyen', 'Thêm, nhân bản vai trò', 'chức vụ'],
-    ['du-lieu', 'Sao lưu ngay, lấy lại dữ liệu cũ', 'khôi phục backup'], ['du-lieu', 'Nhập khách từ Excel, xuất danh sách', 'tải tệp file'], ['du-lieu', 'Dữ liệu mẫu', 'xóa thử demo'], ['nhat-ky', 'Xem ai đã sửa gì', 'lịch sử'],
+    ['du-lieu', 'Sao lưu ngay, lấy lại dữ liệu cũ', 'khôi phục backup'], ...(document.documentElement.dataset.loai === 'dich_vu' ? [] : [['du-lieu', 'Nhập khách từ Excel, xuất danh sách', 'tải tệp file'], ['du-lieu', 'Dữ liệu mẫu', 'xóa thử demo']]), ['nhat-ky', 'Xem ai đã sửa gì', 'lịch sử'],
   ];
+  /* Người nghỉ thì phần đang giữ phải có người nhận: khách ở dự án bán lẻ, hạng mục ở dự án Dịch vụ */
+  const giu1 = () => App.dv() ? 'hạng mục' : 'khách';
   const khongDau = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
   App.page('cai-dat', {
@@ -72,7 +74,7 @@
 
   /* ---------- Bắt đầu dùng: chỉ quản lý thấy, xong hết thì ẩn hẳn ---------- */
   async function batDau(el) {
-    if (App.me.role !== 'quanly' || nho.lay('bat-dau-xong')) return;
+    if (App.dv() || App.me.role !== 'quanly' || nho.lay('bat-dau-xong')) return;
     const [mau, { tong }] = await Promise.all([api.get('/api/mau/co'), api.get('/api/khach', { moi_trang: 1 })]);
     const buoc = [
       [App.meta.san_pham.length > 0 && App.meta.san_pham.every(s => s.gia_duyet), App.meta.san_pham.length ? 'Duyệt giá bán' : 'Thêm sản phẩm', 'san-pham'],
@@ -150,10 +152,10 @@
     ve(el, html`<div class="loc"><div class="tab" role="group" aria-label="Tình trạng">${[[false, 'Đang dùng'], [true, 'Đã khóa']].map(([k, t]) => html`<button type="button" data-khoa="${k ? 1 : ''}">${t} ${dem(ds.filter(u => !u.active === k).length)}</button>`)}</div>
       ${chon('vai', App.meta.vai_tro.filter(v => ds.some(u => u.role === v.id)).map(v => [v.id, v.ten]), locNV.vai, { rong: 'Mọi vai trò', nhan: 'Vai trò' })}</div><div class="bang the" data-bang></div>`);
     const loc = () => ds.filter(u => !u.active === locNV.khoa && (!locNV.vai || u.role === locNV.vai));
-    const doi = App.chiaTrang($('[data-bang]', el), loc(), d1 => d1.length ? html`<table><thead><tr><th>Nhân viên</th><th>Vai trò</th><th class="phai-chu">Khách phụ trách</th><th>Trạng thái</th><th><span class="an-chu">Thao tác</span></th></tr></thead>
+    const doi = App.chiaTrang($('[data-bang]', el), loc(), d1 => d1.length ? html`<table><thead><tr><th>Nhân viên</th><th>Vai trò</th><th class="phai-chu">${App.dv() ? 'Hạng mục đang giữ' : 'Khách phụ trách'}</th><th>Trạng thái</th><th><span class="an-chu">Thao tác</span></th></tr></thead>
       <tbody>${d1.map(u => html`<tr ${u.sua ? html`data-id="${u.id}"` : ''}>
         <td class="dau-the"><div class="co-dd">${ddNV(u.id, '') || chuDau(u.name)}<div><b>${u.name}</b>${u.id === App.me.id ? html` <span class="mo">(bạn)</span>` : ''}${tt ? '' : html`<small>${u.username || 'Chưa có tên đăng nhập'}</small>`}</div></div></td>
-        <td data-nhan="Vai trò">${tenVai(u.role)}</td><td class="phai-chu so" data-nhan="Khách phụ trách">${fmt.so(u.so_khach)}</td>
+        <td data-nhan="Vai trò">${tenVai(u.role)}</td><td class="phai-chu so" data-nhan="${App.dv() ? 'Hạng mục đang giữ' : 'Khách phụ trách'}">${fmt.so(u.so_khach)}</td>
         <td data-nhan="Trạng thái" class="ca-dong ${u.active && (tt || u.co_mk) ? 'bo-dd' : ''}">${!u.active ? html`<span class="tt">Đã khóa</span>` : tt || u.co_mk ? html`<span class="tt tot">Đang dùng</span>` : html`<span class="tt chu-y">Chưa có mật khẩu</span>`}</td>
         <td class="goc-the phai-chu">${u.sua ? html`<button type="button" class="nut-icon" data-them-viec="${u.id}" aria-label="Thao tác với ${u.name}">${icon('ba_cham')}</button>` : html`<span class="cai-dat-khoa" title="Tài khoản có quyền cao hơn bạn, chỉ quản lý sửa được">${icon('khoa')}</span>`}</td></tr>`)}</tbody></table>`
       : trong(locNV.khoa ? 'Không có tài khoản nào bị khóa' : 'Không có nhân viên nào khớp'));
@@ -178,20 +180,20 @@
   const doiKhoa = (nut, u, active) => App.lam(nut, async () => { await api.post('/api/nhan_vien/luu', { id: u.id, active }); await xongNV(); }, active ? 'Đã mở khóa tài khoản' : 'Đã khóa tài khoản');
 
   async function khoaNV(u, ds) {
-    const giao = App.co('khach_giao');
+    const giao = App.co('khach_giao', 'hm_giao');
     if (!u.so_khach || !giao) {
-      if (await App.hoi(`Khóa tài khoản ${u.name}?`, { nut: 'Khóa tài khoản', nguy: true, giaiThich: 'Người này bị đăng xuất ngay và không vào được nữa.' + (u.so_khach ? ` ${fmt.so(u.so_khach)} khách vẫn đứng tên họ, hãy nhờ người có quyền chia khách giao lại.` : '') })) await doiKhoa(null, u, false);
+      if (await App.hoi(`Khóa tài khoản ${u.name}?`, { nut: 'Khóa tài khoản', nguy: true, giaiThich: 'Người này bị đăng xuất ngay và không vào được nữa.' + (u.so_khach ? ` ${fmt.so(u.so_khach)} ${App.dv() ? 'hạng mục họ đang giữ sẽ về chưa giao.' : 'khách vẫn đứng tên họ, hãy nhờ người có quyền chia khách giao lại.'}` : '') })) await doiKhoa(null, u, false);
       return;
     }
-    const nhan = ds.filter(n => n.active && n.id !== u.id && (n.role === 'quanly' || App.meta.users.find(m => m.id === n.id)?.sale)).map(n => [n.id, `${n.name} (${tenVai(n.role).toLowerCase()})`]);
+    const nhan = ds.filter(n => n.active && n.id !== u.id && (App.dv() || n.role === 'quanly' || App.meta.users.find(m => m.id === n.id)?.sale)).map(n => [n.id, `${n.name} (${tenVai(n.role).toLowerCase()})`]);
     const d = App.modal({
       tieuDe: `Khóa tài khoản ${u.name}?`, rong: 'nho', nut: 'Khóa tài khoản',
       than: html`<div class="luoi mot"><p class="mo">Người này bị đăng xuất ngay và không vào được nữa.</p>
-        ${o(`Giao ${fmt.so(u.so_khach)} khách của họ cho`, chon('giao_cho', [...nhan, ['0', 'Để nguyên, tôi giao sau']], '', { rong: 'Chọn người nhận' }), { goi: 'Lịch hẹn của khách chuyển theo người nhận' })}</div>`,
+        ${o(`Giao ${fmt.so(u.so_khach)} ${giu1()} của họ cho`, chon('giao_cho', [...nhan, ['0', App.dv() ? 'Chưa giao ai, tôi giao sau' : 'Để nguyên, tôi giao sau']], '', { rong: 'Chọn người nhận' }), { goi: App.dv() ? 'Chỉ chuyển hạng mục chưa xong' : 'Lịch hẹn của khách chuyển theo người nhận' })}</div>`,
       luu: async (f, dlg) => {
-        if (!f.giao_cho) { $('select', dlg).focus(); throw new Error('Chọn người nhận khách'); }
+        if (!f.giao_cho) { $('select', dlg).focus(); throw new Error(`Chọn người nhận ${giu1()}`); }
         await api.post('/api/nhan_vien/luu', { id: u.id, active: false, giao_cho: +f.giao_cho });
-        App.toast(+f.giao_cho ? `Đã khóa tài khoản và giao ${fmt.so(u.so_khach)} khách cho ${App.tenNV(+f.giao_cho)}` : 'Đã khóa tài khoản');
+        App.toast(+f.giao_cho ? `Đã khóa tài khoản và giao ${fmt.so(u.so_khach)} ${giu1()} cho ${App.tenNV(+f.giao_cho)}` : 'Đã khóa tài khoản');
         await xongNV();
       },
     });
@@ -199,7 +201,7 @@
   }
 
   function suaNV(u, { vai_tro }, nham) {
-    const tt = App.trungTam, minh = u?.id === App.me.id, macDinh = vai_tro.some(v => v.id === 'sale') ? 'sale' : vai_tro[0]?.id;
+    const tt = App.trungTam, minh = u?.id === App.me.id, macDinh = ['sale', 'nv'].find(k => vai_tro.some(v => v.id === k)) || vai_tro[0]?.id;
     const dlg = App.modal({
       tieuDe: u ? u.name : 'Thêm nhân viên', nut: u ? 'Lưu' : 'Thêm nhân viên',
       than: html`<div class="luoi">
@@ -213,7 +215,7 @@
         const xem = () => {
           const id = $('[name=role]', d)?.value; if (!id) return;
           $('[data-mo-ta]', d).textContent = App.meta.vai_tro.find(v => v.id === id)?.mo_ta || '';
-          const ket = u?.so_khach && id !== u.role && id !== 'quanly' && !vai_tro.find(v => v.id === id)?.nhan_khach;
+          const ket = !App.dv() && u?.so_khach && id !== u.role && id !== 'quanly' && !vai_tro.find(v => v.id === id)?.nhan_khach;
           $('[data-luu-y]', d).hidden = !ket; if (ket) $('[data-luu-y] span', d).textContent = `Vai trò này không được chia khách. ${fmt.so(u.so_khach)} khách vẫn đứng tên ${u.name}, nhớ giao cho người khác.`;
         };
         xem(); on(d, 'change', '[name=role]', xem);
@@ -247,12 +249,12 @@
         <p class="mo">Tự sao lưu khi phần mềm đang mở.${sl.so_ban ? ` Đang giữ ${sl.so_ban} bản.` : ''}</p></div><button type="button" class="nut chinh" data-sao-luu>Sao lưu ngay</button></div>
       <details class="cai-dat-cach"><summary>Lấy lại dữ liệu cũ</summary><ol><li>Đóng cửa sổ CRM trên máy chủ.</li><li>Mở <b>KHOI-PHUC.bat</b>, gõ số thứ tự của bản cần lấy.</li><li>Mở lại bằng <b>MO-CRM.bat</b>.</li></ol>
         ${sl.thu_muc ? html`<p class="mo">Bản sao nằm ở <span class="cai-dat-duong">${sl.thu_muc}</span>. Thỉnh thoảng chép thư mục này sang USB để phòng hỏng máy.</p>` : ''}</details></section>
-      <section class="khoi">
+      ${App.dv() ? '' : html`<section class="khoi">
       ${App.co('khach_nhap') ? dong('len', 'la', 'Nhập khách từ Excel, Google Sheet', 'Xem trước từng dòng rồi mới nhập. Số đã có thì bỏ qua.', html`<button type="button" class="nut" data-nhap>Nhập khách</button>`) : ''}
       ${App.co('khach_xuat') ? dong('tai', 'xanh', 'Xuất danh sách khách', 'Tệp có số điện thoại khách, hãy giữ kín.', html`<button type="button" class="nut" data-xuat>Xuất Excel</button>`) : ''}
       ${!mau.co && !mau.tao_duoc ? '' : dong('hop', 'vang', 'Dữ liệu mẫu', mau.co ? `Đang có ${mau.so ? fmt.so(mau.so) + ' khách mẫu' : 'dữ liệu mẫu'}. Xóa trước khi dùng thật để số liệu đúng.` : 'Khách và nhân viên giả để tập dùng. Xóa được bất cứ lúc nào.',
         mau.co ? html`<button type="button" class="nut" data-mau="xoa">Xóa dữ liệu mẫu</button>` : html`<button type="button" class="nut" data-mau="tao">Tạo dữ liệu mẫu</button>`)}
-      </section></div>`);
+      </section>`}</div>`);
     on(el, 'click', '[data-sao-luu]', async b => { await App.lam(b, () => api.post('/api/sao_luu/ngay'), 'Đã sao lưu'); App.lamMoi(); });
     on(el, 'click', '[data-nhap]', () => App.nhapKhach());
     on(el, 'click', '[data-xuat]', b => App.lam(b, xuatKhach, 'Đã tải tệp danh sách khách'));

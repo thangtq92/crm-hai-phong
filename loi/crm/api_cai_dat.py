@@ -2,7 +2,7 @@
 import json
 import re
 
-from . import noi_bo, quyen, rules
+from . import du_an, noi_bo, quyen, rules
 from .core import (CAI_DAT, Loi, bam_mk, cai_dat, chen, chuoi, cong_ngay, doc_int, doc_ngay, ngoai_khoa, nhat_ky, one,
                    phien_ban_cai_dat, route, rows, sua)
 
@@ -56,8 +56,8 @@ def _duoi_quyen(x, role):
 @route('GET', '/api/nhan_vien', quyen='cd_nhan_vien')
 def nhan_vien(x):
     """ds[].sua = người gọi sửa được tài khoản này. vai_tro = các vai trò người gọi được gán, kèm có được chia khách không."""
-    ds = rows(x.db.execute("""SELECT id,name,username,role,active,pw IS NOT NULL co_mk,
-        (SELECT COUNT(*) FROM customers c WHERE c.owner_id=u.id) so_khach
+    ds = rows(x.db.execute(f"""SELECT id,name,username,role,active,pw IS NOT NULL co_mk,
+        {noi_bo.DANG_GIU} so_khach
         FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
     for d in ds:
         d['co_mk'], d['sua'] = bool(d['co_mk']), _duoi_quyen(x, d['role'])
@@ -80,7 +80,7 @@ def luu_nhan_vien(x):
         if not cu:
             raise Loi('Không tìm thấy nhân viên', 404)
     # Sửa: trường nào không gửi lên thì giữ nguyên
-    goc = cu or {'name': '', 'username': None, 'role': 'sale', 'active': 1, 'pw': None}
+    goc = cu or {'name': '', 'username': None, 'role': quyen.VAI_MOI, 'active': 1, 'pw': None}
     ten = chuoi(b.get('name', goc['name']), 80)
     un = chuoi(b.get('username', goc['username']), 200).lower() or None
     role = b.get('role', goc['role'])
@@ -108,7 +108,7 @@ def luu_nhan_vien(x):
     giao = doc_int(b.get('giao_cho'), 'Người nhận khách') or None
     if giao and (not cu or giao == cu['id']):
         raise Loi('Chọn người khác để nhận khách')
-    if giao and not x.co('khach_giao'):
+    if giao and not x.co('khach_giao', 'hm_giao'):
         raise Loi('Bạn chưa được mở quyền giao khách', 403)
 
     d = dict(name=ten, username=un, role=role, active=active)
@@ -122,6 +122,8 @@ def luu_nhan_vien(x):
             # Tự đổi mật khẩu thì giữ phiên đang dùng
             giu = x.user['token'] if uid == x.user['id'] else ''
             x.db.execute('DELETE FROM sessions WHERE user_id=? AND token<>?', (uid, giu))
+        if not active and du_an.DV:
+            noi_bo.dich_vu.nghi(x.db, uid, giao, x.user['id'])
         if not active and giao:  # nghỉ việc: chuyển khách và việc cho người khác luôn
             for r in x.db.execute('SELECT * FROM customers WHERE owner_id=?', (uid,)).fetchall():
                 rules.giao_khach(x.db, dict(r), giao, x.user['id'])

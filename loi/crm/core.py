@@ -12,7 +12,7 @@ import unicodedata
 from contextlib import contextmanager
 from functools import lru_cache
 
-from . import du_an, quyen
+from . import du_an, dv_quyen as quyen_dv, quyen
 from .du_an import D
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -202,6 +202,8 @@ def route(method, path, quyen=None, raw=False, nho_ca=False):
     def deco(fn):
         if (method, path) in ROUTES:
             raise RuntimeError(f'Trùng đường dẫn {method} {path}')
+        if du_an.DV and not quyen_dv.duoc_mo(path):  # dự án Dịch vụ không có API bán lẻ, gọi vào là 404
+            return fn
         ROUTES[(method, path)] = (fn, (quyen,) if isinstance(quyen, str) else quyen, raw)
         if nho_ca:
             NHO_CA.add(path)
@@ -349,6 +351,8 @@ def mo_db(duong_dan):
     """Mở dữ liệu, tự nâng cấp nếu là bản cũ (sao lưu trước khi nâng cấp)."""
     os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
     from . import san_so
+    if du_an.DV:
+        from . import dich_vu
     san_so.nap()  # trước khi đọc SCHEMA: các phần này khai thêm bảng
     c = _noi(duong_dan)
     try:
@@ -383,6 +387,8 @@ def mo_db(duong_dan):
     from . import marketing, san_pham
     san_pham.tao_san(c)
     marketing.tao_san(c)
+    if du_an.DV:
+        dich_vu.tao_san(c)
     if hasattr(m, 'nang_cap'):
         m.nang_cap(c)
     san_so.mo(c)

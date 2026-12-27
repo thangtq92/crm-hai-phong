@@ -246,6 +246,7 @@ const App = {
   co: (...k) => k.some(x => App.me?.quyen.includes(x)),
   /* Dự án lên đơn ở nơi khác (vd POS Cake) thì CRM không lên đơn, và đơn lấy từ đó về chỉ xem.
      Bật chiều đẩy (dayBat) thì lên đơn ở CRM, đơn tự sang nơi đó; donPos = đơn đi hai chiều: CRM sửa, đi đơn, hủy; nơi đó quyết các bước giao */
+  dv: () => App.meta?.du_an.loai === 'dich_vu', /* dự án Dịch vụ: không có khách, đơn, sản phẩm */
   dayBat: () => !!App.meta?.don_ngoai?.day,
   lenDon: () => App.co('don_tao') && (!App.meta?.don_ngoai || App.dayBat()),
   donKhoa: d => !!d.nguon && d.nguon === App.meta?.don_ngoai?.ma && !App.dayBat(),
@@ -441,6 +442,7 @@ const App = {
     try { d = await api.get('/api/viec/dem'); } catch { return; }
     const cu = App.dem || {}, dat = (id, n, title, do_) => { for (const b of $$(`[data-dem="${id}"]`)) { b.textContent = n || ''; b.title = n ? title : ''; b.classList.toggle('do', !!do_); } };
     App.dem = d;
+    dat('cho-duyet', d.cho_duyet, `${d.cho_duyet} hạng mục chờ bạn duyệt`); dat('ke-hoach', d.ke_hoach, d.ke_hoach_tre ? `${d.ke_hoach_tre} việc của bạn trễ hạn` : 'việc của bạn đang làm', d.ke_hoach_tre);
     dat('viec', d.can_lam, d.qua_han ? `${d.qua_han} việc quá hạn` : 'việc cần làm', d.qua_han);
     dat('cham-diem', d.diem_moi, `${d.diem_moi} phiếu chấm mới`);
     if (App.cdV !== d.cd_v) await App.taiMeta(true).catch(() => { });
@@ -703,7 +705,7 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
     ve(e, html`<span>Phần mềm có bản mới</span><button type="button" class="nut chinh" data-tai-lai>${icon('lap')}Tải lại</button>`); document.body.append(e);
   };
   /* Danh sách đang mở: hỏi lại đúng câu vừa hỏi, có khác mới vẽ lại và giữ chỗ đang cuộn */
-  const DS = { don: '/api/don', khach: '/api/khach' };
+  const DS = { don: '/api/don', khach: '/api/khach', 'ke-hoach': '/api/dv/hm', 'cho-duyet': '/api/dv/hm' };
   const tuoi = async () => {
     const p = DS[App.hien]; if (!p || dangTuoi || !ranh()) return;
     const u = [..._kho.keys()].filter(k => (k === p || k.startsWith(p + '?')) && !k.endsWith('moi_trang=8')).at(-1), h = location.hash; if (!u) return;

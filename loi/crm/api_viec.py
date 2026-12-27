@@ -2,10 +2,12 @@
 import calendar
 import re
 
-from . import core, giao_dien, ho_so, rules, sao_luu
+from . import core, du_an, giao_dien, ho_so, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
+if du_an.DV:
+    from . import dich_vu
 
 LOAI = ('goi', 'follow', 'cskh', 'khac', 'giao', 'su_co')
 HUY_DUOC = ('goi', 'follow', 'cskh', 'khac')
@@ -151,6 +153,8 @@ def nhip(x):
 
 @route('GET', '/api/viec/dem')
 def dem(x):
+    if du_an.DV:
+        return dich_vu.dem(x) | dict(cd_v=phien_ban_cai_dat(x.db), hom_nay=hom_nay())
     nay = hom_nay()
     r = one(x.db.execute("""SELECT COUNT(*) can_lam, COALESCE(SUM(due<?),0) qua_han FROM tasks
       WHERE (? OR owner_id=?) AND status='cho' AND due<=?""", (nay, int(x.co('xem_het')), x.user['id'], nay)))

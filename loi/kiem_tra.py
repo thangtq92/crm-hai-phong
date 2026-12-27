@@ -98,7 +98,7 @@ class Nhom:
         self.mk = secrets.token_urlsafe(12)
         self.ql.post('setup', name='Quản lý', username='quanly', password=self.mk)
         for m, u in ((self.s1, 'sale1'), (self.s2, 'sale2')):
-            self.ql.post('nhan_vien/luu', name=u, username=u, role='sale', active=True, password=self.mk)
+            self.ql.post('nhan_vien/luu', name=u, username=u, role=getattr(NHOM.get(self.ten), 'vai', 'sale'), active=True, password=self.mk)
             m.post('login', username=u, password=self.mk)
         self.id1, self.id2 = (m.get('me')[1]['user']['id'] for m in (self.s1, self.s2))
         for ma, ten, gia in HANG_THU:
@@ -879,6 +879,8 @@ sys.path.insert(0, ROOT)
 for _f in sorted(os.listdir(os.path.join(ROOT, 'kiem'))):  # mỗi tệp kiem/<tên>.py có hàm kiem(t)
     if _f.endswith('.py'):
         NHOM[_f[:-3]] = importlib.import_module('kiem.' + _f[:-3]).kiem
+if _KB.get('loai') == 'dich_vu':  # các nhóm còn lại nói về khách, đơn, kho: dự án Dịch vụ không có
+    NHOM = {k: f for k, f in NHOM.items() if getattr(f, 'dich_vu', False)}
 
 
 def chay(ten):

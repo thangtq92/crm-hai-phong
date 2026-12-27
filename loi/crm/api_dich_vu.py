@@ -1,0 +1,143 @@
+"""API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
+from . import dich_vu as dv
+from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
+
+MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
+COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo
+    FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0"""
+XEP = {'han': "h.tt=3, h.han='', h.han, h.id", 'moi': 'h.updated DESC, h.id DESC', 'cho': "CASE h.tt WHEN 1 THEN h.gui_luc ELSE h.duyet_luc END, h.id"}
+
+
+def _nut(x, ds):
+    duyet, nay = dv.nguoi_duyet(x.db), hom_nay()
+    for h in ds:
+        h['nut'] = dv.duoc_lam(h, x.user, duyet)
+        h['tre'] = h['tt'] < dv.XONG and bool(h['han']) and h['han'] < nay
+        del h['bo']
+    return ds
+
+
+@route('GET', '/api/dv/tong', quyen='dashboard')
+def tong(x):
+    """Tổng quan: số chung, từng giai đoạn, và tối đa 8 dòng mỗi nhóm đang cần để ý."""
+    dk, a = dv.pham_vi(x)
+    nay = hom_nay()
+
+    def lay(them, b=(), xep='han'):
+        return _nut(x, rows(x.db.execute(f'{COT} WHERE {dk} AND {them} ORDER BY {XEP[xep]} LIMIT 8', (*a, *b))))
+    lam = rows(x.db.execute(f"""SELECT h.lam_id id, h.lam_ngoai ngoai, COUNT(*) so, SUM(h.han<>'' AND h.han<?) tre FROM dv_hm h WHERE {dk} AND h.tt<3 GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12""", (nay, *a)))
+    return dv.tong(x.db, dk, a) | {'cho_hp_ds': lay('h.tt=1', xep='cho'), 'cho_khach_ds': lay('h.tt=2', xep='cho'), 'tre_ds': lay("h.tt=0 AND h.han<>'' AND h.han<?", (nay,)),
+                                   'sap_ds': lay("h.tt=0 AND h.han>=?", (nay,)), 'nguoi': lam, 'xem_het': x.co('xem_het')}
+
+
+@route('GET', '/api/dv/hm', quyen=MAN)
+def ds(x):
+    """?q= &gd= &tt=0..3|mo|tre|cho &lam=<id>|toi|ngoai|chua &nhom= &xep=han|moi|cho &trang= &moi_trang="""
+    dk, a = dv.pham_vi(x)
+    q, dks = x.q, [dk]
+    if t := chuoi(q.get('q'), 80):
+        dks.append("instr(bo_dau(h.ten),bo_dau(?))>0")
+        a.append(t)
+    if q.get('gd') == '0':
+        dks.append('g.id IS NULL')
+    elif q.get('gd'):
+        dks.append('h.gd_id=?')
+        a.append(doc_int(q['gd'], 'Giai đoạn'))
+    if n := chuoi(q.get('nhom'), 40):
+        dks.append('h.nhom=?')
+        a.append(n)
+    lam = q.get('lam') or ''
+    if lam in ('ngoai', 'chua'):
+        dks.append("h.lam_id IS NULL AND h.lam_ngoai" + ("<>''" if lam == 'ngoai' else "=''"))
+    elif lam:
+        dks.append('h.lam_id=?')
+        a.append(x.user['id'] if lam == 'toi' else doc_int(lam, 'Người làm'))
+    truoc, a0 = ' AND '.join(dks), list(a)  # số trên các ô lọc trạng thái không đổi theo chính ô đang chọn
+    so = one(x.db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=1),0) hp, COALESCE(SUM(h.tt=2),0) khach, COALESCE(SUM(h.tt=3),0) xong,
+        COALESCE(SUM(h.tt<3 AND h.han<>'' AND h.han<?),0) tre FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), *a0)))
+    tt = q.get('tt') or ''
+    loc = {'': '1', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'tre': "h.tt<3 AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
+    if loc is None or q.get('xep', 'han') not in XEP:
+        raise Loi('Mục lọc không hợp lệ')
+    if tt == 'tre':
+        a.append(hom_nay())
+    moi, trang = doc_int(q.get('moi_trang') or 20, 'Số dòng', 1, 100), doc_int(q.get('trang') or 1, 'Trang', 1, 10**5)
+    n = x.db.execute(f'SELECT COUNT(*) FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc} AND {loc}', a).fetchone()[0]
+    d = rows(x.db.execute(f"{COT} WHERE {truoc} AND {loc} ORDER BY {XEP[q.get('xep', 'han')]} LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
+    return {'ds': _nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
+            'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
+
+
+@route('GET', '/api/dv/hm/mot', quyen=MAN)
+def mot(x):
+    dk, a = dv.pham_vi(x)
+    h = dv.lay(x.db, x.q.get('id'), dk, a)
+    g = one(x.db.execute('SELECT ten FROM dv_gd WHERE id=? AND bo=0', (h['gd_id'],)))
+    ls = rows(x.db.execute('SELECT user_id,viec,nd,link,luc FROM dv_buoc WHERE hm_id=? ORDER BY id DESC LIMIT 100', (h['id'],)))
+    return _nut(x, [h])[0] | {'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
+
+
+@route('GET', '/api/dv/chon', quyen='hm_giao')
+def chon(x):
+    """Dữ liệu cho hộp thêm, sửa hạng mục."""
+    return {'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)),
+            'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
+
+
+@route('POST', '/api/dv/hm', quyen='hm_giao')
+def luu(x):
+    return {'id': dv.luu(x.db, x.user, x.body)}
+
+
+@route('POST', '/api/dv/hm/buoc', quyen=MAN)
+def buoc(x):
+    return {'tt': dv.buoc(x.db, x.user, x.body.get('id'), x.body.get('viec'), x.body)['tt']}
+
+
+@route('POST', '/api/dv/hm/loi', quyen=MAN)
+def loi(x):
+    """Ghi chú nội bộ, chỉ người Hải Phong thấy."""
+    dk, a = dv.pham_vi(x)
+    h, nd = dv.lay(x.db, x.body.get('id'), dk, a), chuoi(x.body.get('nd'), 2000)
+    if not nd:
+        raise Loi('Chưa nhập ghi chú')
+    dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Ghi chú nội bộ', nd)
+
+
+@route('POST', '/api/dv/hm/bo', quyen='hm_giao')
+def bo(x):
+    dv.bo(x.db, x.user, x.body.get('id'))
+
+
+@route('POST', '/api/dv/gd', quyen='hm_giao')
+def gd(x):
+    b = x.body
+    d = dict(ten=chuoi(b.get('ten'), 80), tu=doc_ngay(b.get('tu'), 'Ngày bắt đầu', False), den=doc_ngay(b.get('den'), 'Ngày kết thúc', False))
+    if not d['ten']:
+        raise Loi('Nhập tên giai đoạn')
+    if d['tu'] and d['den'] and d['tu'] > d['den']:
+        raise Loi('Ngày kết thúc phải sau ngày bắt đầu')
+    if b.get('id'):
+        i = doc_int(b['id'], 'Giai đoạn')
+        if not x.db.execute('SELECT 1 FROM dv_gd WHERE id=? AND bo=0', (i,)).fetchone():
+            raise Loi('Không có giai đoạn này', 404)
+        sua(x.db, 'dv_gd', i, d)
+    else:
+        so = x.db.execute('SELECT COUNT(*), COALESCE(MAX(thu_tu),0)+1 FROM dv_gd WHERE bo=0').fetchone()
+        if so[0] >= 40:
+            raise Loi('Tối đa 40 giai đoạn')
+        i = chen(x.db, 'dv_gd', d | dict(thu_tu=so[1]))
+    nhat_ky(x.db, x.user['id'], 'Sửa giai đoạn' if b.get('id') else 'Thêm giai đoạn', d['ten'])
+    return {'id': i}
+
+
+@route('POST', '/api/dv/gd/bo', quyen='hm_giao')
+def gd_bo(x):
+    i = doc_int(x.body.get('id'), 'Giai đoạn')
+    g = one(x.db.execute('SELECT ten FROM dv_gd WHERE id=? AND bo=0', (i,)))
+    if not g:
+        raise Loi('Không có giai đoạn này', 404)
+    if n := x.db.execute('SELECT COUNT(*) FROM dv_hm WHERE gd_id=? AND bo=0', (i,)).fetchone()[0]:
+        raise Loi(f'Giai đoạn còn {n} hạng mục. Chuyển sang giai đoạn khác trước')
+    sua(x.db, 'dv_gd', i, dict(bo=1))
+    nhat_ky(x.db, x.user['id'], 'Bỏ giai đoạn', g['ten'])

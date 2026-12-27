@@ -5,7 +5,7 @@ Thêm quyền mới: thêm một dòng vào NHOM, gắn vào API bằng @route(.
 import json
 from functools import lru_cache
 
-from .du_an import D
+from .du_an import D, DV
 
 # (nhóm, [(khóa, tên, giải thích ngắn)]). Khóa của nhóm "Màn hình" trùng id trang ở giao diện.
 NHOM = [
@@ -42,6 +42,9 @@ if CO_CHAT:
 CO_ADS_RIENG = 'api_ads' in D['api']  # dự án đã có nhóm Quảng cáo riêng (Msmile): không dùng màn quảng cáo chung
 if CO_ADS_RIENG:
     NHOM = [(n, [q for q in ds if q[0] not in ('mkt-quang-cao', 'mkt_tien')]) for n, ds in NHOM]
+if DV:
+    from . import dv_quyen
+    NHOM = list(dv_quyen.NHOM)
 NHOM += [(n, [tuple(q) for q in ds]) for n, ds in D['quyen']]
 TAT_CA = [k for _, ds in NHOM for k, _, _ in ds]
 TEN = {k: t for _, ds in NHOM for k, t, _ in ds}
@@ -71,6 +74,10 @@ CO_SAN = {
     'cskh': ('Chăm sóc khách', 'Khách của mình, không nhập Excel', [k for k in SALE if k != 'khach_nhap']),
     'marketing': ('Marketing', 'Nội dung, quảng cáo, nghiên cứu. Không tự duyệt bài, không thấy khách', ['dashboard', *MKT, 'ghi']),
 }
+
+if DV:  # bộ quyền, vai trò của dự án Dịch vụ thay hẳn bộ bán lẻ ở trên
+    CAN, CO_SAN = dict(dv_quyen.CAN), dict(dv_quyen.CO_SAN)
+VAI_MOI = 'nv' if DV else 'sale'  # vai mặc định khi thêm người
 
 _vt = D['vai_tro']
 for _k, _v in _vt.items():  # dự án khai: vai trò mới, hoặc thêm bớt quyền so với mẫu chung
@@ -125,6 +132,8 @@ def tao_san(db):
     if db.execute('SELECT 1 FROM vai_tro').fetchone() is None:
         db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
                        [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
+    if DV:  # các lần nâng cấp dưới đây chỉ dành cho dữ liệu bán lẻ có từ trước
+        return
     # Một lần duy nhất: mở Dashboard cho các vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dashboard_chung','1')").rowcount:
         for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id<>'quanly'").fetchall():

@@ -1,7 +1,7 @@
 'use strict';
 /* Cài đặt > Phân quyền: App.vePhanQuyen(vùng, tham số, vùng nút). Danh mục quyền do máy chủ trả (crm/quyen.py), tệp này không chép lại */
 (() => {
-  const HINH = { 'Phạm vi': 'dich', 'Màn hình': 'cot', 'Báo cáo': 'bieudo', 'Khách hàng': 'khach', 'Đơn hàng và chăm sóc': 'don', 'Marketing': 'loa', 'Cài đặt': 'caidat' };
+  const HINH = { 'Phạm vi': 'dich', 'Màn hình': 'cot', 'Báo cáo': 'bieudo', 'Khách hàng': 'khach', 'Đơn hàng và chăm sóc': 'don', 'Marketing': 'loa', 'Hạng mục': 'viec', 'Kho tri thức': 'hop', 'Cài đặt': 'caidat' };
   const LOAI = { xem: ['Quyền xem', 'Xem'], sua: ['Quyền sửa', 'Sửa'] };
   /* Máy chủ buộc quyền nào đi kèm "Thêm và sửa dữ liệu" thì đó là quyền sửa. Được chia khách không phải xem, cũng không phải sửa */
   const loai = q => q.khoa === 'ghi' || q.can.includes('ghi') ? 'sua' : q.khoa === 'nhan_khach' ? '' : 'xem';
@@ -23,7 +23,7 @@
     App.giuLai(el, ban);
     ve(nut, html`<div class="tab" role="group" aria-label="Cách xem"><button type="button" data-xem="">Vai trò</button><button type="button" data-xem="1">So sánh</button></div><button type="button" class="nut phan-quyen-them" data-them title="Thêm vai trò" aria-label="Thêm vai trò">${icon('them')}<span>Thêm vai trò</span></button>`);
     on(nut, 'click', '[data-xem]', b => { S.soSanh = !!b.dataset.xem; veHet(); });
-    on(nut, 'click', '[data-them]', () => themVai(S.ds.some(v => v.id === 'sale') ? 'sale' : S.ma));
+    on(nut, 'click', '[data-them]', () => themVai(['sale', 'nv'].find(k => S.ds.some(v => v.id === k)) || S.ma));
     on(el, 'click', '[data-vai]', async b => {
       if (b.dataset.vai === S.ma && !S.soSanh) return;
       if (b.dataset.vai !== S.ma && ban() && !await App.hoi(`Bỏ thay đổi của ${vai().ten}?`, { nut: 'Bỏ thay đổi', nguy: true, giaiThich: 'Những thay đổi vừa rồi chưa được lưu.' })) return;
@@ -92,7 +92,7 @@
     const ghi = S.nhap.has('ghi');
     for (const [k, c, t] of dem2(moiQuyen())) {
       $(`[data-tom=${k}]`, S.el).textContent = `${c}/${t}`; $(`.phan-quyen-tom .${k} .bc-vach i`, S.el).style.width = c / t * 100 + '%';
-      $(`[data-tom-chu=${k}]`, S.el).textContent = k === 'xem' ? S.nhap.has('xem_het') ? 'Thấy khách và số liệu cả đội' : 'Chỉ thấy phần mình phụ trách' : ghi ? 'Sửa được ở những màn đang mở' : 'Chỉ xem, không lưu được gì';
+      $(`[data-tom-chu=${k}]`, S.el).textContent = k === 'xem' ? S.nhap.has('xem_het') ? App.dv() ? 'Thấy mọi hạng mục' : 'Thấy khách và số liệu cả đội' : 'Chỉ thấy phần mình phụ trách' : ghi ? 'Sửa được ở những màn đang mở' : 'Chỉ xem, không lưu được gì';
     }
     $('.cai-dat-luu', S.el).hidden = !n;
     const so = vai().so_nguoi;
@@ -187,13 +187,13 @@
     const v = vai(), co = k => S.nhap.has(k), man = id => App.pages[id] && !App.meta.du_an.tat_man?.includes(id) && (App.pages[id].quyen || [id]).some(co) && (App.pages[id].kem || []).every(co);
     const nhom = cacNhom(man), coMan = nhom.flatMap(n => n[1]), dau = [co('nhan_khach') && !co('xem_het') ? 'viec' : 'dashboard', 'viec'].find(i => coMan.includes(i)) || coMan[0];
     const viec = S.nhom.filter(n => !['Phạm vi', 'Màn hình', 'Báo cáo'].includes(n.ten)).flatMap(n => n.quyen), duoc = viec.filter(q => co(q.khoa)), khong = viec.filter(q => !co(q.khoa));
-    const bc = S.nhom.find(n => n.ten === 'Báo cáo').quyen.filter(q => co(q.khoa));
+    const bc = (S.nhom.find(n => n.ten === 'Báo cáo')?.quyen || []).filter(q => co(q.khoa));
     const ds = (i, lop, x) => html`<ul class="${lop}">${x.map(t => html`<li>${icon(i)}${t}</li>`)}</ul>`;
     App.modal({
       tieuDe: `${v.ten} sẽ thấy`, rong: 'phan-quyen-thu', than: html`<div class="phan-quyen-hai">
         <div class="phan-quyen-menu" aria-label="Menu của ${v.ten}">${nhom.length ? nhom.map(([t, m]) => html`<h4>${t}</h4>${m.map(id => html`<span class="${id === dau ? 'vao' : ''}">${icon(App.pages[id].icon)}${App.pages[id].ten}</span>`)}`) : html`<p>Chưa có màn hình nào</p>`}</div>
         <div class="phan-quyen-lam">
-          <h4>Phạm vi</h4>${ds(co('xem_het') ? 'khach' : 'nguoi', '', [co('xem_het') ? 'Khách và số liệu cả đội' : 'Chỉ khách của mình'])}${ds(co('ghi') ? 'sua' : 'khoa', '', [co('ghi') ? 'Thêm và sửa được' : 'Chỉ xem, không sửa được gì'])}
+          <h4>Phạm vi</h4>${ds(co('xem_het') ? 'khach' : 'nguoi', '', [App.dv() ? co('xem_het') ? 'Mọi hạng mục của dự án' : 'Chỉ phần được giao' : co('xem_het') ? 'Khách và số liệu cả đội' : 'Chỉ khách của mình'])}${ds(co('ghi') ? 'sua' : 'khoa', '', [co('ghi') ? 'Thêm và sửa được' : 'Chỉ xem, không sửa được gì'])}
           ${bc.length ? html`<h4>${App.meta.du_an.tat_man?.includes('bao-cao') ? 'Số trên Dashboard' : 'Báo cáo'}</h4><p>${bc.map(q => q.ten).join(', ')}</p>` : ''}
           ${duoc.length ? html`<h4>Làm được</h4>${ds('xong', 'duoc', duoc.map(q => q.ten))}` : ''}
           ${khong.length ? html`<h4>Không làm được</h4><p class="mo">${khong.map(q => q.ten).join(', ')}${v.khoa ? '' : ', Phân quyền'}</p>` : ''}

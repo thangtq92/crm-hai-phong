@@ -10,6 +10,8 @@ import time
 
 from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
+if du_an.DV:
+    from . import dich_vu, dv_noi_bo
 
 _KHOA = bytes.fromhex(os.environ.get('CRM_KHOA', ''))
 CO = bool(_KHOA)  # đang chạy sau Trung tâm
@@ -31,13 +33,17 @@ def doc_danh_tinh(the, method, duong):
         return None
 
 
+# Phần một người đang giữ, phải có người nhận khi họ nghỉ: khách, hoặc hạng mục chưa xong ở dự án Dịch vụ
+DANG_GIU = '(SELECT COUNT(*) FROM dv_hm c WHERE c.lam_id=u.id AND c.bo=0 AND c.tt<3)' if du_an.DV else '(SELECT COUNT(*) FROM customers c WHERE c.owner_id=u.id)'
+
+
 def song(db, b, q):
     return {'ma': du_an.MA, 'ten': du_an.TEN, 'phien_ban': core.phien_ban_cai_dat(db)}
 
 
 def nguoi(db, b, q):
-    ds = rows(db.execute("""SELECT id,name,username,role,active,mau,anh,gioi,pw IS NOT NULL co_mk,
-        (SELECT COUNT(*) FROM customers c WHERE c.owner_id=u.id) so_khach FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
+    ds = rows(db.execute(f"""SELECT id,name,username,role,active,mau,anh,gioi,pw IS NOT NULL co_mk,
+        {DANG_GIU} so_khach FROM users u ORDER BY active DESC, role='quanly' DESC, name, id"""))
     vt = rows(db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten'))
     for v in vt:  # vai đọc hoặc tải được khách cả đội: ở Trung tâm chỉ Chủ hệ thống cấp được
         v['xem_het'] = bool({'xem_het', 'khach_xuat'} & quyen.cua(db, v['id']))
@@ -70,7 +76,7 @@ def luu_nguoi(db, b, q):
     cu = one(db.execute('SELECT * FROM users WHERE id=?', (doc_int(b['id'], 'Mã người'),))) if b.get('id') else None
     if b.get('id') and not cu:
         raise Loi('Không tìm thấy người này trong dự án', 404)
-    goc = cu or {'name': '', 'role': 'sale', 'active': 1}
+    goc = cu or {'name': '', 'role': quyen.VAI_MOI, 'active': 1}
     d = dict(name=chuoi(b.get('name', goc['name']), 80), role=b.get('role', goc['role']), active=int(bool(b.get('active', goc['active']))))
     if not d['name']:
         raise Loi('Nhập tên')
@@ -92,6 +98,8 @@ def luu_nguoi(db, b, q):
         if b.get('gop'):
             gop(db, cu, giao)
         sua(db, 'users', uid, d)
+        if not d['active'] and du_an.DV:
+            dich_vu.nghi(db, uid, giao)
         if not d['active']:
             db.execute('DELETE FROM sessions WHERE user_id=?', (uid,))
             if giao and not b.get('gop'):
@@ -109,7 +117,7 @@ def so_ngay(db, b, q):
     tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
     if not tu <= den or core.cong_ngay(tu, 1100) < den:
         raise Loi('Khoảng ngày chưa đúng')
-    return du_an.luat().so_ngay(db, tu, den)
+    return du_an.luat().so_ngay(db, tu, den) | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
 
 
 def so_ban_do(db, b, q):
@@ -129,7 +137,7 @@ def so_toan_canh(db, b, q):
     ky = khoang(q.get('tu'), q.get('den'))
     dai = (dt.date.fromisoformat(ky[1]) - dt.date.fromisoformat(ky[0])).days
     truoc = khoang(q.get('ttu'), q.get('tden')) if q.get('ttu') or q.get('tden') else (core.cong_ngay(ky[0], -dai - 1), core.cong_ngay(ky[0], -1))
-    return toan_canh.du_lieu(db, ky, truoc)
+    return toan_canh.du_lieu(db, ky, truoc) | ({'dich_vu': dv_noi_bo.toan_canh(db)} if du_an.DV else {})
 
 
 def so_thanh_tich(db, b, q):
@@ -149,6 +157,8 @@ def viec_van_phong(db, b, q):
 
 
 def tin(db, b, q):
+    if du_an.DV:
+        return dv_noi_bo.tin(db)
     try:
         moc = json.loads(q.get('moc') or '{}')
     except ValueError:
@@ -159,6 +169,8 @@ def tin(db, b, q):
 def so_kiem(db, b, q):
     """Kết quả Kiểm tra dữ liệu, chỉ số đếm: không có tên dòng, mã đơn hay tên người. Chưa kiểm được thì so, tien là None.
     Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không."""
+    if du_an.DV:  # phép kiểm nói về đơn, tiền, khách: dự án Dịch vụ không có
+        return {'luc': '', 'dang': False, 'ds': []}
     kiem_so.nap()
     ds = kiem_so.tom_tat(db)
     kin = {m for m, p in kiem_so.SO.items() if set(p.quyen) - {'don', 'xem_het'}}
@@ -168,6 +180,8 @@ def so_kiem(db, b, q):
 
 def chay_kiem(db, b, q):
     """Kiểm lại ngay, chạy nền. Trả {dang}: Trung tâm hỏi lại GET /noi-bo/kiem-so tới khi xong."""
+    if du_an.DV:
+        return {'dang': False}
     kiem_so.nap()
     kiem_so.chay_nen()
     return {'dang': True}
@@ -223,3 +237,5 @@ def sao_luu_ngay(db, b, q):
 DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
+if du_an.DV:
+    DUONG |= {('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}
