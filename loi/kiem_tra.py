@@ -40,11 +40,20 @@ _luat = os.path.join(DU_AN, 'luat.py')
 CO_MAU = os.path.isfile(_luat) and 'def mau(' in open(_luat, encoding='utf-8').read()
 
 from crm.core import _bo_dau_bang, NGOAI_LE, PIPELINE  # noqa: E402  phải sau CRM_DU_AN, vì crm đọc khai báo dự án ngay khi nạp
+from crm.quy_trinh import mua_lai  # noqa: E402
+MOC_SAU_BAN = [0, *MOC_CU] if '0' in _KB.get('moc_cskh', {'0': ''}) else MOC_CU  # đủ các mốc chăm sau bán của dự án
+MOC_MUA_LAI = mua_lai()  # mốc mời mua lại: An Cung, Msmile là 45, Thezela là 30
 NAY = dt.date.today()
 
 
 def ng(n):
     return (NAY + dt.timedelta(days=n)).isoformat()
+
+
+def lich_tre(n):
+    """Lịch sau bán đúng phải có khi khách đã nhận hàng n ngày: mốc lỡ gần nhất về hôm nay, các mốc sau giữ đúng ngày."""
+    gan = max(m for m in MOC_SAU_BAN if m <= n)
+    return [(m, ng(max(m - n, 0))) for m in MOC_SAU_BAN if m >= gan]
 
 
 class May:
@@ -363,32 +372,32 @@ def don(t):
     ok('đang giao', t.giao(o1, st='Đang giao')[0] == 200 and t.tt(a) == 'Đang giao hàng')
     ok('màn cũ không ghi đè', t.giao(o1, st='Giao thành công', tu_trang_thai='Chờ giao')[0] == 409)
     ok('ngày nhận tương lai', t.giao(o1, ngay=ng(1))[0] == 400)
-    ok('giao xong: CSKH 0-7-15-30-45-90', t.giao(o1)[0] == 200 and due(a) == [ng(n) for n in (0, 7, 15, 30, 45, 90)] and t.tt(a) == 'Giao hàng thành công', due(a))
+    ok('giao xong: CSKH ' + '-'.join(map(str, MOC_SAU_BAN)), t.giao(o1)[0] == 200 and due(a) == [ng(n) for n in MOC_SAU_BAN] and t.tt(a) == 'Giao hàng thành công', due(a))
     ok('quản lý sửa bước bấm nhầm', ql.post('don/lui', id=o1)[0] == 400 and ql.post('don/lui', id=o1, ly_do='nhầm')[0] == 200 and t.tt(a) == 'Đang giao hàng' and [v['kind'] for v in t.viec(a)] == ['giao'])
     t.giao(o1)
     ok('sale khác không thu tiền; COD chưa thu', s2.post('don/thu_tien', id=o1)[0] == 404 and s1.get('don', loc='chua_thu')[1]['tong'] == 1)
     ok('ghi thu tiền', s1.post('don/thu_tien', id=o1)[0] == 200 and s1.get('don', loc='chua_thu')[1]['tong'] == 0 and s1.post('don/thu_tien', id=o1, da_thu=False)[0] == 403)
     t.ghi(a, 'Đã nói chuyện', task_id=t.viec(a)[0]['id'])
     ok('sang Đang CSKH', t.tt(a) == 'Đang CSKH')
-    ok('không nhu cầu mua thêm: vẫn giữ lịch chăm', t.ghi(a, 'Không nhu cầu')[0] == 200 and len(t.viec(a, 'cskh')) == 5 and t.tt(a) == 'Đang CSKH')
+    ok('không nhu cầu mua thêm: vẫn giữ lịch chăm', t.ghi(a, 'Không nhu cầu')[0] == 200 and len(t.viec(a, 'cskh')) == len(MOC_SAU_BAN) - 1 and t.tt(a) == 'Đang CSKH')
     ok('khách đã mua không về Đang Follow', s1.post('khach/trang_thai', id=a, status='Đang Follow')[0] == 400)
-    # mốc 45
-    t.sql("UPDATE tasks SET due=date('now','localtime') WHERE customer_id=? AND milestone=45", a)
+    # mốc mời mua lại
+    t.sql("UPDATE tasks SET due=date('now','localtime') WHERE customer_id=? AND milestone=?", a, MOC_MUA_LAI)
     s1.get('viec/hom_nay')
-    ok('tới mốc 45: Đến kỳ Resale', t.tt(a) == 'Đến kỳ Resale')
-    t.ghi(a, 'Đã nói chuyện', task_id=next(v['id'] for v in t.viec(a) if v['milestone'] == 45))
-    ok('gọi xong mốc 45 thì ra khỏi kỳ Resale', t.tt(a) == 'Đang CSKH')
+    ok(f'tới mốc {MOC_MUA_LAI}: Đến kỳ Resale', t.tt(a) == 'Đến kỳ Resale')
+    t.ghi(a, 'Đã nói chuyện', task_id=next(v['id'] for v in t.viec(a) if v['milestone'] == MOC_MUA_LAI))
+    ok(f'gọi xong mốc {MOC_MUA_LAI} thì ra khỏi kỳ Resale', t.tt(a) == 'Đang CSKH')
     s1.post('khach/luu', id=a, runout=ng(20), remaining='nửa chai')
     ok('nhắc trước khi hết hàng 7 ngày', due(a, 'khac') == [ng(13)])
     for n, tt in ((2, 'Khách mua lại'), (3, 'Khách trung thành')):
         t.giao(t.don(a)[1].get('id'))
-        ok(f'đơn {n}: {tt}, không chồng lịch', t.tt(a) == tt and len(t.viec(a)) == 6 and not t.viec(a, 'khac'), (t.tt(a), len(t.viec(a))))
+        ok(f'đơn {n}: {tt}, không chồng lịch', t.tt(a) == tt and len(t.viec(a)) == len(MOC_SAU_BAN) and not t.viec(a, 'khac'), (t.tt(a), len(t.viec(a))))
     # nhập ngày nhận đã lâu
     b = t.khach()
     ob = t.don(b)[1]['id']
     t.sql("UPDATE orders SET created=? WHERE id=?", ng(-40) + 'T08:00:00', ob)
     t.giao(ob, ngay=ng(-20))
-    ok('ghi nhận muộn: mốc cũ gần nhất đưa về hôm nay', [(v['milestone'], v['due']) for v in t.viec(b)] == [(15, ng(0)), (30, ng(10)), (45, ng(25)), (90, ng(70))], t.viec(b))
+    ok('ghi nhận muộn: mốc cũ gần nhất đưa về hôm nay', [(v['milestone'], v['due']) for v in t.viec(b)] == lich_tre(20), t.viec(b))
     # hủy, hoàn
     c = t.khach()
     oc = t.don(c)[1]['id']
@@ -400,7 +409,7 @@ def don(t):
     g2 = t.don(g)[1]['id']
     t.giao(g2)
     t.giao(g2, st='Hoàn hàng', reason='lỗi vỏ')
-    ok('hoàn đơn 2: chăm tiếp đơn 1, không lặp mốc đã làm', t.tt(g) == 'Đang CSKH' and {v['order_id'] for v in t.viec(g)} == {g1} and [v['milestone'] for v in t.viec(g)] == [7, 15, 30, 45, 90], t.viec(g))
+    ok('hoàn đơn 2: chăm tiếp đơn 1, không lặp mốc đã làm', t.tt(g) == 'Đang CSKH' and {v['order_id'] for v in t.viec(g)} == {g1} and [v['milestone'] for v in t.viec(g)] == MOC_SAU_BAN[1:], t.viec(g))
     ok('không xóa khách có đơn', ql.post('khach/xoa', id=a)[0] == 400)
     # giảm giá
     ql.post('cai_dat/luu', giam_toi_da_sale=20000)
@@ -429,20 +438,20 @@ def don(t):
     ok('vẫn ghi được cuộc gọi hỏi thăm', t.ghi(e, 'Đã nói chuyện', note='đỡ ngứa')[0] == 200 and t.tt(e) == 'Khiếu nại')
     t.sql('UPDATE tasks SET due=date(due,?) WHERE customer_id=? AND kind=?', '-16 day', e, 'cskh')
     ql.post('su_co/xong', id=t.xem(e)['su_co'][0]['id'], resolution='đã ổn')
-    ok('xong sự cố: mốc lỡ gần nhất về hôm nay', t.tt(e) == 'Giao hàng thành công' and [(v['milestone'], v['due'], v['status']) for v in t.viec(e)][:2] == [(15, ng(0), 'cho'), (30, ng(14), 'cho')], (t.tt(e), t.viec(e)))
+    ok('xong sự cố: mốc lỡ gần nhất về hôm nay', t.tt(e) == 'Giao hàng thành công' and [(v['milestone'], v['due'], v['status']) for v in t.viec(e)][:2] == [(*v, 'cho') for v in lich_tre(16)[:2]], (t.tt(e), t.viec(e)))
     f = t.khach()
     of = t.don(f)[1]['id']
     s1.post('su_co/tao', **{**sc, 'customer_id': f})
     t.giao(of)
     ql.post('su_co/xong', id=t.xem(f)['su_co'][0]['id'], resolution='ổn')
-    ok('giao xong giữa lúc có sự cố', t.tt(f) in ('Đang CSKH', 'Giao hàng thành công') and {v['status'] for v in t.viec(f)} == {'cho'} and len(t.viec(f)) == 6, (t.tt(f), t.viec(f)))
+    ok('giao xong giữa lúc có sự cố', t.tt(f) in ('Đang CSKH', 'Giao hàng thành công') and {v['status'] for v in t.viec(f)} == {'cho'} and len(t.viec(f)) == len(MOC_SAU_BAN), (t.tt(f), t.viec(f)))
     # từ chối khi đang giao
     r = t.khach()
     o_r = t.don(r)[1]['id']
     t.ghi(r, 'Từ chối liên hệ')
     ok('từ chối vẫn giao nốt đơn, không chăm', [v['kind'] for v in t.viec(r)] == ['giao'] and t.giao(o_r)[0] == 200 and t.viec(r) == [])
     ql.post('khach/trang_thai', id=r, status='Đã liên hệ', ly_do='khách nhắn lại')
-    ok('mở lại: chăm theo đơn đã nhận', len(t.viec(r, 'cskh')) == 6 and t.tt(r) == 'Đang CSKH', (t.tt(r), t.viec(r)))
+    ok('mở lại: chăm theo đơn đã nhận', len(t.viec(r, 'cskh')) == len(MOC_SAU_BAN) and t.tt(r) == 'Đang CSKH', (t.tt(r), t.viec(r)))
 
 
 def so_lieu(t):
