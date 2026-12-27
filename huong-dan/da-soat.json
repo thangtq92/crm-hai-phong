@@ -1,5 +1,5 @@
 {
- "_ban": "3.60",
+ "_ban": "3.61",
  "ai-xem-duoc-gi": {
   "loi/crm/quyen.py": "b345c14bf716",
   "loi/web/js/phan-quyen.js": "8baa49e96c20",
@@ -14,7 +14,7 @@
  "cai-dat-he-thong": {
   "trung_tam/web/js/cai-dat-ht.js": "c73063c53913",
   "trung_tam/web/js/sao-luu.js": "19d818f7f22a",
-  "trung_tam/cai_dat_ht.py": "5651f5093a08",
+  "trung_tam/cai_dat_ht.py": "b5620e704ea7",
   "trung_tam/thong_bao.py": "c484085a72d0",
   "loi/web/js/chuong.js": "ba74c0562d16"
  },

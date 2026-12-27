@@ -61,7 +61,7 @@ Khối [[Theo dự án]] có bốn góc nhìn: [[Bán hàng]], [[Dòng tiền]],
 
 ## Bước 3: Xem từng người
 
-Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào.
+Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào. Người có nhãn [[Trong ca, chưa mở CRM]] đã vào ca nhưng chưa động tới phần mềm, chưa chắc là không làm việc.
 
 ## Xem văn phòng đang làm gì
 
