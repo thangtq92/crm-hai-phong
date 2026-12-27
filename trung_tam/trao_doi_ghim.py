@@ -36,13 +36,16 @@ def thu_hoi(x):
         raise Loi('Chỉ người gửi hoặc trưởng nhóm thu hồi được tin này', 403)
     if any(t['kieu'] == 'dong' for t in tin):
         raise Loi('Dòng này không thu hồi được')
-    from . import trao_doi_viec
+    from . import trao_doi_viec, viec_phan_hoi
     ids, moi = [t['id'] for t in tin], [t for t in tin if not t['xoa']]
     if moi:
         with ghi() as d:
+            if d.execute(f"SELECT 1 FROM tc_viec WHERE viec_id IS NOT NULL AND xong='' AND tin_id IN({','.join('?' * len(ids))})", ids).fetchone():
+                raise Loi('Việc này đã có phiếu chi tiết. Mở phiếu, hủy việc trước rồi hãy thu hồi tin', 409)
             for t in moi:
                 if t['kieu'] == 'viec':
                     trao_doi_viec.go(d, t)
+                    viec_phan_hoi.bo_cho(d, 'chat', t['id'])
             d.executemany("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=? AND xoa=''", [(bay_gio(), T.stt(d), t['id']) for t in moi])
             for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec', 'tc_ghim'):
                 d.execute(f'DELETE FROM {b} WHERE tin_id IN({T.dau_hoi(ids)})', ids)

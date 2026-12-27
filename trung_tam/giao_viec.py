@@ -1,9 +1,10 @@
-"""Giao việc: mỗi việc một người làm, qua bốn bước Chờ nhận, Đang làm, Chờ duyệt, Đã xong. Gắn được vào một kết quả của Mục tiêu.
+"""Giao việc: mỗi việc một người phụ trách chính (và người phối hợp, xem viec_nguoi.py), qua bốn bước Chờ nhận, Đang làm, Chờ duyệt, Đã xong. Gắn được vào một kết quả của Mục tiêu.
 Quyền theo người quản lý trực tiếp trong hồ sơ nhân viên: quản lý giao cho người dưới quyền, Giám đốc và Chủ hệ thống giao cho mọi người, ai cũng đề xuất được việc cho chính mình. Việc nhắc khách hằng ngày vẫn ở màn Việc hôm nay của từng dự án, không trộn vào đây."""
 import datetime as dt
 
-from . import muc_tieu, nen, thong_bao, viec_chat
+from . import muc_tieu, nen, thong_bao, viec_chat, viec_nguoi, viec_phan_hoi, viec_them
 from . import ns_nen as N
+from . import trao_doi as T
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 CHO, LAM, DUYET, XONG = range(4)
@@ -25,6 +26,7 @@ CREATE INDEX IF NOT EXISTS gvb ON giao_viec_buoc(viec_id);
 def khoi_tao():
     muc_tieu.khoi_tao()
     nen.db().executescript(SCHEMA)
+    viec_them.khoi_tao()
 
 
 # ---------- Quyền ----------
@@ -44,7 +46,8 @@ def _loc(u):
     if het(u):
         return 'v.bo=0', ()
     ds = [u['id'], *duoi(u)]
-    return f"v.bo=0 AND (v.ai IN({','.join('?' * len(ds))}) OR v.giao=?)", (*ds, u['id'])
+    them, ts = viec_them.thay_them(u['id'])
+    return f"v.bo=0 AND (v.ai IN({','.join('?' * len(ds))}) OR v.giao=?{them})", (*ds, u['id'], *ts)
 
 
 def _da_khoa():
@@ -80,13 +83,13 @@ COT = 'SELECT v.*,k.ten kq_ten FROM giao_viec v LEFT JOIN ket_qua k ON k.id=v.kq
 
 
 def hien(ds, u):
-    cap, nay = duoi(u), N.nay()
-    ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'])})
+    cap, nay, them = duoi(u), N.nay(), viec_them.kem(ds, u['id'])
+    ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'], *them[v['id']]['phoi'])})
     kq = []
     for v in ds:
         minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap)
         lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap) else [])
-        kq.append({k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam})
+        kq.append({k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})
     return kq
 
 
@@ -123,7 +126,8 @@ def cua_toi(x):
     mo = hien(rows(x.db.execute(f'{COT} WHERE v.bo=0 AND v.ai=? AND v.tt<3 ORDER BY v.uu DESC,v.han,v.id LIMIT 100', (u['id'],))), u)
     t2 = _tuan(nay)[0]
     xong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE bo=0 AND ai=? AND tt=3 AND xong_luc>=?', (u['id'], t2)).fetchone()[0] + viec_chat.xong_tu(u['id'], t2)
-    return {'mo': mo, 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
+    phoi = hien(rows(x.db.execute(f"{COT} JOIN giao_viec_nguoi g ON g.viec_id=v.id AND g.loai='phoi' AND g.ma=? WHERE v.bo=0 AND v.tt<3 ORDER BY v.han,v.id LIMIT 50", (u['id'],))), u)
+    return {'mo': mo, 'phoi': phoi, 'cham': viec_phan_hoi.cua_toi(u['id']), 'chat': viec_chat.cua_toi(u['id']), 'cho_duyet': hien(cho_duyet(u), u), 'kq': muc_tieu.hien(muc_tieu.cua_nguoi([u['id']]), u), 'xong_tuan': xong, 'quan_ly': het(u) or bool(duoi(u)), 'nay': nay}
 
 
 def cho_duyet(u):
@@ -149,10 +153,10 @@ def _mot(x, id_):
 @route('GET', '/tt/api/viec/mot')
 def mot(x):
     v = _mot(x, x.q.get('id'))
-    buoc = rows(x.db.execute('SELECT ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? ORDER BY id DESC LIMIT 50', (v['id'],)))
+    buoc = viec_them.lich_su(x.db, v['id'])
     ng = muc_tieu.nguoi({b['ai'] for b in buoc})
     from . import tra_loi_tin
-    return {'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
+    return viec_them.chi_tiet(x, v) | {'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
 
 
 @route('GET', '/tt/api/viec/giao')
@@ -166,7 +170,7 @@ def de_giao(x):
         t = _tuan(max(r[1], nay))[0]
         uu.setdefault(r[0], {})[t] = uu.get(r[0], {}).get(t, 0) + 1
     q = mt_so.quy_cua(nay)
-    kq = rows(x.db.execute('SELECT k.id,k.ten,k.ai,m.ten mt_ten,m.quy FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id WHERE k.bo=0 AND m.bo=0 AND m.quy IN(?,?) ORDER BY m.quy,m.id,k.thu_tu', (q, mt_so.cong_quy(q, 1))))
+    kq = rows(x.db.execute('SELECT k.id,k.ten,k.ai,m.id mt_id,m.ten mt_ten,m.quy FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id WHERE k.bo=0 AND m.bo=0 AND m.quy IN(?,?) ORDER BY m.quy,m.id,k.thu_tu', (q, mt_so.cong_quy(q, 1))))
     return {'nguoi': [n | {'uu': uu.get(n['id'], {})} for n in ng], 'kq': kq, 'nay': nay, 'uu_tien': UU_TIEN}
 
 
@@ -200,6 +204,8 @@ def _ngay(s):
 
 
 def _buoc(d, viec_id, ai, viec, nd=''):
+    if viec != 'giao':
+        viec_phan_hoi.tra(d, 'phieu', viec_id, ai)  # người được giao làm gì trên phiếu cũng là đã phản hồi
     return chen(d, 'giao_viec_buoc', {'viec_id': viec_id, 'ai': ai, 'viec': viec, 'nd': nd, 'luc': bay_gio()})
 
 
@@ -222,38 +228,62 @@ def _doc(b, cu):
 
 @route('POST', '/tt/api/viec')
 def luu(x):
-    """{id?, ten, xong_khi, han, uu, duyet, kq_id?, ai}. Có id là sửa: không đổi người làm, muốn đổi thì hủy rồi giao lại."""
+    """{id?, ten, xong_khi, han, uu, duyet, kq_id?, ai, phoi?: [id], anh?, link?, mo_ta?, muc?, con?, cha_id?, phong_id?, tin?}. Có id là sửa: không đổi người làm, muốn đổi thì hủy rồi giao lại."""
     b, u = x.body, x.user
     cu = _mot(x, b['id']) if b.get('id') else None
     if cu and not (cu['tt'] < DUYET and _sua_duoc(u, cu, duoi(u))):
         raise Loi('Chỉ người giao việc sửa được, và chỉ khi việc chưa gửi duyệt', 403)
     o = _doc(b, cu)
     ai = cu['ai'] if cu else so_nguyen(b.get('ai'), 'Người làm')
-    if not cu and ai not in {n['id'] for n in _giao_cho(u)}:
+    duoc, minh = set() if cu else {n['id'] for n in _giao_cho(u)}, ai == u['id']
+    if not cu and not b.get('tin') and ai not in duoc:  # từ chat: việc đã được giao ở đó, viec_them kiểm người gọi có phần trong việc
         raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
-    minh = ai == u['id']
+    if not cu and ai not in duoc and b.get('cha_id'):
+        raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
     if minh and u['vai_he_thong'] != 'chu':
         o['duyet'] = 1  # không ai tự duyệt việc của mình
+    them = viec_them.doc(x, b, cu, ai, o, duoc)
+    if not cu and ai not in duoc and not them['chat']:
+        raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
+    phoi = viec_nguoi.doc_phoi(b, cu, ai, {n['id'] for n in _giao_cho(u)} if cu else duoc, cu['phong_id'] if cu else o.get('phong_id'))
+    tep = [] if cu else viec_nguoi.doc_tep(b)
     with ghi() as d:
         if cu:  # đọc lại trong khóa: người làm có thể vừa gửi duyệt
             cu = _con(d, cu['id'])
             if cu['tt'] >= DUYET:
                 raise Loi('Việc này vừa đổi bước, tải lại để xem', 409)
+            if cu['han'] != o['han']:
+                viec_them.giu_han(d, cu, o['han'])
+        else:
+            viec_them.giu_cha(d, o)
         if o['uu'] and not (cu and cu['uu'] and cu['han'] == o['han']):
             if _da_du(d, ai, o['han'], cu['id'] if cu else 0):
                 raise Loi(f'Người này đã đủ {UU_TIEN} việc ưu tiên trong tuần đó. Chọn Bình thường, hoặc hạ bớt một việc ưu tiên trước')
         if cu:
-            doi = [t for k, t in (('ten', 'tên việc'), ('xong_khi', 'thế nào là xong'), ('kq_id', 'kết quả'), ('uu', 'ưu tiên'), ('duyet', 'cách duyệt')) if cu[k] != o[k]] + ([f"hạn {_ngay(cu['han'])} thành {_ngay(o['han'])}"] if cu['han'] != o['han'] else [])
-            if not doi:
-                return {'id': cu['id']}
-            sua(d, 'giao_viec', cu['id'], o)
+            doi = [t for k, t in (('ten', 'tên việc'), ('xong_khi', 'thế nào là xong'), ('kq_id', 'kết quả'), ('uu', 'ưu tiên'), ('duyet', 'cách duyệt'), ('mo_ta', 'mô tả')) if cu[k] != o[k]] + ([f"hạn {_ngay(cu['han'])} thành {_ngay(o['han'])}"] if cu['han'] != o['han'] else [])
             i = cu['id']
+            phoi_moi, doi_phoi = viec_nguoi.ghi_phoi(d, i, phoi, u['id'])
+            doi += ['người phối hợp'] if doi_phoi else []
+            if not doi:
+                return {'id': i}
+            sua(d, 'giao_viec', i, o)
             b_id = _buoc(d, i, u['id'], 'sua', 'Đổi ' + ', '.join(doi))
         else:
-            i = chen(d, 'giao_viec', o | {'giao': u['id'], 'ai': ai, 'tt': LAM if minh else CHO, 'tao': bay_gio()})
-            _buoc(d, i, u['id'], 'giao')
+            i = chen(d, 'giao_viec', o | {'giao': them['boi'], 'ai': ai, 'tt': them['tt'], 'tao': bay_gio()})
+            _buoc(d, i, them['boi'], 'giao')
+            con = viec_them.ghi_them(d, i, ai, o, them, u)
+            phoi_moi, _ = viec_nguoi.ghi_phoi(d, i, phoi, u['id'])
+            viec_nguoi.ghi_tep(d, i, tep, u['id'])
+    viec_nguoi.bao_phoi(phoi_moi, i, o['ten'], ai, u)
     if not cu:
         nhat_ky(u['id'], 'Giao việc', o['ten'])
+        for ng, ma, ten in con:
+            thong_bao.bao('viec_moi', [ng], f"Bạn có việc mới, hạn {_ngay(o['han'])}", ten, f'muc-tieu?tab=toi&viec={ma}', 'Xem việc', u['ten'], khoa=f'viec-moi:{ma}')
+        if them['chat']:  # chuông của việc trong chat nhường chỗ cho phiếu
+            thong_bao.xong([ai], khoa=f"tcv:{them['chat']['id']}")
+        phong = them['bao_phong'] or (them['chat'] or {}).get('phong_id')
+        if phong:
+            T.danh_thuc(T.nguoi_trong(phong))
     if not minh and (not cu or cu['han'] != o['han']):
         thong_bao.bao('viec_moi', [ai], f"{'Việc đổi hạn sang' if cu else 'Bạn có việc mới, hạn'} {_ngay(o['han'])}", o['ten'], f'muc-tieu?tab=toi&viec={i}', 'Xem việc', u['ten'], khoa=f'viec-doi:{i}:{b_id}' if cu else f'viec-moi:{i}')
     return {'id': i}
@@ -262,10 +292,10 @@ def luu(x):
 # ---------- Bốn bước ----------
 @route('POST', '/tt/api/viec/buoc')
 def buoc(x):
-    """{id, viec: nhan | xong | duyet | tra | bo, ly_do}. xong: gửi duyệt, hoặc xong luôn nếu việc không cần duyệt."""
+    """{id, viec: nhan | xong | duyet | tra | bo, ly_do, anh?, link?}. xong: gửi duyệt, hoặc xong luôn nếu việc không cần duyệt; phải kèm kết quả là lời ghi, ảnh hoặc link."""
     b, u, viec = x.body, x.user, x.body.get('viec')
     v = _mot(x, b.get('id'))
-    ly_do, minh, cap = chuoi(b.get('ly_do'), 300), v['ai'] == u['id'], duoi(u)
+    ly_do, minh, cap = chuoi(b.get('ly_do'), 1000 if viec == 'xong' else 300), v['ai'] == u['id'], duoi(u)
     quyen = {'nhan': minh, 'xong': minh, 'duyet': _duyet_duoc(u, v, cap), 'tra': _duyet_duoc(u, v, cap), 'bo': _sua_duoc(u, v, cap)}
     tu = {'nhan': (CHO,), 'xong': (LAM,), 'duyet': (DUYET,), 'tra': (DUYET,), 'bo': (CHO, LAM)}
     if not isinstance(viec, str) or viec not in quyen:
@@ -274,17 +304,27 @@ def buoc(x):
         raise Loi('Việc này không phải phần bạn được làm', 403)
     if viec == 'tra' and len(ly_do) < 3:
         raise Loi('Ghi lý do trả lại, để người làm biết cần sửa gì')
+    tep = viec_nguoi.doc_tep(b) if viec == 'xong' else []
+    if viec == 'xong' and len(ly_do) < 2 and not tep:
+        raise Loi('Ghi kết quả hoặc ghi chú, hoặc gửi ảnh, link kết quả')
     with ghi() as d:
         v = _con(d, v['id'])
         if v['tt'] not in tu[viec]:
             raise Loi('Việc này vừa đổi bước, tải lại để xem', 409)
+        if viec in ('xong', 'duyet'):
+            viec_them.truoc_xong(d, v)
         het_viec = viec == 'duyet' or viec == 'xong' and not v['duyet']
         o = {'nhan': {'tt': LAM}, 'xong': {'tt': XONG if het_viec else DUYET, 'lan': v['lan'] + 1}, 'duyet': {'tt': XONG}, 'tra': {'tt': LAM, 'tra': ly_do}, 'bo': {'bo': 1}}[viec] | ({'xong_luc': bay_gio(), 'tra': ''} if het_viec else {})
         if viec == 'tra' and v['uu'] and _da_du(d, v['ai'], v['han'], v['id']):
             o['uu'], ly_do = 0, ly_do + f' (đã đủ {UU_TIEN} việc ưu tiên nên việc này chuyển sang bình thường)'
         sua(d, 'giao_viec', v['id'], o)
-        _buoc(d, v['id'], u['id'], 'gui' if viec == 'xong' and v['duyet'] else viec, ly_do if viec in ('tra', 'bo', 'xong') else '')
-    _bao_buoc(v, viec, u, ly_do)
+        b_id = _buoc(d, v['id'], u['id'], 'gui' if viec == 'xong' and v['duyet'] else viec, ly_do if viec in ('tra', 'bo', 'xong') else '')
+        viec_nguoi.ghi_tep(d, v['id'], tep, u['id'], b_id)
+        huy, phong = viec_them.theo_buoc(d, v, viec, het_viec, u)
+    for c in (v, *(c for c in huy if c['ai'] != v['ai'])):
+        _bao_buoc(v | c, viec, u, ly_do)
+    if phong:
+        T.danh_thuc(T.nguoi_trong(phong))
     return {'tt': o.get('tt', v['tt'])}
 
 
@@ -297,5 +337,7 @@ def _bao_buoc(v, viec, u, ly_do):
     if viec in ('duyet', 'tra'):
         thong_bao.xong({u['id'], *_nguoi_duyet(v)}, khoa=f"{khoa}{v['lan']}")
         thong_bao.bao('viec_kq', [v['ai']], 'Việc của bạn đã được duyệt' if viec == 'duyet' else 'Việc của bạn bị trả lại', v['ten'] + (f'. Cần sửa: {ly_do}' if viec == 'tra' else ''), duong, 'Xem việc', u['ten'])
+    if viec == 'bo':
+        thong_bao.bao('viec_kq', {*viec_nguoi.phoi_cua([v['id']]).get(v['id'], ())} - {u['id']}, 'Một việc bạn phối hợp đã được hủy', v['ten'], 'muc-tieu?tab=toi', 'Xem việc của tôi', u['ten'])
     if viec == 'bo' and v['ai'] != u['id']:
         thong_bao.bao('viec_kq', [v['ai']], 'Một việc của bạn đã được hủy', v['ten'], 'muc-tieu?tab=toi', 'Xem việc của tôi', u['ten'])

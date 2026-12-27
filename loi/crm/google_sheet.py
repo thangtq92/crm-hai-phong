@@ -299,7 +299,7 @@ def den_luot(k, nay=None):
 def _vong_lap():
     while True:
         time.sleep(NHIP)
-        for loai in NGUON:
+        for loai in list(NGUON):  # bản sao: lúc khởi động các tệp khác còn đang khai thêm nguồn
             try:
                 if den_luot(_doc(loai)):
                     tu_lay(loai)

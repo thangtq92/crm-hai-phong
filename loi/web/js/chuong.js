@@ -127,6 +127,8 @@
     dangTai = true; luc = Date.now();
     try { const r = await goi('tb/dem' + (document.hidden ? '?an=1' : '')); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
   };
+  /* Phần chung của giao việc (trung_tam/web/js/viec-chung.js): tải khi cần lần đầu */
+  App.viecChung = () => taiJs('/tt/js/viec-chung.js').then(() => App.VC.san());
   App.TB = { LOC, HET, so, goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, VIEC, LAM };
   App.chuong = () => { D = null; hien(); tai(); App.BM?.vao(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });

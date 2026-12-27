@@ -38,18 +38,20 @@ xong | [[Xong khi]] | Đọc kỹ dòng này trước khi nhận.
 nhan | [[Nhận việc]] | Báo người giao là bạn bắt đầu làm.
 hoi | [[Hỏi lại]] | Còn chưa rõ thì hỏi trước.
 lui | [[Xin lùi hạn]] | Thấy không kịp thì xin sớm.
-mo | Mở trong Mục tiêu, giao việc | Xem cả lịch sử của việc.
+mo | [[Mở phiếu việc]] | Xem ảnh, link, việc con và lịch sử.
 :::
 
 | Nút trong khung việc | Dùng khi |
 |---|---|
 | [[Nhận việc]] | Bạn đã rõ việc và bắt đầu làm |
-| [[Báo xong]] hoặc [[Gửi duyệt]] | Đã đạt điều ghi ở "Xong khi". Ghi thêm kết quả cho người giao dễ duyệt |
+| [[Báo xong]] hoặc [[Gửi duyệt]] | Đã đạt điều ghi ở "Xong khi". Ghi kết quả, hoặc gửi ảnh, link kết quả |
 | [[Hỏi lại]] | Chưa rõ việc. Câu hỏi tới thẳng người giao, họ trả lời ngay trên chuông |
-| [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi |
+| [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi. Việc con không lùi quá hạn việc cha được |
 | [[Duyệt]], [[Trả lại]] | Dành cho người giao, khi nhân viên báo xong |
 
 Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai hỏi lại bạn thì nút [[Trả lời]] có ngay trên tin.
+
+Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hoặc hỏi lại đều được. Xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
 Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở thẻ khác vẫn thấy.
 

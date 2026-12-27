@@ -93,7 +93,7 @@ with May(8737) as m:
     # ---------- Việc ----------
     v = a.post(T + 'viec', {'p': P, 'nd': 'gọi khách', 'ai': [ID['b']], 'khoa': secrets.token_hex(8)})[1]['tin']['id']
     kt('việc mình chưa làm xong thì chưa xóa được', b.post(T + 'xoa', {'ds': [t1, v]})[0] == 400 and t1 in tin(b, P))
-    b.post(T + 'viec/xong', {'id': v, 'xong': True})
+    b.post(T + 'viec/xong', {'id': v, 'xong': True, 'kq': 'đã gọi'})
     kt('xong rồi thì xóa được, sổ việc đã xong vẫn còn', b.post(T + 'xoa', {'id': v})[0] == 200 and v not in tin(b, P) and b.get(T + 'viec?cua=toi&xong=1')[1]['ds'][0].get('nd') == 'gọi khách')
     # ---------- Thu hồi nhiều ----------
     s1, s2 = gui(b, P, 'cua b mot'), gui(b, P, 'cua b hai')

@@ -15,7 +15,7 @@ Mở [[Chat nội bộ]] ở menu bên trái. Menu tự thu gọn còn biểu t�
 
 :::hinh nb-chat Một nhóm đang trao đổi
 tao | Nút dấu cộng | Tạo nhóm chat, hoặc nhắn riêng cho một người.
-tin | Rê chuột vào tin | Thanh nút hiện ra. Nút ba chấm có đủ mọi thao tác.
+tin | Rê chuột vào tin | Thanh nút hiện ra: 👀 là đã xem, đã nhận. Nút ba chấm có đủ mọi thao tác.
 cd | Số trả lời dưới tin | Bấm để mở cả chuyện đó ở bên phải.
 soan | Ô nhắn tin | Gõ @ rồi chọn tên để nhắc đúng người.
 xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin này.
@@ -25,6 +25,8 @@ xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin n�
 2. Gõ tin, bấm Enter để gửi. Muốn xuống dòng thì giữ Shift rồi bấm Enter.
 3. Trả lời một tin cũ thì bấm nút trả lời của đúng tin đó. Câu trả lời nằm trong chủ đề, không chen vào chuyện khác của nhóm.
 4. Câu trả lời cả nhóm cần thấy thì tích [[Gửi cả vào nhóm]].
+
+Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm bên trái, có ảnh và tên. Tin nhắc tên bạn có nền vàng.
 
 Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
@@ -76,9 +78,17 @@ ai | [[Người làm]] | Chọn được nhiều người, ai xong thì người
 gui | [[Giao việc]] | Việc hiện trong nhóm và báo riêng cho người nhận.
 :::
 
-CRM nhắc trước hạn 30 phút và khi tới hạn. Người làm tích vào ô cạnh tên mình là xong, người giao nhận được báo. Xem lại mọi việc ở mục [[Việc được giao]].
+CRM nhắc trước hạn 30 phút và khi tới hạn. Người nhận thả 👀 hoặc trả lời tin trong 30 phút giờ làm. Làm xong thì tích vào ô cạnh tên mình, ghi kết quả hoặc gửi ảnh, người giao nhận được báo. Xem lại mọi việc ở mục [[Việc được giao]]. Quản lý có thêm nút [[Giao việc]] ở đó để giao việc có nhiều người, việc con, ảnh và link.
 
 Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
+
+Việc cần chia nhỏ hay ghi cách làm thì bấm [[Thêm chi tiết, việc con]] ngay dưới việc trong chat. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
+
+:::luu-y
+Phiếu chép lại lời việc trong chat. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu, kể cả khi việc giao qua tin nhắn riêng.
+:::
+
+Muốn xem mọi việc có phiếu của một nhóm thì mở phần thông tin nhóm, chọn [[Công việc của nhóm]].
 
 Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.
 
@@ -89,7 +99,7 @@ Nhắn riêng cho người đang không mở CRM thì chuông của họ cũng b
 :::hinh nb-chat-dt Chat trên điện thoại
 lui | Nút quay lại | Về danh sách. Nút Lùi của điện thoại cũng làm như vậy.
 soan | Ô nhắn tin | Có nút gửi ảnh, icon, nhắc tên và giao việc.
-viec | Việc trong nhóm | Tích ngay tại đây khi làm xong.
+viec | Việc trong nhóm | Tích ngay tại đây khi làm xong, kèm kết quả.
 :::
 
 Chạm giữ một tin để mở bảng thao tác: thả icon, trả lời, ghim, chép, chọn nhiều, thu hồi, xóa.

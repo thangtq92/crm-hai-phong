@@ -36,7 +36,7 @@ with May360(0) as m:
         return u.post(V, viec(ai, **k))
 
     def buoc(u, i, v, **k):
-        return u.post(V + '/buoc', {'id': i, 'viec': v} | k)[0]
+        return u.post(V + '/buoc', {'id': i, 'viec': v} | ({'ly_do': 'Đã làm xong'} if v == 'xong' else {}) | k)[0]
     # ---------- Giao việc: quyền ----------
     kt('chưa đăng nhập thì không xem được', [Nguoi(m.cong).get(d)[0] for d in (MT, V, V + '/toi', V + '/giao', V + '/mot?id=1')] == [401] * 5)
     kt('ai cũng có màn này', all('muc-tieu' in u.get(T + 'toi')[1]['user']['quyen'] for u in (chu, hr, a, la)))
@@ -148,7 +148,7 @@ with May360(0) as m:
     m.crm('UPDATE tc_viec SET han=? WHERE tin_id=?', ngay(-1) + 'T10:00', vc[1])
     kt('quá hạn thì báo trễ ở cả hai chỗ', CT(c)['ds'][0]['tre'] and THE(gd, 'c')['chat']['tre'] == 1 and THE(gd, 'c')['chat']['viec'][0]['tre'])
     xt = c.get(V + '/toi')[1]['xong_tuan']
-    kt('đánh dấu xong thì rời cả hai chỗ, cộng vào số việc xong trong tuần', c.post(C + 'viec/xong', {'id': vc[1], 'xong': True})[0] == 200 and CT(c)['tong'] == 2 and THE(gd, 'c')['chat']['so'] == 2 and c.get(V + '/toi')[1]['xong_tuan'] == xt + 1 and CT(b)['tong'] == 1)
+    kt('đánh dấu xong thì rời cả hai chỗ, cộng vào số việc xong trong tuần', c.post(C + 'viec/xong', {'id': vc[1], 'xong': True, 'kq': 'Đã làm'})[0] == 200 and CT(c)['tong'] == 2 and THE(gd, 'c')['chat']['so'] == 2 and c.get(V + '/toi')[1]['xong_tuan'] == xt + 1 and CT(b)['tong'] == 1)
     m.crm("UPDATE tc_tin SET xoa='x' WHERE id=?", vc[0])
     m.crm("UPDATE tc_tv SET ra='x' WHERE phong_id=? AND tk_id=?", nhom, I['c'])
     kt('việc đã thu hồi, nhóm đã rời thì không còn', CT(c) == {'tong': 0, 'ds': []} and THE(gd, 'c') is None)

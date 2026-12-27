@@ -6,22 +6,23 @@
   const raSo = v => v == null ? '' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
   MT.docSo = docSo;
 
-  MT.dat = (D, m) => {
+  /* mau: mục tiêu điền sẵn từ tab Mẫu, chưa có mã nên lưu thành mục tiêu mới */
+  MT.dat = (D, m, mau) => {
     const ng = [...D.nguoi]; for (const n of [m?.ai, ...(m?.kq || []).map(k => k.ai)]) if (n && !ng.some(i => i.id === n.id)) ng.push(n);
     const chonNg = (name, gt) => chon(name, ng.map(n => [n.id, n.ten + (n.chuc ? `, ${n.chuc}` : '')]), gt, { rong: 'Chọn người' });
     const duAn = [...(D.moi_du_an && D.du_an.length > 1 ? [['*', 'Mọi dự án']] : []), ...D.du_an.map(d => [d.ma, d.ten])];
     let so = 0;
     const motO = (k = {}) => { const g = D.nguon.find(n => n.khoa === k.nguon), i = ++so, tay = !k.nguon || !g;
       return html`<fieldset class="mt-o" data-o="${k.id || ''}" data-cu="${k.an ? '1' : ''}"><legend>Kết quả <span data-stt></span></legend><button type="button" class="nut-icon" data-bo-o aria-label="Bỏ kết quả này">${icon('xoa')}</button>
-        <div class="luoi">${o('Lấy số từ đâu', chon(`nguon${i}`, [...D.nguon.map(n => [n.khoa, n.ten]), ...(k.nguon && !g ? [[k.nguon, k.nguon_ten]] : []), ['', 'Nhập tay']], k.id ? k.nguon : D.nguon[i - 1]?.khoa ?? ''))}
+        <div class="luoi">${o('Lấy số từ đâu', chon(`nguon${i}`, [...D.nguon.map(n => [n.khoa, n.ten]), ...(k.nguon && !g ? [[k.nguon, k.nguon_ten]] : []), ['', 'Nhập tay']], k.id || mau ? k.nguon ?? '' : D.nguon[i - 1]?.khoa ?? ''))}
           <div data-da>${o('Dự án', chon(`ma${i}`, k.nguon && !duAn.some(d => d[0] === (k.ma || '*')) ? [...duAn, [k.ma || '*', k.du_an || 'Mọi dự án']] : duAn, k.nguon ? k.ma || '*' : ''))}</div><div data-dv>${o('Đơn vị', html`<input name="dv${i}" maxlength="16" placeholder="video, bài, %" value="${tay ? k.dv || '' : ''}">`)}</div>
           ${o('Tên kết quả', html`<input name="ten${i}" maxlength="120" value="${k.ten || ''}" autocomplete="off">`, { ca: true })}
           ${o(html`Đầu quý <em data-dvi></em>`, html`<input name="dau${i}" inputmode="decimal" value="${raSo(k.dau)}" ${k.an ? 'placeholder="Giữ số cũ"' : ''}>`)}${o(html`Đích cuối quý <em data-dvi></em>`, html`<input name="dich${i}" inputmode="decimal" value="${raSo(k.dich)}" ${k.an ? 'placeholder="Giữ số cũ"' : ''}>`)}
           ${o('Người đứng tên', chonNg(`ai${i}`, k.ai?.id), { ca: true })}</div><p class="nho-chu mo" data-goi></p></fieldset>`; };
     const d = App.modal({
       tieuDe: m ? 'Sửa mục tiêu' : `Mục tiêu ${MT.chuQuy(D.quy).toLowerCase()}`, rong: 'rong', nut: m ? 'Lưu' : 'Đặt mục tiêu',
-      than: html`<div class="luoi">${o('Mục tiêu', html`<input name="ten" maxlength="120" value="${m?.ten || ''}" autocomplete="off" placeholder="Ví dụ: Bán được nhiều hơn cho khách đã mua">`, { bat: true, goi: 'Nói điều muốn đạt, chưa cần con số' })}${o('Người chịu trách nhiệm', chonNg('ai', m?.ai?.id), { bat: true })}</div>
-        <div data-cac-o>${m ? m.kq.map(motO) : [motO(), motO()]}</div><button type="button" class="nut mt-them-o" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương.</p>`,
+      than: html`<div class="luoi">${o('Mục tiêu', html`<input name="ten" maxlength="120" value="${(m || mau)?.ten || ''}" autocomplete="off" placeholder="Ví dụ: Bán được nhiều hơn cho khách đã mua">`, { bat: true, goi: 'Nói điều muốn đạt, chưa cần con số' })}${o('Người chịu trách nhiệm', chonNg('ai', m?.ai?.id), { bat: true })}</div>
+        <div data-cac-o>${mau ? html`<p class="mt-tra mt-nhac">Số trong mẫu là ví dụ. Mức đầu quý CRM điền theo số thật nếu có, bạn sửa đích cho hợp với mình.</p>` : ''}${(m || mau) ? (m || mau).kq.map(k => motO(k)) : [motO(), motO()]}</div><button type="button" class="nut mt-them-o" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương.</p>`,
       luu: async f => {
         const kq = $$('.mt-o', d).map((h, i) => { const l = t => $(`[name^=${t}]`, h).value.trim(), an = h.dataset.cu && !l('dau') && !l('dich'), nguon = l('nguon');
           const v = { ...(h.dataset.o ? { id: +h.dataset.o } : {}), ten: l('ten'), nguon, ma: nguon && l('ma') !== '*' ? l('ma') : '', dv: l('dv'), ai: +l('ai'), dau: an ? null : docSo(l('dau')), dich: an ? null : docSo(l('dich')) };
@@ -49,7 +50,7 @@
     on(d, 'click', '[data-them-o]', () => { const h = document.createElement('div'); ve(h, motO()); const c = h.firstElementChild; $('[data-cac-o]', d).append(c); danh(); nguonDoi(c, true); $('select', c).focus(); });
     on(d, 'click', '[data-bo-o]', b => { b.closest('.mt-o').remove(); danh(); });
     on(d, 'change', '[name^=nguon], [name^=ma]', s => nguonDoi(s.closest('.mt-o'), true));
-    danh(); $$('.mt-o', d).forEach(h => nguonDoi(h, !m));
+    danh(); $$('.mt-o', d).forEach(h => { const ten = $('[name^=ten]', h).value; nguonDoi(h, !m); if (mau) $('[name^=ten]', h).value = ten; });
   };
 
   MT.nhapSo = k => App.modal({
