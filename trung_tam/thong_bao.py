@@ -33,6 +33,7 @@ LOAI = {
     'viec_cham': ('Việc được giao', 'Chưa phản hồi việc được giao', 'Nhắc 10 phút trước khi hết hạn phản hồi và khi quá hạn', 'dong_ho', 'do', 'gap', 'Người được giao, người giao việc', 1),
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
+    'tro_ly': ('Việc được giao', 'Trợ lý nhắc việc giữa chiều', 'Mỗi ngày làm việc nhiều nhất một tin, gộp việc trễ, chưa nhận, tới hạn, thiếu kết quả', 'viec', 'vang', 'lam', 'Người giữ việc, khi Trợ lý được bật', 0),
     'dv_duyet': ('Dự án dịch vụ', 'Hạng mục chờ bạn duyệt', 'Người làm vừa gửi kết quả', 'xong', 'vang', 'lam', 'Người duyệt của dự án', 0),
     'dv_khach': ('Dự án dịch vụ', 'Hạng mục chờ khách duyệt', 'Mỗi ngày nhắc lại nếu có hạng mục mới sang bước này', 'khach', 'vang', 'biet', 'Người ghi kết quả khách duyệt', 0),
     'dv_tre': ('Dự án dịch vụ', 'Hạng mục trễ hạn', '', 'canh', 'do', 'lam', 'Người lập kế hoạch dự án', 0),
@@ -45,6 +46,7 @@ LOAI = {
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
+    'cuoi_ngay': ('Tổng kết', 'Báo cáo cuối ngày của Trợ lý', 'Việc xong, trễ, chờ duyệt, ai trong ca chưa mở CRM', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống, khi Trợ lý được bật', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
     'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
@@ -105,12 +107,14 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    from . import tin_du_an
+    from . import tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
+    if tro_ly.la_bat(u['id']):
+        da |= {'tro_ly'} | ({'cuoi_ngay'} if vai in ('chu', 'lanh_dao') or 'tom_tat' in da else set())
     kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap']
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
@@ -329,11 +333,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, viec_nhac, viec_phan_hoi
+    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

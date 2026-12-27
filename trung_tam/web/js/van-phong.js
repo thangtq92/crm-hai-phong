@@ -9,11 +9,15 @@
   /* Tải cùng lúc, chạy đúng thứ tự (async = false) */
   const tai = () => san ||= Promise.all([Promise.all(['vp-san.jpg', 'vp-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(t => anh('/tt/img/' + t))), the('link', { rel: 'stylesheet', href: '/tt/css/ban-do.css' }).then(() => the('link', { rel: 'stylesheet', href: '/tt/css/van-phong.css' })), ...TEP.flat().map(t => the('script', { src: `/tt/js/${t}.js`, async: false }))]).then(([[s, dinh, logo, nd]]) => { window.VP.ANH = { san: s, dinh, logo, nd }; }).catch(e => { san = null; throw e; });
 
+  /* Phần Trợ lý tải riêng, hỏng thì chỉ thiếu ô Trợ lý, Văn phòng vẫn mở */
+  let tl = null;
+  const troLy = () => App.me.tro_ly ? tl ||= Promise.all([the('link', { rel: 'stylesheet', href: '/tt/css/tro-ly.css' }), ...['tro-ly-hoi', 'tro-ly-vp'].map(t => the('script', { src: `/tt/js/${t}.js` }))]).catch(() => { tl = null; }) : null;
+
   App.page('van-phong', {
     ten: 'Văn phòng', icon: 'van_phong',
     async render(el, q) {
       const ngay = /^\d{4}-\d\d-\d\d$/.test(q.ngay || '') && q.ngay <= homNay() ? q.ngay : homNay(), url = '/tt/api/van-phong?ngay=' + ngay, lay = () => api._goi(url);
-      const [d] = await Promise.all([lay(), tai()]); window.VP.khung(el, d, { ngay, lay, doiNgay: n => App.diToi('van-phong', n === homNay() ? {} : { ngay: n }) });
+      const [d] = await Promise.all([lay(), tai().then(troLy)]); window.VP.khung(el, d, { ngay, lay, doiNgay: n => App.diToi('van-phong', n === homNay() ? {} : { ngay: n }) });
     },
   });
 })();

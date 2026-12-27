@@ -1,0 +1,4 @@
+[
+ {"ten": "tl-o-van-phong", "vai": "quantri", "trang": "/admin#van-phong", "cho": 9000, "cao": 800, "buoc": ["document.querySelectorAll('dialog').forEach(e=>e.remove());document.querySelector('.vp-san').style.display='none';await cho(600)"], "cat": ".tlvp", "diem": {"so": ".tlvp h3 em", "ly": ".tlvp-ai p", "nhac": "[data-tl-nhac]", "giao": ".tlvp-nut a", "hoi": "[data-tl-hoi]"}},
+ {"ten": "tl-hoi", "vai": "mau-a", "trang": "/#trang-toi", "cho": 4000, "cao": 800, "buoc": ["await bam('[data-hoi-dung]');await cho(1200);const o=document.querySelector('dialog [name=q]');o.value='Quên chấm công thì làm sao';o.closest('form').requestSubmit();await cho(1800);document.querySelectorAll('dialog .tlh-the').forEach((e,i)=>{if(i>1)e.remove()})"], "cat": "dialog", "diem": {"go": "dialog [name=q]", "bai": "dialog .tlh-the", "gui": "[data-mo-gui]"}}
+]

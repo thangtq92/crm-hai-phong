@@ -4,7 +4,7 @@
   python -X utf8 -B ban-cat/viec.py xem                bản nào đang chạy thật, đẩy bây giờ thì những gì sẽ lên
   python -X utf8 -B ban-cat/viec.py len <ma8> --so 3.13 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn lời người dùng" [--cau-hinh f.py]
 """
-import argparse, msvcrt, os, re, shutil, subprocess, sys, time
+import argparse, json, msvcrt, os, re, shutil, subprocess, sys, time
 GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
 MAY, KHOA_SSH = 'root@150.95.105.189', os.path.expanduser(r'~\.ssh\vps-hpg.pem')
 MA = ('chay.py', 'loi', 'trung_tam', 'du_an')  # phần thật sự lên máy chủ
@@ -121,7 +121,16 @@ def nhac_tai_lieu(goc):
     r = subprocess.run([sys.executable, '-X', 'utf8', '-B', f, 'soat'], capture_output=True, text=True, encoding='utf-8', errors='replace'); print((r.stdout + r.stderr).strip())
 
 
+def ngung_len(luc=None):
+    """Người dùng dặn không đưa bản nào lên trong một khoảng giờ: .git/ngung-len.json {tu, den: 'YYYY-MM-DDTHH:MM', vi}. Chung cho mọi phiên, mọi lịch tự chạy."""
+    f = os.path.join(CHINH, '.git', 'ngung-len.json')
+    if not os.path.isfile(f): return ''
+    with open(f, encoding='utf-8') as t: n = json.load(t)
+    return f"từ {n['tu']} tới {n['den']} không đưa bản nào lên: {n['vi']}" if n['tu'] <= (luc or time.strftime('%Y-%m-%dT%H:%M')) < n['den'] else ''
+
+
 def len_that(a):
+    if vi := ngung_len(): dung(vi)
     if not a.duyet.strip(): dung('thiếu lời duyệt của người dùng')
     if not re.fullmatch(r'\d+\.\d+', a.so): dung('số bản dạng 3.13')
     ghi = open(a.ghi, encoding='utf-8').read().strip()
@@ -135,6 +144,7 @@ def len_that(a):
         git('worktree', 'remove', '--force', d, ok=False); git('worktree', 'add', '--detach', d, m)
         try:
             g = kiem(m, d); t = 'g' + g; nhac_tai_lieu(d)
+            if vi := ngung_len(): dung(vi)  # kiểm lâu, có thể vừa chạm giờ
             gui = [(os.path.join(BC, f'chot-{t}.tgz'), f'/tmp/ma-{t}.tgz'), (os.path.join(d, 'ban-cat', 'sao-luu', 'sao-luu-crm'), f'/tmp/sao-luu-crm-{t}'), (os.path.join(d, 'ban-cat', 'len.sh'), f'/tmp/len-{t}.sh')]
             if a.cau_hinh: gui.append((a.cau_hinh, f'/tmp/cau-hinh-{t}.py'))
             for x, y in gui:

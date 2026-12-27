@@ -341,7 +341,7 @@ class H(BaseHTTPRequestHandler):
             self.loi(500, 'Không ghi được dữ liệu. Kiểm tra ổ đĩa máy chủ còn chỗ trống không, thao tác chưa được lưu')
         except Exception:
             self.ghi_loi()
-            self.loi(500, 'Phần mềm gặp lỗi, thao tác chưa được lưu')
+            self.loi(500, 'Phần này đang gặp lỗi nên chưa đọc được. Dữ liệu không bị ảnh hưởng' if self.command == 'GET' else 'Phần mềm gặp lỗi, thao tác chưa được lưu')
 
     def noi_bo(self, method, u):
         """API riêng cho Trung tâm (GIAO-KEO.md mục 4)."""
