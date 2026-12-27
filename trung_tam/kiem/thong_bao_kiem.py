@@ -41,6 +41,7 @@ with May(8729) as m:
     kt('tin không kèm lý do riêng', 'việc riêng' not in str(t))
     d2 = b.post(T + 'ns/don/gui', {'loai': 'phep', 'tu': '2026-12-29', 'den': '2026-12-29'})[1]
     t = tin(tn, 'don_cho')
+    kt('lọc Cần làm chỉ có tin gấp và cần làm chưa đọc, khớp số trên chuông', all(i['muc'] != 'biet' and not i['doc'] for i in tin(tn, loc='lam')) and len(tin(tn, loc='lam')) == tn.get(T + 'tb/dem')[1]['lam'] >= 1)
     kt('hai đơn gộp một dòng', len(t) == 1 and t[0]['tieu'] == '2 đơn từ chờ bạn duyệt', t)
     tn.post(T + 'ns/don/duyet', {'ids': [d1['id']], 'dong_y': True})
     kt('còn một đơn thì tin nhắc vẫn còn', len(tin(tn, 'don_cho')) == 1)

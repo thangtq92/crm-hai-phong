@@ -15,8 +15,8 @@
   "trung_tam/web/js/cai-dat-ht.js": "e270c132e79f",
   "trung_tam/web/js/sao-luu.js": "19d818f7f22a",
   "trung_tam/cai_dat_ht.py": "5651f5093a08",
-  "trung_tam/thong_bao.py": "71c027c1756b",
-  "loi/web/js/chuong.js": "38f864918734"
+  "trung_tam/thong_bao.py": "9928d6223c5c",
+  "loi/web/js/chuong.js": "401822914585"
  },
  "cham-cong": {
   "trung_tam/ns_cham_cong.py": "ebcf4ebf8381",
@@ -59,7 +59,7 @@
   "loi/crm/api_cham_lai.py": "160d866511e5"
  },
  "doc-ads-theo-ma": {
-  "du_an/msmile/web/js/phan-tich.js": "d5bbd5a0a895",
+  "du_an/msmile/web/js/phan-tich.js": "c7500bed4297",
   "du_an/msmile/api_phan_tich.py": "125ae52b48fc",
   "du_an/msmile/ads_that.py": "a28657e061e0"
  },
@@ -203,7 +203,7 @@
   "loi/web/js/cai-dat.js": "f615006b4f3a"
  },
  "nhin-ca-cong-ty": {
-  "trung_tam/web/js/tong-quan.js": "955b89462c69",
+  "trung_tam/web/js/tong-quan.js": "90ac4e2bdbb1",
   "trung_tam/toan_canh.py": "f170cdcc31f4",
   "trung_tam/tai_khoan.py": "c69ed3c8abb7",
   "trung_tam/web/js/vp-khung.js": "a7d17f7f403b",
@@ -237,14 +237,14 @@
   "loi/web/js/don.js": "72586813be0f"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/web/js/suc-khoe.js": "d54dc8b653de",
+  "trung_tam/web/js/suc-khoe.js": "6117c5ec8a76",
   "trung_tam/web/js/so-loi.js": "80727a4c1509",
   "trung_tam/giam_sat.py": "7f10d14530ea",
   "trung_tam/so_loi.py": "a3f2b2dcce2e",
   "trung_tam/suc_khoe.py": "38f67c15ed8b",
   "trung_tam/nhip_song.py": "00eda6263f12",
-  "trung_tam/web/js/sa-ban.js": "d1686b578251",
-  "trung_tam/web/js/sa-ban-ve.js": "b319184b541a",
+  "trung_tam/web/js/sa-ban.js": "5992bb0319bb",
+  "trung_tam/web/js/sa-ban-ve.js": "6e760dc93217",
   "trung_tam/web/js/sa-ban-so.js": "946f24bc0153",
   "trung_tam/web/js/ket-noi-api.js": "d12aa86c3f1f",
   "trung_tam/ket_noi_api.py": "a2bf2f77f981",
@@ -268,11 +268,12 @@
   "du_an/msmile/ads.py": "3f2a48fcf6da"
  },
  "thong-bao": {
-  "trung_tam/web/js/thong-bao.js": "fe2f6c4b194b",
-  "trung_tam/web/js/gui-tin.js": "379a9cd2a563",
+  "trung_tam/web/js/thong-bao.js": "2e812e6afdb2",
+  "trung_tam/web/js/gui-tin.js": "ced157e16cf1",
   "trung_tam/web/js/theo-doi-tin.js": "243bd6145451",
-  "loi/web/js/chuong.js": "38f864918734",
-  "trung_tam/thong_bao.py": "71c027c1756b",
+  "loi/web/js/chuong.js": "401822914585",
+  "loi/web/js/chuong-viec.js": "3cb4a344e632",
+  "trung_tam/thong_bao.py": "9928d6223c5c",
   "trung_tam/gui_tin.py": "183b040c2e2a",
   "trung_tam/tra_loi_tin.py": "f5b7fd265205",
   "trung_tam/theo_doi_tin.py": "9a691b6bb7c7"

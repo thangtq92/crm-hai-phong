@@ -130,6 +130,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - GET /tt/api/viec/toi, /tt/api/viec/mot {id}, /tt/api/viec/giao (dữ liệu cho hộp giao việc).
   - POST /tt/api/viec {id?, ten, xong_khi, han, uu, duyet, kq_id?, ai}; POST /tt/api/viec/buoc {id, viec: nhan|xong|duyet|tra|bo, ly_do?}. 409: việc vừa đổi bước.
   - Ở `viec/mot` có `nhanh`: `{id, ten, tt, han, tre, duyet, xong_khi, lam:[nhan|xong|duyet|tra|hoi|lui|lui_duoc|lui_khong], lui:{id,han,nd}|null}`. Mỗi tin ở `tb` có `viec` cùng dạng, `hoi` (mã câu hỏi chờ mình trả lời), `hoi_lai` (hỏi lại người gửi được).
+  - GET /tt/api/tb?loc=tat|lam|chua (lam: gấp và cần làm, chưa đọc). GET /tt/api/tb/dem có `chua`, `gap`, `lam`.
   - POST /tt/api/tb/hoi {viec|tin, nd}, /tt/api/tb/tra-loi {id, nd}, /tt/api/viec/lui {viec, han, ly_do}, /tt/api/viec/lui-duyet {id, dong_y}. 429: quá 20 lần một giờ.
 - **Gửi tin, giao việc** (`trung_tam/gui_tin.py`; quyền nhan_su hoặc lanh_dao).
   - GET /tt/api/gui-tb {trang, moi}: `{ds:[{id, tieu, cho, hen, gui_luc, kieu, muc, lap, xac_nhan, nguoi_gui, tong, da_nhan, da_xem, da_doc, xong, tre}], tong, chon, giao:[mã người giao được], mau, toi, gio}`.

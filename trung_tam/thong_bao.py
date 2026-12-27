@@ -182,12 +182,12 @@ COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 def dem(x):
     """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
     from . import ns_diem_danh  # hai tệp gọi lẫn nhau
-    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
+    r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0),COALESCE(SUM(muc<>'biet'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
     if r[2]:
         x.db.execute("UPDATE tb_tin SET nhan=? WHERE tai_khoan_id=? AND doc='' AND nhan=''", (bay_gio(), x.user['id']))
     moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
     # dd: lượt điểm danh đang chờ người này bấm; dd_hoi: đang trong ca nên thẻ trình duyệt bị ẩn cũng phải hỏi
-    return {'chua': r[0], 'gap': r[1], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
+    return {'chua': r[0], 'gap': r[1], 'lam': r[3], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
 
 
 def trang(q):
@@ -195,11 +195,14 @@ def trang(q):
     return int(moi) if moi in ('10', '20', '50', '100') else 10, int(t) if t.isascii() and t.isdigit() and 0 < len(t) < 7 and int(t) else 1
 
 
+LOC = {'chua': " AND doc=''", 'lam': " AND doc='' AND muc<>'biet'"}  # lam: việc gấp và việc cần làm chưa xử lý
+
+
 @route('GET', '/tt/api/tb')
 def ds_tin(x):
     """Chưa đọc lên trước, trong đó việc gấp lên đầu; còn lại theo giờ. Mỗi tin kèm phần xử lý được ngay (xem tra_loi_tin.kem). Hiện ra ở đây tính là đã xem."""
     from . import tra_loi_tin
-    dk, (moi, t) = 'tai_khoan_id=?' + (" AND doc=''" if x.q.get('loc') == 'chua' else ''), trang(x.q)
+    dk, (moi, t) = 'tai_khoan_id=?' + LOC.get(x.q.get('loc'), ''), trang(x.q)
     tong = x.db.execute(f'SELECT COUNT(*) FROM tb_tin WHERE {dk}', (x.user['id'],)).fetchone()[0]
     ds = rows(x.db.execute(f"""SELECT {COT},khoa,ban_tin_id IS NOT NULL AND loai='cong_ty' hoi_lai,xem FROM tb_tin WHERE {dk} ORDER BY doc<>'',CASE WHEN doc<>'' THEN 0 WHEN muc='gap' THEN 0 WHEN muc='lam' THEN 1 ELSE 2 END,luc DESC,id DESC LIMIT ? OFFSET ?""",
                            (x.user['id'], moi, (t - 1) * moi)))
