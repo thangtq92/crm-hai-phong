@@ -257,7 +257,7 @@ def _don_pos(db, cid, d):
         mon[m['ma']] = mon.get(m['ma'], 0) + m['so_luong']
     hop, nghi, huy = [], [], d['tt'] == 'Hủy đơn'
     for o in db.execute("""SELECT id,total,ship,subtotal,discount,status,ABS(julianday(substr(created,1,10))-julianday(?)) lech FROM orders
-            WHERE (customer_id=? OR phone=?) AND nguon<>'' AND ma_don_cu IS NULL AND lech<=?""", (d['ngay'], cid, d['sdt'], pk_gop.LECH_NGAY)):
+            WHERE id IN(SELECT id FROM orders WHERE customer_id=? UNION SELECT id FROM orders WHERE phone=? AND nguon<>'') AND nguon<>'' AND ma_don_cu IS NULL AND lech<=?""", (d['ngay'], cid, d['sdt'], pk_gop.LECH_NGAY)):
         cua = pk_gop.mon_cua(db, o['id'])
         diem = pk_gop.diem(d['tong'], mon, (o['total'], o['total'] - o['ship'], o['subtotal'] - o['discount']), cua)
         if diem and (o['status'] == 'Hủy đơn') == huy:

@@ -96,13 +96,13 @@ def ds_don(x):
     tach = don_pos.co() and not x.q.get('q') and not khach
     dem, muc, so, tinh, ds_nhom = don_so.dem_tab(nhom, loc, tt, tach)
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
-        ids = don_so.lay_trang(x.db, dk, a, ds_nhom, loc == 'tre', 'moi', True, 500, 0)
+        ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', 'moi', True, 500, 0)
         tt_don = dict(x.db.execute('SELECT id,status FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())
         return {'ds': [{'id': i, 'status': tt_don[i]} for i in ids]}
     tong = so['tong']
     moi = min(doc_int(x.q.get('moi_trang') or 50, 'Số dòng', 1), 200)
     trang = min(doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), max(1, -(-tong // moi)))  # quá trang cuối thì về trang cuối
-    ids = don_so.lay_trang(x.db, dk, a, ds_nhom, loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', moi, (trang - 1) * moi) if tong else []
+    ids = don_so.lay_trang(x.db, dk, a, ds_nhom, tong, loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', moi, (trang - 1) * moi) if tong else []
     dong = {d['id']: d for d in rows(x.db.execute(f"""SELECT o.*, {muc_don.case()} muc, c.name, c.dnc, c.anh, c.xung_ho, (SELECT name FROM users u WHERE u.id=o.user_id) user_name,
           (SELECT name FROM users u WHERE u.id=o.created_by) nguoi_tao FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id IN(SELECT value FROM json_each(?))""", (json.dumps(ids),)))}
     ds = [dong[i] for i in ids]

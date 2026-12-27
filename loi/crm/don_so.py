@@ -13,7 +13,7 @@ core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS don_nhom(id INTEGER PRIMARY KEY, khoa TEXT NOT NULL UNIQUE);
 CREATE TABLE IF NOT EXISTS don_so(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER, cua_hang TEXT, created TEXT NOT NULL, han TEXT, total INTEGER NOT NULL,
   nhom INTEGER NOT NULL, di TEXT, cod INTEGER, so_don INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS ds_ngay ON don_so(created, nhom, han, total, user_id, customer_id);
+CREATE INDEX IF NOT EXISTS ds_moi ON don_so(created, id, nhom, han, total, user_id, customer_id);
 CREATE INDEX IF NOT EXISTS ds_nhom ON don_so(nhom, han, total);
 CREATE INDEX IF NOT EXISTS ds_khach ON don_so(customer_id, nhom, han, total, created);
 CREATE INDEX IF NOT EXISTS ds_di ON don_so(di) WHERE di IS NOT NULL;
@@ -148,9 +148,10 @@ def dem_tab(g, loc, tt, tach):
 XEP = {'moi': 'o.created', 'di': 'o.di', 'tien': 'o.total', 'cod': 'o.cod', 'so_don': 'o.so_don'}
 
 
-def lay_trang(db, dk, a, nhom, tre, xep, giam, lay, bo):
-    """Số đơn của một trang. Đơn không có số để so thì luôn đứng cuối."""
-    dk, a = [*dk, 'o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
+def lay_trang(db, dk, a, nhom, tong, tre, xep, giam, lay, bo):
+    """Số đơn của một trang. Đơn không có số để so thì luôn đứng cuối.
+    tong: số đơn khớp. Nhiều đơn khớp thì đi theo ngày lên đơn, đủ trang là dừng (dấu + bảo máy đừng gom theo nhóm rồi xếp lại tất cả)."""
+    dk, a = [*dk, ('+' if tong > 2000 else '') + 'o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
     if xep:
         cot, chieu = XEP[xep], 'DESC' if giam else 'ASC'
         xep = f'{cot} IS NULL, {cot} {chieu}, CASE WHEN {cot} IS NULL THEN -o.id ELSE {"-" if giam else ""}o.id END'

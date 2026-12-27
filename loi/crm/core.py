@@ -160,6 +160,7 @@ CREATE INDEX IF NOT EXISTS d_ma ON don_dong(ma, order_id);
 CREATE INDEX IF NOT EXISTS o_tao ON orders(created);
 CREATE INDEX IF NOT EXISTS o_ngoai ON orders(ma_ngoai) WHERE ma_ngoai<>'';
 CREATE INDEX IF NOT EXISTS o_vd ON orders(ma_vd) WHERE ma_vd<>'';
+CREATE INDEX IF NOT EXISTS o_sdt ON orders(phone) WHERE nguon<>'';
 CREATE UNIQUE INDEX IF NOT EXISTS o_ma ON orders(ma_gui) WHERE ma_gui IS NOT NULL;
 -- Việc đã quá hạn mà bị dời ngày hoặc hủy thì nhớ là trễ, để báo cáo Đúng hẹn không bị đẹp lên nhờ dời ngày
 CREATE TRIGGER IF NOT EXISTS t_tre_doi AFTER UPDATE OF due ON tasks WHEN NEW.due>OLD.due AND OLD.due<date('now','localtime') AND OLD.status<>'tam_dung'
