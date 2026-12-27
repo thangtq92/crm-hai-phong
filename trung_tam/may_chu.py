@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, nen, nhip_song, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -77,8 +77,10 @@ class H(BaseHTTPRequestHandler):
         try:
             self.xu_ly(method)
         finally:
-            if self.ma_tra:
-                suc_khoe.do(method, self.sach, self.ma_tra, (self.xong - self.dau) * 1000, self.ip(), self.co_nguoi, self.so_byte)
+            if self.ma_tra and not (self.sach == nhip_song.DUONG and self.ma_tra == 200):  # sa bàn tự hỏi 5 giây một lần, tính vào thì hệ thống yên cũng thành đông
+                ms = (self.xong - self.dau) * 1000
+                nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
+                suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
 
     def send_response(self, code, message=None):
         self.ma_tra, self.xong = code, time.perf_counter()

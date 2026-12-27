@@ -68,6 +68,33 @@ with May(8726) as m:
     for t in ('hr', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
+    # Sa bàn điều hành: đếm đúng, không tự đếm lượt hỏi của mình, giữ quyền xem
+    from trung_tam import nhip_song as ns
+    nay = int(ns.time.time() // ns.O)
+    for d, code, ms in (('/tt/api/toi', 200, 100), ('/tt/api/toi', 500, 300), ('/tt/api/toi', 403, 1), ('/tt/js/a.js', 200, 1), ('/healthz', 200, 1)):
+        ns.dem(d, code, ms, 10)
+    r = ns._gop(ns._o, nay, nay + 2)
+    m.kt('sa bàn: tệp giao diện chỉ tính byte, lượt bị từ chối không kéo thời gian chờ xuống', r == [3, 1, 1, 40, 1, 100], r)
+    for i in range(500):
+        ns._o.setdefault(i, {})
+    ns._o[nay + 1] = {}
+    ns._o.pop(nay, None)
+    ns.dem('/tt/api/toi', 200, 1, 1)
+    m.kt('sa bàn: ô cũ quá 6 phút bị bỏ, bộ nhớ không phình', len(ns._o) <= ns.SO_O + 14, len(ns._o))
+    ns.time.sleep(6)
+    n0 = chu.get(ns.DUONG)[1]
+    for _ in range(20):
+        ma, kq = chu.get(ns.DUONG)
+    ns.time.sleep(6)
+    ma, kq = chu.get(ns.DUONG)
+    m.kt('sa bàn: hỏi liên tục không làm tăng số lượt', ma == 200 and kq['phut'] <= n0['phut'], (n0['phut'], kq.get('phut')))
+    m.kt('sa bàn: đủ 60 ô, ba đồng hồ, có Trung tâm và lượt bị từ chối', len(kq['vong']) == 60 and len(kq['may']) == 3 and kq['noi'][0]['ma'] == 'trung-tam' and sum(v[2] for v in kq['vong']) > 0, kq['vong'])
+    m.kt('sa bàn: sự kiện không có tên người, địa chỉ mạng', not any(t in json.dumps(kq, ensure_ascii=False) for t in ('127.0.0.1', 'ten_dang_nhap')) and any(t['loai'] == 'mo' for t in kq['tin']) == bool([t for t in kq['tin'] if 'người mở' in t['chu']]))
+    ma, gd = m.nguoi('gd').get(ns.DUONG)
+    m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
+    m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
+    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'css/sa-ban.css'):
+        m.kt(f'sa bàn: tải được {t}', Nguoi(m.cong).get('/tt/' + t)[0] == 200)
     # Lịch sử Golive
     from trung_tam import golive
     mau = '''| Phiên bản | Lên lúc | Nội dung chính | Tên gói |
