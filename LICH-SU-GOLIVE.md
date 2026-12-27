@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.63 (đang chạy)** | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
+| **3.64 (đang chạy)** | 27/12/2026 21:40 | Dự án Dịch vụ: kế hoạch, giao việc, duyệt hai bên; mở Vinalift và EIA | gd4bda063 |
+| 3.63 | 27/12/2026 19:59 | Hướng dẫn: hình mới cho các màn vừa đổi; khối Hiệu năng hết cắt chữ | gc285d547 |
 | 3.62 | 27/12/2026 19:49 | Thông tin của tôi: tự đổi avatar, email, ngày sinh, mật khẩu; tài khoản mới đăng nhập bằng email hoặc số điện thoại | g2b9f3a97 |
 | 3.61 | 27/12/2026 19:29 | Trang của tôi và Bảng vinh danh khi đăng nhập; chặn gửi dồn trong chat; khối Hiệu năng, chịu tải | gde5ac0a1 |
 | 3.60 | 27/12/2026 19:09 | Giao việc nhiều người, ảnh, link, chia sẻ; báo xong kèm kết quả; phản hồi trong 30 phút và báo cáo | g51bb37e5 |
@@ -91,6 +92,27 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.64, 27/12/2026 21:40
+
+**Cập nhật**
+- Tạo dự án hỏi loại trước: Bán lẻ, hoặc Dịch vụ cho công ty khác. Dự án dịch vụ có Tổng quan, Kế hoạch và hạng mục, Chờ duyệt, Kho tri thức, với bốn vai trò riêng.
+- Mở hai dự án nội bộ Vinalift và EIA. Kế hoạch còn trống, người quản lý thêm hạng mục.
+- Gán người vào hạng mục thì người đó có ngay phiếu việc và chuông báo. Nhận, gửi duyệt trên phiếu; đổi hạn, đổi người trong kế hoạch thì phiếu đổi theo.
+- Tổng quan công ty và Trang của tôi có tiến độ dự án dịch vụ, để riêng, không cộng vào doanh số.
+- Hướng dẫn: thêm bài Làm dự án cho công ty khác, sửa bốn bài liên quan.
+
+**Đã sửa lỗi**
+- Không có.
+
+**Lỗi phát hiện, chưa sửa**
+- Bộ kiểm lõi chạy với dự án Thezela hỏng 4 phép ở nhóm đơn hàng, có từ trước đợt này.
+
+**Nguy cơ còn lại**
+- Thêm hai dự án là thêm hai tiến trình, máy chủ dùng thêm khoảng 130 đến 250 MB bộ nhớ.
+- Khách chưa đăng nhập được, Hải Phong ghi hộ kết quả khách duyệt.
+- Người giữ quyền lập kế hoạch giao được cho mọi thành viên dự án, không theo quản lý trực tiếp.
+- Bản quay lại: `/root/truoc-gd4bda063.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.63, 27/12/2026 19:59
 
