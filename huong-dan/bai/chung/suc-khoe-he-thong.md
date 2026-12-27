@@ -150,6 +150,11 @@ Dòng chữ đầu màn màu xanh, không còn cảnh báo đang mở, Sổ lỗ
 
 Khối [[Hiệu năng, chịu tải]] có hai phần:
 
+:::hinh ht-chiu-tai Khối Hiệu năng, chịu tải
+that | Số thật 7 ngày | Nhãn cạnh tên khối cho biết ngay CRM đang nhanh hay chậm.
+thu | [[Mức thử]] | Mỗi dòng là một lần thử với số đơn và số người khác nhau.
+:::
+
 - Hàng ô là số thật 7 ngày qua: mỗi lượt mở phải chờ bao lâu, lúc đông nhất có mấy người dùng cùng lúc, có lượt nào hỏng không.
 - Bảng [[Mức thử]] là kết quả thử trên một bản sao với dữ liệu bịa, để biết trước khi đơn tăng gấp nhiều lần thì chỗ nào chậm. Việc thử không chạm vào CRM đang dùng.
 

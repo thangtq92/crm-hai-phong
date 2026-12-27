@@ -30,7 +30,7 @@ for (const s of ds) try {
   }
   await g('Page.navigate', { url: U + '/healthz?' + n }); await ngu(150); await g('Page.navigate', { url: U + s.trang }); await ngu(s.cho || 1800); await js(TRO);
   for (const b of s.buoc || []) { const k = await js(b); if (k !== undefined) console.log('  →', JSON.stringify(k).slice(0, 3000)); }
-  await js(`document.querySelectorAll('.chip-mau,.ve-dau,.bao-ban-moi').forEach(e=>e.style.display='none');document.activeElement?.blur();`); await ngu(400);
+  await js(`document.querySelectorAll('.chip-mau,.ve-dau,.bao-ban-moi,.bm-hop').forEach(e=>e.style.display='none');document.activeElement?.blur();`); await ngu(400);
   const lo = (await js(`return [...document.querySelectorAll('body *')].filter(e=>thay(e)&&!e.children.length).map(e=>e.value||e.textContent).join('\\n')`)).match(CAM); if (lo) throw Error('còn chữ phải che: ' + lo[0]);
   const v = await js(`const c=${JSON.stringify(s.cat || null)};let v=[0,0,innerWidth,innerHeight];if(Array.isArray(c))v=c;else if(c){const e=tim(c);if(!e)throw Error('Không thấy khung cắt');const r=e.getBoundingClientRect();v=[Math.max(0,r.left),Math.max(0,r.top),0,0];v[2]=Math.min(innerWidth,r.right)-v[0];v[3]=Math.min(innerHeight,r.bottom)-v[1]}return v`);
   const diem = {}, thieu = [];

@@ -50,6 +50,14 @@ Sai phòng, chức danh, ngày vào làm hay quản lý trực tiếp thì báo 
 
 Bấm tên của bạn ở góc màn hình, chọn [[Thông tin của tôi]]. Trên điện thoại, trong dự án thì bấm Thêm rồi bấm hình người cạnh tên bạn.
 
+:::hinh ns-thong-tin-toi Hộp Thông tin của tôi
+anh | Chọn ảnh | Đổi avatar.
+ten | [[Email]] | Nơi nhận thư nhắc của công ty.
+ngay | [[Ngày sinh]] | Chọn trên lịch hoặc gõ thẳng.
+mk | [[Đổi mật khẩu]] | Mở hộp nhập mật khẩu đang dùng và mật khẩu mới.
+luu | [[Lưu]] | Bấm thì thay đổi mới được ghi.
+:::
+
 - Muốn đổi avatar thì bấm Chọn ảnh, rồi Lưu.
 - Sửa [[Email]], [[Ngày sinh]], [[Giới tính]] ngay trong hộp đó.
 - Muốn đổi mật khẩu thì bấm [[Đổi mật khẩu]], nhập mật khẩu đang dùng rồi nhập mật khẩu mới. Các máy khác đang vào sẽ bị đăng xuất.

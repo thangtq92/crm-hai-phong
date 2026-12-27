@@ -30,6 +30,13 @@ Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũn
 
 Chọn [[Tuần này]], [[Tháng này]] hoặc [[Tháng trước]]. Mỗi mục lên bảng tối đa {{trung_tam/vinh_danh.py:DAU}} người. Hạng 1 nhận huy hiệu [[Kim cương]], hạng 2 [[Vàng]], hạng 3 [[Bạc]], hạng 4 và 5 [[Đồng]].
 
+:::hinh tto-vinh-danh Bảng vinh danh ở nửa dưới của Trang của tôi
+ky | Kỳ đang xem | Tuần này, tháng này hoặc tháng trước.
+nhat | Người đứng đầu | Mang huy hiệu Kim cương. Bạn không có quyền xem số tiền của người đó thì chỉ thấy chữ Hạng 1.
+hang | Hạng 4 và 5 | Đứng cạnh ba người đầu.
+mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối thẻ.
+:::
+
 | Mục | Ai đứng đầu | Cần ít nhất |
 |---|---|---|
 | [[Ngôi sao doanh số]] | Tổng doanh số ở mọi dự án cao nhất | Có đơn trong kỳ |
