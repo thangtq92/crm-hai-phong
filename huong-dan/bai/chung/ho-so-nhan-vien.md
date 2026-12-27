@@ -26,6 +26,8 @@ CRM nhắc hợp đồng và thử việc trước {{trung_tam/ns_nen.py:CAI_DAT
 
 ## Nhận người mới
 
+Tạo tài khoản CRM thì hồ sơ có luôn, chỉ cần mở ra điền tiếp phòng, quản lý, ngày vào làm. Người chưa cần tài khoản thì bấm [[Thêm nhân viên]].
+
 :::hinh ns-nv-them Những ô ảnh hưởng tới chấm công, đơn từ và phép
 tk | [[Tài khoản CRM]] | Nối với tài khoản của người đó. Chưa nối thì họ chưa tự chấm công, gửi đơn được.
 phong | [[Phòng chính]] | Người chưa chọn quản lý riêng thì theo trưởng phòng.

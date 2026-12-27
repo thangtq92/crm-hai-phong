@@ -245,7 +245,7 @@ def chay(la, db, goc):
     kt('/admin: không gửi lệnh vào được, không đặt dự án tên admin', chu.post('/admin', {})[0] == 404 and chu.get('/admin/api/soi')[0] == 404 and "CAM = {'admin'" in open(os.path.join(DAY, 'du_an.py'), encoding='utf-8').read())
     kt('Có tham số thì ở lại Trung tâm', tv.get('/?toi=mk')[0] == 200)
     kt('Thiếu gạch cuối thì chuyển', tv.get('/mot')[0] == 302 and tv.td['location'] == '/mot/')
-    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': [], 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
+    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': ['cham-cong', 'don-tu', 'ho-so-toi', 'phieu-luong'], 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
     kt('Lãnh đạo chỉ xem tổng quan', them(chu, i_ld, 'mot', '')[0] == 200 and ld.get('/mot/api/soi')[0] == 403 and [d['ma'] for d in ld.get('/tt/api/tong-quan')[1]['ds']] == ['mot'])
     kt('Lãnh đạo không sửa nhân sự', ld.get('/tt/api/nhan-su')[0] == 403)
     kt('Thành viên không nhận quyền chỉ xem tổng quan', them(chu, i_hai, 'mot', '')[0] == 400)
