@@ -121,11 +121,20 @@ def _pos(db):
     return dict(luc=luc or '', loi=ch.get('dung') or (r['loi'] if r else ''))
 
 
+def _dung_hen(db, tu, den):
+    """Việc tới hạn và việc làm đúng hẹn của cả đội trong kỳ, cùng câu tính với báo cáo Nhân sự (việc chưa có người giữ không tính)."""
+    from .bc_nhan_su import DUNG_HEN  # muộn để khỏi vòng
+    nay = hom_nay()
+    r = db.execute(f'SELECT COALESCE(SUM(viec_han),0) viec_han, COALESCE(SUM(dung_hen),0) dung_hen FROM ({DUNG_HEN} AND owner_id>0 GROUP BY 1)', (tu, min(den, nay), nay)).fetchone()
+    return dict(r)
+
+
 def _tinh(db, ky, truoc):
     luat = du_an.luat()
     (nay, nguon), (cu, nguon_cu) = _ky(db, luat, *ky), _ky(db, luat, *truoc)
     if nguon and nguon_cu and nguon.split(',')[0] != nguon_cu.split(',')[0]:
         nguon += f". Kỳ trước: {nguon_cu.split(',')[0]}"
+    nay.update(_dung_hen(db, *ky))
     nguoi, chua = _nguoi(db, luat, ky, truoc)
     return dict(nay=nay, truoc=cu, nguoi=nguoi, chua_gan=chua, ads_nguon=nguon)
 

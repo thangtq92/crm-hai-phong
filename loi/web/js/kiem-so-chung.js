@@ -1,11 +1,13 @@
 'use strict';
 /* Phần vẽ chung của màn Kiểm tra dữ liệu: trong từng dự án (kiem-so.js) và ở Trung tâm (trung_tam/web/js/kiem-so.js).
-   KS.man(el, q, n): n = { id, lay(), chay(), dong(p, trang, bo), bo(p, khoa, ly_do), boLai(p, khoa), loc(d), ngoai(p) }
+   KS.man(el, q, n): n = { id, lay(), chay(), dong(p, trang, bo), bo(p, khoa, ly_do), boLai(p, khoa), loc(d), tam(d, da), ngoai(p) }
    lay() trả { ds, dang, duoc_bo, han_bo, luc }. Mỗi phép: { ma, ten, nhom, muc, tt, so, tien, bo, doi, luc, loi, vi_sao, cach_sua, duong } và nếu ở Trung tâm: { da, ten_da }.
    tt: dat, co, chua_nguon, hong. Hai loại sau so = null, không bao giờ hiện thành 0 */
 const KS = {
   NHOM: { tien: 'Tiền và đơn', kho: 'Kho và giá', khach: 'Khách và chăm sóc', pos: 'Đồng bộ POS', qc: 'Quảng cáo', ns: 'Nhân sự, lương', quyen: 'Phân quyền', cau_hinh: 'Cấu hình thiếu', dung: 'Chưa ai dùng' },
-  NGAN: { khach: 'Khách hàng', pos: 'POS', ns: 'Nhân sự', cau_hinh: 'Cấu hình' }, /* tên ngắn trên hàng lọc, để mười nhóm vừa một hàng */
+  NGAN: { khach: 'Khách hàng', ns: 'Nhân sự', cau_hinh: 'Cấu hình' }, /* tên ngắn trên ô lọc */
+  HINH: { tien: 'tien', kho: 'kho', khach: 'khach', pos: 'hai_chieu', qc: 'loa', ns: 'nguoi', quyen: 'khoa', cau_hinh: 'caidat', dung: 'dong_ho' },
+  MAU: { nguy: 'do', canh: 'vang', goi_y: 'xanh' }, /* màu ô nhóm và ô hình của phép: theo việc nặng nhất ở đó */
   MUC: [['nguy', 'Cần xử lý ngay', 'xau'], ['canh', 'Cần chú ý', 'chu-y'], ['goi_y', 'Gợi ý', 'moi']],
   mo: new Map(), /* phép đang mở: khóa -> { trang, bo }. Giữ lại khi màn tự làm mới */
   khoa: p => (p.da || '') + ':' + p.ma,
@@ -14,11 +16,38 @@ const KS = {
   /* Chỉ hiện đường dẫn khi người xem vào được màn đó */
   vaoDuoc: d => !!d && App.duocVao(d.slice(1).split('?')[0]),
 
-  dauPhep(p) {
+  /* Mức nặng nhất trong một nhóm phép */
+  nang: ds => KS.MUC.find(([m]) => ds.some(p => p.muc === m))?.[0],
+  tienGon: n => n ? BD.tienGon(n) : '',
+
+  /* Hàng ô nhóm có vấn đề, nhóm nặng nhất đứng trước. Trên sáu ô thì chia hai hàng */
+  oNhom(co, chonN) {
+    const ds = Object.keys(KS.NHOM).map(k => [k, co.filter(p => p.nhom === k)]).filter(([k, l]) => l.length || k === chonN), bac = l => { const i = KS.MUC.findIndex(([m]) => m === KS.nang(l)); return i < 0 ? 9 : i; };
+    if (!ds.length) return '';
+    ds.sort((a, b) => bac(a[1]) - bac(b[1]) || KS.cong(b[1], 'tien') - KS.cong(a[1], 'tien') || KS.cong(b[1], 'so') - KS.cong(a[1], 'so'));
+    const phu = l => [`${fmt.so(l.length)} phép`, KS.tienGon(KS.cong(l, 'tien'))].filter(Boolean).join(', '), o1 = (khoa, ten, l, icon_, mau) => ({ khoa, ten, so: KS.cong(l, 'so'), phu: phu(l), icon: icon_, mau });
+    const o_ = [o1('', 'Tất cả', co, 'dich', 'xam'), ...ds.map(([k, l]) => o1(k, KS.NGAN[k] || KS.NHOM[k], l, KS.HINH[k], KS.MAU[KS.nang(l)] || 'xam'))];
+    return html`<div class="${o_.length > 6 ? `ks-hai-hang ks-n${Math.ceil(o_.length / 2)}` : ''}">${Tam.nhom({ thuoc: 'data-nhom', dang: chonN, nhan: 'Nhóm phép kiểm, số lớn là số dòng cần xem', ds: o_ })}</div>`;
+  },
+
+  /* Hàng tấm: tiền liên quan, nằm ở nhóm nào, việc nào vừa tăng. them(co) là tấm riêng của Trung tâm */
+  tam(co, ds, chonN, them) {
+    if (!co.length) return '';
+    const tien = KS.cong(ds, 'tien'), dong = l => fmt.so(KS.cong(l, 'so')), muc = m => ds.filter(p => p.muc === m), nhom = Object.keys(KS.NHOM).map(k => ({ khoa: k, ten: KS.NGAN[k] || KS.NHOM[k], so: KS.cong(co.filter(p => p.nhom === k), 'tien') })).filter(x => x.so > 0).sort((a, b) => b.so - a.so);
+    const tang = ds.filter(p => p.doi > 0).sort((a, b) => b.doi - a.doi).slice(0, 4), max = Math.max(...tang.map(p => p.doi));
+    return Tam.luoi([
+      Tam.tien({ icon: tien ? 'tien' : 'dich', ten: tien ? 'Số tiền liên quan' : 'Số dòng cần xem', so: tien ? fmt.tien(tien) : dong(ds), phu: tien ? 'Đơn dính hai phép được cộng hai lần' : '', duoi: [[dong(muc('nguy')), 'dòng xử lý ngay'], [dong(muc('canh')), 'dòng cần chú ý'], [fmt.so(ds.length), 'phép có vấn đề']] }),
+      them?.(co) || '',
+      nhom.length > 1 ? Tam.dai({ icon: 'bieudo', ten: 'Tiền nằm ở nhóm nào', thuoc: 'data-nhom', dang: chonN, ds: nhom.map((x, i) => ({ ...x, chu: BD.tienGon(x.so), mau: Tam.MAU[i] })) }) : '',
+      tang.length ? Tam.the({ icon: 'canh', ten: 'Vừa tăng', phu: 'so với hôm trước' }, html`<div class="ks-tang-ds">${tang.map(p => html`<button type="button" data-toi="${KS.khoa(p)}"><span>${p.ten}${p.ten_da ? html` <small>${p.ten_da}</small>` : ''}</span><b class="so">+${fmt.so(p.doi)}</b><i style="width:${(p.doi / max * 100).toFixed(1)}%"></i></button>`)}</div>`) : '',
+    ]);
+  },
+
+  dauPhep(p, max) {
     const mo = KS.mo.has(KS.khoa(p));
     return html`<button type="button" class="ks-dau" data-phep="${KS.khoa(p)}" aria-expanded="${String(mo)}">
-      <span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${KS.NHOM[p.nhom] || ''}${p.doi ? html`, <em class="${p.doi > 0 ? 'ks-tang' : 'ks-giam'}">${p.doi > 0 ? 'thêm' : 'bớt'} ${fmt.so(Math.abs(p.doi))} so với hôm trước</em>` : ''}</small></span>
-      <span class="ks-so so"><b>${fmt.so(p.so)}</b><small>${p.tien ? fmt.tien(p.tien) : 'dòng'}</small></span>${icon('xuong')}</button>`;
+      <i class="ks-hinh ks-${p.muc}">${icon(KS.HINH[p.nhom] || 'dich')}</i><span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${KS.NHOM[p.nhom] || ''}${p.doi ? html`, <em class="${p.doi > 0 ? 'ks-tang' : 'ks-giam'}">${p.doi > 0 ? 'thêm' : 'bớt'} ${fmt.so(Math.abs(p.doi))} so với hôm trước</em>` : ''}</small></span>
+      <span class="ks-so so"><b>${fmt.so(p.so)}</b><small>${p.tien ? fmt.tien(p.tien) : 'dòng'}</small>${p.tien && max ? html`<i class="ks-vach ks-${p.muc}" aria-hidden="true"><i style="width:${(p.tien / max * 100).toFixed(1)}%"></i></i>` : ''}</span>${icon('xuong')}</button>`;
   },
 
   bang(p, d, st, duocBo) {
@@ -55,18 +84,16 @@ const KS = {
     const ve1 = () => {
       het = d.ds.filter(p => !q.da || (p.da || 'tt') === q.da);
       const co = het.filter(p => p.tt === 'co'), nhom = Object.keys(KS.NHOM).filter(k => het.some(p => p.nhom === k)), chonN = nhom.includes(q.nhom) ? q.nhom : '', ds = chonN ? het.filter(p => p.nhom === chonN) : het;
-      const cua = tt => ds.filter(p => p.tt === tt && p.luc !== ''), chua = ds.filter(p => p.luc === ''), dat = cua('dat'), hong = cua('hong'), nguon = cua('chua_nguon'), nguy = co.filter(p => p.muc === 'nguy'), canh = co.filter(p => p.muc === 'canh');
-      const o = (ten, l, them) => oSo({ ten, so: fmt.so(KS.cong(l, 'so')), phu: l.length ? `ở ${fmt.so(l.length)} phép kiểm` : 'Không có', ...them }), tien = KS.cong(co, 'tien'), dang = d.dang;
+      const cua = tt => ds.filter(p => p.tt === tt && p.luc !== ''), chua = ds.filter(p => p.luc === ''), dat = cua('dat'), hong = cua('hong'), nguon = cua('chua_nguon');
+      const dang = d.dang, coDs = ds.filter(p => p.tt === 'co'), max = Math.max(0, ...coDs.map(p => p.tien || 0));
       const veHong = l => l.length ? html`<section class="khoi ks-khoi"><div class="ks-tieu"><h2>${fmt.so(l.length)} phép bị hỏng, chưa biết đúng hay sai</h2></div>${l.map(p => html`<div class="ks-yen"><span class="ks-ten"><b>${p.ten}</b><small>${p.ten_da ? html`<i class="ks-da">${p.ten_da}</i>` : ''}${p.loi || 'Chưa kiểm được, xem lý do trong dự án'}</small></span><span class="tt xau">Kiểm hỏng</span></div>`)}</section>` : '';
       const daKiem = het.some(p => p.luc !== '');
       ve(goc, html`<div class="dau"><div><h1>Kiểm tra dữ liệu</h1><p>${dang ? 'Đang kiểm lại, số sẽ tự cập nhật' : d.luc ? `Kiểm gần nhất ${fmt.gio(d.luc)}` : 'Chưa kiểm lần nào'}</p></div>
           ${d.duoc_bo ? html`<button type="button" class="nut chinh" data-chay ${dang ? 'disabled' : ''}>${icon('lap')}<span>${dang ? `Đang kiểm ${dang.tong ? `${dang.xong}/${dang.tong}` : ''}` : 'Kiểm lại'}</span></button>` : ''}</div>
-        ${daKiem ? html`<div class="dai-so ks-dai">${o('Cần xử lý ngay', nguy, { icon: 'canh', mau: 'do' })}${o('Cần chú ý', canh, { icon: 'chuong', mau: 'vang' })}
-          ${oSo({ ten: 'Số tiền liên quan', so: fmt.tien(tien), icon: 'tien', mau: 'xanh', phu: 'Một đơn có thể nằm ở nhiều phép', giai: 'Cộng số tiền ở mọi phép đang có vấn đề. Đơn dính hai phép thì được cộng hai lần' })}</div>` : ''}
         ${n.loc?.(d) || ''}
-        <div class="loc ks-loc"><div class="tab" role="group" aria-label="Nhóm phép kiểm"><button type="button" data-nhom="" aria-pressed="${String(!chonN)}">Tất cả ${dem(co.length)}</button>${nhom.map(k => { const s = co.filter(p => p.nhom === k).length; return html`<button type="button" data-nhom="${k}" aria-pressed="${String(k === chonN)}">${KS.NGAN[k] || KS.NHOM[k]}${s ? html` ${dem(s)}` : ''}</button>`; })}</div></div>
+        ${daKiem ? html`${KS.oNhom(co, chonN)}${KS.tam(co, coDs, chonN, n.tam && (() => n.tam(d, q.da || '')))}` : ''}
         ${KS.MUC.map(([m, ten, lop]) => { const l = KS.xep(ds.filter(p => p.tt === 'co' && p.muc === m)); return l.length ? html`<section class="khoi ks-khoi"><div class="ks-tieu"><h2>${ten}</h2><span class="tt ${lop}">${fmt.so(l.length)} phép</span></div>
-          ${l.map(p => html`<div class="ks-phep" data-khoi="${KS.khoa(p)}">${KS.dauPhep(p)}<div class="ks-than" ${KS.mo.has(KS.khoa(p)) ? '' : 'hidden'}></div></div>`)}</section>` : ''; })}
+          ${l.map(p => html`<div class="ks-phep" data-khoi="${KS.khoa(p)}">${KS.dauPhep(p, max)}<div class="ks-than" ${KS.mo.has(KS.khoa(p)) ? '' : 'hidden'}></div></div>`)}</section>` : ''; })}
         ${daKiem && !ds.some(p => p.tt === 'co') && dat.length ? html`<section class="khoi">${trong('Không thấy chỗ nào bất thường', hong.length || nguon.length ? 'Chỉ tính các phép đã kiểm được. Xem thêm phần chưa kiểm được bên dưới.' : '')}</section>` : ''}
         ${veHong(hong)}
         ${chua.length ? html`<section class="khoi">${trong(`${fmt.so(chua.length)} phép chưa kiểm lần nào`, d.duoc_bo ? 'Bấm Kiểm lại để chạy ngay, hoặc chờ lượt tự chạy sau 3 giờ sáng.' : 'CRM tự kiểm sau 3 giờ sáng mỗi ngày.')}</section>` : ''}
@@ -84,7 +111,8 @@ const KS = {
       b.setAttribute('aria-expanded', String(mo)); h.hidden = !mo; if (mo) veThan(tim(k));
     });
     on(goc, 'click', '[data-nhom]', b => di({ nhom: b.dataset.nhom }));
-    on(goc, 'change', '[name=da]', s => di({ da: s.value, nhom: '' }));
+    on(goc, 'click', '[data-da]', b => di({ da: b.dataset.da === q.da ? '' : b.dataset.da, nhom: '' }));
+    on(goc, 'click', '[data-toi]', b => { const h = $(`[data-khoi="${CSS.escape(b.dataset.toi)}"]`, goc), n1 = h && $('.ks-dau', h); if (!n1) return; if (n1.getAttribute('aria-expanded') !== 'true') n1.click(); h.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     on(goc, 'click', '.phan-trang [data-trang]', b => { const p = cua(b); KS.mo.set(KS.khoa(p), { ...KS.mo.get(KS.khoa(p)), trang: +b.dataset.trang }); veThan(p); });
     on(goc, 'click', '[data-xem]', b => { const p = cua(b); KS.mo.set(KS.khoa(p), { trang: 1, bo: !!b.dataset.xem }); veThan(p); });
     on(goc, 'click', '[data-chay]', b => App.lam(b, async () => { await n.chay(); await tai(); theoDoi(); }));

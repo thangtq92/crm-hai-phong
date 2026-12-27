@@ -40,7 +40,7 @@ const BD = (() => {
     const vs = truc(max, dang === 'so'), dinh = vs.at(-1), tren = 10, duoi = 24, goc = cao; let day = cao - duoi;
     ve(host, html`<div class="bd"><div data-ve></div><div class="bd-tip" hidden></div></div>`);
     const boc = host.firstElementChild, noi = $('[data-ve]', boc), tip = $('.bd-tip', boc);
-    let rongCu = 0, dangO = -1, trai = 0, bang = 0;
+    let rongCu = 0, dangO = -1, trai = 0, bang = 0; const dien = Dong.vuaCham();
     const y = v => day - (v / dinh) * (day - tren);
     const dung = rong => {
       trai = Math.max(...vs.map(v => gon(dang, v, dinh).length)) * 7 + 10; bang = (rong - trai) / n;
@@ -48,7 +48,7 @@ const BD = (() => {
       ve(noi, html`<svg width="${rong}" height="${cao}" tabindex="0" role="img" aria-label="${moTa || loat.map(l => l.ten).join(', ')}. Dùng phím mũi tên trái, phải để xem từng mốc">
         ${vs.map(v => html`<line class="ke" x1="${trai}" x2="${rong}" y1="${y(v)}" y2="${y(v)}"/><text x="${trai - 8}" y="${y(v) + 4}" text-anchor="end">${gon(dang, v, dinh)}</text>`)}
         ${nhan.map((_, i) => html`<rect class="vung" data-i="${i}" x="${trai + bang * i}" y="0" width="${bang}" height="${day}"/>`)}
-        <g pointer-events="none">${veHinh({ x, y, bang, day, trai, rong })}</g>
+        <g pointer-events="none">${veHinh({ x, y, bang, day, trai, rong, dien: dien && !rongCu })}</g>
         ${nhan.map((t, i) => i % cach === 0 && x(i) < rong - 8 ? html`<text x="${x(i) + 18 > rong ? rong : x(i)}" y="${cao - 6}" text-anchor="${x(i) + 18 > rong ? 'end' : 'middle'}">${t}</text>` : '')}</svg>`);
     };
     const hien = i => {
@@ -68,10 +68,10 @@ const BD = (() => {
       if (d) { e.preventDefault(); hien(dangO < 0 ? (d > 0 ? 0 : n - 1) : Math.max(0, Math.min(n - 1, dangO + d))); }
       if (e.key === 'Escape') an();
     });
-    new ResizeObserver(() => { const r = Math.floor(host.clientWidth), k = host.closest('.dang-phong'), c = k ? Math.max(goc, Math.round(innerHeight * .62 / Math.min(2, $$('.bd', k).length))) : goc; if (r > 100 && (r !== rongCu || c !== cao)) { rongCu = r; cao = c; day = c - duoi; an(); dung(r); } }).observe(host);
+    new ResizeObserver(() => { const r = Math.floor(host.clientWidth), k = host.closest('.dang-phong'), c = k ? Math.max(goc, Math.round(innerHeight * .62 / Math.min(2, $$('.bd', k).length))) : goc; if (r > 100 && (r !== rongCu || c !== cao)) { cao = c; day = c - duoi; an(); dung(r); rongCu = r; } }).observe(host);
   }
 
-  const cot = (host, o) => khung(host, o, ({ x, y, bang, day }) => {
+  const cot = (host, o) => khung(host, o, ({ x, y, bang, day, dien }) => {
     const L = o.loat.length, k = o.chong ? 1 : L, w = Math.max(1, Math.min(26, (bang * .72 - (k - 1) * 2) / k));
     return o.nhan.map((_, i) => {
       let chan = day;
@@ -79,15 +79,16 @@ const BD = (() => {
         const v = l.so[i] || 0; if (v <= 0) return '';
         const h = Math.max(2, day - y(v)), le = o.chong ? x(i) - w / 2 : x(i) - (k * w + (k - 1) * 2) / 2 + j * (w + 2), ben = o.chong ? chan : day, r = Math.min(3, w / 2, h);
         if (o.chong) chan -= h;
-        return html`<path style="fill:${mau(l, j)};stroke:var(--mat);stroke-width:${o.chong ? 1 : 0}" d="M${le} ${ben}V${ben - h + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${ben}z"/>`;
+        return html`<path class="${dien ? 'moc' : ''}" style="--thu:${Math.min(i, 30)};fill:${mau(l, j)};stroke:var(--mat);stroke-width:${o.chong ? 1 : 0}" d="M${le} ${ben}V${ben - h + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${ben}z"/>`;
       });
     });
   });
 
-  const duong = (host, o) => khung(host, o, ({ x, y }) => o.loat.map((l, j) => {
+  const duong = (host, o) => khung(host, o, ({ x, y, day, dien }) => o.loat.map((l, j) => {
     let d = '', bat = true, cuoi = null;
     l.so.forEach((v, i) => { if (v == null) { bat = true; return; } d += `${bat ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; bat = false; cuoi = [x(i), y(v)]; });
-    return html`<path d="${d}" style="fill:none;stroke:${mau(l, j)};stroke-width:2;stroke-linejoin:round${l.truoc ? ';stroke-dasharray:5 5' : ''}"/>${cuoi && !l.truoc ? html`<circle cx="${cuoi[0]}" cy="${cuoi[1]}" r="4" style="fill:${mau(l, j)};stroke:var(--mat);stroke-width:2"/>` : ''}`;
+    const dac = !j && !l.truoc && l.so.length > 1 && l.so.every(v => v != null);
+    return html`${dac ? html`<path class="${dien ? 'vung-mo' : ''}" d="${d}V${day}H${x(0).toFixed(1)}z" style="fill:${mau(l, j)};fill-opacity:.09"/>` : ''}<path class="${dien && !l.truoc ? 'net-ve' : ''}" ${l.truoc ? '' : html`pathLength="1"`} d="${d}" style="fill:none;stroke:${mau(l, j)};stroke-width:2;stroke-linejoin:round${l.truoc ? ';stroke-dasharray:5 5' : ''}"/>${cuoi && !l.truoc ? html`<circle cx="${cuoi[0]}" cy="${cuoi[1]}" r="4" style="fill:${mau(l, j)};stroke:var(--mat);stroke-width:2"/>` : ''}`;
   }));
 
   const ngang = (ds, { dang = 'so', max } = {}) => {

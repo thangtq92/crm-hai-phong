@@ -5,7 +5,7 @@ tom: Bấm Bắt đầu và Kết thúc trên máy tính. Quên bấm thì bổ 
 ai: moi_nguoi
 man: cham-cong
 tep: trung_tam/ns_cham_cong.py, trung_tam/web/js/ns-cham-cong.js, loi/web/js/cham-nhanh.js
-tiep: don-tu, cong-luong-cua-toi
+tiep: diem-danh, don-tu, cong-luong-cua-toi
 ---
 Công của bạn tính từ giờ bấm trên CRM. Bấm đủ hai đầu thì cuối tháng không phải giải trình.
 
@@ -28,6 +28,8 @@ Mở CRM trên máy tính mà chưa bấm thì màn [[Xác nhận bắt đầu l
 :::luu-y
 Bấm kết thúc trước giờ hết ca là tính về sớm. Nếu chỉ ra ngoài một lúc thì dùng Tạm dừng.
 :::
+
+Công ty có bật điểm danh thì mỗi ngày CRM hỏi thêm một lần giữa ca, xem bài [Điểm danh trong ca](diem-danh).
 
 ## Trên điện thoại
 

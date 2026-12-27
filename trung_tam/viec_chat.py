@@ -1,0 +1,51 @@
+"""Đưa việc giao trong Chat nội bộ ra Việc của tôi và thẻ Văn phòng. Chỉ đọc: giao, đánh dấu xong, nhắc hạn vẫn ở trao_doi_viec.py.
+Lời của việc là tin nhắn, nên chỉ người đang ở trong cuộc trò chuyện đó đọc được; người khác chỉ biết có mấy việc."""
+from . import nen
+from . import ns_nen as N
+from . import trao_doi as T
+from .nen import rows
+
+MOI_LAN = 50   # số việc bày ở Việc của tôi
+TREN_THE = 2   # số việc bày trên thẻ Văn phòng
+# Việc còn trong chat của người đang ở trong cuộc trò chuyện, cùng điều kiện với số việc trên menu Chat (trao_doi.so_chua)
+_TU = """FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0"""
+_XEP = "ORDER BY w.han='',w.han,w.tin_id"  # việc không có hạn xuống cuối
+
+
+def _luc():
+    return N.gio().strftime('%Y-%m-%dT%H:%M')
+
+
+def _loi(ds):
+    """Lời việc của cả danh sách, tên người được nhắc chỉ hỏi một lần."""
+    ten = T.ten_nguoi({int(i) for v in ds for i in T.NHAC.findall(v['nd']) if i != 'all'})
+    return [T.chu_thuong(v['nd'], ten) for v in ds]
+
+
+def cua_toi(uid):
+    """{tong, ds:[{tin, p, ten, han, tre, giao, phong}]}: việc trong chat mình chưa làm xong. phong rỗng: nhắn riêng."""
+    d, luc = nen.db(), _luc()
+    ds = rows(d.execute(f"SELECT w.tin_id,w.han,w.boi,t.phong_id,t.nd,p.ten phong,k.ten giao {_TU} LEFT JOIN tai_khoan k ON k.id=w.boi WHERE w.tk_id=? AND w.xong='' {_XEP} LIMIT ?", (uid, MOI_LAN)))
+    tong = len(ds) if len(ds) < MOI_LAN else d.execute(f"SELECT COUNT(*) {_TU} WHERE w.tk_id=? AND w.xong=''", (uid,)).fetchone()[0]
+    return {'tong': tong, 'ds': [{'tin': v['tin_id'], 'p': v['phong_id'], 'ten': ten, 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc, 'giao': '' if v['boi'] == uid else v['giao'] or '', 'phong': v['phong']} for v, ten in zip(ds, _loi(ds))]}
+
+
+def xong_tu(uid, ngay):
+    """Số việc trong chat mình đã xong từ ngày này."""
+    return nen.db().execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' WHERE w.tk_id=? AND w.xong>=?", (uid, ngay)).fetchone()[0]
+
+
+def cho_the(uid, ids):
+    """{tài khoản: {so, tre, viec:[{ten, han, tre}]}} cho thẻ Văn phòng. uid: người đang xem; nơi gọi đã lọc ids theo quyền xem việc.
+    so, tre đếm đủ; viec chỉ gồm việc ở cuộc trò chuyện mà người xem cũng đang ở trong."""
+    if not ids:
+        return {}
+    d, luc, o = nen.db(), _luc(), T.dau_hoi(ids)
+    kq = {r[0]: {'so': r[1], 'tre': r[2], 'viec': []} for r in d.execute(f"SELECT w.tk_id,COUNT(*),SUM(w.han<>'' AND w.han<?) {_TU} WHERE w.xong='' AND w.tk_id IN({o}) GROUP BY 1", (luc, *ids))}
+    if not kq:
+        return {}
+    ds = rows(d.execute(f"""SELECT * FROM (SELECT w.tk_id,w.han,w.tin_id,t.nd,ROW_NUMBER() OVER(PARTITION BY w.tk_id {_XEP}) thu {_TU}
+        JOIN tc_tv x ON x.phong_id=t.phong_id AND x.tk_id=? AND x.ra='' WHERE w.xong='' AND w.tk_id IN({o})) WHERE thu<=? ORDER BY tk_id,thu""", (uid, *ids, TREN_THE)))
+    for v, ten in zip(ds, _loi(ds)):
+        kq[v['tk_id']]['viec'].append({'ten': ten[:120], 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc})
+    return kq

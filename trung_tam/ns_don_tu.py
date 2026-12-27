@@ -218,11 +218,11 @@ def _thi_hanh(d, r, boi):
 
 
 def _cung_nghi(n, tu, den):
-    """Người cùng phòng cũng nghỉ hoặc xin nghỉ những ngày đó. Không nói loại nghỉ hay lý do."""
-    if not n['phong_id']:
-        return []
-    return rows(N.db().execute(f"""SELECT n.ten,d.tu,d.den,d.buoi,d.trang_thai FROM don d JOIN nhan_vien n ON n.id=d.nv_id
-        WHERE n.phong_id=? AND n.id<>? AND d.trang_thai IN('cho','duyet') AND d.loai IN({','.join('?' * len(NGHI))}) AND d.tu<=? AND d.den>=? ORDER BY d.tu,n.ten LIMIT 20""", (n['phong_id'], n['id'], *NGHI, den, tu)))
+    """Người cùng phòng cũng nghỉ hoặc xin nghỉ những ngày đó, xét mọi phòng người này đang làm kể cả kiêm nhiệm. Không nói loại nghỉ hay lý do."""
+    con = "tu<=? AND (den='' OR den>=?)"
+    return rows(N.db().execute(f"""WITH o(id) AS (SELECT phong_id FROM nhan_vien WHERE id=? AND phong_id IS NOT NULL UNION SELECT phong_id FROM kiem_nhiem WHERE nv_id=? AND {con})
+        SELECT n.ten,d.tu,d.den,d.buoi,d.trang_thai FROM don d JOIN nhan_vien n ON n.id=d.nv_id
+        WHERE (n.phong_id IN(SELECT id FROM o) OR n.id IN(SELECT nv_id FROM kiem_nhiem WHERE phong_id IN(SELECT id FROM o) AND {con})) AND n.id<>? AND d.trang_thai IN('cho','duyet') AND d.loai IN({','.join('?' * len(NGHI))}) AND d.tu<=? AND d.den>=? ORDER BY d.tu,n.ten LIMIT 20""", (n['id'], n['id'], den, tu, den, tu, n['id'], *NGHI, den, tu)))
 
 
 # ---------- Danh sách ----------
@@ -257,6 +257,19 @@ def _day_du(x, ds, kem=False):
     return kq
 
 
+def _tuan(x):
+    """Ai nghỉ trong 7 ngày kể từ hôm nay, trong phạm vi người này được xem. Mỗi người mỗi ngày một dòng, bỏ ngày họ vốn không có ca."""
+    nay, den, duoc = N.nay(), _lui(-6), N.duoc_xem(x.user)
+    a, ts = ('1', []) if duoc is None else _trong_tap(duoc)
+    ds = rows(N.db().execute(f"SELECT id,nv_id,loai,tu,den,buoi,trang_thai FROM don WHERE trang_thai IN('cho','duyet') AND tu BETWEEN ? AND ? AND den>=? AND loai IN({','.join('?' * len(NGHI))}) AND {a} ORDER BY tu,id", (_lui(TOI_DA), den, nay, *NGHI, *ts)))
+    ids = {r['nv_id'] for r in ds}
+    nv = {n['id']: n for n in rows(N.db().execute(f"SELECT * FROM nhan_vien WHERE id IN({','.join('?' * len(ids))})", [*ids]))}
+    gon, ca = {g['id']: g for g in N.gon(nv.values())}, N.lich_ca()
+    le = {r['ngay']: r['ten'] for r in N.db().execute('SELECT * FROM ngay_le WHERE ngay BETWEEN ? AND ?', (nay, den))}
+    return [{'ngay': i, 'le': le.get(i, ''), 'ds': [{'id': r['id'], 'nv': gon[r['nv_id']], 'loai': r['loai'], 'buoi': r['buoi'], 'trang_thai': r['trang_thai']} for r in ds
+                                                    if r['tu'] <= i <= r['den'] and i not in le and N.lich_ngay(N.ca_cua(nv[r['nv_id']], ca), i)]} for i in N.cac_ngay(nay, den)]
+
+
 @route('GET', '/tt/api/ns/don')
 def ds_don(x):
     q, dk, ts = x.q, [], []
@@ -275,18 +288,29 @@ def ds_don(x):
         if q.get('nv'):
             dk.append('nv_id=?')
             ts.append(N.nhan_vien(q['nv'], duoc)['id'])
-    for cot, gt in (('trang_thai', _trong(q.get('tt'), TT, 'Trạng thái')), ('loai', _trong(q.get('loai'), N.LOAI_DON, 'Loại đơn'))):
-        if gt:
-            dk.append(cot + '=?')
-            ts.append(gt)
     for cot, gt in (('den>=?', N.ngay(q.get('tu'), 'Từ ngày', True)), ('tu<=?', N.ngay(q.get('den'), 'Đến ngày', True))):
         if gt:
             dk.append(cot)
             ts.append(gt)
+    tt, loai, them = _trong(q.get('tt'), TT, 'Trạng thái'), _trong(q.get('loai'), N.LOAI_DON, 'Loại đơn'), {}
+    if xem == 'tat-ca':  # đếm cho ô lọc: ô trạng thái theo loại đang chọn, dải loại đơn theo trạng thái đang chọn
+        dem = {'tt': dict.fromkeys(TT, 0), 'loai': {}}
+        for t, l, n in N.db().execute(f"SELECT trang_thai,loai,COUNT(*) FROM don WHERE {' AND '.join(dk) or '1'} GROUP BY 1,2", ts):
+            if not loai or l == loai:
+                dem['tt'][t] += n
+            if not tt or t == tt:
+                dem['loai'][l] = dem['loai'].get(l, 0) + n
+        them['dem'] = dem
+    if xem != 'toi':
+        them['tuan'] = _tuan(x)
+    for cot, gt in (('trang_thai', tt), ('loai', loai)):
+        if gt:
+            dk.append(cot + '=?')
+            ts.append(gt)
     noi, (moi, trang) = ' AND '.join(dk) or '1', _trang(q)
     tong = N.db().execute(f'SELECT COUNT(*) FROM don WHERE {noi}', ts).fetchone()[0]
     ds = rows(N.db().execute(f'SELECT * FROM don WHERE {noi} ORDER BY {xep} LIMIT ? OFFSET ?', (*ts, moi, (trang - 1) * moi)))
-    return {'ds': _day_du(x, ds, True), 'tong': tong}
+    return {'ds': _day_du(x, ds, True), 'tong': tong, **them}
 
 
 # ---------- Biểu mẫu ----------

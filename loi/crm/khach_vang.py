@@ -7,6 +7,7 @@ from collections import Counter
 
 from .core import hom_nay
 from .doanh_so import CHUA_LEN, CON_HIEU_LUC, nhap
+from .rules import dang_su_co
 
 HOI_THAM, MOI_THEM, GOI_LAI = 3, 11, 30  # ngày: hỏi thăm từ ngày 3 sau khi nhận, mời thêm từ ngày 11; khách chưa mua thì gọi lại trong 30 ngày
 HET_MOI = 45   # quá số ngày này sau khi nhận thì chỉ nhắn chung, không gọi từng người
@@ -22,6 +23,7 @@ NHOM = {
     'moi_them': ('Nên mời mua thêm', 'Gọi mời món hay mua kèm, khách mua nhiều gọi trước.', 0),
     'lau': ('Đã lâu chưa mua', 'Nhắn chung một tin giới thiệu món mới. Không cần gọi từng người.', 0),
 }
+SU_CO = ('Xử lý sự cố trước', 'Hỏi thăm và xử lý xong sự cố của khách, chưa mời mua, chưa chốt đơn.', 1)
 DANG = ('Đang có đơn', 'Chưa cần làm gì thêm.', 0)
 BUOI = ('ban đêm', 'buổi sáng', 'buổi trưa', 'buổi chiều', 'buổi tối')
 
@@ -74,7 +76,10 @@ def mon_kem(db, ma, bo=(), lay=2):
 
 
 def cua_khach(db, c):
-    """Dòng gợi ý trong hồ sơ. None: khách chưa có đơn nào, hoặc đã từ chối liên hệ."""
+    """Dòng gợi ý trong hồ sơ. None: khách chưa có đơn nào, hoặc đã từ chối liên hệ. Đang có sự cố mở thì chỉ nhắc xử lý sự cố (nhóm su_co), không mời mua."""
+    if not c['dnc'] and dang_su_co(db, c['id']):
+        ten, lam, gap = SU_CO
+        return dict(nhom='su_co', ten=ten, lam=lam, gap=gap, vi=[], quen=[], moi=[])
     don = [dict(r) for r in db.execute(f'SELECT {COT} FROM orders o WHERE o.customer_id=? ORDER BY o.created, o.id', (c['id'],))]
     k, vi, _ = nhom(don)
     if not k or c['dnc']:

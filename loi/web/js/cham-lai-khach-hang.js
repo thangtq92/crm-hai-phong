@@ -9,6 +9,7 @@
   const NHOM = { nguon: 'Nguồn', tinh: 'Tỉnh', gia_tri: 'Giá trị đơn đầu', so_mon: 'Số món đơn đầu', nguoi: 'Người phụ trách' };
   const SO = { khach: 'Khách', tien: 'Doanh thu', moi: 'Tiền mỗi khách' };
   const TEN_TUOI = { khach: 'Phần trăm khách đã quay lại', tien: 'Doanh thu quay lại so với tiền lần đầu', moi: 'Doanh thu quay lại mỗi khách' };
+  const KY = { dung: ['goi', 'la'], sap: ['lich', 'troi'], qua: ['dong_ho', 'cam'] };
   const CAU = { tot: ['xong', 'tot'], canh_bao: ['canh', 'vang'], viec: ['goi', 'viec'] };
 
   const th = m => `${m.slice(5, 7)}/${m.slice(0, 4)}`, cong = (ds, f) => ds.reduce((t, x) => t + f(x), 0), chia = (a, b) => b ? Math.round(a / b) : 0;
@@ -86,11 +87,12 @@
 
   /* ---------- Bảng sản phẩm, bảng nhóm ---------- */
   const nhanChac = c => c === 'cao' ? html`<span class="tt tot">Cao hơn chung</span>` : c === 'thap' ? html`<span class="tt chu-y">Thấp hơn chung</span>` : '';
-  const oLai = (r, n, max) => html`<td class="hq-lai so" data-nhan="Quay lại trong ${n} ngày" title="${fmt.so(r.lai)} trong ${fmt.so(r.du)} khách đã đủ ${n} ngày"><div><b>${oTyLe(r.lai, r.du)}</b>${it(r.du) ? html`<small>${r.du ? 'ít dữ liệu' : 'chưa đủ ngày'}</small>` : BD.vach(r.lai / r.du, max)}${nhanChac(r.chac)}</div></td>`;
+  /* Vạch đứng trên thanh là mức chung, nhìn là biết nhóm nào vượt */
+  const oLai = (r, n, max, tb) => html`<td class="hq-lai so" data-nhan="Quay lại trong ${n} ngày" title="${fmt.so(r.lai)} trong ${fmt.so(r.du)} khách đã đủ ${n} ngày"><div><b>${oTyLe(r.lai, r.du)}</b>${it(r.du) ? html`<small>${r.du ? 'ít dữ liệu' : 'chưa đủ ngày'}</small>` : html`<span class="hq-vach ${r.chac || ''}" style="--tb:${tb?.[1] && !it(tb[1]) ? BD.phan(tb[0] / tb[1], max).toFixed(1) + '%' : '-9px'}">${BD.vach(r.lai / r.du, max)}</span>`}${nhanChac(r.chac)}</div></td>`;
   const maxLai = ds => Math.max(.01, ...ds.filter(r => !it(r.du)).map(r => r.lai / r.du));
   const oLtv = (r, n) => html`<td class="phai-chu so" data-nhan="Mỗi khách sau ${n} ngày" title="${r.du ? fmt.tien(r.ltv) : ''}">${r.du ? BD.tienGon(r.ltv) : '–'}</td>`;
   const dauLai = (n, ten) => html`<th>${ten}</th><th class="phai-chu">Khách</th><th title="Chỉ tính khách đã mua đầu từ ${n} ngày trước">Quay lại trong ${n} ngày</th><th class="phai-chu" title="Tổng tiền trung bình một khách đã mua, gồm cả đơn đầu">Mỗi khách sau ${n} ngày</th>`;
-  const cauChung = d => d.tb[1] ? html`<p class="mo hq-ghi">Mức chung: ${it(d.tb[1]) ? `${fmt.so(d.tb[0])} trong ${fmt.so(d.tb[1])} khách` : `${pt(d.tb[0], d.tb[1])} khách`} quay lại trong ${d.kpi.n} ngày. Chỉ gắn nhãn cao, thấp khi chênh lệch đủ rõ.</p>` : '';
+  const cauChung = d => d.tb[1] ? html`<p class="mo hq-ghi">Mức chung: ${it(d.tb[1]) ? `${fmt.so(d.tb[0])} trong ${fmt.so(d.tb[1])} khách` : `${pt(d.tb[0], d.tb[1])} khách`} quay lại trong ${d.kpi.n} ngày, là vạch đứng trên mỗi thanh. Chỉ gắn nhãn cao, thấp khi chênh lệch đủ rõ.</p>` : '';
   const veSanPham = (cho, d) => {
     if (!d.sp.length) return ve(cho, html`<section class="khoi">${trong('Chưa có sản phẩm nào để so', 'Đơn cần ghi rõ món thì mới biết khách mua gì lần đầu.')}</section>`);
     const n = d.kpi.n, max = maxLai(d.sp), T = d.sp_tiep;
@@ -100,7 +102,7 @@
         o: T.so.map((r, i) => r.map((v, j) => T.tong[i] ? { v: it(T.tong[i]) ? null : v / T.tong[i] * 100, chu: it(T.tong[i]) ? `${v}/${T.tong[i]}` : pt(v, T.tong[i]), ghi: `Lần đầu mua ${T.ten[i]}: ${fmt.so(v)} trong ${fmt.so(T.tong[i])} khách lần hai mua ${i === j ? 'lại đúng món này' : T.ten[j]}` } : null)),
       })}</section>` : ''}`);
     App.chiaTrang($('[data-b]', cho), d.sp, ds => html`<table><thead><tr>${dauLai(n, 'Món mua đầu')}<th class="phai-chu" title="Số ngày thường gặp từ lần một tới lần hai">Quay lại sau</th><th>Lần hai hay mua</th></tr></thead><tbody>${ds.map(r => html`<tr>
-      <td class="dau-the"><div class="co-dd">${anhSP(r.ma, 'be')}<b>${r.ten}</b></div></td><td class="phai-chu so" data-nhan="Khách">${fmt.so(r.so)}</td>${oLai(r, n, max)}${oLtv(r, n)}
+      <td class="dau-the"><div class="co-dd">${anhSP(r.ma, 'be')}<b>${r.ten}</b></div></td><td class="phai-chu so" data-nhan="Khách">${fmt.so(r.so)}</td>${oLai(r, n, max, d.tb)}${oLtv(r, n)}
       <td class="phai-chu so" data-nhan="Quay lại sau">${r.cach == null ? '–' : fmt.so(r.cach) + ' ngày'}</td>
       <td class="ca-dong hq-sau" data-nhan="Lần hai hay mua">${r.sau.length ? r.sau.map(([t, s]) => html`<span>${t} <b class="so">${fmt.so(s)}</b></span>`) : html`<span class="mo">Chưa có</span>`}${r.cung[1] ? html`<small>${fmt.so(r.cung[0])} trong ${fmt.so(r.cung[1])} khách mua lại đúng món này</small>` : ''}</td></tr>`)}</tbody></table>`);
   };
@@ -192,10 +194,10 @@
         nhom() {
           const cac = Object.entries(NHOM).filter(([k]) => (k !== 'nguoi' || het) && d.nhom[k]), k = cac.some(x => x[0] === st.nhom) ? st.nhom : cac[0][0], ds = d.nhom[k], loc = k in CHIEU, max = maxLai(ds);
           ve(ct, html`<div class="hq-kieu">${nutChon('So theo', cac, k, 'nhom')}</div>${ds.length ? html`<div class="hq-muc">${cauChung(d)}</div><div class="bang the hq-bang" data-b></div>` : html`<section class="khoi">${trong('Chưa có nhóm nào để so')}</section>`}`);
-          if (ds.length) App.chiaTrang($('[data-b]', ct), ds, p => html`<table><thead><tr>${dauLai(d.kpi.n, NHOM[k])}</tr></thead><tbody>${p.map(r => { const bam = loc && r.khoa !== '' && r.khoa != null; return html`<tr ${bam ? html`data-id="${r.khoa}" data-chieu="${k}" tabindex="0" title="Xem riêng nhóm này"` : ''}><td class="dau-the"><b>${r.ten}</b></td><td class="phai-chu so" data-nhan="Khách">${fmt.so(r.so)}</td>${oLai(r, d.kpi.n, max)}${oLtv(r, d.kpi.n)}</tr>`; })}</tbody></table>`);
+          if (ds.length) App.chiaTrang($('[data-b]', ct), ds, p => html`<table><thead><tr>${dauLai(d.kpi.n, NHOM[k])}</tr></thead><tbody>${p.map(r => { const bam = loc && r.khoa !== '' && r.khoa != null; return html`<tr ${bam ? html`data-id="${r.khoa}" data-chieu="${k}" tabindex="0" title="Xem riêng nhóm này"` : ''}><td class="dau-the"><b>${r.ten}</b></td><td class="phai-chu so" data-nhan="Khách">${fmt.so(r.so)}</td>${oLai(r, d.kpi.n, max, d.tb)}${oLtv(r, d.kpi.n)}</tr>`; })}</tbody></table>`);
         },
         'toi-ky'() {
-          ve(ct, html`<div class="o-luoi hq-ky">${d.toi_ky.map(x => html`<section class="khoi r4 ${x.khoa === 'dung' ? 'chinh' : ''}"><h2>${x.ten}</h2><p class="mo">${x.mo}</p><b class="hq-ky-so so">${fmt.so(x.so)} <small>khách</small></b>
+          ve(ct, html`<div class="o-luoi hq-ky">${d.toi_ky.map(x => html`<section class="khoi r4 tm-${KY[x.khoa]?.[1] || 'xam'} ${x.khoa === 'dung' ? 'chinh' : ''}"><h2><i>${icon(KY[x.khoa]?.[0] || 'lich')}</i>${x.ten}</h2><p class="mo">${x.mo}</p><b class="hq-ky-so so">${fmt.so(x.so)} <small>khách</small></b>
             <p class="mo so">${x.so ? html`Khoảng <b title="${fmt.tien(x.tien)}">${BD.tienGon(x.tien)}</b> nếu mỗi người mua lại một lần` : 'Chưa có khách nào'}</p>
             ${x.so && xemDs() ? html`<button type="button" class="nut ${x.khoa === 'dung' ? 'chinh' : ''}" ${mo({ loai: 'toi_ky', khoa: x.khoa, ten: x.ten })}>${icon('goi')}Xem danh sách để gọi</button>` : ''}</section>`)}</div>`);
         },

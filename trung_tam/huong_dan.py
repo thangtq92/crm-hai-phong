@@ -13,7 +13,7 @@ _nho = {}
 
 
 def lay(ten):
-    """(tệp, nhớ mãi được không), None nếu không có. Ảnh không giữ trong bộ nhớ."""
+    """(Phan, cách giữ), None nếu không có. Ảnh không giữ trong bộ nhớ."""
     if not NOI or not re.fullmatch(r'[a-z0-9][a-z0-9-]*\.(html|css|js|json|png|jpg)', ten):
         return None
     d = os.path.join(NOI, ten)
@@ -21,13 +21,14 @@ def lay(ten):
         s = os.stat(d)
         moc = (s.st_mtime_ns, s.st_size)
         f = _nho.get(ten)
-        if not f or f.moc != moc:
-            f = tep.F(d, moc)
+        if not f or f[0] != moc:
+            with open(d, 'rb') as t:
+                f = moc, tep.goi.Phan(t.read(), tep.MIME[os.path.splitext(d)[1]])
             if not ten.endswith(('.jpg', '.png')):
                 _nho[ten] = f
     except OSError:
         return None
-    return f, bool(re.search(r'-[0-9a-f]{8}\.(css|js|jpg)$', ten))
+    return f[1], 'private, max-age=31536000, immutable' if re.search(r'-[0-9a-f]{8}\.(css|js|jpg)$', ten) else tep.HOI_LAI
 
 
 def bai_cua(khoa):

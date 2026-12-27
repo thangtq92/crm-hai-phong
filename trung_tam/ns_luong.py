@@ -225,6 +225,26 @@ def _chot_gon(c):
     return c and {'luc': c['luc'], 'boi': BC._ten_tk().get(c['boi'], ''), 'tra': c['tra']}
 
 
+def _theo_phong(ds):
+    """Chi phí công ty theo phòng chính, mỗi người một lần nên cộng lại bằng cả công ty."""
+    kq = {}
+    for r in ds:
+        if r['k']:
+            o = kq.setdefault(r['nv']['phong_id'], {'id': r['nv']['phong_id'], 'ten': r['nv']['phong'], 'nguoi': 0, 'chi_phi': 0})
+            o['nguoi'] += 1
+            o['chi_phi'] += r['k']['chi_phi']
+    return sorted(kq.values(), key=lambda p: -p['chi_phi'])
+
+
+def _thang_truoc(t, phong, nhieu=5):
+    """Thực lĩnh, số người của các tháng đã duyệt ngay trước t, đọc từ bản chốt."""
+    kq = []
+    for r in N.db().execute('SELECT thang,du_lieu FROM luong_chot WHERE thang<? ORDER BY thang DESC LIMIT ?', (t, nhieu)):
+        co = [i['k'] for i in json.loads(r['du_lieu'])['nv'] if i['k'] and (not phong or i['nv']['phong_id'] == phong)]
+        kq.append({'thang': r['thang'], 'thuc_linh': sum(k['thuc_linh'] for k in co), 'nguoi': len(co)})
+    return kq[::-1]
+
+
 # ---------- Bảng lương của quản lý ----------
 @route('GET', '/tt/api/ns/luong/thang', vai=XEM + MUC)
 def theo_thang(x):
@@ -245,7 +265,7 @@ def theo_thang(x):
     cho = bool(tr and not tr['tra_lai'] and not tr['lech'])
     gon = [{'nv': r['nv'], 'canh_bao': r['canh_bao'], 'chan': r['chan'], 'k': r['k'] and {i: r['k'][i] for i in ('chuan', 'cong', *COT_TONG)} | {'bh': r['k']['bh']['tong']}} for r in ds]
     return {'thang': t, 'nay': nay, 'ds': BC._trang(x, gon), 'tong': len(gon), 'cong_tien': _tong(ds), 'viec': viec, 'cong_chot': cong_chot, 'chot': _chot_gon(c),
-            'tong_ct': _tong(ca_ct)['thuc_linh'], 'trinh': tr,
+            'tong_ct': _tong(ca_ct)['thuc_linh'], 'trinh': tr, 'co_luong': sum(bool(r['k']) for r in ds), 'theo_phong': _theo_phong(ca_ct), 'truoc': _thang_truoc(t, phong),
             'duoc': {'trinh': x.la('chu', *LAP) and san and not cho, 'chot': san and (x.la('chu') or x.la(*DUYET) and cho), 'tra_lai': x.la('chu', *DUYET) and cho, 'mo': x.la('chu', *DUYET) and bool(c), 'tra': x.la('chu', *LAP) and bool(c), 'qd': x.la('chu', *LAP)}}
 
 
@@ -503,19 +523,19 @@ def excel(x):
     t = N.thang(x.q.get('thang') or N.nay()[:7])
     ds, c, _ = bang(t)
     cot = [('Mã', 9), ('Họ tên', 24), ('Phòng', 13), ('Lương tháng', 14), ('Công chuẩn', 11), ('Công hưởng lương', 17), ('Lương theo công', 16), ('Phụ cấp', 13), ('Làm thêm', 13), ('Hoa hồng', 13), ('Thưởng, cộng khác', 17), ('Tổng thu nhập', 15),
-           ('Thu nhập chịu thuế', 18), ('BHXH 8%', 12), ('BHYT 1,5%', 12), ('BHTN 1%', 12), ('Giảm trừ gia cảnh', 17), ('Thu nhập tính thuế', 18), ('Thuế TNCN', 12), ('Tạm ứng', 12), ('Trừ khác', 12), ('Thực lĩnh', 15), ('Công ty đóng BH, công đoàn', 26), ('Tổng chi phí', 15), ('Ghi chú', 50)]
+           ('Thu nhập chịu thuế', 18), ('BHXH 8%', 12), ('BHYT 1,5%', 12), ('BHTN 1%', 12), ('Giảm trừ gia cảnh', 17), ('Thu nhập tính thuế', 18), ('Thuế TNCN', 12), ('Tạm ứng', 12), ('Trừ khác', 12), ('Thực lĩnh', 15), ('Công ty đóng BH, công đoàn', 26), ('Tổng chi phí', 15), ('Ghi chú', 50), ('Kiêm nhiệm', 30)]
     qd = c['du_lieu']['qd'] if c else quy_dinh(t)
     ten = {'BHXH 8%': f"BHXH {qd['xh']:g}%", 'BHYT 1,5%': f"BHYT {qd['yt']:g}%".replace('.', ','), 'BHTN 1%': f"BHTN {qd['tn']:g}%"}
-    dong, tong = [[ten.get(i, i) for i, _ in cot]], ['', 'Tổng cộng', ''] + [0] * 21 + ['']
+    dong, tong = [[ten.get(i, i) for i, _ in cot]], ['', 'Tổng cộng', ''] + [0] * 21 + ['', '']
     for r in ds:
         k = r['k']
         if not k:
-            dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *[''] * 21, '. '.join(r['chan'])])
+            dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *[''] * 21, '. '.join(r['chan']), N.chu_kiem(r['nv'])])
             continue
         hh = sum(i['tien'] for i in k['khoan'] if i['loai'] == 'hoa_hong')
         so = [k['luong'][-1]['luong'] if k['luong'] else 0, k['chuan'], k['cong'], k['t_luong'], k['t_pc'], k['t_them'], hh, k['t_khoan'] - hh, k['tong'], k['chiu'], k['bh']['xh'], k['bh']['yt'], k['bh']['tn'], k['giam']['ban_than'] + k['giam']['npt'], k['tinh_thue'], k['thue'], k['tam_ung'], k['tru'],
               k['thuc_linh'], k['bh']['dn'] + k['bh']['kpcd'], k['chi_phi']]
-        dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *so, '. '.join(r['chan'] + r['canh_bao'])])
+        dong.append([r['nv']['ma'], r['nv']['ten'], r['nv']['phong'], *so, '. '.join(r['chan'] + r['canh_bao']), N.chu_kiem(r['nv'])])
         for i, v in enumerate(so):
             tong[3 + i] += v
     if len(dong) > 1:

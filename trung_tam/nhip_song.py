@@ -1,6 +1,6 @@
 """Nhịp sống của hệ thống cho sa bàn điều hành ở màn Sức khỏe: từng 5 giây có bao nhiêu lượt gọi, chờ bao lâu, gửi đi bao nhiêu, ở dự án nào.
 
-Đếm trong bộ nhớ (giữ 6 phút, không ghi đĩa). Lượt gọi không gồm ảnh và tệp giao diện, byte thì gồm. Phần phải đọc tệp (người đang dùng, bản sao lưu, cảnh báo, sự kiện, POS Cake) do một luồng nền
+Đếm trong bộ nhớ (giữ 6 phút, không ghi đĩa). Lượt gọi không gồm ảnh và tệp giao diện, byte thì gồm. Phần phải đọc tệp (người đang dùng, bản sao lưu, cảnh báo, sự kiện, kết nối API) do một luồng nền
 làm, và chỉ làm khi có người đang mở màn; API luôn trả ngay số gần nhất. Lượt gọi của chính sa bàn không tính vào số đo nào, để hệ thống yên thì thấy yên."""
 import collections
 import ctypes
@@ -12,20 +12,19 @@ import sqlite3
 import threading
 import time
 
-from . import du_an, giam_sat, golive, nen, su_dung, suc_khoe
-from .nen import Loi, bay_gio, hom_nay, lui_ngay, route
+from . import du_an, giam_sat, golive, ket_noi_api, nen, su_dung, suc_khoe
+from .nen import bay_gio, lui_ngay, route
 
 DUONG = '/tt/api/suc-khoe/nhip'
 O = 5  # giây một ô đếm
 SO_O = 60  # số ô đưa ra màn: 5 phút
 CU = 10  # giây: phần đọc tệp cũ hơn thì nhờ luồng nền lấy lại
-CU_POS = 300
 TOI_DA_TIN = 16
 _khoa = threading.Lock()
 _o = {}  # ô thời gian -> {mã nơi: [lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]}
 _may = collections.deque(maxlen=3)  # (lúc đo, CPU, RAM, ổ đĩa)
 _cpu_truoc = (0, None)
-_nen = {'luc': 0, 'luc_pos': 0, 'kq': None, 'pos': {}}  # kết quả của luồng nền
+_nen = {'luc': 0, 'kq': None, 'api': []}  # kết quả của luồng nền
 _goi_nen, _luong = threading.Event(), None
 
 
@@ -171,31 +170,13 @@ def _doc_nen():
     return dict(cb=mo, song=song, kho=kho, dang=dict(dang), nguoi=tong, tin=sorted(tin, key=lambda t: t['luc'], reverse=True))
 
 
-def _doc_pos():
-    """Lần lấy đơn POS Cake gần nhất của từng dự án có nối. Hỏi thưa, dùng chung bộ nhớ với Tổng quan 360."""
-    from . import toan_canh
-    kq = {}
-    for ma in list(du_an._khai):
-        if du_an.dang_chay(ma):
-            try:
-                p = toan_canh._hoi(ma, hom_nay(), hom_nay()).get('pos')
-                if p:
-                    if p.get('luc'):
-                        dt.datetime.fromisoformat(p['luc'])  # giờ sai dạng thì hỏng ở đây, không hỏng lúc trả số cho màn
-                    kq[ma] = dict(luc=str(p.get('luc') or ''), loi=bool(p.get('loi')))
-            except Loi:
-                pass  # đang mở, đang chậm, bản cũ: lượt sau hỏi lại
-    return kq
-
-
 def _vong():
     while True:
         _goi_nen.wait()
         _goi_nen.clear()
         try:
             _nen['kq'], _nen['luc'] = _doc_nen(), time.monotonic()
-            if not _nen['luc_pos'] or time.monotonic() - _nen['luc_pos'] > CU_POS:
-                _nen['pos'], _nen['luc_pos'] = _doc_pos(), time.monotonic()
+            _nen['api'] = ket_noi_api.xem()
         except (OSError, sqlite3.Error, KeyError, ValueError):
             logging.warning('Chưa đọc được số cho sa bàn điều hành', exc_info=True)
             time.sleep(CU)
@@ -228,15 +209,6 @@ def _tinh_trang(d, r, chay):
     return 'tot', ''
 
 
-def _pos(ds):
-    if not ds:
-        return None
-    luc = max((p['luc'] for p in ds.values()), default='')
-    phut = max((time.time() - dt.datetime.fromisoformat(p['luc']).timestamp()) / 60 if p['luc'] else 1e6 for p in ds.values())
-    loi = any(p['loi'] for p in ds.values())
-    return dict(luc=luc, ma=sorted(ds), muc='nguy' if phut > 1440 else 'canh' if loi or phut > 60 else 'tot', chu='Lâu chưa lấy đơn' if phut > 60 else 'Báo lỗi' if loi else '')
-
-
 def so_lieu(chu):
     with _khoa:
         o = {i: {k: list(r) for k, r in v.items()} for i, v in _o.items()}
@@ -254,7 +226,7 @@ def so_lieu(chu):
     p1, ng = _gop(o, nay - 12, nay), giam_sat.nguong()
     tin = n['tin'] if chu else [t for t in n['tin'] if t['loai'] not in ('mo', 'ban')]
     return dict(luc=bay_gio(), gio=round(time.time()), o=nay - 1, giay=O, chu=chu, noi=noi, phut=p1[0], chan=p1[2], hong=p1[1], ms=_tb(p1), byte=p1[3], vong=[r[:3] for r in tong], song_ms=[_tb(r) for r in tong],
-                may=[dict(so=v, muc=giam_sat.muc(k, v, ng) if v is not None else 'tot') for k, v in zip(('cpu', 'ram', 'dia'), cpu_ram)], song=n['song'], nguoi=n['nguoi'], cb=n['cb'], tin=tin[:TOI_DA_TIN], pos=_pos(_nen['pos']), cham=suc_khoe.CHAM)
+                may=[dict(so=v, muc=giam_sat.muc(k, v, ng) if v is not None else 'tot') for k, v in zip(('cpu', 'ram', 'dia'), cpu_ram)], song=n['song'], nguoi=n['nguoi'], cb=n['cb'], tin=tin[:TOI_DA_TIN], api=_nen['api'], cham=suc_khoe.CHAM)
 
 
 @route('GET', DUONG, vai=('chu', 'lanh_dao'))

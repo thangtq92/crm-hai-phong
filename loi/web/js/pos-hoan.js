@@ -2,7 +2,15 @@
 /* Hàng hoàn: đơn cần cứu, đang hoàn về, đã hoàn, phiếu đổi trả (màn pos-hoan), và mục báo cáo Hàng hoàn. Dùng BCB trong bc-doanh-so.js */
 (() => {
   const TT_PHIEU = { 0: ['Mới', 'moi'], 1: ['Xong', 'tot'], 2: ['Đã gửi', 'dang'], 4: ['Đã hủy', 'dung'] };
-  const TAB = [['cuu', 'Cần cứu'], ['ve', 'Đang hoàn về'], ['da', 'Đã hoàn'], ['phieu', 'Phiếu đổi trả']];
+  const GAP = App.gapHinh('pos-hoan-hinh');
+  /* Phần hình: tỷ lệ hoàn 8 tuần, hàng về đã chờ bao lâu, vì sao giao hụt */
+  const CHO = ['Tới 3 ngày', '4 đến 7', '8 đến 10', 'Quá 10'];
+  const hinh = (d, s, mau) => { const { cho, ly_do, tuan } = d.hinh, w = tuan.at(-1), du = mau >= 20, co = du ? [s.hoan, mau] : [w.hoan, w.hoan + w.xong];
+    return Tam.luoi([
+      tuan.some(t => t.hoan + t.xong) ? Tam.tien({ icon: 'bieudo', ten: 'Hoàn trên đơn đã xong', so: fmt.pt(...co), phu: `${du ? '' : '7 ngày gần nhất, '}${fmt.so(co[0])} trong ${don(co[1])}`, cot: tuan.map(t => ({ nhan: `Tuần ${fmt.ngayNgan(t.tu)}`, so: t.hoan / (t.hoan + t.xong || 1), chu: t.hoan + t.xong ? `hoàn ${fmt.pt(t.hoan, t.hoan + t.xong)}, ${fmt.so(t.hoan)} trong ${don(t.hoan + t.xong)}` : 'chưa có đơn kết thúc' })) }) : '',
+      s.ve ? Tam.cot({ icon: 'lich', ten: 'Hàng về đã chờ bao lâu', phu: 'mọi ngày', ds: cho.map((n, i) => ({ ten: CHO[i], so: n, giai: i === 3 ? 'Nên đòi đơn vị vận chuyển' : '' })) }) : '',
+      ly_do.length ? Tam.dai({ icon: 'canh', ten: 'Vì sao giao chưa được', phu: don(s.cuu), ds: ly_do.map(r => ({ ten: r.ten, so: r.so, chu: fmt.so(r.so), giai: r.ten })) }) : '',
+    ]); };
   /* Mỗi sàn gọi trạng thái một kiểu, gom về vài chữ dễ hiểu */
   const ttSan = s => { const t = String(s || '').toUpperCase(); return /CANCEL/.test(t) ? ['Đã hủy', 'dung'] : /REJECT/.test(t) ? ['Bị từ chối', 'dung'] : /COMPLET|REFUND_PAID|SUCCESS|CLOSED/.test(t) ? ['Xong', 'tot'] : /REQUEST|PENDING|AWAIT/.test(t) ? ['Đang chờ', 'chu-y'] : t ? ['Đang xử lý', 'dang'] : ['Chưa rõ', '']; };
   const nhan = ([t, lop]) => html`<span class="tt ${lop}">${t}</span>`;
@@ -53,26 +61,23 @@
     thanhKhach: true, ten: 'Hàng hoàn', icon: 'lui', nhom: 'Đơn và kho', quyen: ['don'],
     async render(el, q) {
       const [k, tu, den] = ky.doc(q), tab = q.tab in BANG ? q.tab : 'cuu', moi = soDong(), cuaHang = App.meta.cua_hang || [], owner = caDoi() ? q.owner || '' : '';
-      const d = await api.get('/api/pos/hoan', { tab, tu, den, owner, cua_hang: q.cua_hang, q: q.q, trang: q.trang, moi_trang: moi }), s = d.so;
+      const d = await api.get('/api/pos/hoan', { tab, tu, den, owner, cua_hang: q.cua_hang, q: q.q, trang: q.trang, moi_trang: moi, ...(GAP.mo() ? { hinh: 1 } : {}) }), s = d.so;
       const di = them => App.diToi('pos-hoan', Object.fromEntries(Object.entries({ ...q, tab, ky: k, ...them }).filter(([, v]) => v !== '' && v != null)));
-      const duong = t => '#pos-hoan?' + new URLSearchParams(Object.entries({ ...q, tab: t, ky: k, trang: '' }).filter(([, v]) => v !== '' && v != null));
-      const mau = s.xong + s.hoan, nhomPhieu = tab === 'phieu' || tab === 'san', nhomCuu = tab === 'cuu' || tab === 'lai', dem_ = { cuu: s.cuu, ve: s.ve, da: s.hoan + s.phan + s.hoan_doi + s.phan_doi }, dangLoc = q.q || q.cua_hang || owner;
+      const mau = s.xong + s.hoan, nhomPhieu = tab === 'phieu' || tab === 'san', dem_ = { da: s.hoan + s.phan + s.hoan_doi + s.phan_doi }, dangLoc = q.q || q.cua_hang || owner;
       const loi = nhomPhieu && (tab === 'phieu' ? d.loi : d.san_loi);
-      ve(el, html`<div class="pos-hoan"><div class="dau"><div><h1>${App.pages['pos-hoan'].ten}</h1><p>Theo đơn ở POS Cake${caDoi() ? '' : ', chỉ khách của bạn'}</p></div></div>
+      ve(el, html`<div class="pos-hoan"><div class="dau"><div><h1>${App.pages['pos-hoan'].ten}</h1><p>Theo đơn ở POS Cake${caDoi() ? '' : ', chỉ khách của bạn'}</p></div>${GAP.nut()}</div>
         ${thanhKy(k, tu, den, { them: html`${caDoi() ? nvChon('owner', +owner || '', { rong: 'Mọi nhân viên', nhan: 'Nhân viên' }) : ''}${cuaHang.length > 1 ? chon('cua_hang', cuaHang, q.cua_hang, { rong: 'Mọi cửa hàng', nhan: 'Cửa hàng' }) : ''}` })}
         ${d.bat ? '' : html`<p class="nhac vang">${icon('canh')}<span>Kết nối POS Cake đang tắt, số ở đây không còn được cập nhật.${App.duocVao('ket-noi') ? html` <a href="#ket-noi">Mở Kết nối</a>` : ''}</span></p>`}
-        <div class="dai-so">
-          ${oSo({ ten: 'Cần cứu', icon: 'canh', so: fmt.so(s.cuu), phu: `${fmt.tien(s.cuu_tien)}${s.lai ? `, thêm ${don(s.lai)} đang giao lại` : ''}`, href: duong('cuu'), chinh: true, giai: 'Đơn đang giao mà đơn vị vận chuyển báo giao chưa được, trừ đơn hãng đang đi giao lại. Không theo khoảng ngày' })}
-          ${oSo({ ten: 'Đang hoàn về', icon: 'xe', so: fmt.so(s.ve), phu: `${fmt.tien(s.ve_tien)}${s.ve_lau ? `, ${fmt.so(s.ve_lau)} đơn quá ${d.doi_hang} ngày` : ''}`, href: duong('ve'), giai: 'Hàng đang trên đường về kho. Không theo khoảng ngày' })}
-          ${oSo({ ten: 'Đã hoàn cả đơn', icon: 'lui', so: fmt.so(s.hoan), phu: `${fmt.tien(s.hoan_tien)}${s.phan ? `, thêm ${don(s.phan)} hoàn một phần` : ''}${s.hoan_doi ? `, thêm ${fmt.so(s.hoan_doi)} đơn đổi` : ''}`, href: duong('da'), giai: 'Đơn hoàn xong trong khoảng ngày đang xem. Số đơn không đếm đơn đổi, tiền gồm cả đơn đổi, như Báo cáo' })}
-          ${oSo({ ten: 'Hoàn trên đơn đã xong', icon: 'bieudo', so: fmt.pt(s.hoan, mau), phu: mau ? `${fmt.so(s.hoan)} trong ${don(mau)} đã kết thúc` : 'Chưa có đơn kết thúc', giai: 'Đơn hoàn chia cho đơn giao xong cộng đơn hoàn, theo ngày kết thúc. Đơn hoàn một phần tính là giao xong' })}
-        </div>
-        <p class="mo pos-hoan-chu">Cần cứu và Đang hoàn về luôn hiện đủ mọi ngày. Tính cả đơn cũ có từ trước lúc bật kết nối${s.don_cu ? ` (${don(s.don_cu)} trong khoảng ngày này)` : ''}.</p>
-        <div class="tab gach" role="group" aria-label="Loại hàng hoàn">${TAB.map(([t, ten]) => html`<button type="button" data-tab="${t}" aria-pressed="${String(t === tab || t === 'phieu' && nhomPhieu || t === 'cuu' && nhomCuu)}">${ten}${t in dem_ ? html` ${dem(dem_[t])}` : ''}</button>`)}</div>
+        ${Tam.nhom({ thuoc: 'data-tab', dang: tab === 'san' ? 'phieu' : tab, nhan: 'Loại hàng hoàn', ds: [
+          { khoa: 'cuu', ten: 'Cần cứu', so: s.cuu, phu: s.cuu ? `${BD.tienGon(s.cuu_tien)}, gọi ngay` : 'không có đơn hụt', icon: 'goi', mau: 'do', giai: 'Đơn đang giao mà đơn vị vận chuyển báo giao chưa được, trừ đơn hãng đang đi giao lại. Không theo khoảng ngày' },
+          s.lai || tab === 'lai' ? { khoa: 'lai', ten: 'Đang giao lại', so: s.lai, phu: 'chưa cần gọi', icon: 'xe', mau: 'troi', giai: 'Đơn từng giao hụt, hãng đang đi giao lại' } : null,
+          { khoa: 've', ten: 'Đang hoàn về', so: s.ve, phu: s.ve_lau ? `${fmt.so(s.ve_lau)} đơn quá ${d.doi_hang} ngày` : s.ve ? BD.tienGon(s.ve_tien) : 'không có đơn nào', icon: 'lui', mau: 'cam', giai: `${fmt.tien(s.ve_tien)}. Hàng đang trên đường về kho. Không theo khoảng ngày` },
+          { khoa: 'da', ten: 'Đã hoàn', so: dem_.da, phu: s.hoan_tien ? BD.tienGon(s.hoan_tien) : 'trong ngày đang xem', icon: 'kho', mau: 'tim', giai: `Hoàn xong trong khoảng ngày đang xem: ${don(s.hoan)} hoàn cả đơn, ${don(s.phan)} hoàn một phần${s.hoan_doi + s.phan_doi ? `, ${don(s.hoan_doi + s.phan_doi)} đổi` : ''}. Tiền của đơn hoàn cả đơn: ${fmt.tien(s.hoan_tien)}` },
+          { khoa: 'phieu', ten: 'Phiếu đổi trả', so: d.co_san || d.san_loi ? s.phieu || 'Xem' : s.phieu ?? 'Xem', phu: 'ở cửa hàng, trên sàn', icon: 'hai_chieu', mau: 'ngoc', giai: 'Theo ngày lập phiếu ở POS Cake' }].filter(Boolean) })}
+        ${GAP.mo() && d.hinh ? hinh(d, s, mau) : ''}
         <div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Mã đơn, mã vận đơn, SĐT, tên" title="Tìm ở mọi ngày" aria-label="Tìm đơn ở mọi ngày" enterkeyhint="search">
-          ${nhomCuu && (s.lai || tab === 'lai') ? html`<div class="tab" role="group" aria-label="Đơn giao hụt"><button type="button" data-tab="cuu" aria-pressed="${String(tab === 'cuu')}">Cần gọi ngay ${dem(s.cuu)}</button><button type="button" data-tab="lai" aria-pressed="${String(tab === 'lai')}">Đang giao lại ${dem(s.lai)}</button></div>` : ''}
           ${nhomPhieu && (d.co_san || d.san_loi) ? html`<div class="tab" role="group" aria-label="Nơi trả hàng"><button type="button" data-tab="phieu" aria-pressed="${String(tab === 'phieu')}">Ở cửa hàng</button><button type="button" data-tab="san" aria-pressed="${String(tab === 'san')}">Trên sàn</button></div>` : ''}
-          ${dangLoc ? html`<button type="button" class="nut phu" data-bo-loc>Bỏ lọc</button>` : ''}</div>
+          ${dangLoc ? html`<button type="button" class="nut phu" data-bo-loc>Bỏ lọc</button>` : ''}<p class="mo pos-hoan-chu">Cần cứu và Đang hoàn về luôn hiện đủ mọi ngày. Tính cả đơn cũ có từ trước lúc bật kết nối${s.don_cu ? ` (${don(s.don_cu)} trong khoảng ngày này)` : ''}.</p></div>
         ${loi ? html`<p class="nhac vang">${icon('canh')}<span>Chưa lấy được phần này: ${loi}. Đơn hàng và các tab khác vẫn đúng.</span></p>` : ''}
         ${phanTrang({ tong: d.tong, trang: d.trang, moi })}
         <div class="bang the">${d.ds.length ? BANG[tab](d) : dangLoc ? trong('Không có đơn nào khớp', 'Thử bỏ bớt điều kiện lọc.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`) : trong(...RONG[tab])}</div></div>`);
@@ -84,6 +89,7 @@
       on(el, 'click', '[data-tab]', b => di({ tab: b.dataset.tab, trang: '' }));
       on(el, 'click', '.phan-trang [data-trang]', b => di({ trang: b.dataset.trang }));
       on(el, 'change', '.phan-trang [name=moi]', () => q.trang ? di({ trang: '' }) : App.lamMoi());
+      on(el, 'click', '[data-gap]', () => { GAP.doi(); App.lamMoi(); });
       on(el, 'click', '[data-khach]', b => App.moKhach(+b.dataset.khach));
       on(el, 'click', '[data-chep]', b => App.chep(b.dataset.chep, 'Đã chép mã vận đơn'));
     },

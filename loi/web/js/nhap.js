@@ -73,6 +73,7 @@
   App.nhapKhach = xong => {
     const giao = App.co('khach_giao');
     let buoc = 1, tep = '', dl = null, loc = '', ban = false, chonLai = {}; // chonLai: lựa chọn ở bước 3, giữ khi quay lại bước 2
+    let nguon = 'tep'; // bước 1 đang chọn: tep | sheet
     let link = ''; // khác rỗng: đang nhập từ Google Sheet, máy chủ tự nạp từ link chứ không gửi từng gói
     const ttSheet = api.get('/api/nhap_sheet', { loai: 'khach' });
     let ke = null, dung = false, soNhap = 0, boQua = 0; // ke: các gói còn phải gửi, null = chưa bắt đầu
@@ -99,17 +100,19 @@
     d.addEventListener('close', () => { if (soNhap) (xong || App.lamMoi)(); });
 
     /* ---------- Bước 1 ---------- */
+    const doiNguon = k => { nguon = k; $$('[data-lay-tu]', than).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layTu === k))); $$('[data-phan-nguon]', than).forEach(s => { s.hidden = s.dataset.phanNguon !== k; }); };
     const buoc1 = (loi = '') => {
       dl = ke = null; link = ''; chonLai = {}; sangBuoc(1);
-      ve(than, html`<label class="nhap-keo"><input type="file" accept=".xlsx,.csv" class="an-chu"><span class="nhap-vong">${icon('len')}</span><b>Chọn tệp Excel</b><span class="mo nhap-goi-keo">hoặc kéo tệp thả vào đây</span></label>
+      ve(than, html`<div class="tab nhap-nguon" role="group" aria-label="Lấy khách từ đâu">${[['tep', 'Tệp Excel'], ['sheet', 'Google Sheet']].map(([k, t]) => html`<button type="button" data-lay-tu="${k}">${t}</button>`)}</div><section data-phan-nguon="tep"><label class="nhap-keo"><input type="file" accept=".xlsx,.csv" class="an-chu"><span class="nhap-vong">${icon('len')}</span><b>Chọn tệp Excel</b><span class="mo nhap-goi-keo">hoặc kéo tệp thả vào đây</span></label>
         <div class="nhac do" role="alert" ${loi ? '' : 'hidden'}>${icon('canh')}<span>${loi}</span></div>
         <div class="nhap-chuan"><p>Tệp chỉ cần có cột <b>Số điện thoại</b>.</p><a class="nut be" href="/api/nhap/mau" download>${icon('tai')}Tải tệp mẫu</a></div>
-        <details class="nhap-chi-tiet"><summary>Các cột nhận được</summary><p class="mo">${cacCot().join(', ')}. Dòng đầu là tên cột. Tệp .xlsx hoặc .csv, tối đa 12 MB, 5.000 dòng.</p></details>
-        <section class="nhap-sheet"><h3>Hoặc lấy từ Google Sheet</h3><div data-sheet></div></section>`);
+        <details class="nhap-chi-tiet"><summary>Các cột nhận được</summary><p class="mo">${cacCot().join(', ')}. Dòng đầu là tên cột. Tệp .xlsx hoặc .csv, tối đa 12 MB, 5.000 dòng.</p></details></section>
+        <section class="nhap-sheet" data-phan-nguon="sheet"><div data-sheet></div></section>`);
+      doiNguon(nguon);
       const oS = $('[data-sheet]', than);
       ttSheet.then(tt => App.oSheet(oS, { loai: 'khach', tt, xem: (kq, l) => { link = l; tep = kq.ten; dl = kq; loc = ''; buoc2(); }, xong: s => { Object.assign(tt, s); if (s.vua_nap) soNhap += s.vua_nap[0].moi; } }), e => { oS.textContent = e.message; });
       ve(chan, html`<button type="button" class="nut" data-dong>Hủy</button>`);
-      $('input', than).focus({ preventScroll: true });
+      if (nguon === 'tep') $('input', than).focus({ preventScroll: true });
     };
 
     const doc = async f => {
@@ -219,6 +222,7 @@
       } catch (e) { khoa(false); kiemNguoi(); bao(e.message); }
     };
 
+    on(d, 'click', '[data-lay-tu]', b => doiNguon(b.dataset.layTu));
     on(d, 'click', '[data-lai]', () => { if (!ban) buoc1(); });
     on(d, 'click', '[data-tiep]', () => buoc3());
     on(d, 'click', '[data-lui]', () => { if (!ban) { chonLai = App.form($('form', d)); buoc2(); } });
@@ -229,7 +233,7 @@
     /* Thả lệch ra ngoài ô vẫn nhận, tránh trình duyệt mở tệp đè lên phần mềm */
     d.addEventListener('dragover', e => { e.preventDefault(); $('.nhap-keo', d)?.classList.add('dang'); });
     d.addEventListener('dragleave', e => { if (!d.contains(e.relatedTarget)) $('.nhap-keo', d)?.classList.remove('dang'); });
-    d.addEventListener('drop', e => { e.preventDefault(); $('.nhap-keo', d)?.classList.remove('dang'); if (buoc === 1) doc(e.dataTransfer.files[0]); });
+    d.addEventListener('drop', e => { e.preventDefault(); $('.nhap-keo', d)?.classList.remove('dang'); if (buoc === 1) { nguon = 'tep'; doc(e.dataTransfer.files[0]); } });
     buoc1();
     return d;
   };

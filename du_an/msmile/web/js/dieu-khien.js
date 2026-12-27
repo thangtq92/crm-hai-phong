@@ -27,7 +27,7 @@ const DK = (() => {
     if (!c.chon) return c;
     const id = await new Promise(res => {
       let kq = null;
-      const d = App.modal({ tieuDe: 'Có nhiều camp cùng tên', than: html`<p class="mo">Chọn đúng camp cần làm.</p>${c.chon.map((r, i) => html`<label class="kiem"><input type="radio" name="id" value="${r.id}" ${i ? '' : 'checked'}><span>${r.ten}<small class="mo dk-phu">${r.tk}, ${r.bat ? 'đang bật' : 'đang tắt'}, mã ${r.id}</small></span></label>`)}`, nut: 'Chọn camp này', luu: async f => { kq = f.id; } });
+      const d = App.modal({ huongDan: 'dao-ads', tieuDe: 'Có nhiều camp cùng tên', than: html`<p class="mo">Chọn đúng camp cần làm.</p>${c.chon.map((r, i) => html`<label class="kiem"><input type="radio" name="id" value="${r.id}" ${i ? '' : 'checked'}><span>${r.ten}<small class="mo dk-phu">${r.tk}, ${r.bat ? 'đang bật' : 'đang tắt'}, mã ${r.id}</small></span></label>`)}`, nut: 'Chọn camp này', luu: async f => { kq = f.id; } });
       d.addEventListener('close', () => res(kq));
     });
     return id ? api.get('/api/fb/cay', { id }) : null;
@@ -47,7 +47,7 @@ const DK = (() => {
     }
     if (tien && c.tron_doi) return App.toast('Camp này đặt ngân sách trọn đời, chỉ chỉnh được trên Facebook', 'loi');
     App.modal({
-      tieuDe: { bat: 'Bật camp', tat: 'Tắt camp', ngan_sach: 'Đổi ngân sách' }[viec], rong: 'nho', nut: { bat: 'Bật ngay', tat: 'Tắt ngay', ngan_sach: 'Đổi ngân sách' }[viec],
+      huongDan: 'dao-ads', tieuDe: { bat: 'Bật camp', tat: 'Tắt camp', ngan_sach: 'Đổi ngân sách' }[viec], rong: 'nho', nut: { bat: 'Bật ngay', tat: 'Tắt ngay', ngan_sach: 'Đổi ngân sách' }[viec],
       than: html`<p class="dk-ten"><b>${c.ten}</b></p>${vi_sao ? html`<p class="mo">${vi_sao}</p>` : html`<p class="dk-so">${soCamp(c)}<span class="mo">7 ngày</span></p>`}
         ${tien ? html`<div class="dk-doi"><div><span class="mo">Đang đặt trên Facebook</span><b class="so">${fmt.tien(c.ngan_sach)}</b></div>${icon('dk_toi')}${o('Ngân sách mới mỗi ngày', oTien('ngan_sach', Math.round(c.ngan_sach * (1 + pt / 100) / 1e4) * 1e4), { goi: pt ? `${pt > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(pt)}% so với số đang đặt` : '' })}</div>
           ${c.abo ? html`<p class="mo">Camp này đặt ngân sách ở từng nhóm. CRM chia số mới cho các nhóm đang bật theo tỷ lệ cũ.</p>` : ''}${c.bat ? '' : html`<p class="nhac vang">${icon('canh')}<span>Camp đang tắt, đổi ngân sách không làm camp chạy lại.</span></p>`}`
@@ -62,7 +62,7 @@ const DK = (() => {
   /* ---------- Hộp điều khiển một camp ---------- */
   const mo = async (nut, q, xong) => {
     let c = await mo1(nut, q); if (!c) return;
-    const d = App.modal({ tieuDe: 'Điều khiển trên Facebook', rong: 'rong', than: html`<div class="dk-cay"></div>` }), than = $('.dk-cay', d); let doi = false;
+    const d = App.modal({ huongDan: 'dao-ads', tieuDe: 'Điều khiển trên Facebook', rong: 'rong', than: html`<div class="dk-cay"></div>` }), than = $('.dk-cay', d); let doi = false;
     d.addEventListener('close', () => { if (doi) xong?.(); });
     const tt = r => !r.bat ? '' : TT_FB[r.tt] ? html`<span class="tt chu-y">${TT_FB[r.tt]}</span>` : '';
     const dong = (cap, r) => html`<div class="dk-dong ${cap} ${r.bat ? '' : 'tat'}" data-cap="${cap}" data-id="${r.id}">
@@ -92,7 +92,7 @@ const DK = (() => {
   const nhanBan = (cap, r, c, xong) => {
     const ma = maMoi(), mai = congNgay(homNay(), 1), tien = cap === 'camp' || (cap === 'nhom' && c.abo), nhom = cap === 'camp' ? c.nhom : cap === 'nhom' ? [r] : [], ngayTen = fmt.ngay(mai).slice(0, 5).replace('/', '-');
     App.modal({
-      tieuDe: `Nhân bản ${CAP[cap]}`, nut: 'Nhân bản',
+      huongDan: 'dao-ads.nhan-ban', tieuDe: `Nhân bản ${CAP[cap]}`, nut: 'Nhân bản',
       than: html`<p class="dk-ten"><b>${r.ten}</b></p><div class="luoi">${o('Tên bản mới', html`<input name="ten" maxlength="200" value="${r.ten.replace(/\s*(-\s*)?(Bản sao|Copy|NB \d\d-\d\d).*$/i, '')} - NB ${ngayTen}" autocomplete="off">`, { ca: true, bat: true })}${tien ? o('Ngân sách mỗi ngày', oTien('ngan_sach', r.ngan_sach), { bat: true, goi: c.abo && cap === 'camp' ? 'Chia cho các nhóm theo tỷ lệ cũ' : '' }) : ''}</div>
         ${nhom.length ? html`<h3>Bài mang theo</h3><p class="mo">Đang chọn sẵn các bài đang bật. Bỏ bài yếu để bản mới chỉ chạy bài bán tốt.</p>${nhom.map(g => html`${nhom.length > 1 ? html`<p class="dk-nhom">${g.ten}</p>` : ''}${chonBai(g.bai, a => a.bat)}`)}` : ''}
         ${chayO('tat', cap === 'camp' ? mai : '')}${cap === 'camp' ? '' : html`<p class="mo">Bản mới nằm trong ${cap === 'nhom' ? 'cùng camp' : 'cùng nhóm'} với bản gốc.</p>`}`,
@@ -109,7 +109,7 @@ const DK = (() => {
     let k = null; if (!await App.lam(nut, async () => { k = await api.get('/api/fb/khung', { ke_hoach: r.id }); })) return;
     const ma = maMoi(), nb = r.kieu === 'nb', hen = r.ngay > homNay() ? r.ngay : '', tot = k.bai.filter(a => ['tot', 'dat'].includes(a.kq)), chon = new Set(tot.slice(0, 3).map(a => a.id));
     App.modal({
-      tieuDe: nb ? 'Nhân bản camp lên Facebook' : 'Lên camp mới trên Facebook', nut: 'Đưa lên Facebook', rong: 'rong',
+      huongDan: 'dao-ads.nhan-ban', tieuDe: nb ? 'Nhân bản camp lên Facebook' : 'Lên camp mới trên Facebook', nut: 'Đưa lên Facebook', rong: 'rong',
       than: html`<div class="luoi">${o('Tên camp', html`<input name="ten" maxlength="200" value="${r.ten_camp}" autocomplete="off">`, { ca: true, bat: true })}${o('Ngân sách mỗi ngày', oTien('ngan_sach', r.ngan_sach), { bat: true })}
         ${o(nb ? 'Camp gốc' : 'Lấy khung từ camp', html`<select name="id">${k.camp.map(c => html`<option value="${c.id}">${c.ten} (${c.bat ? 'đang bật' : 'đang tắt'}, ROAS ${rs(c.roas)})</option>`)}</select>`, { ca: true, goi: nb ? '' : 'Giữ nguyên đối tượng, mục tiêu, cách tối ưu, Page của camp này. Chỉ thay bài, tên và ngân sách.' })}</div>
         ${nb && !k.khop ? html`<p class="nhac vang">${icon('canh')}<span>Không thấy đúng camp gốc "${r.camp_goc}" trong ${r.tk}. Đang gợi ý camp gần giống nhất, hãy kiểm lại.</span></p>` : ''}
@@ -129,13 +129,13 @@ const DK = (() => {
     const ma = maMoi(), hen = ngay > homNay() ? ngay : '', nb = ds.filter(r => r.kieu === 'nb'), tong = nb.reduce((t, r) => t + r.ngan_sach, 0);
     if (!nb.length) return App.toast('Các dòng đã duyệt đều là camp làm mới. Bấm Đưa lên ở từng dòng để chọn bài');
     App.modal({
-      tieuDe: `Đưa ${nb.length} camp nhân bản lên Facebook`, nut: `Đưa lên ${nb.length} camp`,
+      huongDan: 'dao-ads.nhan-ban', tieuDe: `Đưa ${nb.length} camp nhân bản lên Facebook`, nut: `Đưa lên ${nb.length} camp`,
       than: html`<p>Tổng ngân sách <b class="so">${fmt.tien(tong)}</b> mỗi ngày. Mỗi camp mang theo mọi bài đang bật của camp gốc.</p><ul class="dk-ds">${nb.map(r => html`<li>${r.ten_camp}<b class="so">${fmt.tien(r.ngan_sach)}</b></li>`)}</ul>${ds.length > nb.length ? html`<p class="mo">Còn ${ds.length - nb.length} camp làm mới cần tự chọn bài, bấm Đưa lên ở từng dòng.</p>` : ''}${chayO('tat', hen)}`,
       luu: async f => {
         const kq = await api.post('/api/fb/len', { ma, ids: nb.map(r => r.id), chay: f.chay, ngay: f.chay === 'hen' ? hen : '' });
         if (!kq.xong.length) throw new Error(kq.bo[0]?.loi || 'Chưa đưa được camp nào lên');
         daGui(); xong?.();
-        if (kq.bo.length) App.modal({ tieuDe: `${kq.bo.length} camp chưa đưa lên được`, than: html`<ul class="dk-ds">${kq.bo.map(b => html`<li>${nb.find(r => r.id === b.id)?.ten_camp || b.id}<span class="qd-do">${b.loi}</span></li>`)}</ul>` });
+        if (kq.bo.length) App.modal({ huongDan: 'dao-ads.nhan-ban', tieuDe: `${kq.bo.length} camp chưa đưa lên được`, than: html`<ul class="dk-ds">${kq.bo.map(b => html`<li>${nb.find(r => r.id === b.id)?.ten_camp || b.id}<span class="qd-do">${b.loi}</span></li>`)}</ul>` });
       },
     });
   };
@@ -148,7 +148,7 @@ const DK = (() => {
       ${hong.length || q.thieu.length ? html`<div class="nhac vang">${icon('canh')}<div><b>Cách sửa trên Facebook</b><ol class="dk-cach"><li>Mở Cài đặt doanh nghiệp (business.facebook.com/settings), mục Người dùng, chọn <b>${q.ai || 'người đã tạo khóa'}</b>.</li><li>Bấm Giao tài sản, chọn Trang, tích ${hong.length ? hong.map(t => t.ten).join(', ') : 'các Page đang chạy quảng cáo'}, bật quyền <b>Quảng cáo</b>.</li>${q.thieu.length ? html`<li>Tạo khóa mới, tích thêm <b>${q.thieu.join(', ')}</b>, dán lại ở màn Ads từ POS, Facebook.</li>` : ''}<li>Quay lại đây kiểm tra lần nữa, rồi bấm Làm tiếp ở việc đang dừng.</li></ol></div></div>` : html`<p class="mo">Mọi Page đang chạy đều dùng được.</p>`}`;
   };
   const caiDat = xong => App.modal({
-    tieuDe: 'Bật, tắt camp ngay trên CRM', nut: 'Lưu',
+    huongDan: 'dao-ads', tieuDe: 'Bật, tắt camp ngay trên CRM', nut: 'Lưu',
     than: html`<label class="cong-tac dk-cong"><span><b>Cho CRM điều khiển Facebook</b><small class="mo dk-phu">Khóa Facebook cần có thêm quyền ads_management</small></span><input type="checkbox" role="switch" name="bat" ${S.bat ? 'checked' : ''}></label>
       <h3>Tài khoản được điều khiển</h3><div class="dk-bai">${S.tk.length ? S.tk.map(t => html`<label class="kiem"><input type="checkbox" data-tk value="${t.id}" ${t.chon || !S.tk.some(x => x.chon) ? 'checked' : ''}><span>${t.ten}</span></label>`) : html`<p class="mo">Chưa nối tài khoản nào. Nối ở màn Ads từ POS, Facebook trước.</p>`}</div>
       <div class="luoi">${o('Ngân sách cao nhất cho một camp', oTien('tran', S.tran), { goi: 'Chặn gõ nhầm số 0. Cao hơn mức này thì CRM không gửi' })}${o('Ai được bấm', chon('ai', [['quan_ly', 'Chỉ quản lý'], ['camp', 'Mọi người có quyền lên camp']], S.ai))}</div>

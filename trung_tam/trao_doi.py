@@ -1,0 +1,253 @@
+"""Chat nội bộ, phần nền: bảng dữ liệu, ai ở phòng nào, ghi một tin, báo thay đổi tức thời. Phần gọi từ giao diện ở trao_doi_phong, trao_doi_tin, trao_doi_viec, trao_doi_ht.
+
+Mọi thay đổi (tin mới, sửa, thu hồi, icon, đã nhận, đã xem, thành viên) đều mang số tăng dần stt. Trình duyệt giữ số cuối, hỏi GET /tt/api/tc/cho?tu=<số>:
+có gì mới thì trả ngay, chưa có thì chờ tới khi có (tối đa CHO giây). Ghi xong gọi danh_thuc([id tài khoản]) SAU khi ra khỏi ghi().
+Tin chỉ người đang ở trong phòng đọc được, Chủ hệ thống cũng không đọc được phòng mình không ở trong. Không ghi nội dung tin vào nhật ký hay sổ lỗi."""
+import re
+import threading
+import time
+import unicodedata
+
+from . import nen
+from .nen import Loi, bay_gio, chen, one, rows
+
+CHO = 25          # giây một lượt chờ dài nhất, dưới hạn 30 giây của ổ nối
+DUONG = '/tt/api/tc/cho'
+TOI_DA_CHO = 300  # cả máy chủ
+MOI_NGUOI = 6     # mỗi tài khoản: nhiều thẻ, nhiều máy
+DAI = 4000        # chữ một tin
+NHAC = re.compile(r'<@(\d{1,9}|all)>')
+CHINH = "(t.goc_id IS NULL OR t.ca_nhom=1)"  # tin nằm ở dòng chính của phòng, không chỉ trong chủ đề
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tc_dem(id INTEGER PRIMARY KEY CHECK(id=1), n INTEGER NOT NULL);
+INSERT OR IGNORE INTO tc_dem VALUES(1,0);
+-- kieu: nhom | rieng. cap: 'id nhỏ:id lớn' của cuộc nhắn riêng, để hai người chỉ có một phòng. an=1: nhóm đã đóng
+CREATE TABLE IF NOT EXISTS tc_phong(
+  id INTEGER PRIMARY KEY, kieu TEXT NOT NULL, ten TEXT NOT NULL DEFAULT '', mo_ta TEXT NOT NULL DEFAULT '', cap TEXT UNIQUE, tao_boi INTEGER, tao TEXT NOT NULL,
+  cuoi_id INTEGER NOT NULL DEFAULT 0, cuoi_luc TEXT NOT NULL DEFAULT '', an INTEGER NOT NULL DEFAULT 0, stt INTEGER NOT NULL);
+-- nhan_den, doc_den: máy người đó đã nhận, đã xem tới tin nào. ra<>'': đã rời, giữ dòng để vào lại
+CREATE TABLE IF NOT EXISTS tc_tv(
+  phong_id INTEGER NOT NULL REFERENCES tc_phong(id), tk_id INTEGER NOT NULL REFERENCES tai_khoan(id), truong INTEGER NOT NULL DEFAULT 0, nhan_den INTEGER NOT NULL DEFAULT 0,
+  doc_den INTEGER NOT NULL DEFAULT 0, tat INTEGER NOT NULL DEFAULT 0, ghim INTEGER NOT NULL DEFAULT 0, vao TEXT NOT NULL, ra TEXT NOT NULL DEFAULT '', stt INTEGER NOT NULL,
+  PRIMARY KEY(phong_id, tk_id)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS tc_tv_tk ON tc_tv(tk_id);
+CREATE INDEX IF NOT EXISTS tc_tv_stt ON tc_tv(stt);
+-- kieu: tin | viec | dong (vào, rời nhóm: không tính chưa đọc) | ht (hệ thống gửi, tk_id trống). goc_id: tin gốc của chủ đề. chuyen: JSON nơi lấy tin chuyển tiếp hoặc nút của tin hệ thống
+CREATE TABLE IF NOT EXISTS tc_tin(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, phong_id INTEGER NOT NULL REFERENCES tc_phong(id), tk_id INTEGER, kieu TEXT NOT NULL DEFAULT 'tin', nd TEXT NOT NULL, goc_id INTEGER,
+  ca_nhom INTEGER NOT NULL DEFAULT 0, chuyen TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, sua TEXT NOT NULL DEFAULT '', xoa TEXT NOT NULL DEFAULT '', khoa TEXT, tim TEXT NOT NULL DEFAULT '', stt INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS tc_tin_phong ON tc_tin(phong_id, id);
+CREATE INDEX IF NOT EXISTS tc_tin_stt ON tc_tin(stt);
+CREATE INDEX IF NOT EXISTS tc_tin_goc ON tc_tin(goc_id, id) WHERE goc_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS tc_tin_khoa ON tc_tin(tk_id, khoa) WHERE khoa IS NOT NULL;
+CREATE TABLE IF NOT EXISTS tc_anh(tin_id INTEGER NOT NULL, so INTEGER NOT NULL, ma TEXT NOT NULL, rong INTEGER NOT NULL, cao INTEGER NOT NULL, PRIMARY KEY(tin_id, so)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS tc_anh_ma ON tc_anh(ma);
+CREATE TABLE IF NOT EXISTS tc_icon(tin_id INTEGER NOT NULL, icon TEXT NOT NULL, tk_id INTEGER NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(tin_id, icon, tk_id)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS tc_nhac(tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;
+-- Người theo dõi một chủ đề, đã đọc tới đâu
+CREATE TABLE IF NOT EXISTS tc_chu_de(goc_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, doc_den INTEGER NOT NULL, PRIMARY KEY(goc_id, tk_id)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS tc_cd_tk ON tc_chu_de(tk_id);
+-- Việc giao trong chat: mỗi người nhận một dòng. nhac: 0 chưa nhắc, 1 đã nhắc trước hạn, 2 đã nhắc quá hạn
+CREATE TABLE IF NOT EXISTS tc_viec(
+  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
+CREATE INDEX IF NOT EXISTS tc_viec_lo ON tc_viec(lo) WHERE lo<>'';
+CREATE INDEX IF NOT EXISTS tc_viec_tk ON tc_viec(tk_id, xong);
+CREATE INDEX IF NOT EXISTS tc_viec_han ON tc_viec(han) WHERE xong='' AND nhac<2 AND han<>'';
+-- Tin hệ thống nhóm này nhận: ma = mã dự án. ids, luc: việc đã báo và lần báo gần nhất
+CREATE TABLE IF NOT EXISTS tc_ht(phong_id INTEGER NOT NULL, ma TEXT NOT NULL, loai TEXT NOT NULL, boi INTEGER NOT NULL, ids TEXT NOT NULL DEFAULT '[]', luc TEXT NOT NULL DEFAULT '', PRIMARY KEY(phong_id, ma, loai)) WITHOUT ROWID;
+"""
+
+
+def khoi_tao():
+    nen.db().executescript(SCHEMA)
+
+
+# ---------- Báo tức thời ----------
+_co = threading.Condition()
+_ban = {}   # id tài khoản: số lần có tin mới
+_cho = {}   # id tài khoản: [lượt đang chờ]
+_thay = {}  # id tài khoản: lần cuối thấy máy người đó
+
+
+def danh_thuc(ai):
+    with _co:
+        for i in ai:
+            _ban[i] = _ban.get(i, 0) + 1
+        _co.notify_all()
+
+
+class _Luot:
+    """Một lượt đang chờ của một thẻ. bo=True: phải nhường chỗ cho thẻ mới hơn."""
+    bo = False
+
+
+def thay(uid):
+    with _co:
+        _thay[uid] = time.monotonic()
+
+
+def dang_mo():
+    """Người đang mở CRM: có hỏi tin trong hơn một phút gần đây."""
+    han = time.monotonic() - 75
+    with _co:
+        for i in [i for i, t in _thay.items() if t < han]:
+            del _thay[i]
+        return sorted(_thay)
+
+
+def ngu(uid, truoc, han):
+    """Chờ tới khi có gì mới cho người này hoặc hết giờ. Trả False khi phải nhường chỗ."""
+    luot = _Luot()
+    with _co:
+        ds = _cho.setdefault(uid, [])
+        if sum(map(len, _cho.values())) >= TOI_DA_CHO:
+            return False
+        if len(ds) >= MOI_NGUOI:
+            ds.pop(0).bo = True
+            _co.notify_all()
+        ds.append(luot)
+        try:
+            _co.wait_for(lambda: luot.bo or _ban.get(uid, 0) != truoc, max(0, han - time.monotonic()))
+        finally:
+            if luot in ds:
+                ds.remove(luot)
+            if not ds and _cho.get(uid) is ds:
+                del _cho[uid]
+        return not luot.bo
+
+
+# ---------- Dùng chung ----------
+def stt(d):
+    return d.execute('UPDATE tc_dem SET n=n+1 RETURNING n').fetchall()[0][0]
+
+
+def bo_dau(s):
+    s = unicodedata.normalize('NFD', str(s).lower()).replace('đ', 'd')
+    return ''.join(c for c in s if not unicodedata.combining(c))
+
+
+def dau_hoi(ds):
+    return ','.join('?' * len(ds))
+
+
+def trong_phong(uid, pid):
+    """Dòng thành viên kèm phòng. Không ở trong phòng thì báo không thấy, để không lộ phòng nào đang có."""
+    r = one(nen.db().execute("""SELECT p.id,p.kieu,p.ten,p.cap,v.truong,v.doc_den,v.nhan_den FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
+        WHERE v.phong_id=? AND v.tk_id=? AND v.ra='' AND p.an=0""", (pid, uid)))
+    if not r:
+        raise Loi('Không thấy cuộc trò chuyện này, hoặc bạn không còn ở trong đó', 404)
+    return r
+
+
+def tin_cua(uid, tid):
+    """Một tin mà người này xem được."""
+    r = one(nen.db().execute('SELECT * FROM tc_tin WHERE id=?', (tid,)))
+    if not r:
+        raise Loi('Không thấy tin này', 404)
+    return r, trong_phong(uid, r['phong_id'])
+
+
+def nguoi_trong(pid, d=None):
+    return [r[0] for r in (d or nen.db()).execute("SELECT tk_id FROM tc_tv WHERE phong_id=? AND ra=''", (pid,))]
+
+
+def ten_nguoi(ids):
+    ids = list(ids)
+    return {r[0]: r[1] for r in nen.db().execute(f'SELECT id,ten FROM tai_khoan WHERE id IN({dau_hoi(ids)})', ids)} if ids else {}
+
+
+def chu_thuong(nd, ten=None):
+    """Đổi mã nhắc tên trong tin thành tên người. ten: {id: tên} đã hỏi sẵn khi đổi cả danh sách."""
+    ten = ten if ten is not None else ten_nguoi({int(i) for i in NHAC.findall(nd) if i != 'all'})
+    return NHAC.sub(lambda m: '@Tất cả' if m[1] == 'all' else '@' + ten.get(int(m[1]), 'người đã xóa'), nd)
+
+
+def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(), khoa=None):
+    """Ghi một tin, gọi bên trong ghi(). Trả (id tin, id những người được nhắc tên)."""
+    trong, luc = nguoi_trong(pid, d), bay_gio()
+    tid = chen(d, 'tc_tin', dict(phong_id=pid, tk_id=uid, kieu=kieu, nd=nd, goc_id=goc, ca_nhom=int(bool(ca_nhom)), chuyen=chuyen, luc=luc, khoa=khoa, tim=bo_dau(chu_thuong(nd)), stt=stt(d)))
+    d.executemany('INSERT INTO tc_anh VALUES(?,?,?,?,?)', [(tid, i, *a) for i, a in enumerate(anh)])
+    nhac = ghi_nhac(d, tid, nd, trong, uid)
+    if goc is None or ca_nhom:
+        d.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (tid, luc, pid))
+    if uid and (goc is None or ca_nhom):  # đã trả lời thì coi như đã đọc tới đây
+        d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?) WHERE phong_id=? AND tk_id=?', (tid, tid, pid, uid))
+    if goc:
+        chu = d.execute('SELECT tk_id FROM tc_tin WHERE id=?', (goc,)).fetchone()[0]
+        d.executemany('INSERT OR IGNORE INTO tc_chu_de VALUES(?,?,?)', [(goc, i, tid - 1) for i in ({chu} | set(nhac)) - {uid, None}])
+        d.execute('INSERT INTO tc_chu_de VALUES(?,?,?) ON CONFLICT(goc_id,tk_id) DO UPDATE SET doc_den=excluded.doc_den', (goc, uid, tid))
+        d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (stt(d), goc))
+    return tid, nhac
+
+
+def ghi_nhac(d, tid, nd, trong, uid):
+    ma = set(NHAC.findall(nd))
+    ai = sorted((set(trong) if 'all' in ma else set(trong) & {int(i) for i in ma}) - {uid})
+    d.execute('DELETE FROM tc_nhac WHERE tin_id=?', (tid,))
+    d.executemany('INSERT INTO tc_nhac VALUES(?,?)', [(tid, i) for i in ai])
+    return ai
+
+
+# ---------- Dữ liệu trả về ----------
+def xep_tin(ds):
+    """Dòng tc_tin thành gói gửi cho giao diện, kèm ảnh, icon, chủ đề, việc. Tin đã thu hồi không trả nội dung."""
+    ids = [r['id'] for r in ds]
+    if not ids:
+        return []
+    d, o = nen.db(), dau_hoi(ids)
+    anh, icon, tl, viec = {}, {}, {}, {}
+    for r in d.execute(f'SELECT tin_id,ma,rong,cao FROM tc_anh WHERE tin_id IN({o}) ORDER BY tin_id,so', ids):
+        anh.setdefault(r[0], []).append([r[1], r[2], r[3]])
+    for r in d.execute(f'SELECT tin_id,icon,tk_id FROM tc_icon WHERE tin_id IN({o}) ORDER BY luc', ids):
+        icon.setdefault(r[0], {}).setdefault(r[1], []).append(r[2])
+    for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin WHERE goc_id IN({o}) AND xoa='' GROUP BY goc_id", ids):
+        tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}}
+    if tl:
+        for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
+            tl[r[0]]['doc'][r[1]] = r[2]
+    for r in d.execute(f'SELECT tin_id,tk_id,boi,han,xong,xong_boi FROM tc_viec WHERE tin_id IN({o}) ORDER BY tk_id', ids):
+        viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5]])
+    kq = []
+    for r in ds:
+        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
+        if r['xoa']:
+            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | {'xoa': 1}
+        else:
+            i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v}
+        kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))
+    return kq
+
+
+def xep_phong(uid, ids=None):
+    """Các phòng của một người (hoặc chỉ những phòng trong ids): tin cuối, số chưa đọc, ai đã nhận, đã xem tới đâu."""
+    d = nen.db()
+    ds = rows(d.execute(f"""SELECT p.id,p.kieu,p.ten,p.mo_ta,p.tao_boi,p.cuoi_id,p.cuoi_luc,p.tao,v.truong,v.tat,v.ghim,v.doc_den FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
+        WHERE v.tk_id=? AND v.ra='' AND p.an=0 {'' if ids is None else f'AND p.id IN({dau_hoi(ids)})'}""", (uid, *(ids or ()))))
+    if not ds:
+        return []
+    pid = [p['id'] for p in ds]
+    o = dau_hoi(pid)
+    tv, chua, cuoi, ht = {}, {}, {}, {}
+    for r in d.execute(f"SELECT phong_id,tk_id,truong,nhan_den,doc_den FROM tc_tv WHERE phong_id IN({o}) AND ra=''", pid):
+        tv.setdefault(r[0], []).append([r[1], r[2], r[3], r[4]])
+    for r in d.execute(f"""SELECT t.phong_id,COUNT(*),COUNT(n.tk_id) FROM tc_tv v JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>v.doc_den LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id
+            WHERE v.tk_id=? AND v.phong_id IN({o}) AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH} GROUP BY 1""", (uid, *pid)):
+        chua[r[0]] = r[1], r[2]
+    for r in d.execute(f"""SELECT t.phong_id,t.id,t.tk_id,t.kieu,SUBSTR(t.nd,1,160) nd,t.luc,t.xoa,(SELECT COUNT(*) FROM tc_anh a WHERE a.tin_id=t.id) anh
+            FROM tc_phong p JOIN tc_tin t ON t.id=p.cuoi_id WHERE p.id IN({o})""", pid):
+        cuoi[r[0]] = {'id': r[1], 'tk_id': r[2], 'kieu': r[3], 'nd': '' if r[6] else r[4], 'luc': r[5], 'xoa': int(bool(r[6])), 'anh': r[7]}
+    for r in d.execute(f'SELECT phong_id,ma,loai FROM tc_ht WHERE phong_id IN({o})', pid):
+        ht.setdefault(r[0], []).append([r[1], r[2]])
+    return [p | {'tv': tv.get(p['id'], []), 'chua': chua.get(p['id'], (0, 0))[0], 'nhac': chua.get(p['id'], (0, 0))[1], 'cuoi': cuoi.get(p['id']), 'ht': ht.get(p['id'], [])} for p in ds]
+
+
+def so_chua(uid):
+    """Số hiện trên menu: tin chưa đọc ở phòng không tắt báo, thêm tin nhắc tên ở phòng đã tắt; và số chủ đề có trả lời mới."""
+    d = nen.db()
+    a = d.execute(f"""SELECT COALESCE(SUM(v.tat=0 OR n.tk_id IS NOT NULL),0),COUNT(n.tk_id) FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>v.doc_den
+        LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id WHERE v.tk_id=? AND v.ra='' AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH}""", (uid,)).fetchone()
+    b = d.execute("""SELECT COUNT(DISTINCT c.goc_id) FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id AND t.id>c.doc_den AND t.xoa='' AND t.tk_id IS NOT c.tk_id
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE c.tk_id=?""", (uid,)).fetchone()
+    c = d.execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE w.tk_id=? AND w.xong=''", (uid,)).fetchone()
+    return {'chua': a[0], 'nhac': a[1], 'chu_de': b[0], 'viec': c[0]}

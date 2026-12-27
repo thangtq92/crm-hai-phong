@@ -1,12 +1,15 @@
 /* Hiệu quả chăm lại */
 .cl-than { transition: opacity .18s; } .cl-nhac { align-items: center; margin-bottom: 14px; } .cl-nhac .icon { margin: 0; } .cl-nhac span { flex: 1; min-width: 0; }
-/* Câu trả lời: bốn ô số bên trái, biểu đồ bên phải, cao bằng nhau */
-.cl-dau { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 14px; margin-bottom: 14px; } .cl-dau .dai-so { grid-template-columns: 1fr 1fr; margin: 0; } .cl-dau .o-so { display: flex; flex-direction: column; justify-content: center; } .cl-dau .khoi { margin: 0; padding-bottom: 12px; }
+/* Tấm thứ ba: vòng đúng hẹn bên cạnh mấy số lẻ */
+.trang-cham-lai .tm-nhom { margin-bottom: 14px; } .trang-cham-lai .tm-3 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.25fr); } .trang-cham-lai .tm-the .chu-giai { margin: 0 0 0 auto; font-size: var(--chu-nho); font-weight: 400; } .trang-cham-lai .tm-tien dl { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: auto; } .trang-cham-lai .tm-tien dt { line-height: 1.35; text-wrap: balance; }
+.trang-cham-lai .tm-cot span { min-height: 2.7em; line-height: 1.35; } .trang-cham-lai .tm-tien:not(:has(.tm-thang)) .tm-lon { flex: 1; flex-direction: column; justify-content: center; gap: 2px; } .trang-cham-lai .tm-tien:not(:has(.tm-thang)) .tm-lon b { font-size: 46px; }
+.cl-hen { flex: 1; display: flex; align-items: center; gap: 20px; } .cl-hen .tm-vong { flex: none; margin: 0; } .cl-hen dl { flex: 1; min-width: 0; display: grid; gap: 7px; } .cl-hen dl > div { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--vien); } .cl-hen dl > div:last-child { border: 0; } .cl-hen dt { color: var(--chu-mo); font-size: 14px; } .cl-hen dd { font-weight: 660; white-space: nowrap; }
+.o-icon.cl-hinh { color: #fff; background: var(--m); } .cl-tong td.dau-the > small { margin-left: 0; }
 .cl-it { color: var(--chu-mo); font-weight: 400; }
 .cl-ghi { margin-top: 10px; } .cl-tong td small:empty { display: none; }
 .cl-tong th, .cl-chia th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
 /* Số của một nhóm, gom theo ý: Công sức, Kết quả */
-.cl-y { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cl-y > .khoi { margin: 0; } .cl-y-dau { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cl-y { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .cl-y-dau { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .cl-so > div { display: flex; flex-direction: column; min-width: 0; } .cl-so .cl-vach { margin: 4px 0 5px; }
 .cl-so { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 20px; } .cl-so dt { font-size: var(--chu-nho); color: var(--chu-mo); } .cl-so dd { font-size: 20px; line-height: 1.3; font-weight: 660; } .cl-so dd.cl-it { font-weight: 500; } .cl-so dd.cl-phu { font-size: var(--chu-nho); font-weight: 400; color: var(--chu-mo); }
 dialog .cl-y { grid-template-columns: 1fr; gap: 18px; } dialog .cl-so { grid-template-columns: repeat(3, minmax(0, 1fr)); } dialog .cl-y + p { margin-top: 14px; }
@@ -18,9 +21,9 @@ dialog .cl-y { grid-template-columns: 1fr; gap: 18px; } dialog .cl-so { grid-tem
 /* Cách tính */
 dialog.keo.cl-cach { width: min(520px, 100vw); } .cl-cach h3 { margin: 22px 0 6px; } .cl-cach h3:first-child { margin-top: 0; } .cl-cach dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--vien); } .cl-cach dt { font-weight: 600; } .cl-cach dd, .cl-cach p { color: var(--chu-mo); }
 @media (min-width: 861px) { .cl-tong .cl-moi td { background: #f8fafc; } }
-@media (max-width: 1100px) { .cl-dau, .cl-y { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1280px) and (min-width: 861px) { .trang-cham-lai .tm-3 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 860px) {
-  .trang-cham-lai .dau { display: grid; grid-template-columns: 1fr auto; } .cl-nut-cach { border: 0; background: none; color: var(--chinh); padding: 0 4px; } .trang-cham-lai .cl-ky { font-size: var(--chu-nho); } .cl-dau { gap: 10px; } .cl-dau .o-so { justify-content: flex-start; }
+  .trang-cham-lai .dau { display: grid; grid-template-columns: 1fr auto; } .cl-nut-cach { border: 0; background: none; color: var(--chinh); padding: 0 4px; } .trang-cham-lai .cl-ky { font-size: var(--chu-nho); } .trang-cham-lai :is(.tm-luoi, .tm-3) { grid-template-columns: minmax(0, 1fr); } .cl-hen .tm-vong { width: 124px; } .cl-hen { gap: 14px; }
   .cl-so, dialog .cl-so { grid-template-columns: 1fr 1fr; gap: 14px; } .cl-chia td:first-child { width: auto; min-width: 0; max-width: none; } td.phai-chu > .cl-vach { margin-left: 0; } .cl-ket { font-size: 15px; padding: 10px 12px; } .bang.the .cl-chia tr.tot { border-left: 3px solid #2b8a5f; } .bang.the .cl-chia tr.kem { border-left: 3px solid var(--m5); } .bang.the .cl-chia tr > td { background: none !important; } .bang.the .cl-chia td.dau-the { padding-right: 0 !important; }
   .cl-cach dl > div { grid-template-columns: 1fr; gap: 0; }
 }

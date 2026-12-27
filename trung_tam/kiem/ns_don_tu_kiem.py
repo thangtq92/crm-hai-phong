@@ -1,5 +1,6 @@
 """Bài kiểm mảng 3: đơn từ, phép, ngày lễ. Chạy: python -X utf8 -B trung_tam/kiem/ns_don_tu_kiem.py
 Giờ giả bắt đầu thứ Ba 22/12/2026 08:30. Ca mẫu: thứ Hai tới thứ Bảy, 08:30 tới 17:30."""
+import datetime as dt
 import json
 import threading
 
@@ -66,7 +67,8 @@ with May(8723) as m:
     loi('gửi hộ khi không phải nhân sự', gui(tn, 'phep', '2026-12-24', nv_id=nv['a']), 404)
     loi('tính hộ khi không phải nhân sự', a.get(U + f"don/tinh?nv={nv['b']}&loai=phep&tu=2026-12-24"), 404)
     loi('lọc theo người ngoài quyền', ds(a, f"xem=tat-ca&nv={nv['b']}"), 404)
-    m.kt('nhân viên xem tất cả: rỗng', ds(a, 'xem=tat-ca')[1] == {'ds': [], 'tong': 0})
+    k = ds(a, 'xem=tat-ca')[1]
+    m.kt('nhân viên xem tất cả: rỗng, số để vẽ cũng rỗng', k['ds'] == [] and k['tong'] == 0 and not any(k['dem']['tt'].values()) and not k['dem']['loai'] and not any(i['ds'] for i in k['tuan']), k)
     m.kt('người không hồ sơ: rỗng, không hỏng', ds(la)[1] == {'ds': [], 'tong': 0})
     loi('người không hồ sơ gửi đơn', gui(la, 'phep', '2026-12-24'))
     m.kt('lãnh đạo xem hết', ds(gd, 'xem=tat-ca')[1]['tong'] == 1)
@@ -263,3 +265,17 @@ with May(8723) as m:
     for than in ({}, {'id': 'x'}, {'id': []}):
         m.kt(f'rút bậy {than}', b.post(U + 'don/rut', than)[0] == 400)
     loi('rút đơn không có', b.post(U + 'don/rut', {'id': 99999}), 404)
+    # ----- Số để vẽ: ô trạng thái, loại đơn, ai nghỉ 7 ngày tới
+    d = ds(hr, 'xem=tat-ca')[1]
+    m.kt('ô trạng thái, loại đơn cộng lại bằng tổng', sum(d['dem']['tt'].values()) == sum(d['dem']['loai'].values()) == d['tong'], d['dem'])
+    m.kt('bấm ô nào ra đúng số ô đó', all(ds(hr, f'xem=tat-ca&tt={t}')[1]['tong'] == n for t, n in d['dem']['tt'].items()) and all(ds(hr, f'xem=tat-ca&loai={k}')[1]['tong'] == n for k, n in d['dem']['loai'].items()), d['dem'])
+    k = ds(hr, 'xem=tat-ca&tt=duyet&loai=phep')[1]
+    m.kt('lọc hai điều kiện vẫn khớp', k['tong'] == k['dem']['tt']['duyet'] == k['dem']['loai'].get('phep', 0), k['dem'])
+    hom = '2027-01-04'
+    ngay_co = next(i for i in (str(dt.date.fromisoformat(hom) + dt.timedelta(days=n)) for n in range(7)) if dt.date.fromisoformat(i).weekday() < 5 and not xem('SELECT 1 FROM ngay_le WHERE ngay=?', i))
+    ghi_kho("INSERT INTO don(nv_id,loai,tu,den,buoi,so_ngay,ly_do,trang_thai,tao) VALUES(?,'khong_luong',?,?,'',1,'Việc nhà','cho',?)", nv['b'], ngay_co, ngay_co, hom)
+    t = ds(hr, 'xem=tat-ca')[1]['tuan']
+    m.kt('ai nghỉ: đủ 7 ngày từ hôm nay, có người vừa xin', [i['ngay'] for i in t][0] == hom and len(t) == 7 and any(x['nv']['id'] == nv['b'] for i in t if i['ngay'] == ngay_co for x in i['ds']), t)
+    m.kt('ai nghỉ: không lộ lý do, không trả cho danh sách của mình', 'Việc nhà' not in json.dumps(t, ensure_ascii=False) and 'tuan' not in ds(b, 'xem=toi')[1] and 'dem' not in ds(b, 'xem=toi')[1])
+    ma, k = ds(c, 'xem=tat-ca')
+    m.kt('ai nghỉ: người thường không thấy người khác', ma != 200 or all(x['nv']['id'] == nv['c'] for i in k['tuan'] for x in i['ds']), k)

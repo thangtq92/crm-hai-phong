@@ -7,7 +7,6 @@
 .bc-hoi-thoai-ds, .bc-hoi-thoai-tc, .bc-hoi-thoai-gc { margin: 0; padding: 0; list-style: none; }
 .bc-hoi-thoai-ds { margin: 0 -8px; } .bc-hoi-thoai-ds + p { margin: 8px 0 10px; }
 .bc-hoi-thoai-ds button { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 84px 84px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .bc-hoi-thoai-ds button:hover { background: var(--nen); }
-.bc-hoi-thoai-ds.hep button { grid-template-columns: minmax(110px, 40%) minmax(0, 1fr) 84px; }
 .bc-hoi-thoai-ds b { text-align: right; font-weight: 650; } .bc-hoi-thoai-ds b small { font-weight: 400; color: var(--chu-mo); } .bc-hoi-thoai-ds .phu { text-align: right; color: var(--chu-mo); }
 .bc-hoi-thoai .bc-vach { display: block; height: 12px; border-radius: 3px; background: #eef2f8; overflow: hidden; } .bc-hoi-thoai .bc-vach i { display: block; height: 100%; background: var(--m1); border-radius: 0 3px 3px 0; }
 
@@ -21,9 +20,12 @@
 @media (max-width: 860px) {
   .bc-hoi-thoai .dai-so > :first-child { grid-column: 1 / -1; }
   .bc-hoi-thoai .khoi-dau select { min-height: 44px; font-size: 16px; }
-  .bc-hoi-thoai-ds button { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; min-height: 52px; } .bc-hoi-thoai-ds.hep button { grid-template-columns: minmax(0, 1fr) auto; } .bc-hoi-thoai-ds .bc-vach { grid-column: 1 / -1; grid-row: 2; height: 8px; }
+  .bc-hoi-thoai-ds button { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; min-height: 52px; } .bc-hoi-thoai-ds .bc-vach { grid-column: 1 / -1; grid-row: 2; height: 8px; }
   .bc-hoi-thoai-tc li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; padding: 7px 0; } .bc-hoi-thoai-tc .bc-vach { grid-column: 1 / -1; grid-row: 2; height: 8px; }
   .bc-hoi-thoai .nhiet table { border-spacing: 1px; } .bc-hoi-thoai .nhiet tbody th { padding-right: 4px; }
   .bc-hoi-thoai-sc.bang.the tbody tr { margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--vien); border-radius: 0; box-shadow: none; } .bc-hoi-thoai-sc.bang.the tbody tr:first-child { border-top: 0; } .bc-hoi-thoai-sc.bang.the td.goc-the { right: 0; } .bc-hoi-thoai-sc.bang.the td.dau-the { padding-right: 110px !important; }
   .bc-hoi-thoai .khoi-dau .tab { flex-shrink: 0; } .bc-hoi-thoai-lk { min-height: 40px; } .bc-hoi-thoai-nv th { white-space: normal; }
 }
+/* Lý do: phần xanh lá trong thanh là khách đã mua. Chủ đề: chữ to theo số khách nhắc */
+.bc-hoi-thoai .bc-vach.hai > i { background: #f0c48f; border-radius: 3px; overflow: hidden; } .bc-hoi-thoai .bc-vach.hai > i > i { background: #1f8f7a; border-radius: 0; animation: none !important; } .mau.bc-hoi-thoai-da { background: #1f8f7a; } .mau.bc-hoi-thoai-chua { background: #f0c48f; }
+.bc-hoi-thoai-the { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 14px; } .bc-hoi-thoai-the button { min-height: 44px; padding: 6px 16px; border: 0; border-radius: 99px; font: inherit; font-size: calc(14px + 9px * var(--k)); line-height: 1.3; color: #0f4b50; background: color-mix(in srgb, #159a9f calc(10% + 26% * var(--k)), #fff); cursor: pointer; } .bc-hoi-thoai-the button:hover { box-shadow: inset 0 0 0 2px #159a9f; } .bc-hoi-thoai-the b { font-weight: 700; }

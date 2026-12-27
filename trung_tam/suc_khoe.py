@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -356,6 +356,8 @@ def soi(x, c, toc, may):
     finally:
         s.close()
     them('van_hanh', 'nguy' if tai else 'canh' if mo_ else 'tot', 'Lỗi phần mềm chưa sửa', f'{mo_} lỗi' + (f', {tai} lỗi đã sửa mà gặp lại' if tai else '') if mo_ else 'Không có', 'Mở Sổ lỗi, sửa lỗi nhiều người gặp trước.', 'so-loi')
+    for muc, ten_, ct, lam in ket_noi_api.muc_kiem():
+        them('van_hanh', muc, ten_, ct, lam)
 
     # Tốc độ
     for ma, r in toc['theo_ma'].items():
@@ -373,7 +375,7 @@ def soi(x, c, toc, may):
             v = [m[k] for m in may[-1 if k == 'dia' else -60:] if m[k] is not None]  # CPU, RAM lên xuống nên lấy một giờ gần nhất
             if v:
                 tb = sum(v) / len(v)
-                them('may_chu', giam_sat.muc(k, tb), t, f'Đang dùng {tb:.0f}%' + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
+                them('may_chu', giam_sat.muc(k, tb), t, f"{'Đang dùng' if k == 'dia' else 'Trung bình một giờ qua'} {tb:.0f}%" + (f", còn {may[-1]['them']['dia_con']:g} GB".replace('.', ',') if k == 'dia' else ''), lam)
         n = may[-1]['them'].get('inode')
         if n is not None:
             them('may_chu', giam_sat.muc('inode', n), 'Số tệp trên ổ', f'Đã dùng {n:.0f}%', 'Dọn tệp tạm, bản sao lưu cũ.')

@@ -38,6 +38,16 @@ def _can_lam(db, dk, a):
     return kq
 
 
+def _hinh(db, dk, a):
+    """Số cho phần hình đầu màn, mọi ngày, cùng phạm vi với danh sách. ngay: tiền, đơn của 14 ngày gần nhất, đủ cả ngày trống. ket: đơn chưa xong đang ở chặng nào, bao nhiêu trễ hẹn."""
+    noi = f"FROM orders o{' JOIN customers c ON c.id=o.customer_id' if any('c.' in d for d in dk) else ''} WHERE {' AND '.join(dk)}"
+    dau = cong_ngay(hom_nay(), -13)
+    ban = {r[0]: r for r in db.execute(f"SELECT substr(o.created,1,10), COALESCE(SUM(CASE WHEN {DON} THEN o.total END),0), COALESCE(SUM({MUA}),0) {noi} AND o.created>=? AND o.created<? GROUP BY 1", [*a, dau, cong_ngay(hom_nay(), 1)])}
+    ket = {r[0]: r for r in db.execute(f"SELECT {muc_don.case()}, COUNT(*), SUM({TRE}) {noi} AND o.status IN('Chờ giao','Đang giao') GROUP BY 1", [hom_nay(), *a])}
+    return {'ngay': [{'ngay': n, 'tien': ban[n][1] if n in ban else 0, 'so': ban[n][2] if n in ban else 0} for n in (cong_ngay(dau, i) for i in range(14))],
+            'ket': [{'muc': m, 'so': ket[m][1] if m in ket else 0, 'tre': ket[m][2] if m in ket else 0} for m in muc_don.CHUA_XONG]}
+
+
 def _kem_anh(db, dong):
     """Gắn ảnh đại diện sản phẩm vào từng dòng đơn, kể cả mã đã ngừng bán."""
     ma = list({s['ma'] for s in dong})
@@ -67,6 +77,7 @@ def ds_don(x):
         a.append(c['id'])
     dk_viec = [*dk, f'NOT {nhap()}'] if don_pos.co() and not khach else dk  # khách mới để lại số chưa phải đơn cần giao, đã có tab riêng
     can_lam = nho(x.db, 'don_can_lam', (hom_nay(), *dk_viec, *a), lambda: _can_lam(x.db, dk_viec, a), 4)  # trước khi lọc ngày: đơn cần xử lý không được khuất vì đang xem hôm nay
+    hinh = nho(x.db, 'don_hinh', (hom_nay(), *dk_viec, *a), lambda: _hinh(x.db, dk_viec, a), 4) if x.q.get('hinh') == '1' else None
     tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày', False), doc_ngay(x.q.get('den'), 'Đến ngày', False)
     if x.q.get('ngay_theo') not in (None, '', 'len', 'di') or x.q.get('xep') not in (None, '', *don_xl.XEP):
         raise Loi('Cách lọc ngày hoặc sắp xếp không hợp lệ')
@@ -160,7 +171,7 @@ def ds_don(x):
     nguon.kem(x.db, ds)
     don_xl.kem(x.db, ds, pl)
     return {'ds': ds, 'loc_moi': loc_moi, 'tong': tong, 'trang': trang, 'tien': 0 if loc == 'de_so' else tien_loc, 'dem': dem, 'muc': muc, 'tinh': tinh,
-            'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'de_so': sum(de_so.values())} if tach or loc == 'de_so' else {})}
+            'tre': tre, 'chua_thu': chua_thu, 'tien_chua_thu': tien_chua_thu, 'khach': khach, 'can_lam': can_lam, **({'hinh': hinh} if hinh else {}), **({'de_so': sum(de_so.values())} if tach or loc == 'de_so' else {})}
 
 
 @route('GET', '/api/don/xem', quyen='don')

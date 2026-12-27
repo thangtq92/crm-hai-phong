@@ -3,7 +3,10 @@
 (() => {
   const TAB = [['', 'Tồn kho'], ['xnt', 'Xuất nhập tồn'], ['combo', 'Combo'], ['km', 'Khuyến mại']];
   const TT = { con: ['Còn hàng', 'tot'], sap: ['Sắp hết', 'chu-y'], thieu: ['Thiếu màu, size', 'chu-y'], het: ['Hết hàng', 'xau'], ngung: ['Ngừng bán', ''], an: ['Chưa rõ số', ''] };
-  const LOC = [['', 'Tất cả', 'tat_ca'], ['con', 'Còn hàng'], ['sap', 'Sắp hết'], ['thieu', 'Thiếu màu, size'], ['het', 'Hết hàng'], ['ve', 'Đang hoàn về'], ['ngung', 'Ngừng bán']];
+  const LOC = [['', 'Tất cả', 'tat_ca'], ['con', 'Còn hàng'], ['sap', 'Mẫu sắp hết'], ['thieu', 'Thiếu màu, size'], ['het', 'Mẫu hết hàng'], ['ve', 'Đang hoàn về'], ['ngung', 'Ngừng bán']];
+  const HINH = { '': ['hop', 'xanh'], con: ['xong', 'la'], sap: ['dong_ho', 'vang'], thieu: ['cot', 'cam'], het: ['canh', 'do'], ve: ['lui', 'tim'], ngung: ['dong', 'xam'] };
+  const CON = [['d7', '1 tuần', 'Hết trong 7 ngày'], ['d14', '2 tuần', 'Còn 8 đến 14 ngày'], ['d30', '1 tháng', 'Còn 15 đến 30 ngày'], ['d90', '3 tháng', 'Còn 31 đến 90 ngày'], ['dai', 'Lâu hơn', 'Còn hơn 90 ngày'], ['khong', 'Nằm im', 'Còn hàng mà 14 ngày không bán được cái nào']];
+  const GAP = App.gapHinh('kho-hinh');
   const nhan = t => html`<span class="tt ${TT[t][1]}">${t === 'sap' ? 'Có màu, size sắp hết' : TT[t][0]}</span>`; /* nhãn của cả sản phẩm */
   const ngayChu = n => n == null ? '' : n < 1 ? 'dưới 1 ngày' : n > 365 ? 'hơn 1 năm' : `${fmt.so(n)} ngày`;
   const duong = q => Object.fromEntries(Object.entries(q).filter(([, v]) => v));
@@ -37,9 +40,9 @@
 
   /* ---------- Tồn kho ---------- */
   async function veTon(el, q, _, bao) {
-    const S = { q: q.q || '', kho: q.kho || '', tt: LOC.some(l => l[0] === q.tt) ? q.tt : '', trang: +q.trang || 1 }, mo = new Map(); /* sản phẩm đang mở -> kho đang xem */
+    const S = { q: q.q || '', kho: q.kho || '', tt: LOC.some(l => l[0] === q.tt) ? q.tt : '', con: CON.some(c => c[0] === q.con) ? q.con : '', trang: +q.trang || 1 }, mo = new Map(); /* sản phẩm đang mở -> kho đang xem */
     let d = null, luot = 0, moi = soDong();
-    ve(el, html`<div data-so></div><div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select><div class="tab pk-tt" role="group" aria-label="Tình trạng" data-tab></div></div><div data-bang></div>`);
+    ve(el, html`<div class="pk-tt" data-tab></div><div data-so></div><div class="sp-loc" data-loc-thanh><input type="search" name="q" value="${S.q}" placeholder="Tìm mã, tên, màu" aria-label="Tìm sản phẩm" enterkeyhint="search"><select name="kho" aria-label="Kho" hidden></select><span data-cho-gap></span></div><div data-bang></div>`);
     const bang = $('[data-bang]', el);
 
     const oLuoi = (b, k) => {
@@ -66,7 +69,7 @@
         <td class="phai-chu so" data-nhan="Còn bán khoảng">${ngayChu(s.ngay) || html`<span class="mo">Chưa có số</span>`}</td><td class="goc-the">${nhan(s.tt)}</td></tr>${dang ? html`<tr class="pk-mo" data-cua="${s.sp}"><td colspan="6" class="ca-dong">${luoi(s)}</td></tr>` : ''}`;
     };
     const veBang = () => {
-      const loc = S.q || S.tt || S.kho;
+      const loc = S.q || S.tt || S.kho || S.con;
       ve(bang, d.ds.length ? html`<div class="bang the">${phanTrang({ tong: d.tong, trang: d.trang, moi })}<table><thead><tr><th>Sản phẩm</th><th class="phai-chu">Bán được</th><th class="phai-chu">Có thật trong kho</th><th class="phai-chu">Đang hoàn về</th><th class="phai-chu" title="Theo số bán ra mỗi ngày trong 14 ngày gần nhất">Còn bán khoảng</th><th>Tình trạng</th></tr></thead><tbody>${d.ds.map(dong)}</tbody></table></div>`
         : html`<div class="bang">${trong(loc ? 'Không có sản phẩm nào khớp' : 'POS Cake chưa có sản phẩm nào', loc ? '' : 'Thêm sản phẩm ở POS Cake, CRM tự lấy về sau ít phút.', loc ? html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>` : '')}</div>`);
     };
@@ -75,20 +78,25 @@
       if (l !== luot) return;
       d = kq; S.trang = d.trang; bao(d);
       $('[data-loc-thanh]', el).hidden = !d.co;
-      if (!d.co) return ve(bang, chuaCo(d, 'tồn kho'));
+      if (!d.co) { ve($('[data-tab]', el), ''); ve($('[data-so]', el), ''); return ve(bang, chuaCo(d, 'tồn kho')); }
       const kho = d.kho.filter(k => k.id), oKho = $('[name=kho]', el), so = d.so;
       if (S.kho && !kho.some(k => k.id === S.kho)) S.kho = ''; /* kho này không còn ở POS Cake */
       oKho.hidden = kho.length < 2; oKho.classList.toggle('dang-loc', !!S.kho);
       ve(oKho, [['', 'Mọi kho'], ...kho.map(k => [k.id, k.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
-      const o1 = (tt, x) => oSo({ ...x, href: '#pos-kho?' + new URLSearchParams(duong({ tt, kho: S.kho })) });
-      ve($('[data-so]', el), html`<div class="dai-so">
-        ${oSo({ ten: 'Bán được', icon: 'hop', so: fmt.so(so.ban), phu: `Có thật trong kho ${fmt.so(so.that)}${so.ngung_that ? `, mẫu ngừng bán ${fmt.so(so.ngung_that)}` : ''}`, chinh: true })}
-        ${o1('het', { ten: 'Mẫu hết hàng', icon: 'canh', so: fmt.so(d.dem.het), phu: so.bt_het ? `${fmt.so(so.bt_het)} màu, size đã hết` : d.chua_nhap ? 'POS Cake chưa nhập tồn' : 'Màu, size nào cũng còn' })}
-        ${o1('sap', { ten: 'Mẫu sắp hết', icon: 'dong_ho', so: fmt.so(d.dem.sap), phu: so.bt_sap ? `${fmt.so(so.bt_sap)} màu, size sắp hết` : 'Theo mức báo ở POS Cake', giai: 'Theo mức báo sắp hết đặt ở POS Cake' })}
-        ${o1('ve', { ten: 'Hàng đang hoàn về', icon: 'lui', so: fmt.so(so.ve), phu: d.dem.ve ? `Của ${fmt.so(d.dem.ve)} mẫu` : 'Không có' })}</div>`);
-      const tab = $('[data-tab]', el), x = tab.scrollLeft;
-      ve(tab, LOC.filter(([k, , n]) => !k || k === S.tt || d.dem[n || k]).map(([k, t, n]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(S.tt === k)}">${t} ${dem(d.dem[n || k])}</button>`));
-      tab.scrollLeft = x;
+      const h = d.hinh, mo_ = GAP.mo(), tab = $('[data-tab] .tm-nhom', el), x = tab?.scrollLeft || 0;
+      if (S.con && !h) S.con = ''; /* xem riêng một kho thì chưa tính được số ngày còn bán */
+      const PHU = { '': mo_ ? 'trong danh mục' : `Bán được ${fmt.so(so.ban)}`, con: 'còn bán được', sap: `${fmt.so(so.bt_sap)} màu, size`, thieu: 'hết vài size', het: so.bt_het ? `${fmt.so(so.bt_het)} màu, size` : 'chưa có mẫu nào', ve: `${fmt.so(so.ve)} cái`, ngung: so.ngung_that ? `còn ${fmt.so(so.ngung_that)} trong kho` : '' };
+      const GIAI = { sap: 'Theo mức báo sắp hết đặt ở POS Cake. Dòng dưới là số màu, size sắp hết của mọi mẫu', het: 'Mẫu đã hết sạch. Dòng dưới là số màu, size đã hết của mọi mẫu', thieu: 'Mẫu vẫn còn, nhưng có màu hoặc size đã hết', ve: 'Hàng khách không nhận, đang quay lại kho' };
+      ve($('[data-tab]', el), Tam.nhom({ thuoc: 'data-loc', dang: S.tt, nhan: 'Tình trạng', ds: LOC.filter(([k, , n]) => ['', 'sap', 'het'].includes(k) || k === S.tt || d.dem[n || k]).map(([k, t, n]) => ({ khoa: k, ten: t, so: d.dem[n || k], phu: PHU[k], giai: GIAI[k] || '', icon: HINH[k][0], mau: HINH[k][1] })) }));
+      if (x) $('[data-tab] .tm-nhom', el).scrollLeft = x;
+      ve($('[data-cho-gap]', el), GAP.nut());
+      const hang = (ten, ic, ds, phu, chu) => ds.length ? Tam.hang({ icon: ic, ten, phu, thuoc: 'data-ma-hinh', dang: S.q, ds: ds.slice(0, 3).map(r => ({ khoa: r.ma, ten: r.ma, hinh: anhSP(r.ma), phu: chu(r), giai: `${r.ten}, còn ${fmt.so(r.ban)}. Bấm để xem màu, size` })) }) : '';
+      ve($('[data-so]', el), !mo_ ? '' : Tam.luoi([
+        Tam.tien({ icon: 'hop', ten: 'Bán được', so: fmt.so(so.ban), phu: 'cái, còn hứa với khách được', duoi: [[fmt.so(so.that), 'có thật trong kho'], [fmt.so(so.ve), 'đang hoàn về'], [fmt.so(so.loi), 'hàng lỗi']] }),
+        h ? Tam.cot({ icon: 'lich', ten: 'Còn bán được bao lâu', thuoc: 'data-con', dang: S.con || null, ds: CON.map(([k, t, g]) => ({ khoa: k, ten: t, so: h.dem[k], giai: `${g}. Tính theo số bán ra trong 14 ngày qua` })) }) : '',
+        h ? hang('Hết sớm nhất', 'canh', h.gap, 'nên nhập trước', r => `còn ${ngayChu(r.ngay)}`) : '',
+        h ? hang('Nằm lâu', 'kho', h.lau, '14 ngày không bán', r => `${fmt.so(r.ban)} cái`) : '',
+      ]));
       veBang();
     };
     const doi = async them => {
@@ -100,7 +108,10 @@
     on(el, 'input', '[name=q]', tre(i => { if (S.q !== i.value.trim()) doi({ q: i.value.trim() }); }));
     on(el, 'change', '[name=kho]', s => doi({ kho: s.value }));
     on(el, 'click', '[data-loc]', b => doi({ tt: b.dataset.loc }));
-    on(el, 'click', '[data-bo-loc]', () => { $('[name=q]', el).value = ''; doi({ q: '', tt: '', kho: '' }); });
+    on(el, 'click', '[data-con]', b => doi({ con: S.con === b.dataset.con ? '' : b.dataset.con }));
+    on(el, 'click', '[data-ma-hinh]', async b => { const ma = b.dataset.maHinh, bo = S.q === ma; $('[name=q]', el).value = bo ? '' : ma; await doi({ q: bo ? '' : ma, tt: '', con: '' }); if (!bo && d.ds?.length === 1) { mo.set(d.ds[0].sp, ''); veBang(); } });
+    on(el, 'click', '[data-gap]', () => { GAP.doi(); doi(); });
+    on(el, 'click', '[data-bo-loc]', () => { $('[name=q]', el).value = ''; doi({ q: '', tt: '', kho: '', con: '' }); });
     on(el, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }));
     on(el, 'change', '.phan-trang [name=moi]', s => { moi = +s.value; doi(); });
     on(bang, 'click', 'tr[data-id]', r => {
@@ -170,10 +181,11 @@
       ve(oKho, [['', 'Mọi kho'], ...d.kho.map(x => [x.id, x.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
       if (!co) return;
       S.trang = d.trang;
-      const t = d.so, vaoRa = [t.vao && `chuyển vào ${dau(t.vao)}`, t.ra && `chuyển ra ${dau(t.ra)}`, t.kiem && `kiểm kho ${dau(t.kiem)}`, t.khac && `khác ${dau(t.khac)}`].filter(Boolean).join(', ');
-      ve($('[data-so]', el), html`<div class="dai-so">${oSo({ ten: 'Cuối kỳ', icon: 'kho', so: fmt.so(t.cuoi), phu: `Đầu kỳ ${fmt.so(t.dau)}`, chinh: true, giai: 'Cả kho đang chọn, không theo ô tìm' })}
-        ${oSo({ ten: 'Bán ra', icon: 'don', so: fmt.so(Math.abs(t.ban)), phu: S.loai === 'ban' ? 'Tính ngay khi có đơn' : 'Tính khi đơn chuyển sang chờ gửi hàng' })}
-        ${oSo({ ten: 'Nhập hàng', icon: 'hop', so: fmt.so(t.nhap), phu: vaoRa ? 'Ngoài ra ' + vaoRa : 'Không có chuyển kho, kiểm kho' })}${oSo({ ten: 'Hoàn về', icon: 'lui', so: fmt.so(t.hoan), phu: 'Đã nhập lại kho' })}</div>`);
+      const t = d.so, doi_ = COT.filter(([c]) => ['nhap', 'hoan', 'ban'].includes(c) || t[c]), max = Math.max(1, ...doi_.map(([c]) => Math.abs(t[c]))), chenh = t.cuoi - t.dau;
+      ve($('[data-so]', el), Tam.luoi([
+        Tam.tien({ icon: 'kho', ten: 'Cuối kỳ', so: fmt.so(t.cuoi), phu: chenh ? `${chenh > 0 ? 'tăng' : 'giảm'} ${fmt.so(Math.abs(chenh))} so với đầu kỳ` : 'bằng đầu kỳ', duoi: [[fmt.so(t.dau), 'đầu kỳ'], [dau(doi_.reduce((a, [c]) => a + Math.max(0, t[c]), 0)), 'vào kho'], [dau(doi_.reduce((a, [c]) => a + Math.min(0, t[c]), 0)), 'ra khỏi kho']] }),
+        Tam.the({ icon: 'hai_chieu', ten: 'Hàng vào, hàng ra', phu: 'cả kho đang chọn' }, html`<div class="xnt-vao-ra">${doi_.map(([c, ten, g]) => html`<div class="${t[c] < 0 ? 'ra' : 'vao'}" title="${c === 'ban' ? S.loai === 'ban' ? 'Tính ngay khi có đơn' : 'Tính khi đơn chuyển sang chờ gửi hàng' : g || ''}"><span>${ten}</span><i style="--c:${(Math.abs(t[c]) / max * 50).toFixed(1)}%"></i><b class="so">${dau(t[c])}</b></div>`)}</div>`),
+      ]));
       $$('[data-xem]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xem === S.xem)));
       veLech(); veBang();
     };

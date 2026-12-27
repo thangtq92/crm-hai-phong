@@ -36,3 +36,8 @@
   .bc-khach-hang-nhiet thead th:first-child { width: 68px; } .bc-khach-hang-nhiet td { font-size: 12px; }
   .bc-khach-hang-ds td.bc-khach-hang-tt { grid-column: 1 / -1; }
 }
+/* Nhóm khách đã mua: năm ô màu, bấm ra danh sách */
+.bc-khach-hang-nhom .khoi-dau { margin-bottom: 8px; } .bc-khach-hang-nhom .tm-nhom { margin-bottom: 0; } .bc-khach-hang-nhom .tm-nhom > * { align-items: flex-start; } .bc-khach-hang-nhom .tm-nhom small { white-space: normal; } .bc-khach-hang-nhom .mo-ta { display: block; font-size: 13px; line-height: 1.3; }
+/* Khối hẹp: thanh nằm dưới tên */
+.bc-khach-hang-ai .bc-khach-hang-ngang li { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; } .bc-khach-hang-ai .thanh { grid-column: 1 / -1; grid-row: 2; height: 8px; }
+@media (max-width: 860px) { .bc-khach-hang-nhom .mo-ta { display: none; } }

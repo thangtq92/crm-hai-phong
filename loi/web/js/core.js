@@ -12,7 +12,7 @@ const on = (el, ev, sel, fn) => el.addEventListener(ev, e => { const t = e.targe
 const tre = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 const fmt = {
-  tien: n => Number(n || 0).toLocaleString('vi-VN') + 'đ',
+  tien: n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + 'đ',
   so: n => Number(n || 0).toLocaleString('vi-VN'),
   ngay: s => s ? s.slice(0, 10).split('-').reverse().join('/') : '',
   ngayNgan: s => s ? s.slice(5, 10).split('-').reverse().join('/') : '',
@@ -250,8 +250,8 @@ const App = {
   lenDon: () => App.co('don_tao') && (!App.meta?.don_ngoai || App.dayBat()),
   donKhoa: d => !!d.nguon && d.nguon === App.meta?.don_ngoai?.ma && !App.dayBat(),
   donPos: d => App.dayBat() && (d.nguon === App.meta.don_ngoai.ma || !!d.day),
-  /* Trang tự hiện khi có quyền trùng id; trang nhiều quyền thì khai quyen:[...]. Dự án tắt màn nào (tat_man trong du_an.json) thì không ai vào màn đó */
-  duocVao: id => !!App.pages[id] && !App.meta?.du_an?.tat_man?.includes(id) && App.co(...(App.pages[id].quyen || [id])),
+  /* Trang tự hiện khi có quyền trùng id; trang nhiều quyền thì khai quyen:[...]. chung: true = ai vào dự án cũng có. Dự án tắt màn nào (tat_man trong du_an.json) thì không ai vào màn đó */
+  duocVao: id => !!App.pages[id] && (!!App.pages[id].chung || !App.meta?.du_an?.tat_man?.includes(id) && App.co(...(App.pages[id].quyen || [id]))),
   /* App.page('viec', { ten:'Việc hôm nay', icon:'viec', quyen:['a','b'] (bỏ trống = quyền trùng id), async render(el, q){} }) */
   page(id, def) { const cu = App.pages[id]; if (cu?._sau) def.ten = cu.ten; App.pages[id] = def; },
   /* Màn nằm ở gói tải sau (giao_dien.py): menu có đủ tên, quyền; bấm vào mới tải phần vẽ rồi vẽ như thường */
@@ -291,9 +291,9 @@ const App = {
       }
       return moi;
     };
-    const thay = (moi, cuon, hieu) => {
+    const thay = (moi, cuon, hieu, ngam = false) => {
       if (hieu) moi.classList.add('vao');
-      el.replaceChildren(moi); App.hien = k; scrollTo(0, cuon);
+      Dong.chup(el.firstElementChild); el.replaceChildren(moi); App.hien = k; scrollTo(0, cuon); Dong.vao(moi, { doiMan: hieu, ngam });
       /* Hàng tab vuốt ngang trên điện thoại: đưa tab đang chọn vào tầm nhìn */
       $$('.tab > [aria-pressed=true]', moi).forEach(b => { const t = b.parentElement; if (t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
     };
@@ -310,7 +310,7 @@ const App = {
     const con = () => conDung() && !dong && !$('dialog[open]') && el.firstElementChild === moi;
     if (!con() || nay.every((t, i) => t === null || t === cu[i])) return;
     _dungKho = new Set(); let m2; try { m2 = await lam(); } finally { _dungKho = null; }
-    if (con() && !m2._loi) thay(m2, scrollY, false);
+    if (con() && !m2._loi) thay(m2, scrollY, false, true);
   },
   xuong: () => html`<div class="trang xuong-cho" role="status" aria-label="Đang tải"><i></i><i></i><i></i></div>`,
   /* Tải lại một khối ngay trong màn: khối cũ giữ nguyên, quá 0,15 giây mới mờ nhẹ. await App.nap(khoi, () => api.get(...)) */
@@ -384,9 +384,9 @@ const App = {
       e.preventDefault();
       if (luu && await App.lam($('footer .chinh', d), () => luu(App.form($('form', d)), d))) dong();
     });
-    d.showModal(); mo?.(d);
+    d.showModal(); if (camUng() && document.activeElement?.matches('.nut-hd')) document.activeElement.blur(); mo?.(d);
     /* Máy cảm ứng không tự nhảy vào ô chữ: bàn phím bật lên sẽ che nửa hộp */
-    if (!camUng() && document.activeElement?.matches('dialog, [data-dong]')) $('.than :is(input,select,textarea):not([type=hidden],[type=date],:disabled)', d)?.focus({ preventScroll: true });
+    if (!camUng() && document.activeElement?.matches('dialog, [data-dong], .nut-hd')) $('.than :is(input,select,textarea):not([type=hidden],[type=date],:disabled)', d)?.focus({ preventScroll: true });
     return d;
   },
   hoi(cau, { nut = 'Đồng ý', huy = 'Quay lại', nguy = false, giaiThich = '' } = {}) {
@@ -482,8 +482,8 @@ const _i = {
   cot: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z', goi: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1', don: 'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0',
   lich: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', diem: 'M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8L7 19l1.1-5.5L4 9.7 9.6 9z', dong_ho: 'M4 18a9 9 0 1 1 16 0zM12 16l4-5', lap: 'M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4', bieudo: 'M4 20h16M7 16v-5M12 16V6M17 16v-8',
   caidat: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', them: 'M12 5v14M5 12h14', tim: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4', dong: 'M6 6l12 12M18 6L6 18',
-  menu: 'M4 7h16M4 12h16M4 17h16', xuong: 'M6 9l6 6 6-6', ba_cham: 'M12 6v.1M12 12v.1M12 18v.1', loc: 'M4 6h16M7 12h10M10 18h4', nguoi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0', khoa: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3', tien: 'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6.5 12v.1M17.5 12v.1', hop: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', kho: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10', chat: 'M4 5h16v11H9l-5 4z', dich: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8', xe: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', xoa: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', gon: 'M4 5h16v14H4zM9 5v14', lui: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', chuong: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
-  loa: 'M4 10v4h4l7 4V6L8 10zM18.500 9a4 4 0 0 1 0 6', may: 'M4 4h16v6H4zM4 14h16v6H4zM8 7v.1M8 17v.1',
+  menu: 'M4 7h16M4 12h16M4 17h16', ban_do: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500', xuong: 'M6 9l6 6 6-6', ba_cham: 'M12 6v.1M12 12v.1M12 18v.1', loc: 'M4 6h16M7 12h10M10 18h4', nguoi: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0', khoa: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3', tien: 'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6.5 12v.1M17.5 12v.1', hop: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', kho: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10', chat: 'M4 5h16v11H9l-5 4z', dich: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8', xe: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4', xoa: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', gon: 'M4 5h16v14H4zM9 5v14', lui: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', chuong: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  loa: 'M4 10v4h4l7 4V6L8 10zM18.500 9a4 4 0 0 1 0 6', may: 'M4 4h16v6H4zM4 14h16v6H4zM8 7v.1M8 17v.1', van_phong: 'M4 21V5l8-2v18M12 8l8 2v11M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2',
   chep: 'M9 9h11v11H9zM5 15H4V4h11v1', canh: 'M12 4l9 16H3zM12 10v4M12 17v.1', xong: 'M5 12l5 5 9-10', phai: 'M9 6l6 6-6 6', trai: 'M15 6l-6 6 6 6', sua: 'M4 20h4L19 9l-4-4L4 16z', tai: 'M12 4v11M8 11l4 4 4-4M5 20h14', len: 'M12 16V5M8 9l4-4 4 4M5 20h14', ra: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
 };
 const icon = t => new An(`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${_i[t] || ''}"/></svg>`);
@@ -493,7 +493,7 @@ const mauTT = s => s === 'Data mới' ? 'moi' : ['Từ chối liên hệ', 'Sai 
 const nhanTT = s => html`<span class="tt ${mauTT(s)}">${s === 'Giao thành công' ? 'Đã giao' : s}</span>`;
 const chon = (name, ds, gt = '', { rong, nhan } = {}) => html`<select name="${name}" ${nhan ? html`aria-label="${nhan}"` : ''}>${rong != null ? html`<option value="">${rong}</option>` : ''}${ds.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return html`<option value="${v}" ${String(v) === String(gt) ? 'selected' : ''}>${t}</option>`; })}</select>`;
 const o = (nhan, inner, { goi = '', ca = false, bat = false } = {}) => html`<label class="o ${ca ? 'ca' : ''}"><span>${nhan}${bat ? html`<b class="bat"> *</b>` : ''}</span>${inner}${goi ? html`<small>${goi}</small>` : ''}</label>`;
-const trong = (tieu, mo = '', nut = '') => html`<div class="trong"><strong>${tieu}</strong>${mo ? html`<p>${mo}</p>` : ''}${nut}</div>`;
+const trong = (tieu, mo = '', nut = '') => html`<div class="trong"><i class="trong-hinh" aria-hidden="true">${icon(loaiSo(tieu)[0])}</i><strong>${tieu}</strong>${mo ? html`<p>${mo}</p>` : ''}${nut}</div>`;
 /* Ô ngày kèm chữ "Thứ Ba, 29/12/2026" để khỏi nhầm ngày với tháng khi trình duyệt hiện kiểu Mỹ */
 const thuNgay = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][new Date(s + 'T00:00').getDay()] + ', ' + fmt.ngay(s) : '';
 /* Ô hồ sơ riêng của dự án, khai ở du_an.json mục "truong" (xem crm/ho_so.py). Giá trị nằm ở c[khoa] (hồ sơ đầy đủ) hoặc c.o[khoa] (danh sách, việc) */
@@ -662,12 +662,12 @@ const phanTrang = ({ tong, trang, moi, coTrang = CO_DONG }) => {
   return html`<div class="phan-trang"><span class="so">${fmt.so(tong ? (trang - 1) * moi + 1 : 0)}–${fmt.so(Math.min(trang * moi, tong))} trong ${fmt.so(tong)}</span>
     ${chon('moi', [...new Set([...coTrang, moi])].sort((a, b) => a - b).map(i => [i, i + ' dòng']), moi, { nhan: 'Số dòng mỗi trang' })}
     ${n > 1 ? html`<nav aria-label="Phân trang"><button type="button" data-trang="${trang - 1}" aria-label="Trang trước" ${trang <= 1 ? 'disabled' : ''}>${icon('trai')}</button>
-      ${so.map((i, k) => html`${k && i - so[k - 1] > 1 ? html`<span class="so-trang">…</span>` : ''}<button type="button" class="so ${i === trang ? '' : 'so-trang'}" data-trang="${i}" ${i === trang ? html`aria-current="page"` : ''}>${i}</button>`)}
+      ${so.map((i, k) => html`${k && i - so[k - 1] > 1 ? html`<span class="so-trang">…</span>` : ''}<button type="button" class="so ${i === trang ? '' : 'so-trang'}" data-trang="${i}" ${i === trang ? html`aria-current="page"` : ''}>${i}${i === trang ? html`<i class="tren-tong">/${n}</i>` : ''}</button>`)}
       <button type="button" data-trang="${trang + 1}" aria-label="Trang sau" ${trang >= n ? 'disabled' : ''}>${icon('phai')}</button></nav>` : ''}</div>`;
 };
 /* So với kỳ trước: ▲ 12%. nguoc = tăng là xấu (hoàn hủy, quá hạn). diem = so tỷ lệ, ra điểm % */
 const doiKy = (nay, truoc, { nguoc = false, diem = false } = {}) => {
-  if (truoc == null || (!diem && !truoc)) return '';
+  if (truoc == null || (!diem && (!truoc || !nay))) return ''; /* kỳ này chưa có số thì số 0 đã đủ nói, không tô đỏ 100% */
   const d = diem ? Math.round(nay - truoc) : Math.round((nay - truoc) / truoc * 100);
   if (!d) return html`<span class="doi">Không đổi</span>`;
   return html`<span class="doi ${(d > 0) !== nguoc ? 'tang' : 'giam'}" title="So với kỳ trước">${d > 0 ? '▲' : '▼'} ${fmt.so(Math.abs(d))}${diem ? ' điểm' : '%'}</span>`;
@@ -679,7 +679,8 @@ const LOAI_SO = [[/quá hạn|cần cứu|sự cố|chưa khớp|chưa ai|trốn
   [/nhập|bán ra|bán được|kho|tồn|cuối kỳ|đầu kỳ|món|sản phẩm/, 'hop', 'vang'], [/khách|người|nhân viên|data/, 'khach', 'xanh'], [/ngày|giờ|phép|lễ|lần lấy|chờ/, 'lich', 'vang']];
 const loaiSo = ten => (LOAI_SO.find(([re]) => re.test(String(ten).toLowerCase())) || [0, 'bieudo', 'xanh']).slice(1);
 const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh = false, giai = '' }) => {
-  const [i0, m0] = loaiSo(ten), trong_ = html`<i class="o-icon ${mau || m0}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
+  const [i0, m0] = loaiSo(ten); if ((mau ||= m0) === 'do' && /^0(đ| \p{L}+)?$/u.test(String(so))) mau = 'xam'; /* không có gì xấu thì không đỏ */
+  const trong_ = html`<i class="o-icon ${mau}">${icon(i || i0)}</i><span class="ten">${ten}</span><b class="so">${so}</b>${doi || phu ? html`<span class="phu">${doi} ${phu}</span>` : ''}${tia}`;
   return href ? html`<a class="o-so ${chinh ? 'chinh' : ''}" href="${href}" title="${giai}">${trong_}</a>` : html`<div class="o-so ${chinh ? 'chinh' : ''}" title="${giai}">${trong_}</div>`;
 };
 

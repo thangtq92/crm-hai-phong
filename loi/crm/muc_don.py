@@ -12,6 +12,7 @@ MUC = {'cho': 'Chờ giao', 'van_chuyen': 'Đang giao', 'giao': 'Đang giao', 'x
 TEN = {'cho': 'Chờ chuyển hàng', 'van_chuyen': 'Đang vận chuyển', 'giao': 'Đang giao hàng', 'xong': 'Đã nhận', 'van_de': 'Kiện vấn đề',
        've': 'Đang chuyển hoàn', 'phan': 'Hoàn 1 phần', 'hoan': 'Đã hoàn', 'huy': 'Đã hủy'}
 TU_GHI = {'Đang giao': ('van_chuyen', 'giao', 'van_de', 've'), 'Giao thành công': ('xong', 'phan')}
+CHUA_XONG = ('cho', 'van_chuyen', 'giao', 'van_de', 've')  # chặng hàng còn nằm ngoài, chưa có kết quả
 MOT_PHAN = ["o.id IN(SELECT order_id FROM don_pos WHERE tt_goc=15)"]  # dự án có nguồn khác (tệp vận đơn) thì thêm vào đây
 
 

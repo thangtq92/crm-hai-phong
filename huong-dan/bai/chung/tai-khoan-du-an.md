@@ -26,8 +26,11 @@ da | [[Dự án và vai trò]] | Người này vào được dự án nào, gi�
 sua | [[Sửa]] | Đổi vai trò, đặt lại mật khẩu, khóa tài khoản.
 them | [[Thêm người]] | Tạo tài khoản cho người mới.
 vai | [[Vai nào làm gì]] | Bảng so sánh quyền của từng vai hệ thống.
-cu | [[Hồ sơ cũ chưa nối]] | Hồ sơ có từ trước mà chưa gắn với tài khoản nào.
 :::
+
+Thấy thêm thẻ [[Hồ sơ cũ chưa nối]] nghĩa là còn hồ sơ có từ trước chưa gắn với tài khoản nào. Nối hết thì thẻ này tự ẩn.
+
+Hàng ô đầu màn vừa là số đếm vừa là nút lọc. Thỉnh thoảng bấm [[Lâu chưa vào]] và [[Chưa vào lần nào]]: ai không còn dùng thì khóa lại.
 
 ## Thêm người mới
 
@@ -47,7 +50,7 @@ Người mới đăng nhập được và thấy đúng dự án của mình. Ng
 
 ## Người nghỉ việc, quên mật khẩu, đổi việc
 
-Bấm [[Sửa]] ở dòng của người đó.
+Bấm [[Sửa]] ở dòng của người đó. Trên điện thoại thì chạm vào tên.
 
 :::hinh ht-sua-nguoi Sửa tài khoản của một người
 da | Vai trò ở từng dự án | Chọn Không vào là người đó hết vào dự án ấy. Đang giữ khách thì CRM hỏi giao cho ai.
@@ -83,7 +86,7 @@ Màn Dự án dành cho Chủ hệ thống.
 
 :::hinh ht-du-an Màn Dự án
 tt | Trạng thái | Đang chạy là bình thường. Gặp lỗi thì báo người phụ trách kỹ thuật.
-vao | [[Vào]] | Mở dự án để làm việc.
+vao | [[Vào]] | Mở dự án để làm việc. Cạnh đó có lối tắt tới Khách, Đơn, Báo cáo.
 tl | [[Thiết lập]] | Sửa tên, thông tin khách, mốc chăm, nguồn khách.
 them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
 tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.

@@ -78,7 +78,7 @@ Object.assign(_i, {
       <td class="dau-the"><button type="button" class="qd-ten" data-camp="${i}" title="${r.camp}">${MS.anh(r.ma, 'be')}<span><b>${r.camp}</b><small>${[r.page, r.tk, r.tuoi && `chạy ${r.tuoi} ngày`].filter(Boolean).join(' · ')}</small></span></button></td>
       <td class="qd-lenh ca-dong"><span class="qd-chip qd-${r.nhom}">${icon(r.hanh_dong === 'giam' ? 'qd_giam' : NHOM[r.nhom][1])}${lenh(r)}</span><p>${r.noi}</p>${r.canh.map(t => html`<p class="qd-kem">${icon('canh')}${t}</p>`)}${r.nhan_ban ? html`<p class="qd-kem nb">${icon('chep')}${daCo ? 'Đã có bản nhân ở phần lên mới' : 'Nên nhân bản thêm'}</p>` : ''}</td>
       <td class="phai-chu so qd-ns" data-nhan="Ngân sách ngày">${r.pt ? html`<span class="mo">${fmt.tien(r.ngan_sach)}</span><b class="${r.pt > 0 ? 'qd-tot' : 'qd-do'}">${r.pt <= -100 ? 'Tắt' : fmt.tien(r.ngan_sach_moi)}</b>` : r.ngan_sach ? fmt.tien(r.ngan_sach) : '–'}<small class="mo">${r.da_dat ? 'Đang đặt' : r.ngan_sach ? 'Đang tiêu' : 'Chưa có số'}</small></td>
-      ${MOC.map(([k, t]) => oMoc(r, k, 'ROAS ' + t.toLowerCase()))}
+      ${MOC.map(([k, t]) => oMoc(r, k, t))}
       <td class="phai-chu so" data-nhan="Hoàn"><b class="${mauHoan(r.hoan, r.mau_nho)}">${pt(r.hoan)}</b><small class="mo">${r.hoan == null ? '' : r.mau_nho ? 'Ít đơn' : r.hoan_theo_ma ? 'Theo mã' : 'Của camp'}</small><small class="mo">Hòa vốn ${rs(r.hoa_von)}</small></td>
       <td class="qd-lam goc-the">${DK.duoc() ? html`${phaiLam(r) && !r.da_lam ? html`<button type="button" class="nut be chinh qd-${r.nhom}" data-fb="${i}">${icon(r.hanh_dong === 'giam' ? 'qd_giam' : NHOM[r.nhom][1])}${r.hanh_dong === 'tat' ? 'Tắt camp' : `${r.pt > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(r.pt)}%`}</button>` : r.da_lam ? html`<span class="tt tot">Đã làm</span>` : ''}<button type="button" class="nut be" data-dk="${i}" title="Bật tắt, đổi ngân sách, nhân bản camp, nhóm, bài">Mở camp</button>` : phaiLam(r) || r.da_lam ? html`<label><input type="checkbox" data-lam="${i}" ${r.da_lam ? 'checked' : ''}>Đã làm</label>` : ''}</td></tr>`; };
     const veChay = () => {
@@ -162,7 +162,7 @@ Object.assign(_i, {
     on(el, 'click', '[data-chep]', b => App.lam(b, async () => App.chep((await api.get('/api/camp/chep', { ngay })).chu)));
     /* Thêm hoặc sửa một dòng. Camp đã lên chỉ sửa tên và ngân sách */
     const hopDong = r => App.modal({
-      tieuDe: r ? 'Sửa camp mới' : 'Thêm camp mới', nut: r ? 'Lưu' : 'Thêm dòng',
+      tieuDe: r ? 'Sửa camp mới' : 'Thêm camp mới', huongDan: 'dao-ads.nhan-ban', nut: r ? 'Lưu' : 'Thêm dòng',
       than: html`<div class="luoi">${O.map(([k, t, goi]) => { const v = r ? k === 'ngan_sach' ? so(r[k]) : r[k] : k === 'muc_tieu' ? MUC_TIEU : k === 'ngan_sach' ? so(NGAN_SACH) : '', khoa = r?.tt === 'da_len' && !['ten_camp', 'ngan_sach'].includes(k) ? html`disabled` : '';
         return o(t, k === 'loai' ? html`<select name="loai" ${khoa}>${LOAI.map(l => html`<option ${l === (v || 'CBO') ? 'selected' : ''}>${l}</option>`)}</select>` : html`<input name="${k}" ${khoa} class="${k === 'ngan_sach' ? 'o-tien' : ''}" ${k === 'ngan_sach' ? html`inputmode="numeric"` : ''} ${goi ? html`list="qd-ds-${goi}"` : ''} value="${v}" maxlength="${['camp_goc', 'ten_camp'].includes(k) ? 200 : 80}" autocomplete="off">`,
           { bat: ['ma', 'tk', 'page', 'ngan_sach'].includes(k), ca: ['camp_goc', 'ten_camp'].includes(k), goi: k === 'camp_goc' ? 'Để trống nếu làm mới' : k === 'ten_camp' ? 'Để trống thì CRM tự đặt' : '' }); })}</div>`,

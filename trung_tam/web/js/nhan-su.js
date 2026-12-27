@@ -10,6 +10,7 @@
   const tenVai = v => v.chi_xem ? 'Chỉ xem tổng quan' : da(v.ma).ten_vai_tro[v.vai_tro] || (da(v.ma).loi ? 'đang tắt' : 'chưa rõ');
   const vaiHT = v => ({ chu: 'Chủ hệ thống', lanh_dao: 'Giám đốc', ke_toan: 'Kế toán', nhan_su: 'Quản trị nhân sự', thanh_vien: 'Thành viên' }[v]);
 
+  const MAU_VAI = { chu: 'chu-y', lanh_dao: 'dang', ke_toan: 'moi', nhan_su: 'tot' }; /* thành viên thường thì không cần nhãn */
   const hienTai = (t, ma) => { const v = t?.du_an.find(x => x.ma === ma); return !v ? KHONG : v.chi_xem ? XEM : v.vai_tro; };
 
   /* Hỏi người nhận khách ở các dự án trong cac (bỏ trống = mọi dự án). Trả {ma: id} hoặc null nếu thôi */
@@ -18,7 +19,7 @@
     return new Promise(res => {
       let kq = null;
       const d = App.modal({
-        tieuDe, rong: 'nho', nut, than: html`<p>${giai}</p>${ds.filter(x => x.loi).map(x => html`<p class="nhac vang tt-tren">${x.loi}, chưa đếm được khách đang giữ ở đó.</p>`)}
+        tieuDe, huongDan: 'nhan-su', rong: 'nho', nut, than: html`<p>${giai}</p>${ds.filter(x => x.loi).map(x => html`<p class="nhac vang tt-tren">${x.loi}, chưa đếm được khách đang giữ ở đó.</p>`)}
           ${con.length ? html`<div class="luoi mot tt-cach">${con.map(x => o(`${x.ten}: còn ${fmt.so(x.so_khach)} khách, giao cho`, chon(x.ma, [...x.nguoi.map(n => [n.id, n.ten]), [0, 'Để nguyên, chia sau']], '', { rong: 'Chọn người nhận' })))}</div>` : ''}`,
         luu: async f => { if (con.some(x => f[x.ma] === '')) throw new Error('Chọn người nhận khách ở từng dự án'); kq = Object.fromEntries(con.map(x => [x.ma, +f[x.ma]])); },
       });
@@ -65,7 +66,7 @@
       App.toast([t ? 'Đã lưu' : 'Đã tạo tài khoản', ...kq.bao].join('. '));
     };
     const d = App.modal({
-      tieuDe: t ? t.ten : 'Thêm người', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
+      tieuDe: t ? t.ten : 'Thêm người', huongDan: 'nhan-su', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
       than: html`<p class="nhac do tt-duoi" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
         ${sua ? html`<div class="ns-anh">${oAnh('anh', t?.anh || '', mac(t?.ten, t?.gioi))}</div>` : ''}
         <div class="luoi tt-cach">${o('Tên', html`<input name="ten" value="${t?.ten || ''}" autocomplete="off" ${sua ? '' : 'disabled'}>`, { bat: !t })}${o('Giới tính', sua ? chon('gioi', GIOI, t?.gioi || '', { rong: 'Chưa chọn' }) : html`<input value="${Object.fromEntries(GIOI)[t.gioi] || 'Chưa chọn'}" disabled>`)}
@@ -92,7 +93,7 @@
     on(d, 'change', '[name=vai_he_thong]', s => { for (const p of D.du_an) { const h = $(`[data-o="${p.ma}"]`, d), c = $('select', h); if (c) ve(h, vaiO(p, s.value, c.value)); } });
     on(d, 'click', '[data-doi]', App.doiMatKhau);
     on(d, 'click', '[data-mk]', () => App.modal({
-      tieuDe: 'Đặt lại mật khẩu', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
+      tieuDe: 'Đặt lại mật khẩu', huongDan: 'nhan-su', rong: 'nho', nut: 'Đặt mật khẩu', than: html`<p class="mo">${t.ten} sẽ bị đăng xuất ở mọi máy và dùng mật khẩu này để vào lại.</p><div class="tt-tren">${o('Mật khẩu mới', html`<input name="mat_khau" type="text" autocomplete="off">`, { goi: `Ít nhất ${t.vai_he_thong === 'thanh_vien' ? 8 : 10} ký tự` })}</div>`,
       luu: async f => { await api.post('/tt/api/nhan-su/mk', { id: t.id, ...f }); App.toast('Đã đặt lại mật khẩu'); },
     }));
     on(d, 'click', '[data-khoa]', b => App.lam(b, async () => {
@@ -114,7 +115,7 @@
 
   const noi = (ma, n, taiKhoan, lai) => {
     const d = App.modal({
-      tieuDe: `Nối hồ sơ ${n.ten}`, nut: 'Xác nhận nối', than: html`<p class="mo">Hồ sơ ${n.vai_tro} ở ${da(ma).ten}${n.so_khach ? `, đang giữ ${fmt.so(n.so_khach)} khách` : ''}. Khách, đơn, lịch sử cũ giữ nguyên.</p>
+      tieuDe: `Nối hồ sơ ${n.ten}`, huongDan: 'nhan-su.cu', nut: 'Xác nhận nối', than: html`<p class="mo">Hồ sơ ${n.vai_tro} ở ${da(ma).ten}${n.so_khach ? `, đang giữ ${fmt.so(n.so_khach)} khách` : ''}. Khách, đơn, lịch sử cũ giữ nguyên.</p>
         ${n.trung ? html`<p class="nhac vang tt-tren">Đã có tài khoản tên đăng nhập "${n.ten_dang_nhap}". Trùng tên chưa chắc là một người, hãy hỏi lại trước khi nối.</p>` : ''}
         <div class="cac-chon tt-cach"><label class="the-chon"><input type="radio" name="cach" value="moi" ${n.trung ? '' : 'checked'}>Tạo tài khoản mới</label><label class="the-chon"><input type="radio" name="cach" value="co" ${n.trung ? 'checked' : ''}>Người này đã có tài khoản</label></div><div data-o></div><p class="nhac vang tt-tren" data-gop hidden></p>`,
       luu: async f => {
@@ -145,8 +146,7 @@
     async render(el, q) {
       D = await api.get('/tt/api/nhan-su');
       const tab = q.tab === 'cu' ? 'cu' : 'tk', soCu = D.du_an.reduce((a, p) => a + p.chua_noi, 0), lai = () => App.lamMoi();
-      ve(el, html`<div class="dau"><h1>Tài khoản</h1><div class="nhom-nut"><button type="button" class="nut" data-vai>Vai nào làm gì</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm người</button></div></div>
-        <div class="tab gach"><button type="button" data-tab="tk" aria-pressed="${tab === 'tk'}">Tài khoản ${dem(D.ds.length)}</button><button type="button" data-tab="cu" aria-pressed="${tab === 'cu'}">Hồ sơ cũ chưa nối ${soCu ? dem(soCu) : ''}</button></div><div data-than></div>`);
+      ve(el, html`<div class="dau"><h1>Tài khoản</h1>${soCu || tab === 'cu' ? html`<div class="tab ns-tab"><button type="button" data-tab="tk" aria-pressed="${tab === 'tk'}">Tài khoản ${dem(D.ds.length)}</button><button type="button" data-tab="cu" aria-pressed="${tab === 'cu'}">Hồ sơ cũ chưa nối ${soCu ? html`<em class="ns-dem so">${soCu}</em>` : ''}</button></div>` : ''}<button type="button" class="nut" data-vai aria-label="Vai nào làm gì">${icon('khoa')}<span class="ns-dai">Vai nào làm gì</span></button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm người</button></div><div data-than></div>`);
       const than = $('[data-than]', el);
       on(el, 'click', '[data-them]', () => hopNguoi(null, lai)); on(el, 'click', '[data-vai]', () => NS.bangVai());
       on(el, 'click', '[data-tab]', b => App.diToi('nhan-su', b.dataset.tab === 'cu' ? { tab: 'cu' } : {}));
@@ -165,17 +165,21 @@
         on(than, 'click', '[data-noi]', b => { const [ma, id] = b.dataset.noi.split(':'), k = ds.find(x => x.p.ma === ma); noi(ma, k.ds.find(n => n.id === +id), k.tai_khoan, lai); });
         return;
       }
-      ve(than, html`<div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}${chon('tt', [['1', 'Đang hoạt động'], ['0', 'Đã khóa']], '', { rong: 'Mọi trạng thái', nhan: 'Trạng thái' })}</div><div class="bang the" data-ds></div>`);
+      ve(than, html`<div data-o-tk></div><div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}</div><div class="bang the" data-ds></div>`);
+      /* Mỗi tài khoản thuộc đúng một ô: đang dùng, bỏ lâu, chưa vào, đã khóa. Số trên ô theo dự án và chữ đang tìm */
+      const moc = congNgay(homNay(), -7), nhomTK = x => !x.hoat_dong ? 'khoa' : !x.vao_luc ? 'chua' : x.vao_luc.slice(0, 10) > moc ? 'dang' : 'lau', O_TK = [['', 'Tất cả', 'khach', 'xanh', 'tài khoản'], ['dang', 'Đang dùng', 'xong', 'la', 'vào trong 7 ngày'], ['lau', 'Lâu chưa vào', 'dong_ho', 'cam', 'từ 7 ngày trở lên'], ['chua', 'Chưa vào lần nào', 'canh', 'do', 'nhắc đăng nhập'], ['khoa', 'Đã khóa', 'khoa', 'xam', 'không vào được']];
+      let xem = '';
       const loc = () => {
-        const f = App.form($('.loc', than)), t = goiTen(f.tim).join(' ');
-        return D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)) && (!f.tt || +f.tt === x.hoat_dong));
+        const f = App.form($('.loc', than)), t = goiTen(f.tim).join(' '), co = D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)));
+        ve($('[data-o-tk]', than), Tam.nhom({ thuoc: 'data-nhom-tk', dang: xem, nhan: 'Lọc tài khoản', ds: O_TK.map(([k, ten, i, mau, phu]) => { const n = k ? co.filter(x => nhomTK(x) === k).length : co.length; return { khoa: k, ten, icon: i, mau: n ? mau : 'xam', so: n, phu }; }) }));
+        return co.filter(x => !xem || nhomTK(x) === xem);
       };
       const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" class="${t.hoat_dong ? '' : 'ns-tat'}">
-        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td data-nhan="Vai hệ thống">${vaiHT(t.vai_he_thong)}</td>
-        <td data-nhan="Dự án" class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
-        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="goc-the phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
+        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td class="${!t.hoat_dong || !MAU_VAI[t.vai_he_thong] ? 'bo-dd' : 'goc-the'}">${MAU_VAI[t.vai_he_thong] ? html`<span class="tt ${MAU_VAI[t.vai_he_thong]}">${vaiHT(t.vai_he_thong)}</span>` : html`<span class="mo">${vaiHT(t.vai_he_thong)}</span>`}</td>
+        <td class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
+        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
       const locLai = () => doi(loc());
-      on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai);
+      on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai); on(than, 'click', '[data-nhom-tk]', b => { xem = b.dataset.nhomTk; locLai(); });
       on(than, 'click', 'tr[data-id]', r => hopNguoi(D.ds.find(t => t.id === +r.dataset.id), lai));
       const mo = D.ds.find(t => t.id === +q.id);
       if (mo) { history.replaceState(null, '', '#nhan-su'); setTimeout(() => hopNguoi(mo, lai)); }

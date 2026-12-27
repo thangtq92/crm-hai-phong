@@ -116,12 +116,40 @@ def _trang(x, ds):
     return trang, ds[(trang - 1) * moi:trang * moi]
 
 
+CON = (('d7', 0, 7), ('d14', 8, 14), ('d30', 15, 30), ('d90', 31, 90), ('dai', 91, 10**9))  # số ngày còn bán được
+
+
+def _con_lau(s, toc):
+    """(nhóm, số ngày) của một sản phẩm: bán hết trong mấy ngày, 'khong' là còn hàng mà 14 ngày không bán được. None: hết hàng, ngừng bán, chưa khớp với CRM hay chưa đủ ngày để tính."""
+    if not toc or not s['ma'] or 'con' not in s['muc']:
+        return None, None
+    n = _ngay_con(sum(b['ban'] for b in _dang_tinh(s['bt'])), toc.get(s['ma'], 0))
+    return ('khong', None) if n is None else (next(k for k, tu, den in CON if tu <= n <= den), n)
+
+
+def _hinh(ds, toc):
+    """Số cho phần hình đầu màn: bao nhiêu mẫu ở mỗi nhóm ngày còn bán, 6 mẫu hết sớm nhất (trong 30 ngày), 6 mẫu còn nhiều nhất mà không bán được."""
+    dem, gap, lau = dict.fromkeys((*(k for k, _, _ in CON), 'khong'), 0), [], []
+    for s in ds:
+        k, n = _con_lau(s, toc)
+        if k:
+            dem[k] += 1
+            r = {'sp': s['sp'], 'ma': s['ma'], 'ten': s['ten'], 'ban': sum(b['ban'] for b in _dang_tinh(s['bt'])), 'ngay': n}
+            (lau if k == 'khong' else gap).append(r)
+    gap.sort(key=lambda r: (r['ngay'], bo_dau(r['ten'])))
+    lau.sort(key=lambda r: (-r['ban'], bo_dau(r['ten'])))
+    return {'dem': dem, 'gap': [r for r in gap if r['ngay'] <= 30][:6], 'lau': lau[:6]} if any(dem.values()) else None
+
+
 @route('GET', '/api/pos/kho', quyen=XEM)
 def ton_kho(x):
     db, (kq, st) = x.db, _tinh_hinh(x.db)
     loc, tim = chuoi(x.q.get('tt'), 10), bo_dau(chuoi(x.q.get('q'), 100)).split()
     if loc not in LOC:
         raise Loi('Tình trạng chưa đúng')
+    con = x.q.get('con') or ''
+    if con not in ('', 'khong', *(k for k, _, _ in CON)):
+        raise Loi('Nhóm ngày còn bán chưa đúng')
     if not kq['co']:
         return {**kq, 'kho': [], 'an': [], 'dem': {}, 'so': {}, 'tong': 0, 'trang': 1, 'ds': []}
     ten = _ten_kho(db)
@@ -130,11 +158,13 @@ def ton_kho(x):
     crm, nhom = {r['ma']: r for r in rows(db.execute('SELECT ma,ten FROM san_pham'))}, {}
     for b in _bien_the(db, chon):
         nhom.setdefault(b['sp'], []).append(b)
+    toc, het = {} if chon is not None else _toc_do(db), []
     dem, so, ds = dict.fromkeys(LOC, 0), dict.fromkeys(('ban', 'that', 've', 'loi', 'bt_het', 'bt_sap', 'ngung_that'), 0), []
     for sp, bt in nhom.items():
         ma = next((b['crm'] for b in bt if b['crm'] in crm), '')
         s = {'sp': sp, 'ma': ma, 'ma_pos': bt[0]['ma_sp'], 'ten': (crm[ma]['ten'] if ma else '') or bt[0]['ten'] or bt[0]['ma_sp'] or 'Không tên', 'bt': bt}
         s['muc'] = _nhom_tt(s)
+        het.append(s)
         for k in s['muc']:
             dem[k] += 1
         for b in bt:
@@ -146,12 +176,12 @@ def ton_kho(x):
                 so[k] += b[k]
             so['bt_het'] += _tt(b) == 'het'
             so['bt_sap'] += _tt(b) == 'sap'
-        if loc in s['muc'] and (not tim or all(t in bo_dau(' '.join([s['ten'], ma, bt[0]['ten'], s['ma_pos'], *(f"{b['ma']} {b['mau']} {b['size']} {b['khac']}" for b in bt)])) for t in tim)):
+        if loc in s['muc'] and (not con or chon is not None or _con_lau(s, toc)[0] == con) and (not tim or all(t in bo_dau(' '.join([s['ten'], ma, bt[0]['ten'], s['ma_pos'], *(f"{b['ma']} {b['mau']} {b['size']} {b['khac']}" for b in bt)])) for t in tim)):
             ds.append(s)
     ds.sort(key=lambda s: (-sum(b['tb'] for b in s['bt']), bo_dau(s['ten']), s['sp']))
     trang, mot = _trang(x, ds)
-    tung_kho, toc = _theo_kho(db, [b['id'] for s in mot for b in s['bt']]), {} if chon is not None else _toc_do(db)
-    return {**kq, 'loi_kho': st.get('loi_kho', ''), 'kho': kho, 'an': [k['ten'] for k in kho if k['an']], 'dem': {k or 'tat_ca': v for k, v in dem.items()}, 'so': so, 'tong': len(ds), 'trang': trang, 'ds': [_dong(s, tung_kho, toc) for s in mot]}
+    tung_kho = _theo_kho(db, [b['id'] for s in mot for b in s['bt']])
+    return {**kq, 'hinh': _hinh(het, toc), 'loi_kho': st.get('loi_kho', ''), 'kho': kho, 'an': [k['ten'] for k in kho if k['an']], 'dem': {k or 'tat_ca': v for k, v in dem.items()}, 'so': so, 'tong': len(ds), 'trang': trang, 'ds': [_dong(s, tung_kho, toc) for s in mot]}
 
 
 def _tt_nhom(muc):

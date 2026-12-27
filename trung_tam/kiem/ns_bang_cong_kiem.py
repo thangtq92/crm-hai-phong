@@ -207,7 +207,7 @@ with May(8724) as m:
     ma, tep = gd.get(f'{B}excel?thang={T}')
     kt('excel: lãnh đạo tải được', ma == 200 and tep[:2] == b'PK' and unquote(gd.td['content-disposition']).endswith('Bảng công 11-2026.xlsx'), gd.td)
     d = doc_xlsx(tep)
-    kt('excel: đủ cột, đủ dòng', len(d) == 8 and len(d[0]) == 17 + 30 and all(len(i) == len(d[0]) for i in d) and d[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn'] and d[0][17] == '01 CN' and d[0][18] == '02 T2', d[0])
+    kt('excel: đủ cột, đủ dòng', len(d) == 8 and len(d[0]) == 17 + 30 + 1 and all(len(i) == len(d[0]) for i in d) and d[0][:4] == ['Mã', 'Họ tên', 'Phòng', 'Công chuẩn'] and d[0][17] == '01 CN' and d[0][18] == '02 T2', d[0])
     rc = dict(zip(d[0], next(i for i in d if i[1] == 'Người c')))
     kt('excel: số đúng như bảng, ở dạng số', (rc['Công chuẩn'], rc['Công làm'], rc['Nghỉ phép'], rc['Công hưởng lương'], rc['05 T5']) == (25, 23, 2, 25, 'P'), rc)
     ra = dict(zip(d[0], next(i for i in d if i[1] == 'Người a')))
@@ -219,6 +219,14 @@ with May(8724) as m:
     kt('excel: chưa chốt thì tên tệp ghi rõ', '(chưa chốt)' in unquote(hr.td['content-disposition']))
     kt('excel: lọc phòng', len(doc_xlsx(hr.get(f'{B}excel?thang={T}&phong={sale}')[1])) == 4)
     db.execute("UPDATE nhan_vien SET ten='Người a' WHERE id=?", (v['a'],))
+
+    # ---------- Hình từng ngày ----------
+    r = thang(hr, T)
+    tn_ = r['tung_ngay']
+    kt('từng ngày: trễ, về sớm cộng lại không quá số lần của bảng', 0 < sum(i['tre'] for i in tn_) <= sum(i['tong']['lan_muon'] + i['tong']['lan_som'] for i in r['ds']) and len(tn_) == len({i['ngay'] for i in tn_}), tn_)
+    kt('từng ngày: mỗi người một lần mỗi ngày', all(sum(v_ for k_, v_ in i.items() if k_ != 'ngay') <= r['gop']['nguoi'] for i in tn_), (tn_, r['gop']))
+    kt('từng ngày: các phòng cộng lại bằng cả công ty', all(sum(i[k_] for p in hr.get('/tt/api/ns/ho-so/phong')[1]['ds'] for i in thang(hr, f"{T}&phong={p['id']}").get('tung_ngay', [])) == sum(i[k_] for i in tn_) for k_ in ('dung', 'tre', 'thieu', 'vang', 'nghi')))
+    kt('hay trễ: xếp giảm dần, đúng số của bảng', r['hay_tre'] and [i['lan'] for i in r['hay_tre']] == sorted((i['lan'] for i in r['hay_tre']), reverse=True) and all(next(j for j in r['ds'] if j['nv']['id'] == i['nv']['id'])['tong']['lan_muon'] == i['lan'] for i in r['hay_tre']), r['hay_tre'])
 
     # ---------- Mở chốt, vẫn chốt ----------
     kt('mở chốt: HR không được', hr.post(B + 'mo-chot', {'thang': T, 'ly_do': 'thử xem'})[0] == 403)

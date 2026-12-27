@@ -44,6 +44,10 @@ def kiem(t):
     d = bang(moi_trang=50)['Data mới']['ds']
     ok('xếp theo việc: quá hạn lên đầu, chưa có lịch xuống cuối', d[0]['id'] == ds[5] and d[0]['next_due'] == ng(-2) and d[-1]['id'] == ds[6] and d[-1]['next_due'] is None)
 
+    tre = lambda m=s1, **k: m.get('bang', **k)[1]['tre']
+    ok('số khách trễ theo cột: tính mọi khách, đúng phạm vi người xem', tre() == {'Data mới': 1} == tre(giai_doan=2) and tre(ql, owner=t.id1) == {'Data mới': 1} and tre(s2) == {}, tre())
+    ok('tải thêm một cột thì không kèm số trễ', 'tre' not in s1.get('bang', status='Data mới')[1])
+
     # ---- Lọc ngày: khách mới hoặc có dòng lịch sử trong khoảng ----
     nay = dict(tu=ng(0), den=ng(0))
     tong = lambda b: sum(c['tong'] for c in b.values())

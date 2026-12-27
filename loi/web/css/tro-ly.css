@@ -1,15 +1,15 @@
 /* Trợ lý cuộc gọi */
 
 /* ---------- Chọn khách ---------- */
-.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 20px 24px; border-radius: var(--bo-to); background: var(--chinh); color: #fff; }
+.tro-ly-tien { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; font-size: var(--chu-nho); color: #dbe7fb; white-space: nowrap; } .tro-ly-tien .bc-vach { flex: 1; height: 8px; border-radius: 4px; background: #ffffff33; overflow: hidden; }
+.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; padding: 16px 20px; } .tro-ly-ke.tm-the { flex-direction: row; } .tro-ly-ke .mo { color: #dbe7fb; } .tro-ly-ke .qua-han { display: inline-block; white-space: nowrap; padding: 1px 9px; border-radius: 10px; background: var(--do-nhat); }
 .tro-ly-ke-ai { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 320px; }
 .tro-ly-ke-ai > div { min-width: 0; }
-.tro-ly-ke small, .tro-ly-ke p { color: #c6d4e8; }
-.tro-ly-ke h2 { font-size: 24px; line-height: 1.3; overflow-wrap: anywhere; }
-.tro-ly-ke .nut { width: auto; min-width: 190px; border-color: #fff; color: var(--chinh); }
-.tro-ly-ke :focus-visible { outline-color: var(--vang-hp); }
+.tro-ly-ke small { color: #ffd98a; font-weight: 600; }
+.tro-ly-ke h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 21px; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .tro-ly-ke h2 button:hover { text-decoration: underline; }
+.tro-ly-ke .nut, .tro-ly-ke .nut:hover { min-width: 190px; min-height: 46px; font-size: 15px; background: #fff; border-color: #fff; color: #1d4a94; } .tro-ly-ke .nut:hover { background: #ffe9bd; }
+.tro-ly-trong { justify-content: center; }
 .tro-ly-loc input[type=search] { flex: 0 1 420px; }
-.tro-ly-con { padding: 10px 14px; border-top: 1px solid var(--vien); font-size: 14px; }
 
 /* ---------- Khung đang gọi: vừa một màn hình, từng ô tự cuộn, nút luôn đứng yên ---------- */
 .trang-tro-ly:has(.tro-ly-man) { padding-bottom: 20px; }
@@ -29,6 +29,10 @@
 .tro-ly-goi { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 .tro-ly-goi > b { font-size: 18px; }
 .tro-ly-sdt { font-size: 17px; color: var(--chinh); }
+
+/* Gợi ý cho khách này: bấm để tới đúng bước, hoặc mở hồ sơ xem đơn */
+.tro-ly-gy { display: flex; align-items: center; gap: 12px; flex: none; width: 100%; min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--bo-to); background: var(--dong-nhat); color: var(--chu); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; cursor: pointer; } .tro-ly-gy > span { flex: 1; min-width: 0; }
+.tro-ly-gy em { display: inline-flex; align-items: center; gap: 2px; flex: none; color: var(--chinh); font-size: 14px; font-weight: 600; font-style: normal; } .tro-ly-gy em .icon { width: 16px; height: 16px; } .tro-ly-gy:hover em { text-decoration: underline; } .tro-ly-gy.gap { background: var(--do-nhat); } .tro-ly-gy.gap b { color: var(--do); }
 
 /* Thanh bước */
 .tro-ly-buoc { display: flex; gap: 6px; flex: none; }
@@ -190,11 +194,12 @@
 }
 
 @media (max-width: 860px) {
-  .tro-ly-ke { padding: 16px; margin-bottom: 12px; }
-  .tro-ly-ke-ai { flex-basis: 100%; }
-  .tro-ly-ke h2 { font-size: 20px; }
+  .tro-ly-ke { padding: 12px 14px; }
+  .tro-ly-ke-ai { flex-basis: 100%; gap: 12px; }
+  .tro-ly-ke h2 button { min-height: 44px; margin: -8px 0; font-size: 18px; }
   .tro-ly-ke .nut { width: 100%; min-height: 48px; }
-  .tro-ly-loc input[type=search] { flex: 1 0 min(300px, 78vw); }
+  .tro-ly-loc input[type=search] { flex: 1 1 0; min-width: 0; } .tro-ly-loc select { flex: 0 1 42%; min-width: 0; }
+  .tro-ly-trong .nut { width: 100%; }
 
   /* Khách đầu danh sách đã nằm ở khối Gọi tiếp theo */
   .co-ke .tro-ly-bang tbody tr:first-child { display: none; }
@@ -205,9 +210,10 @@
   .tro-ly-man { display: block; height: auto; min-height: 0; }
   .tro-ly-man > .dau { margin-bottom: 10px; }
   .trang-tro-ly > .dau { flex-wrap: nowrap; }
-  .tro-ly-khach { flex-wrap: wrap; gap: 8px; padding: 10px 6px 10px 12px; }
+  .tro-ly-khach { flex-wrap: wrap; gap: 0 8px; padding: 4px 6px 8px 12px; }
   .tro-ly-ai { flex: 1 1 0; } .tro-ly-ai > .dd { display: none; }
-  .tro-ly-ten button { font-size: 16px; min-height: 40px; }
+  .tro-ly-ten button { font-size: 16px; min-height: 44px; } .tro-ly-khach .nut-icon, .tro-ly-noi .nut-icon { width: 44px; height: 44px; }
+  .tro-ly-nho .chua { display: none; } .tro-ly-gy { margin-top: 8px; padding: 8px 12px; font-size: 14px; }
   .tro-ly-sdt { display: none; }
   .tro-ly-goi { gap: 0; }
   .tro-ly-nut-hang { padding: 0 10px; } .tro-ly-nut-hang span { display: none; }
@@ -262,7 +268,7 @@
   .tro-ly-tra-cuu .than { padding-top: 0; }
   .tro-ly-tra-cuu .tab.gach { position: sticky; top: 0; z-index: 1; margin-inline: -16px; padding-inline: 16px; background: var(--mat); }
   .tro-ly-tra-cuu .tab.gach button { min-width: 40px; min-height: 46px; }
-  .tro-ly-man .nut.be, .tro-ly-tc .nut.be { min-height: 42px; }
+  .tro-ly-man .nut.be, .tro-ly-tc .nut.be { min-height: 44px; }
 }
 @media (max-width: 345px) { .tro-ly-nut { gap: 6px; } .tro-ly-nut .nut { padding: 0 10px; } .tro-ly-nut [data-tu-choi] .icon { display: none; } }
 @media (min-width: 861px) { .trang-tro-ly td.goc-the, .trang-tro-ly td.bo-dd { white-space: nowrap; } }

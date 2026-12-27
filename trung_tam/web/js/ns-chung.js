@@ -8,6 +8,11 @@ const NS = {
   TT: { le: ['Ngày lễ', 'tot'], nghi: ['Ngày nghỉ', 'dung'], sau: ['Chưa tới', 'dung'], dang: ['Đang làm', 'dang'], chua: ['Chưa bắt đầu', 'chu-y'], nghi_don: ['Nghỉ có đơn', 'moi'], vang: ['Vắng', 'xau'],
     thieu: ['Thiếu giờ', 'chu-y'], nua: ['Một phần ngày', 'chu-y'], du: ['Đủ công', 'tot'], ngoai: ['Làm ngoài', 'dang'] },
   TTD: { cho: ['Chờ duyệt', 'chu-y'], duyet: ['Đã duyệt', 'tot'], tu_choi: ['Từ chối', 'xau'], huy: ['Đã rút', 'dung'] },
+  /* Mỗi loại đơn một biểu tượng, một màu, giống nhau ở nút tạo, thẻ duyệt và bảng */
+  _hinh: { phep: ['lich', 'la'], che_do: ['tim_yeu', 'tim'], khong_luong: ['lich', 'vang'], ngoai: ['ra', 'ngoc'], muon: ['dong_ho', 'vang'], som: ['dong_ho', 'tim'], sua_cong: ['sua', 'xanh'], them_gio: ['them', 'ngoc'] },
+  hinh: loai => { const [i, m] = NS._hinh[loai] || ['chep', 'xanh']; return html`<i class="o-icon ${m}">${icon(i)}</i>`; },
+  /* Thanh phép năm: đã nghỉ, đang chờ duyệt, còn lại */
+  thanhPhep: p => html`<span class="ns-phep" aria-hidden="true">${[['dung', p.dung], ['cho', p.cho], ['con', p.con]].filter(x => x[1] > 0).map(([k, v]) => html`<i class="${k}" style="flex:${v}"></i>`)}</span>`,
   nhan: ([chu, mau]) => html`<span class="tt ${mau}">${chu}</span>`,
   /* Số công, số ngày: 1 -> "1", 0.5 -> "0,5" */
   cong: v => (Math.round((v || 0) * 100) / 100).toLocaleString('vi-VN'),
@@ -15,6 +20,13 @@ const NS = {
   phut: v => { const h = Math.floor(v / 60), p = v % 60; return [h && `${h} giờ`, (p || !h) && `${p} phút`].filter(Boolean).join(' '); },
   /* Một người trong bảng: avatar, tên, dòng nhỏ. n = phần tử do ns_nen.gon() trả */
   nguoi: (n, phu) => html`<div class="co-dd">${chuDau(n.ten, 'be', n)}<div><b>${n.ten}</b><small>${phu ?? [n.chuc_danh, n.phong].filter(Boolean).join(', ')}</small></div></div>`,
+  /* Vị trí kiêm nhiệm (n.kiem): nhãn nhỏ "+ Marketing". Quá hai thì gộp thành "+N", chỉ vào thấy đủ. Bản chốt cũ không có trường này */
+  tenVT: k => [k.phong, k.chuc_danh].filter(Boolean).join(', '),
+  kiem: (n, nhieu = 2) => { const ds = n.kiem || []; return ds.length ? html`<span class="ns-kiem" title="Kiêm nhiệm: ${ds.map(NS.tenVT).join('; ')}">${ds.length > nhieu ? html`<i>+${ds.length}<span class="an-chu"> kiêm nhiệm: ${ds.map(NS.tenVT).join('; ')}</span></i>` : ds.map(k => html`<i>+ ${k.phong_id === n.phong_id ? k.chuc_danh : k.phong}</i>`)}</span>` : ''; },
+  /* Dòng phòng dưới tên. Đang lọc theo phòng loc mà người này chỉ kiêm ở đó thì nói rõ */
+  phong: (n, loc) => +loc && n.phong_id !== +loc ? html`<em class="ns-kn">Kiêm nhiệm</em> ${n.phong}` : html`${n.phong}${NS.kiem(n, 1)}`,
+  /* Phòng có ít nhất một người mình được thấy, tính cả kiêm nhiệm */
+  coPhong: (c, kiem = true) => { const co = new Set(c.nv.flatMap(n => [n.phong_id, ...(kiem ? n.kiem || [] : []).map(k => k.phong_id)])); return c.phong.filter(p => co.has(p.id)).map(p => [p.id, p.ten]); },
   chonNV: (name, ds, gt, opt) => chon(name, ds.map(n => [n.id, n.ten + (n.phong ? ` (${n.phong})` : '')]), gt, opt),
   /* {phong, nv, ca, hr} những thứ người này được thấy; nhớ trong 60 giây, đổi hồ sơ thì gọi NS.bo() */
   _c: null, _luc: 0,
@@ -24,8 +36,17 @@ const NS = {
   async dem() {
     if (!App.me?.ns || App.choDangNhap) return;
     let d; try { d = await api.get('/tt/api/ns/dem'); } catch { return; }
-    for (const [k, n, t] of [['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
+    for (const [k, n, t] of [['muc-tieu', d.viec, `${d.viec} việc chờ bạn nhận, duyệt hoặc đã trễ`], ['don-tu', QT || !App.laQT() ? d.don : 0, `${d.don} đơn chờ bạn duyệt`], ['nhan-vien', d.ho_so, `${d.ho_so} việc hồ sơ cần xử lý`], ['bang-luong', d.luong, 'Có bảng lương chờ bạn duyệt']]) for (const b of $$(`[data-dem="${k}"]`)) { b.textContent = n || ''; b.title = n ? t : ''; }
   },
+  /* Khối hình đầu màn quản lý: máy tính mở sẵn, điện thoại gập, nhớ lựa chọn. tam = '' thì không vẽ gì. Gắn một lần: NS.ganHinh(el) */
+  khoiHinh: (khoa, ten, tam, phu = '') => { if (!tam) return ''; const mo = (nho.lay('hinh-' + khoa) ?? (innerWidth > 860 ? '1' : '0')) === '1';
+    return html`<section class="ns-hinh ${mo ? '' : 'dong'}"><div class="ns-hinh-dau"><h2><button type="button" data-mo-hinh="${khoa}" aria-expanded="${String(mo)}">${icon('xuong')}${ten}</button></h2>${phu ? html`<p class="mo">${phu}</p>` : ''}</div>${tam}</section>`; },
+  /* Nút mở hình trong hàng lọc của điện thoại; máy tính ẩn vì đã có tên khối */
+  nutHinh: khoa => html`<button type="button" class="nut ns-nut-hinh" data-mo-hinh="${khoa}" aria-label="Xem hình" title="Xem hình">${icon('bieudo')}</button>`,
+  ganHinh: el => on(el, 'click', '[data-mo-hinh]', b => { const k = $('.ns-hinh', el); if (!k) return; const dong = k.classList.toggle('dong'); $$('[data-mo-hinh]', el).forEach(x => x.setAttribute('aria-expanded', String(!dong))); nho.dat('hinh-' + b.dataset.moHinh, dong ? '0' : '1'); }),
+  /* Thanh ngang bấm được, dùng khi tên dài: ds = [{khoa, ten, so, chu?}]. Bấm lại dòng đang chọn thì khoa trả về vẫn thế, màn tự bỏ lọc */
+  thanh: (ds, { thuoc, dang = '' } = {}) => { const max = Math.max(1, ...ds.map(x => x.so)); return html`<div class="ns-thanh">${ds.map(x => { const o = html`<span title="${x.ten}">${x.hinh || ''}${x.ten}</span><i><u style="width:${(x.so / max * 100).toFixed(1)}%"></u></i><b class="so">${x.chu ?? fmt.so(x.so)}</b>`;
+    return thuoc && x.khoa ? html`<button type="button" ${new An(thuoc)}="${x.khoa}" aria-pressed="${String(String(x.khoa) === String(dang))}">${o}</button>` : html`<div>${o}</div>`; })}</div>`; },
   /* Bỏ tham số rỗng khỏi đường dẫn */
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),
   thangNay: () => homNay().slice(0, 7),

@@ -200,6 +200,7 @@ def _nguoi(x, ds, so, thay):
     dang, cuoi, giay = _dung_crm(thay)
     vao = su_dung._vao_cuoi(x)
     nv, cong, co = _cham_cong()
+    kiem = N.kiem_nhiem()
     theo_tk = {n['tai_khoan_id']: n for n in nv if n['tai_khoan_id']}
     tk = {r['id']: r for r in rows(x.db.execute('SELECT id,ten,anh,gioi,vai_he_thong vai,hoat_dong FROM tai_khoan ORDER BY ten'))}
     noi = {(r[0], r[1]): r[2] for r in x.db.execute('SELECT du_an_id,nguoi_id,tai_khoan_id FROM thanh_vien WHERE nguoi_id IS NOT NULL')}
@@ -210,7 +211,7 @@ def _nguoi(x, ds, so, thay):
         i = t and t['id']
         tt = 'khoa' if t and not t['hoat_dong'] else 'online' if i in dang else 'nghi' if nghi else 'dang_lam' if lam else 'vang_mat'
         kq[khoa] = {'tk': i, 'ten': ten, 'anh': t['anh'] if t else '', 'gioi': (n and n['gioi']) or (t['gioi'] if t else ''), 'phong': (n and n['phong']) or '',
-                    'chuc': (n and n['chuc_danh']) or (nen.VAI[t['vai']] if t and t['vai'] != 'thanh_vien' else ''), 'tt': tt, 'dang_o': dang.get(i, ''),
+                    'chuc': (n and n['chuc_danh']) or (nen.VAI[t['vai']] if t and t['vai'] != 'thanh_vien' else ''), 'kiem': kiem.get(n['id'], []) if n else [], 'tt': tt, 'dang_o': dang.get(i, ''),
                     'cuoi': max(cuoi.get(i, ''), vao.get(i) or ''), 'giay': giay.get(i, 0) if i else None, 'cong': c, 'cua': [], '_dem': bool(t['hoat_dong'] if t else n), '_chua': chua}
         return kq[khoa]
     for t in tk.values():

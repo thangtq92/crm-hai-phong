@@ -159,11 +159,27 @@ def _dem(x):
 N.DEM['ho_so'] = _dem
 
 
+def _hinh(het, lam, gon, nay):
+    """Số để vẽ đầu màn Nhân viên. Người kiêm nhiệm chỉ đếm ở phòng chính nên cộng các phòng bằng số đang làm.
+    Quân số cuối tháng của 12 tháng gần nhất, cột cuối là hôm nay; tăng giảm = vào - nghỉ trong đúng khoảng đó."""
+    phong = {}
+    for n in lam:
+        g = gon[n['id']]
+        phong.setdefault(g['phong_id'], {'id': g['phong_id'], 'ten': g['phong'], 'so': 0})['so'] += 1
+    nam, thang = int(nay[:4]), int(nay[5:7])
+    moc = [f'{(k := nam * 12 + thang - 1 - i) // 12}-{k % 12 + 1:02d}' for i in range(11, 0, -1)]
+    cuoi = [N.dau_cuoi(t)[1] for t in moc] + [nay]
+    co = [n for n in lam if n['ngay_vao'] <= nay]
+    return {'phong': sorted(phong.values(), key=lambda p: (not p['id'], -p['so'], p['ten'])), 'quan_so': [{'thang': t, 'so': sum(N.dang_lam(n, d) for n in het)} for t, d in zip([*moc, nay[:7]], cuoi)],
+            'vao': sum(cuoi[0] < n['ngay_vao'] <= nay for n in het), 'nghi': sum(n['ngay_vao'] <= nay and _da_nghi(n, nay) and n['ngay_nghi'] >= cuoi[0] for n in het),
+            'tham_nien': round(sum(_cach(nay, n['ngay_vao']) for n in co) / len(co) / 30.4375) if co else 0}
+
+
 # ---------- Xem ----------
 @route('GET', '/tt/api/ns/ho-so', vai=HR)
 def ds_ho_so(x):
     nay, tt = N.nay(), x.q.get('tt') or 'lam'
-    if tt not in ('lam', 'nghi', 'thu_viec'):
+    if tt not in ('lam', 'nghi', 'thu_viec', 'sap_het'):
         raise Loi('Trạng thái chưa đúng')
     phong, trang, moi = _ma(x.q.get('phong'), 'Phòng'), nen.so_nguyen(x.q.get('trang') or 1, 'Trang'), nen.so_nguyen(x.q.get('moi') or 10, 'Số dòng')
     if moi not in (10, 20, 50, 100):
@@ -172,20 +188,27 @@ def ds_ho_so(x):
     gon = {g['id']: g for g in N.gon(het)}
     nhom = {'lam': [n for n in het if not _da_nghi(n, nay)], 'nghi': [n for n in het if _da_nghi(n, nay)]}
     nhom['thu_viec'] = [n for n in nhom['lam'] if n['loai'] == 'thu_viec']
+    hd = _hd_cuoi()
+    a, b = _nhac_hd(het, nay, hd)
+    han = {i['nv']: i['het'] for i in a + b}
+    nhom['sap_het'] = [n for n in nhom['lam'] if n['id'] in han]
     tim = _khong_dau(_chu(x.q.get('tim'), 80))
-    loc = [n for n in nhom[tt] if (not phong or n['phong_id'] == phong)
-           and (not tim or tim in _khong_dau(' '.join((n['ten'], n['ma'], n['chuc_danh'], n['email'], gon[n['id']]['dang_nhap']))) or len(tim) > 3 and tim.replace(' ', '') in n['sdt'])]
+    loc = [n for n in nhom[tt] if N.o_phong(gon[n['id']], phong)
+           and (not tim or tim in _khong_dau(' '.join((n['ten'], n['ma'], n['chuc_danh'], n['email'], gon[n['id']]['dang_nhap'], *(k['chuc_danh'] for k in gon[n['id']]['kiem'])))) or len(tim) > 3 and tim.replace(' ', '') in n['sdt'])]
     loc.sort(key=(lambda n: n['ngay_nghi']) if tt == 'nghi' else (lambda n: _khong_dau(n['ten'])), reverse=tt == 'nghi')
+    if tt == 'sap_het':
+        loc.sort(key=lambda n: han[n['id']])
+    if phong:  # người của phòng lên trước, người kiêm nhiệm ở sau
+        loc.sort(key=lambda n: n['phong_id'] != phong)
     trang = min(trang, max(1, -(-len(loc) // moi)))
-    hd, viec = _hd_cuoi(), _viec_mo()
+    viec = _viec_mo()
     ten = {n['id']: n['ten'] for n in het}
     ds = [gon[n['id']] | {k: n[k] for k in ('sdt', 'ngay_vao', 'ngay_nghi')} | {'quan_ly': ten.get(n['quan_ly_id'], ''), 'viec': viec.get((n['id'], 'vao'), 0) + viec.get((n['id'], 'nghi'), 0),
           'hd': {'loai': h['loai'], 'den': h['den'], 'con': _cach(h['den'], nay) if h['den'] else None} if (h := hd.get(n['id'])) else None} for n in loc[(trang - 1) * moi:trang * moi]]
-    a, b = _nhac_hd(het, nay, hd)
 
     def kem(i):
         return i | {'nguoi': gon[i['nv']]}
-    return {'ds': ds, 'tong': len(loc), 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD,
+    return {'ds': ds, 'tong': len(loc), 'kiem': sum(n['phong_id'] != phong for n in loc) if phong else 0, 'trang': trang, 'nay': nay, 'dem': {k: len(v) for k, v in nhom.items()}, 'ma_moi': _ma_moi(), 'loai_hd': LOAI_HD, 'hinh': _hinh(het, nhom['lam'], gon, nay),
             'nhac': {'hop_dong': [kem(i) for i in a], 'thu_viec': [kem(i) for i in b], 'sinh_nhat': [kem(i) for i in _sinh_nhat(het, nay)],
                      'viec': [kem({'nv': k[0], 'nhom': k[1], 'so': v}) for k, v in sorted(viec.items(), key=lambda i: (i[0][1] != 'nghi', i[0][0]))], 'tai_khoan': _tk_trong()}}
 
@@ -215,7 +238,7 @@ def mot(x):
         v['ai'] = ten.get(v.pop('xong_boi'), '')
     ql = one(d.execute('SELECT ten FROM nhan_vien WHERE id=?', (n['quan_ly_id'],))) if n['quan_ly_id'] else None
     kq = {'nv': nv, 'nguoi': N.gon([n])[0], 'nay': nay, 'da_nghi': _da_nghi(n, nay), 'minh': cua_minh, 'quan_ly': ql['ten'] if ql else '', 'ca': N.ca_cua(n)['ten'], 'tai_khoan': tk,
-          'hop_dong': hd, 'tai_san': rows(d.execute("SELECT * FROM tai_san WHERE nv_id=? ORDER BY tra<>'',giao DESC,id DESC", (n['id'],))), 'viec': viec, 'nam': int(nay[:4]), 'phep': N.phep(n, int(nay[:4]))}
+          'hop_dong': hd, 'tai_san': rows(d.execute("SELECT * FROM tai_san WHERE nv_id=? ORDER BY tra<>'',giao DESC,id DESC", (n['id'],))), 'viec': viec, 'nam': int(nay[:4]), 'phep': N.phep(n, int(nay[:4])), 'kiem_nhiem': KN.vi_tri(d, n['id'], hr)}
     if hr:
         a, b = _nhac_hd([n], nay, _hd_cuoi())
         kq |= {'nhac_hd': a[0] if a else None, 'nhac_tv': b[0] if b else None, 'loai_hd': LOAI_HD,
@@ -302,8 +325,8 @@ def _them_viec(d, nv_id, nhom, xong=(), boi=None):
 
 @route('POST', '/tt/api/ns/ho-so/luu', vai=HR)
 def luu(x):
-    """Có id: sửa những ô gửi lên. Không id: tạo mới, viec=false thì không sinh việc nhận người (người đã làm lâu)."""
-    b, id_, bao, luc = x.body, _ma(x.body.get('id'), 'Nhân viên'), [], N.gio().isoformat()
+    """Có id: sửa những ô gửi lên. Không id: tạo mới, viec=false thì không sinh việc nhận người (người đã làm lâu); kiem = [{phong_id, chuc_danh, tu}] là các vị trí kiêm nhiệm."""
+    b, id_, bao, luc, kiem = x.body, _ma(x.body.get('id'), 'Nhân viên'), [], N.gio().isoformat(), []
     with N.ghi() as d:
         cu = N.nhan_vien(id_) if id_ else None
         o = _doc_ho_so(b, cu)
@@ -319,6 +342,8 @@ def luu(x):
             _chan_tu(x, o, 'bỏ chấm công')
         _kiem_noi(d, o, id_)
         if cu:
+            if o.keys() & {'phong_id', 'chuc_danh'}:
+                KN.chan_doi_chinh(d, cu, o.get('phong_id', cu['phong_id']), o.get('chuc_danh', cu['chuc_danh']))
             if 'ngay_vao' in o:
                 r = d.execute('SELECT MIN(ngay) FROM cham WHERE nv_id=? AND bo=0', (id_,)).fetchone()[0]
                 if r and r < o['ngay_vao']:
@@ -333,8 +358,10 @@ def luu(x):
             id_ = nen.chen(d, 'nhan_vien', o | {'tao': luc, 'sua': luc})
             if b.get('viec', True):
                 _them_viec(d, id_, 'vao', (V_TAI_KHOAN,) if o.get('tai_khoan_id') else (), x.user['id'])
+            if b.get('kiem'):
+                kiem = KN.them_nhieu(d, N.nhan_vien(id_), b['kiem'])
         n = N.nhan_vien(id_)
-    nen.nhat_ky(x.user['id'], 'Sửa hồ sơ nhân viên' if cu else 'Thêm nhân viên', _ai(n) + (': ' + ', '.join(TEN_COT[k] for k in o) if cu else ''))
+    nen.nhat_ky(x.user['id'], 'Sửa hồ sơ nhân viên' if cu else 'Thêm nhân viên', _ai(n) + (': ' + ', '.join(TEN_COT[k] for k in o) if cu else f". Kiêm nhiệm {'; '.join(kiem)}" if kiem else ''))
     return {'id': id_, 'ma': n['ma'], 'bao': bao}
 
 
@@ -416,12 +443,13 @@ def nghi_viec(x):
         d.execute('UPDATE phong SET truong_id=NULL WHERE truong_id=?', (n['id'],))
         don = d.execute("UPDATE don SET trang_thai='huy',tra_loi='Đã nghỉ việc',duyet_boi=?,duyet_luc=? WHERE nv_id=? AND trang_thai='cho' AND tu>?", (x.user['id'], N.gio().isoformat(), n['id'], ngay)).rowcount
         nen.sua(d, 'nhan_vien', n['id'], {'nghi_viec': 1, 'ngay_nghi': ngay, 'ly_do_nghi': ly_do, 'sua': N.gio().isoformat()})
+        thoi = KN.ket_thuc(d, n['id'], ngay)
         moi_xong = {r['ten'] for r in d.execute("SELECT ten FROM viec_nv WHERE nv_id=? AND nhom='nghi' AND xong_luc>=?", (n['id'], _cong(nay, -30)))}  # ghi nhầm rồi ghi lại: việc vừa làm xong không phải làm lại
         for t in VIEC['nghi']:
             if t not in moi_xong:
                 nen.chen(d, 'viec_nv', {'nv_id': n['id'], 'nhom': 'nghi', 'ten': t})
-    nen.nhat_ky(x.user['id'], 'Ghi nghỉ việc', f"{_ai(n)}, ngày cuối {_vn(ngay)}" + (f". {len(duoi)} người dưới quyền chuyển cho {nhan['ten'] if nhan else 'chưa ai'}" if duoi else ''))
-    return {'bao': [f'Phòng {t} chưa có trưởng phòng mới' for t in phong] + ([f'Đã rút {don} đơn đang chờ sau ngày nghỉ'] if don else [])}
+    nen.nhat_ky(x.user['id'], 'Ghi nghỉ việc', f"{_ai(n)}, ngày cuối {_vn(ngay)}" + (f". {len(duoi)} người dưới quyền chuyển cho {nhan['ten'] if nhan else 'chưa ai'}" if duoi else '') + (f'. Kết thúc {thoi} vị trí kiêm nhiệm' if thoi else ''))
+    return {'bao': [f'Phòng {t} chưa có trưởng phòng mới' for t in phong] + ([f'Đã rút {don} đơn đang chờ sau ngày nghỉ'] if don else []) + ([f'{thoi} vị trí kiêm nhiệm kết thúc theo ngày nghỉ'] if thoi else [])}
 
 
 @route('POST', '/tt/api/ns/ho-so/di-lam-lai', vai=HR)
@@ -440,6 +468,7 @@ def di_lam_lai(x):
         dau = _cong(n['ngay_nghi'], 1)
         trong = _cach(ngay, dau)
         N.chan_chot(ngay if trong > 0 else dau, '9999-12-31')
+        thoi = d.execute('SELECT COUNT(*) FROM kiem_nhiem WHERE nv_id=? AND den=?', (n['id'], n['ngay_nghi'])).fetchone()[0]
         o, kieu = {'nghi_viec': 0, 'ngay_nghi': '', 'ly_do_nghi': '', 'sua': luc}, 'lien'
         if trong > NGHI_NGAN:
             r = d.execute('SELECT MAX(ngay) FROM cham WHERE nv_id=? AND bo=0 AND substr(ngay,1,7) NOT IN(SELECT thang FROM chot)', (n['id'],)).fetchone()[0]
@@ -456,7 +485,7 @@ def di_lam_lai(x):
                                     'trang_thai': 'duyet', 'duyet_boi': x.user['id'], 'duyet_luc': luc, 'tao': luc})
             kieu = 'ngan'
     nen.nhat_ky(x.user['id'], 'Ghi đi làm lại', f'{_ai(n)}, từ {_vn(ngay)}')
-    return {'kieu': kieu}
+    return {'kieu': kieu, 'bao': [f'{thoi} vị trí kiêm nhiệm đã kết thúc lúc nghỉ, còn làm thì thêm lại'] if thoi else []}
 
 
 # ---------- Hợp đồng ----------
@@ -576,7 +605,7 @@ def viec_xong(x):
 # ---------- Phòng ban ----------
 @route('GET', '/tt/api/ns/ho-so/phong', vai=HR)
 def ds_phong(x):
-    return {'ds': rows(N.db().execute("SELECT p.id,p.ten,p.truong_id,p.an,(SELECT COUNT(*) FROM nhan_vien n WHERE n.phong_id=p.id AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?)) so,(SELECT ten FROM nhan_vien WHERE id=p.truong_id) truong FROM phong p ORDER BY p.an,p.thu_tu,p.ten", (N.nay(),)))}
+    return {'ds': rows(N.db().execute("SELECT p.id,p.ten,p.truong_id,p.an,(SELECT COUNT(*) FROM nhan_vien n WHERE n.phong_id=p.id AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) so,(SELECT COUNT(DISTINCT k.nv_id) FROM kiem_nhiem k JOIN nhan_vien n ON n.id=k.nv_id WHERE k.phong_id=p.id AND n.phong_id<>p.id AND k.tu<=?1 AND (k.den='' OR k.den>=?1) AND NOT(n.nghi_viec=1 AND n.ngay_nghi<?1)) kiem,(SELECT ten FROM nhan_vien WHERE id=p.truong_id) truong FROM phong p ORDER BY p.an,p.thu_tu,p.ten", (N.nay(),)))}
 
 
 @route('POST', '/tt/api/ns/ho-so/phong', vai=HR)
@@ -599,8 +628,9 @@ def luu_phong(x):
             _con_lam(o['truong_id'], 'trưởng phòng')
         if o.get('an'):
             so = d.execute('SELECT COUNT(*) FROM nhan_vien WHERE phong_id=? AND NOT(nghi_viec=1 AND ngay_nghi<?)', (id_ or 0, N.nay())).fetchone()[0]
-            if so:
-                raise Loi(f"Phòng {cu['ten']} còn {so} người. Chuyển họ sang phòng khác rồi ẩn")
+            kiem = KN.dem_phong(d, id_ or 0)
+            if so or kiem:
+                raise Loi(f"Phòng {cu['ten']} còn " + ', '.join(i for i in (so and f'{so} người', kiem and f'{kiem} người kiêm nhiệm') if i) + '. Chuyển họ sang phòng khác rồi ẩn')
             o['truong_id'] = None
         if cu:
             nen.sua(d, 'phong', id_, o)
@@ -608,3 +638,6 @@ def luu_phong(x):
             id_ = nen.chen(d, 'phong', o | {'an': 0, 'thu_tu': d.execute('SELECT COALESCE(MAX(thu_tu),0)+1 FROM phong').fetchone()[0]})
     nen.nhat_ky(x.user['id'], 'Sửa phòng ban' if cu else 'Thêm phòng ban', o.get('ten') or cu['ten'])
     return {'id': id_}
+
+
+from . import ns_kiem_nhiem as KN  # noqa: E402  để cuối vì tệp đó dùng lại các hàm kiểm dữ liệu ở trên

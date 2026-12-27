@@ -40,11 +40,13 @@ const Mkt = (() => {
   };
   /* Nút phụ ở chân hộp thoại */
   const nutChan = (d, ten, lam, lop = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nut ' + lop; b.textContent = ten; b.addEventListener('click', () => lam(b)); $('footer', d).insertBefore(b, $('footer .chinh', d)); return b; };
-  return { NEN, nen, link, oLink, soi, sach, napSheet, nutChan };
+  /* Thanh tiến độ chia phần: [[số, loại]]. loại: xong (xanh lá), hen (xanh), duyet (vàng), thieu (đỏ nhạt), cho (xám) */
+  const chia = (ds, chu = '') => html`<span class="mk-chia" ${chu ? html`title="${chu}"` : ''} aria-hidden="true">${ds.filter(([n]) => n > 0).map(([n, l]) => html`<i class="${l}" style="flex:${n}"></i>`)}</span>`;
+  return { NEN, nen, link, oLink, soi, sach, napSheet, nutChan, chia };
 })();
 
 (() => {
-  const { nen, oLink, soi, sach, napSheet, nutChan } = Mkt, MAN = 'mkt-noi-dung';
+  const { nen, oLink, soi, sach, napSheet, nutChan, chia } = Mkt, MAN = 'mkt-noi-dung';
   const MAU = { 'Chờ duyệt': 'chu-y', 'Đã duyệt': 'dang', 'Đã đăng': 'tot' }, nhan = t => html`<span class="tt ${MAU[t] || ''}">${t}</span>`;
   const MAU_K = { 'Đang chạy': 'tot', 'Đang chuẩn bị': 'chu-y' };
   const gioHen = h => h ? h.slice(11, 16) : '', bayGio = () => homNay() + 'T' + new Date().toTimeString().slice(0, 5);
@@ -119,7 +121,7 @@ const Mkt = (() => {
     const lay = (d, k, t) => $(`[name="${t}_${k}"]`, d)?.value.trim() || '';
     const m = App.modal({
       tieuDe: b ? 'Sửa bài' : 'Thêm bài đăng', rong: 'rong', nut: 'Lưu',
-      than: html`<div class="luoi">${o('Chủ đề bài', html`<input name="chu_de" value="${b?.chu_de || ''}" maxlength="300" placeholder="Ví dụ: Cách gội đầu đúng cho tóc khô">`, { bat: true, ca: true })}
+      than: html`<div class="luoi">${o('Chủ đề bài', html`<input name="chu_de" value="${b?.chu_de || ''}" maxlength="300" placeholder="Ví dụ: 3 điều khách hay hỏi trước khi mua">`, { bat: true, ca: true })}
           ${o('Link tư liệu trên Drive', html`<input type="url" name="link" inputmode="url" autocomplete="off" value="${b?.link || ''}" placeholder="https://drive.google.com/...">`, { goi: 'Một ảnh hoặc video dùng chung cho mọi kênh' })}
           ${o('Giai đoạn', chon('giai_doan', kn.giai_doan, b?.giai_doan, { rong: 'Chưa chọn' }))}</div>
         <details class="mk-them" ${them ? 'open' : ''}><summary>Thêm nhánh, mục tiêu, ghi chú</summary><div class="luoi">${o('Nhánh', html`<input name="nhanh" value="${b?.nhanh || ''}">`)}${o('Loại', html`<input name="loai" value="${b?.loai || ''}" placeholder="Ảnh, video ngắn...">`)}
@@ -183,25 +185,35 @@ const Mkt = (() => {
   };
 
   /* ---------- Các phần của màn ---------- */
+  const tre_ = d => d.hen && d.hen <= bayGio() && d.trang_thai !== 'Đã đăng', kenhNuoi = () => kn.ds.filter(k => k.trang_thai === 'Đang chạy' && k.chi_tieu > 0), cong = (ds, f) => ds.reduce((t, x) => t + f(x), 0);
+  const kho = q => '#mkt-noi-dung?' + new URLSearchParams({ tab: 'kho', ...q }), MAU_BUOC = { 'Chưa đăng': 'cho', 'Chờ duyệt': 'duyet', 'Đã duyệt': 'hen', 'Đã đăng': 'xong' };
+  /* Bốn ô đầu màn cùng đơn vị bài. Điện thoại bỏ ô bằng 0 cho gọn */
+  const oDau = v => {
+    const nuoi = kenhNuoi(), ct = cong(nuoi, k => k.chi_tieu), thieu = cong(nuoi, k => k.thieu), hen = cong(nuoi, k => Math.min(k.con_hen, k.thieu));
+    const o4 = [
+      ct && { n: 1, ten: 'Chỉ tiêu hôm nay', so: `${ct - thieu}/${ct} bài`, icon: thieu ? 'lich' : 'xong', mau: thieu ? 'xanh' : 'la', phu: thieu ? hen ? `Đã hẹn thêm ${hen} bài` : 'Chưa hẹn thêm bài nào' : 'Đủ bài cho mọi kênh', tia: chia([[ct - thieu, 'xong'], [hen, 'hen'], [thieu - hen, 'thieu']]) },
+      { n: v.so_toi_gio, ten: 'Tới giờ, trễ đăng', so: fmt.so(v.so_toi_gio) + ' bài', icon: v.so_toi_gio ? 'canh' : 'xong', mau: v.so_toi_gio ? 'do' : 'la', phu: v.so_toi_gio ? 'Xử lý ngay' : 'Không có bài trễ', href: v.so_toi_gio ? kho({ can: 'tre' }) : '' },
+      { n: v.cho_duyet, ten: App.co('mkt_duyet') ? 'Chờ bạn duyệt' : 'Đang chờ duyệt', so: fmt.so(v.cho_duyet) + ' bài', icon: v.cho_duyet ? 'dong_ho' : 'xong', mau: v.cho_duyet ? 'vang' : 'la', phu: v.cho_duyet ? 'Bấm để xem' : 'Đã duyệt hết', href: v.cho_duyet ? kho({ tt: 'Chờ duyệt' }) : '' },
+      { n: v.thieu_link, ten: 'Thiếu link tư liệu', so: fmt.so(v.thieu_link) + ' bài', icon: v.thieu_link ? 'hop' : 'xong', mau: v.thieu_link ? 'vang' : 'la', phu: v.thieu_link ? 'Chưa gửi duyệt được' : 'Đủ tư liệu', href: v.thieu_link ? kho({ can: 'link' }) : '' },
+    ].filter(x => x && (x.n || !dienThoai()));
+    return o4.length ? html`<div class="dai-so mk-o">${o4.map(oSo)}</div>` : html`<p class="nhac mk-du mk-nhac">${icon('xong')}<span>Không còn bài trễ, bài chờ duyệt hay thiếu tư liệu</span></p>`;
+  };
   const viecNgay = v => {
-    const dong = [
-      ...v.toi_gio.map(d => ({ mau: 'do', b: gioHen(d.hen) + (d.hen.slice(0, 10) === homNay() ? '' : ' ' + fmt.ngayNgan(d.hen)), ten: `${d.kenh}: ${d.chu_de}`, phu: d.trang_thai === 'Đã duyệt' ? 'Đã duyệt, đăng ngay' : d.trang_thai === 'Chờ duyệt' ? 'Tới giờ mà còn chờ duyệt' : 'Tới giờ mà chưa gửi duyệt', bai: d.bai_id })),
-      v.so_toi_gio > v.toi_gio.length && { b: fmt.so(v.so_toi_gio), ten: 'bài tới giờ hoặc đã trễ, xem hết', href: '#mkt-noi-dung?tab=kho&can=tre', mau: 'do' },
-      v.cho_duyet && { b: fmt.so(v.cho_duyet), ten: App.co('mkt_duyet') ? 'bài chờ bạn duyệt' : 'bài đang chờ duyệt', href: '#mkt-noi-dung?tab=kho&tt=' + encodeURIComponent('Chờ duyệt') },
-      ...v.kenh_thieu.map(k => ({ b: `${k.hom_nay}/${k.chi_tieu}`, ten: k.ten + ' còn thiếu bài hôm nay', phu: (k.con_hen >= k.thieu ? 'Đã có đủ bài hẹn giờ' : `Mới hẹn ${k.con_hen} bài, thiếu ${k.thieu - k.con_hen}`) + (k.bao_ngung ? k.ngung == null ? '. Kênh chưa ghi bài nào' : `. Đã ${k.ngung} ngày không đăng` : ''), href: '#mkt-noi-dung?tab=lich', mau: k.con_hen >= k.thieu ? '' : 'do' })),
-      v.thieu_link && { b: fmt.so(v.thieu_link), ten: 'bài chưa có link tư liệu', href: '#mkt-noi-dung?tab=kho&can=link' },
-    ].filter(Boolean);
-    return html`<section class="khoi mk-viec"><div class="khoi-dau"><h2>Việc phải làm ngay</h2></div>${dong.length ? html`<ul>${dong.map(d => {
-      const t = html`<b class="so ${d.mau || ''}">${d.b}</b><span>${d.ten}${d.phu ? html`<small>${d.phu}</small>` : ''}</span>${icon('phai')}`;
-      return html`<li>${d.bai ? html`<button type="button" data-bai="${d.bai}">${t}</button>` : html`<a href="${d.href}">${t}</a>`}</li>`;
-    })}</ul>` : html`<p class="mk-on">${icon('xong')}Hôm nay không còn việc tồn</p>`}</section>`;
+    const nuoi = kenhNuoi(), con = v.so_toi_gio - v.toi_gio.length;
+    const dong = v.toi_gio.map(d => html`<li><button type="button" data-bai="${d.bai_id}">${nen(d.nen)}<span><b class="cat">${d.chu_de}</b><small>${d.kenh}. ${d.trang_thai === 'Đã duyệt' ? 'Đã duyệt, đăng ngay' : d.trang_thai === 'Chờ duyệt' ? 'Còn chờ duyệt' : 'Chưa gửi duyệt'}</small></span><i class="so mk-tre">${gioHen(d.hen)}${d.hen.slice(0, 10) === homNay() ? '' : ' ' + fmt.ngayNgan(d.hen)}</i></button></li>`);
+    const nhip = nuoi.map(k => {
+      const hen = Math.min(k.con_hen, k.thieu), thieu = k.thieu - hen, phu = [!k.thieu ? 'Đủ bài' : thieu ? `Còn thiếu ${thieu} bài` : 'Đã hẹn đủ', k.bao_ngung && (k.ngung == null ? 'chưa ghi bài nào' : `${k.ngung} ngày không đăng`)].filter(Boolean).join(', ');
+      return html`<li><a href="${kho({ kenh: k.id })}">${nen(k.nen)}<span><b class="cat">${k.ten}</b><small class="${thieu ? 'mk-tre' : ''}">${phu}</small></span><span class="mk-nhip">${chia([[Math.min(k.hom_nay, k.chi_tieu), 'xong'], [hen, 'hen'], [thieu, 'thieu']])}</span><b class="so">${k.hom_nay}/${k.chi_tieu}</b></a></li>`;
+    });
+    return !dong.length && !nhip.length ? '' : html`<div class="mk-doi">${dong.length ? html`<section class="khoi mk-viec"><div class="khoi-dau"><h2>Đăng ngay</h2>${con > 0 ? html`<a href="${kho({ can: 'tre' })}">Xem thêm ${fmt.so(con)} bài</a>` : ''}</div><ul>${dong}</ul></section>` : ''}
+      ${nhip.length ? html`<section class="khoi mk-viec"><div class="khoi-dau"><h2>Nhịp đăng hôm nay</h2><div class="mk-giai"><span><i class="xong"></i>Đã đăng</span><span><i class="hen"></i>Đã hẹn</span><span><i class="thieu"></i>Còn thiếu</span></div></div><ul>${nhip}</ul></section>` : ''}</div>`;
   };
   const veLich = (host, d) => {
     const nay = homNay();
-    ve(host, html`<div class="mk-tuan"><button type="button" class="nut-icon" data-ngay="${congNgay(d.ngay, -7)}" aria-label="Tuần trước">${icon('trai')}</button><div class="mk-ngay" role="group" aria-label="Chọn ngày">${d.tuan.map((t, i) => html`<button type="button" data-ngay="${t.ngay}" aria-pressed="${String(t.ngay === d.ngay)}" class="${t.ngay === nay ? 'nay' : ''}" title="${thuNgay(t.ngay)}"><small>${THU[i]}</small><b class="so">${t.ngay.slice(8)}</b><i class="so">${t.so ? `(${t.so})` : ''}</i></button>`)}</div><button type="button" class="nut-icon" data-ngay="${congNgay(d.ngay, 7)}" aria-label="Tuần sau">${icon('phai')}</button></div>
+    ve(host, html`<div class="mk-tuan"><button type="button" class="nut-icon" data-ngay="${congNgay(d.ngay, -7)}" aria-label="Tuần trước">${icon('trai')}</button><div class="mk-ngay" role="group" aria-label="Chọn ngày">${d.tuan.map((t, i) => html`<button type="button" data-ngay="${t.ngay}" aria-pressed="${String(t.ngay === d.ngay)}" class="${t.ngay === nay ? 'nay' : ''}" title="${thuNgay(t.ngay)}, ${t.so} bài"><small>${THU[i]}</small><b class="so">${t.ngay.slice(8)}</b>${t.so ? html`<i class="so">${t.so}<span class="an-chu"> bài</span></i>` : ''}</button>`)}</div><button type="button" class="nut-icon" data-ngay="${congNgay(d.ngay, 7)}" aria-label="Tuần sau">${icon('phai')}</button></div>
       <div class="khoi-dau"><h2>${d.ngay === nay ? 'Hôm nay' : thuNgay(d.ngay)} ${dem(d.ds.length)}</h2>${d.ngay === nay ? '' : html`<button type="button" class="nut be" data-ngay="${nay}">Về hôm nay</button>`}</div><div data-ds></div>`);
-    if (!d.ds.length) return ve($('[data-ds]', host), html`<div class="khoi">${trong(d.ngay === nay ? 'Hôm nay chưa hẹn bài nào' : 'Ngày này chưa hẹn bài nào', '', App.co('ghi') ? html`<button type="button" class="nut chinh" data-them="${d.ngay}">Thêm bài cho ngày này</button>` : '')}</div>`);
-    App.chiaTrang($('[data-ds]', host), d.ds, ds => html`<ul class="mk-lich">${ds.map(b => html`<li><button type="button" class="mk-lich-bai" data-bai="${b.bai_id}"><b class="so">${gioHen(b.hen)}</b>${nen(b.nen)}<span><b>${b.chu_de}</b><small>${b.kenh}${b.ly_do ? '. Bị trả lại: ' + b.ly_do : b.tu_lieu ? '' : '. Thiếu link tư liệu'}</small></span>${nhan(b.trang_thai)}</button>
+    if (!d.ds.length) return ve($('[data-ds]', host), html`<div class="khoi mk-trong">${trong(d.ngay === nay ? 'Hôm nay chưa hẹn bài nào' : 'Ngày này chưa hẹn bài nào', '', App.co('ghi') ? html`<button type="button" class="nut chinh" data-them="${d.ngay}">Thêm bài cho ngày này</button>` : '')}</div>`);
+    App.chiaTrang($('[data-ds]', host), d.ds, ds => html`<ul class="mk-lich">${ds.map(b => html`<li><button type="button" class="mk-lich-bai" data-bai="${b.bai_id}"><b class="so mk-luc ${tre_(b) ? 'tre' : MAU_BUOC[b.trang_thai]}">${gioHen(b.hen)}${tre_(b) ? html`<small>Trễ</small>` : ''}</b>${nen(b.nen)}<span><b>${b.chu_de}</b><small>${b.kenh}${b.ly_do ? '. Bị trả lại: ' + b.ly_do : b.tu_lieu ? '' : '. Thiếu link tư liệu'}</small></span>${nhan(b.trang_thai)}</button>
       ${b.trang_thai === 'Đã duyệt' ? html`<div class="nhom-nut"><button type="button" class="nut be" data-chep="${b.id}">${icon('chep')}Chép caption</button>${oLink(b.tu_lieu, 'Tư liệu')}${App.co('ghi') ? html`<button type="button" class="nut be chinh" data-da-dang="${b.id}">Đã đăng</button>` : ''}</div>` : b.link ? html`<div class="nhom-nut">${oLink(b.link, 'Bài đã đăng')}</div>` : ''}</li>`)}</ul>`);
   };
   const veKho = (host, d, q) => {
@@ -209,21 +221,21 @@ const Mkt = (() => {
     ve(host, html`<div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Tìm chủ đề" aria-label="Tìm bài">
         ${chon('kenh', kn.ds.map(k => [k.id, k.ten]), q.kenh, { rong: 'Mọi kênh', nhan: 'Kênh' })}${chon('tt', ['Chưa đăng', 'Chờ duyệt', 'Đã duyệt', 'Đã đăng'], q.tt, { rong: 'Mọi trạng thái', nhan: 'Trạng thái' })}${chon('gd', kn.giai_doan, q.gd, { rong: 'Mọi giai đoạn', nhan: 'Giai đoạn' })}
         ${q.can ? html`<button type="button" class="nut be" data-bo-can>${q.can === 'tre' ? 'Tới giờ hoặc trễ' : 'Thiếu link tư liệu'}${icon('dong')}</button>` : ''}</div>
-      ${d.ds.length ? html`<div class="bang the">${phanTrang(d)}<table><thead><tr><th>Bài</th><th>Kênh</th><th>Tư liệu</th></tr></thead><tbody>${d.ds.map(b => html`<tr data-id="${b.id}"><td class="dau-the mk-ten"><b>${b.chu_de}</b><small>${[b.giai_doan, b.nhanh, b.mau && 'dữ liệu mẫu'].filter(Boolean).join(', ')}</small></td>
-        <td class="ca-dong"><div class="mk-cac-kenh">${b.dang.map(k => html`<span class="mk-kn">${nen(k.nen)}<span><b class="cat" title="${k.kenh}">${k.kenh}</b><small class="so">${k.hen ? gioHen(k.hen) + ' ' + fmt.ngayNgan(k.hen) : 'chưa hẹn giờ'}</small></span>${nhan(k.trang_thai)}</span>`)}</div></td>
+      ${d.ds.length ? html`<div class="bang the">${phanTrang(d)}<table><thead><tr><th>Bài</th><th>Kênh</th><th>Tư liệu</th></tr></thead><tbody>${d.ds.map(b => html`<tr data-id="${b.id}"><td class="dau-the mk-ten"><b>${b.chu_de}</b><small>${[b.giai_doan, b.nhanh, b.mau && 'dữ liệu mẫu'].filter(Boolean).join(', ')}</small>${b.dang.length ? html`<div class="mk-tien-do">${chia(Object.entries(MAU_BUOC).reverse().map(([t, l]) => [b.dang.filter(k => k.trang_thai === t).length, l]))}<small class="so">${b.dang.filter(k => k.trang_thai === 'Đã đăng').length}/${b.dang.length} kênh đã đăng</small></div>` : ''}</td>
+        <td class="ca-dong"><div class="mk-cac-kenh">${b.dang.map(k => html`<span class="mk-kn">${nen(k.nen)}<span><b class="cat" title="${k.kenh}">${k.kenh}</b><small class="so">${k.hen ? gioHen(k.hen) + ' ' + fmt.ngayNgan(k.hen) : 'chưa hẹn giờ'}</small></span>${tre_(k) ? html`<span class="tt xau">Trễ</span>` : ''}${nhan(k.trang_thai)}</span>`)}</div></td>
         <td class="ca-dong">${b.link ? oLink(b.link) : html`<span class="qua-han">Thiếu link</span>`}</td></tr>`)}</tbody></table></div>`
       : html`<div class="khoi">${loc ? trong('Không có bài nào khớp bộ lọc', '', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`) : trong('Chưa có bài nào', 'Thêm bài mới, hoặc nạp bảng bài đăng đang có trên Google Sheet.', App.co('ghi') ? html`<button type="button" class="nut chinh" data-them>Thêm bài</button>` : '')}</div>`}`);
   };
   const veKenh = (host, sua) => {
     ve(host, html`<div class="loc mk-nut-kenh">${sua ? html`<button type="button" class="nut" data-them-kenh>${icon('them')}Thêm kênh</button><button type="button" class="nut" data-theo-doi>Nhập người theo dõi</button>` : ''}<button type="button" class="nut" data-cau-cam>Câu cấm ${dem(kn.soi.cam.length)}</button></div><div data-ds></div>`);
     if (!kn.ds.length) return ve($('[data-ds]', host), html`<div class="khoi">${trong('Chưa có kênh nào', 'Thêm từng trang, kênh đang nuôi để theo dõi bài đăng mỗi ngày.')}</div>`);
-    App.chiaTrang($('[data-ds]', host), kn.ds, ds => html`<div class="bang the"><table><thead><tr><th>Kênh</th><th>Phụ trách</th><th class="phai-chu">Hôm nay</th><th class="phai-chu">7 ngày</th><th>Bài gần nhất</th><th class="phai-chu">Người theo dõi</th><th>Tình trạng</th></tr></thead><tbody>${ds.map(k => {
+    App.chiaTrang($('[data-ds]', host), kn.ds, ds => html`<div class="bang the mk-bk"><table><thead><tr><th>Kênh</th><th>Phụ trách</th><th class="phai-chu">Hôm nay</th><th class="phai-chu">7 ngày</th><th>Bài gần nhất</th><th class="phai-chu">Người theo dõi</th><th>Tình trạng</th></tr></thead><tbody>${ds.map(k => {
       const them = k.theo_doi != null && k.theo_doi_truoc != null ? k.theo_doi - k.theo_doi_truoc : 0;
       return html`<tr ${sua ? html`data-id="${k.id}"` : ''}><td class="dau-the mk-ten"><div class="co-dd">${nen(k.nen)}<div><b>${k.ten}</b><small>${k.gio ? 'Giờ đăng ' + k.gio : Mkt.NEN[k.nen][1]}</small></div></div>${k.link ? oLink(k.link, 'Mở kênh') : ''}</td>
-        <td data-nhan="Phụ trách">${k.phu_trach ? html`<span class="co-dd">${ddNV(k.phu_trach)}${App.tenNV(k.phu_trach)}</span>` : html`<span class="mo">Chưa giao</span>`}</td>
-        <td class="phai-chu so" data-nhan="Hôm nay"><b class="${k.thieu ? 'qua-han' : ''}">${k.hom_nay}${k.chi_tieu ? '/' + k.chi_tieu : ''}</b></td><td class="phai-chu so" data-nhan="7 ngày">${k.bay_ngay}${k.chi_tieu ? html`<span class="mo">/${k.chi_tieu * 7}</span>` : ''}</td>
+        <td data-nhan="Phụ trách" class="${k.phu_trach ? '' : 'bo-dd'}">${k.phu_trach ? html`<span class="co-dd">${ddNV(k.phu_trach)}${App.tenNV(k.phu_trach)}</span>` : html`<span class="mo">Chưa giao</span>`}</td>
+        <td class="phai-chu so" data-nhan="Hôm nay"><b class="${k.thieu ? 'qua-han' : ''}">${k.hom_nay}${k.chi_tieu ? '/' + k.chi_tieu : ''}</b></td><td class="phai-chu so" data-nhan="7 ngày">${k.bay_ngay}${k.chi_tieu ? html`<span class="mo">/${k.chi_tieu * 7}</span>${chia([[Math.min(k.bay_ngay, k.chi_tieu * 7), 'xong'], [Math.max(0, k.chi_tieu * 7 - k.bay_ngay), 'cho']])}` : ''}</td>
         <td data-nhan="Bài gần nhất"><span class="${k.bao_ngung ? 'qua-han' : ''}">${k.cuoi ? k.ngung ? `${k.ngung} ngày trước` : 'Hôm nay' : 'Chưa có'}</span>${k.bao_ngung ? html`<small class="qua-han">Đang ngưng đăng</small>` : ''}</td>
-        <td class="phai-chu so" data-nhan="Người theo dõi">${k.theo_doi != null ? html`${fmt.so(k.theo_doi)}<small>${them ? (them > 0 ? 'thêm ' : 'giảm ') + fmt.so(Math.abs(them)) + ' trong 7 ngày' : 'ngày ' + fmt.ngayNgan(k.theo_doi_ngay)}</small>` : html`<span class="mo">Chưa nhập</span>`}</td>
+        <td class="phai-chu so ${k.theo_doi != null ? '' : 'bo-dd'}" data-nhan="Người theo dõi">${k.theo_doi != null ? html`${fmt.so(k.theo_doi)}<small>${them ? (them > 0 ? 'thêm ' : 'giảm ') + fmt.so(Math.abs(them)) + ' trong 7 ngày' : 'ngày ' + fmt.ngayNgan(k.theo_doi_ngay)}</small>` : html`<span class="mo">Chưa nhập</span>`}</td>
         <td class="goc-the"><span class="tt ${MAU_K[k.trang_thai] || ''}">${k.trang_thai}</span></td></tr>`;
     })}</tbody></table></div>`);
   };
@@ -235,10 +247,10 @@ const Mkt = (() => {
       const [v, k, d] = await Promise.all([api.get('/api/mkt/viec'), api.get('/api/mkt/kenh'), tab === 'lich' ? api.get('/api/mkt/lich', { ngay }) : tab === 'kho' ? api.get('/api/mkt/bai', { q: q.q, kenh: q.kenh, tt: q.tt, gd: q.gd, can: q.can, trang: q.trang, moi }) : null]);
       kn = k;
       const di = them => App.diToi(MAN, sach({ ...q, tab, ...them }));
-      ve(el, html`<div class="dau"><div><h1>Nội dung và kênh</h1><p>Một tư liệu, nhiều kênh. Tệp để ở Drive, đây giữ link</p></div>${sua ? html`<button type="button" class="nut" data-nap>${icon('len')}Nạp từ Sheet</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm bài</button>` : ''}</div>
-        ${viecNgay(v)}<div class="tab gach" role="group" aria-label="Phần của màn">${[['lich', 'Lịch đăng'], ['kho', 'Kho bài'], ['kenh', html`Kênh ${dem(k.ds.length)}`]].map(([i, t]) => html`<button type="button" data-tab="${i}" aria-pressed="${String(i === tab)}">${t}</button>`)}</div><div data-phan></div>`);
+      ve(el, html`<div class="dau mk-dau"><div><h1>Nội dung và kênh</h1><p>Một tư liệu, nhiều kênh. Tệp để ở Drive, đây giữ link</p></div>${sua ? html`<button type="button" class="nut mk-gon" data-nap title="Nạp từ Google Sheet" aria-label="Nạp từ Sheet">${icon('len')}<span>Nạp từ Sheet</span></button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm bài</button>` : ''}</div>
+        ${tab === 'lich' || !dienThoai() ? oDau(v) : ''}<div class="tab gach" role="group" aria-label="Phần của màn">${[['lich', 'Lịch đăng'], ['kho', 'Kho bài'], ['kenh', html`Kênh ${dem(k.ds.length)}`]].map(([i, t]) => html`<button type="button" data-tab="${i}" aria-pressed="${String(i === tab)}">${t}</button>`)}</div><div data-phan></div>`);
       const p = $('[data-phan]', el);
-      if (tab === 'lich') veLich(p, d); else if (tab === 'kho') veKho(p, d, q); else veKenh(p, sua);
+      if (tab === 'lich') { ve(p, html`${viecNgay(v)}<div data-lich></div>`); veLich($('[data-lich]', p), d); } else if (tab === 'kho') veKho(p, d, q); else veKenh(p, sua);
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, { tab: b.dataset.tab }));
       on(el, 'click', '[data-ngay]', b => App.diToi(MAN, { tab: 'lich', ngay: b.dataset.ngay }));
       on(el, 'click', '[data-bai]', b => xemBai(b.dataset.bai));

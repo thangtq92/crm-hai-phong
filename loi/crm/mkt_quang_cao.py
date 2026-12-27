@@ -194,7 +194,11 @@ def ds_chi(x):
     tong, tien = x.db.execute(f'SELECT COUNT(*),COALESCE(SUM(h.chi),0) FROM mkt_chi h WHERE h.ngay BETWEEN ? AND ?{s}', (tu, den, *a)).fetchone()
     ds = rows(x.db.execute(f"""SELECT h.ngay,h.camp_id,h.chi,h.nguon,h.nguoi,c.ma,c.ten,c.nen FROM mkt_chi h JOIN mkt_camp c ON c.id=h.camp_id
         WHERE h.ngay BETWEEN ? AND ?{s} ORDER BY h.ngay DESC,h.chi DESC,c.id LIMIT ? OFFSET ?""", (tu, den, *a, moi, (trang - 1) * moi)))
-    return dict(ds=ds, tong=tong, tien=tien, trang=trang, moi=moi, cua_minh=bool(s))
+    ngay, camp = {}, {}  # cả kỳ, không theo trang: cộng lại đúng bằng tien
+    for r in x.db.execute(f'SELECT h.ngay,h.camp_id,h.chi,c.ten FROM mkt_chi h JOIN mkt_camp c ON c.id=h.camp_id WHERE h.ngay BETWEEN ? AND ?{s} ORDER BY h.ngay', (tu, den, *a)):
+        ngay[r['ngay']] = ngay.get(r['ngay'], 0) + r['chi']
+        camp.setdefault(r['camp_id'], dict(id=r['camp_id'], ten=r['ten'], chi=0))['chi'] += r['chi']
+    return dict(ds=ds, tong=tong, tien=tien, trang=trang, moi=moi, cua_minh=bool(s), theo_ngay=[dict(ngay=n, chi=v) for n, v in ngay.items()], theo_camp=sorted(camp.values(), key=lambda c: (-c['chi'], c['id'])))
 
 
 @route('POST', '/api/mkt/chi/luu', quyen=MAN)
@@ -270,6 +274,15 @@ def goi_y(g, tong):
     return 'Tắt', f'{so}: lỗ nặng'
 
 
+def _theo_ngay(tu, den, thu):
+    """Doanh thu của các camp theo từng ngày, ngày trống là 0. Cộng lại bằng tong.doanh_thu."""
+    kq, n = [], tu
+    while n <= den:
+        kq.append(dict(ngay=n, doanh_thu=thu.get(n, 0)))
+        n = cong_ngay(n, 1)
+    return kq
+
+
 def tinh(db, tu, den):
     """Số của một kỳ. tong = các camp đã gắn; chua_gan = khách, đơn từ nguồn quảng cáo hoặc có ghi chiến dịch mà không khớp camp nào; khac = còn lại. Ba phần cộng lại bằng Báo cáo."""
     camp, ky = rows(db.execute('SELECT * FROM mkt_camp')), (tu, cong_ngay(den, 1))
@@ -289,12 +302,13 @@ def tinh(db, tu, den):
     for r in db.execute(f'SELECT {N},{C},COUNT(*) so FROM customers c WHERE {KHACH} AND c.created>=? AND c.created<? GROUP BY 1,2', ky):
         for g in vao(r['nguon'], r['cd']):
             g['khach'] += r['so']
-    don = {r['id']: r for r in db.execute(f"""SELECT o.id,o.total,o.ship,o.loai='Bán' ban,o.status,o.so_luong,{MUA_LAI} mua_lai,{N},{C} FROM orders o LEFT JOIN customers c ON c.id=o.customer_id
+    don = {r['id']: r for r in db.execute(f"""SELECT o.id,substr(o.created,1,10) ngay,o.total,o.ship,o.loai='Bán' ban,o.status,o.so_luong,{MUA_LAI} mua_lai,{N},{C} FROM orders o LEFT JOIN customers c ON c.id=o.customer_id
         WHERE {DON} AND o.created>=? AND o.created<?""", ky)}
     dong = {}
     for r in db.execute(f"""SELECT d.order_id,d.ma,SUM(d.so_luong-d.tra) so,SUM(d.so_luong) dat FROM orders o JOIN don_dong d ON d.order_id=o.id
             WHERE {DON} AND o.created>=? AND o.created<? GROUP BY 1,2""", ky):
         dong.setdefault(r['order_id'], []).append((r['ma'], r['so'], r['dat']))
+    cua_camp, thu_ngay = {id(g) for g in nhom.values()}, {}
     for i, r in don.items():
         mon = dong.get(i, ())
         von_don, thieu_don = sum(von.get(ma, 0) * so for ma, so, _ in mon), {ma for ma, so, _ in mon if so and ma not in von}
@@ -302,7 +316,10 @@ def tinh(db, tu, den):
             thieu_don.add('Đơn không ghi rõ sản phẩm')
         elif r['so_luong'] > sum(dat for *_, dat in mon):  # món chưa nối với sản phẩm thì chỉ có trong số món của đơn, không có dòng hàng
             thieu_don.add('Món chưa nối với sản phẩm trong CRM')
-        for g in vao(r['nguon'], r['cd']):
+        cac = vao(r['nguon'], r['cd'])
+        if id(cac[0]) in cua_camp:
+            thu_ngay[r['ngay']] = thu_ngay.get(r['ngay'], 0) + r['total']
+        for g in cac:
             g['doanh_thu'] += r['total']
             g['phi_giao'] += r['ship']
             g['don'] += r['ban']
@@ -342,7 +359,7 @@ def tinh(db, tu, den):
     co_chi = db.execute('SELECT COUNT(DISTINCT ngay) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]
     return dict(tu=tu, den=den, so_ngay=(dt.date.fromisoformat(min(den, hom_nay())) - dt.date.fromisoformat(tu)).days + 1, ngay_co_chi=co_chi, tong=tong, camp=ds, kenh=sorted((dict(nen=n, **_chot(g, ten)) for n, g in kenh.items()), key=lambda g: (-g['chi'], -g['doanh_thu'])),
                 tong_chua=tong_chua, chua_gan=sorted((dict(nguon=n, chien_dich=c, **_chot(g, ten)) for (n, c), g in chua.items()), key=lambda g: (-g['doanh_thu'], -g['khach'])),
-                khac=_chot(khac, ten))
+                khac=_chot(khac, ten), theo_ngay=_theo_ngay(tu, min(den, hom_nay()), thu_ngay))
 
 
 TIEN = ('doanh_thu', 'mua_lai', 'phi_giao', 'gia_von', 'chi', 'gia_khach', 'roas', 'hoa_von', 'loi_nhuan', 'thieu_gia_von', 'don_thieu', 'tien_thieu', 'lai_gop_du', 'goi_y', 'ly_do')
@@ -354,6 +371,7 @@ def hieu_qua(x):
     kq = tinh(x.db, tu, den)
     if not x.co('mkt_tien'):
         kq.pop('ngay_co_chi')
+        kq.pop('theo_ngay')
         for g in (kq['tong'], kq['tong_chua'], kq['khac'], *kq['camp'], *kq['kenh'], *kq['chua_gan']):
             for k in TIEN:
                 g.pop(k, None)

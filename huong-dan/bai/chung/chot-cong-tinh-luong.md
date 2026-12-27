@@ -27,7 +27,11 @@ tre | Các nhóm cần để ý | Chưa bắt đầu, đi trễ, vắng, nghỉ 
 dai | Dải giờ của từng người | Bấm vào dòng để xem các lần chấm và sửa giờ.
 :::
 
+Lọc theo phòng thì thấy cả người kiêm nhiệm ở phòng đó, có nhãn riêng. Riêng Bảng lương chỉ hiện người có phòng chính là phòng đang lọc.
+
 Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
+
+Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng người, xem bài [Điểm danh trong ca](diem-danh).
 
 ## Cuối tháng: chốt công
 
@@ -50,7 +54,7 @@ Chốt xong thì giờ công, đơn từ và ngày lễ của tháng đó không
 
 ## Tính lương, trình và duyệt
 
-Màn Bảng lương. Công chốt xong thì mới trình được lương.
+Màn Bảng lương. Công chốt xong thì mới trình được lương. Người làm nhiều phòng chỉ có một phiếu lương, tính ở phòng chính.
 
 :::hinh ns-luong Hàng bốn bước cho biết tháng này đang ở đâu
 buoc | Bốn bước | Dấu tích là đã xong. Số đang sáng là bước đang chờ.
@@ -69,6 +73,7 @@ duyet | [[Duyệt lương]] | Duyệt xong thì nhân viên thấy phiếu lươ
 | Kế toán | Trả lương xong thì bấm [[Ghi ngày trả]] |
 
 - Màn báo [[Cần xử lý trước khi trình]] thì bấm từng dòng để xử lý, ví dụ người chưa có mức lương.
+- Trên điện thoại, Cách tính, Mức đóng và Tải Excel nằm trong nút ba gạch ở đầu màn.
 - Đổi mức lương thì chọn tháng áp dụng. Các tháng trước giữ nguyên mức cũ.
 - Sửa số sau khi trình thì phải trình lại.
 

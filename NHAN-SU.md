@@ -10,10 +10,12 @@ Phần Nhân sự nằm trong Trung tâm (`trung_tam/`), dùng lại nguyên: đ
 |---|---|---|---|---|
 | Nền (đã xong) | `ns_nen.py` | `ns-chung.js` | `ns-chung.css` | `ns_nen_kiem.py`, `ns_quyen_kiem.py` |
 | 1 Hồ sơ | `ns_ho_so.py` | `ns-ho-so.js` (`nhan-vien`, `ho-so-toi`) | `ns-ho-so.css` tiền tố `nh-` | `ns_ho_so_kiem.py` 8721 |
+| 1 Kiêm nhiệm | `ns_kiem_nhiem.py` | khối "Vị trí" trong `ns-ho-so.js`, nhãn `NS.kiem`, `NS.phong` trong `ns-chung.js` | `.nh-vt`, `.ns-kiem`, `.ns-kn` | `ns_kiem_nhiem_kiem.py` 8726 |
 | 2 Chấm công | `ns_cham_cong.py` | `ns-cham-cong.js` (`cham-cong`) + `loi/web/js/cham-nhanh.js` | `ns-cham-cong.css` tiền tố `nc-` | `ns_cham_cong_kiem.py` 8722 |
 | 3 Đơn từ | `ns_don_tu.py` | `ns-don-tu.js` (`don-tu`) | `ns-don-tu.css` tiền tố `nd-` | `ns_don_tu_kiem.py` 8723 |
 | 4 Bảng công | `ns_bang_cong.py` | `ns-bang-cong.js` (`bang-cong`) | `ns-bang-cong.css` tiền tố `nb-` | `ns_bang_cong_kiem.py` 8724 |
 | 5 Bảng lương | `ns_luong.py` | `ns-luong.js` (`bang-luong`, `phieu-luong`) | `ns-luong.css` tiền tố `nl-` | `ns_luong_kiem.py` 8725 |
+| 6 Điểm danh, lịch sử lỗi | `ns_diem_danh.py`, `ns_loi_ngay.py` | `ns-loi.js` (tab trong `cham-cong`, `bang-cong`) + `loi/web/js/diem-danh.js` | `ns-loi.css` tiền tố `nx-`, `diem-danh.css` tiền tố `dd-` | `ns_diem_danh_kiem.py` 8733 |
 
 Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự nạp. Lỗi ở `ns_nen.py`, `ns-chung.*`: báo lại, chỉ tự sửa nếu một hai dòng và chắc chắn (đọc lại ngay trước khi sửa; chạy lại `ns_nen_kiem.py`).
 
@@ -44,6 +46,15 @@ Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự 
 - Hợp đồng (thêm, gia hạn, bỏ), tài sản (giao, trả), việc (đánh dấu xong, thêm), phòng ban (thêm, đổi tên, trưởng phòng, ẩn; phòng còn người thì không ẩn được).
 - Màn: danh sách có tab, thẻ nhắc ở trên; bấm mở ngăn kéo có tab Thông tin, Hợp đồng, Tài sản, Việc cần làm. Liên kết `#nhan-vien?id=`. Mục "Phòng ban" trong nút phụ.
 
+### Kiêm nhiệm: một người, nhiều phòng, nhiều chức danh
+- `nhan_vien.phong_id, chuc_danh, quan_ly_id` là **vị trí chính**. Vị trí thêm nằm ở bảng `kiem_nhiem(id, nv_id, phong_id, chuc_danh, tu, den)`; `den` trống là còn làm, còn hay hết xét theo ngày. Tối đa 10, không trùng cả phòng lẫn chức danh; cùng phòng khác chức danh thì được.
+- **Đếm một lần ở phòng chính**: số người từng phòng, tổng công cả tháng, bảng lương. Cộng các phòng phải bằng cả công ty.
+- **Lọc theo phòng**: danh sách nhân viên và bảng công hiện cả người kiêm nhiệm, có nhãn. Riêng bảng công theo ngày, các ô đếm gồm cả người kiêm nhiệm để khớp danh sách bên dưới. Bảng lương chỉ theo phòng chính.
+- **Không mở thêm quyền**: duyệt đơn, xem công vẫn theo quản lý trực tiếp và trưởng phòng chính. Cảnh báo cùng nghỉ xét mọi phòng. Thông báo gửi theo phòng tới cả người kiêm nhiệm, mỗi tài khoản một lần.
+- Nghỉ việc thì mọi kiêm nhiệm kết thúc; đi làm lại không tự mở lại. Phòng còn người kiêm nhiệm thì không ẩn được. Bản công, lương đã chốt giữ nguyên, có thể không có trường `kiem`.
+- API, chỉ HR: `POST ns/ho-so/kiem-nhiem` `{id | nv_id, phong_id, chuc_danh, tu, den}` trả `{id}` (có `id` là sửa); `POST .../kiem-nhiem/bo` `{id}`: thôi từ hôm nay; `POST .../kiem-nhiem/chinh` `{id}`: đổi chỗ với vị trí chính, trả `{bao: [câu cần báo]}`. `ho-so/luu` khi tạo mới nhận thêm `kiem: [{phong_id, chuc_danh, tu}]`.
+- Dữ liệu trả về: `N.gon` thêm `kiem: [{phong_id, phong, chuc_danh}]` (đang hiệu lực); `ho-so/mot` thêm `kiem_nhiem: [{id, phong_id, phong, chuc_danh, tu, den, tt}]`, `tt`: dang, sap, cu (`cu` chỉ HR thấy); danh sách phòng, `ho-so`, `bang/ngay` có số `kiem`; `bang/thang` có `gop.kiem`. Excel: cột "Kiêm nhiệm" ở cuối.
+
 ## Mảng 2: Chấm công
 - `GET ns/cong/nay`: giờ máy chủ, ca hôm nay, đã vào, đã ra, kết quả `tinh_ngay`, 7 ngày gần nhất, đơn chờ duyệt của mình, việc nên làm (ngày thiếu giờ trong tháng chưa chốt và chưa có đơn → nút mở biểu mẫu Bổ sung giờ công).
 - `POST ns/cong/cham {loai: 'vao'|'ra'}`: chống bấm đúp (cùng loại trong 60 giây thì trả kết quả cũ, không tạo dòng mới); chưa vào mà bấm ra thì từ chối và chỉ cách gửi đơn; bấm ra lại thì lấy lần cuối; ra ca trước 05:00 mà hôm nay chưa vào và hôm qua chưa ra thì ghi cho hôm qua. Lưu `ip`, `vp` (IP thuộc `cai_dat.mang_vp`, dạng IP hoặc dải CIDR; danh sách trống = mọi nơi đều `vp=1`), `may` (điện thoại hoặc máy tính, suy từ tham số giao diện gửi, chỉ để tham khảo). `chi_vp` bật mà ngoài mạng: chặn, trừ khi có đơn Làm ngoài đã duyệt hôm nay. Ngày nghỉ, lễ vẫn cho chấm, ghi chú là ngày nghỉ. Về sớm hơn ca thì giao diện hỏi lại trước khi gửi.
@@ -71,6 +82,17 @@ Các tên này đã khai sẵn ở `may_chu.py`, `tep.py`, tạo tệp là tự 
 - `POST ns/bang/chot {thang}` (HR; tháng đã qua): từ chối khi còn đơn chờ hoặc ngày thiếu giờ, trả danh sách để bấm xử lý, cho chốt vẫn nếu gửi `van_chot: true` kèm lý do; lưu JSON đủ để vẽ lại bảng và làm lương sau này (từng người: thông tin gọn, ngày, tổng, chuẩn, phép còn). `POST ns/bang/mo-chot` (chỉ chủ, có lý do).
 - `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
 - Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
+
+## Mảng 6: Điểm danh ngẫu nhiên, lịch sử lỗi
+Mỗi người `cham=1` đang trong ca được gọi đúng một lần mỗi ngày làm, vào phút ngẫu nhiên. Không đổi công, không đổi lương. Mặc định **tắt** (`cai_dat.dd_bat`), thời hạn bấm `dd_phut` 3 tới 30 phút.
+- Bảng `diem_danh` (một dòng mỗi người mỗi ngày). `tt`: `hen` đã chọn giờ, `goi` đang chờ bấm, `dat`, `lo` trượt, `mien` không gọi được, không tính lỗi. **Giờ hẹn là bí mật**: dòng `hen`, `mien` và cột `hen` không ra API nào, kể cả với HR và Chủ.
+- `ns_diem_danh.soi()` chạy mỗi phút (`HP_DD_NHIP` giây, cho bài kiểm). Giờ gọi từ 20 phút sau lúc Bắt đầu tới trước giờ tan 10 phút, cả lượt gọi không chạm nghỉ trưa. Đang tạm dừng, đơn vừa duyệt, máy chủ vừa nghỉ quá 5 phút thì chọn lại trong phần ca còn lại. Máy chủ nghỉ trùm lên giờ hết hạn thì `mien`.
+- `POST ns/dd/bam`: chỉ trên máy tính (403 trên di động), theo `chi_vp`; bấm đúp trả kết quả cũ. Trả `{moi, luc, bao}`.
+- `POST ns/dd/giai-trinh {id, nd}`: chính người đó, 5 tới 500 ký tự, một lần, trong 7 ngày. `POST ns/dd/xet {id, bo: true|false, ly_do}`: theo `N.duoc_duyet`, bỏ lỗi phải có lý do, có nhật ký, báo lại người bị ghi lỗi.
+- `GET ns/dd/loi?thang&nv&loai&trang&moi`: `nv` là id hoặc `toi`; `loai`: `muon|som|vang|quen|dd|cho` (`cho` = giải trình chờ xem). Trả `{thang, nay, loai, ds, tong, so: {loại: số lỗi}, tom: [{nv, ...hien_dien}], bat, gt_ngay}`; mỗi dòng `ds` có `nv, ngay, loai, vao, ra, phut|cong|thieu`, loại `dd` có thêm `id, goi, het, giai_trinh, gt_luc, bo, bo_ten, bo_ly_do, bo_luc, duoc_gt, duoc_xet`. Người thường chỉ thấy của mình.
+- `POST ns/cong/cai-dat {viec: 'diem_danh', bat, phut}` (HR, Chủ). Tắt thì lượt đang hẹn, đang gọi thành `mien`.
+- **Nền cho KPI hiện diện**: `ns_diem_danh.hien_dien(ds_nv, tu, den)` trả `{nv_id: {so_ngay_phai_lam, ngay_du, lan_muon, phut_muon, lan_som, vang, quen, dd_goi, dd_dat, dd_lo, dd_bo}}`; `loi_ngay(nv, tu, den)` trả từng lỗi của một người. `nv` là dòng `nhan_vien` đủ cột. Tháng đã chốt lấy theo bản chốt. Ngày phải làm chỉ đếm ngày đã qua, trừ ngày nghỉ có đơn; `vang` tính bằng công; `dd_lo` không gồm lỗi đã bỏ.
+- **Để màn hình hiện ngay, không chờ nhịp 60 giây**: thêm hàm nhận `[id tài khoản]` vào `ns_diem_danh.BAO_NGAY` (gọi khi bắt đầu gọi và khi đã bấm); phía trình duyệt gọi `App.diemDanh(dd)` với `dd = ns_diem_danh.dang_goi(uid)`, dạng `{id, het, con, tong}` hoặc `null`. `GET tb/dem` trả sẵn `dd` và `dd_hoi` (đang trong ca nên thẻ ẩn cũng hỏi).
 
 ## Mảng 5: Bảng lương và vai
 Vai hệ thống (mỗi tài khoản một vai): `chu`; `lanh_dao` = Giám đốc; `ke_toan`; `nhan_su`; `thanh_vien`. Trưởng phòng không phải vai, là `quan_ly_id` trong hồ sơ.

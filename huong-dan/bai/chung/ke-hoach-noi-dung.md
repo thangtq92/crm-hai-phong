@@ -18,10 +18,12 @@ Gửi duyệt | Chờ duyệt
 
 ## Bước 1: Xem việc hôm nay
 
-:::hinh mkt-nd-lich Làm hết phần Việc phải làm ngay trước
-viec | [[Việc phải làm ngay]] | Bài tới giờ, bài chờ duyệt, kênh còn thiếu bài. Bấm vào dòng để xử lý.
+Bốn ô đầu màn cho biết [[Chỉ tiêu hôm nay]] đã đạt mấy bài, bài nào trễ, bài nào chờ duyệt và bài nào [[Thiếu link tư liệu]].
+
+:::hinh mkt-nd-lich Làm hết phần Đăng ngay trước
+viec | [[Đăng ngay]] | Bài tới giờ hoặc trễ. Bấm vào dòng để xử lý. Bên cạnh là [[Nhịp đăng hôm nay]]: kênh nào còn thiếu bài.
 tab | [[Lịch đăng]] | Bài theo từng ngày. Bên cạnh là [[Kho bài]] và Kênh.
-ngay | Chọn ngày | Số trong ngoặc là số bài của ngày đó.
+ngay | Chọn ngày | Số nhỏ trong ô là số bài của ngày đó.
 duyet | Trạng thái | Biết bài đang nằm ở đâu, chờ ai.
 chep | [[Chép caption]] | Chép chữ của bài để dán sang kênh. Đăng xong bấm nút Đã đăng và dán link.
 them | [[Thêm bài]] | Soạn bài mới.
@@ -60,5 +62,5 @@ Tìm bài cũ thì mở [[Kho bài]], lọc theo kênh, trạng thái hoặc gia
 Trang mẫu 1 cần 2 bài mỗi ngày, mới đăng 1 bài lúc 11:30. Bài 20:00 đã duyệt sẵn. Tới giờ, bạn chép chữ, đăng lên trang, dán link là đủ 2/2.
 :::
 :::do
-Cuối ngày, phần Việc phải làm ngay không còn kênh nào thiếu bài.
+Cuối ngày, phần Nhịp đăng hôm nay không còn kênh nào thiếu bài.
 :::

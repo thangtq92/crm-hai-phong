@@ -1,5 +1,6 @@
 .sl-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
-.sl-loc select { width: auto; }
+.sl-loc select { width: auto; } .sl-ghi { margin-top: 12px; font-size: var(--chu-nho); }
+.sl-bang .sl-ten { display: flex; align-items: center; gap: 12px; } .sl-ten > span { min-width: 0; } .sl-vach { display: block; width: 80px; height: 5px; margin: 3px 0; border-radius: 99px; background: var(--nen); overflow: hidden; } .sl-vach u { display: block; height: 100%; border-radius: 99px; background: #cf4a3f; }
 .sl-ten { display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .sl-ten:hover b, .sl-ten:focus-visible b { color: var(--chinh); text-decoration: underline; }
 .sl-ten small { display: block; max-width: 460px; overflow: hidden; text-overflow: ellipsis; color: var(--chu-mo); }
@@ -8,5 +9,12 @@
 .sl-vet { margin: 8px 0 18px; padding: 12px; overflow-x: auto; border-radius: var(--bo); background: var(--nen); font-size: 13px; line-height: 1.6; }.sl-nut { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .sl-kq + .sl-kq { margin-top: 20px; } .sl-kq h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
 .sl-kq > div { padding: 10px 0; border-top: 1px solid var(--vien); overflow-wrap: anywhere; } .sl-kq small { display: block; color: var(--chu-mo); } .sl-kq p { margin: 4px 0 0; }
-[data-tu-sua].dang-quay .icon { animation: quay-tai 1s linear infinite; }
-@media (prefers-reduced-motion: reduce) { [data-tu-sua].dang-quay .icon { animation: none; } }
+.trang-so-loi [data-tu-sua].dang-quay .icon { animation: quay-tai 1s linear infinite; }
+.sl-da { white-space: nowrap; }
+@media (max-width: 860px) {
+  .trang-so-loi .dau { flex-wrap: nowrap; } .trang-so-loi .dau p { font-size: 14px; } .sl-loc { flex-wrap: nowrap; gap: 8px; margin-bottom: 10px; } .sl-loc select { flex: 1; min-width: 0; padding-inline: 9px 24px; font-size: 14px; }
+  .sl-bang.bang.the tbody tr { display: flex; flex-wrap: wrap; gap: 6px 12px; } .sl-bang.bang.the td { flex: none; color: var(--chu-mo); font-size: 14px; } .sl-bang.bang.the td.dau-the { flex: 1 0 100%; padding: 0 !important; color: var(--chu); } .sl-bang .sl-ten { width: 100%; align-items: flex-start; min-height: 44px; } .sl-bang .sl-ten small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; overflow-wrap: anywhere; } .sl-bang td[data-dv]::after { content: ' ' attr(data-dv); } .sl-bang :is(.sl-vach, .sl-nho) { display: none; } .sl-bang.bang.the td.sl-tt { margin-left: auto; }
+  .trang-so-loi .tm-nhom small.so { display: none; } .sl-bang .phan-trang { padding: 0 0 8px; gap: 4px; flex-wrap: nowrap; white-space: nowrap; } .sl-bang .phan-trang > .nut-lon.hang { flex: none; justify-content: center; width: 36px; height: 44px; margin: 0; padding: 0; font-size: 0; }
+  .sl-bang.bang.the { display: flex; flex-direction: column; } .sl-bang > .nut-lon.hang { order: 9; margin: 0 auto; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .trang-so-loi [data-tu-sua].dang-quay .icon { animation: none; } }

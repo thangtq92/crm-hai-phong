@@ -87,6 +87,7 @@
   App.bcKhach = { itMau: 20, it, IT, oTyLe, doiTyLe, phu, rong, ty, thanh, thanhChot, nhiet, khoiTab, ganDs, moDanhSach };
 
   const TT_MAU = ['var(--m2)', 'var(--m1)', 'var(--m4)', 'var(--m3)', 'var(--m5)', 'var(--m0)'];
+  const NHOM_HINH = { tot: ['diem', 'la'], moi: ['them', 'xanh'], nhac: ['goi', 'cam'], sap: ['canh', 'do'], nguoi: ['dong_ho', 'xam'] };
   const CHIA_KY = { ngay: 'theo ngày', tuan: 'theo tuần', thang: 'theo tháng' };
 
   App.baoCao('khach-hang', {
@@ -100,7 +101,7 @@
       /* Dài quá 10 dòng thì chia trang, thanh vẫn so với mục nhiều nhất */
       const dai = (ds, loai) => cho => { const max = Math.max(...ds.map(x => x.so)); App.chiaTrang(cho, ds, p => thanh(p, { loai, max })); };
       const chiaKhoi = loai => {
-        const ds = d.chia[loai].map(x => ({ ten: x.ten, so: x.so, phu: it(nay.moi) ? '' : fmt.pt(x.so, nay.moi) }));
+        const ds = d.chia[loai].map(x => ({ ten: x.ten, so: x.so, phu: it(nay.moi) ? '' : fmt.pt(x.so, nay.moi), mau: loai === 'nguon' ? loat.find(l => l.ten === x.ten)?.mau || BD.XAM : '' }));
         return ds.length > soDong() ? dai(ds, loai) : ds.length ? thanh(ds, { loai }) : rong('Chưa có khách mới trong kỳ này');
       };
       const ttTong = d.trang_thai.map((g, i) => ({ ten: g.ten, so: g.ds.reduce((t, x) => t + x[1], 0), mau: TT_MAU[i] }));
@@ -126,26 +127,27 @@
           <section class="khoi r8"><div class="khoi-dau">${BD.tieu(`Khách mới ${tg.dau.length > 1 ? CHIA_KY[tg.kieu] : 'trong ngày'}`)}${loat.length > 1 && tg.dau.length > 1 ? BD.chuGiai(loat) : ''}</div>
             ${!nay.moi ? rong('Chưa có khách mới trong kỳ này') : tg.dau.length > 1 ? html`<div data-bieu-do></div>${BD.bangSo({ nhan, loat, dau: tg.kieu === 'tuan' ? 'Tuần từ' : tg.kieu === 'thang' ? 'Tháng' : 'Ngày' })}` : ty(loat.map(l => ({ ten: l.ten, so: l.so[0], mau: l.mau })))}</section>
           <section class="khoi r4">${BD.tieu('Nguồn khách')}<div data-nguon></div></section>
-          <section class="khoi r6">${BD.tieu('Nhóm khách đã mua')}${nay.da_mua ? thanh(d.nhom.map(n => ({ ...n, phu: n.tien ? BD.tienGon(n.tien) : '' })), { loai: 'nhom' }) : rong('Chưa có khách nào nhận hàng')}</section>
+          <section class="bc-khach-hang-nhom"><div class="khoi-dau">${BD.tieu('Nhóm khách đã mua')}${moTatCa ? html`<small>Bấm vào nhóm để xem danh sách</small>` : ''}</div>${nay.da_mua ? Tam.nhom({ nhan: 'Nhóm khách đã mua', ds: d.nhom.map(n => ({ khoa: n.khoa, ten: n.ten, so: n.so, icon: NHOM_HINH[n.khoa]?.[0], mau: NHOM_HINH[n.khoa]?.[1], giai: n.mo, phu: html`${n.tien ? BD.tienGon(n.tien) : 'Chưa có'}<span class="mo-ta">${n.mo}</span>` })), ...(moTatCa ? { thuoc: 'data-nhom-mua' } : {}) }) : html`<div class="khoi">${rong('Chưa có khách nào nhận hàng')}</div>`}</section>
           <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Mua lại sau lần đầu')}<small>Theo tháng mua đầu, cộng dồn</small></div>${Q.hang.length ? html`${nhiet({
             tu0: true, hang: Q.hang.map(h => html`${h.thang.slice(5)}/${h.thang.slice(2, 4)}<small>${fmt.so(h.so)} khách</small>`), cot: Q.moc.map(n => n + ' ngày'),
             o: Q.hang.map(h => h.o.slice(0, Q.moc.length).map(([n, l], j) => n ? { v: it(n) ? null : l / n * 100, chu: it(n) ? `${l}/${n}` : fmt.pt(l, n), ghi: `Mua đầu tháng ${h.thang.slice(5)}: ${l} trong ${n} khách đã mua lại trong ${Q.moc[j]} ngày${it(n) ? ', ' + IT : ''}` } : null)),
           })}<p class="mo bc-khach-hang-con">Ô xám dạng 1/12 là ít dữ liệu, ô trống là chưa đủ ngày</p>` : rong('Chưa có khách nào mua đủ 30 ngày')}</section>
-          <section class="khoi r6">${BD.tieu('Số lần mua')}${nay.da_mua ? thanh(d.so_lan.map(n => ({ ...n, mo: n.so ? `Trung bình ${BD.tienGon(Math.round(n.tien / n.so))} mỗi khách` : '', phu: it(nay.da_mua) ? '' : fmt.pt(n.so, nay.da_mua) })), { loai: 'so_lan' }) : rong('Chưa có khách nào nhận hàng')}</section>
-          <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Lâu chưa liên hệ')}<small>Tới hôm nay</small></div>${nay.lau ? thanh(d.lau, { loai: 'lau' }) : rong('Không có khách nào bị bỏ quên')}</section>
-          <section class="khoi r6" data-chan-dung></section>
           <section class="khoi r6">${BD.tieu('Lý do chưa mua')}${d.chia.ly_do.length ? html`<div data-ly-do></div>` : rong('Chưa ghi lý do nào trong kỳ này')}</section>
+          <section class="khoi r4">${BD.tieu('Số lần mua')}${nay.da_mua ? Hinh.cot(d.so_lan.map(n => ({ ...n, phu: html`${it(nay.da_mua) ? '' : html`${fmt.pt(n.so, nay.da_mua)}<br>`}${n.so ? `TB ${BD.tienGon(Math.round(n.tien / n.so))}` : ''}` })), { loai: 'so_lan' }) : rong('Chưa có khách nào nhận hàng')}</section>
+          <section class="khoi r4"><div class="khoi-dau">${BD.tieu('Lâu chưa liên hệ')}<small>Tới hôm nay</small></div>${nay.lau ? Hinh.cot(d.lau.map((n, i) => ({ ...n, mau: ['#f3c892', '#eda75a', '#e2852a', '#cf4a3f'][i] })), { loai: 'lau' }) : rong('Không có khách nào bị bỏ quên')}</section>
+          <section class="khoi r4 bc-khach-hang-ai" data-chan-dung></section>
           <section class="khoi"><div class="khoi-dau">${BD.tieu('Trạng thái hiện tại')}<small>${fmt.so(ttTong.reduce((t, x) => t + x.so, 0))} khách</small></div>
             <div class="ty" aria-hidden="true">${ttTong.filter(g => g.so).map(g => html`<i style="flex:${g.so};background:${g.mau}"></i>`)}</div>
             <div class="bc-khach-hang-tt-nhom">${d.trang_thai.map((g, i) => g.ds.length ? html`<div><h3><i class="mau" style="background:${ttTong[i].mau}"></i>${g.ten}<b class="so">${fmt.so(ttTong[i].so)}</b></h3>${g.ds.length > 1 || g.ds[0][0] !== g.ten ? g.ds.map(oTT) : ''}</div>` : '')}</div></section>
         </div>`);
       const nguon = chiaKhoi('nguon'), oN = $('[data-nguon]', than), oL = $('[data-ly-do]', than);
       if (typeof nguon === 'function') nguon(oN); else ve(oN, nguon);
-      if (oL) dai(d.chia.ly_do.map(x => ({ ten: x.ten, so: x.so })), 'ly_do')(oL);
+      if (oL) dai(d.chia.ly_do.map(x => ({ ten: x.ten, so: x.so, mau: 'var(--m2)' })), 'ly_do')(oL);
       const bd = $('[data-bieu-do]', than);
       if (bd) BD.cot(bd, { nhan, loat, chong: true, cao: 250, moTa: 'Khách mới theo nguồn' });
       khoiTab($('[data-chan-dung]', than), 'Khách mới là ai', [...(App.meta.du_an.nhom_khach ? [['nhom_khach', App.meta.du_an.nhom_khach.ngan || App.meta.du_an.nhom_khach.ten || 'Nhóm khách', () => chiaKhoi('nhom_khach')]] : []), ['mong_muon', 'Nhu cầu', () => chiaKhoi('mong_muon')],
         ['tuoi', 'Tuổi', () => chiaKhoi('tuoi')], ['gioi', 'Giới', () => chiaKhoi('gioi')], ['khu_vuc', 'Khu vực', () => chiaKhoi('khu_vuc')]]);
+      on(than, 'click', '[data-nhom-mua]', b => { const n = d.nhom.find(x => x.khoa === b.dataset.nhomMua); if (n?.so) moDanhSach({ loai: 'nhom', khoa: n.khoa, ten: n.ten, ghi: n.mo }, st); });
       ganDs(than, st, { nguon: 'Khách mới từ ', tuoi: 'Khách mới, tuổi: ', gioi: 'Khách mới, giới: ', khu_vuc: 'Khách mới ở ', nhom_khach: 'Khách mới: ', mong_muon: 'Khách mới, nhu cầu: ', ly_do: 'Chưa mua: ', lau: 'Chưa liên hệ ' });
     },
   });

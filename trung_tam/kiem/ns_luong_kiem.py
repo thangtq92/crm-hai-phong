@@ -72,7 +72,7 @@ with May(8725) as m:
     ng = {t: m.nguoi(t) for t in ('chu', 'hr', 'gd', 'ketoan', 'tn', 'a', 'la')}
     chu, hr, gd, ktn, tn, a, la = ng.values()
     kt('HR không cấp được vai Kế toán', hr.post('/tt/api/nhan-su/luu', {'ten': 'X', 'ten_dang_nhap': 'xyz', 'vai_he_thong': 'ke_toan', 'mat_khau': m.mk})[0] == 403)
-    kt('màn của Kế toán', ktn.get('/tt/api/toi')[1]['user']['quyen'] == ['tong-quan', 'van-phong', 'ban-do', 'chon', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'ho-so-toi', 'phieu-luong'], ktn.get('/tt/api/toi')[1]['user']['quyen'])
+    kt('màn của Kế toán', ktn.get('/tt/api/toi')[1]['user']['quyen'] == ['tong-quan', 'van-phong', 'ban-do', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong', 'ho-so-toi', 'phieu-luong'], ktn.get('/tt/api/toi')[1]['user']['quyen'])
     T, tr = '2026-11', {'thang': '2026-11'}
     CHO = {  # đường: vai được qua (mã khác 403)
         ('GET', 'thang?thang=2026-11'): 'chu hr gd ketoan', ('GET', f"nguoi?nv={v['a']}&thang=2026-11"): 'chu hr gd ketoan', ('GET', 'quy-dinh'): 'chu gd ketoan', ('GET', 'excel?thang=2026-11'): 'chu gd ketoan',
@@ -179,11 +179,20 @@ with May(8725) as m:
     ma, data = ktn.get(L + 'excel?thang=2026-11')
     bg = doc_xlsx(data)
     cot = bg[0].index('Thực lĩnh')
-    kt('Excel đọc được, dòng cộng khớp', ma == 200 and bg[-1][1] == 'Tổng cộng' and bg[-1][cot] == S2 == sum(i[cot] for i in bg[1:-1]) and {len(i) for i in bg} == {25}, bg[-1])
+    kt('Excel đọc được, dòng cộng khớp', ma == 200 and bg[-1][1] == 'Tổng cộng' and bg[-1][cot] == S2 == sum(i[cot] for i in bg[1:-1]) and {len(i) for i in bg} == {26}, bg[-1])
     kt('mở lại cần lý do, Kế toán không mở được', gd.post(L + 'mo-chot', {'thang': T, 'ly_do': ''})[0] == 400 and ktn.post(L + 'mo-chot', {'thang': T, 'ly_do': 'abc'})[0] == 403)
     kt('Giám đốc mở lại: phiếu ẩn, bản cũ còn', gd.post(L + 'mo-chot', {'thang': T, 'ly_do': 'Tính lại thưởng'})[0] == 200 and a.get(L + 'toi')[1]['phieu'] is None and db.execute('SELECT COUNT(*) FROM luong_chot_cu').fetchone()[0] == 1 and D()['tong_ct'] == S2)
     trinh(S2)
     kt('mở chốt công thì bỏ bản trình', chu.post('/tt/api/ns/bang/mo-chot', {'thang': T, 'ly_do': 'thử xem'})[0] == 200 and D()['trinh'] is None)
+
+    # ---------- Số để vẽ đầu bảng lương ----------
+    r = D()
+    kt('chi phí theo phòng cộng lại bằng cả công ty, mỗi người một lần', sum(p['chi_phi'] for p in r['theo_phong']) == r['cong_tien']['chi_phi'] and sum(p['nguoi'] for p in r['theo_phong']) == r['co_luong'], r['theo_phong'])
+    kt('dải tiền chi đi đâu cộng lại bằng tổng chi phí', sum(r['cong_tien'][k_] for k_ in ('thuc_linh', 'bh', 'thue', 'tam_ung', 'tru', 'bh_dn')) == r['cong_tien']['chi_phi'], r['cong_tien'])
+    kt('nhân sự, nhân viên không nhận số tiền để vẽ', not {'theo_phong', 'truoc', 'cong_tien', 'co_luong'} & set(hr.get(L + 'thang?thang=' + T)[1]) and a.get(L + 'thang?thang=' + T)[0] == 403)
+    db.execute('INSERT INTO luong_chot(thang,luc,boi,du_lieu) VALUES(?,?,1,?)', ('2026-10', 'x', json.dumps({'nv': [{'nv': {'phong_id': 1}, 'k': {'thuc_linh': 5}}, {'nv': {'phong_id': 2}, 'k': {'thuc_linh': 7}}, {'nv': {'phong_id': 2}, 'k': None}]})))
+    kt('tháng trước: chỉ tháng đã duyệt, theo phòng đúng phần phòng đó', D()['truoc'] == [{'thang': '2026-10', 'thuc_linh': 12, 'nguoi': 2}] and ktn.get(L + f'thang?thang={T}&phong=1')[1]['truoc'] == [{'thang': '2026-10', 'thuc_linh': 5, 'nguoi': 1}], D()['truoc'])
+    db.execute("DELETE FROM luong_chot WHERE thang='2026-10'")
 
     # ---------- 8. Vào giữa tháng, tháng đang chạy, nhật ký ----------
     giua = ngay_lam[len(ngay_lam) // 2]

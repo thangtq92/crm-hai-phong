@@ -18,7 +18,7 @@ Kết thúc | Ghi cách đã giải quyết, lịch chăm chạy lại
 
 ## Bước 1: Ghi phiếu ngay khi khách báo
 
-Mở hồ sơ khách, bấm nút ba chấm ở góc trên rồi chọn nút báo sự cố. Tên nút tùy dự án, ví dụ [[Báo kích ứng]] hoặc Báo hàng lỗi. Nút này cũng có trong tab [[Sự cố]] của hồ sơ.
+Mở hồ sơ khách, bấm nút ba chấm ở góc trên rồi chọn nút báo sự cố. Tên nút tùy dự án, ví dụ [[Báo kích ứng]] hoặc Báo hàng lỗi. Nút này cũng có trong tab [[Sự cố]] của hồ sơ và trong hộp Ghi kết quả.
 
 :::hinh kho-su-co-bao Phiếu báo sự cố
 dan | Lời dặn trên đầu | Các bước cần nói với khách. Đọc và làm đủ trước khi cúp máy.
@@ -39,7 +39,7 @@ Chưa hứa mức đền bù khi quản lý chưa trả lời. Hẹn khách gi�
 - Các lịch gọi, nhắn, chăm sóc khác của khách tạm dừng.
 - Khách chuyển sang trạng thái Khiếu nại và chưa lên đơn mới được.
 
-Mở lại hồ sơ, bạn sẽ thấy phần báo đỏ:
+Mở lại hồ sơ, bạn sẽ thấy phần báo đỏ. Ô Nên làm tiếp cũng ghi [[Xử lý sự cố trước]].
 
 :::hinh kho-su-co-hs Hồ sơ của khách đang có sự cố
 tt | Trạng thái Khiếu nại | Ai mở hồ sơ cũng biết ngay khách đang gặp chuyện.
