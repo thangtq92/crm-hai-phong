@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.57 (đang chạy)** | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
+| **3.58 (đang chạy)** | 27/12/2026 18:21 | Chat ghim, chọn nhiều, thu hồi; nhắc khi lâu không thao tác; Văn phòng theo nhận diện Hải Phong | g0d4edfc2 |
+| 3.57 | 27/12/2026 17:10 | Chấm công theo hồ sơ tự tạo, việc trong chat hiện ở Việc của tôi | gc10f221c |
 | 3.56 | 27/12/2026 13:44 | Sức khỏe hệ thống: hình phòng máy chủ nhìn như thật | gca044c93 |
 | 3.55 | 27/12/2026 13:09 | Giao diện mới mọi màn; gửi tin, giao việc và bảng Theo dõi; mục tiêu OKR; kiêm nhiệm nhiều phòng; Kết nối API; link riêng từng màn, chặn Google | g7a19c9c8 |
 | 3.54 | 27/12/2026 12:40 | Chat nội bộ cho mọi dự án; điểm danh ngẫu nhiên trong ca (đang tắt) và lịch sử lỗi theo ngày | g32dc3520 |
@@ -85,6 +86,51 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.58, 27/12/2026 18:21
+
+**Cập nhật**
+- Văn phòng theo nhận diện Hải Phong: sổ, bút, cốc, danh thiếp, hồ sơ, lịch, bàn ghế, chậu cây, quầy lễ tân, biển chữ nổi, tranh, màn hình dùng chung một bộ màu và biểu tượng.
+- Đồng phục tự đổi theo tháng: mùa lạnh mặc vest xanh đậm cài ghim vàng, Vận hành có người mặc áo gió; mùa nóng mặc sơ mi. Giám đốc và Lễ tân mặc vest quanh năm.
+- Nhân vật đi lại mượt hơn, rẽ lượn và bước chân theo tốc độ; mặt sáng, tóc gọn. Màu da, màu tóc lấy gần theo ảnh đại diện, đọc ngay trên máy người xem.
+- Thêm thiết bị: điện thoại bàn, tai nghe, máy tính xách tay, máy in, cây nước, đồng hồ, màn hình viền mỏng.
+- Hướng dẫn: thêm phần đồng phục, nét mặt; hình Văn phòng chụp lại.
+- Chat nội bộ: ghim tin lên đầu cuộc trò chuyện cho cả phòng cùng thấy, tối đa 5 tin, bấm để nhảy tới tin.
+- Chọn nhiều tin rồi chép, chuyển tiếp, thu hồi hoặc xóa một lần.
+- Thu hồi gỡ tin cho cả nhóm. Xóa chỉ ẩn ở phía mình, trên mọi máy của mình. Hai nút ghi rõ khác nhau.
+- Bảng thao tác mới dạng lưới biểu tượng: chạm giữ tin trên điện thoại, bấm chuột phải hoặc nút ba chấm trên máy tính.
+- Văn phòng: mỗi phòng có mô tả công việc, Chủ hệ thống và Giám đốc sửa được. Ai mở màn của phòng nào thì sang phòng đó phối hợp, từ hai người cùng mở Chat nội bộ thì vào Phòng họp dự án. Ai không làm trên CRM thì ở Phòng chờ, có ghi lý do. Không còn đi lại ngẫu nhiên.
+- Văn phòng: doanh số, đơn, tỷ lệ chốt chỉ hiện cho phòng Sale. Phòng khác thấy việc được giao, đúng hạn và con số của phòng mình.
+- Nhắc khi đang trong ca mà 60 phút liền không động tới CRM: báo chuông, kèm email từ Bộ phận Nhân sự khi đã khai hộp thư. Đang bật sẵn, chỉnh ở Chấm công, Ca làm việc. Chỉ nhắc, không trừ công.
+- Có thông báo mới thì kêu ting ting và hiện thẻ báo ở góc trên. Bật thêm trên từng máy thì tin hiện cả lên màn hình điện thoại, máy tính khi đã đóng CRM.
+- Tổng quan mặc định Hôm nay. Phần dưới hiện số có sẵn trước rồi tự cập nhật.
+- Sức khỏe hệ thống: dữ liệu chảy liên tục theo lượt dùng thật, có bốn nhãn xử lý kèm con số. Lỗi phần mềm chuyển xuống hàng Cần xem ngay dưới hình.
+- Bài hướng dẫn mới cho các phần trên.
+
+**Đã sửa lỗi**
+- Nhân vật giật khi rẽ và khi một khung hình đến trễ.
+- Tổng quan phần dưới có lúc trống tới 20 giây.
+- Cảnh báo sức khỏe ghi tên mục kiểm nên đọc ngược nghĩa.
+- Khung báo "Bạn chưa vào được dự án này" bị lệch trái.
+- Tên phòng ở Văn phòng bị nhãn bên cạnh che khi cửa sổ hẹp.
+- Đổi tên nhóm, thêm người không còn làm mất dấu tin chưa đọc của người vừa bấm.
+
+**Lỗi phát hiện, chưa sửa**
+- Bài kiểm phần tự lấy khách từ Google Sheet có một lượt trượt khi máy kiểm quá tải, chạy riêng lại đạt 35/35. Phần này không đổi trong bản 3.58, chưa rõ nguyên nhân chắc chắn.
+- Người có quyền sửa hồ sơ nhân sự đổi được tài khoản gắn với hồ sơ người khác, nhờ đó xem được phiếu lương. Đã báo, chờ duyệt cách sửa.
+- Lên và nhân bản quảng cáo chưa có trần tổng ngân sách mỗi ngày.
+- Hình thẻ phòng Marketing trong hướng dẫn còn nền văn phòng cũ.
+- Phòng Media chưa có nguồn số riêng, thẻ chỉ có việc được giao.
+
+**Nguy cơ còn lại**
+- Chưa đo độ mượt trên máy yếu và điện thoại thật; máy yếu tự giảm số khung hình.
+- Tháng nào mặc gì và ai mặc áo gió là mức tạm, chưa được chốt.
+- Dữ liệu chưa có bản sao ngoài máy chủ cho tới khi nối Google Drive.
+- Email nhắc chưa gửi được tới khi Chủ hệ thống khai hộp thư và hồ sơ nhân viên có email.
+- Mỗi người phải tự cho phép thông báo trên từng máy. iPhone phải thêm CRM vào Màn hình chính trước.
+- Người làm việc ngoài CRM lâu mà không bấm Tạm dừng, không có đơn thì vẫn bị nhắc.
+- Tin đã xóa ở phía mình không lấy lại được từ màn hình. Việc chưa làm xong thì CRM không cho xóa.
+- Bản quay lại: `/root/truoc-g0d4edfc2.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.57, 27/12/2026 17:10
 
