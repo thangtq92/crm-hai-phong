@@ -83,11 +83,13 @@ def xong(x):
     """{id: mã tin, nguoi, xong}: người nhận tự đánh dấu, hoặc người giao đánh dấu giúp."""
     t, p = T.tin_cua(x.user['id'], so_nguyen(x.body.get('id'), 'Việc'))
     i, co = so_nguyen(x.body.get('nguoi') or x.user['id'], 'Người'), x.body.get('xong')
-    r = x.db.execute('SELECT boi,xong FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], i)).fetchone()
+    r = x.db.execute('SELECT boi,xong,viec_id FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], i)).fetchone()
     if not r or not isinstance(co, bool):
         raise Loi('Không thấy việc này')
     if x.user['id'] not in (i, r['boi']):
         raise Loi('Chỉ người nhận hoặc người giao đánh dấu được', 403)
+    if r['viec_id']:
+        raise Loi('Việc này đã có phiếu chi tiết. Mở phiếu để báo xong', 409)
     if bool(r['xong']) != co:
         with ghi() as d:
             d.execute('UPDATE tc_viec SET xong=?,xong_boi=? WHERE tin_id=? AND tk_id=?', (bay_gio() if co else '', x.user['id'] if co else None, t['id'], i))

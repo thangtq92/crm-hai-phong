@@ -226,6 +226,7 @@
     on(goc, 'input', '[data-tim]', tre(i => { const o = i || G('[data-tim]'); q = o.value.trim(); tim(); }, 220));
     bam('[data-cua]', b => { cua = b.dataset.cua; trangX = 1; veXem(true); }); bam('.phan-trang [data-trang]', b => { trangX = +b.dataset.trang; veXem(true); }); on(goc, 'change', '.phan-trang [name=moi]', s => { nho.dat('dong', s.value); trangX = 1; veXem(true); }); bam('[data-qua]', b => { trangX += +b.dataset.qua; veXem(true); }); bam('[data-doc-het]', b => App.lam(b, async () => { App.TB.dat(await App.TB.goi('tb/doc', { het: true })); await veXem(true); }));
     bam('[data-tin] [data-icon]', b => thaIcon(tinO(b), b.dataset.icon)); bam('[data-anh]', b => { const t = tinO(b); if (t && so(t)) NB.hopAnh(t, +b.dataset.anh); });
+    on(goc, 'click', '[data-phieu]', b => { const t = tinO(b); App.diToi('muc-tieu', { tab: 'toi', tuchat: t.id, nguoi: b.dataset.phieu }); });
     on(goc, 'change', '[data-viec]', i => { const t = tinO(i); App.lam(i, async () => { const r = await goi('viec/xong', { id: t.id, nguoi: +i.dataset.viec, xong: i.checked }); NB.nhanTin([r.tin]); if (xx === 'viec') setTimeout(() => xx === 'viec' && veXem(true), 500); }).then(ok => { if (!ok) i.checked = !i.checked; }); });
     bam('[data-lam]', b => {
       const t = tinO(b), l = b.dataset.lam; if (!t) return;

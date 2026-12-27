@@ -13,7 +13,7 @@ def gieo(du_lieu):
     cn = 6 - nay.weekday()  # Chủ nhật tuần này
     quy = f'{nay.year}-{(nay.month + 2) // 3}'
     c.execute('DELETE FROM giao_viec_buoc')
-    for b in ('giao_viec', 'ket_qua_so', 'ket_qua', 'muc_tieu'):
+    for b in ('giao_viec_muc', 'giao_viec', 'ket_qua_so', 'ket_qua', 'muc_tieu'):
         c.execute(f'DELETE FROM {b}')
     kq = {}
     for ten, ai, ds in (
@@ -46,6 +46,16 @@ def gieo(du_lieu):
             c.execute('INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) VALUES(?,?,?,?)', (i, tk[giao if b in ('giao', 'duyet') else ai], b, luc))
         if tra:
             c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,nd,luc) VALUES(?,?,'tra',?,?)", (i, tk[giao], tra, luc))
+    # Một việc có việc con, bước nhỏ và trao đổi
+    cha, han = c.execute("SELECT id,han FROM giao_viec WHERE ten LIKE 'Gọi lại 40 khách%'").fetchone()
+    c.execute('UPDATE giao_viec SET mo_ta=? WHERE id=?', ('Lấy danh sách ở màn Khai thác khách. Hỏi thăm việc dùng hàng trước, rồi mới mời mua tiếp.\nMẫu ghi kết quả: https://vi-du.vn/mau-ghi-cuoc-goi', cha))
+    c.executemany('INSERT INTO giao_viec_muc(viec_id,nd,xong,boi) VALUES(?,?,?,?)', [(cha, nd, luc if x else '', tk['mau-a'] if x else None) for nd, x in (
+        ('Lọc danh sách khách mua cách đây 50 tới 70 ngày', 1), ('Soạn 3 câu mở đầu, đọc thử thành tiếng', 1), ('Gọi mỗi ngày 15 khách, ghi kết quả ngay sau cuộc gọi', 0), ('Hẹn ngày gọi lại cho khách chưa quyết', 0))])
+    for ten, ai, tt in (('Chuẩn bị ưu đãi cho khách mua lại', 'mau-tn', 3), ('Gọi 20 khách mua nhiều tiền nhất', 'mau-a', 1), ('Nhắn tin cho khách không nghe máy', 'mau-b', 1)):
+        i = c.execute("INSERT INTO giao_viec(ten,kq_id,giao,ai,han,xong_khi,duyet,tt,tao,xong_luc,cha_id) VALUES(?,?,?,?,?,'',0,?,?,?,?)", (ten, kq['mua'], tk['mau-tn'], tk[ai], han, tt, luc, luc if tt == 3 else '', cha)).lastrowid
+        c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,luc) VALUES(?,?,'giao',?)", (i, tk['mau-tn'], luc))
+    for a, nd in (('mau-a', 'Em gọi được 12 khách rồi, 3 khách hẹn cuối tuần'), ('mau-tn', 'Tốt, khách hẹn thì nhớ đặt ngày gọi lại nhé')):
+        c.execute("INSERT INTO giao_viec_buoc(viec_id,ai,viec,nd,luc) VALUES(?,?,'loi',?,?)", (cha, tk[a], nd, luc))
     # Việc giao trong Chat nội bộ, hiện thêm ở Việc của tôi và thẻ Văn phòng
     stt = c.execute('SELECT n FROM tc_dem').fetchone()[0]
     ai = [tk[i] for i in ('mau-gd', 'mau-tn', 'mau-a', 'mau-b')]
@@ -54,6 +64,7 @@ def gieo(du_lieu):
     for n, (nd, a, han) in enumerate((('Gửi danh sách khách chưa nghe máy', 'mau-a', ngay(1) + 'T09:00'), ('Chụp lại 3 mẫu hàng mới về', 'mau-a', ngay(2) + 'T15:00'), ('Kiểm lại địa chỉ đơn giao lỗi', 'mau-b', ngay(1) + 'T11:00')), 2):
         i = c.execute("INSERT INTO tc_tin(phong_id,tk_id,kieu,nd,luc,stt) VALUES(?,?,'viec',?,?,?)", (p, tk['mau-tn'], nd, luc, stt + n)).lastrowid
         c.execute('INSERT INTO tc_viec(tin_id,tk_id,boi,han) VALUES(?,?,?,?)', (i, tk[a], tk['mau-tn'], han))
+    c.execute("UPDATE giao_viec SET phong_id=? WHERE ten LIKE 'Dọn hết việc%'", (p,))
     c.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (i, luc, p))
     c.execute('UPDATE tc_dem SET n=?', (stt + n,))
     c.commit()

@@ -4,7 +4,7 @@ hoi: Giao việc rồi mà cuối tháng con số vẫn đứng yên thì sao?
 tom: Đặt vài con số cần đạt trong quý, giao việc phục vụ đúng con số đó, rồi mỗi tuần nhìn con số có nhích không.
 ai: giam_doc, truong_nhom, quanly
 man: muc-tieu
-tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/giao-viec.js
+tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
 tiep: viec-duoc-giao, nhin-ca-cong-ty
 ---
 Ai cũng bận mà doanh số không tăng, thường vì việc không gắn với con số nào. Màn Mục tiêu và việc nối hai thứ đó lại: mỗi việc phục vụ một kết quả, mỗi kết quả là một con số có đích.
@@ -15,6 +15,19 @@ Kết quả | 2 tới 4 con số cho mỗi mục tiêu
 Việc | Giao cho từng người, có hạn
 Mỗi tuần | Nhìn con số, đổi việc nếu số không nhích
 :::
+
+## Chưa biết bắt đầu từ đâu thì làm theo mẫu
+
+Tab [[Mẫu làm theo]] có 4 mục tiêu mẫu. Mỗi mục tiêu có sẵn kết quả, việc cho từng vị trí, việc con và các bước.
+
+:::hinh gv-mau Mục tiêu và việc mẫu
+nhip | Nhịp làm việc | Đầu quý, thứ Hai, hằng ngày, thứ Sáu làm gì.
+chon | Chọn mục tiêu mẫu | Bấm để đổi sang mục tiêu khác.
+viec | Việc mẫu | Bấm để xem thế nào là xong, việc con và các bước.
+dung | [[Giao việc theo mẫu này]] | Mở phiếu đã điền sẵn. Bạn chọn người làm rồi mới giao.
+:::
+
+Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Con số trong mẫu là ví dụ, nhớ sửa đích cho hợp với mình.
 
 ## Bước 1: Đặt mục tiêu quý
 
@@ -60,23 +73,40 @@ Trưởng nhóm giao cho người mình quản lý trong hồ sơ nhân viên. G
 viec | [[Việc cần làm]] | Một việc cụ thể, làm xong trong vài ngày.
 ai | [[Giao cho]] và hạn | Người làm nhận chuông ngay.
 xong | [[Thế nào là xong]] | Điều nhìn vào là biết xong hay chưa. Phần này giúp đỡ cãi nhau nhất.
-kq | [[Phục vụ kết quả nào]] | Chọn con số mà việc này sẽ đẩy lên.
+buoc | [[Các bước, mỗi dòng một bước]] | Người làm tích từng bước, bạn nhìn là biết tới đâu.
+con | [[Việc con]] | Việc lớn thì chia cho từng người, mỗi người một phần.
+kq | [[Giúp kết quả nào của mục tiêu]] | Chọn con số mà việc này sẽ đẩy lên.
 uu | [[Ưu tiên của tuần]] | Mỗi người tối đa {{trung_tam/giao_viec.py:UU_TIEN}} việc ưu tiên một tuần. Đủ rồi thì phải hạ bớt một việc.
 duyet | [[Xong thì chờ duyệt]] | Tắt đi thì người làm tự đánh dấu xong.
 :::
 
+### Việc cha, việc con hay các bước?
+
+| Dùng | Khi nào |
+|---|---|
+| Các bước | Một người làm hết, chỉ cần nhớ thứ tự |
+| Việc con | Nhiều người cùng làm, mỗi người một phần |
+
+- Việc cha chỉ báo xong được khi mọi việc con đã xong. Hạn việc con không sau hạn việc cha.
+- Hủy việc cha thì các việc con chưa xong cũng hủy theo.
+- Quên chia lúc giao thì mở phiếu việc, bấm [[Thêm việc con]].
+
 ## Bước 4: Theo dõi và duyệt
 
-:::hinh gv-cot Tab Giao việc, bốn cột theo bước
-loc | Lọc theo người | Xem việc của riêng một người.
-tre | Hạn | Chữ đỏ là đã trễ.
+:::hinh gv-cot Bảng việc, xếp theo hạn
+so | Các ô số | Bấm một ô để xem danh sách đúng nhóm việc đó.
+tim | Ô tìm | Gõ tên việc, không cần dấu, hoặc mã như V12.
+xep | Cách xếp | Theo hạn, theo bước, theo ưu tiên hoặc theo người.
+loc | [[Bộ lọc]] | Lọc người làm, người giao, mục tiêu, hoặc ẩn việc con.
 sua | Cần sửa | Việc từng bị trả lại, kèm lý do.
 duyet | [[Duyệt]] hoặc [[Trả lại]] | Trả lại phải ghi cần sửa gì, người làm nhận chuông.
 :::
 
+Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai đang trễ, ai xong nhiều, bao nhiêu việc xong đúng hạn.
+
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Việc nhân viên tự đề xuất thì quản lý trực tiếp duyệt, không ai tự duyệt việc của mình. Người giao đã nghỉ thì cũng chuyển sang quản lý trực tiếp.
-- Bấm vào tên việc để sửa, hủy hoặc xem ai đã làm gì lúc nào. Muốn đổi người làm thì hủy rồi giao lại.
+- Bấm vào tên việc để mở phiếu: xem tiến độ, trao đổi, sửa, hủy, hoặc xem ai đã làm gì lúc nào. Muốn đổi người làm thì hủy rồi giao lại.
 
 ## Ai xem được gì
 
@@ -85,6 +115,8 @@ duyet | [[Duyệt]] hoặc [[Trả lại]] | Trả lại phải ghi cần sửa 
 | Mục tiêu và phần trăm | Cả công ty |
 | Con số của một dự án | Người thuộc dự án, người đứng tên, Chủ hệ thống |
 | Việc của một người | Chính họ, quản lý của họ, người giao, Giám đốc, Chủ hệ thống |
+| Việc giao cho một nhóm chat | Thêm mọi người trong nhóm đó |
+| Việc cha, việc con | Người làm việc này xem được việc kia |
 
 :::luu-y
 Nhân viên chưa có người quản lý trong hồ sơ thì chỉ Giám đốc và Chủ hệ thống giao việc được. Vào màn Nhân viên để chọn quản lý cho họ.

@@ -1,0 +1,249 @@
+"""Phần chi tiết của phiếu giao việc: việc cha, việc con, mô tả, các bước nhỏ, trao đổi, việc của một nhóm chat, và phiếu mở từ việc trong chat.
+Quyền giao và bốn bước vẫn ở giao_viec.py. Việc con chỉ một cấp. Việc con của chính người làm việc cha thì không phải duyệt riêng, vì việc cha đã được duyệt."""
+import json
+
+from . import muc_tieu, nen, thong_bao
+from . import trao_doi as T
+from .nen import Loi, bay_gio, chen, chuoi, ghi, route, rows, so_nguyen
+
+CHO, LAM, DUYET, XONG = range(4)
+MUC, CON = 30, 10  # số bước nhỏ, số việc con thêm một lần
+SCHEMA = """
+CREATE INDEX IF NOT EXISTS gv_cha ON giao_viec(cha_id) WHERE cha_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS gv_phong ON giao_viec(phong_id) WHERE phong_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS giao_viec_muc(id INTEGER PRIMARY KEY, viec_id INTEGER NOT NULL REFERENCES giao_viec(id), nd TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', boi INTEGER);
+CREATE INDEX IF NOT EXISTS gvm ON giao_viec_muc(viec_id);
+"""
+
+
+def khoi_tao():
+    d = nen.db()
+    co = {r['name'] for r in d.execute('PRAGMA table_info(giao_viec)')}
+    for cot, kieu in (('cha_id', 'INTEGER'), ('mo_ta', "TEXT NOT NULL DEFAULT ''"), ('phong_id', 'INTEGER')):
+        if cot not in co:
+            d.execute(f'ALTER TABLE giao_viec ADD COLUMN {cot} {kieu}')
+    d.executescript(SCHEMA)
+
+
+def thay_them(uid):
+    """Điều kiện thấy thêm: việc con của việc mình làm hoặc giao, việc cha của việc con mình làm, việc của nhóm chat mình đang ở trong."""
+    return """ OR v.cha_id IN(SELECT id FROM giao_viec WHERE (ai=? OR giao=?) AND bo=0) OR v.id IN(SELECT cha_id FROM giao_viec WHERE ai=? AND bo=0 AND cha_id IS NOT NULL)
+        OR v.phong_id IN(SELECT t.phong_id FROM tc_tv t JOIN tc_phong p ON p.id=t.phong_id AND p.an=0 WHERE t.tk_id=? AND t.ra='')""", (uid,) * 4
+
+
+def kem(ds, uid):
+    """{mã việc: {cha, con, muc, loi, phong, pt}} cho cả danh sách, mỗi loại một câu hỏi. pt: phần trăm bước nhỏ và việc con đã xong."""
+    if not ds:
+        return {}
+    d, ids = nen.db(), [v['id'] for v in ds]
+    o = T.dau_hoi(ids)
+    dem = lambda cau: {r[0]: {'tong': r[1], 'xong': r[2]} for r in d.execute(cau, ids)}  # noqa: E731
+    con = dem(f'SELECT cha_id,COUNT(*),SUM(tt=3) FROM giao_viec WHERE bo=0 AND cha_id IN({o}) GROUP BY 1')
+    muc = dem(f"SELECT viec_id,COUNT(*),SUM(xong<>'') FROM giao_viec_muc WHERE viec_id IN({o}) GROUP BY 1")
+    loi = dict(tuple(r) for r in d.execute(f"SELECT viec_id,COUNT(*) FROM giao_viec_buoc WHERE viec IN('loi','hoi','dap') AND viec_id IN({o}) GROUP BY 1", ids))
+    ch = [v['cha_id'] for v in ds if v['cha_id']]
+    cha = {r[0]: {'id': r[0], 'ten': r[1]} for r in d.execute(f'SELECT id,ten FROM giao_viec WHERE bo=0 AND id IN({T.dau_hoi(ch)})', ch)} if ch else {}
+    ph = {v['phong_id'] for v in ds if v['phong_id']}
+    phong = {r[0]: {'id': r[0], 'ten': r[1]} for r in d.execute(f"SELECT p.id,p.ten FROM tc_phong p JOIN tc_tv t ON t.phong_id=p.id AND t.tk_id=? AND t.ra='' WHERE p.an=0 AND p.id IN({T.dau_hoi(ph)})", (uid, *ph))} if ph else {}
+    kq = {}
+    for v in ds:
+        i = v['id']
+        c, m = con.get(i), muc.get(i)
+        tong = sum(k['tong'] for k in (c, m) if k)
+        kq[i] = {'con': c, 'muc': m, 'loi': loi.get(i, 0), 'cha': cha.get(v['cha_id']), 'phong': phong.get(v['phong_id']), 'pt': 100 if v['tt'] == XONG and tong else round(sum(k['xong'] for k in (c, m) if k) * 100 / tong) if tong else None}
+    return kq
+
+
+# ---------- Giao ----------
+def _dong(v, tran, dai, loi):
+    if not isinstance(v, list) or len(v) > tran:
+        raise Loi(loi)
+    return [t for t in (chuoi(i, dai) for i in v) if t]
+
+
+def doc(x, b, cu, ai, o, giao_cho):
+    """Đọc phần thêm của phiếu vào o. Trả {boi, tt, muc, con, chat, bao_phong}. giao_cho: id những người mình giao được."""
+    from . import giao_viec as G
+    u = x.user
+    o['mo_ta'] = chuoi(b['mo_ta'], 2000) if 'mo_ta' in b else cu['mo_ta'] if cu else ''
+    kq = {'boi': u['id'], 'tt': LAM if ai == u['id'] else CHO, 'muc': [], 'con': [], 'chat': None, 'bao_phong': None}
+    cha = G._mot(x, b['cha_id'] if not cu else cu['cha_id']) if (cu['cha_id'] if cu else b.get('cha_id')) else None
+    if cha:
+        if o['han'] > cha['han'] and not (cu and cu['han'] == o['han']):
+            raise Loi(f"Hạn việc con không được sau hạn việc cha ({G._ngay(cha['han'])})")
+        if ai == cha['ai']:
+            o['duyet'] = 0
+    if cu:
+        return kq
+    kq['muc'] = _dong(b.get('muc') or [], MUC, 200, f'Tối đa {MUC} bước')
+    if cha:
+        if cha['cha_id']:
+            raise Loi('Việc con không chia nhỏ thêm được. Dùng các bước nhỏ trong phiếu')
+        if cha['tt'] >= DUYET:
+            raise Loi('Việc cha đã gửi duyệt hoặc đã xong', 409)
+        if u['id'] != cha['ai'] and not G._sua_duoc(u, cha, G.duoi(u)):
+            raise Loi('Chỉ người làm hoặc người giao việc cha thêm được việc con', 403)
+        o |= {'cha_id': cha['id'], 'phong_id': cha['phong_id'], 'kq_id': o['kq_id'] or cha['kq_id']}
+        if ai == cha['ai'] and ai != u['id']:
+            kq['tt'] = cha['tt']
+    elif b.get('tin'):
+        t, p = T.tin_cua(u['id'], so_nguyen(b['tin'], 'Tin'))
+        r = x.db.execute("SELECT boi,viec_id FROM tc_viec WHERE tin_id=? AND tk_id=? AND xong=''", (t['id'], ai)).fetchone()
+        if not r or u['id'] not in (ai, r['boi']):
+            raise Loi('Việc này trong chat đã xong hoặc không phải của bạn', 403)
+        if r['viec_id']:
+            raise Loi('Việc này đã có phiếu, tải lại để xem', 409)
+        kq |= {'chat': t, 'boi': r['boi']}
+        o['phong_id'] = p['id'] if p['kieu'] == 'nhom' else None
+    elif b.get('phong_id'):
+        p = T.trong_phong(u['id'], so_nguyen(b['phong_id'], 'Nhóm'))
+        if p['kieu'] != 'nhom' or ai not in T.nguoi_trong(p['id']):
+            raise Loi('Người làm phải đang ở trong nhóm chat này')
+        o['phong_id'] = kq['bao_phong'] = p['id']
+    con = b.get('con') or []
+    if con and (cha or not isinstance(con, list) or len(con) > CON):
+        raise Loi(f'Mỗi lần thêm tối đa {CON} việc con')
+    for c in con:
+        if not isinstance(c, dict) or len(chuoi(c.get('ten'), 120)) < 3:
+            raise Loi('Ghi tên cho từng việc con')
+        i = so_nguyen(c.get('ai') or ai, 'Người làm việc con')
+        if i != ai and i not in giao_cho:
+            raise Loi('Có việc con giao cho người ngoài quyền của bạn', 403)
+        kq['con'].append({'ten': chuoi(c['ten'], 120), 'xong_khi': chuoi(c.get('xong_khi'), 200), 'ai': i})
+    return kq
+
+
+def ghi_them(d, id_, ai, o, k):
+    """Ghi bước nhỏ, việc con, nối với tin trong chat. Trả [(người làm, mã, tên)] các việc con giao cho người khác."""
+    from . import giao_viec as G
+    d.executemany('INSERT INTO giao_viec_muc(viec_id,nd) VALUES(?,?)', [(id_, m) for m in k['muc']])
+    bao = []
+    for c in k['con']:
+        i = chen(d, 'giao_viec', c | {'giao': k['boi'], 'cha_id': id_, 'han': o['han'], 'kq_id': o['kq_id'], 'phong_id': o.get('phong_id'), 'duyet': int(c['ai'] != ai and c['ai'] != k['boi']), 'tt': LAM if c['ai'] == k['boi'] else k['tt'] if c['ai'] == ai else CHO, 'tao': bay_gio()})
+        G._buoc(d, i, k['boi'], 'giao')
+        if c['ai'] not in (ai, k['boi']):
+            bao.append((c['ai'], i, c['ten']))
+    if k['chat']:
+        if not d.execute("UPDATE tc_viec SET viec_id=? WHERE tin_id=? AND tk_id=? AND viec_id IS NULL AND xong=''", (id_, k['chat']['id'], ai)).rowcount:
+            raise Loi('Việc này vừa được đánh dấu xong hoặc vừa có phiếu, tải lại để xem', 409)
+        d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), k['chat']['id']))
+    if k['bao_phong']:
+        T.ghi_tin(d, k['bao_phong'], None, f"<@{k['boi']}> giao việc cho <@{ai}>, hạn {G._ngay(o['han'])}\n{o['ten']}", 'ht', chuyen=_nut(id_))
+    return bao
+
+
+def _nut(id_):
+    return json.dumps({'duong': f'muc-tieu?tab=toi&viec={id_}', 'nut': 'Xem phiếu việc', 'noi': 'Giao việc'}, ensure_ascii=False)
+
+
+# ---------- Theo bốn bước ----------
+def truoc_xong(d, v):
+    n = d.execute('SELECT COUNT(*) FROM giao_viec WHERE cha_id=? AND bo=0 AND tt<3', (v['id'],)).fetchone()[0]
+    if n:
+        raise Loi(f'Còn {n} việc con chưa xong. Xong hết việc con rồi hãy báo xong việc này', 409)
+
+
+def theo_buoc(d, v, viec, het_viec, u):
+    """Gọi trong khóa ghi, sau khi việc v đổi bước. Trả (người của việc con vừa bị hủy theo, phòng chat cần đánh thức)."""
+    from . import giao_viec as G
+    huy = []
+    if viec == 'nhan':
+        d.execute('UPDATE giao_viec SET tt=? WHERE cha_id=? AND ai=? AND tt=? AND bo=0', (LAM, v['id'], v['ai'], CHO))
+    if viec == 'bo':
+        huy = rows(d.execute('SELECT id,ai,ten FROM giao_viec WHERE cha_id=? AND bo=0 AND tt<3', (v['id'],)))
+        for c in huy:
+            d.execute('UPDATE giao_viec SET bo=1 WHERE id=?', (c['id'],))
+            G._buoc(d, c['id'], u['id'], 'bo', 'Hủy theo việc cha')
+    phong = None
+    t = d.execute('SELECT w.tin_id,t.phong_id FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id WHERE w.viec_id=?', (v['id'],)).fetchone() if het_viec or viec == 'bo' else None
+    if t:
+        d.execute('UPDATE tc_viec SET xong=?,xong_boi=? WHERE viec_id=?', (bay_gio(), v['ai'], v['id'])) if het_viec else d.execute('UPDATE tc_viec SET viec_id=NULL WHERE viec_id=?', (v['id'],))
+        d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['tin_id']))
+        phong = t['phong_id']
+    return huy, phong
+
+
+# ---------- Bước nhỏ, trao đổi ----------
+@route('POST', '/tt/api/viec/muc')
+def muc(x):
+    """{id, viec: them | tich | xoa, nd?, muc?, xong?}: người làm và người giao sửa các bước nhỏ khi việc chưa gửi duyệt."""
+    from . import giao_viec as G
+    b, u, viec = x.body, x.user, x.body.get('viec')
+    v = G._mot(x, b.get('id'))
+    if u['id'] != v['ai'] and not G._sua_duoc(u, v, G.duoi(u)):
+        raise Loi('Chỉ người làm và người giao đổi được các bước', 403)
+    with ghi() as d:
+        if G._con(d, v['id'])['tt'] >= DUYET:
+            raise Loi('Việc đã gửi duyệt hoặc đã xong, không đổi được các bước', 409)
+        if viec == 'them':
+            nd = chuoi(b.get('nd'), 200)
+            if not nd:
+                raise Loi('Ghi bước cần làm')
+            if d.execute('SELECT COUNT(*) FROM giao_viec_muc WHERE viec_id=?', (v['id'],)).fetchone()[0] >= MUC:
+                raise Loi(f'Mỗi việc tối đa {MUC} bước. Việc dài hơn thì chia thành việc con')
+            chen(d, 'giao_viec_muc', {'viec_id': v['id'], 'nd': nd})
+        elif viec == 'tich' and isinstance(b.get('xong'), bool):
+            d.execute('UPDATE giao_viec_muc SET xong=?,boi=? WHERE id=? AND viec_id=?', (bay_gio() if b['xong'] else '', u['id'], so_nguyen(b.get('muc'), 'Bước'), v['id']))
+        elif viec == 'xoa':
+            d.execute('DELETE FROM giao_viec_muc WHERE id=? AND viec_id=?', (so_nguyen(b.get('muc'), 'Bước'), v['id']))
+        else:
+            raise Loi('Yêu cầu chưa đúng')
+    return {'muc': cac_muc(v['id'])}
+
+
+def cac_muc(id_):
+    return rows(nen.db().execute('SELECT id,nd,xong FROM giao_viec_muc WHERE viec_id=? ORDER BY id', (id_,)))
+
+
+@route('POST', '/tt/api/viec/loi')
+def loi(x):
+    """{id, nd}: viết một lời vào phiếu, ai xem được phiếu cũng viết được. Người làm, người giao và người đã viết trước đó nhận chuông."""
+    from . import giao_viec as G
+    from .trao_doi_tin import _qua_nhanh
+    u, nd = x.user, chuoi(x.body.get('nd'), 1000)
+    v = G._mot(x, x.body.get('id'))
+    if not nd:
+        raise Loi('Viết nội dung trước đã')
+    _qua_nhanh(u['id'])
+    with ghi() as d:
+        G._con(d, v['id'])
+        i = G._buoc(d, v['id'], u['id'], 'loi', nd)
+        ai = {r[0] for r in d.execute("SELECT DISTINCT ai FROM giao_viec_buoc WHERE viec_id=? AND viec='loi'", (v['id'],))} | {v['ai'], v['giao']}
+    # Người từng viết nhưng đã ra khỏi nhóm hoặc hết quyền xem thì không báo, vì chuông chép nội dung
+    con = [n for n in ai - {u['id'], None} if _con_thay(n, v['id'])]
+    thong_bao.bao('hoi_dap', con, f"{u['ten']} viết trong việc: {v['ten']}"[:120], nd[:300], f"muc-tieu?tab=toi&viec={v['id']}", 'Mở phiếu', 'Giao việc', khoa=f'gvl:{i}')
+    return {'ok': True}
+
+
+def _con_thay(uid, id_):
+    from . import giao_viec as G
+    u = nen.one(nen.db().execute('SELECT * FROM tai_khoan WHERE id=? AND hoat_dong=1', (uid,)))
+    if not u:
+        return False
+    dk, ts = G._loc(u)
+    return bool(nen.db().execute(f'SELECT 1 FROM giao_viec v WHERE {dk} AND v.id=?', (*ts, id_)).fetchone())
+
+
+def chi_tiet(x, v):
+    """Phần thêm của hộp xem một việc: mô tả, các bước, việc con người xem được thấy, số việc con còn lại, và quyền."""
+    from . import giao_viec as G
+    u = x.user
+    dk, ts = G._loc(u)
+    con = rows(x.db.execute(f'{G.COT} WHERE {dk} AND v.cha_id=? ORDER BY v.tt=3,v.han,v.id', (*ts, v['id'])))
+    tong = x.db.execute('SELECT COUNT(*) FROM giao_viec WHERE cha_id=? AND bo=0', (v['id'],)).fetchone()[0]
+    duoc = v['tt'] < DUYET and (u['id'] == v['ai'] or G._sua_duoc(u, v, G.duoi(u)))
+    t = v['phong_id'] and x.db.execute('SELECT tin_id FROM tc_viec WHERE viec_id=?', (v['id'],)).fetchone()
+    return {'mo_ta': v['mo_ta'], 'muc': cac_muc(v['id']), 'con': G.hien(con, u), 'con_khac': tong - len(con), 'doi_muc': duoc, 'them_con': duoc and not v['cha_id'], 'tin': t[0] if t else None}
+
+
+@route('GET', '/tt/api/viec/tu-chat')
+def tu_chat(x):
+    """?tin=&nguoi=: lời việc trong chat để điền sẵn vào phiếu, hoặc mã phiếu nếu đã có."""
+    t, p = T.tin_cua(x.user['id'], so_nguyen(x.q.get('tin'), 'Tin'))
+    ai = so_nguyen(x.q.get('nguoi') or x.user['id'], 'Người')
+    r = x.db.execute('SELECT boi,han,viec_id,xong FROM tc_viec WHERE tin_id=? AND tk_id=?', (t['id'], ai)).fetchone()
+    if not r or x.user['id'] not in (ai, r['boi']):
+        raise Loi('Không thấy việc này', 404)
+    nd = T.chu_thuong(t['nd'])
+    ten = nd.split('\n')[0][:120]
+    return {'viec_id': r['viec_id'], 'xong': bool(r['xong']), 'tin': t['id'], 'ten': ten, 'mo_ta': nd if nd != ten else '', 'han': r['han'][:10], 'ai': muc_tieu.nguoi({ai}).get(ai)}

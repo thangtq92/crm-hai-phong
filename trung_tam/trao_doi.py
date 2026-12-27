@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tc_chu_de(goc_id INTEGER NOT NULL, tk_id INTEGER NOT 
 CREATE INDEX IF NOT EXISTS tc_cd_tk ON tc_chu_de(tk_id);
 -- Việc giao trong chat: mỗi người nhận một dòng. nhac: 0 chưa nhắc, 1 đã nhắc trước hạn, 2 đã nhắc quá hạn
 CREATE TABLE IF NOT EXISTS tc_viec(
-  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
+  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', viec_id INTEGER, PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- viec_id: phiếu chi tiết ở giao_viec lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
 CREATE INDEX IF NOT EXISTS tc_viec_lo ON tc_viec(lo) WHERE lo<>'';
 CREATE INDEX IF NOT EXISTS tc_viec_tk ON tc_viec(tk_id, xong);
 CREATE INDEX IF NOT EXISTS tc_viec_han ON tc_viec(han) WHERE xong='' AND nhac<2 AND han<>'';
@@ -60,7 +60,11 @@ CREATE TABLE IF NOT EXISTS tc_ht(phong_id INTEGER NOT NULL, ma TEXT NOT NULL, lo
 
 
 def khoi_tao():
-    nen.db().executescript(SCHEMA)
+    d = nen.db()
+    d.executescript(SCHEMA)
+    if 'viec_id' not in {r['name'] for r in d.execute('PRAGMA table_info(tc_viec)')}:  # dữ liệu tạo từ bản trước
+        d.execute('ALTER TABLE tc_viec ADD COLUMN viec_id INTEGER')
+    d.execute('CREATE INDEX IF NOT EXISTS tc_viec_phieu ON tc_viec(viec_id) WHERE viec_id IS NOT NULL')
 
 
 # ---------- Báo tức thời ----------
@@ -206,8 +210,8 @@ def xep_tin(ds):
     if tl:
         for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
             tl[r[0]]['doc'][r[1]] = r[2]
-    for r in d.execute(f'SELECT tin_id,tk_id,boi,han,xong,xong_boi FROM tc_viec WHERE tin_id IN({o}) ORDER BY tk_id', ids):
-        viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5]])
+    for r in d.execute(f'SELECT tin_id,tk_id,boi,han,xong,xong_boi,viec_id FROM tc_viec WHERE tin_id IN({o}) ORDER BY tk_id', ids):
+        viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5], r[6]])
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}

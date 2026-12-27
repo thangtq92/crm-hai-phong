@@ -49,6 +49,10 @@ CRM nhắc trước hạn 30 phút và khi tới hạn. Người làm tích vào
 
 Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
 
+Việc cần chia nhỏ hay ghi cách làm thì bấm [[Thêm chi tiết, việc con]] ngay dưới việc trong chat. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
+
+Muốn xem mọi việc có phiếu của một nhóm thì mở phần thông tin nhóm, chọn [[Công việc của nhóm]].
+
 Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.
 
 ## Dùng trên điện thoại
