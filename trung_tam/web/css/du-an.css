@@ -40,6 +40,7 @@
 
 .da-dong { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--vien); } .da-dong > div { flex: 1; min-width: 0; } .da-dong b { display: block; font-weight: 600; overflow-wrap: anywhere; } .da-dong small { display: block; color: var(--chu-mo); } .da-dong.an b { color: var(--chu-mo); font-weight: 400; }
 .da-dong + .nut { margin-top: 12px; }
+.da-mau { margin-top: 16px; padding: 14px; border: 1px solid var(--vien); border-radius: 12px; } .da-mau p { margin: 8px 0 0; }
 .da-goi-y { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; } .da-goi-y .icon { width: 14px; height: 14px; }
 .da-kieu { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; } .da-lc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 

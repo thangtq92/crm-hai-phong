@@ -197,7 +197,7 @@ def bien_the(t):
     with _may_chu(t, os.path.join(_thu_muc(t, 'do-thu-db'), 'crm.db'), d) as port:
         m = type(t.ql)(port)
         m.post('setup', name='Quản lý', username='quanly', password=t.mk)
-        ok('dự án trống không có mẫu, không có sản phẩm', m.get('meta')[1]['san_pham'] == [] and m.get('mau/co')[1]['tao_duoc'] is False and m.post('mau/tao')[0] == 404)
+        ok('dự án trống chưa có sản phẩm, còn tạo được dữ liệu mẫu', m.get('meta')[1]['san_pham'] == [] and m.get('mau/co')[1] | {'co': 0, 'tao_duoc': True} == m.get('mau/co')[1], m.get('mau/co'))
         st, r = m.post('san_pham/luu', moi=True, ma='A1', ten='Bộ lụa A1', gia=500000, mau_sac=['Đỏ', ' Đỏ ', 'Đen', ''], size=['M', 'L'], duyet=True)
         sp = m.get('san_pham')[1]['ds'][0]
         ok('màu, size bỏ trùng, bỏ trống', st == 200 and sp['mau_sac'] == ['Đỏ', 'Đen'] and sp['size'] == ['M', 'L'], sp)

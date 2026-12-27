@@ -54,7 +54,7 @@ Báo người phụ trách kỹ thuật, đưa họ tệp khóa và cho biết m
 
 ## Xóa dữ liệu mẫu để chạy thật
 
-Khối [[Dữ liệu mẫu]] cho biết từng dự án còn bao nhiêu khách, đơn, nhân viên giả. Bấm [[Xóa dữ liệu mẫu]], đọc kỹ số sắp xóa, gõ XÓA để xác nhận. Khách thật được giữ nguyên, CRM sao lưu dự án trước khi xóa.
+Khối [[Dữ liệu mẫu]] cho biết từng dự án còn bao nhiêu khách, đơn, nhân viên giả. Dự án dịch vụ thì đếm hạng mục và người mẫu. Bấm [[Xóa dữ liệu mẫu]], đọc kỹ số sắp xóa, gõ XÓA để xác nhận. Khách thật được giữ nguyên, CRM sao lưu dự án trước khi xóa.
 
 :::do
 Dòng gửi gần nhất là đêm qua, dòng kiểm tra ghi Đều tốt, và bạn biết tệp khóa đang nằm ở đâu.

@@ -217,6 +217,16 @@ def mau(db, b, q):
     return api_mau.dem(db)
 
 
+def mau_tao(db, b, q):
+    """Chủ hệ thống chọn nhập dữ liệu mẫu lúc tạo dự án. nguoi: người quản lý của dự án, đứng tên phần quản lý trong dữ liệu mẫu."""
+    ql = one(db.execute("SELECT * FROM users WHERE id=? AND active=1", (doc_int(b.get('nguoi'), 'Mã người'),)))
+    if not ql:
+        raise Loi('Chưa có người quản lý trong dự án')
+    so = api_mau.tao_moi(db, ql)
+    nhat_ky(db, None, 'Nhập dữ liệu mẫu từ Trung tâm', f"{so} {'hạng mục' if du_an.DV else 'khách'} mẫu")
+    return {'so': so}
+
+
 def mau_xoa(db, b, q):
     """Chủ hệ thống xóa mọi dữ liệu mẫu để chạy thật. giu: nhân viên đang nối với tài khoản, không xóa."""
     so = api_mau.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
@@ -235,7 +245,7 @@ def sao_luu_ngay(db, b, q):
     return {}
 
 
-DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
+DUONG = {('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
 if du_an.DV:

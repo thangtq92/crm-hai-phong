@@ -1,6 +1,6 @@
 """Dữ liệu mẫu của An Cung để dùng thử, gọi qua Luat.mau. Mọi dòng mẫu nhận biết qua cột mau=1 của khách, nhân viên, phiếu chấm; xóa ở crm/api_mau.py.
 
-Mỗi khách được "chạy lại" theo thời gian bằng lớp K, đi đúng các bước của rules.py nhưng với ngày lùi.
+Cách "chạy lại" từng khách theo thời gian nằm ở crm/mau_khach.py; ở đây chỉ có lời, ô tóc và danh sách khách của An Cung.
 Trong tệp này "ago" = số ngày trước hôm nay (0 = hôm nay, số âm = sắp tới).
 """
 import datetime as dt
@@ -8,14 +8,12 @@ import json
 import random
 
 from crm.api_diem import TOI_DA, xep_loai
-from crm.cham_lai import danh_dau_cu
-from crm.core import MOC_CSKH, MOC_FOLLOW, bay_gio, cai_dat, chen, cong_ngay, hom_nay, tien
-from crm.hang import mo_ta
-from crm.rules import giu_lich
+from crm.core import MOC_FOLLOW, bay_gio, cai_dat, chen, cong_ngay, hom_nay
+from crm.mau_bo import nhan_xet
+from crm.mau_khach import Khach
 
 from .du_lieu import CU
 
-DUNG = ('goi', 'follow', 'cskh', 'khac')
 TEN_SP = {ma: ten for ma, ten, _, _ in CU}
 
 MONG_MUON = {'rung': 'tóc bớt rụng, trông dày hơn', 'kho': 'tóc mềm, dễ chải, bớt gãy', 'bet': 'da đầu sạch thoáng, tóc bồng lâu hơn',
@@ -31,107 +29,32 @@ LOI_CSKH = {0: 'Đã hướng dẫn cách dùng, khách nắm được', 7: 'Kh�
 
 def doc_cd(db):
     """Cài đặt, kèm giá đang bán của ba sản phẩm."""
-    return {**cai_dat(db), 'gia': {**{ma: gia for ma, _, _, gia in CU}, **{r[0]: r[1] for r in db.execute('SELECT ma,gia FROM san_pham')}}}
+    return {**cai_dat(db), 'gia': {**{ma: gia for ma, _, _, gia in CU}, **{r[0]: r[1] for r in db.execute('SELECT ma,gia FROM san_pham')}}, 'ten': TEN_SP, 'ba': [ma for ma, *_ in CU]}
 
 
-class K:
-    """Một khách mẫu cùng mọi việc đã xảy ra. Gom trong bộ nhớ, ghi xuống DB một lần theo thứ tự thời gian."""
+class Toc:
+    """Phần riêng của khách An Cung: tình trạng tóc, ba sản phẩm gội, xả, xịt. Ghép trước lớp khách của lõi."""
+    CAMP, O_DAU = {'Facebook Ads': 'Thảo mộc cung đình', 'TikTok': 'Video gội đầu thảo mộc'}, {'hair': '[]'}
+    CON_LAI = 'Còn khoảng 1/3 chai'
 
-    def __init__(self, rd, cd, nay, gio, ql, sale, ten, xung_ho, khu, tuoi, nguon, toc, tao, buoc):
-        self.rd, self.cd, self.nay, self.gio, self.ql, self.sale = rd, cd, nay, gio, ql, sale
-        self.toc, self.t = toc, dt.datetime.min
-        self.viec, self.don, self.su, self.hd = [], [], [], []
-        self.c = dict(xung_ho=xung_ho, name=ten + ' (mẫu)', area=khu, age=tuoi, source=nguon, status='Data mới', owner_id=sale,
-                      campaign={'Facebook Ads': 'Thảo mộc cung đình', 'TikTok': 'Video gội đầu thảo mộc'}.get(nguon, ''),
-                      hair='[]', created=self.luc(tao), dnc=0, miss_count=0, mau=1)
-        self.ghi(sale or ql['id'], 'he_thong', 'Thêm khách mới')
-        self.them_viec('goi', 'Gọi lần đầu', tao)
-        for ham, *a in buoc:
-            getattr(self, ham)(*a)
-
-    # --- tiện ích ---
-    def ngay(self, ago):
-        return cong_ngay(self.nay, -ago)
-
-    def luc(self, ago):
-        """Giờ làm việc trong ngày đó, luôn sau sự kiện trước và không vượt quá hiện tại."""
-        dau = dt.datetime.fromisoformat(self.ngay(ago))
-        if ago > 0:
-            t = dau + dt.timedelta(minutes=self.rd.randint(8 * 60 + 15, 16 * 60))
-        else:
-            t = max(dau, self.gio - dt.timedelta(minutes=self.rd.randint(60, 150)), min(self.gio, dau + dt.timedelta(hours=8)))
-        self.t = min(max(t, self.t + dt.timedelta(minutes=self.rd.randint(4, 25)) if self.t > dau else t), self.gio)
-        return self.t.isoformat(timespec='seconds')
-
-    def ghi(self, uid, loai, noi_dung, kq='', don=None, su=None):
-        """'#id' trong nội dung được thay bằng số đơn / số sự cố khi ghi xuống DB."""
-        self.hd.append((dict(user_id=uid, type=loai, content=noi_dung, result=kq, created=self.t.isoformat(timespec='seconds')), don, su))
-
-    def dat(self, moi, uid=0, ly_do='', don=None, su=None):
-        if self.c['status'] != moi:
-            self.ghi(self.sale if uid == 0 else uid, 'trang_thai', f"{self.c['status']} → {moi}" + (f': {ly_do}' if ly_do else ''), '', don, su)
-            self.c['status'] = moi
-
-    def them_viec(self, kind, title, ago, moc=None, don=None, su=None, owner=None):
-        self.viec.append((dict(owner_id=owner or self.c['owner_id'], kind=kind, milestone=moc, title=title, due=self.ngay(ago),
-                               status='cho', result='', done_at=None, created=self.t.isoformat(timespec='seconds')), don, su))
-
-    def huy(self, *kinds):
-        for v, _, _ in self.viec:
-            if v['status'] in ('cho', 'tam_dung') and v['kind'] in kinds:
-                v['status'] = 'huy'
-
-    def lien_he(self, viec, kenh, kq, note):
-        if viec:
-            viec.update(status='xong', done_at=self.t.isoformat(timespec='seconds'), result=kq)
-        self.ghi(self.sale, 'lien_he', (f"[{viec['title']}] " if viec else '') + note, f'{kenh}: {kq}')
+    def da_khai(self):
+        return self.c['hair'] != '[]'
 
     def co_xa(self):
         return any(d['status'] == 'Giao thành công' and any(x['ma'] == 'xa' for x in d.get('dong', ())) for d in self.don)
 
-    def viec_goi(self):
-        return next((v for v, _, _ in self.viec if v['kind'] == 'goi' and v['status'] == 'cho'), None)
+    def giai_phap(self):
+        return GIAI_PHAP[self.gu[0]]
 
-    # --- các bước chăm sóc ---
-    def goi_dau(self, ago, note='Khách bắt máy, đã giới thiệu An Cung', kq='Đã nói chuyện'):
-        self.luc(ago)
-        self.lien_he(self.viec_goi(), 'Gọi điện', kq, note)
-        self.c['miss_count'] = 0
-        self.dat('Đã liên hệ')
+    def ke_mon(self, sp, dong):
+        return '{} gội, {} xả, {} xịt'.format(*sp)
 
-    def hen(self, title, ago):
-        self.huy('goi')
-        self.them_viec('goi', title, ago)
-
-    def khong_nghe(self, ago):
-        self.luc(ago)
-        self.lien_he(self.viec_goi(), 'Gọi điện', 'Không nghe máy', 'Chuông đổ, không ai nghe')
-        self.c['miss_count'] += 1
-        self.dat('Không nghe máy')
-        if self.c['miss_count'] < self.cd['so_lan_goi_nho']:
-            self.them_viec('goi', f"Gọi lại lần {self.c['miss_count'] + 1}", ago - 1)
-
-    def ngung(self, ago, kq, note, ly_do=''):
-        """Sai số / Không nhu cầu / Từ chối liên hệ: dừng mọi lịch nhắc."""
-        self.luc(ago)
-        self.lien_he(self.viec_goi(), 'Gọi điện', kq, note)
-        self.huy(*DUNG)
-        self.c['lost_reason'] = ly_do
-        if kq == 'Từ chối liên hệ':
-            self.c.update(dnc=1, consent='Từ chối')
-        self.dat(kq, ly_do=note)
-
-    def cham_nguoi(self, ago, note, kq='Đã nói chuyện', ly_do=''):
-        """Gọi lại khách đã lâu không ai liên hệ."""
-        self.toi(ago)
-        self.huy('goi')
-        self.them_viec('goi', 'Hỏi thăm lại', ago)
-        self.luc(ago)
-        self.lien_he(self.viec_goi(), 'Gọi điện', kq, note)
-        self.c['lost_reason'] = ly_do or self.c.get('lost_reason', '')
+    def truoc_luu(self):
+        if self.don and 'viem' in self.gu:
+            self.c['scalp_ok'] = 1  # khách da đầu viêm chỉ được mua khi đã ổn định
 
     def khai_thac(self, ago):
-        rd, toc = self.rd, self.toc
+        rd, toc = self.rd, self.gu
         self.luc(ago)
         self.c.update(
             hair=json.dumps(toc), hair_duration=rd.choice(['khoảng 3 tháng', 'khoảng 6 tháng', 'hơn 1 năm', '2 năm nay']),
@@ -141,17 +64,9 @@ class K:
             budget=rd.choice(['300.000 - 500.000đ', '500.000 - 1.000.000đ', 'Chưa nói rõ']))
         self.dat('Đã khai thác nhu cầu')
 
-    def tu_van(self, ago, ban_khoan=''):
-        if self.c['hair'] == '[]':
-            self.khai_thac(ago)
-        self.luc(ago)
-        self.c.update(solution=GIAI_PHAP[self.toc[0]], concern=ban_khoan, consent='Đồng ý', consent_channel=('Zalo', 'Zalo', 'Gọi điện', 'Facebook')[len(self.c['name']) % 4],
-                      consent_time=self.rd.choice(['Buổi sáng', 'Giờ nghỉ trưa', 'Sau 19h']))
-        self.c['tu_van_dau'] = self.ngay(ago)
-        self.dat('Đã tư vấn giải pháp')
-        self.huy('goi')
-        for m in MOC_FOLLOW:
-            self.them_viec('follow', MOC_FOLLOW[m], ago - m, m)
+
+class K(Toc, Khach):
+    """Khách dựng sẵn từng bước: mọi việc tới hạn đều làm đúng ngày."""
 
     def toi(self, ago, chua=0):
         """Làm các việc follow/cskh tới hạn trước ngày đó. chua = số việc cuối cố ý để quá hạn."""
@@ -174,107 +89,6 @@ class K:
                 self.dat('Đang CSKH')
             if not cskh and self.c['status'] == 'Đã tư vấn giải pháp':
                 self.dat('Đang Follow')
-
-    def den_ky(self):
-        """Như rules.quet: tới mốc 45 ngày thì vào kỳ mua lại."""
-        if self.c['status'] in ('Giao hàng thành công', 'Đang CSKH', 'Khách mua lại', 'Khách trung thành'):
-            self.dat('Đến kỳ Resale', None, 'Tới mốc 45 ngày')
-
-    def theo_don(self, chua_co='Đang CSKH'):
-        """Trạng thái theo số đơn đã nhận, như rules.tt_tu_don."""
-        n = sum(d['status'] == 'Giao thành công' for d in self.don)
-        return chua_co if not n else 'Đang CSKH' if n < 2 else 'Khách trung thành' if n >= self.cd['so_don_trung_thanh'] else 'Khách mua lại'
-
-    def xong_ky(self):
-        """Như rules.ghi_ket_qua: làm xong mốc 45 thì hết kỳ mua lại."""
-        if self.c['status'] == 'Đến kỳ Resale':
-            self.dat(self.theo_don())
-
-    # --- đơn hàng ---
-    def dat_don(self, ago, goi, xa, xit, pay='COD', eta=3):
-        self.toi(ago)
-        if self.c['hair'] == '[]':  # chốt ngay trong cuộc gọi thì cũng đã hỏi nhu cầu và xin phép chăm sóc
-            self.tu_van(ago, self.c.get('concern', ''))
-        self.luc(ago)
-        ship, gia = 0 if goi + xa + xit >= 3 else 30000, self.cd['gia']
-        dong = [dict(ma=ma, so_luong=n, gia=gia[ma]) for ma, n in (('goi', goi), ('xa', xa), ('xit', xit)) if n]
-        tam = sum(x['so_luong'] * x['gia'] for x in dong)
-        d = dict(user_id=self.sale, dong=dong, so_luong=goi + xa + xit, hang=mo_ta(dong, TEN_SP),
-                 subtotal=tam, discount=0, ship=ship, total=tam + ship, receiver=self.c['name'],
-                 address=f"Số {self.rd.randint(1, 99)} đường Mẫu, {self.c['area']}", pay=pay, eta=self.ngay(ago - eta), created_by=self.sale,
-                 status='Chờ giao', created=self.t.isoformat(timespec='seconds'))
-        self.don.append(d)
-        self.c['tu_van_dau'] = ''
-        self.huy('goi', 'follow')
-        self.ghi(self.sale, 'don', f"Tạo đơn #id: {goi} gội, {xa} xả, {xit} xịt, tổng {d['total']:_}đ".replace('_', '.'), 'Chờ giao', d)
-        self.dat('Đã chốt đơn', ly_do='Đơn #id', don=d)
-        self.them_viec('giao', 'Cập nhật giao hàng đơn #id', ago - eta, don=d)
-
-    def di_giao(self, ago):
-        self.luc(ago)
-        d = self.don[-1]
-        self.ghi(self.sale, 'don', 'Đơn #id: Chờ giao → Đang giao', 'Đang giao', d)
-        d['status'] = 'Đang giao'
-        self.dat('Đang giao hàng', ly_do='Đơn #id', don=d)
-
-    def nhan(self, ago):
-        self.di_giao(ago + 1)
-        self.luc(ago)
-        d = self.don[-1]
-        self.ghi(self.sale, 'don', 'Đơn #id: Đang giao → Giao thành công', 'Giao thành công', d)
-        d.update(status='Giao thành công', delivered=self.ngay(ago), closed_at=self.t.isoformat(timespec='seconds'),
-                 paid_at=self.t.isoformat(timespec='seconds') if ago > 5 or d['pay'] != 'COD' else '')
-        for v, don, _ in self.viec:
-            if v['kind'] == 'giao' and don is d and v['status'] == 'cho':
-                v.update(status='xong', done_at=self.t.isoformat(timespec='seconds'), result='Giao thành công')
-        self.huy('cskh', 'follow', 'goi')
-        n = sum(x['status'] == 'Giao thành công' for x in self.don)
-        self.dat('Giao hàng thành công' if n < 2 else 'Khách trung thành' if n >= self.cd['so_don_trung_thanh'] else 'Khách mua lại',
-                 ly_do='Đơn #id', don=d)
-        for m in MOC_CSKH:
-            self.them_viec('cskh', MOC_CSKH[m], ago - m, m, d)
-
-    def bo_don(self, ago, moi, ly_do):
-        self.luc(ago)
-        d = self.don[-1]
-        self.ghi(self.sale, 'don', f"Đơn #id: {d['status']} → {moi}: {ly_do}", moi, d)
-        d.update(status=moi, reason=ly_do, closed_at=self.t.isoformat(timespec='seconds'))
-        for v, don, _ in self.viec:  # như rules.huy_hoan: chỉ bỏ việc của đơn này, lịch chăm đơn trước vẫn chạy
-            if don is d and v['status'] in ('cho', 'tam_dung'):
-                v['status'] = 'huy'
-        self.dat(self.theo_don(moi), ly_do=ly_do, don=d)
-
-    def sap_het(self, ago):
-        """Ngày dự kiến hết hàng (ago âm) và việc hỏi trước 7 ngày."""
-        self.c.update(remaining='Còn khoảng 1/3 chai', runout=self.ngay(ago))
-        self.them_viec('khac', 'Hỏi lượng còn, tư vấn bổ sung', min(ago + 7, 0))
-
-    # --- sự cố ---
-    def su_co(self, ago, sp, muc, mo_ta):
-        self.toi(ago)
-        self.luc(ago)
-        s = dict(user_id=self.sale, assignee_id=self.ql['id'], product=sp, lot='MAU-01', occurred=self.ngay(ago), severity=muc, description=mo_ta,
-                 status='Đang xử lý', prev_status=self.c['status'], created=self.t.isoformat(timespec='seconds'))
-        self.su.append(s)
-        for v, _, _ in self.viec:
-            if v['status'] == 'cho' and v['kind'] in DUNG:
-                v['status'] = 'tam_dung'
-        self.ghi(self.sale, 'su_co', f'Báo sự cố #id ({sp}): {mo_ta}', f"{muc}, chuyển {self.ql['name']}", su=s)
-        self.dat('Khiếu nại', ly_do='Sự cố #id', su=s)
-        self.them_viec('su_co', f'Xử lý sự cố #id: {sp}', ago, su=s, owner=self.ql['id'])
-
-    def xong_su_co(self, ago, cach):
-        luc, s = self.luc(ago), self.su[-1]
-        s.update(status='Đã xử lý', resolution=cach, resolved_at=luc)
-        nay, dung = self.ngay(ago), [v for v, _, _ in self.viec if v['status'] == 'tam_dung']
-        qua = [v for v in dung if v['due'] < nay]
-        for v in dung:  # như rules.xong_su_co: các mốc trôi qua chỉ giữ mốc gần nhất
-            v.update(status='huy' if v in qua[:-1] else 'cho', due=max(v['due'], nay))
-        for v, _, _ in self.viec:
-            if v['kind'] == 'su_co':
-                v.update(status='xong', done_at=luc, result='Đã xử lý')
-        self.ghi(self.ql['id'], 'su_co', f'Xử lý xong sự cố #id: {cach}', 'Đã xử lý', su=s)
-        self.dat(s['prev_status'], self.ql['id'], 'Xong sự cố #id', su=s)
 
 
 def _truoc_don(ago):
@@ -394,51 +208,12 @@ def _danh_sach(trung_thanh):
     ]
 
 
-def _luu(db, ds):
-    """Ghi xuống DB theo thứ tự thời gian để số khách, số đơn tăng dần tự nhiên."""
-    co = {r['phone'] for r in db.execute("SELECT phone FROM customers WHERE phone LIKE '000000%'")}
-    so = (s for s in (f'{i:010d}' for i in range(1, 10000)) if s not in co)
-    for k in ds:  # đơn đã thu tiền thì lịch sử phải có dòng ghi nhận thu, như phần mềm vẫn ghi
-        for d in k.don:
-            if d.get('paid_at') and not d.get('cu') and not any(o is d and 'đã thu' in h['content'] for h, o, _ in k.hd):
-                k.hd.append((dict(user_id=d['user_id'], type='don', content=f"Đơn #id: đã thu {tien(d['total'])}", result=d['status'], created=d['paid_at']), d, None))
-    for k in sorted(ds, key=lambda k: k.c['created']):
-        k.c.update(phone=next(so), updated=max(h['created'] for h, _, _ in k.hd))
-        if k.don and 'viem' in k.toc:
-            k.c['scalp_ok'] = 1  # khách da đầu viêm chỉ được mua khi đã ổn định
-        k.id = chen(db, 'customers', k.c)
-    id_ = {}
-    for bang, ten in (('orders', 'don'), ('incidents', 'su')):
-        for d, k in sorted(((d, k) for k in ds for d in getattr(k, ten)), key=lambda p: p[0]['created']):
-            them = {'phone': k.c['phone']} if ten == 'don' else {}
-            id_[id(d)] = chen(db, bang, {**{c: v for c, v in d.items() if c != 'dong'}, **them, 'customer_id': k.id})
-            db.executemany('INSERT INTO don_dong(order_id,ma,so_luong,gia) VALUES(?,?,?,?)', [(id_[id(d)], x['ma'], x['so_luong'], x['gia']) for x in d.get('dong', ())])
-
-    def thay(s, don, su):
-        return s.replace('#id', f'#{id_.get(id(don if don else su))}') if don or su else s
-
-    for v, don, su, k in sorted(((*p, k) for k in ds for p in k.viec), key=lambda p: p[0]['created']):
-        chen(db, 'tasks', {**v, 'title': thay(v['title'], don, su), 'customer_id': k.id,
-                           'order_id': id_[id(don)] if don else None, 'incident_id': id_[id(su)] if su else None})
-    for h, don, su, k in sorted(((*p, k) for k in ds for p in k.hd), key=lambda p: p[0]['created']):
-        chen(db, 'activities', {**h, 'content': thay(h['content'], don, su), 'customer_id': k.id})
-    return id_
-
-
 # Theo thứ tự 10 tiêu chí chấm: (điểm mạnh, góp ý khi bị trừ điểm)
 NHAN_XET = [('Chào hỏi rõ tên, xin phép trước khi nói', 'Quên xin phép khách trước khi trao đổi'), ('Hỏi kỹ tình trạng tóc', 'Nên hỏi khách bị từ khi nào, mức độ ra sao'),
             ('Hỏi rõ khách đang dùng gì, mong muốn gì', 'Chưa hỏi khách đang dùng sản phẩm gì'), ('Lắng nghe, tóm lại đúng ý khách', 'Tóm lại nhu cầu của khách trước khi tư vấn'),
             ('Phân tích đúng nhu cầu, không chẩn đoán', 'Nói rõ vì sao sản phẩm hợp với khách'), ('Giới thiệu An Cung ngắn gọn, có căn cứ', 'Giới thiệu thành phần còn dài, nói gọn hơn'),
             ('Tư vấn đúng sản phẩm khách cần', 'Giải thích từng sản phẩm và giá theo ngân sách của khách'), ('Bình tĩnh khi khách từ chối', 'Khách nói giá cao thì hỏi lý do trước khi trả lời'),
             ('Chốt đơn nhẹ nhàng, không ép khách', 'Chốt ngày hẹn cụ thể cuối cuộc gọi'), ('Xác nhận đơn và tổng tiền đầy đủ', 'Nhắc lại đơn và tổng tiền trước khi kết thúc')]
-
-
-def nhan_xet(p, vp):
-    """Nhận xét theo đúng điểm: góp ý hai tiêu chí thấp nhất, khen tiêu chí cao nhất."""
-    xep = sorted(p, key=lambda j: (p[j] / TOI_DA[int(j)], int(j)))
-    yeu = [j for j in xep[:2] if p[j] < TOI_DA[int(j)]]
-    return dict(comments=json.dumps({j: NHAN_XET[int(j)][1] for j in yeu}, ensure_ascii=False), strength=NHAN_XET[int(xep[-1])][0],
-                improve='Có câu hứa chắc hiệu quả, không được nói như vậy' if vp == 'Có' else NHAN_XET[int(xep[0])][1])
 
 
 def _cham_diem(db, rd, nay, sale, ql_id):
@@ -457,7 +232,7 @@ def _cham_diem(db, rd, nay, sale, ql_id):
         ngay = cong_ngay(nay, -ago)
         chen(db, 'scores', dict(
             user_id=sale[s], reviewer_id=ql_id, call_code=f'MAU-{i:02d}', call_date=ngay, points=json.dumps(p),
-            **nhan_xet(p, vp), violation=vp, total=tong,
+            **nhan_xet(p, vp, NHAN_XET), violation=vp, total=tong,
             rank=loai, created=ngay + 'T17:00:00', seen_at=cong_ngay(ngay, 1) + 'T08:30:00' if ago > 6 else '',
             ngay_kem=cong_ngay(ngay, 7) if loai in ('Chưa đạt', 'Không đạt') else '',
             commitment='Nghe lại 2 cuộc gọi tốt mỗi tuần', mau=1))
@@ -473,12 +248,3 @@ def tao(db, ql):
     _cham_diem(db, rd, nay, sale, ql['id'])
     from .mau_day_du import them  # tệp đó dùng lại lớp K ở trên nên chỉ gọi lúc chạy
     return them(db, ql, sale, ds)
-
-
-def hoan_tat(db):
-    """Sau khi ghi khách mẫu: ai hết việc thì có việc tiếp theo như khách thật, số từ chối thì chặn, dò lại dấu chăm lại."""
-    for r in db.execute('SELECT * FROM customers WHERE mau=1').fetchall():
-        giu_lich(db, dict(r), 'Quyết định bước tiếp với khách', 1)
-        if r['dnc']:
-            db.execute('INSERT OR IGNORE INTO chan_so(phone,created) VALUES(?,?)', (r['phone'], r['updated']))
-    danh_dau_cu(db, chi_mau=True)
