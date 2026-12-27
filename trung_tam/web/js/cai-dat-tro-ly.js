@@ -5,8 +5,8 @@ App.caiDatTroLy = async (el, dong) => {
   const dat = async (than, chu) => { if (!await App.lam(null, async () => { D = await api.post('/tt/api/tro-ly/cai', than); return true; }, chu)) return hien(); if (than.thu) App.me.tro_ly = than.thu.includes(App.me.id) || App.me.tro_ly; hien(); };
   const hien = () => { const thu = D.nguoi.filter(n => D.thu.includes(n.id)), con = D.nguoi.filter(n => !D.thu.includes(n.id));
     ve(el, html`<section class="khoi"><p class="mo ch-mo">Trợ lý chạy bằng luật có sẵn, không dùng AI. Trợ lý chỉ nhắc và tổng hợp, không giao việc, không đổi dữ liệu.</p>
-      ${dong('Cả công ty', 'Bật hoặc tắt cho mọi người, mọi dự án', congTac('Bật Trợ lý cho cả công ty', D.cty, false, 'data-cty'))}
-      ${D.du_an.map(d => dong(d.ten, 'Người ở nhiều dự án: một dự án bật là được nhận', congTac('Bật Trợ lý cho dự án ' + d.ten, d.bat, false, `data-da="${d.ma}"`)))}</section>
+      ${dong('Cả công ty', 'Bật hoặc tắt cho mọi người, mọi dự án. Người ở nhiều dự án thì chỉ cần một dự án bật', congTac('Bật Trợ lý cho cả công ty', D.cty, false, 'data-cty'))}
+      ${D.du_an.map(d => dong(d.ten, '', congTac('Bật Trợ lý cho dự án ' + d.ten, d.bat, false, `data-da="${d.ma}"`)))}</section>
       <section class="khoi"><h2>Người dùng thử</h2><p class="mo ch-mo">Luôn được bật, kể cả khi công ty và dự án đang tắt. Muốn tắt hẳn Trợ lý thì bỏ hết người dùng thử.</p>
       ${thu.map(n => html`<div class="ch-dong">${chuDau(n.ten, '', n)}<div><b>${n.ten}</b></div><button type="button" class="nut be" data-bo="${n.id}">Bỏ</button></div>`)}
       ${dong('Thêm người', '', chon('them', [['', 'Chọn người'], ...con.map(n => [n.id, n.ten])], '', { nhan: 'Thêm người dùng thử' }))}</section>
