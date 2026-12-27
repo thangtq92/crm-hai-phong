@@ -170,8 +170,8 @@ def de_len_don(x):
     q, het = chuoi(x.q.get('q'), 100), x.co('xem_het')
     tim, a = dk_tim(q, (khach_so.TIM_TEN,), ('c.phone',))
     ds = rows(x.db.execute(f"""SELECT c.id,c.name,c.phone,c.xung_ho,c.anh,c.status,c.dnc,o.id don_id,o.hang,o.address,o.created don_ngay,o.total
-        FROM (SELECT * FROM customers c WHERE {tim}{'' if het else ' AND c.owner_id=?'} ORDER BY c.updated DESC LIMIT 8) c
-        LEFT JOIN orders o ON o.id=(SELECT MAX(id) FROM orders WHERE customer_id=c.id AND loai<>'Đổi') ORDER BY c.updated DESC""", [*a, *([] if het else [x.user['id']])]))
+        FROM (SELECT * FROM customers c WHERE {tim}{'' if het else ' AND c.owner_id=?'} ORDER BY c.updated DESC, c.id DESC LIMIT 8) c
+        LEFT JOIN orders o ON o.id=(SELECT MAX(id) FROM orders WHERE customer_id=c.id AND loai<>'Đổi') ORDER BY c.updated DESC, c.id DESC""", [*a, *([] if het else [x.user['id']])]))
     so, bao = chuan_sdt(q), ''
     if so and not any(c['phone'] == so for c in ds):
         try:
