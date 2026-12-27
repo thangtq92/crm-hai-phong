@@ -35,6 +35,12 @@ def duoc_bat(ids):
     return {i for i in mo if i in c['thu'] or (any(c['du_an'].get(m, c['cty']) for m in o_da[i]) if i in o_da else c['cty'])}
 
 
+def du_an_bat(ma, uid):
+    """Báo cáo của dự án này có gửi cho người này không: dự án đang bật, hoặc người đó là người dùng thử."""
+    c = cai()
+    return uid in c['thu'] or bool(c['du_an'].get(ma, c['cty']))
+
+
 def la_bat(uid):
     return uid in duoc_bat([uid])
 
