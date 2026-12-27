@@ -66,5 +66,10 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
 
+## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
+- Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.
+- `GET /tt/api/tb/may` → `{khoa}`; `POST tb/may {dau}` đăng ký máy này, `tb/may/bo {dau}`, `tb/may/thu` (5 giây sau gửi tin thử cho chính mình). Chỉ nhận địa chỉ của dịch vụ đẩy tin đã biết.
+- Trong trang: `App.BM.ting()` kêu, `App.BM.the({khoa, tieu, nd, noi, gap, lau, nut})` hiện thẻ. Màn mới cần báo thì dùng hai hàm này, đừng tự vẽ.
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.

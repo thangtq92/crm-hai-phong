@@ -28,7 +28,7 @@ with May360(0) as m:
         time.sleep(cham[0])
         if hong[0]:
             raise tc.Loi('Dự án đang mở lại')
-        return {'nay': len(dem)}
+        return goi([]) | {'lan': len(dem)}
     tc.du_an.goi = gia_goi
     K = ('thu', '2026-12-01', '2026-12-01')
 
@@ -48,11 +48,11 @@ with May360(0) as m:
     r3, r4 = tc._hoi(*K, d1), tc._hoi(*K, d2)
     kt('số cũ trả ngay, báo đang tính lại, hai người cùng mở chỉ hỏi dự án một lần', r3 is r1 and r4 is r1 and d1 == d2 == ['thu'] and time.monotonic() - t0 < .3 and (cho_nen() or len(dem) == 2), dem)
     d3 = []
-    kt('tính xong thì lượt sau có số mới, hết báo đang tính', tc._hoi(*K, d3) == {'nay': 2} and not d3)
+    kt('tính xong thì lượt sau có số mới, hết báo đang tính', tc._hoi(*K, d3)['lan'] == 2 and not d3)
     gia_di(tc.CU + 1)
-    kt('quá cũ thì chờ số mới chứ không đưa số cũ', tc._hoi(*K, d3) == {'nay': 3} and not d3)
+    kt('quá cũ thì chờ số mới chứ không đưa số cũ', tc._hoi(*K, d3)['lan'] == 3 and not d3)
     gia_di(tc.NHO + 1)
-    kt('chỗ không nhận số cũ thì luôn chờ số mới', tc._hoi(*K) == {'nay': 4})
+    kt('chỗ không nhận số cũ thì luôn chờ số mới', tc._hoi(*K)['lan'] == 4)
     gia_di(tc.NHO + 1)
     hong[0], cham[0] = True, 0
     tc._hoi(*K, [])

@@ -49,6 +49,8 @@ Việc này cũng hiện ở màn Việc của tôi của người làm, chung c
 
 Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.
 
+Nhắn riêng cho người đang không mở CRM thì chuông của họ cũng báo, chỉ ghi ai nhắn, không ghi nội dung.
+
 ## Dùng trên điện thoại
 
 :::hinh nb-chat-dt Chat trên điện thoại
