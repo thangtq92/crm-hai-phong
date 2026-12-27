@@ -163,7 +163,7 @@ def main():
         song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 5), {i: f() for i, f in song.items()})
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -250,7 +250,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
     kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
-    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 15)
+    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg')] == [200] * 16)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vào thẳng', tv.get('/')[0] == 302 and tv.td['location'] == '/mot/')

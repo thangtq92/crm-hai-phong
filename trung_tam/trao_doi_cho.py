@@ -28,6 +28,7 @@ def _moi(uid, tu):
     if tu == n:
         return n, None
     tin = rows(d.execute("SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' WHERE t.stt>? AND t.stt<=? ORDER BY t.id LIMIT 301", (uid, tu, n)))
+    tin += rows(d.execute("SELECT t.* FROM tc_an a JOIN tc_tin t ON t.id=a.tin_id JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=a.tk_id AND v.ra='' WHERE a.tk_id=? AND a.stt>? AND (t.stt<=? OR t.stt>?) LIMIT 301", (uid, tu, tu, n)))
     if len(tin) > 300:
         return n, {'lai': True}
     pid = {t['phong_id'] for t in tin} | {r[0] for r in d.execute("SELECT DISTINCT b.phong_id FROM tc_tv b JOIN tc_tv v ON v.phong_id=b.phong_id AND v.tk_id=? AND v.ra='' WHERE b.stt>?", (uid, tu))} | {
@@ -37,7 +38,7 @@ def _moi(uid, tu):
         return n, None
     ten = T.ten_nguoi({t['tk_id'] for t in tin if t['tk_id']} | {int(i) for t in tin for i in T.NHAC.findall(t['nd']) if i != 'all'})
     nhac = {r[0] for r in d.execute(f"SELECT tin_id FROM tc_nhac WHERE tk_id=? AND tin_id IN({T.dau_hoi(tin)})", (uid, *(t['id'] for t in tin)))}
-    return n, {'tin': [i | ({'toi': 1} if i['id'] in nhac else {}) for i in T.xep_tin(tin)], 'ten': ten, 'phong': T.xep_phong(uid, list(pid)) if pid else [], 'ra': ra}
+    return n, {'tin': [i | ({'toi': 1} if i['id'] in nhac else {}) for i in T.xep_tin(tin, uid)], 'ten': ten, 'phong': T.xep_phong(uid, list(pid)) if pid else [], 'ra': ra}
 
 
 def _diem_danh(uid):

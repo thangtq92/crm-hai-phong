@@ -12,12 +12,7 @@
 
   /* ---------- Gây chú ý: tiếng chuông ngắn, tiêu đề thẻ nhấp nháy khi thẻ đang ẩn ---------- */
   const keu = id => {
-    if (nho_('dd-keu') === String(id)) return; nho_('dd-keu', id); /* mở nhiều thẻ thì chỉ một thẻ kêu */
-    try {
-      const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime;
-      [[880, 0], [1175, .18]].forEach(([f, s]) => { const o_ = a.createOscillator(), g = a.createGain(); o_.frequency.value = f; g.gain.setValueAtTime(.0001, t + s); g.gain.exponentialRampToValueAtTime(.18, t + s + .02); g.gain.exponentialRampToValueAtTime(.0001, t + s + .5); o_.connect(g).connect(a.destination); o_.start(t + s); o_.stop(t + s + .55); });
-      setTimeout(() => a.close().catch(() => { }), 1500);
-    } catch { /* trình duyệt chưa cho phát tiếng thì thôi */ }
+    if (nho_('dd-keu') === String(id)) return; if (App.BM?.ting('dd' + id)) nho_('dd-keu', id); /* mở nhiều thẻ thì chỉ một thẻ kêu; thẻ chưa được phép kêu thì nhường thẻ khác */
   };
   const TIEU = 'Điểm danh ngay'; let goc = null;
   const nhay = () => {

@@ -2,7 +2,7 @@
 /* Văn phòng 5D: các phòng, từng người, đang làm gì, mang về bao nhiêu. Tệp nhỏ này nằm trong trang; phần 3D (vp-*.js) chỉ tải khi mở màn lần đầu. */
 (() => {
   _i.van_phong ??= 'M4 21V5l8-2v18M12 8l8 2v11M2 21h20M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2';
-  const HONG = 'Chưa tải được văn phòng. Kiểm tra mạng rồi thử lại', TEP = [['vp-hinh', 'vp-do', 'vp-mat-bang'], ['vp-to', 'vp-canh', 'vp-nguoi', 'vp-dang', 'vp-anh', 'vp-luat'], ['vp-san', 'vp-khung']];
+  const HONG = 'Chưa tải được văn phòng. Kiểm tra mạng rồi thử lại', TEP = [['vp-hinh', 'vp-do', 'vp-mat-bang'], ['vp-to', 'vp-canh', 'vp-nguoi', 'vp-dang', 'vp-anh', 'vp-luat'], ['vp-san', 'vp-phong', 'vp-khung']];
   const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(HONG)); }; document.head.append(e); });
   const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error(HONG)); e.src = u; });
   let san = null;

@@ -4,7 +4,7 @@ hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã l�
 tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
@@ -53,6 +53,29 @@ Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai h�
 
 Số tin chưa đọc hiện cả trên tên thẻ trình duyệt, đang ở thẻ khác vẫn thấy.
 
+## Nghe tiếng ting ting, thấy tin ngay trên màn hình
+
+Đang mở CRM mà có tin mới thì máy kêu ting ting và một thẻ báo hiện ở góc trên. Tin gấp nằm lại tới khi bạn bấm.
+
+Muốn thấy tin cả khi đang ở phần mềm khác hoặc đã đóng CRM thì bật một lần trên từng máy, cả máy tính lẫn điện thoại.
+
+1. Mở Thông báo của tôi, chọn [[Cách nhận]].
+2. Bật [[Hiện lên màn hình]]. Trình duyệt hỏi thì chọn Cho phép.
+3. Bấm [[Báo thử]], khóa màn hình hoặc sang cửa sổ khác. Năm giây sau tin thử hiện ra là được.
+
+:::hinh ht-cach-nhan Chọn cách máy này báo tin
+tieng | [[Kêu ting ting trên máy này]] | Tắt khi đang họp hoặc ngồi chung phòng cần yên lặng.
+ra | [[Hiện lên màn hình]] | Mỗi máy bật một lần. Chỉ tin cần làm và tin gấp mới hiện, tin để biết nằm ở chuông.
+thu | [[Báo thử]] | Kiểm tra máy đã nhận được chưa.
+may | [[Máy đang đăng nhập]] | Xem tài khoản của bạn đang mở ở đâu.
+:::
+
+Trên iPhone phải làm thêm một bước trước: mở CRM bằng Safari, bấm nút Chia sẻ, chọn Thêm vào Màn hình chính, rồi mở CRM từ biểu tượng đó và bật như trên.
+
+:::luu-y
+Bật rồi mà không thấy tin thì xem máy có đang ở chế độ Không làm phiền, hoặc trình duyệt đang bị tắt thông báo trong cài đặt của máy. Đóng hẳn trình duyệt trên máy tính thì tin tới khi mở lại.
+:::
+
 ## Xem lại mọi thông báo
 
 :::hinh ht-thong-bao Màn Thông báo của tôi
@@ -69,8 +92,6 @@ cach | [[Cách nhận]] | Tắt bớt loại tin không cần.
 :::luu-y
 Nhận tin báo đăng nhập ở máy lạ mà không phải bạn thì mở [[Máy đang đăng nhập]], bấm [[Đăng xuất mọi máy khác]] rồi đổi mật khẩu ngay.
 :::
-
-Trên máy tính, bật [[Báo ra góc màn hình máy tính]] ở [[Cách nhận]] thì đang dùng phần mềm khác vẫn thấy tin mới. CRM cần còn mở ở một thẻ. Tắt hẳn CRM thì chưa báo ra điện thoại được.
 
 Nội dung không ghi tên khách, số điện thoại hay tiền lương, nên người ngồi cạnh nhìn thấy cũng không sao.
 

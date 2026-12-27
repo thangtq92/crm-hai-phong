@@ -1,0 +1,67 @@
+"""Kiểm phần theo phòng của màn Văn phòng: mô tả công việc, số riêng từng phòng, kết quả việc được giao, màn đang mở. Dữ liệu bịa. Chạy: python -X utf8 -B trung_tam/kiem/vp_phong_kiem.py"""
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_du_an import May360, goi, ky, ng  # noqa: E402
+
+T = '/tt/api/'
+VP, PH, GOC = T + 'van-phong', T + 'van-phong/phong', os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NAY = time.strftime('%Y-%m-%d')
+ngay = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() + n * 86400))  # noqa: E731
+
+
+def doc(ten):
+    with open(os.path.join(GOC, ten), encoding='utf-8') as f:
+        return f.read()
+
+
+with May360(0) as m:
+    kt = m.kt
+    m.gio(NAY + 'T09:00:00')
+    ton = {'cho_giao': {'so': 7, 'tien': 1}, 'dang_giao': {'so': 4, 'tien': 1}, 'chua_thu': {'so': 2, 'tien': 1}, 'su_co': 3}
+    for ma in ('mot', 'hai', 'ba', 'bon'):
+        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ')], nay=ky(ads={'chi': 1000, 'dt': 5000, 'don': 2} if ma == 'mot' else None), ton=ton if ma == 'mot' else None))
+    chu, hr, gd, tn, a, b, c, la = (m.nguoi(t) for t in ('chu', 'hr', 'gd', 'tn', 'a', 'b', 'c', 'la'))
+    I = {t: u.get(T + 'toi')[1]['user']['id'] for t, u in dict(chu=chu, hr=hr, gd=gd, tn=tn, a=a, b=b, c=c, la=la).items()}
+    m.crm('DELETE FROM thanh_vien')
+    m.crm("INSERT INTO thanh_vien(tai_khoan_id,du_an_id) SELECT ?,id FROM du_an WHERE ma='mot'", I['gd'])
+    # ---------- Mô tả công việc ----------
+    d = chu.get(VP)[1]
+    ma_ph = set(re.findall(r"id: '(\w+)'", doc('web/js/vp-mat-bang.js').split('PHONG', 1)[1].split('];', 1)[0]))
+    kt('mọi phòng trong hình đều có mô tả sẵn, không thừa phòng lạ', ma_ph == set(d['mo_ta']) and all(v['mo_ta'] and v['sua'] is False for v in d['mo_ta'].values()), (ma_ph, set(d['mo_ta'])))
+    moi = {'ph': 'media', 'mo_ta': '  Làm   video ', 'viec': ['Quay', '  ', 'Dựng <b>']}
+    kt('Nhân viên, Nhân sự, người chưa đăng nhập không sửa được mô tả', [u.post(PH, moi)[0] for u in (a, tn, hr, m.khach() if hasattr(m, 'khach') else a)][:3] == [403] * 3)
+    ma, r = gd.post(PH, moi)
+    kt('Lãnh đạo sửa được, bỏ dòng trống, gọn khoảng trắng', ma == 200 and r['phong']['media'] == {'mo_ta': 'Làm video', 'viec': ['Quay', 'Dựng <b>'], 'sua': True} and chu.get(VP)[1]['mo_ta']['media']['mo_ta'] == 'Làm video', r)
+    xau = [{'ph': 'media', 'mo_ta': '', 'viec': []}, {'ph': 'media', 'mo_ta': 'x' * 201, 'viec': []}, {'ph': 'media', 'mo_ta': 'x', 'viec': ['v'] * 9}, {'ph': 'media', 'mo_ta': 'x', 'viec': ['v' * 121]}, {'ph': 'media', 'mo_ta': 'x', 'viec': 'abc'}, {'ph': 'media', 'mo_ta': 1, 'viec': []}, {'ph': 'media', 'mo_ta': 'x', 'viec': [{}]}]
+    kt('dữ liệu sai bị từ chối, bản đang có giữ nguyên', [chu.post(PH, x)[0] for x in xau] == [400] * 7 and chu.get(VP)[1]['mo_ta']['media']['mo_ta'] == 'Làm video')
+    kt('phòng không có thì 404', [chu.post(PH, {'ph': p, 'mo_ta': 'x', 'viec': []})[0] for p in ('khong', '', None, ['gd'])] == [404] * 4)
+    chu.post(PH, {'ph': 'it', 'mo_ta': 'Giữ máy chạy', 'viec': []})
+    r = chu.post(PH, {'ph': 'media', 'mau': True})[1]['phong']
+    kt('về mẫu chỉ đổi đúng phòng đó', r['media']['sua'] is False and 'video' in r['media']['mo_ta'] and r['it'] == {'mo_ta': 'Giữ máy chạy', 'viec': [], 'sua': True}, r)
+    kt('việc sửa có vào Nhật ký', 'mô tả công việc của phòng' in str(chu.get(T + 'nhat-ky')[1]))
+    # ---------- Số của phòng ----------
+    so = {x['ma']: x['so'] for x in chu.get(VP)[1]['du_an']}
+    kt('dự án có nguồn mới có số quảng cáo, đơn chờ giao; dự án khác để trống', so['mot'] == {'ads': {'chi': 1000, 'dt': 5000, 'don': 2}, 'ton': {'cho_giao': 7, 'dang_giao': 4, 'chua_thu': 2, 'su_co': 3}} and so['hai'] == {}, so)
+    kt('số lỗi phần mềm chỉ Chủ hệ thống thấy', isinstance(chu.get(VP)[1]['chung']['loi'], int) and gd.get(VP)[1]['chung']['loi'] is None)
+    kt('Lãnh đạo chỉ có số dự án mình là thành viên', [x['ma'] for x in gd.get(VP)[1]['du_an']] == ['mot'])
+    cu = chu.get(VP + '?ngay=' + ngay(-3))[1]
+    kt('ngày cũ không có tồn đơn, số chung, màn đang mở, giờ thao tác cuối', cu['chung'] is None and all('ton' not in x['so'] for x in cu['du_an']) and not any(p['o_man'] or p['cuoi'] for p in cu['nguoi']))
+    # ---------- Kết quả việc được giao ----------
+    for ten, ai, han, tt, xong in (('x1', 'a', ngay(0), 3, NAY + 'T08:00:00'), ('x2', 'a', ngay(-2), 3, ngay(-1) + 'T08:00:00'), ('x3', 'a', ngay(-1), 1, ''), ('x4', 'a', ngay(-20), 3, ngay(-20) + 'T08:00:00')):
+        m.crm('INSERT INTO giao_viec(ten,giao,ai,han,tt,tao,xong_luc) VALUES(?,?,?,?,?,?,?)', ten, I['chu'], I[ai], han, tt, ngay(-21) + 'T08:00:00', xong)
+    XG = lambda u, i, q='': next((p['giao_xong'] for p in u.get(VP + q)[1]['nguoi'] if p['tk'] == I[i]), '?')  # noqa: E731
+    kt('đếm đúng: xong hôm nay 1, xong 7 ngày 2, tới hạn 3, đúng hạn 1', XG(chu, 'a') == {'nay': 1, 'bay': 2, 'han': 3, 'dung': 1}, XG(chu, 'a'))
+    kt('người không có việc nào là số 0, khác với không được xem', XG(chu, 'c') == dict.fromkeys(('nay', 'bay', 'han', 'dung'), 0), XG(chu, 'c'))
+    kt('xem ngày hôm qua thì đếm theo hôm qua', XG(chu, 'a', '?ngay=' + ngay(-1)) == {'nay': 1, 'bay': 1, 'han': 2, 'dung': 0}, XG(chu, 'a', '?ngay=' + ngay(-1)))
+    m.crm("UPDATE tai_khoan SET vai_he_thong='ke_toan' WHERE id=?", I['c'])
+    c = m.nguoi('c')
+    kt('Kế toán không phải cấp trên thì không thấy kết quả việc của người khác, và không sửa được mô tả', XG(c, 'a') is None and c.post(PH, moi)[0] == 403, XG(c, 'a'))
+    # ---------- Giao diện ----------
+    js, man = doc('web/js/vp-phong.js'), set(re.findall(r"^    '([\w-]+)':", doc('man_hinh.py'), re.M))
+    khai = {i for dong in re.findall(r"\b(?:sale|mkt|vh|it): '([^']+)'", js) for i in dong.split()}
+    kt('mã màn gắn với phòng đều là màn có thật', len(khai) > 25 and not khai - man, khai - man)
+    kt('không còn đi lại ngẫu nhiên', 'random' not in doc('web/js/vp-luat.js') and 'VP.rd' not in doc('web/js/vp-luat.js'))

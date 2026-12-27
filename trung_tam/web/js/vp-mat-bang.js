@@ -14,7 +14,7 @@
     { id: 'vh', ten: 'Vận hành', khop: ['van hanh', 'kho', 'giao', 'van don', 'ke toan', 'nhan su', 'hanh chinh'], o: [0, 9.6, 9, 20] },
     { id: 'sale', ten: 'Sale', khop: ['sale', 'ban hang', 'kinh doanh', 'cskh', 'cham soc', 'telesale'], o: [9, 9.6, 20, 20] },
     { id: 'hop1', ten: 'Phòng họp lớn', o: [20, 9.6, 26.4, 15.6], chung: 1 },
-    { id: 'tra', ten: 'Khu trà', o: [26.4, 9.6, 32, 15.6], chung: 1 },
+    { id: 'tra', ten: 'Phòng chờ', o: [26.4, 9.6, 32, 15.6], chung: 1 },
     { id: 'le', ten: 'Lễ tân', khop: ['le tan', 'tiep don'], o: [20, 15.6, 32, 20], chung: 1 }];
 
   /* Tường thẳng theo trục. kieu: dac (đặc), kinh (vách kính), cua (tường có cửa sổ). cua: [[vị trí giữa cửa, rộng]] đo từ đầu tường */
