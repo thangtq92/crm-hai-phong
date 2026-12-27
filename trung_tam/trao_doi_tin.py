@@ -222,12 +222,17 @@ def tha_icon(x):
         raise Loi('Không thả được icon này')
     chan_don.qua(x.user['id'], 'sua')
     with ghi() as d:
-        n = d.execute('INSERT OR IGNORE INTO tc_icon VALUES(?,?,?,?)', (t['id'], i, x.user['id'], bay_gio())) if co else d.execute('DELETE FROM tc_icon WHERE tin_id=? AND icon=? AND tk_id=?', (t['id'], i, x.user['id']))
-        if n.rowcount:
+        # mỗi người chỉ giữ một icon trên một tin: thả icon khác là thay icon cũ, bỏ icon là bỏ hết
+        cu = {r[0] for r in d.execute('SELECT icon FROM tc_icon WHERE tin_id=? AND tk_id=?', (t['id'], x.user['id']))}
+        doi = cu != {i} if co else i in cu
+        if doi:
+            d.execute('DELETE FROM tc_icon WHERE tin_id=? AND tk_id=?', (t['id'], x.user['id']))
+            if co:
+                d.execute('INSERT INTO tc_icon VALUES(?,?,?,?)', (t['id'], i, x.user['id'], bay_gio()))
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
             if co and t['kieu'] == 'viec':
                 viec_phan_hoi.tra_tin(d, t['id'], x.user['id'])
-    if n.rowcount:
+    if doi:
         T.danh_thuc(T.nguoi_trong(p['id']))
     return {'tin': _xem(x.user['id'], t['id'])}
 

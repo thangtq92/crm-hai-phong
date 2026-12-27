@@ -6,6 +6,7 @@ from . import giao_viec, nen, thong_bao, viec_them
 from . import ns_nen as N
 from .nen import Loi, bay_gio, chen, chuoi, ghi, one, route, rows, so_nguyen, sua
 
+DAI = 20000   # chữ một câu hỏi, câu trả lời; bằng một tin trong Chat nội bộ
 MOI_GIO = 20  # câu hỏi, lần xin lùi hạn tối đa mỗi người mỗi giờ
 _VIEC = re.compile(r'[?&]viec=(\d{1,15})$')
 _HOI = re.compile(r'hoi:(\d{1,15})$')
@@ -39,6 +40,13 @@ def kem(ds, u):
     return ds
 
 
+def _loi(v):
+    nd = chuoi(v, DAI + 1)
+    if len(nd) > DAI:
+        raise Loi(f'Dài quá {DAI:,} chữ, chia làm nhiều lần'.replace(',', '.'))
+    return nd
+
+
 def _ghi(d, uid, o):
     if d.execute('SELECT COUNT(*) FROM tb_hoi WHERE ai=? AND luc>?', (uid, (dt.datetime.now() - dt.timedelta(hours=1)).isoformat(timespec='seconds'))).fetchone()[0] >= MOI_GIO:
         raise Loi('Bạn hỏi hơi nhiều trong một giờ, gọi trực tiếp người giao cho nhanh', 429)
@@ -58,7 +66,7 @@ def _viec_cua(x):
 @route('POST', '/tt/api/tb/hoi')
 def hoi(x):
     """{viec} hoặc {tin}, nd: hỏi lại người giao việc, người gửi thông báo."""
-    u, nd = x.user, chuoi(x.body.get('nd'), 500)
+    u, nd = x.user, _loi(x.body.get('nd'))
     if len(nd) < 2:
         raise Loi('Ghi điều bạn muốn hỏi')
     if x.body.get('viec'):
@@ -81,7 +89,7 @@ def hoi(x):
 @route('POST', '/tt/api/tb/tra-loi')
 def tra_loi(x):
     """{id: mã câu hỏi, nd}: chỉ người được hỏi trả lời, một lần."""
-    u, nd = x.user, chuoi(x.body.get('nd'), 500)
+    u, nd = x.user, _loi(x.body.get('nd'))
     if not nd:
         raise Loi('Ghi câu trả lời')
     h = one(x.db.execute("SELECT * FROM tb_hoi WHERE id=? AND den=? AND kieu='hoi'", (so_nguyen(x.body.get('id'), 'Câu hỏi'), u['id'])))
@@ -93,7 +101,7 @@ def tra_loi(x):
         if h['viec_id']:
             giao_viec._buoc(d, h['viec_id'], u['id'], 'dap', nd)
     thong_bao.xong([u['id']], khoa=f"hoi:{h['id']}")
-    thong_bao.bao('hoi_dap', [h['ai']], f"{u['ten']} trả lời bạn", f"{nd}\nBạn hỏi: {h['nd']}", f"muc-tieu?tab=toi&viec={h['viec_id']}" if h['viec_id'] else '', 'Xem việc' if h['viec_id'] else '', 'Trả lời', khoa=f"dap:{h['id']}")
+    thong_bao.bao('hoi_dap', [h['ai']], f"{u['ten']} trả lời bạn", f"{nd}\nBạn hỏi: {h['nd'][:300]}", f"muc-tieu?tab=toi&viec={h['viec_id']}" if h['viec_id'] else '', 'Xem việc' if h['viec_id'] else '', 'Trả lời', khoa=f"dap:{h['id']}")
 
 
 @route('POST', '/tt/api/viec/lui')

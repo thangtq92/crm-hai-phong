@@ -49,7 +49,7 @@ mo | [[Mở phiếu việc]] | Xem ảnh, link, việc con và lịch sử.
 | [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi. Việc con không lùi quá hạn việc cha được |
 | [[Duyệt]], [[Trả lại]] | Dành cho người giao, khi nhân viên báo xong |
 
-Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai hỏi lại bạn thì nút [[Trả lời]] có ngay trên tin.
+Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai hỏi lại bạn thì nút [[Trả lời]] có ngay trên tin. Câu hỏi và câu trả lời viết dài được, bấm [[Chèn icon]] để thêm biểu tượng.
 
 Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hoặc hỏi lại đều được. Xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 

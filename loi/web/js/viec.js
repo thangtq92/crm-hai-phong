@@ -297,7 +297,7 @@
       than: html`<div class="viec-ghi">
         <div class="viec-dau"><p class="mo"><span class="so">${fmt.sdt(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
         <div role="radiogroup" aria-label="Kết quả" class="viec-kq">${m.ket_qua.map((k, i) => html`<label class="the-chon"><input type="radio" name="result" value="${k}"><kbd>${i + 1}</kbd>${k}</label>`)}${chotDuoc ? html`<button type="button" class="nut viec-chot" data-chot>${icon('don')}Khách chốt đơn</button>` : ''}</div>
-        <p class="mo viec-chon-truoc">Chọn kết quả để ghi tiếp.</p>
+        ${o('Chi tiết cuộc gọi', html`<textarea name="note" rows="3" maxlength="2000" placeholder="Khách nói gì, hẹn gì, cần nhớ gì cho lần sau. Gõ được ngay trong lúc gọi"></textarea>`)}
         <div class="viec-sau" hidden><div class="nhac do" data-phan="tu-choi" role="alert" hidden>${icon('canh')}<span>Lưu xong sẽ dừng mọi lịch gọi, nhắn và chăm sóc khách này. Chỉ quản lý mở lại được.</span></div>
         <div class="nhac vang" data-phan="dung" hidden>${icon('canh')}<span></span></div>
         <div data-phan="ly-do" hidden>${o('Lý do chưa mua', chon('lost_reason', m.ly_do, c.lost_reason, { rong: 'Chọn lý do' }), { bat: true })}</div>
@@ -311,8 +311,7 @@
         <div class="viec-hang viec-hoi"><div data-phan="dong-y" role="group" aria-labelledby="viec-nhan-dy" hidden><div class="viec-nhan" id="viec-nhan-dy">Khách đồng ý nhận chăm sóc qua kênh nào, lúc nào?</div>
           <div class="viec-doi">${chon('consent_channel', m.kenh, '', { rong: 'Chưa hỏi', nhan: 'Kênh khách đồng ý' })}${goiY('consent_time', '', ['Buổi sáng', 'Giờ nghỉ trưa', 'Buổi chiều', 'Sau 19h'], html`placeholder="Giờ khách tiện" aria-label="Giờ khách tiện"`)}</div></div>
           <div data-phan="ban-khoan" hidden>${o('Khách băn khoăn gì', goiY('concern', c.concern, m.ly_do))}</div></div>
-        <div class="viec-doi" data-phan="con" hidden>${o('Lượng còn', goiY('remaining', c.remaining, ['Còn nhiều', 'Còn một nửa', 'Sắp hết', 'Đã hết']))}${o('Dự kiến hết', oNgay('runout', c.runout))}</div>
-        ${o('Ghi chú', html`<textarea name="note" rows="2" maxlength="2000" placeholder="Khách nói gì, cần nhớ gì cho lần sau"></textarea>`)}</div></div>`,
+        <div class="viec-doi" data-phan="con" hidden>${o('Lượng còn', goiY('remaining', c.remaining, ['Còn nhiều', 'Còn một nửa', 'Sắp hết', 'Đã hết']))}${o('Dự kiến hết', oNgay('runout', c.runout))}</div></div></div>`,
       luu: async f => {
         const loi = (cau, name) => { if (name) $(`[name=${name}]`, d).focus(); throw new Error(cau); };
         if (!f.result) loi('Chọn kết quả liên hệ');
@@ -356,7 +355,7 @@
     const dangChon = b => b.dataset.hen === ngay.value && (b.dataset.gio ? b.dataset.gio === gio.value : true);
     const veHen = () => $$('[data-hen]', d).forEach(b => b.setAttribute('aria-pressed', String(dangChon(b))));
     const doiKQ = kq => {
-      $('.viec-sau', d).hidden = false; $('.viec-chon-truoc', d)?.remove();
+      $('.viec-sau', d).hidden = false;
       for (const k in HIEN) phan(k).hidden = !HIEN[k](kq);
       const tuChoi = kq === 'Từ chối liên hệ';
       $('span', phan('dung')).textContent = kq === 'Không nhu cầu' && (daMua || suCo) ? 'Lịch chăm sóc còn lại của khách vẫn giữ nguyên.' : 'Lưu xong sẽ hủy các lịch nhắc còn lại của khách này.';

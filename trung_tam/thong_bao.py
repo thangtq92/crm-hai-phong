@@ -162,7 +162,7 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
                 toi.append(i)
                 continue
             vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                            (i, loai, muc or r['muc'], tieu[:200], nd[:2000], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio())).rowcount
+                            (i, loai, muc or r['muc'], tieu[:200], nd[:20500], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio())).rowcount
             so += vao
             toi += [i] * vao
     if (muc or r['muc']) != 'biet':

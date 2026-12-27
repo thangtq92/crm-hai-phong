@@ -153,7 +153,8 @@
   const suaTin = async (id, nd) => { const r = await goi('sua', { id, nd }); NB.nhanTin([r.tin]); };
   const cuoiCuaToi = ds => ds?.filter(t => so(t) && t.tk_id === S.toi && !t.xoa && ['tin', 'viec'].includes(t.kieu) && !t.chuyen).at(-1);
   const thaIcon = (t, i) => {
-    const cu = t.icon, ai = cu?.[i] || [], co = !ai.includes(S.toi), m = { ...cu, [i]: co ? [...ai, S.toi] : ai.filter(a => a !== S.toi) }; if (!m[i].length) delete m[i];
+    const cu = t.icon, ai = cu?.[i] || [], co = !ai.includes(S.toi), m = {}; /* mỗi người một icon trên một tin: thả icon khác là thay icon cũ */
+    for (const [k, a] of Object.entries({ ...cu, [i]: ai })) { const con = a.filter(n => n !== S.toi); if (co && k === i) con.push(S.toi); if (con.length) m[k] = con; }
     t.icon = Object.keys(m).length ? m : undefined; veTin(); veCd(); goi('icon', { id: t.id, icon: i, co }).then(r => NB.nhanTin([r.tin])).catch(e => { t.icon = cu; veTin(); veCd(); loi(e); });
   };
 
@@ -222,6 +223,8 @@
     on(goc, 'input', '[data-tim]', tre(i => { const o = i || G('[data-tim]'); q = o.value.trim(); tim(); }, 220));
     bam('[data-cua]', b => { cua = b.dataset.cua; trangX = 1; veXem(true); }); bam('.phan-trang [data-trang]', b => { trangX = +b.dataset.trang; veXem(true); }); on(goc, 'change', '.phan-trang [name=moi]', s => { nho.dat('dong', s.value); trangX = 1; veXem(true); }); bam('[data-qua]', b => { trangX += +b.dataset.qua; veXem(true); }); bam('[data-doc-het]', b => App.lam(b, async () => { App.TB.dat(await App.TB.goi('tb/doc', { het: true })); await veXem(true); }));
     bam('[data-tin] [data-icon]', b => thaIcon(tinO(b), b.dataset.icon)); bam('[data-anh]', b => { const t = tinO(b); if (t && so(t)) NB.hopAnh(t, +b.dataset.anh); });
+    /* Tin dài, việc giao nhiều người: mở ra, thu lại; nhớ để lần vẽ sau vẫn giữ */
+    on(goc, 'click', '[data-mo-rong]', b => { const k = b.dataset.moRong, mo = !S.mo.has(k); mo ? S.mo.add(k) : S.mo.delete(k); const h = b.closest('[data-gon]'); h.classList.toggle('mo', mo); b.setAttribute('aria-expanded', String(mo)); $('span', b).textContent = mo ? 'Thu gọn' : b.dataset.chu; });
     on(goc, 'click', '[data-phieu]', b => { const t = tinO(b), nguoi = b.dataset.phieu; moMT(b, mt => mt.tuChat(t.id, +nguoi), `tuchat=${t.id}&nguoi=${nguoi}`); });
     on(goc, 'click', '[data-mo-phieu]', b => moMT(b, mt => mt.moViec(+b.dataset.moPhieu), 'viec=' + b.dataset.moPhieu)); on(goc, 'click', '[data-het-phieu]', () => App.TB.di(cua === 'giao' ? 'muc-tieu?tab=giao&giao=' + S.toi : 'muc-tieu?tab=toi')); on(goc, 'click', '[data-giao-viec]', b => moMT(b, mt => mt.giao({}), 'tao=0'));
     on(goc, 'change', '[data-viec]', async i => {

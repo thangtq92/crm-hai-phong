@@ -3,7 +3,9 @@
 (() => {
   const { goi, dat, di, LAM, VIEC } = App.TB;
   const hop = (tieuDe, ten, nut, truong, luu, bao) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="tb-hop-ten">${ten}</p>${truong}`, luu: async f => { await luu(f); App.toast(bao); } });
-  const oChu = (nhan, goi = '', bat = true) => o(nhan, html`<textarea name="nd" maxlength="300" rows="3" placeholder="${goi}"></textarea>`, { bat });
+  /* Hộp viết dài: ô chữ cao, có nút chèn icon */
+  const hopChu = (...t) => App.viecChung().then(c => { const d = hop(...t), i = $('textarea', d); c.oIcon(i); if (!camUng()) i.focus(); }, e => App.toast(e.message, 'loi'));
+  const oChu = (nhan, goi = '', bat = true, dai = 300) => o(nhan, html`<textarea name="nd" maxlength="${dai}" rows="${dai > 300 ? 6 : 3}" placeholder="${goi}"></textarea>`, { bat });
   /* v: {id, ten, han, duyet, xong_khi, lui}; t: tin (nếu bấm từ chuông); sau() gọi khi đã xong */
   App.TB._xuLy = (nut, k, { v, t }, sau) => {
     const buoc = (viec, ly_do = '') => goi('viec/buoc', { id: v.id, viec, ly_do }), xong = async () => { if (t && !t.doc) dat(await goi('tb/doc', { id: t.id, xac_nhan: true })); App.demViec?.(); sau?.(); }, ten = v?.ten || t?.tieu;
@@ -11,8 +13,8 @@
     if (k === 'lui_duoc' || k === 'lui_khong') return App.lam(nut, async () => { await goi('viec/lui-duyet', { id: v.lui.id, dong_y: k === 'lui_duoc' }); await xong(); }, k === 'lui_duoc' ? 'Đã lùi hạn' : 'Đã giữ hạn cũ');
     if (k === 'xong') return App.viecChung().then(c => c.ketQua({ ten, xong_khi: v.xong_khi, duyet: v.duyet, tieuDe: v.duyet ? 'Gửi duyệt việc này?' : '', nut: v.duyet ? 'Gửi duyệt' : '', bao: v.duyet ? 'Đã gửi duyệt' : 'Đã xong việc', gui: async r => { await goi('viec/buoc', { id: v.id, viec: k, ly_do: r.nd, anh: r.anh, link: r.link }); await xong(); } }), e => App.toast(e.message, 'loi'));
     if (k === 'tra') return hop('Trả lại để làm thêm', html`<b>${ten}</b>`, 'Trả lại', oChu('Cần sửa gì'), async f => { await buoc(k, f.nd); await xong(); }, 'Đã trả lại');
-    if (k === 'hoi') return hop('Hỏi lại người giao', html`<b>${ten}</b>`, 'Gửi câu hỏi', oChu('Bạn cần hỏi gì', 'Ví dụ: lấy danh sách khách ở đâu?'), async f => { await goi('tb/hoi', { ...(v ? { viec: v.id } : { tin: t.id }), nd: f.nd }); sau?.(); }, 'Đã gửi, người giao nhận được ngay');
-    if (k === 'tra_loi') return hop('Trả lời', html`<b>${t.tieu}</b><small class="mo">${t.nd}</small>`, 'Gửi', oChu('Câu trả lời'), async f => { await goi('tb/tra-loi', { id: t.hoi, nd: f.nd }); await xong(); }, 'Đã trả lời');
+    if (k === 'hoi') return hopChu('Hỏi lại người giao', html`<b>${ten}</b>`, 'Gửi câu hỏi', oChu('Bạn cần hỏi gì', 'Ví dụ: lấy danh sách khách ở đâu?', true, 20000), async f => { await goi('tb/hoi', { ...(v ? { viec: v.id } : { tin: t.id }), nd: f.nd }); sau?.(); }, 'Đã gửi, người giao nhận được ngay');
+    if (k === 'tra_loi') return hopChu('Trả lời', html`<b>${t.tieu}</b><small class="mo tb-hoi-nd">${t.nd}</small>`, 'Gửi', oChu('Câu trả lời', 'Viết dài bao nhiêu cũng được', true, 20000), async f => { await goi('tb/tra-loi', { id: t.hoi, nd: f.nd }); await xong(); }, 'Đã trả lời');
     if (k === 'lui') { const toi = congNgay(v.han < homNay() ? homNay() : v.han, 1); return hop('Xin lùi hạn', html`<b>${ten}</b><small class="mo">Hạn đang là ${fmt.ngay(v.han)}</small>`, 'Gửi', html`${o('Lùi tới ngày', oNgay('han', toi, { min: toi }), { bat: true })}${oChu('Lý do')}`, async f => { await goi('viec/lui', { viec: v.id, han: f.han, ly_do: f.nd }); sau?.(); }, 'Đã gửi, chờ người giao đồng ý'); }
   };
 

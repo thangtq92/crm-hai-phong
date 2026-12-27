@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 
-from . import nen, thong_bao, trao_doi_anh, viec_nguoi, viec_phan_hoi
+from . import nen, thong_bao, trao_doi_anh, trao_doi_phieu, viec_nguoi, viec_phan_hoi
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chuoi, ghi, route, rows, so_nguyen
 from .trao_doi_tin import khoa_gui, _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
@@ -31,7 +31,7 @@ def giao_viec(boi, pid, nd, ai, han='', lo='', khoa=None):
 
 @route('POST', '/tt/api/tc/viec')
 def giao(x):
-    """{p, nd, ai: [id], han: 'YYYY-MM-DDTHH:MM' hoặc rỗng}. Người nhận phải đang ở trong cuộc trò chuyện."""
+    """{p, nd, ai: [id], han: 'YYYY-MM-DDTHH:MM' hoặc rỗng, chi_tiet?: {xong_khi, mo_ta, muc, con, phoi, anh, link}}. Người nhận phải đang ở trong cuộc trò chuyện. Có chi tiết thì mở luôn phiếu cho từng người."""
     b, uid = x.body, x.user['id']
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
     _nguoi_nhan_con(x, p)
@@ -50,8 +50,15 @@ def giao(x):
             raise Loi('Hạn chưa đúng') from None
         if not dt.datetime.now() < h < dt.datetime.now() + dt.timedelta(days=732):
             raise Loi('Hạn phải sau lúc này')
+    ct, khoa = trao_doi_phieu.doc(b.get('chi_tiet')), khoa_gui(b['khoa']) if b.get('khoa') else None
     _qua_nhanh(uid, nd)
-    return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han, khoa=khoa_gui(b['khoa']) if b.get('khoa') else None))}
+    if not ct:
+        return {'tin': _xem(uid, giao_viec(x.user, p['id'], nd, ai, han, khoa=khoa))}
+    with ghi():
+        tid = giao_viec(x.user, p['id'], nd, ai, han, khoa=khoa)
+        trao_doi_phieu.mo(x, tid, nd, ai, han, ct)
+    T.danh_thuc(trong)  # lần báo trong khóa ghi tới trước khi việc được lưu
+    return {'tin': _xem(uid, tid)}
 
 
 

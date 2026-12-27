@@ -116,7 +116,7 @@ with May(8731) as m:
     k = secrets.token_hex(8)
     x1, x2 = (a.post(T + 'gui', {'p': P, 'nd': 'một lần', 'khoa': k})[1]['tin']['id'] for _ in range(2))
     kt('gửi lại cùng khóa thì vẫn một tin', x1 == x2)
-    bay = [gui(a, P, v)[0] for v in ('', '   ', 'x' * 4001, None, [], {})] + [a.post(T + 'gui', {'p': P, 'nd': 'x', 'khoa': v})[0] for v in (None, 'a b', '', 5)] + [gui(a, P, 'x', anh=v)[0] for v in ('x', [['../..', 1, 1]], [['a' * 24, 1, 1]], [1], [['a' * 24, 1, 1]] * 7)]
+    bay = [gui(a, P, v)[0] for v in ('', '   ', 'x' * 20001, None, [], {})] + [a.post(T + 'gui', {'p': P, 'nd': 'x', 'khoa': v})[0] for v in (None, 'a b', '', 5)] + [gui(a, P, 'x', anh=v)[0] for v in ('x', [['../..', 1, 1]], [['a' * 24, 1, 1]], [1], [['a' * 24, 1, 1]] * 7)]
     kt('nội dung bậy bị từ chối, không có lỗi 500', bay == [400] * 15, bay)
     kt('giữ xuống dòng, bỏ ký tự điều khiển', gui(a, P, 'dòng 1\r\ndòng 2\x07')[1]['tin']['nd'] == 'dòng 1\ndòng 2')
     # ---------- Icon ----------
@@ -124,6 +124,15 @@ with May(8731) as m:
     a.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': True})
     b.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': True})
     kt('thả icon, thả lại không cộng đôi', kq['icon'] == {'👍': [ID['b']]} and sorted(b.get(T + f'chu-de?goc={t1}')[1]['goc']['icon']['👍']) == [ID['a'], ID['b']])
+    doi = b.post(T + 'icon', {'id': t1, 'icon': '🎉', 'co': True})[1]['tin']['icon']
+    kt('mỗi người một icon: thả icon khác là thay icon cũ, icon người khác giữ nguyên', doi == {'👍': [ID['a']], '🎉': [ID['b']]}, doi)
+    sql('INSERT INTO tc_icon VALUES(?,?,?,?)', t1, '🔥', ID['b'], '2020-01-01T00:00:00')
+    kt('tin cũ từng thả nhiều icon chỉ hiện cái sau cùng', b.get(T + f'chu-de?goc={t1}')[1]['goc']['icon'] == doi)
+    kt('bỏ icon không phải của mình thì không đổi gì', b.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': False})[1]['tin']['icon'] == doi)
+    b.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': True})
+    kt('thay icon thì dọn cả icon thừa từ trước', sql('SELECT icon FROM tc_icon WHERE tin_id=? AND tk_id=?', t1, ID['b']) == [('👍',)])
+    dai_ = 'Dòng rất dài ' * 1500
+    kt('tin dài gần 20.000 chữ gửi được, giữ đủ chữ', gui(a, P, dai_)[1]['tin']['nd'] == dai_.strip())
     kt('bỏ icon', b.post(T + 'icon', {'id': t1, 'icon': '👍', 'co': False})[1]['tin']['icon'] == {'👍': [ID['a']]})
     kt('icon lạ bị từ chối', [a.post(T + 'icon', {'id': t1, 'icon': v, 'co': True})[0] for v in ('<b>', 'abc', None, {})] == [400] * 4)
     # ---------- Chủ đề ----------

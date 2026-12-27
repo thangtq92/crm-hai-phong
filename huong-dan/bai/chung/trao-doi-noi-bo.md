@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
+tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -27,6 +27,10 @@ xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin n�
 4. Câu trả lời cả nhóm cần thấy thì tích [[Gửi cả vào nhóm]].
 
 Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm bên trái, có ảnh và tên. Tin nhắc tên bạn có nền vàng.
+
+Tin dài bao nhiêu cũng gửi được, tối đa 20.000 chữ. Tin dài tự thu gọn trong khung chat, bấm [[Xem thêm]] để đọc hết.
+
+Mỗi người thả một icon trên một tin. Thả icon khác thì icon mới thay icon cũ, bấm lại đúng icon đó là bỏ.
 
 Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
@@ -74,17 +78,28 @@ Nút Thu hồi mờ đi khi trong các tin đã chọn có tin của người kh
 ## Giao việc ngay trong nhóm
 
 :::hinh nb-viec Hộp Giao việc
-nd | [[Việc cần làm]] | Một câu, bắt đầu bằng động từ.
+nd | [[Việc chính]] | Một câu, bắt đầu bằng động từ. Gõ @ để chọn cả nhóm hoặc từng người.
+ai | [[Người phụ trách chính]] | Bấm [[Chọn người]], hoặc [[Cả nhóm]]. Nhiều người thì mỗi người báo xong riêng.
 han | [[Hạn]] | Chọn giờ, hoặc bấm nút giờ có sẵn.
-ai | [[Người làm]] | Chọn được nhiều người, ai xong thì người đó tự tích.
+phoi | [[Người phối hợp]] | Cùng làm, không phải báo xong.
+xong | [[Thế nào là xong]] | Cần ghi khi việc có chi tiết.
 gui | [[Giao việc]] | Việc hiện trong nhóm và báo riêng cho người nhận.
 :::
 
-CRM nhắc trước hạn 30 phút và khi tới hạn. Người nhận thả 👀 hoặc trả lời tin trong 30 phút giờ làm. Làm xong thì tích vào ô cạnh tên mình, ghi kết quả hoặc gửi ảnh, người giao nhận được báo. Xem lại mọi việc ở mục [[Việc được giao]]. Quản lý có thêm nút [[Giao việc]] ở đó để giao việc có nhiều người, việc con, ảnh và link.
+Việc nhỏ chỉ cần ba mục: việc chính, người phụ trách, hạn. Việc lớn hơn thì điền thêm người phối hợp, việc cần làm, việc con, mô tả, ảnh hoặc link ngay trong hộp này. Có một trong các mục đó thì CRM mở luôn phiếu việc cho từng người phụ trách.
+
+| Bạn muốn | Cách chọn |
+|---|---|
+| Ai cũng phải làm và báo xong | [[Cả nhóm]] ở Người phụ trách chính |
+| Một người lo, mọi người góp sức | Một người ở Người phụ trách chính, [[Cả nhóm]] ở Người phối hợp |
+
+Việc giao từ ba người trở lên hiện gọn: bao nhiêu người đã xong, còn chờ ai. Bấm [[Xem từng người]] để xem kết quả của từng người.
+
+CRM nhắc trước hạn 30 phút và khi tới hạn. Người nhận thả 👀 hoặc trả lời tin trong 30 phút giờ làm. Làm xong thì tích vào ô cạnh tên mình, ghi kết quả hoặc gửi ảnh, người giao nhận được báo. Xem lại mọi việc ở mục [[Việc được giao]].
 
 Việc này cũng hiện ở màn Việc của tôi của người làm, chung chỗ với việc quản lý giao, xem [Nhận và báo xong việc được giao](viec-duoc-giao). Đánh dấu xong ở chỗ nào thì chỗ kia cũng xong.
 
-Việc cần chia nhỏ hay ghi cách làm thì bấm [[Thêm chi tiết, việc con]] ngay dưới việc trong chat. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
+Đã giao nhanh rồi mới cần ghi thêm thì bấm [[Chi tiết]] cạnh tên người làm. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
 
 :::luu-y
 Phiếu chép lại lời việc trong chat. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu, kể cả khi việc giao qua tin nhắn riêng.
