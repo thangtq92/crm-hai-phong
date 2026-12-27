@@ -70,6 +70,8 @@
     "van-phong": "nhin-ca-cong-ty#xem-van-phong-dang-lam-gi",
     "nhan-vien": "ho-so-nhan-vien",
     "cham-cong": "cham-cong#dat-ca-lam",
+    "cham-cong.loi": "diem-danh#lo-diem-danh-thi-giai-trinh",
+    "bang-cong.loi": "diem-danh#quan-ly-xem-va-xet-loi",
     "don-tu": "don-tu",
     "bang-cong": "chot-cong-tinh-luong",
     "bang-luong": "chot-cong-tinh-luong#tinh-luong-trinh-va-duyet",
@@ -78,7 +80,7 @@
     "du-an": "tai-khoan-du-an#xem-va-mo-them-du-an",
     "nhan-su": "tai-khoan-du-an",
     "cai-dat-ht": "cai-dat-he-thong",
-    "thong-bao": "thong-bao",
+    "thong-bao": "thong-bao", "chat-nb": "trao-doi-noi-bo",
     "gui-tb": "thong-bao#gui-tin-cho-nhan-vien",
     "gui-tb.theo-doi": "thong-bao#theo-doi-ai-da-xem-ai-da-lam-xong",
     "suc-khoe": "suc-khoe-he-thong",
@@ -118,9 +120,10 @@
           "bai": [
             "mot-ngay-voi-crm",
             "cham-cong",
+            "diem-danh",
             "don-tu",
             "cong-luong-cua-toi",
-            "thong-bao"
+            "trao-doi-noi-bo", "thong-bao"
           ]
         }
       ]

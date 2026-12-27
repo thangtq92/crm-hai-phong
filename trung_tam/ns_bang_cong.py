@@ -294,10 +294,12 @@ def theo_thang(x):
     # Công chuẩn tới hết hôm qua: giữa tháng nhìn vào biết ai đang hụt
     tu, qua = N.dau_cuoi(t)[0], (dt.date.fromisoformat(nay) - dt.timedelta(1)).isoformat()
     goc = {n['id']: n for n in _nhan_vien(tu, nay)} if t == nay[:7] and not c else {}
+    from .ns_loi_ngay import ngay_lo  # hai tệp gọi lẫn nhau
+    lo = ngay_lo([r['nv']['id'] for r in ds], *N.dau_cuoi(t))
     for r in ds:
         r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
-        r['ngay'] = {d: _o_gon(k) for d, k in r['ngay'].items()}
+        r['ngay'] = {d: _o_gon(k) | ({'dd_lo': 1} if (r['nv']['id'], d) in lo else {}) for d, k in r['ngay'].items()}
         if not nv:
             r['phep'] = None
     truoc = (dt.date.fromisoformat(nay[:7] + '-01') - dt.timedelta(1)).isoformat()[:7]

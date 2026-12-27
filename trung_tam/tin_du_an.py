@@ -8,7 +8,7 @@ import logging
 import os
 from urllib.parse import quote
 
-from . import cai_dat_ht, du_an, nen, thong_bao
+from . import cai_dat_ht, du_an, nen, thong_bao, trao_doi_ht
 from .nen import Loi, bay_gio, ghi, hom_nay, rows
 
 GIO = (0, 24) if os.environ.get('HP_TB_NHIP') else (7, 21)  # ngoài giờ này không hỏi; việc trong đêm gom lại báo một lần lúc 7 giờ sáng. Bài kiểm thì chạy cả ngày
@@ -85,6 +85,7 @@ def nhan(ma, ten, kq):
     for t in kq['su_kien']:
         if not la(t):
             thong_bao.bao(t['loai'], ai(t), t['nhieu'].replace('{n}', str(t['n'])), t['nd'], _duong(ma, t['duong']), t['nut'], ten, gop=f"{ma}:{t['nhieu'][:60]}", nhieu=t['nhieu'], cong=t['n'], giu_nd=True)
+    trao_doi_ht.du_an(ma, ten, kq)
     nay = hom_nay()
     if dt.datetime.now().hour >= SANG or GIO[0] == 0:
         for t in kq['dau_ngay']:
@@ -164,12 +165,12 @@ def tom_tat(nay=None):
         dong.append(f"{r['ten']}: {_tien(ds)}, {don} đơn" + (f', hủy hoặc hoàn {hong}' if hong else '') + '.')
         nhan_ = json.loads(r['nhan'] or '{}').get('tom_tat', [])
         ai = {t for i, t in _nguoi(r['ma']).items() if i in nhan_} - sep
-        if not ai:
-            continue
         n = json.loads(r['nay'] or '{}')
         con = [f'{n[k]} {t}' for k, t in (('chua_giao_ai', 'khách chưa có ai nhận'), ('qua_han', 'việc quá hạn'), ('su_co_mo', 'sự cố chưa xong')) if n.get(k)]
-        thong_bao.bao('tom_tat', ai, f'{dau}: {_tien(ds)}', f"{don} đơn, {moi} khách mới" + (f', hủy hoặc hoàn {hong} đơn' if hong else '') + f"{_so_sanh(ds, cu.get('doanh_so'))}." + (f" Còn {', '.join(con)}." if con else ''),
-                      f"/{r['ma']}/#dashboard?ky=qua", 'Xem số', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")
+        tin = (f'{dau}: {_tien(ds)}', f"{don} đơn, {moi} khách mới" + (f', hủy hoặc hoàn {hong} đơn' if hong else '') + f"{_so_sanh(ds, cu.get('doanh_so'))}." + (f" Còn {', '.join(con)}." if con else ''),
+               f"/{r['ma']}/#dashboard?ky=qua")
+        trao_doi_ht.tom_tat(r['ma'], r['ten'], *tin)
+        thong_bao.bao('tom_tat', ai, *tin, 'Xem số', r['ten'], khoa=f"tom-tat:{r['ma']}:{nay}")
     if da:
         thong_bao.bao('tom_tat', sep, f'{dau}: {_tien(tong)}', f"{len(da)} dự án{_so_sanh(tong, tong_cu)}. " + ' '.join(dong), 'tong-quan?ky=qua', 'Xem tổng quan', 'Mọi dự án', khoa=f'tom-tat:tat-ca:{nay}')
 

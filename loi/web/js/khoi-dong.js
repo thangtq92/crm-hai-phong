@@ -3,7 +3,7 @@
 /* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, kéo khách về, chăm khách, đơn và kho, xem số, rồi tới kết nối và cài đặt.
    Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
 const NHOM_MAN = [
-  ['Hằng ngày', ['dashboard', 'viec', 'tin-nhan', 'lich', 'tro-ly']],
+  ['Hằng ngày', ['dashboard', 'viec', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly']],
   ['Marketing', ['mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
   ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
@@ -27,7 +27,7 @@ const cacNhom = (vao = App.duocVao) => {
     if (!g) n.splice(-1, 0, g = [p.nhom, []]);
     g[1].push(id);
   }
-  return n.map(([ten, ds]) => [ten, ds.filter(id => App.pages[id] && vao(id))]).filter(x => x[1].length);
+  return n.map(([ten, ds]) => [ten, ds.filter(id => App.pages[id] && (App.pages[id].chung ? App.duocVao(id) : vao(id)))]).filter(x => x[1].length);
 };
 
 /* Màn mở đầu: Dashboard cho mọi tài khoản, riêng Sale (được chia khách, chỉ xem số của mình) là Việc hôm nay */
@@ -97,11 +97,11 @@ App.mo = async () => {
   const daCo = App.trungTam ? await som[1] || await trungTam('cua-toi').catch(() => null) : null, khac = !!daCo && (daCo.ds.length > 1 || daCo.tong_quan || daCo.nhan_su);
   App.duAn = daCo;
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
-  /* Thanh dưới điện thoại: ba màn hay dùng nhất của từng việc, nút cộng ở giữa để tạo nhanh, còn lại trong Thêm. Thiếu màn thì lấy thêm màn quảng cáo */
+  /* Thanh dưới điện thoại: ba màn hay dùng nhất của từng việc, Chat nội bộ, nút cộng ở giữa để tạo nhanh, còn lại trong Thêm. Thiếu màn thì lấy thêm màn quảng cáo */
   const goiKhach = App.co('ghi') && !App.co('xem_het') && ds.includes('viec');
-  const duoi = [...new Set([...(goiKhach ? ['viec', 'don', 'tin-nhan', 'khach', 'tro-ly'] : ['dashboard', 'don', 'bao-cao', 'viec', 'khach', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).slice(0, App.co('ghi') ? 3 : 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
-  const dem = m => ['viec', 'cham-diem', 'tin-nhan'].includes(m) ? html`<em data-dem="${m}"></em>` : '';
-  const TEN_NGAN = { viec: 'Việc', 'tin-nhan': 'Tin nhắn', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Tổng quan', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
+  const duoi = [...new Set([...(goiKhach ? ['viec', 'don', 'tin-nhan', 'khach', 'tro-ly'] : ['dashboard', 'don', 'bao-cao', 'viec', 'khach', 'lich']), 'mkt-noi-dung', 'dao-ads', 'phan-tich', 'mkt-quang-cao', 'mkt-nghien-cuu', ...ds])].filter(m => ds.includes(m)).filter(m => m !== 'chat-nb').slice(0, (App.co('ghi') ? 3 : 4) - (App.duocVao('chat-nb') ? 1 : 0)).concat(App.duocVao('chat-nb') ? 'chat-nb' : []).sort((a, b) => ds.indexOf(a) - ds.indexOf(b));
+  const dem = m => ['viec', 'cham-diem', 'tin-nhan', 'chat-nb'].includes(m) ? html`<em data-dem="${m}"></em>` : '';
+  const TEN_NGAN = { viec: 'Việc', 'tin-nhan': 'Tin nhắn', 'chat-nb': 'Chat', khach: 'Khách', don: 'Đơn', 'tro-ly': 'Gọi', dashboard: 'Tổng quan', 'bao-cao': 'Báo cáo', lich: 'Lịch', 'mkt-noi-dung': 'Nội dung', 'mkt-quang-cao': 'Quảng cáo', 'mkt-nghien-cuu': 'Nghiên cứu', 'dao-ads': 'Camp', 'phan-tich': 'Phân tích' };
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten, nhomDong = new Set((nho.lay('nhom-dong') || '').split('|').filter(Boolean));
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = App.co('ghi');
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
@@ -169,7 +169,7 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.(); App.hoiChat?.();
+  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.(); App.hoiChat?.();
 };
 
 App._ve = async giuCuon => {

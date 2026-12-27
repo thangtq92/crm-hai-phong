@@ -250,8 +250,8 @@ const App = {
   lenDon: () => App.co('don_tao') && (!App.meta?.don_ngoai || App.dayBat()),
   donKhoa: d => !!d.nguon && d.nguon === App.meta?.don_ngoai?.ma && !App.dayBat(),
   donPos: d => App.dayBat() && (d.nguon === App.meta.don_ngoai.ma || !!d.day),
-  /* Trang tự hiện khi có quyền trùng id; trang nhiều quyền thì khai quyen:[...]. Dự án tắt màn nào (tat_man trong du_an.json) thì không ai vào màn đó */
-  duocVao: id => !!App.pages[id] && !App.meta?.du_an?.tat_man?.includes(id) && App.co(...(App.pages[id].quyen || [id])),
+  /* Trang tự hiện khi có quyền trùng id; trang nhiều quyền thì khai quyen:[...]. chung: true = ai vào dự án cũng có. Dự án tắt màn nào (tat_man trong du_an.json) thì không ai vào màn đó */
+  duocVao: id => !!App.pages[id] && (!!App.pages[id].chung || !App.meta?.du_an?.tat_man?.includes(id) && App.co(...(App.pages[id].quyen || [id]))),
   /* App.page('viec', { ten:'Việc hôm nay', icon:'viec', quyen:['a','b'] (bỏ trống = quyền trùng id), async render(el, q){} }) */
   page(id, def) { const cu = App.pages[id]; if (cu?._sau) def.ten = cu.ten; App.pages[id] = def; },
   /* Màn nằm ở gói tải sau (giao_dien.py): menu có đủ tên, quyền; bấm vào mới tải phần vẽ rồi vẽ như thường */

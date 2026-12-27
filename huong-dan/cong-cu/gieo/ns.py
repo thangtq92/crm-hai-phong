@@ -28,7 +28,7 @@ def main():
             f.write(f'{d}T15:05:00')
     sys.path[:0] = [KHO, os.path.join(KHO, 'trung_tam', 'kiem')]
     import ns_mau
-    from trung_tam import nen, ns_bang_cong, ns_ho_so, ns_luong
+    from trung_tam import nen, ns_bang_cong, ns_diem_danh, ns_ho_so, ns_luong
     from trung_tam import ns_nen as N
     c = nen.db()
     if N.db().execute('SELECT 1 FROM nhan_vien').fetchone():
@@ -46,6 +46,7 @@ def main():
             d -= dt.timedelta(1)
             n -= d.isoweekday() < 6
         return d.isoformat()
+    ns_diem_danh.khoi_tao()
     with N.ghi() as d:
         ns_mau.nap(N, nen.chen, ns_ho_so, tk)
         ma = {r['ma']: r['id'] for r in d.execute('SELECT id,ma FROM nhan_vien')}
@@ -55,6 +56,10 @@ def main():
         d.execute("DELETE FROM cham WHERE nv_id=? AND ngay=? AND loai='ra'", (ma['HP04'], lam_gan(3)))
         if nay.isoweekday() < 7 and nay.hour >= 9:
             nen.chen(d, 'cham', {'nv_id': ma['HP01'], 'ngay': nay.date().isoformat(), 'luc': f'{nay.date()}T08:24:10', 'loai': 'vao', 'vp': 1, 'tao': nay.isoformat()})
+        # Hai lượt lỡ điểm danh: một đã giải trình chờ xem, một chưa
+        for m, n, gt in (('HP04', 2, 'Đang họp với khách ở phòng họp'), ('HP05', 4, '')):
+            i = lam_gan(n)
+            nen.chen(d, 'diem_danh', {'nv_id': ma[m], 'ngay': i, 'hen': f'{i}T10:20:00', 'goi': f'{i}T10:20:00', 'het': f'{i}T10:30:00', 'tt': 'lo', 'giai_trinh': gt, 'gt_luc': gt and f'{i}T11:00:00'})
         if not gia:
             N.dat_cai('bat_buoc', False)
     ns_mau.chot_so(nen, N, ns_bang_cong, ns_luong, tk)

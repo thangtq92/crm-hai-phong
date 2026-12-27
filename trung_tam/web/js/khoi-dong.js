@@ -2,8 +2,8 @@
 /* Khung Trung tâm: menu, điều hướng (cổng đăng nhập ở dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'muc-tieu', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
-const NHOM_ND = [['', ['chon', 'muc-tieu', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
+const NHOM_QT = [['', ['tong-quan', 'muc-tieu', 'chat-nb', 'van-phong', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky']]];
+const NHOM_ND = [['', ['chon', 'muc-tieu', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;
 /* Link gửi cho nhau: /<dự án>/<màn>, /admin/<màn>, /toi/<màn>. Máy chủ trả tên và ảnh của màn cho Zalo, Facebook (man_hinh.py); đăng nhập xong thì vào màn thật */
@@ -12,7 +12,7 @@ const LINK_MAN = location.pathname.match(/^\/([a-z][a-z0-9-]{1,30})\/([a-z][a-z0
 const TEN_KHU = QT ? 'Quản trị' : 'Trang làm việc';
 let CTY = 'Hải Phong', _luot = 0, _cua = null, _toi = '';
 /* Có dự án thì màn đầu luôn là chọn dự án; chưa được gắn dự án nào mới vào màn quản trị */
-const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'muc-tieu', 'thong-bao'].includes(i))) || 'chon';
+const manDau = ds => QT ? ['tong-quan', 'don-tu'].find(i => ds.includes(i)) || ds[0] : (!_cua.ds.length && ds.find(i => !['chon', 'muc-tieu', 'chat-nb', 'thong-bao'].includes(i))) || 'chon';
 App.laQT = () => !!App.me && App.me.vai !== 'thanh_vien';
 /* Màn thuộc khu đang mở. Người quản trị: bảng công cả công ty ở /admin; chưa có hồ sơ nhân viên thì khu làm việc không có chấm công, đơn từ */
 const oKhu = id => App.duocVao(id) && (QT ? QT_MAN.includes(id) && (id !== 'cham-cong' || App.me.ns.hr)
@@ -86,8 +86,8 @@ App.mo = async () => {
   if (MAN.includes(vaiTro)) location.hash = '#' + vaiTro;
   if (App.pages['cham-cong'] && QT) App.pages['cham-cong'].ten = 'Ca làm việc';
   const ds = manKhu(), gon = localStorage.getItem('tt:gon') === '1' || (localStorage.getItem('tt:gon') == null && innerWidth < 1180);
-  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', chon: 'Vào dự án', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
-  const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), ...(QT ? [] : ['muc-tieu', 'chon']), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k).slice(0, 4).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
+  const dau = manDau(ds), TEN_NGAN = { 'tong-quan': 'Tổng quan', 'muc-tieu': 'Giao việc', 'van-phong': 'Văn phòng', 'ban-do': 'Bản đồ', chon: 'Vào dự án', 'chat-nb': 'Chat', 'thong-bao': 'Thông báo', 'gui-tb': 'Gửi tin', 'cai-dat-ht': 'Cài đặt', 'du-an': 'Dự án', 'nhan-su': 'Tài khoản', 'nhat-ky': 'Nhật ký', 'so-loi': 'Sổ lỗi', 'suc-khoe': 'Sức khỏe', 'kiem-so': 'Kiểm số', 'cham-cong': QT ? 'Ca làm' : 'Chấm công', 'don-tu': 'Đơn từ', 'bang-cong': 'Bảng công', 'nhan-vien': 'Nhân viên', 'ho-so-toi': 'Hồ sơ', 'bang-luong': 'Bảng lương', 'phieu-luong': 'Lương' }, demO = i => html`<em data-dem="${i}"></em>`;
+  const duoi = ds.length > 5 ? [...(App.me.vai === 'ke_toan' ? ['bang-luong'] : []), ...(App.me.ns.cham && !QT ? ['cham-cong'] : []), ...(QT ? [] : ['muc-tieu', 'chon']), 'don-tu', 'bang-cong', dau, ...ds].filter((i, k, a) => ds.includes(i) && a.indexOf(i) === k && i !== 'chat-nb').slice(0, ds.includes('chat-nb') ? 3 : 4).concat(ds.includes('chat-nb') ? 'chat-nb' : []).sort((a, b) => ds.indexOf(a) - ds.indexOf(b)) : ds;
   const ra = async () => { await api.post('/tt/api/ra').catch(() => { }); App.me = null; location.hash = ''; App.dangNhap(); };
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */
   const sangKhu = QT ? { ten: 'Về trang làm việc', icon: 'phai', duong: _cua.ds.length ? '/' : '/?o=1' } : App.laQT() ? { ten: 'Quản trị', icon: 'caidat', duong: '/admin' } : null;
@@ -111,7 +111,7 @@ App.mo = async () => {
   });
   on(goc, 'click', 'a[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); });
   on(goc, 'click', '#gon', () => localStorage.setItem('tt:gon', goc.classList.toggle('gon') ? '1' : '0'));
-  await App._ve(); App.demViec(); App.chamNhanh(); App.chuong();
+  await App._ve(); App.demViec(); App.chamNhanh(); App.chuong(); App.chatNB();
   if (_toi === 'mk') App.doiMatKhau();
 };
 

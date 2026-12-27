@@ -2,7 +2,7 @@
 /* Chuông thông báo, dùng chung cho Trung tâm và mọi dự án. Dữ liệu ở Trung tâm (/tt/api/tb). Trung tâm hỏng hoặc chậm thì chỉ không có số trên chuông.
    App.TB: phần vẽ một tin và mở tin, màn Thông báo của tôi dùng lại */
 (() => {
-  const TT = document.documentElement.dataset.ma === 'tt', nhip = () => mangYeu() ? 40000 : document.hidden ? 30000 : 12000; /* đang mở thì hỏi dày để tin tới gần như ngay */
+  const TT = document.documentElement.dataset.ma === 'tt', nhip = () => mangYeu() ? 40000 : document.hidden ? D?.ddHoi ? 15000 : 30000 : 12000; /* đang mở thì hỏi dày để tin tới gần như ngay */
   let D = null, luc = 0, dangTai = false, bang = null;
   const goi = (duong, than) => TT ? than ? api.post('/tt/api/' + duong, than) : api._goi('/tt/api/' + duong) : trungTam(duong, than);
   const co = () => !!App.me && (TT || !!App.trungTam);
@@ -23,6 +23,7 @@
       if (man == null || noi !== location.pathname) return App.roi(duong);
       const [id, q] = man.split('?'); return App.diToi(id, Object.fromEntries(new URLSearchParams(q))); /* đang ở chính dự án này: chỉ đổi màn */
     }
+    if (duong.startsWith('chat-nb') && App.NB) return App.diToi('chat-nb', Object.fromEntries(new URLSearchParams(duong.split('?')[1]))); /* chat mở được ngay ở nơi đang đứng */
     const admin = laQT() && !RIENG.test(duong), khu = duong.startsWith('thong-bao') && TT ? QT : admin;
     if (TT && khu === QT) { const [id, q] = duong.split('?'); return App.diToi(id, Object.fromEntries(new URLSearchParams(q))); }
     App.roi((khu ? '/admin#' : '/?o=1#') + duong);
@@ -55,7 +56,7 @@
     const ngay = s => s === homNay() ? 'Hôm nay' : s === congNgay(homNay(), -1) ? 'Hôm qua' : thuNgay(s);
     return ds.map(t => { const k = t.doc ? t.luc.slice(0, 10) : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${t.doc ? 'da' : k}">${t.doc ? html`${ngay(k)}<small>Đã đọc</small>` : MUC[k]}</h3>` : ''}${dong(t)}`; });
   };
-  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi }; luc = Date.now(); hien(); };
+  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); if ('dd' in r) App.diemDanh?.(r.dd); };
   /* Gắn cho mọi nơi có danh sách tin: lay() trả mảng tin đang hiện, sau() gọi khi có tin vừa đọc */
   const gan = (el, lay, sau) => {
     const tin = b => lay().find(t => t.id === +b.closest('[data-tin]').dataset.tin);

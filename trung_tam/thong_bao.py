@@ -33,6 +33,7 @@ LOAI = {
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
+    'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
@@ -40,6 +41,8 @@ LOAI = {
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
+    'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
+    'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
@@ -109,7 +112,7 @@ def nhan_duoc(u):
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:
-        kq.append('nhac_ca')
+        kq += ['nhac_ca', 'diem_danh']
     if n:
         kq.append('don_kq')
     if N.la_hr(u) or n and N.cap_duoi(n['id']):
@@ -120,7 +123,7 @@ def nhan_duoc(u):
         kq.append('luong_cho')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat', 'cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -178,11 +181,13 @@ COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 @route('GET', '/tt/api/tb/dem')
 def dem(x):
     """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
+    from . import ns_diem_danh  # hai tệp gọi lẫn nhau
     r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
     if r[2]:
         x.db.execute("UPDATE tb_tin SET nhan=? WHERE tai_khoan_id=? AND doc='' AND nhan=''", (bay_gio(), x.user['id']))
     moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
-    return {'chua': r[0], 'gap': r[1], 'moi': moi}
+    # dd: lượt điểm danh đang chờ người này bấm; dd_hoi: đang trong ca nên thẻ trình duyệt bị ẩn cũng phải hỏi
+    return {'chua': r[0], 'gap': r[1], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
 
 
 def trang(q):
@@ -311,11 +316,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, viec_nhac
+    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, viec_nhac
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

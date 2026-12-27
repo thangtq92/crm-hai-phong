@@ -59,7 +59,9 @@ class Loi(Exception):
 
 
 class Tep:
-    """Trả về để trình duyệt tải tệp. xem=True: hiện thẳng (ảnh)."""
+    """Trả về để trình duyệt tải tệp. xem=True: hiện thẳng (ảnh). giu: cách trình duyệt được nhớ tệp này."""
+    giu = 'no-store'
+
     def __init__(self, name, mime, data, xem=False):
         self.name, self.mime, self.data, self.xem = name, mime, data, xem
 
