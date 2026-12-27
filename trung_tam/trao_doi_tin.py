@@ -149,8 +149,13 @@ def _nguoi_nhan_con(x, p):
 
 
 def bao_nhac(x, p, tid, nhac):
-    """Người được nhắc tên mà đang không mở CRM thì có thêm tin ở chuông; người đang mở thì chat tự báo."""
-    ai = set(nhac) - set(T.dang_mo())
+    """Người được nhắc tên, người nhận tin riêng mà đang không mở CRM thì có thêm tin ở chuông và trên màn hình máy; người đang mở thì chat tự báo."""
+    mo = set(T.dang_mo())
+    if p['kieu'] == 'rieng':
+        kia = {int(i) for i in p['cap'].split(':')} - {x.user['id']} - mo
+        thong_bao.bao('nhac_ten', kia, f"{x.user['ten']} nhắn tin cho bạn", '', f"chat-nb?p={p['id']}&tin={tid}", 'Mở chat', 'Chat nội bộ', gop=f"tc:{p['id']}", nhieu=f"{x.user['ten']} gửi {{n}} tin cho bạn")
+        return
+    ai = set(nhac) - mo
     if ai:
         noi = f"nhóm {p['ten']}" if p['kieu'] == 'nhom' else 'tin nhắn riêng'
         thong_bao.bao('nhac_ten', ai, f"{x.user['ten']} nhắc tên bạn trong {noi}", '', f"chat-nb?p={p['id']}&tin={tid}", 'Mở chat', 'Chat nội bộ', gop=f"tc:{p['id']}", nhieu='{n} tin nhắc tên bạn trong ' + noi)

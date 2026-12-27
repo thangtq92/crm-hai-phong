@@ -287,7 +287,8 @@ def cai_dat(x):
     nv = rows(N.db().execute('SELECT * FROM nhan_vien WHERE nghi_viec=0 ORDER BY ten'))
     thuoc = {n['id']: n['ca_id'] if n['ca_id'] in ca else dau for n in nv}
     return {'ca': [{'id': i, **c, 'mac_dinh': i == dau, 'nv': [k for k, v in thuoc.items() if v == i]} for i, c in ca.items()], 'nv': N.gon(nv),
-            'mang_vp': cd['mang_vp'], 'chi_vp': bool(cd['chi_vp']), 'bat_buoc': bool(cd['bat_buoc']), 'dd_bat': bool(cd['dd_bat']), 'dd_phut': cd['dd_phut'], 'ip': mang_cua(x.ip), 'vp': trong_vp(x.ip, cd['mang_vp']), 'chu': x.la('chu')}
+            'mang_vp': cd['mang_vp'], 'chi_vp': bool(cd['chi_vp']), 'bat_buoc': bool(cd['bat_buoc']), 'dd_bat': bool(cd['dd_bat']), 'dd_phut': cd['dd_phut'], 'ip': mang_cua(x.ip), 'vp': trong_vp(x.ip, cd['mang_vp']), 'chu': x.la('chu'),
+            **{k: v for f in THEM_CAI for k, v in f().items()}}
 
 
 def _doc_lich(v):
@@ -403,7 +404,8 @@ def _luu_bat_buoc(x):
         nen.nhat_ky(x.user['id'], 'Đổi cách chấm công', 'Phải bắt đầu làm việc mới dùng CRM' if bat else 'Không bắt buộc bắt đầu làm việc khi vào CRM')
 
 
-LUU = {'ca': _luu_ca, 'xoa_ca': _xoa_ca, 'mang': _luu_mang, 'bat_buoc': _luu_bat_buoc}  # ns_diem_danh.py thêm 'diem_danh'
+LUU = {'ca': _luu_ca, 'xoa_ca': _xoa_ca, 'mang': _luu_mang, 'bat_buoc': _luu_bat_buoc}  # ns_diem_danh.py thêm 'diem_danh', ns_khong_dung.py thêm 'khong_dung'
+THEM_CAI = []  # hàm trả thêm các mục cho màn cài đặt, mảng khác tự gắn vào
 
 
 @route('POST', '/tt/api/ns/cong/cai-dat')
