@@ -1,0 +1,37 @@
+---
+ten: Nhận và báo xong việc được giao
+hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
+tom: Mở Việc của tôi. Làm việc ưu tiên trước, xong thì gửi duyệt kèm một câu kết quả.
+ai: moi_nguoi
+man: muc-tieu
+tep: trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/web/js/giao-viec.js
+tiep: mot-ngay-voi-crm, thong-bao
+---
+Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
+
+Mở màn Mục tiêu và việc ở trang làm việc chung. Đang ở trong một dự án thì bấm vào tên mình, chọn Việc của tôi, mục tiêu.
+
+:::hinh gv-toi Việc của tôi trên điện thoại
+uu | [[Ưu tiên tuần này]] | Làm nhóm này trước, nhiều nhất {{trung_tam/giao_viec.py:UU_TIEN}} việc.
+han | Hạn | Chữ đỏ là đã trễ.
+gui | [[Gửi duyệt]] | Xong thì bấm, ghi một câu kết quả.
+them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý trực tiếp sẽ duyệt.
+:::
+
+## Từ lúc nhận tới lúc xong
+
+1. Có việc mới thì chuông báo. Đọc phần Xong khi, chưa rõ thì hỏi lại ngay rồi hãy bấm [[Nhận việc]].
+2. Làm xong, bấm [[Gửi duyệt]]. Việc không cần duyệt thì nút là [[Đã xong]].
+3. Bị trả lại thì lý do hiện ngay trên việc. Sửa rồi gửi lại.
+
+Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm nay và ngày mai vào một tin chuông.
+
+:::luu-y
+Thấy không kịp hạn thì báo người giao sớm để họ dời. Người làm không tự đổi hạn được.
+:::
+
+## Con số mình đứng tên
+
+Bạn đứng tên kết quả nào thì nó hiện ở mục [[Kết quả tôi chịu trách nhiệm]]. Kết quả nhập tay thì bấm [[Nhập số]], ghi tổng từ đầu quý tới nay, không phải số của riêng tuần này.
+
+Việc gọi, nhắn khách hằng ngày không nằm ở đây. Vẫn làm ở màn Việc hôm nay của từng dự án, xem [Một ngày với CRM](mot-ngay-voi-crm).

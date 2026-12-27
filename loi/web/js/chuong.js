@@ -2,7 +2,7 @@
 /* Chuông thông báo, dùng chung cho Trung tâm và mọi dự án. Dữ liệu ở Trung tâm (/tt/api/tb). Trung tâm hỏng hoặc chậm thì chỉ không có số trên chuông.
    App.TB: phần vẽ một tin và mở tin, màn Thông báo của tôi dùng lại */
 (() => {
-  const TT = document.documentElement.dataset.ma === 'tt', NHIP = 60000;
+  const TT = document.documentElement.dataset.ma === 'tt', nhip = () => mangYeu() ? 40000 : document.hidden ? 30000 : 12000; /* đang mở thì hỏi dày để tin tới gần như ngay */
   let D = null, luc = 0, dangTai = false, bang = null;
   const goi = (duong, than) => TT ? than ? api.post('/tt/api/' + duong, than) : api._goi('/tt/api/' + duong) : trungTam(duong, than);
   const co = () => !!App.me && (TT || !!App.trungTam);
@@ -28,9 +28,27 @@
     App.roi((khu ? '/admin#' : '/?o=1#') + duong);
   };
   const MUC = { gap: 'Gấp', lam: 'Cần làm', biet: 'Để biết' };
+  /* ---------- Xử lý ngay trên tin ---------- */
+  const VIEC = [['Chờ nhận', 'moi'], ['Đang làm', 'dang'], ['Chờ duyệt', 'chu-y'], ['Đã xong', 'tot']];
+  const LAM = { nhan: 'Nhận việc', xong: 'Báo xong', duyet: 'Duyệt', tra: 'Trả lại', lui_duoc: 'Đồng ý lùi', lui_khong: 'Giữ hạn cũ', hoi: 'Hỏi lại', lui: 'Xin lùi hạn', tra_loi: 'Trả lời' };
+  const nutDuong = t => t.viec && !t.viec.lam?.includes('duyet') ? 'Xem việc' : t.nut;
+  const nutXuLy = t => [...(t.hoi ? ['tra_loi'] : []), ...(t.viec?.lam || []), ...(t.hoi_lai && !t.viec ? ['hoi'] : [])].map((k, i) => html`<button type="button" class="nut be ${i || t.xac_nhan && !t.doc || k === 'hoi' ? '' : 'chinh'}" data-xl="${k}">${LAM[k]}</button>`);
+  const hop = (tieuDe, ten, nut, truong, luu, bao) => App.modal({ tieuDe, rong: 'nho', nut, than: html`<p class="tb-hop-ten">${ten}</p>${truong}`, luu: async f => { await luu(f); App.toast(bao); } });
+  const oChu = (nhan, goi = '', bat = true) => o(nhan, html`<textarea name="nd" maxlength="300" rows="3" placeholder="${goi}"></textarea>`, { bat });
+  /* v: {id, ten, han, duyet, xong_khi, lui}; t: tin (nếu bấm từ chuông); sau() gọi khi đã xong */
+  const xuLy = (nut, k, { v, t }, sau) => {
+    const buoc = (viec, ly_do = '') => goi('viec/buoc', { id: v.id, viec, ly_do }), xong = async () => { if (t && !t.doc) dat(await goi('tb/doc', { id: t.id, xac_nhan: true })); App.demViec?.(); sau?.(); }, ten = v?.ten || t?.tieu;
+    if (k === 'nhan' || k === 'duyet') return App.lam(nut, async () => { await buoc(k); await xong(); }, k === 'nhan' ? 'Đã nhận việc' : 'Đã duyệt, việc xong');
+    if (k === 'lui_duoc' || k === 'lui_khong') return App.lam(nut, async () => { await goi('viec/lui-duyet', { id: v.lui.id, dong_y: k === 'lui_duoc' }); await xong(); }, k === 'lui_duoc' ? 'Đã lùi hạn' : 'Đã giữ hạn cũ');
+    if (k === 'xong') return hop(v.duyet ? 'Gửi duyệt việc này?' : 'Việc này đã xong?', html`<b>${ten}</b><small class="mo">Xong khi: ${v.xong_khi}</small>`, v.duyet ? 'Gửi duyệt' : 'Đã xong', oChu('Ghi kết quả', 'Ví dụ: đã gọi 40 khách, 6 khách đặt lại', false), async f => { await buoc(k, f.nd); await xong(); }, v.duyet ? 'Đã gửi duyệt' : 'Đã xong việc');
+    if (k === 'tra') return hop('Trả lại để làm thêm', html`<b>${ten}</b>`, 'Trả lại', oChu('Cần sửa gì'), async f => { await buoc(k, f.nd); await xong(); }, 'Đã trả lại');
+    if (k === 'hoi') return hop('Hỏi lại người giao', html`<b>${ten}</b>`, 'Gửi câu hỏi', oChu('Bạn cần hỏi gì', 'Ví dụ: lấy danh sách khách ở đâu?'), async f => { await goi('tb/hoi', { ...(v ? { viec: v.id } : { tin: t.id }), nd: f.nd }); sau?.(); }, 'Đã gửi, người giao nhận được ngay');
+    if (k === 'tra_loi') return hop('Trả lời', html`<b>${t.tieu}</b><small class="mo">${t.nd}</small>`, 'Gửi', oChu('Câu trả lời'), async f => { await goi('tb/tra-loi', { id: t.hoi, nd: f.nd }); await xong(); }, 'Đã trả lời');
+    if (k === 'lui') { const toi = congNgay(v.han < homNay() ? homNay() : v.han, 1); return hop('Xin lùi hạn', html`<b>${ten}</b><small class="mo">Hạn đang là ${fmt.ngay(v.han)}</small>`, 'Gửi', html`${o('Lùi tới ngày', oNgay('han', toi, { min: toi }), { bat: true })}${oChu('Lý do')}`, async f => { await goi('viec/lui', { viec: v.id, han: f.han, ly_do: f.nd }); sau?.(); }, 'Đã gửi, chờ người giao đồng ý'); }
+  };
   const dong = t => html`<div class="tb-dong ${t.doc ? 'da' : 'moi'}" data-tin="${t.id}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
-    <div><b>${t.tieu}</b>${t.nd ? html`<p>${t.nd}</p>` : ''}</div><small><time>${khi(t.luc)}</time><span>${t.noi}</span></small>
-    <div class="tb-lam">${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${t.duong ? html`<button type="button" class="nut be" data-mo>${t.nut || 'Mở'}</button>` : ''}${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}</div></div>`;
+    <div><b>${t.tieu}</b>${t.nd ? html`<p>${t.nd}</p>` : ''}${t.viec ? html`<p class="tb-viec"><span class="tt ${VIEC[t.viec.tt][1]}">${VIEC[t.viec.tt][0]}</span>${t.viec.tt < 3 ? html`<span class="${t.viec.tre ? 'tre' : ''}">${t.viec.tre ? 'Trễ hạn' : 'Hạn'} ${fmt.ngayNgan(t.viec.han)}</span>` : ''}${t.viec.lui ? html`<span>Xin lùi tới ${fmt.ngayNgan(t.viec.lui.han)}</span>` : ''}</p>` : ''}</div><small><time>${khi(t.luc)}</time><span>${t.noi}</span></small>
+    <div class="tb-lam">${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${nutXuLy(t)}${t.duong ? html`<button type="button" class="nut be" data-mo>${nutDuong(t) || 'Mở'}</button>` : ''}${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}</div></div>`;
   /* Chưa đọc lên trước, chia theo mức gấp; đã đọc gom theo ngày */
   const nhom = ds => {
     let cu = null;
@@ -44,8 +62,13 @@
     const doc = async (t, xn) => { if (t.doc) return; dat(await goi('tb/doc', { id: t.id, ...(xn ? { xac_nhan: true } : {}) })); if (!t.xac_nhan || xn) t.doc = homNay(); };
     on(el, 'click', '[data-mo]', b => App.lam(b, async () => { const t = tin(b); await doc(t).catch(() => { }); dongBang(); di(t.duong); sau?.(true); }));
     on(el, 'click', '[data-xn]', b => App.lam(b, async () => { await doc(tin(b), true); sau?.(); }));
+    on(el, 'click', '[data-xl]', b => { const t = tin(b); xuLy(b, b.dataset.xl, { v: t.viec, t }, sau); });
     on(el, 'click', '[data-doc]', b => App.lam(b, async () => { await doc(tin(b)); sau?.(); }));
   };
+
+  /* Số tin chưa đọc đứng đầu tên thẻ, đang ở thẻ khác vẫn thấy. Đổi màn thì tên thẻ đổi nên gắn lại */
+  const tenThe = () => { const goc = document.title.replace(/^\(\d+\+?\) /, ''), n = co() && D?.chua || 0, moi = (n ? `(${n > 99 ? '99+' : n}) ` : '') + goc; if (moi !== document.title) document.title = moi; };
+  new MutationObserver(tenThe).observe($('title'), { childList: true });
 
   /* ---------- Nút chuông ---------- */
   const hien = () => {
@@ -61,6 +84,7 @@
     const n = D?.chua || 0;
     ve(b, html`${icon('chuong')}${n ? html`<em class="${D.gap ? 'gap' : ''}">${n > 99 ? '99+' : n}</em>` : ''}`);
     b.title = n ? `${n} thông báo chưa đọc` : 'Thông báo'; b.setAttribute('aria-label', b.title);
+    tenThe();
   };
   const dongBang = () => { if (bang?.matches(':popover-open')) bang.hidePopover(); };
   const moBang = async nut => {
@@ -86,21 +110,28 @@
   /* Mỗi trình duyệt chỉ báo một tin một lần, dù mở nhiều thẻ */
   const dau = t => t ? `${t.luc}|${String(t.id).padStart(12, '0')}` : '';
   const ghiMoi = t => { try { if (t && dau(t) > (localStorage.getItem('tb-moi') || '')) localStorage.setItem('tb-moi', dau(t)); } catch { /* chế độ riêng tư */ } };
+  /* Báo ra góc màn hình máy tính khi đang ở thẻ hoặc cửa sổ khác. Người dùng tự bật ở Thông báo của tôi > Cách nhận; chỉ có khi CRM còn mở ở một thẻ */
+  const RA = { co: () => 'Notification' in window && !dienThoai(), bat: () => RA.co() && Notification.permission === 'granted' && nho.lay('bao-may') === '1' };
+  const raMay = t => {
+    if (!RA.bat() || t.muc === 'biet' || !document.hidden && document.hasFocus()) return;
+    try { const n = new Notification(t.tieu, { body: t.nd, icon: '/favicon.ico', tag: 'tin-' + t.id, requireInteraction: t.muc === 'gap' }); n.onclick = () => { focus(); n.close(); if (t.duong && !t.xac_nhan) di(t.duong); else moBang($('[data-chuong]')); }; } catch { /* trình duyệt không cho */ }
+  };
   const baoMoi = t => {
     let cu; try { cu = localStorage.getItem('tb-moi'); } catch { return; }
     if (!t || cu && dau(t) <= cu) return;
     ghiMoi(t);
+    if (cu !== null && Date.now() - Date.parse(t.luc) < 600000) raMay(t);
     if (cu === null || t.muc === 'biet' || Date.now() - Date.parse(t.luc) > 600000 || bang || $('dialog[open]')) return;
     App.toast(t.tieu, 'ok', { lau: 9000, nut: [['Xem', async () => { if (t.xac_nhan || !t.duong) return moBang($('[data-chuong]')); await goi('tb/doc', { id: t.id }).then(dat).catch(() => { }); di(t.duong); }]] });
   };
   const tai = async () => {
     if (dangTai || !co() || App.choDangNhap) return;
     dangTai = true; luc = Date.now();
-    try { const r = await goi('tb/dem'); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
+    try { const r = await goi('tb/dem' + (document.hidden ? '?an=1' : '')); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
   };
-  App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai };
+  App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM, RA };
   App.chuong = () => { D = null; hien(); tai(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 15000) tai(); });
-  setInterval(() => { if (!document.hidden && Date.now() - luc > NHIP - 5000) tai(); }, NHIP);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 3000) tai(); });
+  setInterval(() => { if (Date.now() - luc > nhip() - 500) tai(); }, 4000);
 })();

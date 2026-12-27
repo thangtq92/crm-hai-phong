@@ -50,14 +50,14 @@ def _han(gio=None):
     return (dt.datetime.now() + dt.timedelta(hours=gio)).isoformat(timespec='seconds')
 
 
-def theo_phien(tk):
-    """(tài khoản hoặc None, có vừa gia hạn không)"""
+def theo_phien(tk, giu=True):
+    """(tài khoản hoặc None, có vừa gia hạn không). giu=False: chuông của thẻ đang ẩn tự hỏi, không phải người đang dùng, nên không gia hạn phiên."""
     if not tk or len(tk) > 100:
         return None, False
     b = bam_tk(tk)
     u = one(nen.db().execute("""SELECT t.id,t.ten,t.ten_dang_nhap,t.vai_he_thong,t.anh,t.gioi,p.het_han,p.vao FROM phien p JOIN tai_khoan t ON t.id=p.tai_khoan_id
         WHERE p.ma_bam=? AND p.het_han>? AND p.vao>? AND t.hoat_dong=1""", (b, bay_gio(), nen.lui_ngay(ngay_toi_da()))))
-    if not u or u['het_han'] > _han(gio_giu() - 1):
+    if not u or not giu or u['het_han'] > _han(gio_giu() - 1):
         return u, False
     han = min(_han(), nen.lui_ngay(-ngay_toi_da(), u['vao']))
     if han <= u['het_han']:  # đã chạm hạn phải đăng nhập lại
@@ -230,7 +230,7 @@ def toi(x):
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']}
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'ban-do', 'du-an', 'nhan-su', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v)}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'chon', 'muc-tieu', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v)}, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
