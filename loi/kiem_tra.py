@@ -53,7 +53,7 @@ class May:
         self.port, self.ck = port, ''
 
     def goi(self, m, p, body=None, raw=None, dau=None):
-        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=20)
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=60)  # tạo dữ liệu mẫu mất 2 giây lúc rảnh, quá 20 giây khi chạy chung cả chục bộ; tốc độ đo riêng ở kiem/toc_do.py
         h = {'X-CRM': '1', 'Cookie': self.ck, **(dau or {})}
         c.request(m, p, raw if raw is not None else (json.dumps(body or {}) if m == 'POST' else None), h)
         r = c.getresponse()

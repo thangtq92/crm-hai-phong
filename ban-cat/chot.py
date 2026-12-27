@@ -1,7 +1,7 @@
 """Chốt một bản để đưa lên: chép mã, chạy MỌI bộ kiểm song song, đạt hết mới đóng gói.
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
-import glob, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
+import glob, msvcrt, os, re, shutil, socket, subprocess, sys, tempfile, time
 BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 ten = sys.argv[1]; assert ten.isalnum()
 nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
@@ -26,6 +26,9 @@ k = os.path.join(B, 'kiem_he_thong.py'); t = open(k, encoding='utf-8').read()
 cu, moi = "os.path.join(H, 'du-lieu', ma, 'crm.db')", "os.path.join(os.path.dirname(os.path.dirname(H)), 'du-lieu', ma, 'crm.db')"
 assert cu in t or moi in t; open(k, 'w', encoding='utf-8', newline='\n').write(t.replace(cu, moi))
 
+def cong_trong():
+    # Cổng cố định từng bị máy thử của phiên khác chiếm, bài kiểm gọi nhầm máy đó
+    with socket.socket() as s: s.bind(('127.0.0.1', 0)); return str(s.getsockname()[1])
 L = os.path.join(B, 'loi'); M = os.path.join(B, 'du_an', 'msmile')
 # Bộ lõi chia năm phần cho mỗi dự án, An Cung một đợt, Msmile một đợt, các bộ khác đợt sau. Chạy chung một lúc thì máy quá tải, bộ lõi bị cắt giữa chừng
 NHOM = [x.strip() for x in re.search(r'NHOM = \{.*? for f in \(([^)]*)\)\}', open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read())[1].split(',')] + sorted(f[:-3] for f in os.listdir(os.path.join(L, 'kiem')) if f.endswith('.py'))
@@ -37,7 +40,7 @@ assert sorted(sum(PHAN, [])) == sorted(NHOM)
 bo_kiem = [(f'lõi {d}, phần {i + 1}', L, 'kiem_tra.py', p, ms) for ms, d in enumerate(('An Cung', 'Msmile')) for i, p in enumerate(PHAN)] + [
            ('tên hàng An Cung', L, os.path.join(B, 'du_an', 'an-cung', 'kiem', 'kiem_ten_hang.py'), [], 0), ('riêng Msmile', L, M + r'\kiem\kiem_msmile.py', [], 1),
            ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Tăng, tắt, lên camp Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('Điều khiển Facebook', L, M + r'\kiem\kiem_fb_lenh.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
-           ('Trung tâm', B, r'trung_tam\kiem_tra.py', ['8891'], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
+           ('Trung tâm', B, r'trung_tam\kiem_tra.py', [cong_trong()], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
