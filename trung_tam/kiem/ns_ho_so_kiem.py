@@ -97,6 +97,7 @@ with May(8721) as m:
 
     m.gio('2026-12-22T08:31:00')
     cu = mot(dao)['nv']
+    ok('khai chức danh', hr.post(A + '/chuc-danh', {'ten': 'Quay phim', 'cap': 4}))
     ok('sửa một ô', hr.post(A + '/luu', {'id': dao, 'sua': cu['sua'], 'chuc_danh': 'Quay phim'}))
     kt('ô khác giữ nguyên', mot(dao)['nv']['sdt'] == '0900000111' and mot(dao)['nv']['chuc_danh'] == 'Quay phim')
     loi('sửa trên bản cũ thì báo', chu.post(A + '/luu', {'id': dao, 'sua': cu['sua'], 'chuc_danh': 'Khác'}), 'người khác sửa', 409)

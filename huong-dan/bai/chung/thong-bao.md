@@ -1,17 +1,17 @@
 ---
 ten: Nhận, gửi thông báo và giao việc nhanh
 hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã làm xong?
-tom: Chuông xếp việc gấp lên đầu, nhận việc và báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
+tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
 
 ## Đọc chuông trên điện thoại
 
-Số đỏ trên chuông là số tin chưa đọc. Chạm vào chuông để mở.
+Số trên chuông là số tin chưa đọc. Chuông nền đỏ là đang có việc gấp. Chạm vào chuông để mở.
 
 :::hinh ht-thong-bao-dt Chuông trên điện thoại
 chuong | Chuông | Ở góc trên, màn nào cũng có.
@@ -20,23 +20,36 @@ mo | Nút trong tin | Chạm là tới đúng đơn, đúng việc.
 tat | [[Xem tất cả, cách nhận]] | Mở danh sách đầy đủ và chọn loại tin muốn nhận.
 :::
 
-Tin chưa đọc đứng trên, xếp theo mức gấp. Tin đã đọc nằm dưới, gom theo ngày.
+Tin chưa đọc đứng trên, xếp theo mức gấp. Mỗi mức một màu nền: đỏ là gấp, vàng là cần làm, xanh là để biết. Tin đã đọc nằm dưới, gom theo ngày.
+
+Nhiều tin quá thì bấm [[Cần làm]] ở đầu khung. Lúc đó chỉ còn việc gấp và việc cần làm mà bạn chưa đọc.
 
 Có việc mới được giao, việc sắp tới hạn, việc được duyệt hay bị trả lại cũng báo ở đây, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
-Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái.
+Trên máy tính, trong dự án thì chuông nằm ở đầu menu bên trái. Ở Trung tâm thì là nút [[Thông báo]] ở góc trên bên phải.
 
 ## Xử lý ngay trên chuông
 
-Tin về việc được giao có sẵn nút, không phải mở màn khác.
+Tin về việc được giao chỉ có một nút chính là [[Xem việc]]. Bấm vào thì khung việc mở ngay tại chỗ: nội dung, thế nào là xong, hạn, ai giao. Đọc rồi mới bấm tiếp ở dưới khung.
 
-| Nút | Dùng khi |
+:::hinh ht-xem-viec Khung mở ra khi bấm Xem việc
+tt | Trạng thái, hạn | Chữ đỏ là đã trễ.
+xong | [[Xong khi]] | Đọc kỹ dòng này trước khi nhận.
+nhan | [[Nhận việc]] | Báo người giao là bạn bắt đầu làm.
+hoi | [[Hỏi lại]] | Còn chưa rõ thì hỏi trước.
+lui | [[Xin lùi hạn]] | Thấy không kịp thì xin sớm.
+mo | [[Mở phiếu việc]] | Xem ảnh, link, việc con và lịch sử.
+:::
+
+| Nút trong khung việc | Dùng khi |
 |---|---|
 | [[Nhận việc]] | Bạn đã rõ việc và bắt đầu làm |
-| [[Báo xong]] | Đã đạt điều ghi ở "Xong khi". Ghi kết quả, hoặc gửi ảnh, link kết quả |
+| [[Báo xong]] hoặc [[Gửi duyệt]] | Đã đạt điều ghi ở "Xong khi". Ghi kết quả, hoặc gửi ảnh, link kết quả |
 | [[Hỏi lại]] | Chưa rõ việc. Câu hỏi tới thẳng người giao, họ trả lời ngay trên chuông |
 | [[Xin lùi hạn]] | Không kịp. Chọn ngày mới, ghi lý do. Người giao đồng ý thì hạn mới đổi. Việc con không lùi quá hạn việc cha được |
 | [[Duyệt]], [[Trả lại]] | Dành cho người giao, khi nhân viên báo xong |
+
+Nhận việc xong thì khung vẫn mở, việc chuyển sang Đang làm. Ai hỏi lại bạn thì nút [[Trả lời]] có ngay trên tin.
 
 Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hoặc hỏi lại đều được. Xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
@@ -69,7 +82,7 @@ Bật rồi mà không thấy tin thì xem máy có đang ở chế độ Không
 
 :::hinh ht-thong-bao Màn Thông báo của tôi
 chua | [[Chưa đọc]] | Chỉ hiện tin còn sót.
-gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm.
+gap | Màu của nhóm | Đỏ là gấp, vàng là cần làm, xanh là để biết.
 mo | Nút trong tin | Mở đúng chỗ cần xử lý.
 xn | [[Đã đọc]] | Tin công ty cần xác nhận. Bấm nút này thì người gửi mới biết bạn đã đọc.
 het | [[Đã đọc hết]] | Dọn các tin thường. Tin cần xác nhận vẫn phải bấm từng tin.
@@ -106,7 +119,7 @@ mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm 
 1. Chọn [[Giao việc]]. Danh sách chỉ có người do bạn quản lý trực tiếp, theo Hồ sơ nhân viên.
 2. Viết việc cần làm và thế nào là xong. Ví dụ: "Đủ 40 cuộc, có ghi chú từng khách".
 3. Chọn hạn. Bật [[Ưu tiên của tuần]] nếu cần làm trước.
-4. Bấm giao. Mỗi người nhận một việc riêng và có nút xử lý ngay trên chuông.
+4. Bấm giao. Mỗi người nhận một việc riêng, bấm [[Xem việc]] trên chuông để đọc rồi nhận.
 
 :::luu-y
 Mỗi người tối đa 3 việc ưu tiên mỗi tuần. Ai đã đủ thì việc mới vào ở mức bình thường, CRM báo lại cho bạn có mấy người như vậy.

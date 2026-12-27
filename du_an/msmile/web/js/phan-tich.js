@@ -423,11 +423,14 @@
         ve($('[data-duong]', than), duong.length ? html`<button type="button" data-len="0">Tất cả ${capCo.find(c => c[0] === cap)[1].toLowerCase()}</button>${duong.map(([c, ten], i) => html`${hinh('toi')}${i === duong.length - 1 ? html`<b title="${ten}">${hien(c, ten)}</b>` : html`<button type="button" data-len="${i + 1}" title="${ten}">${hien(c, ten)}</button>`}`)}` : '');
         if (than.offsetHeight) than.style.minHeight = than.offsetHeight + 'px'; // bảng mới ngắn hơn thì trang vẫn đứng yên chỗ đang xem
         $$('[data-cap]', than).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cap === nac())));
-        ve($('[data-loai-ds]', than), LOAI.map(([m, t, f]) => [m, t, d.ds.filter(f).length]).filter(([m, , n]) => n || m === st.loai || !['giu', 'nham', 'kt'].includes(m)).map(([m, t, n]) => html`<button type="button" class="pt-chip ${m}" data-loai="${m}" aria-pressed="${String(st.loai === m)}">${CANH[m] ? hinh(CANH[m][0]) : ''}${t} ${dem(n)}</button>`));
+        const loai = $('.pt-loai', than), hangLoc = loai._hang ||= $('[data-loai-ds]', loai); // giữ lại hàng lọc nhanh vì khung bảng bị vẽ lại mỗi lần
+        ve(hangLoc, LOAI.map(([m, t, f]) => [m, t, d.ds.filter(f).length]).filter(([m, , n]) => n || m === st.loai || !['giu', 'nham', 'kt'].includes(m)).map(([m, t, n]) => html`<button type="button" class="pt-chip ${m}" data-loai="${m}" aria-pressed="${String(st.loai === m)}">${CANH[m] ? hinh(CANH[m][0]) : ''}${t} ${dem(n)}</button>`));
         const xep = $('[name=xep]', than); xep.hidden = nac() === 'ngay'; xep.value = !st.cot.xep ? 'chi' : st.cot.xep === 'roas' && !st.cot.giam ? 'roas_thap' : XEP.some(x => x[0] === st.cot.xep) ? st.cot.xep : '';
         const cot = cotCua(d), ds = App.cot.loc(dongXem(), cot, st.cot, { uu: r => r.sao });
         ve($('[data-loc-cot]', than), App.cot.the(cot, st.cot));
         ve(v, ds.length ? bang(d, ds, st, cot) : html`<div class="khoi">${trong(!d.ds.length ? 'Không có dòng nào' : Object.keys(st.cot.loc).length ? 'Không có dòng nào khớp điều kiện lọc cột' : 'Không có dòng nào thuộc loại này')}</div>`);
+        /* Máy tính: lọc nhanh nằm cùng hàng với số trang, dính theo bảng cả khi phóng to. Điện thoại: đứng trên danh sách, cạnh ô xếp */
+        if (dienThoai()) loai.prepend(hangLoc); else { let t = $('.phan-trang', v); if (!t) { t = document.createElement('div'); t.className = 'phan-trang'; v.prepend(t); } t.insertBefore(hangLoc, $('nav', t)); }
         if (d.cap === 'qc') layMau(ds.slice((st.trang - 1) * soDong(), st.trang * soDong()));
       };
       /* Ảnh mẫu và trạng thái: hỏi đúng các quảng cáo đang nhìn, mỗi quảng cáo một lần */

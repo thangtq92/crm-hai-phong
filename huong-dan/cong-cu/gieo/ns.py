@@ -51,6 +51,9 @@ def main():
         ns_mau.nap(N, nen.chen, ns_ho_so, tk)
         ma = {r['ma']: r['id'] for r in d.execute('SELECT id,ma FROM nhan_vien')}
         d.execute("UPDATE nhan_vien SET sdt=printf('0900000%d',100+id),chuc_danh=CASE ma WHEN 'HP17' THEN 'Viết nội dung' ELSE chuc_danh END")
+        # Danh sách chức danh: để lại hai tên gõ tay cho ảnh có dòng Xem và xếp
+        d.execute("INSERT OR IGNORE INTO chuc_danh(ten,cap,phong_id) SELECT chuc_danh,CASE WHEN chuc_danh LIKE 'Giám đốc%' THEN 1 WHEN chuc_danh LIKE 'Trưởng%' THEN 2 ELSE 4 END,CASE WHEN chuc_danh LIKE 'Giám đốc%' OR chuc_danh LIKE 'Trưởng%' THEN NULL ELSE phong_id END FROM nhan_vien WHERE chuc_danh NOT IN('','Viết nội dung','Kỹ thuật') GROUP BY chuc_danh")
+        d.execute("INSERT OR IGNORE INTO chuc_danh(ten,cap) VALUES('Trực tin nhắn',4),('Người mẫu ảnh',5)")
         d.execute("UPDATE nhan_vien SET dia_chi='Số 12 phố Mẫu',khan_ten='Người nhà mẫu, chị gái',khan_sdt='0900000199' WHERE ma IN('HP04','HP05')")
         # Nhân viên mẫu A: một ngày quên bấm lúc về để thấy khối Cần bổ sung. Quản trị mẫu đã vào ca để không bị chặn màn
         d.execute("DELETE FROM cham WHERE nv_id=? AND ngay=? AND loai='ra'", (ma['HP04'], lam_gan(3)))

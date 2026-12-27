@@ -31,6 +31,7 @@ LOAI_DON = {
 BUOI = {'': 'Cả ngày', 'sang': 'Buổi sáng', 'chieu': 'Buổi chiều'}
 _THUONG = {'vao': '08:30', 'ra': '17:30', 'nghi_tu': '12:00', 'nghi_den': '13:30', 'cong': 1}
 CA_DAU = {str(i): dict(_THUONG) for i in range(1, 7)}  # thứ Hai tới thứ Bảy; Chủ hệ thống sửa lại theo công ty
+CHUC_DAU = (('Giám đốc', 1), ('Trưởng dự án', 2), ('Trưởng phòng', 2), ('Trưởng nhóm', 3), ('Nhân viên', 4), ('Thử việc', 5), ('Cộng tác viên', 5))
 PHONG_DAU = ('Marketing', 'Sale', 'Vận hành', 'Media', 'IT')
 CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
            'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
@@ -52,6 +53,8 @@ CREATE INDEX IF NOT EXISTS hd_nv ON hop_dong(nv_id);
 CREATE TABLE IF NOT EXISTS kiem_nhiem(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), phong_id INTEGER NOT NULL REFERENCES phong(id), chuc_danh TEXT NOT NULL DEFAULT '', tu TEXT NOT NULL, den TEXT NOT NULL DEFAULT '', tao TEXT);
 CREATE INDEX IF NOT EXISTS kn_nv ON kiem_nhiem(nv_id);
 CREATE INDEX IF NOT EXISTS kn_phong ON kiem_nhiem(phong_id);
+-- Danh sách chức danh chuẩn để chọn; hồ sơ lưu tên bằng chữ. cap 1 (cao nhất) tới 5, phong_id trống = phòng nào cũng dùng. Luật ở ns_chuc_danh.py
+CREATE TABLE IF NOT EXISTS chuc_danh(id INTEGER PRIMARY KEY, ten TEXT NOT NULL UNIQUE, cap INTEGER NOT NULL DEFAULT 4, phong_id INTEGER REFERENCES phong(id), an INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS tai_san(id INTEGER PRIMARY KEY, nv_id INTEGER NOT NULL REFERENCES nhan_vien(id), ten TEXT NOT NULL, ma TEXT NOT NULL DEFAULT '', giao TEXT NOT NULL, tra TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS ts_nv ON tai_san(nv_id);
 -- Việc cần làm khi nhận người (vao) và khi nghỉ việc (nghi)
@@ -123,6 +126,8 @@ def khoi_tao():
             d.execute('INSERT INTO ca(ten,lich) VALUES(?,?)', ('Hành chính', json.dumps(CA_DAU)))
         if not d.execute('SELECT 1 FROM phong').fetchone():
             d.executemany('INSERT INTO phong(ten,thu_tu) VALUES(?,?)', [(t, i) for i, t in enumerate(PHONG_DAU)])
+        if not d.execute('SELECT 1 FROM chuc_danh').fetchone():
+            d.executemany('INSERT INTO chuc_danh(ten,cap) VALUES(?,?)', CHUC_DAU)
     sao_luu()
     threading.Thread(target=_vong, daemon=True, name='ns-sao-luu').start()
 
@@ -654,7 +659,7 @@ def chung(x):
     if xem is not None:
         ds = [i for i in ds if i['id'] in xem or n and i['id'] == n['id']]
     return {'phong': rows(db().execute('SELECT id,ten,truong_id,an FROM phong ORDER BY an,thu_tu,ten')), 'nv': gon(ds), 'hr': la_hr(x.user), 'toi': n['id'] if n else None,
-            'ca': [{'id': i, **c} for i, c in lich_ca().items()]}
+            'ca': [{'id': i, **c} for i, c in lich_ca().items()], 'chuc_danh': rows(db().execute('SELECT id,ten,cap,phong_id,an FROM chuc_danh ORDER BY cap,id LIMIT 500')) if la_hr(x.user) else []}
 
 
 DEM = {}  # khóa -> hàm(x) trả số việc chờ; ns_don_tu và ns_ho_so tự thêm vào: ns_nen.DEM['don'] = ham

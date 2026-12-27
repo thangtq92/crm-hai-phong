@@ -6,7 +6,7 @@ const SK_RIENG = { '/api/chat/gui': 'Gửi tin cho khách (chờ Pancake)', '/ap
 const skTen = d => { const [m, p] = d.split(/ (.*)/); if (SK_RIENG[p]) return SK_RIENG[p]; const t = SK_TEN[(p.match(/^\/api\/([^/]+)/) || [])[1]]; return (t || (p === '/' ? 'Trang khung' : p)) + (m === 'POST' ? ', lưu' : ''); };
 /* Sa bàn điều hành chỉ tải khi mở màn này. Tải hỏng thì phần còn lại của màn vẫn dùng được */
 let _skSaBan = null;
-const skTaiSaBan = () => _skSaBan ||= Promise.all([new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so', 'ket-noi-api'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => true, () => { _skSaBan = null; return false; });
+const skTaiSaBan = () => _skSaBan ||= Promise.all([(() => { const k = innerWidth < 700 ? 'doc' : 'ngang'; for (const t of ['', '-tot']) new Image().src = `/tt/img/phong-${k}${t}.jpg`; return taiJs(`/tt/js/pm-${k}.js`); })(), /* ảnh phòng máy tải cùng lúc với mã, khỏi chờ nhau */ new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }), ...['sa-ban', 'sa-ban-ve', 'sa-ban-so', 'ket-noi-api'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => { SaBan.som(); return true; }, () => { _skSaBan = null; return false; });
 /* Sức khỏe hệ thống: sa bàn điều hành, năm nhóm có đèn báo, việc nên làm xếp theo mức nguy, rồi mới tới hình và bảng để soi */
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'may',

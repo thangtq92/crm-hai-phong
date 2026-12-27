@@ -55,7 +55,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
   - `o` (số của ô mới nhất), `vong` (60 ô 5 giây), `song_ms`, `may` (CPU, RAM, ổ đĩa), `song` (60 phút), `nguoi` (`null`: đang đếm), `cb` (cảnh báo đang mở, `nut` là chỗ trên sa bàn, `viec` là không thuộc vật nào thì nằm ở dải Cần xem dưới hình), `tin` (16 sự kiện mới nhất), `api` (mỗi hệ thống ngoài một dòng, xấu nhất đứng trước: `ma, ten, noi, tong_noi, muc (nguy, canh, tot, tat), chu, luc, lan, hong, ms, cot` 24 giờ `[lượt, hỏng]`, `tong` lượt từ lúc mở máy, `xau`, `ds` từng dự án; gom ở `ket_noi_api.py`), `phut, chan, hong, ms, byte, cham, gio, luc, chu`.
   - Lãnh đạo: `db`, `sao_byte` là `null`, `tin` không có `mo` (ai mở gì) và `ban` (bản đã lên).
 - Lượt gọi không gồm ảnh, tệp giao diện. Lượt hỏi của chính sa bàn không tính vào số đo nào.
-- Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
+- Giao diện: `js/sa-ban.js` (số ra nút, nhãn, thẻ), `sa-ban-ve.js` (vẽ), `sa-ban-so.js` (đồng hồ, sự kiện), `css/sa-ban.css`, tải khi mở màn. Hình phòng máy tính sẵn bằng `ban-cat/ghep-phong-may.py` (nguồn ở `ban-cat/phong-may`), trang chỉ chồng miếng đèn lên ảnh. `SaBan.soDo()` ở bảng điều khiển trình duyệt cho thời gian vẽ mỗi khung.
 
 ## Chat nội bộ (mã `trao_doi*.py`, bảng `tc_*` trong `crm.db` của Trung tâm)
 Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy chủ tự kiểm có ở trong phòng không. Người ngoài phòng nhận 404.

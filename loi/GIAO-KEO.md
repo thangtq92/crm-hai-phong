@@ -142,6 +142,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
   - GET /tt/api/viec/gon {cua: toi|giao, xong?}: `{quan_ly, tong, ds}` tối đa 30, cho màn Việc được giao trong chat.
   - **Phản hồi việc** (`viec_phan_hoi.py`): GET /tt/api/viec/phan-hoi {thang?, ai?, trang?, moi?}: `{thang, cai:{bat,phut,lan}, nguoi:[{ai,giao,dung,cham,bo,cho,nhieu}], tong, ds:[{id,loai:phieu|chat,ma,luc,han,tra,bo,bo_ly_do,bo_boi,ai,giao,ten,p,bo_duoc}], sua}`. POST .../bo {id, bo, ly_do}: quản lý bỏ hoặc tính lại một lần chậm. POST .../cai {bat, phut 5 tới 240, lan 1 tới 30}: Giám đốc, Chủ hệ thống. `dem(ids, tu, den)` là nền cho KPI, chưa nối vào lương.
   - Ở `viec/mot` có `nhanh`: `{id, ten, tt, han, tre, duyet, xong_khi, lam:[nhan|xong|duyet|tra|hoi|lui|lui_duoc|lui_khong], lui:{id,han,nd}|null}`. Mỗi tin ở `tb` có `viec` cùng dạng, `hoi` (mã câu hỏi chờ mình trả lời), `hoi_lai` (hỏi lại người gửi được).
+  - GET /tt/api/tb?loc=tat|lam|chua (lam: gấp và cần làm, chưa đọc). GET /tt/api/tb/dem có `chua`, `gap`, `lam`.
   - POST /tt/api/tb/hoi {viec|tin, nd}, /tt/api/tb/tra-loi {id, nd}, /tt/api/viec/lui {viec, han, ly_do}, /tt/api/viec/lui-duyet {id, dong_y}. 429: quá 20 lần một giờ.
 - **Gửi tin, giao việc** (`trung_tam/gui_tin.py`; quyền nhan_su hoặc lanh_dao).
   - GET /tt/api/gui-tb {trang, moi}: `{ds:[{id, tieu, cho, hen, gui_luc, kieu, muc, lap, xac_nhan, nguoi_gui, tong, da_nhan, da_xem, da_doc, xong, tre}], tong, chon, giao:[mã người giao được], mau, toi, gio}`.

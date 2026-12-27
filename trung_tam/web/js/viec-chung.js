@@ -99,5 +99,8 @@
     nutDau(d, [{ ten: 'Xem toàn màn hình', icon: 'toan_man', lam: () => { const co = !d.classList.contains('toan'); nho.dat(khoa, co ? 1 : ''); dat(co); } }]); b = $$('header .vc-dau', d).at(-1); dat(!!nho.lay(khoa));
   };
   for (const [k, v] of Object.entries({ link: 'M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1', anh: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500v.1', chia: 'M14 5l6 6-6 6M20 11H10a6 6 0 0 0-6 6v2', toan_man: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', thu_nho: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5' })) _i[k] ||= v;
-  App.VC = { url, oTep, veTep, xemAnh, chonNhieu, ketQua, nutDau, nutToan };
+  /* Kiểu chữ tải kèm, xong mới cho mở hộp. Rớt mạng thì lần sau tải lại */
+  let kieu = null;
+  const san = () => kieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/viec-chung.css' }); e.onload = () => ok(App.VC); e.onerror = () => { kieu = null; e.remove(); hong(new Error(loiMang())); }; document.head.append(e); });
+  App.VC = { san, url, oTep, veTep, xemAnh, chonNhieu, ketQua, nutDau, nutToan };
 })();
