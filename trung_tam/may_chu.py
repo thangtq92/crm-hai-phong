@@ -32,7 +32,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -95,7 +95,7 @@ class H(BaseHTTPRequestHandler):
 
     def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
         extra = list(extra)
-        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc():
+        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc() and all(k != 'Content-Encoding' for k, _ in extra):
             data = gzip.compress(data, 1)
             extra.append(('Content-Encoding', 'gzip'))
         self.send_response(code)
@@ -191,7 +191,7 @@ class H(BaseHTTPRequestHandler):
             self.loi(500, 'Không ghi được dữ liệu. Kiểm tra ổ đĩa máy chủ còn chỗ trống không, thao tác chưa được lưu')
         except Exception:
             self.ghi_loi()
-            self.loi(500, 'Phần mềm gặp lỗi, thao tác chưa được lưu')
+            self.loi(500, 'Phần này đang gặp lỗi nên chưa đọc được. Dữ liệu không bị ảnh hưởng' if self.command == 'GET' else 'Phần mềm gặp lỗi, thao tác chưa được lưu')
 
     def ghi_loi(self):
         logging.exception('%s %s', self.command, self.path.partition('?')[0][:200])
