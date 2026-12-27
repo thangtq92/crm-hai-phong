@@ -2,10 +2,12 @@
 .da-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
 .da-luoi .khoi { margin: 0; display: flex; flex-direction: column; gap: 14px; }
 .da-the .nhom-nut { margin-top: auto; } .da-the .nut-icon { margin-left: auto; }
+.da-the { --s: #8291a8; background: linear-gradient(160deg, color-mix(in srgb, var(--s) 11%, #fff), #fff 46%); } .da-the.tot { --s: #1f9d6b; } .da-the.chu-y { --s: #d9981f; } .da-the.xau { --s: #cf4a3f; }
 .da-the.tat .da-logo { filter: grayscale(1); opacity: .6; }
 .da-the-dau { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; } .da-the-dau .tt { align-self: start; }
 .da-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; flex: none; } .da-chu { display: grid; place-items: center; color: var(--chinh); } .da-chu > .icon { width: 26px; height: 26px; }
-.da-so b { font-size: 22px; font-weight: 680; }
+.da-the-dau p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; }
+.da-giua { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; } .da-so { white-space: nowrap; } .da-so b { font-size: 26px; font-weight: 680; } .da-giua nav { display: flex; gap: 6px; } .da-giua nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--chinh-nhat); color: var(--chinh); font-size: 14px; font-weight: 600; text-decoration: none; } .da-giua nav a:hover { background: var(--chinh); color: #fff; }
 
 /* Tạo theo bước */
 .da-tao { display: grid; grid-template-columns: 190px minmax(0, 780px); gap: 24px; align-items: start; }
@@ -46,7 +48,7 @@
 
 @media (max-width: 1080px) { .da-tao { grid-template-columns: minmax(0, 1fr); gap: 12px; } .da-buoc { display: flex; gap: 6px; padding: 0; } .da-buoc li { flex: 1 1 0; min-width: 0; height: 5px; border-radius: 3px; background: var(--vien-dam); overflow: hidden; } .da-buoc :is(.xong, .nay) { background: var(--chinh); } .da-buoc :is(a, span) { opacity: 0; min-height: 5px; } }
 @media (max-width: 860px) {
-  .da-luoi { grid-template-columns: 1fr; } .da-khung, .da-moc2, .da-lc { grid-template-columns: 1fr; }
+  .da-luoi { grid-template-columns: 1fr; gap: 10px; } .da-luoi .khoi { gap: 10px; } .da-giua nav a { min-height: 44px; } .da-ds { flex-wrap: nowrap; } .da-ds p { font-size: 14px; } .da-ds .nut { flex: none; } .da-khung, .da-moc2, .da-lc { grid-template-columns: 1fr; }
   .da-dau { justify-content: flex-end; } .da-dau > :first-child:not(:has(.da-ve)) { display: none; }
   .da-chan { bottom: var(--cao-duoi); margin: 18px -14px -14px; padding: 10px 14px; } .da-chan .nut { min-height: 46px; } .da-chan .chinh { flex: 1 1 auto; } .da-chan > span { display: none; } .da-chan small { flex: 1; }
   .da-sp-dau { display: none !important; } .da-sp > .da-sp-dong, .da-sp:is(.bt1, .bt2) > .da-sp-dong { grid-template-columns: minmax(0, 1fr) 112px 42px; padding-bottom: 8px; border-bottom: 1px solid var(--vien); }

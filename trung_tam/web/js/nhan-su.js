@@ -10,6 +10,7 @@
   const tenVai = v => v.chi_xem ? 'Chỉ xem tổng quan' : da(v.ma).ten_vai_tro[v.vai_tro] || (da(v.ma).loi ? 'đang tắt' : 'chưa rõ');
   const vaiHT = v => ({ chu: 'Chủ hệ thống', lanh_dao: 'Giám đốc', ke_toan: 'Kế toán', nhan_su: 'Quản trị nhân sự', thanh_vien: 'Thành viên' }[v]);
 
+  const MAU_VAI = { chu: 'chu-y', lanh_dao: 'dang', ke_toan: 'moi', nhan_su: 'tot' }; /* thành viên thường thì không cần nhãn */
   const hienTai = (t, ma) => { const v = t?.du_an.find(x => x.ma === ma); return !v ? KHONG : v.chi_xem ? XEM : v.vai_tro; };
 
   /* Hỏi người nhận khách ở các dự án trong cac (bỏ trống = mọi dự án). Trả {ma: id} hoặc null nếu thôi */
@@ -145,8 +146,7 @@
     async render(el, q) {
       D = await api.get('/tt/api/nhan-su');
       const tab = q.tab === 'cu' ? 'cu' : 'tk', soCu = D.du_an.reduce((a, p) => a + p.chua_noi, 0), lai = () => App.lamMoi();
-      ve(el, html`<div class="dau"><h1>Tài khoản</h1><div class="nhom-nut"><button type="button" class="nut" data-vai>Vai nào làm gì</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm người</button></div></div>
-        <div class="tab gach"><button type="button" data-tab="tk" aria-pressed="${tab === 'tk'}">Tài khoản ${dem(D.ds.length)}</button><button type="button" data-tab="cu" aria-pressed="${tab === 'cu'}">Hồ sơ cũ chưa nối ${soCu ? dem(soCu) : ''}</button></div><div data-than></div>`);
+      ve(el, html`<div class="dau"><h1>Tài khoản</h1>${soCu || tab === 'cu' ? html`<div class="tab ns-tab"><button type="button" data-tab="tk" aria-pressed="${tab === 'tk'}">Tài khoản ${dem(D.ds.length)}</button><button type="button" data-tab="cu" aria-pressed="${tab === 'cu'}">Hồ sơ cũ chưa nối ${soCu ? html`<em class="ns-dem so">${soCu}</em>` : ''}</button></div>` : ''}<button type="button" class="nut" data-vai aria-label="Vai nào làm gì">${icon('khoa')}<span class="ns-dai">Vai nào làm gì</span></button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm người</button></div><div data-than></div>`);
       const than = $('[data-than]', el);
       on(el, 'click', '[data-them]', () => hopNguoi(null, lai)); on(el, 'click', '[data-vai]', () => NS.bangVai());
       on(el, 'click', '[data-tab]', b => App.diToi('nhan-su', b.dataset.tab === 'cu' ? { tab: 'cu' } : {}));
@@ -171,9 +171,9 @@
         return D.ds.filter(x => (!t || (goiTen(x.ten).join(' ') + ' ' + x.ten_dang_nhap).includes(t)) && (!f.da || x.du_an.some(v => v.ma === f.da)) && (!f.tt || +f.tt === x.hoat_dong));
       };
       const doi = App.chiaTrang($('[data-ds]', than), loc(), ds => ds.length ? html`<table><thead><tr><th>Người</th><th>Vai hệ thống</th><th>Dự án và vai trò</th><th>Vào gần nhất</th><th></th></tr></thead><tbody>${ds.map(t => html`<tr data-id="${t.id}" class="${t.hoat_dong ? '' : 'ns-tat'}">
-        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td data-nhan="Vai hệ thống">${vaiHT(t.vai_he_thong)}</td>
-        <td data-nhan="Dự án" class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
-        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="goc-the phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
+        <td class="dau-the"><div class="co-dd">${chuDau(t.ten, '', t)}<div><b>${t.ten}</b><small>${t.ten_dang_nhap}</small></div></div></td><td class="${!t.hoat_dong || !MAU_VAI[t.vai_he_thong] ? 'bo-dd' : 'goc-the'}">${MAU_VAI[t.vai_he_thong] ? html`<span class="tt ${MAU_VAI[t.vai_he_thong]}">${vaiHT(t.vai_he_thong)}</span>` : html`<span class="mo">${vaiHT(t.vai_he_thong)}</span>`}</td>
+        <td class="ca-dong"><div class="ns-chip">${t.du_an.length ? t.du_an.map(v => html`<span class="${v.khoa ? 'ns-loi' : ''}" title="${v.khoa ? 'Hồ sơ đang khóa trong dự án' : ''}">${da(v.ma).logo ? html`<img class="logo-da" src="${da(v.ma).logo}" alt="">` : ''}<b>${da(v.ma).ten}</b> ${tenVai(v)}${v.khoa ? ', đang khóa' : ''}</span>`) : html`<i class="mo">Chưa vào dự án nào</i>`}</div></td>
+        <td class="so mo bo-dd">${t.vao_luc ? fmt.gio(t.vao_luc) : 'Chưa vào'}</td><td class="${t.hoat_dong ? 'bo-dd' : 'goc-the'} phai-chu">${t.hoat_dong ? html`<button type="button" class="nut be">${t.sua ? 'Sửa' : 'Xem'}</button>` : html`<span class="tt dung">Đã khóa</span>`}</td></tr>`)}</tbody></table>` : trong('Không có ai khớp', 'Thử bỏ bớt điều kiện lọc.'));
       const locLai = () => doi(loc());
       on(than, 'input', '[name=tim]', tre(locLai, 120)); on(than, 'change', '.loc select', locLai);
       on(than, 'click', 'tr[data-id]', r => hopNguoi(D.ds.find(t => t.id === +r.dataset.id), lai));

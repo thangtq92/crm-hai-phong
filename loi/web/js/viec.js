@@ -1,5 +1,5 @@
 'use strict';
-/* Việc hôm nay: trả lời "giờ làm gì trước". Máy chủ xếp thứ tự và chia trang; bộ lọc nằm trên đường dẫn
+/* Việc hôm nay: trả lời "còn bao nhiêu, giờ làm gì trước". Trên cùng là tiến độ và việc kế tiếp, dưới là danh sách. Máy chủ xếp thứ tự và chia trang; bộ lọc nằm trên đường dẫn
    (#viec?muc=qua_han&kind=goi&owner=2&trang=2) nên vẽ lại sau mỗi lần lưu vẫn giữ nguyên chỗ. */
 (() => {
   const LOAI = [['goi', 'Gọi điện', 'goi'], ['follow', 'Follow', 'chat'], ['cskh', 'CSKH', 'nguoi'], ['giao', 'Giao hàng', 'xe'], ['su_co', 'Sự cố', 'canh'], ['khac', 'Khác', 'viec']];
@@ -22,32 +22,32 @@
     const ghi = App.co('ghi'), them = html`<button type="button" class="nut-icon" data-lam="them" aria-label="Thao tác khác với ${v.name}" aria-haspopup="menu">${icon('ba_cham')}</button>`;
     if (v.kind === 'giao' && App.co('don_tao')) return html`<button type="button" class="nut be viec-chinh" data-lam="don">${icon('xe')}${App.meta.don_ngoai ? 'Xem đơn' : 'Cập nhật đơn'}</button>${them}`;
     if (v.kind === 'su_co' || v.kind === 'giao') return html`<button type="button" class="nut be viec-chinh" data-lam="ho-so">Mở hồ sơ</button>${them}`;
-    return html`<a class="nut be viec-chinh" href="tel:${v.phone}" data-goi-k="${v.customer_id}" data-goi-v="${v.id}" data-lam="goi" aria-label="Gọi ${v.name}">${icon('goi')}Gọi</a>
-      ${ghi ? html`<button type="button" class="nut be" data-lam="ghi">Ghi kết quả</button>` : ''}${them}`;
+    return html`<a class="nut be viec-chinh" href="tel:${v.phone}" data-goi-k="${v.customer_id}" data-goi-v="${v.id}" data-lam="goi" aria-label="Gọi ${v.name}">${icon('goi')}<span>Gọi</span></a>
+      ${ghi ? html`<button type="button" class="nut be" data-lam="ghi">Ghi<span> kết quả</span></button>` : ''}${them}`;
   };
+  /* Nhãn hạn: đỏ là trễ, vàng là đến giờ, xanh đậm là hôm nay, xanh nhạt là sắp tới, xanh lá là xong */
   const hen = (v, muc) => {
-    if (muc === 'xong') return html`<b class="so" title="Lúc xong">${v.done_at.slice(11, 16)}</b>`;
-    if (v.due < homNay()) return html`<b class="qua-han" title="Hẹn ${v.gio} ${fmt.ngay(v.due)}">Trễ ${soNgay(v.due, homNay())} ngày</b>`;
-    if (v.gio) return html`<b class="so ${v.uu === 'den_gio' ? 'qua-han' : ''}">${v.gio}</b>`;
-    return '';
+    const [mau, chu] = muc === 'xong' ? ['tot', 'Xong ' + v.done_at.slice(11, 16)] : v.due < homNay() ? ['xau', `Trễ ${soNgay(v.due, homNay())} ngày`]
+      : v.uu === 'den_gio' ? ['chu-y', 'Đến giờ ' + v.gio] : [v.due === homNay() ? 'dang' : 'moi', v.gio ? 'Hẹn ' + v.gio : hanChu(v.due)];
+    return html`<span class="tt so ${mau}" title="Hẹn ${v.gio} ${fmt.ngay(v.due)}">${chu}</span>`;
   };
-  const dong = (v, muc, caDoi, dau) => {
+  const dong = (v, muc, caDoi) => {
     const l = loaiCua(v.kind), tien = muonLienHe(v), xong = muc === 'xong';
     const phu = xong ? [v.result || 'Đã xong'] : [v.so_lan_doi >= 2 && `Đã dời ${v.so_lan_doi} lần`, v.c_status, tien && 'Tiện: ' + tien].filter(Boolean);
-    return html`<li class="viec-dong viec-${v.uu} ${dau ? 'viec-dau-tien' : ''} ${xong ? 'viec-da-xong' : ''}" data-viec="${v.id}">
+    return html`<li class="viec-dong ${xong ? 'viec-da-xong' : ''}" data-viec="${v.id}">
       <span class="viec-mat" title="${l[1]}">${ddKhach(v)}<i class="viec-loai viec-l-${v.kind}">${icon(xong ? 'xong' : l[2])}</i></span>
       <div class="viec-khach"><button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button><span class="so mo">${fmt.sdt(v.phone)}</span></div>
       <div class="viec-gi"><div><b title="${v.title}">${v.title}</b>${v.muc ? html`<span class="tt ${v.muc === 'Nhẹ' ? 'chu-y' : 'xau'}">${v.muc}</span>` : ''}</div><small class="mo" title="${tenNhom(v)}">${phu.join(' · ')}</small></div>
       <div class="viec-han">${hen(v, muc)}${caDoi ? html`<small class="mo viec-ai">${ddNV(v.owner_id)}<span>${v.owner_name || 'Chưa giao'}</span></small>` : ''}</div>
       ${xong ? '' : html`<div class="viec-nut">${nutViec(v)}</div>`}</li>`;
   };
-  const danhSach = (d, muc, caDoi) => {
+  const danhSach = (d, muc, caDoi, ke) => {
     const khoa = v => muc === 'xong' ? '' : muc === 'sap_toi' ? v.due : v.uu;
-    const ten = k => muc === 'sap_toi' ? html`${thuNgay(k).replace(/\/\d{4}$/, '')}` : html`${NHOM[k]} ${dem(d.uu[k])}`;
+    const ten = k => muc === 'sap_toi' ? html`${thuNgay(k).replace(/\/\d{4}$/, '')}` : html`${NHOM[k]} ${dem(d.uu[k] - (ke?.uu === k && muc === 'can_lam'))}`;
     let cu = '';
-    return html`<ul class="viec-ds ${caDoi ? 'viec-ca-doi' : ''}">${d.ds.map((v, i) => {
+    return html`<ul class="viec-ds ${caDoi ? 'viec-ca-doi' : ''}">${d.ds.filter(v => v.id !== ke?.id).map(v => {
       const k = khoa(v), moi = k !== cu; cu = k;
-      return html`${moi ? html`<li class="viec-nhom"><h2 class="${k === 'qua_han' || k === 'su_co' ? 'qua-han' : ''}">${ten(k)}</h2></li>` : ''}${dong(v, muc, caDoi, muc === 'can_lam' && !caDoi && d.trang === 1 && i === 0)}`;
+      return html`${moi ? html`<li class="viec-nhom"><h2 class="viec-n-${muc === 'sap_toi' ? 'sap_toi' : k}">${ten(k)}</h2></li>` : ''}${dong(v, muc, caDoi)}`;
     })}</ul>`;
   };
 
@@ -72,11 +72,13 @@
     async render(el, q) {
       const het = App.co('xem_het');
       const tai = (l, trang, moi) => Promise.all([api.get('/api/viec', { ...l, trang, moi_trang: moi }), App.co('don_giam') ? api.get('/api/giam') : { ds: [] }]);
-      let loc, theoId, quyet, dangVe, luot = 0; // những gì đang hiện trên màn
+      let loc, theoId, quyet, dangVe, ke, luot = 0; // những gì đang hiện trên màn. ke = việc kế tiếp, đổi mục hay loại vẫn đứng yên
 
       const veLai = (l, trang, moi, kq) => {
       const [d, { ds: giam }] = kq, so = d.so, muc = l.muc, caDoi = het && !l.owner;
-      loc = l; theoId = new Map(d.ds.map(v => [v.id, v])); dangVe = [l, trang, moi, kq];
+      if (l.owner !== loc?.owner) ke = null;
+      if (muc === 'can_lam' && !l.kind && d.trang === 1) ke = d.ds[0];
+      loc = l; theoId = new Map([ke, ...d.ds].filter(Boolean).map(v => [v.id, v])); dangVe = [l, trang, moi, kq];
       el._dau = { tai: () => tai(l, trang, moi), cu: JSON.stringify(kq), hash: location.hash };
       const n = { qua_han: tong(so.qua_han), sap_toi: tong(so.sap_toi), xong: tong(so.xong) }, nay = tong(so.hom_nay);
       n.can_lam = n.qua_han + nay;
@@ -84,6 +86,8 @@
       const theoLoai = k => muc === 'can_lam' ? (so.qua_han[k] || 0) + (so.hom_nay[k] || 0) : so[muc][k] || 0;
       const cacLoai = LOAI.filter(([k]) => theoLoai(k) || k === loc.kind);
       quyet = khoiQuyet(d, giam, loc);
+      const coLoai = cacLoai.length > 1 || loc.kind, conLai = d.ds.some(v => v.id !== ke?.id);
+      const chuaLich = d.chua_lich && App.co('khach') && (caNgay || n.sap_toi); // không có việc nào thì nút này nằm ngay trong khung trống
 
       const trongDs = () => {
         const nut = (ds, chu) => html`<button type="button" class="nut" data-di="${JSON.stringify(ds)}">${chu}</button>`;
@@ -91,23 +95,23 @@
         if (muc === 'qua_han') return trong('Không có việc quá hạn', '', nay ? nut({ muc: '' }, `Làm ${nay} việc hôm nay`) : '');
         if (muc === 'sap_toi') return trong('3 ngày tới chưa có lịch');
         if (muc === 'xong') return trong('Hôm nay chưa xong việc nào', '', n.can_lam ? nut({ muc: '' }, 'Xem việc cần làm') : '');
-        return n.xong ? trong('Đã xong hết việc hôm nay', '', n.sap_toi ? nut({ muc: 'sap_toi' }, 'Xem việc 3 ngày tới') : '')
+        return n.xong ? trong(html`<i class="viec-het">${icon('xong')}</i>Đã xong hết việc hôm nay`, '', n.sap_toi ? nut({ muc: 'sap_toi' }, 'Xem việc 3 ngày tới') : '')
           : trong('Hôm nay chưa có việc nào', App.co('ghi') ? 'Thêm khách mới thì việc gọi lần đầu sẽ hiện ở đây.' : '', n.sap_toi ? nut({ muc: 'sap_toi' }, 'Xem việc 3 ngày tới')
             : d.chua_lich && App.co('khach') ? html`<a class="nut" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}">Đặt lịch cho ${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : '');
       };
 
-      ve(el, html`<div class="dau viec-dau-trang"><h1>Việc hôm nay</h1>
-          ${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
-          ${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}</div>
+      ve(el, html`<div class="dau viec-dau-trang"><h1>Việc hôm nay</h1></div>
         ${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
-        <div class="khoi viec-tom">
-          <div class="viec-tien"><div class="viec-tien-chu"><p>${caNgay ? html`<b class="so">${n.xong}</b><span class="so">/${caNgay} việc đã xong</span>` : 'Hôm nay không có việc'}</p>
-              ${d.chua_lich && App.co('khach') ? html`<a href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${d.chua_lich} khách chưa có lịch</a>` : ''}</div>
-            <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i><i class="q" style="width:${pt(n.qua_han)}"></i></div></div>
+        <div class="viec-tren ${ke ? 'co-ke' : ''}"><div class="khoi viec-tom"><div class="viec-tien-chu"><p>${n.can_lam ? html`Còn <b class="so" data-chay="viec-con">${n.can_lam}</b> việc` : n.xong ? html`<b>Xong hết việc</b>` : 'Hôm nay không có việc'}${caNgay ? html`<small class="so">Đã xong ${n.xong}/${caNgay}</small>` : ''}</p>
+              ${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}</div>
+            <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i><i class="q" style="width:${pt(n.qua_han)}"></i></div>
           <div class="viec-muc" role="group" aria-label="Xem việc theo hạn">${MUC.map(([k, ten]) => html`<button type="button" data-muc="${k}" class="${k === 'qua_han' && n[k] ? 'do' : ''}" aria-pressed="${String(k === muc)}"><span>${ten}</span> ${dem(n[k])}</button>`)}</div></div>
+          ${ke ? html`<section class="khoi viec-ke" aria-label="Việc kế tiếp"><h2>Việc kế tiếp</h2><ul class="viec-ds">${dong(ke, 'can_lam', caDoi)}</ul></section>` : ''}</div>
+        ${quyet.so || coLoai || chuaLich ? html`<div class="loc viec-loc ${coLoai || chuaLich ? '' : 'viec-chi-q'}">${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
+          ${coLoai ? html`<div class="tab" role="group" aria-label="Loại việc">${[['', 'Tất cả'], ...cacLoai].map(([k, ten]) => html`<button type="button" data-kind="${k}" aria-pressed="${String(loc.kind === k)}">${ten} ${dem(k ? theoLoai(k) : n[muc])}</button>`)}</div>` : ''}
+          ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}
         <div class="viec-khung ${quyet.so ? 'co-q' : ''}"><div class="viec-trai">
-          ${cacLoai.length > 1 || loc.kind ? html`<div class="loc viec-loc"><div class="tab" role="group" aria-label="Loại việc">${[['', 'Tất cả'], ...cacLoai].map(([k, ten]) => html`<button type="button" data-kind="${k}" aria-pressed="${String(loc.kind === k)}">${ten} ${dem(k ? theoLoai(k) : n[muc])}</button>`)}</div></div>` : ''}
-          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${danhSach(d, muc, caDoi)}` : trongDs()}</section></div>
+          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
           ${quyet.so ? html`<aside class="khoi viec-quyet" aria-label="Cần bạn quyết"><h2>Cần bạn quyết</h2>${quyet.than}</aside>` : ''}</div>`);
       if (quyet.so) ganQuyet($('.viec-quyet', el));
       };
@@ -123,10 +127,10 @@
         try {
           const kq = await App.nap($('.viec-bang', el), () => tai(l, trang, moi));
           if (!con()) return;
-          const cuon = $('.viec-loc .tab', el)?.scrollLeft || 0;
+          const cuon = $('.viec-loc', el)?.scrollLeft || 0;
           veLai(l, kq[0].trang, moi, kq);
-          const t = $('.viec-loc .tab', el), b = t && $('[aria-pressed=true]', t);
-          if (b) { t.scrollLeft = cuon; const x = b.offsetLeft - t.offsetLeft; if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60; } // loại đang chọn luôn trong tầm nhìn khi vuốt ngang
+          const t = $('.viec-loc', el), b = t && $('[aria-pressed=true]', t);
+          if (b) { t.scrollLeft = cuon; const x = b.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft; if (x < t.scrollLeft || x + b.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = x - 60; } // loại đang chọn luôn trong tầm nhìn khi vuốt ngang
           if (tieu) $(tieu, el)?.focus({ preventScroll: true });
         } catch (e) {
           if (!con()) return;
@@ -267,7 +271,7 @@
     const daMua = dangGiao || x.don.some(d => d.status === 'Giao thành công');
     const tt = [...m.pipeline, ...m.ngoai_le].filter(s => !m.tu_dong.includes(s) && !m.ket_qua.includes(s) && s !== c.status && SAU_MUA.includes(s) === daMua);
     const hoiCon = t && (t.kind === 'cskh' || t.title.startsWith('Hỏi lượng còn'));
-    let daLuu = false, tuChonKenh = false, chot = false;
+    let daLuu = false, daGhi = false, tuChonKenh = false, chot = false;
     const chotDuoc = App.lenDon() && !x.chan_ban?.length;
     /* Phần nào hiện với kết quả nào */
     const HIEN = {
@@ -326,11 +330,16 @@
         for (const [k, phan] of [['remaining', 'con'], ['runout', 'con'], ['concern', 'ban-khoan']]) if (co(phan) && f[k] !== (c[k] || '')) gui[k] = f[k];
         /* 409: việc đã có người xử lý. Giữ hộp để không mất ghi chú, đóng hộp thì tải lại màn */
         try { await api.post('/api/khach/ghi_nhan', gui); } catch (e) { if (e.ma === 409) daLuu = true; throw e; }
-        daLuu = true;
+        daLuu = daGhi = true;
         App.toast('Đã ghi kết quả');
       },
     });
-    const veSau = () => (xong || App.lamMoi)();
+    /* Việc vừa ghi xong đổi xanh tại chỗ một nhịp rồi danh sách mới dồn lên */
+    const veSau = async () => {
+      const dongViec = daGhi && t && $(`#trang [data-viec="${t.id}"]`);
+      if (dongViec) { dongViec.classList.add('viec-vua-xong'); const l = $('.viec-loai', dongViec); if (l) ve(l, icon('xong')); await new Promise(r => setTimeout(r, 550)); }
+      (xong || App.lamMoi)();
+    };
     d.addEventListener('close', async () => {
       if (!daLuu) return;
       if (!chot) return veSau();
@@ -359,7 +368,7 @@
       const nghi = () => { roi = true; clearTimeout(hen); if (ghiCho === gui_) ghiCho = null; };
       const gui_ = async () => {
         if (roi) return; nghi(); tat();
-        try { await api.post('/api/khach/ghi_nhan', gui, { keepalive: true }); App.toast(`Đã ghi: ${c.name} không nghe máy`); if (xong || location.hash === man) veSau(); }
+        try { await api.post('/api/khach/ghi_nhan', gui, { keepalive: true }); daGhi = true; App.toast(`Đã ghi: ${c.name} không nghe máy`); if (xong || location.hash === man) veSau(); }
         catch (e) { App.toast(`Chưa ghi được "Không nghe máy" của ${c.name}. ${e.message}`, 'loi'); if (!$('dialog[open]')) moLai(); }
       };
       d.dong(); ghiCho = gui_;

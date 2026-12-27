@@ -39,7 +39,7 @@
   const khuyen = c => { const k = c.khuyen; return k ? html`<small class="ta-khuyen qd-${k.nhom}" title="${k.noi}">Nên làm: ${k.nhom === 'canh' ? 'không tăng' : VIEC[k.hanh_dong].toLowerCase()}${['tang', 'giam'].includes(k.hanh_dong) ? ` ${Math.abs(k.pt)}%` : ''}</small>` : ''; };
   const thanh = o => html`<div class="ta-r ${o.muc} ${o.roas >= D.hoa_von ? 'lai' : ''}"><b class="so">${rs(o.roas)}</b><span aria-hidden="true"><i style="width:${Math.min(100, (o.roas || 0) / CAO * 100).toFixed(1)}%"></i><em style="left:${(D.hoa_von / CAO * 100).toFixed(1)}%"></em></span></div>`;
   const xu = c => { const b = baNgay(c); if (b == null || !c.roas) return ''; const l = b / c.roas - 1; return Math.abs(l) <= .1 ? '' : html`<small class="${l > 0 ? 'kd-tot' : 'kd-xau'}" title="ROAS 3 ngày cuối của khoảng, so với cả khoảng">3 ngày cuối ${rs(b)}${l > 0 ? ' ▲' : ' ▼'}</small>`; };
-  const tien = (o, t) => html`<td class="phai-chu so" data-nhan="Tiền chi">${fmt.tien(o.chi)}${t || ''}</td><td class="phai-chu so" data-nhan="Doanh thu">${fmt.tien(o.dt)}</td><td class="phai-chu so" data-nhan="Đơn">${so(o.don)}</td><td class="phai-chu so ${o.hh < 0 && !D.thieu_id ? 'kd-xau' : o.hh > 0 ? 'kd-tot' : ''}" data-nhan="Hoa hồng ước tính">${fmt.tien(o.hh)}</td>`;
+  const tien = (o, t) => html`<td class="phai-chu so" data-nhan="Tiền chi">${fmt.tien(o.chi)}${t || ''}</td><td class="phai-chu so" data-nhan="Doanh thu">${fmt.tien(o.dt)}</td><td class="phai-chu so" data-nhan="Đơn">${so(o.don)}</td><td class="phai-chu so bo-dd ${o.hh < 0 && !D.thieu_id ? 'kd-xau' : o.hh > 0 ? 'kd-tot' : ''}" data-nhan="Hoa hồng ước tính">${fmt.tien(o.hh)}</td>`;
   const phu = c => [c.page && goi('page', c.page), c.tk && goi('tk', c.tk), c.tuoi && `chạy ${c.tuoi} ngày`, S.tt === 'het' && (c.bat ? 'đang bật' : 'đã tắt')].filter(Boolean).join(' · ');
 
   /* ---------- Danh sách ---------- */
@@ -58,7 +58,7 @@
     ve($('[data-o]', el), S.o && laCamp ? html`<button type="button" class="nut" data-bo-o title="Bỏ lọc">${XEM.find(x => x[0] === S.o[0])[1]}: ${goi(...S.o)}${icon('dong')}</button>` : '');
     ve($('[data-the]', el), laCamp ? html`<div class="ta-the" role="group" aria-label="Lọc theo kết quả">${[['', 'Tất cả', ''], ...THU.map(k => [k, ...MUC[k]])].map(([k, t, m]) => { const ds = goc.filter(c => !k || c.muc === k); return html`<button type="button" data-viec="${k}" class="${m}" aria-pressed="${String(S.viec === k)}"><span>${t}</span><b class="so">${so(ds.length)}</b><small class="so">chi ${fmt.tien(tong(ds.map(c => c.chi)))}</small></button>`; })}</div>`
       : html`<p class="mo ta-loi">Gồm cả camp đã tắt. Bấm một dòng để xem các camp bên trong.</p>`);
-    const ds = xep(laCamp ? goc.filter(c => !S.viec || c.muc === S.viec) : goc), h = document.createElement('div'); h.className = 'bang the ta-bang'; $('[data-ds]', el).replaceChildren(h); doi = null;
+    const ds = xep(laCamp ? goc.filter(c => !S.viec || c.muc === S.viec) : goc), h = document.createElement('div'); h.className = 'bang the ta-bang'; $('[data-ds-camp]', el).replaceChildren(h); doi = null;
     if (!ds.length) return ve(h, laCamp && S.tt === 'bat' && !D.ds.some(c => c.bat) ? trong('Không có camp nào đang bật', 'Chọn Đã tắt hoặc Tất cả để xem camp đã chạy trong khoảng này.') : !D.ds.length ? trong('Chưa có số cho khoảng ngày này', `Số mới đủ tới ${fmt.ngay(D.ngay_du)}.`) : trong('Không có dòng nào khớp', 'Đổi điều kiện lọc hoặc chọn khoảng ngày khác.'));
     doi = App.chiaTrang(h, ds, tr => { let cu = ''; return html`<table>${dauBang(XEM.find(x => x[0] === S.xem)[1])}<tbody>${tr.map(c => {
       if (!laCamp) return html`<tr data-nhom="${c.ten}"><td class="dau-the"><button type="button" class="ta-ten">${S.xem === 'ma' && c.ten !== 'Chưa rõ' ? MS.anh(c.ten, 'be') : ''}<span><b>${goi(S.xem, c.ten)}</b><small>${so(c.camp)} camp, ${so(c.bat)} đang bật</small></span></button></td><td class="ta-viec" data-nhan="Kết quả">${nhan(c)}<small>${viSao(c)}</small></td><td data-nhan="ROAS">${thanh(c)}</td>${tien(c)}</tr>`;
@@ -77,7 +77,7 @@
     App.chiaTrang($('[data-tung]', d), ds, tr => html`<table><thead><tr><th>Ngày</th><th class="ta-cot"></th><th class="phai-chu">Tiền chi</th><th class="phai-chu">Doanh thu</th><th class="phai-chu">Đơn</th><th class="phai-chu">ROAS</th></tr></thead><tbody>${tr.map(o => html`<tr><td class="so">${fmt.ngayNgan(o.ngay)}</td><td class="ta-cot" aria-hidden="true"><i style="width:${(o.chi / dinh * 100).toFixed(1)}%"></i><i style="width:${(o.dt / dinh * 100).toFixed(1)}%"></i></td><td class="phai-chu so">${fmt.tien(o.chi)}</td><td class="phai-chu so">${fmt.tien(o.dt)}</td><td class="phai-chu so">${so(o.don)}</td><td class="phai-chu so">${rs(roas(o))}</td></tr>`)}</tbody></table>`);
     on(d, 'click', '[data-dk]', b => DK.mo(b, { camp: c.ten, tk: c.tk }));
     on(d, 'click', '[data-chep]', () => App.chep(c.ten, 'Đã chép tên chiến dịch'));
-    on(d, 'click', '[data-pt]', () => { d.close(); App.diToi('phan-tich', { ky: 'chon', tu: D.tu, den: D.den < homNay() ? D.den : homNay(), tim: c.ten.replace(/,/g, ' '), tk: c.tk }); });
+    on(d, 'click', '[data-pt]', () => { d.close(); App.diToi('phan-tich', { ky: 'chon', tu: D.tu, den: D.den < homNay() ? D.den : homNay(), tim: c.ten.replace(/,/g, ' '), tk: c.tk, muc: 'bang' }); });
   }
 
   /* ---------- Cách tính, nguồn số ---------- */
@@ -134,7 +134,7 @@
         <div class="dai-so">${oSo({ ten: 'Tiền chi', so: fmt.tien(t.chi || 0), phu: 'Mọi camp, kể cả đã tắt' })}${oSo({ ten: 'Doanh thu từ quảng cáo', so: fmt.tien(t.dt || 0), phu: `${so(t.don || 0)} đơn đã chốt có gắn camp` })}${oSo({ ten: 'ROAS', so: rs(t.roas), phu: `Hòa vốn ${rs(d.hoa_von)}, tốt từ ${rs(d.nguong.tot)}` })}${oSo({ ten: 'Hoa hồng ước tính', so: html`<span class="${am && !d.thieu_id ? 'kd-xau' : am ? '' : 'kd-tot'}">${fmt.tien(t.hoa_hong || 0)}</span>`, phu: am ? d.thieu_id ? 'Chưa đủ ID đơn để kết luận' : 'Đang lỗ' : 'Đang lãi, chưa trừ đơn hoàn' })}</div>
         <div class="loc ta-loc"><div class="tab" role="group" aria-label="Xem theo">${XEM.map(([i, c]) => html`<button type="button" data-xem="${i}">${c}</button>`)}</div><div class="tab" role="group" aria-label="Trạng thái camp" data-nhom-tt>${TT.map(([i, c]) => html`<button type="button" data-tt="${i}">${c}</button>`)}</div>
           <input type="search" name="tim" value="${S.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page"><span data-o></span></div>
-        <div data-the></div><div data-ds></div>${nguon()}`);
+        <div data-the></div><div data-ds-camp></div>${nguon()}`);
       ve1();
       ganKy(el, r => di(r.ky === '7' ? '' : r.ky, r.tu, r.den));
       on(el, 'click', '[data-xem]', b => { S.xem = b.dataset.xem; S.o = null; S.viec = ''; S.tim = $('[name=tim]', el).value = ''; ghi(); });

@@ -24,7 +24,7 @@
     const di = them => App.diToi('thong-bao', Object.fromEntries(Object.entries({ loc: q.loc, ...them }).filter(([, v]) => v)));
     TB.dat(D);
     ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${[['tat', 'Tất cả'], ['chua', 'Chưa đọc']].map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${k === 'chua' && D.chua ? ` (${D.chua})` : ''}</button>`)}</div>
-        ${D.chua ? html`<button type="button" class="nut" data-het>${icon('xong')}Đánh dấu đã đọc hết</button>` : ''}</div>
+        ${D.chua ? html`<button type="button" class="nut" data-het title="Đánh dấu đã đọc hết">${icon('xong')}Đã đọc hết</button>` : ''}</div>
       ${D.ds.length ? html`${phanTrang({ tong: D.tong, trang, moi })}${TB.nhom(D.ds)}` : trong(loc === 'chua' ? 'Bạn đã đọc hết' : 'Chưa có thông báo nào', 'Việc mới sẽ hiện ở đây và ở chuông góc trên.')}</section>`);
     TB.gan(el, () => D.ds, roi => roi || App.lamMoi());
     on(el, 'click', '[data-loc]', b => di({ loc: b.dataset.loc === 'chua' ? 'chua' : '' }));
@@ -51,7 +51,7 @@
   });
 
   /* ---------- Gửi thông báo ---------- */
-  const PV = [['cong-ty', 'Cả công ty'], ['du-an', 'Theo dự án'], ['phong', 'Theo phòng'], ['nguoi', 'Chọn người']];
+  const PV = [['cong-ty', 'Cả công ty'], ['du-an', 'Dự án'], ['phong', 'Phòng'], ['nguoi', 'Người']];
   const luc = s => `${s.slice(11, 16)} ${fmt.ngayNgan(s)}`;
   App.page('gui-tb', {
     ten: 'Gửi thông báo', icon: 'loa',

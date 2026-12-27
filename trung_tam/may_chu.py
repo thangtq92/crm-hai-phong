@@ -189,11 +189,11 @@ class H(BaseHTTPRequestHandler):
         self.tra(200, tep.trang(), 'text/html; charset=utf-8')
 
     def tinh(self, d, q):
-        f = tep.lay(d)
-        if not f:
+        kq = tep.lay(d, q)
+        if not kq:
             return self.loi(404, 'Không tìm thấy', dong=False)
-        giu = 'public, max-age=31536000, immutable' if q == 'v=' + f.the else 'no-cache'
-        the = f'"{f.the}"'
+        f, giu = kq
+        the = f.the
         if self.headers.get('If-None-Match') == the:
             self.send_response(304)
             self.send_header('ETag', the)
@@ -444,6 +444,7 @@ def main():
             signal.signal(getattr(signal, s), dung)
     # Chạy ở luồng phụ để luồng chính nhận được lệnh tắt ngay
     threading.Thread(target=sv.serve_forever, daemon=True).start()
+    threading.Thread(target=tep.trang, daemon=True).start()  # gộp sẵn giao diện, người đầu tiên khỏi chờ
     try:
         while True:
             time.sleep(.5)

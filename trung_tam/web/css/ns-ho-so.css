@@ -17,11 +17,13 @@
 .nh-ai { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .nh-ai span:last-child { min-width: 0; } .nh-ai small { display: block; color: var(--chu-mo); } .nh-ai small.qua-han { color: var(--do); } .nh-ai:hover b { color: var(--chinh); }
 .nh-sn { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; color: var(--chu-mo); } .nh-sn b { color: var(--chu); } .nh-sn .icon { flex: none; }
 .nh-cho { margin: 0; padding-left: 18px; }
-.trang-nhan-vien .loc input[type=search] { min-width: 250px; } .trang-nhan-vien tbody tr { cursor: pointer; }
+.trang-nhan-vien .loc input[type=search] { flex: 0 1 280px; } .trang-nhan-vien .loc [name=tt], .nh-mo-nhac { display: none; } .trang-nhan-vien tbody tr { cursor: pointer; }
 
 @media (max-width: 860px) {
   .nh-can { grid-template-columns: 1fr; } .nh-khoi { padding: 12px 14px; } .nh-tk li { flex-wrap: wrap; } .nh-tk li > div { flex: 1 0 100%; } .nh-tk li > :is(select, input) { flex: 1; width: 0; }
-  .nh-keo .nh-dau { gap: 12px; flex-wrap: wrap; } .nh-dl a { display: inline-block; padding-block: 4px; margin-block: -4px; }
-  .trang-nhan-vien .loc input[type=search] { min-width: 0; }
-  .trang-nhan-vien .dau .nut { flex: 1; }
+  .nh-keo .nh-dau { gap: 12px; flex-wrap: wrap; } .nh-dl a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+  /* Một hàng tìm và lọc; việc cần xử lý mở từ nút cảnh báo cạnh tên màn */
+  .trang-nhan-vien .loc input[type=search] { flex: 1 1 0; } .trang-nhan-vien .loc [name=tt] { display: block; } .trang-nhan-vien .loc > .nh-tab, .nh-nhac-khoi:not(.mo) { display: none; }
+  .nh-mo-nhac { display: inline-flex; } .nh-mo-nhac.co { border-color: transparent; background: var(--vang-nhat); color: var(--vang); } .nh-mo-nhac[aria-expanded=true] { border-color: currentColor; } .nh-can .nh-ai { min-height: 44px; }
+  .trang-nhan-vien .bang.the tbody tr { gap: 2px 14px; padding: 11px 14px; } .trang-nhan-vien .bang.the td[data-nhan] { padding-left: 39px !important; align-content: center; } .trang-nhan-vien .bang.the td[data-nhan]::before { display: none; } .trang-nhan-vien .bang.the td.nh-sdt { padding: 0 !important; text-align: right; } .nh-sdt a { display: inline-block; padding: 11px 0; margin-block: -6px; }
 }

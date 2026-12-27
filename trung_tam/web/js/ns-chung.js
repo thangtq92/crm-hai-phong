@@ -8,6 +8,11 @@ const NS = {
   TT: { le: ['Ngày lễ', 'tot'], nghi: ['Ngày nghỉ', 'dung'], sau: ['Chưa tới', 'dung'], dang: ['Đang làm', 'dang'], chua: ['Chưa bắt đầu', 'chu-y'], nghi_don: ['Nghỉ có đơn', 'moi'], vang: ['Vắng', 'xau'],
     thieu: ['Thiếu giờ', 'chu-y'], nua: ['Một phần ngày', 'chu-y'], du: ['Đủ công', 'tot'], ngoai: ['Làm ngoài', 'dang'] },
   TTD: { cho: ['Chờ duyệt', 'chu-y'], duyet: ['Đã duyệt', 'tot'], tu_choi: ['Từ chối', 'xau'], huy: ['Đã rút', 'dung'] },
+  /* Mỗi loại đơn một biểu tượng, một màu, giống nhau ở nút tạo, thẻ duyệt và bảng */
+  _hinh: { phep: ['lich', 'la'], che_do: ['tim_yeu', 'tim'], khong_luong: ['lich', 'vang'], ngoai: ['ra', 'ngoc'], muon: ['dong_ho', 'vang'], som: ['dong_ho', 'tim'], sua_cong: ['sua', 'xanh'], them_gio: ['them', 'ngoc'] },
+  hinh: loai => { const [i, m] = NS._hinh[loai] || ['chep', 'xanh']; return html`<i class="o-icon ${m}">${icon(i)}</i>`; },
+  /* Thanh phép năm: đã nghỉ, đang chờ duyệt, còn lại */
+  thanhPhep: p => html`<span class="ns-phep" aria-hidden="true">${[['dung', p.dung], ['cho', p.cho], ['con', p.con]].filter(x => x[1] > 0).map(([k, v]) => html`<i class="${k}" style="flex:${v}"></i>`)}</span>`,
   nhan: ([chu, mau]) => html`<span class="tt ${mau}">${chu}</span>`,
   /* Số công, số ngày: 1 -> "1", 0.5 -> "0,5" */
   cong: v => (Math.round((v || 0) * 100) / 100).toLocaleString('vi-VN'),

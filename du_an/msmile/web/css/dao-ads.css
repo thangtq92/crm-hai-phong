@@ -26,6 +26,7 @@
 @media (max-width: 1150px) { .ta-the { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .ta-the { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .ta-the button { display: block; padding: 7px 10px; } .ta-the span { display: block; font-size: 13px; } .ta-the small, .trang-dao-ads > .dai-so .phu { display: none; } .ta-loc { flex-wrap: wrap; } .ta-loc input { flex: 1 1 100%; max-width: none; }
+  .bang.the.ta-bang tbody tr:not(.ta-muc) { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 6px 10px; padding: 11px 12px; } .ta-ten { min-height: 44px; } .bang.the.ta-bang td.ta-viec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } .bang.the.ta-bang td.ta-viec::before { display: none; } .ta-viec small { margin: 0; } .bang.the .ta-r { min-width: 0; } .ta-bang td.phai-chu small { white-space: nowrap; }
   .ta-ten { max-width: none; } .ta-viec { max-width: none; } .bang.the .ta-viec, .bang.the td:has(> .ta-r) { grid-column: 1 / -1; } .bang.the td.dau-the:has(> .ta-ten) { padding-right: 0 !important; }
   .bang.the tbody tr.ta-muc { display: block; padding: 6px 2px; margin: 0; border: 0; background: none; box-shadow: none; } .bang.the .ta-muc td { background: none; }
   .ta-nguon dl { grid-template-columns: 1fr; gap: 2px; } .ta-nguon dd { margin-bottom: 8px; } .ta-mot td, .ta-mot th { padding-inline: 6px; } .ta-cot { display: none; } .ta-nut .nut { flex: 1; }

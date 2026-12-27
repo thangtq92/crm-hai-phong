@@ -24,8 +24,9 @@
     const t = bayGio(), k = d.kq, quaDem = d.ngay !== d.hom_nay, xong = d.vao && d.ra, dem = d.don_cho.filter(x => x.tu <= d.hom_nay && x.den >= d.hom_nay);
     const nghi = !d.vao && k?.tt === 'nghi_don', treNhieu = !d.vao && d.ca && _isoGio(t) > `${d.ngay}T${d.ca.vao}:59` && !nghi && k?.tt !== 'le';
     const tt = d.khong ? '' : quaDem ? html`<span class="tt dang">Ca hôm qua chưa kết thúc</span>` : k?.tt === 'nghi' ? html`<span class="tt dung">Ngày nghỉ</span>` : xong ? html`<span class="tt tot">Đã kết thúc</span>` : k ? k.tt === 'le' ? html`<span class="tt tot">${k.le}</span>` : NS.nhan(d.dung ? [`Tạm dừng từ ${d.dung.slice(11, 16)}`, 'chu-y'] : NS.TT[k.tt]) : '';
-    return html`<section class="khoi nc-the">
-      <p class="mo">${thuNgay(d.hom_nay)}</p>
+    const lop = d.khong ? '' : d.dung ? 'chu-y' : quaDem ? 'dang' : xong || k?.tt === 'le' ? 'tot' : !k || k.tt === 'nghi' ? '' : k.tt === 'dang' ? 'tot' : NS.TT[k.tt][1];
+    return html`<section class="khoi nc-the ${lop}">
+      <p class="mo nc-ngay">${thuNgay(d.hom_nay)}</p>
       <div class="nc-gio so" role="timer"><b data-nc-gio>${chuGio(t)}</b><i>:${chuGio(t, true).slice(6)}</i></div>
       <div class="nc-tt">${tt}<span class="mo">${d.ca ? `${d.ca.ten} ${d.ca.vao} tới ${d.ca.ra}` : d.khong ? '' : 'Hôm nay không có ca'}</span></div>
       ${d.khong ? html`<p class="nhac">${d.khong}</p>` : html`
@@ -36,7 +37,7 @@
         ${App.diDong ? '' : xong ? html`<p class="mo nho-chu">Bấm nhầm hoặc làm thêm? Bấm lại khi về, phần mềm lấy lần cuối.</p>` : treNhieu ? html`<p class="mo nho-chu">Đã đến mà quên bấm? <a href="#don-tu?tao=sua_cong&ngay=${d.hom_nay}">Bổ sung giờ công</a></p>` : ''}
         ${!App.diDong && (!d.ca || k?.tt === 'le') ? html`<p class="mo nho-chu">Hôm nay là ngày nghỉ. Bạn vẫn chấm được, muốn tính làm thêm thì gửi đơn Làm thêm giờ.</p>` : ''}
         <dl class="nc-ba"><div><dt>Bắt đầu</dt><dd class="so">${d.vao ? d.vao.slice(11, 16) : 'Chưa'}</dd></div><div><dt>Kết thúc</dt><dd class="so">${d.ra ? d.ra.slice(11, 16) : 'Chưa'}</dd></div>
-          <div><dt>Trễ</dt><dd class="so ${k?.muon ? 'nc-tre' : ''}">${k?.muon || k?.muon_phep ? `${k.muon || k.muon_phep} phút` : d.vao ? 'Không' : ''}</dd></div></dl>
+          <div><dt>Trễ</dt><dd class="so ${k?.muon ? 'nc-tre' : d.vao ? 'nc-dung' : ''}">${k?.muon || k?.muon_phep ? `${k.muon || k.muon_phep} phút` : d.vao ? 'Không' : ''}</dd></div></dl>
         ${k?.dung ? html`<p class="mo nho-chu">Hôm nay đã tạm dừng ${NS.phut(k.dung)}.</p>` : ''}
         ${k?.ngoai_vp ? html`<p class="mo nho-chu">Có lần bấm từ ngoài mạng văn phòng.</p>` : ''}`}
       ${dem.map(x => html`<p class="mo nho-chu">Đơn ${NS.DON[x.loai]} hôm nay đang chờ duyệt.</p>`)}</section>`;
@@ -51,19 +52,20 @@
   const mau = k => ['sau', 'nghi', 'chua'].includes(k.tt) ? '' : k.tt === 'du' && (k.muon || k.som) ? 'chu-y' : NS.TT[k.tt][1];
   const lich = (t, thg) => {
     const dau = `${thg}-01`, trongDau = (new Date(dau + 'T00:00').getDay() + 6) % 7, so = new Date(+thg.slice(0, 4), +thg.slice(5), 0).getDate(), g = t.tong;
-    const tong = [['Công làm', `${NS.cong(g.cong)}/${NS.cong(t.chuan)}`, 'Công làm thật trên công chuẩn cả tháng'], ['Công hưởng lương', NS.cong(g.luong), 'Gồm công làm, phép năm và ngày lễ'], ['Nghỉ phép', NS.cong(g.phep)], ['Đi trễ', g.lan_muon ? `${g.lan_muon} lần` : '0', g.muon ? `Tổng ${NS.phut(g.muon)}` : ''],
-      ['Về sớm', g.lan_som ? `${g.lan_som} lần` : '0', g.som ? `Tổng ${NS.phut(g.som)}` : ''], ['Thiếu giờ', g.thieu ? `${g.thieu} ngày` : '0', 'Ngày quên bấm bắt đầu hoặc kết thúc, chưa tính công']];
-    const co = new Set();
+    const tong = [['Công làm', `${NS.cong(g.cong)}/${NS.cong(t.chuan)}`, 'Công làm thật trên công chuẩn cả tháng'], ['Công hưởng lương', NS.cong(g.luong), 'Gồm công làm, phép năm và ngày lễ'], ['Nghỉ phép', NS.cong(g.phep), '', g.phep ? '' : 'khong'], ['Đi trễ', g.lan_muon ? `${g.lan_muon} lần` : '0', g.muon ? `Tổng ${NS.phut(g.muon)}` : '', g.lan_muon ? 'nc-tre' : 'khong'],
+      ['Về sớm', g.lan_som ? `${g.lan_som} lần` : '0', g.som ? `Tổng ${NS.phut(g.som)}` : '', g.lan_som ? 'nc-tre' : 'khong'], ['Thiếu giờ', g.thieu ? `${g.thieu} ngày` : '0', 'Ngày quên bấm bắt đầu hoặc kết thúc, chưa tính công', g.thieu ? 'nc-tre' : 'khong']];
+    const co = {}; /* mỗi màu bao nhiêu ngày */
     const o1 = n => {
       const i = `${thg}-${String(n).padStart(2, '0')}`, k = t.ngay[i], cho = donNgay(t, i).some(x => x.trang_thai === 'cho');
       if (!k) return html`<span class="nc-o trong"><b class="so">${n}</b></span>`;
-      const m = mau(k), kl = k.tt === 'le' ? 'Lễ' : k.hieu === 'x' ? '' : k.hieu; if (m) co.add(m);
+      const m = mau(k), kl = k.tt === 'le' ? 'Lễ' : k.hieu === 'x' ? '' : k.hieu; if (m) co[m] = (co[m] || 0) + 1;
       return html`<button type="button" class="nc-o ${m} ${k.tt === 'nghi' ? 'nghi' : ''}" data-ngay="${i}" ${i === t.hom_nay ? html`aria-current="date"` : ''} aria-label="${thuNgay(i)}: ${NS.TT[k.tt][0]}${k.vao ? `, vào ${k.vao}` : ''}${k.ra ? `, ra ${k.ra}` : ''}${k.muon ? `, trễ ${k.muon} phút` : ''}"><b class="so">${n}</b>${kl ? html`<em>${kl}</em>` : ''}${k.vao || k.ra ? html`<small class="so">${k.vao || '?'}<br>${k.ra || (k.tt === 'dang' ? '' : '?')}</small>` : ''}${cho ? html`<i title="Có đơn chờ duyệt"></i>` : ''}</button>`;
     };
-    const oNgayHet = Array.from({ length: so }, (_, i) => o1(i + 1));
-    return html`<dl class="nc-tong">${tong.map(([a, b, c]) => html`<div title="${c || ''}"><dt>${a}</dt><dd class="so">${b}</dd></div>`)}</dl>
-      <div class="nc-lich"><span class="nc-thu">T2</span><span class="nc-thu">T3</span><span class="nc-thu">T4</span><span class="nc-thu">T5</span><span class="nc-thu">T6</span><span class="nc-thu">T7</span><span class="nc-thu">CN</span>${Array(trongDau).fill(html`<span></span>`)}${oNgayHet}</div>
-      <p class="nc-giai mo">${[['tot', 'Đủ công'], ['chu-y', 'Trễ, về sớm hoặc thiếu'], ['xau', 'Vắng'], ['moi', 'Nghỉ có đơn'], ['dang', 'Đang làm, làm ngoài']].filter(x => co.has(x[0])).map(([m, c]) => html`<span><i class="${m}"></i>${c}</span>`)}${t.don.some(x => x.trang_thai === 'cho') ? html`<span><i class="cho"></i>Có đơn chờ duyệt</span>` : ''}</p>`;
+    const oNgayHet = Array.from({ length: so }, (_, i) => o1(i + 1)), mauNgay = [['tot', 'Đủ công'], ['chu-y', 'Trễ, về sớm hoặc thiếu'], ['xau', 'Vắng'], ['moi', 'Nghỉ có đơn'], ['dang', 'Đang làm, làm ngoài']].filter(x => co[x[0]]);
+    return html`<dl class="nc-tong">${tong.map(([a, b, c, l]) => html`<div class="${l === 'khong' ? l : ''}" title="${c || ''}"><dt>${a}</dt><dd class="so ${l || ''}">${b}</dd></div>`)}</dl>
+      <div class="ty nc-ty" aria-hidden="true">${mauNgay.map(([m]) => html`<i class="${m}" style="flex:${co[m]}"></i>`)}</div>
+      <p class="nc-giai mo">${mauNgay.map(([m, c]) => html`<span><i class="${m}"></i>${c} <b class="so">${co[m]}</b></span>`)}${t.don.some(x => x.trang_thai === 'cho') ? html`<span><i class="cho"></i>Có đơn chờ duyệt</span>` : ''}</p>
+      <div class="nc-lich"><span class="nc-thu">T2</span><span class="nc-thu">T3</span><span class="nc-thu">T4</span><span class="nc-thu">T5</span><span class="nc-thu">T6</span><span class="nc-thu">T7</span><span class="nc-thu">CN</span>${Array(trongDau).fill(html`<span></span>`)}${oNgayHet}</div>`;
   };
 
   const xemNgay = (t, i) => {
@@ -126,7 +128,7 @@
     const D = await api.get(API + 'cai-dat'), nv = Object.fromEntries(D.nv.map(n => [n.id, n]));
     const luuMang = async (nut, mang, chi, bao) => { if (await App.lam(nut, () => api.post(API + 'cai-dat', { viec: 'mang', mang_vp: mang, chi_vp: chi }), bao)) App.lamMoi(); else $('[name=chi_vp]', el).checked = D.chi_vp; };
     ve(el, html`<div class="nc-cai"><section class="khoi"><div class="khoi-dau"><div><h2>Ca làm ${dem(D.ca.length)}</h2></div><button type="button" class="nut chinh" data-ca="">${icon('them')}Thêm ca</button></div>
-        <ul class="nc-ca">${D.ca.map(c => html`<li><div><h3>${c.ten}${c.mac_dinh ? html` <span class="tt dung">Mặc định</span>` : ''}</h3><ul>${tomTat(c.lich)}</ul><p class="mo nho-chu">Trễ tới ${c.muon_cho} phút không tính. ${c.nv.length ? `${c.nv.length} người: ${c.nv.slice(0, 6).map(i => nv[i].ten).join(', ')}${c.nv.length > 6 ? '...' : ''}` : 'Chưa có ai làm ca này'}</p></div>
+        <ul class="nc-ca">${D.ca.map(c => html`<li><i class="o-icon ${c.mac_dinh ? 'xanh' : 'tim'}">${icon('dong_ho')}</i><div><h3>${c.ten}${c.mac_dinh ? html` <span class="tt dung">Mặc định</span>` : ''}</h3><ul>${tomTat(c.lich)}</ul><p class="mo nho-chu">Trễ tới ${c.muon_cho} phút không tính. ${c.nv.length ? `${c.nv.length} người: ${c.nv.slice(0, 6).map(i => nv[i].ten).join(', ')}${c.nv.length > 6 ? '...' : ''}` : 'Chưa có ai làm ca này'}</p></div>
           <button type="button" class="nut be" data-ca="${c.id}">Sửa</button></li>`)}</ul>
         <p class="nhac tt-cach">${icon('canh')}<span>Chỉ ghi nhận chấm công trên máy tính. Bấm trên điện thoại, máy tính bảng bị từ chối và ghi vào Nhật ký; nhân viên vẫn gửi đơn Bổ sung giờ công được.</span></p>
         <label class="cong-tac tt-cach"><input type="checkbox" name="bat_buoc" ${D.bat_buoc ? 'checked' : ''}><span>Phải bấm Bắt đầu làm việc mới dùng CRM<small class="mo">Áp dụng trong giờ làm, từ một giờ trước ca. Không hỏi người đang nghỉ hoặc làm ngoài có đơn, ngày lễ, người không phải chấm công. Trên điện thoại chỉ nhắc, không chặn</small></span></label></section>
@@ -150,7 +152,7 @@
   App.page('cham-cong', {
     ten: 'Chấm công', icon: 'xong',
     async render(el, q) {
-            ve(el, html`<div class="dau"><h1>${QT ? 'Ca làm việc' : 'Chấm công'}</h1></div><div data-than></div>`);
+      ve(el, html`<div class="dau"><h1>${QT ? 'Ca làm việc' : 'Chấm công'}</h1></div><div data-than></div>`);
       const than = $('[data-than]', el);
       await (QT ? veCai(than) : veToi(than, q));
     },

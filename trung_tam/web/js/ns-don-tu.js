@@ -2,7 +2,7 @@
 /* Nhân sự, mảng 3: đơn từ, nghỉ phép, ngày lễ. Máy chủ: ns_don_tu.py. Mở thẳng biểu mẫu: #don-tu?tao=<loại>&ngay=<ngày> */
 (() => {
   const NGHI = ['phep', 'che_do', 'khong_luong'], CO_BUOI = [...NGHI, 'ngoai'], U = '/tt/api/ns/';
-  const NHANH = [['phep', 'Nghỉ phép'], ['muon', 'Đi muộn'], ['ngoai', 'Làm ngoài'], ['sua_cong', 'Quên chấm công'], ['', 'Loại đơn khác']];
+  const NHANH = [['phep', 'Nghỉ phép'], ['muon', 'Đi muộn'], ['ngoai', 'Làm ngoài'], ['sua_cong', 'Quên chấm công'], ['', 'Đơn khác']];
   const ngayCong = n => `${NS.cong(n)} ngày`;
   const khoang = d => d.tu === d.den ? thuNgay(d.tu) : `${fmt.ngayNgan(d.tu)} tới ${fmt.ngay(d.den)}`;
   /* Phần riêng của từng loại, đứng sau ngày */
@@ -117,10 +117,10 @@
   };
 
   /* Bảng đơn, dùng cho Của tôi (nguoi = false) và Tất cả */
-  const bangDon = (d, trang, moi, nguoi, rong) => html`<div class="bang the nd-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}<table><thead><tr>${nguoi ? html`<th>Người</th>` : ''}<th>Loại đơn</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th>${nguoi ? '' : html`<th></th>`}</tr></thead><tbody>${d.ds.map(r => html`<tr data-id="${r.id}">
-      ${nguoi ? html`<td class="dau-the">${NS.nguoi(r.nv)}</td>` : ''}<td class="${nguoi ? '' : 'dau-the'}"><b>${NS.DON[r.loai]}</b></td><td class="${nguoi ? '' : 'ca-dong'}">${khoang(r)}${rieng(r) ? html`<small>${rieng(r)}</small>` : ''}</td>
+  const bangDon = (d, trang, moi, nguoi, rong) => html`<div class="bang the nd-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}<table><thead><tr>${nguoi ? html`<th>Người</th>` : ''}<th>Loại đơn</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th>${nguoi ? '' : html`<th></th>`}</tr></thead><tbody>${d.ds.map(r => html`<tr data-id="${r.id}" class="${r.trang_thai === 'cho' ? 'nd-cho' : ''}">
+      ${nguoi ? html`<td class="dau-the">${NS.nguoi(r.nv)}</td>` : ''}<td class="${nguoi ? 'ca-dong' : 'dau-the'}"><div class="co-dd">${NS.hinh(r.loai)}<div><b>${NS.DON[r.loai]}</b><small class="nd-dd">${[khoang(r), rieng(r)].filter(Boolean).join(', ')}</small></div></div></td><td class="bo-dd">${khoang(r)}${rieng(r) ? html`<small>${rieng(r)}</small>` : ''}</td>
       <td class="ca-dong tt-xuong nd-ly ${r.ly_do || r.tra_loi ? '' : 'nd-an'}">${r.ly_do}${r.tra_loi ? html`<small>${r.duyet_ten || 'Trả lời'}: ${r.tra_loi}</small>` : ''}</td><td class="goc-the">${NS.nhan(NS.TTD[r.trang_thai])}</td>
-      ${nguoi ? '' : html`<td class="phai-chu ca-dong ${r.rut_duoc ? '' : 'nd-an'}">${r.rut_duoc ? html`<button type="button" class="nut be" data-rut="${r.id}">Rút đơn</button>` : ''}</td>`}</tr>`)}</tbody></table>` : trong(rong.tieu, rong.mo, rong.nut || '')}</div>`;
+      ${nguoi ? '' : html`<td class="phai-chu bo-dd">${r.rut_duoc ? html`<button type="button" class="nut be" data-rut="${r.id}">Rút đơn</button>` : ''}</td>`}</tr>`)}</tbody></table>` : trong(rong.tieu, rong.mo, rong.nut || '')}</div>`;
   const ganBang = (el, d, xong) => {
     const tim = id => d.ds.find(r => r.id === +id);
     on(el, 'click', 'tr[data-id]', (t, e) => { if (!e.target.closest('button')) chiTiet(tim(t.dataset.id), xong); });
@@ -131,9 +131,9 @@
   const TAB = {
     async toi(el, q, di) {
       const trang = +q.trang || 1, moi = soDong(), [cb, d] = await Promise.all([api.get(U + 'don/chuan-bi'), api.get(U + 'don', { xem: 'toi', trang, moi })]), p = cb.phep, le = cb.le[0];
-      ve(el, html`<div class="nd-nhanh" aria-label="Tạo nhanh">${NHANH.map(([k, t]) => html`<button type="button" class="nut" data-tao="${k}">${t}</button>`)}</div>
-        <div class="dai-so nd-so">${oSo({ ten: 'Phép còn', so: ngayCong(p.con), phu: `trong ${NS.cong(p.quyen + p.sua)} ngày năm ${cb.nam}`, chinh: true, giai: `Đã tích tới tháng này ${ngayCong(p.tich)}` })}${oSo({ ten: 'Đã nghỉ phép', so: ngayCong(p.dung) })}${oSo({ ten: 'Đang chờ duyệt', so: `${cb.don_cho} đơn`, phu: p.cho ? `có ${ngayCong(p.cho)} phép` : '' })}
-          ${oSo({ ten: 'Lễ sắp tới', so: le ? fmt.ngayNgan(le.ngay) : 'Chưa có', phu: le ? le.ten : '' })}</div>
+      ve(el, html`<div class="nd-nhanh" aria-label="Tạo nhanh">${NHANH.map(([k, t]) => html`<button type="button" data-tao="${k}">${NS.hinh(k)}<span>${t}</span></button>`)}</div>
+        <div class="dai-so nd-so">${oSo({ ten: 'Phép còn', so: ngayCong(p.con), phu: `trong ${NS.cong(p.quyen + p.sua)} ngày năm ${cb.nam}, đã nghỉ ${NS.cong(p.dung)}${p.cho ? `, chờ duyệt ${NS.cong(p.cho)}` : ''}`, tia: NS.thanhPhep(p), chinh: true, giai: `Đã tích tới tháng này ${ngayCong(p.tich)}` })}${cb.don_cho ? oSo({ ten: 'Đang chờ duyệt', so: `${cb.don_cho} đơn`, icon: 'dong_ho', mau: 'vang' }) : ''}
+          ${le ? oSo({ ten: 'Lễ sắp tới', so: fmt.ngayNgan(le.ngay), phu: le.ten, icon: 'lich', mau: 'do' }) : ''}</div>
         ${bangDon(d, trang, moi, false, { tieu: 'Bạn chưa gửi đơn nào', mo: 'Bấm một nút ở trên, chọn ngày rồi gửi.' })}`);
       ganBang(el, d, () => App.lamMoi());
     },
@@ -142,7 +142,7 @@
       if (!d.ds.length && trang > 1) return di({ trang: '' });
       ve(el, d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}${nhieu ? html`<div class="nd-chon"><label class="kiem"><input type="checkbox" data-het>Chọn hết</label><button type="button" class="nut chinh be" data-nhieu hidden></button></div>` : ''}
         <div class="nd-luoi">${d.ds.map(r => html`<article class="khoi nd-the" data-id="${r.id}"><header>${NS.nguoi(r.nv)}${nhieu && !r.khoa ? html`<label class="nd-tick"><input type="checkbox" data-c aria-label="Chọn đơn của ${r.nv.ten}"></label>` : ''}</header>
-          <div><span class="nd-loai">${NS.DON[r.loai]}</span><b class="nd-ngay">${khoang(r)}</b>${rieng(r) ? html`<span>${rieng(r)}</span>` : ''}</div>${r.ly_do ? html`<p class="tt-xuong">${r.ly_do}</p>` : ''}<ul class="nd-nc">${nguCanh(r)}</ul>
+          <div class="nd-viec">${NS.hinh(r.loai)}<div><span class="nd-loai">${NS.DON[r.loai]}</span><b class="nd-ngay">${khoang(r)}</b>${rieng(r) ? html`<span>${rieng(r)}</span>` : ''}</div></div>${r.ly_do ? html`<p class="tt-xuong">${r.ly_do}</p>` : ''}<ul class="nd-nc">${nguCanh(r)}</ul>
           <footer><button type="button" class="nut" data-tu-choi>Từ chối</button><button type="button" class="nut chinh" data-duyet ${r.khoa ? 'disabled' : ''}>Duyệt</button></footer></article>`)}</div>`
         : html`<div class="khoi">${trong('Không còn đơn nào chờ bạn', 'Có đơn mới thì số sẽ hiện ở mục Đơn từ trên menu.')}</div>`);
       const chon_ = () => $$('[data-c]:checked', el), dat = () => { const n = chon_().length, b = $('[data-nhieu]', el); b.hidden = !n; b.textContent = `Duyệt ${n} đơn đã chọn`; $('[data-het]', el).checked = n === $$('[data-c]', el).length; };
@@ -163,10 +163,9 @@
     },
     async phep(el, q, di) {
       const trang = +q.trang || 1, moi = soDong(), namNay = new Date().getFullYear(), nam = +q.nam || namNay, [p, l] = await Promise.all([api.get(U + 'phep', { nam, trang, moi }), api.get(U + 'le', { nam })]), xong = () => App.lamMoi();
-      ve(el, html`<div class="loc"><div class="tab" role="group" aria-label="Năm">${[namNay - 1, namNay, namNay + 1].map(n => html`<button type="button" data-nam="${n}" aria-pressed="${String(n === nam)}">${n}</button>`)}</div></div>
-        <div class="o-luoi"><section class="khoi r8"><div class="khoi-dau"><div><h2>Phép năm ${nam}</h2><p class="nho-chu">Mức chung ${ngayCong(p.cai.phep_nam)}${p.cai.tham_nien ? `, thêm 1 ngày mỗi ${p.cai.tham_nien} năm làm việc` : ''}</p></div><button type="button" class="nut be" data-chuan>Đổi mức chung</button></div>
+      ve(el, html`<div class="o-luoi"><section class="khoi r8"><div class="khoi-dau"><div><h2>Phép năm ${nam}</h2><p class="nho-chu">Mức chung ${ngayCong(p.cai.phep_nam)}${p.cai.tham_nien ? `, thêm 1 ngày mỗi ${p.cai.tham_nien} năm làm việc` : ''}</p></div><div class="tab" role="group" aria-label="Năm">${[namNay - 1, namNay, namNay + 1].map(n => html`<button type="button" data-nam="${n}" aria-pressed="${String(n === nam)}">${n}</button>`)}</div><button type="button" class="nut be" data-chuan>Đổi mức chung</button></div>
           <div class="bang the nd-phep">${phanTrang({ tong: p.tong, trang, moi })}${p.ds.length ? html`<table><thead><tr><th>Người</th><th class="phai-chu">Được nghỉ</th><th class="phai-chu">Đã nghỉ</th><th class="phai-chu">Đang chờ</th><th class="phai-chu">Còn</th></tr></thead><tbody>${p.ds.map(n => html`<tr data-id="${n.nv.id}">
-            <td class="dau-the">${NS.nguoi(n.nv, n.rieng != null ? `Mức riêng ${ngayCong(n.rieng)}` : undefined)}</td><td class="so phai-chu" data-nhan="Được nghỉ">${NS.cong(n.quyen + n.sua)}${n.sua ? html`<small>gồm ${n.sua > 0 ? '+' : ''}${NS.cong(n.sua)}</small>` : ''}</td><td class="so phai-chu" data-nhan="Đã nghỉ">${NS.cong(n.dung)}</td><td class="so phai-chu" data-nhan="Đang chờ">${NS.cong(n.cho)}</td><td class="so phai-chu goc-the"><b class="${n.con < 0 ? 'qua-han' : ''}"><span class="nd-con">Còn </span>${NS.cong(n.con)}</b></td></tr>`)}</tbody></table>` : trong('Chưa có ai trong năm này')}</div></section>
+            <td class="dau-the">${NS.nguoi(n.nv, n.rieng != null ? `Mức riêng ${ngayCong(n.rieng)}` : undefined)}</td><td class="so phai-chu" data-nhan="Được nghỉ">${NS.cong(n.quyen + n.sua)}${n.sua ? html`<small>gồm ${n.sua > 0 ? '+' : ''}${NS.cong(n.sua)}</small>` : ''}</td><td class="so phai-chu" data-nhan="Đã nghỉ">${NS.cong(n.dung)}</td><td class="so phai-chu" data-nhan="Đang chờ">${NS.cong(n.cho)}</td><td class="so phai-chu goc-the"><b class="${n.con < 0 ? 'qua-han' : 'nd-du'}"><span class="nd-con">Còn </span>${NS.cong(n.con)}</b></td></tr>`)}</tbody></table>` : trong('Chưa có ai trong năm này')}</div></section>
         <section class="khoi r4"><div class="khoi-dau"><h2>Ngày lễ ${nam} ${dem(l.tong)}</h2><button type="button" class="nut be" data-them-le>${icon('them')}Thêm</button></div>
           ${l.thieu ? html`<button type="button" class="nut nd-dien" data-dien>Điền sẵn ${l.thieu} ngày cố định</button>` : ''}
           ${l.nhac.length ? html`<p class="nhac vang tt-duoi">${icon('lich')}<span>Chưa có ${l.nhac.join(', ')}. Nhập theo lịch nghỉ nhà nước công bố.</span></p>` : ''}
@@ -214,8 +213,7 @@
       const co = k => tabs.some(t => t[0] === k), tab = co(q.tab) ? q.tab : cho && co('duyet') ? 'duyet' : tabs[0]?.[0];
       if (!tab) return ve(el, html`<div class="khoi">${trong('Tài khoản này chưa có hồ sơ nhân viên', 'Nhờ Quản trị nhân sự nối hồ sơ để gửi đơn.')}</div>`);
       const di = them => App.diToi('don-tu', NS.sach({ ...q, tab, tao: '', ngay: '', ...them }));
-      ve(el, html`<div class="dau ${tab === 'toi' ? 'nd-an-nut' : ''}"><h1>Đơn từ</h1>${QT && !ns.hr ? '' : html`<button type="button" class="nut chinh" data-tao>${icon('them')}Tạo đơn</button>`}</div>
-        ${tabs.length > 1 ? html`<div class="tab gach">${tabs.map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t} ${k === 'duyet' && cho ? dem(cho) : ''}</button>`)}</div>` : ''}<div data-than></div>`);
+      ve(el, html`<div class="dau nd-dau ${tabs.length > 1 ? 'nd-co-tab' : tab === 'toi' ? 'nd-an-nut' : ''}"><h1>Đơn từ</h1>${tabs.length > 1 ? html`<div class="tab">${tabs.map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t} ${k === 'duyet' && cho ? html`<em class="ns-dem so">${cho}</em>` : ''}</button>`)}</div>` : ''}${QT && !ns.hr ? '' : html`<button type="button" class="nut chinh ${tab === 'toi' ? 'nd-an-nut' : ''}" data-tao aria-label="Tạo đơn">${icon('them')}<span class="ns-dai">Tạo đơn</span></button>`}</div><div data-than></div>`);
       const than = $('[data-than]', el);
       on(el, 'click', '[data-tab]', b => App.diToi('don-tu', { tab: b.dataset.tab }));
       on(el, 'click', '[data-tao]', b => App.lam(b, () => moDon({ loai: b.dataset.tao })));

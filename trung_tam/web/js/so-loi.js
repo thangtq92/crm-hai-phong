@@ -16,14 +16,17 @@ App.page('so-loi', {
       h.addEventListener('close', () => App.lamMoi()); return true;
     };
     const ten = s => s.muc === 'cham' ? 'Trả lời quá chậm' : s.muc === 'canh-bao' ? 'Cảnh báo' : TEN[s.loai] || s.loai;
-    ve(el, html`<div class="dau"><div><h1>Sổ lỗi</h1><p class="mo">CRM tự ghi khi phần mềm hỏng, gộp lỗi giống nhau. Không lưu tên, số điện thoại hay nội dung khách.</p></div>${tt === 'mo' && d.ds.length ? html`<button type="button" class="nut chinh" data-tu-sua>${icon('lap')}<span>Tự sửa lỗi</span></button>` : ''}</div>
+    const hinh = s => s.tt === 'tai_phat' ? ['lui', 'do'] : s.cho ? ['caidat', 'vang'] : s.muc === 'loi' ? ['canh', 'do'] : ['dong_ho', 'vang'], cho = d.ds.filter(s => s.cho).length, toLan = Math.max(1, ...d.ds.map(s => s.lan));
+    const tom = [tt === 'mo' && d.dem.tai_phat && `${d.dem.tai_phat} lỗi sửa rồi gặp lại`, tt === 'mo' && cho && `${cho} lỗi chờ sửa mã`, `Hôm nay gặp ${fmt.so(d.nay)} lần`].filter(Boolean).join('. ');
+    ve(el, html`<div class="dau"><div><h1>Sổ lỗi</h1><p>${tom}</p></div>${tt === 'mo' && d.ds.length ? html`<button type="button" class="nut chinh" data-tu-sua title="Thử lại từng lỗi rồi báo lỗi nào đã xong, lỗi nào cần sửa mã">${icon('lap')}<span>Tự sửa lỗi</span></button>` : ''}</div>
       <div class="sl-loc"><div class="tab" role="group" aria-label="Trạng thái">${[['mo', 'Chưa sửa'], ['da_sua', 'Đã sửa'], ['bo_qua', 'Bỏ qua']].map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${k === tt}">${t} (${d.dem[k]})</button>`)}</div>
-        ${chon('ma', d.du_an.map(x => [x.ma, x.ten]), q.ma, { rong: 'Mọi dự án', nhan: 'Dự án' })}<span class="mo">Hôm nay ${fmt.so(d.nay)} lần${d.dem.tai_phat ? `, ${d.dem.tai_phat} lỗi tái phát` : ''}</span></div>
-      <div class="bang the">${d.ds.length ? html`${phanTrang({ tong: d.ds.length, trang, moi })}<table><thead><tr><th>Lỗi</th><th>Dự án</th><th class="so">Số lần</th><th class="so">Người gặp</th><th>Gần nhất</th><th>Trạng thái</th></tr></thead>
-        <tbody>${d.ds.slice((trang - 1) * moi, trang * moi).map(s => html`<tr><td class="dau-the"><button type="button" class="sl-ten" data-mo="${s.id}"><b>${ten(s)}</b><small>${[s.noi, s.loi].filter(Boolean).join(': ')}</small></button></td><td data-nhan="Dự án">${s.ten}<small class="mo sl-nho">${NOI[s.nguon] || ''}</small></td>
-          <td class="so" data-nhan="Số lần">${fmt.so(s.lan)}<small class="mo sl-nho">${s.nay ? `Hôm nay ${fmt.so(s.nay)}` : ''}</small></td><td class="so" data-nhan="Người gặp">${s.nguoi || '–'}</td><td data-nhan="Gần nhất">${fmt.gio(s.cuoi)}</td>
-          <td data-nhan="Trạng thái"><span class="tt ${s.ten_tt === 'Chờ sửa mã' ? 'chu-y' : MAU[s.tt]}">${s.ten_tt}</span>${s.sua_ban ? html`<small class="mo sl-nho">Bản ${s.sua_ban}</small>` : s.ghi.startsWith('Tự sửa') ? html`<small class="mo sl-nho">Tự sửa</small>` : ''}</td></tr>`)}</tbody></table>`
-        : trong(tt === 'mo' ? 'Không có lỗi nào chưa sửa' : 'Chưa có lỗi nào ở mục này')}</div>`);
+        ${chon('ma', d.du_an.map(x => [x.ma, x.ten]), q.ma, { rong: 'Mọi dự án', nhan: 'Dự án' })}</div>
+      <div class="bang the sl-bang">${d.ds.length ? html`${phanTrang({ tong: d.ds.length, trang, moi })}<table><thead><tr><th>Lỗi</th><th>Dự án</th><th>Số lần</th><th class="so">Người gặp</th><th>Gần nhất</th><th>Trạng thái</th></tr></thead>
+        <tbody>${d.ds.slice((trang - 1) * moi, trang * moi).map(s => { const [i, m] = hinh(s); return html`<tr data-id="${s.id}"><td class="dau-the"><button type="button" class="sl-ten" data-mo="${s.id}"><i class="o-icon ${m}">${icon(i)}</i><span><b>${ten(s)}</b><small>${[s.noi, s.loi].filter(Boolean).join(': ')}</small></span></button></td><td>${s.ten}<small class="mo sl-nho">${NOI[s.nguon] || ''}</small></td>
+          <td data-dv="lần"><span class="so">${fmt.so(s.lan)}</span>${toLan > 4 ? html`<i class="sl-vach"><u style="width:${Math.max(3, s.lan / toLan * 100)}%"></u></i>` : ''}<small class="mo sl-nho">${s.nay ? `Hôm nay ${fmt.so(s.nay)}` : ''}</small></td><td class="so ${s.nguoi ? '' : 'bo-dd'}" data-dv="người gặp">${s.nguoi || '–'}</td><td>${fmt.gio(s.cuoi)}</td>
+          <td class="sl-tt"><span class="tt ${s.ten_tt === 'Chờ sửa mã' ? 'chu-y' : MAU[s.tt]}">${s.ten_tt}</span>${s.sua_ban ? html`<small class="mo sl-nho">Bản ${s.sua_ban}</small>` : s.ghi.startsWith('Tự sửa') ? html`<small class="mo sl-nho">Tự sửa</small>` : ''}</td></tr>`; })}</tbody></table>`
+        : trong(tt === 'mo' ? 'Không có lỗi nào chưa sửa' : 'Chưa có lỗi nào ở mục này')}</div>
+      <p class="mo sl-ghi">CRM tự ghi khi phần mềm hỏng, gộp lỗi giống nhau. Không lưu tên, số điện thoại hay nội dung khách.</p>`);
     on(el, 'click', '[data-tt]', b => di({ tt: b.dataset.tt === 'mo' ? '' : b.dataset.tt }));
     on(el, 'change', '[name=ma]', s => di({ ma: s.value }));
     on(el, 'change', '[name=moi]', () => di({}));

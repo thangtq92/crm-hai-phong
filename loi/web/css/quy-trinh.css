@@ -1,24 +1,26 @@
 /* Quy trình chăm lại trong Cài đặt, và khối khách đang rơi khỏi quy trình */
 .qt-roi { margin-bottom: 14px; } .qt-roi .dai-so { margin-bottom: 0; } .qt-roi-het { margin-bottom: 14px; background: var(--tot-nhat); color: var(--tot); }
 .qt-roi-lam { display: flex; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 14px; } .qt-roi-lam p { max-width: 76ch; color: var(--chu-mo); } .qt-roi-lam .nut { flex: none; }
-.qt-ghi { display: flex; gap: 10px; margin-bottom: 14px; color: var(--chu-mo); } .qt-ghi .icon { flex: none; margin-top: 2px; }
+.qt-ghi { margin-bottom: 14px; }
 .qt-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .qt-hai > .khoi { margin: 0; }
-.qt-ds { margin: 0 0 12px; padding: 0; list-style: none; }
-.qt-moc { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 10px; align-items: start; padding: 10px 8px; border-bottom: 1px solid var(--vien); border-radius: var(--bo); }
-.qt-moc.qt-ml { background: var(--dong-nhat); }
-.qt-ngay { position: relative; display: block; } .qt-ngay > span { position: absolute; left: 9px; top: 4px; font-size: 11px; color: var(--chu-mo); pointer-events: none; }
-.qt-ngay input { width: 100%; height: 46px; padding: 16px 6px 2px 9px; font-weight: 650; font-variant-numeric: tabular-nums; appearance: textfield; } .qt-ngay input::-webkit-inner-spin-button { display: none; }
-.qt-ten input { width: 100%; height: 46px; } .qt-ten small { display: block; margin-top: 3px; min-height: 19px; color: var(--chu-mo); }
-.qt-lam { display: flex; padding-top: 5px; } .qt-lam .qt-co { color: var(--chinh); }
-.qt-phu { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: var(--chu-nho); } .qt-phu label { display: flex; align-items: center; gap: 7px; cursor: pointer; } .qt-ml .qt-phu label { font-weight: 650; color: var(--dong); }
-.qt-loi { grid-column: 1 / -1; display: block; margin-top: 6px; } .qt-loi span { display: block; margin-bottom: 5px; font-size: var(--chu-nho); font-weight: 600; } .qt-loi textarea { width: 100%; field-sizing: content; min-height: 92px; max-height: 300px; }
-.qt-het { display: flex; align-items: center; gap: 8px; margin-top: 14px; } .qt-het input { flex: none; width: 74px; text-align: center; }
+/* Chuỗi mốc: đường nối chạy dọc, mỗi nút tròn là ngày thứ mấy */
+.qt-bo { --qt: #2f62b5; --qt-nhat: #e3eefb; } .qt-bo.cskh { --qt: #0f7b80; --qt-nhat: #ddf3f2; }
+.qt-ds { margin: 0; padding: 0; list-style: none; } .qt-ds > li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-items: start; padding-bottom: 6px; } .qt-ds > li:not(:last-child)::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: -22px; width: 2px; background: var(--qt-nhat); }
+.qt-nut { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--qt); border-radius: 50%; background: var(--mat); color: var(--qt); font: 700 16px "Segoe UI", system-ui, sans-serif; } .qt-dau > .qt-nut { border-color: var(--qt); background: var(--qt); color: #fff; } .qt-cuoi > .qt-nut { border-color: transparent; background: var(--qt-nhat); }
+.qt-dau p { min-height: 44px; padding-left: 10px; } .qt-dau small { display: block; color: var(--chu-mo); }
+.qt-ml > .qt-nut { border-color: var(--vang-hp); background: var(--vang-hp); color: #2b2005; }
+.qt-xem { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: -2px; padding: 4px 10px; border: 0; border-radius: var(--bo-to); background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; } .qt-xem:hover, .qt-xem:active { background: var(--nen); } .qt-xem > span { flex: 1; min-width: 0; } .qt-xem b { display: block; font-weight: 600; } .qt-xem small { color: var(--chu-mo); } .qt-xem > .icon { flex: none; width: 17px; height: 17px; color: var(--chu-mo); }
+.qt-the { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; } .qt-the em { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; border-radius: 10px; background: #e9edf3; color: #44516a; font-size: 12px; line-height: 20px; font-style: normal; font-weight: 600; } .qt-the em.ml { background: var(--dong-nhat); color: var(--dong); } .qt-the .icon { width: 13px; height: 13px; }
+.qt-sua { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; margin-bottom: 8px; padding: 12px; border-radius: var(--bo-to); background: var(--nen); } .qt-sua label > span { display: block; margin-bottom: 4px; font-size: var(--chu-nho); font-weight: 600; } .qt-sua :is(.qt-ngay, .qt-ten) input { min-height: 44px; } .qt-ngay input { font-weight: 650; text-align: center; } .qt-sua textarea { field-sizing: content; min-height: 92px; max-height: 300px; } .qt-sua .nhom-nut { align-items: center; }
+.qt-chon { display: flex; align-items: center; gap: 9px; min-height: 40px; font-weight: 600; cursor: pointer; }
+.qt-them .qt-nut { border-style: dashed; cursor: pointer; } .qt-them-chu { justify-self: start; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--qt); font: inherit; font-weight: 600; cursor: pointer; } .qt-them :disabled { opacity: .45; cursor: default; }
+.qt-het { display: flex; padding-left: 10px; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 44px; } .qt-het input { flex: none; width: 74px; text-align: center; font-weight: 650; }
 .qt-nhip { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; padding: 10px 12px; border-radius: var(--bo); background: var(--chinh-nhat); } p.qt-nhip { display: block; } .qt-nhip p { flex: 1; min-width: 0; } .qt-nhip .icon { flex: none; margin-top: 2px; color: var(--chinh); } .qt-nhip .nut { flex: none; background: var(--mat); }
 .ck-nguoi { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
 @media (max-width: 1280px) { .qt-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .qt-roi-lam { display: block; } .qt-roi-lam .nut { width: 100%; margin-top: 12px; }
-  .qt-moc { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 2px; } .qt-lam { grid-row: 1 / span 2; grid-column: 3; flex-direction: column; padding: 0; } .qt-phu { grid-column: 2; } .qt-phu label { min-height: 40px; }
+  .qt-sua { grid-column: 1 / -1; margin-top: 8px; } .qt-moc.mo-ra::before { display: none; } .qt-sua .nut { min-height: 44px; }
   .qt-nhip { flex-wrap: wrap; } .qt-nhip .nut { width: 100%; min-height: 40px; }
 }
 @media (max-width: 600px) { .qt-roi .dai-so > :last-child { grid-column: 1 / -1; } }

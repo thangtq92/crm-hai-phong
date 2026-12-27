@@ -28,13 +28,14 @@
     App.roi((khu ? '/admin#' : '/?o=1#') + duong);
   };
   const MUC = { gap: 'Gấp', lam: 'Cần làm', biet: 'Để biết' };
-  const dong = t => html`<div class="tb-dong ${t.doc ? '' : 'moi'}" data-tin="${t.id}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
+  const dong = t => html`<div class="tb-dong ${t.doc ? 'da' : 'moi'}" data-tin="${t.id}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
     <div><b>${t.tieu}</b>${t.nd ? html`<p>${t.nd}</p>` : ''}</div><small><time>${khi(t.luc)}</time><span>${t.noi}</span></small>
     <div class="tb-lam">${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${t.duong ? html`<button type="button" class="nut be" data-mo>${t.nut || 'Mở'}</button>` : ''}${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}</div></div>`;
-  /* Chưa đọc chia theo mức gấp, đã đọc gom một nhóm */
+  /* Chưa đọc lên trước, chia theo mức gấp; đã đọc gom theo ngày */
   const nhom = ds => {
     let cu = null;
-    return ds.map(t => { const k = t.doc ? 'da' : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${k}">${t.doc ? 'Đã đọc' : MUC[k]}</h3>` : ''}${dong(t)}`; });
+    const ngay = s => s === homNay() ? 'Hôm nay' : s === congNgay(homNay(), -1) ? 'Hôm qua' : thuNgay(s);
+    return ds.map(t => { const k = t.doc ? t.luc.slice(0, 10) : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${t.doc ? 'da' : k}">${t.doc ? html`${ngay(k)}<small>Đã đọc</small>` : MUC[k]}</h3>` : ''}${dong(t)}`; });
   };
   const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, moi: r.moi }; luc = Date.now(); hien(); };
   /* Gắn cho mọi nơi có danh sách tin: lay() trả mảng tin đang hiện, sau() gọi khi có tin vừa đọc */

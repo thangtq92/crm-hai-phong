@@ -29,15 +29,16 @@
 
   /* ---------- Danh sách ---------- */
   const TT = { chay: ['tot', 'Đang chạy'], dang_mo: ['chu-y', 'Đang mở'], loi: ['xau', 'Gặp lỗi'], tat: ['', 'Đã tắt'], thieu: ['xau', 'Thiếu tệp'] };
+  const NHANH = [['khach', 'Khách'], ['don', 'Đơn'], ['bao-cao', 'Báo cáo']];
   async function veDS(el) {
     dsDA = (await api.get(D + 'ds')).ds;
-    ve(el, html`<div class="dau"><div><h1>Dự án</h1><p>${dsDA.length ? `${dsDA.filter(d => d.trang_thai === 'chay').length} trong ${dsDA.length} dự án đang chạy` : ''}</p></div>
+    ve(el, html`<div class="dau da-ds"><div><h1>Dự án</h1><p>${dsDA.length ? `${dsDA.filter(d => d.trang_thai === 'chay').length} trong ${dsDA.length} dự án đang chạy, ${fmt.so(dsDA.reduce((a, d) => a + (d.khach || 0), 0))} khách` : ''}</p></div>
       <a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a></div>
       ${dsDA.length ? html`<div class="da-luoi">${dsDA.map(d => {
         const [mau, chu] = TT[d.trang_thai] || TT.tat;
-        return html`<article class="khoi da-the ${d.bat ? '' : 'tat'}"><div class="da-the-dau">${logo(d)}<div><h2 class="cat" title="${d.ten}">${d.ten}</h2><p class="cat mo">${d.mo_ta || 'Chưa có mô tả'}</p></div><span class="tt ${mau}">${chu}</span></div>
+        return html`<article class="khoi da-the ${mau || 'tat'}"><div class="da-the-dau">${logo(d)}<div><h2 class="cat" title="${d.ten}">${d.ten}</h2><p class="mo" title="${d.mo_ta}">${d.mo_ta || 'Chưa có mô tả'}</p></div><span class="tt ${mau}">${chu}</span></div>
           ${d.loi && d.trang_thai === 'loi' ? html`<p class="nhac do">${icon('canh')}<span>${d.loi}</span></p>` : ''}
-          <p class="da-so"><b class="so">${d.khach == null ? 'Chưa có số' : fmt.so(d.khach)}</b>${d.khach == null ? '' : ' khách'}</p>
+          <div class="da-giua"><p class="da-so"><b class="so" data-chay="khach-${d.ma}">${d.khach == null ? '–' : fmt.so(d.khach)}</b> khách</p>${d.trang_thai === 'chay' && d.vao ? html`<nav aria-label="Mở nhanh ${d.ten}">${NHANH.map(([m, t]) => html`<a href="/${d.ma}/#${m}">${t}</a>`)}</nav>` : ''}</div>
           <div class="nhom-nut">${d.trang_thai === 'chay' && d.vao ? html`<a class="nut chinh" href="/${d.ma}/">Vào${icon('phai')}</a>` : d.trang_thai === 'chay' ? html`<a class="nut" href="#nhan-su?id=${App.me.id}" title="Bạn chưa có hồ sơ trong dự án này">Cho tôi vào</a>` : !d.bat ? html`<button type="button" class="nut chinh" data-bat="${d.ma}">Bật lại</button>` : ''}
             ${d.trang_thai !== 'thieu' ? html`<a class="nut" href="#du-an?xem=sua&ma=${d.ma}">${icon('caidat')}Thiết lập</a>` : ''}
             <button type="button" class="nut-icon" data-them="${d.ma}" aria-label="Thao tác khác với ${d.ten}">${icon('ba_cham')}</button></div></article>`;

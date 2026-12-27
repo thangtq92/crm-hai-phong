@@ -1,12 +1,16 @@
 """Giao diện gộp và nén, bộ nhớ đệm trình duyệt, nhiều người đọc ghi cùng lúc."""
 import gzip
 import http.client
+import json
 import os
 import re
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 
-from crm import giao_dien
+from crm import du_an, giao_dien, goi
+
+# Cỡ gói đầu sau nén, tính bằng nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển phần ít dùng sang gói tải sau (SAU trong giao_dien.py) trước khi nghĩ tới nâng số
+GOI_DAU, GOI_CHAT, GOI_RIENG = 245, 29, 24  # phần chung; thêm khi dự án có hộp chat; thêm khi dự án có tệp riêng
 
 
 def _lay(t, p, **dau):
@@ -21,8 +25,9 @@ def _lay(t, p, **dau):
 def kiem(t):
     st, d, r = _lay(t, '/')
     trang = d.decode()
-    css, js = re.findall(r'href="(/goi/[^"]+\.css)"', trang), re.findall(r'<script src="(/goi/[^"]+\.js)"', trang)
-    t.ok('trang chỉ còn một css, gói nền, gói màn và mã dự phòng', st == 200 and len(css) == 1 and len(js) == 3 and '<script src="/js/' not in trang, (css, js))
+    js = re.findall(r'<script src="(/goi/[^"]+\.js)"', trang)
+    css = re.findall(r'href="(/goi/[^"]+\.css)"', trang)
+    t.ok('trang chỉ còn css màn, css đuôi, gói nền, gói màn và mã dự phòng', st == 200 and len(css) == 2 and f'href="{css[1]}" data-duoi' in trang and len(js) == 3 and '<script src="/js/' not in trang, (css, js))
     t.ok('trang luôn hỏi lại máy chủ, giữ CSP', r.getheader('Cache-Control') == 'no-cache' and "default-src 'self'" in r.getheader('Content-Security-Policy'))
     goc = giao_dien._doc('index.html')
     tep, noi = giao_dien._JS.findall(goc), {}
@@ -35,19 +40,28 @@ def kiem(t):
     t.ok('có gói tải sau, gói nào cũng tải được', sau and all(vt[g] for g in sau), sau)
     t.ok('js: đủ tệp, không gói nào đảo thứ tự', {f for ds in vt.values() for _, f in ds} == set(tep) and all([f for _, f in ds] == sorted((f for _, f in ds), key=tep.index) for ds in vt.values()),
          set(tep) ^ {f for ds in vt.values() for _, f in ds})
+    can = set(tep) & {*(f'/js/{x}.js' for v in giao_dien.SAU.values() for x in v), *(f'/da/js/{x}' for v in (du_an.D.get('js_sau') or {}).values() for x in v)}
+    t.ok('mọi tệp khai tải sau đều tách được, không lặng lẽ quay về gói đầu', can == {f for g in sau for _, f in vt[g]}, can ^ {f for g in sau for _, f in vt[g]})
     that = [f for g in sau for _, f in vt[g]]
     t.ok('một tệp chỉ nằm ở một gói tải sau', len(that) == len(set(that)), that)
     t.ok('gói tải sau cũng ở chế độ chặt', all(noi[g].startswith("'use strict';") for g in sau))
-    for p, mau in ((css[0], giao_dien._CSS), (sau[0], None), (js[0], None), (js[1], None)):
+    kieu = _lay(t, css[0])[1].decode() + _lay(t, css[1])[1].decode()
+    for p in (*css, sau[0], js[0], js[1]):
         st, d, r = _lay(t, p)
         t.ok(p[-4:] + ': giữ lâu ở trình duyệt', st == 200 and 'immutable' in r.getheader('Cache-Control'))
         st, nen, r = _lay(t, p, **{'Accept-Encoding': 'gzip'})
         t.ok(p[-4:] + ': bản nén giải ra y nguyên', r.getheader('Content-Encoding') == 'gzip' and gzip.decompress(nen) == d and len(nen) < len(d) / 2)
         t.ok(p[-4:] + ': 304 khi không đổi', _lay(t, p, **{'If-None-Match': r.getheader('ETag')})[0] == 304)
-        if mau:
-            cho = [d.decode().find(f'/* {f} */') for f in mau.findall(goc)]
-            t.ok(p[-4:] + ': đủ tệp, đúng thứ tự', cho and -1 not in cho and cho == sorted(cho))
     t.ok("gói js chạy ở chế độ chặt", d.startswith(b"'use strict';"))
+    cs = giao_dien._CSS.findall(goc)
+    cho = {f: kieu.find(f'/* {f} */') for f in cs}
+    dau = [v for v in cho.values() if v >= 0]
+    di = {i for g in sau for m in re.finditer(r'^for \(const \[so, truoc, chu\] of (\[\[.*?\]\])\) \{ const s = ', noi[g], re.M) for i, _, _ in json.loads(m[1])}
+    t.ok('css: đủ tệp ở css đầu hoặc trong gói tải sau, đúng thứ tự', dau and dau == sorted(dau) and di == {i for i, f in enumerate(cs) if cho[f] < 0}, [cs[i] for i in di ^ {i for i, f in enumerate(cs) if cho[f] < 0}])
+    ngoai = {'nut', 'bang', 'dc-', 'qd-'}.__contains__
+    t.ok('css đi cùng màn: chỉ khi mọi luật là của riêng màn', [goi.rieng(c, ngoai) for c in ('.xx .nut{a:b}', '@media print{.nut:has(.xx, .yy .bang){a:b}}', '.xx{a:b}.nut .bang{a:b}', '.nut:not(.xx){a:b}', '.bang:has(.xx, .nut){a:b}', '[data-x]{a:b}')] == [True, True, False, False, False, False])
+    co, tran = giao_dien.so_lieu()['tep_dau'] / 1000, GOI_DAU + (GOI_CHAT if '/js/chat.js' in tep else 0) + (GOI_RIENG if du_an.D['js'] or du_an.D['css'] else 0)
+    t.ok(f'gói đầu {co:.0f} nghìn byte, trần {tran}', co <= tran, 'chuyển bớt sang gói tải sau')
     lap = [f for f in giao_dien._JS.findall(goc) if re.search(r'''(?:\+\s*['"`]|\})/img/[\w.-]''', giao_dien._doc(f))]  # gói tự thêm đường dẫn dự án, mã thêm nữa là thành hai lần
     t.ok('không tệp nào tự ghép đường dẫn dự án vào /img/<tệp>', not lap, lap)
     thieu = [f for f in giao_dien._JS.findall(goc) if not giao_dien._doc(f).lstrip().startswith("'use strict'")]
@@ -56,7 +70,7 @@ def kiem(t):
     ten = [m for f in giao_dien._JS.findall(goc) for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', giao_dien._doc(f), re.M)]
     t.ok('không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
     t.ok('tệp gốc vẫn mở được', _lay(t, giao_dien._JS.findall(goc)[0])[0] == 200)
-    anh = re.search(r'/img/[\w.-]+\?v=\w+', trang + d.decode())
+    anh = re.search(r'/img/[\w.-]+\?v=\w+', trang + d.decode() + kieu)
     t.ok('ảnh có mã phiên bản, giữ lâu', not anh or 'immutable' in _lay(t, anh[0])[2].getheader('Cache-Control'))
 
     # 30 người vừa đọc vừa ghi: không ai bị lỗi, không mất ghi chú nào

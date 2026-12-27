@@ -18,24 +18,27 @@
   const xong = d => d.cuu_tt && d.cuu_tt !== 'Không nghe máy';
   const bangCuu = ds => html`<table><thead><tr>${!App.co('khach') ? '' : html`<th>Khách</th>`}<th>Hàng</th><th>Tỉnh</th><th class="phai-chu">Thu hộ</th><th>Tình trạng</th><th>Kết quả gọi</th></tr></thead>
       <tbody>${ds.map(d => html`<tr data-vd="${d.ma_vd}" class="${xong(d) ? 'hh-xong' : ''}">
-        ${!App.co('khach') ? '' : html`<td class="dau-the"><span class="ms-ma">${hinhNguoi(d)}<span>${nguoi(d)}${d.sdt ? html`<button type="button" class="hh-sdt so" data-chep="${d.sdt}" title="Bấm để chép số">${fmt.sdt(d.sdt)}</button>` : ''}</span></span></td>`}
-        <td class="hh-hang" data-nhan="Hàng">${MS.oMa(d.ma || ' ', html`${d.noi_dung || d.ma || 'Chưa rõ'}<small class="so">${d.ma_vd}</small>`)}</td><td data-nhan="Tỉnh">${d.tinh || '–'}</td><td class="phai-chu so" data-nhan="Thu hộ"><b>${fmt.tien(d.cod)}</b></td>
-        <td data-nhan="Tình trạng"><span class="tt ${/chuyển hoàn/i.test(d.tt) ? 'xau' : 'chu-y'}">${d.tt}</span><small class="so">Gửi ${fmt.ngay(d.ngay)}</small></td><td class="hh-kq ca-dong">${oKetQua(d)}</td></tr>`)}</tbody></table>`;
+        ${!App.co('khach') ? '' : html`<td class="dau-the"><span class="ms-ma">${hinhNguoi(d)}<span>${nguoi(d)}${d.sdt ? html`<span class="hh-so-dt"><a class="so" href="tel:${d.sdt}">${fmt.sdt(d.sdt)}</a><button type="button" class="nut-icon" data-chep="${d.sdt}" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span><a class="nut hh-goi" href="tel:${d.sdt}">${icon('goi')}Gọi</a>` : ''}</span></span></td>`}
+        <td class="hh-hang" data-nhan="Hàng">${MS.oMa(d.ma || ' ', html`${d.noi_dung || d.ma || 'Chưa rõ'}<small class="so">${d.ma_vd}</small>`)}</td><td class="hh-tinh ${d.tinh ? '' : 'bo-dd'}" data-nhan="Tỉnh">${d.tinh || '–'}</td><td class="phai-chu so hh-cod" data-nhan="Thu hộ"><b>${fmt.tien(d.cod)}</b></td>
+        <td class="hh-ttr" data-nhan="Tình trạng"><span class="tt ${/chuyển hoàn/i.test(d.tt) ? 'xau' : 'chu-y'}">${d.tt}</span><small class="so">Gửi ${fmt.ngay(d.ngay)}</small></td><td class="hh-kq ca-dong">${oKetQua(d)}</td></tr>`)}</tbody></table>`;
 
   /* ---- Tỷ lệ hoàn ---- */
   const THEO = [['ma', 'Theo mã', 'Mã'], ['page', 'Theo Page', 'Page'], ['tk', 'Theo tài khoản', 'Tài khoản'], ['tinh', 'Theo tỉnh', 'Tỉnh']];
-  const bangTyLe = (k, cot, ds) => html`<div class="hh-cuon"><table class="hh-bang"><thead><tr><th>${cot}</th><th class="phai-chu">Đơn</th><th class="phai-chu">Giá trị hàng</th><th class="phai-chu">Tiền hoàn</th><th class="phai-chu">Tỷ lệ hoàn</th></tr></thead>
-    <tbody>${ds.map(d => html`<tr><td>${k === 'ma' && d.khoa !== 'Chưa rõ' ? MS.oMa(d.khoa) : d.khoa}${d.mau_nho ? html` <span class="hh-nho">mẫu nhỏ</span>` : ''}</td><td class="phai-chu so">${fmt.so(d.don)}</td><td class="phai-chu so">${fmt.tien(d.cod)}</td><td class="phai-chu so">${fmt.tien(d.chenh)}</td><td class="phai-chu so">${theTyLe(d)}</td></tr>`)}</tbody></table></div>`;
+  const bangTyLe = (k, cot, ds) => html`<div class="hh-cuon"><table class="hh-bang"><thead><tr><th>${cot}</th><th class="phai-chu">Tỷ lệ hoàn</th><th class="phai-chu">Đơn</th><th class="phai-chu">Tiền hoàn</th><th class="phai-chu">Giá trị hàng</th></tr></thead>
+    <tbody>${ds.map(d => html`<tr><td>${k === 'ma' && d.khoa !== 'Chưa rõ' ? MS.oMa(d.khoa) : d.khoa}${d.mau_nho ? html` <span class="hh-nho">mẫu nhỏ</span>` : ''}</td><td class="phai-chu so">${theTyLe(d)}</td><td class="phai-chu so">${fmt.so(d.don)}</td><td class="phai-chu so">${fmt.tien(d.chenh)}</td><td class="phai-chu so">${fmt.tien(d.cod)}</td></tr>`)}</tbody></table></div>`;
   const phanTyLe = d => {
     const t = d.tong, tongTT = d.theo_tt.reduce((a, x) => a + x.so, 0);
     if (!t.don) return html`<section class="khoi">${trong(tongTT ? `${fmt.so(tongTT)} đơn gửi trong khoảng này chưa có kết quả` : 'Khoảng này chưa có vận đơn', d.moi_nhat ? `Đơn cần vài ngày mới biết giao được hay hoàn. Ngày gửi gần nhất đã có kết quả là ${fmt.ngay(d.moi_nhat)}.` : 'Bấm Nạp vận đơn, chọn tệp xuất từ phần mềm vận chuyển.', d.moi_nhat ? MS.nutXem(d.moi_nhat <= homNay() ? d.moi_nhat : '') : '')}</section>`;
-    const so = [['Tỷ lệ hoàn', theTyLe(t), t.mau_nho ? 'Mẫu nhỏ, chưa kết luận được' : 'Tiền hoàn chia giá trị hàng'], ['Đơn đã có kết quả', fmt.so(t.don), `${fmt.so(t.dang_di)} đơn đang đi, chưa tính`], ['Đơn hoàn', fmt.so(t.bom + t.tra_het), `${fmt.so(t.bom)} chuyển hoàn, ${fmt.so(t.tra_het)} mở xem rồi trả hết`],
-      ['Giá trị hàng', fmt.tien(t.cod), 'Tiền thu hộ của đơn đã có kết quả'], ['Tiền hoàn', fmt.tien(t.chenh), 'Đơn chuyển hoàn tính thực thu 0đ']];
-    return html`<dl class="hh-so">${so.map(([ten, n, nho]) => html`<div><dt>${ten}</dt><dd><b class="so">${n}</b><small>${nho}</small></dd></div>`)}</dl>
-      <p class="hh-chu mo">Đơn hoàn gồm: đơn chuyển hoàn (đăng ký, đang chuyển, đã ký nhận) và đơn giao thành công nhưng khách trả lại hết, chỉ thu tối đa 30.000đ.${t.doi ? ` Không tính ${fmt.so(t.doi)} đơn đổi, thu hàng về.` : ''}${t.mot_phan ? ` ${fmt.so(t.mot_phan)} đơn khách chỉ nhận một phần, bớt ${fmt.tien(t.tra_bot)}, không tính là hoàn.` : ''}</p>
-      <p class="hh-chu mo">Màu tỷ lệ hoàn: <span class="hh-pt vang">từ 5%</span> <span class="hh-pt cam">từ 10%</span> <span class="hh-pt do">từ 15%</span> Dưới 5 đơn là mẫu nhỏ, không tô màu.</p>
-      <div class="hh-luoi">${THEO.map(([k, ten]) => html`<section class="khoi"><h2>${ten} ${dem(d['theo_' + k].length)}</h2><div data-theo="${k}">${d['theo_' + k].length ? '' : html`<p class="mo">Chưa có số liệu.</p>`}</div></section>`)}</div>
-      <section class="khoi hh-tt"><h2>Tình trạng vận đơn</h2><ul>${d.theo_tt.map(x => html`<li>${x.ten} ${dem(x.so)}</li>`)}</ul></section>`;
+    const mucT = t.mau_nho ? '' : muc(t.pt), khuc = [{ ten: 'Hãng chuyển hoàn', so: t.bom, mau: 'var(--do)' }, { ten: 'Mở xem rồi trả hết', so: t.tra_het, mau: 'var(--m2)' }];
+    return html`<div class="dai-so hh-dai">${oSo({ ten: 'Tỷ lệ hoàn', so: pt(t.pt), phu: t.mau_nho ? 'Mẫu nhỏ, chưa kết luận được' : { do: 'Rất cao, từ 15%', cam: 'Cao, từ 10%', vang: 'Cần để ý, từ 5%' }[mucT] || 'Tốt, dưới 5%', icon: 'lui', chinh: true, giai: 'Tiền hoàn chia giá trị hàng, theo ngày gửi hàng' })}
+        ${oSo({ ten: 'Tiền hoàn', so: fmt.tien(t.chenh), phu: `trên ${fmt.tien(t.cod)} giá trị hàng`, icon: 'tien', mau: 'do', giai: 'Đơn chuyển hoàn tính thực thu 0đ. Giá trị hàng là tiền thu hộ của đơn đã có kết quả' })}
+        ${oSo({ ten: 'Đơn hoàn', so: fmt.so(t.bom + t.tra_het), phu: `trong ${fmt.so(t.don)} đơn đã có kết quả` })}
+        ${oSo({ ten: 'Đang đi', so: fmt.so(t.dang_di), phu: 'đơn chưa tính vào tỷ lệ', icon: 'xe', mau: 'xanh' })}</div>
+      <div class="hh-luoi hh-vi-sao"><section class="khoi"><h2>Vì sao hoàn ${dem(t.bom + t.tra_het)}</h2>${t.bom + t.tra_het ? BD.ty(khuc) : html`<p class="mo">Chưa có đơn hoàn nào.</p>`}
+          <details class="hh-cach"><summary>Cách tính và mức màu</summary><p>Tính theo ngày gửi hàng. Đơn hoàn gồm: đơn chuyển hoàn (đăng ký, đang chuyển, đã ký nhận) và đơn giao thành công nhưng khách trả lại hết, chỉ thu tối đa 30.000đ.${t.doi ? ` Không tính ${fmt.so(t.doi)} đơn đổi, thu hàng về.` : ''}${t.mot_phan ? ` ${fmt.so(t.mot_phan)} đơn khách chỉ nhận một phần, bớt ${fmt.tien(t.tra_bot)}, không tính là hoàn.` : ''}</p>
+            <p>Màu tỷ lệ hoàn: <span class="hh-pt vang">từ 5%</span> <span class="hh-pt cam">từ 10%</span> <span class="hh-pt do">từ 15%</span> Dưới 5 đơn là mẫu nhỏ, không tô màu.</p></details></section>
+        <section class="khoi"><h2>Tình trạng vận đơn ${dem(tongTT)}</h2>${BD.ngang(d.theo_tt.map(x => ({ ...x, mau: /hoàn/i.test(x.ten) ? 'var(--do)' : '' })))}</section></div>
+      <div class="hh-luoi">${THEO.map(([k, ten]) => html`<section class="khoi"><h2>${ten} ${dem(d['theo_' + k].length)}</h2><div data-theo="${k}">${d['theo_' + k].length ? '' : html`<p class="mo">Chưa có số liệu.</p>`}</div></section>`)}</div>`;
   };
 
   /* ---- Nạp tệp vận đơn: chọn tệp, xem trước, rồi mới ghi ---- */
@@ -73,13 +76,13 @@
     thanhKhach: true, ten: 'Hoàn hàng', icon: 'hoan', nhom: 'Đơn và kho', quyen: ['ms_hoan'],
     async render(el, q) {
       const coTyLe = App.co('ms_hoan_ty_le'), tyLe = coTyLe && q.the === 'ty-le', st = {};
-      const dau = html`<div class="dau"><h1>Hoàn hàng</h1>${App.co('ms_nap') ? html`<button type="button" class="nut" data-nap-vd>${icon('len')}Nạp vận đơn</button>` : ''}${coTyLe ? html`<div class="tab" role="group" aria-label="Phần xem"><button type="button" data-the="" aria-pressed="${String(!tyLe)}">Cần gọi ngay</button><button type="button" data-the="ty-le" aria-pressed="${String(tyLe)}">Tỷ lệ hoàn</button></div>` : ''}</div>`;
+      const dau = html`<div class="dau"><h1>Hoàn hàng</h1>${App.co('ms_nap') ? html`<button type="button" class="nut hh-nut-nap" data-nap-vd>${icon('len')}Nạp vận đơn</button>` : ''}${coTyLe ? html`<div class="tab" role="group" aria-label="Phần xem"><button type="button" data-the="" aria-pressed="${String(!tyLe)}">Cần gọi ngay</button><button type="button" data-the="ty-le" aria-pressed="${String(tyLe)}">Tỷ lệ hoàn</button></div>` : ''}</div>`;
       on(el, 'click', '[data-nap-vd]', () => napVD(() => App.lamMoi()));
       on(el, 'click', '[data-the]', b => App.diToi('hoan-hang', b.dataset.the ? { the: b.dataset.the } : {}));
 
       if (tyLe) {
         [st.ky, st.tu, st.den] = ky.doc(q);
-        ve(el, html`${dau}${thanhKy(st.ky, st.tu, st.den)}<p class="mo hh-chu">Tính theo ngày gửi hàng.</p><div class="hh-than" data-than></div>`);
+        ve(el, html`${dau}${thanhKy(st.ky, st.tu, st.den, { them: html`<small class="mo hh-theo">Tính theo ngày gửi hàng</small>` })}<div class="hh-than" data-than></div>`);
         const than = $('.hh-than', el);
         let luot = 0;
         const tai = async () => {
@@ -96,14 +99,20 @@
       }
 
       const cuu = await api.get('/api/hoan/can_cuu'), ds = new Map(cuu.ds.map(d => [d.ma_vd, d]));
-      const demChu = () => {
-        const con = cuu.ds.filter(d => !xong(d)), tien = con.reduce((a, d) => a + d.cod, 0);
-        return con.length ? `${fmt.so(con.length)} đơn cần gọi, ${fmt.tien(tien)} thu hộ.` : cuu.ds.length ? 'Đã gọi hết đơn cần cứu.' : '';
+      /* Số chính và các tình trạng tính ngay từ danh sách, gọi xong đơn nào là đổi theo */
+      let loc = '', chiaLai = null;
+      const theoTT = () => cuu.ds.filter(d => !loc || d.tt === loc);
+      const veDem = () => {
+        const con = cuu.ds.filter(d => !xong(d)), tien = ds => ds.reduce((a, d) => a + d.cod, 0), khongNghe = con.filter(d => d.cuu_tt).length, daXong = cuu.ds.length - con.length;
+        const tt = [...new Set(cuu.ds.map(d => d.tt))].map(ten => [ten, cuu.ds.filter(d => d.tt === ten).length]).sort((a, b) => b[1] - a[1]);
+        ve($('[data-dem]', el), html`<div class="dai-so hh-dai">${oSo({ ten: 'Đơn cần gọi', so: fmt.so(con.length), phu: khongNghe ? `${fmt.so(khongNghe)} đơn không nghe máy` : con.length ? 'Chưa gọi lần nào' : 'Đã gọi hết', icon: 'goi', chinh: true, giai: `Đơn đang chuyển hoàn hoặc giao lỗi, gửi trong ${cuu.so_ngay} ngày gần nhất` })}
+            ${oSo({ ten: 'Thu hộ chờ cứu', so: fmt.tien(tien(con)), phu: `${fmt.so(daXong)} đơn đã có kết quả`, icon: 'tien', mau: 'vang' })}
+            ${oSo({ ten: 'Chưa gọi lần nào', so: fmt.so(con.length - khongNghe), phu: 'nên gọi các đơn này trước', icon: 'lich', mau: 'do' })}</div>
+          ${tt.length > 1 ? html`<div class="hh-loc" role="group" aria-label="Lọc theo tình trạng">${[['', cuu.ds.length], ...tt].map(([ten, n]) => html`<button type="button" data-tt="${ten}" aria-pressed="${String(ten === loc)}">${ten || 'Tất cả'} <b class="so">${fmt.so(n)}</b></button>`)}</div>` : ''}`);
       };
-      ve(el, html`${dau}<p class="mo hh-chu"><b data-dem aria-live="polite">${demChu()}</b> Đơn đang chuyển hoàn hoặc giao lỗi, gửi trong ${cuu.so_ngay} ngày gần nhất.</p>
-        ${cuu.ds.length ? html`<div class="bang the hh-cuu" data-cuu></div>` : html`<section class="khoi">${trong('Không có đơn nào cần gọi cứu', 'Khi hãng vận chuyển báo chuyển hoàn hoặc giao lỗi, đơn sẽ hiện ở đây.')}</section>`}`);
-      if (cuu.ds.length) App.chiaTrang($('[data-cuu]', el), cuu.ds, bangCuu);
-
+      ve(el, html`${dau}${cuu.ds.length ? html`<div data-dem aria-live="polite"></div><div class="bang the hh-cuu" data-cuu></div>` : html`<section class="khoi">${trong('Không có đơn nào cần gọi cứu', `Đơn chuyển hoàn hoặc giao lỗi, gửi trong ${cuu.so_ngay} ngày gần nhất, sẽ hiện ở đây.`)}</section>`}`);
+      if (cuu.ds.length) { veDem(); chiaLai = App.chiaTrang($('[data-cuu]', el), theoTT(), bangCuu); }
+      on(el, 'click', '[data-tt]', b => { loc = b.dataset.tt; veDem(); chiaLai(theoTT()); $$('[data-tt]', el).find(x => x.dataset.tt === loc)?.focus({ preventScroll: true }); });
       on(el, 'click', '[data-khach]', b => App.moKhach(+b.dataset.khach));
       on(el, 'click', '[data-chep]', b => App.chep(b.dataset.chep));
 
@@ -121,7 +130,7 @@
           $$('[data-kq]', tr).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kq === d.cuu_tt)));
           ve($('[data-ai]', tr), oAi(d));
           tr.classList.toggle('hh-xong', !!xong(d));
-          $('[data-dem]', el).textContent = demChu();
+          veDem();
         });
         hang.set(d.ma_vd, viec);
       };

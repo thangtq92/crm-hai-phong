@@ -2,6 +2,9 @@
 /* Cài đặt > Phân quyền: App.vePhanQuyen(vùng, tham số, vùng nút). Danh mục quyền do máy chủ trả (crm/quyen.py), tệp này không chép lại */
 (() => {
   const HINH = { 'Phạm vi': 'dich', 'Màn hình': 'cot', 'Báo cáo': 'bieudo', 'Khách hàng': 'khach', 'Đơn hàng và chăm sóc': 'don', 'Cài đặt': 'caidat' };
+  const LOAI = { xem: ['Quyền xem', 'Xem'], sua: ['Quyền sửa', 'Sửa'] };
+  /* Máy chủ buộc quyền nào đi kèm "Thêm và sửa dữ liệu" thì đó là quyền sửa. Được chia khách không phải xem, cũng không phải sửa */
+  const loai = q => q.khoa === 'ghi' || q.can.includes('ghi') ? 'sua' : q.khoa === 'nhan_khach' ? '' : 'xem';
   let S = null; /* { el, ds, nhom, mac_dinh, ma, nhap:Set, soSanh, mo:Set } */
 
   const vai = () => S.ds.find(v => v.id === S.ma);
@@ -18,7 +21,7 @@
     S = { ...d, el, nut, ma, soSanh: giu ? giu.soSanh : q.xem === 'so-sanh', mo: S?.mo || new Set(['Phạm vi']), khac: S?.khac || false };
     S.nhap = giu?.ma === ma ? giu.nhap : new Set(vai().quyen);
     App.giuLai(el, ban);
-    ve(nut, html`<div class="tab" role="group" aria-label="Cách xem"><button type="button" data-xem="">Từng vai trò</button><button type="button" data-xem="1">So sánh</button></div><button type="button" class="nut" data-them>${icon('them')}Thêm vai trò</button>`);
+    ve(nut, html`<div class="tab" role="group" aria-label="Cách xem"><button type="button" data-xem="">Vai trò</button><button type="button" data-xem="1">So sánh</button></div><button type="button" class="nut phan-quyen-them" data-them title="Thêm vai trò" aria-label="Thêm vai trò">${icon('them')}<span>Thêm vai trò</span></button>`);
     on(nut, 'click', '[data-xem]', b => { S.soSanh = !!b.dataset.xem; veHet(); });
     on(nut, 'click', '[data-them]', () => themVai(S.ds.some(v => v.id === 'sale') ? 'sale' : S.ma));
     on(el, 'click', '[data-vai]', async b => {
@@ -57,10 +60,11 @@
           ${nguoi.length ? html`<span class="phan-quyen-nguoi" title="${nguoi.map(u => u.name).join(', ')}">${nguoi.slice(0, 4).map(u => chuDau(u.name, 'be'))}${nguoi.length > 4 ? html`<span class="dd be">+${nguoi.length - 4}</span>` : ''}</span>` : ''}
           <button type="button" class="nut" data-thu>Xem thử</button><button type="button" class="nut-icon" data-viec aria-label="Thao tác với vai trò ${v.ten}">${icon('ba_cham')}</button></div>
         ${v.khoa ? html`<p class="nhac">${icon('khoa')}<span>Quản lý luôn đủ quyền, để lúc nào cũng còn người mở lại được quyền cho người khác. Muốn bớt quyền ai, hãy đổi vai trò của người đó.</span></p>` : ''}
+        <div class="phan-quyen-tom">${Object.entries(LOAI).map(([k, [t]]) => html`<div class="${k}"><i class="o-icon">${icon(k === 'xem' ? 'tim' : 'sua')}</i><div><b>${t} <span class="so" data-tom="${k}"></span></b><span class="bc-vach"><i></i></span><small data-tom-chu="${k}"></small></div></div>`)}</div>
         ${S.nhom.map((n, i) => html`<section class="phan-quyen-nhom ${S.mo.has(n.ten) ? 'mo-ra' : ''}"><header>
-          <button type="button" data-mo="${n.ten}" aria-expanded="${String(S.mo.has(n.ten))}">${icon(HINH[n.ten] || 'caidat')}<b>${n.ten}</b><span class="mo so" data-so="${i}"></span>${icon('phai')}</button>
+          <button type="button" data-mo="${n.ten}" aria-expanded="${String(S.mo.has(n.ten))}">${icon(HINH[n.ten] || 'caidat')}<b>${n.ten}</b><span class="phan-quyen-dem" data-so="${i}"></span>${icon('phai')}</button>
           <label class="cong-tac" title="Bật hoặc tắt cả nhóm"><span class="an-chu">Cả nhóm ${n.ten}</span><input type="checkbox" role="switch" data-ca="${i}" ${v.khoa ? 'disabled' : ''}></label></header>
-          <div class="phan-quyen-o">${n.quyen.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${v.khoa ? 'disabled' : ''}></label>`)}</div></section>`)}
+          <div class="phan-quyen-o">${['xem', 'sua', ''].map(k => [k, n.quyen.filter(q => loai(q) === k)]).filter(x => x[1].length).map(([k, ds]) => html`${k ? html`<h4 class="${k}">${LOAI[k][0]}</h4>` : html`<h4>Vai trò trong đội</h4>`}${ds.map(q => html`<label class="cong-tac"><span>${q.ten}${q.giai ? html`<small>${q.giai}</small>` : ''}</span><input type="checkbox" role="switch" data-q="${q.khoa}" ${v.khoa ? 'disabled' : ''}></label>`)}`)}</div></section>`)}
         <div class="cai-dat-luu" hidden><span data-doi></span><button type="button" class="nut" data-bo>Bỏ thay đổi</button><button type="button" class="nut chinh" data-luu>Lưu</button></div>
       </div></div>`);
     dongBo();
@@ -73,6 +77,9 @@
     dua();
   }
 
+  /* [[loại, đang bật, tổng]] */
+  const dem2 = ds => Object.keys(LOAI).map(k => { const c = ds.filter(q => loai(q) === k); return [k, c.filter(q => S.nhap.has(q.khoa)).length, c.length]; });
+
   /* Đưa S.nhap ra màn, không vẽ lại để giữ chỗ đang bấm */
   function dongBo() {
     const goc = new Set(vai().quyen), n = soDoi();
@@ -80,8 +87,13 @@
     S.nhom.forEach((g, i) => {
       const co = g.quyen.filter(q => S.nhap.has(q.khoa)).length, ca = $(`[data-ca="${i}"]`, S.el);
       ca.checked = co === g.quyen.length; ca.indeterminate = co > 0 && !ca.checked;
-      $(`[data-so="${i}"]`, S.el).textContent = `${co}/${g.quyen.length}`;
+      ve($(`[data-so="${i}"]`, S.el), html`${dem2(g.quyen).filter(x => x[2]).map(([k, c, t]) => html`<em class="${c ? k : ''} so">${LOAI[k][1]} ${c}/${t}</em>`)}`);
     });
+    const ghi = S.nhap.has('ghi');
+    for (const [k, c, t] of dem2(moiQuyen())) {
+      $(`[data-tom=${k}]`, S.el).textContent = `${c}/${t}`; $(`.phan-quyen-tom .${k} .bc-vach i`, S.el).style.width = c / t * 100 + '%';
+      $(`[data-tom-chu=${k}]`, S.el).textContent = k === 'xem' ? S.nhap.has('xem_het') ? 'Thấy khách và số liệu cả đội' : 'Chỉ thấy phần mình phụ trách' : ghi ? 'Sửa được ở những màn đang mở' : 'Chỉ xem, không lưu được gì';
+    }
     $('.cai-dat-luu', S.el).hidden = !n;
     const so = vai().so_nguoi;
     ve($('[data-doi]', S.el), html`<b>${n} thay đổi</b>${S.kem || so ? html`<small class="mo">${S.kem || `Áp dụng ngay cho ${so} người`}</small>` : ''}`);
@@ -195,8 +207,12 @@
     /* Quản lý luôn đủ quyền nên không tính khi tìm chỗ khác nhau */
     const nhom = S.nhom.map(n => [n.ten, n.quyen.filter(q => !S.khac || new Set(thuong.map(([, c]) => c.has(q.khoa))).size > 1)]).filter(n => n[1].length);
     ve(S.el, html`<div class="phan-quyen-ss-dau"><label class="cong-tac"><input type="checkbox" role="switch" data-khac ${S.khac ? 'checked' : ''}><span>Chỉ hiện chỗ khác nhau</span></label>${ban() ? html`<span class="tt chu-y">${vai().ten}: ${soDoi()} thay đổi chưa lưu</span>` : ''}</div>
-      ${nhom.length ? html`<div class="bang phan-quyen-ss" tabindex="0" role="region" aria-label="So sánh các vai trò"><table><thead><tr><th><span class="an-chu">Quyền</span></th>${cot.map(([v, c]) => html`<th scope="col"><button type="button" data-vai="${v.id}" title="Mở quyền của ${v.ten}">${v.ten}<small class="so">${c.size} quyền</small></button></th>`)}</tr></thead>
-        ${nhom.map(([t, ds]) => html`<tbody><tr class="nhom"><th scope="rowgroup">${t}</th><td colspan="${cot.length}"></td></tr>${ds.map(q => html`<tr><th scope="row">${q.ten}</th>${cot.map(([, c]) => html`<td>${c.has(q.khoa) ? html`${icon('xong')}<span class="an-chu">Có</span>` : html`<i aria-hidden="true"></i><span class="an-chu">Không</span>`}</td>`)}</tr>`)}</tbody>`)}</table></div>`
+      ${nhom.length && dienThoai() ? nhom.map(([t, ds]) => html`<section class="khoi phan-quyen-ai"><h3>${t}</h3><ul>${ds.map(q => {
+        const co_ = thuong.filter(([, c]) => c.has(q.khoa)), l = loai(q);
+        return html`<li><p>${q.ten}${l ? html`<em class="${l}">${LOAI[l][1]}</em>` : ''}</p><div>${!co_.length ? html`<span class="mo">Chỉ Quản lý</span>` : co_.length === thuong.length ? html`<span class="tt tot">Mọi vai trò</span>` : co_.map(([v]) => html`<button type="button" data-vai="${v.id}">${v.ten}</button>`)}</div></li>`;
+      })}</ul></section>`)
+      : nhom.length ? html`<div class="bang phan-quyen-ss" tabindex="0" role="region" aria-label="So sánh các vai trò"><table><thead><tr><th><span class="an-chu">Quyền</span></th>${cot.map(([v, c]) => html`<th scope="col"><button type="button" data-vai="${v.id}" title="Mở quyền của ${v.ten}">${v.ten}<small class="so">${c.size} quyền</small></button></th>`)}</tr></thead>
+        ${nhom.map(([t, ds]) => html`<tbody><tr class="nhom"><th scope="rowgroup">${t}</th><td colspan="${cot.length}"></td></tr>${ds.map(q => html`<tr><th scope="row"><span>${q.ten}${loai(q) ? html`<em class="${loai(q)}">${LOAI[loai(q)][1]}</em>` : ''}</span></th>${cot.map(([, c]) => html`<td>${c.has(q.khoa) ? html`${icon('xong')}<span class="an-chu">Có</span>` : html`<i aria-hidden="true"></i><span class="an-chu">Không</span>`}</td>`)}</tr>`)}</tbody>`)}</table></div>`
         : html`<div class="bang">${trong('Các vai trò đang giống hệt nhau')}</div>`}`);
   }
 })();

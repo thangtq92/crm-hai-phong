@@ -2,7 +2,9 @@
 /* Cài đặt hệ thống, chỉ Chủ hệ thống. Bấm là lưu ngay. Phần đã có màn riêng thì chỉ hiện tình trạng và nối sang */
 (() => {
   const { congTac, loai, theoNhom } = App.tbPhan;
-  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich'], ['sl', 'Sao lưu', 'Dữ liệu và nhật ký', 'kho']];
+  const MUC = [['tb', 'Thông báo', 'Loại nào, ai nhận, mức nào', 'chuong', 'Công ty'], ['cty', 'Công ty', 'Tên, phòng ban, dự án', 'hop', 'Công ty'], ['gio', 'Giờ làm', 'Ca làm, mạng văn phòng', 'dong_ho', 'Công ty'], ['bm', 'Đăng nhập và bảo mật', 'Mật khẩu, tự đăng xuất', 'khoa', 'An toàn và dữ liệu'], ['kn', 'Kết nối', 'POS, Facebook của từng dự án', 'dich', 'An toàn và dữ liệu'], ['sl', 'Sao lưu', 'Dữ liệu và nhật ký', 'kho', 'An toàn và dữ liệu']];
+  /* Mục đang có chỗ hỏng thì có chấm đỏ ngay ở danh sách mục */
+  const HONG = { kn: D => D.du_an.some(d => d.bat && d.tt !== 'chay') && 'Có dự án không chạy', sl: D => D.sao.hong.length && 'Có bản sao hỏng' };
   const dong = (ten, mo, phai) => html`<div class="ch-dong"><div><b>${ten}</b>${mo ? html`<small class="mo">${mo}</small>` : ''}</div>${phai}</div>`;
   const mo = (duong, chu) => html`<a class="nut be" href="${duong}">${chu}</a>`;
   const muc = (D, k, dv) => chon(k, D.chon[k].map(v => [v, `${v} ${dv}`]), D[k], { nhan: k });
@@ -10,7 +12,7 @@
     async tb(el, D) {
       const L = await api.get('/tt/api/tb/luat');
       ve(el, html`<section class="khoi tb-hop ch-luat"><h2>Loại thông báo</h2><div class="ch-hang ch-dau"><span>Loại</span><span>Mức</span><span>Bắt buộc</span><span>Bật</span></div>
-        ${theoNhom(L.ds).map(([n, ds]) => html`<h3 class="tb-nhom">${n}</h3>${ds.map(i => html`<div class="ch-hang ${i.bat ? '' : 'tat'}" data-l="${i.loai}">${loai({ ...i, mo: 'Tới: ' + i.ai })}${chon('muc', Object.entries(App.TB.MUC), i.muc, { nhan: 'Mức: ' + i.ten })}<span data-nhan="Bắt buộc">${congTac('Bắt buộc: ' + i.ten, i.bat_buoc, i.khoa, 'data-o="bat_buoc"')}</span><span data-nhan="Bật">${congTac('Bật: ' + i.ten, i.bat, i.khoa, 'data-o="bat"')}</span></div>`)}`)}</section>
+        ${theoNhom(L.ds).map(([n, ds], j) => html`<details ${!dienThoai() || !j ? 'open' : ''}><summary class="tb-nhom">${n}<small>${ds.length} loại${ds.some(i => !i.bat) ? `, ${ds.filter(i => !i.bat).length} đang tắt` : ''}</small>${icon('xuong')}</summary>${ds.map(i => html`<div class="ch-hang ${i.bat ? '' : 'tat'}" data-l="${i.loai}">${loai({ ...i, mo: 'Tới: ' + i.ai })}${chon('muc', Object.entries(App.TB.MUC), i.muc, { nhan: 'Mức: ' + i.ten })}<span data-nhan="Bắt buộc">${congTac('Bắt buộc: ' + i.ten, i.bat_buoc, i.khoa, 'data-o="bat_buoc"')}</span><span data-nhan="Bật">${congTac('Bật: ' + i.ten, i.bat, i.khoa, 'data-o="bat"')}</span></div>`)}</details>`)}</section>
         <section class="khoi">${dong('Gộp thông báo giống nhau', 'Nhiều đơn từ tới sát nhau thì hiện một dòng', muc(D, 'gop', 'phút'))}${dong('Giữ thông báo cũ', 'Quá hạn thì tự xóa khỏi danh sách của mỗi người', muc(D, 'giu', 'ngày'))}
           ${dong('Tóm tắt buổi sáng', 'Quản lý nhận số dự án của mình, Chủ hệ thống nhận mọi dự án. Gửi ngày làm việc', chon('tom_tat', D.chon.tom_tat.map(v => [v, v ? `${v}:00` : 'Tắt']), D.tom_tat, { nhan: 'Tóm tắt buổi sáng' }))}</section>`);
       const luuLuat = async (i, than, tra) => { if (!await App.lam(null, async () => { await api.post('/tt/api/tb/luat', { loai: i.closest('[data-l]').dataset.l, ...than }); return true; }, 'Đã lưu')) tra(); };
@@ -53,11 +55,10 @@
     async render(el, q) {
       const D = await api.get('/tt/api/cai-dat-ht'), [k, ten] = MUC.find(m => m[0] === q.muc) || MUC[0];
       ve(el, html`<div class="dau"><h1>Cài đặt hệ thống</h1><a class="nut" href="#nhat-ky?q=${encodeURIComponent('Cài đặt hệ thống')}&ky=nam">${icon('dong_ho')}Ai đã đổi gì</a></div>
-        <div class="ch-khung"><nav class="khoi" aria-label="Mục cài đặt">${MUC.map(([m, t, g, i]) => html`<a href="#cai-dat-ht?muc=${m}" ${m === k ? html`aria-current="page"` : ''}>${icon(i)}<b>${t}</b><small>${g}</small></a>`)}</nav><div data-than aria-label="${ten}"></div></div>`);
+        <div class="ch-khung"><nav class="khoi" aria-label="Mục cài đặt">${MUC.map(([m, t, g, i, nh], j) => html`${MUC[j - 1]?.[4] === nh ? '' : html`<h2>${nh}</h2>`}<a href="#cai-dat-ht?muc=${m}" ${m === k ? html`aria-current="page"` : ''}>${icon(i)}<b>${t}</b><small>${g}</small>${HONG[m]?.(D) ? html`<em title="${HONG[m](D)}" aria-label="${HONG[m](D)}"></em>` : ''}</a>`)}</nav><div data-than aria-label="${ten}"></div></div>`);
       const than = $('[data-than]', el);
       await phan[k](than, D);
       on(than, 'change', Object.keys(D.chon).map(i => `[name=${i}]`).join(), async s => { if (await App.lam(null, async () => { await api.post('/tt/api/cai-dat-ht', { khoa: s.name, gia_tri: +s.value }); return true; }, 'Đã lưu')) { D[s.name] = +s.value; if (s.name === 'mk') App.me.mk_it = Math.max(10, +s.value); } else s.value = D[s.name]; });
-      const chonO = $('.ch-khung nav [aria-current]', el); if (dienThoai()) setTimeout(() => chonO?.parentElement.scrollTo({ left: chonO.offsetLeft - 16 }), 60); /* đợi màn hiện ra mới cuộn được */
     },
   });
 })();

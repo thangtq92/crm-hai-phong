@@ -15,7 +15,7 @@
     them_bai: ['Thêm bài vào nhóm có sẵn', 'them', 'Không tạo camp mới, chỉ thêm bài', 'bai'],
   };
   const NUT = { MESSAGE_PAGE: 'Gửi tin nhắn', SHOP_NOW: 'Mua ngay', LEARN_MORE: 'Tìm hiểu thêm', ORDER_NOW: 'Đặt hàng', SIGN_UP: 'Đăng ký', CALL_NOW: 'Gọi ngay', GET_OFFER: 'Nhận ưu đãi' }, LOAI = { VIDEO: 'Video', PHOTO: 'Ảnh', SHARE: 'Bài chia sẻ', STATUS: 'Bài viết' };
-  const XEP = [['dt', 'Doanh số cao'], ['roas', 'ROAS cao'], ['chi', 'Chi nhiều'], ['ten', 'Tên A đến Z']], KY = [['3', '3 ngày'], ['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày']];
+  const XEP = [['dt', 'Doanh số cao'], ['roas', 'ROAS cao'], ['chi', 'Chi nhiều'], ['ten', 'Tên A đến Z']], KY = [['7', 'Số 7 ngày'], ['3', 'Số 3 ngày'], ['14', 'Số 14 ngày'], ['30', 'Số 30 ngày']];
   const BAI = 30, boDau = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase(), gon = v => App.ads.tien(v), so1 = v => Number(String(v).replace(/[^\d-]/g, '') || 0), rutTen = s => s.replace(/\s*(-\s*)?(Bản sao|Copy|NB \d\d-\d\d).*$/i, '').trim() || s;
 
   App.nhanBan = async (host, q = {}) => {
@@ -33,9 +33,8 @@
     const camp = id => D.ds.find(c => c.id === id), cacBai = c => cay[c]?.nhom.flatMap(g => g.bai) || [];
 
     ve(vung('chinh'), html`<div class="nb-khung"><section class="nb-trai"><div class="loc nb-loc"><input type="search" name="tim" value="${F.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page">
-        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Mọi tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Mọi Page', nhan: 'Page' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
-        <div class="tab" role="group" aria-label="Trạng thái camp">${[['bat', 'Đang bật'], ['tat', 'Đã tắt'], ['', 'Tất cả']].map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div>
-        <div class="tab" role="group" aria-label="Kết quả tính trong">${KY.map(([k, t]) => html`<button type="button" data-ky="${k}" aria-pressed="${String(k === F.ky)}">${t}</button>`)}</div></div><div data-ds></div></section>
+        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Mọi tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Mọi Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
+        <div class="tab" role="group" aria-label="Trạng thái camp">${[['bat', 'Đang bật'], ['tat', 'Đã tắt'], ['', 'Tất cả']].map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div></div><div data-ds></div></section>
       <aside class="khoi nb-phai" data-phai aria-label="Cách nhân bản"></aside></div><button type="button" class="nut chinh nb-day" data-xuong hidden></button>`);
     const oDs = vung('ds'), oPhai = vung('phai');
 
@@ -189,9 +188,9 @@
     });
     let hen = 0; const doiLoc = () => { theoTrang(loc()); };
     on(host, 'input', '.nb-loc [name=tim]', i => { F.tim = i.value.trim(); clearTimeout(hen); hen = setTimeout(doiLoc, 250); });
-    on(host, 'change', '.nb-loc select', s => { F[s.name] = s.value; doiLoc(); });
+    on(host, 'change', '.nb-loc select', s => { if (s.name === 'ky') return doiKyNb(s); F[s.name] = s.value; doiLoc(); });
     on(host, 'click', '.nb-loc [data-tt]', b => { F.tt = b.dataset.tt; $$('.nb-loc [data-tt]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); doiLoc(); });
-    on(host, 'click', '.nb-loc [data-ky]', b => App.lam(b, async () => { const d = await api.get('/api/fb/kho', { ky: b.dataset.ky }); D = MS.nhoAnh(d); F.ky = b.dataset.ky; for (const k in cay) if (![...chonB.values()].some(x => x.c.id === k)) delete cay[k]; $$('.nb-loc [data-ky]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); doiLoc(); }));
+    const doiKyNb = s => App.lam(s, async () => { try { D = MS.nhoAnh(await api.get('/api/fb/kho', { ky: s.value })); } catch (e) { s.value = F.ky; throw e; } F.ky = s.value; for (const k in cay) if (![...chonB.values()].some(x => x.c.id === k)) delete cay[k]; doiLoc(); });
     on(oPhai, 'click', '[data-bo]', () => { chonB.clear(); doiChon(); }); on(oPhai, 'click', '[data-bo-bai]', b => { chonB.delete(b.dataset.boBai); doiChon(); });
     on(oPhai, 'click', '[data-so]', b => { C.so = Math.max(1, Math.min(10, C.so + +b.dataset.so)); $('[name=so]', oPhai).value = C.so; veChot(); });
     on(oPhai, 'click', '[data-ns]', b => { C.ns = b.dataset.ns; vePhai(); }); on(oPhai, 'click', '[data-xem-truoc]', xemTruoc);

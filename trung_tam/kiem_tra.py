@@ -95,6 +95,35 @@ def con_song(pid):
     return str(pid) in subprocess.run(['tasklist', '/fi', f'pid eq {pid}', '/nh'], capture_output=True, text=True).stdout
 
 
+GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
+
+
+def goi_gop(la):
+    """Trang gửi gói gộp, nén, giữ mãi; màn ít mở ở gói tải sau."""
+    sys.path.insert(0, os.path.dirname(DAY))
+    from trung_tam import tep
+    ma, trang = la.get('/')
+    dau = re.findall(r'(?:src|href)="(/tt/goi/\w{16}\.(?:js|css))"', trang)
+    kt('Trang chỉ còn 2 css, gói nền, gói màn và mã dự phòng', ma == 200 and [d[-3:] for d in dau] == ['css'] * 2 + ['.js'] * 3 and '<script src="/tt/js/' not in trang, dau)
+    nd, lon = {}, 0
+    for d in dau:
+        nd[d] = la.get(d)[1]
+        ma, nen = la.goi('GET', d, tho=True, td={'Accept-Encoding': 'gzip'})
+        lon += len(nen)
+        kt(f'{d[-7:]}: giữ lâu, nén sẵn, 304 khi không đổi', ma == 200 and 'immutable' in la.td['cache-control'] and (len(nen) < 1000 or gzip.decompress(nen).decode() == nd[d]) and la.goi('GET', d, td={'If-None-Match': la.td['etag']})[0] == 304)
+    sau = sorted(set(re.findall(r"'(/tt/goi/\w+\.js)'\);", nd[dau[3]])))
+    nd.update((d, la.get(d)[1]) for d in sau)
+    o = {d: re.findall(r'^/\* /tt/js/(\S+)\.js \*/$', nd[d], re.M) for d in nd}
+    that = [t for d in sau for t in o[d]]
+    kt('Mọi tệp khai tải sau đều tách được, mỗi tệp một gói', sorted(that) == sorted(t for v in tep.SAU.values() for t in v if t + '.js' in tep.JS), that)
+    kt('Đủ mọi tệp js', {t for v in o.values() for t in v} == {t[:-3] for t in tep.JS})
+    kt('Màn tổng quan ở gói đầu, màn nhân viên thì không', "App.page('tong-quan'" in nd[dau[3]] and "App.page('nhan-vien'" not in nd[dau[3]])
+    ten = [m for t in tep.JS for m in re.findall(r'^(?:const|let|class|function|async function)\s+(\w+)', tep._doc('/tt/js/' + t), re.M)]
+    kt('Không trùng tên khai báo chung giữa các tệp', len(ten) == len(set(ten)), [n for n in set(ten) if ten.count(n) > 1])
+    kt(f'Gói đầu {lon / 1000:.0f} nghìn byte, trần {GOI_DAU}', lon / 1000 <= GOI_DAU, 'chuyển bớt sang gói tải sau')
+    kt('Tệp gốc và ảnh vẫn mở được, gói lạ thì 404', [la.get(d)[0] for d in ('/tt/js/core.js', '/tt/css/chung.css', '/tt/img/logo.png', '/tt/goi/' + '0' * 16 + '.js')] == [200, 200, 200, 404])
+
+
 def main():
     nang_cap()
     goc = tempfile.mkdtemp(prefix='tt-kiem-', dir=os.environ.get('HP_TAM'))
@@ -441,7 +470,7 @@ def chay(la, db, goc):
     m, d = chu.get('/tt/api/nhat-ky')
     chu_ = json.dumps(d, ensure_ascii=False)
     kt('Nhật ký đủ và không lộ mật khẩu', m == 200 and d['tong'] > 15 and 'mat-khau' not in chu_ and 'Khóa tài khoản' in chu_)
-    kt('Trang và tệp giao diện', la.get('/')[0] == 200 and 'core.js?v=' in la.get('/')[1] and la.get('/tt/js/core.js')[0] == 200 and la.get('/tt/css/chung.css')[0] == 200)
+    goi_gop(la)
     assert con
 
 
