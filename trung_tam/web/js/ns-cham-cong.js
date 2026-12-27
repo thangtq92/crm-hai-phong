@@ -129,7 +129,9 @@
         <ul class="nc-ca">${D.ca.map(c => html`<li><div><h3>${c.ten}${c.mac_dinh ? html` <span class="tt dung">Mặc định</span>` : ''}</h3><ul>${tomTat(c.lich)}</ul><p class="mo nho-chu">Trễ tới ${c.muon_cho} phút không tính. ${c.nv.length ? `${c.nv.length} người: ${c.nv.slice(0, 6).map(i => nv[i].ten).join(', ')}${c.nv.length > 6 ? '...' : ''}` : 'Chưa có ai làm ca này'}</p></div>
           <button type="button" class="nut be" data-ca="${c.id}">Sửa</button></li>`)}</ul>
         <p class="nhac tt-cach">${icon('canh')}<span>Chỉ ghi nhận chấm công trên máy tính. Bấm trên điện thoại, máy tính bảng bị từ chối và ghi vào Nhật ký; nhân viên vẫn gửi đơn Bổ sung giờ công được.</span></p>
-        <label class="cong-tac tt-cach"><input type="checkbox" name="bat_buoc" ${D.bat_buoc ? 'checked' : ''}><span>Phải bấm Bắt đầu làm việc mới dùng CRM<small class="mo">Áp dụng trong giờ làm, từ một giờ trước ca. Không hỏi người đang nghỉ hoặc làm ngoài có đơn, ngày lễ, người không phải chấm công. Trên điện thoại chỉ nhắc, không chặn</small></span></label></section>
+        <label class="cong-tac tt-cach"><input type="checkbox" name="bat_buoc" ${D.bat_buoc ? 'checked' : ''}><span>Phải bấm Bắt đầu làm việc mới dùng CRM<small class="mo">Áp dụng trong giờ làm, từ một giờ trước ca. Không hỏi người đang nghỉ hoặc làm ngoài có đơn, ngày lễ, người không phải chấm công. Trên điện thoại chỉ nhắc, không chặn</small></span></label>
+        <label class="cong-tac tt-cach"><input type="checkbox" name="dd_bat" ${D.dd_bat ? 'checked' : ''}><span>Điểm danh ngẫu nhiên trong ca<small class="mo">Mỗi người mỗi ngày làm được hỏi đúng một lần, vào phút bất kỳ trong ca, phải bấm Tôi có mặt trên máy tính. Không hỏi vào giờ nghỉ trưa, lúc tạm dừng, khi nghỉ hoặc làm ngoài có đơn. Không bấm kịp thì ghi lỗi vào ngày đó, không trừ công hay lương; người bị ghi gửi giải trình được trong 7 ngày. Báo trước cho nhân viên rồi hãy bật</small></span></label>
+        <div class="nx-cai"><label for="dd-phut">Thời hạn bấm</label><input type="number" id="dd-phut" name="dd_phut" inputmode="numeric" min="3" max="30" value="${D.dd_phut}"><span>phút</span></div></section>
       <section class="khoi"><div class="khoi-dau"><h2>Mạng văn phòng</h2></div>
         <p class="mo">Lần bấm từ mạng khác được ghi là ngoài văn phòng. ${D.mang_vp.length ? '' : 'Chưa khai mạng nào nên mọi nơi đều tính là văn phòng.'}</p>
         ${D.mang_vp.length ? html`<ul class="nc-mang">${D.mang_vp.map(m => html`<li><b class="so">${m}</b>${D.chu ? html`<button type="button" class="nut-icon" data-bo="${m}" aria-label="Bỏ mạng ${m}">${icon('dong')}</button>` : ''}</li>`)}</ul>` : ''}
@@ -140,6 +142,12 @@
     on(el, 'click', '[data-dung]', b => luuMang(b, [...D.mang_vp, D.ip], D.chi_vp, 'Đã thêm mạng văn phòng'));
     on(el, 'click', '[data-bo]', async b => { const con = D.mang_vp.filter(m => m !== b.dataset.bo); if (await App.hoi(`Bỏ mạng ${b.dataset.bo}?`, { nut: 'Bỏ mạng', giaiThich: con.length ? 'Người bấm từ mạng này sẽ bị ghi là ngoài văn phòng.' : 'Không còn mạng nào thì mọi nơi đều tính là văn phòng.' })) luuMang(b, con, D.chi_vp && !!con.length, 'Đã bỏ mạng'); });
     on(el, 'change', '[name=bat_buoc]', async i => { const bat = i.checked; if (!await App.lam(null, async () => { await api.post(API + 'cai-dat', { viec: 'bat_buoc', bat }); return true; }, bat ? 'Đã bật, áp dụng từ lần mở CRM tới' : 'Đã tắt')) i.checked = !bat; });
+    const luuDD = async (bat, phut, bao) => App.lam(null, async () => { await api.post(API + 'cai-dat', { viec: 'diem_danh', bat, phut }); D.dd_bat = bat; D.dd_phut = phut; }, bao);
+    on(el, 'change', '[name=dd_bat]', async i => {
+      const bat = i.checked, hoi = bat ? App.hoi('Bật điểm danh ngẫu nhiên?', { nut: 'Bật', giaiThich: `Từ lúc này, người đang trong ca sẽ được hỏi một lần hôm nay và có ${D.dd_phut} phút để bấm. Nên báo trước cho mọi người.` }) : App.hoi('Tắt điểm danh ngẫu nhiên?', { nut: 'Tắt', giaiThich: 'Lượt đang gọi sẽ dừng và không tính lỗi. Lịch sử lỗi cũ vẫn giữ.' });
+      if (!await hoi || !await luuDD(bat, D.dd_phut, bat ? 'Đã bật điểm danh ngẫu nhiên' : 'Đã tắt điểm danh ngẫu nhiên')) i.checked = !bat;
+    });
+    on(el, 'change', '[name=dd_phut]', async i => { if (!await luuDD(D.dd_bat, i.value === '' ? 0 : +i.value, 'Đã lưu thời hạn bấm')) i.value = D.dd_phut; });
     on(el, 'change', '[name=chi_vp]', async i => {
       const bat = i.checked;
       if (bat && !await App.hoi('Chỉ cho chấm công tại văn phòng?', { nut: 'Bật', giaiThich: 'Ai ở ngoài mạng văn phòng sẽ không bấm bắt đầu, kết thúc được, trừ người có đơn Làm ngoài đã duyệt.' })) { i.checked = false; return; }
@@ -150,9 +158,14 @@
   App.page('cham-cong', {
     ten: 'Chấm công', icon: 'xong',
     async render(el, q) {
-            ve(el, html`<div class="dau"><h1>${QT ? 'Ca làm việc' : 'Chấm công'}</h1></div><div data-than></div>`);
+            ve(el, html`<div class="dau"><h1>${QT ? 'Ca làm việc' : 'Chấm công'}</h1></div><div data-tab-cc></div><div data-than></div>`);
       const than = $('[data-than]', el);
-      await (QT ? veCai(than) : veToi(than, q));
+      const loi = !QT && q.tab === 'loi';
+      if (!QT) {
+        ve($('[data-tab-cc]', el), html`<div class="tab gach">${[['', 'Chấm công'], ['loi', 'Lịch sử lỗi']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String((k === 'loi') === loi)}">${t}</button>`)}</div>`);
+        on(el, 'click', '[data-tab]', b => App.diToi('cham-cong', NS.sach({ tab: b.dataset.tab })));
+      }
+      await (QT ? veCai(than) : loi ? NS.veLoi(than, q, 'cham-cong') : veToi(than, q));
     },
   });
 })();

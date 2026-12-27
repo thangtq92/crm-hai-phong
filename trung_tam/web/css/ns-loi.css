@@ -1,0 +1,19 @@
+/* Lịch sử lỗi, dùng ở màn Chấm công và Bảng công (js/ns-loi.js) */
+.nx-thanh { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 14px; } .nx-thanh .ns-thang { margin: 0; } .nx-loc { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; justify-content: space-between; } .nx-loc select { width: auto; } .nx-loc .tab { flex-wrap: nowrap; } .nx-loc .tab b { margin-left: 3px; font-size: 13px; }
+.nx-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.nx-the { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-content: start; padding: 13px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .12s; } .nx-the:hover, .nx-the[aria-pressed=true] { border-color: var(--chinh); }
+.nx-the .co-dd small, .nx-cong small { display: block; color: var(--chu-mo); } .nx-cong { text-align: right; } .nx-cong b { font-size: 20px; line-height: 1.2; } .nx-cong i { font-style: normal; font-size: 14px; font-weight: 500; color: var(--chu-mo); }
+.nx-dem { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; } .nx-so { padding: 3px 9px; border-radius: 999px; background: var(--nen); font-size: 13px; font-weight: 600; } .nx-so.do { background: var(--do-nhat); color: var(--do); } .nx-so.vang { background: var(--vang-nhat); color: var(--vang); } .nx-so.xanh { background: var(--xanh-nhat); color: var(--xanh); } .nx-so.tot { background: var(--tot-nhat); color: var(--tot); }
+.nx-xet .co-dd small { display: block; color: var(--chu-mo); }
+.nx-phu { margin: 8px 0 14px; }
+.nx-toi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; } .nx-toi div { padding: 12px 16px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong); } .nx-toi dt { font-size: 13px; color: var(--chu-mo); } .nx-toi dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; }
+.nx-bang td { vertical-align: middle; } .nx-ngay { white-space: nowrap; } .nx-ct small { display: block; } .nx-gt { color: var(--chu); } .nx-bo .nx-ct { color: var(--chu-mo); } .nx-trich { margin: 10px 0 14px; padding: 10px 14px; border-left: 3px solid var(--vang-hp); border-radius: 0 8px 8px 0; background: var(--nen); overflow-wrap: anywhere; }
+.nx-cai { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 50px; } .nx-cai input { width: 84px; }
+/* Chấm nhỏ góc ô bảng công: hôm đó trượt điểm danh */
+.nb-luoi td.nb-o i.nx-dau, .nb-lich .nx-dau, .nb-mini .nx-dau { position: relative; justify-content: center; } .nx-dau::after { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--do); box-shadow: 0 0 0 1.5px #fff; } .nb-giai .nx-dau { position: relative; width: 11px; height: 11px; } .nb-giai .nx-dau::after { top: 2px; right: 2px; }
+@media (max-width: 860px) {
+  .nx-thanh { display: block; } .nx-loc { margin: 10px -12px 0; padding-inline: 12px; overflow-x: auto; scrollbar-width: none; } .nx-loc > * { flex: none; } .nx-loc .tab { max-width: none; overflow: visible; }
+  .nx-luoi { display: flex; margin-inline: -12px; padding: 2px 12px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; } .nx-the { flex: 0 0 min(290px, 84vw); scroll-snap-align: center; }
+  .nx-toi { grid-template-columns: 1fr 1fr; gap: 8px; } .nx-toi dd { font-size: 17px; }
+  .bang.the .nx-kq:empty, .bang.the .nx-lam:empty { display: none; } .bang.the td.nx-ngay { grid-column: 1 / -1; order: 1; color: var(--chu-mo); } .bang.the td.nx-ct { order: 2; } .bang.the td.nx-kq { order: 3; align-self: center; } .bang.the td.nx-lam { order: 4; grid-column: 2; text-align: right; } .nx-cai { margin-left: 0; }
+}

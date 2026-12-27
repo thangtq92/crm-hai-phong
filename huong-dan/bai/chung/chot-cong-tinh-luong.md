@@ -29,6 +29,8 @@ dai | Dải giờ của từng người | Bấm vào dòng để xem các lần 
 
 Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
 
+Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng người, xem bài [Điểm danh trong ca](diem-danh).
+
 ## Cuối tháng: chốt công
 
 Mở mục [[Cả tháng]].

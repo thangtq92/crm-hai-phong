@@ -15,12 +15,12 @@
   "trung_tam/web/js/cai-dat-ht.js": "34bbd4dc5977",
   "trung_tam/web/js/sao-luu.js": "bbe5a2ddf12a",
   "trung_tam/cai_dat_ht.py": "5651f5093a08",
-  "trung_tam/thong_bao.py": "98817727c835",
-  "loi/web/js/chuong.js": "95ba5df960f3"
+  "trung_tam/thong_bao.py": "37f515bce6d6",
+  "loi/web/js/chuong.js": "74002fdcf589"
  },
  "cham-cong": {
-  "trung_tam/ns_cham_cong.py": "ed99d2666d1d",
-  "trung_tam/web/js/ns-cham-cong.js": "e0285946022e",
+  "trung_tam/ns_cham_cong.py": "77b5c8373dc3",
+  "trung_tam/web/js/ns-cham-cong.js": "bd4a0af2c0fb",
   "loi/web/js/cham-nhanh.js": "b33c6067e250"
  },
  "cham-diem-cuoc-goi": {
@@ -33,15 +33,23 @@
   "loi/web/js/chia-khach.js": "3cf983ad23f7"
  },
  "chot-cong-tinh-luong": {
-  "trung_tam/ns_bang_cong.py": "d3e5416bf2f2",
+  "trung_tam/ns_bang_cong.py": "a72d3ac32352",
   "trung_tam/ns_luong.py": "4130741c3e1a",
-  "trung_tam/web/js/ns-bang-cong.js": "b735faa5c90d",
+  "trung_tam/web/js/ns-bang-cong.js": "20102c3a5a6b",
   "trung_tam/web/js/ns-luong.js": "6b05b76c2ec4"
  },
  "cong-luong-cua-toi": {
   "trung_tam/ns_luong.py": "4130741c3e1a",
   "trung_tam/web/js/ns-luong.js": "6b05b76c2ec4",
   "trung_tam/web/js/ns-ho-so.js": "bb5f71a076d8"
+ },
+ "diem-danh": {
+  "trung_tam/ns_diem_danh.py": "14800d1980eb",
+  "trung_tam/ns_loi_ngay.py": "6f2a94723ce7",
+  "loi/web/js/diem-danh.js": "f9b72dde103a",
+  "trung_tam/web/js/ns-loi.js": "4626a0ba9e77",
+  "trung_tam/web/js/ns-cham-cong.js": "bd4a0af2c0fb",
+  "trung_tam/web/js/ns-bang-cong.js": "20102c3a5a6b"
  },
  "do-cham-lai": {
   "loi/crm/bc_cham_lai_khach_hang.py": "baec88a61503",
@@ -75,7 +83,7 @@
  },
  "don-tu": {
   "trung_tam/ns_don_tu.py": "5be24f84025a",
-  "trung_tam/ns_nen.py": "0728d610e779",
+  "trung_tam/ns_nen.py": "3ecddc64a186",
   "trung_tam/web/js/ns-don-tu.js": "40679e0da2a3"
  },
  "giu-ban-sao-du-lieu": {
@@ -91,7 +99,7 @@
  },
  "ho-so-nhan-vien": {
   "trung_tam/ns_ho_so.py": "3092c8b81add",
-  "trung_tam/ns_nen.py": "0728d610e779",
+  "trung_tam/ns_nen.py": "3ecddc64a186",
   "trung_tam/web/js/ns-ho-so.js": "bb5f71a076d8"
  },
  "ke-hoach-noi-dung": {
@@ -244,8 +252,8 @@
  },
  "thong-bao": {
   "trung_tam/web/js/thong-bao.js": "98bed38b1357",
-  "loi/web/js/chuong.js": "95ba5df960f3",
-  "trung_tam/thong_bao.py": "98817727c835"
+  "loi/web/js/chuong.js": "74002fdcf589",
+  "trung_tam/thong_bao.py": "37f515bce6d6"
  },
  "tim-cho-bat-thuong": {
   "loi/web/js/kiem-so-chung.js": "4c9545b1255b",
