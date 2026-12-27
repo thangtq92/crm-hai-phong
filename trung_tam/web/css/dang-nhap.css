@@ -1,31 +1,35 @@
-/* Cổng đăng nhập (dang-nhap.js). Vàng, trắng ngà, xanh lấy từ logo Hải Phong */
+/* Cổng đăng nhập (dang-nhap.js, canh-cang.js). Vàng, trắng ngà, xanh lấy từ logo Hải Phong */
 html:has(.dn) { overflow-y: auto !important; }
-.dn { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(440px, 1fr); min-height: 100vh; min-height: 100dvh; background: var(--mat); }
-.dn-trai { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; overflow: hidden; padding: 44px 52px 48px; background: var(--chinh-dam); color: #fff; }
-.dn-canh { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dn-logo { position: relative; width: 216px; height: auto; }
-.dn-loi-chao { position: relative; } .dn-loi-chao p { margin: 0 0 12px; font-size: clamp(28px, 2.7vw, 42px); font-weight: 650; line-height: 1.2; letter-spacing: -.01em; } .dn-loi-chao span { display: block; max-width: 44ch; color: #d3deed; font-size: 16px; line-height: 1.55; }
-.dn-song path + path { fill: none; stroke: #fafaf7; stroke-linecap: round; }
-.dn-nuoc0 { fill: #1f4c82; } .dn-nuoc1 { fill: #194272; } .dn-nuoc2 { fill: #143660; } .dn-nuoc3 { fill: #102b4f; } .dn-nuoc4 { fill: #0c2342; }
-.dn-song .dn-bot0 { stroke-width: 7; opacity: .92; } .dn-song .dn-bot1 { stroke-width: 6; opacity: .5; } .dn-song .dn-bot2 { stroke-width: 4; opacity: .24; } .dn-song .dn-bot3 { stroke-width: 3; opacity: .12; } .dn-song .dn-bot4 { stroke-width: 2; opacity: .08; }
-.dn-phai { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: 24px; padding: 40px 32px 28px; }
-.dn-hop { width: min(380px, 100%); display: grid; gap: 18px; } .dn-hop h1 { font-size: 28px; line-height: 1.25; letter-spacing: -.01em; } .dn-hop > p { margin: 0; } .dn-hop h1 + p { margin: -10px 0 8px; font-size: 15px; }
+.dn { position: relative; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) 420px; grid-template-areas: "logo tam" "chao tam" "dong dong"; column-gap: 6vw; min-height: 100vh; min-height: 100dvh; padding: 36px clamp(28px, 4.4vw, 84px) 30px; overflow: hidden; background: #071b38; color: #fff; }
+.dn > * { position: relative; } .dn > .dn-canh { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dn-logo { grid-area: logo; width: 220px; height: auto; }
+.dn-chao { grid-area: chao; padding-top: clamp(24px, 6vh, 72px); text-shadow: 0 2px 18px #04102680; } .dn-chao p { margin: 0 0 14px; font-size: clamp(32px, 3.7vw, 62px); font-weight: 700; line-height: 1.14; letter-spacing: -.02em; } .dn-chao b { display: block; color: #ffd68a; font-weight: 700; } .dn-chao span { display: block; max-width: 40ch; color: #e3edf9; font-size: clamp(16px, 1.15vw, 19px); line-height: 1.55; }
+.dn-tam { grid-area: tam; align-self: center; padding: 32px; border-radius: 20px; background: #fff; color: var(--chu); box-shadow: 0 30px 80px #020a1a99, 0 0 0 1px #ffffff40; }
+/* Dòng việc: đốm sáng chạy dọc đường nối, tới bước nào bước đó sáng lên */
+.dn-dong { grid-area: dong; display: grid; grid-template-columns: repeat(4, 1fr) auto; margin: 26px 0 0; padding: 0; list-style: none; } .dn > .dn-dong::before { content: ""; position: absolute; inset: -50px -100vw -60px; background: linear-gradient(#030d2000, #030d20d9 55%); }
+.dn-dong li { position: relative; display: grid; justify-items: start; gap: 1px; min-width: 0; } .dn-dong i { position: relative; display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 8px; border: 1px solid #ffd68a99; border-radius: 13px; background: #0a2a55; color: #ffd68a; } .dn-dong i .icon { width: 22px; height: 22px; } .dn-dong b { font-size: 16px; line-height: 1.3; } .dn-dong small { color: #cfdef0; font-size: 14px; line-height: 1.35; }
+.dn-dong li:not(:last-child)::before, .dn-dong li:not(:last-child)::after { content: ""; position: absolute; left: 58px; right: 12px; top: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #ffd68a80, #5cc8ff80); } .dn-dong li:not(:last-child)::after { background: linear-gradient(90deg, #5cc8ff00, #fff 92%) no-repeat 0 0 / 0 100%; }
+.dn-hop { display: grid; gap: 17px; } .dn-hop h1 { font-size: 28px; line-height: 1.25; letter-spacing: -.01em; } .dn-hop > p { margin: 0; } .dn-hop h1 + p { margin: -10px 0 8px; font-size: 15px; }
 .dn-o label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; } .dn-o > div { position: relative; } .dn-o input { min-height: 48px; padding: 0 14px; font-size: 16px; border-radius: 10px; } .dn-o small { display: block; margin-top: 5px; color: var(--chu-mo); }
 .dn-o input[aria-invalid] { border-color: var(--do); } .dn-o input[type=password], .dn-o input[name=mat_khau] { padding-right: 50px; }
 .dn-mat { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--chu-mo); cursor: pointer; } .dn-mat:hover { color: var(--chinh); } .dn-mat .icon { width: 20px; height: 20px; } .dn-mat[aria-pressed=true] .gach { display: none; }
 .dn-hop .nut.to { min-height: 50px; margin-top: 4px; border-radius: 10px; font-size: 16px; }
 .dn-loi { padding: 10px 13px; border-radius: 8px; background: var(--do-nhat); color: var(--do); font-weight: 600; } .dn-hoa { display: flex; align-items: center; gap: 7px; color: var(--vang); font-size: 14px; } .dn-loi[hidden], .dn-hoa[hidden] { display: none; }
-.dn-quen, .dn-chan { color: var(--chu-mo); font-size: 14px; } .dn-chan { margin: 0; font-size: 13px; }
+.dn-quen { color: var(--chu-mo); font-size: 14px; } .dn-hop > .dn-ngay { display: flex; align-items: center; gap: 7px; margin-bottom: -8px; color: var(--dong); font-size: 14px; font-weight: 600; } .dn-ngay .icon { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: no-preference) {
-  .dn-song.a { animation: dn-troi-a 22s linear infinite; } .dn-song.b { animation: dn-troi-b 30s linear infinite; }
-  .dn-song.n300 { --nhip: 300px; } .dn-song.n450 { --nhip: 450px; } .dn-song.n600 { --nhip: 600px; }
-  .dn-tia { transform-origin: 560px 560px; animation: dn-moc 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+  .dn-tam { animation: dn-len .6s cubic-bezier(.2, .7, .2, 1) both; } .dn-dong i { animation: dn-sang 6s linear infinite; } .dn-dong li::after { animation: dn-chay 6s linear infinite; }
+  .dn-dong li:nth-child(2) i, .dn-dong li:nth-child(2)::after { animation-delay: 1.2s; } .dn-dong li:nth-child(3) i, .dn-dong li:nth-child(3)::after { animation-delay: 2.4s; } .dn-dong li:nth-child(4) i, .dn-dong li:nth-child(4)::after { animation-delay: 3.6s; } .dn-dong li:nth-child(5) i { animation-delay: 4.8s; }
 }
-@keyframes dn-troi-a { to { transform: translateX(var(--nhip)); } } @keyframes dn-troi-b { to { transform: translateX(calc(-1 * var(--nhip))); } } @keyframes dn-moc { from { opacity: 0; transform: translateY(70px) scale(.86); } }
-/* Điện thoại, máy tính bảng dọc: cảnh thu lại phía trên, biểu mẫu nổi lên như một tấm */
+@keyframes dn-len { from { opacity: 0; transform: translateY(18px); } } @keyframes dn-sang { 0%, 20%, 100% { background: #0a2a55; color: #ffd68a; box-shadow: 0 0 0 0 #ffd68a00; } 2%, 13% { background: #ffd68a; color: #0b2a57; box-shadow: 0 0 26px 2px #ffd68a99; } }
+@keyframes dn-chay { 0%, 4% { background-size: 0 100%; background-position: 0 0; } 13% { background-size: 45% 100%; background-position: 50% 0; } 20%, 100% { background-size: 0 100%; background-position: 100% 0; } }
+@media (min-width: 961px) and (max-height: 700px) { .dn { padding-top: 24px; padding-bottom: 20px; } .dn-tam { padding: 24px 28px; } .dn-hop { gap: 13px; } .dn-dong { margin-top: 16px; } .dn-chao { padding-top: 18px; } .dn-chao span { display: none; } }
+/* Điện thoại, máy tính bảng dọc: cảnh ở trên, biểu mẫu là tấm trắng bên dưới */
 @media (max-width: 960px) {
-  .dn { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(190px, 34dvh, 330px) 1fr; }
-  .dn-trai { padding: calc(28px + env(safe-area-inset-top, 0px)) 24px 0; } .dn-logo { width: 176px; margin: 0 auto; } .dn-loi-chao { display: none; } .dn-canh > path.dn-tia { display: none; } /* logo đã có tia nắng, thêm nữa thì đè chữ */
-  .dn-phai { position: relative; margin-top: -22px; padding: 30px 22px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; background: var(--mat); align-items: start; } .dn-hop { width: min(420px, 100%); } .dn-hop h1 { font-size: 25px; }
+  .dn { grid-template: auto auto 1fr / minmax(0, 1fr); grid-template-areas: "logo" "dong" "tam"; padding: 0; background: #fff; } .dn > .dn-canh { height: 350px; }
+  .dn-logo { justify-self: center; width: 190px; margin-top: calc(26px + env(safe-area-inset-top, 0px)); } .dn-chao { display: none; }
+  .dn-dong { grid-template-columns: repeat(5, 1fr); margin: 166px 6px 14px; } .dn > .dn-dong::before { inset: -14px -10px -40px; } .dn-dong li { justify-items: center; gap: 0; text-align: center; } .dn-dong i { width: 38px; height: 38px; margin-bottom: 5px; border-radius: 11px; } .dn-dong li:not(:last-child)::before, .dn-dong li:not(:last-child)::after { left: calc(50% + 23px); right: calc(-50% + 23px); top: 18px; } .dn-dong i .icon { width: 19px; height: 19px; } .dn-dong b { font-size: 12.5px; font-weight: 600; text-shadow: 0 1px 6px #041026; } .dn-dong small { display: none; }
+  .dn-tam { align-self: stretch; justify-self: stretch; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; background: #fff; box-shadow: none; } .dn-hop { width: min(420px, 100%); margin: 0 auto; } .dn-hop h1 { font-size: 25px; }
 }
-@media (max-width: 960px) and (max-height: 520px) { .dn { grid-template-rows: 110px 1fr; } .dn-trai { padding-top: 20px; } }
+/* Màn thấp: bỏ dòng việc để nút Đăng nhập không bị đẩy khuất */
+@media (max-width: 960px) and (max-height: 720px) { .dn { grid-template: auto 1fr / minmax(0, 1fr); grid-template-areas: "logo" "tam"; } .dn > .dn-canh { height: 210px; } .dn-dong { display: none; } .dn-logo { width: 170px; margin-top: 18px; } .dn-tam { margin-top: 118px; padding-top: 22px; } .dn-hop { gap: 13px; } }
+@media (max-width: 960px) and (max-height: 480px) { .dn > .dn-canh { height: 100px; } .dn-logo { justify-self: start; margin: 12px 0 0 28px; } .dn-tam { margin-top: 18px; } }
