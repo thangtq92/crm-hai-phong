@@ -128,7 +128,7 @@
  "giu-ban-sao-du-lieu": {
   "trung_tam/web/js/sao-luu.js": "19d818f7f22a",
   "trung_tam/api_sao_luu.py": "9b49dcc02be7",
-  "trung_tam/kho_sao.py": "4eb51f8affcb",
+  "trung_tam/kho_sao.py": "badd4f0bff8a",
   "trung_tam/cai_dat_ht.py": "b5620e704ea7"
  },
  "goi-khach-voi-tro-ly": {
