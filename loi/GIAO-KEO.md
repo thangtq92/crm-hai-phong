@@ -169,6 +169,6 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - GET /api/san_pham `hinh=1` thêm `hinh` {tong, so_ma, ngay [{ngay, so}], top [{ma, ten, so, ton?}]}: món bán trong 14 ngày; người không có quyền xem_het chỉ tính khách mình phụ trách.
 - GET /tt/api/ns/ho-so thêm `tt=sap_het` (hợp đồng, thử việc sắp hết), `dem.sap_het`, `hinh` {phong [{id, ten, so}] theo phòng chính, cộng lại bằng `dem.lam`; quan_so 12 tháng [{thang, so}]; vao, nghi trong khoảng đó; tham_nien (tháng)}.
 - GET /tt/api/ns/don: `xem=tat-ca` thêm `dem` {tt {cho, duyet, tu_choi, huy}, loai {loại: số}}, mỗi nhóm đếm theo bộ lọc còn lại; `xem=duyet|tat-ca` thêm `tuan` 7 ngày từ hôm nay [{ngay, le, ds [{id, nv, loai, buoi, trang_thai}]}], chỉ người được xem, không kèm lý do.
-- GET /tt/api/ns/bang/thang (không có `nv`) thêm `tung_ngay` [{ngay, dung, tre, thieu, vang, nghi}] và `hay_tre` [{nv, lan, phut}] tới 6 người; đếm ở phòng chính, không theo `nhom`.
+- GET /tt/api/ns/bang/thang (không có `nv`) thêm `tung_ngay` [{ngay, dung, tre, thieu, vang, nghi}] và `hay_tre` [{nv, lan, phut}] tới 6 người; đếm ở phòng chính, không theo `nhom`; `tre` gồm cả về sớm.
 - GET /tt/api/ns/luong/thang thêm `co_luong`, `theo_phong` [{id, ten, nguoi, chi_phi}] cả công ty, `truoc` tới 5 tháng đã duyệt [{thang, thuc_linh, nguoi}] theo `phong`. Nhân sự (chỉ xem mức lương) không nhận các trường này.
 - GET /tt/api/so-loi thêm `hinh` {theo_ngay 14 ngày [{ngay, lan}] theo `ma`; theo_da {ma: số lỗi} ở mục đang xem}.

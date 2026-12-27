@@ -662,7 +662,7 @@ const phanTrang = ({ tong, trang, moi, coTrang = CO_DONG }) => {
   return html`<div class="phan-trang"><span class="so">${fmt.so(tong ? (trang - 1) * moi + 1 : 0)}–${fmt.so(Math.min(trang * moi, tong))} trong ${fmt.so(tong)}</span>
     ${chon('moi', [...new Set([...coTrang, moi])].sort((a, b) => a - b).map(i => [i, i + ' dòng']), moi, { nhan: 'Số dòng mỗi trang' })}
     ${n > 1 ? html`<nav aria-label="Phân trang"><button type="button" data-trang="${trang - 1}" aria-label="Trang trước" ${trang <= 1 ? 'disabled' : ''}>${icon('trai')}</button>
-      ${so.map((i, k) => html`${k && i - so[k - 1] > 1 ? html`<span class="so-trang">…</span>` : ''}<button type="button" class="so ${i === trang ? '' : 'so-trang'}" data-trang="${i}" ${i === trang ? html`aria-current="page"` : ''}>${i}${i === trang ? html`<i class="tren">/${n}</i>` : ''}</button>`)}
+      ${so.map((i, k) => html`${k && i - so[k - 1] > 1 ? html`<span class="so-trang">…</span>` : ''}<button type="button" class="so ${i === trang ? '' : 'so-trang'}" data-trang="${i}" ${i === trang ? html`aria-current="page"` : ''}>${i}${i === trang ? html`<i class="tren-tong">/${n}</i>` : ''}</button>`)}
       <button type="button" data-trang="${trang + 1}" aria-label="Trang sau" ${trang >= n ? 'disabled' : ''}>${icon('phai')}</button></nav>` : ''}</div>`;
 };
 /* So với kỳ trước: ▲ 12%. nguoc = tăng là xấu (hoàn hủy, quá hạn). diem = so tỷ lệ, ra điểm % */

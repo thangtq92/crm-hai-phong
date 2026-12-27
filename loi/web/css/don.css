@@ -232,5 +232,5 @@ html:not(.nhe) .ve-dan .don-ket i { transform-origin: 50% 100%; animation: moc-l
 @media (max-width: 860px) {
   .don-chay { margin: 0 -12px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; } .don-chay::-webkit-scrollbar { display: none; } .don-chay button { flex: none; grid-template-columns: auto auto; gap: 7px; min-height: 46px; padding: 4px 11px 7px; } .don-chay span { grid-column: 1; grid-row: 1; } .don-chay b { grid-row: 1; font-size: 17px; } .don-chay i, .don-chay .noi::after { display: none; }
   .gap-hinh { flex: none; justify-content: center; width: 44px; min-height: 44px; padding: 0; } .gap-hinh span { display: none; } .gap-hinh[aria-expanded=true] { background: var(--chinh-nhat); border-color: var(--chinh); }
-  .don-hinh .tm-chu > * { min-height: 44px; } .don-ket button { height: 120px; } .don-ket small { white-space: normal; min-height: 30px; }
+  .don-hinh .tm-chu > * { min-height: 44px; } .don-ket button { height: 134px; } .don-ket em { display: block; } .don-ket small { white-space: normal; min-height: 30px; }
 }

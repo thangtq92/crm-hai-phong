@@ -196,7 +196,7 @@
   setInterval(() => { if (App.hien === 'bang-cong' && !document.hidden && navigator.onLine !== false && !$('dialog[open]') && $('.trang-bang-cong .nb-dai u') && !document.activeElement?.matches('input, select')) App.lamMoi(); }, 180000);
 
   /* ---------- Tab Cả tháng ---------- */
-  const LOP_NGAY = [['dung', 'Đúng giờ'], ['tre', 'Trễ'], ['thieu', 'Thiếu giờ'], ['vang', 'Vắng'], ['nghi', 'Nghỉ có đơn']];
+  const LOP_NGAY = [['dung', 'Đúng giờ'], ['tre', 'Trễ, về sớm'], ['thieu', 'Thiếu giờ'], ['vang', 'Vắng'], ['nghi', 'Nghỉ có đơn']];
   /* Từng ngày ai đúng giờ, trễ, vắng; cột bấm được để mở ngày đó. Bên cạnh là người hay trễ */
   const hinhThang = D => { const T = D.tung_ngay || []; if (!T.length) return ''; const cong_ = k => T.reduce((a, n) => a + n[k], 0), tong = n => LOP_NGAY.reduce((a, [k]) => a + n[k], 0), max = Math.max(...T.map(tong)), di_ = cong_('dung') + cong_('tre');
     return NS.khoiHinh('bang-cong', 'Đi làm từng ngày', Tam.luoi([Tam.the({ icon: 'lich', ten: di_ ? `${fmt.pt(cong_('dung'), di_)} lượt đi làm đúng giờ` : 'Từng ngày', phu: 'Bấm cột để mở ngày đó' }, html`<div class="nb-tn">${T.map(n => { const chu = `${thuNgay(n.ngay)}: ${LOP_NGAY.filter(([k]) => n[k]).map(([k, t]) => `${n[k]} ${t.toLowerCase()}`).join(', ')}`; return html`<button type="button" data-xem-ngay="${n.ngay}" title="${chu}" aria-label="${chu}"><span style="height:${(tong(n) / max * 100).toFixed(1)}%">${LOP_NGAY.slice().reverse().filter(([k]) => n[k]).map(([k]) => html`<i class="n-${k}" style="flex:${n[k]}"></i>`)}</span><small class="so">${+n.ngay.slice(8)}</small></button>`; })}</div>
@@ -211,7 +211,7 @@
     const hut = r => Math.max(0, r.chuan_nay - r.tong.luong), pt = (a, b) => b ? Math.min(100, a / b * 100).toFixed(1) : 0;
     const thanhDat = r => html`<span class="nb-dat ${hut(r) >= 1 ? 'hut' : ''}" title="${NS.cong(r.tong.luong)} trên ${NS.cong(r.chuan)} công chuẩn${hut(r) ? `, hụt ${NS.cong(hut(r))} công so với mức phải có` : ''}"><i style="width:${pt(r.tong.luong, r.chuan)}%"></i>${r.chuan_nay < r.chuan && r.chuan_nay ? html`<u style="left:${pt(r.chuan_nay, r.chuan)}%"></u>` : ''}</span>`;
     const so = (v, mau, chu = v) => v ? html`<b class="${mau}">${chu}</b>` : html`<span class="mo">0</span>`;
-    ve(el, html`<div class="nb-thang">${NS.thanhThang(t, locPhong)}${D.tung_ngay?.length ? NS.nutHinh('bang-cong') : ''}</div>
+    ve(el, html`<div class="nb-thang">${NS.thanhThang(t, html`${locPhong}${D.tung_ngay?.length ? NS.nutHinh('bang-cong') : ''}`)}</div>
       ${D.chot ? html`<p class="nhac tt-duoi">${icon('khoa')}<span>Đã chốt ${fmt.gio(D.chot.luc)}${D.chot.boi ? `, ${D.chot.boi}` : ''}. Số công không đổi nữa.${D.chot.con ? ` Lúc chốt còn ${D.chot.con} việc chưa xử lý, lý do: ${D.chot.ly_do}` : ''}</span></p>` : ''}
       ${D.nhac_chot ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Công ${NS.chuThang(D.nhac_chot).toLowerCase()} chưa chốt. <a href="#bang-cong?tab=thang&amp;thang=${D.nhac_chot}">Xem và chốt</a></span></p>` : ''}
       ${G.nguoi || G.kiem ? html`<div class="nb-the-so" role="group" aria-label="Lọc theo tình trạng"><div class="nb-chinh">${vanh([[G.chuan ? G.luong / G.chuan : 0, 'v1']], fmt.pt(G.luong, G.chuan))}<div><span>Công hưởng lương</span><b class="so">${NS.cong(G.luong)}<i>/${NS.cong(G.chuan)} công</i></b><small>${G.nguoi} người${G.kiem ? `, chưa gồm ${G.kiem} kiêm nhiệm` : ', so với chuẩn cả tháng'}</small></div></div>

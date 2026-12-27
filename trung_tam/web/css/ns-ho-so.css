@@ -32,7 +32,7 @@
   .nh-can { max-height: none; } .nh-tk li { flex-wrap: wrap; } .nh-tk li > div { flex: 1 0 100%; } .nh-tk li > :is(select, input) { flex: 1; width: 0; }
   .nh-keo .nh-dau { gap: 12px; flex-wrap: wrap; } .nh-dl a { display: inline-block; padding-block: 11px; margin-block: -11px; }
   /* Nút cảnh báo cạnh tên màn mở khối hình có việc cần xử lý */
-  .trang-nhan-vien .loc { flex-wrap: nowrap; } .trang-nhan-vien .loc input[type=search] { flex: 1 1 0; } .trang-nhan-vien .loc select { flex: 0 1 128px; }
+  .trang-nhan-vien .loc { flex-wrap: nowrap; } .trang-nhan-vien .loc input[type=search] { flex: 1 1 0; } .trang-nhan-vien .loc.loc.loc > select { flex: 0 1 128px; }
   .nh-mo-nhac { display: inline-flex; } .nh-mo-nhac.co { border-color: transparent; background: var(--vang-nhat); color: var(--vang); } .nh-mo-nhac[aria-expanded=true] { border-color: currentColor; } .nh-can .nh-ai { min-height: 44px; }
   .trang-nhan-vien .bang.the tbody tr { gap: 2px 14px; padding: 11px 14px; } .trang-nhan-vien .bang.the td[data-nhan] { padding-left: 39px !important; align-content: center; } .trang-nhan-vien .bang.the td[data-nhan]::before { display: none; } .trang-nhan-vien .bang.the td.nh-sdt { padding: 0 !important; text-align: right; } .nh-sdt a { display: inline-block; padding: 11px 0; margin-block: -6px; }
 }

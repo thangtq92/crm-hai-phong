@@ -263,7 +263,7 @@ def theo_ngay(x):
 
 # ---------- Cả tháng ----------
 def _tung_ngay(ds, nay):
-    """Mỗi người có ca mỗi ngày đếm đúng một lần: đúng giờ, trễ, thiếu giờ, vắng hoặc nghỉ có đơn. ds chỉ gồm người có phòng chính đang xem."""
+    """Mỗi người có ca mỗi ngày đếm đúng một lần: đúng giờ, trễ hoặc về sớm (chữ T trên lưới), thiếu giờ, vắng, nghỉ có đơn. ds chỉ gồm người có phòng chính đang xem."""
     kq = {}
     for r in ds:
         for d, k in r['ngay'].items():
@@ -271,7 +271,7 @@ def _tung_ngay(ds, nay):
             if g in ('khong', 'mien', 'chua'):
                 continue
             o = kq.setdefault(d, {'ngay': d, 'dung': 0, 'tre': 0, 'thieu': 0, 'vang': 0, 'nghi': 0})
-            o['tre' if g == 'dang' and k['muon'] > 0 else 'dung' if g == 'dang' else g] += 1
+            o['tre' if g == 'dang' and (k['muon'] > 0 or k['som'] > 0) else 'dung' if g == 'dang' else g] += 1
     return [kq[d] for d in sorted(kq)]
 
 

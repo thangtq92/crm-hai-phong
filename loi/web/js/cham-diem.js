@@ -208,7 +208,7 @@
       /* Ô xếp loại, bấm để lọc danh sách phiếu. Chỉ hiện loại đang có, và khi có từ hai loại */
       const oLoai = () => {
         const x = d.xep_loai || {}, co = Object.keys(XL).filter(k => x[k] || k === loc.loai), tong = Object.values(x).reduce((a, b) => a + b, 0);
-        return co.length > 1 || loc.loai ? Tam.nhom({ thuoc: 'data-xep', dang: loc.loai, nhan: 'Xếp loại', ds: [{ khoa: '', ten: 'Tất cả phiếu', so: tong, icon: 'viec', mau: 'xanh', phu: goi() }, ...co.map(k => ({ khoa: k, ten: k, so: x[k] || 0, icon: XL[k][0], mau: XL[k][1], phu: k === CHUA ? 'Bấm để chấm tiếp' : `${fmt.pt(x[k] || 0, tong)} số phiếu` }))] }) : '';
+        return co.length > 1 || loc.loai ? Tam.nhom({ thuoc: 'data-xep', dang: loc.loai, nhan: 'Xếp loại', ds: [{ khoa: '', ten: 'Tất cả phiếu', so: tong, icon: 'viec', mau: 'xanh', phu: goi() }, ...co.map(k => ({ khoa: k, ten: k, so: x[k] || 0, icon: XL[k][0], mau: XL[k][1], phu: k === CHUA ? 'Cần chấm tiếp' : `${fmt.pt(x[k] || 0, tong)} số phiếu` }))] }) : '';
       };
       /* Kỳ này chưa có phiếu chấm đủ thì tấm xanh lấy tháng gần nhất có điểm, ghi rõ tháng nào */
       const tamDiem = () => {

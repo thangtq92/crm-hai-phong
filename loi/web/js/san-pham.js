@@ -85,10 +85,10 @@
       const oTT = $('[data-tt]', el), tt = [['', 'Tất cả', 'tat_ca'], ['ban', 'Đang bán', 'ban'], ['con', 'Còn hàng', 'con'], ['het', 'Hết hàng', 'het'], ['ngoai_pos', 'Không có ở POS Cake', 'ngoai_pos'], ['chua_duyet', 'Chưa duyệt giá', 'chua_duyet'], ['thieu_anh', 'Chưa có ảnh', 'thieu_anh'], ['ngung', 'Ngừng bán', 'ngung']].filter(([k, , n]) => d.dem[n] != null && (sua || ['', 'con', 'het'].includes(k)) && (!k || d.dem[n] || locSP.loc === k));
       /* Mọi mã đều đang bán thì ô Đang bán chỉ lặp lại ô Tất cả */
       ve(oTT, dt ? tt.map(([k, t, n]) => html`<option value="${k}" ${locSP.loc === k ? 'selected' : ''}>${t} (${fmt.so(d.dem[n])})</option>`)
-        : Tam.nhom({ thuoc: 'data-loc', dang: locSP.loc, nhan: 'Tình trạng', ds: tt.filter(([k]) => k !== 'ban' || locSP.loc === k || d.dem.ban !== d.dem.tat_ca).map(([k, t, n]) => ({ khoa: k, ten: t, so: d.dem[n], icon: LOAI_TT[k][0], mau: LOAI_TT[k][1], phu: LOAI_TT[k][2] })) }));
+        : !d.dem.tat_ca && !locSP.loc ? '' : Tam.nhom({ thuoc: 'data-loc', dang: locSP.loc, nhan: 'Tình trạng', ds: tt.filter(([k]) => k !== 'ban' || locSP.loc === k || d.dem.ban !== d.dem.tat_ca).map(([k, t, n]) => ({ khoa: k, ten: t, so: d.dem[n], icon: LOAI_TT[k][0], mau: LOAI_TT[k][1], phu: LOAI_TT[k][2] })) }));
       const h = d.hinh, minh = !App.co('xem_het');
       ve($('[data-cho-gap]', el), GAP.nut());
-      ve($('[data-hinh-sp]', el), !GAP.mo() || !h?.tong ? '' : Tam.luoi([
+      ve($('[data-hinh-sp]', el), !GAP.mo() || !h?.top.length ? '' : Tam.luoi([
         Tam.tien({ icon: 'don', ten: minh ? 'Khách của bạn đã mua' : 'Đã bán', so: fmt.so(h.tong), phu: `món trong 14 ngày, ${fmt.so(h.so_ma)} mã`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.so, chu: `${fmt.so(x.so)} món` })) }),
         Tam.hang({ icon: 'bieudo', ten: minh ? 'Khách của bạn mua nhiều' : 'Bán chạy', phu: '14 ngày qua', thuoc: 'data-xem-ma', dang: null, ds: h.top.map(r => ({ khoa: r.ma, ten: r.ten, hinh: anhSP(r.ma), giai: `${r.ten}, bán ${fmt.so(r.so)}. Bấm để xem`, phu: html`${fmt.so(r.so)} món${r.ton && !['an', 'ngung'].includes(r.ton.tt) ? r.ton.ban > 0 ? html`, <span class="${r.ton.tt === 'sap' ? 'sp-ton-sap' : ''}">còn ${fmt.so(r.ton.ban)}</span>` : html`, <span class="qua-han">hết hàng</span>` : ''}` })) }),
       ]));
