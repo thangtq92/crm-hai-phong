@@ -18,6 +18,9 @@ MOI_NGUOI = 6     # mỗi tài khoản: nhiều thẻ, nhiều máy
 DAI = 4000        # chữ một tin
 NHAC = re.compile(r'<@(\d{1,9}|all)>')
 CHINH = "(t.goc_id IS NULL OR t.ca_nhom=1)"  # tin nằm ở dòng chính của phòng, không chỉ trong chủ đề
+AN = 'EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id={} AND a.tin_id=t.id)'  # tin t đã bị người này xóa ở phía mình
+CON = 'NOT ' + AN.format('v.tk_id')  # câu có dòng thành viên v
+CON_ = 'NOT ' + AN.format('?')       # câu không có, thêm một tham số là id người xem
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tc_dem(id INTEGER PRIMARY KEY CHECK(id=1), n INTEGER NOT NULL);
@@ -50,12 +53,18 @@ CREATE TABLE IF NOT EXISTS tc_chu_de(goc_id INTEGER NOT NULL, tk_id INTEGER NOT 
 CREATE INDEX IF NOT EXISTS tc_cd_tk ON tc_chu_de(tk_id);
 -- Việc giao trong chat: mỗi người nhận một dòng. nhac: 0 chưa nhắc, 1 đã nhắc trước hạn, 2 đã nhắc quá hạn
 CREATE TABLE IF NOT EXISTS tc_viec(
-  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', viec_id INTEGER, PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- viec_id: phiếu chi tiết ở giao_viec lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
+  tin_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, boi INTEGER NOT NULL, han TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER, nhac INTEGER NOT NULL DEFAULT 0, lo TEXT NOT NULL DEFAULT '', viec_id INTEGER, PRIMARY KEY(tin_id, tk_id)) WITHOUT ROWID;  -- viec_id: phiếu chi tiết ở giao_viec. lo: mã lần gửi khi một việc giao cho nhiều người ở nhiều cuộc trò chuyện
 CREATE INDEX IF NOT EXISTS tc_viec_lo ON tc_viec(lo) WHERE lo<>'';
 CREATE INDEX IF NOT EXISTS tc_viec_tk ON tc_viec(tk_id, xong);
 CREATE INDEX IF NOT EXISTS tc_viec_han ON tc_viec(han) WHERE xong='' AND nhac<2 AND han<>'';
 -- Tin hệ thống nhóm này nhận: ma = mã dự án. ids, luc: việc đã báo và lần báo gần nhất
 CREATE TABLE IF NOT EXISTS tc_ht(phong_id INTEGER NOT NULL, ma TEXT NOT NULL, loai TEXT NOT NULL, boi INTEGER NOT NULL, ids TEXT NOT NULL DEFAULT '[]', luc TEXT NOT NULL DEFAULT '', PRIMARY KEY(phong_id, ma, loai)) WITHOUT ROWID;
+-- Xóa ở phía mình: chỉ người này thôi thấy tin. stt: để các máy khác của chính người đó cùng ẩn
+CREATE TABLE IF NOT EXISTS tc_an(tk_id INTEGER NOT NULL, tin_id INTEGER NOT NULL, stt INTEGER NOT NULL, PRIMARY KEY(tk_id, tin_id)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS tc_an_stt ON tc_an(tk_id, stt);
+-- Tin ghim đầu phòng, cả phòng cùng thấy. tk_id: người ghim
+CREATE TABLE IF NOT EXISTS tc_ghim(tin_id INTEGER PRIMARY KEY, phong_id INTEGER NOT NULL, tk_id INTEGER NOT NULL, luc TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS tc_ghim_phong ON tc_ghim(phong_id);
 """
 
 
@@ -181,7 +190,7 @@ def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(),
         viec_phan_hoi.tra_loi_chat(d, uid, pid, goc)
     if goc is None or ca_nhom:
         d.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (tid, luc, pid))
-    if uid and (goc is None or ca_nhom):  # đã trả lời thì coi như đã đọc tới đây
+    if uid and kieu != 'dong' and (goc is None or ca_nhom):  # đã trả lời thì coi như đã đọc tới đây
         d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?) WHERE phong_id=? AND tk_id=?', (tid, tid, pid, uid))
     if goc:
         chu = d.execute('SELECT tk_id FROM tc_tin WHERE id=?', (goc,)).fetchone()[0]
@@ -200,18 +209,19 @@ def ghi_nhac(d, tid, nd, trong, uid):
 
 
 # ---------- Dữ liệu trả về ----------
-def xep_tin(ds):
-    """Dòng tc_tin thành gói gửi cho giao diện, kèm ảnh, icon, chủ đề, việc. Tin đã thu hồi không trả nội dung."""
+def xep_tin(ds, uid=0):
+    """Dòng tc_tin thành gói gửi cho giao diện, kèm ảnh, icon, chủ đề, việc. Tin đã thu hồi, hoặc uid đã xóa ở phía mình (an=1), không trả nội dung."""
     ids = [r['id'] for r in ds]
     if not ids:
         return []
     d, o = nen.db(), dau_hoi(ids)
     anh, icon, tl, viec = {}, {}, {}, {}
+    an = {r[0] for r in d.execute(f'SELECT tin_id FROM tc_an WHERE tk_id=? AND tin_id IN({o})', (uid, *ids))} if uid else ()
     for r in d.execute(f'SELECT tin_id,ma,rong,cao FROM tc_anh WHERE tin_id IN({o}) ORDER BY tin_id,so', ids):
         anh.setdefault(r[0], []).append([r[1], r[2], r[3]])
     for r in d.execute(f'SELECT tin_id,icon,tk_id FROM tc_icon WHERE tin_id IN({o}) ORDER BY luc', ids):
         icon.setdefault(r[0], {}).setdefault(r[1], []).append(r[2])
-    for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin WHERE goc_id IN({o}) AND xoa='' GROUP BY goc_id", ids):
+    for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin t WHERE goc_id IN({o}) AND xoa='' AND {CON_} GROUP BY goc_id", (*ids, uid)):
         tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}}
     if tl:
         for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
@@ -222,8 +232,8 @@ def xep_tin(ds):
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
-        if r['xoa']:
-            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | {'xoa': 1}
+        if r['xoa'] or r['id'] in an:
+            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': 1} if r['id'] in an else {})
         else:
             i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v}
         kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))
@@ -239,26 +249,30 @@ def xep_phong(uid, ids=None):
         return []
     pid = [p['id'] for p in ds]
     o = dau_hoi(pid)
-    tv, chua, cuoi, ht = {}, {}, {}, {}
+    tv, chua, cuoi, ht, ghim = {}, {}, {}, {}, {}
     for r in d.execute(f"SELECT phong_id,tk_id,truong,nhan_den,doc_den FROM tc_tv WHERE phong_id IN({o}) AND ra=''", pid):
         tv.setdefault(r[0], []).append([r[1], r[2], r[3], r[4]])
     for r in d.execute(f"""SELECT t.phong_id,COUNT(*),COUNT(n.tk_id) FROM tc_tv v JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>v.doc_den LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id
-            WHERE v.tk_id=? AND v.phong_id IN({o}) AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH} GROUP BY 1""", (uid, *pid)):
+            WHERE v.tk_id=? AND v.phong_id IN({o}) AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH} AND {CON} GROUP BY 1""", (uid, *pid)):
         chua[r[0]] = r[1], r[2]
     for r in d.execute(f"""SELECT t.phong_id,t.id,t.tk_id,t.kieu,SUBSTR(t.nd,1,160) nd,t.luc,t.xoa,(SELECT COUNT(*) FROM tc_anh a WHERE a.tin_id=t.id) anh
-            FROM tc_phong p JOIN tc_tin t ON t.id=p.cuoi_id WHERE p.id IN({o})""", pid):
+            FROM tc_phong p JOIN tc_tv v ON v.phong_id=p.id AND v.tk_id=? JOIN tc_tin t ON t.id=CASE WHEN EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id=v.tk_id AND a.tin_id=p.cuoi_id)
+                THEN (SELECT t.id FROM tc_tin t WHERE t.phong_id=p.id AND {CHINH} AND {CON} ORDER BY t.id DESC LIMIT 1) ELSE p.cuoi_id END WHERE p.id IN({o})""", (uid, *pid)):
         cuoi[r[0]] = {'id': r[1], 'tk_id': r[2], 'kieu': r[3], 'nd': '' if r[6] else r[4], 'luc': r[5], 'xoa': int(bool(r[6])), 'anh': r[7]}
     for r in d.execute(f'SELECT phong_id,ma,loai FROM tc_ht WHERE phong_id IN({o})', pid):
         ht.setdefault(r[0], []).append([r[1], r[2]])
-    return [p | {'tv': tv.get(p['id'], []), 'chua': chua.get(p['id'], (0, 0))[0], 'nhac': chua.get(p['id'], (0, 0))[1], 'cuoi': cuoi.get(p['id']), 'ht': ht.get(p['id'], [])} for p in ds]
+    for r in d.execute(f"""SELECT g.phong_id,t.id,t.tk_id,t.kieu,SUBSTR(t.nd,1,160),t.luc,(SELECT COUNT(*) FROM tc_anh a WHERE a.tin_id=t.id),g.tk_id FROM tc_ghim g JOIN tc_tin t ON t.id=g.tin_id AND t.xoa=''
+            WHERE g.phong_id IN({o}) AND {CON_} ORDER BY g.luc DESC,t.id DESC""", (*pid, uid)):
+        ghim.setdefault(r[0], []).append({'id': r[1], 'tk_id': r[2], 'kieu': r[3], 'nd': r[4], 'luc': r[5], 'anh': r[6], 'boi': r[7]})
+    return [p | {'tv': tv.get(p['id'], []), 'chua': chua.get(p['id'], (0, 0))[0], 'nhac': chua.get(p['id'], (0, 0))[1], 'cuoi': cuoi.get(p['id']), 'ht': ht.get(p['id'], []), 'tin_ghim': ghim.get(p['id'], [])} for p in ds]
 
 
 def so_chua(uid):
     """Số hiện trên menu: tin chưa đọc ở phòng không tắt báo, thêm tin nhắc tên ở phòng đã tắt; và số chủ đề có trả lời mới."""
     d = nen.db()
     a = d.execute(f"""SELECT COALESCE(SUM(v.tat=0 OR n.tk_id IS NOT NULL),0),COUNT(n.tk_id) FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>v.doc_den
-        LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id WHERE v.tk_id=? AND v.ra='' AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH}""", (uid,)).fetchone()
-    b = d.execute("""SELECT COUNT(DISTINCT c.goc_id) FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id AND t.id>c.doc_den AND t.xoa='' AND t.tk_id IS NOT c.tk_id
-        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE c.tk_id=?""", (uid,)).fetchone()
+        LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id WHERE v.tk_id=? AND v.ra='' AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH} AND {CON}""", (uid,)).fetchone()
+    b = d.execute(f"""SELECT COUNT(DISTINCT c.goc_id) FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id AND t.id>c.doc_den AND t.xoa='' AND t.tk_id IS NOT c.tk_id
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE c.tk_id=? AND {CON}""", (uid,)).fetchone()
     c = d.execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE w.tk_id=? AND w.xong='' AND w.viec_id IS NULL", (uid,)).fetchone()
     return {'chua': a[0], 'nhac': a[1], 'chu_de': b[0], 'viec': c[0]}

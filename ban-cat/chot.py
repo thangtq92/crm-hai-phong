@@ -56,7 +56,11 @@ bo_kiem.append(('Mục tiêu, giao việc', B, r'trung_tam\kiem\muc_tieu_kiem.py
 bo_kiem.append(('Phiếu việc, bảng việc', B, r'trung_tam\kiem\viec_day_du_kiem.py', [], 0))
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ', B, r'trung_tam\kiem\trao_doi_kiem.py', [], 0))
+bo_kiem.append(('Chat nội bộ: ghim, xóa, thu hồi', B, r'trung_tam\kiem\trao_doi_ghim_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: điểm danh', B, r'trung_tam\kiem\ns_diem_danh_kiem.py', [], 0))
+bo_kiem.append(('Văn phòng theo phòng', B, r'trung_tam\kiem\vp_phong_kiem.py', [], 0))
+bo_kiem.append(('Nhân sự: nhắc khi lâu không thao tác', B, r'trung_tam\kiem\ns_khong_dung_kiem.py', [], 0))
+bo_kiem.append(('Báo ra màn hình khi đã đóng CRM', B, r'trung_tam\kiem\day_may_kiem.py', [], 0))
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]

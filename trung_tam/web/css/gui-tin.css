@@ -18,3 +18,10 @@
   .tb-da.gt-da li { grid-template-columns: 38px minmax(0, 1fr); } .tb-da.gt-da li > :nth-child(n+3) { grid-column: 1 / -1; } .tb-da.gt-da li > div:first-child { grid-column: auto; } .gt-da .nut { flex: 1; min-height: 42px; }
   .gt-cong-cu { flex-wrap: wrap; } .gt-cong-cu .tab { flex: 1 0 100%; overflow-x: auto; } .gt-cong-cu .tab button { flex: 1 0 auto; min-height: 42px; } .gt-cong-cu .nut { flex: 1; min-height: 46px; } .bang.the.gt-bang td.gt-o { position: absolute; left: 14px; top: 17px; } .gt-bang tr:has([data-dong]) .gt-ai { margin-left: 30px; } .gt-o input { width: 20px; height: 20px; } .bang.the.gt-bang td.goc-the { text-align: right; } .gt-bang :is(th, td) { white-space: normal; }
 }
+.tb-chip { display: flex; flex-wrap: wrap; gap: 7px; max-height: 190px; margin: 10px 0 14px; overflow-y: auto; } .tb-chip:empty { margin: 14px 0 0; } .tb-chip button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid var(--vien-dam); border-radius: 99px; background: var(--mat); color: var(--chu); font: 600 14px/1 "Segoe UI", sans-serif; cursor: pointer; } .tb-chip button[aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); color: var(--chinh); } .tb-chip button:disabled { opacity: .5; cursor: default; }
+.tb-chip .dd { width: 22px; height: 22px; font-size: 11px; margin-left: -6px; } .tb-hen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .tb-nut { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .tb-da { list-style: none; margin: 0; padding: 0; } .tb-da li { display: grid; grid-template-columns: minmax(0, 1fr) 116px 132px; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid var(--vien); }
+.tb-da b { font-weight: 600; overflow-wrap: anywhere; }
+.tb-da small { display: block; font-size: 13px; }
+.tb-da .tt { justify-self: start; }
+.tb-da-nut { display: flex; justify-content: flex-end; gap: 6px; }
+@media (max-width: 860px) { .tb-da li { grid-template-columns: minmax(0, 1fr) auto; } .tb-da li > div:first-child { grid-column: 1 / -1; } .tb-hen { grid-template-columns: 1fr; } .tb-nut .nut { flex: 1; } }

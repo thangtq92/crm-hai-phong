@@ -232,9 +232,13 @@ def qua_mang(m):
         return kq
 
     def dat(ten, tt, goi='', het='', hen=HOM + 'T16:07:00', ngay=HOM):
-        lenh('DELETE FROM diem_danh WHERE nv_id=? AND ngay=?', m.nv[ten], ngay)
-        lenh('INSERT OR REPLACE INTO diem_danh(nv_id,ngay,hen,goi,het,tt) VALUES(?,?,?,?,?,?)', m.nv[ten], ngay, hen, goi and f'{ngay}T{goi}:00', het and f'{ngay}T{het}:00', tt)
-        lenh('INSERT OR REPLACE INTO dd_nhip VALUES(1,?)', f'{ngay}T{goi or "08:30"}:00')
+        q = m.db()
+        with q:  # một lần ghi: vòng nền của máy chủ chạy 0,3 giây một nhịp, không được chen vào giữa
+            q.execute('BEGIN IMMEDIATE')
+            q.execute('DELETE FROM diem_danh WHERE nv_id=? AND ngay=?', (m.nv[ten], ngay))
+            q.execute('INSERT OR REPLACE INTO diem_danh(nv_id,ngay,hen,goi,het,tt) VALUES(?,?,?,?,?,?)', (m.nv[ten], ngay, hen, goi and f'{ngay}T{goi}:00', het and f'{ngay}T{het}:00', tt))
+            q.execute('INSERT OR REPLACE INTO dd_nhip VALUES(1,?)', (f'{ngay}T{goi or "08:30"}:00',))
+        q.close()
         return lenh('SELECT id FROM diem_danh WHERE nv_id=? AND ngay=?', m.nv[ten], ngay)[0][0]
 
     def tt(ten, ngay=HOM):
@@ -299,6 +303,8 @@ def qua_mang(m):
 
     # ----- Quá hạn, giải trình -----
     lb = dat('b', 'goi', '11:00', '11:10')
+    m.gio(HOM + 'T11:09:00')  # vòng nền phải kịp chạy lúc 11:09, nếu không nó tưởng máy chủ vừa nghỉ và miễn cho b
+    kt('vòng nền theo kịp giờ', cho(lambda: lenh('SELECT luc FROM dd_nhip')[0][0] == HOM + 'T11:09:00'))
     m.gio(HOM + 'T11:10:00')
     ma, r = b.post('/tt/api/ns/dd/bam')
     kt('quá hạn thì báo và chỉ cách giải trình', ma == 400 and 'giải trình' in r['loi'], r)

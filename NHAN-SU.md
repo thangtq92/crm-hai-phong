@@ -94,6 +94,12 @@ Mỗi người `cham=1` đang trong ca được gọi đúng một lần mỗi n
 - **Nền cho KPI hiện diện**: `ns_diem_danh.hien_dien(ds_nv, tu, den)` trả `{nv_id: {so_ngay_phai_lam, ngay_du, lan_muon, phut_muon, lan_som, vang, quen, dd_goi, dd_dat, dd_lo, dd_bo}}`; `loi_ngay(nv, tu, den)` trả từng lỗi của một người. `nv` là dòng `nhan_vien` đủ cột. Tháng đã chốt lấy theo bản chốt. Ngày phải làm chỉ đếm ngày đã qua, trừ ngày nghỉ có đơn; `vang` tính bằng công; `dd_lo` không gồm lỗi đã bỏ.
 - **Để màn hình hiện ngay, không chờ nhịp 60 giây**: thêm hàm nhận `[id tài khoản]` vào `ns_diem_danh.BAO_NGAY` (gọi khi bắt đầu gọi và khi đã bấm); phía trình duyệt gọi `App.diemDanh(dd)` với `dd = ns_diem_danh.dang_goi(uid)`, dạng `{id, het, con, tong}` hoặc `null`. `GET tb/dem` trả sẵn `dd` và `dd_hoi` (đang trong ca nên thẻ ẩn cũng hỏi).
 
+## Mảng 7: Nhắc khi lâu không thao tác, hộp thư
+Mã `ns_khong_dung.py`, `gui_thu.py`, `web/js/ns-khong-dung.js`; kiểm `ns_khong_dung_kiem.py`. Mặc định **bật**, 60 phút (`cai_dat.kd_bat, kd_phut, kd_thu`). Chỉ nhắc, không đụng công, lương, lỗi.
+- Lần thao tác cuối lấy từ `su_dung.py`. Chỉ tính lúc đang trong ca; không tính nghỉ trưa, Tạm dừng, ngày lễ, buổi có đơn, lúc máy chủ tắt. Mỗi quãng lặng nhắc một lần, ghi vào bảng `khong_dung`.
+- `POST ns/cong/cai-dat {viec: 'khong_dung', bat, phut 15..240, thu}` (HR, Chủ). `GET ns/cong/cai-dat` trả thêm `kd_bat, kd_phut, kd_thu, thu: tình trạng hộp thư (không có mật khẩu), thieu_email: [tên]`. `GET ns/kd/lich-su?trang&moi` (HR, Chủ): các lần nhắc 30 ngày.
+- Hộp thư (chỉ Chủ): `POST thu/luu {may, cong 465|587, dia_chi, ten, mk}` đăng nhập thử được mới lưu, `thu/thu` gửi thử về chính nó, `thu/bo`. Mật khẩu ứng dụng nằm trong tệp bí mật ở thư mục dữ liệu, không ra API, không nằm trong bản sao lưu.
+
 ## Mảng 5: Bảng lương và vai
 Vai hệ thống (mỗi tài khoản một vai): `chu`; `lanh_dao` = Giám đốc; `ke_toan`; `nhan_su`; `thanh_vien`. Trưởng phòng không phải vai, là `quan_ly_id` trong hồ sơ.
 | Việc | Chủ | Giám đốc | Kế toán | Nhân sự |

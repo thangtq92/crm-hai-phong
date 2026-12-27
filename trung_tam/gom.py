@@ -143,8 +143,13 @@ def _ngay(s, md):
 
 
 @route('GET', '/tt/api/tong-quan', vai=('lanh_dao', 'ke_toan'))
-def tong_quan(x):
+def xem(x):
     """?tu=&den= . Trả ngay số đã gom; số cũ hơn 60 giây thì lấy tươi ở luồng riêng, chờ tối đa 0,8 giây."""
+    return tong_quan(x)
+
+
+def tong_quan(x, cho=.8):
+    """cho: chờ số tươi tối đa bấy nhiêu giây. Dự án chưa có số nào thì luôn chờ 0,8 giây."""
     nay = hom_nay()
     tu, den = _ngay(x.q.get('tu'), nay[:8] + '01'), _ngay(x.q.get('den'), nay)
     if tu > den or (dt.date.fromisoformat(den) - dt.date.fromisoformat(tu)).days > 366:
@@ -155,7 +160,7 @@ def tong_quan(x):
     so = {r['du_an_id']: r for r in rows(x.db.execute('SELECT * FROM so_nay'))}
     gioi = (dt.datetime.now() - dt.timedelta(seconds=CU)).isoformat(timespec='seconds')
     luong = [lay(d['ma']) for d in ds if d['trang_thai'] == 'chay' and so.get(d['id'], {}).get('luc', '') < gioi]
-    het = time.time() + .8
+    het = time.time() + (cho if all(d['id'] in so for d in ds) else .8)
     for t in luong:
         t.join(max(0, het - time.time()))
     if luong:

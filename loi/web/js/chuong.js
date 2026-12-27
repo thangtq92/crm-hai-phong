@@ -93,8 +93,10 @@
     const h = bang = document.createElement('section'); h.className = 'tb-bang'; h.popover = 'auto'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Thông báo');
     let loc = 'tat', ds = [], tong = 0;
     ve(h, html`<header><h2>Thông báo</h2><div class="tab" role="group" aria-label="Lọc">${[['tat', 'Tất cả'], ['chua', 'Chưa đọc']].map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}</button>`)}</div></header>
-      <div class="tb-cuon" data-ds><p class="mo tb-rong">Đang tải</p></div><footer><button type="button" data-het>Đánh dấu đã đọc</button><button type="button" data-tat-ca>Xem tất cả, cách nhận</button></footer>`);
+      <div data-bat-may></div><div class="tb-cuon" data-ds><p class="mo tb-rong">Đang tải</p></div><footer><button type="button" data-het>Đánh dấu đã đọc</button><button type="button" data-tat-ca>Xem tất cả, cách nhận</button></footer>`);
     document.body.append(h); h.showPopover();
+    if (App.BM?.co() && !App.BM.dang()) ve($('[data-bat-may]', h), html`<button type="button" class="tb-bat" data-bat>${icon('chuong')}<span><b>Bật thông báo trên máy này</b><small>Kêu ting ting, hiện lên màn hình cả khi đã đóng CRM</small></span></button>`);
+    on(h, 'click', '[data-bat]', b => App.lam(b, async () => { await App.BM.bat(); b.remove(); App.BM.ting('', true); }, 'Đã bật thông báo trên máy này'));
     const dat_ = () => { const r = nut.getBoundingClientRect(), w = h.offsetWidth; h.style.top = r.bottom + 8 + 'px'; if (!dienThoai()) h.style.left = Math.max(8, r.left > innerWidth / 2 ? r.right - w : Math.min(r.left, innerWidth - w - 8)) + 'px'; h.style.maxHeight = innerHeight - r.bottom - 20 - (dienThoai() ? 58 : 0) + 'px'; };
     dat_();
     h.addEventListener('toggle', e => { if (e.newState === 'closed') { h.remove(); if (bang === h) setTimeout(() => { bang = null; }, 0); } });
@@ -111,19 +113,20 @@
   /* Mỗi trình duyệt chỉ báo một tin một lần, dù mở nhiều thẻ */
   const dau = t => t ? `${t.luc}|${String(t.id).padStart(12, '0')}` : '';
   const ghiMoi = t => { try { if (t && dau(t) > (localStorage.getItem('tb-moi') || '')) localStorage.setItem('tb-moi', dau(t)); } catch { /* chế độ riêng tư */ } };
-  /* Báo ra góc màn hình máy tính khi đang ở thẻ hoặc cửa sổ khác. Người dùng tự bật ở Thông báo của tôi > Cách nhận; chỉ có khi CRM còn mở ở một thẻ */
-  const RA = { co: () => 'Notification' in window && !dienThoai(), bat: () => RA.co() && Notification.permission === 'granted' && nho.lay('bao-may') === '1' };
+  /* Báo ra màn hình khi đang ở thẻ hoặc cửa sổ khác. Máy đã nối tin đẩy thì sw.js lo, đây là đường dự phòng khi CRM còn mở ở một thẻ */
   const raMay = t => {
-    if (!RA.bat() || t.muc === 'biet' || !document.hidden && document.hasFocus()) return;
+    if (!App.BM?.dang() || App.BM.day() || dienThoai() || t.muc === 'biet' || !document.hidden && document.hasFocus()) return;
     try { const n = new Notification(t.tieu, { body: t.nd, icon: '/favicon.ico', tag: 'tin-' + t.id, requireInteraction: t.muc === 'gap' }); n.onclick = () => { focus(); n.close(); if (t.duong && !t.xac_nhan) di(t.duong); else moBang($('[data-chuong]')); }; } catch { /* trình duyệt không cho */ }
   };
+  const xemTin = async t => { if (t.xac_nhan || !t.duong) return moBang($('[data-chuong]')); await goi('tb/doc', { id: t.id }).then(dat).catch(() => { }); di(t.duong); };
   const baoMoi = t => {
     let cu; try { cu = localStorage.getItem('tb-moi'); } catch { return; }
     if (!t || cu && dau(t) <= cu) return;
     ghiMoi(t);
-    if (cu !== null && Date.now() - Date.parse(t.luc) < 600000) raMay(t);
-    if (cu === null || t.muc === 'biet' || Date.now() - Date.parse(t.luc) > 600000 || bang || $('dialog[open]')) return;
-    App.toast(t.tieu, 'ok', { lau: 9000, nut: [['Xem', async () => { if (t.xac_nhan || !t.duong) return moBang($('[data-chuong]')); await goi('tb/doc', { id: t.id }).then(dat).catch(() => { }); di(t.duong); }]] });
+    if (cu === null || Date.now() - Date.parse(t.luc) > 600000) return;
+    raMay(t); App.BM?.ting('tin-' + t.id);
+    if (bang) return void (t.muc === 'gap' && App.toast(t.tieu, 'ok', { lau: 9000 })); /* bảng chuông đang mở thì tin đã nằm ngay đó */
+    App.BM?.the({ khoa: 'tin-' + t.id, tieu: t.tieu, nd: t.nd, noi: `${t.noi}, vừa xong`, mau: t.muc === 'gap' ? 'do' : t.muc === 'lam' ? 'vang' : '', gap: t.muc === 'gap', lau: t.muc === 'gap' ? 0 : t.muc === 'lam' ? 14 : 8, nut: [[t.xac_nhan ? 'Đọc tin' : t.nut || 'Xem', () => xemTin(t)], ...(t.muc === 'biet' ? [] : [['Để sau']])] });
   };
   const tai = async () => {
     if (dangTai || !co() || App.choDangNhap) return;
@@ -133,8 +136,8 @@
   /* Phần chung của giao việc (trung_tam/web/js/viec-chung.js): tải khi cần lần đầu */
   let _vc = null; const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(loiMang())); }; document.head.append(e); });
   App.viecChung = () => _vc ||= Promise.all([the('link', { rel: 'stylesheet', href: '/tt/css/viec-chung.css' }), the('script', { src: '/tt/js/viec-chung.js' })]).then(() => App.VC).catch(e => { _vc = null; throw e; });
-  App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM, RA };
-  App.chuong = () => { D = null; hien(); tai(); };
+  App.TB = { goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, LAM };
+  App.chuong = () => { D = null; hien(); tai(); App.BM?.vao(); };
   matchMedia('(max-width: 860px)').addEventListener('change', () => { dongBang(); hien(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - luc > 3000) tai(); });
   setInterval(() => { if (Date.now() - luc > nhip() - 500) tai(); }, 4000);

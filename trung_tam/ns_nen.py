@@ -32,7 +32,8 @@ BUOI = {'': 'Cả ngày', 'sang': 'Buổi sáng', 'chieu': 'Buổi chiều'}
 _THUONG = {'vao': '08:30', 'ra': '17:30', 'nghi_tu': '12:00', 'nghi_den': '13:30', 'cong': 1}
 CA_DAU = {str(i): dict(_THUONG) for i in range(1, 7)}  # thứ Hai tới thứ Bảy; Chủ hệ thống sửa lại theo công ty
 PHONG_DAU = ('Marketing', 'Sale', 'Vận hành', 'Media', 'IT')
-CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
+CAI_DAT = {'phep_nam': 12, 'tham_nien': 5, 'mang_vp': [], 'chi_vp': False, 'nhac_hd': 30, 'bat_buoc': True, 'dd_bat': False, 'dd_phut': 10,
+           'kd_bat': True, 'kd_phut': 60, 'kd_thu': True, 'vp_phong': {}}  # bat_buoc: phải bấm Bắt đầu mới dùng được CRM
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS phong(id INTEGER PRIMARY KEY, ten TEXT NOT NULL UNIQUE, truong_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 100, an INTEGER NOT NULL DEFAULT 0);

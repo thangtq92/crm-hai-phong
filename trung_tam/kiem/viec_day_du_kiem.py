@@ -74,7 +74,7 @@ with May360(0) as m:
     # ---------- Phiếu mở từ việc trong chat ----------
     t = tn.post(C + 'viec', {'p': pid, 'nd': 'Chụp 3 mẫu mới\nLấy ánh sáng tự nhiên', 'ai': [I['a'], I['tn']], 'han': ngay(2) + 'T09:00'})[1]['tin']['id']
     tc = lambda u: u.get(V + '/toi')[1]['chat']['tong']  # noqa: E731
-    r = a.get(f'{V}/tu-chat?tin={t}')[1]
+    r = a.get(f'{V}/tu-chat?tin={t}')[1]; 'ten' in r or print('TU-CHAT', r)
     kt('điền sẵn từ lời việc trong chat', (r['ten'], r['han'], r['viec_id']) == ('Chụp 3 mẫu mới', ngay(2), None) and 'ánh sáng' in r['mo_ta'] and tc(a) == 1, r)
     kt('người không có phần thì không mở được phiếu', b.get(f'{V}/tu-chat?tin={t}')[0] == 404 and giao(b, 'a', tin=t)[0] == 404 and a.get(f"{V}/tu-chat?tin={t}&nguoi={I['tn']}")[0] == 404 and giao(a, 'tn', tin=t)[0] == 403)
     s, r = giao(a, 'a', ten='Chụp 3 mẫu mới', tin=t, muc=['Chọn mẫu'])

@@ -8,6 +8,7 @@ import re
 CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/nhip', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao', '/tt/api/ra', '/tt/api/nhip', '/tt/api/su-co',
        '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau'}  # bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
 CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao'}  # chưa đăng nhập cũng gọi được
+AI_CUNG = {('GET', '/tt/api/tb/may')}  # đã đăng nhập thì ai cũng nhận như nhau: khóa đẩy tin vốn là khóa công khai
 
 
 # ---------- Quyền ----------
@@ -57,6 +58,8 @@ def quyen(cay):
                 q = kw.get('quyen') or kw.get('vai') or (c.args[2] if len(c.args) > 2 else None)
                 co = q is not None and ast.unparse(q) not in ('None', '()', "''", '[]')
                 duong, mo = c.args[1].value if isinstance(c.args[1], ast.Constant) else '', 'mo' in kw and ast.unparse(kw['mo']) == 'True'
+                if (getattr(c.args[0], 'value', ''), duong) in AI_CUNG and not mo:
+                    continue
                 if mo and duong not in CHO_LA:
                     kq.append((t, f.lineno, 'nguy'))
                 elif not mo and not co and duong not in CHO and (t, f.name) not in dat:

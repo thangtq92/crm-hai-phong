@@ -17,7 +17,7 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 |---|---|
 | [[Thông báo]] | Chọn loại tin nào được báo, tin nào là gấp |
 | [[Công ty]] | Đổi tên công ty ở trang đăng nhập |
-| [[Giờ làm]] | Xem ca làm, mạng văn phòng, ngày lễ |
+| [[Giờ làm]] | Xem ca làm, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
 | [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu |
 | [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |
 | [[Sao lưu]] | Gửi bản sao lên Google Drive, xóa dữ liệu mẫu |
@@ -61,7 +61,7 @@ Văn phòng dùng chung máy: chọn tự đăng xuất sau {{trung_tam/cai_dat_
 
 ## Giờ làm và chấm công
 
-Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trong giờ làm, trên máy tính, và không hỏi người đang nghỉ có đơn hay ngày lễ. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
+Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trên máy tính, ngày nào cũng vậy, cả Chủ nhật, ngày lễ và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
 
 ## Kiểm tra sao lưu
 

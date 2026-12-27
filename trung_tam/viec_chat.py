@@ -1,6 +1,6 @@
 """Đưa việc giao trong Chat nội bộ ra Việc của tôi và thẻ Văn phòng. Chỉ đọc: giao, đánh dấu xong, nhắc hạn vẫn ở trao_doi_viec.py.
 Lời của việc là tin nhắn, nên chỉ người đang ở trong cuộc trò chuyện đó đọc được; người khác chỉ biết có mấy việc."""
-from . import nen
+from . import muc_tieu, nen
 from . import ns_nen as N
 from . import trao_doi as T
 from .nen import Loi, route, rows, so_nguyen

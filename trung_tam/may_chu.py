@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi
+from . import anh, api_sao_luu, du_an, giam_sat, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -30,7 +30,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'ns_diem_danh', 'trao_doi', 'trao_doi_phong', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
+for _m in ('api_du_an', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -136,7 +136,7 @@ class H(BaseHTTPRequestHandler):
         """Tài khoản đang đăng nhập hoặc None. Tự gia hạn phiên khi đang dùng."""
         ck = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p)
         self.tk, self.dau_may = ck.get(COOKIE, ''), ck.get(COOKIE + 'may', '')[:100]
-        u, gia_han = tai_khoan.theo_phien(self.tk, not (self.sach == '/tt/api/tb/dem' and 'an=1' in self.path))
+        u, gia_han = tai_khoan.theo_phien(self.tk, not (self.sach == '/tt/api/tb/day' or self.sach == '/tt/api/tb/dem' and 'an=1' in self.path))
         self.co_nguoi = bool(u)
         if gia_han:
             self.phien_moi = [self.cookie(self.tk)]
@@ -172,7 +172,7 @@ class H(BaseHTTPRequestHandler):
                 return self.logo(d[9:])
             if method == 'GET' and d == '/tt/anh':
                 return self.anh(dict(parse_qsl(q)))
-            if method == 'GET' and (d.startswith('/tt/') or d == '/favicon.ico'):
+            if method == 'GET' and (d.startswith('/tt/') or d in ('/favicon.ico', '/sw.js')):
                 return self.tinh(tep.lay(d, q))
             if method == 'GET' and (d == '/huong-dan' or d.startswith('/huong-dan/')):
                 return self.huong_dan(d[11:])
@@ -479,7 +479,9 @@ def main():
     thong_bao.chay()
     ns_diem_danh.BAO_NGAY.append(trao_doi.danh_thuc)  # màn hình đổi ngay qua đường chờ tin của chat
     ns_diem_danh.chay()
-    su_dung.chay()
+    su_dung.chay()  # trước ns_khong_dung: nơi đó đọc tệp thống kê này
+    ns_khong_dung.chay()
+    toan_canh.chay()
     api_sao_luu.chay()
     print(f'CRM Hải Phong đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if HOST == '0.0.0.0' and ip_mang():

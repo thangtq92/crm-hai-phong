@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
+tep: loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_ht.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -15,7 +15,7 @@ Mở [[Chat nội bộ]] ở menu bên trái. Menu tự thu gọn còn biểu t�
 
 :::hinh nb-chat Một nhóm đang trao đổi
 tao | Nút dấu cộng | Tạo nhóm chat, hoặc nhắn riêng cho một người.
-tin | Rê chuột vào tin | Thanh nút hiện ra: 👀 là đã xem, đã nhận; icon khác, trả lời, chuyển tiếp.
+tin | Rê chuột vào tin | Thanh nút hiện ra: 👀 là đã xem, đã nhận. Nút ba chấm có đủ mọi thao tác.
 cd | Số trả lời dưới tin | Bấm để mở cả chuyện đó ở bên phải.
 soan | Ô nhắn tin | Gõ @ rồi chọn tên để nhắc đúng người.
 xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin này.
@@ -34,6 +34,39 @@ Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận,
 Ảnh tối đa 1 MB. Ảnh nặng hơn thì CRM báo và cho thu nhỏ rồi gửi. Chat không gửi được video, hãy dán link video vào tin.
 
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat kèm nút [[Gửi lại]]. Bấm là gửi tiếp, không ra hai tin.
+:::
+
+## Ghim, chép, thu hồi và xóa tin
+
+Máy tính: bấm chuột phải vào tin, hoặc bấm nút ba chấm. Điện thoại: chạm giữ tin.
+
+:::hinh nb-lenh Bảng thao tác với một tin
+dau | Tin ghim | Nằm trên đầu, cả nhóm cùng thấy. Bấm để nhảy tới tin.
+ghim | [[Ghim]] | Đưa tin lên đầu cuộc trò chuyện.
+chon | [[Chọn nhiều]] | Chọn vài tin rồi làm một lần.
+thu | [[Thu hồi]] | Gỡ tin cho cả nhóm.
+xoa | [[Xóa]] | Chỉ ẩn ở phía bạn.
+:::
+
+| Nút | Ai không còn thấy tin | Ai bấm được |
+|---|---|---|
+| [[Thu hồi]] | Cả nhóm, chỉ còn dòng "Tin đã thu hồi" | Người gửi. Trưởng nhóm gỡ được tin của người khác |
+| [[Xóa]] | Chỉ mình bạn, trên mọi máy của bạn | Ai cũng xóa được ở phía mình |
+
+Nhắn nhầm thì dùng Thu hồi. Muốn khung chat của mình gọn lại thì dùng Xóa. Cả hai đều không lấy lại được.
+
+Mỗi cuộc trò chuyện ghim được 5 tin. Ai trong nhóm cũng ghim được, còn bỏ ghim thì là người đã ghim hoặc trưởng nhóm. Nhắn riêng thì cả hai người đều bỏ được.
+
+:::hinh nb-chon Chọn nhiều tin trên điện thoại
+tin | Ô chọn | Chạm vào tin để chọn hoặc bỏ chọn.
+nut | Thanh thao tác | [[Chép]], [[Chuyển tiếp]], [[Thu hồi]], [[Xóa]] cho mọi tin đã chọn.
+huy | [[Hủy chọn]] | Trở lại nhắn tin.
+:::
+
+Chép nhiều tin thì mỗi tin có kèm tên người nhắn và giờ. Mỗi lần chọn được 50 tin, chuyển tiếp được 20 tin.
+
+:::luu-y
+Nút Thu hồi mờ đi khi trong các tin đã chọn có tin của người khác. Việc bạn chưa làm xong thì chưa xóa được, để không quên việc.
 :::
 
 ## Giao việc ngay trong nhóm
@@ -59,6 +92,8 @@ Muốn xem mọi việc có phiếu của một nhóm thì mở phần thông ti
 
 Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.
 
+Nhắn riêng cho người đang không mở CRM thì chuông của họ cũng báo, chỉ ghi ai nhắn, không ghi nội dung.
+
 ## Dùng trên điện thoại
 
 :::hinh nb-chat-dt Chat trên điện thoại
@@ -67,7 +102,7 @@ soan | Ô nhắn tin | Có nút gửi ảnh, icon, nhắc tên và giao việc.
 viec | Việc trong nhóm | Tích ngay tại đây khi làm xong, kèm kết quả.
 :::
 
-Chạm giữ một tin để thả icon, trả lời, chuyển tiếp hoặc giao việc từ tin đó.
+Chạm giữ một tin để mở bảng thao tác: thả icon, trả lời, ghim, chép, chọn nhiều, thu hồi, xóa.
 
 ## Đưa tin của CRM vào nhóm
 
