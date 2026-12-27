@@ -3,11 +3,12 @@ Quyền giao và bốn bước vẫn ở giao_viec.py. Việc con chỉ một c�
 import json
 
 from . import muc_tieu, nen, thong_bao
+from . import ns_nen as N
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chen, chuoi, ghi, route, rows, so_nguyen
 
 CHO, LAM, DUYET, XONG = range(4)
-MUC, CON = 30, 10  # số bước nhỏ, số việc con thêm một lần
+MUC, CON, TONG_CON, LOI = 30, 10, 30, 200  # số bước nhỏ, số việc con thêm một lần, tổng việc con của một việc, số lời trao đổi hiện trong phiếu
 SCHEMA = """
 CREATE INDEX IF NOT EXISTS gv_cha ON giao_viec(cha_id) WHERE cha_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS gv_phong ON giao_viec(phong_id) WHERE phong_id IS NOT NULL;
@@ -69,12 +70,14 @@ def doc(x, b, cu, ai, o, giao_cho):
     kq = {'boi': u['id'], 'tt': LAM if ai == u['id'] else CHO, 'muc': [], 'con': [], 'chat': None, 'bao_phong': None}
     cha = G._mot(x, b['cha_id'] if not cu else cu['cha_id']) if (cu['cha_id'] if cu else b.get('cha_id')) else None
     if cha:
-        if o['han'] > cha['han'] and not (cu and cu['han'] == o['han']):
-            raise Loi(f"Hạn việc con không được sau hạn việc cha ({G._ngay(cha['han'])})")
+        if not (cu and cu['han'] == o['han']):
+            han_con(cha, o['han'])
         if ai == cha['ai']:
             o['duyet'] = 0
     if cu:
         return kq
+    if cha and b.get('tin'):
+        raise Loi('Yêu cầu chưa đúng')
     kq['muc'] = _dong(b.get('muc') or [], MUC, 200, f'Tối đa {MUC} bước')
     if cha:
         if cha['cha_id']:
@@ -94,6 +97,8 @@ def doc(x, b, cu, ai, o, giao_cho):
         if r['viec_id']:
             raise Loi('Việc này đã có phiếu, tải lại để xem', 409)
         kq |= {'chat': t, 'boi': r['boi']}
+        if ai not in giao_cho:
+            o['uu'] = 0  # suất ưu tiên trong tuần chỉ người quản lý hoặc chính người làm dùng được
         o['phong_id'] = p['id'] if p['kieu'] == 'nhom' else None
     elif b.get('phong_id'):
         p = T.trong_phong(u['id'], so_nguyen(b['phong_id'], 'Nhóm'))
@@ -113,15 +118,42 @@ def doc(x, b, cu, ai, o, giao_cho):
     return kq
 
 
-def ghi_them(d, id_, ai, o, k):
-    """Ghi bước nhỏ, việc con, nối với tin trong chat. Trả [(người làm, mã, tên)] các việc con giao cho người khác."""
+def han_con(cha, han):
+    """Hạn việc con không sau hạn việc cha. Việc cha đã trễ thì tính tới hôm nay, để vẫn chia nhỏ được."""
+    if han > max(cha['han'], N.nay()):
+        raise Loi(f"Hạn việc con không được sau hạn việc cha ({cha['han'][8:]}/{cha['han'][5:7]}). Lùi hạn việc cha trước")
+
+
+def giu_han(d, v, han):
+    """Gọi trong khóa ghi khi đổi hạn việc v: không vượt hạn việc cha, không sớm hơn hạn việc con còn mở."""
+    from . import giao_viec as G
+    if v['cha_id']:
+        han_con(G._con(d, v['cha_id']), han)
+    c = d.execute('SELECT MAX(han) FROM giao_viec WHERE cha_id=? AND bo=0 AND tt<3', (v['id'],)).fetchone()[0]
+    if han < v['han'] and c and c > han:
+        raise Loi(f'Còn việc con hạn {G._ngay(c)}. Đổi hạn việc con trước')
+
+
+def giu_cha(d, o):
+    """Gọi trong khóa ghi trước khi thêm việc con: việc cha có thể vừa gửi duyệt hoặc vừa bị hủy."""
+    from . import giao_viec as G
+    if not o.get('cha_id'):
+        return
+    if G._con(d, o['cha_id'])['tt'] >= DUYET:
+        raise Loi('Việc cha vừa gửi duyệt hoặc đã xong, tải lại để xem', 409)
+    if d.execute('SELECT COUNT(*) FROM giao_viec WHERE cha_id=? AND bo=0', (o['cha_id'],)).fetchone()[0] >= TONG_CON:
+        raise Loi(f'Mỗi việc tối đa {TONG_CON} việc con')
+
+
+def ghi_them(d, id_, ai, o, k, u):
+    """Ghi bước nhỏ, việc con, nối với tin trong chat. Người chia việc con (u) là người giao việc con, kể cả khi việc cha do người khác giao trong chat. Trả [(người làm, mã, tên)] các việc con giao cho người khác."""
     from . import giao_viec as G
     d.executemany('INSERT INTO giao_viec_muc(viec_id,nd) VALUES(?,?)', [(id_, m) for m in k['muc']])
     bao = []
     for c in k['con']:
-        i = chen(d, 'giao_viec', c | {'giao': k['boi'], 'cha_id': id_, 'han': o['han'], 'kq_id': o['kq_id'], 'phong_id': o.get('phong_id'), 'duyet': int(c['ai'] != ai and c['ai'] != k['boi']), 'tt': LAM if c['ai'] == k['boi'] else k['tt'] if c['ai'] == ai else CHO, 'tao': bay_gio()})
-        G._buoc(d, i, k['boi'], 'giao')
-        if c['ai'] not in (ai, k['boi']):
+        i = chen(d, 'giao_viec', c | {'giao': u['id'], 'cha_id': id_, 'han': o['han'], 'kq_id': o['kq_id'], 'phong_id': o.get('phong_id'), 'duyet': int(c['ai'] != ai), 'tt': LAM if c['ai'] == u['id'] else k['tt'] if c['ai'] == ai else CHO, 'tao': bay_gio()})
+        G._buoc(d, i, u['id'], 'giao')
+        if c['ai'] not in (ai, u['id']):
             bao.append((c['ai'], i, c['ten']))
     if k['chat']:
         if not d.execute("UPDATE tc_viec SET viec_id=? WHERE tin_id=? AND tk_id=? AND viec_id IS NULL AND xong=''", (id_, k['chat']['id'], ai)).rowcount:
@@ -208,9 +240,10 @@ def loi(x):
     with ghi() as d:
         G._con(d, v['id'])
         i = G._buoc(d, v['id'], u['id'], 'loi', nd)
-        ai = {r[0] for r in d.execute("SELECT DISTINCT ai FROM giao_viec_buoc WHERE viec_id=? AND viec='loi'", (v['id'],))} | {v['ai'], v['giao']}
+        ai = [r[0] for r in d.execute("SELECT ai FROM giao_viec_buoc WHERE viec_id=? AND viec='loi' GROUP BY 1 ORDER BY MAX(id) DESC LIMIT 20", (v['id'],))]
     # Người từng viết nhưng đã ra khỏi nhóm hoặc hết quyền xem thì không báo, vì chuông chép nội dung
-    con = [n for n in ai - {u['id'], None} if _con_thay(n, v['id'])]
+    lien = {v['ai'], v['giao']}
+    con = (lien | {n for n in ai if n not in lien | {u['id'], None} and _con_thay(n, v['id'])}) - {u['id'], None}
     thong_bao.bao('hoi_dap', con, f"{u['ten']} viết trong việc: {v['ten']}"[:120], nd[:300], f"muc-tieu?tab=toi&viec={v['id']}", 'Mở phiếu', 'Giao việc', khoa=f'gvl:{i}')
     return {'ok': True}
 
@@ -222,6 +255,13 @@ def _con_thay(uid, id_):
         return False
     dk, ts = G._loc(u)
     return bool(nen.db().execute(f'SELECT 1 FROM giao_viec v WHERE {dk} AND v.id=?', (*ts, id_)).fetchone())
+
+
+def lich_su(d, id_):
+    """Lời trao đổi và các lần đổi, mới nhất trước. Lấy riêng hai loại để lời trao đổi không bị lịch sử đẩy mất."""
+    loi_ = "viec IN('loi','hoi','dap')"
+    lay = lambda dk, n: rows(d.execute(f'SELECT id,ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? AND {dk} ORDER BY id DESC LIMIT {n}', (id_,)))  # noqa: E731
+    return sorted(lay(loi_, LOI) + lay('NOT ' + loi_, 50), key=lambda r: -r['id'])
 
 
 def chi_tiet(x, v):
@@ -246,4 +286,4 @@ def tu_chat(x):
         raise Loi('Không thấy việc này', 404)
     nd = T.chu_thuong(t['nd'])
     ten = nd.split('\n')[0][:120]
-    return {'viec_id': r['viec_id'], 'xong': bool(r['xong']), 'tin': t['id'], 'ten': ten, 'mo_ta': nd if nd != ten else '', 'han': r['han'][:10], 'ai': muc_tieu.nguoi({ai}).get(ai)}
+    return {'viec_id': r['viec_id'], 'xong': bool(r['xong']), 'tin': t['id'], 'ten': ten, 'mo_ta': nd if nd != ten else '', 'han': r['han'][:10], 'nhom': p['kieu'] == 'nhom', 'ai': muc_tieu.nguoi({ai}).get(ai)}

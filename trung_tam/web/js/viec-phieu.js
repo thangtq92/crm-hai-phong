@@ -11,10 +11,11 @@
     let D; try { D = await api.get(U + '/mot', { id }); } catch (e) { return App.toast(e.message, 'loi'); }
     let doi = false; const d = App.modal({ tieuDe: `Việc V${id}`, keo: true, rong: 'mt-phieu', huongDan: 'viec-duoc-giao', than: '' }), T = $('.than', d);
     const tai = async () => { D = await api.get(U + '/mot', { id }); doi = true; v(); };
-    const goi = (nut, duong, than) => App.lam(nut, async () => { await api.post(U + duong, { id, ...than }); await tai(); return true; });
+    /* Gửi xong mà tải lại hỏng thì vẫn là đã gửi, đừng để người dùng gửi lần nữa */
+    const goi = (nut, duong, than) => App.lam(nut, async () => { await api.post(U + duong, { id, ...than }); doi = true; try { await tai(); } catch { App.toast('Đã lưu. Mạng chậm nên phiếu chưa cập nhật, đóng rồi mở lại để xem', 'loi'); } return true; });
     const conDong = c => html`<li class="${c.tt === 3 ? 'xong' : ''}"><span class="mt-cham ${TT[c.tt][1]}"></span><button type="button" data-viec="${c.id}"><b>${c.ten}</b><small>${c.ai?.ten || ''}, ${hanGon(c).toLowerCase()}</small></button><span class="tt ${TT[c.tt][1]}">${TT[c.tt][0]}</span></li>`;
     const v = () => {
-      const w = D.viec, phu = (D.nhanh?.lam || []).filter(k => /^(hoi|lui)/.test(k)), loi = D.buoc.filter(b => LOI.includes(b.viec)).reverse(), qua = D.buoc.filter(b => !LOI.includes(b.viec)), giu = $('[name=loi]', T)?.value || '', mo = $('.mt-lich-su', T)?.open;
+      const w = D.viec, phu = (D.nhanh?.lam || []).filter(k => /^(hoi|lui)/.test(k)), loi = D.buoc.filter(b => LOI.includes(b.viec)).reverse(), qua = D.buoc.filter(b => !LOI.includes(b.viec)), dang = document.activeElement, cho = T.contains(dang) && ['loi', 'buoc'].includes(dang.name) ? [dang.name, dang.selectionStart, dang.selectionEnd] : null, giu = $('[name=loi]', T)?.value || '', giuBuoc = $('[name=buoc]', T)?.value || '', mo = $('.mt-lich-su', T)?.open;
       ve(T, html`${w.cha ? html`<button type="button" class="mt-len" data-viec="${w.cha.id}">${icon('trai')}<span>Thuộc việc: <b>${w.cha.ten}</b></span></button>` : ''}
         <h3 class="mt-p-ten">${w.ten}</h3>
         <p class="mt-d-tt"><span class="tt ${TT[w.tt][1]}">${TT[w.tt][0]}</span>${w.uu ? html`<span class="tt chu-y">Ưu tiên</span>` : ''}<span class="${w.tre ? 'mt-tre' : ''}">${hanGon(w)}${w.tt < 2 ? `, ${fmt.ngay(w.han)}` : ''}</span></p>
@@ -25,16 +26,20 @@
         <dl class="mt-dl"><dt>Xong khi</dt><dd>${w.xong_khi || (w.cha ? 'Theo việc cha' : '')}</dd><dt>Giúp kết quả</dt><dd>${w.kq_ten ? html`${w.kq_ten}` : 'Việc thường ngày, không gắn mục tiêu'}</dd>${w.phong ? html`<dt>Nhóm chat</dt><dd><button type="button" class="nut-chu" data-phong>${w.phong.ten}</button> <small class="mo">Cả nhóm xem được phiếu này</small></dd>` : ''}</dl>
         ${D.mo_ta ? html`<section><h3>Mô tả</h3><p class="mt-mo-ta">${coLink(D.mo_ta)}</p></section>` : ''}
         ${D.muc.length || D.doi_muc ? html`<section><h3>Các bước ${D.muc.length ? html`<small class="so">${D.muc.filter(m => m.xong).length}/${D.muc.length}</small>` : ''}</h3><ul class="mt-muc">${D.muc.map(m => html`<li class="${m.xong ? 'xong' : ''}"><label><input type="checkbox" data-muc="${m.id}" ${m.xong ? 'checked' : ''} ${D.doi_muc ? '' : 'disabled'}><span>${m.nd}</span></label>${D.doi_muc ? html`<button type="button" class="nut-icon" data-bo-muc="${m.id}" aria-label="Xóa bước ${m.nd}">${icon('dong')}</button>` : ''}</li>`)}</ul>
-          ${D.doi_muc ? html`<div class="mt-them-dong"><input name="buoc" maxlength="200" placeholder="Thêm một bước, bấm Enter" aria-label="Thêm một bước" autocomplete="off" enterkeyhint="done"><button type="button" class="nut be" data-them-muc>Thêm</button></div>` : ''}</section>` : ''}
+          ${D.doi_muc ? html`<div class="mt-them-dong"><input name="buoc" maxlength="200" value="${giuBuoc}" placeholder="Thêm một bước, bấm Enter" aria-label="Thêm một bước" autocomplete="off" enterkeyhint="done"><button type="button" class="nut be" data-them-muc>Thêm</button></div>` : ''}</section>` : ''}
         ${w.cha ? '' : D.con.length || D.con_khac || D.them_con ? html`<section><h3>Việc con ${w.con ? html`<small class="so">${w.con.xong}/${w.con.tong} xong</small>` : ''}${D.them_con ? html`<button type="button" class="nut be" data-them-con>${icon('them')}Thêm việc con</button>` : ''}</h3>${D.con.length ? html`<ul class="mt-ds-con">${D.con.map(conDong)}</ul>` : ''}${D.con_khac ? html`<p class="mo nho-chu">${D.con.length ? 'Còn ' : ''}${D.con_khac} việc con của người khác.</p>` : ''}${D.con.length || D.con_khac ? '' : html`<p class="mo nho-chu">Việc lớn thì chia cho từng người, mỗi người một phần có hạn riêng.</p>`}</section>` : ''}
-        <section><h3>Trao đổi ${loi.length ? html`<small class="so">${loi.length}</small>` : ''}</h3>${loi.length ? html`<ul class="mt-loi-ds">${loi.map(b => html`<li><p><b>${b.ai}</b><time class="so">${luc(b.luc)}</time></p><div>${coLink(b.nd)}</div></li>`)}</ul>` : ''}
+        <section><h3>Trao đổi ${w.loi ? html`<small class="so">${w.loi}</small>` : ''}</h3>${w.loi > loi.length ? html`<p class="mo nho-chu">Chỉ hiện ${loi.length} lời gần nhất.</p>` : ''}${loi.length ? html`<ul class="mt-loi-ds">${loi.map(b => html`<li><p><b>${b.ai}</b><time class="so">${luc(b.luc)}</time></p><div>${coLink(b.nd)}</div></li>`)}</ul>` : ''}
           <div class="mt-them-dong"><textarea name="loi" rows="1" maxlength="1000" placeholder="Hỏi lại, báo tiến độ, dán link file" aria-label="Viết trao đổi">${giu}</textarea><button type="button" class="nut be chinh" data-gui-loi>Gửi</button></div>
           ${D.nhanh?.lui ? html`<p class="mt-tra"><b>Xin lùi tới ${fmt.ngay(D.nhanh.lui.han)}:</b> ${D.nhanh.lui.nd}</p>` : ''}${phu.filter(k => k !== 'hoi').length ? html`<div class="mt-d-nut">${phu.filter(k => k !== 'hoi').map(k => html`<button type="button" class="nut be" data-phu="${k}">${App.TB.LAM[k]}</button>`)}</div>` : ''}</section>
         <details class="mt-lich-su" ${mo ? 'open' : ''}><summary>Đã qua ${qua.length} lần đổi</summary><ul class="mt-qua">${qua.map(b => html`<li><time class="so">${b.luc.slice(11, 16)} ${fmt.ngayNgan(b.luc)}</time><span><b>${b.ai}</b> ${BUOC[b.viec] || b.viec}${b.nd ? html`<small>${b.nd}</small>` : ''}</span></li>`)}</ul></details>`);
+      if (cho) { const i = $(`[name=${cho[0]}]`, T); i?.focus(); i?.setSelectionRange(cho[1], cho[2]); }
     };
     v();
+    /* Đang gõ dở trao đổi hay một bước mà đóng, chuyển phiếu thì hỏi lại */
+    const coChu = () => ['loi', 'buoc'].some(n => $(`[name=${n}]`, T)?.value.trim()), boDuoc = async () => !coChu() || App.hoi('Bỏ nội dung đang viết?', { nut: 'Bỏ, không gửi', huy: 'Viết tiếp', nguy: true, giaiThich: 'Lời bạn vừa viết chưa được gửi.' });
+    let hoi = false; d.dangBan = coChu; d.thuDong = async () => { if (hoi) return; hoi = true; const duoc = await boDuoc(); hoi = false; if (duoc) d.dong(); };
     d.addEventListener('close', () => { if (doi) { App.demViec(); App.lamMoi(); } });
-    const sang = lam_ => { doi = false; d.dong(); lam_(); };
+    const sang = async lam_ => { if (!await boDuoc()) return; doi = false; d.dong(); lam_(); };
     on(d, 'click', '[data-viec]', b => sang(() => MT.moViec(+b.dataset.viec)));
     on(d, 'click', '[data-b]', b => sang(() => lam(null, D.viec, b.dataset.b)));
     on(d, 'click', '[data-phu]', b => sang(() => App.TB.xuLy(null, b.dataset.phu, { v: D.nhanh }, () => App.lamMoi())));
@@ -47,7 +52,7 @@
     });
     on(d, 'change', '[data-muc]', i => goi(i, '/muc', { viec: 'tich', muc: +i.dataset.muc, xong: i.checked }).then(ok => { if (!ok) i.checked = !i.checked; }));
     on(d, 'click', '[data-bo-muc]', b => goi(b, '/muc', { viec: 'xoa', muc: +b.dataset.boMuc }));
-    const themMuc = () => { const i = $('[name=buoc]', T), nd = i.value.trim(); if (nd) goi($('[data-them-muc]', T), '/muc', { viec: 'them', nd }).then(ok => ok && $('[name=buoc]', T)?.focus()); };
+    const themMuc = () => { const i = $('[name=buoc]', T), nd = i.value.trim(); if (!nd) return i.focus(); i.value = ''; goi($('[data-them-muc]', T), '/muc', { viec: 'them', nd }).then(ok => { const m = $('[name=buoc]', T); if (!ok && m) m.value = nd; m?.focus(); }); };
     on(d, 'click', '[data-them-muc]', themMuc);
     const guiLoi = b => { const i = $('[name=loi]', T), nd = i.value.trim(); if (!nd) return i.focus(); i.value = ''; goi(b, '/loi', { nd }).then(ok => { if (!ok) $('[name=loi]', T).value = nd; }); };
     on(d, 'click', '[data-gui-loi]', guiLoi);
@@ -62,15 +67,15 @@
     if (tin && !ng.some(n => n.id === ai)) ng = [...ng, { ...tu.nguoi, uu: {} }]; /* việc đã giao trong chat cho người mình không quản lý */
     const nhieu = ng.length > 1, quy = [...new Set(D.kq.map(k => k.quy))], thu2 = n => congNgay(n, -((new Date(n + 'T00:00').getDay() + 6) % 7)), tenNg = n => n.id === minh ? `${n.ten} (tôi)` : n.ten + (n.chuc ? `, ${n.chuc}` : '');
     const t6 = congNgay(thu2(D.nay), 4); let han0 = v?.han || (tu.han >= D.nay ? tu.han : '') || (mau ? congNgay(D.nay, mau.ngay) : t6 > D.nay ? t6 : congNgay(D.nay, 3)); /* mặc định thứ Sáu tuần này */
-    if (cha && han0 > cha.han) han0 = cha.han >= D.nay ? cha.han : D.nay;
+    const tran = cha && (cha.han > D.nay ? cha.han : D.nay); if (cha && han0 > tran) han0 = tran;
     const chonKq = html`<select name="kq_id"><option value="">Việc thường ngày, không gắn mục tiêu</option>${v?.kq_id && !D.kq.some(k => k.id === v.kq_id) ? html`<option value="${v.kq_id}" selected>${v.kq_ten}</option>` : ''}${quy.flatMap(q => [...new Set(D.kq.filter(k => k.quy === q).map(k => k.mt_ten))].map(t => html`<optgroup label="${quy.length > 1 ? MT.chuQuy(q) + ': ' : ''}${t}">${D.kq.filter(k => k.quy === q && k.mt_ten === t).map(k => html`<option value="${k.id}" ${k.id === (v ? v.kq_id : kq_id) ? 'selected' : ''}>${k.ten}</option>`)}</optgroup>`))}</select>`;
     const dongCon = (c = {}) => html`<div class="mt-con-o"><input name="con_ten" maxlength="120" value="${c.ten || ''}" placeholder="Tên việc con" aria-label="Tên việc con" autocomplete="off">${nhieu ? chon('con_ai', ng.map(n => [n.id, tenNg(n)]), '', { rong: c.vi_tri ? `Người làm chung (mẫu: ${c.vi_tri})` : 'Cùng người làm', nhan: 'Người làm việc con' }) : ''}<button type="button" class="nut-icon" data-bo-con aria-label="Bỏ việc con này">${icon('dong')}</button></div>`;
     const dau = v || mau || tu;
     const d = App.modal({
       tieuDe: v ? 'Sửa việc' : cha ? 'Thêm việc con' : tin ? 'Mở phiếu chi tiết' : nhieu ? 'Giao việc' : 'Thêm việc của tôi', nut: v ? 'Lưu' : tin ? 'Tạo phiếu' : nhieu && !cha ? 'Giao việc' : 'Thêm việc', huongDan: 'giao-viec-theo-muc-tieu',
-      than: html`${cha ? html`<p class="mt-len tinh">${icon('phai')}<span>Thuộc việc: <b>${cha.ten}</b>, hạn ${fmt.ngay(cha.han)}</span></p>` : ''}${phong_id ? html`<p class="mt-len tinh">${icon('chat')}<span>Việc của nhóm chat: cả nhóm xem được, trong nhóm có tin báo</span></p>` : ''}
+      than: html`${cha ? html`<p class="mt-len tinh">${icon('phai')}<span>Thuộc việc: <b>${cha.ten}</b>, hạn ${fmt.ngay(cha.han)}</span></p>` : ''}${phong_id ? html`<p class="mt-len tinh">${icon('chat')}<span>Việc của nhóm chat: cả nhóm xem được, trong nhóm có tin báo</span></p>` : ''}${tin ? html`<p class="mt-tra mt-nhac">Lời trong chat được chép vào phiếu. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu này${tu.nhom ? ', cả nhóm chat cũng vậy' : ', dù đây là tin nhắn riêng'}.</p>` : ''}
         <div class="luoi">${o('Việc cần làm', html`<input name="ten" maxlength="120" autocomplete="off" value="${dau.ten || ''}" placeholder="Ví dụ: Gọi lại 40 khách mua cách đây 60 ngày">`, { ca: true, bat: true })}
-        ${v || !nhieu ? '' : o(mau?.vi_tri ? `Giao cho (mẫu: ${mau.vi_tri})` : 'Giao cho', chon('ai', (tin ? ng.filter(n => n.id === ai) : ng).map(n => [n.id, tenNg(n)]), ng.some(n => n.id === ai) ? ai : '', { rong: tin ? null : 'Chọn người' }), { bat: true })}${o('Hạn', oNgay('han', han0, { min: v && v.han < D.nay ? v.han : D.nay, max: cha?.han >= D.nay ? cha.han : undefined }), { bat: true, ca: !!v || !nhieu })}
+        ${v || !nhieu ? '' : o(mau?.vi_tri ? `Giao cho (mẫu: ${mau.vi_tri})` : 'Giao cho', chon('ai', (tin ? ng.filter(n => n.id === ai) : ng).map(n => [n.id, tenNg(n)]), ng.some(n => n.id === ai) ? ai : '', { rong: tin ? null : 'Chọn người' }), { bat: true })}${o('Hạn', oNgay('han', han0, { min: v && v.han < D.nay ? v.han : D.nay, max: tran || undefined }), { bat: true, ca: !!v || !nhieu })}
         ${o('Thế nào là xong', html`<textarea name="xong_khi" maxlength="200" rows="2" placeholder="Điều nhìn vào là biết xong hay chưa">${dau.xong_khi || ''}</textarea>`, { ca: true, bat: true })}
         ${o('Mô tả, cách làm, link file', html`<textarea name="mo_ta" maxlength="2000" rows="3" placeholder="Không bắt buộc">${dau.mo_ta || ''}</textarea>`, { ca: true })}
         ${v ? '' : o('Các bước, mỗi dòng một bước', html`<textarea name="muc" rows="${Math.max(3, Math.min(6, mau?.muc.length || 0))}" placeholder="Người làm tích từng bước, bạn nhìn tiến độ là biết tới đâu">${(mau?.muc || []).join('\n')}</textarea>`, { ca: true })}
@@ -100,6 +105,6 @@
   MT.tuChat = async (tin, nguoi) => {
     let r; try { r = await api.get(U + '/tu-chat', { tin, ...(nguoi ? { nguoi } : {}) }); } catch (e) { return App.toast(e.message, 'loi'); }
     if (r.viec_id) return MT.moViec(r.viec_id); if (r.xong) return App.toast('Việc này trong chat đã xong');
-    MT.giao({ tin, ai: r.ai.id, nguoi: r.ai, ten: r.ten, mo_ta: r.mo_ta, han: r.han });
+    MT.giao({ tin, ai: r.ai.id, nguoi: r.ai, ten: r.ten, mo_ta: r.mo_ta, han: r.han, nhom: r.nhom });
   };
 })();

@@ -152,7 +152,7 @@ def _mot(x, id_):
 @route('GET', '/tt/api/viec/mot')
 def mot(x):
     v = _mot(x, x.q.get('id'))
-    buoc = rows(x.db.execute('SELECT ai,viec,nd,luc FROM giao_viec_buoc WHERE viec_id=? ORDER BY id DESC LIMIT 50', (v['id'],)))
+    buoc = viec_them.lich_su(x.db, v['id'])
     ng = muc_tieu.nguoi({b['ai'] for b in buoc})
     from . import tra_loi_tin
     return viec_them.chi_tiet(x, v) | {'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
@@ -235,14 +235,22 @@ def luu(x):
     duoc, minh = set() if cu else {n['id'] for n in _giao_cho(u)}, ai == u['id']
     if not cu and not b.get('tin') and ai not in duoc:  # từ chat: việc đã được giao ở đó, viec_them kiểm người gọi có phần trong việc
         raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
+    if not cu and ai not in duoc and b.get('cha_id'):
+        raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
     if minh and u['vai_he_thong'] != 'chu':
         o['duyet'] = 1  # không ai tự duyệt việc của mình
     them = viec_them.doc(x, b, cu, ai, o, duoc)
+    if not cu and ai not in duoc and not them['chat']:
+        raise Loi('Bạn chỉ giao được cho người mình quản lý trực tiếp hoặc gián tiếp', 403)
     with ghi() as d:
         if cu:  # đọc lại trong khóa: người làm có thể vừa gửi duyệt
             cu = _con(d, cu['id'])
             if cu['tt'] >= DUYET:
                 raise Loi('Việc này vừa đổi bước, tải lại để xem', 409)
+            if cu['han'] != o['han']:
+                viec_them.giu_han(d, cu, o['han'])
+        else:
+            viec_them.giu_cha(d, o)
         if o['uu'] and not (cu and cu['uu'] and cu['han'] == o['han']):
             if _da_du(d, ai, o['han'], cu['id'] if cu else 0):
                 raise Loi(f'Người này đã đủ {UU_TIEN} việc ưu tiên trong tuần đó. Chọn Bình thường, hoặc hạ bớt một việc ưu tiên trước')
@@ -256,11 +264,13 @@ def luu(x):
         else:
             i = chen(d, 'giao_viec', o | {'giao': them['boi'], 'ai': ai, 'tt': them['tt'], 'tao': bay_gio()})
             _buoc(d, i, them['boi'], 'giao')
-            con = viec_them.ghi_them(d, i, ai, o, them)
+            con = viec_them.ghi_them(d, i, ai, o, them, u)
     if not cu:
         nhat_ky(u['id'], 'Giao việc', o['ten'])
         for ng, ma, ten in con:
             thong_bao.bao('viec_moi', [ng], f"Bạn có việc mới, hạn {_ngay(o['han'])}", ten, f'muc-tieu?tab=toi&viec={ma}', 'Xem việc', u['ten'], khoa=f'viec-moi:{ma}')
+        if them['chat']:  # chuông của việc trong chat nhường chỗ cho phiếu
+            thong_bao.xong([ai], khoa=f"tcv:{them['chat']['id']}")
         phong = them['bao_phong'] or (them['chat'] or {}).get('phong_id')
         if phong:
             T.danh_thuc(T.nguoi_trong(phong))
@@ -288,7 +298,7 @@ def buoc(x):
         v = _con(d, v['id'])
         if v['tt'] not in tu[viec]:
             raise Loi('Việc này vừa đổi bước, tải lại để xem', 409)
-        if viec == 'xong':
+        if viec in ('xong', 'duyet'):
             viec_them.truoc_xong(d, v)
         het_viec = viec == 'duyet' or viec == 'xong' and not v['duyet']
         o = {'nhan': {'tt': LAM}, 'xong': {'tt': XONG if het_viec else DUYET, 'lan': v['lan'] + 1}, 'duyet': {'tt': XONG}, 'tra': {'tt': LAM, 'tra': ly_do}, 'bo': {'bo': 1}}[viec] | ({'xong_luc': bay_gio(), 'tra': ''} if het_viec else {})

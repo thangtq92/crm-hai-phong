@@ -253,5 +253,5 @@ def so_chua(uid):
         LEFT JOIN tc_nhac n ON n.tin_id=t.id AND n.tk_id=v.tk_id WHERE v.tk_id=? AND v.ra='' AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH}""", (uid,)).fetchone()
     b = d.execute("""SELECT COUNT(DISTINCT c.goc_id) FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id AND t.id>c.doc_den AND t.xoa='' AND t.tk_id IS NOT c.tk_id
         JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE c.tk_id=?""", (uid,)).fetchone()
-    c = d.execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE w.tk_id=? AND w.xong=''", (uid,)).fetchone()
+    c = d.execute("SELECT COUNT(*) FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE w.tk_id=? AND w.xong='' AND w.viec_id IS NULL", (uid,)).fetchone()
     return {'chua': a[0], 'nhac': a[1], 'chu_de': b[0], 'viec': c[0]}

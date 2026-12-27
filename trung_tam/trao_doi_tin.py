@@ -217,6 +217,8 @@ def thu_hoi(x):
     from . import trao_doi_viec
     with ghi() as d:
         if t['kieu'] == 'viec':
+            if d.execute("SELECT 1 FROM tc_viec WHERE tin_id=? AND viec_id IS NOT NULL AND xong=''", (t['id'],)).fetchone():
+                raise Loi('Việc này đã có phiếu chi tiết. Mở phiếu, hủy việc trước rồi hãy thu hồi tin', 409)
             trao_doi_viec.go(d, t)
         d.execute("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=? AND xoa=''", (bay_gio(), T.stt(d), t['id']))
         for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec'):

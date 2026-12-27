@@ -2,7 +2,7 @@
 import datetime as dt
 import re
 
-from . import giao_viec, nen, thong_bao
+from . import giao_viec, nen, thong_bao, viec_them
 from . import ns_nen as N
 from .nen import Loi, bay_gio, chen, chuoi, ghi, one, route, rows, so_nguyen, sua
 
@@ -106,6 +106,7 @@ def xin_lui(x):
         raise Loi('Ghi lý do xin lùi')
     ai = [i for i in giao_viec._nguoi_duyet(v) if i != u['id']]
     with ghi() as d:
+        viec_them.giu_han(d, v, han)
         cu = [r[0] for r in d.execute("SELECT id FROM tb_hoi WHERE viec_id=? AND kieu='lui' AND xu=''", (v['id'],))]
         d.execute("UPDATE tb_hoi SET xu='thay' WHERE viec_id=? AND kieu='lui' AND xu=''", (v['id'],))
         i = _ghi(d, u['id'], {'viec_id': v['id'], 'kieu': 'lui', 'den': ai[0] if ai else v['giao'], 'nd': ly_do, 'han': han})
@@ -130,6 +131,7 @@ def duyet_lui(x):
         if v['tt'] >= giao_viec.DUYET or not d.execute("UPDATE tb_hoi SET xu=?,tra_luc=? WHERE id=? AND xu=''", ('co' if dong_y else 'khong', bay_gio(), h['id'])).rowcount:
             raise Loi('Lần xin này đã được xử lý', 409)
         if dong_y:
+            viec_them.giu_han(d, v, h['han'])
             sua(d, 'giao_viec', v['id'], {'han': h['han'], 'uu': int(v['uu'] and not giao_viec._da_du(d, v['ai'], h['han'], v['id']))})
         giao_viec._buoc(d, v['id'], u['id'], 'lui_duoc' if dong_y else 'lui_khong', f"Hạn {giao_viec._ngay(v['han'])} thành {giao_viec._ngay(h['han'])}" if dong_y else '')
     thong_bao.xong({u['id'], h['den'], *giao_viec._nguoi_duyet(v)}, khoa=f"lui:{h['id']}")

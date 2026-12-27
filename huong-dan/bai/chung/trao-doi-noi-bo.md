@@ -51,6 +51,10 @@ Việc này cũng hiện ở màn Việc của tôi của người làm, chung c
 
 Việc cần chia nhỏ hay ghi cách làm thì bấm [[Thêm chi tiết, việc con]] ngay dưới việc trong chat. CRM mở phiếu đã điền sẵn tên việc, người làm và hạn. Từ lúc đó báo xong ở phiếu việc, trong chat tự đổi theo.
 
+:::luu-y
+Phiếu chép lại lời việc trong chat. Quản lý của người làm, Giám đốc và Chủ hệ thống đọc được phiếu, kể cả khi việc giao qua tin nhắn riêng.
+:::
+
 Muốn xem mọi việc có phiếu của một nhóm thì mở phần thông tin nhóm, chọn [[Công việc của nhóm]].
 
 Quản lý xem Văn phòng thấy mỗi người còn mấy việc trong chat. Lời của việc thì chỉ người đang ở trong cuộc trò chuyện đó đọc được.

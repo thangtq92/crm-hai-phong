@@ -89,14 +89,14 @@
  "giao-viec-theo-muc-tieu": {
   "trung_tam/muc_tieu.py": "90652bfcd9bd",
   "trung_tam/mt_so.py": "7f19b5dd9000",
-  "trung_tam/giao_viec.py": "d890c7569a60",
+  "trung_tam/giao_viec.py": "a850a475f993",
   "trung_tam/web/js/muc-tieu.js": "24b56c20aa81",
   "trung_tam/web/js/mt-dat.js": "7cb73583c125",
   "trung_tam/web/js/giao-viec.js": "ad1e68fed62b",
-  "trung_tam/viec_them.py": "ce1134aae958",
+  "trung_tam/viec_them.py": "6e6c7b5a7dff",
   "trung_tam/viec_bang.py": "2a562375e696",
   "trung_tam/viec_mau.py": "0c8d859e7ba0",
-  "trung_tam/web/js/viec-phieu.js": "a64f1ba6fac6",
+  "trung_tam/web/js/viec-phieu.js": "a941028134f9",
   "trung_tam/web/js/viec-bang.js": "66ffa15c3cb7",
   "trung_tam/web/js/viec-mau.js": "5ee02544f2e1"
  },
@@ -302,15 +302,15 @@
  "trao-doi-noi-bo": {
   "loi/web/js/trao-doi.js": "a376f3769bac",
   "trung_tam/web/js/trao-doi-man.js": "5e67e1442b38",
-  "trung_tam/web/js/trao-doi-ve.js": "49221a54bf15",
+  "trung_tam/web/js/trao-doi-ve.js": "e0c7df1ed08b",
   "trung_tam/web/js/trao-doi-soan.js": "71a3791a75d6",
   "trung_tam/web/js/trao-doi-hop.js": "23a78f5ffe80",
   "trung_tam/web/js/trao-doi-nhom.js": "94202969d5b5",
-  "trung_tam/trao_doi.py": "dd68cd24e6d5",
+  "trung_tam/trao_doi.py": "67132350e659",
   "trung_tam/trao_doi_phong.py": "f83a4f732587",
-  "trung_tam/trao_doi_tin.py": "525d83ce0a57",
+  "trung_tam/trao_doi_tin.py": "4db4bbd24413",
   "trung_tam/trao_doi_anh.py": "84659536d047",
-  "trung_tam/trao_doi_viec.py": "f2c6fc6fb7b1",
+  "trung_tam/trao_doi_viec.py": "b00ffe7c80d4",
   "trung_tam/trao_doi_ht.py": "d0cf5a19e7f4"
  },
  "vi-sao-so-khac-nhau": {
@@ -319,12 +319,12 @@
   "loi/web/js/don.js": "72586813be0f"
  },
  "viec-duoc-giao": {
-  "trung_tam/giao_viec.py": "d890c7569a60",
+  "trung_tam/giao_viec.py": "a850a475f993",
   "trung_tam/viec_nhac.py": "8e2629f4283c",
   "trung_tam/viec_chat.py": "82d81f0439c5",
   "trung_tam/web/js/giao-viec.js": "ad1e68fed62b",
-  "trung_tam/viec_them.py": "ce1134aae958",
-  "trung_tam/web/js/viec-phieu.js": "a64f1ba6fac6"
+  "trung_tam/viec_them.py": "6e6c7b5a7dff",
+  "trung_tam/web/js/viec-phieu.js": "a941028134f9"
  },
  "xu-ly-don-hoan": {
   "loi/web/js/pos-hoan.js": "db1f443433a6",

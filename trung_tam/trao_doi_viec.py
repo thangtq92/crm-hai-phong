@@ -125,7 +125,7 @@ def nhac(nay=None):
         trao_doi_anh.don()
     moc = lambda ph: (nay + dt.timedelta(minutes=ph)).strftime('%Y-%m-%dT%H:%M')  # noqa: E731
     ds_ = rows(nen.db().execute("""SELECT w.tin_id,w.tk_id,w.han,w.nhac,t.phong_id,t.nd,t.luc FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' JOIN tc_phong p ON p.id=t.phong_id AND p.an=0
-        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tai_khoan k ON k.id=w.tk_id AND k.hoat_dong=1 WHERE w.xong='' AND w.viec_id IS NULL AND w.nhac<2 AND w.han<>'' AND w.han<=? LIMIT 500""", (moc(NHAC_TRUOC),)))
     nhom = {}
     for r in ds_:
         qua = r['han'] <= moc(0)

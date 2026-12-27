@@ -86,6 +86,26 @@ with May360(0) as m:
     t2 = tn.post(C + 'viec', {'p': pid, 'nd': 'Việc thứ hai', 'ai': [I['a']], 'han': ''})[1]['tin']['id']
     g2 = giao(tn, 'a', tin=t2)[1]['id']
     kt('hủy phiếu thì việc trong chat trở lại như cũ', tc(a) == 0 and buoc(tn, g2, 'bo') == 200 and tc(a) == 1)
+    # ---------- Các đường lách từng thấy khi rà mã ----------
+    rieng = giao(b, 'b', ten='Việc riêng của B')[1]['id']
+    kt('không lách quyền giao bằng cách gửi kèm việc cha và tin chat', [giao(b, 'gd', cha_id=rieng, tin=t2)[0], giao(b, 'gd', cha_id=rieng)[0], giao(b, 'gd', tin=t2, uu=True)[0]] == [403, 403, 404])
+    pr = b.post(C + 'nhom', {'ten': 'Nhóm hai', 'nguoi': [I['tn'], I['a']]})[1]['phong']['id']
+    t3 = b.post(C + 'viec', {'p': pr, 'nd': 'Nhờ sửa bảng giá', 'ai': [I['tn']], 'han': ngay(3) + 'T09:00'})[1]['tin']['id']
+    s, r = giao(tn, 'tn', ten='Nhờ sửa bảng giá', tin=t3, con=[{'ten': 'Soát lại giá', 'ai': I['a']}, {'ten': 'Gửi bảng cũ', 'ai': I['b']}])
+    g3 = r.get('id')
+    con = {i['ai']['id']: i for i in mot(tn, g3)['con']}
+    kt('việc con ghi đúng người chia, người giao trong chat không tự báo xong phần của mình', mot(tn, g3)['viec']['giao']['id'] == I['b'] and all(i['giao']['id'] == I['tn'] and i['duyet'] == 1 for i in con.values()) and con[I['b']]['tt'] == 0 and buoc(b, con[I['a']]['id'], 'bo') in (403, 404), con)
+    kt('có phiếu thì chưa hủy phiếu chưa thu hồi được tin', b.post(C + 'thu-hoi', {'id': t3})[0] == 409)
+    g4 = giao(tn, 'a', ten='Việc có phần của quản lý', con=[{'ten': 'Phần của trưởng nhóm', 'ai': I['tn']}])[1]['id']
+    k = mot(tn, g4)['con'][0]
+    kt('quản lý không tự duyệt phần của mình qua việc con', k['duyet'] == 1 and buoc(tn, k['id'], 'xong') == 200 and mot(tn, k['id'])['viec']['tt'] == 2 and buoc(tn, k['id'], 'duyet') == 403)
+    kt('rút hạn việc cha sớm hơn việc con còn mở thì bị chặn', (giao(tn, 'a', cha_id=g4, ten='Phần nữa', han=ngay(5))[0], tn.post(V, {'id': g4, 'ten': 'Việc có phần của quản lý', 'xong_khi': 'Có ghi kết quả', 'han': ngay(1), 'uu': False, 'duyet': True})[0]) == (200, 400))
+    cn = next(i for i in mot(a, g4)['con'] if i['ai']['id'] == I['a'])
+    kt('xin lùi hạn việc con quá hạn việc cha thì bị chặn', a.post(V + '/lui', {'viec': cn['id'], 'han': ngay(9), 'ly_do': 'Chưa kịp'})[0] == 400)
+    m.crm('UPDATE giao_viec SET han=? WHERE id=?', ngay(-1), g4)
+    kt('việc cha đã trễ vẫn chia được việc con hạn hôm nay', giao(tn, 'a', cha_id=g4, ten='Làm nốt hôm nay', han=NAY)[0] == 200 and giao(tn, 'a', cha_id=g4, ten='Để mai', han=ngay(1))[0] == 400)
+    m.crm('UPDATE giao_viec SET bo=1 WHERE id IN(?,?) OR cha_id IN(?,?)', g3, g4, g3, g4)
+    m.crm('UPDATE giao_viec SET bo=1 WHERE id=?', rieng)
     # ---------- Bảng việc, tổng hợp ----------
     x = giao(tn, 'b', ten='Đối soát đơn hoàn', uu=True, han=NAY)[1]['id']
     y = giao(tn, 'b', ten='Kiểm kho cuối tháng')[1]['id']
