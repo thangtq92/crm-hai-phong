@@ -2,11 +2,10 @@
 from crm.core import bo_dau, ngay_vn, rows
 from crm.toan_canh import khach_cu
 
-from . import ads_that
+from . import ads_that, nguon_so
 from . import api_phan_tich as pt
 from .api_camp import _nguoi
 from .api_ads import _nap_luc
-from .luat import TU_DON
 
 
 def ai_ban(nv, ten):
@@ -21,12 +20,12 @@ def ai_ban(nv, ten):
 
 
 def ban_theo_nguoi(db, tu, den):
-    """Ngày có trong bảng Doanh số cũ thì theo tên sale của bảng đó, ngày khác theo người bán của đơn."""
+    """Đơn POS Cake theo người bán của đơn; ngày trước nguon_so.MOC có trong bảng Doanh số cũ thì theo tên sale của bảng đó."""
     ds = rows(db.execute(f"""SELECT o.user_id id, '' ten, SUM(o.loai<>'Đổi') don, SUM(o.total) tien, SUM({khach_cu(db)}) lai FROM orders o
-        WHERE {TU_DON} AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (tu, den)))
+        WHERE {nguon_so.TU_DON} AND substr(o.created,1,10) BETWEEN ? AND ? GROUP BY 1""", (tu, den)))
     nv = [(r['id'], bo_dau(r['name']).split()) for r in db.execute('SELECT id,name FROM users')]
     for r in db.execute(f"""SELECT d.sale ten, SUM(d.chot) don, SUM(CASE WHEN d.chot=1 OR d.doi=1 THEN d.doanh_thu ELSE 0 END) tien, SUM(d.chot=1 AND ({pt.SHEET.cu})) lai
-            FROM ds_dong d WHERE d.ngay BETWEEN ? AND ? GROUP BY 1""", (tu, den)):
+            FROM ds_dong d WHERE d.ngay<? AND d.ngay BETWEEN ? AND ? GROUP BY 1""", (nguon_so.MOC, tu, den)):
         ds.append(dict(r) | ai_ban(nv, r['ten']))
     gop = {}  # 'thảo' với 'Thảo' là một
     for r in ds:
@@ -45,11 +44,18 @@ def _tong(db, tu, den, g):
     return dict(chi=chi, dt=dt, don=don, tin=tin, ngay=ngay, roas=round(dt / chi, 4) if chi else None, hoa_von=round(pt.HOA_VON, 2)), pt.hoa_hong(chi, dt) if chi or dt else None
 
 
+def _cac_nguon():
+    """Có mốc POS thì chỉ một nguồn chung. Chưa có thì như trước: Facebook, không có thì Google Sheet."""
+    if nguon_so.CO_POS:
+        return ((pt.CHUNG, 'Đơn POS Cake, chi phí Facebook', ads_that.nap_luc),)
+    return (pt.THAT, 'Facebook', ads_that.nap_luc), (pt.SHEET, 'Google Sheet', _nap_luc)
+
+
 def ads_theo_nguoi(db, tu, den):
     """[[mã người hoặc None, tên, chi, doanh thu, đơn]]. Người làm lấy từ tên chiến dịch (125-MSmile-<mã>-<người>-Mess-...); chiến dịch không ghi người thì bỏ qua.
-    Cùng nguồn với quang_cao(): có số Facebook thì dùng, không thì bảng Google Sheet, không cộng hai nguồn."""
+    Cùng nguồn với quang_cao(): không cộng hai nguồn."""
     nv = [(r['id'], bo_dau(r['name']).split()) for r in db.execute('SELECT id,name FROM users')]
-    for g in (pt.THAT, pt.SHEET):
+    for g, *_ in _cac_nguon():
         camp = db.execute(f'SELECT camp,SUM(chi) FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp', (tu, den)).fetchall()
         if not camp:
             continue
@@ -65,11 +71,11 @@ def ads_theo_nguoi(db, tu, den):
 
 
 def quang_cao(db, tu, den):
-    """Kỳ chưa có số Facebook thì lấy bảng Ads từ Google Sheet. Không cộng hai nguồn."""
-    for g, ten, luc in ((pt.THAT, 'Facebook', ads_that.nap_luc), (pt.SHEET, 'Google Sheet', _nap_luc)):
+    """Cùng số tổng với Phân tích Ads và Ads từ POS, Facebook. Không cộng hai nguồn."""
+    for g, ten, luc in _cac_nguon():
         t = _tong(db, tu, den, g)
         if t:
-            if g is pt.THAT and g.thieu_fb(db, tu, den):
+            if g.thieu_fb(db, tu, den):
                 ten = 'Chi phí tạm từ POS Cake'
             luc = luc(db)
             return dict(ads=t[0], hoa_hong=t[1], nguon=ten + (f', cập nhật {luc[11:16]} {ngay_vn(luc)}' if luc else ''))

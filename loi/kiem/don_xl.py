@@ -18,7 +18,8 @@ def ham(t):
     k = don_xl.phan_kenh
     ra = [k('9', 'p', ''), k('9', '', 'google'), k('', 'p', ''), k('', 'p', 'zalo'), k('', '', 'tiktok'), k(nguon_khach='Facebook Ads'), k(nguon_khach='Zalo'),
           k(nguon_khach='Hotline'), k(nguon_khach='Giới thiệu'), k(), k(nguon_khach='Gian hàng 1', pos=True)]
-    t.ok('nguồn đơn', ra == ['ads_fb', 'ads_khac', 'tu_nhien', 'zalo', 'ads_khac', 'ads_fb', 'zalo', 'goi_dien', 'khac', 'chua_ro', 'chua_ro'], ra)
+    t.ok('nguồn đơn', ra == (['ads_fb', 'ads_khac', 'tu_nhien', 'zalo', *['tu_nhien'] * 2, 'zalo', *['tu_nhien'] * 4] if don_xl.CAN_ID  # dự án khai ads_can_id: không có ID thì chỉ là Zalo hoặc tự nhiên
+         else ['ads_fb', 'ads_khac', 'tu_nhien', 'zalo', 'ads_khac', 'ads_fb', 'zalo', 'goi_dien', 'khac', 'chua_ro', 'chua_ro']), ra)
     d = don_xl.doc_the
     ra = [d('["Đổi size", "ĐỔI MẪU"]'), d('["Hoàn hàng"]'), d('["Hoàn thành"]'), d('["Gửi lại đơn"]'), d('["Khách quen"]'), d('')]
     t.ok('đọc thẻ nơi bán', ra == [('doi_size', 'doi_mau'), ('hoan',), (), ('gui_lai',), (), ()], ra)
@@ -67,7 +68,7 @@ def kiem(t):
     ok('dòng đơn đủ trường mới', set(don_xl.COT_KEM) <= set(x) and isinstance(x['hang'], str) and x['sale_chot'] == 'sale1', x)
     ok('đơn mới: chưa gọi, không nợ, không thẻ', x['goi'] == dict(tt='chua', ten='Chưa gọi', lan=0, luc='', boi='', ghi='') and x['no_hang']['co'] == 0 and x['the'] == []
        and x['canh_bao'] is None and x['di_luc'] == '', x)
-    ok('nguồn theo hồ sơ khách', x['kenh'] == 'zalo' and mot(ob)['kenh'] == 'chua_ro', x['kenh'])
+    ok('nguồn theo hồ sơ khách', x['kenh'] == 'zalo' and mot(ob)['kenh'] == ('tu_nhien' if don_xl.CAN_ID else 'chua_ro'), x['kenh'])
     ok('tiền đơn CRM', (x['da_ck'], x['cod']) == (0, x['total']) and mot(ob)['cod'] == 0)
 
     # Nhà mạng theo đầu số

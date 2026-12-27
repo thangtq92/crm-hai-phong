@@ -18,7 +18,8 @@ def _cua_minh(x, tu, den):
     for d in ds:
         s = so.get(d['ma'])
         r = next((r for r in s['nguoi'] if r.get('id') == noi[d['ma']]), {}) if isinstance(s, dict) else None
-        kq.append((d | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'duong': f"/{d['ma']}/", 'id': noi[d['ma']], 'loi': s if isinstance(s, str) else ''}, r))
+        kq.append((d | {'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'duong': f"/{d['ma']}/", 'id': noi[d['ma']], 'loi': s if isinstance(s, str) else '',
+                   'nguon': toan_canh.nguon_gon(s)}, r))
     return kq
 
 
@@ -50,7 +51,7 @@ def _cong_ty(x, tu, den):
         v = [d[o][k] for d in ds if k in d[o]]
         return sum(v) if v else None
     return {'tien': tong('ky', 'doanh_so'), 'don': tong('ky', 'don_moi'), 'khach': tong('ky', 'khach_moi'), 'tien_truoc': None if any(d['truoc_thieu'] for d in ds) else tong('truoc', 'doanh_so'),
-            'bay': [[n, None, ngay.get(n, 0)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi')} for d in ds],
+            'bay': [[n, None, ngay.get(n, 0)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi'), 'nguon': d['nay'].get('nguon')} for d in ds],
             'dv': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'so': d['so'] and {k: d['so'][k] for k in ('tong', 'xong', 'tre')}} for d in tq['dv']]}
 
 
@@ -89,4 +90,4 @@ def xem(x):
     n = N.cua(x.user)
     phong = rows(N.db().execute('SELECT ten FROM phong WHERE id=?', (n['phong_id'],))) if n and n['phong_id'] else []
     return {'tu': tu, 'den': den, 'luc': bay_gio(), 'ten': x.user['ten'], 'chuc': (n or {}).get('chuc_danh') or '', 'phong': phong[0]['ten'] if phong else '', 'so': so, 'bay': bay, 'mau': mau, 'cty': cty, 'cong': _cong_cua(x.user),
-            'du_an': [{k: d[k] for k in ('ma', 'ten', 'logo', 'duong', 'loi')} | {'tien': (r or {}).get('tien'), 'don': (r or {}).get('don')} for d, r in cua], 'cham_ngon': cham_ngon.lay()}
+            'du_an': [{k: d[k] for k in ('ma', 'ten', 'logo', 'duong', 'loi')} | {'tien': (r or {}).get('tien'), 'don': (r or {}).get('don'), 'nguon': d['nguon']} for d, r in cua], 'cham_ngon': cham_ngon.lay()}

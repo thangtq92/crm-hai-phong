@@ -35,8 +35,10 @@ def goi(ai, duong, body=None):
         return e.code, json.loads(e.read() or b'{}')
 
 
-def chay_ma(db, ma):
-    return subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f'import sys; sys.path.insert(0, {LOI!r})\n' + ma], env={**os.environ, 'CRM_DU_AN': DA, 'CRM_DB': db},
+def chay_ma(db, ma, moc=''):
+    """moc: ngày bắt đầu lấy số từ POS (tinh_tu). Trống là cách tính trên bảng cũ, vẫn dùng cho các ngày trước mốc."""
+    dau = f"import sys; sys.path.insert(0, {LOI!r})\nfrom crm import du_an as _da; _da.D['ket_noi']['pancake']['tinh_tu'] = {moc!r}\n"
+    return subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', dau + ma], env={**os.environ, 'CRM_DU_AN': DA, 'CRM_DB': db},
                           capture_output=True, text=True, encoding='utf-8')
 
 

@@ -28,6 +28,11 @@ TRA_HET = f"(bo_dau(tt_goc)='giao thanh cong' AND thuc_thu<={THU_SHIP} AND cod>{
 TIEN_HOAN = f"(CASE WHEN {BOM} THEN cod WHEN {TRA_HET} THEN cod-thuc_thu WHEN bo_dau(tt_goc)='giao thanh cong' THEN 0 ELSE cod-thuc_thu END)"
 
 
+def _bang():
+    from . import nguon_so  # nạp muộn để khỏi vòng: nguon_so cần ads_that, ads_that cần tệp này
+    return nguon_so
+
+
 # ---------- Ngày, kỳ ----------
 def ky(ngay):
     """Kỳ chạy từ ngày 15 đến ngày 14 tháng sau. Kỳ 11 = 2026-12-15 đến 2027-01-14."""
@@ -42,6 +47,8 @@ def ky(ngay):
 def ngay_du(db):
     """Ngày cuối đã đủ số. Chưa nạp ads thì None.
     Lấy bảng nạp cũ hơn trong hai bảng (ads, doanh số), để ngày thiếu đơn không bị hiểu là ngày lỗ."""
+    if _bang().CO_POS:
+        return _bang().ngay_du(db)
     cuoi = db.execute('SELECT MAX(ngay) FROM ads_ngay').fetchone()[0]
     if not cuoi:
         return None
@@ -96,11 +103,11 @@ def _ngay(db, chieu, tu, den):
     c = _cot(chieu)
     n, g = len(c), ','.join(c)
     ra = defaultdict(lambda: defaultdict(lambda: dict(chi=0, dt=0, don=0, tin_nhan=0, dt_fb=0)))
-    for r in db.execute(f'''SELECT {g},ngay,SUM(chi),SUM(tin_nhan),SUM(dt_fb) FROM ads_ngay
+    for r in db.execute(f'''SELECT {g},ngay,SUM(chi),SUM(tin_nhan),SUM(dt_fb) FROM {_bang().ADS}
                             WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY {g},ngay''', (tu, den)):
         o = ra[_khoa(r, n)][r[n]]
         o['chi'], o['tin_nhan'], o['dt_fb'] = r[n + 1], r[n + 2], r[n + 3]
-    for r in db.execute(f'''SELECT {g},ngay,SUM(doanh_thu),COUNT(*) FROM ds_dong
+    for r in db.execute(f'''SELECT {g},ngay,SUM(doanh_thu),COUNT(*) FROM {_bang().DON}
                             WHERE chot=1 AND mess=1 AND camp<>'' AND ngay BETWEEN ? AND ? GROUP BY {g},ngay''', (tu, den)):
         o = ra[_khoa(r, n)][r[n]]
         o['dt'], o['don'] = r[n + 1], r[n + 2]
@@ -176,7 +183,7 @@ def _chi_nhieu(db, c, cot, tu, den):
     """{khóa: giá trị của `cot` mà khóa đó chi nhiều nhất}"""
     n, g, ra = len(c), ','.join(c), {}
     bo = " AND ma<>''" if cot == 'ma' else ''
-    for r in db.execute(f'''SELECT {g},{cot},SUM(chi) t FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ?{bo}
+    for r in db.execute(f'''SELECT {g},{cot},SUM(chi) t FROM {_bang().ADS} WHERE mess=1 AND ngay BETWEEN ? AND ?{bo}
                             GROUP BY {','.join(map(str, range(1, n + 2)))} ORDER BY t DESC''', (tu, den)):
         ra.setdefault(_khoa(r, n), r[n])
     return ra
@@ -198,7 +205,7 @@ def cham(db, chieu):
     h_chung = hoan(db).get('')
     ma_chinh = {} if 'ma' in c else _chi_nhieu(db, c, 'ma', tu, den)
     page_chinh = _chi_nhieu(db, c, 'page', tu, den) if chieu == 'camp' else {}
-    tuoi = {_khoa(r, n): r[n] for r in db.execute(f'''SELECT {','.join(c)},COUNT(DISTINCT ngay) FROM ads_ngay
+    tuoi = {_khoa(r, n): r[n] for r in db.execute(f'''SELECT {','.join(c)},COUNT(DISTINCT ngay) FROM {_bang().ADS}
         WHERE mess=1 AND chi>0 AND ngay<=? GROUP BY {','.join(c)}''', (den,))}
     ra = []
     for khoa, ngay in _ngay(db, chieu, tu, den).items():

@@ -24,8 +24,14 @@ def nhap(b='o.'):
 
 
 CHUA_LEN = f"({DE_SO} OR {nhap()})"  # mọi lượt để lại số chưa lên món, đã hủy hay còn chờ gọi
-TRONG = "(o.cu=0 OR o.nguon='pancake')" if POS_GOC else 'o.cu=0'  # thuộc phần CRM tính số, gồm cả lượt để lại số
-TINH = TRONG if _POS is None else f'{TRONG} AND NOT {CHUA_LEN}'    # là một đơn thật
+# tinh_tu (dự án có giu_don_cu): từ ngày này mọi đơn có ở POS Cake đều được tính, kể cả đơn đã nằm trong CRM trước khi nối
+TINH_TU = (_POS or {}).get('tinh_tu', '')
+_CO_POS = f"(o.created>='{TINH_TU}' AND EXISTS(SELECT 1 FROM don_pos dp WHERE dp.order_id=o.id))"
+# cho_rieng: đơn POS Cake còn ở bước Mới, Chờ xác nhận thì chưa cộng doanh thu, đếm riêng
+LA_CHO_RIENG = bool((_POS or {}).get('cho_rieng'))
+CHO_XN = "EXISTS(SELECT 1 FROM don_pos dx WHERE dx.order_id=o.id AND dx.tt_goc IN(0,17))"
+TRONG = f"(o.cu=0 OR {_CO_POS})" if TINH_TU else "(o.cu=0 OR o.nguon='pancake')" if POS_GOC else 'o.cu=0'  # thuộc phần CRM tính số, gồm cả lượt để lại số
+TINH = TRONG if _POS is None else f'{TRONG} AND NOT {CHUA_LEN}' + (f' AND NOT {CHO_XN}' if LA_CHO_RIENG else '')  # là một đơn thật
 KHACH = "(c.trong_kho=0 OR EXISTS(SELECT 1 FROM orders k WHERE k.customer_id=c.id AND k.nguon='pancake'))" if POS_GOC else 'c.trong_kho=0'
 
 CON_HIEU_LUC = "status NOT IN('Hủy đơn','Hoàn hàng')"

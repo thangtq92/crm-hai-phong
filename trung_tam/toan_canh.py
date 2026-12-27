@@ -15,7 +15,7 @@ from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
 CHO, NHO, TOI_DA = 6, 60, 40  # giây chờ mỗi dự án; giây nhớ kết quả; số khóa nhớ tối đa
 CU, NHIP = 900, 300  # giây: số cũ tới mức này vẫn đưa ra ngay rồi tính lại ở nền; nhịp tính sẵn số hôm nay để ai mở cũng có liền
 SO = ('tien', 'don', 'tien_truoc', 'lai', 'khach', 'lien_he', 'viec_nay', 'qua_han', 'sap', 'xong')
-TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau')
+TRUONG = ('nay', 'truoc', 'chua_gan', 'khach', 'ton', 'pos', 'mau', 'nguon')
 DAT0 = {'muc_tieu': None, 'hoa_hong': None, 'tru_ads': False}
 MAU = 20  # dưới số này không nói gì về tỷ lệ
 _kho, _khoa = {}, threading.Lock()  # (mã, từ, đến): (lúc lấy, số)
@@ -24,6 +24,12 @@ _ht, _ht_khoa = (0, None), threading.Lock()
 
 
 # ---------- Lấy số từ các dự án ----------
+def nguon_gon(d):
+    """{ten, luc, chu} của dòng nguồn số, bỏ phần chờ xác nhận vì đó là số cả đội. None nếu dự án không khai."""
+    n = d.get('nguon') if isinstance(d, dict) else None
+    return n and {k: n[k] for k in ('ten', 'luc', 'chu') if k in n}
+
+
 def _hoi(ma, tu, den, dang=None):
     """Số của một dự án, nhớ 60 giây. Đưa danh sách `dang` vào là chịu nhận số cũ: trả ngay, ghi mã vào đó rồi tính lại ở nền; quá cũ mới bắt chờ.
     Kết quả dùng chung giữa các yêu cầu: chỉ đọc, không sửa."""

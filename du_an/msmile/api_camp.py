@@ -5,8 +5,9 @@ from collections import defaultdict
 from crm import core
 from crm.core import Loi, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, ngay_vn, nhat_ky, one, route, rows, sua, tien
 
-from . import ads, anh_qc
+from . import ads, anh_qc, nguon_so
 from .ads import loai_camp
+from .api_ads import _nap_luc
 from .hang import chuan_ma, chuan_page, chuan_tk
 
 LOAI = ['CBO', 'ABO', 'Postwin']
@@ -68,7 +69,7 @@ class So:
     """Mọi con số cần cho một lần gọi, mỗi thứ tính một lần."""
     def __init__(self, db):
         self.db, self.nay = db, core.hom_nay()
-        self.cuoi = db.execute('SELECT max(ngay) FROM ads_ngay').fetchone()[0] or ''
+        self.cuoi = db.execute(f'SELECT max(ngay) FROM {nguon_so.ADS}').fetchone()[0] or ''
         self.ngay_du = (ads.ngay_du(db) or '') if self.cuoi else ''
         self.co = bool(self.ngay_du)
         if not self.co:
@@ -79,14 +80,14 @@ class So:
         self.camp = {tuple(r['khoa']): r for r in ads.cham(db, 'camp')}
         self._thong_tin_camp()
         # ngày có chi mà chưa nạp đơn thì chưa thể nói là chi không ra đơn
-        self.co_don_den = db.execute('SELECT max(ngay) FROM ds_dong').fetchone()[0] or ''
+        self.co_don_den = db.execute(f'SELECT max(ngay) FROM {nguon_so.DON}').fetchone()[0] or ''
         self.ngay_camp = ads.theo_ngay(db, 'camp', ads.NGAY_CO_ID, max(self.cuoi, self.nay))
 
     def _thong_tin_camp(self):
         """(camp, tk) -> mã, Page chi nhiều nhất, các mã trong camp, ngày bắt đầu, còn bật hay không."""
         ma, page, self.tt = defaultdict(lambda: defaultdict(int)), defaultdict(lambda: defaultdict(int)), {}
-        for r in self.db.execute("""SELECT camp,tk,ma,page,sum(chi) chi,min(ngay) dau,
-              max(ngay=? AND trang_thai='Đang chạy') bat FROM ads_ngay WHERE mess=1 GROUP BY camp,tk,ma,page""", (self.cuoi,)):
+        for r in self.db.execute(f"""SELECT camp,tk,ma,page,sum(chi) chi,min(ngay) dau,
+              max(ngay=? AND trang_thai='Đang chạy') bat FROM {nguon_so.ADS} WHERE mess=1 GROUP BY camp,tk,ma,page""", (self.cuoi,)):
             k = (r['camp'], r['tk'])
             ma[k][r['ma']] += r['chi']
             page[k][r['page']] += r['chi']
@@ -114,7 +115,7 @@ class So:
 
     def tran(self):
         """Trần chi một ngày = trung bình 3 ngày đủ × 1,2."""
-        c = self.db.execute('SELECT sum(chi) FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ?', (self.tu3, self.den3)).fetchone()[0] or 0
+        c = self.db.execute(f'SELECT sum(chi) FROM {nguon_so.ADS} WHERE mess=1 AND ngay BETWEEN ? AND ?', (self.tu3, self.den3)).fetchone()[0] or 0
         return int(c / 3 * HE_SO_TRAN)
 
 
@@ -445,8 +446,8 @@ def api_ke_hoach(x):
 
 def _ngan_sach(db):
     """{(camp, tk): ngân sách ngày đang đặt}. Đặt ở camp thì lấy ở camp, không thì cộng các nhóm."""
-    return {(r[0], r[1]): r[2] or r[3] or None for r in db.execute("""SELECT camp,tk,SUM(CASE WHEN nhom_qc='' THEN ngan_sach END),
-        SUM(CASE WHEN nhom_qc<>'' THEN ngan_sach END) FROM ngan_sach_ads WHERE mess=1 GROUP BY camp,tk""")}
+    return {(r[0], r[1]): r[2] or r[3] or None for r in db.execute(f"""SELECT camp,tk,SUM(CASE WHEN nhom_qc='' THEN ngan_sach END),
+        SUM(CASE WHEN nhom_qc<>'' THEN ngan_sach END) FROM {nguon_so.NGAN} WHERE mess=1 GROUP BY camp,tk""")}
 
 
 @route('GET', '/api/camp/quyet_dinh', quyen='ms_camp', nho_ca=True)
@@ -472,7 +473,7 @@ def api_quyet_dinh(x):
         ds.append({k: r.get(k) for k in lay} | viec(r, s.co_don_den >= s.nay) | dict(theo=theo, ngan_sach=goc, da_dat=bool(dat), ngan_sach_moi=int(round(goc * (100 + r['pt']) / 100, -4) if r['pt'] > -100 else 0)
                                                                                     if r['pt'] else goc))
     ds.sort(key=lambda r: (NHOM_VIEC.index(r['nhom']), r['hanh_dong'] != 'tat', not r['trien_vong'], -(r['chi3'] or 0)))
-    nap = db.execute("SELECT max(luc) FROM nap_ads WHERE bang IN('ads','ds') AND so>0").fetchone()[0] or ''
+    nap = _nap_luc(db)
     return kh | dict(chay=ds, moc=moc, anh_qc=anh_qc.cua_ma(db), dang_chi_nay=round(sum(max(r['ngan_sach_tb'], NS_MOI) if r['moi_chay'] else r['ngan_sach_tb'] for r in _chua_len(kh['ds'], chay))),
                      tre=max(0, (core.dt.date.fromisoformat(s.nay) - core.dt.date.fromisoformat(s.ngay_du)).days - 1),
                      lap_cu=any(r['tt'] == 'de_xuat' and r['sua_luc'] < nap for r in kh['ds']))
@@ -682,7 +683,7 @@ def api_da_lam(x):
     camp, tk, hd, lam = chuoi(b.get('camp'), 300), chuoi(b.get('tk'), 80), b.get('hanh_dong'), int(bool(b.get('da_lam', True)))
     if hd not in LENH:
         raise Loi('Lệnh chưa đúng')
-    if not db.execute('SELECT 1 FROM ads_ngay WHERE camp=? AND tk=? LIMIT 1', (camp, tk)).fetchone():
+    if not db.execute(f'SELECT 1 FROM {nguon_so.ADS} WHERE camp=? AND tk=? LIMIT 1', (camp, tk)).fetchone():
         raise Loi('Không thấy camp này trong số liệu, hãy tải lại', 409)
     ghi_da_lam(db, camp, tk, hd, lam, x.user['id'])
     return dict(ok=True)

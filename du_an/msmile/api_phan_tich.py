@@ -9,7 +9,7 @@ from functools import lru_cache
 from crm import core
 from crm.core import Loi, bo_dau, chuoi, doc_int, nhat_ky, route
 
-from . import ads, ads_that, anh_qc
+from . import ads, ads_that, anh_qc, nguon_so
 from .api_ads import _khoang, _nap_luc
 from .api_camp import _nguoi
 from .api_nap_ads import KHOA_TEN_PAGE
@@ -45,6 +45,9 @@ class Nguon:
 SHEET = Nguon('ads_ngay', 'ds_dong', 'ngan_sach_ads', """d.sdt<>'' AND (EXISTS(SELECT 1 FROM ds_dong t WHERE t.sdt=d.sdt AND t.chot=1 AND t.ngay<d.ngay)
               OR EXISTS(SELECT 1 FROM customers c WHERE c.phone=d.sdt AND c.mua_dau<>'' AND substr(c.mua_dau,1,10)<d.ngay))""", lambda db: ads.NGAY_CO_ID, lambda db: _ten_pos(db))
 THAT = Nguon(ads_that.ADS, ads_that.DON, ads_that.NGAN, ads_that.CU, ads_that.co_id, ads_that.ten_page, ads_that.thieu_fb, True)  # đơn POS Cake và Facebook
+# Nguồn của mọi màn: từ nguon_so.MOC là đơn POS Cake và Facebook, trước đó là bảng cũ
+CHUNG = Nguon(nguon_so.ADS, nguon_so.DON, nguon_so.NGAN, f"(CASE WHEN d.kh IS NULL THEN ({SHEET.cu}) ELSE {THAT.cu} END)", *(
+    (ads_that.co_id, lambda db: _ten_pos(db) | ads_that.ten_page(db), ads_that.thieu_fb) if nguon_so.CO_POS else (SHEET.co_id, SHEET.ten_page)))
 
 
 def ty_le_ads(chi, dt):
@@ -81,7 +84,7 @@ def _ten_pos(db):
     return {p: t for p, t in ra.items() if list(ra.values()).count(t) == 1}
 
 
-def ten_goi(db, g=SHEET):
+def ten_goi(db, g=CHUNG):
     """Chữ đi kèm để đỡ phải nhớ số: tên Page (gõ tay, rồi tới Sheet, rồi tới POS) và 4 số cuối ID tài khoản."""
     r = {k: json.loads(v) for k, v in db.execute('SELECT key,value FROM settings WHERE key IN (?,?)', (KHOA_TEN_PAGE, KHOA_PAGE_TAY))}
     page = g.ten_page(db) | r.get(KHOA_TEN_PAGE, {}) | r.get(KHOA_PAGE_TAY, {})
@@ -137,7 +140,7 @@ def canh_tat(d, n, so_ngay):
     return None
 
 
-def _trang_thai_camp(db, g=SHEET):
+def _trang_thai_camp(db, g=CHUNG):
     """{(camp, tk): đang bật, số ngày có chi, ngân sách ngày, nhom: {tên nhóm: ngân sách}, loai: {(mã, Page)}}.
     Trạng thái lấy ở dòng mới nhất của từng nhóm: camp hôm nay chưa tiêu đồng nào vẫn là đang bật.
     Ngân sách lấy ở tab "Ngân sách Ads"; tab đó chỉ ghi camp đang bật nên có mặt cũng là đang bật."""
@@ -205,7 +208,7 @@ def _loc(q):
     return loc
 
 
-def _luy_ke(db, den, dk, hop_camp, theo_camp, g=SHEET, moc_id=ads.NGAY_CO_ID):
+def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID):
     """Số cộng dồn tới ngày den: từ đầu kỳ (ngày 15), từ đầu tháng, từ đầu. Kỳ đứng trước vì đội tính tiền theo kỳ. Cùng bộ lọc với cả màn.
     phi: cộng tiền chi của từng camp ở những ngày camp đó không ra đơn nào. phi_chac: phần của camp chưa ra đơn nào trong cả khoảng cộng dồn.
     Trước moc_id đơn chưa ghi đủ ID quảng cáo, tính vào thì camp nào cũng thành lãng phí, nên bắt đầu từ ngày đó."""
@@ -260,7 +263,7 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=SHEET, moc_id=ads.NGAY_CO_ID):
     return muc
 
 
-def _ngan(db, den, dk, hop_camp, khoa, caps, g=SHEET, moc_id=ads.NGAY_CO_ID, qc=''):
+def _ngan(db, den, dk, hop_camp, khoa, caps, g=CHUNG, moc_id=ads.NGAY_CO_ID, qc=''):
     """{cấp: {khóa dòng: {số ngày: chi, dt, don, roas, chi_truoc, dt_truoc}}} của 3, 5, 7 ngày tới ngày den. *_truoc: đúng từng ấy ngày liền trước.
     ss: ROAS 5, 7 ngày so với ROAS 3 ngày, như cột "ROAS 7 ngày" của Sheet. Khoảng chạm vào trước moc_id thì đơn thiếu ID, không so."""
     moi = lambda: {n: dict(chi=0, dt=0, don=0, chi_truoc=0, dt_truoc=0) for n in NGAN}  # noqa: E731
@@ -307,7 +310,7 @@ def _luy_so(t):
                 hoa_hong=hoa_hong(t['chi'], t['dt']) if t['chi'] or t['dt'] else None, phi_pt=_chia(t['phi'], t['chi']))
 
 
-def tinh(db, tu, den, loc, cap='camp', g=SHEET, chi_don=False, ben_trong=None):
+def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
     """ben_trong: {nấc: tên}, chỉ trả bảng của những dòng nằm trong đó, cùng cách tính nên cộng lại đúng bằng dòng vừa bấm.
     chi_don: chỉ trả danh sách đơn đứng sau các con số, cùng bộ lọc nên cộng lại luôn khớp với ô trên màn."""
     if cap not in CAP or (cap == 'qc' and not g.co_qc):
@@ -535,10 +538,10 @@ def phan_tich_that(x):
 
 def _ds_don(x, g):
     """Mọi đơn trong khoảng và bộ lọc đang xem. Tên, số điện thoại khách chỉ trả cho người xem được đơn của cả đội."""
-    ds, xem, that = tinh(x.db, *_khoang(x.q), _loc(x.q), g=g, chi_don=True), x.co('don') and x.co('xem_het'), g is THAT
+    ds, xem = tinh(x.db, *_khoang(x.q), _loc(x.q), g=g, chi_don=True), x.co('don') and x.co('xem_het')
     ids = json.dumps([d['id'] for d in ds])
     them = {r[0]: r for r in x.db.execute('''SELECT o.id,k.name,o.ma_ngoai ma,o.status FROM orders o JOIN customers k ON k.id=o.customer_id
-        WHERE o.id IN(SELECT value FROM json_each(?))''' if that else "SELECT id,ten name,'' ma,trang_thai status FROM ds_dong WHERE id IN(SELECT value FROM json_each(?))", (ids,))}
+        WHERE o.id IN(SELECT value FROM json_each(?1)) UNION ALL SELECT -id,ten,'',trang_thai FROM ds_dong WHERE id IN(SELECT -value FROM json_each(?1) WHERE value<0)''', (ids,))}
     for d in ds:
         m, sdt = them.get(d['id']), d.pop('sdt')
         d['tt'] = m['status'] if m else ''
@@ -549,7 +552,7 @@ def _ds_don(x, g):
 
 @route('GET', '/api/ads/phan_tich/don', quyen='ms_ads')
 def don_sheet(x):
-    return _ds_don(x, SHEET)
+    return _ds_don(x, CHUNG)
 
 
 @route('GET', ads_that.GOC + '/don', quyen='ms_ads')

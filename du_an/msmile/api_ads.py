@@ -4,6 +4,9 @@ from crm.core import Loi, cong_ngay, doc_ngay
 
 
 def _nap_luc(db):
+    from . import ads_that, nguon_so  # nạp muộn để khỏi vòng
+    if nguon_so.CO_POS:
+        return ads_that.nap_luc(db)
     return db.execute("SELECT MAX(luc) FROM nap_ads WHERE bang IN('ads','ds') AND so>0").fetchone()[0] or ''
 
 

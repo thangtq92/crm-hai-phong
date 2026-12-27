@@ -66,7 +66,7 @@ class Tam:
         for m in mon:
             self.them('don_dong', order_id=oid, ma=m[0], so_luong=m[1], gia=m[2], mau_sac=m[3] if len(m) > 3 else '', size=m[4] if len(m) > 4 else '')
         if dp is not None:
-            self.them('don_pos', **{**dict(order_id=oid, shop='S1', ma=f'P{oid}', tt_goc=0), **dp})
+            self.them('don_pos', **{**dict(order_id=oid, shop='S1', ma=f'P{oid}', tt_goc=1), **dp})
         return oid
 
     def chay(self, ma):

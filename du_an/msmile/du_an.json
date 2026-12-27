@@ -245,6 +245,9 @@
   "pancake": {
    "shop": "",
    "giu_don_cu": true,
+   "tinh_tu": "2026-11-27",
+   "cho_rieng": true,
+   "ads_can_id": true,
    "day": true
   }
  },
@@ -287,7 +290,7 @@
   "doi-hang.css",
   "nap-so-lieu.css"
  ],
- "luu_y_bao_cao": "Màn này chỉ tính đơn mới: tạo trong CRM hoặc lấy từ POS Cake. Số cũ nạp từ Google Sheet xem ở Phân tích Ads.",
+ "luu_y_bao_cao": "Từ 27/11/2026 số lấy từ POS Cake. Ngày trước đó xem ở Phân tích Ads.",
  "tat_man": [
   "bao-cao"
  ]

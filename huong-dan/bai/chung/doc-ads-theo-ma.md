@@ -9,10 +9,10 @@ tiep: tang-tat-len-camp, vi-sao-so-khac-nhau, noi-pos-cake
 ---
 Số đơn Facebook báo thường khác số đơn thật. Hai màn này ghép tiền quảng cáo với đơn thật, để bạn biết mã hàng, trang và tài khoản nào đang có lãi.
 
-Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng. Hai màn dùng giống nhau, chỉ khác nơi lấy số:
+Màn này chỉ hiện ở dự án có bật phần quảng cáo theo mã hàng. Hai màn dùng chung một nguồn: đơn lấy từ POS Cake, tiền chi lấy từ Facebook. Đơn hủy, đơn hoàn đã trừ ra, đơn chờ xác nhận chưa cộng.
 
-- **Ads từ POS, Facebook**: đơn lấy từ POS Cake, tiền chi lấy từ Facebook. Đơn hủy, đơn hoàn đã trừ ra.
-- **Phân tích Ads**: số lấy từ Google Sheet hoặc tệp đã nạp. Đơn đã chốt, chưa trừ hàng hoàn.
+- **Ads từ POS, Facebook**: có thêm phần nối Facebook và nút lấy số mới.
+- **Phân tích Ads**: chỉ để xem. Những ngày trước khi nối Facebook vẫn xem được, theo số đã nạp từ bảng cũ.
 
 ## Bước 1: Nhìn bốn số lớn
 
@@ -49,10 +49,10 @@ Xem theo mã hàng, 7 ngày: mã 01 chi 6 triệu, ROAS 6. Mã 03 chi 4 triệu,
 - Nhìn dòng chữ dưới tên màn để biết số đã đủ tới ngày nào.
 - So cột 3 ngày với cột 7 ngày. Đang giảm thì theo dõi sát, đừng vội tăng tiền.
 - Nhiều tin nhắn mà không có đơn: xem lại khâu tư vấn trước khi đổ lỗi cho quảng cáo.
-- Đơn không ghi quảng cáo nào thì nằm ở phần Zalo, Gọi điện, Khác. Phần này lớn bất thường thì kiểm lại cách tạo đơn.
+- Đơn không ghi quảng cáo nào thì nằm ở phần Tự nhiên, Zalo. Phần này lớn bất thường thì kiểm lại cách tạo đơn.
 
 :::luu-y
-Hai màn lấy số từ hai nơi nên có thể khác nhau. Cả đội nên thống nhất dùng một màn khi họp.
+Hai màn cùng ngày phải ra cùng một số. Thấy khác nhau thì xem hai màn có đang lọc giống nhau không, rồi báo quản lý.
 :::
 :::do
 Bạn nói được trong một phút: mã nào nên thêm tiền, camp nào cần xem lại, và số đang đủ tới ngày nào.

@@ -587,6 +587,12 @@ document.addEventListener('load', e => {
   _daNho.add(m[1]);
   _dangNho = _dangNho.then(async () => { try { await api.tep('/api/anh?nho=' + m[1], await thuNho(await (await fetch(e.target.src)).blob(), 400, true)); } catch { /* không sao, vẫn hiện ảnh lớn */ } });
 }, true);
+/* Mọi ảnh tải lên đi qua đây: cạnh dài tối đa 1920 (đủ xem HD), nhắm dưới 400 KB. Ảnh vốn đã nhẹ thì giữ nguyên */
+async function nenAnh(f) {
+  const web = /(jpeg|png|webp)$/.test(f.type); if (web && f.size < 3e5) return f;
+  let n; for (const canh of [1920, 1600, 1280]) if ((n = await thuNho(f, canh)).size < 4e5) break;
+  return web && f.size < n.size ? f : n;
+}
 /* Thu ảnh trong trình duyệt. vuong = cắt vuông giữa ảnh */
 async function thuNho(file, canh, vuong = false) {
   let a; try { a = await createImageBitmap(file); } catch { throw new Error('Không mở được ảnh này. Dùng ảnh JPG, PNG hoặc WebP'); }
@@ -726,6 +732,14 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
       if (ban && d.ban !== ban) coBan(); else ban = d.ban;
       v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }
     } catch { /* mất mạng: lượt sau hỏi lại */ } finally { dang = false; }
+  };
+  /* Dòng nguồn số, xem nguon_so.py */
+  App.nguonSo = async (sau, tu, den) => {
+    if (!sau || App.koNguon) return;
+    const k = sau.dataset.nguon = tu + '|' + den, n = await api.get('/api/nguon_so', tu && den ? { tu, den } : {}).catch(() => 0);
+    if (sau.dataset.nguon !== k) return;
+    sau.parentNode?.querySelector('.nguon-so')?.remove();
+    if (n.dong) sau.insertAdjacentHTML('afterend', html`<p class="nguon-so">${n.dong.map(t => html`<span>${t}</span>`)}</p>`); else App.koNguon = !!n;
   };
   setInterval(() => App.nhip(), 5000);
   document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true));

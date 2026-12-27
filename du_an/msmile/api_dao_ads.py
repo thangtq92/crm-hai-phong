@@ -6,7 +6,7 @@ from datetime import date
 
 from crm.core import Loi, cong_ngay, hom_nay, route
 
-from . import ads, ads_cay, anh_qc, api_camp, fb_kho, fb_lenh  # noqa: F401  ads_cay, fb_kho, fb_lenh: các đường dẫn /api/fb/...
+from . import ads, ads_cay, anh_qc, api_camp, fb_kho, fb_lenh, nguon_so  # noqa: F401  ads_cay, fb_kho, fb_lenh: các đường dẫn /api/fb/...
 from . import api_phan_tich as pt
 from .api_ads import _khoang, _nap_luc
 
@@ -17,9 +17,9 @@ HOA_VON = pt.HOA_VON
 def _tung_ngay(db, tu, den):
     """{(camp, tk): {ngày: [chi, doanh thu, đơn]}}, cùng điều kiện với api_phan_tich.tinh."""
     ra = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
-    for r in db.execute('SELECT camp,tk,ngay,SUM(chi) FROM ads_ngay WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay', (tu, den)):
+    for r in db.execute(f'SELECT camp,tk,ngay,SUM(chi) FROM {nguon_so.ADS} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay', (tu, den)):
         ra[(r[0], r[1])][r[2]][0] = r[3] or 0
-    for r in db.execute("""SELECT camp,tk,ngay,SUM(doanh_thu),COUNT(*) FROM ds_dong
+    for r in db.execute(f"""SELECT camp,tk,ngay,SUM(doanh_thu),COUNT(*) FROM {nguon_so.DON}
                            WHERE chot=1 AND mess=1 AND camp<>'' AND ngay BETWEEN ? AND ? GROUP BY camp,tk,ngay""", (tu, den)):
         ra[(r[0], r[1])][r[2]][1:] = [r[3] or 0, r[4]]
     return ra
@@ -71,9 +71,9 @@ def tong_quan(x):
     if not ads.ngay_du(db):
         return {'co': False}
     tu, den = {'nay': (nay, nay), 'qua': (qua, qua)}.get(k) or ads.khoang(db, '3ngay' if k == 'ba' else '7ngay')
-    if tu > (db.execute('SELECT MAX(ngay) FROM ads_ngay').fetchone()[0] or ''):
+    if tu > (db.execute(f'SELECT MAX(ngay) FROM {nguon_so.ADS}').fetchone()[0] or ''):
         return {'co': False, 'tu': tu, 'den': den}
     t = pt.tinh(db, tu, den, pt._loc({}), 'camp')
-    co_don = (db.execute('SELECT MAX(ngay) FROM ds_dong').fetchone()[0] or '') >= tu  # có chi mà chưa nạp đơn thì chưa thể nói lỗ hay lãng phí
+    co_don = (db.execute(f'SELECT MAX(ngay) FROM {nguon_so.DON}').fetchone()[0] or '') >= tu  # có chi mà chưa nạp đơn thì chưa thể nói lỗ hay lãng phí
     return dict(co=True, co_don=co_don, tu=tu, den=den, dt_tong=t['dt_tong'], don_tong=t['don_tong'], hoa_von=round(HOA_VON, 2), lang_phi={k: t['lang_phi'][k] for k in ('chi', 'camp', 'pt')},
                 tong={k: t['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'chi_don', 'tb_don', 'ty_le', 'hoa_hong', 'danh_gia')})

@@ -178,7 +178,7 @@ const Hinh = (() => {
       const tai = async () => {
         const l = ++luot; if (k !== 'chon') [tu, den] = ky.khoang(k); /* mở qua nửa đêm thì sang ngày mới */
         const d = await App.nap(than, () => api.get('/api/dashboard', { tu, den }));
-        if (l === luot) { dl = d; veThan(); }
+        if (l === luot) { dl = d; veThan(); App.nguonSo($('.thanh-ky', el), tu, den); }
       };
       const danhDau = (ghi = true) => { datKy(el, k, tu, den); if (ghi) history.replaceState(null, '', '#dashboard?' + thamKy(k, tu, den)); };
       const doi = async r => {

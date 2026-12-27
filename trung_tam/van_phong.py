@@ -115,4 +115,4 @@ def xem(x):
     sk.sort(key=lambda s: s[0])
     return {'ngay': ngay, 'nay': nay, 'luc': bay_gio(), 'quan_so': quan_so if nay else None, 'nguoi': ra, 'viec': sk, 'khong_gio': khong_gio,
             'phong': [r[0] for r in N.db().execute('SELECT ten FROM phong ORDER BY id')], 'mo_ta': vp_phong.mo_ta(), 'chung': vp_phong.so_chung(x) if nay else None,
-            'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'loi': viec[d['ma']] if isinstance(viec[d['ma']], str) else '', 'so': vp_phong.so_du_an(so_da[d['ma']], nay)} for d in ds]}
+            'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'loi': viec[d['ma']] if isinstance(viec[d['ma']], str) else '', 'nguon': so_da[d['ma']].get('nguon') if isinstance(so_da[d['ma']], dict) else None, 'so': vp_phong.so_du_an(so_da[d['ma']], nay)} for d in ds]}
