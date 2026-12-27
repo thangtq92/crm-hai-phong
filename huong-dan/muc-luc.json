@@ -69,6 +69,7 @@
     "chon": "mot-ngay-voi-crm",
     "tong-quan": "nhin-ca-cong-ty",
     "muc-tieu": "giao-viec-theo-muc-tieu",
+    "bo-nao": "ban-do-bo-nao",
     "van-phong": "nhin-ca-cong-ty#xem-van-phong-dang-lam-gi",
     "nhan-vien": "ho-so-nhan-vien",
     "cham-cong": "cham-cong#dat-ca-lam",
@@ -236,6 +237,7 @@
           "bai": [
             "doc-so-moi-sang",
             "nhin-ca-cong-ty",
+            "ban-do-bo-nao",
             "ban-do-giao-hang",
             "vi-sao-so-khac-nhau",
             "tim-cho-bat-thuong"
