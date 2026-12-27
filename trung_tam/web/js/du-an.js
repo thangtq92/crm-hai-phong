@@ -107,7 +107,7 @@
     ds: () => html`<div class="luoi">${[['nguon', 'Nguồn khách'], ['ly_do', 'Lý do chưa mua']].map(([k, t]) => o(t, html`<textarea data-g="${k}" data-dong-chu rows="${Math.min(12, Math.max(6, S[k].length + 1))}">${S[k].join('\n')}</textarea>`, { goi: 'Mỗi dòng một mục' }))}</div>`,
     ql: () => {
       const toi = App.me.id, khac = S.quan_ly !== toi;
-      return html`<div class="luoi mot">${o('Người quản lý', html`<select data-g="quan_ly" data-so data-ve>${dsNguoi.map(n => html`<option value="${n.id}" ${n.id === S.quan_ly ? 'selected' : ''}>${n.ten}${n.id === toi ? ' (tôi)' : ''} · ${n.ten_dang_nhap}</option>`)}</select>`, { goi: 'Người này có toàn quyền trong dự án. Nhân viên khác thêm sau ở màn Nhân sự.' })}
+      return html`<div class="luoi mot">${o('Người quản lý', html`<select data-g="quan_ly" data-so data-ve>${dsNguoi.map(n => html`<option value="${n.id}" ${n.id === S.quan_ly ? 'selected' : ''}>${n.ten}${n.id === toi ? ' (tôi)' : ''} · ${n.ten_dang_nhap}</option>`)}</select>`, { goi: `Người này có toàn quyền trong dự án. ${laDv() ? '' : 'Nhân viên khác thêm sau ở màn Nhân sự.'}` })}
         ${khac ? html`<label class="cong-tac"><input type="checkbox" data-g="kem_toi" data-co ${S.kem_toi ? 'checked' : ''}><span>Cho cả tôi vào quản lý dự án này</span></label>` : ''}</div>`;
     },
     lai: () => {

@@ -656,7 +656,8 @@ def tao(x):
             if logo:
                 _ghi_tep(os.path.join(tam, 'hinh', logo[0]), logo[1])
             else:
-                shutil.copyfile(os.path.join(_mau(), 'hinh', 'logo.png'), os.path.join(tam, 'hinh', 'logo.png'))
+                rieng = os.path.join(_mau(), 'hinh', 'logo-dich-vu.png')  # gói đưa lên không mang hình, máy cũ có thể chưa có tệp này
+                shutil.copyfile(rieng if dv and os.path.isfile(rieng) else os.path.join(_mau(), 'hinh', 'logo.png'), os.path.join(tam, 'hinh', 'logo.png'))
             _ghi_tep(_dau_vet(), _ra_json({'ma': ma}))
             os.rename(tam, _thu_muc(ma))
         except OSError as e:

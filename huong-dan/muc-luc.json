@@ -21,7 +21,7 @@
       "do-cham-lai"
     ]
   },
-  "man": {
+  "man": { "ke-hoach": "du-an-dich-vu", "cho-duyet": "du-an-dich-vu#hai-lan-duyet", "tri-thuc": "du-an-dich-vu#kho-tri-thuc",
     "trang-toi": "trang-cua-toi",
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
     "dashboard": "doc-so-moi-sang",
@@ -244,7 +244,7 @@
           "tom": "Cả công ty cùng nhìn một đích, ai cũng biết tuần này làm gì.",
           "bai": [
             "giao-viec-theo-muc-tieu",
-            "viec-duoc-giao"
+            "viec-duoc-giao", "du-an-dich-vu"
           ]
         },
         {

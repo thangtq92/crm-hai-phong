@@ -215,3 +215,14 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - GET /tt/api/ns/bang/thang (không có `nv`) thêm `tung_ngay` [{ngay, dung, tre, thieu, vang, nghi}] và `hay_tre` [{nv, lan, phut}] tới 6 người; đếm ở phòng chính, không theo `nhom`; `tre` gồm cả về sớm.
 - GET /tt/api/ns/luong/thang thêm `co_luong`, `theo_phong` [{id, ten, nguoi, chi_phi}] cả công ty, `truoc` tới 5 tháng đã duyệt [{thang, thuc_linh, nguoi}] theo `phong`. Nhân sự (chỉ xem mức lương) không nhận các trường này.
 - GET /tt/api/so-loi thêm `hinh` {theo_ngay 14 ngày [{ngay, lan}] theo `ma`; theo_da {ma: số lỗi} ở mục đang xem}.
+
+## Dự án loại Dịch vụ (27/12)
+`du_an.json` có `loai: "dich_vu"` và `dich_vu {khach, doi_lam, nhom[], giai_doan[{ten, tu, den}], hang_muc[{ten, gd: chỉ số, nhom, han, khach_duyet}], cau_cam[]}`. Kế hoạch chỉ nạp một lần khi cơ sở dữ liệu còn trống. Dự án loại này chỉ mở các đường trong `dv_quyen.DUONG`; vai trò ở `dv_quyen.CO_SAN`. Trạng thái hạng mục `tt`: 0 đang làm, 1 chờ Hải Phong, 2 chờ khách, 3 xong.
+- GET /api/dv/tong (`dashboard`): số chung, `cho_hp_ds`, `cho_khach_ds`, `tre_ds`, `sap_ds` (tới 8 dòng), `nguoi` [{id, ngoai, so, tre}].
+- GET /api/dv/hm `?q= &gd= &tt=0..3|mo|tre|cho &lam=<id>|toi|ngoai|chua &nhom= &xep=han|moi|cho &trang= &moi_trang=` → {ds, tong, trang, moi, so {tong, lam, hp, khach, xong, tre}, gd, nhom}. Không có `xem_het` thì chỉ thấy phần mình làm. Mỗi dòng có `nut`: việc người xem được bấm.
+- GET /api/dv/hm/mot?id=, GET /api/dv/chon (`hm_giao`).
+- POST /api/dv/hm (`hm_giao`) thêm, sửa; sửa phải gửi `updated`, lệch thì 409. POST /api/dv/hm/buoc {id, viec: gui|duyet|tra|khach_duyet|khach_tra|mo_lai, nd, link}. POST /api/dv/hm/loi {id, nd} ghi chú nội bộ. POST /api/dv/hm/bo {id}.
+- POST /api/dv/gd {id?, ten, tu, den}, POST /api/dv/gd/bo {id} (`hm_giao`).
+- GET /api/dv/tri `?loai=tl|so|cam`, POST /api/dv/tri, /api/dv/tri/bo (`tri_sua`), POST /api/dv/tri/soi {nd} → {thay[], so_cau}.
+- Nội bộ: GET /noi-bo/dv/doi?v= (hạng mục đổi sau số `v`), POST /noi-bo/dv/buoc {id, viec, nguoi, nd, link}. GET /noi-bo/toan-canh thêm `dich_vu`, và `nguoi` là mọi thành viên với tiền, đơn, khách bằng null.
+- Trung tâm: hạng mục có người làm thì có một phiếu `giao_viec` (cột `da_id`, `hm_id`), xem `viec_dv.py`; phiếu này sửa ở kế hoạch, sửa ở Trung tâm trả 409. GET /tt/api/tong-quan: `ds` chỉ dự án bán lẻ, thêm `dv` [{ma, ten, logo, trang_thai, vao, luc, so}]. GET /tt/api/du-an/khung?loai=dich_vu; POST /tt/api/du-an/tao và /sua nhận `loai: "dich_vu"`, xem `du_an_dv.py`. GET /tt/api/trang-toi: `cty.dv`.

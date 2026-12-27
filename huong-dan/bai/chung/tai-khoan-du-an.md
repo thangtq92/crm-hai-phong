@@ -97,7 +97,7 @@ Màn Dự án dành cho Chủ hệ thống.
 
 :::hinh ht-du-an Màn Dự án
 tt | Trạng thái | Đang chạy là bình thường. Gặp lỗi thì báo người phụ trách kỹ thuật.
-vao | [[Vào]] | Mở dự án để làm việc. Cạnh đó có lối tắt tới Khách, Đơn, Báo cáo.
+vao | [[Vào]] | Mở dự án để làm việc. Cạnh đó có lối tắt tới các màn hay dùng.
 tl | [[Thiết lập]] | Sửa tên, thông tin khách, mốc chăm, nguồn khách.
 them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
 tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
@@ -105,7 +105,9 @@ tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
 
 ### Tạo dự án mới
 
-Bấm [[Tạo dự án]], làm lần lượt bảy bước. Phần chưa có số liệu thì để sau.
+Bấm [[Tạo dự án]]. Bước đầu chọn loại: [[Bán lẻ]] cho nhãn hàng bán tới người mua, [[Dịch vụ cho công ty khác]] cho dự án Hải Phong nhận làm. Loại tạo xong không đổi được. Dự án dịch vụ xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
+
+Với dự án bán lẻ, làm tiếp bảy bước dưới đây. Phần chưa có số liệu thì để sau.
 
 :::luong
 Tên | Tên, logo và đường dẫn. Đường dẫn tạo xong không đổi được, nên xem kỹ

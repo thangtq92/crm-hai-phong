@@ -86,6 +86,14 @@ def du_an(noi):
             j = {**json.load(f), **them}
         with open(p, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(j, f, ensure_ascii=False, indent=1)
+    c = os.path.join(noi, 'mau-dv')  # loại Dịch vụ, người và trạng thái do gieo/viec_dv.py điền
+    os.makedirs(os.path.join(c, 'hinh'))
+    shutil.copyfile(os.path.join(mau, 'hinh', 'logo-dich-vu.png'), os.path.join(c, 'hinh', 'logo.png'))
+    hm = (('Hồ sơ giới thiệu công ty', 'Tài liệu', 0), ('Video giới thiệu nhà máy', 'Video', 0), ('Trang chủ website', 'Website', 0), ('Bộ câu hỏi thường gặp', 'Tài liệu', 0), ('Mười bài giới thiệu dịch vụ', 'Nội dung', 1), ('Kịch bản gọi khách cũ', 'Bán hàng', 1), ('Kế hoạch giai đoạn sau', 'Kế hoạch', 1))
+    with open(os.path.join(c, 'du_an.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump({'ma': 'mau-dv', 'ten': 'Dự án mẫu 3', 'loai': 'dich_vu', 'mo_ta': 'Làm marketing cho khách', 'logo': 'hinh/logo.png', 'mau': '#1b3a6b', 'dich_vu': {
+            'khach': 'Khách mẫu', 'doi_lam': '', 'nhom': sorted({x[1] for x in hm}), 'giai_doan': [{'ten': 'Nền tảng'}, {'ten': 'Mở rộng'}],
+            'hang_muc': [{'ten': a, 'nhom': b, 'gd': g} for a, b, g in hm], 'cau_cam': ['tốt nhất', 'số 1']}}, f, ensure_ascii=False, indent=1)
 
 
 def cho_san(dl, ds, giay=150):
@@ -94,8 +102,11 @@ def cho_san(dl, ds, giay=150):
     while True:
         so = {}
         for ma in ds:
+            if not os.path.isfile(os.path.join(dl, ma, 'crm.db')):  # dự án không có dữ liệu chép sẵn: máy đang tạo
+                so[ma] = (0, 0)
+                continue
             c = sqlite3.connect(os.path.join(dl, ma, 'crm.db'), timeout=10)
-            so[ma] = c.execute("SELECT COUNT(*), SUM(name='pos_kho') FROM sqlite_master").fetchone()
+            so[ma] = c.execute("SELECT COUNT(*), SUM(name IN('pos_kho','dv_tri')) FROM sqlite_master").fetchone()
             c.close()
         if so == truoc and all(x[1] for x in so.values()):
             return

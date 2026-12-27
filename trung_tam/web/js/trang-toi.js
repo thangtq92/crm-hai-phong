@@ -36,7 +36,8 @@
 
   const theCong = D => D.cong ? Tam.the({ icon: 'lich', ten: 'Công tháng này tới hôm nay', nut: html`<a href="#bang-cong">Bảng công</a>` }, html`<div class="tto-cong">${Tam.vong({ pt: D.cong.chuan ? D.cong.cong * 100 / D.cong.chuan : 0, so: fmt.so(D.cong.cong), chu: D.cong.chuan ? `trên ${fmt.so(D.cong.chuan)} công` : 'công', mau: '#1c9a6c' })}
       <dl><div><dd class="so">${D.cong.chuoi}</dd><dt>ngày liền đúng giờ</dt></div><div><dd class="so">${fmt.so(D.cong.gio)}</dd><dt>giờ đã làm</dt></div><div><dd class="so ${D.cong.muon ? 'xau' : ''}">${D.cong.muon}</dd><dt>lần đi muộn</dt></div></dl></div>`)
-    : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn`, hinh: ttLogo(d) })) }) : '';
+    : D.cty ? Tam.hang({ icon: 'hop', ten: 'Dự án trong kỳ', het: true, ds: [...[...D.cty.du_an].sort((a, b) => (b.tien || 0) - (a.tien || 0)).map(d => ({ ten: d.ten, phu: d.tien == null ? 'Chưa có số' : `${gonTien(d.tien)}, ${fmt.so(d.don)} đơn`, hinh: ttLogo(d) })),
+      ...(D.cty.dv || []).map(d => ({ ten: d.ten, phu: d.so ? `${d.so.xong}/${d.so.tong} hạng mục xong${d.so.tre ? `, ${d.so.tre} trễ hạn` : ''}` : 'Chưa có số', hinh: ttLogo(d) }))] }) : '';
 
   App.page('trang-toi', {
     ten: 'Trang của tôi', icon: 'nguoi',

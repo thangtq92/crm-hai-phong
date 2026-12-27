@@ -38,7 +38,8 @@ def _bay(cua, den):
 def _cong_ty(x, tu, den):
     """Số cả công ty cho quản lý, từ số đã gom sẵn (so_ngay) nên hiện ngay. Lãnh đạo, Kế toán chỉ thấy dự án mình là thành viên."""
     x.q = {**x.q, 'tu': tu, 'den': den}
-    ds = gom.tong_quan(x)['ds']
+    tq = gom.tong_quan(x)
+    ds = tq['ds']
     if not ds:
         return None
     ids = [r[0] for r in x.db.execute(f"SELECT id FROM du_an WHERE ma IN({','.join('?' * len(ds))})", [d['ma'] for d in ds])]
@@ -49,7 +50,8 @@ def _cong_ty(x, tu, den):
         v = [d[o][k] for d in ds if k in d[o]]
         return sum(v) if v else None
     return {'tien': tong('ky', 'doanh_so'), 'don': tong('ky', 'don_moi'), 'khach': tong('ky', 'khach_moi'), 'tien_truoc': None if any(d['truoc_thieu'] for d in ds) else tong('truoc', 'doanh_so'),
-            'bay': [[n, None, ngay.get(n, 0)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi')} for d in ds]}
+            'bay': [[n, None, ngay.get(n, 0)] for n in N.cac_ngay(_cong(nay, -6), nay)], 'du_an': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'tien': d['ky'].get('doanh_so'), 'don': d['ky'].get('don_moi')} for d in ds],
+            'dv': [{'ma': d['ma'], 'ten': d['ten'], 'logo': d['logo'], 'so': d['so'] and {k: d['so'][k] for k in ('tong', 'xong', 'tre')}} for d in tq['dv']]}
 
 
 def _cong_cua(u):

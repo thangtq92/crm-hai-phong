@@ -59,6 +59,8 @@ vao | [[Vào]] | Mở thẳng dự án đó để xem sâu.
 
 Khối [[Theo dự án]] có bốn góc nhìn: [[Bán hàng]], [[Dòng tiền]], [[Khách cũ]] và [[Quảng cáo, hoa hồng]]. Dự án bán nhiều nhất chưa chắc là dự án tốt nhất: xem thêm hoàn hủy và phần đơn đến từ khách cũ.
 
+Dự án Hải Phong nhận làm cho công ty khác nằm ở khối [[Dự án dịch vụ]] bên dưới: xem tiến độ, phần chờ duyệt và phần trễ hạn. Các dự án này không cộng vào doanh số. Đọc thêm bài [Làm dự án cho công ty khác](du-an-dich-vu).
+
 ## Bước 3: Xem từng người
 
 Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào. Người có nhãn [[Trong ca, chưa mở CRM]] đã vào ca nhưng chưa động tới phần mềm, chưa chắc là không làm việc.

@@ -4,7 +4,7 @@
 App.DaDv = (() => {
   const BUOC = [['ten', 'Tên, khách hàng', 'Làm cho ai, dự án tên gì?'], ['gd', 'Giai đoạn', 'Dự án chia mấy giai đoạn?'], ['hm', 'Hạng mục', 'Phải giao cho khách những gì?'], ['ng', 'Người tham gia', 'Ai làm, ai duyệt?'], ['lai', 'Xem lại', 'Xem lại rồi tạo']];
   const VAI = [['pho_ql', 'Người duyệt', 'lập kế hoạch, giao việc, duyệt'], ['nv', 'Nhân viên làm', 'chỉ thấy phần được giao'], ['ke_toan', 'Kế toán', 'xem tiến độ, không sửa']];
-  const oChonNgay = (g, v, nhan) => html`<input type="date" data-g="${g}" value="${v || ''}" aria-label="${nhan}">`;
+  const oChonNgay = (g, v, nhan) => html`<span class="o-ngay"><input type="date" data-g="${g}" value="${v || ''}" aria-label="${nhan}"><i>${thuNgay(v)}</i></span>`;
   const nutXoa = (g, nhan) => html`<button type="button" class="nut-icon" data-xoa="${g}" aria-label="${nhan}">${icon('dong')}</button>`;
   const luaChon = (ds, gt) => ds.map(([v, t]) => html`<option value="${v}" ${String(v) === String(gt ?? '') ? 'selected' : ''}>${t}</option>`);
   const xong = d => d.dich_vu?.tong ? `${d.dich_vu.xong}/${d.dich_vu.tong}` : '–';

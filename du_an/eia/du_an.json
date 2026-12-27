@@ -1,0 +1,49 @@
+{
+ "ma": "eia",
+ "ten": "EIA",
+ "loai": "dich_vu",
+ "mo_ta": "Giám đốc marketing thuê ngoài",
+ "logo": "hinh/logo.png",
+ "mau": "#1b3a6b",
+ "dich_vu": {
+  "khach": "EIA",
+  "doi_lam": "Đội EIA",
+  "nhom": [
+   "Tài liệu bán hàng",
+   "Video",
+   "Website",
+   "Nội dung",
+   "Bán hàng",
+   "Quy trình",
+   "Kế hoạch"
+  ],
+  "giai_doan": [
+   {
+    "ten": "Giai đoạn 1",
+    "tu": "2026-11-01",
+    "den": "2027-01-31"
+   },
+   {
+    "ten": "Giai đoạn 2",
+    "tu": "2027-02-01",
+    "den": "2027-04-30"
+   },
+   {
+    "ten": "Giai đoạn 3",
+    "tu": "2027-05-01",
+    "den": "2027-07-31"
+   },
+   {
+    "ten": "Giai đoạn 4",
+    "tu": "2027-08-01",
+    "den": "2027-10-31"
+   }
+  ],
+  "hang_muc": [],
+  "cau_cam": [
+   "cam kết",
+   "số 1",
+   "duy nhất"
+  ]
+ }
+}

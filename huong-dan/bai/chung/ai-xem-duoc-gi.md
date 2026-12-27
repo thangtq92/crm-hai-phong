@@ -20,6 +20,8 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 | [[Chăm sóc khách]] | Khách của mình, không nhập tệp Excel |
 | [[Marketing]] | Nội dung, quảng cáo, nghiên cứu. Không thấy khách |
 
+Dự án dịch vụ có bộ vai trò riêng, xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
+
 ## Khi vai trò có sẵn chưa vừa
 
 Mở Cài đặt, mục [[Phân quyền]]. Chỉ người có vai trò Quản lý mới thấy mục này.

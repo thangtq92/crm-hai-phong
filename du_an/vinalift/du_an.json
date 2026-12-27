@@ -1,0 +1,38 @@
+{
+ "ma": "vinalift",
+ "ten": "Vinalift",
+ "loai": "dich_vu",
+ "mo_ta": "Marketing thiết bị nâng hạng nặng",
+ "logo": "hinh/logo.png",
+ "mau": "#1b3a6b",
+ "dich_vu": {
+  "khach": "VINALIFT",
+  "doi_lam": "",
+  "nhom": [
+   "Tài liệu bán hàng",
+   "Video",
+   "Website",
+   "Nội dung",
+   "Bán hàng",
+   "Quy trình",
+   "Kế hoạch"
+  ],
+  "giai_doan": [
+   {
+    "ten": "Nền tảng"
+   },
+   {
+    "ten": "Bằng chứng và tài liệu"
+   },
+   {
+    "ten": "Mở rộng thị trường"
+   }
+  ],
+  "hang_muc": [],
+  "cau_cam": [
+   "hàng đầu",
+   "vượt trội",
+   "tuyệt đối"
+  ]
+ }
+}

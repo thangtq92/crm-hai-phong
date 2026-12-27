@@ -1,0 +1,6 @@
+[
+ {"ten": "dv-loai", "vai": "quantri", "trang": "/admin#du-an?xem=tao", "cho": 3000, "cao": 700, "cat": ".da-phan", "diem": {"le": ".dd-loai label:nth-child(1)", "dv": ".dd-loai label:nth-child(2)", "tiep": ".da-phan [type=submit], .da-phan .nut.chinh"}, "buoc": ["document.querySelector('[name=da-loai][value=dich_vu]').click();await cho(1200)"]},
+ {"ten": "dv-ke-hoach", "vai": "mau-tn", "trang": "/mau-dv/#ke-hoach", "cho": 3500, "cao": 900, "diem": {"loc": "[data-tt]", "tim": ".dv-loc", "gd": "[data-gd]", "them": "[data-them]", "dong": "[data-bang] tbody tr"}, "buoc": []},
+ {"ten": "dv-duyet", "vai": "mau-tn", "trang": "/mau-dv/#cho-duyet", "cho": 3500, "cao": 620, "diem": {"hp": "[data-tab] button:nth-child(1)", "khach": "[data-tab] button:nth-child(2)", "viec": "[data-ds] .nut"}, "buoc": []},
+ {"ten": "dv-tong-quan", "vai": "quantri", "trang": "/admin#tong-quan", "cho": 5000, "cao": 1400, "cat": "[data-dv-khoi]", "diem": {"tien": ".tq-dv", "hp": "[data-nhan='Chờ Hải Phong duyệt']", "tre": "[data-nhan='Trễ hạn']", "vao": "[data-dv-khoi] a.nut"}, "buoc": ["for(const e of document.querySelector('[data-dv-khoi]').parentElement.children)if(!e.matches('[data-dv-khoi]'))e.style.display='none';await cho(400)"]}
+]
