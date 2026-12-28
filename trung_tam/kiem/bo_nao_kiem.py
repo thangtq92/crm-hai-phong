@@ -1,6 +1,7 @@
 """Bản đồ bộ não: nạp, che thông tin nhạy cảm, đánh dấu mục mới, ai xem được gì, nút Cập nhật từ Claude. Dữ liệu trong bài đều là bịa."""
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -132,6 +133,12 @@ with C.May(8799) as m:
     m.kt('sửa chặng đứng trên đề xuất, bỏ trống thì về đề xuất', ch(gd)[1]['chang']['2027-1'] == {'ten': 'Chặng một', 'dich': 'Đích', 'de': False} and ch(gd, ten='', dich='')[1]['chang']['2027-1']['de'])
     m.kt('chặng công ty chỉ Chủ hệ thống đặt', ch(gd, ma='*')[0] == 404 and ch(chu, ma='*')[0] == 200 and '*' not in gd.get('/tt/api/bo-nao/het')[1]['chang'])
     m.kt('quý lạ, thiếu tên bị từ chối', ch(chu, quy='2030-9')[0] == 400 and ch(chu, ten='')[0] == 400)
+
+    # Bối cảnh: mỗi bối cảnh đủ mã vẽ, hình xem thử và kiểu nền
+    js = open(os.path.join(GOC, 'trung_tam/web/js/bo-nao-canh.js'), encoding='utf-8').read()
+    css = open(os.path.join(GOC, 'trung_tam/web/css/bo-nao-canh.css'), encoding='utf-8').read()
+    canh = re.findall(r"\{ ma: '(\w+)', ten:", js)
+    m.kt('bốn bối cảnh đều có hình xem thử, nền riêng', len(canh) == 4 and all(os.path.isfile(os.path.join(GOC, f'trung_tam/web/img/nao-canh-{c}.jpg')) and (c == 'dem' or f'.bn-san.canh-{c}' in css) for c in canh), canh)
 
     # Quyền
     m.kt('nhân viên không vào được phần làm việc', [a.get('/tt/api/bo-nao/het')[0], dat(a, ghim=1)[0], ch(a)[0], a.post('/tt/api/bo-nao/noi-viec', {})[0]] == [403] * 4)

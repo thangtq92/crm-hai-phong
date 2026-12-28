@@ -5,7 +5,7 @@ window.BN = (() => {
   const MAU = ['#2f62b5', '#1f8f7a', '#e2852a', '#7d68c4', '#2d9bc7', '#c9508a', '#b08a2e', '#4f9a3f', '#d0583f', '#5b6fd6', '#3b8ea5', '#a0629a', '#8a7a3c', '#5f7f9c'];
   /* Bỏ dấu từng chữ một để độ dài không đổi, tô được đúng chỗ khớp */
   const boDau = s => Array.from(String(s).normalize('NFC'), c => { const k = c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('đ', 'd'); return k.length === c.length ? k : c; }).join('');
-  _i.ghim = 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7'; _i.duong = 'M5 20c0-5 14-4 14-9s-9-3-9-7M5 20h.1M10 4h.1'; _i.noi = 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1';
+  _i.ghim = 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7'; _i.duong = 'M4 19l5-6 4 3 7-9M15 7h5v5'; _i.cot3 = 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v11h-4z'; _i.lan = 'M3 6h9M3 12h14M3 18h7M16 6h5M14 18h7'; _i.hinh = 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1'; _i.noi = 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1';
   const B = { A, TT, MUC, BUOC, MAU, boDau, D: null, giu: false };
 
   /* ---- Dữ liệu ---- */

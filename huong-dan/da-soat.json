@@ -1,7 +1,7 @@
 {
- "_ban": "3.69",
+ "_ban": "3.72",
  "ai-xem-duoc-gi": {
-  "loi/crm/quyen.py": "f90959f14ad2",
+  "loi/crm/quyen.py": "ef8f6c848840",
   "loi/web/js/phan-quyen.js": "9132c73d39c2",
   "loi/web/js/cai-dat.js": "2cdc89c81f0f"
  },
@@ -9,11 +9,14 @@
   "trung_tam/bo_nao.py": "f5c664a3074a",
   "trung_tam/bo_nao_uu.py": "b55d821c507b",
   "trung_tam/bo_nao_ke.py": "4aa0e9f59a44",
-  "trung_tam/web/js/bo-nao.js": "c8155dc1b848",
-  "trung_tam/web/js/bo-nao-the.js": "526b338abc18",
-  "trung_tam/web/js/bo-nao-duong.js": "b34e249a66c3",
+  "trung_tam/web/js/bo-nao.js": "6bf7f2c4a4dd",
+  "trung_tam/web/js/bo-nao-the.js": "a622a8b4e576",
+  "trung_tam/web/js/bo-nao-duong.js": "aa996cc33f14",
+  "trung_tam/web/js/bo-nao-kieu.js": "b4dba092cd45",
+  "trung_tam/web/js/bo-nao-canh.js": "0e7c59e97f97",
   "trung_tam/web/js/bo-nao-tra.js": "5f4cc0324021",
-  "trung_tam/web/js/bo-nao-3d.js": "cf39d9349f19"
+  "trung_tam/web/js/bo-nao-3d.js": "5f9ed08bdb1b",
+  "trung_tam/web/js/bo-nao-hinh.js": "064f2ed5d702"
  },
  "ban-do-giao-hang": {
   "loi/web/js/ban-do.js": "d45e5aa626a0",
@@ -75,7 +78,7 @@
  "doc-ads-theo-ma": {
   "du_an/msmile/web/js/phan-tich.js": "22ab8122caa5",
   "du_an/msmile/api_phan_tich.py": "26dced4afcf6",
-  "du_an/msmile/ads_that.py": "794f7e781f6e"
+  "du_an/msmile/ads_that.py": "b73e26360d9f"
  },
  "doc-so-moi-sang": {
   "loi/web/js/dashboard.js": "363488579415",
@@ -183,7 +186,7 @@
  },
  "khach-khong-nghe-may": {
   "loi/crm/rules.py": "c161f6199dda",
-  "loi/crm/core.py": "7fee466fa620",
+  "loi/crm/core.py": "0caf6b2ba9a1",
   "loi/web/js/viec.js": "ea11db2382c0",
   "loi/web/js/tien-trinh.js": "1a95e1ab6302"
  },
@@ -219,7 +222,7 @@
   "loi/web/js/don.js": "b6c7c089d97a",
   "loi/web/js/viec.js": "ea11db2382c0",
   "loi/crm/api_don.py": "279b12ff3ce0",
-  "loi/crm/quyen.py": "f90959f14ad2"
+  "loi/crm/quyen.py": "ef8f6c848840"
  },
  "khai-thac-khach": {
   "du_an/msmile/web/js/khai-thac.js": "7ad0d244b38a",
@@ -264,12 +267,12 @@
  },
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "22eae8c7fe10",
-  "trung_tam/toan_canh.py": "943ea7ad5a8a",
+  "trung_tam/toan_canh.py": "7ccc0ba3c311",
   "trung_tam/tai_khoan.py": "87e1c8dca5f3",
   "trung_tam/web/js/vp-khung.js": "d1a1e922a90b",
   "trung_tam/web/js/vp-phong.js": "14850350485b",
   "trung_tam/web/js/vp-boi-canh.js": "689ffa46c178",
-  "trung_tam/van_phong.py": "7ae11cded43f",
+  "trung_tam/van_phong.py": "e16a6bdc5abe",
   "trung_tam/vp_phong.py": "8b79aadce074",
   "trung_tam/viec_nhac.py": "8e2629f4283c"
  },
@@ -317,12 +320,14 @@
   "loi/web/js/don.js": "b6c7c089d97a"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/web/js/suc-khoe.js": "9c9d55395cc3",
+  "trung_tam/web/js/suc-khoe.js": "9c7710af6c4f",
+  "trung_tam/web/js/cai-tien.js": "beb33a6906b5",
+  "trung_tam/cai_tien.py": "ec06a88ac9ea",
   "trung_tam/web/js/so-loi.js": "80727a4c1509",
   "trung_tam/giam_sat.py": "115ed6e43499",
   "trung_tam/soi_tien_trinh.py": "355c1cd4585e",
   "trung_tam/so_loi.py": "c6505ea89058",
-  "trung_tam/suc_khoe.py": "a482e67ae0cf",
+  "trung_tam/suc_khoe.py": "588084cb5497",
   "trung_tam/nhip_song.py": "22ada36f4106",
   "trung_tam/web/js/sa-ban.js": "3a39a9f3ee15",
   "trung_tam/web/js/sa-ban-ve.js": "ea1b41cefe20",
@@ -330,10 +335,10 @@
   "trung_tam/web/js/ket-noi-api.js": "d12aa86c3f1f",
   "trung_tam/web/js/hieu-nang.js": "a8db6d1249c6",
   "trung_tam/hieu_nang.py": "089eb9224afa",
-  "trung_tam/ket_noi_api.py": "a2bf2f77f981",
+  "trung_tam/ket_noi_api.py": "d4d5b69ec712",
   "loi/crm/ket_noi_api.py": "c9dd4abadfd9",
-  "trung_tam/tang_toc.py": "4ec5014d1dae",
-  "loi/crm/tang_toc.py": "d28679b3caf4"
+  "trung_tam/tang_toc.py": "95b65f37dc05",
+  "loi/crm/tang_toc.py": "647cb00d9922"
  },
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "5d9ac5c28f11",
@@ -371,7 +376,7 @@
   "loi/web/js/kiem-so.js": "f2ab980e8b70",
   "loi/crm/api_kiem_so.py": "b14acdb159c4",
   "loi/crm/kiem_so/__init__.py": "c7829d233c4e",
-  "trung_tam/kiem_so.py": "978649ca88dc",
+  "trung_tam/kiem_so.py": "e17eab4e9c27",
   "trung_tam/kiem_so_phep.py": "915568e88188"
  },
  "ton-kho-dut-hang": {
@@ -381,7 +386,7 @@
  },
  "tra-loi-tin-nhan": {
   "loi/web/js/chat.js": "611de35f6c9b",
-  "loi/crm/api_chat.py": "3b2f7d080d22",
+  "loi/crm/api_chat.py": "8ebc5d5bdb87",
   "loi/crm/nguon/pk_chat.py": "dfffc1e86628"
  },
  "trang-cua-toi": {
@@ -389,13 +394,13 @@
   "trung_tam/web/js/vinh-danh.js": "449a032fbd90",
   "trung_tam/web/js/cai-dat-trang-toi.js": "5764ef77eff2",
   "trung_tam/trang_toi.py": "9fadbb99ec17",
-  "trung_tam/vinh_danh.py": "5e5c634bf3a5",
+  "trung_tam/vinh_danh.py": "9ab1ed87130c",
   "trung_tam/mau_hien.py": "89277eaef5ab",
   "trung_tam/cham_ngon.py": "dcfc89b98594",
   "loi/crm/thanh_tich.py": "0fe29ce00265"
  },
  "trao-doi-noi-bo": {
-  "trung_tam/chan_don.py": "9f7d0e8a04b7",
+  "trung_tam/chan_don.py": "8c0a1fc185ed",
   "loi/crm/chong_don.py": "5700f85cae21",
   "loi/web/js/trao-doi.js": "55832e475b51",
   "trung_tam/web/js/trao-doi-man.js": "e3e645406943",
