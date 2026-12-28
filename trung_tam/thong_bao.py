@@ -272,7 +272,10 @@ def xem_luat(x):
 
 @route('POST', '/tt/api/tb/luat', vai=('chu',))
 def dat_luat(x):
+    """Đổi luật một loại {loai}, hoặc cả nhóm một lần {ds: [loại]}: loại hệ thống luôn bật thì chỉ nhận đổi mức."""
     k, b = x.body.get('loai'), x.body
+    if 'ds' in b:
+        return _dat_nhieu(x.user['id'], b)
     if not isinstance(k, str) or k not in LOAI:
         raise Loi('Loại thông báo chưa đúng')
     o = {i: b[i] for i in ('muc', 'bat', 'bat_buoc') if i in b}
@@ -281,9 +284,26 @@ def dat_luat(x):
     if LOAI[k][7] == 2 and ('bat' in o or 'bat_buoc' in o):
         raise Loi('Loại này luôn bật và bắt buộc')
     cai_dat_ht.dat('luat', {**(cu := cai_dat_ht.lay()['luat']), k: {**cu.get(k, {}), **o}})
+    nhat_ky(x.user['id'], cai_dat_ht.VIEC, f"Thông báo “{LOAI[k][1]}”: " + _chu_luat(o))
+
+
+def _chu_luat(o):
     ten = {'gap': 'Gấp', 'lam': 'Cần làm', 'biet': 'Để biết'}
-    nhat_ky(x.user['id'], cai_dat_ht.VIEC, f"Thông báo “{LOAI[k][1]}”: " + ', '.join(
-        f"mức {ten[v]}" if i == 'muc' else ('bật' if v else 'tắt') if i == 'bat' else 'bắt buộc' if v else 'không bắt buộc' for i, v in o.items()))
+    return ', '.join(f"mức {ten[v]}" if i == 'muc' else ('bật' if v else 'tắt') if i == 'bat' else 'bắt buộc' if v else 'không bắt buộc' for i, v in o.items())
+
+
+def _dat_nhieu(uid, b):
+    ds = b['ds']
+    o = {i: b[i] for i in ('muc', 'bat') if i in b}
+    if not isinstance(ds, list) or not 0 < len(ds) <= len(LOAI) or any(not isinstance(k, str) or k not in LOAI for k in ds):
+        raise Loi('Loại thông báo chưa đúng')
+    if len(o) != 1 or o.get('muc', 'gap') not in MUC or not isinstance(o.get('bat', True), bool):
+        raise Loi('Luật thông báo chưa đúng')
+    ds = [k for k in dict.fromkeys(ds) if 'muc' in o or LOAI[k][7] != 2]
+    cu = cai_dat_ht.lay()['luat']
+    cai_dat_ht.dat('luat', {**cu, **{k: {**cu.get(k, {}), **o} for k in ds}})
+    if ds:
+        nhat_ky(uid, cai_dat_ht.VIEC, f'{len(ds)} loại thông báo nhóm “{LOAI[ds[0]][0]}”: {_chu_luat(o)}')
 
 
 # ---------- Vòng nền ----------

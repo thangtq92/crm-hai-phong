@@ -90,6 +90,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 
 ## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
 - Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.
+- `GET /tt/api/tb/luat` → `{ds:[{loai, ten, muc, bat, bat_buoc, he_thong…}]}`, chỉ Chủ hệ thống. `POST tb/luat {loai, muc?, bat?, bat_buoc?}` đổi một loại; `POST tb/luat {ds:[loai…], muc}` hoặc `{ds:[loai…], bat}` đổi cả nhóm một lần (tối đa một thứ mỗi lần, loại hệ thống không tắt được nên giữ nguyên).
 - `GET /tt/api/tb/may` → `{khoa}`; `POST tb/may {dau}` đăng ký máy này, `tb/may/bo {dau}`, `tb/may/thu` (5 giây sau gửi tin thử cho chính mình). Chỉ nhận địa chỉ của dịch vụ đẩy tin đã biết.
 - Trong trang: `App.BM.ting()` kêu, `App.BM.the({khoa, tieu, nd, noi, gap, lau, nut})` hiện thẻ. Màn mới cần báo thì dùng hai hàm này, đừng tự vẽ.
 

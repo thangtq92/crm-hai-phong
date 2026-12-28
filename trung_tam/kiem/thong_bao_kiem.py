@@ -82,6 +82,15 @@ with May(8729) as m:
     chu.post(T + 'tb/luat', {'loai': 'don_kq', 'bat': False})
     don_moi('2027-01-07')
     kt('Chủ tắt cả công ty', len(tin(a, 'don_kq')) == 1 and 'don_kq' not in str(a.get(T + 'tb/cach')[1]))
+    # Đổi cả nhóm một lần: loại hệ thống giữ nguyên bật, danh sách bậy bị từ chối, người thường không đổi được
+    luat = lambda: {i['loai']: i for i in chu.get(T + 'tb/luat')[1]['ds']}
+    r = chu.post(T + 'tb/luat', {'ds': ['don_kq', 'phieu_luong', 'he_thong'], 'bat': False})
+    kt('tắt cả nhóm, loại hệ thống vẫn bật', r[0] == 200 and [luat()[k]['bat'] for k in ('don_kq', 'phieu_luong', 'he_thong')] == [False, False, True], r)
+    chu.post(T + 'tb/luat', {'ds': ['phieu_luong', 'don_cho'], 'muc': 'gap'})
+    kt('đổi mức cả nhóm, giữ bật tắt', [(luat()[k]['muc'], luat()[k]['bat']) for k in ('phieu_luong', 'don_cho')] == [('gap', False), ('gap', True)], luat()['phieu_luong'])
+    kt('danh sách bậy bị từ chối', all(chu.post(T + 'tb/luat', t)[0] == 400 for t in ({'ds': []}, {'ds': 'don_kq', 'bat': True}, {'ds': [{}], 'bat': True}, {'ds': ['la'], 'bat': True}, {'ds': ['don_kq']}, {'ds': ['don_kq'], 'bat': 1}, {'ds': ['don_kq'], 'muc': 'x'}, {'ds': ['don_kq'], 'bat': True, 'muc': 'gap'})))
+    kt('người thường không đổi được cả nhóm', hr.post(T + 'tb/luat', {'ds': ['don_kq'], 'bat': True})[0] == 403)
+    chu.post(T + 'tb/luat', {'ds': ['phieu_luong', 'don_cho'], 'muc': 'lam'}); chu.post(T + 'tb/luat', {'ds': ['phieu_luong'], 'bat': True})
     kt('không tắt được loại hệ thống', chu.post(T + 'tb/luat', {'loai': 'he_thong', 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': 'he_thong', 'muc': 'x'})[0] == 400)
     # ---------- Nhắc giờ làm ----------
     m.gio('2026-12-22T08:30:00')
