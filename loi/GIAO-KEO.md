@@ -37,7 +37,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/viec/thang | thang=YYYY-MM,owner,kind | {ngay:{'YYYY-MM-DD':{tong,follow,cskh,goi,khac}}} việc 'cho' |
 | GET /api/viec/tuan | tu,owner,loai (follow, cskh, goi, khac),moi=6 (≤20) | {ngay:{'YYYY-MM-DD':[viec]}} đủ 7 ngày từ `tu`, mỗi ngày tối đa `moi` việc 'cho'. Số đủ lấy ở viec/thang |
 | GET /api/viec/ma | tu,den,owner,loai | {ids (≤300, việc cũ trước), tong}: mọi việc 'cho' theo bộ lọc của Lịch, để chọn cả danh sách |
-| POST /api/viec/doi_loat | ids (≤300),due,rai=1 (số ngày rải ≤14),nghi_cn (bỏ Chủ nhật),xem (chỉ tính thử) | {xong, giu, bo_gio, bo_qua:[{id,ten,vi}], ngay:[{ngay, co, them}]}. Rải theo việc sẵn có của từng người, việc trễ lâu nhất làm trước. Luật như viec/doi |
+| POST /api/viec/doi_loat | ids (≤300),due,rai=1 (số ngày rải ≤14),nghi_cn (bỏ Chủ nhật),xem (chỉ tính thử),owner (`co` chỉ đếm việc của người này, như bộ lọc của Lịch) | {xong, giu, bo_gio, bo_qua:[{id,ten,vi}], ngay:[{ngay, co, them}]}. Rải theo việc sẵn có của từng người, việc trễ lâu nhất làm trước. Luật như viec/doi |
 | POST /api/viec/doi | id,due | dời ngày (≥ hôm nay), ghi activity |
 | POST /api/viec/them | customer_id,title,due | kind 'khac'; khách dnc ⇒ lỗi |
 | POST /api/viec/huy | id | chỉ goi/follow/cskh/khac |
