@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.69 (đang chạy)** | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
+| **3.70 (đang chạy)** | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
+| 3.69 | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
 | 3.68 | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
 | 3.67 | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
 | 3.66 | 28/12/2026 01:41 | Khách thuê phần mềm; sửa lưu thiết lập, tạo dự án; dữ liệu mẫu khi tạo dự án; Trợ lý Văn phòng | g14beb99f |
@@ -97,6 +98,52 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.70, 28/12/2026 09:20
+
+**Cập nhật**
+- Dự án dịch vụ (EIA, Vinalift): tích nhiều hạng mục rồi giao người, đặt hạn, dời hạn một lần.
+- Kế hoạch xem được ba cách: Danh sách, Bảng việc kéo thả, Dòng thời gian.
+- Hạng mục có thêm ưu tiên, giờ dự tính, việc cần làm, việc phải xong trước, lặp lại hằng tuần, hằng tháng. Người làm báo vướng thì người điều phối nhận chuông.
+- Màn mới Đội ngũ: ai quá tải, ai còn rảnh, ai trễ. Màn mới Báo cáo tuần: bản nội bộ và bản gửi khách, bấm là chép.
+- Chat nội bộ: nhóm gắn được với dự án, chỉ người trong dự án và Chủ hệ thống vào được, rời dự án là ra khỏi nhóm ngay.
+- Chat nội bộ: chỉ trưởng nhóm thêm được người. Người mới chỉ thấy tin từ lúc vào, trừ khi trưởng nhóm cho xem tin cũ.
+- Bản đồ bộ não làm lại: mỗi dự án một vùng màu, thẻ Ưu tiên nói việc nào làm trước và vì sao, thẻ Roadmap đi từ quý này qua bốn quý tới, thẻ Tra cứu tìm mọi dự án.
+- Khách thuê: chọn tính năng nào thuộc gói nào, chỉnh riêng từng khách, khách kích hoạt xong là vào thẳng dự án làm sẵn, tự tạo thêm dự án theo giới hạn của gói.
+- Mọi màn có số điện thoại cần gọi đều có nhãn nhà mạng cạnh số: Viettel, Vinaphone, Mobifone, Mạng khác. Trên điện thoại, Việc hôm nay và Lịch chăm sóc hiện nhãn cạnh tên khách.
+- Menu: nhóm Đơn và kho lên vị trí thứ hai, ngay sau Hằng ngày.
+- Sức khỏe hệ thống báo sớm khi số tệp đang mở gần tới mức tối đa, hoặc bộ nhớ một dự án tăng đều ba giờ liền.
+- Hướng dẫn: sửa các bài liên quan, chụp lại hình.
+- Văn phòng có thêm ba bối cảnh nhiều tầng: Tháp kính mặt phố, Khách sạn cổ điển, Nhà vườn bên cảng. Mặt bằng một tầng cũ vẫn còn.
+- Nút Bối cảnh trên hình để đổi ngay tại chỗ, CRM nhớ lựa chọn của từng người trên từng máy.
+- Người sang phòng ở tầng khác thì đi hành lang và thang máy.
+- Hướng dẫn: bổ sung bài Nhìn cả công ty.
+
+**Đã sửa lỗi**
+- Bảng việc: kéo hạng mục từ Chưa giao sang Đang làm không còn làm mất mô tả.
+- Giao nhiều hạng mục một lượt chỉ báo một chuông, hạng mục đã xong giữ nguyên người và hạn.
+- Báo cáo gửi khách không còn thiếu hạng mục mà không báo.
+- Roadmap: việc đã chốt vào quý cũ tự dồn sang quý đang chạy.
+- Khai hộp thư gửi email: báo rõ khi chưa nối được tới Gmail.
+- Chấm công trên điện thoại: chữ ở ô Trễ thẳng hàng.
+- Bản của khách thuê không còn loại Dịch vụ cho công ty khác, Bản đồ bộ não và khẩu hiệu của Hải Phong.
+- Bản của khách thuê: biển tòa nhà, logo quầy lễ tân hiện tên khách, không còn logo Hải Phong.
+
+**Lỗi phát hiện, chưa sửa**
+- Trang thử demo còn dính lỗi sáng 28/12, chưa cập nhật.
+- Trên điện thoại, nhìn toàn cảnh thì nhãn phòng che bớt mặt người. Bấm tên phòng để lại gần thì rõ.
+
+**Nguy cơ còn lại**
+- Nhãn nhà mạng đoán theo đầu số, khách chuyển mạng giữ số thì nhãn vẫn là mạng cũ.
+- Đổi hoặc gỡ dự án của nhóm chat thì người thêm sau đó không đọc được tin trước lúc đổi.
+- Nhóm chat đang có vẫn là nhóm chung cho tới khi trưởng nhóm chọn dự án. Không ai bị đưa ra, tin cũ vẫn đọc đủ.
+- Thứ tự ưu tiên ở Bản đồ bộ não tính từ chữ và ngày ghi trong bản đồ, ghi thiếu ngày thì xếp chưa sát.
+- Cả máy chủ tắt hoặc mất mạng thì chưa có nơi nào bên ngoài báo.
+- Số người, số dự án của bốn gói khách thuê đang tạm đặt, giá để trống, chờ chốt.
+- Đổi tính năng của gói đang có khách thì CRM của khách mở lại vài giây.
+- Lần đầu mở một tòa nhà có thể chờ khoảng 5 giây trên máy yếu. Các lần sau dưới 1 giây.
+- Chưa thử trên điện thoại thật, mới giả lập.
+- Bản quay lại: `/root/truoc-g4e9ca6ea.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.69, 28/12/2026 06:41
 
