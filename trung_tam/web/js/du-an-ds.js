@@ -57,15 +57,16 @@ App.DaDs = (() => {
           <div class="tab da-kx" role="group" aria-label="Kiểu xem">${[['the', 'Thẻ'], ['bang', 'Bảng']].map(([k, t]) => html`<button type="button" data-kx="${k}" aria-pressed="${String((k === 'bang') === dangBang())}">${t}</button>`)}</div></div>` : ''}<div data-ds></div>`
         : html`<div class="khoi">${trong('Chưa có dự án nào', 'Tạo dự án đầu tiên, mất khoảng 3 phút.', html`<a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a>`)}</div>`}`);
     let doi;
-    const locLai = () => {
+    const locLai = lanDau => {
       const tim = khongDau(S.tim.trim()), cac = sap.filter(d => (!S.nhom || LOC[S.nhom](d)) && (!S.loai || d.loai === S.loai) && (!tim || khongDau(`${d.ten} ${d.ma} ${d.mo_ta}`).includes(tim))), host = $('[data-ds]', el), o = $('[data-nhom-da]', el);
       if (o) ve(o, Tam.nhom({ thuoc: 'data-loc-da', dang: S.nhom, nhan: 'Lọc theo tình trạng', ds: [{ khoa: '', ten: 'Tất cả', so: ds.length, icon: 'hop', mau: 'xanh' }, { khoa: 'chay', ten: 'Đang chạy', so: dem('chay'), icon: 'xong', mau: 'la' },
         { khoa: 'can', ten: 'Cần xử lý', so: dem('can'), icon: 'canh', mau: 'do' }, { khoa: 'tat', ten: 'Tắt, gặp lỗi', so: dem('tat'), icon: 'khoa', mau: 'xam' }] }));
       const ve1 = p => !p.length ? html`<div class="khoi">${trong('Không có dự án nào khớp', '', html`<button type="button" class="nut" data-bo-loc>Xem tất cả</button>`)}</div>` : dangBang() ? html`<div class="bang da-bang">${bang(p, logo)}</div>` : html`<div class="da-luoi">${p.map(d => the(d, logo))}</div>`;
       if (doi) doi(cac); else if (host) doi = App.chiaTrang(host, cac, ve1, 20);
+      if (lanDau) return; /* chưa ai bấm gì; người dùng có thể đã sang màn khác trong lúc chờ số, sửa đường dẫn là lệch màn */
       const u = new URLSearchParams(Object.entries(S).filter(([, v]) => v)).toString(); history.replaceState(history.state, '', '#du-an' + (u && '?' + u));
     };
-    if (ds.length) locLai();
+    if (ds.length) locLai(true);
     const oTim = $('[name=tim]', el); if (oTim) oTim.oninput = tre(() => { if (!oTim.isConnected) return; S.tim = oTim.value; locLai(); }, 120);
     const oLoai = $('[name=loai]', el); if (oLoai) oLoai.onchange = () => { S.loai = oLoai.value; locLai(); };
     el.onclick = e => {
