@@ -107,7 +107,7 @@ def api_theo_khuyen(x):
     for r in chay:
         g = ghi.get((r['camp'], r['tk']))
         g = g if g and g['hanh_dong'] == r['hanh_dong'] and not r['da_lam'] else None
-        ds.append({k: r.get(k) for k in ('camp', 'tk', 'page', 'ma', 'hanh_dong', 'pt', 'roas3', 'hoa_von', 'chi3', 'don3', 'hoan', 'mau_nho', 'da_lam')} | api_camp.viec(r, s.co_don_den >= s.nay)
+        ds.append({k: r.get(k) for k in ('camp', 'tk', 'page', 'ma', 'hanh_dong', 'pt', 'roas3', 'hoa_von', 'chi3', 'don3', 'hoan', 'mau_nho', 'da_lam', 'da_lam_lenh')} | api_camp.viec(r, s.co_don_den >= s.nay)
                   | dict(can_lam=r['hanh_dong'] in theo_khuyen.CAN_LAM, khong_lam=g and dict(ly_do=g['ly_do'], nguoi=g['nguoi'], sua=g['user_id'] == x.user['id'] or x.co(SUA_HET))))
     ds.sort(key=lambda r: (api_camp.NHOM_VIEC.index(r['nhom']), r['hanh_dong'] != 'tat', -(r['chi3'] or 0)))
     return dict(co_du_lieu=s.co, ngay_du=s.ngay_du, ds=_cat(ds, trang, moi), tong=len(ds), dem=theo_khuyen.dem(x.db), so_ngay=theo_khuyen.XEM, lai_that=None)

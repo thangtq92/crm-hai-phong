@@ -146,17 +146,27 @@ def _so_thu(db, ds, nd):
     return ra, [r[0] for r in db.execute("SELECT DISTINCT ngay FROM fb_qc_ngay WHERE nguon='fb' AND ngay BETWEEN ? AND ? ORDER BY ngay", (tu, nd))]
 
 
+def _du_toi(db, ds, nd):
+    """{id lần thử: ngày cuối mọi tài khoản của nó đã lấy đủ số}. Một tài khoản hỏng thì đơn vẫn về mà tiền chi thiếu, tính tiếp là kết luận sai."""
+    du, ra = ads_that.du_tk(db), {}
+    for t, tk in db.execute("""SELECT DISTINCT m.thu_id, c.tk_id FROM mau_thu_qc m JOIN fb_qc q ON q.id=m.qc_id JOIN fb_camp c ON c.id=q.camp_id
+            WHERE m.thu_id IN(SELECT value FROM json_each(?))""", (json.dumps([t['id'] for t in ds]),)):
+        ra[t] = min(ra.get(t, nd), du.get(tk, nd))
+    return ra
+
+
 def kem_ket_qua(db, ds):
     """Thêm kq cho từng lần thử. Nháp thì chưa có; đã kết thúc thì đọc lại đúng kết quả lúc kết thúc."""
     nd = ads_that.ngay_du(db) or ''
     chay = [t for t in ds if t['tt'] == 'chay' and t['tu'] <= nd]
     so, ngay = _so_thu(db, chay, nd) if chay else ({}, [])
+    du = _du_toi(db, chay, nd) if chay else {}
     for t in ds:
         t['cac_mau'] = json.loads(t['cac_mau'])
         cu = json.loads(t.pop('ket_qua') or 'null')
-        co = [n for n in ngay if n >= t['tu']]
+        co = [n for n in ngay if t['tu'] <= n <= du.get(t['id'], nd)]
         t['kq'] = cu or (tinh(t['can_don'], t['cac_mau'], so.get(t['id'], {}), co) if t['tt'] == 'chay' else None)
-        t['nhan_ra'] = nhan_ra(t['can_don'])
+        t['nhan_ra'] = nhan_ra(t['can_don']) if len(t['cac_mau']) == 2 else None  # công thức chỉ đúng cho hai mẫu
         t['den'] = nd if t['tt'] == 'chay' and t['tu'] <= nd else ''
         t['bo_ngay'] = (core.dt.date.fromisoformat(nd) - core.dt.date.fromisoformat(t['tu'])).days + 1 - len(co) if t['den'] else 0
     return ds

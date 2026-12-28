@@ -120,6 +120,19 @@ def phep_tinh(tam):
     ok('mẫu nhàm: thiếu tần suất thì không kết luận; đủ cả hai mới nhàm; ngày thiếu số không tính là giảm', k['nham'] == ['giam', 'nham', 'giam', 'giam', 'thieu', 'thieu', 'on', 'it'], k['nham'])
 
 
+def thieu_tai_khoan(c, G, du):
+    """Một tài khoản Facebook mấy ngày cuối chưa lấy được số, tài khoản khác vẫn lấy được: đơn của mẫu vẫn về mà tiền chi thì thiếu."""
+    cu = c.execute("SELECT value FROM settings WHERE key='nguon_ads_that'").fetchone()[0]
+    dong = c.execute("SELECT * FROM fb_qc_ngay WHERE camp_id='90001' AND ngay>=?", (ng(-6),)).fetchall()
+    c.execute("DELETE FROM fb_qc_ngay WHERE camp_id='90001' AND ngay>=?", (ng(-6),))
+    c.execute("UPDATE settings SET value=? WHERE key='nguon_ads_that'", (json.dumps(json.loads(cu) | dict(luc_tk={'111': ng(-6) + 'T08:00:00', '222': ng(0) + 'T08:00:00'})),)); c.commit()
+    t = G('thu')['ds'][0]
+    ok('tài khoản chưa lấy được số thì không cộng đơn của ngày đó, nói rõ bỏ mấy ngày', (t['kq']['kq'], t['kq']['don'], t['bo_ngay']) == ('chua', 48, 6), (t['kq'], t['bo_ngay']))
+    c.executemany(f"INSERT INTO fb_qc_ngay VALUES({','.join('?' * len(dong[0]))})", dong)
+    c.execute("UPDATE settings SET value=? WHERE key='nguon_ads_that'", (cu,)); c.commit()
+    ok('lấy lại đủ số thì kết luận như cũ', G('thu')['ds'][0]['kq'] == du)
+
+
 def thu_mau(c):
     P = lambda ai, d, **b: goi(ai, '/api/mau/' + d, b)  # noqa: E731
     G = lambda d, ai='mkt': goi(ai, '/api/mau/' + d)[1]  # noqa: E731
@@ -129,6 +142,7 @@ def thu_mau(c):
     s, r = P('mkt', 'thu/luu', **b)
     i = r.get('id')
     ok('tạo nháp', s == 200 and G('thu')['ds'][0]['tt'] == 'nhap' and G('thu')['ds'][0]['cac_mau'] == ['BD522-M01', 'BD522-M02'], r)
+    ok('mức dễ nhận ra tính cho hai mẫu, so ba mẫu thì để trống', G('thu')['ds'][0]['nhan_ra'] == 2.1 and P('mkt', 'thu/luu', **b | dict(id=i, cac_mau=['BD522-M01', 'BD522-M02', 'BD522-M03']))[0] == 200 and G('thu')['ds'][0]['nhan_ra'] is None)
     ok('nháp thì sửa được số đơn', P('mkt', 'thu/luu', **b | dict(id=i, can_don=80))[0] == 200 and G('thu')['ds'][0]['can_don'] == 80)
     ok('người khác không sửa, bắt đầu, kết thúc được', [P('mkt2', d, **b | dict(id=i))[0] for d in ('thu/luu', 'thu/bat_dau', 'thu/ket_thuc')] == [403] * 3 and not G('thu', 'mkt2')['ds'][0]['sua'])
     ok('chưa bắt đầu thì không kết thúc được', P('mkt', 'thu/ket_thuc', id=i)[0] == 409)
@@ -141,6 +155,7 @@ def thu_mau(c):
     t = G('thu')['ds'][0]
     m = {x['mau']: (x['chi'], x['don'], x['dt']) for x in t['kq']['mau']}
     ok('đủ 80 đơn ở ngày thứ bảy, số đúng tính tay', t['kq']['chot'] == ng(-4) and m == {'BD522-M01': (700000, 63, 25200000), 'BD522-M02': (700000, 21, 8400000)} and t['kq']['dau'] == 'BD522-M01', t['kq'])
+    thieu_tai_khoan(c, G, t['kq'])
     c.execute("UPDATE fb_qc SET ten='BD522-M02 đổi tên' WHERE id='800001'"); c.commit()
     ok('đổi tên bài giữa chừng không đổi lần thử đang chạy', G('thu')['ds'][0]['kq'] == t['kq'])
     c.execute("UPDATE fb_qc SET ten='BD522-M01 mặc thử tại nhà' WHERE id='800001'"); c.commit()
@@ -175,6 +190,9 @@ def theo_loi_khuyen(c):
     ok('ghi không làm kèm lý do', KL('mkt', **a, ly_do='Chờ hàng về') == 200)
     x = next(x for x in goi('mkt2', U)[1]['ds'] if x['camp'] == a['camp'])
     ok('người khác thấy lý do nhưng không sửa được', x['khong_lam'] and x['khong_lam']['ly_do'] == 'Chờ hàng về' and not x['khong_lam']['sua'] and KL('mkt2', **a, bo=True) == 403 and KL('mkt2', **a, ly_do='khác hẳn') == 403, x)
+    c.execute("UPDATE camp_khong_lam SET hanh_dong=? WHERE camp=?", ('giam' if a['hanh_dong'] == 'tang' else 'tang', a['camp'])); c.commit()
+    ok('ghi chú cho lời khuyên cũ không chặn người khác trả lời lời khuyên mới, cũng không bị họ xóa', KL('mkt2', **a, bo=True) == 403 and KL('mkt2', **a, ly_do='Để mai xem') == 200)
+    c.execute("UPDATE camp_khong_lam SET ly_do='Chờ hàng về',user_id=3 WHERE camp=?", (a['camp'],)); c.commit()
     ok('đã làm thì ghi ở chỗ cũ', goi('mkt', '/api/camp/da_lam', b | dict(da_lam=True))[0] == 200 and KL('mkt', **b, ly_do='đổi ý rồi') == 409)
     d = goi('mkt', U)[1]['dem']
     ok('đếm làm theo, không làm, chưa ghi', (d['theo'], d['khong'], d['chua']) == (1, 1, len(lam) - 2), d)
@@ -182,6 +200,10 @@ def theo_loi_khuyen(c):
     ok('lịch sử đủ dòng, đúng trạng thái', ls['tong'] == len(lam) and {(x['camp'], x['tt'], x['vi_sao']) for x in ls['ds']} >= {(a['camp'], 'khong', 'Chờ hàng về'), (b['camp'], 'theo', '')}, ls)
     goi('mkt', '/api/camp/da_lam', a | dict(da_lam=True))
     ok('đổi ý rồi làm thì tính là làm theo', goi('mkt', U)[1]['dem']['theo'] == 2)
+    khac = 'giam' if a['hanh_dong'] == 'tang' else 'tang'
+    goi('mkt', '/api/camp/da_lam', a | dict(da_lam=True, hanh_dong=khac))
+    x = next(x for x in goi('mkt', U)[1]['ds'] if x['camp'] == a['camp'])
+    ok('đã làm theo lời khuyên trước, nay lời khuyên khác thì trả đủ cả hai', x['da_lam'] and x.get('da_lam_lenh') == khac and x['hanh_dong'] == a['hanh_dong'], x)
     goi('mkt', '/api/camp/da_lam', a | dict(da_lam=False))
     ok('quản lý bỏ ghi được', KL('quanly', **a, bo=True) == 200 and goi('mkt', U)[1]['dem']['khong'] == 0)
 

@@ -82,6 +82,11 @@ def ngay_du(db):
     return min(cuoi, cong_ngay((luc or bay_gio())[:10], -1)) if cuoi else None
 
 
+def du_tk(db):
+    """{ID tài khoản: ngày cuối đủ số}. Một tài khoản lấy hỏng thì đứng lại ở lần lấy được gần nhất, trong khi ngay_du vẫn đi tiếp."""
+    return {i: cong_ngay(luc[:10], -1) for i, luc in cau_hinh(db, 'ads_that').get('luc_tk', {}).items() if luc}
+
+
 # ---------- Ghi ----------
 def _page(*chu):
     m = next((m for m in (re.search(r'Page\s?\d+', t or '', re.I) for t in chu) if m), None)
