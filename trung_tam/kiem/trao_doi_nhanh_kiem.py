@@ -35,7 +35,7 @@ with May(8993) as m:
     kt('rớt mạng gửi lại sau vẫn là tin cũ', gui(a, 'Bấm liền tay', khoa='0123456789abcdef01234567')[1]['tin']['id'] == [t for t in tin(b)['ds'] if t['nd'] == 'Bấm liền tay'][0]['id'])
 
     nhan, chan = [], 0
-    for i in range(100):  # hai người thay nhau gửi. Chạm mức chặn gửi dồn (429) thì chờ rồi gửi lại, để số tin phải có là chắc chắn
+    for i in range(90):  # 91 tin là đủ ba trang mà mỗi người vẫn dưới mức 60 tin một phút. hai người thay nhau gửi. Chạm mức chặn gửi dồn (429) thì chờ rồi gửi lại, để số tin phải có là chắc chắn
         khoa = os.urandom(12).hex()
         while (r := gui(a if i % 2 else b, f'Số {i}', khoa=khoa))[0] == 429 and chan < 20:
             chan += 1
@@ -49,7 +49,7 @@ with May(8993) as m:
         if not r['truoc']:
             break
         truoc = f"&truoc={r['ds'][0]['id']}"
-    kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) == 101 and het == sorted(het) and het[1:] == nhan and trang == 3, [len(het), trang, chan, [i for i in nhan if i not in het]])
+    kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) == 91 and het == sorted(het) and het[1:] == nhan and trang == 3, [len(het), trang, chan, [i for i in nhan if i not in het]])
     print('  bị chặn gửi dồn rồi gửi lại:', chan)
 
     goc = gui(a, 'Tin gốc để trả lời')[1]['tin']['id']

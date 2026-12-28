@@ -2,6 +2,11 @@
 /*
 !/.gitignore
 !/.gitattributes
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/kiem.yml
 !/chay.py
 !/len.cmd
 !/kiem_he_thong.py
@@ -21,6 +26,7 @@
 !/ban-cat/ra-soat/KE-HOACH-PENTEST.md
 !/ban-cat/chot.py
 !/ban-cat/viec.py
+!/ban-cat/kiem_linux.py
 !/ban-cat/kiem-viec.py
 !/ban-cat/chay_kiem.py
 !/ban-cat/nho_kiem.py

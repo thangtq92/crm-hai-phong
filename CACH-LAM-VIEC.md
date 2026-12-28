@@ -4,6 +4,9 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
 
 1. **Mở việc riêng.** Đứng ở `crm-hai-phong`, chạy `python -X utf8 -B ban-cat/viec.py moi <ten-viec>`. Sửa và commit trong `AGENT\crm-viec\<ten-viec>`. Không sửa thẳng trong `crm-hai-phong`: thư mục đó chỉ giữ bản chính.
 2. **Xong thì tự gộp.** Trong thư mục việc, chạy `python -X utf8 -B ban-cat/viec.py gop`. Lệnh lấy bản chính mới nhất, chạy đủ bài kiểm, đạt mới gộp và đẩy GitHub. Trùng chỗ sửa thì lệnh dừng và nêu tên tệp: ghép tay trong thư mục việc rồi gọi lại. Phần làm dở thì đừng gộp.
+   - **Cất phần làm dở lên GitHub:** commit rồi chạy `python -X utf8 -B ban-cat/viec.py day`. Lệnh đẩy đúng nhánh việc đang đứng, chưa gộp gì. Tệp chưa commit thì không lên.
+   - `gop` dừng giữa chừng (trùng chỗ sửa, kiểm hỏng) thì tự cất nhánh việc lên GitHub. Gộp xong thì tự xóa nhánh đó trên GitHub, chỉ khi mọi phần của nó đã nằm trong `main` ở đó; `viec/cloud` thì giữ. Nhánh và thư mục việc trên máy còn nguyên.
+   - GitHub có phần mới hơn (phiên trên cloud vừa đẩy) thì lệnh không ép, mà nói cách lấy về.
 3. **Được duyệt thì tự đẩy.** Chạy `viec.py xem` để biết những gì sẽ lên, nói cho người dùng nghe, chờ họ đồng ý, rồi chạy `viec.py len <mã 8 ký tự> --so ... --tom ... --ghi ... --duyet "nguyên văn"`. Bản chính đổi sau lúc duyệt thì lệnh dừng: xem và hỏi lại.
    **Một lệnh cho cả gộp lẫn đẩy** (gõ trong PowerShell, đứng ở gốc kho). Hai lệnh `gop`, `len` ở trên vẫn dùng được.
    - Chạy thử: `.\len.cmd <ten-viec> [<ten-viec> ...] --thu`. Ghép và kiểm ở thư mục tạm, in kế hoạch, không đụng bản chính và máy chủ.
@@ -13,7 +16,14 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
    - Quay lại bản trước: `.\len.cmd --quay-lai` chỉ in việc sẽ làm, thêm `--that --duyet "..."` mới đổi. Dữ liệu không lùi.
    - Nhật ký từng lần ở `ban-cat/nhat-ky/`, giữ 30 lần. Đừng nối ống `| tail` sau lệnh: ống nuốt mất mã thoát.
    - Không có cờ bỏ qua bài kiểm. Không gửi riêng phần đã đổi: gói đủ chỉ tốn thêm khoảng 9 giây (tính với đường truyền 20 Mbit/s).
+   - **Nhãn trên GitHub:** lên xong, cả `len.cmd` và `viec.py len` tự gắn nhãn `v<số bản>` (ví dụ `v3.80`) vào đúng mã đang chạy trên trang chính rồi đẩy lên GitHub. Nhãn đã có thì không đè. Không gắn hay không đẩy được thì chỉ có dòng LƯU Ý kèm lệnh làm tay: bản mới vẫn là đã lên, đừng lên lại. Quay lại bản trước không đổi nhãn.
 4. **Không cần nhắn nhau để xin lượt.** Hai phiên gộp, kiểm hay đẩy cùng lúc thì khóa tự xếp lượt. Chỉ nhắn khi trùng chỗ sửa mà không rõ nên giữ bên nào.
+
+**GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam. Xem ở thẻ Actions.
+- Đây là vòng báo sớm, không thay `gop`: trọn bộ, dữ liệu thật, thử tấn công, mở từng màn vẫn chỉ chạy trên Windows. Dấu đỏ thì xem trước khi gộp; lệnh `gop` không chờ và không đọc kết quả này.
+- Bộ hỏng khi chạy chung mà đạt khi chạy riêng thì vẫn xanh nhưng có dòng cảnh báo. Lặp lại nhiều lần thì phải xem.
+- Chạy tay trên máy cloud: `python3 -X utf8 -B ban-cat/kiem_linux.py [loi-an-cung|loi-msmile|trung-tam] [--chi trao_doi]`. Bộ nào bị bỏ qua thì có in lý do.
+- Kho riêng có số phút hữu hạn mỗi tháng. Một lượt ước tính 15 tới 20 phút tính tiền, nên commit xong một phần rồi hãy đẩy, đừng đẩy từng lần sửa nhỏ. Đẩy lần mới thì lần đang chạy dở của nhánh đó tự hủy. Chỉ đổi tệp `.md` ở gốc kho thì không chạy.
 
 **Không bao giờ:** `push --force`, `reset --hard`, `stash`, đổi nhánh trong `crm-hai-phong`; đưa dữ liệu khách, mật khẩu, khóa, tệp Excel vào kho; chạy thẳng `len.sh` (lệnh `len` mới kiểm được bản đang chạy có bị mất phần nào không).
 

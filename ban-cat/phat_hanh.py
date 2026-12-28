@@ -208,6 +208,7 @@ class PhatHanh:
                 b.chay(6, sau.chuyen)
                 b.chay(7, sau.xac_nhan)
                 self.tt.xoa()
+                sau.nhan_va_nhanh()
         finally:
             V.git('worktree', 'remove', '--force', self.d, ok=False)
             if a.thu and self.ma and (g := f'chot-g{self.ma[:8]}.tgz') not in co and os.path.isfile(os.path.join(V.BC, g)):
