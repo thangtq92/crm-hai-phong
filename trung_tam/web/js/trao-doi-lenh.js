@@ -36,13 +36,17 @@
     on(d, 'click', '[data-bo]', b => App.lam(b, async () => { await ghim(+b.dataset.bo, false); if (S.phong.get(p.id)?.tin_ghim?.length) ve($('[data-than-ghim]', d), than()); else d.dong(); }));
   };
 
+  /* ---------- Khen: người viết tin, hoặc người đã làm xong việc trong tin. Công ty chưa nhập giá trị thì S.khen là false ---------- */
+  const khenAi = t => (!S.khen ? [] : t.kieu === 'viec' ? (t.viec?.ai || []).filter(a => a[1]).map(a => a[0]) : t.kieu === 'tin' && !t.chuyen && t.tk_id ? [t.tk_id] : []).filter(i => i !== S.toi && !V.ng(i).nghi);
+  const khen = t => taiJs('/tt/js/loi-khen.js').then(() => App.moKhen({ tin: t.id }, khenAi(t).map(i => ({ id: i, ten: V.ten(i) })))).catch(loi);
+
   /* ---------- Bảng lệnh ---------- */
   const lenh = (t, noi) => {
     const p = S.phong.get(t.p), toi = t.tk_id === S.toi, g = cuaGhim(t, p), song = !t.xoa && !t.an;
     return {
       o: [song && ['Trả lời', 'nb_tl', 'm-xanh', () => NB.o.trich(t, noi)], song && noi !== 'cd' && ['Chủ đề', 'nb_chu_de', 'm-tim', () => NB.den({ p: t.p, cd: t.goc_id || t.id })], song && ['Chuyển tiếp', 'nb_chuyen', 'm-xanh', () => NB.hopChuyen([t])], song && t.nd && ['Chép', 'chep', 'm-xanh', () => chep([t])],
         song && (!g || duocBo(g, p)) && [g ? 'Bỏ ghim' : 'Ghim', 'nb_ghim', 'm-cam', () => ghim(t.id, !g)], ['Chọn nhiều', 'nb_chon', 'm-la', () => NB.chonNhieu(noi, t.id)], song && t.kieu !== 'viec' && ['Giao việc', 'viec', 'm-la', () => NB.hopViec(p, NB.chuThuong(t.nd, V.ten), (t.nd || '').includes('<@all>') ? p.tv.map(v => v[0]).filter(i => i !== NB.S.toi) : [...(t.nd || '').matchAll(/<@(\d+)>/g)].map(m => +m[1]))],
-        song && ['Ai đã xem', 'nb_mat', 'm-tim', () => NB.hopXem(t, p)], song && !toi && noi !== 'cd' && ['Để chưa đọc', 'chuong', 'm-cam', () => goi('xem', { p: t.p, den: t.id, chua: true }).then(r => { NB.datSo(r.so); NB.den({}); }).catch(loi)], song && toi && ['tin', 'viec'].includes(t.kieu) && !t.chuyen && ['Sửa', 'sua', 'm-xanh', () => NB.o.sua(t, noi)]].filter(Boolean),
+        song && khenAi(t).length && ['Khen', 'xong', 'm-la', () => khen(t)], song && ['Ai đã xem', 'nb_mat', 'm-tim', () => NB.hopXem(t, p)], song && !toi && noi !== 'cd' && ['Để chưa đọc', 'chuong', 'm-cam', () => goi('xem', { p: t.p, den: t.id, chua: true }).then(r => { NB.datSo(r.so); NB.den({}); }).catch(loi)], song && toi && ['tin', 'viec'].includes(t.kieu) && !t.chuyen && ['Sửa', 'sua', 'm-xanh', () => NB.o.sua(t, noi)]].filter(Boolean),
       go: [duocGo(t, p) && ['Thu hồi', `Gỡ cho ${noiRo(p)}`, 'nb_thu', () => go([t], p)], ['Xóa', 'Chỉ ẩn ở phía bạn', 'xoa', () => xoa([t])]].filter(Boolean), song,
     };
   };

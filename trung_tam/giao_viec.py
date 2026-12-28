@@ -157,8 +157,8 @@ def mot(x):
     v = _mot(x, x.q.get('id'))
     buoc = viec_them.lich_su(x.db, v['id'])
     ng = muc_tieu.nguoi({b['ai'] for b in buoc})
-    from . import tra_loi_tin
-    return viec_them.chi_tiet(x, v) | {'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
+    from . import loi_khen, tra_loi_tin
+    return viec_them.chi_tiet(x, v) | {'khen': loi_khen.khen_phieu_duoc(x.user['id'], v), 'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
 
 
 def _kq_giao(u, quy):

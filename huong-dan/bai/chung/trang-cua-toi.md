@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/loi_khen.py, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, loi/crm/thanh_tich.py
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -27,6 +27,20 @@ Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũn
 :::
 
 Công ty bật Trợ lý thì cạnh các nút chọn ngày có thêm nút [[Hỏi cách dùng]]. Gõ câu hỏi là ra bài hướng dẫn, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
+## Khen đồng nghiệp
+
+Thấy ai làm tốt, mở bảng lệnh của tin nhắn họ viết trong Chat nội bộ, hoặc phiếu việc họ đã xong, bấm [[Khen]]. Chọn một giá trị công ty rồi viết một câu nói rõ người đó đã làm việc gì. Người được khen đọc ở mục [[Lời khen bạn nhận]] trên Trang của tôi.
+
+Mỗi người có {{trung_tam/loi_khen.py:MOI_NGAY}} lời khen một ngày. Không tự khen mình, không quy ra tiền, không xếp hạng.
+
+:::luu-y
+Công ty chọn đăng vào nhóm chat chung thì cả nhóm đọc được câu bạn viết. CRM không kèm nội dung tin hay việc gốc, nên bạn cũng đừng chép chuyện riêng vào câu khen.
+:::
+
+:::quan-ly
+Chủ hệ thống nhập 4 hoặc 5 giá trị công ty ở Cài đặt hệ thống, mục [[Trang của tôi]], rồi bấm [[Lưu lời khen]]. Chưa nhập thì không ai thấy nút Khen.
+:::
 
 ## Bảng vinh danh tính thế nào
 

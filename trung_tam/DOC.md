@@ -107,6 +107,13 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - Gửi tin: trả lời người gửi trước, đánh thức máy khác và báo chuông sau (`x.sau`, `trao_doi_bao.py`, `trao_doi_chuong.py`).
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn hoặc tải sẵn sau vài giây. Các tệp js đó gửi gộp ở `/tt/js/trao-doi-goi.js` (danh sách `CHAT` trong `tep.py`, thêm tệp thì khai vào đó); `GET phong` được hỏi cùng lúc với lượt tải.
 
+## Lời khen (`loi_khen.py`, `web/js/loi-khen.js`)
+Tắt cho tới khi Chủ hệ thống nhập 4 hoặc 5 giá trị ở Cài đặt hệ thống, mục Trang của tôi. Tắt thì `GET tc/phong` trả `khen: false`, `GET viec/mot` trả `khen: false`, `POST khen` trả 409.
+- `GET /tt/api/khen?trang=` → `{bat, gia_tri, con, moi_ngay, nhom, dai, them, ds: [{id, gia_tri, cau, luc, boi: {id, ten, anh, gioi}, mo}]}`. `ds` chỉ là lời khen người gọi nhận được, 5 lời mỗi trang; `mo` rỗng khi họ không còn xem được bản gốc. Không có số đếm theo người, không xếp hạng.
+- `POST /tt/api/khen {tin | viec, gia_tri, cau, ai?}` → `{con, nhom}`. `tin`: người viết tin, hoặc người đã làm xong việc giao trong chat (`ai` khi có nhiều người); `viec`: phiếu đã xong. Người khen phải đang xem được bản gốc (404), không tự khen (400), mỗi việc khen một lần (409), 3 lời mỗi ngày (429, đếm trong khóa ghi).
+- `GET, POST /tt/api/khen/cai-dat` (Chủ hệ thống) `{gia_tri, phong}`, trả thêm `nhom: [{id, ten}]`, `hong`. `phong` là nhóm chat chung, 0 là không đăng.
+- Nhóm chung chỉ nhận tên hai người, giá trị, câu người khen viết. Đừng thêm mã tin, mã việc, tên nhóm vào tin đó. Nhóm bị gắn dự án hoặc đóng thì tự thôi đăng.
+
 ## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
 - Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.
 - `GET /tt/api/tb/luat` → `{ds:[{loai, ten, muc, bat, bat_buoc, he_thong…}]}`, chỉ Chủ hệ thống. `POST tb/luat {loai, muc?, bat?, bat_buoc?}` đổi một loại; `POST tb/luat {ds:[loai…], muc}` hoặc `{ds:[loai…], bat}` đổi cả nhóm một lần (tối đa một thứ mỗi lần, loại hệ thống không tắt được nên giữ nguyên).

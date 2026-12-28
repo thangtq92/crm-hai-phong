@@ -53,7 +53,7 @@
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
         ${s ? oSo(D, s, k) : ''}${chuNguon(xemCty ? D.cty.du_an : D.du_an, k === 'nay')}
         <div class="tto-giua">${Tam.luoi([theBay(D, xemCty ? D.cty.bay : D.bay, xemCty), coViec && Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)].filter(Boolean))}</div>
-        <div data-vinh-danh></div>`);
+        <div data-khen></div><div data-vinh-danh></div>`);
       on(el, 'click', '[data-ky]', b => App.diToi('trang-toi', { ...q, ky: b.dataset.ky }));
       on(el, 'click', '[data-xem]', b => App.diToi('trang-toi', { ...q, xem: b.dataset.xem }));
       on(el, 'click', 'a[data-roi]', (a, e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); App.roi(a.getAttribute('href')); });
@@ -61,8 +61,9 @@
       on(el, 'click', '[data-doi]', () => { nhich++; const c = cauNay(D.cham_ngon); ve($('[data-cau]', el), veCau(c)); $('[data-bia]', el).style.cssText = anhCau(c); });
       on(el, 'click', '[data-viec]', async b => { await taiMan('muc-tieu'); MT.moViec(+b.dataset.viec); });
       const viec = coViec && api.get('/tt/api/viec/toi').then(V => { { const c = $('.tm-the.cho', el); if (c) c.outerHTML = String(theViec(V)); } }).catch(e => { const c = $('.tm-the.cho p', el); if (c) c.textContent = 'Chưa lấy được việc. ' + e.message; });
-      /* Màn vẽ xong mới gắn vào trang: chờ hai phần này tối đa 0,5 giây cho đỡ nháy, lâu hơn thì hiện sau */
-      await Promise.race([Promise.all([viec, App.vinhDanh($('[data-vinh-danh]', el))]), new Promise(r => setTimeout(r, 500))]);
+      const khen = taiJs('/tt/js/loi-khen.js').then(() => App.khenCuaToi($('[data-khen]', el))).catch(() => { }); /* thiếu phần này thì trang vẫn dùng được */
+      /* Màn vẽ xong mới gắn vào trang: chờ các phần này tối đa 0,5 giây cho đỡ nháy, lâu hơn thì hiện sau */
+      await Promise.race([Promise.all([viec, khen, App.vinhDanh($('[data-vinh-danh]', el))]), new Promise(r => setTimeout(r, 500))]);
     },
   });
   /* Hộp chi tiết việc nằm ở gói của màn Mục tiêu */
