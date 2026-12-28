@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -135,15 +135,29 @@ Các số này để chia việc cho đều. CRM không nối chúng vào lươn
 
 ## Báo cáo tuần
 
-Màn [[Báo cáo tuần]] tự gom việc đã xong, đang chờ khách, trễ, vướng, còn phải xong trong tuần, kế hoạch tuần tới, cùng chiến dịch, bài đăng và chỉ số. Bấm [[Chép báo cáo]] rồi dán vào Zalo hay email.
+Màn [[Báo cáo tuần]] tự gom việc đã xong, đang chờ khách, trễ, vướng, còn phải xong trong tuần, kế hoạch tuần tới, cùng chiến dịch, bài đăng và chỉ số. Màn có hai bản: Nội bộ để đội mình họp, và bản gửi khách phải có người duyệt.
 
 :::hinh dv-bao-cao-tuan Báo cáo tuần
-ban | Hai bản | Bản gửi khách bỏ tên người làm, chỗ vướng, việc trễ, rủi ro và hạng mục nội bộ.
+ban | Hai bản | Nội bộ có tên người làm, chỗ vướng, việc trễ. Bản gửi khách không có các phần đó.
 lui | Mũi tên | Xem tuần trước.
 chep | [[Chép báo cáo]] | Chép đúng bản đang xem.
 :::
 
-CRM không tự gửi báo cáo cho khách. Đọc lại một lượt rồi mới gửi.
+### Gửi báo cáo cho khách
+
+1. Mở tab gửi khách, bấm [[Soạn báo cáo]]. CRM lấy sẵn việc đã xong, bài đã đăng, chỉ số đã bật cho khách xem, việc đang chờ khách và việc sắp tới. Phần nào chưa có thì ghi là chưa có.
+2. Bấm [[Sửa]] để thêm lời mở đầu, bớt hoặc viết lại từng dòng. Mục để trống thì không có trong bản gửi.
+3. Bấm [[Gửi duyệt]]. Người khác có quyền duyệt đọc lại rồi bấm [[Duyệt]], hoặc [[Trả sửa]] kèm lý do.
+4. Duyệt xong mới có nút [[Chép báo cáo]] và [[Tải về]]. Bạn tự gửi qua Zalo hay email.
+
+| Tình huống | CRM làm gì |
+|---|---|
+| Sửa sau khi đã duyệt | Phải duyệt lại. Bản đã duyệt trước đó vẫn xem lại được nguyên văn |
+| Có hạng mục đang quá hạn | Nhắc riêng người soạn, không tự ghi vào bản gửi khách |
+| Có chữ nội bộ, số tiền, câu cấm | Hiện ở ô [[Đọc lại trước khi duyệt]] |
+| Số vừa thay đổi | Bấm [[Lấy lại số mới]]. Chữ đã sửa ở các mục sẽ mất, trừ lời mở đầu và lời nhắn thêm |
+
+CRM không tự gửi báo cáo cho khách. Máy chỉ bắt được chữ quen, người duyệt vẫn phải đọc hết.
 
 ## Kho tri thức
 
