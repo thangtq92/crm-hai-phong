@@ -54,14 +54,7 @@ window.SaBan = (() => {
     const canh = nut.slice(1).map(o => ({ tu: o.k === 'sao' ? 'kho' : 'may', den: o.k, muc: mat || o.muc === 'tat' ? 'tat' : o.goi ? o.muc : 'tot', nguoc: o.k === 'nguoi' || o.k === 'api', tinh: Math.min(10, Math.ceil(o.phut / 12)) }));
     ban.style.setProperty('--s', Math.max(1, Math.min(1.6, W / 1150)).toFixed(3)); ve_.dat({ nut, canh, vong: d.vong, mat }); if (gs?.[0] !== W || gs?.[1] !== H) { gs = [W, H]; ve_.co(W, H); }
     if (!ve_.sanSang()) return; ban.classList.add('xong');
-    /* Ba hàng: dự án trên nóc tủ, máy chủ ở giữa, hàng trước. Cùng hàng thì đẩy ngang cho khỏi đè nhau */
-    const nhan = nut.map(o => { const e = $(`[data-k="${o.k}"]`, ban), v = ve_.nhan(o); return e && v && { e, x: v[0], y: v[1], w: e.offsetWidth + 5, h: e.offsetHeight, hang: o.loai === 'du_an' ? 0 : o.k === 'may' ? 1 : 2 }; }).filter(Boolean);
-    /* Nhãn xử lý: đặt giữa đúng chỗ trên đường truyền, cùng hàng thì cũng đẩy ngang */
-    const xl = $$('[data-xl]', ban).map(e => { const v = ve_.the(e.dataset.xl); return v && { e, x: v[0], y: v[1], w: e.offsetWidth + 6 }; }).filter(Boolean); for (const y of new Set(xl.map(n => n.y))) { const ds = xl.filter(n => n.y === y).sort((p, q) => p.x - q.x); let b = 3; for (const n of ds) { n.x = Math.max(n.x, b + n.w / 2); b = n.x + n.w / 2; } b = W - 3; for (const n of ds.reverse()) { n.x = Math.min(n.x, b - n.w / 2); b = n.x - n.w / 2; n.e.style.left = n.x + 'px'; n.e.style.top = y + 'px'; } }
-    for (const hang of [0, 1, 2]) {
-      const ds = nhan.filter(n => n.hang === hang).sort((p, q) => p.x - q.x); let bien = 3; for (const n of ds) { n.x = Math.max(n.x, bien + n.w / 2); bien = n.x + n.w / 2; } bien = W - 3; for (const n of [...ds].reverse()) { n.x = Math.min(n.x, bien - n.w / 2); bien = n.x - n.w / 2; }
-      const y = Math.max(...ds.map(n => n.y)), cao = Math.max(...ds.map(n => n.h)); for (const n of ds) { n.e.style.left = n.x + 'px'; n.e.style.top = (hang ? Math.min(H - cao - 5, y + 4) : y - n.h - 6) + 'px'; }
-    }
+    SaBanXep(ban, nut, ve_);
   };
 
   /* ---------- Bốn bước xử lý, mỗi bước một con số thật. Kết nối API lần lượt nói từng hệ thống ---------- */

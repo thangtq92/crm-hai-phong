@@ -1,0 +1,27 @@
+/* Phòng Claude. Cảnh, đồng hồ, sự kiện dùng kiểu của sa-ban.css, ở đây chỉ có phần riêng */
+.pc-sb .sb-dh small { display: block; max-width: 100%; overflow: hidden; font-size: calc(12.5px * var(--t, 1)); line-height: 1.5; color: #55657f; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.pc-sb .pc-tu { max-width: min(calc(236px * var(--s, 1)), var(--tu, 200px)); } .pc-sb .pc-tu b, .pc-sb .pc-tu b span, .pc-sb .pc-tu small { min-width: 0; max-width: 100%; } .pc-sb .pc-tu :is(b span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-sb .sb-dau { max-width: 36%; } .pc-sb .sb-dau.tat { --d: #5b6f8c; }
+/* Cảnh hẹp, hoặc chữ to ở toàn màn hình: câu kết luận nằm ở dải riêng phía trên để không đè nhãn các phiên */
+@media (min-width: 701px) and (max-width: 1540px) { .pc-sb { --dai: 72px; } }
+@media (min-width: 1600px) { .ca-man .pc-sb { --dai: 104px; } .ca-man .pc-sb .sb-dau { max-width: 58%; } }
+@media (min-width: 701px) { .pc-sb .sb-ban { box-sizing: content-box; padding-top: var(--dai, 0px); width: auto; } .pc-sb .sb-ban:not(.hong) > :is(canvas, .sb-quang, .sb-nhan-ds, .sb-xl-ds, .sb-bay-ds) { top: var(--dai, 0px); height: calc(100% - var(--dai, 0px)); } }
+@media (min-width: 701px) and (max-width: 1540px) { .pc-sb .sb-ban::before { display: none; } .pc-sb .sb-dau { max-width: 62%; } }
+@media (min-width: 861px) { .pc-sb .sb-viec { flex-wrap: wrap; } .pc-phien { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.pc-hd { margin-bottom: 14px; } .pc-hd h2 { font-size: 18px; } .pc-hd ol { margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 4px; } .trang-phong-claude [data-im] .nhac { margin: 0 0 14px; }
+
+/* Bảng luồng */
+[data-bang-luong] { scroll-margin-top: 76px; } .pc-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 10px; } .pc-loc h2 { margin-right: 4px; font-size: 18px; } .pc-loc select { width: auto; max-width: 260px; } .pc-loc [data-so-luong] { margin-left: auto; }
+.pc-bang { border-radius: 14px; } .pc-bang td { vertical-align: middle; } .pc-bang .dau-the { min-width: 200px; overflow-wrap: anywhere; } .pc-bang .dau-the b { font-weight: 650; } .pc-lau { white-space: nowrap; } .pc-ghi { max-width: 420px; color: var(--chu-mo); overflow-wrap: anywhere; } .pc-ghi.xau { color: #a3221a; }
+.pc-phien { padding: 2px 11px; border: 0; border-radius: 99px; font: inherit; font-size: 14px; font-weight: 600; text-align: left; color: var(--chinh); background: var(--chinh-nhat); cursor: pointer; } .pc-phien:hover { box-shadow: inset 0 0 0 1.5px var(--chinh); }
+.pc-chang { --m: #2f7fd0; display: flex; align-items: center; gap: 12px; } .pc-chang span { display: flex; flex: none; gap: 3px; width: 168px; } .pc-chang i { flex: 1; height: 8px; border-radius: 4px; background: #dfe7f1; } .pc-chang i.qua { background: var(--m); } .pc-chang b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pc-chang i.nay { background: color-mix(in srgb, var(--m) 45%, #fff); } .pc-chang.chay i.nay { position: relative; overflow: hidden; } .pc-chang.chay i.nay::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--m); animation: pc-chay 1.6s ease-in-out infinite; } @keyframes pc-chay { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.pc-chang.xong { --m: #1c9a6c; } .pc-chang.xong b { color: #12694a; } .pc-chang.dung { --m: #7c8ba1; } .pc-chang.dung b { color: #4c5a70; } .pc-chang.xau i { background: #cf3a30; } .pc-chang.xau b { color: #a3221a; } .pc-chang.cho i { background: #e2a24f; } .pc-chang.cho b { color: #8f4a08; }
+
+@media (max-width: 860px) {
+  .pc-bang.bang.the tbody tr { grid-auto-flow: dense; } .pc-loc { gap: 8px; margin-top: 14px; } .pc-loc h2 { flex: 1 1 60%; } .pc-loc [data-so-luong] { order: 0; } .pc-loc span { order: 1; flex: 1 1 40%; min-width: 0; } .pc-loc select { width: 100%; max-width: none; min-height: 44px; } .pc-loc .nut { order: 2; min-height: 44px; }
+  .pc-chang span { flex: 1; width: auto; } .pc-ghi { max-width: none; } .pc-phien { min-height: 32px; } .pc-hd .nut { width: 100%; min-height: 44px; }
+  .pc-sb .sb-dau { max-width: none; }
+}
+@media (max-width: 700px) { .pc-sb .pc-tu { max-width: min(118px, var(--tu, 118px)); } .pc-sb .pc-tu b { font-size: 12.5px; } .pc-sb .pc-tu small { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pc-chang.chay i.nay::after { animation: none; inset: 0 50% 0 0; } }

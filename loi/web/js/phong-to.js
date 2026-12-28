@@ -96,7 +96,7 @@
     ht.classList.toggle('ca-man', !!caMan); if (!caMan) raToan(); noi().forEach(v => nutMan(v, true)); dispatchEvent(new Event('resize'));
   };
 
-  const quet = () => { for (const v of noi()) { const ds = cacKhoi(v); ds.forEach(datNut); nutMan(v, ds.length > 0); } theoKhoi(); };
+  const quet = () => { for (const v of noi()) { const ds = cacKhoi(v); ds.forEach(datNut); nutMan(v, ds.length > 0 || !!$('[data-phong-ca]', v)); } theoKhoi(); };
   /* Chỉ quét khi có phần tử được thêm bớt; bỏ qua chữ chạy trên bản đồ và nút do chính mình đặt */
   new MutationObserver(ds => { if (ds.some(m => m.target.nodeType === 1 && !m.target.closest('svg, .bd, .bd-san, .pt-bd, .nut-lon, .nut-lon-man, .lon-thanh, #toast') || [...m.addedNodes].some(n => n.nodeName === 'svg'))) quet(); }).observe(document.body, { childList: true, subtree: true });
 
