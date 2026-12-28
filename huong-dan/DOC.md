@@ -47,6 +47,8 @@ them | [[Thêm khách mới]] | Khách chưa có thì thêm ngay trên đơn.
 
 Dòng đầu: mã ảnh rồi tên ảnh. Mỗi dòng: mã điểm, tên, giải thích một câu. Số tự đánh theo thứ tự dòng, 3 đến 6 điểm một ảnh.
 
+Khi đọc, rê chuột, chạm hoặc bấm Tab tới một mục thì khung sáng trượt tới số đó trên ảnh; rê hoặc chạm vào số thì mục đó sáng lên. Bấm chỗ khác trên ảnh để phóng to. Mọi bài tự có, không phải khai gì. Ảnh chụp lại bằng `chup.mjs` có thêm `khung` (vị trí, khổ của từng điểm) nên khung sáng ôm đúng khối; ảnh chụp trước đó thì là vòng sáng tròn quanh số.
+
 1. Mở CRM mẫu, chạy nền: `python -X utf8 -B huong-dan/cong-cu/may_mau.py 8871 <thư mục trong scratchpad>`. Dữ liệu bịa, đã đổi hết tên dự án, tên hàng, giá; ngày tự dời về hôm nay. Dự án mẫu ở `/an-cung/`, dự án mẫu 2 (quảng cáo, hoàn hàng, khai thác khách) ở `/msmile/`, quản trị ở `/admin`. Màn nào trống thì thêm dữ liệu bịa bằng tệp `cong-cu/gieo/<tên>.py` có hàm `gieo(du_lieu)`.
 2. Khai ảnh ở `anh/kich-ban/<tên>.json`: `ten`, `vai` (quantri, mau-tn trưởng nhóm, mau-gd giám đốc, mau-a mau-b nhân viên), `trang`, `may` (pc, dt), `buoc` (lệnh bấm: `await bam('chữ trên nút')`, `await go('ô', 'chữ')`), `cat` (cắt đúng một khối), `diem` (mã điểm: css hoặc chữ trên màn).
 3. `CONG=8871 node huong-dan/cong-cu/chup.mjs <tên kịch bản>`. Ảnh nào còn tên dự án, tên hàng, số điện thoại thật thì không lưu. Mở ảnh xem lại bằng mắt trước khi dùng.

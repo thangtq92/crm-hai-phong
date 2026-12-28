@@ -53,7 +53,12 @@ main{min-width:0}.bai main{padding-bottom:40px}.bai main>:not(article),article>:
 .hinh figcaption{grid-column:1/-1;margin-bottom:14px;font-size:19px;font-weight:650;color:var(--navy)}
 .khung-hinh{position:relative;display:block;cursor:zoom-in;border-radius:12px;box-shadow:0 8px 28px rgba(22,56,107,.16)}.khung-hinh img{display:block;width:100%;height:auto;border-radius:12px}
 .khung-hinh i{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:grid;place-items:center;border-radius:50%;background:#e0452f;box-shadow:0 0 0 2.5px #fff,0 3px 8px rgba(10,30,70,.35);color:#fff;font:700 14px/1 "Segoe UI",system-ui,sans-serif;transition:transform .18s}
-.khung-hinh i.sang{transform:scale(1.35)}
+.khung-hinh i{cursor:pointer}.khung-hinh i::after{content:"";position:absolute;inset:-8px;border-radius:50%}.khung-hinh i.sang{transform:scale(1.2);z-index:1}
+/* Khung sáng trượt tới số đang rê, phần còn lại của ảnh tối nhẹ. Vị trí, khổ do trang.js đặt ở --x --y --w --h --r */
+.lop-sang,.lop-sang span{position:absolute;inset:0;pointer-events:none}.lop-sang{opacity:0;transition:opacity .2s}.lop-sang.hien{opacity:1}.lop-sang span{overflow:hidden;border-radius:12px}
+.lop-sang b{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:var(--r);transition:.34s cubic-bezier(.3,.8,.3,1);transition-property:left,top,width,height}
+.lop-sang span b{box-shadow:0 0 0 3000px rgba(16,36,74,.26)}.lop-sang>b{border:3px solid #ffb020;box-shadow:0 0 0 4px rgba(255,176,32,.35)}
+.cham li{border-radius:12px;cursor:pointer;transition:background .2s,box-shadow .2s}.cham li.sang{background:#fff;box-shadow:0 0 0 5px #fff}.cham li:focus-visible{outline:3px solid #8fbcff;outline-offset:5px}
 .cham{list-style:none;margin:0;padding:0!important;counter-reset:c}.cham li{position:relative;margin:0;padding:9px 0 9px 40px;counter-increment:c}.cham li::before{content:counter(c);position:absolute;left:0;top:9px;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#e0452f;color:#fff;font-weight:700;font-size:14px}
 .cham b,.cham span{display:block}.cham b.nut{display:inline-block}.cham b{color:var(--navy);line-height:1.4}.cham span{font-size:15.5px;line-height:1.5}
 .xem-hinh{width:min(1500px,97vw);max-width:none;max-height:96vh;margin:auto;padding:0;border:0;border-radius:16px;overflow:auto;background:#fff}.xem-hinh::backdrop{background:rgba(16,36,74,.55)}.xem-hinh .khung-hinh{cursor:zoom-out;border-radius:0}.xem-hinh i{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:17px}.xem-hinh button{position:sticky;top:10px;left:100%;z-index:2;display:block;margin:10px 10px -54px auto;height:44px;padding:0 18px;border:0;border-radius:22px;background:#16386b;color:#fff;font:600 16px "Segoe UI",system-ui,sans-serif;cursor:pointer}
@@ -81,5 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left;colo
  .hinh,.hinh.dt{grid-template-columns:1fr;margin-inline:-16px;padding:16px;border-radius:0}.hinh.dt .khung-hinh{max-width:270px}.khung-hinh i{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:13px}.xem-hinh{width:100vw;max-height:100dvh;border-radius:0}.xem-hinh .khung-hinh{width:900px}.xem-hinh .dt .khung-hinh,.xem-hinh .khung-hinh.dt{width:100%;max-width:none}.ve-crm{padding:9px 14px}
  .tiep{grid-template-columns:1fr}.tim-ra{position:fixed;inset:70px 12px auto}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{.dau,.ben,.trong,.tiep,.chan{display:none}.khung{display:block}}
+/* Điện thoại dọc: ảnh ngang đứng lại dưới đầu trang, chạm mục nào cũng còn thấy khung chạy. Ảnh cao thì trang.js không gắn .dinh, kẻo che hết các mục */
+@media(max-width:900px) and (min-height:600px){.hinh:not(.dt) .khung-hinh.dinh{position:sticky;top:var(--dau);z-index:2}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;scroll-behavior:auto!important}}
+@media print{.lop-sang,.dau,.ben,.trong,.tiep,.chan{display:none}.khung{display:block}}

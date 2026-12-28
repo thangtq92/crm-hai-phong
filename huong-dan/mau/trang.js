@@ -25,14 +25,58 @@
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && a.length) { e.preventDefault(); chon = (chon + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('chon', i === chon)); }
   });
   document.addEventListener('click', e => { if (!e.target.closest('.tim')) ra.hidden = true; });
-  /* Ảnh có số: rê vào dòng nào thì số đó nổi lên, bấm ảnh thì phóng to còn nguyên số */
+  /* Ảnh có số: rê, chạm hoặc Tab tới mục nào thì khung sáng trượt tới số đó trên ảnh; rê, chạm số nào thì mục đó sáng. Bấm chỗ khác trên ảnh thì phóng to */
   document.querySelectorAll('.hinh').forEach(h => {
-    const so = h.querySelectorAll('.khung-hinh i'), khung = h.querySelector('.khung-hinh');
-    h.querySelectorAll('.cham li').forEach((li, i) => { li.addEventListener('mouseenter', () => so[i]?.classList.add('sang')); li.addEventListener('mouseleave', () => so[i]?.classList.remove('sang')); });
+    const khung = h.querySelector('.khung-hinh'), so = [...khung.querySelectorAll('i')], muc = [...h.querySelectorAll('.cham li')];
+    const lop = document.createElement('span'), toi = document.createElement('span'), vien = document.createElement('b');
+    lop.className = 'lop-sang'; toi.append(document.createElement('b')); lop.append(toi, vien); khung.querySelector('img').after(lop);
+    let re = -1, ghim = -1; // đang rê vào, đang giữ (chạm, bấm, Tab)
+    const dat = i => { // có khổ thật lúc chụp thì ôm đúng khối, không thì là vòng tròn quanh số
+      const s = so[i], k = s.dataset.khung?.split(' ');
+      const o = k ? [`calc(${k[0]}% - 4px)`, `calc(${k[1]}% - 4px)`, `calc(${k[2]}% + 8px)`, `calc(${k[3]}% + 8px)`, '12px'] : [`calc(${s.style.left} - 32px)`, `calc(${s.style.top} - 32px)`, '64px', '64px', '32px'];
+      ['x', 'y', 'w', 'h', 'r'].forEach((t, j) => lop.style.setProperty('--' + t, o[j]));
+    };
+    const ve = () => {
+      const i = [re, ghim].find(x => so[x]) ?? -1; // mục không có số trên ảnh thì thôi
+      so.forEach((x, j) => x.classList.toggle('sang', j === i)); muc.forEach((x, j) => x.classList.toggle('sang', j === i));
+      if (i >= 0) dat(i); // lần đầu hiện ngay tại chỗ (chưa có --x nên không trượt), từ lần sau mới trượt
+      lop.classList.toggle('hien', i >= 0);
+    };
+    const giu = i => { if (ghim !== i) { ghim = i; ve(); } };
+    const dau = document.querySelector('.dau'), dinh = () => getComputedStyle(khung).position === 'sticky';
+    // Ảnh chỉ đứng lại khi còn đủ chỗ đọc các mục bên dưới, ảnh cao thì trôi theo trang
+    const vua = () => khung.classList.toggle('dinh', khung.offsetHeight <= (document.documentElement.clientHeight - dau.offsetHeight) * .6);
+    new ResizeObserver(vua).observe(khung); addEventListener('resize', vua);
+    const hien = e => { // mục nằm khuất sau ảnh đang đứng cũng là chưa thấy
+      if (!e) return;
+      const r = e.getBoundingClientRect(), che = muc.includes(e) && dinh() ? khung.offsetHeight : 0;
+      if (r.top < dau.offsetHeight + che || r.bottom > innerHeight) e.scrollIntoView({ block: che ? 'end' : 'center' });
+    };
+    const gan = e => { // hai số sát nhau thì lấy số gần con trỏ nhất, không để vùng bấm của số sau đè số trước
+      let kq = -1, xa = 22;
+      so.forEach((x, i) => { const r = x.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2); if (d < xa) { xa = d; kq = i; } });
+      return kq < 0 ? so.indexOf(e.target) : kq;
+    };
+    const doi = i => { if (re !== i) { re = i; ve(); } };
+    khung.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') doi(gan(e)); });
+    muc.forEach((x, i) => x.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') doi(i); }));
+    [khung, ...muc].forEach(x => x.addEventListener('pointerleave', () => doi(-1)));
+    muc.forEach((li, i) => {
+      li.tabIndex = 0;
+      li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { giu(i); hien(dinh() ? li : so[i]); } });
+      li.addEventListener('click', e => { if (!e.target.closest('a')) { giu(i); hien(dinh() ? li : so[i]); } });
+    });
+    h.addEventListener('focusout', e => { if (e.relatedTarget && !h.contains(e.relatedTarget)) giu(-1); });
+    h.addEventListener('keydown', e => { if (e.key === 'Escape') giu(-1); });
+    document.addEventListener('click', e => { if (!h.contains(e.target)) giu(-1); });
     khung.addEventListener('click', e => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const i = gan(e);
+      if (i >= 0) { e.preventDefault(); giu(i); hien(muc[i]); return; }
+      if (!window.HTMLDialogElement) return;
       e.preventDefault();
       const d = document.createElement('dialog'), b = document.createElement('button'), a = khung.cloneNode(true);
+      a.querySelector('.lop-sang').remove(); a.querySelectorAll('.sang').forEach(x => x.classList.remove('sang'));
       d.className = 'xem-hinh'; b.type = 'button'; b.textContent = 'Đóng'; a.classList.toggle('dt', h.classList.contains('dt')); a.removeAttribute('title');
       d.append(b, a); d.addEventListener('click', x => { x.preventDefault(); d.close(); }); d.addEventListener('close', () => { d.remove(); khung.focus({ preventScroll: true }); });
       document.body.append(d); d.showModal();
