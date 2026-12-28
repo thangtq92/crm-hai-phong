@@ -955,7 +955,7 @@
           let kq = KHONG_UD;
           try { kq = await api.get('/api/don/uu_dai', JSON.parse(k)); } catch { /* mất mạng: để máy chủ báo lại tổng đúng lúc lên đơn */ }
           if (k !== khoaUD || !dlg.open) return;
-          ud = kq; dangUD = false; capNhatForm();
+          const an = oLoi.hidden; ud = kq; dangUD = false; capNhatForm(); oLoi.hidden = an; /* câu lỗi máy chủ vừa báo còn nguyên, chỉ người bán sửa đơn mới tắt */
         }, 150);
         /* Combo sale chọn: tính ngay ở đây, máy chủ tính lại lúc lên đơn. Đã chọn combo thì không cộng thêm ưu đãi tự động */
         const udCombo = ship => {
