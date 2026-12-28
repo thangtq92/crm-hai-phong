@@ -101,6 +101,7 @@ with May(8730) as m:
     kt, chu = m.kt, m.nguoi('chu')
     sao = os.path.join(m.tam, 'mot', 'sao-luu')
     ngay = lambda n: (dt.date.today() - dt.timedelta(n)).isoformat()
+    luc_tao = time.time()
     tep_db(os.path.join(m.tam, 'mot', 'crm.db'))
     for n in range(20):
         tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n)
@@ -113,7 +114,7 @@ with May(8730) as m:
     def chay():
         ma, d = chu.post(T + '/ngay')
         assert ma == 200, d
-        for _ in range(300):
+        for _ in range(900):  # 3 phút: máy dồn nhiều bộ kiểm thì nén 20 tệp mất hơn một phút
             d = chu.get(T)[1]
             if not d['dang']:
                 return d
@@ -133,7 +134,7 @@ with May(8730) as m:
     kt('chưa nối thì giữ 14 bản ngày và mọi bản trước nâng cấp', sum(t.startswith('crm-') for t in con) == 14 and 'truoc-nang-cap-2026-12-01-010101.db.gz' in con, con)
     with gzip.open(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) as f:
         dau = f.read(16)
-    kt('bản nén mở ra đúng, giữ giờ cũ', dau.startswith(b'SQLite format 3') and abs(time.time() - os.path.getmtime(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) - 3 * 86400) < 300)
+    kt('bản nén mở ra đúng, giữ giờ cũ', dau.startswith(b'SQLite format 3') and abs(luc_tao - os.path.getmtime(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) - 3 * 86400) < 300)  # so với lúc tạo: máy dồn thì bài này chạy lâu hơn 5 phút
     kt('chưa nối thì không gọi Google', not KHO and not d['loi'] and not d['luc'], d)
 
     # ---------- Khai ứng dụng, nối ----------

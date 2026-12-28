@@ -52,8 +52,8 @@ with May(8741) as m:
     dem = lambda: chu.get('/tt/api/cua-vao/hom-nay')[1]  # noqa: E731
 
     # ---------- Bảng địa chỉ ----------
-    kt('bảng địa chỉ nhận đúng nước', [dai_nuoc.nuoc(i) for i in (VN, '::ffff:203.0.113.5', CN, '2001:db8::1', '2001:db8:8000::1', XA, '10.0.0.3', '100.64.1.1', '')] ==
-       [('trong', 'VN')] * 2 + [('ngoai', 'CN'), ('trong', 'VN'), ('ngoai', 'CN'), ('ngoai', ''), ('nha', ''), ('nha', ''), ('ngoai', '')])
+    kt('bảng địa chỉ nhận đúng nước', [dai_nuoc.nuoc(i) for i in (VN, '::ffff:203.0.113.5', CN, '2001:db8::1', '2001:db8:8000::1', XA, '10.0.0.3', '100.64.1.1', '', '0.0.0.0', '240.0.0.1', '::')] ==
+       [('trong', 'VN')] * 2 + [('ngoai', 'CN'), ('trong', 'VN'), ('ngoai', 'CN'), ('ngoai', ''), ('nha', ''), ('nha', '')] + [('ngoai', '')] * 4)
     dai_nuoc.nap(os.path.join(TAM, 'khong-co.dat'))
     kt('thiếu tệp thì phần này tự tắt và nói rõ', dai_nuoc.CO is None and 'Chưa có tệp' in dai_nuoc.LOI)
     with open(DAI, 'rb') as f, open(os.path.join(TAM, 'hong.dat'), 'wb') as g:

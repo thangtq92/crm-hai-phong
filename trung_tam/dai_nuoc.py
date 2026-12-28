@@ -17,6 +17,7 @@ NHO_TOI_DA = 4096
 TRONG, NHA, NGOAI = 'trong', 'nha', 'ngoai'  # trong nước, mạng nội bộ, ngoài nước (hoặc không rõ)
 TEN = {'VN': 'Việt Nam', 'CN': 'Trung Quốc', 'HK': 'Hồng Kông', 'TW': 'Đài Loan', 'MO': 'Ma Cao', 'JP': 'Nhật Bản', 'KR': 'Hàn Quốc', 'KP': 'Triều Tiên', 'SG': 'Singapore', 'IN': 'Ấn Độ', 'ID': 'Indonesia', 'TH': 'Thái Lan',
        'MY': 'Malaysia', 'PH': 'Philippines', 'KH': 'Campuchia', 'LA': 'Lào', 'MM': 'Myanmar', 'BD': 'Bangladesh', 'PK': 'Pakistan', 'LK': 'Sri Lanka', 'NP': 'Nepal', 'AU': 'Úc', 'NZ': 'New Zealand', 'MN': 'Mông Cổ', 'AF': 'Afghanistan'}
+_NOI_BO = [ipaddress.ip_network(n) for n in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '169.254.0.0/16', '127.0.0.0/8', '::1/128', 'fc00::/7', 'fe80::/10')]  # chỉ đúng các dải này là mạng nội bộ; 0.0.0.0 và dải để dành thì coi như người lạ
 _nho, _khoa = {}, threading.Lock()
 
 
@@ -82,7 +83,7 @@ def nuoc(ip):
         kq = NGOAI, ''
     else:
         ma = _tim(CO['v4'], int(a)) if a.version == 4 else _tim(CO['v6'], int(a) >> 64)
-        kq = (TRONG, ma) if ma == 'VN' else (NGOAI, ma) if ma or a.is_global else (NHA, '')
+        kq = (TRONG, ma) if ma == 'VN' else (NHA, '') if not ma and any(a in n for n in _NOI_BO) else (NGOAI, ma)
     with _khoa:
         if len(_nho) >= NHO_TOI_DA:
             for k in list(_nho)[:NHO_TOI_DA // 4]:
