@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.74 (đang chạy)** | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
+| **3.75 (đang chạy)** | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
+| 3.74 | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
 | 3.73 | 28/12/2026 12:18 | Bản đồ bộ não: bốn bối cảnh để chọn; Roadmap làm lại với ba kiểu trình bày | g2d389a34 |
 | 3.72 | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
 | 3.71 | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
@@ -102,6 +103,33 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.75, 28/12/2026 14:49
+
+**Cập nhật**
+- Cổng đối tác: người phía khách của dự án Dịch vụ có trang riêng để xem tiến độ, duyệt hoặc yêu cầu sửa, gửi yêu cầu mới, xem hợp đồng, chỉ số, hồ sơ đã được chia. Họ không vào CRM và không nằm trong danh sách nhân viên.
+- Cổng mặc định tắt. Chủ hệ thống bật ở dự án Dịch vụ, Phối hợp, Người hai bên, bấm vào một người. Cũng ở đó: tạo link mời, tạo link đặt lại mật khẩu, thu hồi, cho xem số tiền, Xem như khách.
+- Phòng Media đi trọn vòng: nhận video bằng link, góp ý theo giây, yêu cầu sửa, duyệt, đưa vào lịch đăng, nhập số, so kiểu video nào thắng. Kho mẫu nhận tệp .srt, .txt, .docx. Có dữ liệu mẫu để xem thử.
+- Hướng dẫn: bổ sung bài Phòng Media, có hình từng bước.
+
+**Đã sửa lỗi**
+- Video ở Phòng Media trước nằm lại ở cột Làm video vì chưa có chỗ nhận video về.
+- Tệp phụ đề đưa vào làm mẫu không còn lẫn mốc giờ vào phần lời.
+
+**Lỗi phát hiện, chưa sửa**
+- Người duyệt video chưa có chuông khi có video chờ, phải tự mở màn Phòng Media.
+- Ngày làm việc ở dự án Dịch vụ chưa trừ ngày lễ.
+- Cổng đối tác chưa có bài hướng dẫn riêng. Khách chưa được báo khi có việc mới, phải tự vào xem.
+- Cổng đang tắt mà khách mở link mời thì tiêu đề báo link không dùng được; link vẫn còn, bật cổng lại là dùng được.
+- Lần đưa bản 3.74 lên, bước sao lưu cuối báo hỏng vì một thư mục tạm đổi trong lúc đóng gói. Bản mới vẫn lên đủ, đã sao lưu lại bằng tay. Đang sửa công cụ.
+
+**Nguy cơ còn lại**
+- Cổng đối tác là cửa cho người ngoài công ty vào. Chỉ mục có đánh dấu chia với khách mới hiện, nên phải soát phần đang chia trước khi gửi link: bấm Xem như khách.
+- Ai cầm link mời cũng đặt được mật khẩu. Link dùng một lần, hết hạn sau 72 giờ, gửi cho đúng người.
+- Phòng Media chỉ giữ link video. Link Drive chưa mở quyền xem thì người duyệt không xem được và CRM không tự biết.
+- Số xem, giữ chân của video phải nhập tay.
+- Chưa thử trên iPhone và Android thật.
+- Bản quay lại: `/root/truoc-gaa269774.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.74, 28/12/2026 14:02
 

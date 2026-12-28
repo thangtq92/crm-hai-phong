@@ -74,7 +74,7 @@ Mỗi người đứng ở đâu là theo việc đang làm trên CRM:
 | Bạn thấy | Nghĩa là |
 |---|---|
 | Ngồi ở phòng mình | Đang làm việc của phòng, hoặc mở màn chung như chấm công, báo cáo |
-| Sang phòng khác | Đang mở màn của phòng đó để phối hợp. Ví dụ người Media mở lịch nội dung thì sang phòng Marketing |
+| Sang phòng khác | Đang mở màn của phòng đó để phối hợp. Ví dụ người Media mở lịch nội dung hay Phòng Media thì sang phòng Marketing |
 | Vào Phòng họp dự án | Từ hai người cùng mở Chat nội bộ |
 | Ở Phòng chờ | Không sẵn sàng làm việc: chưa mở CRM, đã ngừng thao tác, đang tạm dừng hoặc nghỉ. Chạm vào để xem lý do |
 

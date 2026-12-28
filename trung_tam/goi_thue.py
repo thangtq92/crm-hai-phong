@@ -20,7 +20,7 @@ CAM_API = ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/su
 CAM_MAN = {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao'}
 SO_DU_AN = 2  # gói chưa ghi số dự án thì dùng mức này
 # Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người
-VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/')
+VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/', '/dt/api/vao', '/dt/api/ra')
 _nho = [None, {}]
 
 
