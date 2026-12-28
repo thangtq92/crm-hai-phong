@@ -37,28 +37,41 @@
       ['x', 'y', 'w', 'h', 'r'].forEach((t, j) => lop.style.setProperty('--' + t, o[j]));
     };
     const ve = () => {
-      const i = re >= 0 ? re : ghim;
+      const i = [re, ghim].find(x => so[x]) ?? -1; // mục không có số trên ảnh thì thôi
       so.forEach((x, j) => x.classList.toggle('sang', j === i)); muc.forEach((x, j) => x.classList.toggle('sang', j === i));
       if (i >= 0) dat(i); // lần đầu hiện ngay tại chỗ (chưa có --x nên không trượt), từ lần sau mới trượt
       lop.classList.toggle('hien', i >= 0);
     };
     const giu = i => { if (ghim !== i) { ghim = i; ve(); } };
-    const hien = e => { const r = e.getBoundingClientRect(); if (r.top < document.querySelector('.dau').offsetHeight || r.bottom > innerHeight) e.scrollIntoView({ block: 'center' }); };
-    [so, muc].forEach(ds => ds.forEach((x, i) => {
-      x.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { re = i; ve(); } });
-      x.addEventListener('pointerleave', () => { re = -1; ve(); });
-    }));
+    const dau = document.querySelector('.dau'), dinh = () => getComputedStyle(khung).position === 'sticky';
+    // Ảnh chỉ đứng lại khi còn đủ chỗ đọc các mục bên dưới, ảnh cao thì trôi theo trang
+    const vua = () => khung.classList.toggle('dinh', khung.offsetHeight <= (document.documentElement.clientHeight - dau.offsetHeight) * .6);
+    new ResizeObserver(vua).observe(khung); addEventListener('resize', vua);
+    const hien = e => { // mục nằm khuất sau ảnh đang đứng cũng là chưa thấy
+      if (!e) return;
+      const r = e.getBoundingClientRect(), che = muc.includes(e) && dinh() ? khung.offsetHeight : 0;
+      if (r.top < dau.offsetHeight + che || r.bottom > innerHeight) e.scrollIntoView({ block: che ? 'end' : 'center' });
+    };
+    const gan = e => { // hai số sát nhau thì lấy số gần con trỏ nhất, không để vùng bấm của số sau đè số trước
+      let kq = -1, xa = 22;
+      so.forEach((x, i) => { const r = x.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2); if (d < xa) { xa = d; kq = i; } });
+      return kq < 0 ? so.indexOf(e.target) : kq;
+    };
+    const doi = i => { if (re !== i) { re = i; ve(); } };
+    khung.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') doi(gan(e)); });
+    muc.forEach((x, i) => x.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') doi(i); }));
+    [khung, ...muc].forEach(x => x.addEventListener('pointerleave', () => doi(-1)));
     muc.forEach((li, i) => {
       li.tabIndex = 0;
-      li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { giu(i); hien(so[i]); } });
-      li.addEventListener('click', e => { if (!e.target.closest('a')) { giu(i); hien(so[i]); } });
+      li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { giu(i); hien(dinh() ? li : so[i]); } });
+      li.addEventListener('click', e => { if (!e.target.closest('a')) { giu(i); hien(dinh() ? li : so[i]); } });
     });
     h.addEventListener('focusout', e => { if (e.relatedTarget && !h.contains(e.relatedTarget)) giu(-1); });
     h.addEventListener('keydown', e => { if (e.key === 'Escape') giu(-1); });
     document.addEventListener('click', e => { if (!h.contains(e.target)) giu(-1); });
     khung.addEventListener('click', e => {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const i = so.indexOf(e.target);
+      const i = gan(e);
       if (i >= 0) { e.preventDefault(); giu(i); hien(muc[i]); return; }
       if (!window.HTMLDialogElement) return;
       e.preventDefault();
