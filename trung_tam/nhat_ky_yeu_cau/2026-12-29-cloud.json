@@ -111,7 +111,7 @@
   "luc": "2026-12-29T00:29",
   "nhom": "golive",
   "tt": "cho_ban",
-  "hoi": "Đưa lên Golive",
+  "hoi": "Đưa lên Golive\nBổ sung: duyệt bản 3.83, chỉ gồm viec/duyet-yeu-cau, bỏ viec/moc-gio-cong. Lên xong thử nút Tổng hợp yêu cầu, theo dõi Sổ lỗi, báo giờ lên.",
   "ket_qua": "Đã kiểm đủ trên GitHub, soạn sẵn ghi chú bản 3.83. Chưa đưa lên được.",
   "loai_vd": "cho",
   "van_de": "Khóa vào máy chủ chỉ có trên máy của chủ dự án, phiên trên máy đã đóng.",
