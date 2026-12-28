@@ -17,7 +17,7 @@ App.dangNhap = async () => {
   if (me.user) return App.mo();
   const cong = t => {
     ve($('#app'), html`<main class="dn"><canvas class="dn-canh" aria-hidden="true"></canvas><img class="dn-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="512" height="137">
-      <div class="dn-chao"><p>Kiến tạo hệ thống,<b>đồng hành tăng trưởng</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
+      <div class="dn-chao"><p>${me.khach ? 'Hiểu từng khách,' : 'Kiến tạo hệ thống,'}<b>${me.khach ? 'chăm lại đúng lúc' : 'đồng hành tăng trưởng'}</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
       <ol class="dn-dong">${DONG_VIEC.map(([i, ten]) => html`<li><i>${icon(i)}</i><b>${ten}</b></li>`)}</ol>
       <div class="dn-tam">${t}</div></main>`);
     duaCanh($('.dn'));

@@ -44,7 +44,7 @@
   App.page('khach-thue', {
     ten: 'Khách thuê', icon: 'hop',
     async render(el, q, { conDung } = {}) {
-      const the = html`<div class="tab gach kt-the" role="group" aria-label="Phần xem">${[['', 'Khách'], ['goi', 'Gói và tính năng']].map(([v, t]) => html`<button type="button" data-the="${v}" aria-pressed="${String((q.the || '') === v)}">${t}</button>`)}</div>`;
+      const the = html`<div class="tab gach gtn-the" role="group" aria-label="Phần xem">${[['', 'Khách'], ['goi', 'Gói và tính năng']].map(([v, t]) => html`<button type="button" data-the="${v}" aria-pressed="${String((q.the || '') === v)}">${t}</button>`)}</div>`;
       on(el, 'click', '[data-the]', b => App.diToi('khach-thue', b.dataset.the ? { the: b.dataset.the } : {}));
       if (q.the === 'goi') { el.onclick = null; return App.GoiThue.veBang(el, html`<div class="dau"><div><h1>Khách thuê phần mềm</h1><p>Mỗi gói gồm những tính năng nào, giá và mức dùng</p></div></div>${the}`); }
       const trang = +q.trang || 1, S = await api.get(`${D}?trang=${trang}&q=${encodeURIComponent(q.q || '')}`), dem = f => S.ds.filter(f).length;

@@ -126,13 +126,13 @@ def luu(x):
             if ma and ma not in cu:
                 raise Loi('Gói này không còn, tải lại trang', 404)
             if not ma:
-                chen(d, 'goi_ban', o | {'ma': _ma_moi(d, o['ten']), 'thu_tu': len(cu) + 1})
+                chen(d, 'goi_ban', dict(ma=_ma_moi(d, o['ten']), thu_tu=len(cu) + 1, ten=o['ten'], gia=o['gia'], so_nguoi=o['so_nguoi'], so_du_an=o['so_du_an'], tinh_nang=o['tinh_nang']))
                 nhat_ky(x.user['id'], 'Thêm gói bán', o['ten'])
                 continue
             c = cu[ma]
             if all(c[t] == v for t, v in o.items()):
                 continue
-            sua(d, 'goi_ban', c['id'], o)
+            sua(d, 'goi_ban', c['id'], dict(ten=o['ten'], gia=o['gia'], so_nguoi=o['so_nguoi'], so_du_an=o['so_du_an'], tinh_nang=o['tinh_nang']))
             nhat_ky(x.user['id'], 'Sửa gói bán', _khac(c, o))
             if any(c[t] != o[t] for t in ('ten', 'so_du_an', 'tinh_nang')):
                 for k in rows(d.execute('SELECT * FROM khach_thue WHERE goi=?', (ma,))):
