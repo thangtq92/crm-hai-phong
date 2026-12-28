@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi, so-yeu-cau, lo-trinh
-tep: trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -23,8 +23,17 @@ Chủ hệ thống nhận chuông khi có cảnh báo đỏ. Mức vàng chỉ h
 
 Chủ hệ thống và Giám đốc mở được màn này trong phần quản trị. Giám đốc chỉ xem, các nút nhận việc, kiểm lại và chỉnh mức dành cho Chủ hệ thống.
 
-:::hinh ht-suc-khoe Phòng điều hành ở đầu màn
-chung | Dòng chữ góc trái | Việc nặng nhất đang có. Màu xanh thì đóng màn lại được rồi.
+Đọc từ trên xuống, thường chỉ cần dòng đầu:
+
+1. **Câu kết luận.** Hệ thống đang ổn, hay có mấy việc cần làm. Màu xanh thì đóng màn lại được rồi.
+2. **Việc cần làm**, nằm ngay dưới câu đó, việc nặng đứng trước.
+3. **[[Hình phòng máy]]**: máy đang chạy ra sao ngay lúc này.
+4. **[[Số đo]]**: bốn số chính, rồi năm nhóm [[Tốc độ]], [[Bảo mật]], [[Dữ liệu]], [[Máy chủ]], [[Vận hành]]. Mỗi nhóm một dòng, bấm vào mới mở ra. Nhóm vàng hay đỏ thì chuyện nằm ở đó.
+5. **[[Chi tiết kỹ thuật]]**: dành cho người phụ trách kỹ thuật, chỉ Chủ hệ thống thấy.
+
+Phần nào bạn mở hay gập, CRM nhớ cho lần sau trên máy đó.
+
+:::hinh ht-suc-khoe Hình phòng máy
 nut | Dãy tủ phía sau | Mỗi dự án hai tủ, nhãn ghi số lượt dùng mỗi phút. Đèn viền tủ đỏ hoặc vàng thì bấm vào xem lý do.
 may | Máy chủ ở giữa | Ba tủ từ trái sang là CPU, RAM, ổ đĩa; đèn sáng càng cao là dùng càng nhiều. Chấm sáng to là lượt dùng thật, đi chậm là CRM đang trả lời lâu.
 xl | Bốn nhãn xanh | Bốn bước dữ liệu đi qua: nhận yêu cầu, đồng bộ với hệ thống ngoài, ghi dữ liệu, sao lưu.
@@ -36,34 +45,24 @@ Hàng phía trước là người đang dùng (bàn làm việc), các kết n�
 
 Vạch dưới nhãn xanh chạy là bước đó vừa có việc. Con số bay lên, như +4 lượt, là số vừa phát sinh.
 
-Có chuyện cần xử lý thì hàng [[Cần xem]] hiện ngay dưới hình. Bấm vào để đọc cách xử lý từng việc.
-
 Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Vệt sáng nhỏ chảy đều là đường truyền đang thông. Lúc không ai dùng thì chỉ còn vệt nhỏ, không có chấm to, như vậy là bình thường.
 
-Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Khung Việc nên làm tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
+Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Phần việc cần làm ở đầu màn tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
 
 Muốn biết RAM hay ổ đĩa đang bị gì chiếm thì bấm thẳng vào đồng hồ đó. Khung hiện ra ghi đang dùng bao nhiêu MB, còn bao nhiêu, phần nào nặng nhất.
 
-Ngay dưới hình là năm nhóm, nhóm nào vàng hay đỏ thì chuyện nằm ở đó. Kéo xuống nữa có khung cảnh báo.
-
-:::hinh ht-canh-bao Khung cảnh báo
-cb | [[Cảnh báo đang mở]] | Chuyện gì, bắt đầu lúc nào, kéo dài bao lâu.
-lo | [[Tôi lo việc này]] | Bấm để ghi tên người đang xử lý, kèm ghi chú bao giờ xong.
-nguong | [[Mức cảnh báo]] | Để người phụ trách kỹ thuật chỉnh.
-:::
-
-Cảnh báo tự chuyển sang [[Đã ổn lại]] sau khi mọi thứ bình thường {{trung_tam/giam_sat.py:ON}} phút liền. Bạn không phải tự đóng.
+Việc do CRM tự báo có ghi bắt đầu lúc nào, kéo dài bao lâu, ai đang lo. Việc đó tự chuyển sang [[Đã ổn lại]] sau khi mọi thứ bình thường {{trung_tam/giam_sat.py:ON}} phút liền. Bạn không phải tự đóng. Nút [[Mức cảnh báo]] để người phụ trách kỹ thuật chỉnh.
 
 ## RAM và ổ đĩa đang nằm ở đâu
 
-Hai khối này ở giữa màn, chỉ Chủ hệ thống thấy đủ từng dòng. Mỗi dòng là một phần đang chiếm chỗ: từng dự án, Trung tâm, trang dùng thử, khách thuê, hệ điều hành, bản sao lưu.
+Hai khối này ở nhóm [[Máy chủ]], chỉ Chủ hệ thống thấy đủ từng dòng. Mỗi dòng là một phần đang chiếm chỗ: từng dự án, Trung tâm, trang dùng thử, khách thuê, hệ điều hành, bản sao lưu.
 
 - **RAM** là số ngay lúc này. Phần bộ đệm là chỗ máy giữ tạm tệp vừa đọc cho nhanh, cần là lấy lại ngay, nên không phải lo. Hãy nhìn số còn dùng được.
 - **Ổ đĩa** đo mỗi ngày một lần lúc vắng. Dòng ghi chưa đo được là phần CRM không có quyền đọc.
 
-Dòng [[Giới hạn RAM giữ thừa]] trong danh sách đã kiểm cho biết CRM có tự giữ RAM ở mức thấp được không. Màu vàng là chưa, chương trình nào chưa thì ghi ở đó. Gửi dòng này cho kỹ thuật. Dữ liệu không bị ảnh hưởng.
+Dòng [[Giới hạn RAM giữ thừa]] ở cuối nhóm Máy chủ cho biết CRM có tự giữ RAM ở mức thấp được không. Màu vàng là chưa, chương trình nào chưa thì ghi ở đó. Gửi dòng này cho kỹ thuật. Dữ liệu không bị ảnh hưởng.
 
-RAM đầy một nửa không làm CRM chậm. RAM chỉ thành chuyện khi gần hết. CRM chậm thì xem khung [[Việc nên làm]] và [[Chỗ chậm nhất]].
+RAM đầy một nửa không làm CRM chậm. RAM chỉ thành chuyện khi gần hết. CRM chậm thì mở nhóm [[Tốc độ]], xem [[Chỗ chậm nhất]].
 
 ## CRM báo trước và tự mở lại khi hỏng
 
@@ -74,7 +73,7 @@ Có những lỗi lớn dần trong vài giờ rồi mới làm CRM dừng. CRM 
 
 Nếu CRM vẫn bị treo thì một chương trình riêng trên máy chủ, mỗi phút hỏi CRM một lần, sẽ tự mở lại. Thường mất khoảng ba tới năm phút từ lúc treo. Mở lại được thì Chủ hệ thống nhận chuông, ghi rõ lúc nào và vì sao.
 
-Danh sách [[Tất cả]] mục đã kiểm ở cuối màn có dòng Tự mở lại khi CRM hỏng, cho biết chương trình này còn làm việc không và tuần qua đã phải mở lại mấy lần.
+Cuối mỗi nhóm có danh sách các mục đã kiểm. Nhóm [[Máy chủ]] có dòng Tự mở lại khi CRM hỏng, cho biết chương trình này còn làm việc không và tuần qua đã phải mở lại mấy lần.
 
 :::luu-y
 Tự mở lại chỉ giúp đội làm việc tiếp, chưa phải là đã sửa xong. Nhận chuông thì vẫn gửi cho người phụ trách kỹ thuật tìm nguyên nhân. Cả máy chủ tắt hoặc mất mạng thì chương trình này cũng dừng theo và không báo được.
@@ -84,7 +83,7 @@ Tự mở lại chỉ giúp đội làm việc tiếp, chưa phải là đã s�
 
 CRM lấy đơn, tin nhắn và chi phí quảng cáo từ nơi khác về. Kết nối đứt thì số trên CRM cũ dần mà không ai hay.
 
-Trên hình đầu màn, khối [[Kết nối API]] cho biết đang nối mấy hệ thống. Bấm vào khối đó, chọn [[Xem từng kết nối]] để tới khung [[Kết nối với hệ thống khác]]. Mỗi hệ thống có một thẻ, thẻ có chuyện đứng trước:
+Mở nhóm [[Vận hành]] để xem khung [[Kết nối với hệ thống khác]]. Trên hình phòng máy, bấm khối [[Kết nối API]] rồi chọn [[Xem từng kết nối]] cũng tới đây. Mỗi hệ thống có một thẻ, thẻ có chuyện đứng trước:
 
 | Hệ thống | CRM dùng để làm gì |
 |---|---|
@@ -116,7 +115,7 @@ Thẻ Google Drive không có số lượt gọi vì chạy theo lịch riêng. 
 
 ## Hôm nay CRM đã chặn những ai
 
-Khối [[Bảo mật hôm nay]] chỉ Chủ hệ thống thấy. Bốn số ở đầu là lượt đã chặn, lượt của máy quét và máy AI, lượt từ ngoài Việt Nam, lượt sai mật khẩu. Vài chục lượt mỗi ngày là bình thường: máy trên mạng tự đi gõ cửa mọi trang web, không riêng CRM. Khi còn ở mức chỉ ghi lại, khung có nhãn [[Mới ghi lại, chưa bật chặn]]: CRM đếm nhưng chưa từ chối ai.
+Khối [[Bảo mật hôm nay]] nằm trong nhóm [[Bảo mật]], chỉ Chủ hệ thống thấy. Bốn số ở đầu là lượt đã chặn, lượt của máy quét và máy AI, lượt từ ngoài Việt Nam, lượt sai mật khẩu. Vài chục lượt mỗi ngày là bình thường: máy trên mạng tự đi gõ cửa mọi trang web, không riêng CRM. Khi còn ở mức chỉ ghi lại, khung có nhãn [[Mới ghi lại, chưa bật chặn]]: CRM đếm nhưng chưa từ chối ai.
 
 - [[Địa chỉ đáng ngờ nhất]]: bấm [[Chặn]] để chặn 30 ngày. Dòng ghi Từng có người của mình đăng nhập thì hỏi nhân viên trước, thường chỉ là gõ sai mật khẩu.
 - [[Người trong công ty mở phần chưa có quyền]]: màn hình hỏi thừa, không phải tấn công. Số này lớn thì gửi kỹ thuật sửa.
@@ -126,9 +125,9 @@ CRM còn tự để ý khi một tài khoản bỗng mở hoặc xuất nhiều 
 
 ## Khi có vàng hoặc đỏ
 
-Kéo xuống khung [[Việc nên làm]]. CRM xếp việc nặng lên trước và viết sẵn cách xử lý.
+Nhìn ngay đầu màn. CRM xếp việc nặng lên trước và viết sẵn cách xử lý.
 
-:::hinh ht-viec-nen-lam Khung Việc nên làm
+:::hinh ht-viec-nen-lam Việc cần làm ở đầu màn
 viec | Chuyện đang có | Màu chữ cho biết gấp hay chưa.
 lam | Cách xử lý | Chụp hoặc chép dòng này gửi cho người phụ trách kỹ thuật.
 mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
@@ -139,13 +138,15 @@ mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
 3. Bấm [[Tôi lo việc này]], ghi tên người đang làm và giờ hẹn.
 4. Tới giờ hẹn mở lại, bấm [[Kiểm lại]].
 
+Muốn màn gọn thì bấm [[Ẩn việc nên xem]]. CRM nhớ lựa chọn này, câu kết luận vẫn đếm đủ. Việc màu đỏ luôn hiện, không ẩn được.
+
 :::vi-du
 Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu được đơn. Bạn gọi kỹ thuật ngay buổi sáng, đến trưa màn trở lại xanh, đội sale không bị ngắt lúc nào.
 :::
 
 ## Cải tiến mỗi ngày: hôm nay nên sửa chỗ nào
 
-Khối [[Cải tiến mỗi ngày]] chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
+Khối [[Cải tiến mỗi ngày]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
 
 - Màu đỏ: chỗ có lượt hỏng, sửa trước.
 - Màu vàng: chỗ chậm hẳn so với tuần trước.
@@ -157,7 +158,7 @@ Phần [[RAM theo giờ chạy]] ở cuối khối trả lời một câu: CRM c
 
 ## Xem cả tháng, xuất báo cáo
 
-Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở đầu màn, số lượt dùng và thời gian web chạy đổi theo. Chủ hệ thống bấm nút xuất ở cạnh đó:
+Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở phần [[Số đo]], số lượt dùng và các hình đổi theo. Muốn lấy số ra thì bấm nút xuất ở đầu màn:
 
 - [[Tệp CSV, mở bằng Excel]] khi cần tính thêm hoặc gửi kỹ thuật.
 - [[In hoặc lưu PDF]] khi cần đính kèm báo cáo tháng.
@@ -174,23 +175,23 @@ Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ Lịch sử
 
 ## Duyệt đưa bản mới lên
 
-Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu thẻ [[Lịch sử Golive]]. Dải trên cùng cho biết có bản nào đang chờ không.
+Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu thẻ [[Lịch sử Golive]]. Thanh trên cùng cho biết có bản nào đang chờ không. Lúc không có gì phải làm, bấm dấu đóng để thu thanh này thành một dòng nhỏ; có bản chờ hoặc bị vướng thì thanh tự hiện lại.
 
 1. Bấm [[Xem và duyệt]], đọc phần cập nhật và phần lỗi chưa sửa.
 2. Nhập lại mật khẩu của bạn, bấm [[Duyệt đưa lên]].
 3. CRM ngắt khoảng nửa phút rồi tự nối lại. Nên bấm lúc ít người dùng.
 
-Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên dải này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
+Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên thanh này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
 
 Không muốn duyệt từng bản thì bấm [[Bật tự đưa lên]], chọn mức rồi nhập mật khẩu. Bản nào kiểm đạt thì tự lên, xong thì quản lý nhận tin trong CRM. Có hai mức: **Tự lên, hỏi bản nhạy cảm** thì bản đụng quyền, lương, gói bán, tiền quảng cáo vẫn chờ bạn duyệt; **Tự lên tất cả** thì chỉ chờ khi ghi chú của bản nói rõ có việc bạn chưa quyết. Khi bạn bấm [[Quay lại bản trước]], CRM tự tắt phần này để bản vừa bỏ không lên lại.
 
 ## Chất lượng mã: hỏi đội làm phần mềm
 
-Khối [[Chất lượng mã]] chỉ Chủ hệ thống thấy. CRM tự đọc phần mềm của chính nó, tìm chỗ dễ bị tấn công, thiếu kiểm quyền hoặc dễ chậm. Bạn không cần hiểu từng dòng: dòng nào đỏ thì gửi kỹ thuật và hỏi bao giờ sửa. Khối này không thay cho việc thử tấn công trước khi đưa bản mới lên.
+Khối [[Chất lượng mã]] nằm trong [[Chi tiết kỹ thuật]], chỉ Chủ hệ thống thấy. CRM tự đọc phần mềm của chính nó, tìm chỗ dễ bị tấn công, thiếu kiểm quyền hoặc dễ chậm. Bạn không cần hiểu từng dòng: dòng nào đỏ thì gửi kỹ thuật và hỏi bao giờ sửa. Khối này không thay cho việc thử tấn công trước khi đưa bản mới lên.
 
 ## Thấy chậm thì bấm Tăng tốc
 
-Trên máy tính, nút [[Tăng tốc]] nằm ở thanh trên cùng, bên trái nút tải lại trang. Trên điện thoại, nút nằm ở khối [[Bộ nhớ đệm (cache)]]. Chỉ Chủ hệ thống thấy. Bấm một lần, CRM làm bốn việc ở Trung tâm và từng dự án: trả RAM thừa, nén bản sao lưu còn để nguyên, gộp nhật ký ghi, rồi tính sẵn các màn mọi người hay mở. Không xóa dữ liệu, không ai bị ngắt giữa chừng.
+Trên máy tính, nút [[Tăng tốc]] nằm ở thanh trên cùng, bên trái nút tải lại trang. Trên điện thoại, mở [[Chi tiết kỹ thuật]], nút nằm ở khối [[Bộ nhớ đệm (cache)]]. Chỉ Chủ hệ thống thấy. Bấm một lần, CRM làm bốn việc ở Trung tâm và từng dự án: trả RAM thừa, nén bản sao lưu còn để nguyên, gộp nhật ký ghi, rồi tính sẵn các màn mọi người hay mở. Không xóa dữ liệu, không ai bị ngắt giữa chừng.
 
 Mỗi sáng 6 giờ 40 và khoảng ba phút sau khi máy chủ mở lại, CRM tự làm việc này. Máy đang bận thì CRM chờ rảnh mới làm.
 
@@ -239,7 +240,7 @@ Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, 
 :::
 
 :::do
-Dòng chữ đầu màn màu xanh, không còn cảnh báo đang mở, Sổ lỗi không còn lỗi nào nhiều người gặp.
+Câu kết luận đầu màn màu xanh, không còn việc cần làm, Sổ lỗi không còn lỗi nào nhiều người gặp.
 :::
 
 ## Sổ yêu cầu: việc đã giao cho Claude
@@ -276,7 +277,7 @@ Việc sắp làm không có ngày hẹn, vì trong sổ không ghi ngày. Mản
 
 ## CRM chịu được bao nhiêu người, bao nhiêu đơn
 
-Khối [[Hiệu năng, chịu tải]] có hai phần:
+Mở nhóm [[Tốc độ]]. Khối [[Hiệu năng, chịu tải]] có hai phần:
 
 :::hinh ht-chiu-tai Khối Hiệu năng, chịu tải
 that | Số thật 7 ngày | Nhãn cạnh tên khối cho biết ngay CRM đang nhanh hay chậm.

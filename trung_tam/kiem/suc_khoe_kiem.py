@@ -109,6 +109,20 @@ with May(8726) as m:
     m.kt('bảng số: vai khác 403, chưa đăng nhập 401', [lay(m.nguoi(t), 'loai=tot')[0] for t in ('hr', 'a')] == [403] * 2 and lay(Nguoi(m.cong), 'loai=tot')[0] == 401)
     with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'suc-khoe.js'), encoding='utf-8') as f:
         m.kt('bảng số: ba ô là nút bấm được', re.findall(r'<button type="button" data-so="(\w+)"', f.read()) == ['tot', 'tu_choi', 'gui'])
+    # Phần đầu màn: gộp cảnh báo với mục kiểm cùng chuyện, xếp nặng trước, câu kết luận đúng số việc
+    import subprocess
+    thu = """const c = (id, khoa, muc, tieu) => ({ id, khoa, muc, tieu, ct: 'ct' + id }), k = (nhom, muc, ten) => ({ nhom, muc, ten, ct: 'x', lam: 'lam ' + ten, man: 'm' });
+const v = skGopViec([k('may_chu', 'nguy', 'RAM'), k('bao_mat', 'canh', 'Chặn theo nước'), k('du_lieu', 'tot', 'Sao lưu A')], [c(1, 'ram', 'canh', 'RAM máy chủ đang dùng 95%'), c(2, 'sao-a', 'canh', 'Sao lưu A chưa chạy'), c(3, 'hong-a', 'nguy', 'A: hỏng'), c(4, undefined, 'canh', 'Lạ')]);
+console.log(JSON.stringify({ v: v.map(x => [x.muc, x.nhom, x.cb?.id || 0, x.lam]), nguy: skKetLuan(v, [k('a', 'tot', 'b')]), canh: skKetLuan(v.slice(2), []), tot: skKetLuan([], [k('a', 'tot', 'b')]),
+  trung: ['canh', 'tot'].map(m => skGopViec([k('du_lieu', 'nguy', 'Sao lưu A'), k('du_lieu', m, 'Sao lưu A 2')], [c(1, 'sao-a2', 'canh', 'Sao lưu A 2 chưa chạy')]).map(x => [x.muc, x.ten])),
+  moi: typeof skNguyMoi === 'undefined' ? null : [['nguy', 'CPU 91%'], ['canh', 'CPU 91%']].map(([muc, tieu]) => skNguyMoi([{ muc, tieu, mo: '1' }], [{ muc: 'nguy', mo: '1', tieu: 'CPU 97%' }, { muc: 'canh', mo: '2', tieu: 'RAM' }])) }));"""
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'suc-khoe-viec.js'), encoding='utf-8') as f:
+        r = subprocess.run(['node', '-'], input=f.read() + thu, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    kq = json.loads(r.stdout) if r.returncode == 0 else {}
+    m.kt('đầu màn: gộp một chuyện một dòng, lấy mức nặng hơn, giữ nút nhận việc', kq.get('v') == [['nguy', 'may_chu', 1, 'lam RAM'], ['nguy', 'du_lieu', 3, 'ct3'], ['canh', 'du_lieu', 2, 'ct2'], ['canh', 'van_hanh', 4, 'ct4'], ['canh', 'bao_mat', 0, 'lam Chặn theo nước']], (kq, r.stderr[-300:]))
+    m.kt('đầu màn: câu kết luận theo việc nặng nhất', [kq.get(t, [''] * 2)[:2] for t in ('nguy', 'canh', 'tot')] == [['nguy', 'Có 2 việc cần xử lý ngay'], ['canh', 'Hệ thống đang chạy, có 3 việc nên xem'], ['tot', 'Hệ thống đang ổn']], kq)
+    m.kt('đầu màn: hai dự án tên bắt đầu giống nhau, việc gấp của dự án này không bị cảnh báo của dự án kia nuốt', kq.get('trung') == [[['nguy', 'Sao lưu A'], ['canh', 'Sao lưu A 2 chưa chạy']]] * 2, kq.get('trung'))
+    m.kt('đầu màn: nhận ra cảnh báo gấp mới, kể cả vừa nâng từ nên xem', kq.get('moi') == [False, True], kq.get('moi'))
     # Cải tiến mỗi ngày: hôm qua so với bảy ngày trước
     from trung_tam import cai_tien as ct
     from trung_tam.nen import lui_ngay
