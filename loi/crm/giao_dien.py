@@ -26,7 +26,7 @@ SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh c�
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = (*SAU['media'], 'dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
+DICH_VU = (*SAU['media'], 'dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
 
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)
