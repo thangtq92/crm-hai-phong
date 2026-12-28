@@ -46,7 +46,7 @@ App.hetPhien = () => {
   const d = App.modal({
     tieuDe: 'Đăng nhập lại', rong: 'nho', nut: 'Đăng nhập', than: html`<p class="mo">Phiên làm việc đã hết. Nội dung bạn đang nhập vẫn còn, đăng nhập xong hãy bấm lưu lại.</p><div class="luoi mot tt-cach">
       ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" autocomplete="username" autocapitalize="none" value="${cu.ten_dang_nhap}">`)}${o('Mật khẩu', html`<input name="mat_khau" type="password" autocomplete="current-password">`)}</div>`,
-    luu: async f => { App.me = null; try { await api.post('/tt/api/vao', f); } finally { App.me = cu; } const me = (await api.get('/tt/api/toi')).user; xong = true; App.choDangNhap = false; if (me.id !== cu.id) location.reload(); },
+    luu: async f => { App.me = null; try { await api.post('/tt/api/vao', f); } finally { App.me = cu; } const me = (await api.get('/tt/api/toi')).user; xong = true; App.choDangNhap = false; if (me.id !== cu.id) location.reload(); else if ($('#trang [data-thu-lai]')) App.lamMoi(); },
   });
   d.addEventListener('close', () => { App.choDangNhap = false; if (!xong) { App.me = null; App.dangNhap(); } });
 };

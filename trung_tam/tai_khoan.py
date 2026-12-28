@@ -844,7 +844,7 @@ def noi(x):
 @route('GET', '/tt/api/nhat-ky', vai=QL)
 def xem_nhat_ky(x):
     try:
-        trang, moi = max(1, int(x.q.get('trang') or 1)), min(100, max(10, int(x.q.get('moi') or 10)))
+        trang, moi = min(10**6, max(1, int(x.q.get('trang') or 1))), min(100, max(10, int(x.q.get('moi') or 10)))
     except ValueError:
         raise Loi('Số trang chưa đúng') from None
     dk, a = ['1'], []

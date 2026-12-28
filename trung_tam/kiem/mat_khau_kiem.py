@@ -62,6 +62,9 @@ for x in ('', None, '$', '$$', 's14.8.5$$', 's14.8.5$zz$zz', 'x$' + o[1] + '$' +
 print(lot, nen.dung_mk(mk, h))""")
     kt('chuỗi băm bị cắt, bị sửa, bị hạ độ khó: không cho vào', lot == '[] True', lot[:200])
 
+    # Người ngoài gửi nửa ký tự lẻ: từ chối gọn, không ghi vết lỗi (May tự hỏng khi nhật ký có Traceback). Biểu tượng đủ hai nửa thì vẫn đọc được
+    kt('nửa ký tự lẻ ở tên hay mật khẩu: báo dữ liệu chưa đúng', [vao('\ud800', 'x'), vao('khong-co-ai', '\ud800'), vao('khong-co-ai', '\U0001f600')] == [400, 400, 401])
+
     # Đo thời gian không đoán được tên nào có thật, tài khoản nào chưa nâng
     db("UPDATE tai_khoan SET mk=? WHERE ten_dang_nhap='b'", cu)
     g = {k: [] for k in ('a', 'b', 'khong-co-ai')}

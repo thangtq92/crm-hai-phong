@@ -99,6 +99,23 @@ het = (dt.date.today() + dt.timedelta(days=30)).isoformat()
 MOI = {'mien': 'hoasen.haiphongglobal.com', 'ten': 'Trà Hoa Sen', 'goi': 'toan_dien', 'so_nguoi': 2, 'so_du_an': 2, 'linh_vuc': 'thuc_pham', 'het_han': het}
 IP = '203.0.113.5'
 
+# ---------- Màn: link mới phải hiện ra, vì chỉ có một lần và link cũ đã hết dùng ----------
+MAN = r"""
+const vm = require('vm'), [ma, core] = JSON.parse(require('fs').readFileSync(0, 'utf8')), goi = [], hop = [];
+let man, menu; const S = { san_sang: true, may: {}, tong: 2, ds: [{ id: 1, tt: 'chay', ten: 'A', kich_hoat: false }, { id: 2, tt: 'hong', ten: 'B' }].map(k => ({ mien: 'a.b', het_han: '2027-01-01', con: 9, so_nguoi: 1, tinh_nang: [], ...k })), tinh_nang: [] };
+const chu = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x)), w = { html: chu, icon: () => '', ve() { }, on() { }, trong: () => '', phanTrang: () => '', o: () => '', fmt: { so: String }, Tam: { nhom: () => '' }, $: () => null, setTimeout() { }, clearTimeout() { }, window: {},
+  api: { get: async () => S, post: async (d, b) => { goi.push([d.split('/').pop(), b.viec || '']); return { link: 'LINK-' + b.id }; } } };
+w.App = vm.runInNewContext('({' + core.match(/async lam\(nut, fn, xong\) \{[\s\S]*?\n  \},/)[0] + '})', w);
+Object.assign(w.App, { page: (i, x) => { man = x; }, menu: (b, ds) => { menu = ds; }, modal: x => { hop.push(x.than); return {}; }, toast() { }, lamMoi() { } });
+vm.createContext(w); vm.runInContext(ma, w);
+(async () => { const el = {}; await man.render(el, {});
+  for (const [id, ten] of [[1, 'Cấp lại link kích hoạt'], [2, 'Khởi tạo lại']]) { const b = { dataset: {}, classList: { remove() { } }, matches: s => s === '[data-them]', closest: s => s === 'button' ? b : { dataset: { id } } }; await el.onclick({ target: b }); await menu.find(m => m && m.ten === ten).lam(); }
+  console.log(JSON.stringify([goi, hop.map(x => (x.match(/LINK-\d/) || [''])[0])])); })();
+"""
+doc_js = lambda *d: open(os.path.join(H, *d), encoding='utf-8').read()  # noqa: E731
+r = subprocess.run(['node', '-e', MAN], input=json.dumps([doc_js('trung_tam', 'web', 'js', 'khach-thue.js'), doc_js('loi', 'web', 'js', 'core.js')]), capture_output=True, text=True, encoding='utf-8', timeout=60)
+kt('Cấp lại link, Khởi tạo lại: màn hiện link mới', r.returncode == 0 and json.loads(r.stdout) == [[['link', ''], ['viec', 'lam_lai']], ['LINK-1', 'LINK-2']], r.stdout + r.stderr[-300:])
+
 # ---------- Bàn điều hành, tên miền ----------
 kt('Mọi đường của Bàn điều hành chỉ mở cho Chủ hệ thống', all(r[1] == ('chu',) and not r[3] for (m, d), r in nen.ROUTES.items() if d.startswith('/tt/api/khach-thue')) and sum(d.startswith('/tt/api/khach-thue') for _, d in nen.ROUTES) == 9)
 kt('Chưa cài trên máy chủ thì không khởi tạo được', 'chưa cài' in loi_cua(K.tao, xx(MOI)) and not K.ds(xx({}))['san_sang'])

@@ -530,6 +530,7 @@ def chay(la, db, goc):
     nk = lambda q: chu.get('/tt/api/nhat-ky?' + q)
     nay = time.strftime('%Y-%m-%d')
     kt('Nhật ký lọc theo ngày', nk(f'tu={nay}&den={nay}')[1]['tong'] == nk('')[1]['tong'] and nk('tu=2020-01-01&den=2020-01-02')[1]['tong'] == 0 and nk('tu=abc')[0] == 400)
+    kt('Nhật ký: số trang quá lớn thì ra trang trống, không hỏng', nk('trang=' + '9' * 30)[0] == 200 and nk('trang=' + '9' * 30)[1]['ds'] == [])
 
     # ---- Dự án chết rồi sống lại
     c = tv.get('/mot/api/chet')
