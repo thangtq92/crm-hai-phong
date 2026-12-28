@@ -4,7 +4,7 @@ hoi: Có người mới, có người nghỉ, mở thêm dự án thì làm ở 
 tom: Mỗi người một tài khoản dùng cho mọi dự án. Người nghỉ thì khóa ngay và giao khách cho người khác trong cùng một lần.
 ai: quanly, giam_doc
 man: nhan-su, du-an, chon
-tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/web/js/dang-nhap.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
+tep: trung_tam/web/js/nhan-su.js, trung_tam/web/js/du-an.js, trung_tam/web/js/du-an-ds.js, trung_tam/web/js/khoi-dong.js, trung_tam/web/js/ns-luong.js, trung_tam/web/js/dang-nhap.js, trung_tam/tai_khoan.py, trung_tam/nen.py, trung_tam/cai_dat_ht.py
 tiep: ai-xem-duoc-gi, nhat-ky-su-dung, cai-dat-he-thong
 ---
 Người mới chờ cả buổi mới có tài khoản là mất một buổi làm. Người đã nghỉ mà vẫn vào được là mất khách. Hai việc này đều làm ở màn Tài khoản, mỗi việc chừng một phút.
@@ -103,6 +103,10 @@ tl | [[Thiết lập]] | Sửa tên, thông tin khách, mốc chăm, nguồn kh�
 them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
 tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
 :::
+
+Mỗi dự án ghi số khách hoặc hạng mục, số người vào được và việc cần xử lý. Bấm vào ô việc, ví dụ việc quá hạn, để mở đúng danh sách đó. Số được gom vài phút một lần.
+
+Bấm [[Cần xử lý]] để chỉ xem dự án có việc tồn hoặc gặp lỗi. Nhiều dự án thì gõ tên vào ô [[Tìm dự án]], hoặc chọn [[Bảng]] để xem gọn từng dòng. Điện thoại luôn xem dạng thẻ.
 
 ### Tạo dự án mới
 

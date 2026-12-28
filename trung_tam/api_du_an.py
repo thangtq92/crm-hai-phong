@@ -319,17 +319,21 @@ def _bo_logo_tam(the):
 # ---------- Xem ----------
 @route('GET', '/tt/api/du-an/ds', vai=('chu',))
 def ds(x):
-    so = {}
-    for r in x.db.execute('SELECT du_an_id,nay FROM so_nay'):
+    so, viec, luc = {}, {}, {}
+    for r in x.db.execute('SELECT du_an_id,nay,luc FROM so_nay'):
         try:
-            so[r['du_an_id']] = json.loads(r['nay'] or '{}').get('khach_tong')
+            nay = json.loads(r['nay'] or '{}')
         except ValueError:
-            pass
+            continue
+        so[r['du_an_id']], luc[r['du_an_id']] = nay.get('khach_tong'), r['luc'] or ''
+        viec[r['du_an_id']] = {k: nay[k] for k in ('qua_han', 'su_co_mo', 'chua_giao_ai') if isinstance(nay.get(k), int)}
+    nguoi = dict(tuple(r) for r in x.db.execute('SELECT v.du_an_id,COUNT(*) FROM thanh_vien v JOIN tai_khoan t ON t.id=v.tai_khoan_id WHERE v.mo=1 AND v.nguoi_id IS NOT NULL AND t.hoat_dong=1 GROUP BY 1'))
     kq, tien = [], du_an_dv.so()
     for d in du_an.danh_sach():
         if d['loai'] != 'dich_vu' and so.get(d['id']) is None:  # chưa gom số lần nào thì đếm thẳng, chỉ đọc
             so[d['id']] = _dem_khach(d['ma'])
-        kq.append({**{k: d[k] for k in ('ma', 'ten', 'mo_ta', 'loai', 'bat', 'trang_thai', 'loi')}, 'co_logo': bool(d['logo']), 'khach': so.get(d['id']), 'dich_vu': tien.get(d['ma'])})
+        kq.append({**{k: d[k] for k in ('ma', 'ten', 'mo_ta', 'loai', 'bat', 'trang_thai', 'loi')}, 'co_logo': bool(d['logo']), 'khach': so.get(d['id']), 'dich_vu': tien.get(d['ma']),
+                   'nguoi': nguoi.get(d['id'], 0), 'viec': viec.get(d['id'], {}), 'luc': luc.get(d['id'], '')})
     cua_toi = {r['ma'] for r in x.db.execute('SELECT d.ma FROM thanh_vien t JOIN du_an d ON d.id=t.du_an_id WHERE t.tai_khoan_id=? AND t.mo=1 AND t.nguoi_id IS NOT NULL', (x.user['id'],))}
     g = goi_thue.goi() if goi_thue.LA_KHACH else None
     goi = g and {c: g[c] for c in ('ten_goi', 'het_han', 'con', 'so_nguoi', 'so_du_an')} | {'nguoi': goi_thue.dang_dung(x.db), 'du_an': goi_thue.du_an_dang_mo(x.db)}

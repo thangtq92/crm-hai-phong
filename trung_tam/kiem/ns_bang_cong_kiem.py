@@ -1,7 +1,9 @@
 """Bài kiểm mảng 4 (bảng công). Chạy: python -X utf8 -B trung_tam/kiem/ns_bang_cong_kiem.py"""
 import datetime as dt
 import json
+import os
 import re
+import sqlite3
 from urllib.parse import unquote
 
 from ns_bang_cong_doc import cung_luc, doc_xlsx
@@ -219,6 +221,40 @@ with May(8724) as m:
     kt('excel: chưa chốt thì tên tệp ghi rõ', '(chưa chốt)' in unquote(hr.td['content-disposition']))
     kt('excel: lọc phòng', len(doc_xlsx(hr.get(f'{B}excel?thang={T}&phong={sale}')[1])) == 4)
     db.execute("UPDATE nhan_vien SET ten='Người a' WHERE id=?", (v['a'],))
+
+    # ---------- Tìm tên, lọc dự án, thiếu công, cách xếp ----------
+    ids = lambda r: {i['nv']['id'] for i in r['ds']}
+    db.execute("UPDATE nhan_vien SET ten='Đỗ Mẫu Giang' WHERE id=?", (v['c'],))
+    kt('tìm: không dấu, chữ thường vẫn ra', ids(thang(hr, T, '&tim=do+mau')) == ids(hr.get(B + 'ngay?ngay=2026-11-10&tim=do+mau')[1]) == {v['c']})
+    kt('tìm: theo mã nhân viên', v['a'] in ids(thang(hr, T, '&tim=nv5')), thang(hr, T, '&tim=nv5')['ds'])
+    kt('tìm: không ai khớp thì danh sách trống', thang(hr, T, '&tim=khongcoai')['tong'] == 0)
+    db.execute("UPDATE nhan_vien SET ten='Người c' WHERE id=?", (v['c'],))
+    kt('dự án: chưa có dự án thì không có gì để lọc', thang(hr, T)['du_an'] == [])
+    ng_db = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=10)
+    tk = dict(ng_db.execute('SELECT ten_dang_nhap,id FROM tai_khoan'))
+    ng_db.executemany('INSERT INTO du_an(id,ma,ten,bat) VALUES(?,?,?,?)', [(91, 'mot', 'Dự án một', 1), (92, 'hai', 'Dự án hai', 1), (93, 'tat', 'Dự án tắt', 0)])
+    ng_db.executemany('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id,mo) VALUES(?,?,?,?)', [(tk['a'], 91, 1, 1), (tk['c'], 91, 2, 1), (tk['tn'], 91, 3, 0), (tk['c'], 92, 1, 1), (tk['a'], 93, 1, 1)])
+    ng_db.commit()
+    kt('dự án: chỉ dự án đang bật', [i['ma'] for i in thang(hr, T)['du_an']] == ['mot', 'hai'], thang(hr, T)['du_an'])
+    kt('dự án: lọc đúng người đang vào được', ids(thang(hr, T, '&du_an=mot')) == ids(hr.get(B + 'ngay?ngay=2026-11-10&du_an=mot')[1]) == {v['a'], v['c']})
+    kt('dự án: lọc chung với phòng', ids(thang(hr, T, f'&du_an=mot&phong={sale}')) == {v['a']})
+    kt('dự án: trưởng phòng chỉ thấy dự án của người mình', thang(tn, T)['du_an'] == [{'ma': 'mot', 'ten': 'Dự án một'}] and ids(thang(tn, T, '&du_an=mot')) == {v['a']}, thang(tn, T)['du_an'])
+    kt('dự án: trưởng phòng hỏi dự án không có người mình thì 404', tn.get(f'{B}thang?thang={T}&du_an=hai')[0] == tn.get(B + 'ngay?du_an=hai')[0] == 404)
+    kt('dự án: trưởng phòng xem một người ngoài nhóm qua lọc dự án vẫn bị chặn', tn.get(f"{B}thang?thang={T}&du_an=mot&nv={v['c']}")[0] in (403, 404))
+    kt('excel: tải đúng người đang lọc', [i[1] for i in doc_xlsx(hr.get(f'{B}excel?thang={T}&du_an=mot&tim=nguoi+c')[1])[1:]] == ['Người c'])
+    ng_db.execute('DELETE FROM thanh_vien WHERE du_an_id IN (91,92,93)')
+    ng_db.execute('DELETE FROM du_an WHERE id IN (91,92,93)')
+    ng_db.commit()
+    ng_db.close()
+    r = thang(hr, '2026-12')
+    can = {i['nv']['id']: i['hut'] for i in r['ds'] if i['hut'] >= .5}
+    kt('thiếu công: so với mức phải có tới hết hôm qua', can and all(i['hut'] == max(0, round(i['chuan_nay'] - i['tong']['luong'], 2)) for i in r['ds']), [(i['nv']['ten'], i['chuan_nay'], i['tong']['luong'], i['hut']) for i in r['ds']])
+    kt('thiếu công: thẻ số và nhóm lọc khớp nhau', r['gop']['hut'] == {'so': sum(can.values()), 'nguoi': len(can)} and ids(thang(hr, '2026-12', '&nhom=hut')) == set(can), r['gop']['hut'])
+    kt('thiếu công: tháng chưa tới thì chưa ai thiếu', thang(hr, '2027-01')['gop']['hut'] == {'so': 0, 'nguoi': 0})
+    for k_, lay in (('hut', lambda i: i['hut']), ('tre', lambda i: i['tong']['lan_muon']), ('can_xem', lambda i: i['can_xem']), ('nghi', lambda i: i['tong']['phep'] + i['tong']['che_do'] + i['tong']['khong_luong'])):
+        xs = [lay(i) for i in thang(hr, '2026-12', f'&xep={k_}')['ds']]
+        kt(f'xếp theo {k_}: nhiều nhất lên đầu, đủ người', xs == sorted(xs, reverse=True) and len(xs) == r['tong'], xs)
+    kt('xếp kiểu lạ bị chặn', hr.get(f'{B}thang?thang=2026-12&xep=la')[0] == 400)
 
     # ---------- Hình từng ngày ----------
     r = thang(hr, T)
