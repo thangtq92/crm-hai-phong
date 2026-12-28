@@ -12,7 +12,7 @@
   const boDau = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
   const ng = i => S.nguoi.get(i) || { id: i, ten: 'Người đã xóa' }, ten = i => i ? ng(i).ten : 'CRM', dd = (i, co = '') => i ? chuDau(ng(i).ten, co, ng(i)) : html`<span class="dd cnb-may ${co}">${icon('chuong')}</span>`;
   const kia = p => p.tv.find(v => v[0] !== S.toi)?.[0] || S.toi;
-  const tenDa = p => p.da ? (S.da.find(d => d.ma === p.da)?.ten || p.da) : '';
+  const tenDa = p => p.da ? (p.da_ten || p.da) : '';
   const tenPhong = p => p.kieu === 'nhom' ? p.ten : kia(p) === S.toi ? 'Ghi chú của tôi' : ten(kia(p));
   const mauNhom = p => `k${p.id % 5}`;
   const ddPhong = (p, co = '') => p.kieu === 'nhom' ? html`<span class="cnb-dn ${mauNhom(p)} ${co}">${icon('nb_nhom')}</span>` : html`<span class="cnb-on ${NB.on.has(kia(p)) ? 'co' : ''}">${dd(kia(p), co)}</span>`;
@@ -29,7 +29,7 @@
     }
     if (i < nd.length) kq.push(nd.slice(i)); return kq;
   };
-  const gon = t => t.an ? 'Bạn đã xóa tin này ở phía mình' : t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : '')) || 'Tin nhắn';
+  const gon = t => t.an === 2 ? 'Tin có trước lúc bạn vào nhóm' : t.an ? 'Bạn đã xóa tin này ở phía mình' : t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : '')) || 'Tin nhắn';
   const url = (ma, nho) => `/tt/api/tc/anh?ma=${ma}${nho ? '&nho=1' : ''}`;
   const anhTin = t => html`<div class="cnb-anh ${t.anh.length > 1 ? 'nhieu' : ''}">${t.anh.map(([ma, r, c], i) => { const w = Math.min(340, r, Math.round(260 * r / c)); return html`<button type="button" data-anh="${i}" aria-label="Xem ảnh ${i + 1}"><img src="${ma.startsWith('blob:') ? ma : url(ma, true)}" width="${w}" height="${Math.max(1, Math.round(w * c / r))}" alt="" loading="lazy"></button>`; })}</div>`;
 

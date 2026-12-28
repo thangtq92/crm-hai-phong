@@ -137,7 +137,9 @@ moi | Mời vào nhóm | Chỉ hiện người trong dự án đã chọn.
 | Tình huống | CRM làm gì |
 |---|---|
 | Người rời dự án | Ra khỏi mọi nhóm của dự án ngay |
-| Thêm người mới | Chỉ trưởng nhóm thêm được. Người mới chỉ thấy tin từ lúc vào, trừ khi trưởng nhóm tích [[Cho xem cả tin cũ]]. Phiếu việc đã mở cho cả nhóm thì người mới vẫn xem được |
+| Thêm người mới | Chỉ trưởng nhóm thêm được. Người mới chỉ thấy tin từ lúc vào, trừ khi trưởng nhóm tích [[Cho xem cả tin cũ]]. Phiếu việc của nhóm cũng theo luật này. Việc giao cho chính bạn hoặc do bạn giao thì luôn thấy |
+| Đổi nhóm sang dự án khác, hoặc gỡ dự án | Người thêm sau đó không đọc được tin trước lúc đổi, kể cả khi trưởng nhóm cho xem tin cũ |
+| Trưởng nhóm nghỉ, tài khoản bị khóa | Người vào nhóm sớm nhất còn dùng CRM lên thay |
 | Chuyển tiếp tin của nhóm dự án | Chỉ chuyển được cho người trong dự án |
 
 :::luu-y

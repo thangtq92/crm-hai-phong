@@ -72,15 +72,15 @@ def _khoa_chuong(t):
 
 
 def doi_ten(d, t, nd):
-    """Sửa lời việc: chuông và tin nhắc hạn đổi theo, người nhận việc vẫn được tính là có nhắc tên."""
+    """Sửa lời việc: chuông đổi theo, người nhận việc vẫn được tính là có nhắc tên."""
     d.execute('INSERT OR IGNORE INTO tc_nhac SELECT tin_id,tk_id FROM tc_viec WHERE tin_id=? AND tk_id<>boi', (t['id'],))
     d.execute('UPDATE tb_tin SET nd=? WHERE khoa IN(?,?,?)', (T.chu_thuong(nd)[:200], *_khoa_chuong(t)))
-    for i in _tin_nhac(d, t):
-        d.execute('UPDATE tc_tin SET nd=SUBSTR(nd,1,INSTR(nd,CHAR(10)))||?,stt=? WHERE id=?', (nd, T.stt(d), i))
+    for i in _tin_nhac(d, t):  # tin nhắc của bản trước còn chép lời việc ở dòng hai: bỏ đi
+        d.execute('UPDATE tc_tin SET nd=SUBSTR(nd,1,INSTR(nd||CHAR(10),CHAR(10))-1),stt=? WHERE id=?', (T.stt(d), i))
 
 
 def go(d, t):
-    """Thu hồi việc: gỡ luôn tin trên chuông và các tin nhắc hạn, vì đều chép lời của việc."""
+    """Thu hồi việc: gỡ luôn tin trên chuông và các tin nhắc hạn, vì đều nói về việc này."""
     d.execute('DELETE FROM tb_tin WHERE khoa IN(?,?,?)', _khoa_chuong(t))
     for i in _tin_nhac(d, t):
         d.execute("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=?", (bay_gio(), T.stt(d), i))
@@ -105,10 +105,12 @@ def xong(x):
         with ghi() as d:
             if not d.execute("UPDATE tc_viec SET xong=?,xong_boi=?,kq=? WHERE tin_id=? AND tk_id=? AND (xong<>'')<>? AND viec_id IS NULL", (bay_gio() if co else '', x.user['id'] if co else None, kq or ('Đã gửi ảnh kết quả' if anh else ''), t['id'], i, co)).rowcount:
                 raise Loi('Việc này vừa đổi, tải lại để xem', 409)
-            if co:
-                viec_phan_hoi.tra(d, 'chat', t['id'], i)
             if anh:
                 T.ghi_tin(d, p['id'], x.user['id'], 'Kết quả: ' + (kq or 'xem ảnh'), goc=t['goc_id'] or t['id'], anh=anh)
+            if co:
+                viec_phan_hoi.tra(d, 'chat', t['id'], i)
+            else:  # mở lại việc: người làm lỡ xóa tin ở phía mình thì thấy lại, không thì việc còn đếm mà không mở được
+                d.execute('DELETE FROM tc_an WHERE tk_id=? AND tin_id=?', (i, t['id']))
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), t['id']))
         T.danh_thuc(T.nguoi_trong(p['id']))
         if co:
@@ -156,7 +158,7 @@ def nhac(nay=None):
             d.executemany('UPDATE tc_viec SET nhac=? WHERE tin_id=? AND tk_id=?', [(muc, tid, i) for i in ai])
             if not lau and not gap:
                 gio = f"{r['han'][11:16]}" + ('' if r['han'][:10] == nay.date().isoformat() else f" ngày {int(r['han'][8:10])}/{int(r['han'][5:7])}")
-                T.ghi_tin(d, r['phong_id'], None, (f'Việc tới hạn lúc {gio}: ' if muc == 2 else f'Sắp tới hạn {gio}: ') + ' '.join(f'<@{i}>' for i in ai) + '\n' + r['nd'], 'ht', chuyen=json.dumps({'viec': tid}))
+                T.ghi_tin(d, r['phong_id'], None, (f'Việc tới hạn lúc {gio}: ' if muc == 2 else f'Sắp tới hạn {gio}: ') + ' '.join(f'<@{i}>' for i in ai), 'ht', chuyen=json.dumps({'viec': tid}))
         if lau or gap:
             continue
         T.danh_thuc(T.nguoi_trong(r['phong_id']))

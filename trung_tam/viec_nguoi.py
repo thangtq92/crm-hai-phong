@@ -29,7 +29,7 @@ def khoi_tao():
 # ---------- Quyền xem ----------
 def thay(uid):
     """Điều kiện thấy thêm: việc mình phối hợp hoặc được chia sẻ, riêng hay qua nhóm chat, và việc con của nó."""
-    xem = """SELECT viec_id FROM giao_viec_nguoi WHERE loai IN('phoi','chia') AND ma=? UNION ALL SELECT g.viec_id FROM giao_viec_nguoi g JOIN tc_tv t ON t.phong_id=g.ma AND t.tk_id=? AND t.ra='' JOIN tc_phong p ON p.id=g.ma AND p.an=0 WHERE g.loai='phong'"""
+    xem = f"""SELECT viec_id FROM giao_viec_nguoi WHERE loai IN('phoi','chia') AND ma=? UNION ALL SELECT g.viec_id FROM giao_viec_nguoi g JOIN tc_tv t ON t.phong_id=g.ma AND t.tk_id=? AND t.ra='' JOIN tc_phong p ON p.id=g.ma AND p.an=0 WHERE g.loai='phong' AND {T.TU_LUC.format('g.luc')}"""
     return f' OR v.id IN({xem}) OR v.cha_id IN({xem})', (uid,) * 4
 
 
