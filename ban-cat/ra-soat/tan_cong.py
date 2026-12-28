@@ -175,7 +175,7 @@ def nguoi_ngoai(may, chu, a, b, d, rt, dau):
     # đường báo tiến độ của Claude đòi khóa riêng, không nhận phiên đăng nhập: ở đó phải luôn bị từ chối, 401 ở mọi đường khác vẫn là hỏng
     nhip = [x[0] for p, x in kq if p == '/tt/api/phong-claude/nhip']
     ok('T4', 'có phiên đăng nhập mà không có khóa thì không báo tiến độ được', set(nhip) <= {401, 429}, nhip)
-    ok('?', 'người ngoài vẫn đang đăng nhập trong suốt lượt ghi', dem.get(401, 0) == nhip.count(401) and dem.get(429, 0) < len(kq) / 5, dem)
+    ok('?', 'người ngoài vẫn đang đăng nhập trong suốt lượt ghi', not dem.get(401) and dem.get(429, 0) < len(kq) / 5, dem)
     ok('T4', f'người ngoài gọi {len(kq)} lượt ghi bằng mã của người khác, không đổi được gì', truoc == sau, [(x, y) for x, y in zip(truoc, sau) if x != y][:2])
     lo = sorted({p for p, x in kq if mat in json.dumps(x[1], ensure_ascii=False)})
     ok('T4', 'câu trả lời của các lượt ghi đó cũng không lộ', not lo, lo)
