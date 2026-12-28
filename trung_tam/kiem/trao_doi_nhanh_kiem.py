@@ -25,14 +25,19 @@ with May(8993) as m:
     gui = lambda u, nd, **k: u.post(T + 'gui', {'p': p, 'nd': nd, 'khoa': k.pop('khoa', os.urandom(12).hex()), **k})  # noqa: E731
     tin = lambda u, them='': u.get(f'{T}tin?p={p}{them}')[1]  # noqa: E731
 
-    kq, luong = [], [threading.Thread(target=lambda: kq.append(gui(a, 'Bấm liền tay', khoa='0123456789abcdef01234567'))) for _ in range(6)]
+    kq, luong = [], [threading.Thread(target=lambda: kq.append(gui(a, 'Bấm liền tay', khoa='0123456789abcdef01234567'))) for _ in range(5)]  # quá 5 lượt cùng một câu thì máy chủ chặn
     [t.start() for t in luong]
     [t.join() for t in luong]
-    kt('sáu lượt gửi cùng một khóa chỉ thành một tin', len([t for t in tin(b)['ds'] if t['nd'] == 'Bấm liền tay']) == 1 and all(s in (200, 409) for s, _ in kq), [s for s, _ in kq])
+    kt('năm lượt gửi cùng lúc, cùng một khóa chỉ thành một tin', len([t for t in tin(b)['ds'] if t['nd'] == 'Bấm liền tay']) == 1 and all(s in (200, 409) for s, _ in kq), [s for s, _ in kq])
     kt('rớt mạng gửi lại sau vẫn là tin cũ', gui(a, 'Bấm liền tay', khoa='0123456789abcdef01234567')[1]['tin']['id'] == [t for t in tin(b)['ds'] if t['nd'] == 'Bấm liền tay'][0]['id'])
 
-    for i in range(100):  # hai người thay nhau gửi, dưới mức chặn gửi dồn
-        gui(a if i % 2 else b, f'Số {i}')
+    nhan, chan = [], 0
+    for i in range(100):  # hai người thay nhau gửi. Chạm mức chặn gửi dồn (429) thì chờ rồi gửi lại, để số tin phải có là chắc chắn
+        khoa = os.urandom(12).hex()
+        while (r := gui(a if i % 2 else b, f'Số {i}', khoa=khoa))[0] == 429 and chan < 20:
+            chan += 1
+            time.sleep(1.5)
+        nhan.append(r[1]['tin']['id'] if r[0] == 200 else r)
         time.sleep(.21)
     het, truoc, trang = [], '', 0
     while trang < 9:
@@ -41,7 +46,8 @@ with May(8993) as m:
         if not r['truoc']:
             break
         truoc = f"&truoc={r['ds'][0]['id']}"
-    kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) >= 101 and het == sorted(het) and trang == 3, [len(het), trang])
+    kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) == 101 and het == sorted(het) and het[1:] == nhan and trang == 3, [len(het), trang, chan, [i for i in nhan if i not in het]])
+    print('  bị chặn gửi dồn rồi gửi lại:', chan)
 
     goc = gui(a, 'Tin gốc để trả lời')[1]['tin']['id']
     s, r = gui(b, 'Trả lời đây', trich=goc)
