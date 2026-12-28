@@ -184,7 +184,7 @@
       const tron = (hinh, lop = '') => html`<i class="ms-tron ${lop}">${hinh}</i>`, KENH = { Zalo: 'chat', 'Gọi điện': 'goi', Google: 'qua_cau' };
       const muc = {
         hang: () => [{ v: '', hinh: tron(icon('loc')), ten: 'Tất cả hạng khách' }, ...MS.hang_khach.map(h => ({ v: h, ten: h, nhan: MS.nhanHang(h) }))],
-        page: () => [{ v: '', hinh: tron(icon('trang_page')), ten: 'Tất cả Page' }, ...nhanCu(pages, st.page).map(p => { const so = /^Page (\d+)$/.exec(p)?.[1]; return { v: p, ten: p, phu: tenPage[p] || '', hinh: tron(so || icon(KENH[p] || 'trang_page'), so ? 'p' + (so - 1) % 6 : '') }; })],
+        page: () => [{ v: '', hinh: tron(icon('trang_page')), ten: 'Tất cả Page' }, ...nhanCu(pages, st.page).map(p => { const so = /^Page (\d+)$/.exec(p)?.[1]; const gon = App.tenPage(p, '', tenPage[p]), du = App.tenPageDu(p, '', tenPage[p]); return { v: p, ten: gon, phu: du === gon ? '' : tenPage[p] || '', hinh: tron(so || icon(KENH[p] || 'trang_page'), so ? 'p' + (so - 1) % 6 : '') }; })],
         owner: () => [{ v: '', hinh: tron(icon('khach')), ten: 'Tất cả nhân viên' }, { v: '0', hinh: tron(icon('chua_giao')), ten: 'Chưa giao' }, ...App.meta.users.filter(u => (u.active && u.sale) || String(u.id) === st.owner).map(u => ({ v: String(u.id), ten: App.tenRo?.(u) ?? u.name, hinh: ddNV(u.id) }))],
       };
       const oHinh = (k, nhan) => MS.oChonHinh(k, nhan, muc[k](), st[k]), chonNV = () => App.co('xem_het') ? oHinh('owner', 'Người phụ trách') : '';

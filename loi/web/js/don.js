@@ -216,9 +216,9 @@
   /* Thẻ POS Cake đã thành nhãn ở cột Sản phẩm thì không nhắc lại ở cột Trạng thái */
   const theKhac = d => (d.pos?.the || []).filter(t => !(d.the_don || []).some(x => x.pos && khongDau(t).includes(khongDau(THE[x.ma]))));
   const oNo = d => d.no_hang?.co ? html`<small class="don-no" title="${d.no_hang.ghi || ''}">Nợ hàng${d.no_hang.hen ? `, hẹn ${ngayGon(d.no_hang.hen)}` : ''}</small>` : '';
-  /* Từ đâu ra đơn: kênh, Page, quảng cáo. Mã quảng cáo dài nên chỉ hiện 4 số cuối, bấm để chép đủ */
+  /* Từ đâu ra đơn: logo kênh, Page theo số thứ tự (không có Page thì tên kênh), quảng cáo. Mã quảng cáo dài nên chỉ hiện 4 số cuối, bấm để chép đủ */
   const oNguon = d => !d.kenh || d.kenh === 'chua_ro' && !d.page_ten && !d.quang_cao ? html`<span class="mo">${d.cua_hang || '–'}</span>`
-    : html`<span class="don-kenh ${d.kenh}">${d.kenh_ten || KENH[d.kenh] || 'Chưa rõ'}</span>${d.page_ten ? html`<small class="cat" title="${d.page_ten}">${d.page_ten}</small>` : ''}${d.quang_cao ? html`<button type="button" class="don-qc so" data-chep-qc title="${d.camp_ten ? d.camp_ten + '. ' : ''}ID quảng cáo ${d.quang_cao}. Bấm để chép" aria-label="Chép ID quảng cáo ${d.quang_cao}">ID …${String(d.quang_cao).slice(-4)}${icon('chep')}</button>` : ''}`;
+    : html`<span class="don-kenh">${App.logo(d.kenh, d.kenh_ten || KENH[d.kenh])}${d.page_ten ? App.oPage(d.page_ten, d.page_ma) : html`<span>${d.kenh_ten || KENH[d.kenh] || 'Chưa rõ'}</span>`}</span>${d.quang_cao ? html`<button type="button" class="don-qc so" data-chep-qc title="${d.camp_ten ? d.camp_ten + '. ' : ''}ID quảng cáo ${d.quang_cao}. Bấm để chép" aria-label="Chép ID quảng cáo ${d.quang_cao}">ID …${String(d.quang_cao).slice(-4)}${icon('chep')}</button>` : ''}`;
   const oTien = d => {
     if (d.pos && !d.hang && !d.total) return html`<span class="mo">Chưa có</span>`;
     const t = thuCod(d), phu = d.cu ? 'Đơn cũ' : d.status === 'Giao thành công' && chuaThu(d) && !t.thieu ? html`<span class="qua-han">Chưa thu về</span>` : '';
@@ -329,7 +329,8 @@
       };
       const cat = moi => { const h = duong(); if (h !== (location.hash || '#don')) history[moi ? 'pushState' : 'replaceState'](null, '', h); };
       /* Hàng lọc chính: ngày, tìm, sale, Page, nhà mạng, Thêm lọc. Điện thoại: ngày, nút Lọc, ô tìm; các ô chọn nằm trong tấm lọc */
-      const chonMoi = (k, lop = '') => { const ds1 = (lm?.[k] || []).filter(x => x.so || x.ma === loc[k]); return ds1.length > 1 || loc[k] ? html`<select name="${k}" class="${lop} ${loc[k] ? 'dang-loc' : ''}" aria-label="${NHAN_MOI[k]}"><option value="">${LOC_MOI[k]}</option>${ds1.map(x => html`<option value="${x.ma}" ${String(x.ma) === loc[k] ? 'selected' : ''}>${x.ten} (${fmt.so(x.so)})</option>`)}</select>` : ''; };
+      const tenLoc = (k, x) => k === 'page' ? App.tenPage(x.ten, x.ma) : x.ten;
+      const chonMoi = (k, lop = '') => { const ds1 = (lm?.[k] || []).filter(x => x.so || x.ma === loc[k]); return ds1.length > 1 || loc[k] ? html`<select name="${k}" class="${lop} ${loc[k] ? 'dang-loc' : ''}" aria-label="${NHAN_MOI[k]}"><option value="">${LOC_MOI[k]}</option>${ds1.map(x => html`<option value="${x.ma}" ${k === 'page' ? html`title="${x.ten}"` : ''} ${String(x.ma) === loc[k] ? 'selected' : ''}>${tenLoc(k, x)} (${fmt.so(x.so)})</option>`)}</select>` : ''; };
       const oMa = App.locMa(() => loc.ma_sp, ma_sp => doi({ ma_sp }, false));
       const veKy = () => {
         const giu = $('.don-loc', el), o1 = document.activeElement, cu = giu.contains(o1) && o1.name ? `${o1.closest('.don-them') ? '.don-them ' : ''}[name="${o1.name}"]` : giu.contains(o1) && o1.closest('.don-ky') ? '.don-ky .ky-gon' : '';
@@ -346,7 +347,7 @@
         const nt = $('[data-them-loc]', el); nt.hidden = !them.some(x => x) && !cuaHang && !`${dtThem}`.trim(); nt.classList.toggle('chi-dt', !them.some(x => x) && !cuaHang);
         ve(nt, html`${icon('loc')}<span>Thêm lọc</span>${soThem ? html`<em class="don-du">${soThem}</em>` : ''}${soDt ? html`<em class="don-gon">${soDt}</em>` : ''}`); nt.classList.toggle('dang-loc', !!soDt);
         /* Điều kiện đang lọc: bấm thẻ nào bỏ thẻ đó. Việc cần làm đã sáng ở hàng dưới nên không lặp lại */
-        const ten1 = k => k === 'owner' ? App.tenNV(loc.owner) : k === 'cua_hang' ? loc.cua_hang : k === 'ngay_theo' ? 'Theo ngày đi đơn' : lm?.[k]?.find(x => String(x.ma) === loc[k])?.ten || ({ goi: GOI[loc[k]]?.[0], the: THE[loc[k]], kenh: KENH[loc[k]] })[k] || NHAN_MOI[k];
+        const ten1 = k => k === 'owner' ? App.tenNV(loc.owner) : k === 'cua_hang' ? loc.cua_hang : k === 'ngay_theo' ? 'Theo ngày đi đơn' : (m => m && tenLoc(k, m))(lm?.[k]?.find(x => String(x.ma) === loc[k])) || ({ goi: GOI[loc[k]]?.[0], the: THE[loc[k]], kenh: KENH[loc[k]] })[k] || NHAN_MOI[k];
         const dang = ['ngay_theo', 'owner', 'page', 'ma_sp', 'mang', 'kenh', 'rui_ro', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k] && !(k === 'goi' && loc.goi === 'chua') && !(k === 'hang' && loc.hang === 'vip') && !(k === 'rui_ro' && loc.rui_ro === 'co' && loc.status === 'cho'));
         /* Mỗi mã sản phẩm một thẻ để bỏ riêng; chọn nhiều thì gộp một thẻ cho gọn */
         const cacMa = oMa.chon(), tenMa = m => oMa.ten(lm?.ma_sp?.find(x => x.ma === m) || { ten: m });
@@ -366,7 +367,7 @@
           lm?.rui_ro ? ['rui_ro', 'co', html`<i class="don-du">Khách </i>bom, hoàn`, canLam.rui_ro, 'do', 'canh', 'Khách bom, hoàn: đơn chưa gửi của khách từng hoàn, hay hủy hoặc bị POS Cake báo xấu: gọi xác nhận kỹ, nên xin cọc. Tính mọi ngày'] : ['loc', 'so_hoan', 'SĐT từng hoàn', coPos() ? canLam.so_hoan : null, 'do', 'canh', 'Đơn chưa gửi của số từng hoàn hàng. Tính mọi ngày'],
           ['hang', 'vip', html`<i class="don-du">Khách </i>VIP`, lm?.hang?.some(x => x.ma === 'vip') ? soCua('hang', 'vip') : null, 'vip', 'sao', 'Khách mua nhiều đơn hoặc nhiều tiền'],
         ].filter(x => loc[x[0]] === x[1] || x[3] != null && (x[3] > 0 || x[0] === 'goi' || x[0] === 'rui_ro' || x[1] === 'chua_thu')); /* không có việc gì thì khỏi hiện nút */
-        ve($('.don-dt', el), html`<div title="Cùng cách tính với Dashboard và Báo cáo. Không tính ${fmt.so(d.tinh.huy)} đơn hủy, ${fmt.so(d.tinh.hoan)} đơn hoàn, đơn cũ nhập từ tệp${d.tinh.doi ? `; ${fmt.so(d.tinh.doi)} đơn đổi chỉ góp tiền thu thêm, không đếm là đơn` : ''}. ${coNV ? 'Lọc sale theo người bán' : 'Ở đây là đơn của khách bạn đang phụ trách; Dashboard và Báo cáo tính đơn bạn bán, nên khách đổi người phụ trách thì hai nơi khác nhau'}"><span>Doanh thu</span><b class="so">${fmt.tien(d.tinh.doanh_thu)}</b><small>${loc.loc === 'de_so' ? `${fmt.so(d.tong)} lượt để lại số` : `${fmt.so(d.tinh.so_don)} đơn`}${loc.loc !== 'de_so' && d.tinh.cu ? html`, <i class="don-du">chưa gồm </i>${fmt.so(d.tinh.cu)} đơn cũ` : ''}</small></div>${coLoat() && !loc.khach ? html`<button type="button" class="nut don-bat-chon" data-chon-nhieu aria-label="Chọn nhiều đơn">Chọn</button>` : ''}${App.co('xuat_bc') && d.tong ? html`<button type="button" class="nut don-du" data-xuat-don>${icon('tai')}Xuất Excel</button>` : ''}`);
+        ve($('.don-dt', el), html`<div title="Cùng cách tính với Dashboard và Báo cáo. Không tính ${fmt.so(d.tinh.huy)} đơn hủy, ${fmt.so(d.tinh.hoan)} đơn hoàn, đơn cũ nhập từ tệp${d.tinh.doi ? `; ${fmt.so(d.tinh.doi)} đơn đổi chỉ góp tiền thu thêm, không đếm là đơn` : ''}. ${coNV ? 'Lọc sale theo người bán' : 'Ở đây là đơn của khách bạn đang phụ trách; Dashboard và Báo cáo tính đơn bạn bán, nên khách đổi người phụ trách thì hai nơi khác nhau'}"><span>Doanh thu</span><b class="so" title="${fmt.tien(d.tinh.doanh_thu)}" data-du>${BD.tienThe(d.tinh.doanh_thu)}</b><small>${loc.loc === 'de_so' ? `${fmt.so(d.tong)} lượt để lại số` : `${fmt.so(d.tinh.so_don)} đơn`}${loc.loc !== 'de_so' && d.tinh.cu ? html`, <i class="don-du">chưa gồm </i>${fmt.so(d.tinh.cu)} đơn cũ` : ''}</small></div>${coLoat() && !loc.khach ? html`<button type="button" class="nut don-bat-chon" data-chon-nhieu aria-label="Chọn nhiều đơn">Chọn</button>` : ''}${App.co('xuat_bc') && d.tong ? html`<button type="button" class="nut don-du" data-xuat-don>${icon('tai')}Xuất Excel</button>` : ''}`);
         ve($('.don-viec', el), html`${NHANH.map(([k, v, ten, n, mau, hinh, giai, tien]) => html`<button type="button" class="${mau} ${n ? '' : 'khong'}" data-nhanh="${k}" data-gt="${v}" aria-pressed="${String(loc[k] === v && (k !== 'rui_ro' || loc.status === 'cho'))}" title="${giai}. Bấm để lọc">${hinh === 'sao' ? SAO : icon(hinh)}<span>${ten}</span><b class="so">${fmt.so(n || 0)}</b>${tien ? html`<small class="so">${BD.tienGon(tien)}</small>` : ''}</button>`)}`);
       };
 
@@ -377,9 +378,9 @@
         if (!mo) return ve($('.don-hinh', el), '');
         const max = Math.max(1, ...h.ket.map(x => x.so)), kenh = (lm?.kenh || []).filter(x => x.so), chuKy = loc.ky === 'het' ? 'mọi ngày' : ky.chu(loc.tu, loc.den).toLowerCase();
         ve($('.don-hinh', el), Tam.luoi([
-          coTien && Tam.tien({ ten: 'Doanh thu', so: fmt.tien(d.tinh.doanh_thu), phu: `${fmt.so(d.tinh.so_don)} đơn, ${chuKy}`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.tien, chu: `${fmt.tien(x.tien)}, ${fmt.so(x.so)} đơn` })) }),
+          coTien && Tam.tien({ ten: 'Doanh thu', so: html`<span title="${fmt.tien(d.tinh.doanh_thu)}" data-du>${BD.tienThe(d.tinh.doanh_thu)}</span>`, phu: `${fmt.so(d.tinh.so_don)} đơn, ${chuKy}`, cot: h.ngay.map(x => ({ nhan: fmt.ngayNgan(x.ngay), so: x.tien, chu: `${fmt.tien(x.tien)}, ${fmt.so(x.so)} đơn` })) }),
           h.ket.some(x => x.so) && Tam.the({ icon: 'xe', ten: 'Đơn chưa xong đang ở đâu', phu: 'mọi ngày' }, html`<div class="don-ket">${h.ket.map(x => html`<button type="button" class="tm-${CHAY[x.muc][0]}" data-ket="${x.muc}" aria-pressed="${String(loc.status === x.muc && loc.ky === 'het')}" title="${GIAI_MUC[x.muc]}. ${fmt.so(x.so)} đơn, ${fmt.so(x.tre)} đơn đã quá ngày hẹn giao"><span class="so"><b>${fmt.so(x.so)}</b>${x.tre ? html` <em>${fmt.so(x.tre)} trễ</em>` : ''}</span><i style="--c:${(x.so / max).toFixed(3)};--t:${x.so ? (x.tre / x.so * 100).toFixed(1) : 0}%"></i><small>${NGAN[x.muc]}</small></button>`)}</div>`),
-          kenh.length > 1 ? Tam.dai({ icon: 'loa', ten: 'Đơn đến từ đâu', phu: chuKy, thuoc: 'data-kenh-hinh', dang: loc.kenh, nhieu: 6, ds: kenh.map(x => ({ khoa: x.ma, ten: x.ten, so: x.so, chu: fmt.so(x.so) })) }) : '',
+          kenh.length > 1 ? Tam.dai({ icon: 'loa', ten: 'Đơn đến từ đâu', phu: chuKy, thuoc: 'data-kenh-hinh', dang: loc.kenh, nhieu: 6, ds: kenh.map(x => ({ khoa: x.ma, ten: x.ten, nhan: App.oNguon(x.ten, { ma: x.ma }), so: x.so, giai: `${x.ten}: ${fmt.tien(x.tien)}, ${fmt.so(x.so)} đơn. Bấm để lọc`, chu: html`${BD.tienThe(x.tien)}<small>${fmt.so(x.so)} đơn</small>` })) }) : '',
         ]));
       };
 
@@ -641,7 +642,7 @@
         api.get('/api/don/xem', { id: d.id }).then(r => {
           for (const k of ['da_ck', 'cod']) if (k in r) d[k] = r[k];
           veThuHop(); d.ty_le_hoan = r.ty_le_hoan; ve($('[data-ty-le]', dlg), App.tyLeHoan(r.ty_le_hoan, true));
-          if (r.goi && !d.goi) { for (const k of ['goi', 'kenh', 'kenh_ten', 'page_ten', 'quang_cao', 'camp_ten', 'no_hang', 'canh_bao']) d[k] = r[k]; if (Array.isArray(r.the)) d.the_don = r.the; veXl(); layGoi(); }
+          if (r.goi && !d.goi) { for (const k of ['goi', 'kenh', 'kenh_ten', 'page_ten', 'page_ma', 'quang_cao', 'camp_ten', 'no_hang', 'canh_bao']) d[k] = r[k]; if (Array.isArray(r.the)) d.the_don = r.the; veXl(); layGoi(); }
           if (r.rui_ro_gui) { d.rui_ro_gui = r.rui_ro_gui; ke = viecKe(d); veChan(); veXl(); }
           if (App.dayBat() && (r.day || r.di)) { Object.assign(d, { day: r.day, di: r.di }); ke = viecKe(d); veChan(); ve($('[data-nhan-pos]', dlg), nhanPos(d)); }
           ve($('[data-dong-hang]', dlg), veDong(r.dong));

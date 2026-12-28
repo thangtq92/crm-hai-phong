@@ -4,7 +4,7 @@ import json
 import re
 
 from . import marketing as mk
-from . import mkt_nghien_cuu, mkt_quang_cao, mkt_sheet  # noqa: F401  nạp để đăng ký API
+from . import mkt_nghien_cuu, mkt_quang_cao, mkt_sheet, page_so  # noqa: F401  nạp để đăng ký API
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = 'mkt-noi-dung'
@@ -320,7 +320,8 @@ def luu_kenh(x):
         sua(db, 'mkt_kenh', kid, d)
     else:
         kid = chen(db, 'mkt_kenh', {**d, 'thu_tu': db.execute('SELECT COALESCE(MAX(thu_tu),0)+1 FROM mkt_kenh').fetchone()[0]})
-    return {'id': kid}
+    page_so.cap(db)
+    return {'id': kid, 'page_so': page_so.cho_giao_dien(db)}
 
 
 @route('POST', '/api/mkt/kenh/xoa', quyen='mkt_duyet')

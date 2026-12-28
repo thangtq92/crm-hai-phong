@@ -4,7 +4,7 @@
 (() => {
   const SO = [['doanh_so', 'Doanh số', 'tien'], ['don_moi', 'Đơn', 'so'], ['khach_moi', 'Khách mới', 'so']];
   const CHUA = html`<span class="mo tq-chua">chưa có</span>`;
-  const viet = (n, dang) => n == null ? CHUA : dang === 'tien' ? fmt.tien(n) : dang === 'gon' ? BD.tienGon(n) : dang === 'pt' ? `${String(Math.round(n * 10) / 10).replace('.', ',')}%` : dang === 'lan' ? String(Math.round(n * 100) / 100).replace('.', ',') : fmt.so(n);
+  const viet = (n, dang) => n == null ? CHUA : dang === 'tien' ? html`<span title="${fmt.tien(n)}" data-du>${BD.tienThe(n)}</span>` : dang === 'gon' ? BD.tienGon(n) : dang === 'pt' ? `${String(Math.round(n * 10) / 10).replace('.', ',')}%` : dang === 'lan' ? String(Math.round(n * 100) / 100).replace('.', ',') : fmt.so(n);
   const gop = (ds, lay) => { const co = ds.map(lay).filter(v => v != null); return co.length ? co.reduce((a, b) => a + b, 0) : null; };
   const gio = s => s ? (s.slice(0, 10) === homNay() ? s.slice(11, 16) : fmt.gio(s)) : '';
   /* Kỳ trước lấy quảng cáo từ nguồn khác, hoặc có số quá ít ngày, thì so tăng giảm sẽ sai */
@@ -78,7 +78,7 @@
           <td class="dau-the"><div class="co-dd">${chuDau(n.ten, '', n)}<div><b>${n.ten}</b><small>${[n.chuc || n.phong, n.cua.map(x => P(x.ma)).join(', ')].filter(Boolean).join(' · ')}</small></div></div></td>
           <td data-nhan="Lúc này"><span class="nhan ${TT[t][1]}">${TT[t][0]}</span><small class="mo tq-nho">${t === 'on' ? n.dang_o : t === 'nghi' ? n.cong?.ly_do || '' : n.cuoi ? `CRM ${gio(n.cuoi)}` : ''}${n.giay >= 60 ? `, dùng ${n.giay >= 3600 ? `${Math.floor(n.giay / 3600)} giờ ` : ''}${Math.floor(n.giay % 3600 / 60)} phút` : ''}</small></td>
           <td class="tq-cv" data-nhan="Việc được giao">${viec(n)}</td><td class="phai-chu so" data-nhan="Đã làm trong kỳ">${fmt.so(n.xong || 0)} việc<small class="mo tq-nho">${fmt.so(n.lien_he || 0)} lần liên hệ</small></td><td class="phai-chu so" data-nhan="Khách phụ trách">${fmt.so(n.khach || 0)}</td><td class="phai-chu so" data-nhan="Đơn">${fmt.so(n.don || 0)}</td>
-          ${n.tien == null ? html`<td class="mo" data-nhan="Doanh số">Không bán hàng</td>` : html`<td class="tq-tien" data-nhan="Doanh số" title="${n.cua.map(x => `${P(x.ma)}: ${fmt.tien(x.tien || 0)}`).join('\n')}"><div><b class="so">${viet(n.tien || 0, 'tien')}</b> ${n.tien_truoc ? doiKy(n.tien, n.tien_truoc) : ''}</div>${BD.vach(n.tien || 0, max)}</td>`}</tr>`; })}</tbody></table>`;
+          ${n.tien == null ? html`<td class="mo" data-nhan="Doanh số">Không bán hàng</td>` : html`<td class="tq-tien" data-nhan="Doanh số" title="${n.cua.map(x => `${P(x.ma)}: ${fmt.tien(x.tien || 0)}`).join('\n')}"><div><b class="so">${BD.tienThe(n.tien || 0)}</b> ${n.tien_truoc ? doiKy(n.tien, n.tien_truoc) : ''}</div>${BD.vach(n.tien || 0, max)}</td>`}</tr>`; })}</tbody></table>`;
         ds.length ? App.chiaTrang($('[data-bn]', o), ds, bang) : ve($('[data-bn]', o), trong('Không có ai ở mục này'));
       };
 

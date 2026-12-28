@@ -1,5 +1,5 @@
 """Tạo, đếm, xóa sạch dữ liệu mẫu. Nội dung mẫu ở Luat.mau. Màn Cài đặt (api_mau.py) và Trung tâm (noi_bo.py) cùng dùng."""
-from . import don_chan, du_an, media_bo_mau  # noqa: F401  don_chan: để bảng của nó có trước khi xóa mẫu
+from . import don_chan, du_an, media_bo_mau, page_so  # noqa: F401  don_chan: để bảng của nó có trước khi xóa mẫu
 from .core import Loi
 from .luat import Luat
 from .nguon import cau_hinh
@@ -63,6 +63,7 @@ def xoa_het(db, giu=()):
     db.execute('DELETE FROM users WHERE mau=1')
     if not du_an.DV:
         _xoa_hang_mau(db)
+    page_so.bo_mau(db)
     return so
 
 

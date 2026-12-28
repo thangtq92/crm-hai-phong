@@ -6,7 +6,7 @@ import datetime as dt
 import json
 import re
 
-from . import google_sheet, quyen
+from . import google_sheet, page_so, quyen
 from . import marketing as mk
 from .doc_xlsx import TOI_DA_COT, TOI_DA_DONG, cac_bang_xlsx, doc_ngay_o, sach
 from .core import Loi, bay_gio, bo_dau_cau, chen, hom_nay, rows, sua
@@ -232,6 +232,8 @@ def _chay(db, user, dl, ghi):
                     sua(db, 'mkt_dang', r['id'], {**doi_d, **them, 'goc': json.dumps(goc_d, ensure_ascii=False), **({'ban': r['ban'] + 1} if doi_d or them else {})})
             dem['moi' if not cu else 'doi' if co_doi else 'giu'] += 1
         if kenh_moi:
+            if ghi:
+                page_so.cap(db)
             bao.append(f"Thêm kênh mới: {', '.join(kenh_moi)}. Vào tab Kênh để đặt chỉ tiêu")
         if ha:
             bao.append(f'{ha} bài ghi Đã duyệt hoặc Đã đăng trong Sheet, vào CRM ở Chờ duyệt. Người có quyền duyệt bấm duyệt trong CRM')

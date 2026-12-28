@@ -2,7 +2,7 @@
 /* Trang của tôi: màn đầu tiên sau khi đăng nhập. Câu của ngày, số của mình hôm nay, việc được giao, chấm công, bảng Vinh danh (vinh-danh.js) */
 (() => {
   const KY = [['nay', 'Hôm nay'], ['7', '7 ngày'], ['thang', 'Tháng này']];
-  const gonTien = n => { n = Number(n || 0); const a = Math.abs(n), v = (x, d) => (n / x).toLocaleString('vi-VN', { maximumFractionDigits: d }); return a >= 1e9 ? v(1e9, 2) + ' tỷ' : a >= 1e6 ? v(1e6, 1) + ' tr' : a >= 1e3 ? v(1e3, 0) + 'k' : fmt.so(n) + 'đ'; };
+  const gonTien = n => { n = Number(n || 0); const a = Math.abs(n), v = (x, d) => (n / x).toLocaleString('vi-VN', { maximumFractionDigits: d }); return a >= 1e9 ? v(1e9, 2) + ' tỷ' : a >= 1e6 ? v(1e6, 1) + 'tr' : a >= 1e3 ? v(1e3, 0) + 'k' : fmt.so(n) + 'đ'; };
   const chao = () => { const g = new Date().getHours(); return g < 11 ? 'Chào buổi sáng' : g < 14 ? 'Chào buổi trưa' : g < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
   App.nhanMau = html`<em class="tto-mau" title="Chưa có số thật nên đang hiện số mẫu. Chủ hệ thống xóa ở Cài đặt hệ thống, mục Trang của tôi">Mẫu</em>`;
   App.gonTien = gonTien;

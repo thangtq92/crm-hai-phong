@@ -42,6 +42,10 @@ class Luat:
         """{mã quảng cáo: tên chiến dịch} theo dữ liệu quảng cáo riêng của dự án."""
         return {}
 
+    def page_so(self, db):
+        """{tên Page: số} khi dự án đã tự đánh số Page. None = để lõi cấp số (page_so.py)."""
+        return None
+
     HANG_KHACH = []  # các hạng khách của dự án, hạng cao trước; rỗng = không chia hạng
 
     def khach_cu(self, db, dk, ts):

@@ -40,7 +40,7 @@
       st.soVoi(d.truoc);
       ve(than, html`${coDon ? '' : st.rong('đơn nào')}<div class="dai-so bcb-so">
           ${oSo({ ten: `Số ${DV} đã bán`, so: fmt.so(nay.mon), icon: 'hop', chinh: true, doi: doiKy(nay.mon, truoc.mon), phu: truoc.mon ? 'kỳ trước ' + fmt.so(truoc.mon) : '', giai: `Trong các đơn không hủy, không hoàn. Kỳ trước: ${ky.chu(...d.truoc)}` })}
-          ${oSo({ ten: 'Tiền hàng', so: fmt.tien(nay.tien), doi: doiKy(nay.tien, truoc.tien), phu: nay.ship ? `phí giao ${tr(nay.ship)}` : '', giai: 'Đã trừ giảm giá. Cộng phí giao thì bằng doanh thu ở mục Doanh số' })}
+          ${oSo({ ten: 'Tiền hàng', so: BD.tienThe(nay.tien), doi: doiKy(nay.tien, truoc.tien), phu: nay.ship ? `phí giao ${tr(nay.ship)}` : '', giai: `${fmt.tien(nay.tien)}. Đã trừ giảm giá. Cộng phí giao thì bằng doanh thu ở mục Doanh số` })}
           ${oSo({ ten: `${DVH} mỗi đơn`, so: motSo(mon1), doi: doiKy(mon1, mon0), phu: fmt.so(nay.so_don) + ' đơn' })}
           ${oSo({ ten: d.ten_bo, so: fmt.pt(nay.bo, nay.so_don), doi: truoc.so_don && nay.so_don ? doiKy(nay.bo / nay.so_don * 100, truoc.bo / truoc.so_don * 100, { diem: true }) : '', phu: fmt.so(nay.bo) + ' đơn' })}
           ${oSo({ ten: `Sự cố trên 100 ${DV}`, so: sc(nay) == null ? '–' : motSo(sc(nay)), ...BCB.soNho(sc(nay) || 0, sc(truoc), truoc.su_co, 'sự cố', fmt.so(nay.su_co) + ' sự cố'), giai: `${fmt.so(nay.su_co)} sự cố trên ${fmt.so(nay.mon)} ${DV} đã bán trong kỳ` })}</div>

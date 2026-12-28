@@ -147,6 +147,17 @@ def dem_tab(g, loc, tt, tach):
     return dem, muc, kq, tinh_, nhom
 
 
+
+def tien_kenh(kenh, g):
+    """Ghi thêm tien vào từng dòng đếm theo kênh: doanh thu của các nhóm g, cùng cách tính với doanh_thu ở dem_tab (trừ đơn hủy, hoàn, đơn cũ)."""
+    tien = {}
+    for p, _, _, t, _, _ in g:
+        if p['tinh'] and p['status'] not in BO:
+            tien[p['kenh']] = tien.get(p['kenh'], 0) + t
+    for k in kenh:
+        k['tien'] = tien.get(k['ma'], 0)
+
+
 CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma IN(SELECT value FROM json_each(?)) AND tang=0)'  # đơn có bán một trong các mã này; hàng tặng kèm không tính là chốt
 MA_TOI_DA = 300
 

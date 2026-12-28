@@ -83,8 +83,9 @@ def _dat_ten(db, shop, chieu, ds):
             link = 'https://www.facebook.com/' + ma if re.fullmatch(r'\d+_\d+', ma) else ''
         else:
             ten = k
+        page_ma = k if chieu == 'page' else bai.get(k, '')
         khoa = (ten, phu, k if chieu in ('page', 'quang_cao', 'bai_viet') else '')
-        g = kq.setdefault(khoa, dict(ten=ten, phu=phu, link=link, trong=int(k in ('', KHONG_POS)), **{t + c: 0 for t in ('', 'truoc_') for c in SO}))
+        g = kq.setdefault(khoa, dict(ten=ten, phu=phu, link=link, page=page_ma, trong=int(k in ('', KHONG_POS)), **{t + c: 0 for t in ('', 'truoc_') for c in SO}))
         for c, v in r.items():
             g[c] += v or 0
     return [g for g in kq.values() if any(g[c] for c in g if c in SO or c.startswith('truoc_'))]

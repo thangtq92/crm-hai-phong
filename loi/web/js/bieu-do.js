@@ -15,9 +15,10 @@ const BD = (() => {
   const mau = (l, i) => l.mau || (l.truoc ? XAM : MAU[i] || XAM);
   const phan = (a, b) => b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0;
   const tienGon = (n, max = Math.abs(n)) => {
-    const [chia, dv] = max >= 1e9 ? [1e9, ' tỷ'] : max >= 1e6 ? [1e6, ' tr'] : max >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
+    const [chia, dv] = max >= 1e9 ? [1e9, ' tỷ'] : max >= 1e6 ? [1e6, 'tr'] : max >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
     return n ? (n / chia).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + dv : '0';
   };
+  const tienThe = n => n ? tienGon(n) : '0đ'; /* số lớn trên thẻ, số đủ ghi ở giai */
   const DANG = { tien: fmt.tien, so: fmt.so, pt: n => (n ?? 0).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%' };
   const chu = (dang, n) => n == null ? '–' : (DANG[dang] || dang || fmt.so)(n);
   const gon = (dang, n, max) => dang === 'tien' ? tienGon(n, max) : dang === 'pt' ? fmt.so(n) + '%' : typeof dang === 'function' ? dang(n) : fmt.so(n);
@@ -93,7 +94,7 @@ const BD = (() => {
 
   const ngang = (ds, { dang = 'so', max } = {}) => {
     const m = max ?? Math.max(0, ...ds.map(d => d.so || 0));
-    return html`<ul class="ngang" style="--n:${ds.length}">${ds.map(d => html`<li><span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.ten}</a>` : d.ten}</span><span class="thanh" aria-hidden="true"><i style="width:${phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span><b class="so">${chu(dang, d.so)}${d.phu != null && d.phu !== '' ? html`<small>${d.phu}</small>` : ''}</b></li>`)}</ul>`;
+    return html`<ul class="ngang" style="--n:${ds.length}">${ds.map(d => html`<li><span class="cat" title="${d.ten}">${d.href ? html`<a href="${d.href}">${d.nhan ?? d.ten}</a>` : d.nhan ?? d.ten}</span><span class="thanh" aria-hidden="true"><i style="width:${phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span><b class="so">${chu(dang, d.so)}${d.phu != null && d.phu !== '' ? html`<small>${d.phu}</small>` : ''}</b></li>`)}</ul>`;
   };
   const ty = (ds, { dang = 'so' } = {}) => {
     const co = ds.filter(d => d.so > 0), t = co.reduce((a, d) => a + d.so, 0), m = d => mau(d, ds.indexOf(d));
@@ -143,5 +144,5 @@ const BD = (() => {
   };
   /* Số trong ô bảng kèm thanh nhỏ bên dưới để so các dòng bằng mắt */
   const oVach = (chu_, a, max, giai = '') => html`<span class="o-vach" title="${giai}">${chu_}<i aria-hidden="true"><i style="width:${phan(a, max).toFixed(1)}%"></i></i></span>`;
-  return { tieu, ket, tangGiam, viSao, oVach, MAU, XAM, phan, vach, truc, tienGon, chu, chuGiai, cot, duong, ngang, ty, nhiet, tia, bangSo };
+  return { tieu, ket, tangGiam, viSao, oVach, MAU, XAM, phan, vach, truc, tienGon, tienThe, chu, chuGiai, cot, duong, ngang, ty, nhiet, tia, bangSo };
 })();

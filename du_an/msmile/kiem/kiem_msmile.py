@@ -160,6 +160,8 @@ def nghiep_vu(db):
     c.execute("INSERT INTO fb_page(ten,so) VALUES('Lụa thật','Page 2')"); c.commit()
     s, r = goi('quanly', '/api/khai_thac/loc')
     ok('một Page ghi hai kiểu chỉ còn một dòng, kèm tên thật', s == 200 and sorted(r['page']) == ['Page 2', 'Zalo'] and r['ten_page'].get('Page 2') == 'Lụa thật', r)
+    ps = goi('quanly', '/api/meta')[1]['page_so']
+    ok('số Page trên màn là số dự án đang dùng, lõi không tự cấp số khác', ['', 'Lụa thật', 2] in ps and c.execute('SELECT COUNT(*) FROM page_so').fetchone()[0] == 0, ps)
     dem_p = {p: goi('quanly', '/api/khai_thac/goi_hom_nay?page=' + quote(p))[1]['tong'] for p in ('Page 2', 'Lụa thật', 'Zalo')}
     ok('lọc Page 2 ra khách của cả hai cách ghi', dem_p['Page 2'] == dem_p['Lụa thật'] and dem_p['Page 2'] + dem_p['Zalo'] == goi('quanly', '/api/khai_thac/goi_hom_nay')[1]['tong'], dem_p)
     c.executemany('UPDATE customers SET page=? WHERE id=?', [(p, i) for i, p in cu_page]); c.execute("DELETE FROM fb_page WHERE ten='Lụa thật'"); c.commit()

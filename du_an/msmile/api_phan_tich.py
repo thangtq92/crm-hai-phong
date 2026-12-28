@@ -12,7 +12,7 @@ from crm.core import Loi, bo_dau, chuoi, doc_int, nhat_ky, route
 from . import ads, ads_that, anh_qc, nguon_so
 from .api_ads import _khoang, _nap_luc
 from .api_camp import _nguoi
-from .api_nap_ads import KHOA_TEN_PAGE
+from .ads_that import KHOA_PAGE_TAY
 
 # Công thức ghi ngay trên Sheet: CP ads ÷ (DT/1,08 × 82%) và DT/1,01 × 82% × (42% − tỷ lệ ads)
 CHIA_TY_LE, CHIA_HOA_HONG, CON_LAI, MUC_LAI = 1.08, 1.01, 0.82, 0.42
@@ -26,7 +26,6 @@ KQ = {'phi': lambda o, dg: o['chi'] > 0 and not o['don'], 'tin': lambda o, dg: o
       'dat': lambda o, dg: dg == 'dat', 'tot': lambda o, dg: dg == 'tot'}
 NGAN = (3, 5, 7)  # số ngày gần nhất tính tới ngày cuối của khoảng đang xem
 NHIEU = ('ma', 'tk', 'page', 'nguoi', 'uu')  # chọn được nhiều giá trị, cách nhau bằng dấu |
-KHOA_PAGE_TAY = 'ms_ten_page'
 KHOA_SAO, SAO = 'ms_phan_tich_sao', ('camp', 'ma', 'page', 'tk')  # dòng gắn sao, chung cho cả đội như trên Sheet
 KHOA_CD, NGUONG = 'ms_phan_tich_nguong', dict(tot=6, toi_thieu=4, chi=150_000)
 SO = ('chi', 'hien_thi', 'click', 'tin_nhan', 'don_fb', 'dt_fb', 'don', 'dt', 'mon')
@@ -91,8 +90,7 @@ def ten_goi(db, g=CHUNG):
 
 def _ten_goi(db, g):
     """Chữ đi kèm để đỡ phải nhớ số: tên Page (gõ tay, rồi tới Sheet, rồi tới POS) và 4 số cuối ID tài khoản."""
-    r = {k: json.loads(v) for k, v in db.execute('SELECT key,value FROM settings WHERE key IN (?,?)', (KHOA_TEN_PAGE, KHOA_PAGE_TAY))}
-    page = g.ten_page(db) | r.get(KHOA_TEN_PAGE, {}) | r.get(KHOA_PAGE_TAY, {})
+    page = ads_that.ten_page_du(db, g.ten_page(db))
     tk = {t: re.sub(r'\D', '', i)[-4:] for t, i, _ in db.execute(f"SELECT tk,tk_id,MAX(ngay) FROM {g.ads} WHERE mess=1 AND tk_id<>'' GROUP BY tk")}
     return dict(page={k: v for k, v in page.items() if v}, tk={k: v for k, v in tk.items() if v})
 

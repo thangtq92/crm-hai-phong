@@ -4,7 +4,7 @@ hoi: Hôm nay công ty đang ổn hay đang có vấn đề?
 tom: Xem Dashboard theo thứ tự: việc cần xử lý, doanh thu, tỷ lệ chốt, rồi tới từng người. Cần biết vì sao thì mở Báo cáo.
 ai: quanly, giam_doc, truong_nhom
 man: dashboard, bao-cao
-tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/crm/doanh_so.py
+tep: loi/web/js/dashboard.js, loi/web/js/bc-tong-quan.js, loi/web/js/bieu-do.js, loi/web/js/ten-gon.js, loi/crm/doanh_so.py
 tiep: nhin-ca-cong-ty, vi-sao-so-khac-nhau, khach-bi-bo-quen
 ---
 Không cần mở hết báo cáo. Đi theo bốn câu hỏi dưới đây, câu nào có vấn đề mới bấm vào xem sâu.
@@ -24,9 +24,11 @@ Mở Dashboard, kéo xuống dưới biểu đồ doanh thu.
 can | [[Cần xử lý ngay]] | Sự cố, đơn trễ hẹn giao, khách chưa giao ai. Số tính tới lúc này, không theo ngày bạn chọn.
 han | Việc quá hạn | Khách đáng lẽ đã được gọi. Xử lý trước khi nhận thêm khách mới.
 nv | [[Xếp hạng nhân viên]] | Cột Quá hạn cho biết ai đang dồn việc. Quản lý không xếp hạng, đơn của họ ghi ở dòng dưới bảng.
-nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt.
+nguon | [[Nguồn khách]] | Nguồn nào ra tiền, nguồn nào nhiều khách mà ít chốt. Logo thay cho tên nguồn.
 pheu | [[Phễu khách mới]] | Khách rơi nhiều nhất ở bước nào.
 :::
+
+Số tiền viết gọn: 140k là 140.000đ, 1,4tr là 1.400.000đ. Tên dài cũng rút gọn. Rê chuột vào để xem đủ, trên điện thoại thì chạm hoặc giữ tay vào chữ.
 
 Ai nhiều việc quá hạn thì hỏi người đó đang vướng gì trước khi so doanh số.
 
