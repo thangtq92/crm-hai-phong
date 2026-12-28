@@ -499,6 +499,10 @@
    {
     "ten": "Lượt kiểm hai lần hỏng trên GitHub",
     "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52373534306"
+   },
+   {
+    "ten": "Lượt lỗi quay lại",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52381827342"
    }
   ],
   "id": "cloud-2912-cong-thu",
@@ -507,10 +511,10 @@
   "kieu": "tu_hoc",
   "tt": "xong",
   "hoi": "Vì sao bài kiểm MSmile trên GitHub lúc đạt lúc hỏng, mỗi lần hỏng một nhóm khác nhau?",
-  "ket_qua": "Bài kiểm nay chọn cổng ngoài dải máy tự cấp. Nhóm MSmile trên GitHub đạt lại ngay lượt sau.",
+  "ket_qua": "Đã tránh trùng cổng, nhưng lỗi có quay lại một lượt lúc 03:44. Nay bài kiểm chờ máy chủ thử tới 60 giây và in rõ lý do khi không lên. Hai lượt sau đó đều đạt.",
   "loai_vd": "kiem",
-  "van_de": "Máy chủ thử tắt để mở lại thì kết nối của bộ kiểm khác chiếm mất cổng, nên nó không lên được nữa.",
-  "giai_phap": "Máy chủ thử nào phải mở lại đúng cổng cũ thì lấy cổng dưới 32768. Hỏng mỗi lần một chỗ thì tìm nguyên nhân chung, đừng chỉ chạy lại.",
+  "van_de": "Máy chủ thử tắt rồi không mở lại được. Trùng cổng là một nguyên nhân đã dựng lại được, chưa chắc là nguyên nhân duy nhất.",
+  "giai_phap": "Bài kiểm không được giấu lời máy chủ. Gặp lại thì đọc câu lỗi in ra trước khi sửa. Hỏng mỗi lần một chỗ thì tìm nguyên nhân chung, đừng chỉ chạy lại.",
   "tien_trinh": [
    {
     "ten": "Dựng lại lỗi",
@@ -519,8 +523,12 @@
    {
     "ten": "Sửa, kiểm",
     "luc": "2026-12-29T03:16"
+   },
+   {
+    "ten": "In rõ lý do khi máy chủ thử không lên",
+    "luc": "2026-12-29T04:11"
    }
   ],
-  "xong_luc": "2026-12-29T03:16"
+  "xong_luc": "2026-12-29T04:11"
  }
 ]
