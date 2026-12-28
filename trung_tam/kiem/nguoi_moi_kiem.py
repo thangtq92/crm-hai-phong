@@ -136,6 +136,13 @@ with May(0) as m:
     # ---------- Đổi người đi kèm ----------
     kt('đổi người đi kèm', tn.post(U + '/doi-kem', {'id': dot, 'kem_id': v['c']})[0] == 200 and a.get(U)[1]['minh']['kem_ten'] == 'Người c' and len(tin(c)) == 1)
 
+    db.execute("UPDATE nhan_vien SET nghi_viec=1,ngay_nghi='2026-12-22' WHERE id=?", (v['c'],))
+    nghi = lambda: (a.get(U)[1]['minh'].get('kem_nghi'), tn.get(U)[1]['ds'][0].get('kem_nghi'))  # noqa: E731
+    kt('người đi kèm còn làm hết hôm nay thì chưa báo nghỉ', nghi() == (False, False), nghi())
+    db.execute("UPDATE nhan_vien SET ngay_nghi='2026-12-21' WHERE id=?", (v['c'],))
+    kt('người đi kèm nghỉ việc: người mới và quản lý đều được báo', nghi() == (True, True), nghi())
+    db.execute("UPDATE nhan_vien SET nghi_viec=0,ngay_nghi='' WHERE id=?", (v['c'],))
+
     # ---------- Ngày 30 ----------
     loi('chưa tới ngày 30 thì chưa viết', a.post(U + '/y', {'y': Y}), 'ngày 30')
     vao('a', '2026-11-23')

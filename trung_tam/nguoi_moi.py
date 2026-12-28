@@ -18,7 +18,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS nm_nv ON nguoi_moi(nv_id, bat_dau) WHERE bo=0;
 CREATE TABLE IF NOT EXISTS nguoi_moi_xong(dot_id INTEGER NOT NULL REFERENCES nguoi_moi(id), khoa TEXT NOT NULL, luc TEXT NOT NULL, PRIMARY KEY(dot_id, khoa)) WITHOUT ROWID;
 """
 # Đợt còn hiệu lực: chưa dừng, và bắt đầu từ ngày vào làm hiện tại (nghỉ rồi vào lại thì ngày vào làm đổi, đợt cũ hết hiệu lực)
-DOT = """SELECT m.*,n.ten,n.ma,n.ngay_vao,n.tai_khoan_id tk,n.chuc_danh,n.cham,p.ten phong,k.ten kem_ten,COALESCE(q.ten,t.ten,'') ql_ten
+DOT = """SELECT m.*,n.ten,n.ma,n.ngay_vao,n.tai_khoan_id tk,n.chuc_danh,n.cham,p.ten phong,k.ten kem_ten,CASE k.nghi_viec WHEN 1 THEN k.ngay_nghi ELSE '' END kem_het,COALESCE(q.ten,t.ten,'') ql_ten
   FROM nguoi_moi m JOIN nhan_vien n ON n.id=m.nv_id JOIN nhan_vien k ON k.id=m.kem LEFT JOIN phong p ON p.id=n.phong_id
   LEFT JOIN nhan_vien q ON q.id=n.quan_ly_id LEFT JOIN nhan_vien t ON t.id=p.truong_id AND t.id<>n.id
   WHERE m.bo=0 AND n.nghi_viec=0 AND n.ngay_vao<>'' AND substr(m.bat_dau,1,10)>=n.ngay_vao"""
@@ -52,7 +52,8 @@ def hien(ds, nay):
     for r in ds:
         v = viec.get(r['viec_id'])
         kq.append({k: r[k] for k in ('id', 'nv_id', 'ten', 'phong', 'chuc_danh', 'ngay_vao', 'kem_ten', 'tk')} | {
-            'ngay': ngay_thu(r['ngay_vao'], nay), 'moc': tien_do(r, xong[r['id']], v, nay), 'viec': v and {k: v[k] for k in ('id', 'ten', 'tt', 'han')}, 'y_co': bool(r['y_luc'])})
+            'ngay': ngay_thu(r['ngay_vao'], nay), 'moc': tien_do(r, xong[r['id']], v, nay), 'viec': v and {k: v[k] for k in ('id', 'ten', 'tt', 'han')}, 'y_co': bool(r['y_luc']),
+            'kem_nghi': bool(r['kem_het']) and r['kem_het'] < nay})  # người đi kèm đã qua ngày làm cuối: màn nhắc chọn người khác
     return kq
 
 
