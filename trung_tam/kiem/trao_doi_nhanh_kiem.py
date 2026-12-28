@@ -53,6 +53,15 @@ with May(8993) as m:
         truoc = f"&truoc={r['ds'][0]['id']}"
     kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) == 91 and het == sorted(het) and het[1:] == nhan and trang == 3, [len(het), trang, chan, [i for i in nhan if i not in het]])
     print('  bị chặn gửi dồn rồi gửi lại:', chan)
+    gui_ngay = gui
+
+    def gui(u, nd, **k):  # vừa gửi 90 tin nên có thể còn chạm mức chặn gửi dồn: chờ rồi gửi lại cùng khóa
+        k.setdefault('khoa', os.urandom(12).hex())
+        for _ in range(45):
+            if (r := gui_ngay(u, nd, **k))[0] != 429:
+                break
+            time.sleep(1.5)
+        return r
 
     goc = gui(a, 'Tin gốc để trả lời')[1]['tin']['id']
     s, r = gui(b, 'Trả lời đây', trich=goc)
@@ -63,9 +72,11 @@ with May(8993) as m:
     kt('tin gốc thu hồi thì đoạn trích không còn chữ', t.get('xoa') == 1 and 'nd' not in t, t)
     kt('không trích được tin đã thu hồi', gui(b, 'Lại trả lời', trich=goc)[0] == 400)
     q = a.post(T + 'rieng', {'nguoi': 7})[1]['phong']['id']
-    kin = a.post(T + 'gui', {'p': q, 'nd': 'Chuyện riêng với người khác', 'khoa': 'abcdefabcdefabcdefabcdef'})[1]['tin']['id']
+    kin = gui(a, 'Chuyện riêng với người khác', p=q, khoa='abcdefabcdefabcdefabcdef')[1]['tin']['id']
     s1, s2 = gui(b, 'Trích lén', trich=kin)[0], gui(a, 'Trích từ phòng khác', trich=kin)[0]
     kt('không trích được tin của phòng khác', s1 == 404 and s2 == 400, [s1, s2])
+    s1, s2 = gui(b, 'Tin chờ của a', tu=5)[0], gui(a, 'Tin chờ của a', tu=5)[0]
+    kt('thẻ khác đã đăng nhập người khác: tin chờ của người trước không gửi bằng tên người sau', s1 == 409 and s2 == 200 and [t['tk_id'] for t in tin(a)['ds'] if t.get('nd') == 'Tin chờ của a'] == [5], [s1, s2])
 
     kt('người ngoài phòng không báo soạn, không đọc được', la.post(T + 'soan', {'p': p})[0] == la.get(f'{T}tin?p={p}&truoc_nap=1')[0] == 404)
     kt('sai kiểu không ra lỗi máy chủ', all(400 <= u < 500 for u in [a.post(T + 'soan', x)[0] for x in ({}, {'p': 'x'}, {'p': [1]}, {'p': None}, {'p': 10**30})] + [gui(a, 'x', trich=v)[0] for v in ('x', [1], {'a': 1}, -5, 10**30)] + [a.get(T + 'cho?lau=0&tu=1&p=abc')[0]]))
@@ -151,7 +162,8 @@ with May(8993) as m:
       const gui = async (d, t) => { if (hong) throw Object.assign(new Error('hỏng'), hong); toi.push(t.nd); return { tin: {} }; };
       let N = luu(gui); N.L.them(tin(1)); await nghi(); N.L.them(tin(2)); await nghi(); hong = null; N.L.them(tin(3)); await nghi(); kq.thu_tu = toi;
       hong = { ma: 502, ngat: true }; toi = []; N = luu(gui); N.L.them(tin(4)); await nghi(); kq.cho = [...N.L.cho.values()].map(t => t.cho); hong = null; N.nghe.forEach(f => f({})); await nghi(); kq.tu_gui = toi;
-      hong = { ma: 429 }; N.L.them(tin(5)); await nghi(); kq.chan = [...N.L.cho.values()].map(t => t.cho);
+      hong = null; let than; N = luu(async (d, t) => { than = t; return { tin: {} }; }); N.L.them({ ...tin(6), tk_id: 7 }); await nghi(); kq.tu = than.tu;
+      hong = null; toi = []; N = luu(gui); hong = { ma: 429 }; N.L.them(tin(5)); await nghi(); kq.chan = [...N.L.cho.values()].map(t => t.cho);
       const loi = async (status, chu) => { const w = { document: { documentElement: { dataset: { ma: 'tt' } }, addEventListener() { } }, addEventListener() { }, App: { page() { } }, AbortSignal: { timeout: () => 0 }, navigator: {}, setTimeout() { }, Blob, $$: () => [], fetch: async () => ({ ok: false, status, clone() { return this; }, text: async () => chu, json: async () => JSON.parse(chu) }) };
         vm.createContext(w); vm.runInContext(doc(L + '/noi-lai.js'), w); vm.runInContext(doc(L + '/trao-doi.js'), w); return w.App.NB.goi('gui', {}).catch(e => !!(e.mang || e.ngat)); };
       kq.ngat = [await loi(502, ''), await loi(503, '<html>'), await loi(429, '{"loi":"Chờ"}'), await loi(503, '{"loi":"Kho ảnh đang bận"}')];
@@ -171,6 +183,7 @@ with May(8993) as m:
     kt('mạng vừa thông mà bấm gửi tin mới: tin chờ trước vẫn đi trước', d.get('thu_tu') == [1, 2, 3], d.get('thu_tu'))
     kt('máy chủ đang mở lại: tin nằm chờ, nối lại là tự gửi', d.get('cho') == ['mang'] and d.get('tu_gui') == [4], d)
     kt('máy chủ từ chối (gửi dồn) thì không tự gửi lại', d.get('chan') == ['loi'], d.get('chan'))
+    kt('mỗi tin gửi đi kèm mã người đã soạn', d.get('tu') == 7, d.get('tu'))
     kt('phân biệt máy chủ đứt nối với lời từ chối', d.get('ngat') == [True, True, False, False], d.get('ngat'))
     kt('báo đã xem không tới được thì số chưa đọc còn nguyên', d.get('xem') == [3, 2, 1], d.get('xem'))
     kt('bấm lọc việc nhanh: lượt cũ về muộn không đè lên', d.get('loc') == ['VIỆC TÔI LÀM'], d.get('loc'))

@@ -173,6 +173,8 @@ def gui(x):
     """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, trich, khoa}. trich: tin được trả lời, hiện thành đoạn trích trên tin mới.
     khoa: chuỗi ngẫu nhiên của trình duyệt, gửi lại cùng khóa thì không thành hai tin."""
     b, uid = x.body, x.user['id']
+    if b.get('tu') not in (None, uid):  # tu: người đã soạn tin. Thẻ khác vừa đăng nhập người khác thì tin chờ của người trước không thành tin của người sau
+        raise Loi('Trình duyệt này đã đăng nhập tài khoản khác nên tin chưa gửi. Đăng nhập lại đúng tài khoản rồi bấm gửi lại', 409)
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
     khoa = khoa_gui(b.get('khoa'))
     cu = one(x.db.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)))
