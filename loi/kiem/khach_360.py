@@ -1,6 +1,8 @@
 """Màn 360 độ của một khách: đọc lời khách bằng luật, số liệu gộp, ba việc nên làm có căn cứ, phạm vi xem, link Facebook."""
 import datetime as dt
 import json
+import os
+import re
 
 
 def ng(n):
@@ -34,6 +36,8 @@ def _hoi(t, hid, sdt, tin, muc='am', dau=(), uid=None, ten='Khách thử'):
 def kiem(t):
     ok, ql, s1, s2 = t.ok, t.ql, t.s1, t.s2
     _luat_chu(ok)
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'css', 'khach-360.css'), encoding='utf-8') as f:
+        ok('kiểu của màn 360 không dùng lớp trần .k3, trùng màu ảnh đại diện (.dd.k3) ở mọi màn', not re.search(r'\.k\d(?![\w-])', f.read()))
     lay = lambda c, m=s1: m.get('khach/360', id=c)
     ma = lambda d: [g['ma'] for g in d['goi_y']]
 
@@ -89,6 +93,19 @@ def kiem(t):
     ok('đang có sự cố thì chỉ lo sự cố, không mời mua', ma(lay(b)[1]) == ['su_co'], ma(lay(b)[1]))
     t.ghi(c, 'Từ chối liên hệ')
     ok('khách từ chối liên hệ thì không gợi ý gì', lay(c)[1]['goi_y'] == [])
+    ma_c = t.khach(phone='0900000888')
+    t.sql('INSERT INTO chan_so(phone,created) VALUES(?,?)', '0900000888', ng(0))
+    ok('số nằm trong danh sách không liên hệ mà hồ sơ còn mở: cũng không gợi ý', lay(ma_c)[1]['goi_y'] == [] and lay(ma_c)[1].get('tu_choi') is True and not lay(a)[1].get('tu_choi'), ma(lay(ma_c)[1]))
+
+    # ---------- Khách rất nhiều đơn: số đầu màn phải bằng số ở Tổng quan, không dừng ở số dòng đã đọc ----------
+    n = t.khach()
+    t.sql("""WITH RECURSIVE i(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM i WHERE n<320)
+        INSERT INTO orders(customer_id,user_id,hang,subtotal,total,receiver,phone,address,pay,eta,status,created,delivered) SELECT ?,?,'x',1000,1000,'H','0900000001','x','COD',?,'Giao thành công',?,? FROM i""", n, t.id1, ng(-9), ng(-9) + 'T09:00:00', ng(-8))
+    t.sql("""WITH RECURSIVE i(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM i WHERE n<310)
+        INSERT INTO activities(customer_id,user_id,type,content,result,created) SELECT ?,?,'lien_he','',CASE n%2 WHEN 1 THEN 'Gọi điện: Đã nói chuyện' ELSE 'Gọi điện: Không nghe máy' END,? FROM i""", n, t.id1, ng(-7) + 'T09:00:00')
+    d, m = lay(n)[1]['so'], s1.get('khach/xem', id=n)[1]['mua']
+    ok('khách 320 đơn: số đơn, số tiền bằng Tổng quan', (d['mua']['don'], d['mua']['tien'], d['mua']['tb']) == (m['so_lan'], m['tong'], 1000) == (320, 320000, 1000), (d['mua'], m))
+    ok('khách 310 cuộc gọi: đếm đủ', (d['goi']['so'], d['goi']['nghe']) == (310, 155), d['goi'])
 
     # ---------- Link Facebook ----------
     luu = lambda v, m=s1: m.post('khach/luu', id=a, link_fb=v)[0]
