@@ -19,6 +19,7 @@ KET = 10        # phút: đang chạy lâu hơn thì coi là máy tắt giữa c
 NHIP = 300      # giây giữa hai lượt quét
 DA_DOI = 'Tình hình đã đổi so với lúc soạn. CRM đã soạn lại, xem lại rồi hãy chạy'
 CHUA_RO = 'Đứt giữa chừng, chưa rõ đã làm xong hay chưa. Kiểm lại trước khi chạy lại'
+TRUOC_HONG = 'Lần trước chạy chưa xong hoặc bị hỏng. Kiểm lại rồi hãy bấm chạy'
 
 
 def _hoi(db, fn, *a):
@@ -101,7 +102,8 @@ def soan(db, v, doi_tuong, lai=False):
 
 def _nhan(db, v, r, uid, lam_sua=''):
     """Giữ quyền chạy dòng này. Chỉ một nơi giữ được, dù bấm hai lần hay hai máy chạy cùng lúc."""
-    return db.execute("UPDATE tu_lam_dx SET kq='dang',nguoi=?,luc=?,muc=?,lam_sua=?,ly_do='' WHERE id=? AND dau=? AND kq IN('cho','hong')", (uid, bay_gio(), muc(db, v), lam_sua, r['id'], r['dau'])).rowcount == 1
+    return db.execute("""UPDATE tu_lam_dx SET kq='dang',nguoi=?,luc=?,muc=?,lam_sua=?,ly_do='' WHERE id=? AND dau=? AND kq IN('cho','hong')
+        AND NOT EXISTS(SELECT 1 FROM tu_lam_dx c WHERE c.viec=tu_lam_dx.viec AND c.doi_tuong=tu_lam_dx.doi_tuong AND c.kq='dang')""", (uid, bay_gio(), muc(db, v), lam_sua, r['id'], r['dau'])).rowcount == 1
 
 
 def _doc(r):
@@ -181,13 +183,12 @@ def nguoi_chay(db, v, r, uid, dau, chu=None):
         return {'chay': False, 'ly_do': lay(db, r['id'])['ly_do'], 'dx': None}
     if moi['id'] != r['id'] or moi['dau'] != dau:
         return {'chay': False, 'ly_do': DA_DOI, 'dx': moi['id']}
-    sua = ''
+    sua = moi['lam_sua']  # chạy lại dòng hỏng: màn đang hiện chữ người đã sửa
     if chu is not None and v.sua:
         lam = json.loads(moi['lam'])
         if not (chu := chuoi(chu, 2000)):
             raise Loi('Nội dung đang trống')
-        if chu != lam.get(v.sua):
-            sua = json.dumps(lam | {v.sua: chu}, ensure_ascii=False)
+        sua = json.dumps(lam | {v.sua: chu}, ensure_ascii=False) if chu != lam.get(v.sua) else ''
     if not _nhan(db, v, moi, uid, sua):
         raise Loi('Đề xuất này đang được chạy', 409)
     kq = 'sua' if sua else 'giu'
@@ -215,6 +216,10 @@ def _tu_chay(db, v, r):
     """Tự chạy một dòng nếu mức cho phép. Trả mã dòng khi còn phần gửi phải làm ngoài khóa."""
     m = muc(db, v)
     if r['kq'] != 'cho' or r['tay'] or m < 2:
+        return None
+    truoc = db.execute("SELECT kq FROM tu_lam_dx WHERE viec=? AND doi_tuong=? AND id<>? AND kq<>'het' ORDER BY id DESC LIMIT 1", (v.ma, r['doi_tuong'], r['id'])).fetchone()
+    if truoc and truoc[0] in ('hong', 'dang'):  # đợt trước chưa rõ đã xong hay chưa: sang đợt mới cũng không tự làm lại
+        db.execute('UPDATE tu_lam_dx SET tay=1,ly_do=? WHERE id=?', (TRUOC_HONG, r['id']))
         return None
     if m == 2 and (trong := _hoi(db, v.khung, _doc(r))) is not True:
         db.execute('UPDATE tu_lam_dx SET ly_do=? WHERE id=?', (_che(trong or 'Vượt giới hạn', 300), r['id']))

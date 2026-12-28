@@ -15,6 +15,7 @@ from kiem.tu_lam import Bo, _cho, _gia
 def kiem(t):
     b = Bo(t)
     khach_chan(t, b)
+    hong_giua_chung(t, b)
     quyen(t, b)
     so_do(t, b)
     nang_muc(t, b)
@@ -46,6 +47,31 @@ def khach_chan(t, b):
     t.sql('DELETE FROM customers WHERE id=?', k3)
     r = t.sql("SELECT ten,can_cu,mo_ta,lam,customer_id FROM tu_lam_dx WHERE doi_tuong LIKE 'xoa:%'")
     ok('xóa khách thì chữ trong đề xuất cũng xóa', r == [('Khách đã xóa', '', '', '{}', None)], r)
+
+
+def hong_giua_chung(t, b):
+    """Dòng hỏng hôm trước, dòng còn đang gửi lúc sang ngày: đợt mới không được tự làm lại việc chưa rõ đã xong hay chưa."""
+    ok, tep, gio = t.ok, os.path.join(t.tmp.name, 'gui.txt'), dt.datetime.now().isoformat(timespec='seconds')
+    gui = lambda i: open(tep).read().split().count(i)  # noqa: E731
+    b.muc('thu_gui', 2)
+    b.tt('thu_gui', dem={'so': 'loi', 'sdt': '0900000203'}, sang={'so': 1, 'sdt': '0900000204'})
+    t.sql("INSERT INTO tu_lam_dx(viec,doi_tuong,dot,kq,tao,luc) VALUES('thu_gui','sang','2026-01-01','dang',?,?)", gio, gio)
+    b.quet('thu_gui')
+    lan1 = b.dx('thu_gui', 'dem'), gui('dem')
+    t.sql("UPDATE tu_lam_dx SET dot='2026-01-01' WHERE viec='thu_gui' AND doi_tuong='dem'")
+    b.quet('thu_gui'), b.quet('thu_gui')
+    ok('gửi hỏng hôm trước: hôm sau soạn lại nhưng chờ người bấm, không tự gửi lần nữa', lan1 == ('hong', 1) and gui('dem') == 1 and b.dx('thu_gui', 'dem', 'kq,tay') == ('cho', 1) and 'Lần trước' in b.dx('thu_gui', 'dem', 'ly_do'), (lan1, gui('dem'), b.dx('thu_gui', 'dem', 'kq,tay,ly_do')))
+    ok('đợt trước còn đang gửi: đợt mới không tự chạy, người bấm cũng chưa được', gui('sang') == 0 and b.dx('thu_gui', 'sang') == 'cho' and b.bam('thu_gui', 'sang')[0] == 409, (gui('sang'), b.dx('thu_gui', 'sang')))
+    t.sql("UPDATE tu_lam_dx SET kq='giu' WHERE viec='thu_gui' AND doi_tuong IN('dem','sang') AND dot='2026-01-01'")
+    b.muc('thu_gui', 1)
+
+    # Người đã sửa chữ, chạy hỏng, bấm Chạy lại: màn đang hiện chữ đã sửa thì phải làm theo chữ đó
+    b.tt('thu_lam', lai={'so': 1})
+    b.quet('thu_lam')
+    t.sql("UPDATE tu_lam_dx SET kq='hong',tay=1,lam_sua='{\"chu\":\"Chữ đã sửa\",\"so\":1}' WHERE viec='thu_lam' AND doi_tuong='lai'")
+    thay = [x['chu'] for x in t.ql.get('tu_lam/dx', ma='thu_lam')[1]['ds'] if x['doi_tuong'] == 'lai']
+    r = b.bam('thu_lam', 'lai')
+    ok('chạy lại dòng hỏng giữ chữ người đã sửa', thay == ['Chữ đã sửa'] and t.sql("SELECT chi_tiet FROM nhat_ky WHERE chi_tiet LIKE 'lai:%'") == [('lai:Chữ đã sửa',)] and b.dx('thu_lam', 'lai') == 'sua', (thay, r))
 
 
 def quyen(t, b):
