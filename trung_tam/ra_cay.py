@@ -10,7 +10,7 @@ CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/
 CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao',
           '/tt/api/phong-claude/nhip',  # Claude báo tiến độ: tự kiểm khóa riêng, chỉ ghi tiến độ (kiểm ở phong_claude_kiem.py)
           '/tt/api/so-loi/tu-xa'}  # chưa đăng nhập cũng gọi được. tu-xa: tự kiểm khóa riêng, chỉ đọc, chủ dự án đồng ý 29/12/2026 (kiểm ở xem_tu_xa_kiem.py)
-AI_CUNG = {('GET', '/tt/api/tb/may')}  # đã đăng nhập thì ai cũng nhận như nhau: khóa đẩy tin vốn là khóa công khai
+AI_CUNG = {('GET', '/tt/api/tb/may'), ('GET', '/tt/api/tin-tuc/anh')}  # đã đăng nhập thì ai cũng nhận như nhau: khóa đẩy tin vốn là khóa công khai, ảnh minh họa của tin đang hiện
 
 
 # ---------- Quyền ----------
