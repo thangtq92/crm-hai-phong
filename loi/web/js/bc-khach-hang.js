@@ -74,7 +74,7 @@
         on(d, 'click', '.phan-trang [data-trang]', b => { trang = +b.dataset.trang; tai(); });
         on(d, 'change', '.phan-trang [name=moi]', s => { moi = +s.value; trang = 1; tai(); });
         on(d, 'click', 'tr[data-id]', tr => { if (!String(getSelection())) App.moKhach(+tr.dataset.id); });
-        on(d, 'keydown', 'tr[data-id]', (tr, e) => { if (e.key === 'Enter') { e.preventDefault(); App.moKhach(+tr.dataset.id); } });
+        on(d, 'keydown', 'tr[data-id]', (tr, e) => { if (e.key === 'Enter' && e.target === tr) { e.preventDefault(); App.moKhach(+tr.dataset.id); } });
         tai();
       },
     });

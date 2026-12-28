@@ -26,7 +26,7 @@ const nhanMang = s => { const so = String(s || '').replace(/\D/g, '').replace(/^
 /* Gọi khách: biểu tượng sau tên (tenGoi) và số (soMang có k) cùng mở một bảng chọn, máy tính và điện thoại như nhau. k = { ten, id: mã khách, viec: mã việc, dnc: khách không liên hệ, tab: -1 }.
    Khách không liên hệ, số bị che: chỉ hiện chữ. nutBamGoi: thuộc tính để biến một nút có sẵn thành nút gọi */
 const soGon = s => String(s || '').replace(/[^\d+]/g, '').replace(/^\+?84(?=\d{9}$)/, '0');
-const goiDuoc = (s, k) => !!k && !k.dnc && !/[*x•]/i.test(s) && soGon(s).length > 7;
+const goiDuoc = (s, k) => !!k && !k.dnc && !/[*x•]/i.test(s) && /^\+?\d{8,15}$/.test(soGon(s)); /* dài hơn là ô ghi hai số */
 const nutBamGoi = (s, k) => html`type="button" data-goi-so="${soGon(s)}" ${k.id ? html`data-goi-k="${k.id}"` : ''} ${k.viec ? html`data-goi-v="${k.viec}"` : ''} ${k.tab ? html`tabindex="${k.tab}"` : ''} aria-haspopup="menu" aria-label="Gọi ${k.ten || 'khách'}, số ${fmt.sdt(s)}"`;
 const soMang = (s, k) => { if (!s) return ''; const so = html`<strong class="so-dt">${fmt.sdt(s)}</strong>${nhanMang(s)}`; return goiDuoc(s, k) ? html`<button class="so-mang so-goi" ${nutBamGoi(s, k)}>${so}</button>` : html`<span class="so-mang">${so}</span>`; };
 const tenGoi = (ten, s, k) => goiDuoc(s, k) ? html`<span class="ten-goi">${ten}<button class="nut-goi" title="Gọi" ${nutBamGoi(s, k)}>${icon('goi')}</button></span>` : ten;
