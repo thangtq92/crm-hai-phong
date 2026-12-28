@@ -4,7 +4,7 @@ hoi: Việc đang chờ mình hay chờ khách, hôm nay phải giục ai, khác
 tom: Mở màn Phối hợp mỗi sáng là thấy hai cột, chờ phía mình và chờ khách. Khách nhờ gì thì ghi thành yêu cầu, có người trả lời và có ngày hẹn.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: phoi-hop
-tep: loi/crm/dv_phoi.py, loi/crm/dv_yc.py, loi/crm/dv_yc_doc.py, loi/crm/dv_ma_tran.py, loi/crm/api_dv_phoi.py, loi/crm/api_dv_yc.py, loi/web/js/dv-phoi-hop.js, loi/web/js/dv-yeu-cau.js
+tep: loi/crm/dv_phoi.py, loi/crm/dv_phoi_mang.py, loi/web/js/dv-phoi-mang.js, loi/crm/dv_yc.py, loi/crm/dv_yc_doc.py, loi/crm/dv_ma_tran.py, loi/crm/api_dv_phoi.py, loi/crm/api_dv_yc.py, loi/web/js/dv-phoi-hop.js, loi/web/js/dv-yeu-cau.js
 tiep: cong-doi-tac, hop-dong-cam-ket, du-an-dich-vu, chi-so-cac-ky
 ---
 Dự án chậm thường vì một việc nằm im mà bên này tưởng bên kia đang làm. Màn Phối hợp trả lời đúng một câu: việc đang nằm ở ai, từ bao giờ.
@@ -26,6 +26,18 @@ chep | [[Chép lời nhắc]] | Có sẵn danh sách việc đang chờ khách, 
 Ngày trễ phía mình tính từ hạn đặt lúc đầu. Lùi hạn thì phải ghi lý do, và số ngày đã trễ vẫn còn.
 
 Trên điện thoại hai cột nằm chồng nhau, bấm tên cột để đổi.
+
+### Dự án đông người: xem riêng phần của ai
+
+- Bấm [[Việc của tôi]] để chỉ thấy việc mình đang giữ và việc của mình đang chờ bên kia.
+- Chọn nhóm việc hoặc tên một người ở hai ô bên cạnh. Số trong ngoặc là số việc đang nằm ở đó.
+- Trên máy tính có thêm ô [[Cả hai bên]] để xem riêng một bên cho rộng.
+
+### Ai lo mảng nào
+
+Tab [[Ai lo mảng nào]] gom theo loại hạng mục: mỗi mảng có ai hai bên tham gia, việc đang chờ bên nào, bao nhiêu việc trễ hoặc chưa rõ ai. Bấm tên người hay tên mảng để xem từng việc.
+
+Bảng tự tính từ người làm, người duyệt ghi ở hạng mục. Muốn đổi thì sửa ở hạng mục, không phải nhập riêng.
 
 ## Yêu cầu của khách
 

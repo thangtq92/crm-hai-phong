@@ -1,9 +1,10 @@
-"""API phối hợp hai bên ở dự án Dịch vụ: đang chờ ai, người hai bên, ma trận việc. Luật ở dv_phoi.py, dv_ht.py, dv_ma_tran.py."""
+"""API phối hợp hai bên ở dự án Dịch vụ: đang chờ ai, ai lo mảng nào, người hai bên, ma trận việc. Luật ở dv_phoi.py, dv_phoi_mang.py, dv_ht.py, dv_ma_tran.py."""
 from . import dich_vu
 from . import dv_ht as H
 from . import dv_ma_tran as T
 from . import dv_mkt as M
 from . import dv_phoi as P
+from . import dv_phoi_mang as G
 from .core import route
 
 
@@ -15,6 +16,11 @@ def cho(x):
 @route('GET', '/api/dv/phoi/nguoi', quyen='phoi-hop')
 def nguoi(x):
     return P.nguoi(x)
+
+
+@route('GET', '/api/dv/phoi/mang', quyen='phoi-hop')
+def mang(x):
+    return G.xem(x)
 
 
 @route('GET', '/api/dv/phoi/dt/mot', quyen='phoi-hop')

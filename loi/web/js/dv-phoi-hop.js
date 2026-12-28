@@ -1,7 +1,7 @@
 'use strict';
-/* Phối hợp hai bên: đang chờ ai, yêu cầu (dv-yeu-cau.js), người hai bên, ma trận việc */
+/* Phối hợp hai bên: đang chờ ai, ai lo mảng nào (dv-phoi-mang.js), yêu cầu (dv-yeu-cau.js), người hai bên, ma trận việc */
 (() => {
-  const TAB = [['cho', 'Đang chờ ai'], ['yc', 'Yêu cầu'], ['nguoi', 'Người hai bên'], ['ma-tran', 'Ma trận việc']], KIEU = { hm: ['viec', 'Hạng mục'], yc: ['chat', 'Yêu cầu'], dk: ['hop', 'Cam kết hợp đồng'] };
+  const TAB = [['cho', 'Đang chờ ai'], ['mang', 'Ai lo mảng nào'], ['yc', 'Yêu cầu'], ['nguoi', 'Người hai bên'], ['ma-tran', 'Ma trận việc']], KIEU = { hm: ['viec', 'Hạng mục'], yc: ['chat', 'Yêu cầu'], dk: ['hop', 'Cam kết hợp đồng'] };
   App.page('phoi-hop', {
     ten: 'Phối hợp hai bên', tenMenu: 'Phối hợp', icon: 'hai_ben',
     async render(el, q) {
@@ -11,28 +11,37 @@
       on(el, 'click', '[data-phan]', b => App.diToi('phoi-hop', b.dataset.phan === 'cho' ? {} : { tab: b.dataset.phan }));
       on(el, 'click', '[data-ghi-yc]', () => App.themYeuCau());
       $('.tab.gach [aria-pressed=true]', el).scrollIntoView({ inline: 'center', block: 'nearest' });
-      await { cho: veCho, yc: Yc.tab, nguoi: veNguoi, 'ma-tran': veMaTran }[tab]($('[data-noi]', el), q, el);
+      await { cho: veCho, mang: PhoiMang.ve, yc: Yc.tab, nguoi: veNguoi, 'ma-tran': veMaTran }[tab]($('[data-noi]', el), q, el);
     },
   });
 
   /* ---------- Đang chờ ai ---------- */
   const dong = r => html`<li data-mo="${r.kieu}-${r.id}"><i class="o-icon ${r.kieu === 'yc' ? 'tim' : r.kieu === 'dk' ? 'cam' : 'xanh'}" title="${KIEU[r.kieu][1]}">${icon(KIEU[r.kieu][0])}</i>
-    <div><button type="button" class="dv-ten">${r.ten}</button><p>${r.viec}: ${r.trong ? html`<b class="ph-trong">chưa rõ ai</b>` : r.u ? App.tenNV(r.u) : r.dt_ten || r.ngoai}<span>${r.cho ? `chờ ${r.cho} ngày` : 'từ hôm nay'}</span></p>${r.phu ? html`<p class="ph-phu">${r.phu}</p>` : ''}</div>
+    <div><button type="button" class="dv-ten">${r.ten}</button><p>${r.viec}: ${r.trong ? html`<b class="ph-trong">chưa rõ ai</b>` : r.u ? App.tenNV(r.u) : r.dt_ten || r.ngoai}<span>${r.cho ? `chờ ${r.cho} ngày` : 'từ hôm nay'}</span>${r.nhom ? html`<span class="ph-nhom">${r.nhom}</span>` : ''}</p>${r.phu ? html`<p class="ph-phu">${r.phu}</p>` : ''}</div>
     <div class="ph-han">${r.qua ? html`<b class="qua-han">Trễ ${r.qua} ngày</b>` : r.han ? html`<span>${fmt.ngay(r.han).slice(0, 5)}</span>` : html`<span class="mo">Chưa hạn</span>`}${r.uu === 2 ? html`<em class="dv-uu u2">Gấp</em>` : ''}${r.chan ? html`<em class="mk-co cam" title="Số việc khác đang đợi việc này xong">Chặn ${r.chan} việc</em>` : ''}</div></li>`;
   const loiNhac = ds => `Chào anh chị, hiện có ${ds.length} việc đang chờ phía mình:\n${ds.map((r, i) => `${i + 1}. ${r.ten.trim()}: ${{ Duyệt: 'xem và duyệt', Làm: 'gửi giúp', 'Bổ sung': 'bổ sung thông tin', 'Cam kết': 'thực hiện theo hợp đồng', 'Nghiệm thu': 'xác nhận nghiệm thu' }[r.viec]}${r.dt_ten ? `, ${r.dt_ten}` : ''}${r.qua ? `, đã quá hạn ${r.qua} ngày` : r.han ? `, trước ${fmt.ngay(r.han)}` : ''}`).join('\n')}\nNhờ anh chị phản hồi giúp để kịp tiến độ.`;
   const veCho = async (noi, q) => {
-    const L = { q: '', loc: ['qua', 'chan', 'trong'].includes(q.loc) ? q.loc : '' }; let d, xem = q.ben === 'khach' ? 'khach' : 'hp';
-    ve(noi, html`<div data-o></div><div class="ph-duoi"><input type="search" name="q" placeholder="Tìm việc, tìm người" aria-label="Tìm" enterkeyhint="search"><span class="ph-nhac-dt" data-nhac></span><div data-cham></div></div><div data-cot></div>`);
+    const L = { q: q.q || '', loc: ['qua', 'chan', 'trong'].includes(q.loc) ? q.loc : '', ai: q.ai || '', nhom: q.nhom || '' }, toi = 'u-' + App.me.id; let d, ben = ['hp', 'khach'].includes(q.ben) ? q.ben : '', xem = ben || 'hp';
+    if (L.ai === toi) L.ai = 'toi';
+    ve(noi, html`<div data-o></div><div class="ph-duoi"><button type="button" class="nut ph-toi" data-phan-toi aria-pressed="false">${icon('nguoi')}Việc của tôi</button><input type="search" name="q" value="${L.q}" placeholder="Tìm việc, tìm người" aria-label="Tìm" enterkeyhint="search"><span class="ph-loc" data-loc-them></span><span class="ph-nhac-dt" data-nhac></span><div data-cham></div></div><div data-cot></div>`);
     const cot = $('[data-cot]', noi), ten = { hp: 'Chờ phía mình', khach: `Chờ ${Dv.khach()}` };
+    const coLoc = () => L.q || L.loc || L.ai || L.nhom;
+    /* Ô chọn chỉ liệt kê nhóm việc, người đang có việc. Đang lọc theo cái không còn việc nào thì vẫn giữ trong ô để bỏ được */
+    const tenAi = a => a.k[0] === 'u' ? App.tenNV(+a.k.slice(2)) : `${a.ten || 'Người đã bỏ'} (khách)`;
+    const veLoc = () => { const { nhom, ai } = d.chon, dsAi = L.ai && L.ai !== 'toi' && !ai.some(a => a.k === L.ai) ? [...ai, { k: L.ai, so: 0 }] : ai, dsNhom = L.nhom && !nhom.some(n => n.ten === L.nhom) ? [...nhom, { ten: L.nhom, so: 0 }] : nhom;
+      $('[data-phan-toi]', noi).setAttribute('aria-pressed', String(L.ai === 'toi'));
+      ve($('[data-loc-them]', noi), html`${dsNhom.length ? chon('nhom', dsNhom.map(n => [n.ten, `${n.ten} (${n.so})`]), L.nhom, { rong: 'Tất cả nhóm việc', nhan: 'Nhóm việc' }) : ''}${dsAi.length > 1 || L.ai ? chon('ai', dsAi.map(a => [a.k === toi ? 'toi' : a.k, `${a.k === toi ? 'Tôi' : tenAi(a)} (${a.so})`]).concat(L.ai === 'toi' && !dsAi.some(a => a.k === toi) ? [['toi', 'Tôi (0)']] : []), L.ai, { rong: 'Tất cả mọi người', nhan: 'Người' }) : ''}${dienThoai() ? '' : chon('ben', [['hp', ten.hp], ['khach', ten.khach]], ben, { rong: 'Cả hai bên', nhan: 'Bên' })}`); };
     const nutNhac = () => html`<button type="button" class="nut mk-nho" data-chep-nhac>${icon('chep')}Chép lời nhắc</button>`;
-    const veCot = () => { ve($('[data-nhac]', noi), xem === 'khach' && d.khach.ds.length ? nutNhac() : ''); ve(cot, html`<div class="ph-chon mk-chuyen" role="group" aria-label="Chờ bên nào">${['hp', 'khach'].map(b => html`<button type="button" data-ben="${b}" aria-pressed="${String(b === xem)}">${ten[b]} ${dem(d[b].tong)}</button>`)}</div><div class="ph-hai" data-xem="${xem}">${['hp', 'khach'].map(b => html`<section class="tm-the ph-cot" data-cua="${b}"><h2><i class="ph-cham-mau ${b}"></i>${ten[b]} ${dem(d[b].tong)}${b === 'khach' && d[b].ds.length ? nutNhac() : ''}</h2>
-      ${d[b].ds.length ? html`<ul class="ph-ds">${d[b].ds.map(dong)}</ul>${d[b].tong > d[b].ds.length ? html`<button type="button" class="nut ph-them" data-them="${b}">Xem thêm ${d[b].tong - d[b].ds.length}</button>` : ''}` : html`<p class="mo ph-rong">${L.q || L.loc ? 'Không có việc nào khớp.' : b === 'hp' ? 'Không có việc nào chờ phía mình.' : `Không có việc nào chờ ${Dv.khach()}.`}</p>`}</section>`)}</div>${d.chua && !L.q && !L.loc ? html`<p class="mo ph-ghi">${d.chua} việc chưa tới lượt nên không tính: chưa tới ngày bắt đầu, hoặc đang đợi việc khác xong.</p>` : ''}`); };
+    const veCot = () => { ve($('[data-nhac]', noi), xem === 'khach' && d.khach.ds.length ? nutNhac() : ''); ve(cot, html`<div class="ph-chon mk-chuyen" role="group" aria-label="Chờ bên nào">${['hp', 'khach'].map(b => html`<button type="button" data-ben="${b}" aria-pressed="${String(b === xem)}">${ten[b]} ${dem(d[b].tong)}</button>`)}</div><div class="ph-hai ${ben ? 'mot' : ''}" data-xem="${xem}">${['hp', 'khach'].filter(b => !ben || dienThoai() || b === ben).map(b => html`<section class="tm-the ph-cot" data-cua="${b}"><h2><i class="ph-cham-mau ${b}"></i>${ten[b]} ${dem(d[b].tong)}${b === 'khach' && d[b].ds.length ? nutNhac() : ''}</h2>
+      ${d[b].ds.length ? html`<ul class="ph-ds">${d[b].ds.map(dong)}</ul>${d[b].tong > d[b].ds.length ? html`<button type="button" class="nut ph-them" data-them="${b}">Xem thêm ${d[b].tong - d[b].ds.length}</button>` : ''}` : html`<p class="mo ph-rong">${coLoc() ? 'Không có việc nào khớp.' : b === 'hp' ? 'Không có việc nào chờ phía mình.' : `Không có việc nào chờ ${Dv.khach()}.`}</p>`}</section>`)}</div>${d.chua && !coLoc() ? html`<p class="mo ph-ghi">${d.chua} việc chưa tới lượt nên không tính: chưa tới ngày bắt đầu, hoặc đang đợi việc khác xong.</p>` : ''}`); };
     const tai = async () => {
       d = await App.nap(cot, () => api.get('/api/dv/phoi/cho', L)); const h = d.hp, k = d.khach, c = d.cham, hai = n => `mình ${h[n]}, khách ${k[n]}`;
       ve($('[data-o]', noi), Tam.nhom({ thuoc: 'data-loc', dang: L.loc, nhan: 'Lọc việc đang chờ', ds: [{ khoa: '', ten: 'Đang chờ', so: h.so + k.so, icon: 'dong_ho', mau: 'xanh', phu: hai('so') }, { khoa: 'qua', ten: 'Quá hạn', so: h.qua + k.qua, icon: 'canh', mau: h.qua + k.qua ? 'do' : 'xam', phu: hai('qua') }, { khoa: 'chan', ten: 'Đang chặn việc khác', so: h.chan + k.chan, icon: 'khoa', mau: h.chan + k.chan ? 'cam' : 'xam', phu: hai('chan') }, { khoa: 'trong', ten: 'Chưa rõ ai', so: h.trong + k.trong, icon: 'nguoi', mau: h.trong + k.trong ? 'tim' : 'xam', phu: hai('trong') }] }));
       ve($('[data-cham]', noi), c.khach || c.minh ? html`<p class="ph-cham" title="Cộng từ các hạng mục bạn xem được. Phần khách trễ đã trừ khỏi phần của mình"><span>Tới nay: </span>${c.khach ? html`<b class="khach">khách trễ ${fmt.so(c.khach)} ngày</b> ở ${c.khach_viec} việc` : ''}${c.khach && c.minh ? ', ' : ''}${c.minh ? html`<b class="hp">mình trễ ${fmt.so(c.minh)} ngày</b> ở ${c.minh_viec} việc` : ''}</p>` : '');
-      veCot();
+      veLoc(); veCot();
     };
+    on(noi, 'click', '[data-phan-toi]', () => { L.ai = L.ai === 'toi' ? '' : 'toi'; tai(); });
+    on(noi, 'change', '.ph-loc select', s => { if (s.name === 'ben') { ben = s.value; xem = ben || 'hp'; return veCot(); } L[s.name] = s.value; tai(); });
     on(noi, 'input', '[name=q]', tre(i => { L.q = $('[name=q]', noi).value.trim(); tai(); }));
     on(noi, 'click', '[data-loc]', b => { L.loc = b.dataset.loc; tai(); });
     on(noi, 'click', '[data-ben]', b => { xem = b.dataset.ben; veCot(); });
@@ -44,14 +53,26 @@
 
   /* ---------- Người hai bên ---------- */
   const giu = ds => { const co = ds.filter(([n]) => n); return co.length ? co.map(([n, t]) => `${n} ${t}`).join(', ') : 'Không giữ việc nào'; };
+  /* Gom người theo vai. ds đã xếp nhiều việc trước; nhóm giữ thứ tự vai của dự án */
+  const gomVai = (ds, khoa, thu) => { const m = new Map(); for (const p of ds) { if (!m.has(p[khoa])) m.set(p[khoa], []); m.get(p[khoa]).push(p); } return [...m.entries()].sort((a, b) => thu(a[1][0]) - thu(b[1][0])); };
+  const mangCua = ds => ds.length ? html`<p class="ph-mang-cua">${ds.slice(0, 3).map(m => html`<em class="mk-co">${m}</em>`)}${ds.length > 3 ? html`<small class="mo" title="${ds.slice(3).join(', ')}">và ${ds.length - 3} mảng khác</small>` : ''}</p>` : '';
+  const nhomVai = (ten, ds, dong1) => html`<section class="ph-vai-nhom"><h3>${ten} ${dem(ds.length)}</h3><ul class="ph-ds ph-nguoi">${ds.map(dong1)}</ul></section>`;
   const veNguoi = async (noi, q, el) => {
-    const d = await App.nap(noi, () => api.get('/api/dv/phoi/nguoi')); let het = false;
-    const xem = () => { const co = d.minh.filter(p => p.lam + p.duyet + p.yc), m = het ? d.minh : co.length ? co : d.minh.slice(0, 8), chua = d.chua.lam + d.chua.duyet;
-      ve(noi, html`${chua ? html`<p class="nhac vang ph-nhac">${icon('canh')}<span>${chua} việc đang chờ khách mà chưa ghi ai bên khách. <a href="#phoi-hop?loc=trong&ben=khach">Xem và chọn người</a></span></p>` : ''}<div class="ph-hai het"><section class="tm-the ph-cot"><h2><i class="ph-cham-mau khach"></i>Phía ${Dv.khach()} ${dem(d.khach.length)}</h2>${d.khach.length ? html`<ul class="ph-ds ph-nguoi">${d.khach.map(p => html`<li data-dt="${p.id}">${chuDau(p.ten, 'be')}<div><div class="ph-ten"><button type="button" class="dv-ten">${p.ten}</button>${p.chuc ? html`<span class="mo">${p.chuc}</span>` : ''}</div><p>${giu([[p.lam, 'việc phải làm'], [p.duyet, 'chờ duyệt'], [p.yc, 'yêu cầu đang mở'], [p.dk, 'cam kết giữ']])}</p></div><div class="ph-han"><span class="mk-tt ${p.duyet_duoc ? 'la' : 'xam'}">${p.ten_vai}</span>${p.qua ? html`<b class="qua-han">${p.qua} việc quá hạn</b>` : ''}</div></li>`)}</ul>` : trong('Chưa ghi ai phía khách', 'Thêm người quyết định, đầu mối và người duyệt để biết việc đang chờ ai.', d.sua ? html`<button type="button" class="nut" data-them-dt>${icon('them')}Thêm người đầu tiên</button>` : '')}
-        <details class="ph-vai-la"><summary>Mỗi vai làm được gì</summary><dl>${d.vai.map(v => html`<div><dt>${v.ten}</dt><dd>${v.y_nghia}</dd></div>`)}</dl></details></section>
-      <section class="tm-the ph-cot"><h2><i class="ph-cham-mau hp"></i>Phía Hải Phong ${dem(d.minh.length)}${m.length < d.minh.length ? html`<button type="button" class="nut mk-nho" data-het>Xem cả ${d.minh.length} người</button>` : ''}</h2><ul class="ph-ds tinh">${m.map(p => html`<li>${ddNV(p.id)}<div><b>${App.tenNV(p.id)}</b><p>${giu([[p.lam, 'việc đang làm'], [p.duyet, 'chờ duyệt'], [p.yc, 'yêu cầu']])}</p></div><div class="ph-han">${p.duyet_duoc ? html`<span class="mk-tt la">Được duyệt</span>` : ''}${p.qua ? html`<b class="qua-han">${p.qua} việc quá hạn</b>` : ''}</div></li>`)}</ul></section></div>`); };
+    const d = await App.nap(noi, () => api.get('/api/dv/phoi/nguoi')); let het = false, vai = '', tim = '';
+    const VAI = d.vai.map(v => v.k), khop = (p, ten) => !tim || boDau([ten, p.chuc, p.phan, p.ten_vai, ...p.mang].filter(Boolean).join(' ')).includes(tim);
+    const minh1 = p => html`<li data-ai="u-${p.id}">${ddNV(p.id)}<div><button type="button" class="dv-ten">${App.tenNV(p.id)}</button><p>${giu([[p.lam, 'việc đang làm'], [p.duyet, 'chờ duyệt'], [p.yc, 'yêu cầu']])}</p>${mangCua(p.mang)}</div><div class="ph-han">${p.duyet_duoc ? html`<span class="mk-tt la">Được duyệt</span>` : ''}${p.qua ? html`<b class="qua-han">${p.qua} việc quá hạn</b>` : ''}</div></li>`;
+    const khach1 = p => html`<li data-dt="${p.id}">${chuDau(p.ten, 'be')}<div><div class="ph-ten"><button type="button" class="dv-ten">${p.ten}</button>${p.chuc ? html`<span class="mo">${p.chuc}</span>` : ''}</div><p>${giu([[p.lam, 'việc phải làm'], [p.duyet, 'chờ duyệt'], [p.yc, 'yêu cầu đang mở'], [p.dk, 'cam kết giữ']])}</p>${p.phan ? html`<p>Phụ trách: ${p.phan}</p>` : ''}${mangCua(p.mang)}</div><div class="ph-han">${p.duyet_duoc ? html`<span class="mk-tt la">Được duyệt</span>` : ''}${p.qua ? html`<b class="qua-han">${p.qua} việc quá hạn</b>` : ''}</div></li>`;
+    const xem = () => { const loc = tim || vai, minhCo = d.minh.filter(p => (!vai || 'u:' + p.vai === vai) && khop(p, App.tenNV(p.id))), khach = d.khach.filter(p => (!vai || 'k:' + p.vai === vai) && khop(p, p.ten)), co = minhCo.filter(p => p.lam + p.duyet + p.yc), m = het || loc ? minhCo : co.length ? co : minhCo.slice(0, 8);
+      ve($('[data-ds-nguoi]', noi), html`<div class="ph-hai het"><section class="tm-the ph-cot"><h2><i class="ph-cham-mau hp"></i>Phía Hải Phong ${dem(minhCo.length)}${m.length < minhCo.length ? html`<button type="button" class="nut mk-nho" data-het>Xem cả ${minhCo.length} người</button>` : ''}</h2>${m.length ? gomVai(m, 'ten_vai', p => p.thu).map(([t, ds]) => nhomVai(t, ds, minh1)) : html`<p class="mo ph-rong">Không có ai khớp.</p>`}</section>
+      <section class="tm-the ph-cot"><h2><i class="ph-cham-mau khach"></i>Phía ${Dv.khach()} ${dem(khach.length)}</h2>${khach.length ? gomVai(khach, 'ten_vai', p => VAI.indexOf(p.vai)).map(([t, ds]) => nhomVai(t, ds, khach1)) : d.khach.length ? html`<p class="mo ph-rong">Không có ai khớp.</p>` : trong('Chưa ghi ai phía khách', 'Thêm người quyết định, đầu mối và người duyệt để biết việc đang chờ ai.', d.sua ? html`<button type="button" class="nut" data-them-dt>${icon('them')}Thêm người đầu tiên</button>` : '')}
+        <details class="ph-vai-la"><summary>Mỗi vai làm được gì</summary><dl>${d.vai.map(v => html`<div><dt>${v.ten}</dt><dd>${v.y_nghia}</dd></div>`)}</dl></details></section></div>`); };
+    const chua = d.chua.lam + d.chua.duyet, vaiMinh = gomVai(d.minh, 'vai', p => p.thu).map(([k, ds]) => ['u:' + k, `${ds[0].ten_vai} (${ds.length})`]), vaiKhach = gomVai(d.khach, 'vai', p => VAI.indexOf(p.vai)).map(([k, ds]) => ['k:' + k, `Khách: ${ds[0].ten_vai} (${ds.length})`]);
+    ve(noi, html`${chua ? html`<p class="nhac vang ph-nhac">${icon('canh')}<span>${chua} việc đang chờ khách mà chưa ghi ai bên khách. <a href="#phoi-hop?loc=trong&ben=khach">Xem và chọn người</a></span></p>` : ''}${d.minh.length + d.khach.length > 5 ? html`<div class="ph-duoi"><input type="search" name="tim" placeholder="Tìm tên, chức danh, mảng" aria-label="Tìm người" enterkeyhint="search"><span class="ph-loc">${chon('vai', [...vaiMinh, ...vaiKhach], '', { rong: 'Tất cả vai trò', nhan: 'Vai trò' })}</span></div>` : ''}<div data-ds-nguoi></div>`);
     xem();
     on(noi, 'click', '[data-het]', () => { het = true; xem(); });
+    on(noi, 'input', '[name=tim]', tre(i => { tim = boDau($('[name=tim]', noi).value.trim()); xem(); }, 200));
+    on(noi, 'change', '[name=vai]', s => { vai = s.value; xem(); });
+    on(noi, 'click', '[data-ai]', r => App.diToi('phoi-hop', { ai: r.dataset.ai }));
     on(noi, 'click', '[data-dt]', r => moDt(+r.dataset.dt));
     on(el, 'click', '[data-them-dt]', () => suaDt(null, d.vai));
   };
