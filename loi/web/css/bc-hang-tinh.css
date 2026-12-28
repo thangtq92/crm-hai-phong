@@ -1,0 +1,7 @@
+/* Tỉnh nào nên dùng hãng nào, trong báo cáo Phân tích */
+.ht { margin-bottom: 24px; } .ht > p { margin: 0 0 10px; } .ht-bang td { vertical-align: top; } .ht-bang td:nth-child(2) { width: 28%; } .ht-bang td:nth-child(3) { width: 58%; } .ht-bang .tt + small { margin-top: 4px; }
+.ht-hang { list-style: none; margin: 0; padding: 0; } .ht-hang li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, .8fr) minmax(0, 1.2fr); gap: 2px 12px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.ht-hang b { font-weight: 550; overflow-wrap: anywhere; } .ht-hang .ht-chon b { font-weight: 700; color: var(--tot); } .ht-hang small { display: block; } .ht-it { grid-column: 3 / -1; }
+@media (max-width: 860px) {
+  .ht-bang td:nth-child(n) { width: auto; } .ht-hang li { display: flex; flex-wrap: wrap; padding: 6px 0; } .ht-hang li + li { border-top: 1px solid var(--vien); } .ht-hang b { flex: 1 0 100%; }
+}

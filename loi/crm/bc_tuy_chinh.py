@@ -131,7 +131,7 @@ MAU = [
     _m('mk-chi', 'Marketing', 'Chi quảng cáo từng ngày', 'Chi, chi mỗi đơn, ROAS, lãi sau quảng cáo', 'ngay', 'chi so_don cpa tien roas acos lai_sau_qc', kieu='duong', o='tien'),
     _m('vh-tinh', 'Giao hàng', 'Tỉnh nào hay hoàn', 'Tỷ lệ hoàn, phí, số ngày giao từng tỉnh', 'tinh', 'gui giao hoan tl_hoan tien_hoan phi_don ngay_giao', o='tl_hoan'),
     _m('vh-hang', 'Giao hàng', 'So các hãng vận chuyển', 'Hoàn, phí và tốc độ giao', 'hang_vc', 'gui giao hoan tl_hoan phi phi_don ngay_giao', kieu='cot', o='tl_hoan'),
-    _m('vh-tinh-hang', 'Giao hàng', 'Hãng nào hợp tỉnh nào', 'Tỷ lệ hoàn của từng hãng ở từng tỉnh', 'tinh', 'tl_hoan gui hoan', cot='hang_vc', o='tl_hoan'),
+    _m('vh-tinh-hang', 'Giao hàng', 'Hãng nào hợp tỉnh nào', 'Gợi ý hãng cho từng tỉnh, kèm tỷ lệ hoàn của từng hãng', 'tinh', 'tl_hoan gui hoan', cot='hang_vc', o='tl_hoan'),
     _m('vh-ly-do', 'Giao hàng', 'Vì sao hoàn', 'Lý do hoàn theo từng hãng', 'ly_do_hoan', 'hoan tien_hoan phi', cot='hang_vc', o='hoan', loc={'trang_thai': ['Hoàn hàng']}),
     _m('vh-xu-ly', 'Giao hàng', 'Gửi chậm có hoàn nhiều hơn không', 'So đơn gửi nhanh với đơn để lâu', 'xu_ly', 'gui giao hoan tl_hoan ngay_giao', kieu='cot', o='tl_hoan'),
     _m('qt-nhan-vien', 'Quản trị', 'Hiệu quả từng người bán', 'Lượt nhận, lượt đặt thành đơn, hoàn, giá trị đơn, lãi', 'nguoi_ban', 'tao tl_chot so_don tien gt_don tl_mat tl_hoan lai', kieu='ngang', o='tien'),

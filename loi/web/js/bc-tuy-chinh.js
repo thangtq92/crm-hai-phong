@@ -98,7 +98,9 @@
           const mta = khai.mau.find(m => m.id === xem.id)?.mo_ta, locChu = Object.entries(d.ten_loc).map(([k, v]) => `${chieu(k)}: ${v.map(i => i[1]).join(', ')}`).join('. ');
           ve(host, html`${mta || locChu ? html`<p class="mo tc-mo">${[mta, locChu].filter(Boolean).join('. ')}</p>` : ''}${d.co ? '' : st.rong('đơn nào')}
             <div class="dai-so tc-so">${d.ch.so.filter(k => k !== 'ty_trong').slice(0, 6).map(k => oSo({ ten: cs(k).ten, so: so(k, d.tong[k]), doi: d.tong_truoc ? doi(k, d.tong[k], d.tong_truoc[k]) : '', giai: cs(k).giai, icon: HINH[k]?.[0], mau: HINH[k]?.[1] }))}</div>
+            ${['tinh', 'hang_vc'].includes(d.ch.dong) && !Object.keys(d.ch.loc).length ? html`<div data-hang-tinh></div>` : ''}
             ${d.co ? html`<div class="tc-hinh" data-hinh></div>${d.cheo ? html`<h3 class="tc-h3">${cs(d.ch.o).ten} theo ${chieu(d.ch.dong).toLowerCase()} và ${chieu(d.ch.cot).toLowerCase()}</h3>` : ''}<div data-bang-bc></div>${d.luu_y.map(t => html`<p class="mo bcb-chan">${t}</p>`)}` : ''}`);
+          App.hangTinh($('[data-hang-tinh]', host), loc);
           if (!d.co) return;
           veHinh($('[data-hinh]', host), d);
           App.chiaTrang($('[data-bang-bc]', host), TG.includes(d.ch.dong) ? [...d.dong].reverse() : d.dong, ds => d.cheo ? cheo(d, ds) : bang(d, [...ds, { tong: 1, so: d.tong }]));
