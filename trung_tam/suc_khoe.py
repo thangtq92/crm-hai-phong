@@ -52,9 +52,9 @@ def do(method, duong, code, ms, ip, co_nguoi, byte=0):
     ma, _, sau = (duong or '')[1:].partition('/')
     cua_da = ma in du_an._khai
     loai = None
-    if duong == '/tt/api/vao' and code in (401, 429):
+    if duong in ('/tt/api/vao', '/dt/api/vao') and code in (401, 429):
         loai = 'sai_mk' if code == 401 else 'bi_chan'
-    elif not duong or code == 400 and not co_nguoi or code in (401, 404) and not co_nguoi and not cua_da and not duong.startswith('/tt/'):
+    elif not duong or code == 400 and not co_nguoi or code in (401, 404) and not co_nguoi and not cua_da and not duong.startswith(('/tt/', '/dt/')):
         loai = 'do_duong'
     elif code == 403:
         loai = 'cam'
@@ -72,7 +72,7 @@ def do(method, duong, code, ms, ip, co_nguoi, byte=0):
             ten = '/' + sau
             ten = 'Tệp giao diện, ảnh' if not ten.startswith('/api/') and ten != '/' else ten
         else:
-            ma, ten = 'trung-tam', duong[3:] if duong.startswith('/tt/api/') else 'Tệp giao diện, ảnh' if duong.startswith('/tt/') else '/'
+            ma, ten = 'trung-tam', '/api/doi-tac' + duong[7:] if duong.startswith('/dt/api/') else duong[3:] if duong.startswith('/tt/api/') else 'Tệp giao diện, ảnh' if duong.startswith('/tt/') else '/'
         k = (gio, ma, method + ' ' + re.sub(r'\d+', '#', ten)[:80])
         r = _duong.get(k)
         if r is None:

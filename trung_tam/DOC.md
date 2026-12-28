@@ -102,3 +102,11 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`.
 - Rút khỏi dự án (`thanh_vien.mo` về 0 hoặc xóa dòng) thì trigger `tc_rut_sua`, `tc_rut_xoa` đưa ra khỏi mọi nhóm của dự án. `mo=2` (chỉ xem tổng quan) vẫn tính là ở dự án.
 - Tin của nhóm dự án chỉ chuyển tiếp được cho người trong dự án.
+
+## Cổng đối tác (`doi_tac.py`, `doi_tac_moi.py`, `api_doi_tac.py`)
+Trang `/doi-tac` cho người phía khách của dự án Dịch vụ. Họ KHÔNG phải nhân viên: bảng riêng `dt_tk` (tài khoản), `dt_noi` (ở dự án nào, là người nào trong `dv_dt`), `dt_phien`, `dt_moi` (link, chỉ mã băm); cookie riêng `dt` chỉ gửi tới `/dt/`. Phiên 72 giờ không dùng thì hết, tối đa 30 ngày.
+- `/dt/api/...` có sổ đường riêng `DUONG` trong `api_doi_tac.py`, không khai bằng `route()`: đường của nhân viên không bao giờ tìm thấy ở đó và ngược lại. GET `toi`; POST `vao {ten_dang_nhap, mat_khau}`, `ra`, `doi-mk {cu, moi}`, `moi/xem {ma}`, `moi/nhan {ma, ten_dang_nhap, mat_khau}`; GET `xem?da=&viec=tong|ds|mot|yeu_cau|hop_dong|chi_so|ho_so&b=<json>`; POST `bam {da, viec: buoc|loi|gui_yc|bo_sung, b}`.
+- Khách thấy gì, bấm được gì do dự án quyết ở `loi/crm/dv_cong.py` (xem), `dv_cong_bam.py` (bấm). Thêm thứ cho khách thấy thì thêm vào đúng hai tệp đó, khai rõ từng cột, và thêm phép quét trong `loi/kiem/dv_cong.py`. Trung tâm không tự ghép dữ liệu dự án cho khách.
+- Nhân viên: GET `/tt/api/doi-tac?da=&dt=` → `{duoc}` hoặc `{duoc, mau, ten_vai, chia {hm, hd, cs, mc}, tien, vao, moi}`; POST `/moi {da, dt}` → `{ma, gio, dat_lai}` (mã chỉ trả một lần), `/thu-hoi {da, dt}`, `/tien {da, dt, bat}`; GET `/xem?da=&dt=&viec=&b=` đúng câu trả lời khách sẽ nhận. Chỉ Chủ hệ thống hoặc vai Quản lý dự án của dự án đó, dự án tự kiểm. Người đã có tài khoản thì link là để đặt lại mật khẩu; tài khoản còn ở dự án khác thì chỉ Chủ hệ thống tạo được.
+- Khách bấm thì người giữ hạng mục có chuông loại `dv_doi_tac`. CRM không gửi email, Zalo cho khách.
+- Giao diện: `web/js/doi-tac.js` (nền, đăng nhập, lời mời), `web/js/doi-tac-man.js` (các màn), `web/css/doi-tac.css`. Đứng riêng, không dùng `core.js`, `chung.css`. Link mời là `/doi-tac#moi=<mã>`, xem như khách là `/doi-tac#nhu=<người>&da=<dự án>`.

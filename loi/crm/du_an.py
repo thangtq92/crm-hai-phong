@@ -17,7 +17,7 @@ GOC = os.path.dirname(ROOT)
 MAU = os.path.join(os.environ.get('HP_DU_AN') or '', '_mau')
 if not os.path.isfile(os.path.join(MAU, 'du_an.json')):
     MAU = os.path.join(GOC, 'du_an', '_mau')
-CAM = {'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
+CAM = {'trung-tam', 'tt', 'doi-tac', 'dt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 KIEU = {'chu': "TEXT DEFAULT ''", 'dai': "TEXT DEFAULT ''", 'chon': "TEXT DEFAULT ''", 'ngay': "TEXT DEFAULT ''",
         'nhieu': "TEXT NOT NULL DEFAULT '[]'", 'so': 'INTEGER NOT NULL DEFAULT 0', 'co': 'INTEGER NOT NULL DEFAULT 0'}
 
