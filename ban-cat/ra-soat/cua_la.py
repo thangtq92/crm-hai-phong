@@ -1,11 +1,14 @@
 """Các cách thử cửa vào: giả nước, giả tên máy, giả địa chỉ, tải mã giao diện, tệp nguồn khi chưa đăng nhập, dò theo số, dội nhanh, đem phiên ra nước ngoài.
 bao_mat.py gọi ke_ngoai(), tan_cong.py gọi ke_do(). Bảng nước bịa từ dải dành cho tài liệu: 198.51.100.x và 203.0.113.x là Việt Nam, 192.0.2.x là Trung Quốc, còn lại không có trong bảng."""
+import io
 import os
 import re
 import secrets
+import sqlite3
 import subprocess
 import sys
 import time
+import zipfile
 
 BIA = ('2|apnic|20261228|9|19830613|20261227|+1000\napnic|VN|ipv4|203.0.113.0|256|20100705|allocated\napnic|VN|ipv4|198.51.100.0|256|20100705|allocated\n'
        'apnic|CN|ipv4|192.0.2.0|256|20100705|allocated\napnic|VN|ipv6|2001:db8::|33|20081128|allocated\n')
@@ -39,8 +42,8 @@ def _muc(chu, v):
     assert s == 200, (s, d)
 
 
-def ke_ngoai(B, chu, A):
-    """B: mô đun bao_mat. chu: Chủ hệ thống, A: nhân viên An Cung, cả hai đăng nhập từ địa chỉ Việt Nam."""
+def ke_ngoai(B, may, chu, A):
+    """B: mô đun bao_mat. may: máy mẫu. chu: Chủ hệ thống, A: nhân viên An Cung, cả hai đăng nhập từ địa chỉ Việt Nam."""
     ok, goi = B.ok, B.goi
     ma = lambda d, ip=VN, may=MAY, tk=None, m='GET', **h: goi(tk, m, d, dau={'User-Agent': may, **h}, ip=ip)[0]
 
@@ -76,6 +79,29 @@ def ke_ngoai(B, chu, A):
     r = [ma(d, LA, FB) for d in ('/tt/api/toi', '/tt/js/core.js', *kin[:2], '/an-cung/api/khach', '/huong-dan', '/tt/css/vao.css')]
     ok('C3', 'giả làm Facebook xem trước link: chỉ được thẻ tên, không được mã, không được dữ liệu', set(r) == {403} and b'<script' not in goi(None, 'GET', '/admin', dau={'User-Agent': FB}, ip=LA)[1], r)
     ok('C3', 'giả làm Facebook kèm phiên hợp lệ cũng không lấy được dữ liệu', ma('/an-cung/api/me', VN, FB, A.tk) == 403)
+
+    # ---------- Truy vết ----------
+    s, b, h = goi(chu.tk, 'GET', '/an-cung/api/don/xuat_bang?cot=id,total', dau={'User-Agent': MAY})
+    z = zipfile.ZipFile(io.BytesIO(b)) if s == 200 else None
+    dau = z.read('xl/worksheets/nguon-tep.xml').decode() if z and 'xl/worksheets/nguon-tep.xml' in z.namelist() else ''
+    so = z.read('xl/worksheets/sheet1.xml').count(b'<row') - 1 if z else 0
+    ten = B.js(goi(chu.tk, 'GET', '/tt/api/toi'))
+    ok('E1', 'tệp Excel tải xuống ghi ai xuất, lúc nào, bao nhiêu dòng; tiêu đề nội bộ không lọt ra ngoài', 'Người xuất' in dau and time.strftime('%d/%m/%Y') in dau and str(so) in dau and not [k for k in h if k.startswith('x-hp')], (s, dau[-300:], str(ten)[:80]))
+
+    def dem():
+        c = sqlite3.connect('file:' + os.path.join(may.dl, 'trung-tam', 'suc-khoe.db').replace(os.sep, '/') + '?mode=ro', uri=True, timeout=10)
+        try:
+            return c.execute('SELECT MAX(xuat),MAX(mo),MAX(ds) FROM xem_nhieu').fetchone()
+        except sqlite3.OperationalError:
+            return 0, 0, 0
+        finally:
+            c.close()
+    for _ in range(16):  # số trong bộ nhớ ghi xuống mỗi phút một lần
+        r = [x or 0 for x in dem()]
+        if r[0] >= so and r[1] and r[2]:
+            break
+        time.sleep(5)
+    ok('E1', 'có đếm số hồ sơ mở, dòng danh sách, dòng xuất của từng người để báo khi bất thường', r[0] >= so > 0 and r[1] and r[2], r)
 
     # ---------- Giả nước ----------
     if not B.CO_BANG:

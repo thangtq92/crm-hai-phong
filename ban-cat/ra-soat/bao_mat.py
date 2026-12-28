@@ -516,7 +516,7 @@ def chay(may):
         ok('L6', 'khóa Apps Script đang dùng không bị gửi tới link mới do người khác dán', not x['lo_khoa'], 'khóa đang dùng đã gửi tới link lạ')
 
     # 12. Cửa vào: theo nước, tên máy, mã giao diện, tệp nguồn
-    cua_la.ke_ngoai(sys.modules[__name__], chu, A)
+    cua_la.ke_ngoai(sys.modules[__name__], may, chu, A)
 
     # 13. Dò mật khẩu: để cuối. Giả như đi qua Caddy nên mỗi lần đổi được địa chỉ
     ten, ma = B2.ten, []
