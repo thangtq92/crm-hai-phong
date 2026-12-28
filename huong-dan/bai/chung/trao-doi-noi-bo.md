@@ -18,7 +18,7 @@ tao | Nút dấu cộng | Tạo nhóm chat, hoặc nhắn riêng cho một ngư�
 tin | Rê chuột vào tin | Thanh nút hiện ra: 👀 là đã xem, đã nhận. Nút ba chấm có đủ mọi thao tác.
 cd | Số trả lời dưới tin | Bấm để mở cả chuyện đó ở bên phải.
 soan | Ô nhắn tin | Gõ @ rồi chọn tên để nhắc đúng người.
-xem | [[Đã xem]] | Ảnh nhỏ của những người đã đọc tới tin này.
+xem | Chữ dưới tin của bạn | Bấm để xem ai đã xem, ai mới nhận, ai chưa nhận.
 :::
 
 1. Bấm một nhóm hoặc một người ở cột trái.
