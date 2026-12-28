@@ -194,7 +194,7 @@ def kiem(t):
     vt = next(v for v in ql.get('vai_tro')[1]['ds'] if v['id'] == 'sale')
     ql.post('vai_tro/luu', id='sale', ten=vt['ten'], mo_ta=vt['mo_ta'], quyen=[*vt['quyen'], 'bc_hieu_qua'])
     ok('có quyền báo cáo mà không xem cả đội: vẫn chặn', s1.get('pos/ban')[0] == 200 and s1.get(P)[0] == 403)
-    ok('giao diện có màn này', b'pos-doi-chieu' in ql.goi('GET', '/')[1])
+    ok('giao diện có màn này', ql.co_man('pos-doi-chieu'))
 
     # ---------- Hai chiều: chưa sang POS, lấy bản POS về ----------
     d = xem(**ky)

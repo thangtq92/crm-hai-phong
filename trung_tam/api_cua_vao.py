@@ -44,6 +44,24 @@ def _ten_tk(x):
     return dict(x.db.execute('SELECT id,ten FROM tai_khoan').fetchall())
 
 
+def _nguoi(x):
+    return x.db.execute('SELECT id,ten FROM tai_khoan WHERE hoat_dong=1 ORDER BY ten LIMIT 500').fetchall()
+
+
+def _ten_mot(x, tk):
+    r = x.db.execute('SELECT ten FROM tai_khoan WHERE id=? AND hoat_dong=1', (tk,)).fetchone()
+    return r['ten'] if r else ''
+
+
+def _ten_da(x):
+    return {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
+
+
+def _khach_ngoai(x):
+    """Khách đối tác vào từ ngoài Việt Nam trong 7 ngày."""
+    return [r[0] for r in x.db.execute('SELECT chi_tiet FROM nhat_ky WHERE viec=? AND luc>? GROUP BY chi_tiet ORDER BY MAX(luc) DESC LIMIT 20', (cua_vao.KHACH_NGOAI, nen.lui_ngay(7)))]
+
+
 def _noi(ip):
     l, ma = dai_nuoc.nuoc(ip) if dai_nuoc.CO else ('', '')
     return {dai_nuoc.TRONG: 'Trong nước', dai_nuoc.NHA: 'Mạng nội bộ', '': ''}.get(l) if l != dai_nuoc.NGOAI else dai_nuoc.ten(ma)
@@ -66,9 +84,9 @@ def xem(x):
     d, ten, nay = cua_vao.lay(), _ten_tk(x), nen.bay_gio()
     ke = lambda k: [i | {'ai': ten.get(i['ai'], ''), 'con': i['het'] > nay} for i in reversed(d[k])]
     return {'co': dai_nuoc.CO and dai_nuoc.CO['ngay'], 'loi': dai_nuoc.LOI, 'toi': {'ip': x.ip, 'noi': _noi(x.ip)}, 'cho': ke('cho'), 'cam': ke('cam'),
-            'khach': [r[0] for r in x.db.execute('SELECT chi_tiet FROM nhat_ky WHERE viec=? AND luc>? GROUP BY chi_tiet ORDER BY MAX(luc) DESC LIMIT 20', (cua_vao.KHACH_NGOAI, nen.lui_ngay(7)))],
+            'khach': _khach_ngoai(x),
             'ct': [i | {'ten': ten.get(i['tk'], 'Tài khoản đã xóa')} for i in ke('ct')], 'ngoai': _vao_tu_ngoai(x),
-            'nguoi': [{'id': r[0], 'ten': r[1]} for r in x.db.execute('SELECT id,ten FROM tai_khoan WHERE hoat_dong=1 ORDER BY ten LIMIT 500')]}
+            'nguoi': [{'id': r[0], 'ten': r[1]} for r in _nguoi(x)]}
 
 
 @route('POST', '/tt/api/cua-vao/them', vai=CHU)
@@ -102,15 +120,15 @@ def them(x):
 def cong_tac(x):
     """{tk, ngay, ghi}: cho một người đăng nhập từ nước ngoài trong số ngày chọn."""
     tk, het = so_nguyen(x.body.get('tk'), 'Người'), _het(x.body.get('ngay'), 60)
-    t = x.db.execute('SELECT ten FROM tai_khoan WHERE id=? AND hoat_dong=1', (tk,)).fetchone()
-    if not t:
+    ten = _ten_mot(x, tk)
+    if not ten:
         raise Loi('Không có tài khoản này', 404)
     ghi_chu = chuoi(x.body.get('ghi'), 120)
 
     def sua(d):
         d['ct'] = [i for i in d['ct'] if i['tk'] != tk][-TOI_DA:] + [{'id': secrets.token_hex(6), 'tk': tk, 'ghi': ghi_chu, 'het': het, 'ai': x.user['id'], 'luc': nen.bay_gio()}]
     cua_vao.dat(sua)
-    nhat_ky(x.user['id'], 'Cho dùng từ nước ngoài', f"{t['ten']}, tới {het[8:10]}/{het[5:7]}/{het[:4]}" + (f'. {ghi_chu}' if ghi_chu else ''))
+    nhat_ky(x.user['id'], 'Cho dùng từ nước ngoài', f"{ten}, tới {het[8:10]}/{het[5:7]}/{het[:4]}" + (f'. {ghi_chu}' if ghi_chu else ''))
 
 
 @route('POST', '/tt/api/cua-vao/bo', vai=CHU)
@@ -141,8 +159,7 @@ def hom_nay(x):
             return {'tim': _tim_ma(c, ma)}
         tu = an_ninh.hom_nay()
         kq = an_ninh.tom(c, tu)
-        ten_da = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
-        nha = an_ninh.trong_nha(c, tu, _ten_tk(x), ten_da)
+        nha = an_ninh.trong_nha(c, tu, _ten_tk(x), _ten_da(x))
     finally:
         c.close()
     khoa, cam, nay = cua_vao.dang_khoa(), cua_vao.lay()['cam'], nen.bay_gio()
