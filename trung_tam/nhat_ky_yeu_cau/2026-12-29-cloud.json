@@ -99,5 +99,33 @@
     "luc": "2026-12-29T00:20"
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-len-383",
+  "luc": "2026-12-29T00:29",
+  "nhom": "golive",
+  "tt": "cho_ban",
+  "hoi": "Đưa lên Golive",
+  "ket_qua": "Đã kiểm đủ trên GitHub, soạn sẵn ghi chú bản 3.83. Chưa đưa lên được.",
+  "loai_vd": "cho",
+  "van_de": "Khóa vào máy chủ chỉ có trên máy của chủ dự án, phiên trên máy đã đóng.",
+  "giai_phap": "Mở phiên trên máy, dán một câu lệnh. Cài phần máy chủ tự lấy bản để lần sau khỏi cần máy.",
+  "ma": "viec/duyet-yeu-cau",
+  "tien_trinh": [
+   {
+    "ten": "Kiểm và soạn ghi chú",
+    "luc": "2026-12-29T00:32"
+   },
+   {
+    "ten": "Lên Golive 3.83",
+    "luc": ""
+   }
+  ]
  }
 ]
