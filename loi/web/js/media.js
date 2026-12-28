@@ -58,9 +58,9 @@ const Md = {
     ten: 'Phòng Media', icon: 'loa',
     async render(el, q) {
       await Md.nap();
-      const VE = { bang, 'ke-hoach': keHoach, mau: khoMau, 'ket-qua': Md.ketQua }, tab = VE[q.tab] ? q.tab : 'bang';
+      const VE = { bang, 'ke-hoach': keHoach, mau: khoMau, 'ket-qua': Md.ketQua, ...(Md.xemDon() ? { don: Md.donVideo } : {}) }, tab = VE[q.tab] ? q.tab : 'bang';
       ve(el, html`<div class="dau md-dau"><div><h1>Phòng Media</h1><p>Từ mẫu tham khảo tới kịch bản, video, lịch đăng và số đo</p></div>${Md.sua() ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm video</button>` : ''}</div>
-        <div class="tab gach" role="group" aria-label="Phần của Phòng Media">${[['bang', 'Sản xuất'], ['ke-hoach', 'Kế hoạch'], ['mau', 'Kho mẫu'], ['ket-qua', 'Kết quả']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-than></div>`);
+        <div class="tab gach" role="group" aria-label="Phần của Phòng Media">${[['bang', 'Sản xuất'], ['ke-hoach', 'Kế hoạch'], ['mau', 'Kho mẫu'], ['ket-qua', 'Kết quả'], ...(Md.xemDon() ? [['don', 'Đơn từ video']] : [])].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-than></div>`);
       const host = $('[data-than]', el), r = await VE[tab](host, q);
       if (r.mau && Md.duyet()) host.insertAdjacentHTML('beforeend', html`<p class="mo md-ghi-mau">Đang có dữ liệu mẫu. <button type="button" class="nut-chu" data-xoa-mau>Xóa dữ liệu mẫu</button></p>`.toString());
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, b.dataset.tab === 'bang' ? {} : { tab: b.dataset.tab }));

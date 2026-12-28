@@ -31,6 +31,8 @@ for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoa
     importlib.import_module('crm.bc_' + m)
 if du_an.D['ket_noi']:
     importlib.import_module('crm.api_nguon')
+if BAN_LE and 'pancake' in du_an.D['ket_noi']:
+    importlib.import_module('crm.api_media_don')  # đơn mang mã quảng cáo chỉ có ở POS Cake
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
 du_an.nap_api()

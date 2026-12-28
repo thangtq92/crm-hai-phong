@@ -52,3 +52,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .md-the { transition: none; } }
 .md-dua:has([data-tep-loi]){display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 14px}.md-dua>label.nut{width:auto;flex:none}
+/* Đơn từ video */
+.md-ma, .md-cach { display: grid; gap: 6px; margin: 10px 0 14px; padding: 0; list-style: none; } .md-ma li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--vien); border-radius: 10px; } .md-ma b { overflow-wrap: anywhere; } .md-ma small, .md-ma-phu { display: block; font-weight: 400; }
+.md-cach { padding-left: 18px; list-style: disc; font-size: 14px; } .md-chua { flex-wrap: wrap; margin-bottom: 14px; }
+.md-ky { flex: 0 1 220px; } .md-ma-ds { margin-top: 10px; } @media (max-width: 860px) { .md-ky { flex: 1 1 130px; } }
