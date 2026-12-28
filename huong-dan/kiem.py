@@ -67,6 +67,7 @@ def main():
             dat(f'{x}: không gọi ra ngoài', not re.search(r'(?:src|href)="(?:https?:)?//', s))
             dat(f'{x}: không script, style nội tuyến', not re.search(r'<style|\son\w+=|style="(?!left:[\d.]+%;top:[\d.]+%")|<script>', s))
             dat(f'{x}: đúng một h1', s.count('<h1') == 1)
+            dat(f'{x}: mỗi số trên ảnh có đúng một mục bên cạnh', all(re.findall(r'<i style=[^>]*>(\d+)</i>', h) == [str(i + 1) for i in range(h[h.index('<ol class="cham">'):].count('<li>'))] for h in re.findall(r'<figure class="hinh.*?</figure>', s, re.S)))
             dat(f'{x}: không sót ký hiệu', not re.search(r'\[\[|\{\{|:::|\*\*', s))
             for k2 in re.findall(r'(?:href|src)="([^"#]+)"', s):
                 dat(f'{x}: có {k2}', os.path.isfile(os.path.join(ck, k2)))
@@ -111,6 +112,17 @@ def main():
             dat('chữ trong bài được bọc an toàn', '<script>alert' not in f.read())
         with open(os.path.join(t, bai), 'w', encoding='utf-8') as f:
             f.write(goc)
+
+        f = os.path.join(hd, 'anh', 'don-len-khach.json')
+        with open(f, encoding='utf-8') as g:
+            goc = g.read()
+        with open(f, 'w', encoding='utf-8') as g:
+            json.dump({**json.loads(goc), 'khung': {'tim': [2.5, 17.5, 40, 6]}}, g)
+        chay()
+        with open(os.path.join(ck, 'len-don-dung.html'), encoding='utf-8') as g:
+            dat('ảnh có khổ điểm thì khung sáng nhận đúng khổ', g.read().count('data-khung="2.5 17.5 40 6"') == 1)
+        with open(f, 'w', encoding='utf-8') as g:
+            g.write(goc)
 
         k, ra = chay('xong', 'tat-ca')
         dat('ghi nhận đã soát', k == 0 and 'không bài nào' in chay('soat')[1], ra)
