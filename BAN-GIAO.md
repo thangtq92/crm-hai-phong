@@ -18,7 +18,7 @@ Không được:
 - Không có dữ liệu thật, mật khẩu, khóa POS Cake, Facebook, Claude. Đừng hỏi xin, đừng ghi vào kho.
 - Không chạy được: `ban-cat/xem-man.py`, `ban-cat/ra-soat/*`, `huong-dan/cong-cu/may_mau.py`, `chup.mjs`. Chúng cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án.
 
-Chưa thử: các bài kiểm mới chạy trên Windows. Phần mềm vẫn chạy thật trên Linux, nhưng bài kiểm nào hỏng vì khác hệ điều hành thì ghi lại, đừng sửa mã cho qua.
+Lõi (An Cung, Msmile) và Trung tâm đã chạy đạt trên Linux ngày 28/12, phải theo giờ Việt Nam: dùng `ban-cat/kiem_linux.py`, nó tự đặt giờ và in rõ bộ nào không chạy. GitHub cũng chạy đúng tệp này mỗi lần đẩy nhánh. Bài kiểm nào hỏng vì khác hệ điều hành thì ghi vào `BO_QUA` ở tệp đó kèm lý do, đừng sửa mã cho qua.
 
 ## 3. Cách làm
 1. Cắt nhánh `viec/<tên-việc>` từ `viec/cloud`. Khi `main` có bản mới hơn thì ghép `main` vào trước.
@@ -28,6 +28,7 @@ Chưa thử: các bài kiểm mới chạy trên Windows. Phần mềm vẫn ch�
    - `KIEM_DU_AN=<ma> python -X utf8 -B loi/kiem_tra.py [nhóm]`
    - `python -X utf8 -B trung_tam/kiem/<tên>_kiem.py`
    - `python -X utf8 -B trung_tam/kiem_tra.py`
+   - Nhiều bộ một lúc: `python3 -X utf8 -B ban-cat/kiem_linux.py trung-tam --chi trao_doi,ns_luong`
    - `python -X utf8 -B huong-dan/dung.py soat`, rồi sửa bài được nhắc
 4. Phép kiểm mới phải hỏng với mã cũ. Thử ngược một lần trước khi tin.
 5. Commit, đẩy nhánh lên GitHub.
