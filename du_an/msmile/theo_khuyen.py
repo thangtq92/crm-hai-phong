@@ -29,8 +29,9 @@ def hom_nay_ghi(db):
 def ghi(db, camp, tk, hanh_dong, ly_do, uid, moi_nguoi):
     """Ghi không làm theo; ly_do='' là bỏ ghi. moi_nguoi: được sửa cả ghi chú của người khác."""
     khoa = (hom_nay(), camp, tk)
-    cu = one(db.execute('SELECT user_id FROM camp_khong_lam WHERE ngay=? AND camp=? AND tk=?', khoa))
-    if cu and cu['user_id'] != uid and not moi_nguoi:
+    cu = one(db.execute('SELECT user_id,hanh_dong FROM camp_khong_lam WHERE ngay=? AND camp=? AND tk=?', khoa))
+    het = cu and ly_do and cu['hanh_dong'] != hanh_dong  # ghi chú cho lời khuyên đã đổi: không còn hiện ở đâu, không được chặn câu trả lời mới
+    if cu and not het and cu['user_id'] != uid and not moi_nguoi:
         raise Loi('Người khác đã ghi cho camp này. Nhờ người đó hoặc quản lý sửa', 403)
     if ly_do and db.execute('SELECT 1 FROM camp_lenh WHERE ngay=? AND camp=? AND tk=? AND da_lam=1', khoa).fetchone():
         raise Loi('Camp này đã đánh dấu Đã làm. Bỏ dấu đó trước', 409)
