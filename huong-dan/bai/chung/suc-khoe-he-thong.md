@@ -61,6 +61,8 @@ Hai khối này ở giữa màn, chỉ Chủ hệ thống thấy đủ từng d�
 - **RAM** là số ngay lúc này. Phần bộ đệm là chỗ máy giữ tạm tệp vừa đọc cho nhanh, cần là lấy lại ngay, nên không phải lo. Hãy nhìn số còn dùng được.
 - **Ổ đĩa** đo mỗi ngày một lần lúc vắng. Dòng ghi chưa đo được là phần CRM không có quyền đọc.
 
+Dòng [[Giới hạn RAM giữ thừa]] trong danh sách đã kiểm cho biết CRM có tự giữ RAM ở mức thấp được không. Màu vàng là chưa, chương trình nào chưa thì ghi ở đó. Gửi dòng này cho kỹ thuật. Dữ liệu không bị ảnh hưởng.
+
 RAM đầy một nửa không làm CRM chậm. RAM chỉ thành chuyện khi gần hết. CRM chậm thì xem khung [[Việc nên làm]] và [[Chỗ chậm nhất]].
 
 ## CRM báo trước và tự mở lại khi hỏng
