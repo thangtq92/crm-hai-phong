@@ -58,7 +58,6 @@ bo_kiem.append(('Phân luồng, chống ghi trùng', B, r'trung_tam\kiem\phan_lu
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
-bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem.append(('Bài hướng dẫn', nguon, r'huong-dan\kiem.py', [], 0))
 bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', [], 0))
@@ -70,6 +69,7 @@ bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('kiem_nhiem', 'kiêm nhiệm nhiều phòng'), ('chuc_danh', 'chức danh'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
 bo_kiem.append(('Gửi tin, giao việc, theo dõi', B, r'trung_tam\kiem\gui_giao_kiem.py', [], 0))
 bo_kiem.append(('Mục tiêu, giao việc', B, r'trung_tam\kiem\muc_tieu_kiem.py', [], 0))
+bo_kiem.append(('Mục tiêu theo cây, nhịp, phiếu rà', B, r'trung_tam\kiem\mt_sau_kiem.py', [], 0))
 bo_kiem.append(('Phiếu việc, bảng việc', B, r'trung_tam\kiem\viec_day_du_kiem.py', [], 0))
 bo_kiem.append(('Dự án Dịch vụ: tạo, giao việc, tiến độ', B, r'trung_tam\kiem\viec_dv_kiem.py', [], 0))
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
@@ -87,6 +87,7 @@ bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
+bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))  # gần cuối: bài này nén, mã hóa thật, chạy lúc máy bớt dồn
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 co = {os.path.basename(f) for _, _, f, _, _ in bo_kiem}  # bài kiểm mới viết mà quên khai ở trên thì tự thêm, không bài nào nằm ngoài lượt kiểm
 bo_kiem[-1:-1] = [(f'Chưa khai trong chot.py: {f[:-3]}', B, os.path.join('trung_tam', 'kiem', f), [], 0) for f in sorted(os.listdir(os.path.join(B, 'trung_tam', 'kiem'))) if f.endswith('_kiem.py') and f not in co]
@@ -99,7 +100,7 @@ def bo(n, cwd, f, a, ms):
     lenh = [sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a]
     can = {'HP_GIAI_MA': r'sao-luu\giai-ma.ps1', 'HP_CANH_MA': 'canh', 'HP_KHACH_MA': 'khach'}; chu = open(lenh[4], encoding='utf-8').read()  # đường dẫn bài kiểm cần, lấy ở bản chính vì thư mục tạm đã dọn
     ps = f"cd '{cwd}'; $env:PYTHONUTF8='1'; " + ''.join(f"$env:{k}='{os.path.join(BC, v)}'; " for k, v in can.items() if k in chu) + f"$env:KIEM_DU_AN='{M if ms else ''}'; $env:CRM_DU_AN=$env:KIEM_DU_AN; & '{sys.executable}' -X utf8 -B '{f}' "
-    return CK.Bo(n, lenh, cwd, dict(CRM_DU_AN=M, KIEM_DU_AN=M) if ms else {}, gio.get(n, 160 if n.startswith('lõi') else 60), mot_minh=n == 'Chịu dồn', chay_lai=ps + ' '.join(a))  # Chịu dồn đo tốc độ, phải chạy một mình
+    return CK.Bo(n, lenh, cwd, dict(CRM_DU_AN=M, KIEM_DU_AN=M) if ms else {}, 1 if n.startswith('Sao lưu') else gio.get(n, 160 if n.startswith('lõi') else 60), mot_minh=n == 'Chịu dồn', chay_lai=ps + ' '.join(a))  # Chịu dồn đo tốc độ, phải chạy một mình
 them = [CK.Bo(**{k: ([y.replace('{B}', B).replace('{PY}', sys.executable) for y in v] if k == 'lenh' else v.replace('{B}', B) if isinstance(v, str) else v) for k, v in x.items()}) for x in (json.load(open(os.environ['CHOT_THEM'], encoding='utf-8')) if os.environ.get('CHOT_THEM') else [])]
 ds = [bo(*x) for x in bo_kiem] + them; ten_ = [x.ten for x in ds]; assert len(ten_) == len(set(ten_)), 'hai bộ kiểm trùng tên'
 so = ph_so.So(os.environ['CHOT_SO']) if os.environ.get('CHOT_SO') else None

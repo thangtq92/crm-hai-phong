@@ -105,15 +105,15 @@ Chủ hệ thống, Giám đốc và Quản trị nhân sự gửi được. M�
 
 :::hinh ht-gui-tb Soạn tin
 kieu | [[Gửi tin]] hoặc [[Giao việc]] | Tin là để biết. Việc thì có hạn và theo dõi tới khi xong.
-noi | Gửi cho | Từng người, theo phòng, theo dự án hoặc cả công ty. Gửi theo phòng thì người kiêm nhiệm ở phòng đó cũng nhận.
-muc | [[Mức báo]] | Tin [[Gấp]] mà sau 30 phút còn người chưa xem thì CRM nhắc lại một lần và báo bạn.
+noi | Gửi cho ai | Từng người, theo phòng, theo dự án hoặc cả công ty. Người hay gửi tự lên đầu, bấm [[Chọn hết]] để lấy cả danh sách. Gửi theo phòng thì người kiêm nhiệm ở phòng đó cũng nhận.
+muc | Hàng tùy chọn | Mức báo, xác nhận đã đọc, [[Đính kèm link]] và lúc gửi. Tin [[Gấp]] mà sau 30 phút còn người chưa xem thì CRM nhắc lại một lần và báo bạn.
 xem | Người nhận sẽ thấy | Tin hiện ra thế nào, đổi theo chữ bạn gõ.
 mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm mẫu]] để thêm.
 :::
 
 1. Chọn người nhận, viết tiêu đề đủ ý: việc gì, lúc nào.
 2. Bật [[Cần xác nhận đã đọc]] cho quy định, lịch họp.
-3. Muốn gửi sau thì chọn ở [[Lúc gửi]]. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được.
+3. Muốn gửi sau thì đổi ô [[Gửi ngay]] thành sáng mai hoặc ngày giờ khác. Tin hẹn giờ có thể lặp mỗi ngày hoặc mỗi tuần, và còn [[Hủy]] được.
 4. Bấm nút gửi, trên nút ghi sẵn số người nhận. Tin đã gửi thì không thu lại được.
 
 ## Giao việc cho nhiều người một lần

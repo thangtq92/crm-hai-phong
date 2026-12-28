@@ -34,9 +34,15 @@ window.NaoBoiCanh = (() => {
         float muc=net*(.20+.34*n2)*mix(1.,.45,mo)+smoothstep(.24,.08,nv)*.62*(.55+.45*n2);c=mix(c,m*.30+vec3(.07,.11,.19),clamp(muc,0.,.82));o=vec4(c*hien,hien);`,
       de: DE(`float a=atan(q.y,q.x),g=1.42+.30*(nhieu(vec2(cos(a),sin(a))*1.9+4.)-.5)+.07*(nhieu(q*9.)-.5),b=smoothstep(g,g-.10,d);
         float s=b*(.10+.16*may(q*2.2+9.))+smoothstep(.055,.0,abs(d-g+.05))*.13+exp(-d*d*2.1)*.16;vec3 c=mix(vec3(.34,.56,.78),vec3(.86,.68,.40),smoothstep(.35,.75,may(q*1.1+2.)));o=vec4(c*s,s)*smoothstep(0.,.7,vao);`) },
+    /* Hai bối cảnh vũ trụ có máy vẽ riêng (bo-nao-vu-tru.js), mã chỉ tải khi chọn tới */
+    { ma: 'ngan-ha', ten: 'Ngân hà', mo: 'Não giữa xoáy thiên hà', sang: false, vu: true },
+    { ma: 'hanh-tinh', ten: 'Hành tinh', mo: 'Dự án là hành tinh', sang: false, vu: true },
   ];
   const lay = ma => DS.find(c => c.ma === ma) || DS[0];
   const nho = v => { try { if (v) localStorage.setItem(KHOA(), v); return lay(localStorage.getItem(KHOA()) || MAC_DINH).ma; } catch { return lay(v || MAC_DINH).ma; } };
+  const VU = ['bau-troi', 'ngan-ha', 'hanh-tinh', 'vu-tru'], nap = ma => lay(ma).vu ? Promise.all(VU.map(t => taiJs(`/tt/js/bo-nao-${t}.js`))) : taiJs('/tt/js/bo-nao-3d.js');
+  /* Máy vẽ cho bối cảnh đang chọn. Cùng là vũ trụ thì giữ máy vẽ cũ, chỉ dời sang khung mới: bay vào dự án không nháy hình */
+  const dung = (cu, khung, goi) => { if (cu?.vu && cu.song() && lay(goi.canh).vu) { cu.chuyen(khung, goi); return cu; } cu?.huy(); return (lay(goi.canh).vu ? window.NaoVuTru : window.NaoCanh)(khung, goi); };
   /* Bảng chọn ngay trên sân khấu */
   const chon = (san, nut, doi) => {
     const bang = document.createElement('div'); bang.className = 'bn-bc'; bang.hidden = true; bang.setAttribute('role', 'group'); bang.setAttribute('aria-label', 'Chọn bối cảnh'); san.append(bang);
@@ -46,5 +52,5 @@ window.NaoBoiCanh = (() => {
     san.addEventListener('pointerdown', e => { if (!bang.hidden && !bang.contains(e.target) && !nut.contains(e.target)) dong(); });
     san.addEventListener('keydown', e => { if (e.key === 'Escape' && !bang.hidden) { dong(); nut.focus(); } });
   };
-  return { DS, lay, nho, chon };
+  return { DS, MAC_DINH, lay, nho, chon, nap, dung };
 })();

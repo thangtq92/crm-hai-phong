@@ -1,0 +1,21 @@
+{
+ "nganh": "gia_dung",
+ "cam_gia": true,
+ "cam": [
+  "bền trọn đời",
+  "diệt sạch 100%"
+ ],
+ "giong": "Rõ, vui, làm trước mắt rồi mới nói. Mỗi câu một việc.",
+ "duoc_noi": [],
+ "chua_chot": [
+  "Thông số từng món: lấy theo tem, sách hướng dẫn",
+  "Thời hạn và điều kiện bảo hành"
+ ],
+ "duyet": "Người phụ trách dự án duyệt lời và bản cuối.",
+ "cong": {
+  "review": {
+   "diem": 3,
+   "vi_sao": "Món đồ của dự án dễ quay cảnh dùng thật ngay tại nhà"
+  }
+ }
+}

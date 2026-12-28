@@ -21,6 +21,7 @@ LOAI = {
     'toi_gio': ('Khách và đơn', 'Tới giờ gọi, việc quá hạn', 'Nhắc trước 10 phút theo giờ hẹn, và một tin đầu ngày', 'goi', 'vang', 'lam', 'Người giữ việc', 0),
     'don_vuong': ('Khách và đơn', 'Đơn giao lỗi, đang chuyển hoàn', 'Gọi cứu đơn càng sớm càng tốt', 'lui', 'do', 'gap', 'Sale của khách, quản lý dự án', 0),
     'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
+    'pos_lech': ('Khách và đơn', 'Đơn lệch với POS Cake để lâu', 'Quá 2 ngày chưa xử lý xong, mỗi ngày nhiều nhất một tin', 'hai_ben', 'vang', 'lam', 'Người xem được số cả đội và sửa được', 0),
     'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 30 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
     'phieu_cham': ('Khách và đơn', 'Có phiếu chấm cuộc gọi mới', '', 'diem', 'xanh', 'biet', 'Sale được chấm', 0),
     'camp': ('Quảng cáo', 'Camp nên tắt, camp đừng tắt vội', 'Tính lại mỗi khi có số mới', 'canh', 'do', 'gap', 'Người có quyền Tăng, tắt, lên camp', 0),
@@ -31,6 +32,9 @@ LOAI = {
     'viec_kq': ('Việc được giao', 'Việc được duyệt, bị trả lại, bị hủy', '', 'xong', 'tot', 'lam', 'Người được giao', 0),
     'viec_duyet': ('Việc được giao', 'Có việc chờ bạn duyệt', '', 'viec', 'vang', 'lam', 'Người giao việc, quản lý trực tiếp', 0),
     'viec_cham': ('Việc được giao', 'Chưa phản hồi việc được giao', 'Nhắc 10 phút trước khi hết hạn phản hồi và khi quá hạn', 'dong_ho', 'do', 'gap', 'Người được giao, người giao việc', 1),
+    'mt_ra': ('Mục tiêu', 'Quá hạn rà mục tiêu tuần này', 'Mỗi tuần nhiều nhất một tin, gộp mọi mục tiêu bạn đứng tên', 'dich', 'vang', 'lam', 'Người chịu trách nhiệm mục tiêu', 0),
+    'mt_duyet': ('Mục tiêu', 'Có đề xuất mục tiêu chờ bạn duyệt', '', 'dich', 'vang', 'lam', 'Chủ hệ thống, Giám đốc', 0),
+    'mt_tin': ('Mục tiêu', 'Mục tiêu mới của bạn, đề xuất được duyệt, có người báo đỏ', '', 'dich', 'xanh', 'lam', 'Người đứng tên, người đề xuất, quản lý trực tiếp', 0),
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'tro_ly': ('Việc được giao', 'Trợ lý nhắc việc giữa chiều', 'Mỗi ngày làm việc nhiều nhất một tin, gộp việc trễ, chưa nhận, tới hạn, thiếu kết quả', 'viec', 'vang', 'lam', 'Người giữ việc, khi Trợ lý được bật', 0),
@@ -118,9 +122,11 @@ def nhan_duoc(u):
         da.add('tom_tat')
     if tro_ly.la_bat(u['id']):
         da |= {'tro_ly'} | ({'cuoi_ngay'} if vai in ('chu', 'lanh_dao') or 'tom_tat' in da else set())
-    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap']
+    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin']
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
+    if vai in ('chu', 'lanh_dao'):
+        kq.append('mt_duyet')
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:
@@ -272,7 +278,10 @@ def xem_luat(x):
 
 @route('POST', '/tt/api/tb/luat', vai=('chu',))
 def dat_luat(x):
+    """Đổi luật một loại {loai}, hoặc cả nhóm một lần {ds: [loại]}: loại hệ thống luôn bật thì chỉ nhận đổi mức."""
     k, b = x.body.get('loai'), x.body
+    if 'ds' in b:
+        return _dat_nhieu(x.user['id'], b)
     if not isinstance(k, str) or k not in LOAI:
         raise Loi('Loại thông báo chưa đúng')
     o = {i: b[i] for i in ('muc', 'bat', 'bat_buoc') if i in b}
@@ -281,9 +290,26 @@ def dat_luat(x):
     if LOAI[k][7] == 2 and ('bat' in o or 'bat_buoc' in o):
         raise Loi('Loại này luôn bật và bắt buộc')
     cai_dat_ht.dat('luat', {**(cu := cai_dat_ht.lay()['luat']), k: {**cu.get(k, {}), **o}})
+    nhat_ky(x.user['id'], cai_dat_ht.VIEC, f"Thông báo “{LOAI[k][1]}”: " + _chu_luat(o))
+
+
+def _chu_luat(o):
     ten = {'gap': 'Gấp', 'lam': 'Cần làm', 'biet': 'Để biết'}
-    nhat_ky(x.user['id'], cai_dat_ht.VIEC, f"Thông báo “{LOAI[k][1]}”: " + ', '.join(
-        f"mức {ten[v]}" if i == 'muc' else ('bật' if v else 'tắt') if i == 'bat' else 'bắt buộc' if v else 'không bắt buộc' for i, v in o.items()))
+    return ', '.join(f"mức {ten[v]}" if i == 'muc' else ('bật' if v else 'tắt') if i == 'bat' else 'bắt buộc' if v else 'không bắt buộc' for i, v in o.items())
+
+
+def _dat_nhieu(uid, b):
+    ds = b['ds']
+    o = {i: b[i] for i in ('muc', 'bat') if i in b}
+    if not isinstance(ds, list) or not 0 < len(ds) <= len(LOAI) or any(not isinstance(k, str) or k not in LOAI for k in ds):
+        raise Loi('Loại thông báo chưa đúng')
+    if len(o) != 1 or o.get('muc', 'gap') not in MUC or not isinstance(o.get('bat', True), bool):
+        raise Loi('Luật thông báo chưa đúng')
+    ds = [k for k in dict.fromkeys(ds) if 'muc' in o or LOAI[k][7] != 2]
+    cu = cai_dat_ht.lay()['luat']
+    cai_dat_ht.dat('luat', {**cu, **{k: {**cu.get(k, {}), **o} for k in ds}})
+    if ds:
+        nhat_ky(uid, cai_dat_ht.VIEC, f'{len(ds)} loại thông báo nhóm “{LOAI[ds[0]][0]}”: {_chu_luat(o)}')
 
 
 # ---------- Vòng nền ----------
@@ -336,11 +362,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import gui_tin, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

@@ -1048,7 +1048,7 @@ def _cac_phan(goi, ch, tu, quet, ep=False):
     kq, nay = dict(ch.get('phan') or {}), int(time.time())
     for p in PHAN:
         cu = kq.get(p.MA, {})
-        if not quet and not (ep and p.MA in ('kho', 'anh')) and nay - cu.get('thu', 0) < p.NHIP:
+        if not quet and (getattr(p, 'CHI_QUET', False) or not (ep and p.MA in ('kho', 'anh')) and nay - cu.get('thu', 0) < p.NHIP):
             continue
         r = {**cu, 'thu': nay, 'loi': ''}
         try:
