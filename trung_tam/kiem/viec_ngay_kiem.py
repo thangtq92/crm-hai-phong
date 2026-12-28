@@ -140,3 +140,17 @@ with May(0) as m:
     kt('phiếu gỡ vướng không tính vào Vinh danh', 'NOT IN(SELECT phieu_id FROM viec_ngay_vuong)' in doc('vinh_danh.py'))
     kt('không ghi vẫn vào ca được', b.get(N)[1]['vao'] == '' and b.post(T + 'ns/cong/cham', {'loai': 'vao'})[0] == 200)
     kt('màn nói rõ không tính lương, chấm công, thưởng', 'Không tính lương, không chấm công, không tính thưởng' in doc('web/js/viec-ngay.js'))
+
+    # ---------- Nhắc theo ca riêng: công ty làm mà người đó nghỉ thì để hôm sau ----------
+    d = m.db()
+    nghi = NAY + dt.timedelta(days=3)
+    d.execute("INSERT INTO ca(ten,lich) SELECT 'Ca nghỉ riêng',json_remove(lich,?) FROM ca ORDER BY id LIMIT 1", (f'$."{nghi.isoweekday()}"',))
+    d.execute("UPDATE nhan_vien SET ca_id=(SELECT MAX(id) FROM ca) WHERE tai_khoan_id=?", (I['tn'],))
+    d.commit()
+    d.close()
+    truoc = len(tin(tn, 'Chỗ vướng của'))
+    m.gio(f'{nghi}T09:00:00')
+    time.sleep(2.5)
+    kt('ngày nghỉ theo ca của người gỡ thì không nhắc, không trừ lượt nhắc', len(tin(tn, 'Chỗ vướng của')) == truoc and kho("SELECT SUM(lan) FROM viec_ngay_vuong WHERE nd LIKE 'Chỗ vướng thử%'")[0][0] == 0)
+    m.gio(f'{nghi + dt.timedelta(days=1)}T09:00:00')
+    kt('hôm sau họ đi làm thì nhắc', cho(lambda: len(tin(tn, 'Chỗ vướng của')) == truoc + 3))

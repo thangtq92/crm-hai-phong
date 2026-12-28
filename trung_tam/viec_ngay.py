@@ -216,9 +216,11 @@ def nhac():
     luc, nay = N.gio(), N.nay()
     ds = rows(nen.db().execute(f"""SELECT w.id,w.phieu_id,w.go,w.truong,w.nd,k.ten FROM viec_ngay_vuong w JOIN giao_viec p ON p.id=w.phieu_id AND p.bo=0 AND p.tt<2 JOIN tai_khoan k ON k.id=w.ai AND k.hoat_dong=1
         WHERE w.han<=? AND w.nhac<>? AND w.lan<? AND {TRA} IS NULL ORDER BY w.han LIMIT 200""", (luc.isoformat(), nay, NHAC)))
-    if not ds or luc.hour < 8 or not tin_du_an.di_lam(nay):
+    if not ds or luc.hour < 8:
         return
-    with ghi() as d:
-        d.executemany('UPDATE viec_ngay_vuong SET nhac=?,lan=lan+1 WHERE id=?', [(nay, w['id']) for w in ds])
+    lam = {i for i in {i for w in ds for i in (w['go'], w['truong'])} - {None} if tin_du_an.di_lam(nay, i)}  # ai nghỉ theo ca của mình thì để hôm họ đi làm
+    ds = [w for w in ds if lam & {w['go'], w['truong']}]
+    with ghi() as d:  # tiến trình khác vừa nhắc rồi thì thôi
+        ds = [w for w in ds if d.execute('UPDATE viec_ngay_vuong SET nhac=?,lan=lan+1 WHERE id=? AND nhac<>?', (nay, w['id'], nay)).rowcount]
     for w in ds:
-        thong_bao.bao('viec_cham', {w['go'], w['truong']} - {None}, f"Chỗ vướng của {w['ten']} chưa ai trả lời", f"{w['nd'][:300]}\nĐã quá một ngày làm việc.", f"muc-tieu?tab=ngay&viec={w['phieu_id']}", 'Trả lời', 'Giao việc', khoa=f"vuong:{w['id']}:{nay}")
+        thong_bao.bao('viec_cham', lam & {w['go'], w['truong']}, f"Chỗ vướng của {w['ten']} chưa ai trả lời", f"{w['nd'][:300]}\nĐã quá một ngày làm việc.", f"muc-tieu?tab=ngay&viec={w['phieu_id']}", 'Trả lời', 'Giao việc', khoa=f"vuong:{w['id']}:{nay}")
