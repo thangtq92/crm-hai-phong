@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -51,6 +51,21 @@ nguong | [[Mức cảnh báo]] | Để người phụ trách kỹ thuật chỉn
 :::
 
 Cảnh báo tự chuyển sang [[Đã ổn lại]] sau khi mọi thứ bình thường {{trung_tam/giam_sat.py:ON}} phút liền. Bạn không phải tự đóng.
+
+## CRM báo trước và tự mở lại khi hỏng
+
+Có những lỗi lớn dần trong vài giờ rồi mới làm CRM dừng. CRM theo dõi hai dấu hiệu đó và báo từ lúc còn chạy tốt:
+
+- **Số tệp đang mở.** Phần mềm mở tệp mà quên đóng thì tới mức tối đa là không ai đăng nhập được. Quá {{trung_tam/giam_sat.py:NGUONG[tep][2]}}% mức tối đa là vàng, quá {{trung_tam/giam_sat.py:NGUONG[tep][3]}}% là đỏ.
+- **Bộ nhớ tăng mãi.** Bộ nhớ một dự án tăng đều ba giờ liền mà không xuống lại thì sớm muộn cũng hết. Lúc đông người vọt lên rồi xuống là bình thường, CRM không báo.
+
+Nếu CRM vẫn bị treo thì một chương trình riêng trên máy chủ, mỗi phút hỏi CRM một lần, sẽ tự mở lại. Thường mất khoảng ba tới năm phút từ lúc treo. Mở lại được thì Chủ hệ thống nhận chuông, ghi rõ lúc nào và vì sao.
+
+Danh sách [[Tất cả]] mục đã kiểm ở cuối màn có dòng Tự mở lại khi CRM hỏng, cho biết chương trình này còn làm việc không và tuần qua đã phải mở lại mấy lần.
+
+:::luu-y
+Tự mở lại chỉ giúp đội làm việc tiếp, chưa phải là đã sửa xong. Nhận chuông thì vẫn gửi cho người phụ trách kỹ thuật tìm nguyên nhân. Cả máy chủ tắt hoặc mất mạng thì chương trình này cũng dừng theo và không báo được.
+:::
 
 ## Xem các kết nối với hệ thống khác
 
