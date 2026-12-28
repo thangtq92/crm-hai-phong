@@ -9,7 +9,7 @@
   const mau = m => typeof m === 'string' ? [1, 3, 5].map(i => parseInt(m.slice(i, i + 2), 16)) : m;
 
   VP.Dung = class {
-    constructor() { this.p = []; this.u = []; this.n = []; this.c = []; this.i = []; this.g = []; this.m = [[1, 0, 0, 0]]; this.can = []; this.ghe = 255; }
+    constructor() { this.p = []; this.u = []; this.n = []; this.c = []; this.i = []; this.g = []; this.m = [[1, 0, 0, 0]]; this.can = []; this.ghe = 255; this.o = []; this.ph = 0; } // ph: khối hiện tại thuộc phòng số mấy (VP.KHU), để bối cảnh khác dời cả phòng đi chỗ khác
     get nv() { return this.p.length / 3; }
     /* Đặt gốc mới tại (x, z), quay r quanh trục đứng */
     vao(x, z, r = 0, lam) { const [c, s, X, Z] = this.m.at(-1), a = Math.cos(r), b = Math.sin(r); this.m.push([c * a - s * b, s * a + c * b, X + x * c + z * s, Z - x * s + z * c]); lam(); this.m.pop(); return this; }
@@ -17,7 +17,7 @@
     huong(r = 0) { const [c, s] = this.m.at(-1); return Math.atan2(s, c) + r; }
     dinh(x, y, z, nx, ny, nz, u, v, cl, m) {
       const [c, s, X, Z] = this.m.at(-1), l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      this.p.push(X + x * c + z * s, y, Z - x * s + z * c); this.n.push((nx * c + nz * s) * 127, ny * 127, (-nx * s + nz * c) * 127, cl); this.u.push(u, v); this.c.push(m[0], m[1], m[2], this.ghe); return this.nv - 1;
+      this.p.push(X + x * c + z * s, y, Z - x * s + z * c); this.n.push((nx * c + nz * s) * 127, ny * 127, (-nx * s + nz * c) * 127, cl); this.u.push(u, v); this.c.push(m[0], m[1], m[2], this.ghe); this.o.push(this.ph); return this.nv - 1;
     }
     tam(a, b, c, kinh) { (kinh ? this.g : this.i).push(a, b, c); }
     /* Chỗ người không đi qua được */
@@ -101,6 +101,6 @@
       for (const mat of [0, 1]) for (let i = 0; i < k; i++) for (const e of [0, 1]) { const a = id[mat][i * 3 + e], b = id[mat][i * 3 + e + 1], p = id[mat][i * 3 + e + 3], q = id[mat][i * 3 + e + 4]; mat ? (this.tam(a, p, b), this.tam(b, p, q)) : (this.tam(a, b, p), this.tam(b, q, p)); }
       return this;
     }
-    xong() { return { p: new Float32Array(this.p), u: new Float32Array(this.u), n: new Int8Array(this.n), c: new Uint8Array(this.c), i: new Uint32Array(this.i), g: new Uint32Array(this.g), can: this.can, nv: this.nv }; }
+    xong() { return { p: new Float32Array(this.p), u: new Float32Array(this.u), n: new Int8Array(this.n), c: new Uint8Array(this.c), i: new Uint32Array(this.i), g: new Uint32Array(this.g), can: this.can, o: new Uint8Array(this.o), nv: this.nv }; }
   };
 })();

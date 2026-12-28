@@ -65,11 +65,13 @@
       if (p.kd !== 'di') { this.chuyen(p, 'di', .35); p.rDich = null; p.v = p.w = 0; } const D = p.duong; let d = Math.hypot(D[0][0] - p.x, D[0][1] - p.z), con = d, nx = D[0][0], nz = D[0][1];
       /* Còn bao xa thì tới, và điểm mắt nhìn cách chừng nửa mét để quay người từ từ trước khi rẽ */
       for (let i = 1, thay = d > .5; i < D.length && (con < .9 || !thay); i++) { con += Math.hypot(D[i][0] - D[i - 1][0], D[i][1] - D[i - 1][1]); if (!thay) { nx = D[i][0]; nz = D[i][1]; thay = con > .5; } }
-      let v = Math.min(1.2, .32 + con * 1.15); const dx = nx - p.x, dz = nz - p.z, l0 = Math.hypot(dx, dz) || 1; for (const q of this.ds) if (q !== p && q.duong) { const a = q.x - p.x, b = q.z - p.z, l = Math.hypot(a, b); if (l < .85 && l > .01 && (a * dx + b * dz) / (l * l0) > .5) { if (p.id < q.id) v *= .55; const k = .35 * dt; p.x -= dz / l0 * k; p.z += dx / l0 * k; } }
+      let v = Math.min(1.2, .32 + con * 1.15); const dx = nx - p.x, dz = nz - p.z, l0 = Math.hypot(dx, dz) || 1; for (const q of this.ds) if (q !== p && q.duong && q.k === p.k && q.y === p.y) { const a = q.x - p.x, b = q.z - p.z, l = Math.hypot(a, b); if (l < .85 && l > .01 && (a * dx + b * dz) / (l * l0) > .5) { if (p.id < q.id) v *= .55; const k = .35 * dt; p.x -= dz / l0 * k; p.z += dx / l0 * k; } }
       const gd = Math.atan2(-dx, -dz), lech = Math.cos(gd - p.r); v *= Math.max(.04, lech) ** 1.5; p.v += (v - p.v) * (1 - Math.exp(-dt * 4.5)); /* tốc độ quay cũng tăng giảm dần, tối đa nửa vòng một giây */ p.w += (Math.max(-3.4, Math.min(3.4, gocGan(0, gd - p.r, 1) * 5.5)) - p.w) * (1 - Math.exp(-dt * 11)); p.r += p.w * dt; let s = p.v * dt; p.sai = Math.max(.3, Math.min(1, p.v / 1.2)); p.pha = (p.pha + (s + Math.abs(p.w) * .1 * dt) / VP.NHIP / p.sai / p.ti) % 1;
       while (D.length) { const a = D[0][0] - p.x, b = D[0][1] - p.z; d = Math.hypot(a, b); if (d > s) { p.x += a / d * s; p.z += b / d * s; break; } p.x = D[0][0]; p.z = D[0][1]; s = Math.max(0, s - d); D.shift(); } if (D.length === 1 && Math.hypot(D[0][0] - p.x, D[0][1] - p.z) < .004) D.length = 0;
       if (!D.length) { p.duong = null; this.chuyen(p, 'dung', .45); const f = p.xong; p.xong = null; f?.(); }
     }
+    /* Chỗ đứng thật ngoài không gian [x, y, z, hướng]; bối cảnh nhiều tầng tính khác, xem vp-toa-di.js */
+    viTri(p) { return [p.x, 0, p.z, p.r]; }
     get hien() { return this.ds.filter(p => p.dang); }
     bong(ds) { const o = this._b ||= new Float32Array(72 * 16), n = Math.min(72, ds.length); for (let i = 0; i < n; i++) { const p = ds[i], di = p.kd === 'di', c = p.ngoi; o.set([p.x, .016, p.z, p.r, c ? .5 : .36, c ? .5 : di ? .5 : .3, c ? .3 : .5, 0], i * 16); o.set([p.x, .017, p.z, p.r, .19, di ? .34 : .2, c ? 0 : .5, 0], i * 16 + 8); } return o.subarray(0, n * 16); }
     /* Màn hình nào sáng: bàn đang có người làm */

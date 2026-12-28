@@ -17,6 +17,9 @@
     { id: 'tra', ten: 'Phòng chờ', o: [26.4, 9.6, 32, 15.6], chung: 1 },
     { id: 'le', ten: 'Lễ tân', khop: ['le tan', 'tiep don'], o: [20, 15.6, 32, 20], chung: 1 }];
 
+  /* Số của từng phòng trong bảng dời phòng (vp-canh.js): 1 tới 10 là phòng, 11 đồ ở hành lang, 12 nền và tường bao, 13 bên ngoài phòng */
+  VP.KHU = Object.fromEntries([...PHONG.map(p => p.id), 'hanh', 'bao', 'ngoai'].map((k, i) => [k, i + 1])); const KHU = VP.KHU;
+
   /* Tường thẳng theo trục. kieu: dac (đặc), kinh (vách kính), cua (tường có cửa sổ). cua: [[vị trí giữa cửa, rộng]] đo từ đầu tường */
   const tuong = (D, x0, z0, x1, z1, kieu, cua = [], o = {}) => {
     const doc = x0 === x1, L = doc ? z1 - z0 : x1 - x0, day = o.day || (kieu === 'kinh' ? .05 : .12), cao = o.cao || CAO, doan = []; let a = 0;
@@ -45,49 +48,52 @@
     /* Cụm bàn đối mặt. ngang: các bàn xếp theo trục x */
     const cum = (ph, x, z, n, ngang, o = {}) => { const w = o.w || 1.5; for (let i = 0; i < n; i++) for (const s of [1, -1]) { const t = (i - (n - 1) / 2) * w; cho(ph, ngang ? x + t : x + s * .385, ngang ? z + s * .385 : z + t, ngang ? (s > 0 ? 0 : Math.PI) : s * P2, { man: r() * 9 | 0, man2: r() * 9 | 0, ghe: o.ghe, haiMan: r() < .35, khongTu: o.khongTu, ...o.bo }); } const L = n * w - .1; D.hop(x, .74, z, ngang ? L : .025, .36, ngang ? .025 : L, vai, '#eef2f6', { r: .008 }); D.hop(x, 1.1, z, ngang ? L : .03, .055, ngang ? .03 : L, vai, o.vach || M.song, { r: .008 }); }; // vách trắng, dải màu trên đỉnh
 
+    /* Từ đây tới lần gọi sau, mọi khối thuộc phòng này. Bối cảnh nhiều tầng dời từng phòng theo số này; không đổi thứ tự đỉnh nên ánh sáng đã tính vẫn đúng */
+    const cua = k => { D.ph = KHU[k]; }, T = (k, ...a) => { cua(k); tuong(D, ...a); };
     /* ---- Nền ---- */
+    cua('bao');
     D.hop(W / 2, -.32, H / 2, W + .5, .3, H + .5, son, '#cfd3d8', { r: .02 });
-    const nen = (x0, z0, x1, z1, cl, m) => D.mat([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], [0, 1, 0], cl, m, Math.round((x1 - x0) / .25), Math.round((z1 - z0) / .25), { uv: [x0, z0, x1, z1] });
-    nen(0, 0, 6, 7, go, '#b08a5e'); nen(6, 0, 13, 7, tham, '#98a3af'); nen(13, 0, 20, 7, san, '#ccd1d6'); nen(20, 0, 25, 7, tham, '#6d7c8e'); nen(25, 0, 32, 7, tham, '#9aa5b1'); nen(0, 7, 32, 9.6, san, '#dfe2e5'); nen(0, 9.6, 9, 20, san, '#d0d5da'); nen(9, 9.6, 20, 20, tham, '#7a8ba0'); nen(20, 9.6, 26.4, 15.6, tham, '#8f9baa'); nen(26.4, 9.6, 32, 15.6, go, '#c7a274'); nen(20, 15.6, 32, 20, san, '#dfe2e5');
+    const nen = (k, x0, z0, x1, z1, cl, m) => cua(k) || D.mat([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], [0, 1, 0], cl, m, Math.round((x1 - x0) / .25), Math.round((z1 - z0) / .25), { uv: [x0, z0, x1, z1] });
+    nen('gd', 0, 0, 6, 7, go, '#b08a5e'); nen('mkt', 6, 0, 13, 7, tham, '#98a3af'); nen('media', 13, 0, 20, 7, san, '#ccd1d6'); nen('it', 20, 0, 25, 7, tham, '#6d7c8e'); nen('hop2', 25, 0, 32, 7, tham, '#9aa5b1'); nen('hanh', 0, 7, 32, 9.6, san, '#dfe2e5'); nen('vh', 0, 9.6, 9, 20, san, '#d0d5da'); nen('sale', 9, 9.6, 20, 20, tham, '#7a8ba0'); nen('hop1', 20, 9.6, 26.4, 15.6, tham, '#8f9baa'); nen('tra', 26.4, 9.6, 32, 15.6, go, '#c7a274'); nen('le', 20, 15.6, 32, 20, san, '#dfe2e5');
     /* ---- Tường ---- */
-    tuong(D, 0, 0, W, 0, 'cua', [], { day: .2, buoc: 1.6, khung: '#f3f6f9' }); tuong(D, 0, 0, 0, H, 'kinh', [], { buoc: 2, khung: '#1d3350', trong: 1 }); tuong(D, W, 0, W, 7, 'cua', [], { day: .2, khung: '#f3f6f9' }); tuong(D, W, 7, W, H, 'dac', [], { day: .2 });
-    tuong(D, 0, H, 20, H, 'kinh', [], { buoc: 2, trong: 1 }); tuong(D, 20, H, W, H, 'kinh', [[6, 1.9]], { buoc: 2, trong: 1, canh: 0 });
-    tuong(D, 6, 0, 6, 7, 'dac', [], { mau: '#eef2f6', mau2: '#f1f4f7' }); tuong(D, 13, 0, 13, 7, 'dac', [], { mau2: '#eceff3' }); tuong(D, 20, 0, 20, 7, 'dac', [], { mau2: M.navy }); tuong(D, 25, 0, 25, 7, 'dac', []);
-    tuong(D, 0, 7, 6, 7, 'kinh', [[4.9, 1]], { canh: -1 }); tuong(D, 6, 7, 13, 7, 'kinh', [[5.8, 1.1]], { canh: -1 }); tuong(D, 13, 7, 20, 7, 'kinh', [[1.1, 1.1]], { canh: -1 }); tuong(D, 20, 7, 25, 7, 'kinh', [[4.1, 1]], { canh: -1 }); tuong(D, 25, 7, 32, 7, 'kinh', [[1.1, 1.1]], { canh: -1 });
-    tuong(D, 0, 9.6, 9, 9.6, 'kinh', [[7.6, 1.4]], {}); tuong(D, 9, 9.6, 20, 9.6, 'kinh', [[2, 1.3], [9.6, 1.3]], {}); tuong(D, 9, 9.6, 9, H, 'dac', [[6.6, 1.2]], { mau2: '#e6ebef' }); tuong(D, 20, 9.6, 20, H, 'dac', [[8.2, 1.3]], { mau: '#e6ebef' });
-    tuong(D, 20, 9.6, 26.4, 9.6, 'kinh', [[5.3, 1.1]], {}); tuong(D, 26.4, 9.6, 26.4, 15.6, 'kinh', []); tuong(D, 20, 15.6, 26.4, 15.6, 'dac', [], { mau: M.song, mau2: '#f7f9fb' });
+    T('bao', 0, 0, W, 0, 'cua', [], { day: .2, buoc: 1.6, khung: '#f3f6f9' }); T('bao', 0, 0, 0, H, 'kinh', [], { buoc: 2, khung: '#1d3350', trong: 1 }); T('bao', W, 0, W, 7, 'cua', [], { day: .2, khung: '#f3f6f9' }); T('le', W, 7, W, H, 'dac', [], { day: .2 });
+    T('bao', 0, H, 20, H, 'kinh', [], { buoc: 2, trong: 1 }); T('bao', 20, H, W, H, 'kinh', [[6, 1.9]], { buoc: 2, trong: 1, canh: 0 });
+    T('gd', 6, 0, 6, 7, 'dac', [], { mau: '#eef2f6', mau2: '#f1f4f7' }); T('mkt', 13, 0, 13, 7, 'dac', [], { mau2: '#eceff3' }); T('it', 20, 0, 20, 7, 'dac', [], { mau2: M.navy }); T('hop2', 25, 0, 25, 7, 'dac', []);
+    T('gd', 0, 7, 6, 7, 'kinh', [[4.9, 1]], { canh: -1 }); T('mkt', 6, 7, 13, 7, 'kinh', [[5.8, 1.1]], { canh: -1 }); T('media', 13, 7, 20, 7, 'kinh', [[1.1, 1.1]], { canh: -1 }); T('it', 20, 7, 25, 7, 'kinh', [[4.1, 1]], { canh: -1 }); T('hop2', 25, 7, 32, 7, 'kinh', [[1.1, 1.1]], { canh: -1 });
+    T('vh', 0, 9.6, 9, 9.6, 'kinh', [[7.6, 1.4]], {}); T('sale', 9, 9.6, 20, 9.6, 'kinh', [[2, 1.3], [9.6, 1.3]], {}); T('sale', 9, 9.6, 9, H, 'dac', [[6.6, 1.2]], { mau2: '#e6ebef' }); T('sale', 20, 9.6, 20, H, 'dac', [[8.2, 1.3]], { mau: '#e6ebef' });
+    T('hop1', 20, 9.6, 26.4, 9.6, 'kinh', [[5.3, 1.1]], {}); T('tra', 26.4, 9.6, 26.4, 15.6, 'kinh', []); T('le', 20, 15.6, 26.4, 15.6, 'dac', [], { mau: M.song, mau2: '#f7f9fb' });
 
-    /* ---- Giám đốc ---- */
+    /* ---- Giám đốc ---- */ cua('gd');
     D.vao(2.7, 3.1, 0, () => DO.tham(D, 4.2, 3.4, '#52647b')); cho('gd', 2.7, 2.7, Math.PI, { w: 2.1, d: .9, mat: M.oc, ghe: M.navy, lung: M.navy, haiMan: true, man: 0, man2: 5, dt: 1, loi: .8 });
     for (const x of [2.1, 3.3]) D.vao(x, 4.05, 0, () => DO.gheHop(D)), hopGhe('gd', [[x, 4.05, 0]]);
     D.vao(5.72, 2.2, -P2, () => DO.ke(D, r, 2.4, 2, { m: M.oc })); D.vao(.75, 5.6, P2, () => DO.sofa(D, 1.7, '#263c55')); ngoi('gd', .85, 5.6, -P2, .44, [1.6, 5.6]); D.vao(1.75, 5.65, 0, () => DO.banTra(D, .36)); D.vao(.5, .55, 0, () => DO.cay(D, r, 0, 1.7)); D.vao(5.93, 4.6, -P2, () => DO.khung(D, 11, .92, 1.2, .95)); D.vao(5.5, .5, 0, () => DO.cay(D, r, 1, 1));
-    /* ---- Marketing ---- */
+    /* ---- Marketing ---- */ cua('mkt');
     cum('mkt', 9.2, 3.1, 2, false, { w: 1.6, vach: M.bien, bo: { haiMan: true, xach: 1 } }); cho('mkt', 11.9, 1.55, P2, { man: 2, w: 1.5, khongTu: true, loi: -.62 }); cho('mkt', 11.9, 3.25, P2, { man: 7, w: 1.5, khongTu: true });
     D.vao(6.1, 3.1, P2, () => DO.bangTrang(D, 2.4)); diem('mkt', 'bang', 6.75, 3.1, P2); D.vao(6.4, 6.2, P2, () => DO.ke(D, r, 1.2, 1.2, { tang: 3 })); D.vao(12.5, 5, 0, () => DO.cay(D, r, 2, 1.5)); D.vao(9.4, 6.4, 0, () => DO.cay(D, r, 1, .9));
-    /* ---- Media: phông quay, bàn dựng ---- */
+    /* ---- Media: phông quay, bàn dựng ---- */ cua('media');
     D.vao(17.9, 1.75, 0, () => DO.phong(D)); D.vao(16.15, 2.5, -2.2 + Math.PI * 2, () => DO.denHop(D)); D.vao(19.55, 2.4, 2.3 + Math.PI * 2, () => DO.denHop(D, 1.9)); D.vao(17.8, 3.9, 0, () => DO.mayQuay(D)); diem('media', 'quay', 17.85, 4.45, 0);
     D.vao(17.9, 1.65, 0, () => { D.tru(0, 0, 0, .3, .72, son, '#f4f6f8', 32); D.chan(0, 0, .6, .6); for (const [x, z, h, m] of [[-.1, 0, .2, M.navy], [.04, .06, .16, M.vang], [.12, -.05, .22, '#f4f6f8']]) { D.tru(x, .72, z, .032, h, bong, m, 12); D.tru(x, .72 + h, z, .014, .04, bong, '#1b1d20', 8); } });
     cum('media', 14.35, 2.7, 2, false, { w: 1.6, khongTu: true, vach: M.song, bo: { haiMan: true, man: 6 } }); D.vao(19.7, 5.5, -P2, () => DO.ke(D, r, 1.7, 1.5, { tang: 4, m: '#f0f2f4' })); D.vao(17.4, 6.55, 0, () => DO.cay(D, r, 0, 1.4));
-    /* ---- IT ---- */
+    /* ---- IT ---- */ cua('it');
     for (let i = 0; i < 3; i++) D.vao(24.4, .75 + i * .62, -P2, () => DO.mayChu(D, r)); cum('it', 21.75, 2.3, 2, false, { w: 1.6, khongTu: true, vach: M.navy, bo: { haiMan: true, man: 8 } }); diem('it', 'may', 23.55, 1.4, -P2); D.vao(20.08, 5.6, P2, () => DO.bangTrang(D, 1.6)); D.vao(24.4, 4.3, 0, () => DO.cay(D, r, 1, 1.1));
-    /* ---- Họp dự án ---- */
+    /* ---- Họp dự án ---- */ cua('hop2');
     D.vao(28.7, 3.4, 0, () => { DO.tham(D, 5, 3.6, '#64768c'); hopGhe('hop2', DO.banHop(D, 3, 1.25, 3, r, '#8a5f3c')); }); D.vao(25.09, 3.4, P2, () => DO.tivi(D, 9, 1.9, .95)); diem('hop2', 'trinh', 26, 4.6, -P2 - .5); D.vao(31.4, .6, 0, () => DO.cay(D, r, 0, 1.6)); D.vao(31.35, 6.4, 0, () => DO.cay(D, r, 2, 1.3)); for (const x of [27.9, 29.5]) D.vao(x, 3.4, 0, () => DO.denTha(D, 1.95));
-    /* ---- Hành lang ---- */
+    /* ---- Hành lang ---- */ cua('hanh');
     for (const [x, k] of [[.6, 0], [14.6, 1], [19.4, 2], [31.3, 0]]) D.vao(x, x === 14.6 ? 9.15 : 7.5, 0, () => DO.cay(D, r, k, 1.3)); D.vao(16.6, 9.2, 0, () => { D.hop(0, 0, 0, 2.2, .42, .42, go, M.soi, { r: .01 }).mem(0, .4, 0, 2.16, .08, .42, vai, M.nem, .25); D.chan(0, 0, 2.2, .42); }); diem('hanh', 'noi', 7.2, 8.1, P2); diem('hanh', 'noi', 8.1, 8.1, -P2); diem('hanh', 'noi', 22.4, 8.2, P2); diem('hanh', 'noi', 23.3, 8.2, -P2);
-    /* ---- Vận hành: kệ kho, bàn đóng gói, bàn làm việc ---- */
+    /* ---- Vận hành: kệ kho, bàn đóng gói, bàn làm việc ---- */ cua('vh');
     for (const z of [11.4, 14, 16.6]) D.vao(.5, z, P2, () => DO.keKho(D, r, 2.4)); D.vao(2.6, 19.35, Math.PI, () => DO.keKho(D, r, 2.6)); D.vao(3.1, 15.2, P2, () => { D.hop(0, .84, 0, 2.4, .04, .95, go, M.soi, { r: .005, luoi: .12 }); for (const a of [-1, 1]) for (const b of [-1, 1]) D.hop(a * 1.12, 0, b * .4, .06, .84, .06, kim, M.song, { r: .004 }); D.hop(0, .25, 0, 2.2, .03, .8, kim, '#b9bcc0', { r: .004 }); DO.thung(D, -.7, .88, -.1, .42, .3, .34); DO.thung(D, -.15, .88, -.2, .28, .18, .24); DO.thung(D, -.6, .28, 0, .5, .34, .4); DO.thung(D, .3, .28, 0, .45, .3, .4); D.xoay(.75, -.15, [[.03, .88], [.055, .88], [.055, .93], [.03, .93]], 14, bong, M.song); D.hop(.6, .88, .2, .28, .05, .2, kim, '#3a3e44', { r: .008 }); D.chan(0, 0, 2.4, .95); }); diem('vh', 'dong', 4, 14.7, P2); diem('vh', 'dong', 4, 15.7, P2); diem('vh', 'ke', 1.45, 11.6, P2); diem('vh', 'ke', 1.45, 16.4, P2);
     D.vao(3.1, 17.4, 0, () => { D.hop(0, .1, 0, 1.2, .04, .8, go, '#b98d5d', { r: .004 }).hop(0, 0, 0, 1.1, .1, .7, go, '#8a6a45', { r: .004 }); let y = .14; for (let i = 0; i < 3; i++) { DO.thung(D, -.28, y, 0, .5, .3, .6); DO.thung(D, .27, y, .02, .5, .3, .58); y += .3; } D.chan(0, 0, 1.2, .8); });
     cum('vh', 6.9, 13, 2, true, { w: 1.5, vach: '#8fbbe8' }); cum('vh', 6.7, 17.8, 2, true, { w: 1.5, vach: '#8fbbe8', khongTu: true }); D.vao(8.5, 19.4, 0, () => DO.cay(D, r, 1, 1)); D.vao(5.6, 10.1, 0, () => DO.mayIn(D)); D.vao(9.08, 14.6, P2, () => DO.dongHo(D));
-    /* ---- Sale ---- */
+    /* ---- Sale ---- */ cua('sale');
     for (const [x, z] of [[11.6, 13], [14.6, 13], [17.6, 13], [11.6, 17.4], [14.6, 17.4]]) cum('sale', x, z, 2, false, { w: 1.5, vach: [M.navy, M.bien, M.song][(x * 3 + z | 0) % 3], bo: { dt: 1, tai: 1 } });
     D.vao(19.9, 13.2, -P2, () => DO.tivi(D, 10, 2.1, 1)); diem('sale', 'bang', 18.95, 12.6, -P2); D.vao(17.75, 17.5, 0, () => { DO.tham(D, 2.4, 2.4, '#cfe0f3', 1); DO.banTra(D, .4); }); for (const [a, b] of [[0, 1], [2.1, 1], [4.2, 1]]) { const x = 17.75 + Math.sin(a) * b, z = 17.5 + Math.cos(a) * b; D.vao(x, z, a, () => DO.gheHop(D, M.nem)); ghe.push({ ph: 'sale', x, z, r: a, ra: [x + Math.sin(a) * .55, z + Math.cos(a) * .55], loai: 'hop' }); }
     D.vao(9.6, 19.35, 0, () => DO.cay(D, r, 0, 1.6)); D.vao(19.4, 10.2, 0, () => DO.cay(D, r, 2, 1.5)); D.vao(9.3, 12, P2, () => DO.ke(D, r, 2.2, 1.25, { tang: 3 })); D.vao(16.4, 19.5, 0, () => DO.cay(D, r, 1, 1));
-    /* ---- Họp lớn ---- */
+    /* ---- Họp lớn ---- */ cua('hop1');
     D.vao(23.2, 12.6, 0, () => { DO.tham(D, 5, 3.9, '#5a6d85'); hopGhe('hop1', DO.banHop(D, 3.6, 1.4, 4, r)); }); D.vao(20.09, 12.6, P2, () => DO.tivi(D, 11, 2.2, .85)); diem('hop1', 'trinh', 20.85, 14.2, -P2 - .6); for (const x of [22.2, 23.2, 24.2]) D.vao(x, 12.6, 0, () => DO.denTha(D, 1.95, M.vang)); D.vao(25.9, 15.1, 0, () => DO.cay(D, r, 0, 1.5));
-    /* ---- Khu trà ---- */
+    /* ---- Khu trà ---- */ cua('tra');
     D.vao(31.55, 11.9, -P2, () => DO.quayTra(D, r, 3)); D.vao(31.5, 14.1, -P2, () => DO.tuLanh(D)); D.vao(31.65, 13.4, -P2, () => DO.cayNuoc(D)); D.vao(31.88, 11.4, -P2, () => DO.dongHo(D, 1.85)); diem('tra', 'pha', 30.9, 11, -P2); diem('tra', 'pha', 30.9, 12.2, -P2); D.vao(28.3, 11.4, 0, () => { D.xoay(0, 0, [[.26, 0], [.26, .02], [.03, .03], [.03, 1], [.42, 1.01], [.42, 1.04], [0, 1.04]], 30, go, M.soi); D.chan(0, 0, .7, .7); DO.denTha(D, 1.9, M.vang); }); for (const g of [.6, 2.7, 4.8]) { const x = 28.3 + Math.sin(g) * .72, z = 11.4 + Math.cos(g) * .72; D.vao(x, z, 0, () => DO.gheCao(D)); diem('tra', 'uong', 28.3 + Math.sin(g + .7) * .78, 11.4 + Math.cos(g + .7) * .78, g + .7); }
     D.vao(28.6, 14, 0, () => DO.tham(D, 3, 2.4, '#d5e3f2')); D.vao(28.6, 14.75, Math.PI, () => DO.sofa(D, 2.1)); for (const x of [28.1, 29.1]) ngoi('tra', x, 14.68, Math.PI, .44, [x, 13.95]); D.vao(28.6, 13.55, 0, () => DO.banTra(D, .38)); D.vao(26.85, 15, 0, () => DO.cay(D, r, 2, 1.6));
-    /* ---- Lễ tân ---- */
+    /* ---- Lễ tân ---- */ cua('le');
     D.vao(23.2, 17.1, 0, () => { D.hop(0, 0, .2, 3, 1.05, .3, son, M.navy, { r: .01, luoi: .15 }).hop(0, 1.05, .16, 3.1, .04, .5, bong, '#f8fafc', { r: .006, luoi: .12 }).hop(0, .12, .353, 2.9, .03, .006, den, '#ffe2ae', { r: 0, tho: 1 }); D.chan(0, .2, 3, .4); }); cho('le', 23.2, 16.95, Math.PI, { w: 1.8, d: .6, khongTu: true, man: 1, dt: 1, khongChan: true }); D.mat([[21.7, 2.08, 15.71], [24.7, 2.08, 15.71], [24.7, 1.02, 15.71], [21.7, 1.02, 15.71]], [0, 0, 1], tranh, '#ffffff', 1, 1, { uv: [0, 0, 1, 1] });
     D.vao(30.3, 18.2, -P2, () => DO.sofa(D, 2, '#dfe5ec')); ngoi('le', 30.25, 17.8, P2, .44, [29.5, 17.8]); D.vao(29.1, 18.3, 0, () => DO.banTra(D, .38)); D.vao(31.4, 19.3, 0, () => DO.cay(D, r, 0, 1.7)); D.vao(20.6, 19.4, 0, () => DO.cay(D, r, 2, 1.6)); D.vao(26, 19.1, 0, () => D.hop(0, 0, 0, 2.2, .012, 1.1, tham, M.navy, { r: .004, luoi: .2 })); diem('le', 'cua', 26, 19.2, Math.PI); for (const [z, k] of [[16.6, 12], [9, 13], [8, 14]]) D.vao(31.89, z, -P2, () => DO.khung(D, k));
     for (let i = 0; i < 52; i++) D.hop(20.12 + i * .12, .09, 15.672, .085, CAO - .1, .01, son, '#fbfcfd', { r: .004 }); // tường trắng nan dọc sau chữ nổi
