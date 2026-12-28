@@ -19,8 +19,8 @@ class O {
   querySelector(s) { if (s === '[data-ghi-chu]' && this.vung) return this.vung(); if (!this.con.has(s)) this.con.set(s, new O()); return this.con.get(s); }
   querySelectorAll() { return []; }
   addEventListener(k, f, o) { this.nghe.push([k, f, o?.signal]); }
-  contains() { return true; } focus() { } setAttribute() { } append() { } remove() { this.boDi?.(); }
-  bam(kieu, sel, nut) { const e = { target: { closest: s => s === sel ? nut : null }, preventDefault() { } }; for (const [k, f, t] of [...this.nghe]) if (k === kieu && !t?.aborted) f(e); }
+  contains() { return true; } focus() { } blur() { } setAttribute() { } append() { } remove() { this.boDi?.(); }
+  bam(kieu, sel, nut, them) { const e = { target: { closest: s => s === sel ? nut : null }, preventDefault() { }, ...them }; for (const [k, f, t] of [...this.nghe]) if (k === kieu && !t?.aborted) f(e); }
 }
 const doc = new O(), loi = [], goi = [], cho = {}, ten = { a: 'Khách An', b: 'Khách Bình' };
 const hoi = id => ({ id, ten: ten[id], page: 'P', loai: 'INBOX', gui: true, co_ghi_chu: true, sdt: '', muc: '', dau: [], the: [], the_page: [], tin_mau: [], ghi_chu: [], don: [], khach: null, ai: null, mo: true, khach_luc: '2026-01-01T00:00:00', cho_tu: '', lien_ket: '',
@@ -67,6 +67,13 @@ const moMan = async () => {
   m.mot.vung().value = 'Ghi dở';
   m.mot.bam('click', '[data-tab]', { dataset: { tab: 'don' } }); ra.tabDon = m.viec().includes('Đơn nháp');
   m.mot.bam('click', '[data-tab]', { dataset: { tab: 'tt' } }); ra.ghiChu = [m.viec().includes('Ghi chú'), m.mot.vung()?.value];
+  /* Đang lưu ghi chú thì đổi tab: lưu xong ô phải trống, không mời lưu lần hai */
+  const luuGhi = async quaLai => {
+    cho['/api/chat/ghi_chu'] = () => new Promise(x => { tha = () => x({ ok: true }); }); m.mot.vung().value = 'Ghi đang lưu'; m.mot.bam('keydown', '[data-ghi-chu]', m.mot.vung(), { key: 'Enter' }); await nghi();
+    m.mot.bam('click', '[data-tab]', { dataset: { tab: 'don' } }); if (quaLai) m.mot.bam('click', '[data-tab]', { dataset: { tab: 'tt' } }); tha(); await nghi();
+    if (!quaLai) m.mot.bam('click', '[data-tab]', { dataset: { tab: 'tt' } }); return m.mot.vung()?.value;
+  };
+  ra.luuGhi = [await luuGhi(true), await luuGhi(false)];
   /* Ảnh: đứt mạng lúc chờ trả lời thì bấm lại phải đúng lệnh cũ; Pancake từ chối thì đưa ảnh lên lại */
   const anh = async l => {
     m = await moMan(); goi.length = 0; let lan = 0; cho['/api/chat/gui'] = () => lan++ ? { ok: true } : Promise.reject(l);
@@ -107,5 +114,6 @@ def kiem(t):
     ok('gửi hỏng thì vẫn báo', g['bao'] == 1, g)
     ok('khách mở trước tải hỏng muộn: không xóa khung của khách đang xem', k['taiHong'] == {'tins': True, 'bao': 0}, k['taiHong'])
     ok('ghi chú gõ dở vẫn sang được tab Tạo đơn, quay lại còn chữ', k['tabDon'] and k['ghiChu'] == [True, 'Ghi dở'], (k['tabDon'], k['ghiChu']))
+    ok('đổi tab lúc đang lưu ghi chú: lưu xong ô trống, không lưu hai lần', k['luuGhi'] == ['', ''], k['luuGhi'])
     ok('gửi lại ảnh sau khi đứt mạng: đúng lệnh cũ, khách không nhận hai lần', len(k['anhDut']) == 2 and len(set(k['anhDut'])) == 1, k['anhDut'])
     ok('Pancake từ chối thì đưa ảnh lên lại', len(set(k['anhTuChoi'])) == 2, k['anhTuChoi'])
