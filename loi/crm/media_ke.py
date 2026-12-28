@@ -16,21 +16,27 @@ def chang_cua(k):
 def lap(db, b):
     """Lập lại kế hoạch của một video theo hạn đăng. Người đã giao ở bước cùng tên thì giữ."""
     cu = {r[0]: r[1] for r in db.execute('SELECT buoc,nguoi_id FROM md_buoc WHERE bai_id=?', (b['id'],))}
-    db.execute('DELETE FROM md_buoc WHERE bai_id=?', (b['id'],))
     if not b['han']:
+        db.execute('DELETE FROM md_buoc WHERE bai_id=?', (b['id'],))
         return []
     ds = media_lo.lap(b['han'], 1, NHIP, b['dang'] or None, hom_nay())
-    db.executemany('INSERT INTO md_buoc(bai_id,thu_tu,buoc,ten,tu,den,vai,nguoi_id) VALUES(?,?,?,?,?,?,?,?)',
-                   [(b['id'], i, s['buoc'], s['ten'], s['tu'], s['den'], s['vai'], cu.get(s['buoc'])) for i, s in enumerate(ds)])
+    ghi(db, b['id'], ds, {s['vai']: None for s in ds}, cu)
     M.danh_dau(db, b['id'], b['buoc'])
     return ds
+
+
+def ghi(db, bai_id, ds, nguoi, cu=None):
+    """Thay trọn kế hoạch của một video. nguoi: {vai: mã người}; cu: {bước: mã người} giữ người đã giao."""
+    db.execute('DELETE FROM md_buoc WHERE bai_id=?', (bai_id,))
+    db.executemany('INSERT INTO md_buoc(bai_id,thu_tu,buoc,ten,tu,den,vai,nguoi_id) VALUES(?,?,?,?,?,?,?,?)',
+                   [(bai_id, i, s['buoc'], s['ten'], s['tu'], s['den'], s['vai'], (cu or {}).get(s['buoc']) or nguoi.get(s['vai'])) for i, s in enumerate(ds)])
 
 
 def cua(db, ids):
     """{mã video: [bước]} lấy một lượt cho nhiều video."""
     ra = {}
     if ids:
-        for r in rows(db.execute(f"SELECT * FROM md_buoc WHERE bai_id IN({','.join('?' * len(ids))}) ORDER BY bai_id,thu_tu", list(ids))):
+        for r in rows(db.execute(f"SELECT u.*,p.viec_id phieu FROM md_buoc u LEFT JOIN md_phieu p ON p.bai_id=u.bai_id AND p.buoc=u.buoc AND p.nguoi_id=u.nguoi_id WHERE u.bai_id IN({','.join('?' * len(ids))}) ORDER BY u.bai_id,u.thu_tu", list(ids))):
             r['ten_vai'] = media_lo.VAI.get(r['vai'], r['vai'])
             ra.setdefault(r['bai_id'], []).append(r)
     return ra

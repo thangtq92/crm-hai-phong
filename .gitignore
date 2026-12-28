@@ -11,6 +11,9 @@
 !/du_an/
 !/de-sau/
 !/huong-dan/
+!/cong-cu/
+/cong-cu/*
+!/cong-cu/tram_media.py
 !/ban-cat/
 /ban-cat/*
 !/ban-cat/ra-soat/

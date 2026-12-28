@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import anh, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
+from . import anh, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, mau_kho, media_noi_bo, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 if du_an.DV:
     from . import dich_vu, dv_noi_bo
@@ -259,5 +259,7 @@ def tang_toc_xem(db, b, q):
 DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
+DUONG |= media_noi_bo.DUONG
+LON = media_noi_bo.LON  # đường nội bộ nhận gói lớn hơn 100.000 byte
 if du_an.DV:
     DUONG |= {('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}

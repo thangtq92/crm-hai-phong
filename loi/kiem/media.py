@@ -4,6 +4,8 @@ import json
 import os
 
 from kiem.dich_vu import ng
+from kiem.media_lam import kiem_video
+from kiem.media_noi import kiem_khoa_tram, kiem_loat, kiem_soi
 
 
 def kiem(t):
@@ -89,7 +91,7 @@ def kiem(t):
     r = a.post('media/lenh', id=v)
     ok('đưa vào hàng đợi, có lệnh để chép', r[0] == 200 and r[1]['tt'] == 'dang_lam' and 'Xem thử nhé' in r[1]['chu'], str(r)[:300])
     ko('không tạo trùng lệnh đang chờ', a.post('media/lenh', id=v, tran_chi=1), (409,))
-    ko('trạm dựng chưa mở', a.post('media/lenh', id=v, cach='tram'), (400,))
+    ko('cách lấy lệnh lạ bị chặn', a.post('media/lenh', id=v, cach='tu-chay'), (400,))
     l = a.get('media/bai', id=v)[1]['lenh'][0]
     ok('hàng đợi ghi đúng tên cách dựng', l['skill'] == re['skill_dung'] and l['ten_skill'] == skill[re['skill_dung']]['ten'], l)
     ok('chép lại được lệnh', a.get('media/lenh/chu', id=l['id'])[1]['chu'] == r[1]['chu'])
@@ -104,6 +106,16 @@ def kiem(t):
         ko('duyệt chi phải có mức', ql.post('media/lenh/duyet_chi', id=r[1]['id'], dong_y=True), (400,))
         ok('duyệt chi xong thì chép được', ql.post('media/lenh/duyet_chi', id=r[1]['id'], dong_y=True, tran_chi='400000')[0] == 200 and a.get('media/lenh/chu', id=r[1]['id'])[0] == 200)
 
+    # ---------- Nhận video, duyệt, lịch đăng, nhập số ----------
+    if not ton:
+        a.post('media/lenh', id=v)
+    kiem_video(t, v, ko, _dv())
+
+    # ---------- Soi video, làm cả loạt, khóa trạm ----------
+    kiem_soi(t, ko)
+    kiem_loat(t, de, ko)
+    kiem_khoa_tram(t, ko)
+
     # ---------- Bản ghi của người khác, mã bịa ----------
     v2 = ql.post('media/bai', ten='Video của quản lý')[1]['id']
     ko('không sửa được video của người khác', a.post('media/bai', id=v2, ten='Đổi'), (403, 404))
@@ -117,7 +129,9 @@ def kiem(t):
     ko('người làm không thêm dữ liệu mẫu', a.post('media/mau_thu'), (403,))
     n = ql.post('media/mau_thu')[1]
     d = ql.get('media/bang')[1]
-    ok('bộ mẫu trải đủ bốn cột', n['so'] == 7 and all(any(y['mau'] for y in c['ds']) for c in d['cot'][:4]), (n, [c['so'] for c in d['cot']]))
+    ok('bộ mẫu trải đủ sáu cột và có video đã có số', n['so'] == 15 and all(any(y['mau'] for y in c['ds']) for c in d['cot']) and len(d['cot']) == 6, (n, [c['so'] for c in d['cot']]))
+    k = ql.get('media/kq')[1]
+    ok('số mẫu không trộn với số thật', k['dem']['co_so'] == 7 and k['thang']['so'] == 1 and not k['thang']['mau'], (k['dem'], k['thang']['so']))
     ok('kịch bản mẫu đạt, không còn lỗi đỏ', t.sql('SELECT COUNT(*) FROM md_kb k JOIN md_bai b ON b.id=k.bai_id WHERE b.mau=1 AND k.dat=0')[0][0] == 0, t.sql('SELECT k.loi FROM md_kb k JOIN md_bai b ON b.id=k.bai_id WHERE b.mau=1 AND k.dat=0')[:2])
     ok('thêm mẫu lần hai không nhân đôi', ql.post('media/mau_thu')[1]['so'] == 0 or ql.get('media/bang')[1]['o']['tong'] == d['o']['tong'])
     ql.post('media/mau_thu', xoa=True)

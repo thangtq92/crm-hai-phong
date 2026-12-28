@@ -115,7 +115,7 @@ def _docx(raw):
     return '\n'.join(s for s in ra if s)
 
 
-def doc_kich_ban(raw, ten=''):
+def doc_kich_ban(raw):
     """Chữ trong tệp .txt, .srt hoặc .docx người dùng chọn. Nhìn nội dung, không tin đuôi tệp."""
     if not raw:
         raise Loi('Tệp trống')

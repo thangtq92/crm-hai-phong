@@ -76,6 +76,10 @@ def danh_sach():
     return ds
 
 
+def co_khai(ma):
+    return ma in _khai
+
+
 def loai(ma):
     """'ban_le' hoặc 'dich_vu'."""
     return (_khai.get(ma) or {}).get('loai') or 'ban_le'

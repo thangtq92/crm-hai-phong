@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai
+from . import bao_tin, dich_vu as dv, dv_bai, media_bao
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -79,4 +79,5 @@ def tin(db):
     for u, ids in rr.items():
         if u in ng.q:
             ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=tre', 'Xem', 24 * 60))
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted(rr), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    ds += media_bao.tin(db, ng, bao_tin.mo)
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {**media_bao.nhan(ng), 'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted(rr), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

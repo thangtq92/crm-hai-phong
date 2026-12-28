@@ -5,7 +5,7 @@ tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám 
 ai: quanly
 man: cai-dat
 tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js
-tiep: tai-khoan-du-an, nhat-ky-su-dung
+tiep: tai-khoan-du-an, nhat-ky-su-dung, lam-video-phong-media
 ---
 Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấy phần cần cho việc của mình.
 
@@ -19,6 +19,8 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 | [[Nhân viên sale]] | Chỉ thấy khách và số của mình |
 | [[Chăm sóc khách]] | Khách của mình, không nhập tệp Excel |
 | [[Marketing]] | Nội dung, quảng cáo, nghiên cứu. Không thấy khách |
+
+Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video từ mẫu tới lúc có số](lam-video-phong-media).
 
 Dự án dịch vụ có bộ vai trò riêng, xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
 
@@ -46,12 +48,13 @@ lam | [[Làm được]] | Các việc được phép.
 khong | [[Không làm được]] | Đọc kỹ dòng này. Việc nào người đó cần thì quay lại bật.
 :::
 
-## Bốn quyền cần giao cẩn thận
+## Năm quyền cần giao cẩn thận
 
 - [[Xem khách và số liệu cả đội]]: bật là thấy khách của mọi người.
 - [[Xuất danh sách khách]]: tệp tải về có số điện thoại khách.
 - [[Xuất đơn hàng, báo cáo ra Excel]]: tắt thì mọi nút xuất đơn hàng, xuất bảng báo cáo đều ẩn. Bật mà không bật quyền Xuất danh sách khách thì tệp không có tên, số điện thoại, địa chỉ.
 - [[Giảm giá, duyệt xin giảm]]: không bị giới hạn mức giảm.
+- [[Duyệt kịch bản, duyệt chi video]]: sửa được mọi video và cho phép chi tiền làm video. Chỉ giao cho người chịu trách nhiệm ngân sách.
 
 ## Đổi vai trò cho một người
 

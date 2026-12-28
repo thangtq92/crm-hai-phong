@@ -37,6 +37,12 @@ def lay(x, id_, sua_=True):
 
 
 # ---------- Nhận phiên bản ----------
+def _https(link):
+    if link and urlsplit(link).scheme != 'https':  # lịch đăng chỉ nhận https, báo ngay lúc này để không kẹt sau khi đã duyệt
+        raise Loi('Link video phải bắt đầu bằng https://')
+    return link
+
+
 def _them(db, v, link, bia, ghi_chu, uid, lenh=None):
     kb = one(db.execute('SELECT id,mo FROM md_kb WHERE id=?', (lenh['kb_id'],))) if lenh and lenh['kb_id'] else None
     if not kb:
@@ -46,7 +52,7 @@ def _them(db, v, link, bia, ghi_chu, uid, lenh=None):
     i = chen(db, 'md_kq', dict(bai_id=v['id'], lenh_id=lenh['id'] if lenh else None, kb_id=kb['id'], phien=phien, link=link, bia=bia, ghi_chu=ghi_chu, dang=v['dang'], skill=(lenh or v)['skill'], mo=kb['mo'], boi=uid, created=bay_gio()))
     if lenh:
         sua(db, 'md_lenh', lenh['id'], dict(tt='cho_xem', phan_tram=100, bao='Đã trả kết quả', link=link, updated=bay_gio()))
-    M.dat(db, v, dict(buoc=M.XEM, **({'bia': bia} if bia else {})), uid, f'Có phiên bản {phien}', 'Trạm dựng gửi về' if uid is None else '')
+    M.dat(db, v, dict(buoc=M.XEM, tra='', **({'bia': bia} if bia else {})), uid, f'Có phiên bản {phien}', 'Trạm dựng gửi về' if uid is None else '')
     return i
 
 
@@ -55,6 +61,7 @@ def nhan_tu_lenh(db, lenh, link, bia, ghi_chu):
     v = one(db.execute('SELECT * FROM md_bai WHERE id=? AND bo=0', (lenh['bai_id'],)))
     if not v:
         raise Loi('Video này đã bỏ trên CRM', 409)
+    _https(link)
     if lenh['viec'] == 'hinh':  # bộ hình là nguyên liệu, chưa phải video để duyệt
         if not link:
             raise Loi('Gửi link thư mục hình')
@@ -83,7 +90,7 @@ def them(x, b):
     v, db = M.lay_sua(x, b.get('id')), x.db
     if v['buoc'] not in (M.LAM, M.XEM):
         raise Loi('Video chưa tới bước làm, hoặc đã duyệt xong', 409)
-    link = M.doc_link(b.get('link'), 'Link video', bat_buoc=True)
+    link = _https(M.doc_link(b.get('link'), 'Link video', bat_buoc=True))
     if db.execute('SELECT 1 FROM md_kq WHERE bai_id=? AND link=?', (v['id'], link)).fetchone():
         raise Loi('Link này đã có ở một phiên bản trước', 409)
     bia = media_tep.ghi_anh(media_tep.giai_ma(b['bia'], 'Ảnh bìa'), x.user['id']) if b.get('bia') else ''
@@ -175,11 +182,27 @@ def yeu_cau_sua(x, b):
     sua(db, 'md_kq', k['id'], dict(tt=SUA, duyet_boi=uid, duyet_luc=bay_gio()))
     if k['lenh_id']:
         sua(db, 'md_lenh', k['lenh_id'], dict(tt='sua_lai', updated=bay_gio()))
-    v = M.dat(db, v, dict(buoc=M.LAM), uid, f"Yêu cầu sửa phiên bản {k['phien']}")
-    return media_viec.tao(x, dict(id=v['id'], viec='sua', cach=b.get('cach') or 'chep', skill=b.get('skill') or k['skill'] or v['skill'], kb_id=k['kb_id'], tran_chi=b.get('tran_chi')), nhan_xet(db, v['id']))
+    v = M.dat(db, v, dict(buoc=M.LAM, tra=f"Sửa phiên bản {k['phien']}"), uid, f"Yêu cầu sửa phiên bản {k['phien']}")
+    return media_viec.tao(x, dict(id=v['id'], viec='sua', cach=b.get('cach') or 'chep', skill=b.get('skill') or media_viec.cach_dung({**v, 'skill': k['skill'] or v['skill']}, 'sua')[0], kb_id=k['kb_id'], tran_chi=b.get('tran_chi')), nhan_xet(db, v['id']))
+
+
+def mo_lai(x, b):
+    """{id: mã phiên bản}: rút lời duyệt khi phát hiện sai trước lúc đăng."""
+    k, v = lay(x, b.get('id'))
+    if k['tt'] != DUYET or v['buoc'] != M.DANG or k['lich_id'] or k['so_luc']:
+        raise Loi('Chỉ rút được khi video vừa duyệt, chưa đưa vào lịch đăng', 409)
+    sua(x.db, 'md_kq', k['id'], dict(tt=CHO, duyet_boi=None, duyet_luc=''))
+    M.dat(x.db, v, dict(buoc=M.XEM), x.user['id'], f"Rút lời duyệt phiên bản {k['phien']}")
 
 
 # ---------- Đưa vào lịch đăng, nhập số ----------
+def kenh_dang(x):
+    """{duoc, ds: [{id, ten, nen}]}: kênh đang chạy của dự án bán lẻ. Dự án Dịch vụ không chọn kênh ở đây (lấy theo đề bài)."""
+    if du_an.DV:
+        return dict(duoc=x.co('lich-noi-dung'), ds=[])
+    return dict(duoc=x.co('mkt-noi-dung'), ds=rows(x.db.execute("SELECT id,ten,nen FROM mkt_kenh WHERE trang_thai='Đang chạy' ORDER BY thu_tu,id LIMIT 100")))
+
+
 def dua_lich(x, b):
     """{id: mã phiên bản, kenh:[mã kênh] (bán lẻ), ngay, gio, caption}: tạo bài ở Nội dung và kênh, hoặc Lịch nội dung của dự án Dịch vụ. Bài mới vẫn phải được duyệt bên đó. Trả {bai}."""
     k, v = lay(x, b.get('id'))
@@ -190,8 +213,6 @@ def dua_lich(x, b):
         return {'bai': k['lich_id'], 'lap': True}
     if not x.co('lich-noi-dung' if du_an.DV else 'mkt-noi-dung'):
         raise Loi('Bạn chưa được mở màn lịch nội dung nên chưa đưa vào được. Nhờ quản lý mở quyền', 403)
-    if urlsplit(k['link']).scheme != 'https':
-        raise Loi('Lịch đăng chỉ nhận link https. Đổi link của phiên bản này')
     nhan_ai = json.loads(k['nguon']).get('ai') == 'co'
     ghi_chu, cap = 'Từ Phòng Media. ' + ('Nhớ gắn nhãn nội dung AI khi đăng.' if nhan_ai else ''), chuoi(b.get('caption'), 5000)
     ngay, gio = doc_ngay(b.get('ngay') or v['han'], 'Ngày đăng', False), doc_gio(b.get('gio'))

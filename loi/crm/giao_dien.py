@@ -20,12 +20,12 @@ _ANH = re.compile(r'/img/[\w.-]+')
 # Gói tải sau: tệp trong cùng gói dùng lẫn nhau được. Phần khác của phần mềm không được gọi hàm nằm trong đây, trừ khi đang ở màn thuộc gói đó, hoặc hàm có trong HAM
 SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'bc-san-pham', 'bc-hieu-qua', 'bc-nhan-su', 'bc-hoi-thoai', 'bc-tuy-chinh', 'bc-khach-vang', 'pos-ban', 'pos-hoan', 'cham-lai-khach-hang', 'cham-lai', 'marketing', 'mkt-quang-cao', 'mkt-nghien-cuu'),
        'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu'), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'),
-       'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau'), 'media': ('media', 'media-them', 'media-xem')}
-HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',)}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
+       'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau'), 'media': ('media', 'media-mau', 'media-them', 'media-xem', 'media-kq', 'media-noi'), 'media-soi': ('media-soi',)}
+HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',), 'media-soi': ('soiVideo',)}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = (*SAU['media'], 'dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'])
+DICH_VU = (*SAU['media'], 'media-soi', 'dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'])
 
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)

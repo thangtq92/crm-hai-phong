@@ -8,7 +8,7 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import du_an, quyen
+from . import du_an, media_bao, quyen
 from .core import bay_gio, hom_nay, rows
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, pancake as pc
@@ -164,7 +164,11 @@ def _pos_dung(db, ng):
              'Khóa kết nối không dùng được nữa, cần dán khóa mới.' if ch.get('dung') else 'Đơn mới có thể chưa về CRM.', '#ket-noi', 'Mở kết nối', chu=True)
 
 
-PHAN = (_chua_nhan, _toi_gio, _phieu_cham)
+def _media(db, ng):
+    return media_bao.tin(db, ng, mo)
+
+
+PHAN = (_chua_nhan, _toi_gio, _phieu_cham, _media)
 PHAN_POS = (_don_vuong, _khong_sang, _pos_dung)  # chỉ dự án nối POS Cake mới có các bảng này
 
 
@@ -183,7 +187,7 @@ def tat_ca(db, moc):
     co = lambda *k: ng.co(*k)  # noqa: E731
     kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {
         'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'),
-        'tom_tat': co('khach_giao', 'bc_doanh_so')}}
+        'tom_tat': co('khach_giao', 'bc_doanh_so'), **media_bao.nhan(ng)}}
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:
         kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu')}

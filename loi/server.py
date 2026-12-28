@@ -25,7 +25,7 @@ from crm.mot_lan import MotLan
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'media') if du_an.DV else ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media'):
+for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'media', 'media_lam') if du_an.DV else ('anh', 'khach', 'viec', 'don', 'nhap', 'su_co', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam'):
     importlib.import_module('crm.api_' + m)
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
@@ -198,7 +198,7 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'),
                      ('X-Frame-Options', 'DENY'), ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
-                     ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"), *extra]:
+                     ('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"), *extra]:
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
@@ -363,7 +363,7 @@ class H(BaseHTTPRequestHandler):
         if not fn:
             return self.loi(404, 'Không có')
         n = self.headers.get('Content-Length') or '0'
-        body = json.loads(self.rfile.read(min(int(n), 100_000)) or b'{}') if method == 'POST' else {}
+        body = json.loads(self.rfile.read(min(int(n), noi_bo.LON.get(u.path, 100_000))) or b'{}') if method == 'POST' else {}
         q = dict(parse_qsl(u.query))
         if method == 'GET':  # chỉ đọc: Trung tâm gom số không chặn người đang lưu
             with core.doc() as db:

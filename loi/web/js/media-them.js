@@ -1,27 +1,16 @@
 'use strict';
-/* Thêm video đi bốn bước: Mẫu, Đề bài, Cách làm, Kịch bản. Xong bước nào lưu nháp bước đó, đóng giữa chừng vẫn còn */
+/* Thêm video đi bốn bước (ô nhập mẫu ở media-mau.js): Mẫu, Đề bài, Cách làm, Kịch bản. Xong bước nào lưu nháp bước đó, đóng giữa chừng vẫn còn */
 (() => {
   const BUOC = ['Mẫu', 'Đề bài', 'Cách làm', 'Kịch bản'], ten1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
-  const oMau = (m = {}) => html`${o('Link video', html`<input type="url" name="link" inputmode="url" autocomplete="off" value="${m.link || ''}" placeholder="Dán link TikTok, Facebook, YouTube">`, { ca: true })}
-    ${o('Lời hoặc kịch bản của video đó', html`<textarea name="loi" rows="5" maxlength="30000" placeholder="Dán lời nói trong video, mỗi câu một dòng">${m.loi || ''}</textarea>`, { ca: true, goi: 'Có lời thì phần mềm mới tách được cách họ mở đầu và kêu gọi' })}
-    ${o('Của ai', chon('cua', Object.entries(Md.D.cua), m.cua || 'doi_thu'))}${o('Tên đối thủ hoặc trang', html`<input name="doi_thu" maxlength="120" value="${m.doi_thu || ''}">`)}`;
-  const luuMau = async (f, cu) => (await api.post('/api/media/mau', { ...cu && { id: cu.id, v: cu.v, dang: cu.dang, nganh: cu.nganh }, loai: f.link ? 'link' : 'kich_ban', ...f })).id;
-
-  Md.suaMau = async (cu = null) => {
-    await Md.nap();
-    App.modal({ tieuDe: cu ? 'Sửa mẫu' : 'Thêm mẫu', nut: 'Lưu', than: html`<div class="luoi">${o('Tên mẫu', html`<input name="ten" maxlength="200" value="${cu?.ten || ''}" placeholder="Bỏ trống thì tự đặt">`, { ca: true })}${oMau(cu || {})}
-      ${o('Điểm học được', html`<textarea name="hoc" rows="3" placeholder="Mỗi dòng một ý">${(cu?.hoc || []).join('\n')}</textarea>`, { ca: true })}${o('Điều không được chép', html`<textarea name="khong_chep" rows="2" placeholder="Mỗi dòng một ý">${(cu?.khong_chep || []).join('\n')}</textarea>`, { ca: true })}</div>`,
-      luu: async f => { if (!f.link && !f.loi.trim()) throw new Error('Dán link video hoặc lời kịch bản'); await luuMau(f, cu); App.toast('Đã lưu mẫu'); App.lamMoi(); } });
-  };
 
   Md.them = async (bai = null, buoc = 0) => {
     const D = await Md.nap(), kho = (await api.get('/api/media/mau', { moi: 12 })).ds;
     let b = bai, i = buoc, mau = bai?.mau?.map(m => m.id) || [], gy = null;
     const m = App.modal({ tieuDe: 'Thêm video', rong: 'rong md-hop', than: html`<ol class="md-buoc"></ol><div data-b></div><div class="md-nut-buoc"><button type="button" class="nut" data-lui>Quay lại</button><span class="mo" data-ghi></span><button type="button" class="nut chinh" data-toi>Tiếp</button></div>` });
     const host = $('[data-b]', m), nut = $('[data-toi]', m), ghi = t => { $('[data-ghi]', m).textContent = t; };
-    m.addEventListener('close', () => App.lamMoi());
+    m.addEventListener('close', () => App.lamMoi()); Md.ganMau(m);
 
-    const ve0 = () => ve(host, html`<p class="mo">Dán một video hay kịch bản muốn học theo. Không có thì bỏ qua.</p><div class="luoi">${oMau()}</div>${kho.length ? html`<h3>Hoặc chọn mẫu đã có</h3><div class="md-chon-mau">${kho.map(k => html`<label><input type="checkbox" data-mau-co value="${k.id}" ${mau.includes(k.id) ? 'checked' : ''}><span><b>${k.ten}</b><small>${D.cua[k.cua]}</small></span></label>`)}</div>` : ''}`);
+    const ve0 = () => ve(host, html`<p class="mo">Dán một video hay kịch bản muốn học theo. Không có thì bỏ qua.</p><div class="luoi">${Md.oMau()}</div>${kho.length ? html`<h3>Hoặc chọn mẫu đã có</h3><div class="md-chon-mau">${kho.map(k => html`<label><input type="checkbox" data-mau-co value="${k.id}" ${mau.includes(k.id) ? 'checked' : ''}><span><b>${k.ten}</b><small>${D.cua[k.cua]}</small></span></label>`)}</div>` : ''}`);
     const ve1 = () => ve(host, html`<div class="luoi">
       ${o('Sản phẩm hoặc gói', html`<input name="san_pham" maxlength="200" value="${b?.san_pham || ''}">`, { bat: true })}${o('Mục tiêu', chon('muc_tieu', D.muc_tieu, b?.muc_tieu || 'tin_nhan'), { bat: true })}
       ${o('Khách là ai', html`<input name="khach" maxlength="500" value="${b?.khach || ''}" placeholder="Ví dụ: mẹ bỉm 25 đến 35 tuổi, xem lúc tối">`, { bat: true, ca: true })}
@@ -47,7 +36,7 @@
     const tiep = [
       async () => {
         const f = App.form(host), co = $$('[data-mau-co]:checked', host).map(x => +x.value);
-        if (f.link || f.loi.trim()) { co.push(await luuMau(f)); kho.splice(0, kho.length, ...(await api.get('/api/media/mau', { moi: 12 })).ds); }
+        if (Md.coMau(f, m)) { co.push(await Md.luuMau(f, m)); kho.splice(0, kho.length, ...(await api.get('/api/media/mau', { moi: 12 })).ds); }
         mau = co;
       },
       async () => {
