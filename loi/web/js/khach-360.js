@@ -35,7 +35,7 @@
       if (n === 'tin' && !(vaoTin && v.hoi)) n = 'goi';
       if (n === 'don' && (!App.lenDon() || S.d.chan_ban.length)) n = 'goi';
       const [ten, ic] = TEN_NUT[n];
-      return n === 'goi' && !App.duocVao('tro-ly') ? html`<a class="nut be" href="tel:${S.d.khach.phone}">${icon(ic)}${ten}</a>` : html`<button type="button" class="nut be" data-k3-lam="${n}" data-hoi-thoai="${v.hoi || ''}">${icon(ic)}${ten}</button>`;
+      return n === 'goi' && !App.duocVao('tro-ly') ? html`<button class="nut be" ${nutBamGoi(S.d.khach.phone, { ten: S.d.khach.name, id: S.d.khach.id })}>${icon(ic)}${ten}</button>` : html`<button type="button" class="nut be" data-k3-lam="${n}" data-hoi-thoai="${v.hoi || ''}">${icon(ic)}${ten}</button>`;
     };
     const veViec = () => html`<section class="k3-viec" aria-label="Việc nên làm"><h3>${d.goi_y.length > 1 ? `${d.goi_y.length} việc nên làm với khách này` : 'Việc nên làm với khách này'}</h3>
       ${d.goi_y.length ? html`<ol>${d.goi_y.map(v => html`<li class="${v.gap ? 'gap' : ''}"><div class="hs-gian"><b>${v.ten}</b><p>${v.lam}</p>${v.noi ? html`<p class="k3-noi">${v.noi}</p>` : ''}
