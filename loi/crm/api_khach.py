@@ -363,7 +363,7 @@ def _sua_khach(x, c, d, goc=None):
         d = {k: v for k, v in du_an.luat().kiem_ho_so(db, c, d).items() if v != c[k]}
     if d:
         nhat_ky(db, uid, 'Sửa hồ sơ', _mo_ta(c, d), c['id'])
-        sua(db, 'customers', c['id'], {**d, 'updated': bay_gio()})
+        sua(db, 'customers', c['id'], {**d, **({'dong_ghi': ''} if 'lost_reason' in d else {}), 'updated': bay_gio()})  # chữ ghi thêm chỉ đi với lý do cũ
         c.update(d)
     rules.doi_tam_dung(db, c, truoc, uid)
     if 'runout' in d:
