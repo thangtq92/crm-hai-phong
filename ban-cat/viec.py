@@ -162,6 +162,15 @@ def xem(s=None):
 LICH_SU = '/var/lib/crm-hai-phong/du-lieu/trung-tam/lich-su-golive.md'
 
 
+def lich_su_goc(x):
+    """x: lịch sử trong kho. Bản do máy chủ tự đưa lên (ban-cat/tu-len) chỉ có trong lịch sử trên máy chủ, gửi tệp của kho đè lên là mất. Máy chủ có đủ hơn thì lấy tệp đó làm gốc."""
+    k, o = ssh(f'[ -f {LICH_SU} ] && cat {LICH_SU} && echo HET-LICH-SU'); y, het, _ = o.partition('HET-LICH-SU')  # sau dấu này là lời nhắc của ssh, không phải lịch sử
+    may, kho = (set(re.findall(r'(?m)^## (\d+\.\d+), ', v)) for v in (y, x))
+    if k or not het or may <= kho: return x
+    if not kho <= may: dung('lịch sử trên máy chủ và trong kho mỗi bên có bản mà bên kia thiếu (' + ', '.join(sorted(may ^ kho)[:6]) + '): ghép tay LICH-SU-GOLIVE.md. Bản mới, nếu vừa lên, vẫn đang chạy')
+    print('Lịch sử Golive: lấy thêm từ máy chủ các bản ' + ', '.join(sorted(may - kho))); return y
+
+
 def gui_lich_su(tep, t):
     """Màn Lịch sử Golive đọc tệp này. Hỏng thì chỉ báo, bản mới vẫn đang chạy bình thường."""
     tam = f'/tmp/lich-su-{t}.md'
@@ -207,7 +216,7 @@ def cac_tep(d, g, cau_hinh=None):
 
 def ghi_lich_su(d, a, ghi, g, m):
     """Ghi bản vừa lên vào LICH-SU-GOLIVE.md, đưa vào bản chính, gửi lên màn Lịch sử Golive. d: thư mục tạm đang đứng ở m."""
-    t = 'g' + g; p = os.path.join(d, 'LICH-SU-GOLIVE.md'); luc = time.strftime('%d/%m/%Y %H:%M'); x = open(p, encoding='utf-8', newline='').read()
+    t = 'g' + g; p = os.path.join(d, 'LICH-SU-GOLIVE.md'); luc = time.strftime('%d/%m/%Y %H:%M'); x = lich_su_goc(open(p, encoding='utf-8', newline='').read())
     x = re.sub(r'\*\*(\d+\.\d+) \(đang chạy\)\*\*', r'\1', x, count=1)
     x, n1 = re.subn(r'(\|---\|---\|---\|---\|\r?\n)', lambda q: q[1] + f'| **{a.so} (đang chạy)** | {luc} | {a.tom} | {t} |\n', x, count=1)
     x, n2 = re.subn(r'(?m)^## (?=\d+\.\d+, )', lambda q: f'## {a.so}, {luc}\n\n{ghi}\n- Bản quay lại: `/root/truoc-{t}.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.\n\n## ', x, count=1)

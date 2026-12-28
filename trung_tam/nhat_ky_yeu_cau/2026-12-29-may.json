@@ -38,8 +38,8 @@
   "hoi": "Sau phiên này đưa thẳng lên Golive, k qua máy cá nhân tôi nữa.",
   "ket_qua": "Thêm chế độ tự đưa lên: bản kiểm đạt trên GitHub thì máy chủ tự sao lưu, đổi bản và nhắn quản lý. Bật tắt bằng một nút trong Lịch sử Golive.",
   "loai_vd": "cho",
-  "van_de": "Phép thử cho thấy khóa vừa dán vào GitHub có thể đang có quyền ghi.",
-  "giai_phap": "Chủ dự án xem nhãn của khóa, nếu là Read/write thì xóa và dán lại, để trống ô cho phép ghi.",
+  "van_de": "Đường đưa bản cũ trên máy cá nhân chép đè lịch sử, sẽ làm mất các bản do máy chủ tự đưa lên.",
+  "giai_phap": "Đường cũ nay lấy lịch sử trên máy chủ làm gốc trước khi ghi, hai bên lệch nhau thì dừng.",
   "tt": "dang",
   "ban": "3.84",
   "ma": "viec/tu-len-that",
@@ -155,6 +155,30 @@
    {
     "ten": "Lên Golive 3.84",
     "luc": "2026-12-29T01:22"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-007",
+  "luc": "2026-12-29T01:29",
+  "xong_luc": "2026-12-29T01:35",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "3.85",
+  "ma": "viec/sau-384",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "hoi": "Khóa đang ghi Read-only",
+  "ket_qua": "Khóa trên GitHub đúng là chỉ đọc. Máy chủ xem được kho mã, không sửa được mã.",
+  "loai_vd": "",
+  "van_de": "Phép thử ghi kiểu chạy khô không cho biết khóa có quyền ghi hay không, nên báo nhầm.",
+  "giai_phap": "Xem nhãn Read-only trên trang GitHub, không dựa vào phép thử đó.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Xác nhận khóa chỉ đọc",
+    "luc": "2026-12-29T01:29"
    }
   ]
  }

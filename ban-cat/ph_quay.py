@@ -25,7 +25,7 @@ def ghi_lich_su(nk, ban, ve, so_ban, so_ve, duyet):
     try:
         p, luc = os.path.join(d, 'LICH-SU-GOLIVE.md'), time.strftime('%d/%m/%Y %H:%M')
         with open(p, encoding='utf-8', newline='') as f:
-            x = f.read()
+            x = V.lich_su_goc(f.read())
         x = x.replace(f'**{so_ban} (đang chạy)**', f'{so_ban} (đã quay lại)', 1)
         x, n = re.subn(rf'(?m)^\| {re.escape(so_ve)}(?: \(đã quay lại\))? \|', f'| **{so_ve} (đang chạy)** |', x, count=1)
         x, k = re.subn(rf'(?m)(^## {re.escape(so_ban)}, [\s\S]*?\*\*Lỗi phát hiện, chưa sửa\*\*[^\n]*\n)', lambda m: m[1] + f'- {luc}: đã quay lại bản {so_ve}, dữ liệu giữ nguyên.\n', x, count=1)
