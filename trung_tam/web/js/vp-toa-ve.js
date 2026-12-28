@@ -8,13 +8,16 @@
   const songSong = (h, t, R) => { const Z = don(h), X = don(cheo(Math.abs(Z[1]) > .95 ? [1, 0, 0] : [0, 1, 0], Z)), Y = cheo(Z, X), k = 1 / R, o = new Float32Array(16); [X, Y, Z.map(v => -v)].forEach((a, r) => { for (let c = 0; c < 3; c++) o[c * 4 + r] = a[c] * k; o[12 + r] = -cham(a, t) * k; }); o[15] = 1; return o; };
   const NUA = new Float32Array([.5, 0, 0, 0, 0, .5, 0, 0, 0, 0, .5, 0, .5, .5, .5, 1]), roi = m => VP.nhan(NUA, m);
 
-  /* Chương trình GLSL dùng lại giữa các bối cảnh cùng loại */
-  const kho = may => may._ctToa ||= (() => { const T = VP.TOA; return Object.fromEntries([['vo', T.dinh, T.to], ['kinh', T.dinh, T.kinh], ['nuoc', T.dinh, T.nuoc], ['troi', T.dinhTroi, T.troi], ['sau', T.dinhSau, T.sau], ['e', T.dinhE, T.e(HUONG)]].map(([k, a, b]) => [k, may.lap(a, b)])); })();
+  /* Chương trình GLSL dùng lại giữa các bối cảnh. Biên dịch cùng lúc và chờ không chặn màn, vì lần đầu mất chừng hai, ba giây */
+  VP.nauToa = async may => {
+    if (may._ctToa) return; const T = VP.TOA, gl = may.gl, x = gl.getExtension('KHR_parallel_shader_compile'), mo = [['vo', T.dinh, T.to], ['kinh', T.dinh, T.kinh], ['nuoc', T.dinh, T.nuoc], ['troi', T.dinhTroi, T.troi], ['sau', T.dinhSau, T.sau], ['e', T.dinhE, T.e(HUONG)]].map(([k, a, b]) => [k, may.lapMo(a, b)]);
+    for (let i = 0; x && i < 400 && !gl.isContextLost() && mo.some(([, m]) => !gl.getProgramParameter(m.p, x.COMPLETION_STATUS_KHR)); i++) await new Promise(r => setTimeout(r, 30)); may._ctToa = Object.fromEntries(mo.map(([k, m]) => [k, may.lapXong(m)]));
+  };
 
   VP.Vo = class {
     /* h: hình khối từ VP.Toa.xong(); bc: khai báo bối cảnh (nắng, trời, tâm...) */
     constructor(may, h, bc) {
-      this.may = may; this.bc = bc; this.ct = kho(may); this.tx = []; const gl = this.gl = may.gl; this.dem = []; const vb = d => { const b = gl.createBuffer(); this.dem.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); };
+      this.may = may; this.bc = bc; this.ct = may._ctToa; this.tx = []; const gl = this.gl = may.gl; this.dem = []; const vb = d => { const b = gl.createBuffer(); this.dem.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); };
       this.va = gl.createVertexArray(); gl.bindVertexArray(this.va); const nap = (d, i, n, k, c) => { vb(d); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, k, c, 0, 0); }; nap(h.p, 0, 3, gl.FLOAT, false); nap(h.n, 1, 4, gl.BYTE, false); nap(h.u, 2, 2, gl.FLOAT, false); nap(h.c, 3, 4, gl.UNSIGNED_BYTE, true);
       const N = VP.CL.nuoc, tinh = [], nuoc = []; for (let k = 0; k < h.i.length; k += 3) (h.n[h.i[k] * 4 + 3] === N ? nuoc : tinh).push(h.i[k], h.i[k + 1], h.i[k + 2]); this.nv = h.nv; this.nT = tinh.length; this.nN = nuoc.length; this.nK = h.g.length; this.vat = []; let dau = this.nT + this.nN + this.nK; const phu = []; for (const v of h.vat) { this.vat.push({ ...v, dau, so: v.i.length }); dau += v.i.length; phu.push(v.i); }
       const ix = new Uint32Array(dau); ix.set(tinh); ix.set(nuoc, this.nT); ix.set(h.g, this.nT + this.nN); this.vat.forEach((v, k) => ix.set(phu[k], v.dau)); const eb = gl.createBuffer(); this.dem.push(eb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); gl.bindVertexArray(null);

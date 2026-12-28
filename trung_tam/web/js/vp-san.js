@@ -83,7 +83,7 @@
       tivi(so) { may.gl.deleteTexture(may.tx.uAnh); may.tx.uAnh = may.hoa(VP.anhMan(VP.ANH, so), { muot: 1, mip: 1, a: 1 }); may.doi(); }, nut(k) { dich.d *= k; gioiHan(); }, _may: may, _dich: dich,
       /* Đổi bối cảnh tại chỗ: giữ máy vẽ, người, phòng; thay vỏ nhà và cách đi lại. Người gọi xếp lại người ngay sau đó. Lỗi thì giữ nguyên cảnh cũ */
       async doiCanh(ma) {
-        const k = ma === 'ngang' ? null : await VP.layCanh(ma), vo = k && new VP.Vo(may, k.hinh, k.bc); if (San.hong) return; re(null); theo = null; for (const b of bong.splice(0)) b.e.remove(); B = k?.bc || null; may.datVo(vo, B?.doi); luat = B ? new VP.LuatToa(canh, B) : new VP.Luat(canh); datTen(); goc.classList.toggle('toa', !!B); laToan = true; xepLuc = 0; dem = 0; cham = 0;
+        const k = ma === 'ngang' ? null : await VP.layCanh(ma); if (k) await VP.nauToa(may); const vo = k && new VP.Vo(may, k.hinh, k.bc); if (San.hong) return; re(null); theo = null; for (const b of bong.splice(0)) b.e.remove(); B = k?.bc || null; may.datVo(vo, B?.doi); luat = B ? new VP.LuatToa(canh, B) : new VP.Luat(canh); datTen(); goc.classList.toggle('toa', !!B); laToan = true; xepLuc = 0; dem = 0; cham = 0;
         if (W) { datLe(); const t = toan(); Object.assign(dich, t); Object.assign(M, t, yen ? {} : { d: t.d * 1.25 }); may.doi(); may.tinhMay(); }
       },
     }; return San;

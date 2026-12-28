@@ -67,5 +67,18 @@ with May360(0) as m:
     kt('không còn đi lại ngẫu nhiên', 'random' not in doc('web/js/vp-luat.js') and 'VP.rd' not in doc('web/js/vp-luat.js'))
     nd, do_ = doc('web/js/vp-nhan-dien.js'), doc('web/js/vp-do.js')
     kt('đồng phục không chọn ngẫu nhiên, đổi theo tháng', 'random' not in nd and 'VP.rd' not in nd.split('VP.songDiem')[0] and 'VP.muaCua' in nd and 'VP.dongPhuc(n.ph, n.nu, this.thangNay, p.h)' in doc('web/js/vp-luat.js'))
+    # ---------- Bối cảnh ----------
+    bc = doc('web/js/vp-boi-canh.js')
+    ma_bc = re.findall(r"\{ ma: '(\w+)', ten:", bc)
+    kt('có mặt bằng gốc và ít nhất hai bối cảnh nhiều tầng, đủ ảnh nhỏ .jpg dưới 20 KB', ma_bc[0] == 'ngang' and len(ma_bc) >= 3 and all(os.path.getsize(os.path.join(GOC, 'web', 'img', f'vp-canh-{b}.jpg')) < 20000 for b in ma_bc), ma_bc)
+    for b in ma_bc[1:]:
+        s = doc(f'web/js/vp-toa-{b}.js')
+        dat, tang = s.split('phong: {', 1)[1].split('}', 1)[0], [int(x) for x in re.findall(r'\w+: \[[-\d.]+, [-\d.]+, (\d)', s.split('phong: {', 1)[1].split('}', 1)[0])]
+        kt(f'bối cảnh {b}: đủ mọi phòng, có từ ba tầng', set(re.findall(r'(\w+): \[', dat)) == ma_ph and len(set(tang)) >= 3, (dat, tang))
+        cho = {k: float(v) for k, v in re.findall(r'\b(le|tra): \[([-\d.]+)', dat)}
+        kt(f'bối cảnh {b}: Phòng chờ và Lễ tân liền khối như mặt bằng gốc', abs(cho['tra'] - cho['le'] - 6.4) < .001, cho)
+    kt('tệp bối cảnh không vượt 300 dòng', all(doc('web/js/' + f).count('\n') <= 300 for f in os.listdir(os.path.join(GOC, 'web', 'js')) if f.startswith(('vp-toa', 'vp-boi'))))
+    kt('biển tên tòa nhà lấy tên công ty đang dùng, không ghi cứng', all('VP.tenCty()' in doc(f'web/js/vp-toa-{b}.js') and 'Hải Phong' not in doc(f'web/js/vp-toa-{b}.js') for b in ma_bc[1:]) and 'VP.logoRieng(' in doc('web/js/van-phong.js'))
+    kt('màn nói rõ phần nào thật, phần nào minh họa', 'xe cộ là hình minh họa' in doc('web/js/vp-khung.js'))
     kt('nội thất dùng đúng ba màu chính của thương hiệu', all(m in do_ for m in ('#0D2B4D', '#2C5D91', '#C99D3E')))
     kt('ảnh đại diện chỉ đọc trên máy người xem, không gửi đi', 'fetch' not in nd and 'POST' not in nd and 'toDataURL' not in nd)
