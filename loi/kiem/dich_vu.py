@@ -190,8 +190,19 @@ def kiem(t):
     r = buoc(ql, hb, 'khach_tra', nd='Đổi màu chủ đạo')
     ok('khách yêu cầu sửa: thêm một vòng, trừ ngày khách trễ khỏi phần mình', r[0] == 200 and (xem(hb)['khach_lan'], xem(hb)['tre_khach'], xem(hb)['tre_ngay']) == (1, 3, 4) and xem(hb)['so_vong'] == 2, xem(hb)['tre_ngay'])
     kl = ql.post('dv/hm', ten='Khách gửi ảnh', ben='khach', chia=True, dt_lam=dt1, han=ng(2))[1]['id']
+    r = loat(ql, [p1, kl], {'lam_id': t.id2})
+    ok('giao loạt có việc phía khách làm: báo rõ, không dòng nào đổi', r[0] == 400 and 'phía khách làm' in r[1]['loi'] and xem(p1)['lam_id'] == t.id1 and xem(kl)['lam_id'] is None, r)
+    ok('việc phía khách làm vẫn đổi loạt mức gấp được', loat(ql, [p1, kl], {'uu': 1})[1].get('so') == 2 and xem(kl)['uu'] == 1)
     loc = lambda **q: {h['id'] for h in ql.get('dv/hm', moi_trang=100, **q)[1]['ds']}  # noqa: E731
     ok('lọc theo bên, theo người phía khách', loc(ben='khach') == {kl} and loc(lam=f'k{dt1}') == {kl, hb} and kl not in loc(ben='hp') and loc(dk=0) == loc())
+    giu = t.sql('SELECT tt,han FROM dv_hm WHERE id=?', hb)[0]  # Tổng quan chỉ gọi là trễ khi phần đó đang ở phía mình, đúng như ô lọc Trễ hạn
+    t.sql('UPDATE dv_hm SET tt=2,han=? WHERE id=?', ng(-1), hb)
+    t.sql('UPDATE dv_hm SET han=? WHERE id=?', ng(-1), kl)
+    tq, tre = ql.get('dv/tong')[1], loc(tt='tre')
+    ok('Tổng quan: việc khách làm và việc chờ khách duyệt không nằm trong danh sách trễ của mình', not {kl, hb} & tre and {h['id'] for h in tq['tre_ds']} <= tre, [h['ten'] for h in tq['tre_ds']])
+    ok('Tổng quan: số trễ của từng người cộng lại bằng số trễ chung', sum(n['tre'] for n in tq['nguoi']) == tq['tre'] == len(tre), ([n['tre'] for n in tq['nguoi']], tq['tre'], len(tre)))
+    t.sql('UPDATE dv_hm SET tt=?,han=? WHERE id=?', *giu, hb)
+    t.sql('UPDATE dv_hm SET han=? WHERE id=?', ng(2), kl)
     for g in ('1', 'nguoi', 'ben', 'nhom', 'dk'):
         d = ql.get('dv/hm', gom=g, moi_trang=100)[1]
         khoa = [n['id'] for n in d['gom']]

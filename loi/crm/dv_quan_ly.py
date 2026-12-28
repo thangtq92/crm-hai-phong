@@ -29,6 +29,8 @@ def loat(db, user, b):
     bo_qua, han = len(set(ids)) - len(ds), dat.get('han')
     if dat.get('lam_id') and not han and (thieu := sum(not h['han'] and h['tt'] != dv.XONG for h in ds)):
         raise Loi(f'{thieu} hạng mục chưa có hạn. Chọn thêm hạn rồi giao lại')
+    if dat.get('lam_id') and (khach := [h['ten'] for h in ds if h['ben'] == 'khach' and h['tt'] != dv.XONG]):  # trước đây bỏ qua mà vẫn báo đã đổi
+        raise Loi(f'"{khach[0]}" là việc phía khách làm, không giao cho người mình được. Bỏ chọn rồi giao lại')
     chung = dat
     for h in ds:
         xong = h['tt'] == dv.XONG

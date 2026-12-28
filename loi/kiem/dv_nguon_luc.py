@@ -177,6 +177,12 @@ def kiem(t):
     vai(B, 'nv')
     ok('thêm sáu skill mẫu, bấm lại không trùng', ql.post(SK + '/mau', ma=[i['ma'] for i in ql.get(SK + '/mau')[1]['ds']])[1]['so'] == 6 and ql.post(SK + '/mau', ma=['bai'])[1]['so'] == 0 and all(i['co'] for i in ql.get(SK + '/mau')[1]['ds']))
     ko('mã mẫu lạ bị chặn', ql.post(SK + '/mau', ma=['x', {}]))
+    for k in ql.get(SK, moi_trang=100)[1]['ds']:
+        t.sql('UPDATE dv_sk SET tt=1 WHERE id=?', k['id'])
+        m = ql.get(SK + '/mot', id=k['id'])[1]
+        ql.post(SK, **{i: m[i] for i in ('id', 'ten', 'nhom', 'khi', 'khong', 'vao', 'buoc', 'ra', 'kiem', 'vd', 'link', 'duyet', 'updated', 'pb')}, mc=m['mc'].split(','), giu_id=B)
+        sau = ql.get(SK + '/mot', id=k['id'])[1]
+        ok(f"chỉ đổi người giữ thì skill đang dùng không về nháp: {k['ten']}", (sau['giu_id'], sau['tt'], sau['pb']) == (B, 1, m['pb']), (sau['giu_id'], sau['tt'], sau['pb']))
 
     # ---------- Sai kiểu, điểm mù, dữ liệu mẫu ----------
     POST = ('nl', 'nl/khung', 'ag', 'ag/cham', 'ag/loi', 'ag/bo', 'sk', 'sk/mau', 'sk/tt', 'sk/bo', 'sk/loi', 'sk/lenh', 'sk/dung', 'sk/kq', 'sk/khong')
