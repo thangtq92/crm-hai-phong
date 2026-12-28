@@ -1,12 +1,35 @@
 """Đổi hàng khi dự án nối POS Cake: mặc định không tạo đơn đổi ở CRM, bật riêng thì đơn đổi đi đúng đường lên đơn, tiền khớp hai bên."""
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+
 from .pos_gia_ghi import GiaGhi, cho, cho_phep, noi_day
+
+# Chạy hộp đổi hàng với khung giả, bấm nút cuối như App.form gửi tới: ô tiền là số, không phải chữ
+JS = r"""
+const rong = () => '';
+const x = { chan: 'Đơn lên ở nơi bán', goc: { status: 'Giao thành công', receiver: '', phone: '', address: '' }, khach: { name: 'Khách' }, dong: [{ id: 1, ma: 'AO', mau_sac: 'Đỏ', size: 'M', so_luong: 1, tra: 0, gia: 300000 }] };
+let hop, chep = '', loi = {};
+Object.assign(globalThis, { html: rong, icon: rong, o: rong, chon: rong, ddKhach: rong, soMang: rong, oNgay: rong, homNay: rong, congNgay: rong, MS: { oNguoi: rong, oMa: rong, ly_do_doi: [] }, fmt: { tien: n => n + 'đ', so: String },
+  $: () => loi, $$: () => [], api: { get: async p => p.endsWith('/doi') ? x : {} },
+  App: { co: () => true, taiMeta: async () => {}, meta: { san_pham: [], du_an: {} }, toast: rong, modal: h => { hop = h; }, chep: async s => { chep = s; } } });
+eval(require('fs').readFileSync(process.argv[2], 'utf8'));
+App.doiHang({ id: 7 }).then(() => hop.luu({ ly_do: 'Không vừa', receiver: 'Hoa', phone: '0900000001', address: '1 Phố Mẫu', pay: 'COD', note: '', thu_them: 200000, ship: 30000 }, {}))
+  .catch(e => { loi.textContent = e.message; }).then(() => console.log(JSON.stringify([chep, loi.textContent || ''])));
+"""
 
 
 def kiem(t):
     ok, q, ql, s1 = t.ok, t.sql, t.ql, t.s1
-    if s1.get('don/doi')[0] == 404 or not cho_phep(t):
+    if 'api_doi_hang' not in (t.kb.get('api') or []) or not cho_phep(t):
         ok('dự án không có đổi hàng hoặc không đẩy đơn: hồ sơ, đơn vẫn mở', s1.get('don')[0] == 200)
         return
+    if shutil.which('node'):
+        r = subprocess.run(['node', '-', os.path.join(t.du_an, 'web', 'js', 'doi-hang.js')], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        chep, loi = json.loads(r.stdout or '["", ""]')
+        ok('nút chép nội dung đơn đổi chép được, có tiền thu thêm và phí giao', 'Thu thêm 200000đ, phí giao 30000đ' in chep and not loi, (loi, r.stderr[-300:]))
     gia = GiaGhi()
     for ma, size, tien in (('BD901', 'M', 400000), ('BD901', 'L', 400000), ('BD902', 'M', 500000)):
         gia.them_bt(ma, 'Đỏ', size, ton=20, gia=tien)
@@ -24,7 +47,7 @@ def kiem(t):
     lay()
     ok('đơn gốc đã giao', q('SELECT status FROM orders WHERE id=?', goc)[0][0] == 'Giao thành công')
     did = q('SELECT id FROM don_dong WHERE order_id=?', goc)[0][0]
-    gui = {'goc_id': goc, 'tra': [{'dong_id': did, 'so_luong': 3}], 'dong': [mon('BD901', 'L', 1), mon('BD902', 'M', 2)], 'thu_them': 200000, 'ship': 30000, 'eta': '2030-01-01', 'ly_do': 'Không vừa size', 'ma_gui': 'dh1'}
+    gui = {'goc_id': goc, 'tra': [{'dong_id': did, 'so_luong': 3}], 'dong': [mon('BD901', 'L', 1), mon('BD902', 'M', 2)], 'thu_them': 200000, 'ship': 30000, 'eta': (dt.date.today() + dt.timedelta(days=3)).isoformat(), 'ly_do': 'Không vừa size', 'ma_gui': 'dh1'}
 
     def dem():
         return q("SELECT COUNT(*) FROM orders WHERE loai='Đổi'")[0][0], len(gia.lenh('tao'))

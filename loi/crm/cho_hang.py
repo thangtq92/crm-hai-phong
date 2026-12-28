@@ -43,7 +43,7 @@ def ten_mon(r):
 # ---------- Đọc ----------
 def _dang_cho(db):
     """Mọi lượt đang chờ của cả đội, ai ghi trước đứng trước. chan: vì sao chưa gọi được dù hàng về."""
-    ds = rows(db.execute(f"""SELECT w.*, c.name, c.phone, c.xung_ho, c.anh, c.dnc, c.status, c.owner_id, COALESCE(u.name,'') owner_name, COALESCE(NULLIF(s.ten,''),w.ma) ten, COALESCE(s.dang_ban,0) dang_ban,
+    ds = rows(db.execute(f"""SELECT w.*, c.name, c.phone, c.xung_ho, c.anh, c.dnc OR EXISTS(SELECT 1 FROM chan_so b WHERE b.phone=c.phone) dnc, c.status, c.owner_id, COALESCE(u.name,'') owner_name, COALESCE(NULLIF(s.ten,''),w.ma) ten, COALESCE(s.dang_ban,0) dang_ban,
         EXISTS(SELECT 1 FROM incidents i WHERE i.customer_id=c.id AND i.status='Đang xử lý') su_co
         FROM cho_hang w JOIN customers c ON c.id=w.customer_id LEFT JOIN users u ON u.id=c.owner_id LEFT JOIN san_pham s ON s.ma=w.ma WHERE {CON_CHO} ORDER BY w.created, w.id LIMIT ?""", (TOI_DA,)))
     for w in ds:
@@ -112,8 +112,9 @@ def _doc_mon(db, b):
 
 def ghi_cho(db, c, b, uid):
     """Thêm món khách chờ. Khách đang chờ đúng món đó rồi thì sửa số lượng, ghi chú, giữ nguyên chỗ trong hàng."""
-    if c['dnc'] or c['status'] in rules.DUNG_HAN:
-        raise Loi('Khách không muốn liên hệ nên không ghi chờ được' if c['dnc'] else f"Khách đang để {c['status']}. Đổi trạng thái trước rồi ghi chờ")
+    chan = c['dnc'] or db.execute('SELECT 1 FROM chan_so WHERE phone=?', (c['phone'],)).fetchone()  # số từng từ chối mà hồ sơ vẫn mở
+    if chan or c['status'] in rules.DUNG_HAN:
+        raise Loi('Khách không muốn liên hệ nên không ghi chờ được' if chan else f"Khách đang để {c['status']}. Đổi trạng thái trước rồi ghi chờ")
     mon, chu = _doc_mon(db, b), chuoi(b.get('ghi'), 300)
     d, ten = {k: mon[k] for k in ('ma', 'mau_sac', 'size', 'so_luong')} | {'ghi': chu}, ten_mon(mon)
     cu = one(db.execute(f'SELECT w.*, ({CON_CHO}) con FROM cho_hang w WHERE w.customer_id=? AND w.ma=? AND w.mau_sac=? AND w.size=? AND w.tt=?', (c['id'], d['ma'], d['mau_sac'], d['size'], 'cho')))
