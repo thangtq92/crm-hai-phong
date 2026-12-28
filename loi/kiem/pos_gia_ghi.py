@@ -385,21 +385,23 @@ def cho_phep(t):
     return ((t.kb.get('ket_noi') or {}).get('pancake') or {}).get('day') is True
 
 
-def du_an_day(t, day=True):
-    """Bản chép dự án đang kiểm, nối cửa hàng thử, cho phép đẩy đơn."""
+def du_an_day(t, day=True, that=False):
+    """Bản chép dự án đang kiểm, nối cửa hàng thử, cho phép đẩy đơn. that: giữ nguyên các khai báo POS Cake của dự án, chỉ thay cửa hàng."""
     d = du_an_thu(t)
     tep = os.path.join(d, 'du_an.json')
     with open(tep, encoding='utf-8') as f:
         kb = json.load(f)
+    if that:
+        kb['ket_noi']['pancake'] = {**t.kb['ket_noi']['pancake'], 'shop': '77'}
     kb['ket_noi']['pancake']['day'] = day
     with open(tep, 'w', encoding='utf-8') as f:
         json.dump(kb, f)
     return d
 
 
-def noi_day(t, gia, day=True, kho='kho-a', ngay=30):
+def noi_day(t, gia, day=True, kho='kho-a', ngay=30, that=False):
     """Mở máy, nối, lấy lượt đầu, bật chiều đẩy (day=False thì chỉ nối). Trả lay(quet=False) để kéo thêm một lượt. t.thu_da: thư mục dự án thử, để mở lại máy."""
-    t.thu_da = du_an_day(t)
+    t.thu_da = du_an_day(t, that=that)
     mo_may(t, gia.goc, t.thu_da)
     cu = lambda: t.sql('SELECT COALESCE(MAX(id),0) FROM nguon_chay')[0][0]
     t.ql.post(G + '/khoa', khoa=KHOA)
