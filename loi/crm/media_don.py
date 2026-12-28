@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 from . import core
 from . import media as M
 from .bc_chung import _ky
-from .bc_tuy_chinh import LAI
+from .bc_tuy_chinh import DU_SO, LAI
 from .core import Loi, bay_gio, chuoi, doc_int, hom_nay, one, rows
 from .doanh_so import DON, MUA, TINH
 from .media_kq import DU_KET_LUAN
@@ -176,11 +176,11 @@ def _cong(ds):
 
 
 def _theo_dang(ds):
-    """Loại video nào ra tiền: trung bình mỗi video. Dưới DU_KET_LUAN video thì du=False."""
+    """Loại video nào ra tiền: trung bình mỗi video. Dưới DU_KET_LUAN video hoặc cả nhóm dưới DU_SO đơn thì du=False."""
     nhom = {}
     for r in ds:
         nhom.setdefault(r['dang'], []).append(r)
-    kq = [dict(dang=k, so=len(g), du=len(g) >= DU_KET_LUAN, tb=round(sum(r['tien'] for r in g) / len(g)), **_cong(g)) for k, g in nhom.items()]
+    kq = [dict(dang=k, so=len(g), du=len(g) >= DU_KET_LUAN and sum(r['don'] for r in g) >= DU_SO, tb=round(sum(r['tien'] for r in g) / len(g)), **_cong(g)) for k, g in nhom.items()]
     return sorted(kq, key=lambda r: (not r['du'], -r['tb']))
 
 
@@ -207,7 +207,7 @@ def tinh(x):
     ds.sort(key=lambda r: (-r['tien'], -r['don'], -r['id']))
     moi, trang, dau = M.trang(x)
     het = db.execute('SELECT COUNT(*) FROM md_bai WHERE bo=0 AND mau=0 AND buoc>=? AND id NOT IN(SELECT value FROM json_each(?))', (M.DANG, json.dumps([*ma]))).fetchone()[0]
-    kq = dict(tu=tu, den=den, ngay=ngay, cac_ngay=NGAY_LAI, ds=ds[dau:dau + moi], tong=len(ds), trang=trang, moi=moi, theo_dang=_theo_dang(ds), du=DU_KET_LUAN, chua_gan=het, ma_trung=trung[:20],
+    kq = dict(tu=tu, den=den, ngay=ngay, cac_ngay=NGAY_LAI, ds=ds[dau:dau + moi], tong=len(ds), trang=trang, moi=moi, theo_dang=_theo_dang(ds), du=DU_KET_LUAN, du_don=DU_SO, chua_gan=het, ma_trung=trung[:20],
               hai=sum(r['hai'] for r in nhom), ca_ky=_cong(nhom), ro={**_cong(so.values()), **lai_mua.get(0, dict(khach=0, du=0, lai_mua=0))},
               chua={**_cong(chua), **{k: next((r['don'] for r in chua if r['ly'] == k), 0) for k in ('co_ma', 'khong_ma', 'ngoai_pos')}})
     return kq | ({'co_lai': LAI_DON is not None} if xem_lai else {})
