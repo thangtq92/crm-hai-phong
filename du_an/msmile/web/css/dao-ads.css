@@ -32,3 +32,10 @@
   .ta-nguon dl { grid-template-columns: 1fr; gap: 2px; } .ta-nguon dd { margin-bottom: 8px; } .ta-mot td, .ta-mot th { padding-inline: 6px; } .ta-cot { display: none; } .ta-nut .nut { flex: 1; }
 }
 @media (min-width: 861px) { .ta-ten b { -webkit-line-clamp: 3; } }
+/* Thẻ Mẫu và theo dõi */
+.mq-phan, [data-than] .nhac, .mq-khoi > :is(h2, p) { margin-bottom: 12px; } .mq-bang + .mo { margin-top: 12px; } .mq-khoi { margin-top: 24px; } .mq-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; } .mq-dau > p { flex: 1; margin: 0; } .mq-dau input { flex: 0 1 260px; margin-left: auto; }
+.mq-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 14px; } .mq-luoi .mq-thu { margin: 0; } .mq-thu > p { margin: 8px 0; } .mq-thu-dau { display: flex; justify-content: space-between; align-items: start; gap: 10px; } .mq-thu-dau h3 { margin: 0; overflow-wrap: anywhere; } .mq-kl { font-weight: 600; }
+.mq-tien { height: 8px; border-radius: 4px; background: var(--nen); overflow: hidden; } .mq-tien i { display: block; height: 100%; background: var(--chinh); }
+.mq-so { width: 100%; margin: 10px 0; border-collapse: collapse; } .mq-so th { color: var(--chu-mo); font-size: var(--chu-nho); font-weight: 500; } .mq-so :is(th, td) { padding: 5px 4px; text-align: right; } .mq-so :is(th, td):first-child { padding-left: 0; text-align: left; white-space: nowrap; }
+.mq-bang small { display: block; font-size: var(--chu-nho); white-space: normal; } .mq-bang p { margin: 2px 0 0; } .mq-ten { max-width: 340px; } .mq-ten b { overflow-wrap: anywhere; } .mq-ten small { color: var(--chu-mo); } .mq-cc { max-width: 380px; } .mq-lam { min-width: 200px; } .mq-lam :is(.nut, .tt) { margin-right: 6px; }
+@media (max-width: 860px) { .mq-ten, .mq-cc { max-width: none; } .mq-dau input { flex: 1 1 100%; margin: 0; } }

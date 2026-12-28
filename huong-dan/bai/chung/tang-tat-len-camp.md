@@ -65,6 +65,15 @@ Camp đang lãi có dòng nhắc nên nhân bản. Mở phần [[Nhân bản]] �
 
 Mở [[Tra cứu camp]]. Mỗi camp có kết quả Không ra đơn, Yếu, Đạt, Tốt hoặc Chi còn ít. Xem được theo mã hàng, Page và tài khoản, cả camp đã tắt.
 
+## Thử mẫu và ghi lại việc đã làm
+
+Mở [[Mẫu và theo dõi]].
+
+- [[Thử mẫu]]: đặt tên bài có mã hàng và số mẫu, ví dụ BD522-M03, để CRM tự nhận. Tên khác thì bấm [[Gắn mẫu]]. Bấm [[Tạo lần thử]], chọn 2 đến 4 mẫu và số đơn cần có. Bấm [[Bắt đầu]] rồi thì không đổi được nữa.
+- Chưa đủ đơn thì ghi Chưa kết luận. Đủ đơn mà chênh lệch chỉ do may rủi thì ghi Hòa.
+- [[Mẫu sắp nhàm]]: xem bài có tỷ lệ bấm giảm 3 ngày liền. CRM chưa có tần suất nên chưa kết luận mẫu nào sắp nhàm.
+- [[Làm theo lời khuyên]]: bấm [[Đã làm]], hoặc [[Không làm]] kèm lý do. Lời khuyên giống phần Quyết định ngày mai, chưa tính lãi thật.
+
 :::vi-du
 Một camp có ROAS 3 ngày là 2,49, hòa vốn 2,79. CRM khuyên giảm từ 240.000đ xuống 170.000đ mỗi ngày. Bạn giảm trên Facebook, đánh dấu Đã làm. Ngày mai xem lại cột 3 ngày.
 :::
