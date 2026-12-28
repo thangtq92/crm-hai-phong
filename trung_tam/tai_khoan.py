@@ -262,7 +262,7 @@ def toi(x):
     from . import boi_canh, so_yeu_cau, tro_ly
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    man = [*man, 'so-yeu-cau', 'lo-trinh'] if so_yeu_cau.duoc_xem(x.user) else man
+    man = [*man, 'so-yeu-cau', 'phong-claude', 'lo-trinh'] if so_yeu_cau.duoc_xem(x.user) else man
     nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
     return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': goi_thue.loc_man([*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)]), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
