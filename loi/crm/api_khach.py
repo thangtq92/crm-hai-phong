@@ -16,7 +16,7 @@ TEN_O = {'name': 'Tên', 'phone': 'SĐT', 'xung_ho': 'Xưng hô', 'area': 'Khu v
          'current_product': 'Đang dùng', 'budget': 'Ngân sách',
          'solution': 'Giải pháp', 'concern': 'Băn khoăn', 'lost_reason': 'Lý do chưa mua', 'consent': 'Đồng ý chăm sóc',
          'consent_channel': 'Kênh', 'consent_time': 'Giờ liên hệ', 'remaining': 'Lượng còn', 'runout': 'Dự kiến hết', 'note': 'Ghi chú',
-         'gioi_thieu': 'Người giới thiệu', 'anh': 'Ảnh đại diện', **ho_so.TEN}
+         'gioi_thieu': 'Người giới thiệu', 'anh': 'Ảnh đại diện', 'link_fb': 'Link Facebook', **ho_so.TEN}
 
 TU_BANG = ' FROM customers c LEFT JOIN users u ON u.id=c.owner_id'
 
@@ -299,6 +299,8 @@ def _doc_ho_so(b, cu=False):
         d['xung_ho'] = b['xung_ho']
     if 'anh' in b:
         d['anh'] = api_anh.ma_hop_le(b['anh'])
+    if 'link_fb' in b:
+        d['link_fb'] = ho_so.link_fb(b['link_fb'])
     if 'consent' in b:
         if b['consent'] not in CONSENT:
             raise Loi('Chọn khách có đồng ý nhận chăm sóc hay không')

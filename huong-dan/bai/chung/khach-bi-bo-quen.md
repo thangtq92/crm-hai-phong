@@ -4,7 +4,7 @@ hoi: Có khách nào đang không ai chăm không?
 tom: Một ô ở màn Hiệu quả chăm lại chỉ ra ba kiểu khách bị bỏ quên, bấm vào là thấy danh sách.
 ai: truong_nhom, quanly
 man: cham-lai, khach
-tep: loi/web/js/ho-so.js, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js
+tep: loi/web/js/ho-so.js, loi/web/js/khach-360.js, loi/crm/khach_360.py, loi/crm/khach_360_goi_y.py, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js
 tiep: chia-khach-cu, doc-so-moi-sang
 ---
 Khách mất nhiều nhất không phải vì từ chối, mà vì không ai được nhắc gọi. CRM gom họ vào một ô tên [[Khách đang rơi khỏi quy trình]].
@@ -56,6 +56,17 @@ nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải 
 tab | Các phần | Lịch sử, đơn hàng, việc, sự cố của riêng khách này.
 gan | [[Gần đây]] | Những lần nói chuyện gần nhất và ai đã nói.
 :::
+
+## Xem khách 360 độ trước khi gọi
+
+Trong hồ sơ, bấm phần [[360 độ]]. Mua hàng, tin nhắn, cuộc gọi, hoàn hàng và lịch chăm nằm chung một chỗ.
+
+1. Đọc tối đa ba việc nên làm ở trên cùng. Bấm [[Vì sao]] để xem đúng tin nhắn, đơn hay cuộc gọi dẫn tới lời gợi ý, bấm tiếp để mở chỗ gốc.
+2. Xem [[Sở thích, thói quen]]: màu, size, mức giá, giờ khách hay rảnh. Bấm vào từng ô để xem lấy từ đâu.
+3. Xem [[Khách ngại gì]] để chuẩn bị câu trả lời trước khi gọi.
+4. Có trang Facebook của khách thì bấm [[Thêm link]] rồi dán vào. CRM không tự tìm trang cá nhân của khách.
+
+Lời nhắn soạn sẵn chỉ để chép, CRM không tự gửi. Phần nào chưa có số liệu thì CRM để trống, không đoán.
 
 :::do
 Ô này báo mọi khách gọi được đều đã có người phụ trách và có lịch chăm.

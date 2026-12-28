@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS chat_ai_ngay(ngay TEXT PRIMARY KEY, lan INTEGER NOT N
 CREATE TABLE IF NOT EXISTS chat_bao(id INTEGER PRIMARY KEY, hoi_id TEXT NOT NULL, loai TEXT NOT NULL, khoa TEXT NOT NULL, luc TEXT NOT NULL, UNIQUE(hoi_id, loai, khoa));
 CREATE TABLE IF NOT EXISTS chat_nguoi(uid INTEGER PRIMARY KEY, da_xem INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS i_chat_luc ON chat_hoi(khach_luc);
+CREATE INDEX IF NOT EXISTS i_chat_sdt ON chat_hoi(sdt) WHERE sdt<>'';
 CREATE INDEX IF NOT EXISTS i_chat_cn ON chat_hoi(cap_nhat);
 CREATE INDEX IF NOT EXISTS i_chat_tai ON chat_hoi(page_id, cap_nhat) WHERE can_tai=1;
 CREATE INDEX IF NOT EXISTS i_chat_tin ON chat_tin(hoi_id, luc);

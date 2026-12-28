@@ -109,7 +109,7 @@
   const viecToiHan = d => d.viec.find(t => t.status === 'cho' && !VIEC_KHAC.includes(t.kind) && t.due <= homNay());
   const viecHen = d => d.viec.find(t => t.status === 'cho' && !VIEC_KHAC.includes(t.kind));
   const loiNhan = t => t.milestone == null ? '' : ((App.meta.kich_ban[t.kind] || []).find?.(m => m.moc === t.milestone)?.loi || '');
-  const cacTab = d => [['tong', 'Tổng quan'], ['lich-su', 'Lịch sử', d.lich_su_tong], ['don', 'Đơn hàng', d.don.length], ['viec', 'Việc', d.viec.length], ['su-co', 'Sự cố', d.su_co.length]];
+  const cacTab = d => [['tong', 'Tổng quan'], ['360', '360 độ'], ['lich-su', 'Lịch sử', d.lich_su_tong], ['don', 'Đơn hàng', d.don.length], ['viec', 'Việc', d.viec.length], ['su-co', 'Sự cố', d.su_co.length]];
 
   /* ---------- Đầu hồ sơ ---------- */
   /* Số hay hoàn: nhắc trước khi gọi, để lúc chốt xin tiền trước */
@@ -220,6 +220,7 @@
     const nutThem = (lam, ten, ic = 'them') => html`<div class="hs-tren"><button type="button" class="nut be" data-lam="${lam}">${icon(ic)}${ten}</button></div>`;
     ({
       tong: () => ve(host, veTong(d)),
+      360: () => { ve(host, html`<div class="xuong-cho" role="status" aria-label="Đang tải"><i></i><i></i></div>`); App.khach360(S, host); },
       'lich-su': () => veLichSu(S),
       don: () => {
         chia('', [...d.don].sort((a, b) => a.created < b.created ? 1 : a.created > b.created ? -1 : b.id - a.id), veDon, trong('Chưa có đơn'));
@@ -446,7 +447,7 @@
       canh: html`<div class="nhac do ca hs-tuchoi" role="alert" hidden>${icon('canh')}<div>Lưu xong sẽ dừng mọi lịch gọi và chăm sóc của khách. Chỉ quản lý mở lại được.</div></div>`,
       nv: !sua && App.co('khach_giao') ? o('Phụ trách', chon('owner_id', m.users.filter(u => u.active).map(u => [u.id, App.tenRo(u)]), '', { rong: 'Chưa giao' })) : '',
     };
-    const coBan = html`${o('Người giới thiệu', chu('gioi_thieu', c.gioi_thieu))}${o('Khu vực', chu('area', c.area))}${o('Tuổi', chu('age', c.age))}${o('Chiến dịch', chu('campaign', c.campaign))}${o('Bài quảng cáo', chu('ad_content', c.ad_content))}${o('Ghi chú', vung('note', c.note), { ca: true })}`;
+    const coBan = html`${o('Link Facebook', html`<input name="link_fb" type="text" inputmode="url" value="${c.link_fb}" maxlength="300" autocomplete="off" placeholder="Dán địa chỉ trang của khách">`)}${o('Người giới thiệu', chu('gioi_thieu', c.gioi_thieu))}${o('Khu vực', chu('area', c.area))}${o('Tuổi', chu('age', c.age))}${o('Chiến dịch', chu('campaign', c.campaign))}${o('Bài quảng cáo', chu('ad_content', c.ad_content))}${o('Ghi chú', vung('note', c.note), { ca: true })}`;
     /* Ô riêng của dự án, vẽ theo kiểu khai báo. Ô "cung" nằm ngay dưới ô chính; ô có "khi" chỉ hiện khi đúng điều kiện */
     const oKiem = t => {
       const mo = !t.khi || hoSo.hop(t.khi, c), khoa = sua && !mo && t.cho; // dấu hiệu mới thêm khi sửa: lưu trước, xác nhận sau
