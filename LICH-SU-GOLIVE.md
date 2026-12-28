@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.83 (đang chạy)** | 29/12/2026 01:02 | Sổ yêu cầu có thẻ Duyệt việc: lấy việc mới từ tài liệu Google, tick duyệt rồi mới làm; mỗi dòng có ảnh người yêu cầu | ge9a5cf02 |
+| **3.84 (đang chạy)** | 29/12/2026 01:22 | Tự đưa bản mới lên từ GitHub, bật tắt ngay trong CRM; mốc giờ ở Bảng công đọc được | g2611bddd |
+| 3.83 | 29/12/2026 01:02 | Sổ yêu cầu có thẻ Duyệt việc: lấy việc mới từ tài liệu Google, tick duyệt rồi mới làm; mỗi dòng có ảnh người yêu cầu | ge9a5cf02 |
 | 3.82 | 29/12/2026 00:04 | Sổ yêu cầu; Đơn hàng có cột Tỷ lệ hoàn; tiêu đề bảng xanh đậm, đứng yên khi cuộn; Sức khỏe hệ thống bấm ô số ra bảng từng giờ | g612509b5 |
 | 3.81 | 28/12/2026 22:17 | Ô lọc mọi màn đổi thành Tất cả, hiện đủ chữ trên điện thoại; Lưu rồi lên đơn chắc hơn; cổng đối tác tắt thì nói rõ | g09ed16da |
 | 3.80 | 28/12/2026 21:34 | Hàng lọc Đơn hàng gọn hơn; Chat tự mở lại khi trang còn ở bản cũ; lỗi do trang cũ không ghi Sổ lỗi | ga2ee07d3 |
@@ -111,6 +112,24 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.84, 29/12/2026 01:22
+
+**Cập nhật**
+- Lịch sử Golive có nút Bật tự đưa lên: bản nào kiểm đạt trên GitHub thì máy chủ tự sao lưu rồi đổi bản, không cần máy cá nhân.
+- Bản có đụng quyền, lương, giá, tiền quảng cáo vẫn chờ bấm duyệt, CRM nhắn khi có bản chờ.
+- Lên xong, quản lý nhận tin trong CRM. Lên không được thì người duyệt nhận tin kèm lý do.
+
+**Đã sửa lỗi**
+- Bảng công: mốc giờ hiện tại trên tiêu đề bảng chữ trắng nền vàng, nay đọc được.
+
+**Lỗi phát hiện, chưa sửa**
+- Hình trong hướng dẫn còn giao diện cũ của các bảng.
+
+**Nguy cơ còn lại**
+- Phần tự đưa lên chỉ chạy khi máy chủ đã cài chương trình lấy bản. Chưa cài thì màn báo rõ.
+- Ai ghi được vào kho mã trên GitHub là đưa được mã lên, nên tài khoản GitHub cần bật đăng nhập hai lớp.
+- Bản quay lại: `/root/truoc-g2611bddd.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.83, 29/12/2026 01:02
 
