@@ -77,6 +77,9 @@ def danh_muc(t):
     ok('thêm mã mới thì chưa duyệt giá', st == 200 and r == dict(ma='kem', gia_duyet=0), r)
     ok('trùng mã khác hoa thường, mã sai, thiếu tên', all(ql.post('san_pham/luu', moi=True, **b)[0] == 400 for b in (
         dict(ma='KEM', ten='A'), dict(ma='a b', ten='A'), dict(ma='ab', ten=''))))
+    co_dau = ql.post('san_pham/luu', moi=True, ma='ỦTÓC', ten='Ủ tóc')[0], ql.post('san_pham/luu', moi=True, ma='ủtóc', ten='Ủ tóc hai')
+    ok('trùng mã có dấu khác hoa thường', co_dau[0] == 200 and co_dau[1][0] == 400 and 'ỦTÓC đã có' in co_dau[1][1]['loi'], co_dau)
+    t.sql("DELETE FROM san_pham WHERE ma IN('ỦTÓC','ủtóc')")
     ok('sửa mã không có', ql.post('san_pham/luu', ma='khong-co', ten='A')[0] == 404)
     ok('tìm không dấu, lọc chưa duyệt', [s['ma'] for s in ds(q='kem u')['ds']] == ['kem'] and [s['ma'] for s in ds(loc='chua_duyet')['ds']] == ['kem'])
 

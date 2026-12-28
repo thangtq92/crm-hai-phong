@@ -3,7 +3,7 @@ import datetime as dt
 import json
 import re
 
-from . import api_san_pham, du_an
+from . import api_san_pham, du_an, hang
 from .api_san_pham import XEM
 from .core import Loi, bay_gio, bo_dau, chuoi, doc_int, hom_nay, route, rows
 from .nguon import cau_hinh, pancake as pc, pk_kho, pk_len
@@ -116,7 +116,7 @@ def _trang(x, ds):
     return trang, ds[(trang - 1) * moi:trang * moi]
 
 
-CON = (('d7', 0, 7), ('d14', 8, 14), ('d30', 15, 30), ('d90', 31, 90), ('dai', 91, 10**9))  # số ngày còn bán được
+CON = (('d7', 0, 7), ('d14', 8, 14), ('d30', 15, 30), ('d90', 31, 90), ('dai', 91, float('inf')))  # số ngày còn bán được
 
 
 def _con_lau(s, toc):
@@ -224,7 +224,7 @@ def _dong(s, tung_kho, toc):
 def ton_mot_ma(x):
     """Tồn một mã trong CRM, cộng theo màu và size viết giống màn Sản phẩm. co=False: chưa có số cho mã này. o[].ban=None: có mẫu nhưng khóa không xem được số."""
     ma, (kq, _) = chuoi(x.q.get('ma'), 40), _tinh_hinh(x.db)
-    s = x.db.execute('SELECT ma,mau_sac,size FROM san_pham WHERE lower(ma)=lower(?)', (ma,)).fetchone()
+    s = hang.tim_ma(x.db, ma)
     if not s:
         raise Loi('Không tìm thấy sản phẩm', 404)
     bt = [b for b in _bien_the(x.db, ma=s['ma']) if not b['ngung']] if kq['co'] else []
