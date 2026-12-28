@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 
 os.environ['HP_TB_NHIP'] = '1'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,6 +30,12 @@ with May360(0) as m:
     m.crm('DELETE FROM thanh_vien')
     for ai, ma, noi in ((('gd'), 'hai', None), ('tn', 'mot', None), ('a', 'mot', 1), ('b', 'mot', 2)):  # gd KHÔNG thuộc dự án mot
         m.crm('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id) VALUES(?,?,?)', I[ai], D[ma], noi)
+    # Lúc máy vừa mở, luồng nền lấy số của từng dự án rồi ghi đè so_ngay, so_nay. Chờ đủ cả bốn dự án mới chèn số mẫu, không thì số mẫu bị xóa mất
+    for _ in range(200):
+        if m.crm('SELECT COUNT(*) FROM so_nay WHERE toan_bo IS NOT NULL')[0][0] >= len(D):
+            break
+        time.sleep(.1)
+    kt('các dự án đã được lấy số lần đầu', m.crm('SELECT COUNT(*) FROM so_nay WHERE toan_bo IS NOT NULL')[0][0] >= len(D), D)
     # 10 triệu, 10 đơn, 4 khách mỗi ngày, từ giữa năm trước tới hết hôm qua
     m.crm("""WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM n WHERE i<?) INSERT OR REPLACE INTO so_ngay(du_an_id,ngay,khoa,gia_tri,luc)
         SELECT d.id,date('2030-07-01','+'||i||' day'),k.a,k.b,'x' FROM n,(SELECT 'doanh_so' a,10000000 b UNION SELECT 'don_moi',10 UNION SELECT 'khach_moi',4) k,du_an d WHERE d.ma IN('mot','hai')""", (dt.date(2031, 2, 11) - dt.date(2030, 7, 1)).days)

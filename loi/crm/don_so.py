@@ -4,7 +4,7 @@ Màn Đơn hàng cộng theo nhóm trong một câu SQL, rồi mọi số đếm
 don_so.han là ngày hẹn giao của đơn chưa xong, NULL khi đơn đã xong: trễ hẹn = han trước hôm nay."""
 import json
 
-from . import core, don_pos, don_xl, muc_don, san_so
+from . import core, don_pos, don_xl, hang, muc_don, san_so
 from .core import cong_ngay, hom_nay, nho
 from .doanh_so import CON_HIEU_LUC, TINH, TRONG, nhap  # noqa: F401
 from .nguon import pancake as pc
@@ -144,6 +144,38 @@ def dem_tab(g, loc, tt, tach):
             tinh_['cu'] += so * (not p['nhap'])
             tinh_['tien_cu'] += tien
     return dem, muc, kq, tinh_, nhom
+
+
+CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma=? AND tang=0)'  # đơn có bán mã này; hàng tặng kèm không tính là chốt
+MA_TOI_DA = 300
+
+
+def ma_ban(db, dk, a, nhom, tre, dang=''):
+    """[{ma, ten, so}] số đơn của từng mã sản phẩm trong các đơn khớp dk và thuộc nhom, mã nhiều đơn trước. dang: mã đang chọn, luôn có mặt kể cả khi 0 đơn."""
+    def lam():
+        dk_, a_ = [*dk, '+o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
+        # CROSS JOIN: đi từ sổ đơn sang dòng hàng, xem ngắn ngày thì chỉ đọc đơn của ngày đó. Để máy tự chọn thì nó đọc hết bảng dòng hàng
+        nguon = bang(dk_).replace('don_so o', 'don_so o CROSS JOIN don_dong d ON d.order_id=o.id AND d.tang=0', 1)
+        return db.execute(f'SELECT d.ma, COUNT(DISTINCT o.id) {nguon} GROUP BY d.ma ORDER BY 2 DESC, d.ma LIMIT {MA_TOI_DA}', a_).fetchall()
+    ds = nho(db, 'don_ma', (hom_nay(), *dk, *a, tuple(nhom), tre), lam, 8)
+    ten = nho(db, 'don_ma_ten', (), lambda: hang.ten_sp(db))
+    if dang and all(m != dang for m, _ in ds):
+        ds = [*ds, (dang, 0)]
+    return [dict(ma=m, ten=ten.get(m) or m, so=n) for m, n in ds]
+
+
+def dem_loc(db, dk, a, g, loc_them, loc, tt, tach, ma_sp):
+    """Số đếm cho ô chọn Page và ô chọn mã sản phẩm: theo mọi điều kiện đang lọc trừ chính ô đó, nên chọn mã là thấy đơn đến từ Page nào, chọn Page hay tình trạng là thấy mã nào chốt nhiều.
+    dk, a: điều kiện chưa có mã sản phẩm. g: các nhóm (cong) đã lọc mã, chưa lọc loc_them. Trả {page: [...], ma_sp: [...]}, giá trị đang chọn luôn có mặt."""
+    khac = [d for d in g if don_xl.khop(d[0], {k: v for k, v in loc_them.items() if k != 'page'})]
+    giu, tre = set(dem_tab(khac, loc, tt, tach)[-1]), loc == 'tre'
+    page, dang = don_xl.dem((d[0], d[4] if tre else d[2]) for d in khac if d[1] in giu)['page'], loc_them.get('page')
+    page = [p for p in page if p['so'] or p['ma'] == dang]
+    if dang and all(p['ma'] != dang for p in page):
+        page.append(dict(ma=dang, ten=next((n['page_ten'] for n in cac_nhom(db).values() if n['page'] == dang), dang), so=0))
+    chua_ma = cong(db, dk, a) if ma_sp else g
+    nhom = dem_tab([d for d in chua_ma if don_xl.khop(d[0], loc_them)], loc, tt, tach)[-1]
+    return dict(page=page, ma_sp=ma_ban(db, dk, a, nhom, tre, ma_sp))
 
 
 XEP = {'moi': 'o.created', 'di': 'o.di', 'tien': 'o.total', 'cod': 'o.cod', 'so_don': 'o.so_don'}
