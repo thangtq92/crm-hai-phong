@@ -93,7 +93,7 @@ def xem(x):
 def them(x):
     """{loai: cho | cam, dai, ngay, ghi, chac}. chac: đã đọc lời nhắc và vẫn muốn chặn nơi có người của mình."""
     loai, n = x.body.get('loai'), _dai(x.body.get('dai'))
-    if loai not in TEN:
+    if loai not in tuple(TEN):  # tuple: kiểu lạ như danh sách thì cũng chỉ là chưa đúng
         raise Loi('Chọn cho qua hay chặn')
     if n.is_loopback or n.is_unspecified or n.is_multicast:
         raise Loi('Địa chỉ này không dùng được ở đây')

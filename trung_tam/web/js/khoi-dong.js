@@ -126,6 +126,13 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* b
 addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.target.nextElementSibling.textContent = thuNgay(e.target.value); });
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
 addEventListener('mousedown', e => { if (e.target.matches?.('dialog.keo')) e.target.thuDong(); });
+/* Google trả về /admin?code&state sau khi nối Drive: cất lại cho sao-luu.js, xóa khỏi thanh địa chỉ ngay, mở đúng mục Sao lưu.
+   Phải đọc ở đây: sao-luu.js tải sau, tới lượt nó thì App.mo đã xóa phần này */
+const _gg = new URLSearchParams(location.search);
+if (QT && _gg.has('state') && (_gg.has('code') || _gg.has('error'))) {
+  App.tuGoogle = { code: _gg.get('code') || '', state: _gg.get('state') };
+  history.replaceState(null, '', '/admin#cai-dat-ht?muc=sl');
+}
 App.mo();
 /* Nút Phóng to, Về đầu trang, thanh cuộn trên đầu bảng: không cần cho lần hiện đầu nên tải khi trang đã mở xong */
 addEventListener('load', () => { for (const t of ['phong-to', 'cot']) taiJs(`/tt/js/${t}.js`).catch(() => { }); });

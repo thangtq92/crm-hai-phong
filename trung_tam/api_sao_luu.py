@@ -88,7 +88,7 @@ def ung_dung(x):
             raise ValueError
     except (ValueError, KeyError, TypeError, AttributeError):
         raise Loi('Tệp chưa đúng. Tạo ứng dụng loại “Web application” rồi tải tệp JSON về') from None
-    if _ve(x) not in d.get('redirect_uris', []):
+    if _ve(x) not in (ds if isinstance(ds := d.get('redirect_uris'), list) else ()):
         raise Loi(f'Ứng dụng này chưa khai địa chỉ quay về {_ve(x)}. Thêm vào “Authorized redirect URIs” rồi tải lại tệp')
     K.ghi(K.QUYEN, {'client_id': cid, 'client_secret': sec})
     nhat_ky(x.user['id'], VIEC, 'Khai ứng dụng Google cho sao lưu')

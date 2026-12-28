@@ -129,7 +129,7 @@ with May(8741) as m:
 
     # ---------- Danh sách cho qua ----------
     kt('dải quá rộng, địa chỉ sai, số ngày sai đều bị từ chối', [them(loai='cho', **o)[0] for o in ({'dai': '0.0.0.0/0'}, {'dai': '8.0.0.0/8'}, {'dai': '::/0'}, {'dai': 'abc'}, {'dai': ''}, {'dai': '127.0.0.1'}, {'dai': CN, 'ngay': 0}, {'dai': CN, 'ngay': 9999}, {'dai': ['x']})] == [400] * 9
-       and them(loai='la', dai=CN)[0] == 400 and xem()['cho'] == [])
+       and [them(loai=k, dai=CN)[0] for k in ('la', ['cho'], {}, None)] == [400] * 4 and xem()['cho'] == [])
     kt('thêm dải cho qua thì vào được ngay', them(loai='cho', dai='192.0.2.0/24')[0] == 200 and tu(CN).get('/')[0] == 200 and tu(XA).get('/')[0] == 403)
     i = xem()['cho'][0]
     kt('có người thêm, ghi chú, hạn dùng', i['ai'] == 'Người chu' and i['ghi'] == 'thử' and i['con'] and i['dai'] == '192.0.2.0/24', i)

@@ -97,8 +97,9 @@
       timCaiDat(el, D);
       const than = $('[data-than]', el);
       await phan[k](than, D);
-      const nav = $('.ch-khung nav', el); if (dienThoai()) nav.scrollLeft = $('[aria-current]', nav).offsetLeft - 60;
-      if (_chiTiet) { const c = _chiTiet; _chiTiet = ''; const x = $$('.ch-dong, .ch-l, .ch-chung label', than).find(i => $('b, span', i)?.textContent.trim() === c); if (x) { x.scrollIntoView({ block: 'center' }); x.classList.add('ch-sang'); } }
+      const nav = $('.ch-khung nav', el), cuon = f => setTimeout(() => el.isConnected && f()); /* lúc này màn chưa gắn vào trang, cuộn ngay thì không ăn */
+      if (dienThoai()) cuon(() => { nav.scrollLeft = $('[aria-current]', nav).offsetLeft - 60; });
+      if (_chiTiet) { const c = _chiTiet; _chiTiet = ''; const x = $$('.ch-dong, .ch-l, .ch-chung label', than).find(i => $('b, span', i)?.textContent.trim() === c); if (x) { cuon(() => x.scrollIntoView({ block: 'center' })); x.classList.add('ch-sang'); } }
       on(than, 'change', Object.keys(D.chon).map(i => `[name=${i}]`).join(), async s => { if (await App.lam(null, async () => { await api.post('/tt/api/cai-dat-ht', { khoa: s.name, gia_tri: +s.value }); return true; }, 'Đã lưu')) { D[s.name] = +s.value; if (s.name === 'mk') App.me.mk_it = Math.max(10, +s.value); } else s.value = D[s.name]; });
     },
   });
