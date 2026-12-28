@@ -167,7 +167,9 @@ def nguoi_ngoai(may, chu, a, b, d, rt, dau):
     kq = song([lambda p=p, q=q: (p, d.p(p, **{**them, **q})) for p in post for q in bo[:4] + [dict(p=phong, ids=[tin], tin=tin, id=tin, nguoi=[d.id]), dict(id=viec, viec='xoa', cha_id=viec, phoi=[d.id], ai=d.id)]])
     sau = chup()
     dem = {}
-    for _, x in kq:
+    for p, x in kq:
+        if p == '/tt/api/phong-claude/nhip':
+            continue  # đường này nhận bằng khóa riêng, thiếu khóa thì trả 401 dù đang đăng nhập
         dem[x[0]] = dem.get(x[0], 0) + 1
     print('người ngoài ghi, mã trả về:', dem)
     ok('?', 'người ngoài vẫn đang đăng nhập trong suốt lượt ghi', not dem.get(401) and dem.get(429, 0) < len(kq) / 5, dem)

@@ -3,6 +3,7 @@
 Cần hỏi: mở một đường nhận tiến độ từ Claude ở ngoài gửi vào, chỉ dùng được bằng khóa do chủ dự án tự tạo
 
 **Cập nhật**
+- Gồm luôn phần của bản 3.87: thêm, sửa, xóa yêu cầu trong Sổ yêu cầu, bốn mức ưu tiên, ảnh từ tài liệu Google, mức Tự lên tất cả.
 - Phòng Claude: hình phòng máy cho thấy Claude đang làm gì, luồng nào tới bước nào, việc nào chờ bạn. Chỉ người giao việc xem được.
 - Đơn hàng: tỷ lệ hoàn chỉ lấy số của POS Cake, số hoàn nhiều hiện đỏ kèm chữ. Lọc theo nhiều mã, xem tình trạng thu COD.
 - Đơn của khách hay hoàn hoặc thiếu địa chỉ phải gọi xác nhận trước khi gửi.
