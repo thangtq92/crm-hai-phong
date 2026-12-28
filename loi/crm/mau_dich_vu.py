@@ -97,6 +97,6 @@ def xoa(db):
     db.execute('DELETE FROM dv_gd WHERE mau=1 AND id NOT IN(SELECT gd_id FROM dv_hm WHERE gd_id IS NOT NULL AND bo=0)')
     db.execute('UPDATE dv_gd SET mau=0 WHERE mau=1')
     nv = '(SELECT id FROM users WHERE mau=1)'
-    for bang, cot in (('dv_hm', 'lam_id'), ('dv_hm', 'duyet_id'), ('dv_hm', 'boi'), ('dv_buoc', 'user_id'), ('dv_tri', 'boi')):
+    for bang, cot in (('dv_hm', 'lam_id'), ('dv_hm', 'duyet_id'), ('dv_hm', 'boi'), ('dv_buoc', 'user_id'), ('dv_tri', 'boi'), ('dv_bct', 'sua_boi'), ('dv_bct_ban', 'duyet_id')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')
     return so
