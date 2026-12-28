@@ -118,7 +118,7 @@ App.mo = async () => {
       <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map((i, k) => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>${sua && k === 1 ? html`<button type="button" class="cong-nhanh" data-cong aria-haspopup="menu" aria-label="Tạo nhanh"><i>${icon('them')}</i></button>` : ''}`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
   const doiMk = () => App.doiMatKhau(), toiLa = App.trungTam ? [{ ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }] : [];
-  const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
+  const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } App.NB?.quen?.(); return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
   /* Sang dự án khác thì giữ nguyên màn đang xem; dự án kia không có màn đó thì tự về màn đầu */
   const chuyen = b => App.menu(b, [...daCo.ds.map(d => ({ ten: d.ten, anh: d.logo, icon: 'hop', dang: d.ma === MA, lam: () => { if (d.ma !== MA) App.roi(d.duong + (App.hien ? '#' + App.hien : '')); } })),
     (daCo.tong_quan || daCo.nhan_su) && { ten: 'Quản trị', icon: 'caidat', lam: () => App.roi('/admin') }]);

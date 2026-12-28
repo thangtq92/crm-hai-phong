@@ -28,7 +28,8 @@
       mo: d => NB.chonNguoi($('[data-chon]', d), { chon, phong: true }),
       luu: async f => {
         if (!chon.size) throw new Error('Chọn người hoặc nhóm để chuyển tới'); if (chon.size > 10) throw new Error('Mỗi lần chuyển tới nhiều nhất 10 nơi');
-        const r = await NB.goi('chuyen', kem({ ds: ds.map(t => t.id), phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }));
+        const than = { ds: ds.map(t => t.id), phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }; let r;
+        try { r = await NB.goi('chuyen', kem(than)); } catch (e) { if (e.ma !== 409 || !than.phong.some(i => S.phong.get(i)?.ngoai) || !await App.hoi('Chuyển ra phòng có người ngoài công ty?', { nut: 'Vẫn chuyển', nguy: true, giaiThich: e.message })) throw e; r = await NB.goi('chuyen', kem({ ...than, ra_ngoai: true })); }
         r.phong.forEach(p => S.phong.set(p.id, p)); NB.veDs(); xong?.(); const p = r.phong[0];
         App.toast(r.phong.length > 1 ? `Đã chuyển tới ${r.phong.length} nơi` : `Đã chuyển tới ${V.tenPhong(p)}`, 'ok', { lau: 5000, nut: p ? [['Mở', () => NB.den({ p: p.id })]] : [] });
       },

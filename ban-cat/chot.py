@@ -70,6 +70,8 @@ bo_kiem.append(('Cổng đối tác: mời, đăng nhập, chỉ thấy phần �
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ', B, r'trung_tam\kiem\trao_doi_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: ghim, xóa, thu hồi', B, r'trung_tam\kiem\trao_doi_ghim_kiem.py', [], 0))
+bo_kiem.append(('Chat nội bộ: gửi không trùng, thứ tự, trả lời, đang soạn', B, r'trung_tam\kiem\trao_doi_nhanh_kiem.py', [], 0))
+bo_kiem.append(('Chat nội bộ: phiếu việc từ chat', B, r'trung_tam\kiem\trao_doi_phieu_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: nhóm của dự án', B, r'trung_tam\kiem\trao_doi_du_an_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: vào lại nhóm, đổi dự án, trưởng nhóm bị khóa', B, r'trung_tam\kiem\trao_doi_quyen_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: điểm danh', B, r'trung_tam\kiem\ns_diem_danh_kiem.py', [], 0))

@@ -1,7 +1,7 @@
 'use strict';
 /* Chat nội bộ: ô soạn tin (nhắc tên, icon, ảnh, sửa tin). Cuộc trò chuyện và chủ đề dùng chung một ô: NB.soan(khoi, {...}) */
 (() => {
-  const NB = App.NB, S = NB.S, V = NB.V, ANH_NANG = 1048576, ANH_TIN = 6, NHAP = new Map(); /* nháp đang gõ dở của từng cuộc trò chuyện */
+  const NB = App.NB, S = NB.S, V = NB.V, ANH_NANG = 1048576, ANH_TIN = 6;
   const khoa = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
   /* Bảng icon nhỏ cạnh nút */
@@ -47,20 +47,25 @@
   /* Ảnh của một tin đã bấm gửi: chờ tải xong, ảnh nào hỏng thì tải lại */
   const anhXong = ds => Promise.all(ds.map(async a => { await a.cho; if (!a.ma) await taiAnh(a); return [a.ma, a.r, a.c]; }));
 
-  /* o: { ma: mã nháp, ai(): id người nhắc được, goi: chữ mờ, nhom: có nhắc cả nhóm, gui({nd, anh, xem, caNhom}), sua(id, nd), suaCuoi(), viec(nd, ai), them: html ở chân, ngung: chữ báo không nhắn được } */
+  /* o: { ma: mã nháp, ai(): id người nhắc được, goi: chữ mờ, nhom: có nhắc cả nhóm, gui({nd, anh, xem, caNhom}), sua(id, nd), suaCuoi(), viec(nd, ai), them: html ở chân, ngung: chữ báo không nhắn được, go(): đang gõ } */
   NB.soan = (khoi, o) => {
-    if (o.ngung) return ve(khoi, html`<p class="cnb-ngung">${o.ngung}</p>`), { nhin() { }, sua() { }, them() { }, bo() { } };
-    const cu = NHAP.get(o.ma) || { chu: '', anh: [], chon: new Map() }; NHAP.set(o.ma, cu);
+    if (o.ngung) return ve(khoi, html`<p class="cnb-ngung">${o.ngung}</p>`), { nhin() { }, sua() { }, them() { }, bo() { }, trich() { } };
+    const cu = NB.L.nhap(o.ma);
     let dangSua = null, goi = null, dang = 0;
     ve(khoi, html`<div class="cnb-soan"><div class="cnb-goi" data-goi-ten hidden role="listbox" aria-label="Chọn người"></div><div class="cnb-dang-sua" data-dang-sua hidden>${icon('sua')}<b>Đang sửa tin</b><button type="button" data-bo-sua>Bỏ sửa</button></div>
-      <textarea rows="1" maxlength="20000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea><div class="cnb-soan-anh" data-anh-cho hidden></div>
-      <div class="cnb-soan-nut"><button type="button" data-anh-them title="Gửi ảnh, ảnh nặng tự nén lại" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>${o.ai().length > 1 ? html`<button type="button" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}
-      ${o.viec ? html`<button type="button" data-viec-them title="Giao việc, có người nhận và hạn">${icon('viec')}<span>Giao việc</span></button>` : ''}<span class="cnb-day"></span>${o.them || ''}<button type="button" class="cnb-gui" data-gui title="${camUng() ? 'Gửi' : 'Gửi (Enter). Xuống dòng: Shift + Enter'}" aria-label="Gửi">${icon('nb_gui')}</button></div>
+      <div class="cnb-dang-tl" data-dang-tl hidden></div><div class="cnb-soan-anh" data-anh-cho hidden></div>
+      <div class="cnb-hang-soan"><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>
+      <textarea rows="1" maxlength="20000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea>
+      ${o.ai().length > 1 ? html`<button type="button" class="cnb-phu" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}${o.viec ? html`<button type="button" class="cnb-phu" data-viec-them title="Giao việc, có người nhận và hạn" aria-label="Giao việc">${icon('viec')}<span>Giao việc</span></button>` : ''}
+      <button type="button" data-anh-them title="Gửi ảnh, dán hoặc kéo thả vào cũng được" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" class="cnb-gui" data-gui title="${camUng() ? 'Gửi' : 'Gửi (Enter). Xuống dòng: Shift + Enter'}" aria-label="Gửi">${icon('nb_gui')}</button></div>${o.them || ''}
       <input type="file" accept="image/*" multiple hidden></div>`);
     const h = $('.cnb-soan', khoi), t = $('textarea', h), f = $('input[type=file]', h), gt = $('[data-goi-ten]', h), nutGui = $('[data-gui]', h);
-    const cao = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, dienThoai() ? 130 : 200) + 'px'; };
-    const nut = () => { nutGui.disabled = !(t.value.trim() || (!dangSua && cu.anh.length)); };
-    const luu = () => { if (!dangSua) cu.chu = t.value; cao(); nut(); };
+    const cao = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, dienThoai() ? 124 : 180) + 'px'; };
+    const nut = () => { const co = !!(t.value.trim() || (!dangSua && cu.anh.length)); nutGui.disabled = !co; h.classList.toggle('co-chu', co); };
+    const luu = () => { if (!dangSua && cu.chu !== t.value) { cu.chu = t.value; NB.L.ghiNhap(o.ma); } cao(); nut(); };
+    /* Trả lời kèm đoạn trích: k = { id, tk_id, nd, kieu, so, ma } */
+    const veTrich = () => { const e = $('[data-dang-tl]', h), k = cu.trich; e.hidden = !k || !!dangSua; ve(e, k ? html`${icon('nb_tl')}<span><b>Trả lời ${k.tk_id === S.toi ? 'chính bạn' : k.tk_id ? V.ten(k.tk_id) : 'CRM'}</b><span>${V.chuTrich(k)}</span></span><button type="button" data-bo-tl aria-label="Bỏ trả lời">${icon('dong')}</button>` : ''); };
+    const trich = tin => { cu.trich = tin ? { id: tin.id, tk_id: tin.tk_id, kieu: tin.kieu, nd: String(tin.nd || '').slice(0, 300), so: tin.anh?.length || 0, ma: tin.anh?.[0]?.[0] || '' } : null; NB.L.ghiNhap(o.ma); if (dangSua) thoiSua(); veTrich(); if (tin) t.focus(); };
     const veAnh = () => { const k = $('[data-anh-cho]', h); k.hidden = !cu.anh.length || !!dangSua; ve(k, cu.anh.map((a, i) => html`<span class="${a.hong ? 'hong' : a.ma ? '' : 'dang'}"><img src="${a.xem}" alt=""><button type="button" data-bo-anh="${i}" aria-label="Bỏ ảnh này">${icon('dong')}</button></span>`)); nut(); };
     const chen = chu => { const a = t.selectionStart; t.setRangeText(chu, a, t.selectionEnd, 'end'); luu(); t.focus(); };
     const themAnh = async ds => {
@@ -82,7 +87,7 @@
     const chonTen = k => { const [i, n] = goi.ds[k]; cu.chon.set(n, i); t.setRangeText('@' + n + ' ', goi.tu, t.selectionStart, 'end'); dongGoi(); luu(); t.focus(); };
 
     /* ---------- Gửi, sửa ---------- */
-    const thoiSua = () => { dangSua = null; $('[data-dang-sua]', h).hidden = true; t.value = cu.chu; veAnh(); luu(); };
+    const thoiSua = () => { dangSua = null; $('[data-dang-sua]', h).hidden = true; t.value = cu.chu; veAnh(); veTrich(); luu(); };
     const gui = async () => {
       const chu = t.value.trim(); if (dang || !(chu || (!dangSua && cu.anh.length))) return;
       const nd = sangMa(chu, o.ai(), cu.chon); dongGoi();
@@ -90,20 +95,20 @@
       if (dangSua) { const id = dangSua; dang = 1; if (await App.lam(nutGui, () => o.sua(id, nd))) thoiSua(); dang = 0; nut(); return; }
       if (cu.anh.some(a => a.hong)) return App.toast('Có ảnh chưa gửi được. Bỏ ảnh đó hoặc chọn lại', 'loi');
       /* Dọn ô soạn trước rồi mới chờ ảnh, để chữ gõ tiếp trong lúc chờ không bị mất */
-      const lay = cu.anh, chonCu = cu.chon, c = $('[name=ca_nhom]', h), caNhom = !!c?.checked; if (c) c.checked = false;
-      const datO = () => { if (h.isConnected && !dangSua) { t.value = cu.chu; veAnh(); luu(); t.focus(); } };
-      cu.chu = ''; cu.anh = []; cu.chon = new Map(); datO();
-      try { await Promise.all(lay.map(doAnh)); } catch (e) { cu.chu = [chu, cu.chu].filter(Boolean).join('\n'); cu.anh = [...lay, ...cu.anh]; cu.chon = new Map([...chonCu, ...cu.chon]); datO(); return App.toast(e.message, 'loi'); }
-      o.gui({ nd, anh: lay.length ? () => anhXong(lay) : [], xem: lay.map(a => [a.xem, a.r, a.c]), caNhom });
+      const lay = cu.anh, chonCu = cu.chon, tlCu = cu.trich, c = $('[name=ca_nhom]', h), caNhom = !!c?.checked; if (c) c.checked = false;
+      const datO = () => { NB.L.ghiNhap(o.ma); if (h.isConnected && !dangSua) { t.value = cu.chu; veAnh(); veTrich(); luu(); t.focus(); } };
+      cu.chu = ''; cu.anh = []; cu.chon = new Map(); cu.trich = null; datO();
+      try { await Promise.all(lay.map(doAnh)); } catch (e) { cu.chu = [chu, cu.chu].filter(Boolean).join('\n'); cu.anh = [...lay, ...cu.anh]; cu.chon = new Map([...chonCu, ...cu.chon]); cu.trich ||= tlCu; datO(); return App.toast(e.message, 'loi'); }
+      o.gui({ nd, anh: lay.length ? () => anhXong(lay) : [], xem: lay.map(a => [a.xem, a.r, a.c]), caNhom, trich: tlCu });
     };
-    const sua = tin => { dangSua = tin.id; t.value = sangTen(tin.nd || '', cu.chon); $('[data-dang-sua]', h).hidden = false; veAnh(); cao(); nut(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
+    const sua = tin => { dangSua = tin.id; t.value = sangTen(tin.nd || '', cu.chon); $('[data-dang-sua]', h).hidden = false; veAnh(); veTrich(); cao(); nut(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
 
-    t.addEventListener('input', () => { luu(); xemGoi(); }); t.addEventListener('click', xemGoi); t.addEventListener('blur', () => setTimeout(dongGoi, 180));
+    t.addEventListener('input', () => { luu(); xemGoi(); if (!dangSua && t.value.trim()) o.go?.(); }); t.addEventListener('click', xemGoi); t.addEventListener('blur', () => setTimeout(dongGoi, 180));
     t.addEventListener('keydown', e => {
       if (e.isComposing) return;
       if (goi && ['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); goi.i = (goi.i + (e.key === 'ArrowDown' ? 1 : goi.ds.length - 1)) % goi.ds.length; return veGoi(); }
       if (goi && ['Enter', 'Tab'].includes(e.key)) { e.preventDefault(); return chonTen(goi.i); }
-      if (e.key === 'Escape' && (goi || dangSua)) { e.preventDefault(); e.stopPropagation(); return goi ? dongGoi() : thoiSua(); }
+      if (e.key === 'Escape' && (goi || dangSua || cu.trich)) { e.preventDefault(); e.stopPropagation(); return goi ? dongGoi() : dangSua ? thoiSua() : trich(null); }
       if (e.key === 'Enter' && !e.shiftKey && !camUng()) { e.preventDefault(); return gui(); }
       if (e.key === 'ArrowUp' && !t.value && !dangSua) { const c = o.suaCuoi?.(); if (c) { e.preventDefault(); sua(c); } }
     });
@@ -111,13 +116,13 @@
     f.addEventListener('change', () => { const ds = [...f.files]; f.value = ''; themAnh(ds); });
     /* Giữ bàn phím điện thoại khi bấm các nút của ô soạn */
     h.addEventListener('pointerdown', e => { if (e.target.closest('[data-gui], [data-g], [data-nhac]')) e.preventDefault(); });
-    on(h, 'click', '[data-g]', b => chonTen(+b.dataset.g)); on(h, 'click', '[data-gui]', gui); on(h, 'click', '[data-bo-sua]', thoiSua);
+    on(h, 'click', '[data-g]', b => chonTen(+b.dataset.g)); on(h, 'click', '[data-gui]', gui); on(h, 'click', '[data-bo-sua]', thoiSua); on(h, 'click', '[data-bo-tl]', () => trich(null));
     on(h, 'click', '[data-anh-them]', () => f.click()); on(h, 'click', '[data-icon-them]', b => NB.chonIcon(b, chen));
     on(h, 'click', '[data-nhac]', () => { const a = t.value.slice(0, t.selectionStart); chen(a && !/\s$/.test(a) ? ' @' : '@'); xemGoi(); });
     on(h, 'click', '[data-bo-anh]', b => { const [a] = cu.anh.splice(+b.dataset.boAnh, 1); URL.revokeObjectURL(a.xem); veAnh(); });
     on(h, 'click', '[data-viec-them]', () => { const nd = sangMa(t.value.trim(), o.ai(), cu.chon), ai = nd.includes('<@all>') ? o.ai().filter(i => i !== S.toi) : [...nd.matchAll(/<@(\d+)>/g)].map(m => +m[1]); o.viec(nd.replace(/<@(\d+|all)>/g, '').replace(/[^\S\n]+/g, ' ').trim(), ai, () => { cu.chu = ''; if (h.isConnected && !dangSua) { t.value = ''; luu(); } }); });
-    t.value = cu.chu; veAnh(); setTimeout(luu);
-    return { nhin: () => { if (!camUng()) t.focus({ preventScroll: true }); }, sua, them: themAnh, bo: id => { if (dangSua === id) thoiSua(); } };
+    t.value = cu.chu; veAnh(); veTrich(); setTimeout(() => { cao(); nut(); });
+    return { nhin: () => { if (!camUng()) t.focus({ preventScroll: true }); }, sua, trich, them: themAnh, bo: id => { if (dangSua === id) thoiSua(); if (cu.trich?.id === id) trich(null); } };
   };
   NB.khoa = khoa;
   /* Hộp có nút gửi: bấm lại đúng nội dung cũ thì cùng một khóa (không thành hai tin), sửa nội dung thì khóa mới */

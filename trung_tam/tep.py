@@ -43,6 +43,9 @@ addEventListener('load', () => setTimeout(() => {
 }, 4000));
 """
 _kho = {}  # đường dẫn -> (dấu, Phan)
+# Màn Chat nội bộ dùng chung cho Trung tâm và mọi dự án nên không nằm trong gói của trang nào. Các tệp của nó gửi chung một lượt, đúng thứ tự cần nhau; thêm tệp trao-doi-*.js thì khai ở đây
+GOI_CHAT = '/tt/js/trao-doi-goi.js'
+CHAT = tuple(f'/tt/js/trao-doi-{t}.js' for t in ('ve', 'luu', 'soan', 'hop', 'giao', 'nhom', 'lenh', 'ds', 'cu-chi', 'man'))
 
 
 def _duong(d):
@@ -74,8 +77,10 @@ def lay(d, q=''):
     if not tep:
         return None
     try:
-        dau, cu = goi.dau(tep), _kho.get(d)
-        if not cu or cu[0] != dau:
+        dau, cu = tuple(goi.dau(_duong(t)) for t in CHAT) if d == GOI_CHAT else goi.dau(tep), _kho.get(d)
+        if d == GOI_CHAT and (not cu or cu[0] != dau):
+            cu = _kho[d] = (dau, goi.Phan(goi.gop_js([(t, _doc(t)) for t in CHAT]).encode(), MIME['.js']))
+        elif not cu or cu[0] != dau:
             with open(tep, 'rb') as f:
                 cu = _kho[d] = (dau, _phan(d, f.read(), MIME[os.path.splitext(tep)[1].lower()]))
     except OSError:

@@ -49,7 +49,7 @@
    "tin": "[data-tins] .cnb-cong",
    "cd": ".cnb-cd",
    "soan": ".cnb-giua .cnb-soan textarea",
-   "xem": ".cnb-giua .cnb-da-xem"
+   "xem": ".cnb-giua [data-lam=ai-xem]:is(.cnb-tt,.cnb-da-xem)"
   }
  },
  {
