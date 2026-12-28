@@ -23,8 +23,8 @@
   const the = d => {
     const t = bayGio(), k = d.kq, quaDem = d.ngay !== d.hom_nay, xong = d.vao && d.ra, dem = d.don_cho.filter(x => x.tu <= d.hom_nay && x.den >= d.hom_nay);
     const nghi = !d.vao && k?.tt === 'nghi_don', treNhieu = !d.vao && d.ca && _isoGio(t) > `${d.ngay}T${d.ca.vao}:59` && !nghi && k?.tt !== 'le';
-    const tt = d.khong ? '' : quaDem ? html`<span class="tt dang">Ca hôm qua chưa kết thúc</span>` : k?.tt === 'nghi' ? html`<span class="tt dung">Ngày nghỉ</span>` : xong ? html`<span class="tt tot">Đã kết thúc</span>` : k ? k.tt === 'le' ? html`<span class="tt tot">${k.le}</span>` : NS.nhan(d.dung ? [`Tạm dừng từ ${d.dung.slice(11, 16)}`, 'chu-y'] : NS.TT[k.tt]) : '';
-    const lop = d.khong ? '' : d.dung ? 'chu-y' : quaDem ? 'dang' : xong || k?.tt === 'le' ? 'tot' : !k || k.tt === 'nghi' ? '' : k.tt === 'dang' ? 'tot' : NS.TT[k.tt][1];
+    const tt = d.khong ? '' : quaDem ? xong ? html`<span class="tt tot">Đã kết thúc ca hôm qua</span>` : html`<span class="tt dang">Ca hôm qua chưa kết thúc</span>` : k?.tt === 'nghi' ? html`<span class="tt dung">Ngày nghỉ</span>` : xong ? html`<span class="tt tot">Đã kết thúc</span>` : k ? k.tt === 'le' ? html`<span class="tt tot">${k.le}</span>` : NS.nhan(d.dung ? [`Tạm dừng từ ${d.dung.slice(11, 16)}`, 'chu-y'] : NS.TT[k.tt]) : '';
+    const lop = d.khong ? '' : d.dung ? 'chu-y' : quaDem && !xong ? 'dang' : xong || k?.tt === 'le' ? 'tot' : !k || k.tt === 'nghi' ? '' : k.tt === 'dang' ? 'tot' : NS.TT[k.tt][1];
     return html`<section class="khoi nc-the ${lop}">
       <p class="mo nc-ngay">${thuNgay(d.hom_nay)}</p>
       <div class="nc-gio so" role="timer"><b data-nc-gio>${chuGio(t)}</b><i>:${chuGio(t, true).slice(6)}</i></div>
