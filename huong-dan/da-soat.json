@@ -570,8 +570,9 @@
   "trung_tam/web/js/mt-ra.js": "99922afead10"
  },
  "xu-ly-don-hoan": {
-  "loi/web/js/pos-hoan.js": "a52bec6978d6",
-  "loi/crm/api_pos_hoan.py": "aab08a8a470f",
+  "loi/web/js/pos-hoan.js": "ec837144ff56",
+  "loi/crm/api_pos_hoan.py": "628060b21f24",
+  "loi/crm/cuu_don.py": "119c7863cc36",
   "du_an/msmile/web/js/hoan-hang.js": "91746f699ece",
   "du_an/msmile/api_hoan.py": "1d0fd55ac654"
  }

@@ -142,9 +142,9 @@
   "id": "cloud-2912-uy-quyen",
   "luc": "2026-12-29T00:36",
   "nhom": "golive",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "duyệt đồng ý cả cho tôi\nBổ sung: sau bạn tự động check và duyệt, tôi tắt máy cũng k duyệt tay được đâu",
-  "ket_qua": "Đã ghi quy tắc: việc đã duyệt và kiểm đạt hết thì Claude tự đưa lên, không hỏi lại. Yêu cầu đưa lên 3.83 đã gửi sang phiên trên máy, đang chờ máy bật.",
+  "ket_qua": "Máy chủ tự lấy bản đã chạy thật: 3.85 tự lên lúc 01:51, không qua máy cá nhân.",
   "loai_vd": "cho",
   "van_de": "Máy tắt thì không có đường nào đưa bản lên, vì máy chủ chưa cài phần tự lấy bản.",
   "giai_phap": "Bật máy một lần để cài phần tự lấy bản. Sau đó không cần máy nữa.",
@@ -155,9 +155,10 @@
    },
    {
     "ten": "Cài phần tự lấy bản trên máy chủ",
-    "luc": ""
+    "luc": "2026-12-29T01:25"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T01:51"
  },
  {
   "phien": "Cloud 29/12",
@@ -236,6 +237,58 @@
    {
     "ten": "Kiểm tình trạng và trả lời",
     "luc": "2026-12-29T01:45"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-viec-cu",
+  "luc": "2026-12-29T01:47",
+  "nhom": "golive",
+  "kieu": "hoi",
+  "tt": "xong",
+  "xong_luc": "2026-12-29T01:49",
+  "hoi": "còn các yêu cầu khác cũ thì sao",
+  "ket_qua": "75 việc đã duyệt vẫn còn đủ trong thẻ Duyệt việc, chưa mất việc nào.",
+  "loai_vd": "cho",
+  "van_de": "Chưa giao rõ phiên nào làm.",
+  "giai_phap": "Hỏi chủ dự án chọn nơi làm.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu và trả lời",
+    "luc": "2026-12-29T01:49"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-lam-het",
+  "luc": "2026-12-29T01:49",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "dang",
+  "ma": "viec/cuu-don",
+  "hoi": "Để cloud làm hết\nBổ sung: giờ bạn làm xong tự phê duyệt nếu cần, sau đó tự đẩy lên Golive được không\nBổ sung: chia 20 luồng xử lý các việc cho nhanh",
+  "ket_qua": "20 luồng đang chạy. Cứu đơn giao hụt xong trước, vào bản 3.86.",
+  "loai_vd": "cho",
+  "van_de": "Bản đụng quyền, lương, gói khách thuê vẫn phải chờ chủ dự án bấm duyệt. Ảnh trong tài liệu chưa xem được trên cloud.",
+  "giai_phap": "Gom các việc phải duyệt vào một bản riêng cuối cùng, để không chặn các bản tự lên.",
+  "tien_trinh": [
+   {
+    "ten": "Chia 20 luồng",
+    "luc": "2026-12-29T01:52"
+   },
+   {
+    "ten": "Ghép, kiểm, đưa lên từng bản",
+    "luc": ""
    }
   ]
  }

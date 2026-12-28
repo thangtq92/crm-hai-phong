@@ -1,17 +1,19 @@
-# 3.85: Bản đầu tiên đi thẳng từ GitHub lên máy chủ, không qua máy cá nhân
+# 3.86: Hàng hoàn chỉ ra đơn nên gọi trước, soạn sẵn tin nhắn và đếm tiền cứu được
 
 Cần hỏi: không
 
 **Cập nhật**
-- Sổ yêu cầu có thêm các việc làm trong đêm 29/12, kèm kết quả và chỗ vướng.
-- Công cụ đưa bản lên từ máy cá nhân giữ đủ lịch sử các bản do máy chủ tự đưa lên.
+- Hàng hoàn, thẻ Cần cứu ngay: đơn chưa ai gọi đứng đầu, trong đó đơn thu hộ lớn và lý do dễ cứu đứng trước.
+- Mỗi đơn có tin nhắn soạn sẵn theo lý do hãng ghi, và ba nút kết quả: Giao lại, Khách hủy, Chưa nghe máy. Giao hụt thêm lần nữa thì đơn quay lại đầu danh sách.
+- Có số tiền cứu được từng tuần.
+- Sổ lỗi có phần Khóa xem từ xa: Chủ hệ thống tạo một khóa chỉ đọc để Claude xem lỗi mà không cần máy cá nhân. Chưa tạo khóa thì không ai xem được. Chủ dự án đã đồng ý ngày 29/12.
 
 **Đã sửa lỗi**
-- Đưa bản lên từ máy cá nhân từng có thể xóa mất lịch sử của bản do máy chủ tự đưa lên.
+- Đơn cần cứu trước đây chỉ xếp theo số lần giao, đơn đã gọi rồi vẫn nằm đầu danh sách.
 
 **Lỗi phát hiện, chưa sửa**
 - Hình trong hướng dẫn còn giao diện cũ của các bảng.
 
 **Nguy cơ còn lại**
-- Đây là lần đầu máy chủ tự đổi bản. Hỏng thì tự về bản cũ, Claude theo dõi sau khi lên.
-- Ai ghi được vào kho mã trên GitHub là đưa được mã lên, nên giữ ít người có quyền ghi.
+- Dự án chưa đủ 30 đơn từng giao hụt trong 90 ngày thì chỉ xếp theo tiền thu hộ.
+- CRM chỉ soạn tin, người gọi vẫn phải tự gửi.
