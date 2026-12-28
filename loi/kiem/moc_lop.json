@@ -20,7 +20,6 @@
  "loi/crm/api_nguon.py": {"sql": 7},
  "loi/crm/api_nhap.py": {"sql": 2},
  "loi/crm/api_pos_ban.py": {"sql": 1},
- "loi/crm/api_pos_doi_chieu.py": {"sql": 1},
  "loi/crm/api_pos_hoan.py": {"sql": 2},
  "loi/crm/api_pos_kho.py": {"sql": 3},
  "loi/crm/api_pos_xnt.py": {"sql": 1},
