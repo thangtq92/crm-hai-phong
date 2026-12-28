@@ -66,6 +66,9 @@ def kiem(t):
     q("UPDATE customers SET dnc=1 WHERE id=?", a)
     ok('khách không muốn liên hệ: không gọi, nhường món cho người sau', chia() == [(b, 1), (c, 2)] and next(w for w in xem(tt='cho')['ds'] if w['customer_id'] == a)['chan'] and cho(s1, a)[0] == 400, chia())
     q("UPDATE customers SET dnc=0 WHERE id=?", a)
+    q("INSERT INTO chan_so(phone,created) SELECT phone,'2026-01-01T00:00:00' FROM customers WHERE id=?", a)
+    ok('số nằm trong danh sách không liên hệ mà hồ sơ vẫn mở: cũng không giao gọi, không ghi chờ', chia() == [(b, 1), (c, 2)] and cho(s1, a)[0] == 400, chia())
+    q('DELETE FROM chan_so')
 
     # ---------- Báo tin ----------
     def tin():

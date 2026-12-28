@@ -17,7 +17,7 @@
     const suaGia = App.co('cd_gia'), sp = App.meta.san_pham.filter(s => suaGia || s.gia_duyet), kho = new Map(sp.map(s => [s.ma, s]));
     const tra = new Map(x.dong.length === 1 && con(x.dong[0]) === 1 ? [[x.dong[0].id, 1]] : []);
     const noiDung = d => [`Đổi hàng cho đơn ${don.ma_ngoai || '#' + don.id}`, `Khách trả: ${x.dong.filter(m => tra.get(m.id)).map(m => `${tenMon(m)} x${tra.get(m.id)}`).join(', ')}`, `Gửi khách: ${moi.map(m => `${tenMon(m)} x${m.so_luong}`).join(', ')}`,
-      `Người nhận: ${d.receiver}, ${d.phone}`, `Địa chỉ: ${d.address}`, `Thu thêm ${fmt.tien(soTien({ value: d.thu_them || '' }))}, phí giao ${fmt.tien(soTien({ value: d.ship }))}, khách trả bằng ${d.pay}`, `Lý do: ${d.ly_do}`, d.note && `Ghi chú: ${d.note}`].filter(Boolean).join('\n');
+      `Người nhận: ${d.receiver}, ${d.phone}`, `Địa chỉ: ${d.address}`, `Thu thêm ${fmt.tien(d.thu_them)}, phí giao ${fmt.tien(d.ship)}, khách trả bằng ${d.pay}`, `Lý do: ${d.ly_do}`, d.note && `Ghi chú: ${d.note}`].filter(Boolean).join('\n');
     const moi = [], maGui = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
     /* Phí giao: theo bảng phí của hãng hay dùng, giống lúc lên đơn. Chưa khai bảng phí thì để người bán nhập */
     const hang = (len.hang || []).find(h => h.id === len.mac_hang), goi = hang?.goi[0], ton = new Map();
