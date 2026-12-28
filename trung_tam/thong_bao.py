@@ -56,6 +56,7 @@ LOAI = {
     'khong_dung': ('Nhân sự', 'Lâu không thao tác trên CRM', 'Trong ca, sau khi đã bấm Bắt đầu. Có thể kèm email của Nhân sự', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
     'don_cho': ('Nhân sự', 'Có đơn từ chờ bạn duyệt', '', 'lich', 'vang', 'lam', 'Quản lý trực tiếp, Quản trị nhân sự', 0),
+    'nguoi_moi': ('Nhân sự', 'Đón người mới 30 ngày', 'Khi bạn là người mới, khi được nhờ đi kèm, khi người mới viết điều nên sửa', 'nguoi', 'xanh', 'lam', 'Người mới, người đi kèm, Quản trị nhân sự, Chủ hệ thống', 0),
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
@@ -126,7 +127,7 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    from . import bao_cao_sang, loi_khen, tin_du_an, tro_ly
+    from . import bao_cao_sang, loi_khen, nguoi_moi, tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam', 'cho_ca') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
@@ -151,6 +152,8 @@ def nhan_duoc(u):
         kq.append('don_cho')
     if n:
         kq.append('phieu_luong')
+    if N.la_hr(u) or n and nguoi_moi.co_ten(n['id']):
+        kq.append('nguoi_moi')
     if vai in ('chu', 'lanh_dao', 'ke_toan'):
         kq.append('luong_cho')
     if N.la_hr(u):

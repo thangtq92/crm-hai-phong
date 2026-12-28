@@ -7,6 +7,7 @@ man: trang-toi
 tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, loi/crm/thanh_tich.py
 tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/loi_khen.py, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, loi/crm/thanh_tich.py
 tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py, trung_tam/hoi_tham.py, trung_tam/web/js/hoi-tham.js
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/nguoi-moi.js, trung_tam/nguoi_moi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -55,6 +56,15 @@ Công ty chọn đăng vào nhóm chat chung thì cả nhóm đọc được câ
 :::quan-ly
 Chủ hệ thống nhập 4 hoặc 5 giá trị công ty ở Cài đặt hệ thống, mục [[Trang của tôi]], rồi bấm [[Lưu lời khen]]. Chưa nhập thì không ai thấy nút Khen.
 :::
+
+## Bạn mới vào làm
+
+Quản lý bấm bắt đầu thì đầu trang có tấm [[30 ngày đầu của bạn]], chia bốn mốc: ngày 1, 7, 14, 30.
+
+1. Gặp người đi kèm ghi trên tấm. Vướng gì hỏi người này trước.
+2. Bấm [[Đọc bài]] để đọc bài theo vị trí của bạn, đọc xong thì đánh dấu.
+3. Làm xong việc nhỏ đầu tiên quản lý giao. Việc được duyệt thì mục này tự xong.
+4. Từ ngày 30, bấm [[Viết]] để ghi một điều nên sửa ở công ty. Ai đọc được ghi ngay dưới ô nhập.
 
 ## Bảng vinh danh tính thế nào
 

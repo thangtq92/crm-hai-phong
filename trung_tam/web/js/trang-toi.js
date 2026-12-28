@@ -46,7 +46,8 @@
       const coViec = App.me.quyen.includes('muc-tieu'), k = KY.some(x => x[0] === q.ky) ? q.ky : 'nay', [tu, den] = ky.khoang(k), D = await api.get('/tt/api/trang-toi', { tu, den });
       /* Quản lý xem số công ty; có bán hàng thì đổi qua lại được */
       const coMinh = D.so && !D.mau && (D.so.tien || D.so.viec_nay || D.so.qua_han || D.so.khach), xemCty = D.cty && !(q.xem === 'toi' && D.so), s = xemCty ? D.cty : D.so, hong = D.du_an.filter(d => d.loi);
-      ve(el, html`${bia(D)}
+      const nm = html`<div class="tto-giua" data-nguoi-moi></div>`;
+      ve(el, html`${bia(D)}${D.nguoi_moi === 'toi' ? nm : ''}
         <div data-hoi-tham></div>
         <div class="tto-dau"><h2>${k === 'nay' ? 'Hôm nay' : k === 'thang' ? 'Tháng này' : '7 ngày qua'}${D.mau ? App.nhanMau : ''}</h2>
           ${D.cty && D.so && (coMinh || q.xem === 'toi') ? html`<div class="tab" role="group" aria-label="Xem số của ai">${[['', 'Công ty'], ['toi', 'Của tôi']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String((q.xem || '') === v)}">${t}</button>`)}</div>` : ''}
@@ -54,8 +55,9 @@
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
         ${s ? oSo(D, s, k) : ''}${chuNguon(xemCty ? D.cty.du_an : D.du_an, k === 'nay')}
         <div class="tto-giua">${Tam.luoi([theBay(D, xemCty ? D.cty.bay : D.bay, xemCty), coViec && Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)].filter(Boolean))}</div>
-        <div data-khen></div><div data-tin-tuc></div><div data-vinh-danh></div>`);
+        ${D.nguoi_moi === 'ql' ? nm : ''}<div data-khen></div><div data-tin-tuc></div><div data-vinh-danh></div>`);
       App.tinTuc($('[data-tin-tuc]', el)); /* không chờ: tin tức chậm hay không có mạng thì trang vẫn hiện như thường */
+      const moi = D.nguoi_moi && taiJs('/tt/js/nguoi-moi.js').then(() => App.nguoiMoi($('[data-nguoi-moi]', el))).catch(e => { const h = $('[data-nguoi-moi]', el); if (h) h.textContent = 'Chưa lấy được phần Người mới. ' + e.message; });
       on(el, 'click', '[data-ky]', b => App.diToi('trang-toi', { ...q, ky: b.dataset.ky }));
       on(el, 'click', '[data-xem]', b => App.diToi('trang-toi', { ...q, xem: b.dataset.xem }));
       on(el, 'click', 'a[data-roi]', (a, e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); App.roi(a.getAttribute('href')); });
@@ -66,7 +68,7 @@
       if (D.hoi_tham) taiJs('/tt/js/hoi-tham.js').then(() => App.hoiTham($('[data-hoi-tham]', el))).catch(() => { });
       const khen = taiJs('/tt/js/loi-khen.js').then(() => App.khenCuaToi($('[data-khen]', el))).catch(() => { }); /* thiếu phần này thì trang vẫn dùng được */
       /* Màn vẽ xong mới gắn vào trang: chờ các phần này tối đa 0,5 giây cho đỡ nháy, lâu hơn thì hiện sau */
-      await Promise.race([Promise.all([viec, khen, App.vinhDanh($('[data-vinh-danh]', el))]), new Promise(r => setTimeout(r, 500))]);
+      await Promise.race([Promise.all([viec, moi, khen, App.vinhDanh($('[data-vinh-danh]', el))]), new Promise(r => setTimeout(r, 500))]);
     },
   });
   /* Hộp chi tiết việc nằm ở gói của màn Mục tiêu */
