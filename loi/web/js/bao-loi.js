@@ -32,6 +32,7 @@
       if (ten === 'TimeoutError') { if (navigator.onLine) gui('Chậm', 'Quá thời gian chờ'); return; } /* mạng chậm, không phải mã hỏng */
       /* Trình duyệt bỏ hiệu ứng chuyển trang (bấm nhanh, trang kia không có hiệu ứng): trang vẫn mở bình thường */
       if (ten === 'AbortError' || /^Transition was (aborted|skipped)/.test(e.message) || /-extension:\/\//.test(s) || (ten === 'Error' && !chacChan)) return;
+      if (/\bzaloJSV2\b/.test(e.message)) return; /* trình duyệt trong Zalo tự chèn mã của nó vào trang, không phải mã CRM */
       try { e._bao = true; } catch { }
       gui(ten, che(e.message), vet(s));
     } catch { }

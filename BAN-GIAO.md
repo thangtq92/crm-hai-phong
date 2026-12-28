@@ -3,8 +3,8 @@
 Viết 28/12/2026, sửa lúc 21:45. Đọc tệp này trước, rồi `CLAUDE.md`. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu.
 
 ## 1. Đang ở đâu
-- Bản **3.80** lên trang chính lúc 21:34 ngày 28/12/2026 (mã `a2ee07d3`).
-- Bản **3.81** gồm nhánh `viec/loi-nho` làm trên cloud, thêm phần sửa ô chọn bị cắt chữ trên điện thoại. Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
+- Bản **3.81** lên trang chính lúc 22:17 ngày 28/12/2026 (mã `09ed16da`), gồm nhánh `viec/loi-nho` làm trên cloud và phần sửa ô chọn bị cắt chữ trên điện thoại. Nhánh đó đã gộp xong, việc mới cắt nhánh từ `main`.
+- Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
 - Lịch trên máy của chủ dự án, phiên cloud không cần tạo lại: đọc Google Doc "Tài liệu tối ưu CRM" mỗi ngày 7:30, 14:30, 19:30 (lần gần nhất 19:36 ngày 28/12); soi Sổ lỗi 21:00; cập nhật Bản đồ bộ não 2 giờ một lần từ 8:20 tới 18:20. Lịch chỉ chạy khi máy bật và ứng dụng Claude đang mở. Mục nào cloud nhận làm thì ghi vào Sổ yêu cầu để lịch không làm trùng.
 - Trên cloud thì cắt nhánh mới từ `main`. Nhánh `viec/cloud` chỉ còn để tham khảo.
 

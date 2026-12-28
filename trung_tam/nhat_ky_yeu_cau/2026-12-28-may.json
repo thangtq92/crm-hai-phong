@@ -1733,5 +1733,31 @@
     "luc": "2026-12-28T21:07"
    }
   ]
+ },
+ {
+  "id": "may-2812-550",
+  "luc": "2026-12-28T23:39",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đồng ý, đưa hết lên. Gộp cả ba phần, đẩy 552 dòng lên GitHub riêng tư, kiểm đủ rồi mới lên",
+  "ket_qua": "Gộp năm việc trong tài liệu, Sổ yêu cầu kèm 552 dòng ghi bù và dải duyệt bản mới thành một bản. Dòng này chỉ hiện trên CRM khi bản đó đã lên.",
+  "loai_vd": "cho",
+  "van_de": "Lời đồng ý trước đó nằm ở phiên cloud, phiên trên máy không dùng thay được nên phải hỏi lại.",
+  "giai_phap": "Việc cần đồng ý thì hỏi ở đúng phiên sẽ đưa lên.",
+  "tt": "cho_len",
+  "ban": "3.82",
+  "tien_trinh": [
+   {
+    "ten": "Ghép xong ba phần",
+    "luc": "2026-12-28T23:40"
+   },
+   {
+    "ten": "Lên Golive 3.82",
+    "luc": ""
+   }
+  ]
  }
 ]
