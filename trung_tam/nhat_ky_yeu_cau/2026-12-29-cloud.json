@@ -393,7 +393,7 @@
   "kieu": "yeu_cau",
   "tt": "dang",
   "hoi": "Tạo phiên mới 20 luồng máy mới để xử lý song song các việc đang tồn\nBổ sung: tạo tiếp 2 phiên nữa mỗi phiên 20 luồng, máy tốt nhất",
-  "ket_qua": "Đã mở 3 phiên cloud: tự làm thay người, soát lỗi mọi màn, kiểm lại nhánh đã xong.",
+  "ket_qua": "Đã mở 3 phiên cloud: tự làm thay người, soát lỗi mọi màn, kiểm lại nhánh đã xong. Kết quả ghép vào bản 3.89.",
   "loai_vd": "cho",
   "van_de": "Không chọn được máy mạnh hơn cho phiên cloud.",
   "giai_phap": "Chia việc cho nhiều phiên, một phiên này gom và ghép để không đụng nhau.",
@@ -471,7 +471,7 @@
   "kieu": "yeu_cau",
   "tt": "dang",
   "hoi": "Tôi cần gấp 1 hệ thống tương tự dành cho việc AI Claude xử lý trực quan, ưu tiên luồng mới xử lý",
-  "ket_qua": "Đang làm màn Phòng Claude: hình phòng máy, đồng hồ, việc vừa diễn ra, bảng từng luồng.",
+  "ket_qua": "Màn Phòng Claude đã làm xong, nằm trong bản 3.88 đang kiểm.",
   "loai_vd": "cho",
   "van_de": "CRM không tự biết phiên cloud đang làm gì.",
   "giai_phap": "Phiên cloud tự gửi tiến độ bằng khóa chỉ ghi được tiến độ.",
@@ -481,9 +481,46 @@
     "luc": "2026-12-29T02:28"
    },
    {
-    "ten": "Ghép, kiểm, đưa lên",
+    "ten": "Ghép, kiểm",
+    "luc": "2026-12-29T02:55"
+   },
+   {
+    "ten": "Đưa lên Golive",
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [
+   {
+    "ten": "Lượt kiểm hai lần hỏng trên GitHub",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52373534306"
+   }
+  ],
+  "id": "cloud-2912-cong-thu",
+  "luc": "2026-12-29T03:12",
+  "nhom": "kiem",
+  "kieu": "tu_hoc",
+  "tt": "xong",
+  "hoi": "Vì sao bài kiểm MSmile trên GitHub lúc đạt lúc hỏng, mỗi lần hỏng một nhóm khác nhau?",
+  "ket_qua": "Bài kiểm nay chọn cổng ngoài dải máy tự cấp. Nhóm MSmile trên GitHub đạt lại ngay lượt sau.",
+  "loai_vd": "kiem",
+  "van_de": "Máy chủ thử tắt để mở lại thì kết nối của bộ kiểm khác chiếm mất cổng, nên nó không lên được nữa.",
+  "giai_phap": "Máy chủ thử nào phải mở lại đúng cổng cũ thì lấy cổng dưới 32768. Hỏng mỗi lần một chỗ thì tìm nguyên nhân chung, đừng chỉ chạy lại.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi",
+    "luc": "2026-12-29T03:14"
+   },
+   {
+    "ten": "Sửa, kiểm",
+    "luc": "2026-12-29T03:16"
+   }
+  ],
+  "xong_luc": "2026-12-29T03:16"
  }
 ]
