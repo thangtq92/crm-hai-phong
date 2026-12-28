@@ -32,16 +32,18 @@
   /* ---------- Cột Đẩy đơn ở màn Đơn hàng: đơn đã ở nơi bán chưa. App.dayKhai: dự án có chiều đẩy, kể cả khi đang tắt ---------- */
   App.dayKhai = () => 'day' in (App.meta.don_ngoai || {});
   const DAY = { tao: ['Đang đẩy', 'Lỗi đẩy đơn'], sua: ['Đang đẩy bản sửa', 'Lỗi đẩy bản sửa'], huy: ['Đang đẩy lệnh hủy', 'Lỗi đẩy lệnh hủy'] };
+  /* Đơn có sẵn ở CRM được gắn với đơn ở nơi bán (dự án giữ đơn cũ) thì nguon vẫn trống, chỉ có ma_ngoai */
+  const oNoi = d => d.nguon === App.meta.don_ngoai.ma || !d.cu && !!d.ma_ngoai;
   /* -> [mã, màu, chữ, dòng nhỏ], null khi không có gì để nói */
   App.tinhDay = d => {
-    const v = d.day, sang = d.nguon === App.meta.don_ngoai.ma, hong = v?.tt === 'loi';
+    const v = d.day, sang = oNoi(d), hong = v?.tt === 'loi';
     if (d.pos?.de_so) return null;
     if (v && ['cho', 'dang', 'loi'].includes(v.tt)) return [hong ? 'loi' : 'dang', hong ? 'xau' : 'dang', (DAY[v.viec] || DAY.tao)[+hong], App.dayBat() ? v.loi : `Đứng yên, đẩy đơn đang tắt${v.loi ? '. ' + v.loi : ''}`];
     if (sang) return ['xong', 'tot', v ? `Đã sang ${noi()}` : `Có ở ${noi()}`, d.ma_ngoai ? `Mã ${d.ma_ngoai}` : ''];
     return d.cu ? null : dayTay(d) ? ['chua', 'chu-y', 'Chưa đẩy', ''] : ['crm', '', 'Chỉ có ở CRM', ''];
   };
   /* Đơn chỉ có trong CRM mà còn đẩy được; máy chủ kiểm lại đủ điều kiện */
-  const dayTay = d => d.nguon !== App.meta.don_ngoai.ma && !d.cu && d.loai === 'Bán' && d.status === 'Chờ giao' && !d.ma_vd && !['cho', 'dang', 'loi'].includes(d.day?.tt);
+  const dayTay = d => !oNoi(d) && !d.cu && d.loai === 'Bán' && d.status === 'Chờ giao' && !d.ma_vd && !['cho', 'dang', 'loi'].includes(d.day?.tt);
   App.dayTay = d => App.dayKhai() && dayTay(d);
   App.oDay = d => { const t = App.tinhDay(d); return t ? html`<div class="don-day-tt ${t[0]}"><span class="tt ${t[1]}">${t[2]}</span>${t[3] ? html`<small title="${t[3]}">${t[3]}</small>` : ''}</div>` : ''; };
 
