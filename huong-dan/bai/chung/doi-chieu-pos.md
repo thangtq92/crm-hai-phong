@@ -4,7 +4,7 @@ hoi: Vì sao số ở POS Cake và CRM khác nhau?
 tom: Màn Đối chiếu chỉ ra đúng đơn nào lệch, lệch chỗ nào. Màn Đồng bộ cho biết đơn nào chưa sang được và nên làm gì.
 ai: quanly, giam_doc
 man: pos-doi-chieu, dong-bo
-tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/crm/nguon/dc_so.py, loi/crm/nguon/dc_vi_sao.py, loi/crm/nguon/dc_theo.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/web/js/ket-noi.js
+tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/crm/nguon/dc_so.py, loi/crm/nguon/dc_vi_sao.py, loi/crm/nguon/dc_theo.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/crm/nguon/pk_dua.py, loi/web/js/di-don.js, loi/web/js/ket-noi.js
 tiep: noi-pos-cake, vi-sao-so-khac-nhau, ton-kho-dut-hang
 ---
 Hai nơi ra hai số doanh thu thì không ai dám quyết. Thay vì ngồi dò từng dòng, để CRM so từng đơn và chỉ ra đúng đơn cần sửa.
@@ -87,6 +87,19 @@ tab | [[Cần xử lý]] | Làm hết tab này mỗi ngày.
 nen | [[Nên làm:]] | CRM ghi sẵn lý do và việc cần làm cho từng đơn.
 gui | [[Gửi lại]] | Bấm sau khi đã sửa. CRM tra POS Cake trước nên không sinh đơn trùng.
 :::
+
+## Cột Đẩy đơn ở màn Đơn hàng
+
+Không cần mở Đồng bộ POS vẫn biết từng đơn đã sang chưa: xem cột [[Đẩy đơn]], cạnh cột Sale chốt. Trên điện thoại, tình trạng nằm ở dòng tin của thẻ đơn.
+
+| Tình trạng | Bạn làm gì |
+|---|---|
+| [[Chưa đẩy]] | Đơn chỉ có trong CRM. Bấm [[Đẩy đơn]] |
+| [[Đang đẩy]] | Chờ ít giây, bảng tự đổi |
+| Đã sang POS Cake | Không phải làm gì, dưới đó là mã đơn ở POS Cake |
+| [[Lỗi đẩy đơn]] | Đọc lý do ngay bên dưới, sửa rồi bấm [[Gửi lại]] |
+
+Dự án chưa bật đẩy thì cột vẫn hiện tình trạng. Người có quyền bật bấm vào nút sẽ được dẫn tới màn Đồng bộ POS.
 
 ## Khi CRM hỏi có phải cùng một đơn không
 

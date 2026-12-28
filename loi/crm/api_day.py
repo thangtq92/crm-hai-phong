@@ -6,7 +6,7 @@ from contextlib import closing
 from . import core, don_chan, rules
 from .api_don_loat import _ids
 from .core import Loi, bay_gio, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import cau_hinh, chan_sua, danh_thuc_sau, ghi_cau_hinh, lay_khoa, pancake as pc, pk_day, thuoc_pos, xep_day
+from .nguon import cau_hinh, chan_sua, danh_thuc_sau, ghi_cau_hinh, lay_khoa, pancake as pc, pk_day, pk_dua, thuoc_pos, xep_day
 
 GOC = '/api/dong-bo'
 QUYEN = 'cd_du_lieu'
@@ -27,25 +27,25 @@ def _can_bat(db):
         raise Loi('Chiều đẩy sang POS Cake đang tắt. Quản lý bật ở màn Đồng bộ POS')
 
 
-def _doc_ids(x):
-    ids = _ids(x.body.get('ids'))
+def _doc_ids(x, ids=None):
+    ids = _ids(x.body.get('ids') if ids is None else ids)
     if len(ids) > DOC_TOI_DA:
         raise Loi(f'Mỗi lượt tối đa {DOC_TOI_DA} đơn')
     return ids
 
 
-def _don(x, oid):
-    """Đơn thuộc POS Cake mà người này được đụng tới."""
+def _don(x, oid, chua_sang=False):
+    """Đơn thuộc POS Cake mà người này được đụng tới. chua_sang: nhận cả đơn chỉ có trong CRM."""
     o = one(x.db.execute('SELECT * FROM orders WHERE id=?', (oid,)))
     if not o:
         raise Loi('Không tìm thấy đơn hàng', 404)
     rules.lay_khach(x.db, o['customer_id'], x.user)
-    if not thuoc_pos(x.db, o):
+    if not chua_sang and not thuoc_pos(x.db, o):
         raise Loi('Đơn này chỉ có trong CRM, không nối với POS Cake')
     return o
 
 
-def _tung_don(x, ids, fn):
+def _tung_don(x, ids, fn, chua_sang=False):
     """Mỗi đơn một điểm lưu: đơn hỏng thì chỉ bỏ đơn đó. fn(o) -> chữ ghi nhật ký."""
     db, xong, bo = x.db, [], []
     if not db.in_transaction:  # để RELEASE bên dưới không tự ghi hẳn khi cả lượt chưa xong
@@ -54,7 +54,7 @@ def _tung_don(x, ids, fn):
         o = None
         db.execute('SAVEPOINT mot_don')
         try:
-            o = _don(x, oid)
+            o = _don(x, oid, chua_sang)
             nhat_ky(db, x.user['id'], VIEC, f'Đơn #{oid}: {fn(o)}', o['customer_id'])
             xong.append(oid)
         except Loi as e:
@@ -254,8 +254,28 @@ def lay(x):
 
 
 # ---------- Hàng đợi ----------
+@route('GET', GOC + '/tt', quyen='don')
+def tt(x):
+    """Tình trạng đẩy của vài đơn đang hiện trên màn, để bảng tự đổi khi đơn đã sang."""
+    ids = _doc_ids(x, [i for i in (x.q.get('ids') or '').split(',') if i])
+    return {'ds': pk_dua.tinh_trang(x.db, ids, None if x.co('xem_het') else x.user['id'])}
+
+
 def _viec(db, oid):
     return one(db.execute('SELECT * FROM pos_day WHERE order_id=?', (oid,))) or {}
+
+
+@route('POST', GOC + '/dua_len', quyen='don_tao')
+def dua_len(x):
+    """Đẩy đơn đang chỉ có trong CRM sang POS Cake. Vòng đẩy tra ở POS Cake trước nên không sinh đơn trùng."""
+    _can_bat(x.db)
+
+    def lam(o):
+        pk_dua.dua(x.db, o, x.user['id'])
+        return 'đẩy sang POS Cake'
+    kq = _tung_don(x, _doc_ids(x), lam, True)
+    danh_thuc_sau()
+    return kq
 
 
 @route('POST', GOC + '/gui_lai', quyen='don_tao')

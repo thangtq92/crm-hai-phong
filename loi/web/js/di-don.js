@@ -29,6 +29,43 @@
     return ['cho', 'dang'].includes(v.tt) ? nhan('dang', 'Đang gửi hãng') : ['cho_ma', 'xong'].includes(v.tt) ? nhan('chu-y', 'Chờ mã vận đơn', v.loi) : '';
   };
 
+  /* ---------- Cột Đẩy đơn ở màn Đơn hàng: đơn đã ở nơi bán chưa. App.dayKhai: dự án có chiều đẩy, kể cả khi đang tắt ---------- */
+  App.dayKhai = () => 'day' in (App.meta.don_ngoai || {});
+  const DAY = { tao: ['Đang đẩy', 'Lỗi đẩy đơn'], sua: ['Đang đẩy bản sửa', 'Lỗi đẩy bản sửa'], huy: ['Đang đẩy lệnh hủy', 'Lỗi đẩy lệnh hủy'] };
+  /* Đơn có sẵn ở CRM được gắn với đơn ở nơi bán (dự án giữ đơn cũ) thì nguon vẫn trống, chỉ có ma_ngoai */
+  const oNoi = d => d.nguon === App.meta.don_ngoai.ma || !d.cu && !!d.ma_ngoai;
+  /* -> [mã, màu, chữ, dòng nhỏ], null khi không có gì để nói */
+  App.tinhDay = d => {
+    const v = d.day, sang = oNoi(d), hong = v?.tt === 'loi';
+    if (d.pos?.de_so) return null;
+    if (v && ['cho', 'dang', 'loi'].includes(v.tt)) return [hong ? 'loi' : 'dang', hong ? 'xau' : 'dang', (DAY[v.viec] || DAY.tao)[+hong], App.dayBat() ? v.loi : `Đứng yên, đẩy đơn đang tắt${v.loi ? '. ' + v.loi : ''}`];
+    if (sang) return ['xong', 'tot', v ? `Đã sang ${noi()}` : `Có ở ${noi()}`, d.ma_ngoai ? `Mã ${d.ma_ngoai}` : ''];
+    return d.cu ? null : dayTay(d) ? ['chua', 'chu-y', 'Chưa đẩy', ''] : ['crm', '', 'Chỉ có ở CRM', ''];
+  };
+  /* Đơn chỉ có trong CRM mà còn đẩy được; máy chủ kiểm lại đủ điều kiện */
+  const dayTay = d => !oNoi(d) && !d.cu && d.loai === 'Bán' && d.status === 'Chờ giao' && !d.ma_vd && !['cho', 'dang', 'loi'].includes(d.day?.tt);
+  App.dayTay = d => App.dayKhai() && dayTay(d);
+  App.oDay = d => { const t = App.tinhDay(d); return t ? html`<div class="don-day-tt ${t[0]}"><span class="tt ${t[1]}">${t[2]}</span>${t[3] ? html`<small title="${t[3]}">${t[3]}</small>` : ''}</div>` : ''; };
+
+  /* Đẩy đơn đang tắt: nói vì sao chưa làm được và ai bật. Chỉ người bật được mới thấy các nút dẫn tới đây */
+  App.dayDangTat = viec => App.modal({
+    tieuDe: viec, rong: 'nho',
+    than: html`<p>Dự án này chưa bật đẩy đơn sang ${noi()}, nên CRM chưa ghi gì sang đó.</p><p>Bật xong thì đơn lên, sửa, hủy ở CRM tự sang ${noi()}, và gửi hãng được ngay từ đây. Nên bật lúc vắng đơn, thử một đơn trước.</p><a class="nut chinh di-lay" href="#dong-bo">Mở Đồng bộ POS</a>`,
+    mo: dlg => on(dlg, 'click', 'a[href="#dong-bo"]', () => dlg.dong()),
+  });
+  /* Đẩy các đơn chỉ có trong CRM. xong() gọi khi có đơn đã vào hàng đợi */
+  App.dayDon = async (ids, xong = App.lamMoi, nut = null) => {
+    ids = [...new Set([].concat(ids))];
+    if (!App.dayBat()) return void App.dayDangTat('Đẩy đơn');
+    if (ids.length > 20) return void App.toast('Mỗi lượt đẩy tối đa 20 đơn', 'loi');
+    if (!await App.hoi(ids.length > 1 ? `Đẩy ${fmt.so(ids.length)} đơn sang ${noi()}?` : `Đẩy đơn #${ids[0]} sang ${noi()}?`, { nut: 'Đẩy đơn', giaiThich: `CRM tra ở ${noi()} trước, thấy đơn giống thì dừng và báo, không tạo đơn trùng.` })) return;
+    let r;
+    if (!await App.lam(nut, async () => { r = await api.post('/api/dong-bo/dua_len', { ids }); if (!r.xong.length && ids.length === 1) throw new Error(`Đơn #${ids[0]}: ${r.bo_qua[0].vi}`); })) return;
+    if (r.xong.length) App.toast(`Đang đẩy ${ids.length > 1 ? `${fmt.so(r.xong.length)} đơn` : `đơn #${ids[0]}`} sang ${noi()}`);
+    if (r.bo_qua.length) App.modal({ tieuDe: 'Đơn chưa đẩy được', rong: 'nho', than: App.veBoQua(r.bo_qua) });
+    if (r.xong.length) xong();
+  };
+
   /* ---------- Hộp Đi đơn ---------- */
   const mon = t => typeof t === 'string' ? t : `${t.ten || t.ma || 'Món chưa rõ tên'}${t.con != null ? `, còn ${fmt.so(t.con)}` : ''}${t.can != null ? `, cần ${fmt.so(t.can)}` : ''}`;
   const chuaCoHang = (h, ids, xong) => {
