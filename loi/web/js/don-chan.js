@@ -11,7 +11,7 @@
     ${r.chan ? html`<p class="qua-han">Phải gọi xác nhận mới gửi được</p>` : r.qua ? html`<p class="mo">${vuaLam(r)}</p>` : ''}</div>`;
 
   const the = d => html`<li data-don="${d.id}"><div class="dc-dau"><div><b class="cat">${d.ten}</b><small class="so">#${d.id}, ${fmt.tien(d.tong)}</small></div>
-      ${d.dnc ? soMang(d.sdt) : html`<a class="nut be" href="tel:${d.sdt}" data-goi-k="${d.customer_id}">${icon('goi')}${fmt.sdt(d.sdt)}</a>`}</div>
+      ${d.dnc ? soMang(d.sdt) : html`<button class="nut be" ${nutBamGoi(d.sdt, { ten: d.ten, id: d.customer_id })}>${icon('goi')}${fmt.sdt(d.sdt)}</button>`}</div>
     <small>${d.hang}</small><small>${d.dia_chi || 'Chưa có địa chỉ'}</small>
     ${App.oRuiRo(d)}${d.goi_lan ? html`<small>Lần gọi gần nhất: ${d.goi_ten.toLowerCase()}</small>` : ''}
     <div class="dc-nut">${App.co('don_tao') ? html`<button type="button" class="nut chinh" data-xac-nhan>Đã gọi xác nhận</button><button type="button" class="nut" data-khong-nghe>Không nghe máy</button>` : ''}
