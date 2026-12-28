@@ -1,8 +1,6 @@
 """Tin nhắn khách: lấy hội thoại Pancake, chấm khách, AI đọc, soạn đơn, báo sale. Thử với Pancake, Claude và POS Cake giả trên máy này."""
 import json
 import os
-import subprocess
-import sys
 import time
 
 from .chat_gia import KHOA_AI, KHOA_PAGE, KHOA_TK, ChatGia
@@ -19,15 +17,7 @@ def _mo(t, pos, chat):
     kb['ket_noi']['chat'] = {}
     with open(tep, 'w', encoding='utf-8') as f:
         json.dump(kb, f)
-    t.sv.terminate()
-    t.sv.wait()
-    t.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env={**os.environ, 'CRM_DU_AN': t.thu_da, 'CRM_DB': t.db_path, 'CRM_PORT': str(t.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', 'PANCAKE_GOC': pos.goc, 'PANCAKE_CHAT_GOC': chat.goc, 'CLAUDE_GOC': chat.goc})
-    for _ in range(150):
-        try:
-            return t.la.get('me')
-        except OSError:
-            time.sleep(.1)
+    return t.mo_lai(CRM_DU_AN=t.thu_da, PANCAKE_GOC=pos.goc, PANCAKE_CHAT_GOC=chat.goc, CLAUDE_GOC=chat.goc)
 
 
 def kiem(t):

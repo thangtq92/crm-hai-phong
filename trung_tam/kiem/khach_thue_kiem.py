@@ -102,13 +102,13 @@ IP = '203.0.113.5'
 # ---------- Màn: link mới phải hiện ra, vì chỉ có một lần và link cũ đã hết dùng ----------
 MAN = r"""
 const vm = require('vm'), [ma, core] = JSON.parse(require('fs').readFileSync(0, 'utf8')), goi = [], hop = [];
-let man, menu; const S = { san_sang: true, may: {}, tong: 2, ds: [{ id: 1, tt: 'chay', ten: 'A', kich_hoat: false }, { id: 2, tt: 'hong', ten: 'B' }].map(k => ({ mien: 'a.b', het_han: '2027-01-01', con: 9, so_nguoi: 1, tinh_nang: [], ...k })), tinh_nang: [] };
-const chu = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x)), w = { html: chu, icon: () => '', ve() { }, on() { }, trong: () => '', phanTrang: () => '', o: () => '', fmt: { so: String }, Tam: { nhom: () => '' }, $: () => null, setTimeout() { }, clearTimeout() { }, window: {},
+let man, menu; const S = { san_sang: true, may: {}, dem: {}, linh_vuc: [], mo_hinh: [], tong: 2, ds: [{ id: 1, tt: 'chay', ten: 'A', kich_hoat: false }, { id: 2, tt: 'hong', ten: 'B' }].map(k => ({ mien: 'a.b', het_han: '2027-01-01', con: 9, so_nguoi: 1, tinh_nang: [], ...k })), tinh_nang: [] };
+const chu = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x)), w = { html: chu, icon: () => '', ve() { }, on() { }, trong: () => '', phanTrang: () => '', o: () => '', fmt: { so: String }, Tam: { nhom: () => '' }, $: () => null, setTimeout() { }, clearTimeout() { }, window: {}, URLSearchParams, chon: () => '',
   api: { get: async () => S, post: async (d, b) => { goi.push([d.split('/').pop(), b.viec || '']); return { link: 'LINK-' + b.id }; } } };
 w.App = vm.runInNewContext('({' + core.match(/async lam\(nut, fn, xong\) \{[\s\S]*?\n  \},/)[0] + '})', w);
 Object.assign(w.App, { page: (i, x) => { man = x; }, menu: (b, ds) => { menu = ds; }, modal: x => { hop.push(x.than); return {}; }, toast() { }, lamMoi() { } });
 vm.createContext(w); vm.runInContext(ma, w);
-(async () => { const el = {}; await man.render(el, {});
+(async () => { const el = { querySelectorAll: () => [] }; await man.render(el, {});
   for (const [id, ten] of [[1, 'Cấp lại link kích hoạt'], [2, 'Khởi tạo lại']]) { const b = { dataset: {}, classList: { remove() { } }, matches: s => s === '[data-them]', closest: s => s === 'button' ? b : { dataset: { id } } }; await el.onclick({ target: b }); await menu.find(m => m && m.ten === ten).lam(); }
   console.log(JSON.stringify([goi, hop.map(x => (x.match(/LINK-\d/) || [''])[0])])); })();
 """

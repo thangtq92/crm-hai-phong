@@ -4,8 +4,6 @@ import datetime as dt
 import json
 import os
 import shutil
-import subprocess
-import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -93,15 +91,7 @@ def du_an_thu(t):
 
 def mo_may(t, goc, thu_da):
     """Mở lại máy chủ CRM của bài kiểm bằng dự án có kết nối, trỏ tới POS Cake giả."""
-    t.sv.terminate()
-    t.sv.wait()
-    env = {**os.environ, 'CRM_DU_AN': thu_da, 'CRM_DB': t.db_path, 'CRM_PORT': str(t.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', 'PANCAKE_GOC': goc}
-    t.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(150):
-        try:
-            return t.la.get('me')
-        except OSError:
-            time.sleep(.1)
+    return t.mo_lai(CRM_DU_AN=thu_da, PANCAKE_GOC=goc)
 
 
 def cho_luot(t, cu, giay=30):
@@ -166,15 +156,7 @@ def kiem(t):
         o.update(k, updated_at=utc())
 
     def mo_lai(goc=gia.goc):
-        t.sv.terminate()
-        t.sv.wait()
-        env = {**os.environ, 'CRM_DU_AN': thu_da, 'CRM_DB': t.db_path, 'CRM_PORT': str(t.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', 'PANCAKE_GOC': goc}
-        t.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for _ in range(150):
-            try:
-                return t.la.get('me')
-            except OSError:
-                time.sleep(.1)
+        return t.mo_lai(CRM_DU_AN=thu_da, PANCAKE_GOC=goc)
 
     def cho(cu, giay=30):
         """Chờ một lượt mới hơn lượt cu chạy xong, trả lượt đó."""

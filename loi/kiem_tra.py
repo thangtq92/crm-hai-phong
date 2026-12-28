@@ -168,6 +168,23 @@ class Nhom:
         self.sv.wait()
         return False
 
+    def mo_lai(self, **env):
+        """Tắt rồi mở lại máy chủ thử trên cổng cũ, thêm biến môi trường env. Không lên được thì báo kèm lời máy chủ, đừng để các phép sau hỏng vì mất kết nối."""
+        self.sv.terminate()
+        self.sv.wait()
+        ra = os.path.join(self.tmp.name, 'mo-lai.txt')
+        env = {**os.environ, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **env}
+        with open(ra, 'w', encoding='utf-8') as f:
+            self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=f, stderr=subprocess.STDOUT)
+        het = time.time() + 60
+        while time.time() < het and self.sv.poll() is None:
+            try:
+                return self.la.get('me')
+            except (OSError, http.client.HTTPException):
+                time.sleep(.1)
+        with open(ra, encoding='utf-8', errors='replace') as f:
+            raise RuntimeError(f'Máy chủ thử không mở lại được, mã {self.sv.poll()}, cổng {self.port}: {f.read()[-1500:]}')
+
     def __exit__(self, *a):
         self.sv.terminate()
         self.sv.wait()

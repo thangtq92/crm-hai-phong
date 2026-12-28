@@ -3,8 +3,6 @@ import datetime as dt
 import io
 import json
 import os
-import subprocess
-import sys
 import threading
 import time
 import zipfile
@@ -78,15 +76,7 @@ class Google:
 
 def mo_lai(t, **env):
     """Mở lại máy chủ của nhóm với biến môi trường thêm."""
-    t.sv.terminate()
-    t.sv.wait()
-    t.sv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'server.py')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env={**os.environ, 'CRM_DB': t.db_path, 'CRM_PORT': str(t.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1', **env})
-    for _ in range(100):
-        try:
-            return t.la.get('me')
-        except OSError:
-            time.sleep(.1)
+    return t.mo_lai(**env)
 
 
 def kiem(t):
