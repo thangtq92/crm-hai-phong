@@ -8,12 +8,12 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Các thông số trong bảng Sức khỏe cần có bảng dữ liệu tham chiếu, ấn vào load hiển thị popup bảng số liệu phân trang gồm các thông tin cần thiết. (ảnh khoanh: Lượt trả lời tốt, Lượt bị từ chối, Dữ liệu đã gửi đi)",
   "ket_qua": "Chưa làm. Ba ô này mới có con số tổng, bấm vào chưa ra gì.",
   "loai_vd": "gioi_han",
-  "van_de": "Chưa kiểm máy chủ có giữ đủ từng lượt để liệt kê hay chỉ giữ số cộng dồn.",
-  "giai_phap": "Bấm ô nào mở hộp bảng của ô đó: giờ, nơi, đường gọi, số lượt, dung lượng, có phân trang. Không hiện dữ liệu khách.",
+  "van_de": "Máy chủ chỉ giữ số cộng theo từng giờ, riêng lượt bị từ chối có thêm đường gọi. Không giữ từng lượt một.",
+  "giai_phap": "Bấm ô nào mở bảng theo giờ của ô đó, có phân trang. Ô bị từ chối thêm bảng theo đường gọi. Không lưu thêm từng lượt vì nặng máy.",
   "tien_trinh": [
    {
     "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
@@ -21,7 +21,7 @@
    },
    {
     "ten": "Bạn đồng ý làm",
-    "luc": ""
+    "luc": "2026-12-28T22:34"
    },
    {
     "ten": "Làm và kiểm",
@@ -35,6 +35,12 @@
   "tham_chieu": [
    {
     "ten": "trung_tam/web/js/suc-khoe.js"
+   },
+   {
+    "ten": "trung_tam/giam_sat.py, bảng luu_luong"
+   },
+   {
+    "ten": "trung_tam/an_ninh.py, bảng tu_choi"
    }
   ]
  },
@@ -47,7 +53,7 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Nhà mạng Viết tắt: Vina, Mobi toàn bộ hệ thống cho gọn",
   "ket_qua": "Chưa làm. Hiện vẫn ghi Vinaphone, Mobifone.",
   "loai_vd": "loi",
@@ -60,7 +66,7 @@
    },
    {
     "ten": "Bạn đồng ý làm",
-    "luc": ""
+    "luc": "2026-12-28T22:34"
    },
    {
     "ten": "Làm và kiểm",
@@ -89,12 +95,12 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Thêm cột Tỉ lệ hoàn ở POS Cake vào bảng Đơn hàng (ảnh khoanh chỗ giữa Nguồn và Tiền)",
   "ket_qua": "Chưa có cột riêng. Tỷ lệ hoàn đang là nhãn nhỏ dưới tên khách, chỉ hiện ở vài đơn.",
   "loai_vd": "loi",
-  "van_de": "Đã có sẵn số đơn thành công, đơn hoàn của khách lấy từ POS Cake, nhưng nhiều dòng trong ảnh không có nhãn. Chưa rõ vì sao.",
-  "giai_phap": "Chuyển nhãn thành cột riêng, rê chuột hiện số đơn thành công và đơn hoàn như POS Cake. Tìm trước vì sao có đơn thiếu số.",
+  "van_de": "CRM chỉ hiện tỷ lệ khi khách đã có đơn nhận hoặc hoàn. Khách mới thì trống, trong khi POS Cake vẫn hiện số. Chưa chắc POS Cake có gửi số này qua kết nối.",
+  "giai_phap": "Làm cột riêng trước với số đang có, rê chuột hiện số đơn thành công và đơn hoàn. Phần khách mới phải thử với dữ liệu thật trên máy bạn.",
   "tien_trinh": [
    {
     "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
@@ -102,7 +108,7 @@
    },
    {
     "ten": "Bạn đồng ý làm",
-    "luc": ""
+    "luc": "2026-12-28T22:34"
    },
    {
     "ten": "Làm và kiểm",
@@ -116,6 +122,9 @@
   "tham_chieu": [
    {
     "ten": "loi/web/js/don.js, hàm App.tyLeHoan"
+   },
+   {
+    "ten": "loi/crm/don_pos.py, hàm ty_le"
    }
   ]
  },
@@ -128,7 +137,7 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "dang",
   "hoi": "Các bảng khi cuộn chuột xuống mà dài thì tự động fixed tiêu đề, căn layout cho phù hợp để xem bảng dễ dàng hơn. Màu tiêu đề Header các bảng cần đậm hơn không bị lẫn vào các vùng khác hoặc nền",
   "ket_qua": "Chưa làm cho mọi bảng. Tiêu đề mới đứng yên khi mở toàn màn hình, màu còn nhạt. Riêng bảng Sổ yêu cầu đã dùng màu đậm.",
   "loai_vd": "gioi_han",
@@ -141,7 +150,7 @@
    },
    {
     "ten": "Bạn đồng ý làm",
-    "luc": ""
+    "luc": "2026-12-28T22:34"
    },
    {
     "ten": "Làm và kiểm",
@@ -160,5 +169,36 @@
     "ten": "loi/web/css/phong-to.css"
    }
   ]
+ },
+ {
+  "id": "doc-doanh-avatar-da-xem",
+  "luc": "2026-12-28T22:36",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.0",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Avatar người đã xem tin nhắn chuyển sang phần dưới tin nhắn",
+  "ket_qua": "Chưa làm, vừa thấy trong tài liệu.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đặt hàng avatar ngay dưới tin, sát mép tin, thử trên máy tính và điện thoại.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc tài liệu",
+    "luc": "2026-12-28T22:36"
+   },
+   {
+    "ten": "Làm và kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": []
  }
 ]

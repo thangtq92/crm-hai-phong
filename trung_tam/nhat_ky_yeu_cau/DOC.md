@@ -6,7 +6,8 @@ Màn Quản trị > Hệ thống > Sổ yêu cầu đọc các tệp ở đây. 
 2. Mỗi câu lệnh hoặc câu hỏi của chủ dự án là **một dòng**, ghi trước khi báo kết quả. Điều Claude tự tìm ra (`tu_hoc`) cũng một dòng, phải có `tham_chieu`.
 3. Ghi thật: chưa kiểm thì nói chưa kiểm, báo sai thì ghi là báo sai. Không có vấn đề thì ghi "Không có", vẫn phải có `giai_phap`.
 4. Việc còn dở của lần trước đã xong thì sửa lại đúng dòng đó, không thêm dòng mới.
-5. Không ghi tên khách, số điện thoại, email, mật khẩu, khóa. Câu lệnh có những thứ này thì thay bằng `[đã bỏ]`.
+5. Yêu cầu từ Google Doc: lên Golive rồi thì ghi thêm dòng `Đã hoàn thành: bản <số>, <ngày>.` ngay dưới yêu cầu đó trong Doc. Chưa lên thì không ghi.
+6. Không ghi tên khách, số điện thoại, email, mật khẩu, khóa. Câu lệnh có những thứ này thì thay bằng `[đã bỏ]`.
 
 | Trường | Ghi gì |
 |---|---|

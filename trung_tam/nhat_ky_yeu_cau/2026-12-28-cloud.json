@@ -744,5 +744,34 @@
     "link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok"
    }
   ]
+ },
+ {
+  "id": "cloud-2812-note-doc",
+  "luc": "2026-12-28T22:34",
+  "xong_luc": "2026-12-28T22:36",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Phần nào làm rồi thì note lại ngay dưới dòng yêu cầu/ảnh yêu cầu ở Doc là đã hoàn thành, việc chưa làm thì đưa vào sổ tay làm dần.",
+  "ket_qua": "Đã ghi dòng Đã hoàn thành kèm số bản dưới 14 yêu cầu ở thẻ Doanh. 5 việc chưa làm đã vào sổ, trạng thái Đang làm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Việc nào lên Golive thì ghi dòng Đã hoàn thành vào Doc ngay lúc đó.",
+  "tien_trinh": [
+   {
+    "ten": "Soi lại 14 mục trong mã, ghi vào Doc",
+    "luc": "2026-12-28T22:36"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Tài liệu tối ưu CRM",
+    "link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok"
+   }
+  ]
  }
 ]
