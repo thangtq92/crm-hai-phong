@@ -260,3 +260,12 @@ Mỗi công ty thuê là một bản CRM chạy riêng, cùng bộ mã: tài kho
 - `POST /tt/api/cai` ở bản khách phải kèm `link` (mã sau `#kich-hoat=`), chỉ dùng được khi chưa có tài khoản nào. `GET /tt/api/toi` thêm `khach`, `nhac`. `GET /healthz` thêm `khach`.
 - **Bàn điều hành** (vai `chu`, `trung_tam/khach_thue.py`): GET /tt/api/khach-thue `?q=&trang=` → {san_sang, may, duoi, goi, moi, trang, tong, ds}; GET /kiem `?mien=|?id=` → {buoc[5] {ten, dat: true|false|null, chu}}; POST /tao {mien, ten, goi, so_nguoi, het_han, lien_he, ghi_chu} → {id, link}; POST /sua; POST /viec {id, viec: khoa|mo|sao|lam_lai}; POST /link {id} → {link}. Link chỉ trả một lần, trong kho chỉ có dạng băm.
 - CRM không có quyền quản trị máy chủ. CRM ghi yêu cầu vào `<cha của HP_DU_LIEU>/khach/yeu-cau/<yc>.json`, chương trình `ban-cat/khach/khach_crm.py` chạy quyền root tự kiểm lại từng mục rồi làm, ghi kết quả (chỉ số đếm) vào `/var/lib/crm-khach/_ket-qua`. Không có lệnh xóa dữ liệu.
+
+## Phòng Media (`/api/media/...`, màn `phong-media`)
+Quyền: đọc cần `phong-media`; ghi cần `media_ghi` hoặc `media_duyet`; duyệt cần `media_duyet`. Dự án Dịch vụ: không có `xem_het` thì chỉ thấy video mình tạo, giữ, được giao. Bảng `md_*` khai ở `crm/media.py`.
+- GET `chon` danh sách ô chọn. GET `bang` {q, nguoi, kenh, can: tre|duyet|chi|tram, cot, tu} -> {cot:[{buoc,ten,so,ds}], o}; có `cot` thì chỉ trả {ds} của cột đó. GET `dong` {trang, moi} -> {ds kèm ke, tong}.
+- GET `mau` {q, cua, nganh, loai, trang, moi}; GET `mau/xem` {id}; POST `mau` {id?, v?, loai: link|kich_ban|tep, link, loi, cua, doi_thu, hoc, khong_chep} -> {id}; POST `mau/bo` {id}. Link chỉ http, https; máy chủ không tự mở link.
+- GET `bai` {id} -> {bai, mau, kb, ke, ke_tt, lenh, cach_dung, sua, duyet, nk}; POST `bai` {id?, v?, các ô đề bài, mau:[mã]} -> {id}, thiếu ô vẫn lưu nháp; GET `bai/goi_y` {id}; POST `bai/giao`, `bai/bo`, `bai/nhan_ban`; POST `ke/giao` {id, thu_tu, nguoi_id}.
+- POST `kb/tao` {id, kieu: khung|chep, tu}; `kb/luu` {id, v, canh}; `kb/gui` {id video}; `kb/duyet` {id kịch bản, dong_y, ly_do}; `kb/mo_lai`; `kb/bo`. GET `kb/lenh` {id} -> {chu} để dán vào Claude; POST `dan` {viec: kich_ban|phan_tich, id, chu} nhận kết quả dán về.
+- POST `lenh` {id, viec, skill, kb_id?, tran_chi} -> {id, tt, chu?}; cách tốn tiền vào `cho_duyet_chi`, chưa duyệt thì không đọc được chữ lệnh. GET `lenh/chu`; POST `lenh/duyet_chi` {id, dong_y, tran_chi}; `lenh/huy`. Chỉ nhận `cach: chep`; trạm dựng chưa mở.
+- POST `mau_thu` {xoa?} thêm, xóa dữ liệu mẫu của riêng màn này (`media_duyet`).

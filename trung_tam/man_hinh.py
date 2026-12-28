@@ -26,6 +26,7 @@ MAN = {
     'tro-ly': ('Trợ lý cuộc gọi', 'Kịch bản từng bước và câu trả lời gợi ý khi đang nói chuyện với khách.', 'goi', 'chat', '#1f9d6b'),
     'mkt-nghien-cuu': ('Nghiên cứu thị trường', 'Đối thủ, khách hàng và ý tưởng bán hàng được gom về một chỗ.', 'tim', 'the', '#7a5bd0'),
     'mkt-noi-dung': ('Nội dung và kênh', 'Kế hoạch bài đăng theo kênh, ai viết, ai duyệt, khi nào đăng.', 'sua', 'lich', '#7a5bd0'),
+    'phong-media': ('Phòng Media', 'Video nào đang ở bước nào, từ mẫu tham khảo, đề bài, kịch bản tới hàng đợi làm.', 'loa', 'cot', '#c9508a'),
     'mkt-quang-cao': ('Quảng cáo', 'Chi phí, khách và đơn từ quảng cáo theo ngày, theo kênh.', 'loa', 'cot', '#d0583f'),
     'dao-ads': ('Tăng, tắt, lên camp', 'Gợi ý nên tăng, giữ hay tắt từng chiến dịch dựa trên chi phí, đơn và tỷ lệ hoàn.', 'loa', 'bang', '#d0583f'),
     'ads-pos': ('Ads từ POS, Facebook', 'So tiền quảng cáo với doanh thu thật từ đơn hàng, tới từng chiến dịch.', 'loc', 'cot', '#d0583f'),

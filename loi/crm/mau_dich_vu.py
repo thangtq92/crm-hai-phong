@@ -1,7 +1,7 @@
 """Bộ dữ liệu mẫu cho dự án Dịch vụ: người mẫu, hạng mục ở mọi bước kèm lịch sử duyệt, kho tri thức. Gọi qua Trung tâm lúc tạo dự án.
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
-from . import mau_dv_mkt, nhan
+from . import mau_dv_mkt, media_bo_mau, nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
 LINK = 'https://example.com/tai-lieu-mau'
@@ -72,6 +72,7 @@ def tao(db, ql):
         db.execute('UPDATE dv_hm SET truoc_id=? WHERE id=?', (ids[-3], ids[-1]))
         db.execute("UPDATE dv_hm SET vuong='Chờ khách gửi ảnh gốc',vuong_luc=? WHERE id=(SELECT id FROM dv_hm WHERE mau=1 AND tt=0 AND lam_id IS NOT NULL ORDER BY han LIMIT 1)", (bay_gio(),))
     mau_dv_mkt.tao(db, ql['id'], nv, duyet)
+    media_bo_mau.tao(db, ql['id'], nv)
     return len(HM)
 
 

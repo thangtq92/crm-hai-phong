@@ -1,0 +1,80 @@
+{
+ "nganh": "giao_duc",
+ "cam_gia": true,
+ "cam": [
+  "đẳng cấp thượng lưu",
+  "sang chảnh",
+  "quý tộc",
+  "hàng đầu",
+  "vượt trội",
+  "đọc vị trong 5 phút",
+  "cam kết doanh thu"
+ ],
+ "giong": "Điềm tĩnh, tôn trọng, có căn cứ. Chuẩn mực quốc tế, áp dụng được tại Việt Nam. Không phán xét, không khái quát về văn hóa, vùng miền.",
+ "duoc_noi": [],
+ "chua_chot": [
+  "Tên doanh nghiệp đã đào tạo được phép nêu",
+  "Số học viên, số khóa"
+ ],
+ "duyet": "Học viện duyệt cuối cùng mọi lời và hình.",
+ "cong": {
+  "nguoi_noi": {
+   "diem": 4,
+   "vi_sao": "Một buổi quay người dạy bốn giờ cắt được cho nhiều kênh"
+  },
+  "case_b2b": {
+   "diem": 3,
+   "vi_sao": "Khách doanh nghiệp là nhóm chính"
+  }
+ },
+ "skill": {
+  "cmo-tang-truong-eia": {
+   "ten": "Duyệt hướng nội dung học viện",
+   "goi": "cmo-tang-truong-eia",
+   "lam_gi": "Soát thông điệp theo định vị, tách nhóm doanh nghiệp, người trẻ, độc giả sách",
+   "dang": [
+    "nguoi_noi",
+    "khach_ke",
+    "hoi_dap",
+    "hau_truong",
+    "su_kien",
+    "case_b2b"
+   ],
+   "manh": [
+    "nguoi_noi"
+   ],
+   "nganh": [
+    "giao_duc"
+   ],
+   "lieu": [
+    "nguoi_noi",
+    "canh_that",
+    "ho_so",
+    "loi_khach",
+    "chua_co"
+   ],
+   "viec": [
+    "kich_ban",
+    "sua"
+   ],
+   "can": [
+    "Nhóm người xem"
+   ],
+   "tra": [
+    "Kịch bản đã soát theo định vị"
+   ],
+   "chi": 0,
+   "chay": "ca_hai",
+   "uu_diem": "Giữ đúng định vị và giọng của học viện",
+   "han_che": "Không dựng video",
+   "dan": [
+    "Lời thoại minh họa phải ghi rõ là tình huống minh họa, không trình bày như lời khách thật."
+   ]
+  }
+ },
+ "kem": {
+  "kich_ban": [
+   "cmo-tang-truong-eia"
+  ]
+ }
+}
