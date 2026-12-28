@@ -161,7 +161,7 @@ class PhatHanh:
                 them = os.path.join(tam, 'them.json')
                 with open(them, 'w', encoding='utf-8') as f:
                     json.dump(self.bo_them(tam), f, ensure_ascii=False)
-                V.kiem(self.ma, self.d, dict(CHOT_THEM=them, CHOT_SO=tep, CHOT_DUNG='1', PYTHONUNBUFFERED='1'), self.noi)
+                V.kiem(self.ma, self.d, dict(CHOT_DOI=V.git('diff', '--name-only', self.cu, self.ma), CHOT_THEM=them, CHOT_SO=tep, CHOT_DUNG='1', PYTHONUNBUFFERED='1'), self.noi)
             finally:
                 shutil.rmtree(tam, ignore_errors=True)
             so = ph_so.So(tep)
@@ -172,7 +172,7 @@ class PhatHanh:
         if lech := ph_len.soi_goi(goi, self.ma):
             V.dung('gói khác mã đã kiểm: ' + ', '.join(lech[:8]))
         self.so_kiem = so
-        self.tk |= dict(bo=len(so.d['muc']), phep=so.phep(), goi=os.path.getsize(goi) / 1048576, chap=so.chap_chon(), it=so.it_di(ph_len.lan_truoc(self.thu_so)))
+        self.tk |= dict(bo=len(so.d['muc']), dung_lai=len(so.dung_lai()), phep=so.phep(), goi=os.path.getsize(goi) / 1048576, chap=so.chap_chon(), it=so.it_di(ph_len.lan_truoc(self.thu_so)))
 
     # ---------- 4 ----------
     def gop(self):

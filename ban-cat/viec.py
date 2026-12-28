@@ -67,7 +67,7 @@ def kiem(ma, nguon, mt=None, noi=None):
     if mt is None and (g := goi_cua(ma)): print(f'Đã có gói g{g} kiểm đạt cho đúng mã này'); return g
     ten = 'g' + ma[:8]; b = os.path.join(BC, 'chot-' + ten)
     if os.path.isdir(b): shutil.rmtree(b)  # bản chép dở của chính lệnh này, lần kiểm trước hỏng
-    lenh, moi_truong = [sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'ban-cat', 'chot.py'), ten, nguon], {**os.environ, **(mt or {}), 'CHOT_BC': BC}
+    lenh, moi_truong = [sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'ban-cat', 'chot.py'), ten, nguon], {**os.environ, 'CHOT_DOI': git('diff', '--name-only', 'main', ma), **(mt or {}), 'CHOT_BC': BC}
     if noi:
         with subprocess.Popen(lenh, env=moi_truong, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as p:
             for d in p.stdout: noi(d.rstrip())

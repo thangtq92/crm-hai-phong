@@ -29,6 +29,7 @@ class Bo:
     mot_minh: bool = False
     nang: int = 1  # chiếm mấy chỗ trong số bộ chạy cùng lúc: bộ mở ba trình duyệt nặng bằng ba bộ thường
     chay_lai: str = ''  # lệnh PowerShell chạy lại riêng bộ này
+    soi: bool = False  # chỉ soi trước cho mau biết hỏng, sẽ được chạy lại trong bộ đủ: không ghi sổ, không tính số phép
 
 
 @dataclass
@@ -215,26 +216,46 @@ def lenh_lai(bo, ra):
     return dau + giua + ' '.join(nhom) if nhom and giua else bo.chay_lai
 
 
-def chay_va_bao(ds, so=None, dung_som=False, lai=''):
+def chay_va_bao(ds, so=None, dung_som=False, lai='', nho=None):
     """Chạy ds, in kết quả từng bộ ngay khi xong, ghi vào sổ. Bộ đã đạt trong sổ (cùng mã, cùng bộ kiểm) thì không chạy lại.
+    nho: Nho của nho_kiem.py; bộ mà mọi tệp nó đọc không đổi từ lần đạt trước thì dùng lại kết quả đó.
     lai: tên bộ được chạy riêng lại đúng một lần khi chỉ mình nó hỏng. Trả ([Kq], tên bộ hỏng, tên bộ chưa chạy)."""
     san, co = [b.ten for b in ds if so and so.dat(b.ten)], {b.ten: b for b in ds}
     if san:
         print(f'{len(san)} bộ đã đạt trên đúng mã này, không chạy lại', flush=True)
+    lai_dung = {b.ten: x for b in ds if nho and b.ten not in san and (x := nho.con_dung(b))}
+    for t, x in lai_dung.items():
+        san.append(t)
+        if so and not co[t].soi:
+            so.ghi(Kq(t, True, x['giay'], x['cpu'], x['phep'], x['cuoi']), x['luc'])
+    if lai_dung:
+        print(f'{len(lai_dung)} bộ dùng lại kết quả, vì mọi tệp mã bộ đó đọc còn nguyên từ lần đạt trước: ' + ', '.join(lai_dung), flush=True)
 
     def bao(k):
-        if so:
+        if so and not co[k.ten].soi:
             so.ghi(k)
+        if nho and k.dat:
+            nho.ghi(co[k.ten], k)
         print(f"{'ĐẠT ' if k.dat else 'HỎNG'} {k.ten} ({'quá giờ' if k.het_gio else f'{k.giay:.0f} giây'}, CPU {k.cpu:.0f}): {k.cuoi()}", flush=True)
         if not k.dat:
             print('\n'.join('    ' + x for x in k.hong()) + '\n    Chạy lại riêng: ' + lenh_lai(co[k.ten], k.ra), flush=True)
-    kq = {k.ten: k for k in chay([b for b in ds if b.ten not in san], bao, dung_som)}
+    mo = lambda ds: [replace(b, env={**b.env, **nho.moi_truong(b)}) for b in ds] if nho else ds
+    kq = {k.ten: k for k in chay(mo([b for b in ds if b.ten not in san]), bao, dung_som)}
     if lai and [k.ten for k in kq.values() if not k.dat] == [lai]:
         print(lai, 'chạy riêng lại', flush=True)
-        kq |= {k.ten: k for k in chay([co[lai]], bao)}
+        kq |= {k.ten: k for k in chay(mo([co[lai]]), bao)}
         if dung_som and kq[lai].dat:  # các bộ bị hoãn vì bộ này hỏng thì chạy nốt
-            kq |= {k.ten: k for k in chay([b for b in ds if b.ten not in san and b.ten not in kq], bao, dung_som)}
+            kq |= {k.ten: k for k in chay(mo([b for b in ds if b.ten not in san and b.ten not in kq]), bao, dung_som)}
     return list(kq.values()), [t for t, k in kq.items() if not k.dat], [t for t in co if t not in san and t not in kq]
+
+
+def nhom_doi(tep, nhom, nhieu=8):
+    """Nhóm kiểm lõi mang tên tệp vừa đổi, để soi trước: loi/kiem/x.py, loi/crm/api_x.py, loi/web/js/x.js đều là nhóm x."""
+    ra = []
+    for f in tep:
+        if f.startswith('loi/') and (t := os.path.splitext(os.path.basename(f))[0].removeprefix('api_').replace('-', '_')) in nhom and t not in ra:
+            ra.append(t)
+    return ra[:nhieu]
 
 
 def dich_san(noi, *thu_muc):

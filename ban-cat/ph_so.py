@@ -54,10 +54,11 @@ class So:
     def dat(self, ten):
         return bool(self.d['muc'].get(ten, {}).get('dat'))
 
-    def ghi(self, kq):
-        """kq: Kq của chay_kiem.py. Bộ hỏng cũng ghi lại: đạt ở lượt sau thì bảng tổng kết nói rõ là đã từng hỏng."""
+    def ghi(self, kq, tu=None):
+        """kq: Kq của chay_kiem.py. Bộ hỏng cũng ghi lại: đạt ở lượt sau thì bảng tổng kết nói rõ là đã từng hỏng.
+        tu: lúc đạt trên bản mã trước, khi dùng lại kết quả vì mọi tệp bộ đó đọc còn nguyên."""
         if kq.dat:
-            self.d['muc'][kq.ten] = dict(dat=True, phep=kq.phep, giay=round(kq.giay, 1), cpu=round(kq.cpu, 1), luc=time.strftime('%Y-%m-%dT%H:%M:%S'), cuoi=kq.cuoi())
+            self.d['muc'][kq.ten] = dict(dat=True, phep=kq.phep, giay=round(kq.giay, 1), cpu=round(kq.cpu, 1), luc=time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(tu)), cuoi=kq.cuoi(), **({'dung_lai': True} if tu else {}))
         else:
             self.d['muc'].pop(kq.ten, None)
             self.d['hong'][kq.ten] = self.d['hong'].get(kq.ten, 0) + 1
@@ -74,6 +75,9 @@ class So:
         """Đã đạt đủ danh sách, và gói đang có đúng là gói đóng lúc đó."""
         x = self.d.get('xong')
         return bool(x and all(self.dat(t) for t in x['ds']) and os.path.isfile(goi) and _bam(goi) == x['goi'])
+
+    def dung_lai(self):
+        return [k for k, v in self.d['muc'].items() if v.get('dung_lai')]
 
     def phep(self):
         return sum(v.get('phep') or 0 for v in self.d['muc'].values())

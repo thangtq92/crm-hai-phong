@@ -1,11 +1,13 @@
 """Chốt một bản để đưa lên: chép mã, chạy MỌI bộ kiểm song song, đạt hết mới đóng gói.
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ).
-phat_hanh.py đặt thêm ba biến: CHOT_THEM (tệp json, các bộ kiểm chạy kèm), CHOT_SO (sổ kết quả theo mã cây, bộ đã đạt thì khỏi chạy lại), CHOT_DUNG=1 (có bộ hỏng thì không mở bộ mới)."""
+phat_hanh.py đặt thêm ba biến: CHOT_THEM (tệp json, các bộ kiểm chạy kèm), CHOT_SO (sổ kết quả theo mã cây, bộ đã đạt thì khỏi chạy lại), CHOT_DUNG=1 (có bộ hỏng thì không mở bộ mới).
+Bốn bước: soi máy (soi_may.py); chạy trước vài bộ nhanh hay bắt lỗi, hỏng là dừng ngay; chạy phần còn lại, bộ nào mà mọi tệp nó đọc chưa đổi thì dùng lại lần đạt trước (nho_kiem.py); đóng gói.
+CHOT_DOI: các tệp đổi so với bản chính, để biết nhóm lõi nào cần soi trước."""
 import glob, json, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chay_kiem as CK
-import ph_so
+import nho_kiem, ph_so, soi_may
 PY_MAY_CHU = '3.14.4'  # bản Python của máy chủ thật. Kiểm bằng bản khác thì có lỗi chỉ lộ trên trang chính (28/12: kết nối không đóng)
 BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 if sys.version.split()[0] != PY_MAY_CHU:
@@ -27,6 +29,7 @@ while True:
 # Lượt kiểm trước vừa xong còn giữ cả chục nghìn cổng mạng khoảng 2 phút (Windows có 16384). Chờ nhả bớt, không thì các bộ lõi dừng giữa chừng vì hết cổng
 _bd = time.time()
 while subprocess.run(['netstat', '-an', '-p', 'tcp'], capture_output=True, text=True, errors='replace').stdout.count('TIME_WAIT') > 3000 and time.time() - _bd < 240: time.sleep(3)
+soi_may.cho(lambda s: print(s, flush=True))
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'huong-dan', 'dung.py'), 'goi', os.path.join(B, 'trung_tam', 'web', 'huong-dan')], capture_output=True, text=True, encoding='utf-8', errors='replace')  # trang /huong-dan/ dựng từ đúng mã của gói
@@ -57,6 +60,7 @@ bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
 bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
+bo_kiem.append(('Bài hướng dẫn', nguon, r'huong-dan\kiem.py', [], 0))
 bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', [], 0))
 bo_kiem.append(('Link từng màn, chặn Google', B, r'trung_tam\kiem\xem_man_kiem.py', [], 0))
 bo_kiem.append(('Kiểm tra dữ liệu', B, r'trung_tam\kiem\kiem_so_kiem.py', [], 0))
@@ -99,8 +103,24 @@ def bo(n, cwd, f, a, ms):
 them = [CK.Bo(**{k: ([y.replace('{B}', B).replace('{PY}', sys.executable) for y in v] if k == 'lenh' else v.replace('{B}', B) if isinstance(v, str) else v) for k, v in x.items()}) for x in (json.load(open(os.environ['CHOT_THEM'], encoding='utf-8')) if os.environ.get('CHOT_THEM') else [])]
 ds = [bo(*x) for x in bo_kiem] + them; ten_ = [x.ten for x in ds]; assert len(ten_) == len(set(ten_)), 'hai bộ kiểm trùng tên'
 so = ph_so.So(os.environ['CHOT_SO']) if os.environ.get('CHOT_SO') else None
-kq, hong, chua = CK.chay_va_bao(ds, so, dung_som=os.environ.get('CHOT_DUNG') == '1', lai='Trung tâm')  # Trung tâm có phép đo tốc độ, dễ sai khi máy đang nặng: chỉ mình nó hỏng thì chạy riêng lại đúng một lần
-gio |= {k.ten: round(k.giay) for k in kq}
+# Soi trước: vài bộ nhanh hay bắt lỗi khi ghép. Hỏng ở đây là dừng, khỏi chờ trọn bộ. Bộ có chữ "Soi trước" sẽ được chạy lại đầy đủ ở dưới, nên không tính vào kết quả
+nho = nho_kiem.Nho(os.path.join(BC, 'nho-kiem.json'), B, nguon, GOC, PY_MAY_CHU)
+nhom = ['lop', 'toc_do', *CK.nhom_doi(os.environ.get('CHOT_DOI', '').splitlines(), [x for x in NHOM if NANG.get(x, 5) <= 30 and x not in ('lop', 'toc_do')])]
+con = lambda p: any(not (so and so.dat(b.ten)) and not nho.con_dung(b) for b in ds if b.ten.startswith(p))
+truoc_ = [bo(f'Soi trước lõi {d}: {", ".join(nhom)}', L, 'kiem_tra.py', nhom, ms) for ms, d in enumerate(('An Cung', 'Msmile')) if con(f'lõi {d}')]
+GOI_DAU = r"import re, sys; sys.path.insert(0, '.'); from trung_tam import tep; tep.trang(); n = tep.so_lieu()['tep_dau'] / 1000; t = int(re.search(r'(?m)^GOI_DAU = (\d+)', open('trung_tam/kiem_tra.py', encoding='utf-8').read())[1]); print(f'Gói đầu {n:.0f} nghìn byte, trần {t}', '' if n <= t else 'HỎNG: chuyển bớt sang gói tải sau'); sys.exit(n > t)"
+truoc_.append(CK.Bo('Soi trước trần gói đầu Trung tâm', [sys.executable, '-X', 'utf8', '-B', '-c', GOI_DAU], B, chay_lai=f"cd '{B}'; & '{sys.executable}' -X utf8 -B trung_tam\\kiem_tra.py"))
+truoc_ = [CK.replace(b, soi=True) for b in truoc_] + [b for b in ds if b.ten in ('Chất lượng mã', 'Bài hướng dẫn', 'Trang hướng dẫn', 'Dự án Dịch vụ: tạo, giao việc, tiến độ')]
+print(f'Soi trước {len(truoc_)} bộ nhanh', flush=True)
+kq, hong, chua = CK.chay_va_bao(truoc_, so, dung_som=True, nho=nho)
+if hong: chua = [b.ten for b in ds if b.ten not in {k.ten for k in kq}]
+else:
+    da = {k.ten for k in kq if k.dat}
+    kq2, hong, chua = CK.chay_va_bao([b for b in ds if b.ten not in da], so, dung_som=os.environ.get('CHOT_DUNG') == '1', lai='Trung tâm', nho=nho)  # Trung tâm có phép đo tốc độ, dễ sai khi máy đang nặng: chỉ mình nó hỏng thì chạy riêng lại đúng một lần
+    kq += kq2
+nho.dong()
+if nho.mu: print('Luôn chạy lại khi mã đổi, vì có phần không theo dõi được:', '; '.join(f'{t} ({x})' for t, x in nho.mu.items()))
+gio |= {k.ten: round(k.giay) for k in kq if not k.ten.startswith('Soi trước')}
 json.dump(gio, open(f_gio, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 shutil.rmtree(os.path.join(PYC, os.path.splitdrive(B)[1].lstrip('\\/')), ignore_errors=True)
 print(f'Tổng giờ máy của các bộ: {sum(k.cpu for k in kq):.0f} giây CPU')

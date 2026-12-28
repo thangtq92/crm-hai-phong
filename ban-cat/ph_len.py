@@ -180,7 +180,7 @@ def dong_tong_ket(p):
             ('Bản trước', truoc), ('Bản sau' if len_roi or a.thu else 'Bản định lên', f"{a.so or '<số bản>'} ({p.ma[:8]})" if p.ma else ''),
             ('Số phần đã ghép', f"{t['phan']} ({', '.join(a.viec)})" if t.get('phan') else 'bản chính hiện có' if p.ma else ''),
             ('Thay đổi', f"{t['lan']} lần sửa, {t['tep']} tệp" if 'tep' in t else ''),
-            ('Phép kiểm', f"{t['phep']} phép đạt trong {t['bo']} bộ" + (f", {t['nho']} bộ nhớ từ lần trước trên đúng mã này" if t.get('nho') else '') if 'phep' in t else ''),
+            ('Phép kiểm', f"{t['phep']} phép đạt trong {t['bo']} bộ" + (f", {t['nho']} bộ nhớ từ lần trước trên đúng mã này" if t.get('nho') else '') + (f", {t['dung_lai']} bộ dùng lại vì phần mã nó đọc không đổi" if t.get('dung_lai') else '') if 'phep' in t else ''),
             ('Từng hỏng rồi mới đạt', ', '.join(f'{k} ({n} lần)' for k, n in t.get('chap', {}).items())),
             ('Ít phép hơn lần trước', '; '.join(t.get('it', []))),
             ('Gói', f"{ph_so.so_vn(t['goi'])} MB" if 'goi' in t else ''), ('Rớt mạng tự nối lại', p.may.rot or ''), ('Máy chủ', t.get('may', '')),
