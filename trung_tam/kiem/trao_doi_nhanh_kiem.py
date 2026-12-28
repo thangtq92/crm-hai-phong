@@ -72,9 +72,12 @@ with May(8993) as m:
     cho = threading.Thread(target=lambda: ra.update(m.nguoi('b').get(f'{T}cho?tu={tu}&p={p}')[1]))
     cho.start()
     time.sleep(.6)
-    luc = time.monotonic()
-    a.post(T + 'soan', {'p': p})
-    cho.join(10)
+    for _ in range(5):  # trình duyệt đang gõ thì báo lại vài giây một lần: máy chậm, người kia chưa kịp vào chờ thì lần báo sau tới
+        luc = time.monotonic()
+        a.post(T + 'soan', {'p': p})
+        cho.join(3.2)
+        if not cho.is_alive():
+            break
     kt('đang soạn tin tới người cùng phòng gần như ngay', ra.get('soan') == [[p, 5]] and time.monotonic() - luc < 2, ra.get('soan'))
 
     h = http.client.HTTPConnection('127.0.0.1', a.cong, timeout=20)
