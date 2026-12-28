@@ -1,5 +1,5 @@
 'use strict';
-/* Màn Dự án: danh sách, tạo dự án theo từng bước, thiết lập dự án có sẵn.
+/* Màn Dự án: tạo dự án theo từng bước, thiết lập dự án có sẵn. Danh sách ở du-an-ds.js.
    Đường dẫn: #du-an | #du-an?xem=tao&b=1.. | #du-an?xem=sua&ma=..&tab=.. */
 (() => {
   const D = '/tt/api/du-an/', MOI_LAN = 50, NHAP = 'hp-du-an-moi';
@@ -31,41 +31,8 @@
   const luuNhap = tre(() => { if (S?.che === 'tao') try { sessionStorage.setItem(NHAP, JSON.stringify(S)); } catch { } }, 300);
   const logo = d => d.co_logo ? html`<img class="da-logo" src="/tt/logo/${d.ma}?v=${d.phien || ''}" alt="" width="48" height="48">` : html`<span class="da-logo da-chu">${chuDau(d.ten, 'to')}</span>`;
 
-  /* ---------- Danh sách ---------- */
-  const TT = { chay: ['tot', 'Đang chạy'], dang_mo: ['chu-y', 'Đang mở'], loi: ['xau', 'Gặp lỗi'], tat: ['', 'Đã tắt'], thieu: ['xau', 'Thiếu tệp'] };
-  const NHANH = [['khach', 'Khách'], ['don', 'Đơn'], ['bao-cao', 'Báo cáo']];
-  async function veDS(el) {
-    const { ds, goi } = await api.get(D + 'ds'); dsDA = ds;
-    if (goi && !dsDA.length) return App.DaNhanh.ve(el);
-    const het = goi && goi.du_an >= goi.so_du_an;
-    ve(el, html`<div class="dau da-ds"><div><h1>Dự án</h1><p>${dsDA.length ? `${dsDA.filter(d => d.trang_thai === 'chay').length} trong ${dsDA.length} dự án đang chạy, ${fmt.so(dsDA.reduce((a, d) => a + (d.khach || 0), 0))} khách mua hàng` : ''}</p></div>
-      ${goi ? html`<button type="button" class="nut chinh" data-nhanh ${het ? 'disabled' : ''}>${icon('them')}Tạo dự án</button>` : html`<a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a>`}</div>${goi ? App.DaNhanh.goi(goi) : ''}
-      ${dsDA.length ? html`<div class="da-luoi">${dsDA.map(d => {
-        const [mau, chu] = TT[d.trang_thai] || TT.tat;
-        return html`<article class="khoi da-the ${mau || 'tat'}"><div class="da-the-dau">${logo(d)}<div><h2 class="cat" title="${d.ten}">${d.ten}</h2><p class="mo" title="${d.mo_ta}">${d.mo_ta || 'Chưa có mô tả'}</p></div><span class="tt ${mau}">${chu}</span></div>
-          ${d.loi && d.trang_thai === 'loi' ? html`<p class="nhac do">${icon('canh')}<span>${d.loi}</span></p>` : ''}
-          <div class="da-giua">${d.loai === 'dich_vu' ? html`<p class="da-so"><b class="so">${Dv.xong(d)}</b> hạng mục xong</p>` : html`<p class="da-so"><b class="so" data-chay="khach-${d.ma}">${d.khach == null ? '–' : fmt.so(d.khach)}</b> khách</p>`}${d.trang_thai === 'chay' && d.vao ? html`<nav aria-label="Mở nhanh ${d.ten}">${(d.loai === 'dich_vu' ? Dv.NHANH : NHANH).map(([m, t]) => html`<a href="/${d.ma}/#${m}">${t}</a>`)}</nav>` : ''}</div>
-          <div class="nhom-nut">${d.trang_thai === 'chay' && d.vao ? html`<a class="nut chinh" href="/${d.ma}/">Vào${icon('phai')}</a>` : d.trang_thai === 'chay' ? html`<a class="nut" href="#nhan-su?id=${App.me.id}" title="Bạn chưa có hồ sơ trong dự án này">Cho tôi vào</a>` : !d.bat ? html`<button type="button" class="nut chinh" data-bat="${d.ma}">Bật lại</button>` : ''}
-            ${d.trang_thai !== 'thieu' ? html`<a class="nut" href="#du-an?xem=sua&ma=${d.ma}">${icon('caidat')}Thiết lập</a>` : ''}
-            <button type="button" class="nut-icon" data-them="${d.ma}" aria-label="Thao tác khác với ${d.ten}">${icon('ba_cham')}</button></div></article>`;
-      })}</div>` : html`<div class="khoi">${trong('Chưa có dự án nào', 'Tạo dự án đầu tiên, mất khoảng 3 phút.', html`<a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a>`)}</div>`}`);
-    el.onclick = e => {
-      const nh = e.target.closest('[data-nhanh]'); if (nh) return App.lam(nh, () => App.DaNhanh.hop());
-      const b = e.target.closest('[data-bat]'), t = e.target.closest('[data-them]');
-      if (b) batTat(b, b.dataset.bat, true);
-      if (t) {
-        const d = dsDA.find(x => x.ma === t.dataset.them);
-        App.menu(t, [d.bat ? { ten: 'Tắt dự án', icon: 'khoa', do: true, lam: () => batTat(t, d.ma, false) } : { ten: 'Bật dự án', icon: 'lap', lam: () => batTat(t, d.ma, true) },
-          d.bat && d.trang_thai !== 'thieu' && { ten: 'Mở lại', icon: 'lap', lam: () => batTat(t, d.ma, true) }]);
-      }
-    };
-  }
-  async function batTat(nut, ma, bat) {
-    const ten = dsDA.find(d => d.ma === ma).ten;
-    if (!bat && !await App.hoi(`Tắt ${ten}?`, { nut: 'Tắt dự án', nguy: true, giaiThich: 'Nhân viên không vào được cho tới khi bật lại. Dữ liệu vẫn giữ nguyên.' })) return;
-    await App.lam(nut, () => gui('bat', { ma, bat }), bat ? `Đã mở ${ten}` : `Đã tắt ${ten}`);
-    App.lamMoi();
-  }
+  /* ---------- Danh sách: du-an-ds.js ---------- */
+  const veDS = async (el, q) => { dsDA = await App.DaDs(el, q, logo); };
 
   /* ---------- Các phần nhập, dùng chung cho Tạo và Thiết lập ---------- */
   const PHAN = {
@@ -400,7 +367,7 @@
       if (q.xem === 'tao' && !App.me.khach) return veTao(el, q);
       if (q.xem === 'sua') return veSua(el, q);
       if (S?.che === 'sua') S = null;
-      return veDS(el);
+      return veDS(el, q);
     },
   });
 })();

@@ -39,10 +39,16 @@ Mở mục [[Cả tháng]].
 
 :::hinh ns-cong-thang Tìm ô vàng và ô đỏ trước
 thang | Chọn tháng | Bấm mũi tên để lùi về tháng cần chốt.
-loc | Các con số cần xử lý | Lượt trễ, thiếu giờ, công vắng, công nghỉ. Bấm một ô để lọc ra người liên quan.
+loc | Các con số cần xử lý | Thiếu công, lượt trễ, thiếu giờ, công vắng, công nghỉ. Bấm một ô để lọc ra người liên quan.
 o | Một ngày của một người | Bấm vào để xem và sửa. Dấu hỏi là thiếu giờ, chữ V là vắng.
 excel | [[Tải Excel]] | Lấy bảng công về máy để đối chiếu.
 :::
+
+Tìm nhanh: gõ tên, chọn phòng hoặc dự án. Bấm chữ Công, Trễ, Nghỉ, Cần xem ở đầu bảng để xếp người nhiều nhất lên đầu. Trên điện thoại, các ô này nằm trong nút Lọc.
+
+- [[Thiếu công]] so công hưởng lương với mức phải có tới hết hôm qua. Nghỉ không lương cũng làm thiếu công.
+- Bấm vào tên để mở lịch của một người, xem các [[Ngày cần xem]]. Bấm [[Người sau]] để sang người kế tiếp.
+- Lọc theo dự án lấy người đang vào được dự án đó lúc này. [[Tải Excel]] chỉ tải những người đang tìm, đang lọc theo phòng và dự án.
 
 1. Duyệt hết đơn đang chờ của tháng.
 2. Xử lý từng ngày thiếu giờ và ngày vắng chưa có đơn.
