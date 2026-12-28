@@ -144,5 +144,8 @@ def xem(x):
         raise Loi('Trang hoặc số dòng chưa đúng')
     ky = [da_len(d) for d in doc() if (not tu or d['luc'][:10] >= tu) and (not den or d['luc'][:10] <= den)]
     ds = loc(ky, q)
-    return {'ds': [{**{k: v for k, v in d.items() if k != '_tim'}, 'nguoi': nguoi(d, x.user)} for d in ds[(trang - 1) * moi:trang * moi]], 'tong': len(ds), 'trang': trang, 'moi': moi,
+    from . import yc_anh  # tệp đó dùng lại quyền xem ở đây
+    trang_nay = ds[(trang - 1) * moi:trang * moi]
+    anh = yc_anh.cho_so(trang_nay)
+    return {'ds': [{**{k: v for k, v in d.items() if k != '_tim'}, 'nguoi': nguoi(d, x.user), 'anh': anh[d['id']]} for d in trang_nay], 'tong': len(ds), 'trang': trang, 'moi': moi,
             'tk': thong_ke(ky, hom_nay()), 'ten': {'kieu': KIEU, 'nguon': NGUON, 'tt': TT, 'nhom': NHOM, 'loai_vd': LOAI_VD}}

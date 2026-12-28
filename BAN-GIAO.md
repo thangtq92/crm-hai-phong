@@ -2,6 +2,27 @@
 
 Viết 28/12/2026, sửa lúc 21:45. Đọc tệp này trước, rồi `CLAUDE.md`. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu.
 
+## 0. Mới nhất: 01:55 ngày 29/12/2026, viết từ phiên trên máy
+- Phần tự lấy bản đã cài trên máy chủ lúc 01:25, chủ dự án bật chế độ tự đưa lên lúc 01:36. Bản 3.85 (`5beb6f3e`) vào `main` 01:41, GitHub kiểm đạt 01:50, **máy chủ tự lên xong lúc 01:51:37**, số khách và số đơn khớp trước và sau. Đường mới chạy trọn, không qua máy cá nhân.
+- Nhánh này (`viec/anh-yeu-cau`) là **YC-76**, đã xong mã, đạt `yc_anh_kiem` 27, `yc_duyet_kiem` 26, `so_yeu_cau_kiem` 25, `lop` 26, đã nhìn thử trên máy tính và điện thoại. Chưa chạy trọn bộ. Bản sửa `so_yeu_cau.py` nên máy chủ sẽ chờ chủ dự án bấm duyệt.
+- Chủ dự án giao phiên cloud làm các việc đã duyệt còn lại. Phiên trên máy không bắt đầu việc nào trong số đó.
+- Đường mới: viết `BAN-TIEP.md`, gộp vào `main`, GitHub kiểm đạt thì máy chủ tự lên. Bản đụng quyền, lương, gói, bảo mật, tiền quảng cáo thì chờ bấm duyệt. Chi tiết: `ban-cat/tu-len/DOC.md`.
+
+**75 việc đã duyệt, đối chiếu với mã và sổ:**
+
+| Mã | Việc | Tình trạng |
+|---|---|---|
+| YC-1, YC-15 | Ảnh người đã xem trong Chat; cột Tỷ lệ hoàn ở Đơn hàng | Đã xong ở 3.82, nhánh này đã gắn mã vào sổ |
+| YC-76 | Ảnh trong Sổ yêu cầu | Xong ở nhánh này |
+| YC-2 tới 12, 74 | Thẻ Doanh: bộ lọc có hình, tên ngắn và số gọn, nguồn đơn bằng logo, thanh công cụ đều nhau, logo và tên dự án, Thu COD, tỷ lệ hoàn, nút gọi, Hoàn đổi, bỏ quản lý khỏi ô sale, lọc theo mã BD, Đẩy đơn sang POS | Chưa làm. Phần lớn nói "như ảnh", phải xem ảnh trước |
+| YC-13, 14, 16 tới 20 | Thẻ QT: Khách thuê, Lịch chăm sóc, rê vào icon hiện tên, 3 bối cảnh 3D, Sức khỏe, ẩn thanh thông báo, Bảng công và Dự án | Chưa làm |
+| YC-21 tới 23 | Tin tức, Vinalift nhiều người, Roadmap phần mềm | Chưa làm. Tin tức phải gọi ra mạng ngoài: chốt danh sách trang với chủ dự án |
+| YC-24 tới 32 | Danh sách gọi mỗi sáng, chặn đơn dễ hoàn, khách chờ lâu, chờ hàng về, đổi size, bàn giao ca, trang sản phẩm, khiếu nại theo lô, thu tiền hợp đồng | Chưa làm. YC-24 trùng YC-44, YC-25 trùng YC-46. YC-32 gồm hai việc, việc sau là phòng Media |
+| YC-33 tới 42 | Câu chat cũ về sao lưu sang Drive và UptimeRobot | Không phải viết mã, chờ chủ dự án tự nối |
+| YC-43 tới 73 | Đề xuất trong `TU-LAM-THAY.md`: 43 TL-00, 44 TL-01, 45 VH-01, 46 TL-02, 47 NV-01, 48 VH-02, 49 TL-03, 50 TL-04, 51 VH-03, 52 VH-04, 53 tới 66 NV-02 tới NV-15, 67 tới 70 TL-05 tới TL-08, 71 tới 73 VH-05 tới VH-07 | Chưa làm. NV-11 đụng thưởng, TL-05 gửi tin ra ngoài có phí, TL-08 đụng tiền quảng cáo: hỏi riêng trước khi bật |
+
+Xem ảnh của từng yêu cầu: `python3 -X utf8 -B -c "from trung_tam import yc_duyet as Y, yc_anh as A; print(Y.tach(Y.tai()))"` cho danh sách câu; `Y.lay_tep('docx', A.KIEU_DOCX, A.TEP, 120, f.write)` tải tệp có ảnh, `A.ghep(xml, khoi)` cho biết ảnh nào của câu nào. Ảnh có thể có tên, số điện thoại khách: chỉ xem, không đưa vào kho.
+
 ## 1. Đang ở đâu
 - Bản **3.81** lên trang chính lúc 22:17 ngày 28/12/2026 (mã `09ed16da`), gồm nhánh `viec/loi-nho` làm trên cloud và phần sửa ô chọn bị cắt chữ trên điện thoại. Nhánh đó đã gộp xong, việc mới cắt nhánh từ `main`.
 - Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
