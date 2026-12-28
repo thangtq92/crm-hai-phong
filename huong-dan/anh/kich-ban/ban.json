@@ -1,5 +1,5 @@
 [
- {"ten": "ban-viec", "vai": "mau-a", "trang": "/an-cung/#viec", "cho": 2500, "diem": {"tien": ".viec-ke h3 .so", "qua": "[data-muc=qua_han]", "loai": "[data-kind]", "gio": "Hẹn 20:00", "goi": "[data-lam=goi]", "ghi": "[data-lam=ghi]"}},
+ {"ten": "ban-viec", "vai": "mau-a", "trang": "/an-cung/#viec", "cho": 6000, "diem": {"tien": ".viec-ke h3 .so", "qua": "[data-muc=qua_han]", "loai": "[data-kind]", "gio": "Hẹn 20:00", "goi": "[data-lam=goi]", "ghi": "[data-lam=ghi]"}},
  {"ten": "ban-viec-dt", "vai": "mau-a", "trang": "/an-cung/#viec", "may": "dt", "cho": 2500, "diem": {"qua": "[data-muc=qua_han]", "goi": "[data-lam=goi]", "ghi": "[data-lam=ghi]", "them": "[data-lam=them]"}},
  {"ten": "ban-quyet", "vai": "mau-tn", "trang": "/an-cung/#viec", "cho": 2500, "buoc": ["await bam('Cần bạn quyết');await cho(900)"], "cat": "dialog[open]", "diem": {"so": "50.000đ", "nut": "dialog [data-duyet]", "giao": "Giao khách", "don": "Đang dồn việc quá hạn"}},
  {"ten": "ban-ket-qua", "vai": "mau-a", "trang": "/an-cung/#viec", "cho": 2500, "buoc": ["await bam('[data-lam=ghi]');await cho(900);await bam('.viec-kq label:nth-of-type(2)')"], "cat": "dialog", "diem": {"kq": ".viec-kq", "chot": "[data-chot]", "hen": "Hẹn liên hệ lại", "tt": "Chuyển trạng thái", "ghi": "Chi tiết cuộc gọi", "luu": "Lưu kết quả"}},

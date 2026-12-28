@@ -5,7 +5,7 @@
 .nc-gio { line-height: 1; color: var(--chinh-dam); margin-block: -2px 2px; } .nc-gio b { font-size: 56px; font-weight: 680; letter-spacing: -.03em; } .nc-gio i { font-style: normal; font-size: 22px; color: var(--chu-mo); }
 .nc-tt { display: flex; align-items: center; justify-content: center; gap: 6px 10px; flex-wrap: wrap; }
 .nc-hai { display: grid; gap: 12px; width: 100%; } .nc-nut { width: 100%; min-height: 56px; font-size: 18px; border-radius: var(--bo-to); }
-.nc-ba { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding-top: 12px; border-top: 1px solid var(--vien); } .nc-ba dt, .nc-tong dt { font-size: var(--chu-nho); color: var(--chu-mo); } .nc-ba dd { font-size: 17px; font-weight: 650; min-height: 1.5em; } .nc-ba .nc-tre, .nc-tong .nc-tre { color: #a15c00; } .nc-dung { color: var(--tot); }
+.nc-ba { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; padding-top: 12px; border-top: 1px solid var(--vien); } .nc-ba dt, .nc-tong dt { font-size: var(--chu-nho); color: var(--chu-mo); } .nc-ba dd { font-size: 17px; font-weight: 650; min-height: 1.5em; } .nc-ba .nc-tre, .nc-tong .nc-tre { color: #a15c00; } .nc-kip { color: var(--tot); }
 .nc-can ul, .nc-ca, .nc-ca ul, .nc-mang, .nc-don { list-style: none; margin: 0; padding: 0; }
 .nc-can li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--vien); } .nc-can small { display: block; color: var(--chu-mo); }
 

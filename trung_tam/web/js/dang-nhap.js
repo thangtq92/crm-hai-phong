@@ -17,7 +17,7 @@ App.dangNhap = async () => {
   if (me.user) return App.mo();
   const cong = t => {
     ve($('#app'), html`<main class="dn"><canvas class="dn-canh" aria-hidden="true"></canvas><img class="dn-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="512" height="137">
-      <div class="dn-chao"><p>Kiến tạo hệ thống,<b>đồng hành tăng trưởng</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
+      <div class="dn-chao"><p>${me.khach ? 'Hiểu từng khách,' : 'Kiến tạo hệ thống,'}<b>${me.khach ? 'chăm lại đúng lúc' : 'đồng hành tăng trưởng'}</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
       <ol class="dn-dong">${DONG_VIEC.map(([i, ten]) => html`<li><i>${icon(i)}</i><b>${ten}</b></li>`)}</ol>
       <div class="dn-tam">${t}</div></main>`);
     duaCanh($('.dn'));
@@ -30,7 +30,7 @@ App.dangNhap = async () => {
   if (cai && !me.khach && !me.tai_may_chu) return cong(html`<section class="dn-hop"><h1>Chưa có tài khoản</h1><p class="mo">Hãy mở http://localhost trên máy chủ để tạo tài khoản Chủ hệ thống trước.</p></section>`);
   const oNhap = (ten, nhan, thuoc, goi, sau = '') => html`<div class="dn-o"><label for="dn-${ten}">${nhan}</label><div><input id="dn-${ten}" name="${ten}" ${thuoc} ${goi ? html`aria-describedby="dn-${ten}-goi"` : ''}>${sau}</div>${goi ? html`<small id="dn-${ten}-goi">${goi}</small>` : ''}</div>`;
   const gio = new Date().getHours(), chao = gio < 11 ? 'Chào buổi sáng' : gio < 14 ? 'Chào buổi trưa' : gio < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
-  cong(html`<form class="dn-hop" novalidate><p class="dn-ngay">${icon('lich')}${thuNgay(homNay())}</p><h1>${cai ? me.khach ? 'Kích hoạt CRM' : 'Tạo tài khoản đầu tiên' : QT ? 'Đăng nhập Quản trị' : chao}</h1><p class="mo">${cai ? 'Đây là tài khoản Chủ hệ thống. Bạn tự đặt mật khẩu và giữ kín.' : QT ? 'Dành cho quản lý và nhân sự.' : 'Đăng nhập một lần, dùng cho mọi dự án của bạn.'}</p>
+  cong(html`<form class="dn-hop" novalidate><p class="dn-ngay">${icon('lich')}${thuNgay(homNay())}</p><h1>${cai ? me.khach ? 'Kích hoạt CRM' : 'Tạo tài khoản đầu tiên' : QT ? 'Đăng nhập Quản trị' : chao}</h1><p class="mo">${cai ? `${me.khach ? 'Bạn là chủ công ty, có toàn quyền' : 'Đây là tài khoản Chủ hệ thống'}. Tự đặt mật khẩu và giữ kín.` : QT ? 'Dành cho quản lý và nhân sự.' : 'Đăng nhập một lần, dùng cho mọi dự án của bạn.'}</p>
     ${cai ? oNhap('ten', 'Tên của bạn', html`autocomplete="name"`) : ''}
     ${oNhap('ten_dang_nhap', cai ? 'Tên đăng nhập' : 'Email hoặc số điện thoại', html`autocomplete="username" autocapitalize="none" spellcheck="false"`, cai ? 'Email hoặc số điện thoại' : '')}
     ${oNhap('mat_khau', 'Mật khẩu', html`type="password" autocomplete="${cai ? 'new-password' : 'current-password'}"`, cai ? 'Ít nhất 10 ký tự' : '', html`<button type="button" class="dn-mat" aria-pressed="false" aria-label="Hiện mật khẩu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/><path class="gach" d="M4 4l16 16"/></svg></button>`)}
@@ -48,10 +48,13 @@ App.dangNhap = async () => {
     if (gui.disabled) return;
     const thieu = $$('input', f).find(x => !x.value.trim());
     if (thieu) return bao(`Bạn chưa nhập ${$(`label[for="${thieu.id}"]`, f).textContent.toLowerCase()}`, thieu);
-    const chu = gui.textContent; bao(''); gui.disabled = true; gui.textContent = cai ? 'Đang tạo…' : 'Đang đăng nhập…';
+    const chu = gui.textContent; bao(''); gui.disabled = true; gui.textContent = cai ? me.khach ? 'Đang chuẩn bị phần mềm, chờ khoảng nửa phút…' : 'Đang tạo…' : 'Đang đăng nhập…';
     mk.type = 'password'; mat.setAttribute('aria-pressed', false); mat.setAttribute('aria-label', 'Hiện mật khẩu');
     try {
-      await api.post(cai ? '/tt/api/cai' : '/tt/api/vao', cai && link ? { ...App.form(f), link } : App.form(f));
+      /* Kích hoạt có làm luôn dự án đầu tiên nên chờ lâu hơn bình thường; xong thì vào thẳng dự án đó */
+      const r = await api.post(cai ? '/tt/api/cai' : '/tt/api/vao', cai && link ? { ...App.form(f), link } : App.form(f), cai && me.khach ? { signal: AbortSignal.timeout(120000) } : {});
+      if (r?.vao) return location.replace(r.vao);
+      if (cai && me.khach) return location.replace('/admin#du-an');
       if (!location.hash.includes('?')) history.replaceState(null, '', location.pathname + location.search); /* bỏ màn quản trị còn sót từ lần trước */
       await App.mo();
     } catch (e2) { window.baoLoi?.(e2); if (f.isConnected) { bao(e2.message, cai ? null : mk); mk.select(); } else App.toast(e2.message, 'loi'); }

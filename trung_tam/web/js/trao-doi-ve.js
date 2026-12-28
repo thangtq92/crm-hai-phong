@@ -7,11 +7,12 @@
     nb_chuyen: 'M14 5l6 6-6 6M20 11H10a6 6 0 0 0-6 6v2', nb_ghim: 'M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6', nb_anh: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500v.1', nb_a: 'M16 8v5a2.500 2.500 0 0 0 5 0v-1a9 9 0 1 0-4 7.500M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
     nb_gui: 'M4 12l16-8-6 16-3-7zM11 13l9-9', nb_tat: 'M6 16V11a6 6 0 0 1 9-5.200M18 11v5l2 2H8M10 21h4M4 4l16 16', nb_mat: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
   });
-  const S = NB.S = { phong: new Map(), nguoi: new Map(), tin: new Map(), cd: new Map(), nhanh: [], ht: [], mo: new Set(), toi: 0, p: 0, goc: 0 };
+  const S = NB.S = { phong: new Map(), nguoi: new Map(), tin: new Map(), cd: new Map(), nhanh: [], ht: [], da: [], daAi: {}, mo: new Set(), toi: 0, p: 0, goc: 0 };
   const NHANH = ['👀'], NGHIA = { '👀': 'Đã xem, đã nhận' }, ICON = '👍 ❤️ 😂 😮 😢 🙏 👏 🎉 🔥 👀 💯 💪 🚀 ⭐ 👌 🤝 😍 😊 😁 😅 🤔 😴 😡 👎 ❌ ❗ ❓ ⏰ 📌 📞 📦 💰 🎁 🌸 ☕ 🍻'.split(' ');
   const boDau = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
   const ng = i => S.nguoi.get(i) || { id: i, ten: 'Người đã xóa' }, ten = i => i ? ng(i).ten : 'CRM', dd = (i, co = '') => i ? chuDau(ng(i).ten, co, ng(i)) : html`<span class="dd cnb-may ${co}">${icon('chuong')}</span>`;
   const kia = p => p.tv.find(v => v[0] !== S.toi)?.[0] || S.toi;
+  const tenDa = p => p.da ? (p.da_ten || p.da) : '';
   const tenPhong = p => p.kieu === 'nhom' ? p.ten : kia(p) === S.toi ? 'Ghi chú của tôi' : ten(kia(p));
   const mauNhom = p => `k${p.id % 5}`;
   const ddPhong = (p, co = '') => p.kieu === 'nhom' ? html`<span class="cnb-dn ${mauNhom(p)} ${co}">${icon('nb_nhom')}</span>` : html`<span class="cnb-on ${NB.on.has(kia(p)) ? 'co' : ''}">${dd(kia(p), co)}</span>`;
@@ -28,7 +29,7 @@
     }
     if (i < nd.length) kq.push(nd.slice(i)); return kq;
   };
-  const gon = t => t.an ? 'Bạn đã xóa tin này ở phía mình' : t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : '')) || 'Tin nhắn';
+  const gon = t => t.an === 2 ? 'Tin có trước lúc bạn vào nhóm' : t.an ? 'Bạn đã xóa tin này ở phía mình' : t.xoa ? 'Tin đã thu hồi' : (t.kieu === 'viec' ? 'Việc: ' : '') + (NB.chuThuong(t.nd, ten).replace(/\s+/g, ' ') || (t.anh ? 'Đã gửi ảnh' : '')) || 'Tin nhắn';
   const url = (ma, nho) => `/tt/api/tc/anh?ma=${ma}${nho ? '&nho=1' : ''}`;
   const anhTin = t => html`<div class="cnb-anh ${t.anh.length > 1 ? 'nhieu' : ''}">${t.anh.map(([ma, r, c], i) => { const w = Math.min(340, r, Math.round(260 * r / c)); return html`<button type="button" data-anh="${i}" aria-label="Xem ảnh ${i + 1}"><img src="${ma.startsWith('blob:') ? ma : url(ma, true)}" width="${w}" height="${Math.max(1, Math.round(w * c / r))}" alt="" loading="lazy"></button>`; })}</div>`;
 
@@ -101,5 +102,5 @@
   /* Phiếu việc trong màn Việc được giao */
   const BUOC = [['Chờ nhận', 'moi'], ['Đang làm', 'dang'], ['Chờ duyệt', 'chu-y'], ['Đã xong', 'tot']];
   const phieu = v => html`<button type="button" class="cnb-the cnb-ph-the" data-mo-phieu="${v.id}"><small><span>V${v.id}${v.giao && v.giao.id !== v.ai?.id ? `, ${v.giao.ten} giao` : ''}</span><span class="tt ${BUOC[v.tt][1]}">${BUOC[v.tt][0]}</span></small><b>${v.ten}</b><span class="cnb-ph-chan">${v.ai ? chuDau(v.ai.ten, 'be', v.ai) : ''}<span>${v.ai?.id === S.toi ? 'Bạn phụ trách' : v.ai?.ten || ''}${v.phoi.some(n => n.id === S.toi) ? ', bạn phối hợp' : v.phoi.length ? `, ${v.phoi.length} người phối hợp` : ''}</span>${v.ph && v.tt < 2 ? hanPh(v.ph) : html`<time class="${v.tre ? 'tre' : ''}">${v.tt === 3 ? 'Xong ' + fmt.ngayNgan(v.xong_luc) : (v.tre ? 'Trễ hạn ' : 'Hạn ') + fmt.ngayNgan(v.han)}</time>`}</span></button>`;
-  NB.V = { NHANH, phieu, NGHIA, ICON, boDau, ng, ten, dd, kia, tenPhong, ddPhong, chu, gon, url, gio, luc, ngay, tin, theViec, hanViec, dongTin, khop, dongPhong };
+  NB.V = { NHANH, phieu, NGHIA, ICON, boDau, ng, ten, dd, kia, tenDa, tenPhong, ddPhong, chu, gon, url, gio, luc, ngay, tin, theViec, hanViec, dongTin, khop, dongPhong };
 })();

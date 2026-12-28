@@ -150,7 +150,7 @@
     const danhDau = () => $$('[data-loc]', than).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.loc === loc)));
     const ghi = x => x.ly_do || (x.tt !== 'moi' ? '' : x.tu_choi ? 'Từ chối, không gọi' : daMua(x) ? `Đã nhận hàng ${fmt.ngay(x.delivered)}` : '');
     const bang1 = ds => html`<table><thead><tr><th class="nhap-c-hang">Dòng</th><th>Khách</th><th class="nhap-c-kq">Kết quả</th><th class="nhap-c-khu">Khu vực</th><th class="nhap-c-nguon">Nguồn</th><th>Ghi chú</th></tr></thead>
-      <tbody>${ds.map(x => html`<tr><td class="so mo bo-dd">${x.hang}</td><td class="dau-the"><b class="cat">${x.name || 'Chưa có tên'}</b><small class="so">${fmt.sdt(x.phone) || 'Không có số'}</small></td>
+      <tbody>${ds.map(x => html`<tr><td class="so mo bo-dd">${x.hang}</td><td class="dau-the"><b class="cat">${x.name || 'Chưa có tên'}</b><small class="so">${soMang(x.phone) || 'Không có số'}</small></td>
         <td class="ca-dong"><span class="tt ${LOAI[x.tt]?.[1] || ''}">${x.tt === 'moi' ? 'Mới' : LOAI[x.tt]?.[0] || x.tt}</span>${ghi(x) ? html`<small>${ghi(x)}</small>` : ''}</td>
         <td class="bo-dd"><div class="cat" title="${x.area}">${x.area}</div></td><td class="bo-dd"><div class="cat" title="${x.source}">${x.source}</div></td><td class="bo-dd"><div class="cat" title="${x.note}">${x.note}</div></td></tr>`)}</tbody></table>`;
 

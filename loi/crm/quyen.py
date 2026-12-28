@@ -11,7 +11,7 @@ from .du_an import D, DV
 NHOM = [
     ('Màn hình', [  # cùng thứ tự với menu (NHOM_MAN trong khoi-dong.js)
         ('dashboard', 'Dashboard', 'Không xem cả đội thì chỉ thấy số của mình'), ('viec', 'Việc hôm nay', ''), ('lich', 'Lịch chăm sóc', ''), ('tro-ly', 'Trợ lý cuộc gọi', ''),
-        ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''), ('don', 'Đơn hàng', ''),
+        ('don', 'Đơn hàng', ''), ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''),
         ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'), ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội'), ('cham-diem', 'Chấm điểm', '')]),
     ('Báo cáo', [
         ('bc_tong_quan', 'Tổng quan', ''), ('bc_doanh_so', 'Doanh số', ''), ('bc_khach_hang', 'Khách hàng', ''), ('bc_san_pham', 'Sản phẩm', ''),

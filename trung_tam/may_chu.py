@@ -32,7 +32,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'khach_thue', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
+for _m in ('api_du_an', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -112,7 +112,7 @@ class H(BaseHTTPRequestHandler):
     def loi(self, code, msg, dong=True):
         if dong:
             self.close_connection = True
-        self.tra(code, json.dumps({'loi': msg}, ensure_ascii=False).encode(), extra=[('Connection', 'close')] if dong else [])
+        self.tra(code, json.dumps({'loi': tep.nhan.doi(msg)}, ensure_ascii=False).encode(), extra=[('Connection', 'close')] if dong else [])
 
     def sang(self, noi):
         self.tra(302, b'', 'text/plain; charset=utf-8', [('Location', noi)])

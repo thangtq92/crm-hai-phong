@@ -40,7 +40,7 @@
 .tien-trinh-the .nut-icon { width: 28px; height: 28px; margin-top: -4px; } .tien-trinh-goi { display: none; } .tien-trinh-the [data-doi] .icon { stroke-width: 3; }
 /* Nút đổi không đẩy dòng cuối: số tiền vẫn sát mép phải */
 .tien-trinh-the [data-doi] { position: absolute; top: 8px; right: 4px; } .tien-trinh-the:has([data-doi]) .tien-trinh-tin > b { padding-right: 26px; }
-.tien-trinh-tin { padding-right: 4px; }
+.tien-trinh-tin { padding-right: 4px; } /* thẻ hẹp thì bớt số, luôn giữ nhãn nhà mạng */ .tien-trinh-sdt { display: flex; flex-wrap: wrap; gap: 0 6px; height: 18px; overflow: hidden; line-height: 18px; color: var(--chu-mo); } .tien-trinh-sdt .mang { margin: 0; }
 .tien-trinh-nv .dd { width: 18px; height: 18px; margin-right: 4px; font-size: 9px; vertical-align: middle; position: relative; top: -1px; }
 @media (prefers-reduced-motion: no-preference) { .vua-doi { animation: tien-trinh-sang 1.6s ease-out; } } @keyframes tien-trinh-sang { from { background: var(--dong-nhat); border-color: var(--vang-hp); } }
 

@@ -46,7 +46,7 @@ def cho_the(uid, ids):
     if not kq:
         return {}
     ds = rows(d.execute(f"""SELECT * FROM (SELECT w.tk_id,w.han,w.tin_id,t.nd,ROW_NUMBER() OVER(PARTITION BY w.tk_id {_XEP}) thu {_TU}
-        JOIN tc_tv x ON x.phong_id=t.phong_id AND x.tk_id=? AND x.ra='' WHERE w.xong='' AND w.tk_id IN({o})) WHERE thu<=? ORDER BY tk_id,thu""", (uid, *ids, TREN_THE)))
+        JOIN tc_tv x ON x.phong_id=t.phong_id AND x.tk_id=? AND x.ra='' AND NOT {T.TRUOC.format('x')} WHERE w.xong='' AND w.tk_id IN({o})) WHERE thu<=? ORDER BY tk_id,thu""", (uid, *ids, TREN_THE)))
     for v, ten in zip(ds, _loi(ds)):
         kq[v['tk_id']]['viec'].append({'ten': ten[:120], 'han': v['han'], 'tre': bool(v['han']) and v['han'] < luc})
     return kq

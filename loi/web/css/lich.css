@@ -65,7 +65,7 @@
   .lich-xem-tuan .lich-ngay { height: 64px !important; } .lich-xem-thang .lich-so small { display: none; } .lich-so { flex-direction: column; } .lich-so small { padding: 0; font-size: 13px; line-height: 17px; }
   .lich-phai > header { padding: 8px 8px 8px 14px; } .lich-dau-ngay h2 { font-size: 16px; } .lich-dau-ngay .tt { line-height: 20px; } .lich-phai > header .nut { min-height: 44px; } .lich-phai > header [data-them] { width: 44px; padding: 0; } .lich-phai > header [data-them] span { display: none; } .lich-giai { margin-top: 4px; }
   .lich-buoi { padding: 8px 14px 2px; }
-  .lich-sdt, .lich-ghi { display: none; } .lich-viec { padding: 10px 4px 10px 14px; gap: 0; } .lich-goi-nut { display: inline-grid; background: var(--chinh-nhat); color: var(--chinh); } .lich-viec .nut-icon { width: 44px; height: 44px; } .lich-viec:active { background: var(--chinh-nhat); }
+  .lich-ghi { display: none; } .lich-sdt { font-size: 0; } .lich-viec { padding: 10px 4px 10px 14px; gap: 0; } .lich-goi-nut { display: inline-grid; background: var(--chinh-nhat); color: var(--chinh); } .lich-viec .nut-icon { width: 44px; height: 44px; } .lich-viec:active { background: var(--chinh-nhat); }
   .lich-kq { max-height: none; } .lich-kq button { align-items: center; min-height: 44px; } .lich-kq button .so { flex: none; margin-left: auto; } .lich-kq button:has(small) { flex-wrap: wrap; gap: 0 12px; } .lich-da-chon { min-height: 46px; } .lich-da-chon .nut { min-height: 44px; }
   .lich-ten { font-size: 16px; } .lich-nhanh .nut { padding: 4px 2px; font-size: 13px; }
 }

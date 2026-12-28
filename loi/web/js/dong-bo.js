@@ -74,7 +74,7 @@
         return html`<tr>
           ${ghi ? html`<td class="dp-o-chon"><label><input type="checkbox" data-chon="${r.id}" aria-label="Chọn đơn ${r.id}"></label></td>` : ''}
           <td class="dau-the"><a class="so" href="#don?ky=het&amp;q=${r.id}">#${r.id}</a> <span class="dp-viec">${VIEC[r.viec] || ''}</span><small class="so">${r.ma_pos ? `POS Cake: ${r.ma_pos}` : 'Chưa có ở POS Cake'}</small></td>
-          <td data-nhan="Khách">${r.ten}<small class="so">${fmt.sdt(r.sdt)}</small></td>
+          <td data-nhan="Khách">${r.ten}<small class="so">${soMang(r.sdt)}</small></td>
           <td data-nhan="Đơn hàng"><span class="dp-hang" title="${r.hang}">${r.hang}</span><small class="so">${fmt.tien(r.total)}</small></td>
           <td class="ca-dong dp-tinh"><span class="tt ${mau}">${r.tt === 'xong' ? XONG[r.viec] || ten : ten}</span>${r.loi ? html`<p>${cau(r.loi)}.</p>` : ''}${nen ? html`<p class="dp-nen"><b>Nên làm:</b> ${nen[1]}. ${nen[2] ? html`<a href="${nen[2][1]}">${nen[2][0]}</a>` : ''}</p>` : ''}</td>
           <td data-nhan="Lúc" class="so">${fmt.gio(r.luc)}${r.lan > 1 ? html`<small>đã thử ${fmt.so(r.lan)} lần</small>` : ''}</td>

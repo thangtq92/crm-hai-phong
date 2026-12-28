@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sqlite3
+import socket
 import statistics
 import subprocess
 import sys
@@ -18,7 +19,14 @@ import tempfile
 import time
 
 DAY = os.path.dirname(os.path.abspath(__file__))
-CONG = int(sys.argv[1]) if len(sys.argv) > 1 else 8701
+def cong_trong():
+    """Cổng đang trống: hai người cùng chạy bài kiểm này thì không vào nhầm máy chủ của nhau."""
+    with socket.socket() as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+
+CONG = int(sys.argv[1]) if len(sys.argv) > 1 else cong_trong()
 _sai, _so = [], 0
 
 
@@ -178,7 +186,7 @@ def main():
         song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', len(con) >= 3 and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -212,13 +220,15 @@ def nang_cap():
 
 
 def pid_con(cha):
+    """Tiến trình các dự án. Tiến trình rút gọn mã (ra_ma.py) chạy một lượt rồi tự thôi, không phải dự án nên bỏ ra."""
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
-    for _ in range(3):  # máy bận thì Windows có lúc trả về rỗng
-        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True, errors='replace')
+    for lan in range(10):  # máy bận thì Windows có lúc trả về rỗng: chờ dài dần rồi hỏi lại
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}" | Where-Object {{ $_.CommandLine -notlike "*ra_ma.py*" }}).ProcessId'], capture_output=True, text=True, errors='replace')
         if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
             return con
         print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
+        time.sleep(min(lan + 1, 4))
     return []
 
 
@@ -265,7 +275,7 @@ def chay(la, db, goc):
     kt('Chưa đăng nhập: trang chuyển về đăng nhập', la.get('/mot/')[0] == 302 and la.td['location'] == '/?ve=/mot/')
     kt('Vào được dự án của mình', tv.get('/mot/api/soi')[1].get('toi') == 'sale1')
     kt('Trang tổng tải được phần bản đồ và ảnh địa hình', [tv.get(d)[0] for d in ('/tt/js/ban-do-canh.js', '/tt/js/anh-dong.js', '/tt/img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png')] == [200] * 4)
-    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'thiet-bi', 'nhan-dien', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg', '/tt/img/vp-logo.png')] == [200] * 19)
+    kt('Trang tổng tải được phần 3D và ảnh của Văn phòng', [tv.get(d)[0] for d in (*(f'/tt/js/vp-{t}.js' for t in ('hinh', 'do', 'thiet-bi', 'nhan-dien', 'mat-bang', 'to', 'canh', 'nguoi', 'dang', 'anh', 'luat', 'san', 'phong', 'khung', 'boi-canh', 'toa', 'toa-to', 'toa-ve', 'toa-di', 'toa-thap', 'toa-co', 'toa-cang')), *(f'/tt/img/vp-canh-{t}.jpg' for t in ('ngang', 'thap', 'co', 'cang')), '/tt/css/van-phong.css', '/tt/img/vp-san.jpg', '/tt/img/vp-dinh.png', '/tt/img/vp-mau.jpg', '/tt/img/vp-logo.png')] == [200] * 31)
     kt('Gõ thẳng dự án không được cấp: 403', [tv.get(d)[0] for d in ('/hai/', '/hai/api/soi', '/hai/img/a.png')] == [403] * 3)
     kt('Dự án không có: 403 hoặc 404', tv.get('/khong-co/api/x')[0] in (403, 404))
     kt('Một dự án thì trang chính vẫn mở Trang của tôi, không nhảy thẳng vào dự án', tv.get('/')[0] == 200 and not tv.td.get('location'))
@@ -275,7 +285,7 @@ def chay(la, db, goc):
     kt('/admin: không gửi lệnh vào được, không đặt dự án tên admin', chu.post('/admin', {})[0] == 404 and chu.get('/admin/api/soi')[0] == 404 and "CAM = {'admin'" in open(os.path.join(DAY, 'du_an.py'), encoding='utf-8').read())
     kt('Có tham số thì ở lại Trung tâm', tv.get('/?toi=mk')[0] == 200)
     kt('Thiếu gạch cuối thì chuyển', tv.get('/mot')[0] == 302 and tv.td['location'] == '/mot/')
-    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': ['cham-cong', 'don-tu', 'ho-so-toi', 'phieu-luong'], 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
+    kt('cua-toi', tv.get('/tt/api/cua-toi')[1] == {'ten': 'sale1', 'tong_quan': False, 'nhan_su': False, 'ns': ['cham-cong', 'don-tu', 'ho-so-toi', 'phieu-luong'], 'viec': True, 'ds': [{'ma': 'mot', 'ten': 'Dự án Một', 'logo': '', 'duong': '/mot/'}]})
     kt('Lãnh đạo chỉ xem tổng quan', them(chu, i_ld, 'mot', '')[0] == 200 and ld.get('/mot/api/soi')[0] == 403 and [d['ma'] for d in ld.get('/tt/api/tong-quan')[1]['ds']] == ['mot'])
     kt('Lãnh đạo không sửa nhân sự', ld.get('/tt/api/nhan-su')[0] == 403)
     kt('Thành viên không nhận quyền chỉ xem tổng quan', them(chu, i_hai, 'mot', '')[0] == 400)

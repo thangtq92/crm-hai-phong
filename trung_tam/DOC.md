@@ -57,6 +57,12 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `GET /tt/api/bo-nao` (Chủ hệ thống, Giám đốc) danh sách bản đồ người đó được xem và tình trạng cập nhật. `GET /tt/api/bo-nao/xem?ma=` nội dung một bản. `POST /tt/api/bo-nao/cap-nhat` ghi yêu cầu đọc lại, đang chờ thì giữ yêu cầu cũ.
 - Giám đốc chỉ thấy bản đồ của dự án mình, không có đường dẫn bản gốc. Bản đồ công ty chỉ Chủ hệ thống thấy.
 - Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên, công cụ để ngoài kho mã. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
+- `GET /tt/api/bo-nao/het` (Chủ hệ thống, Giám đốc; không tham số) một lượt đủ cho cả màn: `nay`, `quy` (5 quý từ quý này, dạng `2027-1`), `chang` (`{mã bản đồ hoặc '*': {quý: {ten, dich, de}}}`, `de` là đề xuất đi kèm bản đồ, chưa ai chốt; `'*'` là đích chung cả công ty, chỉ Chủ hệ thống nhận), `ban` (mỗi bản đồ: vùng, mục, việc cần quyết), `okr` (mục tiêu theo quý), `cho, yc_luc, yc_ai, xem_luc`.
+  - Mục chưa có thì kèm `uu`: `d` điểm, `ly` các lý do viết thành câu, `han`, `m` (gap, quan, thuong, de_sau, xong), `ghim` (1, 0, -1), `viec` (phiếu giao việc đã nối: `id, ten, tt, han, ai, tre`), `chang` (quý hoặc `sau`), `chot` (người chọn hay CRM gợi ý).
+- `POST /tt/api/bo-nao/ke` `{ma, muc, ghim?, chang?}` ghim mức, chốt quý (`chang` rỗng là về gợi ý). `POST /tt/api/bo-nao/noi-viec` `{ma, muc, viec_id}` nối phiếu giao việc, 0 là bỏ nối. Cả hai trả `{ma, xep}`: thứ tự mới của cả bản đồ.
+- `POST /tt/api/bo-nao/chang` `{ma, quy, ten, dich}` sửa đích của quý, để trống cả hai là về đề xuất. Trả `{ma, chang}`. Đích chung (`ma` là `*`) chỉ Chủ hệ thống sửa.
+- Cách chấm việc làm trước và xếp quý ở `bo_nao_uu.py`, chỉ tính toán. Lựa chọn của người dùng ở bảng `bo_nao_ke`, `bo_nao_chang`, nạp bản đồ mới không mất. Gói nạp có thêm `chang` không bắt buộc: `[{quy, ten, dich}]`.
+- Giao diện: `js/bo-nao-the.js` (dữ liệu, khung chi tiết, lưu), `bo-nao.js` (khung màn, Toàn cảnh), `bo-nao-3d.js` (não, chỉ tải khi mở Toàn cảnh, đứng yên thì không vẽ), `bo-nao-duong.js` (Roadmap), `bo-nao-tra.js` (Ưu tiên, Tra cứu). Nếp gấp là ảnh `img/nao-nep.jpg`, tính lại bằng `ban-cat/ve-nep-nao.py`. Link: `?da=<bản đồ>&xem=uu-tien|roadmap|tra-cuu&muc=<bản đồ>/<mục>`.
 
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - Báo sớm (`soi_tien_trinh.py`, `giam_sat.py` gọi mỗi phút). Số đo từng phút trong `may.them` có thêm `tep: {ma: [đang mở, tối đa] | null}`; `may` của `GET /tt/api/suc-khoe` trả kèm. Hai mức mới trong `gs.nguong`, đổi được như các mức khác: `tep` (% số tệp mở so với tối đa), `ram_tang` (MB tăng đều trong ba giờ, so mức thấp nhất từng nửa giờ). Khóa cảnh báo: `tep-<ma>`, `ram_tang-<ma>`. Windows không có số `tep`.
@@ -77,7 +83,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `trao_doi_ghim.py`: nhận `{id}` hoặc `{ds: [id]}` tới 50 tin, phải cùng một phòng mình đang ở; một tin không được phép thì không làm tin nào.
   - `POST thu-hoi` gỡ cho cả phòng (người gửi, trưởng nhóm). `POST xoa` chỉ ẩn ở phía mình (bảng `tc_an`), có việc mình chưa xong thì 400. Hai đường trả `{ds, phong, so}`, `thu-hoi` thêm `tin`.
   - `POST ghim {id, co}` → `{phong}`, tối đa 5 tin một phòng. Mỗi phòng trả về có `tin_ghim: [{id, tk_id, kieu, nd, luc, anh, boi}]`, mới ghim đứng đầu.
-  - Tin đã xóa ở phía mình trả `an: 1`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
+  - Tin đã xóa ở phía mình trả `an: 1`, tin có trước lúc vào nhóm trả `an: 2`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
 
@@ -88,3 +94,10 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
+
+## Nhóm chat của dự án (28/12)
+`tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó, và việc chính họ giao hoặc nhận. Mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_`, hoặc `T.MOI` nếu không xét tin đã xóa ở phía mình; không tự so `tu_id`. Phiếu việc theo nhóm dùng `T.TU_LUC`. Tin gốc cũ mà có trả lời thấy được: gọi `T.tin_cua(..., goc=True)`, `xep_tin` trả `an: 2`, không có `nd`. `tc_phong.moc`: tin cuối trước lần gỡ, đổi dự án; `tin_cu` không mở quá mốc này.
+- POST /tt/api/tc/nhom nhận thêm `da`; /nhom/them {id, nguoi, tin_cu}: chỉ trưởng nhóm; /nhom/du-an {id, da, moi_ra}: còn người ngoài dự án thì trả `{ngoai: [{id, ten}]}` và chưa đổi gì, gửi lại với `moi_ra: true` mới đổi.
+- GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`.
+- Rút khỏi dự án (`thanh_vien.mo` về 0 hoặc xóa dòng) thì trigger `tc_rut_sua`, `tc_rut_xoa` đưa ra khỏi mọi nhóm của dự án. `mo=2` (chỉ xem tổng quan) vẫn tính là ở dự án.
+- Tin của nhóm dự án chỉ chuyển tiếp được cho người trong dự án.

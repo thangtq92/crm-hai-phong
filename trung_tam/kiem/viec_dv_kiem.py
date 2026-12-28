@@ -107,6 +107,21 @@ with May(8729) as m:
     r = tn.post(P + 'dv/hm/bo', {'id': H['Hồ sơ']['id'], 'ly_do': 'Khách thôi làm', 'nd': 'Khách thôi làm'})
     kt('bỏ hạng mục thì phiếu hủy theo', r[0] == 200 and not cua('Hồ sơ'), r)
 
+    # Giao cả loạt: một chuông, không tính hạn phản hồi từng việc
+    ids = [tn.post(P + 'dv/hm', {'ten': f'Loạt {k}'})[1]['id'] for k in range(4)]
+    r = tn.post(P + 'dv/hm/loat', {'ids': ids, 'dat': {'lam_id': N['Người b'], 'han': ng(7)}})
+    for _ in range(60):
+        if all(cua(f'Loạt {k}') for k in range(4)):
+            break
+        time.sleep(.25)
+    d = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db') if not os.path.exists(os.path.join(m.tam, 'trung-tam', 'trung-tam.db')) else os.path.join(m.tam, 'trung-tam', 'trung-tam.db'), timeout=10)
+    cho = d.execute("SELECT COUNT(*) FROM viec_phan_hoi WHERE loai='phieu' AND ma IN(SELECT id FROM giao_viec WHERE ten LIKE 'Loạt %')").fetchone()[0]
+    d.close()
+    tb = [t for t in b.get('/tt/api/tb')[1]['ds'] if t['loai'] == 'viec_moi' and 'Loạt' in t['tieu'] + t['nd']]
+    kt('giao loạt: đủ phiếu, một chuông chung, không đếm 30 phút từng việc', r[0] == 200 and all(len(cua(f'Loạt {k}')) == 1 for k in range(4)) and cho == 0 and [t['tieu'] for t in tb] == ['Bạn có 4 việc mới'], (r, cho, tb))
+    for i in ids:
+        tn.post(P + 'dv/hm/bo', {'id': i})
+
     # Không cần khách duyệt; tự giao cho mình
     luu(tn, 'Trang chủ', lam_id=N['Người tn'], duyet_id=None, han=ng(3))
     v = cua('Trang chủ')

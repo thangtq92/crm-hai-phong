@@ -37,6 +37,7 @@ LOAI = {
     'dv_duyet': ('Dự án dịch vụ', 'Hạng mục chờ bạn duyệt', 'Người làm vừa gửi kết quả', 'xong', 'vang', 'lam', 'Người duyệt của dự án', 0),
     'dv_khach': ('Dự án dịch vụ', 'Hạng mục chờ khách duyệt', 'Mỗi ngày nhắc lại nếu có hạng mục mới sang bước này', 'khach', 'vang', 'biet', 'Người ghi kết quả khách duyệt', 0),
     'dv_tre': ('Dự án dịch vụ', 'Hạng mục trễ hạn', '', 'canh', 'do', 'lam', 'Người lập kế hoạch dự án', 0),
+    'dv_vuong': ('Dự án dịch vụ', 'Hạng mục đang vướng', 'Người làm báo vướng, cần người gỡ', 'canh', 'vang', 'lam', 'Người lập kế hoạch dự án', 0),
     'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'khong_dung': ('Nhân sự', 'Lâu không thao tác trên CRM', 'Trong ca, sau khi đã bấm Bắt đầu. Có thể kèm email của Nhân sự', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),

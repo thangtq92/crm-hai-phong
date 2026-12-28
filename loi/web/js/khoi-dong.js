@@ -1,12 +1,12 @@
 'use strict';
 /* Khung trang, đăng nhập, điều hướng */
-/* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, kéo khách về, chăm khách, đơn và kho, xem số, rồi tới kết nối và cài đặt.
+/* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, đơn và kho, kéo khách về, chăm khách, xem số, rồi tới kết nối và cài đặt.
    Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
 const NHOM_MAN = [
-  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'tri-thuc', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly']],
+  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'doi-ngu', 'bao-cao-tuan', 'tri-thuc', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly']],
+  ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
   ['Marketing', ['mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
-  ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
   ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'cham-diem']],
   ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
 ];
@@ -146,7 +146,7 @@ App.mo = async () => {
     try {
       const d = await api.get('/api/khach', { q, moi_trang: 8 });
       if (tim.value.trim() !== q) return;
-      ve(kq, d.ds.length ? d.ds.map(c => html`<button type="button" data-id="${c.id}">${ddKhach(c, 'be')}<b>${c.name}</b><span>${fmt.sdt(c.phone)}</span>${nhanTT(c.status)}</button>`) : html`<p class="mo">Không có khách nào khớp</p>`);
+      ve(kq, d.ds.length ? d.ds.map(c => html`<button type="button" data-id="${c.id}">${ddKhach(c, 'be')}<b>${c.name}</b><span>${soMang(c.phone)}</span>${nhanTT(c.status)}</button>`) : html`<p class="mo">Không có khách nào khớp</p>`);
       dangCo = q; kq.hidden = false;
     } catch (e) { App.toast(e.message, 'loi'); }
   };

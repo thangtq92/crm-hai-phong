@@ -65,7 +65,7 @@
           catch (e) { if (l === luot) ve(cho, trong('Chưa tải được danh sách', e.message)); return; }
           if (l !== luot) return;
           ve(cho, r.tong ? html`<div class="bang the bc-khach-hang-ds">${phanTrang({ tong: r.tong, trang, moi })}<table><thead><tr><th>Khách</th><th>Trạng thái</th><th>Phụ trách</th><th>Liên hệ gần nhất</th><th class="phai-chu">Đã mua</th></tr></thead><tbody>${r.ds.map(c => html`<tr data-id="${c.id}" tabindex="0">
-              <td class="dau-the"><div class="co-dd">${ddKhach(c, 'be')}<div><b class="cat">${c.name}</b><small class="so">${fmt.sdt(c.phone)}</small></div></div></td>
+              <td class="dau-the"><div class="co-dd">${ddKhach(c, 'be')}<div><b class="cat">${c.name}</b><small class="so">${soMang(c.phone)}</small></div></div></td>
               <td class="bc-khach-hang-tt">${nhanTT(c.status)}</td><td class="bo-dd" data-nhan="Phụ trách">${c.owner_name || 'Chưa giao'}</td>
               <td class="so" data-nhan="Liên hệ gần nhất">${c.lien_he ? fmt.ngay(c.lien_he) : 'Chưa gọi'}</td>
               <td class="phai-chu so" data-nhan="Đã mua">${c.so_lan ? html`${fmt.tien(c.tien)}<small>${c.so_lan} lần${c.cuoi ? `, gần nhất ${fmt.ngay(c.cuoi)}` : ''}</small>` : html`<span class="mo">Chưa mua</span>`}</td></tr>`)}</tbody></table></div>` : trong('Không có khách nào'));

@@ -248,6 +248,11 @@ def ten_du_an():
 
 
 # ---------- Đăng nhập ----------
+def _ns_toi(u):
+    n = ns_nen.cua_toi(u)
+    return n if goi_thue.loc_man(['cham-cong']) else n | {'cham': False}
+
+
 @route('GET', '/tt/api/toi', mo=True)
 def toi(x):
     if not x.user:
@@ -255,15 +260,13 @@ def toi(x):
     from . import tro_ly
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
-    if goi_thue.LA_KHACH:
-        man = [m for m in man if m not in goi_thue.CAM_MAN]
     nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': [*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)], 'ns': ns_nen.cua_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': goi_thue.loc_man([*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user)]), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
 def cua_toi(x):
-    return {'ten': x.user['ten'], 'tong_quan': x.la('chu', 'lanh_dao', 'ke_toan'), 'nhan_su': x.la('chu', 'nhan_su'), 'ns': ns_nen.man(x.user), 'ds': [
+    return {'ten': x.user['ten'], 'tong_quan': x.la('chu', 'lanh_dao', 'ke_toan'), 'nhan_su': x.la('chu', 'nhan_su'), 'ns': goi_thue.loc_man(ns_nen.man(x.user)), 'viec': bool(goi_thue.loc_man(['muc-tieu'])), 'ds': [
         {**d, 'logo': f"/tt/logo/{d['ma']}" if du_an.logo(d['ma']) else '', 'duong': f"/{d['ma']}/"} for d in du_an_cua(x.user['id'])]}
 
 
@@ -284,8 +287,11 @@ def cai(x):
         if not chua_cai():  # kiểm lại trong khóa: hai người bấm cùng lúc chỉ một người được tạo
             raise Loi('Phần mềm đã có tài khoản', 403)
         uid = chen(d, 'tai_khoan', dict(ten=ten, ten_dang_nhap=dn, mk=mk, vai_he_thong='chu', tao=bay_gio(), email=dn if '@' in dn else ''))
-        nhat_ky(uid, 'Tạo tài khoản Chủ hệ thống đầu tiên', ten)
+        nhat_ky(uid, f"Tạo tài khoản {VAI['chu']} đầu tiên", ten)
     tao_phien(x, uid)
+    if goi_thue.LA_KHACH:
+        from . import tao_nhanh
+        return {'vao': tao_nhanh.dau_tien(uid)}
 
 
 @route('POST', '/tt/api/vao', mo=True)

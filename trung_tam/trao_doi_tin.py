@@ -5,6 +5,7 @@ import secrets
 
 from . import chan_don, nen, thong_bao
 from . import trao_doi as T
+from . import trao_doi_du_an
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 from .trao_doi_anh import anh_gui
 from .trao_doi_ghim import cac_tin
@@ -63,10 +64,10 @@ def ds(x):
 def chu_de(x):
     """Một chủ đề: tin gốc và mọi trả lời. Tin gốc đã xóa ở phía mình thì chỉ còn dấu an, vẫn đọc được các trả lời."""
     uid = x.user['id']
-    g, _ = T.tin_cua(uid, so_nguyen(x.q.get('goc'), 'Tin'))
+    g, _ = T.tin_cua(uid, so_nguyen(x.q.get('goc'), 'Tin'), goc=True)
     an = x.db.execute('SELECT 1 FROM tc_an WHERE tk_id=? AND tin_id=?', (uid, g['id'])).fetchone()
-    if g['goc_id'] and not an:
-        g, _ = T.tin_cua(uid, g['goc_id'])
+    if g['goc_id'] and not an:  # tin gốc có trước lúc vào nhóm thì xep_tin tự che nội dung
+        g = one(x.db.execute('SELECT * FROM tc_tin WHERE id=?', (g['goc_id'],)))
     tl = rows(x.db.execute(f'SELECT * FROM (SELECT * FROM tc_tin t WHERE goc_id=? AND {T.CON_} ORDER BY id DESC LIMIT 500) ORDER BY id', (g['id'], uid)))
     if an and not tl:
         raise Loi('Bạn đã xóa tin này ở phía mình', 404)
@@ -104,7 +105,7 @@ def xem(x):
     """Đã xem tới tin den của phòng p; chua=true: đánh dấu chưa đọc từ tin den. {goc, den}: đã xem chủ đề."""
     b, uid, den = x.body, x.user['id'], so_nguyen(x.body.get('den'), 'Tin')
     if b.get('goc'):
-        g, p = T.tin_cua(uid, so_nguyen(b['goc'], 'Tin'))
+        g, p = T.tin_cua(uid, so_nguyen(b['goc'], 'Tin'), goc=True)
         with ghi() as d:
             r = d.execute('SELECT doc_den FROM tc_chu_de WHERE goc_id=? AND tk_id=?', (g['id'], uid)).fetchone()
             if not r or r[0] >= den:
@@ -176,7 +177,7 @@ def gui(x):
     nd = _loi_tin(b.get('nd'), bool(anh_))
     goc = None
     if b.get('goc'):
-        g, pg = T.tin_cua(uid, so_nguyen(b['goc'], 'Tin'))
+        g, pg = T.tin_cua(uid, so_nguyen(b['goc'], 'Tin'), goc=True)
         if pg['id'] != p['id'] or g['xoa'] or g['kieu'] == 'dong':
             raise Loi('Tin gốc đã thu hồi nên không trả lời được')
         goc = g['goc_id'] or g['id']
@@ -251,6 +252,7 @@ def chuyen(x):
     noi = [T.trong_phong(uid, so_nguyen(i, 'Cuộc trò chuyện')) for i in ph]
     for i in noi:
         _nguoi_nhan_con(x, i)
+    trao_doi_du_an.chuyen_duoc(p, ng, noi)
     kem = _loi_tin(b.get('kem'), True)
     khoa = khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(10)
     da = lambda d: [r[0] for r in d.execute('SELECT DISTINCT phong_id FROM tc_tin WHERE tk_id=? AND khoa>=? AND khoa<?', (uid, khoa + '-', khoa + '.'))]  # noqa: E731
@@ -265,6 +267,7 @@ def chuyen(x):
         gui_.append((T.chu_thuong(t['nd'], ten)[:T.DAI], json.dumps(tu, ensure_ascii=False), anh_.get(t['id'], [])))  # tên đã thành chữ, để không nhắc lại người trong nhóm cũ
     nhac = []
     with ghi() as d:
+        trao_doi_du_an.chuyen_duoc(p, ng, noi)
         ids = da(d)
         for pid in [] if ids else dict.fromkeys([i['id'] for i in noi] + [phong_rieng(d, uid, i) for i in ng]):
             for i, (nd, tu, a) in enumerate(gui_):

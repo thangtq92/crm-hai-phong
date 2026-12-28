@@ -10,6 +10,7 @@ from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
 
 CHO, LAM, DUYET, XONG = range(4)
 NHIP = 60  # giây
+LOAT = 3  # một người nhận từ bấy nhiêu việc trong một lượt thì gộp một chuông, không đếm hạn phản hồi từng việc
 MOI_LAN = 300  # bằng TOI_DA ở loi/crm/dv_noi_bo.py
 SANG_DU_AN = {'xong': 'gui', 'duyet': 'duyet', 'tra': 'tra'}
 _khoa = {}
@@ -37,20 +38,28 @@ def dong_bo(ma, ai=None):
             if kq['moi'] < v:  # dữ liệu dự án vừa được khôi phục về bản cũ: đọc lại từ đầu
                 v = 0
                 continue
-            bao = []
+            bao, moi = [], {}
             with ghi() as d:
                 for h in kq['ds']:
-                    _mot(d, da, h, ng, [ng[i] for i in kq['duyet'] if i in ng], ai, bao)
+                    _mot(d, da, h, ng, [ng[i] for i in kq['duyet'] if i in ng], ai, bao, moi)
                     v = h['v']
+                for i in (i for ds in moi.values() if len(ds) >= LOAT for i, _ in ds):
+                    viec_phan_hoi.bo_cho(d, 'phieu', i)
                 d.execute('INSERT OR REPLACE INTO dv_dong VALUES(?,?)', (da['id'], v))
+            for tk, ds in moi.items():
+                if len(ds) >= LOAT:
+                    ten = ', '.join(t for _, t in ds[:3])
+                    bao.append((('viec_moi', [tk], f'Bạn có {len(ds)} việc mới', ten + (f' và {len(ds) - 3} việc khác' if len(ds) > 3 else ''), 'muc-tieu?tab=toi', 'Xem việc', da['ten']), {'khoa': f'viec-loat:{ds[0][0]}'}))
+                    bo = {f'viec-moi:{i}' for i, _ in ds}
+                    bao = [b for b in bao if b[1].get('khoa') not in bo]
             for b in bao:
                 thong_bao.bao(*b[0], **b[1])
             if len(kq['ds']) < MOI_LAN:
                 return
 
 
-def _mot(d, da, h, ng, duyet, boi, bao):
-    """Đưa một hạng mục về phiếu. Gọi trong khóa ghi; tin cần báo thêm vào bao, gửi sau khi ghi xong."""
+def _mot(d, da, h, ng, duyet, boi, bao, moi):
+    """Đưa một hạng mục về phiếu. Gọi trong khóa ghi; tin cần báo thêm vào bao, phiếu mới thêm vào moi, gửi sau khi ghi xong."""
     from . import giao_viec as G
     cu = one(d.execute('SELECT * FROM giao_viec WHERE da_id=? AND hm_id=? AND bo=0 ORDER BY id DESC LIMIT 1', (da['id'], h['id'])))
     ai = None if h['bo'] else ng.get(h['lam_id'])
@@ -78,6 +87,7 @@ def _mot(d, da, h, ng, duyet, boi, bao):
         i = chen(d, 'giao_viec', o | {'ai': ai, 'tt': tt, 'tao': bay_gio(), 'da_id': da['id'], 'hm_id': h['id'], 'tra': h['tra'] or ''})
         G._buoc(d, i, boi or ng.get(h['boi']), 'giao')
         if tt == CHO:
+            moi.setdefault(ai, []).append((i, ten))
             viec_phan_hoi.them(d, 'phieu', i, [ai], boi or giao)
         tin('viec_moi', ai, f"Bạn có việc mới, hạn {G._ngay(h['han'])}", ten, i, khoa=f'viec-moi:{i}')
         return

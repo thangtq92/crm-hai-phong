@@ -22,7 +22,7 @@ from .nen import Loi, ghi, route
 
 DAI = 300       # chữ một câu hỏi
 TOI_DA = 3      # kết quả trả về
-NGUONG = .57    # phần câu hỏi phải khớp, tính theo độ hiếm của từ
+NGUONG = .6     # phần câu hỏi phải khớp, tính theo độ hiếm của từ. Đo 28/12: câu ngoài lề cao nhất .57, câu thật thấp nhất .65
 LE = .45        # một tiếng khớp lẻ ở thân bài, không khớp cả cụm, được tính ngần này; ở tiêu đề thì nhiều hơn
 GAN = .6        # hai từ gần nhau nhưng cách một từ hoặc đảo chỗ: 'đơn hoàn' với 'đơn sắp hoàn'
 SAI_DAU = .55   # gõ có dấu mà dấu khác với trong bài

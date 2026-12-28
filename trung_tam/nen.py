@@ -6,6 +6,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import unicodedata
 from contextlib import contextmanager
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục crm-hai-phong
@@ -14,7 +15,7 @@ DU_AN = os.path.abspath(os.environ.get('HP_DU_AN') or os.path.join(GOC, 'du_an')
 LOI = os.path.join(GOC, 'loi')
 DB_PATH = os.path.join(DU_LIEU, 'trung-tam', 'crm.db')
 LOCK = threading.RLock()  # một người ghi tại một lúc
-VAI = {'chu': 'Chủ hệ thống', 'lanh_dao': 'Giám đốc', 'ke_toan': 'Kế toán', 'nhan_su': 'Quản trị nhân sự', 'thanh_vien': 'Thành viên'}
+VAI = {'chu': 'Chủ công ty' if os.environ.get('HP_KHACH') else 'Chủ hệ thống', 'lanh_dao': 'Giám đốc', 'ke_toan': 'Kế toán', 'nhan_su': 'Quản trị nhân sự', 'thanh_vien': 'Thành viên'}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tai_khoan(
@@ -248,3 +249,8 @@ def bam_mk(pw, salt=None):
 
 def dung_mk(pw, luu):
     return bool(luu) and secrets.compare_digest(bam_mk(pw, luu.split('$')[0]), luu)
+
+
+def khong_dau(s):
+    s = unicodedata.normalize('NFD', str(s).lower().replace('đ', 'd'))
+    return ''.join(c for c in s if not unicodedata.combining(c))

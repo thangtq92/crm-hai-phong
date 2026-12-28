@@ -8,7 +8,7 @@
 .trang-don .bang > table :is(th, td) { padding-inline: 10px; } .trang-don .bang > table :is(th, td):first-child { padding-left: 14px; } .trang-don .bang > table :is(th, td):last-child { padding-right: 12px; }
 .trang-don td { white-space: nowrap; } .don-khach { max-width: 220px; } .don-khach .co-dd > div { flex: 1; }
 .don-chu { display: block; max-width: 100%; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--chu); text-align: left; cursor: pointer; } .don-chu:hover { color: var(--chinh); text-decoration: underline; }
-.don-mang { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font: 650 12px/18px inherit; font-family: inherit; white-space: nowrap; background: #e9edf3; color: #475569; } .m-viettel { background: #fde4e8; color: #b3002d; } .m-vina { background: #ddf0fc; color: #075985; } .m-mobi { background: #e2f4e6; color: #17663a; }
+
 .don-sdt { color: inherit; text-decoration: none; } .don-sdt:hover { color: var(--chinh); text-decoration: underline; }
 .don-da-thu { color: var(--tot); font-weight: 600; } .don-tien-o b { font-weight: 650; }
 .don-lydo { max-width: 150px; margin-top: 2px; } .don-nv { max-width: 150px; } .don-nv .co-dd { gap: 7px; }

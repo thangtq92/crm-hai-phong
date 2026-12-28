@@ -19,7 +19,7 @@
     App.modal({
       tieuDe: `Đổi hàng: đơn #${don.id} của ${x.khach.name}`, rong: 'rong', nut: 'Tạo đơn đổi',
       than: html`<div class="dh"><div>
-          <p class="dh-khach">${MS.oNguoi(ddKhach(x.khach), html`<b>${x.khach.name}</b> <span class="mo so">${fmt.sdt(x.khach.phone)}</span>`)}</p>
+          <p class="dh-khach">${MS.oNguoi(ddKhach(x.khach), html`<b>${x.khach.name}</b> <span class="mo so">${soMang(x.khach.phone)}</span>`)}</p>
           <section><h3>Món khách trả</h3><div data-tra-ds></div></section>
           <section><h3>Món mới gửi khách</h3><div data-moi-ds></div>
             <div class="dh-them"><input data-ma list="dh-ma" placeholder="Gõ mã hàng, ví dụ ${sp[0]?.ma || 'BD522'}" aria-label="Mã hàng mới" autocomplete="off"><button type="button" class="nut" data-them-mon>${icon('them')}Thêm món</button></div>

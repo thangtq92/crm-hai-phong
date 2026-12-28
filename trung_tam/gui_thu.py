@@ -2,6 +2,7 @@
 Mật khẩu ứng dụng nằm riêng ở du-lieu/trung-tam/bi-mat-thu.json (chỉ tài khoản chạy phần mềm đọc được), không bao giờ trả ra màn hình hay ghi nhật ký."""
 import html
 import ipaddress
+import logging
 import os
 import re
 import smtplib
@@ -74,7 +75,10 @@ def noi(d=None):
         raise Loi(SAI_MK) from None
     except smtplib.SMTPRecipientsRefused:
         raise Loi('Địa chỉ nhận không tồn tại hoặc bị từ chối') from None
-    except (smtplib.SMTPException, OSError):
+    except (smtplib.SMTPException, OSError) as e:
+        logging.warning('Hộp thư: %s %s cổng %s', type(e).__name__, getattr(e, 'errno', None) or getattr(e, 'smtp_code', ''), d['cong'])  # chỉ loại lỗi, không ghi địa chỉ hay câu máy chủ trả về
+        if d['may'] == 'smtp.gmail.com':
+            raise Loi('CRM chưa nối được tới Gmail lúc này, chưa phải do mật khẩu. Chờ một phút rồi bấm lại') from None
         raise Loi('Không nối được máy chủ thư. Kiểm tra tên máy chủ, cổng rồi thử lại') from None
 
 

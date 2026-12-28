@@ -3,7 +3,7 @@
 (() => {
   const { U } = MT.V, thu2 = n => congNgay(n, -((new Date(n + 'T00:00').getDay() + 6) % 7));
 
-  /* tu: { ai, kq_id, phong_id, cha: việc cha, tin: tin trong chat, mau: việc mẫu, ten, mo_ta, han }. v: việc đang sửa */
+  /* tu: { ai, kq_id, phong_id, cha: việc cha, tin: tin trong chat, mau: việc mẫu, ten, mo_ta, xong_khi, han, uu, sau: hàm nhận số phiếu vừa tạo, khi có thì màn gọi tự vẽ lại }. v: việc đang sửa */
   MT.giao = async (tu = {}, v) => {
     let D; try { [D] = await Promise.all([api.get(U + '/giao'), App.viecChung()]); } catch (e) { return App.toast(e.message, 'loi'); }
     const { ai = 0, kq_id = 0, cha, tin, mau, phong_id } = tu, minh = App.me.id; let ng = D.nguoi, tep;
@@ -34,7 +34,7 @@
         const lam_ = v ? v.ai.id : nhieu ? +f.ai : minh; if (!f.ten) throw new Error('Ghi việc chính'); if (!lam_) throw new Error('Chọn người phụ trách chính');
         const con = $$('.mt-viec-con', d).map(h => ({ ten: $('[name=con_ten]', h).value.trim(), ai: +$('[name=con_ai]', h)?.value || lam_ })).filter(c => c.ten), muc = $$('[name=muc_o]', d).map(i => i.value.trim()).filter(Boolean);
         const r = await api.post(U, { ...(v ? { id: v.id } : { ai: lam_, muc, con, ...await tep.lay(), ...(cha ? { cha_id: cha.id } : tin ? { tin } : phong_id ? { phong_id } : {}) }), ...(coPhoi ? { phoi: [...phoi].map(Number) } : {}), ten: f.ten, xong_khi: f.xong_khi, mo_ta: f.mo_ta, han: f.han, uu: f.uu, duyet: f.duyet, kq_id: f.kq_id ? +f.kq_id : null });
-        App.toast(v ? 'Đã lưu việc' : lam_ === minh ? 'Đã thêm vào việc của bạn' : 'Đã giao, người làm nhận được chuông', 'ok', { lau: 5000, nut: v || cha ? [] : [['Mở phiếu', () => MT.moViec(r.id)]] }); MT.moi(); if (cha) setTimeout(() => MT.moViec(cha.id), 60);
+        App.toast(v ? 'Đã lưu việc' : lam_ === minh ? 'Đã thêm vào việc của bạn' : 'Đã giao, người làm nhận được chuông', 'ok', { lau: 5000, nut: v || cha ? [] : [['Mở phiếu', () => MT.moViec(r.id)]] }); if (tu.sau) { App.demViec(); try { await tu.sau(r.id); } catch { App.toast('Đã giao việc, nhưng chưa nối được vào mục này', 'loi'); } return; } MT.moi(); if (cha) setTimeout(() => MT.moViec(cha.id), 60);
       },
     });
     App.VC.nutToan(d, 'giao-toan'); if (!v) tep = App.VC.oTep($('[data-tep]', d));

@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py
+tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -121,12 +121,37 @@ viec | Việc trong nhóm | Tích ngay tại đây khi làm xong, kèm kết qu�
 
 Trên máy tính, đưa chuột vào tin thì các nút thả icon, trả lời, chuyển tiếp hiện ngay cạnh tin. Trên điện thoại, chạm giữ một tin để mở bảng thao tác: thả icon, trả lời, ghim, chép, chọn nhiều, thu hồi, xóa.
 
+## Giữ kín chuyện của từng dự án
+
+Ai không ở trong nhóm thì không đọc được tin, không xem được ảnh, tìm cũng không ra, kể cả Chủ hệ thống. Nhóm bàn việc dự án thì nên khóa thêm một lớp:
+
+1. Lúc tạo nhóm, chọn dự án ở ô [[Nhóm của dự án nào]]. Danh sách mời chỉ còn người trong dự án đó.
+2. Nhóm đã có sẵn: trưởng nhóm mở thông tin nhóm, bấm [[Nhóm chung công ty]] rồi chọn dự án. Ai không ở dự án thì CRM nêu tên và hỏi trước khi mời ra.
+
+:::hinh nb-nhom-du-an Tạo nhóm của một dự án
+ten | [[Tên nhóm]] | Đặt theo việc cho dễ tìm.
+da | [[Nhóm của dự án nào]] | Để [[Nhóm chung công ty]] nếu không bàn riêng dự án nào.
+moi | Mời vào nhóm | Chỉ hiện người trong dự án đã chọn.
+:::
+
+| Tình huống | CRM làm gì |
+|---|---|
+| Người rời dự án | Ra khỏi mọi nhóm của dự án ngay |
+| Thêm người mới | Chỉ trưởng nhóm thêm được. Người mới chỉ thấy tin từ lúc vào, trừ khi trưởng nhóm tích [[Cho xem cả tin cũ]]. Phiếu việc của nhóm cũng theo luật này. Việc giao cho chính bạn hoặc do bạn giao thì luôn thấy |
+| Đổi nhóm sang dự án khác, hoặc gỡ dự án | Người thêm sau đó không đọc được tin trước lúc đổi, kể cả khi trưởng nhóm cho xem tin cũ |
+| Trưởng nhóm nghỉ, tài khoản bị khóa | Người vào nhóm sớm nhất còn dùng CRM lên thay |
+| Chuyển tiếp tin của nhóm dự án | Chỉ chuyển được cho người trong dự án |
+
+:::luu-y
+CRM không chặn được ảnh chụp màn hình hay việc gõ lại nội dung sang chỗ khác.
+:::
+
 ## Đưa tin của CRM vào nhóm
 
 Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]], rồi tích loại tin cần nhận. Từ đó khi có khách mới hay đơn giao lỗi, CRM tự nhắn vào nhóm kèm nút mở đúng màn. Tin chỉ có số lượng, không có tên hay số điện thoại khách.
 
-Nhóm nhận tóm tắt doanh số buổi sáng thì chỉ trưởng nhóm thêm được người, để số bán không lọt ra ngoài.
+Nhóm của một dự án chỉ nhận được tin của chính dự án đó.
 
 :::quan-ly
-Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Người mới vào nhóm xem được cả tin cũ, nên đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa.
+Mỗi dự án nên có một nhóm chung và một nhóm cho từng ca. Đừng nhắn lương thưởng trong nhóm. Người rời nhóm thì không xem được nhóm nữa.
 :::

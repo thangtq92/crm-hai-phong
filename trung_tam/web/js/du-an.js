@@ -35,9 +35,11 @@
   const TT = { chay: ['tot', 'Đang chạy'], dang_mo: ['chu-y', 'Đang mở'], loi: ['xau', 'Gặp lỗi'], tat: ['', 'Đã tắt'], thieu: ['xau', 'Thiếu tệp'] };
   const NHANH = [['khach', 'Khách'], ['don', 'Đơn'], ['bao-cao', 'Báo cáo']];
   async function veDS(el) {
-    dsDA = (await api.get(D + 'ds')).ds;
+    const { ds, goi } = await api.get(D + 'ds'); dsDA = ds;
+    if (goi && !dsDA.length) return App.DaNhanh.ve(el);
+    const het = goi && goi.du_an >= goi.so_du_an;
     ve(el, html`<div class="dau da-ds"><div><h1>Dự án</h1><p>${dsDA.length ? `${dsDA.filter(d => d.trang_thai === 'chay').length} trong ${dsDA.length} dự án đang chạy, ${fmt.so(dsDA.reduce((a, d) => a + (d.khach || 0), 0))} khách mua hàng` : ''}</p></div>
-      <a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a></div>
+      ${goi ? html`<button type="button" class="nut chinh" data-nhanh ${het ? 'disabled' : ''}>${icon('them')}Tạo dự án</button>` : html`<a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a>`}</div>${goi ? App.DaNhanh.goi(goi) : ''}
       ${dsDA.length ? html`<div class="da-luoi">${dsDA.map(d => {
         const [mau, chu] = TT[d.trang_thai] || TT.tat;
         return html`<article class="khoi da-the ${mau || 'tat'}"><div class="da-the-dau">${logo(d)}<div><h2 class="cat" title="${d.ten}">${d.ten}</h2><p class="mo" title="${d.mo_ta}">${d.mo_ta || 'Chưa có mô tả'}</p></div><span class="tt ${mau}">${chu}</span></div>
@@ -48,6 +50,7 @@
             <button type="button" class="nut-icon" data-them="${d.ma}" aria-label="Thao tác khác với ${d.ten}">${icon('ba_cham')}</button></div></article>`;
       })}</div>` : html`<div class="khoi">${trong('Chưa có dự án nào', 'Tạo dự án đầu tiên, mất khoảng 3 phút.', html`<a class="nut chinh" href="#du-an?xem=tao">${icon('them')}Tạo dự án</a>`)}</div>`}`);
     el.onclick = e => {
+      const nh = e.target.closest('[data-nhanh]'); if (nh) return App.lam(nh, () => App.DaNhanh.hop());
       const b = e.target.closest('[data-bat]'), t = e.target.closest('[data-them]');
       if (b) batTat(b, b.dataset.bat, true);
       if (t) {
@@ -394,7 +397,7 @@
     ten: 'Dự án', icon: 'hop',
     async render(el, q) {
       el.onclick = null;
-      if (q.xem === 'tao') return veTao(el, q);
+      if (q.xem === 'tao' && !App.me.khach) return veTao(el, q);
       if (q.xem === 'sua') return veSua(el, q);
       if (S?.che === 'sua') S = null;
       return veDS(el);

@@ -26,7 +26,7 @@ them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý 
 
 ### Phản hồi trong 30 phút
 
-Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Quá hạn thì ghi một lần chậm, quản lý xem được.
+Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Quá hạn thì ghi một lần chậm, quản lý xem được. Được giao từ ba việc của dự án trong một lượt thì chỉ có một chuông chung và không tính hạn phản hồi từng việc.
 
 Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ lần chậm đó được. Xem các lần chậm của mình ở tab [[Phản hồi việc]].
 

@@ -12,6 +12,12 @@ def doi(db, b, q):
     ds = rows(db.execute("""SELECT h.id,h.ten,h.mo_ta,h.xong_khi,h.link,h.lam_id,h.duyet_id,h.boi,h.han,h.tt,h.tra,h.lan,h.v,h.bo,g.ten gd,
         (SELECT nd FROM dv_buoc WHERE hm_id=h.id AND viec='Gửi duyệt' ORDER BY id DESC LIMIT 1) bao FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0
         WHERE h.v>? ORDER BY h.v LIMIT ?""", (v, TOI_DA)))
+    muc = {}
+    for i, ten in db.execute(f"SELECT hm_id,ten FROM dv_muc WHERE hm_id IN({','.join('?' * len(ds))}) ORDER BY id", [h['id'] for h in ds]):
+        muc.setdefault(i, []).append('- ' + ten)
+    for h in ds:  # phiếu ở Trung tâm chỉ có mô tả, nên việc cần làm được ghi nối vào đó
+        if h['id'] in muc:
+            h['mo_ta'] = (h['mo_ta'] + '\n\nViệc cần làm:\n' + '\n'.join(muc[h['id']])).strip()
     return {'ds': ds, 'moi': db.execute('SELECT COALESCE(MAX(v),0) FROM dv_hm').fetchone()[0], 'duyet': sorted(dv.nguoi_duyet(db))}
 
 
@@ -53,4 +59,7 @@ def tin(db):
     tre = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' AND han<?", (nay,))]
     if tre:
         ds.append(bao_tin.mo('dv_tre', 'dv_tre', ng.co('hm_giao'), tre, f'{len(tre)} hạng mục đang trễ hạn', '', '#ke-hoach?tt=tre', 'Xem', 24 * 60))
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]
+    if vuong:
+        ds.append(bao_tin.mo('dv_vuong', 'dv_vuong', ng.co('hm_giao'), vuong, f'{len(vuong)} hạng mục đang vướng', 'Người làm chờ được gỡ.', '#ke-hoach?tt=vuong', 'Xem', 4 * 60))
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

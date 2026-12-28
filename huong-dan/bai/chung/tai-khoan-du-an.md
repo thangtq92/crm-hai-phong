@@ -105,6 +105,10 @@ tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
 
 ### Tạo dự án mới
 
+:::luu-y
+Công ty thuê phần mềm tạo nhanh hơn: chỉ gõ tên và chọn đang bán gì là vào dùng ngay, không có bước chọn loại. Đủ số dự án của gói thì tắt bớt dự án không dùng hoặc nâng gói. Xem [Mở CRM cho một công ty thuê phần mềm](khach-thue-phan-mem).
+:::
+
 Bấm [[Tạo dự án]]. Bước đầu chọn loại: [[Bán lẻ]] cho nhãn hàng bán tới người mua, [[Dịch vụ cho công ty khác]] cho dự án Hải Phong nhận làm. Loại tạo xong không đổi được. Dự án dịch vụ xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
 
 Với dự án bán lẻ, làm tiếp bảy bước dưới đây. Phần chưa có số liệu thì để sau.
