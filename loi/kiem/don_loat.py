@@ -16,6 +16,8 @@ def kiem(t):
     ql.post('khach/giao', ids=[k4], owner_id=t.id2)
     d = t.don(k4, s2)[1]['id']  # đơn của sale khác
 
+    ok('việc, quyền gửi lên sai kiểu: báo lỗi gọn, không hỏng', [s1.post('don/loat', viec=v, ids=[a])[0] for v in ([[]], {'a': 1})] == [400, 400]
+       and ql.post('vai_tro/luu', ten='Vai lạ', quyen=[[]])[0] == 400)
     # Xem trước không đổi gì
     truoc = t.sql('SELECT COUNT(*) FROM activities')[0][0]
     st, r = lam(s1, 'gui', [a, b, c, d, 99999], xem=True)

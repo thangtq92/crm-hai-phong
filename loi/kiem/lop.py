@@ -1,8 +1,9 @@
 """Lớp một chiều: màn hình (api_*.py) gọi vào trong, tệp lớp trong không gọi ngược ra màn hình. Quy tắc ở CLAUDE.md, mục 2.
 
-Đọc mã bằng ast, không chạy mã. Hai điều bị chặn:
+Đọc mã bằng ast, không chạy mã. Ba điều bị chặn:
   1. Tệp không phải api_*.py mà nạp từ api_*.py, kể cả nạp trong hàm.
   2. Tệp có thêm hàm @route viết câu SQL ngay trong hàm, so với mốc.
+  3. Tên ở đầu tệp bị đặt lại lần hai trong cùng tệp: dời hàm, hằng số sang tệp khác dễ đè nhầm lên tên đang có (28/12/2026: HUT ở pk_hanh_trinh).
 Chỗ cũ chưa sửa nằm ở moc_lop.json (phần chung: cạnh tệp này; phần riêng: du_an/<mã>/kiem/), chỉ được bớt.
 Sửa bớt rồi thì chạy: python -X utf8 -B loi/kiem/lop.py ghi   (chỉ hạ mốc, không bao giờ nâng)"""
 import ast
@@ -40,6 +41,20 @@ def route_sql(cay):
                for n in ast.walk(cay) if isinstance(n, ast.FunctionDef) and any(map(la_route, n.decorator_list)))
 
 
+def ten_de(cay):
+    """Tên đầu tệp được đặt hai lần mà lần sau không dựng từ lần trước, tức là đè mất."""
+    def ten(n):
+        return [n.id] if isinstance(n, ast.Name) else [t for x in n.elts for t in ten(x)] if isinstance(n, (ast.Tuple, ast.List)) else []
+    co, ra = set(), []
+    for n in cay.body:
+        moi = ([t for x in n.targets for t in ten(x)] if isinstance(n, ast.Assign) else [n.name] if isinstance(n, (ast.FunctionDef, ast.ClassDef))
+               else [a.asname or a.name for a in n.names] if isinstance(n, ast.ImportFrom) else [])
+        dung = {x.id for x in ast.walk(n.value) if isinstance(x, ast.Name)} if isinstance(n, ast.Assign) else set()
+        ra += [t for t in moi if t in co and t not in dung and t != '_']
+        co |= set(moi)
+    return ra
+
+
 def quet(thu_muc):
     """{tệp: {'nguoc': [...], 'sql': số}} của một thư mục mã, chỉ gồm tệp có chuyện."""
     ra = {}
@@ -51,7 +66,7 @@ def quet(thu_muc):
             tep = os.path.join(g, f)
             with open(tep, encoding='utf-8-sig') as h:
                 cay = ast.parse(h.read())
-            d = {'nguoc': [] if f.startswith('api_') else sorted(nap_api(cay)), 'sql': route_sql(cay)}
+            d = {'nguoc': [] if f.startswith('api_') else sorted(nap_api(cay)), 'sql': route_sql(cay), 'de': ten_de(cay)}
             if any(d.values()):
                 ra[os.path.relpath(tep, GOC).replace(os.sep, '/')] = d
     return ra
@@ -76,6 +91,7 @@ def so_sanh(co, moc):
     """Các chỗ vượt mốc, viết thành câu dễ hiểu."""
     ra = []
     for tep, d in sorted(co.items()):
+        ra += [f'{tep}: tên {a} bị đặt lại lần hai, đè mất nghĩa cũ' for a in d.get('de', ())]
         m = moc.get(tep, {})
         ra += [f'{tep} nạp từ {a}.py: chuyển phần cần dùng xuống tệp lớp trong' for a in d['nguoc'] if a not in m.get('nguoc', {})]
         if d['sql'] > m.get('sql', 0):
@@ -98,6 +114,7 @@ def kiem(t):
     t.ok('không bắt nhầm tệp thường', not nap_api(ast.parse('from .don_so import CHUA_THU\nfrom . import tro_api')))
     t.ok('bắt được SQL trong @route', route_sql(ast.parse("@route('GET','/a')\ndef a(x):\n    return x.db.execute(f'SELECT {1} FROM b')")) == 1)
     t.ok('gọi hàm riêng thì không tính', route_sql(ast.parse("def lay(db):\n    return db.execute('SELECT 1')\n@route('GET','/a')\ndef a(x):\n    return lay(x.db)")) == 0)
+    t.ok('bắt được tên bị đè, bỏ qua tên dựng thêm từ chính nó', ten_de(ast.parse('A, B = 1, 2\nB = 3\nA = A + 1\ndef f(): pass\ndef f(): pass')) == ['B', 'f'])
     t.ok('vượt mốc thì báo', len(so_sanh({'a.py': {'nguoc': ['api_b'], 'sql': 2}}, {'a.py': {'sql': 1}})) == 2)
     t.ok('bằng hoặc dưới mốc thì đạt', not so_sanh({'a.py': {'nguoc': ['api_b'], 'sql': 1}}, {'a.py': {'nguoc': {'api_b': 'lý do'}, 'sql': 1}}))
 

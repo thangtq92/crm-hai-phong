@@ -132,7 +132,7 @@ def loat(x):
     """{viec, ids, xem, tu:{id: trạng thái người dùng đang thấy}, hang, ma_vd:{id: mã}, ngay, ly_do} -> {xong:[...], bo_qua:[{id, ten, vi}]}.
     xem=true: làm thử rồi bỏ hết, để báo trước đơn nào làm được."""
     b, db, viec = x.body, x.db, x.body.get('viec')
-    if viec not in TEN_VIEC:
+    if not isinstance(viec, str) or viec not in TEN_VIEC:
         raise Loi('Chọn việc cần làm')
     if viec in CAN and not x.co(CAN[viec][0]):
         raise Loi(CAN[viec][1], 403)

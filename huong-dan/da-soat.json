@@ -265,7 +265,7 @@
  "nhin-ca-cong-ty": {
   "trung_tam/web/js/tong-quan.js": "22eae8c7fe10",
   "trung_tam/toan_canh.py": "943ea7ad5a8a",
-  "trung_tam/tai_khoan.py": "7fd2925b5074",
+  "trung_tam/tai_khoan.py": "87e1c8dca5f3",
   "trung_tam/web/js/vp-khung.js": "d1a1e922a90b",
   "trung_tam/web/js/vp-phong.js": "14850350485b",
   "trung_tam/web/js/vp-boi-canh.js": "689ffa46c178",
@@ -324,7 +324,7 @@
   "trung_tam/web/js/khoi-dong.js": "fc08df9296fa",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
   "trung_tam/web/js/dang-nhap.js": "c907dd10ce8f",
-  "trung_tam/tai_khoan.py": "7fd2925b5074",
+  "trung_tam/tai_khoan.py": "87e1c8dca5f3",
   "trung_tam/nen.py": "fa6e1dedc97c",
   "trung_tam/cai_dat_ht.py": "17cfe9cb6edd"
  },

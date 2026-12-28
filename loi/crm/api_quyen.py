@@ -36,7 +36,7 @@ def luu_vai_tro(x):
         raise Loi('Vai trò Quản lý luôn đủ quyền, không sửa được')
     if not ten:
         raise Loi('Nhập tên vai trò')
-    if not isinstance(ds, list) or any(k not in quyen.TEN for k in ds):
+    if not isinstance(ds, list) or any(not isinstance(k, str) or k not in quyen.TEN for k in ds):
         raise Loi('Danh sách quyền chưa đúng')
     ds = [k for k in quyen.TAT_CA if k in quyen.hieu_luc(ds)]
     if not any(k in ds for k in [q[0] for q in quyen.NHOM[0][1]] + quyen.BAO_CAO):

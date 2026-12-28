@@ -165,6 +165,6 @@ def hoi_so(khoa, shop, sdt):
 
 
 # Điều kiện SQL của đơn đang có chuyện trên đường giao: d = don_pos, o = orders
-HUT = "d.tt_goc=2 AND d.loi_giao<>'' AND o.status='Đang giao'"
-CUU, LAI = HUT + ' AND d.giao_lai=0', HUT + ' AND d.giao_lai=1'  # hãng đang đi giao lại thì chưa cần gọi khách ngay
+DK_HUT = "d.tt_goc=2 AND d.loi_giao<>'' AND o.status='Đang giao'"
+CUU, LAI = DK_HUT + ' AND d.giao_lai=0', DK_HUT + ' AND d.giao_lai=1'  # hãng đang đi giao lại thì chưa cần gọi khách ngay
 VE = "d.tt_goc=4 AND o.status='Đang giao'"

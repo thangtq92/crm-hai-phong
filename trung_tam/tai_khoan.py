@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, goi_thue, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -182,10 +182,12 @@ def _kiem_mk(ip, ten, pw, luu, uid, da_vao):
     return dung
 
 
-def mat_khau(v, vai='thanh_vien'):
+def mat_khau(v, vai='thanh_vien', *ten):
     v, it = str(v or ''), cai_dat_ht.mk_it(vai)
     if not it <= len(v) <= 200:
         raise Loi(f'Mật khẩu cần ít nhất {it} ký tự')
+    if cau := mk_yeu.ly_do(v, *ten):
+        raise Loi(cau)
     return bam_mk(v)
 
 
@@ -282,7 +284,7 @@ def cai(x):
     ten, dn = chuoi(x.body.get('ten'), 80), ten_dn(x.body.get('ten_dang_nhap'))
     if not ten:
         raise Loi('Nhập tên của bạn')
-    mk = mat_khau(x.body.get('mat_khau'), 'chu')
+    mk = mat_khau(x.body.get('mat_khau'), 'chu', dn, ten)
     with ghi() as d:
         if not chua_cai():  # kiểm lại trong khóa: hai người bấm cùng lúc chỉ một người được tạo
             raise Loi('Phần mềm đã có tài khoản', 403)
@@ -323,7 +325,7 @@ def doi_mk(x):
     luu = x.db.execute('SELECT mk FROM tai_khoan WHERE id=?', (x.user['id'],)).fetchone()[0]
     if not kiem_mk(x.ip, x.user['ten_dang_nhap'], x.body.get('cu'), luu, x.user['id'], da_vao=True):
         raise Loi('Mật khẩu hiện tại chưa đúng')
-    mk = mat_khau(x.body.get('moi'), x.user['vai_he_thong'])
+    mk = mat_khau(x.body.get('moi'), x.user['vai_he_thong'], x.user['ten_dang_nhap'], x.user['ten'])
     with ghi() as d:
         sua(d, 'tai_khoan', x.user['id'], dict(mk=mk))
         d.execute('DELETE FROM phien WHERE tai_khoan_id=? AND ma_bam<>?', (x.user['id'], bam_tk(x.tk)))
@@ -471,7 +473,7 @@ def luu(x):
     muon = b.get('du_an') or {}
     if not isinstance(muon, dict) or len(muon) > 200:
         raise Loi('Danh sách dự án chưa đúng')
-    mk = mat_khau(b.get('mat_khau'), vai) if not t else None
+    mk = mat_khau(b.get('mat_khau'), vai, dn, ten) if not t else None
     with _lam:
         buoc = []
         for ma, v in muon.items():
@@ -527,7 +529,7 @@ def luu(x):
 def dat_lai_mk(x):
     t = lay_tk(x, x.body.get('id'), dung_minh=False)
     chan_quan_ly(x, t, 'đặt lại được mật khẩu')
-    mk = mat_khau(x.body.get('mat_khau'), t['vai_he_thong'])
+    mk = mat_khau(x.body.get('mat_khau'), t['vai_he_thong'], t['ten_dang_nhap'], t['ten'])
     with ghi() as d:
         sua(d, 'tai_khoan', t['id'], dict(mk=mk))
         d.execute('DELETE FROM phien WHERE tai_khoan_id=?', (t['id'],))
@@ -806,7 +808,7 @@ def noi(x):
             if not re.fullmatch(r'[0-9a-f]{32}\$[0-9a-f]{128}', mk):
                 raise Loi('Không lấy được mật khẩu cũ. Hãy đặt mật khẩu mới')
         else:
-            mk = mat_khau(b.get('mat_khau'))
+            mk = mat_khau(b.get('mat_khau'), 'thanh_vien', dn, ten)
         with ghi() as d:
             if d.execute('SELECT 1 FROM tai_khoan WHERE ten_dang_nhap=?', (dn,)).fetchone():
                 raise Loi('Tên đăng nhập này đã có. Nếu là cùng một người, chọn nối vào tài khoản đã có')
