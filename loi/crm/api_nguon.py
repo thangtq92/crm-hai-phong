@@ -7,9 +7,9 @@ from collections import Counter
 
 from . import api_day, api_di_don, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_khach_vang, bc_tuy_chinh, core, du_an  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
-from .nguon import cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_di, pk_gop, pk_hoan, pk_kho
+from .nguon import cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
 
-pc.PHAN[:] = [pk_kho, pk_hoan, pk_ban, pk_anh, *([pk_di] if pk_day.cho_phep() else [])]
+pc.PHAN[:] = [pk_kho, pk_hoan, pk_ban, pk_anh, *([pk_di] if pk_day.cho_phep() else []), pk_dc]
 
 GOC = '/api/nguon/pancake'
 QUYEN = 'cd_du_lieu'

@@ -17,20 +17,36 @@
   const chienDich = ds => ds.length ? Tam.the({ icon: 'loa', ten: 'Chiến dịch đang chạy', nut: html`<a href="#chien-dich">Xem hết</a>` }, html`<ul class="mk-cd-gon">${ds.map(c => html`<li><a href="#chien-dich?mo=${c.id}"><span class="mk-dong"><b>${c.ten}</b><small class="so">${c.dat == null ? 'chưa có kết quả' : `đạt ${c.dat}%`}</small></span>${Mk.thanh(c.dat, c.muc_do === 'xam' ? 'xanh' : c.muc_do, c.thoi_gian)}<small class="mo">${c.ly_do || Mk.khoang(c.tu, c.den)}</small></a></li>`)}</ul><p class="mk-chu-vach"><i></i>Vạch đứng là phần thời gian đã qua</p>`) : '';
   const chiSo = ds => { const co = ds.filter(k => k.muc != null || k.thuc != null); return co.length ? Tam.the({ icon: 'dich', ten: 'Chỉ số tháng này', nut: html`<a href="#kpi">Xem hết</a>` }, html`<ul class="mk-kpi-gon">${co.slice(0, 6).map(k => html`<li><span>${k.ten}</span><b class="so">${k.thuc == null ? '–' : Mk.so(k.thuc, k.don_vi === 'đồng' ? 'đồng' : '')}</b>${Mk.thanh(k.dat, k.muc_do === 'xam' ? 'xanh' : k.muc_do, k.can)}<small class="${k.muc_do}">${k.chu}</small></li>`)}</ul>`) : ''; };
 
+  /* Điểm mù: máy chủ xếp sẵn, đã bỏ phần người này không có quyền. Điện thoại hiện ba dòng, máy tính năm dòng, còn lại sau nút Xem thêm */
+  const MU = { do: 'Gấp', cam: 'Để ý', xam: 'Chưa đo được' };
+  let muCu = {}; /* kết quả lần soi trước, chỉ dùng lại cho đúng người đang đăng nhập */
+  const diemMu = (m, het) => {
+    if (!m) return '';
+    if (m.loi) return html`<p class="tm-the dm-khong">${icon('canh')}Chưa tải được phần Điểm mù. Tải lại trang để thử lại.</p>`;
+    if (!m.ds.length) return html`<p class="tm-the dm-khong tot">${icon('xong')}Chưa thấy điểm mù</p>`;
+    const dt = matchMedia('(max-width: 860px)').matches, n = dt ? 3 : m.hien, con = m.ds.length - n, them = con > 0 ? html`<button type="button" data-mu-het aria-expanded="${String(!!het)}">${het ? 'Thu gọn' : `Xem thêm ${con}`}</button>` : '';
+    return html`<section class="tm-the dm-khoi ${het ? 'het' : ''}" aria-labelledby="dm-ten"><header><h2 id="dm-ten">Điểm mù</h2><p>${Object.keys(MU).filter(k => m.so[k]).map(k => html`<span class="${k}"><i></i>${m.so[k]} ${MU[k].toLowerCase()}</span>`)}</p>${dt ? '' : them}</header>
+      <ul>${(het ? m.ds : m.ds.slice(0, n)).map(d => html`<li><a class="${d.muc}" href="${d.duong}"><i title="${MU[d.muc]}"></i><span><b>${d.chu}</b><small>${d.vi_sao}</small></span><em>${d.nen}</em>${icon('phai')}</a></li>`)}</ul>${dt ? them : ''}</section>`;
+  };
+
   App.page('dashboard', {
     ten: 'Tổng quan', icon: 'bieudo',
     async render(el) {
-      const d = await api.get('/api/dv/tong'), k = d.dk, moi = !d.tong && !k.cd.length && !k.bai.length, giao = App.co('hm_giao');
+      const hoi = api.get('/api/dv/diem-mu').then(r => r.mu, () => ({ loi: true })), d = await api.get('/api/dv/tong'), k = d.dk, moi = !d.tong && !k.cd.length && !k.bai.length, giao = App.co('hm_giao');
       const nguoi = d.nguoi.map(n => ({ khoa: n.id || n.ngoai, ten: n.id ? App.tenNV(n.id) : n.ngoai || 'Chưa giao', phu: `${n.so} đang mở${n.tre ? `, ${n.tre} trễ` : ''}`, hinh: n.id ? ddNV(n.id) : html`<i class="o-icon xam">${icon('nguoi')}</i>`, href: `#ke-hoach?tt=mo&lam=${n.id || (n.ngoai ? 'ngoai' : 'chua')}` }));
       ve(el, html`<div class="dau"><div><h1>${d.xem_het ? 'Tổng quan' : 'Việc của tôi ở dự án'}</h1><p class="mo">Khách hàng: ${Dv.khach()}</p></div>${giao ? html`<div class="nhom-nut"><a class="nut" href="#bao-cao-tuan">${icon('lich')}Báo cáo tuần</a><button type="button" class="nut chinh" data-them>${icon('them')}Thêm hạng mục</button></div>` : ''}</div>
         ${moi ? trong(d.xem_het ? 'Chưa có hạng mục nào' : 'Bạn chưa được giao hạng mục nào', d.xem_het ? 'Thêm hạng mục đầu tiên, hoặc lấy kế hoạch marketing có sẵn rồi sửa.' : 'Khi được giao, việc hiện ở đây và ở Việc của tôi.', giao ? html`<button type="button" class="nut" data-mau>${icon('chep')}Dùng kế hoạch mẫu</button>` : '') : html`${k.muc ? suc(k, d) : Tam.nhom({ nhan: 'Tình trạng', ds: [
           { khoa: 'lam', ten: 'Đang làm', so: d.lam, icon: 'viec', mau: 'xanh', href: '#ke-hoach?tt=dang' }, { khoa: 'hp', ten: 'Chờ Hải Phong', so: d.cho_hp, icon: 'dong_ho', mau: 'cam', href: '#cho-duyet' }, { khoa: 'kh', ten: `Chờ ${Dv.khach()}`, so: d.cho_khach, icon: 'khach', mau: 'tim', href: '#cho-duyet?tab=khach' }, { khoa: 'tre', ten: 'Trễ hạn', so: d.tre, icon: 'canh', mau: d.tre ? 'do' : 'xam', href: '#ke-hoach?tt=tre' }] })}
+        <div data-mu>${muCu.ai !== App.me.id ? d.xem_het ? html`<p class="tm-the dm-khong cho">Đang soi điểm mù</p>` : '' : diemMu(muCu.m)}</div>
         ${App.duocVao('lich-noi-dung') && (k.bai.length || d.xem_het) ? tuan(k) : ''}
         <div class="dv-tq"><div>${canLam(k.viec)}${d.cho_hp ? ds1('Chờ Hải Phong duyệt', 'dong_ho', d.cho_hp_ds, '#cho-duyet', '') : ''}${d.cho_khach ? ds1(`Chờ ${Dv.khach()} duyệt`, 'khach', d.cho_khach_ds, '#cho-duyet?tab=khach', '') : ''}${d.tre_ds.length ? ds1('Trễ hạn, chưa gửi duyệt', 'canh', d.tre_ds, '#ke-hoach?tt=tre', '') : ''}${ds1('Sắp tới hạn', 'lich', d.sap_ds, '#ke-hoach?tt=dang', 'Không có hạng mục nào sắp tới hạn.')}</div>
           <div>${chienDich(k.cd)}${chiSo(k.kpi)}${d.gd.length ? Tam.the({ icon: 'bieudo', ten: 'Tiến độ từng giai đoạn', phu: `${d.tong - d.xong} hạng mục còn mở` }, html`<ul class="dv-gd">${d.gd.map(giaiDoan)}</ul>`) : ''}${d.xem_het && nguoi.length ? Tam.hang({ icon: 'nguoi', ten: 'Ai đang giữ việc', ds: nguoi, nut: html`<a href="#doi-ngu">Xem đội ngũ</a>` }) : ''}</div></div>`}`);
       const co = [...d.cho_hp_ds, ...d.cho_khach_ds, ...d.tre_ds, ...d.sap_ds];
       Dv.gan(el, id => co.find(h => h.id === id));
       on(el, 'click', '[data-them]', () => Dv.sua());
+      /* Soi cả dự án lâu hơn phần còn lại nên vẽ sau, không bắt cả màn chờ. Lần vẽ lại dùng tạm kết quả trước để màn không nhảy */
+      hoi.then(m => { muCu = { ai: App.me.id, m }; const noi = $('[data-mu]', el); if (noi) ve(noi, diemMu(m)); });
+      on(el, 'click', '[data-mu-het]', b => { ve($('[data-mu]', el), diemMu(muCu.m, b.getAttribute('aria-expanded') !== 'true')); $('[data-mu-het]', el)?.focus(); });
       on(el, 'click', '[data-mau]', () => App.keMau());
       on(el, 'click', '[data-bai]', b => App.moBai(+b.dataset.bai));
     },

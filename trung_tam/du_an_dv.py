@@ -10,7 +10,7 @@ KHUNG = {
     'nhom': ['Tài liệu bán hàng', 'Video', 'Website', 'Nội dung', 'Bán hàng', 'Quy trình', 'Kế hoạch'],
     'giai_doan': [{'ten': 'Khởi động', 'tu': '', 'den': ''}, {'ten': 'Triển khai', 'tu': '', 'den': ''}, {'ten': 'Nghiệm thu', 'tu': '', 'den': ''}],
 }
-VAI = {'pho_ql': 'Người duyệt', 'nv': 'Nhân viên làm', 'ke_toan': 'Kế toán'}
+VAI = {'pho_ql': 'Người duyệt', 'cmo': 'CMO, giám đốc marketing', 'truong_nhom': 'Trưởng nhóm chuyên môn', 'dieu_phoi': 'Điều phối dự án', 'nv': 'Nhân viên làm', 'ke_toan': 'Kế toán'}
 
 
 def la(khai):

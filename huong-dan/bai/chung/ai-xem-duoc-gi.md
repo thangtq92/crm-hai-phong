@@ -28,7 +28,7 @@ Mở Cài đặt, mục [[Phân quyền]]. Chỉ người có vai trò Quản l�
 
 :::hinh ht-phan-quyen Bật tắt quyền của một vai trò
 vai | Chọn vai trò | Dưới tên có số người đang giữ vai trò đó.
-nhom | Từng nhóm quyền | Số bên cạnh là số quyền đang bật trong nhóm.
+nhom | Từng nhóm quyền | Số bên cạnh là số quyền đang bật trong nhóm. Bấm tên nhóm để mở từng quyền.
 o | Nút bật tắt | Dòng chữ nhỏ dưới tên quyền nói rõ tắt đi thì thế nào.
 thu | [[Xem thử]] | Xem đúng những gì người đó sẽ thấy, trước khi lưu.
 ss | [[So sánh]] | Đặt các vai trò cạnh nhau để thấy chỗ khác nhau.

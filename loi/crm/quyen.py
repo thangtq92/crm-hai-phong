@@ -12,7 +12,7 @@ NHOM = [
     ('Màn hình', [  # cùng thứ tự với menu (NHOM_MAN trong khoi-dong.js)
         ('dashboard', 'Dashboard', 'Không xem cả đội thì chỉ thấy số của mình'), ('viec', 'Việc hôm nay', ''), ('lich', 'Lịch chăm sóc', ''), ('tro-ly', 'Trợ lý cuộc gọi', ''),
         ('don', 'Đơn hàng', ''), ('khach', 'Khách hàng', ''), ('tien-trinh', 'Tiến trình', ''),
-        ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'), ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội'), ('cham-diem', 'Chấm điểm', '')]),
+        ('cham-lai', 'Hiệu quả chăm lại', 'Số liệu cả đội'), ('ban-do', 'Bản đồ giao hàng', 'Tiền thu, hoàn, giờ giao từng tỉnh của cả đội'), ('cham-diem', 'Chấm điểm', ''), ('phong-media', 'Phòng Media', 'Kho mẫu, đề bài, kịch bản video')]),
     ('Báo cáo', [
         ('bc_tong_quan', 'Tổng quan', ''), ('bc_doanh_so', 'Doanh số', ''), ('bc_khach_hang', 'Khách hàng', ''), ('bc_san_pham', 'Sản phẩm', ''),
         ('bc_hieu_qua', 'Hiệu quả', 'Nguồn, chiến dịch, phễu'), ('bc_nhan_su', 'Nhân sự', ''), ('bc_hoi_thoai', 'Hội thoại', 'Cuộc gọi, tin nhắn'),
@@ -32,7 +32,8 @@ NHOM = [
     ('Marketing', [
         ('mkt-noi-dung', 'Nội dung và kênh', 'Lịch đăng, kho bài, nuôi kênh'), ('mkt-quang-cao', 'Quảng cáo', 'Kế hoạch camp, nhập chi phí'),
         ('mkt-nghien-cuu', 'Nghiên cứu thị trường', ''), ('mkt_duyet', 'Duyệt bài đăng', 'Kèm sửa danh sách câu cấm'),
-        ('mkt_tien', 'Xem chi phí, lợi nhuận quảng cáo', 'Doanh thu, ROAS, giá vốn gộp. Tắt thì chỉ thấy chi phí mình nhập')]),
+        ('mkt_tien', 'Xem chi phí, lợi nhuận quảng cáo', 'Doanh thu, ROAS, giá vốn gộp. Tắt thì chỉ thấy chi phí mình nhập'),
+        ('media_ghi', 'Thêm mẫu, đề bài, kịch bản video', 'Sửa video mình tạo hoặc được giao'), ('media_duyet', 'Duyệt kịch bản, duyệt chi video', 'Sửa được mọi video')]),
     ('Cài đặt', [
         ('cd_gia', 'Giá và chính sách', ''), ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'),
         ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
@@ -57,7 +58,7 @@ KHONG_BAY = {'bc_san_pham', 'bc_nhan_su', 'bc_hoi_thoai'} if 'bao-cao' in D['tat
 MAN_KHACH = ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec']
 
 # Quyền cần có quyền khác đi kèm; thiếu thì coi như không có
-CAN = {'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cham-lai': ['xem_het'], 'ban-do': ['xem_het'], 'khach_xuat': ['xem_het'], 'khach_giao': ['xem_het', 'ghi'],
+CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'], 'mkt_duyet': ['mkt-noi-dung', 'ghi'], 'mkt_tien': ['mkt-quang-cao'], 'cham-lai': ['xem_het'], 'ban-do': ['xem_het'], 'khach_xuat': ['xem_het'], 'khach_giao': ['xem_het', 'ghi'],
        **{k: ['ghi'] for k in ('khach_nhap', 'khach_xoa', 'khach_mo_lai', 'don_tao', 'don_giam', 'don_lui', 'su_co_xong', 'diem_cham',
                                'cd_gia', 'cd_nhan_vien', 'cd_du_lieu')}}
 
@@ -137,7 +138,9 @@ def tao_san(db):
         db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
                        [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
     if DV:  # các lần nâng cấp dưới đây chỉ dành cho dữ liệu bán lẻ có từ trước
-        # Màn marketing thêm sau này không tự mở cho vai trò đã có: quản lý tự bật ở Phân quyền
+        from . import dv_quyen
+        # Màn thêm sau này không tự mở cho vai trò đã có: quản lý tự bật ở Phân quyền
+        dv_quyen.them_vai(db)
         return
     # Một lần duy nhất: mở Dashboard cho các vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dashboard_chung','1')").rowcount:

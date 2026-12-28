@@ -40,7 +40,7 @@ def kiem(t):
     # Khung trang và API
     m = ql.get('meta')[1]
     ok('giao diện biết loại dự án, không gửi kế hoạch qua meta', m['du_an']['loai'] == 'dich_vu' and set(m['du_an']['dich_vu']) == {'khach', 'doi_lam', 'nhom'}, m['du_an'].get('dich_vu'))
-    ok('đúng bốn vai có sẵn', [v['id'] for v in m['vai_tro']] == ['quanly', 'pho_ql', 'nv', 'ke_toan'], m['vai_tro'])
+    ok('đúng bảy vai có sẵn', [v['id'] for v in m['vai_tro']] == ['quanly', 'pho_ql', 'cmo', 'truong_nhom', 'dieu_phoi', 'nv', 'ke_toan'], m['vai_tro'])
     for p in ('khach', 'don', 'bao_cao/tong_quan', 'san_pham', 'dashboard', 'xuat/khach', 'kiem_so'):
         ok('không có API bán lẻ ' + p, ql.get(p)[0] == 404, ql.get(p))
     st, trang = ql.goi('GET', '/')
@@ -166,6 +166,42 @@ def kiem(t):
     t2 = ql.get('dv/hm', q='Cuối tháng, kỳ')[1]['ds'][0]
     ql.post('dv/hm/lap', id=t2['id'], cach='thang', so=1)
     ok('hẹn ngày 31 qua tháng 2 vẫn về 31', sorted((h['tu'], h['han']) for h in ql.get('dv/hm', q='Cuối tháng, kỳ')[1]['ds']) == [('2027-02-26', '2027-02-28'), ('2027-03-29', '2027-03-31')], t2)
+
+    # Hai bên: hạn gốc, vòng sửa, lời nhắn khách cùng thấy, lọc và gom
+    dt1 = ql.post('dv/phoi/dt', ten='Đầu mối thử', vai='dau_moi')[1]['id']
+    hb = luu(ten='Hai bên', chia=True, dt_duyet=dt1, han=ng(-6))[1]['id']
+    xem = lambda i, m=ql: m.get('dv/hm/mot', id=i)[1]  # noqa: E731
+    k = dict(id=hb, ten='Hai bên', chia=True, dt_duyet=dt1)
+    ok('lùi hạn phải có lý do', luu(**k, han=ng(-2))[0] == 400 and luu(**k, han=ng(-2), ly_do_han='x')[0] == 400 and xem(hb)['lui'] == 0)
+    ok('lùi hạn giữ hạn gốc, đếm số lần', luu(**k, han=ng(-2), ly_do_han='Chờ thêm số liệu')[0] == 200 and luu(**k, han=ng(4), ly_do_han='Đổi hướng nội dung')[0] == 200 and (xem(hb)['han_goc'], xem(hb)['lui']) == (ng(-6), 2) and 'Đổi hướng nội dung' in xem(hb)['lich_su'][0]['nd'])
+    ok('ngày trễ tính theo hạn gốc, không theo hạn đã lùi', xem(hb)['tre'] is False and xem(hb)['tre_ngay'] == 6, xem(hb)['tre_ngay'])
+    ok('kéo hạn sớm lại nhưng còn sau hạn gốc thì vẫn giữ hạn gốc', luu(**k, han=ng(1))[0] == 200 and (xem(hb)['han_goc'], xem(hb)['lui']) == (ng(-6), 2))
+    ok('kéo về trước hạn gốc thì tính lại từ hạn mới', luu(**k, han=ng(-7))[0] == 200 and (xem(hb)['han_goc'], xem(hb)['lui'], xem(hb)['tre_ngay']) == ('', 0, 7))
+    ok('bỏ hạn không xóa được hạn gốc', luu(**k, lam_id='', lam_ngoai='Đội khách', han='', ly_do_han='Chưa chốt ngày')[0] == 200 and xem(hb)['han_goc'] == ng(-7))
+    luu(**k, han=ng(3))
+    ok('dời hạn loạt cũng giữ hạn gốc', loat(ql, [k1], lui=2)[0] == 200 and xem(k1)['han_goc'] and xem(k1)['lui'] >= 1, xem(k1)['lui'])
+    ok('không tự gửi hạn gốc, số lần lùi lên được', luu(**k, han=ng(3), han_goc='', lui=0)[0] == 200 and xem(hb)['han_goc'] == ng(-7))
+    ok('nhắn khách cùng thấy: đủ quyền mới được, mặc định là nội bộ', ql.post('dv/hm/loi', id=hb, nd='Nội bộ thôi')[0] == 200 and ql.post('dv/hm/loi', id=hb, nd='Gửi anh chị', chung=True)[0] == 200 and a.post('dv/hm/loi', id=hb, nd='Lách qua', chung=True)[0] == 403 and [b['chung'] for b in xem(hb)['lich_su'][:2]] == [1, 0])
+    ok('hạng mục chưa chia thì không nhắn khách được', ql.post('dv/hm/loi', id=p1, nd='Gửi anh chị', chung=True)[0] == 400 and not xem(p1)['nhan_khach'] and xem(hb)['nhan_khach'] and not xem(hb, a)['nhan_khach'])
+    buoc(a, hb, 'gui', nd='xong')
+    ok('duyệt sang khách: hạn trả lời từ hôm nay trở đi, đúng ngày đã chọn', buoc(ql, hb, 'duyet', khach_han=ng(-1))[0] == 400 and buoc(ql, hb, 'duyet', khach_han=ng(5))[0] == 200 and xem(hb)['khach_han'] == ng(5))
+    t.sql('UPDATE dv_hm SET khach_han=? WHERE id=?', ng(-3), hb)
+    ok('khách quá hạn trả lời: có cờ, lọc ra được', xem(hb)['khach_tre'] and [h['id'] for h in ql.get('dv/hm', tt='khach_tre')[1]['ds']] == [hb] and ql.get('dv/hm')[1]['so']['khach_tre'] == 1)
+    r = buoc(ql, hb, 'khach_tra', nd='Đổi màu chủ đạo')
+    ok('khách yêu cầu sửa: thêm một vòng, trừ ngày khách trễ khỏi phần mình', r[0] == 200 and (xem(hb)['khach_lan'], xem(hb)['tre_khach'], xem(hb)['tre_ngay']) == (1, 3, 4) and xem(hb)['so_vong'] == 2, xem(hb)['tre_ngay'])
+    kl = ql.post('dv/hm', ten='Khách gửi ảnh', ben='khach', chia=True, dt_lam=dt1, han=ng(2))[1]['id']
+    loc = lambda **q: {h['id'] for h in ql.get('dv/hm', moi_trang=100, **q)[1]['ds']}  # noqa: E731
+    ok('lọc theo bên, theo người phía khách', loc(ben='khach') == {kl} and loc(lam=f'k{dt1}') == {kl, hb} and kl not in loc(ben='hp') and loc(dk=0) == loc())
+    for g in ('1', 'nguoi', 'ben', 'nhom', 'dk'):
+        d = ql.get('dv/hm', gom=g, moi_trang=100)[1]
+        khoa = [n['id'] for n in d['gom']]
+        ok(f'gom theo {g}: đủ dòng, đúng nhóm, đúng thứ tự', sum(n['tong'] for n in d['gom']) == d['tong'] and [i for i in khoa if any(h['gk'] == i for h in d['ds'])] == list(dict.fromkeys(h['gk'] for h in d['ds'])), khoa)
+        gon = ql.get('dv/hm', gom=g, gap=khoa[0], moi_trang=100)[1]
+        ok(f'thu gọn một nhóm khi gom theo {g}', gon['tong'] == d['tong'] - d['gom'][0]['tong'] and [n['id'] for n in gon['gom']] == khoa, gon['tong'])
+    ok('lọc, gom sai bị chặn', all(ql.get('dv/hm', **q)[0] == 400 for q in (dict(ben='x'), dict(dk='x'), dict(lam='kx'), dict(gom='x'), dict(gom='1', gap='x'))) and a.get('dv/hm', gom='dk')[0] == 400)
+    c = ql.get('dv/chon')[1]
+    ok('hộp sửa có người phía khách, ai làm được việc gì', [(p['id'], p['lam'], p['duyet']) for p in c['dt']] == [(dt1, True, True)] and c['dk'] == [], c['dt'])
+    ok('nhân viên không nhận danh sách người phía khách ở bộ lọc', a.get('dv/hm')[1]['dt'] == [])
 
     # Việc trước đã bỏ, người duyệt không còn quyền: sửa việc khác vẫn được
     c1, c2 = (luu(ten=f'Chờ {k}', han=ng(5))[1]['id'] for k in (1, 2))

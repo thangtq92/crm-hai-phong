@@ -6,7 +6,7 @@
   /* Màn nào là việc của phòng nào. Màn không có ở đây (chấm công, thông báo, báo cáo, tổng quan...) thì người đó ngồi ở phòng mình */
   const MAN = Object.fromEntries(Object.entries({
     sale: 'viec khach don cham-lai cham-lai-khach-hang chia-khach lich tien-trinh tin-nhan tro-ly cham-diem khai-thac',
-    mkt: 'mkt-noi-dung mkt-nghien-cuu mkt-quang-cao dao-ads phan-tich ads-pos', vh: 'pos-kho pos-hoan hoan-hang ban-do pos-doi-chieu nhan-vien bang-cong bang-luong', it: 'suc-khoe so-loi dong-bo ket-noi kiem-so nhat-ky cai-dat-ht du-an nhan-su nap-so-lieu',
+    mkt: 'mkt-noi-dung phong-media mkt-nghien-cuu mkt-quang-cao dao-ads phan-tich ads-pos', vh: 'pos-kho pos-hoan hoan-hang ban-do pos-doi-chieu nhan-vien bang-cong bang-luong', it: 'suc-khoe so-loi dong-bo ket-noi kiem-so nhat-ky cai-dat-ht du-an nhan-su nap-so-lieu',
   }).flatMap(([p, m]) => m.split(' ').map(i => [i, p])));
   const HOP = 6; // chỗ ngồi ở Phòng họp dự án
 

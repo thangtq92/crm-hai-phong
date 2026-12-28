@@ -6,7 +6,9 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.72 (đang chạy)** | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
+| **3.74 (đang chạy)** | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
+| 3.73 | 28/12/2026 12:18 | Bản đồ bộ não: bốn bối cảnh để chọn; Roadmap làm lại với ba kiểu trình bày | g2d389a34 |
+| 3.72 | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
 | 3.71 | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
 | 3.70 | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
 | 3.69 | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
@@ -100,6 +102,58 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.74, 28/12/2026 14:02
+
+**Cập nhật**
+- Phòng Media: từ mẫu tham khảo tới đề bài, kịch bản, kế hoạch và hàng đợi dựng video. Có 15 dạng video, 11 ngành, 6 cách dựng, chấm lỗi kịch bản. Dùng cho cả dự án bán lẻ và Dịch vụ. Quyền viết và quyền duyệt tách riêng.
+- Dự án Dịch vụ có năm màn mới: Phối hợp hai bên, Hồ sơ dự án, Hợp đồng, Nguồn lực, Skill. Chỉ số theo dõi được theo tuần, tháng, quý, năm. Tổng quan có khối Điểm mù.
+- Hạng mục hai bên: bên nào làm, ai duyệt phía khách, hạn khách trả lời, số vòng sửa, điều khoản liên quan. Lùi hạn phải ghi lý do và giữ hạn gốc. Kế hoạch lọc một hàng, gom theo năm cách.
+- Mục tiêu: cây từ công ty xuống dự án, phòng, từng người; mỗi ngày còn cần bao nhiêu, ước tính cuối kỳ, phiếu rà mỗi tuần, danh sách điều cần xử lý. Ô tiền hiểu 840tr, 0,84 tỷ, 840.000.000.
+- Đối chiếu POS: so 17 mục ở mỗi đơn tới từng món, chỉ rõ lệch ở đâu, vì sao, nên làm gì; nhận xử lý, chấp nhận lệch có lý do; dải 30 ngày; tự so mỗi đêm.
+- Bản đồ bộ não thêm hai bối cảnh Ngân hà và Hành tinh.
+- Menu bên trái gập và mở được từng nhóm. Cài đặt hệ thống có ô tìm, đổi cả nhóm một lần. Phân quyền gập theo nhóm. Gửi thông báo, giao việc gọn trong một màn. Chuông và màn Thông báo gọn hơn trên điện thoại.
+- Hướng dẫn: thêm chương Dự án dịch vụ với sáu bài, bài Phòng Media; sửa các bài liên quan.
+
+**Đã sửa lỗi**
+- Mục tiêu của phòng, của từng người trước lấy số của cả dự án, nay chỉ tính phần họ làm ra.
+- Số ngày trễ của phía mình ở dự án Dịch vụ tính theo hạn gốc, lùi hạn không làm mất ngày trễ.
+- Menu dài che mất mục đang mở: nay tự cuộn tới đúng mục.
+- Nút Lưu làm mẫu bị hở chữ, nút gửi trên điện thoại bị thanh dưới che.
+
+**Lỗi phát hiện, chưa sửa**
+- Màn Sức khỏe hệ thống trên điện thoại vẫn dài.
+- Đối chiếu POS chưa so tên, số điện thoại, địa chỉ người nhận, đơn vị vận chuyển.
+- Ngày làm việc ở dự án Dịch vụ chưa trừ ngày lễ. Tỷ lệ đúng hạn ở Đội ngũ còn tính theo hạn đã lùi.
+- Phòng Media: sau hàng đợi chưa có chỗ nhận video về, video nằm lại ở cột Làm video.
+- Một số bài hướng dẫn còn hình của giao diện trước.
+
+**Nguy cơ còn lại**
+- Đối chiếu POS so sâu hơn trước nên số đơn báo lệch có thể tăng, chưa đo với POS thật.
+- Bối cảnh Ngân hà trên điện thoại từng đứng một lần khi thử, chưa rõ nguyên nhân; trên máy tính chạy đều.
+- Lệnh dựng video của Phòng Media chưa thử với Claude thật.
+- Chưa thử trên iPhone và Android thật.
+- Cổng cho phía khách chưa mở, mới có phần dữ liệu bên trong.
+- Bản quay lại: `/root/truoc-gcbba58eb.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
+
+## 3.73, 28/12/2026 12:18
+
+**Cập nhật**
+- Bản đồ bộ não có nút Bối cảnh: thêm ba cảnh nhẹ là Mây sớm, Ngàn sao, Màu nước, giữ cảnh Kính đêm. CRM nhớ lựa chọn của từng người trên từng máy. Cảnh ban đầu là Mây sớm.
+- Roadmap thiết kế lại với ba kiểu xem: Hành trình (đường đi, bấm mốc xem việc từng quý), Cột quý (kéo thẻ giữa các quý), Dải dự án (so các dự án). Hàng số trên cùng cho biết đã có, còn lại, gấp, đã giao, đã chốt.
+- Roadmap trên điện thoại gọn lại: thanh tiến độ, chọn quý, danh sách việc.
+- Hướng dẫn: sửa bài Xem bộ não, việc làm trước và Roadmap.
+
+**Đã sửa lỗi**
+- Roadmap: tên việc dài làm thẻ cao thấp lệch nhau, viền đứt rối mắt.
+- Bộ não trên điện thoại: phần tên dự án bị chật khi có thêm nút.
+
+**Lỗi phát hiện, chưa sửa**
+- Điện thoại chưa đổi được ba kiểu xem của Roadmap, chỉ có một kiểu danh sách theo quý.
+
+**Nguy cơ còn lại**
+- Bối cảnh 3D mới thử trên máy tính này và cỡ màn điện thoại giả lập, chưa thử điện thoại thật. Máy không vẽ được cảnh mới thì tự về Kính đêm; không có 3D thì hiện danh sách.
+- Bản quay lại: `/root/truoc-g2d389a34.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.72, 28/12/2026 11:40
 

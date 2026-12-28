@@ -5,6 +5,7 @@
   const loai = i => html`<div class="tb-loai"><span class="tb-i ${i.mau}">${icon(i.icon)}</span><div><b>${i.ten}</b>${i.mo ? html`<small class="mo">${i.mo}</small>` : ''}</div></div>`;
   const theoNhom = ds => [...new Set(ds.map(i => i.nhom))].map(n => [n, ds.filter(i => i.nhom === n)]);
   App.tbPhan = { congTac, loai, theoNhom };
+  App.boDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 
   /* ---------- Máy đang đăng nhập ---------- */
   App.mayDangVao = async (het = false) => {

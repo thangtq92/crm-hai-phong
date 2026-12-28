@@ -65,7 +65,7 @@ def _okr(d, quy):
     for k in d.execute(f'{muc_tieu.COT} AND m.quy IN({cho})', quy):
         p.setdefault(k['muc_tieu_id'], []).append(muc_tieu.phan_tram(k))
     kq = {q: [] for q in quy}
-    for r in d.execute(f'SELECT id,quy,ten FROM muc_tieu WHERE bo=0 AND quy IN({cho}) ORDER BY id', quy):
+    for r in d.execute(f"SELECT id,quy,ten FROM muc_tieu WHERE bo=0 AND cap IN('cty','da') AND quy IN({cho}) ORDER BY id", quy):
         co = [i for i in p.get(r['id'], []) if i is not None]
         kq[r['quy']].append({'id': r['id'], 'ten': r['ten'], 'p': round(sum(co) / len(co)) if co else None})
     return kq

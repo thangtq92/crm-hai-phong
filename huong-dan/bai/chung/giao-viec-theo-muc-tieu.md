@@ -4,7 +4,7 @@ hoi: Giao việc rồi mà cuối tháng con số vẫn đứng yên thì sao?
 tom: Đặt vài con số cần đạt trong quý, giao việc phục vụ đúng con số đó, rồi mỗi tuần nhìn con số có nhích không.
 ai: giam_doc, truong_nhom, quanly
 man: muc-tieu
-tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
+tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/mt-cay.js, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
 tiep: viec-duoc-giao, nhin-ca-cong-ty
 ---
 Ai cũng bận mà doanh số không tăng, thường vì việc không gắn với con số nào. Màn Mục tiêu và việc nối hai thứ đó lại: mỗi việc phục vụ một kết quả, mỗi kết quả là một con số có đích.
@@ -56,6 +56,13 @@ nhan | Nhãn nhịp | Kịp nhịp, Hơi chậm hoặc Chậm nhiều.
 viec | Số việc | Bấm vào kết quả để xem các việc đang làm cho nó.
 giao | [[Giao việc]] | Giao thêm việc cho đúng kết quả này.
 :::
+
+Tab [[Mục tiêu]] có hai cách xem:
+
+- [[Cây mục tiêu]]: mục tiêu của công ty ở trên, phần của từng dự án, phòng, người nằm bên dưới. Bấm một mục tiêu để xem mỗi ngày còn cần bao nhiêu, ước tính cuối kỳ và phần chia xuống còn thiếu bao nhiêu so với đích chung.
+- [[Theo tuần]]: mục tiêu nào chậm, ai chưa rà, tuần tới làm gì. Dùng bảng này để họp đầu tuần.
+
+Mục [[Cần xử lý]] gom chỗ CRM thấy chưa ổn, như chậm nhiều so với nhịp hoặc có con số mà chưa có việc nào phục vụ.
 
 Phần trăm tính theo con số kết quả, không theo số việc đã làm. Xong hết việc mà số không nhích nghĩa là chọn sai việc, cần đổi cách làm.
 
