@@ -108,6 +108,7 @@ Dự án khai thêm `"chat": {}` trong `ket_noi` (đi cùng `pancake`) thì có 
 - Khóa Page `chat:<id>`, khóa Claude `claude` ở `bi-mat.json`. Pancake đặt khóa trên đường dẫn: không ghi địa chỉ đã gọi ra lỗi hay nhật ký. Khóa tài khoản chỉ dùng một lần, không lưu.
 - Trước khi gửi AI phải qua `che()`: bỏ tên, số, email, dòng địa chỉ. AI chỉ đề xuất; mã, màu, size đối chiếu lại danh mục. Người bán bấm mới thành đơn.
 - Lên đơn kèm `chat_id` thì `nguon.noi_chat` nối đơn với hội thoại, `pk_day.than` gửi kèm `conversation_id, page_id, ad_id, post_id` sang POS Cake.
+- Cạnh câu AI soạn: `nguon/chat_nhac.py` dò chữ trong tin khách (bực, khiếu nại, hỏi sức khỏe, xin giảm giá) để nhắc người tự trả lời, và lấy tồn kho của món khách hỏi. `nguon/ai_soan.py` đo câu soạn được gửi nguyên, sửa hay bỏ; chỉ lưu mã băm, độ giống, mốc giờ. Cả hai không gọi AI. Thêm chữ cần nhắc thì sửa `LUAT` và thêm câu thử ở `kiem/chat_soan.py`.
 - Tin giữ 60 ngày. Biến `PANCAKE_CHAT_GOC`, `CLAUDE_GOC` chỉ nhận `http://127.0.0.1`, dùng để thử.
 
 ## 7. Cách làm việc của các luồng

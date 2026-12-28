@@ -117,11 +117,12 @@
     const veSoan = () => {
       const s = $('[data-soan]', host);
       if (!duocGui(d)) return ve(s, html`<p class="mo tnk-khong-gui">${ghi() ? 'Quản lý đang tắt trả lời từ CRM.' : 'Tài khoản này chỉ được xem.'} <a href="${d.lien_ket}" target="_blank" rel="noopener noreferrer">Trả lời ở Pancake</a></p>`);
-      ve(s, html`<div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><div class="tnk-khay" data-khay hidden></div><textarea rows="1" data-chu maxlength="2000" placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${d.page}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
+      ve(s, html`<div class="cs-canh" data-p="canh"></div><div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><div class="tnk-khay" data-khay hidden></div><textarea rows="1" data-chu maxlength="2000" placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${d.page}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
         <div class="tnk-soan-duoi"><small class="mo" data-han></small><span class="tnk-soan-nut">${d.tin_mau.length ? html`<button type="button" class="nut-icon" data-mau title="Câu trả lời nhanh, gõ / để tìm" aria-label="Câu trả lời nhanh">${h_('set')}</button>` : ''}${d.loai === 'INBOX' ? html`<label class="nut-icon" title="Kèm ảnh, hoặc dán ảnh vào ô" aria-label="Kèm ảnh">${h_('anh')}<input type="file" accept="image/*" multiple hidden data-tep></label>` : ''}<button type="button" class="nut chinh be" data-gui>${h_('gui')}Gửi</button></span></div>`);
       cao();
     };
     const oChu = () => $('[data-chu]', host), cao = () => { const t = oChu(); if (t) { t.style.height = 'auto'; t.style.height = Math.min(150, t.scrollHeight + 2) + 'px'; } };
+    const coGoiY = () => !!d.ai?.kq?.goi_y && !d.ai.cu && !!d.cho_tu && !ChatSoan.giau(d);
     const veHet = giu => {
       const sat = tins.scrollHeight - tins.scrollTop - tins.clientHeight < 80, coDon = !d.co_don && d.nhap.mon.some(m => m.ma);
       thay('dau', html`${trongHop ? '' : daiDien(d)}<div class="tnk-ten">${trongHop ? '' : html`<b class="cat">${d.ten || 'Khách chưa rõ tên'}</b>`}<small class="cat">${d.page}${d.loai === 'INBOX' ? '' : ', bình luận'}${d.qc ? ', từ quảng cáo' : ''}${d.nguoi ? `, ${App.tenNV(d.nguoi)} phụ trách` : ', chưa ai nhận'}</small></div>
@@ -138,7 +139,8 @@
       for (const b of $$('[data-o=don]', host)) b.classList.toggle('co', coDon);
       const han = $('[data-han]', host), con = d.khach_luc ? 7 - phut(d.khach_luc) / 1440 : 0;
       if (han) { han.textContent = d.loai !== 'INBOX' ? '' : con <= 0 ? 'Khách im quá 7 ngày, có thể không gửi được' : `Còn ${con < 1 ? `${Math.max(1, Math.floor(con * 24))} giờ` : `${Math.ceil(con)} ngày`} nhắn tin tư vấn`; han.classList.toggle('tnk-loi', d.loai === 'INBOX' && con < 1); }
-      const g = d.ai?.kq?.goi_y, og = $('[data-goi-y]', host), hien = g && !d.ai.cu && d.cho_tu;
+      const g = d.ai?.kq?.goi_y, og = $('[data-goi-y]', host), hien = coGoiY();
+      if (o_('canh')) thay('canh', ChatSoan.canh(d));
       if (og) { og.hidden = !hien || !!oChu().value; if (hien && og.dataset.chu !== g) { og.dataset.chu = g; ve(og, html`<button type="button" data-dung-goi-y title="Đưa vào ô trả lời để sửa rồi gửi"><b>AI gợi ý</b> ${g}</button>`); } }
     };
     const moi = m => { if (!tat && m.id === id) { d = m; veHet(true); } };
@@ -198,7 +200,7 @@
     nghe('click', '[data-bo-kem]', b => datKhay(khay().filter((_, i) => i !== +b.dataset.boKem)));
     nghe('change', '[data-tep]', i => { const f = [...i.files]; i.value = ''; themAnh(f); });
     nghe('paste', '[data-chu]', (_, e) => { const f = [...e.clipboardData?.files || []].filter(x => x.type.startsWith('image/')); if (f.length && d.loai === 'INBOX') { e.preventDefault(); themAnh(f); } });
-    nghe('input', '[data-chu]', o => { nhapDo.set(id, o.value); cao(); if (o.value.startsWith('/') && d.tin_mau.length) veMau(o.value.slice(1)); else $('[data-pop-mau]', host).hidden = true; const g = $('[data-goi-y]', host); g.hidden = !!o.value || !g.dataset.chu || !d.cho_tu || d.ai?.cu; });
+    nghe('input', '[data-chu]', o => { nhapDo.set(id, o.value); cao(); if (o.value.startsWith('/') && d.tin_mau.length) veMau(o.value.slice(1)); else $('[data-pop-mau]', host).hidden = true; const g = $('[data-goi-y]', host); g.hidden = !!o.value || !g.dataset.chu || !coGoiY(); });
     nghe('keydown', '[data-chu]', (o, e) => {
       const p = $('[data-pop-mau]', host); if (e.isComposing) return;
       if (e.key === 'Escape' && !p.hidden) { p.hidden = true; e.preventDefault(); e.stopPropagation(); }
@@ -388,14 +390,14 @@
         <details class="tnk-them tnk-cach"><summary>Cách tư vấn AI làm theo${c.ai.cach_rieng ? ' (đã sửa)' : ''}</summary>
           <p class="tnk-nhanh">AI dùng phần này khi soạn câu trả lời cho nhân viên. Đừng ghi giá hay mức giảm theo đợt, AI lấy giá từ danh mục. Xóa trắng rồi lưu để về bản mẫu.</p>
           <textarea data-ai-cach maxlength="6000" aria-label="Cách tư vấn AI làm theo">${c.ai.cach}</textarea></details>
-        <div class="tnk-chi"><span class="so">Hôm nay ${fmt.so(c.ai.nay.lan)} lượt, ${c.ai.nay.usd.toFixed(2)} USD. Tháng này ${fmt.so(c.ai.thang.lan)} lượt, ${c.ai.thang.usd.toFixed(2)} USD</span><button type="button" class="nut chinh" data-ai-luu>Lưu</button></div></section>
+        <div class="tnk-chi"><span class="so">Hôm nay ${fmt.so(c.ai.nay.lan)} lượt, ${c.ai.nay.usd.toFixed(2)} USD. Tháng này ${fmt.so(c.ai.thang.lan)} lượt, ${c.ai.thang.usd.toFixed(2)} USD</span><button type="button" class="nut chinh" data-ai-luu>Lưu</button></div>${ChatSoan.khungDo()}</section>
       ${c.nv.length ? html`<section class="tnk-cai"><div class="khoi-dau"><h3>3. Ai là ai</h3><small>Để khách giao cho ai bên Pancake thì người đó nhận báo trong CRM</small></div>${c.nv.map(n => html`<div class="tnk-nv"><span class="cat">${n.ten || 'Không tên'}</span><select data-nv="${n.id}" aria-label="Nhân viên CRM của ${n.ten}"><option value="">Chưa nối</option>${nv.map(u => html`<option value="${u.id}" ${u.id === n.uid ? 'selected' : ''}>${u.name}</option>`)}</select></div>`)}</section>` : ''}
       <p class="mo tnk-ghi">CRM không bao giờ tự nhắn khách, chỉ gửi khi nhân viên bấm. Nội dung tin tự xóa sau ${c.giu} ngày.</p>`;
     const g = App.modal({ tieuDe: 'Cài đặt tin nhắn khách', keo: true, than: html`<div data-cai-than>${veCai()}</div>` }), than = $('[data-cai-than]', g);
     const lai = async () => { const mo = $('.tnk-them', than)?.open, cach = $('.tnk-cach', than)?.open; c = await api.get(G + '/cai'); ve(than, veCai()); if (mo) $('.tnk-them', than).open = c.page.length === 0; if (cach) $('.tnk-cach', than).open = true; };
     const gui = (b, duong, body, cau) => App.lam(b, async () => { try { await api.post(G + '/cai/' + duong, body, LAU(40000)); } finally { await lai(); } }, cau);
     const v = s => $(s, than).value.trim();
-    g.addEventListener('close', () => xong?.());
+    g.addEventListener('close', () => xong?.()); ChatSoan.ganDo(than);
     on(than, 'change', '[data-bat]', i => gui(i, 'bat', { bat: i.checked }, i.checked ? 'Đang lấy tin nhắn, vài phút là đủ' : 'Đã tắt lấy tin nhắn'));
     on(than, 'change', '[data-cho-gui]', i => gui(i, 'gui', { bat: i.checked }, i.checked ? 'Đã cho trả lời từ CRM' : 'Đã tắt trả lời từ CRM'));
     on(than, 'change', '[data-pg]', i => gui(i, 'page_doi', { id: i.dataset.pg, bat: i.checked }, 'Đã lưu'));
