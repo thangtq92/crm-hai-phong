@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
+from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -274,7 +274,7 @@ def xem(x):
             c.wish,c.solution,c.current_product,c.consent,c.consent_channel,c.consent_time,u.name owner_name{ho_so.COT_O}
             FROM tasks t JOIN customers c ON c.id=t.customer_id LEFT JOIN users u ON u.id=t.owner_id
             WHERE t.customer_id=? AND t.status IN('cho','tam_dung') ORDER BY t.due,t.gio='',t.gio,t.id""", (cid,)))],
-        'don': don,
+        'don': don, 'cho_hang': cho_hang.cua_khach(x.db, cid),
         'su_co': rows(x.db.execute("""SELECT i.*,c.name,c.phone,u.name user_name,a.name assignee_name FROM incidents i
             JOIN customers c ON c.id=i.customer_id LEFT JOIN users u ON u.id=i.user_id LEFT JOIN users a ON a.id=i.assignee_id
             WHERE i.customer_id=? ORDER BY i.id DESC""", (cid,))),
@@ -478,7 +478,7 @@ def xoa(x):
     cid = c['id']
     if x.db.execute('SELECT 1 FROM orders WHERE customer_id=?', (cid,)).fetchone():
         raise Loi('Khách đã có đơn hàng nên không xóa được')
-    for b in ('activities', 'tasks', 'incidents', 'chia_khach'):
+    for b in ('activities', 'tasks', 'incidents', 'chia_khach', 'cho_hang'):
         x.db.execute(f'DELETE FROM {b} WHERE customer_id=?', (cid,))
     x.db.execute('DELETE FROM xin_giam WHERE customer_id=?', (cid,))
     x.db.execute('DELETE FROM ban_giao_muc WHERE customer_id=?', (cid,))

@@ -2,6 +2,7 @@
 
 Món đã trả ghi ở don_dong.tra của đơn gốc. Bảng settings, khóa 'doi_<id đơn đổi>', nhớ đã trừ món nào để hủy thì trả lại đúng món."""
 import json
+from collections import Counter
 
 from crm import hang as san_pham
 from crm import nguon, rules
@@ -85,7 +86,36 @@ def _doc_mon(x, v):
 
 
 def _khoa(dong):
-    return sorted((d['ma'], d['mau_sac'], d['size'], d['so_luong']) for d in dong)
+    kq = Counter()
+    for d in dong:  # một món có thể nằm ở hai dòng vì tiền thu thêm chia lẻ
+        kq[d['ma'], d['mau_sac'], d['size']] += d['so_luong']
+    return kq
+
+
+def _chenh(goc, tra, dong):
+    """Món mới đắt hơn món trả bao nhiêu. Đổi màu, size cùng mã thì giữ giá đã mua, nên không chênh."""
+    kho, chenh = {}, 0
+    for i, n in tra.items():
+        kho.setdefault(goc[i]['ma'], []).append([goc[i]['gia'], n])
+        chenh -= goc[i]['gia'] * n
+    for d in dong:
+        con = d['so_luong']
+        for g in kho.get(d['ma'], []):
+            n = min(con, g[1])
+            chenh, con, g[1] = chenh + g[0] * n, con - n, g[1] - n
+        chenh += d['gia'] * con
+    return chenh
+
+
+def _chia_thu(dong, thu, khop):
+    """Tiền thu thêm chia đều theo bộ, để cộng dòng không vượt tiền thu thật. khop: phần lẻ dồn vào vài bộ cho cộng dòng đúng bằng tiền thu, nơi bán mới nhận."""
+    gia, le = divmod(thu, sum(d['so_luong'] for d in dong))
+    ra = []
+    for d in dong:
+        n = min(le, d['so_luong']) if khop else 0
+        le -= n
+        ra += [d | {'gia': g, 'so_luong': sl} for g, sl in ((gia + 1, n), (gia, d['so_luong'] - n)) if sl]
+    return ra
 
 
 def _don_goc(x, goc_id):
@@ -104,11 +134,20 @@ def _gia_tra(g, dong):
     return dong
 
 
+def _vi_sao_chan(db):
+    """Vì sao chưa tạo đơn đổi ở CRM được, rỗng là được. Đơn đổi lên cả hai nơi là trùng."""
+    try:
+        nguon.chan_tao(db, day=nguon.doi_bat(db))
+    except Loi as e:
+        return e.msg
+    return ''
+
+
 @route('GET', '/api/don/doi', quyen='don_tao')
 def xem(x):
     """Dữ liệu cho hộp đổi hàng: món còn đổi được của đơn gốc, khách, điều cần nhắc."""
     g, c = _don_goc(x, doc_int(x.q.get('goc_id'), 'Đơn gốc'))
-    return {'goc': {k: g[k] for k in ('id', 'status', 'loai', 'receiver', 'phone', 'address')}, 'khach': {k: c[k] for k in ('id', 'name', 'phone', 'dia_chi', 'size', 'anh', 'xung_ho')},
+    return {'chan': _vi_sao_chan(x.db), 'goc': {k: g[k] for k in ('id', 'status', 'loai', 'receiver', 'phone', 'address', 'discount')}, 'khach': {k: c[k] for k in ('id', 'name', 'phone', 'dia_chi', 'size', 'anh', 'xung_ho')},
             'dong': [d for d in _gia_tra(g, san_pham.dong_cua(x.db, [g['id']]).get(g['id'], [])) if d['so_luong'] > d['tra']]}
 
 
@@ -137,7 +176,9 @@ def doi_hang(x):
             raise Loi(f"Đơn #{cu['id']} đã được tạo ở lần bấm trước. Đóng hộp này rồi sửa ở đơn đó", 409)
         return {'id': cu['id']}
 
-    nguon.chan_tao(db)  # đơn đổi cũng lên ở POS Cake, lên cả hai nơi là trùng
+    chan, sang_pos = _vi_sao_chan(db), nguon.doi_bat(db)
+    if chan:
+        raise Loi(chan)
     if g['status'] != 'Giao thành công':
         raise Loi(f"Chỉ đổi được khi khách đã nhận hàng. Đơn #{g['id']} đang \"{g['status']}\"", 409)
     ly_do = chuoi(b.get('ly_do'), 500)
@@ -147,21 +188,24 @@ def doi_hang(x):
     if pay not in THANH_TOAN:
         raise Loi('Chọn cách thanh toán')
     eta = _eta(b.get('eta'))
+    if sang_pos:
+        nguon.kiem_dong(db, dong)
     _tru(db, g['id'], tra)
 
     goc = {str(d['id']): d for d in _gia_tra(g, san_pham.dong_cua(db, [g['id']])[g['id']])}
     mon_tra, mon_moi = hang.mo_ta([{**goc[i], 'so_luong': n} for i, n in tra.items()]), hang.mo_ta(dong)
-    chenh = sum(d['gia'] * d['so_luong'] for d in dong) - sum(goc[i]['gia'] * n for i, n in tra.items())
+    chenh = _chenh(goc, tra, dong)
     luc = bay_gio()
     oid = chen(db, 'orders', dict(
         customer_id=c['id'], user_id=c['owner_id'] or uid, created_by=uid, loai='Đổi', goc_id=g['id'], page=g['page'],
         subtotal=thu_them, ship=ship, total=thu_them + ship, **nhan, pay=pay, eta=eta, note=chuoi(b.get('note')) or f'Đổi hàng: {ly_do}', ma_gui=ma, created=luc))
-    gia = thu_them // sum(d['so_luong'] for d in dong)  # phần thu thêm chia đều theo bộ, để cộng dòng không vượt tiền thu thật
-    san_pham.ghi_dong(db, oid, [d | {'gia': gia} for d in dong])
+    san_pham.ghi_dong(db, oid, _chia_thu(dong, thu_them, sang_pos))
     _ghi_nho(db, oid, {'goc_id': g['id'], 'created': luc, 'tra': tra})
     mo_ta = f"Đổi hàng đơn #{g['id']}, tạo đơn #{oid}: trả {mon_tra}, lấy {mon_moi}. Lý do: {ly_do}. Thu {tien(thu_them + ship)}"
     rules.ghi(db, c['id'], uid, 'don', mo_ta, 'Chờ giao')
     nhat_ky(db, uid, 'Đổi hàng', mo_ta + (f'. Món mới đắt hơn {tien(chenh)}, chỉ thu thêm {tien(thu_them)}' if chenh > thu_them else ''), c['id'])
     sua(db, 'customers', c['id'], dict(updated=luc))
     rules.chot_don(db, c, uid, oid, eta, doc_int(b.get('task_id'), 'Mã việc') or None)
+    if sang_pos:
+        nguon.xep_day(db, {'id': oid, 'nguon': ''}, uid, 'tao')
     return {'id': oid}

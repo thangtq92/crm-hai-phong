@@ -132,6 +132,7 @@
     return [
       App.co('ghi') && l('Sửa hồ sơ', 'sua', 'sua'),
       lienHeDuoc(S.d) && l('Thêm việc', 'them', 'them-viec'),
+      App.choHang && App.meta.du_an.ket_noi && lienHeDuoc(S.d) && l('Ghi khách chờ hàng', 'kho', 'cho-hang'),
       !c.dnc && App.duocVao('tro-ly') && matchMedia('(max-width: 860px)').matches && l('Kịch bản gọi', 'chat', 'goi'),
       App.co('khach_giao') && l('Giao cho người khác', 'nguoi', 'giao'),
       App.co('ghi') && !suCoMo(S.d) && l(chuSC().bao, 'canh', 'su-co'),
@@ -246,6 +247,7 @@
     const thieu = daMua || !lienHeDuoc(d) ? [] : co([...(oN ? [[oN.ten.toLowerCase(), !nhom.length]] : []), ['mong muốn', !c.wish], ['đang dùng gì', !c.current_product], ['ngân sách', !c.budget]]).map(x => x[0]);
     const gan = d.lich_su.filter(a => !['trang_thai', 'he_thong'].includes(a.type)).slice(0, 3);
     return html`<div class="hs-tong">
+      ${d.cho_hang?.length ? html`<section class="ca"><h3>Đang chờ hàng về</h3><ul class="hs-cho">${d.cho_hang.map(w => html`<li><span><b>${[w.ten, w.mau_sac, w.size].filter(Boolean).join(' ')}</b> x${w.so_luong}<small>Từ ${fmt.ngay(w.created)}${w.ghi ? `, ${w.ghi}` : ''}</small></span>${App.co('ghi') ? html`<button type="button" class="nut be phu" data-lam="bo-cho" data-id="${w.id}">Không chờ nữa</button>` : ''}</li>`)}</ul></section>` : ''}
       <section><h3>Nhu cầu</h3>${nhom.length ? html`<div class="hs-nhu">${nhom.map(x => html`<span>${x}</span>`)}</div>` : ''}${dl(nhu)}
         ${thieu.length ? html`<p class="hs-thieu"><span>Chưa hỏi: ${thieu.join(', ')}</span><button type="button" class="nut be" data-lam="sua" data-nhom="${nhom.length || !oN ? 'tu-van' : phanCua(oN.khoa)}">Bổ sung</button></p>` : !nhu.length && !nhom.length ? html`<p class="mo">Chưa có thông tin.</p>` : ''}</section>
       <section><div class="hs-tieu"><h3>Gần đây</h3>${gan.length ? html`<button type="button" class="nut be phu" data-tab="lich-su">Xem tất cả</button>` : ''}</div>${gan.length ? html`<ul class="hs-ls">${gan.map(a => veLS(a, true))}</ul>` : html`<p class="mo">Chưa có lần liên hệ nào.</p>`}</section>
@@ -353,6 +355,8 @@
         if (ok) { o('hs_note').value = ''; await sau(); } else if (cu) await sau(); // việc đã có người xử lý: tải lại, giữ ghi chú
       },
       don: () => App.taoDon(S.d.khach, sau),
+      'cho-hang': () => App.choHang(S.d.khach, {}, sau),
+      'bo-cho': b => App.boChoHang(S.d.cho_hang.find(w => w.id === +b.dataset.id), sau),
       anh: () => {
         const c = S.d.khach, h = App.modal({
           tieuDe: `Ảnh của ${c.name}`, rong: 'nho hs-form', than: oAnh('anh', c.anh, chuDau(c.name, 'lon', { xung_ho: c.xung_ho })),

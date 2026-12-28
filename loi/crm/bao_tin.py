@@ -8,7 +8,7 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import ban_giao, du_an, loi_lo, quyen
+from . import ban_giao, cho_hang, du_an, loi_lo, quyen
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
@@ -172,6 +172,21 @@ def _khong_sang(db, ng):
                  f'#don?q={min(v)}' if len(v) == 1 else '#don?status=' + pc.CHO.replace(' ', '%20'), 'Xem đơn')
 
 
+def _hang_ve(db, ng):
+    """Món khách chờ đã về, chỉ tính phần đã chia vừa đủ số tồn. Số tồn đã cũ thì chưa báo."""
+    if not db.execute("SELECT 1 FROM cho_hang WHERE tt='cho' LIMIT 1").fetchone():
+        return
+    ds, th = cho_hang.xep(db)
+    ds = [] if th['cu'] or not th['bat'] else [w for w in ds if w['duoc']]
+    ql, nhom = ng.co('don', 'khach_giao'), {}
+    for w in ds:
+        for u in {w['owner_id']} & ng.q.keys() or ql:  # khách chưa ai phụ trách, người phụ trách đã nghỉ: báo quản lý
+            nhom.setdefault(u, []).append(w)
+    for u, v in nhom.items():
+        n = len({w['customer_id'] for w in v})
+        yield mo('hang_ve', 'hang_ve', [u], [w['id'] for w in v], f'Hàng về cho {n} khách đang chờ', 'Gọi lần lượt từ trên xuống, ai chờ trước đứng trước.', '#pos-kho?tab=cho', 'Xem khách cần gọi', 30)
+
+
 def _pos_dung(db, ng):
     ch = cau_hinh(db, pc.NGUON)
     if not ch.get('bat'):
@@ -198,7 +213,7 @@ def _pos_lech(db, ng):
 
 
 PHAN = (_chua_nhan, _toi_gio, _phieu_cham, _ban_giao, _loi_lo)
-PHAN_POS = (_don_vuong, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
+PHAN_POS = (_don_vuong, _hang_ve, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
 
 
 def _thu(fn, mac):
@@ -219,7 +234,7 @@ def tat_ca(db, moc):
         'tom_tat': co('khach_giao', 'bc_doanh_so')}}
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:
-        kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu'), 'pos_lech': co('bc_hieu_qua', 'xem_het', 'ghi')}
+        kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'hang_ve': co('don', 'nhan_khach'), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu'), 'pos_lech': co('bc_hieu_qua', 'xem_het', 'ghi')}
     m = _thu(lambda: _khach_moi(db, moc.get('nk')), None)
     kq['moc']['nk'] = m[0] if m else moc.get('nk')
     kq['su_kien'] += m[1] if m else []
