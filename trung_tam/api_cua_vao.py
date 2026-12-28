@@ -83,6 +83,8 @@ def them(x):
             raise Loi('Đây là địa chỉ bạn đang dùng. Chặn thì chính bạn cũng không vào được')
         if x.body.get('chac') is not True and n.num_addresses == 1 and cua_vao.noi_quen(str(n.network_address)):
             raise Loi('Từng có người của mình đăng nhập đúng ở địa chỉ này trong 90 ngày. Chặn thì họ không vào được nữa', 409)
+        if x.body.get('chac') is not True and n.num_addresses > 1:
+            raise Loi(f"Dải này gồm {f'{n.num_addresses:,}'.replace(',', '.')} địa chỉ, có thể có cả nhà của nhân viên. Mọi người ở đó sẽ không vào được nữa", 409)
     het, ghi_chu = _het(x.body.get('ngay')), chuoi(x.body.get('ghi'), 120)
     dai = str(n.network_address) if n.num_addresses == 1 else str(n)
 

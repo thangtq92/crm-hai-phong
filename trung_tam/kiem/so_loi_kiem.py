@@ -3,6 +3,7 @@ import importlib
 import json
 import logging
 import os
+import re
 import sys
 import tempfile
 import time
@@ -151,6 +152,7 @@ with May(8727) as m:
     m.kt('bấm cho mọi lỗi thì trả lời đủ từng lỗi', len(chu.post('/tt/api/so-loi/tu-sua', {})[1]['ds']) == len(ds) and chu.post('/tt/api/so-loi/tu-sua', {'id': 99999})[0] == 404)
     m.kt('bỏ qua một lỗi', chu.post('/tt/api/so-loi/danh-dau', {'id': s.get('id'), 'tt': 'bo_qua'})[0] == 200 and chu.get('/tt/api/so-loi?tt=bo_qua')[1]['dem']['bo_qua'] == 1 and chu.post('/tt/api/so-loi/danh-dau', {'id': 99999, 'tt': 'moi'})[0] == 404)
     m.kt('sổ nằm riêng, không chung tệp với tài khoản', os.path.exists(os.path.join(m.tam, 'trung-tam', 'so-loi.db')))
-    m.kt('trang Trung tâm nạp phần báo lỗi trước tiên', 'bao-loi.js' in str(chu.get('/')[1]).split('core.js')[0])
+    nen_ = chu.get(re.search(r'src="(/tt/goi/[\w-]+\.js)"', chu.get('/')[1].decode())[1])[1].decode()  # gói không ghi tên tệp gốc nên nhận theo mã
+    m.kt('trang Trung tâm nạp phần báo lỗi trước tiên', 0 < nen_.find('window.baoLoi') < nen_.find('class An'), nen_[:300])
     d = chu.get('/tt/api/so-loi')[1]
     m.kt('hình 14 ngày: cột cuối bằng số lần hôm nay, lỗi theo dự án cộng lại bằng ô Chưa sửa', len(d['hinh']['theo_ngay']) == 14 and d['hinh']['theo_ngay'][-1]['lan'] == d['nay'] > 0 and sum(d['hinh']['theo_da'].values()) == d['dem']['mo'], d['hinh'])

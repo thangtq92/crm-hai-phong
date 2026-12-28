@@ -167,6 +167,7 @@ with May(8741) as m:
 
     # ---------- Chặn tay ----------
     kt('không tự chặn địa chỉ mình đang dùng', them(nha, loai='cam', dai=VN)[0] == 400 and them(nha, loai='cam', dai='203.0.113.0/24')[0] == 400)
+    kt('chặn cả một dải thì luôn hỏi lại', them(loai='cam', dai='192.0.2.0/24')[0] == 409 and '256 địa chỉ' in them(loai='cam', dai='192.0.2.0/24')[1]['loi'] and '65.536 địa chỉ, có' in them(loai='cam', dai='45.9.0.0/16')[1]['loi'])
     kt('nơi từng có người của mình đăng nhập thì hỏi lại', them(loai='cam', dai=VN2)[0] == 409 and them(loai='cam', dai=VN2, chac=True)[0] == 200 and tu(VN2).get('/')[0] == 403)
     chu.post('/tt/api/cua-vao/bo', {'loai': 'cam', 'id': xem()['cam'][0]['id']})
     kt('bỏ chặn tay thì vào lại được', tu(VN2).get('/')[0] == 200)
