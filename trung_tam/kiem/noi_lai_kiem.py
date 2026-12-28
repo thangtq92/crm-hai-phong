@@ -98,5 +98,32 @@ core = doc('loi', 'web', 'js', 'core.js')
 kt('lệnh đọc, ghi của mọi màn, chat và phần gọi Trung tâm đều qua đây', 'r = await NoiLai.tai(' in core and 'NoiLai.tai(' in doc('loi', 'web', 'js', 'trao-doi.js') and 'NoiLai.tai(' in doc('loi', 'web', 'js', 'khoi-dong.js'))
 kt('không chỗ nào tự mở lại trang mà chưa hỏi máy chủ', not re.search(r'location\.reload\(\)', core))
 
+# Trang mở từ trước lúc lên bản mới: lỗi do nửa cũ gặp nửa mới không ghi Sổ lỗi, phần Chat bản mới không nạp vào trang cũ
+CU = r"""
+const fs = require('fs'), vm = require('vm'), [bao, chat] = JSON.parse(fs.readFileSync(0, 'utf8'));
+const nghi = async () => { for (let i = 0; i < 20; i++) await new Promise(x => setImmediate(x)); };
+const nen = (lech, them) => { const gui = [], w = { console: { error() { }, log() { } }, JSON, Date, navigator: { userAgent: 'Chrome/1', onLine: true }, location: { hash: '#chat-nb?p=5' }, addEventListener: (t, f) => { (w._n[t] ||= []).push(f); }, _n: {}, fetch: async (u, o) => { gui.push(JSON.parse(o.body)); return {}; }, ...them }; w.window = w; vm.createContext(w);
+  if (lech !== null) vm.runInContext('const App = {}', w), w._l = lech, vm.runInContext('App.lechBan = async () => { if (_l === "hong") throw new Error("x"); return _l; }', w); return [w, gui]; };
+const loi = async (lech, e) => { const [w, gui] = nen(lech, { document: { documentElement: { dataset: { ma: 'x', goc: '/x' } }, querySelector: () => null, scripts: [] } }); vm.runInContext(bao, w); for (const f of w._n.error) f(vm.runInContext(e, w)); await nghi(); return gui.map(g => [g.loai, g.man]); };
+const TE = '({ error: new TypeError("Cannot read x") })', TEP = '({ target: { tagName: "SCRIPT", src: "/x/goi/0123456789abcdef.js" } })';
+const mo = async (lech, tuoi) => {
+  const the = [], el = () => ({ append: e => { the.push(e.src || e.href); setImmediate(() => { if (e.src) w.App.NB.man = async () => 'da ve'; e.onload(); }); } });
+  const [w] = nen(null, { performance: { now: () => tuoi }, GOC: '/x', $: () => null, $$: () => [], NoiLai: { tai: async () => ({ ok: true, json: async () => ({}) }) }, AbortSignal: { timeout: () => 0 }, AbortController, setTimeout: () => 0, clearTimeout() { }, mangYeu: () => true, Blob, localStorage: {}, document: { documentElement: { dataset: { ma: 'x' } }, title: '', addEventListener() { }, createElement: () => ({ remove() { } }), head: el() } });
+  w.App = { veMan() { }, page: (id, d) => { w._p = d; }, lechBan: async () => { w._hoi = 1; return lech; }, duocVao: () => true }; vm.runInContext(chat, w);
+  let kq; try { kq = await w._p.render({}, {}); } catch (e) { kq = 'LỖI ' + e.message; } return [kq, the.length, !!w._hoi]; };
+(async () => { console.log(JSON.stringify({ te: await loi(false, TE), te_cu: await loi(true, TE), tep: await loi(false, TEP), tep_cu: await loi(true, TEP), hong: await loi('hong', TE), som: await loi(null, TEP), moi: await mo(false, 5000), lau: await mo(false, 9e5), cu: await mo(true, 9e5) })); })();
+"""
+r = subprocess.run(['node', '-e', CU], input=json.dumps([doc('loi', 'web', 'js', 'bao-loi.js'), doc('loi', 'web', 'js', 'trao-doi.js')]), capture_output=True, text=True, encoding='utf-8', timeout=60)
+if r.returncode:
+    sys.exit('Không chạy được node: ' + r.stderr[-1500:])
+d = json.loads(r.stdout)
+kt('trang đúng bản: lỗi mã và tệp không tải được vẫn ghi sổ, đúng tên màn', d['te'] == [['TypeError', 'chat-nb']] and d['tep'] == [['Không tải được tệp', 'chat-nb']], d)
+kt('trang của bản trước: không ghi sổ', d['te_cu'] == d['tep_cu'] == [], d)
+kt('không hỏi được bản, hoặc phần mềm chưa nạp xong: vẫn ghi sổ, không nuốt lỗi', len(d['hong']) == len(d['som']) == 1, d)
+kt('Chat trên trang vừa mở: nạp ngay, không hỏi thêm', d['moi'] == ['da ve', 2, False], d['moi'])
+kt('Chat trên trang mở lâu mà vẫn đúng bản: hỏi một câu rồi nạp', d['lau'] == ['da ve', 2, True], d['lau'])
+kt('Chat trên trang bản cũ: không nạp phần mới vào, báo để trang tự mở lại', d['cu'][0].startswith('LỖI Phần mềm vừa có bản mới') and d['cu'][1] == 0, d['cu'])
+kt('màn hỏng vì trang cũ thì trang tự mở lại', 'await App.lechBan()' in core and 'if (tuTaiLai()) return' in core)
+
 print(f'noi_lai_kiem.py: {so - len(sai)}/{so} đạt')
 sys.exit(1 if sai else 0)

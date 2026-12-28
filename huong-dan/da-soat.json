@@ -1,5 +1,5 @@
 {
- "_ban": "3.77",
+ "_ban": "3.79",
  "ai-xem-duoc-gi": {
   "loi/crm/quyen.py": "7372177d0d7f",
   "loi/web/js/phan-quyen.js": "33bf79abe3a2",
@@ -509,7 +509,7 @@
  "trao-doi-noi-bo": {
   "trung_tam/chan_don.py": "073a1f67a431",
   "loi/crm/chong_don.py": "5700f85cae21",
-  "loi/web/js/trao-doi.js": "9739750dc4c4",
+  "loi/web/js/trao-doi.js": "6ed60b4f89a3",
   "trung_tam/web/js/trao-doi-man.js": "32c1118289db",
   "trung_tam/web/js/trao-doi-ve.js": "d56043d10c9e",
   "trung_tam/web/js/trao-doi-soan.js": "45df36f39012",

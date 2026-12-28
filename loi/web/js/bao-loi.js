@@ -10,12 +10,16 @@
   const vet = s => String(s || '').split('\n').map(d => { const m = d.match(/^\s*(?:at\s+)?(.*?)[ (@]*((?:https?|blob):[^)\s]+)\)?\s*$/); if (!m) return ''; const t = m[2].match(/\/([\w.-]+)(?:\?[^:]*)?(:\d+:\d+)$/); return `${m[1].replace(/[^\w$.<>[\] ]/g, '').trim() || 'trang'} (${t ? t[1] + t[2] : ''})`; }).filter(Boolean).slice(0, 8);
   const goi = () => (document.querySelector('script[src*="/goi/"]')?.src.match(/goi\/(\w+)/) || [...document.scripts].map(s => s.src.match(/\?v=(\w+)/)).filter(Boolean).pop() || [])[1] || '';
   const may = () => (/Mobi|Android|iPhone/.test(navigator.userAgent) ? 'Điện thoại ' : 'Máy tính ') + (navigator.userAgent.match(/(?:Edg|Chrome|Firefox|Version)\/\d+/)?.[0] || '');
-  const gui = (loai, loi, dau = [], duong = '') => {
+  /* Trang mở từ trước lúc lên bản mới: gói cũ không còn, hoặc nửa cũ gặp nửa mới. App tự mở lại trang (App.lechBan ở core.js), không phải lỗi mã nên không ghi sổ */
+  const trangCu = async loai => { try { return /^Không tải|Error$/.test(loai) && await App.lechBan(); } catch { return false; } };
+  const gui = async (loai, loi, dau = [], duong = '') => {
     const k = loai + loi + dau[0] + duong, nay = Date.now(), c = da.get(k) || { luc: 0, lan: 0 };
     c.lan++; da.set(k, c);
     if (nay - c.luc < 300000 || tong >= 20) return;
     const lan = c.lan; c.luc = nay; c.lan = 0; tong++;
-    fetch('/tt/api/su-co', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ ma, loai, loi, dau, duong, lan, man: location.hash.slice(1).split('?')[0], goi: goi(), may: may() }) }).catch(() => { });
+    const than = JSON.stringify({ ma, loai, loi, dau, duong, lan, man: location.hash.slice(1).split('?')[0], goi: goi(), may: may() });
+    if (await trangCu(loai)) return;
+    fetch('/tt/api/su-co', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: than }).catch(() => { });
   };
   /* e.ma: mã trả lời của máy chủ. Dưới 500 là lời nhắc bình thường (nhập thiếu, chưa có quyền). 500 thì máy chủ đã tự ghi đủ vết */
   window.baoLoi = (e, chacChan = false) => {

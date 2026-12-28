@@ -97,7 +97,9 @@
   const the = (t, them) => new Promise((ok, loi) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); loi(new Error(HONG)); }; document.head.append(e); });
   /* Hỏi danh sách cuộc trò chuyện cùng lúc với tải tệp của màn, không đợi tệp về mới hỏi. Tin tới trong lúc đó được giữ ở cho[], màn ghép vào khi nhận (napDau ở trao-doi-man.js) */
   const hoiSom = () => { const cho = [], f = r => cho.push(r), hoi = goi('phong'); hoi.catch(() => { }); nghe.add(f); NB.som = { cho, hoi, thoi: () => { nghe.delete(f); NB.som = null; } }; };
-  const tai = () => san ||= (hoiSom(), Promise.all([the('link', { rel: 'stylesheet', href: '/tt/css/trao-doi.css' }), the('script', { src: '/tt/js/trao-doi-goi.js' })])).catch(e => { san = null; NB.som?.thoi(); throw e; });
+  /* Trang mở đã lâu thì hỏi xem CRM vừa lên bản mới không: phần Chat bản mới không chạy được trên trang bản cũ. Báo lỗi thì App.veMan tự mở lại trang */
+  const conMoi = async () => { if (performance.now() > 60000 && await App.lechBan()) throw new Error('Phần mềm vừa có bản mới. Bấm Tải lại bản mới nhất'); };
+  const tai = () => san ||= (hoiSom(), conMoi()).then(() => Promise.all([the('link', { rel: 'stylesheet', href: '/tt/css/trao-doi.css' }), the('script', { src: '/tt/js/trao-doi-goi.js' })])).catch(e => { san = null; NB.som?.thoi(); throw e; });
   App.page(MAN, {
     ten: 'Chat nội bộ', icon: 'chat', chung: true,
     async render(el, q) { if (!NB.man) await tai(); return NB.man(el, q); },
