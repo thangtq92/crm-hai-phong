@@ -1,0 +1,13 @@
+/* Đơn phải gọi xác nhận trước khi gửi: hộp gọi, dòng rủi ro, dải ở Việc hôm nay, số đo */
+dialog.dc-hop { width: min(640px, 100vw); }
+.dc-hop h3 { margin: 18px 0 4px; font-size: 15px; } .dc-hop h3:first-of-type { margin-top: 0; }
+.dc-ds { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.dc-ds li { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); }
+.dc-ds small { color: var(--mo); font-size: 13px; }
+.dc-dau { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; } .dc-dau > div { min-width: 0; } .dc-dau small { display: block; } .dc-dau .nut { flex: none; }
+.dc-rui { display: grid; justify-items: start; gap: 2px; margin: 4px 0; } .dc-rui p { margin: 0; line-height: 1.45; }
+.dc-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.dc-bo { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; } .dc-bo[hidden] { display: none; } .dc-bo .o { flex: 1; min-width: 0; }
+.dc-dai { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; } .dc-dai[hidden], .dc-dai:empty { display: none; }
+.dc-dai .nhac { flex: 1 1 320px; align-items: center; } .dc-dai .nhac > div { flex: 1; min-width: 0; } .dc-dai .nhac .icon { margin-top: 0; } .dc-dai .nhac p { margin: 0; } .dc-dai .nut { flex: none; }
+.dc-bang { margin-top: 8px; } .dc-bang .phai { text-align: right; }

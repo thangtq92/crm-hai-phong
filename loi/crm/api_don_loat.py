@@ -3,7 +3,7 @@ api_don nạp tệp này ở cuối tệp của nó."""
 import copy
 import json
 
-from . import don_pos, rules
+from . import don_chan, don_pos, rules
 from .api_don import doi_trang_thai, lui, thu_tien
 from .don_kho import _lay_don
 from .core import Loi, Tep, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua, tien
@@ -61,9 +61,12 @@ def _huy(x, o, c, tu):
 def _bo_huy(x, o, c, tu):
     if o['status'] != 'Hủy đơn':
         raise Loi(f"Đơn đang \"{o['status']}\", không còn ở bước hủy")
+    da_di = don_chan.da_di(x.db, o['id'])  # đọc trước, vì lui xóa giờ đi
     lui(_con(x, id=o['id'], ly_do='Hoàn tác hủy hàng loạt', tu_trang_thai='Hủy đơn'))
     if tu == 'Đang giao':
-        doi_trang_thai(_con(x, id=o['id'], status='Đang giao'))
+        y = _con(x, id=o['id'], status='Đang giao')
+        y.da_gui = da_di  # hàng đã đi thật thì chỉ trả lại bước cũ, không hỏi gọi xác nhận nữa
+        doi_trang_thai(y)
 
 
 def _xoa(x, o, c, tu):
@@ -165,7 +168,7 @@ def loat(x):
             xong.append({k: o[k] for k in ('id', 'receiver', 'phone', 'total', 'status', 'ma_vd')})
         except Loi as e:
             db.execute('ROLLBACK TO mot_don')
-            bo.append(dict(id=oid, ten=o['receiver'] if o else '', vi=e.msg))
+            bo.append(dict(id=oid, ten=o['receiver'] if o else '', vi=e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) else {})))
         db.execute('RELEASE mot_don')
     if thu:
         db.execute('ROLLBACK TO ca_luot')

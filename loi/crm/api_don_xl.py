@@ -1,7 +1,7 @@
 """API gọi xác nhận đơn, và đánh dấu nợ hàng, thẻ, nguồn đơn. Chỉ ghi trong CRM nên đơn lấy từ nơi bán cũng đánh dấu được."""
 import json
 
-from . import don_xl, rules
+from . import don_chan, don_xl, rules
 from .core import Loi, chuoi, doc_int, doc_ngay, ngay_vn, nhat_ky, one, route, rows
 from .don_xl import GOI, KENH, THE
 
@@ -30,8 +30,11 @@ def goi(x):
     lan = don_xl.ghi_goi(x.db, o['id'], tt, chu, x.user['id'])
     dau = f'gọi xác nhận lần {lan}' if tt != 'chua' else 'đặt lại tình trạng gọi'
     rules.ghi(x.db, c['id'], x.user['id'], 'don', f"Đơn #{o['id']}: {dau}, {GOI[tt].lower()}" + (f'. {chu}' if chu else ''), o['status'])
+    if tt == 'da_xac_nhan':
+        don_chan.tha(x.db, o['id'])
     don_xl.kem(x.db, [o])
-    return {'ok': True, 'goi': o['goi']}
+    don_chan.kem(x.db, [o])
+    return {'ok': True, 'goi': o['goi'], **({'rui_ro_gui': o['rui_ro_gui']} if 'rui_ro_gui' in o else {})}
 
 
 @route('POST', '/api/don/danh_dau', quyen='don_tao')

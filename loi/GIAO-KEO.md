@@ -102,6 +102,12 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **Cột đánh dấu**: activities `nhom` (M/A/B/C, '' = không tính), `dot` (A: 1; B: đợt chăm lại, từ 2; C: số đơn đã nhận), `nghi` (B: số ngày đã nguội), `moc` (mốc follow/cskh, null = ngoài mốc); tasks `nhom` (null = chưa xét), `tre` (1 = đã quá hạn rồi mới dời hoặc hủy, do trigger `t_tre_*` trong core.py tự đặt); orders `cham_id` (activity mang lại đơn, null = không có).
 - **crm/cham_lai.py** là nơi duy nhất đặt các cột trên, định nghĩa nhóm ở đầu tệp. Mọi nơi ghi activity 'lien_he' phải gọi `danh_dau(db, aid, viec, bo_don)` ngay sau đó; mọi nơi tạo đơn phải gọi `gan_don(db, oid)` sau khi đã ghi đơn và lần liên hệ; hủy, hoàn hoặc lùi đơn thì gọi `gan_lai(db, cid)` (hiện gọi trong `rules.ghi_ket_qua`, `chot_don`, `huy_hoan`, `lui_don`). Trừ: khách tự đặt, không có việc tới hạn thì không gọi danh_dau; đơn cũ nhập từ tệp (`cu`) không gắn. Dữ liệu cũ được dò lại một lần lúc mở (`nang_cap`).
 
+- **Chặn đơn dễ hoàn** (`don_chan.py`): khách hoàn từ 2 đơn và từ 40%, hoặc đơn thiếu địa chỉ, thì chưa gửi được cho tới khi POST /api/don/goi ghi `da_xac_nhan` hoặc quản lý bỏ qua. Cửa nằm ở don/trang_thai (sang Đang giao), don/loat, di-don/xem, di-don/gui và lệnh tạo đơn ở nơi bán. Dòng `bo_qua` vì lý do này có thêm `chan: 1`.
+  - Đơn Chờ giao ở /api/don, don/xem có `rui_ro_gui: {diem, muc: cao|nen|thap, muc_ten, ly_do: [chữ], vi, chan: 0|1, qua: ''|goi|bo_qua, bo_ly_do, da_goi, coc}`.
+  - GET /api/don/chan ?ids=&owner=&trang=&moi_trang= → {ds: [đơn kèm các trường trên], tong, chan, trang, moi}. Người không có `xem_het` chỉ thấy đơn của khách mình.
+  - POST /api/don/chan/bo_qua {id, ly_do} (`don_lui`) → {ok, rui_ro_gui}.
+  - GET /api/don/chan/do (`xem_het`) → {moc, du_thang, truoc, sau, qua: {goi, bo_qua}, thu: {ngay, tong, hoan, tl, muc, chan, khong_chan}}. Tỷ lệ `tl` null là chưa có đơn nào xong.
+
 ### Bổ sung (bản 3)
 - **me** thêm `vai_tro` (tên), `quyen[]`. **meta** thêm `vai_tro:[{id,ten,mo_ta}]`, users có `sale` (được chia khách).
 - GET /api/vai_tro, POST /api/vai_tro/luu {id?,ten,mo_ta,quyen[]}, POST /api/vai_tro/xoa {id}: chỉ role quanly. Vai trò đang có người thì không xóa.

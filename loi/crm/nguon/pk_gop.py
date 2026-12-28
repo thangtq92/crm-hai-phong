@@ -102,8 +102,9 @@ def gop(db, uid, moi_id, cu_id):
         raise Loi(f'Đơn #{moi_id} đang có đơn đổi hàng, chưa gộp được')
     db.execute('UPDATE nguon_don SET order_id=? WHERE order_id=?', (cu_id, moi_id))
     db.execute('UPDATE don_pos SET order_id=? WHERE order_id=?', (cu_id, moi_id))
-    from .. import don_xl  # muộn để khỏi vòng
+    from .. import don_chan, don_xl  # muộn để khỏi vòng
     don_xl.gop(db, moi_id, cu_id)
+    don_chan.gop(db, moi_id, cu_id)
     khac = m['customer_id'] != o['customer_id']
     if khac or db.execute("SELECT 1 FROM tasks WHERE order_id=? AND status='cho'", (cu_id,)).fetchone():  # của khách khác, hoặc đơn cũ đã có lịch chăm riêng: bỏ lịch của bản mới
         db.execute("DELETE FROM tasks WHERE order_id=? AND status IN('cho','tam_dung')", (moi_id,))
