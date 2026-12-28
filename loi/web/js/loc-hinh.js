@@ -119,7 +119,9 @@
     b._lh = b.textContent; const t = boSo(b._lh.trim()), h = hinh('trang thai', t, /^tat ca/.test(gon(t)) ? '' : t); b.style.setProperty('--lh', `url("${h}")`); b.classList.add('co-hinh-nut');
   };
   const NUT = `:is(${THANH}) .tab:not(.gach) button, dialog .cac-chon .the-chon`;
+  let dangMo = null, vuaDong = [null, 0]; /* danh sách đang mở: _o là ô của nó, _ds là các lựa chọn lúc mở */
   const soiO = () => {
+    if (dangMo && !(dangMo._o.isConnected && dangMo._ds.length === dangMo._o.options.length && dangMo._ds.every((x, i) => x === dangMo._o.options[i]))) dangMo.hidePopover(); /* màn vừa vẽ lại: danh sách cũ mà còn thì bấm vào là mất lựa chọn hoặc chọn nhầm */
     for (const s of $$('select')) if (s._lh || laLoc(s)) datO(s);
     for (const b of $$(NUT)) if (!b.closest('[data-khong-hinh]') && (b.tagName === 'BUTTON' || [...b.closest('dialog').querySelectorAll('select')].some(tatCa))) datNut(b);
   };
@@ -129,12 +131,11 @@
   document.addEventListener('change', e => { if (e.target._lh) datO(e.target); hen(); }, true);
 
   /* ---------- Danh sách chọn có hình ---------- */
-  let dangMo = null, vuaDong = [null, 0];
   const mo = (s, phim) => {
     if (s.disabled || vuaDong[0] === s && performance.now() - vuaDong[1] < 250) return; /* bấm lại đúng ô đang mở thì chỉ đóng */
-    dangMo?.hidePopover();
+    if (dangMo) { const lai = dangMo._o === s; dangMo.hidePopover(); if (lai) return; } /* chạm: touchend tới trước lúc trình duyệt tự đóng */
     const m = document.createElement('div'), nhan = nhanO(s), ds = [...s.options], ten = s.getAttribute('aria-label') || s.closest('.o')?.querySelector(':scope > span')?.textContent || 'Chọn', nhieu = ds.length > 8;
-    m.className = 'menu lh-ds'; m.popover = 'auto';
+    m.className = 'menu lh-ds'; m.popover = 'auto'; m._o = s; m._ds = ds;
     const dong1 = x => html`<button type="button" role="option" data-i="${x.index}" aria-selected="${String(x.selected)}" ${x.disabled ? 'disabled' : ''}>${theAnh(hinh(nhan, x.text, laRong(s, x)))}<span>${x.text}</span>${x.selected ? icon('xong') : ''}</button>`;
     ve(m, html`<b class="lh-ten">${ten}</b>${nhieu ? html`<label class="lh-tim">${icon('tim')}<input type="search" placeholder="Tìm nhanh" aria-label="Tìm trong ${ten}" autocomplete="off"></label>` : ''}<div class="lh-cac" role="listbox" aria-label="${ten}">${[...s.children].map(c => c.tagName === 'OPTGROUP' ? html`<div role="group" aria-label="${c.label}"><small>${c.label}</small>${[...c.children].filter(x => !x.hidden).map(dong1)}</div>` : c.hidden ? '' : dong1(c))}</div><p class="lh-khong" hidden>Không có lựa chọn nào khớp</p>`);
     (s.closest('[popover]') || s.closest('dialog') || document.body).append(m); m.showPopover(); dangMo = m; s.setAttribute('aria-expanded', 'true');
@@ -145,9 +146,9 @@
     }
     const cac = () => $$('[role=option]', m).filter(b => !b.hidden && !b.disabled), dang = $('[aria-selected=true]', m) || cac()[0], oTim = $('input', m);
     dang?.scrollIntoView({ block: 'nearest' }); (oTim && !camUng() ? oTim : phim || !camUng() ? dang : null)?.focus({ preventScroll: true });
-    m.addEventListener('beforetoggle', e => { if (e.newState === 'closed') vuaDong = [s, performance.now()]; }); /* toggle tới sau click nên không kịp chặn */
+    m.addEventListener('beforetoggle', e => { if (e.newState === 'closed') { vuaDong = [s, performance.now()]; _ghiDong(); } }); /* toggle tới sau click nên không kịp chặn. _ghiDong (core.js): chạm ra ngoài chỉ đóng, không bấm trúng thứ phía sau */
     m.addEventListener('toggle', e => { if (e.newState !== 'closed') return; if (dangMo === m) dangMo = null; s.removeAttribute('aria-expanded'); m.remove(); });
-    on(m, 'click', '[data-i]', (b, e) => { e.stopPropagation(); const moi = s.options[b.dataset.i], doi = moi && !moi.selected; m.hidePopover(); s.focus({ preventScroll: true }); if (doi) { s.selectedIndex = moi.index; for (const k of ['input', 'change']) s.dispatchEvent(new Event(k, { bubbles: true })); } });
+    on(m, 'click', '[data-i]', (b, e) => { e.stopPropagation(); const moi = s.options[b.dataset.i], doi = moi && !moi.selected; m.hidePopover(); s.focus({ preventScroll: true }); if (doi) { s.selectedIndex = moi.index; for (const k of ['input', 'change']) s.dispatchEvent(Object.assign(new Event(k, { bubbles: true }), { nguoiChon: true })); } });
     for (const k of ['input', 'change']) m.addEventListener(k, e => e.stopPropagation()); /* gõ tìm ở đây không được lọt ra thành lọc của màn */
     oTim?.addEventListener('input', () => { const t = gon(oTim.value); for (const b of $$('[role=option]', m)) b.hidden = !gon(b.textContent).includes(t); for (const g of $$('[role=group]', m)) g.hidden = !$('[role=option]:not([hidden])', g); $('.lh-khong', m).hidden = cac().length > 0; });
     m.addEventListener('keydown', e => {

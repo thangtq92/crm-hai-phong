@@ -405,7 +405,7 @@ const App = {
     document.body.append(d);
     const dong = () => { d.close(); };
     let ban = false, dangHoi = false;
-    if (luu) for (const ev of ['input', 'change']) d.addEventListener(ev, e => { if (e.isTrusted && e.target.matches('.than [name]')) ban = true; });
+    if (luu) for (const ev of ['input', 'change']) d.addEventListener(ev, e => { if ((e.isTrusted || e.nguoiChon) && e.target.matches('.than [name]')) ban = true; });
     if (luu) d.addEventListener('doi-anh', () => { ban = true; });
     d.thuDong = async () => {
       if (dangHoi) return;
