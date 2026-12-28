@@ -182,6 +182,10 @@ with May(0) as m:
     kt('dự án chưa trả đủ số thì chờ hỏi lại, người không dính dự án đó vẫn có báo cáo', chay('07:35') == 1 and set(dong()) == {I['c']})
     kt('quá giờ chờ thì soạn, ghi rõ thiếu dự án nào', chay('07:50') == 3 and dong()[I['gd']][1] == ['Dự án Bốn'] and dong()[I['c']][1] == [])
     kt('màn nêu dự án còn thiếu số', gd.get(A)[1]['thieu'] == ['Dự án Bốn'] and c.get(A)[1]['thieu'] == [])
+    truoc = dong()
+    xoa(); getattr(B, '_dau', []).clear()  # máy chủ vừa mở lại sau giờ chờ, dự án chưa lên đủ
+    kt('máy chủ mở lại sau 7:50: chờ dự án lên đủ rồi mới soạn, không chốt báo cáo thiếu cho cả ngày', chay('08:30') == 1 and set(dong()) == {I['c']} and gd.get(A)[1]['tt'] == 'cho', dong())
+    kt('mở lại mà dự án vẫn không trả lời thì sau ít phút vẫn soạn, ghi rõ thiếu', chay('08:40') == 3 and dong()[I['gd']][1] == ['Dự án Bốn'] and [v[0] for v in dong().values()] == [v[0] for v in truoc.values()], dong())
     m.ghi('bon', 'kiem-so', {'luc': NGAY + 'T03:10:00', 'dang': False, 'ds': [{'ma': 'thu_no', 'ten': 'Đơn thiếu tiền thu về', 'muc': 'nguy', 'tt': 'co', 'so': 3, 'tien': 5 * TR}]})
 
     # ---------- Một ngày một báo cáo ----------

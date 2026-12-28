@@ -18,7 +18,9 @@ TU, THU_LAI, DEN = '07:30', '07:50', '12:00'  # bắt đầu soạn; dự án ch
 MUC = {'tat': 'Tắt', 'soan': 'Soạn sẵn để xem', 'gui': 'Tự gửi vào chuông'}
 MAC_DINH = {'muc': 'soan', 'tat_da': []}
 DAT, TUAN_DU = 1 / 3, 3  # dưới mức này là chọn việc chưa trúng; một tuần cần ít nhất ngần này ngày có báo cáo mới xét
+CHO_MO = 10  # phút: máy chủ vừa mở lại sau THU_LAI thì vẫn chờ các dự án lên đủ, vì báo cáo soạn xong là không đổi nữa
 _khoa = threading.Lock()
+_dau = {}  # {ngày: lượt soạn đầu tiên của lần chạy này}
 SCHEMA = """
 -- viec: JSON các việc đã chọn (bao_sang_chon.py). thieu: JSON tên dự án chưa lấy đủ số. gui_luc: lúc gửi chuông. mo_luc: lần đầu người nhận mở
 CREATE TABLE IF NOT EXISTS bao_sang(
@@ -68,17 +70,26 @@ def _con_viec(luc):
 
 
 # ---------- Soạn, gửi ----------
+def _con_cho(luc):
+    """Dự án chưa trả lời thì còn chờ nữa không: tới THU_LAI, hoặc CHO_MO phút kể từ lượt đầu sau khi máy chủ mở."""
+    hom = luc.date().isoformat()
+    if hom not in _dau:
+        _dau.clear()
+        _dau[hom] = luc
+    return luc.strftime('%H:%M') < THU_LAI or luc - _dau[hom] < dt.timedelta(minutes=CHO_MO)
+
+
 def soan(luc, ids, tat):
-    """Soạn cho những người chưa có báo cáo hôm nay. Dự án chưa trả đủ số thì để lượt sau, quá THU_LAI thì soạn luôn và ghi rõ thiếu dự án nào."""
+    """Soạn cho những người chưa có báo cáo hôm nay. Dự án chưa trả đủ số thì để lượt sau, hết giờ chờ (_con_cho) thì soạn luôn và ghi rõ thiếu dự án nào."""
     hom = luc.date().isoformat()
     co = _da_co(hom)
     ds = _tai_khoan([i for i in ids if i not in co])
     if not ds:
         return
-    chung = chon.lay_chung([u['id'] for u in ds], hom, tat)
+    cho, chung = _con_cho(luc), chon.lay_chung([u['id'] for u in ds], hom, tat)
     for u in ds:
         viec, thieu = chon.cua_nguoi(u, hom, chung, tat)
-        if thieu and luc.strftime('%H:%M') < THU_LAI:
+        if thieu and cho:
             continue
         nen.db().execute('INSERT OR IGNORE INTO bao_sang(ngay,tai_khoan_id,viec,thieu,luc) VALUES(?,?,?,?,?)',
                          (hom, u['id'], json.dumps(viec, ensure_ascii=False), json.dumps(thieu, ensure_ascii=False), luc.isoformat(timespec='seconds')))
@@ -92,7 +103,7 @@ def gui(luc, ids):
         if c['muc'] != 'gui':
             return
         con, an = chon.loc(u, json.loads(co[u['id']]['viec']), c['tat_da'])
-        if not con or an and luc.strftime('%H:%M') < THU_LAI:
+        if not con or an and _con_cho(luc):
             continue
         khoa = f'bao-sang:{hom}'
         so = thong_bao.bao('bao_sang', [u['id']], f'Báo cáo sáng {chon.ngay_ngan(hom)}: {len(con)} việc cần quyết', 'Mở để xem từng việc, số tiền và chỗ xử lý.', 'bao-sang', 'Mở báo cáo', 'Ban lãnh đạo', khoa=khoa)
