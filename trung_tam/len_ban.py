@@ -75,6 +75,12 @@ def _quan_ly():
     return kq
 
 
+def phai_duyet(t):
+    """Bản mới đang đợi người bấm duyệt, không tự lên."""
+    m = t.get('moi') or {}
+    return bool(m.get('ma') and (m.get('hoi') or not t.get('tu') or m['ma'] == t.get('hong_ma')))
+
+
 def soi():
     """Vòng thông báo gọi mỗi lượt. Lên xong thì nhắn quản lý; bản phải duyệt hay lên hỏng thì nhắn người duyệt. Khóa tin giữ cho mỗi bản chỉ báo một lần."""
     t = tinh_trang()
@@ -89,7 +95,7 @@ def soi():
             b = next(iter(golive.doc_chu(f.read())), None)
         if b:
             thong_bao.bao('cong_ty', _quan_ly(), f"CRM đã lên bản {b['so']}", '\n'.join([b['tom'], *('- ' + d for d in b['moi'][:8])]), '', '', 'Bản mới CRM', khoa=f"golive-{b['so']}")
-    if m.get('ma') and (m.get('hoi') or not t.get('tu') or m['ma'] == t.get('hong_ma')):
+    if phai_duyet(t):
         thong_bao.bao('cong_ty', toi, f"Bản {m.get('so')} chờ bạn duyệt", (m.get('tom') or '') + (f". Phải hỏi vì: {m['hoi']}" if m.get('hoi') else ''), 'suc-khoe?the=golive', 'Xem và duyệt', 'Hệ thống', khoa=f"cho-duyet:{m['ma'][:12]}")
 
 

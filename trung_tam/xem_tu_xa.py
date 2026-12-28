@@ -13,60 +13,89 @@ from .len_ban import dung_mk
 from .nen import Loi, bay_gio, lui_ngay, nhat_ky, route
 from .so_yeu_cau import duoc_xem
 
-HAN, DAU = 90, 'hpx_'  # ngày dùng của một khóa; chữ đầu để Sổ lỗi, máy soi mã nhận ra là khóa
+HAN = 90  # ngày dùng của một khóa
 SO_LOI, SO_DUONG = 100, 20
-MUC = {'dung': [(60, 30, 'Gọi nhanh quá, chờ một phút rồi gọi tiếp')], 'sai': [(60, 10, 'Sai khóa nhiều lần, chờ một phút rồi thử lại')]}
 COT = ('id', 'ma', 'nguon', 'muc', 'loai', 'dau_tien', 'cuoi', 'lan', 'nay', 'nguoi', 'ban', 'tt', 'sua_ban')
 _chan = chan_don._m.ChongDon(Loi)
-_ghi_dung = 0.0
 
 
-def doc():
-    r = nen.db().execute("SELECT gia_tri FROM rieng WHERE khoa='xem_tu_xa'").fetchone()
-    return json.loads(r[0]) if r else {}
+class Khoa:
+    """Một khóa riêng cho máy gọi vào, mỗi khóa chỉ mở đúng đường gọi kiem(). o: ô trong bảng rieng; dau: chữ đầu của khóa; ten: tên ghi nhật ký; moi_phut: số lượt mỗi phút."""
+    def __init__(self, o, dau, ten, moi_phut):
+        self.o, self.dau, self.ten, self.moi_phut, self._ghi_dung = o, dau, ten, moi_phut, 0.0
 
+    def doc(self):
+        r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (self.o,)).fetchone()
+        return json.loads(r[0]) if r else {}
 
-def _luu(d, k):
-    if k:
-        d.execute("INSERT OR REPLACE INTO rieng VALUES('xem_tu_xa',?)", (json.dumps(k),))
-    else:
-        d.execute("DELETE FROM rieng WHERE khoa='xem_tu_xa'")
+    def _luu(self, d, k):
+        if k:
+            d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (self.o, json.dumps(k)))
+        else:
+            d.execute('DELETE FROM rieng WHERE khoa=?', (self.o,))
+
+    def tao(self, uid):
+        khoa = self.dau + secrets.token_urlsafe(32)
+        with nen.ghi() as d:
+            self._luu(d, {'bam': hashlib.sha256(khoa.encode()).hexdigest(), 'tao': bay_gio(), 'het': (dt.datetime.now() + dt.timedelta(days=HAN)).isoformat(timespec='seconds'), 'dung': ''})
+        nhat_ky(uid, self.ten, f'Tạo khóa mới, dùng {HAN} ngày')
+        return khoa
+
+    def bo(self, uid):
+        with nen.ghi() as d:
+            self._luu(d, None)
+        nhat_ky(uid, self.ten, 'Bỏ khóa')
+
+    def khop(self, tho):
+        """tho: nguyên dòng Authorization."""
+        m, k = re.fullmatch(r'Bearer (' + self.dau + r'[\w-]{43})', str(tho or ''), re.A), self.doc()
+        return bool(m) and con_han(k) and secrets.compare_digest(hashlib.sha256(m[1].encode()).hexdigest(), k['bam'])
+
+    def _danh_dau_dung(self):
+        """Ghi lần dùng gần nhất, mỗi phút nhiều nhất một lần."""
+        if time.monotonic() - self._ghi_dung < 60 and self._ghi_dung:
+            return
+        self._ghi_dung = time.monotonic()
+        with nen.ghi() as d:
+            r = d.execute('SELECT gia_tri FROM rieng WHERE khoa=?', (self.o,)).fetchone()
+            if r:
+                self._luu(d, json.loads(r[0]) | {'dung': bay_gio()})
+
+    def kiem(self, x):
+        """Đường mở cho máy gọi: sai khóa thì 401, dò nhiều hay gọi dồn thì 429."""
+        if goi_thue.LA_KHACH:
+            raise Loi('Không có chức năng này', 404)
+        if not self.khop(x.khoa):
+            _chan.qua(x.ip, 'sai', [(60, 10, 'Sai khóa nhiều lần, chờ một phút rồi thử lại')])
+            raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
+        _chan.qua(self.o, 'dung', [(60, self.moi_phut, 'Gọi nhanh quá, chờ một phút rồi gọi tiếp')])
+        self._danh_dau_dung()
+
+    def tinh_trang(self, x):
+        """-> {duoc, co, tao, het, dung}. Không bao giờ trả khóa hay dấu băm."""
+        if goi_thue.LA_KHACH or not duoc_xem(x.user):
+            return {'duoc': False}
+        k = self.doc()
+        return {'duoc': True, 'co': con_han(k), **{c: k.get(c, '') for c in ('tao', 'het', 'dung')}}
+
+    def dat(self, x):
+        """{viec: tao|bo, mat_khau} -> {khoa?}. Khóa chỉ hiện một lần này."""
+        if goi_thue.LA_KHACH or not duoc_xem(x.user):
+            raise Loi('Chỉ người duyệt bản mới dùng được phần này', 403)
+        if x.body.get('viec') not in ('tao', 'bo'):
+            raise Loi('Yêu cầu chưa đúng')
+        if not dung_mk(x):
+            raise Loi('Mật khẩu chưa đúng')
+        if x.body['viec'] == 'bo':
+            return self.bo(x.user['id'])
+        return {'khoa': self.tao(x.user['id'])}
 
 
 def con_han(k):
     return bool(k) and bay_gio() < k['het']
 
 
-def tao(uid):
-    khoa = DAU + secrets.token_urlsafe(32)
-    with nen.ghi() as d:
-        _luu(d, {'bam': hashlib.sha256(khoa.encode()).hexdigest(), 'tao': bay_gio(), 'het': (dt.datetime.now() + dt.timedelta(days=HAN)).isoformat(timespec='seconds'), 'dung': ''})
-    nhat_ky(uid, 'Khóa xem từ xa', f'Tạo khóa mới, dùng {HAN} ngày')
-    return khoa
-
-
-def bo(uid):
-    with nen.ghi() as d:
-        _luu(d, None)
-    nhat_ky(uid, 'Khóa xem từ xa', 'Bỏ khóa')
-
-
-def khop(tho):
-    """tho: nguyên dòng Authorization."""
-    m, k = re.fullmatch(r'Bearer (' + DAU + r'[\w-]{43})', str(tho or ''), re.A), doc()
-    return bool(m) and con_han(k) and secrets.compare_digest(hashlib.sha256(m[1].encode()).hexdigest(), k['bam'])
-
-
-def _danh_dau_dung():
-    """Ghi lần dùng gần nhất, mỗi phút nhiều nhất một lần."""
-    global _ghi_dung
-    if time.monotonic() - _ghi_dung < 60 and _ghi_dung:
-        return
-    _ghi_dung = time.monotonic()
-    with nen.ghi() as d:
-        r = d.execute("SELECT gia_tri FROM rieng WHERE khoa='xem_tu_xa'").fetchone()
-        if r:
-            _luu(d, json.loads(r[0]) | {'dung': bay_gio()})
+XEM = Khoa('xem_tu_xa', 'hpx_', 'Khóa xem từ xa', 30)
 
 
 def loi_dang_mo():
@@ -92,41 +121,20 @@ def so_do():
             'duong': [{'ma': r['ma'], 'duong': so_loi.che(r['duong']), **gon(r)} for r in t['duong'][:SO_DUONG]]}
 
 
-def _chu(x):
-    if goi_thue.LA_KHACH or not duoc_xem(x.user):
-        raise Loi('Chỉ người duyệt bản mới dùng được phần này', 403)
-
-
 @route('GET', '/tt/api/so-loi/khoa', vai=('chu',))
 def tinh_trang(x):
-    """-> {duoc, co, tao, het, dung}. Không bao giờ trả khóa hay dấu băm."""
-    if goi_thue.LA_KHACH or not duoc_xem(x.user):
-        return {'duoc': False}
-    k = doc()
-    return {'duoc': True, 'co': con_han(k), **{c: k.get(c, '') for c in ('tao', 'het', 'dung')}}
+    """-> {duoc, co, tao, het, dung}."""
+    return XEM.tinh_trang(x)
 
 
 @route('POST', '/tt/api/so-loi/khoa', vai=('chu',))
 def dat(x):
-    """{viec: tao|bo, mat_khau} -> {khoa?}. Khóa chỉ hiện một lần này."""
-    _chu(x)
-    if x.body.get('viec') not in ('tao', 'bo'):
-        raise Loi('Yêu cầu chưa đúng')
-    if not dung_mk(x):
-        raise Loi('Mật khẩu chưa đúng')
-    if x.body['viec'] == 'bo':
-        return bo(x.user['id'])
-    return {'khoa': tao(x.user['id'])}
+    """{viec: tao|bo, mat_khau} -> {khoa?}."""
+    return XEM.dat(x)
 
 
 @route('GET', '/tt/api/so-loi/tu-xa', mo=True)
 def tu_xa(x):
     """Cần dòng Authorization: Bearer <khóa>. -> {ban, luc, loi: [...], suc_khoe}"""
-    if goi_thue.LA_KHACH:
-        raise Loi('Không có chức năng này', 404)
-    if not khop(x.khoa):
-        _chan.qua(x.ip, 'sai', MUC['sai'])
-        raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
-    _chan.qua('khoa', 'dung', MUC['dung'])
-    _danh_dau_dung()
+    XEM.kiem(x)
     return {'ban': so_loi.BAN, 'luc': bay_gio(), 'loi': loi_dang_mo(), 'suc_khoe': so_do()}
