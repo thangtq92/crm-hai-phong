@@ -69,7 +69,7 @@
       dongNgay();
     };
     /* Điện thoại: gọi xong quay lại phần mềm thì mở luôn ô ghi kết quả */
-    on(dlg, 'click', 'a[href^="tel:"]', () => App.choGoi(() => S.lam('ghi')));
+    dlg.addEventListener('goi-khach', () => App.choGoi(() => S.lam('ghi')));
     dlg.addEventListener('close', () => { if (dang === S) dang = null; if (S.doi) App.lamMoi(); });
     ganSuKien(S);
     return tai(S);
@@ -114,8 +114,8 @@
   /* ---------- Đầu hồ sơ ---------- */
   /* Số hay hoàn: nhắc trước khi gọi, để lúc chốt xin tiền trước */
   const veHoan = ({ khach: c, ty_le_hoan: r }) => r?.muc !== 2 || c.dnc ? '' : html`<div class="nhac do">${icon('canh')}<div class="hs-gian"><b>${r.pos_canh ? 'SĐT bị POS Cake báo xấu' : 'Số này hay hoàn hàng'}</b><p class="hs-hoan">Khi chốt đơn: xin chuyển khoản hoặc đặt cọc trước, gọi xác nhận kỹ rồi mới gửi.</p></div></div>`;
-  const veAi = ({ khach: c, ty_le_hoan: hoan }) => html`${App.co('ghi') ? html`<button type="button" class="hs-anh" data-lam="anh" title="Đổi ảnh" aria-label="Đổi ảnh của ${c.name}">${ddKhach(c, 'lon')}<i>${icon('sua')}</i></button>` : ddKhach(c, 'lon')}<div class="hs-ten"><h2>${c.xung_ho} ${c.name}</h2>
-    <div class="hs-dong"><span class="hs-sdt">${c.dnc ? html`<b class="so">${soMang(c.phone)}</b>` : html`<a class="so" href="tel:${c.phone}">${soMang(c.phone)}</a>`}<button type="button" class="nut-icon" data-lam="chep" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span>
+  const veAi = ({ khach: c, ty_le_hoan: hoan }) => html`${App.co('ghi') ? html`<button type="button" class="hs-anh" data-lam="anh" title="Đổi ảnh" aria-label="Đổi ảnh của ${c.name}">${ddKhach(c, 'lon')}<i>${icon('sua')}</i></button>` : ddKhach(c, 'lon')}<div class="hs-ten">${tenGoi(html`<h2>${c.xung_ho} ${c.name}</h2>`, c.phone, { ten: c.name, id: c.id, dnc: c.dnc })}
+    <div class="hs-dong"><span class="hs-sdt"><span class="so">${soMang(c.phone, { ten: c.name, id: c.id, dnc: c.dnc })}</span><button type="button" class="nut-icon" data-lam="chep" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span>
       <span class="hs-nhan">${doiTT(c) ? html`<button type="button" class="tt ${mauTT(c.status)} hs-tt" data-lam="trang-thai" title="Đổi trạng thái">${c.status}${icon('phai')}</button>` : nhanTT(c.status)}
         <span class="hs-nv mo" title="Người phụ trách">${icon('nguoi')}${c.owner_name || 'Chưa giao'}</span>${App.tyLeHoan(hoan, true)}</span></div></div>`;
 
@@ -180,7 +180,7 @@
     const c = d.khach, g = d.goi_y, t = d.viec.find(v => v.status === 'cho' && v.kind !== 'su_co'), ghi = lienHeDuoc(d);
     if (!t && c.dnc) return '';
     const giao = t?.kind === 'giao', sc = suCoMo(d), dung = ['Sai số', 'Không nhu cầu'].includes(c.status), chan = d.chan_ban.join('. ');
-    const goi = lop => App.duocVao('tro-ly') ? html`<button type="button" class="nut ${lop} hs-pc" data-lam="goi">${icon('goi')}Gọi</button>` : html`<a class="nut ${lop} hs-pc" href="tel:${c.phone}">${icon('goi')}Gọi</a>`;
+    const goi = lop => App.duocVao('tro-ly') ? html`<button type="button" class="nut ${lop} hs-pc" data-lam="goi">${icon('goi')}Gọi</button>` : html`<button class="nut ${lop} hs-pc" ${nutBamGoi(c.phone, { ten: c.name, id: c.id })}>${icon('goi')}Gọi</button>`;
     const nut = [
       giao && App.co('don_tao') && html`<button type="button" class="nut chinh" data-lam="cap-nhat-don" data-id="${t.order_id}">${icon('xe')}${App.meta.don_ngoai ? 'Xem đơn' : 'Cập nhật đơn'}</button>`,
       ghi && goi(giao ? '' : 'chinh'),
@@ -204,7 +204,7 @@
   function veDay(S) {
     const f = $('.hs-day', S.dlg), d = S.d, chan = d.chan_ban.join('. ');
     f.hidden = !lienHeDuoc(d);
-    if (!f.hidden) ve(f, html`<a class="nut chinh" href="tel:${d.khach.phone}" data-goi>${icon('goi')}Gọi</a><button type="button" class="nut" data-lam="nhan">${icon('chat')}Nhắn</button>
+    if (!f.hidden) ve(f, html`<button class="nut chinh" ${nutBamGoi(d.khach.phone, { ten: d.khach.name, id: d.khach.id })}>${icon('goi')}Gọi</button><button type="button" class="nut" data-lam="nhan">${icon('chat')}Nhắn</button>
       ${App.lenDon() ? html`<button type="button" class="nut" data-lam="don" ${chan ? html`disabled title="${chan}"` : ''}>${icon('don')}Lên đơn</button>` : ''}<button type="button" class="nut" data-lam="hen">${icon('lich')}${viecHen(d) ? 'Dời hẹn' : 'Hẹn'}</button>`);
   }
 

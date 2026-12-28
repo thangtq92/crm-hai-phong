@@ -18,19 +18,20 @@
   const cho = s => s ? Math.max(0, soNgay(s.slice(0, 10), homNay())) : null, choChu = n => n == null ? 'Chưa rõ' : n ? `${n} ngày` : 'Hôm nay';
   const caDoi = () => App.co('xem_het'), don = n => fmt.so(n) + ' đơn';
 
-  const oKhach = r => html`<td class="dau-the">${r.customer_id ? html`<button type="button" class="pos-hoan-ten cat" data-khach="${r.customer_id}">${r.name}</button>` : html`<b>${r.name || 'Chưa rõ khách'}</b>`}
-    ${r.phone ? html`<small class="so">${soMang(r.phone)}${r.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small>` : ''}</td>`;
+  const goiAi = r => ({ ten: r.name, id: r.customer_id, dnc: r.dnc });
+  const oKhach = r => html`<td class="dau-the">${r.customer_id ? tenGoi(html`<button type="button" class="pos-hoan-ten cat" data-khach="${r.customer_id}">${r.name}</button>`, r.phone, goiAi(r)) : tenGoi(html`<b>${r.name || 'Chưa rõ khách'}</b>`, r.phone, goiAi(r))}
+    ${r.phone ? html`<small class="so">${soMang(r.phone, goiAi(r))}${r.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small>` : ''}</td>`;
   const oDon = r => html`<td data-nhan="Đơn POS Cake"><b class="so">${r.ma_ngoai || '#' + r.id}</b>${r.ma_vd ? html`<small class="so">${r.van_chuyen ? r.van_chuyen + ' ' : ''}${r.ma_vd}</small>` : html`<small>Chưa có mã vận đơn</small>`}</td>`;
   const oHang = r => html`<td class="ca-dong pos-hoan-hang" data-nhan="Hàng"><span title="${r.hang}">${r.hang || 'Chưa rõ sản phẩm'}</span><small>${[r.cua_hang, caDoi() && r.user_name, r.cu && 'Đơn cũ'].filter(Boolean).join(', ')}</small></td>`;
   const oTien = n => html`<td class="phai-chu so" data-nhan="Tiền"><b>${fmt.tien(n)}</b></td>`;
-  const nutGoi = r => r.phone && !r.dnc ? html`<a class="nut be" href="tel:${r.phone}" ${r.customer_id ? html`data-goi-k="${r.customer_id}"` : ''} aria-label="Gọi ${r.name}">${icon('goi')}Gọi</a>` : '';
+  const nutGoi = r => goiDuoc(r.phone, goiAi(r)) ? html`<button class="nut be" ${nutBamGoi(r.phone, goiAi(r))}>${icon('goi')}Gọi</button>` : '';
   const nutViec = r => html`<td class="ca-dong"><div class="nhom-nut pos-hoan-nut">${nutGoi(r)}${r.customer_id ? html`<button type="button" class="nut be" data-khach="${r.customer_id}">Hồ sơ</button>` : ''}${r.ma_vd ? html`<button type="button" class="nut be" data-chep="${r.ma_vd}">${icon('chep')}Mã vận đơn</button>` : ''}</div></td>`;
   const dauBang = (...cot) => html`<thead><tr>${cot.map(c => html`<th class="${['Tiền', 'Phí', 'Thu hộ'].includes(c) ? 'phai-chu' : ''}">${c}</th>`)}<th><span class="an-chu">Việc làm được</span></th></tr></thead>`;
 
   const luc = s => s ? `${s.slice(11, 16)} ${fmt.ngayNgan(s)}` : '';
   /* Lý do hụt mới nhất, lời hãng ghi sau cùng nếu đang giao lại, và nút gọi bưu tá */
   const oHut = r => html`${r.hut_ly_do ? html`<small class="pos-hoan-hut" title="${r.hut_ly_do}">${luc(r.hut_luc)}: ${r.hut_ly_do}</small>` : ''}${r.giao_lai ? html`<small class="pos-hoan-hut">Đang giao lại${r.hang_luc ? `, hãng báo lúc ${luc(r.hang_luc)}` : ''}</small>` : ''}
-    ${r.buu_ta_sdt ? html`<a class="nut be pos-hoan-bt" href="tel:${r.buu_ta_sdt}" title="${[r.buu_ta, fmt.sdt(r.buu_ta_sdt)].filter(Boolean).join(', ')}">${icon('goi')}Gọi bưu tá${nhanMang(r.buu_ta_sdt)}</a>` : ''}`;
+    ${r.buu_ta_sdt ? html`<button class="nut be pos-hoan-bt" ${nutBamGoi(r.buu_ta_sdt, { ten: 'bưu tá' })} title="${[r.buu_ta, fmt.sdt(r.buu_ta_sdt)].filter(Boolean).join(', ')}">${icon('goi')}Gọi bưu tá${nhanMang(r.buu_ta_sdt)}</button>` : ''}`;
 
   /* Cứu đơn: kết quả gọi ghi vào sổ gọi của đơn, tin nhắn soạn theo lý do hụt, người gọi tự chép gửi */
   const KQ = [['da_xac_nhan', 'Giao lại'], ['khach_huy', 'Khách hủy'], ['khong_nghe', 'Chưa nghe máy']], TEN_KQ = { ...Object.fromEntries(KQ), hen_lai: 'Hẹn gọi lại', sai_so: 'Sai số' };

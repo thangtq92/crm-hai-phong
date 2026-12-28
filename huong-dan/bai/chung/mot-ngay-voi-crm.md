@@ -35,6 +35,8 @@ Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ ch
 
 ## Trong lúc gọi
 
+Ở mọi danh sách khách, bấm biểu tượng điện thoại sau tên hoặc bấm số để chọn gọi bằng máy, mở Zalo để gọi hoặc chép số. Máy tính và điện thoại bấm giống nhau. Khách đã từ chối liên hệ thì không có biểu tượng này.
+
 - Chưa quen lời thì dùng [Trợ lý cuộc gọi](goi-khach-voi-tro-ly), có câu mở đầu, câu hỏi và cách trả lời khi khách băn khoăn.
 - Gọi xong, chọn một kết quả rồi bấm [[Lưu kết quả]]. CRM dựa vào kết quả này để đặt việc kế tiếp.
 - Khách muốn mua thì bấm [[Khách chốt đơn]] để lên đơn luôn.
@@ -47,7 +49,7 @@ Gọi mà không ghi thì với CRM là chưa gọi. Việc vẫn nằm đó, h�
 
 :::hinh ban-viec-dt Mỗi khách một thẻ, bấm bằng ngón cái
 qua | [[Quá hạn]] | Chạm để chỉ xem khách đã trễ.
-goi | [[Gọi]] | Điện thoại quay số luôn. Gọi xong quay lại CRM, hộp ghi kết quả tự mở.
+goi | [[Gọi]] | Chọn gọi bằng máy hoặc mở Zalo. Gọi xong quay lại CRM, hộp ghi kết quả tự mở.
 ghi | [[Ghi kết quả]] | Dùng khi bạn đã nói chuyện với khách bằng cách khác. Trên thẻ, nút này ghi gọn là Ghi.
 them | Nút ba chấm | [[Mở kịch bản gọi]], chép lời nhắn, dời lịch hoặc mở hồ sơ.
 :::
