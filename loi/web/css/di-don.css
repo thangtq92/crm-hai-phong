@@ -8,6 +8,11 @@
 .di-nhan { display: block; max-width: 150px; margin-top: 4px; } .di-nhan small { display: block; margin-top: 2px; color: var(--vang); } .di-nhan .xau + small { color: var(--do); }
 .don-nhan-pos:empty { display: none; } .don-nhan-pos .di-nhan, .hs-don .di-nhan { max-width: none; } .don-nhan-pos .di-nhan small { white-space: normal; overflow-wrap: anywhere; }
 
+/* Cột Đẩy đơn: tình trạng ở trên, nút việc và dấu ba chấm ở dưới. Điện thoại không có cột này, tình trạng nằm ở dòng tin của thẻ */
+.don-day-tt { display: grid; justify-items: start; gap: 2px; min-width: 96px; max-width: 140px; margin-bottom: 4px; white-space: normal; } .don-day-tt .tt { font-size: 12px; padding-inline: 7px; } .don-day-tt .tt::before { display: none; } .don-day-tt small { color: var(--chu-mo); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .don-day-tt.loi small { color: var(--do); }
+.don-day-tt + .don-nut { justify-content: space-between; } .don-day-tt + .don-nut > .nut-icon:only-child { margin-left: auto; }
+@media (max-width: 860px) { .don-day-tt { display: none; } }
+
 /* Hộp Đi đơn */
 .di-hop .than { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
 .di-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 14px; border-radius: var(--bo-to); background: var(--nen); } .di-so span { display: block; font-size: var(--chu-nho); color: var(--chu-mo); } .di-so b { font-size: 17px; }
