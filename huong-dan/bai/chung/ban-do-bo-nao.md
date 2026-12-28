@@ -4,7 +4,7 @@ hoi: Dự án đã có gì, việc nào phải làm trước, mỗi quý đi t�
 tom: Màn Bản đồ bộ não gom tri thức mọi dự án vào một chỗ. Bốn thẻ trả lời bốn câu: đang có gì, làm gì trước, đi đường nào, tìm ở đâu.
 ai: giam_doc
 man: bo-nao
-tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js
+tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js, trung_tam/web/js/bo-nao-vu-tru.js, trung_tam/web/js/bo-nao-bau-troi.js, trung_tam/web/js/bo-nao-ngan-ha.js, trung_tam/web/js/bo-nao-hanh-tinh.js
 tiep: nhin-ca-cong-ty, giao-viec-theo-muc-tieu
 ---
 Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết lại, chỉ ra việc nên làm trước và để bạn giao việc ngay. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
@@ -30,12 +30,18 @@ Kéo ngang để xoay. Trên điện thoại, số trên não khớp với số 
 
 ### Đổi bối cảnh cho dễ nhìn
 
-Bấm [[Bối cảnh]] ở góc trên bộ não rồi chọn một trong bốn. Hình đổi ngay, không phải tải lại màn. CRM nhớ lựa chọn của từng người trên từng máy.
+Bấm [[Bối cảnh]] ở góc trên bộ não rồi chọn một trong sáu. Hình đổi ngay, không phải tải lại màn. CRM nhớ lựa chọn của từng người trên từng máy.
 
 - [[Mây sớm]]: não trong như kính, nền trời sáng. Đây là bối cảnh ban đầu.
 - [[Ngàn sao]]: não là đám hạt sáng, không còn khối.
 - [[Màu nước]]: nét vẽ và mảng màu loang trên giấy.
 - [[Kính đêm]]: nền xanh đêm, khối kính, viền sáng.
+- [[Ngân hà]]: não bằng hạt sáng nằm giữa một xoáy thiên hà quay chậm.
+- [[Hành tinh]]: mỗi dự án là một hành tinh quanh bộ não. Hành tinh càng to thì dự án càng nhiều mục. Vành vàng càng dài thì phần đã có càng nhiều. Quả cầu nhỏ màu đỏ là việc gấp.
+
+Ở cảnh [[Hành tinh]], bấm một hành tinh thì hình bay tới và mở dự án đó. Khi đó mỗi mảng việc là một vệ tinh. Bấm mũi tên cạnh tên dự án để quay lại.
+
+Máy nào không vẽ được hai cảnh vũ trụ thì CRM tự về [[Mây sớm]] và báo một dòng. Máy bật Giảm chuyển động thì hình đứng yên.
 
 ## Ưu tiên: việc nào làm trước
 

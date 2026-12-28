@@ -9,14 +9,18 @@
   "trung_tam/bo_nao.py": "f5c664a3074a",
   "trung_tam/bo_nao_uu.py": "b55d821c507b",
   "trung_tam/bo_nao_ke.py": "4aa0e9f59a44",
-  "trung_tam/web/js/bo-nao.js": "6bf7f2c4a4dd",
+  "trung_tam/web/js/bo-nao.js": "8e4099523ba1",
   "trung_tam/web/js/bo-nao-the.js": "a622a8b4e576",
   "trung_tam/web/js/bo-nao-duong.js": "aa996cc33f14",
   "trung_tam/web/js/bo-nao-kieu.js": "b4dba092cd45",
-  "trung_tam/web/js/bo-nao-canh.js": "0e7c59e97f97",
+  "trung_tam/web/js/bo-nao-canh.js": "c5756b090b23",
   "trung_tam/web/js/bo-nao-tra.js": "5f4cc0324021",
   "trung_tam/web/js/bo-nao-3d.js": "5f9ed08bdb1b",
-  "trung_tam/web/js/bo-nao-hinh.js": "064f2ed5d702"
+  "trung_tam/web/js/bo-nao-hinh.js": "a19bdd353132",
+  "trung_tam/web/js/bo-nao-vu-tru.js": "54b3f9b9d319",
+  "trung_tam/web/js/bo-nao-bau-troi.js": "ac12bed020c6",
+  "trung_tam/web/js/bo-nao-ngan-ha.js": "d0b6f3ae9bf5",
+  "trung_tam/web/js/bo-nao-hanh-tinh.js": "762516d7c918"
  },
  "ban-do-giao-hang": {
   "loi/web/js/ban-do.js": "d45e5aa626a0",
