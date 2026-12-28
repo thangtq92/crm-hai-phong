@@ -43,6 +43,9 @@
 ## Số điện thoại
 - Chỗ nào hiện số để gọi thì viết bằng `soMang(so)` (core.js): số kèm nhãn nhà mạng. Chỉ có nút Gọi mà không hiện số thì đặt `nhanMang(so)` cạnh tên. `fmt.sdt` chỉ dùng cho chữ chép, xuất tệp, title.
 
+## Tiêu đề bảng
+Màu và cách dính nằm ở `cot.css`, `cot.js`, dùng chung cho mọi `.bang > table > thead`: nền `--dau-bang`, chữ trắng, tự đứng yên dưới thanh trên và thanh lọc đang dính. Màn không tự đặt nền, màu chữ cho `thead`; cần nhấn thì dùng biến màu có sẵn, biến đã đổi sang bản sáng trong tiêu đề. Bảng rộng hơn khung và dài hơn màn thì tự cuộn trong khung (điện thoại thì không).
+
 ## Phân trang
 Luôn nằm **trên đầu bảng**, không để cuối. Màn có thanh công cụ thì đặt vào ô `<div class="cho-pt" data-cho-pt></div>` trong thanh đó; còn lại đặt ngay đầu khung `.bang`, trước `<table>`.
 Mọi bảng, danh sách có thể dài quá 20 dòng đều phân trang. Dữ liệu lớn (khách, đơn, việc, phiếu, nhật ký): máy chủ phân trang (`trang`, `moi_trang` → `{ds, tong}`), giao diện dùng `phanTrang`, số trang nằm trên đường dẫn. Bảng đã có sẵn dữ liệu (báo cáo, hồ sơ): `App.chiaTrang`.

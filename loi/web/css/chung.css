@@ -1,6 +1,6 @@
 /* Bộ giao diện chung, nhận diện Hải Phong: xanh navy là chính, vàng chỉ để nhấn, đỏ chỉ cho quá hạn / nguy hiểm */
 :root {
-  --chinh: #1b3a6b; --chinh-dam: #102b4f; --chinh-nhat: #eaf1f9; --chinh-vien: #b9cbe3; --vang-hp: #c9a961; --dong: #80622a; --dong-nhat: #faf5e8;
+  --dau-bang: #1b3a6b; --chinh: #1b3a6b; --chinh-dam: #102b4f; --chinh-nhat: #eaf1f9; --chinh-vien: #b9cbe3; --vang-hp: #c9a961; --dong: #80622a; --dong-nhat: #faf5e8;
   --chu: #1c2a41; --chu-mo: #586680; --nen: #f3f6fa; --mat: #fff; --vien: #e1e7f0; --vien-dam: #c2ccdb;
   --tot: #1f6b41; --tot-nhat: #e5f4ea; --do: #b3261e; --do-nhat: #fdecea; --vang: #7a5100; --vang-nhat: #fdf3da; --xanh: #0b5f91; --xanh-nhat: #e2f1fa;
   /* Màu loạt dữ liệu trong biểu đồ, dùng đúng thứ tự; --m0 = "Khác", kỳ trước */
@@ -64,7 +64,7 @@ a { color: var(--chinh); }
 .khung.gon { grid-template-columns: 64px minmax(0, 1fr); } .gon .ben .hieu .to, .gon .ben a.muc span, .gon .ben h3, .gon .toi button > span:last-child { display: none; } .gon .ben .hieu .nho { display: block; height: 36px; }
 .gon .ben .hieu { margin: 0 2px 4px; } .gon .ben a.muc { justify-content: center; margin-top: 2px; } .gon .ben em { position: absolute; top: 2px; right: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } .gon .toi button { padding: 4px; justify-content: center; }
 .phai { min-width: 0; }
-.tren { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: var(--cao-tren); padding: 0 24px 0 14px; background: #fffffff5; border-bottom: 1px solid var(--vien); }
+.tren { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; height: var(--cao-tren); padding: 0 24px 0 14px; background: var(--mat); border-bottom: 1px solid var(--vien); }
 .tren .ten-man, .tren .chi-dd { display: none; } .tren #them-khach { margin-left: auto; }
 /* Nút thu gọn menu nằm cạnh logo. Màn không cần tìm khách thì bỏ cả thanh trên (máy tính), điện thoại bỏ hai nút tìm và thêm khách */
 .ben { overflow-x: hidden; } .ben #gon { position: absolute; top: 17px; right: 8px; color: #a9bbd4; } .ben #gon:hover { background: #ffffff1f; color: #fff; } .ben .hieu { margin-right: 34px; } .gon .ben #gon { position: static; align-self: center; margin: 0 0 4px; } .gon .ben .hieu { margin-right: 2px; }
@@ -135,7 +135,7 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; min-height:
 @media (max-width: 1180px) { .o-luoi > .r3 { grid-column: span 6; } .o-luoi > .r4, .o-luoi > .r5, .o-luoi > .r7, .o-luoi > .r8 { grid-column: span 12; } }
 .bang { position: relative; background: var(--mat); border: 1px solid var(--vien); border-radius: var(--bo-to); overflow-x: auto; box-shadow: var(--bong); } .khoi .bang { border: 0; border-radius: 0; box-shadow: none; }
 table { width: 100%; border-collapse: collapse; } th { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); text-align: left; white-space: nowrap; } th.phai-chu { text-align: right; } th, td { padding: 10px 14px; border-bottom: 1px solid var(--vien); vertical-align: middle; } tbody tr:last-child > td { border-bottom: 0; }
-.bang > table > thead th { background: #f8fafc; } .khoi .bang > table > thead th { background: none; } .khoi .bang th:first-child, .khoi .bang td:first-child { padding-left: 0; } .khoi .bang th:last-child, .khoi .bang td:last-child { padding-right: 0; } .khoi .bang :is(th, td) { padding-block: 8px; }
+.khoi .bang :is(th, td):first-child { padding-left: 10px; } .khoi .bang :is(th, td):last-child { padding-right: 10px; } .khoi .bang :is(th, td) { padding-block: 8px; }
 tbody tr[data-id] { cursor: pointer; } tbody tr[data-id]:hover { background: #f6f9fd; } td small { display: block; color: var(--chu-mo); }
 .trong { padding: 44px 20px; text-align: center; color: var(--chu-mo); } .trong strong { display: block; color: var(--chu); font-size: 16px; } .trong .nut { margin-top: 14px; }
 /* Phân trang (phanTrang trong core.js) */

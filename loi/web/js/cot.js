@@ -1,19 +1,20 @@
 'use strict';
-/* Hai thứ dùng chung cho bảng:
+/* Ba thứ dùng chung cho bảng:
    1. Thanh cuộn ngang nằm trên đầu bảng. Tự có ở mọi bảng rộng hơn khung, không màn nào phải khai gì.
    2. Xếp và lọc ngay ở tiêu đề cột. Chỉ màn nào có bảng dài, nhiều cột số cần so sánh mới gọi:
         const st = App.cot.moi();
         const COT = [{ k: 'chi', ten: 'Chi phí', v: r => r.chi }, { k: 'tt', ten: 'Trạng thái', v: r => 'Đang bật', loai: 'chon' }];
         ds = App.cot.loc(ds, COT, st);  html`<tr>${COT.map(c => App.cot.th(c, st))}</tr>`;  App.cot.the(COT, st) = hàng thẻ "đang lọc"
         App.cot.gan(host, () => ({ cot: COT, ds, st }), veLai);
-      loai: 'so' (mặc định; gõ từ, đến), 'pt' (số phần trăm, v trả 0..1), 'chu' (gõ chữ để tìm), 'chon' (đánh dấu giá trị). phai: false để canh trái. */
+      loai: 'so' (mặc định; gõ từ, đến), 'pt' (số phần trăm, v trả 0..1), 'chu' (gõ chữ để tìm), 'chon' (đánh dấu giá trị). phai: false để canh trái.
+   3. Tiêu đề đứng yên khi cuộn: tự có ở mọi bảng, tự tránh thanh trên và thanh lọc đang dính. */
 (() => {
   /* ---------- 1. Thanh cuộn ngang trên đầu ---------- */
   const CUON = '.bang, .bc-cuon, .nhiet, .ds-cuon, .hh-cuon, .nl-cuon, .pk-cuon', chuot = matchMedia('(pointer: fine)');
   const datThanh = c => {
     const t = $(':scope > table', c); let b = $(':scope > .cuon-tren', c);
     if (!t) return b?.remove();
-    const rong = chuot.matches && c.clientWidth > 0 && t.offsetWidth > c.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(c).overflowX);
+    const rong = chuot.matches && c.clientWidth > 0 && t.offsetWidth > c.clientWidth + 2 && (c.classList.contains('vua-khung') || /auto|scroll/.test(getComputedStyle(c).overflowX));
     if (!rong) { if (b && c.clientWidth > 0) { b.remove(); c.classList.remove('co-cuon'); } return; }
     if (!b) {
       b = document.createElement('div'); b.className = 'cuon-tren'; b.setAttribute('aria-hidden', 'true'); b.append(document.createElement('i')); t.before(b); c.classList.add('co-cuon');
@@ -23,9 +24,34 @@
     if (Math.abs(c.scrollLeft - b.scrollLeft) > 1) b.scrollLeft = c.scrollLeft;
     if (!c._cuonTren) { c._cuonTren = true; c.addEventListener('scroll', () => { const x = $(':scope > .cuon-tren', c); if (x && Math.abs(c.scrollLeft - x.scrollLeft) > 1) x.scrollLeft = c.scrollLeft; }, { passive: true }); }
   };
-  const doKho = new ResizeObserver(ds => { for (const c of new Set(ds.map(d => d.target.closest(CUON)))) if (c?.isConnected) datThanh(c); });
+
+  /* ---------- Tiêu đề đứng yên ---------- */
+  /* Dính bằng cách nào: '' thôi, để như cũ; 'trong' khung đã có chiều cao riêng nên dính ngay trong khung; 'vua' dính theo trang; 'doc' bảng rộng và dài, tự cuộn trong khung (điện thoại thì không, vì cuộn lồng nhau khó vuốt) */
+  const kieuDinh = ({ rong, khung, cao, man, dt, rieng, tuCuon }) => rieng ? '' : tuCuon ? 'trong' : rong <= khung + 2 ? 'vua' : !dt && cao > man - 144 ? 'doc' : '';
+  /* Các thanh đang dính phía trên bảng cao tới đâu, tính tới khung cuộn gần nhất */
+  const caoDinh = c => {
+    let cao = 0; const o = c.getBoundingClientRect();
+    for (let n = c; n && n !== document.body; n = n.parentElement) {
+      if (n !== c && /auto|scroll|hidden/.test(getComputedStyle(n).overflowY)) break;
+      for (let s = n.previousElementSibling; s; s = s.previousElementSibling) {
+        const k = getComputedStyle(s); if (k.position !== 'sticky' || k.top === 'auto' || !s.offsetHeight) continue;
+        const r = s.getBoundingClientRect(); if (r.left < o.right && r.right > o.left) cao = Math.max(cao, parseFloat(k.top) + s.offsetHeight);
+      }
+    }
+    return cao;
+  };
+  const datDinh = c => {
+    const t = $(':scope > table', c), th = t?.tHead?.rows[0]?.cells[0]; if (!c.clientWidth) return;
+    const co = th && th.getClientRects().length && !c.closest('.dang-phong'), k = co && getComputedStyle(th);
+    const kieu = co ? kieuDinh({ rong: t.offsetWidth, khung: c.clientWidth, cao: t.offsetHeight, man: innerHeight, dt: dienThoai(), rieng: k.position === 'sticky' && k.top !== 'auto', tuCuon: !c.classList.contains('cuon-doc') && getComputedStyle(c).maxHeight !== 'none' }) : '';
+    c.classList.toggle('vua-khung', kieu === 'vua'); c.classList.toggle('cuon-doc', kieu === 'doc'); c.classList.toggle('dinh-dau', !!kieu);
+    if (kieu) c.style.setProperty('--dinh-bang', kieu === 'vua' ? caoDinh(c) + 'px' : 'var(--dinh, 0px)');
+  };
+  /* Thanh lọc có thể dính hay thôi dính giữa chừng (đang chọn nhiều dòng): đo lại lúc bắt đầu cuộn */
+  let cuonLuc = 0; addEventListener('scroll', () => { const n = performance.now(); if (n - cuonLuc > 200) for (const c of $$('.vua-khung')) datDinh(c); cuonLuc = n; }, { passive: true, capture: true });
+  const doKho = new ResizeObserver(ds => { for (const c of new Set(ds.map(d => d.target.closest(CUON)))) if (c?.isConnected) { datThanh(c); datDinh(c); } });
   let hen = 0; const daNgam = new WeakSet();
-  const quet = () => { hen = 0; for (const t of $$('table')) { const c = t.parentElement; if (!c?.matches(CUON) || daNgam.has(t)) continue; daNgam.add(t); doKho.observe(t); doKho.observe(c); datThanh(c); } };
+  const quet = () => { hen = 0; for (const t of $$('table')) { const c = t.parentElement; if (!c?.matches(CUON) || daNgam.has(t)) continue; daNgam.add(t); doKho.observe(t); doKho.observe(c); datThanh(c); datDinh(c); } };
   new MutationObserver(ds => { if (!hen && ds.some(m => m.addedNodes.length)) hen = requestAnimationFrame(quet); }).observe(document.body, { childList: true, subtree: true });
   quet(); /* Trung tâm tải tệp này sau, lúc đó bảng có thể đã vẽ */
 
@@ -94,5 +120,5 @@
     on(host, 'click', '[data-cot-loc]', b => { const c = lay().cot.find(x => x.k === b.dataset.cotLoc); if (c) mo(b, c, lay, lai); });
     on(host, 'click', '[data-cot-bo]', b => { const { st } = lay(); if (b.dataset.cotBo) delete st.loc[b.dataset.cotBo]; else st.loc = {}; lai(); });
   };
-  App.cot = { moi, loc, th, the, gan, docSo };
+  App.cot = { moi, loc, th, the, gan, docSo, kieuDinh };
 })();
