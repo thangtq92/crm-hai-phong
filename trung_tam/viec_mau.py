@@ -47,7 +47,7 @@ MAU = [
         _k('Bảng công chốt trước ngày 3', '', '%', 0, 100, [
             _v('Chốt bảng công tháng trước', 'Nhân sự', 'Mọi ngày thiếu công đều có lý do, bảng công đã khóa', '', ('Lọc ngày thiếu giờ vào, giờ ra', 'Nhắn từng người bổ sung đơn', 'Quản lý duyệt đơn', 'Khóa bảng công'), (), 3)])]},
 ]
-NHIP = [('Đầu quý', 'Giám đốc chọn 1 tới 3 mục tiêu, mỗi mục tiêu 2 tới 4 kết quả đo bằng số'), ('Thứ Hai', 'Mỗi người chọn tối đa 3 việc ưu tiên, việc nào cũng giúp một kết quả'), ('Hằng ngày', 'Tích bước đã xong, vướng thì viết ngay trong phiếu'), ('Thứ Sáu', 'Báo xong, quản lý duyệt, nhập số mới cho kết quả nhập tay')]
+NHIP = [('Đầu quý', 'Giám đốc chọn 1 tới 3 mục tiêu cho công ty, trưởng phòng đề xuất cho phòng mình. Mỗi mục tiêu 2 tới 4 kết quả đo bằng số'), ('Thứ Hai', 'Mỗi người chọn tối đa 3 việc ưu tiên, việc nào cũng giúp một kết quả'), ('Hằng ngày', 'Tích bước đã xong, vướng thì viết ngay trong phiếu'), ('Thứ Sáu', 'Báo xong, quản lý duyệt, nhập số mới cho kết quả nhập tay')]
 
 
 @route('GET', '/tt/api/viec/mau')

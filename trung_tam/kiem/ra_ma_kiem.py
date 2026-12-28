@@ -31,6 +31,7 @@ XAU = {'nối chuỗi': "    x.db.execute('SELECT * FROM a WHERE t=' + x.q['t'])
        'định dạng %': "    x.db.execute('SELECT 1 FROM a WHERE t=%s' % x.body['t'])",
        'điều kiện gom vào danh sách': "    dk = ['1=1']\n    dk.append(f\"t='{x.q.get('t')}'\")\n    x.db.execute('SELECT 1 FROM a WHERE ' + ' AND '.join(dk))",
        'cả gói gửi lên làm tên cột': "    chen(x.db, 'a', x.body)",
+       'tên cột gửi lên ghép với giá trị': "    dk = [f'{c}=?' for c, v in zip(x.body['cot'], (1, 2)) if v]\n    x.db.execute('SELECT 1 FROM a WHERE ' + ' AND '.join(dk))",
        'chỉ kiểm ở một nhánh': "    t = x.q.get('t')\n    if x.q.get('k'):\n        if t not in ('a', 'b'):\n            raise ValueError\n    x.db.execute('SELECT ' + t)"}
 TOT = {'tham số ?': "    x.db.execute('SELECT * FROM a WHERE t=?', (x.q['t'],))",
        'danh sách dấu ?': "    ids = x.body['ids']\n    x.db.execute(f\"SELECT * FROM a WHERE id IN({','.join('?' * len(ids))})\", ids)",
@@ -38,6 +39,7 @@ TOT = {'tham số ?': "    x.db.execute('SELECT * FROM a WHERE t=?', (x.q['t'],)
        'tra bảng của mã': "    x.db.execute('SELECT * FROM a ORDER BY ' + {'a': 'ngay'}.get(x.q.get('t'), 'id'))",
        'đổi ra số': "    x.db.execute(f\"SELECT * FROM a LIMIT {int(x.q['n'])}\")",
        'điều kiện hằng, giá trị riêng': "    dk, ts = [], []\n    for c, v in (('a=?', x.q.get('a')), ('b=?', x.q.get('b'))):\n        if v:\n            dk.append(c)\n            ts.append(v)\n    x.db.execute('SELECT 1 FROM a WHERE ' + ' AND '.join(dk), ts)",
+       'tên cột của mã ghép với giá trị gửi lên': "    gt = [x.q.get('a'), x.q.get('b')]\n    dk = [f'{c}=?' for c, v in zip(('a', 'b'), gt) if v]\n    x.db.execute('SELECT 1 FROM a WHERE ' + ' AND '.join(dk), gt)",
        'tên cột do mã đặt': "    chen(x.db, 'a', dict(ten=x.body['ten'], so=1))"}
 
 

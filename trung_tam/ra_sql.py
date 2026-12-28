@@ -3,7 +3,7 @@
 Nhãn của từng giá trị: xem ra_nhan.py. Coi là sạch: đã đổi ra số, đã so với danh sách trắng, tra trong bảng của mã, đi qua dấu ?. Không theo tệp tải lên (x.raw): qua nhiều lớp đọc tệp, báo ra toàn nhầm."""
 import ast
 
-from ra_nhan import BAN, DS, SACH, doc, gop, phang, trong
+from ra_nhan import BAN, DS, SACH, doc, gop, la_zip, phang, trong
 
 SO = {'int', 'float', 'len', 'bool', 'round', 'abs', 'sum', 'isinstance', 'hash', 'ord', 'range', 'id', 'any', 'all', 'dumps', 'fromisoformat', 'strptime', 'isdigit', 'count', 'startswith', 'endswith', 'token_hex', 'hexdigest', 'execute', 'executemany', 'executescript'}
 KIEM = {'fullmatch', 'fromisoformat', 'strptime'}  # sai dạng thì dừng, qua được là đúng dạng
@@ -151,6 +151,9 @@ class Khung:
         elif isinstance(it, ast.Call) and isinstance(it.func, ast.Attribute) and it.func.attr == 'items' and isinstance(d, ast.Tuple) and len(d.elts) == 2:
             self.gan(d.elts[0], v & {'c'})  # tên cột do mã đặt, chỉ giá trị là của người dùng
             self.gan(d.elts[1], doc(v))
+        elif la_zip(d, it):  # zip(tên cột của mã, giá trị gửi lên): mỗi biến chỉ nhận nhãn của đúng danh sách nó lấy
+            for a, b in zip(d.elts, it.args):
+                self.gan(a, phang(self.tinh(b)))
         else:
             self.gan(d, phang(v))
 
@@ -163,10 +166,8 @@ class Khung:
             return (set().union(*(d[0] for d in ds)), set()) if isinstance(n.op, ast.And) else (set(), set().union(*(d[1] for d in ds)))
         if isinstance(n, ast.Compare) and len(n.ops) == 1 and not phang(self.tinh(n.comparators[0])):
             t = {self.lan.chu(n.left)}
-            if isinstance(n.ops[0], (ast.In, ast.Eq)):
-                return t, set()
-            if isinstance(n.ops[0], (ast.NotIn, ast.NotEq)):
-                return set(), t
+            if isinstance(n.ops[0], (ast.In, ast.Eq, ast.NotIn, ast.NotEq)):
+                return (t, set()) if isinstance(n.ops[0], (ast.In, ast.Eq)) else (set(), t)
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
             if n.func.attr in KIEM and n.args:
                 return {self.lan.chu(n.args[-1])}, set()
