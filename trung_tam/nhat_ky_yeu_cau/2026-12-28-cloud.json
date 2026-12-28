@@ -1026,5 +1026,29 @@
     "luc": "2026-12-28T23:44"
    }
   ]
+ },
+ {
+  "id": "cloud-2812-lo-trinh",
+  "luc": "2026-12-28T23:58",
+  "xong_luc": "2026-12-28T23:58",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Tôi muốn phát triển CRM có chiều sâu giải quyết bài toán quản lý, quản trị doanh nghiệp và kinh doanh + marketing cần phát triển tiếp các tính năng gì? Lộ trình ntn và tính năng nào quan trọng?",
+  "ket_qua": "Đề xuất bốn đợt: lãi thật và tiền về, giữ khách và tự động chăm, quản trị bằng ngân sách và phê duyệt, dự báo. Làm Lãi thật theo đơn trước.",
+  "loai_vd": "cho",
+  "van_de": "Giá vốn, chi phí cố định, tiền đối soát chưa đủ trong CRM.",
+  "giai_phap": "Chủ dự án chốt nguồn giá vốn và chi phí trước khi làm.",
+  "tien_trinh": [
+   {
+    "ten": "Đề xuất",
+    "luc": "2026-12-28T23:58"
+   }
+  ]
  }
 ]
