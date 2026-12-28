@@ -14,6 +14,9 @@ Dự án dùng Python thư viện chuẩn, SQLite và JavaScript thuần. Không
 
 ## 2. Cấu trúc
 - Tách lớp: hàm `@route` chỉ nhận, kiểm dữ liệu vào, trả kết quả. Phép tính nghiệp vụ và câu truy vấn nằm ở hàm riêng, gọi lại được.
+- Lớp một chiều: màn hình (`api_*.py`) gọi vào trong. Tệp không tên `api_*` không được nạp từ `api_*`, kể cả nạp trong hàm. Phần hai nơi cùng cần thì đặt ở tệp lớp trong, ví dụ `bc_chung.py`, `don_kho.py`, `doc_xlsx.py`.
+- Nhóm kiểm `lop` tự chặn hai việc: gọi ngược mới, và hàm `@route` mới viết SQL ngay trong hàm. Chỗ cũ nằm ở `moc_lop.json`, chỉ được bớt; sửa bớt thì chạy `python -X utf8 -B loi/kiem/lop.py ghi`. Không tự nâng mốc để qua bài kiểm.
+- Bỏ dấu tiếng Việt: `core.bo_dau` để tìm kiếm, `core.bo_dau_cau` để so tên cột, tên nhãn. Không viết hàm mới.
 - Tệp mới không quá 300 dòng. Tệp cũ đã dài thì tách khi có việc phải sửa nhiều ở đó, có phép kiểm che trước, mỗi lần một tệp.
 - Ghi rõ dữ liệu vào và ra của API trong `loi/GIAO-KEO.md`. Không đổi dạng trả về đang dùng.
 - `loi/` không có tên dự án. Khác nhau giữa các dự án thì để trong `du_an/<ma>/`.

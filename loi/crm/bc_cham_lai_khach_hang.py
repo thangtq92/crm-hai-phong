@@ -12,7 +12,7 @@ from functools import lru_cache
 from itertools import accumulate
 
 from . import hang
-from .api_bao_cao import _nguoi
+from .bc_chung import _nguoi
 from .ban_do import CHUA_RO, CHUA_RO_KENH, TEN_TINH, _kenh, _phieu, tinh_cua
 from .bc_khach_hang import IT_MAU, dong_khach
 from .bc_san_pham import _giua

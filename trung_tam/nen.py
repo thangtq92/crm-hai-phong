@@ -6,6 +6,7 @@ import re
 import secrets
 import sqlite3
 import threading
+import unicodedata
 from contextlib import contextmanager
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục crm-hai-phong
@@ -248,3 +249,8 @@ def bam_mk(pw, salt=None):
 
 def dung_mk(pw, luu):
     return bool(luu) and secrets.compare_digest(bam_mk(pw, luu.split('$')[0]), luu)
+
+
+def khong_dau(s):
+    s = unicodedata.normalize('NFD', str(s).lower().replace('đ', 'd'))
+    return ''.join(c for c in s if not unicodedata.combining(c))

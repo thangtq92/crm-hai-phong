@@ -7,7 +7,7 @@ import datetime as dt
 import json
 import random
 
-from crm.api_diem import TOI_DA, xep_loai
+from crm.diem import TOI_DA, xep_loai
 from crm.core import MOC_FOLLOW, bay_gio, cai_dat, chen, cong_ngay, hom_nay
 from crm.mau_bo import nhan_xet
 from crm.mau_khach import Khach

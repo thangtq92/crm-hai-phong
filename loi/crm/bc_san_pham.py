@@ -9,7 +9,7 @@ from collections import Counter
 from itertools import combinations
 
 from . import du_an, hang
-from .api_bao_cao import TOP_SP
+from .bc_chung import TOP_SP
 from .bc_chung import DON, MUA, Ky
 from .core import bo_dau, route, rows
 from .doanh_so import MUA_LAI

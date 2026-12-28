@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import api_anh, api_mau, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
+from . import anh, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 if du_an.DV:
     from . import dich_vu, dv_noi_bo
@@ -83,7 +83,7 @@ def luu_nguoi(db, b, q):
     if not isinstance(d['role'], str) or not db.execute('SELECT 1 FROM vai_tro WHERE id=?', (d['role'],)).fetchone():
         raise Loi('Chọn vai trò')
     if 'anh' in b:
-        d['anh'] = api_anh.ma_hop_le(b['anh'])
+        d['anh'] = anh.ma_hop_le(b['anh'])
     if 'gioi' in b:
         if b['gioi'] not in ('', 'nam', 'nu'):
             raise Loi('Giới tính chưa đúng')
@@ -217,7 +217,7 @@ def tu_sua(db, b, q):
 
 
 def mau(db, b, q):
-    return api_mau.dem(db)
+    return mau_kho.dem(db)
 
 
 def mau_tao(db, b, q):
@@ -225,14 +225,14 @@ def mau_tao(db, b, q):
     ql = one(db.execute("SELECT * FROM users WHERE id=? AND active=1", (doc_int(b.get('nguoi'), 'Mã người'),)))
     if not ql:
         raise Loi('Chưa có người quản lý trong dự án')
-    so = api_mau.tao_moi(db, ql)
+    so = mau_kho.tao_moi(db, ql)
     nhat_ky(db, None, 'Nhập dữ liệu mẫu từ Trung tâm', f"{so} {'hạng mục' if du_an.DV else 'khách'} mẫu")
     return {'so': so}
 
 
 def mau_xoa(db, b, q):
     """Chủ hệ thống xóa mọi dữ liệu mẫu để chạy thật. giu: nhân viên đang nối với tài khoản, không xóa."""
-    so = api_mau.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
+    so = mau_kho.xoa_het(db, [doc_int(i, 'Mã người') for i in b.get('giu') or []])
     nhat_ky(db, None, 'Xóa dữ liệu mẫu từ Trung tâm', f"{so['khach']} khách, {so['don']} đơn, {so['nv']} nhân viên")
     return so
 

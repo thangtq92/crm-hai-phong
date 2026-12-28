@@ -1,26 +1,12 @@
 """API chấm điểm cuộc gọi theo 10 tiêu chí của sổ tay."""
 import json
 
-from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, kich_ban, one, route, rows, sua
+from .diem import CHUA_DU, TOI_DA, xep_loai
+from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, one, route, rows, sua
 
 # Điểm tối đa từng tiêu chí, theo sổ tay của dự án (kich_ban.json, mục cham_diem); thiếu thì theo khung chung
-TOI_DA = [int(t['toi_da']) for t in kich_ban().get('cham_diem') or ()] or [5, 15, 10, 10, 10, 10, 15, 10, 10, 5]
-CHUA_DU = 'Chưa chấm đủ'
 XEP_LOAI = ('Xuất sắc', 'Tốt', 'Đạt', 'Chưa đạt', 'Không đạt', CHUA_DU)
 VI_PHAM = ('Chưa xác nhận', 'Có', 'Không')
-
-
-def xep_loai(points, violation):
-    """Chỉ xếp loại khi đủ 10 điểm và đã xác nhận vi phạm. Trả (tổng, xếp loại)."""
-    tong = sum(points.values())
-    if len(points) < len(TOI_DA) or violation not in ('Có', 'Không'):
-        return tong, CHUA_DU
-    if violation == 'Có':
-        return tong, 'Không đạt'
-    for muc, ten in ((90, 'Xuất sắc'), (85, 'Tốt'), (70, 'Đạt')):
-        if tong >= muc:
-            return tong, ten
-    return tong, 'Chưa đạt'
 
 
 def _theo_tieu_chi(v, ten):

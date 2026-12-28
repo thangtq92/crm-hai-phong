@@ -10,7 +10,7 @@ LUC_CHO = "COALESCE(NULLIF(o.closed_at,''),NULLIF(o.delivered,''),o.created)"  #
 
 # ---------- Thu tiền ----------
 def _chua_thu(db, ng, pos):
-    from ..api_don import CHUA_THU  # muộn: api_don kéo theo nhiều phần khác
+    from ..don_so import CHUA_THU  # muộn: api_don kéo theo nhiều phần khác
     ds = lay(db, f"{CHUA_THU} AND o.total>0 AND o.nguon{'=' if pos else '<>'}? AND {LUC_CHO}<?", (pc.NGUON, cong_ngay(hom_nay(), -ng['ngay'])), f', o.pay, {LUC_CHO} luc')
     return gon([dong(r, f"Giao xong {so_ngay(r['luc'])} ngày, {r['pay']}" if r['status'] == pc.XONG else f"Chuyển khoản chưa vào, lên đơn {so_ngay(r['luc'])} ngày, {r['status'].lower()}") for r in ds])
 

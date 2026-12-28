@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOC = os.path.dirname(ROOT)
 MA = r"""import sys, json; sys.path.insert(0, sys.argv[1])
 import datetime as dt
-from crm import core, du_an, api_mau, noi_bo, rules
+from crm import core, du_an, mau_kho, noi_bo, rules
 if du_an.DV:
     from crm import dich_vu
 else:
@@ -27,7 +27,7 @@ with core.LOCK:
     kq['tao'] = goi(db, '/noi-bo/mau/tao', nguoi=ql)['so']; db.commit()
     try: goi(db, '/noi-bo/mau/tao', nguoi=ql); kq['hai_lan'] = 200
     except core.Loi as e: kq['hai_lan'] = e.code
-    kq['dem'] = api_mau.dem(db)
+    kq['dem'] = mau_kho.dem(db)
     kq['tk'] = mot("SELECT COUNT(*) FROM users WHERE mau=1 AND (username IS NOT NULL OR pw IS NOT NULL)")
     if du_an.DV:
         kq['tt'] = [r[0] for r in db.execute('SELECT DISTINCT tt FROM dv_hm ORDER BY 1')]
@@ -48,11 +48,11 @@ with core.LOCK:
         kq['o'] = {t['khoa']: mot(f"SELECT COUNT(DISTINCT {t['khoa']}) FROM customers") for t in du_an.TRUONG}
         kq['rieng'] = [w for w in ('gội', 'tóc', 'chai', 'da đầu') if mot("SELECT COUNT(*) FROM activities WHERE instr(content,?)", w)]
         that = core.chen(db, 'customers', dict(name='Khách thật', phone='0911222333', owner_id=mot('SELECT id FROM users WHERE mau=1 LIMIT 1'), created=nay, updated=nay)); db.commit()
-        kq['nut'] = api_mau._tao_duoc(db)
+        kq['nut'] = mau_kho._tao_duoc(db)
     goi(db, '/noi-bo/mau/xoa'); db.commit()
     bang = 'dv_hm' if du_an.DV else 'customers'
     kq['giu_that'] = [mot(f'SELECT COUNT(*) FROM {bang}'), mot(f"SELECT {'lam_id' if du_an.DV else 'owner_id'} IS NULL FROM {bang} WHERE id=?", that)]
-    kq['nut_sau'] = api_mau._tao_duoc(db)
+    kq['nut_sau'] = mau_kho._tao_duoc(db)
     try: goi(db, '/noi-bo/mau/tao', nguoi=ql); kq['khi_that'] = 200
     except core.Loi as e: kq['khi_that'] = e.code
     db.rollback(); db.execute(f'DELETE FROM {bang} WHERE id=?', (that,)); db.commit()

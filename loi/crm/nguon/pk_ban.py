@@ -145,3 +145,9 @@ def ghi(db, ch, d):
 
 def ten_nguon(db, shop):
     return {r['id']: r['ten'] for r in rows(db.execute('SELECT id,ten FROM pos_nguon WHERE shop=?', (shop,)))}
+
+
+def _camp(db, shop):
+    """(mọi chiến dịch, {mã quảng cáo: chiến dịch}, {mã hoặc tên: chiến dịch})."""
+    ds = rows(db.execute('SELECT * FROM pos_camp WHERE shop=?', (shop,)))
+    return ds, {q: c for c in ds for q in json.loads(c['qc'])}, {**{c['ten']: c for c in ds}, **{c['id']: c for c in ds}}

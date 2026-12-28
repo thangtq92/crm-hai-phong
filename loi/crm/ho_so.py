@@ -10,7 +10,8 @@ import datetime as dt
 import json
 
 from . import du_an
-from .core import Loi, bo_dau, chuoi, doc_int, ngay_vn
+from .core import Loi, bo_dau, bo_dau_cau, chuoi, doc_int, ngay_vn
+from .doc_xlsx import doc_ngay_o
 
 O = du_an.O
 HIEN = [t for t in du_an.TRUONG if not t.get('an')]
@@ -126,8 +127,7 @@ def loc(q):
 
 def tu_tep(t, s):
     """Chữ trong ô Excel -> (giá trị gửi lên hoặc None, True nếu hiểu hết). Không hiểu hết thì nơi gọi giữ chữ gốc vào ghi chú."""
-    from .api_nhap import bo_dau, doc_ngay_o  # bản bỏ cả dấu câu
-    k, lc, x = t['kieu'], t.get('lua_chon'), bo_dau(s)
+    k, lc, x = t['kieu'], t.get('lua_chon'), bo_dau_cau(s)
     if k == 'co':
         return (1, True) if x in ('1', 'x', 'co', 'yes', 'true', 'dung') else (0, x in ('0', 'khong', 'no', 'false', 'sai'))
     if k == 'ngay':
@@ -137,16 +137,16 @@ def tu_tep(t, s):
         n = s.replace('.', '').replace(',', '').replace(' ', '')
         return (int(n), True) if n.isdecimal() and len(n) < 11 else (None, False)
     if k == 'chon':
-        v = next((c for c in lc if bo_dau(c) == x), None)
+        v = next((c for c in lc if bo_dau_cau(c) == x), None)
         return v, v is not None
     if k == 'nhieu':
         # "Khô xơ / dễ gãy; bạc sớm": khớp nguyên tên trước, rồi từng vế của tên
-        ve = {**{bo_dau(p): m for m, n in lc.items() for p in n.split('/') if p.strip()}, **{bo_dau(m): m for m in lc}, **{bo_dau(n): m for m, n in lc.items()}}
+        ve = {**{bo_dau_cau(p): m for m, n in lc.items() for p in n.split('/') if p.strip()}, **{bo_dau_cau(m): m for m in lc}, **{bo_dau_cau(n): m for m, n in lc.items()}}
         chon, het = set(), True
         for doan in s.replace('\n', ',').replace(';', ',').split(','):
-            for p in [doan] if bo_dau(doan) in ve else doan.split('/'):
-                if bo_dau(p) in ve:
-                    chon.add(ve[bo_dau(p)])
+            for p in [doan] if bo_dau_cau(doan) in ve else doan.split('/'):
+                if bo_dau_cau(p) in ve:
+                    chon.add(ve[bo_dau_cau(p)])
                 elif p.strip():
                     het = False
         return [m for m in lc if m in chon] or None, het

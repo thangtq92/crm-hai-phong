@@ -581,7 +581,7 @@ def _co_san(db, cid, n):
 
 def _don_moi(db, ch, n, sdt, uid):
     from . import pk_gop  # muộn để khỏi vòng
-    from ..api_don import _so_moi
+    from ..don_kho import _so_moi
     cu, nghi = n['tao'] < ch['moc_bat'], None
     if pk_gop.bat():
         san, nghi = pk_gop.tim(db, n, sdt)

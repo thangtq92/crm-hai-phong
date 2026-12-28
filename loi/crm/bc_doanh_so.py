@@ -2,8 +2,8 @@
 Đơn đổi hàng chỉ góp tiền thu thêm (tien_doi), không đếm vào số đơn."""
 import datetime as dt
 
-from .api_bao_cao import _gop
-from .api_don import CHUA_THU
+from .bc_chung import _gop
+from .don_so import CHUA_THU
 from .bc_chung import DON, Ky
 from .core import bo_dau, cong_ngay, hom_nay, route, rows
 from .doanh_so import HONG, MUA_LAI, han_truoc, sql_giao, sql_thu

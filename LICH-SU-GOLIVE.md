@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.70 (đang chạy)** | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
+| **3.71 (đang chạy)** | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
+| 3.70 | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
 | 3.69 | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
 | 3.68 | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
 | 3.67 | 28/12/2026 02:08 | Xuất đơn hàng, báo cáo ra Excel: chọn cột, cột mặc định, quyền xuất riêng | gfec6884f |
@@ -98,6 +99,24 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.71, 28/12/2026 09:39
+
+**Cập nhật**
+- Đặt mật khẩu mới: CRM không nhận mật khẩu dễ đoán như 12345678, matkhau123, số điện thoại, hay trùng tên. Mật khẩu đang dùng vẫn vào bình thường.
+- Bên trong: mã chia lớp một chiều, có bài kiểm tự chặn khi gọi ngược hoặc đặt trùng tên. Màn hình không đổi.
+- Bộ thử tấn công thứ hai, 21 phép: bấm cùng lúc, dùng mã của người khác, gửi thừa trường, dữ liệu dị dạng, tắt ngang lúc đang ghi.
+
+**Đã sửa lỗi**
+- Xử lý đơn hàng loạt và lưu vai trò báo lỗi hệ thống khi nhận dữ liệu sai kiểu, nay báo gọn.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Chưa có đăng nhập hai lớp. Người đang dùng mật khẩu dễ đoán vẫn dùng tiếp cho tới khi đổi.
+- 13 chỗ gọi ngược riêng của Msmile chưa sửa, không ảnh hưởng người dùng.
+- Bản quay lại: `/root/truoc-gdd6de83b.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.70, 28/12/2026 09:20
 

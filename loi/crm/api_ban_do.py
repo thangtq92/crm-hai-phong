@@ -3,7 +3,7 @@ import json
 import re
 
 from . import ban_do
-from .api_bao_cao import _ky
+from .bc_chung import _ky
 from .core import Loi, chuoi, nhat_ky, route
 
 

@@ -11,7 +11,7 @@ import socket
 import ssl
 
 from . import goi_ban, goi_thue, linh_vuc, nen, tep, tinh_nang
-from .api_du_an import _ghi_tep, _ra_json
+from .ghi_dia import _ghi_tep, _ra_json
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
 NOI = os.path.join(os.path.dirname(nen.DU_LIEU), 'khach')
