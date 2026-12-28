@@ -1,4 +1,5 @@
 """Bản đồ bộ não: nạp, che thông tin nhạy cảm, đánh dấu mục mới, ai xem được gì, nút Cập nhật từ Claude. Dữ liệu trong bài đều là bịa."""
+import gzip
 import json
 import os
 import re
@@ -137,8 +138,14 @@ with C.May(8799) as m:
     # Bối cảnh: mỗi bối cảnh đủ mã vẽ, hình xem thử và kiểu nền
     js = open(os.path.join(GOC, 'trung_tam/web/js/bo-nao-canh.js'), encoding='utf-8').read()
     css = open(os.path.join(GOC, 'trung_tam/web/css/bo-nao-canh.css'), encoding='utf-8').read()
-    canh = re.findall(r"\{ ma: '(\w+)', ten:", js)
-    m.kt('bốn bối cảnh đều có hình xem thử, nền riêng', len(canh) == 4 and all(os.path.isfile(os.path.join(GOC, f'trung_tam/web/img/nao-canh-{c}.jpg')) and (c == 'dem' or f'.bn-san.canh-{c}' in css) for c in canh), canh)
+    canh = re.findall(r"\{ ma: '([\w-]+)', ten:", js)
+    m.kt('sáu bối cảnh đều có hình xem thử, nền riêng', len(canh) == 6 and all(os.path.isfile(os.path.join(GOC, f'trung_tam/web/img/nao-canh-{c}.jpg')) and (c == 'dem' or re.search(rf'\.bn-san(\.|:is\([^)]*\.)canh-{c}\b', css)) for c in canh), canh)
+    vu = re.findall(r"ma: '([\w-]+)'[^}]*vu: true", js)
+    tep_vu = [open(os.path.join(GOC, f'trung_tam/web/js/bo-nao-{t}.js'), encoding='utf-8').read() for t in ('bau-troi', 'ngan-ha', 'hanh-tinh', 'vu-tru')]
+    nen = sum(len(gzip.compress(t.encode('utf-8'), 9)) for t in tep_vu)
+    m.kt('hai cảnh vũ trụ: mã tải riêng, mỗi tệp dưới 300 dòng, nén chưa tới 25 KB', vu == ['ngan-ha', 'hanh-tinh'] and all(t.count('\n') < 300 for t in tep_vu) and nen < 25000, (vu, nen))
+    m.kt('cảnh vũ trụ không nằm trong gói nào của Trung tâm', not any(f"'bo-nao-{t}" in open(os.path.join(GOC, 'trung_tam/tep.py'), encoding='utf-8').read() for t in ('bau-troi', 'ngan-ha', 'hanh-tinh', 'vu-tru')))
+    m.kt('bối cảnh ban đầu vẫn là Mây sớm, máy không vẽ được thì về cảnh đó', "MAC_DINH = 'may'" in js and 'veMacDinh' in open(os.path.join(GOC, 'trung_tam/web/js/bo-nao.js'), encoding='utf-8').read())
 
     # Quyền
     m.kt('nhân viên không vào được phần làm việc', [a.get('/tt/api/bo-nao/het')[0], dat(a, ghim=1)[0], ch(a)[0], a.post('/tt/api/bo-nao/noi-viec', {})[0]] == [403] * 4)

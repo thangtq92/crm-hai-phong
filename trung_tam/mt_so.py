@@ -19,7 +19,20 @@ NGUON = {
     'hoan': ('Tỷ lệ đơn hoàn, hủy', '%', False, 'Đơn hoàn và hủy trong quý, chia cho số đơn bán cộng số đơn hoàn và hủy', ''),
     'dung_hen': ('Việc chăm khách làm đúng hẹn', '%', False, 'Việc làm đúng hẹn, chia cho việc tới hạn trong quý', ''),
     'mua_lai': ('Khách đã mua quay lại mua tiếp', '%', False, 'Khách có từ 2 đơn thành công, chia cho mọi khách đã mua, tính tới hôm nay', ''),
+    'gia_don': ('Giá trị một đơn', 'nghìn', False, 'Doanh số chia cho số đơn bán trong kỳ', ''),
+    'ads_ty': ('Tiền quảng cáo trên doanh số', '%', False, 'Tiền quảng cáo chia cho doanh số cả dự án trong kỳ', ''),
+    'tin': ('Khách nhắn tin từ quảng cáo', 'khách', True, 'Cộng số người nhắn tin mà nguồn quảng cáo báo về', ''),
+    # Dự án Dịch vụ, xem dv_noi_bo.trong_ky
+    'hm_nt': ('Hạng mục được nghiệm thu', 'hạng mục', True, 'Đếm hạng mục chuyển sang Đã xong trong kỳ', ''),
+    'hm_han': ('Hạng mục làm xong đúng hạn', '%', False, 'Hạng mục gửi duyệt không trễ hạn, chia cho hạng mục tới hạn trong kỳ', ''),
+    'hm_lan_dau': ('Hạng mục được duyệt ngay lần đầu', '%', False, 'Hạng mục chỉ gửi duyệt một lần, chia cho hạng mục nghiệm thu trong kỳ', ''),
+    'kpi_dat': ('Chỉ số cam kết với khách đạt mức', '%', False, 'Chỉ số đúng tiến độ, chia cho chỉ số đã có mức và có số, ở tháng mới nhất của kỳ', ''),
 }
+DV = ('hm_nt', 'hm_han', 'hm_lan_dau', 'kpi_dat')
+# chinh: kết quả cuối; dan: làm được cái này thì kết quả cuối mới tới; giu: giữ chất lượng, không để hỏng khi tăng
+NHOM = {'doanh_so': 'chinh', 'tien_cu': 'chinh', 'hm_nt': 'chinh', 'kpi_dat': 'chinh', 'hoan': 'giu', 'ads_ty': 'giu', 'hm_lan_dau': 'giu'}
+XUONG = ('hoan', 'ads_ty')  # càng thấp càng tốt
+RIENG = {'doanh_so': ('tien', 1e6), 'don': ('don', 1), 'hm_nt': ('xong', 1)}  # tách được phần của từng người: ô ở danh sách người của dự án
 THEM_NGAY = 7  # hết quý vẫn cập nhật thêm vài ngày vì đơn cuối quý còn hoàn
 _loi, _dang = {}, threading.Lock()  # kết quả -> lý do chưa lấy được số lần gần nhất
 
@@ -36,12 +49,30 @@ def doc_quy(v):
     return v
 
 
+def doc_ky(v):
+    """Kỳ của mục tiêu: '2027-1' là quý 1, '2027-0' là cả năm."""
+    v = str(v or '')
+    return v if re.fullmatch(r'20\d\d-0', v) else doc_quy(v)
+
+
+def la_nam(q):
+    return q[5] == '0'
+
+
+def chu_ky(q):
+    return f'Năm {q[:4]}' if la_nam(q) else f'Quý {q[5]}/{q[:4]}'
+
+
 def cong_quy(q, n):
+    if la_nam(q):
+        return f'{int(q[:4]) + n}-0'
     y, k = divmod(int(q[:4]) * 4 + int(q[5]) - 1 + n, 4)
     return f'{y}-{k + 1}'
 
 
 def khoang(q):
+    if la_nam(q):
+        return f'{q[:4]}-01-01', f'{q[:4]}-12-31'
     y, m = int(q[:4]), int(q[5]) * 3
     return f'{y}-{m - 2:02d}-01', f'{y}-{m:02d}-{calendar.monthrange(y, m)[1]}'
 
@@ -57,14 +88,21 @@ def nhip(q):
 
 
 # ---------- Tính một chỉ số ----------
-def cac_du_an(ma):
-    """Các dự án của một kết quả: một mã, hoặc '' = mọi dự án đang bật."""
-    return [r[0] for r in nen.db().execute("SELECT ma FROM du_an WHERE bat=1 AND (?='' OR ma=?) ORDER BY thu_tu,id", (ma, ma)) if du_an.loai(r[0]) != 'dich_vu']  # dự án Dịch vụ không có số bán hàng
+def cac_du_an(ma, dv=False):
+    """Các dự án của một kết quả: một mã, hoặc '' = mọi dự án đang bật. Dự án Dịch vụ không có số bán hàng, dv=True thì chỉ lấy loại đó."""
+    return [r[0] for r in nen.db().execute("SELECT ma FROM du_an WHERE bat=1 AND (?='' OR ma=?) ORDER BY thu_tu,id", (ma, ma)) if (du_an.loai(r[0]) == 'dich_vu') == dv]
 
 
 def _phan(nguon, k):
     """(tử, mẫu) của một dự án; mẫu None nếu là số cộng dồn. None: dự án chưa có số này."""
-    nay = k['nay']
+    nay, ads = k['nay'], k['nay'].get('ads') or {}
+    if nguon in DV:
+        d = (k.get('dich_vu') or {}).get('ky')
+        cap = {'hm_nt': ('nghiem_thu', None), 'hm_han': ('dung_han', 'den_han'), 'hm_lan_dau': ('lan_dau', 'nghiem_thu'), 'kpi_dat': ('kpi_dat', 'kpi')}[nguon]
+        return d and (d[cap[0]], cap[1] and d[cap[1]])
+    if nguon in ('gia_don', 'ads_ty', 'tin'):
+        a, b = {'gia_don': (nay.get('tien'), nay.get('don')), 'ads_ty': (ads.get('chi'), nay.get('tien')), 'tin': (ads.get('tin'), 0)}[nguon]
+        return None if a is None or b is None else (a, None if nguon == 'tin' else b)
     if nguon == 'tien_cu':
         return None if nay.get('tien_cu') is None else (nay['tien_cu'] / 1e6, None)
     if nguon == 'hoan':
@@ -74,12 +112,29 @@ def _phan(nguon, k):
     return None if a is None or b is None else (a, b)
 
 
-def tinh(nguon, ma, tu, den, kho=None):
+def _rieng(nguon, ds, tu, den, kho, nguoi):
+    """Phần của riêng những tài khoản `nguoi` trong các dự án ds."""
+    o, noi = ','.join('?' * len(nguoi)), {}
+    for ma, i in nen.db().execute(f'SELECT d.ma,v.nguoi_id FROM thanh_vien v JOIN du_an d ON d.id=v.du_an_id WHERE v.nguoi_id IS NOT NULL AND v.tai_khoan_id IN({o})', sorted(nguoi)):
+        noi.setdefault(ma, set()).add(i)
+    ds = [m for m in ds if m in noi]
+    if not ds:
+        return None, 'Người đứng tên chưa có hồ sơ trong dự án này'
+    (cot, chia), so = RIENG[nguon], kho or toan_canh._hoi_het(ds, tu, den)
+    hong = [so[m] for m in ds if isinstance(so[m], str)]
+    if hong:
+        return None, hong[0]
+    return round(sum((n.get(cot) or 0) for m in ds for n in so[m]['nguoi'] if n.get('id') in noi[m]) / chia, 1), ''
+
+
+def tinh(nguon, ma, tu, den, kho=None, nguoi=None):
     """(giá trị hoặc None, lý do không có). Tỷ lệ của nhiều dự án = cộng tử chia cộng mẫu, không lấy trung bình các tỷ lệ.
-    kho: số của các dự án đã hỏi sẵn cho đúng kỳ này."""
-    ds = cac_du_an(ma)
+    kho: số của các dự án đã hỏi sẵn cho đúng kỳ này. nguoi: chỉ tính phần của những tài khoản này."""
+    ds = cac_du_an(ma, nguon in DV)
     if not ds:
         return None, 'Dự án đang tắt'
+    if nguoi is not None:
+        return _rieng(nguon, ds, tu, den, kho, nguoi)
     cot = NGUON[nguon][4]
     if cot:
         o = ','.join('?' * len(ds))
@@ -97,29 +152,44 @@ def tinh(nguon, ma, tu, den, kho=None):
         tong, mau = tong + p[0], None if p[1] is None else mau + p[1]
     if mau is None:
         return round(tong, 1), ''
-    return (round(tong * 100 / mau, 1), '') if mau else (None, 'Chưa có đơn hay việc nào để tính')
+    return (round(tong * (.001 if nguon == 'gia_don' else 100) / mau, 1), '') if mau else (None, 'Chưa có đơn hay việc nào để tính')
+
+
+def _hoi_du_an(k):
+    """Kết quả này phải hỏi dự án, không cộng được từ so_ngay."""
+    return bool(k['rieng']) or not NGUON[k['nguon']][4]
+
+
+def pham_vi(ds):
+    """{id kết quả: các tài khoản được tính} cho những kết quả chỉ tính phần riêng của người hoặc của phòng đứng tên."""
+    phong = {}
+    if any(k['rieng'] and k['cap'] == 'ph' for k in ds):
+        for r in N.db().execute('SELECT phong_id,tai_khoan_id FROM nhan_vien WHERE phong_id IS NOT NULL AND tai_khoan_id IS NOT NULL'):
+            phong.setdefault(r[0], set()).add(r[1])
+    return {k['id']: frozenset(phong.get(k['phong_id'], ()) if k['cap'] == 'ph' else {k['mt_ai']}) for k in ds if k['rieng']}
 
 
 def lam_tuoi(ids=None):
-    """Lấy lại số của các kết quả tự lấy. ids: chỉ những kết quả này (vừa lưu); bỏ trống: mọi kết quả của quý đang chạy."""
+    """Lấy lại số của các kết quả tự lấy. ids: chỉ những kết quả này (vừa lưu); bỏ trống: mọi kết quả của quý đang chạy, quý vừa xong và của năm."""
     nay = N.nay()
-    ds = [k for k in rows(nen.db().execute("SELECT k.id,k.nguon,k.ma,m.quy FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id WHERE k.bo=0 AND m.bo=0 AND k.nguon<>'' AND m.quy>=?", (cong_quy(quy_cua(nay), -1),)))
-          if ids is None or k['id'] in ids]
-    kq, kho = {}, {}
+    truoc = cong_quy(quy_cua(nay), -1)
+    ds = [k for k in rows(nen.db().execute("SELECT k.id,k.nguon,k.ma,k.rieng,m.quy,m.cap,m.phong_id,m.ai mt_ai FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id WHERE k.bo=0 AND m.bo=0 AND k.nguon<>'' AND (m.quy>=? OR m.quy=?)", (truoc, truoc[:4] + '-0')))
+          if (ids is None or k['id'] in ids) and k['nguon'] in NGUON]
+    kq, kho, rieng = {}, {}, pham_vi(ds)
     for k in ds:
         tu, den = khoang(k['quy'])
         if nay < tu or nay > den and (k['nguon'] == 'mua_lai' or _cach(den, nay) > THEM_NGAY):  # khách mua lại là số lúc này, quý đã xong thì giữ số cuối
             continue
-        khoa = k['nguon'], k['ma'], tu, min(nay, den)
+        khoa = k['nguon'], k['ma'], tu, min(nay, den), rieng.get(k['id'])
         if khoa not in kq:
-            ky = khoa[2:]
-            if not NGUON[k['nguon']][4] and ky not in kho:  # hỏi mọi dự án cần cho kỳ này một lượt, dự án treo cũng chỉ chờ một lần
-                kho[ky] = toan_canh._hoi_het(sorted({m for i in ds if i['quy'] == k['quy'] and not NGUON[i['nguon']][4] for m in cac_du_an(i['ma'])}), *ky)
-            kq[khoa] = tinh(*khoa, kho.get(ky))
+            ky = khoa[2:4]
+            if _hoi_du_an(k) and ky not in kho:  # hỏi mọi dự án cần cho kỳ này một lượt, dự án treo cũng chỉ chờ một lần
+                kho[ky] = toan_canh._hoi_het(sorted({m for i in ds if i['quy'] == k['quy'] and _hoi_du_an(i) for m in cac_du_an(i['ma'], i['nguon'] in DV)}), *ky)
+            kq[khoa] = tinh(*khoa[:4], kho.get(ky), khoa[4])
         v, _loi[k['id']] = kq[khoa]
         if v is not None:
             with ghi() as d:  # chỉ ghi nếu trong lúc chờ không ai đổi cách lấy số
-                d.execute('INSERT OR REPLACE INTO ket_qua_so SELECT id,?,?,?,NULL FROM ket_qua WHERE id=? AND bo=0 AND nguon=? AND ma=?', (khoa[3], v, bay_gio(), k['id'], k['nguon'], k['ma']))
+                d.execute('INSERT OR REPLACE INTO ket_qua_so SELECT id,?,?,?,NULL FROM ket_qua WHERE id=? AND bo=0 AND nguon=? AND ma=? AND rieng=?', (khoa[3], v, bay_gio(), k['id'], k['nguon'], k['ma'], k['rieng']))
 
 
 def dat(kq_id, ngay, v, ai=None):

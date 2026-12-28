@@ -16,6 +16,7 @@
 /* ---------- Khối chưa có gì: hình đúng loại việc trên nền loang nhẹ ---------- */
 .trong { padding: 30px 20px 34px; } .trong-hinh { position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin: 6px auto 16px; color: #fff; background: linear-gradient(135deg, #5b93e6, #1d4a94); border-radius: 19px; box-shadow: 0 0 0 12px #2f62b512, 0 0 0 27px #2f62b50a, 0 8px 18px #1b3a6b2e; } .trong-hinh .icon { width: 30px; height: 30px; }
 .trong-hinh::before, .trong-hinh::after { content: ''; position: absolute; border-radius: 99px; } .trong-hinh::before { width: 13px; height: 13px; right: -15px; top: -7px; background: #f0b94a; } .trong-hinh::after { width: 9px; height: 9px; left: -16px; bottom: 2px; background: #2fb58a; }
+@media (max-width: 860px) { .trong { padding: 18px 16px 22px; } .trong .nut { margin-top: 10px; } }
 .keo .trong-hinh, .menu .trong-hinh { width: 48px; height: 48px; border-radius: 15px; }
 
 /* ---------- Kỳ trống ---------- */

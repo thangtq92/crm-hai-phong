@@ -33,6 +33,7 @@
     on(el, 'change', '[data-q]', i => bat([i.dataset.q], i.checked));
     on(el, 'change', '[data-ca]', i => bat(S.nhom[i.dataset.ca].quyen.map(q => q.khoa), i.checked));
     on(el, 'click', '[data-mo]', b => { const n = b.dataset.mo, h = b.closest('.phan-quyen-nhom'); S.mo.has(n) ? S.mo.delete(n) : S.mo.add(n); h.classList.toggle('mo-ra', S.mo.has(n)); b.setAttribute('aria-expanded', S.mo.has(n)); });
+    on(el, 'click', '[data-mo-het]', () => { const het = S.nhom.every(n => S.mo.has(n.ten)); S.mo = new Set(het ? [] : S.nhom.map(n => n.ten)); $$('.phan-quyen-nhom', el).forEach(h => { h.classList.toggle('mo-ra', !het); $('[data-mo]', h).setAttribute('aria-expanded', String(!het)); }); });
     on(el, 'click', '[data-thu]', xemThu);
     on(el, 'click', '[data-viec]', menuVai);
     on(el, 'click', '[data-bo]', () => { mo(S.ma); dongBo(); });
@@ -58,7 +59,7 @@
       <div class="phan-quyen-ct">
         <div class="phan-quyen-dau"><div><h3>${v.ten}</h3>${v.mo_ta ? html`<p class="mo">${v.mo_ta}</p>` : ''}</div>
           ${nguoi.length ? html`<span class="phan-quyen-nguoi" title="${nguoi.map(u => u.name).join(', ')}">${nguoi.slice(0, 4).map(u => chuDau(u.name, 'be'))}${nguoi.length > 4 ? html`<span class="dd be">+${nguoi.length - 4}</span>` : ''}</span>` : ''}
-          <button type="button" class="nut" data-thu>Xem thử</button><button type="button" class="nut-icon" data-viec aria-label="Thao tác với vai trò ${v.ten}">${icon('ba_cham')}</button></div>
+          <button type="button" class="nut-icon" data-mo-het title="Mở hết hoặc gập hết các nhóm" aria-label="Mở hết hoặc gập hết các nhóm">${icon('gap')}</button><button type="button" class="nut" data-thu>Xem thử</button><button type="button" class="nut-icon" data-viec aria-label="Thao tác với vai trò ${v.ten}">${icon('ba_cham')}</button></div>
         ${v.khoa ? html`<p class="nhac">${icon('khoa')}<span>Quản lý luôn đủ quyền, để lúc nào cũng còn người mở lại được quyền cho người khác. Muốn bớt quyền ai, hãy đổi vai trò của người đó.</span></p>` : ''}
         <div class="phan-quyen-tom">${Object.entries(LOAI).map(([k, [t]]) => html`<div class="${k}"><i class="o-icon">${icon(k === 'xem' ? 'tim' : 'sua')}</i><div><b>${t} <span class="so" data-tom="${k}"></span></b><span class="bc-vach"><i></i></span><small data-tom-chu="${k}"></small></div></div>`)}</div>
         ${S.nhom.map((n, i) => html`<section class="phan-quyen-nhom ${S.mo.has(n.ten) ? 'mo-ra' : ''}"><header>

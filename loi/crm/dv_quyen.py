@@ -5,7 +5,7 @@ NHOM = [
     ('Màn hình', [
         ('dashboard', 'Tổng quan', 'Không xem cả dự án thì chỉ thấy phần được giao'), ('ke-hoach', 'Kế hoạch và hạng mục', ''),
         ('cho-duyet', 'Chờ duyệt', ''), ('phoi-hop', 'Phối hợp hai bên', 'Yêu cầu của khách, việc đang chờ bên nào. Không xem cả dự án thì chỉ thấy phần của mình'), ('ho-so-da', 'Hồ sơ dự án', 'Master Context, gói sản phẩm, kênh, mục tiêu'), ('nguon-luc', 'Nguồn lực', 'Năng lực từng người hai bên, đơn vị thuê ngoài. Cần quyền xem cả dự án'), ('skill', 'Skill dự án', 'Cách làm dùng lại, soạn lệnh cho AI'), ('hop-dong', 'Hợp đồng', 'Hợp đồng, phụ lục, điều khoản, cam kết từng kỳ. Cần quyền xem cả dự án'), ('chien-dich', 'Chiến dịch', 'Ngân sách chỉ người lập kế hoạch thấy'), ('lich-noi-dung', 'Lịch nội dung', 'Bài đăng theo kênh. Không xem cả dự án thì chỉ thấy bài của mình'),
-        ('kpi', 'Chỉ số', 'Mục tiêu và kết quả từng tháng'), ('rui-ro', 'Rủi ro và vấn đề', ''), ('cuoc-hop', 'Cuộc họp', 'Biên bản cả dự án, cần quyền xem mọi hạng mục'), ('tri-thuc', 'Kho tri thức', 'Tài liệu, sổ số liệu, câu cấm')]),
+        ('kpi', 'Chỉ số', 'Mục tiêu và kết quả từng tháng'), ('rui-ro', 'Rủi ro và vấn đề', ''), ('cuoc-hop', 'Cuộc họp', 'Biên bản cả dự án, cần quyền xem mọi hạng mục'), ('tri-thuc', 'Kho tri thức', 'Tài liệu, sổ số liệu, câu cấm'), ('phong-media', 'Phòng Media', 'Kho mẫu, đề bài, kịch bản video')]),
     ('Phạm vi', [
         ('xem_het', 'Xem cả dự án', 'Tắt thì chỉ thấy phần mình làm, mình duyệt'),
         ('ghi', 'Thêm và sửa dữ liệu', 'Tắt thì chỉ xem, không lưu được gì')]),
@@ -21,11 +21,12 @@ NHOM = [
         ('hs_sua', 'Sửa hồ sơ dự án, skill', 'Ghi đề xuất cho Master Context, gói, kênh, mục tiêu, skill'),
         ('hs_chot', 'Chốt hồ sơ dự án', 'Mục đã chốt là sự thật chung cho cả đội và cho AI'),
         ('nl_sua', 'Đánh giá năng lực, đơn vị thuê ngoài', '')]),
+    ('Phòng Media', [('media_ghi', 'Thêm mẫu, đề bài, kịch bản video', 'Sửa video mình tạo hoặc được giao'), ('media_duyet', 'Duyệt kịch bản, duyệt chi video', 'Sửa được mọi video')]),
     ('Kho tri thức', [('tri_sua', 'Thêm, sửa kho tri thức', '')]),
     ('Cài đặt', [
         ('cd_nhan_vien', 'Nhân viên', 'Không sửa được tài khoản quản lý'), ('cd_du_lieu', 'Sao lưu, dữ liệu mẫu', ''), ('cd_nhat_ky', 'Nhật ký', '')]),
 ]
-CAN = {'cuoc-hop': ['xem_het'], 'hop-dong': ['xem_het'], 'nguon-luc': ['xem_het'], 'hs_sua': ['ho-so-da', 'ghi'], 'hs_chot': ['ho-so-da', 'hs_sua', 'ghi'], 'nl_sua': ['nguon-luc', 'xem_het', 'ghi'], 'hd_sua': ['hop-dong', 'xem_het', 'ghi'], 'hd_tien': ['hop-dong', 'xem_het'], 'dt_moi': ['phoi-hop', 'xem_het', 'ghi'], 'hm_giao': ['ke-hoach', 'xem_het', 'ghi'], 'hm_duyet': ['cho-duyet', 'xem_het', 'ghi'], 'hm_khach': ['cho-duyet', 'xem_het', 'ghi'], 'tri_sua': ['tri-thuc', 'ghi'],
+CAN = {'media_ghi': ['phong-media', 'ghi'], 'media_duyet': ['phong-media', 'ghi'], 'cuoc-hop': ['xem_het'], 'hop-dong': ['xem_het'], 'nguon-luc': ['xem_het'], 'hs_sua': ['ho-so-da', 'ghi'], 'hs_chot': ['ho-so-da', 'hs_sua', 'ghi'], 'nl_sua': ['nguon-luc', 'xem_het', 'ghi'], 'hd_sua': ['hop-dong', 'xem_het', 'ghi'], 'hd_tien': ['hop-dong', 'xem_het'], 'dt_moi': ['phoi-hop', 'xem_het', 'ghi'], 'hm_giao': ['ke-hoach', 'xem_het', 'ghi'], 'hm_duyet': ['cho-duyet', 'xem_het', 'ghi'], 'hm_khach': ['cho-duyet', 'xem_het', 'ghi'], 'tri_sua': ['tri-thuc', 'ghi'],
        'cd_nhan_vien': ['ghi'], 'cd_du_lieu': ['ghi']}
 MKT = ['chien-dich', 'lich-noi-dung', 'kpi', 'rui-ro']  # màn marketing thêm ngày 28/12
 CO_SAN = {
@@ -39,7 +40,7 @@ CO_SAN = {
 }
 # API lõi mà dự án Dịch vụ dùng. Đường khác (khách, đơn, báo cáo bán hàng...) không được đăng ký, xem core.route
 DUONG = ('/api/dv/', '/api/me', '/api/setup', '/api/login', '/api/logout', '/api/password', '/api/tuy_chon', '/api/anh', '/api/nhan_vien', '/api/vai_tro', '/api/nhat_ky', '/api/sao_luu',
-         '/api/nhip', '/api/viec/dem', '/api/mau/')
+         '/api/nhip', '/api/viec/dem', '/api/mau/', '/api/media')
 
 
 def duoc_mo(duong):

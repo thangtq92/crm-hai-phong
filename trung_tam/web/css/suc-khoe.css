@@ -15,6 +15,7 @@
 
 @media (max-width: 1240px) { .sk-hai { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
+  .sk-hai, .sk-ba { margin: 10px 0; gap: 10px; } .sk-ba > div { padding: 10px 12px; } .sk-ba b { font-size: 21px; }
   .sk-nut { width: 100%; justify-content: space-between; gap: 6px; } .sk-ds-nhom { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sk-nhom { grid-template-columns: 40px minmax(0, 1fr) auto; padding: 10px 12px; } .sk-nhom em { grid-column: auto; }
   .sk-viec li { grid-template-columns: 38px minmax(0, 1fr); } .sk-viec .sk-lam, .sk-viec .nut { grid-column: 2; } .sk-viec .nut { justify-self: start; } .sk-ds-may { gap: 10px; }
 }

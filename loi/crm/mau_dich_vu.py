@@ -1,7 +1,7 @@
 """Bộ dữ liệu mẫu cho dự án Dịch vụ: người mẫu, hạng mục ở mọi bước kèm lịch sử duyệt, kho tri thức. Gọi qua Trung tâm lúc tạo dự án.
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
-from . import mau_dv_hd, mau_dv_hs, mau_dv_ky, mau_dv_mkt, mau_dv_nl, mau_dv_ph, nhan
+from . import mau_dv_hd, mau_dv_hs, mau_dv_ky, mau_dv_mkt, mau_dv_nl, mau_dv_ph, media_bo_mau, nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
 LINK = 'https://example.com/tai-lieu-mau'
@@ -76,7 +76,8 @@ def tao(db, ql):
     mau_dv_mkt.tao(db, ql['id'], nv, duyet)
     for m in HOP_TAC:
         m.tao(db, ql['id'], nv)
-    return len(HM)
+    media_bo_mau.tao(db, ql['id'], nv)
+    return db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]
 
 
 def xoa(db):

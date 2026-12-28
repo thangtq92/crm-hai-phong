@@ -37,10 +37,10 @@ with May(8733) as m:
             thay.append((method, d[:90], r[0], json.dumps(r[1], ensure_ascii=False) if not isinstance(r[1], bytes) else r[1].decode('utf-8', 'replace')))
             return r
 
-        def xem(self, viec, da='khach-a', **b):
+        def xem(self, viec, da='khach-a', /, **b):
             return self.get(f'/dt/api/xem?da={da}&viec={viec}&b=' + quote(json.dumps(b)))
 
-        def bam(self, viec, da='khach-a', **b):
+        def bam(self, viec, da='khach-a', /, **b):
             return self.post('/dt/api/bam', {'da': da, 'viec': viec, 'b': b})
 
         def nhan(self, ma, ten, mk=MK):
