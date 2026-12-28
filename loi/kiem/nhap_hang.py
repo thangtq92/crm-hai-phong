@@ -158,6 +158,7 @@ def kiem(t):
     ok('người sửa số lượng', st == 200 and r['ban'] == 2 and ql.get(G + '/phieu/mot', id=p1)[1]['tien'] == 40 * VON)
     ok('duyệt theo bản cũ thì không cho', ql.post(G + '/phieu/duyet', id=p1, ban=1)[0] == 409)
     ok('duyệt đúng bản', ql.post(G + '/phieu/duyet', id=p1, ban=2)[0] == 200 and ql.post(G + '/phieu/duyet', id=p1, ban=3)[0] == 409 and ql.post(G + '/phieu/sua', id=p1, ban=3, dong=[])[0] == 409)
+    ok('màn còn mở bản chờ duyệt thì không bỏ được phiếu người khác vừa duyệt', ql.post(G + '/phieu/bo', id=p1, ban=2)[0] == 409 and t.sql('SELECT tt FROM nh_phieu WHERE id=?', p1) == [('duyet',)])
     t.sql("UPDATE san_pham SET gia_von=5 WHERE ma='A1'")
     ok('phiếu đã duyệt giữ giá vốn lúc duyệt', ql.get(G + '/phieu/mot', id=p1)[1]['tien'] == 40 * VON)
     a = mot('A1', 'M')
@@ -165,13 +166,16 @@ def kiem(t):
     t.sql("UPDATE nh_phieu SET chot_luc=date('now','localtime','-13 days') WHERE id=?", p1)
     ok('quá ngày chờ cộng dự phòng mà chưa báo hàng về thì khuyên lại', mot('A1', 'M')['tt'] == 'can')
     t.sql("UPDATE nh_phieu SET chot_luc=date('now','localtime') WHERE id=?", p1)
-    ok('hàng đã về thì thôi tính là đang đặt', ql.post(G + '/phieu/ve', id=p1)[0] == 200 and mot('A1', 'M')['tt'] == 'can' and ql.post(G + '/phieu/bo', id=p1)[0] == 409)
+    ok('hàng đã về thì thôi tính là đang đặt', ql.post(G + '/phieu/ve', id=p1)[0] == 200 and mot('A1', 'M')['tt'] == 'can' and ql.post(G + '/phieu/bo', id=p1, ban=4)[0] == 409)
     ql.post(G + '/phieu/sua', id=p2, ban=1, dong=[{'id': la, 'sl': 0}])
-    ok('phiếu không còn món nào thì không duyệt được, bỏ được', ql.post(G + '/phieu/duyet', id=p2, ban=2)[0] == 400 and ql.post(G + '/phieu/bo', id=p2)[0] == 200 and ql.get(G + '/phieu', tt='bo')[1]['tong'] == 1)
+    ok('phiếu không còn món nào thì không duyệt được, bỏ được', ql.post(G + '/phieu/duyet', id=p2, ban=2)[0] == 400 and ql.post(G + '/phieu/bo', id=p2, ban=2)[0] == 200 and ql.get(G + '/phieu', tt='bo')[1]['tong'] == 1)
     ok('phân trang phiếu ở máy chủ', (lambda r: (r['tong'], r['trang'], len(r['ds'])))(ql.get(G + '/phieu', moi_trang=1, trang=9)[1]) == (2, 2, 1))
     ok('id lạ, trùng tên, mã lạ', ql.get(G + '/phieu/mot', id=999)[0] == 404 and ql.post(G + '/ncc/luu', ten='xưởng hai')[0] == 400 and ql.post(G + '/ncc/luu', id=999, ten='La')[0] == 404
        and ql.post(G + '/ncc/gan', ncc=n1, ma=['khong-co'])[0] == 400 and ql.post(G + '/ncc/gan', ncc=999, ma=['A1'])[0] == 404 and ql.get(G, tt='la')[0] == 400)
     ok('nhật ký có người duyệt, không ghi giá vốn', any(v == 'Duyệt phiếu đặt hàng' for v, in t.sql('SELECT viec FROM nhat_ky')) and str(VON) not in json.dumps(t.sql('SELECT chi_tiet FROM nhat_ky')))
+
+    nk = json.dumps(t.sql("SELECT viec,chi_tiet FROM nhat_ky WHERE viec LIKE '%nhà cung cấp%' OR viec LIKE '%phiếu đặt%'"), ensure_ascii=False)
+    ok('nhật ký không ghi tên, điều kiện của nhà cung cấp: người xem nhật ký có thể không có quyền giá', 'Lưu nhà cung cấp' in nk and not any(k in nk for k in ('Xưởng', 'chờ hàng', 'tối thiểu')), nk)
 
     if os.environ.get('NHAP_HANG_MAN'):  # chụp màn thử: lệnh nhận cổng và cookie, chạy khi máy chủ này còn mở
         import subprocess
