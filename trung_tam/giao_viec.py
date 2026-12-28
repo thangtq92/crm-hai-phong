@@ -54,15 +54,15 @@ def _da_khoa():
     return {r[0] for r in nen.db().execute('SELECT id FROM tai_khoan WHERE hoat_dong=0')}
 
 
-def _duyet_duoc(u, v, cap):
-    """cap = duoi(u). Không ai tự duyệt việc của mình, trừ Chủ hệ thống. Việc tự đề xuất, hoặc người giao đã nghỉ, thì quản lý của người làm duyệt."""
+def _duyet_duoc(u, v, cap, khoa=None):
+    """cap = duoi(u). khoa = _da_khoa(), nơi hỏi cho cả danh sách thì đưa sẵn. Không ai tự duyệt việc của mình, trừ Chủ hệ thống. Việc tự đề xuất, hoặc người giao đã nghỉ, thì quản lý của người làm duyệt."""
     if v['ai'] == u['id']:
         return u['vai_he_thong'] == 'chu'
-    return het(u) or v['giao'] == u['id'] or v['ai'] in cap and (v['giao'] == v['ai'] or v['giao'] in _da_khoa())
+    return het(u) or v['giao'] == u['id'] or v['ai'] in cap and (v['giao'] == v['ai'] or v['giao'] in (_da_khoa() if khoa is None else khoa))
 
 
-def _sua_duoc(u, v, cap):
-    return v['giao'] == u['id'] or _duyet_duoc(u, v, cap)
+def _sua_duoc(u, v, cap, khoa=None):
+    return v['giao'] == u['id'] or _duyet_duoc(u, v, cap, khoa)
 
 
 def _nguoi_duyet(v):
@@ -85,10 +85,10 @@ COT = 'SELECT v.*,k.ten kq_ten FROM giao_viec v LEFT JOIN ket_qua k ON k.id=v.kq
 def hien(ds, u):
     cap, nay, them = duoi(u), N.nay(), viec_them.kem(ds, u['id'])
     ng = muc_tieu.nguoi({i for v in ds for i in (v['ai'], v['giao'], *them[v['id']]['phoi'])})
-    kq, noi = [], viec_dv.noi(ds)
+    kq, noi, khoa = [], viec_dv.noi(ds), _da_khoa()
     for v in ds:
-        minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap)
-        lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap) else [])
+        minh, duyet = v['ai'] == u['id'], _duyet_duoc(u, v, cap, khoa)
+        lam = (['nhan'] if minh and v['tt'] == CHO else ['xong'] if minh and v['tt'] == LAM else ['duyet', 'tra'] if duyet and v['tt'] == DUYET else []) + (['sua', 'bo'] if v['tt'] < DUYET and _sua_duoc(u, v, cap, khoa) else [])
         if v['hm_id']:
             lam = viec_dv.nut(u, v)
         kq.append({'da': noi[v['da_id']] | {'hm': v['hm_id']} if v['hm_id'] else None} | {k: v[k] for k in ('id', 'ten', 'kq_id', 'kq_ten', 'han', 'uu', 'xong_khi', 'duyet', 'tt', 'xong_luc', 'tra')} | {'ai': ng.get(v['ai']), 'giao': ng.get(v['giao']), 'tre': v['tt'] < DUYET and v['han'] < nay, 'lam': lam} | them[v['id']] | {'phoi': [ng[i] for i in them[v['id']]['phoi'] if i in ng]})

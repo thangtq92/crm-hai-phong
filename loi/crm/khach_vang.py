@@ -5,7 +5,7 @@ Hàng gia dụng bền, ít khi phải mua lại cùng món, nên mốc chăm d�
 import datetime as dt
 from collections import Counter
 
-from .core import hom_nay
+from .core import hom_nay, nho
 from .doanh_so import CHUA_LEN, CON_HIEU_LUC, nhap
 from .rules import dang_su_co
 
@@ -85,13 +85,14 @@ def nhom(don, nay=None):
 
 def mon_kem(db, ma, bo=(), lay=2):
     """[[mã, tên, số khách]] món mà khách mua các mã này cũng mua, cùng đơn hoặc đơn khác. Bỏ món đã mua và món ngừng bán."""
-    ma = [m for m in dict.fromkeys(ma) if m]
+    ma = sorted({m for m in ma if m})
     if not ma:
         return []
     cho, bo = ','.join('?' * len(ma)), {*ma, *bo}
-    ds = db.execute(f"""SELECT d.ma, s.ten, COUNT(DISTINCT o.customer_id) n FROM orders o JOIN don_dong d ON d.order_id=o.id JOIN san_pham s ON s.ma=d.ma AND s.dang_ban=1
+    # Câu này đọc đơn của mọi khách từng mua các mã đó. Khách mua cùng bộ mã thì ra cùng kết quả nên nhớ lại, đơn hay món đổi thì tự tính lại
+    ds = nho(db, 'mon_kem', tuple(ma), lambda: db.execute(f"""SELECT d.ma, s.ten, COUNT(DISTINCT o.customer_id) n FROM orders o JOIN don_dong d ON d.order_id=o.id JOIN san_pham s ON s.ma=d.ma AND s.dang_ban=1
         WHERE o.loai='Bán' AND o.{CON_HIEU_LUC} AND o.customer_id IN(SELECT p.customer_id FROM don_dong e JOIN orders p ON p.id=e.order_id
-          WHERE e.ma IN({cho}) AND p.loai='Bán' AND p.{CON_HIEU_LUC}) GROUP BY 1 ORDER BY n DESC, d.ma""", ma)
+          WHERE e.ma IN({cho}) AND p.loai='Bán' AND p.{CON_HIEU_LUC}) GROUP BY 1 ORDER BY n DESC, d.ma""", ma).fetchall(), 64)
     return [[r[0], r[1] or r[0], r[2]] for r in ds if r[0] not in bo and r[2] >= IT_KEM][:lay]
 
 
