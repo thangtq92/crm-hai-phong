@@ -368,3 +368,11 @@ Quyền: đọc cần `phong-media`; ghi cần `media_ghi` hoặc `media_duyet`;
   - GET `don` {tu, den, ngay: 30|60|90, trang, moi} (`xem_het` và một trong `bc_hieu_qua`, `mkt_tien`) -> {ds:[{id, ten, dang, don, tien, hoan, ma, khach, du, lai_mua}], tong, theo_dang, ro, chua:{don, tien, hoan, co_ma, khong_ma, ngoai_pos}, ca_ky, hai, ma_trung, chua_gan}; `ro` + `chua` = `ca_ky`. `du` là khách đã qua đủ `ngay` ngày từ đơn đầu, `lai_mua` là số khách trong `du` có đơn khác ngày. Có `mkt_tien` và `cd_gia` thì thêm `co_lai`, mỗi video thêm `lai` (null là chưa tính được), `lai_thieu`.
   - Chỗ gắn lãi: `media_don.LAI_DON = hàm(db, [mã đơn]) -> {mã đơn: lãi hoặc None}`. Đang là None nên `co_lai` là false; không viết công thức lãi ở đây.
   - GET `don/chua` {tu, den, trang, moi} (quyền như `don`) -> mã có trên đơn mà chưa thuộc video nào. GET `don/video` -> video người gọi gắn được. GET `don/ma` {id} -> {ds:[{loai, ma, tay}], sua}. POST `don/ma` {id, loai: qc|bai, ma: dãy số hoặc link} -> {loai, ma}, mã đang ở video khác thì 409; POST `don/ma/bo` {loai, ma}. Gắn, gỡ cần `media_ghi` hoặc `media_duyet` và được sửa video đó.
+
+## Mẫu quảng cáo và làm theo lời khuyên (dự án có quảng cáo theo mã hàng, màn `dao-ads`)
+Quyền `ms_camp`, POST cần thêm `ghi`. Sửa phần người khác tạo cần `cd_du_lieu`. Danh sách nhận `trang, moi_trang` (tối đa 100), trả `{ds, tong}`. Chỉ đọc số đã nạp, không gọi Facebook.
+- GET `/api/mau/thu` -> thêm {mau, chua_ro, so_bai, can_don:[ít nhất, nhiều nhất], goi_y, vi_du}; mỗi lần thử có `tt` nhap|chay|xong, `kq` {kq: chua|hoa|hon, chu, dau, kem, chot, don, mau:[{mau, chi, don, dt}]} hoặc null, `sua`.
+- POST `/api/mau/thu/luu` {id?, ten, can_don, cac_mau} -> {id}, đã bắt đầu thì 409; `/api/mau/thu/bat_dau` {id} -> {so_bai}; `/api/mau/thu/ket_thuc` {id} -> {kq}.
+- GET `/api/mau/bai` {loc: chua|co, tim}; POST `/api/mau/gan` {qc_id, mau}, `mau` rỗng là bỏ gắn, tên bài đã rõ mẫu thì từ chối.
+- GET `/api/mau/nham` {loc: nham|giam|on|it|thieu} -> thêm {ngay, dem, it_hien, co_tan_suat}. `co_tan_suat` false thì không có bài `nham`.
+- GET `/api/camp/theo_khuyen` -> thêm {dem: {theo, khong, chua}, ngay_du, lai_that: null}; lời khuyên lấy nguyên từ `/api/camp/quyet_dinh`. GET `/api/camp/theo_khuyen/lich_su`; POST `/api/camp/khong_lam` {camp, tk, hanh_dong, ly_do} hoặc {camp, tk, bo: true}.
