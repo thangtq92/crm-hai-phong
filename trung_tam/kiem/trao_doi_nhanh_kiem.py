@@ -2,7 +2,9 @@
 import http.client
 import json
 import os
+import re
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -97,3 +99,43 @@ with May(8993) as m:
     tep.lay(tep.GOI_CHAT)
     kt('Sổ lỗi tra được dòng của gói chat về đúng tệp gốc', tep.noi_goc('trao-doi-goi.js', dong_) == ('trao-doi-man.js', 1) and tep.noi_goc('trao-doi-goi.js', dong_ + 9) == ('trao-doi-man.js', 10), (dong_, tep.noi_goc('trao-doi-goi.js', dong_)))
     kt('gói không đổi thì trình duyệt không phải tải lại', a.goi('GET', '/tt/js/trao-doi-goi.js', dau={'If-None-Match': the})[0] == 304)
+
+    # Ảnh người đã xem nằm ngay dưới khối tin, trong cùng khung với tin. Vẽ bằng chính trao-doi-ve.js
+    JS = r"""
+    const fs = require('fs'), vm = require('vm');
+    class An { constructor(s) { this.s = s; } }
+    const v = x => x instanceof An ? x.s : Array.isArray(x) ? x.map(v).join('') : x === false || x == null ? '' : String(x);
+    const w = { console, App: { NB: { on: new Set(), L: {} } }, _i: {}, icon: () => '', html: (s, ...a) => new An(s.reduce((k, x, i) => k + x + (i < a.length ? v(a[i]) : ''), '')),
+      chuDau: (t, co) => new An(`<i class="dd ${co}">${t}</i>`), fmt: { ngayNgan: x => x }, homNay: () => '2026-01-02', congNgay: x => x, thuNgay: x => x, camUng: () => true };
+    vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), w);
+    const { S, V } = w.App.NB; S.toi = 1; for (const i of [1, 2, 3]) S.nguoi.set(i, { id: i, ten: 'Người ' + i });
+    const tin = (id, tk) => ({ id, tk_id: tk, kieu: 'tin', nd: 'Chào', luc: '2026-01-02T0' + id + ':00:00', tl: { n: 1, ai: [2], doc: {}, cuoi: 0, luc: '2026-01-02T09:00:00' } });
+    const ve = doc => V.dongTin([tin(1, 2), tin(2, 1)], { doc }).map(k => v(k[1])).filter(h => h.includes('data-tin='));
+    console.log(JSON.stringify([...ve([[2, 0, 2, 2], [3, 0, 1, 1]]), ...ve([[2, 0, 2, 0]])]));
+    """
+    r = subprocess.run(['node', '-', os.path.join(web, 'trao-doi-ve.js')], input=JS, capture_output=True, text=True, encoding='utf-8')
+    kt('vẽ được tin bằng trao-doi-ve.js', r.returncode == 0, r.stderr[-600:])
+    ho, minh, chua, _ = json.loads(r.stdout) if r.returncode == 0 else [''] * 4
+
+    def thu_tu(h):
+        """Các khối nằm thẳng trong .cnb-than, theo thứ tự từ trên xuống."""
+        kq, sau, trong = [], 0, None
+        for dong, the, lop in re.findall(r'<(/?)(\w+)(?:[^>]*?class="([^"]*)")?[^>]*>', h):
+            if the in ('input', 'img'):
+                continue
+            if dong:
+                sau -= 1
+                if trong is not None and sau < trong:
+                    break
+                continue
+            sau += 1
+            if trong is None:
+                trong = sau if lop.split()[:1] == ['cnb-than'] else None
+            elif sau == trong + 1:
+                kq.append(lop.split()[0] if lop else the)
+        return kq
+    kt('tin của người khác: ảnh người đã xem ngay dưới khối tin, trên dòng trả lời', thu_tu(ho) == ['cnb-ai', 'cnb-vung', 'cnb-duoi', 'cnb-cd'] and 'Đã xem: Người 3' in ho, thu_tu(ho))
+    kt('tin của mình: ảnh người đã xem và chữ trạng thái chung một hàng dưới tin', thu_tu(minh) == ['cnb-vung', 'cnb-duoi', 'cnb-cd'] and minh.find('cnb-da-xem') < minh.find('cnb-tt') and 'Đã xem 1/2' in minh, thu_tu(minh))
+    kt('chưa ai xem thì không chừa hàng trống', 'cnb-duoi' not in chua and 'cnb-vung' in chua)
+    with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
+        kt('ảnh người đã xem không đặt nổi ở góc dòng', not re.search(r'\.cnb-da-xem \{[^}]*position: absolute', f.read()))
