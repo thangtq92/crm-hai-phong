@@ -333,3 +333,11 @@ Quyền: đọc cần `phong-media`; ghi cần `media_ghi` hoặc `media_duyet`;
 - POST `mau/tep?ten=` (gửi thẳng byte .txt, .srt, .docx, tối đa 2 MB) -> {chu, cau}, đọc xong bỏ, không lưu. Máy chủ không bao giờ nhận tệp video.
 - GET `kq` {tt: cho_so|co_so, trang, moi} -> {ds, dem, thang}; GET `kq/kenh`; POST `kq` {id video, link https, bia, ghi_chu} -> {id}; `kq/gop` {id, giay, nd}, `kq/gop/bo`; `kq/duyet` {id, nguon: {hinh, nhac, giong, nguoi_that, ai, that}}, `kq/sua` {id, nd} tạo sẵn lệnh sửa, `kq/mo_lai` rút lời duyệt (ba đường này cần `media_duyet`); `kq/lich` {id, kenh, ngay, gio, caption} tạo bài nháp ở lịch nội dung, bấm lại không ra bài thứ hai; `kq/so` {id, xem, giu3, xem_het, bam, tin, don, chi, link_dang}, ô trống nghĩa là chưa có, không phải 0.
 - POST `mau_thu` {xoa?} thêm, xóa dữ liệu mẫu của riêng màn này (`media_duyet`).
+
+## Mẫu quảng cáo và làm theo lời khuyên (dự án có quảng cáo theo mã hàng, màn `dao-ads`)
+Quyền `ms_camp`, POST cần thêm `ghi`. Sửa phần người khác tạo cần `cd_du_lieu`. Danh sách nhận `trang, moi_trang` (tối đa 100), trả `{ds, tong}`. Chỉ đọc số đã nạp, không gọi Facebook.
+- GET `/api/mau/thu` -> thêm {mau, chua_ro, so_bai, can_don:[ít nhất, nhiều nhất], goi_y, vi_du}; mỗi lần thử có `tt` nhap|chay|xong, `kq` {kq: chua|hoa|hon, chu, dau, kem, chot, don, mau:[{mau, chi, don, dt}]} hoặc null, `sua`.
+- POST `/api/mau/thu/luu` {id?, ten, can_don, cac_mau} -> {id}, đã bắt đầu thì 409; `/api/mau/thu/bat_dau` {id} -> {so_bai}; `/api/mau/thu/ket_thuc` {id} -> {kq}.
+- GET `/api/mau/bai` {loc: chua|co, tim}; POST `/api/mau/gan` {qc_id, mau}, `mau` rỗng là bỏ gắn, tên bài đã rõ mẫu thì từ chối.
+- GET `/api/mau/nham` {loc: nham|giam|on|it|thieu} -> thêm {ngay, dem, it_hien, co_tan_suat}. `co_tan_suat` false thì không có bài `nham`.
+- GET `/api/camp/theo_khuyen` -> thêm {dem: {theo, khong, chua}, ngay_du, lai_that: null}; lời khuyên lấy nguyên từ `/api/camp/quyet_dinh`. GET `/api/camp/theo_khuyen/lich_su`; POST `/api/camp/khong_lam` {camp, tk, hanh_dong, ly_do} hoặc {camp, tk, bo: true}.

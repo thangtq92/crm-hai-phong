@@ -104,10 +104,14 @@
   App.page(MAN, {
     ten: 'Tăng, tắt, lên camp', icon: 'dao_ads', nhom: 'Marketing', quyen: ['ms_ads', 'ms_camp'],
     async render(host, q) {
-      const duocQd = App.co('ms_camp'), duocTra = App.co('ms_ads'), tra = duocTra && (!duocQd || q.the === 'tra-cuu'), nb = duocQd && q.the === 'nhan-ban', nut = (k, t, chon) => html`<button type="button" data-the-man="${k}" aria-pressed="${String(chon)}">${t}</button>`; nho30 = null;
-      const the = duocQd ? html`<div class="tab ta-the-man" role="group" aria-label="Phần xem">${nut('', 'Quyết định ngày mai', !tra && !nb)}${nut('nhan-ban', 'Nhân bản', nb)}${duocTra ? nut('tra-cuu', 'Tra cứu camp', tra) : ''}</div>` : '';
+      const duocQd = App.co('ms_camp'), duocTra = App.co('ms_ads'), tra = duocTra && (!duocQd || q.the === 'tra-cuu'), nb = duocQd && q.the === 'nhan-ban', mau = duocQd && q.the === 'mau', nut = (k, t, chon) => html`<button type="button" data-the-man="${k}" aria-pressed="${String(chon)}">${t}</button>`; nho30 = null;
+      const the = duocQd ? html`<div class="tab ta-the-man" role="group" aria-label="Phần xem">${nut('', 'Quyết định ngày mai', !tra && !nb && !mau)}${nut('nhan-ban', 'Nhân bản', nb)}${nut('mau', 'Mẫu và theo dõi', mau)}${duocTra ? nut('tra-cuu', 'Tra cứu camp', tra) : ''}</div>` : '';
       on(host, 'click', '[data-the-man]', b => App.diToi(MAN, b.dataset.theMan ? { the: b.dataset.theMan } : {}));
       if (tra) return traCuu(host, q, the);
+      if (mau) {
+        ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Mẫu nào nên giữ, lời khuyên nào đã làm</p></div>${the}</div><div data-mq></div>`);
+        return App.mauQc($('[data-mq]', host), q);
+      }
       if (nb) {
         ve(host, html`<div class="dau"><div><h1>Tăng, tắt, lên camp</h1><p class="mo">Chọn camp, nhóm, bài cần nhân, rồi chọn cách nhân</p></div>${the}</div><div data-nb></div>`);
         return App.nhanBan($('[data-nb]', host), q);
@@ -143,5 +147,93 @@
       on(el, 'click', '[data-xep]', b => { const c = b.dataset.xep; S.xuoi = c === S.xep && c !== 'viec' && !S.xuoi; S.xep = c; ghi(); $(`[data-xep="${c}"]`, el)?.focus(); });
       on(el, 'click', '[data-camp]', r => moCamp(D.ds[r.dataset.camp]));
       on(el, 'click', '[data-nhom]', r => { S.o = [S.xem, r.dataset.nhom]; S.xem = 'camp'; S.tt = 'het'; S.tim = $('[name=tim]', el).value = ''; ghi(); });
+  }
+})();
+/* Thẻ "Mẫu và theo dõi" (App.mauQc). Ba phần: thử mẫu có kết luận, mẫu sắp nhàm, có làm theo lời khuyên không. Số ở api_mau_qc.py; thẻ này không gửi lệnh nào sang Facebook */
+(() => {
+  const MAN = 'dao-ads', PHAN = [['', 'Thử mẫu'], ['nham', 'Mẫu sắp nhàm'], ['khuyen', 'Làm theo lời khuyên']];
+  const KQ = { chua: ['Chưa kết luận', 'chu-y'], hoa: ['Hòa', 'moi'], hon: ['Có mẫu hơn', 'tot'] }, LENH = { tang: 'Tăng', giam: 'Giảm', tat: 'Tắt', giu: 'Giữ', thu: 'Chờ thêm số' };
+  const NHAM = { nham: ['Sắp nhàm', 'xau'], giam: ['Tỷ lệ bấm giảm 3 ngày', 'chu-y'], on: ['Chưa giảm liền 3 ngày', 'tot'], it: ['Ít lượt hiện', ''], thieu: ['Thiếu số', ''] }, TRA = { theo: ['Làm theo', 'tot'], khong: ['Không làm', 'chu-y'], chua: ['Chưa ghi', ''] };
+  const rs = v => v == null ? '–' : v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), so = n => fmt.so(n), nhan = ([t, m]) => html`<span class="tt ${m}">${t}</span>`, chia = (a, b) => b ? a / b : null;
+  const lenh = r => LENH[r.hanh_dong] + (['tang', 'giam'].includes(r.hanh_dong) && r.pt ? ` ${Math.abs(r.pt)}%` : '');
+  const camp = (ten, phu) => html`<td class="dau-the mq-ten"><b title="${ten}">${ten}</b><small>${phu}</small></td>`;
+  /* Bảng do máy chủ chia trang. ve1(kết quả) trả phần bảng. Trả hàm tải lại trang đang xem */
+  const bang = (host, lay, ve1) => {
+    let trang = 1, moi = 20, luot = 0;
+    const tai = async () => { const l = ++luot, r = await lay({ trang, moi_trang: moi }); if (l !== luot) return; if (!r.ds.length && trang > 1) { trang = 1; return tai(); } ve(host, html`${phanTrang({ tong: r.tong, trang, moi })}${ve1(r)}`); }, thu = () => tai().catch(e => App.toast(e.message, 'loi'));
+    host.className = 'bang the mq-bang'; on(host, 'click', '[data-trang]', b => { trang = +b.dataset.trang; thu(); }); on(host, 'change', '[name=moi]', i => { moi = +i.value; trang = 1; thu(); });
+    return Object.assign(tai, { dau: () => { trang = 1; return thu(); } });
+  };
+
+  App.mauQc = async (el, q) => {
+    const phan = PHAN.some(p => p[0] === q.phan) ? q.phan : '';
+    ve(el, html`<div class="tab gach mq-phan" role="group" aria-label="Phần xem">${PHAN.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === phan)}">${t}</button>`)}</div><div data-than></div>`);
+    on(el, 'click', '[data-phan]', b => App.diToi(MAN, MS.sach({ the: 'mau', phan: b.dataset.phan })));
+    await { '': thuMau, nham, khuyen }[phan]($('[data-than]', el));
+  };
+
+  /* ---------- Thử mẫu ---------- */
+  async function thuMau(el) {
+    ve(el, html`<div class="mq-dau"><p class="mo" data-chu></p>${App.co('ghi') ? html`<button type="button" class="nut chinh" data-tao>${icon('them')}Tạo lần thử</button>` : ''}</div><div data-thu></div>
+      <section class="mq-khoi"><div class="mq-dau"><h2>Bài và mẫu</h2><div class="tab" role="group" aria-label="Lọc bài">${[['chua', 'Chưa rõ mẫu'], ['co', 'Đã rõ mẫu']].map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === 'chua')}">${t}</button>`)}</div><input type="search" name="tim" placeholder="Tìm tên bài, camp" aria-label="Tìm tên bài, camp"></div>
+        <p class="mo">Đặt tên bài có mã hàng và số mẫu, ví dụ <b data-vd></b>, thì CRM tự nhận. Tên khác thì gắn tay ở đây.</p><div data-bai></div></section>`);
+    let d, loc = 'chua', tim = '', ds = [], bai = [];
+    const mot = t => { const k = t.kq, tong = k ? k.don : 0; return html`<article class="khoi mq-thu" data-id="${t.id}"><div class="mq-thu-dau"><h3>${t.ten}</h3>${t.tt === 'nhap' ? nhan(['Chưa bắt đầu', '']) : nhan(KQ[k.kq])}</div>
+      <p class="${k && k.kq !== 'chua' ? 'mq-kl' : ''}">${!k ? `So ${t.cac_mau.join(', ')}. Bắt đầu rồi thì không đổi được số đơn, mẫu và bài.` : t.tt === 'chay' && !t.den ? `Bắt đầu tính từ ${fmt.ngay(t.tu)}.` : k.chu}</p>
+      ${k ? html`<div class="mq-tien" role="img" aria-label="${tong} trên ${t.can_don} đơn"><i style="width:${Math.min(100, tong / t.can_don * 100).toFixed(1)}%"></i></div>
+      <table class="mq-so"><thead><tr><th>Mẫu</th><th>Tiền chi</th><th>Đơn</th><th>Mỗi đơn</th><th>ROAS</th></tr></thead><tbody>${k.mau.map(m => html`<tr><td><b>${m.mau}</b></td><td class="so">${fmt.tien(m.chi)}</td><td class="so">${so(m.don)}</td><td class="so">${m.don ? fmt.tien(Math.round(m.chi / m.don)) : '–'}</td><td class="so">${rs(chia(m.dt, m.chi))}</td></tr>`)}</tbody></table>` : ''}
+      <p class="mo">${[`Cần ${so(t.can_don)} đơn cho cả lần thử`, t.nhan_ra && `dễ nhận ra khi một mẫu gấp ${rs(t.nhan_ra)} lần`, t.so_bai && `${so(t.so_bai)} bài`, t.tu && `từ ${fmt.ngay(t.tu)}`, k?.chot && `đủ đơn ngày ${fmt.ngay(k.chot)}`, t.bo_ngay > 0 && `bỏ qua ${t.bo_ngay} ngày chưa có số chi`, t.tt === 'xong' && 'đã kết thúc', t.nguoi].filter(Boolean).join(' · ')}</p>
+      ${t.sua && t.tt !== 'xong' ? html`<div class="nhom-nut">${t.tt === 'nhap' ? html`<button type="button" class="nut be chinh" data-bat-dau>Bắt đầu</button><button type="button" class="nut be" data-sua>Sửa</button>` : html`<button type="button" class="nut be" data-ket>Kết thúc</button>`}</div>` : ''}</article>`; };
+    const taiThu = bang($('[data-thu]', el), async p => { d = await api.get('/api/mau/thu', p); ds = d.ds; $('[data-vd]', el).textContent = d.vi_du; $('[data-chu]', el).textContent = d.so_bai ? `30 ngày qua có ${so(d.so_bai)} bài chạy, ${so(d.chua_ro)} bài chưa rõ mẫu.` : 'Chưa có số từng bài quảng cáo từ Facebook.'; return d; },
+      r => r.ds.length ? html`<div class="mq-luoi">${r.ds.map(mot)}</div>` : trong('Chưa có lần thử nào', 'Chọn từ 2 đến 4 mẫu, đặt trước số đơn cần có. Đủ đơn CRM mới kết luận.'));
+    $('[data-thu]', el).className = '';
+    const taiBai = bang($('[data-bai]', el), async p => { const r = await api.get('/api/mau/bai', { ...p, loc, tim }); bai = r.ds; return r; }, r => r.ds.length ? html`<table><thead><tr><th>Bài quảng cáo</th><th class="phai-chu">Chi 30 ngày</th><th>Mẫu</th><th></th></tr></thead><tbody>${r.ds.map((b, i) => html`<tr>${camp(b.ten || b.id, `${b.camp} · ${b.tk}`)}
+      <td class="phai-chu so" data-nhan="Chi 30 ngày">${fmt.tien(b.chi)}</td><td data-nhan="Mẫu">${b.mau ? html`<b>${b.mau}</b> <small class="mo">${b.nguon === 'ten' ? 'theo tên' : 'gắn tay'}</small>` : 'Chưa rõ'}</td><td class="phai-chu">${App.co('ghi') && b.nguon !== 'ten' ? html`<button type="button" class="nut be" data-gan="${i}">${b.mau ? 'Đổi mẫu' : 'Gắn mẫu'}</button>` : ''}</td></tr>`)}</tbody></table>` : trong(loc === 'chua' ? 'Không còn bài nào chưa rõ mẫu' : 'Chưa có bài nào rõ mẫu', ''));
+    await Promise.all([taiThu(), taiBai()]);
+    const dsMau = () => html`<datalist id="mq-mau">${d.mau.map(m => html`<option value="${m}"></option>`)}</datalist>`;
+    const hop = t => App.modal({ tieuDe: t ? 'Sửa lần thử' : 'Tạo lần thử', huongDan: 'dao-ads', than: html`<div class="luoi">${o('Tên lần thử', html`<input name="ten" maxlength="120" value="${t?.ten || ''}" autocomplete="off">`, { bat: true, ca: true })}
+      ${[0, 1, 2, 3].map(i => o(`Mẫu ${i + 1}`, html`<input name="m${i}" list="mq-mau" maxlength="60" value="${t?.cac_mau[i] || ''}" autocomplete="off">`, { bat: i < 2 }))}
+      ${o('Số đơn cần có, tính chung các mẫu', html`<input name="can_don" type="number" inputmode="numeric" min="${d.can_don[0]}" max="${d.can_don[1]}" value="${t?.can_don || 100}">`, { bat: true, ca: true, goi: `Với hai mẫu: ${d.goi_y.map(([n, g]) => `${n} đơn nhận ra mẫu gấp ${rs(g)} lần`).join(', ')}` })}</div>${dsMau()}`,
+      luu: async f => { await api.post('/api/mau/thu/luu', { id: t?.id, ten: f.ten, can_don: +f.can_don, cac_mau: [f.m0, f.m1, f.m2, f.m3].filter(Boolean) }); App.toast('Đã lưu'); taiThu.dau(); } });
+    const cua = b => ds.find(t => t.id === +b.closest('[data-id]').dataset.id);
+    on(el, 'click', '[data-tao]', () => hop()); on(el, 'click', '[data-sua]', b => hop(cua(b)));
+    on(el, 'click', '[data-bat-dau]', async b => { const t = cua(b); if (await App.hoi('Bắt đầu lần thử này?', { nut: 'Bắt đầu', giaiThich: `Cần ${t.can_don} đơn, tính từ ngày mai. Bắt đầu rồi thì không đổi được số đơn, mẫu và bài.` }) && await App.lam(b, () => api.post('/api/mau/thu/bat_dau', { id: t.id }), 'Đã bắt đầu')) taiThu.dau(); });
+    on(el, 'click', '[data-ket]', async b => { const t = cua(b); if (await App.hoi('Kết thúc lần thử này?', { nut: 'Kết thúc', giaiThich: t.kq.kq === 'chua' ? 'Chưa đủ số nên kết quả sẽ ghi là chưa kết luận.' : t.kq.chu }) && await App.lam(b, () => api.post('/api/mau/thu/ket_thuc', { id: t.id }), 'Đã kết thúc')) taiThu.dau(); });
+    on(el, 'click', '[data-loc]', b => { loc = b.dataset.loc; $$('[data-loc]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); taiBai.dau(); });
+    on(el, 'change', '[name=tim]', i => { tim = i.value.trim(); taiBai.dau(); });
+    on(el, 'click', '[data-gan]', b => { const r = bai[b.dataset.gan]; App.modal({ tieuDe: 'Gắn mẫu cho bài', huongDan: 'dao-ads', rong: 'nho', than: html`<p>${r.ten || r.id}</p>${o('Mẫu', html`<input name="mau" list="mq-mau" maxlength="60" value="${r.mau}" placeholder="${d.vi_du}" autocomplete="off">`, { goi: 'Để trống là bỏ gắn' })}${dsMau()}`,
+      luu: async f => { await api.post('/api/mau/gan', { qc_id: r.id, mau: f.mau }); App.toast('Đã lưu'); taiThu.dau(); taiBai.dau(); } }); });
+  }
+
+  /* ---------- Mẫu sắp nhàm ---------- */
+  async function nham(el) {
+    ve(el, html`<p class="nhac vang">${icon('canh')}<span>Chưa có tần suất từ Facebook, nên CRM chưa kết luận được mẫu nào sắp nhàm. Dưới đây chỉ là bài có tỷ lệ bấm giảm.</span></p><div class="tab mq-phan" role="group" aria-label="Lọc theo tình trạng" data-dem></div><div data-ds></div><p class="mo">Tỷ lệ bấm là lượt bấm vào liên kết chia lượt hiện. Ngày thiếu số không tính là giảm.</p>`);
+    let loc = 'giam';
+    const tai = bang($('[data-ds]', el), async p => { const r = await api.get('/api/mau/nham', { ...p, loc }); ve($('[data-dem]', el), Object.entries(NHAM).filter(([k]) => k !== 'nham' || r.co_tan_suat).map(([k, [t]]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t} ${dem(r.dem[k])}</button>`)); return r; },
+      r => r.ds.length ? html`<table><thead><tr><th>Bài quảng cáo</th><th>Tình trạng</th>${r.ngay.map(n => html`<th class="phai-chu">${fmt.ngayNgan(n)}</th>`)}<th>Tần suất</th></tr></thead><tbody>${r.ds.map(b => html`<tr>${camp(b.ten || b.id, [b.mau, b.camp, b.tk].filter(Boolean).join(' · '))}<td data-nhan="Tình trạng">${nhan(NHAM[b.tt])}</td>
+        ${b.ty_le.map((v, i) => html`<td class="phai-chu so" data-nhan="${fmt.ngayNgan(r.ngay[i])}">${v == null ? html`<span class="mo">Thiếu</span>` : rs(v) + '%'}</td>`)}<td data-nhan="Tần suất"><span class="mo">Chưa có</span></td></tr>`)}</tbody></table>` : trong('Không có bài nào ở nhóm này', r.ngay.length ? 'Xét 4 ngày gần nhất đã đủ số.' : 'Chưa có số từng bài quảng cáo từ Facebook.'));
+    await tai(); on(el, 'click', '[data-loc]', b => { loc = b.dataset.loc; tai.dau(); });
+  }
+
+  /* ---------- Có làm theo lời khuyên không ---------- */
+  async function khuyen(el) {
+    ve(el, html`<div data-dau></div><div data-ds></div><section class="mq-khoi"><h2>Lời khuyên 30 ngày qua</h2><div data-cu></div></section>`);
+    let ds = [];
+    const tai = bang($('[data-ds]', el), async p => { const r = await api.get('/api/camp/theo_khuyen', p), n = r.dem; ds = r.ds;
+      ve($('[data-dau]', el), html`<p class="nhac">${icon('canh')}<span><b>Chưa có lãi thật.</b> Lời khuyên lấy từ thẻ Quyết định ngày mai, dựa trên ROAS, hòa vốn và tỷ lệ hoàn${r.ngay_du ? `, số đủ tới ${fmt.ngay(r.ngay_du)}` : ''}.</span></p>
+        <div class="dai-so">${oSo({ ten: 'Làm theo', so: so(n.theo), phu: `lượt trong ${r.so_ngay} ngày` })}${oSo({ ten: 'Không làm', so: so(n.khong), phu: 'có ghi lý do' })}${oSo({ ten: 'Chưa ghi', so: so(n.chua), phu: 'không rõ đã làm chưa' })}</div>`); return r; },
+      r => r.ds.length ? html`<table><thead><tr><th>Chiến dịch</th><th>Lời khuyên và căn cứ</th><th class="phai-chu">3 ngày</th><th>Bạn làm gì</th></tr></thead><tbody>${r.ds.map((c, i) => html`<tr>${camp(c.camp, [c.page, c.tk].filter(Boolean).join(' · '))}
+        <td class="ca-dong mq-cc"><b>${lenh(c)}</b><p>${c.noi}</p>${c.canh.map(t => html`<p class="mo">${t}</p>`)}</td><td class="phai-chu so" data-nhan="3 ngày">ROAS ${rs(c.roas3)}<small class="mo">Hòa vốn ${rs(c.hoa_von)}</small><small class="mo">${so(c.don3 || 0)} đơn, chi ${fmt.tien(c.chi3 || 0)}</small></td>
+        <td class="ca-dong mq-lam">${c.da_lam ? html`${nhan(TRA.theo)}${c.da_lam_lenh !== c.hanh_dong ? html`<small>Đã làm lời khuyên trước đó: ${LENH[c.da_lam_lenh]}</small>` : ''}${nut(i, 'bo-lam', 'Bỏ dấu')}` : c.khong_lam ? html`${nhan(TRA.khong)}<small>${c.khong_lam.ly_do}${c.khong_lam.nguoi ? ` (${c.khong_lam.nguoi})` : ''}</small>${c.khong_lam.sua ? nut(i, 'bo-khong', 'Bỏ ghi') : ''}` : c.can_lam ? html`${nut(i, 'lam', 'Đã làm')}${nut(i, 'khong', 'Không làm')}` : html`<span class="mo">Không cần làm gì</span>`}</td></tr>`)}</tbody></table>` : trong(r.co_du_lieu ? 'Không có camp nào đang chạy' : 'Chưa có số quảng cáo', ''));
+    const nut = (i, viec, chu) => App.co('ghi') ? html`<button type="button" class="nut be" data-viec="${viec}" data-i="${i}">${chu}</button>` : '';
+    const taiCu = bang($('[data-cu]', el), p => api.get('/api/camp/theo_khuyen/lich_su', p), r => r.ds.length ? html`<table><thead><tr><th>Chiến dịch</th><th>Ngày</th><th>Lời khuyên</th><th>Trả lời</th></tr></thead><tbody>${r.ds.map(c => html`<tr>${camp(c.camp, c.tk)}<td class="so" data-nhan="Ngày">${fmt.ngayNgan(c.ngay)}</td>
+      <td data-nhan="Lời khuyên"><b>${LENH[c.hanh_dong]}</b><small class="mo">${c.can_cu}</small></td><td data-nhan="Trả lời">${nhan(TRA[c.tt])}<small class="mo">${[c.vi_sao, c.nguoi].filter(Boolean).join(' · ')}</small></td></tr>`)}</tbody></table>` : trong('Chưa có lời khuyên nào được lưu', ''));
+    await tai(); await taiCu();
+    const lai = async () => { await tai(); await taiCu(); };
+    on(el, 'click', '[data-viec]', async b => {
+      const c = ds[b.dataset.i], k = { camp: c.camp, tk: c.tk, hanh_dong: c.hanh_dong }, v = b.dataset.viec;
+      if (v === 'khong') return App.modal({ tieuDe: `Không ${lenh(c).toLowerCase()}`, huongDan: 'dao-ads', rong: 'nho', than: html`<p>${c.camp}</p>${o('Vì sao không làm', html`<input name="ly_do" maxlength="300" autocomplete="off">`, { bat: true })}`, luu: async f => { await api.post('/api/camp/khong_lam', { ...k, ly_do: f.ly_do }); App.toast('Đã ghi'); lai().catch(e => App.toast(e.message, 'loi')); } });
+      if (await App.lam(b, () => v === 'bo-khong' ? api.post('/api/camp/khong_lam', { ...k, bo: true }) : api.post('/api/camp/da_lam', { ...k, da_lam: v === 'lam' }), 'Đã ghi')) lai().catch(e => App.toast(e.message, 'loi'));
+    });
   }
 })();
