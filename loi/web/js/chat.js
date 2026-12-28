@@ -121,7 +121,7 @@
         <div class="tnk-soan-duoi"><small class="mo" data-han></small><span class="tnk-soan-nut">${d.tin_mau.length ? html`<button type="button" class="nut-icon" data-mau title="Câu trả lời nhanh, gõ / để tìm" aria-label="Câu trả lời nhanh">${h_('set')}</button>` : ''}${d.loai === 'INBOX' ? html`<label class="nut-icon" title="Kèm ảnh, hoặc dán ảnh vào ô" aria-label="Kèm ảnh">${h_('anh')}<input type="file" accept="image/*" multiple hidden data-tep></label>` : ''}<button type="button" class="nut chinh be" data-gui>${h_('gui')}Gửi</button></span></div>`);
       cao();
     };
-    const oChu = () => $('[data-chu]', host), cao = () => { const t = oChu(); if (t) { t.style.height = 'auto'; t.style.height = Math.min(150, t.scrollHeight + 2) + 'px'; } };
+    const oChu = () => $('textarea[data-chu]', host), cao = () => { const t = oChu(); if (t) { t.style.height = 'auto'; t.style.height = Math.min(150, t.scrollHeight + 2) + 'px'; } };
     const coGoiY = () => !!d.ai?.kq?.goi_y && !d.ai.cu && !!d.cho_tu && !ChatSoan.giau(d);
     const veHet = giu => {
       if (tat) return; // đã sang khách khác: khung này đang là của người đó
@@ -205,9 +205,9 @@
     nghe('click', '[data-chon-mau]', b => chonMau(d.tin_mau[+b.dataset.chonMau]));
     nghe('click', '[data-bo-kem]', b => datKhay(khay().filter((_, i) => i !== +b.dataset.boKem)));
     nghe('change', '[data-tep]', i => { const f = [...i.files]; i.value = ''; themAnh(f); });
-    nghe('paste', '[data-chu]', (_, e) => { const f = [...e.clipboardData?.files || []].filter(x => x.type.startsWith('image/')); if (f.length && d.loai === 'INBOX') { e.preventDefault(); themAnh(f); } });
-    nghe('input', '[data-chu]', o => { nhapDo.set(id, o.value); cao(); if (o.value.startsWith('/') && d.tin_mau.length) veMau(o.value.slice(1)); else $('[data-pop-mau]', host).hidden = true; const g = $('[data-goi-y]', host); g.hidden = !!o.value || !g.dataset.chu || !coGoiY(); });
-    nghe('keydown', '[data-chu]', (o, e) => {
+    nghe('paste', 'textarea[data-chu]', (_, e) => { const f = [...e.clipboardData?.files || []].filter(x => x.type.startsWith('image/')); if (f.length && d.loai === 'INBOX') { e.preventDefault(); themAnh(f); } });
+    nghe('input', 'textarea[data-chu]', o => { nhapDo.set(id, o.value); cao(); if (o.value.startsWith('/') && d.tin_mau.length) veMau(o.value.slice(1)); else $('[data-pop-mau]', host).hidden = true; const g = $('[data-goi-y]', host); g.hidden = !!o.value || !g.dataset.chu || !coGoiY(); });
+    nghe('keydown', 'textarea[data-chu]', (o, e) => {
       const p = $('[data-pop-mau]', host); if (e.isComposing) return;
       if (e.key === 'Escape' && !p.hidden) { p.hidden = true; e.preventDefault(); e.stopPropagation(); }
       if (e.key === 'Enter' && !e.shiftKey && !dienThoai()) { e.preventDefault(); if (!p.hidden && o.value.startsWith('/')) $('[data-chon-mau]', p)?.click(); else gui(); }
