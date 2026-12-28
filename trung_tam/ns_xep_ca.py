@@ -10,6 +10,7 @@ from .nen import Loi, route, rows
 
 CHO, NHO = 20, 600  # giây chờ dự án đếm; giây giữ số (số tính tới hết hôm qua nên đổi rất chậm)
 TIN_IT = 3          # giờ có ít hơn chừng này tin thì không đòi phải có người trực
+MUC_IT = 1          # trung bình một người trực chưa tới một tin mỗi giờ: quá ít để so, chia ra thành đòi thêm cả trăm người
 LAU_NHIEU = .2      # một phần năm số khách phải chờ lâu thì không coi giờ đó là thừa người
 _kho, _khoa = {}, threading.Lock()
 
@@ -34,7 +35,9 @@ def muc_chung(tin, truc):
 
 def xet(tin, truc, muc, cho, lau):
     """(loại, số người) của một giờ: 'thieu' cần thêm, 'thua' bớt được, '' là vừa. Lệch từ một người trở lên mới nói."""
-    can = tin / muc if muc else 0
+    if muc < MUC_IT:  # chỉ còn nói được giờ có khách mà chưa ai trực
+        return ('thieu', 1) if not truc and tin >= TIN_IT else ('', 0)
+    can = tin / muc
     if not truc:
         return ('thieu', max(1, round(can))) if tin >= TIN_IT else ('', 0)
     if can - truc >= 1:
@@ -66,7 +69,7 @@ def gom(o):
 
 
 def so_sanh(o_tin, cac_ca):
-    """o_tin: [[thứ, giờ, tin, chờ, chờ lâu]] từ dự án. Trả {muc, o: từng giờ, goi_y}. Chưa ai có ca thì không có gì để so."""
+    """o_tin: [[thứ, giờ, tin, chờ, chờ lâu]] từ dự án. Trả {muc, it_tin: khách nhắn quá ít nên chưa so được, o: từng giờ, goi_y}. Chưa ai có ca thì không có gì để so."""
     truc = so_truc(cac_ca)
     tin = {(t, g): v for t, g, v, _, _ in o_tin}
     cho = {(t, g): (c, l) for t, g, _, c, l in o_tin}
@@ -75,7 +78,7 @@ def so_sanh(o_tin, cac_ca):
         c, l = cho.get(k, (0, 0))
         loai, nguoi = xet(tin.get(k, 0), truc.get(k, 0), muc, c, l) if truc else ('', 0)
         o.append({'thu': k[0], 'gio': k[1], 'tin': tin.get(k, 0), 'truc': round(truc.get(k, 0), 1), 'cho': c, 'lau': l, 'loai': loai, 'nguoi': nguoi})
-    return {'muc': round(muc, 1), 'o': o, 'goi_y': gom(o)}
+    return {'muc': round(muc, 1), 'it_tin': bool(truc) and muc < MUC_IT, 'o': o, 'goi_y': gom(o)}
 
 
 # ---------- Quyền ----------

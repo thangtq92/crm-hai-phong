@@ -32,7 +32,7 @@
       <li>Trung bình một người trực đang lo ${so1(D.muc)} tin mỗi giờ. Giờ nào lệch mức này từ một người trở lên thì có gợi ý.</li>
       <li>Người trực gồm sale có quyền Tin nhắn khách và quản lý đang được giao hội thoại: ${D.truc} người. Số người lấy theo ca đang đặt, không trừ người xin nghỉ, ngày lễ.</li>
       <li>Khách chờ là cộng cả ${D.tuan} tuần. ${D.bo ? `Còn ${fmt.so(D.bo)} lượt khách nhắn không thấy trả lời trong 12 giờ, không tính vào đây vì có thể khách chỉ nhắn cảm ơn.` : ''}</li></ul></details>`;
-  const luuY = D => [D.chung && `${D.chung} người trực còn làm ở dự án khác, thực tế có thể ít người hơn.`, D.thieu_hs && `${D.thieu_hs} người có quyền trả lời tin nhưng chưa có hồ sơ nhân viên nên chưa biết ca.`,
+  const luuY = D => [D.it_tin && 'Khách nhắn còn ít, trung bình một người trực chưa tới 1 tin mỗi giờ. Chưa đủ số để so thừa thiếu, chỉ nêu giờ chưa có ai trực.', D.chung && `${D.chung} người trực còn làm ở dự án khác, thực tế có thể ít người hơn.`, D.thieu_hs && `${D.thieu_hs} người có quyền trả lời tin nhưng chưa có hồ sơ nhân viên nên chưa biết ca.`,
     D.page_loi && `${D.page_loi} Page đang không lấy được tin, số tin có thể thấp hơn thật.`].filter(Boolean);
   const than = D => {
     if (D.loi) return html`<div class="khoi">${trong('Chưa lấy được số tin nhắn', D.loi)}</div>`;
@@ -42,7 +42,7 @@
     if (!D.du) return html`${khung}<div class="khoi">${trong('Chưa đủ số để gợi ý', `Cần ít nhất ${D.tuan_it} tuần tin nhắn, hiện có ${D.tuan} tuần. Đủ số thì gợi ý tự hiện ở đây.`)}</div>`;
     if (!D.truc) return html`${khung}<div class="khoi">${trong('Chưa có ai trực để so', 'Người trả lời tin cần có hồ sơ nhân viên và ca làm.')}</div>`;
     if (!D.o.some(c => c.tin >= 1 || c.truc)) return html`${khung}<div class="khoi">${trong('Khách nhắn còn ít, chưa có gì để gợi ý')}</div>`;
-    return html`${khung}<div class="xc-hai">${khoiGoiY('thieu', 'Giờ thiếu người', 'Không có giờ nào thiếu người.', D)}${khoiGoiY('thua', 'Giờ thừa người', 'Không có giờ nào thừa người.', D)}</div>${bang(D)}${cachTinh(D)}`;
+    return html`${khung}<div class="xc-hai">${khoiGoiY('thieu', 'Giờ thiếu người', D.it_tin ? 'Khách nhắn còn ít, chưa đủ số để so.' : 'Không có giờ nào thiếu người.', D)}${khoiGoiY('thua', 'Giờ thừa người', D.it_tin ? 'Khách nhắn còn ít, chưa đủ số để so.' : 'Không có giờ nào thừa người.', D)}</div>${bang(D)}${cachTinh(D)}`;
   };
 
   App.page('xep-ca', {
