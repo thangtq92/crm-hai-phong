@@ -8,7 +8,7 @@
 
   /* ---------- Toàn cảnh ---------- */
   const toanCanh = (el, q, veDau) => {
-    let canh = null, phat = 0;
+    let canh = null, phat = 0, luot = 0; /* luot: chọn bối cảnh liên tiếp thì chỉ lượt cuối được áp */
     const ma = q.da || '', b = ma && BN.D.ban.find(x => x.ma === ma), het = BN.trong(ma), n = BN.D.ban.length, nua = Math.ceil(n / 2);
     /* Tất cả: mỗi vùng não là một dự án. Một dự án: mỗi vùng là một mảng tri thức của dự án đó */
     const V = b ? b.vung.map(v => ({ id: v.id, ten: v.ten, x: v.x, y: v.y, mau: v.mau, muc: v.muc })) : BN.D.ban.map((x, i) => { const t = i < nua, k = t ? i : i - nua, tong = t ? nua : n - nua; return { id: x.ma, ten: x.ten, x: t ? .27 : .73, y: tong === 1 ? .5 : .19 + .62 * k / (tong - 1), mau: BN.MAU[i % BN.MAU.length], muc: x.muc, b: x }; });
@@ -58,13 +58,13 @@
     /* Cảnh vũ trụ hỏng hoặc mất hình thì về cảnh ban đầu; cảnh cũ cũng hỏng thì còn danh sách */
     const veMacDinh = doMang => { const m = BC().nho(); if (doMang === true || m === BC().MAC_DINH) BC().nho(BC().MAC_DINH); else BC().hong(m); App.toast('Máy này chưa vẽ được bối cảnh đó, đã về Mây sớm', 'loi'); return moNao(); };
     const moNao = async () => {
-      const ma = BC().nho(), vu = BC().lay(ma).vu; try { await BC().nap(ma); } catch (e) { if (vu) return veMacDinh(true); throw e; } if (!san.isConnected) return;
+      const l = ++luot, ma = BC().nho(), vu = BC().lay(ma).vu; try { await BC().nap(ma); } catch (e) { if (l !== luot) return; if (vu) return veMacDinh(true); throw e; } if (l !== luot || !san.isConnected) return;
       const goi = { canh: ma, tam, chon, neo, giua: () => dienThoai() ? 1 : 1 - 2 * $('.bn-cot', khung).offsetWidth / khung.offsetWidth, khoang: () => { const r = $('.bn-canh', khung).getBoundingClientRect(), d = dienThoai() ? $('.bn-cot', khung) : $('footer', san); return [$('header', san).getBoundingClientRect().bottom - r.top, r.bottom - d.getBoundingClientRect().top]; }, muc: k => BN.moTai(k), re: i => $$('.bn-nh', khung).forEach(x => x.classList.toggle('re', x.dataset.vung === i)), mat: () => { if (vu) { naoCu = canh = null; veMacDinh(); } else phang(); } };
       mauSan(ma); try { naoCu = canh = BC().dung(naoCu, $('.bn-canh', khung), goi); } catch (e) { window.baoLoi?.(e); naoCu = canh = null; $('.bn-canh', khung).replaceChildren(); if (vu) return veMacDinh(); }
       san.classList.toggle('phang', !canh); veSo(); canh?.xong?.(); if (vung) canh?.hien({ chon: vung });
     };
     /* Đổi bối cảnh: cùng loại máy vẽ thì đổi tại chỗ, khác loại thì dựng lại */
-    const doiCanh = async ma => { const c = BC().lay(ma); if (!canh || !!canh.vu !== !!c.vu) return moNao(); try { await canh.doiCanh(ma); mauSan(ma); if (vung) canh.hien({ chon: vung }); } catch (e) { window.baoLoi?.(e); naoCu.huy(); naoCu = canh = null; veMacDinh(); } };
+    const doiCanh = async ma => { const c = BC().lay(ma); if (!canh || !!canh.vu !== !!c.vu) return moNao(); const l = ++luot; try { await canh.doiCanh(ma); if (l !== luot) return; mauSan(ma); if (vung) canh.hien({ chon: vung }); } catch (e) { if (l !== luot) return; window.baoLoi?.(e); naoCu.huy(); naoCu = canh = null; veMacDinh(); } };
     Promise.all([taiJs('/tt/js/bo-nao-hinh.js'), taiJs('/tt/js/ten-nhanh.js').catch(() => { }), taiJs('/tt/js/canh-nho.js').then(() => taiJs('/tt/js/bo-nao-canh.js'))]).then(() => new Promise(xong => BN.ganXong(san, xong))).then(() => { BC().chon(san, $('[data-bcanh]', san), doiCanh); return moNao(); }).catch(e => { window.baoLoi?.(e); san.classList.add('phang'); });
     BN.khiDoi(el, () => { veDau(); for (const v of V) { const x = $(`.bn-nh[data-vung="${CSS.escape(v.id)}"]`, khung), g = gap(v.muc); let e = $('em', x); if (!g) e?.remove(); else { if (!e) { e = document.createElement('em'); $('b', x).after(e); } e.textContent = `${g} gấp`; } } veBen(); });
     on(el, 'click', '[data-vung]', x => chon(x.dataset.vung)); on(el, 'click', '[data-lui]', () => chon(vung)); on(el, 'click', '[data-xoay]', x => canh?.xoay(+x.dataset.xoay, 0)); on(el, 'click', '[data-ve0]', () => canh?.ve0());

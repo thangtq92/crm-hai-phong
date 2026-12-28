@@ -41,7 +41,7 @@ window.NaoCanh = (khung, goi) => {
   const phu = (m, fb, w, h, tex) => { gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.useProgram(m.p); tex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.activeTexture(gl.TEXTURE0); };
 
   const ve = luc => {
-    khung1 = 0; if (!song || !co || gl.isContextLost()) return;
+    khung1 = 0; if (!song || !co || !khung.isConnected || gl.isContextLost()) return;
     const yen = !chay && !keo && luc > nghi - 4200; if (yen && !YEN && luc - veLuc < 30) return canVe();
     const dt = veLuc ? Math.min(.1, (luc - veLuc) / 1000) : .016; veLuc = luc; t += dt;
     if (truoc && !YEN) { cham = luc - truoc > 60 ? cham + 1 : Math.max(0, cham - .5); if (cham > 14) { cham = 0; if (net > .62) net *= .8; else quang = false; } } truoc = luc;

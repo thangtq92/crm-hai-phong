@@ -3,6 +3,7 @@ import gzip
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -19,6 +20,35 @@ def ban(ma, ten='Bản đồ mẫu', tt='c', them=()):
     return {'ma': ma, 'ten': ten, 'ban': '1-a', 'link': 'https://claude.ai/artifact/abc', 'chan': '', 'quyet': [{'hoi': 'Chọn gì?', 'cham': 'Trễ', 'khuyen': 'Làm A', 'han': '31/12', 'muc': 'a1'}],
             'vung': [{'id': 'v1', 'ten': 'Vùng một', 'mo': 'Mô tả', 'x': .2, 'y': .3, 'muc': muc}, {'id': 'v2', 'ten': 'Vùng hai', 'mo': '', 'x': .7, 'y': .6, 'muc': [{'id': 'b1', 'tt': 'd', 'ten': 'Mục ba', 'mo': 'Đề xuất', 'noi': [], 'link': ''}]}]}
 
+
+# Chạy mã thật của màn trong Node, trình duyệt và máy vẽ giả tối thiểu: các lỗi chỉ lộ khi hai lượt chạy lệch nhau
+JS = r"""
+const fs = require('fs'), vm = require('vm'), goc = process.argv[2] + '/bo-nao', cho = ms => new Promise(r => setTimeout(r, ms)), kq = [];
+const gia = () => new Proxy(function () { }, { get: (t, k) => k in t && k !== 'name' && k !== 'length' ? t[k] : k === Symbol.toPrimitive ? () => 1 : k === Symbol.iterator ? function* () { } : k === 'then' ? undefined : (t[k] = gia()), set: (t, k, v) => { t[k] = v; return true; }, apply: () => gia(), construct: () => gia() });
+const quan = class { observe() { } disconnect() { } };
+const mo = (tep, them) => { const w = { console, setTimeout, clearTimeout, setInterval, clearInterval, performance, _i: {}, devicePixelRatio: 1, matchMedia: () => ({ matches: false }), ResizeObserver: quan, IntersectionObserver: quan, Image: class { set src(v) { setTimeout(() => this.onload(), 5); } }, requestAnimationFrame: f => setTimeout(() => f(performance.now()), 5), cancelAnimationFrame: clearTimeout, ...them }; w.window = w; vm.runInNewContext(fs.readFileSync(goc + tep + '.js', 'utf8') + (tep === '-the' ? ';this.BN=window.BN;' : ''), w); return w; };
+const ve3 = () => { const gl = gia(); gl.isContextLost = () => false; gl.getParameter = () => 4; gl.checkFramebufferStatus = () => gl.FRAMEBUFFER_COMPLETE; const cv = gia(); cv.getContext = () => gl; const lop = new Set(), khung = gia(); khung.isConnected = true; khung.getBoundingClientRect = () => ({ width: 300, height: 200, left: 0, top: 0 }); khung.classList = { add: x => lop.add(x), remove: x => lop.delete(x) }; const document = gia(); document.hidden = false; document.createElement = t => t === 'canvas' ? cv : gia(); return { cv, khung, lop, document }; };
+(async () => {
+  /* Lưu: lượt đầu trả về trễ hơn lượt sau */
+  { let n = 0, may = ''; const w = mo('-the', { App: { toast() { } }, icon: () => '', html: () => '', api: { post: async (d, o) => { const i = n++; await cho(i ? 5 : 60); may = o.chang; return { ma: 'm', xep: { a: { chang: o.chang } } }; } } });
+    w.BN.nap({ ban: [{ ma: 'm', quyet: [], vung: [{ muc: [{ id: 'a', noi: [] }] }] }] }); const m = w.BN.theo['m/a']; await Promise.all([w.BN.luu(m, { chang: '2027-3' }), w.BN.luu(m, { chang: '2027-1' })]);
+    kq.push(['kéo thẻ hai lần liền, lượt đầu trả về trễ: màn vẫn theo lượt cuối', m.uu.chang === '2027-1' && may === '2027-1', m.uu.chang + ' ' + may]); kq.push(['link có mục trùng tên hàm sẵn có thì coi là không có', !w.BN.theo['__proto__'] && !w.BN.theo.toString]); }
+  /* Rời màn khi còn một lượt vẽ đang chờ */
+  { const v = ve3(); let n = 0; const H = gia(); H.MAX = 4; H.hinh = () => [0, 0, 0]; const w = mo('-3d', { document: v.document, NaoHinh: H, NaoBoiCanh: { lay: () => ({ ma: 'may', sang: true }) } }); w.NaoCanh(v.khung, { canh: 'may', neo: () => n++ }); await cho(120); const dang = n; v.khung.isConnected = false; await cho(20); const roi = n; await cho(120);
+    kq.push(['não đang hiện thì vẽ, rời màn thì thôi vẽ', dang > 0 && n === roi, [dang, roi, n]]); }
+  /* Đổi sang cảnh vũ trụ thứ hai lúc cảnh đầu còn tải, cảnh sau tải lâu hơn */
+  { const v = ve3(), canh = () => ({ N0: 1, N: [0, 2], QUANG: 1, SANG: 1, muc: [], nap() { }, huy() { }, xep() { }, than() { }, tren() { }, neo: () => [], vung: () => [], gan() { }, xa: () => 5 }); let cham = 5;
+    const T = { kho: () => { const l = cham, K = gia(); K.giu = x => x; K.san = () => cho(l); return K; }, troi: () => gia(), khoiNhieu: () => gia() }, C = { a: canh, b: canh }, w = mo('-vu-tru', { document: v.document, NaoHinh: gia(), NaoTroi: T, NaoVuTruCanh: C, NaoBoiCanh: { lay: ma => ({ ma }) } });
+    const m = w.NaoVuTru(v.khung, { canh: 'a', neo() { } }); cham = 80; await m.doiCanh('b'); await cho(80); kq.push(['đổi cảnh vũ trụ lúc cảnh đầu đang tải thì vẫn hiện', !v.lop.has('cho') && v.cv.doNet().khung > 0, [...v.lop, v.cv.doNet().khung]]);
+    w.NaoVuTru(v.khung, { canh: 'a', neo() { } }).huy(); kq.push(['bỏ cảnh đang tải thì tắt luôn quầng chờ', !v.lop.has('cho')]); }
+  /* Chọn cảnh tải lâu rồi chọn ngay cảnh khác */
+  { let nho = 'may', doi, man; const dung = [], lop = {}, san = gia(); san.isConnected = true; san.classList = { toggle: (k, v) => { lop[k] = v; }, add() { } }; const el = gia(); const D = { nay: '2026-12-28', chang: {}, ban: [{ ma: 'm', ten: 'M', vung: [], muc: [], quyet: [] }] };
+    const w = mo('', { App: { page: (k, o) => { man = o; }, toast() { } }, BN: { A: '', MAU: ['#ffffff'], D, giu: true, trong: () => [], viec: () => [], theo: {}, ganXong: (e, f) => f(), khiDoi() { } }, location: { hash: '' }, html: () => '', icon: () => '', ve() { }, on() { }, trong: () => '', dienThoai: () => false, taiJs: async () => { }, $: k => k === '.bn-san' ? san : gia(), $$: () => [], soNgay: () => 0, fmt: gia(), CSS: { escape: x => x },
+      NaoBoiCanh: { MAC_DINH: 'may', DS: ['may', 'lau', 'nhanh'].map(ma => ({ ma })), lay: ma => ({ ma }), nho: v => (nho = v || nho), nap: ma => cho(ma === 'lau' ? 80 : 5), chon: (a, b, f) => { doi = f; }, dung: (cu, k, goi) => { dung.push(goi.canh); return null; } } });
+    await man.render(el, {}); await cho(30); for (const m of ['lau', 'nhanh']) { nho = m; doi(m); } await cho(150); kq.push(['chọn hai bối cảnh liền nhau: hiện đúng cảnh chọn sau', dung.at(-1) === 'nhanh' && lop['canh-nhanh'] === true && !lop['canh-lau'], dung]); }
+  console.log(JSON.stringify(kq)); process.exit(0);
+})().catch(e => { console.log(JSON.stringify([...kq, ['chạy được phần thử màn', false, e.stack]])); process.exit(0); });
+"""
 
 with C.May(8799) as m:
     mt = {**os.environ, 'HP_DU_LIEU': m.tam, 'HP_DU_AN': os.path.join(m.tam, 'du_an'), 'PYTHONUTF8': '1'}
@@ -146,6 +176,14 @@ with C.May(8799) as m:
     m.kt('hai cảnh vũ trụ: mã tải riêng, mỗi tệp dưới 300 dòng, nén chưa tới 25 KB', vu == ['ngan-ha', 'hanh-tinh'] and all(t.count('\n') < 300 for t in tep_vu) and nen < 25000, (vu, nen))
     m.kt('cảnh vũ trụ không nằm trong gói nào của Trung tâm', not any(f"'bo-nao-{t}" in open(os.path.join(GOC, 'trung_tam/tep.py'), encoding='utf-8').read() for t in ('bau-troi', 'ngan-ha', 'hanh-tinh', 'vu-tru')))
     m.kt('bối cảnh ban đầu vẫn là Mây sớm, máy không vẽ được thì về cảnh đó', "MAC_DINH = 'may'" in js and 'veMacDinh' in open(os.path.join(GOC, 'trung_tam/web/js/bo-nao.js'), encoding='utf-8').read())
+
+    node = shutil.which('node')
+    if node:
+        r = subprocess.run([node, '-', os.path.join(GOC, 'trung_tam/web/js')], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        for ten, dung, *them in json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else [('mở được mã của màn', False, r.stderr[-600:])]:
+            m.kt(ten, dung, them)
+    else:
+        print('  Phần chạy mã của màn: CHƯA thử, máy này không có Node')
 
     # Quyền
     m.kt('nhân viên không vào được phần làm việc', [a.get('/tt/api/bo-nao/het')[0], dat(a, ghim=1)[0], ch(a)[0], a.post('/tt/api/bo-nao/noi-viec', {})[0]] == [403] * 4)

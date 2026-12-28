@@ -10,7 +10,7 @@ window.BN = (() => {
 
   /* ---- Dữ liệu ---- */
   B.nap = d => {
-    B.D = d; B.ds = []; B.theo = {};
+    B.D = d; B.ds = []; B.theo = Object.create(null);
     for (const b of d.ban) {
       b.muc = []; b.vung.forEach((v, i) => { v.mau = MAU[i % MAU.length]; v.b = b; for (const m of v.muc) { m.v = v; m.b = b; m.k = b.ma + '/' + m.id; m.lien = new Set(m.noi); m.quyet = b.quyet.find(q => q.muc === m.id); b.muc.push(m); B.ds.push(m); B.theo[m.k] = m; } });
       for (const m of b.muc) for (const n of m.noi) B.theo[b.ma + '/' + n]?.lien.add(m.id);
@@ -69,8 +69,10 @@ window.BN = (() => {
 
   /* ---- Lưu ---- */
   const nhan = r => { for (const m of B.trong(r.ma)) { const u = r.xep[m.id]; if (u) m.uu = u; else delete m.uu; } B.doi?.(); };
-  B.luu = async (m, o, bao) => { try { nhan(await api.post(A + '/ke', { ma: m.b.ma, muc: m.id, ...o })); if (bao) App.toast(bao); } catch (e) { App.toast(e.message, 'loi'); } };
-  B.noiViec = async (m, viec_id) => nhan(await api.post(A + '/noi-viec', { ma: m.b.ma, muc: m.id, viec_id }));
+  /* Lưu lần lượt: kéo hai lần liền mà lượt trước trả về trễ thì không đè lượt sau */
+  let hang = Promise.resolve(); const gui = (d, o) => { const r = hang.then(() => api.post(A + d, o)); hang = r.catch(() => { }); return r; };
+  B.luu = async (m, o, bao) => { try { nhan(await gui('/ke', { ma: m.b.ma, muc: m.id, ...o })); if (bao) App.toast(bao); } catch (e) { App.toast(e.message, 'loi'); } };
+  B.noiViec = async (m, viec_id) => nhan(await gui('/noi-viec', { ma: m.b.ma, muc: m.id, viec_id }));
   B.taiViec = async () => { const s = App.pages['muc-tieu']?._sau; if (s) await taiJs(s); };
   B.giao = async (m, xong) => {
     await B.taiViec(); const q = m.quyet;
