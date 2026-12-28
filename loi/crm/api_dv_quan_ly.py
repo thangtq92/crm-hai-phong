@@ -1,0 +1,59 @@
+"""API quản lý dự án Dịch vụ: bảng việc, dòng thời gian, đội ngũ, báo cáo tuần, giao hàng loạt. Luật ở dv_quan_ly.py."""
+from . import api_dich_vu as A, dv_quan_ly as ql
+from .core import doc_int, route, rows
+
+COT = (('chua', "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"), ('lam', "h.tt=0 AND (h.lam_id IS NOT NULL OR h.lam_ngoai<>'')"), ('hp', 'h.tt=1'), ('khach', 'h.tt=2'), ('xong', 'h.tt=3'))
+MOI_COT = 20
+
+
+@route('GET', '/api/dv/bang', quyen=A.MAN)
+def bang(x):
+    """Bảng việc năm cột, mỗi cột 20 dòng. Lọc như /api/dv/hm. ?cot=&tu= lấy tiếp một cột."""
+    dk, a = A._dk(x)
+    kq = {}
+    for k, c in COT:
+        if x.q.get('cot') in (None, k):
+            tu = doc_int(x.q.get('tu') or 0, 'Dòng', 0, 10**5) if x.q.get('cot') else 0
+            ds = rows(x.db.execute(f"{A.COT} WHERE {dk} AND {c} ORDER BY {'h.xong_luc DESC' if k == 'xong' else A.XEP['uu']} LIMIT ? OFFSET ?", (*a, MOI_COT, tu)))
+            so = x.db.execute(f'SELECT COUNT(*) FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {dk} AND {c}', a).fetchone()[0]
+            kq[k] = {'so': so, 'ds': A.nut(x, ds)}
+    return kq
+
+
+@route('GET', '/api/dv/thoi-gian', quyen=A.MAN)
+def thoi_gian(x):
+    """Hạng mục có hạn, xếp theo giai đoạn rồi tới hạn, tối đa 300 dòng. khong_han: số hạng mục chưa vẽ được."""
+    dk, a = A._dk(x)
+    ds = rows(x.db.execute(f"{A.COT} WHERE {dk} AND h.han<>'' ORDER BY g.id IS NULL, g.thu_tu, g.id, h.han, h.id LIMIT 300", a))
+    dem = lambda c: x.db.execute(f'SELECT COUNT(*) FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {dk} AND {c}', a).fetchone()[0]  # noqa: E731
+    return {'ds': A.nut(x, ds), 'tong': dem("h.han<>''"), 'khong_han': dem("h.han='' AND h.tt<3"), 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id'))}
+
+
+@route('GET', '/api/dv/doi-ngu', quyen='xem_het')
+def doi_ngu(x):
+    return ql.doi_ngu(x.db, doc_int(x.q.get('ngay') or 30, 'Số ngày', 7, 366))
+
+
+@route('GET', '/api/dv/tuan', quyen='xem_het')
+def tuan(x):
+    return ql.tuan(x.db, x.q.get('ngay') or '')
+
+
+@route('POST', '/api/dv/hm/loat', quyen='hm_giao')
+def loat(x):
+    return {'so': ql.loat(x.db, x.user, x.body)}
+
+
+@route('POST', '/api/dv/hm/lap', quyen='hm_giao')
+def lap(x):
+    return {'so': ql.lap(x.db, x.user, x.body)}
+
+
+@route('POST', '/api/dv/hm/vuong', quyen=A.MAN)
+def vuong(x):
+    ql.vuong(x, x.body)
+
+
+@route('POST', '/api/dv/hm/muc', quyen=A.MAN)
+def muc(x):
+    ql.muc(x, x.body)

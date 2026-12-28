@@ -209,7 +209,7 @@ def bao_cao(x):
     ng = muc_tieu.nguoi(set(ids) | {i for r in ds for i in (r['ai'], r['giao'], r['bo_boi'])})
     ph, ch = [r['ma'] for r in ds if r['loai'] == 'phieu'], [r['ma'] for r in ds if r['loai'] == 'chat']
     ten = {('phieu', r[0]): r[1] for r in x.db.execute(f"SELECT id,ten FROM giao_viec WHERE id IN({','.join('?' * len(ph))})", ph)}
-    tin = {('chat', r[0]): (r[1], r[2]) for r in x.db.execute(f"SELECT t.id,t.nd,t.phong_id FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' WHERE t.xoa='' AND t.id IN({','.join('?' * len(ch))})", (u['id'], *ch))}
+    tin = {('chat', r[0]): (r[1], r[2]) for r in x.db.execute(f"SELECT t.id,t.nd,t.phong_id FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' AND t.id>v.tu_id WHERE t.xoa='' AND t.id IN({','.join('?' * len(ch))})", (u['id'], *ch))}
     kq = []
     for r in ds:
         k = (r['loai'], r['ma'])

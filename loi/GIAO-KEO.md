@@ -234,6 +234,10 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - GET /api/dv/hm/mot?id=, GET /api/dv/chon (`hm_giao`).
 - POST /api/dv/hm (`hm_giao`) thêm, sửa; sửa phải gửi `updated`, lệch thì 409. POST /api/dv/hm/buoc {id, viec: gui|duyet|tra|khach_duyet|khach_tra|mo_lai, nd, link}. POST /api/dv/hm/loi {id, nd} ghi chú nội bộ. POST /api/dv/hm/bo {id}.
 - POST /api/dv/gd {id?, ten, tu, den}, POST /api/dv/gd/bo {id} (`hm_giao`).
+- Hạng mục có thêm `uu` (0 thường, 1 quan trọng, 2 gấp), `gio` (giờ dự tính), `truoc_id` (làm sau khi xong; chặn vòng), `vuong`, `muc`, `muc_xong`, `cho_viec`. Lọc `tt` thêm `vuong`, `khong_han`; `uu=0|1|2`. `/hm/mot` thêm `ds_muc` [{id, ten, xong}].
+- GET /api/dv/bang (cùng bộ lọc với /hm) các cột trạng thái cho Bảng việc; GET /api/dv/thoi-gian {ds, tong, khong_han} hạng mục có hạn. Theo quyền xem như /hm.
+- GET /api/dv/doi-ngu `?ngay=7|30|90` và GET /api/dv/tuan `?ngay=` (`xem_het`): tải việc từng người; tuần thứ Hai tới Chủ nhật {tu, den, nay, tong, xong, gui, khach, nay_ds, tre, vuong, toi}, mỗi mục {so, ds tới 60}.
+- POST /api/dv/hm/loat {ids, dat {lam_id, duyet_id, han, gd_id, uu}, lui} và /api/dv/hm/lap (`hm_giao`): đổi hoặc lặp cả loạt trong một lần ghi, một dòng sai thì không đổi dòng nào. POST /api/dv/hm/vuong {id, nd} (nd trống là đã gỡ), /api/dv/hm/muc: người làm hoặc người có `hm_giao`.
 - GET /api/dv/tri `?loai=tl|so|cam`, POST /api/dv/tri, /api/dv/tri/bo (`tri_sua`), POST /api/dv/tri/soi {nd} → {thay[], so_cau}.
 - Nội bộ: GET /noi-bo/dv/doi?v= (hạng mục đổi sau số `v`), POST /noi-bo/dv/buoc {id, viec, nguoi, nd, link}. GET /noi-bo/toan-canh thêm `dich_vu`, và `nguoi` là mọi thành viên với tiền, đơn, khách bằng null.
 - Trung tâm: hạng mục có người làm thì có một phiếu `giao_viec` (cột `da_id`, `hm_id`), xem `viec_dv.py`; phiếu này sửa ở kế hoạch, sửa ở Trung tâm trả 409. GET /tt/api/tong-quan: `ds` chỉ dự án bán lẻ, thêm `dv` [{ma, ten, logo, trang_thai, vao, luc, so}]. GET /tt/api/du-an/khung?loai=dich_vu; POST /tt/api/du-an/tao và /sua nhận `loai: "dich_vu"`, xem `du_an_dv.py`. GET /tt/api/trang-toi: `cty.dv`.

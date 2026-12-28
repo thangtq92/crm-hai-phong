@@ -5,6 +5,7 @@ import secrets
 
 from . import chan_don, nen, thong_bao
 from . import trao_doi as T
+from . import trao_doi_du_an
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 from .trao_doi_anh import anh_gui
 from .trao_doi_ghim import cac_tin
@@ -65,8 +66,8 @@ def chu_de(x):
     uid = x.user['id']
     g, _ = T.tin_cua(uid, so_nguyen(x.q.get('goc'), 'Tin'))
     an = x.db.execute('SELECT 1 FROM tc_an WHERE tk_id=? AND tin_id=?', (uid, g['id'])).fetchone()
-    if g['goc_id'] and not an:
-        g, _ = T.tin_cua(uid, g['goc_id'])
+    if g['goc_id'] and not an:  # tin gốc có trước lúc vào nhóm thì xep_tin tự che nội dung
+        g = one(x.db.execute('SELECT * FROM tc_tin WHERE id=?', (g['goc_id'],)))
     tl = rows(x.db.execute(f'SELECT * FROM (SELECT * FROM tc_tin t WHERE goc_id=? AND {T.CON_} ORDER BY id DESC LIMIT 500) ORDER BY id', (g['id'], uid)))
     if an and not tl:
         raise Loi('Bạn đã xóa tin này ở phía mình', 404)
@@ -251,6 +252,8 @@ def chuyen(x):
     noi = [T.trong_phong(uid, so_nguyen(i, 'Cuộc trò chuyện')) for i in ph]
     for i in noi:
         _nguoi_nhan_con(x, i)
+    if p['da'] and trao_doi_du_an.ngoai(p['da'], {*ng, *(i for n in noi for i in T.nguoi_trong(n['id']))}):
+        raise Loi(f"Tin của nhóm dự án {trao_doi_du_an.ten(p['da'])} chỉ chuyển được cho người trong dự án", 403)
     kem = _loi_tin(b.get('kem'), True)
     khoa = khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(10)
     da = lambda d: [r[0] for r in d.execute('SELECT DISTINCT phong_id FROM tc_tin WHERE tk_id=? AND khoa>=? AND khoa<?', (uid, khoa + '-', khoa + '.'))]  # noqa: E731

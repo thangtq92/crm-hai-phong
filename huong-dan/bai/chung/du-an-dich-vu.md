@@ -3,8 +3,8 @@ ten: Làm dự án cho công ty khác
 hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt, trễ ở đâu bằng cách nào?
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: ke-hoach, cho-duyet, tri-thuc
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js
+man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
 tiep: giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -38,7 +38,8 @@ Các bước còn lại:
 
 :::hinh dv-ke-hoach Màn Kế hoạch và hạng mục
 loc | Hàng ô trạng thái | Vừa đếm vừa lọc. Bấm [[Trễ hạn]] để xem ngay phần đang chậm.
-tim | Ô tìm và bộ lọc | Lọc theo giai đoạn, người làm, loại.
+xem | Ba cách xem | [[Danh sách]], [[Bảng việc]], [[Dòng thời gian]].
+tim | Ô tìm và bộ lọc | Lọc theo giai đoạn, người làm, loại, mức ưu tiên.
 gd | [[Giai đoạn]] | Thêm, sửa, bỏ giai đoạn.
 them | [[Thêm hạng mục]] | Ghi tên, thế nào là xong, người làm, hạn.
 dong | Một hạng mục | Bấm vào để xem chi tiết, lịch sử và các nút duyệt.
@@ -49,6 +50,48 @@ Chọn người làm xong, CRM tự tạo một phiếu trong Việc của tôi 
 :::luu-y
 Người giữ quyền lập kế hoạch giao được cho mọi thành viên của dự án, kể cả người không phải nhân viên dưới quyền mình. Vì vậy chỉ cho vai [[Người duyệt]] với người thật sự điều phối dự án.
 :::
+
+### Giao nhiều hạng mục một lần
+
+Kế hoạch mới nhập thường chưa có người làm. Không cần mở từng dòng:
+
+1. Ở [[Danh sách]], tích các hạng mục cùng giao cho một người.
+2. Bấm [[Giao, đặt hạn]] ở thanh hiện ra bên dưới.
+3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi.
+
+:::hinh dv-giao-loat Giao nhiều hạng mục cùng lúc
+nguoi | [[Người làm]] | Người này nhận phiếu giao việc ngay.
+han | [[Hạn chung]] | Đặt một hạn cho mọi hạng mục đã tích.
+lui | [[Hoặc dời hạn đang có]] | Dự án chậm thì dời cả loạt, giữ khoảng cách giữa các việc.
+ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt chưa đổi, CRM nói rõ vướng ở đâu.
+:::
+
+### Nhìn kế hoạch theo cách mình cần
+
+| Muốn biết | Dùng |
+|---|---|
+| Việc đang nằm ở bước nào | [[Bảng việc]]: mỗi bước một cột, kéo thẻ sang cột sau để gửi duyệt hoặc duyệt |
+| Việc nào chồng lên nhau, tuần nào dồn | [[Dòng thời gian]]: thanh đỏ là trễ, vạch cam là hôm nay |
+| Tìm, lọc, giao hàng loạt | [[Danh sách]] |
+
+:::hinh dv-dong-thoi-gian Dòng thời gian của dự án
+nay | Hôm nay | Thanh nằm bên trái vạch mà chưa xong là đang trễ.
+thanh | Một hạng mục | Từ ngày bắt đầu tới hạn. Bấm để mở chi tiết.
+mau | Màu | Cho biết đang làm, chờ ai duyệt, hay đã xong.
+:::
+
+## Theo sát từng hạng mục
+
+Bấm vào hạng mục để mở chi tiết. Người làm và người điều phối cùng nhìn một chỗ.
+
+:::hinh dv-chi-tiet Chi tiết một hạng mục
+vuong | Đang vướng | Người làm bấm [[Báo vướng]], ghi đang chờ gì. Người điều phối nhận chuông ngay.
+lap | [[Lặp lại]] | Việc tuần nào cũng làm thì tạo sẵn các kỳ sau, hạn tự cộng.
+muc | [[Việc cần làm]] | Chia hạng mục lớn thành từng bước để tích dần.
+ghi | Ghi chú nội bộ | Khách không thấy.
+:::
+
+Ba ô nên điền khi thêm hạng mục: [[Ưu tiên]] để người làm biết làm gì trước, [[Giờ dự tính]] để thấy ai quá tải, [[Làm sau khi xong]] khi phải chờ một việc khác. Việc phía trước chưa xong thì hạng mục hiện nhãn Chờ việc khác.
 
 ## Hai lần duyệt
 
@@ -68,6 +111,31 @@ viec | Nút duyệt và trả lại | Trả lại thì phải ghi lý do, ngư�
 :::do
 Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.
 :::
+
+## Xem ai quá tải, ai còn rảnh
+
+Mở màn [[Đội ngũ]] trước khi giao thêm việc.
+
+:::hinh dv-doi-ngu Màn Đội ngũ
+loc | Hàng ô phía trên | Bấm [[Quá tải]] hoặc [[Còn rảnh]] để lọc.
+tai | [[Phải xong trong 7 ngày tới]] | Có giờ dự tính thì so với {{loi/crm/dv_quan_ly.py:GIO_TUAN}} giờ một tuần, chưa có giờ thì đếm hạng mục.
+tre | Trễ, Vướng | Hỏi người này trước.
+dung | [[Đúng hạn]] | Số hạng mục xong đúng hạn trên số đã xong có đặt hạn.
+:::
+
+Các số này để chia việc cho đều. CRM không nối chúng vào lương.
+
+## Báo cáo tuần
+
+Màn [[Báo cáo tuần]] tự gom việc đã xong, đang chờ khách, trễ, vướng, còn phải xong trong tuần và kế hoạch tuần tới. Bấm [[Chép báo cáo]] rồi dán vào Zalo hay email.
+
+:::hinh dv-bao-cao-tuan Báo cáo tuần
+ban | Hai bản | Bản gửi khách bỏ tên người làm, chỗ vướng, việc trễ và hạng mục nội bộ.
+lui | Mũi tên | Xem tuần trước.
+chep | [[Chép báo cáo]] | Chép đúng bản đang xem.
+:::
+
+CRM không tự gửi báo cáo cho khách. Đọc lại một lượt rồi mới gửi.
 
 ## Kho tri thức
 

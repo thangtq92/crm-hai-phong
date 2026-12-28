@@ -176,7 +176,8 @@ with May(8731) as m:
     kt('thu hồi tin gốc: nhóm hết xem ảnh, bản đã chuyển vẫn còn', tn.get(T + f'anh?ma={A}')[0] == 404 and c.get(T + f'anh?ma={A}')[0] == 200)
     # ---------- Quản lý nhóm ----------
     kt('thành viên thường không đổi tên, mời ra, đóng nhóm, phong trưởng', [b.post(T + 'nhom/' + i, {'id': P, 'ten': 'Khác', 'nguoi': ID['tn'], 'co': True})[0] for i in ('sua', 'bot', 'dong', 'truong')] == [403] * 4)
-    kt('ai trong nhóm cũng thêm được người', b.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c'], ID['la']]})[0] == 200 and phong(c, P)['chua'] == 0 and len(c.get(T + f'tin?p={P}')[1]['ds']) > 3)
+    kt('thành viên thường không thêm được người', b.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c']]})[0] == 403)
+    kt('trưởng nhóm cho người mới xem cả tin cũ', a.post(T + 'nhom/them', {'id': P, 'nguoi': [ID['c'], ID['la']], 'tin_cu': True})[0] == 200 and phong(c, P)['chua'] == 0 and len(c.get(T + f'tin?p={P}')[1]['ds']) > 3)
     n = c.get(T + 'phong')[1]['stt']
     a.post(T + 'nhom/bot', {'id': P, 'nguoi': ID['c']})
     kq = cho(c, n)

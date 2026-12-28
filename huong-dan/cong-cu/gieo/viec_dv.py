@@ -29,6 +29,11 @@ def gieo(du_lieu):
             c.execute("INSERT INTO dv_buoc(hm_id,user_id,viec,nd,link,luc) VALUES(?,?,'Gửi duyệt',?,'https://vidu.vn/tai-lieu',?)", (i, ids[lam], bao, luc(2)))
         if tt > 1:
             c.execute("INSERT INTO dv_buoc(hm_id,user_id,viec,luc) VALUES(?,?,'Hải Phong duyệt',?)", (i, ids['mau-tn'], luc(1)))
+    for n, (i, tt, han) in enumerate(c.execute('SELECT id,tt,han FROM dv_hm ORDER BY id').fetchall()):  # mức gấp, giờ, ngày bắt đầu, việc cần làm
+        c.execute('UPDATE dv_hm SET uu=?,gio=?,tu=? WHERE id=?', ((0, 2, 1)[n % 3], (6, 16, 8, 4)[n % 4], str(dt.date.fromisoformat(han) - dt.timedelta(6 + n % 5 * 3)), i))
+        for k, viec in enumerate(('Gom tài liệu', 'Làm bản nháp', 'Rà lại và hoàn thiện')):
+            c.execute('INSERT INTO dv_muc(hm_id,ten,xong) VALUES(?,?,?)', (i, viec, luc(1) if tt == 3 or k <= n % 3 - (tt == 0) else ''))
+    c.execute("UPDATE dv_hm SET vuong='Chờ khách gửi ảnh nhà máy',vuong_luc=? WHERE ten='Video giới thiệu nhà máy'", (luc(1),))
     for loai, ten, nd, nguon, tt in (('tl', 'Bộ nhận diện của khách', 'Logo, màu, phông chữ', 'https://vidu.vn/nhan-dien', ''), ('so', 'Số năm hoạt động', '15 năm', 'Giấy đăng ký kinh doanh', 'dung'),
                                      ('so', 'Số khách đã phục vụ', '300 khách', '', 'cho')):
         c.execute('INSERT INTO dv_tri(loai,ten,nd,nguon,tt,boi,updated) VALUES(?,?,?,?,?,?,?)', (loai, ten, nd, nguon, tt, ids['mau-tn'], luc(3)))
