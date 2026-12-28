@@ -22,7 +22,7 @@ SO_HOAN = f"""(o.status='Chờ giao' AND (EXISTS(SELECT 1 FROM customers kh JOIN
     OR COALESCE((SELECT s.hoan>0 AND s.hoan*100>={HAY_HOAN[1]}*(s.nhan+s.hoan) FROM (
         SELECT 1 uu, p.nhan nhan, p.hoan hoan FROM customers kh JOIN pos_sdt p ON p.sdt=kh.phone WHERE kh.id=o.customer_id
         UNION ALL SELECT 0, COALESCE(SUM(k.status='Giao thành công'),0), COALESCE(SUM(k.status='Hoàn hàng'),0) FROM orders k WHERE k.customer_id=o.customer_id AND k.loai<>'Đổi') s
-        ORDER BY s.nhan+s.hoan DESC, s.uu DESC LIMIT 1),0)))"""
+        ORDER BY (s.uu AND s.nhan+s.hoan>0) DESC LIMIT 1),0)))"""
 
 KENH = (('Facebook', ('facebook', 'fb', 'instagram')), ('Google', ('google', 'gg', 'youtube')), ('TikTok', ('tiktok', 'tt')), ('Zalo', ('zalo',)))
 _O_FORM = re.compile(r'([A-Za-z][\w ]{0,40}?)\s*:\s*(.*)')
@@ -112,7 +112,7 @@ def dem_buoc(db, dk, a, nhom):
 
 
 def nhan_hoan(db, sdt, cid=None, moi=None):
-    """Số này đã nhận, hoàn mấy đơn. POS Cake và CRM đếm trùng nhau nên không cộng: lấy nơi biết nhiều đơn hơn và nói rõ nơi đó.
+    """Số này đã nhận, hoàn mấy đơn. Lấy số của POS Cake; POS Cake chưa biết số này thì mới nhắc theo đơn trong CRM và nói rõ.
     moi: số vừa hỏi POS Cake, dùng thay số đã lưu. canh_bao: 0 không, 1 từng hoàn, 2 hay hoàn hoặc POS Cake cảnh báo (pos_canh)."""
     p = moi or (one(db.execute('SELECT nhan, hoan, canh_bao FROM pos_sdt WHERE sdt=?', (sdt,))) if sdt else None)
     if sdt and not cid:
@@ -121,29 +121,27 @@ def nhan_hoan(db, sdt, cid=None, moi=None):
 
 
 def ty_le(db, cids):
-    """{khách: tỷ lệ hoàn} như cột ở POS Cake, để hiện ở mọi nơi có số điện thoại. Khách chưa có đơn nào nhận hay hoàn thì không có mặt, không báo 0%.
-    tl: phần trăm, None khi chỉ có cảnh báo của POS Cake. muc: 0 bình thường, 1 để ý, 2 cao. nguon: 'sdt' POS Cake đếm theo số điện thoại, 'shop' POS Cake đếm riêng cửa hàng này, 'crm' CRM đếm."""
+    """{khách: tỷ lệ hoàn} như cột ở POS Cake, để hiện ở mọi nơi có số điện thoại. Chỉ lấy số của POS Cake, không trộn số CRM đếm. POS Cake chưa ghi đơn nào nhận hay hoàn thì không có mặt, không báo 0%.
+    tl: phần trăm, None khi chỉ có cảnh báo của POS Cake. muc: 0 bình thường, 1 để ý, 2 cao. nguon: 'sdt' POS Cake đếm theo số điện thoại, 'shop' POS Cake đếm riêng cửa hàng này."""
     if not cids or not co():
         return {}
-    ids, kq = json.dumps(list(cids)), {}
-    for r in db.execute("""SELECT c.id, p.nhan pn, p.hoan ph, p.canh_bao, p.gop, m.nhan, m.hoan FROM customers c LEFT JOIN pos_sdt p ON p.sdt=c.phone LEFT JOIN (
-            SELECT customer_id, SUM(status='Giao thành công') nhan, SUM(status='Hoàn hàng') hoan FROM orders WHERE loai<>'Đổi' AND customer_id IN(SELECT value FROM json_each(?)) GROUP BY customer_id) m
-            ON m.customer_id=c.id WHERE c.id IN(SELECT value FROM json_each(?))""", (ids, ids)):
-        x = xet_hoan(dict(nhan=r['pn'], hoan=r['ph'], canh_bao=r['canh_bao']) if r['pn'] is not None else None, dict(nhan=r['nhan'], hoan=r['hoan']) if r['nhan'] is not None else None)
+    kq = {}
+    for r in db.execute('SELECT c.id, p.nhan, p.hoan, p.canh_bao, p.gop FROM customers c JOIN pos_sdt p ON p.sdt=c.phone WHERE c.id IN(SELECT value FROM json_each(?))', (json.dumps(list(cids)),)):
+        x = xet_hoan(r, None)
         if x:
             tong = x['nhan'] + x['hoan']
             tl = int(x['hoan'] * 100 / tong + .5) if tong else None
-            kq[r['id']] = dict(nhan=x['nhan'], hoan=x['hoan'], tl=tl, pos_canh=x['pos_canh'], nguon='crm' if x['nguon'] == 'CRM' else 'sdt' if r['gop'] else 'shop',
+            kq[r['id']] = dict(nhan=x['nhan'], hoan=x['hoan'], tl=tl, pos_canh=x['pos_canh'], nguon='sdt' if r['gop'] else 'shop',
                                muc=max(x['canh_bao'], int(x['hoan'] >= HOI_CAO[0] and x['hoan'] * 100 >= HOI_CAO[1] * tong)))
     return kq
 
 
 def xet_hoan(p, m):
-    """p: số POS Cake biết (nhan, hoan, canh_bao), m: số CRM đếm (nhan, hoan); None là không có."""
+    """p: số POS Cake biết (nhan, hoan, canh_bao), m: số CRM đếm (nhan, hoan), chỉ dùng khi POS Cake chưa biết đơn nào; None là không có."""
     ds = [dict(nhan=r['nhan'], hoan=r['hoan'], nguon=ten) for r, ten in ((p, 'POS Cake'), (m, 'CRM')) if r and r['nhan'] + r['hoan']]
     canh = int(bool(p and p['canh_bao']))
     if not ds and not canh:
         return None
-    kq = max(ds, key=lambda r: r['nhan'] + r['hoan']) if ds else dict(nhan=0, hoan=0, nguon='POS Cake')
+    kq = ds[0] if ds else dict(nhan=0, hoan=0, nguon='POS Cake')
     tung = kq['hoan'] and kq['hoan'] * 100 >= HAY_HOAN[1] * (kq['nhan'] + kq['hoan'])
     return {**kq, 'pos_canh': canh, 'canh_bao': 2 if canh or tung and kq['hoan'] >= HAY_HOAN[0] else int(bool(tung))}

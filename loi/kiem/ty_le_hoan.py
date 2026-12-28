@@ -52,11 +52,12 @@ def kiem(t):
     ma = lambda d: {o['id'] for o in d['ds']}
 
     # ---------- 1. Tỷ lệ hoàn ----------
-    can = {'0921000001': (139, 12, 8, 0, 'sdt'), '0921000002': (3, 2, 40, 2, 'shop'), '0921000003': (6, 2, 25, 1, 'shop'), '0921000005': (5, 0, 0, 0, 'shop'), '0921000006': (0, 0, None, 2, 'shop'), '0922000003': (1, 0, 0, 0, 'crm')}
+    can = {'0921000001': (139, 12, 8, 0, 'sdt'), '0921000002': (3, 2, 40, 2, 'shop'), '0921000003': (6, 2, 25, 1, 'shop'), '0921000005': (5, 0, 0, 0, 'shop'), '0921000006': (0, 0, None, 2, 'shop'), '0922000003': None}
     gon = lambda r: r and (r['nhan'], r['hoan'], r['tl'], r['muc'], r['nguon'])
     hs = {s: gon(t.xem(kh(s))['ty_le_hoan']) for s in can}
     ok('hồ sơ: tỷ lệ, mức, nguồn số', hs == can, hs)
     ok('chưa có đơn nào nhận hay hoàn thì để trống, không báo 0%', t.xem(kh('0921000004'))['ty_le_hoan'] is None and t.xem(kh('0922000001'))['ty_le_hoan'] is None)
+    ok('CRM có đơn mà POS Cake chưa đếm: để trống, không lấy số CRM', hs['0922000003'] is None and t.sql("SELECT COUNT(*) FROM orders WHERE customer_id=? AND status='Giao thành công'", kh('0922000003'))[0][0] == 1)
     ds = {k['phone']: gon(k['ty_le_hoan']) for s in can for k in ql.get('khach', q=s)[1]['ds']}
     ok('danh sách Khách hàng cùng số với hồ sơ', ds == can, ds)
     d = {o['phone']: gon(o['ty_le_hoan']) for o in ql.get('don', moi_trang=200)[1]['ds']}

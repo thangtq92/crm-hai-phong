@@ -60,7 +60,7 @@
   const nhacHoan = (r, chuaGui) => { const nang = r?.canh_bao === 2; return r?.canh_bao ? html`<div class="nhac ${nang ? 'do' : 'vang'}">${icon('canh')}<div><b>${r.pos_canh ? 'POS Cake đang cảnh báo số này' : nang ? 'Số này hay hoàn hàng' : 'Số này từng hoàn hàng'}</b><p>${r.nhan + r.hoan ? `${chuNhanHoan(r)} (theo ${r.nguon}).` : ''}${!chuaGui ? '' : nang ? ' Nên xin khách đặt cọc trước khi gửi.' : ' Nên gọi xác nhận kỹ trước khi gửi.'}</p></div></div>` : ''; };
   /* Dòng ngắn ở danh sách đơn và hộp Đi đơn */
   /* Tỷ lệ hoàn của một số điện thoại, như cột ở POS Cake. Dùng chung cho Đơn hàng, Khách hàng, Hồ sơ khách. Chưa có đơn nào thì để trống, không báo 0%. du: kèm số đơn, vì điện thoại không rê chuột được */
-  const NGUON_HOAN = { sdt: 'Nguồn: POS Cake, đếm theo số điện thoại', shop: 'Chỉ tính đơn ở cửa hàng này, theo POS Cake', crm: 'Chỉ tính đơn có trong CRM' };
+  const NGUON_HOAN = { sdt: 'Nguồn: POS Cake, đếm theo số điện thoại', shop: 'Chỉ tính đơn ở cửa hàng này, theo POS Cake' };
   const giaiHoan = r => [r.tl != null ? `Đơn thành công: ${fmt.so(r.nhan)}\nĐơn hoàn: ${fmt.so(r.hoan)}\nTỷ lệ hoàn: ${r.tl}%\n${NGUON_HOAN[r.nguon]}` : '', r.pos_canh ? 'POS Cake đang cảnh báo số này' : ''].filter(Boolean).join('\n');
   App.tyLeHoan = (r, du) => {
     if (!r) return '';
@@ -68,7 +68,7 @@
     return html`<span class="tl-hoan m${r.muc}" title="${giaiHoan(r)}">${r.muc === 2 ? icon('canh') : ''}${[co && `Hoàn ${r.tl}%${du ? ` (${fmt.so(r.hoan)}/${fmt.so(r.nhan + r.hoan)} đơn)` : ''}`, r.pos_canh && (co ? 'bị báo xấu' : 'SĐT bị báo xấu')].filter(Boolean).join(', ')}</span>`;
   };
   /* Cột Tỷ lệ hoàn ở Đơn hàng: chỉ số phần trăm cho gọn, chưa có đơn nào nhận hay hoàn thì gạch ngang */
-  const oHoan = r => !r ? html`<span class="mo" title="Khách chưa có đơn nào nhận hoặc hoàn">–</span>` : html`<span class="tl-hoan m${r.muc} ${r.tl != null ? 'co' : ''}" title="${giaiHoan(r)}">${r.muc === 2 ? icon('canh') : ''}${r.tl != null ? r.tl + '%' : 'Báo xấu'}</span>${r.pos_canh && r.tl != null ? html`<small>Báo xấu</small>` : ''}`;
+  const oHoan = r => !r ? html`<span class="mo" title="POS Cake chưa ghi số này nhận hay hoàn đơn nào">–</span>` : html`<span class="tl-hoan m${r.muc} ${r.tl != null ? 'co' : ''}" title="${giaiHoan(r)}">${r.muc === 2 ? icon('canh') : ''}${r.tl != null ? r.tl + '%' : 'Báo xấu'}</span>${r.tl == null ? '' : r.pos_canh ? html`<small>Báo xấu</small>` : r.muc === 2 ? html`<small>Hoàn nhiều</small>` : ''}`;
   App.chuSoHoan = r => !r ? '' : r.pos_canh ? 'POS Cake cảnh báo số này' : `${r.canh_bao === 2 ? 'Hay hoàn' : 'Từng hoàn'}: ${fmt.so(r.hoan)}/${fmt.so(r.nhan + r.hoan)} đơn`;
   /* Bảng thông tin trong hộp xem đơn; dòng nào trống thì bỏ */
   const bangPos = (d, p, lm, nh) => {
