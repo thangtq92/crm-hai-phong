@@ -138,6 +138,7 @@ def tao_san(db):
         db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
                        [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
     if DV:  # các lần nâng cấp dưới đây chỉ dành cho dữ liệu bán lẻ có từ trước
+        from . import dv_quyen
         # Màn thêm sau này không tự mở cho vai trò đã có: quản lý tự bật ở Phân quyền
         dv_quyen.them_vai(db)
         return

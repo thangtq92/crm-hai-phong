@@ -144,7 +144,8 @@ def xet_cha(d, id_, cha, quy, cap):
 
 def con_cho(d, quy, o, bo, tru=0):
     """Tối đa 3 mục tiêu mỗi kỳ cho một phạm vi: công ty, một dự án, một phòng, một người."""
-    dk, ts = {'cty': ('', ()), 'da': (' AND ma=?', (o['ma'],)), 'ph': (' AND phong_id=?', (o['phong_id'],)), 'ng': (' AND ai=?', (o['ai'],))}[o['cap']]
+    dk = {'cty': '', 'da': ' AND ma=?', 'ph': ' AND phong_id=?', 'ng': ' AND ai=?'}[o['cap']]
+    ts = {'cty': (), 'da': (o['ma'],), 'ph': (o['phong_id'],), 'ng': (o['ai'],)}[o['cap']]
     if d.execute(f'SELECT COUNT(*) FROM muc_tieu WHERE quy=? AND bo=? AND cap=? AND id<>?{dk}', (quy, bo, o['cap'], tru, *ts)).fetchone()[0] >= TOI_DA:
         raise Loi(('Mỗi quý tối đa 3 mục tiêu, để cả công ty dồn sức. ' if o['cap'] == 'cty' else f'Mỗi {T.CAP[o["cap"]].lower()} tối đa 3 mục tiêu một kỳ. ') + 'Sửa hoặc bỏ bớt một mục tiêu trước')
 
@@ -162,6 +163,15 @@ def _noi(kq, goc):
     return None
 
 
+COT_MT = ('ten', 'ai', 'vi_sao', 'nguoc', 'cap', 'ma', 'phong_id', 'cha_id', 'quy', 'tao', 'tao_boi', 'ban', 'bo', 'tra')
+COT_KQ = ('ten', 'dau', 'dich', 'dv', 'ai', 'nguon', 'ma', 'giu', 'rieng', 'thu_tu', 'gop', 'muc_tieu_id')
+
+
+def _cot(o, cho):
+    """Chỉ giữ cột có trong danh sách cố định, vì tên cột được ghép vào câu lệnh."""
+    return {k: o[k] for k in cho if k in o}
+
+
 def _ghi_mot(d, u, m, mt, bo):
     """Ghi một mục tiêu đã kiểm. Trả (mã mục tiêu, [mã kết quả])."""
     o = m['o'] | {'cha_id': m['cha']}
@@ -173,24 +183,24 @@ def _ghi_mot(d, u, m, mt, bo):
             raise Loi('Mục tiêu này đang có mục tiêu con rộng hơn, chuyển mục tiêu con trước')
         if (o['cap'], o['ma'], o['phong_id'], o['ai'] if o['cap'] == 'ng' else 0) != (mt['cap'], mt['ma'], mt['phong_id'], mt['ai'] if o['cap'] == 'ng' else 0):
             con_cho(d, m['quy'], o, bo, mt['id'])
-        sua(d, 'muc_tieu', mt['id'], o | {'ban': mt['ban'] + 1, 'bo': bo, 'tra': ''})
+        sua(d, 'muc_tieu', mt['id'], _cot(o | {'ban': mt['ban'] + 1, 'bo': bo, 'tra': ''}, COT_MT))
         id_ = mt['id']
     else:
         con_cho(d, m['quy'], o, bo)
-        id_ = chen(d, 'muc_tieu', o | {'quy': m['quy'], 'tao': bay_gio(), 'tao_boi': u['id'], 'bo': bo})
+        id_ = chen(d, 'muc_tieu', _cot(o | {'quy': m['quy'], 'tao': bay_gio(), 'tao_boi': u['id'], 'bo': bo}, COT_MT))
     d.executemany('UPDATE ket_qua SET bo=1 WHERE id=?', [(i,) for i in m['cu'] if i not in m['giu']])
     goc, moi = rows(d.execute('SELECT * FROM ket_qua WHERE muc_tieu_id=? AND bo=0', (m['cha'],))) if m['cha'] else [], []
     for tt, k in enumerate(m['kq']):
         i, cot = k[0], k[1] | {'thu_tu': tt, 'gop': _noi(k, goc)}
         if i:
-            sua(d, 'ket_qua', i, cot)
+            sua(d, 'ket_qua', i, _cot(cot, COT_KQ))
             cu = m['cu'][i]
             if (cu['nguon'], cu['ma'], cu['rieng']) != (cot['nguon'], cot['ma'], cot['rieng']):  # đổi cách đo thì số cũ không còn nghĩa
                 d.execute('DELETE FROM ket_qua_so WHERE kq_id=?', (i,))
             if k[2] is False and cu['dich'] != cot['dich']:  # đổi đích mà không nói tới mốc: mốc cũ không còn cộng ra đích mới
                 d.execute('DELETE FROM mt_moc WHERE kq_id=?', (i,))
         else:
-            i = chen(d, 'ket_qua', cot | {'muc_tieu_id': id_})
+            i = chen(d, 'ket_qua', _cot(cot | {'muc_tieu_id': id_}, COT_KQ))
         if k[2] is not False:
             mt_nhip.ghi_moc(d, i, k[2])
         moi.append(i)
@@ -239,10 +249,10 @@ def _ghi_con(d, u, c, cha, bo):
     """Mục tiêu con đi cùng cha vừa ghi trong lượt này, nên không cần xét vòng tròn."""
     goc = rows(d.execute('SELECT * FROM ket_qua WHERE muc_tieu_id=? AND bo=0', (cha,)))
     con_cho(d, c['quy'], c['o'], bo)
-    id_ = chen(d, 'muc_tieu', c['o'] | {'cha_id': cha, 'quy': c['quy'], 'tao': bay_gio(), 'tao_boi': u['id'], 'bo': bo})
+    id_ = chen(d, 'muc_tieu', _cot(c['o'] | {'cha_id': cha, 'quy': c['quy'], 'tao': bay_gio(), 'tao_boi': u['id'], 'bo': bo}, COT_MT))
     kq = []
     for tt, k in enumerate(c['kq']):
-        kq.append(chen(d, 'ket_qua', k[1] | {'thu_tu': tt, 'gop': _noi(k, goc), 'muc_tieu_id': id_}))
+        kq.append(chen(d, 'ket_qua', _cot(k[1] | {'thu_tu': tt, 'gop': _noi(k, goc), 'muc_tieu_id': id_}, COT_KQ)))
         mt_nhip.ghi_moc(d, kq[-1], k[2] or None)
     return id_, kq
 
