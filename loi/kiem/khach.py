@@ -104,3 +104,12 @@ def kiem(t):
     st, f = s1.get('nhap/mau')
     st2, kq = s1.goi('POST', '/api/nhap/xem?ten=mau.xlsx', raw=f)
     ok('tệp mẫu đọc lại được, chưa có khách', st == 200 and st2 == 400 and 'chưa có khách' in kq['loi'], kq)
+
+    # Số gõ bằng chữ số toàn khổ không được thành khách thứ hai
+    ok('chữ số toàn khổ trong số điện thoại báo lỗi', s1.post('khach/luu', name='Lạ', phone='0' + '９１２０００００１')[0] == 400)
+    # Tổng tiền ở tệp nhập: dấu ngăn nghìn không bị hiểu là phần lẻ
+    tien = {'969.000': 969000, '1.050.000': 1050000, '1.050.000đ': 1050000, '969,000': 969000, '969000.0': 969000, '969,000.00': 969000, '969.000,00': 969000, '': 0}
+    dong = [dict(phone=f'090000090{i}', name='Tiền', delivered=ng(-3), tien=v) for i, v in enumerate(tien)]
+    st, d = ql.post('nhap/luu', dong=dong, chia_deu=[t.id1])
+    ra = [r[0] for r in t.sql("SELECT total FROM orders WHERE phone LIKE '090000090%' ORDER BY phone")]
+    ok('tổng tiền đơn cũ đọc đúng dấu ngăn nghìn', st == 200 and ra == list(tien.values()), ra)

@@ -721,7 +721,7 @@ def chuoi(v, dai=2000):
 
 def chuan_sdt(s):
     """'+84 912...' / 912345678 / '0912.345.678' -> '0912345678'. Sai thì trả ''."""
-    d = re.sub(r'\D', '', str(s or '').split('.0')[0] if re.fullmatch(r'\d+\.0', str(s or '').strip()) else str(s or ''))
+    d = re.sub(r'[^0-9]', '', str(s or '').split('.0')[0] if re.fullmatch(r'\d+\.0', str(s or '').strip()) else str(s or ''))
     if d.startswith('0084'):
         d = d[4:]
     elif d.startswith('84') and len(d) in (11, 12):
