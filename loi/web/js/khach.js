@@ -32,7 +32,7 @@
   const dong = (c, het, giao, max) => html`<tr data-id="${c.id}" tabindex="0">
     ${giao ? html`<td class="khach-o-chon"><label><input type="checkbox" data-chon="${c.id}" aria-label="Chọn ${c.name}"></label></td>` : ''}
     <td class="khach-o-ten"><div class="co-dd">${ddKhach(c)}<div><b class="cat" title="${[c.name, c.source && 'Nguồn: ' + c.source, 'Thêm ngày ' + fmt.ngay(c.created)].filter(Boolean).join('\n')}">${c.name}</b>
-      <small class="so cat"><span class="khach-sdt">${fmt.sdt(c.phone)}</span> ${App.tyLeHoan(c.ty_le_hoan)}<span class="khach-chi-dd">${c.gia_tri ? ' · ' + BD.tienGon(c.gia_tri) : ''}${het ? ' · ' + (c.owner_name || 'Chưa giao') : ''}</span></small></div></div></td>
+      <small class="so cat"><span class="khach-sdt">${soMang(c.phone)}</span> ${App.tyLeHoan(c.ty_le_hoan)} <span class="khach-chi-dd so-mang">${[c.gia_tri && BD.tienGon(c.gia_tri), het && (c.owner_name || 'Chưa giao')].filter(Boolean).join(' · ')}</span></small></div></div></td>
     <td class="khach-o-nguon">${c.source ? html`<div class="cat" title="${c.source}">${c.source}</div>` : html`<span class="mo">Chưa rõ</span>`}<small class="so">Thêm ${fmt.ngay(c.created)}</small></td>
     <td class="khach-o-tt">${nhanTT(c.status)}${c.de_so_luc ? html`<small class="khach-de-so so">Để lại số ${fmt.ngayNgan(c.de_so_luc)}</small>` : ''}</td>
     ${hoSo.oNhom() ? html`<td class="khach-o-nhom">${oNhom(c)}</td>` : ''}

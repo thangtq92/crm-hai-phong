@@ -20,6 +20,10 @@ const fmt = {
   sdt: s => String(s || '').replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3'),
   pt: (a, b) => b ? Math.round(a / b * 100) + '%' : '–',
 };
+/* Mọi chỗ hiện số điện thoại để gọi đều viết bằng soMang: số kèm nhãn nhà mạng, để chọn đúng sim nội mạng. Chỗ không hiện số thì dùng nhanMang. Đầu số phải khớp _DAU_MANG ở don_xl.py (có phép kiểm) */
+const MANG = [['viettel', 'Viettel', /^0(3[2-9]|86|9[678])/], ['vina', 'Vinaphone', /^0(8[1-58]|9[14])/], ['mobi', 'Mobifone', /^0(7[06-9]|89|9[03])/], ['khac', 'Mạng khác', /./]];
+const nhanMang = s => { const so = String(s || '').replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0'), m = so.length > 8 && MANG.find(x => x[2].test(so)); return m ? html`<em class="mang m-${m[0]}" title="Theo đầu số. Khách chuyển mạng giữ số thì có thể khác">${m[1]}</em>` : ''; };
+const soMang = s => s ? html`<span class="so-mang">${fmt.sdt(s)}${nhanMang(s)}</span>` : '';
 const _iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const homNay = () => _iso(new Date());
 const congNgay = (s, n) => { const [y, m, d] = s.split('-').map(Number); return _iso(new Date(y, m - 1, d + n)); };

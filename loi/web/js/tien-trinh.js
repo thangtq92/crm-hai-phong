@@ -121,7 +121,7 @@
       const the = k => {
         const n = soNgay(k.vao_cot.slice(0, 10), homNay()), dung = k.dnc || DUNG.includes(k.status), doi = doiDuoc(k);
         return html`<article class="tien-trinh-the ${tre(k) ? 'tre' : ''}" tabindex="-1" data-id="${k.id}" ${doi && !dt.matches ? html`draggable="true"` : ''} aria-label="${k.name}">
-          ${ddKhach(k, dt.matches ? '' : 'be')}<div class="tien-trinh-tin"><b class="cat">${k.name}</b>
+          ${ddKhach(k, dt.matches ? '' : 'be')}<div class="tien-trinh-tin"><b class="cat">${k.name}</b><p class="tien-trinh-sdt so">${nhanMang(k.phone)}<span>${fmt.sdt(k.phone)}</span></p>
             ${k.next_due ? html`<p class="cat" title="${k.next_title}, ${fmt.ngay(k.next_due)}"><span class="${tre(k) ? 'tien-trinh-tre' : k.next_due === homNay() ? 'tien-trinh-nay' : 'tien-trinh-han'}">${tre(k) ? icon('canh') : ''}${hanNgan(k.next_due)}</span> ${k.next_title}</p>`
               : dung ? '' : html`<p class="tien-trinh-thieu">Chưa có lịch</p>`}
             <p class="tien-trinh-chan"><span class="cat" title="Vào cột ngày ${fmt.ngay(k.vao_cot)}${het ? `, ${k.owner_name || 'chưa giao'}` : ''}">${n > 0 ? `Ở cột ${fmt.so(n)} ngày` : 'Mới vào cột'}${het && !st.owner ? html` · <span class="tien-trinh-nv">${ddNV(k.owner_id)}</span>${k.owner_name || 'Chưa giao'}` : ''}</span>${k.gia_tri ? html`<b class="so" title="${dangDi(k.status) ? 'Đơn chưa giao xong' : 'Đã mua'}: ${fmt.tien(k.gia_tri)}">${BD.tienGon(k.gia_tri)}</b>` : ''}</p></div>

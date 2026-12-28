@@ -115,7 +115,7 @@
   /* Số hay hoàn: nhắc trước khi gọi, để lúc chốt xin tiền trước */
   const veHoan = ({ khach: c, ty_le_hoan: r }) => r?.muc !== 2 || c.dnc ? '' : html`<div class="nhac do">${icon('canh')}<div class="hs-gian"><b>${r.pos_canh ? 'SĐT bị POS Cake báo xấu' : 'Số này hay hoàn hàng'}</b><p class="hs-hoan">Khi chốt đơn: xin chuyển khoản hoặc đặt cọc trước, gọi xác nhận kỹ rồi mới gửi.</p></div></div>`;
   const veAi = ({ khach: c, ty_le_hoan: hoan }) => html`${App.co('ghi') ? html`<button type="button" class="hs-anh" data-lam="anh" title="Đổi ảnh" aria-label="Đổi ảnh của ${c.name}">${ddKhach(c, 'lon')}<i>${icon('sua')}</i></button>` : ddKhach(c, 'lon')}<div class="hs-ten"><h2>${c.xung_ho} ${c.name}</h2>
-    <div class="hs-dong"><span class="hs-sdt">${c.dnc ? html`<b class="so">${fmt.sdt(c.phone)}</b>` : html`<a class="so" href="tel:${c.phone}">${fmt.sdt(c.phone)}</a>`}<button type="button" class="nut-icon" data-lam="chep" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span>
+    <div class="hs-dong"><span class="hs-sdt">${c.dnc ? html`<b class="so">${soMang(c.phone)}</b>` : html`<a class="so" href="tel:${c.phone}">${soMang(c.phone)}</a>`}<button type="button" class="nut-icon" data-lam="chep" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span>
       <span class="hs-nhan">${doiTT(c) ? html`<button type="button" class="tt ${mauTT(c.status)} hs-tt" data-lam="trang-thai" title="Đổi trạng thái">${c.status}${icon('phai')}</button>` : nhanTT(c.status)}
         <span class="hs-nv mo" title="Người phụ trách">${icon('nguoi')}${c.owner_name || 'Chưa giao'}</span>${App.tyLeHoan(hoan, true)}</span></div></div>`;
 

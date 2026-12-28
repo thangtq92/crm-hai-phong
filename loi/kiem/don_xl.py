@@ -1,5 +1,7 @@
 """Đơn hàng phần xử lý đơn: nguồn đơn, Page, quảng cáo, gọi xác nhận, nợ hàng, thẻ, hạng khách, cảnh báo, ngày đi, tiền, xếp cột, quyền."""
 import datetime as dt
+import os
+import re
 import sqlite3
 import time
 
@@ -74,6 +76,10 @@ def kiem(t):
     # Nhà mạng theo đầu số
     ok('nhà mạng: đủ đầu số', [don_xl.nha_mang(x) for x in ('0961234567', '0861234567', '0321234567', '0911234567', '0881234567', '0851234567', '0901234567', '0701234567', '0891234567', '0921234567', '0561234567', '0591234567', '')]
        == ['viettel'] * 3 + ['vina'] * 3 + ['mobi'] * 3 + ['khac'] * 3 + [''])
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'core.js'), encoding='utf-8') as f:
+        mau = re.findall(r"\['(\w+)', '([^']+)', /(.+?)/\]", re.search(r'const MANG = .*', f.read())[0])
+    ok('nhà mạng: nhãn trên trình duyệt khớp máy chủ ở mọi đầu số', {k: t for k, t, _ in mau} == don_xl.MANG and all(
+        next(k for k, _, m in mau if re.search(m, s)) == don_xl.nha_mang(s) for s in (f'0{i:02}1234567' for i in range(100))), mau)
     dem_mang = {m: {o['id'] for o in lay(mang=m)['ds']} for m in don_xl.MANG}
     ok('nhà mạng: lọc đúng nhãn từng dòng, không sót đơn nào', all(o['id'] in dem_mang[o['mang']] and o['mang_ten'] == don_xl.MANG[o['mang']] for o in lay()['ds']) and sum(map(len, dem_mang.values())) == 3, dem_mang)
 

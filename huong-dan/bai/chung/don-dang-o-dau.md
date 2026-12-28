@@ -25,7 +25,7 @@ Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng n
 
 ## Gọi đúng nhà mạng
 
-Cạnh số điện thoại của mỗi đơn có nhãn {{loi/crm/don_xl.py:MANG[viettel]}}, {{loi/crm/don_xl.py:MANG[vina]}}, {{loi/crm/don_xl.py:MANG[mobi]}} hoặc {{loi/crm/don_xl.py:MANG[khac]}}. Nhìn nhãn để cầm đúng sim gọi nội mạng.
+Cạnh mọi số điện thoại cần gọi, ở màn nào cũng vậy, có nhãn {{loi/crm/don_xl.py:MANG[viettel]}}, {{loi/crm/don_xl.py:MANG[vina]}}, {{loi/crm/don_xl.py:MANG[mobi]}} hoặc {{loi/crm/don_xl.py:MANG[khac]}}. Nhìn nhãn để cầm đúng sim gọi nội mạng.
 
 Muốn gọi hết khách một mạng rồi mới đổi sim thì chọn mạng đó ở ô [[Mọi nhà mạng]]. Danh sách chỉ còn đơn của mạng đó.
 

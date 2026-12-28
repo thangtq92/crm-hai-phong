@@ -8,7 +8,7 @@
   const chua = (v, chu = 'Chưa có') => v || html`<span class="mo">${chu}</span>`;
   const nhanNV = (n, nay) => n.nghi_viec ? NS.nhan(n.ngay_nghi < nay ? ['Đã nghỉ', 'dung'] : [`Nghỉ sau ${fmt.ngayNgan(n.ngay_nghi)}`, 'xau']) : NS.nhan([NS.LOAI[n.loai], MAU[n.loai]]);
   const dl = ds => html`<dl class="nh-dl">${ds.filter(Boolean).map(([t, v, ca]) => html`<div class="${ca ? 'ca' : ''}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>`;
-  const goi = s => s ? html`<a href="tel:${s}">${fmt.sdt(s)}</a>` : chua('');
+  const goi = s => s ? html`<a href="tel:${s}">${soMang(s)}</a>` : chua('');
   const thamNien = (tu, nay) => { const [a, b] = tu.split('-').map(Number), [c, d] = nay.split('-').map(Number), t = (c - a) * 12 + d - b - (tu.slice(8) > nay.slice(8)); return t < 1 ? '' : t < 12 ? `${t} tháng` : `${Math.floor(t / 12)} năm${t % 12 ? ` ${t % 12} tháng` : ''}`; };
   /* Ngày cuối của kỳ hạn tính từ ngày bắt đầu: thử việc 60 ngày, còn lại một năm */
   const hetHan = (loai, tu) => { if (!tu) return ''; if (loai === 'Thử việc') return congNgay(tu, 59); const [y, m, d] = tu.split('-').map(Number); return congNgay(`${y + 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, -1); };

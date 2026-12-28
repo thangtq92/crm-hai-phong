@@ -18,7 +18,7 @@
   const caDoi = () => App.co('xem_het'), don = n => fmt.so(n) + ' đơn';
 
   const oKhach = r => html`<td class="dau-the">${r.customer_id ? html`<button type="button" class="pos-hoan-ten cat" data-khach="${r.customer_id}">${r.name}</button>` : html`<b>${r.name || 'Chưa rõ khách'}</b>`}
-    ${r.phone ? html`<small class="so">${fmt.sdt(r.phone)}${r.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small>` : ''}</td>`;
+    ${r.phone ? html`<small class="so">${soMang(r.phone)}${r.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small>` : ''}</td>`;
   const oDon = r => html`<td data-nhan="Đơn POS Cake"><b class="so">${r.ma_ngoai || '#' + r.id}</b>${r.ma_vd ? html`<small class="so">${r.van_chuyen ? r.van_chuyen + ' ' : ''}${r.ma_vd}</small>` : html`<small>Chưa có mã vận đơn</small>`}</td>`;
   const oHang = r => html`<td class="ca-dong pos-hoan-hang" data-nhan="Hàng"><span title="${r.hang}">${r.hang || 'Chưa rõ sản phẩm'}</span><small>${[r.cua_hang, caDoi() && r.user_name, r.cu && 'Đơn cũ'].filter(Boolean).join(', ')}</small></td>`;
   const oTien = n => html`<td class="phai-chu so" data-nhan="Tiền"><b>${fmt.tien(n)}</b></td>`;
@@ -29,7 +29,7 @@
   const luc = s => s ? `${s.slice(11, 16)} ${fmt.ngayNgan(s)}` : '';
   /* Lý do hụt mới nhất, lời hãng ghi sau cùng nếu đang giao lại, và nút gọi bưu tá */
   const oHut = r => html`${r.hut_ly_do ? html`<small class="pos-hoan-hut" title="${r.hut_ly_do}">${luc(r.hut_luc)}: ${r.hut_ly_do}</small>` : ''}${r.giao_lai ? html`<small class="pos-hoan-hut">Đang giao lại${r.hang_luc ? `, hãng báo lúc ${luc(r.hang_luc)}` : ''}</small>` : ''}
-    ${r.buu_ta_sdt ? html`<a class="nut be pos-hoan-bt" href="tel:${r.buu_ta_sdt}" title="${[r.buu_ta, fmt.sdt(r.buu_ta_sdt)].filter(Boolean).join(', ')}">${icon('goi')}Gọi bưu tá</a>` : ''}`;
+    ${r.buu_ta_sdt ? html`<a class="nut be pos-hoan-bt" href="tel:${r.buu_ta_sdt}" title="${[r.buu_ta, fmt.sdt(r.buu_ta_sdt)].filter(Boolean).join(', ')}">${icon('goi')}Gọi bưu tá${nhanMang(r.buu_ta_sdt)}</a>` : ''}`;
 
   const BANG = {
     cuu: d => html`<table>${dauBang('Khách', 'Đơn POS Cake', 'Hàng', 'Tiền', 'Giao hàng')}<tbody>${d.ds.map(r => html`<tr>${oKhach(r)}${oDon(r)}${oHang(r)}${oTien(r.total)}

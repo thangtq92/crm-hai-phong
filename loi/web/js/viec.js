@@ -37,7 +37,7 @@
     const phu = xong ? [v.result || 'Đã xong'] : [v.so_lan_doi >= 2 && `Đã dời ${v.so_lan_doi} lần`, v.c_status, tien && 'Tiện: ' + tien].filter(Boolean);
     return html`<li class="viec-dong ${xong ? 'viec-da-xong' : ''}" data-viec="${v.id}">
       <span class="viec-mat" title="${l[1]}">${ddKhach(v)}<i class="viec-loai viec-l-${v.kind}">${icon(xong ? 'xong' : l[2])}</i></span>
-      <div class="viec-khach"><button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button><span class="so mo">${fmt.sdt(v.phone)}</span></div>
+      <div class="viec-khach"><button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button><span class="so mo">${soMang(v.phone)}</span></div>
       <div class="viec-gi"><div><b title="${v.title}">${v.title}</b>${v.muc ? html`<span class="tt ${v.muc === 'Nhẹ' ? 'chu-y' : 'xau'}">${v.muc}</span>` : ''}</div><small class="mo" title="${tenNhom(v)}">${phu.join(' · ')}</small></div>
       <div class="viec-han">${hen(v, muc)}${caDoi ? html`<small class="mo viec-ai">${ddNV(v.owner_id)}<span>${v.owner_name || 'Chưa giao'}</span></small>` : ''}</div>
       ${xong ? '' : html`<div class="viec-nut">${nutViec(v)}</div>`}</li>`;
@@ -295,7 +295,7 @@
       tieuDe: 'Ghi kết quả: ' + c.name, huongDan: 'viec.ghi', rong: 'viec-hop',
       nut: 'Lưu kết quả',
       than: html`<div class="viec-ghi">
-        <div class="viec-dau"><p class="mo"><span class="so">${fmt.sdt(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
+        <div class="viec-dau"><p class="mo"><span class="so">${soMang(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
         <div role="radiogroup" data-bo-chon aria-label="Kết quả" class="viec-kq">${m.ket_qua.map((k, i) => html`<label class="the-chon"><input type="radio" name="result" value="${k}"><kbd>${i + 1}</kbd>${k}</label>`)}${chotDuoc ? html`<button type="button" class="nut viec-chot" data-chot>${icon('don')}Khách chốt đơn</button>` : ''}</div>
         ${o('Chi tiết cuộc gọi', html`<textarea name="note" rows="3" maxlength="2000" placeholder="Khách nói gì, hẹn gì, cần nhớ gì cho lần sau. Gõ được ngay trong lúc gọi"></textarea>`)}
         <div class="viec-sau" hidden><div class="nhac do" data-phan="tu-choi" role="alert" hidden>${icon('canh')}<span>Lưu xong sẽ dừng mọi lịch gọi, nhắn và chăm sóc khách này. Chỉ quản lý mở lại được.</span></div>

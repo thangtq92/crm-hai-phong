@@ -90,7 +90,7 @@
         };
         const lay = b => {
           khach = ds.find(c => c.id === +b.dataset.lay);
-          ve(vung, html`<div class="lich-da-chon"><b>${khach.name}</b><span class="so">${fmt.sdt(khach.phone)}</span><button type="button" class="nut phu be" data-doi-khach>Đổi</button></div>`);
+          ve(vung, html`<div class="lich-da-chon"><b>${khach.name}</b><span class="so">${soMang(khach.phone)}</span><button type="button" class="nut phu be" data-doi-khach>Đổi</button></div>`);
           $('[name=title]', dlg).focus();
         };
         const tim = tre(async () => {
@@ -102,7 +102,7 @@
             const d = await api.get('/api/khach', { q, moi_trang: 8 });
             if (l !== luot) return;
             ds = d.ds;
-            ve(kq, ds.length ? ds.map(c => html`<button type="button" data-lay="${c.id}" ${c.dnc ? 'disabled' : ''}><b>${c.name}</b><span class="so">${fmt.sdt(c.phone)}</span>${c.dnc ? html`<small>Đã từ chối liên hệ</small>` : ''}</button>`) : html`<p class="mo">Không có khách nào khớp</p>`);
+            ve(kq, ds.length ? ds.map(c => html`<button type="button" data-lay="${c.id}" ${c.dnc ? 'disabled' : ''}><b>${c.name}</b><span class="so">${soMang(c.phone)}</span>${c.dnc ? html`<small>Đã từ chối liên hệ</small>` : ''}</button>`) : html`<p class="mo">Không có khách nào khớp</p>`);
             if (dt.matches) vung.scrollIntoView({ block: 'start' }); /* chừa chỗ cho kết quả phía trên bàn phím */
           } catch (e) { if (l === luot) ve(kq, html`<p class="qua-han">${e.message}</p>`); }
         });
@@ -208,7 +208,7 @@
       const veDong = v => {
         const k = loaiCua(v), rieng = v.kind === 'giao' || v.kind === 'su_co', tre_ = v.due < homNay();
         return html`<article class="lich-viec lich-${k}" data-viec="${v.id}" ${ghi && v.kind !== 'su_co' && !dt.matches ? html`draggable="true"` : ''}>
-          ${ddKhach(v)}<div class="lich-tin"><div class="lich-ai"><button type="button" class="lich-ten cat" data-mo>${v.name}</button>${v.muc ? html`<span class="tt ${{ 'Nặng': 'xau', 'Vừa': 'chu-y' }[v.muc] || ''}">Mức ${v.muc.toLowerCase()}</span>` : ''}<span class="so mo lich-sdt">${fmt.sdt(v.phone)}</span></div>
+          ${ddKhach(v)}<div class="lich-tin"><div class="lich-ai"><button type="button" class="lich-ten cat" data-mo>${v.name}</button>${v.muc ? html`<span class="tt ${{ 'Nặng': 'xau', 'Vừa': 'chu-y' }[v.muc] || ''}">Mức ${v.muc.toLowerCase()}</span>` : ''}<span class="so mo lich-sdt">${soMang(v.phone)}</span></div>
             <p class="cat" title="${tenMoc(v)}${v.so_lan_doi >= 2 ? `, đã dời ${v.so_lan_doi} lần` : ''}"><i class="lich-cham"></i>${v.gio ? html`<b class="so">${gioChu(v.gio)}</b> ` : ''}${v.title}<span class="mo">${v.so_lan_doi >= 2 ? ` · dời ${v.so_lan_doi} lần` : ''}</span></p>
             ${het && !st.owner ? html`<p class="mo lich-nv cat">${ddNV(v.owner_id)}${v.owner_name || 'Chưa giao'}</p>` : ''}</div>
           ${v.dnc ? '' : html`<a class="nut-icon lich-goi-nut" href="tel:${v.phone}" data-goi-k="${v.customer_id}" data-goi-v="${v.id}" aria-label="Gọi ${v.name}">${icon('goi')}</a>`}

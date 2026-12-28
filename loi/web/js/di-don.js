@@ -73,7 +73,7 @@
         ${daChon.length > 1 ? html`<div class="nhac vang">${icon('canh')}<div>Lúc lên đơn chọn ${daChon.length} hãng khác nhau: ${daChon.join(', ')}. Muốn đúng hãng đã chọn thì gửi riêng từng hãng.</div></div>` : ''}
         <div data-tk>${oTk(macHang)}</div>
         <p class="mo di-kho">${icon('kho')}<span>Kho trừ khi hãng nhận hàng.</span></p>
-        <ul class="di-ds">${p.duoc.map(d => html`<li><div><b class="cat">${d.ten}</b><small class="so">#${d.id}, ${fmt.sdt(d.sdt)}</small><small>${d.dia_chi}</small><small>${d.hang}</small>${daChon.length > 1 && d.van_chuyen ? html`<small>Đã chọn ${d.van_chuyen}</small>` : ''}${App.suaDon && App.co('don_tao') ? html`<button type="button" class="nut be di-sua" data-sua-don="${d.id}">${icon('sua')}Sửa đơn</button>` : ''}</div><div class="so di-thu"><b>${fmt.tien(d.thu_ho)}</b><small>${d.thu_ho ? 'thu hộ' : 'không thu hộ'}</small></div></li>`)}</ul>`,
+        <ul class="di-ds">${p.duoc.map(d => html`<li><div><b class="cat">${d.ten}</b><small class="so">#${d.id}, ${soMang(d.sdt)}</small><small>${d.dia_chi}</small><small>${d.hang}</small>${daChon.length > 1 && d.van_chuyen ? html`<small>Đã chọn ${d.van_chuyen}</small>` : ''}${App.suaDon && App.co('don_tao') ? html`<button type="button" class="nut be di-sua" data-sua-don="${d.id}">${icon('sua')}Sửa đơn</button>` : ''}</div><div class="so di-thu"><b>${fmt.tien(d.thu_ho)}</b><small>${d.thu_ho ? 'thu hộ' : 'không thu hộ'}</small></div></li>`)}</ul>`,
       mo: dlg => {
         dlg.thuDong = dlg.dong; /* chọn hãng không phải nhập liệu, đóng thì khỏi hỏi lại */
         on(dlg, 'click', '[data-sua-don]', b => { /* sửa xong thì mở lại hộp này với số mới */

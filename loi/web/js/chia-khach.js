@@ -51,7 +51,7 @@
 
   /* ---------- Xem trước ---------- */
   const dongXem = ds => html`<div class="bang the ck-bang"><table><thead><tr><th>Khách</th><th>Nhóm</th><th>Người nhận</th><th>Gọi ngày</th><th>Việc đầu tiên</th></tr></thead>
-    <tbody>${ds.map(c => html`<tr data-id="${c.id}"><td class="dau-the"><div class="co-dd">${ddKhach(c)}<div><b>${c.name}</b><small class="so">${fmt.sdt(c.phone)}</small></div></div></td><td data-nhan="Nhóm">${c.nhom}${c.hang ? html`<br>${App.nhanHang(c.hang)}` : ''}</td><td data-nhan="Người nhận"><span class="ck-nguoi">${ddNV(c.nv_id)}<span>${c.nv}</span></span></td>
+    <tbody>${ds.map(c => html`<tr data-id="${c.id}"><td class="dau-the"><div class="co-dd">${ddKhach(c)}<div><b>${c.name}</b><small class="so">${soMang(c.phone)}</small></div></div></td><td data-nhan="Nhóm">${c.nhom}${c.hang ? html`<br>${App.nhanHang(c.hang)}` : ''}</td><td data-nhan="Người nhận"><span class="ck-nguoi">${ddNV(c.nv_id)}<span>${c.nv}</span></span></td>
       <td class="so" data-nhan="Gọi ngày">${fmt.ngay(c.ngay)}</td><td class="ca-dong" data-nhan="Việc đầu tiên">${c.viec}${c.sau ? html`<small>Rồi thêm ${c.sau} lần nhắc sau đó</small>` : ''}</td></tr>`)}</tbody></table></div>`;
   const cot = (ten, ds) => { const max = Math.max(1, ...ds.map(x => x.so)); return html`<div><h3>${ten}</h3><ul>${ds.map(x => html`<li>${x.dau || ''}<span class="cat">${x.ten}</span><b class="so">${fmt.so(x.so)}</b>${vach(x.so, max, 'xanh')}${x.phu ? html`<small>${x.phu}</small>` : ''}</li>`)}</ul></div>`; };
   const veXem = r => !r.so ? html`<section class="khoi">${trong('Không có khách nào để chia', r.co ? 'Người nhận đã kín việc trong những ngày này. Tăng số khách mỗi ngày hoặc chọn thêm ngày.' : 'Chọn thêm nhóm khách, hoặc bỏ bớt điều kiện hạng.')}</section>`

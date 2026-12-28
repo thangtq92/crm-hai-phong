@@ -324,6 +324,7 @@ img.dd { object-fit: cover; background: var(--chinh-nhat); } .dd.lon { width: 64
 .giua-nut { justify-content: center; }
 .nhac:has(> .nut) { align-items: center; } .nhac > .nut { flex: none; margin-left: auto; color: var(--chinh); }
 @media (max-width: 1180px) { .ket.n3 { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.mang { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 9px; font-size: 12px; font-style: normal; font-weight: 650; line-height: 18px; white-space: nowrap; background: #e9edf3; color: #475569; } .so-mang { white-space: nowrap; } .m-viettel { background: #fde4e8; color: #b3002d; } .m-vina { background: #ddf0fc; color: #075985; } .m-mobi { background: #e2f4e6; color: #17663a; }
 @media (max-width: 860px) {
   .ket, .ket.n2 { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 12px; } .ket > * { min-height: 44px; padding: 10px 12px; }
   .bang.the .o-vach { min-width: 96px; justify-items: start; } .bang.the tr.dong-tong { border-top: 2px solid var(--vien-dam); background: var(--nen); } .bang.the tr.dong-tong > * { border-top: 0; } .nhac > .nut { min-height: 44px; }

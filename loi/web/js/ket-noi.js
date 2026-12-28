@@ -143,7 +143,7 @@
   async function veCan(el, d, p) {
     const x = await api.get(G + '/can', { trang: p.trang, moi_trang: p.moi });
     ve(el, html`${phanTrang({ tong: x.tong, trang: x.trang, moi: p.moi })}<div class="bang the">${x.ds.length ? html`<table><thead><tr><th>Đơn POS Cake</th><th>Khách</th><th>Vướng gì</th><th class="phai-chu">Tổng tiền</th><th></th></tr></thead><tbody>${x.ds.map((r, i) => html`<tr>
-      <td class="dau-the so" data-nhan="Đơn">${r.so}${r.tao ? html`<br><small class="mo">${fmt.ngay(r.tao)}</small>` : ''}</td><td data-nhan="Khách">${r.ten || 'Chưa rõ'}${r.sdt_goc ? html`<br><small class="mo so">${r.sdt_goc}</small>` : ''}</td><td data-nhan="Vướng gì">${r.loi}</td><td class="phai-chu so" data-nhan="Tổng tiền">${r.tong == null ? '' : fmt.tien(r.tong)}</td>
+      <td class="dau-the so" data-nhan="Đơn">${r.so}${r.tao ? html`<br><small class="mo">${fmt.ngay(r.tao)}</small>` : ''}</td><td data-nhan="Khách">${r.ten || 'Chưa rõ'}${r.sdt_goc ? html`<br><small class="mo so">${r.sdt_goc}${nhanMang(r.sdt_goc)}</small>` : ''}</td><td data-nhan="Vướng gì">${r.loi}</td><td class="phai-chu so" data-nhan="Tổng tiền">${r.tong == null ? '' : fmt.tien(r.tong)}</td>
       <td class="ca-dong"><div class="nhom-nut">${r.can_sdt ? html`<button type="button" class="nut be" data-so="${i}">Nhập số</button>` : ''}<button type="button" class="nut be phu" data-bo="${i}">Bỏ qua</button></div></td></tr>`)}</tbody></table>`
       : trong('Không có đơn nào vướng', 'Đơn bị che số điện thoại hoặc CRM chưa đọc được sẽ hiện ở đây.')}</div>`);
     const gui = (r, them) => api.post(G + '/xu_ly', { shop: r.shop, ma: r.ma_ngoai, ...them });
@@ -162,7 +162,7 @@
     const x = await api.get(G + '/trung', { trang: p.trang, moi_trang: p.moi });
     const don = (id, ngay, tien, hang, tt) => html`<b class="so">#${id}</b> <span class="mo so">${fmt.ngay(ngay)}</span><br>${hang}<br><span class="so">${fmt.tien(tien)}</span> ${nhanTT(tt)}`;
     ve(el, html`${phanTrang({ tong: x.tong, trang: x.trang, moi: p.moi })}<div class="bang the">${x.ds.length ? html`<table><thead><tr><th>Khách</th><th>Đơn đã có trong CRM</th><th>Đơn từ POS Cake</th><th></th></tr></thead><tbody>${x.ds.map((r, i) => html`<tr>
-      <td class="dau-the" data-nhan="Khách">${r.receiver}<br><small class="mo so">${r.phone}</small></td><td data-nhan="Đơn đã có">${don(r.cu_id, r.cu_created, r.cu_total, r.cu_hang, r.cu_status)}</td><td data-nhan="Đơn từ POS Cake">${don(r.id, r.created, r.total, r.hang, r.status)}</td>
+      <td class="dau-the" data-nhan="Khách">${r.receiver}<br><small class="mo so">${r.phone}${nhanMang(r.phone)}</small></td><td data-nhan="Đơn đã có">${don(r.cu_id, r.cu_created, r.cu_total, r.cu_hang, r.cu_status)}</td><td data-nhan="Đơn từ POS Cake">${don(r.id, r.created, r.total, r.hang, r.status)}</td>
       <td class="ca-dong"><div class="nhom-nut"><button type="button" class="nut be" data-gop="${i}">Là một đơn</button><button type="button" class="nut be phu" data-hai="${i}">Hai đơn khác nhau</button></div></td></tr>`)}</tbody></table>`
       : trong('Không còn đơn nào nghi trùng', 'Đơn POS Cake gần giống đơn đã nạp từ trước sẽ hiện ở đây.')}</div>`);
     const gui = (r, gop) => api.post(G + '/trung', { id: r.id, cu_id: r.cu_id, gop });

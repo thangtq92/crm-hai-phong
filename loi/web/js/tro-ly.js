@@ -97,7 +97,7 @@
     if (!d.ds.length && tongLoc && trang > 1) return veChonKhach(el, { ...q, trang: Math.ceil(tongLoc / moi) });
     const dau = trang === 1 ? d.ds[0] : null, di = x => App.diToi('tro-ly', Object.fromEntries(Object.entries({ owner, loc, trang, ...x }).filter(([n, v]) => v && !(n === 'trang' && +v === 1))));
     const bang = (ds, chan) => html`<div class="bang the tro-ly-bang">${chan}<table><thead><tr><th>Khách</th><th>Việc</th><th>Hạn</th><th>Trạng thái</th>${het && !owner ? html`<th>Phụ trách</th>` : ''}<th></th></tr></thead><tbody>
-      ${ds.map(v => html`<tr data-id="${v.customer_id || v.id}"><td class="dau-the"><div class="co-dd">${ddKhach(v)}<div><b>${v.name}</b><small class="so">${fmt.sdt(v.phone)}</small></div></div></td>
+      ${ds.map(v => html`<tr data-id="${v.customer_id || v.id}"><td class="dau-the"><div class="co-dd">${ddKhach(v)}<div><b>${v.name}</b><small class="so">${soMang(v.phone)}</small></div></div></td>
         <td class="ca-dong ${v.title ? '' : 'mo'}">${v.title || v.next_title || 'Chưa có lịch'}</td><td class="goc-the">${v.due ? hanViec(v) : v.next_due ? hanViec({ due: v.next_due }) : ''}</td><td class="bo-dd">${nhanTT(v.c_status || v.status)}</td>${het && !owner ? html`<td class="bo-dd">${v.owner_id ? html`<div class="co-dd">${ddNV(v.owner_id)}<span>${v.owner_name}</span></div>` : v.owner_name || 'Chưa giao'}</td>` : ''}
         <td class="phai-chu bo-dd"><button type="button" class="nut be" data-mo="${v.customer_id || v.id}" data-viec="${v.customer_id ? v.id : ''}">${icon('goi')}Gọi</button></td></tr>`)}</tbody></table></div>`;
 
@@ -107,7 +107,7 @@
       ${d.tong && 'hom_nay' in d ? Tam.nhom({ thuoc: 'data-muc-goi', dang: loc, nhan: 'Khách cần gọi theo hạn', ds: [{ khoa: '', ten: 'Cần gọi', so: d.tong, icon: 'goi', mau: 'xanh', phu: 'Quá hạn xếp trước' }, { khoa: 'qua_han', ten: 'Quá hạn', so: d.qua_han, icon: 'canh', mau: d.qua_han ? 'do' : 'xam', phu: d.qua_han ? 'Gọi trước' : 'Không trễ ai' },
         { khoa: 'hom_nay', ten: 'Hôm nay', so: d.hom_nay, icon: 'lich', mau: 'la', phu: 'Gọi được ngay' }, { khoa: 'hen_sau', ten: 'Hẹn giờ', so: d.hen_sau, icon: 'dong_ho', mau: 'tim', phu: 'Chưa tới giờ khách hẹn' }] }) : ''}
       ${dau ? html`<section class="tm-the tm-tien tro-ly-ke"><div class="tro-ly-ke-ai">${ddKhach(dau, 'to')}<div><small>${dau.sau ? 'Hẹn sớm nhất' : 'Gọi tiếp theo'}</small><h2><button type="button" data-ho-so="${dau.customer_id}" title="Mở hồ sơ">${dau.xung_ho} ${dau.name}</button></h2>
-          <p><b>${dau.title}</b>, ${hanViec(dau)}</p><p class="mo"><span class="so">${fmt.sdt(dau.phone)}</span>${dau.wish ? `, mong muốn ${thuong(dau.wish)}` : ''}</p></div></div>
+          <p><b>${dau.title}</b>, ${hanViec(dau)}</p><p class="mo"><span class="so">${soMang(dau.phone)}</span>${dau.wish ? `, mong muốn ${thuong(dau.wish)}` : ''}</p></div></div>
         <button type="button" class="nut chinh" data-mo="${dau.customer_id}" data-viec="${dau.id}">${icon('goi')}Bắt đầu gọi</button>
         <div class="tro-ly-tien"><span class="so">Đã gọi ${fmt.so(d.xong)}/${fmt.so(ca)}</span>${BD.vach(d.xong, ca, '#ffd98a')}<span class="so">Còn ${fmt.so(d.tong)} khách</span></div></section>` : ''}
       <div class="loc tro-ly-loc"><input type="search" data-tim-khach placeholder="Tìm tên hoặc số" aria-label="Tìm khách khác để gọi" autocomplete="off">
@@ -271,7 +271,7 @@
     const dauKhach = () => html`<header class="tro-ly-khach"><div class="tro-ly-ai">${ddKhach(c)}<div><div class="tro-ly-ten"><button type="button" data-ho-so title="Mở hồ sơ">${c.xung_ho} ${c.name}</button>${nhanTT(c.status)}</div>
         <p class="tro-ly-viec">${viecTim === undefined && viecId ? 'Việc này đã xong hoặc đã hủy.' : viec ? html`${viec.title} · ${viec.status === 'tam_dung' ? 'Tạm dừng' : hanViec(viec)}` : khoa ? '' : 'Gọi ngoài lịch'}</p></div></div>
       ${khoa ? '' : html`<dl class="tro-ly-nho">${lanTruoc ? html`<div><dt>Lần trước</dt><dd title="${lanTruoc}">${lanTruoc}</dd></div>` : ''}<div data-o-lh class="${c.consent === 'Đồng ý' ? '' : 'chua'}"><dt>Liên hệ</dt><dd data-lien-he>${lienHe()}</dd></div></dl>`}
-      <div class="tro-ly-goi">${sua ? html`<a class="nut tro-ly-sdt so" href="tel:${c.phone}">${icon('goi')}${fmt.sdt(c.phone)}</a>` : html`<b class="so">${fmt.sdt(c.phone)}</b>`}
+      <div class="tro-ly-goi">${sua ? html`<a class="nut tro-ly-sdt so" href="tel:${c.phone}">${icon('goi')}${soMang(c.phone)}</a>` : html`<b class="so">${soMang(c.phone)}</b>`}
         ${ghi ? html`<button type="button" class="nut tro-ly-nut-hang" data-mo-hang aria-label="Danh sách chờ gọi">${icon('viec')}<span>Chờ gọi</span><b class="so" data-so-hang></b></button>` : ''}
         ${khoa ? '' : html`<button type="button" class="nut-icon" data-them aria-label="Thao tác khác">${icon('ba_cham')}</button>`}</div></header>`;
     const gy = d?.goi_y?.nhom === 'dang' ? null : d?.goi_y, buocGy = gy && (BUOC_GOI_Y[gy.nhom] ? BUOC.find(b => b[0] === BUOC_GOI_Y[gy.nhom]) || BUOC[0] : null);

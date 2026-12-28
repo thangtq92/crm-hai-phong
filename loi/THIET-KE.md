@@ -40,6 +40,9 @@
 - `chung.css`: `.khoi .khoi-dau .o-luoi(.r3 .r4 .r5 .r6 .r7 .r8) .dai-so .bang .tab .tab.gach .nhac .co-dd .cong-tac .cat .an-chu .doi`.
 - Kiểu riêng của trang viết trong tệp css của trang, tiền tố tên trang. Màn đang có lớp riêng không còn dùng thì xóa.
 
+## Số điện thoại
+- Chỗ nào hiện số để gọi thì viết bằng `soMang(so)` (core.js): số kèm nhãn nhà mạng. Chỉ có nút Gọi mà không hiện số thì đặt `nhanMang(so)` cạnh tên. `fmt.sdt` chỉ dùng cho chữ chép, xuất tệp, title.
+
 ## Phân trang
 Luôn nằm **trên đầu bảng**, không để cuối. Màn có thanh công cụ thì đặt vào ô `<div class="cho-pt" data-cho-pt></div>` trong thanh đó; còn lại đặt ngay đầu khung `.bang`, trước `<table>`.
 Mọi bảng, danh sách có thể dài quá 20 dòng đều phân trang. Dữ liệu lớn (khách, đơn, việc, phiếu, nhật ký): máy chủ phân trang (`trang`, `moi_trang` → `{ds, tong}`), giao diện dùng `phanTrang`, số trang nằm trên đường dẫn. Bảng đã có sẵn dữ liệu (báo cáo, hồ sơ): `App.chiaTrang`.

@@ -8,7 +8,7 @@
     { ten: 'Quay lại mua', phai: 1, v: g => html`${ptChu(pt(g.lai, g.khach))}<small>${fmt.so(g.lai)} khách</small>`, csv: g => g.lai }, { ten: 'Nên mời kèm', v: g => g.kem.length ? mon(g) : html`<span class="mo">Chưa đủ khách để gợi ý</span>`, csv: g => g.kem.map(k => k[0]).join(', ') }];
 
   const dongKhach = ds => html`<ul class="kv-ds">${ds.map(c => html`<li><button type="button" class="kv-ai" data-khach="${c.id}">${ddKhach(c, 'be')}<span><b>${c.name}</b><small>${c.vi.join('. ')}${c.hang ? html`. ${c.hang}` : ''}</small></span></button>
-    <a class="nut be" href="tel:${c.phone}" aria-label="Gọi ${c.name}">${icon('goi')}<span class="so">${fmt.sdt(c.phone)}</span></a></li>`)}</ul>`;
+    <a class="nut be" href="tel:${c.phone}" aria-label="Gọi ${c.name}">${icon('goi')}<span class="so">${soMang(c.phone)}</span></a></li>`)}</ul>`;
 
   App.baoCao('khach-vang', {
     ten: 'Chăm khách', quyen: 'bc_khach_hang',
