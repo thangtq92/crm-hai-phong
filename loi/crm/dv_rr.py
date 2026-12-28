@@ -104,6 +104,6 @@ def viec(x, hop_id, ds):
 def viec_cua(db, ids):
     """{mã cuộc họp: [hạng mục]}"""
     kq = {}
-    for h in rows(db.execute(f"SELECT id,hop_id,ten,lam_id,lam_ngoai,han,tt,tt<3 AND han<>'' AND han<? tre,tt=0 AND lam_id IS NULL AND lam_ngoai='' chua FROM dv_hm WHERE bo=0 AND hop_id IN({','.join('?' * len(ids))}) ORDER BY id", (hom_nay(), *ids))):
+    for h in rows(db.execute(f"SELECT id,hop_id,ten,lam_id,lam_ngoai,han,tt,tt<2 AND ben='hp' AND han<>'' AND han<? tre,tt=0 AND lam_id IS NULL AND lam_ngoai='' chua FROM dv_hm WHERE bo=0 AND hop_id IN({','.join('?' * len(ids))}) ORDER BY id", (hom_nay(), *ids))):
         kq.setdefault(h.pop('hop_id'), []).append(h)
     return kq

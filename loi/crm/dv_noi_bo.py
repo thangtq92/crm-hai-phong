@@ -56,7 +56,7 @@ def tin(db):
             ds.append(bao_tin.mo('dv_duyet', 'dv_duyet', [u], cua, f'{len(cua)} hạng mục chờ bạn duyệt', '', '#cho-duyet', 'Duyệt ngay', 30))
     if khach:
         ds.append(bao_tin.mo('dv_khach', 'dv_khach', ng.co('hm_khach'), khach, f'{len(khach)} hạng mục chờ {dv.TEN_KHACH} duyệt', 'Khách trả lời thì ghi kết quả vào hạng mục.', '#cho-duyet?tab=khach', 'Xem', 24 * 60))
-    tre = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' AND han<?", (nay,))]
+    tre = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt<2 AND ben='hp' AND han<>'' AND han<?", (nay,))]
     if tre:
         ds.append(bao_tin.mo('dv_tre', 'dv_tre', ng.co('hm_giao'), tre, f'{len(tre)} hạng mục đang trễ hạn', '', '#ke-hoach?tt=tre', 'Xem', 24 * 60))
     vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]

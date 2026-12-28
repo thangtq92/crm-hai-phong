@@ -3,7 +3,7 @@ from . import dich_vu as dv, dv_mkt, dv_suc
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
-COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,c.ten cd,
+COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
@@ -17,7 +17,9 @@ def nut(x, ds):
         h['nut'] = dv.duoc_lam(h, x.user, duyet)
         h['chua'] = dv.chua_giao(h)
         h['cho_viec'] = h['tt'] == dv.LAM and h.get('truoc_tt') is not None and h['truoc_tt'] < dv.XONG
-        h['tre'] = h['tt'] < dv.XONG and bool(h['han']) and h['han'] < nay
+        h['tre'] = h['tt'] < dv.KHACH and h['ben'] == 'hp' and bool(h['han']) and h['han'] < nay
+        han = h['khach_han'] if h['tt'] == dv.KHACH else h['han'] if h['tt'] == dv.LAM and h['ben'] == 'khach' else ''
+        h['khach_tre'] = bool(han) and han < nay
         del h['bo']
     return ds
 
@@ -73,10 +75,10 @@ def ds(x):
     q, (truoc, a) = x.q, _dk(x)
     a0 = list(a)  # số trên các ô lọc trạng thái không đổi theo chính ô đang chọn
     so = one(x.db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=1),0) hp, COALESCE(SUM(h.tt=2),0) khach, COALESCE(SUM(h.tt=3),0) xong,
-        COALESCE(SUM(h.tt<3 AND h.han<>'' AND h.han<?),0) tre,
+        COALESCE(SUM(h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?),0) tre,
         COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han, COALESCE(SUM({CHUA}),0) chua FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), *a0)))
     tt = q.get('tt') or ''
-    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'tre': "h.tt<3 AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
+    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'tre': "h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
     if loc is None or q.get('xep', 'han') not in XEP:
         raise Loi('Mục lọc không hợp lệ')
     if tt == 'tre':
@@ -84,7 +86,7 @@ def ds(x):
     moi, trang = doc_int(q.get('moi_trang') or 20, 'Số dòng', 1, 100), doc_int(q.get('trang') or 1, 'Trang', 1, 10**5)
     xep, gom = XEP[q.get('xep', 'han')], None
     if q.get('gom') == '1':
-        gom = rows(x.db.execute(f"""SELECT COALESCE(g.id,0) id, COUNT(*) tong, SUM(h.tt=3) xong, SUM(h.tt<3 AND h.han<>'' AND h.han<?) tre, SUM({CHUA}) chua {TU}
+        gom = rows(x.db.execute(f"""SELECT COALESCE(g.id,0) id, COUNT(*) tong, SUM(h.tt=3) xong, SUM(h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?) tre, SUM({CHUA}) chua {TU}
             WHERE {truoc} AND {loc} GROUP BY 1 ORDER BY g.id IS NULL, g.thu_tu, g.id""", (hom_nay(), *a)))
         xep = f'g.id IS NULL, g.thu_tu, g.id, {xep}'
         if gap := [doc_int(i, 'Giai đoạn') for i in (q.get('gap') or '').split(',')[:60] if i]:

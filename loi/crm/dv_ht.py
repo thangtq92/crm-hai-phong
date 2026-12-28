@@ -5,7 +5,7 @@ chia=1: khách thấy ở cổng đối tác. Mặc định 0, phải bấm chia
 import datetime as dt
 
 from . import core, dv_mkt as M
-from .core import Loi, bay_gio, chen, chuoi, doc_int, one, rows
+from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, one, rows
 
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_dt(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, chuc TEXT NOT NULL DEFAULT '', vai TEXT NOT NULL DEFAULT 'xem', phan TEXT NOT NULL DEFAULT '', boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS dv_hd(id INTEGER PRIMARY KEY, loai TEXT NOT NULL DEFA
 CREATE TABLE IF NOT EXISTS dv_dk(id INTEGER PRIMARY KEY, hd_id INTEGER NOT NULL, so TEXT NOT NULL DEFAULT '', ten TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', nhom TEXT NOT NULL DEFAULT 'khac', ben TEXT NOT NULL DEFAULT 'hp', lam_id INTEGER, dt_id INTEGER,
   chu_ky TEXT NOT NULL DEFAULT '', han TEXT NOT NULL DEFAULT '', sl REAL, don_vi TEXT NOT NULL DEFAULT '', thay_id INTEGER, chia INTEGER NOT NULL DEFAULT 0, thu_tu INTEGER NOT NULL DEFAULT 0,
   boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS dv_dk_ky(dk_id INTEGER NOT NULL, ky TEXT NOT NULL, giao REAL, nhan REAL, bang TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', boi INTEGER, dt_id INTEGER, luc TEXT NOT NULL, nhan_luc TEXT NOT NULL DEFAULT '', PRIMARY KEY(dk_id, ky)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS dv_dk_ky(dk_id INTEGER NOT NULL, ky TEXT NOT NULL, cam REAL, giao REAL, nhan REAL, bang TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', boi INTEGER, dt_id INTEGER, luc TEXT NOT NULL, nhan_luc TEXT NOT NULL DEFAULT '', PRIMARY KEY(dk_id, ky)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS dv_dot(id INTEGER PRIMARY KEY, hd_id INTEGER NOT NULL, ten TEXT NOT NULL, tien INTEGER, han TEXT NOT NULL DEFAULT '', can TEXT NOT NULL DEFAULT '', xong TEXT NOT NULL DEFAULT '',
   boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_cs(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, loai TEXT NOT NULL DEFAULT 'muc_tieu', cong_thuc TEXT NOT NULL DEFAULT '', nguon TEXT NOT NULL DEFAULT '', ben TEXT NOT NULL DEFAULT 'hp', dk_id INTEGER, chia INTEGER NOT NULL DEFAULT 0,
@@ -89,6 +89,73 @@ def ten_ky(ky):
     return f'Quý {ky[6:]}/{ky[:4]}' if '-Q' in ky else f'Tháng {int(ky[5:])}/{ky[:4]}' if len(ky) == 7 else f'Năm {ky}'
 
 
+
+# ---------- Phần hai bên của một hạng mục ----------
+HAN_KHACH = 2  # số ngày làm việc khách có để duyệt, khi người gửi không đặt ngày khác
+SO_VONG = 2  # số vòng khách được yêu cầu sửa trong phạm vi. Quá thì chỉ báo, không chặn
+# Hạn đang thuộc về khách: chờ họ duyệt, hoặc việc họ làm. Dùng với một dấu ?, trống thì không bao giờ trễ
+KHACH_TRE = "COALESCE(NULLIF(CASE WHEN {h}tt=2 THEN {h}khach_han WHEN {h}tt=0 AND {h}ben='khach' THEN {h}han ELSE '' END,''),'9999')<?"
+
+
+def lam_viec(ngay, n):
+    """n ngày làm việc sau `ngay`, bỏ thứ Bảy, Chủ nhật. Chưa trừ ngày lễ."""
+    d = dt.date.fromisoformat(ngay)
+    while n:
+        d += dt.timedelta(1)
+        n -= d.weekday() < 5
+    return d.isoformat()
+
+
+def doc_hm(db, user, cu, b, ten_khach):
+    """Phần hai bên gửi kèm hạng mục. Không gửi mục nào thì giữ nguyên mục đó. Chia cho khách và giao việc cho khách cần quyền dt_moi."""
+    from . import quyen
+    giu, d = cu or {'ben': 'hp', 'chia': 0, 'dt_lam': None, 'dt_duyet': None, 'dk_id': None, 'khach_han': ''}, {}
+    if 'ben' in b:
+        d['ben'] = M.doc_chon(b['ben'] or 'hp', BEN, 'Bên làm')
+    if 'chia' in b:
+        d['chia'] = int(b['chia'] in (1, True))
+    if 'dt_lam' in b:
+        d['dt_lam'] = doc_dt(db, b['dt_lam'], 'Người làm phía khách', giu['dt_lam'], 3)
+    if 'dt_duyet' in b:
+        d['dt_duyet'] = doc_dt(db, b['dt_duyet'], 'Người duyệt phía khách', giu['dt_duyet'], 2)
+    if 'dk_id' in b:
+        d['dk_id'] = M.doc_gan(db, 'dk', b['dk_id'], giu['dk_id'])
+    if 'khach_han' in b:
+        d['khach_han'] = doc_ngay(b['khach_han'], 'Hạn khách trả lời', False)
+    moi = giu | d
+    if moi['ben'] == 'khach':
+        if not moi['chia']:
+            raise Loi('Việc khách làm thì phải chia cho khách thấy')
+        r = one(db.execute('SELECT ten FROM dv_dt WHERE id=?', (moi['dt_lam'],)))
+        d |= dict(lam_id=None, lam_ngoai=(r or {}).get('ten') or ten_khach, khach_duyet=0)  # mình là bên kiểm phần khách làm
+    elif 'dt_lam' in d or moi['dt_lam']:
+        d['dt_lam'] = None
+        if cu and cu['ben'] == 'khach' and b.get('lam_ngoai') == cu['lam_ngoai']:
+            d['lam_ngoai'] = ''
+    if any(k in d and d[k] != giu[k] for k in ('ben', 'chia', 'dt_lam', 'dt_duyet')) and not quyen.co(user, 'dt_moi'):
+        raise Loi('Chia cho khách và giao việc cho khách cần quyền Quản lý người phía khách', 403)
+    return d
+
+
+def sang_khach(h, b):
+    """Các cột đổi khi chuyển sang chờ khách duyệt."""
+    nay = hom_nay()
+    han = doc_ngay(b.get('khach_han'), 'Hạn khách trả lời', False) or (h['khach_han'] if h['khach_han'] >= nay else '') or lam_viec(nay, HAN_KHACH)
+    if han < nay:
+        raise Loi('Hạn khách trả lời phải từ hôm nay')
+    return dict(khach_han=han)
+
+
+def khach_tra_loi(h, tra):
+    """Khách vừa trả lời: cộng số ngày khách trễ, đếm vòng sửa."""
+    tre = (dt.date.fromisoformat(hom_nay()) - dt.date.fromisoformat(h['khach_han'])).days if h['khach_han'] else 0
+    return dict(khach_han='', tre_khach=h['tre_khach'] + max(0, tre), khach_lan=h['khach_lan'] + tra)
+
+
+def dem_khach_tre(db, dk='h.bo=0', a=()):
+    return db.execute(f"SELECT COUNT(*) FROM dv_hm h WHERE {dk} AND {KHACH_TRE.format(h='h.')}", (*a, hom_nay())).fetchone()[0]
+
+
 # ---------- Người phía khách ----------
 def ds_dt(db):
     """Mọi người phía khách còn dùng, để chọn người làm, người duyệt và hiện tên."""
@@ -119,9 +186,10 @@ def luu_dt(db, user, b):
     return M.ghi(db, 'dt', cu, d, user['id'])
 
 
-def bo_dt(x):
+def bo_dt(x, ten_khach):
     """Bỏ một người phía khách: việc đang chờ họ về chưa có người, cổng đối tác hết vào được ngay vì mọi lượt đọc đều kiểm bo=0."""
     r = M.bo(x, 'dt')
+    x.db.execute('UPDATE dv_hm SET lam_ngoai=? WHERE dt_lam=? AND tt<3', (ten_khach, r['id']))
     for cot in ('dt_lam', 'dt_duyet'):
         x.db.execute(f'UPDATE dv_hm SET {cot}=NULL,updated=?,v=(SELECT COALESCE(MAX(v),0)+1 FROM dv_hm) WHERE {cot}=? AND tt<3', (bay_gio(), r['id']))
     x.db.execute("DELETE FROM dv_ph WHERE loai='dt' AND ai=?", (r['id'],))
