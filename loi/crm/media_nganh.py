@@ -1,0 +1,130 @@
+"""Phòng Media: mỗi ngành hợp dạng video nào và vì sao, bằng chứng nào khách tin, điều gì phải cẩn thận. Chỉ có dữ liệu.
+
+Điểm hợp (1 đến 10) là nhận định nghề, mức tự đặt, chưa đo. Khi dự án có số thật thì media_nghe.goi_y cộng trừ thêm theo kết quả đã đăng.
+"""
+
+NGANH = [('thoi_trang', 'Thời trang'), ('my_pham', 'Mỹ phẩm, chăm sóc cá nhân'), ('gia_dung', 'Đồ gia dụng'), ('noi_that', 'Nội thất'), ('thuc_pham', 'Thực phẩm, đồ uống'),
+         ('giao_duc', 'Giáo dục, đào tạo'), ('cong_nghiep', 'Thiết bị công nghiệp, bán cho doanh nghiệp'), ('dich_vu', 'Dịch vụ'), ('bat_dong_san', 'Bất động sản'),
+         ('phan_mem', 'Phần mềm'), ('su_kien', 'Sự kiện'), ('khac', 'Ngành khác')]
+
+# {ngành: {dạng: (điểm hợp, vì sao)}}. Dạng không có tên ở đây thì coi như ít hợp
+HOP = {
+    'thoi_trang': {
+        'mac_thu': (10, 'Khách mua đồ mặc sợ nhất là không vừa và khác ảnh, nên phải thấy đồ trên người đang cử động'),
+        'review': (7, 'Vò, kéo giãn, soi đường may trả lời được câu hỏi về vải mà ảnh tĩnh không trả lời được'),
+        'qc_15s': (7, 'Đồ mặc bán bằng mắt, 15 giây đủ cho một dáng, một tình huống mặc và một lời mời'),
+        'khach_ke': (6, 'Khách có vóc dáng gần giống người xem thuyết phục hơn người mẫu'),
+        'hoi_dap': (6, 'Size nào vừa, giặt có phai không, đổi được không: ba câu này làm khách dừng mua, mỗi câu thành một video'),
+        'lam_ra': (4, 'Đường may, cắt vải tại xưởng giải thích được vì sao giá khác hàng chợ'), 'hau_truong': (4, 'Buổi chụp mẫu mới, soạn hàng tạo cảm giác hàng vừa về'),
+        'nguoi_noi': (3, 'Chỉ hợp khi người nói có gu ăn mặc được nhiều người theo'), 'truoc_sau': (3, 'Phối lại cùng một món thì hợp, so sánh vóc dáng thì dễ làm người xem khó chịu')},
+    'my_pham': {
+        'khach_ke': (9, 'Hàng chăm sóc cá nhân bán bằng lòng tin: cảm nhận của khách thật sau vài tuần là thứ người mới đi tìm đầu tiên'),
+        'nguoi_noi': (8, 'Giải thích đúng một tình trạng da, tóc tạo tin hơn khoe công dụng, lại dễ giữ lời trong khuôn được phép nói'),
+        'review': (8, 'Cận chất kem, độ bọt, cách dùng tại nhà cho người xem hình dung trước khi mua'),
+        'lam_ra': (7, 'Nguyên liệu và công đoạn thật chứng minh nguồn gốc mà không phải hứa công dụng'),
+        'hoi_dap': (7, 'Có kích ứng không, dùng bao lâu thì thấy khác: trả lời thẳng giúp bớt khách bỏ giữa chừng'),
+        'qc_15s': (6, 'Một tình trạng, một cảnh dùng, một giấy kiểm nghiệm là đủ để khách nhắn hỏi'),
+        'meo_tay': (6, 'Chỉ cách dùng cho đúng giúp khách dùng tới hết chai và quay lại'),
+        'truoc_sau': (2, 'Dễ bị nền tảng từ chối và dễ thành hứa hẹn, chỉ làm khi có ảnh thật cùng góc, cùng đèn và khách đồng ý')},
+    'gia_dung': {
+        'review': (10, 'Đồ dùng trong nhà phải thấy chạy thật mới tin, cầm lên dùng ngay thắng mọi lời tả'),
+        'truoc_sau': (9, 'Vết bẩn, tủ bừa, xoong cháy đổi khác trong vài chục giây là hình tự nó bán được hàng'),
+        'qc_15s': (8, 'Một việc phiền trong nhà được giải quyết ngay trước mắt, vừa khít 15 giây'),
+        'meo_tay': (7, 'Mẹo làm việc nhà được lưu lại, món đồ xuất hiện tự nhiên trong tay'),
+        'hoi_dap': (6, 'Có bền không, có ồn không, bảo hành ra sao: thử ngay trước máy để bớt đơn hoàn'),
+        'khach_ke': (5, 'Khách dùng vài tháng rồi kể còn dùng hay đã cất tủ là câu người mua muốn nghe'),
+        'thong_so_3d': (3, 'Chỉ hợp khi điểm hay nằm bên trong máy, không quay được'), 'nguoi_noi': (3, 'Nói mà không cho xem dùng thì yếu với hàng này')},
+    'noi_that': {
+        'truoc_sau': (10, 'Căn phòng đổi khác là điều người làm nhà muốn thấy nhất, giữ đúng một góc máy là đủ thuyết phục'),
+        'xem_nha': (9, 'Đi một vòng trong nhà đã bàn giao cho thấy kích thước, đường nét và cách sống thật'),
+        'lam_ra': (8, 'Cốt gỗ, keo, phụ kiện, cạnh dán nằm ở xưởng, đây là chỗ khách sợ bị tráo'),
+        'khach_ke': (7, 'Chủ nhà kể chuyện phát sinh tiền, trễ hạn được xử lý ra sao: đúng nỗi lo của người sắp làm nhà'),
+        'hoi_dap': (6, 'Gỗ nào chịu ẩm, bao lâu xong, phát sinh tính sao: câu nào cũng ảnh hưởng tới việc đặt cọc'),
+        'thong_so_3d': (5, 'Phối cảnh 3D giúp chốt phương án, nhưng phải ghi là phối cảnh và nên đặt cạnh ảnh hoàn thiện'),
+        'nguoi_noi': (5, 'Người thiết kế chỉ ra một lỗi bố trí hay gặp dễ kéo khách gửi bản vẽ nhà'), 'review': (4, 'Hợp với món lẻ như sofa, giường, ghế'),
+        'hau_truong': (4, 'Ngày lắp đặt ở nhà khách cho thấy thợ làm gọn hay ẩu'), 'qc_15s': (4, 'Món giá trị lớn khó chốt trong 15 giây, dùng để kéo khách nhắn xin tư vấn')},
+    'thuc_pham': {
+        'meo_tay': (10, 'Người xem lưu công thức, nguyên liệu của mình nằm sẵn trong tay người nấu'),
+        'lam_ra': (9, 'Thấy tận nơi rửa, nấu, đóng gói là câu trả lời mạnh nhất cho nỗi lo sạch hay không'),
+        'review': (8, 'Bẻ, rót, chấm, tiếng giòn: ăn bằng mắt và tai trước khi mua'),
+        'qc_15s': (7, 'Cận món ăn đang bốc khói và một lời mời đặt là đủ cho bữa sắp tới'),
+        'hau_truong': (6, 'Bếp lúc cao điểm, người nấu quen tay tạo cảm giác quán đông và thật'),
+        'khach_ke': (6, 'Khách quen nói vì sao quay lại đáng tin hơn lời quán tự khen'),
+        'hoi_dap': (5, 'Để được bao lâu, có chất bảo quản không, giao xa có hỏng không'), 'nguoi_noi': (3, 'Nói nhiều mà ít thấy đồ ăn thì mất người xem')},
+    'giao_duc': {
+        'nguoi_noi': (10, 'Người học chọn người dạy trước khi chọn khóa học, nên phải thấy người đó giảng một ý trọn vẹn'),
+        'khach_ke': (8, 'Học viên kể một việc cụ thể đã làm khác đi có sức hơn mọi lời giới thiệu chương trình'),
+        'hoi_dap': (8, 'Bận có học được không, học xong làm được gì, công ty có hỗ trợ không: đây là chỗ người ta dừng đăng ký'),
+        'hau_truong': (7, 'Một góc lớp học thật, có người làm sai rồi sửa, cho thấy cách dạy'),
+        'su_kien': (6, 'Buổi chia sẻ ngắn là cửa vào rẻ nhất của khóa học'),
+        'truoc_sau': (6, 'Cùng một tình huống, xử lý vụng rồi xử lý đúng: người xem học được ngay và muốn học tiếp'),
+        'meo_tay': (5, 'Hợp với kỹ năng làm bằng tay: cắm hoa, pha chế, viết'), 'qc_15s': (5, 'Dùng để mời dự buổi học thử, chưa bán được khóa dài'),
+        'case_b2b': (5, 'Với khách là công ty: bài toán đội ngũ, cách triển khai, thay đổi quan sát được')},
+    'cong_nghiep': {
+        'case_b2b': (10, 'Người mua thiết bị lớn cần thấy đã giải được bài toán giống của họ, có số và có hồ sơ'),
+        'thong_so_3d': (9, 'Cơ cấu nằm trong lòng máy, chu trình dài: mô phỏng tách lớp giải thích nhanh hơn mọi bảng số'),
+        'lam_ra': (8, 'Cắt, hàn, kiểm tra mối hàn, thử tải tại xưởng trả lời câu hỏi có tự chế tạo được không'),
+        'hoi_dap': (7, 'Một câu hỏi kỹ thuật, một câu trả lời có số, hợp người đánh giá kỹ thuật xem trong giờ làm'),
+        'hau_truong': (6, 'Đội lắp dựng làm đúng quy trình an toàn cho thấy năng lực ở công trường'),
+        'nguoi_noi': (6, 'Kỹ sư nói về một lỗi thiết kế hay gặp mở đầu câu chuyện với kỹ sư bên kia'),
+        'su_kien': (5, 'Triển lãm, lễ bàn giao là dịp quay được cả thiết bị lẫn người ra quyết định'),
+        'khach_ke': (5, 'Hiếm khi được phép quay, nhưng một câu của trưởng dự án phía khách có giá trị rất lớn'), 'qc_15s': (1, 'Quyết định mua kéo dài nhiều tháng, 15 giây không đủ để tin')},
+    'dich_vu': {
+        'khach_ke': (9, 'Dịch vụ không cầm được trên tay, chỉ còn người đã dùng nói hộ'),
+        'nguoi_noi': (8, 'Khách mua người làm: thấy cách nghĩ của người phụ trách là thấy trước chất lượng'),
+        'hoi_dap': (8, 'Làm trong bao lâu, hỏng thì sao, giá tính thế nào: trả lời trước giúp cuộc gọi đầu tiên ngắn đi'),
+        'hau_truong': (8, 'Cho thấy đội làm việc ra sao khi khách không có mặt'),
+        'truoc_sau': (7, 'Hiện trạng và kết quả cùng một góc là bằng chứng gọn nhất của việc đã làm'),
+        'case_b2b': (6, 'Khách là công ty thì cần bài toán, cách làm và số liệu nghiệm thu'), 'qc_15s': (5, 'Hợp dịch vụ cần ngay như sửa chữa, vệ sinh, giao nhận'),
+        'meo_tay': (5, 'Chỉ khách tự xử lý việc nhỏ, việc lớn họ sẽ nhớ tới mình')},
+    'bat_dong_san': {
+        'xem_nha': (10, 'Khách muốn đi xem trước khi mất buổi đi xem thật: lối vào, ánh sáng, khoảng cách tới chỗ làm'),
+        'hoi_dap': (8, 'Giấy tờ, phí hằng tháng, tiến độ là ba câu quyết định có đặt lịch xem hay không'),
+        'nguoi_noi': (7, 'Người am hiểu khu vực phân tích được và mất thì được tin hơn người chỉ khen'),
+        'hau_truong': (6, 'Tiến độ công trường quay đều mỗi tháng, cùng một góc, trả lời nỗi lo chậm bàn giao'),
+        'khach_ke': (6, 'Cư dân đang ở kể một ngày sống tại đó'), 'thong_so_3d': (5, 'Mặt bằng tầng và hướng nắng bằng hình khối, ghi rõ là mô phỏng'),
+        'su_kien': (5, 'Ngày mở bán, ngày nhận nhà'), 'qc_15s': (4, 'Dùng để kéo khách để lại lịch hẹn xem'), 'truoc_sau': (4, 'Nhà cũ sửa lại rồi bán hoặc cho thuê')},
+    'phan_mem': {
+        'hd_phan_mem': (10, 'Người dùng muốn xem đúng một việc được làm xong trên màn hình thật'),
+        'qc_15s': (8, 'Một câu than quen thuộc, một lần bấm, một con số nhảy: vừa đủ để khách xin dùng thử'),
+        'truoc_sau': (7, 'Cách làm cũ trên giấy, bảng tính đặt cạnh cách mới, tự khách thấy thời gian bỏ ra'),
+        'hoi_dap': (7, 'Mất mạng thì sao, dữ liệu để đâu, chuyển từ phần mềm cũ thế nào'),
+        'khach_ke': (6, 'Người trực tiếp dùng hằng ngày kể đáng tin hơn người bán'), 'case_b2b': (6, 'Với khách là công ty: quy trình trước, cách triển khai, số đo sau'),
+        'nguoi_noi': (6, 'Người làm phần mềm nói về một việc quản lý hay rối, chưa cần nhắc tính năng')},
+    'su_kien': {
+        'su_kien': (10, 'Bản tóm tắt ra trong hai ngày vừa giữ khách đã tới vừa mời khách lần sau'),
+        'qc_15s': (8, 'Trước sự kiện cần nhiều bản mời ngắn: ai nói, được gì, ngày nào'),
+        'hau_truong': (8, 'Dựng sân khấu, tổng duyệt tạo cảm giác sắp có chuyện đáng tới'),
+        'nguoi_noi': (7, 'Diễn giả tự mời bằng một ý hay sẽ nói, mạnh hơn tấm hình quảng bá'),
+        'khach_ke': (6, 'Người dự năm trước nói mang về được gì'), 'hoi_dap': (5, 'Gửi xe ở đâu, vé gồm những gì, có bản ghi không')},
+    'khac': {'review': (6, 'Có món hàng cầm được trên tay thì cho xem dùng thật là cách an toàn nhất'), 'nguoi_noi': (6, 'Chưa rõ ngành thì một người hiểu việc nói một ý là dễ làm và dễ sửa'),
+             'khach_ke': (6, 'Lời khách thật hợp với hầu hết ngành'), 'hoi_dap': (6, 'Câu khách hỏi nhiều nhất luôn có người muốn xem'), 'qc_15s': (6, 'Bản ngắn để thử thông điệp trước khi làm bản dài'),
+             'hau_truong': (5, 'Cho thấy người làm và nơi làm'), 'truoc_sau': (5, 'Hợp khi kết quả nhìn thấy được bằng mắt'), 'meo_tay': (5, 'Hợp khi có thao tác dạy được'), 'lam_ra': (5, 'Hợp khi tự làm ra sản phẩm')},
+}
+
+# Theo ngành: bang_chung (thứ khách tin), can_than (điều phải giữ), dau (nhóm từ chỉ từng nỗi đau, để đếm xem kịch bản có ôm nhiều chuyện không)
+LUU_Y = {
+    'thoi_trang': dict(bang_chung='số đo người mặc và size, cận đường may, cảnh giặt thử', can_than=['Màu trên hình phải đúng màu vải thật', 'Không chê vóc dáng người xem', 'Chỉ quay mẫu, size còn hàng'],
+                       dau=[['nóng', 'bí', 'hầm'], ['chật', 'không vừa', 'sai size', 'rộng thùng thình'], ['phai màu', 'ra màu'], ['nhăn', 'nhàu'], ['xù lông', 'bai', 'giãn']]),
+    'my_pham': dict(bang_chung='giấy kiểm nghiệm, phiếu công bố, cảm nhận của khách thật sau vài tuần dùng đều', can_than=['Không nói như thuốc, không hứa khỏi, không hẹn số ngày', 'Mọi công dụng phải nằm trong hồ sơ công bố', 'Tình trạng nặng thì khuyên đi khám'],
+                    dau=[['rụng', 'gãy rụng', 'tóc thưa'], ['gàu', 'ngứa'], ['bết', 'dầu nhờn', 'nhờn'], ['khô xơ', 'chẻ ngọn', 'xơ rối'], ['bạc sớm', 'tóc bạc'], ['mụn'], ['nám', 'sạm'], ['khô da', 'bong tróc'], ['nhạy cảm', 'kích ứng']]),
+    'gia_dung': dict(bang_chung='cảnh thử liền một cú máy, số đo bấm giờ, tem bảo hành', can_than=['Công năng quay đúng như hàng thật làm được', 'Đồ điện, đồ nóng phải nhắc cách dùng an toàn', 'Kích thước so với bàn tay hoặc vật quen'],
+                     dau=[['bám dầu', 'dầu mỡ', 'cáu bẩn', 'vết bẩn', 'cháy'], ['bừa', 'chật', 'lộn xộn'], ['mùi', 'hôi', 'ẩm mốc'], ['nặng', 'mỏi', 'đau lưng'], ['lâu', 'mất thời gian', 'mất công'], ['ồn'], ['tốn điện']]),
+    'noi_that': dict(bang_chung='ảnh hoàn thiện cùng góc với bản vẽ, mặt cắt vật liệu, biên bản bàn giao', can_than=['Phối cảnh phải ghi là phối cảnh', 'Che địa chỉ, số nhà của chủ nhà', 'Nói rõ phần nào chưa gồm trong giá trị hợp đồng'],
+                     dau=[['phát sinh', 'đội giá'], ['trễ', 'chậm tiến độ', 'kéo dài'], ['mối mọt', 'cong vênh', 'phồng'], ['chật', 'bí', 'tối'], ['không giống bản vẽ', 'khác bản vẽ']]),
+    'thuc_pham': dict(bang_chung='nơi làm, ngày sản xuất, giấy an toàn thực phẩm', can_than=['Không nói đồ ăn có tác dụng như thuốc', 'Ghi hạn dùng, cách bảo quản', 'Người nấu có bao tay, khẩu trang khi cần'],
+                      dau=[['bẩn', 'không sạch', 'chất bảo quản'], ['nhạt', 'ngán', 'tanh'], ['không có thời gian nấu', 'bận'], ['hỏng', 'ôi', 'thiu']]),
+    'giao_duc': dict(bang_chung='một đoạn giảng thật, bài tập của học viên, hồ sơ người dạy', can_than=['Không cam kết đầu ra, thu nhập', 'Hình học viên phải có đồng ý, trẻ em cần cha mẹ đồng ý', 'Không khái quát về vùng miền, tầng lớp'],
+                     dau=[['ngại', 'tự ti', 'run'], ['không biết bắt đầu'], ['bận', 'không có thời gian'], ['học xong quên', 'không áp dụng được'], ['mất khách', 'phàn nàn', 'thiếu chuyên nghiệp'], ['lúng túng', 'vụng']]),
+    'cong_nghiep': dict(bang_chung='biên bản thử tải, kiểm tra mối hàn, chứng nhận vật liệu, ảnh lắp đặt tại công trình', can_than=['Mỗi con số kèm tên tài liệu nguồn', 'Mô phỏng phải ghi là mô phỏng', 'Che tên khách, biển hiệu khi chưa được phép', 'Người trong hình đủ đồ bảo hộ'],
+                        dau=[['dừng máy', 'dừng dây chuyền', 'dừng chuyền', 'hỏng hóc'], ['mất an toàn', 'tai nạn', 'đứt cáp'], ['không gian hẹp', 'chật', 'khe hẹp'], ['trễ tiến độ', 'chậm tiến độ'], ['ăn mòn', 'nhiệt độ cao', 'bụi'], ['thiếu hồ sơ', 'thiếu chứng từ']]),
+    'dich_vu': dict(bang_chung='việc đã làm, quy trình từng bước, cam kết xử lý khi hỏng viết thành văn bản', can_than=['Không hứa kết quả nằm ngoài tầm tay', 'Che giấy tờ, màn hình của khách'],
+                    dau=[['chờ lâu', 'trễ hẹn'], ['phát sinh', 'báo giá mập mờ'], ['làm ẩu', 'phải làm lại'], ['không ai trả lời', 'gọi không được']]),
+    'bat_dong_san': dict(bang_chung='giấy tờ được phép công bố, ảnh chụp đúng ngày, bản đồ kèm chữ ước tính', can_than=['Không hứa tăng giá, lợi nhuận', 'Phối cảnh phải ghi là phối cảnh', 'Khoảng cách, thời gian đi lại ghi là ước tính'],
+                         dau=[['pháp lý', 'giấy tờ', 'chưa có sổ'], ['xa', 'kẹt xe'], ['chậm bàn giao', 'trễ tiến độ'], ['ngột ngạt', 'chật'], ['tiền thuê', 'trả góp', 'lãi vay']]),
+    'phan_mem': dict(bang_chung='thao tác thật trên bản mẫu, số bước, số giây đo được', can_than=['Chỉ chụp dữ liệu bịa', 'Tính năng chưa có thì không đưa vào hình', 'Con số phải đo trên phần mềm thật'],
+                     dau=[['sót đơn', 'quên khách', 'bỏ sót'], ['nhập lại', 'nhập tay', 'mất thời gian'], ['sai số', 'lệch số', 'không khớp'], ['khó dùng', 'rối'], ['không biết nhân viên làm gì', 'không nắm được']]),
+    'su_kien': dict(bang_chung='cảnh hội trường, số người tới đếm được, lời người dự', can_than=['Có bảng báo ghi hình ở cửa', 'Tên diễn giả, đơn vị viết đúng, đã được đồng ý', 'Nhạc tại sự kiện có thể vướng bản quyền'],
+                    dau=[['hết chỗ', 'đăng ký muộn'], ['không có thời gian', 'bận'], ['xa', 'gửi xe'], ['nhàm', 'nặng lý thuyết']]),
+    'khac': dict(bang_chung='giấy tờ, cảnh dùng thật, lời khách có đồng ý', can_than=['Mỗi con số chỉ ra được nguồn'], dau=[]),
+}

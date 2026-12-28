@@ -1,5 +1,5 @@
 """Tạo, đếm, xóa sạch dữ liệu mẫu. Nội dung mẫu ở Luat.mau. Màn Cài đặt (api_mau.py) và Trung tâm (noi_bo.py) cùng dùng."""
-from . import du_an
+from . import du_an, media_bo_mau
 from .core import Loi
 from .luat import Luat
 from .nguon import cau_hinh
@@ -40,6 +40,7 @@ def xoa_het(db, giu=()):
     if du_an.DV:
         from . import mau_dich_vu
         mau_dich_vu.xoa(db)
+    media_bo_mau.xoa(db)
     kh, nv = '(SELECT id FROM customers WHERE mau=1)', '(SELECT id FROM users WHERE mau=1)'
     db.execute(f'DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
     for bang in ('don_xl', 'don_goi'):  # số đơn mẫu sẽ được dùng lại cho đơn thật

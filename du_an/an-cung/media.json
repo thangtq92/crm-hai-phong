@@ -1,0 +1,105 @@
+{
+ "nganh": "my_pham",
+ "cam_gia": true,
+ "cam": [
+  "hết rụng sau",
+  "hết gàu sau",
+  "thần dược",
+  "kích thích mọc",
+  "khỏi hẳn",
+  "hóa chất độc hại"
+ ],
+ "giong": "Ấm, như người chị am hiểu nói với người em. Xưng em, gọi chị. Câu ngắn, có chi tiết đời thường ở nhà. Không dọa, không chê sản phẩm bên khác. Không lấy chuyện mua làm quà làm trọng tâm.",
+ "duoc_noi": [
+  {
+   "chu": "Được nói: giúp giảm rụng tóc, ngăn ngừa rụng tóc, ngăn ngừa gàu, hỗ trợ giảm gàu. Luôn kèm điều kiện dùng đều mỗi ngày",
+   "nguon": "quy tắc nội dung của nhãn"
+  },
+  {
+   "chu": "19 loại thảo mộc",
+   "nguon": "hồ sơ sản phẩm"
+  },
+  {
+   "chu": "Thuần chay, không silicone, không paraben",
+   "nguon": "hồ sơ sản phẩm"
+  },
+  {
+   "chu": "Kiểm nghiệm tại Quatest 3",
+   "nguon": "phiếu kiểm nghiệm"
+  },
+  {
+   "chu": "Cảm nhận sau hai đến bốn tuần dùng đều, mỗi người một khác",
+   "nguon": "quy tắc nội dung của nhãn"
+  }
+ ],
+ "chua_chot": [
+  "Ngày và số phiếu kiểm nghiệm được phép cho hiện trên hình"
+ ],
+ "duyet": "Người phụ trách nhãn duyệt lời trước khi quay và duyệt bản cuối trước khi đăng.",
+ "cong": {
+  "nguoi_noi": {
+   "diem": 4,
+   "vi_sao": "Nhãn nói bằng giọng người chị am hiểu, dạng này giữ được giọng đó"
+  },
+  "truoc_sau": {
+   "diem": -6,
+   "vi_sao": "Ảnh trước, sau về tóc dễ thành hứa công dụng, nhãn hạn chế dùng"
+  }
+ },
+ "skill": {
+  "media-video-an-cung": {
+   "ten": "Kịch bản video của nhãn",
+   "goi": "media-video-an-cung",
+   "lam_gi": "Viết kịch bản quảng cáo, review, brief quay theo đúng giọng và luật nội dung của nhãn",
+   "dang": [
+    "nguoi_noi",
+    "review",
+    "khach_ke",
+    "lam_ra",
+    "hoi_dap",
+    "qc_15s",
+    "meo_tay"
+   ],
+   "manh": [
+    "nguoi_noi",
+    "review",
+    "qc_15s"
+   ],
+   "nganh": [
+    "my_pham"
+   ],
+   "lieu": [
+    "canh_that",
+    "nguoi_noi",
+    "anh_sp",
+    "loi_khach",
+    "ho_so",
+    "chua_co"
+   ],
+   "viec": [
+    "kich_ban",
+    "sua"
+   ],
+   "can": [
+    "Nỗi đau của video",
+    "Kho tư liệu đã quay"
+   ],
+   "tra": [
+    "Kịch bản phân cảnh",
+    "Brief quay"
+   ],
+   "chi": 0,
+   "chay": "ca_hai",
+   "uu_diem": "Biết sẵn luật được nói, không được nói của nhãn",
+   "han_che": "Mẫu lời mời cũ có nêu giá, nay nhãn không nói giá",
+   "dan": [
+    "Bỏ phần nêu giá trong mẫu lời mời của skill. Dự án đã quyết không nói giá trong nội dung."
+   ]
+  }
+ },
+ "kem": {
+  "kich_ban": [
+   "media-video-an-cung"
+  ]
+ }
+}

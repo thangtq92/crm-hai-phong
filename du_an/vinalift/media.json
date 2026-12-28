@@ -1,0 +1,112 @@
+{
+ "nganh": "cong_nghiep",
+ "cam_gia": true,
+ "cam": [
+  "hàng đầu",
+  "vượt trội",
+  "số 1",
+  "tốt nhất",
+  "an toàn tuyệt đối"
+ ],
+ "giong": "Kỹ sư nói với kỹ sư. Ngắn, chính xác, đúng thuật ngữ. Mở bằng hình thật và bài toán, không mở bằng logo. Lời mời: trao đổi với kỹ sư.",
+ "duoc_noi": [],
+ "chua_chot": [
+  "Thông số, mốc tiến độ từng dự án: chỉ dùng số có trong hồ sơ đã ký",
+  "Tên chủ đầu tư, tổng thầu nào được phép nêu",
+  "Tỷ lệ chạy máy, phần trăm tiết kiệm: chưa duyệt, không nêu"
+ ],
+ "duyet": "Kỹ sư phụ trách duyệt thông số, khách của dự án đồng ý trước khi công bố.",
+ "cong": {
+  "case_b2b": {
+   "diem": 5,
+   "vi_sao": "Dự án có quy trình làm case study riêng: bài toán, cách làm, kết quả, bằng chứng"
+  }
+ },
+ "skill": {
+  "media-vinalift": {
+   "ten": "Media thiết bị nâng hạ",
+   "goi": "media-vinalift",
+   "lam_gi": "Brief và kịch bản case study, video ngắn, video 3D, sự kiện cho thiết bị nâng hạ",
+   "dang": [
+    "case_b2b",
+    "thong_so_3d",
+    "lam_ra",
+    "hau_truong",
+    "su_kien",
+    "hoi_dap",
+    "nguoi_noi"
+   ],
+   "manh": [
+    "case_b2b",
+    "thong_so_3d",
+    "lam_ra",
+    "su_kien"
+   ],
+   "nganh": [
+    "cong_nghiep"
+   ],
+   "lieu": [
+    "ho_so",
+    "canh_that",
+    "ban_ve",
+    "nguoi_noi"
+   ],
+   "viec": [
+    "phan_tich",
+    "kich_ban",
+    "hinh",
+    "sua"
+   ],
+   "can": [
+    "Hồ sơ dự án",
+    "Phép công bố của khách"
+   ],
+   "tra": [
+    "Kịch bản",
+    "Danh sách cảnh quay"
+   ],
+   "chi": 0,
+   "chay": "ca_hai",
+   "uu_diem": "Biết sẵn luật che tên, đóng dấu bản vẽ, ghi chữ mô phỏng",
+   "han_che": "Viết và giao việc, không tự dựng video",
+   "dan": [
+    "Bản vẽ lên hình phải có dấu chìm, che tên khách khi chưa được phép."
+   ]
+  },
+  "case-study-vinalift": {
+   "ten": "Viết case study",
+   "goi": "case-study-vinalift",
+   "lam_gi": "Dàn ý case study theo bài toán, cách làm, kết quả, bằng chứng",
+   "dang": [
+    "case_b2b"
+   ],
+   "manh": [
+    "case_b2b"
+   ],
+   "nganh": [
+    "cong_nghiep"
+   ],
+   "lieu": [
+    "ho_so"
+   ],
+   "viec": [
+    "kich_ban"
+   ],
+   "can": [
+    "Hồ sơ nghiệm thu"
+   ],
+   "tra": [
+    "Dàn ý, bài viết"
+   ],
+   "chi": 0,
+   "chay": "ca_hai",
+   "uu_diem": "Bắt mỗi con số phải có nguồn",
+   "han_che": "Chỉ có phần chữ"
+  }
+ },
+ "kem": {
+  "kich_ban": [
+   "case-study-vinalift"
+  ]
+ }
+}
