@@ -33,5 +33,13 @@ def kiem(t):
     t.ok('chữ của lựa chọn đi qua esc trước khi vào hình', '>${esc(t)}</text>' in ma)
     t.ok('chiều cao thanh: máy tính 38, điện thoại 44 đủ chạm', re.findall(r'--cao-loc: (\d+)px', kieu) == ['38', '44'], re.findall(r'--cao-loc: (\d+)px', kieu))
 
+    # Danh sách tự vẽ phải cư xử như ô chọn thật
+    t.ok('đổi ô chọn trong hộp thoại vẫn được tính là đang nhập dở', 'nguoiChon: true' in ma and 'e.isTrusted || e.nguoiChon' in loi)
+    t.ok('màn vẽ lại lúc danh sách đang mở thì danh sách tự đóng, không chọn nhầm', 'dangMo._o.isConnected' in ma.split('const soiO')[1].split('};')[0])
+    t.ok('chạm lại ô đang mở thì đóng, chạm ra ngoài không bấm trúng thứ phía sau', 'if (lai) return' in ma and '_ghiDong()' in ma and 'const _ghiDong' in loi)
+    de = [(p, k) for g in ('loi', 'trung_tam') for p in sorted(os.listdir(os.path.join(GOC, g, 'web', 'css'))) if p != 'loc-hinh.css'
+          for k in re.findall(r'([^{}]*)\{[^{}]*padding(?:-left|-inline)?:[^;}]*!important', _doc(g, 'web', 'css', p)) if re.search(r'\bselect\b', k)]
+    t.ok('không css nào đè lề trái của ô chọn làm hình chồng lên chữ', not de, de)
+
 
 kiem.dich_vu = True
