@@ -27,8 +27,8 @@ def _moi(uid, tu):
         return n, {'lai': tu >= 0}
     if tu == n:
         return n, None
-    tin = rows(d.execute("SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' WHERE t.stt>? AND t.stt<=? ORDER BY t.id LIMIT 301", (uid, tu, n)))
-    tin += rows(d.execute("SELECT t.* FROM tc_an a JOIN tc_tin t ON t.id=a.tin_id JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=a.tk_id AND v.ra='' WHERE a.tk_id=? AND a.stt>? AND (t.stt<=? OR t.stt>?) LIMIT 301", (uid, tu, tu, n)))
+    tin = rows(d.execute("SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' AND t.id>v.tu_id WHERE t.stt>? AND t.stt<=? ORDER BY t.id LIMIT 301", (uid, tu, n)))
+    tin += rows(d.execute("SELECT t.* FROM tc_an a JOIN tc_tin t ON t.id=a.tin_id JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=a.tk_id AND v.ra='' AND t.id>v.tu_id WHERE a.tk_id=? AND a.stt>? AND (t.stt<=? OR t.stt>?) LIMIT 301", (uid, tu, tu, n)))
     if len(tin) > 300:
         return n, {'lai': True}
     pid = {t['phong_id'] for t in tin} | {r[0] for r in d.execute("SELECT DISTINCT b.phong_id FROM tc_tv b JOIN tc_tv v ON v.phong_id=b.phong_id AND v.tk_id=? AND v.ra='' WHERE b.stt>?", (uid, tu))} | {

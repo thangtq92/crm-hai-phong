@@ -25,7 +25,7 @@ HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oShee
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = ('dv-chung', 'dv-tong-quan', 'dv-ke-hoach', 'dv-duyet', 'dv-tri-thuc')
+DICH_VU = ('dv-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc')
 
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)

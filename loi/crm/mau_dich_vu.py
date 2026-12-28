@@ -23,7 +23,7 @@ CHU = {'g': ('Gửi duyệt', 'Đã làm xong, mời xem ở link'), 'd': (f'{nh
 def _hang_muc(db, i, ten, gd, han, buoc, khach, nv, duyet, ql):
     nay, luc0 = hom_nay(), lambda n, gio: f'{cong_ngay(hom_nay(), -n)}T{gio:02d}:{(i * 7) % 60:02d}:00'  # noqa: E731
     dau = max(-han, 0) + 2 * len(buoc) + 3  # ngày tạo, tính lùi
-    h = dict(ten=f'{ten} (mẫu)', gd_id=gd, nhom=(dv.C.get('nhom') or [''])[i % max(1, len(dv.C.get('nhom') or ['']))], mo_ta='Hạng mục mẫu để tập dùng.', xong_khi='Người duyệt đồng ý, link mở được', lam_id=nv, duyet_id=duyet if nv else None,
+    h = dict(ten=f'{ten} (mẫu)', gd_id=gd, nhom=(dv.C.get('nhom') or [''])[i % max(1, len(dv.C.get('nhom') or ['']))], mo_ta='Hạng mục mẫu để tập dùng.', xong_khi='Người duyệt đồng ý, link mở được', lam_id=nv, duyet_id=duyet if nv else None, uu=(0, 1, 0, 2, 0, 1)[i % 6], gio=(4, 8, 6, 16, 3, 12)[i % 6],
              boi=ql, tu=cong_ngay(nay, -dau), han=cong_ngay(nay, han), khach_duyet=khach, created=luc0(dau, 8), mau=1)
     if h['tu'] > h['han']:
         h['tu'] = h['han']
@@ -64,6 +64,13 @@ def tao(db, ql):
         _hang_muc(db, i, ten, gd[min(g, len(gd) - 1)], han, buoc, khach, None if n is None else nv[n], duyet, ql['id'])
     for loai, ten, nd, nguon, tt in TRI:
         chen(db, 'dv_tri', dict(loai=loai, ten=f'{ten} (mẫu)' if loai != 'cam' else ten, nd=nd, nguon=nguon, tt=tt, boi=ql['id'], updated=bay_gio(), mau=1))
+    ids = [r[0] for r in db.execute('SELECT id FROM dv_hm WHERE mau=1 AND tt<3 ORDER BY id')]
+    for n, i in enumerate(ids):  # việc cần làm trong từng hạng mục, tích dở
+        for k, t in enumerate(('Gom tài liệu', 'Làm bản nháp', 'Rà lại và hoàn thiện')):
+            chen(db, 'dv_muc', dict(hm_id=i, ten=t, xong=bay_gio() if k < n % 4 else ''))
+    if len(ids) > 3:
+        db.execute('UPDATE dv_hm SET truoc_id=? WHERE id=?', (ids[-3], ids[-1]))
+        db.execute("UPDATE dv_hm SET vuong='Chờ khách gửi ảnh gốc',vuong_luc=? WHERE id=(SELECT id FROM dv_hm WHERE mau=1 AND tt=0 AND lam_id IS NOT NULL ORDER BY han LIMIT 1)", (bay_gio(),))
     return len(HM)
 
 
@@ -73,6 +80,7 @@ def xoa(db):
     so = db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]
     for i in that:
         dv._ghi(db, i, dict(bo=1, mau=0))
+    db.execute('DELETE FROM dv_muc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_buoc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_hm WHERE mau=1')
     db.execute('DELETE FROM dv_tri WHERE mau=1')

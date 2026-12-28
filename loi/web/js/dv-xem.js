@@ -1,0 +1,58 @@
+'use strict';
+/* Hai cách xem khác của Kế hoạch (bảng việc, dòng thời gian) và hộp giao nhiều hạng mục. DvXem.bang(el, d, {loc, tai, giao}), DvXem.tg(...), DvXem.loat(ids, ds, xong), DvXem.tim(id) */
+const DvXem = (() => {
+  let co = [];
+  const tim = id => co.find(h => h.id === id);
+
+  /* ---------- Bảng việc: kéo thẻ sang cột khác là làm bước tương ứng, máy chủ vẫn kiểm quyền ---------- */
+  const COT = () => [['chua', 'Chưa giao', 'xam'], ['lam', 'Đang làm', 'xanh'], ['hp', 'Chờ Hải Phong', 'cam'], ['khach', `Chờ ${Dv.khach()}`, 'tim'], ['xong', 'Xong', 'la']];
+  const KEO = { 'lam>hp': 'gui', 'hp>khach': 'duyet', 'hp>xong': 'duyet', 'hp>lam': 'tra', 'khach>xong': 'khach_duyet', 'khach>lam': 'khach_tra', 'xong>lam': 'mo_lai' };
+  const the = h => html`<article class="dv-the" data-dv-mo="${h.id}" draggable="true"><p>${Dv.dau(h)}</p><button type="button" class="dv-ten">${h.ten}</button><footer>${h.lam_id ? ddNV(h.lam_id) : html`<i class="o-icon xam">${icon('nguoi')}</i>`}<span class="mo">${h.lam_id ? App.tenNV(h.lam_id) : h.lam_ngoai || 'Chưa giao'}</span>${h.han ? html`<span class="dv-han ${h.tre ? 'qua-han' : ''}">${fmt.ngay(h.han).slice(0, 5)}</span>` : ''}</footer></article>`;
+  const bang = (el, d, { loc, tai, giao }) => {
+    co = Object.values(d).flatMap(c => c.ds);
+    ve(el, html`<div class="dv-kb">${COT().map(([k, ten, mau]) => html`<section data-cot="${k}"><h3 class="m-${mau}"><i></i>${ten}<span class="so">${d[k].so}</span></h3><div data-ds>${d[k].ds.map(the)}${d[k].so ? '' : html`<p class="mo">Trống</p>`}</div>${d[k].so > d[k].ds.length ? html`<button type="button" class="nut" data-them-cot="${k}">Xem thêm ${d[k].so - d[k].ds.length}</button>` : ''}</section>`)}</div>`);
+    const kb = $('.dv-kb', el); let dang = null, tu = '';
+    on(kb, 'click', '[data-them-cot]', b => App.lam(b, async () => { const k = b.dataset.themCot, x = (await api.get('/api/dv/bang', { ...loc, cot: k, tu: d[k].ds.length }))[k]; d[k].ds.push(...x.ds); bang(el, d, { loc, tai, giao }); }));
+    on(kb, 'dragstart', '.dv-the', (t, e) => { dang = tim(+t.dataset.dvMo); tu = t.closest('[data-cot]').dataset.cot; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dang.ten); t.classList.add('keo'); });
+    on(kb, 'dragend', '.dv-the', t => { t.classList.remove('keo'); $$('.nhan', kb).forEach(c => c.classList.remove('nhan')); dang = null; });
+    on(kb, 'dragover', '[data-cot]', (c, e) => { if (!dang || c.dataset.cot === tu) return; e.preventDefault(); $$('.nhan', kb).forEach(x => x !== c && x.classList.remove('nhan')); c.classList.add('nhan'); });
+    on(kb, 'drop', '[data-cot]', (c, e) => {
+      e.preventDefault(); const h = dang, toi = c.dataset.cot; if (!h || toi === tu) return;
+      if (tu === 'chua' && toi === 'lam') return giao ? Dv.sua(h) : App.toast('Bạn chưa có quyền giao việc', 'loi');
+      const v = KEO[`${tu}>${toi}`];
+      if (!v) return App.toast(tu === 'chua' ? 'Giao người làm trước' : 'Hạng mục phải đi lần lượt từng bước', 'loi');
+      if (!h.nut.includes(v)) return App.toast(v === 'duyet' && h.lam_id === App.me.id ? 'Phần bạn làm thì người khác duyệt' : 'Bạn không có quyền làm bước này', 'loi');
+      Dv.buoc(h, v);
+    });
+  };
+
+  /* ---------- Dòng thời gian ---------- */
+  const tg = (el, d) => {
+    co = d.ds;
+    if (!d.ds.length) return ve(el, trong('Chưa có hạng mục nào có hạn', 'Đặt hạn cho hạng mục thì mới vẽ được dòng thời gian.', html`<a class="nut" href="#ke-hoach?tt=khong_han">Xem ${d.khong_han} hạng mục chưa có hạn</a>`));
+    const nay = homNay(), dau = h => h.tu && h.tu < h.han ? h.tu : h.han, ngay = [...d.ds.flatMap(h => [dau(h), h.han]), nay].sort(), tu = congNgay(ngay[0], -3), n = Math.max(28, soNgay(tu, congNgay(ngay.at(-1), 7))), vt = s => (soNgay(tu, s) / n * 100).toFixed(2) + '%';
+    const buoc = n > 200 ? 0 : n > 70 ? 14 : 7, moc = []; /* 0: mỗi tháng một mốc */
+    for (let i = 0; i < n; i++) { const s = congNgay(tu, i); if (buoc ? soNgay('2024-01-01', s) % buoc === 0 : s.endsWith('-01')) moc.push(s); }
+    const nhom = new Map(); d.ds.forEach(h => { const k = h.gd || 'Chưa xếp giai đoạn'; nhom.set(k, [...(nhom.get(k) || []), h]); });
+    ve(el, html`<div class="dv-tg" style="--rong:${Math.max(560, moc.length * 74)}px"><div class="dv-tg-hang dv-tg-moc"><span>${d.ds.length < d.tong ? `${d.ds.length} trên ${d.tong} hạng mục` : `${d.tong} hạng mục`}</span><div>${moc.map(s => html`<small style="left:${vt(s)}">${s.slice(8)}/${s.slice(5, 7)}</small>`)}<b style="left:${vt(nay)}">Hôm nay</b></div></div>
+      ${[...nhom].map(([ten, ds]) => html`<h3>${ten}<small class="so">${ds.filter(h => h.tt === 3).length}/${ds.length} xong</small></h3>${ds.map(h => html`<div class="dv-tg-hang" data-dv-mo="${h.id}"><span><button type="button" class="dv-ten">${h.ten}</button><small class="mo">${h.lam_id ? App.tenNV(h.lam_id) : h.lam_ngoai || 'Chưa giao'}</small></span><div>${moc.map(s => html`<i class="k" style="left:${vt(s)}"></i>`)}<i class="nay" style="left:${vt(nay)}"></i><em class="t${h.tre ? 're' : h.tt} ${dau(h) === h.han ? 'diem' : ''}" style="left:${vt(dau(h))};width:${((soNgay(dau(h), h.han) + 1) / n * 100).toFixed(2)}%" title="${h.ten}: ${dau(h) === h.han ? '' : fmt.ngay(h.tu) + ' đến '}${fmt.ngay(h.han)}"></em></div></div>`)}`)}</div>
+      <p class="dv-tg-chu"><span class="t0">Đang làm</span><span class="t1">Chờ Hải Phong</span><span class="t2">Chờ ${Dv.khach()}</span><span class="t3">Xong</span><span class="tre">Trễ hạn</span>${d.khong_han ? html`<a href="#ke-hoach?tt=khong_han">${d.khong_han} hạng mục chưa có hạn nên chưa hiện</a>` : ''}</p>`);
+    const khung = $('.dv-tg', el), b = $('.dv-tg-moc b', el); const toi = () => { khung.scrollLeft = Math.max(0, b.offsetLeft - (khung.clientWidth - $('.dv-tg-moc > span', el).offsetWidth) / 3); }; toi(); requestAnimationFrame(toi);
+  };
+
+  /* ---------- Giao, đặt hạn cho nhiều hạng mục ---------- */
+  const loat = async (ids, ds, xong) => {
+    let c; try { c = await api.get('/api/dv/chon'); } catch (e) { return App.toast(e.message, 'loi'); }
+    const nguoi = App.meta.users.filter(u => u.active), thieu = ds.filter(h => ids.includes(h.id) && !h.han).length, GIU = 'Giữ nguyên';
+    App.modal({ tieuDe: `Giao, đặt hạn ${ids.length} hạng mục`, nut: 'Áp dụng', than: html`<div class="luoi"><p class="mo ca">Chỉ những ô bạn chọn mới đổi. ${thieu ? `${thieu} hạng mục chưa có hạn, giao người làm thì phải đặt hạn luôn.` : ''}</p>
+      ${o('Người làm', chon('lam_id', nguoi.map(u => [u.id, u.name]), '', { rong: GIU }), { goi: nguoi.length < 2 ? 'Dự án mới có một người. Thêm người ở Cài đặt, Nhân viên' : 'Họ nhận phiếu giao việc ngay' })}${o('Người duyệt Hải Phong', chon('duyet_id', nguoi.filter(u => c.nguoi_duyet.includes(u.id)).map(u => [u.id, u.name]), '', { rong: GIU }))}
+      ${o('Hạn chung', oNgay('han'))}${o('Hoặc dời hạn đang có', chon('lui', [[-7, 'Sớm hơn 7 ngày'], [-3, 'Sớm hơn 3 ngày'], [3, 'Lùi 3 ngày'], [7, 'Lùi 7 ngày'], [14, 'Lùi 14 ngày'], [30, 'Lùi 30 ngày']], '', { rong: 'Không dời' }))}
+      ${o('Giai đoạn', chon('gd_id', c.gd.map(g => [g.id, g.ten]), '', { rong: GIU }))}${o('Ưu tiên', chon('uu', Dv.UU.map((t, i) => [i, t]), '', { rong: GIU }))}</div>`,
+      luu: async f => {
+        const { lui, ...dat } = f, co1 = Object.fromEntries(Object.entries(dat).filter(([, v]) => v !== '' && v != null));
+        if (!lui && !Object.keys(co1).length) throw new Error('Chọn ít nhất một mục để đổi');
+        const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); App.toast(`Đã đổi ${r.so} hạng mục`); xong();
+      } });
+  };
+  return { bang, tg, loat, tim };
+})();

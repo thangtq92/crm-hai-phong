@@ -84,5 +84,20 @@
    "nut": ".cnb-thanh-nut",
    "huy": "[data-ch=thoi]"
   }
+ },
+ {
+  "ten": "nb-nhom-du-an",
+  "vai": "mau-tn",
+  "trang": "/mau-dv/#chat-nb",
+  "cho": 3500,
+  "cao": 760,
+  "diem": {
+   "ten": "dialog [name=ten]",
+   "da": "dialog [name=da]",
+   "moi": "dialog [data-chon]"
+  },
+  "buoc": [
+   "for(let i=0;i<30&&!App.NB?.hopNhom;i++)await cho(100);await cho(600);App.NB.hopNhom();await cho(700);const s=document.querySelector('dialog [name=da]');s.value='mau-dv';s.dispatchEvent(new Event('change',{bubbles:true}));await cho(500)"
+  ]
  }
 ]

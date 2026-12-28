@@ -9,7 +9,7 @@
   const loi = e => App.toast(e.message, 'loi');
 
   /* ---------- Dữ liệu ---------- */
-  const napDau = () => taiDau ||= (choNap = [], goi('phong')).then(r => { S.toi = r.toi; S.nhanh = r.nhanh; S.ht = r.ht; S.nguoi = new Map(r.nguoi.map(n => [n.id, n])); S.phong = new Map(r.phong.map(p => [p.id, p])); NB.on = new Set(r.on); NB.datSo(r.so); const c = choNap || []; choNap = null; c.filter(x => x.stt > r.stt && !x.lai).forEach(nhanDot); }).catch(e => { taiDau = null; choNap = null; throw e; });
+  const napDau = () => taiDau ||= (choNap = [], goi('phong')).then(r => { S.toi = r.toi; S.nhanh = r.nhanh; S.ht = r.ht; S.da = r.da; S.daAi = r.da_ai; S.nguoi = new Map(r.nguoi.map(n => [n.id, n])); S.phong = new Map(r.phong.map(p => [p.id, p])); NB.on = new Set(r.on); NB.datSo(r.so); const c = choNap || []; choNap = null; c.filter(x => x.stt > r.stt && !x.lai).forEach(nhanDot); }).catch(e => { taiDau = null; choNap = null; throw e; });
   /* Ghép tin mới hoặc vừa đổi vào danh sách đang cầm: trùng mã hoặc trùng khóa gửi thì thay chỗ, chưa có thì thêm vào cuối (trước các tin đang gửi) */
   const ghep = (ds, t) => {
     const k = ds.findIndex(x => x.id === t.id || t.khoa && x.khoa === t.khoa && x.tk_id === t.tk_id); if (k >= 0) { if (ds[k].stt > t.stt) return; /* bản đang cầm mới hơn */ if (ds[k].khoa) t.khoa = ds[k].khoa; ds[k] = t; return; }

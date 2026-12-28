@@ -42,6 +42,8 @@ def dat(x):
     if not isinstance(v, list) or len(v) > 100 or any(not isinstance(i, list) or len(i) != 2 or not all(isinstance(k, str) for k in i) for i in v):
         raise Loi('Danh sách tin chưa đúng')
     moi, cu = {tuple(i) for i in v}, {(r[0], r[1]) for r in x.db.execute('SELECT ma,loai FROM tc_ht WHERE phong_id=?', (p['id'],))}
+    if p['da'] and any(i[0] != p['da'] for i in moi):
+        raise Loi('Nhóm của dự án chỉ nhận tin hệ thống của chính dự án đó')
     if moi - cu - {(d['ma'], k[0]) for d in chon_duoc(x.user) for k in d['loai']}:
         raise Loi('Bạn chỉ đưa vào nhóm được loại tin mà chính bạn đang được nhận', 403)
     with ghi() as d:

@@ -58,7 +58,7 @@ def dua(x, thu_muc, ma):
 def xem_anh(x):
     """Chỉ người ở trong phòng có tin mang ảnh này."""
     ma = x.q.get('ma') or ''
-    if not x.db.execute("""SELECT 1 FROM tc_anh a JOIN tc_tin t ON t.id=a.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
+    if not x.db.execute("""SELECT 1 FROM tc_anh a JOIN tc_tin t ON t.id=a.tin_id AND t.xoa='' JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' AND t.id>v.tu_id JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
             WHERE a.ma=? LIMIT 1""", (x.user['id'], ma)).fetchone():
         raise Loi('Không có ảnh', 404)
     return dua(x, THU_MUC, ma)
