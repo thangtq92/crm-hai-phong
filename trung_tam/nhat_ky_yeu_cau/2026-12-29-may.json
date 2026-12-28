@@ -25,5 +25,59 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "id": "may-2912-002",
+  "luc": "2026-12-29T00:49",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Sau phiên này đưa thẳng lên Golive, k qua máy cá nhân tôi nữa.",
+  "ket_qua": "Thêm chế độ tự đưa lên: bản kiểm đạt trên GitHub thì máy chủ tự sao lưu, đổi bản và nhắn quản lý. Bật tắt bằng một nút trong Lịch sử Golive.",
+  "loai_vd": "cho",
+  "van_de": "Máy chủ chưa cài chương trình lấy bản, và cần chủ dự án dán một khóa chỉ đọc vào GitHub.",
+  "giai_phap": "Bản đụng quyền, lương, giá vẫn chờ bấm duyệt. Đã thử 47 phép với kho giả ngay trên máy chủ thật.",
+  "tt": "cho_len",
+  "ban": "3.84",
+  "ma": "viec/tu-len-that",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử xong",
+    "luc": "2026-12-29T00:56"
+   },
+   {
+    "ten": "Lên Golive 3.84",
+    "luc": ""
+   },
+   {
+    "ten": "Cài trên máy chủ",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "may-2912-003",
+  "luc": "2026-12-29T00:51",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "kiem",
+  "hoi": "bỏ Thử tấn công, thử bảo mật đi, mở mọi màn hình. Tôi sẽ làm sau",
+  "ket_qua": "Bản 3.83 chỉ chạy trọn bộ kiểm rồi lên. Bộ bảo mật 82 phép và phần mở hết các màn để chủ dự án làm sau.",
+  "loai_vd": "",
+  "van_de": "Không có vấn đề.",
+  "giai_phap": "Thử tấn công trên bản sao đã đạt 30/30 trước khi nhận lệnh này.",
+  "tt": "cho_len",
+  "ban": "3.83",
+  "ma": "viec/ban-383",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.83",
+    "luc": ""
+   }
+  ]
  }
 ]
