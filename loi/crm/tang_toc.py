@@ -7,7 +7,7 @@ import time
 
 from . import core, man_hay, quyen
 from .core import hom_nay
-from .don_may import gop_nhat_ky, rss, tra_ram
+from .don_may import DA_TRA, gop_nhat_ky, rss, tra_ram
 
 TOI_DA_MAN, TOI_DA_GIAY = 40, 60  # tính sẵn nhiều nhất ngần này màn và ngần này giây, để máy còn sức cho người đang dùng
 _dang, _kq = threading.Lock(), {}
@@ -86,7 +86,7 @@ def _lam():
         _kq.update(xong=_kq['xong'] + 1)
         time.sleep(.05)  # nhường người đang dùng
     tra_ram()
-    return dict(ram=[ram, rss()], wal=list(wal), man=len(do), truoc=round(sum(a for a, _ in do) * 1000), sau=round(sum(b for _, b in do) * 1000))
+    return dict(ram=[ram, rss()], tra=dict(DA_TRA), wal=list(wal), man=len(do), truoc=round(sum(a for a, _ in do) * 1000), sau=round(sum(b for _, b in do) * 1000))
 
 
 def _chay():

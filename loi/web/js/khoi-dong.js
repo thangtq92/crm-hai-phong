@@ -167,6 +167,7 @@ App.mo = async () => {
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
   App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.nhip('dau'); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.();
+  if (App.co('cd_du_lieu') && innerWidth > 860 && nho.lay('anh-gon') !== homNay()) setTimeout(() => App.gonAnh?.(), 12e4); /* thu nhỏ ảnh cũ quá cỡ lúc máy để yên */
 };
 
 App._ve = async giuCuon => {

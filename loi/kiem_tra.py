@@ -109,7 +109,7 @@ class Nhom:
         self.mk = secrets.token_urlsafe(12)
         self.ql.post('setup', name='Quản lý', username='quanly', password=self.mk)
         for m, u in ((self.s1, 'sale1'), (self.s2, 'sale2')):
-            self.ql.post('nhan_vien/luu', name=u, username=u, role=getattr(NHOM.get(self.ten), 'vai', 'sale'), active=True, password=self.mk)
+            self.ql.post('nhan_vien/luu', name=u, username=u, role=getattr(NHOM.get(self.ten), 'vai', 'nv' if _KB.get('loai') == 'dich_vu' else 'sale'), active=True, password=self.mk)
             m.post('login', username=u, password=self.mk)
         self.id1, self.id2 = (m.get('me')[1]['user']['id'] for m in (self.s1, self.s2))
         for ma, ten, gia in HANG_THU:

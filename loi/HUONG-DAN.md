@@ -82,7 +82,7 @@ Ba nhóm khách, xem riêng từng nhóm, không cộng chung tỷ lệ chốt:
 - Sale giảm quá mức cho phép: gửi quản lý duyệt ngay trong phần mềm.
 
 ## Dữ liệu
-- Nằm trong `du-lieu/crm.db`. Tự sao lưu vào `du-lieu/sao-luu` trong lúc phần mềm mở: bản mỗi ngày (giữ 14) và bản mỗi tuần (giữ 8). Thỉnh thoảng chép thư mục này ra USB hoặc ổ khác, vì hỏng ổ cứng là mất cả bản sao.
+- Nằm trong `du-lieu/crm.db`. Tự sao lưu vào `du-lieu/sao-luu` trong lúc phần mềm mở: bản mỗi ngày (giữ 14) và bản mỗi tuần (giữ 8), nén sẵn đuôi `.db.gz`. `KHOI-PHUC.bat` đọc được cả bản nén và bản cũ chưa nén. Thỉnh thoảng chép thư mục này ra USB hoặc ổ khác, vì hỏng ổ cứng là mất cả bản sao.
 - Khôi phục: tắt CRM, bấm đúp **KHOI-PHUC.bat**, chọn bản cần lấy lại.
 
 ## Kiểm tra kỹ thuật

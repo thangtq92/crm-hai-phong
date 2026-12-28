@@ -188,7 +188,8 @@ def dung_luong():
                     c.close()
             except sqlite3.Error:  # bản sqlite không kèm dbstat thì chỉ thiếu bảng này
                 pass
-    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0)
+    from . import may_o_dau  # tệp đó cần suc_khoe, suc_khoe cần tệp này
+    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0, ngoai=may_o_dau.ngoai_crm())
 
 
 def dau_ma():

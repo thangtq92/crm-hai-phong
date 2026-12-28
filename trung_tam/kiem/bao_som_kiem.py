@@ -6,7 +6,6 @@ import importlib.util
 import json
 import os
 import shutil
-import sqlite3
 import sys
 import tempfile
 import threading
@@ -171,6 +170,21 @@ with open(cc.NOI + '/tinh-trang.json', 'w') as f:
     f.write('{hỏng')
 cc.mot_vong(None)
 kt('sổ hỏng thì tự làm lại', cc.doc()['tt']['im'] == 1, cc.doc())
+# Đo giúp những chỗ CRM không có quyền đọc: chỉ có tổng byte, mỗi ngày một lần, hai tên cùng một tệp tính một lần
+kho = os.path.join(tam, 'kho-dong')
+os.makedirs(kho)
+with open(os.path.join(kho, 'a'), 'wb') as f:
+    f.write(b'x' * 300_000)
+os.link(os.path.join(kho, 'a'), os.path.join(kho, 'b'))
+cc.NOI_DO, cc.hoi = {'sao_may': kho}, lambda: 'tot'
+cc.mot_vong(None)
+d1 = cc.doc()['dia']
+kt('đo chỗ đóng: tổng byte, không kèm tên tệp', 300_000 <= d1['o']['sao_may'] < 310_000 and set(d1) == {'luc', 'o'}, d1)
+os.remove(os.path.join(kho, 'a'))
+os.remove(os.path.join(kho, 'b'))
+cc.mot_vong(None)
+kt('trong ngày thì giữ số cũ, không đọc lại ổ', cc.doc()['dia'] == d1, cc.doc()['dia'])
+kt('sang ngày mới thì đo lại', cc.do_dia(d1, dt.datetime.now() + dt.timedelta(days=1))['o'] == {'sao_may': 0})
 
 if 'trung_tam.noi' in sys.modules:
     sys.modules['trung_tam.noi'].nha()
