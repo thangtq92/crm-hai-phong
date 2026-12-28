@@ -39,7 +39,7 @@ const HdThu = (() => {
       : trong(L.tt === 'cho' ? 'Không có việc nào vượt phạm vi mà chưa quyết' : 'Không có việc nào ở mục này', L.tt === 'cho' ? 'Khi giao nhiều hơn cam kết, hoặc có hạng mục không gắn điều khoản còn hiệu lực, việc đó hiện ở đây.' : 'Bấm ô khác ở trên để xem.'));
   };
   const quyet = v => App.modal({ tieuDe: `Quyết: ${v.ten}`, rong: 'nho', nut: 'Lưu', than: html`<div class="luoi mot"><p class="mo">${v.chu}</p>${o('Quyết định', chon('quyet', [['nhan', 'Nhận làm thêm, không tính phí'], ['bao_phi', 'Báo phí hoặc làm phụ lục'], ['tu_choi', 'Từ chối, không làm'], ...(v.quyet ? [['', 'Bỏ quyết định, xem lại sau']] : [])], v.quyet || 'bao_phi'))}${o('Lý do, đã báo khách thế nào', html`<textarea name="ly_do" rows="3" maxlength="500">${v.ly_do}</textarea>`, { goi: v.loai === 'hm' ? 'Việc đúng ra thuộc hợp đồng thì mở hạng mục và gắn điều khoản, không cần quyết ở đây' : '' })}</div>`,
-    luu: async f => { await api.post('/api/dv/vuot', { loai: v.loai, doi_id: v.doi_id, ky: v.ky, ...f }); App.toast('Đã lưu'); await App.lamMoi(); } });
+    luu: async f => { await api.post('/api/dv/vuot', { loai: v.loai, doi_id: v.doi_id, ky: v.ky, luc: v.luc, so: v.so, ...f }); App.toast('Đã lưu'); await App.lamMoi(); } });
 
   /* ---------- Mời gia hạn, trong ngăn hợp đồng ---------- */
   const giaHan = g => !g ? '' : html`<section class="hd-ra thu-gh"><h3 class="hd-h3">${g.con < 0 ? `Đã hết hạn ${-g.con} ngày` : `Còn ${g.con} ngày là hết hợp đồng`}<span><button type="button" class="nut mk-nho" data-chep-gh>${icon('chep')}Chép tin mời gia hạn</button></span></h3><p>${g.con < 0 ? 'Gia hạn hoặc thanh lý, đừng làm tiếp khi chưa có căn cứ.' : `Nên bàn với đối tác trước ngày ${fmt.ngay(g.bao)}. Mang theo kết quả đã giao:`}</p>

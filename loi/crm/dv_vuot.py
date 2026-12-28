@@ -49,6 +49,8 @@ def quyet(x, b):
     v = next((v for v in tat(x.db) if (v['loai'], v['doi_id'], v['ky']) == khoa), None)
     if not v:
         raise Loi('Việc này không còn vượt phạm vi, tải lại để xem bản mới', 404)
+    if 'luc' in b and chuoi(b['luc'], 30) != v['luc'] or 'so' in b and b['so'] != v['so']:  # luc, so: bản màn đang hiện
+        raise Loi('Việc này vừa có người quyết, hoặc phần vượt vừa đổi. Tải lại để xem bản mới', 409)
     if b.get('quyet') in (None, ''):
         x.db.execute('DELETE FROM dv_vuot WHERE loai=? AND doi_id=? AND ky=?', khoa)
         ten, ly_do = 'Bỏ quyết định về phần vượt phạm vi', ''

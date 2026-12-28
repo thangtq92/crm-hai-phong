@@ -81,7 +81,7 @@ def _hop_tac(db, ng):
                                         ('dv_hd', cua_hd, {'dotq': 'đợt quá hạn thu', 'doth': 'đợt đối tác lỡ hẹn trả', 'han': 'hợp đồng sắp hết, cần báo gia hạn hoặc dừng', 'vuot': 'việc vượt phạm vi chưa quyết', 'ky': 'cam kết chưa đủ hoặc chưa ghi', 'dot': f'đợt thanh toán tới hạn trong {dv_thu.TRUOC} ngày'}, 'việc hợp đồng tới hạn', {'dotq': '#hop-dong?tab=tien&loc=qua', 'doth': '#hop-dong?tab=tien&loc=qua', 'han': '#hop-dong?loc=sap', 'vuot': '#hop-dong?tab=vuot', 'ky': '#hop-dong?tab=ky', 'dot': '#hop-dong?tab=tien'})):
         for u, k in cua.items():
             co = [i for i in chu if i in k]
-            yield u, bao_tin.mo(khoa, 'dv_rr', [u], [f'{i}{n}' for i in co for n in k[i]], f'{sum(len(k[i]) for i in co)} {tieu}', ', '.join(f'{len(k[i])} {chu[i]}' for i in co) + '.', duong[co[0]], 'Xem', 24 * 60)
+            yield u, bao_tin.mo(khoa, 'dv_rr', [u], [f'{i}{n}' for i in co for n in k[i]], f'{sum(len(k[i]) for i in co)} {tieu}', ', '.join(f'{len(k[i])} {chu[i]}' for i in co) + '.', '#hop-dong' if co[0].startswith('dot') and u not in thu else duong[co[0]], 'Xem', 24 * 60)
 
 
 def tin(db):

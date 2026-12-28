@@ -68,6 +68,9 @@ def kiem(t):
     def ma(u):
         return sorted(i for x in _tin(t) if u in x['ai'] for i in x['ids'] if i.startswith('dot'))
     ok('chuông báo trước hạn và khi quá hạn, cho kế toán và người theo dõi hợp đồng', ma(kt_id) == ma(cmo_id) == sorted([f'dot{d3}', f'dotq{d2}:1']), (ma(kt_id), ma(cmo_id)))
+    duong = {u: next(x['duong'] for x in _tin(t) if u in x['ai']) for u in (kt_id, cmo_id)}
+    loc = lambda u: dict(p.split('=') for p in duong[u].partition('?')[2].split('&') if p).get('loc', '')  # noqa: E731
+    ok('bấm chuông mở được màn: có quyền tiền thì vào đợt quá hạn, không có thì vào danh sách hợp đồng', kt.get('dv/dot', loc=loc(kt_id))[0] == 200 and 'tab=tien' in duong[kt_id] and 'tab=tien' not in duong[cmo_id] and cmo.get('dv/hd', loc=loc(cmo_id))[0] == 200, duong)
     chu = json.dumps(_tin(t), ensure_ascii=False)
     ok('chuông không có số tiền, tên hợp đồng, tên đợt', not any(s in chu for s in (TIEN, '87654321', 'Hợp đồng khung', 'Đợt 2')), chu)
 
@@ -112,6 +115,10 @@ def kiem(t):
     ko('nhân viên không quyết được', a.post('dv/vuot', **k), (403,))
     ko('việc không vượt thì không quyết', ph.post('dv/vuot', **{**k, 'doi_id': 999}), (404,))
     ok('người có quyền duyệt quyết được, hết báo', ph.post('dv/vuot', **k)[0] == 200 and ql.get('dv/vuot')[1]['so'] == {'cho': 1, 'nhan': 0, 'tu_choi': 0, 'bao_phi': 1} and not vm() and 'làm vượt' not in str(ql.get('dv/hd')[1]['mu']))
+    ko('hai người cùng mở một việc: người lưu sau được báo, không đè quyết định trước', ql.post('dv/vuot', **{**k, 'quyet': 'nhan'}, luc='', so=3), (409,))
+    v = ql.get('dv/vuot', loc='bao_phi')[1]['ds'][0]
+    ko('phần vượt đã khác lúc mở thì phải xem lại', ql.post('dv/vuot', **k, luc=v['luc'], so=2), (409,))
+    ok('mở bản mới thì đổi được quyết định', ql.post('dv/vuot', **k, luc=v['luc'], so=v['so'])[0] == 200)
     ok('quyết định nằm trong lịch sử điều khoản', 'báo phí' in str(ql.get('dv/dk/mot', id=g)[1]['lich_su']))
     ql.post('dv/dk/ky', id=g, ky=ky, giao=15)
     ok('vượt thêm sau khi quyết thì phải quyết lại', ql.get('dv/vuot')[1]['so']['cho'] == 2 and vm())
