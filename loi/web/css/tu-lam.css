@@ -1,0 +1,16 @@
+/* CRM làm thay: thẻ từng việc và bảng đề xuất */
+.tl-tat { margin: 0 0 14px; }
+.tl-luoi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 14px; margin-bottom: 18px; } .tl-luoi .khoi { display: flex; flex-direction: column; margin: 0; }
+.tl-viec .khoi-dau { align-items: flex-start; } .tl-viec h2 { margin: 0; } .tl-viec .nhac { margin: 0 0 12px; }
+.tl-bat { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; } .tl-bat .cong-tac { gap: 8px; font-size: var(--chu-nho); }
+.tl-so { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .tl-so span, .tl-so small { display: block; color: var(--chu-mo); font-size: var(--chu-nho); } .tl-so b { display: block; font-size: 17px; line-height: 1.4; }
+.tl-dk { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--vien); } .tl-dk summary { cursor: pointer; font-weight: 600; }
+.tl-dk ul { margin: 6px 0 0; padding: 0; list-style: none; } .tl-dk li { display: flex; align-items: center; gap: 8px; padding: 4px 0; } .tl-dk li span { flex: 1; } .tl-dk .icon { flex: none; width: 18px; height: 18px; color: var(--chu-mo); } .tl-dk .dat .icon { color: var(--tot); }
+.tl-het { margin: 14px 0 0; } .tl-viec > .tl-nut { margin-top: auto; padding-top: 14px; } .tl-nut { justify-content: flex-end; }
+.tl-tab { margin-bottom: 10px; } .tl .phan-trang select { display: none; } /* luôn 20 dòng */
+.tl-bang td { vertical-align: top; } .tl-bang td small { display: block; } .tl-chu { overflow-wrap: anywhere; } .tl-bang .tl-nut { flex-wrap: nowrap; }
+.tl-hoi { margin: 0 0 14px; } .tl-hoan { margin-top: 12px; }
+@media (max-width: 860px) {
+  .tl-so { grid-template-columns: 1fr 1fr; } .tl-nut .nut { min-height: 44px; } .tl-dk summary { min-height: 32px; }
+  .tl-bang .tl-nut { justify-content: flex-start; flex-wrap: wrap; }
+}

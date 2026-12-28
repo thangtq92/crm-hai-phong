@@ -293,11 +293,13 @@ def tat_het():
 
 
 # ---------- Gọi sang dự án ----------
-def the(m, n, method, duong, ip='', tt=False, nb=False):
-    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây."""
+def the(m, n, method, duong, ip='', tt=False, nb=False, chu=False):
+    """Danh tính đã ký, chỉ dùng được cho đúng lệnh này trong 60 giây. chu: người gọi là Chủ hệ thống."""
     o = {'n': n, 'm': method, 'p': duong, 'h': int(time.time()) + 60, 'ip': ip, 'tt': tt}
     if nb:
         o['nb'] = 1
+    if chu:
+        o['chu'] = True
     b = base64.urlsafe_b64encode(json.dumps(o, separators=(',', ':')).encode()).rstrip(b'=')
     return f'{b.decode()}.{hmac.new(m.khoa, b, hashlib.sha256).hexdigest()}'
 

@@ -479,7 +479,7 @@ class H(BaseHTTPRequestHandler):
             v = self.headers.get(k)
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
-        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']))))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu')))
         nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1
