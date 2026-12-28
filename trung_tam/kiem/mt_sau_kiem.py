@@ -3,6 +3,8 @@ Giờ giả đặt ở năm 2031 để ngày trong quý không đổi theo ngày
 import datetime as dt
 import json
 import os
+import re
+import subprocess
 import sys
 import time
 
@@ -12,6 +14,30 @@ from ns_du_an import May360, goi, ky, ng  # noqa: E402
 
 T, MT = '/tt/api/', '/tt/api/muc-tieu'
 Q1, Q2, NAM = '2031-1', '2031-2', '2031-0'
+
+
+# Chạy đúng mã màn bằng Node, thứ không cần thì là vật rỗng; lấy ra nội dung hộp vừa mở
+WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web')
+HOP = r"""
+const fs = require('fs'), vm = require('vm'), [, , LOI, BANG, GIAO] = process.argv;
+const rong = () => new Proxy(function () { }, { get: (o, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : k === Symbol.iterator ? function* () { } : k in o && k !== 'name' && k !== 'length' ? o[k] : (o[k] = rong()), apply: () => rong(), set: (o, k, v) => (o[k] = v, true) });
+const K = (id, quy, mt_id) => ({ id, ten: 'Video', quy, mt_id, mt_ten: 'Ra nhiều video' });
+const chay = async (tep, kq, lam) => {
+  let than = ''; const bam = {}, nen = { api: { get: async d => d.endsWith('/giao') ? { nay: '2031-02-12', nguoi: [{ id: 1, ten: 'Người a', uu: {} }], kq } : { cot: [], tong: 0 } }, App: new Proxy({ me: { id: 1 }, viecChung: async () => { }, modal: o => { than = String(o.than); return rong(); } }, { get: (o, k) => k in o ? o[k] : rong() }) };
+  nen.MT = new Proxy({ V: { U: '/viec', TT: [], the: () => '', gan() { }, hanGon: () => '' }, chuQuy: q => 'Quý ' + q.slice(5) + '/' + q.slice(0, 4) }, { get: (o, k) => k in o ? o[k] : rong() });
+  Object.assign(nen, { on: (el, ev, s, f) => { bam[ev + s] = f; }, ve() { }, $: () => rong(), $$: () => [], o: (t, v) => v, chon: (ten, ds) => nen.html`${ds.map(i => nen.html`<option value="${i[0]}">${i[1]}</option>`)}`, congNgay: d => d, thu2: d => d, soDong: () => 20, console, URLSearchParams });
+  for (const k of ['icon', 'fmt', 'oNgay', 'phanTrang', 'trong', 'Tam', 'dem', 'document', 'location', 'window', 'setTimeout']) nen[k] = rong();
+  const c = vm.createContext(nen), loi = fs.readFileSync(LOI, 'utf8'); vm.runInContext(['class An ', 'const esc ', 'const _v ', 'const html '].map(d => loi.split('\n').find(x => x.startsWith(d))).join('\n') + ';globalThis.html = html', c);
+  vm.runInContext(fs.readFileSync(tep, 'utf8'), c); try { await lam(nen.MT, bam); } catch (e) { if (!than) throw e; } return than;
+};
+(async () => { const mo = async (MT, bam) => { await MT.veBang(rong(), {}); bam['click[data-loc]'](); };
+  console.log(JSON.stringify({ nam: await chay(GIAO, [K(5, '2031-1', 2)], MT => MT.giao({ kq_id: 9, kq_ten: 'Video cả năm' })), rong: await chay(GIAO, [], MT => MT.giao({ kq_id: 9, kq_ten: 'Video cả năm' })), quy: await chay(GIAO, [K(5, '2031-1', 2)], MT => MT.giao({ kq_id: 5, kq_ten: 'Video' })), loc: await chay(BANG, [K(5, '2031-1', 2), K(8, '2031-2', 3)], mo), mot: await chay(BANG, [K(5, '2031-1', 2)], mo) }));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+
+def doc_web(d):
+    return open(os.path.join(WEB, d), encoding='utf-8').read()
 
 
 def gan(a, b, lech=.02):
@@ -208,3 +234,13 @@ with May360(0) as m:
     kt('gửi kết quả sai kiểu không ra lỗi máy chủ', not kq_xau, kq_xau[:4])
     get_xau = [d for d in ('/cay?quy=', '/dat?quy=', '/mot?id=', '/mat-xich?id=', '/bo-so?ma=', '/theo-sat?quy=', '/so?nguon=') for v in ('x', '-1', '%27', '9' * 30, '2031-9') if chu.get(MT + d + v)[0] >= 500]
     kt('đường xem gửi sai kiểu không ra lỗi máy chủ', not get_xau, get_xau)
+    # ---------- Hộp Giao việc, Bộ lọc, tên dài ----------
+    r = subprocess.run(['node', '-', os.path.join(WEB, '../../loi/web/js/core.js'), os.path.join(WEB, 'js/viec-bang.js'), os.path.join(WEB, 'js/viec-giao.js')], input=HOP, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    hop = json.loads(r.stdout) if r.returncode == 0 else dict.fromkeys(('nam', 'rong', 'quy', 'loc', 'mot'), r.stderr[-300:])
+    kt('giao việc từ mục tiêu cả năm: hộp giữ đúng kết quả đó', all('<option value="9" selected>Video cả năm</option>' in hop[k] for k in ('nam', 'rong')), hop['nam'][:200])
+    kt('giao việc từ mục tiêu quý: chọn đúng một dòng, không lặp', hop['quy'].count('value="5"') == 1 and re.search('value="5" selected', hop['quy']), hop['quy'][:200])
+    goi_giao = [x for d in ('mt-cay', 'mt-chi-tiet') for x in re.findall(r'MT\.giao\(\{ kq_id:[^}]*', doc_web(f'js/{d}.js'))]
+    kt('nút Giao việc ở màn Mục tiêu gửi kèm tên kết quả', len(goi_giao) == 2 and all('kq_ten:' in x for x in goi_giao), goi_giao)
+    kt('hai quý có mục tiêu trùng tên: bộ lọc đủ cả hai, ghi rõ quý', all(f'<option value="{i}">Quý {q}/2031: Ra nhiều video</option>' in hop['loc'] for i, q in ((2, 1), (3, 2))), hop['loc'][:300])
+    kt('chỉ một quý thì bộ lọc giữ tên gọn', '<option value="2">Ra nhiều video</option>' in hop['mot'], hop['mot'][:300])
+    kt('tên dài viết liền ở cột Mục tiêu của tôi được ngắt dòng', re.search(r'\.mt-hai aside \{[^}]*overflow-wrap: anywhere', doc_web('css/muc-tieu.css')))

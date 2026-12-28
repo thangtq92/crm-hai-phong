@@ -54,7 +54,7 @@
   /* ---------- Bấm ---------- */
   const lamCan = async (el, b, c) => { const m = D.ds.find(i => i.id === c.mt), k = m?.kq.find(i => i.id === c.kq);
     if (c.viec === 'sua_dv') return await App.lam(b, () => api.post(U + '/sua-don-vi', { id: c.kq }), `Đã sửa "${k?.ten || ''}" thành ${MT.tienChu(c.dung)}`) && App.lamMoi();
-    if (c.viec === 'ra') return MT.ra(); if (c.viec === 'giao') return MT.giao({ kq_id: m.kq[0]?.id, ai: m.kq[0]?.ai?.id }); if (c.viec === 'xem') return chon(el, c.mt);
+    if (c.viec === 'ra') return MT.ra(); if (c.viec === 'giao') return MT.giao({ kq_id: m.kq[0]?.id, kq_ten: m.kq[0]?.ten, ai: m.kq[0]?.ai?.id }); if (c.viec === 'xem') return chon(el, c.mt);
     MT.moDat(m.quy, c.viec === 'chia' ? null : m, c.viec === 'chia' ? { cha: m } : {}); };
   const traLai = id => App.modal({ tieuDe: 'Trả lại đề xuất', rong: 'nho', nut: 'Trả lại', than: o('Cần sửa gì', html`<textarea name="ly_do" rows="3" maxlength="300" placeholder="Ví dụ: đích còn thấp hơn nhịp đang chạy"></textarea>`), luu: async f => { await api.post(U + '/duyet', { id, dong_y: false, ly_do: f.ly_do }); App.toast('Đã trả lại, người đề xuất thấy ngay'); App.lamMoi(); } });
   MT.veCay = async (el, q) => {
