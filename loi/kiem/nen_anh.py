@@ -11,11 +11,11 @@ def jpg(r, c, nang, dau=b'a', xoay=False):
     """Tệp JPEG đủ phần đầu ghi cỡ ảnh, thêm cho đủ nặng."""
     exif = b'\xff\xe1' + struct.pack('>H', 10) + b'Exif\0\0MM' if xoay else b''
     d = b'\xff\xd8' + (exif or b'\xff\xe0' + struct.pack('>H', 16) + b'JFIF\0' + b'\1' * 9) + b'\xff\xc0' + struct.pack('>HBHHB', 17, 8, c, r, 3) + b'\1' * 9
-    return d + dau * (nang - len(d))
+    return d + dau * (nang - len(d) - 2) + b'\xff\xd9'
 
 
 def webp(r, c, nang, trong=0):
-    d = b'RIFF\0\0\0\0WEBPVP8X' + struct.pack('<I', 10) + bytes([0x10 * trong, 0, 0, 0]) + (r - 1).to_bytes(3, 'little') + (c - 1).to_bytes(3, 'little')
+    d = b'RIFF' + struct.pack('<I', nang - 8) + b'WEBPVP8X' + struct.pack('<I', 10) + bytes([0x10 * trong, 0, 0, 0]) + (r - 1).to_bytes(3, 'little') + (c - 1).to_bytes(3, 'little')
     return d + b'w' * (nang - len(d))
 
 
@@ -39,7 +39,7 @@ def kiem(t):
     dat(m[2], jpg(4000, 3000, 900_000))
     ok('chỉ nêu ảnh gốc quá cỡ, nặng nhất trước', nen_anh.can_nen(d) == ([m[0], m[2]], 2, 4_900_000), nen_anh.can_nen(d))
     for ten, moi in (('ảnh khác tỷ lệ', jpg(1920, 1080, 300_000)), ('ảnh nhỏ quá mất nét', jpg(640, 480, 60_000)), ('ảnh vẫn to quá', jpg(4000, 3000, 300_000)), ('bản gần như không nhẹ hơn', jpg(1920, 1440, 3_900_000)),
-                     ('tệp không phải ảnh', b'<html>' * 9999), ('tệp rỗng', b'')):
+                     ('ảnh bị cụt giữa chừng', webp(1920, 1440, 350_000)[:200_000]), ('ảnh gốc bị cụt', goc[:1000]), ('ảnh JPG bị cụt', jpg(1920, 1440, 350_000)[:-9]), ('tệp không phải ảnh', b'<html>' * 9999), ('tệp rỗng', b'')):
         ok('giữ nguyên bản gốc khi nhận ' + ten, nen_anh.thay(d, m[0], moi) == 0 and doc(m[0]) == goc)
     ok('tấm đã thử không đạt thì thôi hỏi lại', nen_anh.can_nen(d)[0] == [m[2]])
     moi = webp(1920, 1440, 350_000)

@@ -14,8 +14,8 @@
         const ma = ds.shift(); tong++;
         const r = await fetch(anhUrl(ma, false)); if (!r.ok) continue;
         const goc = await r.blob(), n = await nenAnh(goc).catch(() => null);
-        /* Không nén được thì vẫn gửi bản gốc lên để máy chủ biết mà thôi hỏi tấm này; quá nặng thì chỉ gửi phần đầu */
-        await api.tep('/api/anh/gon?ma=' + ma, n && n.size < goc.size ? n : goc.slice(0, 1000)); await cho(NGHI);
+        /* Không nén được thì gửi rỗng: máy chủ giữ bản gốc và thôi hỏi tấm này */
+        await api.tep('/api/anh/gon?ma=' + ma, n && n.size < goc.size ? n : new Blob([])); await cho(NGHI);
       }
     } catch { /* mất mạng hay hết phiên: hôm khác làm tiếp */ } finally { dang = false; }
   };

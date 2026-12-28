@@ -1,7 +1,8 @@
 """Ảnh cũ quá cỡ (kéo từ hệ thống khác về, có tấm vài MB) được thu nhỏ dần cho nhẹ ổ đĩa và nhẹ đường truyền.
 
 Python không có sẵn bộ nén ảnh, trình duyệt thì có: máy tính của người quản lý dữ liệu, lúc để yên, nén từng tấm rồi gửi lại (web/js/anh-gon.js).
-Máy chủ chỉ thay khi bản mới đúng là tấm ảnh đó thu nhỏ: cùng tỷ lệ hai cạnh, đủ nét, nhẹ hơn hẳn, đọc lại khớp từng byte. Không đạt thì giữ nguyên bản gốc."""
+Máy chủ chỉ thay khi bản mới đúng là tấm ảnh đó thu nhỏ: cùng tỷ lệ hai cạnh, đủ nét, nhẹ hơn hẳn, đọc lại khớp từng byte. Không đạt thì giữ nguyên bản gốc.
+Máy chủ không nhìn được nội dung ảnh, nên chỉ người có quyền Sao lưu, dữ liệu được gửi."""
 import os
 import secrets
 import struct
@@ -39,6 +40,13 @@ def co(d):
     return None
 
 
+def _du(d):
+    """Tệp ảnh có đủ tới cuối không. Đường truyền đứt giữa chừng thì phần đầu vẫn đọc được cỡ ảnh nhưng hình bị cụt."""
+    kieu = loai(d)
+    return (d[-2:] == b'\xff\xd9' if kieu == 'image/jpeg' else d[-8:-4] == b'IEND' if kieu == 'image/png'
+            else kieu == 'image/webp' and int.from_bytes(d[4:8], 'little') + 8 == len(d))
+
+
 def nen_trong(d):
     """Ảnh PNG, WebP có phần trong suốt: nén kiểu này sẽ đổ nền trắng nên để nguyên."""
     return d[:4] == b'\x89PNG' and (d[25] in (4, 6) or b'tRNS' in d[:2000]) or d[12:16] == b'VP8X' and bool(d[20] & 0x10)
@@ -57,7 +65,7 @@ def can_nen(thu_muc, nhieu=20):
 def _dat(cu, moi):
     """Bản mới có đúng là bản cũ thu nhỏ không."""
     a, b = co(cu), co(moi)
-    if not a or not b or not all((*a, *b)) or nen_trong(cu) or len(moi) > len(cu) * NHE_HON:
+    if not a or not b or not all((*a, *b)) or not _du(moi) or nen_trong(cu) or len(moi) > len(cu) * NHE_HON:
         return False
     if a[0] > a[1] and b[0] < b[1] or a[0] < a[1] and b[0] > b[1]:
         a = a[::-1]  # ảnh điện thoại chụp dọc ghi cỡ nằm ngang kèm lệnh xoay, trình duyệt đã xoay hẳn
