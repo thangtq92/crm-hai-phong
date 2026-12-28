@@ -9,13 +9,16 @@ const veLenBan = async kh => {
     <p class="mo">Đã kiểm ${fmt.so(S.moi.phep)} phép trong ${S.moi.bo} bộ. Máy chủ sao lưu trước khi đổi, hỏng thì tự về bản cũ.</p><div class="lb-ghi">${ghiChu(S.moi.ghi)}</div>
     ${S.moi.sua.length ? html`<details><summary>${S.moi.sua.length} lần sửa mã</summary><ul>${S.moi.sua.map(d => html`<li>${d}</li>`)}</ul></details>` : ''}${oMk()}` });
   const quay = () => App.modal({ tieuDe: 'Quay lại bản trước', nut: 'Quay lại', rong: 'nho', luu: f => gui('quay', S.truoc, f), than: html`<p>CRM về bản đang cất trên máy chủ. Đơn, khách, tin nhắn giữ nguyên.</p>${oMk()}` });
+  const tu = () => App.modal({ tieuDe: S.tu ? 'Tắt tự đưa lên' : 'Bật tự đưa lên', nut: S.tu ? 'Tắt' : 'Bật', rong: 'nho', than: html`<p>${S.tu ? 'Từ giờ bản nào cũng chờ bạn bấm duyệt.' : 'Bản đã kiểm đạt trên GitHub sẽ tự lên, không hỏi lại. Máy chủ sao lưu trước khi đổi, hỏng thì tự về bản cũ.'}</p>
+    ${S.tu ? '' : html`<p class="mo">Bản có đụng quyền, lương, giá, tiền quảng cáo vẫn chờ bạn duyệt. Mỗi lần đổi bản CRM ngắt khoảng nửa phút.</p>`}${oMk()}`,
+    luu: async f => { const bat = !S.tu; await api.post(D, { viec: 'tu', bat, mat_khau: f.mat_khau }); S.tu = bat; ve_(); App.toast(bat ? 'Đã bật tự đưa lên' : 'Đã tắt tự đưa lên'); } });
   const ve_ = () => {
     if (!S.duoc) return ve(kh, '');
     if (!S.co) return ve(kh, html`<p class="nhac">${icon('canh')}<span>Máy chủ chưa cài phần tự lấy bản mới, đưa bản lên vẫn làm từ máy tính.</span></p>`);
-    const l = S.lam, m = S.moi, chu = l.dang ? ['dong_ho', l.viec === 'quay' ? 'Đang quay lại bản trước' : 'Đang đưa bản mới lên', 'CRM ngắt khoảng nửa phút rồi tự nối lại'] : m ? ['len', `Bản ${m.so} chờ bạn duyệt`, m.tom]
+    const l = S.lam, m = S.moi, chu = l.dang ? ['dong_ho', l.viec === 'quay' ? 'Đang quay lại bản trước' : 'Đang đưa bản mới lên', 'CRM ngắt khoảng nửa phút rồi tự nối lại'] : m ? ['len', S.tu && !m.hoi ? `Bản ${m.so} sắp tự lên` : `Bản ${m.so} chờ bạn duyệt`, S.tu && m.hoi ? `${m.tom}. Phải hỏi vì: ${m.hoi}` : m.tom]
       : S.vuong ? ['canh', 'Bản mới chưa lên được', S.vuong] : S.dang_kiem ? ['dong_ho', 'Đang kiểm bản mới', `${S.dang_kiem} lần sửa chưa kiểm xong`] : ['xong', 'Đang ở bản mới nhất', S.xem_luc ? `Xem lúc ${S.xem_luc.slice(11, 16)}` : ''];
     ve(kh, html`<section class="khoi lb-dai ${m && !l.dang ? 'co' : ''}" aria-live="polite">${icon(chu[0])}<div><b>${chu[1]}</b><small>${chu[2]}</small></div>
-      <span class="lb-nut">${S.truoc && !l.dang ? html`<button type="button" class="nut" data-quay>Quay lại bản trước</button>` : ''}${m && !l.dang ? html`<button type="button" class="nut chinh" data-duyet>Xem và duyệt</button>` : ''}</span></section>
+      <span class="lb-nut"><button type="button" class="nut" data-tu aria-pressed="${String(!!S.tu)}">${S.tu ? 'Tự đưa lên: đang bật' : 'Bật tự đưa lên'}</button>${S.truoc && !l.dang ? html`<button type="button" class="nut" data-quay>Quay lại bản trước</button>` : ''}${m && !l.dang ? html`<button type="button" class="nut chinh" data-duyet>Xem và duyệt</button>` : ''}</span></section>
       ${S.loi ? html`<p class="nhac vang">${icon('canh')}<span>${S.loi}. Máy chủ tự thử lại sau 3 phút.</span></p>` : ''}
       ${!l.dang && l.chay === 'hong' ? html`<p class="nhac vang">${icon('canh')}<span>Lần gần nhất: ${l.ket}</span></p>` : ''}${!l.dang ? l.canh.map(c => html`<p class="nhac vang">${icon('canh')}<span>${c}</span></p>`) : ''}`);
   };
@@ -28,5 +31,5 @@ const veLenBan = async kh => {
   }, 4000); };
   try { S = await api.get(D); } catch { return; }
   ve_(); if (S.lam?.dang) theo();
-  on(kh, 'click', '[data-duyet]', duyet); on(kh, 'click', '[data-quay]', quay);
+  on(kh, 'click', '[data-duyet]', duyet); on(kh, 'click', '[data-quay]', quay); on(kh, 'click', '[data-tu]', tu);
 };

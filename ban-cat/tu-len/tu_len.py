@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Máy chủ tự lấy bản mới từ GitHub và đổi bản sau khi chủ dự án bấm duyệt trong CRM. Cài bằng cai.sh, chạy bằng quyền root.
-  tu-len-crm xem     hẹn giờ gọi: lấy mã mới, soi xem bản nào đủ điều kiện, ghi tình trạng cho CRM đọc
+"""Máy chủ tự lấy bản mới từ GitHub và đổi bản: chủ dự án bấm duyệt trong CRM, hoặc tự lên khi chủ dự án đã bật. Cài bằng cai.sh, chạy bằng quyền root.
+  tu-len-crm xem     hẹn giờ gọi: lấy mã mới, soi xem bản nào đủ điều kiện, ghi tình trạng cho CRM đọc. Đang bật tự đưa lên thì đưa lên luôn
   tu-len-crm lam     có tệp yêu cầu là chạy: kiểm lại từ đầu, đóng gói, gọi len.sh hoặc quay-lai.sh
 CRM (quyền crm) chỉ được ghi yêu cầu. Chương trình này không tin yêu cầu: bản phải nằm trong main trên GitHub, đã kiểm đạt, mới hơn bản đang chạy.
 Chương trình chạy bằng quyền root (tệp này, len.sh, quay-lai.sh, sao-luu-crm) chỉ dùng bản ĐÃ CÀI, không bao giờ lấy từ mã vừa tải: ghi được vào kho mã không có nghĩa là chiếm được máy chủ."""
@@ -18,7 +18,7 @@ import tarfile
 import tempfile
 import time
 
-from tl_chung import CAI, CHAY, HEX, KHONG_MANG, LICH_SU, MA, NHA, TAM, THU, YC, Dung, chu, git, khoe, kiem_ban, lay, ma_ban, moi_nhat, tinh_trang
+from tl_chung import CAI, CHAY, HEX, KHONG_MANG, LICH_SU, MA, NHA, RA, TAM, THU, TU, YC, Dung, chu, doc, git, khoe, kiem_ban, lay, ma_ban, moi_nhat, tinh_trang
 
 
 def xem():
@@ -30,13 +30,13 @@ def xem():
         if ma:
             try:
                 k = kiem_ban(ma, cu)
-                moi = dict(ma=ma, so=k['so'], tom=k['tom'], ghi=k['ghi'], bo=k['kiem']['bo'], phep=k['kiem'].get('phep', 0), kiem_luc=str(k['kiem'].get('luc', ''))[:19],
+                moi = dict(ma=ma, so=k['so'], tom=k['tom'], ghi=k['ghi'], bo=k['kiem']['bo'], phep=k['kiem'].get('phep', 0), kiem_luc=str(k['kiem'].get('luc', ''))[:19], hoi=k['hoi'],
                            sua=chu('log', '--no-merges', '--format=%s', '-n', '60', f'{cu}..{ma}', '--', *MA, 'huong-dan').splitlines())
             except Dung as e:
                 vuong = str(e)
-        tinh_trang(dang=cu, truoc=truoc, moi=moi, vuong=vuong, dang_kiem=cho, loi='', xem_luc=dt.datetime.now().isoformat(timespec='seconds'))
+        tinh_trang(dang=cu, truoc=truoc, moi=moi, vuong=vuong, dang_kiem=cho, loi='', tu=os.path.exists(TU), xem_luc=dt.datetime.now().isoformat(timespec='seconds'))
     except (Dung, subprocess.TimeoutExpired) as e:
-        tinh_trang(dang=cu, truoc=truoc, loi=str(e) if isinstance(e, Dung) else 'GitHub trả lời quá chậm')
+        tinh_trang(dang=cu, truoc=truoc, tu=os.path.exists(TU), loi=str(e) if isinstance(e, Dung) else 'GitHub trả lời quá chậm')
 
 
 # ---------- Đóng gói, đổi bản ----------
@@ -194,19 +194,45 @@ def lam():
             y = json.loads(d)
         except ValueError:
             continue
-        if isinstance(y, dict) and y.get('viec') in ('len', 'quay') and all(HEX.fullmatch(str(y.get(k))) for k in ('ma', 'cu')) and re.fullmatch(r'[0-9a-f-]{8,40}', str(y.get('yc'))):
+        if isinstance(y, dict) and y.get('viec') == 'tu' and isinstance(y.get('bat'), bool):
+            dat_tu(y['bat'])
+        elif isinstance(y, dict) and y.get('viec') in ('len', 'quay') and all(HEX.fullmatch(str(y.get(k))) for k in ('ma', 'cu')) and re.fullmatch(r'[0-9a-f-]{8,40}', str(y.get('yc'))):
             ds.append(y)
     if not ds:
-        return print('không có yêu cầu hợp lệ')
-    y = ds[-1]  # bấm nhiều lần thì chỉ làm lần cuối
+        print('không có yêu cầu đổi bản')
+        return xem()
+    thuc_hien(ds[-1])  # bấm nhiều lần thì chỉ làm lần cuối
+    xem()
+
+
+def dat_tu(bat):
+    if bat:
+        with open(TU, 'w') as f:
+            f.write(dt.datetime.now().isoformat(timespec='seconds'))
+    elif os.path.exists(TU):
+        os.remove(TU)
+
+
+def tu_len():
+    """Đang bật thì bản đủ điều kiện tự lên. Bản đụng phần phải hỏi, hoặc đã lên hỏng một lần, thì chờ người bấm."""
+    t = doc(RA + '/tinh-trang.json')
+    m = t.get('moi')
+    if os.path.exists(TU) and m and not t.get('loi') and not m['hoi'] and m['ma'] != t.get('hong_ma') and t.get('dang') == ma_ban():
+        thuc_hien(dict(viec='len', ma=m['ma'], cu=t['dang'], yc='tu-dong'))
+        xem()
+
+
+def thuc_hien(y):
     tinh_trang(yc=y['yc'], viec=y['viec'], chay='dang', ket='', canh=[], bat_dau=dt.datetime.now().isoformat(timespec='seconds'))
     try:
         ket, canh = {'len': len_ban, 'quay': quay_lai}[y['viec']](y)
-        tinh_trang(chay='xong', ket=ket, canh=canh)
+        if y['viec'] == 'quay' and os.path.exists(TU):
+            dat_tu(False)
+            canh = [*canh, 'Đã tắt tự đưa lên vì bạn vừa quay lại bản trước']
+        tinh_trang(chay='xong', ket=ket, canh=canh, hong_ma=y['cu'] if y['viec'] == 'quay' else '')  # bản vừa bỏ thì không tự lên lại, kể cả khi bật lại
     except Exception as e:  # noqa: BLE001 - luôn phải báo về màn, không để màn chờ mãi
         print(f'{type(e).__name__}: {e}', file=sys.stderr)
-        tinh_trang(chay='hong', ket=str(e) if isinstance(e, Dung) else 'Lỗi trên máy chủ, xem nhật ký tu-len-crm', canh=[])
-    xem()
+        tinh_trang(chay='hong', ket=str(e) if isinstance(e, Dung) else 'Lỗi trên máy chủ, xem nhật ký tu-len-crm', canh=[], **({'hong_ma': y['ma']} if y['viec'] == 'len' else {}))
 
 
 def don_tam():
@@ -223,6 +249,7 @@ def main():
         fcntl.flock(f, fcntl.LOCK_EX)
         don_tam()
         viec()
+        tu_len()
 
 
 if __name__ == '__main__':

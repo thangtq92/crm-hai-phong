@@ -182,6 +182,8 @@ Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu
 
 Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên dải này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
 
+Không muốn duyệt từng bản thì bấm [[Bật tự đưa lên]], nhập mật khẩu. Từ đó bản nào kiểm đạt thì tự lên, xong thì quản lý nhận tin trong CRM. Bản có đụng quyền, lương, giá, tiền quảng cáo vẫn chờ bạn bấm duyệt. Khi bạn bấm [[Quay lại bản trước]], CRM tự tắt phần này để bản vừa bỏ không lên lại.
+
 ## Chất lượng mã: hỏi đội làm phần mềm
 
 Khối [[Chất lượng mã]] chỉ Chủ hệ thống thấy. CRM tự đọc phần mềm của chính nó, tìm chỗ dễ bị tấn công, thiếu kiểm quyền hoặc dễ chậm. Bạn không cần hiểu từng dòng: dòng nào đỏ thì gửi kỹ thuật và hỏi bao giờ sửa. Khối này không thay cho việc thử tấn công trước khi đưa bản mới lên.

@@ -12,7 +12,7 @@ _t = tempfile.TemporaryDirectory(prefix='len-ban-')
 TT = os.path.join(_t.name, 'tinh-trang.json')
 yc = os.path.join(_t.name, 'len-ban')
 os.environ.update(HP_LEN_TT=TT, HP_LEN_YC=yc)  # phải đặt trước khi mở máy thử
-from ns_chung import May  # noqa: E402
+from ns_chung import GOC, May  # noqa: E402
 
 D, A, B, C = '/tt/api/len-ban', 'a' * 40, 'b' * 40, 'c' * 40
 
@@ -48,6 +48,14 @@ with May(8743) as m:
     kt('bấm lần nữa khi máy chủ chưa nhận: từ chối', gui()[0] == 409 and len(os.listdir(yc)) == 1 and q.get(D)[1]['lam']['dang'])
     for f in ds:
         os.remove(os.path.join(yc, f))
+    doi = lambda **k: q.post(D, {'viec': 'tu', 'mat_khau': m.mk, **k})
+    may_ghi(tu=True, moi={'ma': B, 'so': '9.1', 'tom': 'Thử', 'ghi': '', 'sua': [], 'bo': 1, 'phep': 1, 'hoi': 'lương'})
+    r = q.get(D)[1]
+    kt('thấy đang bật tự đưa lên, thấy lý do phải hỏi', r['tu'] is True and r['moi']['hoi'] == 'lương', r)
+    kt('bật tự đưa lên: sai mật khẩu, sai kiểu, người khác thì từ chối', [doi(bat=True, mat_khau='sai')[0], doi()[0], doi(bat=1)[0], m.nguoi('a').post(D, {'viec': 'tu', 'bat': True, 'mat_khau': m.mk})[0]] == [400, 400, 400, 403] and not os.listdir(yc))
+    kt('bật đúng thì ghi yêu cầu, không kèm mật khẩu', doi(bat=False)[0] == 200 and [{k: v for k, v in json.load(open(os.path.join(yc, f), encoding='utf-8')).items() if k != 'yc'} for f in os.listdir(yc)] == [{'viec': 'tu', 'bat': False}])
+    for f in os.listdir(yc):
+        os.remove(os.path.join(yc, f))
     may_ghi(chay='dang', viec='len', bat_dau=dt.datetime.now().isoformat())
     kt('máy chủ đang đổi bản: không nhận thêm', gui()[0] == 409 and q.get(D)[1]['lam']['dang'])
     may_ghi(chay='dang', viec='len', bat_dau='2026-01-01T00:00:00')
@@ -55,5 +63,34 @@ with May(8743) as m:
     may_ghi(chay='hong', ket='Không lên được', moi=None)
     kt('lần trước hỏng: màn nhận được lý do', q.get(D)[1]['lam']['ket'] == 'Không lên được')
     kt('quay lại: đúng bản đang cất thì nhận', gui(viec='quay', ma=B)[0] == 409 and gui(viec='quay', ma=C)[0] == 200)
+    # ---------- Báo tin ----------
+    sys.path.insert(0, GOC)
+    from trung_tam import golive as G, len_ban as L  # noqa: E402
+    L.nen.DB_PATH, L.nen.DU_LIEU = os.path.join(m.tam, 'trung-tam', 'crm.db'), m.tam
+    ls = os.path.join(_t.name, 'ls.md')
+    with open(ls, 'w', encoding='utf-8') as f:
+        f.write('| Phiên bản | Lên lúc | Nội dung | Gói |\n|---|---|---|---|\n| **9.2 (đang chạy)** | 29/12/2026 02:00 | Tóm tắt thử | gx |\n\n## 9.2, 29/12/2026 02:00\n\n**Cập nhật**\n- Thêm nút thử\n')
+    G.tep_nguon = lambda: ls
+    tin = lambda k: c.execute('SELECT tieu,nd,tai_khoan_id FROM tb_tin WHERE khoa=?', (k,)).fetchall()
+    nay, minh = dt.datetime.now().isoformat(), c.execute("SELECT id FROM tai_khoan WHERE ten_dang_nhap='quyetthang'").fetchone()[0]
+    may_ghi(moi=None, viec='len', chay='xong', bat_dau=nay)
+    L.soi()
+    L.soi()
+    r = tin('golive-9.2')
+    kt('lên xong: nhắn quản lý một lần, có tóm tắt và việc mới', r and len({x[2] for x in r}) == len(r) and minh in {x[2] for x in r} and 'Tóm tắt thử' in r[0][1] and 'nút thử' in r[0][1], r)
+    may_ghi(moi=None, viec='len', chay='hong', ket='Máy đã về bản cũ', bat_dau=nay)
+    L.soi()
+    kt('lên hỏng: chỉ nhắn người duyệt, kèm lý do', [(x[1], x[2]) for x in tin(f'len-hong:{nay}')] == [('Máy đã về bản cũ', minh)], tin(f'len-hong:{nay}'))
+    may_ghi(tu=True)
+    L.soi()
+    kt('bản sắp tự lên thì không bắt duyệt', not tin('cho-duyet:' + B[:12]))
+    may_ghi(tu=True, moi={'ma': B, 'so': '9.3', 'tom': 'Thử', 'hoi': 'lương'})
+    L.soi()
+    kt('bản đụng lương: nhắn người duyệt, nói lý do', [(x[0], x[2]) for x in tin('cho-duyet:' + B[:12])] == [('Bản 9.3 chờ bạn duyệt', minh)] and 'lương' in tin('cho-duyet:' + B[:12])[0][1])
+    may_ghi(moi=None, viec='len', chay='xong', bat_dau='2026-01-01T00:00:00')
+    c.execute("DELETE FROM tb_tin WHERE khoa='golive-9.2'")
+    c.commit()
+    L.soi()
+    kt('bản lên từ lâu thì không nhắn lại', not tin('golive-9.2'))
     kt('có ghi nhật ký người duyệt', [r[0] for r in c.execute("SELECT viec FROM nhat_ky WHERE viec IN('Duyệt đưa bản mới lên','Quay lại bản trước') ORDER BY id")] == ['Duyệt đưa bản mới lên', 'Quay lại bản trước'])
     c.close()

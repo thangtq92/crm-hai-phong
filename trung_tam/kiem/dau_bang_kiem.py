@@ -53,6 +53,9 @@ for ten in ('--chu', '--chu-mo', '--chinh', '--do', '--cam', '--vang', '--xanh',
 kt('nút lọc cột thấy rõ trên tiêu đề', '--vien-dam' in bien and tuong_phan(bien['--vien-dam'], nen) >= 3 and re.search(r'\.cot-loc \{[^}]*color: var\(--vien-dam\)', cot) is not None)
 dang = re.search(r'\.dang-loc > span > \.cot-loc \{[^}]*color: (#[0-9a-f]+)', cot)
 kt('nút của cột đang lọc đọc được', '--chinh' in bien and tuong_phan(dang[1], bien['--chinh']) >= 4.5, dang and dang[0])
+with open(os.path.join(GOC, 'trung_tam', 'web', 'css', 'ns-bang-cong.css'), encoding='utf-8') as t:
+    moc = re.search(r'thead \.nb-truc > b \{ color: (#[0-9a-f]+)', t.read())
+kt('mốc giờ hiện tại ở Bảng công đọc được', moc is not None and '--chinh' in bien and tuong_phan(moc[1], bien['--chinh']) >= 4.5, moc and moc[0])
 xau = []
 for f in [p for d in (('loi',), ('trung_tam',), ('du_an', '*')) for p in glob.glob(os.path.join(GOC, *d, 'web', 'css', '*.css'))]:
     with open(f, encoding='utf-8') as t:

@@ -23,6 +23,8 @@ len | [[Lên đơn]] | Tạo đơn mới.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 
+Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Tiền, cho biết khách này từng nhận hay hoàn hàng. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+
 ## Gọi đúng nhà mạng
 
 Cạnh mọi số điện thoại cần gọi, ở màn nào cũng vậy, có nhãn {{loi/crm/don_xl.py:MANG[viettel]}}, {{loi/crm/don_xl.py:MANG[vina]}}, {{loi/crm/don_xl.py:MANG[mobi]}} hoặc {{loi/crm/don_xl.py:MANG[khac]}}. Nhìn nhãn để cầm đúng sim gọi nội mạng.

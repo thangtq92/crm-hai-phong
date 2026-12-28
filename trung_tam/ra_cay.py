@@ -7,7 +7,8 @@ import re
 # Đường cố ý mở cho mọi người đã đăng nhập, hoặc chưa đăng nhập: chỉ trả, sửa phần của chính người gọi hay thông tin chung
 CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/nhip', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao', '/tt/api/ra', '/tt/api/nhip', '/tt/api/su-co',
        '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau'}  # bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
-CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao'}  # chưa đăng nhập cũng gọi được
+CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao',
+          '/tt/api/so-loi/tu-xa'}  # chưa đăng nhập cũng gọi được. tu-xa: tự kiểm khóa riêng, chỉ đọc, chủ dự án đồng ý 29/12/2026 (kiểm ở xem_tu_xa_kiem.py)
 AI_CUNG = {('GET', '/tt/api/tb/may')}  # đã đăng nhập thì ai cũng nhận như nhau: khóa đẩy tin vốn là khóa công khai
 
 

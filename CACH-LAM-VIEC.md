@@ -17,6 +17,7 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
    - Nhật ký từng lần ở `ban-cat/nhat-ky/`, giữ 30 lần. Đừng nối ống `| tail` sau lệnh: ống nuốt mất mã thoát.
    - Không có cờ bỏ qua bài kiểm. Không gửi riêng phần đã đổi: gói đủ chỉ tốn thêm khoảng 9 giây (tính với đường truyền 20 Mbit/s).
    - **Nhãn trên GitHub:** lên xong, cả `len.cmd` và `viec.py len` tự gắn nhãn `v<số bản>` (ví dụ `v3.80`) vào đúng mã đang chạy trên trang chính rồi đẩy lên GitHub. Nhãn đã có thì không đè. Không gắn hay không đẩy được thì chỉ có dòng LƯU Ý kèm lệnh làm tay: bản mới vẫn là đã lên, đừng lên lại. Quay lại bản trước không đổi nhãn.
+   **Không qua máy cá nhân** (dùng được khi máy chủ đã cài `ban-cat/tu-len`): viết `BAN-TIEP.md` ở gốc kho, đẩy vào `main` cùng lượt với mã. GitHub kiểm đạt thì máy chủ tự lên nếu chủ dự án đang bật Tự đưa lên, không thì chờ bấm duyệt trong CRM. Dòng `Cần hỏi:` phải khai thật: có đổi giá, lương, quyền, xóa dữ liệu, mở ra ngoài thì ghi rõ, không ghi `không`. Chi tiết: `ban-cat/tu-len/DOC.md`.
 4. **Không cần nhắn nhau để xin lượt.** Hai phiên gộp, kiểm hay đẩy cùng lúc thì khóa tự xếp lượt. Chỉ nhắn khi trùng chỗ sửa mà không rõ nên giữ bên nào.
 
 **GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam. Xem ở thẻ Actions.

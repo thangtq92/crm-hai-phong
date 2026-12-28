@@ -70,9 +70,9 @@ def doc(p):
 PHAN = '**Cập nhật**\n- Thêm x\n\n**Đã sửa lỗi**\n- Không có\n\n**Lỗi phát hiện, chưa sửa**\n- Không có\n\n**Nguy cơ còn lại**\n- Không có\n'
 
 
-def ban(so, **tep):
+def ban(so, hoi='không', **tep):
     """Thêm một lần sửa vào main trên kho giả. Trả mã."""
-    ghi(NGUON + '/BAN-TIEP.md', f'# {so}: Thử bản {so}\n\n{PHAN}')
+    ghi(NGUON + '/BAN-TIEP.md', f'# {so}: Thử bản {so}\n\n' + (f'Cần hỏi: {hoi}\n\n' if hoi else '') + PHAN)
     for k, v in {'loi/a.py': f'x = "{so}"\n', **tep}.items():
         ghi(f'{NGUON}/{k}', v)
     quyen()
@@ -238,6 +238,51 @@ try:
     kt('quay về bản không phải bản cất: chặn', r['chay'] == 'hong' and dang() == d, r)
     r = yeu_cau(viec='quay', ma=b, cu=d)
     kt('quay lại bản trước: đổi được, lịch sử ghi đúng', r['chay'] == 'xong' and dang() == b and '**1.1 (đang chạy)**' in doc(LS) and '1.4 (đã quay lại)' in doc(LS) and doc(LS).count('(đang chạy)') == 1, (r, doc(LS)))
+    # ---------- Tự đưa lên ----------
+    bat = lambda b: (ghi(YC + '/tu.json', json.dumps({'yc': 'abcdef03', 'viec': 'tu', 'bat': b})), chay('lam'))[1]  # noqa: E731
+    r = chay('xem')
+    kt('bản vừa bị bỏ không được mời lại', r['moi'] is None and r['hong_ma'] == d and not r['tu'] and dang() == b, r)
+    dat(e0 := ban('1.41'))
+    kt('chưa bật thì bản đủ điều kiện vẫn chờ duyệt', (r := chay('xem'))['moi'] and r['moi']['ma'] == e0 and r['moi']['hoi'] == '' and dang() == b, r)
+    r = bat(True)
+    kt('vừa bật thì bản đang chờ lên luôn', r['tu'] and dang() == e0 and r['chay'] == 'xong', r)
+    e = ban('1.5')
+    kt('bản chưa kiểm đạt: không tự lên', chay('xem') and dang() == e0)
+    dat(e)
+    r = chay('xem')
+    kt('bản kiểm đạt, không cần hỏi: tự lên, lịch sử ghi đúng, không lộ dòng Cần hỏi', dang() == e and r['chay'] == 'xong' and r['moi'] is None and '**1.5 (đang chạy)**' in doc(LS) and 'Cần hỏi' not in doc(LS), r)
+    f1 = ban('1.6', hoi='đổi giá bán')
+    dat(f1)
+    r = chay('xem')
+    kt('ghi chú nói cần hỏi: không tự lên, nói lý do', dang() == e and r['moi']['hoi'] == 'đổi giá bán', r)
+    f2 = ban('1.7')
+    dat(f2)
+    r = chay('xem')
+    kt('bản sau không cần hỏi nhưng mang theo bản trước phải hỏi: vẫn chờ', dang() == e and r['moi']['ma'] == f2 and 'đổi giá bán' in r['moi']['hoi'], r)
+    r = yeu_cau(ma=f2, cu=e)
+    kt('bấm duyệt thì lên', dang() == f2 and r['chay'] == 'xong', r)
+    for so, hoi, tep, chu_ly in (('1.8', '', {}, 'chưa nói rõ'), ('1.9', 'không', {'trung_tam/ns_luong.py': 'x = 1\n'}, 'lương'), ('1.10', 'không', {'loi/crm/api_quyen.py': 'x = 1\n'}, 'quyền')):
+        dat(g := ban(so, hoi=hoi, **tep))
+        r = chay('xem')
+        kt(f'bản {so} phải hỏi vì {chu_ly}: không tự lên', dang() == f2 and chu_ly in r['moi']['hoi'], r)
+    yeu_cau(ma=g, cu=f2)
+    ghi(T + '/hong', '')
+    dat(h := ban('1.11'))
+    r = chay('xem')
+    lan = len([x for x in os.listdir(NHA) if x.startswith('nhat-ky-')])
+    kt('tự lên mà hỏng: máy ở bản cũ, báo hỏng', dang() == g and r['chay'] == 'hong' and r['hong_ma'] == h, r)
+    os.remove(T + '/hong')
+    kt('bản đã hỏng một lần không tự thử lại', chay('xem') and dang() == g and len([x for x in os.listdir(NHA) if x.startswith('nhat-ky-')]) == lan)
+    dat(h2 := ban('1.12'))
+    chay('xem')
+    kt('bản sửa sau đó thì tự lên', dang() == h2)
+    r = yeu_cau(viec='quay', ma=g, cu=h2)
+    kt('quay lại bản trước thì tự tắt, báo rõ', dang() == g and not r['tu'] and any('tắt tự đưa lên' in x for x in r['canh']), r)
+    bat(True)
+    kt('tắt được', not bat(False)['tu'] and dang() == g)
+    ghi(YC + '/tu.json', json.dumps({'yc': 'abcdef03', 'viec': 'tu', 'bat': 'co'}))
+    kt('yêu cầu bật sai kiểu: bỏ qua', not chay('lam')['tu'])
+    b = g
     os.rename(GH, GH + '.x')
     r = chay('xem')
     kt('GitHub không tới được: báo rõ, không mất tình trạng cũ', r['loi'] and r['dang'] == b, r)
