@@ -193,7 +193,7 @@ Mặc định tắt, khóa `hoi_tham` trong cài đặt hệ thống. Cách gi�
 - `soi()` nằm trong vòng của `thong_bao`, từ 7:30 ngày làm việc soạn cho mỗi Chủ hệ thống, Giám đốc một dòng `bao_sang` (khóa ngày + tài khoản, soạn xong không đổi). Mức mặc định `soan`: không gửi gì. Chủ hệ thống chọn `gui` thì thêm một tin chuông, chỉ gửi trước 12 giờ, tin không ghi số tiền.
 - Nguồn việc: Tổng quan 360 (doanh số giảm, quảng cáo dưới hòa vốn, dự báo thiếu mục tiêu tháng), `/noi-bo/viec-sang` của dự án, Kiểm tra dữ liệu mức nặng có số tiền. `xep()` giữ mỗi chuyện một dòng, bỏ khoản dưới `TOI_THIEU`, lấy `SO_VIEC` việc lớn nhất. Thêm nguồn mới: viết một hàm sinh `(loai, câu, tiền, chữ, đường, nút, ...)` rồi gọi ở `cua_nguoi`.
 - `loc()` kiểm lại quyền lúc gửi và mỗi lần mở; dự án không trả lời thì ẩn việc, không cho xem tạm.
-- Dự án chưa trả đủ số thì hỏi lại mỗi phút tới 7:50, sau đó soạn và ghi tên dự án thiếu.
+- Dự án chưa trả đủ số thì hỏi lại mỗi phút tới 7:50, sau đó soạn và ghi tên dự án thiếu. Máy chủ mở lại sau 7:50 thì chờ thêm `CHO_MO` phút cho các dự án lên đủ.
 - `do_bam()` đo hai tuần trước hôm nay, chỉ tính báo cáo đã gửi hoặc đã mở. Cả hai tuần dưới 1 trên 3 thì báo Chủ hệ thống nên sửa cách chọn.
 
 ## Nhóm chat của dự án (28/12)
