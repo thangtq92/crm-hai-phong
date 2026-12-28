@@ -32,6 +32,13 @@ def _che(t):
     for ten, vao in (('số điện thoại', 'Em gọi chị số 0900000123 nhé ạ'), ('số viết rời', 'Em gọi chị số 0900 000 123 nhé ạ'), ('mã đơn', 'Mã đơn hàng của mình là 48213 chị nhé'), ('mã vận đơn', 'Mình tra giúp em mã SPXVN0123456 nhé'),
                      ('đường dẫn', 'Chị xem thêm ở https://vi-du.vn/abc nhé'), ('email', 'Chị gửi vào thu@vi-du.vn giúp em nhé'), ('địa chỉ', 'Giao về số nhà 12 ngõ 5 đường Mẫu cho mình nhé'), ('số tài khoản', 'Chị chuyển vào tài khoản 19001234567 giúp em')):
         ok(f'câu dính {ten} thì bỏ hẳn', che(vao) == [], che(vao))
+    for ten, vao in (('số khoanh tròn', 'Số chị là ⓪⑨⓪⓪⓪⓪⓪①②③ đúng không ạ'), ('số mũ', 'Số chị là ⁰⁹⁰⁰⁰⁰⁰¹²³ đúng không ạ'), ('chữ ngoài bảng tiếng Việt', 'Dạ 王芳 ơi mẫu này còn size M nha')):
+        ok(f'{ten}: khóa gộp không thấy phần này nên phải bỏ câu', che(vao) == [], che(vao))
+    for vao, biet in (('Dạ Vy ơi mẫu này còn size M nha', ()), ('Dạ vy ơi mẫu này còn size M nha', ('Trần Vy',)), ('Dạ Ngọc Lan ơi mẫu này còn size M nha', ()), ('Dạ c.Vy ơi mẫu này còn size M nha', ()), ('Da chi Lan oi mau nay con size M nha', ()), ('Dạ 𝐕𝐲 ơi mẫu này còn size M nha', ())):
+        kq = che(vao, *biet)
+        ok(f'tên gọi không kèm xưng hô, viết tắt, không dấu: {vao[:18]}', len(kq) == 1 and '[Tên KH]' in kq[0] and not any(w in c.bo_dau_cau(kq[0]).split() for w in ('vy', 'lan', 'ngoc')), kq)
+    ok('số tách bằng dấu khác hay viết bằng chữ: không vào kịch bản', all(map(c.con_rieng, ('Số chị là 0900,000,123 nhé', 'Số chị là 0900/000/123 nhé', 'Số chị là 0900_000_123 nhé', 'Số chị là (090) 0000 (123) nhé', 'Số chị là không chín không không một hai ba nhé', 'So chi la khong chin khong khong mot hai ba nhe', 'Dạ Vy ơi lấy mẫu này nhé'))))
+    ok('câu thường không bị chặn nhầm', not any(map(c.con_rieng, ('Chị ơi mẫu này 199.000đ, hai bộ 350.000đ ạ', 'Mẫu này giá 199,000 còn 299,000 là bộ dài ạ', 'Mình ơi size M từ 45-50kg, size L từ 50/55kg ạ', 'Dạ bên em có ba màu, bốn size cho mình chọn ạ', 'Chị xem chi tiết mẫu này giúp em nhé'))))
     ok('người duyệt gõ tên, số, mã thì nhận ra', all(map(c.con_rieng, ('Chị Hà ơi lấy mẫu này nhé', 'Gọi em số 0900000123 nhé', 'Chị xem đơn 48213 giúp em'))) and not c.con_rieng('Chị [Tên KH] lấy size M hay L ạ'))
 
 
