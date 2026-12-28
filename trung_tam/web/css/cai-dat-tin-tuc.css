@@ -1,0 +1,2 @@
+/* Cài đặt hệ thống, mục Trang của tôi, phần Tin tức ngoài giờ */
+.ctt-tu { width: 100%; min-height: 150px; margin: 10px 0 0; line-height: 1.5; } .ctt h3 { margin: 18px 0 4px; } .ctt-bo { margin: 0; padding: 0; list-style: none; } .ctt-bo li { padding: 8px 0; border-top: 1px solid var(--vien); } .ctt-bo li:first-child { border-top: 0; } .ctt-bo small { display: block; color: var(--chu-mo); }

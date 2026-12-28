@@ -130,6 +130,15 @@ Mọi lượt gọi đi qua `cua_vao.xet` trước khi làm gì khác (gọi t�
 - Tệp Excel trả bằng `Tep` tự có trang "Nguồn tệp" (`loi/crm/dau_vet.py`), không phải làm gì thêm. Tệp mẫu để điền đặt tên bắt đầu bằng `mau-` thì không đóng dấu.
 - Mật khẩu: `nen.bam_mk`, `nen.dung_mk`. Dạng mới (scrypt p=5) bắt đầu được ghi `nen.MK_CHO` ngày sau lần chạy đầu của bản này, để trong những ngày đó còn quay về bản cũ được.
 
+## Tin tức ngoài giờ (`tin_tuc.py`, `tin_nguon.py`, `tin_doc.py`)
+Công tắc `tin_tuc` trong `cai_dat_ht`, mặc định TẮT; tắt thì không gọi ra ngoài lượt nào. Bật thì luồng nền lấy RSS 30 phút một lần, mở trang chỉ đọc bảng `tin_tuc`. Tin hiện 2 ngày, xóa sau 3 ngày; ảnh ở `du-lieu/trung-tam/tin-anh`, không vào bản sao lưu.
+- Thêm, bớt báo: sửa `BAO` trong `tin_nguon.py` (máy chủ RSS, đuôi tên miền ảnh, kênh theo chủ đề). Không có đường nào nhập địa chỉ từ màn hình. Mọi lượt tải đi qua `tin_nguon.tai`: chỉ https 443, đúng máy đã khai, địa chỉ công cộng, có trần dung lượng và thời gian, chuyển hướng cũng kiểm lại. `tin_doc.doc_rss` từ chối tệp có DOCTYPE, thực thể.
+- `GET /tt/api/tin-tuc?trang=` (ai đăng nhập cũng gọi được) → đang tắt: `{hien: false}`; trong giờ làm hoặc chưa có tin: `{hien: false, doi}`; còn lại `{hien: true, doi, ds: [{ma, bao, chu_de, tieu, tom, anh, luc}], tong, trang, moi, chon: {chu_de, bao} | null, goi_y, chu_de: [[mã, tên]], bao: [[mã, tên]]}`. `doi` là số phút tới lúc vào ca, tan ca. Không bao giờ trả đường dẫn bài báo.
+- `POST /tt/api/tin-tuc/chon {chu_de: [mã], bao: [mã]}`: lựa chọn của chính mình. `GET /tt/api/tin-tuc/anh?ma=`: ảnh của tin đang được hiện.
+- Chỉ Chủ hệ thống: `GET /tt/api/tin-tuc/cai-dat` → `{bat, tu, san, toi_da, dang, luc, bao: [{ten, may, so, bo, hong, loi}], da_bo: [{tieu, bao, bo, luc}]}`; `POST` cùng đường, mỗi lần một việc: `{bat}`, `{tu: [từ]}`, `{san: true}`, `{lay: true}`, trả lại như trên. `POST /tt/api/tin-tuc/anh?ma=` nhận bản thu nhỏ do trình duyệt nén.
+- Giờ làm lấy từ ca của người đó (`tin_tuc.gio_lam`), chưa có hồ sơ thì theo ca đầu tiên.
+- Kiểm: `kiem/tin_tuc_kiem.py`, máy báo giả ở `kiem/tin_gia.py` (biến `HP_TIN_GIA`, chỉ có tác dụng khi `HP_NS_KIEM=1`).
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
