@@ -3,8 +3,8 @@ ten: Chấm công mỗi ngày
 hoi: Chấm công thế nào, quên bấm thì sao?
 tom: Bấm Bắt đầu và Kết thúc trên máy tính. Quên bấm thì bổ sung giờ ngay trên lịch công.
 ai: moi_nguoi
-man: cham-cong
-tep: trung_tam/ns_cham_cong.py, trung_tam/web/js/ns-cham-cong.js, trung_tam/ns_khong_dung.py, trung_tam/gui_thu.py, trung_tam/web/js/ns-khong-dung.js, loi/web/js/cham-nhanh.js
+man: cham-cong, xep-ca
+tep: trung_tam/ns_cham_cong.py, trung_tam/ns_xep_ca.py, trung_tam/web/js/ns-xep-ca.js, trung_tam/web/js/ns-cham-cong.js, trung_tam/ns_khong_dung.py, trung_tam/gui_thu.py, trung_tam/web/js/ns-khong-dung.js, loi/web/js/cham-nhanh.js
 tiep: diem-danh, don-tu, cong-luong-cua-toi
 ---
 Công của bạn tính từ giờ bấm trên CRM. Bấm đủ hai đầu thì cuối tháng không phải giải trình.
@@ -71,6 +71,20 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 
 :::luu-y
 Đổi giờ ca thì công của những tháng chưa chốt được tính lại theo giờ mới. Báo cho mọi người trước khi đổi.
+:::
+
+## Xem gợi ý xếp ca
+
+Dự án đã nối tin nhắn khách thì Nhân sự, Chủ hệ thống và quản lý của dự án có thêm màn [[Gợi ý xếp ca]].
+
+- [[Giờ thiếu người]]: khách nhắn nhiều hơn sức người đang trực, hoặc chưa có ai trực. Kèm số khách phải chờ hơn 15 phút.
+- [[Giờ thừa người]]: người trực nhiều hơn số tin cần trả lời.
+- Bảng [[Từng giờ trong tuần]]: số trên là tin mỗi giờ, số dưới là người trực. Bấm vào ô để xem chi tiết.
+
+Cần ít nhất 4 tuần tin nhắn mới có gợi ý. CRM lấy số đứng giữa các tuần nên một ngày khách dồn về bất thường không làm lệch.
+
+:::luu-y
+Đây chỉ là gợi ý, CRM không tự đổi ca của ai. Hỏi người trực trước, rồi mới sửa ở màn Ca làm việc.
 :::
 
 ## Nhắc người lâu không thao tác

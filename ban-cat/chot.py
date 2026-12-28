@@ -84,6 +84,7 @@ bo_kiem.append(('Chat nội bộ: phiếu việc từ chat', B, r'trung_tam\kiem
 bo_kiem.append(('Chat nội bộ: nhóm của dự án', B, r'trung_tam\kiem\trao_doi_du_an_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: vào lại nhóm, đổi dự án, trưởng nhóm bị khóa', B, r'trung_tam\kiem\trao_doi_quyen_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: điểm danh', B, r'trung_tam\kiem\ns_diem_danh_kiem.py', [], 0))
+bo_kiem.append(('Nhân sự: gợi ý xếp ca', B, r'trung_tam\kiem\ns_xep_ca_kiem.py', [], 0))
 bo_kiem.append(('Văn phòng theo phòng', B, r'trung_tam\kiem\vp_phong_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: nhắc khi lâu không thao tác', B, r'trung_tam\kiem\ns_khong_dung_kiem.py', [], 0))
 bo_kiem.append(('Báo ra màn hình khi đã đóng CRM', B, r'trung_tam\kiem\day_may_kiem.py', [], 0))

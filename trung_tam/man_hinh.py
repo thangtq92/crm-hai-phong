@@ -72,6 +72,7 @@ MAN = {
     'cham-cong': ('Chấm công', 'Bắt đầu, tạm dừng, kết thúc ca làm và xem giờ đã làm.', 'xong', 'vong', '#1f9d6b'),
     'don-tu': ('Đơn từ', 'Xin nghỉ, đi muộn, làm thêm giờ và duyệt đơn.', 'chep', 'the', '#d98a16'),
     'bang-cong': ('Bảng công', 'Ngày công, giờ làm và ngày nghỉ trong tháng.', 'lich', 'lich', '#1f9d6b'),
+    'xep-ca': ('Gợi ý xếp ca', 'Giờ nào khách nhắn nhiều mà thiếu người trực, giờ nào đang thừa.', 'dong_ho', 'cot', '#1f9bb5'),
     'bang-luong': ('Bảng lương', 'Lập, duyệt và gửi phiếu lương hàng tháng.', 'tien', 'bang', '#d98a16'),
     'phieu-luong': ('Phiếu lương', 'Phiếu lương từng tháng của riêng bạn.', 'tien', 'bang', '#d98a16'),
     'ho-so-toi': ('Hồ sơ của tôi', 'Thông tin làm việc, phòng ban và hợp đồng của bạn.', 'nguoi', 'the', '#7a5bd0'),
