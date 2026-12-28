@@ -53,7 +53,12 @@ with May(8743) as m:
     r = q.get(D)[1]
     kt('thấy đang bật tự đưa lên, thấy lý do phải hỏi', r['tu'] is True and r['moi']['hoi'] == 'lương', r)
     kt('bật tự đưa lên: sai mật khẩu, sai kiểu, người khác thì từ chối', [doi(bat=True, mat_khau='sai')[0], doi()[0], doi(bat=1)[0], m.nguoi('a').post(D, {'viec': 'tu', 'bat': True, 'mat_khau': m.mk})[0]] == [400, 400, 400, 403] and not os.listdir(yc))
-    kt('bật đúng thì ghi yêu cầu, không kèm mật khẩu', doi(bat=False)[0] == 200 and [{k: v for k, v in json.load(open(os.path.join(yc, f), encoding='utf-8')).items() if k != 'yc'} for f in os.listdir(yc)] == [{'viec': 'tu', 'bat': False}])
+    kt('bật đúng thì ghi yêu cầu, không kèm mật khẩu', doi(bat=False)[0] == 200 and [{k: v for k, v in json.load(open(os.path.join(yc, f), encoding='utf-8')).items() if k != 'yc'} for f in os.listdir(yc)] == [{'viec': 'tu', 'bat': False, 'het': False}])
+    for f in os.listdir(yc):
+        os.remove(os.path.join(yc, f))
+    kt('máy chủ chưa cài mức tự lên tất cả: từ chối, màn biết là chưa có', doi(bat=True, het=True)[0] == 409 and not os.listdir(yc) and r['tu_het'] is None)
+    may_ghi(tu=True, tu_het=False)
+    kt('bật mức tất cả: ghi yêu cầu có het', doi(bat=True, het=True)[0] == 200 and q.get(D)[1]['tu_het'] is False and [json.load(open(os.path.join(yc, f), encoding='utf-8')).get('het') for f in os.listdir(yc)] == [True])
     for f in os.listdir(yc):
         os.remove(os.path.join(yc, f))
     may_ghi(chay='dang', viec='len', bat_dau=dt.datetime.now().isoformat())

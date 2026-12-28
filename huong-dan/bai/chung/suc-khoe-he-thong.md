@@ -182,7 +182,7 @@ Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu
 
 Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên dải này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
 
-Không muốn duyệt từng bản thì bấm [[Bật tự đưa lên]], nhập mật khẩu. Từ đó bản nào kiểm đạt thì tự lên, xong thì quản lý nhận tin trong CRM. Bản có đụng quyền, lương, giá, tiền quảng cáo vẫn chờ bạn bấm duyệt. Khi bạn bấm [[Quay lại bản trước]], CRM tự tắt phần này để bản vừa bỏ không lên lại.
+Không muốn duyệt từng bản thì bấm [[Bật tự đưa lên]], chọn mức rồi nhập mật khẩu. Bản nào kiểm đạt thì tự lên, xong thì quản lý nhận tin trong CRM. Có hai mức: **Tự lên, hỏi bản nhạy cảm** thì bản đụng quyền, lương, gói bán, tiền quảng cáo vẫn chờ bạn duyệt; **Tự lên tất cả** thì chỉ chờ khi ghi chú của bản nói rõ có việc bạn chưa quyết. Khi bạn bấm [[Quay lại bản trước]], CRM tự tắt phần này để bản vừa bỏ không lên lại.
 
 ## Chất lượng mã: hỏi đội làm phần mềm
 

@@ -20,7 +20,7 @@ KHONG_MANG = ('*/lich-su/*', '*/hinh/*', '*/du_an.json', '*/kich_ban.json', '*.d
 BON_PHAN = ('**Cập nhật**', '**Đã sửa lỗi**', '**Lỗi phát hiện, chưa sửa**', '**Nguy cơ còn lại**')
 TAN_CONG = 79  # số phép ít nhất của hai bộ bảo mật và tấn công, bằng IT_NHAT trong phat_hanh.py
 HEX = re.compile(r'[0-9a-f]{40}')
-TU = NHA + '/tu-dong'  # có tệp này là đang bật tự đưa lên. Chỉ root ghi được
+TU = NHA + '/tu-dong'  # có tệp này là đang bật tự đưa lên, có chữ 'het' là tự lên cả bản đụng bảng HOI. Chỉ root ghi được
 # Bản đụng tới các phần này luôn chờ chủ dự án bấm duyệt, kể cả khi đang bật tự đưa lên (CLAUDE.md mục 7). Danh sách nằm ở bản ĐÃ CÀI nên mã mới không tự gỡ được
 HOI = (('quyền, đăng nhập', ('loi/crm/*quyen*.py', 'trung_tam/tai_khoan.py', 'trung_tam/doi_tac*.py', 'trung_tam/api_doi_tac.py', 'trung_tam/so_yeu_cau.py', 'trung_tam/len_ban.py')),
        ('lương', ('trung_tam/ns_luong*.py',)),
@@ -146,11 +146,20 @@ def kiem_ban(ma, cu):
     return dict(so=so, tom=tom, ghi=re.sub(r'(?m)^Cần hỏi:.*\n?', '', ct).strip(), kiem=kq, hoi=can_hoi(ma, cu))
 
 
+def tu_het():
+    """Chủ dự án đã cho tự lên cả bản đụng quyền, lương, gói bán, bảo mật, tiền quảng cáo."""
+    try:
+        with open(TU, encoding='ascii') as f:
+            return f.read().endswith(' het')
+    except (OSError, ValueError):
+        return False
+
+
 def can_hoi(ma, cu):
     """Vì sao bản này phải chờ bấm duyệt. '' là được tự lên. Người viết ghi chú phải nói rõ 'Cần hỏi: không', thiếu dòng đó thì coi như phải hỏi.
-    Xem ghi chú của mọi bản chưa lên, không riêng bản cuối: bản cuối mang theo cả thay đổi của các bản trước nó."""
+    Mức tự lên tất cả chỉ bỏ bảng HOI: ghi chú nói rõ phải hỏi thì vẫn chờ. Xem ghi chú của mọi bản chưa lên, không riêng bản cuối: bản cuối mang theo cả thay đổi của các bản trước nó."""
     ten = chu('diff', '--name-only', '--no-renames', cu, ma, '--', *MA).splitlines()
-    ly = [nhan for nhan, mau in HOI if any(fnmatch.fnmatchcase(t, m) for t in ten for m in mau)]
+    ly = [nhan for nhan, mau in HOI if not tu_het() and any(fnmatch.fnmatchcase(t, m) for t in ten for m in mau)]
     dung = so_da_dung()
     for m in chu('rev-list', '--first-parent', f'{cu}..{ma}').splitlines():
         x = git('show', f'{m}:BAN-TIEP.md', ok=False).stdout.decode('utf-8', 'replace')

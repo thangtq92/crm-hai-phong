@@ -12,7 +12,7 @@ from .nen import Loi, nhat_ky, route
 from .so_yeu_cau import NGUOI_XEM, duoc_xem
 from .tai_khoan import kiem_mk
 
-# Bật tự đưa lên thì bản kiểm đạt tự lên, trừ bản đụng quyền, lương, giá: bản đó có 'hoi' và vẫn chờ bấm duyệt
+# Tự đưa lên có hai mức. Mức thường: bản đụng quyền, lương, giá có 'hoi' và chờ bấm duyệt. Mức tất cả (tu_het): chỉ bản có ghi chú nói rõ phải hỏi mới chờ
 YC = os.environ.get('HP_LEN_YC') or os.path.join(os.path.dirname(nen.DU_LIEU), 'len-ban')
 TT = os.environ.get('HP_LEN_TT') or '/var/lib/crm-tu-len/ra/tinh-trang.json'  # quyền root ghi, Trung tâm chỉ đọc
 CHO = 180  # giây: yêu cầu nằm quá lâu mà máy chủ chưa nhận thì cho bấm lại
@@ -48,7 +48,7 @@ def dang_lam(t):
 
 def ra(t):
     m, bat = t.get('moi') or None, dang_cho() or dang_lam(t)
-    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '',
+    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'tu_het': t.get('tu_het') if isinstance(t.get('tu_het'), bool) else None, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '',
             'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')},
             'lam': {'dang': bat, 'viec': t.get('viec') or '', 'chay': t.get('chay') or '', 'ket': t.get('ket') or '', 'canh': t.get('canh') or [], 'luc': t.get('luc') or ''}}
 
@@ -111,7 +111,7 @@ def xem(x):
 @route('POST', '/tt/api/len-ban', vai=('chu',))
 def duyet(x):
     """{viec: len|quay, ma, cu, mat_khau} -> {ok}. ma, cu là hai mã người duyệt đang nhìn thấy: khác với lúc này thì từ chối.
-    {viec: tu, bat: true|false, mat_khau} -> {ok}: bật, tắt tự đưa lên."""
+    {viec: tu, bat: true|false, het?: true|false, mat_khau} -> {ok}: bật, tắt tự đưa lên; het là tự lên cả bản đụng quyền, lương, gói bán, tiền quảng cáo."""
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         raise Loi('Chỉ người duyệt bản mới dùng được phần này', 403)
     viec, ma, cu, t = x.body.get('viec'), x.body.get('ma'), x.body.get('cu'), tinh_trang()
@@ -120,11 +120,13 @@ def duyet(x):
     if dang_cho() or dang_lam(t):
         raise Loi('Máy chủ đang đổi bản, chờ xong rồi làm tiếp', 409)
     if viec == 'tu':
-        bat = x.body['bat']
+        bat, het = x.body['bat'], x.body['bat'] and x.body.get('het') is True
+        if het and not isinstance(t.get('tu_het'), bool):
+            raise Loi('Máy chủ chưa cài mức tự lên tất cả', 409)
         if not dung_mk(x):
             raise Loi('Mật khẩu chưa đúng')
-        gui('tu', bat=bat)
-        nhat_ky(x.user['id'], 'Bật tự đưa bản mới lên' if bat else 'Tắt tự đưa bản mới lên', '')
+        gui('tu', bat=bat, het=het)
+        nhat_ky(x.user['id'], 'Bật tự đưa bản mới lên' if bat else 'Tắt tự đưa bản mới lên', 'Tất cả các bản' if het else '')
         return {'ok': True}
     dich = (t.get('moi') or {}).get('ma') if viec == 'len' else t.get('truoc')
     if not dich or ma != dich or cu != t.get('dang'):

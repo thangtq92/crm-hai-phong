@@ -239,7 +239,7 @@ try:
     r = yeu_cau(viec='quay', ma=b, cu=d)
     kt('quay lại bản trước: đổi được, lịch sử ghi đúng', r['chay'] == 'xong' and dang() == b and '**1.1 (đang chạy)**' in doc(LS) and '1.4 (đã quay lại)' in doc(LS) and doc(LS).count('(đang chạy)') == 1, (r, doc(LS)))
     # ---------- Tự đưa lên ----------
-    bat = lambda b: (ghi(YC + '/tu.json', json.dumps({'yc': 'abcdef03', 'viec': 'tu', 'bat': b})), chay('lam'))[1]  # noqa: E731
+    bat = lambda b, **k: (ghi(YC + '/tu.json', json.dumps({'yc': 'abcdef03', 'viec': 'tu', 'bat': b, **k})), chay('lam'))[1]  # noqa: E731
     r = chay('xem')
     kt('bản vừa bị bỏ không được mời lại', r['moi'] is None and r['hong_ma'] == d and not r['tu'] and dang() == b, r)
     dat(e0 := ban('1.41'))
@@ -282,7 +282,18 @@ try:
     kt('tắt được', not bat(False)['tu'] and dang() == g)
     ghi(YC + '/tu.json', json.dumps({'yc': 'abcdef03', 'viec': 'tu', 'bat': 'co'}))
     kt('yêu cầu bật sai kiểu: bỏ qua', not chay('lam')['tu'])
-    b = g
+    dat(k1 := ban('1.13', **{'trung_tam/ns_luong.py': 'x = 2\n'}))
+    r = bat(True, het='co')
+    kt('mức tất cả sai kiểu: chỉ bật mức thường, bản đụng lương vẫn chờ', dang() == g and r['tu'] and not r['tu_het'] and 'lương' in r['moi']['hoi'], r)
+    r = bat(True, het=True)
+    kt('mức tất cả: bản đụng lương tự lên', dang() == k1 and r['tu_het'] is True and r['chay'] == 'xong', r)
+    dat(k2 := ban('1.14', hoi='đổi giá bán'))
+    r = chay('xem')
+    kt('mức tất cả: ghi chú nói phải hỏi thì vẫn chờ', dang() == k1 and r['moi']['ma'] == k2 and r['moi']['hoi'] == 'đổi giá bán', r)
+    r = bat(True)
+    kt('về mức thường được', r['tu'] and r['tu_het'] is False and dang() == k1, r)
+    bat(False)
+    b = k1
     os.rename(GH, GH + '.x')
     r = chay('xem')
     kt('GitHub không tới được: báo rõ, không mất tình trạng cũ', r['loi'] and r['dang'] == b, r)

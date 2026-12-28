@@ -18,7 +18,7 @@ import tarfile
 import tempfile
 import time
 
-from tl_chung import CAI, CHAY, HEX, KHONG_MANG, LICH_SU, MA, NHA, RA, TAM, THU, TU, YC, Dung, chu, doc, git, khoe, kiem_ban, lay, ma_ban, moi_nhat, tinh_trang
+from tl_chung import CAI, CHAY, HEX, KHONG_MANG, LICH_SU, MA, NHA, RA, TAM, THU, TU, YC, Dung, chu, doc, git, khoe, kiem_ban, lay, ma_ban, moi_nhat, tinh_trang, tu_het
 
 
 def xem():
@@ -34,9 +34,9 @@ def xem():
                            sua=chu('log', '--no-merges', '--format=%s', '-n', '60', f'{cu}..{ma}', '--', *MA, 'huong-dan').splitlines())
             except Dung as e:
                 vuong = str(e)
-        tinh_trang(dang=cu, truoc=truoc, moi=moi, vuong=vuong, dang_kiem=cho, loi='', tu=os.path.exists(TU), xem_luc=dt.datetime.now().isoformat(timespec='seconds'))
+        tinh_trang(dang=cu, truoc=truoc, moi=moi, vuong=vuong, dang_kiem=cho, loi='', tu=os.path.exists(TU), tu_het=tu_het(), xem_luc=dt.datetime.now().isoformat(timespec='seconds'))
     except (Dung, subprocess.TimeoutExpired) as e:
-        tinh_trang(dang=cu, truoc=truoc, tu=os.path.exists(TU), loi=str(e) if isinstance(e, Dung) else 'GitHub trả lời quá chậm')
+        tinh_trang(dang=cu, truoc=truoc, tu=os.path.exists(TU), tu_het=tu_het(), loi=str(e) if isinstance(e, Dung) else 'GitHub trả lời quá chậm')
 
 
 # ---------- Đóng gói, đổi bản ----------
@@ -195,7 +195,7 @@ def lam():
         except ValueError:
             continue
         if isinstance(y, dict) and y.get('viec') == 'tu' and isinstance(y.get('bat'), bool):
-            dat_tu(y['bat'])
+            dat_tu(y['bat'], y.get('het') is True)
         elif isinstance(y, dict) and y.get('viec') in ('len', 'quay') and all(HEX.fullmatch(str(y.get(k))) for k in ('ma', 'cu')) and re.fullmatch(r'[0-9a-f-]{8,40}', str(y.get('yc'))):
             ds.append(y)
     if not ds:
@@ -205,10 +205,10 @@ def lam():
     xem()
 
 
-def dat_tu(bat):
+def dat_tu(bat, het=False):
     if bat:
         with open(TU, 'w') as f:
-            f.write(dt.datetime.now().isoformat(timespec='seconds'))
+            f.write(dt.datetime.now().isoformat(timespec='seconds') + (' het' if het else ''))
     elif os.path.exists(TU):
         os.remove(TU)
 

@@ -12,6 +12,7 @@ Chủ dự án yêu cầu ngày 28/12/2026. **Đã cài lên máy chủ thật n
 Chủ dự án yêu cầu ngày 29/12/2026. Mặc định tắt. Người duyệt bật bằng nút Bật tự đưa lên ở thẻ Lịch sử Golive, có nhập mật khẩu; công tắc là tệp `tu-dong` chỉ root ghi được.
 - Đang bật thì lượt xem 3 phút một lần gặp bản đủ mọi điều kiện sẽ đưa lên luôn, cùng đường với bấm duyệt.
 - Vẫn chờ bấm duyệt khi: ghi chú của bất kỳ bản nào chưa lên thiếu dòng `Cần hỏi: không`; mã đụng tệp trong bảng `HOI` của `tl_chung.py` (quyền, đăng nhập, lương, gói bán, bảo mật, tiền quảng cáo). Đổi giá nằm rải nhiều tệp nên máy không tự nhận ra hết: người viết ghi chú phải khai.
+- Mức Tự lên tất cả (chủ dự án yêu cầu ngày 29/12/2026, tệp `tu-dong` có chữ `het` ở cuối): bỏ qua bảng `HOI`. Ghi chú có `Cần hỏi: <lý do>` hoặc thiếu dòng đó thì vẫn chờ. Người viết ghi chú phải khai thật: việc chủ dự án chưa quyết về giá, lương, quyền, ghi vào đơn thật, tiền quảng cáo thì không được ghi `không`. Muốn có mức này phải chạy lại `cai.sh` trên máy chủ.
 - Bản lên hỏng một lần thì không tự thử lại. Bấm Quay lại bản trước thì tự tắt phần này.
 - Lên xong, CRM nhắn quản lý. Lên hỏng hoặc có bản phải duyệt thì nhắn người duyệt (`len_ban.soi`).
 - Ai ghi được vào `main` là đưa được mã lên máy thật: tài khoản GitHub phải bật đăng nhập hai lớp, giữ ít người có quyền ghi.
