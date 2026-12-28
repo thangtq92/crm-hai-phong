@@ -1,7 +1,7 @@
 'use strict';
 /* Tồn kho, xuất nhập tồn, combo, khuyến mại lấy từ POS Cake. Chỉ xem */
 (() => {
-  const TAB = [['', 'Tồn kho'], ['xnt', 'Xuất nhập tồn'], ['combo', 'Combo'], ['km', 'Khuyến mại']];
+  const TAB = [['', 'Tồn kho'], ['xnt', 'Xuất nhập tồn'], ['nhap', 'Gợi ý nhập'], ['combo', 'Combo'], ['km', 'Khuyến mại']];
   const TT = { con: ['Còn hàng', 'tot'], sap: ['Sắp hết', 'chu-y'], thieu: ['Thiếu màu, size', 'chu-y'], het: ['Hết hàng', 'xau'], ngung: ['Ngừng bán', ''], an: ['Chưa rõ số', ''] };
   const LOC = [['', 'Tất cả', 'tat_ca'], ['con', 'Còn hàng'], ['sap', 'Mẫu sắp hết'], ['thieu', 'Thiếu màu, size'], ['het', 'Mẫu hết hàng'], ['ve', 'Đang hoàn về'], ['ngung', 'Ngừng bán']];
   const HINH = { '': ['hop', 'xanh'], con: ['xong', 'la'], sap: ['dong_ho', 'vang'], thieu: ['cot', 'cam'], het: ['canh', 'do'], ve: ['lui', 'tim'], ngung: ['dong', 'xam'] };
@@ -18,7 +18,7 @@
       ve(el, html`<div class="dau"><div><h1>Tồn kho</h1><p data-luc>Số lấy từ POS Cake</p></div></div>
         <div class="tab gach" role="group" aria-label="Phần">${TAB.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-bao></div><div data-than></div>`);
       on(el, 'click', '[data-phan]', b => App.diToi('pos-kho', duong({ tab: b.dataset.phan })));
-      await (tab === 'xnt' ? veXNT : tab ? veUuDai : veTon)($('[data-than]', el), q, tab, d => baoTinh(el, d));
+      await (tab === 'xnt' ? veXNT : tab === 'nhap' ? NhapHang.ve : tab ? veUuDai : veTon)($('[data-than]', el), q, tab, d => baoTinh(el, d));
     },
   });
 
