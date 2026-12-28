@@ -18,7 +18,7 @@ Trước hết, phân biệt hai loại vai:
 
 ## Nhìn nhanh ai đang có quyền gì
 
-Mở màn Tài khoản trong phần quản trị. Chủ hệ thống và Quản trị nhân sự dùng được màn này.
+Mở màn Tài khoản trong phần quản trị. Chủ hệ thống và Quản trị nhân sự dùng được màn này. Menu dài thì bấm tên nhóm để gập lại, máy nhớ cho lần sau.
 
 :::hinh ht-tai-khoan Màn Tài khoản
 tim | Ô tìm và hai ô lọc | Tìm theo tên, lọc theo dự án hoặc trạng thái.

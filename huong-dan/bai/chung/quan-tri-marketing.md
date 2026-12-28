@@ -5,7 +5,7 @@ tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong d�
 ai: quanly, giam_doc, truong_nhom, marketing
 man: chien-dich, lich-noi-dung, kpi, rui-ro, cuoc-hop
 tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js
-tiep: du-an-dich-vu, giao-viec-theo-muc-tieu, viec-duoc-giao
+tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
 
@@ -70,13 +70,14 @@ CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
 ## Chỉ số tháng
 
 :::hinh mkt-chi-so Màn Chỉ số
+ky | [[Tuần]], [[Tháng]], [[Quý]], [[Năm]] | Đang mở kỳ tháng. Các kỳ khác tự cộng từ số tuần.
 nhap | [[Nhập số tuần]] | Nhập số riêng của từng tuần, không cộng dồn.
 thanh | So với mục tiêu | Vạch đứng là mức tới nay phải đạt. Thanh chưa tới vạch là chậm.
 muc | Đánh giá | Đúng tiến độ, hơi chậm hay chậm.
 dong | Một chỉ số | Bấm để xem biểu đồ từng tuần và 6 tháng gần đây.
 :::
 
-Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, tháng sau bấm [[Chép tháng trước]]. Số bài đăng đúng hẹn CRM tự đếm từ Lịch nội dung.
+Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, tháng sau bấm [[Chép tháng trước]]. Số bài đăng đúng hẹn CRM tự đếm từ Lịch nội dung. Xem quý, năm và gắn chỉ số với hợp đồng thì đọc [Chỉ số theo tuần, tháng, quý, năm](chi-so-cac-ky).
 
 | Cách tính | Dùng cho |
 |---|---|
@@ -108,6 +109,8 @@ tuan | Bài tuần này | Bài viền đỏ là quá ngày mà chưa đăng.
 :::
 
 Ngay bên dưới là [[Cần làm ngay]]: mỗi dòng một việc, có nút tới thẳng chỗ xử lý.
+
+Khối [[Điểm mù]] gom những chỗ dễ bỏ sót của cả dự án: hợp đồng, yêu cầu của khách, chỉ số, hồ sơ, nguồn lực. Mỗi dòng nói vì sao cần để ý, bấm vào để tới đúng màn. Bạn chỉ thấy phần mình có quyền xem.
 
 :::do
 Sáng thứ Hai: nhập số tuần trước ở Chỉ số, cập nhật kết quả chiến dịch, mở Tổng quan xem lý do, rồi mới họp. Báo cáo tuần tự có thêm chiến dịch, bài và chỉ số.

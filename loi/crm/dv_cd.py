@@ -126,7 +126,7 @@ def day_du(x, ds):
     kpi, hm, bai = {}, {}, {}
     for k in rows(x.db.execute(f'SELECT id,cd_id,ten,don_vi,muc,thuc FROM dv_cd_kpi WHERE cd_id IN({o}) ORDER BY id', ids)):
         kpi.setdefault(k.pop('cd_id'), []).append(k)
-    for r in x.db.execute(f"SELECT cd_id,COUNT(*),SUM(tt=3),SUM(tt<3 AND han<>'' AND han<?) FROM dv_hm WHERE bo=0 AND cd_id IN({o}) GROUP BY 1", (nay, *ids)):
+    for r in x.db.execute(f"SELECT cd_id,COUNT(*),SUM(tt=3),SUM(tt<2 AND ben='hp' AND han<>'' AND han<?) FROM dv_hm WHERE bo=0 AND cd_id IN({o}) GROUP BY 1", (nay, *ids)):
         hm[r[0]] = tuple(r)[1:]
     for r in x.db.execute(f'SELECT cd_id,COUNT(*),SUM(tt=5) FROM dv_bai WHERE bo=0 AND cd_id IN({o}) GROUP BY 1', ids):
         bai[r[0]] = tuple(r)[1:]

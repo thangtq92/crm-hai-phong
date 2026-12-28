@@ -33,18 +33,25 @@ try:
             except Exception: pass
             time.sleep(.3)
         else: sys.exit(f'Dự án {d} không khởi động được')
-    ps = []
-    for i in range(3):
-        f = os.path.join(T, f'kb{i}.json'); json.dump(kb[i::3], open(f, 'w', encoding='utf-8'), ensure_ascii=False)
-        ps.append((kb[i::3], subprocess.Popen(['node', os.path.join(W, 'cong-cu', 'chup.mjs'), f, os.path.join(T, 'anh')], env={**os.environ, 'CONG': cong, 'GIAY': '160'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
-    for ds, q in ps:
-        ra = q.communicate(timeout=175)[0].decode('utf-8', 'replace'); kq = [json.loads(json.loads('"' + x + '"')) for x in re.findall(r'"XEM ((?:[^"\\]|\\.)*)"', ra)]
-        co = {r['ten']: r for r in kq}
-        if 'HỎNG' in ra or 'QUÁ GIỜ' in ra: print(ra[-600:])
-        for k in ds:
-            r = co.get(k['ten'])
-            if not r or r['loi'] or not r['trang']: hong += 1; print('HỎNG', k['ten'], r or 'thiếu kết quả')
-            else: print('đạt', k['ten'], r['trang'], 'màn')
+    def chay(nhom):
+        """[(kịch bản, kết quả hoặc None)] của mọi lượt, mỗi nhóm một trình duyệt chạy cùng lúc."""
+        ps, ra = [], []
+        for i, ds in enumerate(nhom):
+            f = os.path.join(T, f'kb{i}.json'); json.dump(ds, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+            ps.append((ds, subprocess.Popen(['node', os.path.join(W, 'cong-cu', 'chup.mjs'), f, os.path.join(T, 'anh')], env={**os.environ, 'CONG': cong, 'GIAY': '160'}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
+        for ds, q in ps:
+            chu = q.communicate(timeout=175)[0].decode('utf-8', 'replace'); co = {r['ten']: r for r in (json.loads(json.loads('"' + x + '"')) for x in re.findall(r'"XEM ((?:[^"\\]|\\.)*)"', chu))}
+            if 'HỎNG' in chu or 'QUÁ GIỜ' in chu: print(chu[-600:])
+            ra += [(k, co.get(k['ten'])) for k in ds]
+        return ra
+    kq = chay([kb[i::3] for i in range(3)])
+    # Trang tự tải lại giữa chừng (vừa có bản mới, máy bận) thì mất trạng thái: chạy lại riêng đúng lượt đó một lần, vẫn thiếu mới tính là hỏng
+    if thieu := [k for k, r in kq if not r]:
+        print('Chạy lại', len(thieu), 'lượt chưa có kết quả'); lai = {k['ten']: r for k, r in chay([[k | {'cho': 4000} for k in thieu]])}
+        kq = [(k, r or lai.get(k['ten'])) for k, r in kq]
+    for k, r in kq:
+        if not r or r['loi'] or not r['trang']: hong += 1; print('HỎNG', k['ten'], r or 'thiếu kết quả')
+        else: print('đạt', k['ten'], r['trang'], 'màn')
 finally:
     p.terminate()
 print('XEM MÀN:', 'ĐẠT HẾT' if not hong else f'{hong} chỗ hỏng'); sys.exit(1 if hong else 0)

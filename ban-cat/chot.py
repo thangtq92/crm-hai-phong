@@ -53,7 +53,6 @@ bo_kiem.append(('Phân luồng, chống ghi trùng', B, r'trung_tam\kiem\phan_lu
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
-bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
 bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', [], 0))
 bo_kiem.append(('Link từng màn, chặn Google', B, r'trung_tam\kiem\xem_man_kiem.py', [], 0))
@@ -64,6 +63,7 @@ bo_kiem.append(('Tổng quan 360', B, r'trung_tam\kiem\toan_canh_kiem.py', [], 0
 bo_kiem += [(f'Nhân sự: {t}', B, rf'trung_tam\kiem\ns_{f}_kiem.py', [], 0) for f, t in (('cham_cong', 'chấm công'), ('bang_cong', 'bảng công'), ('don_tu', 'đơn từ'), ('ho_so', 'hồ sơ'), ('kiem_nhiem', 'kiêm nhiệm nhiều phòng'), ('chuc_danh', 'chức danh'), ('luong', 'bảng lương'), ('quyen', 'phân quyền'))]
 bo_kiem.append(('Gửi tin, giao việc, theo dõi', B, r'trung_tam\kiem\gui_giao_kiem.py', [], 0))
 bo_kiem.append(('Mục tiêu, giao việc', B, r'trung_tam\kiem\muc_tieu_kiem.py', [], 0))
+bo_kiem.append(('Mục tiêu theo cây, nhịp, phiếu rà', B, r'trung_tam\kiem\mt_sau_kiem.py', [], 0))
 bo_kiem.append(('Phiếu việc, bảng việc', B, r'trung_tam\kiem\viec_day_du_kiem.py', [], 0))
 bo_kiem.append(('Dự án Dịch vụ: tạo, giao việc, tiến độ', B, r'trung_tam\kiem\viec_dv_kiem.py', [], 0))
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
@@ -81,6 +81,7 @@ bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
+bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))  # gần cuối: bài này nén, mã hóa thật, chạy lúc máy bớt dồn
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 os.environ['HP_CANH_MA'] = os.path.join(nguon, 'ban-cat', 'canh')
 os.environ['HP_KHACH_MA'] = os.path.join(nguon, 'ban-cat', 'khach')  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn

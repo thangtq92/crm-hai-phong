@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, media_bao
+from . import bao_tin, dich_vu as dv, dv_bai, dv_hd, dv_kpi, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -31,9 +31,21 @@ def buoc(db, b, q):
     return {'tt': h['tt'], 'v': h['v']}
 
 
-def toan_canh(db):
+def trong_ky(db, ky):
+    """Số đo của một kỳ, làm nguồn cho Mục tiêu ở Trung tâm. Đúng hạn tính theo lúc đội gửi duyệt: khách trả lời chậm không phải lỗi của đội.
+    lan_dau: nghiệm thu mà chỉ gửi duyệt một lần. kpi: chỉ số của tháng mới nhất trong kỳ, chỉ đếm chỉ số đã có mức và có số."""
+    nay = hom_nay()
+    het, sau = min(ky[1], nay), cong_ngay(ky[1], 1)
+    r = one(db.execute("""SELECT COALESCE(SUM(han>=? AND han<=?),0) den_han, COALESCE(SUM(han>=? AND han<=? AND tt>0 AND substr(CASE WHEN gui_luc<>'' THEN gui_luc ELSE xong_luc END,1,10) BETWEEN '1' AND han),0) dung_han,
+        COALESCE(SUM(tt=3 AND xong_luc>=? AND xong_luc<?),0) nghiem_thu, COALESCE(SUM(tt=3 AND xong_luc>=? AND xong_luc<? AND lan<2),0) lan_dau, COALESCE(SUM(han>=? AND han<=?),0) trong_ky,
+        COUNT(DISTINCT CASE WHEN tt<3 THEN lam_id END) nguoi, COALESCE(SUM(tt<3),0) con FROM dv_hm WHERE bo=0""", (ky[0], het, ky[0], het, ky[0], sau, ky[0], sau, *ky)))
+    kpi = [k['muc_do'] for k in dv_kpi.thang(db, het[:7], nay) if k['muc_do'] != 'xam'] if ky[0] <= nay else []
+    return r | {'kpi': len(kpi), 'kpi_dat': kpi.count('la')}
+
+
+def toan_canh(db, ky=None):
     sap = rows(db.execute("SELECT ten,han,tt FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' ORDER BY han,id LIMIT 5"))
-    return dv.tong(db) | {'khach': dv.TEN_KHACH, 'sap': sap}
+    return dv.tong(db) | {'khach': dv.TEN_KHACH, 'sap': sap, 'ky': trong_ky(db, ky) if ky else None}
 
 
 def nguoi(db, ky):
@@ -42,6 +54,30 @@ def nguoi(db, ky):
     return [dict(r) | khong for r in db.execute("""SELECT u.id, u.name ten, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<?),0) qua_han, COALESCE(SUM(h.tt=0 AND h.han=?),0) viec_nay,
         COALESCE(SUM(h.tt=0 AND (h.han='' OR h.han>?)),0) sap, COALESCE(SUM(h.xong_luc>=? AND h.xong_luc<?),0) xong
         FROM users u LEFT JOIN dv_hm h ON h.lam_id=u.id AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY u.name""", (nay, nay, nay, ky[0], cong_ngay(ky[1], 1)))]
+
+
+def _hop_tac(db, ng):
+    """Yêu cầu của khách và hợp đồng cho chuông → [(người, tin)]. Mỗi người nhiều nhất hai dòng, mỗi việc báo một lần (Trung tâm nhớ mã đã báo; việc chuyển mức thì đổi mã nên được báo lại). Không ghi tên khách, tên hợp đồng, số tiền.
+    Loại tin là dv_rr, "Rủi ro, vấn đề tới hạn xử lý": loại Trung tâm chưa khai thì bị bỏ qua, tin sẽ không tới ai."""
+    yc, hd = dv_yc.can_nhac(db), dv_hd.can_nhac(db)
+    vao, giao, xem_hd, giu_hd = set(ng.co('phoi-hop')), ng.co('hm_giao', 'phoi-hop'), set(ng.co('hop-dong', 'xem_het')), ng.co('hd_sua', 'hop-dong', 'xem_het')
+    cua_yc, cua_hd = {}, {}
+    for k in ('qua', 'hen', 'bao', 'moi'):
+        for y in yc[k]:
+            for u in [y['xl_id']] if y['xl_id'] in vao else giao:
+                cua_yc.setdefault(u, {}).setdefault(k, []).append(y['id'])
+    for k in ('han', 'ky'):
+        for h in hd[k]:
+            for u in [h['lam_id']] if h['lam_id'] in xem_hd else giu_hd:
+                cua_hd.setdefault(u, {}).setdefault(k, []).append(h['id'])
+    for d in hd['dot']:
+        for u in ng.co('hd_tien', 'hop-dong', 'xem_het'):
+            cua_hd.setdefault(u, {}).setdefault('dot', []).append(d['id'])
+    for khoa, cua, chu, tieu, duong in (('dv_yc', cua_yc, {'qua': 'quá hạn trả lời', 'hen': 'qua ngày hẹn chưa xong', 'bao': 'đã xong chưa báo lại', 'moi': 'mới, chờ trả lời'}, 'yêu cầu phía khách cần xử lý', {'qua': '#phoi-hop?tab=yc&tt=qua', 'hen': '#phoi-hop?tab=yc&tt=hen', 'bao': '#phoi-hop?tab=yc&tt=bao', 'moi': '#phoi-hop?tab=yc&tt=tra'}),
+                                        ('dv_hd', cua_hd, {'han': 'hợp đồng tới hạn báo trước', 'ky': 'cam kết chưa đủ hoặc chưa ghi', 'dot': 'đợt thanh toán tới hạn'}, 'việc hợp đồng tới hạn', {'han': '#hop-dong', 'ky': '#hop-dong?tab=ky', 'dot': '#hop-dong?tab=tien'})):
+        for u, k in cua.items():
+            co = [i for i in chu if i in k]
+            yield u, bao_tin.mo(khoa, 'dv_rr', [u], [f'{i}{n}' for i in co for n in k[i]], f'{sum(len(k[i]) for i in co)} {tieu}', ', '.join(f'{len(k[i])} {chu[i]}' for i in co) + '.', duong[co[0]], 'Xem', 24 * 60)
 
 
 def tin(db):
@@ -56,7 +92,7 @@ def tin(db):
             ds.append(bao_tin.mo('dv_duyet', 'dv_duyet', [u], cua, f'{len(cua)} hạng mục chờ bạn duyệt', '', '#cho-duyet', 'Duyệt ngay', 30))
     if khach:
         ds.append(bao_tin.mo('dv_khach', 'dv_khach', ng.co('hm_khach'), khach, f'{len(khach)} hạng mục chờ {dv.TEN_KHACH} duyệt', 'Khách trả lời thì ghi kết quả vào hạng mục.', '#cho-duyet?tab=khach', 'Xem', 24 * 60))
-    tre = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' AND han<?", (nay,))]
+    tre = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt<2 AND ben='hp' AND han<>'' AND han<?", (nay,))]
     if tre:
         ds.append(bao_tin.mo('dv_tre', 'dv_tre', ng.co('hm_giao'), tre, f'{len(tre)} hạng mục đang trễ hạn', '', '#ke-hoach?tt=tre', 'Xem', 24 * 60))
     vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]
@@ -79,5 +115,6 @@ def tin(db):
     for u, ids in rr.items():
         if u in ng.q:
             ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=tre', 'Xem', 24 * 60))
-    ds += media_bao.tin(db, ng, bao_tin.mo)
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {**media_bao.nhan(ng), 'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted(rr), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    hop_tac = list(_hop_tac(db, ng))
+    ds += [t for _, t in hop_tac]
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

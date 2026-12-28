@@ -8,16 +8,17 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import du_an, media_bao, quyen
-from .core import bay_gio, hom_nay, rows
+from . import du_an, quyen
+from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
-from .nguon import cau_hinh, pancake as pc
+from .nguon import cau_hinh, dc_theo, pancake as pc
 
 CHO_NHAN = 30    # phút: khách chờ lâu hơn mới báo quản lý
 NGAY_NHAN = 3    # chỉ nhắc khách mới vào mấy ngày gần đây, khách tồn từ lâu đã có ở màn Việc hôm nay
 DUNG_POS = 30    # phút không lấy được đơn thì báo
 TRUOC_HEN = 10   # phút nhắc trước giờ hẹn
 TOI_DA = 500     # số mã việc nhiều nhất gửi kèm một tin
+NGHI_LECH = 1200  # đơn lệch với POS Cake: gộp một tin, mỗi ngày nhiều nhất một lần
 NGHI_QL = 60     # quản lý: cùng một loại, ít nhất chừng này phút mới báo lại
 
 
@@ -164,12 +165,19 @@ def _pos_dung(db, ng):
              'Khóa kết nối không dùng được nữa, cần dán khóa mới.' if ch.get('dung') else 'Đơn mới có thể chưa về CRM.', '#ket-noi', 'Mở kết nối', chu=True)
 
 
-def _media(db, ng):
-    return media_bao.tin(db, ng, mo)
+def _pos_lech(db, ng):
+    """Đơn lệch với POS Cake để quá lâu mà chưa ai xử lý xong. Chỉ báo người vừa xem được số cả đội vừa sửa được."""
+    ds = dc_theo.qua_lau(db)
+    if not ds:
+        return
+    dau, tien, so_moi = ds[0]['ngay'], sum(abs(r['tien']) for r in ds), sum(r['tt'] == 'moi' for r in ds)
+    cuoi = min(ds[-1]['ngay'], (dt.date.fromisoformat(dau) + dt.timedelta(days=30)).isoformat())  # màn Đối chiếu xem mỗi lần tối đa 31 ngày
+    yield mo('pos_lech', 'pos_lech', ng.co('bc_hieu_qua', 'xem_het', 'ghi'), [r['khoa'] for r in ds], f'{len(ds)} đơn lệch với POS Cake quá {dc_theo.LAU} ngày',
+             (f'Chênh {tien_vn(tien)}. ' if tien else '') + (f'{so_moi} đơn chưa ai nhận xử lý.' if so_moi else 'Đã có người nhận, chưa xong.'), f'#pos-doi-chieu?ky=chon&tu={dau}&den={cuoi}&xl=mo', 'Xem đơn lệch', NGHI_LECH)
 
 
-PHAN = (_chua_nhan, _toi_gio, _phieu_cham, _media)
-PHAN_POS = (_don_vuong, _khong_sang, _pos_dung)  # chỉ dự án nối POS Cake mới có các bảng này
+PHAN = (_chua_nhan, _toi_gio, _phieu_cham)
+PHAN_POS = (_don_vuong, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
 
 
 def _thu(fn, mac):
@@ -187,10 +195,10 @@ def tat_ca(db, moc):
     co = lambda *k: ng.co(*k)  # noqa: E731
     kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {
         'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'),
-        'tom_tat': co('khach_giao', 'bc_doanh_so'), **media_bao.nhan(ng)}}
+        'tom_tat': co('khach_giao', 'bc_doanh_so')}}
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:
-        kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu')}
+        kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu'), 'pos_lech': co('bc_hieu_qua', 'xem_het', 'ghi')}
     m = _thu(lambda: _khach_moi(db, moc.get('nk')), None)
     kq['moc']['nk'] = m[0] if m else moc.get('nk')
     kq['su_kien'] += m[1] if m else []

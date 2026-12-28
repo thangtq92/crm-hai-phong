@@ -73,7 +73,7 @@ def lap(db, user, b):
         han = _ky(h['han'], cach, n, goc['han'])
         if han in co:
             continue
-        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio', 'cd_id')}, 'khach_duyet': bool(h['khach_duyet']),
+        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
                               'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1
@@ -156,6 +156,6 @@ def tuan(db, ngay='', khach=False):
         return {'so': db.execute('SELECT COUNT(*) ' + c, a).fetchone()[0], 'ds': rows(db.execute(f"""SELECT h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.uu,h.vuong,h.vuong_luc,h.xong_luc,h.gui_luc,h.duyet_luc,h.link,h.khach_duyet,g.ten gd
             {c} ORDER BY {xep} LIMIT 60""", a))}
     return {'tu': tu, 'den': cong_ngay(het, -1), 'nay': nay, 'tong': dv.tong(db), 'xong': lay('h.tt=3 AND h.xong_luc>=? AND h.xong_luc<?', tu, het, xep='h.xong_luc'),
-            'gui': lay('h.tt IN(1,2) AND h.gui_luc>=? AND h.gui_luc<?', tu, het, xep='h.gui_luc'), 'khach': lay('h.tt=2', xep='h.duyet_luc'), 'tre': lay("h.tt<3 AND h.han<>'' AND h.han<?", nay, xep='h.han'),
+            'gui': lay('h.tt IN(1,2) AND h.gui_luc>=? AND h.gui_luc<?', tu, het, xep='h.gui_luc'), 'khach': lay('h.tt=2', xep='h.duyet_luc'), 'tre': lay("h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?", nay, xep='h.han'),
             'nay_ds': lay("h.tt<3 AND h.han>=? AND h.han<?", max(tu, nay), het, xep='h.han'),
             'vuong': lay("h.tt=0 AND h.vuong<>''", xep='h.vuong_luc'), 'toi': lay("h.tt<3 AND h.han>=? AND h.han<?", max(het, nay), sau, xep='h.han')}
