@@ -120,6 +120,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - Ngoài ca: ngoài giờ của ca (nghỉ trưa vẫn tính trong ca), ngày nghỉ, ngày lễ, buổi có đơn nghỉ đã duyệt; đơn đi muộn, về sớm dời giờ theo đơn. Đã bấm Bắt đầu mà chưa Kết thúc thì vẫn là đang làm, tối đa 4 giờ sau giờ tan. Hồ sơ để trống ca thì theo ca mặc định như chấm công.
 - Không biết ca thì vẫn kêu: chưa có hồ sơ nhân viên, hồ sơ không phải chấm công, ca qua đêm, hoặc phần tính bị lỗi.
 - `bao_gop()` chạy mỗi phút: ai vào ca hoặc bấm Bắt đầu thì nhận một tin `dau_ca` "Có n tin tới lúc bạn nghỉ". Tin đã đọc lúc nghỉ không đếm. Nơi khác tự `UPDATE tb_tin SET luc` để nhắc lại thì gọi thêm `gio_nghi.dat_lai(d, ids)`.
+- Công tắc chung: Cài đặt hệ thống > Giờ làm, khóa `gio_nghi` của `cai_dat_ht` (1 bật, mặc định; 0 tắt), chỉ Chủ hệ thống đổi qua `POST /tt/api/cai-dat-ht`. Tắt thì `ngoai_ca()` luôn rỗng nên mọi tin kêu ngay; tin đang im được `vua_tat()` báo gộp ngay một lần và chuyển sang `xong`, đầu ca không báo lại. Thẻ Ngoài giờ không phụ thuộc công tắc.
 - `GET /tt/api/ns/ngoai-gio?thang=&trang=&moi=` (`ngoai_gio.py`): `{thang, nay, tu, tong, nguoi, ds:[{nv, phut, so_ngay, ngay_nghi, them, ngay:[{ngay, vao, ra, phut, nghi}]}]}`. Quyền `N.duoc_xem` như Bảng công, không có người dưới quyền thì 403. Xếp theo tên, không xếp hạng, không nối vào công hay lương.
 
 ## Chặn truy cập lạ (28/12)

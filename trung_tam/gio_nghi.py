@@ -4,8 +4,9 @@ Cột tb_tin.im: '' tin kêu bình thường; 'cho' đang im, chờ đầu ca; '
 Im nhầm hại hơn kêu nhầm, nên: loại nào không có trong IM thì luôn kêu, mức Gấp luôn kêu, không biết ca của ai thì người đó luôn nhận chuông như thường."""
 import datetime as dt
 import logging
+import threading
 
-from . import nen
+from . import cai_dat_ht, nen
 from . import ns_nen as N
 from .nen import ghi, rows
 
@@ -14,6 +15,12 @@ IM = frozenset(('nhac_ten', 'viec_chat', 'viec_moi', 'viec_han', 'viec_kq', 'vie
                 'don_kq', 'don_cho', 'phieu_luong', 'luong_cho', 'hop_dong', 'tom_tat', 'cuoi_ngay', 'cong_ty'))
 TU_KEU = ('thu:', 'dau-ca:')  # khóa của chuông thử và tin gộp đầu ca
 THEM_GIO, DAI_NHAT = 4, 10    # đã bấm Bắt đầu mà chưa Kết thúc: coi là còn làm tới 4 giờ sau giờ tan, hoặc 10 giờ từ lúc bấm
+_khoa_gop = threading.Lock()  # vòng nền và lúc bấm tắt cùng báo gộp thì phải lần lượt, kẻo báo đôi
+
+
+def bat():
+    """Công tắc chung ở Cài đặt hệ thống. Tắt thì coi như không ai ngoài ca: mọi tin kêu ngay."""
+    return bool(cai_dat_ht.lay()['gio_nghi'])
 
 
 def im_duoc(loai, muc, khoa=''):
@@ -41,9 +48,9 @@ def _con_lam(cham, het, luc):
 
 
 def ngoai_ca(ids, luc=None):
-    """Tập tài khoản biết chắc là đang ngoài ca. Không hồ sơ, không phải chấm công, chưa vào làm, ca khai lạ, hoặc đọc lỗi: không có trong tập, tức là vẫn kêu."""
+    """Tập tài khoản biết chắc là đang ngoài ca. Không hồ sơ, không phải chấm công, chưa vào làm, ca khai lạ, đọc lỗi, hoặc công tắc đang tắt: không có trong tập, tức là vẫn kêu."""
     try:
-        return _ngoai_ca(sorted(set(ids)), luc or N.gio())
+        return _ngoai_ca(sorted(set(ids)), luc or N.gio()) if bat() else set()
     except Exception:  # noqa: BLE001 - thà kêu thừa còn hơn im nhầm
         logging.exception('Không tính được giờ nghỉ')
         return set()
@@ -99,6 +106,19 @@ def dat_lai(d, ids):
 
 def bao_gop():
     """Vòng của thong_bao gọi mỗi phút: ai đã vào ca, hoặc bấm Bắt đầu, mà còn tin im thì báo gộp đúng một lần. Tin đã đọc trong lúc nghỉ thì không nhắc nữa."""
+    with _khoa_gop:
+        _bao_gop()
+
+
+def vua_tat():
+    """Vừa tắt công tắc: tin đang im được báo gộp ngay. Lỗi thì vòng nền làm lại sau một phút, công tắc vẫn đã tắt."""
+    try:
+        bao_gop()
+    except Exception:  # noqa: BLE001
+        logging.exception('Chưa báo gộp được lúc tắt giờ nghỉ')
+
+
+def _bao_gop():
     from . import thong_bao
     ds = rows(nen.db().execute("SELECT id,tai_khoan_id tk,muc,tieu,doc FROM tb_tin WHERE im='cho' ORDER BY id"))
     if not ds:

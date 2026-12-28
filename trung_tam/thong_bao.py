@@ -262,7 +262,7 @@ def cach(x):
 
 def _mo_ta(k):
     v = LOAI[k]
-    return {'loai': k, 'nhom': v[0], 'ten': v[1], 'mo': v[2], 'icon': v[3], 'mau': v[4], 'ai': v[6], 'im': k in gio_nghi.IM}
+    return {'loai': k, 'nhom': v[0], 'ten': v[1], 'mo': v[2], 'icon': v[3], 'mau': v[4], 'ai': v[6], 'im': k in gio_nghi.IM and gio_nghi.bat()}
 
 
 @route('POST', '/tt/api/tb/cach')

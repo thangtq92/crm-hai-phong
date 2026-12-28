@@ -239,3 +239,43 @@ with May(8791) as m:
     kt('không kèm lương, điểm, thứ hạng', not {'luong', 'hang', 'diem'} & set(r))
     kt('phân trang, tháng bậy', hr.get(D + '&moi=10&trang=2')[1]['ds'] == [] and hr.get(D + '&moi=7')[0] == 400 and hr.get(T + 'ns/ngoai-gio?thang=2026-13')[0] == 400)
     kt('tháng chưa tới thì trống', hr.get(T + 'ns/ngoai-gio?thang=2027-05')[1]['ds'] == [])
+    # ---------- Công tắc ở Cài đặt hệ thống ----------
+    CD = T + 'cai-dat-ht'
+
+    def dat(v, ai=chu):
+        ma = ai.post(CD, {'khoa': 'gio_nghi', 'gia_tri': v})[0]
+        thong_bao.cai_dat_ht._kho = None  # bài kiểm là tiến trình khác, phải tự đọc lại
+        return ma
+    muc_im = lambda: {i['loai'] for i in a.get(T + 'tb/cach')[1]['ds'] if i['im']}  # noqa: E731
+    m.gio('2026-12-29T20:00:00')
+    don()
+    kt('công tắc mặc định bật', chu.get(CD)[1]['gio_nghi'] == 1 and chu.get(CD)[1]['chon']['gio_nghi'] == [0, 1] and muc_im())
+    for i in range(3):
+        thong_bao.bao('viec_moi', ai('a'), f'Đang im {i}', khoa=f'ct:{i}')
+    thong_bao.bao('viec_moi', ai('b'), 'Đã đọc lúc nghỉ', khoa='ct:b')
+    b.post(T + 'tb/doc', {'het': True})
+    kt('người không có quyền gọi thẳng API thì bị chặn, không đổi gì', [dat(0, u) for u in (hr, gd, tn, a, la, Nguoi(m.cong))] == [403] * 5 + [401] and chu.get(CD)[1]['gio_nghi'] == 1 and im('a') == ['cho'] * 3)
+    kt('giá trị lạ bị từ chối', [dat(v) for v in (2, -1, '0', False, None)] == [400] * 5 and im('a') == ['cho'] * 3)
+    GOI.clear()
+    kt('tắt khi đang có tin im: báo gộp ngay trong lượt bấm', dat(0) == 200 and [g[0] for g in gop('a')] == ['Có 3 tin tới lúc bạn nghỉ'], gop('a'))
+    kt('tin gộp kêu và đẩy ra màn hình dù đang ngoài ca', dem(a)['moi']['tieu'] == 'Có 3 tin tới lúc bạn nghỉ' and doi(lambda: '/a' in GOI, 4), GOI)
+    kt('không mất tin nào, tin đã đọc thì không nhắc', im('a', 'viec_moi') == ['xong'] * 3 and dem(a)['chua'] == 4 and not gop('b'), im('a'))
+    GOI.clear()
+    thong_bao.bao('viec_moi', ai('a'), 'Kêu ngay', khoa='ct:tat')
+    kt('đã tắt: tin nội bộ ngoài ca kêu ngay như trước', im('a', 'viec_moi')[-1] == '' and dem(a)['moi']['tieu'] == 'Kêu ngay' and doi(lambda: '/a' in GOI, 4), dem(a))
+    stt = a.get(T + 'tc/cho?lau=0')[1]['stt']
+    gui(tn, p, 'Tin lúc đã tắt')
+    kt('đã tắt: chat không dặn trình duyệt im', (r := a.get(T + f'tc/cho?tu={stt}&lau=0')[1])['tin'] and 'im' not in r, r)
+    kt('đã tắt: màn Cách nhận không ghi để im nữa', muc_im() == set())
+    kt('đã tắt: thẻ Ngoài giờ vẫn xem được', ten(hr) == ['a', 'c', 'gd'] and a.get(D)[0] == 403)
+    dat(0)
+    m.gio('2026-12-30T08:30:00')
+    time.sleep(2.5)
+    kt('đầu ca sau không báo gộp lần nữa', len(gop('a')) == 1 and not gop('b'), gop('a'))
+    m.gio('2026-12-30T20:00:00')
+    don()
+    kt('bật lại: tin ngoài ca lại im', dat(1) == 200 and muc_im() == IM & set(k['loai'] for k in a.get(T + 'tb/cach')[1]['ds']) and thong_bao.bao('viec_moi', ai('a'), 'Im trở lại', khoa='ct:bat') == 1 and im('a') == ['cho'] and dem(a)['moi'] is None, im('a'))
+    m.gio('2026-12-31T08:30:00')
+    kt('bật lại: đầu ca sau báo gộp như thường', doi(lambda: gop('a')) and len(gop('a')) == 1)
+    nk = str(chu.get(T + 'nhat-ky?moi=100')[1])
+    kt('nhật ký ghi ai tắt, ai bật', nk.count('Để yên chuông ngoài ca: Bật thành Tắt') == 1 and nk.count('Để yên chuông ngoài ca: Tắt thành Bật') == 1)
