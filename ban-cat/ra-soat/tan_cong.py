@@ -198,8 +198,8 @@ def di_dang(may, chu, d, rt, rt_da, san):
     qs = ('id=9' + '9' * 300, 'id=-1&p=-1&ngay=x&thang=x&trang=-5', 'id=%00%FF&q=%00%22%27%25&ma=../../x', 'tu=9999-99-99&den=0000-00-00&thang=2026-13&ngay=2026-02-31&trang=99999999999999999999')
     kq += song([lambda p=p, q=q: (p, q[:25], goi(chu.tk, 'GET', p + '?' + q)[0]) for p in g for q in qs])
     hong = sorted({x for x in kq if x[2] >= 500 and x[2] != 503})
-    # so-loi/tu-xa không nhận phiên đăng nhập mà đòi khóa riêng, nên 401 ở đó là đúng; bộ xem_tu_xa_kiem.py thử đường này
-    dem = {n: sum(x[2] // 100 == n for x in kq) for n in (2, 4, 5)} | {401: sum(x[2] == 401 and x[0] != '/tt/api/so-loi/tu-xa' for x in kq), 429: sum(x[2] == 429 for x in kq)}
+    # hai đường này không nhận phiên đăng nhập mà đòi khóa riêng, nên 401 ở đó là đúng; bộ xem_tu_xa_kiem.py, phong_claude_kiem.py thử riêng
+    dem = {n: sum(x[2] // 100 == n for x in kq) for n in (2, 4, 5)} | {401: sum(x[2] == 401 and x[0] not in ('/tt/api/so-loi/tu-xa', '/tt/api/phong-claude/nhip') for x in kq), 429: sum(x[2] == 429 for x in kq)}
     print('dữ liệu sai kiểu, mã trả về:', dem)
     ok('?', 'các lượt thử tới được phần xử lý, không dừng ở cửa đăng nhập hay chống dồn dập', dem[401] == 0 and dem[429] < len(kq) / 5, dem)
     ok('T7', f'{len(kq)} lượt dữ liệu sai kiểu, không lượt nào làm phần mềm lỗi', not hong and not san, (len(hong), hong[:12], san[:5], lon > 0))
