@@ -21,7 +21,7 @@
       "do-cham-lai"
     ]
   },
-  "man": { "chien-dich": "quan-tri-marketing#chien-dich", "lich-noi-dung": "quan-tri-marketing#lich-noi-dung", "kpi": "chi-so-cac-ky", "phoi-hop": "phoi-hop-hai-ben", "ho-so-da": "ho-so-du-an", "hop-dong": "hop-dong-cam-ket", "nguon-luc": "nguon-luc-don-vi-ngoai", "skill": "skill-soan-lenh-ai", "rui-ro": "quan-tri-marketing#rui-ro-va-cuoc-hop", "cuoc-hop": "quan-tri-marketing#rui-ro-va-cuoc-hop",
+  "man": { "phong-media": "lam-video-phong-media", "chien-dich": "quan-tri-marketing#chien-dich", "lich-noi-dung": "quan-tri-marketing#lich-noi-dung", "kpi": "chi-so-cac-ky", "phoi-hop": "phoi-hop-hai-ben", "ho-so-da": "ho-so-du-an", "hop-dong": "hop-dong-cam-ket", "nguon-luc": "nguon-luc-don-vi-ngoai", "skill": "skill-soan-lenh-ai", "rui-ro": "quan-tri-marketing#rui-ro-va-cuoc-hop", "cuoc-hop": "quan-tri-marketing#rui-ro-va-cuoc-hop",
     "ke-hoach": "du-an-dich-vu", "doi-ngu": "du-an-dich-vu#xem-ai-qua-tai-ai-con-ranh", "bao-cao-tuan": "du-an-dich-vu#bao-cao-tuan", "cho-duyet": "du-an-dich-vu#hai-lan-duyet", "tri-thuc": "du-an-dich-vu#kho-tri-thuc",
     "trang-toi": "trang-cua-toi",
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
@@ -214,7 +214,8 @@
           "tom": "Biết khách cần gì, đăng đều đúng hẹn.",
           "bai": [
             "nghien-cuu-thi-truong",
-            "ke-hoach-noi-dung"
+            "ke-hoach-noi-dung",
+            "lam-video-phong-media"
           ]
         },
         {
