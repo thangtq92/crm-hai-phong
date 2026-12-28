@@ -844,7 +844,7 @@ def noi(x):
 @route('GET', '/tt/api/nhat-ky', vai=QL)
 def xem_nhat_ky(x):
     try:
-        trang, moi = max(1, int(x.q.get('trang') or 1)), min(100, max(10, int(x.q.get('moi') or 10)))
+        trang, moi = min(100_000, max(1, int(x.q.get('trang') or 1))), min(100, max(10, int(x.q.get('moi') or 10)))
     except ValueError:
         raise Loi('Số trang chưa đúng') from None
     dk, a = ['1'], []
@@ -852,8 +852,9 @@ def xem_nhat_ky(x):
         dk.append('d.ma=?')
         a.append(x.q['ma'])
     if x.q.get('q'):
-        dk.append("(n.viec LIKE ? OR n.chi_tiet LIKE ? OR t.ten LIKE ?)")
-        a += ['%' + chuoi(x.q['q'], 60) + '%'] * 3
+        x.db.create_function('thap', 1, str.casefold, deterministic=True)  # LIKE của SQLite không hiểu chữ hoa có dấu, lại coi % và _ là ký tự thay thế
+        dk.append("instr(thap(n.viec||char(10)||COALESCE(n.chi_tiet,'')||char(10)||COALESCE(t.ten,'')),?)")
+        a.append(chuoi(x.q['q'], 60).casefold())
     for k, so in (('tu', '>='), ('den', '<')):
         if x.q.get(k):
             try:

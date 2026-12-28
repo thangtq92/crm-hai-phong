@@ -17,8 +17,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 
-DAY = os.path.dirname(os.path.abspath(__file__))
+DAY =os.path.dirname(os.path.abspath(__file__))
 def cong_trong():
     """Cổng đang trống: hai người cùng chạy bài kiểm này thì không vào nhầm máy chủ của nhau."""
     with socket.socket() as s:
@@ -530,6 +531,9 @@ def chay(la, db, goc):
     nk = lambda q: chu.get('/tt/api/nhat-ky?' + q)
     nay = time.strftime('%Y-%m-%d')
     kt('Nhật ký lọc theo ngày', nk(f'tu={nay}&den={nay}')[1]['tong'] == nk('')[1]['tong'] and nk('tu=2020-01-01&den=2020-01-02')[1]['tong'] == 0 and nk('tu=abc')[0] == 400)
+    tim = lambda s: nk('q=' + urllib.parse.quote(s))[1]['tong']  # noqa: E731
+    kt('Nhật ký tìm không phân biệt chữ hoa có dấu, % và _ là chữ thường', tim('Đăng nhập') == tim('đăng nhập') == tim('ĐĂNG NHẬP') > 0 and tim('%') < nk('')[1]['tong'] and tim('đ_ng nhập') == 0, [tim(s) for s in ('Đăng nhập', 'đăng nhập', '%', 'đ_ng nhập')])
+    kt('Nhật ký: số trang rất lớn không làm hỏng máy chủ', nk('trang=' + '9' * 25)[0] == 200)
 
     # ---- Dự án chết rồi sống lại
     c = tv.get('/mot/api/chet')

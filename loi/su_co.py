@@ -12,11 +12,15 @@ import traceback
 
 TEN, TRAN, GIAN = 'su-co.jsonl', 2_000_000, 30
 _NHAY = re.compile(r"""'[^'\n]*'|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`""")
+_HO = re.compile(r"""['"“`][^\n]*\Z""")
 
 
 def che(chu, dai=300):
     """Bỏ mọi thứ có thể là dữ liệu khách: chữ trong ngoặc kép, email, dãy số."""
-    chu = _NHAY.sub('‹…›', str(chu if chu is not None else '')[:4000])
+    chu = str(chu if chu is not None else '')
+    dai_qua, chu = len(chu) > 4000, _NHAY.sub('‹…›', chu[:4000])
+    if dai_qua:  # cắt ngang làm mất dấu đóng ngoặc: phần còn hở cũng phải che
+        chu = _HO.sub('‹…›', chu)
     chu = re.sub(r'[\w.+-]+@[\w-]+\.[\w.-]+', '‹email›', chu)
     chu = re.sub(r'(?i)\b(EAA|eyJ|sk-|Bearer\s)[\w.\-]+', '‹khóa›', chu)
     chu = re.sub(r'\+?\d(?:[ .\-]?\d){3,}', '#', chu)
