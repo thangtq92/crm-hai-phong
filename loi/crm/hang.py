@@ -1,5 +1,6 @@
 """Sản phẩm và dòng đơn, dùng chung cho mọi dự án."""
 import json
+import re
 
 from . import du_an
 from .core import Loi, chuoi, doc_int, rows, sua
@@ -14,6 +15,18 @@ def danh_muc(db, ca_ngung=False):
         d['ngan'] = d['ngan'] or d['ten'] or d['ma']
         del d['gia_von']  # số nội bộ, không gửi xuống mọi máy; ai được xem thì lấy qua gia_von()
     return ds
+
+
+_LA_MA = re.compile(r'[^\W\d_]{1,6}[-_.]?\d{2,}[\w.-]*')  # mã hàng: vài chữ cái rồi tới số
+_MA_TRONG_TEN = re.compile(r'(?<!\w)[A-Z]{2,6}[-_.]?\d{3,6}(?!\w)')  # ít nhất ba số, để size hay chỉ số in trên hộp không thành mã
+
+
+def ma_gon(ma, ten):
+    """Chữ ngắn để chọn sản phẩm: chỉ mã, không kèm tên ('Bộ quần dài áo cộc BD522' -> 'BD522'). Mã đang lưu không giống mã hàng thì tìm trong tên; tên không có hoặc có nhiều mã thì giữ tên."""
+    if _LA_MA.fullmatch(ma):
+        return ma
+    co = set(_MA_TRONG_TEN.findall(ten or ''))
+    return co.pop() if len(co) == 1 else ten or ma
 
 
 def gia_von(db):

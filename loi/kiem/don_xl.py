@@ -5,7 +5,7 @@ import re
 import sqlite3
 import time
 
-from crm import core, don_xl
+from crm import core, don_xl, hang
 from kiem.pancake import Gia, don_gia, noi, utc
 
 N = 1440
@@ -25,6 +25,9 @@ def ham(t):
     d = don_xl.doc_the
     ra = [d('["Đổi size", "ĐỔI MẪU"]'), d('["Hoàn hàng"]'), d('["Hoàn thành"]'), d('["Gửi lại đơn"]'), d('["Khách quen"]'), d('')]
     t.ok('đọc thẻ nơi bán', ra == [('doi_size', 'doi_mau'), ('hoan',), (), ('gui_lai',), (), ()], ra)
+    g = hang.ma_gon
+    ra = [g('BD522', 'Bộ quần dài áo cộc BD522'), g('MAU01', 'Mẫu áo 01'), g('sp-1a', 'Bộ quần dài áo cộc BD522'), g('goi', 'Dầu gội'), g('goi', ''), g('kem', 'Kem SPF50'), g('bo', 'Bộ BD522 và BD531')]
+    t.ok('chữ ở ô chọn mã chỉ còn mã', ra == ['BD522', 'MAU01', 'BD522', 'Dầu gội', 'goi', 'Kem SPF50', 'Bộ BD522 và BD531'], ra)
     h = don_xl.hang_khach
     t.ok('hạng theo cả số đơn lẫn tiền', [h(0, 0), h(1, 9 * 10**7), h(2, 100), h(2, 3_000_000), h(2, 5_000_000), h(3, 1), h(4, 1)] == ['moi', 'moi', 'quen', 'than_thiet', 'vip', 'than_thiet', 'vip'])
     o = dict(status='Chờ giao', paid_at='', pay='COD', total=500, nguon='', cu=0)
@@ -208,6 +211,14 @@ def ma_page(t, lay):
     x = lay(ma_sp='KHONG-CO', page='p1')
     ok('mã không có đơn nào: danh sách trống, ô đang chọn vẫn còn', x['tong'] == 0 and dict(ma='KHONG-CO', ten='KHONG-CO', so=0) in x['loc_moi']['ma_sp'] and [(p['ten'], p['so']) for p in x['loc_moi']['page']] == [('Page Một', 0)], x['loc_moi'])
     ok('ô mã theo phạm vi người xem', not lay(t.s2)['loc_moi']['ma_sp'] or lay(t.s2)['tong'] > 0)
+    hai = cac_ma[:2]
+    x = lay(ma_sp=' {0},{1},{0},'.format(*hai), moi_trang=200)
+    ok('chọn hai mã: đơn có một trong hai, đơn có cả hai chỉ đếm một lần, số ở ô mã không đổi', len(hai) == 2 and {o['id'] for o in x['ds']} == {o['id'] for o in ds if set(hai) & set(cua(o))} and x['tong'] == len(x['ds'])
+       and {p['ma']: p['so'] for p in x['loc_moi']['ma_sp']} == dem(cua, lambda o: True) and {p['ma']: p['so'] for p in x['loc_moi']['page']} == dem(trang, lambda o: set(hai) & set(cua(o))), (hai, x['tong']))
+    x = lay(ma_sp=f'{hai[0]},KHONG-CO', moi_trang=200)
+    ok('một mã có đơn, một mã không: vẫn ra đơn của mã có', x['tong'] == lay(ma_sp=hai[0])['tong'] > 0 and dict(ma='KHONG-CO', ten='KHONG-CO', so=0) in x['loc_moi']['ma_sp'])
+    ok('chọn mọi đơn đang lọc theo hai mã', {o['id'] for o in lay(ma_sp=','.join(hai), chi_id=1)['ds']} == {o['id'] for o in ds if set(hai) & set(cua(o))})
+    ok('quá nhiều mã hay mã quá dài thì báo lỗi', [t.ql.get('don', ma_sp=v)[0] for v in (','.join(f'M{i}' for i in range(301)), 'x' * 41)] == [400, 400])
     m = cac_ma[0]
     ok('tìm chữ cùng lúc với lọc mã', {o['id'] for o in lay(ma_sp=m, q='0905000101')['ds']} == {o['id'] for o in ds if o['phone'] == '0905000101' and m in cua(o)})
 

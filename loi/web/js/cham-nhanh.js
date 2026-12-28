@@ -31,7 +31,7 @@
             <button type="button" class="cn-hep" data-cn="menu" aria-haspopup="menu">Đang làm${icon('xuong')}</button>`);
     if (cu) return;
     if (TT) tren.insertBefore(b, $('.chi-dd', tren));
-    else if (oBen) $('.o-du-an', oBen).after(b);
+    else if (oBen) ($('.ben-dau', oBen) || $('.o-du-an', oBen)).after(b);
     else {
       /* Đứng sát bên trái nhóm nút của thanh trên; nút Thêm khách không tự đẩy ra xa nữa */
       const them = $('#them-khach', tren);

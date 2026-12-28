@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong chín mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -40,16 +40,18 @@ CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ s�
 Ô [[Tất cả sale]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
 
 :::hinh don-loc-ma Đang lọc đơn của một mã sản phẩm
-ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Chọn một mã để chỉ xem đơn có mã đó, hàng tặng kèm không tính.
+ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Tích một hay nhiều mã để chỉ xem đơn có các mã đó, hàng tặng kèm không tính.
 page | [[Tất cả Page]] | Mở ra là thấy mã đang chọn có bao nhiêu đơn từ mỗi Page.
 tt | Hàng ô tình trạng | Mã đang chọn có bao nhiêu đơn chờ gửi, đã nhận, đã hoàn. Bấm một ô để chỉ xem đơn ở tình trạng đó.
 sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Chỉ người xem được đơn cả nhóm mới có ô này.
-bo | Điều kiện đang lọc | Bấm dấu x để bỏ.
+bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để bỏ mã đó.
 :::
 
 1. Chọn khoảng ngày cần xem.
-2. Bấm [[Thêm lọc]], mở ô [[Tất cả mã SP]], xem các mã đứng đầu rồi chọn một mã.
+2. Bấm [[Thêm lọc]], mở ô [[Tất cả mã SP]], xem các mã đứng đầu rồi tích mã cần xem. Nhiều mã quá thì gõ vào ô [[Tìm mã]].
 3. Mở ô [[Tất cả Page]] để biết đơn của mã đó đến từ đâu, rồi nhìn hàng ô tình trạng để biết hoàn nhiều hay ít.
+
+Tích lại lần nữa là bỏ mã đó, bấm [[Bỏ chọn]] là bỏ hết. Chọn nhiều mã thì hiện đơn có ít nhất một mã trong số đó.
 
 Trên điện thoại, bấm nút Lọc cạnh ô tìm để thấy các ô này. Một đơn có hai mã thì được đếm ở cả hai mã.
 
