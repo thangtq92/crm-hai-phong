@@ -8,5 +8,5 @@
 @media (pointer: coarse) { [data-du] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
 .tm-chu > * { min-width: 0; } .tm-chu .o-ng { display: flex; } .tm-chu .o-ng .logo-ng { flex: none; } .tm-chu .o-ng .ten-gon { flex: 0 1 auto; }
 .db-bang b + small { display: block; color: #5b6880; font-size: 12px; line-height: 1.2; } .db-nguon .ten-gon { overflow-wrap: break-word; }
-.don-kenh + .don-qc { margin-left: 8px; }
+.trang-don td.don-nguon { white-space: normal; } .don-kenh { max-width: 100%; margin-right: 8px; } .don-kenh .ten-gon { min-width: 0; } .don-qc { white-space: nowrap; } /* mã quảng cáo hết chỗ thì xuống dòng, không đè cột bên */
 .tm-chu b small { display: block; color: #5b6880; font-size: 12px; font-weight: 500; line-height: 1.2; text-align: right; }

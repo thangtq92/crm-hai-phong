@@ -388,7 +388,7 @@
         const l = ++luot;
         const d = await App.nap($('.don-kq', el), () => api.get('/api/don', { ...thamSo(), trang: loc.trang, moi_trang: loc.moi, ...(gapDon.mo() && !loc.khach ? { hinh: 1 } : {}) }));
         if (l !== luot) return;
-        ds = d.ds.map(chuan); lm = d.loc_moi || null; cuoi = d; khach = d.khach; if (!loc.khach) App.nguonSo($('.don-loc', el), loc.tu, loc.den); canLam = d.can_lam; tong = d.tong; chonDon.clear();
+        ds = d.ds.map(chuan); lm = d.loc_moi || null; if (lm?.page) App.datPage(lm.page.map(p => p.ten)); cuoi = d; khach = d.khach; if (!loc.khach) App.nguonSo($('.don-loc', el), loc.tu, loc.den); canLam = d.can_lam; tong = d.tong; chonDon.clear();
         if (loc.trang !== d.trang) { loc.trang = d.trang; cat(); }
         const dangLoc = !!(loc.owner || loc.cua_hang || loc.q || loc.loc && loc.loc !== 'de_so' || PHU.some(k => loc[k])), tatCa = Object.values(d.muc).reduce((a, b) => a + b, 0);
         veKy(); veNhanh(d); veHinh(d);

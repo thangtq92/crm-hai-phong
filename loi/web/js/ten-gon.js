@@ -35,8 +35,10 @@
     return tra;
   };
   const soPage = (ten, ma) => { const b = bang(); return b.ma.get(String(ma ?? '')) ?? b.ten.get(bo(ten)) ?? (SO_PAGE.test(ten) ? +SO_PAGE.exec(ten)[1] : null); };
+  /* Page chưa có số: màn có danh sách thì khai App.datPage([tên]) để rút gọn mà vẫn khác nhau; tên không có trong đó thì ghi đủ */
+  let gonPage = new Map(); App.datPage = ds => { const g = App.tenGonDs(ds); gonPage = new Map(ds.map(t => [t, g(t)])); };
   const ghepPage = (ten, ma, that) => {
-    ten = String(ten ?? ''); const so = soPage(ten, ma); if (so == null) return [App.tenGon(that || ten), that || ten];
+    ten = String(ten ?? ''); const so = soPage(ten, ma); if (so == null) { const t = that || ten; return [gonPage.get(t) ?? t, t]; }
     const du = that || (chinh(ten) ? ten : bang().so.get(so) || ''), c = chinh(du), tu = c.split(' ');
     return [c ? `Page${so} - ${c.length > DAI ? tu.slice(0, 2).join(' ') : c}` : `Page${so}`, du ? `Page${so} - ${du.replace(SO_PAGE, '')}` : `Page${so}`];
   };
