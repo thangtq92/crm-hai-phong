@@ -41,7 +41,7 @@ def moc():
 
 
 def _toi_moc(db, cid=None):
-    """Khách đang tới mốc và liên hệ được: id, owner_id, toi (ngày tới mốc), nhan (ngày nhận hàng), co (đã ghi sm_dot), so_tin, tin_cuoi."""
+    """Khách đang tới mốc và liên hệ được: các cột của khách, toi (ngày tới mốc), nhan (ngày nhận hàng), co (đã ghi sm_dot), so_tin, tin_cuoi."""
     nay, rieng = hom_nay(), '' if cid is None else ' AND customer_id=?'
     if HANG_MAC:
         n = moc()
@@ -54,11 +54,12 @@ def _toi_moc(db, cid=None):
     chat = ' AND c.phone NOT IN(SELECT sdt FROM chat_hoi WHERE shop_luc>=?)' if CO_CHAT else ''
     nghi, mot = cong_ngay(nay, -NGHI_GOI), [] if cid is None else [cid]
     # GOI_DUOC đã bỏ khách từ chối, dừng chăm, còn đơn đang đi (tức đã mua lại), đang có sự cố, vừa liên hệ. Đơn mua lại đã giao thì ngày nhận tự dời
-    return rows(db.execute(f"""SELECT c.id, c.owner_id, {toi} toi, m.nhan, EXISTS(SELECT 1 FROM sm_dot d WHERE d.customer_id=c.id AND d.nhan=m.nhan) co,
+    ds = rows(db.execute(f"""SELECT c.*, {toi} toi, m.nhan, EXISTS(SELECT 1 FROM sm_dot d WHERE d.customer_id=c.id AND d.nhan=m.nhan) co,
           (SELECT COUNT(*) FROM sm_tin t WHERE t.customer_id=c.id AND t.luc>=?) so_tin, COALESCE((SELECT MAX(t.luc) FROM sm_tin t WHERE t.customer_id=c.id),'') tin_cuoi
         FROM customers c JOIN (SELECT customer_id, MAX({NGAY_MUA}) nhan FROM orders WHERE status='Giao thành công' AND loai='Bán'{rieng} GROUP BY 1) m ON m.customer_id=c.id
         WHERE {khoang} AND {GOI_DUOC} AND c.status<>'Khiếu nại' AND c.consent<>'Từ chối' AND c.phone NOT IN(SELECT phone FROM chan_so){het}{chat}
         ORDER BY toi, c.id""", [cong_ngay(nay, 1 - THANG), *mot, *ts, nghi, *([nghi] if CO_CHAT else [])]))
+    return [r for r in ds if not rules.tam_dung_ban(r)]  # luật riêng của dự án chưa cho tư vấn mua thì cũng không mời mua lại
 
 
 def _nhan_duoc(r):
