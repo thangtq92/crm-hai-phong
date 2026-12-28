@@ -3,6 +3,7 @@
 Màn Đơn hàng cộng theo nhóm trong một câu SQL, rồi mọi số đếm, mọi bộ lọc đều lấy từ các nhóm đó. Nhãn do don_xl.phan_loai tính, sổ chỉ giữ lại.
 don_so.han là ngày hẹn giao của đơn chưa xong, NULL khi đơn đã xong: trễ hẹn = han trước hôm nay."""
 import json
+from collections import Counter
 
 from . import core, don_pos, don_xl, hang, muc_don, san_so
 from .core import cong_ngay, hom_nay, nho
@@ -146,12 +147,12 @@ def dem_tab(g, loc, tt, tach):
     return dem, muc, kq, tinh_, nhom
 
 
-CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma=? AND tang=0)'  # đơn có bán mã này; hàng tặng kèm không tính là chốt
+CO_MA = 'o.id IN(SELECT order_id FROM don_dong WHERE ma IN(SELECT value FROM json_each(?)) AND tang=0)'  # đơn có bán một trong các mã này; hàng tặng kèm không tính là chốt
 MA_TOI_DA = 300
 
 
-def ma_ban(db, dk, a, nhom, tre, dang=''):
-    """[{ma, ten, so}] số đơn của từng mã sản phẩm trong các đơn khớp dk và thuộc nhom, mã nhiều đơn trước. dang: mã đang chọn, luôn có mặt kể cả khi 0 đơn."""
+def ma_ban(db, dk, a, nhom, tre, dang=()):
+    """[{ma, ten, so, gon?}] số đơn của từng mã sản phẩm trong các đơn khớp dk và thuộc nhom, mã nhiều đơn trước. gon: chữ chỉ có mã, có khi khác ten. dang: các mã đang chọn, luôn có mặt kể cả khi 0 đơn."""
     def lam():
         dk_, a_ = [*dk, '+o.nhom IN(SELECT value FROM json_each(?))', *(['o.han<?'] if tre else [])], [*a, json.dumps(nhom), *([hom_nay()] if tre else [])]
         # CROSS JOIN: đi từ sổ đơn sang dòng hàng, xem ngắn ngày thì chỉ đọc đơn của ngày đó. Để máy tự chọn thì nó đọc hết bảng dòng hàng
@@ -159,9 +160,11 @@ def ma_ban(db, dk, a, nhom, tre, dang=''):
         return db.execute(f'SELECT d.ma, COUNT(DISTINCT o.id) {nguon} GROUP BY d.ma ORDER BY 2 DESC, d.ma LIMIT {MA_TOI_DA}', a_).fetchall()
     ds = nho(db, 'don_ma', (hom_nay(), *dk, *a, tuple(nhom), tre), lam, 8)
     ten = nho(db, 'don_ma_ten', (), lambda: hang.ten_sp(db))
-    if dang and all(m != dang for m, _ in ds):
-        ds = [*ds, (dang, 0)]
-    return [dict(ma=m, ten=ten.get(m) or m, so=n) for m, n in ds]
+    co = {m for m, _ in ds}
+    ds = [*ds, *((m, 0) for m in dang if m not in co)]
+    gon = {m: hang.ma_gon(m, ten.get(m)) for m, _ in ds}
+    lan = Counter(gon.values())  # hai sản phẩm ra cùng một mã thì giữ tên để phân biệt
+    return [dict(ma=m, ten=ten.get(m) or m, so=n, **({'gon': gon[m]} if lan[gon[m]] == 1 and gon[m] != (ten.get(m) or m) else {})) for m, n in ds]
 
 
 def dem_loc(db, dk, a, g, loc_them, loc, tt, tach, ma_sp):
