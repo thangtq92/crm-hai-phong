@@ -20,6 +20,8 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 | [[Chăm sóc khách]] | Khách của mình, không nhập tệp Excel |
 | [[Marketing]] | Nội dung, quảng cáo, nghiên cứu. Không thấy khách |
 
+Quản lý và Giám đốc không có tên trong ô chọn sale và bảng xếp hạng. Đơn họ chốt gom vào mục [[Quản lý]], vẫn tính trong tổng. Vai trò bạn tự tạo cũng vậy nếu xem cả đội mà tắt quyền [[Được chia khách để chăm]].
+
 Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video ở Phòng Media](lam-video-phong-media).
 
 Dự án dịch vụ có bộ vai trò riêng, xem bài [Làm dự án cho công ty khác](du-an-dich-vu).

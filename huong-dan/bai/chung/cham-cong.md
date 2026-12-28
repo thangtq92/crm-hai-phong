@@ -21,7 +21,7 @@ quen | [[Bổ sung giờ công]] | Đã tới từ sớm mà quên bấm thì g�
 2. Ra ngoài một lúc giữa ca thì bấm [[Tạm dừng]], quay lại thì bấm [[Tiếp tục làm việc]].
 3. Về thì bấm [[Kết thúc làm việc]]. Bấm nhầm hoặc ở lại làm thêm thì bấm lại lúc về, CRM lấy lần cuối.
 
-Các nút này cũng có sẵn trên thanh đầu trang, đang ở màn nào cũng bấm được.
+Đang ở màn nào cũng bấm được các nút này. Trong dự án thì nút nằm ở đầu menu bên trái, ở Trung tâm thì nằm trên thanh đầu trang.
 
 Mở CRM trên máy tính mà chưa bấm thì màn [[Xác nhận bắt đầu làm việc]] hiện ra trước, ngày nào cũng vậy, kể cả Chủ nhật, ngày lễ và buổi tối. Ngày không có ca thì gửi thêm đơn [[Làm thêm giờ]] để được tính tăng ca.
 

@@ -99,7 +99,7 @@ Màn Dự án dành cho Chủ hệ thống.
 :::hinh ht-du-an Màn Dự án
 tt | Trạng thái | Đang chạy là bình thường. Gặp lỗi thì báo người phụ trách kỹ thuật.
 vao | [[Vào]] | Mở dự án để làm việc. Cạnh đó có lối tắt tới các màn hay dùng.
-tl | [[Thiết lập]] | Sửa tên, thông tin khách, mốc chăm, nguồn khách.
+tl | [[Thiết lập]] | Hình bánh răng. Sửa tên, thông tin khách, mốc chăm, nguồn khách. Xem dạng Bảng thì mục này nằm trong nút ba chấm.
 them | Nút ba chấm | Tắt dự án khi tạm ngừng. Nhân viên không vào được, dữ liệu vẫn giữ.
 tao | [[Tạo dự án]] | Mở dự án mới theo từng bước.
 :::

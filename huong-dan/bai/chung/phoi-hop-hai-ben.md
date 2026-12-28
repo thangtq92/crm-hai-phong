@@ -69,7 +69,7 @@ Làm xong hạng mục, yêu cầu hiện [[Cần báo khách]]. Bấm [[Xong, b
 
 1. Mở tab [[Người hai bên]], bấm [[Thêm người]] để ghi người quyết định, đầu mối, người duyệt chuyên môn phía khách.
 2. Chưa rõ chọn vai nào thì bấm [[Mỗi vai làm được gì]].
-3. Bấm một người để xem họ đang giữ việc nào. Người nghỉ việc thì bỏ khỏi danh sách, rồi gán lại việc của họ.
+3. Bấm một người để xem họ đang giữ việc nào. Danh sách dài thì gõ tên, chức danh, mảng vào ô tìm, hoặc chọn vai ở ô [[Tất cả vai trò]]. Người nghỉ việc thì bỏ khỏi danh sách, rồi gán lại việc của họ.
 4. Muốn khách tự vào xem và duyệt thì mời họ ngay trong hộp này, cách làm ở bài [Cổng đối tác](cong-doi-tac).
 
 ## Ma trận việc

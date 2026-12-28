@@ -52,6 +52,10 @@ Bấm [[Mua lại đơn trước]] để chép món của đơn cũ. Ưu đãi �
 - Khách đang có đơn chưa giao xong: CRM hỏi lại có đúng khách muốn đặt thêm không, tránh lên trùng.
 - Khách đang có khiếu nại chưa xử lý xong: giải quyết xong mới bán tiếp.
 
+## Lên đơn xong mà chưa gửi được
+
+Khách từng hoàn nhiều, hoặc đơn thiếu địa chỉ, thì phải gọi xác nhận rồi mới gửi được. Đơn đó có nút [[Gọi xác nhận]], cách làm xem [Nhận ra số hay hoàn hàng](so-hay-hoan).
+
 :::do
 Đơn nằm ở mục Chờ chuyển hàng, khách có việc theo dõi giao hàng.
 :::

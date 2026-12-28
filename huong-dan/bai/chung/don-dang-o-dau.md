@@ -23,7 +23,7 @@ len | [[Lên đơn]] | Tạo đơn mới.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 
-Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng, theo số của POS Cake. Dấu gạch ngang là POS Cake chưa ghi đơn nào. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
 
 ## Đơn này còn thu bao nhiêu
 
@@ -50,10 +50,8 @@ CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ s�
 ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Tích một hay nhiều mã để chỉ xem đơn có các mã đó, hàng tặng kèm không tính.
 page | [[Tất cả Page]] | Mở ra là thấy mã đang chọn có bao nhiêu đơn từ mỗi Page.
 tt | Hàng ô tình trạng | Mã đang chọn có bao nhiêu đơn chờ gửi, đã nhận, đã hoàn. Bấm một ô để chỉ xem đơn ở tình trạng đó.
-sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Chỉ người xem được đơn cả nhóm mới có ô này.
-bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để bỏ mã đó.
 sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Đơn do quản lý chốt nằm ở mục [[Quản lý]] cuối danh sách. Chỉ người xem được đơn cả nhóm mới có ô này.
-bo | Điều kiện đang lọc | Bấm dấu x để bỏ.
+bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để bỏ mã đó. Chọn trên bốn mã thì gộp một thẻ.
 :::
 
 1. Chọn khoảng ngày cần xem.
@@ -100,7 +98,7 @@ Không thấy nút là vai trò của bạn chưa được bật quyền xuất,
 ## Ai cập nhật các mục này
 
 - Dự án nối POS Cake: mục tự đổi theo tin của POS Cake và hãng vận chuyển.
-- Dự án không nối: người bán tự ghi chặng trên đơn, như ảnh dưới.
+- Dự án không nối: người bán tự ghi chặng trên đơn, như ảnh dưới. Đơn khách đã nhận thì chuyển được sang {{loi/crm/muc_don.py:TEN[phan]}} hoặc {{loi/crm/muc_don.py:TEN[doi]}}.
 
 :::hinh kho-chang Bấm nút ba chấm ở cuối dòng để ghi chặng
 muc | Mục đang xem | Đơn đang ở mục {{loi/crm/muc_don.py:TEN[van_chuyen]}}.

@@ -163,3 +163,5 @@ vao | [[Vào]] | Mở thẳng dự án.
 :::
 
 Số ở khối này là số lúc đang xem, không theo kỳ chọn ở đầu trang. Dự án dịch vụ không cộng vào doanh số công ty.
+
+Màn Dự án cũng ghi trên từng dự án: bao nhiêu hạng mục trễ hạn, chờ mình duyệt, chưa giao người làm. Bấm vào số là mở đúng màn trong dự án đó.

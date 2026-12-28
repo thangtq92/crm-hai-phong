@@ -56,7 +56,7 @@ Chị Lan bảo "hơi đắt em ạ". Bạn bấm Khách từ chối, chọn câ
 4. Muốn dừng thì bấm [[Ghi kết quả rồi nghỉ]].
 
 :::luu-y
-Trợ lý không tự quay số. Bấm số điện thoại ở góc trên để gọi. Máy tính chưa cài phần mềm gọi thì bấm số bằng điện thoại của bạn, kịch bản vẫn mở trên màn hình.
+Trợ lý không tự quay số. Bấm số điện thoại hoặc biểu tượng điện thoại sau tên khách, rồi chọn gọi bằng máy, mở Zalo để gọi hoặc chép số. Máy tính chưa cài phần mềm gọi thì bấm số bằng điện thoại của bạn, kịch bản vẫn mở trên màn hình.
 :::
 
 :::do

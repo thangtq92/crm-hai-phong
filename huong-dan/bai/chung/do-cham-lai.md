@@ -73,7 +73,7 @@ chot | [[Tỷ lệ chốt]] | Trong số khách đã chăm, bao nhiêu phần tr
 | Khách cũ | Đã từng nhận hàng |
 | Data mới | Khách mới vào, chỉ để so sánh |
 
-Trong từng nhóm, dòng nào ghi Tốt là hơn mức chung, ghi Kém là thua mức chung. Dòng mờ là có dưới {{loi/crm/api_cham_lai.py:IT_MAU}} khách, chỉ nên tham khảo.
+Trong từng nhóm, dòng nào ghi Tốt là hơn mức chung, ghi Kém là thua mức chung. Dòng mờ là có dưới {{loi/crm/api_cham_lai.py:IT_MAU}} khách, chỉ nên tham khảo. Khi xem theo nhân viên, khách do quản lý chăm gom vào một dòng [[Quản lý]].
 
 :::luu-y
 Nhóm ít khách thì phần trăm dễ nhảy. Đừng khen chê một người hay đổi cả cách chăm chỉ vì vài khách.
