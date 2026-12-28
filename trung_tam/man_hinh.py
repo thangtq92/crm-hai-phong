@@ -49,7 +49,7 @@ MAN = {
     'muc-tieu': ('Mục tiêu và giao việc', 'Mục tiêu từng quý, kết quả cần đạt và việc của từng người.', 'dich', 'cot', '#2f7de1'),
     'chat-nb': ('Chat nội bộ', 'Nhắn tin riêng, nhóm theo phòng, theo dự án và giao việc trong chat.', 'chat', 'chat', '#2f7de1'),
     'van-phong': ('Văn phòng', 'Từng phòng, từng người đang làm gì trong lúc này.', 'van_phong', 'the', '#1f9bb5'),
-    'bo-nao': ('Bản đồ bộ não', 'Tri thức từng dự án vẽ thành bộ não: đã có gì, đang đề xuất gì, còn trống chỗ nào.', 'nao', 'vong', '#7a5bd0'),
+    'bo-nao': ('Bản đồ bộ não', 'Tri thức mọi dự án trên một bộ não: việc nào làm trước, đường đi từng quý, tra cứu trong vài giây.', 'nao', 'vong', '#7a5bd0'),
     'nhan-vien': ('Nhân viên', 'Hồ sơ, phòng ban, vị trí và hợp đồng của từng người.', 'khach', 'bang', '#7a5bd0'),
     'cham-cong': ('Chấm công', 'Bắt đầu, tạm dừng, kết thúc ca làm và xem giờ đã làm.', 'xong', 'vong', '#1f9d6b'),
     'don-tu': ('Đơn từ', 'Xin nghỉ, đi muộn, làm thêm giờ và duyệt đơn.', 'chep', 'the', '#d98a16'),

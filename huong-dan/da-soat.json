@@ -6,9 +6,14 @@
   "loi/web/js/cai-dat.js": "2cdc89c81f0f"
  },
  "ban-do-bo-nao": {
-  "trung_tam/bo_nao.py": "f1439ee0fa06",
-  "trung_tam/web/js/bo-nao.js": "8dd93764d662",
-  "trung_tam/web/js/bo-nao-3d.js": "94dcd6403c32"
+  "trung_tam/bo_nao.py": "3678ace01d7f",
+  "trung_tam/bo_nao_uu.py": "9ac5fc2d3810",
+  "trung_tam/bo_nao_ke.py": "044b4a069d39",
+  "trung_tam/web/js/bo-nao.js": "c8155dc1b848",
+  "trung_tam/web/js/bo-nao-the.js": "bad23a1418c6",
+  "trung_tam/web/js/bo-nao-duong.js": "6c3187b72a01",
+  "trung_tam/web/js/bo-nao-tra.js": "5f4cc0324021",
+  "trung_tam/web/js/bo-nao-3d.js": "cf39d9349f19"
  },
  "ban-do-giao-hang": {
   "loi/web/js/ban-do.js": "d45e5aa626a0",
@@ -126,7 +131,7 @@
   "trung_tam/viec_nguoi.py": "109d4619ee20",
   "trung_tam/viec_phan_hoi.py": "bdda9a4f7925",
   "trung_tam/web/js/viec-chung.js": "5f80c2ec1f41",
-  "trung_tam/web/js/viec-giao.js": "6281ab857b44",
+  "trung_tam/web/js/viec-giao.js": "f902fba1154a",
   "trung_tam/web/js/viec-phan-hoi.js": "f7dd7d406c2d",
   "trung_tam/web/js/viec-phieu.js": "919113d28daa",
   "trung_tam/web/js/viec-bang.js": "66ffa15c3cb7",

@@ -80,3 +80,58 @@ with C.May(8799) as m:
     m.gio('2026-12-22T09:10:00')
     nap({'ban': []})
     m.kt('Claude xem xong mà không có gì mới thì hết chờ', not chu.get('/tt/api/bo-nao')[1]['cho'], chu.get('/tt/api/bo-nao')[1])
+
+    # ---- Việc nào trước, quý nào, đã giao ai (bo_nao_ke.py) ----
+    m.gio('2026-12-28T08:00:00')
+    muc = lambda i, tt, ten, mo='', noi=(): {'id': i, 'tt': tt, 'ten': ten, 'mo': mo, 'noi': list(noi), 'link': ''}
+    b = ban('mau', 'Dự án mẫu') | {'quyet': [{'hoi': 'Chọn gì?', 'cham': '', 'khuyen': '', 'han': '31/12/2026', 'muc': 'k1'}], 'chang': [{'quy': '2027-1', 'ten': 'Vững nền', 'dich': 'Có bản sao'}]}
+    b['vung'][1]['muc'] = [muc('b1', 'c', 'Đã xong'), muc('k1', 't', 'Việc cần quyết'), muc('k2', 'd', 'Việc tháng Tư', 'Làm vào 04/2027'), muc('k3', 'd', 'Việc xa', 'Hạn 05/06/2029'), muc('k4', 'd', 'Việc thường')] + [muc(f'n{i}', 'd', f'Việc {i}') for i in range(40)]
+    ma, kq = nap({'ban': [b]})
+    m.kt('nạp bản đồ kèm chặng', ma == 0, kq)
+    m.kt('chặng sai dạng bị từ chối', nap({'ban': [b | {'chang': [{'quy': 'x'}]}]})[0] == 1)
+
+    def xep(ai=chu):
+        o = ai.get('/tt/api/bo-nao/het')[1]
+        return o, {i['id']: i.get('uu') for g in o['ban'] if g['ma'] == 'mau' for v in g['vung'] for i in v['muc']}
+    o, u = xep()
+    m.kt('năm quý từ quý này', o['quy'] == ['2026-4', '2027-1', '2027-2', '2027-3', '2027-4'], o['quy'])
+    m.kt('việc cần quyết trong 3 ngày là gấp, có lý do đọc được', u['k1']['m'] == 'gap' and u['k1']['chang'] == '2026-4' and 'còn 3 ngày' in u['k1']['ly'][0], u['k1'])
+    m.kt('mục đã có thì không xếp', u['b1'] is None)
+    m.kt('ngày trong lời quyết định quý, xa quá thì để Sau', u['k2']['chang'] == '2027-2' and u['k3']['chang'] == 'sau', (u['k2'], u['k3']))
+    dem = {q: sum(bool(i) and i['chang'] == q for i in u.values()) for q in (*o['quy'], 'sau')}
+    m.kt('gợi ý không quá 8 việc một quý, quý sắp hết không nhận việc chưa có hạn', all(dem[q] <= 8 for q in o['quy']) and dem['2026-4'] == 1, dem)
+    m.kt('chặng đề xuất hiện ra', o['chang']['mau']['2027-1'] == {'ten': 'Vững nền', 'dich': 'Có bản sao', 'de': True}, o['chang'])
+
+    dat = lambda ai=chu, **k: ai.post('/tt/api/bo-nao/ke', {'ma': 'mau', 'muc': 'k4'} | k)
+    ma, kq = dat(ghim=1, chang='2027-3')
+    m.kt('ghim và chọn quý', ma == 200 and kq['xep']['k4']['m'] == 'gap' and kq['xep']['k4']['chang'] == '2027-3' and kq['xep']['k4']['chot'], kq)
+    nap({'ban': [b | {'ban': '2-b'}]})
+    m.kt('nạp bản mới vẫn giữ lựa chọn', xep()[1]['k4']['ghim'] == 1 and xep()[1]['k4']['chot'])
+    m.kt('để sau thì xuống cuối', dat(ghim=-1, chang='')[1]['xep']['k4'] | {} and xep()[1]['k4']['chang'] == 'sau')
+    dat(ghim=0)
+    m.kt('bỏ hết lựa chọn thì về gợi ý', not xep()[1]['k4']['chot'] and xep()[1]['k4']['ghim'] == 0)
+    m.kt('giá trị lạ bị từ chối', [dat(ghim=5)[0], dat(ghim='1')[0], dat(ghim=True)[0], dat(chang='2020-1')[0], dat(chang=['sau'])[0], dat()[0], dat(muc='zz', ghim=1)[0], dat(ma='zz', ghim=1)[0]] == [400] * 6 + [404] * 2)
+
+    # Nối phiếu giao việc
+    uid_a = next(n['id'] for n in chu.get('/tt/api/viec/giao')[1]['nguoi'] if n['ten'] == a.get('/tt/api/toi')[1]['user']['ten'])
+    ma, v = chu.post('/tt/api/viec', {'ten': 'Việc cần quyết', 'xong_khi': 'Có quyết định', 'han': '2026-12-31', 'ai': uid_a})
+    truoc = xep()[1]['k1']['d']
+    ma, kq = chu.post('/tt/api/bo-nao/noi-viec', {'ma': 'mau', 'muc': 'k1', 'viec_id': v['id']})
+    m.kt('nối phiếu: hiện người làm, bớt gấp', ma == 200 and kq['xep']['k1']['viec']['id'] == v['id'] and kq['xep']['k1']['d'] < truoc, kq['xep']['k1'])
+    m.gio('2027-01-03T08:00:00')
+    m.kt('phiếu trễ hạn thì gấp lại', 'đang trễ' in ' '.join(xep()[1]['k1']['ly']) and xep()[1]['k1']['m'] == 'gap', xep()[1]['k1'])
+    m.gio('2026-12-28T09:00:00')
+    m.kt('phiếu không có thì 404, số lạ thì 400', [chu.post('/tt/api/bo-nao/noi-viec', {'ma': 'mau', 'muc': 'k1', 'viec_id': i})[0] for i in (99999, 'x', -1)] == [404, 400, 400])
+    m.kt('bỏ nối', chu.post('/tt/api/bo-nao/noi-viec', {'ma': 'mau', 'muc': 'k1', 'viec_id': 0})[1]['xep']['k1']['viec'] is None)
+
+    # Chặng
+    ch = lambda ai, **k: ai.post('/tt/api/bo-nao/chang', {'ma': 'mau', 'quy': '2027-1', 'ten': 'Chặng một', 'dich': 'Đích'} | k)
+    m.kt('sửa chặng đứng trên đề xuất, bỏ trống thì về đề xuất', ch(gd)[1]['chang']['2027-1'] == {'ten': 'Chặng một', 'dich': 'Đích', 'de': False} and ch(gd, ten='', dich='')[1]['chang']['2027-1']['de'])
+    m.kt('chặng công ty chỉ Chủ hệ thống đặt', ch(gd, ma='*')[0] == 404 and ch(chu, ma='*')[0] == 200 and '*' not in gd.get('/tt/api/bo-nao/het')[1]['chang'])
+    m.kt('quý lạ, thiếu tên bị từ chối', ch(chu, quy='2030-9')[0] == 400 and ch(chu, ten='')[0] == 400)
+
+    # Quyền
+    m.kt('nhân viên không vào được phần làm việc', [a.get('/tt/api/bo-nao/het')[0], dat(a, ghim=1)[0], ch(a)[0], a.post('/tt/api/bo-nao/noi-viec', {})[0]] == [403] * 4)
+    o = gd.get('/tt/api/bo-nao/het')[1]
+    m.kt('giám đốc chỉ nhận bản đồ dự án mình, không có link gốc', [i['ma'] for i in o['ban']] == ['mau'] and o['ban'][0]['link'] == '' and set(o['chang']) == {'mau'}, o['chang'])
+    m.kt('giám đốc không đụng được bản đồ khác', dat(gd, ma='cong-ty', muc='a1', ghim=1)[0] == 404 and ch(gd, ma='cong-ty')[0] == 404)

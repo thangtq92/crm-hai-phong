@@ -1,46 +1,58 @@
 ---
-ten: Xem bộ não của từng dự án
-hoi: Dự án đã có gì, đang đề xuất gì, còn trống chỗ nào?
-tom: Màn Bản đồ bộ não vẽ tri thức của mỗi dự án thành một bộ não xoay được. Bấm vào vùng nào thì đọc được vùng đó.
+ten: Xem bộ não, việc làm trước và Roadmap
+hoi: Dự án đã có gì, việc nào phải làm trước, mỗi quý đi tới đâu?
+tom: Màn Bản đồ bộ não gom tri thức mọi dự án vào một chỗ. Bốn thẻ trả lời bốn câu: đang có gì, làm gì trước, đi đường nào, tìm ở đâu.
 ai: giam_doc
 man: bo-nao
-tep: trung_tam/bo_nao.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-3d.js
+tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js
 tiep: nhin-ca-cong-ty, giao-viec-theo-muc-tieu
 ---
-Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết vào một bộ não để nhìn là biết. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
+Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết lại, chỉ ra việc nên làm trước và để bạn giao việc ngay. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
 
 :::luong
-Chọn dự án | Thẻ ở hàng trên cùng
-Nhìn màu | Vàng đã có, xanh đề xuất, cam còn trống
-Bấm vùng | Bay vào, đọc từng mục
-Cập nhật | Lấy bản mới từ Claude
+Toàn cảnh | Bộ não và việc nên làm trước
+Ưu tiên | Việc gấp, vì sao gấp, giao cho ai
+Roadmap | Mỗi quý làm gì, tới đích nào
+Tra cứu | Gõ vài chữ, đọc ngay bên cạnh
 :::
 
-## Bước 1: Chọn dự án rồi nhìn màu
+## Toàn cảnh: nhìn bộ não
 
-Bấm thẻ dự án ở hàng trên cùng. Vạch màu dưới mỗi thẻ cho biết phần nào nhiều hơn.
+Chọn [[Tất cả dự án]] thì mỗi vùng trên não là một dự án. Bấm một vùng để vào não của dự án đó. Khi đó mỗi vùng là một mảng việc, bấm vào thì khung bên cạnh liệt kê từng mục. Màu càng đậm là phần đã có càng nhiều. Số đỏ là số việc gấp.
 
 - Chấm vàng đặc: đã có, đã chốt hoặc đang dùng.
 - Vòng xanh: đề xuất, chờ duyệt.
 - Vòng đứt màu cam: còn trống, chưa ai làm hoặc chưa chốt.
 
-Bấm [[Còn trống]] ở hàng lọc thì chỉ còn những chỗ trống sáng lên. Đây là danh sách nên bàn trước khi họp.
+Kéo ngang để xoay. Trên điện thoại, số trên não khớp với số ở danh sách bên dưới. Thanh kéo dưới bộ não là thời gian: bấm nút chạy để xem tri thức lớn dần. Dự án nào các mục không ghi ngày thì không có thanh này.
 
-## Bước 2: Bay vào một vùng
+## Ưu tiên: việc nào làm trước
 
-Bấm tên vùng trên bộ não, hoặc bấm ở khung bên cạnh. Khung đó liệt kê từng mục, mỗi mục một câu mô tả. Bấm tên một mục thì đường nối sáng lên, chỉ các mục liên quan. Có [[Mở nguồn]] thì bấm để đọc tài liệu gốc.
+CRM xếp việc theo hạn, theo rủi ro, theo số mục liên quan còn dang dở. Lý do ghi ngay trên từng dòng. Bấm [[Cách xếp]] để đọc luật xếp.
 
-Kéo để xoay. Trên điện thoại, kéo ngang để xoay, chụm hai ngón để phóng. Trên máy tính, giữ Ctrl rồi lăn chuột để phóng. Không quen hình 3D thì bấm [[Danh sách]], nội dung đủ như vậy.
+1. Bấm một ô ở hàng trên để lọc: [[Gấp]], [[Quan trọng]], [[Tới hạn 30 ngày]], [[Chưa giao ai]].
+2. Bấm [[Giao việc]]. Tên việc, mô tả và hạn đã điền sẵn, bạn chọn người rồi gửi.
+3. Giao xong, dòng đó hiện tên người làm và tình trạng phiếu.
 
-## Bước 3: Xem dự án lớn dần
+Không đồng ý với cách xếp thì bấm vào tên việc, chọn [[Ưu tiên]] hoặc [[Để sau]]. Lựa chọn của bạn luôn đứng trên gợi ý của CRM.
 
-Thanh kéo dưới bộ não là thời gian. Bấm nút chạy để xem các mục hiện dần theo ngày. Mốc lấy từ ngày ghi trong từng mục, nên mục không ghi ngày thì luôn hiện. Dự án nào các mục không ghi ngày thì không có thanh này.
+## Roadmap: đường đi từng quý
 
-## Bước 4: Lấy bản mới nhất từ Claude
+Đường trên cùng đi từ hôm nay qua từng quý. Dưới mỗi quý là số việc và phần trăm đạt được khi làm xong hết.
 
-Bấm [[Cập nhật từ Claude]]. CRM ghi lại yêu cầu, Claude đọc bản đồ mới ở lượt gần nhất rồi đưa lên. Màn đang mở tự đổi khi xong, bạn không phải bấm lại.
+- Bấm [[Đặt đích]] để ghi tên chặng và điều phải có khi hết quý. Đích ghi "Đề xuất, chưa chốt" là gợi ý đi kèm bản đồ, bấm [[Sửa]] để chốt theo ý bạn.
+- Thẻ viền đứt là CRM gợi ý quý. Kéo thẻ sang quý khác thì thành viền liền, nghĩa là bạn đã chốt.
+- Trên điện thoại, bấm một quý để xem việc của quý đó. Muốn đổi quý thì mở việc rồi chọn ở [[Làm vào quý]].
 
-Mục vừa thêm hoặc vừa sửa có vòng sáng lan ra. Bấm [[Mới đổi]] để chỉ xem những mục đó, bấm [[Lịch sử]] để xem mỗi lần cập nhật thêm bớt bao nhiêu.
+Quý nào có mục tiêu ở màn Mục tiêu và việc thì hiện số mục tiêu, bấm vào để mở.
+
+## Tra cứu: tìm tri thức
+
+Gõ vài chữ vào ô tìm, không cần dấu. CRM tìm trong tên, mô tả, dự án và tô vàng chỗ khớp. Bấm một dòng để đọc bên cạnh, có các mục liên quan. Bấm [[Mở nguồn]] để đọc tài liệu gốc, [[Chép link]] để gửi đúng mục đó cho người khác. Chưa gõ gì thì màn hiện mục lục theo dự án.
+
+## Lấy bản mới nhất từ Claude
+
+Bấm [[Cập nhật từ Claude]]. CRM ghi lại yêu cầu, Claude đọc bản đồ mới ở lượt gần nhất rồi đưa lên. Màn đang mở tự đổi khi xong. Bản mới lên thì các việc bạn đã ghim, đã chốt quý, đã giao vẫn giữ nguyên. Xem mỗi lần thêm bớt bao nhiêu ở nút ba chấm, dòng [[Lịch sử cập nhật]].
 
 :::luu-y
 Claude chỉ đọc được khi máy tính cài ứng dụng Claude của công ty đang mở. Buổi tối bấm thì có thể sáng hôm sau mới có bản mới.
@@ -48,8 +60,11 @@ Claude chỉ đọc được khi máy tính cài ứng dụng Claude của công
 
 ## Câu hay hỏi
 
+### Việc CRM xếp gấp có chắc là gấp không?
+Đó là gợi ý, tính từ chữ và ngày ghi trong bản đồ. Người quyết vẫn là bạn.
+
 ### Vì sao có chỗ ghi [số tiền]?
 CRM tự che số tiền, số điện thoại và địa chỉ máy trước khi lưu, để bản đồ này không lộ số của công ty.
 
-### Muốn sửa một mục thì sửa ở đâu?
+### Muốn sửa nội dung một mục thì sửa ở đâu?
 Sửa ở dự án đó trên Claude. CRM chỉ đọc về, không sửa ngược lại.
