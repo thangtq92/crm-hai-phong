@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import yc_duyet as Y  # noqa: E402
+from trung_tam import yc_duyet as Y, yc_sua as YS  # noqa: E402
 
 D = '/tt/api/so-yeu-cau/duyet'
 CHU = '\n'.join(['Việc một đã làm', 'Đã hoàn thành: bản 3.65, 27/12/2026.', '  ', '', 'Việc hai', 'nói thêm việc hai', '  ', '', 'https://a.vn/x', '', 'Việc ba ở trang trên', '', '1. Mục lớn:', '', 'dòng trong mục', '', 'dòng cuối mục', '  ', '2. ', '—--'])
@@ -93,4 +93,38 @@ with May(8742) as m:
     Y.S.doc = goc
     kt('tham số sai bị từ chối', [q.get(D + s)[0] for s in ('?tt=la', '?trang=0', '?moi=9999')] == [400] * 3)
     kt('có ghi nhật ký', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE viec='Sổ yêu cầu'").fetchone()[0] >= 6)
+
+    # ---------- Thêm, sửa, xóa, mức ưu tiên ----------
+    M = '/tt/api/so-yeu-cau/muc'
+    v = lambda **k: q.post(M, k)  # noqa: E731
+    hang = lambda tt='hang': q.get(D + f'?moi=100&tt={tt}')[1]['ds']  # noqa: E731
+    kt('người khác không thêm, sửa, xóa được', [m.nguoi('a').post(M, {'viec': 'them', 'hoi': 'Việc lạ', 'uu': 1, 'tt': 'hang'})[0]] == [403])
+    kt('dữ liệu sai bị từ chối', [v(viec='them', hoi=h, uu=u, tt=t)[0] for h, u, t in (('', 1, 'hang'), ('a' * 2001, 1, 'hang'), (['x'], 1, 'hang'), ('Việc', 9, 'hang'), ('Việc', True, 'hang'), ('Việc', '1', 'hang'), ('Việc', 1, 'gui'))] == [400] * 7)
+    t1, t2, t3 = [v(viec='them', hoi=h, uu=u, tt='hang')[1]['id'] for h, u in (('Tự thêm thường', 3), ('Tự thêm gấp', 1), ('Tự thêm khi rảnh', 4))]
+    tu = lambda: [r['id'] for r in hang() if r['nguon'] == 'tay']  # noqa: E731
+    kt('việc gấp đứng đầu hàng', tu() == [t2, t1, t3] and hang()[0]['id'] == t2, hang())
+    kt('đổi mức nhiều việc một lúc', v(viec='uu', ids=[t3, t1], uu=1)[0] == 200 and tu() == [t1, t2, t3])
+    v(viec='uu', ids=[t1], uu=3)
+    chu_l = q.post(D, {'viec': 'gui', 'ids': [t1, t2]})[1]['chu']
+    kt('lệnh ghi việc gấp trước, có nhãn mức', chu_l.index(f'Mức Gấp:\n<<< YC-{t2}') < chu_l.index(f'<<< YC-{t1}') and 'Mức Thường' not in chu_l, chu_l)
+    kt('chỉ đổi mức thì việc đã gửi vẫn ở Đã gửi', v(viec='sua', id=t1, hoi='Tự thêm thường', uu=2)[1] == {'ve_hang': False} and t1 in [r['id'] for r in hang('gui')])
+    kt('sửa chữ việc đã gửi thì về hàng chờ', v(viec='sua', id=t1, hoi='Câu đã sửa', uu=2)[1] == {'ve_hang': True} and [(r['hoi'], bool(r['sua']), r['gui']) for r in hang() if r['id'] == t1] == [('Câu đã sửa', True, '')])
+    t4 = v(viec='them', hoi='Tự thêm chưa duyệt', uu=3, tt='moi')[1]['id']
+    Y.NOI_THU = lambda: 'Câu khác hẳn'
+    Y.gom(1)
+    moi_ds = hang('moi')
+    kt('tổng hợp lại không bỏ việc tự thêm', t4 in [r['id'] for r in moi_ds])
+    dd = next(r['id'] for r in moi_ds if r['nguon'] == 'doc')
+    kt('xóa được, xóa rồi tổng hợp không về lại', v(viec='xoa', ids=[dd, t4])[1] == {'so': 2} and Y.gom(1)['moi'] == 0 and not {dd, t4} & {r['id'] for r in hang('moi')})
+    kt('xóa mục tự thêm là hết hẳn, mục tài liệu bỏ câu chữ', [tuple(r) for r in c.execute('SELECT id,hoi,tt FROM yc_muc WHERE id IN(?,?)', (dd, t4))] == [(dd, '', 'xoa')])
+    kt('mục đã xóa thì không duyệt, không sửa được', [dat([dd], 'hang')[0], v(viec='sua', id=dd, hoi='Sửa lại', uu=1)[0], v(viec='xoa', ids=[dd])[0]] == [400] * 3)
+    Y._da_xong = lambda: {t2}
+    ma_l = []
+    for f in (lambda: YS.sua(1, t2, 'Đổi', 1), lambda: YS.xoa(1, [t2])):
+        try:
+            f()
+            ma_l.append('lọt')
+        except Y.Loi:
+            ma_l.append('chặn')
+    kt('việc đã xong không sửa, không xóa được', ma_l == ['chặn', 'chặn'], ma_l)
     c.close()

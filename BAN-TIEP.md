@@ -1,19 +1,20 @@
-# 3.86: Hàng hoàn chỉ ra đơn nên gọi trước, soạn sẵn tin nhắn và đếm tiền cứu được
+# 3.87: Thêm, sửa, xóa yêu cầu và mức ưu tiên ngay trong Sổ yêu cầu; ảnh trong tài liệu; mức Tự lên tất cả
 
 Cần hỏi: không
 
 **Cập nhật**
-- Hàng hoàn, thẻ Cần cứu ngay: đơn chưa ai gọi đứng đầu, trong đó đơn thu hộ lớn và lý do dễ cứu đứng trước.
-- Mỗi đơn có tin nhắn soạn sẵn theo lý do hãng ghi, và ba nút kết quả: Giao lại, Khách hủy, Chưa nghe máy. Giao hụt thêm lần nữa thì đơn quay lại đầu danh sách.
-- Có số tiền cứu được từng tuần.
-- Sổ lỗi có phần Khóa xem từ xa: Chủ hệ thống tạo một khóa chỉ đọc để Claude xem lỗi mà không cần máy cá nhân. Chưa tạo khóa thì không ai xem được. Chủ dự án đã đồng ý ngày 29/12.
+- Sổ yêu cầu, thẻ Duyệt việc: nút Thêm yêu cầu, kèm ảnh. Sửa, xóa từng việc hoặc nhiều việc một lúc.
+- Bốn mức ưu tiên: Gấp, Cao, Thường, Khi rảnh. Việc gấp đứng trước và được ghi rõ trong lệnh gửi Claude.
+- Bấm Tổng hợp yêu cầu thì ảnh trong tài liệu Google tự về sau chừng nửa phút, nằm đúng câu đứng cạnh nó. Thêm ảnh tay được ở cả hai thẻ.
+- Tự đưa lên có thêm mức Tự lên tất cả: không chờ bấm duyệt nữa, trừ khi ghi chú nói rõ có việc chủ dự án chưa quyết. Mức này chọn được sau khi cài lại phần tự lấy bản trên máy chủ.
 
 **Đã sửa lỗi**
-- Đơn cần cứu trước đây chỉ xếp theo số lần giao, đơn đã gọi rồi vẫn nằm đầu danh sách.
+- Hai việc đã xong từ bản 3.82 (YC-1, YC-15) nay tự sang ngăn Đã xong.
 
 **Lỗi phát hiện, chưa sửa**
 - Hình trong hướng dẫn còn giao diện cũ của các bảng.
 
 **Nguy cơ còn lại**
-- Dự án chưa đủ 30 đơn từng giao hụt trong 90 ngày thì chỉ xếp theo tiền thu hộ.
-- CRM chỉ soạn tin, người gọi vẫn phải tự gửi.
+- Việc ghi trong Sổ yêu cầu chưa tự chạy tới Claude, vẫn phải bấm Gọi Claude Code rồi dán lệnh.
+- Ảnh ghép theo dòng chữ đứng cạnh. Hai yêu cầu trùng y một dòng thì ảnh có thể vào nhầm mục, bấm dấu nhân để bỏ.
+- Ảnh trong tài liệu có thể có tên, số điện thoại khách. Chỉ người giao việc xem được.

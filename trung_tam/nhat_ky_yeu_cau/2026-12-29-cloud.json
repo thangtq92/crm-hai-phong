@@ -291,5 +291,92 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-tu-duyet",
+  "luc": "2026-12-29T01:57",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "cho_len",
+  "ma": "viec/tu-duyet",
+  "hoi": "cho duyệt tự động\nBổ sung: check kỹ và ủy quyền Tự động phê duyệt các chạy lệnh\nBổ sung: Tự động duyệt và chạy đi, tôi ủy quyền cho bạn, không phải ngồi máy liên tục để duyệt được",
+  "ket_qua": "Nút Tự đưa lên có thêm mức Tự lên tất cả. Các luồng phải viết lệnh gọn để không hiện hộp hỏi.",
+  "loai_vd": "cho",
+  "van_de": "Bản đụng quyền, lương, gói bán, tiền quảng cáo luôn dừng chờ bấm duyệt.",
+  "giai_phap": "Bật mức Tự lên tất cả một lần bằng mật khẩu, sau khi cài lại phần tự lấy bản trên máy chủ.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T02:00"
+   },
+   {
+    "ten": "Lên Golive 3.87",
+    "luc": ""
+   },
+   {
+    "ten": "Cài lại trên máy chủ, bật mức tất cả",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-sua-so",
+  "luc": "2026-12-29T02:00",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "cho_len",
+  "ma": "viec/tu-duyet",
+  "hoi": "Thêm sửa xóa các lệnh trực tiếp trên Sổ yêu cầu CRM, có các mức độ ưu tiên xử lý Gấp, thường, ....",
+  "ket_qua": "Thẻ Duyệt việc có nút Thêm yêu cầu, sửa, xóa từng việc hoặc nhiều việc, bốn mức Gấp, Cao, Thường, Khi rảnh. Việc gấp đứng trước.",
+  "loai_vd": "",
+  "van_de": "Muốn thêm việc phải mở tài liệu Google, không đặt được việc nào làm trước.",
+  "giai_phap": "Ghi thẳng trong CRM, kèm ảnh, chọn mức ưu tiên.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T02:03"
+   },
+   {
+    "ten": "Lên Golive 3.87",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-them-luong",
+  "luc": "2026-12-29T02:05",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "dang",
+  "hoi": "Nếu còn luồng và việc còn chưa xử lý đến thì tạo thêm và mở ra chạy hết đi cho nhanh\nBổ sung: kiếm máy cấu hình cao, model xịn vào mà xử lý",
+  "ket_qua": "Đã mở thêm 12 luồng, tổng 32. Không đổi được máy mạnh hơn cho phiên cloud này.",
+  "loai_vd": "cho",
+  "van_de": "Phiên cloud chỉ có 4 nhân, bài kiểm nặng phải xếp hàng.",
+  "giai_phap": "Luồng chỉ chạy bài kiểm liên quan, trọn bộ để GitHub chạy.",
+  "tien_trinh": [
+   {
+    "ten": "Mở thêm 12 luồng",
+    "luc": "2026-12-29T02:05"
+   },
+   {
+    "ten": "Ghép, kiểm, đưa lên",
+    "luc": ""
+   }
+  ]
  }
 ]

@@ -3,7 +3,7 @@
 Object.assign(_i, { yc_lai: 'M20 11a8 8 0 1 0-2.300 6M20 4v7h-7', yc_cam: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M5.700 5.700l12.600 12.600', yc_may: 'M12 3l2 6.500L20.500 12L14 14.500L12 21l-2-6.500L3.500 12L10 9.500z' });
 const YCD = '/tt/api/so-yeu-cau/duyet';
 const YCD_NGAN = { moi: ['dong_ho', 'cam'], hang: ['viec', 'xanh'], gui: ['len', 'troi'], xong: ['xong', 'la'], tam: ['kho', 'tim'], loai: ['yc_cam', 'do'] };
-const YCD_NGUON = { doc: ['doc', 'chep', 'Tài liệu'], so: ['claude', 'nguoi', 'Chờ bạn trong sổ'], claude: ['tu_tim', 'tim', 'Claude đề xuất'] };
+const YCD_NGUON = { doc: ['doc', 'chep', 'Tài liệu'], so: ['claude', 'nguoi', 'Chờ bạn trong sổ'], claude: ['tu_tim', 'tim', 'Claude đề xuất'], tay: ['claude', 'sua', 'Tự thêm'] };
 const YCD_NUT = {
   moi: [['hang', 'Duyệt', 'chinh'], ['tam', 'Lưu tạm'], ['loai', 'Loại trừ']], hang: [['moi', 'Bỏ duyệt'], ['tam', 'Lưu tạm'], ['loai', 'Loại trừ']],
   gui: [['hang', 'Đưa lại vào hàng'], ['loai', 'Loại trừ']], tam: [['hang', 'Duyệt', 'chinh'], ['loai', 'Loại trừ']], loai: [['moi', 'Lấy lại']], xong: [],
@@ -18,14 +18,14 @@ const ycDuyet = async (el, q) => {
   const chon = new Set(), chonDuoc = YCD_NUT[tt].length > 0;
   const noi = r => { const [lop, i, t] = YCD_NGUON[r.nguon]; return html`<span class="yc-noi ${lop}">${icon(i)}${t}</span>`; };
   const nut = ([m, t, lop = ''], id = '') => html`<button type="button" class="nut ${lop}" data-dat="${m}" ${id ? html`data-id="${id}"` : ''}>${t}</button>`;
-  ve(el, html`<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('duyet', d.dem.moi)}<button type="button" class="nut chinh" data-gom>${icon('yc_lai')}<span>Tổng hợp yêu cầu</span></button></div>
+  ve(el, html`<div class="dau"><h1>Sổ yêu cầu</h1>${ycTab('duyet', d.dem.moi)}<button type="button" class="nut" data-gom>${icon('yc_lai')}<span>Tổng hợp yêu cầu</span></button><button type="button" class="nut chinh" data-moi>${icon('them')}<span>Thêm yêu cầu</span></button></div>
     <p class="mo yc-gom">${d.gom_luc ? `Lấy lần cuối ${fmt.gio(d.gom_luc)}. ` : 'Chưa lấy lần nào. '}Lấy từ <a href="${d.tai_lieu}" target="_blank" rel="noopener noreferrer">tài liệu yêu cầu</a>, dòng Chờ bạn trong sổ và đề xuất của Claude. ${d.anh_tt.dang ? html`<b role="status">Đang lấy ảnh trong tài liệu, chừng nửa phút.</b>` : d.anh_tt.loi ? html`<b class="xau">${d.anh_tt.loi}</b>` : ''}</p>
     ${Tam.nhom({ thuoc: 'data-ngan', dang: tt, nhan: 'Ngăn', ds: Object.entries(d.ten).sort((a, b) => Object.keys(YCD_NGAN).indexOf(a[0]) - Object.keys(YCD_NGAN).indexOf(b[0])).map(([m, t]) => ({ khoa: m, ten: t, icon: YCD_NGAN[m][0], mau: YCD_NGAN[m][1], so: d.dem[m] })) })}
-    ${tt === 'hang' && d.tong ? html`<div class="khoi yc-goi">${icon('viec')}<div><b>${fmt.so(d.tong)} việc đã duyệt</b><small>Chép lệnh rồi dán vào phiên Claude Code. Mỗi lần tối đa 30 việc, duyệt trước làm trước.</small></div><button type="button" class="nut chinh" data-goi>Gọi Claude Code</button></div>` : ''}
+    ${tt === 'hang' && d.tong ? html`<div class="khoi yc-goi">${icon('viec')}<div><b>${fmt.so(d.tong)} việc đã duyệt</b><small>Chép lệnh rồi dán vào phiên Claude Code. Mỗi lần tối đa 30 việc, việc Gấp trước.</small></div><button type="button" class="nut chinh" data-goi>Gọi Claude Code</button></div>` : ''}
     ${d.ds.length ? html`<div class="bang the yc-bang ycd-bang">${phanTrang({ tong: d.tong, trang, moi: d.moi })}<table><thead><tr>${chonDuoc ? html`<th class="ycd-o"><label class="ycd-tick"><input type="checkbox" data-het aria-label="Chọn cả trang"></label></th>` : ''}<th>Yêu cầu</th><th class="ycd-noi">Nơi yêu cầu</th><th class="ycd-nut"><span class="an-chu">Việc cần làm</span></th></tr></thead><tbody>${d.ds.map((r, i) => html`<tr>
       ${chonDuoc ? html`<td class="ycd-o"><label class="ycd-tick"><input type="checkbox" data-chon="${r.id}" aria-label="Chọn ${r.ma}"></label></td>` : ''}<td class="dau-the"><button type="button" class="sl-ten" data-mo="${i}"><b class="yc-gon">${r.hoi}</b></button>${ycDai(r.anh, i)}</td>
-      <td class="ycd-noi" data-nhan="Nơi yêu cầu">${noi(r)}<small class="mo so">${r.ma}, ${fmt.gio(r.gui || r.doi || r.luc)}</small></td><td class="ycd-nut">${YCD_NUT[tt].map(n => nut(n, r.id))}</td></tr>`)}</tbody></table></div>
-      ${chonDuoc ? html`<div class="ycd-thanh" hidden aria-live="polite"><b></b>${YCD_NUT[tt].map(n => nut(n))}</div>` : ''}` : trong(YCD_TRONG[tt], tt === 'moi' ? 'Bấm Tổng hợp yêu cầu để lấy mục mới nhất.' : '')}`);
+      <td class="ycd-noi" data-nhan="Nơi yêu cầu">${noi(r)}${ycUu(r, d.uu)}<small class="mo so">${r.ma}, ${fmt.gio(r.gui || r.doi || r.luc)}${r.sua ? ', đã sửa' : ''}</small></td><td class="ycd-nut">${YCD_NUT[tt].map(n => nut(n, r.id))}${chonDuoc ? html`<span class="ycd-sx"><button type="button" class="nut-icon" data-sua="${i}" aria-label="Sửa ${r.ma}" title="Sửa">${icon('sua')}</button><button type="button" class="nut-icon" data-xoa="${i}" aria-label="Xóa ${r.ma}" title="Xóa">${icon('xoa')}</button></span>` : ''}</td></tr>`)}</tbody></table></div>
+      ${chonDuoc ? html`<div class="ycd-thanh" hidden aria-live="polite"><b></b>${YCD_NUT[tt].map(n => nut(n))}<select data-uu aria-label="Đổi mức ưu tiên"><option value="">Đổi mức</option>${Object.entries(d.uu).map(([k, t]) => html`<option value="${k}">${t}</option>`)}</select><button type="button" class="nut" data-xoa="">Xóa</button></div>` : ''}` : trong(YCD_TRONG[tt], tt === 'moi' ? 'Bấm Thêm yêu cầu để tự ghi, hoặc Tổng hợp yêu cầu để lấy mục mới trong tài liệu.' : '')}`);
   const thanh = $('.ycd-thanh', el), veChon = () => { if (!thanh) return; thanh.hidden = !chon.size; $('b', thanh).textContent = `Đã chọn ${chon.size}`; $('[data-het]', el).checked = chon.size === d.ds.length; for (const o of $$('[data-chon]', el)) o.checked = chon.has(+o.dataset.chon); };
   const datLai = async (ids, m) => { await api.post(YCD, { viec: 'dat', ids, tt: m }); App.toast(m === 'hang' ? `Đã duyệt ${ids.length} việc, chờ gọi Claude` : `Đã chuyển ${ids.length} việc sang ${d.ten[m]}`); lai(); };
   /* Lệnh hiện ra trước, bấm chép mới tính là đã gửi */
@@ -34,6 +34,10 @@ const ycDuyet = async (el, q) => {
     mo: h => on(h, 'click', '[data-tai-anh]', b => App.lam(b, () => ycTaiAnh(ds), `Đã tải ${anh} ảnh`)),
     luu: async () => { const r = await api.post(YCD, { viec: 'gui', ids }); await App.chep(r.chu, `Đã chép lệnh ${r.so} việc, dán vào Claude Code`); lai(); } }); };
   ycGanTab(el);
+  on(el, 'click', '[data-moi]', b => App.lam(b, () => ycSoan(d.uu)));
+  on(el, 'click', '[data-sua]', b => App.lam(b, () => ycSoan(d.uu, { ...d.ds[+b.dataset.sua], tt })));
+  on(el, 'click', '[data-xoa]', b => App.lam(b, () => { const r = b.dataset.xoa && d.ds[+b.dataset.xoa]; return r ? ycXoa([r.id], r.ma) : ycXoa([...chon], `${chon.size} yêu cầu`); }));
+  on(el, 'change', '[data-uu]', s => s.value && App.lam(s, async () => { await api.post(YCS, { viec: 'uu', ids: [...chon], uu: +s.value }); App.toast(`Đã đổi mức ${chon.size} việc`); lai(); }));
   on(el, 'click', '[data-gom]', b => App.lam(b, async () => { const r = await api.post(YCD, { viec: 'gom' }); App.toast(r.moi ? `Có ${r.moi} yêu cầu mới` : 'Không có yêu cầu mới'); if (tt === 'moi') lai(); else di({ ngan: '' }); }));
   on(el, 'click', '[data-ngan]', b => di({ ngan: b.dataset.ngan }));
   on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({}));
@@ -41,6 +45,6 @@ const ycDuyet = async (el, q) => {
   on(el, 'change', '[data-het]', o => { for (const r of d.ds) chon[o.checked ? 'add' : 'delete'](r.id); veChon(); });
   on(el, 'click', '[data-dat]', b => App.lam(b, () => datLai(b.dataset.id ? [+b.dataset.id] : [...chon], b.dataset.dat)));
   on(el, 'click', '[data-goi]', b => App.lam(b, async () => goi((chon.size ? d.ds.filter(r => chon.has(r.id)) : (await api.get(YCD, { tt: 'hang', moi: 30 })).ds).slice(0, 30))));
-  ycGanAnh(el, d.ds, b => { const r = d.ds[+b.dataset.mo]; return { tieuDe: r.ma, noi: { yc: r.id }, than: html`<p class="yc-hang">${noi(r)}</p><p class="yc-hoi">${r.hoi}</p><p class="mo">Lấy về ${fmt.gio(r.luc)}${r.doi ? `, đổi ngăn ${fmt.gio(r.doi)}` : ''}${r.gui ? `, gửi Claude ${fmt.gio(r.gui)}` : ''}.</p>` }; });
+  ycGanAnh(el, d.ds, b => { const r = d.ds[+b.dataset.mo]; return { tieuDe: r.ma, noi: { yc: r.id }, than: html`<p class="yc-hang">${noi(r)}${ycUu(r, d.uu)}</p><p class="yc-hoi">${r.hoi}</p><p class="mo">Lấy về ${fmt.gio(r.luc)}${r.doi ? `, đổi ngăn ${fmt.gio(r.doi)}` : ''}${r.gui ? `, gửi Claude ${fmt.gio(r.gui)}` : ''}.</p>` }; });
   if (d.anh_tt.dang) setTimeout(() => { if (el.isConnected && !document.querySelector('dialog[open]') && !chon.size) lai(); }, 5000);
 };
