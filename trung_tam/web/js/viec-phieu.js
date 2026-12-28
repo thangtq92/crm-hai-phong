@@ -86,7 +86,7 @@
     let hoi = false; d.dangBan = coChu; d.thuDong = async () => { if (hoi) return; hoi = true; const duoc = await boDuoc(); hoi = false; if (duoc) d.dong(); };
     d.addEventListener('close', () => { if (doi) MT.moi(); });
     const sang = async lam_ => { if (!await boDuoc()) return; doi = false; d.dong(); lam_(); };
-    on(d, 'click', '[data-khen]', b => App.lam(b, async () => { await taiJs('/tt/js/loi-khen.js'); await App.moKhen({ viec: id }, [D.viec.ai]); }));
+    on(d, 'click', '[data-khen]', b => App.lam(b, async () => { await taiJs('/tt/js/loi-khen.js'); await App.moKhen({ viec: id }, [D.viec.ai], () => { D.khen = false; v(); }); }));
     on(d, 'click', '[data-tab]', b => { giu(); tab = b.dataset.tab; v(); });
     on(d, 'click', '[data-viec]', b => sang(() => MT.moViec(+b.dataset.viec)));
     on(d, 'click', '[data-b]', b => sang(() => lam(null, D.viec, b.dataset.b)));
