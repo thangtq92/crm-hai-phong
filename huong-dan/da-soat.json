@@ -6,12 +6,12 @@
   "loi/web/js/cai-dat.js": "2cdc89c81f0f"
  },
  "ban-do-bo-nao": {
-  "trung_tam/bo_nao.py": "3678ace01d7f",
-  "trung_tam/bo_nao_uu.py": "9ac5fc2d3810",
-  "trung_tam/bo_nao_ke.py": "044b4a069d39",
+  "trung_tam/bo_nao.py": "f5c664a3074a",
+  "trung_tam/bo_nao_uu.py": "b55d821c507b",
+  "trung_tam/bo_nao_ke.py": "4aa0e9f59a44",
   "trung_tam/web/js/bo-nao.js": "c8155dc1b848",
-  "trung_tam/web/js/bo-nao-the.js": "bad23a1418c6",
-  "trung_tam/web/js/bo-nao-duong.js": "6c3187b72a01",
+  "trung_tam/web/js/bo-nao-the.js": "526b338abc18",
+  "trung_tam/web/js/bo-nao-duong.js": "b34e249a66c3",
   "trung_tam/web/js/bo-nao-tra.js": "5f4cc0324021",
   "trung_tam/web/js/bo-nao-3d.js": "cf39d9349f19"
  },
@@ -106,23 +106,23 @@
   "trung_tam/web/js/du-an-dv.js": "d7cff32deb86",
   "trung_tam/web/js/du-an.js": "5c730ea6acc0",
   "trung_tam/web/js/tong-quan.js": "22eae8c7fe10",
-  "trung_tam/viec_dv.py": "2dd4ea2b4264",
+  "trung_tam/viec_dv.py": "8df305ad71d2",
   "trung_tam/du_an_dv.py": "4311a53c6199",
   "loi/crm/dv_quyen.py": "a3576e0b8bbf",
-  "loi/crm/dich_vu.py": "c92917be303e",
+  "loi/crm/dich_vu.py": "d8894339ee73",
   "loi/crm/api_dich_vu.py": "66a4f212a301",
   "loi/crm/api_tri_thuc.py": "46e3786e0ccb",
-  "loi/web/js/dv-chung.js": "103564798035",
+  "loi/web/js/dv-chung.js": "048724ed46d9",
   "loi/web/js/dv-ke-hoach.js": "52a58bb6e287",
   "loi/web/js/dv-duyet.js": "3f78ecabcf37",
   "loi/web/js/dv-tri-thuc.js": "f9386bf61f50",
   "loi/web/js/dv-tong-quan.js": "cc5fdce95781",
-  "loi/crm/dv_quan_ly.py": "659340117ae5",
-  "loi/crm/api_dv_quan_ly.py": "7fb51f8dffb1",
+  "loi/crm/dv_quan_ly.py": "8281aa950460",
+  "loi/crm/api_dv_quan_ly.py": "995cd0ac5f4a",
   "loi/crm/dv_noi_bo.py": "e6646bc0f700",
-  "loi/web/js/dv-xem.js": "7a62ef39c77f",
+  "loi/web/js/dv-xem.js": "9bc5e875bbed",
   "loi/web/js/dv-doi-ngu.js": "cb65baeaf665",
-  "loi/web/js/dv-tuan.js": "0443996c11eb"
+  "loi/web/js/dv-tuan.js": "a843675e0abc"
  },
  "giao-viec-theo-muc-tieu": {
   "trung_tam/muc_tieu.py": "f7d289519584",
@@ -407,7 +407,7 @@
   "loi/web/js/don.js": "c1b36a7d2f6f"
  },
  "viec-duoc-giao": {
-  "trung_tam/viec_dv.py": "2dd4ea2b4264",
+  "trung_tam/viec_dv.py": "8df305ad71d2",
   "trung_tam/giao_viec.py": "47263b2c00a4",
   "trung_tam/viec_nhac.py": "8e2629f4283c",
   "trung_tam/viec_chat.py": "b6d05659d25e",

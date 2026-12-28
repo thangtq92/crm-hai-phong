@@ -36,12 +36,13 @@ def doi_ngu(x):
 
 @route('GET', '/api/dv/tuan', quyen='xem_het')
 def tuan(x):
-    return ql.tuan(x.db, x.q.get('ngay') or '')
+    return ql.tuan(x.db, x.q.get('ngay') or '', x.q.get('khach') == '1')
 
 
 @route('POST', '/api/dv/hm/loat', quyen='hm_giao')
 def loat(x):
-    return {'so': ql.loat(x.db, x.user, x.body)}
+    so, bo_qua = ql.loat(x.db, x.user, x.body)
+    return {'so': so, 'bo_qua': bo_qua}
 
 
 @route('POST', '/api/dv/hm/lap', quyen='hm_giao')

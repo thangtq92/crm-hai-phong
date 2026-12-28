@@ -10,8 +10,8 @@ SO_QUY = 5  # quý đang chạy và bốn quý sau
 SAU = 'sau'
 _RUI = re.compile(r'rủi ro|sao lưu|bảo mật|thuế|phạt|pháp nhân|hợp đồng|bắt buộc|vướng|mâu thuẫn|bị mất|mất cả|bị lộ|hoàn phí', re.I)
 _CHUA_AI = re.compile(r'chưa (?:giao|phân công|có người|chốt ai)|chưa ai|ai chịu trách nhiệm|người phụ trách', re.I)
-_NGAY = re.compile(r'(?<![\d/.,])(\d{1,2})/(\d{1,2})/(20\d\d)(?![\d/])')
-_NGAY_NGAN = re.compile(r'(?:hạn|trước|từ|đến|tới)\s+(\d{1,2})/(\d{1,2})(?![\d/%]|\s*(?:đã|đến nay))', re.I)
+_NGAY = re.compile(r'(?<![\d/.,])(\d{1,2})/(\d{1,2})/(20\d\d)(?![\d/]|\s*(?:đã|đến nay))', re.I)
+_NGAY_NGAN = re.compile(r'(?:hạn|trước|từ|đến|tới)\s+(\d{1,2})/(\d{1,2})(?![\d/%]|\s*(?:đã|đến nay|số))', re.I)
 _THANG = re.compile(r'(?<![\d/.,])(\d{1,2})/(20\d\d)(?![\d/])')
 _QUY = re.compile(r'quý ([1-4])(?:[/ -]+(?:năm )?(20\d\d))?', re.I)
 _HAN = re.compile(r'(?:hạn|trước|chốt trước)\s*:?\s*$', re.I)
@@ -156,6 +156,9 @@ def xep(b, nay, ke, viec):
 def _xep_quy(muc, kq, nay):
     """Gợi ý quý cho mục người dùng chưa chọn: theo hạn, theo quý ghi trong lời, còn lại theo điểm. Quý sắp hết thì việc không có hạn để sang quý sau."""
     quy = cac_quy(nay)
+    for o in kq.values():  # chốt vào quý đã qua mà chưa xong thì dồn sang quý đang chạy, không để rơi khỏi Roadmap
+        if o['chang'] and o['chang'] != SAU and o['chang'] < quy[0]:
+            o['chang'] = quy[0]
     dem = {q: sum(o['chang'] == q for o in kq.values()) for q in quy}
     dau = 1 if _cach(nay, cuoi_quy(quy[0])) < 21 else 0
     for i, o in sorted(kq.items(), key=lambda x: (x[1]['m'] != 'gap', -x[1]['d'], x[0])):
@@ -166,7 +169,7 @@ def _xep_quy(muc, kq, nay):
             continue
         h = o['han'] and quy_cua(max(o['han'], nay)) or _quy_chu(muc[i][0]['ten'] + ' ' + muc[i][0]['mo'], nay)
         if h:
-            o['chang'] = h if h in dem else SAU
+            o['chang'] = quy[0] if h < quy[0] else h if h in dem else SAU
         else:
             o['chang'] = next((q for q in quy[dau:] if dem[q] < MOI_QUY), SAU)
         if o['chang'] in dem:

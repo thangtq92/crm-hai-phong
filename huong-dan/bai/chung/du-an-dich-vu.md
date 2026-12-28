@@ -66,6 +66,8 @@ lui | [[Hoặc dời hạn đang có]] | Dự án chậm thì dời cả loạt,
 ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt chưa đổi, CRM nói rõ vướng ở đâu.
 :::
 
+Hạng mục đã xong trong số đã tích thì giữ nguyên người làm và hạn, để thành tích cũ không bị sửa. Người nhận từ ba việc một lượt chỉ có một chuông chung, và không bị đếm 30 phút phản hồi cho từng việc.
+
 ### Nhìn kế hoạch theo cách mình cần
 
 | Muốn biết | Dùng |
@@ -86,7 +88,7 @@ Bấm vào hạng mục để mở chi tiết. Người làm và người điề
 
 :::hinh dv-chi-tiet Chi tiết một hạng mục
 vuong | Đang vướng | Người làm bấm [[Báo vướng]], ghi đang chờ gì. Người điều phối nhận chuông ngay.
-lap | [[Lặp lại]] | Việc tuần nào cũng làm thì tạo sẵn các kỳ sau, hạn tự cộng.
+lap | [[Lặp lại]] | Việc tuần nào cũng làm thì tạo sẵn các kỳ sau, hạn tự cộng. Bấm lại thì chỉ thêm kỳ còn thiếu.
 muc | [[Việc cần làm]] | Chia hạng mục lớn thành từng bước để tích dần.
 ghi | Ghi chú nội bộ | Khách không thấy.
 :::

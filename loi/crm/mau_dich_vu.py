@@ -83,6 +83,7 @@ def xoa(db):
     db.execute('DELETE FROM dv_muc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_buoc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_hm WHERE mau=1')
+    db.execute('UPDATE dv_hm SET truoc_id=NULL WHERE truoc_id IS NOT NULL AND truoc_id NOT IN(SELECT id FROM dv_hm WHERE bo=0)')
     db.execute('DELETE FROM dv_tri WHERE mau=1')
     db.execute('DELETE FROM dv_gd WHERE mau=1 AND id NOT IN(SELECT gd_id FROM dv_hm WHERE gd_id IS NOT NULL AND bo=0)')
     db.execute('UPDATE dv_gd SET mau=0 WHERE mau=1')

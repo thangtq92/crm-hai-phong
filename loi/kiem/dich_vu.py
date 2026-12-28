@@ -158,6 +158,25 @@ def kiem(t):
     ok('lặp theo tháng, chép cả việc cần làm', ql.post('dv/hm/lap', id=p1, cach='thang', so=2)[0] == 200 and ql.get('dv/hm')[1]['tong'] == n0 + 2 and all(h['muc'] == 2 and h['muc_xong'] == 0 for h in ql.get('dv/hm', q='Chuỗi 1, kỳ')[1]['ds']))
     ok('lặp sai bị chặn', ql.post('dv/hm/lap', id=p1, cach='nam', so=2)[0] == 400 and ql.post('dv/hm/lap', id=p1, cach='tuan', so=99)[0] == 400 and a.post('dv/hm/lap', id=p1, cach='tuan', so=1)[0] == 403)
 
+    ok('bấm lặp lần nữa chỉ thêm kỳ còn thiếu, tên không nối dài', ql.post('dv/hm/lap', id=p1, cach='thang', so=2)[0] == 400 and ql.post('dv/hm/lap', id=p1, cach='thang', so=3)[1].get('so') == 1)
+    ky = sorted((h for h in ql.get('dv/hm', q='Chuỗi 1, kỳ')[1]['ds']), key=lambda h: h['han'])
+    ok('lặp từ một kỳ đã lặp: cùng chuỗi, không trùng', ql.post('dv/hm/lap', id=ky[0]['id'], cach='thang', so=2)[0] == 400 and ql.post('dv/hm/lap', id=ky[-1]['id'], cach='thang', so=1)[0] == 200 and all(h['ten'].count('kỳ') == 1 for h in ql.get('dv/hm', q='Chuỗi 1, kỳ')[1]['ds']))
+    k31 = luu(ten='Cuối tháng', han='2027-01-31', tu='2027-01-29')[1]['id']
+    ql.post('dv/hm/lap', id=k31, cach='thang', so=1)
+    t2 = ql.get('dv/hm', q='Cuối tháng, kỳ')[1]['ds'][0]
+    ql.post('dv/hm/lap', id=t2['id'], cach='thang', so=1)
+    ok('hẹn ngày 31 qua tháng 2 vẫn về 31', sorted((h['tu'], h['han']) for h in ql.get('dv/hm', q='Cuối tháng, kỳ')[1]['ds']) == [('2027-02-26', '2027-02-28'), ('2027-03-29', '2027-03-31')], t2)
+
+    # Việc trước đã bỏ, người duyệt không còn quyền: sửa việc khác vẫn được
+    c1, c2 = (luu(ten=f'Chờ {k}', han=ng(5))[1]['id'] for k in (1, 2))
+    luu(id=c2, ten='Chờ 2', truoc_id=c1)
+    ok('bỏ việc trước thì việc sau thôi chờ, vẫn dời hạn loạt được', ql.post('dv/hm/bo', id=c1)[0] == 200 and ql.get('dv/hm/mot', id=c2)[1]['truoc_id'] is None and loat(ql, [c2, p1], lui=1)[0] == 200)
+    da_xong = next(h for h in ql.get('dv/hm', tt=3)[1]['ds'])
+    r = loat(ql, [da_xong['id'], c2], {'lam_id': t.id2, 'han': ng(8)})
+    sau = ql.get('dv/hm/mot', id=da_xong['id'])[1]
+    ok('giao loạt giữ nguyên hạng mục đã xong', r[1] == {'so': 1, 'bo_qua': 1} and (sau['lam_id'], sau['han']) == (da_xong['lam_id'], da_xong['han']) and loat(ql, [da_xong['id']], lui=7)[0] == 400, r)
+    ok('đổi mức gấp thì hạng mục đã xong cũng đổi', loat(ql, [da_xong['id'], c2], {'uu': 1, 'han': ng(8)})[1] == {'so': 2, 'bo_qua': 0} and ql.get('dv/hm/mot', id=da_xong['id'])[1]['han'] == da_xong['han'])
+
     # Bảng việc, dòng thời gian, đội ngũ, tuần
     bg, s = ql.get('dv/bang')[1], ql.get('dv/hm')[1]['so']
     ok('bảng việc cộng lại bằng danh sách', sum(c['so'] for c in bg.values()) == s['tong'] and bg['xong']['so'] == s['xong'], {k: c['so'] for k, c in bg.items()})
@@ -168,6 +187,9 @@ def kiem(t):
     ok('đội ngũ khớp danh sách', next(n for n in dn['ds'] if n['id'] == t.id1)['mo'] == ql.get('dv/hm', lam=t.id1, tt='mo')[1]['tong'], dn['ds'])
     tu = ql.get('dv/tuan')[1]
     ok('báo cáo tuần có việc vừa xong', tu['xong']['so'] >= 1 and dt.date.fromisoformat(tu['tu']).weekday() == 0 and ql.get('dv/tuan', ngay='x')[0] == 400, tu['xong'])
+    kh = [luu(ten=f'Khách xem {k}', han=ng(0))[1]['id'] for k in range(3)] + [luu(ten='Nội bộ thôi', han=ng(0), khach_duyet=False)[1]['id']]
+    tk = ql.get('dv/tuan', khach=1)[1]['nay_ds']
+    ok('bản gửi khách: máy chủ bỏ hạng mục nội bộ trước khi đếm', tk['so'] == len(tk['ds']) and all(h['khach_duyet'] for h in tk['ds']) and set(kh[:3]) <= {h['id'] for h in tk['ds']} and ql.get('dv/tuan')[1]['nay_ds']['so'] > tk['so'], tk['so'])
     ok('nhân viên không xem được đội ngũ, báo cáo tuần', a.get('dv/doi-ngu')[0] == 403 and a.get('dv/tuan')[0] == 403)
 
     # Người nghỉ

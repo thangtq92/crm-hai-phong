@@ -51,7 +51,7 @@ const DvXem = (() => {
       luu: async f => {
         const { lui, ...dat } = f, co1 = Object.fromEntries(Object.entries(dat).filter(([, v]) => v !== '' && v != null));
         if (!lui && !Object.keys(co1).length) throw new Error('Chọn ít nhất một mục để đổi');
-        const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); App.toast(`Đã đổi ${r.so} hạng mục`); xong();
+        const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); App.toast(`Đã đổi ${r.so} hạng mục${r.bo_qua ? `. ${r.bo_qua} hạng mục đã xong giữ nguyên người và hạn` : ''}`); xong();
       } });
   };
   return { bang, tg, loat, tim };

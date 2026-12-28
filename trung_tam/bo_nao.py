@@ -161,6 +161,16 @@ def _duoc(x):
     return (lambda ma: True) if x.la('chu') else (lambda ma: tai_khoan.la_thanh_vien(x.user['id'], ma))
 
 
+def giau_goc(b):
+    """Trang gốc trên Claude để riêng tư: người không phải Chủ hệ thống không nhận địa chỉ, kể cả ở từng mục."""
+    goc = b['link']
+    for m in (m for v in b['vung'] for m in v['muc']):
+        if goc and (m.get('link') or '').startswith(goc):
+            m['link'] = ''
+    b['link'] = ''
+    return b
+
+
 @route('GET', '/tt/api/bo-nao', vai=('lanh_dao',))
 def danh_sach(x):
     duoc, ds = _duoc(x), []
@@ -177,7 +187,8 @@ def xem(x):
     r = x.db.execute('SELECT * FROM bo_nao WHERE ma=?', (ma,)).fetchone() if _duoc(x)(ma) else None
     if not r:  # không có và không được xem trả như nhau
         raise Loi('Không tìm thấy bản đồ này', 404)
-    return {'ma': ma, 'ten': r['ten'], 'link': r['link'] if x.la('chu') else '', 'luc': r['luc'], **json.loads(r['nd']), 'lan': nen.rows(x.db.execute('SELECT luc,them,doi,bot FROM bo_nao_lan WHERE ma=? ORDER BY id DESC LIMIT 12', (ma,)))}
+    b = {'link': r['link'], **json.loads(r['nd'])}
+    return {'ma': ma, 'ten': r['ten'], 'luc': r['luc'], **(b if x.la('chu') else giau_goc(b)), 'lan': nen.rows(x.db.execute('SELECT luc,them,doi,bot FROM bo_nao_lan WHERE ma=? ORDER BY id DESC LIMIT 12', (ma,)))}
 
 
 @route('POST', '/tt/api/bo-nao/cap-nhat', vai=('lanh_dao',))

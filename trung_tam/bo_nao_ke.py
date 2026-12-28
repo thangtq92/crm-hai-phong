@@ -85,7 +85,7 @@ def het(x):
     for b in ban:
         _gan(b, nay, ke.get(b['ma'], {}), viec)
         if not chu:
-            b['link'] = ''
+            bo_nao.giau_goc(b)
     return {'nay': nay, 'quy': quy, 'chang': _chang(x.db, ban, chu), 'ban': ban, 'okr': _okr(x.db, quy), **bo_nao.tinh_trang()}
 
 

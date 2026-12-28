@@ -1,30 +1,40 @@
 """Quản lý dự án Dịch vụ: giao hàng loạt, việc cần làm trong hạng mục, báo vướng, lặp theo kỳ, khối lượng từng người, báo cáo tuần. API ở api_dv_quan_ly.py, luật của một hạng mục ở dich_vu.py."""
 import calendar
 import datetime as dt
+import re
 
 from . import dich_vu as dv
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet')  # mục đổi được cho nhiều hạng mục một lần
+GIU_KHI_XONG = ('lam_id', 'duyet_id', 'han')
 GIO_TUAN = 40  # giờ làm một tuần, dùng để vẽ thanh khối lượng
 NHIEU = 8  # quá chừng này việc phải xong trong 7 ngày tới thì coi là quá tải, khi chưa ghi giờ dự tính
 
 
 # ---------- Ghi ----------
 def loat(db, user, b):
-    """{ids, dat: {mục: giá trị}, lui: số ngày}. Một dòng không hợp lệ thì không dòng nào đổi."""
+    """{ids, dat: {mục: giá trị}, lui: số ngày}. Một dòng không hợp lệ thì không dòng nào đổi. Trả (số đã đổi, số bỏ qua).
+    Hạng mục đã xong giữ nguyên người và hạn, để số đúng hạn và thành tích không bị sửa lại."""
     ids, dat, lui = b.get('ids'), b.get('dat') or {}, doc_int(b.get('lui') or 0, 'Số ngày dời hạn', -365, 365)
     if not isinstance(ids, list) or not 1 <= len(ids) <= 100:
         raise Loi('Chọn từ 1 đến 100 hạng mục')
     if not isinstance(dat, dict) or set(dat) - set(CO_THE) or not (dat or lui):
         raise Loi('Chưa chọn gì để đổi')
     ds = [dv.lay(db, i) for i in dict.fromkeys(ids)]
-    han = dat.get('han')
-    if dat.get('lam_id') and not han and (thieu := sum(not h['han'] for h in ds)):
+    if not set(dat) - set(GIU_KHI_XONG):
+        ds = [h for h in ds if h['tt'] != dv.XONG]
+    if not ds:
+        raise Loi('Hạng mục đã xong thì giữ nguyên người và hạn')
+    bo_qua, han = len(set(ids)) - len(ds), dat.get('han')
+    if dat.get('lam_id') and not han and (thieu := sum(not h['han'] and h['tt'] != dv.XONG for h in ds)):
         raise Loi(f'{thieu} hạng mục chưa có hạn. Chọn thêm hạn rồi giao lại')
+    chung = dat
     for h in ds:
+        xong = h['tt'] == dv.XONG
+        dat = {k: v for k, v in chung.items() if not xong or k not in GIU_KHI_XONG}
         moi = {**h, **dat, 'khach_duyet': bool(dat.get('khach_duyet', h['khach_duyet'])), 'updated': None}
-        if lui and h['han'] and not han:
+        if lui and h['han'] and not han and not xong:
             moi['han'] = cong_ngay(h['han'], lui)
         if h['tu'] and moi['han'] and h['tu'] > moi['han']:
             moi['tu'] = moi['han']
@@ -35,31 +45,43 @@ def loat(db, user, b):
         except Loi as e:
             raise Loi(f"{h['ten']}: {e.msg}", e.code) from None
     nhat_ky(db, user['id'], 'Đổi nhiều hạng mục', f'{len(ds)} hạng mục')
-    return len(ds)
+    return len(ds), bo_qua
 
 
-def _ky(ngay, cach, n):
+def _ky(ngay, cach, n, goc=''):
+    """Hạn của kỳ thứ n sau `ngay`. goc: hạn của kỳ đầu, để việc hẹn ngày 31 qua tháng 2 vẫn về lại 31."""
     if cach == 'tuan':
         return cong_ngay(ngay, 7 * n)
     y, m = divmod(int(ngay[:4]) * 12 + int(ngay[5:7]) - 1 + n, 12)
-    return f'{y}-{m + 1:02d}-{min(int(ngay[8:]), calendar.monthrange(y, m + 1)[1]):02d}'
+    ngay_cuoi = lambda s: int(s[8:]) == calendar.monthrange(int(s[:4]), int(s[5:7]))[1]  # noqa: E731
+    d = max(int(ngay[8:]), int(goc[8:])) if goc and ngay_cuoi(ngay) else int(ngay[8:])
+    return f'{y}-{m + 1:02d}-{min(d, calendar.monthrange(y, m + 1)[1]):02d}'
 
 
 def lap(db, user, b):
-    """{id, cach: tuan | thang, so}: tạo thêm `so` bản cho các kỳ sau, mỗi bản một hạn."""
+    """{id, cach: tuan | thang, so}: tạo `so` kỳ sau hạng mục này, mỗi kỳ một hạn. Kỳ đã có trong cùng chuỗi thì bỏ qua, nên bấm lại không sinh trùng."""
     h, cach, so = dv.lay(db, b.get('id')), b.get('cach'), doc_int(b.get('so'), 'Số kỳ', 1, 12)
     if cach not in ('tuan', 'thang'):
         raise Loi('Chọn lặp theo tuần hoặc theo tháng')
     if not h['han']:
         raise Loi('Đặt hạn cho hạng mục này trước, các kỳ sau tính từ hạn đó')
     muc = [r[0] for r in db.execute('SELECT ten FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],))]
+    goc = one(db.execute('SELECT id,han FROM dv_hm WHERE id=?', (h['goc_id'],))) or h
+    co = {r[0] for r in db.execute('SELECT han FROM dv_hm WHERE bo=0 AND (id=? OR goc_id=?)', (goc['id'], goc['id']))}
+    ten, dai, moi = re.sub(r'(, kỳ \d\d/\d\d/\d{4})+$', '', h['ten'])[:140], (dt.date.fromisoformat(h['han']) - dt.date.fromisoformat(h['tu'])).days if h['tu'] else 0, 0
     for n in range(1, so + 1):
-        han = _ky(h['han'], cach, n)
+        han = _ky(h['han'], cach, n, goc['han'])
+        if han in co:
+            continue
         i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio')}, 'khach_duyet': bool(h['khach_duyet']),
-                              'ten': f"{h['ten'][:140]}, kỳ {ngay_vn(han)}", 'han': han, 'tu': _ky(h['tu'], cach, n) if h['tu'] else ''})
+                              'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
+        db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
+        moi += 1
         for t in muc:
             chen(db, 'dv_muc', dict(hm_id=i, ten=t))
-    return so
+    if not moi:
+        raise Loi('Các kỳ này đã được tạo rồi')
+    return moi
 
 
 def _duoc(x, id_, viec):
@@ -120,14 +142,17 @@ def doi_ngu(db, ngay):
     return {'ds': ds, 'chua_giao': r['chua'], 'ngoai': r['ngoai'], 'gio_tuan': GIO_TUAN, 'nhieu': NHIEU, 'ngay': ngay}
 
 
-def tuan(db, ngay=''):
-    """Báo cáo một tuần, thứ Hai tới Chủ nhật. Trễ, vướng, chờ khách là tình trạng lúc xem; bản nội bộ và bản gửi khách do màn tự viết."""
+def tuan(db, ngay='', khach=False):
+    """khach: chỉ hạng mục cần khách duyệt, lọc trước khi đếm và cắt để bản gửi khách không thiếu dòng mà không báo.
+    Báo cáo một tuần, thứ Hai tới Chủ nhật. Trễ, vướng, chờ khách là tình trạng lúc xem; bản nội bộ và bản gửi khách do màn tự viết."""
     d = dt.date.fromisoformat(doc_ngay(ngay, 'Ngày', False) or hom_nay())
     t2 = d - dt.timedelta(days=d.weekday())
     tu, het, sau, nay = t2.isoformat(), cong_ngay(t2.isoformat(), 7), cong_ngay(t2.isoformat(), 14), hom_nay()
 
+    loc = ' AND h.khach_duyet=1' if khach else ''
+
     def lay(dk, *a, xep='h.uu DESC, h.han, h.id'):
-        c = f'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE h.bo=0 AND {dk}'
+        c = f'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE h.bo=0{loc} AND {dk}'
         return {'so': db.execute('SELECT COUNT(*) ' + c, a).fetchone()[0], 'ds': rows(db.execute(f"""SELECT h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.uu,h.vuong,h.vuong_luc,h.xong_luc,h.gui_luc,h.duyet_luc,h.link,h.khach_duyet,g.ten gd
             {c} ORDER BY {xep} LIMIT 60""", a))}
     return {'tu': tu, 'den': cong_ngay(het, -1), 'nay': nay, 'tong': dv.tong(db), 'xong': lay('h.tt=3 AND h.xong_luc>=? AND h.xong_luc<?', tu, het, xep='h.xong_luc'),

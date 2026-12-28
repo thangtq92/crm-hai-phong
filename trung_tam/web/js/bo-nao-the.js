@@ -74,7 +74,7 @@ window.BN = (() => {
   B.taiViec = async () => { const s = App.pages['muc-tieu']?._sau; if (s) await taiJs(s); };
   B.giao = async (m, xong) => {
     await B.taiViec(); const q = m.quyet;
-    await MT.giao({ ten: m.ten.slice(0, 120), mo_ta: [`Từ Bản đồ bộ não, ${m.b.ten}, ${m.v.ten}.`, m.mo, q && `Cần quyết: ${q.hoi}${q.khuyen ? ` Đề xuất: ${q.khuyen}` : ''}`, m.link].filter(Boolean).join('\n').slice(0, 2000), xong_khi: q ? `Đã quyết: ${q.hoi}`.slice(0, 200) : '', han: m.uu?.han || '', uu: m.uu?.m === 'gap',
+    await MT.giao({ ten: m.ten.slice(0, 120), mo_ta: [`Từ Bản đồ bộ não, ${m.b.ten}, ${m.v.ten}.`, m.mo, q && `Cần quyết: ${q.hoi}${q.khuyen ? ` Đề xuất: ${q.khuyen}` : ''}`, m.b.link && m.link?.startsWith(m.b.link) ? '' : m.link].filter(Boolean).join('\n').slice(0, 2000), xong_khi: q ? `Đã quyết: ${q.hoi}`.slice(0, 200) : '', han: m.uu?.han >= homNay() && m.uu.han <= congNgay(homNay(), 365) ? m.uu.han : '', uu: m.uu?.m === 'gap',
       sau: async id => { await B.noiViec(m, id); xong?.(); } });
   };
   return B;

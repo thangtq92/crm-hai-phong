@@ -4,7 +4,7 @@
   const TOI = 3; let mo = new Set(), quyDt = '';
   /* Số của từng chặng: việc, xong hết thì bản đồ đầy tới bao nhiêu */
   const tinh = ma => {
-    const het = BN.trong(ma), quy = [...BN.D.quy, 'sau']; let co = het.filter(m => m.tt === 'c').length; const bat = Math.round(co / Math.max(1, het.length) * 100);
+    const het = BN.trong(ma), quy = [...BN.D.quy, 'sau']; let co = het.filter(m => m.tt === 'c' || m.uu?.m === 'xong').length; const bat = Math.round(co / Math.max(1, het.length) * 100);
     const chang = quy.map(q => { const ds = BN.viec(ma).filter(m => m.uu.chang === q), moi = ds.filter(m => m.tt !== 'c').length; co += moi; return { q, ds, gap: ds.filter(m => m.uu.m === 'gap').length, giao: ds.filter(m => m.uu.viec).length, toi: q === 'sau' ? 100 : Math.floor(co / Math.max(1, het.length) * 100) }; });
     return { bat, chang };
   };

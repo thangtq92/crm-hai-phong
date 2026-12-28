@@ -75,7 +75,8 @@ const Dv = (() => {
   };
 
   const sua = async (h = null, sau = xong, dat = {}) => {
-    let c; try { c = await api.get('/api/dv/chon'); } catch (e) { return App.toast(e.message, 'loi'); }
+    let c; try { [c, h] = await Promise.all([api.get('/api/dv/chon'), h && h.mo_ta === undefined ? api.get('/api/dv/hm/mot', { id: h.id }) : h]); } catch (e) { return App.toast(e.message, 'loi'); } /* dòng ở danh sách không có mô tả: tải đủ rồi mới sửa, kẻo lưu là mất */
+    if (h && h.truoc_id && h.truoc_ten && !c.mo.some(m => m.id === h.truoc_id)) c.mo.unshift({ id: h.truoc_id, ten: h.truoc_ten });
     const x = h || { khach_duyet: 1, lam_ngoai: App.meta.du_an.dich_vu.doi_lam, ...dat }, nhom = [...new Set([...App.meta.du_an.dich_vu.nhom, ...c.nhom])];
     const nguoi = App.meta.users.filter(u => u.active || u.id === x.lam_id), duyet = nguoi.filter(u => c.nguoi_duyet.includes(u.id));
     App.modal({ tieuDe: h ? 'Sửa hạng mục' : 'Thêm hạng mục', nut: h ? 'Lưu' : 'Thêm hạng mục',
