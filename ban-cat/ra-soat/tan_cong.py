@@ -274,6 +274,8 @@ def main():
     for dat, ma, ten, ct in sorted(B.kq, key=lambda k: not k[0]):
         print('ĐẠT  ' if dat else f'HỎNG  {ma}', ten, '' if dat else '| ' + ct)
     hong = sum(not k[0] for k in B.kq)
+    if B.LAI:
+        print(f'Windows cắt ngang {len(B.LAI)} lượt, đã gọi lại:', *sorted(set(B.LAI))[:5])
     print(f'\n{len(B.kq) - hong} đạt, {hong} hỏng, {time.time() - t0:.0f} giây')
     ket_qua.luu('tan_cong', may.goc, B.kq)
     sys.exit(min(hong, 100))

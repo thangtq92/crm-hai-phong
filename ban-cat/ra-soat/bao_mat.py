@@ -93,8 +93,22 @@ class May:
         self.ra.close()
 
 
+LAI = []  # các lượt bị Windows cắt ngang phải gọi lại, in ra ở cuối
+
+
 def goi(tk, m, duong, than=None, dau=None, raw=None, ip='198.51.100.7', cong=CONG):
-    """(mã, chữ trả về, tiêu đề). tk = giá trị cookie."""
+    """(mã, chữ trả về, tiêu đề). tk = giá trị cookie.
+    Thân lệnh lớn bị từ chối trước khi đọc hết (doc_than ở may_chu.py) thì Windows có lúc cắt luôn câu trả lời, hay gặp khi máy dồn: gọi lại tối đa hai lần. Máy chủ chết thật thì vẫn hỏng."""
+    for lan in range(3):
+        try:
+            return _goi(tk, m, duong, than, dau, raw, ip, cong)
+        except (ConnectionAbortedError, ConnectionResetError):
+            if lan == 2 or m != 'POST':
+                raise
+            LAI.append(duong)
+
+
+def _goi(tk, m, duong, than, dau, raw, ip, cong):
     d = {'X-CRM': '1', 'X-Forwarded-For': ip, 'X-Forwarded-Proto': 'https', 'User-Agent': cua_la.MAY}
     if tk:
         d['Cookie'] = f'hp{CONG}={tk}'
@@ -173,6 +187,8 @@ def main():
             print('ĐẠT  ', k[2])
     for _, ma, ten, ct in sorted(hong, key=lambda k: k[1]):
         print('HỎNG ', ma, ten, '|', ct)
+    if LAI:
+        print(f'Windows cắt ngang {len(LAI)} lượt, đã gọi lại:', *sorted(set(LAI))[:5])
     print(f'\n{len(kq) - len(hong)} đạt, {len(hong)} hỏng, {time.time() - t0:.0f} giây')
     ket_qua.luu('bao_mat', may.goc, kq)
     sys.exit(min(len(hong), 100))
