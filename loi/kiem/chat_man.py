@@ -37,10 +37,10 @@ vm.createContext(w);
 /* Phần viết chữ lấy thật từ core.js (tới hết đoạn soNgay), phần vẽ biểu tượng và nối mạng thì giả */
 vm.runInContext(core.slice(0, core.indexOf('/* "Quá hạn 3 ngày"')) + `
   const icon = () => '', chuDau = () => '', trong = (a, b) => a + ' ' + b, phanTrang = () => '', o = () => '', oNgay = () => '', dienThoai = () => false, soDong = () => 20, nhanTT = () => '', anhSP = () => '', nho = { lay: () => null, dat() { } };
-  const App = { me: { id: 1 }, meta: { users: [], san_pham: [], du_an: { ket_noi: { chat: {} } } }, pages: {}, co: k => k === 'ghi', lenDon: () => false, duocVao: () => true, tenNV: () => 'sale', tachTin: () => ({}), page(k, m) { App.pages[k] = m; },
+  const App = { me: { id: 1 }, meta: { users: [], san_pham: [], du_an: { ket_noi: { chat: {} } } }, pages: {}, co: k => k === 'ghi', lenDon: () => false, duocVao: () => true, tenNV: () => 'sale', tachTin: () => ({}), oPage: () => '', tenPage: t => t, page(k, m) { App.pages[k] = m; },
     toast: (t, l) => { if (l === 'loi') loiMan(t); }, nap: (e, f) => f(), lam: async (b, f) => { try { await f(); } catch (e) { loiMan(e.message); } }, hoiChat() { } };
   var man = App.pages, _App = App;`, Object.assign(w, { loiMan: t => loi.push(t) }));
-vm.runInContext(fs.readFileSync(process.argv[2] + '/chat.js', 'utf8'), w);
+for (const t of ['chat-soan', 'chat']) vm.runInContext(fs.readFileSync(`${process.argv[2]}/${t}.js`, 'utf8'), w);
 
 const dut = () => Object.assign(new Error('Mạng đứt'), { mang: 'mat' });
 const moMan = async () => {
