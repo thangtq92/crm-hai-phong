@@ -75,6 +75,16 @@ class May:
         except ValueError:
             return r.status, d
 
+    def ma_giao_dien(self):
+        """Mọi gói js mà trang đầu gửi cho người này. Gói không ghi tên tệp gốc nên bài kiểm nhận màn theo App.page, App.manSau."""
+        trang = self.goi('GET', '/')[1].decode()
+        return '\n'.join(self.goi('GET', d)[1].decode() for d in re.findall(r'src="(/goi/[^"]+\.js)"', trang))
+
+    def co_man(self, ma):
+        chu = self.ma_giao_dien()
+        assert 'App.page(' in chu  # đọc trượt gói thì phải báo, đừng để phép "không có màn" thành đạt suông
+        return re.search(rf'''App\.(?:page|manSau)\(["']{ma}["']''', chu) is not None
+
     def get(self, p, **q):
         return self.goi('GET', '/api/' + p + ('?' + urlencode(q) if q else ''))
 

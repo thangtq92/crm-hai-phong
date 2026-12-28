@@ -1,13 +1,11 @@
 /* Phần Nhân sự, dùng chung */
-.ben h3.ns-nhom { margin: 14px 12px 4px; font-size: 12px; font-weight: 600; color: #ffffffa6; }
-.khung.gon .ben h3.ns-nhom { visibility: hidden; height: 6px; margin: 0; }
 .ns-thang { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; } .ns-thang > b { min-width: 124px; text-align: center; }
 .ns-dem { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; padding: 0 6px; border-radius: 10px; background: var(--do); color: #fff; font: 650 12px "Segoe UI", sans-serif; }
 .ns-phep { display: flex; gap: 2px; height: 8px; margin-top: 10px; } .ns-phep i { min-width: 4px; border-radius: 3px; background: var(--m3); } .ns-phep .dung { background: var(--m0); } .ns-phep .cho { background: var(--m2); } .o-so.chinh .ns-phep .con { background: #7fd6b4; } .o-so.chinh .ns-phep .dung { background: #ffffff4d; } .o-so.chinh .ns-phep .cho { background: #f0d79a; }
 /* Kiêm nhiệm: nhãn nhỏ sau tên phòng, và nhãn khi người đó chỉ kiêm ở phòng đang lọc */
 .ns-kiem { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 6px; vertical-align: 1px; } .ns-kiem i, .ns-kn { display: inline-block; padding: 0 7px; border-radius: 9px; background: #ece7f8; color: #4a3590; font: 600 12px/18px "Segoe UI", sans-serif; white-space: nowrap; } .ns-kn { background: var(--vang-nhat); color: var(--vang); }
 @media (max-width: 860px) {
-  .khung.gon .ben h3.ns-nhom { visibility: visible; } .ns-dai { display: none; }
+  .ns-dai { display: none; }
   /* Các màn Nhân sự: phân trang và nút xem dạng bảng nằm gọn một hàng, vùng chạm đủ 44px */
   :is(.trang-nhan-vien, .trang-nhan-su, .trang-don-tu, .trang-bang-luong, .trang-bang-cong) .phan-trang { flex-wrap: nowrap; gap: 4px; padding: 0 0 8px; font-size: 13px; white-space: nowrap; } :is(.trang-nhan-vien, .trang-nhan-su, .trang-don-tu, .trang-bang-luong, .trang-bang-cong) .phan-trang > .nut-lon { display: grid; width: 36px; height: 44px; margin: 0; padding: 0; font-size: 0; gap: 0; }
   :is(.trang-nhan-vien, .trang-nhan-su, .trang-don-tu, .trang-bang-luong, .trang-cham-cong) :is(.nut.be, .phan-trang select) { min-height: 44px; } :is(.trang-nhan-vien, .trang-nhan-su, .trang-don-tu, .trang-bang-luong, .trang-bang-cong) .phan-trang nav button { height: 44px; } :is(.trang-don-tu, .trang-nhan-su) .tab button { min-height: 44px; } .ns-thang .nut-icon { width: 44px; height: 44px; }

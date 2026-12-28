@@ -9,7 +9,7 @@
 .phan-quyen-ds .icon { position: absolute; right: 10px; top: 10px; width: 16px; height: 16px; color: var(--chu-mo); }
 .phan-quyen-ds .quyen-doi::after { content: ""; position: absolute; right: 13px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--vang-hp); }
 
-.phan-quyen-ct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 980px; }
+.phan-quyen-ct { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 980px; }
 .phan-quyen-dau { display: flex; align-items: center; gap: 10px; } .phan-quyen-dau > div { flex: 1; min-width: 0; } .phan-quyen-dau h3 { font-size: 18px; line-height: 1.3; }
 .phan-quyen-nguoi { display: flex; } .phan-quyen-nguoi .dd { box-shadow: 0 0 0 2px var(--nen); } .phan-quyen-nguoi .dd + .dd { margin-left: -7px; }
 
@@ -27,9 +27,10 @@
 .phan-quyen-nhom header { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--vien); }
 .phan-quyen-nhom header button { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .phan-quyen-nhom header .icon { color: var(--chinh); }
-@media (min-width: 861px) { .phan-quyen-nhom header button { pointer-events: none; } .phan-quyen-nhom header button > .icon:last-child { display: none; } }
+/* Nhóm gập sẵn, đầu nhóm đã ghi đang mở mấy quyền; bấm tên nhóm mới bung */
+.phan-quyen-nhom header button { cursor: pointer; } .phan-quyen-nhom header button > .icon:last-child { width: 16px; color: var(--chu-mo); transition: transform .15s; } .phan-quyen-nhom.mo-ra header button > .icon:last-child { transform: rotate(90deg); } .phan-quyen-nhom:not(.mo-ra) .phan-quyen-o { display: none; } .phan-quyen-nhom:not(.mo-ra) header { border-bottom: 0; }
 .phan-quyen-o { padding: 6px 16px 8px; } .phan-quyen-o, .phan-quyen-loai:not(.mot) { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 36px; align-content: start; } .phan-quyen-loai:not(.mot) { grid-column: 1 / -1; } /* loại chỉ có một quyền thì đứng cạnh nhau cho đỡ trống */
-.phan-quyen-o .cong-tac { justify-content: space-between; min-height: 46px; padding: 5px 0; }
+.phan-quyen-o .cong-tac { justify-content: space-between; min-height: 40px; padding: 3px 0; }
 @media (min-width: 861px) { :is(.phan-quyen-nhom, .phan-quyen-ss-dau) .cong-tac input { width: 46px; height: 26px; border-radius: 13px; } :is(.phan-quyen-nhom, .phan-quyen-ss-dau) .cong-tac input::after { width: 22px; height: 22px; } :is(.phan-quyen-nhom, .phan-quyen-ss-dau) .cong-tac input:checked::after { transform: translateX(20px); } .phan-quyen-nhom .cong-tac input:indeterminate::after { transform: translateX(10px); } }
 .phan-quyen-o small { display: block; color: var(--chu-mo); line-height: 1.35; }
 .phan-quyen-o .cong-tac > span { position: relative; } .phan-quyen-o .quyen-doi > span::before { content: ""; position: absolute; left: -11px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--vang-hp); }
@@ -63,7 +64,7 @@
   .phan-quyen-them { padding-inline: 12px; } .phan-quyen-them span { display: none; } .phan-quyen-tom { gap: 8px; } .phan-quyen-tom > div { padding: 10px 12px; } .phan-quyen-tom .o-icon { display: none; }
   .phan-quyen-nguoi { display: none; } .phan-quyen-ct { gap: 10px; }
   /* Mỗi nhóm một dòng, chạm để mở */
-  .phan-quyen-nhom header { padding: 0 14px; border-bottom: 0; } .phan-quyen-nhom header button { min-height: 54px; } .phan-quyen-nhom header button > .icon:last-child { width: 16px; color: var(--chu-mo); transition: transform .15s; } .phan-quyen-nhom.mo-ra header button > .icon:last-child { transform: rotate(90deg); }
+  .phan-quyen-nhom header { padding: 0 14px; border-bottom: 0; } .phan-quyen-nhom header button { min-height: 54px; }
   .phan-quyen-nhom header .cong-tac { min-height: 44px; }
   .phan-quyen-loai:not(.mot) { grid-template-columns: 1fr; } .phan-quyen-o { display: none; grid-template-columns: 1fr; padding: 2px 14px 8px; border-top: 1px solid var(--vien); } .mo-ra > .phan-quyen-o { display: grid; } .phan-quyen-o .cong-tac { min-height: 46px; }
   .phan-quyen-hai { grid-template-columns: minmax(0, 1fr); gap: 16px; }

@@ -27,6 +27,7 @@
   let hen = 0; const daNgam = new WeakSet();
   const quet = () => { hen = 0; for (const t of $$('table')) { const c = t.parentElement; if (!c?.matches(CUON) || daNgam.has(t)) continue; daNgam.add(t); doKho.observe(t); doKho.observe(c); datThanh(c); } };
   new MutationObserver(ds => { if (!hen && ds.some(m => m.addedNodes.length)) hen = requestAnimationFrame(quet); }).observe(document.body, { childList: true, subtree: true });
+  quet(); /* Trung tâm tải tệp này sau, lúc đó bảng có thể đã vẽ */
 
   /* ---------- 2. Xếp và lọc theo cột ---------- */
   const PHEU = new An('<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.500 7.500V19l-3-1.500v-5z"/></svg>');

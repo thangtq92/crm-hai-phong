@@ -65,8 +65,8 @@ with May(8729) as m:
     kt('màn theo vai', [('cai-dat-ht' in q, 'gui-tb' in q, 'thong-bao' in q) for q in (u.get(T + 'toi')[1]['user']['quyen'] for u in (chu, hr, a))] == [(True, True, True), (False, True, True), (False, False, True)])
     # ---------- Cách nhận, luật chung ----------
     k = {i['loai']: i for i in a.get(T + 'tb/cach')[1]['ds']}
-    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'nhac_ten', 'viec_chat', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
-    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'nhac_ten', 'viec_chat', 'cong_ty', 'may_la'})
+    kt('chỉ bày loại có thể tới mình', set(k) == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'nhac_ca', 'diem_danh', 'khong_dung', 'don_kq', 'phieu_luong', 'cong_ty', 'may_la'}, list(k))
+    kt('không có hồ sơ thì ít loại hơn', {i['loai'] for i in la.get(T + 'tb/cach')[1]['ds']} == {'viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin', 'nhac_ten', 'viec_chat', 'cong_ty', 'may_la'})
     kt('không tắt được loại bắt buộc', a.post(T + 'tb/cach', {'loai': 'may_la', 'bat': False})[0] == 400 and a.post(T + 'tb/cach', {'loai': 'cong_ty', 'bat': False})[0] == 400)
     kt('loại bậy bị từ chối', a.post(T + 'tb/cach', {'loai': ['x'], 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': {}, 'bat': False})[0] == 400)
     a.post(T + 'tb/cach', {'loai': 'don_kq', 'bat': False})
@@ -82,6 +82,15 @@ with May(8729) as m:
     chu.post(T + 'tb/luat', {'loai': 'don_kq', 'bat': False})
     don_moi('2027-01-07')
     kt('Chủ tắt cả công ty', len(tin(a, 'don_kq')) == 1 and 'don_kq' not in str(a.get(T + 'tb/cach')[1]))
+    # Đổi cả nhóm một lần: loại hệ thống giữ nguyên bật, danh sách bậy bị từ chối, người thường không đổi được
+    luat = lambda: {i['loai']: i for i in chu.get(T + 'tb/luat')[1]['ds']}
+    r = chu.post(T + 'tb/luat', {'ds': ['don_kq', 'phieu_luong', 'he_thong'], 'bat': False})
+    kt('tắt cả nhóm, loại hệ thống vẫn bật', r[0] == 200 and [luat()[k]['bat'] for k in ('don_kq', 'phieu_luong', 'he_thong')] == [False, False, True], r)
+    chu.post(T + 'tb/luat', {'ds': ['phieu_luong', 'don_cho'], 'muc': 'gap'})
+    kt('đổi mức cả nhóm, giữ bật tắt', [(luat()[k]['muc'], luat()[k]['bat']) for k in ('phieu_luong', 'don_cho')] == [('gap', False), ('gap', True)], luat()['phieu_luong'])
+    kt('danh sách bậy bị từ chối', all(chu.post(T + 'tb/luat', t)[0] == 400 for t in ({'ds': []}, {'ds': 'don_kq', 'bat': True}, {'ds': [{}], 'bat': True}, {'ds': ['la'], 'bat': True}, {'ds': ['don_kq']}, {'ds': ['don_kq'], 'bat': 1}, {'ds': ['don_kq'], 'muc': 'x'}, {'ds': ['don_kq'], 'bat': True, 'muc': 'gap'})))
+    kt('người thường không đổi được cả nhóm', hr.post(T + 'tb/luat', {'ds': ['don_kq'], 'bat': True})[0] == 403)
+    chu.post(T + 'tb/luat', {'ds': ['phieu_luong', 'don_cho'], 'muc': 'lam'}); chu.post(T + 'tb/luat', {'ds': ['phieu_luong'], 'bat': True})
     kt('không tắt được loại hệ thống', chu.post(T + 'tb/luat', {'loai': 'he_thong', 'bat': False})[0] == 400 and chu.post(T + 'tb/luat', {'loai': 'he_thong', 'muc': 'x'})[0] == 400)
     # ---------- Nhắc giờ làm ----------
     m.gio('2026-12-22T08:30:00')

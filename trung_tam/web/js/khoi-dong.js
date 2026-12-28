@@ -85,11 +85,12 @@ App.mo = async () => {
   /* Lối sang khu kia, và phần cài đặt của từng dự án (Chủ hệ thống; người khác vào từ menu của dự án) */
   const sangKhu = QT ? { ten: 'Về trang làm việc', icon: 'phai', duong: '/' } : App.laQT() ? { ten: 'Quản trị', icon: 'caidat', duong: '/admin' } : null;
   const ngoai = [...(QT ? (App.la('chu') ? _cua.ds : []).map(d => ({ ten: 'Cài đặt ' + d.ten, icon: 'caidat', anh: d.logo, duong: d.duong + '#cai-dat' })) : []), sangKhu].filter(Boolean);
+  const cuaDA = ngoai.filter(m => m !== sangKhu); MenuGap.doc(cuaDA.length > 2 ? ['cd-da'] : []); /* nhiều dự án thì phần cài đặt từng dự án gập sẵn */
   const mucNgoai = m => html`<a class="muc" href="${m.duong}" title="${m.ten}" data-roi>${m.anh ? html`<img class="logo-da" src="${m.anh}" alt="">` : icon(m.icon)}<span>${m.ten}</span></a>`;
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
       <a class="hieu" href="#${dau}" aria-label="CRM Hải Phong"><img class="to" src="/tt/img/logo-trang.png" alt=""><img class="nho" src="/tt/img/bieu-tuong-trang.png" alt=""></a>
-      <div class="o-du-an" title="${TEN_KHU}"><b>${TEN_KHU}</b></div>
-      ${NHOM.map(([ten, m]) => [ten, m.filter(i => ds.includes(i))]).filter(([, m]) => m.length).map(([ten, m]) => html`<div class="ben-nhom">${ten ? html`<h3 class="ns-nhom">${ten}</h3>` : ''}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${App.pages[i].ten}">${icon(App.pages[i].icon)}<span>${App.pages[i].ten}</span>${demO(i)}</a>`)}${QT && m.includes('du-an') ? ngoai.slice(0, -1).map(mucNgoai) : ''}</div>`)}
+      <div class="o-du-an" title="${TEN_KHU}"><b>${TEN_KHU}</b>${MenuGap.nut()}</div>
+      ${NHOM.map(([ten, m]) => [ten, m.filter(i => ds.includes(i))]).filter(([, m]) => m.length).map(([ten, m]) => html`<div class="ben-nhom">${ten ? MenuGap.dau(ten, ten, m.length) : ''}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${App.pages[i].ten}">${icon(App.pages[i].icon)}<span>${App.pages[i].tenMenu || App.pages[i].ten}</span>${demO(i)}</a>`)}</div>${QT && m.includes('du-an') && cuaDA.length ? html`<div class="ben-nhom">${MenuGap.dau('cd-da', 'Cài đặt từng dự án', cuaDA.length)}${cuaDA.map(mucNgoai)}</div>` : ''}`)}
       ${sangKhu ? html`<div class="ben-nhom">${mucNgoai(sangKhu)}</div>` : ''}
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.ten, '', App.me)}<span><b>${App.me.ten}</b><small>${App.me.ten_vai}</small></span></button></div></nav>
     <div class="phai"><header class="tren"><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
@@ -99,9 +100,10 @@ App.mo = async () => {
   const goc = $('.khung');
   on(goc, 'click', '[data-toi]', b => App.menu(b, [...(dienThoai() ? _cua.ds.map(d => ({ ten: 'Vào ' + d.ten, anh: d.logo, icon: 'hop', lam: () => App.roi(d.duong) })) : []), ...ngoai.slice(-1).map(m => ({ ...m, lam: () => App.roi(m.duong) })), { ten: 'Thông báo của tôi', icon: 'chuong', lam: () => App.diToi('thong-bao') }, { ten: 'Máy đang đăng nhập', icon: 'khoa', lam: () => App.mayDangVao() }, MUC_TAI_LAI, { ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }, { ten: 'Đổi mật khẩu', icon: 'khoa', lam: () => App.doiMatKhau() }, { ten: 'Đăng xuất', icon: 'ra', lam: ra }]));
   on(goc, 'click', '[data-them-man]', () => {
-    const m = i => ({ ten: App.pages[i].ten, icon: App.pages[i].icon, duong: '#' + i }), n = m => ({ ...m, roi: true });
-    tamMan({ logo: '/tt/img/logo.png', ten: TEN_KHU, duoi, nhom: [...NHOM.map(([t, c]) => [t || 'Tổng quan', [...c.filter(i => ds.includes(i)).map(m), ...(c.includes('du-an') ? ngoai.filter(m => m !== sangKhu).map(n) : [])]]), ['', sangKhu ? [n(sangKhu)] : []]].filter(x => x[1].length) });
+    const m = i => ({ ten: App.pages[i].tenMenu || App.pages[i].ten, icon: App.pages[i].icon, duong: '#' + i }), n = m => ({ ...m, roi: true });
+    tamMan({ logo: '/tt/img/logo.png', ten: TEN_KHU, duoi, nhom: [...NHOM.flatMap(([t, c]) => [[t || 'Tổng quan', c.filter(i => ds.includes(i)).map(m)], ...(c.includes('du-an') ? [['Cài đặt từng dự án', cuaDA.map(n)]] : [])]), ['', sangKhu ? [n(sangKhu)] : []]].filter(x => x[1].length) });
   });
+  MenuGap.gan(goc);
   on(goc, 'click', 'a[data-roi]', (a, e) => { e.preventDefault(); App.roi(a.getAttribute('href')); });
   on(goc, 'click', '#gon', () => localStorage.setItem('tt:gon', goc.classList.toggle('gon') ? '1' : '0'));
   await App._ve(); App.demViec(); App.chamNhanh(); App.chuong(); App.chatNB();
@@ -114,6 +116,7 @@ App._ve = async giuCuon => {
   const [id, qs] = location.hash.slice(1).split('?');
   const k = MAN.includes(id) && oKhu(id) ? id : manDau(manKhu()), luot = ++_luot;
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('.ben a.muc[aria-current]')?.scrollIntoView({ block: 'nearest' }); /* menu dài: mục đang mở luôn trong tầm nhìn */
   document.title = App.pages[k].ten + (QT ? ' · Quản trị ' : ' · CRM ') + CTY; $('.ten-man span').textContent = App.pages[k].ten;
   await App.veMan(k, Object.fromEntries(new URLSearchParams(qs)), { conDung: () => luot === _luot, giuCuon });
 };
@@ -124,5 +127,5 @@ addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.targ
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
 addEventListener('mousedown', e => { if (e.target.matches?.('dialog.keo')) e.target.thuDong(); });
 App.mo();
-/* Nút Phóng to, Về đầu trang: không cần cho lần hiện đầu nên tải khi trang đã mở xong */
-addEventListener('load', () => taiJs('/tt/js/phong-to.js').catch(() => { }));
+/* Nút Phóng to, Về đầu trang, thanh cuộn trên đầu bảng: không cần cho lần hiện đầu nên tải khi trang đã mở xong */
+addEventListener('load', () => { for (const t of ['phong-to', 'cot']) taiJs(`/tt/js/${t}.js`).catch(() => { }); });

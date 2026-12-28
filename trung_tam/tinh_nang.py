@@ -8,6 +8,7 @@ DS = {
     'bao-cao': ('Bán hàng', 'Báo cáo chi tiết', 'Doanh số, khách, sản phẩm, nhân viên theo kỳ', ('bao-cao',), (), ('/api/bao_cao',), ''),
     'cham-lai': ('Bán hàng', 'Chăm lại khách cũ', 'Khách mua lại theo tháng, hiệu quả chăm lại, chia khách cũ', ('cham-lai', 'cham-lai-khach-hang', 'chia-khach'), (), ('/api/cham_lai', '/api/cham_lai_khach_hang', '/api/chia_khach'), ''),
     'marketing': ('Bán hàng', 'Marketing', 'Nghiên cứu thị trường, lịch nội dung, chi phí quảng cáo', ('mkt-nghien-cuu', 'mkt-noi-dung', 'mkt-quang-cao'), (), ('/api/mkt',), ''),
+    'media': ('Bán hàng', 'Phòng Media', 'Kho video mẫu, đề bài, kịch bản, kế hoạch và hàng đợi làm video', ('phong-media',), (), ('/api/media',), ''),
     'ban-do': ('Bán hàng', 'Bản đồ giao hàng', 'Đơn, doanh số, tỷ lệ hoàn từng tỉnh', ('ban-do',), ('ban-do',), ('/api/ban_do', '/tt/api/ban-do'), ''),
     'cham-diem': ('Bán hàng', 'Chấm điểm cuộc gọi', 'Chấm và luyện kỹ năng gọi cho từng người', ('cham-diem',), (), ('/api/diem',), ''),
     'kiem-so': ('Bán hàng', 'Kiểm tra dữ liệu', 'Tự tìm số bất thường, việc còn sót', ('kiem-so',), ('kiem-so',), ('/api/kiem_so', '/tt/api/kiem-so'), ''),

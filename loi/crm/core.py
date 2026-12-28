@@ -359,6 +359,7 @@ def mo_db(duong_dan):
     from . import san_so
     if du_an.DV:
         from . import dich_vu
+    from . import media  # noqa: F401  khai bảng phòng Media
     san_so.nap()  # trước khi đọc SCHEMA: các phần này khai thêm bảng
     c = _noi(duong_dan)
     try:

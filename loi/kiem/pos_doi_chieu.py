@@ -29,7 +29,7 @@ class GiaNgay(GiaGhi):
 def kiem(t):
     ok, ql, s1 = t.ok, t.ql, t.s1
     if not t.kb.get('ket_noi'):
-        ok('dự án không nối POS Cake: không có đường API, không có màn', ql.get(P)[0] == 404 and b'pos-doi-chieu.js' not in ql.goi('GET', '/')[1])
+        ok('dự án không nối POS Cake: không có đường API, không có màn', ql.get(P)[0] == 404 and not ql.co_man('pos-doi-chieu'))
         return
     gia, day, giu = GiaNgay(), cho_phep(t), bool(t.kb['ket_noi']['pancake'].get('giu_don_cu'))
     thu = du_an_day(t, day)

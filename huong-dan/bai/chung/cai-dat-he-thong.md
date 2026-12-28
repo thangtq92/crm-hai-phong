@@ -27,17 +27,17 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 ## Chọn tin nào được báo
 
 :::hinh ht-cai-dat Mục Thông báo
-muc | Các mục cài đặt | Bấm để chuyển mục.
-loai | Loại thông báo | Dòng nhỏ ghi rõ tin này tới ai.
-chon | [[Mức]] | Gấp, Cần làm hay Để biết. Mức gấp luôn nằm đầu danh sách.
-bb | [[Bắt buộc]] | Bật thì nhân viên không tự tắt loại tin này được.
-bat | [[Bật]] | Tắt thì cả công ty không nhận loại tin này nữa.
+muc | Các mục cài đặt | Bấm để chuyển mục. Không nhớ nằm ở đâu thì gõ vào [[Tìm cài đặt]], bấm kết quả là tới đúng dòng.
+loai | Loại thông báo | Mỗi loại một dòng, xếp theo nhóm. Đưa chuột vào để xem tin này tới ai. Bấm tên nhóm để gập hoặc mở.
+chon | Mức báo | Gấp, Cần làm hay Để biết. Muốn đổi cả nhóm một lần thì dùng [[Đổi cả nhóm]] ở đầu nhóm.
+bb | Ổ khóa | Bật thì loại tin này là [[Bắt buộc]], nhân viên không tự tắt được.
+bat | Nút gạt | Tắt thì cả công ty không nhận loại tin này nữa. Nút gạt ở đầu nhóm bật tắt cả nhóm.
 ai | [[Ai đã đổi gì]] | Xem lại từng lần đổi cài đặt.
 :::
 
 Chỉ để mức Gấp cho việc chậm một giờ là mất tiền, như đơn giao lỗi. Cái gì cũng gấp thì không còn gì là gấp.
 
-Kéo xuống dưới còn ba ô:
+Hàng trên cùng còn ba ô:
 
 - [[Gộp thông báo giống nhau]]: nhiều đơn tới sát nhau thì chỉ hiện một dòng. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[gop]}} phút.
 - [[Giữ thông báo cũ]]: quá hạn thì tự xóa khỏi danh sách. Ban đầu là {{trung_tam/cai_dat_ht.py:MAC_DINH[giu]}} ngày.

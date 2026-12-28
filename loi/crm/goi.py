@@ -23,7 +23,7 @@ MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=ut
 MAI, HOI_LAI = 'private, max-age=31536000, immutable', 'no-cache'  # private: chỉ trình duyệt của người đã đăng nhập giữ, máy trung gian không được giữ
 CSS = re.compile(r'<link rel="stylesheet" href="(/(?:da/|tt/)?css/[^"?]+)">\n?')
 JS = re.compile(r'<script src="(/(?:da/|tt/)?js/[^"?]+)"></script>\n?')
-NEN = 'cot.js'  # hết phần nền: ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
+NEN = ('/cot.js', '/theo-doi.js')  # hết phần nền (Trung tâm tải cot.js sau nên dừng ở theo-doi.js): ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
 DUOI = 'cham-nhanh.css'  # từ tệp này trở đi được đè lên css của màn; css tải sau chen vào ngay trước nó
 _CHUNG = re.compile(r'^(?:const|let|var|class|function|async function)\b', re.M)  # có khai báo dùng chung cho tệp khác
 _MAN = re.compile(r"App\.page\(\s*('[\w-]+'|MAN)\s*,\s*\{(.*?)(?:\basync )?\brender\(", re.S)
@@ -173,7 +173,7 @@ class BoGoi:
             cua.update({p: '\n'.join([f"App.manSau({ma}, {{{x}}}, '{url}');" for ma, x in khai_man(nd[p])] + [f"_hamSau('{h}', '{url}');" for h in self._ham.get(ten(p), ())]) for p in ds})
         sau = sum(len(p.nen or p.data) for p in goi.values())
         dau_ = [(p, cua.get(p, nd[p])) for p in js if cua.get(p) != '']
-        cat = next((i + 1 for i, (p, _) in enumerate(dau_) if p.endswith('/' + NEN)), 0)
+        cat = next((i + 1 for t in NEN for i, (p, _) in enumerate(dau_) if p.endswith(t)), 0)
         nen = dau_[:cat]
         chu_man, noi_man = gop_js(dau_[cat:])
         j = [*([them(*_doi(gop_js(nen)))] if nen else []),

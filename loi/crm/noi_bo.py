@@ -141,7 +141,7 @@ def so_toan_canh(db, b, q):
     dai = (dt.date.fromisoformat(ky[1]) - dt.date.fromisoformat(ky[0])).days
     truoc = khoang(q.get('ttu'), q.get('tden')) if q.get('ttu') or q.get('tden') else (core.cong_ngay(ky[0], -dai - 1), core.cong_ngay(ky[0], -1))
     kq = toan_canh.du_lieu(db, ky, truoc)
-    return kq | {'dich_vu': dv_noi_bo.toan_canh(db), 'nguoi': dv_noi_bo.nguoi(db, ky)} if du_an.DV else kq
+    return kq | {'dich_vu': dv_noi_bo.toan_canh(db, ky), 'nguoi': dv_noi_bo.nguoi(db, ky)} if du_an.DV else kq
 
 
 def so_thanh_tich(db, b, q):
@@ -266,4 +266,5 @@ DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
 if du_an.DV:
-    DUONG |= {('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}
+    from . import dv_cong
+    DUONG |= {('POST', '/noi-bo/dv/cong'): dv_cong.goi, ('POST', '/noi-bo/dv/cong-quyen'): dv_cong.quyen_moi, ('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}

@@ -33,5 +33,5 @@ App.caiDatCuaVao = async (el, D, { dong }) => {
   on(el, 'change', '[name=muc_nuoc]', async s => { const v = +s.value; if (v === 2 && !await hoiChan() || !await luu('chan_nuoc', v, 'Đã lưu')) { s.value = D.chan_nuoc; return; } ve_(); });
   on(el, 'change', '[name=muc_may]', async s => { if (!await luu('chan_may', +s.value, 'Đã lưu')) { s.value = D.chan_may; return; } ve_(); });
   on(el, 'click', '[data-ds]', b => moDs(b.dataset.ds));
-  await tai();
+  try { await tai(); } catch (e) { ve(el, html`<h2>Chặn truy cập lạ</h2><p class="mo">${e.message}</p>`); }
 };

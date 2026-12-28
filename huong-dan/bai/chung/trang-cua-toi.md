@@ -58,5 +58,5 @@ Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính ng�
 Chỗ nào chưa có số thật thì CRM hiện số mẫu cho dễ hình dung, luôn kèm nhãn [[Mẫu]]. Số mẫu không nằm trong khách, đơn, công hay lương. Có số thật thì số mẫu tự biến mất.
 
 :::quan-ly
-Chủ hệ thống xóa hết trong một lần: mở Cài đặt hệ thống, mục [[Trang của tôi]], bấm [[Xóa hết dữ liệu mẫu]]. Cũng ở đó, thêm hoặc sửa danh sách câu của ngày cho hợp với công ty.
+Chủ hệ thống xóa hết trong một lần: mở Cài đặt hệ thống, mục [[Trang của tôi]], bấm [[Xóa hết dữ liệu mẫu]]. Cũng ở đó, bấm từng chủ đề để thêm hoặc sửa câu của ngày cho hợp với công ty.
 :::

@@ -147,7 +147,7 @@ def noi(t, gia, ngay=30):
 def kiem(t):
     ok, ql, s1 = t.ok, t.ql, t.s1
     if not t.kb.get('ket_noi'):
-        ok('dự án không khai kết nối thì không có đường API, không có màn', ql.get(G)[0] == 404 and 'don_ngoai' not in ql.get('meta')[1] and b'ket-noi.js' not in ql.goi('GET', '/')[1])
+        ok('dự án không khai kết nối thì không có đường API, không có màn', ql.get(G)[0] == 404 and 'don_ngoai' not in ql.get('meta')[1] and not ql.co_man('ket-noi'))
     thu_da = du_an_thu(t)
     so_moc = len(ql.get('meta')[1]['moc_cskh'])  # mỗi dự án một bộ mốc chăm
     gia, dem = Gia(), [1000]

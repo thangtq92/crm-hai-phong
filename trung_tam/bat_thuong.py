@@ -13,8 +13,8 @@ CHU = {'mo': '{} hồ sơ khách, đơn hàng đã mở', 'ds': '{} dòng danh s
 SAN = {'mo': 150, 'ds': 3000, 'xuat': 2000}  # dưới mức này không bao giờ báo
 LAN, IT_NGAY = 4, 5  # gấp mấy lần ngày thường; ít hơn từng này ngày có số thì chưa biết ngày thường, dùng sàn gấp đôi
 TOI_DA = 20000  # số bản ghi khác nhau nhớ cho mỗi người trong ngày
-MO = re.compile(r'/api/(?:khach|don|chat)/(?:xem|lich_su|sua_xem)')
-DS = re.compile(r'/api/(?:khach|don|chat|bang|ban_do)')
+MO = re.compile(r'/api/(?:(?:khach|don|chat)/(?:xem|lich_su|sua_xem)|dv/(?:hd|mc|yc)/mot)')  # hồ sơ khách, đơn; hợp đồng, hồ sơ, yêu cầu của dự án dịch vụ
+DS = re.compile(r'/api/(?:khach|don|chat|bang|ban_do|dv/(?:hd|yc))')
 _gap, _dem, _khoa, _ngay = {}, {}, threading.Lock(), ''
 
 
@@ -39,7 +39,7 @@ def qua(tk, ma, sau, q, dong=0):
         return _cong(tk, 'xuat', dong)
     if MO.fullmatch(sau):
         i = parse_qs(q)
-        _cong(tk, 'mo', 1, hash((ma, sau.split('/')[2], (i.get('id') or i.get('hoi') or [q])[0])))
+        _cong(tk, 'mo', 1, hash((ma, sau.rpartition('/')[0], (i.get('id') or i.get('hoi') or [q])[0])))
     elif DS.fullmatch(sau):
         i = parse_qs(q)
         n = (i.get('moi_trang') or ['20'])[0]
