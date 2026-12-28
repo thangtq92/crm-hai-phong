@@ -4,7 +4,8 @@ const Mkt = (() => {
   const NEN = { facebook: ['FB', 'Facebook'], youtube: ['YT', 'YouTube'], tiktok: ['TT', 'TikTok'], tiktok_shop: ['TS', 'TikTok Shop'], shopee: ['SP', 'Shopee'], google: ['GG', 'Google'], khac: ['..', 'Khác'] };
   const nen = n => html`<span class="mk-nen">${App.logo(n, NEN[n]?.[1]) || App.logo('khac')}</span>`;
   /* Kênh Facebook gọi theo số thứ tự Page, kênh khác gọi tên gọn; tên đầy đủ khi rê chuột hoặc chạm */
-  const oKenh = (n, ten, id = '') => n === 'facebook' ? App.oPage(ten, 'kenh:' + id) : App.oTen(ten);
+  let gonKenh = App.tenGon; const datKenh = ds => { gonKenh = App.tenGonDs(ds.map(k => k.ten)); }; /* hai kênh khác tên không ra cùng một chữ */
+  const oKenh = (n, ten, id = '') => n === 'facebook' ? App.oPage(ten, 'kenh:' + id) : App.oTen(ten, gonKenh(ten));
   /* Nhận loại link để hiện đúng tên, và đổi sang trang xem gọn của Drive */
   const link = u => {
     let l; try { l = new URL(u); } catch { return null; } if (l.protocol !== 'https:') return null;
@@ -44,7 +45,7 @@ const Mkt = (() => {
   const nutChan = (d, ten, lam, lop = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'nut ' + lop; b.textContent = ten; b.addEventListener('click', () => lam(b)); $('footer', d).insertBefore(b, $('footer .chinh', d)); return b; };
   /* Thanh tiến độ chia phần: [[số, loại]]. loại: xong (xanh lá), hen (xanh), duyet (vàng), thieu (đỏ nhạt), cho (xám) */
   const chia = (ds, chu = '') => html`<span class="mk-chia" ${chu ? html`title="${chu}"` : ''} aria-hidden="true">${ds.filter(([n]) => n > 0).map(([n, l]) => html`<i class="${l}" style="flex:${n}"></i>`)}</span>`;
-  return { NEN, nen, oKenh, link, oLink, soi, sach, napSheet, nutChan, chia };
+  return { NEN, nen, oKenh, datKenh, link, oLink, soi, sach, napSheet, nutChan, chia };
 })();
 
 (() => {
@@ -247,7 +248,7 @@ const Mkt = (() => {
     async render(el, q) {
       const tab = ['kho', 'kenh'].includes(q.tab) ? q.tab : 'lich', ngay = /^\d{4}-\d\d-\d\d$/.test(q.ngay || '') ? q.ngay : homNay(), moi = soDong(), sua = App.co('ghi');
       const [v, k, d] = await Promise.all([api.get('/api/mkt/viec'), api.get('/api/mkt/kenh'), tab === 'lich' ? api.get('/api/mkt/lich', { ngay }) : tab === 'kho' ? api.get('/api/mkt/bai', { q: q.q, kenh: q.kenh, tt: q.tt, gd: q.gd, can: q.can, trang: q.trang, moi }) : null]);
-      kn = k;
+      kn = k; Mkt.datKenh(k.ds);
       const di = them => App.diToi(MAN, sach({ ...q, tab, ...them }));
       ve(el, html`<div class="dau mk-dau"><div><h1>Nội dung và kênh</h1><p>Một tư liệu, nhiều kênh. Tệp để ở Drive, đây giữ link</p></div>${sua ? html`<button type="button" class="nut mk-gon" data-nap title="Nạp từ Google Sheet" aria-label="Nạp từ Sheet">${icon('len')}<span>Nạp từ Sheet</span></button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm bài</button>` : ''}</div>
         ${tab === 'lich' || !dienThoai() ? oDau(v) : ''}<div class="tab gach" role="group" aria-label="Phần của màn">${[['lich', 'Lịch đăng'], ['kho', 'Kho bài'], ['kenh', html`Kênh ${dem(k.ds.length)}`]].map(([i, t]) => html`<button type="button" data-tab="${i}" aria-pressed="${String(i === tab)}">${t}</button>`)}</div><div data-phan></div>`);

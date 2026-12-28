@@ -68,6 +68,13 @@ def _cap_so(t, gia, lay, bang, co):
     s, r4 = ql.post('mkt/kenh/luu', ten='Page 40 - Lụa Thêu Tay', nen='facebook')
     ok('tên đã ghi sẵn "Page 40" thì dùng đúng số 40', s == 200 and [so for _, ten, so in r4['page_so'] if ten == 'Page 40 - Lụa Thêu Tay'] == [40], r4)
 
+    for i, ma in enumerate(('pc', 'pd')):
+        t.sql("INSERT OR REPLACE INTO pos_nguon(shop,id,ten) VALUES('77',?,'Nhóm Lụa Mẹ Và Bé')", ma)
+        don_gia(gia, f'090000011{i}', 3, tao=-(5 - i) * N, page_id=ma, account_name='Nhóm Lụa Mẹ Và Bé')
+    lay(True)
+    b2 = bang()
+    ok('hai Page khác mã trùng tên một kênh: một Page chung số với kênh, Page kia có số riêng', moi[0] in (b2['pc'][1], b2['pd'][1]) and b2['pc'][1] != b2['pd'][1], b2)
+
     d = ql.get('don')[1]
     kenh = {k['ma']: (k['so'], k['tien']) for k in d['loc_moi']['kenh']}
     con = {}
@@ -98,6 +105,9 @@ so('hai tên khác nhau không ra cùng một chữ', [g('Đồ Lụa Mặc Nhà
 const h = A.tenGonDs(['Lụa Thêu Tay Hà Nội - Kho Một', 'Lụa Thêu Tay Hà Nội - Kho Hai']);
 so('chỉ khác phần đuôi thì ghi đủ', h('Lụa Thêu Tay Hà Nội - Kho Hai'), 'Lụa Thêu Tay Hà Nội - Kho Hai');
 so('Page theo mã, theo tên, theo "Page 1" ghi sẵn', [A.tenPage('Đồ Lụa Mặc Nhà Cao Cấp - Hiệu Thử', 'pa'), A.tenPage('đồ lụa mặc nhà cao cấp - hiệu thử'), A.tenPage('Page 1'), A.tenPage('Lụa Mẹ Và Bé Mọi Nhà'), A.tenPage('Page 9'), A.tenPage('Page 5', '', 'Lụa Thêu Tay')], ['Page1 - Đồ Lụa', 'Page1 - đồ lụa', 'Page1 - Đồ Lụa', 'Page3 - Lụa Mẹ', 'Page9', 'Page5 - Lụa Thêu Tay']);
+so('Page chưa có số thì ghi đủ tên, hai Page na ná vẫn phân biệt được', ['Đồ Lụa Trung Niên Cao Cấp', 'Đồ Lụa Cho Bé Mọi Nhà'].map(x => A.tenPage(x)), ['Đồ Lụa Trung Niên Cao Cấp', 'Đồ Lụa Cho Bé Mọi Nhà']);
+A.datPage(['Đồ Lụa Trung Niên Cao Cấp', 'Đồ Lụa Cho Bé Mọi Nhà']);
+so('màn đã khai danh sách Page thì tên rút gọn, vẫn khác nhau', ['Đồ Lụa Trung Niên Cao Cấp', 'Đồ Lụa Cho Bé Mọi Nhà'].map(x => A.tenPage(x)), ['Đồ Lụa Trung…', 'Đồ Lụa Cho…']);
 const p = String(A.oPage('Đồ Lụa Mặc Nhà Cao Cấp - Hiệu Thử', 'pa'));
 so('tên đầy đủ của Page luôn nằm kèm', p.includes('title="Page1 - Đồ Lụa Mặc Nhà Cao Cấp - Hiệu Thử"') && p.includes('data-du'), true);
 const co = (t, o) => { const s = String(A.oNguon(t, o)); return [/aria-label="([^"]*)"/.exec(s)?.[1] || '', s.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, '')]; };

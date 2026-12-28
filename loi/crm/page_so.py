@@ -51,7 +51,8 @@ def cap(db):
             continue
         chi_ten = lambda m, t: m == t or m.startswith(KENH)
         # Cùng tên mà một bên chỉ biết tên, chưa biết mã: là một Page. Hai mã khác nhau trùng tên thì là hai Page
-        cu = next((r for r in co.values() if bo_dau(r['ten']) == khoa and (chi_ten(ma, ten) or chi_ten(r['ma'], r['ten']))), None)
+        co_chu = {r['so'] for r in co.values() if not chi_ten(r['ma'], r['ten'])}  # số đã thuộc về một mã
+        cu = next((r for r in co.values() if bo_dau(r['ten']) == khoa and (chi_ten(ma, ten) or chi_ten(r['ma'], r['ten']) and r['so'] not in co_chu)), None)
         dung, tu_ten = {r['so'] for r in co.values()}, _SO.match(ten)
         so = cu['so'] if cu else int(tu_ten[1]) if tu_ten and int(tu_ten[1]) not in dung | {0} else max(dung, default=0) + 1
         co[ma] = dict(ma=ma, ten=ten, so=so)
