@@ -400,7 +400,7 @@ CAU = {'so': 'vừa để lại số, chưa có đơn', 'chot': 'muốn chốt �
 
 @route('GET', '/api/chat/dem', quyen=QUYEN)
 def dem(x):
-    """Số khách cần làm và các lời báo mới từ mã tu trở đi. Màn hình hỏi mỗi 30 giây."""
+    """Số khách cần làm và các lời báo mới từ mã tu trở đi. Màn hình nhận cùng nhịp chung (/api/nhip), gọi riêng khi vừa xử lý xong một khách."""
     loc, (thay, a) = _loc(), ch.thay(x)
     n = one(x.db.execute(f"SELECT COUNT(*) can,COALESCE(SUM(h.muc='nong'),0) nong FROM {ch.TU} WHERE {thay} AND {loc['can']} AND h.khach_luc>=?", [*a, _lui(days=MO)]))
     r = x.db.execute('SELECT da_xem FROM chat_nguoi WHERE uid=?', (x.user['id'],)).fetchone()

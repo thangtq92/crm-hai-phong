@@ -5,7 +5,6 @@ import datetime as dt
 import logging
 import os
 import threading
-import time
 
 from . import gui_thu, nen, su_dung, thong_bao
 from . import ns_cham_cong as C
@@ -142,7 +141,7 @@ def _vong():
                 viec()
             except Exception:  # noqa: BLE001 - hỏng một lượt thì phút sau soi tiếp
                 logging.exception('Vòng nhắc không thao tác bị lỗi')
-        time.sleep(NHIP)
+        nen.nghi(NHIP)
 
 
 def chay():

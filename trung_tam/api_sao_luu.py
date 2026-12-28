@@ -48,7 +48,7 @@ def _den_gio(nay):
 
 def _vong():
     while True:
-        time.sleep(60)
+        nen.nghi(60)
         try:
             if _den_gio(dt.datetime.now()):
                 bat_dau()

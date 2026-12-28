@@ -88,10 +88,11 @@ def xem(x):
     ngay = gom._ngay(x.q.get('ngay'), hom_nay())
     x.q = {**x.q, 'tu': ngay, 'den': ngay}
     ids = {r[0]: r[1] for r in x.db.execute('SELECT ma,id FROM du_an')}
-    tq = gom.tong_quan(x)
+    tq = gom.tong_quan(x, cho=0)  # chỉ lấy danh sách dự án; số của dự án lấy ở dòng dưới
     ds = [d | {'id': ids[d['ma']], 'ky': d.get('ky', {})} for d in [*tq['ds'], *tq['dv']]]
     ma = [d['ma'] for d in ds]
-    so_da, viec = toan_canh._hoi_het(ma, ngay, ngay), _viec_het(ma, ngay)
+    dang = []  # màn tự hỏi lại đều đặn: đưa ngay số đang có rồi tính lại ở nền, không để người xem chờ dự án chậm nhất
+    so_da, viec = toan_canh._hoi_het(ma, ngay, ngay, dang), _viec_het(ma, ngay)
     ten = {'tt': 'Trung tâm', **{d['ma']: d['ten'] for d in ds}}
     nguoi, quan_so = toan_canh._nguoi(x, ds, so_da, ten)
     luot, man = _co_mat(ngay, x.la('chu'), ten)

@@ -107,6 +107,7 @@ def cho(x):
         (n, kq), dd, go = _moi(uid, tu, het), _diem_danh(uid), B.lay_soan(uid)
         if kq or go or het or str((dd or {}).get('id') or '') != (q.get('ddc') or ''):
             break
+        nen.nha()  # chờ tới nửa phút: trả kết nối cho lượt khác, tỉnh dậy thì nen.db() mượn lại
         if not B.ngu(uid, truoc, han):
             nghi = 20
             break
@@ -115,7 +116,7 @@ def cho(x):
             raise Loi('Hãy đăng nhập lại', 401)
     if not kq:  # chưa kèm dấu đã xem của người khác thì giữ số cũ, để lần có tin sau đó mang theo
         n = tu if tu >= 0 and tu < n and not het else n
-    return {'stt': n, 'toi': uid, **({'cuoi': x.db.execute('SELECT COALESCE(MAX(id),0) FROM tc_tin').fetchone()[0]} if tu < 0 else {}), **(kq or {}), 'so': T.so_chua(uid), 'on': T.dang_mo(), 'dd': dd, **({'soan': go} if go else {}), **({'nghi': nghi} if nghi else {})}
+    return {'stt': n, 'toi': uid, **({'cuoi': nen.db().execute('SELECT COALESCE(MAX(id),0) FROM tc_tin').fetchone()[0]} if tu < 0 else {}), **(kq or {}), 'so': T.so_chua(uid), 'on': T.dang_mo(), 'dd': dd, **({'soan': go} if go else {}), **({'nghi': nghi} if nghi else {})}
 
 
 @route('POST', '/tt/api/tc/soan')

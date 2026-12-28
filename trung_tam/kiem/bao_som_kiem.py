@@ -6,7 +6,6 @@ import importlib.util
 import json
 import os
 import shutil
-import sqlite3
 import sys
 import tempfile
 import threading
@@ -66,13 +65,20 @@ def vong(tep, n=2):
 
 kt('mức thường ngày không báo', vong({'trung-tam': [86, 1024], 'msmile': [15, 1024], 'tat': None}) == {}, keu)
 kt('quá 40% thì mở cảnh báo, chưa kêu chuông', vong({'trung-tam': [450, 1024]}) == {'tep-trung-tam': 'canh'} and not keu, keu)
-kt('quá 70% thì thành nguy và kêu chuông một lần', vong({'trung-tam': [800, 1024]}, 4) == {'tep-trung-tam': 'nguy'} and len(keu) == 1 and '800' in keu[0][1], keu)
+kt('quá 60% thì thành nguy và kêu chuông một lần', vong({'trung-tam': [620, 1024]}, 4) == {'tep-trung-tam': 'nguy'} and len(keu) == 1 and '620' in keu[0][1], keu)
 kt('ổn lại thì tự đóng', vong({'trung-tam': [80, 1024]}, 3) == {})
 luc = dt.datetime.now()
 c.executemany('INSERT OR REPLACE INTO may VALUES(?,?,?,?,?,?)', [((luc - dt.timedelta(minutes=180 - i)).isoformat()[:16], 1, 1, 1, 0, json.dumps({'rieng': {'msmile': 100 + i * 2}})) for i in range(1, 180)])
 kt('bộ nhớ tăng mãi thì mở cảnh báo', vong({}, 5).get('ram_tang-msmile') in ('canh', 'nguy'), vong({}, 0))
 
 # ---------- Đọc sổ của chương trình trông ----------
+os.makedirs(os.path.join(tam, 'pv', '7'))
+with open(os.path.join(tam, 'pv', '7', 'maps'), 'w') as f:  # vùng chính, một vùng của luồng (kèm phần chưa dùng), một mảng lớn lệch mốc, một thư viện
+    f.write('55d000000000-55d000900000 rw-p 00000000 00:00 0                          [heap]\n7f8c00000000-7f8c01200000 rw-p 00000000 00:00 0 \n7f8c01200000-7f8c04000000 ---p 00000000 00:00 0 \n'
+            '7f8c20001000-7f8c20300000 rw-p 00000000 00:00 0 \n7f8c30000000-7f8c30300000 rw-p 00001000 08:01 12 /usr/lib/x.so\n')
+kt('đếm đúng vùng RAM riêng của luồng, máy không có /proc thì để trống', st.vung(7, os.path.join(tam, 'pv')) == 1 and st.vung(8, os.path.join(tam, 'pv')) is None)
+vr = lambda **v: [m for m in st.muc_kiem(dict(them={'vung': v}), {'a': 'Dự án A'}) if m[1].startswith('Giới hạn RAM')]  # noqa: E731
+kt('giới hạn RAM chưa có hiệu lực thì nói rõ ở đâu', vr(a=1, b=2)[0][0] == 'tot' and vr(a=16, b=1)[0][0] == 'canh' and 'Dự án A 16 vùng' in vr(a=16, b=1)[0][2] and not vr(a=None))
 kt('máy không cài thì không có mục, không báo gì', st.nguoi_canh() == {} and not [m for m in st.muc_kiem(may({}), {}) if m[1].startswith('Tự mở lại')])
 os.makedirs(os.path.join(tam, 'canh'))
 gio = lambda phut: (dt.datetime.now() - dt.timedelta(minutes=phut)).isoformat(timespec='seconds')  # noqa: E731
@@ -171,10 +177,25 @@ with open(cc.NOI + '/tinh-trang.json', 'w') as f:
     f.write('{hỏng')
 cc.mot_vong(None)
 kt('sổ hỏng thì tự làm lại', cc.doc()['tt']['im'] == 1, cc.doc())
+# Đo giúp những chỗ CRM không có quyền đọc: chỉ có tổng byte, mỗi ngày một lần, hai tên cùng một tệp tính một lần
+kho = os.path.join(tam, 'kho-dong')
+os.makedirs(kho)
+with open(os.path.join(kho, 'a'), 'wb') as f:
+    f.write(b'x' * 300_000)
+os.link(os.path.join(kho, 'a'), os.path.join(kho, 'b'))
+cc.NOI_DO, cc.hoi = {'sao_may': kho}, lambda: 'tot'
+cc.mot_vong(None)
+d1 = cc.doc()['dia']
+kt('đo chỗ đóng: tổng byte, không kèm tên tệp', 300_000 <= d1['o']['sao_may'] < 310_000 and set(d1) == {'luc', 'o'}, d1)
+os.remove(os.path.join(kho, 'a'))
+os.remove(os.path.join(kho, 'b'))
+cc.mot_vong(None)
+kt('trong ngày thì giữ số cũ, không đọc lại ổ', cc.doc()['dia'] == d1, cc.doc()['dia'])
+kt('sang ngày mới thì đo lại', cc.do_dia(d1, dt.datetime.now() + dt.timedelta(days=1))['o'] == {'sao_may': 0})
 
-for k in list(sys.modules):
-    if k in ('trung_tam.nen', 'trung_tam.ns_nen'):
-        sys.modules[k]._rieng.__dict__.clear()
+if 'trung_tam.noi' in sys.modules:
+    sys.modules['trung_tam.noi'].nha()
+    sys.modules['trung_tam.noi'].rut()
 shutil.rmtree(tam, ignore_errors=True)
 print(f'bao_som_kiem.py: {so - len(sai)}/{so} đạt')
 sys.stdout.flush()

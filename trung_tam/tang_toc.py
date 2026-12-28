@@ -1,19 +1,15 @@
-"""Nút Tăng tốc ở Sức khỏe hệ thống: dọn nhẹ Trung tâm rồi bảo từng dự án tự dọn và tính sẵn màn hay mở (loi/crm/tang_toc.py), lần lượt từng nơi cho nhẹ máy.
+"""Nút Tăng tốc ở Sức khỏe hệ thống: trả RAM thừa, nén bản sao lưu còn để nguyên, dọn nhẹ Trung tâm rồi bảo từng dự án tự dọn và tính sẵn màn hay mở (loi/crm/tang_toc.py), lần lượt từng nơi cho nhẹ máy.
 
 Tự chạy mỗi sáng trước giờ làm và ít phút sau khi máy chủ mở lại, lúc đó chưa có gì được tính sẵn. Không xóa dữ liệu, không khởi động lại, không đổi cài đặt máy chủ. Việc cần người có quyền trên máy chủ thì chỉ nêu lời khuyên."""
-import importlib.util
 import logging
 import os
 import sqlite3
 import threading
 import time
 
-from . import du_an, nen, ns_nen, suc_khoe, toan_canh, van_phong
-from .nen import LOI, Loi, hom_nay, route
-
-_s = importlib.util.spec_from_file_location('don_may', os.path.join(LOI, 'crm', 'don_may.py'))
-don_may = importlib.util.module_from_spec(_s)
-_s.loader.exec_module(don_may)
+from . import du_an, kho_sao, may_o_dau, nen, ns_nen, suc_khoe, toan_canh, van_phong
+from .nen import Loi, hom_nay, route
+from .noi import don_may
 
 CHO, NGHI = 150, 60  # chờ một dự án lâu nhất ngần này giây; hai lượt cách nhau ít nhất ngần này giây
 GIO_TU, SAU_MO, BAN = '06:40', 180, 70  # giờ tự chạy; giây chờ sau khi mở máy chủ; CPU bận hơn mức này thì hoãn
@@ -80,9 +76,20 @@ def khuyen(may):
     return ds
 
 
+def _nen_ban_sao():
+    """Nén bản sao lưu còn để nguyên, gộp hai bản giống hệt nhau. Trả số byte bớt được. Không bỏ bản nào."""
+    try:
+        return kho_sao.nen_cu()
+    except Exception:
+        logging.exception('Tăng tốc, nén bản sao lưu')
+        return 0
+
+
 def _chay(uid, ds):
     global _xong_luc
     try:
+        truoc = may_o_dau.chup()
+        bot = _nen_ban_sao()
         for i, (ma, ten) in enumerate([('trung-tam', 'Trung tâm'), *ds]):
             _tt.update(noi=ten, xong=i)
             try:
@@ -97,8 +104,10 @@ def _chay(uid, ds):
         except Exception:
             logging.exception('Tăng tốc, màn chung')
         may = suc_khoe.do_may()
-        _tt.update(khuyen=khuyen(may))
         tot = [k for k in _tt['kq'] if 'loi' not in k]
+        don_may.tra_ram()
+        tra = {i: don_may.DA_TRA[i] + sum((k.get('tra') or {}).get(i, 0) for k in tot) for i in ('lan', 'mb')}
+        _tt.update(khuyen=khuyen(may), bon=may_o_dau.bon(truoc, may_o_dau.chup(), _tt['kq'], bot, tra))
         nen.nhat_ky(uid, 'Tăng tốc hệ thống' if uid else 'Tự tăng tốc hệ thống', f"{len(tot)}/{len(_tt['kq'])} nơi, {sum(k['man'] for k in tot)} màn được tính sẵn")
     except Exception:
         logging.exception('Tăng tốc')
@@ -121,7 +130,7 @@ def _mo_luot(uid):
         raise Loi('Đang tăng tốc rồi, chờ ít giây', 409)
     ds = [(d['ma'], d['ten']) for d in du_an.danh_sach() if d['trang_thai'] == 'chay']
     _tt.clear()
-    _tt.update(dang=True, xong=0, tong=len(ds) + 1, noi='', kq=[], khuyen=[], luc='', tu=not uid)
+    _tt.update(dang=True, xong=0, tong=len(ds) + 1, noi='', kq=[], bon=[], khuyen=[], luc='', tu=not uid)
     threading.Thread(target=_chay, args=(uid, ds), daemon=True, name='tang-toc').start()
 
 
@@ -141,7 +150,7 @@ def _vong():
             can = True  # vừa có người bấm: lượt sau xem lại
         except Exception:
             logging.exception('Tự tăng tốc')
-        time.sleep(300)
+        nen.nghi(300)
 
 
 def khoi_tao():

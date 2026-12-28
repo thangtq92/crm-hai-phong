@@ -9,7 +9,6 @@
 .sk-viec i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--dc); background: var(--dn); } .sk-viec .icon { width: 19px; height: 19px; } .sk-viec div p { color: var(--dc); } .sk-viec .nut { justify-self: end; }
 .sk-hai { margin: 14px 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; } .sk-hai > .khoi { margin: 0; }
 .sk-ds-may { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 12px 0; } .sk-may p { display: flex; justify-content: space-between; } .sk-may p span { font-weight: 650; color: var(--dc); } .sk-may i { display: block; height: 10px; margin: 5px 0; border-radius: 99px; background: var(--nen); overflow: hidden; } .sk-may u { display: block; height: 100%; border-radius: 99px; background: var(--d); } .sk-may small { color: var(--chu-mo); }
-.sk-rieng { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; font-size: var(--chu-nho); color: var(--chu-mo); } .sk-rieng b { color: var(--chu); }
 .sk-duong { overflow-wrap: anywhere; } .sk-duong small { display: block; } .sk-cham { font-weight: 650; color: #8f4a08; }
 .sk-du summary { font-weight: 650; cursor: pointer; } .sk-du h3 { margin: 18px 0 4px; } .sk-du ul { list-style: none; margin: 0; padding: 0; } .sk-du li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 7px 0; border-top: 1px solid var(--vien); }
 

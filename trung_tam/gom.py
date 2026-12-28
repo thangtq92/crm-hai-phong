@@ -1,7 +1,6 @@
 """Gom số từng ngày của các dự án về Trung tâm, màn Tổng quan, và sao lưu hằng ngày."""
 import calendar
 import datetime as dt
-import glob
 import json
 import logging
 import os
@@ -12,6 +11,7 @@ import time
 
 from . import du_an, nen, tai_khoan
 from .nen import Loi, bay_gio, ghi, hom_nay, route, rows
+from .noi import nen_tep
 
 KHOA = ('khach_moi', 'don_moi', 'doanh_so', 'tien_giao', 'tien_thu', 'don_hoan', 'tien_hoan', 'lien_he')
 NHIP = int(os.environ.get('HP_NHIP_GOM') or 300)  # giây
@@ -87,7 +87,7 @@ def _vong():
                     lay(r['ma'], TU_DAU if (r['toan_bo'] or '') < f'{moc:%Y-%m-%d}T02' else None)
         except Exception:
             logging.exception('Vòng gom số')
-        time.sleep(1)
+        nen.nghi(1)
 
 
 def chay():
@@ -97,19 +97,20 @@ def chay():
 def sao_luu(giu=30):
     d = os.path.join(os.path.dirname(nen.DB_PATH), 'sao-luu')
     tep = os.path.join(d, f'crm-{hom_nay()}.db')
-    if os.path.exists(tep) or tai_khoan.chua_cai():
+    if nen_tep.co_ban(tep) or tai_khoan.chua_cai():
         return
     os.makedirs(d, exist_ok=True)
     b = sqlite3.connect(tep + '.tam')
     try:
         nen.db().backup(b)
+        b.execute('PRAGMA journal_mode=DELETE')  # để mở xem bản sao không đẻ thêm tệp phụ cạnh nó
         tot = b.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
     finally:
         b.close()
     if not tot:
         raise RuntimeError('Bản sao lưu Trung tâm bị lỗi')
-    os.replace(tep + '.tam', tep)
-    for cu in sorted(glob.glob(os.path.join(d, 'crm-????-??-??.db*')))[:-giu]:
+    nen_tep.nen(tep + '.tam', tep + nen_tep.GHI)
+    for cu in nen_tep.cac_ban(os.path.join(d, 'crm-????-??-??.db'))[:-giu]:
         os.remove(cu)
 
 

@@ -1,5 +1,4 @@
 """Máy chủ Trung tâm: cổng duy nhất mở ra mạng nội bộ. Kiểm phiên, phục vụ màn Trung tâm, chuyển tiếp yêu cầu sang từng dự án."""
-import gzip
 import http.client
 import importlib
 import json
@@ -19,6 +18,7 @@ from urllib.parse import parse_qsl, quote, unquote
 from . import anh, api_sao_luu, cong_dt, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
+from .noi import don_may, rut, san
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
 HOST = os.environ.get('HP_HOST') or '0.0.0.0'
@@ -82,6 +82,7 @@ class H(BaseHTTPRequestHandler):
         try:
             self.xu_ly(method)
         finally:
+            nen.nha()  # trình duyệt giữ đường nối thêm 30 giây; kết nối dữ liệu thì trả ngay cho luồng khác
             if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
@@ -111,9 +112,14 @@ class H(BaseHTTPRequestHandler):
 
     def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
         extra = list(extra)
-        if len(data) > 1500 and mime.startswith(('application/json', 'text/html')) and self.nen_duoc() and all(k != 'Content-Encoding' for k, _ in extra):
-            data = gzip.compress(data, 1)
-            extra.append(('Content-Encoding', 'gzip'))
+        if mime.startswith('application/json') and code == 200 and self.command == 'GET':
+            the = ('ETag', san.dau(data))
+            if self.headers.get('If-None-Match') == the[1]:
+                return self.nhu_cu([the, *self.phien_moi, *extra], cache)
+            extra.append(the)
+        if mime.startswith(('application/json', 'text/html')) and all(k != 'Content-Encoding' for k, _ in extra):
+            data, them = san.san_gui(data, self.nen_duoc())
+            extra += them
         self.send_response(code)
         for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'), ('X-Frame-Options', 'DENY'),
                      ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
@@ -123,6 +129,13 @@ class H(BaseHTTPRequestHandler):
         if self.command != 'HEAD':
             self.wfile.write(data)
             self.so_byte = len(data)
+
+    def nhu_cu(self, extra, cache):
+        """Trình duyệt đang giữ đúng nội dung này rồi: chỉ báo không đổi."""
+        self.send_response(304)
+        for k, v in [*extra, ('Cache-Control', cache)]:
+            self.send_header(k, v)
+        self.end_headers()
 
     def loi(self, code, msg, dong=True):
         if dong:
@@ -259,10 +272,7 @@ class H(BaseHTTPRequestHandler):
         f, giu = kq
         the = f.the
         if self.headers.get('If-None-Match') == the:
-            self.send_response(304)
-            self.send_header('ETag', the)
-            self.send_header('Cache-Control', giu)
-            return self.end_headers()
+            return self.nhu_cu([('ETag', the)], giu)
         nen_ = f.nen and self.nen_duoc() and not f.mime.startswith('text/html')  # trang html thì tra() tự nén
         self.tra(200, f.nen if nen_ else f.data, f.mime, [('ETag', the), ('Vary', 'Accept-Encoding'), *([('Content-Encoding', 'gzip')] if nen_ else [])], giu)
 
@@ -405,6 +415,7 @@ class H(BaseHTTPRequestHandler):
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
         td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']))))
+        nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1
         c = None
@@ -496,6 +507,7 @@ def ip_mang():
 
 
 def main():
+    don_may.dat_cap_phat()  # trước khi mở luồng nào
     sys.stdout.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
     try:
         sv = S((HOST, PORT), H)
@@ -518,6 +530,7 @@ def main():
     du_an.mo_het()
     gom.chay()
     suc_khoe.chay()
+    threading.Thread(target=don_may.vong_gon, args=(rut, rut), daemon=True, name='giu-ram-gon').start()
     thong_bao.chay()
     ns_diem_danh.BAO_NGAY.append(trao_doi.danh_thuc)  # màn hình đổi ngay qua đường chờ tin của chat
     ns_diem_danh.chay()

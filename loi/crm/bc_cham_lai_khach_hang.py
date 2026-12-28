@@ -43,7 +43,8 @@ def doc(db, ai):
     """[khách], mỗi khách: id, lan = [[ngày dạng số, 'YYYY-MM', tiền]] tăng dần, dau và sau = {mã: số món} của lần một, lần hai, kèm các nhãn để chia nhóm.
     Lấy từ sổ khách (khach_so.lan), chỉ phần đổi theo người giữ khách, khu vực, kênh của gian hàng mới tính ở đây."""
     s, a = ('', []) if ai is None else (' AND COALESCE(c.owner_id,0)=?', [ai])
-    phieu, kq, so, kenh = _phieu(db), [], lru_cache(None)(lambda n: (_so(n), n[:7])), {}  # nhiều khách mua cùng một ngày: dùng chung cho đỡ tốn RAM
+    phieu, kq, so, kenh = _phieu(db), [], lru_cache(None)(lambda n: (_so(n), n[:7])), {}
+    kho, chung = {}, lambda d: kho.setdefault((*d.items(),), d)  # nhiều khách mua cùng ngày, cùng món: dùng chung một chỗ nhớ. Không được sửa các phần này
     for r in db.execute(f"""SELECT c.id, s.lan, c.area, c.source, COALESCE(c.owner_id,0) nguoi, c.dnc, c.status FROM khach_so s JOIN customers c ON c.id=s.id
             WHERE s.lan<>''{s} ORDER BY s.lan_luc, s.lan_don""", a):
         lan, dau, sau, t, goc = json.loads(r['lan'])
@@ -53,9 +54,9 @@ def doc(db, ai):
         if o not in kenh:
             kenh[o] = _kenh(dict(zip(('source', 'page_id', 'utm_nguon', 'cua_hang', 'co_pos'), o)), phieu)
         lan = [(*so(n), tien) for n, tien in lan]
-        k = dict(id=r['id'], lan=lan, dau=dau, sau=sau, nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
+        k = dict(id=r['id'], lan=lan, dau=chung(dau), sau=chung(sau), nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
                  nguoi=str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN, cach=lan[1][0] - lan[0][0] if len(lan) > 1 else None)
-        k['sau_n'] = {n: _tien_trong(k, n) for n in MOC_CHINH}
+        k['sau_n'] = chung({n: _tien_trong(k, n) for n in MOC_CHINH})
         kq.append(k)
     return kq
 

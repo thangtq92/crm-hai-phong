@@ -108,7 +108,7 @@ def _kho(ma):
         pass
     sao = None
     try:
-        ds = [t.stat() for t in os.scandir(os.path.join(goc, 'sao-luu')) if t.name.endswith(('.db', '.db.gz'))]
+        ds = [t.stat() for t in os.scandir(os.path.join(goc, 'sao-luu')) if nen.noi.nen_tep.la_ban(t.name)]
         sao = max(ds, key=lambda t: t.st_mtime, default=None)
     except OSError:
         pass
@@ -172,6 +172,7 @@ def _doc_nen():
 
 def _vong():
     while True:
+        nen.nha()  # chờ lâu, không giữ kết nối
         _goi_nen.wait()
         _goi_nen.clear()
         try:

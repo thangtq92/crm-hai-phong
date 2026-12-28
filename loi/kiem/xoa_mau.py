@@ -1,18 +1,19 @@
 """Trung tâm xóa dữ liệu mẫu (/noi-bo/mau/xoa) và bản sao nén: dữ liệu thật nguyên vẹn, người thật đang dùng hồ sơ mẫu không mất đường vào."""
 import gzip
 import json
+import lzma
 import os
 import shutil
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MA = """import sys, json; sys.path.insert(0, sys.argv[1])
+MA = """import os, sys, json; sys.path.insert(0, sys.argv[1])
 from crm import core, du_an, noi_bo, sao_luu
 du_an.nap_api()
 q = json.loads(sys.argv[2])
 if q['viec'] == 'nen':
-    kq = [sao_luu.doc_ban_sao(q['tep']), [f.endswith('.gz') for f in sao_luu.danh_sach()]]
+    kq = [sao_luu.doc_ban_sao(q['tep']), [os.path.basename(f) for f in sao_luu.danh_sach()]]
 else:
     with core.LOCK:
         db = core.db()
@@ -45,17 +46,26 @@ def kiem(t):
 
     goi(t, viec='POST', duong='/noi-bo/sao-luu')
     d = os.path.join(os.path.dirname(t.db_path), 'sao-luu')
-    ngay = next(f for f in sorted(os.listdir(d), reverse=True) if f.startswith('crm-') and f.endswith('.db'))
+    ngay = next(f for f in sorted(os.listdir(d), reverse=True) if f.startswith('crm-') and f.endswith('.db.xz'))
     tuan = next(f for f in os.listdir(d) if f.startswith('tuan-'))
     ok('sao lưu trước khi xóa, bản tuần dùng chung tệp với bản ngày', os.path.samefile(os.path.join(d, ngay), os.path.join(d, tuan)))
-    cu = os.path.join(d, 'crm-2020-01-01.db.gz')
-    with open(os.path.join(d, ngay), 'rb') as a, gzip.open(cu, 'wb') as b:
+    cu = [os.path.join(d, f'crm-2020-01-0{i}.db{duoi}') for i, duoi in ((1, ''), (2, '.gz'), (3, '.xz'))]  # bản để nguyên của phần mềm cũ, bản .gz, bản .xz
+    with lzma.open(os.path.join(d, ngay)) as a, open(cu[0], 'wb') as b:
         shutil.copyfileobj(a, b)
-    os.utime(cu, (0, 1577836800))
-    kq = goi(t, viec='nen', tep=cu)
-    ok('bản nén đọc được, bản mới nhất đứng đầu', kq[0]['tot'] and kq[0]['khach'] == dem['that'] + 1 and kq[1][0] is False and kq[1][-1] is True, kq)
+    for f, nen in ((cu[1], gzip), (cu[2], lzma)):
+        with open(cu[0], 'rb') as a, nen.open(f, 'wb') as b:
+            shutil.copyfileobj(a, b)
+    for f in cu:
+        os.utime(f, (0, 1577836800))
+    for f in cu:
+        kq = goi(t, viec='nen', tep=f)
+        ok(f"bản {f.rpartition('.')[2]} đọc được, bản mới nhất đứng đầu", kq[0]['tot'] and kq[0]['khach'] == dem['that'] + 1 and kq[1][0] in (ngay, tuan) and kq[1][-1].startswith('crm-2020'), kq)
+    with open(cu[1], 'r+b') as f:
+        f.truncate(os.path.getsize(cu[1]) // 2)
+    ok('bản nén bị cụt thì báo hỏng, không văng lỗi', goi(t, viec='nen', tep=cu[1])[0]['tot'] is False)
     ok('mở bản nén xong không sót tệp tạm', not [f for f in os.listdir(d) if f.startswith('mo-')])
-    os.remove(cu)
+    for f in cu:
+        os.remove(f)
 
     so = goi(t, viec='POST', duong='/noi-bo/mau/xoa', b={'giu': [m3]})
     ok('trả đúng số đã xóa', (so['khach'], so['don'], so['nv']) == (1, 1, 2), so)

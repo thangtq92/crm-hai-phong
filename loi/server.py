@@ -1,6 +1,5 @@
 """Máy chủ của một dự án CRM. Thường do Trung tâm (chay.py) mở; chạy riêng: đặt CRM_DU_AN rồi python server.py"""
 import datetime as dt
-import gzip
 import contextlib
 import importlib.util
 import json
@@ -18,10 +17,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
+from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
@@ -44,8 +44,9 @@ GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
 KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
-CHI_DOC = {'/api/nhap/xem', '/api/xuat/bang'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
+CHI_DOC = {'/api/nhap/xem', '/api/xuat/bang', '/api/anh/gon'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
+HOI_LAP = {'/api/nhip', '/api/viec/dem', '/api/chat/dem'}  # trình duyệt tự hỏi khi để yên, không phải người bấm
 MOT_LAN, CHO_GHI = MotLan(Loi), 12  # chờ tới lượt ghi tối đa ngần này giây, ngắn hơn 15 giây trình duyệt chờ: quá thì báo rõ là chưa lưu
 NANG = ('/api/bao_cao', '/api/cham_lai', '/api/ban_do', '/api/xuat', '/api/don/xuat')  # báo cáo, xuất Excel đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
 _luot_nang, _KHONG_CHO, _nang_cua = threading.BoundedSemaphore(1), contextlib.nullcontext(), {}
@@ -192,9 +193,14 @@ class H(BaseHTTPRequestHandler):
 
     def tra(self, code, data, mime='application/json; charset=utf-8', extra=(), cache='no-store'):
         extra = list(extra)
-        if len(data) > 2000 and mime.startswith('application/json') and self.nen():
-            data = gzip.compress(data, 1)
-            extra.append(('Content-Encoding', 'gzip'))
+        if mime.startswith('application/json'):
+            if code == 200 and self.command == 'GET':
+                the = ('ETag', getattr(data, 'the', '') or dau(data))
+                if self.headers.get('If-None-Match') == the[1]:
+                    return self.nhu_cu([the, *extra], cache)
+                extra.append(the)
+            data, them = san_gui(data, self.nen())
+            extra += them
         self.send_response(code)
         for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'),
                      ('X-Frame-Options', 'DENY'), ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
@@ -202,6 +208,13 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
+
+    def nhu_cu(self, extra, cache):
+        """Trình duyệt đang giữ đúng nội dung này rồi: chỉ báo không đổi."""
+        self.send_response(304)
+        for k, v in [*extra, ('Cache-Control', cache)]:
+            self.send_header(k, v)
+        self.end_headers()
 
     def loi(self, code, msg):
         self.close_connection = True
@@ -242,7 +255,7 @@ class H(BaseHTTPRequestHandler):
             return tinh(), extra
         man_hay.dem(duong, us['id'], q)
         khoa = us['id'], us['role'], tuple(sorted(us['quyen'])), core.hom_nay(), tuple(sorted(q.items()))
-        return core.nho(db, duong, khoa, lambda: core.San(dong_goi(tinh())), 12), extra
+        return core.nho(db, duong, khoa, lambda: core.San.goi(dong_goi(tinh())), 12), extra
 
     def duoc_goi(self, db, tk, method, duong, can, mo):
         us = self.nguoi_dung(db, tk)
@@ -259,6 +272,8 @@ class H(BaseHTTPRequestHandler):
             if self.headers.get('Transfer-Encoding') or (method == 'GET' and self.headers.get('Content-Length', '0') != '0'):
                 return self.loi(400, 'Yêu cầu không hợp lệ')
             u = urlsplit(self.path)
+            if u.path not in HOI_LAP and not u.path.startswith('/noi-bo/'):
+                don_may.RANH.lam()  # có người dùng thật; các lượt trình duyệt tự hỏi thì không tính
             if u.path.startswith('/noi-bo/'):
                 return self.noi_bo(method, u)
             if noi_bo.CO and not u.path.startswith('/api/') and not noi_bo.doc_danh_tinh(self.headers.get('X-HP-Danh-Tinh'), method, self.path):
@@ -392,10 +407,7 @@ class H(BaseHTTPRequestHandler):
         f, giu = kq
         extra = [('ETag', f.the), ('Vary', 'Accept-Encoding')]
         if self.headers.get('If-None-Match') == f.the:
-            self.send_response(304)
-            for k, v in [*extra, ('Cache-Control', giu)]:
-                self.send_header(k, v)
-            return self.end_headers()
+            return self.nhu_cu(extra, giu)
         nen = f.nen and self.nen()
         self.tra(200, f.nen if nen else f.data, f.mime, [*extra, *([('Content-Encoding', 'gzip')] if nen else [])], giu)
 
@@ -471,6 +483,7 @@ def main():
         return 3
     threading.Thread(target=sao_luu.vong_lap, daemon=True).start()
     threading.Thread(target=bao_duong, daemon=True).start()
+    threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho), daemon=True, name='giu-ram-gon').start()
     if BAN_LE:
         threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
     ip = ip_mang()

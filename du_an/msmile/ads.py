@@ -190,6 +190,16 @@ def _chi_nhieu(db, c, cot, tu, den):
 
 
 def cham(db, chieu):
+    """Như _cham. Số chưa đổi thì các màn dùng chung một lượt tính; mỗi nơi nhận bản chép riêng vì còn ghi thêm cột vào từng dòng."""
+    return [dict(r) for r in core.nho(db, 'ads_cham', (chieu, core.hom_nay()), lambda: _cham(db, chieu), 6)]
+
+
+def _hoan(db, chieu=None):
+    """hoan() của kỳ hiện tại, bốn chiều chấm điểm cùng cần. Chỉ đọc, không sửa."""
+    return core.nho(db, 'ads_hoan', (chieu, core.hom_nay()), lambda: hoan(db, chieu), 6)
+
+
+def _cham(db, chieu):
     """Chấm điểm mọi đơn vị có chi trong kỳ, trong 7 ngày đủ hoặc hôm nay. Đã xếp hạng đứng trước, 'Thử thêm' sau, mỗi phần điểm giảm dần.
     Ngoài các cột trong giao kèo còn có: từng cột của khóa (ma/page/tk/camp), chi_homnay, dt_homnay, don_homnay, lo_2_ngay,
     hoan_nguon ('rieng'|'ma'|'chung'|''), hoan_rieng (số của chính nó, kể cả mẫu nhỏ), so_ngay_dat, so_ngay_chi (7 ngày); camp thêm loai.
@@ -201,8 +211,8 @@ def cham(db, chieu):
     n, n3, n7 = len(c), cong_ngay(nd, -2), cong_ngay(nd, -6)
     tu, den = min(k['tu'], n7), max(nd, nay)
     nguong = NGUONG.get(chieu, 500000) if isinstance(chieu, str) else 500000
-    h_rieng, h_ma, h_page = hoan(db, chieu), hoan(db, 'ma'), hoan(db, 'page') if 'page' in c else {}
-    h_chung = hoan(db).get('')
+    h_rieng, h_ma, h_page = _hoan(db, chieu), _hoan(db, 'ma'), _hoan(db, 'page') if 'page' in c else {}
+    h_chung = _hoan(db).get('')
     ma_chinh = {} if 'ma' in c else _chi_nhieu(db, c, 'ma', tu, den)
     page_chinh = _chi_nhieu(db, c, 'page', tu, den) if chieu == 'camp' else {}
     tuoi = {_khoa(r, n): r[n] for r in db.execute(f'''SELECT {','.join(c)},COUNT(DISTINCT ngay) FROM {_bang().ADS}

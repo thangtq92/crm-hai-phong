@@ -37,14 +37,13 @@ App.page('suc-khoe', {
       <td class="so" data-nhan="Số lượt">${fmt.so(r.lan)}</td><td class="so" data-nhan="Thường mất">${ms(r.p50)}</td><td class="so ${r.p95 > d.cham ? 'sk-cham' : ''}" data-nhan="Lúc chậm">${ms(r.p95)}</td><td class="so" data-nhan="Lâu nhất">${ms(r.lau)}</td></tr>`)}</tbody></table>`;
     const bangLa = ds => html`<table><thead><tr><th>Địa chỉ</th><th>Dấu hiệu</th><th class="so">Số lượt</th><th>Gần nhất</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.ip}${r.quen ? html`<small class="mo sl-nho">Từng có người của mình đăng nhập</small>` : ''}</td><td data-nhan="Dấu hiệu">${r.ten}</td><td class="so" data-nhan="Số lượt">${fmt.so(r.lan)}</td><td data-nhan="Gần nhất">${r.cuoi.slice(11, 13)}h ${fmt.ngayNgan(r.cuoi.slice(0, 10))}</td></tr>`)}</tbody></table>`;
     const may = d.may, thanh = (ten, n, phu) => n == null ? '' : html`<div class="sk-may ${n > 90 ? 'nguy' : n > 75 ? 'canh' : 'tot'}" data-tuc="${ten}"><p><b>${ten}</b><span class="so">${fmt.so(Math.round(n))}%</span></p><i><u style="width:${Math.min(100, n)}%"></u></i><small>${phu}</small></div>`;
-    const gb = n => fmt.so(Math.round(n / 102.4) / 10) + ' GB', rieng = may ? Object.entries(may.them.rieng).filter(([, v]) => v) : [];
-    const tenMa = Object.fromEntries([...d.duong.map(r => [r.ma, r.ten]), ['trung-tam', 'Trung tâm']]);
+    const gb = n => fmt.so(Math.round(n / 102.4) / 10) + ' GB';
     /* Bộ nhớ đệm: ba số chính rồi bảng từng nơi */
     const veCache = ds => {
       const t = ds.reduce((o, r) => { for (const k of Object.keys(o)) o[k] += r[k] || 0; return o; }, { trung: 0, tinh: 0, muc: 0, ham_trung: 0, ham_tinh: 0, ham_muc: 0, tep_dau: 0, tep_sau: 0, tep_goc: 0 });
       const tl = r => { const a = r.trung + r.ham_trung, b = a + r.tinh + r.ham_tinh; return b ? Math.floor(a / b * 100) + '%' : '–'; }, kb = n => fmt.so(Math.round(n / 1024)) + ' KB', giam = r => r.tep_goc ? Math.round(100 - (r.tep_dau + r.tep_sau) / r.tep_goc * 100) + '%' : '–', nang_ = Math.max(...ds.map(r => r.tep_dau));
       return html`<section class="khoi sk-cache"><div class="khoi-dau"><div><h2>Bộ nhớ đệm (cache)</h2><small class="mo">Tính từ lần khởi động gần nhất</small></div><button type="button" class="nut" data-cache>${icon('lap')}Làm mới cache</button><button type="button" class="nut chinh" data-tang-toc>${icon('dong_ho')}Tăng tốc</button></div>
-        <div class="sk-tt" data-kq-tt aria-live="polite"><p class="mo">Tăng tốc dọn bộ nhớ, sắp lại dữ liệu và tính sẵn các màn hay mở. Không xóa dữ liệu, không ai bị ngắt.</p></div>
+        <div class="sk-tt" data-kq-tt aria-live="polite"><p class="mo">Tăng tốc làm bốn việc: tính sẵn màn hay mở, trả RAM thừa, nén bản sao lưu, gộp nhật ký ghi. Xong sẽ hiện số trước và sau. Không xóa dữ liệu, không ai bị ngắt.</p></div>
         <div class="sk-ba"><div><b class="so">${tl(t)}</b><span>Lấy ngay từ cache</span><small>${fmt.so(t.trung + t.ham_trung)} lượt khỏi tính lại</small></div><div><b class="so">${fmt.so(t.muc + t.ham_muc)}</b><span>Kết quả đang nhớ</span><small>Tự bỏ khi dữ liệu đổi</small></div><div><b class="so">${kb(nang_)}</b><span>Nặng nhất khi mở lần đầu</span><small>Lần sau dùng bản đã lưu trên máy</small></div><div><b class="so">${giam(t)}</b><span>Tệp nhẹ đi nhờ nén</span><small>${kb(t.tep_goc)} còn ${kb(t.tep_dau + t.tep_sau)}</small></div></div>
         <div class="bang the"><table><thead><tr><th>Nơi</th><th class="so">Lấy từ cache</th><th class="so">Đang nhớ</th><th class="so">Tải lần đầu</th><th class="so">Tải khi mở màn</th><th class="so">Giảm nhờ nén</th></tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.ten}</td><td class="so" data-nhan="Lấy từ cache">${tl(r)}</td><td class="so" data-nhan="Đang nhớ">${fmt.so(r.muc + r.ham_muc)}</td><td class="so" data-nhan="Tải lần đầu">${kb(r.tep_dau)}</td><td class="so" data-nhan="Tải khi mở màn">${r.tep_sau ? kb(r.tep_sau) : '–'}</td><td class="so" data-nhan="Giảm nhờ nén">${giam(r)}</td></tr>`)}</tbody></table></div></section>`;
     };
@@ -79,7 +78,8 @@ App.page('suc-khoe', {
       <div data-hieu-nang></div>
       <div class="sk-hai"><section class="khoi"><div class="khoi-dau"><h2>Thời gian chờ mở màn</h2><small class="mo">${fmt.so(d.tong.lan)} lượt, ${d.tong.hong ? fmt.so(d.tong.hong) + ' lượt hỏng' : 'không lượt nào hỏng'}</small></div>${d.tong.lan ? html`<div data-cg></div><div data-toc></div>` : trong('Chưa có số đo', 'CRM bắt đầu đo từ khi có bản này.')}</section>
         <section class="khoi" data-sk-noi="may"><div class="khoi-dau"><h2>Máy chủ đang dùng</h2><small class="mo">${coSaBan ? 'Số ngay lúc này' : 'Số một phút trước'}</small></div>${may ? html`<div class="sk-ds-may">${thanh('CPU', may.cpu, `${may.them.nhan} nhân`)}${thanh('RAM', may.ram, `Tổng ${gb(may.them.ram_tong)}`)}${thanh('Ổ đĩa', may.dia, `Còn ${fmt.so(may.them.dia_con)} GB`)}</div>
-          ${rieng.length ? html`<p class="sk-rieng">${rieng.map(([k, v]) => html`<span>${tenMa[k] || k} <b class="so">${fmt.so(v)} MB</b></span>`)}</p>` : ''}<div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
+          <div data-cgm></div><div data-may></div>` : trong('Chưa có số đo', 'Chờ khoảng 5 phút.')}</section></div>
+      ${d.chu ? html`<div data-o-dau></div>` : ''}
       <section class="khoi sk-vao"><div class="khoi-dau"><h2>Lượt truy cập</h2><small class="mo">Tính cả ảnh và tệp giao diện</small></div>${cong(0) + cong(2) + cong(3) ? html`<div data-cgl></div><div data-luu></div>` : trong('Chưa có số đo', 'Bắt đầu đếm từ khi có bản này.')}</section>
       ${veNang()}
       ${d.cache.length ? veCache(d.cache) : ''}
@@ -102,7 +102,7 @@ App.page('suc-khoe', {
       const loat = [{ ten: 'Trả lời tốt', so: gs.luu.map(r => r[0] + r[1]), mau: BD.MAU[0] }, { ten: 'Bị từ chối', so: gs.luu.map(r => r[2]), mau: BD.MAU[2] }, { ten: 'Bị hỏng', so: gs.luu.map(r => r[3]), mau: BD.MAU[4] }];
       ve($('[data-cgl]', el), BD.chuGiai(loat)); BD.cot($('[data-luu]', el), { nhan, loat, dang: 'so', chong: true, cao: 180, moTa: 'Lượt truy cập' });
     }
-    App.hieuNang($('[data-hieu-nang]', el)); if (d.chu) App.caiTien($('[data-cai-tien]', el));
+    App.hieuNang($('[data-hieu-nang]', el)); if (d.chu) { App.caiTien($('[data-cai-tien]', el)); ODau.khoi($('[data-o-dau]', el)); }
     if (dsCb.length) App.chiaTrang($('[data-bang-cb]', el), dsCb, bangCb);
     if (coSaBan) SaBan.gan($('[data-sa-ban]', el), { kiem: d.kiem, tieu: [chung, TIEU[chung], tot], api: so => KetNoiApi.ve($('.kn', el), so), may: ds => ['CPU', 'RAM', 'Ổ đĩa'].forEach((ten, i) => { // cùng một số với đồng hồ trên sa bàn
       const e = $(`[data-tuc="${ten}"]`, el), { so, muc } = ds[i]; if (!e || so == null) return;
@@ -124,6 +124,7 @@ App.page('suc-khoe', {
       a.download = `suc-khoe-${ky_ === '1' ? '24-gio' : ky_ + '-ngay'}-${d.luc.slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); App.toast('Đã tải ' + a.download);
     };
     skDoiThe(el);
+    on(el, 'click', '[data-dh="ram"], [data-dh="dia"]', b => ODau.moRa(b.dataset.dh));
     on(el, 'click', '[data-moi]', () => App.lamMoi());
     on(el, 'click', '[data-cb]', b => di({ cb: b.dataset.cb === 'xong' ? 'xong' : '' }));
     on(el, 'click', '[data-xuat]', () => {
@@ -152,9 +153,9 @@ App.page('suc-khoe', {
       if (r.dang) return ve(oTT, html`<p><b>Đang tăng tốc${r.noi ? ': ' + r.noi : ''}</b> <span class="so mo">${r.xong}/${r.tong}</span></p><i class="sk-tt-thanh"><u style="width:${Math.max(4, r.xong / r.tong * 100)}%"></u></i>`);
       if (!r.kq) return;
       const giay = n => n >= 1000 ? fmt.so(Math.round(n / 100) / 10) + ' giây' : fmt.so(n) + ' ms', mb = n => fmt.so(Math.round(n / 104857.6) / 10) + ' MB', cap = (a, b, f) => a === b ? f(b) : html`${f(a)} → <b>${f(b)}</b>`;
-      ve(oTT, html`<p>${icon('xong')}<b>${r.tu ? 'CRM vừa tự tăng tốc' : 'Đã tăng tốc xong'}</b> <span class="mo">lúc ${r.luc.slice(11, 16)}</span></p><div class="bang the"><table><thead><tr><th>Nơi</th><th class="so">Màn tính sẵn</th><th class="so">Mở các màn đó mất</th><th class="so">Nhật ký ghi</th><th class="so">RAM</th></tr></thead><tbody>${r.kq.map(k => html`<tr><td class="dau-the">${k.ten}</td>${k.loi ? html`<td colspan="4" class="qua-han">${k.loi}</td>` : html`<td class="so" data-nhan="Màn tính sẵn">${k.man || '–'}</td><td class="so" data-nhan="Mở các màn đó mất">${k.man ? cap(k.truoc, k.sau, giay) : '–'}</td><td class="so" data-nhan="Nhật ký ghi">${cap(k.wal[0], k.wal[1], mb)}</td><td class="so" data-nhan="RAM">${k.ram[0] == null ? '–' : cap(k.ram[0], k.ram[1], n => fmt.so(n) + ' MB')}</td>`}</tr>`)}</tbody></table></div>${r.khuyen.map(t => html`<p class="nhac vang">${icon('canh')}<span>${t}</span></p>`)}`);
+      ve(oTT, html`<p>${icon('xong')}<b>${r.tu ? 'CRM vừa tự tăng tốc' : 'Đã tăng tốc xong'}</b> <span class="mo">lúc ${r.luc.slice(11, 16)}</span></p>${r.bon?.length ? ODau.bon(r.bon) : ''}${r.khuyen.map(t => html`<p class="nhac vang">${icon('canh')}<span>${t}</span></p>`)}<details class="od-noi"><summary>Xem từng nơi</summary><div class="bang the"><table><thead><tr><th>Nơi</th><th class="so">Màn tính sẵn</th><th class="so">Mở các màn đó mất</th><th class="so">Nhật ký ghi</th><th class="so">RAM</th></tr></thead><tbody>${r.kq.map(k => html`<tr><td class="dau-the">${k.ten}</td>${k.loi ? html`<td colspan="4" class="qua-han">${k.loi}</td>` : html`<td class="so" data-nhan="Màn tính sẵn">${k.man || '–'}</td><td class="so" data-nhan="Mở các màn đó mất">${k.man ? cap(k.truoc, k.sau, giay) : '–'}</td><td class="so" data-nhan="Nhật ký ghi">${cap(k.wal[0], k.wal[1], mb)}</td><td class="so" data-nhan="RAM">${k.ram[0] == null ? '–' : cap(k.ram[0], k.ram[1], n => fmt.so(n) + ' MB')}</td>`}</tr>`)}</tbody></table></div></details>`);
     };
-    const hoiTT = async () => { while (oTT.isConnected) { const r = await api.get('/tt/api/suc-khoe/tang-toc').catch(() => null); if (!oTT.isConnected) return; if (r) veTT(r); if (r && !r.dang) return; await new Promise(k => setTimeout(k, 1000)); } };
+    const hoiTT = async () => { do { const r = await api.get('/tt/api/suc-khoe/tang-toc').catch(() => null); if (r) veTT(r); if (r && !r.dang) return; await new Promise(k => setTimeout(k, 1000)); } while (oTT.isConnected); }; // lúc mới gọi, khối này chưa được gắn vào trang nên chỉ xét sau lượt hỏi đầu
     if (oTT) hoiTT();
     const lamTT = async b => { let r; if (await App.lam(b, async () => { r = await api.post('/tt/api/suc-khoe/tang-toc', {}); })) { veTT(r); hoiTT(); $('.sk-cache', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
     on(el, 'click', '[data-cache]', lamCache); on(el, 'click', '[data-tang-toc]', lamTT);

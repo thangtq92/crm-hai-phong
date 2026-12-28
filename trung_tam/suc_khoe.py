@@ -18,8 +18,9 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import du_an, giam_sat, goi_thue, ket_noi_api, kho_sao, nen, noi, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
+from .noi import nen_tep
 
 GIU = 90  # ngày
 MOC = (25, 50, 100, 200, 400, 800, 1500, 3000, 6000)  # ms, ranh giới các ô đếm; ô cuối là lâu hơn nữa
@@ -124,6 +125,26 @@ def ghi(c):
         raise
 
 
+def gop_ngay(c, giu=9):
+    """Số đo tốc độ theo giờ chỉ cần cho màn 24 giờ và Cải tiến mỗi ngày. Cũ hơn `giu` ngày thì cộng cả ngày thành một dòng, ghi ở giờ 00: số lượt, thời gian, ô đếm giữ đủ."""
+    han = lui_ngay(giu)[:10]
+    ngay = [r[0] for r in c.execute("SELECT DISTINCT substr(gio,1,10) FROM duong WHERE gio<? AND substr(gio,12)<>'00'", (han,))]
+    for n in ngay:
+        gop = {}
+        for r in c.execute('SELECT * FROM duong WHERE gio>=? AND gio<?', (n, n + 'U')):  # 'T' đứng trước 'U': đúng một ngày
+            v = gop.setdefault((r['ma'], r['duong']), [0, 0.0, 0.0, 0, [0] * (len(MOC) + 1)])
+            v[:] = [v[0] + r['lan'], v[1] + r['tong'], max(v[2], r['lau']), v[3] + r['hong'], _cong_o(v[4], json.loads(r['o']))]
+        c.execute('BEGIN IMMEDIATE')
+        try:
+            c.execute('DELETE FROM duong WHERE gio>=? AND gio<?', (n, n + 'U'))
+            c.executemany('INSERT INTO duong VALUES(?,?,?,?,?,?,?,?)', [(n + 'T00', *k, v[0], round(v[1], 1), v[2], v[3], json.dumps(v[4])) for k, v in gop.items()])
+            c.execute('COMMIT')
+        except BaseException:
+            c.execute('ROLLBACK')
+            raise
+    return len(ngay)
+
+
 def phan_vi(o, p, lau=None):
     """Mốc ms mà p phần trăm số lượt nhanh hơn. Suy trong từng ô đếm nên là số gần đúng."""
     tong = sum(o)
@@ -182,7 +203,7 @@ def do_may():
     pid = {m.ma: m.p.pid for m in list(du_an._may.values()) if m.p and m.p.poll() is None} | {'trung-tam': os.getpid()}
     return dict(cpu=cpu, ram=round(ram, 1), dia=round(100 - o.free * 100 / o.total, 1), trao=trao, them=dict(
         ram_tong=round(tong), dia_con=round(o.free / 2**30, 1), dia_tong=round(o.total / 2**30, 1), inode=giam_sat.inode(), nhan=os.cpu_count(),
-        rieng={k: _rss(p) for k, p in pid.items()}, tep={k: soi_tien_trinh.tep_mo(p) for k, p in pid.items()}))
+        rieng={k: _rss(p) for k, p in pid.items()}, tep={k: soi_tien_trinh.tep_mo(p) for k, p in pid.items()}, vung={k: soi_tien_trinh.vung(p) for k, p in pid.items()}))
 
 
 # ---------- Kiểm nặng: mỗi ngày một lần, lúc vắng ----------
@@ -192,13 +213,14 @@ def _mo_doc(tep, ban_sao=False):
 
 def _doc_thu(tep, ban_sao):
     try:
-        c = _mo_doc(tep, ban_sao)
-        try:
-            return str(c.execute('PRAGMA quick_check(1)').fetchone()[0])[:80]
-        finally:
-            c.close()
-    except sqlite3.Error as x:
-        return str(x)[:80]
+        with nen_tep.mo(tep, os.path.dirname(tep)) as goc:
+            c = _mo_doc(goc, ban_sao)
+            try:
+                return str(c.execute('PRAGMA quick_check(1)').fetchone()[0])[:80]
+            finally:
+                c.close()
+    except (sqlite3.Error, *nen_tep.HONG) as x:
+        return str(x)[:80] or type(x).__name__
 
 
 def kiem_du_lieu():
@@ -208,7 +230,7 @@ def kiem_du_lieu():
         chinh = os.path.join(e.path, 'crm.db')
         if not e.is_dir() or not os.path.isfile(chinh):
             continue
-        sao = max((t for t in glob.glob(os.path.join(e.path, 'sao-luu', '*.db'))), key=os.path.getmtime, default='')
+        sao = (nen_tep.ds_ban(os.path.join(e.path, 'sao-luu')) or [''])[-1]
         o = kq[e.name] = {'chinh': '', 'sao': '', 'sao_luc': '', 'mb': round(os.path.getsize(chinh) / 2**20, 1)}
         for k, t in (('chinh', chinh), ('sao', sao)):
             if t:
@@ -289,8 +311,11 @@ def _vong():
                 giam_sat.don(c)
                 for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
-            if lan % 60 == 1:
-                _do_ma_nen()
+                gop_ngay(c)
+                for t in glob.glob(os.path.join(os.path.dirname(nen.DB_PATH), '*.db')):  # tệp của Trung tâm; dự án tự làm tệp của mình
+                    noi.don_may.thu_nho(t)
+            if lan % 60 == 5 and not goi_thue.LA_KHACH and (m['ram'] or 0) < 80 and (1 <= dt.datetime.now().hour < 5 or not doc_kiem(c, 'ma')[0]):
+                _do_ma_nen()  # đọc cả bộ mã tốn gần 200 MB trong nửa phút: để đêm. Muốn có ngay thì bấm Kiểm lại
             lan += 1
             time.sleep(NHIP)
         except Exception:  # noqa: BLE001 - phần đo hỏng thì nghỉ rồi thử lại, không kéo theo phần mềm
@@ -324,7 +349,8 @@ def _tuoi(luc):
 
 def _sao_cua(ma, r):
     """(câu báo nếu tệp dữ liệu hay bản sao bị hỏng, số giờ từ bản sao mới nhất hoặc None)"""
-    sao = max((os.path.getmtime(f) for f in glob.glob(os.path.join(nen.DU_LIEU, ma, 'sao-luu', '*.db'))), default=0)
+    ds = nen_tep.ds_ban(os.path.join(nen.DU_LIEU, ma, 'sao-luu'))
+    sao = os.path.getmtime(ds[-1]) if ds else 0
     hong = 'Dữ liệu đang chạy bị hỏng' if r['chinh'] and r['chinh'] != 'ok' else 'Bản sao lưu mới nhất không mở được' if r['sao'] and r['sao'] != 'ok' else ''
     return hong, (time.time() - sao) / 3600 if sao else None
 
@@ -557,7 +583,7 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
+                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') and not goi_thue.LA_KHACH else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
         return kq if kq['chu'] else _rut_gon(kq)
     finally:
         c.close()
@@ -587,7 +613,8 @@ def kiem_ngay(x):
                 luu_kiem(c, 'dung_luong', b.result())
             giam_sat.soi_ma()
             _https(c, x)
-            _do_ma_nen()
+            if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính
+                _do_ma_nen()
         finally:
             c.close()
     finally:

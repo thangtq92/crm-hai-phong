@@ -2,7 +2,6 @@
 Kho tách khỏi crm.db để dữ liệu nhân sự không đi cùng dữ liệu tài khoản, và để sao lưu, cấp quyền riêng được."""
 import calendar
 import datetime as dt
-import glob
 import io
 import json
 import os
@@ -14,6 +13,7 @@ from contextlib import contextmanager
 
 from . import nen
 from .nen import Loi, one, route, rows
+from .noi import nen_tep
 
 LOCK = threading.RLock()
 LOAI_NV = {'thu_viec': 'Thử việc', 'chinh_thuc': 'Chính thức', 'ban_tg': 'Bán thời gian', 'ctv': 'Cộng tác viên', 'thuc_tap': 'Thực tập'}
@@ -85,14 +85,8 @@ def duong():
     return os.path.join(os.path.dirname(nen.DB_PATH), 'nhan-su.db')
 
 
-_rieng = threading.local()
-
-
 def db():
-    g = getattr(_rieng, 'g', None)
-    if g is None:
-        g = _rieng.g = nen.Giu(duong())
-    return g.c
+    return nen.noi.muon(duong())
 
 
 @contextmanager
@@ -131,9 +125,8 @@ def khoi_tao():
 
 def _vong():
     import logging
-    import time
     while True:
-        time.sleep(1800)
+        nen.nghi(1800)
         try:
             sao_luu()
         except Exception:
@@ -143,16 +136,20 @@ def _vong():
 def sao_luu(giu=30):
     d = os.path.join(os.path.dirname(duong()), 'sao-luu')
     tep = os.path.join(d, f'nhan-su-{dt.date.today().isoformat()}.db')
-    if os.path.exists(tep) or not db().execute('SELECT 1 FROM nhan_vien').fetchone():
+    if nen_tep.co_ban(tep) or not db().execute('SELECT 1 FROM nhan_vien').fetchone():
         return
     os.makedirs(d, exist_ok=True)
     b = sqlite3.connect(tep + '.tam')
     try:
         db().backup(b)
+        b.execute('PRAGMA journal_mode=DELETE')
+        tot = b.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
     finally:
         b.close()
-    os.replace(tep + '.tam', tep)
-    for cu in sorted(glob.glob(os.path.join(d, 'nhan-su-????-??-??.db*')))[:-giu]:
+    if not tot:
+        raise RuntimeError('Bản sao lưu Nhân sự bị lỗi')
+    nen_tep.nen(tep + '.tam', tep + nen_tep.GHI)
+    for cu in nen_tep.cac_ban(os.path.join(d, 'nhan-su-????-??-??.db'))[:-giu]:
         os.remove(cu)
 
 

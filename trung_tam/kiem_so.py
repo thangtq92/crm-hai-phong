@@ -104,7 +104,7 @@ def _vong():
                 chay()
         except Exception:
             logging.exception('Kiểm tra dữ liệu, lượt đêm')
-        time.sleep(600)
+        nen.nghi(600)
 
 
 def khoi_tao():

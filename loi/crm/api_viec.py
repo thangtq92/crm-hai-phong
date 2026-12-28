@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import core, du_an, giao_dien, ho_so, rules, sao_luu
+from . import du_an, ho_so, nhip_chung, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -147,8 +147,8 @@ def _man_viec(x):
 
 @route('GET', '/api/nhip')
 def nhip(x):
-    """Có số mới chưa, có bản phần mềm mới chưa. Rất nhẹ để điện thoại mạng yếu hỏi mỗi 20 giây."""
-    return {'v': core.nhip(), 'ban': giao_dien.ban()}
+    """Nhịp hỏi chung của trang đang mở, 20 giây một lần: {v: dấu dữ liệu, ban: bản phần mềm, viec: số trên thanh bên, chat: khách cần làm}. Xem nhip_chung.py."""
+    return nhip_chung.tong(x)
 
 
 @route('GET', '/api/viec/dem')

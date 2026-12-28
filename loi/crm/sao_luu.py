@@ -1,17 +1,15 @@
-"""Sao lưu tự động. Bản ngày làm mới mỗi 2 giờ (giữ 14), bản tuần (giữ 8). Bản hỏng không bao giờ thay bản tốt."""
+"""Sao lưu tự động. Bản ngày làm mới mỗi 2 giờ (giữ 14), bản tuần (giữ 8). Bản hỏng không bao giờ thay bản tốt.
+Bản nào cũng nén ngay khi làm xong (nen_tep.py); bản tuần là tên thứ hai của bản ngày nên không tốn thêm chỗ."""
 import contextlib
 import datetime as dt
 import glob
-import gzip
 import logging
 import os
-import shutil
 import sqlite3
-import tempfile
 import threading
 import time
 
-from . import core
+from . import core, nen_tep
 from .core import LOCK, Loi, nhat_ky, route
 
 LAM_MOI = 7200  # giây
@@ -27,21 +25,13 @@ def thu_muc():
 
 
 def danh_sach():
-    """Mọi bản sao, mới nhất trước. Bản cũ được Trung tâm nén thành .db.gz (trung_tam/kho_sao.py)."""
-    return sorted((f for f in glob.glob(os.path.join(thu_muc(), '*')) if f.endswith(('.db', '.db.gz'))), key=os.path.getmtime, reverse=True)
+    """Mọi bản sao, mới nhất trước, nén hay chưa nén."""
+    return sorted(filter(nen_tep.la_ban, glob.glob(os.path.join(thu_muc(), '*'))), key=os.path.getmtime, reverse=True)
 
 
-@contextlib.contextmanager
 def mo_ban(tep):
     """Đường dẫn .db đọc được của một bản sao; bản nén thì mở ra tệp tạm cạnh đó, dùng xong tự xóa."""
-    if not tep.endswith('.gz'):
-        yield tep
-        return
-    with tempfile.TemporaryDirectory(prefix='mo-', dir=thu_muc()) as t:
-        ra = os.path.join(t, 'ban.db')
-        with gzip.open(tep, 'rb') as a, open(ra, 'wb') as b:
-            shutil.copyfileobj(a, b, 1 << 20)
-        yield ra
+    return nen_tep.mo(tep, thu_muc())
 
 
 def doc_ban_sao(tep):
@@ -52,7 +42,7 @@ def doc_ban_sao(tep):
                 return dict(tot=False, tai_khoan=0, khach=0, don=0)
             dem = [c.execute(f'SELECT COUNT(*) FROM {b}').fetchone()[0] for b in ('users WHERE pw IS NOT NULL', 'customers', 'orders')]
             return dict(tot=True, tai_khoan=dem[0], khach=dem[1], don=dem[2])
-    except (sqlite3.Error, OSError, EOFError):
+    except (sqlite3.Error, *nen_tep.HONG):
         return dict(tot=False, tai_khoan=0, khach=0, don=0)
 
 
@@ -67,37 +57,37 @@ def tao():
             a, b = sqlite3.connect(core.DB_PATH), sqlite3.connect(tam)
             try:
                 a.backup(b)
+                b.execute('PRAGMA journal_mode=DELETE')  # để mở xem bản sao không đẻ thêm tệp phụ cạnh nó
                 tot = b.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
             finally:
                 b.close()
                 a.close()
             if not tot:
                 raise sqlite3.DatabaseError('bản sao không đọc lại được')
-            os.replace(tam, f)
+            moi = nen_tep.nen(tam, f + nen_tep.GHI)
             nam, tuan, _ = nay.isocalendar()
             ban_tuan = os.path.join(d, f'tuan-{nam}-{tuan:02d}.db')
-            if os.path.exists(ban_tuan):
-                os.remove(ban_tuan)
-            try:
-                os.link(f, ban_tuan)  # cùng một tệp với bản ngày nên không tốn thêm chỗ
-            except OSError:
-                shutil.copy2(f, ban_tuan)
-            for mau, giu in (('crm-????-??-??.db', GIU_NGAY), ('tuan-????-??.db', GIU_TUAN)):
-                for cu in sorted(glob.glob(os.path.join(d, mau)))[:-giu]:
+            nen_tep.cung_tep(moi, ban_tuan + nen_tep.GHI)  # cùng một tệp với bản ngày nên không tốn thêm chỗ
+            for cu in (t + d_ for t in (f, ban_tuan) for d_ in ('', *nen_tep.DUOI) if d_ != nen_tep.GHI):  # cùng tên, kiểu cũ: đã có bản mới hơn thay
+                with contextlib.suppress(FileNotFoundError):
                     os.remove(cu)
+            for mau, giu in (('crm-????-??-??.db', GIU_NGAY), ('tuan-????-??.db', GIU_TUAN)):
+                for cu in nen_tep.cac_ban(os.path.join(d, mau))[:-giu]:
+                    os.remove(cu)
+            nen_tep.nen_sot(nen_tep.ds_ban(d))  # bản trước nâng cấp, bản phần mềm cũ để lại
             loi_gan_nhat = ''
         except (OSError, sqlite3.Error):
             logging.exception('Sao lưu không thành công')
             loi_gan_nhat = f'Sao lưu lúc {dt.datetime.now():%H:%M %d/%m} không thành công. Kiểm tra ổ đĩa còn chỗ trống không'
             raise
-        return f
+        return moi
 
 
 def vong_lap():
     while True:
         try:
-            f = os.path.join(thu_muc(), f'crm-{core.hom_nay()}.db')
-            if not os.path.exists(f) or time.time() - os.path.getmtime(f) > LAM_MOI:
+            f = nen_tep.co_ban(os.path.join(thu_muc(), f'crm-{core.hom_nay()}.db'))
+            if not f or time.time() - os.path.getmtime(f) > LAM_MOI:
                 tao()
         except Exception:
             pass  # đã ghi nhật ký trong tao()
