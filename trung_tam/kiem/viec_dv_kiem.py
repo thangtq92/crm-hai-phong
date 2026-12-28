@@ -43,6 +43,7 @@ with May(8729) as m:
     kt('tạo được', r[0] == 200, r)
     ds = chu.get('/tt/api/du-an/ds')[1]['ds']
     kt('danh sách ghi đúng loại', ds[0]['loai'] == 'dich_vu', ds)
+    kt('danh sách có số người vào được, việc cần xử lý, giờ gom số', ds[0]['nguoi'] == 4 and isinstance(ds[0]['viec'], dict) and isinstance(ds[0]['luc'], str), ds)
     kt('không dùng dự án dịch vụ làm khung bán lẻ', chu.get('/tt/api/du-an/khung?ma=khach-a')[0] == 400)
     P = '/khach-a/api/'
     kh = chu.get(P + 'dv/hm')[1]
