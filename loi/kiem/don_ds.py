@@ -1,5 +1,7 @@
 """Danh sách đơn: số đếm, dải số theo bộ lọc, phân trang, đơn của một khách, quyền."""
 import datetime as dt
+import os
+import re
 
 
 def ng(n):
@@ -50,6 +52,13 @@ def kiem(t):
     ok('trang 2', len(x['ds']) == 2 and x['trang'] == 2 and x['tong'] == 6, x)
     ok('các trang không trùng, không sót', {o['id'] for p in (1, 2, 3) for o in lay(moi_trang=2, trang=p)['ds']} == {oa, ob, oc, od, oe, of})
     ok('quá trang cuối thì về trang cuối', (lay(moi_trang=4, trang=99)['trang'], len(lay(moi_trang=4, trang=99)['ds'])) == (2, 2))
+
+    # Quá 500 đơn thì chỉ chọn 500 đơn đầu, nên thứ tự phải đúng như bảng đang xếp
+    lech = [q for q in ({}, dict(loc='tre'), *(dict(xep=k, giam=g) for k in ('tien', 'cod', 'so_don', 'di') for g in (0, 1))) if [o['id'] for o in lay(chi_id=1, **q)['ds']] != [o['id'] for o in lay(**q)['ds']]]
+    ok('chọn mọi đơn đang lọc: đúng thứ tự đang xếp trên bảng', not lech, lech)
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'don.js'), encoding='utf-8') as g:
+        nut = re.search(r"'\[data-ca-loc\]'.*?\n      \}\)\);", g.read(), re.S)
+    ok('đổi bộ lọc lúc đang lấy danh sách chọn thì bỏ kết quả cũ', nut and re.search(r'const n = luot.*await api\.get.*if \(n !== luot\) return;.*chonDon\.set', nut[0], re.S), nut and nut[0])
 
     t.don(a, them_don=True)
     x = lay(khach=a)

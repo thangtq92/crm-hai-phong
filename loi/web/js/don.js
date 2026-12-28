@@ -474,7 +474,8 @@
       on(el, 'change', '[data-chon-trang]', i => { chonDon.clear(); if (i.checked) for (const d of ds) chonDon.set(d.id, d.status); veLoat(); });
       on(el, 'click', '[data-ca-trang]', () => { for (const d of ds) chonDon.set(d.id, d.status); veLoat(); });
       on(el, 'click', '[data-ca-loc]', b => App.lam(b, async () => {
-        const r = await api.get('/api/don', { ...thamSo(), chi_id: 1 });
+        const n = luot, r = await api.get('/api/don', { ...thamSo(), chi_id: 1 });
+        if (n !== luot) return; /* đã đổi bộ lọc trong lúc chờ: bỏ, kẻo chọn cả đơn không còn trên bảng */
         chonDon.clear(); for (const d of r.ds) chonDon.set(d.id, d.status); veLoat();
       }));
       on(el, 'click', '[data-chon-nhieu]', () => { chonNhieu = true; veLoat(); });
