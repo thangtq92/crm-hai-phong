@@ -171,6 +171,10 @@ def main():
     print(f'\nKẾT QUẢ: {len(kq) - len(hong)} bộ đạt, {len(hong)} bộ hỏng, {len(bo_qua)} bộ bỏ qua, {time.time() - bd:.0f} giây, {c.ru_utime + c.ru_stime:.0f} giây CPU')
     if chap:
         print(('::warning::' if os.environ.get('GITHUB_ACTIONS') else 'LƯU Ý: ') + 'Hỏng khi chạy chung, đạt khi chạy riêng: ' + '; '.join(chap) + '. Lặp lại nhiều lần thì phải xem, đừng bỏ qua')
+    if os.environ.get('GITHUB_OUTPUT'):  # bước ghi sổ kết quả của GitHub cộng các phần lại
+        phep = sum(int(m[1]) for r in kq if r[1] for m in [re.search(r'(\d+)/\1\b', cuoi(r[4]))] if m)
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+            f.write(f"{'_'.join(a.phan).replace('-', '_')}={len(kq) - len(hong)} {phep}\n")
     if hong:
         print('HỎNG: ' + '; '.join(r[0] for r in hong))
     return 1 if hong or len(kq) != len(ds) else 0

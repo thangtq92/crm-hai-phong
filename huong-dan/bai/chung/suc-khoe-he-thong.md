@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi, so-yeu-cau
-tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -163,6 +163,16 @@ Chọn [[24 giờ]], [[7 ngày]] hoặc [[30 ngày]] ở đầu màn, số lư�
 - [[In hoặc lưu PDF]] khi cần đính kèm báo cáo tháng.
 
 Muốn biết CRM vừa có gì mới, Chủ hệ thống mở thẻ Lịch sử Golive cũng ở màn này.
+
+## Duyệt đưa bản mới lên
+
+Phần này chỉ người duyệt bản mới của công ty thấy, ở đầu thẻ [[Lịch sử Golive]]. Dải trên cùng cho biết có bản nào đang chờ không.
+
+1. Bấm [[Xem và duyệt]], đọc phần cập nhật và phần lỗi chưa sửa.
+2. Nhập lại mật khẩu của bạn, bấm [[Duyệt đưa lên]].
+3. CRM ngắt khoảng nửa phút rồi tự nối lại. Nên bấm lúc ít người dùng.
+
+Máy chủ sao lưu trước khi đổi. Bản mới không chạy được thì máy tự về bản cũ và báo lý do trên dải này. Lên rồi mới thấy lỗi thì bấm [[Quay lại bản trước]]: đơn, khách, tin nhắn giữ nguyên.
 
 ## Chất lượng mã: hỏi đội làm phần mềm
 

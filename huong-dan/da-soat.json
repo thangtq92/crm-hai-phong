@@ -270,7 +270,7 @@
   "trung_tam/web/js/goi-thue.js": "55f9e3cd4e9b",
   "trung_tam/web/js/da-nhanh.js": "a82dcc994ebe",
   "trung_tam/khach_thue.py": "59be598d5e95",
-  "trung_tam/goi_thue.py": "2aff0a943b48",
+  "trung_tam/goi_thue.py": "e29f04f84aec",
   "trung_tam/goi_ban.py": "42d4b8aab924",
   "trung_tam/tinh_nang.py": "de51065f7e07",
   "trung_tam/linh_vuc.py": "f2025b084e9d"
@@ -424,7 +424,8 @@
  "suc-khoe-he-thong": {
   "trung_tam/so_yeu_cau.py": "45a0e1e22da1",
   "trung_tam/web/js/so-yeu-cau.js": "e4b672a4c419",
-  "trung_tam/web/js/suc-khoe.js": "ec81015f4873",
+  "trung_tam/web/js/suc-khoe.js": "96706a6b062f",
+  "trung_tam/web/js/len-ban.js": "d2eb52ee87f5",
   "trung_tam/web/js/cai-tien.js": "d8ab8a334c0b",
   "trung_tam/cai_tien.py": "7d9811f94ebf",
   "trung_tam/web/js/so-loi.js": "1017933820ae",

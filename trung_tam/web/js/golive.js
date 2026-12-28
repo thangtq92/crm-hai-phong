@@ -7,12 +7,12 @@ const veGolive = async (el, q) => {
   const { ds } = await api.get('/tt/api/golive'), nay = ds[0];
   const ngay = b => { const m = b.luc.match(/^(\d+)\/(\d+)\/(\d+)/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; }, tuan = ds.filter(b => ngay(b) > congNgay(homNay(), -7)), N14 = Array.from({ length: 14 }, (_, i) => congNgay(homNay(), i - 13)).filter(d => ds.length && d >= ngay(ds.at(-1)));
   const tong = (d, k) => d.reduce((a, b) => a + b[k].length, 0);
-  ve(el, html`<div class="dau"><h1>Sức khỏe hệ thống</h1></div>${skThe('golive')}
+  ve(el, html`<div class="dau"><h1>Sức khỏe hệ thống</h1></div>${skThe('golive')}<div data-len-ban></div>
     ${nay ? html`<div class="gl-tren">${Tam.luoi([Tam.tien({ icon: 'len', ten: 'Đang chạy', so: `Bản ${nay.so}`, phu: `lên lúc ${nay.luc}`, cot: N14.map(d => { const n = ds.filter(b => ngay(b) === d).length; return { nhan: fmt.ngayNgan(d), so: n, chu: `${n} lần lên` }; }), duoi: [[fmt.so(tuan.length), 'lần lên, 7 ngày'], [fmt.so(tong(tuan, 'moi')), 'cập nhật, 7 ngày'], [fmt.so(tong(tuan, 'sua')), 'lỗi đã sửa, 7 ngày']] }),
       Tam.the({ icon: 'them', ten: 'Bản này có gì', nut: html`<button type="button" class="gl-xem" data-mo="0">Xem đủ</button>` }, html`<b>${nay.tom}</b><ul class="gl-co">${GL_NHOM.slice(0, 2).flatMap(([k, , i, m]) => nay[k].map(t => html`<li class="${m}">${icon(i)}<span>${t}</span></li>`)).slice(0, 4)}</ul>`)])}</div>
     <div data-o-gl></div><div class="gl-loc"><input type="search" data-tim placeholder="Tìm bản" aria-label="Tìm trong lịch sử Golive" autocomplete="off"></div>
     <div class="bang the gl-bang" data-bang></div>` : trong('Chưa có lịch sử Golive', 'Lịch sử hiện sau lần đưa bản mới lên kế tiếp.')}`);
-  skDoiThe(el);
+  skDoiThe(el); veLenBan($('[data-len-ban]', el));
   if (!nay) return;
   let loai = '', tim = '';
   const khop = t => !tim || boDau(t).includes(tim);

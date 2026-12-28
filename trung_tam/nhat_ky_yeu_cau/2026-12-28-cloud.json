@@ -783,7 +783,7 @@
   "nguon_ten": "Phiên Claude trên cloud",
   "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
   "nhom": "golive",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "sao tôi vẫn phải bật máy và app local thế, khi nào thì dứt điểm k cần",
   "ket_qua": "Đã nói rõ các việc còn dính vào máy và đề xuất cách bỏ hẳn: máy chủ tự lấy bản từ GitHub, chủ dự án bấm duyệt trong CRM.",
   "loai_vd": "quyen",
@@ -793,19 +793,107 @@
    {
     "ten": "Trả lời, đề xuất",
     "luc": "2026-12-28T22:41"
-   },
-   {
-    "ten": "Bạn đồng ý làm",
-    "luc": ""
-   },
-   {
-    "ten": "Chuyển sang máy chủ tự lấy bản",
-    "luc": ""
    }
   ],
   "tham_chieu": [
    {
     "ten": "BAN-GIAO.md, phần chỉ làm được trên máy"
+   }
+  ],
+  "xong_luc": "2026-12-28T22:41"
+ },
+ {
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2812-lam-bo-may",
+  "luc": "2026-12-28T22:41",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "Làm để bỏ máy",
+  "ket_qua": "Đã viết và thử xong phần máy chủ tự lấy bản mới, nút duyệt trong CRM, quay lại bản trước. Chưa cài lên máy chủ thật.",
+  "loai_vd": "cho",
+  "van_de": "Bộ thử tấn công còn cần dữ liệu mẫu chỉ có trên máy. Thiếu kết quả này thì máy chủ không mời duyệt bản nào.",
+  "giai_phap": "Tự sinh dữ liệu mẫu để chạy bộ thử trên GitHub, rồi mới cài một lần lên máy chủ.",
+  "tien_trinh": [
+   {
+    "ten": "Phần trên máy chủ, thử trọn vòng",
+    "luc": "2026-12-28T23:08"
+   },
+   {
+    "ten": "Nút duyệt trong CRM",
+    "luc": "2026-12-28T23:08"
+   },
+   {
+    "ten": "Thử tấn công trên GitHub",
+    "luc": ""
+   },
+   {
+    "ten": "Cài lên máy chủ, bạn duyệt",
+    "luc": ""
+   },
+   {
+    "ten": "Hai bản lên trót lọt, bỏ máy",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "ban-cat/tu-len/DOC.md"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2812-uy-quyen",
+  "luc": "2026-12-28T22:47",
+  "xong_luc": "2026-12-28T22:47",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "làm sao để ủy quyền cho bạn duyệt để làm cho nhanh",
+  "ket_qua": "Chọn chế độ Auto ở ô cạnh khung gõ chữ thì bớt hầu hết hộp hỏi. Duyệt đưa lên Golive vẫn do chủ dự án bấm.",
+  "loai_vd": "quyen",
+  "van_de": "Tin gửi sang phiên trên máy luôn phải bấm cho phép từng lần.",
+  "giai_phap": "Bỏ được máy thì không còn loại hộp hỏi này.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T22:47"
+   }
+  ],
+  "tham_chieu": []
+ },
+ {
+  "phien": "Cloud 28/12",
+  "kieu": "tu_hoc",
+  "nguon": "tu_tim",
+  "nguon_ten": "Đọc len.sh khi làm phần tự lấy bản",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2812-hoc-tmp",
+  "luc": "2026-12-28T23:08",
+  "xong_luc": "2026-12-28T23:08",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "len.sh chạy quyền cao nhất nhưng đọc tệp trong /tmp, nơi chương trình khác trên máy chủ cũng ghi được",
+  "ket_qua": "Cách mới đọc từ thư mục riêng của root. Cách đưa lên từ máy giữ nguyên như cũ.",
+  "loai_vd": "loi",
+  "van_de": "Kẻ đã vào được máy chủ có thể đặt sẵn tệp giả ở đó.",
+  "giai_phap": "Chuyển hẳn sang cách mới thì hết nguy cơ này.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và thử",
+    "luc": "2026-12-28T23:08"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "ban-cat/len.sh"
    }
   ]
  }

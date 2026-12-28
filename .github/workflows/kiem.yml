@@ -20,6 +20,10 @@ jobs:
     name: ${{ matrix.phan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      loi_an_cung: ${{ steps.kiem.outputs.loi_an_cung }}
+      loi_msmile: ${{ steps.kiem.outputs.loi_msmile }}
+      trung_tam: ${{ steps.kiem.outputs.trung_tam }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,4 +49,20 @@ jobs:
             if [ -d "$d" ]; then sudo mv "$d" /ngoai-usr/; fi
           done
           time sudo du -sh /usr
-      - run: python -X utf8 -B ban-cat/kiem_linux.py ${{ matrix.phan }}
+      - id: kiem
+        run: python -X utf8 -B ban-cat/kiem_linux.py ${{ matrix.phan }}
+
+  # Mọi phần đạt thì ghi sổ vào refs/kiem/<mã>. Máy chủ chỉ mời duyệt bản có sổ này (ban-cat/tu-len).
+  # Chưa có số thử tấn công (tan_cong) thì máy chủ KHÔNG mời duyệt: bộ đó còn chờ dữ liệu mẫu, xem ban-cat/tu-len/DOC.md
+  ghi-so:
+    if: github.ref == 'refs/heads/main'
+    needs: kiem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      SO: ${{ needs.kiem.outputs.loi_an_cung }} ${{ needs.kiem.outputs.loi_msmile }} ${{ needs.kiem.outputs.trung_tam }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - run: python3 -X utf8 -B ban-cat/tu-len/ghi_so.py "$GITHUB_SHA" $SO

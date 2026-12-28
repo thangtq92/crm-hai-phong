@@ -20,9 +20,11 @@ PY
 co_nhat_ky() { find $G/du-lieu -name '*.log' -printf '%s %p\n'; }
 loi_moi() { co_nhat_ky | while read -r s f; do c=$(awk -v f="$f" 'substr($0,index($0," ")+1)==f{print $1}' /root/nhat-ky-truoc.txt); c=${c:-0}; if [ "$s" -lt "$c" ]; then c=0; fi; tail -c +$((c+1)) "$f"; done | grep -A15 Traceback | tail -30 || true; }
 song() { for i in $(seq 60); do curl -sf http://127.0.0.1:8686/tt/api/toi >/dev/null && [ "$(pgrep -u crm -c python3)" -ge 3 ] && return 0; sleep .5; done; return 1; }
-S=/tmp/sao-luu-crm; if [ -f "$S-$T" ]; then S="$S-$T"; fi
+# Goi nam o dau: may chu tu lay ban (tu-len/) de o thu muc rieng cua root vi /tmp ai cung ghi duoc; day tu may ca nhan thi van o /tmp
+X=${GOI_O:-/tmp}
+S=$X/sao-luu-crm; if [ -f "$S-$T" ]; then S="$S-$T"; fi
 install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
-N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
+N=$(mktemp -d); tar -xzf "$X/ma-$T.tgz" --no-same-owner -C "$N"
 # Dịch sẵn mã khi bản cũ còn đang chạy, để lúc mở lại sáu tiến trình khỏi cùng dịch một lượt (đo 28/12: mỗi tiến trình 1,5 đến 2 giây CPU còn 0,4).
 # checked-hash: tệp .py đổi thì Python tự bỏ bản dịch cũ. Dịch hỏng thì thôi, chỉ mở chậm hơn
 nice -n 15 python3 -m compileall -q --invalidation-mode checked-hash -s "$N" -p "$O" "$N/loi" "$N/trung_tam" </dev/null >/dev/null 2>&1 || true
@@ -41,7 +43,7 @@ rm -rf /root/du_an.truoc; cp -a $G/du_an /root/du_an.truoc
 rm -rf $O.truoc; mv $O $O.truoc; DOI=1; mkdir $O; cp -r "$N"/chay.py "$N"/loi "$N"/trung_tam $O/; if [ -n "${BAN:-}" ]; then echo "$BAN" > $O/MA-BAN; fi; chown -R root:root $O; chmod -R u=rwX,go=rX $O
 cp -r "$N"/du_an/. $G/du_an/
 # Dot nao them khai bao trong du_an.json, kich_ban.json thi gui kem /tmp/cau-hinh-<dot>.py; quyen file chinh lai ngay sau
-if [ -f "/tmp/cau-hinh-$T.py" ]; then python3 -I -X utf8 "/tmp/cau-hinh-$T.py" $G/du_an/msmile; fi
+if [ -f "$X/cau-hinh-$T.py" ]; then python3 -I -X utf8 "$X/cau-hinh-$T.py" $G/du_an/msmile; fi
 chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
 systemctl start crm 9>&-
 song || quay
