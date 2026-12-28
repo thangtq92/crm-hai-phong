@@ -1,9 +1,15 @@
 """Màn Việc hôm nay: thứ tự nên làm trước, số đếm, phân trang, quyền; danh sách phiếu xin giảm giá."""
 import datetime as dt
+import os
 
 
 def _ng(n):
     return (dt.date.today() + dt.timedelta(days=n)).isoformat()
+
+
+def _man(ten):
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', ten + '.js'), encoding='utf-8') as f:
+        return f.read()
 
 
 def kiem(t):
@@ -66,3 +72,15 @@ def kiem(t):
     ok('sale không xem được danh sách phiếu', s1.get('giam')[0] == 403 and s1.get('giam', customer_id=k_qua2)[1]['phieu']['status'] == 'cho' and s2.get('giam', customer_id=k_qua2)[0] == 404)
     ql.post('giam/duyet', id=d['ds'][0]['id'], ok=True)
     ok('duyệt xong hết phiếu chờ', ql.get('giam')[1]['ds'] == [] and ql.get('viec/dem')[1]['xin_giam'] == 0 and 'xin_giam' not in s1.get('viec/dem')[1])
+
+    # Thẻ trên Dashboard và danh sách mở ra khi bấm. Dashboard gọi trước: lúc đó mốc follow còn dồn, chưa ai mở màn việc
+    f = t.khach()
+    t.ghi(f, 'Đã nói chuyện', status='Đang Follow')
+    t.sql('UPDATE tasks SET due=date(due,?) WHERE customer_id=?', '-8 day', f)
+    can = s1.get('dashboard', tu=_ng(0), den=_ng(0))[1]['can']
+    ok('dashboard: việc quá hạn bằng danh sách mở ra, kể cả khi nhiều mốc dồn lại', can['qua_han'] == man(s1, 'qua_han')['tong'], can)
+    ok('dashboard của sale: khách có sự cố bằng danh sách khách Khiếu nại', can['su_co'] == s1.get('khach', status='Khiếu nại')[1]['tong'] == 1 and man(s1, kind='su_co')['tong'] == 0, can)
+    db, vi, li = _man('dashboard'), _man('viec'), _man('lich')
+    ok('dashboard của sale: thẻ sự cố mở màn Khách hàng, phiếu xin giảm chỉ người duyệt mới bấm được', "rieng ? man('khach', '?status=' + encodeURIComponent('Khiếu nại'))" in db and "App.co('don_giam') ? man('viec') : ''" in db)
+    ok('số đầu nhóm chỉ bớt việc kế tiếp khi việc đó thuộc loại đang lọc', '(!kind || ke.kind === kind)' in vi and 'danhSach(d, muc, caDoi, ke, loc.kind)' in vi)
+    ok('lịch: đổi người rồi bấm ngày ngay thì không giữ số của người cũ', "'|' + loc().owner" in li and 'if (dangTai !== khoa()) luotLuoi++' in li)

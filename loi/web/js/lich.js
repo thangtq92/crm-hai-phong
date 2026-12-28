@@ -135,7 +135,7 @@
       /* xem: 'thang' | 'tuan'. qua: đang mở danh sách việc quá hạn thay cho một ngày */
       if (!st || App.hien !== 'lich' || st.me !== App.me.id) st = { me: App.me.id, ngay: homNay(), loai: '', owner: '', qua: false, trang: 1, xem: nho.lay('lich-xem') || (dt.matches ? 'tuan' : 'thang') };
       const ghi = App.co('ghi'), het = App.co('xem_het');
-      let so = {}, qua = TRONG, viec = [], tong = 0, luotLuoi = 0, luotNgay = 0, keo = null;
+      let so = {}, qua = TRONG, viec = [], tong = 0, luotLuoi = 0, luotNgay = 0, dangTai = '', keo = null; // dangTai: khoảng của lượt tải lưới gần nhất
       const loc = () => ({ owner: het ? st.owner : '' });
       /* Các ngày đang hiện: trọn tuần, tháng thì kèm mấy ngày của tháng bên cạnh cho đủ hàng */
       const khoang = () => {
@@ -158,7 +158,7 @@
       const oNgay_ = d => $(`[data-ngay="${d}"]`, luoi);
       const gop = x => { const ds = LOAI.filter(([k]) => x?.[k] && (!st.loai || st.loai === k)).map(([k, t]) => [k, t, x[k]]); return { ds, tong: ds.reduce((a, v) => a + v[2], 0) }; };
 
-      const khoa = () => st.xem + khoang().join('');
+      const khoa = () => st.xem + khoang().join('') + '|' + loc().owner; // đổi người cũng là lưới khác
 
       /* ---- Lưới lịch ---- */
       const veSo = () => {
@@ -235,7 +235,7 @@
 
       /* Số liệu về rồi mới vẽ, lưới và danh sách cũ đứng yên trong lúc chờ nên không nháy */
       const taiLuoi = async () => {
-        const l = ++luotLuoi, [tu, den] = khoang();
+        const l = ++luotLuoi, [tu, den] = khoang(); dangTai = khoa();
         let loi = null, d = null;
         try { d = await App.nap(luoi, () => api.get('/api/viec/thang', { tu, den, ...loc() })); } catch (e) { loi = e; }
         if (l !== luotLuoi) return;
@@ -262,7 +262,7 @@
         const doi = d !== st.ngay || st.qua;
         st.ngay = d; st.qua = false;
         if (doi) { st.trang = 1; luotNgay++; cham ? taiNgayCham() : taiNgay(); }
-        if (luoi.dataset.khoang !== khoa()) await taiLuoi(); else { luotLuoi++; danhDau(); }
+        if (luoi.dataset.khoang !== khoa()) await taiLuoi(); else { if (dangTai !== khoa()) luotLuoi++; danhDau(); } /* lượt đang tải đúng lưới này thì để nó về, bỏ đi là số cũ nằm lại */
         if (tieu && st.ngay === d) oNgay_(d)?.focus({ preventScroll: true });
       };
       const buoc = n => chonNgay(st.xem === 'tuan' ? congNgay(st.ngay, 7 * n) : congThang(st.ngay, n));
