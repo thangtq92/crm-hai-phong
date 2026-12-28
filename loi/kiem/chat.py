@@ -6,7 +6,6 @@ import time
 from .chat_gia import KHOA_AI, KHOA_PAGE, KHOA_TK, ChatGia
 from .pos_gia_ghi import GiaGhi, cho, noi_day
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _mo(t, pos, chat):

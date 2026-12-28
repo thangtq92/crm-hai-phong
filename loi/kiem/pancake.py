@@ -9,7 +9,6 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, urlsplit
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KHOA = 'khoa-gia-de-kiem-thu-0123456789-WXYZ'
 G = 'nguon/pancake'
 
