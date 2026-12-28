@@ -66,7 +66,7 @@
     for (const { than, luc, tao, hong, trich } of Array.isArray(ds) ? ds : []) {
       if (!than?.khoa || cho.has(than.khoa) || Date.now() - tao > NGAY_CHO) continue;
       if (!S.phong.has(than.p)) { mat++; continue; }
-      cho.set(than.khoa, { id: 'c' + than.khoa, khoa: than.khoa, p: than.p, tk_id: S.toi, kieu: 'tin', nd: than.nd, luc, tao, cho: hong ? 'loi' : 'dang', vi: typeof hong === 'string' ? hong : '', than, trich: trich || undefined, ...(than.anh.length ? { anh: than.anh } : {}), ...(than.goc ? { goc_id: than.goc, ca_nhom: than.ca_nhom ? 1 : 0 } : {}) });
+      cho.set(than.khoa, { id: 'c' + than.khoa, khoa: than.khoa, p: than.p, tk_id: S.toi, kieu: 'tin', nd: than.nd, luc, tao, cho: hong ? 'loi' : 'dang', vi: typeof hong === 'string' ? hong : '', than, trich: trich || undefined, ...(than.khan ? { khan: 1 } : {}), ...(than.anh.length ? { anh: than.anh } : {}), ...(than.goc ? { goc_id: than.goc, ca_nhom: than.ca_nhom ? 1 : 0 } : {}) });
     }
     luuCho(); if (mat) App.toast(`Có ${mat} tin chưa gửi được vì bạn không còn ở cuộc trò chuyện đó`, 'loi');
     new Set([...cho.values()].filter(t => t.cho === 'dang').map(t => t.p)).forEach(chay);

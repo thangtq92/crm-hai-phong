@@ -17,3 +17,5 @@
   .nx-toi { grid-template-columns: 1fr 1fr; gap: 8px; } .nx-toi dd { font-size: 17px; }
   .bang.the .nx-kq:empty, .bang.the .nx-lam:empty { display: none; } .bang.the td.nx-ngay { grid-column: 1 / -1; order: 1; color: var(--chu-mo); } .bang.the td.nx-ct { order: 2; } .bang.the td.nx-kq { order: 3; align-self: center; } .bang.the td.nx-lam { order: 4; grid-column: 2; text-align: right; } .nx-cai { margin-left: 0; }
 }
+/* Thẻ Ngoài giờ của Bảng công (js/ns-ngoai-gio.js) */
+.ng-chu { margin: 0 0 12px; } .ng-ds { margin: 10px 0 0; padding: 0; list-style: none; } .ng-ds li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(96px, auto); gap: 10px; padding: 8px 0; border-top: 1px solid var(--vien); } .ng-ds b { text-align: right; white-space: nowrap; } .ng-ds small { display: block; }

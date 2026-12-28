@@ -78,9 +78,10 @@ def khoi_tao():
     d.executescript(SCHEMA)
     # Cột thêm sau. kq: kết quả ghi lúc đánh dấu xong. tu_id: chỉ thấy tin có id lớn hơn số này, 0 là thấy hết (người vào từ bản trước). da: mã dự án của nhóm, trống là nhóm chung.
     # moc: tin cuối trước lần gỡ hay đổi dự án gần nhất, người thêm sau đó không bao giờ thấy tin tới mốc này. xem_stt: số thay đổi của dấu đã nhận, đã xem. trich_id: tin được trả lời kèm trích dẫn.
+    # khan: tin đánh dấu Khẩn, kêu cả khi người nhận ngoài ca (gio_nghi.py)
     # ngoai: 0 chỉ người trong công ty, 1 có người ngoài, 2 hỗ trợ phần mềm. Mới chuẩn bị chỗ, chưa đường nào đặt khác 0 (xem DOC.md)
     for bang, cot, kieu in (('viec', 'viec_id', 'INTEGER'), ('viec', 'kq', "TEXT NOT NULL DEFAULT ''"), ('tv', 'tu_id', 'INTEGER NOT NULL DEFAULT 0'), ('phong', 'da', "TEXT NOT NULL DEFAULT ''"), ('phong', 'moc', 'INTEGER NOT NULL DEFAULT 0'),
-                           ('tv', 'xem_stt', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'trich_id', 'INTEGER'), ('phong', 'ngoai', 'INTEGER NOT NULL DEFAULT 0'),
+                           ('tv', 'xem_stt', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'trich_id', 'INTEGER'), ('phong', 'ngoai', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'khan', 'INTEGER NOT NULL DEFAULT 0'),
                            ('tv', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0'), ('chu_de', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0')):  # doc_stt: số thay đổi của lần xem gần nhất, nhỏ hơn là xem trước
         if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info(tc_{bang})')}:
             d.execute(f'ALTER TABLE tc_{bang} ADD COLUMN {cot} {kieu}')
@@ -147,10 +148,10 @@ def chu_thuong(nd, ten=None):
     return NHAC.sub(lambda m: '@Tất cả' if m[1] == 'all' else '@' + ten.get(int(m[1]), 'người đã xóa'), nd)
 
 
-def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(), khoa=None, trich=None):
+def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(), khoa=None, trich=None, khan=False):
     """Ghi một tin, gọi bên trong ghi(). trich: id tin được trả lời kèm trích dẫn, người viết tin đó được báo như nhắc tên. Trả (id tin, id những người được nhắc tên)."""
     trong, luc = nguoi_trong(pid, d), bay_gio()
-    tid = chen(d, 'tc_tin', dict(phong_id=pid, tk_id=uid, kieu=kieu, nd=nd, goc_id=goc, ca_nhom=int(bool(ca_nhom)), chuyen=chuyen, luc=luc, khoa=khoa, tim=bo_dau(chu_thuong(nd)), stt=stt(d), **({'trich_id': trich} if trich else {})))
+    tid = chen(d, 'tc_tin', dict(phong_id=pid, tk_id=uid, kieu=kieu, nd=nd, goc_id=goc, ca_nhom=int(bool(ca_nhom)), chuyen=chuyen, luc=luc, khoa=khoa, tim=bo_dau(chu_thuong(nd)), stt=stt(d), **({'trich_id': trich} if trich else {}), **({'khan': 1} if khan else {})))
     d.executemany('INSERT INTO tc_anh VALUES(?,?,?,?,?)', [(tid, i, *a) for i, a in enumerate(anh)])
     nhac = ghi_nhac(d, tid, nd, trong, uid, trich)
     if uid:
@@ -209,9 +210,9 @@ def xep_tin(ds, uid=0):
     trich = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']})
     kq = []
     for r in ds:
-        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
+        i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt', 'khan') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
         if r['xoa'] or r['id'] in an:
-            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': an[r['id']]} if r['id'] in an else {})
+            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa', 'khan')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': an[r['id']]} if r['id'] in an else {})
         else:
             i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v} | ({'trich': trich[r['trich_id']]} if r['trich_id'] in trich else {})
         kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))

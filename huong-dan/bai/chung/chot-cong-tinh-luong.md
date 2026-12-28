@@ -4,7 +4,7 @@ hoi: Cuối tháng chốt công, tính lương theo thứ tự nào?
 tom: Nhân sự chốt công, Kế toán trình, Giám đốc duyệt, rồi ghi ngày trả. Mỗi bước xong mới tới bước sau.
 ai: quanly, giam_doc
 man: bang-cong, bang-luong
-tep: trung_tam/ns_bang_cong.py, trung_tam/ns_luong.py, trung_tam/web/js/ns-bang-cong.js, trung_tam/web/js/ns-luong.js
+tep: trung_tam/ns_bang_cong.py, trung_tam/ngoai_gio.py, trung_tam/ns_luong.py, trung_tam/web/js/ns-bang-cong.js, trung_tam/web/js/ns-ngoai-gio.js, trung_tam/web/js/ns-luong.js
 tiep: don-tu, ho-so-nhan-vien
 ---
 Lương sai phần lớn vì công chưa sạch: thiếu giờ ra, đơn chưa duyệt, vắng không ai hỏi. Xem công mỗi ngày thì cuối tháng chốt rất nhanh.
@@ -32,6 +32,12 @@ Lọc theo phòng thì thấy cả người kiêm nhiệm ở phòng đó, có n
 Sửa giờ phải ghi lý do, giờ cũ vẫn được giữ lại. Người đó đã gửi đơn bổ sung thì duyệt đơn là đủ, không cần sửa tay.
 
 Mục [[Lỗi và điểm danh]] gom mọi lỗi trong tháng theo từng người, xem bài [Điểm danh trong ca](diem-danh).
+
+## Mỗi tháng: xem ai hay làm ngoài giờ
+
+Mở thẻ [[Ngoài giờ]] trong Bảng công. Mỗi dòng là một người có làm trước giờ vào, sau giờ tan hoặc làm ngày nghỉ: mấy ngày, bao nhiêu giờ. Bấm [[Xem ngày]] để biết ngày nào.
+
+Danh sách xếp theo tên, không xếp hạng. Dùng để chia lại việc cho người đang gánh nhiều. Số ở đây không cộng vào công hay lương, làm thêm có trả lương thì vẫn phải có đơn Làm thêm giờ. Bạn chỉ thấy người mình quản lý.
 
 ## Cuối tháng: chốt công
 

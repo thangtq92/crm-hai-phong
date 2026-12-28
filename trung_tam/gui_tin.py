@@ -148,7 +148,7 @@ def gui(x):
     if len(tieu) < 3:
         raise Loi('Nhập tiêu đề thông báo' if kieu == 'tin' else 'Ghi việc cần làm')
     if b.get('thu') is True:
-        thong_bao.bao('cong_ty', [u['id']], tieu, nd, link, 'Mở link' if link else '', 'Gửi thử', xac_nhan=xn, muc=muc)
+        thong_bao.bao('cong_ty', [u['id']], tieu, nd, link, 'Mở link' if link else '', 'Gửi thử', xac_nhan=xn, muc=muc, khoa=f'thu:{bay_gio()}')
         return {'nguoi': 1}
     if not isinstance(pv, str) or pv not in PHAM_VI or not isinstance(chon, list) or len(chon) > 500 or any(not isinstance(i, (str, int)) for i in chon):
         raise Loi('Chọn nơi nhận')

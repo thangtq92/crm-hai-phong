@@ -45,12 +45,14 @@
       const gio = c => { const l = c.lich[1] || Object.values(c.lich)[0]; return l ? `${l.vao} tới ${l.ra}` : ''; };
       ve(el, html`<section class="khoi">${dong('Ca làm', D.ca.map(c => `${c.ten} ${gio(c)}`).join('. '), mo('#cham-cong?tab=ca', 'Sửa ca làm'))}
         ${dong('Phải bấm Bắt đầu mới dùng CRM', 'Trong giờ làm, trên máy tính. Không hỏi người đang nghỉ có đơn, ngày lễ', congTac('Phải bấm Bắt đầu mới dùng CRM', D.bat_buoc, false, 'data-buoc'))}
+        ${dong('Để yên chuông ngoài ca', 'Tin nội bộ tới lúc nghỉ không kêu, đầu ca sau báo gộp một lần. Tin khẩn, khách, đơn, sự cố vẫn kêu ngay', congTac('Để yên chuông ngoài ca', D.gio_nghi, false, 'data-gio-nghi'))}
         ${dong('Nhắc khi lâu không thao tác', 'Đang trong ca mà lặng quá lâu thì báo chuông và gửi email từ Bộ phận Nhân sự', mo('#cham-cong?tab=ca', 'Mở'))}
         ${dong('Ai không phải chấm công', 'Bỏ chọn “Phải chấm công hằng ngày” ở hồ sơ của người đó', mo('#nhan-vien', 'Mở hồ sơ nhân viên'))}
         ${dong('Chấm công bằng điện thoại', 'Luôn tắt, chỉ ghi nhận trên máy tính', html`<span class="tt">Tắt</span>`)}
         ${dong('Mạng văn phòng', D.mang ? `${D.mang} mạng. ${D.chi_vp ? 'Chỉ chấm được tại văn phòng' : 'Chấm ở ngoài vẫn được, có ghi lại'}` : 'Chưa khai mạng nào, mọi nơi đều tính là văn phòng', mo('#cham-cong?tab=ca', 'Mở'))}
         ${dong('Ngày lễ', D.le ? `${D.le} ngày sắp tới` : 'Chưa khai ngày lễ nào sắp tới', mo('#don-tu?tab=phep', 'Mở ngày lễ'))}</section>`);
       on(el, 'change', '[data-buoc]', async c => { const bat = c.checked; if (!await App.lam(null, async () => { await api.post('/tt/api/ns/cong/cai-dat', { viec: 'bat_buoc', bat }); return true; }, bat ? 'Đã bật, áp dụng từ lần mở CRM tới' : 'Đã tắt')) c.checked = !bat; });
+      on(el, 'change', '[data-gio-nghi]', async c => { const bat = c.checked; if (await App.lam(null, async () => { await api.post('/tt/api/cai-dat-ht', { khoa: 'gio_nghi', gia_tri: +bat }); return true; }, bat ? 'Đã bật, ngoài ca chuông để yên' : 'Đã tắt, mọi tin kêu ngay')) D.gio_nghi = +bat; else c.checked = !bat; });
     },
     async bm(el, D) {
       ve(el, html`<section class="khoi">${dong('Tự đăng xuất khi không dùng', 'Rút ngắn thì áp dụng ngay cho người đang vào', muc(D, 'phien_gio', 'giờ'))}${dong('Phải đăng nhập lại sau', 'Tính từ lúc đăng nhập, dù vẫn dùng đều', muc(D, 'phien_ngay', 'ngày'))}

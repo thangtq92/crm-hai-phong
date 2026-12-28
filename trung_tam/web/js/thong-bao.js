@@ -2,7 +2,7 @@
 /* Thông báo của tôi (Đã nhận, Cách nhận), và hộp Máy đang đăng nhập. Phần vẽ một tin nằm ở chuong.js (App.TB) */
 (() => {
   const TB = App.TB, congTac = (t, bat, khoa, thuoc) => html`<label class="cong-tac" title="${khoa ? 'Bắt buộc, không tắt được' : ''}"><input type="checkbox" ${new An(thuoc)} aria-label="${t}" ${bat ? 'checked' : ''} ${khoa ? 'disabled' : ''}></label>`;
-  const loai = i => html`<div class="tb-loai"><span class="tb-i ${i.mau}">${icon(i.icon)}</span><div><b>${i.ten}</b>${i.mo ? html`<small class="mo">${i.mo}</small>` : ''}</div></div>`;
+  const loai = i => html`<div class="tb-loai"><span class="tb-i ${i.mau}">${icon(i.icon)}</span><div><b>${i.ten}</b>${i.mo || i.im ? html`<small class="mo">${[i.mo, i.im && 'Để im ngoài ca'].filter(Boolean).join('. ')}</small>` : ''}</div></div>`;
   const theoNhom = ds => [...new Set(ds.map(i => i.nhom))].map(n => [n, ds.filter(i => i.nhom === n)]);
   App.tbPhan = { congTac, loai, theoNhom };
   App.boDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
@@ -36,6 +36,7 @@
     const D = await api.get('/tt/api/tb/cach');
     ve(el, html`<div class="tb-hai"><section class="khoi tb-hop">${theoNhom(D.ds).map(([n, ds]) => html`<h3 class="tb-nhom">${n}</h3>${ds.map(i => html`<div class="tb-cach">${loai(i)}<span class="tt ${i.bat_buoc ? 'chu-y' : 'an-tt'}">${i.bat_buoc ? 'Bắt buộc' : ''}</span>${congTac(i.ten, i.bat, i.bat_buoc, `data-loai="${i.loai}"`)}</div>`)}`)}</section>
       <aside class="khoi"><h2>Nhận ở đâu</h2><p>Có tin mới thì CRM kêu ting ting và hiện thẻ báo ở góc trên. Tin gấp nằm lại tới khi bạn bấm.</p>
+        <p>Hết ca thì các loại ghi Để im ngoài ca vẫn vào chuông nhưng không kêu, đầu ca sau CRM báo gộp một lần. Tin gấp, tin khẩn và mọi loại còn lại vẫn kêu ngay.</p>
         <label class="cong-tac tb-ra"><input type="checkbox" data-tieng ${App.BM.nhoM('tieng') === '0' ? '' : 'checked'}><span>Kêu ting ting trên máy này<small class="mo">Khi CRM đang mở</small></span></label>
         ${App.BM.iPhone ? html`<p class="nhac">${icon('chuong')}<span>Muốn iPhone báo cả khi đóng CRM: bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, mở CRM từ biểu tượng đó rồi vào lại đây để bật.</span></p>` : html`<label class="cong-tac tb-ra"><input type="checkbox" data-ra-may ${App.BM.dang() ? 'checked' : ''}><span>Hiện lên màn hình ${dienThoai() ? 'điện thoại' : 'máy tính'} này<small class="mo">Kể cả khi đang ở phần mềm khác hoặc đã đóng CRM. Mỗi máy bật một lần. Tin để biết thì chỉ nằm ở chuông</small></span></label>`}
         <button type="button" class="nut" data-thu>${icon('chuong')}Báo thử</button>

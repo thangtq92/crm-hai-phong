@@ -90,6 +90,8 @@ Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM t
 
 Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trên máy tính, ngày nào cũng vậy, cả Chủ nhật, ngày lễ và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
 
+Cũng ở đây có [[Để yên chuông ngoài ca]], ban đầu đang bật: tin nội bộ tới lúc nhân viên nghỉ thì không kêu, [đầu ca sau báo gộp một lần](thong-bao). Tắt thì mọi tin kêu ngay, kể cả ban đêm. Tin đang để yên lúc bạn tắt được báo gộp ngay cho từng người, nên tránh tắt lúc khuya.
+
 ## Kiểm tra sao lưu
 
 Mở mục [[Sao lưu]], nhìn dòng [[Kiểm tra dữ liệu và bản sao]]. [[Đều tốt]] thì không phải làm gì, có nơi hỏng thì báo người phụ trách kỹ thuật trong ngày. Nối Google Drive, tạo khóa và xóa dữ liệu mẫu cũng ở mục này, xem [cách giữ bản sao dữ liệu](giu-ban-sao-du-lieu).

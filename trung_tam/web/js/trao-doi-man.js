@@ -157,9 +157,9 @@
 
   /* ---------- Gửi, thả icon ---------- */
   const _bay = () => { const n = new Date(); return `${_iso(n)}T${n.toTimeString().slice(0, 8)}`; };
-  const gui = (pid, goc_, { nd, anh, xem, caNhom, trich }) => {
-    const khoa = NB.khoa(), t = { id: 'c' + khoa, khoa, p: pid, tk_id: S.toi, kieu: 'tin', nd, luc: _bay(), cho: 'dang', ...(xem.length ? { anh: xem } : {}), ...(trich ? { trich } : {}), ...(goc_ ? { goc_id: goc_, ca_nhom: caNhom ? 1 : 0, roi: () => S.goc && xemCd() } : {}) };
-    t.than = { p: pid, nd, anh, khoa, ...(trich ? { trich: trich.id } : {}), ...(goc_ ? { goc: goc_, ca_nhom: caNhom } : {}) };
+  const gui = (pid, goc_, { nd, anh, xem, caNhom, trich, khan }) => {
+    const khoa = NB.khoa(), t = { id: 'c' + khoa, khoa, p: pid, tk_id: S.toi, kieu: 'tin', nd, luc: _bay(), cho: 'dang', ...(xem.length ? { anh: xem } : {}), ...(trich ? { trich } : {}), ...(khan ? { khan: 1 } : {}), ...(goc_ ? { goc_id: goc_, ca_nhom: caNhom ? 1 : 0, roi: () => S.goc && xemCd() } : {}) };
+    t.than = { p: pid, nd, anh, khoa, ...(trich ? { trich: trich.id } : {}), ...(khan ? { khan: true } : {}), ...(goc_ ? { goc: goc_, ca_nhom: caNhom } : {}) };
     const them = () => { veTin(); veCd(!!goc_); if (!goc_) cuoi1(); }; moiTu = 0; NB.L.them(t); nutLen();
     if (!goc_ && S.tin.get(pid)?.sau) taiTin(pid).then(() => { dinh1 = true; them(); }, them); else them();
   };
