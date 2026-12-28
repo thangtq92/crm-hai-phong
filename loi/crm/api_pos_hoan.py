@@ -11,6 +11,7 @@ from . import don_pos, rules
 from .core import Loi, bo_dau, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, hom_nay, route, rows
 from .api_pos_xnt import _ngoai_khoa
 from .nguon import cau_hinh, lay_khoa, pancake as pc, pk_hanh_trinh as ht
+from .nguon.pk_hanh_trinh import CUU, LAI, VE
 
 DOI_HANG = 10  # hoàn về quá số ngày này thì đòi đơn vị vận chuyển
 IT = 5         # dưới số đơn này thì không xếp hạng
@@ -18,9 +19,6 @@ TOI_DA = 300
 CHUA_RO = 'Chưa rõ'
 
 BANG = 'FROM don_pos d JOIN orders o ON o.id=d.order_id JOIN customers c ON c.id=o.customer_id'
-HUT = "d.tt_goc=2 AND d.loi_giao<>'' AND o.status='Đang giao'"
-CUU, LAI = HUT + ' AND d.giao_lai=0', HUT + ' AND d.giao_lai=1'  # hãng đang đi giao lại thì chưa cần gọi khách ngay
-VE = "d.tt_goc=4 AND o.status='Đang giao'"
 HOAN = "o.status='Hoàn hàng'"
 BAN = "o.loai='Bán'"
 MOT_PHAN = "d.tt_goc=15 AND o.status='Giao thành công'"

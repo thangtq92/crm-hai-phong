@@ -9,6 +9,7 @@ from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, KetNoiDoc, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
 from .doanh_so import CON_HIEU_LUC, DON, MUA, TINH, TRONG, nhap
+from .don_kho import _lay_don, _so_moi
 from .don_so import CHUA_THU  # noqa: F401  các nơi khác lấy từ đây
 
 THANH_TOAN = ('COD', 'Chuyển khoản')
@@ -240,12 +241,6 @@ def _khach_cua_don(x):
     return rules.lay_khach(x.db, cu['id'], x.user)
 
 
-def _so_moi(db):
-    """Đơn mới không lấy lại số của đơn đã xóa."""
-    r = db.execute("SELECT value FROM settings WHERE key='don_so_xoa'").fetchone()
-    return {'id': max(int(r[0]), db.execute('SELECT COALESCE(MAX(id),0) FROM orders').fetchone()[0]) + 1} if r else {}
-
-
 @route('POST', '/api/don/tao', quyen='don_tao')
 def tao_don(x):
     b, db = x.body, x.db
@@ -318,16 +313,6 @@ def tao_don(x):
     nguon.noi_chat(x, b.get('chat_id'), oid)
     nguon.xep_day(db, {'id': oid, 'nguon': ''}, x.user['id'], 'tao')
     return {'id': oid}
-
-
-def _lay_don(x, viec='khac'):
-    """viec: xem nguon.chan_sua."""
-    o = one(x.db.execute('SELECT * FROM orders WHERE id=?', (doc_int(x.body.get('id'), 'Mã đơn'),)))
-    if not o:
-        raise Loi('Không tìm thấy đơn hàng', 404)
-    c = rules.lay_khach(x.db, o['customer_id'], x.user)
-    nguon.chan_sua(x.db, o, viec)
-    return o, c
 
 
 def _ngay_nhan(v, o):

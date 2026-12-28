@@ -4,7 +4,8 @@ import copy
 import json
 
 from . import don_pos, rules
-from .api_don import _lay_don, doi_trang_thai, lui, thu_tien
+from .api_don import doi_trang_thai, lui, thu_tien
+from .don_kho import _lay_don
 from .core import Loi, Tep, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua, tien
 
 TOI_DA = 500

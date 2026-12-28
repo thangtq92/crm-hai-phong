@@ -29,7 +29,7 @@ def case():
 @route('POST', '/api/don/buoc_giao', quyen='don_tao')
 def ghi_buoc(x):
     """Người bán tự ghi chặng giao của đơn không nối POS Cake. Không đổi trạng thái gốc, tiền, lịch chăm."""
-    from .api_don import _lay_don
+    from .don_kho import _lay_don
     b, db = x.body, x.db
     o, c = _lay_don(x)
     if b.get('tu_trang_thai') and b['tu_trang_thai'] != o['status']:

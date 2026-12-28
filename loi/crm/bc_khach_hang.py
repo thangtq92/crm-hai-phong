@@ -10,7 +10,7 @@ from collections import Counter
 from functools import lru_cache
 
 from . import ho_so, quy_trinh
-from .api_bao_cao import _co_nhu_cau
+from .bc_chung import _co_nhu_cau
 from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI, NGUOI
 from .core import NGOAI_LE, NGUON, PIPELINE, Loi, cong_ngay, doc_int, hom_nay, route, rows

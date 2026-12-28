@@ -19,6 +19,7 @@ import time
 import unicodedata
 
 from . import du_an, du_an_dv, gom, nen
+from .ghi_dia import _ghi_tep, _ra_json
 from .nen import Loi, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 KIEU = {'chu', 'dai', 'chon', 'nhieu', 'ngay', 'so', 'co'}
@@ -45,30 +46,6 @@ def _mau():
 def _json(tep):
     with open(tep, encoding='utf-8-sig') as f:
         return json.load(f)
-
-
-def _ra_json(d):
-    return (json.dumps(d, ensure_ascii=False, indent=1) + '\n').encode()
-
-
-def _ghi_tep(tep, data):
-    """Ghi trọn tệp rồi mới thay bản cũ, để không ai đọc phải tệp dở."""
-    tam = f'{tep}.{secrets.token_hex(4)}.tam'
-    try:
-        with open(tam, 'wb') as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        for lan in range(20):
-            try:
-                return os.replace(tam, tep)
-            except PermissionError:  # Windows: có chương trình đang đọc tệp cũ
-                if lan == 19:
-                    raise
-                time.sleep(.1)
-    finally:
-        if os.path.exists(tam):
-            os.remove(tam)
 
 
 def _xoa_thu_muc(d):

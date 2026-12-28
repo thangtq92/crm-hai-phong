@@ -211,7 +211,7 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 
 ## Dữ liệu mẫu và bản thử qua mạng
 
-- `crm/api_mau.py`: lớp `K` (một khách chạy lại theo thời gian) và 50 khách dựng tay; `crm/mau_day_du.py`: khoảng 620 khách theo nhóm, gọi qua `them(db, ql, sale, ds)`. Đổi luật trong `rules.py` thì sửa `K`/`KC` theo; `kiem_tra.py` có phép kiểm trạng thái khách mẫu khớp đơn và lịch.
+- `crm/mau_khach.py`: lớp `K` (một khách chạy lại theo thời gian) và 50 khách dựng tay; `crm/mau_day_du.py`: khoảng 620 khách theo nhóm, gọi qua `them(db, ql, sale, ds)`. Đổi luật trong `rules.py` thì sửa `K`/`KC` theo; `kiem_tra.py` có phép kiểm trạng thái khách mẫu khớp đơn và lịch.
 - Biến `CRM_CONG_KHAI` (tên header mang IP thật, vd `CF-Connecting-IP`) bật chế độ bản thử: khóa tạo quản lý đầu tiên, xóa mẫu, sửa nhân viên, đổi mật khẩu; cookie Secure. Chỉ dùng cùng `CRM_HOST=127.0.0.1` và DB riêng. Xem thư mục `crm-ban-thu` bên cạnh.
 - Đơn cũ nhập từ tệp (`cu=1`) không tính vào doanh thu, số đơn và tỷ lệ chốt.
 

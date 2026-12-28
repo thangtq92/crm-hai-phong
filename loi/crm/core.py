@@ -663,6 +663,11 @@ def bo_dau(s):
     return ' '.join(''.join(ch for ch in s if not unicodedata.combining(ch)).split())
 
 
+def bo_dau_cau(s):
+    """Như bo_dau, bỏ thêm mọi dấu câu: 'Số ĐT (Zalo)' -> 'so dt zalo'. Để so tên cột, tên nhãn; tìm khách, tìm đơn thì dùng bo_dau."""
+    return re.sub(r'[^a-z0-9]+', ' ', bo_dau(str(s))).strip()
+
+
 def dk_tim(q, ten, sdt, ma=None):
     """Điều kiện tìm dùng chung: tên (không dấu), số điện thoại (mọi cách gõ), mã. Trả (SQL, tham số).
     ten, sdt: tên cột, hoặc mẫu có {} là chỗ đặt phép so, dùng khi tìm trong bảng tính sẵn (san_so) thay vì bỏ dấu từng dòng."""

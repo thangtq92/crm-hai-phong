@@ -6,7 +6,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
-from crm import api_anh, core
+from crm import anh as kho, core
 from crm.core import Loi, bay_gio, cong_ngay, hom_nay
 from crm.nguon import facebook as fb, pancake as pc
 
@@ -20,7 +20,7 @@ def _tai(url):
     if not (u.scheme == 'https' and not u.username and u.port in (None, 443) and (u.hostname or '').endswith('.fbcdn.net') or url.startswith(fb.goc() + '/') and fb.goc().startswith('http://127.0.0.1')):
         return ''
     with fb._mo.tho.open(urllib.request.Request(url, headers={'User-Agent': 'CRM'}), timeout=15) as r:
-        return api_anh.ghi_anh(api_anh.thu_muc(), r.read(NANG + 1), '', 'fb', 5000, NANG)
+        return kho.ghi_anh(kho.thu_muc(), r.read(NANG + 1), '', 'fb', 5000, NANG)
 
 
 def nhieu(goi, ids, cot):
@@ -43,7 +43,7 @@ def nhieu(goi, ids, cot):
 def da_co(db, ids):
     """{quảng cáo: ảnh} đã có trong kho. Hôm nay hỏi rồi mà không có ảnh thì cũng tính là đã có, để khỏi hỏi lại."""
     return {r['qc_id']: r['anh'] for r in db.execute(f"SELECT * FROM fb_mau WHERE qc_id IN({','.join('?' * len(ids))})", ids)
-            if os.path.isfile(os.path.join(api_anh.thu_muc(), r['anh'] or '-')) or not r['anh'] and r['luc'][:10] == hom_nay()}
+            if os.path.isfile(os.path.join(kho.thu_muc(), r['anh'] or '-')) or not r['anh'] and r['luc'][:10] == hom_nay()}
 
 
 def tai_mau(d, ids):
@@ -73,7 +73,7 @@ def lay(goi):
         for r in db.execute("""SELECT c.ma, n.qc_id FROM fb_qc_ngay n JOIN fb_camp c ON c.id=n.camp_id LEFT JOIN san_pham s ON s.ma=c.ma
                 WHERE n.nguon='fb' AND n.ngay>=? AND c.ma<>'' AND COALESCE(s.anh,'') IN('','[]') GROUP BY c.ma, n.qc_id ORDER BY SUM(n.chi) DESC""", (cong_ngay(hom_nay(), -GAN),)):
             m = nho.get(r['ma'])
-            if r['qc_id'].isdigit() and not (m and (m['anh'] and os.path.isfile(os.path.join(api_anh.thu_muc(), m['anh'])) or not m['anh'] and m['luc'][:10] == hom_nay())):
+            if r['qc_id'].isdigit() and not (m and (m['anh'] and os.path.isfile(os.path.join(kho.thu_muc(), m['anh'])) or not m['anh'] and m['luc'][:10] == hom_nay())):
                 qc.setdefault(r['ma'], []).append(r['qc_id'])
     for ma, ds in list(qc.items())[:MOI_LUOT]:
         anh = ''

@@ -2,17 +2,11 @@
 Ảnh nằm ngoài CSDL cho nhẹ: <thư mục dữ liệu>/anh/<mã>, bản nhỏ là <mã>.nho. Mã là mã băm của nội dung nên ảnh trùng chỉ lưu một lần
 và trình duyệt giữ được mãi. Trình duyệt tự thu nhỏ trước khi gửi (App.taiAnh trong core.js)."""
 import json
-import os
 
-from . import core, kho_anh
+from . import core
+from .anh import doc_anh, ghi_anh, loai, ma_hop_le, thu_muc  # noqa: F401  ma_hop_le: nơi khác gọi qua đây
 from .core import Loi, Tep, route
 
-_kho = kho_anh.Kho(Loi)
-loai, ghi_anh, doc_anh, ma_hop_le = kho_anh.loai, _kho.ghi_anh, _kho.doc_anh, _kho.ma_hop_le
-
-
-def thu_muc():
-    return os.path.join(os.path.dirname(core.DB_PATH), 'anh')
 
 
 core.LON |= {'/api/anh'}  # giới hạn thật là NANG_NHAT, báo lỗi rõ hơn

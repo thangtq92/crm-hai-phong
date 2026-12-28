@@ -101,7 +101,7 @@ def _khach(db):
 
 
 def _ton(db):
-    from .api_don import CHUA_THU  # muộn để khỏi vòng
+    from .don_so import CHUA_THU  # muộn để khỏi vòng
     don = {r['status']: dict(so=r['so'], tien=r['tien']) for r in db.execute(
         f"SELECT o.status, COUNT(*) so, SUM(o.total) tien FROM orders o WHERE o.status IN('Chờ giao','Đang giao') AND NOT {nhap()} GROUP BY 1")}
     khong = dict(so=0, tien=0)

@@ -1,12 +1,12 @@
 """Báo cáo Hiệu quả: phễu, tốc độ, số lần chạm, tỷ lệ chốt, giờ gọi, đúng hẹn, mốc chăm sau bán.
 
 Phễu và tỷ lệ chốt tính trên khách tạo trong kỳ (như bao_cao()). Đến đơn đầu và số lần chạm tính trên đơn đầu tiên tạo trong kỳ.
-Cuộc gọi theo người gọi, việc theo người được giao. Mốc sau bán lấy từ api_cham_lai.py để khớp màn Hiệu quả chăm lại.
+Cuộc gọi theo người gọi, việc theo người được giao. Mốc sau bán lấy từ cham_lai_so.py để khớp màn Hiệu quả chăm lại.
 """
 import datetime as dt
 
 from . import quy_trinh
-from .api_cham_lai import _bang, _doc
+from .cham_lai_so import _bang, _doc
 from .bc_chung import DON, Ky
 from .bc_khach_hang import CHIA, IT_MAU, PHEU, chia, khach_moi
 from .core import MOC_CSKH, hom_nay, route

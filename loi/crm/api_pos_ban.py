@@ -11,6 +11,7 @@ from .bc_chung import Ky
 from .doanh_so import CHUA_LEN, CON_HIEU_LUC, DE_SO, LUC_XONG, TRONG, han_truoc, nhap
 from .core import Loi, cong_ngay, doc_int, hom_nay, one, route, rows
 from .nguon import cau_hinh, pancake as pc, pk_ban
+from .nguon.pk_ban import _camp
 
 QUYEN = 'bc_hieu_qua'
 KHONG_POS = '\x02'  # nhóm "Đơn không qua POS Cake"
@@ -51,12 +52,6 @@ def _nhom(x, k, cot):
           SELECT {cot} k, o.created>=? nay, {DE_SO} de_so, o.total, o.status, o.loai='Bán' ban, o.{CON_HIEU_LUC} AND NOT {nhap()} con,
             o.status='Giao thành công' AND (o.created>=? OR {LUC_XONG}<?) giao
           FROM orders o LEFT JOIN don_pos p ON p.order_id=o.id WHERE (({w1}) OR ({w2})){_dk(x)}{s}) GROUP BY k""", [k.tu, k.tu, han, *b1, *b2, *a]))
-
-
-def _camp(db, shop):
-    """(mọi chiến dịch, {mã quảng cáo: chiến dịch}, {mã hoặc tên: chiến dịch})."""
-    ds = rows(db.execute('SELECT * FROM pos_camp WHERE shop=?', (shop,)))
-    return ds, {q: c for c in ds for q in json.loads(c['qc'])}, {**{c['ten']: c for c in ds}, **{c['id']: c for c in ds}}
 
 
 def _dat_ten(db, shop, chieu, ds):

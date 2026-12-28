@@ -4,7 +4,7 @@ hoi: Khách, đơn cũ đang ở Excel, Google Sheet thì đưa vào CRM ra sao?
 tom: Xem trước rồi mới nạp, biết cách sao lưu và chỉ xuất tệp khi thật cần.
 ai: quanly, giam_doc, marketing
 man: nap-so-lieu, cai-dat
-tep: du_an/msmile/web/js/nap-so-lieu.js, du_an/msmile/web/js/nap-khach.js, loi/web/js/nhap.js, loi/web/js/cai-dat.js, loi/crm/api_nhap.py, loi/crm/sao_luu.py
+tep: du_an/msmile/web/js/nap-so-lieu.js, du_an/msmile/web/js/nap-khach.js, loi/web/js/nhap.js, loi/web/js/cai-dat.js, loi/crm/api_nhap.py, loi/crm/doc_xlsx.py, loi/crm/sao_luu.py
 tiep: chia-khach-cu, giu-ban-sao-du-lieu, vi-sao-so-khac-nhau
 ---
 Danh sách khách cũ là tiền đang nằm trong tệp. Đưa vào CRM thì khách được chia người gọi, được nhắc lịch. CRM luôn cho xem trước, nên bạn không sợ nạp nhầm.
@@ -20,7 +20,7 @@ cot | [[Các cột nhận được]] | Mở ra xem CRM hiểu những cột nào
 sheet | [[Google Sheet]] | Bấm để dán link nếu danh sách đang ở Google Sheet.
 :::
 
-1. Chọn tệp. Mỗi tệp tối đa {{loi/crm/api_nhap.py:TOI_DA_DONG}} dòng, nhiều hơn thì tách ra.
+1. Chọn tệp. Mỗi tệp tối đa {{loi/crm/doc_xlsx.py:TOI_DA_DONG}} dòng, nhiều hơn thì tách ra.
 2. Xem phần kiểm tra: bao nhiêu khách mới, bao nhiêu trùng, dòng nào lỗi. Sai cột thì sửa tệp rồi chọn lại.
 3. Chọn chia đều cho những ai, mỗi người gọi bao nhiêu khách một ngày, rồi mới nhập.
 
