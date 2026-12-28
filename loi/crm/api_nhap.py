@@ -346,7 +346,8 @@ def _them_khach(x, c, d, ngay_goi):
         return rules.chan_lien_he(x.db, c, uid, 'Tệp nhập ghi khách từ chối')
     if not nhan or nhan > hom_nay():
         return rules.khoi_tao_khach(x.db, c, uid, ngay_goi)
-    tien = min(int(re.sub(r'\D', '', sach(d.get('tien'), 40).split('.0')[0]) or 0), 10**10)
+    # Chỉ bỏ phần lẻ .0, .00 ở cuối; dấu chấm trong 1.050.000 là ngăn nghìn
+    tien = min(int(re.sub(r'\D', '', re.sub(r'[.,]0{1,2}(?=\D*$)', '', sach(d.get('tien'), 40))) or 0), 10**10)
     oid = chen(x.db, 'orders', dict(customer_id=c['id'], user_id=c['owner_id'], created_by=uid, hang=sach(d.get('mua'), 300), subtotal=tien,
                                     total=tien, receiver=c['name'], phone=c['phone'], address=c['area'] or '(đơn cũ)', pay='COD', eta=nhan,
                                     note=sach(d.get('mua'), 300) or 'Đơn cũ nhập từ tệp', status='Giao thành công', created=nhan + 'T00:00:00',

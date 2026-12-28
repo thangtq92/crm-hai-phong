@@ -61,6 +61,9 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
 @media (min-width: 1500px) { /* màn rộng: thêm cột Nguồn thay cho khoảng trống, không cột nào quá 250px */
   .khach-bang .khach-o-nguon { display: table-cell; width: 170px; } .khach-bang .khach-o-ten { width: 245px; } .khach-bang .khach-o-tt { width: 200px; } .khach-bang .khach-o-nhom { width: 205px; } .khach-bang .khach-o-viec { width: 225px; } .khach-bang .khach-o-nv { width: 185px; } .khach-bang .khach-o-tien { width: 155px; }
 }
+@media (min-width: 1181px) and (max-width: 1439px) { /* laptop nhỏ: bớt cột phụ để tên và số điện thoại không bị cắt */
+  .khach-bang .dd { width: 28px; height: 28px; font-size: 11px; } .khach-bang .co-dd { gap: 8px; } .khach-bang .khach-o-tt { width: 172px; } .khach-bang .khach-o-nhom { width: 12%; } .khach-bang .khach-o-nv { width: 146px; } .khach-bang .khach-o-tien { width: 118px; }
+}
 @media (min-width: 861px) and (max-width: 1180px) {
   .khach-bang .khach-o-nhom { display: none; } .khach-bang .dd { width: 28px; height: 28px; font-size: 11px; } .khach-bang .co-dd { gap: 8px; } .khach-bang .khach-o-tt { width: 172px; } .khach-bang .khach-o-nv { width: 146px; } .khach-bang .khach-o-tien { width: 118px; }
 }

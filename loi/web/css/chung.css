@@ -22,7 +22,7 @@ small, .nho-chu { font-size: var(--chu-nho); } .ghi-ql { margin-top: 8px; }
 .nguon-so { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: .86rem; color: var(--chu-mo); }
 .so { font-variant-numeric: tabular-nums; }
 .phai-chu { text-align: right; }
-.xuong { white-space: pre-line; }
+.xuong { white-space: pre-line; overflow-wrap: anywhere; }
 .cat { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .an-chu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a { color: var(--chinh); }
