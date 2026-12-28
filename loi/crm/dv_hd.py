@@ -2,10 +2,11 @@
 
 Hợp đồng đã qua bước nháp thì sửa con số, ngày, nội dung phải có lý do: đổi thật thì thêm phụ lục, sửa tại chỗ chỉ dành cho gõ sai.
 Tiền (dv_hd.tien, dv_dot) chỉ đọc, ghi được khi có hd_tien. Lịch sử của hợp đồng không ghi con số tiền, vì người không có hd_tien cũng đọc được."""
-from . import dich_vu, dv_ht as H, dv_mkt as M, dv_hd_ky as K
+from . import dich_vu, dv_ht as H, dv_mkt as M, dv_hd_ky as K, dv_thu, dv_vuot
 from .core import Loi, bay_gio, bo_dau_cau, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows
 from .dv_hd_ky import BEN, HET, HIEU_LUC, LOAI, NHAP, NHOM, TT
 
+GIA_HAN = 60                # còn chừng này ngày là hết hợp đồng thì nhắc gia hạn, dù số ngày báo trước là bao nhiêu
 MUC_NHAC = (7, 30, 60, 90)  # còn chừng này ngày tới hạn báo trước thì nhắc, càng gần càng gấp
 TOI_DA = 500                # hợp đồng trong một dự án, điều khoản trong một hợp đồng
 DA_RA = 'Đã rà điều khoản bị ảnh hưởng'
@@ -266,14 +267,14 @@ def chon(db):
 
 
 def can_nhac(db):
-    """Cho chuông. han: hợp đồng tới hạn báo trước [{id, ten, con, het, muc, lam_id}]; ky: cam kết sắp hết kỳ hoặc sắp tới hạn mà chưa đủ, và kỳ đã qua chưa ghi [{id, ten, lam_id, chu}]; dot: đợt thanh toán còn 7 ngày hoặc quá hạn [{id, ten, han}], chỉ báo người có hd_tien, không kèm số tiền."""
+    """Cho chuông. han: hợp đồng tới hạn báo trước [{id, ten, con, het, muc, lam_id}]; ky: cam kết sắp hết kỳ hoặc sắp tới hạn mà chưa đủ, và kỳ đã qua chưa ghi [{id, ten, lam_id, chu}]; dot: đợt thanh toán cần báo, xem dv_thu.can_nhac; vuot: việc vượt phạm vi chưa ai quyết [mã]. Không kèm số tiền."""
     han, nay = [], hom_nay()
     for h in dang_chay(db):
         con, het, muc = con_ngay(h, nay)
         if muc:
             han.append(dict(id=h['id'], ten=h['ten'], con=con, het=het, muc=muc, lam_id=h['lam_id']))
     ky = [dict(id=d['id'], ten=d['ten'], lam_id=d['lam_id'], chu=f"{d['chua_ghi']} kỳ đã qua chưa ghi" if d['chua_ghi'] else 'Sắp hết kỳ mà chưa đủ' if d['chu_ky'] else 'Sắp tới hạn') for d in K.tat(db)[0] if d['sap'] or d['chua_ghi']]
-    return {'han': han, 'ky': ky, 'dot': rows(db.execute("SELECT d.id,d.ten,d.han FROM dv_dot d JOIN dv_hd h ON h.id=d.hd_id AND h.bo=0 AND h.tt IN(1,2) WHERE d.bo=0 AND d.xong='' AND d.han<>'' AND d.han<=? ORDER BY d.han LIMIT 50", (cong_ngay(nay, 7),)))}
+    return {'han': han, 'ky': ky, 'dot': dv_thu.can_nhac(db, nay), 'vuot': dv_vuot.can_nhac(db)}
 
 
 def diem_mu(db, tien=False):
