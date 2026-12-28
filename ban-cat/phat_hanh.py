@@ -230,6 +230,11 @@ def doc_loi_goi(argv=None):
     return a
 
 
+def nhac_canh_bao(nk, may):
+    if may.canh_bao:
+        nk.noi('BƯỚC CUỐI TRÊN MÁY CHỦ CÓ CẢNH BÁO, xem ngay:\n' + '\n'.join('  - ' + x for x in may.canh_bao))
+
+
 def main(argv=None, may=None, ra=None):
     a, nk = doc_loi_goi(argv), None
     thu_so = os.path.join(V.CHINH, '.git', 'phat-hanh')
@@ -249,6 +254,7 @@ def main(argv=None, may=None, ra=None):
                 if cu['kieu'] == 'quay':
                     ph_quay.quay_lai(a, nk, may, thu_so, cu)
                     nk.noi('KẾT QUẢ: XONG')
+                    nhac_canh_bao(nk, may)
                     return 0
                 for k, v in cu['a'].items():
                     setattr(a, k, v)
@@ -258,6 +264,7 @@ def main(argv=None, may=None, ra=None):
             cho_tiep = not a.thu
             PhatHanh(a, nk, may, thu_so).chay()
         nk.noi('KẾT QUẢ: ' + ('XONG phần chạy thử, chưa đụng bản chính và máy chủ' if a.thu else 'chỉ xem, chưa đổi gì' if a.quay_lai and not a.that else 'ĐÃ QUAY LẠI bản trước' if a.quay_lai else f'ĐÃ LÊN CRM bản {a.so}'))
+        nhac_canh_bao(nk, may)
         return 0
     except (SystemExit, ph_may.MatMang, ph_may.HongMay, KeyboardInterrupt, Exception) as e:
         loi = str(e) or type(e).__name__

@@ -9,6 +9,7 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
    - Chạy thử: `.\len.cmd <ten-viec> [<ten-viec> ...] --thu`. Ghép và kiểm ở thư mục tạm, in kế hoạch, không đụng bản chính và máy chủ.
    - Chạy thật: `.\len.cmd <ten-viec> --so 3.74 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn"`. Không nêu tên việc thì đưa bản chính hiện có lên.
    - Dừng giữa chừng: sửa xong gọi `.\len.cmd --tiep`. Bài nào mà mọi tệp nó đọc còn nguyên thì không chạy lại.
+   - Thấy "ĐÃ LÊN, bước cuối có cảnh báo": bản mới đang chạy rồi, đừng lên lại. Chỉ còn sao lưu sau khi lên hoặc mở lại khách thuê bị hỏng, làm theo lệnh ghi trong dòng cảnh báo. Lệnh `viec.py len` cũng báo như vậy: nó hỏi mã bản thật trên máy chủ chứ không đoán theo mã thoát.
    - Quay lại bản trước: `.\len.cmd --quay-lai` chỉ in việc sẽ làm, thêm `--that --duyet "..."` mới đổi. Dữ liệu không lùi.
    - Nhật ký từng lần ở `ban-cat/nhat-ky/`, giữ 30 lần. Đừng nối ống `| tail` sau lệnh: ống nuốt mất mã thoát.
    - Không có cờ bỏ qua bài kiểm. Không gửi riêng phần đã đổi: gói đủ chỉ tốn thêm khoảng 9 giây (tính với đường truyền 20 Mbit/s).

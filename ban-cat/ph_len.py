@@ -68,15 +68,11 @@ def theo_luot(may, luot, ban, cu, noi, tt):
         return True
     if kq == 'CHUA':
         return False
-    if kq == 'DUT':  # kịch bản chết ngang: có thể phần con vẫn đang làm, chờ nó nhả khóa
-        noi('LƯU Ý: kịch bản trên máy chủ dừng ngang, hỏi lại xem máy chủ đang ở bản nào')
-        for _ in range(100):
-            if may.hien_trang()['khoa'] != 'ban':
-                break
-            may.ngu(3)
-    ht = cho_khoe(may, ban if kq == 'DUT' else cu, 60)
-    if ht['ban'] == ban and ht['khoe'] and kq == 'DUT':
-        noi('máy chủ đã ở bản mới và khỏe; phần cuối của kịch bản (sao lưu sau khi lên, mở lại khách thuê) có thể chưa chạy, cần xem tay')
+    noi('LƯU Ý: kịch bản trên máy chủ ' + ('dừng ngang' if kq == 'DUT' else f'trả mã {ma}') + ', hỏi lại xem máy chủ đang ở bản nào')
+    ht = may.cho_ro()
+    if ht['ban'] == ban and ht['khoe']:
+        may.canh_bao.append(V.CUOI_DO)
+        noi('máy chủ ĐÃ ở bản mới và khỏe. ' + V.CUOI_DO)
         return True
     if ht['ban'] == cu and ht['khoe']:
         tt.ghi(luot='')
@@ -176,12 +172,12 @@ def dong_tong_ket(p):
     xong = [x for x in p.b.do if x[1] == 'OK']
     len_roi = len(xong) == len(p.b.ds)
     truoc = f'{so_ban(p.cu)} ({p.cu[:8]})' if p.cu else ''
-    return [('Kết quả', 'ĐÃ LÊN' if len_roi else 'chạy thử' if a.thu else 'CHƯA XONG'),
+    return [('Kết quả', 'ĐÃ LÊN' + (', bước cuối có cảnh báo' if p.may.canh_bao else '') if len_roi else 'chạy thử' if a.thu else 'CHƯA XONG'),
             ('Bản trước', truoc), ('Bản sau' if len_roi or a.thu else 'Bản định lên', f"{a.so or '<số bản>'} ({p.ma[:8]})" if p.ma else ''),
             ('Số phần đã ghép', f"{t['phan']} ({', '.join(a.viec)})" if t.get('phan') else 'bản chính hiện có' if p.ma else ''),
             ('Thay đổi', f"{t['lan']} lần sửa, {t['tep']} tệp" if 'tep' in t else ''),
             ('Phép kiểm', f"{t['phep']} phép đạt trong {t['bo']} bộ" + (f", {t['nho']} bộ nhớ từ lần trước trên đúng mã này" if t.get('nho') else '') + (f", {t['dung_lai']} bộ dùng lại vì phần mã nó đọc không đổi" if t.get('dung_lai') else '') if 'phep' in t else ''),
             ('Từng hỏng rồi mới đạt', ', '.join(f'{k} ({n} lần)' for k, n in t.get('chap', {}).items())),
             ('Ít phép hơn lần trước', '; '.join(t.get('it', []))),
-            ('Gói', f"{ph_so.so_vn(t['goi'])} MB" if 'goi' in t else ''), ('Rớt mạng tự nối lại', p.may.rot or ''), ('Máy chủ', t.get('may', '')),
+            ('Gói', f"{ph_so.so_vn(t['goi'])} MB" if 'goi' in t else ''), ('Rớt mạng tự nối lại', p.may.rot or ''), ('CẢNH BÁO, xem ngay', '; '.join(p.may.canh_bao)), ('Máy chủ', t.get('may', '')),
             ('Quay lại bản trước', '.\\len.cmd --quay-lai   (chỉ in; thêm --that mới đổi)' if len_roi or a.thu else '')]

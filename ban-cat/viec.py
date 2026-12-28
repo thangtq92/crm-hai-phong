@@ -105,6 +105,26 @@ def scp(tep, noi):
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
+NGU = time.sleep  # bộ kiểm thay được, khỏi chờ thật
+CUOI_DO = 'Phần cuối của kịch bản (sao lưu sau khi lên, mở lại khách thuê) có thể chưa chạy. Trên máy chủ chạy lần lượt: /usr/local/sbin/sao-luu-crm và /usr/local/sbin/khach-crm mo-lai'
+
+
+def ket_qua_len(k, o, m, s):
+    """Sau khi len.sh chạy: [cảnh báo] nếu bản mới đã lên, chưa lên thì dừng. Mã thoát khác 0 chưa nói được gì, vì bước cuối hỏng cũng ra khác 0:
+    phải hỏi MA-BAN và /healthz thật trên máy chủ (28/12: bản 3.74 đã chạy mà lệnh này báo chưa lên)."""
+    canh = [x.strip() for x in o.splitlines() if x.startswith('CANH BAO')]
+    if not k: return canh
+    import types
+    import ph_may
+    print(f'Kịch bản trên máy chủ trả mã {k}, hỏi lại xem máy chủ đang ở bản nào', flush=True)
+    may = ph_may.MayChu(types.SimpleNamespace(ssh=ssh, scp=scp), types.SimpleNamespace(noi=print, ghi=lambda x: None), ngu=NGU)
+    try: ht = may.cho_ro()
+    except (ph_may.MatMang, ph_may.HongMay) as e: dung(f'CHƯA RÕ máy chủ đã đổi bản hay chưa ({e}). Đừng gọi lại len ngay: chạy viec.py xem, thấy "Đang chạy thật" là {m[:8]} thì bản mới đã lên, chỉ còn thiếu phần ghi lịch sử')
+    if ht['ban'] == m and ht['khoe']: return canh + [f'Kịch bản trả mã {k}. ' + CUOI_DO]
+    if ht['khoe']: dung(f"máy chủ CHƯA lên bản này, đang chạy {ht['ban'][:8]} và khỏe" + (', là bản trước đó' if ht['ban'] == s else ', KHÁC cả bản lúc xem') + ', xem các dòng trên')
+    dung(f"CẦN XEM NGAY: máy chủ ở bản {ht['ban'][:8]}, dịch vụ {ht['dv']}, healthz {ht['song']}, xem các dòng trên")
+
+
 def dang_chay():
     k, t = ssh('cat /opt/crm-hai-phong/MA-BAN 2>/dev/null || echo chua-co')
     if k: dung('không nối được máy chủ: ' + t[-300:])
@@ -194,10 +214,11 @@ def len_that(a):
                 if k: dung('chép lên máy chủ hỏng, chưa đổi gì: ' + o[-300:])
             # Chữ in ra đi vào tệp rồi mới đọc lại: đứt mạng giữa chừng thì len.sh vẫn chạy trọn, không chết ngang lúc dịch vụ đang tắt vì hết chỗ in
             k, o = ssh(f'BAN={m} CU={s} bash /tmp/len-{t}.sh {t} >/root/len-{t}.txt 2>&1; k=$?; cat /root/len-{t}.txt; rm -f ' + ' '.join(y for _, y in gui) + '; exit $k'); print(o)
-            if k: dung('máy chủ báo chưa lên; nếu đã thay mã thì nó tự quay lại bản cũ, xem các dòng trên')
+            canh = ket_qua_len(k, o, m, s)
             ghi_lich_su(d, a, ghi, g, m)
         finally: git('worktree', 'remove', '--force', d, ok=False)
     print(f'ĐÃ LÊN CRM THẬT bản {a.so}, gói {t}')
+    if canh: print('NHƯNG BƯỚC CUỐI CÓ CẢNH BÁO, xem ngay:\n' + '\n'.join('  - ' + x for x in canh))
 
 
 if __name__ == '__main__':

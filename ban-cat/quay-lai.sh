@@ -29,6 +29,8 @@ ma_du_an "$R/du_an.truoc"
 systemctl start crm 9>&-
 song || hong
 trap - ERR
-rm -rf "$R/du_an.truoc"; mv "$R/du_an.sau" "$R/du_an.truoc"
+set +e   # da ve ban truoc va khoe: buoc cuoi hong chi canh bao, khong bo do phan mo lai khach thue
+rm -rf "$R/du_an.truoc"; mv "$R/du_an.sau" "$R/du_an.truoc" || echo "CANH BAO: chua cat duoc ma du an cua ban vua bo, khong tro lai ban do bang lenh nay duoc"
 echo "DA QUAY LAI ban $(cat "$O/MA-BAN")"
-if [ -x "/usr/local/sbin/khach-crm" ]; then "/usr/local/sbin/khach-crm" mo-lai || echo "CO KHACH THUE CHUA MO LAI DUOC, xem ngay"; fi
+if [ -x "/usr/local/sbin/khach-crm" ]; then "/usr/local/sbin/khach-crm" mo-lai || echo "CANH BAO: CO KHACH THUE CHUA MO LAI DUOC, xem ngay. Chay lai: /usr/local/sbin/khach-crm mo-lai"; fi
+exit 0

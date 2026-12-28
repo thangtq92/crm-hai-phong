@@ -43,10 +43,17 @@ chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
 systemctl start crm 9>&-
 song || quay
 trap - ERR
+# Tu day ban moi DA chay va khoe. Buoc nao hong cung chi bao to, khong duoc dung ngang: dung ngang thi khach thue nam im,
+# may goi len tuong chua len (da xay ra 28/12 khi len 3.74). Dong bat dau bang CANH BAO duoc viec.py, len.cmd nhac lai o cuoi.
+set +e
+echo "DA LEN ban ${BAN:-khong ghi ma}, buoc cuoi: doi chieu, sao luu, khach thue"
 # Du an vua them con dang tao bang thi cho, toi da 1 phut
-for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
+for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt || echo "CANH BAO: KHONG DEM DUOC SO LIEU SAU KHI LEN, xem ngay"; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
 L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
-/usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"
+/usr/local/sbin/sao-luu-crm >/root/sao-luu-sau.txt 2>&1; K=$?; tail -2 /root/sao-luu-sau.txt
+if [ $K != 0 ]; then echo "CANH BAO: SAO LUU SAU KHI LEN HONG (ma $K). Ban luu truoc khi len van con: /root/truoc-$T.tgz. Chay lai: /usr/local/sbin/sao-luu-crm"; fi
+rm -rf "$N"
 # Khach thue dung chung ma nay: mo lai lan luot tung khach. Hong thi bao, khong keo ban cua cong ty lui lai
-if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CO KHACH THUE CHUA MO LAI DUOC, xem ngay"; fi
+if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CANH BAO: CO KHACH THUE CHUA MO LAI DUOC, xem ngay. Chay lai: /usr/local/sbin/khach-crm mo-lai"; fi
+exit 0

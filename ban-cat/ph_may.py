@@ -34,6 +34,7 @@ def la_mang(ma, chu):
 class MayChu:
     def __init__(self, V, nk, ngu=time.sleep):
         self.V, self.nk, self.ngu, self.rot = V, nk, ngu, 0  # rot: số lần rớt mạng đã tự nối lại
+        self.canh_bao = []  # việc ở bước cuối trên máy chủ cần xem tay, dù bản mới đã lên
 
     def _thu(self, viec, f):
         """Gọi f() trả (mã, chữ). Lỗi mạng thì nghỉ rồi gọi lại. Chỉ dùng cho việc làm lại bao nhiêu lần cũng như nhau."""
@@ -70,6 +71,20 @@ class MayChu:
             raise HongMay('máy chủ trả lời thiếu: ' + chu[-300:])
         d['khoe'] = d['dv'] == 'active' and d['song'] == '200'
         return d
+
+    def cho_ro(self, giay=120):
+        """Chờ tới khi biết chắc máy chủ ở bản nào: không còn việc chuyển bản nào đang chạy, và bản đang có chạy khỏe.
+        Hết giờ thì trả tình trạng cuối cùng, nơi gọi tự xét. Không tin mã thoát của kịch bản: bước cuối hỏng thì mã khác 0 dù bản mới đã lên."""
+        bd, khoa = 0, 0
+        while True:
+            ht = self.hien_trang()
+            if ht['khoa'] == 'ban' and khoa < 900:
+                khoa += 3  # kịch bản còn đang làm, chờ nó nhả khóa rồi mới tính giờ
+            elif ht['khoe'] or bd >= giay:
+                return ht
+            else:
+                bd += 3
+            self.ngu(3)
 
     # ---------- Chép ----------
     def chep(self, tep, noi):
@@ -122,6 +137,8 @@ class MayChu:
                 for d in chu.splitlines():
                     if d.strip():
                         self.nk.noi('      | ' + d.rstrip())
+                        if d.startswith('CANH BAO') and d.strip() not in self.canh_bao:
+                            self.canh_bao.append(d.strip())
                 tu = tong
             if tt != 'DANG':
                 return tt, ma

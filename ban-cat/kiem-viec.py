@@ -12,7 +12,7 @@ w(os.path.join(C, 'chay.py'), ''); w(os.path.join(C, 'du_an/msmile/du_an.json'),
 w(os.path.join(C, '.gitignore'), 'ban-cat/*.tgz\nban-cat/chot-*/\n')
 w(os.path.join(C, 'LICH-SU-GOLIVE.md'), '| Phiên bản | Lên lúc | Nội dung chính | Tên gói |\n|---|---|---|---|\n| **3.12 (đang chạy)** | a | b | tz20 |\n\n---\n\n## 3.12, 26/12\n\ncũ\n')
 w(os.path.join(BC, 'chot.py'), "import sys,os,time\nn,s=sys.argv[1:3]; b=os.path.join(os.environ['CHOT_BC'],'chot-'+n); os.makedirs(b); time.sleep(1.5)\nif 'HONG' in open(os.path.join(s,'loi','a.py'),encoding='utf-8').read(): sys.exit(1)\nopen(b+'.tgz','w').write('goi')\n")
-shutil.copy(os.path.join(H, 'viec.py'), BC); g('init', '-b', 'main')
+shutil.copy(os.path.join(H, 'viec.py'), BC); shutil.copy(os.path.join(H, 'ph_may.py'), BC); g('init', '-b', 'main')
 for k, x in (('user.name', 't'), ('user.email', 't@t'), ('core.autocrlf', 'false')): g('config', k, x)
 g('add', '-A'); g('commit', '-qm', 'dau'); subprocess.run([GIT, 'init', '-q', '--bare', os.path.join(T, 'xa.git')]); g('remote', 'add', 'origin', os.path.join(T, 'xa.git')); g('push', '-qu', 'origin', 'main'); goc = g('rev-parse', 'main')
 V = lambda t: os.path.join(T, 'crm-viec', t)
@@ -35,12 +35,13 @@ sp = importlib.util.spec_from_file_location('viec', os.path.join(BC, 'viec.py'))
 may = {'ban': 'chua-co', 'ma': 0, 'lenh': []}
 def ssh(l):
     if l.startswith('cat'): return 0, may['ban']
+    if l.startswith('echo "ban'): may['hoi'] = may.get('hoi', 0) + 1; return may.get('dut', 0), f"ban {may['ban']}\ntruoc x\ndv active\nsong {may.get('song', 200)}\nkhoa ranh\nhet"
     may['lenh'].append(l)
     if 'lich-su' in l: return may.get('ls', 0), ''
-    if may['ma'] == 0: may['ban'] = l.split('BAN=')[1].split()[0]
-    return may['ma'], 'gia'
+    if may['ma'] == 0 or may.get('len'): may['ban'] = l.split('BAN=')[1].split()[0]
+    return may['ma'], may.get('chu', 'gia')
 that = subprocess.run
-V2.ssh = ssh; V2.subprocess = types.SimpleNamespace(run=lambda a, **k: types.SimpleNamespace(returncode=0, stdout='', stderr='') if a[0] == 'scp' else that(a, **k))
+V2.ssh = ssh; V2.NGU = lambda s: None; V2.subprocess = types.SimpleNamespace(run=lambda a, **k: types.SimpleNamespace(returncode=0, stdout='', stderr='') if a[0] == 'scp' else that(a, **k))
 ghi = os.path.join(T, 'ghi.md'); w(ghi, '**Cập nhật**\n- a\n\n**Đã sửa lỗi**\n- b\n\n**Lỗi phát hiện, chưa sửa**\n- c\n\n**Nguy cơ còn lại**\n- d')
 def day(ma, **k):
     a = types.SimpleNamespace(**{**dict(ma=ma, so='3.13', tom='Thử', ghi=ghi, duyet='Đẩy lên', cau_hinh=None, lan_dau=False), **k}); o = io.StringIO()
@@ -54,8 +55,13 @@ m = h(); r = day(m, lan_dau=True); l = open(os.path.join(C, 'LICH-SU-GOLIVE.md')
 kt('đẩy được, ghi lịch sử', r[0] == 0 and may['ban'][:8] == m and '**3.13 (đang chạy)**' in l and '| 3.12 |' in l and l.count('đang chạy') == 1 and l.index('## 3.13') < l.index('## 3.12'), (r, l))
 kt('gửi lịch sử lên máy sau khi lên', 'lich-su-golive.md' in may['lenh'][-1] and 'đã cập nhật' in r[1], may['lenh'][-1:]); kt('đẩy lại: báo không có gì mới', 'không có gì mới' in day('00000000')[1])
 r = v('moi', 'json', o=C); w(os.path.join(V('json'), 'du_an/msmile/du_an.json'), '{"a":1}'); g('commit', '-qam', 'json', o=V('json')); v('gop', o=V('json')); r = day(h(), so='3.14'); kt('đổi du_an.json mà thiếu --cau-hinh: chặn', r[0] and 'cau-hinh' in r[1], r)
-may['ma'] = 7; m = h(); r = day(m, so='3.14', cau_hinh=ghi); kt('máy chủ từ chối: không ghi lịch sử', r[0] and h() == m, r)
-may['ma'] = 0; may['ban'] = g('rev-parse', 'viec/ba'); r = day(h(), so='3.14', cau_hinh=ghi); kt('bản đang chạy có phần chưa gộp: chặn', r[0] and 'mất phần' in r[1], r)
+may['ma'] = 7; m = h(); r = day(m, so='3.14', cau_hinh=ghi); kt('máy chủ từ chối: không ghi lịch sử, nói rõ là chưa lên, máy đang ở bản nào', r[0] and h() == m and 'CHƯA lên bản này' in r[1] and may['ban'][:8] in r[1] and may['hoi'] == 1, r)
+# 28/12: len.sh trả mã khác 0 ở bước cuối dù bản mới đã chạy. Phải tin MA-BAN và /healthz thật, không tin mã thoát
+may['ma'] = 1; may['song'] = 503; may['len'] = 1; r = day(h(), so='3.14', cau_hinh=ghi); kt('đã thay mã nhưng chưa khỏe: báo cần xem ngay, không ghi lịch sử', r[0] and 'CẦN XEM NGAY' in r[1] and '503' in r[1] and h() == m, r)
+may['song'] = 200; may['dut'] = 255; r = day(h(), so='3.14', cau_hinh=ghi); kt('mất mạng, không hỏi được: nói là chưa rõ, không nói chưa lên', r[0] and 'CHƯA RÕ' in r[1] and 'CHƯA lên' not in r[1] and h() == m, r)
+may['dut'] = 0; r = day(h(), so='3.14', cau_hinh=ghi); l = g('show', 'main:LICH-SU-GOLIVE.md'); kt('mã 1 nhưng máy chủ đã ở bản mới và khỏe: đã lên, có cảnh báo, ghi lịch sử', r[0] == 0 and 'ĐÃ LÊN CRM THẬT bản 3.14' in r[1] and 'CÓ CẢNH BÁO' in r[1] and 'khach-crm mo-lai' in r[1] and '**3.14 (đang chạy)**' in l, r)
+may['ma'] = 0; may['chu'] = 'DA LEN\nCANH BAO: SAO LUU SAU KHI LEN HONG (ma 2)'; r = day(h(), so='3.15', cau_hinh=ghi); kt('mã 0 nhưng máy chủ có dòng cảnh báo: nhắc lại ở cuối', r[0] == 0 and 'SAO LUU SAU KHI LEN HONG' in r[1].split('ĐÃ LÊN CRM THẬT')[-1], r); may['chu'] = 'gia'; may['len'] = 0
+may['ma'] = 0; may['ban'] = g('rev-parse', 'viec/ba'); r = day(h(), so='3.16', cau_hinh=ghi); kt('bản đang chạy có phần chưa gộp: chặn', r[0] and 'mất phần' in r[1], r)
 kt('không sót thư mục tạm', 'tam-len' not in g('worktree', 'list')); print(f'{kq[0]}/{sum(kq)} đạt')
 def go(f, p, e): os.chmod(p, stat.S_IWRITE); f(p)
 shutil.rmtree(T, onexc=go); sys.exit(bool(kq[1]))

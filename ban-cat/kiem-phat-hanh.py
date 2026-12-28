@@ -17,10 +17,11 @@ def doi(s): return re.sub(r'(?<![\w.$}/])/(tmp|opt|root|run|var/lib|var/backups|
 GIA = {'systemctl': 'case $1 in is-active) cat M/dv;; start) echo active >M/dv;; stop) echo inactive >M/dv; echo dung >>M/so-lan-dung;; esac',
        'curl': 'S=000; if [ "$(cat M/dv)" = active ]; then if grep -rq CHETNGAY M/opt/crm-hai-phong/loi; then S=503; else S=200; fi; fi\ncase "$*" in *http_code*) printf %s $S;; *) [ $S = 200 ];; esac',
        'pgrep': 'case "$*" in *-c*) echo 4;; *) echo $PPID;; esac', 'flock': 'case "$*" in *true*) [ ! -f M/khoa-ban ];; *) echo "len $BAN" >>M/so-lan-chay;; esac', 'journalctl': 'echo nhat-ky-gia', 'chown': ':', 'sleep': '/usr/bin/sleep 0.05',
+       'tar': '/usr/bin/tar "$@"; K=$?; case "$1$2" in -czf*.tam) if [ -s M/tar-ma ]; then K=$(head -1 M/tar-ma); /usr/bin/sed -i 1d M/tar-ma; echo "tar: du_an/msmile/__pycache__: file changed as we read it" >&2; fi;; esac; exit $K',
        'install': 'for x; do a=$b; b=$x; done; cp "$a" "$b"', 'python3': 'cat >/dev/null; [ ! -f M/dem-hong ] && echo "an-cung 10 20 3000 4 5 ok"'}
 for d in ('tmp', 'opt/crm-hai-phong/loi', 'opt/crm-hai-phong/trung_tam', 'root', 'run', 'var/lib/crm-hai-phong/du_an/msmile', 'var/lib/crm-hai-phong/du-lieu/trung-tam', 'var/backups/crm-hai-phong', 'usr/local/sbin', 'bin'): os.makedirs(os.path.join(M, d))
 for k, v in GIA.items(): w(os.path.join(M, 'bin', k), '#!/bin/bash\n' + v.replace('M/', P + '/') + '\n')
-w(os.path.join(M, 'dv'), 'active\n'); w(os.path.join(M, 'opt/crm-hai-phong/chay.py'), ''); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/du_an.json'), '{"quan-tri-sua": 1}'); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/m.py'), 'cu')
+w(os.path.join(M, 'dv'), 'active\n'); w(os.path.join(M, 'usr/local/sbin/khach-crm'), f'#!/bin/bash\necho $1 >>{P}/khach-mo\n'); w(os.path.join(M, 'opt/crm-hai-phong/chay.py'), ''); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/du_an.json'), '{"quan-tri-sua": 1}'); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/m.py'), 'cu')
 mang = {'rot': [], 'goi': []}  # rot: [(mẫu lệnh, trước hay sau khi máy chủ làm, số lần)]
 def _rot(chu, luc):
     for r in mang['rot']:
@@ -42,7 +43,7 @@ def dem(f): return len(doc(os.path.join(M, f)).splitlines())
 # ---------- Kho giả ----------
 for f in ('loi/a.py', 'loi/b.py', 'trung_tam/t.py', 'du_an/msmile/m.py'): w(os.path.join(C, f), '\n'.join(f'x{i} = {i}' for i in range(30)) + '\n')
 w(os.path.join(C, 'chay.py'), ''); w(os.path.join(C, 'du_an/msmile/du_an.json'), '{}')
-w(os.path.join(BC, 'sao-luu/sao-luu-crm'), f'#!/bin/bash\necho du-lieu > {P}/var/backups/crm-hai-phong/crm-$(date +%F).tgz; echo da sao luu\n')
+w(os.path.join(BC, 'sao-luu/sao-luu-crm'), f'#!/bin/bash\n# tệp sao-hong: chỉ hỏng khi dịch vụ đang chạy, tức là lần sao lưu sau khi bản mới đã sống\nif [ -f {P}/sao-hong ] && [ "$(cat {P}/dv)" = active ]; then echo "tar: file changed as we read it"; exit 1; fi\necho du-lieu > {P}/var/backups/crm-hai-phong/crm-$(date +%F).tgz; echo da sao luu\n')
 for f in ('viec.py', 'phat_hanh.py', 'ph_so.py', 'ph_may.py', 'ph_len.py', 'ph_quay.py', 'chay_kiem.py'): shutil.copy(os.path.join(H, f), BC)
 for f in ('len.sh', 'quay-lai.sh', 'len-mot-lan.sh'): w(os.path.join(BC, f), doi(doc(os.path.join(H, f))))
 w(os.path.join(C, '.gitignore'), 'ban-cat/*.tgz\nban-cat/chot-*/\nban-cat/nhat-ky/\n__pycache__/\n')
