@@ -5,7 +5,7 @@ tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gá
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan
 tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
-tiep: quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
+tiep: phoi-hop-hai-ben, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
 
@@ -45,7 +45,7 @@ them | [[Thêm hạng mục]] | Ghi tên, thế nào là xong, người làm, h�
 dong | Một hạng mục | Bấm vào để xem chi tiết, lịch sử và các nút duyệt.
 :::
 
-Hạng mục chưa có người làm hiện [[Chưa bắt đầu]] và có nút [[Giao người]] ngay trên dòng. Chỉ khi đã giao, người làm và người điều phối mới thấy [[Gửi duyệt]]. Bật [[Gom theo giai đoạn]] thì bảng chia theo giai đoạn, bấm tên giai đoạn để thu gọn.
+Hạng mục chưa có người làm hiện [[Chưa bắt đầu]] và có nút [[Giao người]] ngay trên dòng. Chỉ khi đã giao, người làm và người điều phối mới thấy [[Gửi duyệt]]. Ô [[Gom theo]] chia bảng theo giai đoạn, người làm, bên làm hoặc loại, bấm tên nhóm để thu gọn.
 
 Chọn người làm xong, CRM tự tạo một phiếu trong Việc của tôi của người đó và báo chuông. Đổi hạn hay đổi người trong kế hoạch thì phiếu đổi theo. Người làm có thể bấm ngay trên phiếu, không cần mở dự án.
 

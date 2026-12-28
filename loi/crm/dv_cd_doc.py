@@ -43,7 +43,7 @@ def mot(x):
     cd.day_du(x, [c])
     het, minh = x.co('xem_het'), x.user['id']
     loc_hm, loc_bai, m = ('', '', []) if het else (' AND h.lam_id=?', ' AND viet_id=?', [minh])
-    return c | {'ds_hm': rows(x.db.execute(f"SELECT h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.tt<3 AND h.han<>'' AND h.han<? tre,h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai='' chua FROM dv_hm h WHERE h.bo=0 AND h.cd_id=?{loc_hm} ORDER BY h.tt=3,h.han='',h.han LIMIT 60", (hom_nay(), c['id'], *m))),
+    return c | {'ds_hm': rows(x.db.execute(f"SELECT h.id,h.ten,h.lam_id,h.lam_ngoai,h.han,h.tt,h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<? tre,h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai='' chua FROM dv_hm h WHERE h.bo=0 AND h.cd_id=?{loc_hm} ORDER BY h.tt=3,h.han='',h.han LIMIT 60", (hom_nay(), c['id'], *m))),
                 'ds_bai': rows(x.db.execute(f"SELECT id,ten,kenh,ngay,gio,tt,viet_id FROM dv_bai WHERE bo=0 AND cd_id=?{loc_bai} ORDER BY ngay='',ngay,gio LIMIT 60", (c['id'], *m))), 'lich_su': M.ds_nk(x.db, 'cd', c['id'])}
 
 

@@ -39,8 +39,8 @@
   const phanViec = async (ten, ...a) => { try { await taiJs('/tt/js/chuong-viec.js'); } catch (e) { return App.toast(e.message, 'loi'); } return App.TB[ten](...a); };
   const xuLy = (...a) => phanViec('_xuLy', ...a), xemViec = (t, sau) => phanViec('_xemViec', t, sau);
   const dong = t => html`<div class="tb-dong ${t.doc ? 'da' : 'moi'}" data-tin="${t.id}" data-muc="${t.muc}"><span class="tb-i ${t.mau}">${icon(t.icon)}</span>
-    <div><b>${t.tieu}</b>${t.nd ? html`<p>${t.nd}</p>` : ''}${t.viec ? html`<p class="tb-viec"><span class="tt ${VIEC[t.viec.tt][1]}">${VIEC[t.viec.tt][0]}</span>${t.viec.tt < 3 ? html`<span class="${t.viec.tre ? 'tre' : ''}">${t.viec.tre ? 'Trễ hạn' : 'Hạn'} ${fmt.ngayNgan(t.viec.han)}</span>` : ''}${t.viec.lui ? html`<span>Xin lùi tới ${fmt.ngayNgan(t.viec.lui.han)}</span>` : ''}</p>` : ''}</div><small><time>${khi(t.luc)}</time><span>${t.noi}</span></small>
-    <div class="tb-lam">${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${nutXuLy(t)}${t.duong ? html`<button type="button" class="nut be ${t.viec && !t.hoi ? 'chinh' : ''}" data-mo>${t.viec ? 'Xem việc' : t.nut || 'Mở'}</button>` : ''}${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}</div></div>`;
+    <div><b>${t.tieu}</b>${t.nd ? html`<p class="tb-nd">${t.nd}</p>` : ''}${t.viec ? html`<p class="tb-viec"><span class="tt ${VIEC[t.viec.tt][1]}">${VIEC[t.viec.tt][0]}</span>${t.viec.tt < 3 ? html`<span class="${t.viec.tre ? 'tre' : ''}">${t.viec.tre ? 'Trễ hạn' : 'Hạn'} ${fmt.ngayNgan(t.viec.han)}</span>` : ''}${t.viec.lui ? html`<span>Xin lùi tới ${fmt.ngayNgan(t.viec.lui.han)}</span>` : ''}</p>` : ''}</div>${!t.doc && !t.xac_nhan ? html`<button type="button" class="nut-icon tb-doc" data-doc title="Đánh dấu đã đọc" aria-label="Đánh dấu đã đọc: ${t.tieu}">${icon('xong')}</button>` : ''}
+    <div class="tb-lam"><small>${t.noi} · <time>${khi(t.luc)}</time></small>${t.xac_nhan && !t.doc ? html`<button type="button" class="nut be chinh" data-xn>${icon('xong')}Đã đọc</button>` : ''}${nutXuLy(t)}${t.duong ? html`<button type="button" class="nut be ${t.viec && !t.hoi ? 'chinh' : ''}" data-mo>${t.viec ? 'Xem việc' : t.nut || 'Mở'}</button>` : ''}</div></div>`;
   /* Chưa đọc lên trước, chia theo mức gấp; đã đọc gom theo ngày */
   const nhom = ds => {
     let cu = null;
@@ -55,6 +55,8 @@
     on(el, 'click', '[data-mo]', b => App.lam(b, async () => { const t = tin(b); await doc(t).catch(() => { }); if (t.viec) return xemViec(t, sau); dongBang(); di(t.duong); sau?.(true); }));
     on(el, 'click', '[data-xn]', b => App.lam(b, async () => { await doc(tin(b), true); sau?.(); }));
     on(el, 'click', '[data-xl]', b => { const t = tin(b); xuLy(b, b.dataset.xl, { v: t.viec, t }, sau); });
+    /* Bấm vào dòng: mở như bấm nút; tin không có chỗ mở thì bung hết chữ */
+    on(el, 'click', '.tb-dong', (r, e) => { if (e.target.closest('button, a') || String(getSelection())) return; const m = $('[data-mo]', r); if (m) m.click(); else $('.tb-nd', r)?.classList.toggle('het'); });
     on(el, 'click', '[data-doc]', b => App.lam(b, async () => { await doc(tin(b)); sau?.(); }));
   };
 

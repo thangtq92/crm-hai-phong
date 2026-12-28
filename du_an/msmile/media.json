@@ -1,0 +1,26 @@
+{
+ "nganh": "thoi_trang",
+ "cam_gia": true,
+ "cam": [
+  "che hết khuyết điểm",
+  "ai mặc cũng đẹp"
+ ],
+ "giong": "Gần gũi, nhanh, như người bán quen đang cầm bộ đồ cho khách xem. Nói size, chất vải, màu thật. Không chê vóc dáng.",
+ "duoc_noi": [],
+ "chua_chot": [
+  "Tên chất vải và thành phần từng mẫu: lấy theo nhãn trên sản phẩm",
+  "Bảng size chuẩn đang dùng",
+  "Chính sách đổi size"
+ ],
+ "duyet": "Người phụ trách dự án duyệt lời và bản cuối.",
+ "cong": {
+  "mac_thu": {
+   "diem": 5,
+   "vi_sao": "Khách của dự án hay ngại không vừa size, chưa ưng màu, hàng không giống ảnh: mặc thử trả lời cả ba"
+  },
+  "hoi_dap": {
+   "diem": 2,
+   "vi_sao": "Câu hỏi về size và màu lặp lại nhiều trong tin nhắn"
+  }
+ }
+}

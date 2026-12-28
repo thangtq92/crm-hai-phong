@@ -25,6 +25,7 @@
 .ns-tat .co-dd, .ns-tat td:nth-child(2) { opacity: .6; }
 
 @media (max-width: 860px) {
+  .tt-the { padding: 14px 16px; }
   .tt-ten { display: none; } .trang-tong-quan .o-so.chinh { grid-column: 1 / -1; } .bang.the .tq-tong { display: none !important; }
   /* Mỗi chỉ số một hàng: hôm nay bên trái, trong kỳ bên phải */
   .tq-bang:not(.mot-ky) td:nth-child(2) { order: 1; } .tq-bang:not(.mot-ky) td:nth-child(5) { order: 2; } .tq-bang:not(.mot-ky) td:nth-child(3) { order: 3; } .tq-bang:not(.mot-ky) td:nth-child(6) { order: 4; } .tq-bang:not(.mot-ky) td:nth-child(4) { order: 5; } .tq-bang:not(.mot-ky) td:nth-child(7) { order: 6; } .tq-bang:not(.mot-ky) td:nth-child(8) { order: 7; } .tq-bang:not(.mot-ky) td:nth-child(9) { order: 8; }

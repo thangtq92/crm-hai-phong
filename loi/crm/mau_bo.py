@@ -7,7 +7,7 @@ import datetime as dt
 import json
 import random
 
-from . import du_an, rules
+from . import du_an, media_bo_mau, rules
 from . import marketing as mkt
 from .diem import TOI_DA, xep_loai
 from .core import bay_gio, cai_dat, chen, cong_ngay, hom_nay, kich_ban, ngay_vn, rows
@@ -499,6 +499,7 @@ def them(db, ql, sale, ds=(), lop=None):
     rules.quet(db)
     _bo_lich(db, b)
     _marketing(db, b)
+    media_bo_mau.tao(db, ql['id'], sale)
     return len(ds) + len(b.ds)
 
 

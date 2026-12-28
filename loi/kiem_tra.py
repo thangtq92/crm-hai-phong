@@ -105,6 +105,17 @@ class Nhom:
         else:
             self.tmp.cleanup()
             raise RuntimeError(f'Máy chủ thử không mở được, mã {self.sv.returncode}. Chạy server.py bằng tay để xem lỗi')
+        try:
+            self._nguoi_thu()
+        except BaseException:  # hỏng lúc này thì __exit__ không chạy: tự tắt máy chủ thử, đừng để lại chạy mãi
+            self.sv.kill()
+            self.sv.wait()
+            self.tmp.cleanup()
+            raise
+        return self
+
+    def _nguoi_thu(self):
+        """Tạo quản lý, hai sale và hàng mẫu."""
         self.ql, self.s1, self.s2, self.la = (May(self.port) for _ in range(4))
         self.mk = secrets.token_urlsafe(12)
         self.ql.post('setup', name='Quản lý', username='quanly', password=self.mk)
@@ -115,7 +126,6 @@ class Nhom:
         for ma, ten, gia in HANG_THU:
             self.sql('INSERT OR IGNORE INTO san_pham(ma,ten,ngan,gia) VALUES(?,?,?,?)', ma, ten, ten, gia)
         self.sql('UPDATE san_pham SET gia_duyet=1')
-        return self
 
     def _mo_may(self):
         """Mở máy chủ thử, chờ tới khi chính nó trả lời và đã tạo xong bảng trong dữ liệu của nhóm này."""
