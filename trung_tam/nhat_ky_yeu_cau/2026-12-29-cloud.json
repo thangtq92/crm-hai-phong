@@ -194,7 +194,7 @@
   "id": "cloud-2912-mo-hai-cho",
   "luc": "2026-12-29T00:57",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "sao 2 cái này không được, tôi cần làm gì để mở ra (đưa lên Golive, xem dữ liệu thật và Sổ lỗi từ cloud)\nBổ sung: Đồng ý cả hai",
   "ket_qua": "Làm khóa chỉ đọc cho cloud xem Sổ lỗi, tốc độ, CPU, RAM. Ghi quy tắc cho cloud gộp vào bản chính khi kiểm đạt và máy chủ đã cài phần tự lấy bản.",
   "loai_vd": "cho",
@@ -208,13 +208,15 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T02:15"
    },
    {
     "ten": "Tạo khóa, nối cloud",
-    "luc": ""
+    "luc": "2026-12-29T02:15"
    }
-  ]
+  ],
+  "ban": "3.86",
+  "xong_luc": "2026-12-29T02:15"
  },
  {
   "phien": "Cloud 29/12",
@@ -372,6 +374,111 @@
    {
     "ten": "Mở thêm 12 luồng",
     "luc": "2026-12-29T02:05"
+   },
+   {
+    "ten": "Ghép, kiểm, đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-hai-phien",
+  "luc": "2026-12-29T02:08",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "dang",
+  "hoi": "Tạo phiên mới 20 luồng máy mới để xử lý song song các việc đang tồn\nBổ sung: tạo tiếp 2 phiên nữa mỗi phiên 20 luồng, máy tốt nhất",
+  "ket_qua": "Đã mở 3 phiên cloud: tự làm thay người, soát lỗi mọi màn, kiểm lại nhánh đã xong.",
+  "loai_vd": "cho",
+  "van_de": "Không chọn được máy mạnh hơn cho phiên cloud.",
+  "giai_phap": "Chia việc cho nhiều phiên, một phiên này gom và ghép để không đụng nhau.",
+  "tien_trinh": [
+   {
+    "ten": "Mở phiên, giao việc",
+    "luc": "2026-12-29T02:12"
+   },
+   {
+    "ten": "Gom kết quả, ghép vào bản sau",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-bao-gio",
+  "luc": "2026-12-29T02:15",
+  "nhom": "golive",
+  "kieu": "hoi",
+  "tt": "xong",
+  "hoi": "Bao giờ bạn xong toang bộ các yêu",
+  "ket_qua": "Báo dự kiến khoảng 5 giờ sáng 29/12, chưa tính lúc chờ bấm duyệt bản.",
+  "loai_vd": "khong",
+  "van_de": "Bản đụng tệp quyền phải chờ bấm duyệt nên giờ lên thật không chắc.",
+  "giai_phap": "Bật mức Tự lên tất cả sau khi cài lại phần tự lấy bản.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-29T02:16"
+   }
+  ],
+  "xong_luc": "2026-12-29T02:16"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-ty-le-hoan",
+  "luc": "2026-12-29T02:21",
+  "nhom": "tinh_nang",
+  "kieu": "yeu_cau",
+  "tt": "cho_len",
+  "hoi": "Tỷ lệ hoàn lấy số của POS Cake, cảnh báo số điện thoại hoàn nhiều\nBổ sung: Hoàn Đổi gồm đơn gốc bị trả về để đổi, đơn đổi gửi đi vẫn nằm ở mục giao hàng. Đúng",
+  "ket_qua": "Cột tỷ lệ hoàn chỉ dùng số POS Cake, số hoàn nhiều hiện đỏ kèm chữ. Hoàn Đổi giữ như đã xác nhận.",
+  "loai_vd": "cho",
+  "van_de": "Số nào POS Cake chưa biết thì không có tỷ lệ.",
+  "giai_phap": "Hiện gạch ngang, không đoán từ số riêng của CRM.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa, kiểm",
+    "luc": "2026-12-29T02:26"
+   },
+   {
+    "ten": "Đưa lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2912-phong-claude",
+  "luc": "2026-12-29T02:28",
+  "nhom": "golive",
+  "kieu": "yeu_cau",
+  "tt": "dang",
+  "hoi": "Tôi cần gấp 1 hệ thống tương tự dành cho việc AI Claude xử lý trực quan, ưu tiên luồng mới xử lý",
+  "ket_qua": "Đang làm màn Phòng Claude: hình phòng máy, đồng hồ, việc vừa diễn ra, bảng từng luồng.",
+  "loai_vd": "cho",
+  "van_de": "CRM không tự biết phiên cloud đang làm gì.",
+  "giai_phap": "Phiên cloud tự gửi tiến độ bằng khóa chỉ ghi được tiến độ.",
+  "tien_trinh": [
+   {
+    "ten": "Chia hai luồng dữ liệu và hình",
+    "luc": "2026-12-29T02:28"
    },
    {
     "ten": "Ghép, kiểm, đưa lên",
