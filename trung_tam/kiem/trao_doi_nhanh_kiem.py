@@ -53,6 +53,15 @@ with May(8993) as m:
         truoc = f"&truoc={r['ds'][0]['id']}"
     kt('lật hết các trang tin cũ: không sót, không trùng, đúng thứ tự', len(het) == len(set(het)) == 91 and het == sorted(het) and het[1:] == nhan and trang == 3, [len(het), trang, chan, [i for i in nhan if i not in het]])
     print('  bị chặn gửi dồn rồi gửi lại:', chan)
+    gui_ngay = gui
+
+    def gui(u, nd, **k):  # vừa gửi 90 tin nên có thể còn chạm mức chặn gửi dồn: chờ rồi gửi lại cùng khóa
+        k.setdefault('khoa', os.urandom(12).hex())
+        for _ in range(45):
+            if (r := gui_ngay(u, nd, **k))[0] != 429:
+                break
+            time.sleep(1.5)
+        return r
 
     goc = gui(a, 'Tin gốc để trả lời')[1]['tin']['id']
     s, r = gui(b, 'Trả lời đây', trich=goc)
@@ -63,7 +72,7 @@ with May(8993) as m:
     kt('tin gốc thu hồi thì đoạn trích không còn chữ', t.get('xoa') == 1 and 'nd' not in t, t)
     kt('không trích được tin đã thu hồi', gui(b, 'Lại trả lời', trich=goc)[0] == 400)
     q = a.post(T + 'rieng', {'nguoi': 7})[1]['phong']['id']
-    kin = a.post(T + 'gui', {'p': q, 'nd': 'Chuyện riêng với người khác', 'khoa': 'abcdefabcdefabcdefabcdef'})[1]['tin']['id']
+    kin = gui(a, 'Chuyện riêng với người khác', p=q, khoa='abcdefabcdefabcdefabcdef')[1]['tin']['id']
     s1, s2 = gui(b, 'Trích lén', trich=kin)[0], gui(a, 'Trích từ phòng khác', trich=kin)[0]
     kt('không trích được tin của phòng khác', s1 == 404 and s2 == 400, [s1, s2])
 
