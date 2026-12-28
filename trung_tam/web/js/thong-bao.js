@@ -21,12 +21,15 @@
 
   /* ---------- Thông báo của tôi ---------- */
   const daNhan = async (el, q) => {
-    const loc = TB.LOC.some(l => l[0] === q.loc) ? q.loc : 'tat', trang = +q.trang || 1, moi = soDong(), D = await api.get('/tt/api/tb', { loc, trang, moi });
+    let trang = +q.trang || 1; const loc = TB.LOC.some(l => l[0] === q.loc) ? q.loc : 'tat', moi = soDong(), lay = t => api.get('/tt/api/tb', { loc, trang: t, moi });
+    let D = await lay(trang); if (!D.ds.length && D.tong) D = await lay(trang = Math.ceil(D.tong / moi)); /* đọc hết trang cuối của bộ lọc: lùi về trang còn tin */
     const di = them => App.diToi('thong-bao', Object.fromEntries(Object.entries({ loc: q.loc, ...them }).filter(([, v]) => v)));
     TB.dat(D);
     ve(el, html`<section class="khoi tb-hop"><div class="tb-dau"><div class="tab" role="group" aria-label="Lọc">${TB.LOC.map(([k, t]) => html`<button type="button" data-loc="${k}" aria-pressed="${String(k === loc)}">${t}${TB.so(k, D)}</button>`)}</div>
         ${D.chua ? html`<button type="button" class="nut" data-het title="Đánh dấu đã đọc hết">${icon('xong')}Đã đọc hết</button>` : ''}</div>
       ${D.ds.length ? html`${phanTrang({ tong: D.tong, trang, moi })}${TB.nhom(D.ds)}` : trong(TB.HET[loc], 'Việc mới sẽ hiện ở đây và ở chuông góc trên.')}</section>`);
+    /* Tin đã đọc ở nơi khác (bảng chuông, thẻ khác, vừa mở link): vẽ lại để danh sách khớp số trên chuông. Chờ một nhịp vì bấm đọc ngay ở đây thì màn đã tự vẽ lại */
+    TB.khop = r => { if (r.chua < D.chua) setTimeout(() => { if (el.isConnected && !document.hidden && location.hash.startsWith('#thong-bao') && !$('dialog[open],.menu')) App.lamMoi(); }, 300); };
     TB.gan(el, () => D.ds, roi => roi || App.lamMoi());
     on(el, 'click', '[data-loc]', b => di({ loc: b.dataset.loc === 'tat' ? '' : b.dataset.loc }));
     on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({ trang: '' }));
