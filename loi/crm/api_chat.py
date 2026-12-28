@@ -7,7 +7,7 @@ import secrets
 import threading
 import time
 
-from . import don_pos
+from . import don_pos, quyen
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import ai_chat as ai, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
@@ -40,6 +40,9 @@ def _loc_them(x):
         them('COALESCE(h.nhan,h.uid,c.owner_id)=?', x.user['id'])
     elif g('nguoi') == 'chua':
         them('COALESCE(h.nhan,h.uid,c.owner_id) IS NULL')
+    elif g('nguoi') == 'ql':
+        s, a = quyen.loc_quan_ly(x.db, 'COALESCE(h.nhan,h.uid,c.owner_id)')
+        them(s, *a)
     elif g('nguoi'):
         them('COALESCE(h.nhan,h.uid,c.owner_id)=?', doc_int(g('nguoi'), 'Nhân viên'))
     if g('loai') in ('INBOX', 'COMMENT'):

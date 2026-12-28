@@ -12,7 +12,7 @@ with May360(0) as m:
     kt = m.kt
     m.gio(NAY + 'T09:00:00')
     for ma in ('mot', 'hai', 'ba', 'bon'):
-        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6)]) | ({'nguon': dict(ten='POS', luc=NAY + 'T08:50:00', chu='POS, lúc 08:50', cho=dict(so=2, tien=9, chu='Chờ xác nhận: 2 đơn'))}))
+        m.ghi_so(ma, goi([ng(1, 'Quản lý cũ', tien=5_000_000, don=4), ng(2, 'Người chưa nối', tien=9_000_000, don=6), ng(3, 'Người cấp quản lý', tien=99_000_000, don=9, ql=True)]) | ({'nguon': dict(ten='POS', luc=NAY + 'T08:50:00', chu='POS, lúc 08:50', cho=dict(so=2, tien=9, chu='Chờ xác nhận: 2 đơn'))}))
     chu, a = m.nguoi('chu'), m.nguoi('a')
     T = '/tt/api/'
 
@@ -41,6 +41,7 @@ with May360(0) as m:
     sale = vc['sale']['ds']
     kt('Doanh số: cộng theo người qua mọi dự án, xếp từ cao xuống', sale and not vc['sale']['mau'] and [d['hang'] for d in sale] == list(range(1, len(sale) + 1)) and sorted((d['tien'] for d in sale), reverse=True) == [d['tien'] for d in sale], sale)
     kt('Người chưa nối tài khoản vẫn được tính, gộp theo tên', any(d['ten'] == 'Người chưa nối' and d['tien'] == 36_000_000 and d['don'] == 24 for d in sale), sale)
+    kt('Cấp quản lý của dự án không đứng trong xếp hạng sale', not any('cấp quản lý' in d['ten'] for d in sale), sale)
     kt('Tiền của người khác bị che với nhân viên', va['sale']['ds'] and all(d['tien'] is None and d['don'] is None for d in va['sale']['ds'] if d['tk'] != a.get(T + 'toi')[1]['user']['id']), va['sale']['ds'])
     kt('Tên và thứ hạng thì ai cũng thấy như nhau', [(d['hang'], d['ten']) for d in va['sale']['ds']] == [(d['hang'], d['ten']) for d in sale])
     kt('Không quá năm người mỗi mặt', all(len(x['ds']) <= 5 for x in vc.values()))

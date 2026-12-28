@@ -2,7 +2,7 @@
 import calendar
 import datetime as dt
 
-from . import du_an
+from . import du_an, quyen
 from .core import Loi, cong_ngay, doc_int, doc_ngay, hom_nay
 from .doanh_so import DON, MUA  # noqa: F401  các báo cáo con lấy từ đây
 
@@ -69,9 +69,11 @@ class Ky:
     """k = Ky(x); k.tu, k.den, k.so_ngay, k.ai (None = cả đội), k.truoc = (từ, đến) của kỳ trước.
     k.trong('o.created') -> ('o.created>=? AND o.created<?', [từ, đến+1]) dùng được chỉ mục; k.trong(cột, truoc=True) cho kỳ trước.
     k.cua('o.user_id') -> ('', []) hoặc (' AND COALESCE(o.user_id,0)=?', [id])."""
-    def __init__(self, x):
+    def __init__(self, x, gom=False):
+        """gom: nhận thêm owner=ql (cả cấp quản lý), khi đó k.ai = 'ql'."""
         self.tu, self.den, self.so_ngay = _ky(x.q)
-        self.ai = _nguoi(x)
+        self.ql = quyen.loc_quan_ly(x.db, '{}') if gom and x.q.get('owner') == 'ql' and x.co('xem_het') else None
+        self.ai = 'ql' if self.ql else _nguoi(x)
         self.truoc = _ky_truoc(self.tu, self.den, self.so_ngay)
 
     def trong(self, cot, truoc=False):
@@ -79,6 +81,8 @@ class Ky:
         return f'{cot}>=? AND {cot}<?', [a, cong_ngay(b, 1)]
 
     def cua(self, cot):
+        if self.ql:
+            return ' AND ' + self.ql[0].format(cot), [*self.ql[1]]
         return ('', []) if self.ai is None else (f' AND COALESCE({cot},0)=?', [self.ai])
 
     def ngay(self):

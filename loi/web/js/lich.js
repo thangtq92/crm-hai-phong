@@ -40,7 +40,7 @@
       /* Khoảng ngày của danh sách đang mở */
       const khoangDS = () => { const nay = homNay(); return st.muc === 'qua' ? { den: congNgay(nay, -1) } : st.muc === 'toi' ? { tu: congNgay(nay, 1), den: congNgay(nay, 7) } : { tu: st.ngay, den: st.ngay }; };
 
-      ve(el, html`<div class="dau"><h1>Lịch chăm sóc</h1>${het ? nvChon('owner', Number(st.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}
+      ve(el, html`<div class="dau"><h1>Lịch chăm sóc</h1>${het ? chon('owner', dsSale(st.owner), maSale(st.owner), { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}
           ${ghi ? html`<button type="button" class="nut chinh lich-nut-them" data-them aria-label="Thêm việc">${icon('them')}<span>Thêm việc</span></button>` : ''}</div>
         <div data-host-han></div>
         <div class="lich-dieu-khien"><div class="lich-thanh"><button type="button" class="nut-icon" data-buoc="-1" title="Trước" aria-label="Trước">${icon('trai')}</button><h2 aria-live="polite"></h2><button type="button" class="nut-icon" data-buoc="1" title="Sau" aria-label="Sau">${icon('phai')}</button>

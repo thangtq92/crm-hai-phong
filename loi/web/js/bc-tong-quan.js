@@ -56,7 +56,7 @@
           ['Hoàn, hủy', `${fmt.so(a.hoan_trong_ky)} đơn`, a.hoan_trong_ky || b.hoan_trong_ky ? html`${a.tien_hoan ? BD.tienGon(a.tien_hoan) + ' ' : ''}${doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true })}` : '', `Đơn bị hủy hoặc hoàn trong kỳ, kể cả đơn đã tạo từ kỳ trước, trị giá ${fmt.tien(a.tien_hoan)}`],
         ])}`);
 
-      const nv = App.co('xem_het') && !st.owner ? d.theo_sale.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.lien_he)) : [], dNV = den('nhan-su'), dHQ = den('hieu-qua'), dKH = den('khach-hang');
+      const [sale, ql] = tachQL(d.theo_sale, ['doanh_thu', 'so_don']), nv = App.co('xem_het') && !st.owner ? sale.filter(x => x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.lien_he)) : [], dNV = den('nhan-su'), dHQ = den('hieu-qua'), dKH = den('khach-hang');
       const nguonKhach = kieu => {
         const cd = kieu === 'chien_dich', ds = (cd ? d.theo_chien_dich : d.theo_nguon).filter(x => x.data_moi || x.doanh_thu).sort((x, y) => y.doanh_thu - x.doanh_thu || y.data_moi - x.data_moi);
         /* Dải chia đủ mọi nguồn; dòng chữ kể năm nguồn đứng đầu, phần gộp trong dải màu xám */
@@ -66,7 +66,7 @@
       /* Ba người đầu đứng bục, còn lại là thanh so với người đứng đầu */
       const phuNV = x => html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, xep = [...nv].sort((x, y) => y.doanh_thu - x.doanh_thu), buc = Hinh.buc(xep.map(x => ({ ten: x.name, dd: ddNV(x.id), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), phu: phuNV(x), href: den('nhan-su', { owner: x.id }) }))), sau = buc ? xep.slice(xep.slice(0, 3).filter(x => x.doanh_thu > 0).length) : xep;
       const cum = coGi || nv.length || a.viec_qua_han ? [
-        nv.length ? khoi('Nhân viên', dNV, html`${buc}${sau.length ? dsNgang(sau.map(x => ({ dd: ddNV(x.id), ten: x.name, so: x.doanh_thu, phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`, <span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, href: den('nhan-su', { owner: x.id }) })), { dang: BD.tienGon, max: xep[0].doanh_thu, top: buc ? 2 : TOP }, dNV) : ''}`) : '',
+        nv.length ? khoi('Nhân viên', dNV, html`${buc}${sau.length ? dsNgang(sau.map(x => ({ dd: ddNV(x.id), ten: x.name, so: x.doanh_thu, phu: html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`, <span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}`, href: den('nhan-su', { owner: x.id }) })), { dang: BD.tienGon, max: xep[0].doanh_thu, top: buc ? 2 : TOP }, dNV) : ''}${ghiQL(ql)}`) : '',
         khoi('Phễu khách mới', dHQ, a.data_moi ? Hinh.pheu(d.pheu.map(x => ({ ten: x.name, so: x.so }))) : rong('Kỳ này chưa có khách mới')),
         khoi('Nguồn khách', dHQ, html`<div data-nguon>${nguonKhach('nguon')}</div>`, html`<div class="tab" role="group" aria-label="Xem theo"><button type="button" data-nhom="nguon" aria-pressed="true">Nguồn</button><button type="button" data-nhom="chien_dich" aria-pressed="false">Chiến dịch</button></div>`),
         khoi('Lý do chưa mua', dKH, d.ly_do.length ? dsNgang(d.ly_do.map(x => ({ ten: x.name, so: x.so, mau: 'var(--m2)' })), {}, dKH) : rong('Chưa ghi lý do nào cho khách mới trong kỳ')),

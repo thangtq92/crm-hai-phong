@@ -44,8 +44,8 @@ def _khop(t, ten, du_an, dung, phai_co_pos=False):
     ok(f'{ten}: Doanh số', (d['doanh_thu'], d['so_don'], d['tb_don'], d['hoan_huy'], d['tien_hoan'], d['da_giao'], d['tien_lai']) == (*cap, tb, bo, dung['tien_bo'], dung['da_giao'], dung['mua_lai']), d)
     n = lay('bao_cao/nhan_su')[1]
     ok(f'{ten}: Nhân sự cả đội', (n['tong']['doanh_thu'], n['tong']['so_don'], n['tong']['tb_don']) == (*cap, tb), n['tong'])
-    ok(f'{ten}: Nhân sự, các dòng và dòng Chưa rõ người bán cộng lại bằng tổng', all(sum(r[k] for r in n['ds']) + n['chua_ro'][k] == n['tong'][k] for k in ('doanh_thu', 'so_don')), n['chua_ro'])
-    ok(f'{ten}: khách chốt ở Nhân sự bằng Dashboard', sum(r['chot'] for r in n['ds']) == sum(r['chot'] for r in b['theo_sale'] if r['id']), [(r['name'], r['chot']) for r in n['ds']])
+    ok(f'{ten}: Nhân sự, các dòng và dòng Chưa rõ người bán cộng lại bằng tổng', all(sum(r[k] for r in n['ds']) + (n['quan_ly'] or {}).get(k, 0) + n['chua_ro'][k] == n['tong'][k] for k in ('doanh_thu', 'so_don')), n['chua_ro'])
+    ok(f'{ten}: khách chốt ở Nhân sự bằng Dashboard', sum(r['chot'] for r in n['ds']) + (n['quan_ly'] or {}).get('chot', 0) == sum(r['chot'] for r in b['theo_sale'] if r['id']), [(r['name'], r['chot']) for r in n['ds']])
     s = lay('bao_cao/san_pham')[1]['tong']['nay']
     ok(f'{ten}: Sản phẩm, tiền hàng cộng phí giao', (s['tien'] + s['ship'], s['so_don']) == cap, s)
     x = lay('don')[1]

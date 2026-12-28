@@ -52,14 +52,14 @@
 
   function veDoi(than, d, st) {
     const co = d.ds.filter(coSo), chuaCo = d.ds.filter(n => !coBang(n)), doi = d.doi, cu = d.doi_truoc;
-    if (!d.ds.length && !d.chua_ro.doanh_thu) { ve(than, trong('Chưa có nhân viên bán hàng', 'Thêm nhân viên trong Cài đặt rồi chia khách để có số.')); return; }
+    if (!d.ds.length && !d.chua_ro.doanh_thu && !d.quan_ly) { ve(than, trong('Chưa có nhân viên bán hàng', 'Thêm nhân viên trong Cài đặt rồi chia khách để có số.')); return; }
     /* Đọc nhanh cả đội */
     const dau1 = [...co].sort((a, b) => b.doanh_thu - a.doanh_thu)[0], treNhat = [...d.ds].sort((a, b) => b.qua_han - a.qua_han)[0], tongTre = d.ds.reduce((t, n) => t + (n.qua_han || 0), 0), lechHen = doi.dung != null && cu.dung != null ? Math.round(doi.dung - cu.dung) : 0;
     const ket = BD.ket([dau1?.doanh_thu && co.length > 1 ? { muc: 'tot', chu: `${tenGon(dau1.name)} dẫn đầu doanh thu`, phu: `${BD.tienGon(dau1.doanh_thu)}, ${fmt.pt(dau1.doanh_thu, d.tong.doanh_thu)} của cả đội`, nut: { nguoi: dau1.id } } : null,
       tongTre ? { muc: 'xau', chu: `Nhân viên còn ${fmt.so(tongTre)} việc quá hạn`, phu: `Nhiều nhất: ${tenGon(treNhat.name)}, ${fmt.so(treNhat.qua_han)} việc`, nut: { nguoi: treNhat.id } } : null,
       Math.abs(lechHen) >= 5 ? { muc: lechHen > 0 ? 'tot' : 'y', chu: `Làm đúng hẹn ${lechHen > 0 ? 'tăng' : 'giảm'} ${Math.abs(lechHen)} điểm`, phu: `Kỳ này ${nhin('dung', doi.dung)}, kỳ trước ${nhin('dung', cu.dung)}` } : null]);
-    ve(than, html`${co.length || d.chua_ro.doanh_thu ? '' : st.rong('nhân viên nào có số')}<div class="dai-so">
-        ${oSo({ ten: 'Doanh thu cả đội', so: fmt.tien(d.tong.doanh_thu), chinh: true, doi: doiKy(d.tong.doanh_thu, d.tong_truoc.doanh_thu), phu: `${fmt.so(d.tong.so_don)} đơn, ${d.so_nguoi} người bán`, giai: `${CS.doanh_thu.giai}. Gồm cả đơn chưa rõ người bán: ${fmt.tien(d.chua_ro.doanh_thu)}` })}
+    ve(than, html`${co.length || d.chua_ro.doanh_thu || d.quan_ly?.doanh_thu ? '' : st.rong('nhân viên nào có số')}<div class="dai-so">
+        ${oSo({ ten: 'Doanh thu cả đội', so: fmt.tien(d.tong.doanh_thu), chinh: true, doi: doiKy(d.tong.doanh_thu, d.tong_truoc.doanh_thu), phu: `${fmt.so(d.tong.so_don)} đơn, ${d.so_nguoi} người bán`, giai: `${CS.doanh_thu.giai}. Gồm cả đơn chưa rõ người bán: ${fmt.tien(d.chua_ro.doanh_thu)}${d.quan_ly?.doanh_thu ? `, đơn của quản lý: ${fmt.tien(d.quan_ly.doanh_thu)}` : ''}` })}
         ${['ty_le', 'lh_ngay', 'dung', 'diem'].map(k => oCs(k, doi, cu, k === 'lh_ngay' ? { ten: 'Liên hệ mỗi người, ngày' } : {}))}</div>
       ${ket}<div class="o-luoi">
         <section class="khoi r8"><div class="khoi-dau">${BD.tieu('Xếp hạng')}<div class="tab" role="group" aria-label="Xếp theo">${HANG.map((k, i) => html`<button type="button" data-hang="${k}" title="${CS[k].giai}" aria-pressed="${String(!i)}">${k === 'dt_khach' ? 'Mỗi khách' : CS[k].ten}</button>`)}</div></div><div data-ve-hang></div></section>
@@ -83,17 +83,18 @@
     hang('doanh_thu');
     on(than, 'click', '[data-hang]', b => { bam(than, '[data-hang]', b); hang(b.dataset.hang); });
 
-    const coChua = d.chua_ro.so_don || d.chua_ro.doanh_thu;
+    const coChua = d.chua_ro.so_don || d.chua_ro.doanh_thu, coQL = !!d.quan_ly && coBang(d.quan_ly);
     let nhom = 'ban', xep = 'doanh_thu', xuoi = false;
     const bang = () => {
       const cot = NHOM[nhom][1], gt = n => n[xep] ?? (xuoi ? Infinity : -Infinity), ds = d.ds.filter(coBang).sort((a, b) => (xuoi ? 1 : -1) * (gt(a) === gt(b) ? 0 : gt(a) - gt(b)) || a.name.localeCompare(b.name, 'vi'));
+      if (coQL) ds.push({ ...d.quan_ly, chua: 1, giai: 'Người cấp quản lý gom một dòng, có trong tổng, không xếp hạng cùng sale' });
       /* Luôn đứng cuối, để cộng cột Đơn và Doanh thu bằng tổng cả đội */
       if (nhom === 'ban' && coChua) ds.push({ id: 0, chua: 1, name: 'Chưa rõ người bán', ...d.chua_ro });
       App.chiaTrang(lamMoiO($('[data-ve-bang]', than)), ds, tr => html`<div class="bang the bc-nhan-su-bang"><table><thead><tr><th>Nhân viên</th>${cot.map(k => html`<th class="phai-chu" aria-sort="${xep === k ? (xuoi ? 'ascending' : 'descending') : 'none'}"><button type="button" data-xep="${k}" title="${CS[k].giai}">${CS[k].ten}</button></th>`)}</tr></thead>
-        <tbody>${tr.map(n => n.chua ? html`<tr><td class="dau-the" title="Đơn không ghi người bán, hoặc người bán ở nơi khác chưa nối với tài khoản CRM"><b class="mo">${n.name}</b></td>${cot.map(k => html`<td class="phai-chu so" data-nhan="${CS[k].ten}">${nhin(k, n[k])}</td>`)}</tr>` : html`<tr data-id="${n.id}" data-nguoi="${n.id}"><td class="dau-the"><button type="button" class="co-dd">${ddNV(n.id)}<b class="cat">${tenGon(n.name)}</b></button></td>
+        <tbody>${tr.map(n => n.chua ? html`<tr><td class="dau-the" title="${n.giai || 'Đơn không ghi người bán, hoặc người bán ở nơi khác chưa nối với tài khoản CRM'}"><b class="mo">${n.name}</b></td>${cot.map(k => html`<td class="phai-chu so" data-nhan="${CS[k].ten}">${nhin(k, n[k])}</td>`)}</tr>` : html`<tr data-id="${n.id}" data-nguoi="${n.id}"><td class="dau-the"><button type="button" class="co-dd">${ddNV(n.id)}<b class="cat">${tenGon(n.name)}</b></button></td>
           ${cot.map(k => html`<td class="phai-chu so ${k === 'qua_han' && n[k] ? 'qua-han' : ''}" data-nhan="${CS[k].ten}">${k === xep && !it(k, n) && n[k] && CS[k].dang !== 'le' ? BD.oVach(nhin(k, n[k]), n[k], CS[k].dang === 'pt' ? 100 : Math.max(...ds.map(x => x[k] || 0))) : it(k, n) ? html`<span class="mo" title="${giaiIt(k, n)}">${nhin(k, n[k])}<small>ít ${CS[k].mau[2]}</small></span>` : nhin(k, n[k])}</td>`)}</tr>`)}${co.length > 1 ? html`<tr class="dong-tong"><td class="dau-the">Trung bình đội</td>${cot.map(k => html`<td class="phai-chu so" data-nhan="${CS[k].ten}">${CS[k].dang === 'so' ? le1(doi[k]) : nhin(k, doi[k])}</td>`)}</tr>` : ''}</tbody></table></div>`);
     };
-    if (coChua || d.ds.some(coBang)) bang(); else ve($('[data-ve-bang]', than), html`<p class="mo">Kỳ này chưa ai có số.</p>`);
+    if (coChua || coQL || d.ds.some(coBang)) bang(); else ve($('[data-ve-bang]', than), html`<p class="mo">Kỳ này chưa ai có số.</p>`);
     on(than, 'click', '[data-nhom]', b => { bam(than, '[data-nhom]', b); nhom = b.dataset.nhom; xep = { ban: 'doanh_thu', cham: 'qua_han', chat: 'diem' }[nhom]; xuoi = false; bang(); });
     on(than, 'click', '[data-xep]', b => { const k = b.dataset.xep; xuoi = xep === k && !xuoi; xep = k; bang(); $(`[data-xep="${k}"]`, than)?.focus(); });
 

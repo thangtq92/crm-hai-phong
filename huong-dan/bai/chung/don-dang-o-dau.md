@@ -52,6 +52,8 @@ page | [[Tất cả Page]] | Mở ra là thấy mã đang chọn có bao nhiêu 
 tt | Hàng ô tình trạng | Mã đang chọn có bao nhiêu đơn chờ gửi, đã nhận, đã hoàn. Bấm một ô để chỉ xem đơn ở tình trạng đó.
 sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Chỉ người xem được đơn cả nhóm mới có ô này.
 bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để bỏ mã đó.
+sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Đơn do quản lý chốt nằm ở mục [[Quản lý]] cuối danh sách. Chỉ người xem được đơn cả nhóm mới có ô này.
+bo | Điều kiện đang lọc | Bấm dấu x để bỏ.
 :::
 
 1. Chọn khoảng ngày cần xem.

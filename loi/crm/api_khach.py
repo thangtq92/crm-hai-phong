@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
+from . import api_anh, cho_hang, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, quyen, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -31,6 +31,9 @@ def _loc(x):
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
         ts.append(x.user['id'])
+    elif x.q.get('owner') == 'ql':
+        s, ts = quyen.loc_quan_ly(x.db, 'c.owner_id')
+        dk.append(s)
     elif x.q.get('owner'):
         o = doc_int(x.q['owner'], 'Nhân viên')
         dk.append('c.owner_id=?' if o else 'c.owner_id IS NULL')

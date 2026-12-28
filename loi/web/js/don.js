@@ -308,7 +308,7 @@
       const coNV = App.co('xem_het'), so = (s, mac) => /^[1-9]\d{0,6}$/.test(s || '') ? +s : mac;
       const loc = {
         khach: so(q.khach, ''), status: q.status in MUC ? q.status : MUC_CU[q.status] || '', loc: LOC.includes(q.loc) || coPos() && (LOC_POS.includes(q.loc) || /^buoc_(\d+|khac)$/.test(q.loc)) ? q.loc : '', q: q.q || (so(q.khach, '') ? '' : q.khach) || '',
-        owner: coNV ? so(q.owner, '') : '', cua_hang: q.cua_hang || '',
+        owner: coNV ? maSale(q.owner) : '', cua_hang: q.cua_hang || '',
         kenh: q.kenh || '', page: q.page || '', ma_sp: q.ma_sp || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: ['viettel', 'vina', 'mobi', 'khac'].includes(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
       };
       /* 'het' = mọi ngày. Đường dẫn tới đơn của một khách, một đơn, một trạng thái hay việc cần xử lý mà không nói kỳ thì xem mọi ngày, còn lại là Hôm nay */
@@ -334,7 +334,7 @@
       const veKy = () => {
         const giu = $('.don-loc', el), o1 = document.activeElement, cu = giu.contains(o1) && o1.name ? `${o1.closest('.don-them') ? '.don-them ' : ''}[name="${o1.name}"]` : giu.contains(o1) && o1.closest('.don-ky') ? '.don-ky .ky-gon' : '';
         ve($('.don-ky', el), thanhKy(loc.ky, loc.tu, loc.den, { het: true }));
-        const oOwner = lop => coNV && !loc.khach ? html`<select name="owner" class="${lop} ${loc.owner ? 'dang-loc' : ''}" aria-label="Sale chốt"><option value="">Tất cả sale</option>${App.meta.users.filter(u => u.active || u.id === loc.owner).map(u => html`<option value="${u.id}" ${u.id === loc.owner ? 'selected' : ''}>${App.tenRo?.(u) ?? u.name}</option>`)}</select>` : '';
+        const oOwner = lop => coNV && !loc.khach ? html`<select name="owner" class="${lop} ${loc.owner ? 'dang-loc' : ''}" aria-label="Sale chốt"><option value="">Tất cả sale</option>${dsSale(loc.owner).map(([i, t]) => html`<option value="${i}" ${i === loc.owner ? 'selected' : ''}>${t}</option>`)}</select>` : '';
         const oTheo = lop => lm ? html`<select name="ngay_theo" class="${lop}" aria-label="Tính ngày theo"><option value="">Ngày lên đơn</option><option value="di" ${loc.ngay_theo ? 'selected' : ''}>Ngày đi đơn</option></select>` : '';
         /* Hàng lọc chính chỉ giữ ô hay dùng. Mã SP nằm trong Thêm lọc, có ô Page thì Nguồn khách cũng vào đó. Tình trạng đơn chọn ở hàng ô bên dưới */
         const coPage = !!chonMoi('page');
@@ -490,7 +490,7 @@
       nutThem.popoverTargetElement = khung; /* bấm lại đúng nút thì đóng */
       khung.addEventListener('toggle', e => { const mo = e.newState === 'open'; nutThem.setAttribute('aria-expanded', String(mo)); if (!mo) return khung.removeAttribute('style'); if (dienThoai()) return; const r = nutThem.getBoundingClientRect(); khung.style.left = Math.max(8, r.right - khung.offsetWidth) + 'px'; khung.style.top = Math.min(r.bottom + 6, innerHeight - khung.offsetHeight - 8) + 'px'; });
       on(el, 'click', '[data-xong-loc]', () => khung.hidePopover());
-      on(el, 'change', '.don-loc select:not([name=moi])', i => doi({ [i.name]: i.name === 'owner' ? so(i.value, '') : i.value }));
+      on(el, 'change', '.don-loc select:not([name=moi])', i => doi({ [i.name]: i.name === 'owner' ? maSale(i.value) : i.value }));
       on(el, 'click', '[data-bo]', b => doi({ [b.dataset.bo]: b.dataset.ma ? oMa.chon().filter(m => m !== b.dataset.ma).join(',') : '' }));
       oMa.gan(el);
       on(el, 'click', '[data-nhanh]', b => { const k = b.dataset.nhanh, v = b.dataset.gt; if (k === 'loc') { const them = locMoi(v); if (them.loc && oTimDon) oTimDon.value = ''; kyTruoc = null; return doi(them); } if (k === 'rui_ro') { const bo = loc.rui_ro === 'co' && loc.status === 'cho'; kyTruoc = null; if (oTimDon) oTimDon.value = ''; return doi(bo ? { rui_ro: '', status: '', ...veKyMac() } : { ...locMoi('rui_ro'), loc: '', rui_ro: 'co', status: 'cho' }); } doi({ [k]: loc[k] === v ? '' : v }); });

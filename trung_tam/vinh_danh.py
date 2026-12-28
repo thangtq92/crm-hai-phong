@@ -105,7 +105,7 @@ def _tinh(db, ky):
 
     def gom(khoa):
         return [(m, *r) for m, d in tt.items() if d for r in d.get(khoa) or []]
-    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi']])
+    sale = _cong_don(ai, [(m, r.get('id'), r.get('ten'), [r.get('tien'), r.get('don')]) for m, d in so.items() if isinstance(d, dict) for r in d['nguoi'] if not r.get('ql')])  # cấp quản lý không xếp hạng cùng sale
     ads = _cong_don(ai, [(m, i, ten, s) for m, i, ten, *s in gom('ads')])
     viec_da = [(m, i, '', s) for m, i, *s in gom('viec')]
     viec = _cong_don(ai, viec_da)

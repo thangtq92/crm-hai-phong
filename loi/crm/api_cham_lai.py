@@ -2,7 +2,7 @@
 
 Kỳ tính theo NGÀY CHĂM, không theo ngày lên đơn: tử số luôn nằm trong mẫu số nên tỷ lệ không vượt 100%.
 """
-from . import quy_trinh
+from . import quy_trinh, quyen
 from .bc_chung import _ky, _ky_truoc
 from .cham_lai_so import _bang, _cong, _doc
 from .cham_lai import NGUOI, TINH_DON, xep_nhieu
@@ -83,6 +83,7 @@ def bao_cao_cham_lai(x):
     t2, d2 = _ky_truoc(tu, den, so_ngay)
     ds, tong = _tong(x.db, tu, den)
     nv = {r['id']: r['name'] for r in x.db.execute('SELECT id,name FROM users')}
+    ql = quyen.ds_quan_ly(x.db)  # cấp quản lý gom một dòng, không xếp hạng cùng sale
     chi_tiet = {}
     for n, bo in (('A', 'follow'), ('B', 'follow'), ('C', 'cskh')):
         moc = [m for m in sorted(quy_trinh.BO[bo]) if m]
@@ -91,7 +92,7 @@ def bao_cao_cham_lai(x):
             theo_moc=_bang(cua, lambda a: a['moc'], lambda k: 'Ngoài các mốc' if k is None else f'Ngày {k}: {quy_trinh.ten_moc(bo, k)}'.rstrip(': '), [*moc, None]),
             theo_ly_do=_bang(cua, lambda a: a['ly_do']),
             theo_nguon=_bang(cua, lambda a: a['nguon']),
-            theo_nv=_bang(cua, lambda a: a['nv'], lambda k: nv.get(k, 'Không rõ')))
+            theo_nv=_bang(cua, lambda a: 'ql' if a['nv'] in ql else a['nv'], lambda k: 'Quản lý' if k == 'ql' else nv.get(k, 'Không rõ')))
     nguoi = [a for a in ds if a['nhom'] == 'B']
     chi_tiet['B'].update(theo_tuoi=_bang(nguoi, _tuoi, dict(TUOI).get, [t for t, _ in TUOI]),
                          theo_dot=sorted(_bang(nguoi, lambda a: min(a['dot'], 5), lambda k: 'Từ đợt 5' if k == 5 else f'Đợt {k}'), key=lambda d: d['khoa']))

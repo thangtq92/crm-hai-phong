@@ -95,7 +95,7 @@
     ly_do: ['Lý do chưa mua', 'Lý do', ct => { const co = ct.theo_ly_do.filter(d => d.khach); return [...co.filter(d => d.name !== CHUA), ...co.filter(d => d.name === CHUA)]; },
       ds => { const n = ds.find(d => d.name === CHUA)?.khach || 0, tong = ds.reduce((t, d) => t + d.khach, 0); return n * 2 > tong ? `Phần lớn khách chưa ghi lý do (${fmt.so(n)} trên ${fmt.so(tong)}). Nhắc sale chọn lý do khi ghi kết quả.` : ''; }],
     /* Người ít khách xếp sau, để một đơn may mắn không đứng đầu */
-    nv: ['Nhân viên', 'Nhân viên', ct => ct.theo_nv.filter(d => d.khach).sort((a, b) => !a.khoa - !b.khoa || it(a) - it(b) || mKhach(b) - mKhach(a) || b.khach - a.khach)],
+    nv: ['Nhân viên', 'Nhân viên', ct => ct.theo_nv.filter(d => d.khach).sort((a, b) => !a.khoa - !b.khoa || laQL(a.khoa) - laQL(b.khoa) || it(a) - it(b) || mKhach(b) - mKhach(a) || b.khach - a.khach)],
     nguon: ['Nguồn khách', 'Nguồn', ct => ct.theo_nguon.filter(d => d.khach)],
     tuoi: ['Để nguội bao lâu', 'Thời gian nguội', ct => ct.theo_tuoi],
     dot: ['Đợt chăm lại', 'Đợt', ct => ct.theo_dot],

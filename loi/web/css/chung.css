@@ -17,7 +17,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 h1 { font-size: 23px; line-height: 1.25; font-weight: 680; letter-spacing: -.01em; }
 h2 { font-size: 16px; line-height: 1.35; font-weight: 660; }
 h3 { font-size: 15px; font-weight: 650; }
-small, .nho-chu { font-size: var(--chu-nho); }
+small, .nho-chu { font-size: var(--chu-nho); } .ghi-ql { margin-top: 8px; }
 .mo { color: var(--chu-mo); }
 .nguon-so { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0 0 10px; font-size: .86rem; color: var(--chu-mo); }
 .so { font-variant-numeric: tabular-nums; }

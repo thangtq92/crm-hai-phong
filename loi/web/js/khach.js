@@ -19,7 +19,7 @@
   const duocGiao = () => App.meta.users.filter(u => u.active && (u.sale || u.role === 'quanly'));
   /* Giữ giá trị lạ trên đường dẫn để người dùng thấy đang lọc gì */
   const kem = (ds, gt) => !gt || ds.some(x => String(Array.isArray(x) ? x[0] : x) === String(gt)) ? ds : [...ds, gt];
-  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(+v)) : k === 'loc' ? v === DE_SO[0] ? DE_SO[1] : 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
+  const tenLoc = (k, v) => k === 'kho' ? 'Khách cũ chưa chăm' : k.startsWith('o_') ? (t => t.kieu === 'co' ? t.ten + (v === '1' ? '' : ': không') : t.kieu === 'nhieu' ? t.lua_chon[v] || v : t.ten + ': ' + (t.kieu === 'ngay' ? fmt.ngay(v) : v))(hoSo.o(k.slice(2))) : k === 'owner' ? (v === '0' ? 'Chưa giao' : App.tenNV(maSale(v))) : k === 'loc' ? v === DE_SO[0] ? DE_SO[1] : 'Việc: ' + (VIEC.find(x => x[0] === v)?.[1].toLowerCase() || v) : v;
 
   const oNhom = c => {
     const t = hoSo.nhan(hoSo.oNhom(), hoSo.gt(c, hoSo.oNhom().khoa));
@@ -55,7 +55,7 @@
       const loc = () => ({ q: S.q, nhom: S.nhom, ...Object.fromEntries(O_LOC.filter(k => k !== 'ky').map(k => [k, k === 'kho' ? S[k] || (d?.kho ? '0' : '') : S[k]])), ...khoang() });
       const khoang = () => { const [tu, den] = S.ky === 'chon' ? [S.tu, S.den] : S.ky ? ky.khoang(S.ky) : ['', '']; return { tu, den }; };
       const tenNut = k => k === 'ky' ? 'Thêm: ' + (S.ky === 'chon' ? ky.chu(S.tu, S.den) : ky.DS.find(x => x[0] === S.ky)[1].toLowerCase()) : k === 'owner' && S.owner !== '0' ? tenNV(S.owner) : tenLoc(k, S[k]);
-      const tenNV = id => { const u = App.meta.users.find(x => x.id === +id); return u ? App.tenRo(u, d?.nv ? d.nv[u.id] || 0 : null) : 'Không rõ'; };
+      const tenNV = id => { if (id === 'ql') return 'Quản lý'; const u = App.meta.users.find(x => x.id === +id); return u ? App.tenRo(u, d?.nv ? d.nv[u.id] || 0 : null) : 'Không rõ'; };
       const giuChon = () => { const k = App.me.id + JSON.stringify(loc()); if (k !== boLoc) { daChon = new Set(); boLoc = k; } };
       if (App.hien !== 'khach') boLoc = '';
       giuChon();
@@ -184,7 +184,7 @@
 
       /* ---------- Hộp lọc ---------- */
       const hopLoc = () => {
-        const nv = App.meta.users.filter(u => !u.active || u.sale || u.role === 'quanly' || String(u.id) === S.owner).map(u => [u.id, tenNV(u.id)]);
+        const nv = [...App.meta.users.filter(u => !u.ql && (!u.active || u.sale) || String(u.id) === S.owner).map(u => [u.id, tenNV(u.id)]), ...(App.meta.users.some(u => u.ql) ? [['ql', 'Quản lý']] : [])];
         const dlg = App.modal({
           tieuDe: 'Lọc khách', rong: 'nho khach-hop-loc', nut: 'Xem khách',
           than: html`<div class="luoi mot">

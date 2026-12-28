@@ -82,7 +82,7 @@
       than: html`<div class="cd-tong"><strong class="so"><span data-tong></span><small>/${toiDa()}</small></strong>
           <div class="cd-kq"><span data-loai role="status"></span><button type="button" class="nut phu be" data-con></button></div>${nutChuan}<p class="cd-loi" data-loi role="alert" hidden></p></div>
         <div class="cd-dau">
-          ${o('Nhân viên', nvChon('user_id', s.user_id || nvSan, { rong: 'Chọn nhân viên' }), { bat: true })}
+          ${o('Nhân viên', chon('user_id', dsSale(s.user_id || nvSan, { gom: false }), s.user_id || nvSan, { rong: 'Chọn nhân viên' }), { bat: true })}
           ${o('Ngày gọi', oNgay('call_date', s.call_date || homNay(), { max: homNay() }), { bat: true })}
           ${o('Mã cuộc gọi', html`<input name="call_code" value="${s.call_code}" autocomplete="off">`)}</div>
         ${NHOM.map(([ten, ds], k) => html`<section class="cd-nhom cham" data-nhom="${k}"><header><h3>${ten}</h3><span class="cd-chu-muc" aria-hidden="true">${MUC.map(m => html`<i>${m[0]}</i>`)}</span><b class="so" data-cong></b></header><ul>${ds.map(oDiem)}</ul></section>`)}
@@ -200,7 +200,7 @@
       const moiXem = new Set(); /* máy chủ đánh dấu đã xem ngay khi tải, nên nhớ lại để nhãn Mới không mất khi đổi bộ lọc */
       let d = null, luot = 0;
       ve(el, html`<div class="dau"><h1>Chấm điểm cuộc gọi</h1>${cham ? html`<button class="nut chinh cd-nut-cham" data-cham>${icon('them')}Chấm cuộc gọi</button>` : ''}</div>
-        ${thanhKy(loc.ky, loc.tu, loc.den, { them: caDoi ? nvChon('nv', loc.nv, { rong: 'Cả đội', nhan: 'Nhân viên' }) : '' })}
+        ${thanhKy(loc.ky, loc.tu, loc.den, { them: caDoi ? chon('nv', dsSale(loc.nv, { gom: false }), loc.nv, { rong: 'Cả đội', nhan: 'Nhân viên' }) : '' })}
         <div data-than></div>`);
       const than = $('[data-than]', el);
 
@@ -222,7 +222,7 @@
         const tc = d.chung.tc, yeu = tc.indexOf(Math.min(...tc)), nutDoi = caDoi && loc.nv ? html`<button type="button" data-ca-doi>${icon('trai')}Cả đội</button>` : '';
         return tc.length ? Tam.the({ icon: 'dich', ten: 'Mạnh, yếu ở đâu', phu: 'Phần trăm điểm đạt được', nut: nutDoi }, html`<div class="cd-tc">${NHOM.map(([ten, ds], k) => html`<h4 style="--cd:${MAU_NHOM[k]}">${ten}<b class="so">${Math.round(ds.reduce((t, i) => t + tc[i] * max1(i), 0) / maxNhom(ds))}%</b></h4>${ds.map(i => html`<div class="${i === yeu ? 'yeu' : ''}" title="${tieuChi()[i].chuan}"><span>${tieuChi()[i].ten}</span>${i === yeu ? html`<em>Cần luyện</em>` : ''}<i style="--cd:${tc[i] < KEM ? '#e2852a' : MAU_NHOM[k]}"><u style="width:${tc[i].toFixed(0)}%"></u></i><b class="so">${Math.round(tc[i])}%</b></div>`)}`)}</div>`) : '';
       };
-      const tamNV = () => d.tb.length ? Tam.hang({ icon: 'khach', ten: 'Từng nhân viên', phu: 'Bấm để xem riêng', thuoc: 'data-xem-nv', het: true, ds: d.tb.map(t => ({ khoa: t.user_id, ten: t.name, hinh: ddNV(t.user_id) || chuDau(t.name, 'be'), hang: diem1(t.diem_tb), giai: `Cần luyện: ${tieuChi()[t.yeu].ten}`,
+      const tamNV = () => d.tb.some(t => !laQL(t.user_id)) ? Tam.hang({ icon: 'khach', ten: 'Từng nhân viên', phu: 'Bấm để xem riêng', thuoc: 'data-xem-nv', het: true, ds: d.tb.filter(t => !laQL(t.user_id)).map(t => ({ khoa: t.user_id, ten: t.name, hinh: ddNV(t.user_id) || chuDau(t.name, 'be'), hang: diem1(t.diem_tb), giai: `Cần luyện: ${tieuChi()[t.yeu].ten}`,
         phu: html`${t.so} phiếu${t.vi_pham ? html`, <b class="cd-do">${t.vi_pham} vi phạm</b>` : t.tien_bo ? `, ${t.tien_bo > 0 ? 'tăng' : 'giảm'} ${Math.abs(t.tien_bo)} điểm` : ''}` })) }) : '';
       const bangPhieu = () => html`<table><thead><tr><th>${caDoi ? 'Nhân viên' : 'Ngày gọi'}</th><th>Theo nhóm tiêu chí</th><th>Xếp loại</th><th>Cần cải thiện</th><th class="phai-chu">Điểm</th></tr></thead><tbody>${d.ds.map(s => {
         const moi = moiXem.has(s.id) ? html` <span class="tt moi">Mới</span>` : '';

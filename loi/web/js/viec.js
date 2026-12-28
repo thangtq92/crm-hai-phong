@@ -55,7 +55,7 @@
 
   /* ---------- Cần bạn quyết ---------- */
   const khoiQuyet = (d, giam, loc) => {
-    const don = loc.owner ? [] : d.qua_nv.filter(x => x.n >= QUA_NHIEU), max = don[0]?.n;
+    const don = loc.owner ? [] : (([a, b]) => b ? [...a, b] : a)(tachQL(d.qua_nv, ['n'])).filter(x => x.n >= QUA_NHIEU), max = don[0]?.n;
     const phan = [
       giam.length && html`<section><h3>Xin giảm giá ${dem(giam.length)}</h3><ul>${giam.map((g, i) => html`<li class="viec-giam" data-giam="${g.id}" ${i > 1 ? 'data-du' : ''}>
         <div><b class="so">${fmt.tien(g.discount)}</b><span class="mo">${g.user_name}</span></div>
@@ -105,7 +105,7 @@
       };
 
       ve(el, html`${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
-        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1>${het || quyet.so || chuaLich ? html`<div class="viec-cu">${het ? html`<div class="viec-nv">${nvChon('owner', Number(loc.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}
+        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1>${het || quyet.so || chuaLich ? html`<div class="viec-cu">${het ? html`<div class="viec-nv">${chon('owner', dsSale(loc.owner), maSale(loc.owner), { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}
           ${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
           ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}</div>
         ${!MUC.some(m => n[m[0]]) ? '' : Tam.nhom({ thuoc: 'data-muc', dang: muc, nhan: 'Xem việc theo hạn', ds: MUC.map(([khoa, ten, icon, mau]) => ({ khoa, ten, icon, mau: khoa === 'qua_han' && !n[khoa] ? 'xam' : mau, so: n[khoa], phu: PHU[khoa], chay: 'viec-' + khoa })) })}
@@ -212,7 +212,7 @@
         else if (!String(getSelection())) App.moKhach(v.customer_id); // đang bôi đen để chép số thì thôi
       });
 
-      const l0 = { muc: MUC.some(m => m[0] === q.muc) ? q.muc : 'can_lam', kind: LOAI.some(l => l[0] === q.kind) ? q.kind : '', owner: het && /^\d+$/.test(q.owner || '') ? q.owner : '' };
+      const l0 = { muc: MUC.some(m => m[0] === q.muc) ? q.muc : 'can_lam', kind: LOAI.some(l => l[0] === q.kind) ? q.kind : '', owner: het && /^(\d+|ql)$/.test(q.owner || '') ? q.owner : '' };
       const t0 = Math.max(1, parseInt(q.trang, 10) || 1), m0 = soDong(), kq0 = await tai(l0, t0, m0);
       veLai(l0, kq0[0].trang, m0, kq0);
     },

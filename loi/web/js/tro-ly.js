@@ -112,7 +112,7 @@
         <button type="button" class="nut chinh" data-mo="${dau.customer_id}" data-viec="${dau.id}">${icon('goi')}Bắt đầu gọi</button>
         <div class="tro-ly-tien"><span class="so">Đã gọi ${fmt.so(d.xong)}/${fmt.so(ca)}</span>${BD.vach(d.xong, ca, '#ffd98a')}<span class="so">Còn ${fmt.so(d.tong)} khách</span></div></section>` : ''}
       <div class="loc tro-ly-loc"><input type="search" data-tim-khach placeholder="Tìm tên hoặc số" aria-label="Tìm khách khác để gọi" autocomplete="off">
-        ${het ? nvChon('owner', Number(owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' }) : ''}</div>
+        ${het ? chon('owner', dsSale(owner), maSale(owner), { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' }) : ''}</div>
       <div data-kq hidden></div><div data-hang class="${dau ? 'co-ke' : ''}">${d.ds.length ? bang(d.ds, phanTrang({ tong: tongLoc, trang, moi }))
         : loc && d.tong ? html`<div class="khoi">${trong('Không có khách nào ở mục này', '', html`<button type="button" class="nut" data-muc-goi="">Xem ${fmt.so(d.tong)} khách cần gọi</button>`)}</div>`
         : html`<div class="khoi">${trong(d.xong ? 'Đã gọi hết khách cần gọi hôm nay' : 'Hôm nay chưa có khách nào cần gọi', 'Gõ tên hoặc số ở ô phía trên để gọi thêm.', nutTrong.length ? html`<div class="nhom-nut tro-ly-trong">${nutTrong.map(([m, ten, ic]) => html`<button type="button" class="nut" data-sang="${m}">${icon(ic)}${ten}</button>`)}</div>` : '')}</div>`}</div>`);
