@@ -1,0 +1,3041 @@
+[
+ {
+  "id": "may-2612-226",
+  "luc": "2026-12-26T04:51",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Sửa đơn nháp 0đ Sửa và kiểm trên máy, hỏi bạn trước khi đưa lên trang chính",
+  "ket_qua": "Đơn nháp 0đ không còn bị đếm vào số đơn. Lên lúc 08:21.",
+  "loai_vd": "loi",
+  "van_de": "Tôi báo sai số đơn bị ảnh hưởng ở lần trước, đã đính chính.",
+  "giai_phap": "Đếm lại trên dữ liệu thật trước khi báo số.",
+  "tt": "xong",
+  "ban": "3.10",
+  "xong_luc": "2026-12-26T08:21",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:12"
+   },
+   {
+    "ten": "Lên Golive 3.10",
+    "luc": "2026-12-26T08:21"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-227",
+  "luc": "2026-12-26T08:13",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Đưa lên trang chính Sao lưu rồi đưa bản sửa lên, trang ngắt khoảng 15 giây; không đổi trạng thái khách",
+  "ket_qua": "Đơn nháp 0đ không còn bị đếm vào số đơn. Lên lúc 08:21.",
+  "loai_vd": "loi",
+  "van_de": "Tôi báo sai số đơn bị ảnh hưởng ở lần trước, đã đính chính.",
+  "giai_phap": "Đếm lại trên dữ liệu thật trước khi báo số.",
+  "tt": "xong",
+  "ban": "3.10",
+  "xong_luc": "2026-12-26T08:21",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.10",
+    "luc": "2026-12-26T08:21"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:22"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-228",
+  "luc": "2026-12-26T08:22",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "bộ lọc phân tích doanh số và các tiêu chí như sheet này bạn làm chưa (kèm ảnh)",
+  "ket_qua": "Có màn Phân tích Ads cho Msmile, công thức theo đoạn Apps Script của Sheet.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đọc công thức gốc rồi mới viết lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:22"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-229",
+  "luc": "2026-12-26T08:23",
+  "phien": "Code CRM An Cung (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Các tính năng về POS và CRM của dự án an cung cần làm theo như Thezela để lấy dữ liệu từ POS về, bạn hãy kế thừa các tính năng đó sang.",
+  "ket_qua": "An Cung nối POS Cake như Thezela, lên lúc 09:44.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dùng chung lõi, sản phẩm tự nối theo tên.",
+  "tt": "xong",
+  "ban": "3.11",
+  "xong_luc": "2026-12-26T09:44",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:40"
+   },
+   {
+    "ten": "Lên Golive 3.11",
+    "luc": "2026-12-26T09:44"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-230",
+  "luc": "2026-12-26T08:24",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Dựng đi",
+  "ket_qua": "Có màn Phân tích Ads cho Msmile, công thức theo đoạn Apps Script của Sheet.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đọc công thức gốc rồi mới viết lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:42"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-231",
+  "luc": "2026-12-26T08:28",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi đưa cả Appscript của GG SHeet cho bạn rồi đó, đọc kỹ thuật toán và cách tính toán trên đso để đưa vào dự án cho phù hợp. Về tính năng thì chúng tôi dùng thật trên sheet đó cả tháng nay rất hiệu quả rồi",
+  "ket_qua": "Có màn Phân tích Ads cho Msmile, công thức theo đoạn Apps Script của Sheet.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đọc công thức gốc rồi mới viết lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:42"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-232",
+  "luc": "2026-12-26T08:30",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Tôi cần bạn tư duy thêm về cách thức hiển thị Doanh số, sản phẩm, các nguồn kênh kiểu 3D trực quan để xem báo cáo cho dễ hiểu, nếu xem báo cáo bảng, dashboard thì quá bình thường, bạn có idea gì không",
+  "ket_qua": "Đề xuất cách nhìn doanh số bằng cảnh 3D, có bản vẽ thử số giả.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Bản sau đổi sang bản đồ Việt Nam 3D.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T08:31",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T08:31"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-233",
+  "luc": "2026-12-26T08:31",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "thử phân tích số liệu của Thezela cũ rồi dựng xem",
+  "ket_qua": "Bản đồ giao hàng 3D của Thezela, xe chạy trên đường, tiền, COD, hoàn theo tỉnh.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu còn thô, bạn chê xấu.",
+  "giai_phap": "Vẽ mẫu, cho xem, rồi mới làm kỹ.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:51"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-234",
+  "luc": "2026-12-26T08:31",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "nhìn kiểu kia xấu quá, tôi muốn kiểu dạng không gian 3D",
+  "ket_qua": "Bản đồ giao hàng 3D của Thezela, xe chạy trên đường, tiền, COD, hoàn theo tỉnh.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu còn thô, bạn chê xấu.",
+  "giai_phap": "Vẽ mẫu, cho xem, rồi mới làm kỹ.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:51"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-235",
+  "luc": "2026-12-26T08:37",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "nhìn vẫn sơ sài và thô, tôi cần UX, UI đẹp hơn nữa. Áp dụng tư duy thiết kế mới nhất hiện nay để làm báo cáo hiện đại, cảm giác có dòng chảy nhộn nhịp, năng lượng,",
+  "ket_qua": "Bản đồ giao hàng 3D của Thezela, xe chạy trên đường, tiền, COD, hoàn theo tỉnh.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu còn thô, bạn chê xấu.",
+  "giai_phap": "Vẽ mẫu, cho xem, rồi mới làm kỹ.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:51"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-236",
+  "luc": "2026-12-26T08:38",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Liên tục tối ưu và check skill /soi-phien trong các luồng thực thi",
+  "ket_qua": "Bản đồ giao hàng 3D của Thezela, xe chạy trên đường, tiền, COD, hoàn theo tỉnh.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu còn thô, bạn chê xấu.",
+  "giai_phap": "Vẽ mẫu, cho xem, rồi mới làm kỹ.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:51"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-237",
+  "luc": "2026-12-26T08:40",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Ví dụ Doanh số và chi phí thì trực quan, COD, vận chuyển thì chạy ship trên đường, mô phỏng thêm trên bản đồ toàn nước Việt Nam, ... như 1 thành phố thông minh, tài chính, kinh doanh thông minh",
+  "ket_qua": "Bản đồ giao hàng 3D của Thezela, xe chạy trên đường, tiền, COD, hoàn theo tỉnh.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu còn thô, bạn chê xấu.",
+  "giai_phap": "Vẽ mẫu, cho xem, rồi mới làm kỹ.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T08:51"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-238",
+  "luc": "2026-12-26T09:16",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi nghĩ phải làm kỹ hơn bạn tư duy thêm để nâng cấp bản mới tốt hơn nữa đã, và phải đảm bảo số liệu phải chính xác nhất.",
+  "ket_qua": "Làm đẹp và nhẹ hơn, số đối chiếu từng đơn với POS Cake.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đẹp nhưng số phải đúng trước.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T09:32"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-239",
+  "luc": "2026-12-26T09:43",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Bạn vẫn phải nghiên cứu thêm đi, vẫn có thể tối ưu tốt, đẹp, và nhẹ hơn nữa.",
+  "ket_qua": "Làm đẹp và nhẹ hơn, số đối chiếu từng đơn với POS Cake.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đẹp nhưng số phải đúng trước.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T09:54"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-240",
+  "luc": "2026-12-26T09:44",
+  "phien": "Code CRM An Cung (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Đưa lên trang chính",
+  "ket_qua": "An Cung nối POS Cake như Thezela, lên lúc 09:44.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dùng chung lõi, sản phẩm tự nối theo tên.",
+  "tt": "xong",
+  "ban": "3.11",
+  "xong_luc": "2026-12-26T09:44",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.11",
+    "luc": "2026-12-26T09:44"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T09:45"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-241",
+  "luc": "2026-12-26T09:44",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Gắn vào",
+  "ket_qua": "Màn Phân tích Ads lên trang chính lúc 10:59.",
+  "loai_vd": "cho",
+  "van_de": "Phải chờ phiên khác giữ quyền đưa lên.",
+  "giai_phap": "Dùng Git để mỗi phiên tự lên.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T09:45"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-242",
+  "luc": "2026-12-26T10:13",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi muốn tích hợp Dashboard này vào hệ thống CRM, và phân quyền xem cho từng dự án, Người quản lý tổng thì xem được bao quát hết. Hãy tích hợp logic, khoa học và tối ưu tốc độ lên hệ thống chính CRM cho tôi. Gọi Skill tối ưu hiệu suất chạy kèm",
+  "ket_qua": "Bản đồ giao hàng nằm trong CRM, phân quyền theo dự án. Màn có logo Hải Phong và tên dự án.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Quản trị xem gộp mọi dự án được cấp.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:40"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-243",
+  "luc": "2026-12-26T10:25",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "các màn hình cần đưa Logo chính Hải Phong và tên dự án phía dưới.",
+  "ket_qua": "Bản đồ giao hàng nằm trong CRM, phân quyền theo dự án. Màn có logo Hải Phong và tên dự án.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Quản trị xem gộp mọi dự án được cấp.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:40"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-244",
+  "luc": "2026-12-26T10:26",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Chia đa luồng tăng tốc lên",
+  "ket_qua": "Chạy song song phần đo tốc độ và phần giao diện.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mỗi luồng một phần việc riêng.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T10:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:40"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-245",
+  "luc": "2026-12-26T10:27",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "xem báo cáo mới đó ở chức năng nào trên CRM",
+  "ket_qua": "Chỉ chỗ xem màn mới và link bản trên máy.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Báo xong kèm đường vào.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T10:27",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T10:27"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-246",
+  "luc": "2026-12-26T10:29",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "trên bản Golive chưa có bạn đẩy lên đi",
+  "ket_qua": "Màn Phân tích Ads lên trang chính lúc 10:59.",
+  "loai_vd": "cho",
+  "van_de": "Phải chờ phiên khác giữ quyền đưa lên.",
+  "giai_phap": "Dùng Git để mỗi phiên tự lên.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:29"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-247",
+  "luc": "2026-12-26T10:30",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "bản dưới PC thì vào link nào",
+  "ket_qua": "Chỉ chỗ xem màn mới và link bản trên máy.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Báo xong kèm đường vào.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T10:30",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T10:30"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-248",
+  "luc": "2026-12-26T10:33",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "cần thêm ô nhập lọc tìm tiêu chí, nhấn mạnh chỉ số tiền lãng phí không ra đơn và lũy kế tiền lanhgx phí. Thêm các tiêu chí lũy kế Doanh số thực, chi phí, tỷ lệ ads, Hoa hồng. Thiết kế lại toàn trang cho giao diện đẹp hơn, thêm icon cần thiết, trải nghiệm dễ dùng và k bị giật. TỐi ưu màu sắc cho sinh động phù hợp hơn, đang đơn điệu trải nghiệm xấu quá (kèm ảnh)",
+  "ket_qua": "Phân tích Ads có ô tìm, tiền lãng phí, chọn nhiều mã, Page, tài khoản.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Đưa tiền lãng phí lên đầu màn.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:47"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-249",
+  "luc": "2026-12-26T10:42",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tiến tới tối ưu tiếp trải nghiệm xem báo cáo 3D thật như Thực tế ảo với công nghệ trực quan trân thật mới nhất, bạn có idea gì và update công nghệ phần này không",
+  "ket_qua": "Bản đồ 3D xem bằng mắt thường, không cần kính. Có thể quay lại bản cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kính thực tế ảo không hợp việc hằng ngày.",
+  "giai_phap": "Mỗi bản có gói quay lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:44"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-250",
+  "luc": "2026-12-26T10:47",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Đừng dùng kính thực tế ảo, tôi cần xem trực tiếp bằng mắt thôi. Bạn xem có tối ưu gì trân thực đẹp và nhẹ với công nghệ tiên tiến nhất bây giờ thì tối ưu cho tôi. Ngoài ra các nút tương tác bộ lọc cũng nghiên cứu để tối ưu UX, UI focus đúng cái người dùng quản trị, sử dụng kinh doanh cần.",
+  "ket_qua": "Bản đồ 3D xem bằng mắt thường, không cần kính. Có thể quay lại bản cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kính thực tế ảo không hợp việc hằng ngày.",
+  "giai_phap": "Mỗi bản có gói quay lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-251",
+  "luc": "2026-12-26T10:47",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đưa lên",
+  "ket_qua": "Đưa phần Phân tích Ads thiết kế lại lên trang chính.",
+  "loai_vd": "cho",
+  "van_de": "Phải chờ phiên giữ máy chủ.",
+  "giai_phap": "Bỏ cách một phiên giữ quyền.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T10:48"
+   },
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-252",
+  "luc": "2026-12-26T10:53",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Nhưng 3D-5D vẫn phải đảm bảo đủ yếu tố công nghệ hiện đại bạn nhé.",
+  "ket_qua": "Bản đồ 3D xem bằng mắt thường, không cần kính. Có thể quay lại bản cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kính thực tế ảo không hợp việc hằng ngày.",
+  "giai_phap": "Mỗi bản có gói quay lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-253",
+  "luc": "2026-12-26T10:58",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "nếu phiên bản này không ổn tôi báo bạn quay lại bản cũ được chứu.",
+  "ket_qua": "Bản đồ 3D xem bằng mắt thường, không cần kính. Có thể quay lại bản cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kính thực tế ảo không hợp việc hằng ngày.",
+  "giai_phap": "Mỗi bản có gói quay lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-254",
+  "luc": "2026-12-26T10:58",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "oke, lúc nào cũng tư duy kế thừa và tái dùng cho dễ.",
+  "ket_qua": "Bản đồ 3D xem bằng mắt thường, không cần kính. Có thể quay lại bản cũ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kính thực tế ảo không hợp việc hằng ngày.",
+  "giai_phap": "Mỗi bản có gói quay lại.",
+  "tt": "xong",
+  "ban": "3.12",
+  "xong_luc": "2026-12-26T10:59",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.12",
+    "luc": "2026-12-26T10:59"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-255",
+  "luc": "2026-12-26T10:59",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Tư duy commit code độc lập tránh xung đột, đừng chờ phiên nhau rất chậm và không khoa học.",
+  "ket_qua": "Cài Git trên máy, mỗi phiên làm độc lập, không chờ nhau.",
+  "loai_vd": "cho",
+  "van_de": "Các phiên chép đè lên cùng một thư mục nên phải chờ nhau.",
+  "giai_phap": "Mỗi việc một nhánh, gộp có kiểm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:00",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:00"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-256",
+  "luc": "2026-12-26T11:01",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "không cần cài git đẩy thẳng lên Golive được không.",
+  "ket_qua": "Cài Git trên máy, mỗi phiên làm độc lập, không chờ nhau.",
+  "loai_vd": "cho",
+  "van_de": "Các phiên chép đè lên cùng một thư mục nên phải chờ nhau.",
+  "giai_phap": "Mỗi việc một nhánh, gộp có kiểm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:01",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:01"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-257",
+  "luc": "2026-12-26T11:02",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "cài git thì tối ưu hơn và vẫn bảo mật riêng tư được chứ",
+  "ket_qua": "Cài Git trên máy, mỗi phiên làm độc lập, không chờ nhau.",
+  "loai_vd": "cho",
+  "van_de": "Các phiên chép đè lên cùng một thư mục nên phải chờ nhau.",
+  "giai_phap": "Mỗi việc một nhánh, gộp có kiểm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:02",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:02"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-258",
+  "luc": "2026-12-26T11:03",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "vậy cài git cho tôi, để tôi đăng nhập.",
+  "ket_qua": "Cài Git trên máy, mỗi phiên làm độc lập, không chờ nhau.",
+  "loai_vd": "cho",
+  "van_de": "Các phiên chép đè lên cùng một thư mục nên phải chờ nhau.",
+  "giai_phap": "Mỗi việc một nhánh, gộp có kiểm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:04",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:04"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-259",
+  "luc": "2026-12-26T11:05",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Thêm GitHub riêng tư",
+  "ket_qua": "Tạo kho GitHub riêng tư, đã đẩy đủ mã lên lúc 11:15.",
+  "loai_vd": "quyen",
+  "van_de": "Bạn phải tự tạo tài khoản và kho.",
+  "giai_phap": "Kho để riêng tư, không có dữ liệu khách hay khóa.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:08",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:08"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-260",
+  "luc": "2026-12-26T11:06",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Xung quanh nhiều vùng đen và tôi thấy có viền vuông lộ hơi thiếu thẩm mỹ và xấu. Design lại UI, UX cho mượt k bị cảm giác thô cứng đó",
+  "ket_qua": "Bỏ vùng đen, viền vuông. Chữ tỉnh và số nổi rõ, bản đồ có khối và viền sáng.",
+  "loai_vd": "hieu",
+  "van_de": "Bản trước còn thô, chữ chìm.",
+  "giai_phap": "Chụp ảnh từng cỡ màn để tự soi trước khi gửi.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-261",
+  "luc": "2026-12-26T11:09",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Tôi tạo xong rồi",
+  "ket_qua": "Tạo kho GitHub riêng tư, đã đẩy đủ mã lên lúc 11:15.",
+  "loai_vd": "quyen",
+  "van_de": "Bạn phải tự tạo tài khoản và kho.",
+  "giai_phap": "Kho để riêng tư, không có dữ liệu khách hay khóa.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:09",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:09"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-262",
+  "luc": "2026-12-26T11:11",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "tạo ntn bạn (kèm ảnh)",
+  "ket_qua": "Tạo kho GitHub riêng tư, đã đẩy đủ mã lên lúc 11:15.",
+  "loai_vd": "quyen",
+  "van_de": "Bạn phải tự tạo tài khoản và kho.",
+  "giai_phap": "Kho để riêng tư, không có dữ liệu khách hay khóa.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:11",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:11"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-263",
+  "luc": "2026-12-26T11:11",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "vẫn còn nhiều viền xung quanh chưa thật",
+  "ket_qua": "Bỏ vùng đen, viền vuông. Chữ tỉnh và số nổi rõ, bản đồ có khối và viền sáng.",
+  "loai_vd": "hieu",
+  "van_de": "Bản trước còn thô, chữ chìm.",
+  "giai_phap": "Chụp ảnh từng cỡ màn để tự soi trước khi gửi.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-264",
+  "luc": "2026-12-26T11:12",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "màu chữ các tỉnh và con số bị chìm vào ảnh. Vẫn chưa tầm vóc công nghệ, ranh giới viền xung quanh bị mờ chưa nổi bật được cả Việt Nam lên, nhìn vẫn hơi cảm giác rối mắt",
+  "ket_qua": "Bỏ vùng đen, viền vuông. Chữ tỉnh và số nổi rõ, bản đồ có khối và viền sáng.",
+  "loai_vd": "hieu",
+  "van_de": "Bản trước còn thô, chữ chìm.",
+  "giai_phap": "Chụp ảnh từng cỡ màn để tự soi trước khi gửi.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-265",
+  "luc": "2026-12-26T11:13",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "như này đúng chưa (kèm ảnh)",
+  "ket_qua": "Tạo kho GitHub riêng tư, đã đẩy đủ mã lên lúc 11:15.",
+  "loai_vd": "quyen",
+  "van_de": "Bạn phải tự tạo tài khoản và kho.",
+  "giai_phap": "Kho để riêng tư, không có dữ liệu khách hay khóa.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:13",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:13"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-266",
+  "luc": "2026-12-26T11:13",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "tôi đã tạo xong, bạn đẩy lên đi (kèm ảnh)",
+  "ket_qua": "Tạo kho GitHub riêng tư, đã đẩy đủ mã lên lúc 11:15.",
+  "loai_vd": "quyen",
+  "van_de": "Bạn phải tự tạo tài khoản và kho.",
+  "giai_phap": "Kho để riêng tư, không có dữ liệu khách hay khóa.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:15",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:15"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-267",
+  "luc": "2026-12-26T11:15",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Làm tiếp",
+  "ket_qua": "Phần đã làm đẩy thẳng bản chính, dừng dùng trang thử demo-crm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm trên bản sao ở máy rồi lên thẳng trang chính.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-268",
+  "luc": "2026-12-26T11:16",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "đẩy thẳng bạn thật cho tôi luôn",
+  "ket_qua": "Phần đã làm đẩy thẳng bản chính, dừng dùng trang thử demo-crm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm trên bản sao ở máy rồi lên thẳng trang chính.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-269",
+  "luc": "2026-12-26T11:16",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "dừng đẩy demo-crm",
+  "ket_qua": "Phần đã làm đẩy thẳng bản chính, dừng dùng trang thử demo-crm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm trên bản sao ở máy rồi lên thẳng trang chính.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-270",
+  "luc": "2026-12-26T11:17",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "đẩy bản thật cho tôi test trực tiếp luôn",
+  "ket_qua": "Phần đã làm đẩy thẳng bản chính, dừng dùng trang thử demo-crm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm trên bản sao ở máy rồi lên thẳng trang chính.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T11:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-271",
+  "luc": "2026-12-26T11:22",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "chưa có sheet thì phải thông minh ra màn hình điền sheet, đừng mỗi thông báo không, tư duy trải nghiệm tốt lên khi làm phần mềm chứ (kèm ảnh)",
+  "ket_qua": "Chưa nối Sheet thì bấm là mở khung dán link, xem trước, nạp.",
+  "loai_vd": "hieu",
+  "van_de": "Màn chỉ báo lỗi rồi để đó.",
+  "giai_phap": "Báo thiếu gì thì phải có nút làm ngay chỗ đó.",
+  "tt": "xong",
+  "ban": "3.13",
+  "xong_luc": "2026-12-26T11:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:29"
+   },
+   {
+    "ten": "Lên Golive 3.13",
+    "luc": "2026-12-26T11:40"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-272",
+  "luc": "2026-12-26T11:26",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Bổ sung thêm icon dòng tiền và biểu tượng xe tải giao hàng gắn logo Các đơn vị vận chuyển cho nhộn nhịp",
+  "ket_qua": "Có đồng tiền, xe tải gắn logo hãng, xe chạy theo đường, bớt nhãn cho đỡ rối.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Giảm số hình cùng lúc trên màn.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:49"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-273",
+  "luc": "2026-12-26T11:29",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Tôi không dùng chuột kéo lên xuống được khi zoom, check lại cho tôi các màn hình thao tác",
+  "ket_qua": "Kéo lên xuống được khi phóng to, mặc định nhìn thẳng, đảo bớt chói.",
+  "loai_vd": "loi",
+  "van_de": "Thao tác kéo bị khóa khi phóng to.",
+  "giai_phap": "Thử đủ kéo, phóng, xoay trên từng màn.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:49"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-274",
+  "luc": "2026-12-26T11:32",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "màn hình mặc định đang bị nhìn nghiêng vát, tôi muốn mặc định màn hình nhìn thẳng vuông góc cả bản đồ cho thuận mắt.",
+  "ket_qua": "Kéo lên xuống được khi phóng to, mặc định nhìn thẳng, đảo bớt chói.",
+  "loai_vd": "loi",
+  "van_de": "Thao tác kéo bị khóa khi phóng to.",
+  "giai_phap": "Thử đủ kéo, phóng, xoay trên từng màn.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:49"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-275",
+  "luc": "2026-12-26T11:34",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Chỉ Phân tích Ads",
+  "ket_qua": "Phân tích Ads hiện tên Page, tài khoản kèm 4 số cuối.",
+  "loai_vd": "loi",
+  "van_de": "Tên Page trên Sheet bị cắt mất khi nạp.",
+  "giai_phap": "Đã sửa cách nạp ở cùng bản.",
+  "tt": "xong",
+  "ban": "3.15",
+  "xong_luc": "2026-12-26T12:18",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:05"
+   },
+   {
+    "ten": "Lên Golive 3.15",
+    "luc": "2026-12-26T12:18"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-276",
+  "luc": "2026-12-26T11:37",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "icon xe cần đi theo con đường và dòng chảy cho mượt, đang đi nhìn thô quá, Các icon đồng tiền đang hơi quá nhìn rối, các nhãn tỉnh thành đang nổi quá che nhiều thông tin. Cần Design lại UX, UI cho tốt hơn.",
+  "ket_qua": "Có đồng tiền, xe tải gắn logo hãng, xe chạy theo đường, bớt nhãn cho đỡ rối.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Giảm số hình cùng lúc trên màn.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:49"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-277",
+  "luc": "2026-12-26T11:42",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "các chấm đảo ngoài biển đang sáng và bị hút mắt vào quá, hãy làm giảm độ chói và mờ hơn để tập trung sâu vào báo cáo doanh số thực thôi.",
+  "ket_qua": "Kéo lên xuống được khi phóng to, mặc định nhìn thẳng, đảo bớt chói.",
+  "loai_vd": "loi",
+  "van_de": "Thao tác kéo bị khóa khi phóng to.",
+  "giai_phap": "Thử đủ kéo, phóng, xoay trên từng màn.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:49"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-278",
+  "luc": "2026-12-26T11:51",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "logo vận chuyển Viettel sao không thấy có nhỉ. đưa vào lại cho tôi",
+  "ket_qua": "Xe Viettel Post hiện trên bản đồ với đúng logo bạn gửi.",
+  "loai_vd": "hieu",
+  "van_de": "Tôi nói dữ liệu chỉ có J&T là sai. Thezela có đơn Viettel Post.",
+  "giai_phap": "Kiểm dữ liệu trước khi trả lời.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:53"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-279",
+  "luc": "2026-12-26T11:55",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Logo Viettel Post (kèm ảnh)",
+  "ket_qua": "Xe Viettel Post hiện trên bản đồ với đúng logo bạn gửi.",
+  "loai_vd": "hieu",
+  "van_de": "Tôi nói dữ liệu chỉ có J&T là sai. Thezela có đơn Viettel Post.",
+  "giai_phap": "Kiểm dữ liệu trước khi trả lời.",
+  "tt": "xong",
+  "ban": "3.14",
+  "xong_luc": "2026-12-26T12:07",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T11:57"
+   },
+   {
+    "ten": "Lên Golive 3.14",
+    "luc": "2026-12-26T12:07"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-280",
+  "luc": "2026-12-26T11:59",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Cũng tư duy 3-5D như trên, tôi cần bạn nghĩ thêm để áp dụng phân tích kinh doanh cho sản phẩm, tỷ lệ hoàn, các chiến dịch quảng cáo hiệu quả, dòng tiền từ các nguồn .... Bạn đề xuất xem",
+  "ket_qua": "Đề xuất bốn cảnh 3D, mỗi cảnh trả lời một câu hỏi kinh doanh.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dùng chung một màn và bộ lọc.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T12:00",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T12:00"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-281",
+  "luc": "2026-12-26T12:00",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "xử lý đa luồng và đẩy nhanh lên cho tôi",
+  "ket_qua": "Phân tích Ads hiện tên Page, tài khoản kèm 4 số cuối.",
+  "loai_vd": "loi",
+  "van_de": "Tên Page trên Sheet bị cắt mất khi nạp.",
+  "giai_phap": "Đã sửa cách nạp ở cùng bản.",
+  "tt": "xong",
+  "ban": "3.15",
+  "xong_luc": "2026-12-26T12:18",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:05"
+   },
+   {
+    "ten": "Lên Golive 3.15",
+    "luc": "2026-12-26T12:18"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-282",
+  "luc": "2026-12-26T12:02",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Đẩy code bản đồ giao hàng lên Golive Sau đó dựng cảnh 2 như đề xuất nối tiếp sau khi đẩy xong và tạo báo cáo mới",
+  "ket_qua": "Bản đồ giao hàng lên ở 3.14. Bản đồ chiến dịch lên ở 3.17, sau đó thay bằng Tăng, tắt, lên camp.",
+  "loai_vd": "hieu",
+  "van_de": "Cảnh bản đồ chiến dịch rối, khó hiểu.",
+  "giai_phap": "Màn ra quyết định thì dùng danh sách, không dùng cảnh 3D.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:12"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-283",
+  "luc": "2026-12-26T12:05",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "các label thêm tiêu chí Tỷ lệ hoàn",
+  "ket_qua": "Nhãn tỉnh có tỷ lệ hoàn. Tỉnh ít đơn ghi là ít đơn.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dưới 30 đơn thì không kết luận.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:12"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-284",
+  "luc": "2026-12-26T12:07",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Thêm 1 nút export sẽ tạo ảnh gif 3-5s để xuất ra demo màn hình đang có.",
+  "ket_qua": "Hai bản đồ có nút Xuất GIF, tạo ảnh động 4 giây của màn đang xem.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Ảnh nhẹ, gửi được ngay.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:12"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-285",
+  "luc": "2026-12-26T12:08",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "xử lý đa luồng tối đa cho nhanh",
+  "ket_qua": "Chạy song song và rút ngắn lượt kiểm, xong trong khoảng 4 phút.",
+  "loai_vd": "cho",
+  "van_de": "Lượt kiểm trước mỗi lần lên mất nhiều phút.",
+  "giai_phap": "Chỉ chạy lại phần kiểm liên quan khi đang viết.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T12:12",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:12"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-286",
+  "luc": "2026-12-26T12:10",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "lâu thế bạn?",
+  "ket_qua": "Chạy song song và rút ngắn lượt kiểm, xong trong khoảng 4 phút.",
+  "loai_vd": "cho",
+  "van_de": "Lượt kiểm trước mỗi lần lên mất nhiều phút.",
+  "giai_phap": "Chỉ chạy lại phần kiểm liên quan khi đang viết.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T12:15",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:15"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-287",
+  "luc": "2026-12-26T12:10",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "tìm cách khác nhanh hơn đi, đừng để 1 việc xử lý quá lâu",
+  "ket_qua": "Chạy song song và rút ngắn lượt kiểm, xong trong khoảng 4 phút.",
+  "loai_vd": "cho",
+  "van_de": "Lượt kiểm trước mỗi lần lên mất nhiều phút.",
+  "giai_phap": "Chỉ chạy lại phần kiểm liên quan khi đang viết.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T12:15",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:15"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-288",
+  "luc": "2026-12-26T12:16",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "làm nhanh rồi đẩy lên bản thật, tôi đợi lâu quá rồi",
+  "ket_qua": "Lên lúc 12:18.",
+  "loai_vd": "cho",
+  "van_de": "Bạn phải đợi lâu.",
+  "giai_phap": "Báo giờ dự kiến theo số đo thật.",
+  "tt": "xong",
+  "ban": "3.15",
+  "xong_luc": "2026-12-26T12:18",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:18"
+   },
+   {
+    "ten": "Lên Golive 3.15",
+    "luc": "2026-12-26T12:18"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-289",
+  "luc": "2026-12-26T12:25",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Trên bộ lọc và dữ liệu các bảng chiến dịch thiếu xem 3 ngày, 5 ngày, 7 ngày gồm roas thực, doanh số thực, chi phí thực và các icon + % tăng giảm như hình. Hãy kiểm tra lại và bổ sung cho tôi (kèm ảnh)",
+  "ket_qua": "Bảng chiến dịch xem được 3, 5, 7 ngày.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mỗi cột một mốc ngày.",
+  "tt": "xong",
+  "ban": "3.16",
+  "xong_luc": "2026-12-26T12:35",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:29"
+   },
+   {
+    "ten": "Lên Golive 3.16",
+    "luc": "2026-12-26T12:35"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-290",
+  "luc": "2026-12-26T12:29",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Cho tôi xem màn hình khi điểm danh chấm công",
+  "ket_qua": "Gửi 7 ảnh màn điểm danh, chấm công với dữ liệu mẫu.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Không chụp trên trang chính.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T12:32",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T12:32"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-291",
+  "luc": "2026-12-26T12:34",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đẩy lên bản thật",
+  "ket_qua": "Lên lúc 12:35, số liệu khớp trước và sau.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "So số khách, đơn, doanh thu mỗi lần lên.",
+  "tt": "xong",
+  "ban": "3.16",
+  "xong_luc": "2026-12-26T12:35",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.16",
+    "luc": "2026-12-26T12:35"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:36"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-292",
+  "luc": "2026-12-26T12:39",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Đồng bộ và hiển thị thêm Sale chốt đơn, Nguồn ID Quảng cáo ra đơn thực, Page ra đơn, Cảnh báo SĐT báo xấu, hoàn nhiều Thêm tính năng: Tình trạng gọi khác xác nhận đơn. Nguồn đơn: Zalo, Ads FB, Tự nhiên, gọi điện, ... Ngày đi đơn Tình trạng nợ đơn (Không có hàng đi ngay) Tag Hoàn Đổi, Size, mẫu, gửi lại. Số đơn đã mua (Từ trước giờ) Số tiền Chuyển khoản, Nợ COD cần thu Cảnh báo Tag Khách VIP (Phân loại khách theo tiền mua, đơn mua, ...) Cập nhật kỹ vào đây cho tôi, tự thiết … (rút gọn) (kèm ảnh)",
+  "ket_qua": "Bảng quảng cáo có sale chốt, ID quảng cáo, Page ra đơn. Thanh Tìm khách gọn lại.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mỗi cột một con số.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:53"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-293",
+  "luc": "2026-12-26T12:43",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đưa lên trang chính Sao lưu, đưa gói 3.17 lên, ngắt khoảng 15 giây, rồi đối chiếu số",
+  "ket_qua": "Lên lúc 12:44.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Sao lưu rồi mới lên.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:45"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-294",
+  "luc": "2026-12-26T12:49",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "CHia đa luồng xử lý nhanh cho tôi",
+  "ket_qua": "Lên lúc 12:44.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Sao lưu rồi mới lên.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:53"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-295",
+  "luc": "2026-12-26T12:51",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "đẩy lên hệ thống Golive chưa?",
+  "ket_qua": "Lên lúc 12:44.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Sao lưu rồi mới lên.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:51"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-296",
+  "luc": "2026-12-26T12:52",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "tôi chưa thấy có đâu (kèm ảnh)",
+  "ket_qua": "Sửa Bản đồ giao hàng bị hỏng ở cả ba dự án, bản vá lên lúc 12:58.",
+  "loai_vd": "loi",
+  "van_de": "Bản 3.17 đầu làm hỏng Bản đồ giao hàng do mã của tôi.",
+  "giai_phap": "Từ đó mở thử mọi màn ở từng dự án trước khi lên.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T13:00"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-297",
+  "luc": "2026-12-26T12:52",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "các dự án khác cũng thế, kiểm tra lại hết bản đẩy lên xem",
+  "ket_qua": "Sửa Bản đồ giao hàng bị hỏng ở cả ba dự án, bản vá lên lúc 12:58.",
+  "loai_vd": "loi",
+  "van_de": "Bản 3.17 đầu làm hỏng Bản đồ giao hàng do mã của tôi.",
+  "giai_phap": "Từ đó mở thử mọi màn ở từng dự án trước khi lên.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T13:00"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-298",
+  "luc": "2026-12-26T12:57",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đẩy lên bản thật",
+  "ket_qua": "Bản vá lên lúc 12:58.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dịch vụ, số liệu khớp trước và sau.",
+  "tt": "xong",
+  "ban": "3.17",
+  "xong_luc": "2026-12-26T12:58",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T12:58"
+   },
+   {
+    "ten": "Lên Golive 3.17",
+    "luc": "2026-12-26T12:58"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-299",
+  "luc": "2026-12-26T14:19",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đẩy lên bản thật",
+  "ket_qua": "Đơn hàng thiết kế lại, lên lúc 14:20.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Có nguồn đơn, Page, sale, 4 số cuối ID quảng cáo.",
+  "tt": "xong",
+  "ban": "3.18",
+  "xong_luc": "2026-12-26T14:20",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.18",
+    "luc": "2026-12-26T14:20"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T14:21"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-300",
+  "luc": "2026-12-26T14:28",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Ý tôi đưa cả cảnh báo này ở POSCAKE vào CRM đơn hàng và khách hàng. Đơn nào để lại SĐT mà chưa mua cũng load về CRM luôn để chăm. Lấy thêm Ads ID để sau phục vụ báo cáo. Báo cáo Phân tích ads bạn đang lấy dữ liệu từ file Excel. Giờ tôi muốn bạn nhân bản 1 báo cáo nữa để lấy dữ liệu từ POS Đồng bộ về và MCP của Facebook Ads. Hãy Thiết kế các nút đồng bộ trên báo cáo mới để lấy dữ liệu chuẩn nhất. (kèm ảnh)",
+  "ket_qua": "Tỷ lệ hoàn theo số điện thoại hiện ở Đơn hàng, Khách hàng và hồ sơ.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mức đỏ có lời nhắc đặt cọc, gọi xác nhận.",
+  "tt": "xong",
+  "ban": "3.20",
+  "xong_luc": "2026-12-26T15:05",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T14:39"
+   },
+   {
+    "ten": "Lên Golive 3.20",
+    "luc": "2026-12-26T15:05"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-301",
+  "luc": "2026-12-26T14:31",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "xong tính năng nào hoàn thiện đẩy thẳng lên Golive cho tôi test trên đó, k test ở local nữa",
+  "ket_qua": "Từ đây phần nào xong là lên trang chính để bạn thử.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Vẫn đủ kiểm và sao lưu trước khi lên.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T14:39",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T14:39"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-302",
+  "luc": "2026-12-26T14:46",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "xong chưa bạn",
+  "ket_qua": "Báo tiến độ: báo cáo Ads đã lên ở 3.19, phần tỷ lệ hoàn đang làm.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Báo rõ phần xong, phần đang làm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T14:46",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T14:46"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-303",
+  "luc": "2026-12-26T15:00",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "sao tôi k lấy được mã (kèm ảnh)",
+  "ket_qua": "Hướng dẫn lại thứ tự lấy mã Facebook.",
+  "loai_vd": "hieu",
+  "van_de": "Hướng dẫn đầu của tôi thiếu bước tạo Ứng dụng Facebook.",
+  "giai_phap": "Tự đi thử từng bước hướng dẫn trước khi gửi.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T15:02",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T15:02"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-304",
+  "luc": "2026-12-26T15:08",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi đề nghị bạn trong quá trình Golive hoặc test, những lỗi phát sinh trên phần mềm người dùng tự động lưu lại để bạn vào test và fixed lại hàng ngày. bạn tổ chức nó khoa học và tối ưu vào tránh bị ảnh hưởng hệ thống đang chạy và phần mềm ổn định.",
+  "ket_qua": "Có Sổ lỗi trong Quản trị, CRM tự ghi lỗi khi chạy.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mỗi tối soi sổ và sửa.",
+  "tt": "xong",
+  "ban": "3.24",
+  "xong_luc": "2026-12-26T15:54",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T15:54"
+   },
+   {
+    "ten": "Lên Golive 3.24",
+    "luc": "2026-12-26T15:54"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-305",
+  "luc": "2026-12-26T15:16",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Thêm tiêu chí Doanh thu từ khách cũ/zalo, Doanh thu từ Ads, Số khách mua lại. Các chỉ số kèm link có thể ấn vào tới bảng theo dõi chi tiết luôn",
+  "ket_qua": "Có Doanh thu từ Ads, Doanh thu khách cũ và Zalo, Số khách mua lại, bấm vào ra danh sách.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Số nào cũng bấm được để kiểm.",
+  "tt": "xong",
+  "ban": "3.23",
+  "xong_luc": "2026-12-26T15:31",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.23",
+    "luc": "2026-12-26T15:31"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T15:54"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-306",
+  "luc": "2026-12-26T15:18",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "mấy phần này mới thêm quá rối, nhìn khoogn hiểu gì, hãy suy nghĩ tối ưu lại cách thể hiện đi cho dễ hiểu, dễ tra cứu và sử dụng (kèm ảnh)",
+  "ket_qua": "Thay màn 3D bằng Tăng, tắt, lên camp, gộp luôn phần lên camp ngày mai.",
+  "loai_vd": "hieu",
+  "van_de": "Màn mới thêm quá rối, bạn nhìn không hiểu.",
+  "giai_phap": "Đưa thẳng việc nên làm lên đầu.",
+  "tt": "xong",
+  "ban": "3.25",
+  "xong_luc": "2026-12-26T16:01",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T15:24"
+   },
+   {
+    "ten": "Lên Golive 3.25",
+    "luc": "2026-12-26T16:01"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-307",
+  "luc": "2026-12-26T15:26",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Cần gộp luôn tính năng lên Camp Ngày mai vào màn hình này. Tôi thấy bạn cần phân tích kỹ hơn để đưa ra màn hình dễ dùng ra quyết định hơn, trọng tâm vào việc tăng, tắt, cảnh báo và đề xuất lên cho ngày mới. Tối ưu màu sắc và bố cục dễ nhìn, cần thiết thêm icon và màu nền phân loại",
+  "ket_qua": "Thay màn 3D bằng Tăng, tắt, lên camp, gộp luôn phần lên camp ngày mai.",
+  "loai_vd": "hieu",
+  "van_de": "Màn mới thêm quá rối, bạn nhìn không hiểu.",
+  "giai_phap": "Đưa thẳng việc nên làm lên đầu.",
+  "tt": "xong",
+  "ban": "3.25",
+  "xong_luc": "2026-12-26T16:01",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T15:37"
+   },
+   {
+    "ten": "Lên Golive 3.25",
+    "luc": "2026-12-26T16:01"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-308",
+  "luc": "2026-12-26T15:39",
+  "phien": "Slide đào tạo CRM Hải Phong mới",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Thêm icon trở về đầu trang góc Dưới bên phải ở tất cả các Dự án.",
+  "ket_qua": "Có nút về đầu trang ở góc dưới bên phải, mọi dự án.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Làm ở phần dùng chung.",
+  "tt": "xong",
+  "ban": "3.24",
+  "xong_luc": "2026-12-26T15:54",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T15:54"
+   },
+   {
+    "ten": "Lên Golive 3.24",
+    "luc": "2026-12-26T15:54"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-309",
+  "luc": "2026-12-26T15:42",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đồng ý, đưa lên",
+  "ket_qua": "Lên lúc 16:01.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm đủ rồi mới lên.",
+  "tt": "xong",
+  "ban": "3.25",
+  "xong_luc": "2026-12-26T16:01",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.25",
+    "luc": "2026-12-26T16:01"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T16:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-310",
+  "luc": "2026-12-26T15:48",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Sau nghiệp Vụ tính năng Tăng, Tắt, Đề xuất ngày mai, Tôi cần bạn phát triển tiếp luôn tính năng bật tát camp trên CRM để không cần vào tài khoản Quảng cáo. Ngoài ra thêm tính năng nhân bản camp/nhóm/bài quảng cáo đang win, các camp đề xuất ngày mai lên mới có luôn trên CRM. Đọc thật kỹ tài liệu API, MCP của FB và tối ưu tính năng đơn giản tiện lợi nhất cho tôi. Chia đa luồng xử lý cho nhanh.",
+  "ket_qua": "Bật, tắt, đổi ngân sách, nhân bản camp Facebook ngay trên CRM.",
+  "loai_vd": "gioi_han",
+  "van_de": "Mặc định khóa. Chỉ thử với Facebook giả lập.",
+  "giai_phap": "Người có quyền bật và chọn tài khoản, mức trần.",
+  "tt": "xong",
+  "ban": "3.28",
+  "xong_luc": "2026-12-26T16:33",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T16:20"
+   },
+   {
+    "ten": "Lên Golive 3.28",
+    "luc": "2026-12-26T16:33"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-311",
+  "luc": "2026-12-26T15:58",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Di chuột vào avatar ảnh thì hiển thị ảnh bản to hơn cho dễ xem mã",
+  "ket_qua": "Rê chuột vào ảnh mã hàng thì hiện ảnh lớn.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dùng ảnh POS, thiếu thì lấy ảnh mẫu.",
+  "tt": "xong",
+  "ban": "3.26",
+  "xong_luc": "2026-12-26T16:14",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.26",
+    "luc": "2026-12-26T16:14"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T16:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-312",
+  "luc": "2026-12-26T16:00",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "xong phần nào thì đóng gói cập nhật luôn lên Golive",
+  "ket_qua": "Lên từng phần: 3.26, 3.27, 3.28 trong chiều 26/12.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Phần nào xong lên phần đó.",
+  "tt": "xong",
+  "ban": "3.26",
+  "xong_luc": "2026-12-26T16:14",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.26",
+    "luc": "2026-12-26T16:14"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T16:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-313",
+  "luc": "2026-12-26T16:03",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Bạn vẫn Cấu trúc code và tính năng dạng module kế thừa, mỗi lần cần chỉ cần gọi vùng đó ra đấy chứ?",
+  "ket_qua": "Đúng, tính năng viết thành phần dùng chung, dự án nào cần thì bật.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Lõi không chứa tên dự án.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T16:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T16:20"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-314",
+  "luc": "2026-12-26T16:45",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Tối ưu xong hết chưa bạn, còn lệnh gì đang làm không",
+  "ket_qua": "Báo đã xong hết phần chốt làm, trang chính chạy 3.28.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Không còn việc dở.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T16:46",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T16:46"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-315",
+  "luc": "2026-12-26T16:59",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "check lỗi lên camp tự động Facebook (kèm ảnh)",
+  "ket_qua": "Tìm ra khóa trong CRM chưa được giao quyền chạy quảng cáo cho Page. Có nút Kiểm tra quyền Page.",
+  "loai_vd": "quyen",
+  "van_de": "Facebook từ chối vì khóa thiếu quyền với Page.",
+  "giai_phap": "Bạn giao quyền trong cài đặt Facebook, CRM chỉ rõ Page nào thiếu.",
+  "tt": "xong",
+  "ban": "3.29",
+  "xong_luc": "2026-12-26T17:33",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:01"
+   },
+   {
+    "ten": "Lên Golive 3.29",
+    "luc": "2026-12-26T17:33"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-316",
+  "luc": "2026-12-26T17:06",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Tôi đã fix, bạn kiểm tra lại xem",
+  "ket_qua": "Tìm ra khóa trong CRM chưa được giao quyền chạy quảng cáo cho Page. Có nút Kiểm tra quyền Page.",
+  "loai_vd": "quyen",
+  "van_de": "Facebook từ chối vì khóa thiếu quyền với Page.",
+  "giai_phap": "Bạn giao quyền trong cài đặt Facebook, CRM chỉ rõ Page nào thiếu.",
+  "tt": "xong",
+  "ban": "3.29",
+  "xong_luc": "2026-12-26T17:33",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:07"
+   },
+   {
+    "ten": "Lên Golive 3.29",
+    "luc": "2026-12-26T17:33"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-317",
+  "luc": "2026-12-26T17:09",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi cần báo cáo hồi quy về khách hàng, sản phẩm, đa chiều phù hợp và ứng dụng phân tích kinh doanh áp dụng cho các dự án CRM Hải Phong. Bạn hãy nghiên cứu tài liệu ở thị trường và quy trình làm bài bản, logic và tối ưu tốt (kèm ảnh)",
+  "ket_qua": "Báo cáo khách mua lại theo tháng mua đầu, có ở cả ba dự án. Bản mẫu 4.200 khách giả lập.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Tên sau đổi thành Chăm lại khách hàng.",
+  "tt": "xong",
+  "ban": "3.30",
+  "xong_luc": "2026-12-26T17:42",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:20"
+   },
+   {
+    "ten": "Lên Golive 3.30",
+    "luc": "2026-12-26T17:42"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-318",
+  "luc": "2026-12-26T17:09",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tạo dữ liệu giả lập ở job An cung làm demo trước cho tôi",
+  "ket_qua": "Báo cáo khách mua lại theo tháng mua đầu, có ở cả ba dự án. Bản mẫu 4.200 khách giả lập.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Tên sau đổi thành Chăm lại khách hàng.",
+  "tt": "xong",
+  "ban": "3.30",
+  "xong_luc": "2026-12-26T17:42",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:20"
+   },
+   {
+    "ten": "Lên Golive 3.30",
+    "luc": "2026-12-26T17:42"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-319",
+  "luc": "2026-12-26T17:11",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "chia đa luồng làm tăng tốc và khoa học nhất cho tôi",
+  "ket_qua": "Báo cáo khách mua lại theo tháng mua đầu, có ở cả ba dự án. Bản mẫu 4.200 khách giả lập.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Tên sau đổi thành Chăm lại khách hàng.",
+  "tt": "xong",
+  "ban": "3.30",
+  "xong_luc": "2026-12-26T17:42",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:20"
+   },
+   {
+    "ten": "Lên Golive 3.30",
+    "luc": "2026-12-26T17:42"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-320",
+  "luc": "2026-12-26T17:20",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Lại lỗi tiếp, hãy đọc kỹ tài liệu rồi kiểm tra sao lỗi nhiều thế nhỉ (kèm ảnh)",
+  "ket_qua": "Có thẻ Nhân bản: cây chiến dịch, nhóm, bài kèm mẫu, tích chọn nhiều.",
+  "loai_vd": "loi",
+  "van_de": "Nhân bản bị Facebook từ chối liên tiếp.",
+  "giai_phap": "Nhờ Facebook kiểm từng bài trước khi tạo.",
+  "tt": "xong",
+  "ban": "3.31",
+  "xong_luc": "2026-12-26T17:47",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:43"
+   },
+   {
+    "ten": "Lên Golive 3.31",
+    "luc": "2026-12-26T17:47"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-321",
+  "luc": "2026-12-26T17:25",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "tôi thấy cần phải load cả mẫu quảng cáo ra, sau đó hiển thị hết cả case thư mục chiến dịch và chọn những camp, nhóm, qc cần nhân, số lượng nhân, tùy chọn nhân đa dạng hơn mới đúng, đang sơ sài quá.",
+  "ket_qua": "Có thẻ Nhân bản: cây chiến dịch, nhóm, bài kèm mẫu, tích chọn nhiều.",
+  "loai_vd": "loi",
+  "van_de": "Nhân bản bị Facebook từ chối liên tiếp.",
+  "giai_phap": "Nhờ Facebook kiểm từng bài trước khi tạo.",
+  "tt": "xong",
+  "ban": "3.31",
+  "xong_luc": "2026-12-26T17:47",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:43"
+   },
+   {
+    "ten": "Lên Golive 3.31",
+    "luc": "2026-12-26T17:47"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-322",
+  "luc": "2026-12-26T17:30",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "đẩy luôn lên bản golive cho tôi và gửi lại link",
+  "ket_qua": "Lên lúc 17:42 và gửi link.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm bảo mật trước khi lên.",
+  "tt": "xong",
+  "ban": "3.30",
+  "xong_luc": "2026-12-26T17:42",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:35"
+   },
+   {
+    "ten": "Lên Golive 3.30",
+    "luc": "2026-12-26T17:42"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-323",
+  "luc": "2026-12-26T17:47",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Làm cho tôi mấy slide hướng dẫn cách khai thác Báo cáo hồi quy",
+  "ket_qua": "Làm bộ slide 13 trang hướng dẫn khai thác báo cáo.",
+  "loai_vd": "quyen",
+  "van_de": "Slide để riêng tư, đội chưa xem được.",
+  "giai_phap": "Bạn bấm Chia sẻ khi muốn gửi đội.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T17:54",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T17:54"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-324",
+  "luc": "2026-12-26T17:59",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tối ưu thêm cho tôi các phần thống kê nhanh về Size, màu, mã, doanh số, ... Tự nghĩ các trường cần thiết phân tích kinh doanh cho phù hợp. Design lại UX, UI (kèm ảnh)",
+  "ket_qua": "Khai thác khách có thống kê size, màu, mã, doanh số của nhóm nên gọi.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Bấm một mục là lọc danh sách gọi.",
+  "tt": "xong",
+  "ban": "3.32",
+  "xong_luc": "2026-12-26T18:15",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T18:08"
+   },
+   {
+    "ten": "Lên Golive 3.32",
+    "luc": "2026-12-26T18:15"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-325",
+  "luc": "2026-12-26T18:06",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "đẩy lênh chưa bạn",
+  "ket_qua": "Đã lên lúc 17:47.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Tải lại trang để nhận bản mới.",
+  "tt": "xong",
+  "ban": "3.31",
+  "xong_luc": "2026-12-26T18:06",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T18:06"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-326",
+  "luc": "2026-12-26T18:09",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đưa lên trang chính Chạy bộ kiểm chung, sao lưu rồi đưa lên; trang ngắt khoảng 15 giây",
+  "ket_qua": "Lên lúc 18:15.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm đủ rồi mới lên.",
+  "tt": "xong",
+  "ban": "3.32",
+  "xong_luc": "2026-12-26T18:15",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T18:10"
+   },
+   {
+    "ten": "Lên Golive 3.32",
+    "luc": "2026-12-26T18:15"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-327",
+  "luc": "2026-12-26T18:39",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Kiểm tra lại vẫn lỗi (kèm ảnh)",
+  "ket_qua": "Sửa cách dựng quảng cáo tin nhắn dùng bài viết có sẵn, lên lúc 18:49.",
+  "loai_vd": "loi",
+  "van_de": "Tôi thử với Facebook giả lập nên không thấy lỗi thật.",
+  "giai_phap": "Có thêm đường dự phòng khi Facebook từ chối.",
+  "tt": "xong",
+  "ban": "3.33",
+  "xong_luc": "2026-12-26T18:49",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T18:44"
+   },
+   {
+    "ten": "Lên Golive 3.33",
+    "luc": "2026-12-26T18:49"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-328",
+  "luc": "2026-12-26T18:44",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Sửa cho tôi toàn bộ khái niệm, tên gọi, ... của \"Hồi quy\" => Chăm lại khách hàng",
+  "ket_qua": "Đổi mọi chỗ gọi tên cũ thành Chăm lại khách hàng.",
+  "loai_vd": "loi",
+  "van_de": "Vẫn sót vài chỗ, đổi nốt ở bản sau.",
+  "giai_phap": "Tìm cả trong hướng dẫn, đường dẫn, tên tệp.",
+  "tt": "xong",
+  "ban": "3.34",
+  "xong_luc": "2026-12-26T22:30",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.34",
+    "luc": "2026-12-26T22:30"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T22:43"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-329",
+  "luc": "2026-12-26T18:45",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đẩy lên golive tôi check",
+  "ket_qua": "Lên lúc 18:49.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm hỏng thì lệnh tự dừng.",
+  "tt": "xong",
+  "ban": "3.33",
+  "xong_luc": "2026-12-26T18:49",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T18:45"
+   },
+   {
+    "ten": "Lên Golive 3.33",
+    "luc": "2026-12-26T18:49"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-330",
+  "luc": "2026-12-26T18:48",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "kiem",
+  "hoi": "Kiểm tra lại toàn bộ tốc độ, cấu trúc code cần tối ưu, bảo mật dự án và test các trường hợp giả lập bị tấn công để có phương án. làm thêm Dashboard tình hình sức khỏe và phân tích hiệu năng, lỗ hổng về hệ thống để dễ dàng ra quyết định phòng ngừa rủi ro",
+  "ket_qua": "Rà tốc độ, cấu trúc, bảo mật, thử tấn công giả lập trên bản sao. Có màn Sức khỏe hệ thống.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Chỉ thử trên bản sao ở máy, không dội vào máy chủ thật.",
+  "tt": "xong",
+  "ban": "3.37",
+  "xong_luc": "2026-12-26T23:17",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T22:43"
+   },
+   {
+    "ten": "Lên Golive 3.37",
+    "luc": "2026-12-26T23:17"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-331",
+  "luc": "2026-12-26T22:28",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Tăng tốc đa luồng cho nhanh",
+  "ket_qua": "Chạy song song phần Dashboard, thử quá tải và soát tốc độ.",
+  "loai_vd": "gioi_han",
+  "van_de": "Thử quá tải không chạy cùng lúc với bộ kiểm vì làm sai số đo.",
+  "giai_phap": "Xếp thứ tự việc nặng.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T22:43",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T22:43"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-332",
+  "luc": "2026-12-26T22:36",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Gán nhãn các thẻ tag phân loại khách hàng Thêm icon đầu nhãn Nhân viên thêm ảnh đại diện Page -Thêm tên page phía sau (kèm ảnh)",
+  "ket_qua": "Nhãn phân loại khách có icon và màu, nhân viên có ảnh đại diện.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dùng một bộ nhãn cho mọi màn.",
+  "tt": "xong",
+  "ban": "3.36",
+  "xong_luc": "2026-12-26T22:54",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T22:50"
+   },
+   {
+    "ten": "Lên Golive 3.36",
+    "luc": "2026-12-26T22:54"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-333",
+  "luc": "2026-12-26T22:49",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Nghiệp vụ chấm công của Hải Phong bắt buộc Nhân viên/user phải sử dụng máy tính, Chấm công bằng thiết bị di động, điện thoại không được ghi nhận. Đưa ra cảnh báo phù hợp.",
+  "ket_qua": "Chỉ chấm công được trên máy tính.",
+  "loai_vd": "gioi_han",
+  "van_de": "Điện thoại giả làm máy tính vẫn có thể lọt.",
+  "giai_phap": "Muốn chặt hơn thì cần khóa theo máy hoặc mạng.",
+  "tt": "xong",
+  "ban": "3.37",
+  "xong_luc": "2026-12-26T23:17",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T22:58"
+   },
+   {
+    "ten": "Lên Golive 3.37",
+    "luc": "2026-12-26T23:17"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-334",
+  "luc": "2026-12-26T22:58",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Sổ lỗi bạn vẫn tự tối ưu chứ (kèm ảnh)",
+  "ket_qua": "Sổ lỗi có lịch tự soi mỗi tối, tối 26/12 lịch chưa chạy trọn.",
+  "loai_vd": "loi",
+  "van_de": "Lịch mở rồi đứng chờ người bấm.",
+  "giai_phap": "Sửa lịch để chạy hết không cần bấm.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T23:05",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T23:05"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-335",
+  "luc": "2026-12-26T23:15",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Những phần này gắn kèm link, click vào chiến dịch ra chi tiết các nhóm, click vào nhóm ra quảng cáo, tương tự. Quảng cáo cần có ảnh đại diện của mẫu QC đang chạy. Các cột trong bảng cần phải có viền mờ phân ranh giới ở cột cho dễ nhìn. Khi lọc ngày thì bảng bị nhảy, cần giữ nguyên vị trí bảng đang xem không nhảy lung tung. (kèm ảnh)",
+  "ket_qua": "Bấm chiến dịch mở nhóm, quảng cáo kèm mẫu đang chạy.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mở từng lớp, không tải hết một lần.",
+  "tt": "xong",
+  "ban": "3.38",
+  "xong_luc": "2026-12-27T00:43",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:18"
+   },
+   {
+    "ten": "Lên Golive 3.38",
+    "luc": "2026-12-27T00:43"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-336",
+  "luc": "2026-12-26T23:16",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Bạn có đồng ý cho tôi sao lưu rồi đưa gói này (mã 3fad95de, dự kiến bản 3.37) lên trang chính crm.haiphongglobal.com, trang ngắt khoảng 15 giây không?Triển khai đi bạn",
+  "ket_qua": "Bạn đồng ý, lên lúc 23:17.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Hỏi trước khi lên, sao lưu trước.",
+  "tt": "xong",
+  "ban": "3.37",
+  "xong_luc": "2026-12-26T23:17",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.37",
+    "luc": "2026-12-26T23:17"
+   },
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:18"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-337",
+  "luc": "2026-12-26T23:21",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tu_van",
+  "hoi": "Hệ thống cache và cơ chế load dữ liệu realtime bạn đã tối ưu hết chưa. Các file HTML, JS, CSS, Script đã tối ưu nén tệp và tải nhanh nhất chưa? Tôi cần bạn có những cấu trúc hệ thống cực kỳ tối ưu để đảm bảo hiệu suất nhanh nhất, phù hợp mọi loại thiết bị, nhất là di động nhiều máy yếu, sóng 5g yếu",
+  "ket_qua": "Trả lời phần bộ nhớ đệm, tải số liệu, nén tệp đã làm tới đâu.",
+  "loai_vd": "gioi_han",
+  "van_de": "Còn vài màn tải chậm.",
+  "giai_phap": "Làm tiếp ở 3.43 và 3.44.",
+  "tt": "xong",
+  "xong_luc": "2026-12-27T00:18",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-27T00:18"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-338",
+  "luc": "2026-12-26T23:38",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "sua_loi",
+  "hoi": "Bạn kích hoạt tính năng bắt đầu màn hình ca làm việc lên chưa? áp dụng cho các tài khoản trừ tài khoản quản lý.",
+  "ket_qua": "Công tắc đang bật nhưng chưa ai bị hỏi vì chưa có hồ sơ nhân viên.",
+  "loai_vd": "hieu",
+  "van_de": "Tính năng phụ thuộc hồ sơ mà tôi chưa nói rõ.",
+  "giai_phap": "Bản 3.57 tự tạo hồ sơ cho tài khoản mới.",
+  "tt": "xong",
+  "xong_luc": "2026-12-26T23:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude trả lời",
+    "luc": "2026-12-26T23:40"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-339",
+  "luc": "2026-12-26T23:40",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi cũng cần các cài đặt mang tính chất cả hệ thống, hệ thống Notify tới từng tài khoản cá nhân để nhận thông báo. Bạn tính toán thiết kế tính năng và màn hình cho phù hợp cho tôi",
+  "ket_qua": "Có thông báo từng tài khoản và Cài đặt hệ thống, làm đợt 1.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Duyệt bản mẫu rồi mới dựng.",
+  "tt": "xong",
+  "ban": "3.38",
+  "xong_luc": "2026-12-27T00:43",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-26T23:43"
+   },
+   {
+    "ten": "Lên Golive 3.38",
+    "luc": "2026-12-27T00:43"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-340",
+  "luc": "2026-12-26T23:45",
+  "phien": "CRM chịu dữ liệu lớn: Đơn, báo cáo, tìm khách",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Duyệt, làm đợt 1 Làm 4 màn, tin nhân sự và hệ thống, kiểm xong đưa lên trang chính",
+  "ket_qua": "Có thông báo từng tài khoản và Cài đặt hệ thống, làm đợt 1.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Duyệt bản mẫu rồi mới dựng.",
+  "tt": "xong",
+  "ban": "3.38",
+  "xong_luc": "2026-12-27T00:43",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:09"
+   },
+   {
+    "ten": "Lên Golive 3.38",
+    "luc": "2026-12-27T00:43"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-341",
+  "luc": "2026-12-26T23:48",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "[đã bỏ link] Bạn đọc thêm API Pancake và tôi muốn đồng bộ hội thoại chat trên CRM và tính năng AI phân tích hội thoại chat để lên đơn tự động + Hỗ trợ sale nhận thông báo các khách tiềm năng",
+  "ket_qua": "Msmile có màn Tin nhắn khách nối Pancake, trả lời và gắn thẻ từ CRM.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mặc định AI chỉ soạn sẵn, người bấm gửi.",
+  "tt": "xong",
+  "ban": "3.40",
+  "xong_luc": "2026-12-27T01:02",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:18"
+   },
+   {
+    "ten": "Lên Golive 3.40",
+    "luc": "2026-12-27T01:02"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-342",
+  "luc": "2026-12-26T23:48",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "tinh_nang",
+  "hoi": "Tôi muốn áp dụng kỹ cho dự án Msmile vì đang chat ở Pancake chính",
+  "ket_qua": "Msmile có màn Tin nhắn khách nối Pancake, trả lời và gắn thẻ từ CRM.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Mặc định AI chỉ soạn sẵn, người bấm gửi.",
+  "tt": "xong",
+  "ban": "3.40",
+  "xong_luc": "2026-12-27T01:02",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:18"
+   },
+   {
+    "ten": "Lên Golive 3.40",
+    "luc": "2026-12-27T01:02"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-343",
+  "luc": "2026-12-26T23:49",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Chạy đa luồng và tối ưu hiệu suất nhanh nhất, đang chậm quá",
+  "ket_qua": "Chạy song song các phần của gói 3.38.",
+  "loai_vd": "cho",
+  "van_de": "Phải gộp lần lượt nên có lúc chờ.",
+  "giai_phap": "Mỗi phần một nhánh.",
+  "tt": "xong",
+  "xong_luc": "2026-12-27T00:06",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:06"
+   }
+  ]
+ },
+ {
+  "id": "may-2612-344",
+  "luc": "2026-12-26T23:59",
+  "phien": "Code CRM Hải Phong Global (fork)",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "cong_cu",
+  "hoi": "Phần nào xong chủ động đẩy lên Golive đi bạn, đẩy xong báo lại",
+  "ket_qua": "Từ đây phần nào xong tôi tự lên trang chính rồi báo.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Vẫn đủ kiểm, thử bảo mật, sao lưu.",
+  "tt": "xong",
+  "xong_luc": "2026-12-27T00:06",
+  "tien_trinh": [
+   {
+    "ten": "Claude báo kết quả lượt đó",
+    "luc": "2026-12-27T00:06"
+   }
+  ]
+ }
+]
