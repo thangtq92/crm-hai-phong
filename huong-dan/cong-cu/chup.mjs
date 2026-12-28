@@ -36,15 +36,17 @@ for (const s of ds) try {
   await js(`document.querySelectorAll('.chip-mau,.ve-dau,.bao-ban-moi,.bm-hop').forEach(e=>e.style.display='none');document.activeElement?.blur();`); await ngu(400);
   const lo = (await js(`return [...document.querySelectorAll('body *')].filter(e=>thay(e)&&!e.children.length).map(e=>e.value||e.textContent).join('\\n')`)).match(CAM); if (lo) throw Error('còn chữ phải che: ' + lo[0]);
   const v = await js(`const c=${JSON.stringify(s.cat || null)};let v=[0,0,innerWidth,innerHeight];if(Array.isArray(c))v=c;else if(c){const e=tim(c);if(!e)throw Error('Không thấy khung cắt');const r=e.getBoundingClientRect();v=[Math.max(0,r.left),Math.max(0,r.top),0,0];v[2]=Math.min(innerWidth,r.right)-v[0];v[3]=Math.min(innerHeight,r.bottom)-v[1]}return v`);
-  const diem = {}, thieu = [];
+  const diem = {}, khung = {}, thieu = [];
   for (const [k, q] of Object.entries(s.diem || {})) {
     const r = await js(`const e=tim(${JSON.stringify(q)});if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]`);
     if (!r || r[0] > v[0] + v[2] || r[1] > v[1] + v[3] || r[1] + r[3] < v[1]) { thieu.push(k + ' (' + q + ')'); continue; }
     diem[k] = [(r[0] - v[0] - 7) / v[2] * 100, (r[1] - v[1] - 4) / v[3] * 100].map(x => Math.round(Math.min(98.5, Math.max(2, x)) * 10) / 10);
+    const cat = (a, i) => Math.min(v[2 + i], Math.max(0, a - v[i])) / v[2 + i] * 100, o = [cat(r[0], 0), cat(r[1], 1), cat(r[0] + r[2], 0), cat(r[1] + r[3], 1)]; // ô của điểm, cho khung sáng ôm đúng khối
+    khung[k] = [o[0], o[1], o[2] - o[0], o[3] - o[1]].map(x => Math.round(x * 10) / 10);
   }
   if (thieu.length) throw Error('không thấy điểm trong ảnh: ' + thieu.join(', '));
   const m = Object.entries(diem); for (let i = 0; i < m.length; i++) for (let j = 0; j < i; j++) if (Math.hypot((m[i][1][0] - m[j][1][0]) * v[2], (m[i][1][1] - m[j][1][1]) * v[3]) < 3000) console.log(`  chú ý: ${m[i][0]} và ${m[j][0]} sát nhau`);
   const a = await g('Page.captureScreenshot', { format: 'jpeg', quality: 78, clip: { x: v[0], y: v[1], width: v[2], height: v[3], scale: 1 } });
-  fs.writeFileSync(path.join(ANH, s.ten + '.jpg'), Buffer.from(a.result.data, 'base64')); fs.writeFileSync(path.join(ANH, s.ten + '.json'), JSON.stringify({ rong: Math.round(v[2]), cao: Math.round(v[3]), may: s.may || 'pc', diem }) + '\n'); console.log(s.ten, 'xong', Math.round(a.result.data.length * .75 / 1024) + ' KB');
+  fs.writeFileSync(path.join(ANH, s.ten + '.jpg'), Buffer.from(a.result.data, 'base64')); fs.writeFileSync(path.join(ANH, s.ten + '.json'), JSON.stringify({ rong: Math.round(v[2]), cao: Math.round(v[3]), may: s.may || 'pc', diem, khung }) + '\n'); console.log(s.ten, 'xong', Math.round(a.result.data.length * .75 / 1024) + ' KB');
 } catch (e) { hong++; console.log(s.ten, 'HỎNG', e.message); }
 await g('Browser.close').catch(() => { }); await ngu(500); cr.kill(); await xoaHoSo(); process.exit(hong ? 1 : 0);
