@@ -120,7 +120,7 @@ def vua_tat():
 
 def _bao_gop():
     from . import thong_bao
-    ds = rows(nen.db().execute("SELECT id,tai_khoan_id tk,muc,tieu,doc FROM tb_tin WHERE im='cho' ORDER BY id"))
+    ds = rows(nen.db().execute("SELECT id,tai_khoan_id tk,muc,tieu,doc,luc FROM tb_tin WHERE im='cho' ORDER BY id"))
     if not ds:
         return
     nghi, nguoi = ngoai_ca({r['tk'] for r in ds}), {}
@@ -131,8 +131,13 @@ def _bao_gop():
         chua = [r for r in v if not r['doc']]
         if chua:
             nd = '\n'.join(r['tieu'] for r in chua[:3]) + (f'\nvà {len(chua) - 3} tin nữa' if len(chua) > 3 else '')
-            # Báo trước, đánh dấu sau: máy chủ tắt giữa chừng thì lần sau làm lại, khóa chặn báo đôi
-            thong_bao.bao('dau_ca', [tk], f'Có {len(chua)} tin tới lúc bạn nghỉ', nd, 'thong-bao', 'Xem tin', 'CRM', khoa=f"dau-ca:{v[-1]['id']}", muc='lam' if any(r['muc'] != 'biet' for r in chua) else 'biet')
+            # Báo trước, đánh dấu sau: máy chủ tắt giữa chừng thì lần sau làm lại, khóa chặn báo đôi. Khóa có giờ, vì tin đã báo gộp có thể bị nhắc lại vào tối khác
+            khoa, muc = f"dau-ca:{v[-1]['id']}:{max(r['luc'] for r in v)}", 'lam' if any(r['muc'] != 'biet' for r in chua) else 'biet'
+            try:  # gọi _bao vì bao() nuốt lỗi: báo hỏng mà vẫn đánh dấu xong thì mất chuông
+                thong_bao._bao('dau_ca', [tk], f'Có {len(chua)} tin tới lúc bạn nghỉ', nd, 'thong-bao', 'Xem tin', 'CRM', '', '', khoa, False, None, 1, False, muc)
+            except Exception:  # noqa: BLE001 - người này để lượt sau, người khác vẫn được báo
+                logging.exception('Chưa báo gộp được đầu ca')
+                continue
         with ghi() as d:
             d.executemany("UPDATE tb_tin SET im='xong' WHERE id=? AND im='cho'", [(r['id'],) for r in v])
 
