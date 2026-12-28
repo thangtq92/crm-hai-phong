@@ -42,7 +42,8 @@
     const veO = () => {
       const v = f(), loai = v.loai, dai = CO_BUOI.includes(loai), sua = loai === 'sua_cong', min = cb.lui[sua ? 'sua_cong' : ''], max = sua ? cb.nay : congNgay(cb.nay, 366);
       const macDinh = loai === 'phep' || loai === 'khong_luong' || loai === 'che_do' ? cb.ngay_ke : sua ? (lichNgay(congNgay(cb.nay, -1)) ? congNgay(cb.nay, -1) : cb.nay) : cb.nay;
-      const hop = i => i && i >= min && i <= max, tu = hop(v.tu) && d._chon ? v.tu : hop(dau.ngay) && !d._chon ? dau.ngay : macDinh, den = dai && v.den >= tu ? v.den : tu, l = lichNgay(tu) || cb.ca.lich[1] || { vao: '08:30', ra: '17:30' };
+      /* Mở đơn từ một ngày đã quá hạn gửi: giữ đúng ngày đó để máy chủ báo quá hạn, không lặng lẽ đổi sang ngày khác */
+      const hop = i => i && i >= min && i <= max, quaHan = /^20\d\d-\d\d-\d\d$/.test(dau.ngay || '') && dau.ngay < min, tu = hop(v.tu) && d._chon ? v.tu : !d._chon && (quaHan || hop(dau.ngay)) ? dau.ngay : macDinh, den = dai && v.den >= tu ? v.den : tu, l = lichNgay(tu) || cb.ca.lich[1] || { vao: '08:30', ra: '17:30' };
       ve($('[data-o]', d), html`<div class="luoi ${dai ? 'nd-hai' : sua ? 'nd-ba' : 'nd-hai'}">
         ${o(dai ? 'Từ ngày' : 'Ngày', oNgay('tu', tu, { min, max }))}
         ${dai ? o('Đến ngày', oNgay('den', den, { min: tu, max })) : loai === 'muon' ? o('Dự kiến đến lúc', html`<input type="time" name="gio_vao" value="${them30(l.vao, 30)}">`, { goi: `Ca bắt đầu ${l.vao}` })
@@ -56,7 +57,7 @@
     };
     const hienBuoi = () => {
       const h = $('[data-buoi]', d); if (!h) return;
-      const tu = $('[name=tu]', d).value, an = tu !== $('[name=den]', d).value || lichNgay(tu)?.nghi_tu === '';
+      const tu = $('[name=tu]', d).value, l = lichNgay(tu), an = tu !== $('[name=den]', d).value || !!l && !l.nghi_tu; /* ca liền không chia được buổi */
       h.hidden = an; for (const i of $$('input', h)) i.disabled = an;
     };
     const tinh = async () => {

@@ -2,6 +2,8 @@
 - loi/web/js/viec.js: kết quả gọi chưa lưu được (409) thì không mở lên đơn, đóng hộp chỉ tải lại màn.
 - trung_tam/web/js/doi-tac.js: cổng đang tắt thì nói cổng tắt, không đổ lỗi cho link mời.
 - loi/web/js/bao-may.js, chuong.js, trung_tam/web/js/thong-bao.js: danh sách thông báo khớp số trên chuông, mở từ thông báo màn hình thì tin thành đã đọc.
+- trung_tam/web/js/ns-don-tu.js: mở đơn từ ngày đã quá hạn gửi thì giữ đúng ngày đó, ca liền không cho chọn buổi.
+- trung_tam/web/js/ns-cham-cong.js: qua nửa đêm đã kết thúc ca hôm qua thì không còn báo chưa kết thúc.
 Chạy: python -X utf8 -B trung_tam/kiem/bao_dung_kiem.py"""
 import json
 import os
@@ -85,6 +87,29 @@ const chuong = async () => {
   return kq;
 };
 
+/* ---------- Đơn từ, Chấm công: trang giả chỉ nhớ chữ đã vẽ ---------- */
+const trangNS = (tep, traLoi, them) => {
+  const o = {}, chu = v => v instanceof Array ? v.map(chu).join('') : v == null || v === false || typeof v === 'function' ? '' : String(v), hen = [];
+  const lay = s => o[s] ??= Object.assign(rong(), { innerHTML: '', hidden: false });
+  const w = { console, Date, Object, Array, JSON, String, Number, Math, Promise, Set, Map, RegExp, QT: false, on() { }, icon: () => '', tre: f => f, $$: () => [], setInterval() { }, setTimeout: f => hen.push(f), history: { replaceState() { } }, location: { hash: '#don-tu?tao=phep', host: 'x' },
+    document: { addEventListener() { }, hidden: false }, html: (s, ...v) => s.reduce((a, x, i) => a + x + (i < v.length ? chu(v[i]) : ''), ''), ve: (el, t) => { el.innerHTML = chu(t); return el; }, thuNgay: i => i, _iso: d => d.toISOString().slice(0, 10), congNgay: (i, n) => new Date(Date.parse(i) + n * 864e5).toISOString().slice(0, 10),
+    o: (t, v) => chu(v), oNgay: (ten, gt) => `<${ten}=${gt}>`, api: { get: async d => traLoi(d) }, $: s => { const m = s.match(/^\[name=(tu|den)\]$/); return m ? { value: (lay('[data-o]').innerHTML.match(new RegExp(`<${m[1]}=(.*?)>`)) || [])[1] } : lay(s); } };
+  for (const k of ['fmt', 'phanTrang', 'trong', 'Tam', 'chon', 'dem', 'soDong', 'oSo', 'nho']) w[k] = rong();
+  let man; w.NS = Object.assign(rong(), { DON: { phep: 'Nghỉ phép năm' }, BUOI: { '': 'Cả ngày', sang: 'Buổi sáng', chieu: 'Buổi chiều' } });
+  w.App = Object.assign(rong(), { me: { ns: { nv_id: 1 } }, laQT: () => false, la: () => false, diDong: false, page: (ma, m) => { man = m; }, modal: () => Object.assign(rong(), { _chon: false }), form: () => ({ loai: 'phep', buoi: '' }) });
+  vm.runInContext(fs.readFileSync(tep, 'utf8'), vm.createContext(w));
+  return { o, lay, hen, mo: q => man.render(rong(), q) };
+};
+const don = async (ngay, lich) => {
+  const t = trangNS(process.argv[7], d => d.endsWith('chuan-bi') ? { nay: '2026-12-22', ngay_ke: '2026-12-23', le: [], phep: {}, lui: { '': '2026-12-15', sua_cong: '2026-11-07' }, ca: { lich: Object.fromEntries([1, 2, 3, 4, 5, 6].map(i => [i, lich])) } } : d.endsWith('/dem') ? { don: 0 } : Object.assign(rong(), { ds: [] }));
+  await t.mo({ tab: 'toi', tao: 'phep', ngay }); for (const f of t.hen) f(); for (let i = 0; i < 9; i++) await nghi();
+  return { tu: (t.lay('[data-o]').innerHTML.match(/<tu=(.*?)>/) || [])[1], anBuoi: t.lay('[data-buoi]').hidden };
+};
+const quaDem = async ra => {
+  const t = trangNS(process.argv[8], d => d.endsWith('/nay') ? { gio: '2026-12-23T00:40:00', hom_nay: '2026-12-23', ngay: '2026-12-22', vao: '2026-12-22T08:30:00', ra, co_ho_so: true, ca: { ten: 'Ca', vao: '08:30', ra: '17:30' }, kq: { tt: 'du', muon: 0 }, don_cho: [], can_bo_sung: [], so_can: 0 } : { ngay: {}, don: [], tong: {}, chuan: 26, hom_nay: '2026-12-23' });
+  await t.mo({ thang: '2026-12' }); return t.lay('[data-than]').innerHTML.match(/(Ca hôm qua chưa kết thúc|Đã kết thúc[^<]*)/g);
+};
+
 (async () => {
   const CU = [409, 'Việc này đã được xử lý hoặc đã hủy'], CHAY = [409, 'Lượt lưu trước vẫn đang chạy'], HONG = [500, 'Phần mềm gặp lỗi'];
   const TAT = () => [404, { loi: 'Cổng đối tác chưa mở' }], mo = kq => u => u.endsWith('/toi') ? [200, { user: null, du_an: [] }] : kq;
@@ -92,11 +117,14 @@ const chuong = async () => {
     luu: await ghi([null]), chot: await ghi([null], { chot: true }), chotCu: await ghi([CU], { chot: true }), chotChay: await ghi([CHAY], { chot: true }), chotLai: await ghi([CHAY, null], { chot: true }), cu: await ghi([CU]), hong: await ghi([HONG]),
     ngay: await ghi([null], { ngay: true }), ngayCu: await ghi([CU], { ngay: true }), ngayHong: await ghi([HONG], { ngay: true }),
     tatMoi: await cong('#moi=abc', TAT), tat: await cong('', TAT), linkHong: await cong('#moi=abc', mo([404, { loi: 'Link đã hết hạn' }])), loiMay: await cong('#moi=abc', mo([500, { loi: 'Máy bận' }])), vao: await cong('', mo([200, {}])), chuong: await chuong(),
+    donCu: await don('2026-11-12', { vao: '08:30', ra: '17:30', nghi_tu: '12:00' }), donGan: await don('2026-12-18', { vao: '08:30', ra: '17:30', nghi_tu: '12:00' }), donBay: await don('abc', { vao: '08:30', ra: '17:30', nghi_tu: '12:00' }), caLien: await don('2026-12-24', { vao: '08:00', ra: '16:00' }),
+    demXong: await quaDem('2026-12-23T00:40:00'), demChua: await quaDem(''),
   };
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e); process.exit(1); });
 """
-TEP = ('loi/web/js/viec.js', 'trung_tam/web/js/doi-tac.js', 'loi/web/js/bao-may.js', 'loi/web/js/chuong.js', 'trung_tam/web/js/thong-bao.js')
+TEP = ('loi/web/js/viec.js', 'trung_tam/web/js/doi-tac.js', 'loi/web/js/bao-may.js', 'loi/web/js/chuong.js', 'trung_tam/web/js/thong-bao.js',
+       'trung_tam/web/js/ns-don-tu.js', 'trung_tam/web/js/ns-cham-cong.js')
 r = subprocess.run(['node', '-', *(os.path.join(GOC, *t.split('/')) for t in TEP)], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
 kt('chạy được các tệp trong node', r.returncode == 0 and r.stdout.strip(), r.stderr)
 if not sai:
@@ -121,5 +149,11 @@ if not sai:
     kt('trang không còn tin mà bộ lọc còn tin: lùi về trang cuối, không báo đã đọc hết', c['trang'] == [3, 2], c)
     kt('tin đã đọc ở nơi khác: danh sách vẽ lại một lần cho khớp chuông', c['bot'] == 1, c)
     kt('số không giảm, thẻ đang ẩn, đã sang màn khác: không vẽ lại', (c['bang'], c['an'], c['roi']) == (0, 0, 0), c)
+    kt('xin nghỉ cho ngày đã quá hạn gửi: đơn giữ đúng ngày đã bấm', k['donCu'].get('tu') == '2026-11-12', k['donCu'])
+    kt('xin nghỉ cho ngày còn hạn: giữ ngày, ca có nghỉ trưa vẫn chọn được buổi', k['donGan'] == {'tu': '2026-12-18', 'anBuoi': False}, k['donGan'])
+    kt('ngày bậy trên đường dẫn: về ngày mặc định', k['donBay'].get('tu') == '2026-12-23', k['donBay'])
+    kt('ca liền: không cho chọn buổi', k['caLien'] == {'tu': '2026-12-24', 'anBuoi': True}, k['caLien'])
+    kt('qua nửa đêm, đã kết thúc ca hôm qua: báo đã kết thúc', k['demXong'] == ['Đã kết thúc ca hôm qua'], k['demXong'])
+    kt('qua nửa đêm, chưa kết thúc: vẫn báo chưa kết thúc', k['demChua'] == ['Ca hôm qua chưa kết thúc'], k['demChua'])
 print(f'bao_dung_kiem.py: {so - len(sai)}/{so} đạt')
 sys.exit(bool(sai))
