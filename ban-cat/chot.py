@@ -88,6 +88,7 @@ bo_kiem.append(('Văn phòng theo phòng', B, r'trung_tam\kiem\vp_phong_kiem.py'
 bo_kiem.append(('Nhân sự: nhắc khi lâu không thao tác', B, r'trung_tam\kiem\ns_khong_dung_kiem.py', [], 0))
 bo_kiem.append(('Báo ra màn hình khi đã đóng CRM', B, r'trung_tam\kiem\day_may_kiem.py', [], 0))
 bo_kiem.append(('Bản đồ bộ não', B, r'trung_tam\kiem\bo_nao_kiem.py', [], 0))
+bo_kiem.append(('Nói chuyện riêng', B, r'trung_tam\kiem\noi_chuyen_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu', B, r'trung_tam\kiem\so_yeu_cau_kiem.py', [], 0))
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))

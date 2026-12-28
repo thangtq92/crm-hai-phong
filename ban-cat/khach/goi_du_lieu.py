@@ -12,7 +12,7 @@ import tarfile
 import tempfile
 
 viec, goc = sys.argv[1], os.path.abspath(sys.argv[2])
-BO = re.compile(r'\.(db-wal|db-shm|db-journal|log(\.\d+)?|tam)$')
+BO = re.compile(r'\.(db-wal|db-shm|db-journal|log(\.\d+)?|tam)$|[\\/]noi-rieng\.db$')  # noi-rieng.db: ghi chú chỉ hai người đọc, không vào gói nào
 
 
 def lay():

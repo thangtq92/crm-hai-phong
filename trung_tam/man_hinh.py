@@ -75,6 +75,7 @@ MAN = {
     'nhan-su': ('Tài khoản', 'Ai được vào dự án nào, giữ vai gì.', 'khoa', 'bang', '#5b6f8c'),
     'cai-dat-ht': ('Cài đặt hệ thống', 'Thông báo, bảo mật và sao lưu cho cả công ty.', 'caidat', 'the', '#5b6f8c'),
     'gui-tb': ('Gửi thông báo, giao việc', 'Gửi tin, giao việc và theo dõi ai đã nhận, đã xem, đã làm xong.', 'loa', 'chat', '#7a5bd0'),
+    'noi-chuyen': ('Nói chuyện riêng', 'Lịch 15 phút, hai tuần một lần, giữa quản lý và từng người trong nhóm.', 'hai_ben', 'lich', '#1f9d6b'),
     'thong-bao': ('Thông báo của tôi', 'Tin mới và việc đang chờ bạn xử lý.', 'chuong', 'chat', '#d98a16'),
     'suc-khoe': ('Sức khỏe hệ thống', 'Máy chủ, tốc độ, kết nối và sao lưu đang chạy ra sao.', 'may', 'duong', '#1f9d6b'),
     'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
