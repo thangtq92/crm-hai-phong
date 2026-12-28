@@ -30,7 +30,7 @@ const NS = {
   chonNV: (name, ds, gt, opt) => chon(name, ds.map(n => [n.id, n.ten + (n.phong ? ` (${n.phong})` : '')]), gt, opt),
   /* {phong, nv, ca, hr} những thứ người này được thấy; nhớ trong 60 giây, đổi hồ sơ thì gọi NS.bo() */
   _c: null, _luc: 0,
-  async chung() { if (!NS._c || Date.now() - NS._luc > 60000) { NS._c = await api.get('/tt/api/ns/chung'); NS._luc = Date.now(); } return NS._c; },
+  async chung() { if (!NS._c || Date.now() - NS._luc > 60000) { NS._c = await api.get('/tt/api/ns/chung'); App.bietNguoi?.(NS._c.nv); NS._luc = Date.now(); } return NS._c; },
   bo() { NS._c = null; },
   /* Số chờ trên menu */
   async dem() {
