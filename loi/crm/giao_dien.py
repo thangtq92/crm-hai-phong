@@ -20,12 +20,12 @@ _ANH = re.compile(r'/img/[\w.-]+')
 # Gói tải sau: tệp trong cùng gói dùng lẫn nhau được. Phần khác của phần mềm không được gọi hàm nằm trong đây, trừ khi đang ở màn thuộc gói đó, hoặc hàm có trong HAM
 SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'bc-san-pham', 'bc-hieu-qua', 'bc-nhan-su', 'bc-hoi-thoai', 'bc-tuy-chinh', 'bc-khach-vang', 'pos-ban', 'pos-hoan', 'cham-lai-khach-hang', 'cham-lai', 'marketing', 'mkt-quang-cao', 'mkt-nghien-cuu'),
        'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu'), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'),
-       'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau')}
-HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',)}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
+       'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau'), 'dv-ht': ('dv-hop-dong', 'dv-phoi-hop', 'dv-yeu-cau'), 'dv-hs': ('dv-ho-so', 'dv-nguon-luc', 'dv-skill')}
+HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',), 'dv-skill': ('soanLenh',), 'dv-yeu-cau': ('themYeuCau', 'moYeuCau')}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = ('dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'])
+DICH_VU = ('dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
 
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)
@@ -45,7 +45,7 @@ def _loc_dich_vu(chu):
     """Dự án Dịch vụ: bỏ thẻ của màn bán lẻ, thêm các màn của Dịch vụ, để trang nhẹ và không gọi API không có."""
     for mau, duoi in ((_CSS, 'css'), (_JS, 'js')):
         chu = mau.sub(lambda m: m[0] if goi.ten(m[1]) in CHUNG else '', chu)
-    chu = chu.replace('<!--du-an:css-->', '<link rel="stylesheet" href="/css/dich-vu.css">\n<link rel="stylesheet" href="/css/dv-marketing.css">\n<!--du-an:css-->')
+    chu = chu.replace('<!--du-an:css-->', '<link rel="stylesheet" href="/css/dich-vu.css">\n<link rel="stylesheet" href="/css/dv-marketing.css">\n<link rel="stylesheet" href="/css/dv-hop-tac.css">\n<link rel="stylesheet" href="/css/dv-ho-so.css">\n<!--du-an:css-->')
     return chu.replace('<!--du-an:js-->', ''.join(f'<script src="/js/{t}.js"></script>\n' for t in DICH_VU) + '<!--du-an:js-->').replace('Quản lý bán hàng và chăm sóc khách hàng của', 'Kế hoạch, hạng mục và duyệt của')
 
 

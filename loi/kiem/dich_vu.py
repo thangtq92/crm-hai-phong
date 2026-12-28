@@ -40,7 +40,7 @@ def kiem(t):
     # Khung trang và API
     m = ql.get('meta')[1]
     ok('giao diện biết loại dự án, không gửi kế hoạch qua meta', m['du_an']['loai'] == 'dich_vu' and set(m['du_an']['dich_vu']) == {'khach', 'doi_lam', 'nhom'}, m['du_an'].get('dich_vu'))
-    ok('đúng bốn vai có sẵn', [v['id'] for v in m['vai_tro']] == ['quanly', 'pho_ql', 'nv', 'ke_toan'], m['vai_tro'])
+    ok('đúng bảy vai có sẵn', [v['id'] for v in m['vai_tro']] == ['quanly', 'pho_ql', 'cmo', 'truong_nhom', 'dieu_phoi', 'nv', 'ke_toan'], m['vai_tro'])
     for p in ('khach', 'don', 'bao_cao/tong_quan', 'san_pham', 'dashboard', 'xuat/khach', 'kiem_so'):
         ok('không có API bán lẻ ' + p, ql.get(p)[0] == 404, ql.get(p))
     st, trang = ql.goi('GET', '/')

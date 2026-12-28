@@ -137,7 +137,8 @@ def tao_san(db):
         db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
                        [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
     if DV:  # các lần nâng cấp dưới đây chỉ dành cho dữ liệu bán lẻ có từ trước
-        # Màn marketing thêm sau này không tự mở cho vai trò đã có: quản lý tự bật ở Phân quyền
+        # Màn thêm sau này không tự mở cho vai trò đã có: quản lý tự bật ở Phân quyền
+        dv_quyen.them_vai(db)
         return
     # Một lần duy nhất: mở Dashboard cho các vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dashboard_chung','1')").rowcount:
