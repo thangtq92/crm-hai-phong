@@ -57,6 +57,8 @@ window.SaBanVe = (canvas, tinh, oQuang, xong) => {
   const px = p => [lx + p[0] * c.w * tl, ly + p[1] * c.h * tl], hatM = {}, hat = m => hatM[m] ||= (() => { const e = tao(64, 64), x = e.getContext('2d'), k = x.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, '#ffffff'); k.addColorStop(.16, '#ffffff'); k.addColorStop(.3, CHU[m] + 'cc'); k.addColorStop(.6, CHU[m] + '33'); k.addColorStop(1, CHU[m] + '00'); x.fillStyle = k; x.fillRect(0, 0, 64, 64); return e; })();
   const den = (p, m, r, a = 1) => { if (!p || p[2] === 0 || m === 'tat') return; const [x, y] = px(p); g.globalAlpha = a; g.fillStyle = CHU[m]; g.fillRect(x - r, y - r * .62, r * 2, r * 1.24); }, bam = (a, b) => { const s = Math.sin(a * 12.99 + b * 78.23) * 43758.5; return s - Math.floor(s); };
   const denTu = (hang, tiLe, m, t, i, nhanh) => hang.forEach((l, j) => { /* đèn trên mặt máy: phần sáng theo số thật, nhấp nháy khi có lượt */ const s = (j + .5) / hang.length <= tiLe, k = bam(j, i * 7 + Math.floor(t / 170 * (.6 + bam(j, i)))); den(l[0], s ? m : 'tat', kt, s ? 1 : .7); if (s) { den(l[1], m, kt, nhanh ? k > .45 ? 1 : .2 : .8); den(l[2], m, kt * .8, .75); } });
+  /* Màn Phòng Claude: mỗi hàng đèn là một luồng, đang chạy thì nháy, hàng không có luồng thì tối */
+  const denLuong = (hang, ds, t, dung) => hang.forEach((l, j) => { const m = ds[j]; if (!m) return den(l[0], 'tat', kt, .7); const nhay = m === 'tot' && !dung, k = bam(j, Math.floor(t / 170 * (.6 + bam(j, 3)))); den(l[0], m, kt * 1.25); den(l[1], m, kt * 1.15, nhay && k < .45 ? .2 : 1); den(l[2], m, kt, .85); });
   let kt = 1;
   /* Dòng chảy trong mỗi đường truyền đang thông: vệt dài đi theo chiều dữ liệu, hạt nhỏ đi chiều trả lời. Càng nhiều lượt càng nhanh, càng sáng; đường đứt thì không có gì chạy */
   const dongChay = t => { g.lineCap = 'round'; for (const e of bo.canh) { if (!e.net) continue; const n = e.tinh || 0, s = (e.nguoc ? 1 : -1) * t / 1000 * (46 + n * 13) * kt; g.strokeStyle = CHU[e.muc]; g.setLineDash([20 * kt, 52 * kt]); g.lineDashOffset = s; g.globalAlpha = .28 + n * .02; g.lineWidth = 6 * kt; g.stroke(e.net); g.globalAlpha = .75 + n * .025; g.lineWidth = 2.1 * kt; g.stroke(e.net);
@@ -71,7 +73,7 @@ window.SaBanVe = (canvas, tinh, oQuang, xong) => {
     g.globalCompositeOperation = 'lighter';
     if (!bo.mat) for (const o of bo.nut) {
       const m = o.muc === 'tot' ? 'tot' : o.muc; if (o.muc === 'tat') continue;
-      if (o.loai === 'du_an') { const k = c.m.khung[o.cho]; if (o.phut > 0 && !dung) quet([k[0][0] + .012, k[0][1]], [k[1][0] - .012, k[1][1]], t + o.cho.charCodeAt(1) * 700, m, .16); for (const j of cotTu(o)) denTu(c.m.tu[j], .35 + .65 * (o.cao || 0), m, t, j, o.phut > 0 && !dung); }
+      if (o.loai === 'du_an') { const k = c.m.khung[o.cho]; if (o.phut > 0 && !dung) quet([k[0][0] + .012, k[0][1]], [k[1][0] - .012, k[1][1]], t + o.cho.charCodeAt(1) * 700, m, .16); if (o.den) denLuong(cotTu(o).flatMap(j => c.m.tu[j]), o.den, t, dung); else for (const j of cotTu(o)) denTu(c.m.tu[j], .35 + .65 * (o.cao || 0), m, t, j, o.phut > 0 && !dung); }
       else if (o.k === 'may') { if (o.phut > 0 && !dung) quet(...c.m.khung.may, t, m, .2); o.vong.forEach((v, i) => c.m.loi[i] && denTu(c.m.loi[i], v.so == null ? 0 : v.so / 100, v.muc === 'tot' ? 'xanh' : v.muc, t, 50 + i, o.phut > 0 && !dung)); }
       else if (o.k === 'kho') { const ds = c.m.kho; ds.forEach((p, i) => den(p, m, kt * 1.1, o.ghi && t - o.ghi < 1500 && bam(i, Math.floor(t / 90)) > .5 ? 1 : .55)); }
       else if (o.k === 'sao') o.tang.forEach((s, i) => den(c.m.sao[Math.round(3 + (i - (o.tang.length - 1) / 2) * (o.tang.length > 4 ? 1 : 1.6))], s === 'tot' ? 'xanh' : s, kt * 1.9));
@@ -105,4 +107,16 @@ window.SaBanVe = (canvas, tinh, oQuang, xong) => {
     bay(k) { const o = c && bo.nut.find(x => x.k === k), h = o && c.m.khung[o.cho]; return h ? px([(h[0][0] + h[1][0]) / 2, h[0][1] + (h[1][1] - h[0][1]) * .45]) : null; },
     trung(x, y) { const o = c && [...bo.nut].reverse().find(o => { const k = c.m.khung[o.cho]; if (!k) return false; const a = px(k[0]), b = px(k[1]); return x > Math.min(a[0], b[0]) && x < Math.max(a[0], b[0]) && y > a[1] && y < b[1]; }); return o?.k; },
   };
+};
+/* Đặt nhãn cạnh đúng vật, dùng chung cho Sức khỏe hệ thống và Phòng Claude. ban: khung hình, nut: các nút đã đưa vào ve_.dat */
+window.SaBanXep = (ban, nut, ve_) => {
+  const W = $('canvas', ban).clientWidth, H = $('canvas', ban).clientHeight;
+  /* Ba hàng: dự án trên nóc tủ, máy chủ ở giữa, hàng trước. Cùng hàng thì đẩy ngang cho khỏi đè nhau */
+  const nhan = nut.map(o => { const e = $(`[data-k="${o.k}"]`, ban), v = ve_.nhan(o); return e && v && { e, x: v[0], y: v[1], w: e.offsetWidth + 5, h: e.offsetHeight, hang: o.loai === 'du_an' ? 0 : o.k === 'may' ? 1 : 2 }; }).filter(Boolean);
+  /* Nhãn xử lý: đặt giữa đúng chỗ trên đường truyền, cùng hàng thì cũng đẩy ngang */
+  const xl = $$('[data-xl]', ban).map(e => { const v = ve_.the(e.dataset.xl); return v && { e, x: v[0], y: v[1], w: e.offsetWidth + 6 }; }).filter(Boolean); for (const y of new Set(xl.map(n => n.y))) { const ds = xl.filter(n => n.y === y).sort((p, q) => p.x - q.x); let b = 3; for (const n of ds) { n.x = Math.max(n.x, b + n.w / 2); b = n.x + n.w / 2; } b = W - 3; for (const n of ds.reverse()) { n.x = Math.min(n.x, b - n.w / 2); b = n.x - n.w / 2; n.e.style.left = n.x + 'px'; n.e.style.top = y + 'px'; } }
+  for (const hang of [0, 1, 2]) {
+    const ds = nhan.filter(n => n.hang === hang).sort((p, q) => p.x - q.x); let bien = 3; for (const n of ds) { n.x = Math.max(n.x, bien + n.w / 2); bien = n.x + n.w / 2; } bien = W - 3; for (const n of [...ds].reverse()) { n.x = Math.min(n.x, bien - n.w / 2); bien = n.x - n.w / 2; }
+    const y = Math.max(...ds.map(n => n.y)), cao = Math.max(...ds.map(n => n.h)); for (const n of ds) { n.e.style.left = n.x + 'px'; n.e.style.top = (hang ? Math.min(H - cao - 5, y + 4) : y - n.h - 6) + 'px'; }
+  }
 };
