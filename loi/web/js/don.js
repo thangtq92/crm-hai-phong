@@ -26,7 +26,7 @@
   const HINH_GOI = { da_xac_nhan: 'xong', khong_nghe: 'goi', hen_lai: 'lich', sai_so: 'canh', khach_huy: 'dong' };
   const THE = { hoan: 'Hoàn', doi_size: 'Đổi size', doi_mau: 'Đổi mẫu', gui_lai: 'Gửi lại' };
   const KENH = { ads_fb: 'Ads Facebook', ads_khac: 'Ads khác', zalo: 'Zalo', tu_nhien: 'Tự nhiên', goi_dien: 'Gọi điện', khac: 'Khác' };
-  const LOC_MOI = { kenh: 'Mọi nguồn', page: 'Mọi Page', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Mọi nhà mạng' }, NHAN_MOI = { kenh: 'Nguồn khách', page: 'Page ra đơn', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Nhà mạng' };
+  const LOC_MOI = { kenh: 'Mọi nguồn', page: 'Mọi Page', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Mọi nhà mạng', ma_sp: 'Mọi mã SP' }, NHAN_MOI = { kenh: 'Nguồn khách', page: 'Page ra đơn', goi: 'Gọi xác nhận', the: 'Thẻ đơn', hang: 'Hạng khách', rui_ro: 'Khách rủi ro', mang: 'Nhà mạng', ma_sp: 'Mã sản phẩm' };
   const XEP = ['di', 'tien', 'cod', 'so_don'];
   const LOC = ['tre', 'chua_thu'], LOC_POS = ['giao_vuong', 'so_hoan', 'de_so']; /* các cái sau chỉ dự án nối POS Cake */
   const ETA_TOI_DA = 60;
@@ -278,14 +278,14 @@
       const loc = {
         khach: so(q.khach, ''), status: q.status in MUC ? q.status : MUC_CU[q.status] || '', loc: LOC.includes(q.loc) || coPos() && (LOC_POS.includes(q.loc) || /^buoc_(\d+|khac)$/.test(q.loc)) ? q.loc : '', q: q.q || (so(q.khach, '') ? '' : q.khach) || '',
         owner: coNV ? so(q.owner, '') : '', cua_hang: q.cua_hang || '',
-        kenh: q.kenh || '', page: q.page || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: ['viettel', 'vina', 'mobi', 'khac'].includes(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
+        kenh: q.kenh || '', page: q.page || '', ma_sp: q.ma_sp || '', goi: q.goi in GOI ? q.goi : '', the: q.the in THE ? q.the : '', hang: q.hang || '', mang: ['viettel', 'vina', 'mobi', 'khac'].includes(q.mang) ? q.mang : '', no: q.no === '1' ? '1' : '', canh: q.canh === '1' ? '1' : '', rui_ro: ['co', 'bom', 'hoan', 'huy'].includes(q.rui_ro) ? q.rui_ro : '', ngay_theo: q.ngay_theo === 'di' ? 'di' : '', xep: XEP.includes(q.xep) ? q.xep : '', giam: q.giam === '0' ? '0' : '', ky: '', tu: '', den: '', trang: so(q.trang, 1), moi: soDong(),
       };
       /* 'het' = mọi ngày. Đường dẫn tới đơn của một khách, một đơn, một trạng thái hay việc cần xử lý mà không nói kỳ thì xem mọi ngày, còn lại là Hôm nay */
       const kyMac = l => l.khach || l.q || l.status || l.loc ? 'het' : ky.MD;
       if (q.ky === 'het') loc.ky = 'het';
       else [loc.ky, loc.tu, loc.den] = !q.ky && kyMac(loc) === 'het' ? ['het', '', ''] : ky.doc(q);
       let ds = [], luot = 0, khach = null, canLam = {}, cuoi = null, kyTruoc = null, tong = 0, chonNhieu = false, lm = null;
-      const PHU = ['kenh', 'page', 'goi', 'the', 'hang', 'no', 'canh', 'rui_ro', 'mang']; /* lọc theo dữ liệu mới, máy chủ cũ không có thì tự ẩn */
+      const PHU = ['kenh', 'page', 'ma_sp', 'goi', 'the', 'hang', 'no', 'canh', 'rui_ro', 'mang']; /* lọc theo dữ liệu mới, máy chủ cũ không có thì tự ẩn */
       const thamSo = () => { const { tu, den } = loc.ky === 'het' ? { tu: '', den: '' } : loc; return { ...Object.fromEntries(['khach', 'status', 'loc', 'q', 'owner', 'cua_hang', ...PHU, 'ngay_theo', 'xep', 'giam'].map(k => [k, loc[k]]).filter(([k, v]) => v !== '' || !PHU.includes(k) && !['ngay_theo', 'xep', 'giam'].includes(k))), tu, den }; };
       const chonDon = new Map(); /* id đơn đang chọn -> trạng thái đang thấy */
       const duong = (them = {}) => {
@@ -304,15 +304,19 @@
         ve($('.don-ky', el), thanhKy(loc.ky, loc.tu, loc.den, { het: true }));
         const oOwner = lop => coNV && !loc.khach ? html`<select name="owner" class="${lop} ${loc.owner ? 'dang-loc' : ''}" aria-label="Sale chốt"><option value="">Mọi sale</option>${App.meta.users.filter(u => u.active || u.id === loc.owner).map(u => html`<option value="${u.id}" ${u.id === loc.owner ? 'selected' : ''}>${App.tenRo?.(u) ?? u.name}</option>`)}</select>` : '';
         const oTheo = lop => lm ? html`<select name="ngay_theo" class="${lop}" aria-label="Tính ngày theo"><option value="">Ngày lên đơn</option><option value="di" ${loc.ngay_theo ? 'selected' : ''}>Ngày đi đơn</option></select>` : '';
+        /* Có ô Page thì ô Nguồn khách vào Thêm lọc, để hàng lọc chính vừa một dòng */
+        const coPage = !!chonMoi('page');
+        /* Tình trạng đơn: cùng giá trị với hàng ô trạng thái bên dưới, chọn ở đâu cũng đổi cả hai */
+        const oTinh = lop => cuoi && !loc.khach && loc.loc !== 'de_so' ? html`<select name="status" class="${lop} ${loc.status ? 'dang-loc' : ''}" aria-label="Tình trạng đơn"><option value="">Mọi tình trạng</option>${Object.keys(MUC).filter(k => cuoi.muc[k] || k === loc.status).map(k => html`<option value="${k}" ${k === loc.status ? 'selected' : ''}>${MUC[k][0]} (${fmt.so(cuoi.muc[k])})</option>`)}</select>` : '';
         const cuaHang = (App.meta.cua_hang || []).length > 1 && !loc.khach ? html`<select name="cua_hang" class="${loc.cua_hang ? 'dang-loc' : ''}" aria-label="${coPos() ? 'Nơi lên đơn' : 'Cửa hàng'}"><option value="">${coPos() ? 'Mọi nơi lên đơn' : 'Mọi cửa hàng'}</option>${App.meta.cua_hang.map(c => html`<option ${c === loc.cua_hang ? 'selected' : ''}>${c}</option>`)}</select>` : '';
-        ve($('.don-theo', el), oTheo('')); ve($('.don-chinh', el), html`${oOwner('')}${chonMoi('mang')}${chonMoi('kenh')}`);
-        const them = ['rui_ro', 'page', 'goi', 'the', 'hang'].map(k => chonMoi(k)), dtThem = html`${oTheo('chi-dt')}${oOwner('chi-dt')}${chonMoi('mang', 'chi-dt')}${chonMoi('kenh', 'chi-dt')}`, soThem = ['rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k]).length, soDt = soThem + [loc.ngay_theo, loc.owner, loc.mang, loc.kenh].filter(Boolean).length;
+        ve($('.don-theo', el), oTheo('')); ve($('.don-chinh', el), html`${oOwner('')}${oTinh('')}${chonMoi('page')}${chonMoi('ma_sp')}${chonMoi('mang')}${coPage ? '' : chonMoi('kenh')}`);
+        const PHU_LOC = [...(coPage ? ['kenh'] : []), 'rui_ro', 'goi', 'the', 'hang'], them = PHU_LOC.map(k => chonMoi(k)), dtThem = html`${oTheo('chi-dt')}${oOwner('chi-dt')}${oTinh('chi-dt')}${chonMoi('page', 'chi-dt')}${chonMoi('ma_sp', 'chi-dt')}${chonMoi('mang', 'chi-dt')}${coPage ? '' : chonMoi('kenh', 'chi-dt')}`, soThem = [...PHU_LOC, 'cua_hang'].filter(k => loc[k]).length, soDt = soThem + [loc.ngay_theo, loc.owner, loc.page, loc.ma_sp, loc.mang, !coPage && loc.kenh].filter(Boolean).length;
         ve($('.don-them', el), html`<h2>Lọc đơn hàng</h2>${dtThem}${them}${cuaHang}<div class="phan-trang chi-dt">${chon('moi', [10, 20, 50, 100].map(i => [i, `${i} đơn mỗi trang`]), loc.moi, { nhan: 'Số đơn mỗi trang' })}</div><div class="don-them-duoi"><button type="button" class="nut be phu" data-xoa-loc>Bỏ lọc</button>${App.co('xuat_bc') ? html`<button type="button" class="nut be phu chi-dt" data-xuat-don>Xuất Excel</button>` : ''}<button type="button" class="nut be chinh" data-xong-loc>Xong</button></div>`);
         const nt = $('[data-them-loc]', el); nt.hidden = !them.some(x => x) && !cuaHang && !`${dtThem}`.trim(); nt.classList.toggle('chi-dt', !them.some(x => x) && !cuaHang);
         ve(nt, html`${icon('loc')}<span>Thêm lọc</span>${soThem ? html`<em class="don-du">${soThem}</em>` : ''}${soDt ? html`<em class="don-gon">${soDt}</em>` : ''}`); nt.classList.toggle('dang-loc', !!soDt);
         /* Điều kiện đang lọc: bấm thẻ nào bỏ thẻ đó. Việc cần làm đã sáng ở hàng dưới nên không lặp lại */
         const ten1 = k => k === 'owner' ? App.tenNV(loc.owner) : k === 'cua_hang' ? loc.cua_hang : k === 'ngay_theo' ? 'Theo ngày đi đơn' : lm?.[k]?.find(x => String(x.ma) === loc[k])?.ten || ({ goi: GOI[loc[k]]?.[0], the: THE[loc[k]], kenh: KENH[loc[k]] })[k] || NHAN_MOI[k];
-        const dang = ['ngay_theo', 'owner', 'mang', 'kenh', 'rui_ro', 'page', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k] && !(k === 'goi' && loc.goi === 'chua') && !(k === 'hang' && loc.hang === 'vip') && !(k === 'rui_ro' && loc.rui_ro === 'co' && loc.status === 'cho'));
+        const dang = ['ngay_theo', 'owner', 'page', 'ma_sp', 'mang', 'kenh', 'rui_ro', 'goi', 'the', 'hang', 'cua_hang'].filter(k => loc[k] && !(k === 'goi' && loc.goi === 'chua') && !(k === 'hang' && loc.hang === 'vip') && !(k === 'rui_ro' && loc.rui_ro === 'co' && loc.status === 'cho'));
         ve($('.don-dang', el), dang.length ? html`${dang.map(k => html`<button type="button" data-bo="${k}" aria-label="Bỏ lọc ${ten1(k)}">${ten1(k)}${icon('dong')}</button>`)}` : '');
         if (cu) $(cu, giu)?.focus({ preventScroll: true });
       };

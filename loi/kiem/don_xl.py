@@ -171,6 +171,46 @@ def khop_so(t, lay):
             t.ok(f'số đếm khớp bộ lọc {k} {m["ma"]}', n == m['so'], (n, m))
 
 
+def ma_page(t, lay):
+    """Lọc mã sản phẩm, Page, tình trạng cùng lúc: số trong ô này phải đúng theo các ô kia. So với tự đếm từng đơn, không dùng lại cách đếm của máy chủ."""
+    ok, ds = t.ok, lay(moi_trang=200)['ds']
+    dong = {}
+    for oid, ma in t.sql('SELECT DISTINCT order_id, ma FROM don_dong WHERE tang=0'):
+        dong.setdefault(oid, set()).add(ma)
+    ma_page_ = dict(t.sql('SELECT order_id, page_id FROM don_pos'))
+    cac_ma, muc = sorted({m for o in ds for m in dong.get(o['id'], ())}), sorted({o['muc'] for o in ds})
+
+    def dem(khoa, dk):
+        so = {}
+        for o in ds:
+            if dk(o):
+                for k in khoa(o):
+                    so[k] = so.get(k, 0) + 1
+        return so
+    cua = lambda o: dong.get(o['id'], ())
+    trang = lambda o: [p for p in [ma_page_.get(o['id'])] if p]
+    lech = []
+    for m in cac_ma:
+        x = lay(ma_sp=m, moi_trang=200)
+        if {o['id'] for o in x['ds']} != {o['id'] for o in ds if m in cua(o)}:
+            lech.append(('đơn', m))
+        if {p['ma']: p['so'] for p in x['loc_moi']['page']} != dem(trang, lambda o: m in cua(o)):
+            lech.append(('page', m))
+        if {k: v for k, v in x['muc'].items() if v} != dem(lambda o: [o['muc']], lambda o: m in cua(o)):
+            lech.append(('mục', m))
+    for tt in muc:
+        x = lay(status=tt)['loc_moi']
+        if {p['ma']: p['so'] for p in x['ma_sp']} != dem(cua, lambda o: o['muc'] == tt) or {p['ma']: p['so'] for p in x['page']} != dem(trang, lambda o: o['muc'] == tt):
+            lech.append(('mã, page theo mục', tt))
+    x = {p['ma']: p['so'] for p in lay(page='p1')['loc_moi']['ma_sp']}
+    ok('mã sản phẩm, Page, tình trạng: số ô này theo đúng các ô kia', cac_ma and len(muc) > 1 and not lech and x and x == dem(cua, lambda o: 'p1' in trang(o)), (cac_ma, muc, lech, x))
+    x = lay(ma_sp='KHONG-CO', page='p1')
+    ok('mã không có đơn nào: danh sách trống, ô đang chọn vẫn còn', x['tong'] == 0 and dict(ma='KHONG-CO', ten='KHONG-CO', so=0) in x['loc_moi']['ma_sp'] and [(p['ten'], p['so']) for p in x['loc_moi']['page']] == [('Page Một', 0)], x['loc_moi'])
+    ok('ô mã theo phạm vi người xem', not lay(t.s2)['loc_moi']['ma_sp'] or lay(t.s2)['tong'] > 0)
+    m = cac_ma[0]
+    ok('tìm chữ cùng lúc với lọc mã', {o['id'] for o in lay(ma_sp=m, q='0905000101')['ds']} == {o['id'] for o in ds if o['phone'] == '0905000101' and m in cua(o)})
+
+
 def pos(t, lay):
     """Đơn từ POS Cake: tiền, Page, quảng cáo, thẻ, chờ hàng; đọc lại đơn cũ thì điền được phần tiền."""
     ok, ql = t.ok, t.ql
@@ -205,6 +245,7 @@ def pos(t, lay):
     ra = [o['canh_bao'] for o in lay(canh=1, khach=c['customer_id'])['ds']]
     ok('SĐT báo xấu', ra == [dict(bao_xau=1, hoan=0, nhan=5)], ra)
     khop_so(t, lay)
+    ma_page(t, lay)
     # Bản cũ chưa có phần tiền
     t.sql('UPDATE don_pos SET da_tra=-1, cod=-1')
     x = lai_a()

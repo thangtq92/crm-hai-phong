@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong chín mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -32,6 +32,24 @@ Muốn gọi hết khách một mạng rồi mới đổi sim thì chọn mạng
 :::luu-y
 CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ số thì nhãn vẫn ghi mạng cũ.
 :::
+
+## Xem mã nào chốt nhiều, từ Page nào
+
+Bốn ô [[Mọi sale]], [[Mọi tình trạng]], [[Mọi Page]], [[Mọi mã SP]] nằm ngay trên hàng lọc. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
+
+:::hinh don-loc-ma Đang lọc đơn của một mã sản phẩm
+ma | [[Mọi mã SP]] | Mã nhiều đơn đứng trước. Chọn một mã để chỉ xem đơn có mã đó, hàng tặng kèm không tính.
+page | [[Mọi Page]] | Mở ra là thấy mã đang chọn có bao nhiêu đơn từ mỗi Page.
+tt | [[Mọi tình trạng]] | Mã đang chọn có bao nhiêu đơn chờ gửi, đã nhận, đã hoàn. Hàng ô bên dưới cũng đổi theo.
+sale | [[Mọi sale]] | Chọn một người để xem người đó chốt mã nào. Chỉ người xem được đơn cả nhóm mới có ô này.
+bo | Điều kiện đang lọc | Bấm dấu x để bỏ.
+:::
+
+1. Chọn khoảng ngày cần xem.
+2. Mở ô [[Mọi mã SP]], xem các mã đứng đầu rồi chọn một mã.
+3. Mở ô [[Mọi Page]] để biết đơn của mã đó đến từ đâu, rồi nhìn hàng ô tình trạng để biết hoàn nhiều hay ít.
+
+Trên điện thoại, bấm nút Lọc cạnh ô tìm để thấy các ô này. Một đơn có hai mã thì được đếm ở cả hai mã.
 
 ## Chín mục theo thứ tự
 

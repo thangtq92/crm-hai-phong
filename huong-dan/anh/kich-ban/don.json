@@ -1,5 +1,6 @@
 [
- {"ten": "don-ds", "vai": "mau-tn", "trang": "/an-cung/#don", "cho": 2500, "diem": {"ky": "#trang .ky-gon", "tim": "#trang input[type=search]", "nhac": "Chưa gọi xác nhận", "chang": "Tất cả", "len": "Lên đơn", "hd": ".nut-hd"}},
+ {"ten": "don-ds", "vai": "mau-tn", "trang": "/an-cung/#don", "cho": 2500, "cao": 780, "diem": {"ky": "#trang .ky-gon", "tim": "#trang input[type=search]", "nhac": "Chưa gọi xác nhận", "chang": "Tất cả", "len": "Lên đơn", "hd": ".nut-hd"}},
+ {"ten": "don-loc-ma", "vai": "mau-tn", "trang": "/msmile/#don?ky=het&ma_sp=MAU01", "cho": 3000, "diem": {"ma": ".don-chinh select[name=ma_sp]", "page": ".don-chinh select[name=page]", "tt": ".don-chinh select[name=status]", "sale": ".don-chinh select[name=owner]", "bo": ".don-dang button"}},
  {"ten": "don-len-khach", "vai": "mau-tn", "trang": "/an-cung/#don", "cho": 2500, "buoc": ["await bam('Lên đơn');await cho(900)"], "cat": "dialog", "diem": {"tim": "dialog input", "them": "Thêm khách mới", "dan": "Dán tin nhắn của khách", "combo": "Combo 2 món", "mon": "Sản phẩm A"}},
  {"ten": "don-len-tien", "vai": "mau-tn", "trang": "/an-cung/#don", "cho": 2500, "buoc": ["await bam('Lên đơn');await cho(900);await bam('dialog .don-ds-khach button[data-id]');await bam('Combo 3 món');await cho(900)"], "cat": "dialog", "cao": 900, "diem": {"dc": "Địa chỉ giao", "phi": "Phí giao", "hen": "Thanh toán, hẹn giao", "loi": "Lời đọc", "ok": "Đã đọc lại đơn", "tong": "Tổng 3 sản phẩm"}}
 ]

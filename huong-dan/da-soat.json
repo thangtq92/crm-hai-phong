@@ -107,7 +107,8 @@
  },
  "don-dang-o-dau": {
   "loi/crm/muc_don.py": "b651b7056027",
-  "loi/web/js/don.js": "b6c7c089d97a",
+  "loi/web/js/don.js": "c0cedfc9289d",
+  "loi/crm/don_so.py": "e1e4bc8af52a",
   "loi/crm/don_pos.py": "4cafa7b84cca",
   "loi/crm/api_xuat.py": "f0b670fb3528",
   "loi/web/js/xuat.js": "c809fe0e7370"
@@ -385,7 +386,7 @@
   "loi/crm/don_pos.py": "4cafa7b84cca",
   "loi/crm/don_xl.py": "8e8ebf5f3331",
   "loi/crm/muc_don.py": "b651b7056027",
-  "loi/web/js/don.js": "b6c7c089d97a"
+  "loi/web/js/don.js": "c0cedfc9289d"
  },
  "suc-khoe-he-thong": {
   "trung_tam/web/js/suc-khoe.js": "9c7710af6c4f",
