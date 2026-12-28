@@ -236,7 +236,7 @@ def sau(h, method):
         return
     if h.ly_do in LY_DO:
         return  # đã bị chặn ở cửa, đếm thêm không để làm gì
-    d, tu_choi = h.sach, h.ma_tra in (400, 401, 403, 404, 405)
+    d, tu_choi, sang = h.sach, h.ma_tra in (400, 401, 403, 404, 405), h.ma_tra == 302  # sang: đoán tên dự án, tên có thật hay không đều được đưa về trang đăng nhập
     diem = 10 if d is None or BAY.search(d) else 2 if h.ma_tra in (400, 404, 405) else 0
     with _khoa:
         r = _so.get(m)
@@ -249,7 +249,8 @@ def sau(h, method):
             r['phut'], r['lan'] = nay, 0
         r['lan'] += 1
         r['diem'] += diem
-        if tu_choi and d and len(r['duong']) <= KHAC_DUONG:
+        if (tu_choi or sang) and d and len(r['duong']) <= KHAC_DUONG:
+            r['diem'] += 2 if sang and hash(d) not in r['duong'] else 0  # mở lại đúng một dự án nhiều lần thì không sao, thử nhiều tên mới tính
             r['duong'].add(hash(d))
         if r['that'] != that:  # vừa đổi mức: lần khóa trên giấy không tính cho khóa thật, và ngược lại
             r['that'], r['den'], r['khoa'] = that, 0, 0

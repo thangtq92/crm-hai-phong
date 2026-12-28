@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 import re
+import secrets
 import sqlite3
 import statistics
 import subprocess
@@ -211,6 +212,9 @@ with May(8741) as m:
     q = tu('203.0.113.92')
     r = [q.get(f'/an-cung/api/don/{i}')[0] for i in range(1, 75)]
     kt('quét tuần tự theo số thứ tự khi chưa đăng nhập thì bị khóa', r[-1] == 429 and 429 not in r[:55], r)
+    q, het_phien = tu('203.0.113.93'), tu('203.0.113.94')
+    r = [q.get('/a' + secrets.token_hex(4))[0] for _ in range(30)], [het_phien.get('/an-cung/')[0] for _ in range(40)]
+    kt('đoán tên dự án thì bị khóa; người hết phiên mở lại một dự án nhiều lần thì không', r[0][-1] == 429 and set(r[1]) == {302}, r)
     vp = tu(VN)  # văn phòng: Chủ hệ thống đang đăng nhập ở đây từ trước
     nha.get('/tt/api/toi')
     r = [vp.get(d_)[0] for d_ in ('/.env', '/.git/config', '/wp-login.php', '/x.php', '/y.php', '/')]
