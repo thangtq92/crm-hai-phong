@@ -4,7 +4,7 @@ hoi: Gọi mãi không được thì gọi tiếp hay bỏ?
 tom: Ghi đúng kết quả, CRM tự giãn lịch gọi lại. Khách từ chối thì mọi lịch dừng hẳn.
 ai: sale, cskh
 man: viec
-tep: loi/crm/rules.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js
+tep: loi/crm/rules.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/mat-khach.js
 tiep: khach-bi-bo-quen, mot-ngay-voi-crm
 ---
 Gọi dồn dập làm khách khó chịu, bỏ sớm thì mất khách còn mua được. Bạn chỉ cần ghi đúng kết quả, nhịp gọi lại để CRM lo.
@@ -44,6 +44,8 @@ luu | [[Lưu kết quả]] | Trên điện thoại, chạm Không nghe máy là 
 :::
 
 ## Khách từ chối
+
+Chọn [[Không nhu cầu]] với khách chưa mua, hoặc [[Từ chối liên hệ]], thì bấm thêm một lý do ở [[Vì sao khách dừng?]] mới lưu được. Không có lý do nào đúng thì chọn [[Khác]], ghi thêm hay không tùy bạn.
 
 Chọn [[Từ chối liên hệ]] thì mọi lịch gọi và chăm sóc dừng ngay. Số được nhớ lại để lần sau không ai nhập thành khách mới. Chỉ người được giao quyền mới mở lại được, và phải ghi lý do, ví dụ khách chủ động nhắn lại.
 

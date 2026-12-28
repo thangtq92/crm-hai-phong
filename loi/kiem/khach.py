@@ -26,7 +26,7 @@ def kiem(t):
     m1 = t.da_mua(1, name='Mua Một')
     m2 = t.da_mua(2, name='Mua Hai')
     tc = t.khach(name='Từ Chối')
-    t.ghi(tc, 'Từ chối liên hệ')
+    t.ghi(tc, 'Từ chối liên hệ', lost_reason='Khác')
     k2 = t.khach(s2, name='Của Hai')
     k0 = ql.post('khach/luu', name='Chưa Giao', phone='0911222333')[1]['id']
     ids = lambda m, **q: [k['id'] for k in m.get('khach', **q)[1]['ds']]  # noqa: E731

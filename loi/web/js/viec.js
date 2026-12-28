@@ -281,7 +281,7 @@
     const HIEN = {
       'tu-choi': kq => kq === 'Từ chối liên hệ',
       dung: kq => kq === 'Sai số' || kq === 'Không nhu cầu',
-      'ly-do': kq => kq === 'Không nhu cầu' && !daMua,
+      'ly-do': kq => kq === 'Từ chối liên hệ' || kq === 'Không nhu cầu' && !daMua,
       tin: kq => !!TIN[kq],
       hen: kq => !DUNG.includes(kq),
       nho: kq => kq === 'Không nghe máy',
@@ -300,7 +300,7 @@
         ${o('Chi tiết cuộc gọi', html`<textarea name="note" rows="3" maxlength="2000" placeholder="Khách nói gì, hẹn gì, cần nhớ gì cho lần sau. Gõ được ngay trong lúc gọi"></textarea>`)}
         <div class="viec-sau" hidden><div class="nhac do" data-phan="tu-choi" role="alert" hidden>${icon('canh')}<span>Lưu xong sẽ dừng mọi lịch gọi, nhắn và chăm sóc khách này. Chỉ quản lý mở lại được.</span></div>
         <div class="nhac vang" data-phan="dung" hidden>${icon('canh')}<span></span></div>
-        <div data-phan="ly-do" hidden>${o('Lý do chưa mua', chon('lost_reason', m.ly_do, c.lost_reason, { rong: 'Chọn lý do' }), { bat: true })}</div>
+        <div data-phan="ly-do" hidden>${App.oMat(c.lost_reason)}</div>
         <div class="viec-tin" data-phan="tin" hidden><p></p><button type="button" class="nut be" data-chep-tin>${icon('chep')}Chép tin nhắn</button></div>
         <div data-phan="hen" hidden><div class="viec-nhan">Hẹn liên hệ lại<b class="bat" hidden> *</b></div>
           <div class="nhom-nut">${HEN.filter(([, , gio]) => !gio || gio > gioNay()).map(([ten, n, gio]) => html`<button type="button" class="nut viec-hen" data-hen="${congNgay(homNay(), n)}" data-gio="${gio}" aria-pressed="false">${ten}</button>`)}</div>
@@ -316,10 +316,7 @@
         const loi = (cau, name) => { if (name) $(`[name=${name}]`, d).focus(); throw new Error(cau); };
         if (!f.result) loi('Chọn kết quả liên hệ');
         const co = k => HIEN[k](f.result), gui = { customer_id: c.id, task_id: t?.id || null, channel: f.channel, result: f.result, note: f.note };
-        if (co('ly-do')) {
-          if (!f.lost_reason && !c.lost_reason) loi('Chọn lý do khách chưa mua', 'lost_reason');
-          gui.lost_reason = f.lost_reason;
-        }
+        if (co('ly-do')) Object.assign(gui, App.docMat(d));
         if (co('hen')) {
           if (!f.next_due && (f.next_gio || f.result === 'Khách hẹn gọi lại')) loi('Chọn ngày hẹn gọi lại', 'next_due');
           if (f.next_due === homNay() && f.next_gio && f.next_gio <= gioNay()) loi('Giờ hẹn đã qua, chọn giờ khác', 'next_gio');

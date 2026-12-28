@@ -6,8 +6,8 @@ Các nguyên tắc xuyên suốt:
 - Khách cũ nạp vào chưa ai chăm (trong_kho=1) thì không tự sinh việc. Có người liên hệ, lên đơn, thêm việc hoặc được giao thì ra kho (ra_kho).
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
-from . import ban_giao, cham_lai, du_an, quy_trinh, quyen
-from .core import (KENH, KET_QUA, LY_DO, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
+from . import ban_giao, cham_lai, du_an, mat_khach, quy_trinh, quyen
+from .core import (KENH, KET_QUA, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
                    chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
 from .doanh_so import nhap
 
@@ -212,14 +212,16 @@ def _viec_toi_han(db, cid):
 
 
 # ---------- Trạng thái ----------
-def chan_lien_he(db, c, uid, ly_do=''):
-    """Khách từ chối: dừng mọi lịch nhắc (trừ giao đơn đang đi và sự cố đang xử lý), nhớ số để không nhập lại."""
+def chan_lien_he(db, c, uid, ly_do='', mat='', mat_ghi='', nap=False):
+    """Khách từ chối: dừng mọi lịch nhắc (trừ giao đơn đang đi và sự cố đang xử lý), nhớ số để không nhập lại.
+    mat, mat_ghi: lý do mất khách đã chọn (mat_khach.py). nap=True: dữ liệu nạp từ ngoài, được phép chưa có lý do."""
+    dong = mat_khach.dong(mat, mat_ghi, nap)
     huy_viec(db, c['id'], LIEN_HE)
-    sua(db, 'customers', c['id'], dict(dnc=1, consent='Từ chối'))
+    sua(db, 'customers', c['id'], dict(dnc=1, consent='Từ chối', **dong))
     db.execute('INSERT OR IGNORE INTO chan_so(phone,created) VALUES(?,?)', (c['phone'], bay_gio()))
     db.execute("UPDATE xin_giam SET status='huy' WHERE customer_id=? AND status='cho'", (c['id'],))
-    c['dnc'] = 1
-    _dat(db, c, 'Từ chối liên hệ', uid, ly_do)
+    c.update(dnc=1, **dong)
+    _dat(db, c, 'Từ chối liên hệ', uid, mat_khach.chu(dong, ly_do))
 
 
 def _mo_lai(db, c, uid, moi):
@@ -230,15 +232,16 @@ def _mo_lai(db, c, uid, moi):
         lich_cskh(db, c, cu['id'], cu['delivered'])
 
 
-def doi_trang_thai(db, c, moi, user, ly_do=''):
-    """Đổi trạng thái bằng tay."""
+def doi_trang_thai(db, c, moi, user, ly_do='', mat='', mat_ghi=''):
+    """Đổi trạng thái bằng tay. Đóng khách thì phải có mat, như chan_lien_he."""
     cid, uid = c['id'], user['id']
     if moi not in PIPELINE + NGOAI_LE:
         raise Loi('Trạng thái không hợp lệ')
     if moi in TU_DONG:
         raise Loi(f'"{moi}" tự cập nhật từ đơn hàng hoặc phiếu sự cố, không chọn tay')
     if moi == 'Từ chối liên hệ':
-        return None if c['dnc'] else chan_lien_he(db, c, uid, ly_do)
+        return None if c['dnc'] else chan_lien_he(db, c, uid, ly_do, mat, mat_ghi)
+    dong = mat_khach.dong(mat, mat_ghi) if moi in mat_khach.DONG else None
     if dang_su_co(db, cid):
         raise Loi('Khách đang có sự cố chưa xử lý xong')
     dung = c['dnc'] or c['status'] in DUNG_HAN
@@ -262,8 +265,10 @@ def doi_trang_thai(db, c, moi, user, ly_do=''):
         ghi(db, cid, uid, 'he_thong', f'Mở lại liên hệ: {ly_do}')
     if moi in DUNG_HAN:
         huy_viec(db, cid, LIEN_HE)
-        sua(db, 'customers', cid, dict(tu_van_dau=''))
-        return _dat(db, c, moi, uid, ly_do)
+        if dong and c['status'] == moi:  # đang đóng sẵn, chỉ ghi lại lý do: giữ ngày đóng cũ
+            del dong['dong_luc']
+        sua(db, 'customers', cid, dict(tu_van_dau='', **(dong or {})))
+        return _dat(db, c, moi, uid, mat_khach.chu(dong, ly_do) if dong else ly_do)
     if dung:
         _mo_lai(db, c, uid, moi)
     else:
@@ -294,7 +299,7 @@ def _nho_may(db, c, t, uid):
 
 
 def ghi_ket_qua(db, user, d):
-    """Ghi một lần liên hệ. d: customer_id, task_id?, channel, result, note, next_due?, next_gio?, next_title?, status?, lost_reason?"""
+    """Ghi một lần liên hệ. d: customer_id, task_id?, channel, result, note, next_due?, next_gio?, next_title?, status?, lost_reason?, lost_note?"""
     c = lay_khach(db, d.get('customer_id'), user)
     cid, uid = c['id'], user['id']
     if c['dnc']:
@@ -315,11 +320,9 @@ def ghi_ket_qua(db, user, d):
     da_mua = bool(dang_di or so_don_da_giao(db, cid))
     if kq == 'Sai số' and (dang_di or su_co):
         raise Loi('Khách còn đơn hoặc sự cố chưa xong. Kiểm tra lại số điện thoại người nhận')
-    ly_do = chuoi(d.get('lost_reason'), 100)
-    if ly_do and ly_do not in LY_DO:
-        raise Loi('Chọn lý do chưa mua trong danh sách')
-    if kq == 'Không nhu cầu' and not da_mua and not ly_do and not c['lost_reason']:
-        raise Loi('Chọn lý do khách chưa mua')
+    ly_do, ly_ghi = chuoi(d.get('lost_reason'), 100), d.get('lost_note')
+    if ly_do or kq == 'Từ chối liên hệ' or kq == 'Không nhu cầu' and not da_mua:
+        ly_do = mat_khach.doc(ly_do)
 
     if d.get('task_id'):
         t = one(db.execute("SELECT * FROM tasks WHERE id=? AND customer_id=? AND status='cho'", (d['task_id'], cid)))
@@ -337,9 +340,9 @@ def ghi_ket_qua(db, user, d):
     sua(db, 'customers', cid, dict(updated=bay_gio(), **({'lost_reason': ly_do} if ly_do else {})))
 
     if kq == 'Từ chối liên hệ':
-        return chan_lien_he(db, c, uid, note)
+        return chan_lien_he(db, c, uid, note, ly_do, ly_ghi)
     if kq == 'Sai số' or (kq == 'Không nhu cầu' and not da_mua and not su_co):
-        return doi_trang_thai(db, c, kq, user, note)
+        return doi_trang_thai(db, c, kq, user, note, ly_do, ly_ghi)
     viec_sau, sau = None, 0
     if kq == 'Không nghe máy':
         viec_sau = None if hen else _nho_may(db, c, t, uid)
@@ -355,7 +358,7 @@ def ghi_ket_qua(db, user, d):
     if t and t['kind'] == 'follow' and c['status'] == 'Đã tư vấn giải pháp':
         _dat(db, c, 'Đang Follow', uid)
     if d.get('status') and d['status'] != c['status'] and not su_co:
-        doi_trang_thai(db, c, d['status'], user)
+        doi_trang_thai(db, c, d['status'], user, '', ly_do, ly_ghi)
 
     if hen:
         if c['status'] in DUNG_HAN:  # có hẹn nghĩa là chăm tiếp

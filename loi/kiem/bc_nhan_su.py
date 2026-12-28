@@ -21,7 +21,7 @@ def kiem(t):
     t.ghi(a, 'Đã nói chuyện', note='Khách hỏi giá và mùi thơm của dầu gội')
     t.ghi(b, 'Không nghe máy')
     t.ghi(c, 'Đã nói chuyện', channel='Zalo', note='ok')
-    t.ghi(c, 'Từ chối liên hệ', note='Khách bảo thôi')
+    t.ghi(c, 'Từ chối liên hệ', note='Khách bảo thôi', lost_reason='Khác')
     don1, don2 = t.don(a)[1], t.don(d, s2, xit=0)[1]
     ok('tạo được đơn', don1.get('id') and don2.get('id'), (don1, don2))
     tong1, tong2 = (t.sql('SELECT total FROM orders WHERE id=?', i['id'])[0][0] for i in (don1, don2))
@@ -101,7 +101,7 @@ def kiem(t):
     cd = {x['ten']: x['khach'] for x in r['chu_de']}
     ok('phủ định thì không đếm, "đánh giá" không phải giá', 'Gàu, ngứa, bết' not in cd and cd['Khó chịu, kích ứng'] == 1 and cd['Giá, ưu đãi'] == 1, cd)
     ok('nhắc khó chịu mà chưa có phiếu', [x['id'] for x in r['chua_phieu']] == [a], r['chua_phieu'])
-    ok('lý do lấy từ điều băn khoăn, đếm khách đã mua', r['ly_do'] == [dict(ten='Giá cao', khach=1, chot=1)], r['ly_do'])
+    ok('lý do lấy từ điều băn khoăn, đếm khách đã mua', r['ly_do'] == [dict(ten='Giá cao', khach=1, chot=1), dict(ten='Khác', khach=1, chot=0)], r['ly_do'])
     chu = json.dumps(r, ensure_ascii=False)
     ok('sale không thấy bảng nhân viên và người khác', r['nay']['lan'] == 4 and r['nv'] == [] and 'sale2' not in chu and 'Khách Của' not in chu)
     s1.post('su_co/tao', customer_id=a, product='Dầu gội', lot='', occurred=ng(0), severity='Vừa', description='Nổi mụn')

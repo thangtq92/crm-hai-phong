@@ -338,13 +338,13 @@ def cham_soc(t):
     ok('khách quay lại', t.tt(e) == 'Đã liên hệ' and len(t.viec(e)) == 1)
     # từ chối
     g = t.khach(phone='0911111111')
-    ok('từ chối: dừng hết', t.ghi(g, 'Từ chối liên hệ')[0] == 200 and t.viec(g) == [] and t.tt(g) == 'Từ chối liên hệ')
+    ok('từ chối: dừng hết', t.ghi(g, 'Từ chối liên hệ', lost_reason='Khác')[0] == 200 and t.viec(g) == [] and t.tt(g) == 'Từ chối liên hệ')
     ok('không gọi, thêm việc, bán', t.ghi(g, 'Đã nói chuyện')[0] == 400 and s1.post('viec/them', customer_id=g, title='x', due=ng(1))[0] == 400 and t.don(g)[0] == 400)
     ok('sale không mở lại, không đổi số', s1.post('khach/trang_thai', id=g, status='Đã liên hệ', ly_do='x')[0] == 403
        and s1.post('khach/luu', id=g, phone='0911111112')[0] == 403 and s1.post('khach/luu', id=g, consent='Đồng ý')[0] == 400)
     ok('quản lý mở cần lý do', ql.post('khach/trang_thai', id=g, status='Đã liên hệ')[0] == 400
        and ql.post('khach/trang_thai', id=g, status='Đã liên hệ', ly_do='khách nhắn lại')[0] == 200 and len(t.viec(g)) == 1)
-    t.ghi(g, 'Từ chối liên hệ')
+    t.ghi(g, 'Từ chối liên hệ', lost_reason='Khác')
     ql.post('khach/xoa', id=g)
     ok('xóa rồi thêm lại số đã từ chối: chặn', s1.post('khach/luu', name='Lại', phone='0911111111')[0] == 400)
     # da đầu
@@ -470,7 +470,7 @@ def don(t):
     # từ chối khi đang giao
     r = t.khach()
     o_r = t.don(r)[1]['id']
-    t.ghi(r, 'Từ chối liên hệ')
+    t.ghi(r, 'Từ chối liên hệ', lost_reason='Khác')
     ok('từ chối vẫn giao nốt đơn, không chăm', [v['kind'] for v in t.viec(r)] == ['giao'] and t.giao(o_r)[0] == 200 and t.viec(r) == [])
     ql.post('khach/trang_thai', id=r, status='Đã liên hệ', ly_do='khách nhắn lại')
     ok('mở lại: chăm theo đơn đã nhận', len(t.viec(r, 'cskh')) == len(MOC_SAU_BAN) and t.tt(r) == 'Đang CSKH', (t.tt(r), t.viec(r)))
@@ -530,7 +530,7 @@ def so_lieu(t):
     # nhập
     def xem(txt, ten='a.csv'):
         return ql.goi('POST', '/api/nhap/xem?ten=' + ten, raw=txt.encode('utf-8-sig') if isinstance(txt, str) else txt)
-    t.ghi(t.khach(phone='0922222222'), 'Từ chối liên hệ')
+    t.ghi(t.khach(phone='0922222222'), 'Từ chối liên hệ', lost_reason='Khác')
     tep = ('Họ tên,SĐT,Nguồn,Trạng thái,Ngày nhận hàng,Sản phẩm,Tổng tiền,Cột lạ\nBình,912000111,TikTok,,,,,x\nTrùng,0900000001,Zalo,,,,,\nSai,12,Zalo,,,,,\nBình 2,0912000111,Zalo,,,,,\n'
            f'Cũ,01651234567,Zalo,,{ng(-10)},Bộ gội xả,640.000,\nGhét,0912000113,Zalo,Từ chối liên hệ,,,,\nMới,0912000114,Zalo,,,,,\nChặn,0922222222,Zalo,,,,,\n')
     st, d = xem(tep)
@@ -657,7 +657,7 @@ def tinh_huong(t):
         return sorted(v['title'] for v in t.xem(c)['viec'] if v['status'] == 'cho')
 
     a = t.khach(phone='0911000001')
-    t.ghi(a, 'Từ chối liên hệ')
+    t.ghi(a, 'Từ chối liên hệ', lost_reason='Khác')
     ql.post('khach/luu', id=a, phone='0911000002')
     ql.post('khach/xoa', id=a)
     ok('từ chối rồi đổi số: số mới cũng bị chặn', s1.post('khach/luu', name='X', phone='0911000002')[0] == 400)
@@ -699,7 +699,7 @@ def tinh_huong(t):
     s1.post('khach/luu', id=a, runout='')
     ok('xóa ngày hết hàng: khách vẫn có việc', len(ten(a)) == 1, ten(a))
     s1.post('giam/xin', customer_id=a, discount=50000, ly_do='x')
-    t.ghi(a, 'Từ chối liên hệ')
+    t.ghi(a, 'Từ chối liên hệ', lost_reason='Khác')
     ok('từ chối thì phiếu xin giảm tự hủy', not ql.get('viec/hom_nay')[1]['xin_giam'])
     ok('ngày vô lý báo lỗi rõ', s1.post('khach/luu', id=t.khach(), runout='0001-01-02')[0] == 400 and ql.get('don', den='9999-12-31')[0] == 400)
     ok('tiền quá lớn không hỏng lần nhập', ql.post('nhap/luu', dong=[dict(phone='0912999111', name='A', delivered=ng(-3), tien='9' * 25)])[0] == 200)
@@ -859,7 +859,7 @@ def cham_lai(t):
     ok('đang có sự cố: không tính', dau(s) == [('', 0, None)], dau(s))
     r = t.khach()
     noi(r)
-    noi(r, 3, 'Từ chối liên hệ')
+    noi(r, 3, 'Từ chối liên hệ', lost_reason='Khác')
     _cham_lai_hen(t, troi, noi, dau, cua_don)
     # báo cáo, số đếm tay từ các khách ở trên
     ok('chỉ quản lý xem được', s1.get('cham_lai')[0] == 403 and t.la.get('cham_lai')[0] == 401)
@@ -878,7 +878,7 @@ def cham_lai(t):
         lech = [(n, x) for n in ct if b in ct[n] for x in cong if sum(v[x] for v in ct[n][b]) != tg[n][x]]
         ok(f'bảng {b} cộng lại bằng tổng', not lech and b in ct['B'], lech)
     ok('mốc 0 không có trong bảng', [v['khoa'] for v in ct['C']['theo_moc']] == [*MOC_CU, None])
-    ok('đúng dòng: lý do, nhân viên, tuổi data, đợt', {v['name']: v['don'] for v in ct['A']['theo_ly_do']} == {'Giá cao': 1, 'Chưa ghi lý do': 0}
+    ok('đúng dòng: lý do, nhân viên, tuổi data, đợt', {v['name']: v['don'] for v in ct['A']['theo_ly_do']} == {'Giá cao': 1, 'Khác': 0, 'Chưa ghi lý do': 0}
        and {v['name']: v['don'] for v in ct['B']['theo_nv']} == {'sale1': 1, 'sale2': 1}
        and [(v['khoa'], v['khach']) for v in ct['B']['theo_tuoi']] == [(30, 3), (60, 1), (90, 0)]
        and [(v['khoa'], v['lan']) for v in ct['B']['theo_dot']] == [(2, 5), (3, 1)], ct['B'])

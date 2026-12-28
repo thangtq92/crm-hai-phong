@@ -517,7 +517,7 @@ def _khach_moi(db, n, sdt, uid, cu):
     c = rules.lay_khach(db, cid)
     rules.ghi(db, cid, None, 'he_thong', 'Thêm từ đơn POS Cake')
     if db.execute('SELECT 1 FROM chan_so WHERE phone=?', (sdt,)).fetchone():
-        rules.chan_lien_he(db, c, None, 'Số này đã từ chối liên hệ trước đây')
+        rules.chan_lien_he(db, c, None, 'Số này đã từ chối liên hệ trước đây', nap=True)
     return c
 
 

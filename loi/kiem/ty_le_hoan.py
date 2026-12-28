@@ -136,7 +136,7 @@ def kiem(t):
     ok('việc giao hàng treo của lượt để lại số đổi thành một việc gọi', viec('0923000004') == goi and t.tt(c) == 'Data mới', viec('0923000004'))
     # Khách từ chối liên hệ thì không gọi lại
     ql.post('khach/giao', ids=[c], owner_id=t.id1)
-    t.ghi(c, 'Từ chối liên hệ')
+    t.ghi(c, 'Từ chối liên hệ', lost_reason='Khác')
     don_gia(gia, '0923000004', 0, **TRONG)
     lay()
     ok('khách đã từ chối liên hệ: không có việc, không nằm trong danh sách để lại số', viec('0923000004') == [] and '0923000004' not in sdt(loc()))

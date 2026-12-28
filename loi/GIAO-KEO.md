@@ -20,7 +20,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/khach/xem | id | {khach, lich_su:[activities+user_name, mới trước, ≤200], viec:[việc 'cho'/'tam_dung' theo due], don:[don mới trước], su_co:[incidents+assignee_name], chan_ban:[lý do]} |
 | GET /api/khach/360 | id | Màn 360 độ, chỉ đọc, chung quyền với khach/xem. {so:{mua,chat,goi,hoan,cham}, goi_y:[≤3 {ma, ten, lam, gap, nut, can_cu, noi?, hoi?}], thich:{mau,size,mon,hoi_mon,so_do,gia,ngan_sach}, gio:{buoi,hop}, ngai, quan_tam, moc, moc_tong, dien_bien:[≤60], hoi:[≤10 hội thoại], hoi_an, ai_bat, page, link_fb, tu}. can_cu:[{loai: tin, goi, don, viec, su_co hoặc ho_so; id, luc, chu, hoi?}]. Hội thoại theo quyền và phạm vi của màn Tin nhắn khách; hoi_an chỉ là số hội thoại người khác giữ. Không gọi AI, chỉ dùng kết quả đã lưu. Xem crm/khach_360.py |
 | POST /api/khach/luu | id? + các trường hồ sơ (chỉ trường gửi lên mới sửa) | {id}. Trùng SĐT: `Loi('Số này đã có: <tên>, do <sale> phụ trách')`. Sale tạo thì tự phụ trách; quản lý chọn owner_id. Không nhận status, dnc, mau. link_fb: chỉ nhận trang facebook.com, fb.com, m.me, messenger.com. consent='Từ chối' ⇒ rules.chan_lien_he. runout có và đổi ⇒ thay việc kind 'khac' tên 'Hỏi lượng còn, tư vấn bổ sung' vào 7 ngày trước runout (không sớm hơn hôm nay) |
-| POST /api/khach/trang_thai | id,status,ly_do | qua rules.doi_trang_thai |
+| POST /api/khach/trang_thai | id,status,ly_do,lost_reason,lost_note | qua rules.doi_trang_thai |
 | POST /api/khach/ghi_nhan | xem rules.ghi_ket_qua | {ok} |
 | POST /api/khach/ghi_chu | id,note | thêm activity type 'ghi_chu' |
 | POST /api/khach/giao | ids[],owner_id hoặc chia_deu:[owner_ids] | quản lý; {so} |
@@ -84,7 +84,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **me** khi chưa đăng nhập thêm `co_ban_sao` (dữ liệu trống nhưng có bản sao lưu ⇒ nhắc chạy KHOI-PHUC.bat trước khi tạo mới).
 - **khach** thêm cột `can_kham` (có dấu hiệu cần khám: rụng mảng, gàu dày đỏ), `gioi_thieu` (người giới thiệu), `tu_van_dau`. `khach/xem` thêm `mua:{so_lan,tong,gan_nhat}`, `can_kham:bool`.
 - **khach/luu** nhận thêm `can_kham, gioi_thieu, goc:{ô:giá trị lúc mở form}`; ô đã bị người khác đổi ⇒ 409.
-- **khach/ghi_nhan** nhận thêm: `next_gio 'HH:MM'`, `lost_reason` (bắt buộc khi "Không nhu cầu" với khách chưa mua và hồ sơ chưa có lý do), `consent, consent_channel, consent_time, concern, remaining, runout, solution` (lưu vào hồ sơ). "Sai số/Không nhu cầu/Từ chối" không kèm next_due. Không gửi `status` khi khách đang có đơn hoặc sự cố.
+- **khach/ghi_nhan** nhận thêm: `next_gio 'HH:MM'`, `lost_reason` (bắt buộc khi đóng khách, xem mục Đóng khách), `lost_note`, `consent, consent_channel, consent_time, concern, remaining, runout, solution` (lưu vào hồ sơ). "Sai số/Không nhu cầu/Từ chối" không kèm next_due. Không gửi `status` khi khách đang có đơn hoặc sự cố.
 - **khach/trang_thai**: khách còn đơn chưa giao, khách đã mua: không đổi tay về các bước trước mua.
 - **viec** thêm `gio` ('' hoặc 'HH:MM'), `so_lan_doi`, `muc` (mức sự cố Nhẹ/Vừa/Nặng, chỉ việc su_co). `viec/doi`, `viec/them` nhận `gio`.
 - **viec/hom_nay** thêm `chua_lich` (số khách còn chăm mà không có việc; bấm vào mở `#khach?loc=khong_lich`), `xin_giam:[{id,customer_id,name,phone,user_name,discount,ly_do,created}]` (quản lý).
@@ -101,7 +101,9 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **xuat/khach** trả .xlsx. **nhan_vien/luu** thêm `giao_cho` (id người nhận khách khi khóa tài khoản).
 - GET /api/nhat_ky?trang&user_id ⇒ {ds:[{viec,chi_tiet,user_name,khach,created}],tong} 50 dòng/trang. GET /api/sao_luu ⇒ {gan_nhat,so_ban,loi,thu_muc}; POST /api/sao_luu/ngay ⇒ như trên. Cả ba: quản lý.
 
-- **khach/trang_thai** nhận thêm `lost_reason` khi "Không nhu cầu". **don/lui** nhận thêm `tu_trang_thai`.
+- **Đóng khách** (chuyển sang "Không nhu cầu" hoặc "Từ chối liên hệ", kể cả `khach/luu` với `consent:'Từ chối'`): mọi đường phải gửi `lost_reason` nằm trong meta.ly_do hoặc 'Khác', thiếu thì 400 và không ghi gì. `lost_note` (tối đa 200 chữ, không bắt buộc) chỉ giữ khi chọn 'Khác'. Lý do cũ trong hồ sơ không tự thay được, phải gửi lại. "Sai số" và "Không nhu cầu" với khách đã mua (chỉ hủy hẹn, không đóng) thì không cần. Khách đang đóng: sửa `lost_reason` được, để trống thì 400. Luật ở `crm/mat_khach.py`, lưu ở customers.lost_reason, dong_ghi, dong_luc. Nạp từ ngoài gọi với `nap=True`: để trống được, ghi "chưa có lý do". Khách đóng trước khi có luật: dong_luc trống, hiện "Chưa ghi lý do".
+- **GET /api/bao_cao/mat_khach** `?tu&den&owner` (quyền bc_khach_hang hoặc bc_hoi_thoai; không xem hết thì chỉ thấy khách mình): `{tu, den, it_mau, tong, co, chua_ghi, chua_co, du, ly_do:[{ten,so}], sale:[D], gia:[D], san_pham:[D]}`, D = `{khoa, ten, tong, co, du, ly_do:[{ten,so}]}`. co = số khách có ghi lý do; dưới it_mau thì du = false, ly_do của dòng để rỗng. Sale xếp theo tên. **GET /api/bao_cao/mat_khach/ds** `?loai=ly_do|sale|gia|san_pham&khoa&tu&den&owner&trang&moi_trang` (cần thêm quyền khach): danh sách khách như bao_cao/khach_hang/ds.
+- **don/lui** nhận thêm `tu_trang_thai`.
 - **kich_ban.json**: `quy_tac, khong_noi, khuyen_kham, tai_lieu, role_play`; trong từng mục: `noi_bo` (chỉ sale đọc), `ban` (lời chào bán, tự ẩn khi khách cần khám), `tim` (từ đồng nghĩa để tìm).
 
 - **viec/hom_nay** nhận `owner, kind, lay` (số dòng mỗi nhóm, mặc định 300); trả thêm `so` = {nhóm: {loại: số}} và `qua_nv` = [{id, name, n}]. Số trên màn hình lấy từ `so`, không đếm danh sách.

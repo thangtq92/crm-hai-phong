@@ -74,6 +74,7 @@ Ba nhóm khách, xem riêng từng nhóm, không cộng chung tỷ lệ chốt:
 - Khách còn chăm được luôn có việc tiếp theo, không ai bị bỏ quên.
 - Chưa mua: lịch ngày 1, 3, 7, 15, 30 tính từ lần tư vấn đầu tiên. Trễ nhiều mốc thì gộp lại, chỉ gọi mốc mới nhất.
 - Đã nhận hàng: lịch ngày 0, 7, 15, 30, 45, 90 tính từ ngày nhận thực tế.
+- Khách không nhu cầu hoặc từ chối liên hệ: bấm chọn một lý do rồi mới lưu được. Xem lại ở Báo cáo > **Vì sao mất khách**.
 - Khách từ chối liên hệ: dừng mọi lịch chăm sóc và nhớ số để không thêm lại. Đơn đang giao vẫn giao nốt. Chỉ quản lý mở lại được và phải ghi lý do.
 - Da đầu viêm, có dấu hiệu cần khám hoặc đang có sự cố: không cho tạo đơn.
 - Báo kích ứng: tạm dừng lịch, chuyển quản lý xử lý.

@@ -249,7 +249,7 @@
     const c = d.khach, oN = hoSo.oNhom(), nhom = oN ? hoSo.nhan(oN, c[oN.khoa]) : [], daMua = d.mua.so_lan > 0, co = ds => ds.filter(x => x[1]);
     const td = App.meta.du_an.tam_dung, coDau = td && hoSo.hop(td.khi, c), dau = coDau && Object.keys(td.khi).map(hoSo.o).find(t => t?.kieu === 'co' && c[t.khoa]);
     const da = coDau ? (c[td.tru] ? td.da_on || 'Đã ổn' : dau ? dau.nhan || dau.ten : td.chua_on || 'Chưa xác nhận ổn') : '';
-    const nhu = co([['Mong muốn', c.wish], ['Băn khoăn', c.concern], ['Bộ đã tư vấn', c.solution], ['Lý do chưa mua', daMua ? '' : c.lost_reason], ['Ngân sách', c.budget], ['Lượng còn', c.remaining], ['Dự kiến hết', fmt.ngay(c.runout)]]);
+    const nhu = co([['Mong muốn', c.wish], ['Băn khoăn', c.concern], ['Bộ đã tư vấn', c.solution], App.dongMat(c, daMua), ['Ngân sách', c.budget], ['Lượng còn', c.remaining], ['Dự kiến hết', fmt.ngay(c.runout)]]);
     /* Ô riêng của dự án, mỗi nhóm một khối; ô chia nhóm khách đã nằm ở Nhu cầu */
     const rieng = hoSo.phan().map((p, i) => [p.ten, co([...p.ds.filter(t => t !== oN).map(t => [t.nhan || t.ten, hoSo.chu(t, c[t.khoa])]), ...(i ? [] : [[td?.nhan, da], ['Đang dùng', c.current_product]])])]);
     if (!rieng.length) nhu.push(...co([['Đang dùng', c.current_product]]));
@@ -449,7 +449,7 @@
       sdt: o('Số điện thoại', html`<input name="phone" type="tel" inputmode="tel" value="${c.phone}" maxlength="20" autocomplete="off">`, { bat: true }),
       nguon: o('Nguồn', chonKem('source', m.nguon, c.source, 'Chưa rõ')),
       consent: o('Đồng ý liên hệ', html`<select name="consent" ${c.dnc ? 'disabled' : ''}>${GOC_CONSENT.map(x => html`<option ${x === (c.consent || 'Chưa hỏi') ? 'selected' : ''}>${x}</option>`)}</select>`, { goi: c.dnc ? 'Quản lý mở lại bằng cách đổi trạng thái khách' : '' }),
-      canh: html`<div class="nhac do ca hs-tuchoi" role="alert" hidden>${icon('canh')}<div>Lưu xong sẽ dừng mọi lịch gọi và chăm sóc của khách. Chỉ quản lý mở lại được.</div></div>`,
+      canh: html`<div class="nhac do ca hs-tuchoi" role="alert" hidden>${icon('canh')}<div>Lưu xong sẽ dừng mọi lịch gọi và chăm sóc của khách. Chỉ quản lý mở lại được.</div></div>${App.oMat(c.lost_reason, true)}`,
       nv: !sua && App.co('khach_giao') ? o('Phụ trách', chon('owner_id', m.users.filter(u => u.active).map(u => [u.id, App.tenRo(u)]), '', { rong: 'Chưa giao' })) : '',
     };
     const coBan = html`${o('Link Facebook', html`<input name="link_fb" type="text" inputmode="url" value="${c.link_fb}" maxlength="300" autocomplete="off" placeholder="Dán địa chỉ trang của khách">`)}${o('Người giới thiệu', chu('gioi_thieu', c.gioi_thieu))}${o('Khu vực', chu('area', c.area))}${o('Tuổi', chu('age', c.age))}${o('Chiến dịch', chu('campaign', c.campaign))}${o('Bài quảng cáo', chu('ad_content', c.ad_content))}${o('Ghi chú', vung('note', c.note), { ca: true })}`;
@@ -490,6 +490,8 @@
         if (!d.name) thieu('name', 'Nhập tên khách');
         if (d.phone.replace(/\D/g, '').length < 9) thieu('phone', d.phone ? 'Số điện thoại chưa đủ số' : 'Nhập số điện thoại');
         d.xung_ho = d.xung_khac || d.xung_ho; delete d.xung_khac;
+        delete d.mat_ly_do; delete d.mat_ghi; let mat = {};
+        if (d.consent === 'Từ chối' && c.consent !== 'Từ chối') { if (sua) moPhan('cham'); mat = App.docMat(dlg); }
         const cacO = m.du_an.truong.filter(t => t.khoa in d);
         for (const t of cacO) if (t.kieu === 'co') d[t.khoa] = d[t.khoa] ? 1 : 0; else if (t.kieu === 'so') d[t.khoa] = d[t.khoa] === '' ? 0 : Number(d[t.khoa]);
         for (const t of cacO) if (t.khi && !hoSo.hop(t.khi, d)) delete d[t.khoa];
@@ -503,7 +505,7 @@
           if (!Object.keys(d).length) return;
           d.id = c.id; d.goc = goc;
         }
-        const kq = await api.post('/api/khach/luu', d).catch(e => { cu ||= e.ma === 409; throw e; });
+        const kq = await api.post('/api/khach/luu', { ...d, ...mat }).catch(e => { cu ||= e.ma === 409; throw e; });
         cu = false;
         App.toast(sua ? 'Đã lưu hồ sơ' : 'Đã thêm khách');
         /* Thêm từ nút chung thì mở luôn hồ sơ để gọi hoặc ghi kết quả */
@@ -521,7 +523,7 @@
       const h = $('[data-o-anh]', dlg), f = App.form($('form', dlg)), moi = hinh(f.name, f.xung_khac || f.xung_ho);
       ve($('template', h), moi); if (!f.anh) ve($('[data-xem]', h), moi);
     });
-    on(dlg, 'change', '[name=consent]', s => { $('.hs-tuchoi', dlg).hidden = !(s.value === 'Từ chối' && c.consent !== 'Từ chối'); });
+    on(dlg, 'change', '[name=consent]', s => { $('.hs-tuchoi', dlg).hidden = $('[data-mat]', dlg).hidden = !(s.value === 'Từ chối' && c.consent !== 'Từ chối'); });
   };
 
   /* ---------- Sự cố ---------- */

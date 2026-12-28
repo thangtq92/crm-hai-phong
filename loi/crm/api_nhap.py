@@ -343,7 +343,7 @@ def _them_khach(x, c, d, ngay_goi):
     uid, nhan = x.user['id'], doc_ngay_o(d.get('delivered'))
     if d.get('tu_choi') is True:
         rules.ghi(x.db, c['id'], uid, 'he_thong', 'Nhập từ tệp')
-        return rules.chan_lien_he(x.db, c, uid, 'Tệp nhập ghi khách từ chối')
+        return rules.chan_lien_he(x.db, c, uid, 'Tệp nhập ghi khách từ chối', nap=True)
     if not nhan or nhan > hom_nay():
         return rules.khoi_tao_khach(x.db, c, uid, ngay_goi)
     # Chỉ bỏ phần lẻ .0, .00 ở cuối; dấu chấm trong 1.050.000 là ngăn nghìn
