@@ -107,6 +107,9 @@ def kiem(t):
 
     # Số gõ bằng chữ số toàn khổ không được thành khách thứ hai
     ok('chữ số toàn khổ trong số điện thoại báo lỗi', s1.post('khach/luu', name='Lạ', phone='0' + '９１２０００００１')[0] == 400)
+    # Lẫn đúng một chữ số lạ: bỏ chữ số đó đi thì thành số của người khác, nên phải báo lỗi
+    lech = [s for s in ('0162' + '０' + '000001', '9000' + '０' + '00001', '02430' + '０' + '00001') if s1.post('khach/luu', name='Lạ', phone=s)[0] != 400]
+    ok('một chữ số lạ lẫn trong số điện thoại báo lỗi, không tự bỏ thành số khác', not lech, lech)
     # Tổng tiền ở tệp nhập: dấu ngăn nghìn không bị hiểu là phần lẻ
     tien = {'969.000': 969000, '1.050.000': 1050000, '1.050.000đ': 1050000, '969,000': 969000, '969000.0': 969000, '969,000.00': 969000, '969.000,00': 969000, '': 0}
     dong = [dict(phone=f'090000090{i}', name='Tiền', delivered=ng(-3), tien=v) for i, v in enumerate(tien)]
