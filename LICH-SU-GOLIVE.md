@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.75 (đang chạy)** | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
+| **3.76 (đang chạy)** | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
+| 3.75 | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
 | 3.74 | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
 | 3.73 | 28/12/2026 12:18 | Bản đồ bộ não: bốn bối cảnh để chọn; Roadmap làm lại với ba kiểu trình bày | g2d389a34 |
 | 3.72 | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
@@ -103,6 +104,35 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.76, 28/12/2026 17:13
+
+**Cập nhật**
+- Chat nội bộ: đang mở dự án nào thì chỉ hiện nhóm của dự án đó, nhóm chung công ty và nhắn riêng. Tìm kiếm, chủ đề, việc trong nhóm, nơi chuyển tiếp cũng theo luật này.
+- Nhóm khác mình đang ở gom vào dòng "Nhóm ngoài dự án này" kèm số tin mới, bấm thì mở ở Trung tâm.
+- Chat mở và gửi nhanh hơn, danh sách gọn hơn: lọc Chưa đọc, thu gọn từng nhóm, trả lời kèm trích dẫn, thấy ai đang soạn, giữ chữ đang gõ dở.
+- Đơn hàng: lọc ngay trên hàng lọc theo Page, mã sản phẩm, tình trạng, sale. Chọn một ô thì số trong các ô còn lại tính theo, nên thấy ngay Page nào ra đơn của mã nào. Ô Nguồn khách chuyển vào Thêm lọc.
+- Lúc máy chủ lên bản mới, CRM hiện một dải nhỏ rồi tự nối lại, không còn hiện lỗi đỏ.
+- Công cụ đưa bản mới lên bằng một lệnh, báo to khi bước cuối hỏng.
+- Hướng dẫn: bài Chat nội bộ thêm mục nhóm nào hiện ở đâu, chụp lại sáu hình.
+
+**Đã sửa lỗi**
+- Chọn nhanh lúc tạo nhóm hiện tên mọi dự án và người trong đó cho tất cả nhân viên. Nay chỉ còn dự án của chính người đó.
+- Chuông và tin báo nổi nêu tên nhóm của dự án khác. Nay chỉ báo có tin mới ở một nhóm chat.
+- Bản đồ bộ não báo lỗi khi rê, bấm chuột lúc cảnh Ngân hà, Hành tinh còn đang tải.
+- Lần đưa bản lên báo nhầm "chưa lên" khi bước sao lưu cuối gặp thư mục tạm đang đổi.
+
+**Lỗi phát hiện, chưa sửa**
+- Chạm giữ một tin ngay lần chạm đầu sau khi mở trang có lúc không ra bảng lệnh, chạm lại thì được.
+- Chuông báo việc của chính mình vẫn ghi tên dự án có việc đó, kể cả khi đang mở dự án khác.
+- Tăng tốc ở một dự án có lúc báo không ghi được dữ liệu. Đã tìm ra nguyên nhân, sửa ở bản kế tiếp.
+- Người duyệt video ở Phòng Media chưa có chuông khi có video chờ.
+
+**Nguy cơ còn lại**
+- Nhóm chưa gắn dự án thì luật chặn người ngoài chưa có hiệu lực, CRM chỉ dựa vào tên nhóm để quyết định hiện ở đâu. Trưởng nhóm cần gắn dự án cho nhóm.
+- Danh bạ nhắn riêng vẫn hiện mọi người trong công ty, vì nhắn riêng dùng chung cho cả công ty.
+- Chưa thử trên iPhone và Android thật.
+- Bản quay lại: `/root/truoc-gec7873b9.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.75, 28/12/2026 14:49
 
