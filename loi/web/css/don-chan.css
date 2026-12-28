@@ -10,4 +10,5 @@ dialog.dc-hop { width: min(640px, 100vw); }
 .dc-bo { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; } .dc-bo[hidden] { display: none; } .dc-bo .o { flex: 1; min-width: 0; }
 .dc-dai { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; } .dc-dai[hidden], .dc-dai:empty { display: none; }
 .dc-dai .nhac { flex: 1 1 320px; align-items: center; } .dc-dai .nhac > div { flex: 1; min-width: 0; } .dc-dai .nhac .icon { margin-top: 0; } .dc-dai .nhac p { margin: 0; } .dc-dai .nut { flex: none; }
+.dc-bat { margin-bottom: 18px; } .dc-bat small { display: block; font-size: 13px; }
 .dc-bang { margin-top: 8px; } .dc-bang .phai { text-align: right; }
