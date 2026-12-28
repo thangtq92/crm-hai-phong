@@ -106,8 +106,20 @@ def kiem(t):
     t.sql("INSERT INTO don_goi(order_id,tt,luc) SELECT id,'da_xac_nhan',closed_at FROM orders WHERE status IN('Giao thành công','Hoàn hàng')")
     cuu = xem(hinh=1)['hinh']['cuu']
     ok('cứu đơn: đếm đơn gọi rồi giao được, tiền thu về', (sum(w['cuu'] for w in cuu), sum(w['don'] for w in cuu)) == (7, 11) and sum(w['tien'] for w in cuu) > 0, cuu)
+    t.sql("INSERT INTO don_goi(order_id,tt,luc) SELECT id,'khach_huy',closed_at FROM orders WHERE status='Giao thành công'")
+    ok('cứu đơn: một đơn ghi gọi hai lần chỉ đếm một', xem(hinh=1)['hinh']['cuu'] == cuu)
+    t.sql("INSERT INTO don_goi(order_id,tt,luc) SELECT id,'chua',closed_at FROM orders WHERE status='Giao thành công'")
+    cuu = xem(hinh=1)['hinh']['cuu']
+    ok('cứu đơn: bấm nhầm rồi bỏ thì không tính là đã gọi, không tính tiền', (sum(w['cuu'] for w in cuu), sum(w['don'] for w in cuu), sum(w['tien'] for w in cuu)) == (0, 4, 0), cuu)
     t.sql("UPDATE don_pos SET loi_giao='' WHERE order_id IN(SELECT id FROM orders WHERE status IN('Giao thành công','Hoàn hàng'))")
     t.sql('DELETE FROM don_goi')
+    kh, tin = dau['customer_id'], lambda: next(e for e in xem()['ds'] if e['id'] == dau['id'])
+    for ly, nhom in (('Khách từ chối nhận hàng', 'tu_choi'), ('Khách không nhận cuộc gọi', 'may'), ('Khách không nhận máy', 'may'), ('Khách hẹn lại. Bưu tá: Trần Huy - 0900000771', 'hen'), ('Bưu tá: Trần Huy, SĐT: 0900000771', '')):
+        t.sql('UPDATE don_pos SET hut_ly_do=? WHERE order_id=?', ly, dau['id'])
+        ok('cứu đơn: nhóm lý do của ' + ly, tin()['nhom'] == nhom, tin()['nhom'])
+    for ten, dung in (('Khách 0001', 'Chào chị, em'), ('Chị Hoa', 'Chào chị Hoa, em'), ('Hoa', 'Chào chị Hoa, em')):
+        t.sql("UPDATE customers SET name=?, xung_ho='Chị' WHERE id=?", ten, kh)
+        ok('cứu đơn: lời chào khi tên là ' + ten, tin()['tin'].startswith(dung), tin()['tin'])
     s = d['so']
     ok('số ở từng bước', (s['cuu'], s['ve'], s['ve_lau'], s['cuu_tien']) == (3, 2, 1, sum(e['total'] for e in d['ds'])), s)
     d = xem(tab='ve')
