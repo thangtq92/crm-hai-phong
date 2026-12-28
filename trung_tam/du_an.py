@@ -72,7 +72,7 @@ def danh_sach():
         k, m = _khai.get(r['ma']), _may.get(r['ma'])
         tt = 'thieu' if k is None else m.trang_thai if m else 'tat'
         ds.append({**r, 'mo_ta': (k or {}).get('mo_ta', ''), 'mau': (k or {}).get('mau', ''), 'logo': (k or {}).get('logo', ''),
-                   'loai': (k or {}).get('loai') or 'ban_le', 'thu_muc': os.path.join(nen.DU_AN, r['ma']), 'trang_thai': tt, 'loi': m.loi if m else '', 'cong': m.cong if m else 0})
+                   'loai': (k or {}).get('loai') or 'ban_le', 'chat': 'chat' in ((k or {}).get('ket_noi') or {}), 'thu_muc': os.path.join(nen.DU_AN, r['ma']), 'trang_thai': tt, 'loi': m.loi if m else '', 'cong': m.cong if m else 0})
     return ds
 
 

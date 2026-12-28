@@ -90,6 +90,12 @@ Danh sách chung ở bảng `chuc_danh(id, ten, cap 1..5, phong_id, an)`. Hồ s
 - `GET ns/bang/excel?thang` (HR, lãnh đạo): `N.xlsx`: mã, tên, phòng, công chuẩn, công làm, phép, lễ, công hưởng lương, chế độ, không lương, vắng, số lần và phút trễ, sớm, làm thêm, rồi từng ngày.
 - Màn: tab Hôm nay (đếm trên, danh sách dưới, chọn ngày), Tháng (lưới cuộn ngang, cột tên đứng yên, bấm ô mở chi tiết và sửa; điện thoại đổi thành danh sách người, bấm vào thấy lịch của họ), chú giải ký hiệu.
 
+## Gợi ý xếp ca
+Mã `ns_xep_ca.py`, `web/js/ns-xep-ca.js` (`xep-ca`), `web/css/ns-xep-ca.css` tiền tố `xc-`; kiểm `ns_xep_ca_kiem.py`, `loi/kiem/gio_nhan.py`. **Chỉ đọc**, không ghi ca, công, lương.
+- `GET ns/xep-ca?ma`: `{ma, du_an:[{ma,ten}], sua_ca, loi, du, co, tuan, tuan_it, phut_lau, page_loi}`; `du` thì thêm `{tu, den, bo, truc, thieu_hs, chung, muc, o:[{thu,gio,tin,truc,cho,lau,loai:thieu|thua|'',nguoi}], goi_y:[{loai,trong,tu,den,thu:[],it,nguoi,tin,truc,cho,lau}]}`. Số tin lấy từ `/noi-bo/gio-nhan` của dự án, giữ 10 phút.
+- Quyền: Chủ, Nhân sự mọi dự án có nối tin nhắn; Lãnh đạo, Kế toán dự án được giao; quản lý khi ở trong dự án và có người dưới quyền ở đó. Không trả tên ai.
+- Mức chung = tổng tin chia tổng giờ người trực. Lệch từ một người trở lên mới gợi ý; giờ chưa có ai trực mà từ 3 tin là thiếu; luôn để lại một người; giờ có từ 20% khách chờ lâu thì không coi là thừa.
+
 ## Mảng 6: Điểm danh ngẫu nhiên, lịch sử lỗi
 Mỗi người `cham=1` đang trong ca được gọi đúng một lần mỗi ngày làm, vào phút ngẫu nhiên. Không đổi công, không đổi lương. Mặc định **tắt** (`cai_dat.dd_bat`), thời hạn bấm `dd_phut` 3 tới 30 phút.
 - Bảng `diem_danh` (một dòng mỗi người mỗi ngày). `tt`: `hen` đã chọn giờ, `goi` đang chờ bấm, `dat`, `lo` trượt, `mien` không gọi được, không tính lỗi. **Giờ hẹn là bí mật**: dòng `hen`, `mien` và cột `hen` không ra API nào, kể cả với HR và Chủ.

@@ -127,6 +127,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 ### Nội bộ giữa Trung tâm và dự án, màn Văn phòng
 - GET /noi-bo/thanh-tich {tu, den} (tối đa 92 ngày): `{tra_loi: [[mã người, tên, phút chờ ở mức giữa, số lượt]], viec: [[mã người, số việc tới hạn, số đúng hẹn]], ads: [[mã người|null, tên, tiền quảng cáo, doanh thu, số đơn]]}`. Nguồn của Bảng vinh danh. Không có tên, số điện thoại, lời của khách. Xem `crm/thanh_tich.py`, `ads_theo_nguoi` ở luật từng dự án.
+- GET /noi-bo/gio-nhan (chỉ Trung tâm gọi được, `crm/gio_nhan.py`): `{co, tuan, tuan_it:4, phut_lau:15, page_loi}`; đủ `tuan_it` tuần thì thêm `{tu, den, o:[[thứ 1-7, giờ 0-23, số tin khách ở mức giữa các tuần, số khách chờ, số khách chờ lâu]], bo, nguoi:[mã người trả lời tin]}`. `co` false: dự án không nối tin nhắn. Chờ, chờ lâu là tổng cả kỳ; `bo`: lượt không thấy trả lời trong 12 giờ. Không có nội dung tin, tên, số điện thoại.
 - GET /noi-bo/bay-ngay {id, den}: `{ngay: [[ngày, số đơn, tiền]] x 7}` của một người.
 - Gửi dồn (`crm/chong_don.py`): trả lời khách 12 tin/10 giây, 40/phút, 600/giờ; đưa ảnh lên 40/phút, 400/giờ; lặp cùng nội dung quá 5 lần trong 60 giây; bị chặn 15 lần trong 10 phút thì tạm khóa 5 phút. Quá mức trả 429 `{loi}`, chưa gọi ra ngoài. Mức của Chat nội bộ ở `trung_tam/chan_don.py`.
 - Trung tâm: GET /tt/api/trang-toi {tu, den}, /tt/api/vinh-danh {ky: tuan|thang|thang_truoc}, /tt/api/hieu-nang (Chủ, Giám đốc), GET POST /tt/api/cham-ngon và POST /tt/api/mau-hien {hien} (Chủ). Dạng trả về ghi ở đầu từng tệp cùng tên.

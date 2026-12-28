@@ -1,0 +1,17 @@
+/* Gợi ý xếp ca (js/ns-xep-ca.js) */
+.xc-dau { margin: 0 0 12px; } .xc-nhac { margin-bottom: 14px; } .xc-nhac p { margin: 0; } .xc-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; } .xc-hai > .khoi { margin: 0; }
+.xc-ds { list-style: none; margin: 0; padding: 0; } .xc-ds li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--vien); } .xc-hai .khoi > .xc-ds li:first-child { border-top: 0; padding-top: 0; }
+.xc-ds .tt { justify-self: start; white-space: nowrap; } .xc-ds small { display: block; margin-top: 2px; color: var(--chu-mo); font-size: var(--chu-nho); }
+.xc-them summary { min-height: 36px; display: flex; align-items: center; color: var(--chinh); font-weight: 600; cursor: pointer; } .xc-cach { margin: 0; padding-left: 20px; color: var(--chu-mo); } .xc-cach li { margin: 4px 0; }
+.xc-giai { margin: 0 0 10px; } .xc-giai small { font-size: 12px; } .xc-giai .thieu { background: var(--do-nhat); box-shadow: inset 0 0 0 1px var(--do); } .xc-giai .thua { background: var(--xanh-nhat); box-shadow: inset 0 0 0 1px var(--xanh); }
+.xc-luoi { display: grid; grid-template-columns: 30px repeat(var(--n), minmax(0, 1fr)); gap: 3px; } .xc-g, .xc-t { display: grid; place-items: center; font-size: 12px; color: var(--chu-mo); } .xc-t { font-weight: 600; }
+.xc-g { grid-row: 1; grid-column: var(--g); } .xc-t { grid-column: 1; grid-row: var(--t); } .xc-o { grid-row: var(--t); grid-column: var(--g); }
+.xc-o { display: grid; align-content: center; justify-items: center; height: 44px; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: 6px; background: var(--nen); color: var(--chu); font: inherit; line-height: 1.2; cursor: pointer; }
+.xc-o b { font-size: 14px; } .xc-o small { font-size: 12px; color: var(--chu-mo); } .xc-o.rong { background: none; border-color: var(--vien); } .xc-o.thieu { background: var(--do-nhat); border-color: var(--do); } .xc-o.thieu b { color: var(--do); } .xc-o.thua { background: var(--xanh-nhat); border-color: var(--xanh); } .xc-o.thua b { color: var(--xanh); }
+.xc-o[aria-pressed] { outline: 2px solid var(--chinh); outline-offset: 1px; } .xc-chu { margin: 10px 0 0; min-height: 20px; }
+@media (min-width: 861px) { .dau:has(+ .xc-dau) select { width: auto; min-width: 200px; max-width: 300px; } }
+@media (max-width: 860px) {
+  .xc-hai { grid-template-columns: minmax(0, 1fr); gap: 12px; } .xc-ds li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .xc-luoi { grid-template-columns: 34px repeat(7, minmax(0, 1fr)); } .xc-g { grid-column: 1; grid-row: var(--g); } .xc-t { grid-row: 1; grid-column: var(--t); } .xc-o { grid-column: var(--t); grid-row: var(--g); }
+  .xc-luoi:has([aria-pressed]) + .xc-chu { position: sticky; bottom: calc(var(--cao-duoi) + 8px); padding: 10px 12px; border-radius: var(--bo); background: var(--mat); box-shadow: var(--bong-noi); }
+}
