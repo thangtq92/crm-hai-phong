@@ -1,5 +1,5 @@
 'use strict';
-/* Bản đồ bộ não: khung màn, chọn dự án, bốn thẻ và thẻ Toàn cảnh (não 3D ở bo-nao-3d.js, chỉ tải khi mở thẻ này). Ưu tiên và Tra cứu ở bo-nao-tra.js, Roadmap ở bo-nao-duong.js, phần chung ở bo-nao-the.js.
+/* Bản đồ bộ não: khung màn, chọn dự án, bốn thẻ và thẻ Toàn cảnh (não 3D ở bo-nao-hinh.js và bo-nao-3d.js, chỉ tải khi mở thẻ này). Ưu tiên và Tra cứu ở bo-nao-tra.js, Roadmap ở bo-nao-duong.js, phần chung ở bo-nao-the.js.
    Đường dẫn: ?da= dự án (trống là tất cả), ?xem= uu-tien | roadmap | tra-cuu, ?muc=<bản đồ>/<mục> mở sẵn một mục. */
 (() => {
   const A = BN.A, THE = [['', 'Toàn cảnh', 'nao'], ['uu-tien', 'Ưu tiên', 'canh'], ['roadmap', 'Roadmap', 'duong'], ['tra-cuu', 'Tra cứu', 'tim']];
@@ -20,14 +20,14 @@
         <header>${b && n > 1 ? html`<button type="button" class="nut-icon" data-da="" aria-label="Về tất cả dự án" title="Về tất cả dự án">${icon('trai')}</button>` : ''}<div><h2>${b ? b.ten : 'Tất cả dự án'}</h2><p data-so></p></div>
           <div class="bn-nut"><button type="button" data-xoay="-0.45" aria-label="Xoay sang trái" title="Xoay sang trái">${icon('trai')}</button><button type="button" data-ve0 aria-label="Về góc nhìn đầu" title="Về góc nhìn đầu">${icon('lap')}</button><button type="button" data-xoay="0.45" aria-label="Xoay sang phải" title="Xoay sang phải">${icon('phai')}</button></div></header>
         <div class="bn-khung"><div class="bn-cot">${ben.t.map(the)}</div><div class="bn-canh"></div><div class="bn-cot p">${ben.p.map(the)}</div><svg class="bn-day" aria-hidden="true"></svg></div>
-        <footer>${coMoc ? html`<div class="bn-moc"><button type="button" data-phat aria-label="Xem tri thức lớn dần theo thời gian" title="Xem tri thức lớn dần theo thời gian"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input type="range" min="0" max="${NG.length}" value="${NG.length}" aria-label="Xem tri thức tới ngày"><span data-moc></span></div>` : ''}<p class="bn-cg"><span><i class="bn-cham c"></i>Đã có</span><span><i class="bn-cham d"></i>Đề xuất</span><span><i class="bn-cham t"></i>Còn trống</span><span class="dam">Màu đậm: đã có nhiều</span></p></footer></section>
+        <footer>${coMoc ? html`<div class="bn-moc"><button type="button" data-phat aria-label="Xem tri thức lớn dần theo thời gian" title="Xem tri thức lớn dần theo thời gian"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><input type="range" min="0" max="${NG.length}" value="${NG.length}" aria-label="Xem tri thức tới ngày"><span data-moc></span></div>` : ''}<p class="bn-cg"><span><i class="bn-cham c"></i>Đã có</span><span><i class="bn-cham d"></i>Đề xuất</span><span><i class="bn-cham t"></i>Còn trống</span><span class="dam">Vùng sáng: đã có nhiều</span></p></footer></section>
       <aside class="khoi bn-ben" aria-live="polite"></aside></div>`);
     const san = $('.bn-san', el), khung = $('.bn-khung', san), day = $('.bn-day', san), hop = $('.bn-ben', el);
 
     const veSo = () => {
       const c = dem(het, 'c'), t = het.length; $('[data-so]', san).textContent = `${t} mục, ${Math.round(c / Math.max(1, t) * 100)}% đã có` + (b ? '' : `, ${n} bản đồ`);
       for (const v of V) ve($(`[data-ti="${CSS.escape(v.id)}"]`, san), html`${['c', 'd', 't'].map(k => { const s = dem(v.muc, k); return s ? html`<u class="${k}" style="flex:${s}"></u>` : ''; })}<small>${dem(v.muc, 'c')}/${v.muc.length}</small>`);
-      canh?.dat(V.map(v => ({ ...v, pt: Math.min(1, dem(v.muc, 'c') / Math.max(1, v.muc.length) / .85) })));
+      canh?.dat(V.map(v => ({ id: v.id, x: v.x, y: v.y, mau: v.mau, pt: Math.min(1, dem(v.muc, 'c') / Math.max(1, v.muc.length) / .85), muc: v.muc.map(m => ({ k: m.k, ten: m.ten, tt: m.tt, an: !co(m), noi: m.noi.map(i => m.b.ma + '/' + i) })) })));
       if (coMoc) $('[data-moc]', san).textContent = moc >= NG.length ? 'Tới hôm nay' : 'Tới ' + fmt.ngay(NG[moc]);
     };
     const veBen = () => {
@@ -47,17 +47,17 @@
       for (const d of ds) {
         const v = V.find(x => x.id === d.id), t = $(`.bn-nh[data-vung="${CSS.escape(d.id)}"]`, khung), x = gx + d.x, y = gy + d.y, on = d.id === vung;
         if (dt) h.push(`<g class="so"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" style="fill:${v.mau}"/><text x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}">${so[d.id]}</text></g>`);
-        else { const trai = v.x < .5, x0 = t.parentElement.offsetLeft + t.offsetLeft + (trai ? t.offsetWidth : 0), y0 = t.parentElement.offsetTop + t.offsetTop + t.offsetHeight / 2, xg = x0 + (trai ? 26 : -26); const duong = `M${x0} ${y0.toFixed(1)}H${xg}L${x.toFixed(1)} ${y.toFixed(1)}`; h.push(`<path class="vien" d="${duong}"/><path class="${on ? 'on' : ''}" d="${duong}" style="stroke:${v.mau}"/><circle class="${on ? 'on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" style="fill:${v.mau}"/>`); }
+        else { const trai = v.x < .5, x0 = t.parentElement.offsetLeft + t.offsetLeft + (trai ? t.offsetWidth : 0), y0 = t.parentElement.offsetTop + t.offsetTop + t.offsetHeight / 2, xg = x0 + (trai ? 1 : -1) * Math.max(6, Math.min(26, Math.abs(x - x0) * .4)); const duong = `M${x0} ${y0.toFixed(1)}H${xg}L${x.toFixed(1)} ${y.toFixed(1)}`; h.push(`<path class="vien" d="${duong}"/><path class="${on ? 'on' : ''}" d="${duong}" style="stroke:${v.mau}"/><circle class="${on ? 'on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" style="fill:${v.mau}"/>`); }
       }
       day.innerHTML = h.join('');
     };
     veSo(); veBen(); /* chữ và việc hiện trước, não tải sau */
     const dungNao = () => {
       naoCu?.huy(); naoCu = null;
-      try { naoCu = canh = window.NaoCanh($('.bn-canh', khung), { chon, neo, re: i => $$('.bn-nh', khung).forEach(x => x.classList.toggle('re', x.dataset.vung === i)), mat: () => { canh = null; san.classList.add('phang'); day.replaceChildren(); } }); } catch (e) { window.baoLoi?.(e); canh = null; $('.bn-canh', khung).replaceChildren(); }
+      try { naoCu = canh = window.NaoCanh($('.bn-canh', khung), { chon, neo, giua: () => dienThoai() ? 1 : 1 - 2 * $('.bn-cot', khung).offsetWidth / khung.offsetWidth, muc: k => BN.moTai(k), re: i => $$('.bn-nh', khung).forEach(x => x.classList.toggle('re', x.dataset.vung === i)), mat: () => { canh = null; san.classList.add('phang'); day.replaceChildren(); } }); } catch (e) { window.baoLoi?.(e); canh = null; $('.bn-canh', khung).replaceChildren(); }
       san.classList.toggle('phang', !canh); veSo(); if (vung) canh?.hien({ chon: vung });
     };
-    taiJs('/tt/js/bo-nao-3d.js').then(() => BN.ganXong(san, dungNao), () => san.classList.add('phang'));
+    taiJs('/tt/js/bo-nao-hinh.js').then(() => taiJs('/tt/js/bo-nao-3d.js')).then(() => BN.ganXong(san, dungNao), () => san.classList.add('phang'));
     BN.khiDoi(el, () => { veDau(); for (const v of V) { const x = $(`.bn-nh[data-vung="${CSS.escape(v.id)}"]`, khung), g = gap(v.muc); let e = $('em', x); if (!g) e?.remove(); else { if (!e) { e = document.createElement('em'); $('b', x).after(e); } e.textContent = `${g} gấp`; } } veBen(); });
     on(el, 'click', '[data-vung]', x => chon(x.dataset.vung)); on(el, 'click', '[data-lui]', () => chon(vung)); on(el, 'click', '[data-xoay]', x => canh?.xoay(+x.dataset.xoay, 0)); on(el, 'click', '[data-ve0]', () => canh?.ve0());
     for (const [e, i] of [['mouseover', 1], ['mouseout', 0]]) on(khung, e, '.bn-nh', x => canh?.re(i ? x.dataset.vung : ''));
