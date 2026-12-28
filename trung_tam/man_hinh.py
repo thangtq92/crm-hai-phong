@@ -64,6 +64,7 @@ MAN = {
     'trang-toi': ('Trang của tôi', 'Số của bạn hôm nay, việc được giao, chấm công và bảng vinh danh.', 'diem', 'the', '#c08a1c'),
     'chon': ('Vào dự án', 'Chọn dự án bạn đang phụ trách để bắt đầu làm việc.', 'phai', 'the', '#2f7de1'),
     'tong-quan': ('Tổng quan', 'Tình hình cả công ty trên một màn: doanh thu, đơn, nhân sự, rủi ro.', 'dong_ho', 'duong', '#2f7de1'),
+    'bao-sang': ('Báo cáo sáng', 'Đầu ngày làm việc, nhiều nhất ba việc cần quyết, xếp theo số tiền ảnh hưởng.', 'dich', 'the', '#d98a16'),
     'muc-tieu': ('Mục tiêu và giao việc', 'Mục tiêu từng quý, kết quả cần đạt và việc của từng người.', 'dich', 'cot', '#2f7de1'),
     'chat-nb': ('Chat nội bộ', 'Nhắn tin riêng, nhóm theo phòng, theo dự án và giao việc trong chat.', 'chat', 'chat', '#2f7de1'),
     'van-phong': ('Văn phòng', 'Từng phòng, từng người đang làm gì trong lúc này.', 'van_phong', 'the', '#1f9bb5'),

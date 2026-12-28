@@ -31,7 +31,6 @@
  "loi/crm/api_viec.py": {"sql": 4},
  "loi/crm/api_xuat.py": {"sql": 1},
  "loi/crm/bc_cham_lai_khach_hang.py": {"sql": 1},
- "loi/crm/bc_de_xuat.py": {"sql": 1},
  "loi/crm/bc_doanh_so.py": {"sql": 1},
  "loi/crm/bc_hoi_thoai.py": {"sql": 1},
  "loi/crm/bc_khach_hang.py": {"sql": 1},

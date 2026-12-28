@@ -101,6 +101,7 @@ bo_kiem.append(('Phòng Claude', B, r'trung_tam\kiem\phong_claude_kiem.py', [], 
 bo_kiem.append(('Claude báo tiến độ', B, r'trung_tam\kiem\claude_nhip_kiem.py', [], 0))
 bo_kiem.append(('Ảnh trong Sổ yêu cầu', B, r'trung_tam\kiem\yc_anh_kiem.py', [], 0))
 bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('tro_ly', 'bật tắt, ca làm'), ('tro_ly_nhac', 'nhắc giữa chiều'), ('tro_ly_bao_cao', 'báo cáo cuối ngày'), ('tro_ly_hoi', 'hỏi cách dùng'))]
+bo_kiem.append(('Báo cáo sáng', B, r'trung_tam\kiem\bao_cao_sang_kiem.py', [], 0))
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
