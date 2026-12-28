@@ -975,5 +975,56 @@
     "luc": "2026-12-28T23:33"
    }
   ]
+ },
+ {
+  "phien": "Cloud 28/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2812-dua-len-gop",
+  "luc": "2026-12-28T23:35",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "đưa lên golive cho tôi",
+  "ket_qua": "Đã giao phiên trên máy kiểm và đưa bản gộp lên.",
+  "loai_vd": "gioi_han",
+  "van_de": "Khóa đưa lên chỉ có trên máy của chủ dự án.",
+  "giai_phap": "Cài phần máy chủ tự lấy bản mới.",
+  "tien_trinh": [
+   {
+    "ten": "Giao phiên trên máy",
+    "luc": "2026-12-28T23:36"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 28/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2812-them-hai-nguoi",
+  "luc": "2026-12-28T23:44",
+  "xong_luc": "2026-12-28T23:44",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Tôi muốn thêm 2 nhân viên khác có tài khoản claude và vào chung thư mục github này và cùng code đẩy Golive được không",
+  "ket_qua": "Được cho phần viết mã chung. Nên để một mình chủ dự án duyệt Golive.",
+  "loai_vd": "quyen",
+  "van_de": "Người có quyền ghi vào kho có thể đẩy thẳng vào bản chính nếu chưa khóa nhánh main.",
+  "giai_phap": "Mỗi người một tài khoản, một nhánh riêng; khóa nhánh main; chủ dự án duyệt trong CRM.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T23:44"
+   }
+  ]
  }
 ]
