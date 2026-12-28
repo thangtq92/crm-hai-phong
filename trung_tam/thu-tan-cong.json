@@ -1,10 +1,17 @@
 {
-"ngay": "2026-12-26",
-"dat": 53,
+"ngay": "2026-12-28",
+"ban": [
+"2dde97d0"
+],
+"dat": 112,
 "hong": 0,
 "ds": [
 {
-"ten": "Chưa đăng nhập: 506 API đều 401",
+"ten": "Dựng được khách, đơn, việc thử",
+"ok": true
+},
+{
+"ten": "Chưa đăng nhập: 849 API đều 401",
 "ok": true
 },
 {
@@ -24,19 +31,27 @@
 "ok": true
 },
 {
-"ten": "3 cổng nội bộ chỉ nghe 127.0.0.1, gọi thẳng không chữ ký bị từ chối",
+"ten": "5 cổng nội bộ chỉ nghe 127.0.0.1, gọi thẳng không chữ ký bị từ chối",
 "ok": true
 },
 {
-"ten": "2598 lượt vai trò × API khớp bảng quyền, không có lỗi 500",
+"ten": "3556 lượt vai trò × API khớp bảng quyền, không có lỗi 500",
 "ok": true
 },
 {
-"ten": "Thành viên gọi 53 API quản trị Trung tâm đều 403",
+"ten": "Xuất Excel: 66 lượt xin cột khách, đổi mặc định chung khi thiếu quyền đều bị từ chối",
 "ok": true
 },
 {
-"ten": "8418 lượt đọc: sale, CSKH, marketing không nhận số khách của người khác",
+"ten": "Thành viên gọi 145 API quản trị Trung tâm đều 403",
+"ok": true
+},
+{
+"ten": "Đối chứng: quét bằng quản lý có thấy số khách và giá vốn",
+"ok": true
+},
+{
+"ten": "10800 lượt đọc: sale, CSKH, marketing không nhận số khách của người khác",
 "ok": true
 },
 {
@@ -61,6 +76,10 @@
 },
 {
 "ten": "Msmile: sửa khách, đơn, việc, sự cố của người khác bằng id: 28 lệnh, dữ liệu không đổi",
+"ok": true
+},
+{
+"ten": "Đối chứng: chính người phụ trách gửi cùng các lệnh thì chạy được",
 "ok": true
 },
 {
@@ -172,6 +191,10 @@
 "ok": true
 },
 {
+"ten": "Phần thử Google Sheet chạy được",
+"ok": true
+},
+{
 "ten": "SSRF: 14 link giả Google bị từ chối, chuyển hướng ra ngoài Google bị dừng",
 "ok": true
 },
@@ -185,6 +208,102 @@
 },
 {
 "ten": "Khóa Apps Script đang dùng không bị gửi tới link mới do người khác dán",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: mới cài thì tắt, mọi đường 404",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: 4 đường đóng đều 401, kể cả khi mang phiên của Chủ hệ thống",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: phiên nhân viên không được nhận là khách",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: người không phải Chủ, Quản lý dự án không tạo, thu hồi được link",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: dò mật khẩu bị chặn sau 8 lần",
+"ok": true
+},
+{
+"ten": "Cổng đối tác: thử link mời bừa bị chặn",
+"ok": true
+},
+{
+"ten": "Chưa đăng nhập: 150 tệp giao diện đều đòi đăng nhập, chỉ tải được gói của trang đăng nhập",
+"ok": true
+},
+{
+"ten": "Trang đăng nhập và gói của nó (20 KB) không có tên phần quản trị, không chú thích, không sơ đồ nguồn",
+"ok": true
+},
+{
+"ten": "Gói giao diện cho người đã đăng nhập: có dòng bản quyền, bỏ chú thích, không lộ tên tệp gốc",
+"ok": true
+},
+{
+"ten": "37 đường tới mã Python, .git, tài liệu, dữ liệu, bản sao lưu: không tải được, kể cả khi đã đăng nhập",
+"ok": true
+},
+{
+"ten": "Mức ban đầu chỉ ghi lại: chưa chặn máy quét, nước ngoài, nơi dò phá, không ai bị chặn nhầm",
+"ok": true
+},
+{
+"ten": "34 tên máy quét, máy AI bị chặn thật, kể cả viết hoa thường lẫn lộn và giấu sau chuỗi dài",
+"ok": true
+},
+{
+"ten": "Giả làm Facebook xem trước link: chỉ được thẻ tên, không được mã, không được dữ liệu",
+"ok": true
+},
+{
+"ten": "Giả làm Facebook kèm phiên hợp lệ cũng không lấy được dữ liệu",
+"ok": true
+},
+{
+"ten": "Tệp Excel tải xuống ghi ai xuất, lúc nào, bao nhiêu dòng; tiêu đề nội bộ không lọt ra ngoài",
+"ok": true
+},
+{
+"ten": "Có đếm số hồ sơ mở, dòng danh sách, dòng xuất của từng người để báo khi bất thường",
+"ok": true
+},
+{
+"ten": "Bật chặn: Trung Quốc, nước không có trong bảng, IPv6 nước ngoài đều không thấy cả trang đăng nhập",
+"ok": true
+},
+{
+"ten": "19 kiểu bịa địa chỉ Việt Nam, địa chỉ nội bộ trong tiêu đề không qua được",
+"ok": true
+},
+{
+"ten": "Nước ngoài không thử được mật khẩu",
+"ok": true
+},
+{
+"ten": "Trang từ chối không lộ tên công ty, tên phần mềm, lý do",
+"ok": true
+},
+{
+"ten": "Trong nước vẫn vào bình thường, kể cả IPv6 và địa chỉ dạng ::ffff:",
+"ok": true
+},
+{
+"ten": "Cổng đối tác mở cho khách ở nước ngoài: chỉ đúng cổng, không lần sang phần nhân viên, mã các màn đòi phiên của khách, máy quét bị chặn",
+"ok": true
+},
+{
+"ten": "Chọn chặn cả khách đối tác ở nước ngoài: không thấy trang, không thử được mật khẩu",
+"ok": true
+},
+{
+"ten": "Nhân viên không tự tắt chặn, không tự mở cửa cho địa chỉ của mình",
 "ok": true
 },
 {
@@ -213,6 +332,126 @@
 },
 {
 "ten": "Tệp nhật ký lỗi không có số khách, mật khẩu, mã phiên",
+"ok": true
+},
+{
+"ten": "Không đặt được mật khẩu dễ đoán, kể cả khi quản trị đặt hộ",
+"ok": true
+},
+{
+"ten": "20 lần bấm tạo đơn cùng lúc chỉ ra một đơn",
+"ok": true
+},
+{
+"ten": "Một phiếu giảm giá chỉ được xử lý một lần",
+"ok": true
+},
+{
+"ten": "Một lần duyệt giảm giá chỉ dùng cho một đơn",
+"ok": true
+},
+{
+"ten": "20 lần bấm Đã thu tiền chỉ ghi một lần",
+"ok": true
+},
+{
+"ten": "Tự sửa hồ sơ kèm vai Chủ, mã người khác: không ăn",
+"ok": true
+},
+{
+"ten": "Tự sửa liên hệ kèm chức danh, phép, phòng: chỉ số điện thoại đổi",
+"ok": true
+},
+{
+"ten": "Sale lưu khách kèm người phụ trách khác, ngày tạo khác: không ăn",
+"ok": true
+},
+{
+"ten": "Gửi lại một tin 15 lần cùng lúc chỉ ra một tin",
+"ok": true
+},
+{
+"ten": "Dựng được tin, việc, hồ sơ có dấu bí mật",
+"ok": true
+},
+{
+"ten": "Người ngoài gọi 660 lượt đọc bằng mã của người khác, không lộ gì",
+"ok": true
+},
+{
+"ten": "Các lượt đọc đó không làm phần mềm lỗi",
+"ok": true
+},
+{
+"ten": "Người ngoài vẫn đang đăng nhập trong suốt lượt ghi",
+"ok": true
+},
+{
+"ten": "Người ngoài gọi 894 lượt ghi bằng mã của người khác, không đổi được gì",
+"ok": true
+},
+{
+"ten": "Câu trả lời của các lượt ghi đó cũng không lộ",
+"ok": true
+},
+{
+"ten": "Thân lệnh dị dạng, lồng 100.000 lớp: trả lỗi gọn",
+"ok": true
+},
+{
+"ten": "Các lượt thử tới được phần xử lý, không dừng ở cửa đăng nhập hay chống dồn dập",
+"ok": true
+},
+{
+"ten": "5244 lượt dữ liệu sai kiểu, không lượt nào làm phần mềm lỗi",
+"ok": true
+},
+{
+"ten": "Yêu cầu sai chuẩn HTTP bị từ chối ngay, không treo",
+"ok": true
+},
+{
+"ten": "60 kết nối gửi nhỏ giọt vẫn không chặn được người khác",
+"ok": true
+},
+{
+"ten": "Chưa đăng nhập mà dò tuần tự theo số thì bị khóa tạm",
+"ok": true
+},
+{
+"ten": "Dò đường của phần mềm khác vài lần thì bị khóa tạm",
+"ok": true
+},
+{
+"ten": "Dò đường dẫn ngẫu nhiên thì bị khóa tạm",
+"ok": true
+},
+{
+"ten": "Dội một đường thật nhanh khi chưa đăng nhập thì bị khóa tạm",
+"ok": true
+},
+{
+"ten": "Trong lúc đó người đang làm việc và nơi khác không bị vạ lây",
+"ok": true
+},
+{
+"ten": "2500 lượt từ hàng trăm địa chỉ đổi liên tục: không lượt nào lấy được mã, máy chủ vẫn đáp",
+"ok": true
+},
+{
+"ten": "Kẻ phá đứng chung địa chỉ với văn phòng không làm cả văn phòng bị khóa",
+"ok": true
+},
+{
+"ten": "Lấy trộm phiên đem ra nước ngoài: bị chặn và phiên đó bị bỏ luôn",
+"ok": true
+},
+{
+"ten": "Mở cho một người đi công tác: người khác ở cùng nơi đó, đúng mật khẩu vẫn không vào được",
+"ok": true
+},
+{
+"ten": "Tắt ngang lúc đang ghi: tệp lành, không đơn nửa vời, đơn đã báo xong thì còn đủ",
 "ok": true
 }
 ]
