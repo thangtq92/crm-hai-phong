@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/chay.py
+!/len.cmd
 !/kiem_he_thong.py
 !/chep_du_lieu.py
 !/*.md
@@ -21,6 +22,13 @@
 !/ban-cat/chot.py
 !/ban-cat/viec.py
 !/ban-cat/kiem-viec.py
+!/ban-cat/chay_kiem.py
+!/ban-cat/phat_hanh.py
+!/ban-cat/ph_*.py
+!/ban-cat/kiem-phat-hanh.py
+!/ban-cat/kiem-phat-hanh-bai.py
+!/ban-cat/len-mot-lan.sh
+!/ban-cat/quay-lai.sh
 !/ban-cat/len.sh
 !/ban-cat/may-mau.py
 !/ban-cat/xem-man.py
@@ -36,6 +44,7 @@
 !/ban-cat/canh/
 
 # Không bao giờ vào kho, dù nằm trong chỗ đã mở
+/ban-cat/nhat-ky/
 __pycache__/
 lich-su/
 /huong-dan/ra/

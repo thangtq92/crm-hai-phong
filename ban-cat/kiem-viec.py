@@ -40,7 +40,7 @@ def ssh(l):
     if may['ma'] == 0: may['ban'] = l.split('BAN=')[1].split()[0]
     return may['ma'], 'gia'
 that = subprocess.run
-V2.ssh = ssh; V2.subprocess = types.SimpleNamespace(run=lambda a, **k: types.SimpleNamespace(returncode=0) if a[0] == 'scp' else that(a, **k))
+V2.ssh = ssh; V2.subprocess = types.SimpleNamespace(run=lambda a, **k: types.SimpleNamespace(returncode=0, stdout='', stderr='') if a[0] == 'scp' else that(a, **k))
 ghi = os.path.join(T, 'ghi.md'); w(ghi, '**Cập nhật**\n- a\n\n**Đã sửa lỗi**\n- b\n\n**Lỗi phát hiện, chưa sửa**\n- c\n\n**Nguy cơ còn lại**\n- d')
 def day(ma, **k):
     a = types.SimpleNamespace(**{**dict(ma=ma, so='3.13', tom='Thử', ghi=ghi, duyet='Đẩy lên', cau_hinh=None, lan_dau=False), **k}); o = io.StringIO()

@@ -1,4 +1,4 @@
-set -euo pipefail
+set -Eeuo pipefail  # E: lệnh hỏng nằm trong hàm (dem, co_nhat_ky) cũng gọi quay. Thiếu E thì script thoát ngang lúc dịch vụ đang tắt, CRM nằm im
 # Thay ma dot 3. Sao luu truoc, khong dung toi du-lieu, du_an.json, kich_ban.json, hinh. Hong thi tu quay lai ban cu.
 T=${1:?thieu ten dot}
 G=/var/lib/crm-hai-phong; O=/opt/crm-hai-phong
@@ -25,7 +25,7 @@ install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
 N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
 DOI=0
 quay() {
-  trap - ERR; echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat || true
+  trap - ERR; set +e; { echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat; } >&2
   systemctl stop crm || true
   if [ $DOI = 1 ]; then rm -rf $O; mv $O.truoc $O; rm -rf $G/du_an; cp -a /root/du_an.truoc $G/du_an; fi
   systemctl start crm; exit 1
