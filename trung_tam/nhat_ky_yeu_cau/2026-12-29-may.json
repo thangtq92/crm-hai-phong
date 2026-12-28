@@ -1,0 +1,29 @@
+[
+ {
+  "id": "may-2912-001",
+  "luc": "2026-12-29T00:47",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "nhom": "golive",
+  "hoi": "Đồng ý cả. Gộp cả quy tắc mới, kiểm đạt hết thì đưa 3.83 lên",
+  "ket_qua": "Gộp thẻ Duyệt việc, ảnh người yêu cầu và quy tắc Claude tự đưa lên việc đã duyệt. Dòng này chỉ hiện trên CRM khi bản 3.83 đã lên.",
+  "loai_vd": "loi",
+  "van_de": "Đọc lại mã thấy đường dẫn dính liền trong tài liệu có thể làm CRM đứng khi tổng hợp yêu cầu.",
+  "giai_phap": "Đổi cách nhận ra đường dẫn, thêm phép kiểm đo thời gian.",
+  "tt": "cho_len",
+  "ban": "3.83",
+  "ma": "viec/ban-383",
+  "tien_trinh": [
+   {
+    "ten": "Sửa lỗi làm đứng CRM",
+    "luc": "2026-12-29T00:40"
+   },
+   {
+    "ten": "Lên Golive 3.83",
+    "luc": ""
+   }
+  ]
+ }
+]
