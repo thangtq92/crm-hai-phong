@@ -200,7 +200,7 @@ def vua_nhip(ds_ban):
 def can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc):
     ds = [('do', f'Bản mới chưa lên được: {vuong}', O_GOLIVE)] if gl['tt'] == 'vuong' else []
     ds += [('do', f"{r['ten']}: {r['ghi'] or 'đang lỗi'}", '#phong-claude') for r in luong if r['buoc'] == 'loi']
-    ds += [('do', f"{kiem['hong']} phép kiểm hỏng{'. ' + kiem['ghi'] if kiem['ghi'] else ''}", '#phong-claude')] if kiem['hong'] else []
+    ds += [('do', f"{kiem['hong']} lượt kiểm hỏng{'. ' + kiem['ghi'] if kiem['ghi'] else ''}", '#phong-claude')] if kiem['hong'] else []
     ds += [('do', f"{yc['gap']} việc gấp chưa làm", O_DUYET)] if yc['gap'] else []
     ds += [('vang', f"Bản {gl['cho']} chờ bạn duyệt", O_GOLIVE)] if gl['cho'] else []
     ds += [('vang', f"{yc['moi']} yêu cầu chờ bạn duyệt", O_DUYET)] if yc['moi'] else []
