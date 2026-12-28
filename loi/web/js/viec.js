@@ -57,7 +57,7 @@
 
   /* ---------- Cần bạn quyết ---------- */
   const khoiQuyet = (d, giam, loc) => {
-    const don = loc.owner ? [] : (([a, b]) => b ? [...a, b] : a)(tachQL(d.qua_nv, ['n'])).filter(x => x.n >= QUA_NHIEU), max = don[0]?.n;
+    const don = loc.owner ? [] : (([a, b]) => b ? [...a, b] : a)(tachQL(d.qua_nv, ['n'])).filter(x => x.n >= QUA_NHIEU), max = Math.max(...don.map(x => x.n));
     const phan = [
       giam.length && html`<section><h3>Xin giảm giá ${dem(giam.length)}</h3><ul>${giam.map((g, i) => html`<li class="viec-giam" data-giam="${g.id}" ${i > 1 ? 'data-du' : ''}>
         <div><b class="so">${fmt.tien(g.discount)}</b><span class="mo">${g.user_name}</span></div>
@@ -66,7 +66,7 @@
         <div class="viec-hai"><button type="button" class="nut be" data-duyet="0">Từ chối</button><button type="button" class="nut be viec-chinh" data-duyet="1">Đồng ý</button></div></li>`)}</ul>
         ${giam.length > 2 ? html`<button type="button" class="nut phu be viec-du" data-xem-du>Xem thêm ${giam.length - 2} phiếu</button>` : ''}</section>`,
       d.chua_giao && html`<section class="viec-hang-q" title="Khách đang theo dõi mà chưa có người phụ trách, không tính khách cũ còn trong kho"><h3>${fmt.so(d.chua_giao)} khách chưa giao ai</h3><a class="nut be" href="#khach?owner=0">Giao khách</a></section>`,
-      don.length && html`<section><h3>Đang dồn việc quá hạn</h3><ul class="viec-don">${don.slice(0, 5).map(x => html`<li><button type="button" data-xem-nv="${x.id}" title="Xem việc quá hạn của ${x.name}">${ddNV(x.id)}<span>${x.name}</span><i><u style="width:${Math.round(x.n / max * 100)}%"></u></i><b class="so">${x.n}</b></button></li>`)}</ul></section>`,
+      don.length && html`<section><h3>Đang dồn việc quá hạn</h3><ul class="viec-don">${don.slice(0, 5).map(x => html`<li><button type="button" data-xem-nv="${x.id}" title="Xem việc quá hạn của ${x.name}">${ddNV(x.id) || chuDau(x.name, 'be')}<span>${x.name}</span><i><u style="width:${Math.round(x.n / max * 100)}%"></u></i><b class="so">${x.n}</b></button></li>`)}</ul></section>`,
     ].filter(Boolean);
     return { so: giam.length + (d.chua_giao ? 1 : 0) + don.length, than: phan };
   };

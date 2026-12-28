@@ -81,7 +81,7 @@ def chua_gan_ban(db, ng):
       cach_sua='Mở báo cáo hoàn, đọc lý do hoàn của mã hoặc người đó.', man='pos-hoan', duong='#pos-hoan', quyen=('xem_het', 'bc_doanh_so'), nguon='pancake', nguong={'ngay': 60, 'mau': 20, 'lan': 1.5, 'hoan': 5})
 def hoan_cao(db, ng):
     from ..api_pos_hoan import bao_cao  # gọi đúng báo cáo hoàn: chỉ tính đơn đã có kết quả, theo ngày kết thúc
-    bc = bao_cao(SimpleNamespace(db=db, user={'id': 0}, q={'tu': cong_ngay(hom_nay(), 1 - ng['ngay']), 'den': hom_nay()}, co=lambda *k: True))
+    bc = bao_cao(SimpleNamespace(db=db, user={'id': 0}, tung_nguoi=True, q={'tu': cong_ngay(hom_nay(), 1 - ng['ngay']), 'den': hom_nay()}, co=lambda *k: True))
     if not bc['tong']['hoan']:
         return []
     chung, ten = bc['tong']['hoan'] / bc['tong']['don'], {}
