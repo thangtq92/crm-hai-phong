@@ -171,6 +171,20 @@ def kiem(t):
     ok('chưa đăng nhập thì không vào được đường nào', all(la.get('dv/' + p)[0] == 401 for p in GET) and all(la.post('dv/' + p)[0] in (401, 403) for p in POST))
     t.sql("UPDATE users SET role='ke_toan' WHERE id=?", B)
     ok('kế toán xem chiến dịch, chỉ số, không thấy tiền, không ghi được', b.get('dv/cd')[0] == 200 and b.get('dv/cd')[1]['tien'] is None and b.get('dv/kpi')[0] == 200 and b.get('dv/bai')[0] == 403 and b.get('dv/rr')[0] == 403 and all(b.post('dv/' + p, id=1)[0] in (403, 404) for p in POST), [(p, b.post('dv/' + p, id=1)[0]) for p in POST])
+    # Dự án có từ trước: vai trò cũ không tự được mở màn mới, Tổng quan và Kế hoạch vẫn chạy
+    from crm import quyen as Q
+    import sqlite3
+    c = sqlite3.connect(':memory:')
+    c.executescript("CREATE TABLE vai_tro(id TEXT,ten TEXT,mo_ta TEXT,quyen TEXT,thu_tu INT);CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT);INSERT INTO vai_tro VALUES('nv','','','[\"dashboard\",\"ke-hoach\",\"ghi\"]',1)")
+    goc_dv, Q.DV = Q.DV, True
+    try:
+        Q.tao_san(c)
+    finally:
+        Q.DV = goc_dv
+    ok('nâng cấp không tự đổi quyền của vai trò đã có', json.loads(c.execute('SELECT quyen FROM vai_tro').fetchone()[0]) == ['dashboard', 'ke-hoach', 'ghi'])
+    r = ql.post('vai_tro/luu', id='nv', ten='Nhân viên làm', mo_ta='', quyen=['dashboard', 'ke-hoach', 'cho-duyet', 'tri-thuc', 'ghi'])
+    d = a.get('dv/tong')
+    ok('vai trò cũ chưa có màn mới: Tổng quan, Kế hoạch vẫn mở, không lộ phần chưa được xem', r[0] == 200 and d[0] == 200 and not d[1]['dk']['cd'] and not d[1]['dk']['bai'] and a.get('dv/hm')[0] == 200 and all(a.get('dv/' + p)[0] == 403 for p in ('cd', 'bai', 'kpi', 'rr', 'hop')), (r, d))
     sai = [p for p in (*POST,) for v in ('x', -1, None, [], {}) if ql.post('dv/' + p, id=v, ten=v, ngay=v, viec=v, so=v, kpi=v)[0] >= 500]
     ok('gửi sai kiểu không làm hỏng máy chủ', not sai, sai)
 

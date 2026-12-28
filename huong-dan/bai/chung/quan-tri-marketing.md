@@ -9,6 +9,8 @@ tiep: du-an-dich-vu, giao-viec-theo-muc-tieu, viec-duoc-giao
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
 
+Dự án mở từ trước thì ban đầu chỉ quản lý thấy các màn này. Muốn mở cho người khác, quản lý vào [[Phân quyền]], chọn vai trò rồi bật từng màn.
+
 ## Bắt đầu từ kế hoạch có sẵn
 
 Dự án còn trống thì không cần gõ lại từ đầu. Ở màn Chiến dịch hoặc Kế hoạch, bấm [[Dùng mẫu]].

@@ -59,7 +59,7 @@
 .mk-kpi-gon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 22px; } .mk-kpi-gon li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 14px; } .mk-kpi-gon span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mk-kpi-gon .mk-thanh, .mk-kpi-gon small { grid-column: 1 / -1; } .mk-kpi-gon small { color: var(--chu-mo); } .mk-kpi-gon small.do { color: #a3221a; } .mk-kpi-gon small.cam { color: #8f4a08; } .mk-kpi-gon small.la { color: #12694a; }
 
 @media (max-width: 1400px) { .mk-suc { grid-template-columns: minmax(0, 1fr); } .mk-kpi-man { grid-template-columns: minmax(0, 1fr); } .mk-rr { grid-template-columns: 330px minmax(0, 1fr); } }
-@media (max-width: 1150px) { .mk-rr { grid-template-columns: minmax(0, 1fr); } .mk-rr > :first-child { max-width: 440px; } }
+@media (max-width: 1150px) { .mk-rr { grid-template-columns: minmax(0, 1fr); } } @media (min-width: 701px) and (max-width: 1150px) { .mk-mt button { aspect-ratio: auto; height: 40px; } }
 @media (max-width: 860px) {
   .dv-nhom-dau, .dv-nhom-dau td { display: block !important; } .bang.the .dv-nhom-dau { padding: 0; margin: 0 0 8px; border: 0; border-radius: 12px; overflow: hidden; box-shadow: none; } .dv-nhom-dau button { flex-wrap: wrap; gap: 4px 10px; } .dv-nhom-dau button b { flex: 1; } .dv-nhom-dau .dv-thanh { width: 60px; } .dv-loc .dv-gom { flex: none; min-height: 44px; }
   .mk-thang:empty { display: none; } .bang.the .mk-kpi-bang tr.dang td { background: none; } .bang.the .mk-kpi-bang tr.dang { box-shadow: inset 0 0 0 2px #2f62b5; }
