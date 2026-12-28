@@ -247,6 +247,8 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
 /* Thanh lọc có ô chọn: xuống dòng để thấy hết, các ô chia đều bề ngang */
 @media (max-width: 860px) {
   .loc:has(> select) { flex-wrap: wrap; overflow: visible; } .loc:has(> select) > :is(select, input:not([type=checkbox], [type=radio])) { flex: 1 1 calc(50% - 4px); min-width: 0; max-width: none; } .loc:has(> select) > .tab { flex: 1 0 100%; }
+  /* Ô chọn chỉ rộng nửa màn: bớt lề mũi tên để chữ như Tất cả nhân viên hiện đủ */
+  .loc select, .thanh-ky select { padding-inline: 8px 20px; background-position: right 6px center; }
 }
 /* Chữ trong ô nhập dưới 16px thì iPhone tự phóng to cả trang khi chạm vào. Đặt một chỗ, thắng mọi ô riêng */
 @media (max-width: 860px), (pointer: coarse) { input:not([type=checkbox], [type=radio]), select, textarea { font-size: 16px !important; } }
