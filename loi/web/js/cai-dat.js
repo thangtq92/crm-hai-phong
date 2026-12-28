@@ -150,7 +150,7 @@
     if (tt) ve(nut, html`<a class="nut" href="/" title="Thêm người và đặt mật khẩu ở Trung tâm">${icon('ra')}Thêm người ở Trung tâm</a>`);
     else { ve(nut, html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm nhân viên</button>`); on(nut, 'click', '[data-them]', () => suaNV(null, kq)); }
     ve(el, html`<div class="loc"><div class="tab" role="group" aria-label="Tình trạng">${[[false, 'Đang dùng'], [true, 'Đã khóa']].map(([k, t]) => html`<button type="button" data-khoa="${k ? 1 : ''}">${t} ${dem(ds.filter(u => !u.active === k).length)}</button>`)}</div>
-      ${chon('vai', App.meta.vai_tro.filter(v => ds.some(u => u.role === v.id)).map(v => [v.id, v.ten]), locNV.vai, { rong: 'Mọi vai trò', nhan: 'Vai trò' })}</div><div class="bang the" data-bang></div>`);
+      ${chon('vai', App.meta.vai_tro.filter(v => ds.some(u => u.role === v.id)).map(v => [v.id, v.ten]), locNV.vai, { rong: 'Tất cả vai trò', nhan: 'Vai trò' })}</div><div class="bang the" data-bang></div>`);
     const loc = () => ds.filter(u => !u.active === locNV.khoa && (!locNV.vai || u.role === locNV.vai));
     const doi = App.chiaTrang($('[data-bang]', el), loc(), d1 => d1.length ? html`<table><thead><tr><th>Nhân viên</th><th>Vai trò</th><th class="phai-chu">${App.dv() ? 'Hạng mục đang giữ' : 'Khách phụ trách'}</th><th>Trạng thái</th><th><span class="an-chu">Thao tác</span></th></tr></thead>
       <tbody>${d1.map(u => html`<tr ${u.sua ? html`data-id="${u.id}"` : ''}>
@@ -285,7 +285,7 @@
     const di = them => App.diToi('cai-dat', Object.fromEntries(Object.entries({ tab: 'nhat-ky', nv, ...ky.q(k, tu, den), ...them }).filter(([, v]) => v)));
     const d = await api.get('/api/nhat_ky', { trang, moi_trang: moi, user_id: nv, tu, den });
     const ngay = Object.entries(d.ds.reduce((a, n) => { (a[n.created.slice(0, 10)] ||= []).push(n); return a; }, {})), xemKhach = App.co('xem_het') && App.co(...(App.meta.man_khach || ['khach']));
-    ve(el, html`${thanhKy(k, tu, den, { them: chon('nv', App.meta.users.map(u => [u.id, u.active ? u.name : u.name + ' (đã khóa)']), nv, { rong: 'Mọi nhân viên', nhan: 'Nhân viên' }) })}
+    ve(el, html`${thanhKy(k, tu, den, { them: chon('nv', App.meta.users.map(u => [u.id, u.active ? u.name : u.name + ' (đã khóa)']), nv, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) })}
       <div class="bang cai-dat-nk">${phanTrang({ tong: d.tong, trang, moi })}${ngay.length ? ngay.map(([ng, ds]) => html`<h3>${ng === homNay() ? 'Hôm nay' : thuNgay(ng)}</h3><ul>${ds.map(n => html`<li>
         <time class="so mo">${n.created.slice(11, 16)}</time>${ddNV(n.user_id) || chuDau(n.user_name || '?', 'be')}
         <div><p><b>${n.user_name || 'Không rõ'}</b> ${n.viec}${n.khach ? html` · ${xemKhach ? html`<button type="button" data-khach="${n.customer_id}">${n.khach}</button>` : n.khach}` : ''}</p>${n.chi_tiet ? html`<p class="mo cai-dat-ct" title="Bấm để xem đủ">${n.chi_tiet}</p>` : ''}</div></li>`)}</ul>`)

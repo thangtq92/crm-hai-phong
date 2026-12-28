@@ -30,7 +30,7 @@
         ${ket}<div class="o-luoi">
           <section class="khoi r12"><div class="khoi-dau">${BD.tieu(`Liên hệ ${st.tu === st.den ? 'trong ngày' : d.buoc === 7 ? 'theo tuần' : 'theo ngày'}`)}<div data-cg></div></div><div data-ve-ngay></div></section>
           <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Giờ nào dễ gặp khách')}<div class="tab" role="group" aria-label="Xem số"><button type="button" data-gio="nghe" aria-pressed="true">Nghe máy</button><button type="button" data-gio="lan" aria-pressed="false">Số lần</button></div></div><div data-ve-gio></div></section>
-          <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Kết quả')}${chon('kenh', [...new Set(d.kenh.map(k => k.kenh))], '', { rong: 'Mọi kênh', nhan: 'Kênh' })}</div><div data-ve-kq></div></section>
+          <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Kết quả')}${chon('kenh', [...new Set(d.kenh.map(k => k.kenh))], '', { rong: 'Tất cả kênh', nhan: 'Kênh' })}</div><div data-ve-kq></div></section>
           <section class="khoi r7"><div class="khoi-dau">${BD.tieu('Lý do khách chần chừ')}<div class="chu-giai"><span><i class="mau bc-hoi-thoai-da"></i>Đã mua</span><span><i class="mau bc-hoi-thoai-chua"></i>Chưa mua</span></div></div><div data-ve-ly></div></section>
           <section class="khoi r5"><div class="khoi-dau">${BD.tieu('Khách hay nhắc')}<small>Đếm trong ghi chú</small></div><div data-ve-cd></div></section>
           <section class="khoi r6"><div class="khoi-dau">${BD.tieu('Tiêu chí hay mất điểm')}${d.tieu_chi.so ? html`<small>${fmt.so(d.tieu_chi.so)} phiếu${d.tieu_chi.so < 3 ? ', còn ít' : ''}</small>` : ''}</div>${tieuChi(d.tieu_chi)}</section>

@@ -56,7 +56,7 @@
     const luoi = s => {
       const dong = [...new Map(s.bt.map(b => [`${b.mau}|${b.khac}`, [b.mau, b.khac].filter(Boolean).join(', ')]))], coKho = d.kho.filter(k => k.id && s.bt.some(b => b.kho[k.id]));
       const k = S.kho || (coKho.some(x => x.id === mo.get(s.sp)) ? mo.get(s.sp) : ''), cot = s.size.some(Boolean) ? s.size : [''];
-      return html`${!S.kho && coKho.length > 1 ? html`<div class="tab" role="group" aria-label="Xem theo kho">${[{ id: '', ten: 'Mọi kho' }, ...coKho].map(x => html`<button type="button" data-xem-kho="${x.id}" aria-pressed="${String(x.id === k)}">${x.ten}</button>`)}</div>` : ''}
+      return html`${!S.kho && coKho.length > 1 ? html`<div class="tab" role="group" aria-label="Xem theo kho">${[{ id: '', ten: 'Tất cả kho' }, ...coKho].map(x => html`<button type="button" data-xem-kho="${x.id}" aria-pressed="${String(x.id === k)}">${x.ten}</button>`)}</div>` : ''}
         <div class="pk-cuon"><div class="pk-luoi" role="table" aria-label="Tồn theo màu và size của ${s.ten}" style="--cot:${cot.length}">
           <div role="row"><span role="columnheader">Màu</span>${cot.map(c => html`<span role="columnheader">${c || (s.size.length > 1 ? 'Khác' : 'Bán được')}</span>`)}</div>
           ${dong.map(([kh, ten]) => html`<div role="row"><span role="rowheader">${ten || 'Mọi màu'}</span>${cot.map(c => { const o1 = s.bt.filter(b => `${b.mau}|${b.khac}` === kh && b.size === c); return o1.length ? html`<span class="pk-gop" role="none">${o1.map(b => oLuoi(b, k))}</span>` : html`<span role="cell" class="mo">–</span>`; })}</div>`)}</div></div>
@@ -82,7 +82,7 @@
       const kho = d.kho.filter(k => k.id), oKho = $('[name=kho]', el), so = d.so;
       if (S.kho && !kho.some(k => k.id === S.kho)) S.kho = ''; /* kho này không còn ở POS Cake */
       oKho.hidden = kho.length < 2; oKho.classList.toggle('dang-loc', !!S.kho);
-      ve(oKho, [['', 'Mọi kho'], ...kho.map(k => [k.id, k.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
+      ve(oKho, [['', 'Tất cả kho'], ...kho.map(k => [k.id, k.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
       const h = d.hinh, mo_ = GAP.mo(), tab = $('[data-tab] .tm-nhom', el), x = tab?.scrollLeft || 0;
       if (S.con && !h) S.con = ''; /* xem riêng một kho thì chưa tính được số ngày còn bán */
       const PHU = { '': mo_ ? 'trong danh mục' : `Bán được ${fmt.so(so.ban)}`, con: 'còn bán được', sap: `${fmt.so(so.bt_sap)} màu, size`, thieu: 'hết vài size', het: so.bt_het ? `${fmt.so(so.bt_het)} màu, size` : 'chưa có mẫu nào', ve: `${fmt.so(so.ve)} cái`, ngung: so.ngung_that ? `còn ${fmt.so(so.ngung_that)} trong kho` : '' };
@@ -178,7 +178,7 @@
         ve(bang, d.co ? html`<div class="bang">${trong('Chưa lấy được báo cáo từ POS Cake', d.loi, html`<button type="button" class="nut" data-tai-lai>Thử lại</button>`)}</div>` : chuaCo(d, 'xuất nhập tồn'));
       }
       S.kho = d.chon; oKho.hidden = d.kho.length < 2; oKho.classList.toggle('dang-loc', !!S.kho);
-      ve(oKho, [['', 'Mọi kho'], ...d.kho.map(x => [x.id, x.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
+      ve(oKho, [['', 'Tất cả kho'], ...d.kho.map(x => [x.id, x.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
       if (!co) return;
       S.trang = d.trang;
       const t = d.so, doi_ = COT.filter(([c]) => ['nhap', 'hoan', 'ban'].includes(c) || t[c]), max = Math.max(1, ...doi_.map(([c]) => Math.abs(t[c]))), chenh = t.cuoi - t.dau;

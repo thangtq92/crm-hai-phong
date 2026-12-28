@@ -88,7 +88,7 @@ App.page('nhat-ky', {
     const than = document.createElement('div'), d = await SD_THE[the](than, q, loc, trang, moi, di), ts = new URLSearchParams(Object.entries({ loai: the, tu, den, ma: q.ma, q: q.q }).filter(([, v]) => v));
     ve(el, html`<div class="dau"><h1>Nhật ký</h1>${the === 'viec' ? '' : html`<a class="nut" href="/tt/api/dung/excel?${ts}" download aria-label="Xuất Excel">${icon('tai')}<span>Xuất Excel</span></a>`}</div>
       <div class="tab gach" role="group" aria-label="Phần của Nhật ký">${[['dung', 'Sử dụng'], ['truy-cap', 'Truy cập'], ['viec', 'Việc đã làm']].map(([i, t]) => html`<button type="button" data-xem="${i}" aria-pressed="${String(i === the)}">${t}</button>`)}</div>
-      ${thanhKy(k, tu, den, { them: html`<input type="search" name="q" placeholder="${{ dung: 'Tìm người', 'truy-cap': 'Tìm người, địa chỉ', viec: 'Tìm người, việc' }[the]}" aria-label="Tìm trong nhật ký" value="${q.q || ''}">${chon('ma', d.du_an.map(x => [x.ma, x.ten]), q.ma, { rong: 'Mọi dự án', nhan: 'Dự án' })}` })}`);
+      ${thanhKy(k, tu, den, { them: html`<input type="search" name="q" placeholder="${{ dung: 'Tìm người', 'truy-cap': 'Tìm người, địa chỉ', viec: 'Tìm người, việc' }[the]}" aria-label="Tìm trong nhật ký" value="${q.q || ''}">${chon('ma', d.du_an.map(x => [x.ma, x.ten]), q.ma, { rong: 'Tất cả dự án', nhan: 'Dự án' })}` })}`);
     el.append(than);
     ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
     on(el, 'click', '[data-xem]', b => di({ xem: b.dataset.xem, q: '', ma: b.dataset.xem === 'viec' && q.ma === 'tt' ? '' : q.ma }));

@@ -1,0 +1,96 @@
+"""Kiểm hai chỗ từng báo sai, chạy đúng tệp thật trong node với trang giả:
+- loi/web/js/viec.js: kết quả gọi chưa lưu được (409) thì không mở lên đơn, đóng hộp chỉ tải lại màn.
+- trung_tam/web/js/doi-tac.js: cổng đang tắt thì nói cổng tắt, không đổ lỗi cho link mời.
+Chạy: python -X utf8 -B trung_tam/kiem/bao_dung_kiem.py"""
+import json
+import os
+import subprocess
+import sys
+
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+so, sai = 0, []
+
+
+def kt(ten, dung, ct=''):
+    global so
+    so += 1
+    if not dung:
+        sai.append(ten)
+        print('  HỎNG ', ten, str(ct)[:900])
+
+
+GIA = r"""
+const fs = require('fs'), vm = require('vm');
+const loi = (ma, chu) => Object.assign(new Error(chu), { ma }), nghi = () => new Promise(r => setImmediate(r));
+/* Thứ gì không cần cho bài kiểm thì là vật rỗng: gọi, đọc, gán đều được */
+const rong = () => new Proxy(function () { }, { get: (o, k) => k === Symbol.toPrimitive ? () => '' : k === 'then' ? undefined : k === Symbol.iterator ? function* () { } : k in o && k !== 'name' && k !== 'length' ? o[k] : (o[k] = rong()), apply: () => rong(), set: (o, k, v) => (o[k] = v, true) });
+
+/* ---------- Hộp ghi kết quả gọi ---------- */
+const ghi = async (traLoi, { chot = false, ngay = false } = {}) => {
+  const kq = { taoDon: 0, taiLai: 0, moHop: 0, toast: [], loi: '' }, bam = {}, dong = [], hen = [];
+  let hop, moDau = true, lan = 0;
+  const post = async () => { const r = traLoi[lan++]; if (r) throw loi(...r); return { ok: true }; };
+  const App = new Proxy({ meta: { ket_qua: [], ngoai_le: [], pipeline: [], tu_dong: [], kenh: [], ly_do: [], settings: {} }, lenDon: () => true, dienLoi: () => '', chuSuCo: () => ({ nut: '' }),
+    modal: o => { kq.moHop++; hop = o; return d; }, taoDon: async () => { kq.taoDon++; }, lamMoi: () => { kq.taiLai++; }, toast: c => { kq.toast.push(c); return () => { }; } }, { get: (o, k) => k in o ? o[k] : rong(), set: (o, k, v) => (o[k] = v, true) });
+  const nut = rong(), form = { requestSubmit() { } };
+  const d = { addEventListener: (e, f) => { if (e === 'close') dong.push(f); }, dong: () => { dangMo = false; dong.forEach(f => f()); } };
+  let dangMo = true;
+  const w = { console, App, api: { get: async () => ({ khach: { id: 1, name: 'Khách', phone: '', consent: '', status: '' }, su_co: [], don: [], viec: [] }), post },
+    $: s => s === 'dialog[open]' ? null : s === 'form' ? form : s.startsWith('[name=note]') ? { value: '' } : s.startsWith('[name=next_due]') ? Object.assign(rong(), { value: '' }) : s.startsWith('#trang') ? null : s === 'footer .chinh' ? nut : rong(), $$: () => [],
+    on: (el, ev, s, f) => { bam[ev + s] = f; }, html: () => '', icon: () => '', o: () => '', chon: () => '', oNgay: () => '', goiY: () => '', soMang: () => '', ve() { }, homNay: () => '2026-12-28', congNgay: () => '', gioNay: () => '10:00', camUng: () => true,
+    document: { addEventListener() { }, hidden: false }, addEventListener() { }, matchMedia: () => ({ matches: false, addEventListener() { } }), location: { hash: '#viec' }, setTimeout: f => { hen.push(f); return hen.length; }, clearTimeout() { }, setInterval() { }, Event: class { }, Date, Object, JSON, Promise, Error, String, Math };
+  const ctx = vm.createContext(w); for (const k of ['DUNG', 'SAU_MUA', 'HEN']) w[k] = [];
+  for (const k of ['hoSo', 'fmt', 'nvChon', 'phanTrang', 'trong', 'Tam', 'ky', 'Cho', 'TIN']) w[k] ??= rong();
+  vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx);
+  await App.ghiNhan({ customer: { id: 1 } });
+  if (ngay) { bam['change[name=result]']({ checked: true, value: 'Không nghe máy' }); await hen.at(-1)(); await nghi(); return kq; }
+  if (chot) bam['click[data-chot]']();
+  for (let i = 0; i < traLoi.length; i++) try { await hop.luu({ result: 'Đã nói chuyện', channel: 'Gọi điện', note: 'ghi chú' }); } catch (e) { kq.loi = e.message; }
+  d.dong(); for (let i = 0; i < 5; i++) await nghi();
+  return kq;
+};
+
+/* ---------- Trang cổng đối tác ---------- */
+const cong = async (hash, may) => {
+  let chu = ''; const goi = [];
+  const el = () => ({ addEventListener() { }, querySelector: () => el(), querySelectorAll: () => [], set innerHTML(v) { chu = v; }, dataset: {}, className: '' });
+  const w = { console, URLSearchParams, Promise, Object, Error, JSON, Date, Math, Number, String, Array, clearTimeout, setTimeout, AbortSignal: { timeout: () => 0 }, navigator: { onLine: true }, location: { hash, pathname: '/doi-tac' }, history: { replaceState() { } }, addEventListener() { },
+    document: { querySelector: () => el(), querySelectorAll: () => [], addEventListener() { }, body: { dataset: {}, append() { } }, head: { append() { } }, createElement: el },
+    fetch: async url => { goi.push(url); const [st, d] = may(url); return { ok: st < 400, status: st, json: async () => d }; } };
+  vm.runInContext(fs.readFileSync(process.argv[3], 'utf8'), vm.createContext(w));
+  for (let i = 0; i < 12; i++) await nghi();
+  return { tieu: (chu.match(/<h2>(.*?)<\/h2>/) || [])[1], chu: chu.replace(/<[^>]+>/g, ' '), goi };
+};
+
+(async () => {
+  const CU = [409, 'Việc này đã được xử lý hoặc đã hủy'], CHAY = [409, 'Lượt lưu trước vẫn đang chạy'], HONG = [500, 'Phần mềm gặp lỗi'];
+  const TAT = () => [404, { loi: 'Cổng đối tác chưa mở' }], mo = kq => u => u.endsWith('/toi') ? [200, { user: null, du_an: [] }] : kq;
+  const ra = {
+    luu: await ghi([null]), chot: await ghi([null], { chot: true }), chotCu: await ghi([CU], { chot: true }), chotChay: await ghi([CHAY], { chot: true }), chotLai: await ghi([CHAY, null], { chot: true }), cu: await ghi([CU]), hong: await ghi([HONG]),
+    ngay: await ghi([null], { ngay: true }), ngayCu: await ghi([CU], { ngay: true }), ngayHong: await ghi([HONG], { ngay: true }),
+    tatMoi: await cong('#moi=abc', TAT), tat: await cong('', TAT), linkHong: await cong('#moi=abc', mo([404, { loi: 'Link đã hết hạn' }])), loiMay: await cong('#moi=abc', mo([500, { loi: 'Máy bận' }])), vao: await cong('', mo([200, {}])),
+  };
+  console.log(JSON.stringify(ra));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+r = subprocess.run(['node', '-', os.path.join(GOC, 'loi', 'web', 'js', 'viec.js'), os.path.join(GOC, 'trung_tam', 'web', 'js', 'doi-tac.js')], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
+kt('chạy được hai tệp trong node', r.returncode == 0 and r.stdout.strip(), r.stderr)
+if not sai:
+    k = json.loads(r.stdout)
+    kt('lưu được thì tải lại màn, không mở lên đơn', (k['luu']['taoDon'], k['luu']['taiLai']) == (0, 1), k['luu'])
+    kt('Lưu rồi lên đơn: lưu được thì mở lên đơn', k['chot']['taoDon'] == 1, k['chot'])
+    for ma, ten in (('chotCu', 'việc đã có người xử lý'), ('chotChay', 'lượt trước còn đang chạy')):
+        kt(f'Lưu rồi lên đơn mà {ten}: không mở lên đơn, chỉ tải lại màn', (k[ma]['taoDon'], k[ma]['taiLai']) == (0, 1) and k[ma]['loi'], k[ma])
+    kt('lưu lại lần hai được thì vẫn mở lên đơn', k['chotLai']['taoDon'] == 1, k['chotLai'])
+    kt('việc đã có người xử lý: đóng hộp thì tải lại màn', k['cu']['taiLai'] == 1, k['cu'])
+    kt('lỗi khác: không tải lại màn', (k['hong']['taiLai'], k['hong']['taoDon']) == (0, 0), k['hong'])
+    kt('Không nghe máy lưu được: tải lại màn', k['ngay']['taiLai'] == 1 and k['ngay']['moHop'] == 1, k['ngay'])
+    kt('Không nghe máy mà việc đã xử lý: tải lại màn, không mở lại hộp của việc cũ', (k['ngayCu']['taiLai'], k['ngayCu']['moHop']) == (1, 1), k['ngayCu'])
+    kt('Không nghe máy gặp lỗi khác: mở lại hộp để ghi lại', k['ngayHong']['moHop'] == 2, k['ngayHong'])
+    kt('cổng tắt, mở bằng link mời: nói cổng tắt, không nói link hỏng', k['tatMoi']['tieu'] == 'Cổng đối tác đang tắt' and 'Thử lại' in k['tatMoi']['chu'], k['tatMoi'])
+    kt('cổng tắt, mở trang thường: nói cổng tắt', k['tat']['tieu'] == 'Cổng đối tác đang tắt', k['tat'])
+    kt('cổng mở mà link hết hạn: nói link không dùng được', k['linkHong']['tieu'] == 'Link này không dùng được' and 'Link đã hết hạn' in k['linkHong']['chu'], k['linkHong'])
+    kt('máy chủ lỗi: không nói link hỏng hay cổng tắt', k['loiMay']['tieu'] == 'Chưa mở được lời mời', k['loiMay'])
+    kt('cổng mở: hiện đăng nhập', k['vao']['tieu'] == 'Đăng nhập', k['vao'])
+print(f'bao_dung_kiem.py: {so - len(sai)}/{so} đạt')
+sys.exit(bool(sai))

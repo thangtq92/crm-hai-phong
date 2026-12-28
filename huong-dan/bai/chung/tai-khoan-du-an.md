@@ -70,7 +70,7 @@ Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu ng
 
 Tài khoản tạo từ trước có thể đang dùng tên viết liền. Tên đó vẫn đăng nhập được, nhưng nên đổi sang email hoặc số điện thoại:
 
-1. Ở ô lọc [[Mọi tên đăng nhập]], chọn [[Tên đăng nhập kiểu cũ]].
+1. Ở ô lọc [[Tất cả tên đăng nhập]], chọn [[Tên đăng nhập kiểu cũ]].
 2. Bấm [[Sửa]] ở từng người, nhập email hoặc số điện thoại, rồi bấm [[Lưu]].
 3. Báo cho người đó tên mới. CRM cũng gửi một thông báo. Mật khẩu giữ nguyên.
 

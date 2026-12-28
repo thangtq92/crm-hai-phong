@@ -14,7 +14,7 @@ App.page('kiem-so', {
       tam: (d, da) => {
         if (!d.du_an.length) return '';
         const cot = [...d.du_an.map(x => [x.ma, x.ten]), ['tt', 'Chung']].map(([khoa, ten]) => ({ khoa, ten, so: KS.cong(d.ds.filter(p => p.tt === 'co' && (p.da || 'tt') === khoa), 'so'), giai: khoa === 'tt' ? 'Phần chung công ty' : ten }));
-        return Tam.cot({ icon: 'gon', ten: 'Dòng cần xem theo dự án', nut: da ? html`<button type="button" class="ks-bo-da" data-da="">Mọi dự án</button>` : '', thuoc: 'data-da', dang: da || '-', ds: cot });
+        return Tam.cot({ icon: 'gon', ten: 'Dòng cần xem theo dự án', nut: da ? html`<button type="button" class="ks-bo-da" data-da="">Tất cả dự án</button>` : '', thuoc: 'data-da', dang: da || '-', ds: cot });
       },
     });
   },

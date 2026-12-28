@@ -68,7 +68,12 @@ const Cong = {
   async nhanMoi(ma) {
     let m;
     try { m = await Cong.hoi('/dt/api/moi/xem', { ma }); }
-    catch (e) { return void Cong.cua(html`<div class="trong"><h2>${e.ma === 404 ? 'Link này không dùng được' : 'Chưa mở được lời mời'}</h2><p>${e.message}.</p><a class="nut" href="#" data-ve>${e.ma === 404 ? 'Tới trang đăng nhập' : 'Thử lại'}</a></div>`).addEventListener('click', x => { if (x.target.closest('[data-ve]') && e.ma !== 404) { x.preventDefault(); Cong.nhanMoi(ma); } }); }
+    catch (e) {
+      /* Cổng tắt thì mọi đường đều 404, kể cả /toi: lỗi không nằm ở link */
+      const tat = e.ma === 404 && await Cong.hoi('/dt/api/toi').then(() => null, l => l.ma === 404 && l);
+      if (tat) return Cong.hong(tat);
+      return void Cong.cua(html`<div class="trong"><h2>${e.ma === 404 ? 'Link này không dùng được' : 'Chưa mở được lời mời'}</h2><p>${e.message}.</p><a class="nut" href="#" data-ve>${e.ma === 404 ? 'Tới trang đăng nhập' : 'Thử lại'}</a></div>`).addEventListener('click', x => { if (x.target.closest('[data-ve]') && e.ma !== 404) { x.preventDefault(); Cong.nhanMoi(ma); } });
+    }
     const lai = m.dat_lai, h = Cong.cua(html`<form novalidate><h2>${lai ? 'Đặt lại mật khẩu' : `Chào ${m.ten}`}</h2><p>${lai ? html`Tài khoản <b>${lai}</b>` : html`Bạn được mời vào dự án <b>${m.du_an}</b>. Đặt tên đăng nhập và mật khẩu để bắt đầu.`}</p>
       ${lai ? '' : html`<label class="o"><span>Email hoặc số điện thoại</span><input name="ten" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required><small>Dùng để đăng nhập các lần sau.</small></label>`}
       ${Cong.oMk('mk', lai ? 'Mật khẩu mới' : 'Mật khẩu', 'new-password', `Ít nhất ${m.it} ký tự, đừng dùng lại mật khẩu ở nơi khác.`)}<p class="loi" data-loi role="alert"></p><button class="nut chinh to">${lai ? 'Lưu và vào cổng' : 'Vào cổng đối tác'}</button>
@@ -84,7 +89,7 @@ const Cong = {
     const s = document.createElement('script'), { man, manNha } = document.body.dataset; s.src = Cong.nhu() ? manNha : man; s.onload = ok;
     s.onerror = () => { Cong._nap = null; s.remove(); hong(new Error('Chưa tải được trang. Kiểm tra mạng rồi thử lại')); }; document.head.append(s);
   }),
-  hong: e => { Cong.cua(html`<div class="trong"><h2>Chưa mở được cổng</h2><p>${e.message}.</p><button class="nut" data-lai>Thử lại</button></div>`); },
+  hong: e => { Cong.cua(html`<div class="trong"><h2>${e.ma === 404 ? 'Cổng đối tác đang tắt' : 'Chưa mở được cổng'}</h2><p>${e.ma === 404 ? 'Nhờ người phụ trách phía Hải Phong mở cổng, rồi bấm Thử lại' : e.message}.</p><button class="nut" data-lai>Thử lại</button></div>`); },
   async mo() {
     const ma = Cong.q().get('moi');
     if (ma) return Cong.nhanMoi(ma);

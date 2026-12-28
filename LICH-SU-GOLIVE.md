@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.79 (đang chạy)** | 28/12/2026 19:41 | Hướng dẫn sử dụng khớp bản mới, thêm bài Cổng đối tác; hết báo đỏ nhầm ở Sức khỏe hệ thống; thẻ việc thôi lặp chữ Dự án | g2afbdf25 |
+| **3.80 (đang chạy)** | 28/12/2026 21:34 | Hàng lọc Đơn hàng gọn hơn; Chat tự mở lại khi trang còn ở bản cũ; lỗi do trang cũ không ghi Sổ lỗi | ga2ee07d3 |
+| 3.79 | 28/12/2026 19:41 | Hướng dẫn sử dụng khớp bản mới, thêm bài Cổng đối tác; hết báo đỏ nhầm ở Sức khỏe hệ thống; thẻ việc thôi lặp chữ Dự án | g2afbdf25 |
 | 3.78 | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
 | 3.77 | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
 | 3.76 | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
@@ -107,6 +108,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.80, 28/12/2026 21:34
+
+**Cập nhật**
+- Đơn hàng, theo yêu cầu trong tài liệu ngày 28/12: bỏ hai ô lọc tình trạng và mã SP khỏi hàng lọc. Xem theo tình trạng thì bấm hàng ô Chờ chuyển hàng, Đang vận chuyển, Đã nhận ở bên dưới. Lọc theo mã SP chuyển vào nút Thêm lọc.
+- Đơn hàng: các ô lọc đổi chữ Mọi thành Tất cả (Tất cả sale, Tất cả Page, Tất cả nhà mạng, Tất cả nguồn).
+- Hướng dẫn: sửa bài Theo đơn từ lúc gửi tới khi nhận, chụp lại hai hình.
+
+**Đã sửa lỗi**
+- Chat nội bộ: trang mở từ trước lúc lên bản mới không còn nạp phần Chat của bản mới vào, mà tự mở lại trang.
+- Sổ lỗi: lỗi do trang mở từ bản trước không còn bị ghi như lỗi của phần mềm.
+
+**Lỗi phát hiện, chưa sửa**
+- Không có lỗi mới.
+
+**Nguy cơ còn lại**
+- Các màn khác vẫn dùng chữ Mọi ở ô lọc, nút chọn ngày vẫn ghi Mọi ngày.
+- Chưa thử trên iPhone và Android thật.
+- Trang đang mở từ bản 3.79 về trước vẫn dùng cách cũ, tới lần tải lại đầu tiên mới có phần sửa Chat.
+- Bản quay lại: `/root/truoc-ga2ee07d3.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.79, 28/12/2026 19:41
 

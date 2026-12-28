@@ -193,7 +193,7 @@ Khi một màn bị hỏng, CRM tự ghi lại, nhân viên không cần báo. S
 
 :::hinh ht-so-loi Màn Sổ lỗi
 tt | [[Chưa sửa]] | Danh sách cần để ý. Hai thẻ bên cạnh là lỗi đã sửa và lỗi bỏ qua.
-da | [[Mọi dự án]] | Lọc riêng một dự án.
+da | [[Tất cả dự án]] | Lọc riêng một dự án.
 ten | Tên lỗi | Bấm vào để xem gặp ở màn nào, lần đầu lúc nào.
 lan | [[Số lần]] | Nhìn cùng cột [[Người gặp]]. Nhiều người gặp thì sửa trước.
 sua | [[Tự sửa lỗi]] | CRM thử lại từng lỗi rồi nói lỗi nào đã xong.

@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 
-GIU_NHANH = ('viec/cloud',)  # các phiên trên cloud cắt nhánh từ đây (BAN-GIAO.md), gộp rồi vẫn giữ
+GIU_NHANH = ('viec/cloud',)  # nhánh bàn giao cho các phiên trên cloud, gộp rồi vẫn giữ
 
 
 def phu(f, *a):

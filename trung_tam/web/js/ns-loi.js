@@ -34,7 +34,7 @@
     const di = them => App.diToi(man, NS.sach({ tab: 'loi', thang: q.thang, nv: toi ? '' : q.nv, loai: q.loai, ...them }));
     const tong = Object.keys(D.loai).reduce((s, k) => s + D.so[k], 0), nut = (k, ten, n) => html`<button type="button" data-loai="${k}" aria-pressed="${String((q.loai || '') === k)}">${ten}${n ? html` <b class="so">${n}</b>` : ''}</button>`;
     const nguoi = toi ? [] : [...D.tom].sort((a, b) => a.nv.ten.localeCompare(b.nv.ten, 'vi')), ds = toi ? [] : D.tom.filter(t => q.nv || coLoi(t)), sach = D.tom.length - D.tom.filter(coLoi).length;
-    const locNguoi = toi ? '' : q.nv ? html`<button type="button" class="nut be" data-moi-nguoi>${icon('dong')}${D.tom[0]?.nv.ten || 'Một người'}</button>` : nguoi.length > 1 ? chon('nv', nguoi.map(t => [t.nv.id, t.nv.ten]), '', { rong: 'Mọi người', nhan: 'Nhân viên' }) : '';
+    const locNguoi = toi ? '' : q.nv ? html`<button type="button" class="nut be" data-moi-nguoi>${icon('dong')}${D.tom[0]?.nv.ten || 'Một người'}</button>` : nguoi.length > 1 ? chon('nv', nguoi.map(t => [t.nv.id, t.nv.ten]), '', { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : '';
     const lam = r => r.duoc_gt ? html`<button type="button" class="nut be chinh" data-gt="${r.id}">Giải trình</button>` : r.duoc_xet && !toi ? html`<button type="button" class="nut be ${r.gt_luc && !r.bo_luc ? 'chinh' : ''}" data-xet="${r.id}">${r.bo_luc ? 'Xét lại' : 'Xét lỗi'}</button>`
       : toi && ['quen', 'vang'].includes(r.loai) ? html`<a class="nut be" href="#don-tu?tao=sua_cong&amp;ngay=${r.ngay}">Bổ sung giờ</a>` : '';
     const me = toi ? D.tom[0] : null;
