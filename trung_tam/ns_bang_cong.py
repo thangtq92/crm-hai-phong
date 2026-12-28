@@ -292,7 +292,8 @@ def theo_thang(x):
     goc = {n['id']: n for n in _nhan_vien(tu, nay)} if t == nay[:7] and not c else {}
     for r in ds:
         r['chuan_nay'] = N.chuan(goc[r['nv']['id']], tu, qua) if r['nv']['id'] in goc and qua >= tu else 0 if goc else r['chuan']
-        r['hut'] = max(0, round(r['chuan_nay'] - r['tong']['luong'], 2))
+        # Hai vế cùng tính tới hết hôm qua: công hôm nay, phép và ngày lễ sắp tới không bù cho ngày đã thiếu
+        r['hut'] = max(0, round(r['chuan_nay'] - sum(k['luong'] for d, k in r['ngay'].items() if d < nay), 2)) if t <= nay[:7] else 0
         r['can_xem'] = sum(_can_xem(k, d, nay) for d, k in r['ngay'].items())
     dang_hut = [r for r in ds if r['hut'] >= ns_bang_loc.HUT and t <= nay[:7]]
     gop = {'nguoi': len(chinh), 'kiem': len(ds) - len(chinh), 'luong': sum(r['tong']['luong'] for r in chinh), 'chuan': sum(r['chuan'] for r in chinh)} | {n: {'so': sum(f(r['tong']) for r in ds), 'nguoi': sum(f(r['tong']) > 0 for r in ds)} for n, f in NHOM_THANG.items()}

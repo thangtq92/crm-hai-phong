@@ -248,7 +248,13 @@ with May(8724) as m:
     ng_db.close()
     r = thang(hr, '2026-12')
     can = {i['nv']['id']: i['hut'] for i in r['ds'] if i['hut'] >= .5}
-    kt('thiếu công: so với mức phải có tới hết hôm qua', can and all(i['hut'] == max(0, round(i['chuan_nay'] - i['tong']['luong'], 2)) for i in r['ds']), [(i['nv']['ten'], i['chuan_nay'], i['tong']['luong'], i['hut']) for i in r['ds']])
+    kt('thiếu công: so với mức phải có tới hết hôm qua', can and all(i['hut'] >= max(0, round(i['chuan_nay'] - i['tong']['luong'], 2)) for i in r['ds']), [(i['nv']['ten'], i['chuan_nay'], i['tong']['luong'], i['hut']) for i in r['ds']])
+    db.execute("INSERT INTO ngay_le VALUES('2026-12-25','Ngày lễ mẫu')")
+    sap = [don(n_, 'phep', H, '2026-12-24') for n_ in ('a', 'b')]
+    r2 = thang(hr, '2026-12')
+    kt('thiếu công: phép hôm nay, phép và ngày lễ sắp tới không bù cho ngày đã thiếu', {i['nv']['id']: i['hut'] for i in r2['ds']} == {i['nv']['id']: i['hut'] for i in r['ds']} and r2['gop']['hut'] == r['gop']['hut'], (r2['gop']['hut'], r['gop']['hut']))
+    db.execute("DELETE FROM ngay_le WHERE ngay='2026-12-25'")
+    db.executemany('DELETE FROM don WHERE id=?', [(i,) for i in sap])
     kt('thiếu công: thẻ số và nhóm lọc khớp nhau', r['gop']['hut'] == {'so': sum(can.values()), 'nguoi': len(can)} and ids(thang(hr, '2026-12', '&nhom=hut')) == set(can), r['gop']['hut'])
     kt('thiếu công: tháng chưa tới thì chưa ai thiếu', thang(hr, '2027-01')['gop']['hut'] == {'so': 0, 'nguoi': 0})
     for k_, lay in (('hut', lambda i: i['hut']), ('tre', lambda i: i['tong']['lan_muon']), ('can_xem', lambda i: i['can_xem']), ('nghi', lambda i: i['tong']['phep'] + i['tong']['che_do'] + i['tong']['khong_luong'])):
