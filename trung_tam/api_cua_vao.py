@@ -66,6 +66,7 @@ def xem(x):
     d, ten, nay = cua_vao.lay(), _ten_tk(x), nen.bay_gio()
     ke = lambda k: [i | {'ai': ten.get(i['ai'], ''), 'con': i['het'] > nay} for i in reversed(d[k])]
     return {'co': dai_nuoc.CO and dai_nuoc.CO['ngay'], 'loi': dai_nuoc.LOI, 'toi': {'ip': x.ip, 'noi': _noi(x.ip)}, 'cho': ke('cho'), 'cam': ke('cam'),
+            'khach': [r[0] for r in x.db.execute('SELECT chi_tiet FROM nhat_ky WHERE viec=? AND luc>? GROUP BY chi_tiet ORDER BY MAX(luc) DESC LIMIT 20', (cua_vao.KHACH_NGOAI, nen.lui_ngay(7)))],
             'ct': [i | {'ten': ten.get(i['tk'], 'Tài khoản đã xóa')} for i in ke('ct')], 'ngoai': _vao_tu_ngoai(x),
             'nguoi': [{'id': r[0], 'ten': r[1]} for r in x.db.execute('SELECT id,ten FROM tai_khoan WHERE hoat_dong=1 ORDER BY ten LIMIT 500')]}
 

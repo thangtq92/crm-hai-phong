@@ -58,7 +58,7 @@ def ke_ngoai(B, may, chu, A):
     for i in range(0, len(le) + len(kin), 12):
         ip = next(ip_do)
         r += [(d, ma(d, ip)) for d in (kin + le)[i:i + 12]]
-    lot = [x for x in r if x[1] == 200 and x[0] not in cho and not re.fullmatch(r'/tt/(?:css/vao|js/canh-[\w-]+)\.\w+', x[0])]  # css và cảnh 3D của trang đăng nhập
+    lot = [x for x in r if x[1] == 200 and x[0] not in cho and not re.fullmatch(r'/tt/(?:css/vao|js/canh-[\w-]+|(?:js|css)/doi-tac)\.\w+', x[0])]  # css, cảnh 3D của trang đăng nhập, trang đăng nhập của cổng đối tác
     ok('C1', f'chưa đăng nhập: {len(r)} tệp giao diện đều đòi đăng nhập, chỉ tải được gói của trang đăng nhập', len(kin) >= 2 and len(r) > 60 and not lot, (len(kin), lot[:8]))
     than = b''.join(goi(None, 'GET', d, dau={'User-Agent': MAY}, ip=next(ip_do))[1] for d in cho)
     ok('C1', f'trang đăng nhập và gói của nó ({len(than) // 1024} KB) không có tên phần quản trị, không chú thích, không sơ đồ nguồn', 0 < len(than) < 90_000 and not re.search(rb'sourceMappingURL|nhan-su/luu|cua-vao/them|bang-luong|/tt/js/', trang + than), len(than))
@@ -120,6 +120,15 @@ def ke_ngoai(B, may, chu, A):
     s, b, h = goi(None, 'GET', '/', dau={'User-Agent': MAY}, ip=CN)
     ok('C4', 'trang từ chối không lộ tên công ty, tên phần mềm, lý do', s == 403 and not re.search('Hải Phong|CRM|Việt Nam|nước ngoài|VPN|<script|src='.encode(), b) and 'server' not in h, b[:200])
     ok('C4', 'trong nước vẫn vào bình thường, kể cả IPv6 và địa chỉ dạng ::ffff:', [ma('/', x) for x in (VN, '203.0.113.200', '2001:db8:1::5', '::ffff:203.0.113.201')] == [200] * 4)
+    if os.path.isfile(os.path.join(B.MA_GOC, 'trung_tam', 'cong_dt.py')):  # cổng đối tác đã được bao_mat.py bật ở bước trước
+        cong, khac = ('/doi-tac', '/tt/js/doi-tac.js', '/dt/api/toi'), ('/', '/tt/api/toi', '/tt/js/core.js', '/tt/js/doi-tac-man.js', '/dt/..%2ftt/api/toi', '/doi-tac/../admin', '/dt%2fapi/../../tt/api/toi')
+        r = [ma(d, CN) for d in cong], [ma(d, CN) for d in khac], [ma('/dt/man.js', x) for x in (CN, VN)], [ma(d, VN, t) for d in cong for t in ('GPTBot/1.2', 'curl/8.7.1')]
+        ok('C5', 'cổng đối tác mở cho khách ở nước ngoài: chỉ đúng cổng, không lần sang phần nhân viên, mã các màn đòi phiên của khách, máy quét bị chặn',
+           r[0] == [200] * 3 and not set(r[1]) - {400, 403} and r[2] == [401] * 2 and set(r[3]) == {403}, r)
+        _muc(chu, 2, 'chan_nuoc_dt')
+        r = [ma(d, CN) for d in cong] + [goi(None, 'POST', '/dt/api/vao', {'ten_dang_nhap': 'x@thu.vn', 'mat_khau': 'sai'}, dau={'User-Agent': MAY}, ip=CN)[0]]
+        ok('C5', 'chọn chặn cả khách đối tác ở nước ngoài: không thấy trang, không thử được mật khẩu', set(r) == {403}, r)
+        _muc(chu, 1, 'chan_nuoc_dt')
     r = [ai.p('/tt/api/cai-dat-ht', khoa='chan_nuoc', gia_tri=0)[0] for ai in (A,)] + [A.p('/tt/api/cua-vao/' + d, loai='cho', dai=CN, ngay=5, ghi='x', tk=1, id='x', ip=CN)[0] for d in ('them', 'cong-tac', 'bo', 'mo-khoa')]
     ok('C4', 'nhân viên không tự tắt chặn, không tự mở cửa cho địa chỉ của mình', set(r) == {403}, r)
     _muc(chu, 1)

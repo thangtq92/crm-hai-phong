@@ -103,7 +103,7 @@ Thẻ Google Drive không có số lượt gọi vì chạy theo lịch riêng. 
 
 ## Hôm nay CRM đã chặn những ai
 
-Khối [[Bảo mật hôm nay]] chỉ Chủ hệ thống thấy. Ba số ở đầu là lượt đã chặn, lượt của máy quét và máy AI, lượt từ ngoài Việt Nam. Vài chục lượt mỗi ngày là bình thường: máy trên mạng tự đi gõ cửa mọi trang web, không riêng CRM. Khi còn ở mức chỉ ghi lại, khung có nhãn [[Mới ghi lại, chưa bật chặn]]: CRM đếm nhưng chưa từ chối ai.
+Khối [[Bảo mật hôm nay]] chỉ Chủ hệ thống thấy. Bốn số ở đầu là lượt đã chặn, lượt của máy quét và máy AI, lượt từ ngoài Việt Nam, lượt sai mật khẩu. Vài chục lượt mỗi ngày là bình thường: máy trên mạng tự đi gõ cửa mọi trang web, không riêng CRM. Khi còn ở mức chỉ ghi lại, khung có nhãn [[Mới ghi lại, chưa bật chặn]]: CRM đếm nhưng chưa từ chối ai.
 
 - [[Địa chỉ đáng ngờ nhất]]: bấm [[Chặn]] để chặn 30 ngày. Dòng ghi Từng có người của mình đăng nhập thì hỏi nhân viên trước, thường chỉ là gõ sai mật khẩu.
 - [[Người trong công ty mở phần chưa có quyền]]: màn hình hỏi thừa, không phải tấn công. Số này lớn thì gửi kỹ thuật sửa.

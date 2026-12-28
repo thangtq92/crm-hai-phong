@@ -59,7 +59,7 @@ def do(method, duong, code, ms, ip, co_nguoi, byte=0, ly_do=''):
             ten = '/' + sau
             ten = 'Tệp giao diện, ảnh' if not ten.startswith('/api/') and ten != '/' else ten
         else:
-            ma, ten = 'trung-tam', duong[3:] if duong.startswith('/tt/api/') else 'Tệp giao diện, ảnh' if duong.startswith('/tt/') else '/'
+            ma, ten = 'trung-tam', '/api/doi-tac' + duong[7:] if duong.startswith('/dt/api/') else duong[3:] if duong.startswith('/tt/api/') else 'Tệp giao diện, ảnh' if duong.startswith(('/tt/', '/dt/')) else '/'
         k = (gio, ma, method + ' ' + re.sub(r'\d+', '#', ten)[:80])
         r = _duong.get(k)
         if r is None:

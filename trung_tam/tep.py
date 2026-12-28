@@ -45,13 +45,13 @@ addEventListener('load', () => setTimeout(() => {
 """
 _kho = {}  # đường dẫn -> (dấu, Phan)
 VAO_CSS, VAO_JS = ('vao.css', 'dang-nhap.css'), ('vao.js', 'dang-nhap.js')
-_CONG_KHAI = {'/tt/app.webmanifest', '/sw.js', '/favicon.ico', '/tt/css/vao.css', '/tt/js/canh-cang.js', '/tt/js/canh-cang-3d.js', *(f'/tt/img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512'))}
+_CONG_KHAI = {'/tt/app.webmanifest', '/sw.js', '/favicon.ico', '/tt/css/vao.css', '/tt/js/doi-tac.js', '/tt/css/doi-tac.css', '/tt/js/canh-cang.js', '/tt/js/canh-cang-3d.js', *(f'/tt/img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512'))}
 if GO_LOI:
     _CONG_KHAI |= {*(f'/tt/css/{t}' for t in VAO_CSS), *(f'/tt/js/{t}' for t in VAO_JS)}
 
 
 def cong_khai(d):
-    """Tệp người chưa đăng nhập được tải: đủ để hiện trang đăng nhập, logo, và ảnh xem trước khi gửi link."""
+    """Tệp người chưa đăng nhập được tải: đủ để hiện trang đăng nhập của nhân viên, của cổng đối tác, logo, và ảnh xem trước khi gửi link."""
     return d in _CONG_KHAI or d.startswith(('/tt/img/xem-', '/tt/goi/vao-'))
 
 
@@ -163,7 +163,7 @@ def trang_chan(ma, cho):
     return f"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chưa mở được</title>
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#102b4f;color:#1c2a41;font:16px/1.55 "Segoe UI",system-ui,sans-serif}}main{{max-width:360px;padding:30px;border-radius:16px;background:#fff;text-align:center}}h1{{margin:0 0 8px;font-size:21px}}p{{margin:0;color:#586680}}b{{display:inline-block;margin-top:16px;padding:8px 18px;border-radius:10px;background:#eaf1f9;color:#102b4f;font:700 20px/1.3 Consolas,monospace;letter-spacing:.12em}}</style></head>
-<body><main><h1>Chưa mở được trang này</h1><p>{lau}Nếu bạn là người của công ty, đọc mã dưới đây cho người quản trị.</p><b>{ma}</b></main></body></html>""".encode()
+<body><main><h1>Chưa mở được trang này</h1><p>{lau}Nếu bạn là người của công ty hoặc khách của dự án, đọc mã dưới đây cho người phụ trách.</p><b>{ma}</b></main></body></html>""".encode()
 
 
 def noi_goc(ma, dong):

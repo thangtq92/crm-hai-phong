@@ -40,6 +40,7 @@ LOAI = {
     'tro_ly': ('Việc được giao', 'Trợ lý nhắc việc giữa chiều', 'Mỗi ngày làm việc nhiều nhất một tin, gộp việc trễ, chưa nhận, tới hạn, thiếu kết quả', 'viec', 'vang', 'lam', 'Người giữ việc, khi Trợ lý được bật', 0),
     'dv_duyet': ('Dự án dịch vụ', 'Hạng mục chờ bạn duyệt', 'Người làm vừa gửi kết quả', 'xong', 'vang', 'lam', 'Người duyệt của dự án', 0),
     'dv_khach': ('Dự án dịch vụ', 'Hạng mục chờ khách duyệt', 'Mỗi ngày nhắc lại nếu có hạng mục mới sang bước này', 'khach', 'vang', 'biet', 'Người ghi kết quả khách duyệt', 0),
+    'dv_doi_tac': ('Dự án dịch vụ', 'Khách duyệt, nhắn, bổ sung ở cổng đối tác', 'Báo ngay khi khách bấm', 'khach', 'xanh', 'lam', 'Người giữ hạng mục, người gửi lời mời', 0),
     'dv_tre': ('Dự án dịch vụ', 'Hạng mục trễ hạn', '', 'canh', 'do', 'lam', 'Người lập kế hoạch dự án', 0),
     'dv_vuong': ('Dự án dịch vụ', 'Hạng mục đang vướng', 'Người làm báo vướng, cần người gỡ', 'canh', 'vang', 'lam', 'Người lập kế hoạch dự án', 0),
     'dv_bai': ('Dự án dịch vụ', 'Bài sắp đăng mà chưa duyệt, chưa ghi đã đăng', 'Mỗi ngày một lần, từ 2 ngày trước ngày đăng', 'lich', 'vang', 'lam', 'Người viết, người duyệt, người lập kế hoạch', 0),
@@ -120,6 +121,8 @@ def nhan_duoc(u):
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
+    if da & {'dv_khach', 'dv_tre', 'dv_duyet'}:
+        da.add('dv_doi_tac')
     if tro_ly.la_bat(u['id']):
         da |= {'tro_ly'} | ({'cuoi_ngay'} if vai in ('chu', 'lanh_dao') or 'tom_tat' in da else set())
     kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin']

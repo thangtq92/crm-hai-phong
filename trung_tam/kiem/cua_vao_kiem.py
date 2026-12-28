@@ -1,9 +1,11 @@
 """Chặn truy cập lạ: theo nước, máy quét, khóa tạm vì dò phá, người đi công tác, phiên nhảy nước, danh sách cho qua. Bảng địa chỉ ở đây là bịa, từ các dải dành riêng cho tài liệu.
 Chạy: python -X utf8 -B trung_tam/kiem/cua_vao_kiem.py"""
+import hashlib
 import http.client
 import json
 import os
 import re
+import sqlite3
 import statistics
 import subprocess
 import sys
@@ -146,6 +148,40 @@ with May(8741) as m:
     ct = xem()['ct'][0]
     chu.post('/tt/api/cua-vao/bo', {'loai': 'ct', 'id': ct['id']})
     kt('đóng lại thì phiên đang mở ở nước ngoài cũng hết hiệu lực', di.get('/tt/api/nhan-su')[0] in (401, 403) and di.get('/')[0] == 403)
+
+    # ---------- Cổng đối tác: khách của dự án có thể ở nước ngoài ----------
+    CONG = ('/doi-tac', '/tt/js/doi-tac.js', '/tt/css/doi-tac.css', '/tt/img/logo-trang.png', '/dt/api/toi')
+    KHAC = ('/', '/admin', '/tt/api/toi', '/tt/js/core.js', '/tt/js/doi-tac-man.js', '/tt/css/vao.css', '/doi-tac/x', '/dt', '/an-cung/api/me')
+    ma_cua = lambda ds, ip=CN, may=MAY: [tu(ip, may).get(d_)[0] for d_ in ds]  # noqa: E731
+    kt('cổng đang tắt thì theo mức chung, nước ngoài không thấy gì', ma_cua(CONG) == [403] * 5, ma_cua(CONG))
+    chu.post('/tt/api/doi-tac/cong', {'bat': True})
+    kt('cổng mở: khách ở nước ngoài mở được đúng cổng, phần của nhân viên vẫn chặn', ma_cua(CONG) == [200] * 5 and ma_cua(KHAC) == [403] * 9, (ma_cua(CONG), ma_cua(KHAC)))
+    tt = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'), timeout=20)
+    MA_KHACH = 'khach-thu-' + 'x' * 30
+    tt.execute("INSERT INTO dt_tk(id,ten,ten_dang_nhap,mk,tao) VALUES(1,'Khách Thử','khach@thu.test','x','2026-12-01')")
+    tt.execute("INSERT INTO dt_phien VALUES(?,1,'2099-01-01T00:00:00','2026-12-28T00:00:00','x','x')", (hashlib.sha256(MA_KHACH.encode()).hexdigest(),))
+    tt.commit()
+    truoc, k = dem()['dem'], tu(CN)
+    kt('mã các màn của cổng: chưa đăng nhập, hoặc đem phiên nhân viên sang, đều không tải được', k.get('/dt/man.js')[0] == 401 and k.goi('GET', '/dt/man.js', None, {'Cookie': f"dt{m.cong}={chu.ck.split('=', 1)[1]}"})[0] == 401)
+    k.ck = f'dt{m.cong}={MA_KHACH}'
+    r = [k.get(d_) for d_ in ('/dt/man.js', '/dt/api/toi', '/dt/api/toi')]
+    kt('khách đã đăng nhập thì tải được, phiên đó không mở được phần nhân viên', [i[0] for i in r] == [200] * 3 and b'Cong.chay' in r[0][1] and r[1][1]['user'] and [k.get(d_)[0] for d_ in KHAC] == [403] * 9)
+    d, x = dem(), xem()
+    kt('lượt của khách đếm riêng, ghi một dòng tên và nước cho mỗi nơi mỗi ngày, không tính là đáng ngờ', d['dem']['nuoc_dt'] >= truoc['nuoc_dt'] + 3 and dict(d['nuoc_dt'])['Trung Quốc'] == d['dem']['nuoc_dt'] and len(x['khach']) == 1 and 'Khách Thử' in x['khach'][0] and 'Trung Quốc' in x['khach'][0], (d['nuoc_dt'], x['khach']))
+    do = tu('203.0.113.95')
+    [do.get(d_) for d_ in ('/.env', '/.git/config', '/wp-login.php')]
+    k2 = tu('203.0.113.95')
+    k2.ck = k.ck
+    kt('nơi bị khóa vì dò phá: khách đang đăng nhập vẫn dùng cổng, nhưng không gỡ được khóa cho phần còn lại', [k2.get('/dt/api/toi')[0], do.get('/')[0], do.get('/dt/api/toi')[0]] == [200, 429, 429])
+    kt('máy quét, máy AI cũng không vào được cổng; Facebook chỉ được khung trang', [ma_cua(('/doi-tac', '/dt/api/toi'), VN2, t) for t in ('GPTBot/1.2', 'curl/8.7.1')] == [[403, 403]] * 2 and ma_cua(('/doi-tac', '/dt/api/toi', '/dt/man.js'), XA, 'facebookexternalhit/1.1') == [200, 403, 403])
+    cd('chan_nuoc_dt', 2)
+    r = k.get('/dt/api/toi')
+    kt('chọn chặn cả khách ở nước ngoài thì cổng đóng với họ, trong nước vẫn mở', r[0] == 403 and 'người phụ trách dự án' in r[1]['loi'] and ma_cua(CONG) == [403] * 5 and ma_cua(CONG, VN2) == [200] * 5, r)
+    cd('chan_nuoc_dt', 1)
+    chu.post('/tt/api/doi-tac/cong', {'bat': False})
+    them(loai='cam', dai=CN, chac=True)
+    kt('nơi theo dõi bên ngoài luôn hỏi được /healthz: nước ngoài, bị chặn tay, hỏi bằng HEAD', [tu(i, 'Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)').goi(g, '/healthz')[0] for i in (CN, XA) for g in ('GET', 'HEAD')] == [200] * 4 and tu(CN).get('/')[0] == 403)
+    chu.post('/tt/api/cua-vao/bo', {'loai': 'cam', 'id': xem()['cam'][0]['id']})
 
     # ---------- Phiên nhảy sang nước khác ----------
     a = tu(VN2)

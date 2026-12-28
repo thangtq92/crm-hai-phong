@@ -1,7 +1,8 @@
 """Cửa vào của CRM: ai được đi tiếp trước khi hệ thống làm bất cứ việc gì khác. Bốn lớp, theo thứ tự:
 1. địa chỉ Chủ hệ thống chặn tay   2. máy quét, máy gom dữ liệu cho AI tự khai tên   3. địa chỉ vừa dò phá, đang bị khóa tạm   4. địa chỉ ngoài Việt Nam.
 Gọi thẳng trên máy chủ (127.0.0.1, không qua máy chủ web) thì không xét: canh CRM, đưa bản mới lên và các bộ kiểm đi đường đó.
-Lớp 2 và 3 chung một mức (chan_may), lớp 4 mức riêng (chan_nuoc): tắt, chỉ ghi lại, chặn. Mặc định cả hai chỉ ghi lại: không từ chối ai, chỉ đánh dấu may_ghi, khoa_ghi, nuoc_ghi để đếm.
+Lớp 2 và 3 chung một mức (chan_may), lớp 4 mức riêng (chan_nuoc): tắt, chỉ ghi lại, chặn. Mặc định chỉ ghi lại: không từ chối ai, chỉ đánh dấu may_ghi, khoa_ghi, nuoc_ghi để đếm.
+Cổng đối tác (/doi-tac, /dt/) đi qua cùng bốn lớp, riêng lớp 4 có mức riêng (chan_nuoc_dt) và dấu riêng nuoc_dt: khách của dự án có thể đang ở nước ngoài. Cổng đang tắt thì theo mức chung.
 Đếm hành vi chỉ nằm trong bộ nhớ, có trần. Cài đặt nằm trong bảng rieng. Chặn ở đây chứ không ở tường lửa: chứng chỉ https được gia hạn từ nước ngoài."""
 import datetime as dt
 import functools
@@ -30,7 +31,10 @@ _TEN_XAU = re.compile('|'.join(map(re.escape, AI + QUET)), re.I)
 BAY = re.compile(r'\.(?:php\d?|aspx?|jsp|cgi|env|git|svn|sql|bak|old|swp|zip|tar|gz|tgz|rar|7z|db|sqlite|log|ini|ya?ml|pem|key|py|pyc|map|sh|conf)(?:$|[/~.])|/\.|/(?:wp-|wordpress|phpmyadmin|pma|mysql|cgi-bin|vendor/|actuator|solr|jenkins|manager/html|boaform|hnap1|owa/|ecp/|autodiscover|telescope|_ignition|xmlrpc|console/|debug/|server-status|graphql|swagger|api-docs|backup)', re.I)
 CUA_SO, DIEM_KHOA, KHAC_DUONG, MOI_PHUT = 300, 30, 60, 600  # giây; điểm; số đường khác nhau bị từ chối; lượt mỗi phút khi chưa ai đăng nhập
 MUC_KHOA = (600, 1800, 7200, 43200, 86400)  # giây, lần khóa sau lâu hơn lần trước
+TRANG_DT = ('/doi-tac', '/doi-tac/')
+TEP_DT, ANH_DT = (*TRANG_DT, '/tt/js/doi-tac.js', '/tt/css/doi-tac.css'), ('/tt/img/logo-trang.png', '/tt/img/icon-192.png', '/favicon.ico')  # ảnh dùng chung với trang đăng nhập
 GIU_QUEN, GIU_SO = 1800, 2000  # giây một địa chỉ được miễn khóa sau lượt gọi có đăng nhập; số địa chỉ giữ trong bộ nhớ
+KHACH_NGOAI = 'Khách đối tác vào từ ngoài Việt Nam'
 LY_DO = {'cam_tay': 'Chủ hệ thống chặn', 'may_quet': 'Máy quét, máy AI', 'khoa': 'Khóa tạm vì dò phá', 'nuoc': 'Ngoài Việt Nam'}
 _so, _quen, _da_ghi, _khoa = OrderedDict(), OrderedDict(), OrderedDict(), threading.Lock()
 _kho = None
@@ -93,9 +97,14 @@ def muc_may():
     return cai_dat_ht.lay()['chan_may']
 
 
-def la_ngoai(ip):
-    """Địa chỉ ngoài Việt Nam và không nằm trong danh sách cho qua."""
-    return muc() != TAT and dai_nuoc.nuoc(ip)[0] == dai_nuoc.NGOAI and not _trong(lay()['_cho'], ip)
+def muc_dt():
+    """Mức với khách của đối tác ở ngoài Việt Nam."""
+    return cai_dat_ht.lay()['chan_nuoc_dt'] if dai_nuoc.CO else TAT
+
+
+def la_ngoai(ip, m=None):
+    """Địa chỉ ngoài Việt Nam và không nằm trong danh sách cho qua. m: mức đang xét, bỏ trống là mức chung."""
+    return (muc() if m is None else m) != TAT and dai_nuoc.nuoc(ip)[0] == dai_nuoc.NGOAI and not _trong(lay()['_cho'], ip)
 
 
 def cong_tac(uid=None):
@@ -119,21 +128,24 @@ def xet(h, method, d):
     if _trong(lay()['_cam'], ip):
         return 403, 'cam_tay', 0
     m, ghi = muc_may(), []
+    dt_ = (d.startswith('/dt/') or d in TEP_DT) and cai_dat_ht.lay()['cong_dt']
     if loai == 'xem_truoc' and CHAN in (m, muc()):  # máy của Facebook ở nước ngoài: bật chặn theo nước thì vẫn phải đọc được thẻ
         return 'xem_truoc'
     if m != TAT and (loai == 'xau' or not may.strip() and not h.headers.get('Cookie')):
         if m == CHAN:
             return 403, 'may_quet', 0
         ghi.append('may_ghi')
-    if m != TAT and (con := con_khoa(ip, m == CHAN)) and not (h.headers.get('Cookie') and h.nguoi()):
+    if m != TAT and (con := con_khoa(ip, m == CHAN)) and not (h.headers.get('Cookie') and (h.khach_dt() if dt_ else h.nguoi())):
         if m == CHAN:
             return 429, 'khoa', con
         ghi.append('khoa_ghi')
-    if la_ngoai(ip):
+    chung = d in ANH_DT and cai_dat_ht.lay()['cong_dt']  # một trong hai trang còn mở thì ảnh phải tải được
+    mn = min(muc(), muc_dt()) if chung else muc_dt() if dt_ else muc()
+    if la_ngoai(ip, mn):
         h.ngoai = True
-        if muc() == GHI:
-            ghi.append('nuoc_ghi')
-        elif not (h.headers.get('Cookie') and h.nguoi()) and not (cong_tac() and _cua_dang_nhap(h, method, d)):
+        if mn == GHI:
+            ghi += [] if chung else ['nuoc_dt' if dt_ else 'nuoc_ghi']
+        elif dt_ or not (h.headers.get('Cookie') and h.nguoi()) and not (cong_tac() and _cua_dang_nhap(h, method, d)):
             return 403, 'nuoc', 0
     h.ly_do = ','.join(ghi)
     return None
@@ -149,6 +161,22 @@ def vao_duoc(ip, uid):
     return muc() != CHAN or not la_ngoai(ip) or cong_tac(uid)
 
 
+def _lan_dau(khoa):
+    with _khoa:
+        if khoa in _da_ghi:
+            return False
+        _da_ghi[khoa] = 1
+        if len(_da_ghi) > GIU_SO:
+            _da_ghi.popitem(last=False)
+        return True
+
+
+def ghi_khach(u, ip):
+    """Khách đối tác đang dùng từ nước ngoài: mỗi người, mỗi nơi, mỗi ngày một dòng nhật ký, để Chủ hệ thống biết là ai trước khi quyết có chặn không."""
+    if _lan_dau(f"dt:{u['id']}:{mang(ip)}:{nen.hom_nay()}"):
+        nen.nhat_ky(None, KHACH_NGOAI, f"{u['ten']}, từ {dai_nuoc.ten(dai_nuoc.nuoc(ip)[1])}, địa chỉ {ip}")
+
+
 def giu_phien(u, tk, ip):
     """Phiên đang dùng mà nhảy sang địa chỉ ngoài nước: bỏ phiên, bắt đăng nhập lại. Mỗi nơi mới chỉ hỏi một lần vì đăng nhập đúng ở đâu thì nơi đó thành quen.
     Mức chỉ ghi lại: để nguyên phiên, ghi vào nhật ký mỗi người, mỗi nơi, mỗi ngày một dòng."""
@@ -156,13 +184,7 @@ def giu_phien(u, tk, ip):
         return True
     khoa = f"nhay:{u['id']}:{mang(ip)}:{nen.hom_nay()}"
     if muc() != CHAN:
-        with _khoa:
-            if khoa in _da_ghi:
-                return True
-            _da_ghi[khoa] = 1
-            if len(_da_ghi) > GIU_SO:
-                _da_ghi.popitem(last=False)
-        if not tai_khoan._la_quen(u['id'], ip):
+        if _lan_dau(khoa) and not tai_khoan._la_quen(u['id'], ip):
             nen.nhat_ky(u['id'], 'Phiên nhảy ra ngoài Việt Nam', f'Mới ghi lại, chưa đăng xuất, địa chỉ {ip} ({dai_nuoc.ten(dai_nuoc.nuoc(ip)[1])})')
         return True
     ct = cong_tac(u['id'])
@@ -202,6 +224,8 @@ def sau(h, method):
     if muc_ == TAT or ip in tai_khoan.MAY_NAY or h.sach == '/healthz':
         return
     m, nay, that = mang(ip), time.time(), muc_ == CHAN
+    if (h.co_nguoi or 0) < 0:
+        return  # khách đối tác đang đăng nhập: có trần nhịp riêng, và không xóa được điểm dò phá của địa chỉ
     if h.co_nguoi:
         with _khoa:
             _quen[m] = nay

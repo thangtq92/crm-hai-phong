@@ -74,7 +74,8 @@ Cuối mục [[Đăng nhập và bảo mật]] có khung [[Chặn truy cập l�
 Nên để [[Chỉ ghi lại]] vài ngày, xem khối Bảo mật hôm nay ở [Sức khỏe hệ thống](suc-khoe-he-thong) có ai của mình bị tính là nước ngoài không, rồi mới chọn [[Chặn]]. CRM không cho bật Chặn khi chính bạn đang ở ngoài Việt Nam, để bạn không tự khóa mình.
 
 - **Có người đi công tác nước ngoài**: ở dòng [[Đi công tác nước ngoài]] bấm [[Mở cho một người]], chọn người và số ngày. Hết hạn thì tự đóng.
-- **Đối tác ở nước ngoài cần vào**: thêm địa chỉ mạng của họ ở dòng [[Địa chỉ luôn cho qua]].
+- **Khách của dự án ở nước ngoài**: khi cổng đối tác đang bật thì có thêm dòng [[Khách đối tác ở ngoài Việt Nam]]. Ban đầu họ vẫn vào được cổng, CRM ghi lại ai vào từ nước nào ở ngay dòng đó. Chọn [[Chặn]] nếu dự án không có khách nào ở nước ngoài.
+- **Nơi khác ở nước ngoài cần vào**: thêm địa chỉ mạng của họ ở dòng [[Địa chỉ luôn cho qua]].
 - **Có nơi phá liên tục**: thêm địa chỉ đó ở dòng [[Địa chỉ bị chặn tay]].
 - **[[Máy quét, máy AI và nơi dò phá]]**: cũng ba mức, ban đầu là [[Chỉ ghi lại]]. Chọn [[Chặn]] thì máy tự khai tên như GPTBot, curl bị từ chối, nơi dò phá bị khóa tạm từ 10 phút tới 24 giờ. Link CRM gửi qua Facebook, Zalo vẫn hiện ảnh xem trước.
 
