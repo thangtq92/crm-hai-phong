@@ -38,7 +38,8 @@ def mot_phieu(x):
     het = x.co('xem_het')
     if not het and x.user['id'] not in (g['giao_id'], g['nhan_id']):
         raise Loi('Không tìm thấy phiếu bàn giao', 404)
-    return bg.day_du(x.db, g, het or x.user['id'] == g['giao_id'] or g['tt'] == 'nhan')
+    cua = x.user['id'] == g['giao_id']
+    return bg.day_du(x.db, g, het or cua or g['tt'] == 'nhan', x.user['id'] if cua and not het else None)
 
 
 @route('POST', '/api/ban_giao/giao', quyen=MAN)

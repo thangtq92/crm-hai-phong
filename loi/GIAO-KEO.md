@@ -50,7 +50,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/su_co/so/khach | khoa,trang,moi_trang | quyền su_co_xong; {tong,ds:[customer_id,name,phone,lot,severity,status,created,occurred,description]} |
 | POST /api/su_co/so/xong | khoa,ghi_chu | quyền su_co_xong; tắt lời báo của nhóm, đủ `NGUONG` khách mới sau đó thì báo lại. Không đụng `dang_ban` |
 | GET /api/ban_giao | | quyền viec; {soan:{cho[],don[],hen[],tre_lau,du},nguoi:[{id,name,role}],nhan[],giao[],han,mo_khach}. Mục: {khoa,customer_id,task_id,order_id,hoi_id,viec,name,phone,dnc,don?,don_tt?,hang?,ca_truoc?} |
-| GET /api/ban_giao/so , /api/ban_giao/phieu | trang,moi_trang ; id | phiếu trước đây; phiếu của mình, xem_het thì cả đội. Số điện thoại chỉ có khi đang giữ ca, là người giao, hoặc xem_het |
+| GET /api/ban_giao/so , /api/ban_giao/phieu | trang,moi_trang ; id | phiếu trước đây; phiếu của mình, xem_het thì cả đội. Số điện thoại chỉ có khi đang giữ ca, là người giao (trừ khách của ca trước mà mình chỉ giao tiếp), hoặc xem_het |
 | POST /api/ban_giao/giao | nhan_id,ghi_chu,muc:[{khoa,ghi_chu}] | chỉ nhận khoa có trong bản soạn của chính người gọi (khác ⇒ 409); mỗi người một phiếu chờ nhận. Trả {id} |
 | POST /api/ban_giao/nhan , /rut , /muc , /xong | id,nhan(bool),ly_do ; id ; id,kq ; id | người nhận nhận hoặc từ chối; người giao rút phiếu chờ; ghi đã làm một mục (vào lịch sử khách); kết thúc ca |
 | GET /api/bao_cao/mot_ma | ma,tu,den,owner | có một trong bc_san_pham, bc_doanh_so, cd_gia, don; {sp,ban,che,lai,ton,hoan,ads}, phần không có quyền thì null |
