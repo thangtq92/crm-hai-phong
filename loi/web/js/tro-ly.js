@@ -232,7 +232,7 @@
 
     /* ---------- Ô ghi câu trả lời ---------- */
     const goiY = { ...GOI_Y, ...Object.fromEntries(RIENG.map(t => [t.khoa, t.goi_y])), solution: [...da.combo, ...App.meta.san_pham].slice(0, 8).map(b => b.ten) };
-    const oChu = ten => html`<div class="tro-ly-f"><label><span>${tenO(ten)}</span>${ten === 'concern' || hoSo.o(ten)?.kieu === 'dai' ? html`<textarea name="${ten}" rows="2">${c[ten] || ''}</textarea>` : html`<input name="${ten}" value="${c[ten] || ''}" autocomplete="off">`}</label>
+    const oChu = ten => html`<div class="tro-ly-f"><label><span>${tenO(ten)}</span>${ten === 'concern' || hoSo.o(ten)?.kieu === 'dai' ? html`<textarea name="${ten}" rows="2" maxlength="2000">${c[ten] || ''}</textarea>` : html`<input name="${ten}" value="${c[ten] || ''}" maxlength="${['wish', 'solution'].includes(ten) ? 2000 : 300}" autocomplete="off">`}</label>
       ${goiY[ten] ? html`<div class="tro-ly-chip">${goiY[ten].map(x => html`<button type="button" data-dien="${ten}" data-gt="${x}" aria-pressed="${String(c[ten] === x)}">${x}</button>`)}</div>` : ''}</div>`;
     const lyDo = App.meta.ly_do.includes(c.lost_reason) || !c.lost_reason ? App.meta.ly_do : [c.lost_reason, ...App.meta.ly_do];
     const kenh = c.consent_channel && !App.meta.kenh.includes(c.consent_channel) ? [c.consent_channel, ...App.meta.kenh] : App.meta.kenh;
@@ -512,7 +512,7 @@
         if (!el.isConnected) return App.toast(`Phiếu của ${c.name} chưa lưu được: ${msg}`, 'loi');
         if (k.het) { $('.tro-ly-o', el).disabled = true; veChan(); }
         ttLuu = k.het ? html`<span class="qua-han">Khách đã giao người khác, phiếu ngừng lưu.</span>`
-          : html`<span class="qua-han">Chưa lưu: ${msg}</span>${k.lech ? html`<button type="button" class="nut be" data-tai-lai>Tải lại</button>` : html`<button type="button" class="nut be" data-luu-lai>Lưu lại</button>`}`;
+          : html`<span class="qua-han">Chưa lưu: ${msg}</span>${k.lech ? html`<button type="button" class="nut be" data-lay-moi>Tải lại</button>` : html`<button type="button" class="nut be" data-luu-lai>Lưu lại</button>`}`;
         if (hepNgang()) App.toast('Phiếu chưa lưu được: ' + msg, 'loi');
         return veLuu();
       }
@@ -577,7 +577,7 @@
     on(el, 'click', '[data-ca-phieu]', () => moCaPhieu());
     on(el, 'click', '[data-thieu]', b => moCaPhieu(b.dataset.thieu));
     on(el, 'click', '[data-luu-lai]', () => luu(k));
-    on(el, 'click', '[data-tai-lai]', () => App.lamMoi());
+    on(el, 'click', '[data-lay-moi]', () => App.lamMoi()); // không đặt tên data-tai-lai: core.js nghe tên đó để mở lại cả trang, mất chữ đang giữ
     on(el, 'click', '[data-da-xem]', () => { k.mat = []; $('[data-mat]', el).remove(); });
 
     const luuXongMoi = (nut, fn) => App.lam(nut, async () => {

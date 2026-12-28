@@ -117,13 +117,14 @@
     const veSoan = () => {
       const s = $('[data-soan]', host);
       if (!duocGui(d)) return ve(s, html`<p class="mo tnk-khong-gui">${ghi() ? 'Quản lý đang tắt trả lời từ CRM.' : 'Tài khoản này chỉ được xem.'} <a href="${d.lien_ket}" target="_blank" rel="noopener noreferrer">Trả lời ở Pancake</a></p>`);
-      ve(s, html`<div class="cs-canh" data-p="canh"></div><div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><div class="tnk-khay" data-khay hidden></div><textarea rows="1" data-chu maxlength="2000" placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${App.tenPage(d.page, d.page_id)}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
+      ve(s, html`<div class="cs-canh" data-p="canh"></div><div class="tnk-goi-y" data-goi-y hidden></div><div class="tnk-pop-mau" data-pop-mau hidden></div><div class="tnk-khay" data-khay hidden></div><textarea rows="1" data-chu placeholder="${d.loai === 'INBOX' ? `Trả lời từ ${App.tenPage(d.page, d.page_id)}` : 'Trả lời bình luận, mọi người đều thấy'}" aria-label="Nội dung trả lời">${nhapDo.get(id) || ''}</textarea>
         <div class="tnk-soan-duoi"><small class="mo" data-han></small><span class="tnk-soan-nut">${d.tin_mau.length ? html`<button type="button" class="nut-icon" data-mau title="Câu trả lời nhanh, gõ / để tìm" aria-label="Câu trả lời nhanh">${h_('set')}</button>` : ''}${d.loai === 'INBOX' ? html`<label class="nut-icon" title="Kèm ảnh, hoặc dán ảnh vào ô" aria-label="Kèm ảnh">${h_('anh')}<input type="file" accept="image/*" multiple hidden data-tep></label>` : ''}<button type="button" class="nut chinh be" data-gui>${h_('gui')}Gửi</button></span></div>`);
       cao();
     };
     const oChu = () => $('[data-chu]', host), cao = () => { const t = oChu(); if (t) { t.style.height = 'auto'; t.style.height = Math.min(150, t.scrollHeight + 2) + 'px'; } };
     const coGoiY = () => !!d.ai?.kq?.goi_y && !d.ai.cu && !!d.cho_tu && !ChatSoan.giau(d);
     const veHet = giu => {
+      if (tat) return; // đã sang khách khác: khung này đang là của người đó
       const sat = tins.scrollHeight - tins.scrollTop - tins.clientHeight < 80, coDon = !d.co_don && d.nhap.mon.some(m => m.ma);
       thay('dau', html`${trongHop ? '' : daiDien(d)}<div class="tnk-ten">${trongHop ? '' : html`<b class="cat">${d.ten || 'Khách chưa rõ tên'}</b>`}<small class="cat">${App.oPage(d.page, d.page_id)}${d.loai === 'INBOX' ? '' : ', bình luận'}${d.qc ? ', từ quảng cáo' : ''}${d.nguoi ? `, ${App.tenNV(d.nguoi)} phụ trách` : ', chưa ai nhận'}</small></div>
         <div class="tnk-nut">${d.sdt ? !goiDuoc(d.sdt, { dnc: d.khong_goi }) ? html`<span class="so tnk-khong-goi">${soMang(d.sdt)}</span>` : html`<button class="nut be so tnk-goi" ${nutBamGoi(d.sdt, { ten: d.ten })}>${icon('goi')}<span class="tnk-dai">${soMang(d.sdt)}</span><span class="tnk-ngan">Gọi</span></button>` : ''}
@@ -149,7 +150,7 @@
     /* Khay ảnh: ảnh của câu trả lời nhanh và ảnh tự chọn nằm chờ ở đây, bấm Gửi mới đi */
     const khay = () => nhapAnh.get(id) || [];
     const datKhay = ds => { for (const a of khay()) if (!ds.includes(a) && a.url) URL.revokeObjectURL(a.url); if (ds.length) nhapAnh.set(id, ds); else nhapAnh.delete(id); veKhay(); };
-    const veKhay = () => { const k = $('[data-khay]', host); if (!k) return; const ds = khay(); k.hidden = !ds.length; ve(k, html`${ds.map((a, i) => html`<span class="tnk-kem ${a.loi ? 'loi' : ''}" title="${a.loi || ''}">${a.url ? html`<img src="${a.url}" alt="Ảnh ${i + 1}">` : html`<i>${a.loi ? 'Lỗi' : '...'}</i>`}<button type="button" data-bo-kem="${i}" aria-label="Bỏ ảnh ${i + 1}">×</button></span>`)}`); };
+    const veKhay = () => { const k = $('[data-khay]', host); if (!k || tat) return; const ds = khay(); k.hidden = !ds.length; ve(k, html`${ds.map((a, i) => html`<span class="tnk-kem ${a.loi ? 'loi' : ''}" title="${a.loi || ''}">${a.url ? html`<img src="${a.url}" alt="Ảnh ${i + 1}">` : html`<i>${a.loi ? 'Lỗi' : '...'}</i>`}<button type="button" data-bo-kem="${i}" aria-label="Bỏ ảnh ${i + 1}">×</button></span>`)}`); };
     const napKem = async (a, lay) => { try { const b = await lay(); a.blob = b.size < 480000 && /jpeg|png/.test(b.type) ? b : await soanAnh(b); a.url = URL.createObjectURL(a.blob); } catch (e) { a.loi = e.message || 'Không tải được ảnh'; } veKhay(); };
     const themAnh = fs => { const moi_ = fs.map(f => ({ f })); datKhay([...khay(), ...moi_]); moi_.forEach(a => napKem(a, async () => a.f)); };
     const layMau = async ma => { const r = await fetch(GOC + G + '/anh', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ hoi: id, mau: ma }), ...LAU(30000) }); if (!r.ok) throw new Error('Không tải được ảnh này từ Pancake'); return r.blob(); };
@@ -169,11 +170,14 @@
       cho = [{ id: 'dang', luc: gioMay(), ben: 'shop', chu: t, dinh: ds.map(() => ['Ảnh', '', '', true]), dang: true }]; o.value = ''; nhapDo.delete(id); cao(); $('[data-pop-mau]', host).hidden = true; $('[data-khay]', host).hidden = true; veHet();
       try {
         /* Đưa hết ảnh lên trước, xong mới gửi chữ rồi tới ảnh: ảnh hỏng thì khách chưa nhận gì, không bị tin nửa chừng */
-        const ma = new Map(), hang = [...ds];
-        await Promise.all([1, 2, 3].map(async () => { for (let a; (a = hang.shift());) ma.set(a, (await api._goi(`${G}/len_anh?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: a.blob, ...LAU(60000) })).ma); }));
+        const hang = ds.filter(a => !a.len);
+        await Promise.all([1, 2, 3].map(async () => { for (let a; (a = hang.shift());) a.len = (await api._goi(`${G}/len_anh?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: a.blob, ...LAU(60000) })).ma; }));
         if (t) { await api.post(G + '/gui', { id, chu: t }, LAU(60000)); t = ''; daGui = true; }
-        while (con.length) { await api.post(G + '/gui', { id, anh: con.slice(0, 10).map(a => ma.get(a)) }, LAU(90000)); con = con.slice(10); daGui = true; }
-      } catch (e) { if (t) { if (!tat && !o.value) { o.value = t; cao(); } nhapDo.set(id, t); } App.toast(daGui ? `Đã gửi một phần, còn ${con.length} ảnh chưa gửi. ${e.message}` : e.message, 'loi'); }
+        while (con.length) { await api.post(G + '/gui', { id, anh: con.slice(0, 10).map(a => a.len) }, LAU(90000)); con = con.slice(10); daGui = true; }
+      } catch (e) {
+        /* Chưa rõ khách nhận chưa thì giữ mã ảnh: bấm lại là đúng lệnh cũ, máy chủ không gửi lần hai */
+        if (!e.mang && !(e.ma >= 502)) for (const a of ds) delete a.len;
+        if (t) { if (!tat && !o.value) { o.value = t; cao(); } nhapDo.set(id, t); } App.toast(daGui ? `Đã gửi một phần, còn ${con.length} ảnh chưa gửi. ${e.message}` : e.message, 'loi'); }
       cho = []; ds.forEach((a, i) => khoAnh.delete(`t\ndang\n${i}`)); datKhay([...con, ...khay().filter(a => !ds.includes(a))]);
       if (daGui && ds.length) await api.post(G + '/tai', { id }, LAU(30000)).catch(() => { });
       if (daGui) await xongViec().catch(() => { }); else veHet(true);
@@ -183,8 +187,10 @@
       p.hidden = false; ve(p, ds.length ? html`${ds.map(([t, c, a, , i]) => html`<button type="button" data-chon-mau="${i}"><b>/${t}</b><span>${c || 'Mẫu chỉ có ảnh'}</span>${a.length ? html`<i class="tnk-so-anh">${h_('anh')}${a.length} ảnh</i>` : ''}</button>`)}` : html`<p class="mo">Không có tin mẫu nào khớp</p>`);
     };
     const NGHE = new AbortController(), nghe = (kieu, sel, fn) => host.addEventListener(kieu, e => { const b = e.target.closest?.(sel); if (b && host.contains(b)) fn(b, e); }, { signal: NGHE.signal });
-    nghe('click', '[data-tab]', b => { tab = b.dataset.tab; vet.viec = null; veHet(true); });
-    nghe('click', '[data-o]', b => { host.dataset.phan = b.dataset.o; if (b.dataset.o !== 'chat') tab = b.dataset.o; $$('[data-o]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); vet.viec = null; veHet(true); if (b.dataset.o === 'chat') xuong(); });
+    /* Ghi chú đang gõ dở thì mang theo qua lại giữa hai tab */
+    let ghiDo = ''; const doiTab = t => { const g = $('[data-ghi-chu]', host); if (g) { ghiDo = g.value; g.remove(); } tab = t; vet.viec = null; veHet(true); const m = $('[data-ghi-chu]', host); if (m) m.value = ghiDo; };
+    nghe('click', '[data-tab]', b => doiTab(b.dataset.tab));
+    nghe('click', '[data-o]', b => { host.dataset.phan = b.dataset.o; $$('[data-o]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); doiTab(b.dataset.o === 'chat' ? tab : b.dataset.o); if (b.dataset.o === 'chat') xuong(); });
     nghe('click', '[data-nhan]', b => App.lam(b, async () => { await api.post(G + '/nhan', { id, bo: b.dataset.nhan === '0' }); await xongViec(); }, b.dataset.nhan === '1' ? 'Đã nhận khách' : 'Đã trả lại'));
     nghe('click', '[data-xong]', b => App.lam(b, async () => { await api.post(G + '/xong', { id, mo: b.dataset.xong === '0' }); await xongViec(); }, b.dataset.xong === '1' ? 'Đã xong. Khách nhắn tiếp thì tự hiện lại' : 'Đã mở lại'));
     nghe('click', '[data-chua-doc]', b => App.lam(b, async () => { await api.post(G + '/doc', { id, chua: true }, LAU(30000)); await sau(); }, 'Đã để lại chưa đọc'));
@@ -258,9 +264,9 @@
       };
       const dongMo = () => { mo?.tat(); mo = null; };
       const trongMot = () => { dongMo(); ve(oMot, html`<div class="tnk-chua-chon">${d.ds.length ? trong('Chọn một khách để xem', '') : ''}</div>`); };
-      const docRoi = () => { const h = d.ds.find(r => r.id === S.id); if (h?.chua_doc && mo?.d.gui && ghi()) { h.chua_doc = 0; veDs(); api.post(G + '/doc', { id: h.id }, LAU(30000)).catch(() => { }); } };
+      const docRoi = () => { const h = d.ds.find(r => r.id === S.id); if (h?.chua_doc && mo?.id === S.id && mo.d.gui && ghi()) { h.chua_doc = 0; veDs(); api.post(G + '/doc', { id: h.id }, LAU(30000)).catch(() => { }); } };
       const taiX = async () => {
-        const l = ++luotX; if (!S.id) return trongMot(); const m = await api.get(G + '/xem', { id: S.id });
+        const l = ++luotX; if (!S.id) return trongMot(); let m; try { m = await api.get(G + '/xem', { id: S.id }); } catch (e) { if (l === luotX) throw e; }
         if (l !== luotX) return; dongMo(); mo = moHoi(hop ? $('.tnk-hop', hop) : oMot, m, { trongHop: !!hop, sau });
       };
       const xemLoi = e => { S.id = ''; veDs(); trongMot(); App.toast(e.message, 'loi'); };
