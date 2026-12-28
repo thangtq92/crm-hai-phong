@@ -21,6 +21,7 @@ LOAI = {
     'toi_gio': ('Khách và đơn', 'Tới giờ gọi, việc quá hạn', 'Nhắc trước 10 phút theo giờ hẹn, và một tin đầu ngày', 'goi', 'vang', 'lam', 'Người giữ việc', 0),
     'don_vuong': ('Khách và đơn', 'Đơn giao lỗi, đang chuyển hoàn', 'Gọi cứu đơn càng sớm càng tốt', 'lui', 'do', 'gap', 'Sale của khách, quản lý dự án', 0),
     'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
+    'pos_lech': ('Khách và đơn', 'Đơn lệch với POS Cake để lâu', 'Quá 2 ngày chưa xử lý xong, mỗi ngày nhiều nhất một tin', 'hai_ben', 'vang', 'lam', 'Người xem được số cả đội và sửa được', 0),
     'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 30 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
     'phieu_cham': ('Khách và đơn', 'Có phiếu chấm cuộc gọi mới', '', 'diem', 'xanh', 'biet', 'Sale được chấm', 0),
     'camp': ('Quảng cáo', 'Camp nên tắt, camp đừng tắt vội', 'Tính lại mỗi khi có số mới', 'canh', 'do', 'gap', 'Người có quyền Tăng, tắt, lên camp', 0),

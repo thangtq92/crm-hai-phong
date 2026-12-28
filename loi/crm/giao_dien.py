@@ -19,7 +19,7 @@ _ANH = re.compile(r'/img/[\w.-]+')
 
 # Gói tải sau: tệp trong cùng gói dùng lẫn nhau được. Phần khác của phần mềm không được gọi hàm nằm trong đây, trừ khi đang ở màn thuộc gói đó, hoặc hàm có trong HAM
 SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'bc-san-pham', 'bc-hieu-qua', 'bc-nhan-su', 'bc-hoi-thoai', 'bc-tuy-chinh', 'bc-khach-vang', 'pos-ban', 'pos-hoan', 'cham-lai-khach-hang', 'cham-lai', 'marketing', 'mkt-quang-cao', 'mkt-nghien-cuu'),
-       'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu'), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'),
+       'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu', 'pos-dc-don'), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'),
        'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau')}
 HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',)}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 
@@ -61,7 +61,7 @@ def _doc(p):
         d = du_an.D
         if du_an.DV:
             chu = _loc_dich_vu(chu)
-        noi = [''.join(m.format(t) for t in ('ket-noi', 'pos-kho', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'di-don', *(['chat'] if 'chat' in d['ket_noi'] else []))) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
+        noi = [''.join(m.format(t) for t in ('ket-noi', 'pos-kho', 'pos-hoan', 'pos-ban', 'bc-tuy-chinh', 'bc-khach-vang', 'dong-bo', 'pos-doi-chieu', 'pos-dc-don', 'di-don', *(['chat'] if 'chat' in d['ket_noi'] else []))) if d['ket_noi'] else '' for m in ('<link rel="stylesheet" href="/css/{}.css">\n', '<script src="/js/{}.js"></script>\n')]
         chu = chu.replace('<!--du-an:css-->', noi[0] + ''.join(f'<link rel="stylesheet" href="/da/css/{t}">\n' for t in d['css']))
         chu = chu.replace('<!--du-an:js-->', noi[1] + ''.join(f'<script src="/da/js/{t}"></script>\n' for t in d['js']))
         chu = chu.replace('{{ten}}', h.escape(d['ten'])).replace('{{goc}}', GOC).replace('{{ma}}', d['ma']).replace('{{loai}}', d['loai'])

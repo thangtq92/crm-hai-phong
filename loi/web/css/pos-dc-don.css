@@ -1,0 +1,12 @@
+/* Hộp chi tiết một đơn, màn Đối chiếu POS */
+.pdc-hop .than > div { display: grid; gap: 12px; } .pdc-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; } .pdc-dau .mo { font-size: 14px; }
+.pdc-giai { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--bo-to); background: var(--nen); } .pdc-giai > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } .pdc-giai dt { color: var(--chu-mo); font-size: 14px; } .pdc-giai dd { overflow-wrap: anywhere; }
+.pdc-giai ol { display: grid; gap: 6px; margin: 0; padding-left: 18px; } .pdc-giai li span { margin-right: 8px; } .pdc-giai li .nut { vertical-align: middle; }
+.pdc-doi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px 20px; align-items: start; } .pdc-doi h3 { margin-bottom: 4px; }
+.pdc-hai { width: 100%; border-collapse: collapse; font-size: 14px; } .pdc-hai :is(th, td) { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--vien); text-align: left; vertical-align: top; } .pdc-hai :is(th, td):last-child { padding-right: 0; } .pdc-hai thead th { color: var(--chu-mo); font-size: 13px; font-weight: 600; } .pdc-hai tbody th { width: 38%; color: var(--chu); font-weight: 500; font-size: 14px; white-space: normal; } .pdc-hai td { width: 31%; overflow-wrap: anywhere; } .pdc-hai small { display: block; color: var(--chu-mo); font-weight: 400; }
+.pdc-hop details { border-top: 1px solid var(--vien); padding-top: 8px; } .pdc-hop summary { color: var(--chinh); font-size: 14px; font-weight: 600; cursor: pointer; } .pdc-can { display: grid; gap: 4px; margin-top: 8px; font-size: 14px; } .pdc-can > div { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 10px; } .pdc-can dt { color: var(--chu-mo); } .pdc-ls { display: grid; gap: 4px; margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.pdc-hop footer [data-kiem] { margin-right: auto; }
+@media (max-width: 860px) {
+  .pdc-giai { padding: 10px 12px; } .pdc-giai > div { grid-template-columns: minmax(0, 1fr); gap: 1px; } .pdc-giai dt { font-size: 13px; } .pdc-giai li .nut { min-height: 40px; margin-top: 4px; } .pdc-hop summary { min-height: 40px; display: list-item; align-content: center; } .pdc-hop details { padding-top: 0; } .pdc-can > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .pdc-hai tbody th { width: 34%; } .pdc-hai td { width: 33%; }
+  .pdc-hop footer { flex-wrap: wrap; } .pdc-hop footer .nut { flex: 1 1 40%; margin: 0; }
+}

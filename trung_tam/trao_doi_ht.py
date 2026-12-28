@@ -15,6 +15,7 @@ LOAI = {
     'don_vuong': ('Đơn giao lỗi, đang hoàn', '{n} đơn giao chưa được hoặc đang hoàn về'),
     'khong_sang': ('Đơn chưa sang được POS Cake', '{n} đơn chưa sang được POS Cake'),
     'pos_dung': ('POS Cake ngừng đồng bộ', ''),
+    'pos_lech': ('Đơn lệch với POS Cake để lâu', '{n} đơn lệch với POS Cake chưa xử lý xong'),
     'camp': ('Camp cần xử lý', ''),
     'khoa_fb': ('Khóa Facebook hỏng', ''),
     'tom_tat': ('Tóm tắt buổi sáng, có doanh số', ''),
