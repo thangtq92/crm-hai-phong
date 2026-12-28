@@ -82,6 +82,8 @@ def kiem(t):
              ('vừa liên hệ 7 ngày trước', f"INSERT INTO activities(customer_id,type,created) VALUES(?,'lien_he','{ng(-7)} 08:00:00')", f"DELETE FROM activities WHERE customer_id=? AND created>='{ng(-8)}'", a),
              ('đang có đơn mới', f"""INSERT INTO orders(customer_id,subtotal,total,receiver,phone,address,pay,eta,status,created) VALUES(?,1,1,'','','','COD','','Chờ giao','{ng(0)} 08:00:00')""",
               "DELETE FROM orders WHERE customer_id=? AND status='Chờ giao'", a))
+    if 'viem' in (t.truong.get('hair', {}).get('lua_chon') or {}):  # dự án có luật tạm dừng bán theo hồ sơ
+        LY_DO += (('dự án đang tạm dừng bán cho khách này', """UPDATE customers SET hair='["viem"]' WHERE id=?""", "UPDATE customers SET hair='[]' WHERE id=?", a),)
     for ten, vao, ra, gt in LY_DO:
         t.sql(vao, gt)
         ok(f'{ten}: không nhắn', a not in ds() and s1.post('sau_mua/gui', id=a)[0] == 409)
