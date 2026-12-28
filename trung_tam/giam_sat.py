@@ -15,7 +15,7 @@ import ssl
 import threading
 import time
 
-from . import cai_dat_ht, du_an, goi_thue, nen, thong_bao
+from . import cai_dat_ht, du_an, goi_thue, nen, soi_tien_trinh, thong_bao
 from .nen import Loi, bay_gio, chuoi, lui_ngay, nhat_ky, route
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,7 +33,8 @@ CREATE INDEX IF NOT EXISTS canh_bao_mo ON canh_bao(dong, mo);
 NGUONG = {
     'cpu': ('CPU', '%', 75, 90, 30, 99, 5), 'ram': ('RAM', '%', 80, 92, 30, 99, 5), 'dia': ('Ổ đĩa', '%', 75, 90, 30, 99, 2), 'inode': ('Số tệp trên ổ', '%', 75, 90, 30, 99, 2),
     'ssl': ('Chứng chỉ https còn', 'ngày', 20, 7, 1, 60, 1), 'sao': ('Sao lưu gần nhất', 'giờ trước', 27, 30, 2, 240, 2), 'loi': ('Lượt mở hỏng trong 5 phút', 'lượt', 5, 20, 1, 1000, 2),
-    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1)}
+    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1), 'tep': ('Tệp đang mở của một phần, so với tối đa', '%', 40, 70, 10, 95, 2),
+    'ram_tang': ('Bộ nhớ một phần tăng đều trong ba giờ', 'MB', 100, 300, 30, 1000, 5)}
 _khoa = threading.Lock()
 _luu = {}  # giờ -> [c2, c3, c4, c5, byte]
 _loi5 = collections.deque(maxlen=5)  # số lượt hỏng của năm phút gần nhất
@@ -236,6 +237,7 @@ def xet(c, m):
     n = m['them'].get('inode')
     if n is not None:
         them('inode', 'inode', n, f'Số tệp trên ổ đã dùng {n:.0f}%', 'Hết chỗ cho tệp mới dù ổ còn trống.')
+    soi_tien_trinh.xet(c, m, ten, them)
     n = sum(_loi5)
     them('loi', 'loi', n, f'{n} lượt mở bị hỏng trong 5 phút', 'Mở Sổ lỗi để biết hỏng ở đâu.')
     n = c.execute("SELECT COALESCE(SUM(lan),0) FROM an_ninh WHERE loai IN('sai_mk','bi_chan') AND gio=?", (time.strftime('%Y-%m-%dT%H'),)).fetchone()[0]
@@ -259,6 +261,18 @@ def _keu(k, tieu, ct, dau):
     if goi_thue.LA_KHACH:  # máy chủ do đơn vị vận hành trông, khách thuê không phải lo
         return
     thong_bao.bao('he_thong', thong_bao.vai('chu'), tieu, ct, 'suc-khoe', 'Xem sức khỏe', 'Hệ thống', khoa=f'cb:{dau}')
+
+
+def _nguoi_canh(c):
+    """Chương trình trông CRM bên ngoài vừa làm gì thì báo Chủ hệ thống. Lần đầu chỉ lấy mốc một giờ trước."""
+    d = soi_tien_trinh.nguoi_canh()
+    if not d:
+        return
+    moi = soi_tien_trinh.viec_moi(d, doc(c, 'nguoi_canh')[1].get('toi') or lui_ngay(1 / 24))
+    for v in moi[-3:]:
+        _keu('canh', str(v.get('viec', ''))[:120], str(v.get('vi', ''))[:300], 'ngoai:' + v['luc'])
+    if moi:
+        luu(c, 'nguoi_canh', {'toi': moi[-1]['luc']})
 
 
 def soat(c, kq, chua=()):
@@ -334,6 +348,7 @@ def phut(c, m, lan):
         soi_ma()
     if lan >= 2:  # vừa mở máy, dự án còn đang bật
         soat(c, *xet(c, m))
+    _nguoi_canh(c)
 
 
 def don(c):
