@@ -1,6 +1,7 @@
 """Cấp quản lý không đứng trong danh sách, bộ lọc, xếp hạng sale. Tổng doanh số giữ nguyên, đơn của họ vẫn mở và lọc được."""
 import datetime as dt
 import json
+import os
 
 
 def ng(n):
@@ -54,6 +55,8 @@ def kiem(t):
     ok('Khách hàng: lọc Quản lý', {k['id'] for k in r['ds']} == {kh[1]}, r['ds'])
     x = [ds('viec', owner=o, trang=1, moi_trang=50, muc='can_lam') for o in ('ql', idql)]
     ok('Việc hôm nay: lọc Quản lý ra việc như lọc đúng người', x[0][0] == x[1][0] == 200 and x[0][1] == x[1][1], x[0][1])
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'viec.js'), encoding='utf-8') as f:
+        ok('Việc hôm nay: dòng Quản lý ở khối dồn việc có hình, không lệch cột', "${ddNV(x.id) || chuDau(x.name, 'be')}<span>${x.name}</span><i>" in f.read())
     ok('Trợ lý, Lịch nhận lọc Quản lý', ds('viec/hom_nay', goi=1, owner='ql')[0] == 200 and ds('viec', tu=ng(-1), den=ng(3), owner='ql')[0] == 200)
 
     s, r = ds('bao_cao/tuy_chinh', ch=json.dumps(dict(dong='nguoi_ban', so=['tien', 'so_don'])), **ky)

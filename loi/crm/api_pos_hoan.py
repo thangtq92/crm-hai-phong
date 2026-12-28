@@ -220,7 +220,7 @@ def bao_cao(x):
     w, a = lay()
     don = rows(x.db.execute(f"""SELECT o.id, o.total, o.cu, o.cua_hang, o.van_chuyen, o.address, c.area, d.tinh, {BAN} ban, {HOAN} hoan, {MOT_PHAN} phan, d.phi_vc, CASE WHEN {HOAN} THEN {LY_DO} ELSE '' END ly_do,
         COALESCE((SELECT name FROM users u WHERE u.id=o.user_id),'Chưa giao') nv, o.user_id {BANG} WHERE {w}""", a))
-    ql = quyen.ds_quan_ly(x.db) if k.ai in (None, 'ql') else ()  # cấp quản lý gom một dòng
+    ql = quyen.ds_quan_ly(x.db) if k.ai in (None, 'ql') and not getattr(x, 'tung_nguoi', False) else ()  # cấp quản lý gom một dòng, trừ khi phép soi gọi để tìm đúng người
     ve = [r for r in don if r['hoan']]
     ly_do = {}
     for r in ve:
