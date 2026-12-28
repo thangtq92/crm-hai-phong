@@ -211,6 +211,16 @@ def kiem(t):
     moi()
     ok('kho không được xem số thì không báo là hết', next(b for s in xem(moi_trang=100)['ds'] if s['ma'] == 'A1' for b in s['bt'] if b['ma'] == 'A1-DL')['tt'] == 'an' and next(o for o in ql.get('pos/kho/ton', ma='A1')[1]['o'] if o['size'] == 'L')['ban'] is None)
 
+    # ---------- Số rất lớn, mã có dấu ----------
+    hang[0]['variations_warehouses'][0]['remain_quantity'] = 10**11
+    ql.post('san_pham/luu', moi=True, ma='ÁO-ĐẸP', ten='Áo đẹp')
+    hang.append(bt('áo-đẹp', 'áo-đẹp-M', 'đỏ', 'M', {H: 4}))
+    moi()
+    st, d = ql.get('pos/kho', moi_trang=100)
+    ok('tồn khai rất lớn: màn vẫn mở, xếp vào nhóm còn lâu nhất', st == 200 and d['hinh']['dem']['dai'] == 1 and next(s for s in d['ds'] if s['ma'] == 'A1')['ngay'] > 10**9, (st, d.get('hinh')))
+    ma = t.sql("SELECT ma FROM san_pham WHERE ma IN('ÁO-ĐẸP','áo-đẹp')")
+    ok('mã có dấu khác hoa thường là một sản phẩm, tra tồn được', ma == [('ÁO-ĐẸP',)] and ql.get('pos/kho/ton', ma='áo-đẹp')[1].get('ban') == 4, ma)
+
     # ---------- Tắt kết nối, đổi cửa hàng ----------
     ql.post('nguon/pancake/tat')
     d = xem()

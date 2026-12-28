@@ -147,7 +147,7 @@ def luu_san_pham(x):
         ma = chuoi(b.get('ma'), 60)
         if not re.fullmatch(r'[\w.-]{1,40}', ma):
             raise Loi('Mã sản phẩm từ 1 đến 40 ký tự, chỉ gồm chữ, số và . _ -')
-        trung = one(db.execute('SELECT ma,ten FROM san_pham WHERE lower(ma)=lower(?)', (ma,)))
+        trung = hang.tim_ma(db, ma)
         if trung:
             raise Loi(f"Mã {trung['ma']} đã có: {trung['ten']}")
         cu = None

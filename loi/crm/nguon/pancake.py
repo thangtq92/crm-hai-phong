@@ -430,9 +430,9 @@ def tim_sp(db, d):
     if r and r[0]:
         return r[0]
     for m in d['ma']:
-        k = db.execute('SELECT ma FROM san_pham WHERE lower(ma)=lower(?)', (m,)).fetchone()
+        k = hang.tim_ma(db, m)
         if k:
-            return k[0]
+            return k['ma']
     m = du_an.luat().ma_tu_ngoai(d['ma'], d['ten'])
     return m if m and db.execute('SELECT 1 FROM san_pham WHERE ma=?', (m,)).fetchone() else ''
 
@@ -891,7 +891,7 @@ def _nap_sp(db, ma, ds, nhan, thay):
     p = ds[0].get('product') if isinstance(ds[0].get('product'), dict) else {}
     con = [v for v in ds if not v.get('is_removed')]
     ten, luat = chuoi(p.get('name'), 100), du_an.luat()
-    s, co, cua = one(db.execute('SELECT * FROM san_pham WHERE lower(ma)=lower(?)', (ma,))), {}, {}
+    s, co, cua = hang.tim_ma(db, ma), {}, {}
     truoc = s and one(db.execute('SELECT gia,mau_sac,size FROM pos_sp WHERE ma=?', (s['ma'],))) or dict(gia=None, mau_sac=None, size=None)  # POS Cake đưa gì lần trước
     for loai in ('mau_sac', 'size'):
         cua[loai], bo = [], set(json.loads(truoc[loai] or '[]')) - set(json.loads(s[loai] or '[]') if s else [])  # có lần trước mà nay không còn: người dùng đã bỏ

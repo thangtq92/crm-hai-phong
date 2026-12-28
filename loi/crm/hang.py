@@ -29,6 +29,15 @@ def ma_gon(ma, ten):
     return co.pop() if len(co) == 1 else ten or ma
 
 
+def tim_ma(db, ma):
+    """Dòng sản phẩm có mã này, không phân biệt hoa thường; None nếu chưa có. lower() của SQLite không đổi chữ có dấu nên mã có dấu phải so ở đây."""
+    r = db.execute('SELECT * FROM san_pham WHERE lower(ma)=lower(?) ORDER BY ma=? DESC', (ma, ma)).fetchone()
+    if not r and not ma.isascii():
+        cung = next((m for m, in db.execute('SELECT ma FROM san_pham') if m.lower() == ma.lower()), None)
+        r = cung and db.execute('SELECT * FROM san_pham WHERE ma=?', (cung,)).fetchone()
+    return dict(r) if r else None
+
+
 def gia_von(db):
     """{mã: giá vốn một món} của các mã đã khai. Chỉ trả ra ngoài cho người có quyền xem lãi."""
     return {r['ma']: r['gia_von'] for r in db.execute('SELECT ma,gia_von FROM san_pham WHERE gia_von IS NOT NULL')}
