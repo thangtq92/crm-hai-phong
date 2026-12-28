@@ -8,7 +8,7 @@ PHAN = {'cd': 'Chiến dịch', 'hm': 'Hạng mục', 'bai': 'Bài nội dung', 
 # hạng mục: (tên, chiến dịch thứ mấy, hạn, làm sau hạng mục thứ mấy hoặc None, điều kiện xong)
 # bài: (tên, kênh, chiến dịch thứ mấy, ngày đăng)
 BO = {
-    'thuong-hieu': dict(ten='Ra mắt thương hiệu, bán cho doanh nghiệp', mo_ta='90 ngày: dựng nền, ra mắt, rồi tạo khách tiềm năng', ngay=90, icon='co',
+    'thuong-hieu': dict(ten='Ra mắt thương hiệu, bán cho doanh nghiệp', mo_ta='90 ngày: dựng nền, ra mắt, rồi tạo khách tiềm năng', ngay=90, icon='loa',
         cd=[('Dựng nền thương hiệu', 'Có đủ thông điệp, website và bộ tài liệu trước ngày ra mắt', ['web', 'in'], 0, 29, [('Trang chính đã xong', 'trang'), ('Tài liệu bán hàng đã xong', 'tài liệu')]),
             ('Ra mắt', 'Khách mục tiêu biết tới thương hiệu và vào website', ['web', 'in', 'fb', 'mail', 'sk'], 30, 59, [('Lượt tiếp cận', 'lượt'), ('Lượt truy cập website', 'lượt')]),
             ('Tạo khách tiềm năng', 'Doanh nghiệp để lại thông tin và đặt lịch trao đổi', ['web', 'in', 'mail'], 60, 89, [('Khách tiềm năng', 'khách'), ('Cuộc hẹn', 'cuộc')])],

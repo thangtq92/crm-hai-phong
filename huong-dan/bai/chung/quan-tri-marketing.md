@@ -1,0 +1,114 @@
+---
+ten: Quản trị dự án marketing
+hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
+tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
+ai: quanly, giam_doc, truong_nhom, marketing
+man: chien-dich, lich-noi-dung, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js
+tiep: du-an-dich-vu, giao-viec-theo-muc-tieu, viec-duoc-giao
+---
+Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
+
+## Bắt đầu từ kế hoạch có sẵn
+
+Dự án còn trống thì không cần gõ lại từ đầu. Ở màn Chiến dịch hoặc Kế hoạch, bấm [[Dùng mẫu]].
+
+:::hinh mkt-mau Dùng kế hoạch mẫu
+bo | Ba bộ mẫu | Ra mắt thương hiệu 90 ngày, thu khách tiềm năng 30 ngày, nội dung đều 4 tuần.
+ngay | [[Ngày bắt đầu]] | Mọi ngày trong mẫu tính từ ngày này.
+phan | [[Thêm phần nào]] | Bỏ chọn phần không cần, ví dụ đã có hạng mục riêng.
+xem | Xem trước | Tên và ngày của những gì sẽ thêm.
+:::
+
+Mẫu để trống mục tiêu và ngân sách, vì mỗi dự án mỗi khác. Thứ gì dự án đã có cùng tên thì CRM bỏ qua.
+
+## Chiến dịch
+
+:::hinh mkt-chien-dich Màn Chiến dịch
+tien | Ngân sách và đã chi | Cộng các chiến dịch còn mở. Chỉ người lập kế hoạch thấy.
+the | Một chiến dịch | Kênh, thời gian, người phụ trách. Bấm vào để xem hạng mục và bài.
+chi | Chỉ số cần đạt | Đã đạt trên mục tiêu. Dấu gạch là chưa nhập kết quả.
+ly | Lý do | CRM so phần đã đạt với phần thời gian đã qua, rồi nói thẳng chiến dịch chậm vì đâu.
+:::
+
+1. Bấm [[Thêm chiến dịch]], ghi mục tiêu, kênh, ngày bắt đầu và kết thúc.
+2. Đặt một tới ba chỉ số cần đạt. Không có chỉ số thì không biết chiến dịch có đạt hay không.
+3. Khi thêm hạng mục hay bài, chọn chiến dịch để gắn vào.
+4. Mỗi tuần bấm [[Cập nhật kết quả]], nhập số cộng dồn từ đầu chiến dịch.
+
+:::luu-y
+CRM không tự lấy số từ mạng xã hội hay website. Số nào chưa có thì để trống, đừng nhập số đoán.
+:::
+
+## Lịch nội dung
+
+:::hinh mkt-lich Lịch nội dung theo tháng
+loc | Hàng ô trạng thái | Bấm [[Cần duyệt gấp]] để thấy bài còn không quá {{loi/crm/dv_bai.py:NHAC}} ngày là đăng mà chưa duyệt.
+xem | Ba cách xem | [[Lịch tháng]], [[Theo trạng thái]], [[Danh sách]].
+bai | Một bài | Ô màu là kênh, nền là bước đang ở. Kéo sang ngày khác để dời ngày đăng.
+them | [[Thêm bài]] | Bấm dấu cộng trong một ngày thì ngày đăng điền sẵn.
+:::
+
+:::luong
+Ý tưởng, Đang viết, Thiết kế | Người viết tự chuyển qua lại giữa ba bước này
+Chờ duyệt | Gửi duyệt rồi thì chữ bài khóa lại, muốn sửa phải rút về
+Đã lên lịch | Người duyệt chốt ngày và giờ đăng
+Đã đăng | Dán link bài, CRM ghi ngày đăng để tính đúng hẹn
+:::
+
+:::hinh mkt-bai Chi tiết một bài
+buoc | Bước của bài | Đang ở đâu, còn mấy bước.
+viec | Nút duyệt và trả sửa | Trả sửa thì phải ghi cần sửa gì.
+chep | [[Chép sang kênh khác]] | Tạo bản mới ở bước Đang viết cho kênh đã chọn.
+chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên đầu.
+:::
+
+CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
+
+## Chỉ số tháng
+
+:::hinh mkt-chi-so Màn Chỉ số
+nhap | [[Nhập số tuần]] | Nhập số riêng của từng tuần, không cộng dồn.
+thanh | So với mục tiêu | Vạch đứng là mức tới nay phải đạt. Thanh chưa tới vạch là chậm.
+muc | Đánh giá | Đúng tiến độ, hơi chậm hay chậm.
+dong | Một chỉ số | Bấm để xem biểu đồ từng tuần và 6 tháng gần đây.
+:::
+
+Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, tháng sau bấm [[Chép tháng trước]]. Số bài đăng đúng hẹn CRM tự đếm từ Lịch nội dung.
+
+| Cách tính | Dùng cho |
+|---|---|
+| Cộng các tuần | Lượt truy cập, khách tiềm năng |
+| Lấy số tuần mới nhất | Số từ khóa đang ở top 10 |
+| Trung bình các tuần | Chi phí mỗi khách tiềm năng |
+
+## Rủi ro và cuộc họp
+
+:::hinh mkt-rui-ro Màn Rủi ro và vấn đề
+bang | Bảng mức rủi ro | Càng lên góc phải trên càng nặng. Bấm một ô có số để lọc.
+muc | Mức | Khả năng nhân với ảnh hưởng. Từ {{loi/crm/dv_rr.py:CAO}} điểm là cao.
+ai | Người xử lý, hạn | Mục mức cao phải có đủ hai thứ này.
+them | [[Ghi rủi ro, vấn đề]] | Ai trong dự án cũng ghi được.
+:::
+
+:::hinh mkt-hop Màn Cuộc họp
+quyet | Đã quyết | Mỗi quyết định một dòng, để sau này không cãi lại.
+viec | Việc sau họp | Mỗi việc là một hạng mục trong Kế hoạch, thấy luôn đã xong chưa.
+them | [[Ghi biên bản]] | Ghi việc, người làm và hạn ngay lúc họp.
+:::
+
+## Đọc Tổng quan dự án
+
+:::hinh mkt-tong-quan Sức khỏe dự án
+ket | Kết luận | Đang tốt, cần để ý hoặc cần can thiệp, kèm lý do nặng nhất.
+phan | Từng phần | Chấm đỏ là phải xử lý, cam là để ý. Bấm vào tới đúng màn.
+tuan | Bài tuần này | Bài viền đỏ là quá ngày mà chưa đăng.
+:::
+
+Ngay bên dưới là [[Cần làm ngay]]: mỗi dòng một việc, có nút tới thẳng chỗ xử lý.
+
+:::do
+Sáng thứ Hai: nhập số tuần trước ở Chỉ số, cập nhật kết quả chiến dịch, mở Tổng quan xem lý do, rồi mới họp. Báo cáo tuần tự có thêm chiến dịch, bài và chỉ số.
+:::
+
+Các mức đỏ, cam là mức CRM đặt sẵn để nhắc sớm, không phải điểm đánh giá nhân viên.

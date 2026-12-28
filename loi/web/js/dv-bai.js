@@ -1,0 +1,54 @@
+'use strict';
+/* Một bài nội dung: ngăn chi tiết, hộp soạn, các bước duyệt, chép sang kênh khác. Màn khác mở bằng App.moBai(id), App.suaBai(bài|null, {điền sẵn}, sau) */
+(() => {
+  const NUT = { gui: ['Gửi duyệt', 'chinh'], duyet: ['Duyệt', 'chinh'], dang: ['Đã đăng', 'chinh'], tra: ['Trả sửa', ''], rut: ['Rút về để sửa', ''], mo_lai: ['Mở lại', ''] };
+  const buocHinh = b => html`<ol class="dv-buoc mk-buoc">${Mk.TT_BAI.map((t, i) => html`<li class="${i < b.tt || b.tt === 5 ? 'qua' : i === b.tt ? 'nay' : ''}"><i>${i < b.tt || b.tt === 5 ? icon('xong') : i + 1}</i><span>${t}</span></li>`)}</ol>`;
+  const nutBuoc = b => ['gui', 'duyet', 'dang', 'tra', 'rut', 'mo_lai'].filter(v => b.nut.includes(v)).map(v => html`<button type="button" class="nut ${NUT[v][1]}" data-buoc="${v}">${NUT[v][0]}</button>`);
+  const chiTiet = b => html`${buocHinh(b)}
+    ${b.tra ? html`<p class="nhac vang">${icon('canh')}<span><b>Cần sửa:</b> ${b.tra}</span></p>` : ''}${b.tre ? html`<p class="nhac vang">${icon('canh')}<span>Đã quá ngày đăng ${fmt.ngay(b.ngay)}.</span></p>` : b.gap ? html`<p class="nhac vang">${icon('dong_ho')}<span>${hanChu(b.ngay)} là đăng mà bài chưa duyệt.</span></p>` : ''}
+    ${b.cam.length ? html`<p class="nhac vang">${icon('canh')}<span>Có câu cấm trong bài: ${b.cam.map((c, i) => html`${i ? ', ' : ''}<b>${c}</b>`)}</span></p>` : ''}
+    <div class="dv-viec">${nutBuoc(b)}${b.nut.includes('sua') ? html`<button type="button" class="nut" data-sua>${icon('sua')}Sửa</button>` : ''}${b.nut.includes('nhan') ? html`<button type="button" class="nut" data-nhan>${icon('chep')}Chép sang kênh khác</button>` : ''}${b.nut.includes('bo') ? html`<button type="button" class="nut-icon" data-bo aria-label="Bỏ bài" title="Bỏ bài">${icon('xoa')}</button>` : ''}</div>
+    ${b.nut.includes('chuyen') ? html`<div class="mk-chuyen" role="group" aria-label="Đang ở bước">${[0, 1, 2].map(i => html`<button type="button" data-toi="${i}" aria-pressed="${String(i === b.tt)}">${Mk.TT_BAI[i]}</button>`)}</div>` : ''}
+    <dl class="dv-tin"><div><dt>Kênh</dt><dd>${Mk.kenh(b.kenh)}</dd></div><div><dt>${b.tt === 5 ? 'Đăng ngày' : 'Ngày giờ đăng'}</dt><dd>${b.tt === 5 ? fmt.ngay(b.dang_ngay) : b.ngay ? `${fmt.ngay(b.ngay)}${b.gio ? ` ${b.gio}` : ''}` : 'Chưa đặt'}</dd></div><div><dt>Người viết</dt><dd>${Mk.nguoi(b.viet_id)}</dd></div><div><dt>Người duyệt</dt><dd>${b.duyet_id ? App.tenNV(b.duyet_id) : 'Ai có quyền duyệt cũng được'}</dd></div>${b.cd ? html`<div><dt>Chiến dịch</dt><dd>${b.cd}</dd></div>` : ''}${b.hm ? html`<div><dt>Hạng mục</dt><dd><button type="button" class="dv-ten" data-hm>${b.hm}</button></dd></div>` : ''}</dl>
+    ${b.link || b.thiet_ke ? html`<div class="dv-viec">${b.link ? html`<a class="nut" href="${b.link}" target="_blank" rel="noopener noreferrer">${icon('ra')}Mở bài đã đăng</a>` : ''}${b.thiet_ke ? html`<a class="nut" href="${b.thiet_ke}" target="_blank" rel="noopener noreferrer">${icon('ra')}Mở thiết kế</a>` : ''}</div>` : ''}
+    <h3>Nội dung ${b.nd ? html`<button type="button" class="nut mk-nho" data-chep>${icon('chep')}Chép chữ</button>` : ''}</h3>${b.nd ? html`<div class="mk-chu xuong">${b.nd}</div>` : html`<p class="mo">Chưa viết.</p>`}${b.ghi_chu ? html`<h3>Ghi chú</h3><p class="xuong">${b.ghi_chu}</p>` : ''}
+    ${b.kenh_khac.length ? html`<h3>Cùng bài ở kênh khác</h3><ul class="dv-gon">${b.kenh_khac.map(k => html`<li data-khac="${k.id}"><div>${Mk.kenh(k.kenh)}</div><span>${Mk.ttBai(k)}</span></li>`)}</ul>` : ''}${Mk.lichSu(b.lich_su)}`;
+
+  const buoc = async (b, viec, sau) => {
+    const gui = f => api.post('/api/dv/bai/buoc', { id: b.id, viec, ...f });
+    if (viec === 'gui') return App.lam(null, async () => { await gui({}); await sau(); }, 'Đã gửi duyệt');
+    if (viec === 'rut') { if (await App.hoi(`Rút "${b.ten}" về để sửa?`, { nut: 'Rút về', giaiThich: 'Bài ra khỏi hàng chờ duyệt, sửa xong thì gửi lại.' })) await App.lam(null, async () => { await gui({}); await sau(); }, 'Đã rút về'); return; }
+    const than = { duyet: () => html`${o('Ngày đăng', oNgay('ngay', b.ngay), { bat: true })}${o('Giờ đăng', html`<input type="time" name="gio" value="${b.gio}">`)}`, dang: () => html`${o('Link bài đã đăng', html`<input name="link" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${b.link}">`)}${o('Ngày đăng', oNgay('dang_ngay', homNay(), { max: homNay() }), { bat: true })}${o('Hoặc ghi đã đăng ở đâu', html`<input name="nd" maxlength="500" autocomplete="off">`, { goi: 'Dùng khi kênh không có link, ví dụ sự kiện, email' })}` }[viec]
+      || (() => o(viec === 'tra' ? 'Cần sửa gì' : 'Vì sao mở lại', html`<textarea name="nd" rows="3" maxlength="2000"></textarea>`, { bat: true, goi: 'Người viết sẽ thấy lời này' }));
+    App.modal({ tieuDe: { duyet: 'Duyệt và lên lịch', dang: 'Ghi đã đăng', tra: 'Trả sửa', mo_lai: 'Mở lại để sửa' }[viec], rong: 'nho', nut: { duyet: 'Duyệt', dang: 'Ghi đã đăng', tra: 'Trả sửa', mo_lai: 'Mở lại' }[viec], than: html`<div class="luoi mot"><p class="mo">${b.ten}</p>${than()}</div>`, luu: async f => { await gui(f); App.toast('Đã lưu'); await sau(); } });
+  };
+
+  const chep = (b, sau) => { const co = [b.kenh, ...b.kenh_khac.map(k => k.kenh)]; App.modal({ tieuDe: 'Chép sang kênh khác', nut: 'Chép', than: html`<div class="luoi"><p class="mo ca">Bản mới ở bước Đang viết để bạn sửa cho hợp từng kênh. Kênh đã có bài này thì không hiện.</p><fieldset class="mk-chon ca"><legend>Chép sang</legend>${Object.entries(Mk.KENH).filter(([k]) => !co.includes(k)).map(([k, [ten]]) => html`<label><input type="checkbox" name="kenh" data-ds value="${k}"><span>${Mk.o1(k)}${ten}</span></label>`)}</fieldset>${o('Ngày đăng', oNgay('ngay', b.ngay))}</div>`,
+    luu: async f => { const r = await api.post('/api/dv/bai/nhan-ban', { id: b.id, ...f }); App.toast(`Đã chép sang ${r.so} kênh`); await sau(); } }); };
+
+  const mo = id => Mk.ngan('/api/dv/bai/mot', id, chiTiet, (d, b, lai) => {
+    Mk.ganGhi(d, 'bai', id, lai);
+    on(d, 'click', '[data-buoc]', n => buoc(b(), n.dataset.buoc, lai));
+    on(d, 'click', '[data-toi]', n => App.lam(n, async () => { await api.post('/api/dv/bai/buoc', { id, viec: 'chuyen', toi: +n.dataset.toi }); await lai(); }));
+    on(d, 'click', '[data-sua]', () => sua(b(), {}, lai));
+    on(d, 'click', '[data-nhan]', () => chep(b(), lai));
+    on(d, 'click', '[data-chep]', () => App.chep(b().nd, 'Đã chép chữ bài'));
+    on(d, 'click', '[data-hm]', () => App.moHangMuc(b().hm_id));
+    on(d, 'click', '[data-khac]', n => { d.dong(); mo(+n.dataset.khac); });
+    on(d, 'click', '[data-bo]', () => Mk.boMuc(b().ten, '/api/dv/bai/bo', id, 'Bài không còn trong lịch nội dung. Nhật ký vẫn giữ.', async () => { d.dong(); await App.lamMoi(); }));
+  });
+
+  const sua = async (b = null, dat = {}, sau = () => App.lamMoi()) => {
+    let c; try { c = await api.get('/api/dv/bai/chon'); } catch (e) { return App.toast(e.message, 'loi'); }
+    const x = b || { kenh: 'fb', viet_id: App.me.id, ...dat }, ma = Dv.maMoi(), khoa = b && b.tt >= 3, them = (ds, id, ten) => id && !ds.some(m => m.id === id) ? [{ id, ten: ten || 'Đang chọn' }, ...ds] : ds, dis = khoa ? html`readonly` : '';
+    App.modal({ tieuDe: b ? 'Sửa bài' : 'Thêm bài', nut: b ? 'Lưu' : 'Thêm bài', than: html`<div class="luoi">${khoa ? html`<p class="nhac ca">${icon('khoa')}<span>Bài ${b.tt === 3 ? 'đang chờ duyệt' : 'đã duyệt'} nên chỉ đổi được ngày, người và chỗ gắn. Muốn sửa chữ thì ${b.tt === 3 ? 'rút về' : 'mở lại'} trước.</span></p>` : ''}
+      ${o('Tên bài', html`<input name="ten" maxlength="200" autocomplete="off" value="${x.ten || ''}" ${dis}>`, { ca: true, bat: true })}${o('Kênh', khoa ? html`<input value="${Mk.KENH[x.kenh][0]}" readonly><input type="hidden" name="kenh" value="${x.kenh}">` : chon('kenh', Object.entries(Mk.KENH).map(([k, v]) => [k, v[0]]), x.kenh))}${o('Chiến dịch', chon('cd_id', them(c.cd, x.cd_id, x.cd).map(m => [m.id, m.ten]), x.cd_id || '', { rong: 'Không thuộc chiến dịch nào' }))}
+      ${o('Ngày đăng', oNgay('ngay', x.ngay))}${o('Giờ đăng', html`<input type="time" name="gio" value="${x.gio || ''}">`)}
+      ${c.xem_het ? html`${o('Người viết', chon('viet_id', Mk.dsNguoi(x.viet_id), x.viet_id || '', { rong: 'Chưa giao' }))}${o('Người duyệt', chon('duyet_id', Mk.dsNguoi(x.duyet_id).filter(u => c.nguoi_duyet.includes(u[0])), x.duyet_id || '', { rong: 'Ai có quyền duyệt cũng được' }))}` : ''}
+      ${o('Nội dung', html`<textarea name="nd" rows="8" maxlength="20000" ${dis}>${x.nd || ''}</textarea>`, { ca: true })}${o('Link thiết kế, ảnh, video', html`<input name="thiet_ke" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${x.thiet_ke || ''}" ${dis}>`, { ca: true })}
+      ${o('Thuộc hạng mục', chon('hm_id', them(c.hm, x.hm_id, x.hm).map(m => [m.id, m.ten]), x.hm_id || '', { rong: 'Không gắn' }), { ca: true })}${o('Ghi chú', html`<textarea name="ghi_chu" rows="2" maxlength="2000">${x.ghi_chu || ''}</textarea>`, { ca: true })}</div>`,
+      luu: async f => { await api.post('/api/dv/bai', { ...f, ...(b ? { id: b.id, updated: b.updated } : { ma_gui: ma }) }); App.toast(b ? 'Đã lưu' : 'Đã thêm bài'); await sau(); } });
+  };
+  App.moBai = mo; App.suaBai = sua;
+  App.buocBai = async (id, viec, sau) => { try { await buoc(await api.get('/api/dv/bai/mot', { id }), viec, sau); } catch (e) { App.toast(e.message, 'loi'); } };
+})();

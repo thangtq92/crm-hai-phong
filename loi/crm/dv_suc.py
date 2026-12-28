@@ -100,7 +100,7 @@ def tinh(x, t):
         phan.append(_rui_ro(db))
     do, cam = [p for p in phan if p['muc'] == 'do'], [p for p in phan if p['muc'] == 'cam']
     muc = 'do' if len(do) > 1 or any(p['khoa'] == 'tien_do' for p in do) else 'cam' if do or cam else 'la' if any(p['muc'] == 'la' for p in phan if p['khoa'] != 'cho') else 'xam'
-    nang = [f"{p['ten'].lower()}: {p['ly_do'][:1].lower() + p['ly_do'][1:]}" for p in (do + cam)[:3]]
+    nang = [f"{p['ten']}: {p['ly_do'] if p['khoa'] == 'cd' else p['ly_do'][:1].lower() + p['ly_do'][1:]}" for p in (do + cam)[:3]]
     kq |= {'phan': phan, 'muc': muc, 'chu': {'do': 'Cần can thiệp', 'cam': 'Cần để ý', 'la': 'Đang tốt', 'xam': 'Chưa đủ số liệu để đánh giá'}[muc], 'vi_sao': nang}
     kq['viec'] = _viec(x, t, so_bai, kq, kpi if x.co('kpi') else [])
     return kq
@@ -109,13 +109,14 @@ def tinh(x, t):
 def _viec(x, t, b, kq, kpi):
     """Việc cần làm ngay, xếp theo mức chặn dự án. Mỗi dòng bấm tới đúng chỗ xử lý."""
     cao = next((p for p in kq['phan'] if p['khoa'] == 'rui_ro' and p['muc'] in ('do', 'cam')), None)
+    rr_cao = int(cao['ly_do'].split()[0]) if cao else 0
     thieu = sorted({w for k in kpi for w in k['thieu']})
     chua_muc = sum(k['muc'] is None for k in kpi)
     giao = x.co('hm_giao')
     ds = [(t['tre'], 'hạng mục trễ hạn', 'Dời hạn hoặc thúc người làm', 'dong_ho', '#ke-hoach?tt=tre', 'Xem'), (t['vuong'], 'hạng mục đang vướng', 'Người làm chờ được gỡ', 'canh', '#ke-hoach?tt=vuong', 'Gỡ'),
           (b.get('tre', 0), 'bài quá ngày chưa đăng', 'Đăng, hoặc dời ngày', 'lich', '#lich-noi-dung?tt=tre', 'Xem'), (b.get('gap', 0), 'bài sắp đăng chưa duyệt', f'Còn không quá {dv_bai.NHAC} ngày', 'sua', '#lich-noi-dung?tt=gap', 'Xem'),
           (t['chua_giao'] if giao else 0, 'hạng mục chưa có người làm', 'Chưa ai nhận thì chưa chạy', 'nguoi', '#ke-hoach?tt=chua', 'Giao người'), (t['chua_han'] if giao else 0, 'hạng mục chưa có hạn', 'Không có hạn thì không biết trễ hay đúng', 'lich', '#ke-hoach?tt=khong_han', 'Đặt hạn'),
-          (1 if cao else 0, 'nhóm rủi ro cần xử lý', cao['ly_do'] if cao else '', 'canh', '#rui-ro?tt=cao', 'Xử lý'), (len(thieu), 'tuần chưa nhập chỉ số', f"Tuần {', '.join(map(str, thieu))} của tháng này", 'bieudo', '#kpi', 'Nhập'),
+          (rr_cao, 'rủi ro, vấn đề mức cao', cao['ly_do'].split(', ', 1)[-1] if cao and ', ' in cao['ly_do'] else 'Cần người xử lý và hạn', 'canh', '#rui-ro?tt=cao', 'Xử lý'), (len(thieu), 'tuần chưa nhập chỉ số', f"Tuần {', '.join(map(str, thieu))} của tháng này", 'bieudo', '#kpi', 'Nhập'),
           (chua_muc if giao else 0, 'chỉ số chưa có mục tiêu', 'Chưa có mục tiêu thì chưa biết đạt hay không', 'dich', '#kpi', 'Đặt')]
     return [dict(so=n, ten=ten, phu=phu, icon=i, href=h, nut=nut) for n, ten, phu, i, h, nut in ds if n][:7]
 

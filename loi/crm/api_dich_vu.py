@@ -92,7 +92,7 @@ def ds(x):
             a += gap
     n = x.db.execute(f'SELECT COUNT(*) {TU} WHERE {truoc} AND {loc}', a).fetchone()[0]
     d = rows(x.db.execute(f"{COT} WHERE {truoc} AND {loc} ORDER BY {xep} LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    return ({'gom': gom} if gom is not None else {}) | {'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
+    return ({'gom': gom} if gom is not None else {}) | {'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND id IN(SELECT cd_id FROM dv_hm WHERE bo=0) ORDER BY ten LIMIT 100')) if x.co('xem_het') else [], 'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 
 

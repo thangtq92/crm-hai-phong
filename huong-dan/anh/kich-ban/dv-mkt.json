@@ -1,0 +1,10 @@
+[
+ {"ten": "mkt-mau", "vai": "mau-tn", "trang": "/mau-dv/#chien-dich", "cho": 4000, "cao": 900, "diem": {"bo": ".mk-mau", "ngay": "dialog [name=tu]", "phan": "dialog fieldset.mk-chon", "xem": ".mk-mau-xem"}, "buoc": ["document.querySelector('[data-mau]').click();await cho(1500)"]},
+ {"ten": "mkt-chien-dich", "vai": "mau-tn", "trang": "/mau-dv/#chien-dich", "cho": 4000, "cao": 760, "diem": {"tien": ".mk-ns", "the": ".mk-cd .dv-ten", "chi": ".mk-cd .mk-kpi", "ly": ".mk-lydo"}, "buoc": []},
+ {"ten": "mkt-lich", "vai": "mau-tn", "trang": "/mau-dv/#lich-noi-dung", "cho": 4000, "cao": 860, "diem": {"loc": "[data-loc=gap]", "xem": "[data-xem=lich]", "bai": ".mk-lich .mk-vien", "them": ".dau [data-them]"}, "buoc": []},
+ {"ten": "mkt-bai", "vai": "mau-tn", "trang": "/mau-dv/#lich-noi-dung?tt=3", "cho": 4000, "cao": 860, "diem": {"buoc": ".mk-buoc", "viec": "dialog [data-buoc=duyet]", "chep": "dialog [data-nhan]", "chu": ".mk-chu"}, "buoc": ["document.querySelector('tr[data-mo]').click();await cho(1500)"]},
+ {"ten": "mkt-chi-so", "vai": "mau-tn", "trang": "/mau-dv/#kpi", "cho": 4000, "cao": 860, "diem": {"nhap": "[data-nhap]", "thanh": ".mk-dat", "muc": "td .mk-muc", "dong": ".mk-kpi-bang .dv-ten"}, "buoc": []},
+ {"ten": "mkt-rui-ro", "vai": "mau-tn", "trang": "/mau-dv/#rui-ro", "cho": 4000, "cao": 760, "diem": {"bang": ".mk-mt", "muc": ".mk-diem", "ai": "td[data-nhan='Người xử lý']", "them": "[data-them]"}, "buoc": []},
+ {"ten": "mkt-hop", "vai": "mau-tn", "trang": "/mau-dv/#cuoc-hop", "cho": 4000, "cao": 620, "diem": {"quyet": ".mk-quyet", "viec": ".mk-hop section:nth-child(2)", "them": "[data-them]"}, "buoc": []},
+ {"ten": "mkt-tong-quan", "vai": "mau-tn", "trang": "/mau-dv/#dashboard", "cho": 4000, "cao": 760, "diem": {"ket": ".mk-suc h2", "phan": ".mk-suc-phan a", "tuan": ".mk-tuan"}, "buoc": []}
+]

@@ -7,6 +7,7 @@
       const khach = q.tab === 'khach'; let trang = 1, moi = soDong(), d;
       ve(el, html`<div class="dau"><h1>Chờ duyệt</h1></div><div class="tab gach" role="group" aria-label="Chờ ai duyệt" data-tab></div><div data-ds></div>`);
       const noi = $('[data-ds]', el), cho = h => { const tu = khach ? h.duyet_luc : h.gui_luc, n = tu ? soNgay(tu.slice(0, 10), homNay()) : 0; return n > 0 ? `Đã chờ ${n} ngày` : 'Mới gửi hôm nay'; };
+      if (App.duocVao('lich-noi-dung')) api.get('/api/dv/bai', { tt: 3, moi_trang: 1 }).then(r => { if (r.tong) { const p = document.createElement('p'); p.className = 'nhac'; ve(p, html`${icon('lich')}<span>Có <b>${r.tong} bài nội dung</b> chờ duyệt. <a href="#lich-noi-dung?tt=3">Mở Lịch nội dung</a></span>`); noi.before(p); } }).catch(() => { });
       const tai = async () => {
         d = await App.nap(noi, () => api.get('/api/dv/hm', { tt: khach ? 2 : 1, xep: 'cho', trang, moi_trang: moi }));
         ve($('[data-tab]', el), html`${[['', 'Hải Phong duyệt', d.so.hp], ['khach', `${Dv.khach()} duyệt`, d.so.khach]].map(([k, t, n]) => html`<button type="button" data-phan="${k}" aria-pressed="${String((k === 'khach') === khach)}">${t} ${dem(n)}</button>`)}`);

@@ -1,0 +1,12 @@
+'use strict';
+/* Kế hoạch marketing có sẵn: chọn bộ, chọn ngày bắt đầu, xem trước, thêm vào dự án. Mở bằng App.keMau() */
+App.keMau = async () => {
+  let r; try { r = await api.get('/api/dv/ke-mau'); } catch (e) { return App.toast(e.message, 'loi'); }
+  const ma = Dv.maMoi(); let bo = r.ds[0];
+  const xem = tu => { const n = i => Mk.ngay(congNgay(tu || homNay(), i)); return html`<div class="mk-mau-xem"><section><h3>Chiến dịch <small class="so">${bo.cd.length}</small></h3><ul>${bo.cd.map(c => html`<li><b>${c.ten}</b><small class="mo">${n(c.tu)} đến ${n(c.den)}</small></li>`)}</ul></section><section><h3>Hạng mục <small class="so">${bo.hm.length}</small></h3><ul>${bo.hm.slice(0, 5).map(t => html`<li>${t}</li>`)}${bo.hm.length > 5 ? html`<li class="mo">và ${bo.hm.length - 5} hạng mục nữa</li>` : ''}</ul></section>
+    <section><h3>Bài <small class="so">${bo.bai.length}</small></h3><ul>${bo.bai.slice(0, 5).map(b => html`<li class="mk-dong">${Mk.o1(b.kenh)}<span>${b.ten}<small class="mo"> ${n(b.ngay)}</small></span></li>`)}${bo.bai.length > 5 ? html`<li class="mo">và ${bo.bai.length - 5} bài nữa</li>` : ''}</ul></section></div>`; };
+  App.modal({ tieuDe: 'Dùng kế hoạch mẫu', rong: 'rong', nut: 'Thêm vào dự án', than: html`<div class="mk-mau" role="radiogroup" aria-label="Bộ mẫu">${r.ds.map((b, i) => html`<label><input type="radio" name="ma" value="${b.ma}" ${i ? '' : 'checked'}><span><i>${icon(['loa', 'khach', 'lich'][i] || 'chep')}</i><b>${b.ten}</b><small>${b.mo_ta}</small></span></label>`)}</div>
+    <div class="luoi">${o('Ngày bắt đầu', oNgay('tu', homNay()), { bat: true })}<fieldset class="mk-chon"><legend>Thêm phần nào</legend>${Object.entries(r.phan).map(([k, t]) => html`<label><input type="checkbox" name="phan" data-ds value="${k}" checked><span>${t}</span></label>`)}</fieldset></div><div data-xem>${xem(homNay())}</div><p class="mo">Mục tiêu và ngân sách để trống cho bạn tự đặt. Thứ gì dự án đã có cùng tên thì bỏ qua.</p>`,
+    mo: d => on(d, 'change', '[name=ma], [name=tu]', () => { bo = r.ds.find(b => b.ma === $('[name=ma]:checked', d).value); ve($('[data-xem]', d), xem($('[name=tu]', d).value)); }),
+    luu: async f => { const s = await api.post('/api/dv/ke-mau', { ...f, ma_gui: ma }); App.toast(`Đã thêm ${[[s.cd, 'chiến dịch'], [s.hm, 'hạng mục'], [s.bai, 'bài'], [s.kpi, 'chỉ số']].filter(x => x[0]).map(x => x.join(' ')).join(', ')}`); await App.lamMoi(); } });
+};

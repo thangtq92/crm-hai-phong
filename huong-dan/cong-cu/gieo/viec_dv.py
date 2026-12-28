@@ -2,6 +2,8 @@
 import datetime as dt
 import os
 import sqlite3
+import subprocess
+import sys
 
 NGUOI = (('quantri', 'quanly'), ('mau-tn', 'pho_ql'), ('mau-a', 'nv'), ('mau-b', 'nv'), ('mau-mk', 'nv'))
 # tên: (người làm, bước, số ngày tới hạn, chữ của lần gửi hoặc trả gần nhất)
@@ -40,3 +42,21 @@ def gieo(du_lieu):
     for x in (t, c):
         x.commit()
         x.close()
+    marketing(du_lieu, ids)
+
+
+def marketing(du_lieu, ids):
+    """Chiến dịch, bài, chỉ số, rủi ro, cuộc họp: lấy đúng bộ dữ liệu mẫu của lõi, bỏ chữ (mẫu) rồi gắn vào hạng mục ở trên."""
+    kho, db = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), os.path.join(du_lieu, 'mau-dv', 'crm.db')
+    ma = ("import sys, json; sys.path.insert(0, sys.argv[1]); from crm import core, mau_dv_mkt; n = json.loads(sys.argv[2]); c = core.mo_db(core.DB_PATH)\n"
+          "mau_dv_mkt.tao(c, n[0], n[1:], n[0]); c.commit(); c.close()")
+    subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', ma, os.path.join(kho, 'loi'), str([ids[k] for k in ('mau-tn', 'mau-a', 'mau-b', 'mau-mk')])],
+                   env={**os.environ, 'CRM_DU_AN': os.path.join(os.path.dirname(du_lieu), 'du_an', 'mau-dv'), 'CRM_DB': db}, check=True)
+    c = sqlite3.connect(db, timeout=20)
+    for bang in ('dv_cd', 'dv_bai', 'dv_rr', 'dv_hop'):
+        c.execute(f"UPDATE {bang} SET ten=REPLACE(ten,' (mẫu)','')")
+    for cot, bang, ten, hms in (('cd_id', 'dv_cd', 'Ra mắt website mới', ('Trang chủ website', 'Hồ sơ giới thiệu công ty', 'Video giới thiệu nhà máy')), ('cd_id', 'dv_cd', 'Chuỗi bài chuyên môn', ('Mười bài giới thiệu dịch vụ', 'Bộ câu hỏi thường gặp')),
+                                ('hop_id', 'dv_hop', 'Họp tuần', ('Trang chủ website', 'Kịch bản gọi khách cũ'))):
+        c.execute(f"UPDATE dv_hm SET {cot}=(SELECT id FROM {bang} WHERE ten=? ORDER BY id LIMIT 1) WHERE ten IN({','.join('?' * len(hms))})", (ten, *hms))
+    c.commit()
+    c.close()

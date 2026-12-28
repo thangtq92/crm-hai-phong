@@ -63,7 +63,7 @@ def gop(cach, so):
 
 
 def tinh(k, thang, nay):
-    """Thêm thuc, dat (% so với mục tiêu tháng), can (% đáng ra phải đạt tới hết tuần vừa qua), muc_do, chu, thieu (các tuần đã qua chưa nhập)."""
+    """Thêm thuc, dat (% so với mục tiêu tháng), can (% đáng ra phải đạt tới nay: hết tuần vừa qua, hoặc hôm nay nếu đã nhập tuần này), muc_do, chu, thieu (các tuần đã qua chưa nhập)."""
     xong, k['thuc'] = tuan_xong(thang, nay), gop(k['cach'], k['so'])
     k['tu_dem'] = k['cach'] in TU_DEM
     k['thieu'] = [] if k['tu_dem'] else [t for t in range(1, xong + 1) if t not in k['so']]
@@ -80,7 +80,10 @@ def tinh(k, thang, nay):
         k['chu'] = 'Trong mức cho phép' if thuc <= muc else f'Vượt mức {round((thuc / muc - 1) * 100)}%'
     else:
         k['dat'] = round(thuc / muc * 100)
-        phan = 1 if het or k['cach'] in ('cuoi', 'tb') else cuoi_tuan(thang, xong) / so_ngay(thang) if xong else 0
+        ngay = cuoi_tuan(thang, xong) if xong else 0
+        if not het and not k['tu_dem'] and max(k['so']) > xong:  # đã nhập cả tuần đang chạy thì so với hôm nay, không so với tuần trước
+            ngay = max(ngay, int(nay[8:10]))
+        phan = 1 if het or k['cach'] in ('cuoi', 'tb') else ngay / so_ngay(thang)
         k['can'] = round(phan * 100)
         if thuc >= muc:
             k['muc_do'], k['chu'] = 'la', 'Đã đạt mục tiêu tháng'
