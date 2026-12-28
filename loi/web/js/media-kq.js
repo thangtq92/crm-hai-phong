@@ -45,12 +45,12 @@
       <header><b>Phiên bản ${k.phien}</b><em class="md-tag ${TT[k.tt][1]}">${TT[k.tt][0]}</em>${k.lich_id ? html`<em class="md-tag xanh">Đã vào lịch đăng</em>` : ''}<span class="mo">${k.boi ? App.tenNV(k.boi) : 'Trạm dựng'}, ${fmt.gio(k.created)}</span></header>
       <div class="md-kq-than">${Md.bia(k)}<div><p>${k.link ? Md.link(k.link, 'Mở video', 'nut') : html`<span class="mo">Mới có ảnh bìa, chưa có link video</span>`}</p>${k.ghi_chu ? html`<p>${k.ghi_chu}</p>` : ''}
         ${k.tt === 1 && k.so_luc ? html`<dl class="md-so">${SO.filter(([f]) => k[f] != null).map(([f, t, v]) => html`<div><dd class="so">${v(k[f])}</dd><dt>${t}</dt></div>`)}</dl>` : ''}
-        ${k.tt === 1 && x.duyet && !k.lich_id && !k.so_luc && x.bai.buoc === 5 ? html`<button type="button" class="nut-chu" data-kq-mo>Rút lời duyệt</button>` : ''}</div></div>
+        ${k.tt === 1 && x.duyet && !k.lich_id && !k.so_luc && x.bai.buoc === 5 ? html`<button type="button" class="nut-chu" data-kq-mo>Rút lời duyệt</button>` : ''}${k.tt === 1 && Md.coDon() ? html`<button type="button" class="nut-chu" data-ma-qc>Mã quảng cáo của video</button>` : ''}</div></div>
       ${k.gop.length || (i === 0 && k.tt === 0) ? html`<div class="md-gop"><h3>Góp ý theo giây</h3>${k.gop.length ? html`<ul>${k.gop.map(g => html`<li><b class="so">${moc(g.giay)}</b><span>${g.nd}</span><small class="mo">${g.boi ? App.tenNV(g.boi) : ''}</small>${k.tt === 0 && (g.boi === App.me.id || x.duyet) ? html`<button type="button" class="nut-icon" data-bo-gop="${g.id}" aria-label="Xóa góp ý">${icon('dong')}</button>` : ''}</li>`)}</ul>` : ''}
         ${i === 0 && k.tt === 0 ? html`<div class="md-gop-moi"><input name="g_giay" inputmode="decimal" autocomplete="off" placeholder="0:12" aria-label="Ở giây thứ mấy"><input name="g_nd" maxlength="500" autocomplete="off" placeholder="Cần sửa gì ở đoạn này" aria-label="Điều cần sửa"><button type="button" class="nut" data-gop>Thêm</button></div>` : ''}</div>` : ''}</section>`)}`;
   Md.kqGan = (d, lay, tai) => {
     const k = () => lay().kq[0], nap = f => async (...a) => { const D = await Md.nap(); return f(D, ...a); };
-    on(d, 'click', '[data-nhan-video]', () => nhanVideo(lay().bai.id, tai));
+    on(d, 'click', '[data-nhan-video]', () => nhanVideo(lay().bai.id, tai)); on(d, 'click', '[data-ma-qc]', b => App.lam(b, () => Md.maVideo(lay().bai)));
     on(d, 'click', '[data-kq-duyet]', nap(D => duyet(k(), D, tai))); on(d, 'click', '[data-kq-sua]', () => traVe(k(), tai, $('[name=g_nd]', d)?.value || ''));
     on(d, 'click', '[data-kq-lich]', b => App.lam(b, () => duaLich(k(), lay().bai, tai))); on(d, 'click', '[data-kq-so]', () => nhapSo(k(), tai));
     on(d, 'click', '[data-kq-mo]', async b => { if (await App.hoi('Rút lời duyệt video này?', { nut: 'Rút lời duyệt', giaiThich: 'Video quay lại cột Duyệt video để xem lại.' })) App.lam(b, async () => { await api.post('/api/media/kq/mo_lai', { id: k().id }); await tai(); }); });

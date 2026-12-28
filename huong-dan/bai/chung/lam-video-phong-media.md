@@ -4,7 +4,7 @@ hoi: Thấy video của người khác hay mà không biết bắt đầu từ �
 tom: Đưa mẫu hoặc ý tưởng vào, CRM gợi ý dạng video hợp ngành, dựng khung kịch bản, chấm lỗi, đưa cho người dựng, nhận video về duyệt rồi nhập số để biết kiểu nào thắng.
 ai: quanly, truong_nhom, marketing
 man: phong-media
-tep: loi/crm/media.py, loi/crm/media_mau.py, loi/crm/media_tep.py, loi/crm/media_bai.py, loi/crm/media_kb.py, loi/crm/media_ke.py, loi/crm/media_viec.py, loi/crm/media_kq.py, loi/crm/api_media.py, loi/crm/api_media_lam.py, loi/web/js/media.js, loi/web/js/media-mau.js, loi/web/js/media-them.js, loi/web/js/media-xem.js, loi/web/js/media-kq.js
+tep: loi/crm/media.py, loi/crm/media_mau.py, loi/crm/media_tep.py, loi/crm/media_bai.py, loi/crm/media_kb.py, loi/crm/media_ke.py, loi/crm/media_viec.py, loi/crm/media_kq.py, loi/crm/api_media.py, loi/crm/api_media_lam.py, loi/web/js/media.js, loi/web/js/media-mau.js, loi/web/js/media-them.js, loi/web/js/media-xem.js, loi/web/js/media-kq.js, loi/crm/media_don.py, loi/crm/api_media_don.py, loi/web/js/media-don.js
 tiep: ke-hoach-noi-dung, ai-xem-duoc-gi
 ---
 Video hay bị kẹt ở chỗ không ai thấy: kịch bản chờ duyệt, người dựng chờ hình, video xong mà quên đăng. Màn này cho biết mỗi video đang ở chặng nào, ai giữ, có trễ ngày đăng không.
@@ -95,6 +95,14 @@ mo | [[Mở đầu nào giữ người xem]] | So các kiểu mở đầu với 
 dang | [[Dạng video nào thắng]] | Dưới {{loi/crm/media_kq.py:DU_KET_LUAN}} video thì CRM nói thẳng là chưa đủ để kết luận.
 so | [[Nhập số]] | Ô nào chưa có thì để trống, đừng ghi 0.
 :::
+
+## Xem video nào ra đơn
+
+Tab [[Đơn từ video]] có ở dự án bán hàng nối POS Cake, dành cho người được xem số cả đội.
+
+1. Mở video đã duyệt, bấm [[Mã quảng cáo của video]] rồi dán mã quảng cáo hoặc link bài viết.
+2. Đơn mang mã đó tự về đúng video. Mỗi đơn chỉ tính cho một video, xem mã quảng cáo trước rồi mới tới mã bài viết.
+3. Đơn còn lại nằm ở [[Chưa rõ video]]. Bấm [[Xem mã chưa gắn]] để gắn nốt.
 
 :::do
 Tuần này có ít nhất một video đi hết đường và có số, đúng ngày đăng đã đặt.
