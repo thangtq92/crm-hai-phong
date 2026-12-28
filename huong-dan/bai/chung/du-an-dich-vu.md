@@ -5,7 +5,7 @@ tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gá
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan
 tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
-tiep: phoi-hop-hai-ben, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
+tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
 
@@ -41,7 +41,7 @@ Màn [[Phòng Media]] để làm video cho khách lúc đầu chỉ Quản lý d
 :::hinh dv-ke-hoach Màn Kế hoạch và hạng mục
 loc | Hàng ô trạng thái | Vừa đếm vừa lọc. Bấm [[Trễ hạn]] để xem ngay phần đang chậm.
 xem | Ba cách xem | [[Danh sách]], [[Bảng việc]], [[Dòng thời gian]].
-tim | Ô tìm và bộ lọc | Lọc theo giai đoạn, người làm, loại, chiến dịch, mức ưu tiên.
+tim | Ô tìm và bộ lọc | Lọc theo bên làm, giai đoạn, người làm, loại, chiến dịch, mức ưu tiên.
 gd | [[Giai đoạn]] | Thêm, sửa, bỏ giai đoạn.
 them | [[Thêm hạng mục]] | Ghi tên, thế nào là xong, người làm, hạn.
 dong | Một hạng mục | Bấm vào để xem chi tiết, lịch sử và các nút duyệt.
@@ -104,7 +104,7 @@ Ba ô nên điền khi thêm hạng mục: [[Ưu tiên]] để người làm bi�
 :::luong
 Người làm | Gửi duyệt, kèm link bản làm
 Hải Phong duyệt | Đạt thì chuyển sang chờ khách. Chưa đạt thì trả lại, ghi rõ cần sửa gì
-Khách duyệt | Khách chưa đăng nhập CRM. Người của Hải Phong ghi tên người duyệt bên khách và ngày duyệt
+Khách duyệt | Khách tự bấm ở Cổng đối tác. Khách không dùng cổng thì người của Hải Phong ghi tên người duyệt và ngày duyệt
 Xong | Tính vào tiến độ dự án
 :::
 
@@ -113,6 +113,8 @@ hp | Chờ Hải Phong | Phần nội bộ phải xem. Cái chờ lâu nhất n�
 khach | Chờ khách | Phần đã gửi khách, cần nhắc khách trả lời.
 viec | Nút duyệt và trả lại | Trả lại thì phải ghi lý do, người làm đọc được ngay trên phiếu.
 :::
+
+Khách im lặng thì hạng mục vẫn chờ, CRM không tự coi là đã duyệt. Muốn khách tự duyệt thì xem bài [Cổng đối tác](cong-doi-tac).
 
 :::do
 Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là không ai bên mình đang giữ chân dự án.

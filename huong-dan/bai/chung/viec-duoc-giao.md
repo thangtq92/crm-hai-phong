@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py
+tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -28,7 +28,7 @@ them | [[Thêm việc của tôi]] | Tự đề xuất một việc. Quản lý 
 
 Việc mới giao phải được phản hồi trong 30 phút giờ làm. Nhận việc hay hỏi lại đều tính là phản hồi. Còn 10 phút CRM nhắc một lần. Quá hạn thì ghi một lần chậm, quản lý xem được. Được giao từ ba việc của dự án trong một lượt thì chỉ có một chuông chung và không tính hạn phản hồi từng việc.
 
-Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ lần chậm đó được. Xem các lần chậm của mình ở tab [[Phản hồi việc]].
+Bận họp, đi gặp khách nên không kịp thì báo quản lý, họ bỏ lần chậm đó được. Tháng này có lần chậm thì đầu màn hiện một dòng nhắc. Xem từng lần ở tab [[Phản hồi việc]].
 
 Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm nay và ngày mai vào một tin chuông.
 
@@ -65,8 +65,14 @@ Bạn được gán vào một hạng mục của dự án dịch vụ thì hạ
 
 Tên việc, người làm và hạn đi theo kế hoạch của dự án nên không sửa trên phiếu. Cần thêm ngày thì nhắn người lập kế hoạch.
 
-## Con số mình đứng tên
+## Mục tiêu và con số mình đứng tên
 
-Bạn đứng tên kết quả nào thì nó hiện ở mục [[Kết quả tôi chịu trách nhiệm]]. Kết quả nhập tay thì bấm [[Nhập số]], ghi tổng từ đầu quý tới nay, không phải số của riêng tuần này.
+Mục [[Mục tiêu của tôi]] cho biết bạn đang chịu trách nhiệm con số nào, con số đó góp vào mục tiêu nào lớn hơn, và mỗi ngày còn cần bao nhiêu.
+
+- Kết quả nhập tay thì bấm [[Nhập số]]. Ghi tổng từ đầu kỳ tới nay, không phải số của riêng tuần này.
+- Có nút Rà mục tiêu nghĩa là tuần này bạn chưa gửi phiếu rà. Bấm vào, chọn mức tự tin, ghi chỗ đang vướng và việc tuần tới. Hạn là 12 giờ trưa thứ Sáu.
+- Bấm tên mục tiêu để xem chi tiết: đang nhanh hay chậm, chậm ở đâu.
+
+Cách đặt và chia mục tiêu xem bài [Giao việc theo mục tiêu](giao-viec-theo-muc-tieu).
 
 Việc gọi, nhắn khách hằng ngày không nằm ở đây. Vẫn làm ở màn Việc hôm nay của từng dự án, xem [Một ngày với CRM](mot-ngay-voi-crm).

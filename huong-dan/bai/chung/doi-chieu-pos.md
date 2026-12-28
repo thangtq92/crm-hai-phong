@@ -4,7 +4,7 @@ hoi: Vì sao số ở POS Cake và CRM khác nhau?
 tom: Màn Đối chiếu chỉ ra đúng đơn nào lệch, lệch chỗ nào. Màn Đồng bộ cho biết đơn nào chưa sang được và nên làm gì.
 ai: quanly, giam_doc
 man: pos-doi-chieu, dong-bo
-tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/web/js/ket-noi.js
+tep: loi/web/js/pos-doi-chieu.js, loi/web/js/pos-dc-don.js, loi/crm/api_pos_doi_chieu.py, loi/crm/nguon/dc_so.py, loi/crm/nguon/dc_vi_sao.py, loi/crm/nguon/dc_theo.py, loi/web/js/dong-bo.js, loi/crm/api_day.py, loi/web/js/ket-noi.js
 tiep: noi-pos-cake, vi-sao-so-khac-nhau, ton-kho-dut-hang
 ---
 Hai nơi ra hai số doanh thu thì không ai dám quyết. Thay vì ngồi dò từng dòng, để CRM so từng đơn và chỉ ra đúng đơn cần sửa.
@@ -15,9 +15,10 @@ Hai màn dưới đây chỉ dùng được khi dự án đã nối POS Cake.
 
 :::hinh kho-doi-chieu Nhìn câu kết luận trước, rồi mới tới bảng
 ky | Khoảng ngày | Mỗi lần xem được tối đa {{loi/crm/api_pos_doi_chieu.py:TOI_DA}} ngày.
-kl | Câu kết luận | Xanh là khớp. Đỏ là có đơn lệch, kèm số đơn.
-tong | [[Tổng hai bên]] | Số đơn, tiền, phí giao, số món của POS Cake và CRM đặt cạnh nhau.
-lech | [[Chênh lệch]] | Dấu trừ là CRM ít hơn POS Cake.
+kl | Câu kết luận | Xanh là khớp. Đỏ là có đơn lệch, kèm số đơn chưa ai xử lý.
+tong | [[Tổng hai bên]] | Số đơn, tiền, phí giao, số món của POS Cake và CRM đặt cạnh nhau. Dấu trừ là CRM ít hơn.
+cau | [[Vì sao tổng tiền chênh]] | Mỗi nguyên nhân một dòng, cộng lại đúng bằng phần chênh.
+dai | 30 ngày gần nhất | Ô đỏ là ngày còn đơn lệch. Bấm để xem ngày đó.
 doc | [[Đọc lại]] | Bấm sau khi đã sửa để so lại từ đầu.
 :::
 
@@ -27,25 +28,37 @@ Kéo xuống phần [[Đơn lệch]] để xem từng đơn:
 loai | Loại lệch | Bấm để xem riêng một loại.
 thieu | [[Thiếu ở CRM]] | Đơn có ở POS Cake mà CRM chưa có.
 khac | Ô tô vàng | Đúng chỗ hai bên khác nhau: tiền, trạng thái, số món hoặc mã vận đơn.
+xl | [[Xử lý]] | [[Chưa xử lý]], [[Đang xử lý]] kèm tên người, hoặc [[Chấp nhận lệch]].
 :::
 
-Bấm vào một đơn để mở chi tiết. CRM nói thẳng [[Lệch ở đâu]], [[Vì sao]] và [[Nên làm gì]], kèm nút bấm ngay. Chỗ nào CRM chỉ đoán thì ghi rõ [[Phỏng đoán]].
+Bấm vào một đơn để mở chi tiết:
 
-- [[Kiểm lại đơn này]]: đọc lại đúng một đơn, không phải chờ đọc cả khoảng ngày.
-- [[Nhận xử lý]]: để người khác biết bạn đang lo đơn này.
-- [[Chấp nhận lệch]]: dùng khi lệch có lý do. Phải ghi lý do. Số đổi khác đi thì đơn tự mở lại.
+:::hinh kho-mot-don Một đơn lệch, đọc từ trên xuống
+o | [[Lệch ở đâu]] | Nói thẳng mục nào khác, khác bao nhiêu.
+vi | [[Vì sao]] | Chỗ nào CRM chỉ đoán thì ghi rõ [[Phỏng đoán]].
+lam | [[Nên làm gì]] | Từng bước, kèm nút bấm ngay.
+khac | [[Chỗ khác nhau]] | Hai cột đặt cạnh nhau, tô vàng phần khác.
+kiem | [[Kiểm lại đơn này]] | Đọc lại đúng một đơn, không phải chờ cả khoảng ngày.
+nhan | [[Nhận xử lý]] | Để người khác biết bạn đang lo đơn này.
+:::
 
-Hai bên đã khớp thì đơn tự đóng, không cần bấm gì.
+Lệch có lý do thì bấm [[Chấp nhận lệch]] và ghi lý do. Số đổi khác đi thì đơn tự mở lại. Hai bên đã khớp thì đơn tự đóng, không cần bấm gì.
+
+:::luu-y
+CRM chưa so tên, số điện thoại, địa chỉ người nhận, ghi chú, đơn vị vận chuyển và cửa hàng. Bấm [[Xem từng mục]] ở câu kết luận để biết những mục nào đã so.
+:::
 
 ## Lệch kiểu nào thì làm gì
 
 | Lệch | Làm gì |
 |---|---|
-| [[Thiếu ở CRM]] | Mở màn Kết nối, bấm nút ba chấm, chọn [[Đối chiếu lại 7 ngày]] |
-| [[Thiếu ở POS]], [[Chưa sang POS]] | Mở màn Đồng bộ POS, xem đơn đó vướng gì |
-| [[Khác tiền]], [[Khác món hàng]] | Hỏi người lên đơn xem bên nào đúng. POS Cake đúng thì mở đơn, bấm [[Lấy lại từ POS]] |
+| [[Thiếu ở CRM]] | Mở đơn, bấm [[Lấy đơn thiếu về]]. Chờ vài phút rồi bấm [[Kiểm lại đơn này]] |
+| [[Thiếu ở POS]] | Tìm mã đơn ở POS Cake, xem cả đơn đã xóa. Khách bỏ thì hủy đơn ở CRM, khách vẫn mua thì lên lại |
+| [[Chưa sang POS]] | Sửa chỗ POS Cake báo, rồi bấm [[Gửi lại sang POS]] |
+| [[Khác tiền]], [[Khác món hàng]] | Hỏi người lên đơn xem bên nào đúng. POS Cake đúng thì mở đơn, bấm [[Lấy lại từ POS]]. CRM đúng thì bấm [[So hai bên]] để ghi sang POS Cake |
 | [[Khác trạng thái]], [[Khác mã vận đơn]] | Thường POS Cake mới hơn vì nhận tin từ hãng. Mở đơn, bấm [[Lấy lại từ POS]] |
 | [[Đang chờ đồng bộ]] | Chưa cần làm gì, đơn vừa đổi. Vài phút sau bấm [[Đọc lại]] |
+| [[Khác nhưng đúng luật]], [[Đơn cũ giữ số CRM]], [[Khác thông tin phụ]] | Không phải làm gì, CRM để riêng và không tính là lệch |
 
 :::luu-y
 Lấy lại từ POS là bỏ số đang có trong CRM của đơn đó. Xem kỹ hai cột trước khi bấm.
@@ -54,7 +67,7 @@ Lấy lại từ POS là bỏ số đang có trong CRM của đơn đó. Xem k�
 ## Tìm nguyên nhân từ một con số
 
 - Bấm một dòng ở [[Tổng hai bên]] để xem đúng các đơn tạo nên số đó.
-- [[Vì sao tổng tiền chênh]]: mỗi nguyên nhân một dòng, cộng lại đúng bằng phần chênh.
+- Bấm một dòng ở [[Vì sao tổng tiền chênh]] để xem các đơn gây ra phần chênh đó.
 - [[Lệch ở mục nào]]: bấm một mục để lọc. CRM so từng món, nên khác size mà cùng tổng số món vẫn bắt được.
 - [[Số bán theo mã hàng]]: xem mã nào bán ra khác nhau, dễ làm lệch tồn kho.
 

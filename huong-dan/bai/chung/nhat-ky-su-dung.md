@@ -4,7 +4,7 @@ hoi: Làm sao biết nhân viên có dùng CRM thật không, và ai đã sửa 
 tom: Xem ai dùng bao lâu, vào từ đâu, đã sửa gì. Hỏi thăm đúng người thay vì nhắc cả đội.
 ai: quanly, giam_doc
 man: nhat-ky, cai-dat
-tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, loi/web/js/cai-dat.js
+tep: trung_tam/web/js/nhat-ky.js, trung_tam/su_dung.py, loi/web/js/cai-dat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: tai-khoan-du-an, ai-xem-duoc-gi
 ---
 Mua phần mềm mà nhân viên vẫn ghi sổ tay thì số trên CRM không tin được. Ngược lại, khi một đơn bị sửa hay một khách bị chuyển, bạn cần biết ai làm và lúc nào. Nhật ký trả lời cả hai câu.
@@ -50,6 +50,15 @@ la | [[Nơi mới]] | Người đó chưa vào từ mạng này trong 30 ngày t
 :::
 
 [[Ngoài giờ]] là vào trước {{trung_tam/su_dung.py:SOM}}:00 hoặc từ {{trung_tam/su_dung.py:MUON}}:00. Một nhãn riêng lẻ thường không sao, ví dụ nhân viên về quê. Gặp cả hai nhãn cùng lúc thì hỏi người đó. Không phải họ thì [đặt lại mật khẩu](tai-khoan-du-an) ngay.
+
+## Có ai mở hoặc xuất quá nhiều không
+
+CRM so mỗi người với chính họ các ngày trước. Ai bỗng mở, lật xem hoặc xuất nhiều hơn hẳn ngày thường thì Chủ hệ thống nhận chuông ngay trong ngày. CRM chỉ đếm số lượng, không ghi lại tên khách nào.
+
+1. Hỏi người đó đang làm gì. Phần lớn là việc thật, như gọi lại khách cũ theo danh sách.
+2. Không rõ lý do thì đăng xuất máy của họ ở [Cài đặt hệ thống](cai-dat-he-thong) và đặt lại mật khẩu.
+
+Có tệp Excel mà không biết từ đâu ra thì mở trang [[Nguồn tệp]] trong tệp, có ghi ai xuất và lúc nào.
 
 ## Ai đã sửa gì
 

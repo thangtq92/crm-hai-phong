@@ -1,4 +1,5 @@
 """Hợp đồng, phối hợp hai bên, nguồn lực, skill, hồ sơ dự án, chỉ số các kỳ cho /mau-dv/. Chạy sau viec_dv.py (xếp theo tên tệp). Lấy bộ dữ liệu mẫu của lõi, bỏ chữ (mẫu)."""
+import json
 import os
 import sqlite3
 import subprocess
@@ -19,5 +20,14 @@ def gieo(du_lieu):
     for b in BANG:
         c.execute(f"UPDATE {b} SET ten=REPLACE(ten,' (mẫu)','')")
     c.execute("UPDATE dv_ag SET dau_moi=REPLACE(dau_moi,' (mẫu)','')")
+    # Cổng đối tác: người phía khách không còn là người mẫu thì mới mời được, và có hợp đồng đã chia để xem như khách
+    c.execute('UPDATE dv_dt SET mau=0')
+    c.execute('UPDATE dv_hd SET chia=1 WHERE tt=1')
+    c.execute("UPDATE dv_hm SET link='https://vidu.vn/bo-cuc-lien-he',mo_ta='Bố cục trang liên hệ: bản đồ, biểu mẫu và ba số điện thoại' WHERE ten='Duyệt bố cục trang liên hệ'")
     c.commit()
     c.close()
+    t = sqlite3.connect(os.path.join(du_lieu, 'trung-tam', 'crm.db'), timeout=20)
+    r = t.execute("SELECT * FROM rieng WHERE khoa='cai_dat_ht'").fetchone()
+    t.execute("INSERT OR REPLACE INTO rieng VALUES('cai_dat_ht',?)", (json.dumps({**(json.loads(r[1]) if r else {}), 'cong_dt': 1}, ensure_ascii=False),))
+    t.commit()
+    t.close()

@@ -4,7 +4,7 @@ hoi: Nhân viên có xem được khách và số liệu của người khác kh
 tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám đốc xem mọi số mà không sửa, quản lý làm được tất cả.
 ai: quanly
 man: cai-dat
-tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js
+tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js, loi/crm/dau_vet.py
 tiep: tai-khoan-du-an, nhat-ky-su-dung, lam-video-phong-media
 ---
 Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấy phần cần cho việc của mình.
@@ -55,6 +55,8 @@ khong | [[Không làm được]] | Đọc kỹ dòng này. Việc nào người 
 - [[Xuất đơn hàng, báo cáo ra Excel]]: tắt thì mọi nút xuất đơn hàng, xuất bảng báo cáo đều ẩn. Bật mà không bật quyền Xuất danh sách khách thì tệp không có tên, số điện thoại, địa chỉ.
 - [[Giảm giá, duyệt xin giảm]]: không bị giới hạn mức giảm.
 - [[Duyệt kịch bản, duyệt chi video]]: sửa được mọi video và cho phép chi tiền làm video. Chỉ giao cho người chịu trách nhiệm ngân sách.
+
+Tệp Excel tải từ CRM luôn có trang [[Nguồn tệp]] ghi ai xuất, lúc nào. Hãy nói trước cho người được cấp quyền xuất biết điều này.
 
 ## Đổi vai trò cho một người
 

@@ -51,6 +51,7 @@ ngay | [[Phải đăng nhập lại sau]] | Dùng đều mỗi ngày cũng phả
 mk | [[Mật khẩu tối thiểu]] | Chỉ áp dụng cho mật khẩu đặt từ nay về sau.
 la | [[Báo khi đăng nhập ở máy lạ]] | Luôn bật, tin gửi cho chính người đó.
 may | [[Xem và đăng xuất]] | Xem mọi máy đang vào và đăng xuất máy không nhận ra.
+chan | [[Chặn truy cập lạ]] | Xem phần giải thích riêng bên dưới.
 :::
 
 :::luu-y
@@ -72,6 +73,8 @@ Cuối mục [[Đăng nhập và bảo mật]] có khung [[Chặn truy cập l�
 | [[Chặn]] | Người ở nước ngoài chỉ thấy một trang từ chối, không thấy cả trang đăng nhập |
 
 Nên để [[Chỉ ghi lại]] vài ngày, xem khối Bảo mật hôm nay ở [Sức khỏe hệ thống](suc-khoe-he-thong) có ai của mình bị tính là nước ngoài không, rồi mới chọn [[Chặn]]. CRM không cho bật Chặn khi chính bạn đang ở ngoài Việt Nam, để bạn không tự khóa mình.
+
+CRM cần một bảng địa chỉ mạng theo nước mới biết ai đang ở nước ngoài. Chưa có bảng này thì dòng [[Truy cập từ ngoài Việt Nam]] ghi phần này đang tắt và không chọn được mức. Khi đó hãy nhờ kỹ thuật nạp bảng.
 
 - **Có người đi công tác nước ngoài**: ở dòng [[Đi công tác nước ngoài]] bấm [[Mở cho một người]], chọn người và số ngày. Hết hạn thì tự đóng.
 - **Khách của dự án ở nước ngoài**: khi cổng đối tác đang bật thì có thêm dòng [[Khách đối tác ở ngoài Việt Nam]]. Ban đầu họ vẫn vào được cổng, CRM ghi lại ai vào từ nước nào ở ngay dòng đó. Chọn [[Chặn]] nếu dự án không có khách nào ở nước ngoài.

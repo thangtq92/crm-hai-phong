@@ -4,7 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong chín mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -76,6 +76,8 @@ Nút [[Xuất Excel]] ở đầu màn Đơn hàng (trên điện thoại nằm t
 3. Bấm [[Tải tệp .xlsx]]. Lần sau mở ra, CRM nhớ sẵn các cột vừa chọn.
 
 Quản lý bật [[Đặt làm cột mặc định cho cả dự án]] thì ai chưa tự chọn cột sẽ dùng bộ cột đó. Các bảng trong Báo cáo cũng xuất được: bấm nút mũi tên tải ở góc bảng.
+
+Tệp nào tải về cũng có thêm trang [[Nguồn tệp]], ghi [[Người xuất]], lúc nào, bao nhiêu dòng. Trang này nằm riêng nên không ảnh hưởng tới lọc hay cộng số.
 
 Không thấy nút là vai trò của bạn chưa được bật quyền xuất, hãy nhờ quản lý.
 

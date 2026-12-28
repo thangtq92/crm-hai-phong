@@ -4,7 +4,7 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js
+tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js
 tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
@@ -31,6 +31,8 @@ ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 
 Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
 
+Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
+
 ## Trong lúc gọi
 
 - Chưa quen lời thì dùng [Trợ lý cuộc gọi](goi-khach-voi-tro-ly), có câu mở đầu, câu hỏi và cách trả lời khi khách băn khoăn.
@@ -54,6 +56,14 @@ Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng v�
 
 - Nút dấu cộng ở giữa để thêm nhanh: lên đơn, thêm khách, thêm việc, tìm khách để gọi. Đang ở màn nào cũng bấm được. Vai chỉ xem thì không có nút này.
 - [[Thêm]] mở toàn bộ các màn còn lại.
+
+## Đang làm thì hiện dải "tự nối lại"
+
+Dải nhỏ này hiện khi CRM lên bản mới hoặc máy mất mạng. Cứ để nguyên màn, vài giây sau CRM tự nối lại. Chữ bạn đang nhập vẫn còn.
+
+:::luu-y
+Vừa bấm lưu mà dải hiện lên thì CRM không tự gửi lại, để khỏi ra hai đơn. Nối lại xong, xem đã có chưa rồi hãy bấm lại. Chờ quá 5 phút vẫn chưa được thì báo quản trị.
+:::
 
 ## Gửi cho đồng nghiệp đúng màn đang xem
 

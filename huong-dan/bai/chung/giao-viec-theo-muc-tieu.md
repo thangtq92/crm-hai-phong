@@ -1,19 +1,20 @@
 ---
 ten: Đặt mục tiêu quý và giao việc
 hoi: Giao việc rồi mà cuối tháng con số vẫn đứng yên thì sao?
-tom: Đặt vài con số cần đạt trong quý, giao việc phục vụ đúng con số đó, rồi mỗi tuần nhìn con số có nhích không.
+tom: Đặt vài con số cần đạt trong quý, chia xuống từng dự án, phòng, người, giao việc phục vụ đúng con số đó, rồi mỗi tuần rà lại một lần.
 ai: giam_doc, truong_nhom, quanly
 man: muc-tieu
-tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/mt-cay.js, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
+tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/mt_luu.py, trung_tam/mt_duyet.py, trung_tam/mt_ra.py, trung_tam/mt_cay.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/mt-cay.js, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/web/js/mt-chung.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
 tiep: viec-duoc-giao, nhin-ca-cong-ty
 ---
 Ai cũng bận mà doanh số không tăng, thường vì việc không gắn với con số nào. Màn Mục tiêu và việc nối hai thứ đó lại: mỗi việc phục vụ một kết quả, mỗi kết quả là một con số có đích.
 
 :::luong
-Mục tiêu | Điều muốn đạt trong quý, tối đa 3
-Kết quả | 2 tới 4 con số cho mỗi mục tiêu
+Mục tiêu | Điều muốn đạt trong quý, cả công ty tối đa 3
+Kết quả | Vài con số có đích cho mỗi mục tiêu
+Chia xuống | Phần của từng dự án, phòng, người
 Việc | Giao cho từng người, có hạn
-Mỗi tuần | Nhìn con số, đổi việc nếu số không nhích
+Mỗi tuần | Rà một lần, số không nhích thì đổi việc
 :::
 
 ## Chưa biết bắt đầu từ đâu thì làm theo mẫu
@@ -27,7 +28,7 @@ viec | Việc mẫu | Bấm để xem thế nào là xong, việc con và việc
 dung | [[Giao việc theo mẫu này]] | Mở phiếu đã điền sẵn. Bạn chọn người làm rồi mới giao.
 :::
 
-Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Con số trong mẫu là ví dụ, nhớ sửa đích cho hợp với mình.
+Chủ hệ thống và Giám đốc có thêm nút [[Đặt mục tiêu theo mẫu]]. Nút này mở hộp đặt mục tiêu đã điền sẵn. Con số trong mẫu là ví dụ, nhớ sửa đích cho hợp với mình.
 
 ## Bước 1: Đặt mục tiêu quý
 
@@ -35,42 +36,83 @@ Chủ hệ thống và Giám đốc đặt được. Mở tab [[Mục tiêu]], b
 
 :::hinh gv-dat Đặt một mục tiêu cùng các kết quả
 ten | [[Mục tiêu]] | Nói điều muốn đạt bằng lời, chưa cần con số.
+cap | [[Mục tiêu này của ai]] | Cả công ty, một dự án, một phòng hay một người.
+gop | [[Góp vào mục tiêu]] | Chọn mục tiêu lớn hơn mà mục tiêu này phục vụ.
 nguon | [[Lấy số từ đâu]] | Chọn số CRM tự lấy, hoặc [[Nhập tay]].
-dau | Đầu quý và đích | CRM điền sẵn mức quý trước nếu có. Đích thấp hơn đầu quý cũng được, ví dụ tỷ lệ hoàn.
-ai | [[Người đứng tên]] | Mỗi kết quả một người chịu trách nhiệm.
-goi | Dòng gợi ý | Cách tính và số quý trước, để đặt đích vừa sức.
+dich | [[Đích cuối kỳ]] | Tiền thì gõ 840tr hay 0,84 tỷ đều được. CRM ghi lại bên dưới nó hiểu là bao nhiêu.
+kieu | [[Kiểu đích]] | [[Đạt tới đích]], hoặc giữ một giới hạn như tỷ lệ hoàn không quá 12%.
 :::
 
-CRM tự lấy được: doanh số, số đơn bán, khách mới, doanh số từ khách mua lại, tỷ lệ đơn hoàn và hủy, việc chăm khách làm đúng hẹn, khách đã mua quay lại mua tiếp. Con số khác, như số video, thì người đứng tên tự nhập.
+1. Mỗi kết quả chọn một [[Người đứng tên]]. Muốn thêm kết quả thì bấm [[Thêm kết quả]].
+2. Đọc dòng gợi ý dưới mỗi kết quả: cách tính, số kỳ trước, số tới nay. Dựa vào đó để đặt đích vừa sức.
+3. Bấm [[Đặt mục tiêu]]. CRM thấy chỗ chưa ổn thì nói ra trước. Sửa, hoặc bấm lần nữa để vẫn lưu.
+
+Mỗi quý, cả công ty đặt tối đa 3 mục tiêu. Từng dự án, từng phòng, từng người cũng vậy. Mục tiêu đứng riêng của công ty hay dự án có 2 tới 4 kết quả. Mục tiêu của phòng, của người, hoặc góp vào mục tiêu khác thì một kết quả cũng được. Muốn đặt đích cho cả năm thì bấm [[Cả năm]] trước.
+
+### Con số nào CRM tự lấy
+
+| Loại dự án | CRM tự lấy được |
+|---|---|
+| Bán hàng | Doanh số, số đơn bán, khách mới, doanh số từ khách mua lại, tỷ lệ đơn hoàn hủy, việc chăm khách đúng hẹn, khách đã mua quay lại mua tiếp, giá trị một đơn, tiền quảng cáo trên doanh số, khách nhắn tin từ quảng cáo |
+| Dịch vụ | Hạng mục được nghiệm thu, làm xong đúng hạn, được duyệt ngay lần đầu, chỉ số cam kết với khách đạt mức |
+
+Con số khác, như số video, thì người đứng tên tự nhập. Mục tiêu của phòng, của người chỉ cộng phần họ làm ra, với số tách được theo người như doanh số, số đơn.
 
 :::vi-du
 Mục tiêu quý: bán được nhiều hơn cho khách đã mua. Ba kết quả: khách quay lại mua tiếp từ 8% lên 20%, việc chăm khách đúng hẹn từ 60% lên 90%, có 30 video khách thật chia sẻ.
 :::
 
-## Bước 2: Nhìn kết quả có kịp nhịp không
+### Trưởng phòng đề xuất mục tiêu
 
-:::hinh gv-muc-tieu Mục tiêu của quý
-vong | Phần trăm mục tiêu | Trung bình của các kết quả đã có số.
-thanh | Thanh và vạch đứng | Thanh là phần đường đã đi. Vạch là thời gian của quý đã qua. Thanh chưa tới vạch là đang chậm.
-nhan | Nhãn nhịp | Kịp nhịp, Hơi chậm hoặc Chậm nhiều.
-viec | Số việc | Bấm vào kết quả để xem các việc đang làm cho nó.
-giao | [[Giao việc]] | Giao thêm việc cho đúng kết quả này.
+Trưởng phòng và người quản lý trực tiếp có nút [[Đề xuất mục tiêu]] cho phòng mình, người mình quản lý. Giám đốc hoặc Chủ hệ thống bấm [[Duyệt]] thì mục tiêu mới có hiệu lực. Bấm [[Trả lại]] thì phải ghi cần sửa gì, người đề xuất sửa rồi gửi lại. Không ai tự duyệt đề xuất của mình.
+
+## Bước 2: Nhìn mục tiêu có kịp nhịp không
+
+:::hinh gv-muc-tieu Tab Mục tiêu
+ky | [[Cả năm]] | Đổi qua lại giữa mục tiêu quý và mục tiêu năm.
+loc | Bốn ô lọc | [[Của tôi]], [[Chậm nhịp]], [[Cần xử lý]], [[Chưa rà tuần này]]. Bấm lại để bỏ lọc.
+can | Khối [[Cần xử lý]] | Chỗ CRM thấy chưa ổn, như chậm nhiều, có con số mà chưa có việc nào.
+lam | Nút làm ngay | Bấm là tới đúng chỗ sửa, giao việc, chia tiếp hoặc rà.
+the | Một mục tiêu | Mục tiêu lớn ở trên, phần góp vào nằm bên dưới. Bấm để xem chi tiết.
+nhip | Thanh và vạch đứng | Thanh là phần đường đã đi, vạch là thời gian đã qua. Thanh chưa tới vạch là đang chậm.
 :::
 
-Tab [[Mục tiêu]] có hai cách xem:
-
-- [[Cây mục tiêu]]: mục tiêu của công ty ở trên, phần của từng dự án, phòng, người nằm bên dưới. Bấm một mục tiêu để xem mỗi ngày còn cần bao nhiêu, ước tính cuối kỳ và phần chia xuống còn thiếu bao nhiêu so với đích chung.
+- [[Cây mục tiêu]]: từ công ty xuống dự án, phòng, người.
 - [[Theo tuần]]: mục tiêu nào chậm, ai chưa rà, tuần tới làm gì. Dùng bảng này để họp đầu tuần.
 
-Mục [[Cần xử lý]] gom chỗ CRM thấy chưa ổn, như chậm nhiều so với nhịp hoặc có con số mà chưa có việc nào phục vụ.
+### Xem sâu một mục tiêu
 
-Phần trăm tính theo con số kết quả, không theo số việc đã làm. Xong hết việc mà số không nhích nghĩa là chọn sai việc, cần đổi cách làm.
+:::hinh gv-chi-tiet Chi tiết một mục tiêu
+duong | Góp vào đâu | Bấm để lên mục tiêu phía trên.
+can | [[Mỗi ngày còn cần]] | Để đạt đích thì từ nay mỗi ngày phải được bao nhiêu. So với số đang được mỗi ngày trong 28 ngày qua.
+uoc | [[Ước tính cuối kỳ]] | Giữ nhịp này thì cuối kỳ tới đâu.
+dau | [[Diễn biến]] | Đường thực tế so với kế hoạch, và đích của từng mốc.
+xich | [[Chậm ở đâu]] | So số khách, tỷ lệ chốt, giá trị đơn, hoàn để biết hụt chỗ nào.
+chia | [[Chia thêm]] | Chia phần cho dự án, phòng, người. CRM cho biết cộng lại còn thiếu bao nhiêu so với đích.
+:::
+
+Bấm nút ba chấm để sửa hoặc bỏ mục tiêu. Bỏ mục tiêu thì việc đã giao và các mục tiêu bên dưới vẫn còn.
+
+Phần trăm tính theo con số kết quả, không theo số việc đã làm. Xong hết việc mà số không nhích nghĩa là chọn sai việc, cần đổi cách làm. Kết quả kiểu giữ giới hạn không cộng vào phần trăm, nhưng vượt mức thì mục tiêu không còn được tính là kịp nhịp.
 
 Số tự lấy cập nhật khoảng 10 phút một lần. Hết quý, CRM cập nhật thêm {{trung_tam/mt_so.py:THEM_NGAY}} ngày vì đơn cuối quý còn có thể hoàn.
 
 :::quan-ly
 Điểm mục tiêu không tính vào lương. Gắn vào lương thì mọi người sẽ xin đặt đích thấp cho chắc.
 :::
+
+## Mỗi tuần rà một lần
+
+Ai chịu trách nhiệm một mục tiêu thì mỗi tuần gửi một phiếu ngắn, hạn 12 giờ trưa thứ Sáu. Bấm [[Rà của tôi]] trong [[Theo tuần]], hoặc nút nhắc ở Việc của tôi.
+
+:::hinh gv-ra Phiếu rà mục tiêu tuần
+tin | Ba mức | Xanh là [[Tự tin đạt]], vàng là [[Có thể trượt]], đỏ là [[Khó đạt, cần giúp]].
+vuong | [[Đang vướng gì, cần ai giúp]] | Chọn vàng hoặc đỏ thì phải ghi.
+toi | [[Tuần tới làm gì]] | Một, hai việc quan trọng nhất.
+gui | [[Gửi phiếu rà]] | Gửi rồi vẫn mở lại sửa được trong tuần.
+:::
+
+Báo đỏ thì quản lý trực tiếp thấy ngay để giúp sớm. Mục tiêu mới đặt trong tuần thì tuần sau mới phải rà.
 
 ## Bước 3: Giao việc
 
@@ -148,8 +190,9 @@ Số lần chậm mới dùng để theo dõi. CRM chưa tự trừ lương hay 
 
 | Nội dung | Ai thấy |
 |---|---|
-| Mục tiêu và phần trăm | Cả công ty |
-| Con số của một dự án | Người thuộc dự án, người đứng tên, Chủ hệ thống |
+| Mục tiêu và phần trăm của công ty, dự án, phòng | Cả công ty |
+| Mục tiêu cá nhân | Người đó, cấp trên của họ, người giữ mục tiêu phía trên, Giám đốc, Chủ hệ thống |
+| Con số của một dự án, lời ghi trong phiếu rà | Người thuộc dự án, người đứng tên, Chủ hệ thống |
 | Việc của một người | Chính họ, quản lý của họ, người giao, Giám đốc, Chủ hệ thống |
 | Việc có người phối hợp, việc được chia sẻ | Thêm những người đó |
 | Việc giao cho một nhóm chat | Thêm mọi người trong nhóm đó |

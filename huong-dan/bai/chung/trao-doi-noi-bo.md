@@ -26,6 +26,8 @@ xem | Chữ dưới tin của bạn | Bấm để xem ai đã xem, ai mới nh�
 3. Trả lời nhanh một tin thì bấm nút Trả lời của tin đó, trên điện thoại kéo tin sang phải. Câu trả lời mang theo đoạn trích của tin gốc. Chuyện cần bàn dài thì bấm nút Chủ đề, câu trả lời nằm riêng một chỗ, không chen vào chuyện khác của nhóm.
 4. Câu trả lời cả nhóm cần thấy thì tích [[Gửi cả vào nhóm]].
 
+Danh sách dài thì bấm [[Chưa đọc]] để chỉ xem chỗ có tin mới. Bấm tên một phần như Đã ghim, Nhóm, Nhắn riêng để thu gọn phần đó, chỗ có tin mới vẫn hiện. Có người đang soạn thì tên họ hiện ngay trên ô nhắn tin.
+
 Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm bên trái, có ảnh và tên. Tin nhắc tên bạn có nền vàng.
 
 Tin dài bao nhiêu cũng gửi được, tối đa 20.000 chữ. Tin dài tự thu gọn trong khung chat, bấm [[Xem thêm]] để đọc hết.
@@ -150,7 +152,7 @@ CRM không chặn được ảnh chụp màn hình hay việc gõ lại nội du
 
 Đang ở dự án nào, Chat chỉ hiện nhóm của dự án đó, nhóm chung công ty và nhắn riêng. Tìm kiếm, chủ đề, việc trong nhóm và nơi chuyển tiếp cũng theo luật này. Nhờ vậy mở màn hình cho khách hay đối tác xem thì không lộ tên nhóm của dự án khác.
 
-Bạn còn nhóm khác thì có dòng [[Nhóm ngoài dự án này]] kèm số tin mới. Bấm vào để mở ở Trung tâm, nơi hiện đủ mọi nhóm bạn đang ở.
+Bạn còn nhóm khác thì có dòng [[Nhóm ngoài dự án này]] kèm số tin mới. Bấm vào để mở ở Trung tâm, nơi hiện đủ mọi nhóm bạn đang ở. Tin báo nổi cũng chỉ ghi có tin mới ở nhóm ngoài dự án này, không nêu tên nhóm. Mở link tới một nhóm như vậy thì CRM mời bạn bấm [[Mở ở Trung tâm]].
 
 Nhóm chưa gắn dự án nhưng tên có nhắc tới một dự án thì CRM tạm coi là của dự án đó khi hiển thị. Luật chặn người ngoài chỉ có sau khi trưởng nhóm gắn dự án, nên hãy gắn sớm.
 

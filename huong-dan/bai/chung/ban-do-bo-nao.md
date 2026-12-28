@@ -67,7 +67,7 @@ Cách dùng chung:
 - Ở Cột quý và Dải dự án, kéo thẻ sang quý khác để chốt. Việc bạn đã chốt có hình ghim, còn lại là CRM gợi ý.
 - Trên điện thoại, bấm một quý để xem việc của quý đó. Muốn đổi quý thì mở việc rồi chọn ở [[Làm vào quý]].
 
-Quý nào có mục tiêu ở màn Mục tiêu và việc thì hiện số mục tiêu, bấm vào để mở.
+Quý nào có mục tiêu của công ty hoặc của dự án thì hiện số mục tiêu, bấm vào để mở. Mục tiêu của phòng và của từng người không đếm ở đây.
 
 ## Tra cứu: tìm tri thức
 

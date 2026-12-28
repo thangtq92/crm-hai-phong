@@ -82,7 +82,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 ## Nhận video về, duyệt, đăng
 
 1. Dựng xong, để video trên Drive rồi bấm [[Nhận video về]] và dán link. CRM giữ link, không giữ tệp video.
-2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ.
+2. Người duyệt mở link, ghi góp ý theo từng giây, rồi [[Yêu cầu sửa]] hoặc [[Duyệt video]]. Lúc duyệt phải trả lời hình, nhạc, giọng lấy từ đâu để tránh bị gỡ. CRM chưa báo chuông cho người duyệt, nên nhắn họ một câu.
 3. Bấm [[Đưa vào lịch đăng]]. Bài nằm ở lịch nội dung dạng nháp, duyệt và đăng như bài thường.
 
 ## Nhập số để biết kiểu nào thắng

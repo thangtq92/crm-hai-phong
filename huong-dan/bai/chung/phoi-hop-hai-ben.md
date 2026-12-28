@@ -5,7 +5,7 @@ tom: Mở màn Phối hợp mỗi sáng là thấy hai cột, chờ phía mình 
 ai: quanly, giam_doc, truong_nhom, marketing
 man: phoi-hop
 tep: loi/crm/dv_phoi.py, loi/crm/dv_yc.py, loi/crm/dv_yc_doc.py, loi/crm/dv_ma_tran.py, loi/crm/api_dv_phoi.py, loi/crm/api_dv_yc.py, loi/web/js/dv-phoi-hop.js, loi/web/js/dv-yeu-cau.js
-tiep: hop-dong-cam-ket, du-an-dich-vu, chi-so-cac-ky
+tiep: cong-doi-tac, hop-dong-cam-ket, du-an-dich-vu, chi-so-cac-ky
 ---
 Dự án chậm thường vì một việc nằm im mà bên này tưởng bên kia đang làm. Màn Phối hợp trả lời đúng một câu: việc đang nằm ở ai, từ bao giờ.
 
@@ -23,11 +23,13 @@ chep | [[Chép lời nhắc]] | Có sẵn danh sách việc đang chờ khách, 
 2. Việc ghi "chưa rõ ai" thì sửa ngay. Bấm vào, chọn người làm hoặc người duyệt.
 3. Sang cột khách, bấm [[Chép lời nhắc]], đọc lại rồi gửi. CRM không tự gửi gì cho khách.
 
+Ngày trễ phía mình tính từ hạn đặt lúc đầu. Lùi hạn thì phải ghi lý do, và số ngày đã trễ vẫn còn.
+
 Trên điện thoại hai cột nằm chồng nhau, bấm tên cột để đổi.
 
 ## Yêu cầu của khách
 
-Khách nhắn, gọi hay gửi mail nhờ việc gì thì bấm [[Ghi yêu cầu]] và chép đúng lời khách. Khách có tài khoản cổng đối tác thì tự gửi, yêu cầu hiện sẵn ở đây.
+Khách nhắn, gọi hay gửi mail nhờ việc gì thì bấm [[Ghi yêu cầu]] và chép đúng lời khách. Khách dùng [Cổng đối tác](cong-doi-tac) thì tự gửi, yêu cầu hiện sẵn ở đây.
 
 :::hinh ph-yeu-cau Danh sách yêu cầu
 them | [[Ghi yêu cầu]] | Ghi việc khách cần, ngày khách mong, mức gấp.
@@ -56,6 +58,7 @@ Làm xong hạng mục, yêu cầu hiện [[Cần báo khách]]. Bấm [[Xong, b
 1. Mở tab [[Người hai bên]], bấm [[Thêm người]] để ghi người quyết định, đầu mối, người duyệt chuyên môn phía khách.
 2. Chưa rõ chọn vai nào thì bấm [[Mỗi vai làm được gì]].
 3. Bấm một người để xem họ đang giữ việc nào. Người nghỉ việc thì bỏ khỏi danh sách, rồi gán lại việc của họ.
+4. Muốn khách tự vào xem và duyệt thì mời họ ngay trong hộp này, cách làm ở bài [Cổng đối tác](cong-doi-tac).
 
 ## Ma trận việc
 
