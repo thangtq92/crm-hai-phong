@@ -33,7 +33,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_doi_tac', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc', 'suc_khoe_so'):
+for _m in ('api_du_an', 'api_doi_tac', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'xem_tu_xa', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc', 'suc_khoe_so'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -419,7 +419,7 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
-        x.sau = self.sau
+        x.sau, x.khoa = self.sau, self.headers.get('Authorization') or ''
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
         with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, data) as lan:
             if lan.kq is not None:

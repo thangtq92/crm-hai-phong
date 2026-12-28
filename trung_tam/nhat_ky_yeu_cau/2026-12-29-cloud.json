@@ -154,5 +154,61 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "hoi",
+  "id": "cloud-2912-cloud-kem",
+  "luc": "2026-12-29T00:55",
+  "xong_luc": "2026-12-29T00:57",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "bạn đang làm gì tiếp đó, lên cloud xử lý kém hơn local máy tôi à",
+  "ket_qua": "Phần viết mã ngang nhau. Cloud thiếu khóa máy chủ nên chưa tự đưa lên và chưa xem được Sổ lỗi.",
+  "loai_vd": "gioi_han",
+  "van_de": "Cloud làm sót một lỗi ở nút Tổng hợp yêu cầu, phiên trên máy tìm ra trước khi lên bản.",
+  "giai_phap": "Cho một phiên khác đọc lại trước mỗi lần lên bản.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-29T00:57"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-mo-hai-cho",
+  "luc": "2026-12-29T00:57",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "sao 2 cái này không được, tôi cần làm gì để mở ra (đưa lên Golive, xem dữ liệu thật và Sổ lỗi từ cloud)\nBổ sung: Đồng ý cả hai",
+  "ket_qua": "Làm khóa chỉ đọc cho cloud xem Sổ lỗi, tốc độ, CPU, RAM. Ghi quy tắc cho cloud gộp vào bản chính khi kiểm đạt và máy chủ đã cài phần tự lấy bản.",
+  "loai_vd": "cho",
+  "van_de": "Khóa chỉ dùng được sau khi bản này lên trang chính. Dữ liệu khách vẫn để đóng.",
+  "giai_phap": "Khóa chỉ mở một đường đọc, dùng 90 ngày, đổi hoặc bỏ được ngay trong Sổ lỗi.",
+  "ma": "viec/xem-tu-xa",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T01:01"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   },
+   {
+    "ten": "Tạo khóa, nối cloud",
+    "luc": ""
+   }
+  ]
  }
 ]

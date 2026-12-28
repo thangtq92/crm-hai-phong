@@ -28,7 +28,7 @@ App.page('so-loi', {
           <td data-dv="lần"><span class="so">${fmt.so(s.lan)}</span>${toLan > 4 ? html`<i class="sl-vach"><u style="width:${Math.max(3, s.lan / toLan * 100)}%"></u></i>` : ''}<small class="mo sl-nho">${s.nay ? `Hôm nay ${fmt.so(s.nay)}` : ''}</small></td><td class="so ${s.nguoi ? '' : 'bo-dd'}" data-dv="người gặp">${s.nguoi || '–'}</td><td>${fmt.gio(s.cuoi)}</td>
           <td class="sl-tt"><span class="tt ${s.ten_tt === 'Chờ sửa mã' ? 'chu-y' : MAU[s.tt]}">${s.ten_tt}</span>${s.sua_ban ? html`<small class="mo sl-nho">Bản ${s.sua_ban}</small>` : s.ghi.startsWith('Tự sửa') ? html`<small class="mo sl-nho">Tự sửa</small>` : ''}</td></tr>`; })}</tbody></table>`
         : trong(tt === 'mo' ? 'Không có lỗi nào chưa sửa' : 'Chưa có lỗi nào ở mục này')}</div>
-      <p class="mo sl-ghi">CRM tự ghi khi phần mềm hỏng, gộp lỗi giống nhau. Không lưu tên, số điện thoại hay nội dung khách.</p>`);
+      <p class="mo sl-ghi">CRM tự ghi khi phần mềm hỏng, gộp lỗi giống nhau. Không lưu tên, số điện thoại hay nội dung khách.</p><div class="sl-khoa"></div>`); veKhoaXem($('.sl-khoa', el));
     on(el, 'click', '[data-tt]', b => di({ tt: b.dataset.tt === 'mo' ? '' : b.dataset.tt }));
     NS.ganHinh(el); on(el, 'click', '[data-loc-da]', b => di({ ma: b.dataset.locDa === q.ma ? '' : b.dataset.locDa }));
     on(el, 'change', '[name=ma]', s => di({ ma: s.value }));
