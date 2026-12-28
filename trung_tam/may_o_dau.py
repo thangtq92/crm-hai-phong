@@ -234,7 +234,7 @@ def bon(truoc, sau, kq, bot, tra):
     o = [dict(k='thoi_gian', ten='Thời gian mở màn', truoc=ms(a) if n else '', sau=ms(b) if n else '', giam=bool(n) and b < a,
               ct=f'Mở lần lượt {n} màn hay dùng. Kết quả giữ sẵn tới khi dữ liệu đổi.' if n else 'Chưa có màn nào được mở nhiều để tính sẵn.')]
     g = (truoc['crm'] or 0) - (sau['crm'] or 0)
-    da = f"Từ lúc mở máy CRM đã tự trả {_so(tra['lan'])} lần, cộng {_so(tra['mb'])} MB." if tra['lan'] else 'CRM tự trả mỗi 10 phút, hoặc khi vắng người 3 phút.'
+    da = f"Từ lúc mở máy CRM đã tự trả {_so(tra['lan'])} lần, cộng {_so(tra['mb'])} MB." if tra['mb'] >= 1 else 'CRM tự trả mỗi 10 phút, hoặc khi vắng người 3 phút.'
     o.append(dict(k='ram', ten='RAM của CRM', truoc=f"{_so(truoc['crm'])} MB" if truoc['crm'] else '', sau=f"{_so(sau['crm'])} MB" if sau['crm'] else '', giam=g > 0,
                   ct='Máy này không đo được, trên máy chủ chính sẽ có số.' if not sau['crm'] else f'Đã trả {_so(g)} MB cho máy. {da}' if g > 0 else
                   f'Không giảm: phần còn lại đang chứa chương trình và dữ liệu đang dùng. {da}'))
