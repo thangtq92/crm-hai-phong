@@ -33,7 +33,7 @@ CREATE INDEX IF NOT EXISTS canh_bao_mo ON canh_bao(dong, mo);
 NGUONG = {
     'cpu': ('CPU', '%', 75, 90, 30, 99, 5), 'ram': ('RAM', '%', 80, 92, 30, 99, 5), 'dia': ('Ổ đĩa', '%', 75, 90, 30, 99, 2), 'inode': ('Số tệp trên ổ', '%', 75, 90, 30, 99, 2),
     'ssl': ('Chứng chỉ https còn', 'ngày', 20, 7, 1, 60, 1), 'sao': ('Sao lưu gần nhất', 'giờ trước', 27, 30, 2, 240, 2), 'loi': ('Lượt mở hỏng trong 5 phút', 'lượt', 5, 20, 1, 1000, 2),
-    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1), 'tep': ('Tệp đang mở của một phần, so với tối đa', '%', 40, 70, 10, 95, 2),
+    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1), 'tep': ('Tệp đang mở của một phần, so với tối đa', '%', 40, 60, 10, 95, 2),
     'ram_tang': ('Bộ nhớ một phần tăng đều trong ba giờ', 'MB', 100, 300, 30, 1000, 5)}
 _khoa = threading.Lock()
 _luu = {}  # giờ -> [c2, c3, c4, c5, byte]

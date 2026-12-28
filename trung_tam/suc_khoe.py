@@ -203,7 +203,7 @@ def do_may():
     pid = {m.ma: m.p.pid for m in list(du_an._may.values()) if m.p and m.p.poll() is None} | {'trung-tam': os.getpid()}
     return dict(cpu=cpu, ram=round(ram, 1), dia=round(100 - o.free * 100 / o.total, 1), trao=trao, them=dict(
         ram_tong=round(tong), dia_con=round(o.free / 2**30, 1), dia_tong=round(o.total / 2**30, 1), inode=giam_sat.inode(), nhan=os.cpu_count(),
-        rieng={k: _rss(p) for k, p in pid.items()}, tep={k: soi_tien_trinh.tep_mo(p) for k, p in pid.items()}))
+        rieng={k: _rss(p) for k, p in pid.items()}, tep={k: soi_tien_trinh.tep_mo(p) for k, p in pid.items()}, vung={k: soi_tien_trinh.vung(p) for k, p in pid.items()}))
 
 
 # ---------- Kiểm nặng: mỗi ngày một lần, lúc vắng ----------

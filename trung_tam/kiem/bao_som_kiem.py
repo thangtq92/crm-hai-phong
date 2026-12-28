@@ -65,13 +65,20 @@ def vong(tep, n=2):
 
 kt('mức thường ngày không báo', vong({'trung-tam': [86, 1024], 'msmile': [15, 1024], 'tat': None}) == {}, keu)
 kt('quá 40% thì mở cảnh báo, chưa kêu chuông', vong({'trung-tam': [450, 1024]}) == {'tep-trung-tam': 'canh'} and not keu, keu)
-kt('quá 70% thì thành nguy và kêu chuông một lần', vong({'trung-tam': [800, 1024]}, 4) == {'tep-trung-tam': 'nguy'} and len(keu) == 1 and '800' in keu[0][1], keu)
+kt('quá 60% thì thành nguy và kêu chuông một lần', vong({'trung-tam': [620, 1024]}, 4) == {'tep-trung-tam': 'nguy'} and len(keu) == 1 and '620' in keu[0][1], keu)
 kt('ổn lại thì tự đóng', vong({'trung-tam': [80, 1024]}, 3) == {})
 luc = dt.datetime.now()
 c.executemany('INSERT OR REPLACE INTO may VALUES(?,?,?,?,?,?)', [((luc - dt.timedelta(minutes=180 - i)).isoformat()[:16], 1, 1, 1, 0, json.dumps({'rieng': {'msmile': 100 + i * 2}})) for i in range(1, 180)])
 kt('bộ nhớ tăng mãi thì mở cảnh báo', vong({}, 5).get('ram_tang-msmile') in ('canh', 'nguy'), vong({}, 0))
 
 # ---------- Đọc sổ của chương trình trông ----------
+os.makedirs(os.path.join(tam, 'pv', '7'))
+with open(os.path.join(tam, 'pv', '7', 'maps'), 'w') as f:  # vùng chính, một vùng của luồng (kèm phần chưa dùng), một mảng lớn lệch mốc, một thư viện
+    f.write('55d000000000-55d000900000 rw-p 00000000 00:00 0                          [heap]\n7f8c00000000-7f8c01200000 rw-p 00000000 00:00 0 \n7f8c01200000-7f8c04000000 ---p 00000000 00:00 0 \n'
+            '7f8c20001000-7f8c20300000 rw-p 00000000 00:00 0 \n7f8c30000000-7f8c30300000 rw-p 00001000 08:01 12 /usr/lib/x.so\n')
+kt('đếm đúng vùng RAM riêng của luồng, máy không có /proc thì để trống', st.vung(7, os.path.join(tam, 'pv')) == 1 and st.vung(8, os.path.join(tam, 'pv')) is None)
+vr = lambda **v: [m for m in st.muc_kiem(dict(them={'vung': v}), {'a': 'Dự án A'}) if m[1].startswith('Giới hạn RAM')]  # noqa: E731
+kt('giới hạn RAM chưa có hiệu lực thì nói rõ ở đâu', vr(a=1, b=2)[0][0] == 'tot' and vr(a=16, b=1)[0][0] == 'canh' and 'Dự án A 16 vùng' in vr(a=16, b=1)[0][2] and not vr(a=None))
 kt('máy không cài thì không có mục, không báo gì', st.nguoi_canh() == {} and not [m for m in st.muc_kiem(may({}), {}) if m[1].startswith('Tự mở lại')])
 os.makedirs(os.path.join(tam, 'canh'))
 gio = lambda phut: (dt.datetime.now() - dt.timedelta(minutes=phut)).isoformat(timespec='seconds')  # noqa: E731
