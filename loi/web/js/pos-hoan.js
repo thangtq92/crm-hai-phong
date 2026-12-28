@@ -117,7 +117,7 @@
       on(than, 'click', '[data-90]', () => st.di(ky.q('90')));
       if (!t.don) return ve(than, html`<section class="khoi">${trong(`${st.tu === st.den ? 'Ngày này' : 'Kỳ này'} chưa có đơn nào giao xong hay hoàn`, 'Tỷ lệ hoàn tính trên đơn đã có kết quả. Đơn còn đang giao thì chưa tính, chọn kỳ dài hơn để có số.', html`<div class="nhom-nut giua-nut">${st.ky === '90' ? '' : html`<button type="button" class="nut chinh" data-90>Xem 90 ngày</button>`}${App.duocVao('pos-hoan') ? html`<a class="nut" href="#pos-hoan">Mở màn Hàng hoàn</a>` : ''}</div>`)}</section>`);
       const tyLe = r => r.it ? html`<span class="mo">ít đơn</span>` : BD.oVach(html`<b>${fmt.pt(r.hoan, r.don)}</b>`, r.hoan, r.don), trongKy = BCB.trong('Không có đơn nào hoàn trong kỳ này.');
-      const so = [{ ten: 'Đơn', phai: 1, v: r => fmt.so(r.don), csv: r => r.don }, { ten: 'Hoàn', phai: 1, v: r => fmt.so(r.hoan), csv: r => r.hoan }, { ten: 'Hoàn trên đơn xong', phai: 1, v: tyLe, csv: r => r.it ? 'ít đơn' : fmt.pt(r.hoan, r.don) }];
+      const so = [{ ten: 'Đơn', phai: 1, v: r => fmt.so(r.don), csv: r => r.don }, { ten: 'Hoàn', phai: 1, v: r => fmt.so(r.hoan), csv: r => r.hoan }, { ten: 'Hoàn trên đơn xong', phai: 1, v: tyLe, csv: r => r.it ? 'ít đơn' : Math.round(r.hoan / r.don * 1000) / 10 }];
       const cot = ten => [{ ten, v: r => r.ten }, ...so, { ten: 'Tiền hoàn', phai: 1, an: 1, v: r => BD.tienGon(r.tien), csv: r => r.tien }], mon = { ten: 'Món trả', phai: 1, an: 1, v: r => fmt.so(r.mon), csv: r => r.mon };
       const COT = { san_pham: [{ ten: 'Sản phẩm', v: r => r.ten }, ...so, mon], bien_the: [{ ten: 'Sản phẩm', v: r => r.ten }, { ten: 'Màu', v: r => r.mau_sac || '–' }, { ten: 'Size', v: r => r.size || '–' }, ...so, mon],
         cua_hang: cot('Cửa hàng'), van_chuyen: cot('Đơn vị vận chuyển'), tinh: cot('Tỉnh'), nhan_vien: cot('Nhân viên'),
@@ -143,7 +143,7 @@
           ${bang('van_chuyen', 'r6', 'Đơn vị vận chuyển')}${bang('tinh', 'r6', 'Tỉnh')}${bang('nhan_vien', '', 'Nhân viên')}
         </div>`);
       for (const h of $$('[data-bang]', than)) { const k = h.dataset.bang; if (d[k].length) App.chiaTrang(h, d[k], ds => BCB.bang(COT[k], ds)); else ve(h, BCB.trong('Chưa có đơn nào ghi rõ sản phẩm.')); }
-      BCB.ganTai(than, st, Object.fromEntries(Object.entries(COT).map(([k, c]) => [k, ['hoan-theo-' + k.replace('_', '-'), c, d[k]]])));
+      BCB.ganTai(than, st, Object.fromEntries(Object.entries(COT).map(([k, c]) => [k, ['hoan-theo-' + k.replace('_', '-'), c.map(x => x.v === tyLe ? { ...x, ten: x.ten + ' (%)' } : x), d[k]]])));
     },
   });
 })();

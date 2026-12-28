@@ -15,15 +15,15 @@
     async ve(than, st) {
       const d = await api.get('/api/bao_cao/san_pham', { tu: st.tu, den: st.den, owner: st.owner });
       const { nay, truoc } = d.tong, soNgay = d.ngay.length, coDon = nay.mon > 0, trongKy = BCB.trong('Chưa có đơn trong kỳ này.');
-      const DV = App.meta.du_an.don_vi, DVH = hoa(DV), cotMa = d.sp.filter(s => s[0] !== '*'); /* '*' = các mã còn lại, chỉ có ở biểu đồ */
+      const DV = App.meta.du_an.don_vi, DVH = hoa(DV), SL = DVH === 'Sản phẩm' ? 'Số lượng' : DVH, cotMa = d.sp.filter(s => s[0] !== '*'); /* '*' = các mã còn lại, chỉ có ở biểu đồ */
       const mon1 = nay.so_don ? nay.mon / nay.so_don : 0, mon0 = truoc.so_don ? truoc.mon / truoc.so_don : 0, sc = t => t.mon ? t.su_co / t.mon * 100 : null;
       const suCo = [...d.bang.filter(r => r.su_co.so).map(r => ({ ma: r.ma, ten: r.ten, mon: r.mon, ...r.su_co })), ...(d.su_co_nhieu.so ? [{ ten: 'Nhiều sản phẩm', ...d.su_co_nhieu, mon: null }] : [])].sort((x, y) => y.so - x.so);
       const COT = {
-        sp: [{ ten: 'Sản phẩm', v: tenSP, csv: r => r.ten }, { ten: DVH, phai: 1, v: r => html`<b>${fmt.so(r.mon)}</b>`, csv: r => r.mon }, { ten: 'Tiền', phai: 1, v: r => tr(r.tien), csv: r => r.tien }, ...(d.nhieu_ma ? [{ ten: 'Đơn', phai: 1, an: 1, v: r => fmt.so(r.don), csv: r => r.don }] : []), { ten: 'So kỳ trước', phai: 1, v: r => doiKy(r.mon, r.truoc) || '–', csv: r => r.truoc }],
+        sp: [{ ten: 'Sản phẩm', v: tenSP, csv: r => r.ten }, { ten: SL, phai: 1, v: r => html`<b>${fmt.so(r.mon)}</b>`, csv: r => r.mon }, { ten: 'Tiền', phai: 1, v: r => tr(r.tien), csv: r => r.tien }, ...(d.nhieu_ma ? [{ ten: 'Đơn', phai: 1, an: 1, v: r => fmt.so(r.don), csv: r => r.don }] : []), { ten: 'So kỳ trước', phai: 1, v: r => doiKy(r.mon, r.truoc) || '–', csv: r => r.truoc }],
         kieu: [{ ten: 'Kiểu mua', v: r => r.ten }, { ten: 'Đơn', phai: 1, v: r => fmt.so(r.so_don) }, { ten: 'Tiền hàng mỗi đơn', phai: 1, v: r => r.so_don ? fmt.tien(Math.round(r.tien / r.so_don)) : '–' },
           { ten: `${DVH} mỗi đơn`, phai: 1, an: 1, v: r => r.so_don ? motSo(r.mon / r.so_don) : '–' }, { ten: 'So kỳ trước', phai: 1, an: 1, v: r => doiKy(r.so_don, r.truoc) || '–' }],
         toHop: [{ ten: 'Mua cùng nhau', v: r => hoa(r.ten) }, { ten: 'Đơn', v: r => r.so_don }, { ten: 'Tiền hàng', v: r => r.tien }],
-        suCo: [{ ten: 'Sản phẩm', v: tenSP, csv: r => r.ten }, { ten: 'Sự cố', phai: 1, v: r => fmt.so(r.so), csv: r => r.so }, { ten: 'Nặng', phai: 1, v: r => r.nang ? html`<span class="qua-han">${r.nang}</span>` : '0', csv: r => r.nang }, { ten: 'Đang xử lý', phai: 1, an: 1, v: r => fmt.so(r.dang_mo), csv: r => r.dang_mo }, { ten: `Trên 100 ${DV}`, phai: 1, v: r => r.mon ? motSo(r.so / r.mon * 100) : '–' }],
+        suCo: [{ ten: 'Sản phẩm', v: tenSP, csv: r => r.ten }, { ten: 'Sự cố', phai: 1, v: r => fmt.so(r.so), csv: r => r.so }, { ten: 'Nặng', phai: 1, v: r => r.nang ? html`<span class="qua-han">${r.nang}</span>` : '0', csv: r => r.nang }, { ten: 'Đang xử lý', phai: 1, an: 1, v: r => fmt.so(r.dang_mo), csv: r => r.dang_mo }, { ten: `Trên 100 ${DV}`, phai: 1, v: r => r.mon ? motSo(r.so / r.mon * 100) : '–', csv: r => r.mon ? Math.round(r.so / r.mon * 1000) / 10 : null }],
       };
       const muc = BCB.muc(soNgay), cacMuc = BCB.cacMuc(soNgay);
       const cotSP = n => cotMa.map(([k]) => pt(n.co[k] || 0, n.so_don)), soLai = [{ ten: `Đơn đầu (${fmt.so(d.dau.so_don)})`, so: cotSP(d.dau) }, { ten: `Mua lại (${fmt.so(d.lai.so_don)})`, so: cotSP(d.lai) }];
@@ -69,7 +69,7 @@
       on(than, 'click', '[data-gop]', b => { BCB.mucXem = b.dataset.gop; BCB.bamTab(than, b); veChinh(BCB.mucXem); });
       on(than, 'click', '[data-theo]', b => { theo = b.dataset.theo; BCB.bamTab(than, b); veChinh(BCB.muc(soNgay)); });
       if (d.lai.so_don) BD.cot($('[data-lai]', than), { nhan: cotMa.map(s => s[1]), loat: soLai, dang: 'pt', cao: 200 });
-      const cotCSV = COT.sp.map(c => c.ten === 'So kỳ trước' ? { ...c, ten: `${DVH} kỳ trước` } : c);
+      const cotCSV = COT.sp.map(c => c.ten === 'So kỳ trước' ? { ...c, ten: `${SL} kỳ trước` } : c);
       BCB.ganTai(than, st, { sp: ['san-pham', cotCSV, d.bang], toHop: ['to-hop-mua', COT.toHop, d.to_hop], suCo: ['su-co-theo-san-pham', COT.suCo, suCo] });
     },
   });

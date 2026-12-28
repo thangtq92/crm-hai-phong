@@ -74,7 +74,9 @@
   App.xuatBang = async ({ ma, ky, cot, ds }) => {
     if (!ds.length) return App.toast('Chưa có số để xuất', 'loi');
     try {
-      const d = await api.get('/api/xuat/cot', { bang: ma }), lay = new Map(cot.map(c => [c.ten || 'Mục', c.csv || c.v]));
+      const d = await api.get('/api/xuat/cot', { bang: ma }), lay = new Map();
+      /* Hai cột trùng tên (hai chiến dịch cùng tên) thì đánh số, không để cột sau đè mất cột trước */
+      for (const c of cot) { const goc = c.ten || 'Mục'; let ten = goc; for (let i = 2; lay.has(ten); i++) ten = `${goc} (${i})`; lay.set(ten, c.csv || c.v); }
       const o = v => typeof v === 'number' || v == null ? v : String(v);
       hop({
         bang: ma, cot: [...lay.keys()].map(k => ({ k, ten: k, nhom: '', san: 1 })), nho: d, phu: `${fmt.so(ds.length)} dòng của bảng đang xem.`,
