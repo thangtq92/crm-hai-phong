@@ -20,6 +20,13 @@ def _luat(ok):
         ok('nhận ra: ' + cau, loai in chat_nhac.loai(cau), chat_nhac.loai(cau))
     for cau in ('Mẫu này chất lụa hả em', 'Chat lua a shop', 'Có hàng hồng không', 'hang gia bao nhieu', 'Chưa được em ơi, để chị xem', 'Đặt qua đây luôn được không', 'Trả tiền khi nhận hàng nhé', 'Chị 52kg mặc size gì', 'Lấy cho chị 2 bộ đỏ đô size M', 'Bầu mặc size nào vừa', 'Ship cho chị mai nhé', 'Đổi size được không em', '', None):
         ok(f'không nhắc nhầm: {cau}', chat_nhac.loai(cau) == [], chat_nhac.loai(cau))
+    for cau in ('Có được kiểm tra hàng không em', 'Cho kiểm tra lại hàng trước khi nhận nhé', 'Chị to cao mặc size gì', 'chi to cao mac size gi', 'Dạ đây ạ', 'da day em', 'Vải da dày hay mỏng', 'Có hai màu à em', 'chi co hai be gai',
+                'Có mẫu nào khác anh xem với', 'Màu hồng đúng mẫu không em', 'Mặc cả ngày có nóng không', 'Chân quá ngắn mặc được không', 'Mặt dây có chắc không', 'Mặc đi ưng lắm', 'Đọc hai tin trên chưa em'):
+        ok(f'câu hỏi mua bình thường thì không giấu câu soạn: {cau}', chat_nhac.loai(cau) == [], chat_nhac.loai(cau))
+    for cau, loai in (('Có giảm không shop', 'giam_gia'), ('giam di em', 'giam_gia'), ('Giảm nữa đi', 'giam_gia'), ('Mặc cả được không', 'giam_gia'), ('Đợi mãi không thấy trả lời', 'buc'), ('Chị sẽ tố cáo shop', 'buc'), ('Chán quá', 'buc'), ('chan qua', 'buc'), ('Đồ mất dạy', 'buc'),
+                      ('Đặt cả tuần chưa thấy giao', 'khieu_nai'), ('Hàng khác ảnh quá', 'khieu_nai'), ('hang khac hinh', 'khieu_nai'), ('Hông giống hình', 'khieu_nai'), ('Mặc một lần đã rách', 'khieu_nai'), ('muon tra hang', 'khieu_nai'),
+                      ('Có hại da không', 'suc_khoe'), ('co hai khong em', 'suc_khoe'), ('Đau dạ dày dùng được không', 'suc_khoe'), ('Dạ dày yếu có dùng được không', 'suc_khoe'), ('Bị dị ứng', 'suc_khoe'), ('di ung', 'suc_khoe')):
+        ok('vẫn nhận ra: ' + cau, loai in chat_nhac.loai(cau), chat_nhac.loai(cau))
     g = ai_soan.giong
     ok('trùng hẳn, chỉ khác hoa thường, dấu câu, khoảng trắng là 100', g(CAU, CAU.upper().replace(',', ' ') + ' ♥!') == 100)
     ok('sửa vài chữ thì giống nhiều, câu khác thì giống ít', ai_soan.SUA <= g(CAU, SUA) < 100 and g(CAU, KHAC) < ai_soan.SUA, (g(CAU, SUA), g(CAU, KHAC)))
