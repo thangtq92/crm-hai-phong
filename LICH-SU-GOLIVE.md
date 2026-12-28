@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.76 (đang chạy)** | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
+| **3.77 (đang chạy)** | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
+| 3.76 | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
 | 3.75 | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
 | 3.74 | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
 | 3.73 | 28/12/2026 12:18 | Bản đồ bộ não: bốn bối cảnh để chọn; Roadmap làm lại với ba kiểu trình bày | g2d389a34 |
@@ -104,6 +105,35 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.77, 28/12/2026 18:03
+
+**Cập nhật**
+- Giảm RAM: mỗi phần của CRM trả bộ nhớ thừa về cho máy chủ khi rảnh. Đo trên máy thử, cùng lượng việc: từ 261 xuống 211 MB, riêng Msmile từ 111 xuống 88 MB.
+- Sao lưu nén chặt hơn: 7,9 xuống 5,1 MB mỗi bản trên cùng dữ liệu.
+- Sức khỏe hệ thống: thêm phần chỉ rõ RAM và ổ đĩa đang nằm ở đâu, và khối Bảo mật hôm nay.
+- Toàn cảnh, Văn phòng 5D, Tăng tắt camp, số Facebook mở nhanh hơn nhờ dùng lại số đã tính.
+- Cài đặt hệ thống có mục Chặn truy cập lạ: truy cập từ ngoài Việt Nam, máy quét và máy AI, khách đối tác ở nước ngoài. Cả ba ban đầu chỉ ghi lại, chưa chặn ai.
+- Chưa đăng nhập thì chỉ tải được trang đăng nhập, không tải được mã giao diện. Mã gửi xuống đã bỏ chú thích.
+- Mật khẩu được cất bằng cách băm mạnh hơn, tự nâng dần khi đăng nhập từ bảy ngày sau bản này. Người dùng không phải làm gì.
+- Tệp Excel ghi ai xuất, lúc nào. Chủ hệ thống có chuông khi ai đó mở hoặc xuất dữ liệu nhiều khác thường.
+
+**Đã sửa lỗi**
+- Gửi tệp quá lớn hoặc không đủ quyền thì có lúc chỉ thấy mất mạng. Nay luôn thấy đúng lý do bị từ chối.
+- Tăng tốc ở một dự án báo không ghi được dữ liệu.
+- Màn hình bị từ chối quyền vẫn hỏi lại máy chủ liên tục. Nay thôi hỏi sau lần đầu.
+
+**Lỗi phát hiện, chưa sửa**
+- Chưa phân biệt được trong và ngoài nước, vì chưa có bảng địa chỉ theo nước. Chờ chủ hệ thống đồng ý tải.
+- Mỗi lần lên bản mới, máy chủ tự soi chất lượng mã, dùng thêm khoảng 240 MB RAM trong khoảng một phút rồi trả lại.
+- Chuông báo việc của chính mình vẫn ghi tên dự án có việc đó, kể cả khi đang mở dự án khác.
+
+**Nguy cơ còn lại**
+- Kẻ xấu dùng mạng riêng ảo hoặc máy ở Việt Nam thì chặn theo nước không có tác dụng. Chưa có đăng nhập hai lớp.
+- Người đã đăng nhập vẫn đọc được mã giao diện. Rút gọn chỉ làm khó đọc hơn.
+- Bật mức Chặn quá sớm có thể chặn nhầm người của mình. Nên xem danh sách ghi lại 3 đến 7 ngày trước.
+- Lùi về bản cũ hơn 3.77 thì bản sao lưu kiểu nén mới không hiện trong danh sách khôi phục, tệp vẫn còn.
+- Bản quay lại: `/root/truoc-gda41f3d3.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.76, 28/12/2026 17:13
 
