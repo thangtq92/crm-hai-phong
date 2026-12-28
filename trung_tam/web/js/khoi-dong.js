@@ -60,6 +60,7 @@ App.mo = async () => {
   if (LINK_MAN) { const [, khu, man] = LINK_MAN; return location.replace(({ admin: '/admin#', toi: '/?o=1#' }[khu] || `/${khu}/#`) + man + location.search); }
   if (QT && !App.laQT()) return location.replace('/'); /* vừa đăng nhập ở /admin bằng tài khoản nhân viên */
   _cua = await api.get('/tt/api/cua-toi');
+  if (App.me.khach && !QT && App.la('chu') && !_cua.ds.length && !location.hash && !q.has('o')) return location.replace('/admin#du-an'); /* công ty thuê chưa có dự án: mở thẳng chỗ tạo nhanh */
   const kia = MAN.includes(vaiTro) ? khuKia(vaiTro) : location.hash && !noi ? khuKia(location.hash) : '';
   if (kia) return location.replace(kia);
   const [, ma, manVe] = noi.match(VE) || [], dich = _cua.ds.find(d => d.ma === ma);

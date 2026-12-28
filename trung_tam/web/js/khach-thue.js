@@ -17,44 +17,48 @@
     on(d, 'click', '[data-chep]', async () => { try { await navigator.clipboard.writeText(link); App.toast('Đã chép link'); } catch { $('input', d).select(); App.toast('Bấm Ctrl+C để chép'); } });
   };
 
-  const oGoi = (S, k = {}) => html`<div class="luoi">${o('Gói', chon('goi', S.goi, k.goi || 'thang'), { bat: true })}
-      ${o('Số người dùng', html`<input name="so_nguoi" type="number" class="so" min="1" max="500" inputmode="numeric" value="${k.so_nguoi || 5}">`, { bat: true, goi: 'Tính tài khoản đang mở. Đủ số thì không thêm được nữa' })}
+  const oGoi = (S, k = {}) => html`${App.GoiThue.o(S, k)}<div class="luoi">
       ${o('Dùng tới hết ngày', html`<input name="het_han" type="date" value="${k.het_han || cong(1)}">`, { bat: true, goi: 'Quá ngày này khách chỉ xem và tải, không mất dữ liệu' })}
       ${o('Người liên hệ', html`<input name="lien_he" maxlength="120" autocomplete="off" value="${k.lien_he || ''}" placeholder="Tên, số điện thoại">`)}
       ${o('Ghi chú', html`<textarea name="ghi_chu" rows="2" maxlength="500">${k.ghi_chu || ''}</textarea>`, { ca: true })}</div>`;
-  const doc = f => ({ ...f, so_nguoi: Math.round(+f.so_nguoi) || 0 });
+  const lay = (f, goi) => ({ ten: f.ten, het_han: f.het_han, lien_he: f.lien_he, ghi_chu: f.ghi_chu, ...goi() });
 
   const them = S => {
+    let goi;
     const d = App.modal({
       tieuDe: 'Thêm khách thuê', nut: 'Khởi tạo', than: html`<div class="luoi mot">${o('Tên công ty', html`<input name="ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Trà Hoa Sen">`, { bat: true, goi: 'Hiện ở trang đăng nhập, menu và logo của khách' })}
         <div class="o"><span>Tên miền<b class="bat"> *</b></span><div class="kt-mien"><input name="dau" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Phần đầu tên miền" placeholder="hoasen"><i>.${S.duoi}</i><button type="button" class="nut" data-kiem>Kiểm tên miền</button></div>
           <small>Tạo bản ghi tên miền trước ở nơi quản lý tên miền, rồi bấm Kiểm</small></div></div><div data-buoc></div>${oGoi(S)}`,
       luu: async f => {
-        const { dau, ...con } = doc(f), r = await api._goi(D + '/tao', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ ...con, mien: `${dau.trim()}.${S.duoi}` }), signal: AbortSignal.timeout(60000) });
+        const con = lay(f, goi), dau = f.dau, r = await api._goi(D + '/tao', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify({ ...con, mien: `${dau.trim()}.${S.duoi}` }), signal: AbortSignal.timeout(60000) });
         App.lamMoi(); setTimeout(() => hienLink(con.ten, r.link), 60);
       },
     });
+    goi = App.GoiThue.gan(d, S);
     on(d, 'click', '[data-kiem]', b => App.lam(b, async () => { const r = await api.get(`${D}/kiem?mien=${encodeURIComponent(`${$('[name=dau]', d).value.trim()}.${S.duoi}`)}`); if (d.isConnected) ve($('[data-buoc]', d), buoc(r.buoc)); }));
   };
-  const suaGoi = (S, k) => App.modal({ tieuDe: k.ten, nut: 'Lưu', than: html`<div class="luoi mot">${o('Tên công ty', html`<input name="ten" maxlength="40" value="${k.ten}">`, { bat: true, goi: 'Đổi tên thì CRM của khách mở lại trong vài giây' })}</div>${oGoi(S, k)}`,
-    luu: async f => { await api.post(D + '/sua', { id: k.id, ...doc(f) }); App.toast('Đã lưu'); App.lamMoi(); } });
+  const suaGoi = (S, k) => { let goi; const d = App.modal({ tieuDe: k.ten, nut: 'Lưu', than: html`<div class="luoi mot">${o('Tên công ty', html`<input name="ten" maxlength="40" value="${k.ten}">`, { bat: true, goi: 'Đổi tên thì CRM của khách mở lại trong vài giây' })}</div>${oGoi(S, k)}`,
+    luu: async f => { await api.post(D + '/sua', { id: k.id, ...lay(f, goi) }); App.toast('Đã lưu'); App.lamMoi(); } }); goi = App.GoiThue.gan(d, S, k); };
   const kiemLai = async k => { const d = App.modal({ tieuDe: k.mien, rong: 'nho', than: html`<div data-buoc><p class="mo">Đang kiểm tên miền…</p></div>` }); try { const r = await api.get(`${D}/kiem?id=${k.id}`); if (d.isConnected) ve($('[data-buoc]', d), buoc(r.buoc)); } catch (e) { if (d.isConnected) ve($('[data-buoc]', d), html`<p class="nhac do">${icon('canh')}<span>${e.message}</span></p>`); } };
 
   App.page('khach-thue', {
     ten: 'Khách thuê', icon: 'hop',
     async render(el, q, { conDung } = {}) {
+      const the = html`<div class="tab gach kt-the" role="group" aria-label="Phần xem">${[['', 'Khách'], ['goi', 'Gói và tính năng']].map(([v, t]) => html`<button type="button" data-the="${v}" aria-pressed="${String((q.the || '') === v)}">${t}</button>`)}</div>`;
+      on(el, 'click', '[data-the]', b => App.diToi('khach-thue', b.dataset.the ? { the: b.dataset.the } : {}));
+      if (q.the === 'goi') { el.onclick = null; return App.GoiThue.veBang(el, html`<div class="dau"><div><h1>Khách thuê phần mềm</h1><p>Mỗi gói gồm những tính năng nào, giá và mức dùng</p></div></div>${the}`); }
       const trang = +q.trang || 1, S = await api.get(`${D}?trang=${trang}&q=${encodeURIComponent(q.q || '')}`), dem = f => S.ds.filter(f).length;
       const dong = k => {
         const [mau, chu] = k.cho && k.tt !== 'cho' ? ['chu-y', 'Đang làm'] : TT[k.tt] || TT.moi;
         return html`<tr data-id="${k.id}"><td data-nhan="Công ty"><b>${k.ten}</b><small>${k.lien_he || 'Chưa ghi người liên hệ'}</small></td>
           <td data-nhan="Tên miền">${k.tt === 'chay' ? html`<a href="https://${k.mien}/" target="_blank" rel="noopener noreferrer">${ten(k.mien)}</a>` : ten(k.mien)}${k.tt === 'chay' && !k.kich_hoat ? html`<small>Chủ công ty chưa kích hoạt</small>` : ''}</td>
           <td data-nhan="Tình trạng"><span class="tt ${mau}">${chu}</span>${k.loi ? html`<small class="do-chu">${k.loi}</small>` : k.lau ? html`<small class="do-chu">Quá 5 phút chưa xong, xem lại máy chủ</small>` : ''}</td>
-          <td data-nhan="Người dùng" class="so">${k.nguoi ?? 0}/${k.so_nguoi}</td><td data-nhan="Gói">${k.ten_goi}</td><td data-nhan="Hạn dùng">${han(k)}<small>${ngay(k.het_han)}</small></td>
+          <td data-nhan="Người dùng" class="so">${k.nguoi ?? 0}/${k.so_nguoi}</td><td data-nhan="Gói">${k.ten_goi}<small>${k.tinh_nang.length}/${S.tinh_nang.length} tính năng${k.co_rieng ? ', chỉnh riêng' : ''}</small></td><td data-nhan="Hạn dùng">${han(k)}<small>${ngay(k.het_han)}</small></td>
           <td data-nhan="Dữ liệu" class="so">${byte(k.byte)}<small>${k.sao_luc ? `Sao lưu ${ngay(k.sao_luc.slice(0, 10)).slice(0, 5)}` : 'Chưa có bản sao'}</small></td>
           <td class="kt-nut"><button type="button" class="nut be" data-sua>Sửa gói</button><button type="button" class="nut-icon" data-them aria-label="Thao tác khác với ${k.ten}">${icon('ba_cham')}</button></td></tr>`;
       };
       const m = S.may, het = S.san_sang && m.nhan_them === 0;
-      ve(el, html`<div class="dau"><div><h1>Khách thuê phần mềm</h1><p>Mỗi công ty một CRM riêng, dữ liệu riêng</p></div><button type="button" class="nut chinh" data-moi ${S.san_sang ? '' : 'disabled'}>${icon('them')}Thêm khách</button></div>
+      ve(el, html`<div class="dau"><div><h1>Khách thuê phần mềm</h1><p>Mỗi công ty một CRM riêng, dữ liệu riêng</p></div><button type="button" class="nut chinh" data-moi ${S.san_sang ? '' : 'disabled'}>${icon('them')}Thêm khách</button></div>${the}
         ${!S.san_sang ? html`<p class="nhac vang">${icon('canh')}<span>Máy chủ chưa cài phần khởi tạo khách thuê nên chưa thêm khách được.</span></p>` : het ? html`<p class="nhac vang">${icon('canh')}<span>Máy chủ còn trống ${fmt.so(m.ram_trong)} MB bộ nhớ, chưa đủ cho khách mới. Nâng máy trước khi thêm.</span></p>` : ''}
         ${S.tong ? Tam.nhom({ nhan: 'Tình hình khách thuê', ds: [{ ten: 'Đang chạy', so: dem(k => k.tt === 'chay'), icon: 'xong', mau: 'la', phu: `trong ${S.tong} khách` }, { ten: 'Sắp hết hạn', so: dem(k => k.con >= 0 && k.con <= 7), icon: 'dong_ho', mau: 'cam', phu: 'trong 7 ngày tới' }, { ten: 'Quá hạn', so: dem(k => k.con < 0), icon: 'canh', mau: 'do', phu: 'chỉ xem được' },
           { ten: 'Nhận thêm được', so: m.nhan_them == null ? '–' : `${m.nhan_them}`, icon: 'hop', mau: 'xanh', phu: m.ram_trong ? `khách nhỏ, trống ${fmt.so(m.ram_trong)} MB` : 'ước tính' }] }) : ''}

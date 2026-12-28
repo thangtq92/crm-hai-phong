@@ -9,13 +9,16 @@ import os
 import re
 import secrets
 
+from . import tinh_nang
+
 MA = os.environ.get('HP_KHACH') or ''
 LA_KHACH = bool(MA)
 TEP = os.environ.get('HP_GOI') or ''
 NHAC = 7  # ngày
 # Phần của riêng công ty vận hành: khách thuê không có màn, gọi thẳng cũng không được
-CAM_API = ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu')
-CAM_MAN = {'khach-thue', 'so-loi', 'suc-khoe'}
+CAM_API = ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao')
+CAM_MAN = {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao'}
+SO_DU_AN = 2  # gói chưa ghi số dự án thì dùng mức này
 # Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người
 VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/')
 _nho = [None, {}]
@@ -44,7 +47,26 @@ def goi():
     """{ma, ten, goi, so_nguoi, het_han, con, chi_xem}. con: số ngày còn dùng, âm là đã quá hạn."""
     g = _tai()
     con = (dt.date.fromisoformat(g['het_han']) - dt.date.today()).days if g else -1
-    return {'ma': MA, 'ten': g.get('ten') or 'Công ty', 'goi': g.get('goi') or '', 'so_nguoi': g.get('so_nguoi', 0), 'het_han': g.get('het_han') or '', 'con': con, 'chi_xem': con < 0}
+    return {'ma': MA, 'ten': g.get('ten') or 'Công ty', 'goi': g.get('goi') or '', 'so_nguoi': g.get('so_nguoi', 0), 'het_han': g.get('het_han') or '', 'con': con, 'chi_xem': con < 0,
+            'ten_goi': g.get('ten_goi') or '', 'so_du_an': g['so_du_an'] if type(g.get('so_du_an')) is int else SO_DU_AN}
+
+
+def tinh_nang_co():
+    """Tính năng của gói. Tệp gói viết trước khi có phần này thì được dùng hết, để bản cập nhật không lấy mất thứ khách đang dùng."""
+    ds = _tai().get('tinh_nang')
+    return list(tinh_nang.DS) if ds is None else tinh_nang.sach(ds)
+
+
+def loc_man(ds):
+    """Bỏ các màn khách không có khỏi menu Trung tâm."""
+    if not LA_KHACH:
+        return ds
+    tat = CAM_MAN | tinh_nang.man_tat(tinh_nang_co())[1]
+    return [m for m in ds if m not in tat]
+
+
+def man_du_an_tat():
+    return sorted(tinh_nang.man_tat(tinh_nang_co())[0]) if LA_KHACH else []
 
 
 def cau_nhac():
@@ -66,6 +88,8 @@ def bi_chan(method, d):
         return None
     if d.startswith(CAM_API):
         return 404, 'Không có chức năng này'
+    if (k := tinh_nang.cua(d)) and k not in tinh_nang_co():
+        return 403, f'Gói đang dùng chưa có phần {tinh_nang.DS[k][1]}. Liên hệ đơn vị cung cấp phần mềm để thêm'
     if method == 'POST' and d != '/tt/api/cai' and not d.startswith(VAN_CHAY) and goi()['chi_xem']:
         return 403, 'Gói đã hết hạn nên chỉ xem và tải dữ liệu. Gia hạn xong là dùng tiếp được ngay, dữ liệu vẫn giữ nguyên'
     return None
@@ -80,6 +104,23 @@ def con_cho(d):
     if LA_KHACH and dang_dung(d) >= goi()['so_nguoi']:
         from .nen import Loi
         raise Loi(f"Gói đang dùng có {goi()['so_nguoi']} người, đã đủ. Khóa bớt người không dùng hoặc nâng gói", 403)
+
+
+def du_an_dang_mo(d):
+    return d.execute('SELECT COUNT(*) FROM du_an WHERE bat=1').fetchone()[0]
+
+
+def con_cho_du_an(d):
+    """Gọi trước khi tạo hoặc bật lại một dự án."""
+    if LA_KHACH and du_an_dang_mo(d) >= (n := goi()['so_du_an']):
+        from .nen import Loi
+        raise Loi(f'Gói đang dùng được {n} dự án, đã đủ. Tắt bớt dự án không dùng, hoặc liên hệ đơn vị cung cấp phần mềm để nâng gói', 403)
+
+
+def dau_tien():
+    """{ten, linh_vuc} của dự án làm sẵn lúc khách kích hoạt."""
+    g = _tai()
+    return {'ten': g.get('ten') or 'Dự án đầu tiên', 'linh_vuc': g.get('linh_vuc') or ''}
 
 
 def dung_link(ma):

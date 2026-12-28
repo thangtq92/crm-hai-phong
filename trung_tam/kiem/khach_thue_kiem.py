@@ -20,7 +20,7 @@ KHACH = os.environ.get('HP_KHACH_MA') or os.path.join(H, 'ban-cat', 'khach')
 os.environ.update(HP_DU_LIEU=P('var/lib/crm-hai-phong/du-lieu'), HP_DU_AN=P('var/lib/crm-hai-phong/du_an'), HP_KHACH_KQ=P('var/lib/crm-khach/_ket-qua'))
 sys.path.insert(0, H)
 from khach_chung import Nguoi, mo_khach  # noqa: E402
-from trung_tam import khach_thue as K, nen  # noqa: E402
+from trung_tam import api_du_an, goi_ban as B, khach_thue as K, linh_vuc, nen, tinh_nang as TN  # noqa: E402
 
 hong, so, MK = 0, 0, 'mat-khau-thu-2026'  # chỉ dùng trong thư mục tạm
 
@@ -76,13 +76,14 @@ shutil.copy(os.path.join(H, 'loi/crm/nhan.py'), P('opt/crm-hai-phong/loi/crm'))
 shutil.copytree(os.path.join(H, 'du_an', '_mau'), P('var/lib/crm-hai-phong/du_an/_mau'))
 nen.khoi_tao()
 K.khoi_tao()
+B.khoi_tao()
 uid = nen.chen(nen.db(), 'tai_khoan', dict(ten='Chủ', ten_dang_nhap='chu@thu.vn', vai_he_thong='chu'))
 het = (dt.date.today() + dt.timedelta(days=30)).isoformat()
-MOI = {'mien': 'hoasen.haiphongglobal.com', 'ten': 'Trà Hoa Sen', 'goi': 'thang', 'so_nguoi': 2, 'het_han': het}
+MOI = {'mien': 'hoasen.haiphongglobal.com', 'ten': 'Trà Hoa Sen', 'goi': 'toan_dien', 'so_nguoi': 2, 'so_du_an': 2, 'linh_vuc': 'thuc_pham', 'het_han': het}
 IP = '203.0.113.5'
 
 # ---------- Bàn điều hành, tên miền ----------
-kt('Mọi đường của Bàn điều hành chỉ mở cho Chủ hệ thống', all(r[1] == ('chu',) and not r[3] for (m, d), r in nen.ROUTES.items() if d.startswith('/tt/api/khach-thue')) and sum(d.startswith('/tt/api/khach-thue') for _, d in nen.ROUTES) == 6)
+kt('Mọi đường của Bàn điều hành chỉ mở cho Chủ hệ thống', all(r[1] == ('chu',) and not r[3] for (m, d), r in nen.ROUTES.items() if d.startswith('/tt/api/khach-thue')) and sum(d.startswith('/tt/api/khach-thue') for _, d in nen.ROUTES) == 9)
 kt('Chưa cài trên máy chủ thì không khởi tạo được', 'chưa cài' in loi_cua(K.tao, xx(MOI)) and not K.ds(xx({}))['san_sang'])
 open(P('etc/crm-khach/may-chu.json'), 'w').write(json.dumps({'ip': IP, 'duoi': ['haiphongglobal.com']}))
 kt('Ghi tình trạng máy chủ', crm('cap-nhat')[0] == 0 and K.ds(xx({}))['san_sang'], crm('cap-nhat'))
@@ -103,7 +104,7 @@ for m in ('crm.haiphongglobal.com', 'www.haiphongglobal.com', 'haiphongglobal.co
     kt(f'Tên miền không nhận: {m}', bool(loi_cua(K.tach_mien, m)))
 for t in ("A'B", 'A"B', 'A`B', 'A\\B', '<b>AB', '${x}', 'A{B}', 'A\nB', 'A/B', ' ', 'A', 'A' * 41):
     kt(f'Tên công ty không nhận: {t[:12]!r}', bool(loi_cua(K._doc_goi, {**MOI, 'ten': t})) or K._doc_goi({**MOI, 'ten': t})['ten'] == 'A' * 40)
-for o in ({'so_nguoi': 0}, {'so_nguoi': 501}, {'so_nguoi': True}, {'so_nguoi': '5'}, {'goi': 'x'}, {'het_han': 'mai'}, {'het_han': '2099-01-01'}):
+for o in ({'so_nguoi': 0}, {'so_nguoi': 501}, {'so_nguoi': True}, {'so_nguoi': '5'}, {'goi': 'x'}, {'goi': None}, {'so_du_an': 0}, {'so_du_an': '2'}, {'linh_vuc': 'la'}, {'linh_vuc': 5}, {'tinh_nang': 'chat'}, {'tinh_nang': ['la']}, {'tinh_nang': [1]}, {'het_han': 'mai'}, {'het_han': '2099-01-01'}):
     kt(f'Gói không nhận: {o}', bool(loi_cua(K._doc_goi, {**MOI, **o})))
 kq = K.tao(xx(MOI))
 LINK = kq['link'].partition('#kich-hoat=')[2]
@@ -144,7 +145,7 @@ def gui(*ds):
 
 
 GIA = ({'ma': '../../etc'}, {'ma': 'a;reboot'}, {'ma': 'root'}, {'ma': 'crm'}, {'ma': ['x']}, {'ten': 'x}\nabc.com {'}, {'ten': '$(id)'}, {'mien': 'xau.evil.com'}, {'mien': 'xau8.haiphongglobal.com {'}, {'mien': 'hoasen.haiphongglobal.com'},
-       {'viec': 'xoa'}, {'so_nguoi': 10**9}, {'goi': 1}, {'bam': 'x'}, {'het_han': "2027-01-01'"}, {'yc': '../x'}, {'viec': 'sua'}, {'viec': 'khoa'})
+       {'viec': 'xoa'}, {'so_nguoi': 10**9}, {'goi': 1}, {'bam': 'x'}, {'tinh_nang': 'chat'}, {'tinh_nang': ['a;b']}, {'tinh_nang': ['chat'] * 41}, {'so_du_an': 0}, {'so_du_an': True}, {'ten_goi': '$(id)'}, {'linh_vuc': '../x'}, {'het_han': "2027-01-01'"}, {'yc': '../x'}, {'viec': 'sua'}, {'viec': 'khoa'})
 ra, con = gui(*GIA)
 kt(f'Máy chủ từ chối cả {len(GIA)} yêu cầu giả', ' xong' not in ra and not con and sorted(os.listdir(P('etc/crm-khach'))) == ['hoasen.env', 'hoasen.json', 'may-chu.json', 'senvang.env', 'senvang.json']
    and len(os.listdir(P('etc/caddy/khach'))) == 2 and len(ra.strip().splitlines()) == len(GIA), ra)
@@ -182,6 +183,9 @@ try:
     kt('Link quá hạn: từ chối', la.post('/tt/api/cai', {**chu, 'link': LINK})[0] == 403)
     dat_goi('hoasen', kich_hoat=giu)
     r = a.post('/tt/api/cai', {**chu, 'link': LINK})
+    kt('Kích hoạt xong có sẵn dự án mang tên công ty, vào thẳng được', r[1].get('vao') == '/tra-hoa-sen/' and a.get('/tra-hoa-sen/api/me')[0] == 200 and a.get('/tra-hoa-sen/', tho=True)[0] == 200, r)
+    mt = a.get('/tra-hoa-sen/api/meta')[1]
+    kt('Dự án làm sẵn theo lĩnh vực đã chọn', 'Khẩu vị' in json.dumps(mt, ensure_ascii=False) and mt['du_an']['ten'] == 'Trà Hoa Sen', mt.get('du_an'))
     kt('Đúng link: chủ công ty tự tạo tài khoản', r[0] == 200 and a.get('/tt/api/toi')[1]['user']['vai'] == 'chu', r)
     kt('Link chỉ dùng một lần', la.post('/tt/api/cai', {**chu, 'ten_dang_nhap': 'khac@sen.vn', 'link': LINK})[0] == 403)
     b_.post('/tt/api/cai', {**chu, 'ten_dang_nhap': 'chu@vang.vn', 'link': LINK2})
@@ -194,8 +198,8 @@ try:
     kt('Tài khoản công ty A không đăng nhập được B', Nguoi(cb).post('/tt/api/vao', {'ten_dang_nhap': 'chu@sen.vn', 'mat_khau': MK})[0] != 200)
     kt('Danh sách người của B không có người của A', [n['ten_dang_nhap'] for n in b_.get('/tt/api/nhan-su')[1]['tk']] == ['chu@vang.vn'] if 'tk' in b_.get('/tt/api/nhan-su')[1] else 'chu@sen.vn' not in json.dumps(b_.get('/tt/api/nhan-su')[1]))
     q = a.get('/tt/api/toi')[1]['user']['quyen']
-    kt('Khách không có màn nội bộ của đơn vị vận hành', not {'khach-thue', 'so-loi', 'suc-khoe'} & set(q) and 'du-an' in q, q)
-    for d in ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/khach-thue/kiem'):
+    kt('Khách không có màn nội bộ của đơn vị vận hành', not {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao'} & set(q) and 'du-an' in q, q)
+    for d in ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/khach-thue/kiem', '/tt/api/khach-thue/goi'):
         kt(f'Khách gọi thẳng {d}: không có', a.get(d)[0] == 404)
     kt('Khách gửi lệnh khởi tạo: không có', a.post('/tt/api/khach-thue/tao', MOI)[0] == 404 and a.post('/tt/api/khach-thue/viec', {'id': 1, 'viec': 'khoa'})[0] == 404)
 
@@ -226,6 +230,59 @@ try:
     r = a.post('/tt/api/du-an/tao', {'ma': 'cua-hang', 'ten': 'Cửa hàng Sen', 'quan_ly': i_chu, 'don_vi': 'hộp', 'san_pham': [], 'combo': [], 'truong': [], 'moc_follow': [{'n': 1, 'ten': 'Gọi lại'}], 'moc_cskh': [{'n': 3, 'ten': 'Hỏi thăm'}], 'nguon': ['Facebook'], 'ly_do': ['Giá cao']})
     kt('Khách tự tạo dự án bán lẻ', r[0] == 200, r)
     da = a.get('/cua-hang/', tho=True)
+    r = a.post('/tt/api/du-an/nhanh', {'ten': 'Kênh ba', 'linh_vuc': 'khac'})
+    kt('Gói 2 dự án: dự án thứ ba bị chặn, có chỉ cách làm', r[0] == 403 and 'nâng gói' in r[1]['loi'], r)
+    g_ = a.get('/tt/api/du-an/ds')[1]['goi']
+    kt('Màn Dự án báo đúng số đã dùng', (g_['du_an'], g_['so_du_an']) == (2, 2), g_)
+    a.post('/tt/api/du-an/bat', {'ma': 'cua-hang', 'bat': False})
+    r = a.post('/tt/api/du-an/nhanh', {'ten': 'Kênh ba', 'linh_vuc': 'may_tinh'})
+    kt('Tắt một dự án thì tạo được dự án khác chỉ bằng tên và lĩnh vực', r[0] == 200 and r[1]['duong'] == '/kenh-ba/' and a.get('/kenh-ba/api/me')[0] == 200, r)
+    kt('Bật lại dự án cũ khi đã đủ: bị chặn', a.post('/tt/api/du-an/bat', {'ma': 'cua-hang', 'bat': True})[0] == 403)
+    a.post('/tt/api/du-an/bat', {'ma': 'kenh-ba', 'bat': False})
+    r = a.post('/tt/api/du-an/bat', {'ma': 'cua-hang', 'bat': True})
+    kt('Bật lại dự án cũ khi còn chỗ', r[0] == 200, r)
+    kt('Loại Dịch vụ không có ở bản khách', a.get('/tt/api/du-an/khung?loai=dich_vu')[0] == 404 and a.post('/tt/api/du-an/tao', {'ma': 'dv', 'ten': 'Dịch vụ', 'loai': 'dich_vu', 'quan_ly': i_chu})[0] == 404)
+    kt('Tạo nhanh: lĩnh vực lạ, tên trống bị từ chối', a.post('/tt/api/du-an/nhanh', {'ten': 'X y', 'linh_vuc': '../x'})[0] == 400 and a.post('/tt/api/du-an/nhanh', {'ten': '', 'linh_vuc': 'khac'})[0] == 400 and la.post('/tt/api/du-an/nhanh', {'ten': 'X y', 'linh_vuc': 'khac'})[0] == 401)
+
+    # Tính năng theo gói
+    MO = {'bao-cao': '/tra-hoa-sen/api/bao_cao', 'marketing': '/tra-hoa-sen/api/mkt/lich', 'kiem-so': '/tt/api/kiem-so', 'muc-tieu': '/tt/api/muc-tieu', 'van-phong': '/tt/api/van-phong', 'chat': '/tt/api/tc/phong', 'cham-cong': '/tt/api/ns/cong/nay', 'cham-diem': '/tra-hoa-sen/api/diem', 'ban-do': '/tt/api/ban-do'}
+    kt('Gói đủ tính năng: không phần nào bị chặn', all(a.get(d)[0] != 403 for d in MO.values()), {k_: a.get(d)[0] for k_, d in MO.items()})
+    k = next(x for x in K.ds(xx({}))['ds'] if x['ma'] == 'hoasen')
+    SUA = {'id': k['id'], **{c: k[c] for c in ('ten', 'so_nguoi', 'het_han', 'linh_vuc')}, 'goi': 'co_ban'}
+    K.luu(xx(SUA))
+    lenh_moi()
+    crm('xu-ly')
+    kt('Đổi gói: máy chủ mở lại phần mềm của khách để đổi menu', 'restart crm-khach@hoasen' in lenh_moi())
+    co = {'bao-cao', 'chat', 'cham-cong'}
+    tra = {k_: a.get(d) for k_, d in MO.items()}
+    kt('Gói Cơ bản: gọi thẳng tính năng không mua đều bị chặn, phần đã mua vẫn chạy', all((r_[0] == 403 and 'chưa có phần' in r_[1]['loi']) == (k_ not in co) for k_, r_ in tra.items()), {k_: r_[0] for k_, r_ in tra.items()})
+    kt('Ghi vào tính năng không mua cũng bị chặn, cả đường dẫn viết khác', a.post('/tra-hoa-sen/api/mkt/bai/luu', {})[0] == 403 and a.post('/tt/api/viec/giao', {})[0] == 403 and all(a.get(d, tho=True)[0] in (302, 400, 403, 404) for d in ('/tra-hoa-sen/api/mkt%2Flich', '/tra-hoa-sen//api/mkt/lich', '/tra-hoa-sen/./api/mkt/lich', '/tt/api/%6duc-tieu', '/TT/api/muc-tieu')))
+    q = set(a.get('/tt/api/toi')[1]['user']['quyen'])
+    kt('Menu Trung tâm chỉ còn phần của gói', not q & {'muc-tieu', 'van-phong', 'kiem-so', 'ban-do', 'bang-luong'} and {'chat-nb', 'bang-cong', 'du-an', 'nhan-su'} <= q, q)
+    kt('Phần luôn có vẫn chạy: khách, đơn, việc, tổng quan', all(a.get('/tra-hoa-sen/api/' + d)[0] == 200 for d in ('khach', 'don', 'viec', 'dashboard', 'san_pham', 'meta')), {d: a.get('/tra-hoa-sen/api/' + d)[0] for d in ('khach', 'don', 'viec', 'dashboard', 'san_pham')})
+    K.luu(xx({**SUA, 'so_du_an': 4, 'tinh_nang': ['bao-cao', 'chat', 'cham-cong', 'marketing']}))
+    crm('xu-ly')
+    x1 = next(x for x in K.ds(xx({}))['ds'] if x['ma'] == 'hoasen')
+    kt('Bật thêm riêng cho một khách: dùng được ngay, số dự án riêng', a.get(MO['marketing'])[0] != 403 and x1['co_rieng'] and x1['so_du_an'] == 4 and a.get('/tt/api/du-an/ds')[1]['goi']['so_du_an'] == 4, x1)
+    g_ = B.ds(xx({}))['ds']
+    cb_ = next(g for g in g_ if g['ma'] == 'co_ban')
+    r = B.luu(xx({'ds': [{**cb_, 'tinh_nang': ['bao-cao', 'chat', 'kiem-so'], 'gia': '1 đồng'}]}))
+    crm('xu-ly')
+    kt('Sửa gói: khách của gói đổi theo, phần chỉnh riêng vẫn giữ', r['khach'] == 1 and a.get(MO['kiem-so'])[0] != 403 and a.get(MO['cham-cong'])[0] == 403 and a.get(MO['marketing'])[0] != 403, r)
+    kt('Khách khác gói không bị đổi', b_.get('/tt/api/muc-tieu')[0] == 200)
+    kt('Bảng lương cần Chấm công', TN.sach(['luong']) == [] and TN.sach(['luong', 'cham-cong']) == ['cham-cong', 'luong'])
+    kt('Bảng gói từ chối dữ liệu lạ', all(loi_cua(B.luu, xx({'ds': [{**cb_, **o}]})) for o in ({'ten': '<b>'}, {'so_nguoi': 0}, {'so_du_an': 51}, {'tinh_nang': ['la']}, {'tinh_nang': None}, {'ma': 'khong_co'})) and loi_cua(B.luu, xx({'ds': []})) and loi_cua(B.luu, xx({'ds': [{**cb_, 'ma': ''}] * 9})))
+    kt('Gói còn khách thì không xóa được, gói trống thì được', 'đang dùng' in loi_cua(B.xoa, xx({'ma': 'co_ban'})) and not loi_cua(B.xoa, xx({'ma': 'nang_cao'})))
+    B.luu(xx({'ds': [{'ma': '', 'ten': 'Gói đặc biệt', 'gia': '', 'so_nguoi': 3, 'so_du_an': 1, 'tinh_nang': []}]}))
+    kt('Thêm gói mới', any(g['ma'] == 'goi_dac_biet' for g in B.ds(xx({}))['ds']))
+    s_ = json.load(open(P('etc/crm-khach/hoasen.json'), encoding='utf-8'))
+    cu_ = {c: v for c, v in s_.items() if c not in ('tinh_nang', 'so_du_an', 'ten_goi', 'linh_vuc')}
+    open(P('etc/crm-khach/hoasen.json'), 'w', encoding='utf-8').write(json.dumps(cu_))
+    kt('Khách khởi tạo trước khi có bảng gói: giữ đủ tính năng, 2 dự án', all(a.get(d)[0] != 403 for d in MO.values()) and a.get('/tt/api/du-an/ds')[1]['goi']['so_du_an'] == 2)
+    open(P('etc/crm-khach/hoasen.json'), 'w', encoding='utf-8').write(json.dumps(s_))
+    khung = api_du_an._cho_man(api_du_an._khung('')[0])
+    kt('Mọi lĩnh vực đều tạo được khung hợp lệ', all(api_du_an._dung_khai({**linh_vuc.ap(khung, l_), 'ten': 'Thử'}, 'thu') for l_ in linh_vuc.DS))
+    dat_goi('hoasen', so_nguoi=3)
     kt('Trang dự án mang tên khách', da[0] == 200 and 'Hải Phong' not in da[1].decode() and a.get('/cua-hang/api/me')[0] == 200, da[0])
     kt('Người ngoài, công ty khác không vào được dự án', la.get('/cua-hang/api/me')[0] == 401 and b_.get('/cua-hang/api/me')[0] in (403, 404))
 
@@ -248,7 +305,7 @@ try:
     open(P('etc/crm-khach/hoasen.json'), 'w', encoding='utf-8').write(s)
 
     # Gia hạn từ Bàn điều hành, sao lưu lúc đang chạy
-    r = K.luu(xx({'id': k['id'], **{c: MOI[c] for c in ('ten', 'goi')}, 'so_nguoi': 8, 'het_han': ngay(60)}))
+    r = K.luu(xx({'id': k['id'], **{c: x1[c] for c in ('ten', 'goi', 'linh_vuc', 'so_du_an')}, 'tinh_nang': next(x for x in K.ds(xx({}))['ds'] if x['ma'] == 'hoasen')['tinh_nang'], 'so_nguoi': 8, 'het_han': ngay(60)}))
     lenh_moi()
     ra = crm('xu-ly')
     kt('Gia hạn từ Bàn điều hành: dùng tiếp ngay, không mở lại', a.post('/tt/api/nhan-su/luu', {'ten': 'Ba', 'ten_dang_nhap': 'ba@sen.vn', 'mat_khau': MK})[0] == 200 and 'restart' not in lenh_moi(), ra)

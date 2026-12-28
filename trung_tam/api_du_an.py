@@ -18,7 +18,7 @@ import threading
 import time
 import unicodedata
 
-from . import du_an, du_an_dv, gom, nen
+from . import du_an, du_an_dv, gom, goi_thue, nen
 from .nen import Loi, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
 KIEU = {'chu', 'dai', 'chon', 'nhieu', 'ngay', 'so', 'co'}
@@ -360,7 +360,9 @@ def ds(x):
             so[d['id']] = _dem_khach(d['ma'])
         kq.append({**{k: d[k] for k in ('ma', 'ten', 'mo_ta', 'loai', 'bat', 'trang_thai', 'loi')}, 'co_logo': bool(d['logo']), 'khach': so.get(d['id']), 'dich_vu': tien.get(d['ma'])})
     cua_toi = {r['ma'] for r in x.db.execute('SELECT d.ma FROM thanh_vien t JOIN du_an d ON d.id=t.du_an_id WHERE t.tai_khoan_id=? AND t.mo=1 AND t.nguoi_id IS NOT NULL', (x.user['id'],))}
-    return {'ds': [{**d, 'vao': d['ma'] in cua_toi} for d in kq]}
+    g = goi_thue.goi() if goi_thue.LA_KHACH else None
+    goi = g and {c: g[c] for c in ('ten_goi', 'het_han', 'con', 'so_nguoi', 'so_du_an')} | {'nguoi': goi_thue.dang_dung(x.db), 'du_an': goi_thue.du_an_dang_mo(x.db)}
+    return {'ds': [{**d, 'vao': d['ma'] in cua_toi} for d in kq], 'goi': goi}
 
 
 def _mo_db(ma):
@@ -454,9 +456,16 @@ def _khung(ma):
     return khai, _thu_muc(ma)
 
 
+def _khong_dv():
+    """Loại Dịch vụ là cách làm việc của công ty vận hành, bản của khách thuê không có."""
+    if goi_thue.LA_KHACH:
+        raise Loi('Không có loại dự án này', 404)
+
+
 @route('GET', '/tt/api/du-an/khung', vai=('chu',))
 def khung(x):
     if x.q.get('loai') == 'dich_vu':
+        _khong_dv()
         return {'khung': du_an_dv.khung()}
     return {'khung': _cho_man(_khung(x.q.get('ma'))[0])}
 
@@ -502,6 +511,8 @@ def bat(x):
     r = du_an.theo_ma(ma)
     with _khoa_viec():
         if len_:
+            if not r['bat']:
+                goi_thue.con_cho_du_an(x.db)
             (du_an.mo_lai if r['bat'] else du_an.mo)(ma)
             loi = _cho_song(ma, 12)
         else:
@@ -647,6 +658,8 @@ def tao(x):
     _con_trong(ma)  # báo sớm; kiểm lại trong khóa trước khi ghi
     nguoi = [ql] if ql['id'] == x.user['id'] or b.get('kem_toi') is not True else [ql, x.user]
     dv = b.get('loai') == 'dich_vu'
+    if dv:
+        _khong_dv()
     if b.get('loai') not in (None, 'ban_le', 'dich_vu'):
         raise Loi('Chọn loại dự án')
     them = du_an_dv.nguoi(x.db, b, nguoi) if dv else []
@@ -659,6 +672,7 @@ def tao(x):
         raise Loi('; '.join(loi[:5]))
     with _khoa_viec():
         _con_trong(ma)
+        goi_thue.con_cho_du_an(x.db)
         tam = os.path.join(nen.DU_AN, '_tam-' + secrets.token_hex(6))
         try:
             os.makedirs(os.path.join(tam, 'hinh'))

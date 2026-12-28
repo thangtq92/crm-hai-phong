@@ -15,7 +15,7 @@ _ANH = {'logo-trang': (512, 137), 'logo': (512, 137), 'bieu-tuong-trang': (192, 
 
 def doi(chu):
     """Thay tên công ty gốc trong chữ của giao diện. Không có tên riêng thì trả nguyên."""
-    return chu.replace(GOC_DAI, RIENG).replace(GOC_NGAN, RIENG) if RIENG else chu
+    return chu.replace(GOC_DAI, RIENG).replace(GOC_NGAN, RIENG).replace('Chủ hệ thống', 'Chủ công ty') if RIENG else chu
 
 
 def chu_dau():

@@ -138,9 +138,9 @@ def goi_cu(y):
 
 def sua(y):
     g = goi_cu(y)
-    moi = g | {k: y[k] for k in ('ten', 'goi', 'so_nguoi', 'het_han')}
+    moi = g | {k: y[k] for k in ('ten', 'goi', 'so_nguoi', 'het_han', 'ten_goi', 'so_du_an', 'tinh_nang', 'linh_vuc') if k in y}
     ghi_goi(moi)
-    if g['ten'] != moi['ten'] and doc(f"{KQ}/{y['ma']}.json").get('trang_thai') == 'chay':  # tên chen vào giao diện lúc mở máy
+    if any(g.get(k) != moi.get(k) for k in ('ten', 'tinh_nang')) and doc(f"{KQ}/{y['ma']}.json").get('trang_thai') == 'chay':  # tên và danh sách màn chen vào giao diện lúc mở máy
         chay('systemctl', 'restart', f"crm-khach@{y['ma']}")
         if not song(y['ma']):
             raise Hong('đã lưu nhưng phần mềm của khách chưa mở lại được')

@@ -10,7 +10,7 @@ import secrets
 import socket
 import ssl
 
-from . import goi_thue, nen, tep
+from . import goi_ban, goi_thue, linh_vuc, nen, tep, tinh_nang
 from .api_du_an import _ghi_tep, _ra_json
 from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
 
@@ -18,7 +18,6 @@ NOI = os.path.join(os.path.dirname(nen.DU_LIEU), 'khach')
 YC = os.path.join(NOI, 'yeu-cau')
 _KQ = '/var/lib/crm-khach/_ket-qua'  # quyền root ghi, Trung tâm chỉ đọc
 KQ = os.environ.get('HP_KHACH_KQ') or (_KQ if os.path.isdir(_KQ) else os.path.join(NOI, 'ket-qua'))
-GOI = {'dung_thu': 'Dùng thử', 'thang': 'Theo tháng', 'nam': 'Theo năm'}
 DUOI = ('haiphongglobal.com',)  # máy chủ có danh sách riêng, đây chỉ để báo sớm
 DANH_RIENG = {'www', 'crm', 'demo', 'demo-crm', 'mail', 'email', 'webmail', 'ftp', 'smtp', 'imap', 'pop', 'ns1', 'ns2', 'mx', 'api', 'admin', 'root', 'cpanel', 'autodiscover', 'huong-dan', 'docs', 'vps', 'crm-demo'}
 NHAN_TEN = re.compile(r'[a-z](?:[a-z0-9]|-(?!-)){0,22}[a-z0-9]')
@@ -48,15 +47,20 @@ def may():
     return _doc_kq('_may')
 
 
-def _yeu_cau(d, k, viec, them=None):
-    """Ghi một tệp yêu cầu cho khách k (dict của bảng khach_thue)."""
+def da_khoi_tao(k):
+    return _doc_kq(k['ma']).get('trang_thai') not in (None, 'hong')
+
+
+def _yeu_cau(d, k, viec, them=None, noi=False):
+    """Ghi một tệp yêu cầu cho khách k (dict của bảng khach_thue). noi: xếp sau việc đang chờ, máy chủ làm theo thứ tự tên tệp."""
     if not may():
         raise Loi('Máy chủ chưa cài phần khởi tạo khách thuê', 409)
-    if _cho(k) and not _lau(k):  # quá 5 phút coi như yêu cầu thất lạc, cho gửi lại
+    if not noi and _cho(k) and not _lau(k):  # quá 5 phút coi như yêu cầu thất lạc, cho gửi lại
         raise Loi('Việc trước của khách này đang chạy, chờ xong rồi làm tiếp', 409)
-    yc = dt.datetime.now().strftime('%Y%m%d%H%M%S') + '-' + secrets.token_hex(4)
+    luc = dt.datetime.now()
+    yc = f'{luc:%Y%m%d%H%M%S}-{luc.microsecond:05x}{secrets.token_hex(2)[:3]}'
     os.makedirs(YC, exist_ok=True)
-    than = {'yc': yc, 'viec': viec, **{c: k[c] for c in ('ma', 'ten', 'mien', 'goi', 'so_nguoi', 'het_han')}, **(them or {})}
+    than = {'yc': yc, 'viec': viec, **{c: k[c] for c in ('ma', 'ten', 'mien', 'goi', 'so_nguoi', 'het_han')}, **goi_ban.cua_khach(k, d), **(them or {})}
     sua(d, 'khach_thue', k['id'], {'yc': yc, 'yc_viec': viec, 'yc_luc': bay_gio()})
     _ghi_tep(os.path.join(YC, yc + '.json'), _ra_json(than))
 
@@ -153,8 +157,6 @@ def _doc_goi(b):
     ten = chuoi(b.get('ten'), 40)
     if not tep.nhan.HOP_LE.fullmatch(ten) or len(ten) < 2:
         raise Loi('Tên công ty: 2 đến 40 ký tự, chỉ gồm chữ, số, dấu chấm, phẩy, gạch nối, ngoặc tròn và &')
-    if b.get('goi') not in GOI:
-        raise Loi('Chọn gói')
     n = b.get('so_nguoi')
     if type(n) is not int or not 1 <= n <= 500:
         raise Loi('Số người dùng từ 1 đến 500')
@@ -164,7 +166,7 @@ def _doc_goi(b):
         raise Loi('Chọn ngày hết hạn') from None
     if het > dt.date.today() + dt.timedelta(days=1830):
         raise Loi('Ngày hết hạn xa nhất là 5 năm')
-    return dict(ten=ten, goi=b['goi'], so_nguoi=n, het_han=het.isoformat(), lien_he=chuoi(b.get('lien_he'), 120), ghi_chu=chuoi(b.get('ghi_chu'), 500))
+    return dict(goi_ban.doc_rieng(b), ten=ten, so_nguoi=n, het_han=het.isoformat(), lien_he=chuoi(b.get('lien_he'), 120), ghi_chu=chuoi(b.get('ghi_chu'), 500))
 
 
 def _lay(x):
@@ -178,8 +180,8 @@ def _ra(k):
     kq = _doc_kq(k['ma'])
     cho, nay = _cho(k, kq), dt.date.today()
     lau = cho and _lau(k)
-    return {c: v for c, v in k.items() if c not in ('yc', 'yc_luc')} | {
-        'ten_goi': GOI.get(k['goi'], k['goi']), 'con': (dt.date.fromisoformat(k['het_han']) - nay).days, 'cho': cho, 'lau': lau,
+    return {c: v for c, v in k.items() if c not in ('yc', 'yc_luc', 'rieng')} | goi_ban.cua_khach(k) | {
+        'co_rieng': k['rieng'] != '{}' or k['so_du_an'] is not None, 'con': (dt.date.fromisoformat(k['het_han']) - nay).days, 'cho': cho, 'lau': lau,
         'tt': 'cho' if cho and not kq.get('trang_thai') else kq.get('trang_thai') or 'moi',
         **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc')}}
 
@@ -194,8 +196,8 @@ def ds(x):
     q = '%' + chuoi(x.q.get('q'), 60) + '%'
     dk = 'FROM khach_thue WHERE ten LIKE ? OR mien LIKE ? OR lien_he LIKE ?'
     k = rows(x.db.execute(f'SELECT * {dk} ORDER BY het_han,id LIMIT ? OFFSET ?', (q, q, q, MOI, (trang - 1) * MOI)))
-    m = may()
-    return {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'goi': list(GOI.items()), 'moi': MOI, 'trang': trang,
+    m, goi = may(), goi_ban.ds_goi(x.db)
+    return {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'goi': goi, 'tinh_nang': tinh_nang.cho_man(), 'linh_vuc': linh_vuc.cho_man(), 'moi': MOI, 'trang': trang,
             'tong': x.db.execute(f'SELECT COUNT(*) {dk}', (q, q, q)).fetchone()[0], 'ds': [_ra(i) for i in k]}
 
 
@@ -233,7 +235,7 @@ def tao(x):
 def luu(x):
     """{id, ten, goi, so_nguoi, het_han, lien_he, ghi_chu}. Tên miền không đổi được. Gia hạn, thêm người có hiệu lực ngay, đổi tên thì CRM của khách mở lại vài giây."""
     k, o = _lay(x), _doc_goi(x.body)
-    doi = [f'{t}: {k[c]} thành {o[c]}' for c, t in (('ten', 'Tên'), ('goi', 'Gói'), ('so_nguoi', 'Số người'), ('het_han', 'Hết hạn')) if k[c] != o[c]]
+    doi = [f'{t}: {k[c]} thành {o[c]}' for c, t in (('ten', 'Tên'), ('so_nguoi', 'Số người'), ('het_han', 'Hết hạn')) if k[c] != o[c]] + goi_ban.doi_gi(k, o)
     with ghi() as d:
         sua(d, 'khach_thue', k['id'], o)
         if doi:
