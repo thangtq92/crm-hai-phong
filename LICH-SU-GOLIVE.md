@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.77 (đang chạy)** | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
+| **3.78 (đang chạy)** | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
+| 3.77 | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
 | 3.76 | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
 | 3.75 | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
 | 3.74 | 28/12/2026 14:02 | Phòng Media; quản trị dự án Dịch vụ hai bên; cây mục tiêu; đối chiếu POS chi tiết; menu, Cài đặt, Thông báo gọn hơn | gcbba58eb |
@@ -105,6 +106,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.78, 28/12/2026 18:54
+
+**Cập nhật**
+- Mỗi lần đưa bản mới lên, dự án mở lại nhanh hơn. Trước đây Thezela phải chờ gần một phút.
+- Mã được dịch sẵn khi bản cũ còn đang chạy: phần nạp mã của mỗi tiến trình từ 1,75 giây còn 0,67 giây CPU (đo trên máy chủ thật).
+- Lệnh đưa lên chờ mọi dự án mở xong rồi mới đối chiếu số liệu, sao lưu, mở lại trang khách thuê, và ghi rõ mất mấy giây.
+
+**Đã sửa lỗi**
+- Thezela, EIA, Vinalift mỗi lần mở lại đều bung tới 5 bản sao lưu cũ ra đọc vì tưởng dữ liệu trống. Lúc lên 3.77, riêng bước này giữ Thezela thêm khoảng 24 giây.
+- Phần tự kiểm trả lời 503 trong gần một phút sau khi lên 3.77: do Thezela chưa mở xong, không phải mất dữ liệu.
+
+**Lỗi phát hiện, chưa sửa**
+- Trang demo-crm vẫn treo và chiếm gần hết một trong hai nhân CPU của máy chủ, làm mọi lần mở lại chậm thêm. Chờ chủ dự án đồng ý tắt.
+- Trong lúc một dự án đang mở, người dùng dự án đó phải chờ; các dự án khác dùng bình thường.
+
+**Nguy cơ còn lại**
+- Đổi cách tính sổ đơn, sổ khách thì lần mở đầu tiên vẫn phải tính lại, dự án nhiều đơn chờ lâu hơn.
+- Máy chủ có 2 GB RAM, hai nhân CPU.
+- Bản quay lại: `/root/truoc-g9ff08579.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.77, 28/12/2026 18:03
 
