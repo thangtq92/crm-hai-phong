@@ -53,10 +53,10 @@ def phong_rieng(d, a, b):
 
 
 def _them(d, pid, ai, tin_cu=False):
-    """Thêm người; người từng rời thì vào lại. Mặc định chỉ thấy tin từ lúc vào; tin_cu=True (trưởng nhóm chọn) thì thấy cả tin cũ, không tính là chưa đọc."""
-    cuoi = d.execute('SELECT COALESCE(MAX(id),0) FROM tc_tin WHERE phong_id=?', (pid,)).fetchone()[0]
+    """Thêm người; người từng rời thì vào lại. Mặc định chỉ thấy tin từ lúc vào; tin_cu=True (trưởng nhóm chọn) thì thấy cả tin cũ, trừ tin trước lần nhóm gỡ hay đổi dự án; không tính là chưa đọc."""
+    cuoi, moc = d.execute('SELECT COALESCE((SELECT MAX(id) FROM tc_tin WHERE phong_id=p.id),0),moc FROM tc_phong p WHERE id=?', (pid,)).fetchone()
     d.executemany("""INSERT INTO tc_tv(phong_id,tk_id,vao,nhan_den,doc_den,stt,tu_id) VALUES(?,?,?,?,?,?,?)
-        ON CONFLICT(phong_id,tk_id) DO UPDATE SET ra='',truong=0,vao=excluded.vao,nhan_den=excluded.nhan_den,doc_den=excluded.doc_den,stt=excluded.stt,tu_id=excluded.tu_id""", [(pid, i, bay_gio(), cuoi, cuoi, T.stt(d), 0 if tin_cu else cuoi) for i in ai])
+        ON CONFLICT(phong_id,tk_id) DO UPDATE SET ra='',truong=0,vao=excluded.vao,nhan_den=excluded.nhan_den,doc_den=excluded.doc_den,stt=excluded.stt,tu_id=excluded.tu_id""", [(pid, i, bay_gio(), cuoi, cuoi, T.stt(d), moc if tin_cu else cuoi) for i in ai])
 
 
 def _ke(ids):
@@ -92,10 +92,10 @@ def tao(x):
     ai = [i for i in ds_nguoi(x.body.get('nguoi') or []) if i != uid]
     if not ai:
         raise Loi('Chọn ít nhất một người vào nhóm')
-    da = DA.dung(x.user, x.body.get('da'), ai)
     if x.db.execute('SELECT COUNT(*) FROM tc_phong WHERE tao_boi=? AND kieu=? AND tao>?', (uid, 'nhom', nen.lui_ngay(1))).fetchone()[0] >= 30:
         raise Loi('Hôm nay bạn đã tạo nhiều nhóm. Mai tạo tiếp', 429)
     with ghi() as d:
+        da = DA.dung(x.user, x.body.get('da'), ai)
         pid = chen(d, 'tc_phong', dict(kieu='nhom', ten=ten, da=da, mo_ta=chuoi(x.body.get('mo_ta'), 300), tao_boi=uid, tao=bay_gio(), stt=T.stt(d)))
         _them(d, pid, [uid, *ai])
         d.execute('UPDATE tc_tv SET truong=1 WHERE phong_id=? AND tk_id=?', (pid, uid))
@@ -121,8 +121,8 @@ def them(x):
     """{id, nguoi, tin_cu}. Chỉ trưởng nhóm. tin_cu=true: người mới đọc được cả tin trước lúc vào."""
     p, trong = _nhom(x), None
     ai = ds_nguoi(x.body.get('nguoi') or [])
-    DA.kiem(p['da'], ai)
     with ghi() as d:
+        DA.kiem(DA.cua(d, p['id']), ai)  # xét trong khóa ghi: dự án của nhóm, người trong dự án có thể vừa đổi
         trong = T.nguoi_trong(p['id'], d)
         ai = [i for i in ai if i not in trong]
         if not ai:
@@ -137,7 +137,7 @@ def them(x):
 
 def _ra(d, pid, uid):
     d.execute('UPDATE tc_tv SET ra=?,truong=0,ghim=0,stt=? WHERE phong_id=? AND tk_id=?', (bay_gio(), T.stt(d), pid, uid))
-    if not d.execute("SELECT 1 FROM tc_tv WHERE phong_id=? AND ra='' AND truong=1", (pid,)).fetchone():  # trưởng nhóm cuối cùng vừa rời: người vào sớm nhất lên thay
+    if not DA.con_truong(d, pid):  # trưởng nhóm cuối cùng vừa rời: người vào sớm nhất lên thay
         r = d.execute("SELECT v.tk_id FROM tc_tv v JOIN tai_khoan t ON t.id=v.tk_id WHERE v.phong_id=? AND v.ra='' ORDER BY t.hoat_dong DESC,v.vao,v.tk_id LIMIT 1", (pid,)).fetchone()
         d.execute('UPDATE tc_tv SET truong=1,stt=? WHERE phong_id=? AND tk_id=?', (T.stt(d), pid, r[0])) if r else d.execute('UPDATE tc_phong SET an=1,stt=? WHERE id=?', (T.stt(d), pid))
 
@@ -163,8 +163,8 @@ def truong(x):
         raise Loi('Người này không ở trong nhóm')
     with ghi() as d:
         d.execute('UPDATE tc_tv SET truong=?,stt=? WHERE phong_id=? AND tk_id=?', (int(co), T.stt(d), p['id'], i))
-        if not d.execute("SELECT 1 FROM tc_tv WHERE phong_id=? AND ra='' AND truong=1", (p['id'],)).fetchone():
-            raise Loi('Nhóm cần ít nhất một trưởng nhóm')
+        if not DA.con_truong(d, p['id']):
+            raise Loi('Nhóm cần ít nhất một trưởng nhóm còn dùng CRM')
     T.danh_thuc(trong)
     return _tra(x, p['id'])
 
@@ -182,14 +182,18 @@ def roi(x):
 @route('POST', '/tt/api/tc/nhom/du-an')
 def du_an(x):
     """{id, da, moi_ra}: nhóm này của dự án nào. Có người ngoài dự án thì trả tên họ để hỏi lại; moi_ra=true mới gắn và mời họ ra."""
-    p = _nhom(x)
-    trong = T.nguoi_trong(p['id'])
-    da = DA.dung(x.user, x.body.get('da'), [])
-    ngoai = DA.ngoai(da, trong)
-    if ngoai and x.body.get('moi_ra') is not True:
-        t = T.ten_nguoi(ngoai)
-        return {'ngoai': [{'id': i, 'ten': t.get(i, '')} for i in ngoai]}
+    p, da = _nhom(x), chuoi(x.body.get('da'), 40)
     with ghi() as d:
+        cu = DA.cua(d, p['id'])
+        if da == cu:  # không đổi thì không ghi gì, kể cả khi dự án đang tắt
+            return _tra(x, p['id'])
+        da, trong = DA.dung(x.user, da, []), T.nguoi_trong(p['id'], d)
+        ngoai = DA.ngoai(da, trong)
+        if ngoai and x.body.get('moi_ra') is not True:
+            t = T.ten_nguoi(ngoai)
+            return {'ngoai': [{'id': i, 'ten': t.get(i, '')} for i in ngoai]}
+        if cu:  # gỡ hoặc đổi: người thêm sau này không mở được tin của dự án cũ, dù trưởng nhóm cho xem tin cũ
+            d.execute('UPDATE tc_phong SET moc=(SELECT COALESCE(MAX(id),0) FROM tc_tin WHERE phong_id=?) WHERE id=?', (p['id'], p['id']))
         d.execute('UPDATE tc_phong SET da=?,stt=? WHERE id=?', (da, T.stt(d), p['id']))
         if da:
             d.execute('DELETE FROM tc_ht WHERE phong_id=? AND ma<>?', (p['id'], da))  # nhóm của dự án nào chỉ nhận tin hệ thống của dự án đó

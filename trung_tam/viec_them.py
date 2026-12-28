@@ -32,10 +32,10 @@ def khoi_tao():
 
 
 def thay_them(uid):
-    """Điều kiện thấy thêm: việc con của việc mình làm hoặc giao, việc cha của việc con mình làm, việc của nhóm chat mình đang ở trong, việc mình phối hợp hoặc được chia sẻ."""
+    """Điều kiện thấy thêm: việc con của việc mình làm hoặc giao, việc cha của việc con mình làm, việc của nhóm chat mình đang ở trong (vào sau thì chỉ từ lúc vào, như tin), việc mình phối hợp hoặc được chia sẻ."""
     them, ts = viec_nguoi.thay(uid)
     return f""" OR v.cha_id IN(SELECT id FROM giao_viec WHERE (ai=? OR giao=?) AND bo=0) OR v.id IN(SELECT cha_id FROM giao_viec WHERE ai=? AND bo=0 AND cha_id IS NOT NULL)
-        OR v.phong_id IN(SELECT t.phong_id FROM tc_tv t JOIN tc_phong p ON p.id=t.phong_id AND p.an=0 WHERE t.tk_id=? AND t.ra=''){them}""", (uid,) * 4 + ts
+        OR v.id IN(SELECT g.id FROM tc_tv t JOIN tc_phong p ON p.id=t.phong_id AND p.an=0 JOIN giao_viec g ON g.phong_id=t.phong_id LEFT JOIN giao_viec c ON c.id=g.cha_id WHERE t.tk_id=? AND t.ra='' AND {T.TU_LUC.format('COALESCE(c.tao,g.tao)')}){them}""", (uid,) * 4 + ts
 
 
 def kem(ds, uid):

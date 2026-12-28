@@ -83,7 +83,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `trao_doi_ghim.py`: nhận `{id}` hoặc `{ds: [id]}` tới 50 tin, phải cùng một phòng mình đang ở; một tin không được phép thì không làm tin nào.
   - `POST thu-hoi` gỡ cho cả phòng (người gửi, trưởng nhóm). `POST xoa` chỉ ẩn ở phía mình (bảng `tc_an`), có việc mình chưa xong thì 400. Hai đường trả `{ds, phong, so}`, `thu-hoi` thêm `tin`.
   - `POST ghim {id, co}` → `{phong}`, tối đa 5 tin một phòng. Mỗi phòng trả về có `tin_ghim: [{id, tk_id, kieu, nd, luc, anh, boi}]`, mới ghim đứng đầu.
-  - Tin đã xóa ở phía mình trả `an: 1`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
+  - Tin đã xóa ở phía mình trả `an: 1`, tin có trước lúc vào nhóm trả `an: 2`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
 
@@ -96,7 +96,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
 ## Nhóm chat của dự án (28/12)
-`tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó; mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_` hoặc so `tu_id`.
+`tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó, và việc chính họ giao hoặc nhận. Mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_`, hoặc `T.MOI` nếu không xét tin đã xóa ở phía mình; không tự so `tu_id`. Phiếu việc theo nhóm dùng `T.TU_LUC`. Tin gốc cũ mà có trả lời thấy được: gọi `T.tin_cua(..., goc=True)`, `xep_tin` trả `an: 2`, không có `nd`. `tc_phong.moc`: tin cuối trước lần gỡ, đổi dự án; `tin_cu` không mở quá mốc này.
 - POST /tt/api/tc/nhom nhận thêm `da`; /nhom/them {id, nguoi, tin_cu}: chỉ trưởng nhóm; /nhom/du-an {id, da, moi_ra}: còn người ngoài dự án thì trả `{ngoai: [{id, ten}]}` và chưa đổi gì, gửi lại với `moi_ra: true` mới đổi.
 - GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`.
 - Rút khỏi dự án (`thanh_vien.mo` về 0 hoặc xóa dòng) thì trigger `tc_rut_sua`, `tc_rut_xoa` đưa ra khỏi mọi nhóm của dự án. `mo=2` (chỉ xem tổng quan) vẫn tính là ở dự án.

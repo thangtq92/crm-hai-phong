@@ -17,7 +17,7 @@ def cac_tin(uid, b, tran=NHIEU):
     ids = sorted({so_nguyen(i, 'Tin') for i in ds})
     tin = rows(nen.db().execute(f'SELECT * FROM tc_tin WHERE id IN({T.dau_hoi(ids)}) ORDER BY id', ids))
     p = T.trong_phong(uid, tin[0]['phong_id']) if tin else None
-    if len(tin) != len(ids) or any(t['phong_id'] != p['id'] or t['id'] <= p['tu_id'] for t in tin):
+    if len(tin) != len(ids) or any(t['phong_id'] != p['id'] for t in tin) or T.bi_che(uid, p, ids):
         raise Loi('Không thấy tin này', 404)
     return tin, p
 

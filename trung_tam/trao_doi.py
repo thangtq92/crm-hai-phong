@@ -18,8 +18,12 @@ MOI_NGUOI = 6     # mỗi tài khoản: nhiều thẻ, nhiều máy
 DAI = 20000       # chữ một tin; giao diện thu gọn tin dài, bấm Xem thêm
 NHAC = re.compile(r'<@(\d{1,9}|all)>')
 CHINH = "(t.goc_id IS NULL OR t.ca_nhom=1)"  # tin nằm ở dòng chính của phòng, không chỉ trong chủ đề
-# Tin t người này không được thấy: gửi trước lúc họ vào nhóm (tc_tv.tu_id), hoặc đã xóa ở phía mình. MỌI câu đọc tin đều phải mang CON hoặc CON_
-AN = 'EXISTS(SELECT 1 FROM tc_tv z WHERE z.tk_id={} AND z.phong_id=t.phong_id AND (t.id<=z.tu_id OR EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id=z.tk_id AND a.tin_id=t.id)))'
+# Tin t người này không được thấy: gửi trước lúc họ vào nhóm (tc_tv.tu_id, trừ việc chính họ giao hoặc nhận), hoặc đã xóa ở phía mình. MỌI câu đọc tin đều phải mang CON, CON_ hoặc MOI
+TRUOC = '({0}.tu_id>=t.id AND NOT EXISTS(SELECT 1 FROM tc_viec zw WHERE zw.tin_id=t.id AND {0}.tk_id IN(zw.tk_id,zw.boi)))'
+AN = f'EXISTS(SELECT 1 FROM tc_tv z WHERE z.tk_id={{}} AND z.phong_id=t.phong_id AND ({TRUOC.format("z")} OR EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id=z.tk_id AND a.tin_id=t.id)))'
+MOI = 'NOT ' + TRUOC.format('v')     # chỉ xét mốc vào nhóm của dòng thành viên v, không xét tin đã xóa ở phía mình
+# Phiếu việc, lượt chia sẻ vào nhóm: dòng thành viên t chỉ thấy cái có từ lúc vào, là lúc của tin đầu tiên họ thấy được
+TU_LUC = '(t.tu_id=0 OR {}>=(SELECT zt.luc FROM tc_tin zt WHERE zt.phong_id=t.phong_id AND zt.id>t.tu_id ORDER BY zt.id LIMIT 1))'
 CON = 'NOT ' + AN.format('v.tk_id')  # câu có dòng thành viên v
 CON_ = 'NOT ' + AN.format('?')       # câu không có, thêm một tham số là id người xem
 
@@ -72,15 +76,11 @@ CREATE INDEX IF NOT EXISTS tc_ghim_phong ON tc_ghim(phong_id);
 def khoi_tao():
     d = nen.db()
     d.executescript(SCHEMA)
-    co = {r['name'] for r in d.execute('PRAGMA table_info(tc_viec)')}  # dữ liệu tạo từ bản trước
-    if 'viec_id' not in co:
-        d.execute('ALTER TABLE tc_viec ADD COLUMN viec_id INTEGER')
-    if 'kq' not in co:  # kết quả ghi lúc đánh dấu xong
-        d.execute("ALTER TABLE tc_viec ADD COLUMN kq TEXT NOT NULL DEFAULT ''")
-    if 'tu_id' not in {r['name'] for r in d.execute('PRAGMA table_info(tc_tv)')}:  # chỉ thấy tin có id lớn hơn số này. Người vào từ bản trước: 0, vẫn thấy như cũ
-        d.execute('ALTER TABLE tc_tv ADD COLUMN tu_id INTEGER NOT NULL DEFAULT 0')
-    if 'da' not in {r['name'] for r in d.execute('PRAGMA table_info(tc_phong)')}:  # mã dự án của nhóm, trống: nhóm chung công ty
-        d.execute("ALTER TABLE tc_phong ADD COLUMN da TEXT NOT NULL DEFAULT ''")
+    # Cột thêm sau. kq: kết quả ghi lúc đánh dấu xong. tu_id: chỉ thấy tin có id lớn hơn số này, 0 là thấy hết (người vào từ bản trước). da: mã dự án của nhóm, trống là nhóm chung.
+    # moc: tin cuối trước lần gỡ hay đổi dự án gần nhất, người thêm sau đó không bao giờ thấy tin tới mốc này
+    for bang, cot, kieu in (('viec', 'viec_id', 'INTEGER'), ('viec', 'kq', "TEXT NOT NULL DEFAULT ''"), ('tv', 'tu_id', 'INTEGER NOT NULL DEFAULT 0'), ('phong', 'da', "TEXT NOT NULL DEFAULT ''"), ('phong', 'moc', 'INTEGER NOT NULL DEFAULT 0')):
+        if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info(tc_{bang})')}:
+            d.execute(f'ALTER TABLE tc_{bang} ADD COLUMN {cot} {kieu}')
     from . import trao_doi_du_an
     trao_doi_du_an.khoi_tao(d)
     d.execute('CREATE INDEX IF NOT EXISTS tc_viec_phieu ON tc_viec(viec_id) WHERE viec_id IS NOT NULL')
@@ -156,22 +156,28 @@ def dau_hoi(ds):
 
 def trong_phong(uid, pid):
     """Dòng thành viên kèm phòng. Không ở trong phòng thì báo không thấy, để không lộ phòng nào đang có."""
-    r = one(nen.db().execute("""SELECT p.id,p.kieu,p.ten,p.cap,p.da,v.truong,v.doc_den,v.nhan_den,v.tu_id FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
+    r = one(nen.db().execute("""SELECT p.id,p.kieu,p.ten,p.cap,p.da,p.moc,v.truong,v.doc_den,v.nhan_den,v.tu_id FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
         WHERE v.phong_id=? AND v.tk_id=? AND v.ra='' AND p.an=0""", (pid, uid)))
     if not r:
         raise Loi('Không thấy cuộc trò chuyện này, hoặc bạn không còn ở trong đó', 404)
     return r
 
 
-def tin_cua(uid, tid):
-    """Một tin mà người này xem được."""
+def tin_cua(uid, tid, goc=False):
+    """Một tin mà người này xem được. goc=True: nhận cả tin gốc có trước lúc vào nhóm khi họ thấy được ít nhất một trả lời; nội dung gốc vẫn do xep_tin che."""
     r = one(nen.db().execute('SELECT * FROM tc_tin WHERE id=?', (tid,)))
     if not r:
         raise Loi('Không thấy tin này', 404)
     p = trong_phong(uid, r['phong_id'])
-    if tid <= p['tu_id']:  # tin có trước lúc người này vào nhóm
+    if bi_che(uid, p, [tid]) and not (goc and nen.db().execute(f'SELECT 1 FROM tc_tin t WHERE t.goc_id=? AND {CON_}', (tid, uid)).fetchone()):
         raise Loi('Không thấy tin này', 404)
     return r, p
+
+
+def bi_che(uid, p, ids):
+    """Những tin trong ids có trước lúc người này vào phòng p và không phải việc của chính họ."""
+    cu = {i for i in ids if i <= p['tu_id']}
+    return cu - {r[0] for r in nen.db().execute(f'SELECT tin_id FROM tc_viec WHERE ? IN(tk_id,boi) AND tin_id IN({dau_hoi(cu)})', (uid, *cu))} if cu else cu
 
 
 def nguoi_trong(pid, d=None):
@@ -179,8 +185,7 @@ def nguoi_trong(pid, d=None):
 
 
 def ten_nguoi(ids):
-    ids = list(ids)
-    return {r[0]: r[1] for r in nen.db().execute(f'SELECT id,ten FROM tai_khoan WHERE id IN({dau_hoi(ids)})', ids)} if ids else {}
+    return {r[0]: r[1] for r in nen.db().execute(f'SELECT id,ten FROM tai_khoan WHERE id IN({dau_hoi(ids)})', list(ids))} if ids else {}
 
 
 def chu_thuong(nd, ten=None):
@@ -226,7 +231,8 @@ def xep_tin(ds, uid=0):
         return []
     d, o = nen.db(), dau_hoi(ids)
     anh, icon, tl, viec = {}, {}, {}, {}
-    an = {r[0] for r in d.execute(f'SELECT t.id FROM tc_tin t WHERE t.id IN({o}) AND {AN.format("?")}', (*ids, uid))} if uid else ()
+    # an: 1 đã xóa ở phía mình, 2 có trước lúc vào nhóm
+    an = {r[0]: r[1] for r in d.execute(f'SELECT t.id,2-EXISTS(SELECT 1 FROM tc_an a WHERE a.tk_id=? AND a.tin_id=t.id) FROM tc_tin t WHERE t.id IN({o}) AND {AN.format("?")}', (uid, *ids, uid))} if uid else {}
     for r in d.execute(f'SELECT tin_id,ma,rong,cao FROM tc_anh WHERE tin_id IN({o}) ORDER BY tin_id,so', ids):
         anh.setdefault(r[0], []).append([r[1], r[2], r[3]])
     # mỗi người một icon trên một tin; tin cũ từng thả nhiều icon thì lấy cái sau cùng
@@ -249,7 +255,7 @@ def xep_tin(ds, uid=0):
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
         if r['xoa'] or r['id'] in an:
-            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': 1} if r['id'] in an else {})
+            i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': an[r['id']]} if r['id'] in an else {})
         else:
             i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v}
         kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))
@@ -259,7 +265,7 @@ def xep_tin(ds, uid=0):
 def xep_phong(uid, ids=None):
     """Các phòng của một người (hoặc chỉ những phòng trong ids): tin cuối, số chưa đọc, ai đã nhận, đã xem tới đâu."""
     d = nen.db()
-    ds = rows(d.execute(f"""SELECT p.id,p.kieu,p.ten,p.mo_ta,p.da,p.tao_boi,p.cuoi_id,p.cuoi_luc,p.tao,v.truong,v.tat,v.ghim,v.doc_den FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
+    ds = rows(d.execute(f"""SELECT p.id,p.kieu,p.ten,p.mo_ta,p.da,(SELECT ten FROM du_an WHERE ma=p.da) da_ten,p.tao_boi,p.cuoi_id,p.cuoi_luc,p.tao,v.truong,v.tat,v.ghim,v.doc_den FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id
         WHERE v.tk_id=? AND v.ra='' AND p.an=0 {'' if ids is None else f'AND p.id IN({dau_hoi(ids)})'}""", (uid, *(ids or ()))))
     if not ds:
         return []
