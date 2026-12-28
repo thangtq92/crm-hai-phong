@@ -252,6 +252,7 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
   - /api/dv/tong thêm `dk` {muc, chu, vi_sao[], phan[], viec[], bai[], cd[], kpi[]}; /api/dv/tuan thêm `mkt` {cd, bai_dang, bai_toi, bai_tre, kpi, thang, rr}, bản `khach=1` bỏ `bai_tre`, `rr`.
 - GET /api/dv/tri `?loai=tl|so|cam`, POST /api/dv/tri, /api/dv/tri/bo (`tri_sua`), POST /api/dv/tri/soi {nd} → {thay[], so_cau}.
 - Nội bộ: GET /noi-bo/dv/doi?v= (hạng mục đổi sau số `v`), POST /noi-bo/dv/buoc {id, viec, nguoi, nd, link}. GET /noi-bo/toan-canh thêm `dich_vu`, và `nguoi` là mọi thành viên với tiền, đơn, khách bằng null.
+- Nội bộ, cổng đối tác: GET /noi-bo/dv/cong?dt=&moc=&viec=&b=<json> → {kq}; POST /noi-bo/dv/cong {dt, moc, viec, b} → {kq, bao: {ai[], tieu, nd, duong} cho Trung tâm gửi chuông, không đưa cho khách}; GET /noi-bo/dv/cong-quyen?nguoi=&chu=&dt= → {duoc, dt, chia, tien}; POST /noi-bo/dv/cong-tien {nguoi, chu, bat}. `moc` là lúc tạo dòng `dv_dt`: mã số dùng lại cho người khác thì tài khoản cũ không đi theo. `ban` trong câu trả lời `mot` là dấu của nội dung đang xem, duyệt phải gửi kèm, lệch thì 409.
 - Trung tâm: hạng mục có người làm thì có một phiếu `giao_viec` (cột `da_id`, `hm_id`), xem `viec_dv.py`; phiếu này sửa ở kế hoạch, sửa ở Trung tâm trả 409. GET /tt/api/tong-quan: `ds` chỉ dự án bán lẻ, thêm `dv` [{ma, ten, logo, trang_thai, vao, luc, so}]. GET /tt/api/du-an/khung?loai=dich_vu; POST /tt/api/du-an/tao và /sua nhận `loai: "dich_vu"`, xem `du_an_dv.py`. GET /tt/api/trang-toi: `cty.dv`.
 
 ### Dịch vụ: hai bên cùng làm (28/12)
