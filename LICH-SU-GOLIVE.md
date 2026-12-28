@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.72 (đang chạy)** | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
+| **3.73 (đang chạy)** | 28/12/2026 12:18 | Bản đồ bộ não: bốn bối cảnh để chọn; Roadmap làm lại với ba kiểu trình bày | g2d389a34 |
+| 3.72 | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
 | 3.71 | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
 | 3.70 | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
 | 3.69 | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
@@ -100,6 +101,25 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.73, 28/12/2026 12:18
+
+**Cập nhật**
+- Bản đồ bộ não có nút Bối cảnh: thêm ba cảnh nhẹ là Mây sớm, Ngàn sao, Màu nước, giữ cảnh Kính đêm. CRM nhớ lựa chọn của từng người trên từng máy. Cảnh ban đầu là Mây sớm.
+- Roadmap thiết kế lại với ba kiểu xem: Hành trình (đường đi, bấm mốc xem việc từng quý), Cột quý (kéo thẻ giữa các quý), Dải dự án (so các dự án). Hàng số trên cùng cho biết đã có, còn lại, gấp, đã giao, đã chốt.
+- Roadmap trên điện thoại gọn lại: thanh tiến độ, chọn quý, danh sách việc.
+- Hướng dẫn: sửa bài Xem bộ não, việc làm trước và Roadmap.
+
+**Đã sửa lỗi**
+- Roadmap: tên việc dài làm thẻ cao thấp lệch nhau, viền đứt rối mắt.
+- Bộ não trên điện thoại: phần tên dự án bị chật khi có thêm nút.
+
+**Lỗi phát hiện, chưa sửa**
+- Điện thoại chưa đổi được ba kiểu xem của Roadmap, chỉ có một kiểu danh sách theo quý.
+
+**Nguy cơ còn lại**
+- Bối cảnh 3D mới thử trên máy tính này và cỡ màn điện thoại giả lập, chưa thử điện thoại thật. Máy không vẽ được cảnh mới thì tự về Kính đêm; không có 3D thì hiện danh sách.
+- Bản quay lại: `/root/truoc-g2d389a34.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.72, 28/12/2026 11:40
 
