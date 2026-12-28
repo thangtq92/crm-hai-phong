@@ -260,4 +260,5 @@ DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'
          ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
 if du_an.DV:
-    DUONG |= {('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}
+    from . import dv_cong
+    DUONG |= {('POST', '/noi-bo/dv/cong'): dv_cong.goi, ('POST', '/noi-bo/dv/cong-quyen'): dv_cong.quyen_moi, ('GET', '/noi-bo/dv/doi'): dv_noi_bo.doi, ('POST', '/noi-bo/dv/buoc'): dv_noi_bo.buoc}

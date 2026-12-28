@@ -60,5 +60,5 @@ def hop(x):
     for h in d:
         h['viec'] = v.get(h['id'], [])
     so = one(x.db.execute('SELECT COUNT(*) tat_ca, COALESCE(SUM(ngay>=?),0) thang FROM dv_hop WHERE bo=0', (hom_nay()[:7] + '-01',)))
-    so |= one(x.db.execute("SELECT COUNT(*) viec, COALESCE(SUM(tt<3),0) viec_mo, COALESCE(SUM(tt<3 AND han<>'' AND han<?),0) viec_tre FROM dv_hm WHERE bo=0 AND hop_id IS NOT NULL", (hom_nay(),)))
+    so |= one(x.db.execute("SELECT COUNT(*) viec, COALESCE(SUM(tt<3),0) viec_mo, COALESCE(SUM(tt<2 AND ben='hp' AND han<>'' AND han<?),0) viec_tre FROM dv_hm WHERE bo=0 AND hop_id IS NOT NULL", (hom_nay(),)))
     return {'ds': d, 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'sua': x.co('hm_giao')}

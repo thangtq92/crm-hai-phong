@@ -3,14 +3,16 @@
 Tuần trong tháng: 1 là ngày 1-7, 2 là 8-14, 3 là 15-21, 4 là 22-28, 5 là 29 tới hết tháng (tháng 2 có 28 ngày thì không có tuần 5).
 cach: cong = cộng các tuần (lượt truy cập, bài đăng); cuoi = lấy số của tuần mới nhất (từ khóa top 10); tb = trung bình các tuần (chi phí mỗi khách).
       bai_hen, bai_dang = CRM tự đếm từ Lịch nội dung, không nhập tay.
-nguoc=1: càng thấp càng tốt."""
+nguoc=1: càng thấp càng tốt.
+Kỳ khác tháng (tuần, quý, năm) ở dv_ky.py, hồ sơ chỉ số ở dv_cs.py. Luật chấm chỉ có một, ở hàm cham."""
 import calendar
 
-from . import dv_mkt as M
-from .core import Loi, bay_gio, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, rows
+from . import dv_cs, dv_mkt as M
+from .core import Loi, bay_gio, bo_dau, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, rows
 
 CACH = {'cong': 'Cộng các tuần', 'cuoi': 'Lấy số tuần mới nhất', 'tb': 'Trung bình các tuần', 'bai_hen': 'CRM đếm bài đăng đúng hẹn', 'bai_dang': 'CRM đếm bài đã đăng'}
 TU_DEM = ('bai_hen', 'bai_dang')
+CONG = ('cong', *TU_DEM)  # cộng dồn được qua các tuần
 TOI_DA = 30
 VUOT = 1.2  # chỉ số càng thấp càng tốt: vượt mức tới 20% là hơi chậm, quá nữa là chậm
 MAU = [('Lượt truy cập website', 'lượt', 'cong', 0), ('Từ khóa vào top 10', 'từ khóa', 'cuoi', 0), ('Khách tiềm năng', 'khách', 'cong', 0), ('Khách tiềm năng đủ điều kiện', 'khách', 'cong', 0),
@@ -62,14 +64,11 @@ def gop(cach, so):
     return round(sum(so.values()), 2) if cach == 'cong' or cach in TU_DEM else so[max(so)] if cach == 'cuoi' else round(sum(so.values()) / len(so), 2)
 
 
-def tinh(k, thang, nay):
-    """Thêm thuc, dat (% so với mục tiêu tháng), can (% đáng ra phải đạt tới nay: hết tuần vừa qua, hoặc hôm nay nếu đã nhập tuần này), muc_do, chu, thieu (các tuần đã qua chưa nhập)."""
-    xong, k['thuc'] = tuan_xong(thang, nay), gop(k['cach'], k['so'])
-    k['tu_dem'] = k['cach'] in TU_DEM
-    k['thieu'] = [] if k['tu_dem'] else [t for t in range(1, xong + 1) if t not in k['so']]
+def cham(k, phan, xong, het, ky='tháng'):
+    """Chấm k theo muc, thuc, cach, nguoc đã có. phan: phần đáng ra phải đạt tới nay, 0 tới 1; xong: đã qua trọn tuần nào chưa; het: đã hết kỳ. Thêm dat, can, muc_do, chu."""
     k['dat'] = k['can'] = None
     k['muc_do'], k['chu'] = 'xam', ''
-    muc, thuc, het = k['muc'], k['thuc'], nay[:7] > thang
+    muc, thuc = k['muc'], k['thuc']
     if not muc:
         k['chu'] = 'Chưa đặt mục tiêu'
     elif thuc is None:
@@ -79,22 +78,30 @@ def tinh(k, thang, nay):
         k['muc_do'] = 'la' if thuc <= muc else 'cam' if thuc <= muc * VUOT else 'do'
         k['chu'] = 'Trong mức cho phép' if thuc <= muc else f'Vượt mức {round((thuc / muc - 1) * 100)}%'
     else:
-        k['dat'] = round(thuc / muc * 100)
-        ngay = cuoi_tuan(thang, xong) if xong else 0
-        if not het and not k['tu_dem'] and max(k['so']) > xong:  # đã nhập cả tuần đang chạy thì so với hôm nay, không so với tuần trước
-            ngay = max(ngay, int(nay[8:10]))
-        phan = 1 if het or k['cach'] in ('cuoi', 'tb') else ngay / so_ngay(thang)
-        k['can'] = round(phan * 100)
+        k['dat'], k['can'] = round(thuc / muc * 100), round(phan * 100)
         if thuc >= muc:
-            k['muc_do'], k['chu'] = 'la', 'Đã đạt mục tiêu tháng'
+            k['muc_do'], k['chu'] = 'la', f'Đã đạt mục tiêu {ky}'
         elif not xong:
             k['chu'] = 'Chưa hết tuần đầu'
         elif k['cach'] in ('cuoi', 'tb') and not het:  # số mức độ, không cộng dồn: chưa tới mục tiêu thì chưa kết luận là chậm nặng
             k['muc_do'], k['chu'] = 'cam', f"Đạt {k['dat']}% mục tiêu"
         else:
             k['muc_do'] = M.muc_do(thuc / muc / phan)
-            k['chu'] = {'la': 'Đúng tiến độ', 'cam': 'Hơi chậm', 'do': 'Chậm'}[k['muc_do']] if not het else f"Hết tháng đạt {k['dat']}%"
+            k['chu'] = {'la': 'Đúng tiến độ', 'cam': 'Hơi chậm', 'do': 'Chậm'}[k['muc_do']] if not het else f"Hết {ky} đạt {k['dat']}%"
+    if k.get('loai') == 'theo_doi':  # người lập kế hoạch đã nói là chỉ để xem, không chấm đạt hay chậm
+        k['muc_do'], k['chu'] = 'xam', 'Chỉ theo dõi'
     return k
+
+
+def tinh(k, thang, nay):
+    """Thêm thuc, dat (% so với mục tiêu tháng), can (% đáng ra phải đạt tới nay: hết tuần vừa qua, hoặc hôm nay nếu đã nhập tuần này), muc_do, chu, thieu (các tuần đã qua chưa nhập)."""
+    xong, k['thuc'] = tuan_xong(thang, nay), gop(k['cach'], k['so'])
+    k['tu_dem'] = k['cach'] in TU_DEM
+    k['thieu'] = [] if k['tu_dem'] else [t for t in range(1, xong + 1) if t not in k['so']]
+    het, ngay = nay[:7] > thang, cuoi_tuan(thang, xong) if xong else 0
+    if not het and not k['tu_dem'] and k['so'] and max(k['so']) > xong:  # đã nhập cả tuần đang chạy thì so với hôm nay, không so với tuần trước
+        ngay = max(ngay, int(nay[8:10]))
+    return cham(k, 1 if het or k['cach'] in ('cuoi', 'tb') else ngay / so_ngay(thang), xong, het)
 
 
 def thang(db, th, nay=None):
@@ -105,8 +112,9 @@ def thang(db, th, nay=None):
     for i, t, s in db.execute('SELECT kpi_id,tuan,so FROM dv_kpi_so WHERE kpi_id IN(SELECT id FROM dv_kpi WHERE bo=0 AND thang=?)', (th,)):
         so.setdefault(i, {})[t] = s
     dem = dem_bai(db, [th]) if any(k['cach'] in TU_DEM for k in ds) else {}
-    co_tuan = min(so_tuan(th), tuan_xong(th, nay) + 1) if nay[:7] >= th else 0
+    co_tuan, xem = min(so_tuan(th), tuan_xong(th, nay) + 1) if nay[:7] >= th else 0, dv_cs.chi_theo_doi(db)
     for k in ds:
+        k['loai'] = 'theo_doi' if bo_dau(k['ten']) in xem else ''
         k['so'] = {t: dem.get((th, k['cach'], t), 0) for t in range(1, co_tuan + 1)} if k['cach'] in TU_DEM else so.get(k['id'], {})
         tinh(k, th, nay)
     return ds
@@ -117,7 +125,7 @@ def co_truoc(db, th):
 
 
 def xu_huong(db, th, n=6):
-    """{tên chỉ số viết thường: [kết quả n tháng, None nếu không có]} để vẽ đường nhỏ cạnh từng chỉ số."""
+    """{tên chỉ số bỏ dấu: [kết quả n tháng, None nếu không có]} để vẽ đường nhỏ cạnh từng chỉ số."""
     ths = [lui_thang(th, i) for i in range(n - 1, -1, -1)]
     o = ','.join('?' * n)
     ds = rows(db.execute(f'SELECT id,thang,ten,cach FROM dv_kpi WHERE bo=0 AND thang IN({o})', ths))
@@ -127,7 +135,7 @@ def xu_huong(db, th, n=6):
     dem, kq = dem_bai(db, ths) if any(k['cach'] in TU_DEM for k in ds) else {}, {}
     for k in ds:
         s = {t: v for (a, c, t), v in dem.items() if a == k['thang'] and c == k['cach']} if k['cach'] in TU_DEM else so.get(k['id'], {})
-        kq.setdefault(k['ten'].lower(), [None] * n)[ths.index(k['thang'])] = gop(k['cach'], s)
+        kq.setdefault(bo_dau(k['ten']), [None] * n)[ths.index(k['thang'])] = gop(k['cach'], s)
     return ths, kq
 
 
@@ -150,6 +158,13 @@ def luu(db, user, b):
         if n >= TOI_DA:
             raise Loi(f'Mỗi tháng tối đa {TOI_DA} chỉ số')
         d |= dict(thang=th, thu_tu=tt)
+    if cu and d['ten'] != cu['ten']:  # tên là thứ nối các tháng với nhau: đổi một tháng thì đứt xu hướng, nên đổi ở mọi tháng
+        khac = dv_cs.xem_ten(db, cu['ten'], d['ten'])['thang'] - 1
+        if khac and b.get('moi_thang') is not True:
+            raise Loi(f'Chỉ số "{cu["ten"]}" còn ở {khac} tháng khác. Đổi tên thì đổi ở mọi tháng cùng lúc, để không đứt xu hướng', 409)
+        dv_cs.doi_ten(db, user, cu['ten'], d['ten'], b.get('gop') is True)
+    if cu:
+        dv_cs.ghi_doi_muc(db, 'kpi', cu['id'], user['id'], cu['muc'], d['muc'], d['nguoc'])
     nhat_ky(db, user['id'], 'Sửa chỉ số' if cu else 'Thêm chỉ số', f"{d['ten']}, tháng {th[5:]}/{th[:4]}")
     return M.ghi(db, 'kpi', cu, d, user['id'])
 
@@ -186,7 +201,6 @@ def them_loat(db, user, th, ds):
     """Thêm nhiều chỉ số một lần, tên đã có trong tháng thì bỏ qua. ds: [(tên, đơn vị, cách, ngược, mục, người nhập)]."""
     co = {r[0] for r in db.execute('SELECT bo_dau(ten) FROM dv_kpi WHERE bo=0 AND thang=?', (th,))}
     tt, n = db.execute('SELECT COALESCE(MAX(thu_tu),0) FROM dv_kpi WHERE bo=0 AND thang=?', (th,)).fetchone()[0], 0
-    from .core import bo_dau
     for ten, don_vi, cach, nguoc, muc, nhap_id in ds:
         if bo_dau(ten) in co or len(co) >= TOI_DA:
             continue
