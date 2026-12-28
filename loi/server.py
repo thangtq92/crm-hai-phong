@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -38,6 +38,7 @@ if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_cho_khach')
 du_an.nap_api()
 if BAN_LE:
+    importlib.import_module('crm.api_tu_lam')
     importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên
 
 PORT = int(os.environ.get('CRM_PORT') or 8686)
@@ -234,12 +235,12 @@ class H(BaseHTTPRequestHandler):
         if noi_bo.CO:  # danh tính do Trung tâm ký, tk = {n, ip, tt...}
             u = one(db.execute('SELECT * FROM users WHERE id=? AND active=1', (tk['n'],))) if tk else None
             if u:
-                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'))
+                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'), chu=tk.get('chu') is True)
             return u
         u = one(db.execute("""SELECT u.*, s.token, s.het_han FROM sessions s JOIN users u ON u.id=s.user_id
             WHERE s.token=? AND s.het_han>? AND u.active=1""", (tk, core.bay_gio()))) if tk else None
         if u:
-            u['quyen'] = quyen.cua(db, u['role'])
+            u.update(quyen=quyen.cua(db, u['role']), chu=u['role'] == 'quanly')  # chạy riêng, không có Trung tâm: quản lý là chủ
         return u
 
     def chay(self, db, tk, method, duong, fn, can, mo, body, q, data, ip):
@@ -479,6 +480,8 @@ def main():
         logging.StreamHandler(), logging.handlers.RotatingFileHandler(
             os.path.join(os.path.dirname(core.DB_PATH), 'loi.log'), maxBytes=1_000_000, backupCount=3, encoding='utf-8')])
     su_co.gan(os.path.dirname(core.DB_PATH))
+    if BAN_LE:
+        tu_lam.nap()  # sau khi có sổ lỗi, để tệp khai hỏng còn được ghi lại
     try:
         with LOCK:
             db = core.db()
@@ -498,6 +501,7 @@ def main():
     threading.Thread(target=don_may.vong_gon, args=(core.nghi_bot, core.don_nho), daemon=True, name='giu-ram-gon').start()
     if BAN_LE:
         threading.Thread(target=kiem_so.vong_lap, daemon=True).start()
+        threading.Thread(target=tu_lam.vong_lap, daemon=True, name='tu-lam').start()
     ip = ip_mang()
     print(f'CRM {du_an.TEN} đang chạy.\n  Máy này:       http://localhost:{PORT}')
     if ip:

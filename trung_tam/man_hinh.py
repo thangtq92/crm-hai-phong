@@ -54,6 +54,7 @@ MAN = {
     'ban-do': ('Bản đồ giao hàng', 'Đơn hàng, doanh số và tỷ lệ hoàn của từng tỉnh trên bản đồ.', 'xe', 'vong', '#1f9bb5'),
     'pos-doi-chieu': ('Đối chiếu POS', 'So số đơn, số tiền giữa CRM và POS, chỉ ra chỗ lệch.', 'hai_ben', 'bang', '#1f9bb5'),
     'kiem-so': ('Kiểm tra dữ liệu', 'Tự tìm số liệu bất thường và việc còn sót để xử lý.', 'dich', 'the', '#c8453b'),
+    'tu-lam': ('CRM làm thay', 'Việc CRM soạn sẵn chờ bấm, số lần đúng sai và giờ đỡ được.', 'may', 'the', '#1f9bb5'),
     'cham-diem': ('Chấm điểm', 'Chấm cuộc gọi, xem điểm mạnh và chỗ cần luyện của từng người.', 'diem', 'vong', '#d98a16'),
     'ket-noi': ('Kết nối', 'Nối CRM với phần mềm bán hàng, quảng cáo và tin nhắn.', 'tai', 'the', '#5b6f8c'),
     'dong-bo': ('Đồng bộ POS', 'Đơn và hàng đi về giữa CRM và POS, mục nào còn kẹt.', 'hai_chieu', 'bang', '#5b6f8c'),

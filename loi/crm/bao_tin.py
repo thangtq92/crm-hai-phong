@@ -8,7 +8,11 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
+<<<<<<< HEAD
 from . import ban_giao, cho_hang, cho_khach, du_an, loi_lo, quyen
+=======
+from . import du_an, quyen, tu_lam
+>>>>>>> origin/viec/v-khung
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
@@ -212,8 +216,20 @@ def _pos_lech(db, ng):
              (f'Chênh {tien_vn(tien)}. ' if tien else '') + (f'{so_moi} đơn chưa ai nhận xử lý.' if so_moi else 'Đã có người nhận, chưa xong.'), f'#pos-doi-chieu?ky=chon&tu={dau}&den={cuoi}&xl=mo', 'Xem đơn lệch', NGHI_LECH)
 
 
+<<<<<<< HEAD
 PHAN = (_chua_nhan, _toi_gio, _phieu_cham, _ban_giao, _loi_lo)
 PHAN_POS = (_don_vuong, _hang_ve, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
+=======
+def _tu_lam(db, ng):
+    """Việc CRM vừa tự hạ về mức 1 vì sai nhiều."""
+    from .tu_lam._do import vua_ha
+    for d in vua_ha(db):
+        yield mo('tu_lam_' + d['ma'], 'tu_lam', ng.co('xem_het', 'ghi'), [d['ha_luc']], f"CRM ngừng tự làm: {d['ten']}", f"Đã về mức 1 vì {d['ha_ly_do']}. Từ giờ phải có người bấm mới chạy.", '#tu-lam', 'Xem số đo', chu=True)
+
+
+PHAN = (_chua_nhan, _toi_gio, _phieu_cham, *(() if du_an.DV else (_tu_lam,)))
+PHAN_POS = (_don_vuong, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
+>>>>>>> origin/viec/v-khung
 
 
 def _thu(fn, mac):
@@ -230,8 +246,13 @@ def tat_ca(db, moc):
     ng, hong = Nguoi(db), []
     co = lambda *k: ng.co(*k)  # noqa: E731
     kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {
+<<<<<<< HEAD
         'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'), 'ban_giao': co('viec', 'ghi'), 'loi_lo': co('su_co_xong', 'xem_het'),
         'tom_tat': co('khach_giao', 'bc_doanh_so')}}
+=======
+        'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'),
+        'tom_tat': co('khach_giao', 'bc_doanh_so')} | ({'tu_lam': co('xem_het', 'ghi')} if tu_lam.SO else {})}
+>>>>>>> origin/viec/v-khung
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:
         kq['nhan'] |= {'don_vuong': sorted({*co('don', 'nhan_khach'), *co('don', 'khach_giao')}), 'hang_ve': co('don', 'nhan_khach'), 'khong_sang': co('don_tao'), 'pos_dung': co('cd_du_lieu'), 'pos_lech': co('bc_hieu_qua', 'xem_het', 'ghi')}

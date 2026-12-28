@@ -86,4 +86,6 @@ Ba nhóm khách, xem riêng từng nhóm, không cộng chung tỷ lệ chốt:
 - Khôi phục: tắt CRM, bấm đúp **KHOI-PHUC.bat**, chọn bản cần lấy lại.
 
 ## Kiểm tra kỹ thuật
+Gắn thêm việc cho CRM làm thay: xem `TU-LAM.md`.
+
 `python kiem_tra.py` chạy toàn bộ kiểm tra trên dữ liệu tạm (khoảng nửa phút), không đụng dữ liệu thật. Chạy riêng một nhóm: `python kiem_tra.py don`. Lỗi lúc chạy ghi ở `du-lieu/loi.log`.

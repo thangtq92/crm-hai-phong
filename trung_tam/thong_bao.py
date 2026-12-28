@@ -61,6 +61,7 @@ LOAI = {
     'cho_ca': ('Tổng kết', 'Khách nhắn bị bỏ sót theo ca', 'Một tin mỗi ngày, sau khi ca cuối kết thúc', 'chat', 'xanh', 'biet', 'Người có quyền chia khách, Chủ hệ thống', 0),
     'cuoi_ngay': ('Tổng kết', 'Báo cáo cuối ngày của Trợ lý', 'Việc xong, trễ, chờ duyệt, ai trong ca chưa mở CRM', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống, khi Trợ lý được bật', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
+    'tu_lam': ('Hệ thống', 'CRM ngừng tự làm một việc', 'Sai vượt ngưỡng nên việc đó về lại mức người bấm mới chạy', 'canh', 'do', 'gap', 'Quản lý dự án, Chủ hệ thống', 0),
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
     'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
@@ -123,8 +124,12 @@ def nhan_duoc(u):
     from . import tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
+<<<<<<< HEAD
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
         da |= {'cho_ca'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%cho_ca%'").fetchone() else set()
+=======
+        da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
+>>>>>>> origin/viec/v-khung
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
     if da & {'dv_khach', 'dv_tre', 'dv_duyet'}:

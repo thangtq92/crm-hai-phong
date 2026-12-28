@@ -322,6 +322,7 @@ def chay(la, db, goc):
     m, d = tv.get('/mot/api/soi?a=1&b=%C3%A1', td=gia)
     kt('Danh tính do Trung tâm ký, bỏ tiêu đề giả', m == 200 and d['toi'] == 'sale1' and d['danh_tinh']['n'] != 1 and not set(d['tieu_de']) & {'x-hp-khac', 'cookie', 'x-forwarded-for', 'authorization'}, d)
     kt('Danh tính đúng giao kèo', d['danh_tinh']['m'] == 'GET' and d['danh_tinh']['p'] == '/api/soi?a=1&b=%C3%A1' == d['duong'] and d['danh_tinh']['tt'] is False and 'nb' not in d['danh_tinh'], d['danh_tinh'])
+    kt('Người không phải Chủ hệ thống thì danh tính không có cờ chủ', 'chu' not in d['danh_tinh'] and 'chu' not in tv.post('/mot/api/soi?chu=1', {'chu': True})[1].get('danh_tinh', {}))
     kt('Cookie, tiêu đề X-HP của dự án không ra ngoài', not tv.tc and 'x-hp-lo' not in tv.td)
     m_ = Nguoi()
     m_.ck = tv.ck[:-3] + 'abc'
@@ -420,6 +421,7 @@ def chay(la, db, goc):
     kt('Không nối một hồ sơ hai lần', chu.post('/tt/api/nhan-su/noi', {'ma': 'hai', 'nguoi_id': 2, 'tai_khoan_id': i_tv})[0] == 400)
     kt('Nối vào tài khoản đã có', chu.post('/tt/api/nhan-su/noi', {'ma': 'mot', 'nguoi_id': 1, 'tai_khoan_id': i_chu})[0] == 200 and chu.get('/mot/api/soi')[1].get('danh_tinh', {}).get('n') == 1)
     kt('Danh tính của Chủ có thẻ về Trung tâm', chu.get('/mot/api/soi')[1]['danh_tinh']['tt'] is True)
+    kt('Danh tính của Chủ có cờ chủ', chu.get('/mot/api/soi')[1]['danh_tinh'].get('chu') is True)
     kt('Nhân sự không đặt lại mật khẩu Quản lý dự án', them(chu, i_hai, 'cham', 'quanly')[0] == 200 and nsu.post('/tt/api/nhan-su/mk', {'id': i_hai, 'mat_khau': 'x' * 12})[0] == 403)
     kt('Băm mật khẩu không lộ qua API', not re.search(r'[0-9a-f]{64}', json.dumps(ns())))
 
