@@ -26,10 +26,10 @@
         const loc = L.q || L.kenh || L.tt !== 'mo';
         ve(noi, d.ds.length ? html`${d.tong > 12 ? phanTrang({ ...d, coTrang: [12, 24, 48] }) : ''}<div class="mk-luoi">${d.ds.map(the)}</div>` : trong(loc ? 'Không có chiến dịch nào khớp' : 'Chưa có chiến dịch nào', loc ? 'Đổi hoặc bỏ bớt bộ lọc.' : App.co('hm_giao') ? 'Thêm chiến dịch, hoặc bấm Dùng mẫu để lấy kế hoạch có sẵn.' : 'Khi bạn phụ trách chiến dịch hoặc có bài trong đó, chiến dịch hiện ở đây.'));
       };
-      Mk.ganLoc(el, L, tai);
-      on(el, 'click', '[data-mo]', c => mo(+c.dataset.mo));
+      Mk.ganLoc(el, L, Mk.taiBao(el, noi, tai));
+      on(el, 'click', '[data-mo]', c => App.lam(c, () => mo(+c.dataset.mo)));
       on(el, 'click', '[data-them]', () => sua());
-      on(el, 'click', '[data-mau]', () => App.keMau());
+      on(el, 'click', '[data-mau]', b => App.lam(b, () => App.keMau()));
       await tai();
       if (q.mo) setTimeout(() => { history.replaceState(history.state, '', '#chien-dich'); mo(+q.mo); });
     },
@@ -49,8 +49,8 @@
     on(d, 'click', '[data-so]', () => ketQua(c(), lai));
     on(d, 'click', '[data-bo]', () => Mk.boMuc(c().ten, '/api/dv/cd/bo', id, 'Hạng mục và bài của chiến dịch vẫn còn, chỉ không gắn vào chiến dịch nữa.', async () => { d.dong(); await App.lamMoi(); }));
     on(d, 'click', '[data-hm]', b => App.moHangMuc(+b.dataset.hm));
-    on(d, 'click', '[data-bai]', b => App.duocVao('lich-noi-dung') && App.moBai(+b.dataset.bai));
-    on(d, 'click', '[data-bai-moi]', () => App.suaBai(null, { cd_id: id }, lai));
+    on(d, 'click', '[data-bai]', b => App.duocVao('lich-noi-dung') && App.lam(b, () => App.moBai(+b.dataset.bai)));
+    on(d, 'click', '[data-bai-moi]', b => App.lam(b, () => App.suaBai(null, { cd_id: id }, lai)));
   });
 
   const ketQua = (c, sau) => App.modal({ tieuDe: 'Cập nhật kết quả', rong: 'nho', nut: 'Lưu', than: html`<div class="luoi mot"><p class="mo">Nhập số cộng dồn từ đầu chiến dịch tới hôm nay. Chưa có số thì để trống.</p>${c.kpi.map(k => o(`${k.ten}${k.don_vi ? `, ${k.don_vi}` : ''}`, html`<input name="k${k.id}" inputmode="decimal" maxlength="16" autocomplete="off" value="${k.thuc == null ? '' : fmt.so(k.thuc)}">`, { goi: k.muc == null ? 'Chưa đặt mục tiêu' : `Mục tiêu ${fmt.so(k.muc)}` }))}${c.kpi.length ? '' : html`<p>Chiến dịch chưa có chỉ số nào. Bấm Sửa để thêm.</p>`}${c.sua ? o('Đã chi, đồng', html`<input name="da_chi" inputmode="numeric" maxlength="16" autocomplete="off" value="${c.da_chi == null ? '' : fmt.so(c.da_chi)}">`) : ''}</div>`,

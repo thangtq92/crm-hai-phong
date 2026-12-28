@@ -30,7 +30,7 @@
     Mk.ganGhi(d, 'bai', id, lai);
     on(d, 'click', '[data-buoc]', n => buoc(b(), n.dataset.buoc, lai));
     on(d, 'click', '[data-toi]', n => App.lam(n, async () => { await api.post('/api/dv/bai/buoc', { id, viec: 'chuyen', toi: +n.dataset.toi }); await lai(); }));
-    on(d, 'click', '[data-sua]', () => sua(b(), {}, lai));
+    on(d, 'click', '[data-sua]', n => App.lam(n, () => sua(b(), {}, lai)));
     on(d, 'click', '[data-nhan]', () => chep(b(), lai));
     on(d, 'click', '[data-chep]', () => App.chep(b().nd, 'Đã chép chữ bài'));
     on(d, 'click', '[data-hm]', () => App.moHangMuc(b().hm_id));

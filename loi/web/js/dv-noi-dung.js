@@ -37,14 +37,14 @@
       };
       const doiXem = k => { xem = k; nho.dat('mk-xem', k); $$('[data-xem]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.xem === k))); };
       on(el, 'click', '[data-loc]', () => { if (xem !== 'ds') { doiXem('ds'); ve(noi, ''); } }); /* bấm ô đếm là muốn xem đúng các bài đó: chuyển sang danh sách */
-      Mk.ganLoc(el, L, tai);
-      on(el, 'click', '[data-xem]', b => { doiXem(b.dataset.xem); if (xem !== 'ds') L.tt = ''; ve(noi, ''); tai(); });
-      on(el, 'click', '[data-xem-ds]', () => { doiXem('ds'); L.tt = 'lam'; L.trang = 1; ve(noi, ''); tai(); });
-      on(el, 'click', '[data-lui]', b => { const [y, m] = thang.split('-').map(Number), x = new Date(y, m - 1 + +b.dataset.lui, 1); thang = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; tai(); });
-      on(el, 'click', '[data-nay]', () => { thang = homNay().slice(0, 7); tai(); });
-      on(el, 'click', '[data-them]', b => App.suaBai(null, b.dataset.them ? { ngay: b.dataset.them } : { ...(L.kenh ? { kenh: L.kenh } : {}), ...(L.cd ? { cd_id: +L.cd } : {}) }));
+      const taiLai = Mk.taiBao(el, noi, tai); Mk.ganLoc(el, L, taiLai);
+      on(el, 'click', '[data-xem]', b => { doiXem(b.dataset.xem); if (xem !== 'ds') L.tt = ''; ve(noi, ''); taiLai(); });
+      on(el, 'click', '[data-xem-ds]', () => { doiXem('ds'); L.tt = 'lam'; L.trang = 1; ve(noi, ''); taiLai(); });
+      on(el, 'click', '[data-lui]', b => { const [y, m] = thang.split('-').map(Number), x = new Date(y, m - 1 + +b.dataset.lui, 1); thang = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; taiLai(); });
+      on(el, 'click', '[data-nay]', () => { thang = homNay().slice(0, 7); taiLai(); });
+      on(el, 'click', '[data-them]', b => App.lam(b, () => App.suaBai(null, b.dataset.them ? { ngay: b.dataset.them } : { ...(L.kenh ? { kenh: L.kenh } : {}), ...(L.cd ? { cd_id: +L.cd } : {}) })));
       on(el, 'click', '[data-lam]', b => App.buocBai(+b.dataset.id, b.dataset.lam, () => App.lamMoi()));
-      on(el, 'click', '[data-mo]', (b, e) => { if (!e.target.closest('[data-lam], a')) App.moBai(+b.dataset.mo); });
+      on(el, 'click', '[data-mo]', (b, e) => { if (!e.target.closest('[data-lam], a')) App.lam(b, () => App.moBai(+b.dataset.mo)); });
       on(el, 'click', '[data-nua]', b => { const n = b.dataset.nua, h = App.modal({ tieuDe: `Bài ngày ${fmt.ngay(n)}`, than: html`<ul class="dv-gon">${d.ds.filter(x => x.ngay === n).map(dong)}</ul>` }); on(h, 'click', '[data-mo]', x => { h.dong(); App.moBai(+x.dataset.mo); }); });
       on(el, 'click', '[data-them-cot]', b => App.lam(b, async () => { const i = b.dataset.themCot, { tt, trang, moi_trang, ...loc } = L, x = (await api.get('/api/dv/bai/bang', { ...loc, cot: i, tu: d.cot[i].ds.length })).cot[i]; d.cot[i].ds.push(...x.ds); ve(noi, VE.bang()); }));
       /* Kéo thả dùng chung cho lịch và bảng */

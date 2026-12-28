@@ -51,13 +51,13 @@
     };
     const luuKb = async () => {
       const k = x.kb[ban], canh = k.canh.map((c, n) => ({ ...c, ...Object.fromEntries(['loi', 'hinh', 'chu'].map(f => [f, $(`[data-canh="${n}"] [name=${f}]`, host)?.value ?? c[f]])) }));
-      await api.post('/api/media/kb/luu', { id: k.id, v: k.v, canh, ten: k.ten, mo: k.mo }); doi = false;
+      k.v = (await api.post('/api/media/kb/luu', { id: k.id, v: k.v, canh, ten: k.ten, mo: k.mo })).v; doi = false;
     };
     const lam = (chon_, fn, bao) => on(d, 'click', chon_, b => App.lam(b, async () => { if (doi) await luuKb(); await fn(b); await tai(); }, bao));
 
     d.addEventListener('input', e => { if (e.target.closest('[data-canh]')) doi = true; });
-    lam('[data-phan]', b => { phan = b.dataset.phan; }); lam('[data-ban]', b => { ban = +b.dataset.ban; }); lam('[data-luu]', luuKbRong, 'Đã lưu và chấm lại');
-    async function luuKbRong() { await luuKb(); }
+    lam('[data-phan]', b => { phan = b.dataset.phan; }); lam('[data-ban]', b => { ban = +b.dataset.ban; });
+    on(d, 'click', '[data-luu]', b => App.lam(b, async () => { await luuKb(); await tai(); }, 'Đã lưu và chấm lại'));
     lam('[data-khung]', () => { phan = 'kb'; return api.post('/api/media/kb/tao', { id, kieu: 'khung' }); });
     lam('[data-ban-moi]', async () => { await api.post('/api/media/kb/tao', { id, kieu: 'chep', tu: x.kb[ban].id }); ban = x.kb.length; }, 'Đã thêm bản mới, viết lại cảnh mở đầu');
     lam('[data-chep-kb]', () => chep('/api/media/kb/lenh', { id }, 'Đã chép lệnh. Dán vào Claude, xong chép kết quả về đây'));
@@ -72,8 +72,8 @@
     on(d, 'click', '[data-dan]', () => App.modal({ tieuDe: 'Dán kết quả từ Claude', nut: 'Nhận kịch bản', than: o('Chép cả phần Claude trả lời rồi dán vào đây', html`<textarea name="chu" rows="10"></textarea>`, { bat: true }), luu: async f => { const r = await api.post('/api/media/dan', { viec: 'kich_ban', id, chu: f.chu }); await tai(); App.toast(r.can_hoi.length ? `Đã nhận. Claude hỏi thêm: ${r.can_hoi[0]}` : 'Đã nhận kịch bản'); } }));
     on(d, 'click', '[data-chi]', b => App.modal({ tieuDe: 'Duyệt chi cho lệnh này', rong: 'nho', nut: 'Duyệt chi', than: o('Được chi tối đa (đồng)', html`<input name="tran_chi" inputmode="numeric">`, { bat: true, goi: 'Lệnh ghi rõ mức này để người dựng dừng lại khi chạm trần' }), luu: async f => { await api.post('/api/media/lenh/duyet_chi', { id: +b.dataset.chi, dong_y: true, tran_chi: f.tran_chi }); await tai(); } }));
     on(d, 'click', '[data-huy]', async b => { if (await App.hoi('Hủy lệnh này?', { nut: 'Hủy lệnh', huy: 'Giữ lại', nguy: true })) App.lam(b, async () => { await api.post('/api/media/lenh/huy', { id: +b.dataset.huy }); await tai(); }, 'Đã hủy lệnh'); });
-    on(d, 'click', '[data-sua-de]', () => { d.dong(); Md.them({ ...x.bai, mau: x.mau }, 1); });
-    on(d, 'click', '[data-nhan]', b => App.lam(b, async () => { const r = await api.post('/api/media/bai/nhan_ban', { id }); d.dong(); Md.xem(r.id, 'de'); }, 'Đã nhân bản'));
+    on(d, 'click', '[data-sua-de]', () => { d.dong(); App.lam(null, () => Md.them({ ...x.bai, mau: x.mau }, 1)); });
+    on(d, 'click', '[data-nhan]', b => App.lam(b, async () => { const r = await api.post('/api/media/bai/nhan_ban', { id }); d.dong(); await Md.xem(r.id, 'de'); }, 'Đã nhân bản'));
     on(d, 'click', '[data-bo]', async b => { if (await App.hoi('Bỏ video này?', { nut: 'Bỏ video', nguy: true, giaiThich: 'Lệnh đang chờ cũng bị hủy theo.' })) App.lam(b, async () => { await api.post('/api/media/bai/bo', { id }); d.dong(); }, 'Đã bỏ video'); });
     on(d, 'change', '[data-buoc] select', s => App.lam(null, async () => { const n = +s.closest('[data-buoc]').dataset.buoc, cu = x.ke.find(k => k.thu_tu === n)?.phieu; await api.post('/api/media/ke/giao', { id, thu_tu: n, nguoi_id: s.value }); await tai(); App.toast(cu ? 'Đã đổi người. Phiếu của người cũ vẫn còn, hủy ở Mục tiêu và giao việc' : 'Đã giao'); }));
     Md.kqGan(d, () => x, async () => { phan = 'kq'; await tai(); });

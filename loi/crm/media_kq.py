@@ -145,7 +145,7 @@ def doc_nguon(d):
     ra = {k: M.khoa_trong(d.get(k), ds, ten) for k, (ten, ds) in NGUON.items()}
     con = [ten for k, (ten, _) in NGUON.items() if not ra[k]]
     if con:
-        raise Loi(f"Trả lời đủ trước khi duyệt: {', '.join(t[0].lower() + t[1:] for t in con)}")
+        raise Loi(f"Trả lời đủ trước khi duyệt: {', '.join(t if t[:2].isupper() else t[0].lower() + t[1:] for t in con)}")
     if ra['hinh'] == 'ai' and ra['ai'] == 'khong':
         raise Loi('Hình tạo bằng AI thì chọn có gắn nhãn nội dung AI')
     if d.get('that') is not True:

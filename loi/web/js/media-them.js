@@ -47,7 +47,7 @@
         const g = gy.ds[+$('[name=gy]:checked', host)?.value]; if (!g) throw new Error('Chọn một cách làm');
         await api.post('/api/media/bai', { id: b.id, v: b.v, dang: g.dang, skill: g.skill_dung, kho: g.kho });
         const r = await api.get('/api/media/bai', { id: b.id }); if (!r.kb.length) await api.post('/api/media/kb/tao', { id: b.id, kieu: 'khung' });
-        m.dong(); Md.xem(b.id, 'kb');
+        m.dong(); await Md.xem(b.id, 'kb');
       },
     ];
     on(m, 'click', '[data-toi]', x => App.lam(x, async () => { await tiep[i](); if (i < 2) { i++; await mo(); } }));
