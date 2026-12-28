@@ -1,28 +1,35 @@
-# 3.88: Phòng Claude, tỷ lệ hoàn theo POS Cake, chặn đơn dễ hoàn, bàn giao ca, khách 360 độ và nhiều màn gọn hơn
+# 3.89: gợi ý nhập hàng, chăm sau mua, lý do mất khách, lãi từng đơn, đón người mới và soát lỗi mọi màn
 
-Cần hỏi: mở một đường nhận tiến độ từ Claude ở ngoài gửi vào, chỉ dùng được bằng khóa do chủ dự án tự tạo
+Cần hỏi: ai được xem lãi thật từng đơn (đang chỉ người có quyền Giá và chính sách), và phần chặn đơn dễ hoàn đổi từ luôn bật sang tắt sẵn
 
 **Cập nhật**
-- Gồm luôn phần của bản 3.87: thêm, sửa, xóa yêu cầu trong Sổ yêu cầu, bốn mức ưu tiên, ảnh từ tài liệu Google, mức Tự lên tất cả.
-- Phòng Claude: hình phòng máy cho thấy Claude đang làm gì, luồng nào tới bước nào, việc nào chờ bạn. Chỉ người giao việc xem được.
-- Đơn hàng: tỷ lệ hoàn chỉ lấy số của POS Cake, số hoàn nhiều hiện đỏ kèm chữ. Lọc theo nhiều mã, xem tình trạng thu COD.
-- Đơn của khách hay hoàn hoặc thiếu địa chỉ phải gọi xác nhận trước khi gửi.
-- Bàn giao ca, khách chờ hàng, khách chờ trả lời, khách 360 độ, lịch chăm sóc có nhiều cách xem.
-- Bấm số điện thoại ở đâu cũng mở cùng một bảng: gọi, Zalo, chép số.
-- Quản lý không còn nằm trong danh sách và xếp hạng sale, đơn của họ gom một dòng Quản lý.
-- Bộ lọc có ảnh nhân viên, huy hiệu kênh, hãng. Tên dài và số tiền viết gọn, mỗi Page có số riêng.
-- Văn phòng thêm ba bối cảnh, rê chuột là hiện tên, đặt được cảnh mặc định.
-- Dự án dịch vụ: thu tiền, phối hợp hai bên, bảng công, lộ trình phần mềm.
-- Khách thuê phần mềm: gợi ý tính năng theo ngành, có khách mẫu để xem thử.
+- Lãi thật: lãi từng đơn, đơn nào thiếu khoản thì ghi rõ thiếu gì. Hàng chậm bán có mức giảm còn cao hơn giá vốn.
+- Kho hàng có tab gợi ý nhập: mẫu nào sắp hết, nên đặt bao nhiêu, CRM soạn phiếu, người duyệt.
+- Sau khi khách nhận hàng, CRM gom danh sách cần chăm. Lúc lên đơn có gợi ý bán kèm.
+- Đóng khách phải chọn một lý do, có báo cáo Vì sao mất khách.
+- Trả lời tin nhắn: khách bực hay xin giảm giá thì nhắc người tự trả lời, tồn kho hiện cạnh câu soạn.
+- Chấm điểm cuộc gọi: câu hay đi cùng đơn chốt, bài luyện mỗi tuần.
+- Phòng Media: đơn và doanh thu của từng video. Quảng cáo MSmile: thử mẫu có kết luận, mẫu sắp nhàm.
+- Phân tích: hãng vận chuyển nào hợp tỉnh nào.
+- Báo cáo sáng: nhiều nhất 3 việc cần quyết. Đang ở mức chỉ soạn để xem, chưa gửi chuông.
+- Nhân sự: gợi ý xếp ca theo giờ khách nhắn, đón người mới 30 ngày, nói chuyện riêng, việc chính trong ngày, thẻ Ngoài giờ.
+- Để yên chuông tin nội bộ ngoài ca, đầu ca sau báo gộp. Tin của khách, đơn, sự cố vẫn kêu. Tắt được ở Cài đặt hệ thống.
+- Dự án dịch vụ: báo cáo tuần gửi khách, bài học từ sự cố.
+- Lời khen và Hỏi thăm hằng tháng đã có, tắt sẵn. CRM làm thay mới có khung, chưa gắn việc nào.
 
 **Đã sửa lỗi**
-- Cảnh báo số hay hoàn ghi rõ số đơn lấy từ POS Cake hay từ CRM.
-- Bài kiểm Chat nội bộ hay báo hỏng oan khi máy kiểm chạy nhanh.
+- Đơn hàng: chọn cả danh sách đúng thứ tự đang xếp, đơn đã có ở POS Cake không còn nút Đẩy đơn.
+- Khách hàng: đọc đúng tiền đơn cũ khi nhập tệp, chặn số điện thoại gõ sai kiểu chữ số.
+- Tồn kho, Sản phẩm: mã có dấu không bị tạo trùng.
+- Sổ lỗi, Nhật ký, Lịch sử Golive: ô tìm và lật trang chạy đúng.
+- Bảng công: ngày thiếu công không bị ngày lễ sắp tới che.
+- Bàn giao ca: người giao tiếp không giữ lại số khách của ca trước.
 
 **Lỗi phát hiện, chưa sửa**
-- Một số hình trong hướng dẫn vẫn là giao diện cũ.
+- Lãi thật chưa nối sang Phòng Media và màn Tăng, tắt, lên camp, hai nơi đó vẫn ghi Chưa có lãi. Chờ quyết ai được xem.
+- Bài hướng dẫn Nói chuyện riêng, Báo cáo sáng, CRM làm thay chưa có ảnh.
 
 **Nguy cơ còn lại**
-- Lần mở đầu tiên CRM tính lại sổ đơn một lần, dự án nhiều đơn có thể mở chậm hơn.
-- Phòng Claude chỉ có số liệu sau khi tạo Khóa báo tiến độ. Nếu CRM đang chặn truy cập ngoài Việt Nam thì lượt báo có thể bị từ chối.
-- Tin tức và phần đẩy đơn sang POS Cake vẫn tắt, chờ chủ dự án bật.
+- Dự án nào đang cần chặn đơn dễ hoàn thì phải tự bật lại sau khi lên bản.
+- Kho hàng và Lãi thật tính hàng chậm theo hai cách khác nhau: một bên quá 60 ngày chưa bán, một bên 14 ngày không bán hoặc còn hơn 90 ngày mới hết.
+- Tin tức, đẩy đơn sang POS Cake, tự gửi báo cáo sáng vẫn tắt, chờ chủ dự án bật.
