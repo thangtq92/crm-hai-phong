@@ -9,10 +9,10 @@
   const nghe = new Set(), nghi = ms => new Promise(x => { const t = setTimeout(x, ms); tinh = () => { clearTimeout(t); x(); }; });
   const goi = async (duong, than, cho = 15000) => {
     let r, d;
-    try { r = await fetch('/tt/api/tc/' + duong, { signal: AbortSignal.timeout(cho), ...(than ? { method: 'POST', headers: { 'Content-Type': than instanceof Blob ? 'application/octet-stream' : 'application/json', 'X-CRM': '1' }, body: than instanceof Blob ? than : JSON.stringify(than) } : {}) }); d = await r.json().catch(() => null); }
+    try { r = await NoiLai.tai('/tt/api/tc/' + duong, () => ({ signal: AbortSignal.timeout(cho), ...(than ? { method: 'POST', headers: { 'Content-Type': than instanceof Blob ? 'application/octet-stream' : 'application/json', 'X-CRM': '1' }, body: than instanceof Blob ? than : JSON.stringify(than) } : {}) })); d = await r.json().catch(() => null); }
     catch (e) { throw Object.assign(new Error(e.name === 'TimeoutError' ? 'Mạng đang chậm, thử lại' : loiMang()), { mang: true }); }
     if (r.status === 401 && App.me) App.hetPhien();
-    if (!r.ok || !d) throw Object.assign(new Error(d?.loi || 'Chưa làm được, thử lại'), { ma: r.status });
+    if (!r.ok || !d) throw Object.assign(new Error(d?.loi || (NoiLai.ngat(r.status, '') ? NoiLai.CAU(!!than) : 'Chưa làm được, thử lại')), { ma: r.status });
     return d;
   };
   const chuThuong = (nd, ten) => String(nd || '').replace(/<@(\d+|all)>/g, (_, i) => '@' + (i === 'all' ? 'Tất cả' : ten(+i) || 'người đã xóa'));
@@ -53,7 +53,7 @@
       const lau = !document.hidden || giuCho;
       try {
         const tu = stt; ngat = new AbortController(); const het = setTimeout(() => ngat.abort(), 45000);
-        let r; try { r = await fetch(`/tt/api/tc/cho?tu=${tu}&lau=${lau ? 1 : 0}&ddc=${NB.dd || ''}&p=${App.hien === MAN && NB.S?.p || 0}`, { signal: ngat.signal }); if (r.ok) r = await r.json(); else throw Object.assign(new Error(), { ma: r.status }); } finally { clearTimeout(het); }
+        let r; try { r = await fetch(`/tt/api/tc/cho?tu=${tu}&lau=${lau ? 1 : 0}&ddc=${NB.dd || ''}&p=${App.hien === MAN && NB.S?.p || 0}`, { signal: ngat.signal }); if (r.ok) r = await r.json(); else { if (NoiLai.ngat(r.status, await r.text().catch(() => ''))) NoiLai.bao('/tt/'); throw Object.assign(new Error(), { ma: r.status }); } } finally { clearTimeout(het); }
         hong = 0; if (stt !== tu) continue; /* màn chat vừa lùi mốc: hỏi lại từ mốc đó */ stt = tu < 0 && mocMan >= 0 ? Math.min(mocMan, r.stt) : r.stt; if (tu < 0) moc = stt; datSo(r.so); NB.on = new Set(r.on); if (NB.toi && NB.toi !== r.toi) return location.reload(); /* vừa đăng nhập người khác ở thẻ này */ NB.toi = r.toi; NB.dd = r.dd?.id || '';
         App.diemDanh?.(r.dd || null);
         if (moiNhat < 0) moiNhat = r.cuoi || 0;
@@ -68,7 +68,7 @@
     }
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { hong = 0; tinh?.(); } });
-  addEventListener('online', () => { hong = 0; tinh?.(); });
+  for (const s of ['online', 'noi-lai']) addEventListener(s, () => { hong = 0; tinh?.(); });
 
   const NB = App.NB = {
     /* Màn chat tải danh sách ở mốc n. Lượt hỏi đầu mà nhận mốc muộn hơn n thì lùi về n, để tin tới đúng lúc đang mở màn không bị sót */

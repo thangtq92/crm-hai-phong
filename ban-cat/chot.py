@@ -1,7 +1,13 @@
 """Chốt một bản để đưa lên: chép mã, chạy MỌI bộ kiểm song song, đạt hết mới đóng gói.
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
-Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
-import glob, msvcrt, os, re, shutil, socket, subprocess, sys, tempfile, time
+Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ).
+phat_hanh.py đặt thêm ba biến: CHOT_THEM (tệp json, các bộ kiểm chạy kèm), CHOT_SO (sổ kết quả theo mã cây, bộ đã đạt thì khỏi chạy lại), CHOT_DUNG=1 (có bộ hỏng thì không mở bộ mới).
+Bốn bước: soi máy (soi_may.py); chạy trước vài bộ nhanh hay bắt lỗi, hỏng là dừng ngay; chạy phần còn lại, bộ nào mà mọi tệp nó đọc chưa đổi thì dùng lại lần đạt trước (nho_kiem.py); đóng gói.
+CHOT_DOI: các tệp đổi so với bản chính, để biết nhóm lõi nào cần soi trước."""
+import glob, json, msvcrt, os, re, shutil, subprocess, sys, tempfile, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chay_kiem as CK
+import nho_kiem, ph_so, soi_may
 PY_MAY_CHU = '3.14.4'  # bản Python của máy chủ thật. Kiểm bằng bản khác thì có lỗi chỉ lộ trên trang chính (28/12: kết nối không đóng)
 BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
 if sys.version.split()[0] != PY_MAY_CHU:
@@ -23,6 +29,7 @@ while True:
 # Lượt kiểm trước vừa xong còn giữ cả chục nghìn cổng mạng khoảng 2 phút (Windows có 16384). Chờ nhả bớt, không thì các bộ lõi dừng giữa chừng vì hết cổng
 _bd = time.time()
 while subprocess.run(['netstat', '-an', '-p', 'tcp'], capture_output=True, text=True, errors='replace').stdout.count('TIME_WAIT') > 3000 and time.time() - _bd < 240: time.sleep(3)
+soi_may.cho(lambda s: print(s, flush=True))
 bo = shutil.ignore_patterns('__pycache__', 'lich-su')
 for d in ('loi', 'trung_tam', 'du_an'): shutil.copytree(os.path.join(nguon, d), os.path.join(B, d), ignore=bo)
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'huong-dan', 'dung.py'), 'goi', os.path.join(B, 'trung_tam', 'web', 'huong-dan')], capture_output=True, text=True, encoding='utf-8', errors='replace')  # trang /huong-dan/ dựng từ đúng mã của gói
@@ -32,11 +39,9 @@ k = os.path.join(B, 'kiem_he_thong.py'); t = open(k, encoding='utf-8').read()
 cu, moi = "os.path.join(H, 'du-lieu', ma, 'crm.db')", "os.path.join(os.path.dirname(os.path.dirname(H)), 'du-lieu', ma, 'crm.db')"
 assert cu in t or moi in t; open(k, 'w', encoding='utf-8', newline='\n').write(t.replace(cu, moi))
 
-def cong_trong():
-    # Cổng cố định từng bị máy thử của phiên khác chiếm, bài kiểm gọi nhầm máy đó
-    with socket.socket() as s: s.bind(('127.0.0.1', 0)); return str(s.getsockname()[1])
+def cong_trong(): return str(CK.cong_trong())  # cổng cố định từng bị máy thử của phiên khác chiếm, bài kiểm gọi nhầm máy đó
 L = os.path.join(B, 'loi'); M = os.path.join(B, 'du_an', 'msmile')
-# Bộ lõi chia năm phần cho mỗi dự án, An Cung một đợt, Msmile một đợt, các bộ khác đợt sau. Chạy chung một lúc thì máy quá tải, bộ lõi bị cắt giữa chừng
+# Bộ lõi chia năm phần cho mỗi dự án
 NHOM = [x.strip() for x in re.search(r'NHOM = \{.*? for f in \(([^)]*)\)\}', open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read())[1].split(',')] + sorted(f[:-3] for f in os.listdir(os.path.join(L, 'kiem')) if f.endswith('.py'))
 assert len(NHOM) == len(set(NHOM)) > 40, NHOM
 NANG = dict(pos_di=100, pos_day=72, chat=56, pancake=50, pos_giu_tien=48, dong_bo=38, ma_tran_quyen=30, pos_ban=28, pos_xnt=26, pos_kho=26, pos_hanh_trinh=25, pos_sua_don=21, pos_gop=20)  # giây, đo 27/12; nhóm khác khoảng 5
@@ -45,15 +50,16 @@ for x in sorted(NHOM, key=lambda x: -NANG.get(x, 5)): min(PHAN, key=lambda p: su
 assert sorted(sum(PHAN, [])) == sorted(NHOM)
 bo_kiem = [(f'lõi {d}, phần {i + 1}', L, 'kiem_tra.py', p, ms) for ms, d in enumerate(('An Cung', 'Msmile')) for i, p in enumerate(PHAN)] + [
            ('tên hàng An Cung', L, os.path.join(B, 'du_an', 'an-cung', 'kiem', 'kiem_ten_hang.py'), [], 0), ('riêng Msmile', L, M + r'\kiem\kiem_msmile.py', [], 1),
-           ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Tăng, tắt, lên camp Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('Điều khiển Facebook', L, M + r'\kiem\kiem_fb_lenh.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', ['8881'], 0),
+           ('POS Msmile', L, M + r'\kiem\kiem_pos.py', [], 1), ('số liệu Msmile', L, M + r'\kiem\kiem_so_lieu.py', [], 1), ('Phân tích Ads Msmile', L, M + r'\kiem\kiem_phan_tich.py', [], 1), ('Ads từ POS, Facebook', L, M + r'\kiem\kiem_ads_that.py', [], 1), ('Tăng, tắt, lên camp Msmile', L, M + r'\kiem\kiem_dao_ads.py', [], 1), ('Điều khiển Facebook', L, M + r'\kiem\kiem_fb_lenh.py', [], 1), ('tạo dự án', B, r'trung_tam\kiem\du_an_moi.py', [cong_trong()], 0),
            ('Trung tâm', B, r'trung_tam\kiem_tra.py', [cong_trong()], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
-tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
+truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time()
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
 bo_kiem.append(('Phân luồng, chống ghi trùng', B, r'trung_tam\kiem\phan_luong_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))
 bo_kiem.append(('Thống kê sử dụng', B, r'trung_tam\kiem\su_dung_kiem.py', [], 0))
+bo_kiem.append(('Bài hướng dẫn', nguon, r'huong-dan\kiem.py', [], 0))
 bo_kiem.append(('Trang hướng dẫn', B, r'trung_tam\kiem\huong_dan_kiem.py', [], 0))
 bo_kiem.append(('Link từng màn, chặn Google', B, r'trung_tam\kiem\xem_man_kiem.py', [], 0))
 bo_kiem.append(('Kiểm tra dữ liệu', B, r'trung_tam\kiem\kiem_so_kiem.py', [], 0))
@@ -86,43 +92,50 @@ bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\ba
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
 bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))  # gần cuối: bài này nén, mã hóa thật, chạy lúc máy bớt dồn
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
-os.environ['HP_CANH_MA'] = os.path.join(nguon, 'ban-cat', 'canh')
-os.environ['HP_KHACH_MA'] = os.path.join(nguon, 'ban-cat', 'khach')  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
-def mo(i):
-    n, cwd, f, a, ms = bo_kiem[i]
-    env = {**os.environ, 'PYTHONUTF8': '1', 'HP_GIAI_MA': os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1')}; env.pop('CRM_DU_AN', None)
-    env.pop('KIEM_DU_AN', None)
-    if ms: env['CRM_DU_AN'] = env['KIEM_DU_AN'] = M  # kiem_tra.py chỉ đọc KIEM_DU_AN
-    log = open(os.path.join(tam, f'{i}.txt'), 'w+', encoding='utf-8', errors='replace')
-    chay.append([n, subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT), log, None])
-# Mỗi đợt mở tối đa 16 bộ một lúc: mở hết hơn 40 bộ thì máy 8 nhân quá tải, phép kiểm có đo giờ hỏng ngẫu nhiên
-for dot in (range(5), range(5, 10), range(10, len(bo_kiem) - 1), range(len(bo_kiem) - 1, len(bo_kiem))):
-    cho = list(dot)
-    while cho or any(c[3] is None for c in chay):
-        while cho and sum(c[3] is None for c in chay) < 16:
-            mo(cho.pop(0)); chay[-1].append(time.time())
-        for c in chay:
-            if c[3] is not None: continue
-            if c[1].poll() is not None: c[3] = time.time() - c[4]
-            elif time.time() - c[4] > 300:  # quá giờ: tính là hỏng
-                subprocess.run(['taskkill', '/T', '/F', '/PID', str(c[1].pid)], capture_output=True); c[3] = -1
-        time.sleep(.1)
+co = {os.path.basename(f) for _, _, f, _, _ in bo_kiem}  # bài kiểm mới viết mà quên khai ở trên thì tự thêm, không bài nào nằm ngoài lượt kiểm
+bo_kiem[-1:-1] = [(f'Chưa khai trong chot.py: {f[:-3]}', B, os.path.join('trung_tam', 'kiem', f), [], 0) for f in sorted(os.listdir(os.path.join(B, 'trung_tam', 'kiem'))) if f.endswith('_kiem.py') and f not in co]
+os.environ.update(PYTHONUTF8='1', HP_GIAI_MA=os.path.join(nguon, 'ban-cat', 'sao-luu', 'giai-ma.ps1'), HP_CANH_MA=os.path.join(nguon, 'ban-cat', 'canh'), HP_KHACH_MA=os.path.join(nguon, 'ban-cat', 'khach'))  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
+for x in ('CRM_DU_AN', 'KIEM_DU_AN'): os.environ.pop(x, None)
 assert 'KIEM_DU_AN' in open(os.path.join(L, 'kiem_tra.py'), encoding='utf-8').read(), 'kiem_tra.py đổi cách chọn dự án'
-hong = 0
-for n, p, log, giay, _ in chay:
-    log.seek(0); d = [x for x in log.read().splitlines() if x.strip()]; dat = giay >= 0 and p.returncode == 0; hong += not dat; log.close()
-    print(f"{'ĐẠT ' if dat else 'HỎNG'} {n} ({'quá giờ' if giay < 0 else f'{giay:.0f} giây'}): {d[-1][:150] if d else 'không in gì'}")
-    if not dat: print('\n'.join('    ' + x[:220] for x in ([x for x in d if 'HỎNG' in x or 'Error' in x][:8] or d[-8:])))
-if [c[0] for c in chay if c[3] < 0 or c[1].returncode] == ['Trung tâm']:  # bộ này có phép đo tốc độ, dễ sai khi máy đang nặng: chạy riêng lại đúng một lần, vẫn hỏng là hỏng
-    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', r'trung_tam\kiem_tra.py', cong_trong()], cwd=B, capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'PYTHONUTF8': '1'}, timeout=120)
-    hong = int(r.returncode != 0); print('Trung tâm chạy riêng lại:', 'ĐẠT' if not hong else 'VẪN HỎNG', '\n'.join(x for x in r.stdout.splitlines() if 'SAI' in x or 'phép kiểm' in x))
+PYC = os.path.join(BC, '.pyc-' + PY_MAY_CHU); os.environ.update(CK.dich_san(PYC, L, os.path.join(B, 'trung_tam'), os.path.join(B, 'du_an')))
+f_gio = os.path.join(BC, 'thoi-gian-kiem.json'); gio = json.load(open(f_gio, encoding='utf-8')) if os.path.isfile(f_gio) else {}  # giây của lần trước, chỉ để xếp bộ lâu chạy trước
+def bo(n, cwd, f, a, ms):
+    lenh = [sys.executable, '-X', 'utf8', '-B', os.path.join(cwd, f), *a]
+    can = {'HP_GIAI_MA': r'sao-luu\giai-ma.ps1', 'HP_CANH_MA': 'canh', 'HP_KHACH_MA': 'khach'}; chu = open(lenh[4], encoding='utf-8').read()  # đường dẫn bài kiểm cần, lấy ở bản chính vì thư mục tạm đã dọn
+    ps = f"cd '{cwd}'; $env:PYTHONUTF8='1'; " + ''.join(f"$env:{k}='{os.path.join(BC, v)}'; " for k, v in can.items() if k in chu) + f"$env:KIEM_DU_AN='{M if ms else ''}'; $env:CRM_DU_AN=$env:KIEM_DU_AN; & '{sys.executable}' -X utf8 -B '{f}' "
+    return CK.Bo(n, lenh, cwd, dict(CRM_DU_AN=M, KIEM_DU_AN=M) if ms else {}, 1 if n.startswith('Sao lưu') else gio.get(n, 160 if n.startswith('lõi') else 60), mot_minh=n == 'Chịu dồn', chay_lai=ps + ' '.join(a))  # Chịu dồn đo tốc độ, phải chạy một mình
+them = [CK.Bo(**{k: ([y.replace('{B}', B).replace('{PY}', sys.executable) for y in v] if k == 'lenh' else v.replace('{B}', B) if isinstance(v, str) else v) for k, v in x.items()}) for x in (json.load(open(os.environ['CHOT_THEM'], encoding='utf-8')) if os.environ.get('CHOT_THEM') else [])]
+ds = [bo(*x) for x in bo_kiem] + them; ten_ = [x.ten for x in ds]; assert len(ten_) == len(set(ten_)), 'hai bộ kiểm trùng tên'
+so = ph_so.So(os.environ['CHOT_SO']) if os.environ.get('CHOT_SO') else None
+# Soi trước: vài bộ nhanh hay bắt lỗi khi ghép. Hỏng ở đây là dừng, khỏi chờ trọn bộ. Bộ có chữ "Soi trước" sẽ được chạy lại đầy đủ ở dưới, nên không tính vào kết quả
+nho = nho_kiem.Nho(os.path.join(BC, 'nho-kiem.json'), B, nguon, GOC, PY_MAY_CHU)
+nhom = ['lop', 'toc_do', *CK.nhom_doi(os.environ.get('CHOT_DOI', '').splitlines(), [x for x in NHOM if NANG.get(x, 5) <= 30 and x not in ('lop', 'toc_do')])]
+con = lambda p: any(not (so and so.dat(b.ten)) and not nho.con_dung(b) for b in ds if b.ten.startswith(p))
+truoc_ = [bo(f'Soi trước lõi {d}: {", ".join(nhom)}', L, 'kiem_tra.py', nhom, ms) for ms, d in enumerate(('An Cung', 'Msmile')) if con(f'lõi {d}')]
+GOI_DAU = r"import re, sys; sys.path.insert(0, '.'); from trung_tam import tep; tep.trang(); n = tep.so_lieu()['tep_dau'] / 1000; t = int(re.search(r'(?m)^GOI_DAU = (\d+)', open('trung_tam/kiem_tra.py', encoding='utf-8').read())[1]); print(f'Gói đầu {n:.0f} nghìn byte, trần {t}', '' if n <= t else 'HỎNG: chuyển bớt sang gói tải sau'); sys.exit(n > t)"
+truoc_.append(CK.Bo('Soi trước trần gói đầu Trung tâm', [sys.executable, '-X', 'utf8', '-B', '-c', GOI_DAU], B, chay_lai=f"cd '{B}'; & '{sys.executable}' -X utf8 -B trung_tam\\kiem_tra.py"))
+truoc_ = [CK.replace(b, soi=True) for b in truoc_] + [b for b in ds if b.ten in ('Chất lượng mã', 'Bài hướng dẫn', 'Trang hướng dẫn', 'Dự án Dịch vụ: tạo, giao việc, tiến độ')]
+print(f'Soi trước {len(truoc_)} bộ nhanh', flush=True)
+kq, hong, chua = CK.chay_va_bao(truoc_, so, dung_som=True, nho=nho)
+if hong: chua = [b.ten for b in ds if b.ten not in {k.ten for k in kq}]
+else:
+    da = {k.ten for k in kq if k.dat}
+    kq2, hong, chua = CK.chay_va_bao([b for b in ds if b.ten not in da], so, dung_som=os.environ.get('CHOT_DUNG') == '1', lai='Trung tâm', nho=nho)  # Trung tâm có phép đo tốc độ, dễ sai khi máy đang nặng: chỉ mình nó hỏng thì chạy riêng lại đúng một lần
+    kq += kq2
+nho.dong()
+if nho.mu: print('Luôn chạy lại khi mã đổi, vì có phần không theo dõi được:', '; '.join(f'{t} ({x})' for t, x in nho.mu.items()))
+gio |= {k.ten: round(k.giay) for k in kq if not k.ten.startswith('Soi trước')}
+json.dump(gio, open(f_gio, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+shutil.rmtree(os.path.join(PYC, os.path.splitdrive(B)[1].lstrip('\\/')), ignore_errors=True)
+print(f'Tổng giờ máy của các bộ: {sum(k.cpu for k in kq):.0f} giây CPU')
 for d in set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc: shutil.rmtree(d, ignore_errors=True)  # bản sao khách thật do lần kiểm này tạo
 con = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc
 if con: print('CÒN SÓT bản sao dữ liệu, phải xóa tay:', *con)
-if hong: sys.exit(f'{hong} bộ hỏng, CHƯA đóng gói. Bản này để ở {B}')
+if hong or chua: sys.exit(f'{len(hong)} bộ hỏng ({", ".join(hong)})' + (f', {len(chua)} bộ chưa chạy' if chua else '') + f', CHƯA đóng gói. Bản này để ở {B}')
 subprocess.run(['tar', '-czf', goi, '--exclude=__pycache__', '--exclude=lich-su', '--exclude=hinh', '--exclude=du_an.json', '--exclude=kich_ban.json', '--exclude=*.db', '--exclude=*.db-*',
                 '--exclude=*.log', '--exclude=*.xlsx', '--exclude=*.csv', '-C', B, 'chay.py', 'loi', 'trung_tam', 'du_an'], check=True)
 ds = subprocess.run(['tar', '-tzf', goi], capture_output=True, text=True, check=True).stdout.split()
 xau = [x for x in ds if x.endswith(('.db', '.log', '.xlsx', '.csv', '.pem', 'du_an.json', 'kich_ban.json')) or 'mat-khau' in x]
 if xau: os.remove(goi); sys.exit(f'Gói lẫn tệp không được mang: {xau[:5]}')
+if so: so.xong(ten_, goi)
 print(f'XONG {time.time() - bd:.0f} giây, {goi}, {os.path.getsize(goi) // 1024} KB, {len(ds)} mục')
