@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.78 (đang chạy)** | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
+| **3.79 (đang chạy)** | 28/12/2026 19:41 | Hướng dẫn sử dụng khớp bản mới, thêm bài Cổng đối tác; hết báo đỏ nhầm ở Sức khỏe hệ thống; thẻ việc thôi lặp chữ Dự án | g2afbdf25 |
+| 3.78 | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
 | 3.77 | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
 | 3.76 | 28/12/2026 17:13 | Chat chỉ hiện nhóm của dự án đang mở, không lộ dự án khác; Chat mở và gửi nhanh hơn; lọc đơn theo Page, mã sản phẩm, tình trạng; CRM tự nối lại khi lên bản mới | gec7873b9 |
 | 3.75 | 28/12/2026 14:49 | Cổng đối tác cho phía khách; Phòng Media đi trọn vòng tới duyệt, lịch đăng, nhập số | gaa269774 |
@@ -106,6 +107,28 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.79, 28/12/2026 19:41
+
+**Cập nhật**
+- Hướng dẫn sử dụng khớp với bản 3.77: đọc lại 37 bài, sửa 13 bài, 7 hình mới, 22 hình chụp lại.
+- Bài mới Cổng đối tác: bật cổng, mời người phía khách, chọn mục cho khách xem, Xem như khách, đóng quyền.
+- Bài Mục tiêu và giao việc viết lại phần đặt mục tiêu theo phạm vi, phiếu rà mỗi tuần, ai được xem gì.
+- Bài Đối chiếu POS nói rõ lệch ở mục nào, vì sao, xử lý ra sao.
+
+**Đã sửa lỗi**
+- Màn Sức khỏe hệ thống báo đỏ nhầm "Dữ liệu người dùng ghép vào câu lệnh: 1 chỗ". Câu lệnh đó vẫn an toàn, phép soi chưa hiểu cách viết. Đã dạy lại phép soi và thêm một ca xấu để không bỏ sót.
+- Thẻ việc của dự án dịch vụ không còn lặp chữ "Dự án" trước tên dự án.
+- Tab Mẫu làm theo ghi đúng luật mới: Giám đốc chọn mục tiêu công ty, trưởng phòng đề xuất cho phòng mình.
+
+**Lỗi phát hiện, chưa sửa**
+- Bốn hình hướng dẫn chưa chụp lại được trên máy mẫu: tồn kho, đồng bộ, văn phòng một phòng, nhật ký sử dụng.
+- Người phía khách chưa được báo khi có việc mới ở cổng đối tác.
+
+**Nguy cơ còn lại**
+- Hình Đối chiếu POS dùng số giả lập, chưa đối với POS thật.
+- Trang demo-crm vẫn treo và chiếm gần hết một nhân CPU của máy chủ.
+- Bản quay lại: `/root/truoc-g2afbdf25.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.78, 28/12/2026 18:54
 
