@@ -112,7 +112,7 @@ window.SaBanVe = (canvas, tinh, oQuang, xong) => {
 window.SaBanXep = (ban, nut, ve_) => {
   const W = $('canvas', ban).clientWidth, H = $('canvas', ban).clientHeight;
   /* Ba hàng: dự án trên nóc tủ, máy chủ ở giữa, hàng trước. Cùng hàng thì đẩy ngang cho khỏi đè nhau */
-  const nhan = nut.map(o => { const e = $(`[data-k="${o.k}"]`, ban), v = ve_.nhan(o); return e && v && { e, x: v[0], y: v[1], w: e.offsetWidth + 5, h: e.offsetHeight, hang: o.loai === 'du_an' ? 0 : o.k === 'may' ? 1 : 2 }; }).filter(Boolean);
+  const nhan = nut.map(o => { const e = $(`[data-k="${CSS.escape(o.k)}"]`, ban), v = ve_.nhan(o); return e && v && { e, x: v[0], y: v[1], w: e.offsetWidth + 5, h: e.offsetHeight, hang: o.loai === 'du_an' ? 0 : o.k === 'may' ? 1 : 2 }; }).filter(Boolean);
   /* Nhãn xử lý: đặt giữa đúng chỗ trên đường truyền, cùng hàng thì cũng đẩy ngang */
   const xl = $$('[data-xl]', ban).map(e => { const v = ve_.the(e.dataset.xl); return v && { e, x: v[0], y: v[1], w: e.offsetWidth + 6 }; }).filter(Boolean); for (const y of new Set(xl.map(n => n.y))) { const ds = xl.filter(n => n.y === y).sort((p, q) => p.x - q.x); let b = 3; for (const n of ds) { n.x = Math.max(n.x, b + n.w / 2); b = n.x + n.w / 2; } b = W - 3; for (const n of ds.reverse()) { n.x = Math.min(n.x, b - n.w / 2); b = n.x - n.w / 2; n.e.style.left = n.x + 'px'; n.e.style.top = y + 'px'; } }
   for (const hang of [0, 1, 2]) {

@@ -136,6 +136,13 @@ with May(8744) as m:
     kt('nhật ký có ghi, không có khóa', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE viec='Khóa báo tiến độ'").fetchone()[0] == 3 and not any('hpn_' in str(r) for r in c.execute('SELECT * FROM nhat_ky')))
     c.close()
 
+    # ---------- Màn: mã phiên là chữ tự do, có dấu " mà ghép thẳng vào bộ chọn thì cả màn dừng vẽ ----------
+    js = {}
+    for t in ('phong-claude-canh.js', 'sa-ban-ve.js'):
+        with open(os.path.join(GOC, 'trung_tam', 'web', 'js', t), encoding='utf-8') as f:
+            js[t] = f.read()
+    kt('màn tìm nhãn theo mã phiên đã thoát ký tự', all('[data-k="${CSS.escape(o.k)}"]' in s and '`[data-k="${o.k}"]`' not in s for s in js.values()))
+
     # ---------- Khách thuê ----------
     ra = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f"""
 import sys; sys.path.insert(0,{GOC!r})
