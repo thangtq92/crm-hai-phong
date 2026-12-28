@@ -53,7 +53,8 @@
         ${hong.length ? html`<p class="tto-hong">${icon('canh')}${hong.map(d => d.ten).join(', ')} chưa trả lời, số dưới đây chưa gồm phần này.</p>` : ''}
         ${s ? oSo(D, s, k) : ''}${chuNguon(xemCty ? D.cty.du_an : D.du_an, k === 'nay')}
         <div class="tto-giua">${Tam.luoi([theBay(D, xemCty ? D.cty.bay : D.bay, xemCty), coViec && Tam.the({ icon: 'viec', ten: 'Việc được giao' }, html`<p class="mo">Đang lấy việc…</p>`, 'cho'), theCong(D)].filter(Boolean))}</div>
-        <div data-vinh-danh></div>`);
+        <div data-tin-tuc></div><div data-vinh-danh></div>`);
+      App.tinTuc($('[data-tin-tuc]', el)); /* không chờ: tin tức chậm hay không có mạng thì trang vẫn hiện như thường */
       on(el, 'click', '[data-ky]', b => App.diToi('trang-toi', { ...q, ky: b.dataset.ky }));
       on(el, 'click', '[data-xem]', b => App.diToi('trang-toi', { ...q, xem: b.dataset.xem }));
       on(el, 'click', 'a[data-roi]', (a, e) => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); App.roi(a.getAttribute('href')); });

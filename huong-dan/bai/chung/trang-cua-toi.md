@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, loi/crm/thanh_tich.py
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -27,6 +27,18 @@ Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũn
 :::
 
 Công ty bật Trợ lý thì cạnh các nút chọn ngày có thêm nút [[Hỏi cách dùng]]. Gõ câu hỏi là ra bài hướng dẫn, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
+## Tin tức ngoài giờ
+
+Công ty bật phần này thì ngoài giờ làm, trang có thêm khối [[Tin tức ngoài giờ]]: tin trong nước từ các báo chính thống, có ảnh, tóm tắt ngắn, tên báo và giờ đăng. Vào ca thì khối tự ẩn. Nghỉ trưa, tan ca, ngày nghỉ theo lịch ca của bạn thì hiện lại.
+
+- Bấm một tin để đọc tóm tắt ngay trong CRM.
+- Bấm [[Chọn chủ đề, báo]] để chọn thứ bạn thích, rồi [[Lưu lựa chọn]]. Từ lần sau, tin chỉ lấy theo lựa chọn đó.
+- Tin về tai nạn, vụ án và chuyện buồn đã được lọc bớt theo danh sách từ của công ty.
+
+:::quan-ly
+Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], khung [[Tin tức ngoài giờ]]. Ban đầu phần này tắt. Cũng ở đó sửa được [[Từ dùng để lọc tin]], xem báo nào đang lấy được tin và tin nào vừa bị lọc vì từ gì. Thấy một tin chưa hợp thì thêm từ của tin đó rồi bấm [[Lưu từ lọc]], tin đang có được lọc lại ngay.
+:::
 
 ## Bảng vinh danh tính thế nào
 
