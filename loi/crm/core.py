@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import threading
 import unicodedata
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 
 from . import du_an, dv_quyen as quyen_dv, quyen
@@ -469,6 +469,22 @@ def doc():
             c.close()
 
 
+@contextmanager
+def nha_doc(db):
+    """API chỉ đọc nhả chỗ trong lúc chờ mạng (Facebook, AI), để vài lượt chờ không chặn cả dự án. Sau khối này db thấy ảnh dữ liệu mới."""
+    if not isinstance(db, KetNoiDoc):
+        with ngoai_khoa() if LOCK._is_owned() else nullcontext():
+            yield
+        return
+    db.rollback()
+    _luot_doc.release()
+    try:
+        yield
+    finally:
+        _luot_doc.acquire()
+        db.execute('BEGIN')
+
+
 def _ham_nho():
     """Mọi hàm có nhớ kết quả (lru_cache) của phần chung và phần riêng dự án."""
     return [f for ten, m in list(sys.modules.items()) if ten.split('.')[0] in ('crm', 'da') for f in list(vars(m).values()) if callable(getattr(f, 'cache_info', None)) and (f.cache_info().maxsize or 0) > 1]
@@ -661,6 +677,11 @@ def bo_dau(s):
     """'Nguyễn  Thị Đào' -> 'nguyen thi dao'."""
     s = unicodedata.normalize('NFD', str(s or '')).lower().replace('đ', 'd')
     return ' '.join(''.join(ch for ch in s if not unicodedata.combining(ch)).split())
+
+
+def bo_dau_cau(s):
+    """Như bo_dau, bỏ thêm mọi dấu câu: 'Số ĐT (Zalo)' -> 'so dt zalo'. Để so tên cột, tên nhãn; tìm khách, tìm đơn thì dùng bo_dau."""
+    return re.sub(r'[^a-z0-9]+', ' ', bo_dau(str(s))).strip()
 
 
 def dk_tim(q, ten, sdt, ma=None):

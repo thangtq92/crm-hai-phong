@@ -5,27 +5,20 @@ import hashlib
 import io
 import lzma
 import os
-import posixpath
 import re
 import struct
-import unicodedata
 import zipfile
 import zlib
 from xml.etree import ElementTree as ET
 
 from . import core, du_an, google_sheet, ho_so, quyen, rules
 from .api_khach import _trong_tt, loc_khach
-from .core import (NGUON, Ctx, Loi, Tep, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one,
+from .core import (NGUON, Ctx, Loi, Tep, bay_gio, bo_dau_cau, chen, chuan_sdt, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one,
                    route)
+from .doc_xlsx import HONG, SO_DONG_DO, TOI_DA_COT, TOI_DA_DONG, cac_bang_xlsx, doc_ngay_o, sach
 
-TOI_DA_GIAI_NEN = 25 * 1024 * 1024
-TOI_DA_DONG = 5000
 TOI_DA_DONG_SHEET = 20000  # Sheet ghi lâu ngày thường dài hơn một tệp
-TOI_DA_COT = 200
-TOI_DA_O = 4000
-SO_DONG_DO = 10  # tìm dòng tiêu đề trong từng này dòng đầu
 QUA_DONG = f'Tệp có hơn {TOI_DA_DONG:,} dòng. Hãy tách thành nhiều tệp nhỏ rồi nhập lần lượt'.replace(',', '.')
-HONG = 'Không đọc được tệp Excel này. Hãy mở bằng Excel, lưu lại dạng .xlsx rồi thử lại'
 
 # Tên cột đã bỏ dấu, viết thường. Đứng trước thì được ưu tiên khi nhiều cột cùng nghĩa.
 COT = {
@@ -67,25 +60,11 @@ NGUON_TAT = {'fb': 'Facebook Ads', 'ig': 'Facebook Ads', 'facebook': 'Facebook A
              'tik tok': 'TikTok', 'tiktok ads': 'TikTok', 'web': 'Website'}
 
 
-def bo_dau(s):
-    s = unicodedata.normalize('NFD', str(s).lower().replace('đ', 'd'))
-    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
-    return re.sub(r'[^a-z0-9]+', ' ', s).strip()
-
-
 # Ô của dự án có "nhap": nhận cột theo đúng tên ô (chỉ nhường tên chung khi tên đó là của cột khác ngoài ghi chú)
 for _t in ho_so.NHAP:
-    if TRA_COT.get(bo_dau(_t['ten']), ('note',))[0] == 'note':
-        TRA_COT[bo_dau(_t['ten'])] = ('o_' + _t['khoa'], 0)
-NGUON_CHUAN = {**NGUON_TAT, **{bo_dau(n): n for n in NGUON}}
-
-
-def sach(v, dai=TOI_DA_O):
-    s = unicodedata.normalize('NFC', str(v if v is not None else ''))
-    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ufeff\u200b]', '', s.replace('_x000D_', '')).strip()
-    if s[:1] == "'" and s[1:2] in tuple('=+-@'):  # dấu ' do chính phần xuất tệp thêm vào
-        s = s[1:]
-    return s[:dai]
+    if TRA_COT.get(bo_dau_cau(_t['ten']), ('note',))[0] == 'note':
+        TRA_COT[bo_dau_cau(_t['ten'])] = ('o_' + _t['khoa'], 0)
+NGUON_CHUAN = {**NGUON_TAT, **{bo_dau_cau(n): n for n in NGUON}}
 
 
 # ---------- Số điện thoại ----------
@@ -112,211 +91,6 @@ def cac_sdt(s):
 
 
 # ---------- Đọc .xlsx ----------
-class _Dung(Exception):
-    pass
-
-
-def _ten(tag):
-    return tag.rsplit('}', 1)[-1]
-
-
-class _Goc:
-    """Bộ nhận của ElementTree, không dựng cây để tệp lớn không ngốn bộ nhớ."""
-    def start(self, tag, attrib): pass
-    def end(self, tag): pass
-    def data(self, s): pass
-    def close(self): return self
-
-    def doctype(self, *a):
-        raise Loi(HONG)
-
-
-class _Rels(_Goc):
-    def __init__(self):
-        self.ds = []
-
-    def start(self, tag, a):
-        if _ten(tag) == 'Relationship':
-            self.ds.append((a.get('Id', ''), a.get('Type', '').rsplit('/', 1)[-1], a.get('Target', '')))
-
-
-class _Workbook(_Goc):
-    def __init__(self):
-        self.ds = []
-
-    def start(self, tag, a):
-        if _ten(tag) == 'sheet':
-            rid = next((v for k, v in a.items() if _ten(k) == 'id' and k != 'id'), '')
-            self.ds.append((a.get('state', 'visible') != 'visible', rid))
-
-
-class _CoChu(_Goc):
-    """Gom chữ trong <t>, bỏ phần phiên âm <rPh>."""
-    def __init__(self):
-        self.chu, self.dai, self.nghe, self.bo = [], 0, False, 0
-
-    def moi(self):
-        self.chu, self.dai = [], 0
-
-    def data(self, s):
-        if self.nghe and not self.bo and self.dai < TOI_DA_O:
-            self.chu.append(s[:TOI_DA_O - self.dai])
-            self.dai += len(self.chu[-1])
-
-
-class _ChuChung(_CoChu):
-    def __init__(self):
-        super().__init__()
-        self.ds = []
-
-    def start(self, tag, a):
-        t = _ten(tag)
-        if t == 'si':
-            self.moi()
-        elif t == 't':
-            self.nghe = True
-        elif t == 'rPh':
-            self.bo += 1
-
-    def end(self, tag):
-        t = _ten(tag)
-        if t == 'si':
-            self.ds.append(''.join(self.chu))
-        elif t == 't':
-            self.nghe = False
-        elif t == 'rPh':
-            self.bo -= 1
-
-
-def _so_cot(ref):
-    n = 0
-    for ch in ref:
-        if not 'A' <= ch <= 'Z':
-            break
-        n = n * 26 + ord(ch) - 64
-        if n > 20000:
-            break
-    return n - 1  # -1 nếu tọa độ không có chữ cột
-
-
-class _Sheet(_CoChu):
-    def __init__(self, chung, toi_da):
-        super().__init__()
-        self.toi_da = toi_da
-        self.chung, self.dong, self.o = chung, [], {}
-        self.hang = self.cot = 0
-        self.cot = -1
-        self.kieu = 'n'
-
-    def start(self, tag, a):
-        t = _ten(tag)
-        if t == 'row':
-            r = a.get('r', '')
-            self.hang = int(r) if r.isdecimal() and len(r) < 9 else self.hang + 1
-            self.o, self.cot = {}, -1
-        elif t == 'c':
-            c = _so_cot(a.get('r', ''))
-            self.cot = c if c >= 0 else self.cot + 1
-            self.kieu = a.get('t', 'n')
-            self.moi()
-        elif t in ('v', 't'):
-            self.nghe = True
-        elif t == 'rPh':
-            self.bo += 1
-
-    def end(self, tag):
-        t = _ten(tag)
-        if t in ('v', 't'):
-            self.nghe = False
-        elif t == 'rPh':
-            self.bo -= 1
-        elif t == 'c':
-            v = sach(self.gia_tri(''.join(self.chu)))
-            if v and self.cot < TOI_DA_COT:
-                self.o[self.cot] = v
-        elif t == 'row' and self.o:
-            self.dong.append((self.hang, self.o))
-            self.o = {}
-            if len(self.dong) > self.toi_da + SO_DONG_DO:
-                raise _Dung
-
-    def gia_tri(self, v):
-        if self.kieu == 's':
-            v = v.strip()
-            return self.chung[int(v)] if v.isdecimal() and len(v) < 10 and int(v) < len(self.chung) else ''
-        if self.kieu == 'e':
-            return ''
-        if self.kieu == 'n' and v:
-            try:  # 9.12345678E8 hoặc 912345678.0 -> 912345678
-                f = float(v)
-                if f.is_integer() and abs(f) < 1e15:
-                    return str(int(f))
-            except (ValueError, OverflowError):
-                pass
-        return v
-
-
-class _Goi:
-    """Tệp zip có hạn mức giải nén chung cho mọi phần được đọc."""
-    def __init__(self, raw):
-        self.z = zipfile.ZipFile(io.BytesIO(raw))
-        self.con = TOI_DA_GIAI_NEN
-
-    def co(self, ten):
-        return ten in self.z.NameToInfo
-
-    def doc(self, ten, nhan):
-        i = self.z.getinfo(ten)
-        if i.flag_bits & 1:
-            raise Loi('Tệp đang đặt mật khẩu. Hãy bỏ mật khẩu rồi thử lại')
-        if i.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
-            raise Loi(HONG)
-        with self.z.open(i) as f:
-            b = f.read(self.con + 1)
-        self.con -= len(b)
-        if self.con < 0:
-            raise Loi('Tệp Excel quá lớn sau khi mở ra (tối đa 25 MB). Hãy tách nhỏ hoặc xóa bớt trang tính')
-        s = b.decode('utf-16' if b[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig')
-        del b
-        if '<!DOCTYPE' in s or '<!ENTITY' in s:
-            raise Loi('Tệp Excel có nội dung không an toàn nên không được nhập')
-        p = ET.XMLParser(target=nhan)
-        try:
-            for k in range(0, len(s), 65536):  # đưa vào dạng chuỗi nên khai báo encoding trong tệp không có tác dụng
-                p.feed(s[k:k + 65536])
-            p.close()
-        except _Dung:
-            pass
-        return nhan
-
-
-def _rels(g, tep):
-    """rels của một phần: [(id, loại, đường dẫn đầy đủ)]"""
-    d, f = posixpath.split(tep)
-    r = posixpath.join(d, '_rels', f + '.rels')
-    if not g.co(r):
-        return []
-    return [(i, loai, posixpath.normpath(posixpath.join('/' + d, dich)).lstrip('/')) for i, loai, dich in g.doc(r, _Rels()).ds]
-
-
-def cac_bang_xlsx(raw, toi_da=TOI_DA_DONG):
-    g = _Goi(raw)
-    g.con *= toi_da // TOI_DA_DONG
-    wb = next((d for _, loai, d in _rels(g, '') if loai == 'officeDocument'), 'xl/workbook.xml')
-    if not g.co(wb):
-        raise Loi(HONG)
-    rel = _rels(g, wb)
-    dich = {i: d for i, loai, d in rel if loai == 'worksheet'}
-    ss = next((d for _, loai, d in rel if loai == 'sharedStrings'), 'xl/sharedStrings.xml')
-    chung = g.doc(ss, _ChuChung()).ds if g.co(ss) else []
-    # Trang đang ẩn xét sau cùng
-    for _, rid in sorted(g.doc(wb, _Workbook()).ds, key=lambda t: t[0])[:50]:
-        if g.co(dich.get(rid, '')):
-            d = g.doc(dich[rid], _Sheet(chung, toi_da)).dong
-            if d:
-                yield d
-
-
 # ---------- Đọc .csv ----------
 def giai_ma(raw):
     if raw[:2] in (b'\xff\xfe', b'\xfe\xff'):
@@ -361,7 +135,7 @@ def nhan_cot(o):
     """{cột: chữ} của dòng tiêu đề -> (điểm, {trường: [cột theo thứ tự ưu tiên]})"""
     diem, kq = 0, {}
     for c, v in o.items():
-        h = bo_dau(v[:200])
+        h = bo_dau_cau(v[:200])
         if h in TRA_COT:
             f, i = TRA_COT[h]
             diem += 2
@@ -387,7 +161,7 @@ def tim_tieu_de(dong):
 
 
 def chuan_nguon(s):
-    return NGUON_CHUAN.get(bo_dau(s), s)
+    return NGUON_CHUAN.get(bo_dau_cau(s), s)
 
 
 def chuan_tuoi(s):
@@ -396,21 +170,6 @@ def chuan_tuoi(s):
         return str(n) if 0 < n < 110 else ''
     n = doc_ngay_o(s)  # ngày sinh đầy đủ
     return str(dt.date.today().year - int(n[:4])) if n and int(n[:4]) > 1900 and dt.date.today().year - int(n[:4]) < 110 else s
-
-
-def doc_ngay_o(s):
-    """Ngày trong ô Excel: 25/12/2026, 2026-12-25 hoặc số thứ tự ngày của Excel. Sai thì ''."""
-    s = str(s or '').strip()
-    try:
-        if re.fullmatch(r'\d{5}(\.\d+)?', s):
-            return (dt.date(1899, 12, 30) + dt.timedelta(days=int(float(s)))).isoformat()
-        m = re.match(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})', s)
-        if m:
-            return dt.date(int(m[1]), int(m[2]), int(m[3])).isoformat()
-        m = re.match(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})', s)
-        return dt.date(int(m[3]), int(m[2]), int(m[1])).isoformat() if m else ''
-    except (ValueError, OverflowError):
-        return ''
 
 
 def doc_tep(raw, ten, toi_da=TOI_DA_DONG):
@@ -479,7 +238,7 @@ def _xem(db, user, dong, dau):
         if not any(lay.values()):
             continue
         d = {f: (lay.get(f) or [''])[0][:n] for f, n in {**DAI, **DAI_THEM}.items()}
-        if lay.get('ho') and bo_dau(tieu_de[cot['name'][0]] if 'name' in cot else 'ten') in ('ten', 'first name', 'name'):
+        if lay.get('ho') and bo_dau_cau(tieu_de[cot['name'][0]] if 'name' in cot else 'ten') in ('ten', 'first name', 'name'):
             d['name'] = f"{lay['ho'][0]} {d['name']}".strip()[:DAI['name']]
         so = list(dict.fromkeys(p for v in lay.get('phone', []) for p in cac_sdt(v)))
         ghi = lay.get('note', []) + [f'{h} {o[c]}' for c, h in cau_hoi if c in o]
@@ -494,9 +253,9 @@ def _xem(db, user, dong, dau):
         if so[1:]:
             ghi.append('Số khác: ' + ', '.join(so[1:]))
         d['delivered'] = doc_ngay_o(d['delivered'])
-        d['tu_choi'] = bool(TU_CHOI.search(bo_dau(d['status'])) or bo_dau(d['consent']) in ('khong', 'no', 'tu choi'))
+        d['tu_choi'] = bool(TU_CHOI.search(bo_dau_cau(d['status'])) or bo_dau_cau(d['consent']) in ('khong', 'no', 'tu choi'))
         d.update(hang=hang, note='\n'.join(ghi)[:DAI['note']], source=chuan_nguon(d['source']), age=chuan_tuoi(d['age']),
-                 xung_ho=XUNG_HO.get(bo_dau(d['xung_ho']), 'Chị'))
+                 xung_ho=XUNG_HO.get(bo_dau_cau(d['xung_ho']), 'Chị'))
         if so:
             d.update(phone=so[0], name=d['name'] or 'Khách ' + so[0][-4:], tt='moi', ly_do='')
         else:
@@ -554,7 +313,7 @@ def luu(x):
         co.add(p)
         c = {f: sach(d.get(f), n) for f, n in DAI.items()}
         c.update(phone=p, name=c['name'] or 'Khách ' + p[-4:], source=chuan_nguon(c['source']) or nguon,
-                 xung_ho=XUNG_HO.get(bo_dau(c['xung_ho']), 'Chị'), owner_id=min(chia, key=lambda i: dem[i]) if chia else None,
+                 xung_ho=XUNG_HO.get(bo_dau_cau(c['xung_ho']), 'Chị'), owner_id=min(chia, key=lambda i: dem[i]) if chia else None,
                  created=nay, updated=nay)
         o = d.get('o') if isinstance(d.get('o'), dict) else {}
         c.update(du_an.luat().kiem_ho_so(x.db, None, ho_so.doc_het({t['khoa']: o[t['khoa']] for t in ho_so.NHAP if t['khoa'] in o})))

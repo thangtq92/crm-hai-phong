@@ -5,7 +5,7 @@ import json
 import re
 
 from . import goi_thue, khach_thue as K, linh_vuc, nen, tinh_nang
-from .api_du_an import khong_dau
+from .nen import khong_dau
 from .nen import Loi, chen, chuoi, ghi, nhat_ky, one, route, rows, sua
 
 SCHEMA = """CREATE TABLE IF NOT EXISTS goi_ban(

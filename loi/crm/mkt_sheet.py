@@ -8,8 +8,8 @@ import re
 
 from . import google_sheet, quyen
 from . import marketing as mk
-from .api_nhap import TOI_DA_COT, TOI_DA_DONG, bo_dau, cac_bang_xlsx, doc_ngay_o, sach
-from .core import Loi, bay_gio, chen, hom_nay, rows, sua
+from .doc_xlsx import TOI_DA_COT, TOI_DA_DONG, cac_bang_xlsx, doc_ngay_o, sach
+from .core import Loi, bay_gio, bo_dau_cau, chen, hom_nay, rows, sua
 
 CHUNG = {'stt': 'stt', 'giai doan': 'giai_doan', 'nhanh': 'nhanh', 'muc tieu': 'muc_tieu', 'chu de con': 'chu_de', 'chu de': 'chu_de', 'media chung': 'link', 'media': 'link', 'tu lieu': 'link', 'ghi chu': 'ghi_chu'}
 YT = {'stt': 'stt', 'ngay gio dang': 'hen', 'tai video': 'link', 'loai': 'loai', 'tieu de': 'tieu_de', 'mo ta': 'caption', 'danh sach phat': 'dsp', 'cai dat khi dang': 'cai_dat', 'trang thai': 'tt'}
@@ -55,30 +55,30 @@ def _hen(s, gio='11:30'):
 
 
 def _tt(s):
-    b = bo_dau(s or '')
+    b = bo_dau_cau(s or '')
     return 'Đã đăng' if 'da dang' in b or b in ('true', 'xong') or URL.search(s or '') else 'Đã duyệt' if 'da duyet' in b else 'Chờ duyệt' if 'cho duyet' in b else 'Chưa đăng'
 
 
 def _giai_doan(s):
-    b = bo_dau(s)
-    return next((g for g in mk.GIAI_DOAN if b and (b == bo_dau(g) or b == bo_dau(g[3:]) or b == g[0])), '')
+    b = bo_dau_cau(s)
+    return next((g for g in mk.GIAI_DOAN if b and (b == bo_dau_cau(g) or b == bo_dau_cau(g[3:]) or b == g[0])), '')
 
 
 def _bai_dang(dong):
     """Bảng bài đăng, tiêu đề 2 dòng: dòng trên có tên trang, dòng dưới có Caption, Đã đăng, Lịch đăng."""
     for i, (_, o) in enumerate(dong[:15]):
-        cap = sorted(c for c, v in o.items() if bo_dau(v).startswith('caption'))
+        cap = sorted(c for c, v in o.items() if bo_dau_cau(v).startswith('caption'))
         if not cap:
             continue
         tren = dong[i - 1][1] if i else {}
-        cot = {CHUNG[b]: c for h in (tren, o) for c, v in h.items() if (b := bo_dau(v)) in CHUNG}
+        cot = {CHUNG[b]: c for h in (tren, o) for c, v in h.items() if (b := bo_dau_cau(v)) in CHUNG}
         if 'chu_de' not in cot:
             continue
         nhom = []
         for j, c in enumerate(cap):
             het = cap[j + 1] if j + 1 < len(cap) else c + 5
-            ten = next((tren[k] for k in range(c, (cap[j - 1] if j else -1), -1) if k in tren and bo_dau(tren[k]) not in CHUNG), '')
-            phu = {('tt' if b == 'da dang' else 'hen'): k for k in range(c + 1, het) if (b := bo_dau(o.get(k, ''))) in ('da dang', 'lich dang')}
+            ten = next((tren[k] for k in range(c, (cap[j - 1] if j else -1), -1) if k in tren and bo_dau_cau(tren[k]) not in CHUNG), '')
+            phu = {('tt' if b == 'da dang' else 'hen'): k for k in range(c + 1, het) if (b := bo_dau_cau(o.get(k, ''))) in ('da dang', 'lich dang')}
             if ten:
                 nhom.append((ten, c, phu))
         kq, giu = [], {}
@@ -100,7 +100,7 @@ def _youtube(dong):
     for i, (_, o) in enumerate(dong[:15]):
         cot = {}
         for c, v in o.items():
-            b = bo_dau(v)
+            b = bo_dau_cau(v)
             k = YT.get(b) or next((YT[t] for t in ('tai video', 'ngay gio dang', 'cai dat khi dang', 'trang thai') if b.startswith(t)), None)
             if k:
                 cot.setdefault(k, c)
@@ -138,10 +138,10 @@ def _ghep(co, ds):
     for f in khoa:
         kho = {}
         for b in con.values():
-            if (k := f(bo_dau(b['goc'].get('chu_de', '')), b['stt'], b['goc'].get('link', ''))) is not None:
+            if (k := f(bo_dau_cau(b['goc'].get('chu_de', '')), b['stt'], b['goc'].get('link', ''))) is not None:
                 kho.setdefault(k, []).append(b)
         for i, d in enumerate(ds):
-            if kq[i] is None and (cho := kho.get(f(bo_dau(d['chu_de']), str(d.get('stt') or ''), d['link']))):
+            if kq[i] is None and (cho := kho.get(f(bo_dau_cau(d['chu_de']), str(d.get('stt') or ''), d['link']))):
                 kq[i] = cho.pop(0)
                 del con[kq[i]['id']]
     return kq
@@ -164,9 +164,9 @@ def _tach(cu, goc, moi, o):
 def _tim_kenh(kenh, ten, nen):
     if nen == 'youtube':
         return next((k for k in kenh if k['nen'] == 'youtube'), None)
-    b = bo_dau(ten)
+    b = bo_dau_cau(ten)
     cung = [k for k in kenh if k['nen'] == nen]
-    return next((k for k in cung if bo_dau(k['ten']) == b), None) or next((k for k in cung if len(b) > 6 and (bo_dau(k['ten']) in b or b in bo_dau(k['ten']))), None)
+    return next((k for k in cung if bo_dau_cau(k['ten']) == b), None) or next((k for k in cung if len(b) > 6 and (bo_dau_cau(k['ten']) in b or b in bo_dau_cau(k['ten']))), None)
 
 
 def _chay(db, user, dl, ghi):
@@ -259,7 +259,7 @@ def doc_chi(nguon):
     """[{ngay, camp, chi}]. Báo cáo tải từ Trình quản lý quảng cáo cũng đọc được."""
     for dong in _bang(nguon):
         for i, (_, o) in enumerate(dong[:15]):
-            ten = {bo_dau(v): c for c, v in reversed(list(o.items()))}
+            ten = {bo_dau_cau(v): c for c, v in reversed(list(o.items()))}
             cot = {k: next((ten[t] for t in ds if t in ten), None) for k, ds in CHI.items()}
             if None not in cot.values():
                 return [{k: d.get(c, '') for k, c in cot.items()} for _, d in dong[i + 1:] if d.get(cot['camp']) or d.get(cot['chi'])]

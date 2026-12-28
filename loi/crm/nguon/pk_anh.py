@@ -7,7 +7,7 @@ import time
 import urllib.request
 from urllib.parse import quote, urlsplit
 
-from .. import api_anh, core
+from .. import anh, core
 from ..core import Loi, bay_gio, cong_ngay, hom_nay
 from . import pancake as pc
 
@@ -37,7 +37,7 @@ def _tai(url):
     try:
         with pc._mo.tho.open(urllib.request.Request(quote(url, safe=":/?&=%#+,;@!$'()*~"), headers={'User-Agent': 'crm'}), timeout=15) as r:
             d = r.read(NANG + 1)
-        return api_anh.ghi_anh(api_anh.thu_muc(), d, '', 'pos', 5000, NANG), ''
+        return anh.ghi_anh(anh.thu_muc(), d, '', 'pos', 5000, NANG), ''
     except Loi as e:
         return '', str(e)
     except Exception as e:  # mạng, địa chỉ hỏng: mai thử lại
@@ -50,7 +50,7 @@ def lay(goi, ch, tu, quet):
         ds = [json.loads(r[0]) for r in db.execute("SELECT p.url FROM pos_sp p JOIN san_pham s ON s.ma=p.ma WHERE p.url<>'[]' ORDER BY s.dang_ban DESC, s.thu_tu, s.ten")]
     def xong(u):
         r = nho.get(u)
-        return r and (r['luc'] > cong_ngay(hom_nay(), -1) if not r['ma'] else os.path.isfile(os.path.join(api_anh.thu_muc(), r['ma'])))
+        return r and (r['luc'] > cong_ngay(hom_nay(), -1) if not r['ma'] else os.path.isfile(os.path.join(anh.thu_muc(), r['ma'])))
     can = dict.fromkeys(d[i] for i in range(8) for d in ds if i < len(d) and not xong(d[i]))  # ảnh đại diện của mọi mã trước, ảnh phụ sau
     kq, han = {}, time.monotonic() + MOT_LUOT
     for u in can:

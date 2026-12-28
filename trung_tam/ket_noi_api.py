@@ -4,7 +4,7 @@ Hỏi từng dự án qua đường nội bộ, nhớ vài giây. Không gọi r
 import threading
 import time
 
-from . import du_an, kho_sao
+from . import du_an, kho_sao, phan_luong
 from .nen import Loi, lui_ngay
 
 NHO, CHO = 8, 4  # giây nhớ kết quả; giây chờ mỗi dự án
@@ -13,21 +13,9 @@ _khoa, _luu = threading.Lock(), {'luc': 0.0, 'ds': []}
 
 
 def _hoi_het():
-    kq = {}
-
-    def lam(ma):
-        try:
-            d = du_an.goi(ma, 'GET', '/noi-bo/ket-noi', cho=CHO)
-            kq[ma] = d['ds'] if isinstance(d, dict) and isinstance(d.get('ds'), list) else []
-        except Loi:
-            pass  # đang mở, đang chậm: nút dự án đã báo, lượt sau hỏi lại
-    cac = [m for m in list(du_an._khai) if du_an.dang_chay(m)]
-    luong = [threading.Thread(target=lam, args=(m,), daemon=True) for m in cac]
-    for t in luong:
-        t.start()
-    for t in luong:
-        t.join(CHO + 1)
-    return {m: kq[m] for m in cac if m in kq}
+    """Dự án đang mở, đang chậm thì bỏ qua: nút dự án đã báo, lượt sau hỏi lại."""
+    kq = phan_luong.hoi([m for m in list(du_an._khai) if du_an.dang_chay(m)], lambda ma: du_an.goi(ma, 'GET', '/noi-bo/ket-noi', cho=CHO), CHO, 'Kết nối API')
+    return {m: d['ds'] if isinstance(d.get('ds'), list) else [] for m, d in kq.items() if isinstance(d, dict)}
 
 
 def _drive():

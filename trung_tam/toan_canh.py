@@ -7,7 +7,7 @@ import threading
 import time
 import unicodedata
 
-from . import du_an, goi_thue, gom, ns_luong, nen, so_loi, su_dung, suc_khoe
+from . import du_an, goi_thue, gom, ns_luong, nen, phan_luong, so_loi, su_dung, suc_khoe
 from . import ns_nen as N
 from .gom import _cong
 from .nen import Loi, bay_gio, ghi, hom_nay, lui_ngay, nhat_ky, route, rows
@@ -44,12 +44,12 @@ def _hoi(ma, tu, den, dang=None):
                 _dang.add(k)
                 threading.Thread(target=_lai, args=(k,), daemon=True).start()
             return _kho[k][1]
-    return _lay(*k)
+    return phan_luong.gop(('toan-canh', *k), lambda: _lay(*k))
 
 
 def _lai(k):
     try:
-        _lay(*k)
+        phan_luong.gop(('toan-canh', *k), lambda: _lay(*k))
     except Loi:  # dự án đang mở lại hay báo lỗi: bỏ số cũ để lượt sau thấy đúng tình trạng
         with _khoa:
             _kho.pop(k, None)
@@ -97,23 +97,7 @@ def chay():
 
 def _hoi_het(cac_ma, tu, den, dang=None):
     """{mã: số hoặc câu báo lỗi (chữ)}, hỏi cùng lúc nên lâu bằng dự án chậm nhất. dang: xem _hoi."""
-    kq = {}
-
-    def lam(ma):
-        try:
-            kq[ma] = _hoi(ma, tu, den, dang)
-        except Loi as e:
-            kq[ma] = e.msg
-        except Exception:
-            logging.exception('Tổng quan 360, dự án %s', ma)
-            kq[ma] = 'Chưa đọc được số của dự án này'
-    ds = [threading.Thread(target=lam, args=(ma,), daemon=True) for ma in cac_ma]
-    for t in ds:
-        t.start()
-    het = time.monotonic() + CHO + 1
-    for t in ds:
-        t.join(max(0, het - time.monotonic()))
-    return {ma: kq.get(ma, 'Dự án trả lời quá lâu') for ma in cac_ma}
+    return phan_luong.hoi(cac_ma, lambda ma: _hoi(ma, tu, den, dang), CHO, 'Tổng quan 360')
 
 
 # ---------- Mục tiêu, hoa hồng ----------

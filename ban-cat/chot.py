@@ -49,6 +49,7 @@ bo_kiem = [(f'lõi {d}, phần {i + 1}', L, 'kiem_tra.py', p, ms) for ms, d in e
            ('Trung tâm', B, r'trung_tam\kiem_tra.py', [cong_trong()], 0), ('sau proxy', B, r'trung_tam\kiem\sau_proxy.py', [], 0), ('dữ liệu thật (bản sao)', B, 'kiem_he_thong.py', [], 0)]
 tam = tempfile.mkdtemp(prefix='chot-log-'); truoc = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))); bd = time.time(); chay = []
 bo_kiem.append(('Sổ lỗi', B, r'trung_tam\kiem\so_loi_kiem.py', [], 0))
+bo_kiem.append(('Phân luồng, chống ghi trùng', B, r'trung_tam\kiem\phan_luong_kiem.py', [], 0))
 bo_kiem.append(('Sức khỏe hệ thống', B, r'trung_tam\kiem\suc_khoe_kiem.py', [], 0))
 bo_kiem.append(('Chất lượng mã', B, r'trung_tam\kiem\ra_ma_kiem.py', [], 0))
 bo_kiem.append(('Thông báo, Cài đặt hệ thống', B, r'trung_tam\kiem\thong_bao_kiem.py', [], 0))

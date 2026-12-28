@@ -1,0 +1,19 @@
+{
+ "du_an/msmile/ads_cay.py": {"sql": 1},
+ "du_an/msmile/ads_that.py": {"nguoc": {"api_nap_ads": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}, "sql": 3},
+ "du_an/msmile/api_camp.py": {"sql": 4},
+ "du_an/msmile/api_dao_ads.py": {"sql": 1},
+ "du_an/msmile/api_doi_hang.py": {"sql": 1},
+ "du_an/msmile/api_hoan.py": {"sql": 3},
+ "du_an/msmile/api_khai_thac.py": {"sql": 4},
+ "du_an/msmile/api_nap_ads.py": {"sql": 2},
+ "du_an/msmile/api_nap_khach.py": {"sql": 1},
+ "du_an/msmile/api_phan_tich.py": {"sql": 3},
+ "du_an/msmile/bao_tin.py": {"nguoc": {"api_camp": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này", "api_phan_tich": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}},
+ "du_an/msmile/fb_kho.py": {"nguoc": {"api_phan_tich": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}, "sql": 2},
+ "du_an/msmile/fb_lenh.py": {"nguoc": {"api_camp": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này", "api_phan_tich": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}, "sql": 5},
+ "du_an/msmile/kiem_so.py": {"nguoc": {"api_camp": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}},
+ "du_an/msmile/luat.py": {"nguoc": {"api_doi_hang": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này", "api_khai_thac": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}},
+ "du_an/msmile/toan_canh.py": {"nguoc": {"api_ads": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này", "api_camp": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này", "api_phan_tich": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}},
+ "du_an/msmile/van_don_pos.py": {"nguoc": {"api_nap_ads": "Có từ trước quy tắc 28/12/2026, chưa sửa. Sửa khi có việc phải đụng tới tệp này"}}
+}

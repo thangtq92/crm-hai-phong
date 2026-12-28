@@ -4,20 +4,43 @@ Lịch sử mở màn chỉ Chủ hệ thống xem được; Lãnh đạo, Kế 
 import threading
 import time
 
-from . import du_an, gom, su_dung, toan_canh, viec_nhac, vp_phong
+from . import du_an, gom, phan_luong, su_dung, toan_canh, viec_nhac, vp_phong
 from . import ns_nen as N
 from .nen import Loi, bay_gio, hom_nay, route
 
-CHO, NHO, TOI_DA = 6, 15, 60
-_kho, _khoa = {}, threading.Lock()
+CHO, NHO, CU, TOI_DA = 6, 15, 60, 60  # giây chờ, giây coi là mới, giây còn dùng tạm được, số kết quả giữ
+_kho, _khoa, _dang = {}, threading.Lock(), set()
 
 
 def _viec(ma, ngay):
-    """Việc trong ngày của một dự án, nhớ 15 giây vì màn này hỏi lại liên tục. Kết quả dùng chung: chỉ đọc."""
-    k, luc = (ma, ngay), time.monotonic()
+    """Việc trong ngày của một dự án, nhớ 15 giây vì màn này hỏi lại liên tục; cũ hơn mà dưới 1 phút thì trả ngay rồi tính lại ở nền. Kết quả dùng chung: chỉ đọc."""
+    k = (ma, ngay)
     with _khoa:
-        if k in _kho and _kho[k][0] > luc:
-            return _kho[k][1]
+        luc, kq = _kho.get(k, (0, None))
+    tuoi = time.monotonic() - luc
+    if kq is None or tuoi > CU:
+        return phan_luong.gop(('van-phong', *k), lambda: _lay(*k))
+    if tuoi > NHO:
+        with _khoa:
+            moi = k not in _dang
+            _dang.add(k)
+        if moi:
+            threading.Thread(target=_lai, args=k, daemon=True).start()
+    return kq
+
+
+def _lai(*k):
+    try:
+        phan_luong.gop(('van-phong', *k), lambda: _lay(*k))
+    except Loi:  # dự án tắt hay báo lỗi: bỏ số cũ để lượt sau thấy đúng tình trạng
+        with _khoa:
+            _kho.pop(k, None)
+    finally:
+        with _khoa:
+            _dang.discard(k)
+
+
+def _lay(ma, ngay):
     try:
         kq = du_an.goi(ma, 'GET', f'/noi-bo/van-phong?ngay={ngay}', cho=CHO)
     except Loi as e:
@@ -25,27 +48,15 @@ def _viec(ma, ngay):
     if not isinstance(kq, dict):
         raise Loi('Dự án trả số chưa đúng dạng', 502)
     with _khoa:
+        _kho.pop((ma, ngay), None)
         while len(_kho) >= TOI_DA:
             _kho.pop(next(iter(_kho)))
-        _kho[k] = (time.monotonic() + NHO, kq)
+        _kho[ma, ngay] = (time.monotonic(), kq)
     return kq
 
 
 def _viec_het(cac_ma, ngay):
-    kq = {}
-
-    def lam(ma):
-        try:
-            kq[ma] = _viec(ma, ngay)
-        except Loi as e:
-            kq[ma] = e.msg
-    luong = [threading.Thread(target=lam, args=(m,), daemon=True) for m in cac_ma]
-    for t in luong:
-        t.start()
-    het = time.monotonic() + CHO + 1
-    for t in luong:
-        t.join(max(0, het - time.monotonic()))
-    return {m: kq.get(m, 'Dự án trả lời quá lâu') for m in cac_ma}
+    return phan_luong.hoi(cac_ma, lambda ma: _viec(ma, ngay), CHO, 'Văn phòng')
 
 
 def _co_mat(ngay, xem_man, ten):

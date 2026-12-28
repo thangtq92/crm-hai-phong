@@ -8,7 +8,7 @@ import re
 import threading
 import time
 
-from . import du_an, nen, tai_khoan
+from . import du_an, nen, phan_luong, tai_khoan
 from . import kiem_so_phep as P
 from .nen import Loi, bay_gio, chuoi, ghi, hom_nay, lui_ngay, nhat_ky, route
 
@@ -35,23 +35,7 @@ def _hoi(ma):
 
 def _hoi_het(cac_ma, hoi=None):
     """{mã: kết quả hoặc câu báo lỗi (chữ)}, hỏi cùng lúc nên lâu bằng dự án chậm nhất."""
-    kq = {}
-
-    def lam(ma):
-        try:
-            kq[ma] = (hoi or _hoi)(ma)
-        except Loi as e:
-            kq[ma] = e.msg
-        except Exception:
-            logging.exception('Kiểm tra dữ liệu, dự án %s', ma)
-            kq[ma] = 'Chưa đọc được số của dự án này'
-    ds = [threading.Thread(target=lam, args=(ma,), daemon=True) for ma in cac_ma]
-    for t in ds:
-        t.start()
-    het = time.monotonic() + CHO + 1
-    for t in ds:
-        t.join(max(0, het - time.monotonic()))
-    return {ma: kq.get(ma, 'Dự án trả lời quá lâu') for ma in cac_ma}
+    return phan_luong.hoi(cac_ma, hoi or _hoi, CHO, 'Kiểm tra dữ liệu')
 
 
 # ---------- Phép riêng của Trung tâm: chạy, lưu ----------

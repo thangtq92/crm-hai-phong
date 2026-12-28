@@ -7,7 +7,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from .api_diem import CHUA_DU, TOI_DA
+from .diem import CHUA_DU, TOI_DA
 from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI
 from .core import KENH, KET_QUA, LY_DO, cong_ngay, kich_ban, route, rows

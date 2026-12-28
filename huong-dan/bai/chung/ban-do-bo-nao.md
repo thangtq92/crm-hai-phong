@@ -4,7 +4,7 @@ hoi: Dự án đã có gì, việc nào phải làm trước, mỗi quý đi t�
 tom: Màn Bản đồ bộ não gom tri thức mọi dự án vào một chỗ. Bốn thẻ trả lời bốn câu: đang có gì, làm gì trước, đi đường nào, tìm ở đâu.
 ai: giam_doc
 man: bo-nao
-tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js
+tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js
 tiep: nhin-ca-cong-ty, giao-viec-theo-muc-tieu
 ---
 Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết lại, chỉ ra việc nên làm trước và để bạn giao việc ngay. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
@@ -18,11 +18,13 @@ Tra cứu | Gõ vài chữ, đọc ngay bên cạnh
 
 ## Toàn cảnh: nhìn bộ não
 
-Chọn [[Tất cả dự án]] thì mỗi vùng trên não là một dự án. Bấm một vùng để vào não của dự án đó. Khi đó mỗi vùng là một mảng việc, bấm vào thì khung bên cạnh liệt kê từng mục. Màu càng đậm là phần đã có càng nhiều. Số đỏ là số việc gấp.
+Chọn [[Tất cả dự án]] thì mỗi vùng trên não là một dự án. Bấm một vùng để vào não của dự án đó. Khi đó mỗi vùng là một mảng việc, bấm vào thì khung bên cạnh liệt kê từng mục. Vùng càng sáng là phần đã có càng nhiều. Số đỏ là số việc gấp.
 
 - Chấm vàng đặc: đã có, đã chốt hoặc đang dùng.
 - Vòng xanh: đề xuất, chờ duyệt.
 - Vòng đứt màu cam: còn trống, chưa ai làm hoặc chưa chốt.
+
+Mỗi chấm trên não là một mục. Rê chuột vào chấm để xem tên, bấm để mở. Đường sáng nối các mục liên quan với nhau.
 
 Kéo ngang để xoay. Trên điện thoại, số trên não khớp với số ở danh sách bên dưới. Thanh kéo dưới bộ não là thời gian: bấm nút chạy để xem tri thức lớn dần. Dự án nào các mục không ghi ngày thì không có thanh này.
 

@@ -7,7 +7,7 @@ import json
 
 from . import hang
 from . import marketing as mk
-from .api_bao_cao import _ky
+from .bc_chung import _ky
 from .doanh_so import DON, KHACH, MUA_LAI
 from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 

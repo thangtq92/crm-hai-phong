@@ -9,7 +9,7 @@ import random
 
 from . import du_an, rules
 from . import marketing as mkt
-from .api_diem import TOI_DA, xep_loai
+from .diem import TOI_DA, xep_loai
 from .core import bay_gio, cai_dat, chen, cong_ngay, hom_nay, kich_ban, ngay_vn, rows
 from .mau_khach import MUA_LAI, KhachChay, hoan_tat, luu
 

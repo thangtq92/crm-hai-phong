@@ -2,11 +2,10 @@
 Ai cũng xem được tên, hạng và danh hiệu. Số tiền của một người chỉ hiện cho chính họ, cho quản lý, và cho người có mặt ở mọi dự án đã góp vào số tiền đó.
 Mặt nào chưa có nguồn (`co` là False) hoặc chưa ai đủ mức tối thiểu (CAN_MAU) thì hiện dữ liệu mẫu ở mau_hien.py, luôn có nhãn. Có số thật là số mẫu tự mất."""
 import datetime as dt
-import logging
 import threading
 import time
 
-from . import cai_dat_ht, du_an, mau_hien, nen, tai_khoan, toan_canh
+from . import cai_dat_ht, du_an, mau_hien, nen, phan_luong, tai_khoan, toan_canh
 from . import ns_nen as N
 from .nen import Loi, hom_nay, route, rows
 
@@ -31,22 +30,8 @@ def khoang(ky):
 
 def hoi_nhieu(cac, cho=CHO):
     """cac {mã: đường nội bộ}. Hỏi cùng lúc, dự án nào hỏng thì None. Dùng chung cho Trang của tôi."""
-    kq = {}
-
-    def lam(ma, duong):
-        try:
-            kq[ma] = du_an.goi(ma, 'GET', duong, cho=cho)
-        except Loi:
-            pass
-        except Exception:
-            logging.exception('Vinh danh, dự án %s', ma)
-    ds = [threading.Thread(target=lam, args=i, daemon=True) for i in cac.items()]
-    for t in ds:
-        t.start()
-    het = time.monotonic() + cho + 1
-    for t in ds:
-        t.join(max(0, het - time.monotonic()))
-    return {ma: v if isinstance(v := kq.get(ma), dict) else None for ma in cac}
+    kq = phan_luong.hoi(cac, lambda ma: du_an.goi(ma, 'GET', cac[ma], cho=cho), cho, 'Vinh danh')
+    return {ma: v if isinstance(v, dict) else None for ma, v in kq.items()}
 
 
 class _Nguoi:

@@ -28,6 +28,28 @@ q = {'ky': 'thang'}
 tang_toc._mo(duong, ql, q)
 khoa = [k for k in core._nho_chung[duong]][0]
 print('khóa nhớ đúng dạng của máy chủ:', khoa[1] == (ql['id'], 'quanly', tuple(sorted(ql['quyen'])), core.hom_nay(), (('ky', 'thang'),)))
+from crm import man_hay
+nay = core.hom_nay()
+for _ in range(3):
+    man_hay.dem(duong, ql['id'], {'tu': core.cong_ngay(nay, -6), 'den': nay})
+man_hay.dem(duong, ql['id'], {'tim': 'Nguyễn Thị A'})
+man_hay.dem(duong, ql['id'], {'tim': '0912345678'})
+man_hay.dem(duong, ql['id'], {'tu': '2026-13-45'})
+h = man_hay.hay_mo()
+print('nhớ màn hay mở, đúng kỳ:', h == [(duong, ql['id'], {'tu': core.cong_ngay(nay, -6), 'den': nay})])
+man_hay._dem = None
+man_hay.dem(duong, ql['id'], {'ky': 'thang'})
+chu = open(man_hay._tep(), encoding='utf-8').read()
+print('không ghi chữ người dùng gõ, không ghi số điện thoại:', 'tim' not in chu and '0912' not in chu and duong in chu)
+man_hay._dem = None
+print('máy chủ mở lại vẫn nhớ:', man_hay.hay_mo()[0][0] == duong)
+goc, core.hom_nay = core.hom_nay, lambda: core.cong_ngay(nay, 1)
+print('hôm sau kỳ tự dời một ngày:', man_hay.hay_mo()[0][2].get('den') == core.hom_nay())
+core.hom_nay = goc
+core._nho_chung.clear()
+with core.doc() as c:
+    v = tang_toc._viec(tang_toc._nguoi(c))
+print('bộ nhớ trống vẫn biết màn cần tính sẵn:', any(d == duong for d, _, _ in v))
 truoc = van_tay()
 a, b = tang_toc.chay_nen(), tang_toc.chay_nen()
 print('bấm hai lần chỉ chạy một lượt:', a['dang'] and b['dang'] and sum(t.name == 'tang-toc' for t in __import__('threading').enumerate()) <= 1)

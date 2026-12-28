@@ -55,7 +55,7 @@ Bấm [[Sửa]] ở dòng của người đó. Trên điện thoại thì chạm
 
 :::hinh ht-sua-nguoi Sửa tài khoản của một người
 da | Vai trò ở từng dự án | Chọn Không vào là người đó hết vào dự án ấy. Đang giữ khách thì CRM hỏi giao cho ai.
-mk | [[Đặt lại mật khẩu]] | Người đó bị đăng xuất khỏi mọi máy, phải vào bằng mật khẩu mới.
+mk | [[Đặt lại mật khẩu]] | Người đó bị đăng xuất khỏi mọi máy, phải vào bằng mật khẩu mới. CRM không nhận mật khẩu dễ đoán như 12345678, matkhau123, số điện thoại hay trùng tên; nên ghép vài từ không liên quan.
 khoa | [[Khóa tài khoản]] | Người đó mất quyền vào ngay lập tức. CRM hỏi ai nhận khách ở từng dự án.
 luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án nào.
 :::

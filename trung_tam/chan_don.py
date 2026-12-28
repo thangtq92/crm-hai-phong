@@ -5,9 +5,15 @@ import os
 from . import nen
 from .nen import Loi, nhat_ky
 
-_s = importlib.util.spec_from_file_location('chong_don', os.path.join(nen.LOI, 'crm', 'chong_don.py'))
-_m = importlib.util.module_from_spec(_s)
-_s.loader.exec_module(_m)
+
+def _nap(ten):
+    s = importlib.util.spec_from_file_location(ten, os.path.join(nen.LOI, 'crm', ten + '.py'))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+_m, MOT_LAN = _nap('chong_don'), _nap('mot_lan').MotLan(Loi)
 anh_an_toan = _m.anh_an_toan
 MB = 1024 * 1024
 NHANH = 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'

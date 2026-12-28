@@ -7,7 +7,7 @@ suy ngược ra số của một đồng nghiệp; tên và số của người 
 import datetime as dt
 
 from . import quyen
-from .api_diem import CHUA_DU
+from .diem import CHUA_DU
 from .bc_chung import DON, MUA, Ky
 from .cham_lai import DA_NOI
 from .core import Loi, cong_ngay, hom_nay, route, rows

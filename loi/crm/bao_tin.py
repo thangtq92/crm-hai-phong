@@ -117,7 +117,7 @@ def _phieu_cham(db, ng):
 # ---------- Đơn ----------
 def _don_vuong(db, ng):
     """Đơn hãng giao chưa được và đơn đang quay về. Hãng đang tự giao lại thì chưa cần gọi."""
-    from .api_pos_hoan import CUU, VE
+    from .nguon.pk_hanh_trinh import CUU, VE
     ds = rows(db.execute(f"SELECT o.id, c.owner_id u, CASE WHEN {VE} THEN 've' ELSE 'cuu' END l FROM don_pos d JOIN orders o ON o.id=d.order_id JOIN customers c ON c.id=o.customer_id WHERE ({CUU}) OR ({VE})"))
 
     def tin(khoa, ai, v, nghi):
