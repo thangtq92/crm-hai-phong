@@ -5,6 +5,7 @@ tom: Xem số bán được theo từng màu, size trước khi hứa với khá
 ai: sale, quanly
 man: pos-kho, san-pham
 tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py, loi/crm/nguon/pk_ton.py, loi/web/js/cho-hang.js, loi/crm/api_cho_hang.py, loi/crm/cho_hang.py, loi/web/js/ho-so.js, loi/web/js/don.js
+tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py, loi/web/js/nhap-hang.js, loi/crm/nhap_hang.py
 tiep: san-pham-gia-combo, doi-chieu-pos, len-don-dung
 ---
 Chốt đơn xong mới biết hết hàng là vừa mất đơn vừa mất lòng khách. Màn Tồn kho cho bạn biết còn gì để bán, thiếu màu nào và nên nhập món nào trước.
@@ -57,6 +58,16 @@ Về 3 cái mà 5 khách chờ thì chỉ 3 cái được chia, theo thứ tự 
 
 Tab [[Xuất nhập tồn]] trả lời câu: đầu kỳ có bao nhiêu, nhập thêm, bán ra, hoàn về bao nhiêu và cuối kỳ còn mấy. Mỗi lần xem được tối đa {{loi/crm/api_pos_xnt.py:TOI_DA}} ngày. Số ở tab này hỏi thẳng POS Cake lúc bạn mở nên cần chờ một chút.
 
+## Món nào cần đặt thêm
+
+Tab [[Gợi ý nhập]] tính từng màu, từng size: còn bán được mấy ngày và nên đặt bao nhiêu. Mức bán lấy {{loi/crm/nhap_hang.py:NGAY_BAN}} ngày trước hôm nay, bỏ những ngày hết hàng ra.
+
+- [[Cần đặt]]: hàng còn lại không đủ bán tới lúc hàng mới về, tính cả ngày dự phòng.
+- [[Thiếu thông tin]]: mã chưa có nhà cung cấp, chưa có số ngày chờ hàng hoặc mức nhập tối thiểu. CRM chưa khuyên được.
+- [[Chưa rõ]]: CRM chưa biết đủ ngày nào hết hàng nên không dám nói là chưa cần đặt.
+
+Quản lý thấy thêm tiền dự kiến và phiếu đặt. Bấm [[Soạn phiếu]], sửa số cho đúng rồi bấm [[Duyệt phiếu]]. CRM không gửi gì cho nhà cung cấp, duyệt xong bạn tự đặt hàng. Khi hàng tới, mở phiếu và bấm [[Hàng đã về]].
+
 Hai tab [[Combo]] và [[Khuyến mại]] cho xem ưu đãi đang chạy ở POS Cake, cũng chỉ để xem.
 
 :::luu-y
@@ -64,7 +75,7 @@ Thấy lời nhắc màu vàng nói kết nối đang tắt hoặc lâu chưa l�
 :::
 
 :::quan-ly
-Mỗi sáng mở [[Mẫu sắp hết]] và nhìn cột Còn bán khoảng. Mẫu nào còn ít ngày hơn thời gian nhập hàng thì đặt ngay hôm nay.
+Mỗi sáng mở tab [[Gợi ý nhập]], xem mục [[Cần đặt]]. Lần đầu dùng, vào phần [[Nhà cung cấp]] nhập số ngày chờ hàng và mức nhập tối thiểu, rồi chọn nhà cung cấp cho từng mã.
 :::
 
 :::do

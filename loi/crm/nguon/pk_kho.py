@@ -6,7 +6,7 @@ trừ khi cả danh sách bỗng rỗng hay hụt hẳn: khi đó giữ số cũ
 import datetime as dt
 import json
 
-from .. import core
+from .. import core, ton_ngay
 from ..core import bay_gio, bo_dau, chuoi, tien
 from . import cau_hinh, ghi_cau_hinh, pancake as pc
 
@@ -274,6 +274,7 @@ def ghi(db, ch, d):
             if kho:
                 _khop(db, 'pos_kho', 1, kho)
             st['luc'] = bay_gio()
+            ton_ngay.ghi(db)
     ghi_cau_hinh(db, TT_LUU, st)
     if loi:
         db.commit()  # giữ combo, khuyến mại và số lần hụt vừa ghi, rồi mới báo lỗi của phần tồn

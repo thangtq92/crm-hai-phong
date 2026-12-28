@@ -1,0 +1,14 @@
+/* Tab Gợi ý nhập của màn Tồn kho. Dùng lại .pk-ten, .pk-dang, .pk-mo, .pk-tt của pos-kho.css */
+.nh-tab, .tab.nh-loc { margin-bottom: 12px; } .nh-luat { margin: 0 0 12px; font-size: 14px; } .nh-luat .nut-chu { padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; cursor: pointer; }
+.nh-thieu { color: var(--vang); } small.nh-thieu { display: block; }
+.nh-ds { display: grid; gap: 8px; margin-bottom: 14px; } .nh-ncc { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 16px; padding: 12px 14px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); } .nh-ncc small { display: block; color: var(--chu-mo); } .nh-ncc small .nh-thieu { color: var(--vang); } .nh-ncc .nh-tien { text-align: right; font-weight: 600; } .nh-ncc .nh-tien small { font-weight: 400; color: var(--vang); }
+.nh-dau { display: flex; align-items: center; gap: 4px; } .nh-tick { display: grid; place-content: center; flex: none; width: 36px; min-height: 44px; } .nh-tick input { width: 18px; height: 18px; }
+.nh-ct { width: 100%; border-collapse: collapse; } .nh-ct :is(th, td) { padding: 7px 8px; border-bottom: 1px solid var(--vien); text-align: left; vertical-align: top; } .nh-ct .phai-chu { text-align: right; } .nh-ct thead th { font-size: var(--chu-nho); font-weight: 600; color: var(--chu-mo); background: none; } .nh-ct tbody tr:last-child td { border-bottom: 0; } .nh-ct td small { display: block; color: var(--chu-mo); } .nh-ct td.so { white-space: nowrap; }
+.nh-chan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
+.nh-do { margin-top: 18px; } .nh-lon { margin: 0 0 8px; } .nh-lon b { font-size: 24px; } .nh-lon small { display: block; color: var(--chu-mo); }
+.nh-cong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 12px 0; padding: 10px 14px; border-radius: var(--bo); background: var(--chinh-nhat); } .nh-cong b { font-size: 18px; } .nh-cong > small { flex: 1 0 100%; }
+input.nh-sl { width: 72px; text-align: right; }
+@media (max-width: 860px) {
+  .nh-ncc { grid-template-columns: minmax(0, 1fr) auto; } .nh-ncc > .nut { grid-column: 1 / -1; min-height: 44px; } .nh-luat .nut-chu { min-height: 44px; } .nh-tick { width: 44px; }
+  .nh-ct :is(th, td) { padding: 7px 4px; } .bang.the .nh-ct :is(thead, tbody) tr { display: table-row; padding: 0; border: 0; box-shadow: none; background: none; } .bang.the .nh-ct td { padding: 7px 4px !important; border-bottom: 1px solid var(--vien); } .bang.the .nh-ct td.phai-chu { text-align: right; } .bang.the .nh-ct tbody { display: table-row-group; } .bang.the .nh-ct thead { display: table-header-group; } .bang.the .nh-ct td { display: table-cell; } .bang.the .nh-ct { display: table; }
+}
