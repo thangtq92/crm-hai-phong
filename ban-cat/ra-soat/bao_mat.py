@@ -507,6 +507,9 @@ def chay(may):
 
     # 11b. Cổng đối tác: hai phía không dùng lẫn phiên. Luồng đầy đủ với dự án Dịch vụ thật: trung_tam/kiem/doi_tac_kiem.py
     dc = lay_route(may, 'dt')
+    r = [goi(None, m, p)[0] for m, p, _ in dc]
+    ok('N?', 'cổng đối tác: mới cài thì tắt, mọi đường 404', set(r) == {404}, r)
+    chu.p('/tt/api/doi-tac/cong', bat=True)
     r = [(m, p, goi(None, m, p)[0], goi(chu.tk, m, p)[0], goi(None, m, p, dau={'Cookie': f'dt{CONG}={chu.tk}'})[0]) for m, p, mo in dc if not mo]
     ok('N?', f'cổng đối tác: {len(r)} đường đóng đều 401, kể cả khi mang phiên của Chủ hệ thống', r and all(x[2:] == (401, 401, 401) for x in r), r)
     r = goi(chu.tk, 'GET', '/dt/api/toi', dau={'Cookie': f'hp{CONG}={chu.tk}; dt{CONG}={chu.tk}'})

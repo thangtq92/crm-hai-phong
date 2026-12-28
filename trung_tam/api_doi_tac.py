@@ -5,7 +5,7 @@ import json
 import os
 from urllib.parse import parse_qsl
 
-from . import doi_tac as D, doi_tac_moi as M, nen, tep
+from . import cai_dat_ht, doi_tac as D, doi_tac_moi as M, nen, tep
 from .nen import Ctx, Loi, route
 
 _CONG = int(os.environ.get('HP_PORT') or 8686)
@@ -40,6 +40,8 @@ def phuc_vu(h, method, d, q, n):
         h.phien_moi = [_cookie(h, h.tk)]
 
     def duoc():
+        if not D.dang_mo():
+            raise Loi('Cổng đối tác chưa mở', 404)
         if not r:
             raise Loi('Không có chức năng này', 404)
         if not u and not r[1]:
@@ -108,6 +110,17 @@ def tinh_trang(x):
 @route('POST', '/tt/api/doi-tac/moi')
 def moi(x):
     return M.moi(x, x.body.get('da'), x.body.get('dt'))
+
+
+@route('POST', '/tt/api/doi-tac/cong', vai=('chu',))
+def dat_cong(x):
+    """{bat}: mở hoặc đóng cổng cho cả công ty. Đóng thì mọi người phía khách bị đăng xuất ngay, link chưa dùng vẫn giữ tới hết hạn."""
+    bat = x.body.get('bat') is True
+    cai_dat_ht.dat('cong_dt', int(bat))
+    if not bat:
+        x.db.execute('DELETE FROM dt_phien')
+    nen.nhat_ky(x.user['id'], cai_dat_ht.VIEC, 'Mở cổng đối tác' if bat else 'Đóng cổng đối tác, đăng xuất mọi người phía khách')
+    return {'mo': bat}
 
 
 @route('POST', '/tt/api/doi-tac/thu-hoi')

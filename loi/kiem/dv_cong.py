@@ -22,16 +22,14 @@ def kiem(t):
         return sql(f'SELECT MAX(id) FROM {bang}')[0][0]
 
     def trong(lam):
-        db = core.mo_db(t.db_path)
         try:
-            kq = lam(db)
-            db.commit()
+            kq = lam(ket)
+            ket.commit()
             return 200, kq
         except Loi as e:
-            db.rollback()
+            ket.rollback()
             return e.code, e.msg
-        finally:
-            db.close()
+    ket = core.mo_db(t.db_path)  # một kết nối cho cả bài: mỗi lần mở lại phải dựng bảng, chậm
     P = {v: them('dv_dt', ten=f'Khách {v}', chuc='Chức danh', vai=v, boi=1) for v in H.VAI}
     moc = lambda i: sql('SELECT created FROM dv_dt WHERE id=?', i)[0][0]  # noqa: E731
     thay = []

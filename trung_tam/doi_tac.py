@@ -10,7 +10,7 @@ import threading
 import time
 from urllib.parse import quote
 
-from . import du_an, nen, tai_khoan, thong_bao, viec_dv
+from . import cai_dat_ht, du_an, nen, tai_khoan, thong_bao, viec_dv
 from .nen import Loi, bay_gio, chen, ghi, nhat_ky, one, rows
 
 GIU, TOI_DA = 72, 30  # giờ không dùng thì phải đăng nhập lại; số ngày dùng đều vẫn phải đăng nhập lại
@@ -33,6 +33,11 @@ def khoi_tao():
     CREATE TABLE IF NOT EXISTS dt_moi(id INTEGER PRIMARY KEY, ma_bam TEXT NOT NULL UNIQUE, du_an_id INTEGER NOT NULL, dt_id INTEGER NOT NULL, moc TEXT NOT NULL, ten TEXT NOT NULL, tk_id INTEGER, boi INTEGER NOT NULL, tao TEXT NOT NULL,
       het_han TEXT NOT NULL, dung TEXT NOT NULL DEFAULT '', huy TEXT NOT NULL DEFAULT '');
     CREATE INDEX IF NOT EXISTS dtm_nguoi ON dt_moi(du_an_id, dt_id);""")
+
+
+def dang_mo():
+    """Công tắc chung của cổng, mặc định tắt. Tắt thì không đường nào của khách chạy, không tạo được link."""
+    return bool(cai_dat_ht.lay()['cong_dt'])
 
 
 def sau_gio(gio, tu=None):

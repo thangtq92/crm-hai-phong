@@ -100,6 +100,11 @@ with May(8733) as m:
     r = tn.get(f'/tt/api/doi-tac/xem?da=khach-a&dt={QA}&viec=tong')
     kt('xem như khách trước khi mời', r[0] == 200 and r[1]['toi']['ten'] == 'Lê Quyết' and [h['id'] for h in r[1]['can']] == [A1] and MAT not in json.dumps(r[1]), r)
 
+    # ---------- Công tắc chung, mặc định tắt ----------
+    q = Khach()
+    kt('mới cài thì cổng tắt: không đường nào của khách chạy, không tạo được link', all(q.goi(me, p)[0] == 404 for me, p in (('GET', '/dt/api/toi'), ('POST', '/dt/api/vao'), ('POST', '/dt/api/moi/xem'), ('POST', '/dt/api/moi/nhan'), ('GET', '/dt/api/xem?da=khach-a&viec=tong'))) and moi(tn, QA)[0] == 409 and tt(tn, QA)[1]['mo'] is False)
+    kt('chỉ Chủ hệ thống bật được cổng', all(n.post('/tt/api/doi-tac/cong', {'bat': True})[0] == 403 for n in (tn, a, b, c)) and chu.post('/tt/api/doi-tac/cong', {'bat': True})[1] == {'mo': True})
+
     # ---------- Link mời ----------
     r = moi(tn, QA)
     L1 = r[1]['ma']
@@ -217,6 +222,12 @@ with May(8733) as m:
     q.vao(TEN)
     q.post('/dt/api/ra')
     kt('đăng xuất là xóa phiên ở máy chủ', sql(TT, 'SELECT COUNT(*) FROM dt_phien')[0][0] == 0 and 'Max-Age=0' in q.td['set-cookie'])
+
+    q.vao(TEN)
+    chu.post('/tt/api/doi-tac/cong', {'bat': False})
+    dong = q.get('/dt/api/toi')[0], q.vao(TEN)[0]
+    chu.post('/tt/api/doi-tac/cong', {'bat': True})
+    kt('tắt cổng là mọi người ra hết, bật lại phải đăng nhập lại', dong == (404, 404) and q.get('/dt/api/toi')[1]['user'] is None, dong)
 
     # ---------- Dò mật khẩu, thử link bừa ----------
     do = Khach('198.51.100.5')

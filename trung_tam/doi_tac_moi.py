@@ -92,13 +92,15 @@ def tinh_trang(x, ma, dt_id):
     p = kq['dt']
     n = one(nen.db().execute("SELECT t.ten_dang_nhap,t.vao_luc,n.tao FROM dt_noi n JOIN dt_tk t ON t.id=n.tk_id WHERE n.du_an_id=? AND n.dt_id=? AND n.moc=? AND n.bo=''", (da['id'], p['id'], p['moc'])))
     m = one(nen.db().execute("SELECT m.het_han,m.tk_id IS NOT NULL dat_lai,t.ten boi FROM dt_moi m LEFT JOIN tai_khoan t ON t.id=m.boi WHERE m.du_an_id=? AND m.dt_id=? AND m.dung='' AND m.huy='' AND m.het_han>? ORDER BY m.id DESC LIMIT 1", (da['id'], p['id'], bay_gio())))
-    return {'duoc': True, 'mau': bool(p['mau']), 'ten_vai': p['ten_vai'], 'chia': kq['chia'], 'tien': kq['tien'], 'vao': n, 'moi': m}
+    return {'duoc': True, 'mo': D.dang_mo(), 'chu': x.la('chu'), 'mau': bool(p['mau']), 'ten_vai': p['ten_vai'], 'chia': kq['chia'], 'tien': kq['tien'], 'vao': n, 'moi': m}
 
 
 def moi(x, ma, dt_id):
     """Tạo link. Người đã có tài khoản thì link này để đặt lại mật khẩu. Link cũ còn treo thì hủy, mỗi người chỉ có một link sống."""
     da, kq = _phai_duoc(x, ma, dt_id)
     p, tk, nay = kq['dt'], None, bay_gio()
+    if not D.dang_mo():
+        raise Loi('Cổng đối tác đang tắt. Chủ hệ thống bật cổng trước rồi mới tạo link', 409)
     if p['mau']:
         raise Loi('Đây là người mẫu, không mời được. Thêm người thật trong danh sách phía khách rồi mời')
     n = one(nen.db().execute("SELECT id,tk_id,moc FROM dt_noi WHERE du_an_id=? AND dt_id=? AND bo=''", (da['id'], p['id'])))
