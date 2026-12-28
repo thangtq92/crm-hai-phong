@@ -7,6 +7,7 @@
     { ma: 'ngang', ten: 'Mặt bằng một tầng', mo: 'Nhìn từ trên xuống, thấy cả văn phòng' },
     { ma: 'thap', ten: 'Tháp kính mặt phố', mo: 'Năm tầng kính, sảnh cao, ban ngày' },
     { ma: 'co', ten: 'Khách sạn cổ điển', mo: 'Đá sáng, mái đón, đèn vàng lúc chiều' },
+    { ma: 'cang', ten: 'Nhà vườn bên cảng', mo: 'Vườn trên từng bậc, bến thuyền, hoàng hôn' },
   ];
   /* ---------- Tên và logo công ty ---------- */
   VP.tenCty = () => { const c = typeof CTY === 'string' ? CTY.trim() : ''; return TEN.startsWith(GOC) && c && !c.startsWith(GOC) ? c : TEN; };
