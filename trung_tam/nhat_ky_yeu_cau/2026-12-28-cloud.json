@@ -673,5 +673,40 @@
    }
   ],
   "tham_chieu": []
+ },
+ {
+  "id": "cloud-2812-len-so",
+  "luc": "2026-12-28T22:27",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "hoi": "Đưa lên Golive (màn Sổ yêu cầu, sau khi máy ghi bù xong lịch sử cũ)",
+  "ket_qua": "Đã chuyển phiên trên máy: ghi bù lịch sử, gộp, kiểm rồi đưa lên.",
+  "loai_vd": "quyen",
+  "van_de": "Cloud không có khóa vào máy chủ nên phải làm trên máy bạn.",
+  "giai_phap": "Để máy bật tới khi bản lên xong. Cloud đo trang chính trong lúc đưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Giao phiên trên máy",
+    "luc": "2026-12-28T22:29"
+   },
+   {
+    "ten": "Ghi bù lịch sử cũ",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp và kiểm trọn bộ",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": []
  }
 ]
