@@ -39,7 +39,7 @@ _PHU_DINH = re.compile(r'(?<!\w)(?:không|chưa|hết|khỏi)(?: còn| bị| th�
 _TU_MAY = re.compile(r'Chốt đơn #\d+$')  # phần mềm tự ghi khi lên đơn
 
 
-@lru_cache(20000)
+@lru_cache(3000)
 def doc_ghi_chu(s):
     """(ghi chú đã bỏ phần phần mềm tự thêm, số từ, các chủ đề). Từ khóa bị phủ định ("không ngứa") thì không đếm."""
     s = re.sub(r'\s*\(Lý do: [^)]*\)$', '', re.sub(r'^\[[^\]]*\]\s*', '', s or '')).strip()

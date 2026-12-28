@@ -38,10 +38,10 @@ const manDau = ds => { const sale = App.meta.users.find(u => u.id === App.me.id)
 const trungTam = async (duong, than) => {
   if (!than) camLai.xem('/tt/api/' + duong);
   let r, d;
-  try { r = await fetch('/tt/api/' + duong, { signal: AbortSignal.timeout(15000), ...(than ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(than) } : {}) }); }
+  try { r = await NoiLai.tai('/tt/api/' + duong, () => ({ signal: AbortSignal.timeout(15000), ...(than ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(than) } : {}) })); }
   catch { throw new Error(loiMang()); }
   try { d = await r.json(); } catch { if (r.ok) throw new Error(loiMang()); d = {}; }
-  if (!r.ok) { const e = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status }); if (!than && r.status === 403) camLai.ghi('/tt/api/' + duong, e); throw e; }
+  if (!r.ok) { const e = Object.assign(new Error(d.loi || (NoiLai.ngat(r.status, '') ? NoiLai.CAU(!!than) : 'Có lỗi, thao tác chưa được lưu')), { ma: r.status }); if (!than && r.status === 403) camLai.ghi('/tt/api/' + duong, e); throw e; }
   return d;
 };
 
@@ -119,7 +119,7 @@ App.mo = async () => {
       <button class="nut chinh" id="them-khach" data-them-khach>${icon('them')}Thêm khách</button>` : ''}${nutTaiLai()}</header><main id="trang"></main></div>
     <nav class="duoi" aria-label="Màn hình chính">${duoi.map((i, k) => html`<a href="#${i}" data-nav="${i}">${icon(App.pages[i].icon)}<span>${TEN_NGAN[i] || tenMenu(i)}</span>${dem(i)}</a>${sua && k === 1 ? html`<button type="button" class="cong-nhanh" data-cong aria-haspopup="menu" aria-label="Tạo nhanh"><i>${icon('them')}</i></button>` : ''}`)}<button type="button" data-them-man>${icon('menu')}<span>Thêm</span></button></nav></div>`);
   const doiMk = () => App.doiMatKhau(), toiLa = App.trungTam ? [{ ten: 'Thông tin của tôi', icon: 'nguoi', lam: () => App.thongTinToi() }] : [];
-  const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
+  const ra = async () => { if (App.trungTam) { try { await trungTam('ra', {}); } catch (e) { return App.toast(e.message, 'loi'); } App.NB?.quen?.(); return App.roi('/'); } await api.post('/api/logout').catch(() => { }); App.me = null; App.dangNhap(); };
   /* Sang dự án khác thì giữ nguyên màn đang xem; dự án kia không có màn đó thì tự về màn đầu */
   const chuyen = b => App.menu(b, [...daCo.ds.map(d => ({ ten: d.ten, anh: d.logo, icon: 'hop', dang: d.ma === MA, lam: () => { if (d.ma !== MA) App.roi(d.duong + (App.hien ? '#' + App.hien : '')); } })),
     (daCo.tong_quan || daCo.nhan_su) && { ten: 'Quản trị', icon: 'caidat', lam: () => App.roi('/admin') }]);
@@ -168,7 +168,8 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.(); App.hoiChat?.();
+  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.nhip('dau'); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.();
+  if (App.co('cd_du_lieu') && innerWidth > 860 && nho.lay('anh-gon') !== homNay()) setTimeout(() => App.gonAnh?.(), 12e4); /* thu nhỏ ảnh cũ quá cỡ lúc máy để yên */
 };
 
 App._ve = async giuCuon => {
@@ -191,5 +192,4 @@ addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.targ
 /* Ô tiền tự thêm dấu chấm; chạm vùng tối thì đóng ngăn kéo */
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
 addEventListener('mousedown', e => { if (e.target.matches?.('dialog.keo')) e.target.thuDong(); });
-setInterval(() => App.me && App.demViec(), 120000);
 App.mo();

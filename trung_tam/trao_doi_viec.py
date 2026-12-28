@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 
-from . import nen, thong_bao, trao_doi_anh, trao_doi_phieu, viec_nguoi, viec_phan_hoi
+from . import nen, thong_bao, trao_doi_anh, trao_doi_du_an, trao_doi_phieu, viec_nguoi, viec_phan_hoi
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chuoi, ghi, route, rows, so_nguyen
 from .trao_doi_tin import khoa_gui, _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
@@ -124,14 +124,16 @@ def xong(x):
 
 @route('GET', '/tt/api/tc/viec')
 def ds(x):
-    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước. Việc đã có phiếu thì nằm ở viec/gon."""
+    """?cua=toi (việc tôi nhận) | giao (việc tôi giao); xong=1: đã xong. Việc gần hạn lên trước. Việc đã có phiếu thì nằm ở viec/gon. da=<dự án đang mở>: bỏ nhóm của dự án khác."""
     uid, da = x.user['id'], x.q.get('xong') == '1'
+    bo = trao_doi_du_an.o_ngoai(uid, x.q.get('da'))
     moi, t = thong_bao.trang(x.q)
     cot, ngoai = ('boi', ' AND w.tk_id<>w.boi') if x.q.get('cua') == 'giao' else ('tk_id', '')
-    tu = f"""FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        JOIN (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} AND w.viec_id IS NULL GROUP BY 1) g ON g.tin_id=t.id WHERE t.xoa='' AND g.con{'=' if da else '>'}0"""
-    tong = x.db.execute('SELECT COUNT(*) ' + tu, (uid, uid)).fetchone()[0]
-    return {'tong': tong, 'ds': T.xep_tin(rows(x.db.execute(f"SELECT t.* {tu} ORDER BY {'g.luc DESC' if da else chr(39) + chr(39) + '=g.han,g.han'},t.id DESC LIMIT ? OFFSET ?", (uid, uid, moi, (t - 1) * moi))))}
+    # CROSS JOIN: đi từ vài việc của tôi, không để SQLite đọc hết tin của mọi phòng
+    tu = f"""FROM (SELECT w.tin_id,MIN(w.han) han,SUM(w.xong='') con,MAX(w.xong) luc FROM tc_viec w WHERE w.{cot}=?{ngoai} AND w.viec_id IS NULL GROUP BY 1) g CROSS JOIN tc_tin t ON t.id=g.tin_id
+        JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0 WHERE t.xoa='' AND g.con{'=' if da else '>'}0 AND p.id NOT IN({T.dau_hoi(bo)})"""
+    tong = x.db.execute('SELECT COUNT(*) ' + tu, (uid, uid, *bo)).fetchone()[0]
+    return {'tong': tong, 'ds': T.xep_tin(rows(x.db.execute(f"SELECT t.* {tu} ORDER BY {'g.luc DESC' if da else chr(39) + chr(39) + '=g.han,g.han'},t.id DESC LIMIT ? OFFSET ?", (uid, uid, *bo, moi, (t - 1) * moi))))}
 
 
 # ---------- Nhắc việc ----------

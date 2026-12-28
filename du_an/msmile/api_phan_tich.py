@@ -85,6 +85,11 @@ def _ten_pos(db):
 
 
 def ten_goi(db, g=CHUNG):
+    """Như _ten_goi, dùng chung tới khi số đổi. Chỉ đọc, không sửa."""
+    return core.nho(db, 'ads_ten_goi', g.ads, lambda: _ten_goi(db, g), 2)
+
+
+def _ten_goi(db, g):
     """Chữ đi kèm để đỡ phải nhớ số: tên Page (gõ tay, rồi tới Sheet, rồi tới POS) và 4 số cuối ID tài khoản."""
     r = {k: json.loads(v) for k, v in db.execute('SELECT key,value FROM settings WHERE key IN (?,?)', (KHOA_TEN_PAGE, KHOA_PAGE_TAY))}
     page = g.ten_page(db) | r.get(KHOA_TEN_PAGE, {}) | r.get(KHOA_PAGE_TAY, {})
@@ -141,6 +146,11 @@ def canh_tat(d, n, so_ngay):
 
 
 def _trang_thai_camp(db, g=CHUNG):
+    """Như _tinh_trang_thai. Không phụ thuộc khoảng ngày hay bộ lọc nên mọi lượt mở dùng chung tới khi số quảng cáo đổi. Chỉ đọc, không sửa."""
+    return core.nho(db, 'ads_trang_thai', g.ads, lambda: _tinh_trang_thai(db, g), 2)
+
+
+def _tinh_trang_thai(db, g):
     """{(camp, tk): đang bật, số ngày có chi, ngân sách ngày, nhom: {tên nhóm: ngân sách}, loai: {(mã, Page)}}.
     Trạng thái lấy ở dòng mới nhất của từng nhóm: camp hôm nay chưa tiêu đồng nào vẫn là đang bật.
     Ngân sách lấy ở tab "Ngân sách Ads"; tab đó chỉ ghi camp đang bật nên có mặt cũng là đang bật."""
@@ -208,10 +218,11 @@ def _loc(q):
     return loc
 
 
-def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID):
+def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID, het=False):
     """Số cộng dồn tới ngày den: từ đầu kỳ (ngày 15), từ đầu tháng, từ đầu. Kỳ đứng trước vì đội tính tiền theo kỳ. Cùng bộ lọc với cả màn.
     phi: cộng tiền chi của từng camp ở những ngày camp đó không ra đơn nào. phi_chac: phần của camp chưa ra đơn nào trong cả khoảng cộng dồn.
-    Trước moc_id đơn chưa ghi đủ ID quảng cáo, tính vào thì camp nào cũng thành lãng phí, nên bắt đầu từ ngày đó."""
+    Trước moc_id đơn chưa ghi đủ ID quảng cáo, tính vào thì camp nào cũng thành lãng phí, nên bắt đầu từ ngày đó.
+    het: đang không lọc gì, khỏi lấy các cột chỉ dùng để lọc: số dòng còn một phần ba."""
     dau = db.execute(f'SELECT MIN(ngay) FROM {g.ads} WHERE mess=1').fetchone()[0]
     if not dau or dau > den:
         return []
@@ -224,12 +235,13 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID):
         if all(m['tu'] != tu for m in muc):
             muc.append(dict(ma=ma, ten=ten, tu=tu))
     camp, khac = defaultdict(lambda: [0, 0, 0]), defaultdict(int)  # (ngày, camp) -> chi, đơn, doanh thu
-    for r in db.execute(f'SELECT ngay,camp,tk,nhom_qc,ma,page,SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page', (dau, den)):
-        if dk(r) and hop_camp((r['camp'], r['tk'])):
+    cot = 'ngay,camp,tk' if het else 'ngay,camp,tk,nhom_qc,ma,page'
+    for r in db.execute(f'SELECT {cot},SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY {cot}', (dau, den)):
+        if het or dk(r) and hop_camp((r['camp'], r['tk'])):
             camp[(r['ngay'], (r['camp'], r['tk']))][0] += r['chi'] or 0
     for r in db.execute(f"""SELECT ngay,camp,tk,nhom_qc,ma,page,doanh_thu,chot FROM {g.don}
                            WHERE (chot=1 OR doi=1) AND (camp='' OR mess=1) AND ngay BETWEEN ? AND ?""", (dau, den)):
-        if not dk(r) or (not hop_camp((r['camp'], r['tk'])) if r['camp'] else theo_camp):
+        if not het and (not dk(r) or (not hop_camp((r['camp'], r['tk'])) if r['camp'] else theo_camp)):
             continue
         if r['camp'] and r['chot']:
             o = camp[(r['ngay'], (r['camp'], r['tk']))]
@@ -237,17 +249,23 @@ def _luy_ke(db, den, dk, hop_camp, theo_camp, g=CHUNG, moc_id=ads.NGAY_CO_ID):
             o[2] += r['doanh_thu']
         else:
             khac[r['ngay']] += r['doanh_thu']
+    # Số của một ngày như nhau ở cả ba mức, nên cộng theo ngày một lần
+    theo, theo_ngay = {}, defaultdict(list)
+    for (ngay, c), (chi, don, dt) in camp.items():
+        o = theo.setdefault(ngay, dict(chi=0, phi=0, dt=0, don=0))
+        o['chi'] += chi
+        o['don'] += don
+        o['dt'] += dt
+        o['phi'] += 0 if don else chi
+        theo_ngay[ngay].append((c, chi, don))
     for m in muc:
-        theo, tung = defaultdict(lambda: dict(chi=0, phi=0, dt=0, don=0)), defaultdict(lambda: [0, 0])
-        for (ngay, c), (chi, don, dt) in camp.items():
+        tung = defaultdict(lambda: [0, 0])
+        for ngay, ds in theo_ngay.items():
             if ngay >= m['tu']:
-                o = theo[ngay]
-                o['chi'] += chi
-                o['don'] += don
-                o['dt'] += dt
-                o['phi'] += 0 if don else chi
-                tung[c][0] += chi
-                tung[c][1] += don
+                for c, chi, don in ds:
+                    o = tung[c]
+                    o[0] += chi
+                    o[1] += don
         t, ds = dict(chi=0, phi=0, dt=0, don=0), []
         n = m['tu']
         while n <= den:
@@ -269,19 +287,21 @@ def _ngan(db, den, dk, hop_camp, khoa, caps, g=CHUNG, moc_id=ads.NGAY_CO_ID, qc=
     moi = lambda: {n: dict(chi=0, dt=0, don=0, chi_truoc=0, dt_truoc=0) for n in NGAN}  # noqa: E731
     ra, tu = {c: defaultdict(moi) for c in caps}, core.cong_ngay(den, 1 - 2 * max(NGAN))
     moc = {n: (core.cong_ngay(den, 1 - n), core.cong_ngay(den, 1 - 2 * n)) for n in NGAN}
+    vao = {d: [(n, d >= nay) for n, (nay, truoc) in moc.items() if d >= truoc] for d in (core.cong_ngay(tu, i) for i in range(2 * max(NGAN)))}  # ngày này thuộc những khoảng nào
 
     def cong(r, chi, dt, don):
         k = khoa(r)
         for c in caps:
             o = ra[c][k[c]]
-            for n, (nay, truoc) in moc.items():
-                if r['ngay'] >= nay:
-                    o[n]['chi'] += chi
-                    o[n]['dt'] += dt
-                    o[n]['don'] += don
-                elif r['ngay'] >= truoc:
-                    o[n]['chi_truoc'] += chi
-                    o[n]['dt_truoc'] += dt
+            for n, nay in vao[r['ngay']]:
+                x = o[n]
+                if nay:
+                    x['chi'] += chi
+                    x['dt'] += dt
+                    x['don'] += don
+                else:
+                    x['chi_truoc'] += chi
+                    x['dt_truoc'] += dt
 
     for r in db.execute(f'SELECT ngay,camp,tk,nhom_qc,ma,page{qc},SUM(chi) chi FROM {g.ads} WHERE mess=1 AND ngay BETWEEN ? AND ? GROUP BY ngay,camp,tk,nhom_qc,ma,page{qc}', (tu, den)):
         if dk(r) and hop_camp((r['camp'], r['tk'])):
@@ -473,11 +493,16 @@ def tinh(db, tu, den, loc, cap='camp', g=CHUNG, chi_don=False, ben_trong=None):
     phi = sorted((dong('camp', k, o) for k, o in nhom['camp'].items() if o['chi'] and not o['don']), key=lambda d: -d['chi'])
     tien_phi = sum(d['chi'] for d in phi)
 
-    luy = _luy_ke(db, den, dk, hop_camp, theo_camp, g, moc_id)
-    for m in luy:
-        for d in m['ds_chac']:
-            t = tt.get((d['ten'], d['tk']), {})
-            d.update(bat=t.get('bat'), tuoi=t.get('tuoi'))
+    def luy_ke():
+        _trang_thai_camp(db, g), ten_goi(db, g), nguong(db)  # bộ lọc dựa vào ba thứ này: đọc lại ở đây để bộ nhớ biết, bảng của chúng đổi thì tính lại
+        kq = _luy_ke(db, den, dk, hop_camp, theo_camp, g, moc_id, het=not vao and not any(loc.values()))
+        for m in kq:
+            for d in m['ds_chac']:
+                t = tt.get((d['ten'], d['tk']), {})
+                d.update(bat=t.get('bat'), tuoi=t.get('tuoi'))
+        return kq
+    # Đổi thẻ camp, mã, Page hay đổi ngày bắt đầu thì phần cộng dồn vẫn thế, trừ khi lọc theo kết quả của khoảng đang xem
+    luy = core.nho(db, 'ads_luy_ke', (g.ads, den, tu if loc['kq'] or loc['chi'] else '', tuple(sorted(loc.items())), tuple(vao)), luy_ke, 4)
 
     # Ngân sách: camp đang bật lúc này khớp bộ lọc, không phụ thuộc khoảng ngày. Đã tiêu: chi của chính các camp đó ở ngày có số mới nhất
     bat = {k: t['ngan_sach'] for k, t in tt.items() if t['bat'] and khop(k)}

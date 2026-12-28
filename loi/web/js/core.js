@@ -111,19 +111,23 @@ const camLai = { url: new Map(), quen() { camLai.url.clear(); }, VAI: /chưa đ�
   xem(u) { const e = camLai.url.get(u) || camLai.url.get(u.split('?')[0] + '?*'); if (e) throw Object.assign(new Error(e.message), { ma: 403, duong: e.duong, da_hoi: true }); },
   ghi(u, e) { if (camLai.url.size > 200) camLai.quen(); camLai.url.set(camLai.VAI.test(e.message) ? u.split('?')[0] + '?*' : u, e); } };
 addEventListener('hashchange', camLai.quen); document.addEventListener('click', e => { if (e.target.closest?.('[data-thu-lai]')) camLai.quen(); }, true);
-const _lan = new Map();
+/* _dau: lượt đọc số nào cũng có dấu nội dung kèm theo. Lần sau gửi dấu lên, máy chủ thấy y như cũ thì chỉ báo 304 và trang dùng lại chữ đang giữ. Chỉ nằm trong bộ nhớ của trang, không ghi ra ổ máy khách */
+const _lan = new Map(), _dau = new Map();
 const api = {
   async _goi(path, opt) {
     if (!opt) camLai.xem(path);
     let r, chu;
-    const goi = async () => { chu = null; r = await fetch((path.startsWith('/tt/') ? '' : GOC) + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
+    const cu = opt ? null : _dau.get(path);
+    const goi = async () => { chu = null; r = await NoiLai.tai((path.startsWith('/tt/') ? '' : GOC) + path, () => ({ signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...(cu ? { headers: { 'If-None-Match': cu.the } } : {}), ...opt })); chu = r.status === 304 && cu ? cu.chu : await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
-    try { await goi().catch(async e => { if (opt || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
+    try { await goi().catch(async e => { if (opt || !r || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && (r || cham) ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Bấm lại nút vừa bấm, CRM tự kiểm để không ghi hai lần' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     /* Chữ trả về phải đọc trọn: đứt giữa chừng thì báo ở trên, không bao giờ coi là dữ liệu rỗng */
-    let d = {}; try { if (chu) d = JSON.parse(chu); } catch { if (r.ok) throw Object.assign(new Error('Máy chủ trả lời chưa đúng. Bấm Thử lại'), { ma: 502, duong: path.split('?')[0] }); }
+    const tot = r.ok || r.status === 304, the = !opt && r.ok && r.headers.get('ETag');
+    if (the) { _dau.delete(path); if (chu.length < 3e5) _dau.set(path, { the, chu }); if (_dau.size > 40) _dau.delete(_dau.keys().next().value); }
+    let d = {}; try { if (chu) d = JSON.parse(chu); } catch { if (tot) throw Object.assign(new Error('Máy chủ trả lời chưa đúng. Bấm Thử lại'), { ma: 502, duong: path.split('?')[0] }); }
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
-    if (!r.ok) { const l = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status, duong: path.split('?')[0] }); if (!opt && l.ma === 403) camLai.ghi(path, l); window.baoLoi?.(l); throw l; }
+    if (!tot) { const l = Object.assign(new Error(d.loi || (NoiLai.ngat(r.status, chu) ? NoiLai.CAU(!!opt) : 'Có lỗi, thao tác chưa được lưu')), { ma: r.status, duong: path.split('?')[0] }); if (!opt && l.ma === 403) camLai.ghi(path, l); window.baoLoi?.(l); throw l; }
     return d;
   },
   get(path, q = {}) {
@@ -268,7 +272,7 @@ addEventListener('hashchange', () => { if (!App.choDangNhap) for (const d of $$(
 /* Trang đang mở là bản cũ: tự mở lại, mỗi phút một lần, không động vào lúc đang mở hộp */
 const tuTaiLai = () => {
   if (navigator.onLine === false || Date.now() - (+sessionStorage.getItem('goi-hong') || 0) < 60000 || $('dialog[open]')) return false;
-  sessionStorage.setItem('goi-hong', Date.now()); location.reload(); return true;
+  sessionStorage.setItem('goi-hong', Date.now()); NoiLai.taiTrang(); return true;
 };
 
 const App = {
@@ -291,7 +295,7 @@ const App = {
     _goiSau.add(url);
     Object.defineProperty(khai, '_sau', { value: url });
     khai.render = async (el, q) => {
-      try { await taiJs(url); } catch (e) { /* máy chủ vừa lên bản mới, gói cũ không còn: mở lại trang là có, mỗi phút thử một lần */
+      try { await taiJs(url).catch(async e => { if (await NoiLai.con() || !await NoiLai.doi(GOC)) throw e; return taiJs(url); }); } catch (e) { /* máy chủ vừa lên bản mới, gói cũ không còn: mở lại trang là có, mỗi phút thử một lần */
         if (tuTaiLai()) return new Promise(() => { });
         throw e;
       }
@@ -471,6 +475,9 @@ const App = {
     if (App.choDangNhap) return;
     let d;
     try { d = await api.get('/api/viec/dem'); } catch { return; }
+    return App.nhanDem(d);
+  },
+  async nhanDem(d) {
     const cu = App.dem || {}, dat = (id, n, title, do_) => { for (const b of $$(`[data-dem="${id}"]`)) { b.textContent = n || ''; b.title = n ? title : ''; b.classList.toggle('do', !!do_); } };
     App.dem = d;
     dat('cho-duyet', d.cho_duyet, `${d.cho_duyet} hạng mục chờ bạn duyệt`); dat('ke-hoach', d.ke_hoach, d.ke_hoach_tre ? `${d.ke_hoach_tre} việc của bạn trễ hạn` : 'việc của bạn đang làm', d.ke_hoach_tre);
@@ -725,16 +732,18 @@ const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh 
 };
 
 /* ---------- Bản mới và số mới ----------
-   Cứ 20 giây (mạng yếu: 60 giây) hỏi một câu vài chục byte: dữ liệu có đổi không, phần mềm có bản mới không. Không đổi thì không tải gì thêm.
+   Cứ 20 giây (mạng yếu: 60 giây) hỏi đúng một câu cho cả trang: dữ liệu có đổi không, bản mới, số trên thanh bên, khách cần làm (loi/crm/nhip_chung.py).
+   Không đổi thì máy chủ chỉ trả 304. Mở nhiều thẻ thì một thẻ hỏi, các thẻ kia nghe chung. Thẻ bị ẩn thì thôi hỏi, trừ khi người dùng bật báo khách ra máy (60 giây một lần).
    Có số mới: phát sự kiện 'so-moi', màn nào đang mở tự lấy phần của mình. */
 App.taiLai = async () => {
   if ($$('dialog[open]').some(d => d.dangBan?.()) && !await App.hoi('Tải lại trang?', { nut: 'Tải lại', huy: 'Ở lại', nguy: true, giaiThich: 'Nội dung đang nhập chưa được lưu.' })) return;
   for (const b of $$('[data-tai-lai]')) b.classList.add('dang-quay');
-  location.reload();
+  NoiLai.taiTrang();
 };
 on(document, 'click', '[data-tai-lai]', () => App.taiLai());
 {
-  let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false, het = false; /* het: máy chủ nói tài khoản không còn vào được nơi này, thôi hỏi */
+  let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false, the = '', giu = null, het = false; /* het: máy chủ nói tài khoản không còn vào được nơi này, thôi hỏi */
+  const kenh = window.BroadcastChannel ? new BroadcastChannel('crm-nhip-' + document.documentElement.dataset.ma) : null;
   const ranh = () => App.me && !document.hidden && !App.choDangNhap && !$('dialog[open],.menu') && !document.activeElement?.matches('input,select,textarea') && !$('#trang .bang input:checked');
   const coBan = () => {
     document.documentElement.classList.add('co-ban-moi');
@@ -760,16 +769,28 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
     if (!ban || het) return false;
     try { const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return !!d.ban && d.ban !== ban; } catch { return false; }
   };
+  const nhan = d => {
+    if (d.chat) App.nhanChat?.(d.chat);
+    if (document.hidden) return; /* chưa ghi dấu số mới: hiện lại thẻ thì màn mới tự lấy */
+    const doi = v && d.v !== v;
+    if (ban && d.ban !== ban) coBan(); else ban = d.ban;
+    if (d.viec) App.nhanDem(d.viec);
+    v = d.v || ''; if (doi) { dispatchEvent(new Event('so-moi')); tuoi(); }
+  };
+  /* ngay: 'dau' = vừa vào phần mềm, hỏi luôn; true = vừa quay lại thẻ */
   App.nhip = async ngay => {
-    if (!App.me || het || dang || document.hidden || App.choDangNhap || navigator.onLine === false || Date.now() - luc < (ngay ? 3000 : mangYeu() ? 60000 : 20000)) return;
+    const an = document.hidden, cach = ngay === 'dau' ? 0 : an ? 60000 : ngay ? 3000 : mangYeu() ? 60000 : 20000;
+    if (!App.me || het || dang || an && !App.baoRaMay?.() || App.choDangNhap || navigator.onLine === false || Date.now() - luc < cach) return;
     dang = true; luc = Date.now();
     try {
-      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (r.status === 403) return hetQuyen(); if (!r.ok) return;
-      const d = await r.json(), doi = v && d.v !== v;
-      if (ban && d.ban !== ban) coBan(); else ban = d.ban;
-      v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }
+      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000), headers: the ? { 'If-None-Match': the } : {} });
+      if (r.status === 403) return hetQuyen();
+      if (r.ok) { giu = await r.json(); the = r.headers.get('ETag') || ''; } else if (r.status !== 304) { if (NoiLai.ngat(r.status, await r.text())) NoiLai.bao(GOC); return; }
+      kenh?.postMessage({ ai: App.me.id, an, d: giu }); nhan(giu);
     } catch { /* mất mạng: lượt sau hỏi lại */ } finally { dang = false; }
   };
+  /* Thẻ khác vừa hỏi xong: dùng luôn câu trả lời đó. Thẻ đang xem không trông vào thẻ ẩn vì thẻ ẩn hỏi thưa */
+  if (kenh) kenh.onmessage = ({ data: m }) => { if (!App.me || m.ai !== App.me.id || !m.d || m.an && !document.hidden) return; luc = Date.now(); nhan(m.d); };
   /* Dòng nguồn số, xem nguon_so.py */
   App.nguonSo = async (sau, tu, den) => {
     if (!sau || App.koNguon) return;
@@ -779,7 +800,7 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
     if (n.dong) sau.insertAdjacentHTML('afterend', html`<p class="nguon-so">${n.dong.map(t => html`<span>${t}</span>`)}</p>`); else App.koNguon = !!n;
   };
   setInterval(() => App.nhip(), 5000);
-  document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true));
+  document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true)); addEventListener('noi-lai', () => { luc = 0; App.nhip(true); });
   /* Máy rảnh, mạng tốt: tải sẵn các gói màn còn lại để bấm là mở ngay */
   App.taiTruoc = () => { if (mangYeu()) return; const ds = [..._goiSau].filter(u => !_daTai.has(u)); (window.requestIdleCallback || setTimeout)(() => { for (const u of ds) { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.append(l); } }, { timeout: 8000 }); };
 }

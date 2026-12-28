@@ -2,7 +2,7 @@
 import base64
 import datetime as dt
 import glob
-import gzip
+import lzma
 import hashlib
 import http.server
 import json
@@ -104,7 +104,7 @@ with May(8730) as m:
     luc_tao = time.time()
     tep_db(os.path.join(m.tam, 'mot', 'crm.db'))
     for n in range(20):
-        tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n)
+        tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n or .01)  # bản vừa làm trong 10 phút thì chưa nén
     os.link(os.path.join(sao, f'crm-{ngay(0)}.db'), os.path.join(sao, 'tuan-2026-52.db'))
     tep_db(os.path.join(sao, 'truoc-nang-cap-2026-12-01-010101.db'), cu=26)
     os.makedirs(os.path.join(m.tam, 'mot', 'anh', 'ab'))
@@ -130,11 +130,12 @@ with May(8730) as m:
     # ---------- Chưa nối Drive: nén, không mất bản nào ngoài luật cũ ----------
     d = chay()
     con = ds()
-    kt('bản mới nhất để nguyên, bản cũ nén', f'crm-{ngay(0)}.db' in con and 'tuan-2026-52.db' in con and f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(3)}.db' not in con, con)
-    kt('chưa nối thì giữ 14 bản ngày và mọi bản trước nâng cấp', sum(t.startswith('crm-') for t in con) == 14 and 'truoc-nang-cap-2026-12-01-010101.db.gz' in con, con)
-    with gzip.open(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) as f:
+    kt('bản nào cũng nén, kể cả bản mới nhất', all(t.endswith('.db.xz') for t in con) and {f'crm-{ngay(0)}.db.xz', 'tuan-2026-52.db.xz', f'crm-{ngay(3)}.db.xz'} <= set(con), con)
+    kt('bản tuần vẫn dùng chung một tệp với bản ngày sau khi nén', os.path.samefile(os.path.join(sao, 'tuan-2026-52.db.xz'), os.path.join(sao, f'crm-{ngay(0)}.db.xz')))
+    kt('chưa nối thì giữ 14 bản ngày và mọi bản trước nâng cấp', sum(t.startswith('crm-') for t in con) == 14 and 'truoc-nang-cap-2026-12-01-010101.db.xz' in con, con)
+    with lzma.open(os.path.join(sao, f'crm-{ngay(3)}.db.xz')) as f:
         dau = f.read(16)
-    kt('bản nén mở ra đúng, giữ giờ cũ', dau.startswith(b'SQLite format 3') and abs(luc_tao - os.path.getmtime(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) - 3 * 86400) < 300)  # so với lúc tạo: máy dồn thì bài này chạy lâu hơn 5 phút
+    kt('bản nén mở ra đúng, giữ giờ cũ', dau.startswith(b'SQLite format 3') and abs(luc_tao - os.path.getmtime(os.path.join(sao, f'crm-{ngay(3)}.db.xz')) - 3 * 86400) < 300)  # so với lúc tạo: máy dồn thì bài này chạy lâu hơn 5 phút
     kt('chưa nối thì không gọi Google', not KHO and not d['loi'] and not d['luc'], d)
 
     # ---------- Khai ứng dụng, nối ----------
@@ -185,7 +186,7 @@ with May(8730) as m:
     ten = ten_tren_drive()
     kt('gửi đủ gói dữ liệu, bản cũ, ảnh; tự thử lại khi Google bận', not d['loi'] and d['luc'] and [t.split('-')[0] for t in ten] == ['anh', 'ban', 'crm'], (d, ten))
     con = ds()
-    kt('gửi xong mới dọn, giữ 7 ngày', f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(9)}.db.gz' not in con and f'crm-{ngay(0)}.db' in con and not any(t.startswith('truoc-nang-cap') for t in con), con)
+    kt('gửi xong mới dọn, giữ 7 ngày', f'crm-{ngay(3)}.db.xz' in con and f'crm-{ngay(9)}.db.xz' not in con and f'crm-{ngay(0)}.db.xz' in con and not any(t.startswith('truoc-nang-cap') for t in con), con)
     goi = {v['name'].split('-')[0]: v['nd'] for v in KHO.values() if 'nd' in v and not v['trashed']}
     kt('nội dung đã khóa', all('Khách bịa'.encode() not in v and v[:2] != b'\x1f\x8b' for v in goi.values()))
     with tempfile.TemporaryDirectory() as t:
@@ -211,7 +212,7 @@ with May(8730) as m:
         c.close()
         kt('gói có đủ dữ liệu, không có khóa kết nối', n == 3000 and {'./mot.db', './trung-tam.db', './trung-tam.nhan-su.db'} <= set(trong) and not any('bi-mat' in i or i.endswith(('.pem', '.json')) for i in trong), trong)
         with tarfile.open(t + '/ban') as f:
-            kt('bản cũ đã xóa ở máy chủ đều nằm trong gói bản cũ', {f'crm-{ngay(9)}.db.gz', 'truoc-nang-cap-2026-12-01-010101.db.gz'} <= set(f.getnames()), f.getnames())
+            kt('bản cũ đã xóa ở máy chủ đều nằm trong gói bản cũ', {f'crm-{ngay(9)}.db.xz', 'truoc-nang-cap-2026-12-01-010101.db.xz'} <= set(f.getnames()), f.getnames())
 
     with open(os.path.join(m.tam, 'mot', 'anh', 'ab', '2.jpg'), 'wb') as f:
         f.write(os.urandom(3000))

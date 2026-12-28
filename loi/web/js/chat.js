@@ -2,7 +2,7 @@
 /* Tin nhắn khách: hội thoại Pancake, khách tiềm năng, AI đọc tin, đơn soạn sẵn. Máy chủ ở crm/api_chat.py.
    Bố cục theo Pancake cho sale quen tay: cột lọc, danh sách, khung chat có bảng thẻ và ô trả lời, cột Thông tin và Tạo đơn. Điện thoại: danh sách, chạm vào thì mở cả màn */
 (() => {
-  const G = '/api/chat', NHIP = 8000, NHIP_BAO = 30000, MAN = 'tin-nhan';
+  const G = '/api/chat', NHIP = 8000, MAN = 'tin-nhan';
   const LAU = ms => ({ signal: AbortSignal.timeout(ms) });
   const MUC = { nong: ['Nóng', 'nong'], am: ['Quan tâm', 'am'] };
   const phut = s => Math.max(0, Math.floor((Date.now() - Date.parse(s)) / 60000));
@@ -263,7 +263,7 @@
       };
       const xemLoi = e => { S.id = ''; veDs(); trongMot(); App.toast(e.message, 'loi'); };
       const tai = async () => { const l = ++luot, m = await hoi(); if (l !== luot) return; d = m; S.trang = d.trang; veDs(); nhoURL(); };
-      const sau = async () => { await tai(); hoiBao(); };
+      const sau = async () => { await tai(); App.hoiChat(); };
       const doiLoc = v => {
         Object.assign(S, v, { trang: v.trang || 1 }); dongPop();
         return App.nap(oDs, tai).then(() => { if (!dienThoai() && !d.ds.some(h => h.id === S.id)) { S.id = d.ds[0]?.id || ''; veDs(); nhoURL(); return taiX(); } }).catch(e => App.toast(e.message, 'loi'));
@@ -345,9 +345,11 @@
     const p = await Notification.requestPermission(); nho.dat('chat-bao', p === 'granted' ? '1' : '0'); veBaoMay();
     App.toast(p === 'granted' ? 'Có khách tiềm năng là máy báo ngay' : 'Trình duyệt đang chặn thông báo. Mở khóa ở biểu tượng cạnh địa chỉ trang', p === 'granted' ? 'ok' : 'loi');
   };
-  const hoiBao = async () => {
-    if (!App.me || !App.pages[MAN] || !App.duocVao(MAN) || App.choDangNhap) return;
-    let r; try { r = await api._goi(G + '/dem'); } catch { return; }
+  /* Số và lời báo đi theo nhịp chung của trang (App.nhip). Gọi riêng khi vừa xử lý xong một khách để số đổi ngay */
+  App.baoRaMay = () => !!App.pages[MAN] && App.duocVao(MAN) && nho.lay('chat-bao') === '1' && window.Notification?.permission === 'granted';
+  App.hoiChat = async () => { if (App.me && App.pages[MAN] && App.duocVao(MAN) && !App.choDangNhap) try { App.nhanChat(await api._goi(G + '/dem')); } catch { /* nhịp sau có số */ } };
+  App.nhanChat = r => {
+    if (!App.pages[MAN] || !App.duocVao(MAN)) return;
     for (const b of $$(`[data-dem="${MAN}"]`)) { b.textContent = r.can || ''; b.title = r.can ? `${r.can} khách cần làm` : ''; b.classList.toggle('do', r.nong > 0); }
     const moi = r.bao.filter(b => b.id > daBao); App.chatCuoi = r.cuoi; daBao = Math.max(daBao, r.cuoi);
     const dau = lanDau; lanDau = false;
@@ -359,7 +361,6 @@
     }
     if (App.hien !== MAN && !$('dialog[open]')) App.toast(khach.length === 1 ? `${b.ten || 'Khách'} ${b.cau}` : `${khach.length} khách tiềm năng cần làm`, 'ok', { lau: 9000, nut: [['Xem', mo]] });
   };
-  setInterval(hoiBao, NHIP_BAO); App.hoiChat = hoiBao;
 
   /* ---------- Cài đặt ---------- */
   const moCai = async xong => {

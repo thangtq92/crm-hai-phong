@@ -41,7 +41,7 @@
 
 /* Đồng hồ, sóng, sự kiện */
 .sb-phai { grid-area: 1 / 2 / span 3; display: flex; flex-direction: column; min-height: 0; height: 0; min-height: 100%; padding: 16px 18px 14px 10px; }
-.sb-dh-ds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sb-dh { position: relative; display: grid; justify-items: center; padding: 9px 10px 8px; border-radius: 16px; background: #ffffffc2; } .sb-dh.yen { --d: #9fb2ca; --dc: #4c5a70; }
+.sb-dh-ds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .sb-dh { position: relative; display: grid; justify-items: center; padding: 9px 10px 8px; border-radius: 16px; background: #ffffffc2; } button.sb-dh { width: 100%; min-width: 0; border: 0; font: inherit; color: inherit; cursor: pointer; transition: background .2s; } button.sb-dh:hover { background: #fff; } .sb-dh.yen { --d: #9fb2ca; --dc: #4c5a70; }
 .sb-dh > svg:first-child { width: 100%; max-width: calc(112px * var(--t, 1)); } .sb-dh path { fill: none; } .sb-dh .ray { stroke: #dbe6f3; stroke-width: 9; stroke-linecap: round; } .sb-dh .kim { stroke: var(--d); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 200; transition: stroke-dasharray .7s cubic-bezier(.2, .8, .2, 1), stroke .4s; }
 .sb-dh b { margin-top: calc(-30px * var(--t, 1)); font-size: calc(21px * var(--t, 1)); line-height: 1.2; font-weight: 680; } .sb-dh.nguy b, .sb-dh.canh b { color: var(--dc); } .sb-dh span { font-size: calc(13px * var(--t, 1)); color: #46566f; }
 .sb-dh .song { width: 100%; height: calc(24px * var(--t, 1)); margin-top: 3px; } .sb-dh .song .net { stroke: var(--d); stroke-width: 1.7; stroke-linejoin: round; } .sb-dh .song .nen { fill: var(--d); opacity: .13; }

@@ -3,7 +3,6 @@ Người làm bấm ở phiếu hay ở dự án đều như nhau: bấm ở phi
 Ai được giao hạng mục là do quyền "Lập kế hoạch, giao người làm" trong dự án, không theo người quản lý trực tiếp như phiếu thường."""
 import logging
 import threading
-import time
 
 from . import du_an, nen, thong_bao, viec_nguoi, viec_phan_hoi
 from .nen import Loi, bay_gio, chen, ghi, one, rows, sua
@@ -158,7 +157,7 @@ def thu(ma, ai=None):
 
 def _vong():
     while True:
-        time.sleep(NHIP)
+        nen.nghi(NHIP)
         for r in rows(nen.db().execute('SELECT ma FROM du_an WHERE bat=1')):
             if du_an.loai(r['ma']) == 'dich_vu' and du_an.dang_chay(r['ma']):
                 thu(r['ma'])

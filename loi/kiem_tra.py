@@ -1,7 +1,9 @@
 """Kiểm tra toàn hệ thống qua HTTP. Mỗi nhóm chạy trên máy chủ và dữ liệu tạm riêng, không đụng dữ liệu thật.
 Chạy hết: python kiem_tra.py      Chạy một nhóm: python kiem_tra.py don"""
+import contextlib
 import datetime as dt
 import glob
+import lzma
 import http.client
 import importlib
 import io
@@ -113,17 +115,27 @@ class Nhom:
         else:
             self.tmp.cleanup()
             raise RuntimeError(f'Máy chủ thử không mở được, mã {self.sv.returncode}. Chạy server.py bằng tay để xem lỗi')
+        try:
+            self._nguoi_thu()
+        except BaseException:  # hỏng lúc này thì __exit__ không chạy: tự tắt máy chủ thử, đừng để lại chạy mãi
+            self.sv.kill()
+            self.sv.wait()
+            self.tmp.cleanup()
+            raise
+        return self
+
+    def _nguoi_thu(self):
+        """Tạo quản lý, hai sale và hàng mẫu."""
         self.ql, self.s1, self.s2, self.la = (May(self.port) for _ in range(4))
         self.mk = secrets.token_urlsafe(12)
         self.ql.post('setup', name='Quản lý', username='quanly', password=self.mk)
         for m, u in ((self.s1, 'sale1'), (self.s2, 'sale2')):
-            self.ql.post('nhan_vien/luu', name=u, username=u, role=getattr(NHOM.get(self.ten), 'vai', 'sale'), active=True, password=self.mk)
+            self.ql.post('nhan_vien/luu', name=u, username=u, role=getattr(NHOM.get(self.ten), 'vai', 'nv' if _KB.get('loai') == 'dich_vu' else 'sale'), active=True, password=self.mk)
             m.post('login', username=u, password=self.mk)
         self.id1, self.id2 = (m.get('me')[1]['user']['id'] for m in (self.s1, self.s2))
         for ma, ten, gia in HANG_THU:
             self.sql('INSERT OR IGNORE INTO san_pham(ma,ten,ngan,gia) VALUES(?,?,?,?)', ma, ten, ten, gia)
         self.sql('UPDATE san_pham SET gia_duyet=1')
-        return self
 
     def _mo_may(self):
         """Mở máy chủ thử, chờ tới khi chính nó trả lời và đã tạo xong bảng trong dữ liệu của nhóm này."""
@@ -616,7 +628,11 @@ def he_thong(t):
     ok('sao lưu ngay', st == 200 and d['gan_nhat'] and not d['loi'], d)
     ban = [f for f in os.listdir(d['thu_muc']) if f.startswith('crm-')][0]
     ban = os.path.join(d['thu_muc'], ban)
-    ok('bản sao đủ khách', sqlite3.connect(ban).execute('SELECT COUNT(*) FROM customers').fetchone()[0] == 41)
+    ok('bản sao nén ngay, không sót tệp phụ', ban.endswith('.db.xz') and all(f.endswith('.db.xz') for f in os.listdir(d['thu_muc'])), os.listdir(d['thu_muc']))
+    with lzma.open(ban) as a, open(os.path.join(t.tmp.name, 'mo.db'), 'wb') as b:
+        shutil.copyfileobj(a, b)
+    with contextlib.closing(sqlite3.connect(os.path.join(t.tmp.name, 'mo.db'))) as c:
+        ok('bản sao đủ khách', c.execute('SELECT COUNT(*) FROM customers').fetchone()[0] == 41)
     kp = [sys.executable, os.path.join(ROOT, 'khoi_phuc.py'), ban]
     env = {**os.environ, 'CRM_DU_AN': DU_AN, 'CRM_DB': t.db_path, 'CRM_PORT': str(t.port), 'PYTHONUTF8': '1'}
     ok('không khôi phục khi đang mở', subprocess.run(kp, env=env, capture_output=True).returncode != 0)

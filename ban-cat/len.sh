@@ -1,4 +1,4 @@
-set -euo pipefail
+set -Eeuo pipefail  # E: lệnh hỏng nằm trong hàm (dem, co_nhat_ky) cũng gọi quay. Thiếu E thì script thoát ngang lúc dịch vụ đang tắt, CRM nằm im
 # Thay ma dot 3. Sao luu truoc, khong dung toi du-lieu, du_an.json, kich_ban.json, hinh. Hong thi tu quay lai ban cu.
 T=${1:?thieu ten dot}
 G=/var/lib/crm-hai-phong; O=/opt/crm-hai-phong
@@ -25,7 +25,7 @@ install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
 N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
 DOI=0
 quay() {
-  trap - ERR; echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat || true
+  trap - ERR; set +e; { echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat; } >&2
   systemctl stop crm || true
   if [ $DOI = 1 ]; then rm -rf $O; mv $O.truoc $O; rm -rf $G/du_an; cp -a /root/du_an.truoc $G/du_an; fi
   systemctl start crm; exit 1
@@ -43,10 +43,24 @@ chown -R crm:crm $G/du_an; chmod -R u=rwX,go= $G/du_an
 systemctl start crm 9>&-
 song || quay
 trap - ERR
+# Tu day ban moi DA chay va khoe. Buoc nao hong cung chi bao to, khong duoc dung ngang: dung ngang thi khach thue nam im,
+# may goi len tuong chua len (da xay ra 28/12 khi len 3.74). Dong bat dau bang CANH BAO duoc viec.py, len.cmd nhac lai o cuoi.
+set +e
+echo "DA LEN ban ${BAN:-khong ghi ma}, buoc cuoi: doi chieu, sao luu, khach thue"
 # Du an vua them con dang tao bang thi cho, toi da 1 phut
-for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
+for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt || echo "CANH BAO: KHONG DEM DUOC SO LIEU SAU KHI LEN, xem ngay"; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
 L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
-/usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"
+/usr/local/sbin/sao-luu-crm >/root/sao-luu-sau.txt 2>&1; K=$?; tail -2 /root/sao-luu-sau.txt
+if [ $K != 0 ]; then echo "CANH BAO: SAO LUU SAU KHI LEN HONG (ma $K). Ban luu truoc khi len van con: /root/truoc-$T.tgz. Chay lai: /usr/local/sbin/sao-luu-crm"; fi
+rm -rf "$N"
+# /root/truoc-*.tgz la DU LIEU ngay truoc moi dot (khong phai goi ma), dung de quay lai. Giu 3 goi moi nhat la du quay lai.
+# Mac dinh chi liet ke. Xoa that phai co chu du an dong y, chay voi DON_DIEM_CU=dong-y
+mapfile -t DC < <(ls -1t /root/truoc-*.tgz 2>/dev/null | tail -n +4)
+if [ ${#DC[@]} -gt 0 ]; then
+  echo "DIEM QUAY LAI CU: ${#DC[@]} goi, $(du -cm -- "${DC[@]}" | tail -1 | cut -f1) MB, tu $(date -r "${DC[-1]}" +%d/%m) toi $(date -r "${DC[0]}" +%d/%m)"
+  if [ "${DON_DIEM_CU:-}" = dong-y ]; then rm -- "${DC[@]}"; echo "Da xoa ${#DC[@]} goi, con 3 goi moi nhat"; else echo "Chi liet ke, chua xoa goi nao"; fi
+fi
 # Khach thue dung chung ma nay: mo lai lan luot tung khach. Hong thi bao, khong keo ban cua cong ty lui lai
-if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CO KHACH THUE CHUA MO LAI DUOC, xem ngay"; fi
+if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CANH BAO: CO KHACH THUE CHUA MO LAI DUOC, xem ngay. Chay lai: /usr/local/sbin/khach-crm mo-lai"; fi
+exit 0

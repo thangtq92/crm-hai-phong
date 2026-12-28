@@ -4,7 +4,6 @@ Mỗi phút một vòng (suc_khoe._vong gọi phut()). Cảnh báo chỉ mở kh
 Mức nguy mới kêu chuông Chủ hệ thống; mức nên xem chỉ hiện ở màn Sức khỏe. Thêm loại cảnh báo: thêm vào xet()."""
 import collections
 import datetime as dt
-import glob
 import hashlib
 import http.client
 import json
@@ -17,6 +16,7 @@ import time
 
 from . import cai_dat_ht, du_an, goi_thue, nen, soi_tien_trinh, thong_bao
 from .nen import Loi, bay_gio, chuoi, lui_ngay, nhat_ky, route
+from .noi import nen_tep
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIU_CB = 365  # ngày giữ cảnh báo đã đóng và các lần web dừng
@@ -33,7 +33,7 @@ CREATE INDEX IF NOT EXISTS canh_bao_mo ON canh_bao(dong, mo);
 NGUONG = {
     'cpu': ('CPU', '%', 75, 90, 30, 99, 5), 'ram': ('RAM', '%', 80, 92, 30, 99, 5), 'dia': ('Ổ đĩa', '%', 75, 90, 30, 99, 2), 'inode': ('Số tệp trên ổ', '%', 75, 90, 30, 99, 2),
     'ssl': ('Chứng chỉ https còn', 'ngày', 20, 7, 1, 60, 1), 'sao': ('Sao lưu gần nhất', 'giờ trước', 27, 30, 2, 240, 2), 'loi': ('Lượt mở hỏng trong 5 phút', 'lượt', 5, 20, 1, 1000, 2),
-    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1), 'tep': ('Tệp đang mở của một phần, so với tối đa', '%', 40, 70, 10, 95, 2),
+    'mk': ('Sai mật khẩu trong một giờ', 'lượt', 30, 100, 3, 10000, 1), 'tep': ('Tệp đang mở của một phần, so với tối đa', '%', 40, 60, 10, 95, 2),
     'ram_tang': ('Bộ nhớ một phần tăng đều trong ba giờ', 'MB', 100, 300, 30, 1000, 5)}
 _khoa = threading.Lock()
 _luu = {}  # giờ -> [c2, c3, c4, c5, byte]
@@ -170,11 +170,11 @@ def dung_luong():
         for t in os.scandir(e.path):
             loai = 'sao' if t.name.startswith('sao-luu') else 'log' if '.log' in t.name else 'db' if '.db' in t.name else 'media'
             o[loai] += _nang(t.path) if t.is_dir() else t.stat().st_size
-        ds = sorted(glob.glob(os.path.join(e.path, 'sao-luu', '*.db')), key=os.path.getmtime)
+        ds = nen_tep.ds_ban(os.path.join(e.path, 'sao-luu'))
         if ds:
             with open(ds[-1], 'rb') as f:
                 ma = hashlib.file_digest(f, 'sha256').hexdigest()
-            o['ban_sao'] = dict(so=len(ds) + len(glob.glob(os.path.join(e.path, 'sao-luu', '*.db.gz'))), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
+            o['ban_sao'] = dict(so=len(ds), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
         noi.append(o)
         chinh = os.path.join(e.path, 'crm.db')
         if os.path.isfile(chinh):
@@ -188,7 +188,8 @@ def dung_luong():
                     c.close()
             except sqlite3.Error:  # bản sqlite không kèm dbstat thì chỉ thiếu bảng này
                 pass
-    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0)
+    from . import may_o_dau  # tệp đó cần suc_khoe, suc_khoe cần tệp này
+    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0, ngoai=may_o_dau.ngoai_crm())
 
 
 def dau_ma():
@@ -352,8 +353,8 @@ def phut(c, m, lan):
 
 
 def don(c):
-    """Số từng phút giữ 7 ngày, cũ hơn gộp thành một dòng mỗi giờ."""
-    moc = lui_ngay(7)[:13]
+    """Số từng phút giữ 2 ngày, cũ hơn gộp thành một dòng mỗi giờ."""
+    moc = lui_ngay(2)[:13]
     c.execute('BEGIN IMMEDIATE')
     try:
         c.execute("""CREATE TEMP TABLE IF NOT EXISTS gop_may AS SELECT * FROM may WHERE 0""")

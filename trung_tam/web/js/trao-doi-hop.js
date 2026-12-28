@@ -6,7 +6,7 @@
   /* Chọn nhiều người: tìm, chọn nhanh cả phòng hoặc dự án. o: { chon: Set, bo: [id] không cho chọn, phong: true = chọn cả cuộc trò chuyện (khóa 'p<id>') } */
   NB.chonNguoi = (khoi, { chon, bo = [], phong = false, ds, doi }) => {
     const ng = (ds || [...S.nguoi.values()].filter(n => !n.nghi).map(n => n.id)).filter(i => !bo.includes(i)), co = new Set(ng), nhanh = ds ? [] : S.nhanh.map(n => ({ ten: n.ten, ai: n.ai.filter(i => co.has(i)) })).filter(n => n.ai.length);
-    const muc = [...(phong ? [...S.phong.values()].filter(p => p.kieu === 'nhom').sort((a, b) => b.cuoi_luc.localeCompare(a.cuoi_luc)).map(p => ['p' + p.id, p.ten, V.ddPhong(p, 'be'), p.tv.length + ' người']) : []), ...ng.map(i => [i, V.ten(i) + (i === S.toi ? ' (bạn)' : ''), V.dd(i, 'be'), V.ng(i).phong || ''])];
+    const muc = [...(phong ? [...S.phong.values()].filter(p => p.kieu === 'nhom' && NB.trong(p)).sort((a, b) => b.cuoi_luc.localeCompare(a.cuoi_luc)).map(p => ['p' + p.id, p.ten, V.ddPhong(p, 'be'), p.tv.length + ' người']) : []), ...ng.map(i => [i, V.ten(i) + (i === S.toi ? ' (bạn)' : ''), V.dd(i, 'be'), V.ng(i).phong || ''])];
     ve(khoi, html`<div class="cnb-chon"><div class="cnb-chon-tim">${icon('tim')}<input type="search" placeholder="${phong ? 'Tìm người hoặc nhóm' : 'Tìm người'}" aria-label="Tìm" autocomplete="off"></div>${nhanh.length ? html`<div class="cnb-chon-nhanh" aria-label="Chọn nhanh">${nhanh.map((n, i) => html`<button type="button" data-nhanh="${i}" aria-pressed="false">${n.ten} <small>${n.ai.length}</small></button>`)}</div>` : ''}
       <div class="cnb-chon-ds">${muc.map(([k, t, h, p]) => html`<label data-t="${V.boDau(t)}">${h}<span><b>${t}</b><small>${p}</small></span><input type="checkbox" value="${k}"></label>`)}<p class="mo" data-khong hidden>Không có ai khớp</p></div><p class="cnb-chon-dem" data-dem-chon></p></div>`);
     const dong = () => {
@@ -28,7 +28,8 @@
       mo: d => NB.chonNguoi($('[data-chon]', d), { chon, phong: true }),
       luu: async f => {
         if (!chon.size) throw new Error('Chọn người hoặc nhóm để chuyển tới'); if (chon.size > 10) throw new Error('Mỗi lần chuyển tới nhiều nhất 10 nơi');
-        const r = await NB.goi('chuyen', kem({ ds: ds.map(t => t.id), phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }));
+        const than = { ds: ds.map(t => t.id), phong: [...chon].filter(k => typeof k === 'string').map(k => +k.slice(1)), nguoi: [...chon].filter(k => typeof k === 'number'), kem: f.kem }; let r;
+        try { r = await NB.goi('chuyen', kem(than)); } catch (e) { if (e.ma !== 409 || !than.phong.some(i => S.phong.get(i)?.ngoai) || !await App.hoi('Chuyển ra phòng có người ngoài công ty?', { nut: 'Vẫn chuyển', nguy: true, giaiThich: e.message })) throw e; r = await NB.goi('chuyen', kem({ ...than, ra_ngoai: true })); }
         r.phong.forEach(p => S.phong.set(p.id, p)); NB.veDs(); xong?.(); const p = r.phong[0];
         App.toast(r.phong.length > 1 ? `Đã chuyển tới ${r.phong.length} nơi` : `Đã chuyển tới ${V.tenPhong(p)}`, 'ok', { lau: 5000, nut: p ? [['Mở', () => NB.den({ p: p.id })]] : [] });
       },

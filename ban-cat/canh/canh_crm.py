@@ -5,6 +5,7 @@ CRM tự báo được khi còn sống; chương trình này lo lúc CRM treo, k
   không trả lời (treo, tắt)       3 phút liền thì mở lại
   trả lời nhưng báo hỏng (503)    5 phút liền thì mở lại đúng một lần; vẫn hỏng thì thôi, vì mở lại không chữa được mà các dự án khác bị ngắt theo
   tối đa 3 lần mở lại một giờ
+Mỗi ngày một lần đo giúp CRM những chỗ trên ổ đĩa mà CRM không có quyền đọc: chỉ lấy tổng số byte, không ghi tên tệp nào.
 Không làm gì khi: đang đưa bản mới lên (khóa /run/crm-len.khoa), dịch vụ được tắt có chủ ý, hoặc vừa mở chưa đầy 2 phút."""
 import datetime as dt
 import http.client
@@ -21,6 +22,7 @@ CAN = {'im': 3, 'hong': 5}  # số phút liền
 TOI_DA, GIO = 3, 3600
 VUA_MO = 120  # giây
 GIU = 100  # số dòng sổ
+NOI_DO = {'nhat_ky': '/var/log', 'demo': '/var/lib/crm-demo', 'khach': '/var/lib/crm-khach', 'goi': '/var/cache/apt', 'sao_may': '/var/backups', 'quay_lai': '/root'}  # khóa khớp trung_tam/may_o_dau.py
 
 
 def quyet(tt, thay, bay, chay='active', tuoi=9999, khoa=False):
@@ -94,10 +96,33 @@ def doc():
         return {}
 
 
-def ghi(tt, so):
+def nang(noi):
+    """Số byte thật sự chiếm trên ổ của một thư mục. Hai tên cùng một tệp tính một lần."""
+    tong, da = 0, set()
+    for g, _, f in os.walk(noi):
+        for t in f:
+            try:
+                s = os.lstat(os.path.join(g, t))
+            except OSError:
+                continue
+            if (s.st_dev, s.st_ino) not in da:
+                da.add((s.st_dev, s.st_ino))
+                tong += getattr(s, 'st_blocks', (s.st_size + 511) // 512) * 512
+    return tong
+
+
+def do_dia(cu, nay=None):
+    """{luc, o: {khóa: byte}}. Chưa sang ngày mới thì giữ số cũ."""
+    nay = (nay or dt.datetime.now()).isoformat(timespec='seconds')
+    if isinstance(cu, dict) and str(cu.get('luc'))[:10] == nay[:10]:
+        return cu
+    return {'luc': nay, 'o': {k: nang(n) for k, n in NOI_DO.items()}}
+
+
+def ghi(tt, so, dia=None):
     t = NOI + '/.tam'
     with open(t, 'w', encoding='utf-8') as f:
-        json.dump({'luc': dt.datetime.now().isoformat(timespec='seconds'), 'tt': tt, 'so': so[-GIU:]}, f, ensure_ascii=False)
+        json.dump({'luc': dt.datetime.now().isoformat(timespec='seconds'), 'tt': tt, 'so': so[-GIU:], 'dia': dia if dia is not None else doc().get('dia') or {}}, f, ensure_ascii=False)
     os.chmod(t, 0o644)  # thư mục chỉ cho crm vào
     os.replace(t, NOI + '/tinh-trang.json')
 
@@ -126,6 +151,8 @@ def mot_vong(khoa):
         so = [*so, dong]
         print(dong['viec'] + ': ' + dong['vi'])
     ghi(tt, so)
+    if thay == 'tot' and not dang_len:  # máy đang ổn mới đo
+        ghi(tt, so, do_dia(d.get('dia')))
 
 
 if __name__ == '__main__':

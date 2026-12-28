@@ -22,8 +22,15 @@ def anh_gui(v, thu_muc=THU_MUC, tran=ANH_TIN, noi='tin'):
     for a in v:
         if not isinstance(a, list) or len(a) != 3 or not isinstance(a[0], str) or not kho._m.MA.fullmatch(a[0]) or any(type(i) is not int or not 0 < i < 30000 for i in a[1:]) or not os.path.isfile(os.path.join(thu_muc, a[0])):
             raise Loi('Ảnh chưa gửi được, chọn lại ảnh')
-        kq.append(tuple(a))
+        kq.append((a[0], *_co_that(os.path.join(thu_muc, a[0]), a[1], a[2])))
     return kq
+
+
+def _co_that(tep, r, c):
+    """Cỡ ảnh đọc từ chính tệp, để khung chờ trên màn đúng tỷ lệ dù trình duyệt gửi số nào. Ảnh máy chụp xoay ngang thì rộng, cao đổi chỗ vẫn nhận."""
+    with open(tep, 'rb') as f:
+        k = chan_don.kich_thuoc(f.read(262144))
+    return (r, c) if not k or not all(k) or {k[0], k[1]} == {r, c} else k
 
 
 def nhan(x, thu_muc):

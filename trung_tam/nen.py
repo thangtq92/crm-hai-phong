@@ -4,15 +4,17 @@ import hashlib
 import os
 import re
 import secrets
-import sqlite3
 import threading
 import unicodedata
 from contextlib import contextmanager
 
+from . import noi
+from .noi import nghi, nha  # noqa: F401 - nơi khác gọi nen.nghi, nen.nha
+
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # thư mục crm-hai-phong
 DU_LIEU = os.path.abspath(os.environ.get('HP_DU_LIEU') or os.path.join(GOC, 'du-lieu'))
 DU_AN = os.path.abspath(os.environ.get('HP_DU_AN') or os.path.join(GOC, 'du_an'))
-LOI = os.path.join(GOC, 'loi')
+LOI = noi.LOI
 DB_PATH = os.path.join(DU_LIEU, 'trung-tam', 'crm.db')
 LOCK = threading.RLock()  # một người ghi tại một lúc
 VAI = {'chu': 'Chủ công ty' if os.environ.get('HP_KHACH') else 'Chủ hệ thống', 'lanh_dao': 'Giám đốc', 'ke_toan': 'Kế toán', 'nhan_su': 'Quản trị nhân sự', 'thanh_vien': 'Thành viên'}
@@ -108,6 +110,7 @@ class Ctx:
         self.cookie = None  # đặt chuỗi token mới, hoặc '' để xóa
         self.may, self.dau_may, self.dat_may = '', '', None  # tên máy; cookie nhận ra máy cũ; đặt chuỗi mới để ghi cookie đó
         self.di_dong = False  # yêu cầu gửi từ điện thoại, máy tính bảng (xem di_dong)
+        self.sau = None  # danh sách việc làm sau khi đã gửi trả lời, may_chu đặt []
 
     @property
     def db(self):
@@ -117,30 +120,10 @@ class Ctx:
         return bool(self.user) and self.user['vai_he_thong'] in vai
 
 
-_rieng = threading.local()
-
-
-class Giu:
-    """Giữ kết nối của một luồng, luồng xong là đóng ngay. Để trần thì Python 3.14 chờ đợt dọn rác mới đóng: 28/12 trang chính hết chỗ mở tệp sau bốn giờ."""
-    __slots__ = ('c',)
-
-    def __init__(self, tep):
-        self.c = sqlite3.connect(tep, timeout=15, isolation_level=None, check_same_thread=False)
-        self.c.row_factory = sqlite3.Row
-        self.c.execute('PRAGMA synchronous=NORMAL')
-        self.c.execute('PRAGMA foreign_keys=ON')
-
-    def __del__(self):
-        if hasattr(self, 'c'):  # mở không được thì chưa có gì để đóng
-            self.c.close()
-
-
 def db():
-    """Kết nối của luồng đang chạy, mỗi câu lệnh tự lưu ngay. Cần nhiều câu lệnh cùng thành công hoặc cùng bỏ thì dùng ghi()."""
-    g = getattr(_rieng, 'g', None)
-    if g is None:
-        g = _rieng.g = Giu(DB_PATH)
-    return g.c
+    """Kết nối của luồng đang chạy, mỗi câu lệnh tự lưu ngay. Cần nhiều câu lệnh cùng thành công hoặc cùng bỏ thì dùng ghi().
+    Xong yêu cầu thì may_chu.py tự trả lại; việc nền tự ngủ bằng nghi() chứ không time.sleep, để không giữ kết nối trong lúc ngủ."""
+    return noi.muon(DB_PATH)
 
 
 @contextmanager

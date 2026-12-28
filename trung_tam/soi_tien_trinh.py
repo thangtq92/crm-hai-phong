@@ -9,6 +9,7 @@ from .nen import lui_ngay
 
 KHUC, PHUT_KHUC = 6, 30  # so mức thấp nhất của 6 khúc, mỗi khúc 30 phút
 CANH = os.environ.get('HP_CANH') or '/var/lib/crm-canh/tinh-trang.json'  # chương trình trông CRM ghi, CRM chỉ đọc
+VUNG_NHIEU = 4  # nhiều hơn ngần này vùng RAM riêng là giới hạn ở loi/crm/don_may.py chưa có hiệu lực: đặt đúng thì chỉ một vùng, dùng nhiều thì vùng đó nối thêm khúc
 IM_LANG = 10  # phút không thấy chương trình trông ghi gì thì coi là nó đã dừng
 
 
@@ -19,6 +20,15 @@ def tep_mo(pid, goc='/proc'):
         with open(f'{goc}/{pid}/limits') as f:
             return [n, int(re.search(r'Max open files\s+(\d+)', f.read())[1])]
     except (OSError, TypeError):  # TypeError: không giới hạn thì không có con số
+        return None
+
+
+def vung(pid, goc='/proc'):
+    """Số vùng RAM riêng của các luồng trong một tiến trình (mỗi vùng bắt đầu ở bội số của 64 MB), None nếu không đọc được."""
+    try:
+        with open(f'{goc}/{pid}/maps') as f:
+            return sum(int(a, 16) % (64 << 20) == 0 for a in re.findall(r'(?m)^([0-9a-f]+)-[0-9a-f]+ rw-p 0+ 00:00 0\s*$', f.read()))
+    except OSError:
         return None
 
 
@@ -89,6 +99,10 @@ def muc_kiem(may, ten):
     if tep:
         ma = max(tep, key=lambda k: phan_tram(tep[k]))
         kq.append((giam_sat.muc('tep', phan_tram(tep[ma])), 'Số tệp đang mở', f'Nhiều nhất là {ten.get(ma, ma)}: {tep[ma][0]}, tối đa {tep[ma][1]}', 'Gọi kỹ thuật mở lại CRM và tìm chỗ không đóng tệp.'))
+    vr = {k: v for k, v in ((may or {}).get('them', {}).get('vung') or {}).items() if v is not None}
+    if vr:
+        ho = [f'{ten.get(k, k)} {v} vùng' for k, v in vr.items() if v > VUNG_NHIEU]
+        kq.append(('canh' if ho else 'tot', 'Giới hạn RAM giữ thừa', 'Chưa có hiệu lực: ' + ', '.join(ho) if ho else f'Có hiệu lực ở cả {len(vr)} chương trình', 'Gửi dòng này cho kỹ thuật. Không ảnh hưởng dữ liệu, chỉ tốn thêm RAM.'))
     d = nguoi_canh()
     if d:
         song = con_canh(d)

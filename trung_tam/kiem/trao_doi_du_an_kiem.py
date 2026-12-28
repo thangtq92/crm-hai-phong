@@ -79,6 +79,37 @@ with May(8733) as m:
     kt('đồng ý thì gắn và mời người ngoài ra', a.post(T + 'nhom/du-an', {'id': ngoai, 'da': DA, 'moi_ra': True})[1]['phong']['da'] == DA and phong(la, ngoai) is None and la.get(T + f'tin?p={ngoai}')[0] == 404)
     kt('nhóm dự án không nhận tin hệ thống dự án khác', a.post(T + 'nhom/tin-ht', {'id': P, 'ds': [['khac', 'camp']]})[0] == 400)
 
+    # Mở Chat trong một dự án: chỉ nhóm của dự án đó, nhóm chung và nhắn riêng
+    sql("INSERT INTO du_an(id,ma,ten,bat) VALUES(2,'du-an-hai','Dự án Hai',1)")
+    for t in ('a', 'la'):
+        sql('INSERT INTO thanh_vien(tai_khoan_id,du_an_id,nguoi_id,mo) VALUES(?,2,?,1)', ID[t], 950 + ID[t])
+    d = {t: n.get(T + 'phong')[1] for t, n in (('a', a), ('b', b), ('la', la), ('chu', chu))}
+    nhanh = {t: {i['ten'] for i in v['nhanh']} & {'Thử nghiệm', 'Dự án Hai'} for t, v in d.items()}
+    kt('chọn nhanh chỉ có dự án của mình', nhanh['a'] == {'Thử nghiệm', 'Dự án Hai'} and nhanh['b'] == {'Thử nghiệm'} and nhanh['la'] == {'Dự án Hai'}, nhanh)
+    kt('không gửi tên dự án khác ra máy người ngoài', 'Dự án Hai' not in json.dumps(d['b'], ensure_ascii=False) and 'Thử nghiệm' not in json.dumps(d['la'], ensure_ascii=False))
+    hai = a.post(T + 'nhom', {'ten': 'Việc bên kia', 'da': 'du-an-hai', 'nguoi': [ID['la']]})[1]['phong']['id']
+    quen = a.post(T + 'nhom', {'ten': 'Sale DỰ ÁN HAI ca tối', 'nguoi': [ID['la']]})[1]['phong']
+    cty = a.post(T + 'nhom', {'ten': 'Cả công ty', 'nguoi': [ID['b'], ID['la']]})[1]['phong']
+    kt('nhóm chưa gắn mà tên nhắc dự án thì đánh dấu', quen.get('nen') == ['du-an-hai'] and 'nen' not in cty and 'nen' not in phong(a, hai), (quen, cty))
+    goc_ = {p: gui(a, p, 'dưa hấu') for p in (P, hai, quen['id'], cty['id'])}
+    tim = lambda da: {t['p'] for t in a.get(T + f'tim?q=dua+hau&da={da}')[1]['ds']}  # noqa: E731
+    kt('tìm ở Trung tâm thấy mọi nhóm của mình', tim('') == set(goc_), tim(''))
+    kt('tìm trong dự án không ra nhóm dự án khác', tim(DA) == {P, cty['id']} and tim('du-an-hai') == {hai, quen['id'], cty['id']}, (tim(DA), tim('du-an-hai')))
+    for p, i in goc_.items():
+        gui(a, p, 'trả lời', goc=i)
+    cd = lambda da: {r['goc']['p'] for r in a.get(T + f'chu-de-cua-toi?da={da}')[1]['ds']} & set(goc_)  # noqa: E731
+    kt('chủ đề trong dự án cũng vậy', cd('') == set(goc_) and cd(DA) == {P, cty['id']} and cd('du-an-hai') == {hai, quen['id'], cty['id']}, (cd(''), cd(DA)))
+    for p in (hai, cty['id']):
+        a.post(T + 'viec', {'p': p, 'nd': 'Việc ở ' + str(p), 'ai': [ID['la']]})
+    vi = lambda da: (lambda r: (r['tong'], {t['p'] for t in r['ds']}))(a.get(T + f'viec?cua=giao&da={da}')[1])  # noqa: E731
+    kt('việc giao trong dự án cũng vậy, tổng số khớp', hai in vi('')[1] and hai not in vi(DA)[1] and cty['id'] in vi(DA)[1] and vi('')[0] == vi(DA)[0] + 1, (vi(''), vi(DA)))
+    kt('mã dự án lạ không mở thêm gì', la.get(T + "tim?q=dua+hau&da=x'%20OR%201=1")[0] == 200 and P not in {t['p'] for t in la.get(T + 'tim?q=dua+hau&da=thu-nghiem')[1]['ds']})
+    gui(a, hai, f"<@{ID['la']}> xem giúp")
+    tb = sql("SELECT * FROM tb_tin WHERE loai='nhac_ten' ORDER BY id DESC LIMIT 1") if 'loai' in {r[1] for r in sql('PRAGMA table_info(tb_tin)')} else []
+    kt('chuông không nêu tên nhóm của dự án', bool(tb) and 'Việc bên kia' not in str(tb) and 'một nhóm chat' in str(tb), tb)
+    for t in ('a', 'la'):
+        sql('DELETE FROM thanh_vien WHERE tai_khoan_id=? AND du_an_id=2', ID[t])
+
     # Rút khỏi dự án: ra khỏi mọi nhóm của dự án ngay, trưởng nhóm có người thay
     stt = a.get(T + 'phong')[1]['stt']
     sql('UPDATE thanh_vien SET mo=0 WHERE tai_khoan_id=? AND du_an_id=(SELECT id FROM du_an WHERE ma=?)', ID['a'], DA)

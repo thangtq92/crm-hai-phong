@@ -130,6 +130,7 @@ def don(c):
 
 def _ten_goc(ma, dau):
     """Vết trong gói '(0123456789abcdef.js:120:7)' thành tệp gốc '(ns-luong.js:35:7)'. Hỏi không được thì giữ nguyên."""
+    dau = [re.sub(r'(trao-doi-goi\.js):(\d+)', lambda m: '%s:%d' % (tep.noi_goc(m[1], int(m[2])) or (m[1], int(m[2]))), v) for v in dau]  # gói Chat do Trung tâm gửi cho mọi dự án
     ds = {m[1] for v in dau for m in re.finditer(r'\(((?:vao-)?[0-9a-f]{16}\.js:\d+)', v)}
     if not ds:
         return dau

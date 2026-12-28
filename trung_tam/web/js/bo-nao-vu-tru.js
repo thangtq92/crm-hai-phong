@@ -62,14 +62,14 @@ window.NaoVuTru = (khung, goi) => {
   const gocChon = () => { const g = chon && canh?.gan(chon, false, khungHinh()); return g ? { xa: g.xa, nh: g.p } : { xa: 1, nh: [0, 0, 0] }; };
 
   /* ===== Tay, chuột ===== */
-  const gan = e => {
+  const gan = e => { if (!co) return ['', null]; /* cảnh còn đang tải mà đã rê chuột */
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, z = khungHinh(); let g = e.pointerType === 'touch' ? 18 : 12, m = null, i = '';
     if (goi.muc) for (const d of canh.muc) { if (d.an || chon && d.vung !== chon) continue; const [a, b] = z.chieu(d.p), l = Math.hypot(a - x, b - y); if (l < g) { g = l; m = d; } }
     let k = 1; for (const v of canh.vung(z)) { const l = Math.hypot(v.x - x, v.y - y) / v.r; if (l < k) { k = l; i = v.id; } } return [m ? m.vung : i, m];
   };
   const datRe = (i, m) => { if (m !== reMuc) { reMuc = m; ten.hidden = !m; if (m) ten.textContent = m.ten; } if (i !== re) { re = i; goi.re?.(i); } cv.style.cursor = i ? 'pointer' : 'grab'; canVe(); };
   const bay = (id, xong) => { if (!co || !canh) return xong(); const g = !chay?.bay && canh.gan(id, true, khungHinh()); if (chay?.bay) return; if (YEN || !g || !song || !khung.isConnected) return xong(); datRe('', null); gocNhin = { id, q, n }; toi({ q: g.q ?? q, n: g.n ?? n, xa: g.xa, nh: g.p, toi: g.toi, lau: g.lau, em, xong, bay: id }); /* tab bị ẩn giữa chừng thì vẫn mở */ setTimeout(() => { if (chay?.bay && chay.xong === xong) { chay = null; xong(); } }, g.lau + 900); };
-  cv.addEventListener('pointerdown', e => { if (e.button || chay?.bay) return; keo = { x: e.clientX, y: e.clientY, q: q + lac, n, di: false }; });
+  cv.addEventListener('pointerdown', e => { if (e.button || !co || chay?.bay) return; keo = { x: e.clientX, y: e.clientY, q: q + lac, n, di: false }; });
   cv.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') { const r = cv.getBoundingClientRect(); chuot = [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2]; } thuc(9000);
     if (!keo) { if (e.pointerType === 'mouse' && !chay?.bay) datRe(...gan(e)); return; }

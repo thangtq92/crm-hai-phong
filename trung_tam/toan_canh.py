@@ -21,6 +21,7 @@ MAU = 20  # dưới số này không nói gì về tỷ lệ
 _kho, _khoa = {}, threading.Lock()  # (mã, từ, đến): (lúc lấy, số)
 _dang = set()  # khóa đang tính lại ở nền
 _ht, _ht_khoa = (0, None), threading.Lock()
+_luong_nho = [None, None]  # tính cả bảng lương chỉ để lấy một dòng tổng: chiếm 9 phần 10 thời gian của màn, nên nhớ tới khi Nhân sự có gì đổi hoặc sang phút khác
 
 
 # ---------- Lấy số từ các dự án ----------
@@ -80,7 +81,7 @@ def _lay(ma, tu, den):
 def _vong():
     """Tính sẵn số hôm nay (màn Tổng quan mở ra là hôm nay) để người mở không phải chờ dự án tính."""
     while True:
-        time.sleep(NHIP)
+        nen.nghi(NHIP)
         try:
             for r in rows(nen.db().execute('SELECT ma FROM du_an WHERE bat=1')):
                 if du_an.dang_chay(r['ma']):
@@ -289,6 +290,13 @@ def _luong(x, thang):
     if not x.la('chu', *ns_luong.XEM):
         return None
     t = min(thang, N.nay()[:7])
+    k = t, nen.noi.dau(N.duong()), N.gio().isoformat()[:16]  # công của người đang làm tăng theo phút
+    if _luong_nho[0] != k:
+        _luong_nho[:] = k, _tinh_luong(t)
+    return _luong_nho[1]
+
+
+def _tinh_luong(t):
     ds, chot, _ = ns_luong.bang(t)
     s = ns_luong._tong(ds)
     return {'thang': t, 'tong': s['chi_phi'], 'thuc_linh': s['thuc_linh'], 'chot': bool(chot)} if s['chi_phi'] else None

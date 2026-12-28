@@ -49,11 +49,23 @@ _CSS_SAU = "for (const [so, truoc, chu] of %s) { const s = document.createElemen
 
 
 class Phan:
-    """Một phần sẵn sàng gửi: dữ liệu gốc, bản nén (nếu đáng nén), loại, dấu ETag."""
+    """Một phần sẵn sàng gửi: bản nén (nếu đáng nén) hoặc dữ liệu gốc, loại, dấu ETag. Đã có bản nén thì không giữ bản gốc trong RAM: hầu như trình duyệt nào cũng nhận bản nén."""
+    __slots__ = 'mime', 'nen', 'the', 'dai', '_goc'
+
     def __init__(self, data, mime):
-        self.data, self.mime = data, mime
+        self.mime, self.dai = mime, len(data)
         self.nen = gzip.compress(data, 9) if len(data) > 1000 and mime not in ('image/png', 'image/jpeg', 'image/webp') else None
+        self._goc = None if self.nen else data
         self.the = '"' + hashlib.md5(data).hexdigest()[:16] + '"'
+
+    @property
+    def data(self):
+        return gzip.decompress(self.nen) if self.nen else self._goc
+
+    @property
+    def gui(self):
+        """Số byte gửi đi."""
+        return len(self.nen or self._goc)
 
 
 def dau(f):
@@ -76,6 +88,12 @@ def gop_js(ds):
         dong += chu.count('\n')
         kq.append(chu)
     return ''.join(kq), noi
+
+
+def tim_dong(ds, dong):
+    """ds: [(dòng đầu, đường dẫn)] của gop_js. Trả (tên tệp, dòng trong tệp gốc), không biết thì None."""
+    i = bisect.bisect_right([d for d, _ in ds], dong) - 1
+    return (ds[i][1].rsplit('/', 1)[1], dong - ds[i][0] + 1) if i >= 0 else None
 
 
 def _doi(kq):
@@ -171,7 +189,7 @@ class BoGoi:
             css_sau.update(p for _, p in kieu)
             url = goc + them(*_doi(gop_js([(p, nd[p]) for p in ds])), chen=_CSS_SAU % json.dumps([(i, i < cat_css, cd[p]) for i, p in kieu], ensure_ascii=False) if kieu else '')
             cua.update({p: '\n'.join([f"App.manSau({ma}, {{{x}}}, '{url}');" for ma, x in khai_man(nd[p])] + [f"_hamSau('{h}', '{url}');" for h in self._ham.get(ten(p), ())]) for p in ds})
-        sau = sum(len(p.nen or p.data) for p in goi.values())
+        sau = sum(p.gui for p in goi.values())
         dau_ = [(p, cua.get(p, nd[p])) for p in js if cua.get(p) != '']
         cat = next((i + 1 for t in NEN for i, (p, _) in enumerate(dau_) if p.endswith(t)), 0)
         nen = dau_[:cat]
@@ -181,7 +199,7 @@ class BoGoi:
         c = [them(''.join(cd[p] for p in ds), '.css', [(1 + sum(cd[q].count('\n') for q in ds[:i]), p) for i, p in enumerate(ds)]) for x in (css[:cat_css], css[cat_css:]) if (ds := [p for p in x if p not in css_sau])]
         d = them("'use strict';\n" + _DU_PHONG, '.js')
         self.trong, self._le = {**dict(list(self.trong.items())[-48:]), **trong}, js
-        self.so = {'tep_dau': sum(len(goi[t].nen or goi[t].data) for t in (*c, *j)), 'tep_sau': sau, 'tep_goc': sum(len(p.data) for p in goi.values())}
+        self.so = {'tep_dau': sum(goi[t].gui for t in (*c, *j)), 'tep_sau': sau, 'tep_goc': sum(p.dai for p in goi.values())}
         html = thay(CSS, html, ''.join(f'<link rel="stylesheet" href="{goc}{t}"{" data-duoi" if i else ""}>\n' for i, t in enumerate(c)))
         html = thay(JS, html, ''.join(f'<script src="{goc}{t}"></script>\n' for t in j) + f'<script src="{goc}{d}" data-le="{goc}{self._dau_goi}le- {len(js)}"></script>\n')
         return Phan(anh(html).encode(), MIME['.html']), goi
@@ -211,9 +229,7 @@ class BoGoi:
 
     def noi_goc(self, ma, dong):
         """('0123456789abcdef.js', 120) -> ('ns-luong.js', 35): dòng này của gói nằm ở đâu trong mã gốc. Không biết thì None."""
-        ds = self.trong.get(self._dau_goi + ma) or []
-        i = bisect.bisect_right([d for d, _ in ds], dong) - 1
-        return (ds[i][1].rsplit('/', 1)[1], dong - ds[i][0] + 1) if i >= 0 else None
+        return tim_dong(self.trong.get(self._dau_goi + ma) or [], dong)
 
     def ban(self):
         """Dấu của bản giao diện đang chạy, nhớ 10 giây."""

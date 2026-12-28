@@ -3,35 +3,26 @@ Trang gửi gói gộp như trang của dự án, cùng một cách làm (loi/cr
 Người chưa đăng nhập nhận một trang khác, nhỏ (trang_vao), và chỉ tải được các tệp trong cong_khai(). Mọi tệp còn lại máy chủ đòi phiên.
 Gỡ lỗi: đặt biến môi trường CRM_GO_LOI=1 để trang nạp từng tệp gốc."""
 import html
-import importlib.util
 import os
 import re
 
 from . import goi_thue, man_hinh
-from .nen import LOI
+from .noi import LOI, nap_loi
 
-# Nạp đúng một tệp, không nạp gói crm của dự án
-def _nap(ten, tep):
-    s = importlib.util.spec_from_file_location(ten, os.path.join(LOI, 'crm', tep))
-    m = importlib.util.module_from_spec(s)
-    s.loader.exec_module(m)
-    return m
-
-
-goi, nhan, dau_vet = _nap('goi_giao_dien', 'goi.py'), _nap('nhan_cong_ty', 'nhan.py'), _nap('dau_vet', 'dau_vet.py')  # nhan đọc tên do goi_thue đặt lúc nạp
+goi, nhan, dau_vet = nap_loi('goi_giao_dien', 'goi.py'), nap_loi('nhan_cong_ty', 'nhan.py'), nap_loi('dau_vet', 'dau_vet.py')  # nhan đọc tên do goi_thue đặt lúc nạp
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 MIME, MAI, HOI_LAI = goi.MIME, goi.MAI, goi.HOI_LAI
 GO_LOI = os.environ.get('CRM_GO_LOI') == '1'
-CHUNG = {'/sw.js': 'js/sw.js', '/tt/js/bao-may.js': 'js/bao-may.js', '/tt/js/bao-loi.js': 'js/bao-loi.js', '/tt/js/core.js': 'js/core.js', '/tt/js/bieu-do.js': 'js/bieu-do.js', '/tt/css/chung.css': 'css/chung.css', '/tt/js/cham-nhanh.js': 'js/cham-nhanh.js', '/tt/js/chuong.js': 'js/chuong.js', '/tt/js/thong-tin-toi.js': 'js/thong-tin-toi.js', '/tt/css/chuong.css': 'css/chuong.css', '/tt/css/cham-nhanh.css': 'css/cham-nhanh.css', '/tt/js/diem-danh.js': 'js/diem-danh.js', '/tt/css/diem-danh.css': 'css/diem-danh.css', '/tt/js/phong-to.js': 'js/phong-to.js', '/tt/css/phong-to.css': 'css/phong-to.css', '/tt/js/theo-doi.js': 'js/theo-doi.js', '/tt/js/huong-dan.js': 'js/huong-dan.js', '/tt/js/cot.js': 'js/cot.js', '/tt/js/tam.js': 'js/tam.js', '/tt/css/tam.css': 'css/tam.css', '/tt/js/chuyen-dong.js': 'js/chuyen-dong.js', '/tt/css/chuyen-dong.css': 'css/chuyen-dong.css', '/tt/css/cot.css': 'css/cot.css',
+CHUNG = {'/sw.js': 'js/sw.js', '/tt/js/bao-may.js': 'js/bao-may.js', '/tt/js/bao-loi.js': 'js/bao-loi.js', '/tt/js/core.js': 'js/core.js', '/tt/js/noi-lai.js': 'js/noi-lai.js', '/tt/js/bieu-do.js': 'js/bieu-do.js', '/tt/css/chung.css': 'css/chung.css', '/tt/js/cham-nhanh.js': 'js/cham-nhanh.js', '/tt/js/chuong.js': 'js/chuong.js', '/tt/js/thong-tin-toi.js': 'js/thong-tin-toi.js', '/tt/css/chuong.css': 'css/chuong.css', '/tt/css/cham-nhanh.css': 'css/cham-nhanh.css', '/tt/js/diem-danh.js': 'js/diem-danh.js', '/tt/css/diem-danh.css': 'css/diem-danh.css', '/tt/js/phong-to.js': 'js/phong-to.js', '/tt/css/phong-to.css': 'css/phong-to.css', '/tt/js/theo-doi.js': 'js/theo-doi.js', '/tt/js/huong-dan.js': 'js/huong-dan.js', '/tt/js/cot.js': 'js/cot.js', '/tt/js/tam.js': 'js/tam.js', '/tt/css/tam.css': 'css/tam.css', '/tt/js/chuyen-dong.js': 'js/chuyen-dong.js', '/tt/css/chuyen-dong.css': 'css/chuyen-dong.css', '/tt/css/cot.css': 'css/cot.css',
          **{f'/tt/js/{t}.js': f'js/{t}.js' for t in ('ban-do', 'ban-do-3d', 'ban-do-canh', 'ban-do-dia', 'anh-dong', 'trao-doi', 'chuong-viec')}, '/tt/css/ban-do.css': 'css/ban-do.css', '/tt/js/kiem-so-chung.js': 'js/kiem-so-chung.js', '/tt/css/kiem-so.css': 'css/kiem-so.css',  # chỉ ban-do.js, chuong.js nằm trong trang, phần còn lại tải khi mở màn
          **{f'/tt/img/{t}.png': f'img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512')},
          '/tt/img/ban-do-dat.jpg': 'img/ban-do-dat.jpg', '/tt/img/ban-do-cao.png': 'img/ban-do-cao.png', '/favicon.ico': 'img/icon-192.png'}
-CSS = ('chung.css', 'tam.css', 'trung-tam.css', 'tong-quan.css', 'du-an.css', 'khach-thue.css', 'goi-thue.css', 'so-loi.css', 'bo-nao.css', 'bo-nao-canh.css', 'bo-nao-duong.css', 'suc-khoe.css', 'hieu-nang.css', 'cai-tien.css', 'su-dung.css', 'cham-nhanh.css', 'diem-danh.css', 'chuong.css', 'thong-bao.css', 'gui-tin.css', 'phong-to.css', 'cot.css', 'muc-tieu.css', 'mt-cay.css', 'viec.css', 'trang-toi.css', 'chuyen-dong.css', 'kiem-so.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css', 'ns-loi.css', 'cai-dat-trang-toi.css')
-JS = ('bao-loi.js', 'core.js', 'chuyen-dong.js', 'bieu-do.js', 'tam.js', 'huong-dan.js', 'theo-doi.js', 'muc-tieu.js', 'mt-chung.js', 'mt-dat.js', 'mt-cay.js', 'mt-chi-tiet.js', 'mt-ra.js', 'giao-viec.js', 'viec-phieu.js', 'viec-giao.js', 'viec-bang.js', 'viec-phan-hoi.js', 'viec-mau.js', 'trang-toi.js', 'vinh-danh.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'bo-nao-the.js', 'bo-nao-kieu.js', 'bo-nao-duong.js', 'bo-nao-tra.js', 'bo-nao.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'bao-mat.js', 'hieu-nang.js', 'cai-tien.js', 'kiem-so-chung.js', 'kiem-so.js', 'da-nhanh.js', 'du-an-dv.js', 'du-an.js', 'goi-thue.js', 'khach-thue.js', 'ns-chung.js', 'ns-loi.js', 'ns-chuc-danh.js', 'ns-ho-so.js', 'ns-khong-dung.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'thong-tin-toi.js', 'diem-danh.js', 'bao-may.js', 'chuong.js', 'trao-doi.js', 'thong-bao.js', 'gui-tin.js', 'theo-doi-tin.js', 'sao-luu.js', 'cai-dat-trang-toi.js', 'cai-dat-tro-ly.js', 'cai-dat-ht.js', 'cua-vao.js', 'khoi-dong.js')
+CSS = ('chung.css', 'tam.css', 'trung-tam.css', 'tong-quan.css', 'du-an.css', 'khach-thue.css', 'goi-thue.css', 'so-loi.css', 'bo-nao.css', 'bo-nao-canh.css', 'bo-nao-duong.css', 'suc-khoe.css', 'hieu-nang.css', 'cai-tien.css', 'o-dau.css', 'su-dung.css', 'cham-nhanh.css', 'diem-danh.css', 'chuong.css', 'thong-bao.css', 'gui-tin.css', 'phong-to.css', 'cot.css', 'muc-tieu.css', 'mt-cay.css', 'viec.css', 'trang-toi.css', 'chuyen-dong.css', 'kiem-so.css', 'ns-chung.css', 'ns-ho-so.css', 'ns-cham-cong.css', 'ns-don-tu.css', 'ns-bang-cong.css', 'ns-luong.css', 'ns-loi.css', 'cai-dat-trang-toi.css')
+JS = ('bao-loi.js', 'core.js', 'noi-lai.js', 'chuyen-dong.js', 'bieu-do.js', 'tam.js', 'huong-dan.js', 'theo-doi.js', 'muc-tieu.js', 'mt-chung.js', 'mt-dat.js', 'mt-cay.js', 'mt-chi-tiet.js', 'mt-ra.js', 'giao-viec.js', 'viec-phieu.js', 'viec-giao.js', 'viec-bang.js', 'viec-phan-hoi.js', 'viec-mau.js', 'trang-toi.js', 'vinh-danh.js', 'tong-quan.js', 'ban-do.js', 'van-phong.js', 'bo-nao-the.js', 'bo-nao-kieu.js', 'bo-nao-duong.js', 'bo-nao-tra.js', 'bo-nao.js', 'nhan-su.js', 'nhat-ky.js', 'so-loi.js', 'golive.js', 'suc-khoe.js', 'bao-mat.js', 'hieu-nang.js', 'cai-tien.js', 'o-dau.js', 'kiem-so-chung.js', 'kiem-so.js', 'da-nhanh.js', 'du-an-dv.js', 'du-an.js', 'goi-thue.js', 'khach-thue.js', 'ns-chung.js', 'ns-loi.js', 'ns-chuc-danh.js', 'ns-ho-so.js', 'ns-khong-dung.js', 'ns-cham-cong.js', 'ns-don-tu.js', 'ns-bang-cong.js', 'ns-luong.js', 'cham-nhanh.js', 'thong-tin-toi.js', 'diem-danh.js', 'bao-may.js', 'chuong.js', 'trao-doi.js', 'thong-bao.js', 'gui-tin.js', 'theo-doi-tin.js', 'sao-luu.js', 'cai-dat-trang-toi.js', 'cai-dat-tro-ly.js', 'cai-dat-ht.js', 'cua-vao.js', 'khoi-dong.js')
 # Gói tải sau, luật như SAU ở loi/crm/giao_dien.py. Tên ở đây là tên tệp js và css
 SAU = {'thong-tin': ('thong-tin-toi',), 'trang-toi': ('trang-toi', 'vinh-danh'), 'nhan-su': ('nhan-su', 'ns-chuc-danh', 'ns-ho-so', 'ns-luong'), 'cong': ('ns-loi', 'ns-khong-dung', 'ns-cham-cong', 'ns-don-tu', 'ns-bang-cong'), 'du-an': ('da-nhanh', 'du-an-dv', 'du-an', 'goi-thue', 'khach-thue'),
-       'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe', 'bao-mat', 'hieu-nang', 'cai-tien'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'viec': ('viec', 'muc-tieu', 'mt-chung', 'mt-dat', 'mt-cay', 'mt-chi-tiet', 'mt-ra', 'giao-viec', 'viec-phieu', 'viec-giao', 'viec-bang', 'viec-phan-hoi', 'viec-mau', 'gui-tin', 'theo-doi-tin', 'van-phong'),  # Văn phòng dùng MT.so để viết số mục tiêu
+       'he-thong': ('nhat-ky', 'su-dung', 'so-loi', 'golive', 'suc-khoe', 'bao-mat', 'hieu-nang', 'cai-tien', 'o-dau'), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'viec': ('viec', 'muc-tieu', 'mt-chung', 'mt-dat', 'mt-cay', 'mt-chi-tiet', 'mt-ra', 'giao-viec', 'viec-phieu', 'viec-giao', 'viec-bang', 'viec-phan-hoi', 'viec-mau', 'gui-tin', 'theo-doi-tin', 'van-phong'),  # Văn phòng dùng MT.so để viết số mục tiêu
         'tong-quan': ('tong-quan',), 'ban-do': ('ban-do',), 'bo-nao': ('bo-nao-the', 'bo-nao-canh', 'bo-nao-kieu', 'bo-nao-duong', 'bo-nao-tra', 'bo-nao'), 'thong-bao': ('thong-bao', 'cai-dat-trang-toi', 'cai-dat-tro-ly', 'cai-dat-ht', 'cua-vao', 'sao-luu')}  # cai-dat-ht dùng App.tbPhan của thong-bao
 HAM_SAU = {'thong-tin-toi': ('doiMatKhau', 'thongTinToi'), 'thong-bao': ('mayDangVao',)}  # hàm màn khác gọi, luật như loi/crm/giao_dien.py
 # Mở xong vài giây thì tải ngầm sẵn gói của các màn người này được vào. Mạng yếu thì thôi (App.taiTruoc tự xét)
@@ -43,7 +34,10 @@ addEventListener('load', () => setTimeout(() => {
   App.taiTruoc?.();
 }, 4000));
 """
-_kho = {}  # đường dẫn -> (dấu, Phan)
+_kho, _noi_chat = {}, []  # đường dẫn -> (dấu, Phan); [(dòng đầu, tệp)] trong gói Chat
+# Màn Chat nội bộ dùng chung cho Trung tâm và mọi dự án nên không nằm trong gói của trang nào. Các tệp của nó gửi chung một lượt, đúng thứ tự cần nhau; thêm tệp trao-doi-*.js thì khai ở đây
+GOI_CHAT = '/tt/js/trao-doi-goi.js'
+CHAT = tuple(f'/tt/js/trao-doi-{t}.js' for t in ('ve', 'luu', 'soan', 'hop', 'giao', 'nhom', 'lenh', 'ds', 'cu-chi', 'man'))
 VAO_CSS, VAO_JS = ('vao.css', 'dang-nhap.css'), ('vao.js', 'dang-nhap.js')
 _CONG_KHAI = {'/tt/app.webmanifest', '/sw.js', '/favicon.ico', '/tt/css/vao.css', '/tt/js/doi-tac.js', '/tt/css/doi-tac.css', '/tt/js/canh-cang.js', '/tt/js/canh-cang-3d.js', *(f'/tt/img/{t}.png' for t in ('logo-trang', 'bieu-tuong-trang', 'logo', 'icon-180', 'icon-192', 'icon-512'))}
 if GO_LOI:
@@ -86,8 +80,12 @@ def lay(d, q=''):
     if not tep:
         return None
     try:
-        dau, cu = goi.dau(tep), _kho.get(d)
-        if not cu or cu[0] != dau:
+        dau, cu = tuple(goi.dau(_duong(t)) for t in CHAT) if d == GOI_CHAT else goi.dau(tep), _kho.get(d)
+        if d == GOI_CHAT and (not cu or cu[0] != dau):
+            chu, noi_ = goi.gop_js([(t, _doc(t)) for t in CHAT])
+            _noi_chat[:] = [(d_ + 1, t) for d_, t in noi_]  # dòng đầu của gói là 'use strict'
+            cu = _kho[d] = (dau, goi.Phan(chu.encode(), MIME['.js']))
+        elif not cu or cu[0] != dau:
             with open(tep, 'rb') as f:
                 cu = _kho[d] = (dau, _phan(d, f.read(), MIME[os.path.splitext(tep)[1].lower()]))
     except OSError:
@@ -168,6 +166,8 @@ def trang_chan(ma, cho):
 
 def noi_goc(ma, dong):
     """Dòng này của gói nằm ở tệp nào, dòng mấy trong mã gốc (Sổ lỗi dùng)."""
+    if ma == GOI_CHAT.rsplit('/', 1)[1]:
+        return goi.tim_dong(_noi_chat, dong)
     return (_vao if ma.startswith('vao-') else _bo).noi_goc(ma.removeprefix('vao-'), dong)
 
 

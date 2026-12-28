@@ -50,8 +50,9 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.
 
 ## Tăng tốc (màn Sức khỏe hệ thống)
-- `GET /tt/api/suc-khoe/cai-tien` (Chủ hệ thống) → `{ngay, so_ngay, qua, truoc: {lan, hong, tb}, viec: [{ma, ten, duong, lan, tb, truoc, hong, tong, loai: hong|cham_len|ton}], tot: [như viec, không loai]}`. Hôm qua so với bảy ngày trước đó. Mã ở `cai_tien.py`.
-- `POST /tt/api/suc-khoe/tang-toc` (Chủ hệ thống) bắt đầu chạy nền, `GET` hỏi tiến độ → `{dang, xong, tong, noi, luc, tu: lượt CRM tự chạy, khuyen: [câu], kq: [{ma, ten, ram, wal, man, truoc, sau} hoặc {ma, ten, loi}]}`. Đang chạy: 409; hai lượt cách nhau dưới 60 giây: 429. Mã ở `tang_toc.py`, phần dự án `loi/crm/tang_toc.py`.
+- `GET /tt/api/suc-khoe/cai-tien` (Chủ hệ thống) → `{ngay, so_ngay, qua, truoc: {lan, hong, tb}, viec: [{ma, ten, duong, lan, tb, truoc, hong, tong, loai: hong|cham_len|ton}], tot: [như viec, không loai], ram: {gio, crm, may: MB thấp nhất từng giờ, mo, tang: MB mỗi giờ hoặc null, dan}}`. Hôm qua so với bảy ngày trước đó. Mã ở `cai_tien.py`.
+- `GET /tt/api/suc-khoe/o-dau` (Chủ hệ thống, Lãnh đạo) → `{ram: {tong, dung, dem, trong, trao, nguong, o: [{k, ten, mb}]}, dia: {tong, dung, trong, luc, o: [{k, ten, byte}]}}`. RAM (MB) đo lúc hỏi, nhớ 15 giây; ổ đĩa là số đo của ngày. Lãnh đạo nhận `o` rỗng, khách thuê chỉ thấy phần của mình. Máy không phải Linux thì `dem`, `trong` là null. Không trả đường dẫn, tên dịch vụ. Mã ở `may_o_dau.py`, chỗ CRM không đọc được thì lấy số của `ban-cat/canh`.
+- `POST /tt/api/suc-khoe/tang-toc` (Chủ hệ thống) bắt đầu chạy nền, `GET` hỏi tiến độ → `{dang, xong, tong, noi, luc, tu: lượt CRM tự chạy, bon: [{k: thoi_gian|ram|dia|truyen, ten, truoc, sau, giam, ct: vì sao}], khuyen: [câu], kq: [{ma, ten, ram, wal, man, truoc, sau} hoặc {ma, ten, loi}]}`. Đang chạy: 409; hai lượt cách nhau dưới 60 giây: 429. Mã ở `tang_toc.py`, phần dự án `loi/crm/tang_toc.py`.
 - `GET /tt/api/ns/...` danh sách nhân viên: mỗi người có thêm `du_an`: [tên dự án đang được mở].
 
 ## Bản đồ bộ não
@@ -73,7 +74,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
   - Hành tinh: cỡ theo số mục, vòng vàng là phần đã có, vệ tinh nhỏ là việc gấp, chấm quanh hành tinh là từng mục. Hành tinh chỉ đi qua lại quanh phía thẻ tên của nó để đường nối không cắt chéo.
 
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
-- Báo sớm (`soi_tien_trinh.py`, `giam_sat.py` gọi mỗi phút). Số đo từng phút trong `may.them` có thêm `tep: {ma: [đang mở, tối đa] | null}`; `may` của `GET /tt/api/suc-khoe` trả kèm. Hai mức mới trong `gs.nguong`, đổi được như các mức khác: `tep` (% số tệp mở so với tối đa), `ram_tang` (MB tăng đều trong ba giờ, so mức thấp nhất từng nửa giờ). Khóa cảnh báo: `tep-<ma>`, `ram_tang-<ma>`. Windows không có số `tep`.
+- Báo sớm (`soi_tien_trinh.py`, `giam_sat.py` gọi mỗi phút). Số đo từng phút trong `may.them` có thêm `tep: {ma: [đang mở, tối đa] | null}` và `vung: {ma: số vùng RAM riêng của luồng | null}` (trên 4 là giới hạn ở `loi/crm/don_may.py` chưa có hiệu lực); `may` của `GET /tt/api/suc-khoe` trả kèm. Hai mức mới trong `gs.nguong`, đổi được như các mức khác: `tep` (% số tệp mở so với tối đa), `ram_tang` (MB tăng đều trong ba giờ, so mức thấp nhất từng nửa giờ). Khóa cảnh báo: `tep-<ma>`, `ram_tang-<ma>`. Windows không có số `tep`.
 - Tự mở lại khi hỏng: `ban-cat/canh/canh_crm.py` chạy ngoài CRM bằng quyền root, mỗi phút một lần (`canh-crm.timer`), cài bằng `ban-cat/canh/cai.sh`, sửa thì phải cài lại tay. Ghi `/var/lib/crm-canh/tinh-trang.json` `{luc, tt, so: [{luc, viec, vi}]}`, CRM chỉ đọc (đổi chỗ đọc bằng `HP_CANH`). Có dòng mới trong `so` thì kêu chuông Chủ hệ thống một lần. Quá 10 phút không ghi `luc` thì mục Tự mở lại khi CRM hỏng thành nên xem.
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
   - `noi`: từng nơi, Trung tâm trước: `ma, ten, logo, muc` (tot, canh, nguy, tat), `chu` (vấn đề, ngắn), `phut, hong, ms, byte` (một phút qua), `nam` (lượt 5 phút), `nguoi`, `o` (3 ô 5 giây gần nhất, mỗi ô `[lượt, hỏng, từ chối, byte, lượt có đo giờ, tổng ms]`), `ghi, sao` (giờ epoch), `db, sao_byte`.
@@ -84,16 +85,19 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 
 ## Chat nội bộ (mã `trao_doi*.py`, bảng `tc_*` trong `crm.db` của Trung tâm)
 Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy chủ tự kiểm có ở trong phòng không. Người ngoài phòng nhận 404.
-- `GET cho?tu=<stt>&lau=0|1&ddc=` : đường chờ tin. Trả `{stt, toi, so:{chua, nhac, chu_de, viec}, on:[id đang mở CRM], dd: điểm danh đang gọi}`, thêm `tin, ten, phong, ra` khi có gì đổi từ số `tu`, `lai: true` khi phải tải lại từ đầu, `nghi`: số giây nên nghỉ trước khi hỏi tiếp.
+- `GET cho?tu=<stt>&lau=0|1&ddc=&p=` : đường chờ tin, `p` là phòng đang mở; có người đang gõ trong phòng đó thì trả thêm `soan: [[phòng, id người]]`. Trả `{stt, toi, so:{chua, nhac, chu_de, viec}, on:[id đang mở CRM], dd: điểm danh đang gọi}`, thêm `tin, ten, phong, ra` khi có gì đổi từ số `tu`, `lai: true` khi phải tải lại từ đầu, `nghi`: số giây nên nghỉ trước khi hỏi tiếp.
 - `GET phong` → `{toi, phong:[...], nguoi:[...], ht:[...]}`. `POST rieng {nguoi}`, `nhom {ten, mo_ta, nguoi}`, `nhom/sua | them | bot | truong | roi | dong | tin-ht`, `tuy {id, ghim, tat}`: trả `{phong}`.
-- `GET tin?p=&truoc=&sau=&quanh=` → `{ds, truoc, sau}`; `chu-de?goc=` → `{goc, ds}`; `chu-de-cua-toi`, `tim?q=&p=`, `viec?cua=toi|giao&xong=0|1` có phân trang.
-- `POST gui {p, nd, khoa, goc, anh:[[mã, rộng, cao]]}`: `khoa` do trình duyệt sinh, gửi lại cùng khóa không ra tin thứ hai. Nhắc tên trong `nd` là `<@id>` hoặc `<@all>`. `sua`, `icon {id, icon, co}`, `chuyen {id hoặc ds (tới 20 tin), phong, nguoi, kem, khoa}`, `xem {p, den}`, `viec {p, nd, ai, han, khoa}`, `viec/xong {id, xong, nguoi?, kq?, anh?}` (`xong: true` phải có `kq` hoặc `anh`). `viec.ai` của tin: `[[tài khoản, giờ xong, ai đánh dấu, mã phiếu, hạn phản hồi còn chờ, kết quả]]`. Tin chia sẻ phiếu việc có `chuyen` là `{phieu, ten, ai, han}`.
+- `POST soan {p}`: báo mình đang gõ, chỉ giữ trong bộ nhớ, người ngoài phòng nhận 404.
+- `GET tin?p=&truoc=&sau=&quanh=` → `{ds, truoc, sau}`, thêm `truoc_nap=1` khi chỉ tải sẵn, chưa mở phòng; `chu-de?goc=` → `{goc, ds}`; `chu-de-cua-toi`, `tim?q=&p=`, `viec?cua=toi|giao&xong=0|1` có phân trang.
+- `POST gui {p, nd, khoa, goc, trich, anh:[[mã, rộng, cao]]}`: `trich` là mã tin cùng phòng được trả lời, tin trả về có `trich: {id, tk_id, nd, anh}`, tin gốc đã thu hồi thì chỉ còn `xoa: 1`; cỡ ảnh máy chủ tự đọc từ tệp; `khoa` do trình duyệt sinh, gửi lại cùng khóa không ra tin thứ hai. Nhắc tên trong `nd` là `<@id>` hoặc `<@all>`. `sua`, `icon {id, icon, co}`, `chuyen {id hoặc ds (tới 20 tin), phong, nguoi, kem, khoa}`, `xem {p, den}`, `viec {p, nd, ai, han, khoa}`, `viec/xong {id, xong, nguoi?, kq?, anh?}` (`xong: true` phải có `kq` hoặc `anh`). `viec.ai` của tin: `[[tài khoản, giờ xong, ai đánh dấu, mã phiếu, hạn phản hồi còn chờ, kết quả]]`. Tin chia sẻ phiếu việc có `chuyen` là `{phieu, ten, ai, han}`.
 - `trao_doi_ghim.py`: nhận `{id}` hoặc `{ds: [id]}` tới 50 tin, phải cùng một phòng mình đang ở; một tin không được phép thì không làm tin nào.
   - `POST thu-hoi` gỡ cho cả phòng (người gửi, trưởng nhóm). `POST xoa` chỉ ẩn ở phía mình (bảng `tc_an`), có việc mình chưa xong thì 400. Hai đường trả `{ds, phong, so}`, `thu-hoi` thêm `tin`.
   - `POST ghim {id, co}` → `{phong}`, tối đa 5 tin một phòng. Mỗi phòng trả về có `tin_ghim: [{id, tk_id, kieu, nd, luc, anh, boi}]`, mới ghim đứng đầu.
   - Tin đã xóa ở phía mình trả `an: 1`, tin có trước lúc vào nhóm trả `an: 2`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
-- Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
+- `tc_phong.ngoai` (0 nội bộ, để dành cho phòng có người ngoài công ty) hiện luôn là 0, chưa đường nào mở. `chuyen` từ nội bộ sang phòng `ngoai` khác 0 bị 409 khi thiếu `ra_ngoai: true` (`trao_doi_ngoai.py`).
+- Gửi tin: trả lời người gửi trước, đánh thức máy khác và báo chuông sau (`x.sau`, `trao_doi_bao.py`, `trao_doi_chuong.py`).
+- Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn hoặc tải sẵn sau vài giây. Các tệp js đó gửi gộp ở `/tt/js/trao-doi-goi.js` (danh sách `CHAT` trong `tep.py`, thêm tệp thì khai vào đó); `GET phong` được hỏi cùng lúc với lượt tải.
 
 ## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
 - Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.
@@ -121,7 +125,8 @@ Mọi lượt gọi đi qua `cua_vao.xet` trước khi làm gì khác (gọi t�
 ## Nhóm chat của dự án (28/12)
 `tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó, và việc chính họ giao hoặc nhận. Mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_`, hoặc `T.MOI` nếu không xét tin đã xóa ở phía mình; không tự so `tu_id`. Phiếu việc theo nhóm dùng `T.TU_LUC`. Tin gốc cũ mà có trả lời thấy được: gọi `T.tin_cua(..., goc=True)`, `xep_tin` trả `an: 2`, không có `nd`. `tc_phong.moc`: tin cuối trước lần gỡ, đổi dự án; `tin_cu` không mở quá mốc này.
 - POST /tt/api/tc/nhom nhận thêm `da`; /nhom/them {id, nguoi, tin_cu}: chỉ trưởng nhóm; /nhom/du-an {id, da, moi_ra}: còn người ngoài dự án thì trả `{ngoai: [{id, ten}]}` và chưa đổi gì, gửi lại với `moi_ra: true` mới đổi.
-- GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`.
+- GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`. `nhanh` chỉ có phòng ban và dự án của người hỏi.
+- Nhóm chưa gắn dự án mà tên nhắc tới dự án thì có thêm `nen` [mã]. Mở Chat trong dự án X chỉ hiện nhóm có da = X, nhóm chung không nhắc dự án khác, và nhắn riêng (`App.NB.trong`). `tim`, `chu-de-cua-toi`, `viec` nhận `da=X` để máy chủ lọc giống vậy; ở Trung tâm thì để trống, thấy mọi nhóm mình ở.
 - Rút khỏi dự án (`thanh_vien.mo` về 0 hoặc xóa dòng) thì trigger `tc_rut_sua`, `tc_rut_xoa` đưa ra khỏi mọi nhóm của dự án. `mo=2` (chỉ xem tổng quan) vẫn tính là ở dự án.
 - Tin của nhóm dự án chỉ chuyển tiếp được cho người trong dự án.
 

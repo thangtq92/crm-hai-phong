@@ -11,10 +11,10 @@ import re
 import threading
 import time
 from collections import Counter
-from functools import lru_cache
 
 from . import don_pos, du_an
 from .core import DB_PATH, bay_gio, bo_dau, cong_ngay, hom_nay
+from .don_may import nho_gon
 from .doanh_so import CHUA_LEN, LUC_XONG, TINH as TRONG_BC
 
 # 34 tỉnh, thành từ 1/7/2025: (tên, các cách gọi của tỉnh cũ gộp vào và nơi nổi tiếng trong tỉnh). THỨ TỰ phải trùng ban-do-dia.js, có phép kiểm.
@@ -46,10 +46,10 @@ KHO_MD = {'ten': '', 'kd': 105.85, 'vd': 21.03, 'khai': False}  # chưa khai kho
 KHOA_KHO = 'ban_do_kho'
 
 
-@lru_cache(60000)
+@nho_gon(60000)
 def tinh_cua(chu):
     """Số thứ tự tỉnh trong một địa chỉ, lấy tên đứng cuối cùng. CHUA_RO nếu không thấy."""
-    s = re.sub(r'[^a-z0-9]+', ' ', bo_dau(chu or '').lower()).strip()
+    s = re.sub(r'[^a-z0-9]+', ' ', bo_dau.__wrapped__(chu)).strip()  # không qua chỗ nhớ của bo_dau: địa chỉ dài, mỗi câu chỉ cần một lần
     s = re.sub(r'( viet nam| vn)+$', '', s)
     m = None
     for m in _TIM.finditer(s):

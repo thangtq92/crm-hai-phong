@@ -4,7 +4,6 @@ Chạy ở tiến trình con (python -m trung_tam.kho_sao) nên không giữ RAM
 đã nối thì chỉ xóa bản nào chắc chắn đã có trên Drive. Máy chủ chỉ giữ khóa công khai, không tự mở được tệp đã gửi."""
 import datetime as dt
 import glob
-import gzip
 import hashlib
 import json
 import logging
@@ -22,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 from . import nen
+from .noi import nen_tep
 
 API = os.environ.get('HP_GOOGLE_API') or 'https://www.googleapis.com'
 TOKEN = os.environ.get('HP_GOOGLE_TOKEN') or 'https://oauth2.googleapis.com/token'
@@ -167,50 +167,48 @@ def ban_sao():
     """[(thư mục, [đường dẫn])] của mọi nơi có bản sao, cũ trước."""
     kq = []
     for d in sorted(glob.glob(os.path.join(nen.DU_LIEU, '*', 'sao-luu'))):
-        co = [(s.st_mtime, f) for f in glob.glob(os.path.join(d, '*')) if f.endswith(('.db', '.db.gz')) and (s := xem_tep(f))]
+        co = [(s.st_mtime, f) for f in glob.glob(os.path.join(d, '*')) if nen_tep.la_ban(f) and (s := xem_tep(f))]
         kq.append((d, [f for _, f in sorted(co)]))
     return kq
 
 
 def _moi_nhat(ds):
-    """Bản mới nhất của mỗi loại dữ liệu: để nguyên, mở được ngay khi cần."""
+    """Bản mới nhất của mỗi loại dữ liệu: không bao giờ dọn."""
     kq = set()
     for dau in ('crm-', 'nhan-su-'):
-        c = [f for f in ds if os.path.basename(f).startswith(dau) and f.endswith('.db')]
+        c = [f for f in ds if os.path.basename(f).startswith(dau)]
         kq |= {os.stat(c[-1]).st_ino} if c else set()
     return kq
 
 
 def nen_cu():
-    """Nén mọi bản trừ bản mới nhất. Đọc lại đúng từng byte rồi mới bỏ bản chưa nén. Trả số byte bớt được."""
-    bot = 0
-    for _, ds in ban_sao():
-        giu = _moi_nhat(ds)
-        for f in ds:
-            try:
-                s = os.stat(f)
-                if f.endswith('.gz') or s.st_ino in giu or time.time() - s.st_mtime < 600:
-                    continue
-                goc, tam = hashlib.sha256(), f + '.gz.tam'
-                with open(f, 'rb') as a, gzip.open(tam, 'wb', 6) as b:
-                    while k := a.read(1 << 20):
-                        goc.update(k)
-                        b.write(k)
-                with gzip.open(tam, 'rb') as b:
-                    if hashlib.file_digest(b, 'sha256').digest() != goc.digest():
-                        raise Hong('Nén bản sao lưu bị lỗi, đã giữ nguyên bản cũ')
-                os.utime(tam, (s.st_atime, s.st_mtime))
-                bot += s.st_size - os.path.getsize(tam)
-                os.replace(tam, f + '.gz')
-                os.remove(f)
-            except FileNotFoundError:
-                continue  # dự án vừa tự dọn đúng tệp này
+    """Nén mọi bản chưa nén, gộp hai bản giống hệt về một tệp. Trả số byte bớt được."""
+    try:
+        return sum(nen_tep.nen_sot(ds) + _gop_trung(ds) for _, ds in ban_sao())
+    except nen_tep.Lech as e:
+        raise Hong(str(e)) from None
+
+
+def _gop_trung(ds):
+    """Bản ngày và bản tuần nén riêng từ trước, nội dung y hệt: cho hai tên trỏ chung một tệp. Không mất tên nào, không mất bản nào."""
+    bot, nhom = 0, {}
+    for f in ds:
+        if not f.endswith('.db') and (s := xem_tep(f)):
+            nhom.setdefault((s.st_size, int(s.st_mtime)), {}).setdefault(s.st_ino, f)
+    for (nang, _), cac in nhom.items():
+        dau_ = {}
+        for f in cac.values() if len(cac) > 1 else ():
+            with open(f, 'rb') as o:
+                goc = dau_.setdefault(hashlib.file_digest(o, 'sha256').digest(), f)
+            if goc != f:
+                nen_tep.cung_tep(goc, f)
+                bot += nang
     return bot
 
 
 def _dau(f):
     s = os.stat(f)
-    return [os.path.relpath(f, nen.DU_LIEU).replace(os.sep, '/').removesuffix('.gz'), int(s.st_mtime)]
+    return [nen_tep.ten_goc(os.path.relpath(f, nen.DU_LIEU).replace(os.sep, '/')), int(s.st_mtime)]
 
 
 def don(so, giu_may):

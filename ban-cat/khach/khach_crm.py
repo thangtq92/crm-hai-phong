@@ -87,9 +87,16 @@ def chep_mau(ma):
         shutil.copytree(MAU, d)
         return
     khach = ('/usr/sbin/runuser', '-u', f'kh-{ma}', '--')
-    goi = subprocess.run(['/usr/sbin/runuser', '-u', 'crm', '--', 'tar', '-cf', '-', '-C', MAU, '.'], stdout=subprocess.PIPE, check=False, timeout=60, cwd='/')
-    if goi.returncode or not goi.stdout:
+    # tar mã 1: có tệp đổi đúng lúc đang đọc, hay gặp ngay sau khi lên bản mới. Làm lại một lần, vẫn 1 thì gói vẫn dùng được, chỉ cảnh báo. Mã 2 mới là hỏng
+    for lan in range(2):
+        goi = subprocess.run(['/usr/sbin/runuser', '-u', 'crm', '--', 'tar', '-cf', '-', '--exclude=__pycache__', '-C', MAU, '.'], stdout=subprocess.PIPE, check=False, timeout=60, cwd='/')
+        if goi.returncode != 1 or lan:
+            break
+        time.sleep(2)
+    if goi.returncode not in (0, 1) or not goi.stdout:
         raise Hong('không đọc được khung mẫu')
+    if goi.returncode:
+        print(f'CANH BAO: khách {ma}: khung mẫu có tệp đổi trong lúc chép, đã làm lại một lần, vẫn mở lại khách', flush=True)
     chay(*khach, 'rm', '-rf', d)
     chay(*khach, 'mkdir', '-p', '-m', '700', d)
     if subprocess.run([*khach, 'tar', '-xf', '-', '--no-same-owner', '--no-same-permissions', '-C', d], input=goi.stdout, timeout=60, cwd='/').returncode:
