@@ -457,9 +457,9 @@ def _thu():
         return None
 
 
-def _toc(c, tu):
+def _toc(c, tu, den='9'):
     ma, dg, gio = {}, {}, {}
-    for r in c.execute('SELECT * FROM duong WHERE gio>=?', (tu,)):
+    for r in c.execute('SELECT * FROM duong WHERE gio>=? AND gio<?', (tu, den)):
         o = json.loads(r['o'])
         tinh, duong = 'Tệp giao diện' in r['duong'], r['duong'].replace('/api/hoi_quy', '/api/cham_lai_khach_hang')  # số đo ghi trước khi đổi tên thì gộp vào tên mới
         for kho, k in ((dg, (r['ma'], duong)), *(() if tinh else ((ma, r['ma']), (gio, r['gio'])))):  # tệp tĩnh đông và nhanh, gộp vào sẽ che mất chỗ chậm

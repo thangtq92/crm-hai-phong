@@ -1,0 +1,2 @@
+.ct-so { margin: 8px 0 0; font-size: 15px; } .ct-so > .so { font-size: 24px; } .ct-tot { color: var(--xanh, #1b7a4b); }
+.ct-xong { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #e8f5ee; } .ct-xong .icon { flex: none; width: 18px; height: 18px; color: #1b7a4b; }
