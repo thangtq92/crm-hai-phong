@@ -37,7 +37,7 @@
         ${App.diDong ? '' : xong ? html`<p class="mo nho-chu">Bấm nhầm hoặc làm thêm? Bấm lại khi về, phần mềm lấy lần cuối.</p>` : treNhieu ? html`<p class="mo nho-chu">Đã đến mà quên bấm? <a href="#don-tu?tao=sua_cong&ngay=${d.hom_nay}">Bổ sung giờ công</a></p>` : ''}
         ${!App.diDong && (!d.ca || k?.tt === 'le') ? html`<p class="mo nho-chu">Hôm nay là ngày nghỉ. Bạn vẫn chấm được, muốn tính làm thêm thì gửi đơn Làm thêm giờ.</p>` : ''}
         <dl class="nc-ba"><div><dt>Bắt đầu</dt><dd class="so">${d.vao ? d.vao.slice(11, 16) : 'Chưa'}</dd></div><div><dt>Kết thúc</dt><dd class="so">${d.ra ? d.ra.slice(11, 16) : 'Chưa'}</dd></div>
-          <div><dt>Trễ</dt><dd class="so ${k?.muon ? 'nc-tre' : d.vao ? 'nc-dung' : ''}">${k?.muon || k?.muon_phep ? `${k.muon || k.muon_phep} phút` : d.vao ? 'Không' : ''}</dd></div></dl>
+          <div><dt>Trễ</dt><dd class="so ${k?.muon ? 'nc-tre' : d.vao ? 'nc-kip' : ''}">${k?.muon || k?.muon_phep ? `${k.muon || k.muon_phep} phút` : d.vao ? 'Không' : ''}</dd></div></dl>
         ${k?.dung ? html`<p class="mo nho-chu">Hôm nay đã tạm dừng ${NS.phut(k.dung)}.</p>` : ''}
         ${k?.ngoai_vp ? html`<p class="mo nho-chu">Có lần bấm từ ngoài mạng văn phòng.</p>` : ''}`}
       ${dem.map(x => html`<p class="mo nho-chu">Đơn ${NS.DON[x.loai]} hôm nay đang chờ duyệt.</p>`)}</section>`;

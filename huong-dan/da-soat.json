@@ -25,7 +25,7 @@
  },
  "cham-cong": {
   "trung_tam/ns_cham_cong.py": "394cfb83a667",
-  "trung_tam/web/js/ns-cham-cong.js": "ccb5df332ff4",
+  "trung_tam/web/js/ns-cham-cong.js": "1b98819e3d87",
   "trung_tam/ns_khong_dung.py": "d91358b9f4cd",
   "trung_tam/gui_thu.py": "c0dbc9fb50e6",
   "trung_tam/web/js/ns-khong-dung.js": "ff336a9dfc1b",
@@ -57,7 +57,7 @@
   "trung_tam/ns_loi_ngay.py": "6f2a94723ce7",
   "loi/web/js/diem-danh.js": "ff186f2067d4",
   "trung_tam/web/js/ns-loi.js": "4626a0ba9e77",
-  "trung_tam/web/js/ns-cham-cong.js": "ccb5df332ff4",
+  "trung_tam/web/js/ns-cham-cong.js": "1b98819e3d87",
   "trung_tam/web/js/ns-bang-cong.js": "c2fc32cc25e8"
  },
  "do-cham-lai": {
