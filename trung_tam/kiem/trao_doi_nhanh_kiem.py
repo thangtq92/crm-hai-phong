@@ -139,3 +139,42 @@ with May(8993) as m:
     kt('chưa ai xem thì không chừa hàng trống', 'cnb-duoi' not in chua and 'cnb-vung' in chua)
     with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
         kt('ảnh người đã xem không đặt nổi ở góc dòng', not re.search(r'\.cnb-da-xem \{[^}]*position: absolute', f.read()))
+
+    # Mạng chập chờn, máy chủ đang mở lại, bấm lọc nhanh. Chạy bằng chính mã của trao-doi-luu.js, trao-doi-man.js và phần gọi máy chủ ở loi/web/js/trao-doi.js
+    JS = r"""
+    const fs = require('fs'), vm = require('vm'), [, , W, L] = process.argv, doc = t => fs.readFileSync(t, 'utf8'), nghi = (ms = 5) => new Promise(x => setTimeout(x, ms));
+    const luu = goi => { const w = { App: { NB: { S: { toi: 1, phong: new Map([[1, {}]]) }, nghe: new Set(), goi, nhanTin() { } } }, localStorage: { getItem: () => null, setItem() { }, removeItem() { } }, tre: f => f, addEventListener() { }, setTimeout, clearTimeout }; vm.runInNewContext(doc(W + '/trao-doi-luu.js'), w); return w.App.NB; };
+    const tin = nd => ({ khoa: 'k' + nd, p: 1, cho: 'dang', than: { p: 1, nd, anh: [], khoa: 'k' + nd } });
+    const cat = (dau, cuoi) => { const s = doc(W + '/trao-doi-man.js'), i = s.indexOf(dau); return s.slice(i, s.indexOf(cuoi, i) + cuoi.length); };
+    (async () => {
+      const kq = {}; let hong = { mang: true }, toi = [];
+      const gui = async (d, t) => { if (hong) throw Object.assign(new Error('hỏng'), hong); toi.push(t.nd); return { tin: {} }; };
+      let N = luu(gui); N.L.them(tin(1)); await nghi(); N.L.them(tin(2)); await nghi(); hong = null; N.L.them(tin(3)); await nghi(); kq.thu_tu = toi;
+      hong = { ma: 502, ngat: true }; toi = []; N = luu(gui); N.L.them(tin(4)); await nghi(); kq.cho = [...N.L.cho.values()].map(t => t.cho); hong = null; N.nghe.forEach(f => f({})); await nghi(); kq.tu_gui = toi;
+      hong = { ma: 429 }; N.L.them(tin(5)); await nghi(); kq.chan = [...N.L.cho.values()].map(t => t.cho);
+      const loi = async (status, chu) => { const w = { document: { documentElement: { dataset: { ma: 'tt' } }, addEventListener() { } }, addEventListener() { }, App: { page() { } }, AbortSignal: { timeout: () => 0 }, navigator: {}, setTimeout() { }, Blob, $$: () => [], fetch: async () => ({ ok: false, status, clone() { return this; }, text: async () => chu, json: async () => JSON.parse(chu) }) };
+        vm.createContext(w); vm.runInContext(doc(L + '/noi-lai.js'), w); vm.runInContext(doc(L + '/trao-doi.js'), w); return w.App.NB.goi('gui', {}).catch(e => !!(e.mang || e.ngat)); };
+      kq.ngat = [await loi(502, ''), await loi(503, '<html>'), await loi(429, '{"loi":"Chờ"}'), await loi(503, '{"loi":"Kho ảnh đang bận"}')];
+      const p = { id: 1, doc_den: 3, chua: 2, nhac: 1 }, x = { S: { p: 1, phong: new Map([[1, p]]), tin: new Map([[1, { ds: [{ id: 9 }] }]]) }, dinh1: true, chuaLuc: 0, so: () => true, tre: f => f, hienMan: () => true, document: { hasFocus: () => true }, NB: { veDs() { }, datSo() { } }, goi: async () => { throw new Error('mạng'); } };
+      vm.runInNewContext(cat('const xemRoi = tre(', '\n  }, 250);') + ' xemRoi();', x); await nghi(); kq.xem = [p.doc_den, p.chua, p.nhac];
+      const chu = v => Array.isArray(v) ? v.map(chu).join('') : v === false || v == null ? '' : String(v), ve = []; let g = {};
+      const y = { xx: 'viec', cua: 'giao', trangX: 1, S: { phong: new Map([[1, {}]]) }, G: () => g, $: () => g, NB: { MA: '' }, V: { ten: () => '', luc: () => '', theViec: t => t.nd }, html: (s, ...a) => s.reduce((k, m, i) => k + m + chu(a[i]), ''), icon: () => '', ve: (o, h) => ve.push(String(h)), soDong: () => 20, phanTrang: () => '', trong: () => 'TRỐNG', App: { TB: { goi: async () => ({ ds: [], tong: 0 }) } },
+        goi: async d => { const giao = d.includes('cua=giao'); await nghi(giao ? 40 : 5); return { tong: 1, ds: [{ id: 1, p: 1, viec: {}, nd: giao ? 'VIỆC TÔI GIAO' : 'VIỆC TÔI LÀM' }] }; } };
+      vm.createContext(y); vm.runInContext(cat('const veXem = async giu => {', '\n  };') + ' veXem(true); cua = "toi"; veXem(true);', y); await nghi(90); kq.loc = ve.map(h => (h.match(/VIỆC TÔI [^ <]+/) || [''])[0]);
+      kq.vach = vm.runInNewContext(cat('moiTu = p.chua ?', ';'), { p: { chua: 5, doc_den: 0 } }) > 0;
+      console.log(JSON.stringify(kq)); process.exit(0);
+    })().catch(e => { console.error(e); process.exit(1); });
+    """
+    r = subprocess.run(['node', '-', web, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(web))), 'loi', 'web', 'js')], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    kt('chạy được mã gửi, xem, lọc của màn chat', r.returncode == 0, r.stderr[-600:])
+    d = json.loads(r.stdout) if r.returncode == 0 else {}
+    kt('mạng vừa thông mà bấm gửi tin mới: tin chờ trước vẫn đi trước', d.get('thu_tu') == [1, 2, 3], d.get('thu_tu'))
+    kt('máy chủ đang mở lại: tin nằm chờ, nối lại là tự gửi', d.get('cho') == ['mang'] and d.get('tu_gui') == [4], d)
+    kt('máy chủ từ chối (gửi dồn) thì không tự gửi lại', d.get('chan') == ['loi'], d.get('chan'))
+    kt('phân biệt máy chủ đứt nối với lời từ chối', d.get('ngat') == [True, True, False, False], d.get('ngat'))
+    kt('báo đã xem không tới được thì số chưa đọc còn nguyên', d.get('xem') == [3, 2, 1], d.get('xem'))
+    kt('bấm lọc việc nhanh: lượt cũ về muộn không đè lên', d.get('loc') == ['VIỆC TÔI LÀM'], d.get('loc'))
+    kt('phòng nhắn riêng chưa đọc lần nào vẫn có vạch tin chưa đọc', d.get('vach') is True)
+    with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
+        dai = next((i for i in re.findall(r'([^{}]*)\{[^}]*overflow-wrap: anywhere[^}]*\}', f.read()) if '.cnb-mo-dau' in i), '')
+    kt('tên nhóm, mô tả, tin là một chữ liền dài: không tràn ngang', all(k in dai for k in ('.cnb-the', '.cnb-tt-dau', '.cnb-chon-ds label', 'header h2')), dai)

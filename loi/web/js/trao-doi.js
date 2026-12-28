@@ -12,7 +12,7 @@
     try { r = await NoiLai.tai('/tt/api/tc/' + duong, () => ({ signal: AbortSignal.timeout(cho), ...(than ? { method: 'POST', headers: { 'Content-Type': than instanceof Blob ? 'application/octet-stream' : 'application/json', 'X-CRM': '1' }, body: than instanceof Blob ? than : JSON.stringify(than) } : {}) })); d = await r.json().catch(() => null); }
     catch (e) { throw Object.assign(new Error(e.name === 'TimeoutError' ? 'Mạng đang chậm, thử lại' : loiMang()), { mang: true }); }
     if (r.status === 401 && App.me) App.hetPhien();
-    if (!r.ok || !d) throw Object.assign(new Error(d?.loi || (NoiLai.ngat(r.status, '') ? NoiLai.CAU(!!than) : 'Chưa làm được, thử lại')), { ma: r.status });
+    if (!r.ok || !d) throw Object.assign(new Error(d?.loi || (NoiLai.ngat(r.status, '') ? NoiLai.CAU(!!than) : 'Chưa làm được, thử lại')), { ma: r.status, ngat: NoiLai.ngat(r.status, d ? JSON.stringify(d) : '') });
     return d;
   };
   const chuThuong = (nd, ten) => String(nd || '').replace(/<@(\d+|all)>/g, (_, i) => '@' + (i === 'all' ? 'Tất cả' : ten(+i) || 'người đã xóa'));

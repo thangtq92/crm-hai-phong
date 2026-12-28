@@ -53,6 +53,7 @@
     if (r.tin) NB.nhanTin(r.tin, false);
     if (!goc?.isConnected) return;
     if (r.phong || r.ra || r.tin) { NB.veDs(); vePhongDau(); veTin(); veCd(); if (['cd', 'viec'].includes(xx) && r.tin) veXem(true); } else { NB.veOn(); vePhongDau(); }
+    xemRoi(); xemCd();
   };
   NB.nghe.add(nhanDot);
   NB.L.datVe(() => { veTin(); veCd(); });
@@ -107,7 +108,7 @@
     let p = S.phong.get(pid);
     if (p && !NB.trong(p)) { ve(G('[data-giua]'), html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button></header>${trong('Nhóm này không thuộc dự án đang mở', 'Để không lộ việc giữa các dự án, nhóm chỉ mở được ở đúng dự án hoặc ở Trung tâm.', html`<button type="button" class="nut chinh" data-o-tt="${pid}">Mở ở Trung tâm</button>`)}`); return; }
     if (!p) { ve(G('[data-giua]'), html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button></header>${trong('Không mở được cuộc trò chuyện này', 'Cuộc trò chuyện đã đóng, hoặc bạn không còn ở trong đó.')}`); return; }
-    moiTu = p.chua ? p.doc_den : 0; chuaLuc = p.chua; dinh1 = true; nhay = 0;
+    moiTu = p.chua ? p.doc_den || 1 : 0; /* phòng nhắn riêng chưa đọc lần nào: mốc 0 vẫn phải có vạch */ chuaLuc = p.chua; dinh1 = true; nhay = 0;
     ve(G('[data-giua]'), html`<header class="cnb-dau" data-phong-dau></header><div data-ghim-tin></div><div class="cnb-cuon" data-cuon tabindex="-1"><div class="cnb-dau-dong" data-dau-dong></div><div class="cnb-dong-tin" data-tins role="log" aria-label="Tin nhắn"></div></div><button type="button" class="cnb-len" data-len hidden></button><button type="button" class="cnb-xuong" data-xuong hidden aria-label="Xuống tin mới nhất">${icon('xuong')}<span></span></button><div data-soan></div>`); vePhongDau();
     const kia = V.kia(p), c = G('[data-cuon]');
     o1 = NB.soan(G('[data-soan]'), { ma: 'p' + pid, ai: () => S.phong.get(pid)?.tv.map(v => v[0]) || [], nhom: p.kieu === 'nhom', goi: camUng() ? 'Nhắn tin' : `Nhắn ${p.kieu === 'nhom' ? 'vào ' + p.ten : kia === S.toi ? 'cho chính mình' : 'cho ' + V.ten(kia)}`, ngung: p.kieu === 'rieng' && V.ng(kia).nghi ? 'Người này không còn dùng CRM nên không nhận được tin.' : '',
@@ -152,7 +153,7 @@
   /* Đã xem: chỉ khi thật sự đang nhìn cuối cuộc trò chuyện */
   const xemRoi = tre(() => {
     const p = S.phong.get(S.p), d = S.tin.get(S.p), t = d?.ds.filter(so).at(-1); if (!p || !t || d.sau || d.b || !dinh1 || !hienMan() || !document.hasFocus() || t.id <= p.doc_den) return;
-    p.doc_den = t.id; chuaLuc = 0; p.chua = p.nhac = 0; NB.veDs(); goi('xem', { p: p.id, den: t.id }).then(r => { NB.datSo(r.so); NB.veDs(); App.TB?.tai(); }).catch(() => { p.doc_den = 0; });
+    const cu = [p.doc_den, p.chua, p.nhac]; p.doc_den = t.id; chuaLuc = 0; p.chua = p.nhac = 0; NB.veDs(); goi('xem', { p: p.id, den: t.id }).then(r => { NB.datSo(r.so); NB.veDs(); App.TB?.tai(); }).catch(() => { [p.doc_den, p.chua, p.nhac] = cu; NB.veDs(); }); /* chưa báo được: để lại số, lượt nhận tin sau báo lại */
   }, 250);
 
   /* ---------- Gửi, thả icon ---------- */
@@ -201,17 +202,17 @@
   NB.viecMoi = () => xx === 'viec' && veXem(true);
   const veXem = async giu => {
     const x = xx, g = G('[data-giua]'), dau = (ten, them = '') => html`<header class="cnb-dau"><button type="button" class="nut-icon cnb-lui" data-lui aria-label="Quay lại danh sách">${icon('trai')}</button><div class="cnb-dau-ten"><span><b>${ten}</b></span></div>${them}</header>`;
-    if (!giu) trangX = 1; const TEN = { cd: 'Chủ đề của tôi', viec: 'Việc được giao', tb: 'Thông báo CRM' }[x];
+    if (!giu) trangX = 1; const muc = cua + trangX, cu = () => xx !== x || muc !== cua + trangX, /* đã bấm sang mục, trang khác: bỏ lượt về muộn */ TEN = { cd: 'Chủ đề của tôi', viec: 'Việc được giao', tb: 'Thông báo CRM' }[x];
     if (!giu) ve(g, html`${dau(TEN)}<div class="cnb-cuon"><p class="mo cnb-khong">Đang tải</p></div>`);
     try {
       if (x === 'cd') {
-        const r = await goi(`chu-de-cua-toi?da=${NB.MA}&trang=${trangX}`); if (xx !== x) return; const y = $('.cnb-cuon', g)?.scrollTop || 0;
+        const r = await goi(`chu-de-cua-toi?da=${NB.MA}&trang=${trangX}`); if (cu()) return; const y = $('.cnb-cuon', g)?.scrollTop || 0;
         ve(g, html`${dau(TEN)}<div class="cnb-cuon"><div class="cnb-the-ds">${r.ds.length ? r.ds.map(({ goc: t, cuoi, chua }) => { const p = S.phong.get(t.p); return p ? html`<button type="button" class="cnb-the ${chua ? 'moi' : ''}" data-mo-cd="${t.id}" data-tp="${t.p}"><small>${V.tenPhong(p)}</small><span class="cnb-the-goc">${V.dd(t.tk_id)}<span><b>${V.ten(t.tk_id)}</b><span>${V.gon(t)}</span></span></span><span class="cnb-the-tl">${V.dd(cuoi.tk_id, 'be')}<span><b>${cuoi.tk_id === S.toi ? 'Bạn' : V.ten(cuoi.tk_id)}</b> ${V.gon(cuoi)}</span><time>${V.luc(cuoi.luc)}</time></span><em>${chua ? `${chua} trả lời mới` : `${t.tl?.n || 0} trả lời`}</em></button>` : ''; }) : trong('Chưa có chủ đề nào', 'Bấm nút Chủ đề ở một tin để bàn riêng về tin đó, cả nhóm vẫn theo dõi được.')}</div>${trangX > 1 || r.con ? html`<div class="cnb-qua-trang"><button type="button" class="nut be" data-qua="-1" ${trangX > 1 ? '' : 'disabled'}>Trang trước</button><button type="button" class="nut be" data-qua="1" ${r.con ? '' : 'disabled'}>Trang sau</button></div>` : ''}</div>`); $('.cnb-cuon', g).scrollTop = y;
       } else if (x === 'viec') {
-        const moi = soDong(), [r, ph] = await Promise.all([goi(`viec?cua=${cua === 'giao' ? 'giao' : 'toi'}&xong=${cua === 'xong' ? 1 : 0}&trang=${trangX}&moi=${moi}&da=${NB.MA}`), App.TB.goi(`viec/gon?cua=${cua === 'giao' ? 'giao' : 'toi'}${cua === 'xong' ? '&xong=1' : ''}`)]); if (xx !== x) return; const y = $('.cnb-cuon', g)?.scrollTop || 0; S.viec = r.ds = r.ds.filter(t => t.viec);
+        const moi = soDong(), [r, ph] = await Promise.all([goi(`viec?cua=${cua === 'giao' ? 'giao' : 'toi'}&xong=${cua === 'xong' ? 1 : 0}&trang=${trangX}&moi=${moi}&da=${NB.MA}`), App.TB.goi(`viec/gon?cua=${cua === 'giao' ? 'giao' : 'toi'}${cua === 'xong' ? '&xong=1' : ''}`)]); if (cu()) return; const y = $('.cnb-cuon', g)?.scrollTop || 0; S.viec = r.ds = r.ds.filter(t => t.viec);
         ve(g, html`${dau(TEN, ph.quan_ly ? html`<button type="button" class="nut chinh cnb-nut-giao" data-giao-viec>${icon('them')}Giao việc</button>` : '')}<div class="cnb-cuon"><div class="cnb-loc-viec"><div class="tab" role="group" aria-label="Lọc việc">${[['toi', 'Tôi cần làm'], ['giao', 'Tôi giao'], ['xong', 'Đã xong']].map(([k, t]) => html`<button type="button" data-cua="${k}" aria-pressed="${String(k === cua)}">${t}</button>`)}</div>${phanTrang({ tong: r.tong, trang: trangX, moi })}</div>${trangX === 1 && ph.ds.length ? html`<h2 class="cnb-muc-viec">Phiếu việc <small>${ph.tong}</small></h2><div class="cnb-the-ds">${ph.ds.map(V.phieu)}${ph.tong > ph.ds.length ? html`<button type="button" class="nut" data-het-phieu>Xem đủ ${ph.tong} phiếu việc</button>` : ''}</div>${r.ds.length ? html`<h2 class="cnb-muc-viec">Giao nhanh trong chat <small>${r.tong}</small></h2>` : ''}` : ''}<div class="cnb-the-ds">${r.ds.length ? r.ds.map(t => { const p = S.phong.get(t.p); return p ? html`<div class="cnb-the" data-tin="${t.id}"><small>${V.ten(t.viec.boi)} giao trong ${p.kieu === 'nhom' ? p.ten : 'tin nhắn riêng'}, ${V.luc(t.luc)}<button type="button" data-toi-tin="${t.id}" data-tp="${t.p}">Mở trong chat</button></small>${V.theViec(t)}</div>` : ''; }) : ph.ds.length ? '' : trong(cua === 'toi' ? 'Bạn không còn việc nào' : cua === 'giao' ? 'Bạn chưa giao việc nào còn dở' : 'Chưa có việc nào xong', ph.quan_ly ? 'Bấm Giao việc ở góc trên, hoặc nút Giao việc ở ô soạn tin.' : 'Việc được giao sẽ hiện ở đây và ở chuông.')}</div></div>`); $('.cnb-cuon', g).scrollTop = y;
       } else if (x === 'tb') {
-        const moi = 20, r = await App.TB.goi(`tb?loc=tat&moi=${moi}&trang=${trangX}`); if (xx !== x) return; S.tb = r.ds;
+        const moi = 20, r = await App.TB.goi(`tb?loc=tat&moi=${moi}&trang=${trangX}`); if (cu()) return; S.tb = r.ds;
         ve(g, html`${dau(TEN, r.chua ? html`<button type="button" class="nut be" data-doc-het>Đánh dấu đã đọc</button>` : '')}<div class="cnb-cuon">${r.tong > moi ? html`<div class="cnb-loc-viec">${phanTrang({ tong: r.tong, trang: trangX, moi, coTrang: [20] })}</div>` : ''}<div class="cnb-tb" data-tb>${r.ds.length ? App.TB.nhom(r.ds) : trong('Chưa có thông báo nào', 'Khách mới, đơn vướng, việc cần làm từ CRM sẽ hiện ở đây.')}</div></div>`); App.TB.dat(r); App.TB.gan($('[data-tb]', g), () => S.tb, roi => roi || veXem(true));
       }
     } catch (e) { if (xx === x && !giu) ve($('.cnb-cuon', g), trong('Chưa tải được', e.message, html`<button type="button" class="nut" data-lai-x>Thử lại</button>`)); }
