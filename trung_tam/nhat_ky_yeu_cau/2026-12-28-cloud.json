@@ -896,5 +896,29 @@
     "ten": "ban-cat/len.sh"
    }
   ]
+ },
+ {
+  "id": "cloud-2812-sao-lau",
+  "luc": "2026-12-28T23:27",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2026-12-28T23:27",
+  "hoi": "nãy giờ bạn làm gì sao lâu thế",
+  "ket_qua": "Đã báo việc đã làm, việc đang chạy và việc cần chủ dự án quyết.",
+  "loai_vd": "cho",
+  "van_de": "Làm liền một mạch, ít báo giữa chừng.",
+  "giai_phap": "Xong từng phần thì báo ngay.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T23:27"
+   }
+  ],
+  "tham_chieu": []
  }
 ]
