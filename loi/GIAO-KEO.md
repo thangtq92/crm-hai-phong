@@ -370,7 +370,7 @@ Quyền: xem gợi ý cần `cd_gia` hoặc `don`; tiền, nhà cung cấp, phi�
 - GET `/api/nhap_hang` {tt: ''|can|thieu_ncc|chua_ro|dang_ve, q, trang, moi_trang} -> {bat, co, luc, cu, chua_nhap, loi, luat, ngay_ban, so_ngay, biet, dem, sl, tong, trang, ds:[{ma, ten, ncc, lac, thieu, tt, ban, tb, sl, ngay, tien?, bt:[{mau, size, ban, no, dang_dat, tb, ngay, bo, la, sl, tt}]}], ncc?, ds_ncc?}. `tien` null là thiếu giá vốn. Mục có dấu ? chỉ trả cho `cd_gia`.
 - GET `do` -> {co, het_hang:{ngay, ds:[{ma, ten, so, biet, het, thieu}]}, nam_lau:{du, ngay, so_ma, so, chua_ro, tien?, thieu_von?, ds}}; chưa đủ 60 ngày đơn thì `du` false kèm `tu_ngay`.
 - POST `luat` {du_phong, ban_them}. GET `ncc` {trang, moi_trang}; POST `ncc/luu` {id?, ten, cho_ngay, toi_thieu, ghi_chu} -> {id}; POST `ncc/gan` {ncc hoặc trống, ma:[]} -> {so}.
-- GET `phieu` {tt: nhap|duyet|ve|bo, trang, moi_trang}; GET `phieu/mot` {id}. POST `phieu/soan` {ncc} -> {id}, mỗi nhà cung cấp một phiếu chờ duyệt, đã có thì 409; `phieu/sua` {id, ban, dong:[{id, sl}], ghi_chu} -> {ban}; `phieu/duyet` {id, ban}, bản cũ thì 409; `phieu/bo` {id}; `phieu/ve` {id}.
+- GET `phieu` {tt: nhap|duyet|ve|bo, trang, moi_trang}; GET `phieu/mot` {id}. POST `phieu/soan` {ncc} -> {id}, mỗi nhà cung cấp một phiếu chờ duyệt, đã có thì 409; `phieu/sua` {id, ban, dong:[{id, sl}], ghi_chu} -> {ban}; `phieu/duyet` {id, ban}, `phieu/bo` {id, ban}, bản cũ thì 409; `phieu/ve` {id}.
 
 ## Phòng Media (`/api/media/...`, màn `phong-media`)
 Quyền: đọc cần `phong-media`; ghi cần `media_ghi` hoặc `media_duyet`; duyệt cần `media_duyet`. Dự án Dịch vụ: không có `xem_het` thì chỉ thấy video mình tạo, giữ, được giao. Bảng `md_*` khai ở `crm/media.py`.

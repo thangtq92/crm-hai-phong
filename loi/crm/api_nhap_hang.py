@@ -133,7 +133,7 @@ def duyet(x):
 
 @route('POST', GOC + '/phieu/bo', quyen=SUA)
 def bo(x):
-    np.bo(x.db, x.user['id'], _id(x))
+    np.bo(x.db, x.user['id'], _id(x), doc_int(x.body.get('ban'), 'Bản phiếu', 1))
     return {}
 
 

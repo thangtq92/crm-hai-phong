@@ -136,7 +136,7 @@ const NhapHang = (() => {
         const xong = async (nut, viec, chu) => { if (await App.lam(nut, viec) === false) return; App.toast(chu); dlg.dong(); App.lamMoi(); };
         on(dlg, 'click', '[data-luu-so]', b => xong(b, () => luuSo(dlg), 'Đã lưu phiếu'));
         on(dlg, 'click', '[data-ve]', b => xong(b, () => api.post(G + '/phieu/ve', { id }), 'Đã ghi hàng về'));
-        on(dlg, 'click', '[data-bo]', async b => { if (await App.hoi('Bỏ phiếu này?', { nut: 'Bỏ phiếu', nguy: true, giaiThich: 'Phiếu vẫn còn trong danh sách Đã bỏ.' })) xong(b, () => api.post(G + '/phieu/bo', { id }), 'Đã bỏ phiếu'); });
+        on(dlg, 'click', '[data-bo]', async b => { if (await App.hoi('Bỏ phiếu này?', { nut: 'Bỏ phiếu', nguy: true, giaiThich: 'Phiếu vẫn còn trong danh sách Đã bỏ.' })) xong(b, () => api.post(G + '/phieu/bo', { id, ban }), 'Đã bỏ phiếu'); });
       },
     });
   }

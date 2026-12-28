@@ -44,8 +44,7 @@ def luu_ncc(db, uid, id_, d):
         sua(db, 'nh_ncc', id_, d)
     else:
         id_ = chen(db, 'nh_ncc', d)
-    so = lambda v, chu: 'chưa có' if v is None else f'{v} {chu}'
-    nhat_ky(db, uid, 'Lưu nhà cung cấp', f"{d['ten']}: chờ hàng {so(d['cho_ngay'], 'ngày')}, nhập tối thiểu {so(d['toi_thieu'], 'món')}")
+    nhat_ky(db, uid, 'Lưu nhà cung cấp', f'Nhà cung cấp số {id_}')  # người xem nhật ký có thể không có quyền giá: không ghi tên, điều kiện
     return id_
 
 
@@ -59,7 +58,7 @@ def gan(db, uid, ncc, ma):
         db.executemany('INSERT INTO nh_ma(ma,ncc) VALUES(?,?) ON CONFLICT(ma) DO UPDATE SET ncc=excluded.ncc', [(m, ncc) for m in sorted(co)])
     else:
         db.executemany('DELETE FROM nh_ma WHERE ma=?', [(m,) for m in sorted(co)])
-    nhat_ky(db, uid, 'Đặt nhà cung cấp cho mã', f"{n['ten'] if n else 'Bỏ gán'}: {', '.join(sorted(co))}")
+    nhat_ky(db, uid, 'Đặt nhà cung cấp cho mã', f"{f'Nhà cung cấp số {ncc}' if n else 'Bỏ gán'}: {', '.join(sorted(co))}")
     return len(co)
 
 
@@ -86,7 +85,7 @@ def soan(db, uid, ncc, dong):
     pid = chen(db, 'nh_phieu', dict(ncc=ncc, cho_ngay=n['cho_ngay'], toi_thieu=n['toi_thieu'], tao_boi=uid, tao_luc=bay_gio()))
     db.executemany('INSERT INTO nh_dong(phieu,ma,mau,size,goi_y,sl,ton,tb,ngay_het) VALUES(?,?,?,?,?,?,?,?,?)',
                    [(pid, d['ma'], d['mau'], d['size'], d['sl'], d['sl'], d['ban'], d['tb'], d['ngay']) for d in dong])
-    nhat_ky(db, uid, 'Soạn phiếu đặt hàng', f"Phiếu {pid}, {n['ten']}, {len(dong)} màu, size")
+    nhat_ky(db, uid, 'Soạn phiếu đặt hàng', f"Phiếu {pid}, {len(dong)} màu, size")
     return pid
 
 
@@ -103,35 +102,35 @@ def _phieu(db, id_, tt, ban=None):
 
 def sua_phieu(db, uid, id_, ban, sl, ghi_chu):
     """sl = {id dòng: số lượng}. Dòng không thuộc phiếu này thì từ chối cả lượt."""
-    p = _phieu(db, id_, ('nhap',), ban)
+    _phieu(db, id_, ('nhap',), ban)
     co = {r[0] for r in db.execute('SELECT id FROM nh_dong WHERE phieu=?', (id_,))}
     if not set(sl) <= co:
         raise Loi('Có dòng không thuộc phiếu này')
     db.executemany('UPDATE nh_dong SET sl=? WHERE id=? AND phieu=?', [(n, d, id_) for d, n in sl.items()])
     sua(db, 'nh_phieu', id_, dict(ghi_chu=ghi_chu, ban=ban + 1))
-    nhat_ky(db, uid, 'Sửa phiếu đặt hàng', f"Phiếu {id_}, {p['ten']}")
+    nhat_ky(db, uid, 'Sửa phiếu đặt hàng', f"Phiếu {id_}")
     return ban + 1
 
 
 def duyet(db, uid, id_, ban):
-    p = _phieu(db, id_, ('nhap',), ban)
+    _phieu(db, id_, ('nhap',), ban)
     if not db.execute('SELECT 1 FROM nh_dong WHERE phieu=? AND sl>0', (id_,)).fetchone():
         raise Loi('Phiếu chưa có món nào có số lượng')
     db.execute('UPDATE nh_dong SET gia_von=(SELECT NULLIF(s.gia_von,0) FROM san_pham s WHERE s.ma=nh_dong.ma) WHERE phieu=?', (id_,))
     sua(db, 'nh_phieu', id_, dict(tt='duyet', chot_boi=uid, chot_luc=bay_gio(), ban=ban + 1))
-    nhat_ky(db, uid, 'Duyệt phiếu đặt hàng', f"Phiếu {id_}, {p['ten']}. CRM không gửi cho nhà cung cấp")
+    nhat_ky(db, uid, 'Duyệt phiếu đặt hàng', f"Phiếu {id_}. CRM không gửi cho nhà cung cấp")
 
 
-def bo(db, uid, id_):
-    p = _phieu(db, id_, ('nhap', 'duyet'))
+def bo(db, uid, id_, ban):
+    p = _phieu(db, id_, ('nhap', 'duyet'), ban)
     sua(db, 'nh_phieu', id_, dict(tt='bo', ban=p['ban'] + 1))
-    nhat_ky(db, uid, 'Bỏ phiếu đặt hàng', f"Phiếu {id_}, {p['ten']}")
+    nhat_ky(db, uid, 'Bỏ phiếu đặt hàng', f"Phiếu {id_}")
 
 
 def da_ve(db, uid, id_):
     p = _phieu(db, id_, ('duyet',))
     sua(db, 'nh_phieu', id_, dict(tt='ve', ban=p['ban'] + 1))
-    nhat_ky(db, uid, 'Hàng của phiếu đặt đã về', f"Phiếu {id_}, {p['ten']}")
+    nhat_ky(db, uid, 'Hàng của phiếu đặt đã về', f"Phiếu {id_}")
 
 
 # Phiếu đã duyệt giữ giá vốn lúc duyệt, phiếu đang soạn theo giá vốn đang khai. tien chỉ cộng món có giá vốn, thieu_von là số mã còn thiếu

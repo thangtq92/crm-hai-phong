@@ -10,5 +10,5 @@
 input.nh-sl { width: 72px; text-align: right; }
 @media (max-width: 860px) {
   .nh-ncc { grid-template-columns: minmax(0, 1fr) auto; } .nh-ncc > .nut { grid-column: 1 / -1; min-height: 44px; } .nh-luat .nut-chu { min-height: 44px; } .nh-tick { width: 44px; }
-  .nh-ct :is(th, td) { padding: 7px 4px; } .bang.the .nh-ct :is(thead, tbody) tr { display: table-row; padding: 0; border: 0; box-shadow: none; background: none; } .bang.the .nh-ct td { padding: 7px 4px !important; border-bottom: 1px solid var(--vien); } .bang.the .nh-ct td.phai-chu { text-align: right; } .bang.the .nh-ct tbody { display: table-row-group; } .bang.the .nh-ct thead { display: table-header-group; } .bang.the .nh-ct td { display: table-cell; } .bang.the .nh-ct { display: table; }
+  .nh-ct :is(th, td) { padding: 7px 4px; } .nh-ct thead th { white-space: normal; } .bang.the .nh-ct :is(thead, tbody) tr { display: table-row; padding: 0; border: 0; box-shadow: none; background: none; } .bang.the .nh-ct td { padding: 7px 4px !important; border-bottom: 1px solid var(--vien); } .bang.the .nh-ct td.phai-chu { text-align: right; } .bang.the .nh-ct tbody { display: table-row-group; } .bang.the .nh-ct thead { display: table-header-group; } .bang.the .nh-ct td { display: table-cell; } .bang.the .nh-ct { display: table; }
 }
