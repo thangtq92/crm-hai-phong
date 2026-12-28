@@ -3,8 +3,8 @@ ten: Xử lý khiếu nại và sự cố
 hoi: Khách phàn nàn sản phẩm thì làm gì trước?
 tom: Ghi phiếu sự cố để việc bán hàng tạm dừng, có người chịu trách nhiệm và không ai gọi mời khách mua thêm.
 ai: sale, cskh, truong_nhom
-man: khach
-tep: loi/crm/api_su_co.py, loi/web/js/ho-so.js, loi/crm/rules.py
+man: khach, so-khieu-nai
+tep: loi/crm/api_su_co.py, loi/crm/loi_lo.py, loi/web/js/so-khieu-nai.js, loi/web/js/ho-so.js, loi/crm/rules.py
 tiep: do-cham-lai, mot-ngay-voi-crm
 ---
 Khách đang bực mà vẫn nhận cuộc gọi mời mua thêm thì rất dễ mất hẳn. Ghi phiếu sự cố là để cả nhóm biết: lúc này lo cho khách trước, chưa bán.
@@ -28,6 +28,11 @@ ngay | Ngày xảy ra | Ngày khách gặp chuyện, không phải ngày khách 
 ta | Khách gặp chuyện gì | Ghi đúng lời khách: bị sao, từ lúc nào, khách muốn gì.
 gui | [[Gửi quản lý]] | Bấm xong, phiếu chuyển cho quản lý.
 :::
+
+Hai ô cuối phiếu giúp tìm ra lô hàng bị lỗi:
+
+- [[Loại lỗi]]: chọn đúng loại, vì CRM đếm theo loại này để biết có cả lô bị lỗi hay không.
+- [[Mã lô hoặc đợt nhập]]: hỏi khách mã in trên hộp. Bấm vào ô thì có gợi ý các lô đã ghi.
 
 :::luu-y
 Chưa hứa mức đền bù khi quản lý chưa trả lời. Hẹn khách giờ gọi lại, rồi giữ đúng hẹn.
@@ -61,6 +66,16 @@ Lưu xong:
 - Khách trở lại trạng thái theo đơn của họ.
 - Lịch chăm còn hạn chạy lại. Mốc đã trôi qua không dồn lại một lúc.
 - Khách chưa có lịch nào thì CRM đặt việc hỏi thăm sau sự cố.
+
+## Nhiều khách cùng báo một lỗi
+
+Từ 3 khách khác nhau báo cùng một loại lỗi ở cùng một sản phẩm trong 7 ngày, quản lý nhận tin trên chuông. Màn [[Sổ khiếu nại]] cho thấy lỗi dồn vào lô nào và từng khách nói gì.
+
+1. Bấm [[Xem từng khách]] để đọc lời khách và mã lô.
+2. Cần dừng bán thì bấm [[Mở Sản phẩm để dừng bán]] rồi chọn ngừng bán. CRM chỉ báo, không tự dừng bán.
+3. Xong thì bấm [[Đã xử lý]] và ghi đã làm gì. Có thêm 3 khách báo nữa thì CRM báo lại.
+
+Loại lỗi Khác thì không được đếm chung, nên chỉ chọn khi không loại nào đúng.
 
 :::vi-du
 Chị Lan báo hộp hàng bị móp. Bạn xin lỗi, xin ảnh, ghi phiếu mức Nhẹ. Quản lý gọi trong ngày, gửi bù hộp mới. Chị nhận hàng thì quản lý kết thúc phiếu. Vài hôm sau bạn gọi hỏi thăm trước, chưa mời mua.

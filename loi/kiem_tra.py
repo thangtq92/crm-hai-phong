@@ -593,7 +593,7 @@ def he_thong(t):
     chu = {p: open(p, encoding='utf-8').read() for p in tep}
     bang = re.search(r'const NHOM_MAN = \[(.*?)\n\];', next(s for p, s in chu.items() if p.endswith('khoi-dong.js')), re.S).group(1)
     co = re.findall(r"'([a-z0-9-]+)'", bang)
-    man = {m for s in chu.values() for m in re.findall(r"App\.page\('([a-z0-9-]+)'", s)}
+    man = {m for s in chu.values() for m in re.findall(r"App\.page\('([a-z0-9-]+)'(?!, \{\s*ngoaiMenu: true)", s)}  # ngoaiMenu: màn mở từ màn khác, cố ý không lên menu
     ok('mọi màn có chỗ trong bảng thứ tự menu, không lặp', len(man) > 15 and man <= set(co) and len(co) == len(set(co)), man - set(co))
     for dau in ({'Content-Length': '-5'}, {'Content-Length': 'abc'}):
         c = http.client.HTTPConnection('127.0.0.1', t.port, timeout=10)

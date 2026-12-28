@@ -479,6 +479,7 @@ def xoa(x):
     for b in ('activities', 'tasks', 'incidents', 'chia_khach'):
         x.db.execute(f'DELETE FROM {b} WHERE customer_id=?', (cid,))
     x.db.execute('DELETE FROM xin_giam WHERE customer_id=?', (cid,))
+    x.db.execute('DELETE FROM ban_giao_muc WHERE customer_id=?', (cid,))
     # Bản lưu để hoàn tác đơn đã xóa có tên, số, địa chỉ khách: đi theo khách
     x.db.execute("DELETE FROM settings WHERE key LIKE 'don_xoa_%' AND json_extract(value,'$.don.customer_id')=?", (cid,))
     x.db.execute('DELETE FROM customers WHERE id=?', (cid,))

@@ -3,9 +3,9 @@
 /* Menu của mọi dự án, một nơi duy nhất quyết định thứ tự. Xếp theo dòng việc: việc trong ngày, đơn và kho, kéo khách về, chăm khách, xem số, rồi tới kết nối và cài đặt.
    Ghi cả màn riêng của dự án (Msmile); dự án không có màn nào thì chỗ đó tự bỏ qua. Màn mới chưa ghi ở đây thì vào cuối nhóm nó khai (nhom) */
 const NHOM_MAN = [
-  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly']],
+  ['Hằng ngày', ['dashboard', 'viec', 'ke-hoach', 'cho-duyet', 'phoi-hop', 'doi-ngu', 'cuoc-hop', 'rui-ro', 'bao-cao-tuan', 'chat-nb', 'tin-nhan', 'lich', 'tro-ly', 'ban-giao']],
   ['Hồ sơ dự án', ['ho-so-da', 'hop-dong', 'nguon-luc', 'skill', 'tri-thuc']],
-  ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho']],
+  ['Đơn và kho', ['don', 'hoan-hang', 'pos-hoan', 'san-pham', 'pos-kho', 'so-khieu-nai']],
   ['Marketing', ['chien-dich', 'lich-noi-dung', 'kpi', 'mkt-nghien-cuu', 'mkt-noi-dung', 'phong-media', 'mkt-quang-cao', 'dao-ads', 'ads-pos', 'phan-tich']],
   ['Chăm khách', ['khach', 'tien-trinh', 'khai-thac', 'chia-khach']],
   ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'cham-diem']],
@@ -175,7 +175,7 @@ App.mo = async () => {
 App._ve = async giuCuon => {
   const el = $('#trang'); if (!el || !App.me) return;
   const [id, qs] = location.hash.slice(1).split('?');
-  const mo = cacNhom().flatMap(n => n[1]), k = mo.includes(id) ? id : mo.length ? manDau(mo) : '', luot = ++_luot;
+  const mo = cacNhom().flatMap(n => n[1]), k = mo.includes(id) || App.pages[id]?.ngoaiMenu && App.duocVao(id) ? id : mo.length ? manDau(mo) : '', luot = ++_luot;
   $$('[data-nav]').forEach(a => a.dataset.nav === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('.ben a.muc[aria-current]')?.scrollIntoView({ block: 'nearest' }); /* menu dài: mục đang mở luôn trong tầm nhìn */
   $('[data-them-man]')?.toggleAttribute('aria-current', !$('.duoi [data-nav][aria-current]')); /* màn không có ở thanh dưới thì sáng nút Thêm */

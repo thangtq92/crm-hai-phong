@@ -528,16 +528,23 @@
         ${o('Sản phẩm', App.meta.san_pham.length ? chon('product', [...App.meta.san_pham.map(s => s.ten), 'Nhiều sản phẩm'], '', { rong: 'Chọn sản phẩm' }) : chu('product', ''), { bat: true })}
         ${o('Ngày xảy ra', oNgay('occurred', homNay(), { max: homNay() }), { bat: true })}
         ${o(chuSC().hoi, html`<textarea name="description" maxlength="2000" rows="3"></textarea>`, { ca: true, bat: true })}
-        ${chuSC().so_lo ? o('Số lô', html`<input name="lot" maxlength="100" autocomplete="off">`, { goi: 'In trên bao bì, để trống nếu chưa có' }) : ''}</div>`,
+        ${o('Loại lỗi', chon('loai_loi', [], '', { rong: 'Chọn loại lỗi' }), { bat: true })}
+        ${o('Mã lô hoặc đợt nhập', html`<input name="lot" maxlength="100" autocomplete="off" list="hs-lo"><datalist id="hs-lo"></datalist>`, { goi: chuSC().so_lo ? 'In trên bao bì, để trống nếu chưa có' : 'Ghi mã lô, hoặc ngày hàng về nếu biết' })}</div>`,
       luu: d => guiForm(dlg, async () => {
         if (!d.severity) throw new Error('Chọn mức độ');
         if (!d.product) throw new Error('Chọn sản phẩm');
+        if (!d.loai_loi) throw new Error('Chọn loại lỗi');
         if (!d.occurred || d.occurred > homNay()) throw new Error('Ngày xảy ra chưa đúng');
         if (!d.description) throw new Error(`Điền ô "${chuSC().hoi}"`);
         await api.post('/api/su_co/tao', { customer_id: khach.id, ...d });
         App.toast('Đã chuyển quản lý xử lý'); goiXong(xong);
       }),
     });
+    /* Loại lỗi, và các lô đã ghi cho sản phẩm vừa chọn để khỏi gõ mỗi người một kiểu */
+    const goiY = async () => { const d = await api.get('/api/su_co/lo', { product: $('[name=product]', dlg).value }).catch(e => App.toast(e.message, 'loi')); if (!d) return;
+      const l = $('[name=loai_loi]', dlg); if (l.options.length < 2) l.append(...d.loai.map(x => new Option(x, x)));
+      ve($('#hs-lo', dlg), d.ds.map(x => html`<option value="${x.lo}">${x.chu}</option>`)); };
+    goiY(); on(dlg, 'change', '[name=product]', goiY);
   };
 
   App.xongSuCo = (sc, xong) => {

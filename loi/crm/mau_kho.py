@@ -45,7 +45,7 @@ def xoa_het(db, giu=()):
     db.execute(f'DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
     for bang in ('don_xl', 'don_goi', 'don_chan'):  # số đơn mẫu sẽ được dùng lại cho đơn thật
         db.execute(f'DELETE FROM {bang} WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
-    for bang in ('activities', 'tasks', 'orders', 'incidents', 'xin_giam'):
+    for bang in ('activities', 'tasks', 'orders', 'incidents', 'xin_giam', 'ban_giao_muc'):
         db.execute(f'DELETE FROM {bang} WHERE customer_id IN {kh}')
     db.execute(f'DELETE FROM nhat_ky WHERE customer_id IN {kh}')
     db.execute(f'DELETE FROM xin_giam WHERE user_id IN {nv}')
@@ -57,6 +57,8 @@ def xoa_het(db, giu=()):
                       ('orders', 'created_by'), ('orders', 'duyet_boi'), ('nhat_ky', 'user_id'),
                       ('incidents', 'user_id'), ('incidents', 'assignee_id'), ('scores', 'reviewer_id'), ('xin_giam', 'reviewer_id')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')
+    db.execute(f'DELETE FROM ban_giao_muc WHERE phieu_id IN(SELECT id FROM ban_giao WHERE giao_id IN {nv} OR nhan_id IN {nv})')
+    db.execute(f'DELETE FROM ban_giao WHERE giao_id IN {nv} OR nhan_id IN {nv}')
     db.execute(f'DELETE FROM sessions WHERE user_id IN {nv}')
     db.execute('DELETE FROM users WHERE mau=1')
     if not du_an.DV:

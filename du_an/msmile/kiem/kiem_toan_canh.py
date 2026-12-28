@@ -48,6 +48,8 @@ db.commit()
 x = goi('/noi-bo/toan-canh', **ky); kq['fb'] = [so_tong(x['nay'], p.THAT, ky['tu'], ky['den']), x['ads_nguon']]
 s = goi('/noi-bo/so-ngay', tu=ky['tu'], den=ky['den'])['ngay'].values()
 kq['khop'] = [[x['nay'][k], sum(n[k] for n in x['nguoi']) + x['chua_gan'][k], sum(n[v] for n in s)] for k, v in (('tien', 'doanh_so'), ('don', 'don_moi'))]
+m, t = du_an.luat().ads_ma(db, 'bd1', ng(-11), ng(0)), p.tinh(db, ng(-11), ng(0), {'ma': 'BD1'}, cap='ma')['tong']
+kq['mot_ma'] = [[m['chi'], m['dt'], m['don']], [t['chi'], t['dt'], t['don']], du_an.luat().ads_ma(db, 'KHONGCO', ng(-11), ng(0))]
 db.execute("UPDATE fb_qc_ngay SET nguon='pos'"); kq['tam'] = goi('/noi-bo/toan-canh', **ky)['ads_nguon']
 print(json.dumps(kq))"""
 
@@ -72,6 +74,7 @@ ok('tái mua đếm trên bảng đơn, mẫu số riêng', (nay['don_dem'], nay
 ok('kỳ nằm trọn trong bảng cũ: không biết tiền giảm', d['cu']['nay']['giam'] is None and nay['giam'] == 6000, (d['cu']['nay'], nay['giam']))
 ok('kỳ có ngày nằm trong bảng cũ: không đoán số đã giao, hoàn, hủy', all(nay[k] is None for k in ('da_giao', 'da_thu', 'hoan', 'tien_hoan', 'huy', 'tien_huy')), nay)
 ok('chưa có bảng Ads nào thì None', nay['ads'] is None and nay['hoa_hong'] is None and a['ads_nguon'] == '', nay)
+ok('trang một sản phẩm: quảng cáo của mã bằng màn Phân tích Ads lọc mã đó', d['mot_ma'][0] == d['mot_ma'][1] and d['mot_ma'][0][0] > 0 and d['mot_ma'][2] is None, d['mot_ma'])
 ok('chỉ có Google Sheet: khớp tổng của màn Phân tích Ads', all(x == y for x, y in d['sheet'][:2]) and 'Google Sheet' in d['sheet'][2] and d['sheet'][0][0][0] > 0 and d['sheet'][0][0][2] > 0, d['sheet'])
 ok('có Facebook: khớp tổng của màn Ads từ POS, Facebook', d['fb'][0][0] == d['fb'][0][1] and d['fb'][0][0][2] > 0, d['fb'])
 ok('nói rõ nguồn, giờ cập nhật, kỳ trước khác nguồn', d['fb'][1].startswith('Facebook, cập nhật 10:20') and 'Kỳ trước: Google Sheet' in d['fb'][1] and d['tam'].startswith('Chi phí tạm từ POS Cake'), (d['fb'][1], d['tam']))

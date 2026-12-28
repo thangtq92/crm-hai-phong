@@ -38,7 +38,7 @@ XUNG_HO = ['Chị', 'Anh', 'Cô', 'Chú', 'Bác', 'Ông', 'Bà', 'Em']
 DON_TT = ['Chờ giao', 'Đang giao', 'Giao thành công', 'Hủy đơn', 'Hoàn hàng']
 # Mốc nhắc: {số ngày: tên việc}. Follow tính từ ngày tư vấn đầu, CSKH tính từ ngày khách nhận hàng
 MOC_FOLLOW, MOC_CSKH = D['moc_follow'], D['moc_cskh']
-CAI_DAT = {'giam_toi_da_sale': 0, 'so_don_trung_thanh': 3, 'so_lan_goi_nho': 3,
+CAI_DAT = {'giam_toi_da_sale': 0, 'so_don_trung_thanh': 3, 'so_lan_goi_nho': 3, 'ban_giao_mo_khach': 0,
            'chinh_sach_uu_dai': '', 'chinh_sach_doi_tra': '', 'chinh_sach_giao_hang': '', **D['cai_dat']}
 
 # Thêm trường mới: chỉ cần thêm cột vào đây (phải có DEFAULT nếu NOT NULL), lần mở sau phần mềm tự thêm vào dữ liệu cũ.
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS nguon_chay(id INTEGER PRIMARY KEY, nguon TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS incidents(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER, assignee_id INTEGER,
   product TEXT NOT NULL, lot TEXT DEFAULT '', occurred TEXT NOT NULL, severity TEXT NOT NULL, description TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'Đang xử lý', resolution TEXT DEFAULT '', prev_status TEXT DEFAULT '',
-  created TEXT NOT NULL, resolved_at TEXT DEFAULT '');
+  created TEXT NOT NULL, resolved_at TEXT DEFAULT '', loai_loi TEXT NOT NULL DEFAULT '', ma TEXT NOT NULL DEFAULT '');
 CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, reviewer_id INTEGER, call_code TEXT DEFAULT '',
   call_date TEXT NOT NULL, points TEXT NOT NULL DEFAULT '{}', comments TEXT NOT NULL DEFAULT '{}',
   violation TEXT NOT NULL DEFAULT 'Chưa xác nhận', total INTEGER NOT NULL DEFAULT 0, rank TEXT NOT NULL DEFAULT 'Chưa chấm đủ',
