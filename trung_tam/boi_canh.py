@@ -4,7 +4,7 @@ import json
 from . import nen
 from .nen import Loi, route
 
-# Nơi có bối cảnh 3D và mã các cảnh, khớp với vp-boi-canh.js, bo-nao-canh.js (kiem/boi_canh_kiem.py so hai bên)
+# Nơi có bối cảnh 3D và mã các cảnh, khớp với vp-boi-canh.js, bo-nao-canh.js (kiem/vp_phong_kiem.py so hai bên)
 CANH = {'van-phong': ('ngang', 'thap', 'co', 'cang', 'dem', 'ho', 'doi'),
         'bo-nao': ('dem', 'may', 'sao', 'nuoc', 'ngan-ha', 'hanh-tinh')}
 
