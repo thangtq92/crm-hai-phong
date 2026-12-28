@@ -265,8 +265,9 @@
   "trung_tam/web/js/tong-quan.js": "22eae8c7fe10",
   "trung_tam/toan_canh.py": "943ea7ad5a8a",
   "trung_tam/tai_khoan.py": "7fd2925b5074",
-  "trung_tam/web/js/vp-khung.js": "781197f4b8c1",
+  "trung_tam/web/js/vp-khung.js": "d1a1e922a90b",
   "trung_tam/web/js/vp-phong.js": "14850350485b",
+  "trung_tam/web/js/vp-boi-canh.js": "689ffa46c178",
   "trung_tam/van_phong.py": "7ae11cded43f",
   "trung_tam/vp_phong.py": "8b79aadce074",
   "trung_tam/viec_nhac.py": "8e2629f4283c"
