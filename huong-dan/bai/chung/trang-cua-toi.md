@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py, trung_tam/hoi_tham.py, trung_tam/web/js/hoi-tham.js
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -51,6 +51,20 @@ Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên k
 
 :::luu-y
 Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.
+:::
+
+## Hỏi thăm hằng tháng
+
+Công ty bật phần này và có đợt đang mở thì đầu trang có dải [[Hỏi thăm]]. Bấm [[Trả lời]], chọn mức 1 tới 5 cho ba câu, viết góp ý nếu muốn rồi bấm [[Gửi]]. Mỗi đợt mở {{trung_tam/hoi_tham.py:MO_NGAY}} ngày, mỗi người gửi một lần.
+
+CRM không ghi ai trả lời thế nào. Kết quả chỉ hiện sau khi đợt đóng và khi có từ {{trung_tam/hoi_tham.py:NGUONG}} người trả lời, ít hơn thì mọi phiếu bị xóa. Phiếu gom đủ {{trung_tam/hoi_tham.py:NGUONG}} người mới lưu, nên nếu thấy lời mời hiện lại sau khi đã gửi thì nhờ bạn gửi lần nữa.
+
+:::luu-y
+Lãnh đạo đọc góp ý nguyên văn. Đừng ghi tên mình hay chuyện chỉ mình bạn biết.
+:::
+
+:::quan-ly
+Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]]. Chủ hệ thống và Giám đốc mở đợt, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
 :::
 
 ## Chỗ ghi chữ Mẫu là gì
