@@ -128,7 +128,7 @@ class Nguoi:
 # ---------- Danh sách route lấy thẳng từ mã, nên route mới tự vào ----------
 def lay_route(may, da):
     if da in ('tt', 'dt'):  # dt: cổng đối tác, sổ đường riêng
-        ma = "import sys,json;sys.path.insert(0,'.');import trung_tam.may_chu as m;print('@@'+json.dumps(" + ('[[*k,v[1],bool(v[2]),bool(v[3])] for k,v in m.ROUTES.items()]' if da == 'tt' else '[[*k,v[1]] for k,v in m.api_doi_tac.DUONG.items()]') + '))'
+        ma = "import sys,json;sys.path.insert(0,'.');import trung_tam.may_chu as m;print('@@'+json.dumps(" + ('[[*k,v[1],bool(v[2]),bool(v[3])] for k,v in m.ROUTES.items()]' if da == 'tt' else '[[*k,v[1]] for k,v in m.cong_dt.DUONG.items()]') + '))'
         cwd, them = may.goc, {'HP_DU_LIEU': os.path.join(may.tam, 'trong')}
     else:
         ma = "import json,server as s;print('@@'+json.dumps([[*k,v[1],bool(v[2]),k in s.MO] for k,v in s.ROUTES.items()]))"

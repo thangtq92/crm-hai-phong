@@ -148,3 +148,12 @@ def xem_nhu(x, ma, dt_id, viec, b):
     """Người quản lý xem đúng thứ khách sẽ thấy: cùng một cửa, cùng một câu trả lời, chỉ đọc."""
     da, kq = _phai_duoc(x, ma, dt_id)
     return du_an.goi(ma, 'GET', D.duong_xem({'dt_id': kq['dt']['id'], 'moc': kq['dt']['moc']}, viec, b))['kq'] | {'_ten_da': da['ten']}
+
+
+def dat_cong(uid, bat):
+    """Đóng thì mọi người phía khách bị đăng xuất ngay; link chưa dùng vẫn giữ tới hết hạn, bật lại dùng được."""
+    cai_dat_ht.dat('cong_dt', int(bat))
+    if not bat:
+        nen.db().execute('DELETE FROM dt_phien')
+    nhat_ky(uid, cai_dat_ht.VIEC, 'Mở cổng đối tác' if bat else 'Đóng cổng đối tác, đăng xuất mọi người phía khách')
+    return {'mo': bat}

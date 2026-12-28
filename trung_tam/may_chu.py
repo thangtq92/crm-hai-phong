@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_doi_tac, api_sao_luu, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, cong_dt, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 
@@ -167,7 +167,7 @@ class H(BaseHTTPRequestHandler):
                     self.doc_het(int(n))
                 return self.loi(*cam)
             if d.startswith('/dt/'):  # cổng đối tác: phiên, cookie, sổ đường riêng, không bao giờ xuống tới phần của nhân viên bên dưới
-                return api_doi_tac.phuc_vu(self, method, d, q, int(n))
+                return cong_dt.phuc_vu(self, method, d, q, int(n))
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
@@ -175,7 +175,7 @@ class H(BaseHTTPRequestHandler):
             if method == 'GET' and d in ('/admin', '/admin/'):
                 return self.quan_tri(d)
             if method == 'GET' and d in ('/doi-tac', '/doi-tac/'):
-                return self.tra(200, api_doi_tac.trang(), 'text/html; charset=utf-8')
+                return self.tra(200, cong_dt.trang(), 'text/html; charset=utf-8')
             if method == 'GET' and d == '/robots.txt':
                 return self.tra(200, man_hinh.ROBOTS.encode(), 'text/plain; charset=utf-8', cache='public, max-age=86400')
             if method == 'GET' and (m := man_hinh.tach(d, du_an.CAM)):
