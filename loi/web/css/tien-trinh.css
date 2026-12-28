@@ -32,15 +32,15 @@
 .tien-trinh-the { position: relative; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; padding: 8px 4px 9px 8px; background: var(--mat); border: 1px solid var(--vien); border-radius: var(--bo); font-size: var(--chu-nho); line-height: 1.5; cursor: pointer; }
 .tien-trinh-the:hover { border-color: var(--chinh-vien); box-shadow: var(--bong); } .tien-trinh-the[draggable] { cursor: grab; } .tien-trinh-the.nhac-len { opacity: .45; }
 .tien-trinh-the:focus-visible { outline-offset: -1px; }
-.tien-trinh-tin { flex: 1; min-width: 0; } .tien-trinh-tin > b { display: block; font-size: 14px; font-weight: 650; }
+.tien-trinh-tin { flex: 1; min-width: 0; } .tien-trinh-tin b.cat { display: block; font-size: 14px; font-weight: 650; }
 .tien-trinh-the.tre { border-left: 3px solid #d23a30; padding-left: 6px; }
 .tien-trinh-tre, .tien-trinh-nay { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px 0 4px; border-radius: 9px; background: var(--do-nhat); color: var(--do); font-size: 12px; font-weight: 650; line-height: 18px; white-space: nowrap; vertical-align: 1px; } .tien-trinh-tre .icon { width: 13px; height: 13px; } .tien-trinh-nay { padding: 0 7px; background: var(--vang-nhat); color: var(--vang); }
 .tien-trinh-han { font-weight: 600; } .tien-trinh-thieu { color: var(--vang); font-weight: 600; }
 .tien-trinh-chan { display: flex; justify-content: space-between; gap: 8px; color: var(--chu-mo); } .tien-trinh-chan b { flex: none; color: var(--chu); font-weight: 650; padding-right: 4px; }
-.tien-trinh-the .nut-icon { width: 28px; height: 28px; margin-top: -4px; } .tien-trinh-goi { display: none; } .tien-trinh-the [data-doi] .icon { stroke-width: 3; }
+.tien-trinh-the .nut-icon { width: 28px; height: 28px; margin-top: -4px; } .tien-trinh-the [data-doi] .icon { stroke-width: 3; }
 /* Nút đổi không đẩy dòng cuối: số tiền vẫn sát mép phải */
-.tien-trinh-the [data-doi] { position: absolute; top: 8px; right: 4px; } .tien-trinh-the:has([data-doi]) .tien-trinh-tin > b { padding-right: 26px; }
-.tien-trinh-tin { padding-right: 4px; } /* thẻ hẹp thì bớt số, luôn giữ nhãn nhà mạng */ .tien-trinh-sdt { display: flex; flex-wrap: wrap; gap: 0 6px; height: 18px; overflow: hidden; line-height: 18px; color: var(--chu-mo); } .tien-trinh-sdt .mang { margin: 0; }
+.tien-trinh-the [data-doi] { position: absolute; top: 8px; right: 4px; } .tien-trinh-the:has([data-doi]) .tien-trinh-tin > :first-child { padding-right: 26px; } @media (min-width: 861px) { .tien-trinh-the > .dd { display: none; } } /* thẻ hẹp: nhường chỗ cho số và nhãn nhà mạng */
+.tien-trinh-tin { padding-right: 4px; } .tien-trinh-sdt { display: flex; flex-wrap: wrap; height: 21px; overflow: hidden; line-height: 21px; color: var(--chu-mo); }
 .tien-trinh-nv .dd { width: 18px; height: 18px; margin-right: 4px; font-size: 9px; vertical-align: middle; position: relative; top: -1px; }
 @media (prefers-reduced-motion: no-preference) { .vua-doi { animation: tien-trinh-sang 1.6s ease-out; } } @keyframes tien-trinh-sang { from { background: var(--dong-nhat); border-color: var(--vang-hp); } }
 
@@ -66,8 +66,8 @@
   .trang-tien-trinh > .tien-trinh-bang { display: block; overflow: visible; min-height: 50vh; }
   .tien-trinh-cot { display: none; border-top: 0; background: none; } .tien-trinh-cot.chon { display: block; } .tien-trinh-ds { padding: 0; overflow: visible; }
   .tien-trinh-cot > header { display: block; padding: 0 2px 8px; } .tien-trinh-cot > header > :is(h2, .o-icon, .tien-trinh-so, .tien-trinh-tu, .tien-trinh-ty) { display: none; } .tien-trinh-cot > header p:not(:has(b, .tien-trinh-tre)) { display: none; }
-  .tien-trinh-the { align-items: center; gap: 0; margin-bottom: 8px; padding: 10px 4px 10px 12px; border-radius: var(--bo-to); font-size: 14px; } .tien-trinh-the:active { background: var(--chinh-nhat); } .tien-trinh-tin > b { font-size: 16px; } .tien-trinh-the > .dd { margin-right: 10px; }
-  .tien-trinh-the .nut-icon { width: 44px; height: 44px; margin: 0; } .tien-trinh-the .tien-trinh-goi { display: inline-grid; color: var(--chinh); } .tien-trinh-the [data-doi] { position: static; } .tien-trinh-the:has([data-doi]) .tien-trinh-tin > b { padding-right: 0; }
+  .tien-trinh-the { align-items: center; gap: 0; margin-bottom: 8px; padding: 10px 4px 10px 12px; border-radius: var(--bo-to); font-size: 14px; } .tien-trinh-the:active { background: var(--chinh-nhat); } .tien-trinh-tin b.cat { font-size: 16px; } .tien-trinh-the > .dd { margin-right: 10px; }
+  .tien-trinh-the .nut-icon { width: 44px; height: 44px; margin: 0; } .tien-trinh-the [data-doi] { position: static; } .tien-trinh-the:has([data-doi]) .tien-trinh-tin > :first-child { padding-right: 0; }
   .tien-trinh-rong { padding: 44px 20px; font-size: 15px; }
   .tien-trinh-nhan { display: block; padding: 8px 10px 6px; color: var(--chu-mo); font-size: 14px; }
   .menu:has(.tien-trinh-nhan) { max-height: 80dvh; overflow-y: auto; }

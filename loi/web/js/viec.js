@@ -23,7 +23,7 @@
     const ghi = App.co('ghi'), them = html`<button type="button" class="nut-icon" data-lam="them" aria-label="Thao tác khác với ${v.name}" aria-haspopup="menu">${icon('ba_cham')}</button>`;
     if (v.kind === 'giao' && App.co('don_tao')) return html`<button type="button" class="nut be viec-chinh" data-lam="don">${icon('xe')}${App.meta.don_ngoai ? 'Xem đơn' : 'Cập nhật đơn'}</button>${them}`;
     if (v.kind === 'su_co' || v.kind === 'giao') return html`<button type="button" class="nut be viec-chinh" data-lam="ho-so">Mở hồ sơ</button>${them}`;
-    return html`<a class="nut be viec-chinh" href="tel:${v.phone}" data-goi-k="${v.customer_id}" data-goi-v="${v.id}" data-lam="goi" aria-label="Gọi ${v.name}">${icon('goi')}<span>Gọi</span></a>
+    return html`<button type="button" class="nut be viec-chinh" data-lam="goi" aria-label="Gọi ${v.name}">${icon('goi')}<span>Gọi</span></button>
       ${ghi ? html`<button type="button" class="nut be" data-lam="ghi">Ghi<span> kết quả</span></button>` : ''}${them}`;
   };
   /* Nhãn hạn: đỏ là trễ, vàng là đến giờ, xanh đậm là hôm nay, xanh nhạt là sắp tới, xanh lá là xong */
@@ -32,12 +32,13 @@
       : v.uu === 'den_gio' ? ['chu-y', 'Đến giờ ' + v.gio] : [v.due === homNay() ? 'dang' : 'moi', v.gio ? 'Hẹn ' + v.gio : hanChu(v.due)];
     return html`<span class="tt so ${mau}" title="Hẹn ${v.gio} ${fmt.ngay(v.due)}">${chu}</span>`;
   };
+  const goiAi = v => ({ ten: v.name, id: v.customer_id, viec: ['giao', 'su_co'].includes(v.kind) ? 0 : v.id, dnc: v.dnc });
   const dong = (v, muc, caDoi) => {
     const l = loaiCua(v.kind), tien = muonLienHe(v), xong = muc === 'xong';
     const phu = xong ? [v.result || 'Đã xong'] : [v.so_lan_doi >= 2 && `Đã dời ${v.so_lan_doi} lần`, v.c_status, tien && 'Tiện: ' + tien].filter(Boolean);
     return html`<li class="viec-dong ${xong ? 'viec-da-xong' : ''}" data-viec="${v.id}">
       <span class="viec-mat" title="${l[1]}">${ddKhach(v)}<i class="viec-loai viec-l-${v.kind}">${icon(xong ? 'xong' : l[2])}</i></span>
-      <div class="viec-khach"><button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button><span class="so mo">${soMang(v.phone)}</span></div>
+      <div class="viec-khach">${tenGoi(html`<button type="button" class="viec-ten" data-lam="ho-so">${v.name}</button>`, v.phone, goiAi(v))}<span class="so mo">${soMang(v.phone, goiAi(v))}</span></div>
       <div class="viec-gi"><div><b title="${v.title}">${v.title}</b>${v.muc ? html`<span class="tt ${v.muc === 'Nhẹ' ? 'chu-y' : 'xau'}">${v.muc}</span>` : ''}</div><small class="mo" title="${tenNhom(v)}">${phu.join(' · ')}</small></div>
       <div class="viec-han">${hen(v, muc)}${caDoi ? html`<small class="mo viec-ai">${ddNV(v.owner_id)}<span>${v.owner_name || 'Chưa giao'}</span></small>` : ''}</div>
       ${xong ? '' : html`<div class="viec-nut">${nutViec(v)}</div>`}</li>`;
@@ -177,11 +178,8 @@
       const lam = {
         'ho-so': v => App.moKhach(v.customer_id),
         ghi: v => App.ghiNhan({ customer: khachCua(v), task: v }),
-        /* Điện thoại: gọi ngay bằng máy, quay lại thì hộp ghi kết quả tự mở (App.choGoi). Máy tính: mở trợ lý cuộc gọi */
-        goi: (v, b, e) => {
-          if (dienThoai.matches || !App.co('tro-ly')) return;
-          e.preventDefault(); moGoi(v);
-        },
+        /* Điện thoại: mở bảng chọn cách gọi, gọi xong quay lại thì hộp ghi kết quả tự mở (App.choGoi). Máy tính: mở trợ lý cuộc gọi */
+        goi: (v, b) => !dienThoai.matches && App.co('tro-ly') ? moGoi(v) : v.dnc ? App.toast('Khách đã từ chối liên hệ', 'loi') : App.bangGoi(b, { goiSo: soGon(v.phone), goiK: v.customer_id, goiV: v.id }),
         don: (v, b) => App.lam(b, async () => {
           const kh = await api.get('/api/khach/xem', { id: v.customer_id }), don = kh.don.find(x => x.id === v.order_id);
           if (!don) throw new Error('Không tìm thấy đơn của việc này');
@@ -252,7 +250,7 @@
     choGoi = null;
     if (c.di && App.me && $$('dialog[open]').at(-1) === c.hop) setTimeout(c.fn, 250);
   });
-  on(document, 'click', 'a[data-goi-k]', a => { if (!a.closest('dialog.hs')) App.choGoi(() => App.ghiNhan({ customer: { id: +a.dataset.goiK }, tuViec: +a.dataset.goiV || true })); });
+  document.addEventListener('goi-khach', e => { if (!e.target.closest?.('dialog.hs')) App.choGoi(() => App.ghiNhan({ customer: { id: e.detail.id }, tuViec: e.detail.viec || true })); });
 
   let ghiCho = null; /* kết quả "Không nghe máy" đang chờ vài giây để còn hoàn tác */
   const guiCho = () => ghiCho?.();
@@ -297,7 +295,7 @@
       tieuDe: 'Ghi kết quả: ' + c.name, huongDan: 'viec.ghi', rong: 'viec-hop',
       nut: 'Lưu kết quả',
       than: html`<div class="viec-ghi">
-        <div class="viec-dau"><p class="mo"><span class="so">${soMang(c.phone)}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
+        <div class="viec-dau"><p class="mo"><span class="so">${soMang(c.phone, { ten: c.name })}${t?.title ? ' · ' : ''}</span>${t?.title || ''}</p>${suCo ? '' : html`<button type="button" class="nut be" data-su-co>${App.chuSuCo().nut}</button>`}</div>
         <div role="radiogroup" data-bo-chon aria-label="Kết quả" class="viec-kq">${m.ket_qua.map((k, i) => html`<label class="the-chon"><input type="radio" name="result" value="${k}"><kbd>${i + 1}</kbd>${k}</label>`)}${chotDuoc ? html`<button type="button" class="nut viec-chot" data-chot>${icon('don')}Khách chốt đơn</button>` : ''}</div>
         ${o('Chi tiết cuộc gọi', html`<textarea name="note" rows="3" maxlength="2000" placeholder="Khách nói gì, hẹn gì, cần nhớ gì cho lần sau. Gõ được ngay trong lúc gọi"></textarea>`)}
         <div class="viec-sau" hidden><div class="nhac do" data-phan="tu-choi" role="alert" hidden>${icon('canh')}<span>Lưu xong sẽ dừng mọi lịch gọi, nhắn và chăm sóc khách này. Chỉ quản lý mở lại được.</span></div>

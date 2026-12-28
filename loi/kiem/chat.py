@@ -221,6 +221,13 @@ def kiem(t):
     s2.post('chat/xong', id='h-am', mo=True)
     ok('mở lại được', 'h-am' in ds(s2))
 
+    # Khách không liên hệ: số vẫn thấy, màn không cho bấm gọi
+    so_nong = q("SELECT sdt FROM chat_hoi WHERE id='h-nong'")[0][0]
+    ok('khách thường thì gọi được', so_nong and s1.get('chat/xem', id='h-nong')[1]['khong_goi'] is False)
+    q('INSERT INTO chan_so(phone,created) VALUES(?,?)', so_nong, '2026-01-01')
+    ok('số đã từ chối liên hệ thì báo không gọi', s1.get('chat/xem', id='h-nong')[1]['khong_goi'] is True)
+    q('DELETE FROM chan_so WHERE phone=?', so_nong)
+
     # ---------- AI ----------
     ok('chưa bật AI thì không đọc', s1.post('chat/doc_ai', id='h-nong')[0] == 400 and g.ai == [])
     x = s1.get('chat/xem', id='h-nong')[1]

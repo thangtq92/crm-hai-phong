@@ -103,7 +103,8 @@ def _phieu(x, ky, dk, a):
     tong = x.db.execute(f'SELECT COUNT(*) {bang}', a).fetchone()[0]
     trang, gh = _mot_trang(x, tong)
     ds = rows(x.db.execute(f"""SELECT p.ma, p.so, p.tt, p.goc_so, p.doi_so, p.ly_do, p.hang, p.so_mon, p.tien, p.phi, p.tao, p.xong, g.order_id goc_id, h.order_id doi_id, o.customer_id, o.cua_hang,
-        COALESCE(c.name,p.ten) name, COALESCE(NULLIF(o.phone,''),p.sdt) phone, COALESCE(c.dnc,0) dnc {bang} ORDER BY p.tao DESC, p.ma DESC LIMIT ? OFFSET ?""", [*a, *gh]))
+        COALESCE(c.name,p.ten) name, COALESCE(NULLIF(o.phone,''),p.sdt) phone,
+        (COALESCE(c.dnc,0)=1 OR EXISTS(SELECT 1 FROM chan_so s WHERE s.phone=COALESCE(NULLIF(o.phone,''),p.sdt))) dnc {bang} ORDER BY p.tao DESC, p.ma DESC LIMIT ? OFFSET ?""", [*a, *gh]))
     return tong, trang, ds
 
 

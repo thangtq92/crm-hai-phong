@@ -1,4 +1,5 @@
 """Hàng hoàn: danh sách đơn cần gọi cứu và tỷ lệ hoàn theo mã, Page, tài khoản, tỉnh."""
+import json
 import re
 
 from crm import quyen
@@ -46,6 +47,10 @@ def can_cuu(x):
     moc = x.db.execute('SELECT date(MAX(ngay), ?) FROM van_don', (f'-{SO_NGAY} days',)).fetchone()[0] or ''
     ds = rows(x.db.execute(_LAY + ' AND v.ngay>=? ORDER BY v.ngay DESC, v.ma_vd', (*CAN_CUU, moc)))
     ds = [r for r in ds if _ghep_khach(x.db, r, x.user)]
+    so = json.dumps([r['sdt'] for r in ds])
+    chan = {r[0] for r in x.db.execute('SELECT phone FROM chan_so WHERE phone IN(SELECT value FROM json_each(?)) UNION SELECT phone FROM customers WHERE dnc=1 AND phone IN(SELECT value FROM json_each(?))', (so, so))}
+    for r in ds:
+        r['khong_goi'] = r['sdt'] in chan  # khách đã từ chối liên hệ: thấy số nhưng không bấm gọi được
     # Chưa gọi trước, rồi không nghe máy, đã có kết quả xuống cuối; cùng nhóm thì tiền lớn trước
     ds.sort(key=lambda r: ({'': 0, 'Không nghe máy': 1}.get(r['cuu_tt'], 2), -r['cod']))
     return {'ds': ds, 'so_ngay': SO_NGAY}

@@ -49,11 +49,14 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
   .khach-bang { overflow: visible; } .khach-bang table { table-layout: fixed; }
   .khach-bang th, .khach-bang td { padding: 6px 12px; } .khach-bang th { padding-block: 9px; }
   .khach-bang > table > thead th { position: sticky; top: var(--cao-tren); z-index: 2; border-bottom: 0; box-shadow: inset 0 -1px var(--vien); }
-  .khach-bang th:first-child { border-top-left-radius: 11px; } .khach-bang th:nth-last-child(2) { border-top-right-radius: 11px; }
+  .khach-bang th:first-child { border-top-left-radius: 11px; } .khach-bang th:last-child { border-top-right-radius: 11px; }
   .khach-bang tbody tr { scroll-margin: 110px 0 80px; } .khach-bang tbody tr:focus-visible { outline-offset: -2px; }
   .khach-bang .khach-o-chon { width: 44px; padding: 0; } .khach-bang .khach-o-chon + * { padding-left: 4px; }
   .khach-bang .khach-o-tt { width: 178px; } .khach-bang .khach-o-nhom { width: 15%; } .khach-bang .khach-o-viec { width: 19%; } .khach-bang .khach-o-nv { width: 176px; } .khach-bang .khach-o-tien { width: 122px; text-align: right; }
-  .khach-o-goi, .khach-bang .khach-o-nguon { display: none; }
+  .khach-bang .khach-o-nguon { display: none; }
+}
+@media (min-width: 861px) and (max-width: 1400px) { /* chỗ cho đủ số điện thoại in đậm */
+  .khach-bang .khach-o-tt { width: 160px; } .khach-bang .khach-o-nhom { width: 12%; } .khach-bang .khach-o-viec { width: 17%; } .khach-bang .khach-o-nv { width: 140px; } .khach-bang .khach-o-tien { width: 112px; }
 }
 @media (min-width: 1500px) { /* màn rộng: thêm cột Nguồn thay cho khoảng trống, không cột nào quá 250px */
   .khach-bang .khach-o-nguon { display: table-cell; width: 170px; } .khach-bang .khach-o-ten { width: 245px; } .khach-bang .khach-o-tt { width: 200px; } .khach-bang .khach-o-nhom { width: 205px; } .khach-bang .khach-o-viec { width: 225px; } .khach-bang .khach-o-nv { width: 185px; } .khach-bang .khach-o-tien { width: 155px; }
@@ -70,12 +73,11 @@ tr.khach-duoc-chon .dd.k0 { background: var(--mat); }
   .khach-chip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; margin-bottom: 8px; } .khach-chip button { flex: none; min-height: 36px; border-radius: 18px; }
   /* Thẻ khách: tên và nút gọi, dưới là trạng thái và việc tiếp theo */
   .bang.the.khach-bang tbody tr { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin-bottom: 8px; padding: 11px 12px; }
-  .bang.the.khach-bang td.khach-o-ten { grid-column: 1 / 3; } .bang.the.khach-bang td.khach-o-goi { grid-column: 3; grid-row: 1; }
-  .khach-o-goi a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tot-nhat); color: var(--tot); } .khach-o-goi a:active { background: var(--tot); color: #fff; }
+  .bang.the.khach-bang td.khach-o-ten { grid-column: 1 / 4; }
   .bang.the.khach-bang td.khach-o-tt { grid-column: 1; grid-row: 2; } .bang.the.khach-bang td.khach-o-viec { grid-column: 2 / 4; grid-row: 2; display: flex; justify-content: flex-end; gap: 6px; font-size: 14px; }
   .khach-o-viec > * { flex: none; } .khach-bang .khach-o-viec small { flex: 0 1 auto; min-width: 0; font-size: 14px; }
   .bang.the.khach-bang :is(.khach-o-nguon, .khach-o-nhom, .khach-o-nv, .khach-o-tien, .khach-o-chon) { display: none; }
-  .khach-dang-chon .bang.the.khach-bang tbody tr { padding-left: 48px; } .khach-dang-chon .bang.the.khach-bang td.khach-o-chon { display: grid; place-items: center; position: absolute; inset: 0 auto 0 0; width: 48px; } .khach-dang-chon .bang.the.khach-bang td.khach-o-goi { visibility: hidden; }
+  .khach-dang-chon .bang.the.khach-bang tbody tr { padding-left: 48px; } .khach-dang-chon .bang.the.khach-bang td.khach-o-chon { display: grid; place-items: center; position: absolute; inset: 0 auto 0 0; width: 48px; } .khach-dang-chon [data-goi-so] { pointer-events: none; }
   .khach-o-chon input { width: 22px; height: 22px; } .khach-bang tr.khach-duoc-chon { border-color: var(--chinh-vien) !important; background: var(--chinh-nhat) !important; }
   .khach-cong-cu { flex-wrap: wrap; } .khach-cong-cu .cho-pt { order: 9; }
   .khach-thanh { flex-wrap: wrap; justify-content: flex-end; width: auto; padding-left: 14px; } .khach-thanh b { margin-right: auto; } .khach-thanh:has([data-chon-loc]:not([hidden])) b { flex: 1 0 100%; }

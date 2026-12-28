@@ -42,6 +42,8 @@
 
 ## Số điện thoại
 - Chỗ nào hiện số để gọi thì viết bằng `soMang(so)` (core.js): số kèm nhãn nhà mạng. Chỉ có nút Gọi mà không hiện số thì đặt `nhanMang(so)` cạnh tên. `fmt.sdt` chỉ dùng cho chữ chép, xuất tệp, title.
+- Số của khách gọi được: `tenGoi(tên, so, k)` đặt biểu tượng gọi ngay sau tên, `soMang(so, k)` biến số thành nút, `nutBamGoi(so, k)` là thuộc tính cho nút Gọi có sẵn. `k = {ten, id, viec, dnc}`, luôn truyền `dnc`: khách không liên hệ thì chỉ còn chữ. Cả ba mở chung `App.bangGoi` (gọi máy, Zalo, chép số), máy tính và điện thoại như nhau. Không viết `href="tel:"` riêng cho khách.
+- Người dùng chọn gọi thì trang phát sự kiện `goi-khach` với `{id, viec}`; `viec.js` và `ho-so.js` nghe để mở ô ghi kết quả khi quay lại.
 
 ## Tiêu đề bảng
 Màu và cách dính nằm ở `cot.css`, `cot.js`, dùng chung cho mọi `.bang > table > thead`: nền `--dau-bang`, chữ trắng, tự đứng yên dưới thanh trên và thanh lọc đang dính. Màn không tự đặt nền, màu chữ cho `thead`; cần nhấn thì dùng biến màu có sẵn, biến đã đổi sang bản sáng trong tiêu đề. Bảng rộng hơn khung và dài hơn màn thì tự cuộn trong khung (điện thoại thì không).

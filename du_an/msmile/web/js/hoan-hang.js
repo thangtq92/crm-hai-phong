@@ -17,9 +17,10 @@
     : html`<div class="tab" role="group" aria-label="Kết quả gọi">${KQ.map(k => html`<button type="button" data-kq="${k}" aria-pressed="${String(d.cuu_tt === k)}">${k}</button>`)}</div>
       <div class="hh-ghi"><input data-ghi value="${d.cuu_ghi}" maxlength="500" placeholder="Ghi chú: hẹn giao lại, lý do…" aria-label="Ghi chú cuộc gọi" autocomplete="off"><small class="mo" data-ai aria-live="polite">${oAi(d)}</small></div>`;
   const xong = d => d.cuu_tt && d.cuu_tt !== 'Không nghe máy';
+  const goiAi = d => ({ ten: d.ten, dnc: d.khong_goi });
   const bangCuu = ds => html`<table><thead><tr>${!App.co('khach') ? '' : html`<th>Khách</th>`}<th>Hàng</th><th>Tỉnh</th><th class="phai-chu">Thu hộ</th><th>Tình trạng</th><th>Kết quả gọi</th></tr></thead>
       <tbody>${ds.map(d => html`<tr data-vd="${d.ma_vd}" class="${xong(d) ? 'hh-xong' : ''}">
-        ${!App.co('khach') ? '' : html`<td class="dau-the"><span class="ms-ma">${hinhNguoi(d)}<span>${nguoi(d)}${d.sdt ? html`<span class="hh-so-dt"><a class="so" href="tel:${d.sdt}">${soMang(d.sdt)}</a><button type="button" class="nut-icon" data-chep="${d.sdt}" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span><a class="nut hh-goi" href="tel:${d.sdt}">${icon('goi')}Gọi</a>` : ''}</span></span></td>`}
+        ${!App.co('khach') ? '' : html`<td class="dau-the"><span class="ms-ma">${hinhNguoi(d)}<span>${tenGoi(nguoi(d), d.sdt, goiAi(d))}${d.sdt ? html`<span class="hh-so-dt so">${soMang(d.sdt, goiAi(d))}<button type="button" class="nut-icon" data-chep="${d.sdt}" title="Chép số" aria-label="Chép số điện thoại">${icon('chep')}</button></span>${goiDuoc(d.sdt, goiAi(d)) ? html`<button class="nut hh-goi" ${nutBamGoi(d.sdt, goiAi(d))}>${icon('goi')}Gọi</button>` : ''}` : ''}</span></span></td>`}
         <td class="hh-hang" data-nhan="Hàng">${MS.oMa(d.ma || ' ', html`${d.noi_dung || d.ma || 'Chưa rõ'}<small class="so">${d.ma_vd}</small>`)}</td><td class="hh-tinh ${d.tinh ? '' : 'bo-dd'}" data-nhan="Tỉnh">${d.tinh || '–'}</td><td class="phai-chu so hh-cod" data-nhan="Thu hộ"><b>${fmt.tien(d.cod)}</b></td>
         <td class="hh-ttr" data-nhan="Tình trạng"><span class="tt ${/chuyển hoàn/i.test(d.tt) ? 'xau' : 'chu-y'}">${d.tt}</span><small class="so">Gửi ${fmt.ngay(d.ngay)}</small></td><td class="hh-kq ca-dong">${oKetQua(d)}</td></tr>`)}</tbody></table>`;
 

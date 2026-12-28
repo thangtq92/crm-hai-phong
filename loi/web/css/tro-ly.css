@@ -19,16 +19,15 @@
 .tro-ly-ai { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
 .tro-ly-ai > div { min-width: 0; }
 .tro-ly-ten { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
-.tro-ly-ten button { border: 0; padding: 0; background: none; color: inherit; font: 660 17px/1.35 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.tro-ly-ten button:hover { color: var(--chinh); text-decoration: underline; }
+.tro-ly-ten button:not(.nut-goi) { border: 0; padding: 0; background: none; color: inherit; font: 660 17px/1.35 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.tro-ly-ten button:not(.nut-goi):hover { color: var(--chinh); text-decoration: underline; }
 .tro-ly-viec { font-size: 14px; }
 .tro-ly-nho { flex: 1 1 200px; min-width: 0; font-size: 14px; }
 .tro-ly-nho div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
 .tro-ly-nho dt { color: var(--chu-mo); }
 .tro-ly-nho dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tro-ly-goi { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
-.tro-ly-goi > b { font-size: 18px; }
-.tro-ly-sdt { font-size: 17px; color: var(--chinh); }
+.tro-ly-sdt { font-size: 17px; margin-right: 6px; } .tro-ly-sdt-dt { display: none; } .tro-ly-ke .so-goi { color: inherit; }
 
 /* Gợi ý cho khách này: bấm để tới đúng bước, hoặc mở hồ sơ xem đơn */
 .tro-ly-gy { display: flex; align-items: center; gap: 12px; flex: none; width: 100%; min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--bo-to); background: var(--dong-nhat); color: var(--chu); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; cursor: pointer; } .tro-ly-gy > span { flex: 1; min-width: 0; }
@@ -212,9 +211,9 @@
   .trang-tro-ly > .dau { flex-wrap: nowrap; }
   .tro-ly-khach { flex-wrap: wrap; gap: 0 8px; padding: 4px 6px 8px 12px; }
   .tro-ly-ai { flex: 1 1 0; } .tro-ly-ai > .dd { display: none; }
-  .tro-ly-ten button { font-size: 16px; min-height: 44px; } .tro-ly-khach .nut-icon, .tro-ly-noi .nut-icon { width: 44px; height: 44px; }
+  .tro-ly-ten button:not(.nut-goi) { font-size: 16px; min-height: 44px; } .tro-ly-khach .nut-icon, .tro-ly-noi .nut-icon { width: 44px; height: 44px; }
   .tro-ly-nho .chua { display: none; } .tro-ly-gy { margin-top: 8px; padding: 8px 12px; font-size: 14px; }
-  .tro-ly-sdt { display: none; }
+  .tro-ly-sdt { display: none; } .tro-ly-sdt-dt { display: block; }
   .tro-ly-goi { gap: 0; }
   .tro-ly-nut-hang { padding: 0 10px; } .tro-ly-nut-hang span { display: none; }
   .tro-ly-nho { order: 3; flex: 1 0 100%; padding-right: 6px; }

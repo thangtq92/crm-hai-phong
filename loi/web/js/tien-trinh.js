@@ -119,13 +119,12 @@
       let luot = 0, dotLoc = 0, keo = null;
 
       const the = k => {
-        const n = soNgay(k.vao_cot.slice(0, 10), homNay()), dung = k.dnc || DUNG.includes(k.status), doi = doiDuoc(k);
+        const n = soNgay(k.vao_cot.slice(0, 10), homNay()), dung = k.dnc || DUNG.includes(k.status), doi = doiDuoc(k), goi = { ten: k.name, id: k.id, dnc: k.dnc, tab: -1 };
         return html`<article class="tien-trinh-the ${tre(k) ? 'tre' : ''}" tabindex="-1" data-id="${k.id}" ${doi && !dt.matches ? html`draggable="true"` : ''} aria-label="${k.name}">
-          ${ddKhach(k, dt.matches ? '' : 'be')}<div class="tien-trinh-tin"><b class="cat">${k.name}</b><p class="tien-trinh-sdt so">${nhanMang(k.phone)}<span>${fmt.sdt(k.phone)}</span></p>
+          ${ddKhach(k, dt.matches ? '' : 'be')}<div class="tien-trinh-tin">${tenGoi(html`<b class="cat">${k.name}</b>`, k.phone, goi)}<p class="tien-trinh-sdt so">${soMang(k.phone, goi)}</p>
             ${k.next_due ? html`<p class="cat" title="${k.next_title}, ${fmt.ngay(k.next_due)}"><span class="${tre(k) ? 'tien-trinh-tre' : k.next_due === homNay() ? 'tien-trinh-nay' : 'tien-trinh-han'}">${tre(k) ? icon('canh') : ''}${hanNgan(k.next_due)}</span> ${k.next_title}</p>`
               : dung ? '' : html`<p class="tien-trinh-thieu">Chưa có lịch</p>`}
             <p class="tien-trinh-chan"><span class="cat" title="Vào cột ngày ${fmt.ngay(k.vao_cot)}${het ? `, ${k.owner_name || 'chưa giao'}` : ''}">${n > 0 ? `Ở cột ${fmt.so(n)} ngày` : 'Mới vào cột'}${het && !st.owner ? html` · <span class="tien-trinh-nv">${ddNV(k.owner_id)}</span>${k.owner_name || 'Chưa giao'}` : ''}</span>${k.gia_tri ? html`<b class="so" title="${dangDi(k.status) ? 'Đơn chưa giao xong' : 'Đã mua'}: ${fmt.tien(k.gia_tri)}">${BD.tienGon(k.gia_tri)}</b>` : ''}</p></div>
-          ${k.dnc ? '' : html`<a class="nut-icon tien-trinh-goi" href="tel:${k.phone}" data-goi-k="${k.id}" tabindex="-1" aria-label="Gọi ${k.name}">${icon('goi')}</a>`}
           ${doi ? html`<button type="button" class="nut-icon" data-doi tabindex="-1" title="Đổi trạng thái (phím cách)" aria-label="Đổi trạng thái của ${k.name}">${icon('ba_cham')}</button>` : ''}</article>`;
       };
       const nutThem = c => c.ds.length < c.tong ? html`<button type="button" class="nut phu be" data-them="${c.status}">Còn ${fmt.so(c.tong - c.ds.length)} khách, tải thêm</button>` : '';
@@ -262,7 +261,7 @@
         const k = khach.get(+t.dataset.id), nut = e.target.closest('[data-doi]');
         if (nut) moMenu(k, nut); else if (!e.target.closest('a')) App.moKhach(k.id);
       });
-      on(el, 'focusin', '[data-id]', t => { $$('[tabindex="0"]', t.parentNode).forEach(x => { x.tabIndex = -1; }); t.tabIndex = 0; t.setAttribute('aria-describedby', 'tien-trinh-phim'); });
+      on(el, 'focusin', '[data-id]', t => { $$('[tabindex="0"]', t.parentNode).forEach(x => { x.tabIndex = -1; }); t.tabIndex = 0; const g = $('.nut-goi', t); if (g) g.tabIndex = 0; t.setAttribute('aria-describedby', 'tien-trinh-phim'); });
       on(el, 'keydown', '[data-id]', (t, e) => {
         if (e.target !== t || e.ctrlKey || e.altKey || e.metaKey) return;
         const k = khach.get(+t.dataset.id), ke = (c, h) => { let x = c; while ((x = x[h])) { const y = x.matches('[data-id]') ? x : $$('[data-id]', x)[Math.min([...t.parentNode.children].indexOf(t), $$('[data-id]', x).length - 1)]; if (y) return y; } };

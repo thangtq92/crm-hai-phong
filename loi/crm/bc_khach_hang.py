@@ -261,7 +261,7 @@ def ds_sau_so(x):
 def dong_khach(x, ids, xep):
     """Một trang danh sách khách, dùng chung cho mọi báo cáo có bấm vào con số. xep là câu xếp viết sẵn trong mã, không lấy từ người dùng."""
     trang, moi = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 100)
-    return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
+    return {'tong': len(ids), 'ds': rows(x.db.execute(f"""SELECT c.id, c.name, c.phone, c.dnc, c.status, c.anh, c.xung_ho, u.name owner_name, c.created,
           (SELECT MAX(created) FROM activities WHERE customer_id=c.id AND type='lien_he') lien_he,
           (SELECT COUNT(*) FROM orders WHERE customer_id=c.id AND loai='Bán' AND status='Giao thành công') so_lan,
           (SELECT COALESCE(SUM(total),0) FROM orders WHERE customer_id=c.id AND status='Giao thành công') tien
