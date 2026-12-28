@@ -174,7 +174,7 @@ def ds_vuot(x):
 
 @route('POST', '/api/dv/vuot', quyen='hm_duyet')
 def quyet_vuot(x):
-    """{loai, doi_id, ky, quyet: nhan|tu_choi|bao_phi hoặc trống để bỏ quyết định, ly_do}"""
+    """{loai, doi_id, ky, quyet: nhan|tu_choi|bao_phi hoặc trống để bỏ quyết định, ly_do, luc, so}. luc, so là bản màn đang hiện, đã khác thì 409"""
     if not x.co('hop-dong'):
         raise Loi('Bạn chưa được xem hợp đồng nên không quyết được', 403)
     V.quyet(x, x.body)
