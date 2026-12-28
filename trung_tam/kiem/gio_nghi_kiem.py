@@ -189,6 +189,25 @@ with May(8791) as m:
     sql("UPDATE tb_ban_tin SET nhac_luc=''")
     hr.post(T + 'gui-tb/nhac', {'id': next(t['id'] for t in i if t['tieu'] == 'Lịch họp mai')})
     kt('trong ca bị nhắc lại thì kêu', im('a', 'cong_ty') == [''])
+    m.gio('2026-12-29T19:00:00')
+    time.sleep(1.1)  # khóa của tin gộp tính tới giây
+    sql("UPDATE tb_ban_tin SET nhac_luc=''")
+    hr.post(T + 'gui-tb/nhac', {'id': next(t['id'] for t in i if t['tieu'] == 'Lịch họp mai')})
+    kt('tin đã báo gộp một lần, tối sau bị nhắc lại thì lại im', im('a', 'cong_ty') == ['cho'] and len(gop('a')) == 1)
+    m.gio('2026-12-30T08:30:00')
+    kt('và đầu ca sau nữa vẫn được báo gộp', doi(lambda: len(gop('a')) == 2, 4), gop('a'))
+    m.gio('2026-12-30T19:00:00')
+    don()
+    thong_bao.bao('viec_moi', ai('a'), 'Không được mất')
+    # Chỉ tiến trình này coi như đã vào ca, máy chủ thử thì chưa, nên không chen vào giữa
+    that, bao_that, gio_nghi.ngoai_ca, thong_bao._bao = gio_nghi.ngoai_ca, thong_bao._bao, lambda *t: set(), lambda *t: 1 / 0
+    logging.disable(logging.CRITICAL)
+    gio_nghi.bao_gop()
+    logging.disable(logging.NOTSET); thong_bao._bao = bao_that  # noqa: E702
+    kt('báo gộp bị lỗi thì tin vẫn chờ, không mất chuông', im('a', 'viec_moi') == ['cho'], im('a'))
+    gio_nghi.bao_gop()
+    gio_nghi.ngoai_ca = that
+    kt('lượt sau báo gộp được', len(gop('a')) == 1 and im('a', 'viec_moi') == ['xong'], gop('a'))
     # ---------- Chat ----------
     m.gio('2026-12-29T20:00:00')
     don()
