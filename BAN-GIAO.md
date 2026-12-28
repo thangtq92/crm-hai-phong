@@ -1,14 +1,11 @@
 # Bàn giao để làm tiếp trên cloud
 
-Viết 28/12/2026, 21:05. Đọc tệp này trước, rồi `CLAUDE.md`. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu.
+Viết 28/12/2026, sửa lúc 21:45. Đọc tệp này trước, rồi `CLAUDE.md`. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu.
 
 ## 1. Đang ở đâu
-- Trang chính đang chạy bản **3.79** (mã `2afbdf25`).
-- `main` (`a2ee07d3`) đã có đủ hai phần của bản **3.80**, trọn bộ kiểm đạt lúc 21:04:
-  - Đơn hàng: hàng lọc gọn hơn, mã SP nằm trong Thêm lọc, chữ "Mọi" đổi thành "Tất cả".
-  - Chat: trang mở từ trước lúc lên bản mới thì không nạp phần Chat bản mới mà tự mở lại; lỗi do trang cũ không ghi Sổ lỗi. Kiểm ở `trung_tam/kiem/noi_lai_kiem.py`.
-- 3.80 được đưa lên từ máy của chủ dự án. Muốn biết đã lên chưa thì xem dòng "Lên 3.80" trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
-- Nhánh này, `viec/cloud`, bằng `main` cộng thêm tệp bàn giao. Trên cloud thì bắt đầu từ đây.
+- Bản **3.80** lên trang chính lúc 21:34 ngày 28/12/2026 (mã `a2ee07d3`).
+- Bản **3.81** gồm nhánh `viec/loi-nho` làm trên cloud, thêm phần sửa ô chọn bị cắt chữ trên điện thoại. Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
+- Trên cloud thì cắt nhánh mới từ `main`. Nhánh `viec/cloud` chỉ còn để tham khảo.
 
 ## 2. Trên cloud làm được gì
 Được: đọc, sửa mã, chạy bài kiểm từng phần, commit, đẩy nhánh, mở pull request.
@@ -18,10 +15,10 @@ Không được:
 - Không có dữ liệu thật, mật khẩu, khóa POS Cake, Facebook, Claude. Đừng hỏi xin, đừng ghi vào kho.
 - Không chạy được: `ban-cat/xem-man.py`, `ban-cat/ra-soat/*`, `huong-dan/cong-cu/may_mau.py`, `chup.mjs`. Chúng cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án.
 
-Chưa thử: các bài kiểm mới chạy trên Windows. Phần mềm vẫn chạy thật trên Linux, nhưng bài kiểm nào hỏng vì khác hệ điều hành thì ghi lại, đừng sửa mã cho qua.
+Bài kiểm chạy được trên Linux (phiên cloud đầu tiên đã chạy lõi Msmile, An Cung, Trung tâm, hướng dẫn). Bài nào hỏng vì khác hệ điều hành thì ghi lại, đừng sửa mã cho qua.
 
 ## 3. Cách làm
-1. Cắt nhánh `viec/<tên-việc>` từ `viec/cloud`. Khi `main` có bản mới hơn thì ghép `main` vào trước.
+1. Cắt nhánh `viec/<tên-việc>` từ `main`. Xong việc thì đẩy nhánh, báo tên nhánh cho phiên trên máy của chủ dự án.
 2. Cần Python 3.14 (máy chủ chạy 3.14.4) và Node để chạy phép kiểm giao diện. Không cài thư viện nào khác.
 3. Chạy bài kiểm liên quan, không cần chạy hết:
    - `python -X utf8 -B loi/kiem_tra.py lop`
@@ -30,7 +27,7 @@ Chưa thử: các bài kiểm mới chạy trên Windows. Phần mềm vẫn ch�
    - `python -X utf8 -B trung_tam/kiem_tra.py`
    - `python -X utf8 -B huong-dan/dung.py soat`, rồi sửa bài được nhắc
 4. Phép kiểm mới phải hỏng với mã cũ. Thử ngược một lần trước khi tin.
-5. Commit, đẩy nhánh lên GitHub.
+5. Commit, đẩy nhánh lên GitHub. Có đổi chữ trên nút, ô lọc thì ghi rõ trong lời commit: ô chọn trên điện thoại chỉ rộng nửa màn, chữ dài quá 16 ký tự là bị cắt, phải đo lại trên máy của chủ dự án.
 6. Về máy của chủ dự án: trong `crm-hai-phong` chạy `git fetch`, mở thư mục việc từ nhánh đó, chạy `viec.py gop`, thử tấn công, bảo mật, mở mọi màn, rồi `viec.py len`.
 
 ## 4. Việc còn lại, xếp theo ưu tiên
@@ -42,11 +39,9 @@ Chưa thử: các bài kiểm mới chạy trên Windows. Phần mềm vẫn ch�
 **Làm được ngay trên cloud**
 - Dự án Dịch vụ: ngày làm việc trừ ngày lễ; nút lấy lại yêu cầu bỏ nhầm; đúng hạn ở Đội ngũ tính theo hạn gốc; hỏi lý do khi dời hạn hàng loạt; nút "đã biết" ở Điểm mù.
 - `mau_dich_vu.tao` chạy lần hai có thể lỗi trùng khóa `dv_nl`.
-- Cổng đối tác: tiêu đề sai khi cổng tắt mà mở link; báo cho khách khi có việc mới.
+- Cổng đối tác: báo cho khách khi có việc mới.
 - Mục tiêu: màn tính ngược, chọn bộ chỉ số từng dự án, nhập mốc tháng, chia nhiều người một lần.
 - Phòng Media: chuông cho người duyệt, làm cả loạt, lấy kiến thức từ Bộ não. Máy chủ không dựng video, chi tiền phải có người duyệt.
-- Các màn khác còn dùng chữ "Mọi" ở ô lọc, màn Đơn hàng đã đổi thành "Tất cả".
-- `loi/web/js/viec.js:335`: mọi lỗi 409 khi ghi kết quả gọi đang bị coi là "đã có người xử lý".
 - `loi/kiem_tra.py` còn gõ cứng `milestone=45`.
 - Màn Sức khỏe trên điện thoại rất dài; Roadmap trên điện thoại chỉ có một kiểu xem.
 

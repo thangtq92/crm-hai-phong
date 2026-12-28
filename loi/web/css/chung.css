@@ -112,6 +112,7 @@ a { color: var(--chinh); }
 /* ---------- Ô nhập ---------- */
 input, select, textarea { font: inherit; color: inherit; width: 100%; min-height: 38px; padding: 7px 11px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); }
 select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23586680' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; text-overflow: ellipsis; }
+input:placeholder-shown { text-overflow: ellipsis; }
 /* Ô dán khóa API: che bằng chấm nhưng không phải ô mật khẩu, để trình duyệt khỏi tự điền mật khẩu đăng nhập vào */ .o-khoa:not(:placeholder-shown) { -webkit-text-security: disc; }
 textarea { min-height: 76px; resize: vertical; } input::placeholder, textarea::placeholder { color: #6f7c93; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--chinh); outline-offset: -1px; border-color: var(--chinh); }
