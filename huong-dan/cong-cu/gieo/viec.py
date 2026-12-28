@@ -13,7 +13,7 @@ def gieo(du_lieu):
     cn = 6 - nay.weekday()  # Chủ nhật tuần này
     quy = f'{nay.year}-{(nay.month + 2) // 3}'
     c.execute('DELETE FROM giao_viec_buoc')
-    for b in ('viec_phan_hoi', 'giao_viec_tep', 'giao_viec_nguoi', 'giao_viec_muc', 'giao_viec', 'ket_qua_so', 'ket_qua', 'muc_tieu'):
+    for b in ('viec_phan_hoi', 'giao_viec_tep', 'giao_viec_nguoi', 'giao_viec_muc', 'giao_viec', 'ket_qua_so', 'mt_moc', 'mt_ra', 'ket_qua', 'muc_tieu'):
         c.execute(f'DELETE FROM {b}')
     kq = {}
     for ten, ai, ds in (
@@ -29,6 +29,7 @@ def gieo(du_lieu):
             kq[k] = c.execute('INSERT INTO ket_qua(muc_tieu_id,ten,dau,dich,dv,ai,nguon,ma,thu_tu) VALUES(?,?,?,?,?,?,?,?,?)', (m, t, dau, dich, dv, tk[a], nguon, ma, i)).lastrowid
             if so is not None:
                 c.execute('INSERT INTO ket_qua_so VALUES(?,?,?,?,?)', (kq[k], ngay(0), so, luc, tk[a]))
+    _cay(c, tk, quy, luc, nay)
     for ten, k, giao, ai, han, uu, xong_khi, tt, tra in (
             ('Gọi lại 40 khách mua cách đây 60 ngày', 'mua', 'mau-tn', 'mau-a', cn, 1, '40 khách có ghi kết quả cuộc gọi trên CRM', 1, ''),
             ('Dọn hết việc quá hạn của tuần trước', 'goi', 'mau-tn', 'mau-a', -1, 1, 'Không còn việc nào quá hạn', 1, ''),
@@ -78,3 +79,26 @@ def gieo(du_lieu):
     c.execute('UPDATE tc_dem SET n=?', (stt + n,))
     c.commit()
     c.close()
+
+
+def _cay(c, tk, quy, luc, nay):
+    """Cây mẫu: năm, quý, dự án, phòng, người; phiếu rà tuần này và một đề xuất chờ duyệt."""
+    ph = c.execute('SELECT phong_id FROM nhan_vien WHERE tai_khoan_id=? AND phong_id IS NOT NULL', (tk['mau-tn'],)).fetchone() if c.execute("SELECT 1 FROM pragma_table_info('nhan_vien') WHERE name='tai_khoan_id'").fetchone() else None
+
+    def mt(ky, ten, ai, cap, cha, ds, vi='', ma='', phong=None, bo=0):
+        m = c.execute('INSERT INTO muc_tieu(quy,ten,ai,tao,tao_boi,cap,cha_id,ma,phong_id,vi_sao,bo) VALUES(?,?,?,?,?,?,?,?,?,?,?)', (ky, ten, tk[ai], luc, tk['mau-tn' if bo else 'mau-gd'], cap, cha, ma, phong, vi, bo)).lastrowid
+        for i, (t, dau, dich, dv, nguon, m_, giu, gop) in enumerate(ds):
+            c.execute('INSERT INTO ket_qua(muc_tieu_id,ten,dau,dich,dv,ai,nguon,ma,thu_tu,giu,gop) VALUES(?,?,?,?,?,?,?,?,?,?,?)', (m, t, dau, dich, dv, tk[ai], nguon, m_, i, giu, gop))
+        return m
+    k1 = lambda m: c.execute('SELECT MIN(id) FROM ket_qua WHERE muc_tieu_id=?', (m,)).fetchone()[0]  # noqa: E731
+    nam = mt(quy[:5] + '0', 'Bán hàng đều hơn, ít phụ thuộc quảng cáo', 'mau-gd', 'cty', None, (('Doanh số cả năm', 0, 6000, 'triệu', 'doanh_so', 'an-cung', 0, None), ('Tỷ lệ đơn hoàn, hủy', 12, 12, '%', 'hoan', 'an-cung', 1, None)), 'Có khách quen thì tháng nào cũng đủ việc')
+    c.execute('UPDATE muc_tieu SET cha_id=? WHERE quy=? AND cha_id IS NULL AND id<>?', (nam, quy, nam))
+    da = mt(quy, 'Doanh số quý này của Dự án mẫu', 'mau-tn', 'da', nam, (('Doanh số', 0, 1500, 'triệu', 'doanh_so', 'an-cung', 0, k1(nam)),), 'Giữ nhịp cho cả năm', 'an-cung')
+    for ai, dich in (('mau-a', 700), ('mau-b', 500)):
+        mt(quy, 'Phần doanh số của tôi', ai, 'ng', da, (('Doanh số', 0, dich, 'triệu', 'doanh_so', 'an-cung', 0, k1(da)),))
+    if ph:
+        mt(quy, 'Gọi lại khách đúng hẹn cả phòng', 'mau-tn', 'ph', da, (('Việc chăm khách làm đúng hẹn', 60, 90, '%', 'dung_hen', 'an-cung', 0, None),), '', '', ph[0], 2)
+    t = (nay - dt.timedelta(nay.weekday()))
+    for ten, tin, vuong, toi in (('Phần doanh số của tôi', 2, 'Khách mới ít hơn tháng trước', 'Gọi lại 40 khách mua cách đây 60 ngày'), ('Giảm đơn hoàn mà không giảm số đơn', 3, '', 'Gọi xác nhận mọi đơn trước 10 giờ sáng'), ('Doanh số quý này của Dự án mẫu', 1, 'Thiếu người trực tin nhắn buổi tối', 'Xếp lại ca trực, thử thêm một người')):
+        m, ai = c.execute('SELECT id,ai FROM muc_tieu WHERE ten=? AND bo=0', (ten,)).fetchone()
+        c.execute('INSERT INTO mt_ra(muc_tieu_id,tuan,ai,tin,vuong,toi,luc) VALUES(?,?,?,?,?,?,?)', (m, t.isoformat(), ai, tin, vuong, toi, luc))

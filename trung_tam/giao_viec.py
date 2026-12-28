@@ -163,6 +163,7 @@ def mot(x):
 
 def _kq_giao(u, quy):
     """Các kết quả chọn được khi giao việc: quý này, quý sau; mục tiêu cá nhân của người khác thì không hiện."""
+    from . import mt_so
     thay = muc_tieu.thay_mt(u)
     ds = rows(nen.db().execute("""SELECT k.id,k.ten,k.ai,m.id mt_id,m.ten mt_ten,m.quy,m.cap,m.ai mt_ai,c.ai cha_ai FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id LEFT JOIN muc_tieu c ON c.id=m.cha_id
         WHERE k.bo=0 AND m.bo=0 AND m.quy IN(?,?) ORDER BY m.quy,m.id,k.thu_tu LIMIT 800""", (quy, mt_so.cong_quy(quy, 1))))
