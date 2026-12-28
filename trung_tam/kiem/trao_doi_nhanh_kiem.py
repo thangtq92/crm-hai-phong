@@ -178,3 +178,5 @@ with May(8993) as m:
     with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
         dai = next((i for i in re.findall(r'([^{}]*)\{[^}]*overflow-wrap: anywhere[^}]*\}', f.read()) if '.cnb-mo-dau' in i), '')
     kt('tên nhóm, mô tả, tin là một chữ liền dài: không tràn ngang', all(k in dai for k in ('.cnb-the', '.cnb-tt-dau', '.cnb-chon-ds label', 'header h2')), dai)
+    with open(os.path.join(web, 'trao-doi-cu-chi.js'), encoding='utf-8') as f:
+        kt('mở chủ đề làm cột tin hẹp lại: thanh nút cạnh tin được canh lại', re.search(r'new ResizeObserver\(.*canhCong\(\{ target: h \}\)', f.read()))
