@@ -682,6 +682,7 @@
 
   function suaDon(d, xong, vi) {
     const daGiao = d.status === 'Giao thành công', taoNgay = d.created.slice(0, 10);
+    let luc0 = {}; /* chữ lúc mở hộp: chỉ gửi ô vừa sửa, để không ghi đè ô người khác vừa đổi */
     App.modal({
       tieuDe: daGiao ? `Sửa ngày nhận, đơn #${d.id}` : `Sửa thông tin giao, đơn #${d.id}`, rong: daGiao ? 'nho' : '',
       than: daGiao ? o('Ngày khách nhận thực tế', oNgay('delivered', d.delivered, { min: taoNgay, max: homNay() }), { goi: 'Lịch chăm sóc sau mua sẽ tính lại từ ngày này.' })
@@ -691,9 +692,10 @@
           ${o('Địa chỉ', html`<input name="address" value="${d.address}" maxlength="400" autocomplete="off">`, { bat: true, ca: true })}
           ${o('Dự kiến giao', oNgay('eta', d.eta, { min: homNay(), max: congNgay(homNay(), ETA_TOI_DA) }), { bat: true })}
           ${o('Ghi chú giao hàng', html`<input name="note" value="${d.note_goc ?? d.note}" maxlength="500" autocomplete="off">`)}</div>`,
+      mo: dlg => { luc0 = App.form($('form', dlg)); },
       luu: async (dl, dlg) => {
         if (!(daGiao ? dl.delivered : dl.eta)) throw new Error(daGiao ? 'Chọn ngày khách nhận' : 'Chọn ngày dự kiến giao');
-        await guiDon('/api/don/sua', { id: d.id, ...dl }, `Đã sửa đơn #${d.id}`);
+        await guiDon('/api/don/sua', { id: d.id, ...(daGiao ? dl : Object.fromEntries(Object.entries(dl).filter(([k, v]) => v !== luc0[k]))) }, `Đã sửa đơn #${d.id}`);
         khiDong(dlg, xong);
       },
     });
