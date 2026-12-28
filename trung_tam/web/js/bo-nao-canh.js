@@ -3,7 +3,7 @@
    "dem" là cảnh gốc ở bo-nao-hinh.js. Nền của sân khấu, thẻ tên theo từng bối cảnh ở bo-nao-canh.css (lớp canh-<mã>).
    Cách tô vỏ viết tiếp vào đoạn đầu chung VO_DAU: đã có sẵn q, h (cao thấp của nếp), p, N, V, khuat, d1, d2 (cách tâm vùng gần nhất, gần nhì), m (màu vùng), ro (phần đã có), sang, mo, nv, vien, r, hien. */
 window.NaoBoiCanh = (() => {
-  const MAC_DINH = 'may', KHOA = () => 'hp-bn-canh-' + (App.me?.id || '');
+  const MAC_DINH = 'may', NHO = window.CanhNho('bo-nao', () => 'hp-bn-canh-' + (App.me?.id || ''), () => DS, MAC_DINH);
   const NHIEU = `float bam(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float nhieu(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bam(i),bam(i+vec2(1.,0.)),f.x),mix(bam(i+vec2(0.,1.)),bam(i+vec2(1.,1.)),f.x),f.y);}
     float may(vec2 p){return nhieu(p)*.5+nhieu(p*2.1+7.3)*.27+nhieu(p*4.3+1.7)*.15+nhieu(p*8.9)*.08;}`;
@@ -39,7 +39,7 @@ window.NaoBoiCanh = (() => {
     { ma: 'hanh-tinh', ten: 'Hành tinh', mo: 'Dự án là hành tinh', sang: false, vu: true },
   ];
   const lay = ma => DS.find(c => c.ma === ma) || DS[0];
-  const nho = v => { try { if (v) localStorage.setItem(KHOA(), v); return lay(localStorage.getItem(KHOA()) || MAC_DINH).ma; } catch { return lay(v || MAC_DINH).ma; } };
+  const nho = v => { if (v) NHO.chon(v); return NHO.nay(); };
   const VU = ['bau-troi', 'ngan-ha', 'hanh-tinh', 'vu-tru'], nap = ma => lay(ma).vu ? Promise.all(VU.map(t => taiJs(`/tt/js/bo-nao-${t}.js`))) : taiJs('/tt/js/bo-nao-3d.js');
   /* Máy vẽ cho bối cảnh đang chọn. Cùng là vũ trụ thì giữ máy vẽ cũ, chỉ dời sang khung mới: bay vào dự án không nháy hình */
   const dung = (cu, khung, goi) => { if (cu?.vu && cu.song() && lay(goi.canh).vu) { cu.chuyen(khung, goi); return cu; } cu?.huy(); return (lay(goi.canh).vu ? window.NaoVuTru : window.NaoCanh)(khung, goi); };
@@ -47,10 +47,12 @@ window.NaoBoiCanh = (() => {
   const chon = (san, nut, doi) => {
     const bang = document.createElement('div'); bang.className = 'bn-bc'; bang.hidden = true; bang.setAttribute('role', 'group'); bang.setAttribute('aria-label', 'Chọn bối cảnh'); san.append(bang);
     const dong = () => { bang.hidden = true; nut.setAttribute('aria-expanded', 'false'); };
-    nut.onclick = () => { if (!bang.hidden) return dong(); const nay = nho(); ve(bang, html`${DS.map(c => html`<button type="button" data-bc="${c.ma}" aria-pressed="${String(c.ma === nay)}"><img src="/tt/img/nao-canh-${c.ma}.jpg" alt="" width="104" height="66"><span><b>${c.ten}</b><small>${c.mo}</small></span></button>`)}`); bang.hidden = false; nut.setAttribute('aria-expanded', 'true'); };
+    nut.onclick = () => { if (!bang.hidden) return dong(); ve_(); bang.hidden = false; nut.setAttribute('aria-expanded', 'true'); };
+    const ve_ = () => { const nay = nho(); ve(bang, html`${DS.map(c => html`<div class="canh-o"><button type="button" data-bc="${c.ma}" aria-pressed="${String(c.ma === nay)}"><img src="/tt/img/nao-canh-${c.ma}.jpg" alt="" width="104" height="66"><span><b>${c.ten}</b><small>${c.mo}</small></span></button>${NHO.nut(c)}</div>`)}`); };
+    on(bang, 'click', '[data-md]', b => NHO.bam(b, ma => { dong(); nho(ma); doi(ma); nut.focus(); }).then(() => { if (!bang.hidden) ve_(); }));
     on(bang, 'click', '[data-bc]', b => { const ma = b.dataset.bc; dong(); if (ma !== nho()) { nho(ma); doi(ma); } nut.focus(); });
     san.addEventListener('pointerdown', e => { if (!bang.hidden && !bang.contains(e.target) && !nut.contains(e.target)) dong(); });
     san.addEventListener('keydown', e => { if (e.key === 'Escape' && !bang.hidden) { dong(); nut.focus(); } });
   };
-  return { DS, MAC_DINH, lay, nho, chon, nap, dung };
+  return { DS, MAC_DINH, lay, nho, hong: NHO.hong, chon, nap, dung };
 })();

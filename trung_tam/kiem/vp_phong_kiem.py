@@ -1,10 +1,12 @@
 """Kiểm phần theo phòng của màn Văn phòng: mô tả công việc, số riêng từng phòng, kết quả việc được giao, màn đang mở. Dữ liệu bịa. Chạy: python -X utf8 -B trung_tam/kiem/vp_phong_kiem.py"""
+import ast
 import os
 import re
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_chung import Nguoi  # noqa: E402
 from ns_du_an import May360, goi, ky, ng  # noqa: E402
 
 T = '/tt/api/'
@@ -79,6 +81,21 @@ with May360(0) as m:
         kt(f'bối cảnh {b}: Phòng chờ và Lễ tân liền khối như mặt bằng gốc', abs(cho['tra'] - cho['le'] - 6.4) < .001, cho)
     kt('tệp bối cảnh không vượt 300 dòng', all(doc('web/js/' + f).count('\n') <= 300 for f in os.listdir(os.path.join(GOC, 'web', 'js')) if f.startswith(('vp-toa', 'vp-boi'))))
     kt('biển tên tòa nhà lấy tên công ty đang dùng, không ghi cứng', all('VP.tenCty()' in doc(f'web/js/vp-toa-{b}.js') and 'Hải Phong' not in doc(f'web/js/vp-toa-{b}.js') for b in ma_bc[1:]) and 'VP.logoRieng(' in doc('web/js/van-phong.js'))
+    kt('Văn phòng có đủ bảy bối cảnh', ma_bc == ['ngang', 'thap', 'co', 'cang', 'dem', 'ho', 'doi'], ma_bc)
+    # ---------- Bối cảnh mặc định của từng người ----------
+    BC = '/tt/api/toi/boi-canh'
+    canh = lambda ai: ai.get('/tt/api/toi')[1]['user']['canh']
+    chua, a, b = Nguoi(m.cong), m.nguoi('a'), m.nguoi('b')
+    ma_nao = re.findall(r"\{ ma: '([\w-]+)', ten:", doc('web/js/bo-nao-canh.js'))
+    kho = re.search(r'^CANH = (\{.*?\})$', doc('boi_canh.py'), re.M | re.S)[1]
+    kt('mã bối cảnh ở máy chủ khớp với hai màn', ast.literal_eval(kho) == {'van-phong': tuple(ma_bc), 'bo-nao': tuple(ma_nao)}, kho)
+    kt('chưa đặt mặc định thì để trống', canh(a) == {}, canh(a))
+    kt('đặt mặc định từng nơi, nơi này không đè nơi kia', a.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[1] == {'canh': {'van-phong': 'ho'}} and a.post(BC, {'noi': 'bo-nao', 'ma': 'sao'})[0] == 200 and canh(a) == {'van-phong': 'ho', 'bo-nao': 'sao'}, canh(a))
+    kt('mặc định của ai người đó giữ', canh(b) == {}, canh(b))
+    kt('đặt lại thì theo lần sau', a.post(BC, {'noi': 'van-phong', 'ma': 'dem'})[0] == 200 and canh(a)['van-phong'] == 'dem')
+    kt('nơi lạ, cảnh lạ, sai kiểu bị từ chối và không đổi gì', [a.post(BC, d)[0] for d in ({'noi': 'khac', 'ma': 'ho'}, {'noi': 'van-phong', 'ma': 'sao'}, {'noi': ['van-phong'], 'ma': 'ho'}, {'noi': 'van-phong', 'ma': {'a': 1}}, {})] == [400] * 5 and canh(a) == {'van-phong': 'dem', 'bo-nao': 'sao'})
+    kt('không đặt hộ được người khác, chưa đăng nhập thì 401', a.post(BC, {'noi': 'van-phong', 'ma': 'co', 'id': I['b'], 'uid': I['b']})[0] == 200 and canh(b) == {} and chua.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[0] == 401)
+    kt('hai màn dùng chung phần nhớ cảnh và tên hiện ngay', all("CanhNho('" + n in doc('web/js/' + f) for n, f in (('van-phong', 'vp-boi-canh.js'), ('bo-nao', 'bo-nao-canh.js'))) and all('TenNhanh?.giu(' in doc('web/js/' + f) for f in ('vp-san.js', 'bo-nao-3d.js', 'bo-nao-vu-tru.js')))
     kt('màn nói rõ phần nào thật, phần nào minh họa', 'xe cộ là hình minh họa' in doc('web/js/vp-khung.js'))
     kt('nội thất dùng đúng ba màu chính của thương hiệu', all(m in do_ for m in ('#0D2B4D', '#2C5D91', '#C99D3E')))
     kt('ảnh đại diện chỉ đọc trên máy người xem, không gửi đi', 'fetch' not in nd and 'POST' not in nd and 'toDataURL' not in nd)

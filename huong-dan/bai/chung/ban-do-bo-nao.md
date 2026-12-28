@@ -4,7 +4,7 @@ hoi: Dự án đã có gì, việc nào phải làm trước, mỗi quý đi t�
 tom: Màn Bản đồ bộ não gom tri thức mọi dự án vào một chỗ. Bốn thẻ trả lời bốn câu: đang có gì, làm gì trước, đi đường nào, tìm ở đâu.
 ai: giam_doc
 man: bo-nao
-tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js, trung_tam/web/js/bo-nao-vu-tru.js, trung_tam/web/js/bo-nao-bau-troi.js, trung_tam/web/js/bo-nao-ngan-ha.js, trung_tam/web/js/bo-nao-hanh-tinh.js
+tep: trung_tam/bo_nao.py, trung_tam/bo_nao_uu.py, trung_tam/bo_nao_ke.py, trung_tam/web/js/bo-nao.js, trung_tam/web/js/bo-nao-the.js, trung_tam/web/js/bo-nao-duong.js, trung_tam/web/js/bo-nao-kieu.js, trung_tam/web/js/bo-nao-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/bo-nao-tra.js, trung_tam/web/js/bo-nao-3d.js, trung_tam/web/js/bo-nao-hinh.js, trung_tam/web/js/bo-nao-vu-tru.js, trung_tam/web/js/bo-nao-bau-troi.js, trung_tam/web/js/bo-nao-ngan-ha.js, trung_tam/web/js/bo-nao-hanh-tinh.js
 tiep: nhin-ca-cong-ty, giao-viec-theo-muc-tieu
 ---
 Mỗi dự án có nhiều điều đã chốt, nhiều đề xuất còn chờ và vài chỗ chưa ai nghĩ tới. Màn này gom hết lại, chỉ ra việc nên làm trước và để bạn giao việc ngay. Chủ hệ thống xem mọi bản đồ. Giám đốc xem bản đồ của dự án mình đang ở.
@@ -24,13 +24,13 @@ Chọn [[Tất cả dự án]] thì mỗi vùng trên não là một dự án. B
 - Vòng xanh: đề xuất, chờ duyệt.
 - Vòng đứt màu cam: còn trống, chưa ai làm hoặc chưa chốt.
 
-Mỗi chấm trên não là một mục. Rê chuột vào chấm để xem tên, bấm để mở. Đường mảnh nối các mục liên quan với nhau.
+Mỗi chấm trên não là một mục. Rê chuột vào chấm để xem tên (điện thoại thì chạm giữ), bấm để mở. Đường mảnh nối các mục liên quan với nhau.
 
 Kéo ngang để xoay. Trên điện thoại, số trên não khớp với số ở danh sách bên dưới. Thanh kéo dưới bộ não là thời gian: bấm nút chạy để xem tri thức lớn dần. Dự án nào các mục không ghi ngày thì không có thanh này.
 
 ### Đổi bối cảnh cho dễ nhìn
 
-Bấm [[Bối cảnh]] ở góc trên bộ não rồi chọn một trong sáu. Hình đổi ngay, không phải tải lại màn. CRM nhớ lựa chọn của từng người trên từng máy.
+Bấm [[Bối cảnh]] ở góc trên bộ não rồi chọn một trong sáu. Hình đổi ngay, không phải tải lại màn. Bấm [[Đặt mặc định]] trên một cảnh (điện thoại là hình cái ghim) thì máy nào của bạn mở lên cũng là cảnh đó. Chưa đặt thì từng máy nhớ cảnh bạn chọn gần nhất.
 
 - [[Mây sớm]]: não trong như kính, nền trời sáng. Đây là bối cảnh ban đầu.
 - [[Ngàn sao]]: não là đám hạt sáng, không còn khối.

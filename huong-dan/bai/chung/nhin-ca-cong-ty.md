@@ -4,7 +4,7 @@ hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
 man: tong-quan, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -85,7 +85,7 @@ goc | Góc nhìn | Nhìn toàn cảnh, nhìn thẳng hoặc lại gần.
 gio | Nút chạy | Xem lại cả ngày theo giờ.
 :::
 
-Trên máy tính, đưa chuột vào một người trong phòng hoặc một tên ở danh sách bên trái, thẻ của người đó hiện ngay. Số tự cập nhật khoảng 20 giây một lần. Trên điện thoại, chạm vào người đó để mở thẻ đầy đủ.
+Trên máy tính, đưa chuột vào một người trong phòng hoặc một tên ở danh sách bên trái, thẻ của người đó hiện ngay. Số tự cập nhật khoảng 20 giây một lần. Trên điện thoại, chạm giữ để xem thẻ nhỏ, chạm một cái để mở thẻ đầy đủ. Nút chỉ có hình thì rê chuột hoặc chạm giữ là hiện tên.
 
 :::hinh so-van-phong-the Thẻ của một người phòng Sale
 muc | Mục tiêu đang gánh | Con số người đó đứng tên và đang ở đâu so với đích. Vạch vàng là thời gian của quý đã qua.
@@ -106,7 +106,7 @@ Dưới cảnh văn phòng có thể có ô Trợ lý, nêu ai đang cần giúp
 
 ### Đổi bối cảnh làm việc
 
-Văn phòng có bốn bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên phải của hình (trên điện thoại là hàng nút phía dưới) rồi chọn:
+Văn phòng có bảy bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên phải của hình (trên điện thoại là hàng nút phía dưới) rồi chọn:
 
 | Bối cảnh | Bạn thấy |
 |---|---|
@@ -114,8 +114,11 @@ Văn phòng có bốn bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên p
 | Tháp kính mặt phố | Năm tầng kính bên phố nhiều cây, ban ngày |
 | Khách sạn cổ điển | Ba tầng đá sáng, mái đón, đài nước, nắng chiều |
 | Nhà vườn bên cảng | Năm tầng lùi dần, vườn trên từng bậc, bến thuyền lúc hoàng hôn |
+| Trụ sở về đêm | Bốn tầng sáng đèn dưới chân tháp cao, phố đã lên đèn |
+| Khu làm việc ven hồ | Ba tầng trắng trải dài, sàn gỗ ra mặt hồ, trưa nắng |
+| Nhà gỗ đồi thông | Ba tầng gỗ trên chân đá, rừng thông, sương sớm |
 
-Hình đổi ngay tại chỗ. Máy đang dùng nhớ lựa chọn của riêng bạn, người khác không bị đổi theo. Sang máy khác thì chọn lại.
+Hình đổi ngay tại chỗ. Muốn lần nào mở cũng là cảnh đó, bấm [[Đặt mặc định]] trên cảnh (điện thoại là hình cái ghim). Lựa chọn theo tài khoản của bạn nên sang máy khác vẫn đúng, người khác không bị đổi theo. Chưa đặt mặc định thì từng máy nhớ cảnh bạn chọn gần nhất.
 
 Đổi bối cảnh không làm đổi con số nào. Mỗi phòng nằm ở một tầng hoặc một phần tầng, ai ngồi phòng nào vẫn theo CRM. Người sang phòng ở tầng khác thì đi thang máy. Tòa nhà, đường phố, cây, xe, thuyền và thang máy là hình minh họa.
 

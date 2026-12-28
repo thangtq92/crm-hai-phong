@@ -56,16 +56,16 @@
     const BC = () => window.NaoBoiCanh, tam = b && { id: b.ma, i: BN.D.ban.indexOf(b), mau: BN.MAU[BN.D.ban.indexOf(b) % BN.MAU.length], pt: b.muc.filter(m => m.tt === 'c').length / Math.max(1, b.muc.length) };
     const phang = () => { naoCu = canh = null; san.classList.add('phang'); day.replaceChildren(); };
     /* Cảnh vũ trụ hỏng hoặc mất hình thì về cảnh ban đầu; cảnh cũ cũng hỏng thì còn danh sách */
-    const veMacDinh = () => { BC().nho(BC().MAC_DINH); App.toast('Máy này chưa vẽ được bối cảnh đó, đã về Mây sớm', 'loi'); return moNao(); };
+    const veMacDinh = doMang => { const m = BC().nho(); if (doMang === true || m === BC().MAC_DINH) BC().nho(BC().MAC_DINH); else BC().hong(m); App.toast('Máy này chưa vẽ được bối cảnh đó, đã về Mây sớm', 'loi'); return moNao(); };
     const moNao = async () => {
-      const ma = BC().nho(), vu = BC().lay(ma).vu; try { await BC().nap(ma); } catch (e) { if (vu) return veMacDinh(); throw e; } if (!san.isConnected) return;
+      const ma = BC().nho(), vu = BC().lay(ma).vu; try { await BC().nap(ma); } catch (e) { if (vu) return veMacDinh(true); throw e; } if (!san.isConnected) return;
       const goi = { canh: ma, tam, chon, neo, giua: () => dienThoai() ? 1 : 1 - 2 * $('.bn-cot', khung).offsetWidth / khung.offsetWidth, khoang: () => { const r = $('.bn-canh', khung).getBoundingClientRect(), d = dienThoai() ? $('.bn-cot', khung) : $('footer', san); return [$('header', san).getBoundingClientRect().bottom - r.top, r.bottom - d.getBoundingClientRect().top]; }, muc: k => BN.moTai(k), re: i => $$('.bn-nh', khung).forEach(x => x.classList.toggle('re', x.dataset.vung === i)), mat: () => { if (vu) { naoCu = canh = null; veMacDinh(); } else phang(); } };
       mauSan(ma); try { naoCu = canh = BC().dung(naoCu, $('.bn-canh', khung), goi); } catch (e) { window.baoLoi?.(e); naoCu = canh = null; $('.bn-canh', khung).replaceChildren(); if (vu) return veMacDinh(); }
       san.classList.toggle('phang', !canh); veSo(); canh?.xong?.(); if (vung) canh?.hien({ chon: vung });
     };
     /* Đổi bối cảnh: cùng loại máy vẽ thì đổi tại chỗ, khác loại thì dựng lại */
     const doiCanh = async ma => { const c = BC().lay(ma); if (!canh || !!canh.vu !== !!c.vu) return moNao(); try { await canh.doiCanh(ma); mauSan(ma); if (vung) canh.hien({ chon: vung }); } catch (e) { window.baoLoi?.(e); naoCu.huy(); naoCu = canh = null; veMacDinh(); } };
-    Promise.all([taiJs('/tt/js/bo-nao-hinh.js'), taiJs('/tt/js/bo-nao-canh.js')]).then(() => new Promise(xong => BN.ganXong(san, xong))).then(() => { BC().chon(san, $('[data-bcanh]', san), doiCanh); return moNao(); }).catch(e => { window.baoLoi?.(e); san.classList.add('phang'); });
+    Promise.all([taiJs('/tt/js/bo-nao-hinh.js'), taiJs('/tt/js/ten-nhanh.js').catch(() => { }), taiJs('/tt/js/canh-nho.js').then(() => taiJs('/tt/js/bo-nao-canh.js'))]).then(() => new Promise(xong => BN.ganXong(san, xong))).then(() => { BC().chon(san, $('[data-bcanh]', san), doiCanh); return moNao(); }).catch(e => { window.baoLoi?.(e); san.classList.add('phang'); });
     BN.khiDoi(el, () => { veDau(); for (const v of V) { const x = $(`.bn-nh[data-vung="${CSS.escape(v.id)}"]`, khung), g = gap(v.muc); let e = $('em', x); if (!g) e?.remove(); else { if (!e) { e = document.createElement('em'); $('b', x).after(e); } e.textContent = `${g} gấp`; } } veBen(); });
     on(el, 'click', '[data-vung]', x => chon(x.dataset.vung)); on(el, 'click', '[data-lui]', () => chon(vung)); on(el, 'click', '[data-xoay]', x => canh?.xoay(+x.dataset.xoay, 0)); on(el, 'click', '[data-ve0]', () => canh?.ve0());
     for (const [e, i] of [['mouseover', 1], ['mouseout', 0]]) on(khung, e, '.bn-nh', x => canh?.re(i ? x.dataset.vung : ''));
@@ -80,7 +80,7 @@
   App.page('bo-nao', {
     ten: 'Bản đồ bộ não', icon: 'nao',
     async render(el, q) {
-      let hen = 0;
+      let hen = 0; for (const t of ['ten-nhanh', 'canh-nho']) taiJs(`/tt/js/${t}.js`).catch(() => { }); // tên hiện ngay ở mọi thẻ của màn; tải cùng lúc với số liệu nên không phải chờ thêm
       if (!(BN.giu && BN.D)) BN.nap(await api.get(A + '/het')); BN.giu = false; const G = BN.D;
       const capNhat = async n => { n.disabled = true; try { Object.assign(G, await api.post(A + '/cap-nhat', {})); App.toast('Đã ghi yêu cầu. Claude đọc bản mới ở lượt gần nhất, màn này tự đổi khi xong'); } catch (e) { App.toast(e.message, 'loi'); n.disabled = false; } };
       if (!G.ban.length) {
