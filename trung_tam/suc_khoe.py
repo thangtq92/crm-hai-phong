@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import an_ninh, du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -33,39 +33,26 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS duong(gio TEXT NOT NULL, ma TEXT NOT NULL, duong TEXT NOT NULL, lan INTEGER NOT NULL, tong REAL NOT NULL, lau REAL NOT NULL, hong INTEGER NOT NULL, o TEXT NOT NULL,
   PRIMARY KEY(gio, ma, duong)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS may(luc TEXT PRIMARY KEY, cpu REAL, ram REAL, dia REAL, trao REAL, them TEXT NOT NULL DEFAULT '{}') WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS an_ninh(gio TEXT NOT NULL, loai TEXT NOT NULL, ip TEXT NOT NULL, lan INTEGER NOT NULL, PRIMARY KEY(gio, loai, ip)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS kiem(ten TEXT PRIMARY KEY, luc TEXT NOT NULL, kq TEXT NOT NULL) WITHOUT ROWID;
 """
-LOAI = {'sai_mk': 'Sai mật khẩu', 'bi_chan': 'Bị chặn vì thử quá nhiều', 'cam': 'Gọi chức năng không được phép', 'do_duong': 'Dò đường dẫn lạ'}
 _khoa = threading.Lock()
-_duong, _an_ninh = {}, {}
+_duong = {}
 _truoc = None  # lần đọc CPU trước
 
 
 # ---------- Đo ----------
-def do(method, duong, code, ms, ip, co_nguoi, byte=0):
-    """Gọi sau mỗi yêu cầu. Chỉ cộng số, không đụng tệp. duong: đường dẫn sạch, None nếu lạ."""
+def do(method, duong, code, ms, ip, co_nguoi, byte=0, ly_do=''):
+    """Gọi sau mỗi yêu cầu. Chỉ cộng số, không đụng tệp. duong: đường dẫn sạch, None nếu lạ. co_nguoi: id tài khoản đang đăng nhập. ly_do: vì sao bị chặn ở cửa (cua_vao)."""
     if duong == '/healthz':
         return  # máy tự mở thử mỗi phút, không phải người dùng
     giam_sat.dem(code, byte)
     gio = time.strftime('%Y-%m-%dT%H')
     ma, _, sau = (duong or '')[1:].partition('/')
     cua_da = ma in du_an._khai
-    loai = None
-    if duong == '/tt/api/vao' and code in (401, 429):
-        loai = 'sai_mk' if code == 401 else 'bi_chan'
-    elif not duong or code == 400 and not co_nguoi or code in (401, 404) and not co_nguoi and not cua_da and not duong.startswith('/tt/'):
-        loai = 'do_duong'
-    elif code == 403:
-        loai = 'cam'
+    loai = an_ninh.loai(duong, code, co_nguoi, cua_da, ly_do)
     with _khoa:
-        if loai:
-            k = (gio, loai, ip)
-            if k in _an_ninh or len(_an_ninh) < TOI_DA:
-                _an_ninh[k] = _an_ninh.get(k, 0) + 1
-            else:
-                k = (gio, loai, 'nhiều nơi')
-                _an_ninh[k] = _an_ninh.get(k, 0) + 1
+        if loai or ly_do:
+            an_ninh.cong(gio, method, duong, ip, co_nguoi, loai, ly_do)
         if loai == 'do_duong' or code in (400, 401, 403, 404, 413, 429):
             return  # bị từ chối ngay ở cửa thì nhanh, tính vào chỉ làm đẹp số đo
         if cua_da:
@@ -95,7 +82,7 @@ def mo():
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
-    c.executescript(SCHEMA + giam_sat.SCHEMA)
+    c.executescript(SCHEMA + an_ninh.SCHEMA + giam_sat.SCHEMA)
     return c
 
 
@@ -105,9 +92,8 @@ def _cong_o(a, b):
 
 def ghi(c):
     with _khoa:
-        d, a = dict(_duong), dict(_an_ninh)
+        d, a = dict(_duong), an_ninh.lay_ra()
         _duong.clear()
-        _an_ninh.clear()
     c.execute('BEGIN IMMEDIATE')
     try:
         for k, r in d.items():
@@ -115,8 +101,7 @@ def ghi(c):
             if cu:
                 r = [r[0] + cu['lan'], r[1] + cu['tong'], max(r[2], cu['lau']), r[3] + cu['hong'], _cong_o(r[4], json.loads(cu['o']))]
             c.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (*k, r[0], round(r[1], 1), round(r[2], 1), r[3], json.dumps(r[4])))
-        for k, n in a.items():
-            c.execute('INSERT INTO an_ninh VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET lan=lan+excluded.lan', (*k, n))
+        an_ninh.ghi(c, *a)
         giam_sat.ghi(c)
         c.execute('COMMIT')
     except BaseException:
@@ -287,7 +272,7 @@ def _vong():
                 luu_kiem(c, 'du_lieu', kiem_du_lieu())
                 luu_kiem(c, 'dung_luong', giam_sat.dung_luong())
                 giam_sat.don(c)
-                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
+                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
             if lan % 60 == 1:
                 _do_ma_nen()
@@ -412,11 +397,8 @@ def soi(x, c, toc, may):
     them('du_lieu', 'nguy' if rong else 'tot', 'Quyền đọc tệp dữ liệu', f'{len(rong)} tệp để tài khoản khác trên máy đọc được' if rong else 'Chỉ CRM đọc được', 'Nhờ kỹ thuật đóng quyền thư mục dữ liệu.')
 
     # Bảo mật
-    an = {k: (n, ip) for k, n, ip in c.execute('SELECT loai,SUM(lan),COUNT(DISTINCT ip) FROM an_ninh WHERE gio>=? GROUP BY loai', (lui_ngay(1)[:13],))}
-    n, ip = an.get('bi_chan', (0, 0))
-    them('bao_mat', 'canh' if n else 'tot', 'Dò mật khẩu', f'{n} lượt bị chặn từ {ip} địa chỉ trong 24 giờ' if n else 'Không có ai bị chặn trong 24 giờ', 'Xem bảng Dấu hiệu lạ. Trùng địa chỉ văn phòng thì hỏi xem ai quên mật khẩu.')
-    n, ip = an.get('cam', (0, 0))
-    them('bao_mat', 'canh' if n >= 50 else 'tot', 'Gọi chức năng không được phép', f'{n} lượt từ {ip} địa chỉ trong 24 giờ' if n else 'Không có trong 24 giờ', 'Xem địa chỉ gọi nhiều nhất ở bảng Dấu hiệu lạ.')
+    for m in an_ninh.muc_kiem(c, lui_ngay(1)[:13]):
+        them('bao_mat', *m)
     tk = tk_mo()
     chu = [t['ten'] for t in tk if t['vai_he_thong'] == 'chu']
     them('bao_mat', 'canh' if len(chu) > SO_CHU else 'tot', 'Tài khoản Chủ hệ thống', f'{len(chu)} người có toàn quyền', f'Giữ tối đa {SO_CHU} người, còn lại hạ xuống Quản lý dự án.', 'nhan-su')
@@ -504,7 +486,7 @@ def nhip(x):
 
 def _rut_gon(d):
     """Lãnh đạo chỉ xem tổng quan: bỏ địa chỉ mạng, tên chức năng, cấu hình, cách tấn công đã thử và mọi nút sửa."""
-    d |= dict(ban='', la=[], duong=[], cache=[], thu=None, kiem=[{**k, 'man': '', 'lam': ''} for k in d['kiem']])
+    d |= dict(ban='', duong=[], cache=[], thu=None, kiem=[{**k, 'man': '', 'lam': ''} for k in d['kiem']])
     if d['may']:
         d['may']['them'] = {k: v for k, v in d['may']['them'].items() if k in ('dia_con', 'ram_tong', 'nhan')} | {'rieng': {}}
     g = d['gs']
@@ -546,8 +528,6 @@ def xem(x):
 
         def tb(k, cot):
             return nhom[k][cot] if k in nhom else None
-        la = [dict(r) for r in c.execute('SELECT loai,ip,SUM(lan) lan,MAX(gio) cuoi FROM an_ninh WHERE gio>=? GROUP BY loai,ip ORDER BY lan DESC LIMIT 100', (tu[:13],))]
-        quen = {r[0] for r in x.db.execute("SELECT DISTINCT substr(chi_tiet,9) FROM nhat_ky WHERE viec='Đăng nhập' AND luc>=?", (lui_ngay(30),))}
         ten = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
         gs, luu = giam_sat.xem(c, tu), {}
         for k, v in gs['luu'].items():
@@ -557,7 +537,7 @@ def xem(x):
                     lan=[theo.get(k, {}).get('lan', 0) for k in moc], p50=[theo.get(k, {}).get('p50') for k in moc], p95=[theo.get(k, {}).get('p95') for k in moc],
                     cpu=[tb(k, 'cpu') for k in moc], ram=[tb(k, 'ram') for k in moc], dia=[tb(k, 'dia') for k in moc], may=may[-1] if may else None, tong=dict(lan=toc['lan'], hong=toc['hong']),
                     duong=[{**r, 'ten': ten.get(r['ma'], r['ma'])} for r in toc['duong'][:100]], theo_ma=[{'ten': ten.get(k, k), **v} for k, v in toc['theo_ma'].items()],
-                    la=[{**r, 'ten': LOAI.get(r['loai'], r['loai']), 'quen': r['ip'] in quen} for r in la], ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
+                    ten=ten, thu=_thu(), ma=_ma(c, toc1) if x.la('chu') else None, cache=bo_nho(ten) if x.la('chu') else [], kiem_luc=doc_kiem(c, 'du_lieu')[0], cham=CHAM, chu=x.la('chu'), gs=gs)
         return kq if kq['chu'] else _rut_gon(kq)
     finally:
         c.close()

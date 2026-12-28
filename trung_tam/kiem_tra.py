@@ -120,8 +120,24 @@ def giu(pid):
 GOI_DAU = 102  # cỡ gói đầu sau nén, nghìn byte: số đo 27/12 cộng 10%. Vượt thì chuyển bớt sang gói tải sau (SAU trong tep.py)
 
 
-def goi_gop(la):
-    """Trang gửi gói gộp, nén, giữ mãi; màn ít mở ở gói tải sau."""
+def cong_vao(la, nd):
+    """Người chưa đăng nhập: trang đăng nhập nhỏ, không chạm được mã của các màn."""
+    from trung_tam import tep
+    ma, trang = la.get('/')
+    vao = re.findall(r'(?:src|href)="(/tt/goi/[\w-]+\.(?:js|css))"', trang)
+    chu = ''.join(la.get(d)[1] for d in vao)
+    kt('Trang đăng nhập chỉ có gói riêng, dưới 12 nghìn byte', ma == 200 and len(vao) == 3 and all(d.startswith('/tt/goi/vao-') for d in vao) and tep._vao.so_lieu()['tep_dau'] < 12000, (vao, tep._vao.so_lieu()))
+    kt('Trang đăng nhập không lộ tên màn, tên đường, tên tệp nào', not re.search(r"App\.page|manSau|/tt/api/(?!toi|vao|cai\b)|\.js \*/|/tt/js/(?!canh-cang)", chu), re.findall(r'/tt/(?:api|js)/[\w-]+', chu))
+    le = ['/tt/js/core.js', '/tt/js/khoi-dong.js', '/tt/js/suc-khoe.js', '/tt/js/bo-nao-3d.js', '/tt/css/chung.css', '/tt/css/suc-khoe.css', '/tt/img/phong-doc.jpg', '/tt/goi/le-0.js', *nd]
+    kt('Chưa đăng nhập: mọi gói, tệp mã, ảnh màn đều bị đòi đăng nhập', {la.get(d)[0] for d in le} == {401}, [(d, la.get(d)[0]) for d in le if la.get(d)[0] != 401])
+    kt('Chưa đăng nhập vẫn tải được cảnh nền, logo, ảnh xem trước', [la.get(d)[0] for d in ('/tt/js/canh-cang-3d.js', '/tt/js/canh-cang.js', '/tt/css/vao.css', '/tt/img/logo-trang.png', '/tt/img/xem-chung.jpg', '/tt/app.webmanifest', '/sw.js', '/favicon.ico')] == [200] * 8)
+    ma, sw = la.get('/sw.js')
+    kt('Tệp lẻ cũng đã bỏ chú thích', '/*' not in sw and not re.search(r'(?m)^\s*//', sw), sw[:80])
+    kt('Không gửi tiêu đề nói máy chủ chạy bằng gì', 'server' not in la.td, la.td.get('server'))
+
+
+def goi_gop(la, khach):
+    """Trang gửi gói gộp, nén, giữ mãi; màn ít mở ở gói tải sau. khach: người chưa đăng nhập."""
     sys.path.insert(0, os.path.dirname(DAY))
     from trung_tam import tep
     ma, trang = la.get('/')
@@ -135,7 +151,11 @@ def goi_gop(la):
         kt(f'{d[-7:]}: giữ lâu, nén sẵn, 304 khi không đổi', ma == 200 and 'immutable' in la.td['cache-control'] and (len(nen) < 1000 or gzip.decompress(nen).decode() == nd[d]) and la.goi('GET', d, td={'If-None-Match': la.td['etag']})[0] == 304)
     sau = sorted(set(re.findall(r"'(/tt/goi/\w+\.js)'\);", nd[dau[3]])))
     nd.update((d, la.get(d)[1]) for d in sau)
-    o = {d: re.findall(r'^/\* /tt/js/(\S+)\.js \*/$', nd[d], re.M) for d in nd}
+    tep.trang()
+    o = {d: [f[7:-3] for _, f in tep._bo.trong[d] if f.endswith('.js')] for d in nd}
+    lo = [d for d in nd if re.search(r'/tt/(?:js|css)/[\w-]+\.\w+ \*/|sourceMappingURL|^\s*(?://|/\*(?!!))', nd[d], re.M) or '© ' not in nd[d][:60]]
+    kt('Gói không còn chú thích, tên tệp gốc, có dòng bản quyền', not lo, lo)
+    cong_vao(khach, nd)
     that = [t for d in sau for t in o[d]]
     kt('Mọi tệp khai tải sau đều tách được, mỗi tệp một gói', sorted(that) == sorted(t for v in tep.SAU.values() for t in v if t + '.js' in tep.JS), that)
     kt('Đủ mọi tệp js', {t for v in o.values() for t in v} == {t[:-3] for t in tep.JS})
@@ -555,7 +575,7 @@ def chay(la, db, goc):
     m, d = chu.get('/tt/api/nhat-ky')
     chu_ = json.dumps(d, ensure_ascii=False)
     kt('Nhật ký đủ và không lộ mật khẩu', m == 200 and d['tong'] > 15 and 'mat-khau' not in chu_ and 'Khóa tài khoản' in chu_)
-    goi_gop(la)
+    goi_gop(chu, la)
     assert con
 
 

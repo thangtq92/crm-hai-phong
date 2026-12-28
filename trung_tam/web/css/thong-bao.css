@@ -38,3 +38,6 @@
 }
 .ch-dong > .nut + .nut { margin-left: 0; } h2 + .ch-mo { padding-top: 0; margin-top: -6px; } .sl-buoc { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; } .sl-dia { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .sl-dia code { flex: 1; min-width: 0; padding: 8px 10px; border-radius: var(--bo); background: var(--nen); overflow-wrap: anywhere; }
 dialog p + .sl-buoc { margin-top: 10px; }
+/* Chặn truy cập lạ */
+.cv-them { display: grid; grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1.4fr); gap: 0 12px; } .cv-ds { list-style: none; margin: 12px 0 0; padding: 0; max-height: 40vh; overflow: auto; } .cv-ds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--vien); } .cv-ds small { display: block; font-size: 13px; }
+@media (max-width: 860px) { .cv-them { grid-template-columns: minmax(0, 1fr); } }

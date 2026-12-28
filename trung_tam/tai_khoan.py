@@ -296,6 +296,22 @@ def cai(x):
         return {'vao': tao_nhanh.dau_tien(uid)}
 
 
+def _sai_noi(ip):
+    """Ở nơi đang bị chặn thì sai mật khẩu hay đúng mà chưa được mở đều nghe cùng một câu: kẻ dò không biết mình đã đoán đúng."""
+    from . import cua_vao
+    ngoai = cua_vao.muc() == cua_vao.CHAN and cua_vao.la_ngoai(ip)
+    return 'Tên đăng nhập hoặc mật khẩu chưa đúng' + (', hoặc tài khoản chưa được mở để dùng ở nơi này' if ngoai else '')
+
+
+def _noi_duoc(x, uid):
+    """Đúng mật khẩu nhưng ở nước ngoài và chưa được mở: không cho vào, báo ngay vì có người đang cầm mật khẩu."""
+    from . import cua_vao
+    if cua_vao.vao_duoc(x.ip, uid):
+        return True
+    cua_vao.bao_lo_mk(uid, x.ip)
+    return False
+
+
 @route('POST', '/tt/api/vao', mo=True)
 def vao(x):
     ten = chuoi(x.body.get('ten_dang_nhap'), 100).lower()
@@ -305,7 +321,9 @@ def vao(x):
         ten = _so_dt(ten)
         u = tim(ten)
     if not kiem_mk(x.ip, ten, x.body.get('mat_khau'), u and u['mk'], u and u['id']):
-        raise Loi('Tên đăng nhập hoặc mật khẩu chưa đúng', 401)
+        raise Loi(_sai_noi(x.ip), 401)
+    if not _noi_duoc(x, u['id']):
+        raise Loi(_sai_noi(x.ip), 401)
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
     la = _may_la(x, u['id'])
     tao_phien(x, u['id'])

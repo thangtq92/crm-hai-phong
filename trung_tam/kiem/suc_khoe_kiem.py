@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import GOC, May, Nguoi  # noqa: E402
 
 sys.path.insert(0, GOC)
-from trung_tam import suc_khoe as sk  # noqa: E402
+from trung_tam import an_ninh, suc_khoe as sk  # noqa: E402
 
 with May(8726) as m:
     # ---------- Phần tính, không cần máy chủ ----------
@@ -25,8 +25,8 @@ with May(8726) as m:
     for i in range(sk.TOI_DA + 200):
         sk.do('GET', f'/tt/api/la{"a" * (i % 70)}{chr(97 + i % 26)}{chr(97 + i // 26 % 26)}', 200, 5, '1.1.1.1', True)
         sk.do('GET', None, 404, 5, f'10.0.{i // 250}.{i % 250}', False)
-    m.kt('bộ nhớ đo có trần dù bị dò nhiều nơi', len(sk._duong) <= sk.TOI_DA and len(sk._an_ninh) <= sk.TOI_DA + 1, (len(sk._duong), len(sk._an_ninh)))
-    m.kt('quá trần vẫn đếm đủ lượt dò', sum(sk._an_ninh.values()) == sk.TOI_DA + 200, sum(sk._an_ninh.values()))
+    m.kt('bộ nhớ đo có trần dù bị dò nhiều nơi', len(sk._duong) <= sk.TOI_DA and len(an_ninh._dem) <= an_ninh.TOI_DA + 1, (len(sk._duong), len(an_ninh._dem)))
+    m.kt('quá trần vẫn đếm đủ lượt dò', sum(an_ninh._dem.values()) == sk.TOI_DA + 200, sum(an_ninh._dem.values()))
     sk.nen.DU_LIEU = m.tam
     may = sk.do_may()
     m.kt('đọc được RAM, ổ đĩa của máy', 0 < may['ram'] <= 100 and 0 < may['dia'] <= 100, may)
@@ -42,10 +42,12 @@ with May(8726) as m:
     m.nguoi('a').get('/tt/api/so-loi')
     ma, kq = chu.get('/tt/api/suc-khoe')
     m.kt('Chủ hệ thống xem được', ma == 200, kq)
-    dem = {r['loai']: r['lan'] for r in kq['la']}
+    bm = chu.get('/tt/api/cua-vao/hom-nay')[1]
+    dem = bm['dem']
     m.kt('đếm sai mật khẩu và lượt bị chặn', dem.get('sai_mk') == 8 and dem.get('bi_chan') == 1, dem)
     m.kt('đếm dò đường dẫn lạ', dem.get('do_duong') == 3, dem)
-    m.kt('đếm gọi chức năng không được phép', dem.get('cam') == 1, dem)
+    m.kt('người đang đăng nhập bị từ chối thì ghi riêng, kèm đường đã gọi, không tính là đáng ngờ', dem['cam_nha'] == 1 and dem['cam'] == 0 and [(d['duong'], d['lan'], d['so_ai']) for d in bm['nha']] == [('GET /tt/api/so-loi', 1, 1)]
+         and not any('chưa có quyền' in t for d in bm['dia'] for t in d['loai']), bm)
     m.kt('có lượt đo của Trung tâm', any(r['ma'] == 'trung-tam' and r['lan'] for r in kq['duong']), kq['duong'][:3])
     m.kt('không giữ tham số, số điện thoại trên đường dẫn', '0912' not in json.dumps(kq) and 'tim=' not in json.dumps(kq))
     muc = {k['ten']: k for k in kq['kiem']}
@@ -54,7 +56,7 @@ with May(8726) as m:
     m.kt('mục nguy, cảnh báo đều có cách làm', all(k['lam'] for k in kq['kiem'] if k['muc'] != 'tot'), [k for k in kq['kiem'] if k['muc'] != 'tot'])
     m.kt('đếm lượt theo loại trả lời và dung lượng gửi đi', kq['gs']['luu'][-1][0] >= 3 and kq['gs']['luu'][-1][2] >= 9 and kq['gs']['luu'][-1][4] > 1000, kq['gs']['luu'][-1])
     ma, gd = m.nguoi('gd').get('/tt/api/suc-khoe')
-    m.kt('Lãnh đạo chỉ thấy tổng quan: không địa chỉ mạng, tên chức năng, cấu hình', ma == 200 and gd['kiem'] and not (gd['la'] or gd['duong'] or gd['cache'] or gd['thu'] or gd['gs']['nguong'] or gd['gs']['ma'] or gd['ban']) and '127.0.0.1' not in json.dumps(gd), gd)
+    m.kt('Lãnh đạo chỉ thấy tổng quan: không địa chỉ mạng, tên chức năng, cấu hình', ma == 200 and gd['kiem'] and not (gd['duong'] or gd['cache'] or gd['thu'] or gd['gs']['nguong'] or gd['gs']['ma'] or gd['ban']) and '127.0.0.1' not in json.dumps(gd), gd)
     m.kt('Lãnh đạo không bấm được gì', all(m.nguoi('gd').post('/tt/api/suc-khoe/' + d, {})[0] == 403 for d in ('kiem', 'cache', 'nhan', 'nguong', 'tang-toc')))
     ma, song = la.get('/healthz')
     m.kt('/healthz trả lời không cần đăng nhập, không lộ gì', ma == 200 and song == {'ok': True}, song)
@@ -133,7 +135,7 @@ with May(8726) as m:
     m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
     m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
     for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/ket-noi-api.js', 'css/sa-ban.css', 'js/pm-ngang.js', 'js/pm-doc.js', *(f'img/phong-{k}{t}' for k in ('ngang', 'doc') for t in ('.jpg', '-tot.jpg', '-canh.jpg', '-nguy.jpg'))):
-        m.kt(f'sa bàn: tải được {t}', Nguoi(m.cong).get('/tt/' + t)[0] == 200)
+        m.kt(f'sa bàn: người đăng nhập tải được {t}, người lạ thì không', (chu.get('/tt/' + t)[0], Nguoi(m.cong).get('/tt/' + t)[0]) == (200, 401))
     # Kết nối với hệ thống khác
     from trung_tam import ket_noi_api as kn
     g = lambda lan, hong, ms: dict(lan=lan, hong=hong, ms=ms, cot=[[0, 0]] * 23 + [[lan, hong]], tot='', xau=dict(luc='2027-01-01T01:00:00', chu='x') if hong else None, tong=lan)  # noqa: E731

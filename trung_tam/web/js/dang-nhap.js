@@ -1,5 +1,6 @@
 'use strict';
-/* Cổng đăng nhập: cảnh cảng biển phủ kín (canh-cang-3d.js), dòng việc của công ty và tấm biểu mẫu nổi bên trên. Trang công khai nên không để tên dự án hay số liệu ở đây */
+/* Cổng đăng nhập: cảnh cảng biển phủ kín (canh-cang-3d.js), dòng việc của công ty và tấm biểu mẫu nổi bên trên. Trang công khai nên không để tên dự án hay số liệu ở đây.
+   Chạy trên nền nhỏ vao.js, không có core.js: cần thêm hàm nào thì thêm ở vao.js */
 const DONG_VIEC = [['loa', 'Quảng cáo'], ['chat', 'Tin nhắn'], ['don', 'Đơn hàng'], ['xe', 'Giao hàng'], ['lap', 'Chăm lại']];
 
 /* Cảnh 3D tải riêng cho trang này; máy không vẽ được hoặc mất kết nối đồ họa thì mới tải cảnh phẳng canh-cang.js */
@@ -12,9 +13,8 @@ const duaCanh = async khung => {
 };
 
 App.dangNhap = async () => {
-  $$('dialog').forEach(d => d.remove());
   const me = await api.get('/tt/api/toi').catch(e => ({ loi: e.message })); if (me.cong_ty) CTY = me.cong_ty;
-  if (me.user) return App.mo();
+  if (me.user && !App.vuaVao()) return App.vao();
   const cong = t => {
     ve($('#app'), html`<main class="dn"><canvas class="dn-canh" aria-hidden="true"></canvas><img class="dn-logo" src="/tt/img/logo-trang.png" alt="Hải Phong Global" width="512" height="137">
       <div class="dn-chao"><p>${me.khach ? 'Hiểu từng khách,' : 'Kiến tạo hệ thống,'}<b>${me.khach ? 'chăm lại đúng lúc' : 'đồng hành tăng trưởng'}</b></p><span>Từ quảng cáo đầu tiên tới lần mua lại, mọi dự án của ${CTY} chạy trên một dòng chảy.</span></div>
@@ -22,7 +22,8 @@ App.dangNhap = async () => {
       <div class="dn-tam">${t}</div></main>`);
     duaCanh($('.dn'));
   };
-  if (me.loi) { cong(html`<section class="dn-hop"><h1>Chưa kết nối được</h1><p class="mo">${me.loi}</p><button class="nut chinh to" id="lai">Thử lại</button></section>`); return $('#lai').addEventListener('click', App.mo); }
+  if (me.user) { cong(html`<section class="dn-hop"><h1>Chưa mở được</h1><p class="mo">Bạn đã đăng nhập, nhưng trình duyệt chưa đưa phiên cho máy chủ.</p><button class="nut chinh to" id="lai">Mở CRM</button></section>`); return $('#lai').addEventListener('click', App.vao); }
+  if (me.loi) { cong(html`<section class="dn-hop"><h1>Chưa kết nối được</h1><p class="mo">${me.loi}</p><button class="nut chinh to" id="lai">Thử lại</button></section>`); return $('#lai').addEventListener('click', App.dangNhap); }
   const cai = me.can_cai;
   /* Bản của khách thuê: chủ công ty mở link kích hoạt được gửi. Mã nằm sau dấu # nên không vào nhật ký máy chủ */
   const link = me.khach ? (location.hash.match(/^#kich-hoat=([\w-]{20,80})$/) || [])[1] : '';
@@ -56,8 +57,9 @@ App.dangNhap = async () => {
       if (r?.vao) return location.replace(r.vao);
       if (cai && me.khach) return location.replace('/admin#du-an');
       if (!location.hash.includes('?')) history.replaceState(null, '', location.pathname + location.search); /* bỏ màn quản trị còn sót từ lần trước */
-      await App.mo();
+      App.vao(); return;
     } catch (e2) { window.baoLoi?.(e2); if (f.isConnected) { bao(e2.message, cai ? null : mk); mk.select(); } else App.toast(e2.message, 'loi'); }
     gui.disabled = false; gui.textContent = chu;
   });
 };
+App.dangNhap();

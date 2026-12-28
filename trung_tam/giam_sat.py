@@ -241,7 +241,7 @@ def xet(c, m):
     n = sum(_loi5)
     them('loi', 'loi', n, f'{n} lượt mở bị hỏng trong 5 phút', 'Mở Sổ lỗi để biết hỏng ở đâu.')
     n = c.execute("SELECT COALESCE(SUM(lan),0) FROM an_ninh WHERE loai IN('sai_mk','bi_chan') AND gio=?", (time.strftime('%Y-%m-%dT%H'),)).fetchone()[0]
-    them('mk', 'mk', n, f'{n} lượt sai mật khẩu trong giờ này', 'Có thể ai đó đang dò mật khẩu. Xem bảng Dấu hiệu lạ.')
+    them('mk', 'mk', n, f'{n} lượt sai mật khẩu trong giờ này', 'Có thể ai đó đang dò mật khẩu. Xem khối Bảo mật.')
     het = doc(c, 'https')[1].get('het')
     if het:
         n = (dt.date.fromisoformat(het) - dt.date.today()).days

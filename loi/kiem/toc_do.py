@@ -39,7 +39,10 @@ def kiem(t):
     sau = sorted(set(re.findall(r"'(/goi/\w+\.js)'\);", noi[js[1]])))
     for g in sau:
         noi[g] = _lay(t, g)[1].decode()
-    vt = {g: [(m.start(), m[1]) for m in re.finditer(r'^/\* (/(?:da/)?js/\S+\.js) \*/$', chu, re.M)] for g, chu in noi.items()}
+    giao_dien.trang()
+    vt = {g: giao_dien._bo.trong[g] for g in noi}  # máy chủ thử chạy cùng mã nên tên gói trùng nhau
+    lo = [g for g, chu in noi.items() if re.search(r'/js/[\w-]+\.js \*/|sourceMappingURL|(?m:^\s*(?://|/\*(?!!)))', chu)]
+    t.ok('gói không còn chú thích, tên tệp gốc, có dòng bản quyền', not lo and all('/*! ©' in chu[:60] for chu in noi.values()), lo)
     t.ok('có gói tải sau, gói nào cũng tải được', sau and all(vt[g] for g in sau), sau)
     t.ok('js: đủ tệp, không gói nào đảo thứ tự', {f for ds in vt.values() for _, f in ds} == set(tep) and all([f for _, f in ds] == sorted((f for _, f in ds), key=tep.index) for ds in vt.values()),
          set(tep) ^ {f for ds in vt.values() for _, f in ds})
@@ -63,10 +66,10 @@ def kiem(t):
         t.ok(p[-4:] + ': 304 khi không đổi', _lay(t, p, **{'If-None-Match': r.getheader('ETag')})[0] == 304)
     t.ok("gói js chạy ở chế độ chặt", d.startswith(b"'use strict';"))
     cs = giao_dien._CSS.findall(goc)
-    cho = {f: kieu.find(f'/* {f} */') for f in cs}
-    dau = [v for v in cho.values() if v >= 0]
+    cho = {f: next(((i, d) for i, g in enumerate(css) for d, p in giao_dien._bo.trong[g] if p == f), -1) for f in cs}
+    dau = [v for v in cho.values() if v != -1]
     di = {i for g in sau for m in re.finditer(r'^for \(const \[so, truoc, chu\] of (\[\[.*?\]\])\) \{ const s = ', noi[g], re.M) for i, _, _ in json.loads(m[1])}
-    t.ok('css: đủ tệp ở css đầu hoặc trong gói tải sau, đúng thứ tự', dau and dau == sorted(dau) and di == {i for i, f in enumerate(cs) if cho[f] < 0}, [cs[i] for i in di ^ {i for i, f in enumerate(cs) if cho[f] < 0}])
+    t.ok('css: đủ tệp ở css đầu hoặc trong gói tải sau, đúng thứ tự', dau and dau == sorted(dau) and di == {i for i, f in enumerate(cs) if cho[f] == -1}, [cs[i] for i in di ^ {i for i, f in enumerate(cs) if cho[f] == -1}])
     ngoai = {'nut', 'bang', 'dc-', 'qd-'}.__contains__
     t.ok('css đi cùng màn: chỉ khi mọi luật là của riêng màn', [goi.rieng(c, ngoai) for c in ('.xx .nut{a:b}', '@media print{.nut:has(.xx, .yy .bang){a:b}}', '.xx{a:b}.nut .bang{a:b}', '.nut:not(.xx){a:b}', '.bang:has(.xx, .nut){a:b}', '[data-x]{a:b}')] == [True, True, False, False, False, False])
     co, tran = giao_dien.so_lieu()['tep_dau'] / 1000, GOI_DAU + (GOI_CHAT if '/js/chat.js' in tep else 0) + (GOI_RIENG if du_an.D['js'] or du_an.D['css'] else 0)

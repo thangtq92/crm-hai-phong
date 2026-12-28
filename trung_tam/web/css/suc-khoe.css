@@ -62,3 +62,11 @@
   .sk-cache > .khoi-dau .nut { display: none; }
 }
 @media (min-width: 861px) and (max-width: 1240px) { .sk-tren .nut span { display: none; } }
+
+/* Bảo mật hôm nay */
+.sk-bm { margin: 14px 0; } .sk-bm h3 { margin: 4px 0 2px; font-size: var(--chu-nho); color: var(--chu-mo); } .sk-bm > .khoi-dau .nut { margin-left: auto; } .bm-ba { margin: 12px 0; } .bm-ba > div { padding: 11px 14px; } .bm-ba b { font-size: 23px; }
+.bm-ds, .bm-nha ul { list-style: none; margin: 0; padding: 0; } .bm-ds li, .bm-nha li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 90px 170px; align-items: center; gap: 4px 14px; padding: 8px 0; border-top: 1px solid var(--vien); } .bm-ds li:first-child { border-top: 0; }
+.bm-ds b { overflow-wrap: anywhere; font-weight: 650; } .bm-ds small, .bm-nha small { display: block; font-size: 13px; } .bm-ds p, .bm-nha p { margin: 0; } .bm-nut { display: flex; justify-content: flex-end; gap: 6px; } .bm-nha li { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) 90px 170px; }
+.bm-nha { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--vien); } .bm-nha summary { font-weight: 600; cursor: pointer; } .bm-nha summary small { display: inline; margin-left: 8px; font-weight: 400; }
+.bm-ma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vien); } .bm-ma label { color: var(--chu-mo); } .bm-ma input { width: 132px; text-transform: uppercase; } .bm-ma input::placeholder { text-transform: none; } .bm-ma p { margin: 0; flex: 1 1 220px; }
+@media (max-width: 860px) { .bm-ds li, .bm-nha li { grid-template-columns: minmax(0, 1fr) auto; } .bm-ds p, .bm-nha p { grid-row: 2; font-size: var(--chu-nho); color: var(--chu-mo); } .bm-ds .so, .bm-nha .so { text-align: right; } .bm-nut { grid-row: 2; } .bm-nha summary small { display: block; margin: 2px 0 0; } }

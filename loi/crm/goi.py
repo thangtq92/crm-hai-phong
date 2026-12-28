@@ -2,18 +2,25 @@
 Trang ghi từng thẻ css, js như lúc chưa gộp. BoGoi đổi chúng thành: gói nền (ít đổi), gói màn, css; mỗi gói tên là mã băm nên trình duyệt giữ mãi.
 Màn ít mở khai ở `sau`: gói đầu chỉ giữ tên, icon, quyền; mở màn mới tải phần còn lại, css của màn nằm luôn trong gói đó.
 Css chỉ được đi cùng gói tải sau khi không luật nào của nó chạm tới chỗ khác (_rieng); còn chạm thì cả tệp ở lại css đầu, tự nhận, không cần khai.
+Mã gửi đi đã bỏ chú thích, tên tệp gốc (gon_ma.py). Cần biết dòng nào của gói là tệp nào thì hỏi BoGoi.noi_goc.
 Sửa tệp nguồn thì lần mở trang sau tự gộp lại."""
+import bisect
 import gzip
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import threading
 import time
 
+_s = importlib.util.spec_from_file_location('gon_ma_giao_dien', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gon_ma.py'))
+gon_ma = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(gon_ma)
+
 MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
         '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.json': 'application/json; charset=utf-8'}
-MAI, HOI_LAI = 'public, max-age=31536000, immutable', 'no-cache'
+MAI, HOI_LAI = 'private, max-age=31536000, immutable', 'no-cache'  # private: chỉ trình duyệt của người đã đăng nhập giữ, máy trung gian không được giữ
 CSS = re.compile(r'<link rel="stylesheet" href="(/(?:da/|tt/)?css/[^"?]+)">\n?')
 JS = re.compile(r'<script src="(/(?:da/|tt/)?js/[^"?]+)"></script>\n?')
 NEN = 'cot.js'  # hết phần nền: ít đổi nên đứng gói riêng, bản mới lên thì máy người dùng khỏi tải lại
@@ -22,8 +29,9 @@ _CHUNG = re.compile(r'^(?:const|let|var|class|function|async function)\b', re.M)
 _MAN = re.compile(r"App\.page\(\s*('[\w-]+'|MAN)\s*,\s*\{(.*?)(?:\basync )?\brender\(", re.S)
 _GHI_CHU = re.compile(r'/\*.*?\*/', re.S)
 _TU = re.compile(r'[\w-]+')
+_LE = re.compile(r'le-(\d{1,3})\.js')
 # Một tệp js sai cú pháp làm hỏng cả gói. Khi đó nạp lại từng tệp như lúc chưa gộp, để các màn khác vẫn dùng được.
-_DU_PHONG = """if (typeof App === 'undefined') for (const s of document.currentScript.dataset.tep.split(' ')) { const e = document.createElement('script'); e.src = s; e.async = false; document.body.append(e); }"""
+_DU_PHONG = """if (typeof App === 'undefined') { const [d, n] = document.currentScript.dataset.le.split(' '); for (let i = 0; i < n; i++) { const e = document.createElement('script'); e.src = d + i + '.js'; e.async = false; document.body.append(e); } }"""
 # Hàm nằm ở gói tải sau: lần gọi đầu tải gói rồi mới chạy
 _HAM_SAU = """const _hamSau = (ten, url) => {
   _goiSau.add(url);
@@ -60,11 +68,18 @@ def ten(p):
 
 def gop_js(ds):
     """ds = [(đường dẫn, nội dung)]. Khai báo const, class ở ngoài cùng vẫn thấy nhau vì nằm chung một tệp, đúng thứ tự cũ.
-    Tệp không khai báo gì dùng chung thì bọc lại: lỗi lúc chạy của nó không kéo theo tệp sau."""
-    kq = ["'use strict';\n"]
+    Tệp không khai báo gì dùng chung thì bọc lại: lỗi lúc chạy của nó không kéo theo tệp sau. Trả (chữ, [(dòng đầu, đường dẫn)])."""
+    kq, noi, dong = ["'use strict';\n"], [], 1
     for p, chu in ds:
-        kq.append(f'/* {p} */\n' + (f'{chu}\n;\n' if _CHUNG.search(chu) else f'try {{\n{chu}\n}} catch (e) {{ console.error(e); }}\n'))
-    return ''.join(kq)
+        chu = f'{gon_ma.js(chu)}\n;\n' if _CHUNG.search(chu) else f'try {{\n{gon_ma.js(chu)}\n}} catch (e) {{ console.error(e); }}\n'
+        noi.append((dong + (0 if chu.endswith('\n;\n') else 1), p))
+        dong += chu.count('\n')
+        kq.append(chu)
+    return ''.join(kq), noi
+
+
+def _doi(kq):
+    return kq[0], '.js', kq[1]
 
 
 def khai_man(chu):
@@ -108,13 +123,14 @@ def rieng(css, ngoai):
 
 class BoGoi:
     """trang() -> chữ html có từng thẻ css, js. doc(p) -> nội dung tệp. moc(p) -> dấu của tệp. phu() -> dấu của thứ khác ảnh hưởng tới gói (ảnh).
-    anh() -> hàm gắn mã phiên bản vào đường dẫn ảnh. goc: tiền tố ghi trước đường dẫn trong trang. dau_goi: đường của gói.
+    anh() -> hàm gắn mã phiên bản vào đường dẫn ảnh. chu_quyen: dòng bản quyền ở đầu mỗi gói. goc: tiền tố ghi trước đường dẫn trong trang. dau_goi: đường của gói.
     sau() -> {tên gói: (tên tệp...)}: tệp trong cùng gói dùng lẫn nhau được; nơi khác không được gọi hàm nằm trong đó, trừ khi đang ở màn thuộc gói hoặc hàm có khai ở ham.
     ham: {tên tệp: (tên hàm App...)}, chỉ cho hàm mà nơi gọi không dùng ngay kết quả. cuoi: js chạy sau cùng."""
-    def __init__(self, trang, doc, moc, phu, anh, sau, ham=None, goc='', dau_goi='/goi/', cuoi=''):
+    def __init__(self, trang, doc, moc, phu, anh, sau, ham=None, goc='', dau_goi='/goi/', cuoi='', chu_quyen='Phần mềm có bản quyền. Không sao chép, dịch ngược, dùng để huấn luyện máy.'):
         self._html, self._doc, self._moc, self._phu, self._anh, self._sau = trang, doc, moc, phu, anh, sau
-        self._ham, self._goc, self._dau_goi, self._cuoi = ham or {}, goc, dau_goi, cuoi
+        self._ham, self._goc, self._dau_goi, self._cuoi, self._quyen = ham or {}, goc, dau_goi, cuoi, f' /*! {chu_quyen} */'
         self._khoa, self._goi, self._trang, self._ban = threading.Lock(), {}, None, (0, '')
+        self.trong, self._le = {}, []  # đường của gói -> [(dòng đầu, tệp)], xếp theo dòng; các tệp js của trang, cho mã dự phòng
         self.so = {'tep_dau': 0, 'tep_sau': 0, 'tep_goc': 0}  # cỡ sau nén của gói đầu, gói tải sau; cỡ trước nén
 
     def tach(self, js, nd):
@@ -124,12 +140,18 @@ class BoGoi:
 
     def _dung(self, html, css, js):
         """Gộp lại từ đầu. Trả (trang, các gói)."""
-        goc, goi, anh = self._goc, {}, self._anh()
+        goc, goi, anh, trong = self._goc, {}, self._anh(), {}
 
-        def them(chu, duoi):
+        def them(chu, duoi, noi=(), chen=''):
+            """chen: đoạn mã đứng ngay sau dòng đầu."""
+            if duoi == '.js':
+                dau_, _, con = chu.partition('\n')
+                chu = f'{dau_}{self._quyen}\n{chen}{con}'
+            else:
+                chu = f'{self._quyen.strip()}\n{chu}'
             p = Phan(anh(chu).encode(), MIME[duoi])
             t = f'{self._dau_goi}{p.the[1:-1]}{duoi}'
-            goi[t] = p
+            goi[t], trong[t] = p, [(d + 1 + chen.count('\n'), f) for d, f in noi]
             return t
 
         def thay(mau, chu, moi):
@@ -138,7 +160,7 @@ class BoGoi:
             return mau.sub(lambda m: next(lan, ''), chu)
         nd, cua, css_sau = {p: self._doc(p) for p in js}, {}, set()
         tu, khai, tach = {p: set(_TU.findall(nd[p])) for p in js}, self._sau(), self.tach(js, nd)
-        cd = {p: _GHI_CHU.sub('', self._doc(p)) for p in css}
+        cd = {p: gon_ma.css(self._doc(p)) for p in css}
         cat_css = next((i for i, p in enumerate(css) if p.endswith('/' + DUOI)), len(css))
         for k, ds in tach:
             dung = set().union(*(tu[p] for p in js if p not in ds))
@@ -147,24 +169,21 @@ class BoGoi:
             ngoai = lambda t, dung=dung, tien_to=tien_to, man=man: t not in man if t.startswith('trang-') else t in dung or t.startswith(tien_to)
             kieu = [(i, p) for i, p in enumerate(css) if ten(p) in khai[k] and rieng(cd[p], ngoai)]
             css_sau.update(p for _, p in kieu)
-            chu = gop_js([(p, nd[p]) for p in ds])
-            if kieu:
-                chu = chu.replace('\n', '\n' + _CSS_SAU % json.dumps([(i, i < cat_css, cd[p]) for i, p in kieu], ensure_ascii=False), 1)
-            url = goc + them(chu, '.js')
+            url = goc + them(*_doi(gop_js([(p, nd[p]) for p in ds])), chen=_CSS_SAU % json.dumps([(i, i < cat_css, cd[p]) for i, p in kieu], ensure_ascii=False) if kieu else '')
             cua.update({p: '\n'.join([f"App.manSau({ma}, {{{x}}}, '{url}');" for ma, x in khai_man(nd[p])] + [f"_hamSau('{h}', '{url}');" for h in self._ham.get(ten(p), ())]) for p in ds})
         sau = sum(len(p.nen or p.data) for p in goi.values())
         dau_ = [(p, cua.get(p, nd[p])) for p in js if cua.get(p) != '']
         cat = next((i + 1 for i, (p, _) in enumerate(dau_) if p.endswith('/' + NEN)), 0)
         nen = dau_[:cat]
-        chu_man = gop_js(dau_[cat:]) + _TAI_SOM + self._cuoi
-        if any('_hamSau(' in x for x in cua.values()):
-            chu_man = chu_man.replace('\n', '\n' + _HAM_SAU, 1)
-        j = [*([them(gop_js(nen), '.js')] if nen else []), them(chu_man, '.js')]
-        c = [them(''.join(f'/* {p} */\n{cd[p]}\n' for p in ds), '.css') for x in (css[:cat_css], css[cat_css:]) if (ds := [p for p in x if p not in css_sau])]
-        d = them(_DU_PHONG, '.js')
+        chu_man, noi_man = gop_js(dau_[cat:])
+        j = [*([them(*_doi(gop_js(nen)))] if nen else []),
+             them(chu_man + _TAI_SOM * bool(cua) + gon_ma.js(self._cuoi), '.js', noi_man, _HAM_SAU if any('_hamSau(' in x for x in cua.values()) else '')]
+        c = [them(''.join(cd[p] for p in ds), '.css', [(1 + sum(cd[q].count('\n') for q in ds[:i]), p) for i, p in enumerate(ds)]) for x in (css[:cat_css], css[cat_css:]) if (ds := [p for p in x if p not in css_sau])]
+        d = them("'use strict';\n" + _DU_PHONG, '.js')
+        self.trong, self._le = {**dict(list(self.trong.items())[-48:]), **trong}, js
         self.so = {'tep_dau': sum(len(goi[t].nen or goi[t].data) for t in (*c, *j)), 'tep_sau': sau, 'tep_goc': sum(len(p.data) for p in goi.values())}
         html = thay(CSS, html, ''.join(f'<link rel="stylesheet" href="{goc}{t}"{" data-duoi" if i else ""}>\n' for i, t in enumerate(c)))
-        html = thay(JS, html, ''.join(f'<script src="{goc}{t}"></script>\n' for t in j) + f'<script src="{goc}{d}" data-tep="{" ".join(goc + p for p in js)}"></script>\n')
+        html = thay(JS, html, ''.join(f'<script src="{goc}{t}"></script>\n' for t in j) + f'<script src="{goc}{d}" data-le="{goc}{self._dau_goi}le- {len(js)}"></script>\n')
         return Phan(anh(html).encode(), MIME['.html']), goi
 
     def trang(self):
@@ -183,10 +202,18 @@ class BoGoi:
             return Phan(html.encode(), MIME['.html'])  # thiếu tệp: trình duyệt nạp từng tệp, báo đúng tệp thiếu
 
     def goi(self, p):
-        """Gói theo đường dẫn, None nếu không có."""
+        """Gói theo đường dẫn, None nếu không có. <dau_goi>le-<số>.js: một tệp lẻ, chỉ mã dự phòng gọi khi gói hỏng."""
         if p not in self._goi:
             self.trang()  # phần mềm vừa mở lại
+            if (m := _LE.fullmatch(p.removeprefix(self._dau_goi))) and int(m[1]) < len(self._le):
+                return Phan(self._anh()(gon_ma.js(self._doc(self._le[int(m[1])]))).encode(), MIME['.js'])
         return self._goi.get(p)
+
+    def noi_goc(self, ma, dong):
+        """('0123456789abcdef.js', 120) -> ('ns-luong.js', 35): dòng này của gói nằm ở đâu trong mã gốc. Không biết thì None."""
+        ds = self.trong.get(self._dau_goi + ma) or []
+        i = bisect.bisect_right([d for d, _ in ds], dong) - 1
+        return (ds[i][1].rsplit('/', 1)[1], dong - ds[i][0] + 1) if i >= 0 else None
 
     def ban(self):
         """Dấu của bản giao diện đang chạy, nhớ 10 giây."""

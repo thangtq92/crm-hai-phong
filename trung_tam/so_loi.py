@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 
-from . import du_an, nen
+from . import du_an, nen, tep
 from .nen import Loi, bay_gio, chuoi, hom_nay, lui_ngay, route, so_nguyen
 
 _s = importlib.util.spec_from_file_location('su_co_chung', os.path.join(nen.LOI, 'su_co.py'))
@@ -128,14 +128,29 @@ def don(c):
         c.execute(f'DELETE FROM {b} WHERE su_co_id NOT IN(SELECT id FROM su_co)')
 
 
+def _ten_goc(ma, dau):
+    """Vết trong gói '(0123456789abcdef.js:120:7)' thành tệp gốc '(ns-luong.js:35:7)'. Hỏi không được thì giữ nguyên."""
+    ds = {m[1] for v in dau for m in re.finditer(r'\(((?:vao-)?[0-9a-f]{16}\.js:\d+)', v)}
+    if not ds:
+        return dau
+    if ma == 'trung-tam':
+        doi = {x: '%s:%d' % kq for x in ds if (kq := tep.noi_goc(x.split(':')[0], int(x.split(':')[1])))}
+    else:
+        try:
+            doi = du_an.goi(ma, 'GET', '/noi-bo/noi-goc?d=' + ','.join(sorted(ds)), cho=3)
+        except Loi:
+            return dau
+    return [re.sub(r'\(((?:vao-)?[0-9a-f]{16}\.js:\d+)', lambda m: '(' + doi.get(m[1], m[1]), v) for v in dau]
+
+
 def _vong():
     c, tiep, ngay = None, 0, ''
     while True:
         try:
             c = c or mo()
             try:
-                viec = _cho.get(timeout=5)
-                ghi(c, *viec)
+                ma, d, ai = _cho.get(timeout=5)
+                ghi(c, ma, d | {'dau': _ten_goc(ma, d['dau'])}, ai)
             except queue.Empty:
                 pass
             if time.time() >= tiep:

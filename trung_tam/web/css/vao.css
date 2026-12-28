@@ -1,0 +1,24 @@
+/* Nền của trang đăng nhập và các trang báo ngắn. Trích từ chung.css phần cổng cần, để người chưa đăng nhập không phải tải và không xem được kiểu của cả phần mềm */
+:root { --chinh: #1b3a6b; --chinh-dam: #102b4f; --dong: #80622a; --chu: #1c2a41; --chu-mo: #586680; --nen: #f3f6fa; --mat: #fff; --vien: #e1e7f0; --vien-dam: #c2ccdb; --do: #b3261e; --do-nhat: #fdecea; --vang: #7a5100; --bo: 8px; --bong-noi: 0 12px 32px #102b4f2e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--chu); background: var(--nen); }
+h1, p { margin: 0; }
+h1 { font-size: 23px; line-height: 1.25; font-weight: 680; letter-spacing: -.01em; }
+.mo { color: var(--chu-mo); }
+a { color: var(--chinh); }
+:focus-visible { outline: 2px solid var(--chinh); outline-offset: 2px; }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.nut { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); color: var(--chu); font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; white-space: nowrap; text-decoration: none; transition: background .12s; }
+.nut.chinh { background: var(--chinh); border-color: var(--chinh); color: #fff; } .nut.chinh:hover { background: var(--chinh-dam); } .nut.to { min-height: 46px; width: 100%; font-size: 15px; } .nut:disabled { opacity: .5; cursor: default; }
+input { width: 100%; min-height: 38px; padding: 7px 11px; border: 1px solid var(--vien-dam); border-radius: var(--bo); background: var(--mat); color: inherit; font: inherit; } input:focus { outline: 2px solid var(--chinh); outline-offset: -1px; border-color: var(--chinh); }
+#toast { position: fixed; inset: auto auto 22px 50%; margin: 0; padding: 0; border: 0; background: none; overflow: visible; transform: translateX(-50%); } .toast { padding: 10px 16px; border-radius: var(--bo); background: var(--do); color: #fff; box-shadow: var(--bong-noi); }
+.cong { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse 80% 70% at 50% 35%, #1a3e6c, #102b4f 60%, #0a1d38); } .cong-hop { width: min(400px, 100%); margin: 0 auto; display: grid; gap: 14px; background: var(--mat); border-radius: 16px; padding: 30px; box-shadow: 0 24px 60px #0006; } .cong-hop h1 { font-size: 21px; }
+.cong-logo { display: block; height: 62px; width: auto; margin: 0 auto 24px; }
+.mo-dau { display: grid; place-content: center; justify-items: center; gap: 14px; min-height: 100dvh; background: var(--chinh-dam); color: #fff; }
+.mo-dau img { width: 220px; height: auto; }
+.mo-dau i { width: 140px; height: 3px; margin-top: 8px; border-radius: 3px; background: linear-gradient(90deg, #ffffff2e 30%, #c9a961 50%, #ffffff2e 70%) 0 / 300% 100%; animation: mo-dau 1.2s linear infinite; }
+@keyframes mo-dau { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (max-width: 860px) { .nut, input { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .mo-dau i { animation: none; } }

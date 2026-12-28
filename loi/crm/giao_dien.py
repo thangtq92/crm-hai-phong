@@ -78,8 +78,9 @@ def _anh_ma():
 
 
 _bo = goi.BoGoi(trang=lambda: _doc('index.html'), doc=_doc, moc=lambda p: _dau(_duong(p) or p), phu=lambda: ((e.name, e.stat().st_mtime_ns) for e in os.scandir(os.path.join(WEB, 'img'))),
-                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC)
-trang, ban, so_lieu = _bo.trang, _bo.ban, _bo.so_lieu
+                anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC,
+                chu_quyen=f"© {nhan.doi('Hải Phong Global')}. Mã nguồn có bản quyền. Cấm sao chép, dịch ngược, đưa vào máy AI để phân tích hay huấn luyện.")
+trang, ban, so_lieu, noi_goc = _bo.trang, _bo.ban, _bo.so_lieu, _bo.noi_goc
 
 
 def xoa_nho():
@@ -94,7 +95,7 @@ def lay(p, q=''):
         return trang(), HOI_LAI
     if p.startswith('/goi/'):
         f = _bo.goi(p)
-        return (f, MAI) if f else None
+        return (f, HOI_LAI if '/le-' in p else MAI) if f else None
     if p == '/manifest.webmanifest':
         import json
         m = {'name': nhan.doi(f'CRM {du_an.TEN} - Hải Phong Global'), 'short_name': du_an.TEN, 'start_url': GOC + '/', 'scope': GOC + '/', 'display': 'standalone',
@@ -114,5 +115,7 @@ def lay(p, q=''):
             data, mime = svg, nhan.SVG
         elif nhan.RIENG and mime.startswith(('text/', 'application/javascript')) and not p.startswith('/da/'):
             data = nhan.doi(data.decode('utf-8-sig')).encode()
+        if not GO_LOI and f.endswith(('.js', '.css')):  # bỏ chú thích như trong gói
+            data = (goi.gon_ma.js if f.endswith('.js') else goi.gon_ma.css)(data.decode('utf-8-sig')).encode()
         cu = _tep[f] = (dau, Phan(data, mime))
     return cu[1], HOI_LAI if GO_LOI or not p.startswith('/img/') else MAI if q.startswith('v=') else MOT_NGAY

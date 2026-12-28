@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 
@@ -33,7 +33,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
+for _m in ('api_du_an', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -50,8 +50,6 @@ def duong_sach(p):
 
 class H(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
-    server_version = 'CRM'
-    sys_version = ''
     timeout = 30
     wbufsize = 65536
     disable_nagle_algorithm = True
@@ -78,18 +76,22 @@ class H(BaseHTTPRequestHandler):
 
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
-        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte = time.perf_counter(), 0, 0, None, False, 0
+        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte = time.perf_counter(), 0, 0, None, None, 0
+        self.ly_do, self.ngoai = '', False
         try:
             self.xu_ly(method)
         finally:
+            if self.ma_tra:
+                cua_vao.sau(self, method)
             if self.ma_tra and not (self.sach in KHONG_DO and self.ma_tra == 200):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
-                suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
+                suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte, self.ly_do)
 
     def send_response(self, code, message=None):
         self.ma_tra, self.xong = code, time.perf_counter()
-        super().send_response(code, message)
+        self.send_response_only(code, message)  # như bản gốc nhưng không gửi tiêu đề Server: đừng nói cho người ngoài biết đang chạy bằng gì
+        self.send_header('Date', self.date_time_string())
 
     # ---------- Trả lời ----------
     def nen_duoc(self):
@@ -141,7 +143,9 @@ class H(BaseHTTPRequestHandler):
         ck = dict(p.strip().split('=', 1) for p in (self.headers.get('Cookie') or '').split(';') if '=' in p)
         self.tk, self.dau_may = ck.get(COOKIE, ''), ck.get(COOKIE + 'may', '')[:100]
         u, gia_han = tai_khoan.theo_phien(self.tk, not (self.sach == '/tt/api/tb/day' or self.sach == '/tt/api/tb/dem' and 'an=1' in self.path))
-        self.co_nguoi = bool(u)
+        if u and not cua_vao.giu_phien(u, self.tk, self.ip()):
+            u = gia_han = None
+        self.co_nguoi = u and u['id']
         if gia_han:
             self.phien_moi = [self.cookie(self.tk)]
         return u
@@ -162,6 +166,8 @@ class H(BaseHTTPRequestHandler):
                 return self.loi(400, 'Đường dẫn không hợp lệ')
             if method == 'GET' and d == '/healthz':
                 return self.song()
+            if kq := cua_vao.xet(self, method, d):
+                return self.xem_truoc(d) if kq == 'xem_truoc' and method == 'GET' else self.chan_cua(method, d, int(n), *(kq if kq != 'xem_truoc' else (403, 'may_quet', 0)))
             if cam := goi_thue.bi_chan(method, d):
                 if int(n) <= 10_000:
                     self.doc_het(int(n))
@@ -181,6 +187,8 @@ class H(BaseHTTPRequestHandler):
             if method == 'GET' and d == '/tt/anh':
                 return self.anh(dict(parse_qsl(q)))
             if method == 'GET' and (d.startswith('/tt/') or d in ('/favicon.ico', '/sw.js')):
+                if not tep.cong_khai(d) and not self.nguoi():
+                    return self.loi(401, 'Hãy đăng nhập lại', dong=False)
                 return self.tinh(tep.lay(d, q))
             if method == 'GET' and (d == '/huong-dan' or d.startswith('/huong-dan/')):
                 return self.huong_dan(d[11:])
@@ -199,12 +207,41 @@ class H(BaseHTTPRequestHandler):
             self.ghi_loi()
             self.loi(500, 'Phần này đang gặp lỗi nên chưa đọc được. Dữ liệu không bị ảnh hưởng' if self.command == 'GET' else 'Phần mềm gặp lỗi, thao tác chưa được lưu')
 
+    # ---------- Cửa vào ----------
+    def chan_cua(self, method, d, n, ma, ly_do, cho):
+        """Từ chối ở cửa: không nói lý do, không tên công ty, chỉ có mã để báo quản trị."""
+        self.ly_do = ly_do
+        if n and n <= 10_000:
+            self.doc_het(n)
+        bao = cua_vao.ma_bao(self.ip())
+        them = [('Retry-After', str(cho))] if cho else []
+        self.close_connection = True
+        if method == 'GET' and not d.startswith('/tt/') and '/api/' not in d:
+            return self.tra(ma, tep.trang_chan(bao, cho), 'text/html; charset=utf-8', [*them, ('Connection', 'close')])
+        self.tra(ma, json.dumps({'loi': f'Chưa mở được từ nơi này. Báo mã {bao} cho người quản trị'}, ensure_ascii=False).encode(), extra=[*them, ('Connection', 'close')])
+
+    def xem_truoc(self, d):
+        """Máy của Facebook, Slack... đọc tên và ảnh của link. Không có mã giao diện, không có dữ liệu."""
+        if d.startswith('/tt/img/xem-') or d in ('/favicon.ico', '/robots.txt'):
+            return self.tra(200, man_hinh.ROBOTS.encode(), 'text/plain; charset=utf-8') if d == '/robots.txt' else self.tinh(tep.lay(d, self.path.partition('?')[2]))
+        m = man_hinh.tach(d, du_an.CAM) if d not in ('/', '/admin', '/admin/') else ('', 'tong-quan' if d != '/' else '')
+        if not m:
+            return self.chan_cua('GET', d, 0, 403, 'may_quet', 0)
+        https = self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https'
+        self.tra(200, tep.trang_the(m[1], man_hinh.goc(self.headers.get('Host'), https), d), 'text/html; charset=utf-8')
+
+    def la_cong_khai(self, d):
+        """Phần người chưa đăng nhập cần để mở được trang đăng nhập."""
+        return d in ('/', '/admin', '/admin/', '/robots.txt') or bool(man_hinh.tach(d, du_an.CAM)) or tep.cong_khai(d)
+
     def ghi_loi(self):
         logging.exception('%s %s', self.command, self.path.partition('?')[0][:200])
 
     def khung(self, duong, man=''):
+        """Chưa đăng nhập: trang đăng nhập nhỏ. Đăng nhập rồi mới gửi khung đủ các màn."""
         https = self.qua_web() and self.headers.get('X-Forwarded-Proto') == 'https'
-        self.tra(200, tep.trang(man, man_hinh.goc(self.headers.get('Host'), https), duong), 'text/html; charset=utf-8')
+        ham = tep.trang if self.co_nguoi or self.co_nguoi is None and self.nguoi() else tep.trang_vao
+        self.tra(200, ham(man, man_hinh.goc(self.headers.get('Host'), https), duong), 'text/html; charset=utf-8')
 
     def xem_man(self, khu, man, d, q):
         """Link gửi cho nhau của một màn. Đã đăng nhập: vào thẳng màn, quyền do màn đó tự kiểm. Chưa: khung đăng nhập kèm tên, ảnh của màn, dự án nào cũng trả y như nhau."""
