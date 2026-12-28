@@ -21,7 +21,7 @@ DAI = os.path.join(TAM, 'dai.dat')
 with open(os.path.join(TAM, 'bia.txt'), 'w', encoding='ascii') as f:
     f.write('2|apnic|20261228|9|19830613|20261227|+1000\napnic|*|ipv4|*|3|summary\napnic|VN|ipv4|203.0.113.0|256|20100705|allocated\napnic|VN|ipv4|198.51.100.0|256|20100705|allocated\n'
             'apnic|CN|ipv4|192.0.2.0|256|20100705|allocated\napnic|VN|ipv6|2001:db8::|33|20081128|allocated\napnic|CN|ipv6|2001:db8:8000::|33|20081128|allocated\n')
-r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'dai-viet-nam.py'), os.path.join(TAM, 'bia.txt'), '--ra', DAI, '--thu'], capture_output=True, text=True, encoding='utf-8')
+r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.environ.get('HP_DAI_MA') or os.path.join(GOC, 'ban-cat', 'dai-viet-nam.py'), os.path.join(TAM, 'bia.txt'), '--ra', DAI, '--thu'], capture_output=True, text=True, encoding='utf-8')
 assert r.returncode == 0, r.stderr
 os.environ |= {'HP_DAI_NUOC': DAI, 'HP_PROXY': '1'}
 sys.path.insert(0, GOC)
