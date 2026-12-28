@@ -8,11 +8,15 @@ const SK_CB = { cpu: 'may_chu', ram: 'may_chu', dia: 'may_chu', inode: 'may_chu'
 const skGopViec = (kiem, cb) => {
   const xau = kiem.filter(k => k.muc !== 'tot'), dung = new Set();
   const ds = cb.map(c => {
-    const k = xau.find(x => !dung.has(x) && (c.tieu.startsWith(x.ten) || x.ten === 'Dự án đang chạy' && c.tieu.endsWith('đang không chạy'))); if (k) dung.add(k);
+    /* Hai dự án tên bắt đầu giống nhau thì lấy mục có tên dài nhất, kể cả mục đang tốt, để không nuốt mất việc của dự án kia */
+    const m = kiem.filter(x => c.tieu.startsWith(x.ten) || x.ten === 'Dự án đang chạy' && c.tieu.endsWith('đang không chạy')).sort((a, b) => b.ten.length - a.ten.length)[0];
+    const k = m && m.muc !== 'tot' && !dung.has(m) ? m : null; if (k) dung.add(k);
     return { cb: c, nhom: k?.nhom || SK_CB[(c.khoa || '').split('-')[0]] || 'van_hanh', ten: c.tieu, ct: k?.ct || '', lam: k?.lam || c.ct, man: k?.man || '', muc: k && SK_BAC[k.muc] < SK_BAC[c.muc] ? k.muc : c.muc };
   });
   return [...ds, ...xau.filter(k => !dung.has(k))].sort((a, b) => SK_BAC[a.muc] - SK_BAC[b.muc]);
 };
+/* Có cảnh báo gấp nào chưa nằm trên màn không. Số trong tên đổi theo phút nên bỏ ra khi so */
+const skNguyMoi = (cu, moi) => { const dau = c => c.mo + c.tieu.replace(/\d+/g, ''), co = new Set(cu.filter(c => c.muc === 'nguy').map(dau)); return moi.some(c => c.muc === 'nguy' && !co.has(dau(c))); };
 /* Câu kết luận: [mức, câu chính, câu phụ] */
 const skKetLuan = (viec, kiem) => {
   const nguy = viec.filter(x => x.muc === 'nguy').length, xem = viec.length - nguy, tot = `${kiem.filter(x => x.muc === 'tot').length} trong ${kiem.length} mục kiểm đang tốt`;
