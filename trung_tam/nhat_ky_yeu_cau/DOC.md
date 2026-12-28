@@ -11,7 +11,7 @@ Màn Quản trị > Hệ thống > Sổ yêu cầu đọc các tệp ở đây. 
 | Trường | Ghi gì |
 |---|---|
 | `id` | chữ thường, số, gạch ngang, không trùng dòng nào |
-| `luc`, `xong_luc` | lúc yêu cầu và lúc hoàn thành, giờ Việt Nam, `2026-12-28T22:12`. Chỉ việc `xong` mới có `xong_luc`. Lấy giờ thật, không ước |
+| `luc`, `xong_luc` | lúc yêu cầu và lúc hoàn thành, giờ Việt Nam, `2026-12-28T22:12`. Chỉ việc `xong` mới có `xong_luc`. Lấy giờ thật, không ước. Yêu cầu trong tài liệu thì `luc` là lúc Claude đọc thấy, vì tài liệu không cho biết giờ gõ từng mục |
 | `tien_trinh` | `[{"ten": "Viết xong", "luc": "2026-12-28T21:43"}, {"ten": "Lên Golive", "luc": ""}]`, bước chưa làm để trống `luc` |
 | `phien` | tên phiên, ví dụ `Cloud 28/12` |
 | `kieu` | `yeu_cau`, `hoi`, `tu_hoc` |

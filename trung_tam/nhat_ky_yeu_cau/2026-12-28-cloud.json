@@ -708,5 +708,41 @@
    }
   ],
   "tham_chieu": []
+ },
+ {
+  "id": "cloud-2812-quet-doc",
+  "luc": "2026-12-28T22:29",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Nạp thêm phần này quét các định kỳ đề xuất sửa bạn vẫn nhớ chứ, ghi vào lịch sử số tay trên giúp tôi tình trạng. (kèm link Google Doc Tài liệu tối ưu CRM)",
+  "ket_qua": "Đã đọc đủ 18 mục trong tài liệu: 14 mục thẻ Doanh có trong ghi chú các bản 3.65 đến 3.81, 4 mục thẻ QT - Edit chưa làm và đã ghi vào sổ kèm đề xuất.",
+  "loai_vd": "gioi_han",
+  "van_de": "Kho mã không ghi gì về lịch quét tài liệu nên phiên cloud không biết lịch cũ. Phiên cloud này không tự hẹn giờ chạy lại được.",
+  "giai_phap": "Phiên trên máy xác nhận lịch quét đang chạy, rồi ghi lịch đó vào kho để phiên nào cũng biết.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc và đối chiếu 18 mục",
+    "luc": "2026-12-28T22:34"
+   },
+   {
+    "ten": "Máy xác nhận lịch quét",
+    "luc": ""
+   },
+   {
+    "ten": "Ghi 14 mục thẻ Doanh kèm giờ thật",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Tài liệu tối ưu CRM",
+    "link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok"
+   }
+  ]
  }
 ]

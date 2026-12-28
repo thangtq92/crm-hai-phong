@@ -1,0 +1,164 @@
+[
+ {
+  "id": "doc-qt-suc-khoe",
+  "luc": "2026-12-28T22:29",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Các thông số trong bảng Sức khỏe cần có bảng dữ liệu tham chiếu, ấn vào load hiển thị popup bảng số liệu phân trang gồm các thông tin cần thiết. (ảnh khoanh: Lượt trả lời tốt, Lượt bị từ chối, Dữ liệu đã gửi đi)",
+  "ket_qua": "Chưa làm. Ba ô này mới có con số tổng, bấm vào chưa ra gì.",
+  "loai_vd": "gioi_han",
+  "van_de": "Chưa kiểm máy chủ có giữ đủ từng lượt để liệt kê hay chỉ giữ số cộng dồn.",
+  "giai_phap": "Bấm ô nào mở hộp bảng của ô đó: giờ, nơi, đường gọi, số lượt, dung lượng, có phân trang. Không hiện dữ liệu khách.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
+    "luc": "2026-12-28T22:34"
+   },
+   {
+    "ten": "Bạn đồng ý làm",
+    "luc": ""
+   },
+   {
+    "ten": "Làm và kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/web/js/suc-khoe.js"
+   }
+  ]
+ },
+ {
+  "id": "doc-qt-nha-mang",
+  "luc": "2026-12-28T22:29",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Nhà mạng Viết tắt: Vina, Mobi toàn bộ hệ thống cho gọn",
+  "ket_qua": "Chưa làm. Hiện vẫn ghi Vinaphone, Mobifone.",
+  "loai_vd": "loi",
+  "van_de": "Tên nhà mạng khai ở hai nơi, sửa một nơi thì nhãn và ô lọc lệch nhau.",
+  "giai_phap": "Đổi cả hai nơi, kèm bài kiểm so hai danh sách. Tệp Excel xuất ra cũng đổi theo. Việc nhỏ, nên làm trước.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
+    "luc": "2026-12-28T22:34"
+   },
+   {
+    "ten": "Bạn đồng ý làm",
+    "luc": ""
+   },
+   {
+    "ten": "Làm và kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/web/js/core.js, danh sách MANG"
+   },
+   {
+    "ten": "loi/crm/don_xl.py, danh sách MANG"
+   }
+  ]
+ },
+ {
+  "id": "doc-qt-cot-hoan",
+  "luc": "2026-12-28T22:29",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Thêm cột Tỉ lệ hoàn ở POS Cake vào bảng Đơn hàng (ảnh khoanh chỗ giữa Nguồn và Tiền)",
+  "ket_qua": "Chưa có cột riêng. Tỷ lệ hoàn đang là nhãn nhỏ dưới tên khách, chỉ hiện ở vài đơn.",
+  "loai_vd": "loi",
+  "van_de": "Đã có sẵn số đơn thành công, đơn hoàn của khách lấy từ POS Cake, nhưng nhiều dòng trong ảnh không có nhãn. Chưa rõ vì sao.",
+  "giai_phap": "Chuyển nhãn thành cột riêng, rê chuột hiện số đơn thành công và đơn hoàn như POS Cake. Tìm trước vì sao có đơn thiếu số.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
+    "luc": "2026-12-28T22:34"
+   },
+   {
+    "ten": "Bạn đồng ý làm",
+    "luc": ""
+   },
+   {
+    "ten": "Làm và kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/web/js/don.js, hàm App.tyLeHoan"
+   }
+  ]
+ },
+ {
+  "id": "doc-qt-tieu-de-bang",
+  "luc": "2026-12-28T22:29",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Các bảng khi cuộn chuột xuống mà dài thì tự động fixed tiêu đề, căn layout cho phù hợp để xem bảng dễ dàng hơn. Màu tiêu đề Header các bảng cần đậm hơn không bị lẫn vào các vùng khác hoặc nền",
+  "ket_qua": "Chưa làm cho mọi bảng. Tiêu đề mới đứng yên khi mở toàn màn hình, màu còn nhạt. Riêng bảng Sổ yêu cầu đã dùng màu đậm.",
+  "loai_vd": "gioi_han",
+  "van_de": "Bảng rộng đang nằm trong khung cuộn ngang nên tiêu đề không tự bám theo trang.",
+  "giai_phap": "Sửa ở phần dùng chung một lần cho mọi bảng, dùng màu xanh đậm như Sổ yêu cầu. Phải soi lại từng màn trên máy tính và điện thoại.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc tài liệu, đối chiếu mã đang chạy",
+    "luc": "2026-12-28T22:34"
+   },
+   {
+    "ten": "Bạn đồng ý làm",
+    "luc": ""
+   },
+   {
+    "ten": "Làm và kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/web/css/chung.css"
+   },
+   {
+    "ten": "loi/web/css/phong-to.css"
+   }
+  ]
+ }
+]
