@@ -1,5 +1,6 @@
 """Mỗi phiên một thư mục, một nhánh; xong thì tự gộp, được duyệt thì tự đẩy. Quy tắc: CACH-LAM-VIEC.md
   python -X utf8 -B ban-cat/viec.py moi <ten>          mở thư mục AGENT/crm-viec/<ten>, nhánh viec/<ten>
+  python -X utf8 -B ban-cat/viec.py day                (chạy trong thư mục việc) đẩy nhánh việc lên GitHub để cất phần đang làm, chưa gộp
   python -X utf8 -B ban-cat/viec.py gop                (chạy trong thư mục việc) lấy bản chính mới nhất, kiểm, gộp, đẩy GitHub
   python -X utf8 -B ban-cat/viec.py xem                bản nào đang chạy thật, đẩy bây giờ thì những gì sẽ lên
   python -X utf8 -B ban-cat/viec.py len <ma8> --so 3.13 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn lời người dùng" [--cau-hinh f.py]
@@ -7,6 +8,7 @@ Gộp, kiểm hết, đưa lên bằng một lệnh: len.cmd (ban-cat/phat_hanh.
 Dừng thì thoát mã 1. Nối ống (| tail, | tee) thì mã thoát là của lệnh sau ống: xem dòng KẾT QUẢ ở cuối, hoặc đặt set -o pipefail.
 """
 import argparse, json, msvcrt, os, re, shutil, subprocess, sys, time
+import ph_git
 GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
 MAY, KHOA_SSH = 'root@150.95.105.189', os.path.expanduser(r'~\.ssh\vps-hpg.pem')
 MA = ('chay.py', 'loi', 'trung_tam', 'du_an', 'huong-dan')  # phần thật sự lên máy chủ; huong-dan được dựng thành trang /huong-dan/ trong gói
@@ -24,6 +26,7 @@ def git(*a, o=None, ok=True):
 DAY = os.path.dirname(os.path.abspath(__file__)); CHINH = DAY
 CHINH = os.path.dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir')).replace('/', os.sep)  # thư mục giữ nhánh main
 BC = os.path.join(CHINH, 'ban-cat')
+GH = ph_git.GitHub(git, GIT, CHINH)
 
 
 class Khoa:
@@ -52,6 +55,7 @@ def dua_vao_main(ma):
     if r.returncode: dung('chưa gộp được vì thư mục chung đang có tệp sửa dở trùng với phần này (không đè):\n' + r.stderr[-700:])
     r = git('push', '-q', 'origin', 'main', ok=False)
     print('GitHub: đã đẩy' if not r.returncode else 'GitHub: CHƯA đẩy được, bản trên máy vẫn đủ. ' + r.stderr.strip()[-300:])
+    return not r.returncode
 
 
 def goi_cua(ma):
@@ -77,19 +81,35 @@ def kiem(ma, nguon, mt=None, noi=None):
     shutil.rmtree(b); return ma[:8]
 
 
-def gop():
+def dang_viec():
     d = git('rev-parse', '--show-toplevel', o=os.getcwd()); nh = git('branch', '--show-current', o=d)
     if not nh.startswith('viec/'): dung('chạy trong thư mục việc riêng (nhánh viec/...), không chạy ở bản chính')
+    return d, nh
+
+
+def day():
+    d, nh = dang_viec()
+    if git('status', '--porcelain', o=d): print('LƯU Ý: còn tệp chưa commit, phần đó KHÔNG lên GitHub')
+    x = GH.cat_nhanh(nh, cho=300)
+    if x.startswith('LƯU Ý'): dung(x[7:])
+    print(x + '. Chưa gộp vào bản chính')
+
+
+def gop():
+    d, nh = dang_viec()
     if git('status', '--porcelain', o=d): dung('còn tệp chưa commit trong thư mục việc')
-    with Khoa('gop'):
-        r = git('merge', '--no-edit', 'main', o=d, ok=False)
-        if r.returncode:
-            x = git('diff', '--name-only', '--diff-filter=U', o=d); git('merge', '--abort', o=d, ok=False)
-            dung(f'trùng chỗ sửa với bản chính, chưa đổi gì:\n{x or r.stderr}\nGhép tay: git merge main, sửa các tệp trên, commit, rồi gọi lại gop')
-        ma = git('rev-parse', 'HEAD', o=d)
-        if ma == git('rev-parse', 'main'): print('Không có gì mới để gộp'); return
-        kiem(ma, d); dua_vao_main(ma)
+    try:
+        with Khoa('gop'):
+            r = git('merge', '--no-edit', 'main', o=d, ok=False)
+            if r.returncode:
+                x = git('diff', '--name-only', '--diff-filter=U', o=d); git('merge', '--abort', o=d, ok=False)
+                dung(f'trùng chỗ sửa với bản chính, chưa đổi gì:\n{x or r.stderr}\nGhép tay: git merge main, sửa các tệp trên, commit, rồi gọi lại gop')
+            ma = git('rev-parse', 'HEAD', o=d)
+            if ma == git('rev-parse', 'main'): print('Không có gì mới để gộp'); return
+            kiem(ma, d); da_day = dua_vao_main(ma)
+    except SystemExit: ph_git.phu(GH.cat_nhanh, nh); raise  # chưa gộp được thì phần đã commit vẫn có một bản trên GitHub
     print(f'ĐÃ GỘP {nh} vào bản chính: {ma[:8]}. Chưa lên máy chủ, xem bằng lệnh xem')
+    ph_git.phu(GH.don_nhanh if da_day else GH.cat_nhanh, nh)
 
 
 CHO_SSH = ['-i', KHOA_SSH, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=3']  # mạng chết thì biết sau 30 giây, không treo
@@ -221,13 +241,14 @@ def len_that(a):
         finally: git('worktree', 'remove', '--force', d, ok=False)
     print(f'ĐÃ LÊN CRM THẬT bản {a.so}, gói {t}')
     if canh: print('NHƯNG BƯỚC CUỐI CÓ CẢNH BÁO, xem ngay:\n' + '\n'.join('  - ' + x for x in canh))
+    ph_git.phu(GH.gan_nhan, a.so, m, a.tom)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(); c = p.add_subparsers(dest='l', required=True)
-    c.add_parser('moi').add_argument('ten'); c.add_parser('gop'); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
+    c.add_parser('moi').add_argument('ten'); c.add_parser('day'); c.add_parser('gop'); c.add_parser('xem'); q = c.add_parser('len'); q.add_argument('ma')
     for x in ('so', 'tom', 'ghi', 'duyet'): q.add_argument('--' + x, required=True)
     q.add_argument('--cau-hinh', dest='cau_hinh'); q.add_argument('--lan-dau', dest='lan_dau', action='store_true'); a = p.parse_args()
-    try: {'moi': lambda: moi(a.ten), 'gop': gop, 'xem': lambda: (xem(), nhac_tai_lieu(CHINH)), 'len': lambda: len_that(a)}[a.l]()
+    try: {'moi': lambda: moi(a.ten), 'day': day, 'gop': gop, 'xem': lambda: (xem(), nhac_tai_lieu(CHINH)), 'len': lambda: len_that(a)}[a.l]()
     except BaseException as e:
         print(f'KẾT QUẢ: DỪNG, chưa xong ({a.l})', flush=True); raise  # nối ống thì mã thoát bị nuốt, dòng cuối này thì không

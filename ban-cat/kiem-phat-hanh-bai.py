@@ -22,10 +22,13 @@ kt('--thu: màn hình không có địa chỉ máy chủ, tệp khóa', V.MAY.sp
 kt('--thu: không nối máy chủ, không đổi bản chính, không để lại gói, thư mục tạm', not mang['goi'] and g('rev-parse', 'main') == m0 and not [f for f in os.listdir(BC) if f.endswith('.tgz')] and 'tam-' not in g('worktree', 'list'), mang['goi'])
 
 # ---------- Chạy thật, rớt mạng hai lần ----------
+XA = os.path.join(T, 'xa.git'); xa = lambda r: g('rev-parse', '-q', '--verify', r, o=XA); g('push', '-q', 'origin', 'viec/mot')
+kt('--thu: có nêu việc gắn nhãn, chưa gắn thật', 'gắn nhãn v3.13' in THU and not g('tag', '-l') and not xa('v3.13') and xa('viec/mot') != '', THU)
 mang['rot'] = [[r'^scp /tmp/ma-', 'truoc', 2]]; r = len_('mot', 'hai', *du('3.13')); m1 = ban(); THAT = r[1]
 kt('rớt mạng hai lần khi chép: tự thử lại, giãn dần, rồi lên được', r[0] == 0 and nghi[:2] == [2, 4] and 'Rớt mạng tự nối lại:' in r[1] and m1 != goc and len(re.findall(r'(?m)^      OK ', r[1])) == 7, r[1])
 kt('mã đã kiểm ở lần chạy thử, cây không đổi: không chạy lại bộ nào', not doc(DEM) and '6 bộ đã đạt trên đúng mã này' in r[1], doc(DEM) + r[1])
 kt('hai việc đều vào bản chính, đẩy GitHub, máy chủ nhận đúng mã đó', 'x2 = 200' in g('show', 'main:loi/a.py') and 'x5 = 500' in g('show', 'main:trung_tam/t.py') and g('ls-remote', 'origin', 'main').split()[0] == g('rev-parse', 'main') and g('rev-parse', 'main~1') == m1 and 'x2 = 200' in doc(os.path.join(M, 'opt/crm-hai-phong/loi/a.py')), g('log', '--oneline', '-5'))
+kt('nhãn v3.13 ở đúng mã máy chủ đang chạy, có trên GitHub; nhánh việc đã gộp thì xóa ở đó, nhánh trên máy còn', xa('v3.13^{commit}') == m1 and not xa('viec/mot') and g('rev-parse', '--verify', 'viec/mot') != '' and re.search(r'Nhãn trên GitHub: +v3.13', r[1]), r[1])
 kt('ghi lịch sử, gửi lên màn Golive', '**3.13 (đang chạy)**' in lich_su() and lich_su().count('(đang chạy)') == 1 and '3.13' in doc(os.path.join(M, 'var/lib/crm-hai-phong/du-lieu/trung-tam/lich-su-golive.md')), lich_su())
 kt('máy chủ chuyển bản đúng một lần, có sao lưu trước, tệp khai báo quản trị sửa còn nguyên', dem('so-lan-chay') == 1 and os.path.isfile(os.path.join(M, f'root/truoc-g{m1[:8]}.tgz')) and 'quan-tri-sua' in doc(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/du_an.json')))
 kt('bảng tổng kết đủ mục', all(x in r[1] for x in ('Bản trước:', '3.12', 'Bản sau:', '3.13', 'Số phần đã ghép:', 'Thay đổi:', 'Phép kiểm:', 'Thời gian từng bước:', 'Lâu nhất:', '--quay-lai', 'Nhật ký:')) and '110 phép' in r[1], r[1])
@@ -41,17 +44,17 @@ kt('lỗi chép không phải do mạng: dừng ngay, không thử lại', r[0] 
 
 # ---------- Đứt mạng đúng lúc chuyển bản ----------
 mang['rot'] = [[r' bat ', 'sau', 1], [r' xem ', 'truoc', 99]]; n = dem('so-lan-chay'); r = len_('--tiep')
-kt('đứt mạng sau khi máy chủ đã nhận lệnh: dừng, dặn gọi --tiep, chưa ghi lịch sử', r[0] == 1 and '--tiep' in r[1] and 'thử 5 lần' in r[1] and '3.14' not in lich_su(), r[1])
+kt('đứt mạng sau khi máy chủ đã nhận lệnh: dừng, dặn gọi --tiep, chưa ghi lịch sử, chưa gắn nhãn', r[0] == 1 and '--tiep' in r[1] and 'thử 5 lần' in r[1] and '3.14' not in lich_su() and not g('tag', '-l', 'v3.14'), r[1])
 for _ in range(100):
     if [1 for g_, _, f_ in os.walk(os.path.join(M, 'var/lib/crm-len')) if 'pid' in f_ and 'ma.txt' not in f_]: time.sleep(.3)
     else: break
 kt('máy chủ vẫn tự làm trọn dù mất mạng', ban() == g('rev-parse', 'main') != m1 and dem('so-lan-chay') == n + 1, ban())
 mang['rot'] = []; r = len_('ba', *du('3.14')); kt('gọi như lần mới khi chưa rõ kết quả: bị chặn', r[0] == 1 and 'chưa rõ máy chủ' in r[1], r[1])
-r = len_('--tiep'); m2 = ban(); kt('--tiep: hỏi máy chủ, thấy đã lên, không chuyển lần hai, ghi lịch sử', r[0] == 0 and dem('so-lan-chay') == n + 1 and '**3.14 (đang chạy)**' in lich_su() and not doc(DEM), r[1])
+r = len_('--tiep'); m2 = ban(); kt('--tiep: hỏi máy chủ, thấy đã lên, không chuyển lần hai, ghi lịch sử', r[0] == 0 and dem('so-lan-chay') == n + 1 and '**3.14 (đang chạy)**' in lich_su() and not doc(DEM) and xa('v3.14^{commit}') == m2, r[1])
 
 # ---------- Bản mới không chạy được ----------
 viec('tu', 'loi/b.py', 'x1 = 1\n', 'x1 = "CHETNGAY"\n'); r = len_('tu', *du('3.15'))
-kt('bản mới không mở được: máy chủ tự về bản cũ, công cụ báo rõ, không ghi lịch sử', r[0] == 1 and ban() == m2 and 'vẫn chạy' in r[1] and '3.15' not in lich_su() and doc(os.path.join(M, 'dv')).strip() == 'active', r[1])
+kt('bản mới không mở được: máy chủ tự về bản cũ, công cụ báo rõ, không ghi lịch sử, không gắn nhãn', r[0] == 1 and ban() == m2 and not g('tag', '-l', 'v3.15') and 'vẫn chạy' in r[1] and '3.15' not in lich_su() and doc(os.path.join(M, 'dv')).strip() == 'active', r[1])
 viec('tu', 'loi/b.py', 'x1 = "CHETNGAY"\n', 'x1 = 11\n'); w(os.path.join(M, 'dem-hong'), ''); r = len_('--tiep'); os.remove(os.path.join(M, 'dem-hong'))
 kt('lệnh hỏng nằm trong hàm lúc dịch vụ đang tắt: vẫn mở lại bản cũ, không nằm im', r[0] == 1 and ban() == m2 and doc(os.path.join(M, 'dv')).strip() == 'active', r[1])
 r = len_('--tiep'); m3 = ban(); kt('sửa xong gọi tiếp: lượt mới, lên được', r[0] == 0 and m3 != m2 and '**3.15 (đang chạy)**' in lich_su(), r[1])
@@ -77,11 +80,12 @@ MA = lambda: g('rev-parse', 'main')[:8]; viec('bay', 'loi/b.py', 'x12 = 12\n', '
 kt('sao lưu sau khi lên hỏng: vẫn mở lại khách thuê, vẫn ghi lịch sử', r[0] == 0 and m4 != m2 and dem('khach-mo') == n + 1 and '**3.16 (đang chạy)**' in lich_su(), r[1])
 kt('và báo to ở cuối, không báo chưa lên', 'ĐÃ LÊN, bước cuối có cảnh báo' in r[1] and 'SAO LUU SAU KHI LEN HONG' in r[1].split('KẾT QUẢ')[-1] and 'CHƯA' not in r[1].split('KẾT QUẢ')[-1], r[1])
 kt('có dự án mở mãi chưa xong: báo to, vẫn làm hết các bước sau', 'VAN CO DU AN CHUA MO' in r[1].split('KẾT QUẢ')[-1] and dem('khach-mo') == n + 1, r[1])
-viec('tam', 'loi/b.py', 'x13 = 13\n', 'x13 = 1313\n'); viec('tam', 'ban-cat/len.sh', '\nexit 0\n', '\nexit 1\n'); n = dem('so-lan-chay'); r = len_('tam', *du('3.17', '--ma', MA())); m5 = ban()
+viec('tam', 'loi/b.py', 'x13 = 13\n', 'x13 = 1313\n'); viec('tam', 'ban-cat/len.sh', '\nexit 0\n', '\nexit 1\n'); n = dem('so-lan-chay'); g('push', '-q', 'origin', 'viec/tam'); g('tag', 'v3.17', goc, o=XA); r = len_('tam', *du('3.17', '--ma', MA())); m5 = ban()
+kt('GitHub đã có nhãn cùng tên ở mã khác: không đè, chỉ nhắc, vẫn là đã lên', r[0] == 0 and xa('v3.17') == goc and 'ĐÃ LÊN CRM bản 3.17' in r[1] and 'Giữ nguyên nhãn cũ' in r[1] and 'CHƯA xong, xem dòng LƯU Ý' in r[1] and not xa('viec/tam'), r[1])
 kt('kịch bản trả mã 1 nhưng máy chủ đã ở bản mới: nhận là đã lên, có cảnh báo, ghi lịch sử, không chuyển lần hai', r[0] == 0 and m5 not in (m4, m2) and dem('so-lan-chay') == n + 1 and '**3.17 (đang chạy)**' in lich_su() and 'khach-crm mo-lai' in r[1].split('KẾT QUẢ')[-1], r[1])
 kt('mọi dự án mở đủ thì ghi mất mấy giây, không cảnh báo thừa', 'moi du an da mo sau' in r[1] and 'CHUA MO, xem' not in r[1], r[1])
 dich = doc(os.path.join(M, 'luc-dich')).split(); kt('dịch sẵn mã khi bản cũ còn chạy, dịch hỏng vẫn lên được', len(dich) >= 3 and set(dich) == {'active'}, dich)
-n = dem('khach-mo'); r = len_('--quay-lai', '--that'); kt('quay lại cũng mở lại khách thuê', r[0] == 0 and ban() == m4 and dem('khach-mo') == n + 1, r[1])
+n = dem('khach-mo'); nh_ = g('for-each-ref', 'refs/tags', o=XA); r = len_('--quay-lai', '--that'); kt('quay lại không đụng nhãn nào', nh_ != '' and g('for-each-ref', 'refs/tags', o=XA) == nh_, nh_); kt('quay lại cũng mở lại khách thuê', r[0] == 0 and ban() == m4 and dem('khach-mo') == n + 1, r[1])
 
 # ---------- Chương trình sao lưu thật, tar giả trả mã 1 và mã 2 ----------
 SL, KHO = os.path.join(T, 'sao-luu-that'), os.path.join(M, 'var/backups/crm-hai-phong'); w(SL, doi(doc(os.path.join(H, 'sao-luu/sao-luu-crm')))); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/__pycache__/m.pyc'), 'x')

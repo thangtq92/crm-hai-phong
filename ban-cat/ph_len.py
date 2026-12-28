@@ -7,6 +7,7 @@ import re
 import tarfile
 import time
 
+import ph_git
 import ph_so
 import viec as V
 
@@ -101,7 +102,7 @@ class Len:
         viec = {4: [f'git merge --ff-only {self.g} ở {V.CHINH}', 'git push origin main (không đẩy được thì báo, không dừng)'],
                 5: [f'{x}  ->  {y}' for x, y in [(os.path.join(H, 'len-mot-lan.sh'), '/tmp/len-mot-lan.sh'), *self.tep]] + ['mỗi tệp so dấu băm sau khi chép; rớt mạng tự thử lại tối đa 5 lần'],
                 6: [self.lenh(self.t + '-<giờ>'), 'máy chủ: so bản đang chạy, giải nén, tắt CRM, sao lưu dữ liệu, đổi mã, mở lại, so số liệu; hỏng thì tự quay lại bản cũ', 'chạy đúng một lần; rớt mạng thì hỏi máy chủ rồi mới quyết'],
-                7: ['hỏi MA-BAN, /healthz, số tệp đang mở, bản sao lưu trước khi lên', f"ghi {p.a.so or '<số bản>'} vào LICH-SU-GOLIVE.md, đưa vào bản chính, gửi lên màn Lịch sử Golive"]}
+                7: ['hỏi MA-BAN, /healthz, số tệp đang mở, bản sao lưu trước khi lên', f"ghi {p.a.so or '<số bản>'} vào LICH-SU-GOLIVE.md, đưa vào bản chính, gửi lên màn Lịch sử Golive", f"gắn nhãn v{p.a.so or '<số bản>'} ở mã {self.g}, xóa nhánh việc đã gộp trên GitHub (không được thì chỉ nhắc)"]}
         for i, ds in viec.items():
             b.chay(i, None, 'chạy thử, dưới đây là việc sẽ làm')
             for x in ds:
@@ -157,6 +158,15 @@ class Len:
         self.may.don(*[y for _, y in self.tep])
         self.noi('Còn một việc riêng: nhắn quản lý trong CRM. Xem danh sách người nhận trước, đúng rồi mới gửi (crm-viec/_dung-cu/nhan-ql.py)')
 
+    def nhan_va_nhanh(self):
+        """Đã lên xong hẳn mới gọi. Hỏng thì chỉ nhắc: bản mới vẫn là đã lên."""
+        p = self.p
+        with contextlib.redirect_stdout(ph_so.Ra(p.nk)):
+            x = ph_git.phu(V.GH.gan_nhan, p.a.so, p.ma, p.a.tom)
+            for t in p.a.viec:
+                ph_git.phu(V.GH.don_nhanh, 'viec/' + t)
+        p.tk['nhan'] = 'CHƯA xong, xem dòng LƯU Ý ở trên' if x.startswith('LƯU Ý') else f'v{p.a.so}'
+
 
 def so_ban(ma):
     """Số bản (3.73) của một mã đã lên, đọc từ các lần ghi 'Lên x' trong bản chính."""
@@ -180,4 +190,5 @@ def dong_tong_ket(p):
             ('Từng hỏng rồi mới đạt', ', '.join(f'{k} ({n} lần)' for k, n in t.get('chap', {}).items())),
             ('Ít phép hơn lần trước', '; '.join(t.get('it', []))),
             ('Gói', f"{ph_so.so_vn(t['goi'])} MB" if 'goi' in t else ''), ('Rớt mạng tự nối lại', p.may.rot or ''), ('CẢNH BÁO, xem ngay', '; '.join(p.may.canh_bao)), ('Máy chủ', t.get('may', '')),
+            ('Nhãn trên GitHub', t.get('nhan', '')),
             ('Quay lại bản trước', '.\\len.cmd --quay-lai   (chỉ in; thêm --that mới đổi)' if len_roi or a.thu else '')]
