@@ -21,9 +21,9 @@ with May(8742) as m:
     ds = Y.tach(CHU)
     kt('bỏ việc đã hoàn thành, ghép đường dẫn với câu yêu cầu, giữ nguyên mục đánh số', ds == ['Việc hai\nnói thêm việc hai', 'https://a.vn/x\nViệc ba ở trang trên', '1. Mục lớn:\n\ndòng trong mục\n\ndòng cuối mục'], ds)
     kt('hai dòng Đã hoàn thành liền nhau không xóa nhầm khối trước', Y.tach('A a\n\nB b\nĐã hoàn thành: 1\nĐã hoàn thành: 2') == ['A a'], Y.tach('A a\n\nB b\nĐã hoàn thành: 1\nĐã hoàn thành: 2'))
-    t = time.perf_counter()
+    t = time.process_time()  # giờ CPU, không phải giờ đồng hồ: bộ gộp chạy nhiều bài cùng lúc, chờ lượt cũng bị tính là chậm
     dinh, nhieu = Y.tach('http://a' * 23 + ' x\n\nViệc bốn'), Y.tach('http://a.vn/b\n\n' * 4000 + 'Việc năm')
-    giay = time.perf_counter() - t
+    giay = time.process_time() - t
     kt('đường dẫn dính liền hay rất nhiều đường dẫn không làm CRM đứng', giay < 1 and dinh[-1] == 'Việc bốn' and nhieu[-1].endswith('Việc năm') and max(map(len, nhieu)) <= Y.DAI, giay)
     kt('đổi hoa thường, dấu câu không thành mục mới', Y._dau('Việc hai, nói') == Y._dau('việc hai nói') != Y._dau('việc ba'))
     try:
