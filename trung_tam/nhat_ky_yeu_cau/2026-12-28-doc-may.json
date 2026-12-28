@@ -1,0 +1,258 @@
+[
+ {
+  "id": "doc-doanh-cot-du-an",
+  "luc": "2026-12-28T00:36",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "thêm cột dự án Phụ Trách của từng nhân viên (kèm ảnh)",
+  "ket_qua": "Bảng nhân sự có cột Dự án phụ trách.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Lấy từ quyền dự án đang cấp, không nhập tay.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T00:36"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-cup-avatar",
+  "luc": "2026-12-28T00:36",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Cho thêm cúp vào mục 1 và avatar vào mục 2 (kèm ảnh)",
+  "ket_qua": "Bục xếp hạng có cúp ở trên, ảnh đại diện trên bục.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Người chưa có ảnh thì hiện chữ đầu tên.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T00:36"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-xep-hang-nguon-khach",
+  "luc": "2026-12-28T00:36",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Bổ sung xếp hạng nhân viên như các dự án khác. Nguồn khách sắp xếp lại bố cục cho dễ nhìn 1 cách tổng quan nhất (kèm ảnh)",
+  "ket_qua": "Dự án thiếu xếp hạng nhân viên đã có. Nguồn khách sắp lại cho dễ nhìn.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Dashboard các dự án dùng chung một khung.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T00:36"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-bam-lai-bo-chon",
+  "luc": "2026-12-28T00:36",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Mục các thành phần như ô đỏ ở các dự án sửa lại nhấp chuột 2 là bỏ tích (kèm ảnh)",
+  "ket_qua": "Bấm lần hai vào kết quả gọi là bỏ chọn, ở mọi dự án.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Sửa ở lõi chung để dự án nào cũng có.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T00:36"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-thu-gon-chon-nguoi",
+  "luc": "2026-12-28T00:36",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Khi tích chọn xong cần có nút điều khiển thu gọn lại (kèm ảnh)",
+  "ket_qua": "Khung chọn người ở Giao việc có nút thu gọn.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Khung dài thì phải gập được.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T00:36"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-icon-sat-tin",
+  "luc": "2026-12-28T01:50",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Phần tương tác với bài viết đang ở xa vị trí bài viết. bạn cho gần lại vị trí bài viết cho phù hợp và cân đối (kèm ảnh)",
+  "ket_qua": "Thanh thả icon, trả lời nằm sát tin nhắn.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Nút thao tác để cạnh thứ nó tác động.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T01:50"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-nut-cache-len-tren",
+  "luc": "2026-12-28T01:50",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Đưa lên trên (ảnh khoanh nút Làm mới cache) (kèm ảnh)",
+  "ket_qua": "Nút Làm mới cache lên thanh trên cùng của Sức khỏe hệ thống.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Nút hay dùng để ở thanh trên.",
+  "ban": "3.68",
+  "xong_luc": "2026-12-28T02:20",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T01:50"
+   },
+   {
+    "ten": "Lên Golive 3.68",
+    "luc": "2026-12-28T02:20"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-loc-don-chi-tiet",
+  "luc": "2026-12-28T14:36",
+  "phien": "Lịch đọc tài liệu",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Tạo bộ lọc các mục page, mã sản phẩm, Tình trạng đơn, nhân viên chốt để tôi nắm bắt được chi tiết hơn xem mã nào đang chốt nhiều và phát sinh từ page nào và tình trạng đơn đang như nào (kèm ảnh)",
+  "ket_qua": "Đơn hàng lọc được theo Page, mã sản phẩm, tình trạng, nhân viên chốt, có bảng xem mã nào chốt nhiều từ Page nào.",
+  "loai_vd": "hieu",
+  "van_de": "Hàng lọc có hai ô thừa, bạn yêu cầu bỏ ở mục kế tiếp.",
+  "giai_phap": "Đã bỏ hai ô đó ở bản 3.80.",
+  "ban": "3.76",
+  "xong_luc": "2026-12-28T17:13",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T14:36"
+   },
+   {
+    "ten": "Lên Golive 3.76",
+    "luc": "2026-12-28T17:13"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-bo-hai-o-loc",
+  "luc": "2026-12-28T19:36",
+  "phien": "Lịch đọc tài liệu",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "xóa 2 phần này và thay từ mọi bằng từ Tất cả (kèm ảnh)",
+  "ket_qua": "Bỏ hai ô lọc tình trạng, mã SP khỏi hàng lọc. Đơn hàng đổi chữ ở 3.80, mọi màn khác đổi ở 3.81 lúc 22:17.",
+  "loai_vd": "loi",
+  "van_de": "Lần đầu chỉ đổi ở màn Đơn hàng, các màn khác còn chữ Mọi.",
+  "giai_phap": "Đổi chữ thì tìm hết ở mọi màn, có bài kiểm.",
+  "ban": "3.81",
+  "xong_luc": "2026-12-28T22:17",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-28T19:36"
+   },
+   {
+    "ten": "Lên Golive 3.80",
+    "luc": "2026-12-28T21:34"
+   },
+   {
+    "ten": "Lên Golive 3.81",
+    "luc": "2026-12-28T22:17"
+   }
+  ]
+ }
+]

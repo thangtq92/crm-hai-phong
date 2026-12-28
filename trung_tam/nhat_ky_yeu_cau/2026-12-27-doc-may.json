@@ -1,0 +1,142 @@
+[
+ {
+  "id": "doc-doanh-ghi-cuoc-goi",
+  "luc": "2026-12-27T22:06",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Thêm phần ghi chi tiết gọi cho sale tự điền (kèm ảnh)",
+  "ket_qua": "Ô Chi tiết cuộc gọi mở sẵn ngay dưới hàng kết quả, gõ được trong lúc gọi.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Ô hay dùng thì mở sẵn, không bắt bấm thêm.",
+  "ban": "3.65",
+  "xong_luc": "2026-12-27T22:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-27T22:06"
+   },
+   {
+    "ten": "Lên Golive 3.65",
+    "luc": "2026-12-27T22:40"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-bo-gioi-han-chu",
+  "luc": "2026-12-27T22:06",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Bỏ giới hạn kí tự ở các cuộc hội thoại trò chuyện. Thêm phần chọn icon sắp xếp bố cục cho phù hợp (kèm ảnh)",
+  "ket_qua": "Bỏ giới hạn cũ, hộp Trả lời có bảng chọn icon.",
+  "loai_vd": "gioi_han",
+  "van_de": "Vẫn cần một trần để chống gửi dồn làm nặng máy chủ.",
+  "giai_phap": "Đặt trần 20.000 chữ một tin, đủ cho mọi tin thường.",
+  "ban": "3.65",
+  "xong_luc": "2026-12-27T22:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-27T22:06"
+   },
+   {
+    "ten": "Lên Golive 3.65",
+    "luc": "2026-12-27T22:40"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-mot-icon",
+  "luc": "2026-12-27T22:06",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Chỉ được thả 1 icon nhất định. (kèm ảnh)",
+  "ket_qua": "Mỗi người một icon trên một tin, bấm icon khác thì đổi.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Kiểm ở máy chủ để không ai thả hai icon.",
+  "ban": "3.65",
+  "xong_luc": "2026-12-27T22:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-27T22:06"
+   },
+   {
+    "ten": "Lên Golive 3.65",
+    "luc": "2026-12-27T22:40"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-giao-viec-chat",
+  "luc": "2026-12-27T22:06",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Giao việc trong phần tin nhắn chat nội bộ cần có các mục như này (kèm ảnh)",
+  "ket_qua": "Giao việc trong chat đủ mục như hộp Giao việc của Mục tiêu.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Hai nơi dùng chung một hộp giao việc.",
+  "ban": "3.65",
+  "xong_luc": "2026-12-27T22:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-27T22:06"
+   },
+   {
+    "ten": "Lên Golive 3.65",
+    "luc": "2026-12-27T22:40"
+   }
+  ]
+ },
+ {
+  "id": "doc-doanh-giao-viec-nhac-ten",
+  "luc": "2026-12-27T22:06",
+  "phien": "Code CRM Hải Phong Global",
+  "kieu": "yeu_cau",
+  "nguon": "doc",
+  "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
+  "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Giao việc cho mọi người trong nhóm nội bộ cần tối ưu hơn. bổ sung thêm tag @ để chỉ định cả nhóm hoặc từng cá nhân nào đó (kèm ảnh)",
+  "ket_qua": "Gõ @ để giao cả nhóm hoặc từng người.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Người được nhắc nhận chuông ngay.",
+  "ban": "3.65",
+  "xong_luc": "2026-12-27T22:40",
+  "tien_trinh": [
+   {
+    "ten": "Claude đọc thấy trong tài liệu",
+    "luc": "2026-12-27T22:06"
+   },
+   {
+    "ten": "Lên Golive 3.65",
+    "luc": "2026-12-27T22:40"
+   }
+  ]
+ }
+]

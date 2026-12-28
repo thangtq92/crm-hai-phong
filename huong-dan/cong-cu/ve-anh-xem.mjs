@@ -32,10 +32,10 @@ h1{font-size:${ten.length > 20 ? 52 : 64}px;line-height:1.14;font-weight:700;mar
 
 const chon = process.argv.slice(2), ds = [['chung', [TEN, MO, 'khach', 'cot', '#2f7de1']], ...Object.entries(MAN)].filter(([k]) => !chon.length || chon.includes(k));
 for (const [k, v] of ds) if (!duongIcon(v[2])) throw new Error(`${k}: core.js không có biểu tượng ${v[2]}`);
-const EXE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p)), CONG = 9700 + Math.floor(Math.random() * 200);
-const ho = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-anh-xem-')), p = spawn(EXE, ['--headless=new', '--no-first-run', `--remote-debugging-port=${CONG}`, `--user-data-dir=${ho}`, 'about:blank'], { stdio: 'ignore' });
+const EXE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p)), CONG = () => fs.readFileSync(path.join(ho, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+const ho = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-anh-xem-')), p = spawn(EXE, ['--headless=new', '--no-first-run', `--remote-debugging-port=0`, `--user-data-dir=${ho}`, 'about:blank'], { stdio: 'ignore' });
 try {
-  let t; for (let i = 0; i < 60 && !t; i++) { try { t = await (await fetch(`http://127.0.0.1:${CONG}/json/new?about:blank`, { method: 'PUT' })).json(); } catch { await nghi(250); } }
+  let t; for (let i = 0; i < 60 && !t; i++) { try { t = await (await fetch(`http://127.0.0.1:${CONG()}/json/new?about:blank`, { method: 'PUT' })).json(); } catch { await nghi(250); } }
   const ws = new WebSocket(t.webSocketDebuggerUrl), doi = {}; let id = 0; await new Promise(r => { ws.onopen = r; });
   ws.onmessage = e => { const x = JSON.parse(e.data); doi[x.id]?.(x.result); };
   const g = (method, params = {}) => new Promise(r => { doi[++id] = r; ws.send(JSON.stringify({ id, method, params })); });

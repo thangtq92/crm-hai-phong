@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.81 (đang chạy)** | 28/12/2026 22:17 | Ô lọc mọi màn đổi thành Tất cả, hiện đủ chữ trên điện thoại; Lưu rồi lên đơn chắc hơn; cổng đối tác tắt thì nói rõ | g09ed16da |
+| **3.82 (đang chạy)** | 29/12/2026 00:04 | Sổ yêu cầu; Đơn hàng có cột Tỷ lệ hoàn; tiêu đề bảng xanh đậm, đứng yên khi cuộn; Sức khỏe hệ thống bấm ô số ra bảng từng giờ | g612509b5 |
+| 3.81 | 28/12/2026 22:17 | Ô lọc mọi màn đổi thành Tất cả, hiện đủ chữ trên điện thoại; Lưu rồi lên đơn chắc hơn; cổng đối tác tắt thì nói rõ | g09ed16da |
 | 3.80 | 28/12/2026 21:34 | Hàng lọc Đơn hàng gọn hơn; Chat tự mở lại khi trang còn ở bản cũ; lỗi do trang cũ không ghi Sổ lỗi | ga2ee07d3 |
 | 3.79 | 28/12/2026 19:41 | Hướng dẫn sử dụng khớp bản mới, thêm bài Cổng đối tác; hết báo đỏ nhầm ở Sức khỏe hệ thống; thẻ việc thôi lặp chữ Dự án | g2afbdf25 |
 | 3.78 | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
@@ -109,6 +110,32 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.82, 29/12/2026 00:04
+
+**Cập nhật**
+- Màn mới Sổ yêu cầu: mỗi câu lệnh giao cho Claude là một dòng, kèm kết quả, vấn đề gặp phải, giải pháp. Đã ghi bù từ 24/12. Chỉ một tài khoản được xem.
+- Đơn hàng có cột Tỷ lệ hoàn riêng, nằm giữa Nguồn và Tiền. Rê chuột vào để xem số đơn thành công, đơn hoàn.
+- Nhãn nhà mạng viết gọn Vina, Mobi ở mọi màn, ô lọc và tệp Excel.
+- Tiêu đề bảng ở mọi màn có nền xanh đậm và đứng yên khi cuộn.
+- Sức khỏe hệ thống: bấm ô Lượt trả lời tốt, Lượt bị từ chối, Dữ liệu đã gửi đi để mở bảng số liệu từng giờ, có lật trang.
+- Chat nội bộ: ảnh người đã xem nằm ngay dưới tin nhắn, bên phải.
+- Lịch sử Golive có dải duyệt bản mới ở đầu, chỉ một tài khoản thấy. Máy chủ chưa cài phần tự lấy bản nên dải này mới báo như vậy, chưa bấm duyệt được.
+
+**Đã sửa lỗi**
+- Sổ lỗi không còn ghi lỗi do trình duyệt trong Zalo tự chèn vào.
+
+**Lỗi phát hiện, chưa sửa**
+- Bảng công: chữ của mốc giờ hiện tại trên tiêu đề bảng là chữ trắng nền vàng, khó đọc. Số công không sai. Sửa ở bản kế tiếp.
+- Hình trong Hướng dẫn còn chụp giao diện cũ, chưa có cột Tỷ lệ hoàn và tiêu đề xanh đậm.
+- Bảng ở Sức khỏe hệ thống chỉ có số cộng theo giờ, vì CRM không ghi lại từng lượt.
+
+**Nguy cơ còn lại**
+- Số bản của các dòng ghi bù lấy từ bản ghi cũ, có 2 dòng chưa chắc và đã ghi rõ trong dòng.
+- Tiêu đề bảng sửa ở phần dùng chung nên ảnh hưởng mọi màn, mới xem bằng dữ liệu mẫu.
+- Khách chưa có đơn nào nhận hoặc hoàn thì cột Tỷ lệ hoàn để gạch ngang.
+- Chưa thử trên iPhone và Android thật.
+- Bản quay lại: `/root/truoc-g612509b5.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.81, 28/12/2026 22:17
 
