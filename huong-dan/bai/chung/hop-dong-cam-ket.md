@@ -4,7 +4,7 @@ hoi: Hai bên đã ký những gì, tháng này còn thiếu bao nhiêu, khi nà
 tom: Màn Hợp đồng giữ hợp đồng, phụ lục và từng điều khoản đang hiệu lực. Mỗi kỳ ghi số đã giao và số khách đã nghiệm thu, thiếu chỗ nào hiện màu đỏ chỗ đó.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: hop-dong
-tep: loi/crm/dv_hd.py, loi/crm/dv_hd_ky.py, loi/crm/dv_hd_doc.py, loi/crm/dv_hd_soi.py, loi/crm/api_dv_hd.py, loi/web/js/dv-hop-dong.js
+tep: loi/crm/dv_thu.py, loi/crm/dv_vuot.py, loi/web/js/dv-thu-tien.js, loi/crm/dv_hd.py, loi/crm/dv_hd_ky.py, loi/crm/dv_hd_doc.py, loi/crm/dv_hd_soi.py, loi/crm/api_dv_hd.py, loi/web/js/dv-hop-dong.js
 tiep: phoi-hop-hai-ben, chi-so-cac-ky, du-an-dich-vu
 ---
 Hợp đồng ký xong thường nằm trong ngăn kéo, tới lúc nghiệm thu mới giở ra. Màn này đưa từng điều đã hứa ra trước mắt, kỳ nào thiếu thì thấy ngay trong kỳ đó.
@@ -60,13 +60,36 @@ Mỗi ô giữ ba con số khác nhau:
 - Tháng hai bên chốt số khác hợp đồng thì sửa số cam kết của ô đó và ghi chốt ở đâu. Tháng nghỉ thì ghi 0.
 - Ô ghi "Vượt" là làm nhiều hơn cam kết. Hỏi lại phần vượt có tính tiền không, có cần phụ lục không.
 
+## Việc vượt phạm vi
+
+Tab [[Vượt phạm vi]] gom hai loại việc: cam kết đã giao nhiều hơn số đã chốt, và hạng mục đang làm mà không gắn điều khoản nào còn hiệu lực.
+
+1. Bấm [[Quyết]], chọn nhận làm thêm, báo phí hay từ chối, rồi ghi lý do.
+2. Hạng mục đúng ra thuộc hợp đồng thì mở hạng mục và gắn điều khoản, nó tự rời danh sách.
+
+Người có quyền duyệt mới quyết được. Giao vượt thêm sau khi đã quyết thì việc đó hiện lại.
+
+## Gia hạn
+
+Còn {{loi/crm/dv_hd.py:GIA_HAN}} ngày là hết hợp đồng, CRM báo người theo dõi. Mở hợp đồng sẽ thấy phần đã giao, đã nghiệm thu. Bấm [[Chép tin mời gia hạn]], đọc lại rồi tự gửi cho đối tác.
+
 ## Thanh toán
 
-Chỉ người được xem tiền mới thấy tab [[Thanh toán]]. CRM chỉ theo dõi, không chuyển tiền.
+Chỉ người được xem tiền mới thấy tab [[Thanh toán]]. CRM chỉ theo dõi, không chuyển tiền, không tự gửi tin cho đối tác.
+
+Tấm [[Đã thu theo hợp đồng]] cho biết mỗi hợp đồng đã thu bao nhiêu trên tổng. Bấm một dòng để chỉ xem các đợt của hợp đồng đó, bấm lần nữa để xem lại tất cả.
 
 1. Bấm [[Thêm đợt]], nhập số tiền, hạn và điều kiện.
 2. Khách trả rồi thì bấm [[Ghi đã trả]] và chọn ngày.
 3. Đợt nào còn kỳ chưa nghiệm thu xong thì lấy nghiệm thu trước, rồi mới gửi đề nghị thanh toán.
+
+### Nhắc đối tác trả tiền
+
+1. Mở ô [[Quá hạn]] hoặc [[Chưa nhắc]], bấm [[Nhắc]] ở đợt cần nhắc.
+2. Đọc lại tin soạn sẵn, sửa nếu cần, bấm [[Chép tin]] rồi tự gửi qua Zalo hoặc email.
+3. Ghi lại: nhắc bằng cách nào, ngày nào, nhắc ai, đối tác hẹn trả ngày nào. Bấm [[Ghi đã nhắc]].
+
+CRM báo người theo dõi hợp đồng và người được xem tiền từ {{loi/crm/dv_thu.py:TRUOC}} ngày trước hạn, khi quá hạn, và khi đối tác lỡ ngày đã hẹn. Tin báo không có số tiền. Đối tác đã hẹn mà chưa tới ngày thì CRM thôi báo.
 
 ## Ai làm được gì
 

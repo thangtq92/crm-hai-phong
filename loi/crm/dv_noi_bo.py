@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, dv_hd, dv_kpi, dv_yc
+from . import bao_tin, dich_vu as dv, dv_bai, dv_hd, dv_kpi, dv_thu, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -69,12 +69,16 @@ def _hop_tac(db, ng):
     for k in ('han', 'ky'):
         for h in hd[k]:
             for u in [h['lam_id']] if h['lam_id'] in xem_hd else giu_hd:
-                cua_hd.setdefault(u, {}).setdefault(k, []).append(h['id'])
-    for d in hd['dot']:
-        for u in ng.co('hd_tien', 'hop-dong', 'xem_het'):
-            cua_hd.setdefault(u, {}).setdefault('dot', []).append(d['id'])
+                cua_hd.setdefault(u, {}).setdefault(k, []).append(f"{h['id']}g" if k == 'han' and h['het'] <= dv_hd.GIA_HAN else h['id'])  # còn 60 ngày thì đổi mã để được báo lại
+    thu = ng.co('hd_tien', 'hop-dong', 'xem_het')
+    for d in hd['dot']:  # người theo dõi hợp đồng luôn được báo, kể cả khi không xem được tiền: tin không có con số nào
+        for u in {*thu, *({d['lam_id']} & xem_hd)}:
+            cua_hd.setdefault(u, {}).setdefault(d['loai'], []).append(d['ma'])
+    for v in hd['vuot']:
+        for u in ng.co('hm_duyet', 'hop-dong', 'xem_het'):
+            cua_hd.setdefault(u, {}).setdefault('vuot', []).append(v)
     for khoa, cua, chu, tieu, duong in (('dv_yc', cua_yc, {'qua': 'quá hạn trả lời', 'hen': 'qua ngày hẹn chưa xong', 'bao': 'đã xong chưa báo lại', 'moi': 'mới, chờ trả lời'}, 'yêu cầu phía khách cần xử lý', {'qua': '#phoi-hop?tab=yc&tt=qua', 'hen': '#phoi-hop?tab=yc&tt=hen', 'bao': '#phoi-hop?tab=yc&tt=bao', 'moi': '#phoi-hop?tab=yc&tt=tra'}),
-                                        ('dv_hd', cua_hd, {'han': 'hợp đồng tới hạn báo trước', 'ky': 'cam kết chưa đủ hoặc chưa ghi', 'dot': 'đợt thanh toán tới hạn'}, 'việc hợp đồng tới hạn', {'han': '#hop-dong', 'ky': '#hop-dong?tab=ky', 'dot': '#hop-dong?tab=tien'})):
+                                        ('dv_hd', cua_hd, {'dotq': 'đợt quá hạn thu', 'doth': 'đợt đối tác lỡ hẹn trả', 'han': 'hợp đồng sắp hết, cần báo gia hạn hoặc dừng', 'vuot': 'việc vượt phạm vi chưa quyết', 'ky': 'cam kết chưa đủ hoặc chưa ghi', 'dot': f'đợt thanh toán tới hạn trong {dv_thu.TRUOC} ngày'}, 'việc hợp đồng tới hạn', {'dotq': '#hop-dong?tab=tien&loc=qua', 'doth': '#hop-dong?tab=tien&loc=qua', 'han': '#hop-dong?loc=sap', 'vuot': '#hop-dong?tab=vuot', 'ky': '#hop-dong?tab=ky', 'dot': '#hop-dong?tab=tien'})):
         for u, k in cua.items():
             co = [i for i in chu if i in k]
             yield u, bao_tin.mo(khoa, 'dv_rr', [u], [f'{i}{n}' for i in co for n in k[i]], f'{sum(len(k[i]) for i in co)} {tieu}', ', '.join(f'{len(k[i])} {chu[i]}' for i in co) + '.', duong[co[0]], 'Xem', 24 * 60)

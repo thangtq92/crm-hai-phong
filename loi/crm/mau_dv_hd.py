@@ -50,8 +50,10 @@ def tao(db, ql, nv):
                 chen(db, 'dv_dk_ky', dict(dk_id=ma[so], ky=k, cam=cam, giao=giao, nhan=nhan, bang=LINK if nhan is not None else '', ghi_chu=GHI.get(cam, ''), boi=ql, dt_id=dt[0] if nhan is not None else None, luc=ngay, nhan_luc=ngay if nhan is not None else ''))
     chen(db, 'dv_dk_ky', dict(dk_id=ma['1.1'], ky=H.ma_ky('thang', nay), giao=3, boi=ql, luc=luc))
     chen(db, 'dv_dk_ky', dict(dk_id=ma['3.2'], ky='mot', giao=1, nhan=1, bang=LINK, boi=ql, luc=luc, nhan_luc=luc))
-    for ten, tien, han, can, xong in (('Đợt 1: tạm ứng', 36_000_000, dau[4], 'Sau khi ký hợp đồng', cong_ngay(dau[4], 5)), ('Đợt 2: bốn tháng đầu', 42_000_000, cong_ngay(nay, 6), 'Đủ báo cáo tháng được ký của kỳ trước', ''), ('Đợt 3: quyết toán', 42_000_000, cong_ngay(nay, 60), 'Biên bản thanh lý', '')):
-        chen(db, 'dv_dot', dict(hd_id=goc, ten=ten, tien=tien, han=han, can=can, xong=xong, **chung))
+    for ten, tien, han, can, xong in (('Đợt 1: tạm ứng', 36_000_000, dau[4], 'Sau khi ký hợp đồng', cong_ngay(dau[4], 5)), ('Đợt 2: hai tháng đầu', 20_000_000, cong_ngay(nay, -9), 'Đủ báo cáo tháng được ký', ''), ('Đợt 3: bốn tháng đầu', 22_000_000, cong_ngay(nay, 6), 'Đủ báo cáo tháng được ký của kỳ trước', ''), ('Đợt 4: quyết toán', 42_000_000, cong_ngay(nay, 60), 'Biên bản thanh lý', '')):
+        i = chen(db, 'dv_dot', dict(hd_id=goc, ten=ten, tien=tien, han=han, can=can, xong=xong, **chung))
+        if han < nay and not xong:
+            chen(db, 'dv_nhac', dict(dot_id=i, ngay=cong_ngay(nay, -7), cach='zalo', dt_id=dt[0], hen=cong_ngay(nay, -2), ghi_chu='Đang chờ kế toán duyệt chi', boi=ql, luc=luc))
     hm = [r[0] for r in db.execute('SELECT id FROM dv_hm WHERE mau=1 AND dk_id IS NULL ORDER BY id LIMIT 12')]
     for n, i in enumerate(hm):  # để lại vài hạng mục chưa gắn cho thấy mục "ngoài hợp đồng"
         if n % 4 != 3:
@@ -67,7 +69,9 @@ def xoa(db):
     db.execute(f'DELETE FROM dv_dk_ky WHERE dk_id IN {dk}')
     db.execute(f"DELETE FROM dv_nk WHERE loai='dk' AND doi_id IN {dk} OR loai='hd' AND doi_id IN {goc} OR loai='dot' AND doi_id IN(SELECT id FROM dv_dot WHERE mau=1 OR hd_id IN {goc})")
     db.execute(f'UPDATE dv_dk SET thay_id=NULL WHERE thay_id IN {dk}')
+    db.execute(f"DELETE FROM dv_vuot WHERE loai='ky' AND doi_id IN {dk} OR loai='hm' AND doi_id IN(SELECT id FROM dv_hm WHERE mau=1)")
     db.execute(f'DELETE FROM dv_dk WHERE mau=1 OR hd_id IN {goc}')
+    db.execute(f'DELETE FROM dv_nhac WHERE dot_id IN(SELECT id FROM dv_dot WHERE mau=1 OR hd_id IN {goc})')
     db.execute(f'DELETE FROM dv_dot WHERE mau=1 OR hd_id IN {goc}')
     db.execute(f'UPDATE dv_hd SET cha_id=NULL WHERE cha_id IN {goc} AND mau=0')
     db.execute('DELETE FROM dv_hd WHERE mau=1')
