@@ -115,10 +115,10 @@ def tin(c, ng, luc):
         for u in ai:
             rieng.setdefault(u, []).append((*k, phu == u))
     kq = [_tin('cho5', 'cho_tra_loi', [u], [i[:2] for i in ds], f'{len(ds)} khách chờ trả lời quá {NGUONG} phút', 'Khách không cần trả lời thì bấm Xong.',
-               '#tin-nhan?cho=lau&loai=INBOX' + ('&toi=1' if all(i[2] for i in ds) else ''), 'Trả lời khách', NGHI) for u, ds in rieng.items()]
+               '#tin-nhan?loc=cho&cho=lau' + ('&toi=1' if all(i[2] for i in ds) else ''), 'Trả lời khách', NGHI) for u, ds in rieng.items()]
     if nang:
         kq.append(_tin('cho15', 'cho_lau', truong, nang, f'{len(nang)} khách chờ quá {NGUONG_TRUONG} phút chưa ai trả lời', f'{chua} khách chưa có ai nhận.' if chua else '',
-                       '#tin-nhan?cho=lau&loai=INBOX', 'Xem khách chờ', NGHI_TRUONG))
+                       '#tin-nhan?loc=cho&cho=lau', 'Xem khách chờ', NGHI_TRUONG))
     return kq
 
 

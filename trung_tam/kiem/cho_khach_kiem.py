@@ -52,6 +52,7 @@ with May360(0) as m:
     kt('người trong ca xem được khách cả đội thì báo người đó', set(tin(gio('10:00'), ('h1', lui('10:00', 6), C), het=[B])) == {('cho5', B)})
     r = tin(gio('10:00'), ('h1', lui('10:00', 16), None), ('h2', lui('10:00', 6), None))
     kt('quá 15 phút: thêm trưởng nhóm, đúng số khách quá 15 phút', set(r) == {('cho5', A), ('cho5', B), ('cho15', TN)} and len(r['cho15', TN]['ids']) == 1 and len(r['cho5', A]['ids']) == 2 and '1 khách chưa có ai nhận' in r['cho15', TN]['nd'], r)
+    kt('bấm tin thì mở đúng khách chưa trả lời, bỏ khách đã bấm Xong', all('loc=cho&' in t['duong'] for t in r.values()), r)
     dem = (dt.datetime.fromisoformat(gio(vao)) + dt.timedelta(minutes=3)).isoformat()
     kt('nhắn lúc đêm: vào ca 3 phút chưa báo', tin(dem, ('h1', '2026-12-21T23:50:00', None)) == {})
     dem = (dt.datetime.fromisoformat(gio(vao)) + dt.timedelta(minutes=6)).isoformat()
