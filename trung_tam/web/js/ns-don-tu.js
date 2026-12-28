@@ -162,7 +162,7 @@
       const t = /^20\d\d-(0[1-9]|1[0-2])$/.test(q.thang) ? q.thang : NS.thangNay(), trang = +q.trang || 1, moi = soDong(), [y, m] = t.split('-').map(Number);
       const [c, d] = await Promise.all([NS.chung(), api.get(U + 'don', { xem: 'tat-ca', tu: t + '-01', den: `${t}-${new Date(y, m, 0).getDate()}`, nv: q.nv, loai: q.loai, tt: q.tt, trang, moi })]);
       const loc = q.nv || q.loai || q.tt;
-      ve(el, html`<div class="nd-thanh">${NS.thanhThang(t)}<div class="loc">${NS.chonNV('nv', c.nv.filter(n => n.id !== c.toi || c.hr || App.la('lanh_dao', 'ke_toan')), q.nv, { rong: innerWidth > 860 ? 'Mọi người' : 'Người', nhan: 'Người' })}${chon('loai', Object.entries(NS.DON), q.loai, { rong: 'Mọi loại đơn', nhan: 'Loại đơn' })}${NS.nutHinh('don-tu')}</div></div>
+      ve(el, html`<div class="nd-thanh">${NS.thanhThang(t)}<div class="loc">${NS.chonNV('nv', c.nv.filter(n => n.id !== c.toi || c.hr || App.la('lanh_dao', 'ke_toan')), q.nv, { rong: innerWidth > 860 ? 'Tất cả nhân viên' : 'Người', nhan: 'Người' })}${chon('loai', Object.entries(NS.DON), q.loai, { rong: 'Tất cả loại đơn', nhan: 'Loại đơn' })}${NS.nutHinh('don-tu')}</div></div>
         ${oTT(d, q)}${NS.khoiHinh('don-tu', 'Đơn trong tháng', Tam.luoi([loaiDon(d, q), t === NS.thangNay() ? tuanNghi(d.tuan, true) : '']))}
         ${bangDon(d, trang, moi, true, loc ? { tieu: 'Không có đơn nào khớp', mo: 'Thử bỏ bớt điều kiện lọc hoặc đổi tháng.', nut: html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` } : { tieu: 'Chưa có đơn nào trong tháng này', mo: 'Đổi tháng ở trên để xem đơn trước đó hoặc sắp tới.' })}`);
       $('[data-thang-doi="1"]', el).disabled = t >= NS.congThang(NS.thangNay(), 12); /* đơn xin cho tháng sau cũng phải xem được */

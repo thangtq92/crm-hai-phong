@@ -21,7 +21,7 @@
       const tong = Object.values(d.dem).reduce((a, b) => a + b, 0);
       ve(el, html`<div class="dau mk-dau"><div><h1>Nghiên cứu thị trường</h1><p>Ghi điều rút ra và chỗ áp dụng, tài liệu để ở Drive</p></div>${sua ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm<span class="mk-may">&nbsp;nghiên cứu</span></button>` : ''}</div>
         ${tong ? Tam.nhom({ thuoc: 'data-loai', dang: q.loai, nhan: 'Loại nghiên cứu', ds: [{ khoa: '', ten: 'Tất cả', so: tong, icon: 'tim', mau: 'troi' }, ...LOAI.map(l => ({ khoa: l, ten: l, so: d.dem[l] || 0, icon: HINH[l][0], mau: HINH[l][1] }))] }) : ''}
-        <div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Tìm trong nghiên cứu" aria-label="Tìm">${nvChon('nguoi', +q.nguoi || '', { rong: 'Mọi người làm', nhan: 'Người làm' })}</div>
+        <div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Tìm trong nghiên cứu" aria-label="Tìm">${nvChon('nguoi', +q.nguoi || '', { rong: 'Tất cả người làm', nhan: 'Người làm' })}</div>
         ${phanTrang(d)}
         ${d.ds.length ? html`<div class="mk-nc">${d.ds.map(t => html`<article class="khoi ${t.ghim ? 'ghim' : ''}"><div class="mk-nc-dau"><i class="o-icon ${HINH[t.loai]?.[1] || 'xanh'}">${icon(HINH[t.loai]?.[0] || 'tim')}</i><b>${t.loai}</b>${t.ghim ? html`<span class="mo">Đã ghim</span>` : ''}${sua ? html`<button type="button" class="nut-icon" data-menu="${t.id}" aria-label="Thao tác với ${t.tieu_de}" aria-haspopup="menu">${icon('ba_cham')}</button>` : ''}</div>
           <h2>${t.tieu_de}</h2><ul>${t.y.map(y => html`<li>${y}</li>`)}</ul>${t.ap_dung ? html`<p class="mk-ap"><b>Áp dụng:</b> ${t.ap_dung}</p>` : ''}

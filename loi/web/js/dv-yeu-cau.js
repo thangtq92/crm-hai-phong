@@ -20,7 +20,7 @@ const Yc = (() => {
     const cho = $('[data-ds]', noi), tai = async () => {
       d = await App.nap(cho, () => api.get('/api/dv/yc', L)); const s = d.so, co = L.q || L.nhom;
       ve($('[data-o]', noi), Tam.nhom({ thuoc: 'data-loc', dang: L.tt, nhan: 'Tình trạng', ds: [{ khoa: 'mo', ten: 'Đang mở', so: s.mo, icon: 'viec', mau: 'xanh', phu: 'chưa khép lại' }, { khoa: 'tra', ten: 'Chờ mình trả lời', so: s.tra, icon: 'chat', mau: s.qua ? 'do' : s.tra ? 'cam' : 'xam', phu: s.qua ? `${s.qua} đã quá hạn` : 'còn trong hạn' }, { khoa: '1', ten: 'Chờ khách bổ sung', so: s.hoi, icon: 'khach', mau: 'tim', phu: 'mình đã hỏi' }, { khoa: '2', ten: 'Đã nhận', so: s.nhan, icon: 'dong_ho', mau: s.bao ? 'cam' : 'troi', phu: s.bao ? `${s.bao} cần báo khách` : 'đang làm' }, { khoa: 'khep', ten: 'Đã khép', so: s.khep, icon: 'xong', mau: 'la', phu: s.ngoai ? `${s.ngoai} làm thêm miễn phí` : 'xong, từ chối' }] }));
-      ve($('[data-nhom]', noi), d.nhom.length > 1 ? chon('nhom', d.nhom, L.nhom, { rong: 'Mọi loại việc', nhan: 'Loại việc' }) : '');
+      ve($('[data-nhom]', noi), d.nhom.length > 1 ? chon('nhom', d.nhom, L.nhom, { rong: 'Tất cả loại việc', nhan: 'Loại việc' }) : '');
       ve($('[data-dang]', noi), LOC[L.tt] ? html`<button type="button" class="nut" data-loc="mo">${LOC[L.tt]}${icon('dong')}</button>` : '');
       ve(cho, html`${phanTrang(d)}${d.ds.length ? bang(d.ds) : trong(co || L.tt !== 'mo' ? 'Không có yêu cầu nào khớp' : 'Không có yêu cầu nào đang mở', co ? '' : 'Khách nhắn, gọi hay gửi mail nhờ việc gì thì ghi vào đây, để có người trả lời và có ngày hẹn.', !co && L.tt === 'mo' && App.co('ghi') ? html`<button type="button" class="nut" data-them-yc>${icon('them')}Ghi yêu cầu đầu tiên</button>` : '')}`);
     };

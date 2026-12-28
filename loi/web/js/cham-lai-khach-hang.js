@@ -139,13 +139,13 @@
       const cacNhom = k => { const ds = (d?.lua_chon[k] || []).map(([i, t, n]) => [i, `${t} (${fmt.so(n)})`]); return k === st.chieu && st.gt && !ds.some(x => String(x[0]) === st.gt) ? [[st.gt, st.gt], ...ds] : ds; };
       const tenGt = () => d?.lua_chon[st.chieu]?.find(x => String(x[0]) === st.gt)?.[1] || st.gt;
       const nvDs = () => App.meta.users.map(u => [u.id, u.name + (u.active ? '' : ' (đã khóa)')]);
-      const oChieu = k => chon('chieu', cacChieu(), k, { rong: 'Mọi khách', nhan: 'Lọc theo' }), oGt = (k, v) => chon('gt', cacNhom(k), v, { rong: 'Chọn nhóm', nhan: CHIEU[k] || 'Nhóm' });
+      const oChieu = k => chon('chieu', cacChieu(), k, { rong: 'Tất cả khách', nhan: 'Lọc theo' }), oGt = (k, v) => chon('gt', cacNhom(k), v, { rong: 'Chọn nhóm', nhan: CHIEU[k] || 'Nhóm' });
       const veLoc = () => {
         const dang = [st.gt && tenGt(), st.owner && App.tenNV(+st.owner)].filter(Boolean);
         const h = $('[data-loc]', el), cu = h.contains(document.activeElement) && document.activeElement.name;
         ve(h, html`<div class="tab hq-may" role="group" aria-label="Khách mua đầu trong">${KHUNG.map(([k, t]) => html`<button type="button" data-khung="${k}" aria-pressed="${String(k === st.so_thang)}">${t}</button>`)}</div>
           <div class="hq-may">${oChieu(st.chieu)}${st.chieu ? oGt(st.chieu, st.gt) : ''}${het ? chon('owner', nvDs(), st.owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}</div>
-          <div class="hq-dt">${chon('so_thang', KHUNG, st.so_thang, { nhan: 'Khách mua đầu trong' })}<button type="button" class="nut ${dang.length ? 'dang-loc' : ''}" data-mo-loc>${icon('loc')}<span class="cat">${dang.join(', ') || 'Mọi khách'}</span></button></div>
+          <div class="hq-dt">${chon('so_thang', KHUNG, st.so_thang, { nhan: 'Khách mua đầu trong' })}<button type="button" class="nut ${dang.length ? 'dang-loc' : ''}" data-mo-loc>${icon('loc')}<span class="cat">${dang.join(', ') || 'Tất cả khách'}</span></button></div>
           ${dang.length ? html`<button type="button" class="nut phu" data-bo-loc aria-label="Bỏ lọc">${icon('dong')}<span>Bỏ lọc</span></button>` : ''}`);
         if (cu) $(`.hq-may [name=${cu}]`, h)?.focus();
       };

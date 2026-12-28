@@ -67,7 +67,7 @@ Việc quản trị như thêm tài khoản, khóa người, đổi cài đặt 
 :::hinh ht-nhat-ky-du-an Nhật ký trong một dự án
 muc | Mục Nhật ký | Nằm trong Cài đặt của dự án. Khó thấy thì gõ vào ô [[Tìm mục cài đặt]].
 ky | Khoảng ngày | Chọn quanh ngày xảy ra chuyện.
-nv | [[Mọi nhân viên]] | Lọc riêng việc của một người.
+nv | [[Tất cả nhân viên]] | Lọc riêng việc của một người.
 dong | Một việc | Ai làm, việc gì, lúc nào.
 khach | Tên khách | Bấm vào để mở hồ sơ khách đó.
 :::

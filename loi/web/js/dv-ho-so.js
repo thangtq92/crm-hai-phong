@@ -21,7 +21,7 @@
     async render(el, q) {
       const tab = TAB[q.tab] ? q.tab : 'mc', L = { q: '', tt: q.tt ?? q.loc ?? '', mo_hinh: '', chang: '', trang: 1, moi_trang: soDong() }; let d;
       ve(el, html`<div class="dau hs-dau"><h1>Hồ sơ dự án</h1><div class="nhom-nut" data-nut></div></div><div class="tab gach" role="group" aria-label="Phần" data-tab></div><div data-o></div><div data-mu></div><div data-hinh></div>
-        ${tab === 'mc' ? '' : html`<div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm ${TAB[tab][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${tab === 'dich' ? '' : chon('mo_hinh', MO.slice(0, 2), '', { rong: 'Mọi nhóm khách', nhan: 'Nhóm khách' })}${tab === 'kenh' ? chon('chang', CHANG, '', { rong: 'Mọi chặng', nhan: 'Chặng' }) : ''}</div>`}<div data-ds class="${tab === 'mc' ? '' : 'bang the'}"></div>`);
+        ${tab === 'mc' ? '' : html`<div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm ${TAB[tab][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${tab === 'dich' ? '' : chon('mo_hinh', MO.slice(0, 2), '', { rong: 'Tất cả nhóm khách', nhan: 'Nhóm khách' })}${tab === 'kenh' ? chon('chang', CHANG, '', { rong: 'Tất cả chặng', nhan: 'Chặng' }) : ''}</div>`}<div data-ds class="${tab === 'mc' ? '' : 'bang the'}"></div>`);
       const noi = $('[data-ds]', el), M = { mc: veMC, goi: veGoi, kenh: veKenh, dich: veDich }[tab];
       const xem = () => { const v = M(d, L); ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: String(L.tt), nhan: 'Lọc', ds: v.o })); ve($('[data-hinh]', el), v.hinh || ''); ve(noi, v.ds); };
       const tai = async () => {

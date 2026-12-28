@@ -190,10 +190,10 @@
           tieuDe: 'Lọc khách', rong: 'nho khach-hop-loc', nut: 'Xem khách',
           than: html`<div class="luoi mot">
             <div class="o" role="radiogroup" aria-label="Việc tiếp theo"><span>Việc tiếp theo</span><div class="cac-chon">${[['', 'Tất cả'], ...viec()].map(([k, t]) => html`<label class="the-chon"><input type="radio" name="loc" class="an-chu" value="${k}" ${S.loc === k ? 'checked' : ''}>${t}</label>`)}</div></div>
-            ${o('Trạng thái', html`<select name="status"><option value="">Mọi trạng thái</option>${d.nhom.map(n => html`<optgroup label="${n.ten} (${fmt.so(n.tong)})">${n.status.map(s => html`<option value="${s}" ${s === S.status ? 'selected' : ''}>${s} (${fmt.so(d.tt[s])})</option>`)}</optgroup>`)}</select>`)}
+            ${o('Trạng thái', html`<select name="status"><option value="">Tất cả trạng thái</option>${d.nhom.map(n => html`<optgroup label="${n.ten} (${fmt.so(n.tong)})">${n.status.map(s => html`<option value="${s}" ${s === S.status ? 'selected' : ''}>${s} (${fmt.so(d.tt[s])})</option>`)}</optgroup>`)}</select>`)}
             ${oRieng().map(t => { const k = 'o_' + t.khoa, v = S[k]; return o(t.ten, t.kieu === 'co' ? chon(k, [['1', 'Có'], ['0', 'Không']], v, { rong: 'Tất cả' }) : t.lua_chon ? chon(k, kem(hoSo.luaChon(t), v), v, { rong: 'Tất cả' }) : t.kieu === 'ngay' ? oNgay(k, v) : html`<input name="${k}" value="${v}" maxlength="100" autocomplete="off" ${t.kieu === 'so' ? 'type="number"' : ''}>`); })}
-            ${het ? o('Người phụ trách', chon('owner', [['0', 'Chưa giao cho ai'], ...nv], S.owner, { rong: 'Mọi người' })) : ''}
-            ${o('Nguồn', chon('source', kem(App.meta.nguon, S.source), S.source, { rong: 'Mọi nguồn' }))}
+            ${het ? o('Người phụ trách', chon('owner', [['0', 'Chưa giao cho ai'], ...nv], S.owner, { rong: 'Tất cả nhân viên' })) : ''}
+            ${o('Nguồn', chon('source', kem(App.meta.nguon, S.source), S.source, { rong: 'Tất cả nguồn' }))}
             <div class="o"><span>Ngày thêm khách</span>${thanhKy(S.ky || 'het', ...(S.ky ? Object.values(khoang()) : ['', '']), { het: true })}</div>
             <div class="khach-xep-dd">${o('Xếp theo', chon('xep', XEP, S.xep))}</div></div>`,
           luu: async f => {

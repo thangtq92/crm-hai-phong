@@ -33,7 +33,7 @@
     const camp = id => D.ds.find(c => c.id === id), cacBai = c => cay[c]?.nhom.flatMap(g => g.bai) || [];
 
     ve(vung('chinh'), html`<div class="nb-khung"><section class="nb-trai"><div class="loc nb-loc"><input type="search" name="tim" value="${F.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page">
-        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Mọi tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Mọi Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
+        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Tất cả tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Tất cả Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
         ${dienThoai() ? chon('tt', TT, F.tt, { nhan: 'Trạng thái camp' }) : html`<div class="tab" role="group" aria-label="Trạng thái camp">${TT.map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div>`}</div><div data-ds></div></section>
       <aside class="khoi nb-phai" data-phai aria-label="Cách nhân bản"></aside></div><button type="button" class="nut chinh nb-day" data-xuong hidden></button>`);
     const oDs = vung('ds'), oPhai = vung('phai');

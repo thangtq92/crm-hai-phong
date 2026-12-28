@@ -109,7 +109,7 @@
   const veTK = (t, st) => {
     const ghi = `Số bộ là món khách đang giữ, đã trừ hàng trả và tính cả hàng đổi.${t.khong_mon ? ` ${fmt.so(t.khong_mon)} khách cũ không còn chi tiết món nên chỉ có trong tổng tiền.` : ''}`;
     return html`<section class="kt-tk ${dangMo() ? '' : 'dong'}"><div class="kt-tk-dau"><h2><button type="button" data-mo-tk aria-expanded="${String(dangMo())}">${icon('xuong')}Khách này mua gì</button></h2>
-      ${dangMo() ? html`<p class="mo" title="${ghi}">Bấm vào size, màu, mẫu để lọc danh sách bên dưới</p><div class="tab" role="group" aria-label="Đo bằng">${DO.map(([k, ten]) => html`<button type="button" data-do="${k}" aria-pressed="${String(xem.do === k)}">${ten}</button>`)}</div>${chon('ky_mon', KY_MON, st.ky_mon, { rong: 'Mọi thời gian', nhan: 'Món mua trong khoảng' })}` : ''}</div>
+      ${dangMo() ? html`<p class="mo" title="${ghi}">Bấm vào size, màu, mẫu để lọc danh sách bên dưới</p><div class="tab" role="group" aria-label="Đo bằng">${DO.map(([k, ten]) => html`<button type="button" data-do="${k}" aria-pressed="${String(xem.do === k)}">${ten}</button>`)}</div>${chon('ky_mon', KY_MON, st.ky_mon, { rong: 'Tất cả thời gian', nhan: 'Món mua trong khoảng' })}` : ''}</div>
       ${dangMo() ? Tam.luoi([theTien(t), theSize(t, st), theMau(t, st), theMa(t, st)]) : ''}</section>`;
   };
 
@@ -183,8 +183,8 @@
       /* Ba ô lọc có hình: hạng khách, Page kèm tên thật, nhân viên kèm ảnh đại diện */
       const tron = (hinh, lop = '') => html`<i class="ms-tron ${lop}">${hinh}</i>`, KENH = { Zalo: 'chat', 'Gọi điện': 'goi', Google: 'qua_cau' };
       const muc = {
-        hang: () => [{ v: '', hinh: tron(icon('loc')), ten: 'Mọi hạng khách' }, ...MS.hang_khach.map(h => ({ v: h, ten: h, nhan: MS.nhanHang(h) }))],
-        page: () => [{ v: '', hinh: tron(icon('trang_page')), ten: 'Mọi Page' }, ...nhanCu(pages, st.page).map(p => { const so = /^Page (\d+)$/.exec(p)?.[1]; return { v: p, ten: p, phu: tenPage[p] || '', hinh: tron(so || icon(KENH[p] || 'trang_page'), so ? 'p' + (so - 1) % 6 : '') }; })],
+        hang: () => [{ v: '', hinh: tron(icon('loc')), ten: 'Tất cả hạng khách' }, ...MS.hang_khach.map(h => ({ v: h, ten: h, nhan: MS.nhanHang(h) }))],
+        page: () => [{ v: '', hinh: tron(icon('trang_page')), ten: 'Tất cả Page' }, ...nhanCu(pages, st.page).map(p => { const so = /^Page (\d+)$/.exec(p)?.[1]; return { v: p, ten: p, phu: tenPage[p] || '', hinh: tron(so || icon(KENH[p] || 'trang_page'), so ? 'p' + (so - 1) % 6 : '') }; })],
         owner: () => [{ v: '', hinh: tron(icon('khach')), ten: 'Tất cả nhân viên' }, { v: '0', hinh: tron(icon('chua_giao')), ten: 'Chưa giao' }, ...App.meta.users.filter(u => (u.active && u.sale) || String(u.id) === st.owner).map(u => ({ v: String(u.id), ten: App.tenRo?.(u) ?? u.name, hinh: ddNV(u.id) }))],
       };
       const oHinh = (k, nhan) => MS.oChonHinh(k, nhan, muc[k](), st[k]), chonNV = () => App.co('xem_het') ? oHinh('owner', 'Người phụ trách') : '';
@@ -193,7 +193,7 @@
       /* Mã có khai màu, size thì chỉ hiện màu, size của mã đó */
       const chonHang = (ten, v) => {
         const m = sp.find(s => s.ma === v.ma.toUpperCase());
-        return chon(ten, nhanCu(m?.[ten]?.length ? m[ten] : MS[ten], v[ten]), v[ten], { rong: ten === 'size' ? 'Mọi size' : 'Mọi màu' });
+        return chon(ten, nhanCu(m?.[ten]?.length ? m[ten] : MS[ten], v[ten]), v[ten], { rong: ten === 'size' ? 'Tất cả size' : 'Tất cả màu' });
       };
       const dsMa = () => sp.map(s => html`<option value="${s.ma}">${s.ten || ''}</option>`);
       const theoMa = () => { const v = App.form($('form', loc)); for (const ten of ['mau_sac', 'size']) { const t = document.createElement('div'); ve(t, chonHang(ten, v)); $(`[name=${ten}]`, loc).replaceWith(t.firstElementChild); } };

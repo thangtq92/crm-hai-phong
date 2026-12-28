@@ -56,7 +56,7 @@
   }
   const ngay = d => { const x = congNgay(S.tu, d); return +x.slice(8) + '/' + +x.slice(5, 7); };
   const tamNgay = () => S.phat ? `${ngay(S.a / 24)} đến ${ngay(Math.min(S.ND - 1, Math.floor(S.kim / 24)))}` : S.a === 0 && S.b === S.HET ? ky.chu(S.tu, S.den) : S.b - S.a <= 24 ? 'ngày ' + ngay(S.a / 24) : `${ngay(S.a / 24)} đến ${ngay(S.b / 24 - 1)}`;
-  const tenNoi = () => S.ld >= 0 ? S.DS[S.ld].ten : S.DS.length > 1 ? 'Mọi dự án' : S.DS[0]?.ten || '';
+  const tenNoi = () => S.ld >= 0 ? S.DS[S.ld].ten : S.DS.length > 1 ? 'Tất cả dự án' : S.DS[0]?.ten || '';
 
   function thanhDon(x, da, nhan) {
     const c = x.cot; for (let i = 0; i < c.e.length; i++) {
@@ -105,8 +105,8 @@
       <dialog class="bd-tam" aria-label="Bộ lọc"><header><b>Bộ lọc</b><button type="button" class="bd-dong" data-xong aria-label="Đóng">×</button></header>
       <div class="loc bd-loc"><b class="bd-nh">Cách xem</b><div class="tab" role="group" aria-label="Cách xem">${[['ban-do', 'Bản đồ'], ['bang', 'Bảng số'], ['nguon', 'Nguồn số']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === S.tab)}">${t}</button>`)}</div>
         <b class="bd-nh">Khoảng ngày</b>${thanhKy(x.k, x.tu, x.den)}
-        ${S.DS.length > 1 ? html`<b class="bd-nh">Dự án</b><div class="tab bd-da" role="group" aria-label="Dự án">${[[-1, 'Mọi dự án'], ...S.DS.map((y, i) => [i, y.ten])].map(([i, t]) => html`<button type="button" data-ld="${i}">${i < 0 ? '' : html`<i class="bd-cham" style="background:${MAU[i]}"></i>`}${t}</button>`)}</div>` : ''}
-        <b class="bd-nh">Kênh và hãng vận chuyển</b><span class="bd-ch">${chon('lk', S.kenh, S.lk, { rong: 'Mọi kênh', nhan: 'Kênh' })}${chon('lh', S.hang, S.lh, { rong: 'Mọi hãng', nhan: 'Hãng vận chuyển' })}</span><span data-dang></span></div><footer><button type="button" class="nut" data-xoa>Bỏ lọc</button><button type="button" class="nut chinh" data-xong>Xem kết quả</button></footer></dialog>
+        ${S.DS.length > 1 ? html`<b class="bd-nh">Dự án</b><div class="tab bd-da" role="group" aria-label="Dự án">${[[-1, 'Tất cả dự án'], ...S.DS.map((y, i) => [i, y.ten])].map(([i, t]) => html`<button type="button" data-ld="${i}">${i < 0 ? '' : html`<i class="bd-cham" style="background:${MAU[i]}"></i>`}${t}</button>`)}</div>` : ''}
+        <b class="bd-nh">Kênh và hãng vận chuyển</b><span class="bd-ch">${chon('lk', S.kenh, S.lk, { rong: 'Tất cả kênh', nhan: 'Kênh' })}${chon('lh', S.hang, S.lh, { rong: 'Tất cả hãng', nhan: 'Hãng vận chuyển' })}</span><span data-dang></span></div><footer><button type="button" class="nut" data-xoa>Bỏ lọc</button><button type="button" class="nut chinh" data-xong>Xem kết quả</button></footer></dialog>
       ${S.hong.length ? html`<p class="nhac vang bd-nhac">${icon('canh')}<span>Chưa lấy được số của ${S.hong.map(y => y.ten).join(', ')}. Số dưới đây chưa gồm dự án này.</span></p>` : ''}
       <div data-noi></div>`);
     on(el, 'click', '[data-tab]', b => doiTab(b.dataset.tab));
@@ -126,7 +126,7 @@
   const HINH = { loc: 'M4 6h16M7 12h10M10 18h4', bang: 'M4 5h16v14H4zM4 10h16M10 10v9', ban: 'M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500v13.500' }, hinhNut = (k, t) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${HINH[k]}"/></svg>${t || ''}`;
   function veGon() {
     const n = (S.lk !== '') + (S.lh !== ''), gd = $('[data-gd]', el), gl = $('[data-gl]', el), doi = $('[data-doi]', el); $('[data-gk]', el).textContent = X.k === 'chon' ? ky.chu(X.tu, X.den) : tenKy(X.k);
-    if (gd) gd.innerHTML = S.ld < 0 ? 'Mọi dự án' : `<i class="bd-cham" style="background:${MAU[S.ld]}"></i>${esc(S.DS[S.ld].ten)}`;
+    if (gd) gd.innerHTML = S.ld < 0 ? 'Tất cả dự án' : `<i class="bd-cham" style="background:${MAU[S.ld]}"></i>${esc(S.DS[S.ld].ten)}`;
     gl.innerHTML = hinhNut('loc', n ? `<em>${n}</em>` : ''); gl.setAttribute('aria-label', n ? `Bộ lọc, đang bật ${n}` : 'Bộ lọc'); const b = S.tab === 'ban-do'; doi.innerHTML = hinhNut(b ? 'bang' : 'ban'); doi.setAttribute('aria-label', b ? 'Xem bảng số' : 'Xem bản đồ');
   }
   function veLoc() {

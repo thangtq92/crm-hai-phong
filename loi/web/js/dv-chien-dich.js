@@ -17,7 +17,7 @@
     async render(el, q) {
       const L = { q: '', tt: q.tt || 'mo', kenh: '', trang: 1, moi_trang: 12 }; let d;
       ve(el, html`<div class="dau"><div><h1>Chiến dịch</h1></div>${App.co('hm_giao') ? html`<div class="nhom-nut"><button type="button" class="nut" data-mau>${icon('chep')}Dùng mẫu</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm chiến dịch</button></div>` : ''}</div>
-        <div data-o></div><div data-tien></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm chiến dịch" aria-label="Tìm chiến dịch" enterkeyhint="search">${chon('kenh', Object.entries(Mk.KENH).map(([k, v]) => [k, v[0]]), '', { rong: 'Mọi kênh', nhan: 'Kênh' })}</div><div data-ds></div>`);
+        <div data-o></div><div data-tien></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm chiến dịch" aria-label="Tìm chiến dịch" enterkeyhint="search">${chon('kenh', Object.entries(Mk.KENH).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả kênh', nhan: 'Kênh' })}</div><div data-ds></div>`);
       const noi = $('[data-ds]', el);
       const tai = async () => {
         d = await App.nap(noi, () => api.get('/api/dv/cd', L)); const s = d.so, t = d.tien;

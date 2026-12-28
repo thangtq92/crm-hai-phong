@@ -161,7 +161,7 @@
         on(than, 'click', '[data-noi]', b => { const [ma, id] = b.dataset.noi.split(':'), k = ds.find(x => x.p.ma === ma); noi(ma, k.ds.find(n => n.id === +id), k.tai_khoan, lai); });
         return;
       }
-      ve(than, html`<div data-o-tk></div><div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Mọi dự án', nhan: 'Dự án' })}${chon('cu', [['1', 'Tên đăng nhập kiểu cũ']], '', { rong: 'Mọi tên đăng nhập', nhan: 'Tên đăng nhập' })}</div><div class="bang the" data-ds></div>`);
+      ve(than, html`<div data-o-tk></div><div class="loc"><input type="search" name="tim" placeholder="Tìm tên, tên đăng nhập" aria-label="Tìm nhân viên">${chon('da', D.du_an.map(p => [p.ma, p.ten]), '', { rong: 'Tất cả dự án', nhan: 'Dự án' })}${chon('cu', [['1', 'Tên đăng nhập kiểu cũ']], '', { rong: 'Tất cả tên đăng nhập', nhan: 'Tên đăng nhập' })}</div><div class="bang the" data-ds></div>`);
       /* Mỗi tài khoản thuộc đúng một ô: đang dùng, bỏ lâu, chưa vào, đã khóa. Số trên ô theo dự án và chữ đang tìm */
       const moc = congNgay(homNay(), -7), nhomTK = x => !x.hoat_dong ? 'khoa' : !x.vao_luc ? 'chua' : x.vao_luc.slice(0, 10) > moc ? 'dang' : 'lau', O_TK = [['', 'Tất cả', 'khach', 'xanh', 'tài khoản'], ['dang', 'Đang dùng', 'xong', 'la', 'vào trong 7 ngày'], ['lau', 'Lâu chưa vào', 'dong_ho', 'cam', 'từ 7 ngày trở lên'], ['chua', 'Chưa vào lần nào', 'canh', 'do', 'nhắc đăng nhập'], ['khoa', 'Đã khóa', 'khoa', 'xam', 'không vào được']];
       let xem = '';
