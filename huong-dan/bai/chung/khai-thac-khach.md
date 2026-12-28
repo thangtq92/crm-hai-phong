@@ -44,7 +44,7 @@ ma | [[Mẫu mua nhiều]] | Mẫu bán chạy trong nhóm này.
 
 ## Bước 3: Gọi ngay hoặc lên việc gọi
 
-Gọi một khách thì bấm số điện thoại hoặc nút Gọi ở cuối dòng, nói chuyện xong ghi kết quả. Màn hẹp thì kéo bảng sang phải để thấy nút này.
+Gọi một khách thì bấm số hoặc biểu tượng điện thoại sau tên, rồi chọn cách gọi. Nói chuyện xong bấm nút Gọi ở cuối dòng để ghi kết quả. Màn hẹp thì kéo bảng sang phải để thấy nút này.
 
 Nhiều khách thì đánh dấu họ, rồi bấm [[Lên việc gọi]] ở thanh dưới cùng.
 

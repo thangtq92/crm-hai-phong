@@ -129,7 +129,10 @@ def nghiep_vu(db):
     ok('số gộp sau đổi', k == (1, 1, 950000, 'Mới', 'BD600, BD522') or k[:4] == (1, 1, 950000, 'Mới'), k)
 
     s, r = goi('quanly', '/api/hoan/can_cuu')
-    ok('quản lý thấy khách của đơn hoàn', s == 200 and r['ds'][0]['khach']['id'] == 1)
+    ok('quản lý thấy khách của đơn hoàn', s == 200 and r['ds'][0]['khach']['id'] == 1 and r['ds'][0]['khong_goi'] is False)
+    c.execute('UPDATE customers SET dnc=1 WHERE id=1'); c.commit()
+    ok('khách không liên hệ thì màn cứu đơn không cho bấm gọi', goi('quanly', '/api/hoan/can_cuu')[1]['ds'][0]['khong_goi'] is True)
+    c.execute('UPDATE customers SET dnc=0 WHERE id=1'); c.commit()
     s, r = goi('marketing', '/api/hoan/can_cuu')
     x = json.dumps(r, ensure_ascii=False)
     ok('marketing không thấy tên, số', s == 200 and len(r['ds']) == 1 and 'Khách thử' not in x and '0912345678' not in x and '09000000' not in x)

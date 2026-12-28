@@ -160,7 +160,8 @@ def xem(x):
         if not rieng and r['id'] != h['don_id']:  # khách của người khác: thấy là đã có đơn, không thấy nơi ở và số nhận
             r.update(phone='', address='', receiver='', note='')
     p = one(x.db.execute('SELECT ten,the,mau FROM chat_page WHERE id=?', (h['page_id'],)))
-    return {'id': h['id'], 'page': p['ten'] if p else '', 'loai': h['loai'], 'ten': h['ten'], 'sdt': h['sdt'], 'muc': h['muc'], 'diem': h['diem'], 'dau': [ch.DAU[t][0] for t in json.loads(h['dau']) if t in ch.DAU], 'the': json.loads(h['the']), 'the_page': json.loads(p['the']) if p else [], 'tin_mau': _tin_mau(p['mau']) if p else [],
+    khong_goi = bool(x.db.execute('SELECT 1 FROM chan_so WHERE phone=? UNION ALL SELECT 1 FROM customers WHERE dnc=1 AND (id=? OR phone=?) LIMIT 1', (h['sdt'], h['khach_id'], h['sdt'])).fetchone())
+    return {'id': h['id'], 'khong_goi': khong_goi, 'page': p['ten'] if p else '', 'loai': h['loai'], 'ten': h['ten'], 'sdt': h['sdt'], 'muc': h['muc'], 'diem': h['diem'], 'dau': [ch.DAU[t][0] for t in json.loads(h['dau']) if t in ch.DAU], 'the': json.loads(h['the']), 'the_page': json.loads(p['the']) if p else [], 'tin_mau': _tin_mau(p['mau']) if p else [],
             'ghi_chu': json.loads(h['ghi_chu']), 'co_ghi_chu': bool(h['kh_id']), 'gui': bool(p) and cau_hinh(x.db, ch.MA).get('gui') is not False, 'anh': bool(h['psid']), 'don_dem': hoan, 'da_xem': h['da_xem'],
             'qc': h['ad_id'], 'cho_tu': h['cho_tu'], 'khach_luc': h['khach_luc'], 'nguoi': h['nhan'] or h['uid'] or h['owner_id'], 'nhan': h['nhan'], 'mo': bool(h['mo']), 'co_don': bool(h['co_don']), 'don_id': h['don_id'],
             'khach': {'id': h['khach_id'], 'ten': h['khach_ten'], 'tt': h['khach_tt'], 'mo': rieng} if h['khach_id'] else None, 'don': don, 'tin': tin, 'lien_ket': f"https://pancake.vn/{h['page_id']}?c_id={h['id']}",

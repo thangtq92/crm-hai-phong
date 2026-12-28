@@ -31,15 +31,14 @@
 
   const dong = (c, het, giao, max) => html`<tr data-id="${c.id}" tabindex="0">
     ${giao ? html`<td class="khach-o-chon"><label><input type="checkbox" data-chon="${c.id}" aria-label="Chọn ${c.name}"></label></td>` : ''}
-    <td class="khach-o-ten"><div class="co-dd">${ddKhach(c)}<div><b class="cat" title="${[c.name, c.source && 'Nguồn: ' + c.source, 'Thêm ngày ' + fmt.ngay(c.created)].filter(Boolean).join('\n')}">${c.name}</b>
-      <small class="so cat"><span class="khach-sdt">${soMang(c.phone)}</span> ${App.tyLeHoan(c.ty_le_hoan)} <span class="khach-chi-dd so-mang">${[c.gia_tri && BD.tienGon(c.gia_tri), het && (c.owner_name || 'Chưa giao')].filter(Boolean).join(' · ')}</span></small></div></div></td>
+    <td class="khach-o-ten"><div class="co-dd">${ddKhach(c)}<div>${tenGoi(html`<b class="cat" title="${[c.name, c.source && 'Nguồn: ' + c.source, 'Thêm ngày ' + fmt.ngay(c.created)].filter(Boolean).join('\n')}">${c.name}</b>`, c.phone, { ten: c.name, id: c.id, dnc: c.dnc })}
+      <small class="so cat"><span class="khach-sdt">${soMang(c.phone, { ten: c.name, id: c.id, dnc: c.dnc })}</span> ${App.tyLeHoan(c.ty_le_hoan)} <span class="khach-chi-dd so-mang">${[c.gia_tri && BD.tienGon(c.gia_tri), het && (c.owner_name || 'Chưa giao')].filter(Boolean).join(' · ')}</span></small></div></div></td>
     <td class="khach-o-nguon">${c.source ? html`<div class="cat" title="${c.source}">${c.source}</div>` : html`<span class="mo">Chưa rõ</span>`}<small class="so">Thêm ${fmt.ngay(c.created)}</small></td>
     <td class="khach-o-tt">${nhanTT(c.status)}${c.de_so_luc ? html`<small class="khach-de-so so">Để lại số ${fmt.ngayNgan(c.de_so_luc)}</small>` : ''}</td>
     ${hoSo.oNhom() ? html`<td class="khach-o-nhom">${oNhom(c)}</td>` : ''}
     <td class="khach-o-viec">${oViec(c)}</td>
     ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="khach-nv">${ddNV(c.owner_id)}<span class="cat" title="${c.owner_name}">${c.owner_name}</span></div>` : html`<span class="khach-thieu">${icon('nguoi')}Chưa giao</span>`}</td>` : ''}
-    <td class="khach-o-tien so">${c.so_don ? html`<b>${fmt.tien(c.gia_tri)}</b><small>${c.so_don} đơn</small><span class="khach-vach" aria-hidden="true"><i style="width:${BD.phan(c.gia_tri, max).toFixed(1)}%"></i></span>` : html`<span class="mo">–</span>`}</td>
-    <td class="khach-o-goi">${c.dnc ? '' : html`<a href="tel:${c.phone}" data-goi-k="${c.id}" aria-label="Gọi ${c.name}">${icon('goi')}</a>`}</td></tr>`;
+    <td class="khach-o-tien so">${c.so_don ? html`<b>${fmt.tien(c.gia_tri)}</b><small>${c.so_don} đơn</small><span class="khach-vach" aria-hidden="true"><i style="width:${BD.phan(c.gia_tri, max).toFixed(1)}%"></i></span>` : html`<span class="mo">–</span>`}</td></tr>`;
 
   App.page('khach', {
     ten: 'Khách hàng', icon: 'khach',
@@ -115,7 +114,7 @@
         ve(bang, d.ds.length ? html`<div class="bang the khach-bang"><table>
           <thead><tr>${giao ? html`<th class="khach-o-chon"><label><input type="checkbox" data-chon-het aria-label="Chọn cả trang này"></label></th>` : ''}
             <th class="khach-o-ten">Khách</th><th class="khach-o-nguon">Nguồn</th><th class="khach-o-tt">Trạng thái</th>${hoSo.oNhom() ? html`<th class="khach-o-nhom">${App.meta.du_an.nhom_khach.ten || hoSo.oNhom().ten}</th>` : ''}${cotXep('viec', 'Việc tiếp theo', 'khach-o-viec')}
-            ${het ? html`<th class="khach-o-nv">Phụ trách</th>` : ''}${cotXep('gia_tri', 'Giá trị mua', 'khach-o-tien')}<th class="khach-o-goi"></th></tr></thead>
+            ${het ? html`<th class="khach-o-nv">Phụ trách</th>` : ''}${cotXep('gia_tri', 'Giá trị mua', 'khach-o-tien')}</tr></thead>
           <tbody>${d.ds.map(c => dong(c, het, giao, max))}</tbody></table></div>` : html`<div class="khoi">${trongBang()}</div>`);
         ve($('[data-cho-pt]', el), d.ds.length ? phanTrang({ tong: d.tong, trang: S.trang, moi: S.moi }) : '');
         capNhat();
@@ -234,7 +233,7 @@
 
       /* Mở hồ sơ; ở chế độ chọn trên điện thoại thì chạm là chọn */
       on(el, 'click', 'tbody tr[data-id]', (tr, e) => {
-        if (e.target.closest('.khach-o-chon, .khach-o-goi a')) return;
+        if (e.target.closest('.khach-o-chon')) return;
         if (tat) { const i = $('[data-chon]', tr); dat(i, !i.checked); return capNhat(); }
         if (String(getSelection())) return; // đang bôi đen để chép số
         App.moKhach(+tr.dataset.id);

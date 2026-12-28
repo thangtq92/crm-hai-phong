@@ -23,7 +23,15 @@ const fmt = {
 /* Mọi chỗ hiện số điện thoại để gọi đều viết bằng soMang: số kèm nhãn nhà mạng, để chọn đúng sim nội mạng. Chỗ không hiện số thì dùng nhanMang. Đầu số phải khớp _DAU_MANG ở don_xl.py (có phép kiểm) */
 const MANG = [['viettel', 'Viettel', /^0(3[2-9]|86|9[678])/], ['vina', 'Vina', /^0(8[1-58]|9[14])/], ['mobi', 'Mobi', /^0(7[06-9]|89|9[03])/], ['khac', 'Mạng khác', /./]];
 const nhanMang = s => { const so = String(s || '').replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0'), m = so.length > 8 && MANG.find(x => x[2].test(so)); return m ? html`<em class="mang m-${m[0]}" title="Theo đầu số. Khách chuyển mạng giữ số thì có thể khác">${m[1]}</em>` : ''; };
-const soMang = s => s ? html`<span class="so-mang">${fmt.sdt(s)}${nhanMang(s)}</span>` : '';
+/* Gọi khách: biểu tượng sau tên (tenGoi) và số (soMang có k) cùng mở một bảng chọn, máy tính và điện thoại như nhau. k = { ten, id: mã khách, viec: mã việc, dnc: khách không liên hệ, tab: -1 }.
+   Khách không liên hệ, số bị che: chỉ hiện chữ. nutBamGoi: thuộc tính để biến một nút có sẵn thành nút gọi */
+const soGon = s => String(s || '').replace(/[^\d+]/g, '').replace(/^\+?84(?=\d{9}$)/, '0');
+const goiDuoc = (s, k) => !!k && !k.dnc && !/[*x•]/i.test(s) && soGon(s).length > 7;
+const nutBamGoi = (s, k) => html`type="button" data-goi-so="${soGon(s)}" ${k.id ? html`data-goi-k="${k.id}"` : ''} ${k.viec ? html`data-goi-v="${k.viec}"` : ''} ${k.tab ? html`tabindex="${k.tab}"` : ''} aria-haspopup="menu" aria-label="Gọi ${k.ten || 'khách'}, số ${fmt.sdt(s)}"`;
+const soMang = (s, k) => { if (!s) return ''; const so = html`<strong class="so-dt">${fmt.sdt(s)}</strong>${nhanMang(s)}`; return goiDuoc(s, k) ? html`<button class="so-mang so-goi" ${nutBamGoi(s, k)}>${so}</button>` : html`<span class="so-mang">${so}</span>`; };
+const tenGoi = (ten, s, k) => goiDuoc(s, k) ? html`<span class="ten-goi">${ten}<button class="nut-goi" title="Gọi" ${nutBamGoi(s, k)}>${icon('goi')}</button></span>` : ten;
+/* Bắt trước dòng, thẻ bên ngoài: bấm gọi thì không mở luôn hồ sơ */
+document.addEventListener('click', e => { const n = e.target.closest?.('[data-goi-so]'); if (!n) return; e.preventDefault(); e.stopPropagation(); App.bangGoi(n); }, true);
 const _iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const homNay = () => _iso(new Date());
 const congNgay = (s, n) => { const [y, m, d] = s.split('-').map(Number); return _iso(new Date(y, m - 1, d + n)); };
@@ -500,6 +508,13 @@ const App = {
     on(m, 'click', '[data-i]', b => { m.hidePopover(); ds.filter(Boolean)[b.dataset.i].lam(nut); });
     on(m, 'keydown', 'button', (b, e) => { const k = { ArrowDown: b.nextElementSibling, ArrowUp: b.previousElementSibling }[e.key]; if (k) { e.preventDefault(); k.focus(); } });
     $('button', m).focus({ preventScroll: true });
+  },
+  /* Bảng chọn cách gọi. Chọn gọi thì phát 'goi-khach' để chỗ ghi kết quả (viec.js, ho-so.js) biết. Số chỉ ra ngoài qua đúng đường dẫn người dùng bấm */
+  bangGoi(nut, { goiSo: so, goiK: id, goiV: viec } = nut.dataset) {
+    const bao = () => { if (id) (nut.isConnected ? nut : document.body).dispatchEvent(new CustomEvent('goi-khach', { bubbles: true, detail: { id: +id, viec: +viec || 0 } })); };
+    App.menu(nut, [{ ten: `Gọi ${fmt.sdt(so)}`, icon: 'goi', lam: () => { bao(); location.href = 'tel:' + so; } },
+      { ten: 'Mở Zalo để gọi', icon: 'chat', lam: () => { bao(); open('https://zalo.me/' + so.replace('+', ''), '_blank', 'noopener,noreferrer'); } },
+      { ten: 'Chép số', icon: 'chep', lam: () => App.chep(so, 'Đã chép số') }]);
   },
   /* Bảng đã có đủ dữ liệu trong máy: tự chia trang. ve1(ds của trang) trả html (thường là <table>). Trả hàm doi(dsMoi) */
   chiaTrang(host, ds, ve1, moi = soDong()) {
