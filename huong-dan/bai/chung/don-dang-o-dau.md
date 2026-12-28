@@ -1,7 +1,7 @@
 ---
 ten: Theo đơn từ lúc gửi tới khi nhận
 hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
-tom: Mỗi đơn nằm đúng một trong chín mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
+tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
 tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py
@@ -23,7 +23,14 @@ len | [[Lên đơn]] | Tạo đơn mới.
 
 Trên các mục có hình cho thấy đơn chưa xong đang dồn ở chặng nào, bao nhiêu đơn trễ. Không cần thì bấm nút Ẩn biểu đồ, muốn xem lại thì bấm lại nút đó.
 
-Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Tiền, cho biết khách này từng nhận hay hoàn hàng. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+Trong bảng đơn, cột [[Tỷ lệ hoàn]] nằm giữa Nguồn và Thu COD, cho biết khách này từng nhận hay hoàn hàng. Rê chuột vào để xem số đơn thành công và số đơn hoàn. Cuộn xuống thì tiêu đề bảng vẫn đứng yên.
+
+## Đơn này còn thu bao nhiêu
+
+Xem cột [[Thu COD]], đó là số tiền còn phải thu khi giao.
+- Khách đã chuyển khoản hết: ghi [[Đã CK đủ]], không thu gì thêm.
+- Khách cọc trước: số lớn là tiền còn thu sau khi trừ cọc, dòng dưới ghi đã cọc bao nhiêu.
+- Ghi [[Chưa rõ]] là CRM chưa có số tiền. Hỏi lại trước khi báo khách, đừng hiểu là không phải thu.
 
 ## Gọi đúng nhà mạng
 
@@ -55,7 +62,7 @@ Tích lại lần nữa là bỏ mã đó, bấm [[Bỏ chọn]] là bỏ hết.
 
 Trên điện thoại, bấm nút Lọc cạnh ô tìm để thấy các ô này. Một đơn có hai mã thì được đếm ở cả hai mã.
 
-## Chín mục theo thứ tự
+## Mười mục theo thứ tự
 
 | Mục | Nghĩa là gì | Bạn làm gì |
 |---|---|---|
@@ -66,10 +73,13 @@ Trên điện thoại, bấm nút Lọc cạnh ô tìm để thấy các ô này
 | {{loi/crm/muc_don.py:TEN[van_de]}} | Hãng báo giao chưa được | **Gọi khách ngay** |
 | {{loi/crm/muc_don.py:TEN[ve]}} | Hàng đang quay về kho | Hỏi khách lý do |
 | {{loi/crm/muc_don.py:TEN[phan]}} | Khách nhận một phần, trả một phần | Kiểm tiền và hàng trả |
+| {{loi/crm/muc_don.py:TEN[doi]}} | Khách trả hàng để lấy món khác | Nhập hàng trả, theo dõi đơn đổi gửi đi |
 | {{loi/crm/muc_don.py:TEN[hoan]}} | Hàng đã về | Nhập lại kho, ghi lý do |
 | {{loi/crm/muc_don.py:TEN[huy]}} | Đơn đã hủy | Xem lại lý do hủy |
 
-Cộng chín mục luôn bằng tổng số đơn, nên không có đơn nào nằm ngoài.
+Cộng mười mục luôn bằng tổng số đơn, nên không có đơn nào nằm ngoài.
+
+Đơn đổi gửi đi cho khách là một đơn riêng, nằm ở mục theo chặng giao của nó. Đơn đổi bị hủy hay hoàn thì đơn gốc tự rời mục {{loi/crm/muc_don.py:TEN[doi]}}.
 
 ## Xuất đơn ra Excel
 

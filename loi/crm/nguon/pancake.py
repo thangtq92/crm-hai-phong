@@ -966,6 +966,8 @@ def _danh_dau_doi(db, ch):
     """Đơn đổi đã vào CRM trước khi có phiếu trả."""
     for moi, goc in ch.get('doi', {}).items():
         oid = _id_don(db, ch, moi)
+        if oid:  # đơn đổi vào trước đơn gốc thì lúc đó chưa nối được
+            db.execute("UPDATE orders SET goc_id=? WHERE id=? AND loai='Đổi' AND goc_id IS NULL", (_id_don(db, ch, goc), oid))
         o = oid and one(db.execute("SELECT id,customer_id,cu FROM orders WHERE id=? AND loai='Bán' AND nguon<>''", (oid,)))
         if o:
             sua(db, 'orders', oid, dict(loai='Đổi', goc_id=_id_don(db, ch, goc)))
