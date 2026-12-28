@@ -96,14 +96,14 @@ const _lan = new Map();
 const api = {
   async _goi(path, opt) {
     let r, chu;
-    const goi = async () => { chu = null; r = await fetch((path.startsWith('/tt/') ? '' : GOC) + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
+    const goi = async () => { chu = null; r = await NoiLai.tai((path.startsWith('/tt/') ? '' : GOC) + path, () => ({ signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt })); chu = await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
-    try { await goi().catch(async e => { if (opt || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
+    try { await goi().catch(async e => { if (opt || !r || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
     catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && (r || cham) ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Bấm lại nút vừa bấm, CRM tự kiểm để không ghi hai lần' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     /* Chữ trả về phải đọc trọn: đứt giữa chừng thì báo ở trên, không bao giờ coi là dữ liệu rỗng */
     let d = {}; try { if (chu) d = JSON.parse(chu); } catch { if (r.ok) throw Object.assign(new Error('Máy chủ trả lời chưa đúng. Bấm Thử lại'), { ma: 502, duong: path.split('?')[0] }); }
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
-    if (!r.ok) { const l = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status, duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
+    if (!r.ok) { const l = Object.assign(new Error(d.loi || (NoiLai.ngat(r.status, chu) ? NoiLai.CAU(!!opt) : 'Có lỗi, thao tác chưa được lưu')), { ma: r.status, duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     return d;
   },
   get(path, q = {}) {
@@ -248,7 +248,7 @@ addEventListener('hashchange', () => { if (!App.choDangNhap) for (const d of $$(
 /* Trang đang mở là bản cũ: tự mở lại, mỗi phút một lần, không động vào lúc đang mở hộp */
 const tuTaiLai = () => {
   if (navigator.onLine === false || Date.now() - (+sessionStorage.getItem('goi-hong') || 0) < 60000 || $('dialog[open]')) return false;
-  sessionStorage.setItem('goi-hong', Date.now()); location.reload(); return true;
+  sessionStorage.setItem('goi-hong', Date.now()); NoiLai.taiTrang(); return true;
 };
 
 const App = {
@@ -271,7 +271,7 @@ const App = {
     _goiSau.add(url);
     Object.defineProperty(khai, '_sau', { value: url });
     khai.render = async (el, q) => {
-      try { await taiJs(url); } catch (e) { /* máy chủ vừa lên bản mới, gói cũ không còn: mở lại trang là có, mỗi phút thử một lần */
+      try { await taiJs(url).catch(async e => { if (await NoiLai.con() || !await NoiLai.doi(GOC)) throw e; return taiJs(url); }); } catch (e) { /* máy chủ vừa lên bản mới, gói cũ không còn: mở lại trang là có, mỗi phút thử một lần */
         if (tuTaiLai()) return new Promise(() => { });
         throw e;
       }
@@ -710,7 +710,7 @@ const oSo = ({ ten, so, phu = '', doi = '', tia = '', icon: i, mau, href, chinh 
 App.taiLai = async () => {
   if ($$('dialog[open]').some(d => d.dangBan?.()) && !await App.hoi('Tải lại trang?', { nut: 'Tải lại', huy: 'Ở lại', nguy: true, giaiThich: 'Nội dung đang nhập chưa được lưu.' })) return;
   for (const b of $$('[data-tai-lai]')) b.classList.add('dang-quay');
-  location.reload();
+  NoiLai.taiTrang();
 };
 on(document, 'click', '[data-tai-lai]', () => App.taiLai());
 {
@@ -739,7 +739,7 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
     if (!App.me || dang || document.hidden || App.choDangNhap || navigator.onLine === false || Date.now() - luc < (ngay ? 3000 : mangYeu() ? 60000 : 20000)) return;
     dang = true; luc = Date.now();
     try {
-      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (!r.ok) return;
+      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (!r.ok) { if (NoiLai.ngat(r.status, await r.text())) NoiLai.bao(GOC); return; }
       const d = await r.json(), doi = v && d.v !== v;
       if (ban && d.ban !== ban) coBan(); else ban = d.ban;
       v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }
@@ -754,7 +754,7 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
     if (n.dong) sau.insertAdjacentHTML('afterend', html`<p class="nguon-so">${n.dong.map(t => html`<span>${t}</span>`)}</p>`); else App.koNguon = !!n;
   };
   setInterval(() => App.nhip(), 5000);
-  document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true));
+  document.addEventListener('visibilitychange', () => App.nhip(true)); addEventListener('online', () => App.nhip(true)); addEventListener('noi-lai', () => { luc = 0; App.nhip(true); });
   /* Máy rảnh, mạng tốt: tải sẵn các gói màn còn lại để bấm là mở ngay */
   App.taiTruoc = () => { if (mangYeu()) return; const ds = [..._goiSau].filter(u => !_daTai.has(u)); (window.requestIdleCallback || setTimeout)(() => { for (const u of ds) { const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = u; document.head.append(l); } }, { timeout: 8000 }); };
 }

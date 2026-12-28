@@ -24,7 +24,7 @@ SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'b
 HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',)}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
-CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
+CHUNG = {'chung', 'tam', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
 DICH_VU = ('dv-chung', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-tuan', 'dv-duyet', 'dv-tri-thuc', *SAU['dv-mkt'])
 
 _khoa = threading.Lock()
