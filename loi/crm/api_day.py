@@ -3,7 +3,7 @@
 Đọc đơn ở POS Cake luôn ngoài khóa, xong mới kiểm lại và ghi."""
 from contextlib import closing
 
-from . import core, rules
+from . import core, don_chan, rules
 from .api_don_loat import _ids
 from .core import Loi, bay_gio, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import cau_hinh, chan_sua, danh_thuc_sau, ghi_cau_hinh, lay_khoa, pancake as pc, pk_day, thuoc_pos, xep_day
@@ -271,6 +271,8 @@ def gui_lai(x):
         v = _viec(x.db, o['id'])
         if v.get('tt') not in ('loi', 'cho'):
             raise Loi('Đơn đang được gửi' if v.get('tt') == 'dang' else 'Đơn không có việc nào cần gửi lại')
+        if v['viec'] == 'tao' and not v['nghi'] and o['nguon'] != pc.NGUON:
+            don_chan.kiem(x.db, o['id'])
         # Giữ nguyên nghi: lần trước chưa rõ POS Cake nhận chưa thì vòng đẩy phải tra trước khi gửi
         x.db.execute("UPDATE pos_day SET tt='cho', hen=0, lan=0, loi='', luc=? WHERE order_id=?", (bay_gio(), o['id']))
         return 'gửi lại sang POS Cake'

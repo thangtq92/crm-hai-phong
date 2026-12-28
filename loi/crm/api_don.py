@@ -4,7 +4,7 @@ import hashlib
 import json
 from types import SimpleNamespace
 
-from . import don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quy_trinh, rules, san_pham
+from . import don_chan, don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, KetNoiDoc, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
@@ -116,6 +116,7 @@ def dong_don(db, ids, ca_doi, canh=True):
     hang.kem_dong(db, ds)
     don_pos.kem(db, ds, ca_doi, canh=canh)
     don_xl.kem(db, ds)
+    don_chan.kem(db, ds)
     return ds
 
 
@@ -152,7 +153,8 @@ def xem_don(x):
     don_pos.kem(x.db, [o], x.co('xem_het'), True)
     nguon.kem(x.db, [o])
     don_xl.kem(x.db, [o])
-    return {'dong': dong, 'muc': x.db.execute(f'SELECT {muc_don.case()} FROM orders o WHERE o.id=?', (o['id'],)).fetchone()[0], **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
+    don_chan.kem(x.db, [o])
+    return {'dong': dong, 'muc': x.db.execute(f'SELECT {muc_don.case()} FROM orders o WHERE o.id=?', (o['id'],)).fetchone()[0], **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di', 'rui_ro_gui') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
             'doi': rows(x.db.execute("SELECT id,hang,total,status,created FROM orders WHERE goc_id=? AND loai='Đổi' ORDER BY id", (o['id'],)))}
 
 
@@ -343,6 +345,8 @@ def doi_trang_thai(x):
     if moi not in BUOC.get(o['status'], ()):
         raise Loi(f'Đơn đang "{o["status"]}", không chuyển sang "{moi}" được')
 
+    if moi == 'Đang giao' and not getattr(x, 'da_gui', False):
+        don_chan.qua_cua(db, o['id'], uid)
     d, them = {'status': moi, 'buoc_giao': ''}, ''
     if moi == 'Giao thành công':
         d['delivered'] = _ngay_nhan(b.get('ngay'), o)
@@ -610,4 +614,4 @@ def duyet(x):
     return {'ok': True}
 
 
-from . import api_don_loat, api_don_xl, api_xuat  # noqa: E402,F401  xử lý hàng loạt, xuất tệp, dùng lại các hàm ở trên
+from . import api_don_loat, api_don_xl, api_don_chan, api_xuat  # noqa: E402,F401  xử lý hàng loạt, xuất tệp, dùng lại các hàm ở trên

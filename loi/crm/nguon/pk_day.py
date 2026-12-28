@@ -561,6 +561,12 @@ def _nhan(oid):
                 return None
             if o['status'] != pc.CHO:
                 loi = f"Đơn đang \"{o['status']}\" ở CRM, không gửi sang POS Cake nữa"
+            else:
+                from .. import don_chan  # muộn để khỏi vòng
+                try:
+                    don_chan.qua_cua(db, oid, r['nguoi'])
+                except don_chan.Chan as e:
+                    loi = e.msg
         if loi:
             _dat(db, oid, tt='loi', loi=loi, luc=bay_gio())
             return None

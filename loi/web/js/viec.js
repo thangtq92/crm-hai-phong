@@ -108,6 +108,7 @@
           ${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
           ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}</div>
         ${!MUC.some(m => n[m[0]]) ? '' : Tam.nhom({ thuoc: 'data-muc', dang: muc, nhan: 'Xem việc theo hạn', ds: MUC.map(([khoa, ten, icon, mau]) => ({ khoa, ten, icon, mau: khoa === 'qua_han' && !n[khoa] ? 'xam' : mau, so: n[khoa], phu: PHU[khoa], chay: 'viec-' + khoa })) })}
+        <div class="dc-dai" data-dai-chan hidden></div>
         ${ke || coLoai ? html`<div class="viec-tren ${ke ? 'co-ke' : ''}">
           ${ke ? html`<section class="tm-the tm-tien viec-ke" aria-label="Việc kế tiếp"><h3>${icon('goi')}<span>Việc kế tiếp</span><small class="so">Đã xong ${fmt.so(n.xong)}/${fmt.so(caNgay)}</small></h3><ul class="viec-ds">${dong(ke, 'can_lam', caDoi)}</ul>
             <div class="viec-thanh" role="img" aria-label="Đã xong ${n.xong}, quá hạn ${n.qua_han}, còn trong hôm nay ${nay}"><i class="x" style="width:${pt(n.xong)}"></i></div></section>` : ''}
@@ -117,6 +118,7 @@
           <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
           ${quyet.so ? html`<aside class="khoi viec-quyet" aria-label="Cần bạn quyết"><h2>Cần bạn quyết</h2>${quyet.than}</aside>` : ''}</div>`);
       if (quyet.so) ganQuyet($('.viec-quyet', el));
+      App.daiChan($('[data-dai-chan]', el), loc.owner);
       };
 
       /* Lọc, phân trang ngay tại chỗ: nút sáng liền, danh sách cũ đứng yên tới khi có danh sách mới, chỗ đang cuộn giữ nguyên.

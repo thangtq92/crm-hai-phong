@@ -133,6 +133,8 @@ def kiem_don(db, o):
         raise Loi('Số điện thoại người nhận chưa đúng')
     if not o['address'].strip() or o['address'].startswith('(POS Cake'):
         raise Loi('Đơn chưa có địa chỉ giao')
+    from .. import don_chan  # muộn để khỏi vòng
+    don_chan.kiem(db, o['id'])
     day, r = _viec_day(db, o['id']), one(db.execute('SELECT * FROM pos_di WHERE order_id=?', (o['id'],)))
     if day and day['tt'] == 'loi':
         raise Loi('Đơn chưa đẩy xong sang POS Cake' + (f": {day['loi']}" if day['loi'] else ''))
@@ -153,6 +155,8 @@ def xep_di(db, oid, uid, hang, tk):
         raise Loi('Không tìm thấy đơn hàng', 404)
     kiem_don(db, o)
     hang, tk = chon_hang(db, hang, tk)
+    from .. import don_chan
+    don_chan.qua_cua(db, oid, uid)
     cu = one(db.execute('SELECT tt,gui,moc FROM pos_di WHERE order_id=?', (oid,)))
     gui = cu['gui'] if cu and cu['tt'] != 'xong' else 0
     db.execute('INSERT OR REPLACE INTO pos_di(order_id,hang,tk,tt,nguoi,luc,gui,lai,moc) VALUES(?,?,?,?,?,?,?,?,?)', (oid, hang, tk, 'cho', uid, bay_gio(), gui, int(gui > 0), cu['moc'] if gui else ''))
