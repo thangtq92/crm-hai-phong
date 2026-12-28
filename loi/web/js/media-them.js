@@ -36,7 +36,7 @@
     const tiep = [
       async () => {
         const f = App.form(host), co = $$('[data-mau-co]:checked', host).map(x => +x.value);
-        if (Md.coMau(f, m)) { co.push(await Md.luuMau(f, m)); kho.splice(0, kho.length, ...(await api.get('/api/media/mau', { moi: 12 })).ds); }
+        if (Md.coMau(f)) { co.push(await Md.luuMau(f)); kho.splice(0, kho.length, ...(await api.get('/api/media/mau', { moi: 12 })).ds); }
         mau = co;
       },
       async () => {

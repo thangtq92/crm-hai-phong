@@ -1,8 +1,8 @@
 """API Phòng Media: kho mẫu, đề bài, gợi ý cách làm, kịch bản, kế hoạch, hàng đợi lệnh. Hàm ở đây chỉ nhận và trả, phép tính ở media_*.py."""
 from . import core
 from . import media as M
-from . import media_ai, media_bai, media_bo_mau, media_kb, media_ke, media_kq, media_lenh, media_lo, media_loat, media_mau, media_nghe, media_soi, media_tep, media_viec
-from .core import Tep, route
+from . import media_ai, media_bai, media_bo_mau, media_kb, media_ke, media_kq, media_lenh, media_lo, media_mau, media_nghe, media_soi, media_tep, media_viec
+from .core import Loi, Tep, route
 
 GHI, DUYET = (M.GHI, M.DUYET), M.DUYET
 core.LON |= {'/api/media/mau/tep'}  # giới hạn thật là media_tep.TEP_TOI_DA, báo lỗi rõ hơn
@@ -33,8 +33,8 @@ def mau(x):
 @route('POST', '/api/media/mau/tep', quyen=GHI, raw=True)
 def mau_tep(x):
     """Tệp lời .txt, .srt, .docx (tối đa 2 MB) -> {chu, cau}. Đọc xong là bỏ, không lưu tệp."""
-    chu = media_tep.doc_kich_ban(x.raw)
-    return {'chu': chu, 'cau': len(media_tep.tach(chu))}
+    ds = [c['loi'] for c in media_tep.tach(media_tep.doc_kich_ban(x.raw))]
+    return {'chu': '\n'.join(ds), 'cau': len(ds)}  # tệp .srt thì bỏ mốc giờ, chỉ còn lời để người đọc sửa được
 
 
 @route('GET', '/api/media/mau/xem', quyen=M.MAN)
@@ -107,17 +107,6 @@ def ke_giao(x):
     media_ke.giao(x, x.body)
 
 
-@route('GET', '/api/media/loat/thu', quyen=GHI)
-def loat_thu(x):
-    """?id&so_ban&nhip&han: xem trước có kịp không, chưa ghi gì."""
-    return media_loat.thu(x, x.q)
-
-
-@route('POST', '/api/media/loat', quyen=GHI)
-def loat(x):
-    return media_loat.tao(x, x.body)
-
-
 # ---------- Kịch bản ----------
 @route('POST', '/api/media/kb/tao', quyen=GHI)
 def kb_tao(x):
@@ -164,7 +153,9 @@ def dan(x):
 # ---------- Hàng đợi ----------
 @route('POST', '/api/media/lenh', quyen=GHI)
 def lenh(x):
-    return media_viec.tao(x, x.body)
+    if x.body.get('cach', 'chep') != 'chep':
+        raise Loi('Cách lấy lệnh này chưa mở')
+    return media_viec.tao(x, {**x.body, 'cach': 'chep'})
 
 
 @route('GET', '/api/media/lenh/chu', quyen=GHI)
@@ -180,20 +171,3 @@ def duyet_chi(x):
 @route('POST', '/api/media/lenh/huy', quyen=GHI)
 def lenh_huy(x):
     media_viec.huy(x, x.body)
-
-
-# ---------- Trạm dựng: máy của công ty lấy việc qua Trung tâm (trung_tam/media_tram.py) ----------
-@route('GET', '/api/media/tram', quyen=DUYET)
-def tram(x):
-    return {'ds': media_viec.ds_tram(x.db)}
-
-
-@route('POST', '/api/media/tram/tao', quyen=DUYET)
-def tram_tao(x):
-    """{ten} -> {id, khoa}. Khóa chỉ trả một lần này."""
-    return media_viec.tao_khoa(x, x.body.get('ten'))
-
-
-@route('POST', '/api/media/tram/thu_hoi', quyen=DUYET)
-def tram_thu_hoi(x):
-    media_viec.thu_hoi(x, x.body.get('id'))

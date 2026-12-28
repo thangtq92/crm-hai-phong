@@ -86,7 +86,7 @@ def xoa(db):
         db.execute(f'DELETE FROM mkt_dang WHERE bai_id IN(SELECT id FROM mkt_bai WHERE mau=1 AND id IN {lich})')
         db.execute(f'DELETE FROM mkt_bai WHERE mau=1 AND id IN {lich}')
     db.execute(f'DELETE FROM md_gop WHERE kq_id IN(SELECT id FROM md_kq WHERE bai_id IN {v})')
-    for bang in ('md_bai_mau', 'md_ngu_canh', 'md_buoc', 'md_phieu', 'md_kb', 'md_lenh', 'md_kq', 'md_ai', 'md_nk'):
+    for bang in ('md_bai_mau', 'md_ngu_canh', 'md_buoc', 'md_kb', 'md_lenh', 'md_kq', 'md_ai', 'md_nk'):
         db.execute(f'DELETE FROM {bang} WHERE bai_id IN {v}')
     db.execute('DELETE FROM md_bai_mau WHERE mau_id IN(SELECT id FROM md_mau WHERE mau=1)')
     db.execute('DELETE FROM md_ai WHERE mau_id IN(SELECT id FROM md_mau WHERE mau=1)')

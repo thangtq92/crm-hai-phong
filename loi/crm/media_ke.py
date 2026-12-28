@@ -36,7 +36,7 @@ def cua(db, ids):
     """{mã video: [bước]} lấy một lượt cho nhiều video."""
     ra = {}
     if ids:
-        for r in rows(db.execute(f"SELECT u.*,p.viec_id phieu FROM md_buoc u LEFT JOIN md_phieu p ON p.bai_id=u.bai_id AND p.buoc=u.buoc AND p.nguoi_id=u.nguoi_id WHERE u.bai_id IN({','.join('?' * len(ids))}) ORDER BY u.bai_id,u.thu_tu", list(ids))):
+        for r in rows(db.execute(f"SELECT u.* FROM md_buoc u WHERE u.bai_id IN({','.join('?' * len(ids))}) ORDER BY u.bai_id,u.thu_tu", list(ids))):
             r['ten_vai'] = media_lo.VAI.get(r['vai'], r['vai'])
             ra.setdefault(r['bai_id'], []).append(r)
     return ra

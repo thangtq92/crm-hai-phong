@@ -13,7 +13,7 @@
     const tai = async () => { x = await api.get('/api/media/bai', { id }); ve1(); };
 
     const deBai = () => { const b = x.bai; return html`<dl class="md-dl">${[['Sản phẩm', b.san_pham], ['Mục tiêu', Object.fromEntries(D.muc_tieu)[b.muc_tieu]], ['Khách là ai', b.khach], ['Nỗi đau', b.noi_dau], ['Thông điệp', b.thong_diep], ['Bằng chứng', b.bang_chung], ['Kênh', [D.kenh[b.kenh]?.ten, b.kho, b.giay ? b.giay + ' giây' : ''].filter(Boolean).join(', ')], ['Dạng video', D.dang[b.dang]?.ten], ['Cách làm', D.skill[b.skill]?.ten], ['Mẫu tham khảo', x.mau.map(m => m.ten).join(', ')]].map(([t, g]) => html`<div><dt>${t}</dt><dd>${g || html`<span class="mo">Chưa có</span>`}</dd></div>`)}</dl>
-      ${x.sua ? html`<div class="md-nuts"><button type="button" class="nut" data-sua-de>${icon('sua')}Sửa đề bài</button><button type="button" class="nut" data-nhan>${icon('chep')}Nhân bản</button><button type="button" class="nut" data-bo>${icon('xoa')}Bỏ video</button></div>` : ''}${Md.kienThuc(x)}`; };
+      ${x.sua ? html`<div class="md-nuts"><button type="button" class="nut" data-sua-de>${icon('sua')}Sửa đề bài</button><button type="button" class="nut" data-nhan>${icon('chep')}Nhân bản</button><button type="button" class="nut" data-bo>${icon('xoa')}Bỏ video</button></div>` : ''}`; };
 
     const kichBan = () => {
       const k = x.kb[ban = Math.min(ban, Math.max(0, x.kb.length - 1))]; if (!k) return html`${trong('Chưa có kịch bản', x.bai.dang ? 'Dựng khung theo dạng đã chọn, hoặc chép lệnh cho Claude viết.' : 'Chọn cách làm trước.')}`;
@@ -27,7 +27,7 @@
         ${sua ? html`<div class="md-nuts"><button type="button" class="nut" data-luu>Lưu và chấm lại</button><button type="button" class="nut" data-chep-kb>${icon('chep')}Chép lệnh cho Claude viết</button><button type="button" class="nut" data-dan>Dán kết quả từ Claude</button><button type="button" class="nut" data-ban-moi>Thêm bản mở đầu khác</button></div>` : ''}`;
     };
 
-    const keHoach = () => html`${x.ke_tt?.cau?.length ? html`<p class="nhac ${x.ke_tt.kip ? '' : 'vang'}">${x.ke_tt.cau.join(' ')}</p>` : ''}${Md.keNut(x)}${x.ke.length ? html`<ol class="md-ke">${x.ke.map(k => html`<li class="${k.xong ? 'xong' : k.den < homNay() ? 'tre' : ''}"><i></i><div><b>${k.ten}</b><small class="mo">${fmt.ngayNgan(k.tu)}${k.den !== k.tu ? ' đến ' + fmt.ngayNgan(k.den) : ''}, ${k.ten_vai}${k.phieu ? ', đã có phiếu' : ''}</small></div>${x.sua ? html`<span data-buoc="${k.thu_tu}">${nvChon('nguoi_id', k.nguoi_id || '', { rong: 'Chưa giao', nhan: 'Người làm ' + k.ten })}</span>` : html`<small>${k.nguoi_id ? App.tenNV(k.nguoi_id) : 'Chưa giao'}</small>`}</li>`)}</ol>` : trong('Chưa có kế hoạch', 'Đặt hạn đăng ở đề bài để phần mềm tính lùi từng bước.')}`;
+    const keHoach = () => html`${x.ke_tt?.cau?.length ? html`<p class="nhac ${x.ke_tt.kip ? '' : 'vang'}">${x.ke_tt.cau.join(' ')}</p>` : ''}${x.ke.length ? html`<ol class="md-ke">${x.ke.map(k => html`<li class="${k.xong ? 'xong' : k.den < homNay() ? 'tre' : ''}"><i></i><div><b>${k.ten}</b><small class="mo">${fmt.ngayNgan(k.tu)}${k.den !== k.tu ? ' đến ' + fmt.ngayNgan(k.den) : ''}, ${k.ten_vai}${k.phieu ? ', đã có phiếu' : ''}</small></div>${x.sua ? html`<span data-buoc="${k.thu_tu}">${nvChon('nguoi_id', k.nguoi_id || '', { rong: 'Chưa giao', nhan: 'Người làm ' + k.ten })}</span>` : html`<small>${k.nguoi_id ? App.tenNV(k.nguoi_id) : 'Chưa giao'}</small>`}</li>`)}</ol>` : trong('Chưa có kế hoạch', 'Đặt hạn đăng ở đề bài để phần mềm tính lùi từng bước.')}`;
 
     const hangDoi = () => html`${x.lenh.length ? html`<div class="md-lenh">${x.lenh.map(l => html`<section class="khoi"><header><b>${l.ten_viec}${l.ban ? `, bản ${l.ban}` : ''}</b><em class="md-tag ${{ cho_duyet_chi: 'vang', dang_lam: 'la', hong: 'do' }[l.tt] || ''}">${l.tt !== 'dang_lam' ? D.tt_lenh[l.tt] : l.cach === 'tram' ? `${l.tram || 'Trạm'} đang làm ${l.phan_tram}%` : 'Trong hàng đợi'}</em></header>
         <p>${l.ten_skill}. ${l.ton_tien ? (l.tran_chi ? html`Được chi tối đa ${fmt.tien(l.tran_chi)}` : 'Tốn tiền, chờ người duyệt đặt mức chi') : 'Không tốn thêm tiền'}</p>${l.bao ? html`<p class="mo">${l.bao}</p>` : ''}
@@ -65,7 +65,7 @@
     lam('[data-duyet]', async b => { await api.post('/api/media/kb/duyet', { id: +b.dataset.duyet, dong_y: true }); phan = 'lenh'; }, 'Đã duyệt kịch bản');
     on(d, 'click', '[data-hang]', () => App.modal({ tieuDe: 'Đưa vào hàng đợi', rong: 'nho', nut: 'Đưa vào hàng đợi', than: html`<div class="luoi mot">${o('Dựng bằng cách nào', chon('skill', x.cach_dung.map(k => [k, D.skill[k].ten + (D.skill[k].ton_tien ? ', tốn tiền' : '')])), { goi: 'Cách tốn tiền phải có người duyệt mức chi trước' })}
       ${x.kb.filter(k => k.tt === 2).length > 1 ? o('Kịch bản', chon('kb_id', x.kb.filter(k => k.tt === 2).map(k => [k.id, 'Bản ' + k.ban]))) : ''}${o('Được chi tối đa (đồng)', html`<input name="tran_chi" inputmode="numeric" value="${x.bai.tran_chi || ''}" placeholder="Bỏ trống nếu không tốn tiền">`)}
-      ${x.co_tram ? o('Ai lấy lệnh', chon('cach', [['tram', 'Trạm dựng tự lấy về làm'], ['chep', 'Người dựng chép lệnh vào Claude']]), { goi: 'Trạm dựng là máy của công ty có Claude' }) : ''}</div>`,
+      </div>`,
       luu: async f => { const r = await api.post('/api/media/lenh', { id, viec: 'dung', ...f }); phan = 'lenh'; await tai(); App.toast(r.tt === 'cho_duyet_chi' ? 'Cách làm này tốn tiền, lệnh đang chờ duyệt chi' : 'Đã đưa vào hàng đợi'); } }));
     lam('[data-chep-lenh]', b => chep('/api/media/lenh/chu', { id: b.dataset.chepLenh }, 'Đã chép lệnh. Dán vào Claude trên máy dựng'));
     on(d, 'click', '[data-tra]', b => App.modal({ tieuDe: 'Trả kịch bản', rong: 'nho', nut: 'Trả lại', than: o('Cần sửa gì', html`<textarea name="ly_do" rows="3" maxlength="500"></textarea>`, { bat: true }), luu: async f => { await api.post('/api/media/kb/duyet', { id: +b.dataset.tra, ly_do: f.ly_do }); await tai(); } }));
@@ -76,7 +76,7 @@
     on(d, 'click', '[data-nhan]', b => App.lam(b, async () => { const r = await api.post('/api/media/bai/nhan_ban', { id }); d.dong(); Md.xem(r.id, 'de'); }, 'Đã nhân bản'));
     on(d, 'click', '[data-bo]', async b => { if (await App.hoi('Bỏ video này?', { nut: 'Bỏ video', nguy: true, giaiThich: 'Lệnh đang chờ cũng bị hủy theo.' })) App.lam(b, async () => { await api.post('/api/media/bai/bo', { id }); d.dong(); }, 'Đã bỏ video'); });
     on(d, 'change', '[data-buoc] select', s => App.lam(null, async () => { const n = +s.closest('[data-buoc]').dataset.buoc, cu = x.ke.find(k => k.thu_tu === n)?.phieu; await api.post('/api/media/ke/giao', { id, thu_tu: n, nguoi_id: s.value }); await tai(); App.toast(cu ? 'Đã đổi người. Phiếu của người cũ vẫn còn, hủy ở Mục tiêu và giao việc' : 'Đã giao'); }));
-    Md.kqGan(d, () => x, async () => { phan = 'kq'; await tai(); }); Md.noiGan(d, () => x, tai);
+    Md.kqGan(d, () => x, async () => { phan = 'kq'; await tai(); });
     ve1();
   };
 })();

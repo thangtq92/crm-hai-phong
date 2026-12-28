@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng Media, một mẫu: ô nhập (link, lời, tệp lời, soi video), xem mẫu, sửa mẫu. Phần soi ở media-soi.js, chỉ tải khi bấm */
+/* Phòng Media, một mẫu: ô nhập (link, lời, tệp lời), xem mẫu, sửa mẫu */
 (() => {
   const s1 = n => String(Math.round(n * 10) / 10).replace('.', ','), phut = n => n >= 90 ? `${Math.floor(n / 60)} phút ${Math.round(n % 60)} giây` : `${s1(n)} giây`;
   const anhMa = ma => `${GOC}/api/media/anh?ma=${encodeURIComponent(ma)}`;
@@ -13,37 +13,25 @@
       ${d.thua ? html`<p class="mo">Video dài nên phần mềm xem thưa, có thể sót cảnh rất ngắn.</p>` : ''}</div>`;
   };
 
-  /* Nút Soi tab chỉ hiện ở trình duyệt làm được: Chrome, Edge trên máy tính */
-  const coTab = () => !dienThoai() && !!navigator.mediaDevices?.getDisplayMedia && 'MediaStreamTrackProcessor' in window;
-  Md.oMau = (m = {}) => html`<div class="md-dua ca"><div class="md-nuts"><label class="nut" tabindex="0">${icon('len')}<span>Soi video trên máy</span><input type="file" accept="video/*" hidden data-tep-video></label>${coTab() ? html`<button type="button" class="nut" data-soi-tab>${icon('may')}Soi tab đang phát</button>` : ''}<label class="nut" tabindex="0">${icon('len')}<span>Tệp lời .srt, .txt, .docx</span><input type="file" accept=".srt,.txt,.docx" hidden data-tep-loi></label></div>
-      <p class="mo">Video chỉ đọc trên máy của bạn, không gửi lên CRM. Phần mềm chỉ giữ nhịp cắt và vài ảnh nhỏ.</p><div data-soi aria-live="polite"></div></div>
-    ${o('Link video', html`<input type="url" name="link" inputmode="url" autocomplete="off" value="${m.link || ''}" placeholder="Dán link TikTok, Facebook, YouTube">`, { ca: true })}
+  Md.oMau = (m = {}) => html`${o('Link video', html`<input type="url" name="link" inputmode="url" autocomplete="off" value="${m.link || ''}" placeholder="Dán link TikTok, Facebook, YouTube">`, { ca: true })}
+    <div class="md-dua ca"><label class="nut" tabindex="0">${icon('len')}<span>Tệp lời .srt, .txt, .docx</span><input type="file" accept=".srt,.txt,.docx" hidden data-tep-loi></label><span class="mo">Hoặc dán lời vào ô dưới</span></div>
     ${o('Lời hoặc kịch bản của video đó', html`<textarea name="loi" rows="4" maxlength="30000" placeholder="Dán lời nói trong video, mỗi câu một dòng">${m.loi || ''}</textarea>`, { ca: true, goi: 'Có lời thì phần mềm mới tách được cách họ mở đầu và kêu gọi' })}
     ${o('Của ai', chon('cua', Object.entries(Md.D.cua), m.cua || 'doi_thu'))}${o('Tên đối thủ hoặc trang', html`<input name="doi_thu" maxlength="120" value="${m.doi_thu || ''}">`)}`;
 
-  /* Gắn ba nút soi vào một hộp. Kết quả nằm ở d._soi, Md.luuMau gửi kèm */
+  /* Tệp lời đọc xong thì chữ vào ô Lời, tệp không giữ lại */
   Md.ganMau = d => {
-    let tt = null; const noi = () => $('[data-soi]', d), bao = (p, chu) => { const n = noi(); if (!n) return; if (!$('progress', n)) ve(n, html`<div class="md-dang-soi"><progress max="1" value="0"></progress><span></span><button type="button" class="nut" data-dung-soi></button></div>`); $('progress', n).value = p; $('span', n).textContent = chu; $('[data-dung-soi]', n).textContent = tt.tab ? 'Xong, lấy kết quả' : 'Dừng'; };
-    const chay = async (tab, f) => {
-      if (tt) return; tt = { tab, tien: bao }; d._soi = null; bao(0, tab ? 'Chọn tab có video, rồi bấm phát từ đầu' : 'Đang mở video');
-      try { const r = await App.soiVideo(tt, tab ? null : f); if (!d.open || !noi()) return; if (!r) return ve(noi(), ''); d._soi = r; ve(noi(), html`${nhip(r.do, r.khung.map(k => ({ giay: k.giay, src: k.anh })))}${r.bo ? html`<p class="mo">${r.bo}.</p>` : ''}`); d.dispatchEvent(new Event('doi-anh')); }
-      catch (e) { if (noi()) ve(noi(), e.huy ? '' : html`<p class="nhac vang">${e.message}</p>`); } finally { tt = null; }
-    };
-    d.addEventListener('close', () => { if (tt) tt.huy = true; });
-    on(d, 'change', '[data-tep-video]', i => { const f = i.files[0]; i.value = ''; if (f) chay(false, f); });
-    on(d, 'click', '[data-soi-tab]', () => chay(true)); on(d, 'click', '[data-dung-soi]', () => { if (tt) tt[tt.tab ? 'dung' : 'huy'] = true; });
     on(d, 'change', '[data-tep-loi]', i => { const f = i.files[0]; i.value = ''; if (f) App.lam(null, async () => { const r = await api.upload('/api/media/mau/tep', f), c = $('[name=loi]', d); c.value = r.chu; d.dispatchEvent(new Event('doi-anh')); App.toast(`Đã đọc ${r.cau} câu từ tệp`); }); });
     on(d, 'keydown', 'label.nut', (l, e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('input', l).click(); } });
   };
-  Md.coMau = (f, d) => !!(f.link || f.loi?.trim() || d._soi);
-  Md.luuMau = async (f, d, cu) => { const s = d._soi, r = await api.post('/api/media/mau', { ...cu && { id: cu.id, v: cu.v, dang: cu.dang, nganh: cu.nganh }, loai: f.link ? 'link' : s || cu?.loai === 'tep' ? 'tep' : 'kich_ban', ...f, ...s && { do: s.do, khung: s.khung } }); d._soi = null; return r.id; };
+  Md.coMau = f => !!(f.link || f.loi?.trim());
+  Md.luuMau = async (f, cu) => { const r = await api.post('/api/media/mau', { ...cu && { id: cu.id, v: cu.v, dang: cu.dang, nganh: cu.nganh }, loai: f.link ? 'link' : 'kich_ban', ...f }); return r.id; };
 
   Md.suaMau = async (cu = null) => {
     await Md.nap();
     App.modal({ tieuDe: cu ? 'Sửa mẫu' : 'Thêm mẫu', nut: 'Lưu', rong: 'rong', mo: Md.ganMau, than: html`<div class="luoi">${o('Tên mẫu', html`<input name="ten" maxlength="200" value="${cu?.ten || ''}" placeholder="Bỏ trống thì tự đặt">`, { ca: true })}${Md.oMau(cu || {})}
       ${o('Điểm học được', html`<textarea name="hoc" rows="3" placeholder="Mỗi dòng một ý">${(cu?.hoc || []).join('\n')}</textarea>`)}${o('Điều không được chép', html`<textarea name="khong_chep" rows="3" placeholder="Mỗi dòng một ý">${(cu?.khong_chep || []).join('\n')}</textarea>`)}
       <details class="ca" ${cu?.xem != null ? 'open' : ''}><summary>Số công khai của video này</summary><div class="luoi">${[['xem', 'Lượt xem'], ['tim', 'Lượt tim'], ['binh_luan', 'Bình luận']].map(([k, t]) => o(t, html`<input name="${k}" inputmode="numeric" autocomplete="off" value="${cu?.[k] ?? ''}">`))}${o('Xem số ngày nào', oNgay('ngay_xem', cu?.ngay_xem || '', { max: homNay() }))}</div></details></div>`,
-      luu: async (f, d) => { if (!cu && !Md.coMau(f, d)) throw new Error('Dán link, dán lời, hoặc soi một video'); await Md.luuMau(f, d, cu); App.toast('Đã lưu mẫu'); App.lamMoi(); } });
+      luu: async f => { if (!cu && !Md.coMau(f)) throw new Error('Dán link, dán lời, hoặc chọn tệp lời'); await Md.luuMau(f, cu); App.toast('Đã lưu mẫu'); App.lamMoi(); } });
   };
 
   Md.xemMau = async id => {

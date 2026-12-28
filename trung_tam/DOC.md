@@ -72,14 +72,6 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
   - Ngân hà: sao gần lõi quay nhanh hơn ngoài rìa, cánh tay là chỗ sao dồn lại nên không bị cuộn rối.
   - Hành tinh: cỡ theo số mục, vòng vàng là phần đã có, vệ tinh nhỏ là việc gấp, chấm quanh hành tinh là từng mục. Hành tinh chỉ đi qua lại quanh phía thẻ tên của nó để đường nối không cắt chéo.
 
-## Phòng Media (`media_tram.py`, `media_bo_nao.py`, `media_phieu.py`)
-Màn và dữ liệu nằm ở từng dự án (`loi/GIAO-KEO.md`). Trung tâm giữ ba cửa nối ra ngoài dự án.
-- **Trạm dựng** (máy công ty có Claude, chạy `cong-cu/tram_media.py`): POST `/tt/api/tram/lay` {khoa, them?} -> một việc `{ma, ten, viec, han, tran_chi, lenh, kich_ban, khung}` hoặc `{trong: true}`; `/tt/api/tram/bao` {khoa, ma, phan_tram, chu, hong?}; `/tt/api/tram/tra` {khoa, ma, link, anh_bia, ghi_chu}, gửi lại vẫn một phiên bản. Không cần đăng nhập, khóa nằm trong thân gói. Khóa sai, thu hồi, dự án lạ đều trả 403 cùng một câu. Mỗi địa chỉ máy 40 lượt một phút, sai 10 lần trong 10 phút thì trả 429.
-- Trạm chỉ thấy lệnh đã duyệt chi. Lấy việc là một lệnh ghi có điều kiện trong khóa của dự án nên hai trạm không lấy trùng. Quá 6 giờ không báo thì việc về hàng đợi, ba lần không xong thì ghi hỏng.
-- **Kiến thức từ Bộ não**: GET `/tt/api/media/bo-nao?ma=&bai=` (Chủ hệ thống, Giám đốc xem được bản đồ) -> `{luc, toi_da, vung}` chỉ gồm mục đã chốt; POST `{ma, bai, muc: [mã mục]}` thay trọn phần đã chọn. Chữ đọc từ bản đồ đang lưu, không nhận chữ từ trình duyệt. Dự án kiểm thêm quyền duyệt video.
-- **Phiếu giao việc**: POST `/tt/api/media/phieu` {ma, bai, loat} -> `{so, bo_qua}`. Gom theo người và loại việc, tạo bằng đúng hàm của `giao_viec` nên ai giao được cho ai giữ nguyên. Phiếu và bảng Phòng Media chưa kéo trạng thái của nhau.
-- CSP có thêm `media-src 'self' blob:` để trình duyệt mở được video trên máy người dùng khi soi mẫu. Không mở cho địa chỉ ngoài.
-
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - Báo sớm (`soi_tien_trinh.py`, `giam_sat.py` gọi mỗi phút). Số đo từng phút trong `may.them` có thêm `tep: {ma: [đang mở, tối đa] | null}`; `may` của `GET /tt/api/suc-khoe` trả kèm. Hai mức mới trong `gs.nguong`, đổi được như các mức khác: `tep` (% số tệp mở so với tối đa), `ram_tang` (MB tăng đều trong ba giờ, so mức thấp nhất từng nửa giờ). Khóa cảnh báo: `tep-<ma>`, `ram_tang-<ma>`. Windows không có số `tep`.
 - Tự mở lại khi hỏng: `ban-cat/canh/canh_crm.py` chạy ngoài CRM bằng quyền root, mỗi phút một lần (`canh-crm.timer`), cài bằng `ban-cat/canh/cai.sh`, sửa thì phải cài lại tay. Ghi `/var/lib/crm-canh/tinh-trang.json` `{luc, tt, so: [{luc, viec, vi}]}`, CRM chỉ đọc (đổi chỗ đọc bằng `HP_CANH`). Có dòng mới trong `so` thì kêu chuông Chủ hệ thống một lần. Quá 10 phút không ghi `luc` thì mục Tự mở lại khi CRM hỏng thành nên xem.

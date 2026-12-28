@@ -231,6 +231,6 @@ def chi_tiet(x, id_):
     b, db = M.lay(x, id_), x.db
     i, sua_ = b['id'], M.duoc_sua(x, b)
     return dict(bai={**M.bai_dict(b), 'thieu': thieu(b)}, mau=[{k: m[k] for k in ('id', 'ten', 'cua', 'doi_thu', 'bia', 'giay', 'so_canh', 'link')} for m in media_mau.cua_bai(db, i)], ngu_canh=ngu_canh(db, i),
-                kb=media_kb.cua(db, i), ke=media_ke.cua(db, [i]).get(i, []), lenh=media_viec.cua(db, i), kq=media_kq.cua(db, i), cach_dung=media_viec.cach_dung(b), sua=sua_, duyet=x.co(M.DUYET), co_tram=db.execute("SELECT 1 FROM md_tram WHERE thu_hoi='' LIMIT 1").fetchone() is not None,
+                kb=media_kb.cua(db, i), ke=media_ke.cua(db, [i]).get(i, []), lenh=media_viec.cua(db, i), kq=media_kq.cua(db, i), cach_dung=media_viec.cach_dung(b), sua=sua_, duyet=x.co(M.DUYET),
                 loat_tong=db.execute('SELECT COUNT(*) FROM md_bai WHERE loat_id=? AND bo=0', (b['loat_id'],)).fetchone()[0] if b['loat_id'] else 0,
                 nk=rows(db.execute('SELECT user_id,viec,nd,luc FROM md_nk WHERE bai_id=? ORDER BY id DESC LIMIT 40', (i,))), dv=du_an.DV)

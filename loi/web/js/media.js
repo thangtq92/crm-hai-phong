@@ -17,18 +17,18 @@ const Md = {
   /* Nhãn nói việc kế tiếp của thẻ, nhìn là biết kẹt ở đâu */
   const ke = t => t.tra && !(t.buoc === 3 && t.lenh) ? tag('Bị trả lại', 'do') : t.buoc === 5 ? t.lich ? tag('Chờ nhập số') : tag('Đưa vào lịch đăng', 'vang') : t.buoc === 3 && t.lenh ? lam(t.lenh) : tag(BUOC_KE[t.buoc], [2, 4].includes(t.buoc) ? 'vang' : '');
   const the = t => html`<button type="button" class="md-the ${t.tre ? 'tre' : ''}" data-xem="${t.id}">${Md.bia(t)}<b>${t.ten}</b>
-    <span class="md-phu">${[Md.D.kenh[t.kenh]?.ten?.split(' ')[0], t.kho, t.giay ? t.giay + ' giây' : '', t.loat_id ? 'video ' + t.loat_so : ''].filter(Boolean).join(' · ') || 'Bản nháp'}</span>${ke(t)}
+    <span class="md-phu">${[Md.D.kenh[t.kenh]?.ten?.split(' ')[0], t.kho, t.giay ? t.giay + ' giây' : ''].filter(Boolean).join(' · ') || 'Bản nháp'}</span>${ke(t)}
     <span class="md-chan">${han(t)}${ddNV(t.giu_id)}</span></button>`;
 
   const bang = async (host, q) => {
-    const d = await api.get('/api/media/bang', { q: q.q, nguoi: q.nguoi, can: q.can, loat: q.loat }), cot = d.cot.slice(0, Md.COT), tong = cot.reduce((a, c) => a + c.so, 0), loc = q.q || q.nguoi || q.can || q.loat;
+    const d = await api.get('/api/media/bang', { q: q.q, nguoi: q.nguoi, can: q.can }), cot = d.cot.slice(0, Md.COT), tong = cot.reduce((a, c) => a + c.so, 0), loc = q.q || q.nguoi || q.can;
     ve(host, html`${tong || loc ? html`${Tam.nhom({ thuoc: 'data-can', dang: q.can, nhan: 'Lọc video', ds: [{ khoa: '', ten: 'Đang làm', so: d.o.tong, icon: 'cot', mau: 'troi' }, { khoa: 'tre', ten: 'Trễ kế hoạch', so: d.o.tre, icon: 'dong_ho', mau: 'do' }, { khoa: 'duyet', ten: 'Chờ duyệt', so: d.o.duyet, icon: 'xong', mau: 'vang' }, { khoa: 'chi', ten: 'Chờ duyệt chi', so: d.o.chi, icon: 'tien', mau: 'cam' }, { khoa: 'tram', ten: 'Trong hàng đợi', so: d.o.tram, icon: 'may', mau: 'la' }] })}
-      <div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Tìm video, sản phẩm" aria-label="Tìm video">${nvChon('nguoi', +q.nguoi || '', { rong: 'Mọi người giữ', nhan: 'Người giữ' })}${q.loat ? html`<button type="button" class="nut" data-bo-loat>${icon('dong')}Đang xem một loạt</button>` : ''}${Md.duyet() ? html`<button type="button" class="nut md-nut-tram" data-mo-tram>${icon('may')}Trạm dựng</button>` : ''}</div>` : ''}
+      <div class="loc"><input type="search" name="q" value="${q.q || ''}" placeholder="Tìm video, sản phẩm" aria-label="Tìm video">${nvChon('nguoi', +q.nguoi || '', { rong: 'Mọi người giữ', nhan: 'Người giữ' })}</div>` : ''}
       ${tong ? html`<div class="md-bang">${cot.map((c, i) => html`<section class="md-cot" style="--m:${MAU[i]}"><h2><span>${c.ten}</span><b class="so">${c.so}</b></h2><div class="md-ds" data-cot="${c.buoc}">${c.ds.map(the)}</div>
         ${c.ds.length < c.so ? html`<button type="button" class="nut md-them-the" data-nua="${c.buoc}">Xem thêm ${c.so - c.ds.length}</button>` : ''}${c.so ? '' : html`<p class="mo md-rong-cot">Không có video</p>`}</section>`)}</div>`
         : html`<div class="khoi">${loc ? trong('Không có video nào khớp', 'Bỏ bớt điều kiện lọc.') : trong('Chưa có video nào', 'Dán một video hoặc kịch bản mẫu, trả lời vài câu, phần mềm gợi ý dạng video và dựng khung kịch bản.', html`<div class="md-nuts">${Md.sua() ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm video</button>` : ''}${Md.duyet() ? html`<button type="button" class="nut" data-mau-thu>Xem thử với dữ liệu mẫu</button>` : ''}</div>`)}</div>`}`);
     on(host, 'click', '[data-nua]', b => App.lam(b, async () => {
-      const ds = $(`[data-cot="${b.dataset.nua}"]`, host), r = await api.get('/api/media/bang', { q: q.q, nguoi: q.nguoi, can: q.can, loat: q.loat, cot: b.dataset.nua, tu: ds.children.length });
+      const ds = $(`[data-cot="${b.dataset.nua}"]`, host), r = await api.get('/api/media/bang', { q: q.q, nguoi: q.nguoi, can: q.can, cot: b.dataset.nua, tu: ds.children.length });
       ds.insertAdjacentHTML('beforeend', html`${r.ds.map(the)}`.toString()); const con = cot[+b.dataset.nua].so - ds.children.length; if (con > 0 && r.ds.length) b.textContent = `Xem thêm ${con}`; else b.remove();
     }));
     return { mau: cot.some(c => c.ds.some(t => t.mau)) };
@@ -65,7 +65,6 @@ const Md = {
       if (r.mau && Md.duyet()) host.insertAdjacentHTML('beforeend', html`<p class="mo md-ghi-mau">Đang có dữ liệu mẫu. <button type="button" class="nut-chu" data-xoa-mau>Xóa dữ liệu mẫu</button></p>`.toString());
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, b.dataset.tab === 'bang' ? {} : { tab: b.dataset.tab }));
       on(el, 'click', '[data-them]', () => Md.them()); on(el, 'click', '[data-them-mau]', () => Md.suaMau());
-      on(el, 'click', '[data-mo-tram]', b => App.lam(b, () => Md.tram())); on(el, 'click', '[data-bo-loat]', () => di(q, { loat: '' }));
       on(el, 'click', '[data-xem]', b => Md.xem(+b.dataset.xem)); on(el, 'click', '[data-mau]', b => Md.xemMau(+b.dataset.mau));
       on(el, 'click', '[data-can]', b => di(q, { can: b.dataset.can })); on(el, 'click', '[data-tt]', b => di(q, { tt: b.dataset.tt, trang: '' })); on(el, 'click', '[data-cua]', b => di(q, { cua: b.dataset.cua, trang: '' }));
       on(el, 'change', '[name=q]', i => di(q, { q: i.value.trim(), trang: '' })); on(el, 'change', '[name=nguoi]', s => di(q, { nguoi: s.value }));
