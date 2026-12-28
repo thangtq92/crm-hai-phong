@@ -11,7 +11,7 @@ const NHOM_MAN = [
   ['Số liệu', ['bao-cao', 'cham-lai-khach-hang', 'cham-lai', 'ban-do', 'pos-doi-chieu', 'kiem-so', 'cham-diem']],
   ['Kết nối và cài đặt', ['ket-noi', 'dong-bo', 'nap-so-lieu', 'cai-dat']],
 ];
-/* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong ở trên, tên dự án ngay dưới; logo riêng của dự án chỉ ở menu chọn dự án */
+/* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong bên trái, tên dự án viết hoa bên phải; logo riêng của dự án chỉ ở menu chọn dự án */
 const TEN_DA = document.documentElement.dataset.ten || '';
 const HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/img/logo-trang.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div>`;
 let _luot = 0;
@@ -96,7 +96,7 @@ App.mo = async () => {
   if (!App.me) return App.dangNhap();
   await App.taiMeta(false, som[0]);
   const nhom = cacNhom(), ds = nhom.flatMap(n => n[1]);
-  const daCo = App.trungTam ? await som[1] || await trungTam('cua-toi').catch(() => null) : null, khac = !!daCo && (daCo.ds.length > 1 || daCo.tong_quan || daCo.nhan_su);
+  const daCo = App.trungTam ? await som[1] || await trungTam('cua-toi').catch(() => null) : null, khac = daCo?.ds.length > 1; /* chỉ vào được một dự án thì không có mũi tên chọn; lối sang Quản trị đã có ở nút tài khoản (App.mucNS) */
   App.duAn = daCo;
   const MA = document.documentElement.dataset.ma, laDA = daCo?.ds.find(d => d.ma === MA), caiOQT = !!laDA && daCo.tong_quan && daCo.nhan_su; /* Chủ hệ thống mở Cài đặt dự án từ /admin */
   /* Thanh dưới điện thoại: ba màn hay dùng nhất của từng việc, Chat nội bộ, nút cộng ở giữa để tạo nhanh, còn lại trong Thêm. Thiếu màn thì lấy thêm màn quảng cáo */
@@ -107,12 +107,12 @@ App.mo = async () => {
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten; MenuGap.doc();
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = sua0;
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
-      <a class="hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}"><img class="to" src="/img/logo-trang.png" alt=""><img class="nho" src="/img/bieu-tuong-trang.png" alt=""></a><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
-      ${khac ? html`<button type="button" class="o-du-an" data-chuyen aria-haspopup="menu" title="${TEN_DA}. Bấm để chuyển dự án"><b>${TEN_DA}</b>${icon('xuong')}</button>` : html`<div class="o-du-an" title="${TEN_DA}"><b>${TEN_DA}</b></div>`}
+      <div class="ben-dau"><a class="da-hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}"><img src="/img/bieu-tuong-trang.png" alt=""></a>
+      ${khac ? html`<button type="button" class="o-du-an" data-chuyen aria-haspopup="menu" title="${TEN_DA}. Bấm để chuyển dự án"><b>${TEN_DA}</b>${icon('xuong')}</button>` : html`<div class="o-du-an" title="${TEN_DA}"><b>${TEN_DA}</b></div>`}</div><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
       ${nhom.map(([ten, m]) => [ten, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(x => x[1].length).map(([ten, m], k) => html`<div class="ben-nhom">${MenuGap.dau(ten, ten, m.length, !k)}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${gon ? App.pages[i].ten : ''}">${icon(App.pages[i].icon)}<span>${tenMenu(i)}</span>${dem(i)}</a>`)}</div>`)}
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.name, '', App.me)}<span><b>${App.me.name}</b><small>${App.me.vai_tro}</small></span></button></div></nav>
     <div class="phai"><header class="tren">
-      <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án"><img src="/img/logo-trang.png" alt=""><small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd"><img src="/img/logo-trang.png" alt="Hải Phong Global"><small><b>${TEN_DA}</b></small></div>`}<span></span></div>
+      <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd ngang" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án"><img src="/img/bieu-tuong-trang.png" alt=""><small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd ngang"><img src="/img/bieu-tuong-trang.png" alt="Hải Phong Global"><small><b>${TEN_DA}</b></small></div>`}<span></span></div>
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
       ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
       <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`

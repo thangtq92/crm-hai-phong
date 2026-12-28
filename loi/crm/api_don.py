@@ -83,8 +83,10 @@ def loc_don(x):
         raise Loi('Bộ lọc đơn không hợp lệ')
     if tt and tt not in DON_TT and tt not in muc_don.MUC:
         raise Loi('Trạng thái đơn không hợp lệ')
-    ma_sp = chuoi(x.q.get('ma_sp'), 40)
-    theo_ma = lambda d, t: ([*d, don_so.CO_MA], [*t, ma_sp]) if ma_sp else (d, t)
+    ma_sp = list(dict.fromkeys(m for m in (m.strip() for m in str(x.q.get('ma_sp') or '').split(',')) if m))  # nhiều mã cách nhau dấu phẩy: đơn có một trong các mã
+    if len(ma_sp) > don_so.MA_TOI_DA or any(len(m) > 40 for m in ma_sp):
+        raise Loi(f'Chọn tối đa {don_so.MA_TOI_DA} mã sản phẩm')
+    theo_ma = lambda d, t: ([*d, don_so.CO_MA], [*t, json.dumps(ma_sp)]) if ma_sp else (d, t)
     dk0, a0 = dk, a  # chưa lọc mã sản phẩm: để đếm cho chính ô chọn mã
     dk, a = theo_ma(dk0, a0)
     nhom = don_so.cong(x.db, dk, a)
