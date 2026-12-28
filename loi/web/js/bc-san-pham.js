@@ -4,7 +4,8 @@
   const tr = n => BD.tienGon(n), motSo = n => n.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
   const hoa = s => s ? s[0].toUpperCase() + s.slice(1) : '', pt = (a, b) => b ? Math.round(a / b * 100) : 0;
   const thuong = s => /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
-  const tenSP = r => html`<div class="co-dd bc-san-pham-ten">${anhSP(r.ma || '', 'be')}<span>${r.ten}</span></div>`;
+  let kyXem = {}; /* mở trang một sản phẩm đúng kỳ đang xem */
+  const tenSP = r => html`<div class="co-dd bc-san-pham-ten">${anhSP(r.ma || '', 'be')}<span>${r.ma && App.duocVao('mot-san-pham') ? html`<a href="#mot-san-pham?${new URLSearchParams({ ma: r.ma, ...kyXem })}" title="Xem đủ số của sản phẩm này">${r.ten}</a>` : r.ten}</span></div>`;
   /* Màu vẽ trên dải theo tên màu của món; tên lạ thì màu xám */
   const MAU = { trắng: '#f1f1ee', be: '#e3d3b4', kem: '#f2e6c8', vàng: '#edc23f', cam: '#ec8a3a', hồng: '#ee8fb0', đỏ: '#cc3b3b', 'đỏ đô': '#8e2438', tím: '#8a68bd', xanh: '#3f8fd0', 'xanh than': '#24416f', 'xanh lá': '#4b9a5a', cốm: '#a9c46c', rêu: '#6d7a45', nâu: '#8a5e3f', ghi: '#9aa2ad', xám: '#9aa2ad', đen: '#2b2f36' }, mauCua = t => MAU[String(t).trim().toLowerCase()] || '#c3cbd8';
   const CO_AO = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL'], thuCo = t => { const i = CO_AO.indexOf(String(t).toUpperCase()); return i < 0 ? 99 : i; };
@@ -14,6 +15,7 @@
     ten: 'Sản phẩm', quyen: 'bc_san_pham',
     async ve(than, st) {
       const d = await api.get('/api/bao_cao/san_pham', { tu: st.tu, den: st.den, owner: st.owner });
+      kyXem = { ky: 'chon', tu: d.tu, den: d.den };
       const { nay, truoc } = d.tong, soNgay = d.ngay.length, coDon = nay.mon > 0, trongKy = BCB.trong('Chưa có đơn trong kỳ này.');
       const DV = App.meta.du_an.don_vi, DVH = hoa(DV), cotMa = d.sp.filter(s => s[0] !== '*'); /* '*' = các mã còn lại, chỉ có ở biểu đồ */
       const mon1 = nay.so_don ? nay.mon / nay.so_don : 0, mon0 = truoc.so_don ? truoc.mon / truoc.so_don : 0, sc = t => t.mon ? t.su_co / t.mon * 100 : null;

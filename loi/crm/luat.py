@@ -112,6 +112,17 @@ class Luat:
                 g[2], g[3], g[4] = g[2] + c['chi'], g[3] + c['doanh_thu'], g[4] + c['don']
         return list(kq.values())
 
+    quyen_ads_ma = ('mkt-quang-cao',)  # ai thấy phần quảng cáo ở trang một sản phẩm, giống màn quảng cáo gốc
+    man_ads_ma = 'mkt-quang-cao'
+
+    def ads_ma(self, db, ma, tu, den):
+        """Quảng cáo của một sản phẩm trong kỳ: {chi, dt, don, camp[]}; không có số thì None. Ở đây: cộng các camp khai sản phẩm này, số từng camp y như màn Quảng cáo."""
+        from . import mkt_quang_cao
+        cua = {r[0] for r in db.execute("SELECT id FROM mkt_camp WHERE json_extract(o,'$.san_pham')=?", (ma,))}
+        ds = [c for c in mkt_quang_cao.tinh(db, tu, den)['camp'] if c['id'] in cua] if cua else []
+        return dict(chi=sum(c['chi'] for c in ds), dt=sum(c['doanh_thu'] for c in ds), don=sum(c['don'] for c in ds),
+                    camp=[dict(ten=c['ten'], chi=c['chi'], dt=c['doanh_thu'], don=c['don'], roas=c['roas']) for c in ds[:20]]) if ds else None
+
     def quang_cao(self, db, tu, den):
         """Quảng cáo trong kỳ, cho Tổng quan 360: {ads: None hoặc {chi, dt, don, tin, roas, hoa_von}, hoa_hong: None hoặc số tiền, nguon: chữ ngắn}. Chưa có số thì None."""
         luc = db.execute('SELECT MAX(luc) FROM mkt_chi WHERE ngay BETWEEN ? AND ?', (tu, den)).fetchone()[0]

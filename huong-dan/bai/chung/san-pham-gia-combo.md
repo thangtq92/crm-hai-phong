@@ -3,8 +3,8 @@ ten: Đặt giá, combo và khuyến mại một lần cho cả nhóm
 hoi: Làm sao để ai cũng báo khách cùng một giá?
 tom: Khai sản phẩm và duyệt giá, tạo combo, tạo khuyến mại. Lên đơn đúng điều kiện là CRM tự giảm.
 ai: quanly, giam_doc, sale
-man: san-pham
-tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py
+man: san-pham, mot-san-pham
+tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/mot-san-pham.js, loi/crm/mot_san_pham.py
 tiep: len-don-dung, khach-xin-giam-gia, ton-kho-dut-hang
 ---
 Mỗi người nhớ một giá thì khách mua hai lần thấy hai số khác nhau. Đặt giá và ưu đãi ở màn Sản phẩm, mọi đơn đều tính theo đó.
@@ -33,6 +33,12 @@ Sửa giá thì dấu duyệt tự bỏ, phải duyệt lại. Nhờ vậy khôn
 :::luu-y
 Không bán nữa thì chọn ngừng bán, đừng xóa. Mã đã có trong đơn không xóa hẳn được, vì xóa là mất lịch sử của khách.
 :::
+
+## Xem mọi số của một sản phẩm
+
+Bấm vào một sản phẩm, rồi bấm [[Xem bán, tồn, hoàn, quảng cáo của mã này]]. Trang này gom số bán, tồn kho, lý do hoàn, quảng cáo và lời khách chê vào một chỗ. Số nào cũng bằng đúng báo cáo gốc, bấm tên báo cáo ở góc mỗi khung để mở.
+
+Phần nào bạn chưa được giao quyền xem thì không hiện, ví dụ giá vốn và lãi.
 
 ## Tạo combo
 

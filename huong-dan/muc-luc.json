@@ -27,6 +27,9 @@
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
     "dashboard": "doc-so-moi-sang",
     "viec": "mot-ngay-voi-crm",
+    "ban-giao": "ban-giao-ca",
+    "so-khieu-nai": "khach-khieu-nai#nhieu-khach-cung-bao-mot-loi",
+    "mot-san-pham": "san-pham-gia-combo#xem-moi-so-cua-mot-san-pham",
     "viec.ghi": "khach-khong-nghe-may#ghi-ket-qua-trong-nua-phut",
     "tin-nhan": "tra-loi-tin-nhan",
     "viec.quyet": "mot-ngay-voi-crm#truong-nhom-viec-cho-ban-quyet",
@@ -128,6 +131,7 @@
           "bai": [
             "trang-cua-toi",
             "mot-ngay-voi-crm",
+            "ban-giao-ca",
             "cham-cong",
             "diem-danh",
             "don-tu",

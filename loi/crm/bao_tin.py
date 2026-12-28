@@ -8,7 +8,7 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import du_an, quyen
+from . import ban_giao, du_an, loi_lo, quyen
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
@@ -100,6 +100,8 @@ def _toi_gio(db, ng):
     ds = rows(db.execute("SELECT id,owner_id,gio FROM tasks WHERE status='cho' AND due=? AND gio<>'' AND gio<=? AND owner_id IS NOT NULL ORDER BY gio", (hom_nay(), toi.strftime('%H:%M'))))
     for u, v in _theo_nguoi(ds, 'owner_id').items():
         yield mo('toi_gio', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{len(v)} khách tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#viec', 'Mở việc')
+    for u, v in ban_giao.hen_ca(db, toi.strftime('%H:%M')).items():
+        yield mo('toi_gio_ca', 'toi_gio', [u], [f"{r['id']}:{r['gio']}" for r in v], f'{len(v)} khách của ca trước tới giờ hẹn', f"Giờ hẹn {'' if len(v) == 1 else 'sớm nhất '}{v[0]['gio']}.", '#ban-giao', 'Mở phiếu')
 
 
 def _dau_ngay(db, ng):
@@ -113,6 +115,25 @@ def _dau_ngay(db, ng):
 def _phieu_cham(db, ng):
     for u, v in _theo_nguoi(rows(db.execute("SELECT id,user_id FROM scores WHERE seen_at=''")), 'user_id').items():
         yield mo('phieu_cham', 'phieu_cham', [u], [r['id'] for r in v], f'Có {len(v)} phiếu chấm cuộc gọi mới', '', '#cham-diem?ky=thang', 'Xem góp ý')
+
+
+def _ban_giao(db, ng):
+    for u, loai, pid, n in ban_giao.tin(db):
+        if u in ng.q and loai == 'cho':
+            yield mo(f'ban_giao_{pid}', 'ban_giao', [u], [pid], 'Có phiếu bàn giao ca chờ bạn nhận', f'{n} mục cần làm tiếp.' if n else 'Ca trước có lời dặn cho bạn.', '#ban-giao', 'Xem và nhận')
+        elif u in ng.q:
+            yield mo(f'ban_giao_{pid}', 'ban_giao', [u], [f'x{pid}'], 'Phiếu bàn giao ca bị từ chối', 'Giao lại cho người khác trước khi về.', '#ban-giao', 'Mở phiếu')
+
+
+def _loi_lo(db, ng):
+    """Nhiều khách cùng báo một lỗi ở một sản phẩm. Mỗi khách báo thêm thì mã đổi nên chuông nhắc lại."""
+    ds = [g for g in loi_lo.nhom(db) if g['bao']]
+    if ds:
+        g = ds[0]
+        lo = g['bao']['lo'][0]['lo']
+        yield mo('loi_lo', 'loi_lo', ng.co('su_co_xong', 'xem_het'), [f"{g['khoa']}:{g['bao']['den_id']}" for g in ds],
+                 f"{g['bao']['khach']} khách cùng báo {g['loai'][0].lower()}{g['loai'][1:]}" if len(ds) == 1 else f'{len(ds)} sản phẩm có nhiều khách báo cùng một lỗi',
+                 f"{g['ten']}{f', lô {lo}' if lo else ''}. Xem và quyết có dừng bán không.", '#so-khieu-nai', 'Mở sổ', chu=True)
 
 
 # ---------- Đơn ----------
@@ -176,7 +197,7 @@ def _pos_lech(db, ng):
              (f'Chênh {tien_vn(tien)}. ' if tien else '') + (f'{so_moi} đơn chưa ai nhận xử lý.' if so_moi else 'Đã có người nhận, chưa xong.'), f'#pos-doi-chieu?ky=chon&tu={dau}&den={cuoi}&xl=mo', 'Xem đơn lệch', NGHI_LECH)
 
 
-PHAN = (_chua_nhan, _toi_gio, _phieu_cham)
+PHAN = (_chua_nhan, _toi_gio, _phieu_cham, _ban_giao, _loi_lo)
 PHAN_POS = (_don_vuong, _khong_sang, _pos_dung, _pos_lech)  # chỉ dự án nối POS Cake mới có các bảng này
 
 
@@ -194,7 +215,7 @@ def tat_ca(db, moc):
     ng, hong = Nguoi(db), []
     co = lambda *k: ng.co(*k)  # noqa: E731
     kq = {'moc': {}, 'tin': [], 'su_kien': [], 'dau_ngay': [], 'nhan': {
-        'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'),
+        'khach_moi': co('khach', 'nhan_khach'), 'toi_gio': co('viec', 'nhan_khach'), 'phieu_cham': co('cham-diem', 'nhan_khach'), 'chua_nhan': co('khach_giao'), 'ban_giao': co('viec', 'ghi'), 'loi_lo': co('su_co_xong', 'xem_het'),
         'tom_tat': co('khach_giao', 'bc_doanh_so')}}
     pos = du_an.D['ket_noi'].get('pancake') is not None
     if pos:

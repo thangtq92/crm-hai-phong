@@ -151,6 +151,7 @@
           ${n > 1 ? html`<div class="xem-sp-nho">${s.anh.map((a, i) => html`<button type="button" data-toi="${i}" aria-label="Ảnh ${i + 1}" ${i ? '' : html`aria-current="true"`}><img class="anh-sp" src="${anhUrl(a)}" alt=""></button>`)}</div>` : ''}`
         : html`<span class="anh-sp lon trong-anh">${icon('hop')}<small>Chưa có ảnh</small></span>`}</div>
         <div class="xem-sp-phai"><b class="xem-sp-gia so">${giaChu(s)}</b>${ttSP(s)}<dl>${dong.map(([t, v]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>
+          ${App.duocVao('mot-san-pham') ? html`<p><a href="#mot-san-pham?ma=${encodeURIComponent(s.ma)}" data-dong>Xem bán, tồn, hoàn, quảng cáo của mã này</a></p>` : ''}
           ${sua || duyet ? html`<div class="nhom-nut">${duyet ? html`<button type="button" class="nut" data-duyet1>Duyệt giá</button>` : ''}${sua ? html`<button type="button" class="nut chinh" data-sua>${icon('sua')}${n ? 'Sửa' : 'Sửa, thêm ảnh'}</button>` : ''}</div>` : ''}</div>`,
     });
     const l = $('[data-luot]', d), dang = () => Math.round(l.scrollLeft / l.clientWidth), em = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';

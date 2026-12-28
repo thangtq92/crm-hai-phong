@@ -5,7 +5,7 @@ tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau m�
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
 tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js
-tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
+tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
 
@@ -76,6 +76,8 @@ Người nhận phải đăng nhập và có quyền mới thấy số liệu. N
 Màn Việc hôm nay chỉ có việc chăm khách. Việc quản lý giao riêng cho bạn nằm ở Việc của tôi, chuông sẽ báo khi có, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
 ## Cuối giờ
+
+Có người trực ca sau thì [giao lại phần đang dở](ban-giao-ca) trước khi về.
 
 Xem mục [[3 ngày tới]] để biết mai có đông không. Trưởng nhóm mở Dashboard, xem ô Cần xử lý ngay để biết ai đang dồn việc.
 
