@@ -57,6 +57,11 @@ def tinh_cua(chu):
     return _GOI[m[1]] if m and s[m.end():].count(' ') <= _DUOI else CHUA_RO
 
 
+def tinh_don(d):
+    """Tỉnh của một đơn: ô tỉnh ở POS Cake, không đọc được thì địa chỉ giao, rồi khu vực của khách. d có tinh, address, area."""
+    return next((t for c in ('tinh', 'address', 'area') if (t := tinh_cua(d[c])) != CHUA_RO), CHUA_RO)
+
+
 def kho(db):
     r = db.execute('SELECT value FROM settings WHERE key=?', (KHOA_KHO,)).fetchone()
     return {**KHO_MD, **json.loads(r[0]), 'khai': True} if r else dict(KHO_MD)
@@ -130,7 +135,7 @@ def _tinh_so(db, tu, den):
     for d in ds:
         st = {'Giao thành công': 0, 'Hoàn hàng': 1}.get(d['status'], 2)
         gui = _gio(d['gui_luc'], moc)
-        t = next((t for c in ('tinh', 'address', 'area') if (t := tinh_cua(d[c])) != CHUA_RO), CHUA_RO)
+        t = tinh_don(d)
         g, quay = 0, -1
         if st == 2:
             e = int(gui if gui is not None else _gio(d['created'], moc) or 0)
