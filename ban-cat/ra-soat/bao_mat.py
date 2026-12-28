@@ -106,6 +106,8 @@ def goi(tk, m, duong, than=None, dau=None, raw=None, ip='198.51.100.7', cong=CON
             if lan == 2 or m != 'POST':
                 raise
             LAI.append(duong)
+        except TimeoutError as e:  # nói rõ lệnh nào treo, không thì chỉ thấy 'timed out'
+            raise TimeoutError(f'{m} {duong.split("?")[0]} quá 90 giây không trả lời') from e
 
 
 def _goi(tk, m, duong, than, dau, raw, ip, cong):

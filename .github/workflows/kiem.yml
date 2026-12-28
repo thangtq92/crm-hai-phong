@@ -69,6 +69,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.14.4'
+      - run: |  # như phần trung-tam: nút Kiểm lại ngay đo cả /usr
+          sudo mkdir /ngoai-usr
+          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia*; do
+            if [ -d "$d" ]; then sudo mv "$d" /ngoai-usr/; fi
+          done
       - id: thu
         run: bash ban-cat/ra-soat/chay-linux.sh "$RUNNER_TEMP/scratchpad"
 
