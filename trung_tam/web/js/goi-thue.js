@@ -10,8 +10,9 @@ App.GoiThue = (() => {
   /* ---------- Phần gói trong hộp Thêm khách, Sửa gói ---------- */
   const o_ = (S, k = {}) => {
     const g = S.goi.find(x => x.ma === k.goi) || S.goi[0];
-    return html`<div class="luoi">${o('Gói', chon('goi', S.goi.map(x => [x.ma, x.gia ? `${x.ten} · ${x.gia}` : x.ten]), g.ma), { bat: true })}
-        ${o('Lĩnh vực', chon('linh_vuc', S.linh_vuc.map(l => [l.k, l.ten]), k.linh_vuc || 'khac'), { goi: 'Dự án đầu tiên của khách được làm sẵn theo lĩnh vực này' })}
+    return html`<div class="luoi">${o('Lĩnh vực', chon('linh_vuc', S.linh_vuc.map(l => [l.k, l.ten]), k.linh_vuc || 'khac'), { goi: 'Dự án đầu tiên của khách được làm sẵn theo lĩnh vực này' })}
+        ${o('Mô hình kinh doanh', chon('mo_hinh', S.mo_hinh.map(m => [m.k, m.ten]), k.mo_hinh || '', { rong: 'Chưa rõ' }), { goi: 'Chỉ để gợi ý phần nên có' })}</div><div class="gy-tam" data-gy></div>
+      <div class="luoi">${o('Gói', chon('goi', S.goi.map(x => [x.ma, x.gia ? `${x.ten} · ${x.gia}` : x.ten]), g.ma), { bat: true })}
         ${o('Số người dùng', html`<input name="so_nguoi" type="number" class="so" min="1" max="500" inputmode="numeric" value="${k.so_nguoi || g.so_nguoi}">`, { bat: true, goi: 'Tính tài khoản đang mở' })}
         ${o('Số dự án', html`<input name="so_du_an" type="number" class="so" min="1" max="50" inputmode="numeric" value="${k.so_du_an || g.so_du_an}">`, { bat: true, goi: 'Tính dự án đang bật' })}</div>
       <details class="gtn-rieng" ${k.co_rieng ? 'open' : ''}><summary>Tính năng của khách này <span data-dem></span></summary><div data-tn></div></details>`;
@@ -20,17 +21,23 @@ App.GoiThue = (() => {
   const gan = (d, S, k = {}) => {
     let co = k.tinh_nang || S.goi.find(x => x.ma === $('[name=goi]', d).value).tinh_nang;
     const g = () => S.goi.find(x => x.ma === $('[name=goi]', d).value);
+    const veGy = () => ve($('[data-gy]', d), App.GoiY.tam(S, $('[name=linh_vuc]', d).value, $('[name=mo_hinh]', d).value, g(), co));
     const veTn = () => {
+      veGy();
       const khac = khacNhau(co, g().tinh_nang);
       $('[data-dem]', d).textContent = `${co.length}/${S.tinh_nang.length}${khac ? ', khác gói' : ', theo gói'}`;
       ve($('[data-tn]', d), html`${khac ? html`<p class="gtn-ve"><span>Đang chỉnh riêng, khác gói ${g().ten}.</span><button type="button" class="nut be" data-ve-goi>Trả về theo gói</button></p>` : html`<p class="mo nho-chu">Bật thêm hoặc tắt bớt cho riêng khách này. Sửa gói về sau vẫn giữ phần chỉnh riêng.</p>`}
         ${nhom(S.tinh_nang).map(([n, ds]) => html`<h4>${n}</h4><div class="gtn-ds">${ds.map(t => html`<label class="cong-tac ${co.includes(t.k) !== g().tinh_nang.includes(t.k) ? 'khac' : ''}"><input type="checkbox" data-t="${t.k}" ${co.includes(t.k) ? 'checked' : ''}><span><b>${t.ten}</b><small>${t.mo_ta}</small></span></label>`)}</div>`)}`);
     };
-    on(d, 'change', '[name=goi]', () => { co = g().tinh_nang; for (const [t] of SO) $(`[name=${t}]`, d).value = g()[t]; veTn(); });
+    const doiGoi = () => { co = g().tinh_nang; for (const [t] of SO) $(`[name=${t}]`, d).value = g()[t]; veTn(); };
+    on(d, 'change', '[name=goi]', doiGoi);
+    on(d, 'change', '[name=linh_vuc], [name=mo_hinh]', veGy);
+    on(d, 'click', '[data-gy-goi]', b => { $('[name=goi]', d).value = b.dataset.gyGoi; doiGoi(); });
+    on(d, 'click', '[data-gy-them]', () => { for (const t of App.GoiY.can(S, $('[name=linh_vuc]', d).value, $('[name=mo_hinh]', d).value)) co = doi(S.tinh_nang, co, t.k, true); veTn(); $('.gtn-rieng', d).open = true; });
     on(d, 'change', '[data-t]', i => { co = doi(S.tinh_nang, co, i.dataset.t, i.checked); const k_ = i.dataset.t; veTn(); $(`[data-t="${k_}"]`, d).focus(); });
     on(d, 'click', '[data-ve-goi]', () => { co = g().tinh_nang; veTn(); });
     veTn();
-    return () => ({ goi: g().ma, linh_vuc: $('[name=linh_vuc]', d).value, ...Object.fromEntries(SO.map(([t]) => [t, Math.round(+$(`[name=${t}]`, d).value) || 0])), tinh_nang: co });
+    return () => ({ goi: g().ma, linh_vuc: $('[name=linh_vuc]', d).value, mo_hinh: $('[name=mo_hinh]', d).value, ...Object.fromEntries(SO.map(([t]) => [t, Math.round(+$(`[name=${t}]`, d).value) || 0])), tinh_nang: co });
   };
 
   /* ---------- Thẻ Gói và tính năng ---------- */

@@ -96,11 +96,11 @@ K.khoi_tao()
 B.khoi_tao()
 uid = nen.chen(nen.db(), 'tai_khoan', dict(ten='Chủ', ten_dang_nhap='chu@thu.vn', vai_he_thong='chu'))
 het = (dt.date.today() + dt.timedelta(days=30)).isoformat()
-MOI = {'mien': 'hoasen.haiphongglobal.com', 'ten': 'Trà Hoa Sen', 'goi': 'toan_dien', 'so_nguoi': 2, 'so_du_an': 2, 'linh_vuc': 'thuc_pham', 'het_han': het}
+MOI = {'mien': 'hoasen.haiphongglobal.com', 'ten': 'Trà Hoa Sen', 'goi': 'toan_dien', 'so_nguoi': 2, 'so_du_an': 2, 'linh_vuc': 'thuc_pham', 'mo_hinh': 'online', 'het_han': het}
 IP = '203.0.113.5'
 
 # ---------- Bàn điều hành, tên miền ----------
-kt('Mọi đường của Bàn điều hành chỉ mở cho Chủ hệ thống', all(r[1] == ('chu',) and not r[3] for (m, d), r in nen.ROUTES.items() if d.startswith('/tt/api/khach-thue')) and sum(d.startswith('/tt/api/khach-thue') for _, d in nen.ROUTES) == 9)
+kt('Mọi đường của Bàn điều hành chỉ mở cho Chủ hệ thống', all(r[1] == ('chu',) and not r[3] for (m, d), r in nen.ROUTES.items() if d.startswith('/tt/api/khach-thue')) and sum(d.startswith('/tt/api/khach-thue') for _, d in nen.ROUTES) == 13)
 kt('Chưa cài trên máy chủ thì không khởi tạo được', 'chưa cài' in loi_cua(K.tao, xx(MOI)) and not K.ds(xx({}))['san_sang'])
 open(P('etc/crm-khach/may-chu.json'), 'w').write(json.dumps({'ip': IP, 'duoi': ['haiphongglobal.com']}))
 kt('Ghi tình trạng máy chủ', crm('cap-nhat')[0] == 0 and K.ds(xx({}))['san_sang'], crm('cap-nhat'))
@@ -121,11 +121,12 @@ for m in ('crm.haiphongglobal.com', 'www.haiphongglobal.com', 'haiphongglobal.co
     kt(f'Tên miền không nhận: {m}', bool(loi_cua(K.tach_mien, m)))
 for t in ("A'B", 'A"B', 'A`B', 'A\\B', '<b>AB', '${x}', 'A{B}', 'A\nB', 'A/B', ' ', 'A', 'A' * 41):
     kt(f'Tên công ty không nhận: {t[:12]!r}', bool(loi_cua(K._doc_goi, {**MOI, 'ten': t})) or K._doc_goi({**MOI, 'ten': t})['ten'] == 'A' * 40)
-for o in ({'so_nguoi': 0}, {'so_nguoi': 501}, {'so_nguoi': True}, {'so_nguoi': '5'}, {'goi': 'x'}, {'goi': None}, {'so_du_an': 0}, {'so_du_an': '2'}, {'linh_vuc': 'la'}, {'linh_vuc': 5}, {'tinh_nang': 'chat'}, {'tinh_nang': ['la']}, {'tinh_nang': [1]}, {'het_han': 'mai'}, {'het_han': '2099-01-01'}):
+for o in ({'so_nguoi': 0}, {'so_nguoi': 501}, {'so_nguoi': True}, {'so_nguoi': '5'}, {'goi': 'x'}, {'goi': None}, {'so_du_an': 0}, {'so_du_an': '2'}, {'linh_vuc': 'la'}, {'linh_vuc': 5}, {'mo_hinh': 'la'}, {'mo_hinh': 5}, {'tinh_nang': 'chat'}, {'tinh_nang': ['la']}, {'tinh_nang': [1]}, {'het_han': 'mai'}, {'het_han': '2099-01-01'}):
     kt(f'Gói không nhận: {o}', bool(loi_cua(K._doc_goi, {**MOI, **o})))
 kq = K.tao(xx(MOI))
 LINK = kq['link'].partition('#kich-hoat=')[2]
 yc = [os.path.join(K.YC, t) for t in os.listdir(K.YC)]
+kt('Mô hình kinh doanh giữ ở Trung tâm, không gửi sang máy chủ', 'mo_hinh' not in open(yc[0], encoding='utf-8').read() and K.ds(xx({}))['ds'][0]['mo_hinh'] == 'online')
 kt('Yêu cầu không chứa link thật', len(yc) == 1 and LINK not in open(yc[0], encoding='utf-8').read() and len(LINK) >= 30)
 kt('Link không nằm trong dữ liệu và nhật ký', not any(LINK in ''.join(map(str, r)) for t in ('khach_thue', 'nhat_ky') for r in nen.db().execute(f'SELECT * FROM {t}')))
 kt('Trùng tên miền thì báo', 'đã có khách' in loi_cua(K.tao, xx(MOI)))
@@ -203,6 +204,11 @@ try:
     kt('Kích hoạt xong có sẵn dự án mang tên công ty, vào thẳng được', r[1].get('vao') == '/tra-hoa-sen/' and a.get('/tra-hoa-sen/api/me')[0] == 200 and a.get('/tra-hoa-sen/', tho=True)[0] == 200, r)
     mt = a.get('/tra-hoa-sen/api/meta')[1]
     kt('Dự án làm sẵn theo lĩnh vực đã chọn', 'Khẩu vị' in json.dumps(mt, ensure_ascii=False) and mt['du_an']['ten'] == 'Trà Hoa Sen', mt.get('du_an'))
+    a.post('/tra-hoa-sen/api/mau/tao')
+    sp_ = json.dumps(a.get('/tra-hoa-sen/api/san_pham')[1], ensure_ascii=False)
+    kt('Dữ liệu mẫu của khách dùng hàng đúng ngành, ghi rõ là mẫu', 'Trà sen hộp 100g (mẫu)' in sp_ and 'Sản phẩm 1 (mẫu)' not in sp_ and a.get('/tra-hoa-sen/api/mau/co')[1]['co'], sp_)
+    a.post('/tra-hoa-sen/api/mau/xoa')
+    kt('Xóa dữ liệu mẫu bằng một nút là sạch cả hàng mẫu', '(mẫu)' not in json.dumps(a.get('/tra-hoa-sen/api/san_pham')[1], ensure_ascii=False) and not a.get('/tra-hoa-sen/api/mau/co')[1]['co'])
     kt('Đúng link: chủ công ty tự tạo tài khoản', r[0] == 200 and a.get('/tt/api/toi')[1]['user']['vai'] == 'chu', r)
     kt('Link chỉ dùng một lần', la.post('/tt/api/cai', {**chu, 'ten_dang_nhap': 'khac@sen.vn', 'link': LINK})[0] == 403)
     b_.post('/tt/api/cai', {**chu, 'ten_dang_nhap': 'chu@vang.vn', 'link': LINK2})
