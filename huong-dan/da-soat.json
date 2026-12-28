@@ -424,7 +424,9 @@
  "suc-khoe-he-thong": {
   "trung_tam/so_yeu_cau.py": "45a0e1e22da1",
   "trung_tam/web/js/so-yeu-cau.js": "e4b672a4c419",
-  "trung_tam/web/js/suc-khoe.js": "ec81015f4873",
+  "trung_tam/web/js/suc-khoe.js": "6dad6e133ba4",
+  "trung_tam/web/js/suc-khoe-bang.js": "cf9f88d917ba",
+  "trung_tam/suc_khoe_so.py": "c5a730c2cb1e",
   "trung_tam/web/js/cai-tien.js": "d8ab8a334c0b",
   "trung_tam/cai_tien.py": "7d9811f94ebf",
   "trung_tam/web/js/so-loi.js": "1017933820ae",
