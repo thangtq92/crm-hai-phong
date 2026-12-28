@@ -34,7 +34,7 @@
   "id": "cloud-2912-duyet-viec",
   "luc": "2026-12-29T00:11",
   "nhom": "tinh_nang",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Thêm ảnh đại diện Sổ yêu cầu và có nút tick để duyệt yêu cầu hệ thống code tiếp. Từ bây giờ tất cả các note yêu cầu ở Yêu cầu sửa từ File Doc và các yêu cầu can thiệp vào hệ thống core thì cần người có quyền cao nhất quyetthang duyệt thì Claude mới vào ưu tiên thực thi. Cũng cần có nút tổng hợp yêu cầu/ để lấy những yêu cầu mới nhất về và duyệt để thực thi\nBổ sung: Có thêm tính năng loại trừ, lưu tạm và thêm vào tiến trình gọi Claude code",
   "ket_qua": "Thêm ảnh người yêu cầu, thẻ Duyệt việc có tick, duyệt, lưu tạm, loại trừ, nút Tổng hợp yêu cầu và nút Gọi Claude Code. Quy tắc phải duyệt đã ghi vào CLAUDE.md.",
   "loai_vd": "gioi_han",
@@ -48,9 +48,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T01:02"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T01:02",
+  "ban": "3.83"
  },
  {
   "phien": "Cloud 29/12",
@@ -110,9 +112,9 @@
   "id": "cloud-2912-len-383",
   "luc": "2026-12-29T00:29",
   "nhom": "golive",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Đưa lên Golive\nBổ sung: duyệt bản 3.83, chỉ gồm viec/duyet-yeu-cau, bỏ viec/moc-gio-cong. Lên xong thử nút Tổng hợp yêu cầu, theo dõi Sổ lỗi, báo giờ lên.",
-  "ket_qua": "Đã kiểm đủ trên GitHub, soạn sẵn ghi chú bản 3.83. Chưa đưa lên được.",
+  "ket_qua": "Bản 3.83 đã chạy trên trang chính. Phiên trên máy đọc lại, sửa một lỗi làm CRM đứng rồi mới đưa lên. Nút Tổng hợp yêu cầu chưa thử với tài liệu thật.",
   "loai_vd": "cho",
   "van_de": "Khóa vào máy chủ chỉ có trên máy của chủ dự án, phiên trên máy đã đóng.",
   "giai_phap": "Mở phiên trên máy, dán một câu lệnh. Cài phần máy chủ tự lấy bản để lần sau khỏi cần máy.",
@@ -124,9 +126,11 @@
    },
    {
     "ten": "Lên Golive 3.83",
-    "luc": ""
+    "luc": "2026-12-29T01:02"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T01:02",
+  "ban": "3.83"
  },
  {
   "phien": "Cloud 29/12",
