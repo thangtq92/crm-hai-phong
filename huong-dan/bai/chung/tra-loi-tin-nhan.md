@@ -4,7 +4,7 @@ hoi: Khách nhắn nhiều Page, làm sao không bỏ sót ai?
 tom: Tin nhắn mọi Page về một màn. Trả lời khách sắp mua trước, xin đủ thông tin rồi lên đơn ngay tại chỗ.
 ai: sale, cskh, truong_nhom
 man: tin-nhan
-tep: loi/web/js/chat.js, loi/crm/api_chat.py, loi/crm/nguon/pk_chat.py
+tep: loi/web/js/chat.js, loi/web/js/cho-khach.js, loi/crm/api_chat.py, loi/crm/cho_khach.py, loi/crm/api_cho_khach.py, loi/crm/nguon/pk_chat.py, trung_tam/cho_khach.py
 tiep: len-don-dung, khach-moi-bi-nguoi
 ---
 Khách nhắn hỏi mua mà chờ lâu thì sang chỗ khác. Màn Tin nhắn khách gom tin của mọi Page và chỉ ra ai đang chờ, ai sắp mua, để bạn trả lời đúng người trước.
@@ -29,7 +29,7 @@ tt | [[Thông tin]] | Khách muốn gì, ghi chú, các đơn đã mua.
 3. Khách chưa mua ngay thì gắn thẻ và ghi chú, để người sau đọc là hiểu.
 4. Xong câu chuyện thì bấm [[Xong]]. Khách nhắn tiếp thì tự hiện lại.
 
-CRM báo khi khách nóng chờ {{loi/crm/nguon/pk_chat.py:CHO_NONG}} phút mà chưa ai trả lời. Bấm [[Báo ra máy]] để nhận báo cả khi đang mở trang khác.
+Khách chờ quá {{trung_tam/cho_khach.py:NGUONG}} phút mà chưa ai trả lời thì chuông báo người phụ trách. Khách chưa ai phụ trách thì báo mọi người đang trong ca. Quá {{trung_tam/cho_khach.py:NGUONG_TRUONG}} phút thì báo thêm trưởng nhóm. Trả lời hoặc bấm [[Xong]] là tin tự hết. Khách nhắn ngoài giờ thì tính từ đầu ca sau. Bấm [[Báo ra máy]] để nhận báo cả khi đang mở trang khác.
 
 :::luu-y
 - Khách im quá 7 ngày thì có thể không gửi được tin nữa. Nên xin số điện thoại sớm.
@@ -64,6 +64,16 @@ tab | [[Tin nhắn]], [[Thông tin]], [[Tạo đơn]] | Ba phần nằm chung m�
 the | Thẻ | Vuốt ngang nếu có nhiều thẻ.
 soan | Ô trả lời | Gõ, kèm ảnh rồi gửi như trên máy tính.
 :::
+
+## Trưởng nhóm: giao khách và xem ca nào bỏ sót
+
+Bấm [[Khách chờ]] ở đầu màn. Nút này chỉ hiện với người được chia khách.
+
+1. Mục [[Chưa ai phụ trách]] xếp khách chờ lâu nhất lên trên. CRM chọn sẵn người đang trong ca và giữ ít khách chờ nhất.
+2. Đổi người khác nếu cần, rồi bấm [[Giao]]. CRM không tự giao.
+3. Mục [[Theo ca]] cho biết mỗi ca có bao nhiêu khách nhắn, bao lâu thì trả lời, bỏ sót mấy khách. Chọn ngày để xem lại.
+
+Khách [[Bỏ sót]] là khách chờ quá {{trung_tam/cho_khach.py:NGUONG_TRUONG}} phút trong giờ làm mà chưa ai trả lời. Trả lời muộn vẫn tính là bỏ sót. Hết ca cuối, chuông gửi một tin tổng kết cho trưởng nhóm và Chủ hệ thống.
 
 :::quan-ly
 Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.

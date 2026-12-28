@@ -635,9 +635,14 @@ def tao_bao(db, bat_luc):
         WHERE h.loai='INBOX' AND h.khach_luc>=? AND h.khach_luc>=? AND {CHUA_XONG} AND NOT {DA_DON} AND {dk}""", (loai, bay_gio(), lui(days=1), bat_luc, *a))
     chen('so', "h.dot_tu||h.sdt", "h.dau LIKE '%\"so\"%'")
     chen('chot', 'h.dot_tu', "EXISTS(SELECT 1 FROM chat_ai a WHERE a.hoi_id=h.id AND a.den_luc>=h.dot_tu AND a.kq LIKE '%\"chot\": true%')")
+    if not os.environ.get('CRM_KHOA'):  # chạy sau Trung tâm thì chuông đã báo khách chờ theo ca, báo thêm ở đây là hai lần
+        _bao_cho(chen, lui)
+    chen('nguoi', 'h.khach_luc', "h.muc IN('nong','am') AND h.cho_tu='' AND h.khach_luc<=?", lui(hours=20))
+
+
+def _bao_cho(chen, lui):
     chen('nong', 'h.cho_tu', "h.muc='nong' AND h.cho_tu<>'' AND h.cho_tu<=?", lui(minutes=CHO_NONG))
     chen('cho', 'h.cho_tu', "h.muc='am' AND h.cho_tu<>'' AND h.cho_tu<=?", lui(minutes=CHO_AM))
-    chen('nguoi', 'h.khach_luc', "h.muc IN('nong','am') AND h.cho_tu='' AND h.khach_luc<=?", lui(hours=20))
 
 
 # ---------- Nối đơn CRM với hội thoại ----------

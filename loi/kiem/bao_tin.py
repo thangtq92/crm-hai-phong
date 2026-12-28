@@ -46,7 +46,7 @@ def kiem(t):
     ok('vừa vào thì chưa báo', 'chua_nhan' not in {x['khoa'] for x in hoi()['tin']})
     t.sql('UPDATE customers SET created=? WHERE id=?', luc(95), c[2])
     d = tin(hoi(), 'chua_nhan')
-    ok('chờ quá 30 phút: chỉ người có quyền giao khách', set(d) == {idql} and '1 giờ' in d[idql]['nd'], d)
+    ok('chờ quá 15 phút: chỉ người có quyền giao khách', set(d) == {idql} and '1 giờ' in d[idql]['nd'], d)
     t.sql('UPDATE customers SET created=? WHERE id=?', luc(5 * 1440), c[2])
     ok('khách tồn từ lâu không báo mỗi ngày', not tin(hoi(), 'chua_nhan'))
 

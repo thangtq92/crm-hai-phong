@@ -22,7 +22,9 @@ LOAI = {
     'hang_ve': ('Khách và đơn', 'Hàng khách chờ đã về', 'Gọi theo thứ tự ai chờ trước', 'kho', 'tot', 'lam', 'Người phụ trách khách', 0),
     'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
     'pos_lech': ('Khách và đơn', 'Đơn lệch với POS Cake để lâu', 'Quá 2 ngày chưa xử lý xong, mỗi ngày nhiều nhất một tin', 'hai_ben', 'vang', 'lam', 'Người xem được số cả đội và sửa được', 0),
-    'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 30 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
+    'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 15 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
+    'cho_tra_loi': ('Khách và đơn', 'Khách nhắn chưa ai trả lời', 'Chờ quá 5 phút trong giờ làm, chỉ báo người đang trong ca', 'chat', 'vang', 'gap', 'Người phụ trách khách, người đang trong ca', 0),
+    'cho_lau': ('Khách và đơn', 'Khách nhắn chờ quá lâu', 'Quá 15 phút trong giờ làm mà chưa ai trả lời', 'chat', 'do', 'gap', 'Người có quyền chia khách', 0),
     'ban_giao': ('Khách và đơn', 'Phiếu bàn giao ca', 'Có phiếu chờ bạn nhận, hoặc phiếu bạn giao bị từ chối', 'hai_chieu', 'vang', 'lam', 'Người nhận ca, người giao ca', 0),
     'loi_lo': ('Khách và đơn', 'Nhiều khách cùng báo một lỗi', 'Từ 3 khách cùng sản phẩm, cùng loại lỗi trong 7 ngày', 'canh', 'do', 'gap', 'Người kết thúc được sự cố và xem cả đội', 0),
     'phieu_cham': ('Khách và đơn', 'Có phiếu chấm cuộc gọi mới', '', 'diem', 'xanh', 'biet', 'Sale được chấm', 0),
@@ -56,6 +58,7 @@ LOAI = {
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
+    'cho_ca': ('Tổng kết', 'Khách nhắn bị bỏ sót theo ca', 'Một tin mỗi ngày, sau khi ca cuối kết thúc', 'chat', 'xanh', 'biet', 'Người có quyền chia khách, Chủ hệ thống', 0),
     'cuoi_ngay': ('Tổng kết', 'Báo cáo cuối ngày của Trợ lý', 'Việc xong, trễ, chờ duyệt, ai trong ca chưa mở CRM', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống, khi Trợ lý được bật', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
@@ -121,6 +124,7 @@ def nhan_duoc(u):
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
+        da |= {'cho_ca'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%cho_ca%'").fetchone() else set()
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
     if da & {'dv_khach', 'dv_tre', 'dv_duyet'}:
@@ -367,11 +371,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import cho_khach, gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, len_ban.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, len_ban.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

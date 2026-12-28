@@ -35,6 +35,7 @@ if BAN_LE:
     importlib.import_module('crm.api_mot_san_pham')
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
+    importlib.import_module('crm.api_cho_khach')
 du_an.nap_api()
 if BAN_LE:
     importlib.import_module('crm.api_kiem_so')  # sau cùng: phép kiểm gọi lại hàm của các phần trên

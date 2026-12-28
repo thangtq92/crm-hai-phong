@@ -8,12 +8,12 @@ Thêm loại mới: khai ở LOAI của trung_tam/thong_bao.py trước, loại 
 import datetime as dt
 import logging
 
-from . import ban_giao, cho_hang, du_an, loi_lo, quyen
+from . import ban_giao, cho_hang, cho_khach, du_an, loi_lo, quyen
 from .core import bay_gio, hom_nay, rows, tien as tien_vn
 from .doanh_so import CHUA_LEN
 from .nguon import cau_hinh, dc_theo, pancake as pc
 
-CHO_NHAN = 30    # phút: khách chờ lâu hơn mới báo quản lý
+CHO_NHAN = 15    # phút: khách chờ lâu hơn mới báo quản lý
 NGAY_NHAN = 3    # chỉ nhắc khách mới vào mấy ngày gần đây, khách tồn từ lâu đã có ở màn Việc hôm nay
 DUNG_POS = 30    # phút không lấy được đơn thì báo
 TRUOC_HEN = 10   # phút nhắc trước giờ hẹn
@@ -244,6 +244,13 @@ def tat_ca(db, moc):
             hong.append(fn.__name__.strip('_'))
         else:
             kq['tin'] += ds
+    if 'chat' in du_an.D['ket_noi']:  # khách nhắn đang chờ: Trung tâm biết ai trong ca nên tự tính phút và chọn người báo
+        c = _thu(lambda: cho_khach.dang_cho(db, ng), None)
+        if c is None:
+            hong.append('cho')
+        else:
+            kq['cho'] = c
+            kq['nhan'] |= {'cho_tra_loi': sorted({*c['sale'], *c['truong']}), 'cho_lau': c['truong'], 'cho_ca': c['truong'], 'cho_truc': c['sale']}
     kq['dau_ngay'] = _thu(lambda: list(_dau_ngay(db, ng)), [])
     r = _thu(lambda: du_an.luat().bao_tin(db, moc.get('rieng') or {}, ng), None)
     if r is None:
