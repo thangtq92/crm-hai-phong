@@ -21,6 +21,7 @@ DUOI = 'cham-nhanh.css'  # từ tệp này trở đi được đè lên css củ
 _CHUNG = re.compile(r'^(?:const|let|var|class|function|async function)\b', re.M)  # có khai báo dùng chung cho tệp khác
 _MAN = re.compile(r"App\.page\(\s*('[\w-]+'|MAN)\s*,\s*\{(.*?)(?:\basync )?\brender\(", re.S)
 _GHI_CHU = re.compile(r'/\*.*?\*/', re.S)
+_DONG_GHI_CHU = re.compile(r'(?m)^[ \t]*/\*(?:[^*`]|\*(?!/))*\*/[ \t]*$')  # cả dòng chỉ là chú thích
 _TU = re.compile(r'[\w-]+')
 # Một tệp js sai cú pháp làm hỏng cả gói. Khi đó nạp lại từng tệp như lúc chưa gộp, để các màn khác vẫn dùng được.
 _DU_PHONG = """if (typeof App === 'undefined') for (const s of document.currentScript.dataset.tep.split(' ')) { const e = document.createElement('script'); e.src = s; e.async = false; document.body.append(e); }"""
@@ -56,6 +57,17 @@ def dau(f):
 def ten(p):
     """'/tt/js/ns-luong.js' -> 'ns-luong'"""
     return p.rsplit('/', 1)[1].rsplit('.', 1)[0]
+
+
+def bo_ghi_chu(chu):
+    """Bỏ các dòng chỉ có chú thích, chừa dòng trống để số dòng trong Sổ lỗi vẫn khớp tệp gốc. Dòng nằm trong chuỗi nhiều dòng (sau một dấu ` chưa đóng) thì giữ nguyên."""
+    ra, cu, le = [], 0, 0
+    for m in _DONG_GHI_CHU.finditer(chu):
+        doan = chu[cu:m.start()]
+        le += doan.count('`')
+        ra += [doan, '\n' * m[0].count('\n') if le % 2 == 0 else m[0]]
+        cu = m.end()
+    return ''.join(ra) + chu[cu:]
 
 
 def gop_js(ds):
@@ -136,8 +148,9 @@ class BoGoi:
             """Thẻ đầu tiên thành thẻ của gói, các thẻ sau bỏ."""
             lan = iter((moi,))
             return mau.sub(lambda m: next(lan, ''), chu)
-        nd, cua, css_sau = {p: self._doc(p) for p in js}, {}, set()
-        tu, khai, tach = {p: set(_TU.findall(nd[p])) for p in js}, self._sau(), self.tach(js, nd)
+        nguon, cua, css_sau = {p: self._doc(p) for p in js}, {}, set()
+        nd = {p: bo_ghi_chu(x) for p, x in nguon.items()}
+        tu, khai, tach = {p: set(_TU.findall(nguon[p])) for p in js}, self._sau(), self.tach(js, nd)
         cd = {p: _GHI_CHU.sub('', self._doc(p)) for p in css}
         cat_css = next((i for i, p in enumerate(css) if p.endswith('/' + DUOI)), len(css))
         for k, ds in tach:

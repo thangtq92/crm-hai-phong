@@ -8,6 +8,9 @@ const CAM = /An Cung|Msmile|Thezela|dầu gội|thảo mộc|đồ bộ|lụa|cu
 const cac = process.argv.slice(2), loc = process.env.ANH_NAO?.split(','), ds = fs.readdirSync(KB).filter(f => f.endsWith('.json') && (!cac.length || cac.includes(f.slice(0, -5)))).flatMap(f => JSON.parse(fs.readFileSync(path.join(KB, f), 'utf8').replace(/^\uFEFF/, ''))).filter(s => !loc || loc.includes(s.ten));
 const mk = fs.readFileSync(process.env.MAU_MK || path.join(HD, '..', '..', '..', 'slide-crm-hai-phong', 'mat-khau-thu.txt'), 'utf8').trim(), ngu = ms => new Promise(r => setTimeout(r, ms));
 const C = 9333 + Math.floor(Math.random() * 500), tam = fs.mkdtempSync(path.join(os.tmpdir(), 'chup-'));
+// Chrome trên Windows nhả tệp chậm: chờ rồi xóa lại; lần nào vẫn sót (quá 1 giờ) thì lần sau dọn, để hồ sơ tạm không dồn đầy ổ C
+for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith('chup-')) try { const d = path.join(os.tmpdir(), f); if (Date.now() - fs.statSync(d).mtimeMs > 36e5) fs.rmSync(d, { recursive: true, force: true }); } catch { } // donCu
+const xoaHoSo = async () => { for (let i = 0; i < 25; i++) try { return fs.rmSync(tam, { recursive: true, force: true }); } catch { await new Promise(r => setTimeout(r, 200)); } };
 const cr = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', `--remote-debugging-port=${C}`, `--user-data-dir=${tam}`, '--no-first-run', '--no-proxy-server', '--disable-extensions', '--remote-allow-origins=*', '--lang=vi', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 setTimeout(() => { console.log('QUÁ GIỜ'); cr.kill(); process.exit(1); }, 30000 + 12000 * ds.length).unref();
 const MAY = { pc: [1100, 680, 1.5, false], dt: [390, 800, 1.6, true] };
@@ -44,4 +47,4 @@ for (const s of ds) try {
   const a = await g('Page.captureScreenshot', { format: 'jpeg', quality: 78, clip: { x: v[0], y: v[1], width: v[2], height: v[3], scale: 1 } });
   fs.writeFileSync(path.join(ANH, s.ten + '.jpg'), Buffer.from(a.result.data, 'base64')); fs.writeFileSync(path.join(ANH, s.ten + '.json'), JSON.stringify({ rong: Math.round(v[2]), cao: Math.round(v[3]), may: s.may || 'pc', diem }) + '\n'); console.log(s.ten, 'xong', Math.round(a.result.data.length * .75 / 1024) + ' KB');
 } catch (e) { hong++; console.log(s.ten, 'HỎNG', e.message); }
-await g('Browser.close').catch(() => { }); await ngu(500); cr.kill(); try { fs.rmSync(tam, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { } process.exit(hong ? 1 : 0);
+await g('Browser.close').catch(() => { }); await ngu(500); cr.kill(); await xoaHoSo(); process.exit(hong ? 1 : 0);

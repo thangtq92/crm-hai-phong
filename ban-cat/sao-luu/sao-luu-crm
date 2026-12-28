@@ -14,7 +14,15 @@ for f in sorted(glob.glob(g + '/*/crm.db') + glob.glob(g + '/trung-tam/nhan-su.d
     assert b.execute('PRAGMA quick_check').fetchone()[0] == 'ok', ma
     b.close(); a.close(); print('ok', ma)
 PY
-tar -czf "$D/.tam" -C "$T" . -C "$G" du_an
+# tar tra ma 1: co tep doi dung luc dang doc, vi CRM van chay (28/12: __pycache__ lam len.sh bao hong oan). Doi 2 giay lam lai mot lan;
+# van 1 thi goi van dung duoc nhung phai doc lai duoc ca goi, va canh bao. Ma 2 tro len la hong that.
+goi() { tar -czf "$D/.tam" --exclude=__pycache__ -C "$T" . -C "$G" du_an; }
+K=0; goi || K=$?
+if [ "$K" = 1 ]; then sleep 2; K=0; goi || K=$?; fi
+if [ "$K" = 1 ]; then
+  tar -tzf "$D/.tam" >/dev/null || { echo "SAO LUU HONG: goi khong doc lai duoc" >&2; exit 2; }
+  echo "CANH BAO: co tep khai bao doi trong luc sao luu, da thu lai mot lan. Du lieu cac du an trong goi van du, rieng tep vua doi co the la ban do dang" >&2
+elif [ "$K" != 0 ]; then echo "SAO LUU HONG: tar tra ma $K" >&2; exit "$K"; fi
 # Anh: ten la ma bam nen khong doi noi dung, chi chep them anh moi
 for a in "$G"/du-lieu/*/anh; do [ -d "$a" ] || continue; m=$(basename "$(dirname "$a")"); mkdir -p "$D/anh/$m"; cp -ru --preserve=timestamps "$a/." "$D/anh/$m/"; done
 mv "$D/.tam" "$D/crm-$(date +%F).tgz"

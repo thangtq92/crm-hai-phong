@@ -46,6 +46,23 @@ def crm(*lenh, **mt):
     return r.returncode, r.stdout + r.stderr
 
 
+def mo_lai_tar(*ma):
+    """Chạy mo-lai theo đường của máy chủ thật, chỉ thay lệnh hệ thống: tar đọc khung mẫu trả lần lượt các mã trong ma. Trả (số khách hỏng, số lần đọc, các lệnh, chữ in ra)."""
+    chu = f'''import contextlib, importlib.util, io, json, types
+from importlib.machinery import SourceFileLoader as N
+n = N('k', {P('usr/local/sbin/khach-crm')!r}); m = importlib.util.module_from_spec(importlib.util.spec_from_loader('k', n)); n.exec_module(m)
+ma, doc, lenh = {list(ma)}, [], []
+def run(l, **k):
+    if '-cf' not in l: lenh.append('tar -xf'); return types.SimpleNamespace(returncode=0)
+    doc.append(l); return types.SimpleNamespace(returncode=ma.pop(0), stdout=b'goi')
+m.THU = ''; m.subprocess = types.SimpleNamespace(run=run, PIPE=-1, TimeoutExpired=TimeoutError); m.time = types.SimpleNamespace(sleep=lambda s: None)
+m.chay = lambda *l, **k: lenh.append(' '.join(l)); m.song = lambda x: True; m.cap_nhat = lambda: None; ra = io.StringIO()
+with contextlib.redirect_stdout(ra), contextlib.redirect_stderr(ra): h = m.mo_lai()
+print(json.dumps([h, len(doc), lenh, ra.getvalue(), all('--exclude=__pycache__' in x for x in doc)]))'''
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', chu], env={**os.environ, 'KHACH_THU': T}, capture_output=True, text=True, encoding='utf-8')
+    return json.loads(r.stdout) if r.returncode == 0 else [r.stderr, 0, [], '', False]
+
+
 def lenh_moi():
     f = P('lenh.txt')
     s = open(f, encoding='utf-8').read() if os.path.exists(f) else ''
@@ -333,6 +350,11 @@ try:
     ra = crm('mo-lai')
     l = lenh_moi()
     kt('Lên bản mới: mở lại khách đang chạy, bỏ qua khách đang khóa', ra[0] == 0 and 'restart crm-khach@senvang' in l and 'crm-khach@hoasen' not in l.replace('show -P MemoryCurrent crm-khach@hoasen', ''), (ra, l))
+    mot, hai, hu = mo_lai_tar(1, 0), mo_lai_tar(1, 1), mo_lai_tar(2)
+    MO = 'systemctl restart crm-khach@senvang'
+    kt('Khung mẫu đổi lúc đang chép (tar mã 1): làm lại một lần, được thì thôi', mot[:2] == [0, 2] and MO in mot[2] and 'CANH BAO' not in mot[3] and mot[4], mot)
+    kt('Vẫn mã 1: chỉ cảnh báo, khách vẫn được mở lại', hai[:2] == [0, 2] and 'tar -xf' in hai[2] and MO in hai[2] and hai[3].startswith('CANH BAO: khách senvang'), hai)
+    kt('tar mã 2: báo hỏng ngay, không xóa khung đang có của khách', hu[:2] == [1, 1] and not hu[2] and 'KHÔNG MỞ ĐƯỢC' in hu[3], hu)
     K.viec(xx({'id': k['id'], 'viec': 'mo'}))
     crm('xu-ly')
     kt('Mở lại được', 'reverse_proxy' in open(P('etc/caddy/khach/hoasen.caddy'), encoding='utf-8').read() and K.ds(xx({}))['ds'][0]['tt'] == 'chay')

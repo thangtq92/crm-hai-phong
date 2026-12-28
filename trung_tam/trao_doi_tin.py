@@ -5,9 +5,11 @@ import secrets
 
 from . import chan_don, nen, thong_bao
 from . import trao_doi as T
-from . import trao_doi_du_an
+from . import trao_doi_bao as B
+from . import trao_doi_du_an, trao_doi_ngoai
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 from .trao_doi_anh import anh_gui
+from .trao_doi_chuong import bao_nhac
 from .trao_doi_ghim import cac_tin
 
 TRANG = 40
@@ -41,6 +43,8 @@ def _xem(uid, tid):
 def ds(x):
     """Tin của một phòng, cũ trước mới sau. ?p=; truoc= hoặc sau=<mã tin> để xem thêm; quanh=<mã tin> để nhảy tới một tin."""
     p = T.trong_phong(x.user['id'], so_nguyen(x.q.get('p'), 'Cuộc trò chuyện'))
+    if x.q.get('truoc_nap') != '1':  # truoc_nap=1: trình duyệt tải sẵn, người dùng chưa mở phòng này
+        B.thay(x.user['id'], p['id'])
     dau = f'SELECT * FROM tc_tin t WHERE t.phong_id=? AND {T.CHINH} AND {T.CON_}'
 
     def lay(them, sap, *ts):
@@ -76,11 +80,12 @@ def chu_de(x):
 
 @route('GET', '/tt/api/tc/chu-de-cua-toi')
 def chu_de_cua_toi(x):
-    """Các chủ đề tôi tham gia, có trả lời mới nhất lên trước."""
+    """Các chủ đề tôi tham gia, có trả lời mới nhất lên trước. da=<dự án đang mở>: bỏ nhóm của dự án khác."""
     uid, (_, t) = x.user['id'], thong_bao.trang(x.q)
-    ds_ = rows(x.db.execute(f"""SELECT c.goc_id,MAX(t.id) cuoi,SUM(t.id>c.doc_den AND t.tk_id IS NOT c.tk_id AND t.xoa='') chua FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id
+    bo = trao_doi_du_an.o_ngoai(uid, x.q.get('da'))
+    ds_ = rows(x.db.execute(f"""SELECT c.goc_id,MAX(t.id) cuoi,SUM(t.id>c.doc_den AND t.tk_id IS NOT c.tk_id AND t.xoa='') chua FROM tc_chu_de c CROSS JOIN tc_tin t ON t.goc_id=c.goc_id
         JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        WHERE c.tk_id=? AND {T.CON} GROUP BY c.goc_id ORDER BY cuoi DESC LIMIT 21 OFFSET ?""", (uid, (t - 1) * 20)))
+        WHERE c.tk_id=? AND {T.CON} AND p.id NOT IN({T.dau_hoi(bo)}) GROUP BY c.goc_id ORDER BY cuoi DESC LIMIT 21 OFFSET ?""", (uid, *bo, (t - 1) * 20)))
     con, ds_ = len(ds_) > 20, ds_[:20]
     ids = [r['goc_id'] for r in ds_]
     tin = {i['id']: i for i in T.xep_tin(rows(x.db.execute(f"SELECT * FROM tc_tin WHERE id IN({T.dau_hoi(ids + ids)})", ids + [r['cuoi'] for r in ds_])), uid)}
@@ -89,15 +94,16 @@ def chu_de_cua_toi(x):
 
 @route('GET', '/tt/api/tc/tim')
 def tim(x):
-    """Tìm không cần dấu trong mọi cuộc trò chuyện của tôi, hoặc chỉ trong phòng p."""
+    """Tìm không cần dấu trong mọi cuộc trò chuyện của tôi, hoặc chỉ trong phòng p. da=<dự án đang mở>: bỏ nhóm của dự án khác."""
     q = T.bo_dau(chuoi(x.q.get('q'), 80))
     if len(q) < 2:
         return {'ds': []}
     chan_don.qua(x.user['id'], 'tim')
     pid = T.trong_phong(x.user['id'], so_nguyen(x.q['p'], 'Cuộc trò chuyện'))['id'] if x.q.get('p') else 0
+    bo = [] if pid else trao_doi_du_an.o_ngoai(x.user['id'], x.q.get('da'))
     mau = '%' + re.sub(r'([\\%_])', r'\\\1', q) + '%'
     return {'ds': T.xep_tin(rows(x.db.execute(f"""SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        WHERE t.xoa='' AND t.kieu<>'dong' AND t.tim LIKE ? ESCAPE '\\' AND {T.CON} {'AND t.phong_id=?' if pid else ''} ORDER BY t.id DESC LIMIT 50""", (x.user['id'], mau, *([pid] if pid else [])))), x.user['id'])}
+        WHERE t.xoa='' AND t.kieu<>'dong' AND t.tim LIKE ? ESCAPE '\\' AND {T.CON} {'AND t.phong_id=?' if pid else ''} AND p.id NOT IN({T.dau_hoi(bo)}) ORDER BY t.id DESC LIMIT 50""", (x.user['id'], mau, *([pid] if pid else []), *bo))), x.user['id'])}
 
 
 @route('POST', '/tt/api/tc/xem')
@@ -113,18 +119,20 @@ def xem(x):
             d.execute('UPDATE tc_chu_de SET doc_den=? WHERE goc_id=? AND tk_id=?', (den, g['id'], uid))
             d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), g['id']))
             ai = {r[0] for r in d.execute('SELECT DISTINCT tk_id FROM tc_tin WHERE goc_id=? AND id<=? AND tk_id IS NOT NULL', (g['id'], den))}
-        T.danh_thuc(ai | {uid})
+        B.tra_roi(x, lambda: T.danh_thuc(ai | {uid}))
         _xong_nhac(uid, p['id'])
         return {'so': T.so_chua(uid)}
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
+    B.thay(uid, p['id'])
     chua = b.get('chua') is True
     cuoi = x.db.execute('SELECT COALESCE(MAX(id),0) FROM tc_tin WHERE phong_id=?', (p['id'],)).fetchone()[0]
     moi = min(den, cuoi) - int(chua)
     if chua or moi > p['doc_den']:
         with ghi() as d:
-            d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?),stt=? WHERE phong_id=? AND tk_id=?', (moi, moi, T.stt(d), p['id'], uid))
+            n = T.stt(d)
+            d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?),xem_stt=? WHERE phong_id=? AND tk_id=?', (moi, moi, n, p['id'], uid))
             ai = {r[0] for r in d.execute('SELECT DISTINCT tk_id FROM tc_tin WHERE phong_id=? AND id>? AND id<=? AND tk_id IS NOT NULL', (p['id'], min(moi, p['doc_den']), max(moi, p['doc_den'])))}
-        T.danh_thuc(ai | {uid})
+        B.tra_roi(x, lambda: T.danh_thuc(ai | {uid}, xem=n))
         if not chua:
             _xong_nhac(uid, p['id'])
     return {'so': T.so_chua(uid)}
@@ -150,22 +158,20 @@ def _nguoi_nhan_con(x, p):
             raise Loi('Người này không còn dùng CRM nên không nhận được tin')
 
 
-def bao_nhac(x, p, tid, nhac):
-    """Người được nhắc tên, người nhận tin riêng mà đang không mở CRM thì có thêm tin ở chuông và trên màn hình máy; người đang mở thì chat tự báo."""
-    mo = set(T.dang_mo())
-    if p['kieu'] == 'rieng':
-        kia = {int(i) for i in p['cap'].split(':')} - {x.user['id']} - mo
-        thong_bao.bao('nhac_ten', kia, f"{x.user['ten']} nhắn tin cho bạn", '', f"chat-nb?p={p['id']}&tin={tid}", 'Mở chat', 'Chat nội bộ', gop=f"tc:{p['id']}", nhieu=f"{x.user['ten']} gửi {{n}} tin cho bạn")
-        return
-    ai = set(nhac) - mo
-    if ai:
-        noi = f"nhóm {p['ten']}" if p['kieu'] == 'nhom' else 'tin nhắn riêng'
-        thong_bao.bao('nhac_ten', ai, f"{x.user['ten']} nhắc tên bạn trong {noi}", '', f"chat-nb?p={p['id']}&tin={tid}", 'Mở chat', 'Chat nội bộ', gop=f"tc:{p['id']}", nhieu='{n} tin nhắc tên bạn trong ' + noi)
+def _trich(uid, p, v):
+    """Mã tin được trả lời kèm trích dẫn: phải ở đúng phòng này, người gửi đang xem được, chưa thu hồi."""
+    if not v:
+        return None
+    g, pg = T.tin_cua(uid, so_nguyen(v, 'Tin'))
+    if pg['id'] != p['id'] or g['xoa'] or g['kieu'] == 'dong':
+        raise Loi('Tin bạn trả lời đã thu hồi. Bỏ phần trích dẫn rồi gửi lại')
+    return g['id']
 
 
 @route('POST', '/tt/api/tc/gui')
 def gui(x):
-    """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, khoa}. khoa: chuỗi ngẫu nhiên của trình duyệt, gửi lại cùng khóa thì không thành hai tin."""
+    """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, trich, khoa}. trich: tin được trả lời, hiện thành đoạn trích trên tin mới.
+    khoa: chuỗi ngẫu nhiên của trình duyệt, gửi lại cùng khóa thì không thành hai tin."""
     b, uid = x.body, x.user['id']
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
     khoa = khoa_gui(b.get('khoa'))
@@ -181,14 +187,15 @@ def gui(x):
         if pg['id'] != p['id'] or g['xoa'] or g['kieu'] == 'dong':
             raise Loi('Tin gốc đã thu hồi nên không trả lời được')
         goc = g['goc_id'] or g['id']
+    trich = _trich(uid, p, b.get('trich'))
     _qua_nhanh(uid, nd)
     with ghi() as d:
         if d.execute('SELECT 1 FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone():  # hai lượt gửi lại tới cùng lúc
             tid, nhac = d.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone()[0], []
         else:
-            tid, nhac = T.ghi_tin(d, p['id'], uid, nd, goc=goc, ca_nhom=goc and b.get('ca_nhom') is True, anh=anh_, khoa=khoa)
-    T.danh_thuc(T.nguoi_trong(p['id']))
-    bao_nhac(x, p, tid, nhac)
+            tid, nhac = T.ghi_tin(d, p['id'], uid, nd, goc=goc, ca_nhom=goc and b.get('ca_nhom') is True, anh=anh_, khoa=khoa, trich=trich)
+        trong = T.nguoi_trong(p['id'], d)
+    B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac)))
     return {'tin': _xem(uid, tid)}
 
 
@@ -204,7 +211,7 @@ def sua(x):
         with ghi() as d:
             cu = {r[0] for r in d.execute('SELECT tk_id FROM tc_nhac WHERE tin_id=?', (t['id'],))}
             d.execute('UPDATE tc_tin SET nd=?,sua=?,tim=?,stt=? WHERE id=?', (nd, bay_gio(), T.bo_dau(T.chu_thuong(nd)), T.stt(d), t['id']))
-            nhac = T.ghi_nhac(d, t['id'], nd, T.nguoi_trong(p['id'], d), x.user['id'])
+            nhac = T.ghi_nhac(d, t['id'], nd, T.nguoi_trong(p['id'], d), x.user['id'], t['trich_id'])
             if t['goc_id']:
                 d.executemany('INSERT OR IGNORE INTO tc_chu_de VALUES(?,?,?)', [(t['goc_id'], i, t['id'] - 1) for i in nhac])
             if t['kieu'] == 'viec':
@@ -234,13 +241,14 @@ def tha_icon(x):
             if co and t['kieu'] == 'viec':
                 viec_phan_hoi.tra_tin(d, t['id'], x.user['id'])
     if doi:
-        T.danh_thuc(T.nguoi_trong(p['id']))
+        B.tra_roi(x, lambda: T.danh_thuc(T.nguoi_trong(p['id'])))
     return {'tin': _xem(x.user['id'], t['id'])}
 
 
 @route('POST', '/tt/api/tc/chuyen')
 def chuyen(x):
-    """Chuyển tiếp tin id, hoặc các tin ds của một phòng (cũ trước mới sau), sang các phòng `phong` và người `nguoi`, kèm lời nhắn kem. khoa: như ở gui."""
+    """Chuyển tiếp tin id, hoặc các tin ds của một phòng (cũ trước mới sau), sang các phòng `phong` và người `nguoi`, kèm lời nhắn kem. khoa: như ở gui.
+    ra_ngoai=true: người gửi đã đồng ý đưa tin nội bộ sang phòng có người ngoài công ty."""
     from .trao_doi_phong import ds_nguoi, phong_rieng
     b, uid = x.body, x.user['id']
     ds_, p = cac_tin(uid, b, 20)
@@ -253,6 +261,7 @@ def chuyen(x):
     for i in noi:
         _nguoi_nhan_con(x, i)
     trao_doi_du_an.chuyen_duoc(p, ng, noi)
+    trao_doi_ngoai.chuyen_ra(p, noi, b.get('ra_ngoai') is True)
     kem = _loi_tin(b.get('kem'), True)
     khoa = khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(10)
     da = lambda d: [r[0] for r in d.execute('SELECT DISTINCT phong_id FROM tc_tin WHERE tk_id=? AND khoa>=? AND khoa<?', (uid, khoa + '-', khoa + '.'))]  # noqa: E731
@@ -275,7 +284,7 @@ def chuyen(x):
             if kem:
                 nhac.append((pid, *T.ghi_tin(d, pid, uid, kem)))
         ids = ids or da(d)
-    T.danh_thuc({i for pid in ids for i in T.nguoi_trong(pid)})
+    B.tra_roi(x, lambda: T.danh_thuc({i for pid in ids for i in T.nguoi_trong(pid)}))
     for pid, tid, ai in nhac:
         if ai:
             bao_nhac(x, T.trong_phong(uid, pid), tid, ai)
