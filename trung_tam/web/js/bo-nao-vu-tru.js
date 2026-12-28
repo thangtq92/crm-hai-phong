@@ -83,14 +83,14 @@ window.NaoVuTru = (khung, goi) => {
   /* ===== Gắn vào khung, dời khung, dọn ===== */
   const nhinThay = new IntersectionObserver(([x]) => { thay = x.isIntersecting; if (thay) dungLai(); });
   const quan = new ResizeObserver(() => { if (!khung.isConnected) { setTimeout(() => { if (song && !khung.isConnected) huy(); }, 1500); return; } const r = khung.getBoundingClientRect(); if (r.width > 1 && r.height > 1) { W = r.width; H = r.height; khoang = goi.khoang?.() || khoang; canVe(); } });
-  const huy = () => { if (!song) return; song = false; cancelAnimationFrame(hen); quan.disconnect(); nhinThay.disconnect(); document.removeEventListener('visibilitychange', dungLai); if (!gl.isContextLost()) { canh?.huy(); KC?.huy(); F?.K.huy(); KG.huy(); } cv.remove(); ten.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  const huy = () => { if (!song) return; song = false; khung.classList.remove('cho'); cancelAnimationFrame(hen); quan.disconnect(); nhinThay.disconnect(); document.removeEventListener('visibilitychange', dungLai); if (!gl.isContextLost()) { canh?.huy(); KC?.huy(); F?.K.huy(); KG.huy(); } cv.remove(); ten.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   const gan1 = () => { khung.append(cv, ten); const r = khung.getBoundingClientRect(); W = Math.max(2, r.width); H = Math.max(2, r.height); khoang = goi.khoang?.() || [0, 0]; quan.observe(khung); nhinThay.observe(khung); };
   gan1(); document.addEventListener('visibilitychange', dungLai);
   const hong = e => { window.baoLoi?.(e); if (song) { huy(); goi.mat?.(); } };
   const moDau = () => { co = true; khung.classList.remove('cho'); q = -.35; n = canh.N0; xa = 1.18; vao = 0; toi({ q: 0, n: canh.N0, xa: 1, lau: 1500 }); };
   let coAnh; const anh = new Image(); anh.onload = () => { if (!song) return; gl.bindTexture(gl.TEXTURE_2D, nep); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, anh); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); coAnh(); };
   const doiAnh = new Promise((r, x) => { coAnh = r; anh.onerror = () => x(new Error('Não 3D: không tải được ảnh nếp não')); }); anh.src = '/tt/img/nao-nep.jpg?v=2';
-  khung.classList.add('cho'); try { Promise.all([datCanh(goi.canh), doiAnh]).then(() => { if (song && canh) moDau(); }).catch(hong); } catch (e) { huy(); throw e; }
+  khung.classList.add('cho'); try { Promise.all([datCanh(goi.canh), doiAnh]).then(() => { if (song && canh && !co) moDau(); }).catch(hong); } catch (e) { huy(); throw e; }
   cv.doNet = () => ({ bac, khung: daVe, w: cv.width, h: cv.height }); // cho phép kiểm đo tốc độ
   let dau = '';
   const dat = d => {
@@ -99,7 +99,7 @@ window.NaoVuTru = (khung, goi) => {
   };
   return {
     vu: true, dat, bay, huy, song: () => song,
-    async doiCanh(ma) { if (await datCanh(ma)) { vao = YEN ? 1 : 0; reMuc = null; ten.hidden = true; if (co) { xa = 1.12; toi({ q: 0, n: canh.N0, xa: 1, lau: 1100 }); } dungLai(); } },
+    async doiCanh(ma) { if (await datCanh(ma)) { vao = YEN ? 1 : 0; reMuc = null; ten.hidden = true; if (co) { xa = 1.12; toi({ q: 0, n: canh.N0, xa: 1, lau: 1100 }); } else doiAnh.then(() => { if (song && canh && !co) moDau(); }, () => { }); /* đổi lúc cảnh đầu còn đang tải */ dungLai(); } },
     chuyen(khungMoi, goiMoi) {
       const tuTam = goi.tam?.id; quan.disconnect(); nhinThay.disconnect(); cancelAnimationFrame(hen); hen = 0; khung = khungMoi; goi = goiMoi; chay = null; re = chon = ''; reMuc = null; mo = null; keo = null; dau = ''; V = []; gan1();
       if (goi.canh !== C?.ma) this.doiCanh(goi.canh).catch(hong); this._ve = () => { vao = 0; const g = !goi.tam && tuTam && canh.gan(tuTam, true, khungHinh()); if (goi.tam) { const v = gocNhin || { q, n }; q = v.q; n = v.n; nh1 = [0, 0, 0]; xa = canh.VAO || 1; } else if (g) { xa = g.xa; nh1 = g.p; vao = .72; } gocNhin = null; toi({ q: 0, n: canh.N0, xa: 1, lau: 1300, em, lui: g ? tuTam : '' }); };
