@@ -20,7 +20,7 @@ Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấ
 | [[Chăm sóc khách]] | Khách của mình, không nhập tệp Excel |
 | [[Marketing]] | Nội dung, quảng cáo, nghiên cứu. Không thấy khách |
 
-Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video từ mẫu tới lúc có số](lam-video-phong-media).
+Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video ở Phòng Media](lam-video-phong-media).
 
 Dự án dịch vụ có bộ vai trò riêng, xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
 

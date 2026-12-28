@@ -34,7 +34,7 @@ Các bước còn lại:
 | [[Nhân viên làm]] | Chỉ thấy phần được giao, gửi duyệt |
 | [[Kế toán]] | Xem tiến độ, không sửa |
 
-Màn [[Phòng Media]] để làm video cho khách lúc đầu chỉ Quản lý dự án thấy. Vai khác cần dùng thì bật trong [Phân quyền](ai-xem-duoc-gi), cách làm xem bài [Làm video từ mẫu tới lúc có số](lam-video-phong-media).
+Màn [[Phòng Media]] để làm video cho khách lúc đầu chỉ Quản lý dự án thấy. Vai khác cần dùng thì bật trong [Phân quyền](ai-xem-duoc-gi), cách làm xem bài [Làm video ở Phòng Media](lam-video-phong-media).
 
 ## Lập kế hoạch và giao người làm
 
