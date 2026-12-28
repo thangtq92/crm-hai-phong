@@ -1,0 +1,40 @@
+# Kiểm sớm trên Linux mỗi lần đẩy nhánh. Không thay bước gộp trên Windows (viec.py gop chạy trọn bộ).
+# Kho riêng chỉ có một số phút miễn phí mỗi tháng, mỗi phần tính tròn lên từng phút: giữ ít phần, trong mỗi phần chạy nhiều bộ cùng lúc.
+name: Kiểm
+
+on:
+  push:
+    branches: ['viec/**', main]
+    paths-ignore: ['*.md']  # chỉ đổi ghi chú ở gốc kho (ví dụ lịch sử Golive) thì khỏi chạy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:  # nhánh việc: đẩy lần mới thì bỏ lần đang chạy dở. main thì chạy trọn từng lần
+  group: kiem-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem:
+    name: ${{ matrix.phan }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        phan: [loi-an-cung, loi-msmile, trung-tam]
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.14.4'  # đúng bản của máy chủ, như PY_MAY_CHU trong ban-cat/chot.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '22'
+      - run: python -X utf8 -B ban-cat/kiem_linux.py ${{ matrix.phan }}
