@@ -32,7 +32,7 @@ cho | Đơn của bạn | Đơn nào đang chờ, đơn nào đã duyệt.
 :::hinh ns-don-gui Phiếu tính sẵn số ngày nghỉ và phép còn lại
 loai | [[Loại đơn]] | Chọn lại nếu lúc đầu chọn nhầm.
 tu | Từ ngày, đến ngày | Nghỉ một ngày thì để hai ô giống nhau.
-buoi | Cả ngày hay một buổi | Chỉ chọn được một buổi khi đơn có đúng một ngày.
+buoi | Cả ngày hay một buổi | Chỉ chọn được một buổi khi đơn có đúng một ngày và ca có nghỉ trưa.
 ly | [[Lý do]] | Nghỉ phép thì không bắt buộc. Các loại đơn khác phải ghi.
 tinh | Kết quả tính sẵn | Đơn này trừ mấy ngày công, phép còn lại bao nhiêu.
 gui | [[Gửi đơn]] | Đọc dòng tính sẵn rồi mới bấm.

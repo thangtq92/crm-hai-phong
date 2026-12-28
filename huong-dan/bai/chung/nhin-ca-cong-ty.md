@@ -5,8 +5,6 @@ tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, r�
 ai: giam_doc
 man: tong-quan, bao-sang, van-phong
 tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/web/js/bao-sang.js, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py
-man: tong-quan, bao-sang, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py, trung_tam/web/js/bao-sang.js
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -174,16 +172,6 @@ sua | [[Sửa mô tả]] | Chủ hệ thống và Giám đốc sửa cho đúng 
 :::luu-y
 Màn chỉ biết việc làm trên CRM. Người đang gọi điện, quay phim hay gặp khách mà không động tới CRM vẫn nằm ở Phòng chờ, nên hỏi trước khi kết luận. Đừng dùng màn này để chấm công, công tính ở Bảng công. Người gắn chữ "mẫu" chỉ hiện khi bạn bật [[Thêm vị trí mẫu]].
 :::
-
-## Xem Báo cáo sáng
-
-Từ {{trung_tam/bao_cao_sang.py:TU}} mỗi ngày làm việc, màn [[Báo cáo sáng]] có sẵn nhiều nhất {{trung_tam/bao_sang_chon.py:SO_VIEC}} việc cần quyết, xếp theo số tiền. Chủ hệ thống thấy mọi dự án, Giám đốc chỉ thấy dự án của mình. Bấm nút ở từng việc để mở đúng chỗ xử lý.
-
-- Việc ghi "Chưa chốt" là số còn đổi, ví dụ còn đơn chờ xác nhận. Xem lại số trước khi quyết.
-- Có dòng báo chưa lấy đủ số của dự án nào thì dự án đó có thể còn thiếu việc.
-- Máy chỉ nói chỗ nào đang lệch, không nói vì sao.
-
-Mặc định máy chỉ soạn để xem, không gửi gì. Chủ hệ thống muốn có thêm tin chuông thì chọn [[Tự gửi vào chuông]] ở ô [[Cách gửi]], và tắt riêng được từng dự án ở [[Dự án được xét]].
 
 ## Đặt mục tiêu để có cái so
 

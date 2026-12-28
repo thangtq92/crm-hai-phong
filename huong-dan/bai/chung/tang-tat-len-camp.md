@@ -70,7 +70,7 @@ Mở [[Tra cứu camp]]. Mỗi camp có kết quả Không ra đơn, Yếu, Đ�
 Mở [[Mẫu và theo dõi]]. Phần này chỉ hiện với người có quyền Tăng, tắt, lên camp. CRM chỉ ghi lại, không gửi lệnh nào sang Facebook.
 
 - [[Thử mẫu]]: đặt tên bài có mã hàng và số mẫu theo ví dụ ghi trên màn, để CRM tự nhận. Tên khác thì bấm [[Gắn mẫu]]. Bấm [[Tạo lần thử]], chọn {{du_an/msmile/mau_qc.py:SO_MAU[0]}} đến {{du_an/msmile/mau_qc.py:SO_MAU[1]}} mẫu và số đơn cần có. Bấm [[Bắt đầu]] thì tính từ ngày mai, và không đổi được mẫu, bài, số đơn nữa.
-- Kết quả: [[Chưa kết luận]] là chưa đủ số. [[Hòa]] là đủ đơn nhưng chênh lệch có thể do may rủi. [[Có mẫu hơn]] là một mẫu hơn rõ các mẫu còn lại.
+- Kết quả: [[Chưa kết luận]] là chưa đủ số. [[Hòa]] là đủ đơn nhưng chênh lệch có thể do may rủi. [[Có mẫu hơn]] là một mẫu hơn rõ các mẫu còn lại. Tài khoản nào chưa lấy đủ số thì CRM bỏ những ngày đó ra và ghi rõ bỏ mấy ngày.
 - [[Mẫu sắp nhàm]]: xem bài có tỷ lệ bấm giảm 3 ngày liền. CRM chưa có tần suất nên chưa kết luận mẫu nào sắp nhàm.
 - [[Làm theo lời khuyên]]: bấm [[Đã làm]], hoặc [[Không làm]] kèm lý do. Lời khuyên giống phần Quyết định ngày mai, chưa tính lãi thật.
 

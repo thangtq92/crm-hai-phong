@@ -24,6 +24,14 @@ Cần hỏi: ai được xem lãi thật từng đơn (đang chỉ người có 
 - Sổ lỗi, Nhật ký, Lịch sử Golive: ô tìm và lật trang chạy đúng.
 - Bảng công: ngày thiếu công không bị ngày lễ sắp tới che.
 - Bàn giao ca: người giao tiếp không giữ lại số khách của ca trước.
+- Sao lưu: nối Google Drive chạy được tới cùng, trước đây không bao giờ nối xong.
+- Khách thuê: cấp lại link kích hoạt thì màn hiện link mới.
+- Khách nhắn dồn sau khi bấm Xong vẫn được báo chờ, bấm Xong không bị tính bỏ sót.
+- Đơn hàng: bấm lại sau khi mất mạng không mất phần vừa sửa, hai người sửa thông tin giao không đè nhau. Đơn đổi size chép được nội dung.
+- Gợi ý nhập: không bỏ nhầm phiếu người khác vừa duyệt.
+- Mẫu quảng cáo: tài khoản lấy thiếu số thì chưa kết luận.
+- Đơn từ: xin nghỉ ngày đã quá hạn gửi thì báo rõ, không tự đổi sang ngày khác.
+- Dashboard, Lịch, Tổng quan dịch vụ, chuông: con số khớp danh sách mở ra.
 
 **Lỗi phát hiện, chưa sửa**
 - Lãi thật chưa nối sang Phòng Media và màn Tăng, tắt, lên camp, hai nơi đó vẫn ghi Chưa có lãi. Chờ quyết ai được xem.
