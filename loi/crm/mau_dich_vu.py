@@ -76,7 +76,7 @@ def tao(db, ql):
     mau_dv_mkt.tao(db, ql['id'], nv, duyet)
     for m in HOP_TAC:
         m.tao(db, ql['id'], nv)
-    return len(HM)
+    return db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]
 
 
 def xoa(db):

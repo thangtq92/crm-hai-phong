@@ -99,11 +99,11 @@ def dang_cho(x):
 
 def cham(x, nay):
     """Số ngày chậm tách theo bên, cộng từ mọi hạng mục: {khach, khach_viec, minh, minh_viec}.
-    Do khách: số ngày khách trả lời sau hạn của họ, gồm lần đang quá hạn. Do mình: số ngày phía mình xong sau hạn, đã trừ phần khách trễ ở chính hạng mục đó. Sai số: hạn đã được lùi vì khách trễ thì phần của mình bị tính thiếu."""
+    Do khách: số ngày khách trả lời sau hạn của họ, gồm lần đang quá hạn. Do mình: số ngày phía mình xong sau hạn, đã trừ phần khách trễ ở chính hạng mục đó. Phần của mình so với hạn gốc, nên lùi hạn không làm mất ngày trễ."""
     dk, a = dv.pham_vi(x)
     return one(x.db.execute(f"""SELECT COALESCE(SUM(k),0) khach,COALESCE(SUM(k>0),0) khach_viec,COALESCE(SUM(m),0) minh,COALESCE(SUM(m>0),0) minh_viec FROM(SELECT
         h.tre_khach+CAST(CASE WHEN h.tt=2 AND h.khach_han<>'' THEN MAX(0,julianday(?)-julianday(h.khach_han)) WHEN h.tt=0 AND h.ben='khach' AND h.han<>'' THEN MAX(0,julianday(?)-julianday(h.han)) ELSE 0 END AS INTEGER) k,
-        CASE WHEN h.ben='hp' AND h.han<>'' THEN MAX(0,CAST(julianday(CASE WHEN h.tt<2 THEN ? ELSE substr(COALESCE(NULLIF(h.duyet_luc,''),NULLIF(h.xong_luc,''),?),1,10) END)-julianday(h.han) AS INTEGER)-h.tre_khach) ELSE 0 END m
+        CASE WHEN h.ben='hp' AND h.han<>'' THEN MAX(0,CAST(julianday(CASE WHEN h.tt<2 THEN ? ELSE substr(COALESCE(NULLIF(h.duyet_luc,''),NULLIF(h.xong_luc,''),?),1,10) END)-julianday(COALESCE(NULLIF(h.han_goc,''),h.han)) AS INTEGER)-h.tre_khach) ELSE 0 END m
         FROM dv_hm h WHERE {dk})""", (nay, nay, nay, nay, *a)))
 
 

@@ -137,6 +137,64 @@ def doc_hm(db, user, cu, b, ten_khach):
     return d
 
 
+def doi_han(cu, moi):
+    """Các cột đổi theo khi hạn đổi. Lùi hoặc bỏ hạn thì giữ hạn gốc và đếm số lần lùi; kéo về bằng hoặc sớm hơn hạn gốc thì hạn mới là hạn gốc."""
+    goc = cu['han_goc'] or cu['han']
+    if not goc or cu['tt'] == 3:
+        return {}
+    if moi and moi <= goc:
+        return dict(han_goc='', lui=0)
+    if cu['han'] and (not moi or moi > cu['han']):
+        return dict(han_goc=goc, lui=cu['lui'] + 1)
+    return {}
+
+
+# Hạn dùng để tính số ngày trễ trong báo cáo: hạn gốc nếu đã lùi. {h} là 'h.' hoặc trống
+HAN_TINH = "COALESCE(NULLIF({h}han_goc,''),{h}han)"
+
+
+def tre_ngay(h, nay):
+    """Số ngày phía mình trễ so với hạn gốc, đã trừ số ngày khách trễ. Việc khách làm, việc không có hạn thì 0."""
+    goc, het = h['han_goc'] or h['han'], nay if h['tt'] < 2 else (h['duyet_luc'] or h['xong_luc'] or nay)[:10]
+    if h['ben'] == 'khach' or not goc:
+        return 0
+    return max(0, (dt.date.fromisoformat(het) - dt.date.fromisoformat(goc)).days - h['tre_khach'])
+
+
+def ten_hai_ben(db, h, xem_hd):
+    """Tên người phía khách và điều khoản của một hạng mục. Người không xem được hợp đồng thì không có điều khoản."""
+    ten = dict(db.execute('SELECT id,ten FROM dv_dt WHERE id IN(?,?)', (h['dt_lam'], h['dt_duyet'])).fetchall())
+    dk = one(db.execute('SELECT id,so,ten FROM dv_dk WHERE id=? AND bo=0', (h['dk_id'],))) if xem_hd else None
+    return {'dt_lam_ten': ten.get(h['dt_lam'], ''), 'dt_duyet_ten': ten.get(h['dt_duyet'], ''), 'dk': dk, 'so_vong': SO_VONG}
+
+
+def chon_hm(db, xem_hd):
+    """Người phía khách và điều khoản để chọn ở hộp Sửa hạng mục."""
+    return {'dt': [{'id': r['id'], 'ten': r['ten'], 'chuc': r['chuc'], 'duyet': bool(VAI[r['vai']][2]), 'lam': bool(VAI[r['vai']][3])} for r in ds_dt(db)], 'dk': ds_dk(db) if xem_hd else []}
+
+
+def ds_dk(db, dang_dung=False):
+    """Điều khoản còn dùng, tối đa 300. dang_dung: chỉ điều khoản đã gắn với hạng mục, cho bộ lọc."""
+    return rows(db.execute(f"""SELECT k.id,k.so,k.ten,k.ben FROM dv_dk k JOIN dv_hd c ON c.id=k.hd_id AND c.bo=0 WHERE k.bo=0
+        {'AND k.id IN(SELECT dk_id FROM dv_hm WHERE bo=0 AND dk_id IS NOT NULL)' if dang_dung else ''} ORDER BY k.hd_id,k.thu_tu,k.id LIMIT 300"""))
+
+
+# ---------- Gom danh sách hạng mục ----------
+# loại: (khóa của dòng, thứ tự các nhóm, tên nhóm). Tên trống thì màn tự đặt
+GOM = {'1': ('COALESCE(g.id,0)', 'g.id IS NULL, g.thu_tu, g.id', "''"),
+       'nguoi': ("CASE WHEN h.lam_id IS NOT NULL THEN 'u'||h.lam_id WHEN h.ben='khach' THEN 'k'||COALESCE(h.dt_lam,0) WHEN h.lam_ngoai<>'' THEN 'n' ELSE '0' END", '', "MAX(CASE WHEN h.lam_id IS NULL THEN h.lam_ngoai ELSE '' END)"),
+       'ben': ('h.ben', '', "''"), 'nhom': ("CASE h.nhom WHEN '' THEN '0' ELSE h.nhom END", '', 'h.nhom'),
+       'dk': ('COALESCE(h.dk_id,0)', '', "MAX((SELECT trim(k.so||' '||k.ten) FROM dv_dk k WHERE k.id=h.dk_id AND k.bo=0))")}
+
+
+def doc_gom(loai, xem_hd):
+    """(khóa, thứ tự, tên) của cách gom. Nhóm chưa có gì luôn ở cuối."""
+    if loai not in GOM or loai == 'dk' and not xem_hd:
+        raise Loi('Cách gom không hợp lệ')
+    khoa, xep, ten = GOM[loai]
+    return khoa, xep or f"{khoa} IN(0,'0'), {khoa}", ten
+
+
 def sang_khach(h, b):
     """Các cột đổi khi chuyển sang chờ khách duyệt."""
     nay = hom_nay()
