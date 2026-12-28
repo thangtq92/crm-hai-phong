@@ -45,6 +45,17 @@
   /* ---------- Ngăn kéo hồ sơ ---------- */
   let dang = null; // { id, dlg, doi, d, luot, tab, ls }
 
+  /* Nhắn khách c: lời mẫu của việc t (nếu có), hội thoại Page, Zalo, tin nhắn điện thoại. dong: đóng hộp trước khi sang màn khác. sau: chạy khi nhắn xong quay lại (điện thoại) */
+  App.nhanKhach = (nut, c, t, { dong, sau }) => {
+    const mau = t && loiNhan(t), ra = d => { App.choGoi(sau); if (d.startsWith('sms:')) location.href = d; else open(d, '_blank', 'noopener'); };
+    App.menu(nut, [
+      mau && { ten: 'Chép lời nhắn mẫu', icon: 'chep', lam: () => { const loi = App.dienLoi(mau, c), thieu = loi.match(/\[[^\]]+\]/); return chep(loi, thieu ? `Đã chép tin nhắn. Nhớ điền ${thieu[0]} trước khi gửi` : 'Đã chép tin nhắn'); } },
+      App.duocVao('tin-nhan') && { ten: 'Tìm hội thoại trên Page', icon: 'tim', lam: () => { dong(); App.diToi('tin-nhan', { q: c.phone }); } },
+      { ten: 'Mở Zalo của khách', icon: 'chat', lam: () => ra('https://zalo.me/' + c.phone) },
+      camUng() && { ten: 'Tin nhắn điện thoại', icon: 'goi', lam: () => ra('sms:' + c.phone) },
+    ]);
+  };
+
   App.moKhach = id => {
     id = Number(id);
     if (!id) return;
@@ -108,7 +119,7 @@
   /* Việc liên hệ đã tới hạn: gọi hoặc ghi kết quả lúc này là làm việc đó */
   const viecToiHan = d => d.viec.find(t => t.status === 'cho' && !VIEC_KHAC.includes(t.kind) && t.due <= homNay());
   const viecHen = d => d.viec.find(t => t.status === 'cho' && !VIEC_KHAC.includes(t.kind));
-  const loiNhan = t => t.milestone == null ? '' : ((App.meta.kich_ban[t.kind] || []).find?.(m => m.moc === t.milestone)?.loi || '');
+  const loiNhan = App.loiNhan = t => t.milestone == null ? '' : ((App.meta.kich_ban[t.kind] || []).find?.(m => m.moc === t.milestone)?.loi || '');
   const cacTab = d => [['tong', 'Tổng quan'], ['360', '360 độ'], ['lich-su', 'Lịch sử', d.lich_su_tong], ['don', 'Đơn hàng', d.don.length], ['viec', 'Việc', d.viec.length], ['su-co', 'Sự cố', d.su_co.length]];
 
   /* ---------- Đầu hồ sơ ---------- */
@@ -322,17 +333,7 @@
       tai: () => tai(S),
       menu: b => App.menu(b, cacThaoTac(S)),
       chep: () => chep(S.d.khach.phone, 'Đã chép số điện thoại'),
-      /* Nhắn: lời mẫu của việc đang chờ, hội thoại Page, Zalo, tin nhắn điện thoại */
-      nhan: b => {
-        const c = S.d.khach, t = S.d.viec.find(v => v.status === 'cho' && v.kind !== 'su_co'), mau = t && loiNhan(t);
-        const ra = d => { App.choGoi(() => S.lam('ghi')); if (d.startsWith('sms:')) location.href = d; else open(d, '_blank', 'noopener'); };
-        App.menu(b, [
-          mau && { ten: 'Chép lời nhắn mẫu', icon: 'chep', lam: () => { const loi = App.dienLoi(mau, c), thieu = loi.match(/\[[^\]]+\]/); return chep(loi, thieu ? `Đã chép tin nhắn. Nhớ điền ${thieu[0]} trước khi gửi` : 'Đã chép tin nhắn'); } },
-          App.duocVao('tin-nhan') && { ten: 'Tìm hội thoại trên Page', icon: 'tim', lam: () => { dong(); App.diToi('tin-nhan', { q: c.phone }); } },
-          { ten: 'Mở Zalo của khách', icon: 'chat', lam: () => ra('https://zalo.me/' + c.phone) },
-          camUng() && { ten: 'Tin nhắn điện thoại', icon: 'goi', lam: () => ra('sms:' + c.phone) },
-        ]);
-      },
+      nhan: b => App.nhanKhach(b, S.d.khach, S.d.viec.find(v => v.status === 'cho' && v.kind !== 'su_co'), { dong, sau: () => S.lam('ghi') }),
       hen: () => { const t = viecHen(S.d); return t ? App.doiLich(viecDay(t), sau) : lam['them-viec'](); },
       'trang-thai': () => App.doiTrangThai({ ...S.d.khach, so_don: S.d.mua.so_lan }, '', sau),
       goi: () => { const t = viecToiHan(S.d), q = { khach: S.id }; if (t) q.viec = t.id; dong(); App.diToi('tro-ly', q); },

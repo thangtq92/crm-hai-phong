@@ -37,6 +37,16 @@ def _loc(x, owner=None, kind=None):
     return dk, a
 
 
+def _loc_loai(loai, dk, a):
+    """Loại theo cách gộp của Lịch: giao hàng, sự cố nằm trong "khac"."""
+    if not loai:
+        return
+    if loai not in ('follow', 'cskh', 'goi', 'khac'):
+        raise Loi('Loại việc không hợp lệ')
+    dk.append("t.kind NOT IN('follow','cskh','goi')" if loai == 'khac' else 't.kind=?')
+    a += [] if loai == 'khac' else [loai]
+
+
 def _ds(x, dk, a, duoi=''):
     ds = rows(x.db.execute(COT + BANG + ' AND '.join(dk) + " ORDER BY t.due,t.gio='',t.gio,t.id" + duoi, a))
     for v in ds:
@@ -66,12 +76,7 @@ def danh_sach(x):
     if x.q.get('muc'):
         return _man_viec(x)
     dk, a = _loc(x, x.q.get('owner'), x.q.get('kind'))
-    loai = x.q.get('loai')  # loại theo cách gộp của Lịch: giao hàng, sự cố nằm trong "khac"
-    if loai:
-        if loai not in ('follow', 'cskh', 'goi', 'khac'):
-            raise Loi('Loại việc không hợp lệ')
-        dk.append("t.kind NOT IN('follow','cskh','goi')" if loai == 'khac' else 't.kind=?')
-        a += [] if loai == 'khac' else [loai]
+    _loc_loai(x.q.get('loai'), dk, a)
     tt = x.q.get('tt') or 'cho'
     if tt not in TRANG_THAI:
         raise Loi('Trạng thái việc không hợp lệ')
@@ -225,7 +230,8 @@ def viec_hom_nay(x):
 
 @route('GET', '/api/viec/thang', quyen='lich')
 def thang(x):
-    """Số việc chờ theo ngày và loại, trong một tháng (thang) hoặc từ tu đến den; qua_han = mọi việc trước hôm nay, không theo khoảng."""
+    """Số việc chờ theo ngày và loại, trong một tháng (thang) hoặc từ tu đến den; qua_han = mọi việc trước hôm nay,
+    hom_nay, sap_toi (7 ngày sau hôm nay): ba số này không theo khoảng."""
     if x.q.get('tu') or x.q.get('den'):
         tu, den = doc_ngay(x.q.get('tu'), 'Từ ngày'), doc_ngay(x.q.get('den'), 'Đến ngày')
         if not tu <= den <= cong_ngay(tu, 61):
@@ -247,26 +253,35 @@ def thang(x):
             # Giao hàng và sự cố gộp vào "khac"
             o[r['kind'] if r['kind'] in ('follow', 'cskh', 'goi') else 'khac'] += r['n']
         return kq
-    return {'ngay': dem('t.due', 't.due BETWEEN ? AND ?', [tu, den]),
-            'qua_han': dem("'x'", 't.due<?', [hom_nay()]).get('x') or dict(tong=0, follow=0, cskh=0, goi=0, khac=0)}
+    nay, trong = hom_nay(), lambda dieu_kien, *ts: dem("'x'", dieu_kien, ts).get('x') or dict(tong=0, follow=0, cskh=0, goi=0, khac=0)
+    return {'ngay': dem('t.due', 't.due BETWEEN ? AND ?', [tu, den]), 'qua_han': trong('t.due<?', nay), 'hom_nay': trong('t.due=?', nay),
+            'sap_toi': trong('t.due>? AND t.due<=?', nay, cong_ngay(nay, 7))}
 
 
-@route('POST', '/api/viec/doi', quyen=MAN_KHACH)
-def doi(x):
-    v = _lay_viec(x)
+def _duoc_doi(x, v):
+    """Việc này người gọi có được dời không; không được thì báo lý do. Dùng chung cho dời một việc và dời nhiều việc."""
     if v['status'] == 'tam_dung':
         raise Loi('Việc đang tạm dừng vì khách có sự cố chưa xử lý xong')
     if v['status'] != 'cho':
         raise Loi('Việc này đã được xử lý hoặc đã hủy')
     if v['kind'] == 'su_co' and not x.co('su_co_xong') and v['owner_id'] != x.user['id']:
         raise Loi('Việc xử lý sự cố do quản lý dời ngày', 403)
-    due = _ngay_toi(x.body.get('due'))
-    gio = doc_gio(x.body.get('gio')) if 'gio' in x.body else v['gio']
+
+
+def _ghi_doi(x, v, due, gio):
     if gio != v['gio']:
         sua(x.db, 'tasks', v['id'], dict(gio=gio))
     if due != v['due']:
         sua(x.db, 'tasks', v['id'], dict(due=due, so_lan_doi=v['so_lan_doi'] + 1))
         rules.ghi(x.db, v['customer_id'], x.user['id'], 'he_thong', f"Dời việc [{v['title']}]: {ngay_vn(v['due'])} → {ngay_vn(due)}")
+
+
+@route('POST', '/api/viec/doi', quyen=MAN_KHACH)
+def doi(x):
+    v = _lay_viec(x)
+    _duoc_doi(x, v)
+    due = _ngay_toi(x.body.get('due'))
+    _ghi_doi(x, v, due, doc_gio(x.body.get('gio')) if 'gio' in x.body else v['gio'])
     return {'ok': True}
 
 

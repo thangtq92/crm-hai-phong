@@ -33,6 +33,9 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/viec/dem | | {can_lam, qua_han (quản lý: cả đội; sale: của mình), cd_v (đổi khi cài đặt đổi ⇒ tải lại /api/meta), hom_nay, quản lý: xin_giam, sao_luu_loi; sale: diem_moi} |
 | GET /api/viec/hom_nay | owner (mặc định: sale=mình; quản lý= tất cả nếu trống) | {qua_han:[viec], hom_nay:[viec], sap_toi:[viec 3 ngày tới], xong: số việc xong hôm nay, chua_giao: số khách chưa có người phụ trách (sale=0)}. Thêm goi=1 (Trợ lý cuộc gọi): {ds, tong, qua_han, hom_nay, hen_sau, xong, tong_loc}, ba số giữa cộng lại bằng tong; loc=qua_han, hom_nay, hen_sau chỉ lọc ds và tong_loc |
 | GET /api/viec/thang | thang=YYYY-MM,owner,kind | {ngay:{'YYYY-MM-DD':{tong,follow,cskh,goi,khac}}} việc 'cho' |
+| GET /api/viec/tuan | tu,owner,loai (follow, cskh, goi, khac),moi=6 (≤20) | {ngay:{'YYYY-MM-DD':[viec]}} đủ 7 ngày từ `tu`, mỗi ngày tối đa `moi` việc 'cho'. Số đủ lấy ở viec/thang |
+| GET /api/viec/ma | tu,den,owner,loai | {ids (≤300, việc cũ trước), tong}: mọi việc 'cho' theo bộ lọc của Lịch, để chọn cả danh sách |
+| POST /api/viec/doi_loat | ids (≤300),due,rai=1 (số ngày rải ≤14),nghi_cn (bỏ Chủ nhật),xem (chỉ tính thử) | {xong, giu, bo_gio, bo_qua:[{id,ten,vi}], ngay:[{ngay, co, them}]}. Rải theo việc sẵn có của từng người, việc trễ lâu nhất làm trước. Luật như viec/doi |
 | POST /api/viec/doi | id,due | dời ngày (≥ hôm nay), ghi activity |
 | POST /api/viec/them | customer_id,title,due | kind 'khac'; khách dnc ⇒ lỗi |
 | POST /api/viec/huy | id | chỉ goi/follow/cskh/khac |
@@ -123,7 +126,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 - **me** thêm `vai_tro` (tên), `quyen[]`. **meta** thêm `vai_tro:[{id,ten,mo_ta}]`, users có `sale` (được chia khách).
 - GET /api/vai_tro, POST /api/vai_tro/luu {id?,ten,mo_ta,quyen[]}, POST /api/vai_tro/xoa {id}: chỉ role quanly. Vai trò đang có người thì không xóa.
 - **khach**: thêm `nhom, xep, dem, chi_id, loc=qua_han|hom_nay|khong_lich`; trả thêm `gia_tri, tam_dung`. `khach/xem` trả 20 dòng lịch sử gần nhất + `lich_su_tong`; đủ thì GET /api/khach/lich_su {id, loai, trang, moi_trang}. `xuat/khach` theo bộ lọc đang bật. GET /api/nhap/mau: tệp mẫu.
-- **bang**: `giai_doan, xep, moi_trang, status+bo_qua` (tải thêm một cột). **viec/thang**: thêm `tu, den`, trả `qua_han`.
+- **bang**: `giai_doan, xep, moi_trang, status+bo_qua` (tải thêm một cột). **viec/thang**: thêm `tu, den`, trả `qua_han, hom_nay, sap_toi` (7 ngày sau hôm nay), cùng dạng `{tong,follow,cskh,goi,khac}`, không theo khoảng.
 - **viec** `?muc=can_lam|qua_han|sap_toi|xong&kind&owner&trang&moi_trang`: danh sách một trang kèm số đếm. **viec/hom_nay** `?goi=1` cho Trợ lý cuộc gọi. **giam** không kèm customer_id: các phiếu đang chờ (quyền `don_giam`).
 - **don**: trả thêm `tre, chua_thu, tien_chua_thu, trang, khach`, nhận `khach=<id>`. Xem một đơn: `App.xemDon({...don, dnc}, xong)`.
 - **diem**: nhận `trang, moi_trang`; khi có trang trả thêm `chung, theo_thang, thang, kem`; `tb` thêm `tc[10]`. **su_co** có phân trang, `tong`. **nhat_ky** thêm `tu, den, moi_trang`.
@@ -242,7 +245,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | tien-trinh.js | tien-trinh, 'Tiến trình', cot | `App.doiTrangThai(khach, status, xong?)` xác nhận/ghi lý do khi cần rồi gọi API |
 | tro-ly.js | tro-ly, 'Trợ lý cuộc gọi', goi; nhận q.khach, q.viec (id việc) | |
 | don.js | don, 'Đơn hàng', don | `App.taoDon(khach, xong?)` (khach đầy đủ), `App.capNhatDon(don, xong?)` |
-| lich.js | lich, 'Lịch chăm sóc', lich | `App.doiLich(viec, xong?)` |
+| lich.js, lich-hop.js | lich, 'Lịch chăm sóc', lich | `App.doiLich(viec, xong?)`, `App.themViec(ngay, xong)`; trong gói Lịch: `App.Lich.moViec / doiLoat` |
 | cham-diem.js | cham-diem, 'Chấm điểm', diem | |
 | bao-cao.js | bao-cao, 'Báo cáo', bieudo | |
 | cham-lai.js | cham-lai, 'Hiệu quả chăm lại', lap | |
