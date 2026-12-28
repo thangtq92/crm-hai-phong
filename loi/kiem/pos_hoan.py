@@ -149,6 +149,11 @@ def kiem(t):
     ok('nhân viên không xem được của người khác qua bộ lọc', ma_don(xem(s2, owner=t.id1)) == [str(cu2['id'])] and xem(s2, q='0915000001')['tong'] == 0)
     ok('phiếu cũng theo khách của mình; phiếu chưa nối đơn chỉ quản lý thấy', [e['so'] for e in xem(s1, tab='phieu')['ds']] == ['7101'] and xem(s2, tab='phieu')['tong'] == 0 and xem(tab='phieu', q='7103')['tong'] == 1
        and xem(s1, tab='phieu', q='7103')['tong'] == 0 and xem(s1, tab='san')['tong'] == 1 and xem(s2, tab='san')['tong'] == 0)
+    la = lambda: xem(tab='phieu', q='7103')['ds'][0]
+    truoc = la()
+    t.sql('INSERT INTO chan_so(phone,created) VALUES(?,?)', truoc['phone'], '2026-01-01')
+    ok('phiếu chưa nối khách mà số đã từ chối liên hệ thì không cho gọi', truoc['phone'] and (truoc['dnc'], la()['dnc']) == (0, 1), truoc)
+    t.sql('DELETE FROM chan_so WHERE phone=?', truoc['phone'])
 
     # ---------- Báo cáo ----------
     st, d = ql.get(P + '/bao_cao', **kho)
