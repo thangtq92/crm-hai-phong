@@ -221,6 +221,8 @@ def kiem(t):
     s2.post('chat/xong', id='h-am', mo=True)
     ok('mở lại được', 'h-am' in ds(s2))
 
+    _khach_cho(t, q, ds)
+
     # ---------- AI ----------
     ok('chưa bật AI thì không đọc', s1.post('chat/doc_ai', id='h-nong')[0] == 400 and g.ai == [])
     x = s1.get('chat/xem', id='h-nong')[1]
@@ -288,3 +290,78 @@ def kiem(t):
     q("UPDATE chat_tin SET luc='2020-01-01T00:00:00' WHERE hoi_id='h-nhieu'")
     ql.post('chat/cai/bat', bat=False)
     ok('tin quá hạn giữ thì tự xóa', cho(lambda: q("SELECT COUNT(*) FROM chat_tin WHERE hoi_id='h-nhieu'")[0][0] == 0, 15))
+
+
+def _khach_cho(t, q, ds):
+    """Khách chờ trả lời: số gửi Trung tâm, gợi ý giao cho ai, nút Giao."""
+    import datetime as dt
+    import sqlite3
+
+    from crm import bao_tin, cho_khach, du_an, noi_bo
+    if 'chat' not in du_an.D['ket_noi']:  # quyền xem tin nhắn chỉ có ở dự án khai chat, phần dưới gọi thẳng hàm nên thử ở dự án đó
+        return t.ok('dự án không khai chat thì không gửi phần khách chờ', 'cho' not in _tat_ca(t, bao_tin))
+    ok, ql, s1, s2 = t.ok, t.ql, t.s1, t.s2
+    luc = lambda phut: (dt.datetime.now() - dt.timedelta(minutes=phut)).isoformat(timespec='seconds')  # noqa: E731
+
+    def doc(fn):
+        d = sqlite3.connect('file:' + t.db_path.replace('\\', '/') + '?mode=ro', uri=True, timeout=10)
+        d.row_factory = sqlite3.Row
+        try:
+            return fn(d)
+        finally:
+            d.close()
+
+    def hoi(ma, nhan, *tin, loai='INBOX', xong=''):
+        kh, sh = [p for p, b in tin if b == 'khach'], [p for p, b in tin if b == 'shop']
+        cho = [p for p in kh if not sh or p < min(sh)]
+        q('INSERT INTO chat_hoi(id,page_id,loai,ten,nhan,khach_luc,cho_tu,dot_tu,xong_luc,cap_nhat,can_tai) VALUES(?,?,?,?,?,?,?,?,?,?,0)', ma, 'p1', loai, 'Khách ' + ma, nhan, luc(min(kh)), luc(max(cho)) if cho else '', luc(max(kh)), xong, luc(min(kh)))
+        for i, (p, b) in enumerate(tin):
+            q('INSERT INTO chat_tin(id,hoi_id,luc,ben,ten) VALUES(?,?,?,?,?)', f'{ma}-{i}', ma, luc(p), b, 'x')
+    cu = q('SELECT id,cho_tu FROM chat_hoi')
+    q("UPDATE chat_hoi SET cho_tu=''")  # chỉ xét các khách thêm ở đây
+    hoi('w1', None, (40, 'khach'), (38, 'khach'))
+    hoi('w2', None, (30, 'khach'), (29, 'may'))
+    hoi('w3', t.id1, (20, 'khach'))
+    hoi('w4', t.id2, (50, 'khach'), (45, 'shop'))
+    hoi('w5', None, (60, 'khach'), xong=luc(55))
+    hoi('w6', None, (60, 'khach'), loai='COMMENT')
+    kq = doc(lambda d: bao_tin.tat_ca(d, {}))
+    c = kq['cho']
+    ok('gửi Trung tâm đúng khách đang chờ, kèm người phụ trách, không kèm tên khách', {r[0]: r[2] for r in c['ds']} == {'w1': None, 'w2': None, 'w3': t.id1} and 'Khách w' not in json.dumps(c, ensure_ascii=False) and not kq['hong'], c)
+    ok('quản lý nhận tin chờ lâu, không bị tính là người trực tin nhắn', {t.id1, t.id2} <= set(c['sale']) and not set(c['truong']) & {t.id1, t.id2} and c['truong'] and not set(c['sale']) & set(c['truong']) and kq['nhan']['cho_lau'] == c['truong'], c)
+    nay, truoc = dt.date.today().isoformat(), (dt.date.today() - dt.timedelta(days=1)).isoformat()
+    lu = {r[0]: r[1:] for r in doc(lambda d: noi_bo.cho_tra_loi(d, None, {'tu': truoc, 'den': nay}))['ds'] if r[0].startswith('w')}
+    ok('lượt chờ tính từ tin đầu, tin tự động không phải trả lời, bấm Xong là hết lượt', set(lu) == {'w1', 'w2', 'w3', 'w4', 'w5'} and lu['w4'][1] and not lu['w1'][1] and not lu['w2'][1] and lu['w5'][2] and (dt.datetime.fromisoformat(lu['w1'][0]) < dt.datetime.now() - dt.timedelta(minutes=39)), lu)
+    ok('khoảng ngày quá dài bị từ chối', _loi(lambda: doc(lambda d: noi_bo.cho_tra_loi(d, None, {'tu': '2026-01-01', 'den': '2026-06-01'}))))
+    ok('gợi ý: ít khách chờ trước, bằng nhau thì ít khách hôm nay, chia đều dần', cho_khach.goi_y(4, [1, 2, 3], {1: (1, 1), 2: (0, 5), 3: (0, 2)}) == [3, 2, 1, 3] and cho_khach.goi_y(2, [], {}) == [None, None])
+    ok('sale không xem, không giao được', s1.get('chat/cho')[0] == 403 and s1.post('chat/giao', id='w1', uid=t.id1)[0] == 403)
+    st, d = ql.get('chat/cho', ca=f'{t.id1},{t.id2}')
+    ok('khách chưa ai phụ trách, chờ lâu nhất trước, gợi ý người trong ca giữ ít hơn', st == 200 and [r['id'] for r in d['ds']] == ['w1', 'w2'] and d['ds'][0]['goi_y'] == t.id2 and d['tong'] == 2, d)
+    ok('chỉ gợi ý người đang trong ca, không ai trong ca thì để trống', {r['goi_y'] for r in ql.get('chat/cho', ca=str(t.id1))[1]['ds']} == {t.id1} and {r['goi_y'] for r in ql.get('chat/cho')[1]['ds']} == {None})
+    ok('xem gợi ý không tự giao', not q("SELECT 1 FROM chat_hoi WHERE id IN('w1','w2') AND nhan IS NOT NULL"))
+    ok('giao cho người không nhận khách bị từ chối', ql.post('chat/giao', id='w1', uid=c['truong'][0])[0] == 400 and ql.post('chat/giao', id='khong-co', uid=t.id1)[0] == 404)
+    ok('giao được, người kia hết thấy', ql.post('chat/giao', id='w1', uid=t.id2)[0] == 200 and q("SELECT nhan FROM chat_hoi WHERE id='w1'")[0][0] == t.id2 and 'w1' not in ds(s1, loc='het') and 'w1' in ds(s2, loc='het'))
+    ok('đã có người nhận thì không giành', ql.post('chat/giao', id='w1', uid=t.id1)[0] == 409)
+    q("DELETE FROM chat_tin WHERE hoi_id LIKE 'w_'")
+    q("DELETE FROM chat_hoi WHERE id LIKE 'w_'")
+    for i, x in cu:
+        q('UPDATE chat_hoi SET cho_tu=? WHERE id=?', x, i)
+
+
+def _tat_ca(t, bao_tin):
+    import sqlite3
+    d = sqlite3.connect(t.db_path, timeout=10)
+    d.row_factory = sqlite3.Row
+    try:
+        return bao_tin.tat_ca(d, {})
+    finally:
+        d.close()
+
+
+def _loi(fn):
+    from crm.core import Loi
+    try:
+        fn()
+    except Loi:
+        return True
+    return False

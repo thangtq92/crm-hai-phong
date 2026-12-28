@@ -8,7 +8,7 @@ import os
 import sqlite3
 import time
 
-from . import anh, ban_do, bao_tin, core, du_an, giao_dien, ket_noi_api, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
+from . import anh, ban_do, bao_tin, cho_khach, core, du_an, giao_dien, ket_noi_api, kiem_so, mau_kho, nguon_so, quyen, rules, sao_luu, thanh_tich, toan_canh, van_phong, tang_toc
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 if du_an.DV:
     from . import dich_vu, dv_noi_bo
@@ -170,6 +170,14 @@ def tin(db, b, q):
     return bao_tin.tat_ca(db, moc if isinstance(moc, dict) else {})
 
 
+def cho_tra_loi(db, b, q):
+    """Các lượt khách nhắn chờ trả lời, để Trung tâm tính theo ca. Tối đa 31 ngày."""
+    tu, den = doc_ngay(q.get('tu'), 'Từ ngày'), doc_ngay(q.get('den'), 'Đến ngày')
+    if not tu <= den or core.cong_ngay(tu, 31) < den:
+        raise Loi('Khoảng ngày chưa đúng')
+    return {'ds': cho_khach.luot(db, tu, den) if 'chat' in du_an.D['ket_noi'] else []}
+
+
 def so_kiem(db, b, q):
     """Kết quả Kiểm tra dữ liệu, chỉ số đếm: không có tên dòng, mã đơn hay tên người. Chưa kiểm được thì so, tien là None.
     Phép đòi quyền xem giá vốn, chi phí thì không gửi tiền sang: Trung tâm không biết người xem có quyền đó ở dự án này không."""
@@ -263,7 +271,7 @@ def tang_toc_xem(db, b, q):
 
 
 DUONG = {('POST', '/noi-bo/tang-toc'): tang_toc_chay, ('GET', '/noi-bo/tang-toc'): tang_toc_xem, ('GET', '/noi-bo/mau'): mau, ('POST', '/noi-bo/mau/tao'): mau_tao, ('POST', '/noi-bo/mau/xoa'): mau_xoa, ('POST', '/noi-bo/sao-luu'): sao_luu_ngay, ('POST', '/noi-bo/tu-sua'): tu_sua, ('GET', '/noi-bo/bo-nho'): bo_nho, ('GET', '/noi-bo/noi-goc'): noi_goc, ('POST', '/noi-bo/bo-nho'): xoa_nho, ('GET', '/noi-bo/ket-noi'): ket_noi, ('GET', '/noi-bo/song'): song, ('GET', '/noi-bo/nguoi'): nguoi, ('GET', '/noi-bo/mk'): mk,
-         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin,
+         ('POST', '/noi-bo/nguoi'): luu_nguoi, ('GET', '/noi-bo/so-ngay'): so_ngay, ('GET', '/noi-bo/ban-do'): so_ban_do, ('GET', '/noi-bo/bao-tin'): tin, ('GET', '/noi-bo/cho-tra-loi'): cho_tra_loi,
          ('GET', '/noi-bo/toan-canh'): so_toan_canh, ('GET', '/noi-bo/van-phong'): viec_van_phong, ('GET', '/noi-bo/thanh-tich'): so_thanh_tich, ('GET', '/noi-bo/bay-ngay'): so_bay_ngay, ('GET', '/noi-bo/kiem-so'): so_kiem, ('POST', '/noi-bo/kiem-so'): chay_kiem}
 if du_an.DV:
     from . import dv_cong, dv_cong_bam

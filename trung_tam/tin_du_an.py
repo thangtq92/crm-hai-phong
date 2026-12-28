@@ -8,7 +8,7 @@ import logging
 import os
 from urllib.parse import quote
 
-from . import cai_dat_ht, du_an, nen, tep, thong_bao, trao_doi_ht
+from . import cai_dat_ht, cho_khach, du_an, nen, tep, thong_bao, trao_doi_ht
 from .nen import Loi, bay_gio, ghi, hom_nay, rows
 
 GIO = (0, 24) if os.environ.get('HP_TB_NHIP') else (7, 21)  # ngoài giờ này không hỏi; việc trong đêm gom lại báo một lần lúc 7 giờ sáng. Bài kiểm thì chạy cả ngày
@@ -65,8 +65,8 @@ def _dang_mo(ma, ten, t, ai):
     return {(khoa, tk) for tk in ai}
 
 
-def nhan(ma, ten, kq):
-    """Xử lý câu trả lời của một dự án."""
+def nhan(ma, ten, kq, chi_cho=False):
+    """Xử lý câu trả lời của một dự án. chi_cho: ngoài giờ hỏi, chỉ làm phần khách nhắn đang chờ, việc khác và mốc giữ nguyên tới sáng."""
     ng, con = _nguoi(ma), set()
     la = lambda t: t.get('loai') not in thong_bao.LOAI  # noqa: E731  dự án mới hơn Trung tâm: loại chưa biết thì bỏ qua
     ai = lambda t: {ng[i] for i in t['ai'] if i in ng} | (set(thong_bao.vai('chu')) if t.get('chu') else set())  # noqa: E731
@@ -75,10 +75,12 @@ def nhan(ma, ten, kq):
             con |= _dang_mo(ma, ten, t, ai(t))
     if not kq.get('hong'):  # có phần tính lỗi thì chưa chắc đã hết việc
         for r in rows(nen.db().execute('SELECT khoa,tai_khoan_id tk FROM tb_theo WHERE ma=?', (ma,))):
-            if (r['khoa'], r['tk']) not in con:
+            if (r['khoa'], r['tk']) not in con and (not chi_cho or r['khoa'] in cho_khach.KHOA):
                 with ghi() as d:
                     d.execute("UPDATE tb_tin SET doc=? WHERE tai_khoan_id=? AND gop=? AND doc=''", (bay_gio(), r['tk'], f"{ma}:{r['khoa']}"))
                     d.execute('DELETE FROM tb_theo WHERE ma=? AND khoa=? AND tai_khoan_id=?', (ma, r['khoa'], r['tk']))
+    if chi_cho:
+        return
     # Ghi mốc TRƯỚC khi báo: tắt máy giữa chừng thì thà sót một tin còn hơn báo đôi
     with ghi() as d:
         d.execute('INSERT OR REPLACE INTO tb_du_an VALUES(?,?,?)', (ma, json.dumps(kq['moc']), json.dumps(kq['nhan'])))
@@ -97,13 +99,16 @@ def soi():
     """Vòng nền gọi mỗi phút."""
     trong_gio = GIO[0] <= dt.datetime.now().hour < GIO[1]
     for r in rows(nen.db().execute('SELECT d.ma,d.ten,b.moc FROM du_an d LEFT JOIN tb_du_an b ON b.ma=d.ma WHERE d.bat=1 ORDER BY d.thu_tu,d.id')):
-        if not (trong_gio or r['moc'] is None) or not du_an.dang_chay(r['ma']):
+        chi_cho = not trong_gio and r['moc'] is not None
+        if chi_cho and not cho_khach.con_ca(r['ma']) or not du_an.dang_chay(r['ma']):
             continue
         try:
             kq = du_an.goi(r['ma'], 'GET', '/noi-bo/bao-tin?moc=' + quote(r['moc'] or '{}', safe=''), cho=15)
             if not trong_gio:  # dự án mới gặp lần đầu giữa đêm: chỉ ghi nhận ai nhận được loại nào, sáng mới báo
                 kq.update(tin=[], su_kien=[], dau_ngay=[])
-            nhan(r['ma'], r['ten'], kq)
+            if chi_cho or trong_gio:
+                cho_khach.them(kq, _nguoi(r['ma']), chi_cho)
+            nhan(r['ma'], r['ten'], kq, chi_cho)
         except Loi:
             pass  # đang khởi động, đang chậm: phút sau hỏi lại
         except (KeyError, TypeError, ValueError, AttributeError):

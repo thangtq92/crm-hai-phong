@@ -27,7 +27,7 @@ Cột đã có: `customers.anh`, `users.anh`, `users.gioi` ('nam'/'nu'/''), `san
 - Thêm loại mới: một dòng ở `LOAI`, luật ai nhận ở `nhan_duoc()` (`trung_tam/thong_bao.py`). Chuông, Cách nhận, luật chung tự có.
 - Chuông dùng chung: `loi/web/js/chuong.js`, `css/chuong.css`. Dữ liệu nằm ở Trung tâm; Trung tâm hỏng thì dự án vẫn chạy, chỉ thiếu số trên chuông.
 - Cài đặt chung: `trung_tam/cai_dat_ht.py`, đọc bằng `cai_dat_ht.lay()`. Thêm mức chọn mới ở `MAC_DINH` và `CHON`.
-- Tin của dự án (khách, đơn, quảng cáo, POS Cake): dự án tự tính ở `loi/crm/bao_tin.py`, tin riêng một dự án thì ghi đè `Luat.bao_tin` (mẫu: `du_an/msmile/bao_tin.py`). Trung tâm hỏi mỗi phút từ 7 tới 21 giờ qua GET `/noi-bo/bao-tin`, `trung_tam/tin_du_an.py` so với lần trước nên chỉ báo việc MỚI; hết việc thì tin tự thành đã đọc. Dự án chỉ đọc, không ghi gì.
+- Tin của dự án (khách, đơn, quảng cáo, POS Cake): dự án tự tính ở `loi/crm/bao_tin.py`, tin riêng một dự án thì ghi đè `Luat.bao_tin` (mẫu: `du_an/msmile/bao_tin.py`). Trung tâm hỏi mỗi phút từ 7 tới 21 giờ (ngoài giờ đó chỉ hỏi khách nhắn đang chờ khi còn người trực trong ca, `trung_tam/cho_khach.py`) qua GET `/noi-bo/bao-tin`, `trung_tam/tin_du_an.py` so với lần trước nên chỉ báo việc MỚI; hết việc thì tin tự thành đã đọc. Dự án chỉ đọc, không ghi gì.
 - Tóm tắt buổi sáng: `tin_du_an.tom_tat`, giờ gửi ở Cài đặt hệ thống, chỉ ngày làm việc theo ca và ngày lễ.
 - Không ghi tên, số điện thoại khách và số tiền lương vào thông báo.
 - Kiểm: `python -X utf8 -B trung_tam/kiem/thong_bao_kiem.py`; phần dự án: `cd loi`, `python -X utf8 -B kiem_tra.py bao_tin`.

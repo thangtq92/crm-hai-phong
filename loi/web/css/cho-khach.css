@@ -1,0 +1,7 @@
+/* Hộp Khách chờ ở màn Tin nhắn (cho-khach.js), tiền tố ck- */
+.ck-hop section + section { margin-top: 22px; } .ck-hop h3 { margin: 0 0 6px; } .ck-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; } .ck-dau h3 { margin: 0; }
+.ck-hop section > div > p { margin: 0 0 10px; } .ck-hop .bang + p { margin: 12px 0 0; font-size: var(--chu-nho); }
+.ck-ds { margin: 0; padding: 0; list-style: none; } .ck-ds li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--vien); } .ck-ds li > div:first-child { flex: 1; min-width: 0; } .ck-ds p { margin: 2px 0 0; font-size: var(--chu-nho); }
+.ck-ds b { display: inline-block; max-width: 60%; vertical-align: bottom; } .ck-lau { margin-left: 10px; font-size: var(--chu-nho); color: var(--chu-mo); white-space: nowrap; } .ck-lau.lau, .ck-sot { color: var(--do); font-weight: 600; }
+.ck-giao { display: flex; flex: none; gap: 8px; } .ck-giao select { width: 230px; min-width: 0; }
+@media (max-width: 860px) { .ck-ds li { display: block; } .ck-giao { margin-top: 8px; } .ck-giao select { flex: 1; width: auto; } }

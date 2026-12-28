@@ -228,7 +228,7 @@
       let d = await hoi(), mo = null, hop = null, luot = 0, luotX = 0, veLuc = Date.now(), popK = '';
       const nhoURL = () => { const p = Object.fromEntries(Object.entries({ ...S, loc: S.loc === 'het' ? '' : S.loc, moi_trang: '', trang: S.trang > 1 ? S.trang : '', id: dienThoai() ? '' : S.id }).filter(e => e[1])); history.replaceState(null, '', '#' + MAN + (Object.keys(p).length ? '?' + new URLSearchParams(p) : '')); };
       const RAIL = [['het', icon('chat'), 'Tất cả hội thoại'], ['tiem', h_('sao'), 'Khách tiềm năng'], ['nguoi', icon('nguoi'), 'Lọc theo người phụ trách'], ['bl', h_('bl'), 'Lọc bình luận'], ['tin', h_('thu'), 'Lọc tin nhắn'], ['co', icon('goi'), 'Lọc có số điện thoại'], ['khong', h_('khongSo'), 'Lọc chưa có số điện thoại'], ['cho', h_('gio'), 'Lọc chưa trả lời'], ['ngay', icon('lich'), 'Lọc theo khoảng thời gian'], ['qc', h_('loa'), 'Lọc theo quảng cáo']];
-      ve(el, html`<div class="tnk"><div class="dau"><div class="tnk-ve"><button type="button" class="nut" data-ve-crm title="Quay lại CRM" aria-label="Quay lại CRM">${icon('trai')}Về CRM</button><h1>Tin nhắn khách</h1></div><div class="nhom-nut"><select data-page aria-label="Page"></select><button type="button" class="nut" data-bao-may></button>${App.co('cd_du_lieu') ? html`<button type="button" class="nut" data-cai>${icon('caidat')}Cài đặt</button>` : ''}</div></div>
+      ve(el, html`<div class="tnk"><div class="dau"><div class="tnk-ve"><button type="button" class="nut" data-ve-crm title="Quay lại CRM" aria-label="Quay lại CRM">${icon('trai')}Về CRM</button><h1>Tin nhắn khách</h1></div><div class="nhom-nut"><select data-page aria-label="Page"></select><button type="button" class="nut" data-bao-may></button>${App.co('khach_giao') ? html`<button type="button" class="nut" data-cho-khach>${icon('dong_ho')}Khách chờ</button>` : ''}${App.co('cd_du_lieu') ? html`<button type="button" class="nut" data-cai>${icon('caidat')}Cài đặt</button>` : ''}</div></div>
         <div data-nhac></div>
         <div class="tnk-ba"><nav class="tnk-rail" aria-label="Lọc hội thoại">${RAIL.map(([k, i, t]) => html`<button type="button" data-ray="${k}" aria-label="${t}" data-chu-goi="${t}">${i}<b class="so" data-so="${k}" hidden></b></button>`)}</nav>
           <div class="tnk-ds"><div class="tnk-tim"><span class="tnk-o-tim">${icon('tim')}<input type="search" data-tim placeholder="Tìm tên, số, nội dung" aria-label="Tìm hội thoại" value="${S.q}"></span><div class="tnk-o-the" data-o-the></div></div><div data-dang-loc></div><div class="tnk-ds-than" data-ds></div></div>
@@ -309,6 +309,7 @@
       on(el, 'change', '.phan-trang [name=moi]', s => doiLoc({ moi_trang: +s.value }));
       on(el, 'change', '[data-page]', s => doiLoc({ page: s.value }));
       $('[data-tim]', el).addEventListener('input', tre(e => doiLoc({ q: e.target.value.trim() }), 350));
+      const moCho = ngay => App.moChoKhach({ ngay, sau: () => tai().catch(() => { }) }); on(el, 'click', '[data-cho-khach]', () => moCho()); if (q.ca && App.co('khach_giao')) moCho(q.ca);
       on(el, 'click', '[data-cai]', () => moCai(() => tai().catch(() => { })));
       on(el, 'click', '[data-bao-may]', batBaoMay);
       const moHop = async () => {

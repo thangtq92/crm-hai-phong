@@ -48,7 +48,7 @@ Con số ghi "đề xuất" là mức khởi đầu, phải đo trên dữ liệ
 
 ### TL-03. Chia khách mới (tối đa mức 3)
 - **Khi nào:** khách để lại số hoặc nhắn tin mà chưa có người phụ trách.
-- **Có sẵn:** nhắc khách chờ quá 30 phút (`CHO_NHAN`); người đang trong ca từ chấm công; nút nhận hội thoại.
+- **Có sẵn:** nhắc khách mới chờ quá 15 phút (`CHO_NHAN`); khách nhắn tin quá 5 phút báo người trong ca, quá 15 phút báo trưởng nhóm; gợi ý giao cho ai và nút Giao ở màn Tin nhắn, mục Khách chờ (mức 1, `crm/cho_khach.py`); nút nhận hội thoại.
 - **Luật:** chỉ chia người đang trong ca và được nhận khách. Ưu tiên người đang giữ ít khách chờ nhất; bằng nhau thì tới lượt. Tỷ lệ chốt chỉ điều chỉnh tối đa 20% để người mới vẫn có khách.
 - **Chuyển người:** 5 phút chưa mở thì chuyển người kế, tối đa 2 lần, sau đó báo trưởng nhóm. Khách cũ luôn về người đang chăm.
 - **Đo:** số phút tới lần trả lời đầu, tỷ lệ chốt, độ đều giữa các người.
