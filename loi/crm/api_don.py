@@ -133,7 +133,7 @@ def ds_don(x):
     can_lam = don_so.can_lam(x.db, *l.goc)
     hinh = don_so.hinh(x.db, *l.goc) if x.q.get('hinh') == '1' else None
     if x.q.get('chi_id'):  # chọn mọi đơn đang lọc để xử lý hàng loạt
-        ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', 'moi', True, 500, 0)
+        ids = don_so.lay_trang(x.db, dk, a, ds_nhom, so['tong'], loc == 'tre', x.q.get('xep') or '', x.q.get('giam') != '0', 500, 0)  # đúng thứ tự bảng đang xếp
         tt_don = dict(x.db.execute('SELECT id,status FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps(ids),)).fetchall())
         return {'ds': [{'id': i, 'status': tt_don[i]} for i in ids]}
     tong = so['tong']
