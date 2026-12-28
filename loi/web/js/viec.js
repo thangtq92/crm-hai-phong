@@ -105,9 +105,9 @@
       };
 
       ve(el, html`${d.sao_luu_loi ? html`<div class="nhac do viec-nhac" role="alert">${icon('canh')}<span>${d.sao_luu_loi}</span></div>` : ''}
-        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1>${het || quyet.so || chuaLich ? html`<div class="viec-cu">${het ? html`<div class="viec-nv">${chon('owner', dsSale(loc.owner), maSale(loc.owner), { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}
+        <div class="dau viec-dau-trang"><h1>Việc hôm nay</h1><div class="viec-cu">${het ? html`<div class="viec-nv">${chon('owner', dsSale(loc.owner), maSale(loc.owner), { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' })}</div>` : ''}
           ${quyet.so ? html`<button type="button" class="nut viec-mo-q" data-mo-quyet>Cần bạn quyết ${dem(quyet.so)}</button>` : ''}
-          ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}</div>` : ''}</div>
+          ${chuaLich ? html`<a class="nut viec-chua" href="#khach?loc=khong_lich${loc.owner ? '&owner=' + loc.owner : ''}" title="${d.chua_lich} khách còn chăm nhưng chưa có việc nào tiếp theo">${icon('lich')}${fmt.so(d.chua_lich)} khách chưa có lịch</a>` : ''}<button type="button" class="nut" data-sau-mua>Chăm sau mua</button></div></div>
         ${!MUC.some(m => n[m[0]]) ? '' : Tam.nhom({ thuoc: 'data-muc', dang: muc, nhan: 'Xem việc theo hạn', ds: MUC.map(([khoa, ten, icon, mau]) => ({ khoa, ten, icon, mau: khoa === 'qua_han' && !n[khoa] ? 'xam' : mau, so: n[khoa], phu: PHU[khoa], chay: 'viec-' + khoa })) })}
         <div class="dc-dai" data-dai-chan hidden></div>
         ${ke || coLoai ? html`<div class="viec-tren ${ke ? 'co-ke' : ''}">
@@ -167,6 +167,7 @@
           else { dong?.(); App.lamMoi(); }
         }));
       };
+      on(el, 'click', '[data-sau-mua]', () => App.moSauMua());
       on(el, 'click', '[data-mo-quyet]', () => {
         const h = App.modal({ tieuDe: 'Cần bạn quyết', huongDan: 'viec.quyet', rong: 'nho', than: html`<div class="viec-quyet">${quyet.than}</div>` });
         ganQuyet(h, h.dong);

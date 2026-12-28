@@ -1278,6 +1278,7 @@
           gio.forEach((g, i) => { if (g.cb) return; const ban = kho.get(g.ma).gia; $(`[data-so="${i}"]`, dlg).textContent = g.so_luong; $(`[data-thanh="${i}"]`, dlg).textContent = fmt.tien(giaG(g) * g.so_luong) + (giaG(g) !== ban ? `, đang bán ${fmt.tien(ban)}/${DV}` : ''); });
           const slGio = gio.reduce((a, g) => a + g.so_luong, 0), oDaChon = $('.don-da-chon', dlg);
           hien(oDaChon, slGio); $('b', oDaChon).textContent = `${sd ? 'Trong đơn' : 'Đã chọn'} ${fmt.so(slGio)} ${DV}`; $('span', oDaChon).textContent = fmt.tien(d.con);
+          if (!sd) App.banKem(dlg, gio, kho, them);
           const theoMa = {}; for (const g of gio) theoMa[g.ma] = (theoMa[g.ma] || 0) + g.so_luong;
           $$('[data-combo]', dlg).forEach((b, i) => b.setAttribute('aria-pressed', String(gio.length > 0 && !cbs.size && [...new Set([...Object.keys(theoMa), ...Object.keys(combo[i].dong)])].every(ma => (combo[i].dong[ma] || 0) === (theoMa[ma] || 0)))));
           veNhacGia(); if (App.dayBat()) veTon();

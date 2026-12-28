@@ -31,6 +31,12 @@ def mua_lai():
     return n if n in MOC_CSKH else min(MOC_CSKH, key=lambda m: (abs(m - 45), m))
 
 
+def mua_lai_da_chon():
+    """Mốc mời mua lại dự án đã chọn thật; None khi chưa chọn hoặc mốc đó đã bỏ. Nơi không được đoán thay thì dùng hàm này."""
+    n = _qt().get('mua_lai')
+    return n if n in MOC_CSKH else None
+
+
 def moc_mua_lai():
     """Các số mốc mà việc tới hạn thì khách vào kỳ mua lại: mốc đang dùng, và mốc cũ đã bỏ mà việc đã giao còn mang số đó."""
     return [mua_lai(), *sorted({45, _qt().get('mua_lai', 45), *_qt().get('mua_lai_cu', [])} - set(MOC_CSKH))]
@@ -164,6 +170,8 @@ def luu(b):
     doi += [f'{ten}: {c} → {m}' for ten, c, m in (('Mời mua lại', f'ngày {cu_ml}', f'ngày {ml}'), ('Hỏi lại khách đã mua', dinh_ky(), qt['dinh_ky']),
                                                   ('Hỏi lại khách chưa mua', hoi_lai(), qt['hoi_lai'])) if c != m]
     doi += ['Sửa lời nhắn mẫu'] if doi_loi else []
+    if not doi and b.get('chon') is True and mua_lai_da_chon() is None:  # nút Dùng ngày ... ở Chăm sau mua: chọn thật đúng mốc đang mặc định
+        doi = [f'Mời mua lại: chọn ngày {ml}']
     if not doi:
         return ''
     khai.update({KHOA[bo]: {str(n): t for n, t in ds_moi[bo].items()} for bo in BO}, quy_trinh=qt)

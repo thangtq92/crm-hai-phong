@@ -4,7 +4,6 @@ pos_ton chỉ giữ số lúc này nên những ngày trước khi có bảng d�
 """
 from . import core
 from .core import bay_gio, cong_ngay
-from .nguon.pk_kho import chua_nhap
 
 GIU = 62       # ngày giữ lại
 DU_LUOT = 48   # lượt đọc trong ngày thì mới dám nói cả ngày hết hàng: 10 phút một lượt, tức chừng 8 giờ
@@ -14,6 +13,12 @@ core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS pos_ton_ngay(ngay TEXT NOT NULL, bt TEXT NOT NULL, co INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(ngay, bt));
 CREATE TABLE IF NOT EXISTS pos_ton_luot(ngay TEXT PRIMARY KEY, so INTEGER NOT NULL DEFAULT 0);
 """
+
+
+def chua_nhap(db):
+    """Cửa hàng không quản kho ở POS Cake: có mẫu hàng mà mọi kho đều 0, không có gì đang đặt mua hay hoàn về. Số 0 đó là chưa nhập, không phải hết hàng."""
+    r = db.execute('SELECT COUNT(*), COALESCE(SUM(an=0 AND (ban>0 OR that>0 OR dat>0 OR ve>0 OR giao>0)),0), COALESCE(SUM(an),0) FROM pos_ton').fetchone()
+    return bool(r[0]) and not r[1] and not r[2]
 
 
 def ghi(db):

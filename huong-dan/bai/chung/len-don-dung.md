@@ -4,7 +4,7 @@ hoi: Làm sao để đơn không sai giá, sai địa chỉ?
 tom: Chọn khách, chọn món, để CRM tính ưu đãi, rồi đọc lại đơn cho khách trước khi lưu.
 ai: sale, cskh
 man: don
-tep: loi/web/js/don.js, loi/crm/api_don.py, loi/crm/du_an.py
+tep: loi/web/js/don.js, loi/web/js/ban-kem.js, loi/crm/ban_kem.py, loi/crm/api_don.py, loi/crm/du_an.py
 tiep: khach-xin-giam-gia, so-hay-hoan
 ---
 Đơn sai một số nhà hay một mức giá là mất tiền ship và mất khách. Phiếu lên đơn kiểm giúp bạn từng phần trước khi lưu.
@@ -27,6 +27,8 @@ dan | [[Dán tin nhắn của khách]] | Dán nguyên đoạn khách nhắn, CRM
 combo | Chọn combo | Chạm một lần là đủ các món trong combo, giá ưu đãi tự tính.
 mon | Chọn món lẻ | Chạm vào món để thêm vào đơn.
 :::
+
+Chọn món xong, có khi hiện thêm dòng [[Khách hay lấy cùng]]. Đó là những món được mua chung ít nhất {{loi/crm/ban_kem.py:DU}} đơn, và nhiều hơn hẳn mức tình cờ. Hỏi khách một câu, khách ưng thì bấm vào món đó để thêm. Không thấy dòng này nghĩa là chưa đủ đơn để gợi ý.
 
 ## Bước 2: Kiểm địa chỉ, tiền, đọc lại cho khách
 
