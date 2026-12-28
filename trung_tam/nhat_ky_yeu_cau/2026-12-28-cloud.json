@@ -813,10 +813,10 @@
   "nhom": "golive",
   "tt": "dang",
   "hoi": "Làm để bỏ máy",
-  "ket_qua": "Đã viết và thử xong phần máy chủ tự lấy bản mới, nút duyệt trong CRM, quay lại bản trước. Chưa cài lên máy chủ thật.",
+  "ket_qua": "Đã viết và thử xong phần máy chủ tự lấy bản mới, nút duyệt trong CRM, quay lại bản trước, thử tấn công bằng dữ liệu bịa 111 phép không lọt. Chưa cài lên máy chủ thật.",
   "loai_vd": "cho",
-  "van_de": "Bộ thử tấn công còn cần dữ liệu mẫu chỉ có trên máy. Thiếu kết quả này thì máy chủ không mời duyệt bản nào.",
-  "giai_phap": "Tự sinh dữ liệu mẫu để chạy bộ thử trên GitHub, rồi mới cài một lần lên máy chủ.",
+  "van_de": "Cài lên máy chủ cần khóa vào máy chủ, hiện chỉ có trên máy của chủ dự án.",
+  "giai_phap": "Đưa bản này lên một lần cuối từ máy và cài luôn, sau đó không cần máy nữa.",
   "tien_trinh": [
    {
     "ten": "Phần trên máy chủ, thử trọn vòng",
@@ -828,7 +828,7 @@
    },
    {
     "ten": "Thử tấn công trên GitHub",
-    "luc": ""
+    "luc": "2026-12-28T23:17"
    },
    {
     "ten": "Cài lên máy chủ, bạn duyệt",

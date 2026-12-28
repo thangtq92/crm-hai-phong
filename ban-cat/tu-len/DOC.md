@@ -4,7 +4,7 @@ Chủ dự án yêu cầu ngày 28/12/2026. **Chưa cài lên máy chủ thật.
 
 ## Đường đi của một bản
 1. Mã vào `main` trên GitHub, kèm `BAN-TIEP.md`: dòng đầu `# 3.82: tóm tắt`, sau đó đủ bốn phần như `LICH-SU-GOLIVE.md`.
-2. GitHub chạy bộ kiểm (`.github/workflows/kiem.yml`). Mọi phần đạt thì `ghi_so.py` ghi kết quả vào `refs/kiem/<mã>`.
+2. GitHub chạy bộ kiểm và thử tấn công (`.github/workflows/kiem.yml`). Đẩy riêng mỗi tệp `.md` thì GitHub không chạy, nên `BAN-TIEP.md` phải vào `main` cùng lượt với mã. Mọi phần đạt thì `ghi_so.py` ghi kết quả vào `refs/kiem/<mã>`.
 3. Máy chủ xem GitHub 3 phút một lần bằng khóa chỉ đọc (`tu_len.py xem`). Bản đủ điều kiện thì hiện ở Sức khỏe hệ thống, thẻ Lịch sử Golive.
 4. Người duyệt bấm Duyệt đưa lên và nhập mật khẩu. CRM ghi một tệp yêu cầu, `tu_len.py lam` kiểm lại từ đầu, đóng gói, chạy `len.sh`. Hỏng thì tự về bản cũ.
 
@@ -21,7 +21,7 @@ Không nằm trong `main`; chưa kiểm đạt; chưa đủ 79 phép thử tấn
 Chép vào một thư mục trên máy chủ: `cai.sh`, `tu_len.py`, `tl_chung.py`, `len.sh`, `quay-lai.sh`, `sao-luu/sao-luu-crm`. Chạy `bash cai.sh thangtq92/crm-hai-phong`. Lần đầu lệnh in ra khóa công khai: dán vào GitHub, Settings, Deploy keys, không tích Allow write access, rồi chạy lại. Cài xong bản CRM đang chạy vẫn giữ nguyên.
 
 ## Còn thiếu trước khi bỏ được máy
-- Bộ thử tấn công (`ban-cat/ra-soat`) và mở mọi màn (`xem-man.py`) chạy trên GitHub: cần dữ liệu mẫu tự sinh. Chưa có thì máy chủ không mời duyệt bản nào.
+- Mở mọi màn bằng trình duyệt (`xem-man.py`) chưa chạy trên GitHub, máy chủ không đòi bước này. Bộ thử tấn công đã chạy được bằng dữ liệu bịa (`ban-cat/ra-soat/chay-linux.sh`).
 - Bản có đổi khai báo dự án vẫn phải làm bằng `len.cmd --cau-hinh`.
 - Ai gộp vào `main`: chủ dự án quyết. Hiện cloud vẫn không được gộp.
 - Chuyển các lịch tự chạy trên máy cá nhân.

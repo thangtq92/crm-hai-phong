@@ -52,17 +52,39 @@ jobs:
       - id: kiem
         run: python -X utf8 -B ban-cat/kiem_linux.py ${{ matrix.phan }}
 
+  # Thử tấn công trên dữ liệu bịa sinh tại chỗ. Tốn phút nên chỉ chạy ở main, hoặc nhánh việc khi lời ghi commit có [tan-cong]
+  tan-cong:
+    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[tan-cong]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      kq: ${{ steps.thu.outputs.kq }}
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.14.4'
+      - id: thu
+        run: bash ban-cat/ra-soat/chay-linux.sh "$RUNNER_TEMP/scratchpad"
+
   # Mọi phần đạt thì ghi sổ vào refs/kiem/<mã>. Máy chủ chỉ mời duyệt bản có sổ này (ban-cat/tu-len).
-  # Chưa có số thử tấn công (tan_cong) thì máy chủ KHÔNG mời duyệt: bộ đó còn chờ dữ liệu mẫu, xem ban-cat/tu-len/DOC.md
   ghi-so:
     if: github.ref == 'refs/heads/main'
-    needs: kiem
+    needs: [kiem, tan-cong]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
     env:
+      TC: ${{ needs.tan-cong.outputs.kq }}
       SO: ${{ needs.kiem.outputs.loi_an_cung }} ${{ needs.kiem.outputs.loi_msmile }} ${{ needs.kiem.outputs.trung_tam }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - run: python3 -X utf8 -B ban-cat/tu-len/ghi_so.py "$GITHUB_SHA" $SO
+      - run: |
+          printf '%s' "$TC" > "$RUNNER_TEMP/tan-cong.json"
+          TAN_CONG="$RUNNER_TEMP/tan-cong.json" python3 -X utf8 -B ban-cat/tu-len/ghi_so.py "$GITHUB_SHA" $SO

@@ -23,6 +23,8 @@
 /ban-cat/ra-soat/*
 !/ban-cat/ra-soat/bao_mat.py
 !/ban-cat/ra-soat/tan_cong.py
+!/ban-cat/ra-soat/sinh_mau.py
+!/ban-cat/ra-soat/chay-linux.sh
 !/ban-cat/ra-soat/KE-HOACH-PENTEST.md
 !/ban-cat/chot.py
 !/ban-cat/viec.py
