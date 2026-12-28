@@ -13,7 +13,7 @@
     const m = max ?? Math.max(0, ...ds.map(d => d.so));
     return html`<ul class="ngang bc-khach-hang-ngang ${ds.some(d => d.mo) ? 'hai-dong' : ''}" style="--n:${ds.length}">${ds.map(d => {
       const mo = loai && App.co('khach') && (d.dem ?? d.so) > 0;
-      return html`<li class="${d.nhat ? 'nhat' : ''}"><span class="ten">${mo ? html`<button type="button" data-ds="${loai}" data-khoa="${d.khoa ?? d.ten}" data-ten="${d.ten}" title="Xem danh sách: ${d.ten}">${d.ten}</button>` : html`<span class="cat" title="${d.ten}">${d.ten}</span>`}${d.mo ? html`<small>${d.mo}</small>` : ''}</span>
+      return html`<li class="${d.nhat ? 'nhat' : ''}"><span class="ten">${mo ? html`<button type="button" data-ds="${loai}" data-khoa="${d.khoa ?? d.ten}" data-ten="${d.ten}" title="Xem danh sách: ${d.ten}">${d.nhan ?? d.ten}</button>` : html`<span class="cat" title="${d.ten}">${d.nhan ?? d.ten}</span>`}${d.mo ? html`<small>${d.mo}</small>` : ''}</span>
         <span class="thanh" aria-hidden="true"><i style="width:${BD.phan(d.so, m).toFixed(1)}%${d.mau ? ';background:' + d.mau : ''}"></i></span>
         <b class="so">${d.chu ?? BD.chu(dang, d.so)}${d.phu ? html`<small>${d.phu}</small>` : ''}</b></li>`;
     })}</ul>`;
@@ -101,7 +101,7 @@
       /* Dài quá 10 dòng thì chia trang, thanh vẫn so với mục nhiều nhất */
       const dai = (ds, loai) => cho => { const max = Math.max(...ds.map(x => x.so)); App.chiaTrang(cho, ds, p => thanh(p, { loai, max })); };
       const chiaKhoi = loai => {
-        const ds = d.chia[loai].map(x => ({ ten: x.ten, so: x.so, phu: it(nay.moi) ? '' : fmt.pt(x.so, nay.moi), mau: loai === 'nguon' ? loat.find(l => l.ten === x.ten)?.mau || BD.XAM : '' }));
+        const ds = d.chia[loai].map(x => ({ ten: x.ten, ...(loai === 'nguon' ? { nhan: App.oNguon(x.ten, { ds: d.chia.nguon.map(y => y.ten) }) } : {}), so: x.so, phu: it(nay.moi) ? '' : fmt.pt(x.so, nay.moi), mau: loai === 'nguon' ? loat.find(l => l.ten === x.ten)?.mau || BD.XAM : '' }));
         return ds.length > soDong() ? dai(ds, loai) : ds.length ? thanh(ds, { loai }) : rong('Chưa có khách mới trong kỳ này');
       };
       const ttTong = d.trang_thai.map((g, i) => ({ ten: g.ten, so: g.ds.reduce((t, x) => t + x[1], 0), mau: TT_MAU[i] }));

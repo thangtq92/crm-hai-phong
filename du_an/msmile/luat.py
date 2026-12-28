@@ -96,6 +96,10 @@ class Luat(Chung):
                 kq['tu_nguon'] = 'Bảng Doanh số cũ' if den <= cuoi else 'Bảng Doanh số cũ và CRM'
         return kq
 
+    def page_so(self, db):
+        from . import ads_that  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
+        return ads_that.so_page(db)
+
     def ban_theo_nguoi(self, db, tu, den):
         from . import toan_canh  # nạp muộn: tệp này cần các API lõi đã sẵn sàng
         return toan_canh.ban_theo_nguoi(db, tu, den)

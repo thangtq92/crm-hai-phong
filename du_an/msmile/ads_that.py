@@ -3,6 +3,7 @@
 Chưa dán khóa Facebook thì tạm dùng tiền chi theo chiến dịch mà POS Cake có. Có số Facebook rồi thì bỏ hẳn số tạm, không cộng hai nguồn.
 Báo cáo theo Google Sheet (bảng ads_ngay, ds_dong) không đụng tới."""
 import datetime as dt
+import json
 import logging
 import os
 import re
@@ -17,8 +18,9 @@ from crm.doanh_so import CHO_XN, TINH_TU
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
 
 from . import anh_qc, hang
-from .api_nap_ads import _ma
+from .api_nap_ads import KHOA_TEN_PAGE, _ma
 
+KHOA_PAGE_TAY = 'ms_ten_page'  # tên Page người dùng tự gõ
 GOC, QUYEN_NOI = '/api/ads/pos_fb', 'cd_du_lieu'
 LUI, DOC_LAI, NGAY_DEM = 30, 3, 28  # lần đầu lấy từng này ngày; mỗi giờ đọc lại 3 ngày; mỗi đêm đọc lại 28 ngày vì Facebook còn sửa số cũ
 CUNG_LUC = 4  # số tài khoản hỏi Facebook cùng lúc; nhiều hơn thì dễ bị Facebook giới hạn, máy chủ cũng ít bộ nhớ
@@ -52,6 +54,17 @@ def co_id(db):
 def ten_page(db):
     """{'Page 3': tên Page thật ở POS Cake}."""
     return {r['so']: r['ten'] for r in db.execute('SELECT so,ten FROM fb_page')}
+
+
+def ten_page_du(db, goc=None):
+    """{'Page 3': tên}, gộp ba nơi, nơi sau thắng: POS Cake (hoặc goc), Sheet, gõ tay."""
+    r = {k: json.loads(v) for k, v in db.execute('SELECT key,value FROM settings WHERE key IN (?,?)', (KHOA_TEN_PAGE, KHOA_PAGE_TAY))}
+    return (ten_page(db) if goc is None else goc) | r.get(KHOA_TEN_PAGE, {}) | r.get(KHOA_PAGE_TAY, {})
+
+
+def so_page(db):
+    """{tên Page: 3}. Tên thật ở POS Cake và tên gõ tay cùng chỉ về một số."""
+    return {t: int(s[5:]) for bang in (ten_page_du(db), ten_page(db)) for s, t in bang.items() if t and s[5:].isdigit()}
 
 
 def thieu_fb(db, tu, den):

@@ -33,7 +33,7 @@
     const camp = id => D.ds.find(c => c.id === id), cacBai = c => cay[c]?.nhom.flatMap(g => g.bai) || [];
 
     ve(vung('chinh'), html`<div class="nb-khung"><section class="nb-trai"><div class="loc nb-loc"><input type="search" name="tim" value="${F.tim}" placeholder="Tìm tên camp, mã hàng, Page" aria-label="Tìm tên camp, mã hàng, Page">
-        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Tất cả tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort(), '', { rong: 'Tất cả Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
+        ${chon('tk', [...new Set(D.ds.map(c => c.tk))].sort(), '', { rong: 'Tất cả tài khoản', nhan: 'Tài khoản' })}${chon('page', [...new Set(D.ds.map(c => c.page))].sort().map(p => [p, p ? App.tenPage(p) : 'Chưa rõ']), '', { rong: 'Tất cả Page', nhan: 'Page' })}${chon('ky', KY, F.ky, { nhan: 'Kết quả tính trong' })}${chon('xep', XEP, F.xep, { nhan: 'Sắp xếp' })}
         ${dienThoai() ? chon('tt', TT, F.tt, { nhan: 'Trạng thái camp' }) : html`<div class="tab" role="group" aria-label="Trạng thái camp">${TT.map(([k, t]) => html`<button type="button" data-tt="${k}" aria-pressed="${String(k === F.tt)}">${t}</button>`)}</div>`}</div><div data-ds></div></section>
       <aside class="khoi nb-phai" data-phai aria-label="Cách nhân bản"></aside></div><button type="button" class="nut chinh nb-day" data-xuong hidden></button>`);
     const oDs = vung('ds'), oPhai = vung('phai');
@@ -47,7 +47,7 @@
     const veNhom = g => html`<div class="nb-nhom"><div class="nb-nhom-dau">${tick('nhom', g.id, g.ten)}${icon('nb_nhom')}<b title="${g.ten}">${g.ten}</b>${tt(g)}<span class="mo">${g.bai.length} bài${g.ngan_sach ? `, ${gon(g.ngan_sach)}/ngày` : ''}</span><span class="dk-so">${soCamp(g)}</span></div><div class="nb-bai-ds">${g.bai.map(veBai)}</div></div>`;
     const veCamp = c => {
       const t = cay[c.id], m = mo.has(c.id), bai = cacBai(c.id);
-      return html`<div class="nb-dau">${tick('camp', c.id, c.ten)}<button type="button" class="nb-mo" data-mo="${c.id}" aria-expanded="${String(m)}">${icon('nb_mo')}${MS.anh(c.ma)}<span class="nb-ten"><b title="${c.ten}">${c.ten}</b><small>${c.tk}, ${c.page}${t ? `, ${t.nhom.length} nhóm, ${bai.length} bài, ${gon(t.ngan_sach)}/ngày${t.abo ? ' ở nhóm' : ''}` : ''}</small></span></button>
+      return html`<div class="nb-dau">${tick('camp', c.id, c.ten)}<button type="button" class="nb-mo" data-mo="${c.id}" aria-expanded="${String(m)}">${icon('nb_mo')}${MS.anh(c.ma)}<span class="nb-ten"><b title="${c.ten}">${c.ten}</b><small>${c.tk}, ${App.tenPage(c.page)}${t ? `, ${t.nhom.length} nhóm, ${bai.length} bài, ${gon(t.ngan_sach)}/ngày${t.abo ? ' ở nhóm' : ''}` : ''}</small></span></button>
           <div class="nb-kq">${(t || c).bat ? html`<span class="tt tot">Đang bật</span>` : html`<span class="tt">Đang tắt</span>`}<span class="so">Doanh số <b>${gon(c.dt)}</b></span>${soCamp(c)}</div>
           <div class="nb-dai">${t ? bai.slice(0, 8).map(a => mau(a, 'be')) : hong[c.id] ? '' : html`<span class="mo">Đang lấy mẫu…</span>`}${bai.length > 8 ? html`<span class="mo">+${bai.length - 8}</span>` : ''}</div></div>
         ${hong[c.id] ? html`<p class="nhac vang">${icon('canh')}<span>${hong[c.id]} <button type="button" class="nut be" data-doc-lai="${c.id}">Đọc lại</button></span></p>` : ''}

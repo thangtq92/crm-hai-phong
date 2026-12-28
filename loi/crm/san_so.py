@@ -151,6 +151,7 @@ def mo(db):
         db.execute("INSERT INTO so_dau(khoa,gt) VALUES('dau',?)", (dau,))
     lam_moi(db)
     db.execute('DELETE FROM don_nhom WHERE id NOT IN(SELECT nhom FROM don_so)')  # nhóm không còn đơn nào
+    page_so.cap(db)
 
 
-from . import don_so, khach_so  # noqa: E402,F401  hai sổ tự khai vào PHAN
+from . import don_so, khach_so, page_so  # noqa: E402,F401  tự khai vào PHAN, page_so phải đứng sau don_so

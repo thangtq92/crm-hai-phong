@@ -43,8 +43,7 @@ const Hinh = (() => {
   /* Tên gọi của khoảng đang xem và khoảng để so */
   const goiKy = (tu, den) => { const nay = homNay(); return tu !== den ? ['Kỳ này', 'Kỳ trước'] : tu === nay ? ['Hôm nay', 'Hôm qua'] : tu === congNgay(nay, -1) ? ['Hôm qua', 'Hôm kia'] : ['Ngày ' + fmt.ngayNgan(tu), 'Ngày trước đó']; };
   const coSo = t => t.doanh_thu || t.data_moi || t.so_don;
-  /* Tiền tròn đồng khi còn đủ chỗ, từ 1 tỷ thì viết gọn; rê chuột luôn thấy số đủ */
-  const tienVua = n => n >= 1e9 ? BD.tienGon(n) : fmt.tien(n);
+  const tienVua = BD.tienThe; /* thẻ viết gọn, số đủ nằm trong phần giải thích của thẻ */
   const pt = (a, b) => b ? Math.round(a / b * 100) : null;
   /* Kỳ dài thì gộp theo tuần cho đường nhỏ đỡ răng cưa */
   const nho = (ds, chia) => {
@@ -95,8 +94,8 @@ const Hinh = (() => {
 
   /* Bảng gọn dưới bục nhân viên và dưới dải nguồn khách: tên, doanh thu, hai cột số */
   const bang = (ten, cot, ds) => html`<table class="db-bang"><thead><tr><th>${ten}</th><th class="phai-chu">Doanh thu</th>${cot.map(c => html`<th class="phai-chu">${c}</th>`)}</tr></thead>
-    <tbody>${ds.map(x => html`<tr><td><div class="co-dd">${x.dd || ''}<div class="db-ten"><div class="cat" title="${x.ten}">${x.href ? html`<a href="${x.href}">${x.ten}</a>` : x.ten}</div></div></div></td>
-      <td class="phai-chu so" title="${fmt.tien(x.dt)}"><b>${BD.tienGon(x.dt)}</b></td>${x.o}</tr>`)}</tbody></table>`;
+    <tbody>${ds.map(x => html`<tr><td><div class="co-dd">${x.dd || ''}<div class="db-ten"><div class="cat" title="${x.ten}">${x.href ? html`<a href="${x.href}">${x.nhan ?? x.ten}</a>` : x.nhan ?? x.ten}</div></div></div></td>
+      <td class="phai-chu so" title="${fmt.tien(x.dt)}"><b>${BD.tienGon(x.dt)}</b>${x.tl ? html`<small>${x.tl}</small>` : ''}</td>${x.o}</tr>`)}</tbody></table>`;
 
   const nhanVien = (ds, k, ghi, pos = []) => {
     /* Người bán chỉ có tên ở POS, chưa nối với tài khoản CRM: vẫn xếp hạng theo tiền, không có số chốt và việc quá hạn */
@@ -109,14 +108,14 @@ const Hinh = (() => {
     }))) : co.length ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}</section>`;
   };
 
-  /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Tên dài xuống hàng chứ không cắt: nhiều nguồn chỉ khác nhau ở đuôi tên */
+  /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Logo thay tên; hai nguồn chung logo thì App.oNguon kèm tên gọn đủ để phân biệt */
   const nguon = (ds, k, ghi) => {
     const den = bc('hieu-qua', k), co = ds.filter(x => x.data_moi || x.doanh_thu).sort((a, b) => b.doanh_thu - a.doanh_thu || b.data_moi - a.data_moi), n = co.length > 6 ? 5 : co.length;
     const dau5 = co.slice(0, n).map((x, i) => ({ ...x, mau: Tam.MAU[i] })), con = co.slice(n), cong = c => con.reduce((t, x) => t + x[c], 0), tong = co.reduce((t, x) => t + x.doanh_thu, 0);
     const gop = con.length ? [{ name: `${con.length} nguồn khác`, doanh_thu: cong('doanh_thu'), data_moi: cong('data_moi'), chot: cong('chot'), mau: Tam.MAU[7] }] : [], hang = [...dau5, ...gop];
-    const dong = (x, mau) => ({ ten: x.name, dd: mau && Hinh.cham(mau), dt: x.doanh_thu, o: html`<td class="phai-chu so">${fmt.pt(x.doanh_thu, tong)}</td><td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>` });
-    return html`<section class="khoi db-nguon">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? html`${tong > 0 ? Hinh.dai(hang.map(x => ({ ten: x.name, so: x.doanh_thu, mau: x.mau }))) : ''}${bang('Nguồn', ['Tỷ trọng', 'Khách', 'Chốt'], hang.map(x => dong(x, x.mau)))}${
-      con.length ? html`<details><summary>Xem ${fmt.so(con.length)} nguồn khác</summary>${bang('Nguồn', ['Tỷ trọng', 'Khách', 'Chốt'], con.map(x => dong(x)))}</details>` : ''}` : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
+    const ten = co.map(x => x.name), dong = (x, mau) => ({ ten: x.name, nhan: x === gop[0] ? x.name : App.oNguon(x.name, { ds: ten }), dd: mau && Hinh.cham(mau), dt: x.doanh_thu, tl: fmt.pt(x.doanh_thu, tong), o: html`<td class="phai-chu so">${fmt.so(x.data_moi)}</td><td class="phai-chu so">${fmt.pt(x.chot, x.data_moi)}</td>` });
+    return html`<section class="khoi db-nguon">${dau('Nguồn khách', den, MUC['hieu-qua'], ghi)}${co.length ? html`${tong > 0 ? Hinh.dai(hang.map(x => ({ ten: x.name, so: x.doanh_thu, mau: x.mau }))) : ''}${bang('Nguồn', ['Khách', 'Chốt'], hang.map(x => dong(x, x.mau)))}${
+      con.length ? html`<details><summary>Xem ${fmt.so(con.length)} nguồn khác</summary>${bang('Nguồn', ['Khách', 'Chốt'], con.map(x => dong(x)))}</details>` : ''}` : html`<p class="mo">Chưa có số liệu</p>`}</section>`;
   };
 
   const pheu = (ds, k, ghi) => html`<section class="khoi">${dau('Phễu khách mới', bc('hieu-qua', k), MUC['hieu-qua'], ghi)}${ds[0].so ? Hinh.pheu(ds.map(b => ({ ten: b.name, so: b.so })), { cau: true }) : html`<p class="mo">Kỳ này chưa có khách mới</p>`}</section>`;
@@ -170,7 +169,7 @@ const Hinh = (() => {
         const lay = (ham, truong, du) => nen && !du && coSo(nen.tong) ? ham(nen[truong], tkNen, GHI, nen.nv_pos) : ham(nay[truong], tk, '', nay.nv_pos);
         ve(than, html`${rong ? html`<div class="nhac db-nhac db-rong">${icon('lich')}<span>${ten} chưa có đơn hay khách mới.${nen && coSo(nen.tong) ? ` Các khối bên dưới là số ${GHI}.` : ''}</span>${k === 'thang' ? '' : html`<button type="button" class="nut be" data-sang-thang>Xem tháng này</button>`}</div>` : ''}
           ${co('don') || co('khach') ? oChinh(dl, [ten, cu], tk) : ''}
-          <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b>${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
+          <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b title="${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}" data-du>${BD.tienThe(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
             ${coTien ? html`<div class="db-do"></div><div class="db-so-ngay"></div>` : trong(`${ten} chưa có doanh thu`)}</section>` : ''}
             ${co('viec') || co('don') ? canXuLy(can, tk) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>`);
         if (coTien && co('don')) veBieuDo($('.db-dt', than), dl, kieuNay());

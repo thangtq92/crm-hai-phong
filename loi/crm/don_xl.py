@@ -255,14 +255,14 @@ def kem(db, ds):
         x = l['xl'] or dict(goi_lan=0, goi_luc='', goi_boi=None, goi_ghi='', no_ghi='', no_hen='', kenh='', di_luc='')
         da, no = tien_don(d, p.get('da_tra'), p.get('cod'))
         d.update(mang=l['mang'], mang_ten=MANG.get(l['mang'], ''), sale_chot=p.get('nv') or nv.get(d['user_id']) or nv.get(d['created_by']) or '', kenh=l['kenh'], kenh_ten=KENH[l['kenh']], kenh_tay=int(bool(x['kenh'])),
-                 page_ten=l['page_ten'], quang_cao=p.get('quang_cao', ''), camp_ten=camp.get(d['id'], ''), di_luc=p.get('gui_luc') or x['di_luc'], da_ck=da, cod=no,
+                 page_ten=l['page_ten'], page_ma=l['page'], quang_cao=p.get('quang_cao', ''), camp_ten=camp.get(d['id'], ''), di_luc=p.get('gui_luc') or x['di_luc'], da_ck=da, cod=no,
                  so_don_mua=l['so_don'], tien_mua=l['tien'], hang_khach=dict(ma=l['hang'], ten=TEN_HANG[l['hang']]), canh_bao=l['canh'], hay_huy=l['huy'] if 'huy' in l['rui_ro'] else 0, ty_le_hoan=hoan.get(d['customer_id']),
                  goi=dict(tt=x.get('goi_tt', 'chua'), ten=GOI[x.get('goi_tt', 'chua')], lan=x['goi_lan'], luc=x['goi_luc'], boi=nv.get(x['goi_boi'], ''), ghi=x['goi_ghi']),
                  no_hang=dict(co=int(l['no']), ghi=x['no_ghi'] if l['no'] else '', hen=x['no_hen'] if l['no'] else ''),
                  the=[dict(ma=m, ten=THE[m], pos=int(m in l['the_pos'])) for m in l['the']])
 
 
-COT_KEM = ('mang', 'mang_ten', 'sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'hay_huy', 'ty_le_hoan', 'goi', 'no_hang', 'the')
+COT_KEM = ('mang', 'mang_ten', 'sale_chot', 'kenh', 'kenh_ten', 'kenh_tay', 'page_ten', 'page_ma', 'quang_cao', 'camp_ten', 'di_luc', 'da_ck', 'cod', 'so_don_mua', 'tien_mua', 'hang_khach', 'canh_bao', 'hay_huy', 'ty_le_hoan', 'goi', 'no_hang', 'the')
 
 
 # ---------- Ghi ----------

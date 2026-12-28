@@ -89,8 +89,10 @@ def loc_don(x):
     dk, a = theo_ma(dk0, a0)
     nhom = don_so.cong(x.db, dk, a)
     # Đếm đúng những đơn bấm vào sẽ thấy: lượt khách để lại số đứng tab riêng (xem tach bên dưới)
-    loc_moi = None if x.q.get('chi_id') and not loc_them else don_xl.dem(
-        (d[0], d[2]) for d in nhom if khach or x.q.get('q') or not don_pos.co() or bool(d[0]['de_so']) == (loc == 'de_so'))
+    loc_moi, thay = None, [d for d in nhom if khach or x.q.get('q') or not don_pos.co() or bool(d[0]['de_so']) == (loc == 'de_so')]
+    if loc_them or not x.q.get('chi_id'):
+        loc_moi = don_xl.dem((d[0], d[2]) for d in thay)
+        don_so.tien_kenh(loc_moi['kenh'], thay)
     if x.q.get('q'):  # tìm chữ tốn công: dò một lần, rồi đếm và lấy trang trên kết quả
         dk0, a0 = ['o.id IN(SELECT value FROM json_each(?))'], [json.dumps(_tim(x, dk0, a0))]
         dk, a = theo_ma(dk0, a0)

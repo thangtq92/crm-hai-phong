@@ -41,18 +41,18 @@
       }, moi = ngay.map(x => x.data_moi);
 
       const so = html`<div class="dai-so bc-tong-quan-so">${[
-        { ten: 'Doanh thu', so: fmt.tien(a.doanh_thu), doi: doiKy(a.doanh_thu, b.doanh_thu), tia: nho(ngay.map(x => x.doanh_thu)), chinh: true, href: den('doanh-so'), giai: `Đơn tạo trong kỳ, đã trừ giảm giá, gồm phí giao. Không tính đơn hủy, đơn hoàn và đơn cũ nhập từ tệp. Kỳ trước ${fmt.tien(b.doanh_thu)}` },
-        { ten: 'Đơn hàng', so: fmt.so(a.so_don), doi: doiKy(a.so_don, b.so_don), phu: a.so_don ? `TB ${fmt.tien(a.tb_don)}` : '', tia: nho(d.tia.so_don), href: den('doanh-so'), giai: `Đơn tạo trong kỳ, trừ đơn hủy, đơn hoàn. TB: trung bình mỗi đơn. Kỳ trước ${fmt.so(b.so_don)} đơn` },
+        { ten: 'Doanh thu', so: BD.tienThe(a.doanh_thu), doi: doiKy(a.doanh_thu, b.doanh_thu), tia: nho(ngay.map(x => x.doanh_thu)), chinh: true, href: den('doanh-so'), giai: `${fmt.tien(a.doanh_thu)}. Đơn tạo trong kỳ, đã trừ giảm giá, gồm phí giao. Không tính đơn hủy, đơn hoàn và đơn cũ nhập từ tệp. Kỳ trước ${fmt.tien(b.doanh_thu)}` },
+        { ten: 'Đơn hàng', so: fmt.so(a.so_don), doi: doiKy(a.so_don, b.so_don), phu: a.so_don ? `TB ${BD.tienGon(a.tb_don)}` : '', tia: nho(d.tia.so_don), href: den('doanh-so'), giai: `Đơn tạo trong kỳ, trừ đơn hủy, đơn hoàn. TB: trung bình mỗi đơn, ${fmt.tien(a.tb_don)}. Kỳ trước ${fmt.so(b.so_don)} đơn` },
         { ten: 'Khách mới', so: fmt.so(a.data_moi), doi: doiKy(a.data_moi, b.data_moi), phu: a.data_moi ? `${fmt.so(a.da_noi_chuyen)} đã nói chuyện` : '', tia: nho(moi), href: den('khach-hang'), giai: `Khách được thêm trong kỳ. Kỳ trước ${fmt.so(b.data_moi)}` },
         { ten: 'Tỷ lệ chốt', so: fmt.pt(a.chot, a.data_moi), doi: a.data_moi ? doiKy(pt(a.chot, a.data_moi), pt(b.chot, b.data_moi), { diem: true }) : '', phu: a.data_moi ? `${fmt.so(a.chot)}/${fmt.so(a.data_moi)} khách mới` : '', tia: nho(d.tia.chot, moi), href: den('hieu-qua'), giai: 'Khách mới trong kỳ có ít nhất một đơn không hủy, không hoàn, chia cho tổng khách mới. Khách kỳ trước có nhiều thời gian để chốt hơn nên thường cao hơn' },
       ].map(oSo)}</div>`;
 
-      const coGi = a.data_moi || a.so_don || a.hoan_huy || a.hoan_trong_ky;
-      const tien = khoi('Tiền của kỳ', '', html`${a.doanh_thu ? BD.ty([{ ten: 'Đã thu', so: a.da_nhan_tien, mau: BD.MAU[2] }, { ten: 'Đã giao, chưa thu', so: a.giao_chua_thu, mau: BD.MAU[1] }, { ten: 'Chưa giao, chưa thu', so: a.doanh_thu - a.da_nhan_tien - a.giao_chua_thu, mau: BD.XAM }], { dang: 'tien' }) : rong('Chưa có doanh thu')}
+      const tenSP = App.tenGonDs(d.san_pham.map(x => x.ten)), coGi = a.data_moi || a.so_don || a.hoan_huy || a.hoan_trong_ky;
+      const tien = khoi('Tiền của kỳ', '', html`${a.doanh_thu ? BD.ty([{ ten: 'Đã thu', so: a.da_nhan_tien, mau: BD.MAU[2] }, { ten: 'Đã giao, chưa thu', so: a.giao_chua_thu, mau: BD.MAU[1] }, { ten: 'Chưa giao, chưa thu', so: a.doanh_thu - a.da_nhan_tien - a.giao_chua_thu, mau: BD.XAM }], { dang: BD.tienThe }) : rong('Chưa có doanh thu')}
         ${dongSo([
-          ['Đã giao', fmt.tien(a.da_giao), a.doanh_thu ? `${fmt.pt(a.da_giao, a.doanh_thu)} doanh thu` : '', 'Phần doanh thu trong kỳ mà khách đã nhận hàng. Kỳ trước tính tới cùng thời điểm như hôm nay'],
-          App.meta.don_ngoai && a.giao_chua_thu ? ['Đã giao, chưa thu', fmt.tien(a.giao_chua_thu), 'gồm đơn cũ', `Gồm cả đơn có từ trước khi nối ${App.meta.don_ngoai.ten}, vì nơi đó không ghi lúc nào tiền về. Ô Chưa thu ở màn Đơn hàng không tính các đơn cũ này nên thấp hơn`] : null,
-          ['Khách mua lại', fmt.tien(a.doanh_thu_mua_lai), doiKy(a.doanh_thu_mua_lai, b.doanh_thu_mua_lai), 'Doanh thu trong kỳ từ đơn thứ hai trở đi của mỗi khách'],
+          ['Đã giao', BD.tienThe(a.da_giao), a.doanh_thu ? `${fmt.pt(a.da_giao, a.doanh_thu)} doanh thu` : '', `${fmt.tien(a.da_giao)}. Phần doanh thu trong kỳ mà khách đã nhận hàng. Kỳ trước tính tới cùng thời điểm như hôm nay`],
+          App.meta.don_ngoai && a.giao_chua_thu ? ['Đã giao, chưa thu', BD.tienThe(a.giao_chua_thu), 'gồm đơn cũ', `${fmt.tien(a.giao_chua_thu)}. Gồm cả đơn có từ trước khi nối ${App.meta.don_ngoai.ten}, vì nơi đó không ghi lúc nào tiền về. Ô Chưa thu ở màn Đơn hàng không tính các đơn cũ này nên thấp hơn`] : null,
+          ['Khách mua lại', BD.tienThe(a.doanh_thu_mua_lai), doiKy(a.doanh_thu_mua_lai, b.doanh_thu_mua_lai), `${fmt.tien(a.doanh_thu_mua_lai)}. Doanh thu trong kỳ từ đơn thứ hai trở đi của mỗi khách`],
           ['Hoàn, hủy', `${fmt.so(a.hoan_trong_ky)} đơn`, a.hoan_trong_ky || b.hoan_trong_ky ? html`${a.tien_hoan ? BD.tienGon(a.tien_hoan) + ' ' : ''}${doiKy(a.hoan_trong_ky, b.hoan_trong_ky, { nguoc: true })}` : '', `Đơn bị hủy hoặc hoàn trong kỳ, kể cả đơn đã tạo từ kỳ trước, trị giá ${fmt.tien(a.tien_hoan)}`],
         ])}`);
 
@@ -60,7 +60,7 @@
       const nguonKhach = kieu => {
         const cd = kieu === 'chien_dich', ds = (cd ? d.theo_chien_dich : d.theo_nguon).filter(x => x.data_moi || x.doanh_thu).sort((x, y) => y.doanh_thu - x.doanh_thu || y.data_moi - x.data_moi);
         /* Dải chia đủ mọi nguồn; dòng chữ kể năm nguồn đứng đầu, phần gộp trong dải màu xám */
-        const mau = i => Tam.MAU[i < TOP ? i : 7], dong = (m, k = 0) => dongSo(m.map((x, i) => [html`${Hinh.cham(mau(i + k))}<span class="cat" title="${x.name}">${x.name}</span>`, BD.tienGon(x.doanh_thu), `${fmt.so(x.data_moi)} khách, chốt ${fmt.pt(x.chot, x.data_moi)}`]));
+        const gon1 = App.tenGonDs(ds.map(y => y.name)), mau = i => Tam.MAU[i < TOP ? i : 7], dong = (m, k = 0) => dongSo(m.map((x, i) => [html`${Hinh.cham(mau(i + k))}<span class="cat">${cd ? App.oTen(x.name, gon1(x.name)) : App.oNguon(x.name, { ds: ds.map(y => y.name) })}</span>`, BD.tienGon(x.doanh_thu), `${fmt.so(x.data_moi)} khách, chốt ${fmt.pt(x.chot, x.data_moi)}`]));
         return ds.length ? html`${ds.some(x => x.doanh_thu > 0) ? Hinh.dai(ds.map((x, i) => ({ ten: x.name, so: x.doanh_thu, mau: mau(i) }))) : ''}<div class="bc-tong-quan-nguon">${dong(ds.slice(0, TOP))}${ds.length > TOP && !dHQ ? html`<details class="bc-tong-quan-them"><summary>Xem thêm ${dem(ds.length - TOP)}</summary>${dong(ds.slice(TOP), TOP)}</details>` : ''}</div>` : rong('Chưa có số liệu');
       };
       /* Ba người đầu đứng bục, còn lại là thanh so với người đứng đầu */
@@ -70,7 +70,7 @@
         khoi('Phễu khách mới', dHQ, a.data_moi ? Hinh.pheu(d.pheu.map(x => ({ ten: x.name, so: x.so }))) : rong('Kỳ này chưa có khách mới')),
         khoi('Nguồn khách', dHQ, html`<div data-nguon>${nguonKhach('nguon')}</div>`, html`<div class="tab" role="group" aria-label="Xem theo"><button type="button" data-nhom="nguon" aria-pressed="true">Nguồn</button><button type="button" data-nhom="chien_dich" aria-pressed="false">Chiến dịch</button></div>`),
         khoi('Lý do chưa mua', dKH, d.ly_do.length ? dsNgang(d.ly_do.map(x => ({ ten: x.name, so: x.so, mau: 'var(--m2)' })), {}, dKH) : rong('Chưa ghi lý do nào cho khách mới trong kỳ')),
-        khoi('Sản phẩm bán ra', den('san-pham'), d.san_pham.some(x => x.so) ? html`<div class="tm-hang bc-tong-quan-mon ${d.san_pham.length > 4 ? '' : 'mot'}">${[...d.san_pham].sort((x, y) => y.so - x.so).map((x, i) => html`<div title="${x.ten}">${anhSP(x.ma)}<span><b class="cat">${x.ten}</b><small class="so">${fmt.so(x.so)} ${App.meta.du_an.don_vi}</small></span><em class="so ${i < 3 ? 'dau' : ''}">${i + 1}</em></div>`)}</div>` : rong('Kỳ này chưa có đơn')),
+        khoi('Sản phẩm bán ra', den('san-pham'), d.san_pham.some(x => x.so) ? html`<div class="tm-hang bc-tong-quan-mon ${d.san_pham.length > 4 ? '' : 'mot'}">${[...d.san_pham].sort((x, y) => y.so - x.so).map((x, i) => html`<div>${anhSP(x.ma)}<span><b class="cat">${App.oTen(x.ten, tenSP(x.ten))}</b><small class="so">${fmt.so(x.so)} ${App.meta.du_an.don_vi}</small></span><em class="so ${i < 3 ? 'dau' : ''}">${i + 1}</em></div>`)}</div>` : rong('Kỳ này chưa có đơn')),
         khoi('Gọi và chăm khách', den('hoi-thoai'), (() => {
           const t = k => d.theo_sale.reduce((s, x) => s + x[k], 0);
           const o = (pt_, chu, ghi, mau, giai) => html`<div title="${giai}">${Tam.vong({ pt: pt_, so: pt_ == null ? '–' : pt_ + '%', chu, mau })}<small class="so">${ghi}</small></div>`;

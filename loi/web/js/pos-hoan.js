@@ -118,7 +118,7 @@
       ve(than, html`<div class="dai-so">
           ${oSo({ ten: 'Hoàn trên đơn đã xong', so: fmt.pt(t.hoan, t.don), chinh: true, doi: cu.don >= d.it && t.don >= d.it ? doiKy(t.hoan / t.don * 100, cu.hoan / cu.don * 100, { nguoc: true, diem: true }) : '', phu: cu.don ? `kỳ trước ${fmt.pt(cu.hoan, cu.don)}` : '', giai: `Đơn hoàn chia cho đơn giao xong cộng đơn hoàn, theo ngày kết thúc. Khác số Hoàn trên đơn lên ở mục Nguồn bán. Kỳ trước: ${ky.chu(...cu.ky)}` })}
           ${oSo({ ten: 'Đơn hoàn', so: fmt.so(t.hoan), phu: `trong ${don(t.don)} đã kết thúc${d.doi.so ? `, thêm ${fmt.so(d.doi.so)} đơn đổi` : ''}`, giai: 'Không đếm đơn đổi hàng, như các báo cáo khác' })}
-          ${oSo({ ten: 'Tiền hoàn', so: fmt.tien(t.tien), phu: t.phi ? `phí giao đã mất ${BD.tienGon(t.phi)}` : '', giai: `Tổng tiền các đơn hoàn cả đơn${d.doi.so ? `, gồm ${fmt.tien(d.doi.tien)} của đơn đổi` : ''}` })}
+          ${oSo({ ten: 'Tiền hoàn', so: BD.tienThe(t.tien), phu: t.phi ? `phí giao đã mất ${BD.tienGon(t.phi)}` : '', giai: `${fmt.tien(t.tien)}. Tổng tiền các đơn hoàn cả đơn${d.doi.so ? `, gồm ${fmt.tien(d.doi.tien)} của đơn đổi` : ''}` })}
           ${oSo({ ten: 'Hoàn một phần', so: fmt.so(t.phan), phu: 'đơn, tính là giao xong' })}</div>
         ${ket}<p class="mo pos-hoan-chu">Tính theo ngày giao xong hoặc hoàn xong, gồm cả đơn cũ có từ trước lúc bật kết nối${t.cu ? ` (${don(t.cu)})` : ''}. Dòng dưới ${d.it} đơn ghi "ít đơn" và không xếp hạng.</p>
         <div class="o-luoi">

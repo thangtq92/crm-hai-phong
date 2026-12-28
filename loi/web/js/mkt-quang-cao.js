@@ -134,7 +134,7 @@
     })}</tbody></table></div>` : html`<div class="khoi">${q.q || q.nen || q.tt ? trong('Không có camp nào khớp bộ lọc') : trong('Chưa có camp nào', 'Điền dần từng phần, phần nào thiếu và ai phụ trách sẽ hiện ngay.', sua ? html`<button type="button" class="nut chinh" data-camp>Lên camp mới</button>` : '')}</div>`}`);
   const tamChi = d => {
     const n = d.theo_ngay, cao = n.reduce((a, x) => x.chi > a.chi ? x : a);
-    return Tam.luoi([Tam.tien({ icon: 'loa', ten: d.cua_minh ? 'Tổng chi bạn đã nhập' : 'Tổng chi', so: fmt.tien(d.tien), cot: cotNgay(n, 'chi'), duoi: [[fmt.so(n.length), 'ngày có chi phí'], [gon(Math.round(d.tien / n.length)), 'trung bình mỗi ngày'], [gon(cao.chi), `cao nhất, ${fmt.ngayNgan(cao.ngay)}`]] }),
+    return Tam.luoi([Tam.tien({ icon: 'loa', ten: d.cua_minh ? 'Tổng chi bạn đã nhập' : 'Tổng chi', so: html`<span title="${fmt.tien(d.tien)}" data-du>${BD.tienThe(d.tien)}</span>`, cot: cotNgay(n, 'chi'), duoi: [[fmt.so(n.length), 'ngày có chi phí'], [gon(Math.round(d.tien / n.length)), 'trung bình mỗi ngày'], [gon(cao.chi), `cao nhất, ${fmt.ngayNgan(cao.ngay)}`]] }),
       d.theo_camp?.length > 1 && Tam.dai({ icon: 'bieudo', ten: 'Tiền chi vào camp nào', nhieu: 6, ds: d.theo_camp.map((c, i) => ({ khoa: c.id, ten: c.ten, so: c.chi, chu: gon(c.chi), giai: `${c.ten}: ${fmt.tien(c.chi)}`, mau: Tam.MAU[Math.min(i, 7)] })) })]);
   };
   const veChi = (host, d, k) => ve(host, html`${d.cua_minh ? html`<div class="nhac mk-nhac">${icon('khoa')}<span>Bạn đang thấy các số chính bạn nhập. Quản lý mở quyền Xem chi phí thì thấy hết.</span></div>` : ''}

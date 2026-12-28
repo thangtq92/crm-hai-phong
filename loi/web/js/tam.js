@@ -4,7 +4,7 @@
    Tam.luoi([tấm, tấm, ...])   xếp 1 đến 4 tấm một hàng, tự xuống hàng khi hẹp; tấm rỗng ('') tự bỏ
    Tam.tien({icon?, ten, so, phu?, cot?:[{nhan, so, chu}], duoi?:[[số, chữ, giải thích?]], href?})   tấm xanh đậm: MỘT con số chính của màn, kèm cột theo thời gian; cột cuối màu vàng
    Tam.cot({icon, ten, phu?, ds:[{khoa, ten, so, chu?}], thuoc?, dang?})   cột đứng tới 8 cột, cột cao nhất đậm
-   Tam.dai({icon, ten, phu?, ds:[{khoa, ten, so, chu?, mau?}], thuoc?, dang?, nhieu?:8})   một dải chia phần kèm chú giải
+   Tam.dai({icon, ten, phu?, ds:[{khoa, ten, nhan?, so, chu?, mau?}], thuoc?, dang?, nhieu?:8})   nhan: html hiện thay tên, như logo nguồn; một dải chia phần kèm chú giải
    Tam.hang({icon, ten, phu?, ds:[{khoa, ten, phu, hinh?, href?}], thuoc?, dang?, nut?})   xếp hạng có hình, ba hạng đầu màu vàng
    Tam.the({icon, ten, phu?, nut?}, nội dung)   tấm trắng trống để đặt hình khác (BD.ngang, vòng, bậc...)
    Tam.vong({pt, so, chu, mau?})   vòng tròn một tỷ lệ (0 đến 100)      Tam.MAU: màu chia phần theo thứ tự
@@ -28,7 +28,7 @@ const Tam = (() => {
       ${duoi.length ? html`<dl>${duoi.map(([s, t, g = '']) => html`<div title="${g}"><dd class="so">${s}</dd><dt>${t}</dt></div>`)}</dl>` : ''}</section>`; },
     cot: ({ ds, ...o }) => { const max = Math.max(0, ...ds.map(x => x.so)); return the(o, max ? html`<div class="tm-cot">${ds.map(x => o1(x, o, x.so === max ? 'nhat' : '', html`<b class="so">${chu(x)}</b><i style="height:calc((100% - 58px) * ${phan(x.so, max).toFixed(3)})"></i><span>${x.ten}</span>`))}</div>` : khongCo); },
     dai: ({ ds, nhieu = 8, ...o }) => { const co = ds.filter(x => x.so > 0), tong = co.reduce((t, x) => t + x.so, 0), m = x => x.mau || MAU[Math.min(ds.indexOf(x), MAU.length - 1)]; let hien = co.slice(0, nhieu); const dg = o.dang && co.find(x => x.khoa === o.dang); if (dg && !hien.includes(dg)) hien = [...hien.slice(0, -1), dg];
-      return the(o, co.length ? html`<div class="tm-dai" aria-hidden="true">${co.map(x => html`<i title="${x.ten}" style="flex:${x.so};background:${m(x)}"></i>`)}</div><div class="tm-chu">${hien.map(x => o1(x, o, '', html`<i style="background:${m(x)}"></i><span>${x.ten}</span><b class="so">${x.chu ?? (phan(x.so, tong) * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'}</b>`))}</div>` : khongCo); },
+      return the(o, co.length ? html`<div class="tm-dai" aria-hidden="true">${co.map(x => html`<i title="${x.ten}" style="flex:${x.so};background:${m(x)}"></i>`)}</div><div class="tm-chu">${hien.map(x => o1(x, o, '', html`<i style="background:${m(x)}"></i><span>${x.nhan ?? x.ten}</span><b class="so">${x.chu ?? (phan(x.so, tong) * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%'}</b>`))}</div>` : khongCo); },
     hang: ({ ds, het = false, ...o }) => the(o, ds.length ? html`<div class="tm-hang ${het ? 'het' : ''}">${ds.map((x, i) => o1(x, o, '', html`${x.hinh || ''}<span><b>${x.ten}</b><small class="so">${x.phu}</small></span><em class="so ${(x.hang ?? i + 1) < 4 ? 'dau' : ''}">${x.hang ?? i + 1}</em>`))}</div>` : khongCo),
     vong: ({ pt: p, so, chu: c = '', mau = MAU[0] }) => html`<div class="tm-vong" role="img" aria-label="${so} ${c}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" pathLength="100" style="stroke:${mau};stroke-dasharray:${Math.max(0, Math.min(100, p || 0))} 100"/></svg><p><b class="so">${so}</b><small>${c}</small></p></div>`,
   };

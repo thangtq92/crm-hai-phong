@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -171,7 +171,7 @@ def meta(x):
             'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien(), 'san_pham': sp,
             'ket_qua': core.KET_QUA, 'kenh': core.KENH, 'ly_do': core.LY_DO, 'nguon': core.NGUON, 'xung_ho': core.XUNG_HO,
             'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH, 'quy_trinh': quy_trinh.cho_giao_dien(),
-            'hom_nay': core.hom_nay(), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
+            'hom_nay': core.hom_nay(), 'page_so': [] if du_an.DV else page_so.cho_giao_dien(x.db), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
 
 
 dong_goi = core.dong_goi

@@ -7,7 +7,7 @@ import secrets
 import threading
 import time
 
-from . import don_pos
+from . import don_pos, page_so
 from .chong_don import ChongDon, anh_an_toan
 from .core import Loi, Tep, bay_gio, bo_dau, chuoi, doc_int, hom_nay, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import ai_chat as ai, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_chat as ch
@@ -460,6 +460,7 @@ def luu_page(x):
 def _them_page(x, pid, ten, khoa):
     luu_khoa(f'{ch.MA}:{pid}', khoa)
     x.db.execute("INSERT INTO chat_page(id,ten) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET ten=excluded.ten,dung=0,loi=''", (pid, ten))
+    page_so.cap(x.db)
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f'Lưu khóa Page {ten}')
     ch.danh_thuc()
 

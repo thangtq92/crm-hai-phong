@@ -4,7 +4,7 @@ hoi: Hôm nay phải đăng bài nào, ở đâu, ai duyệt?
 tom: Soạn một lần cho nhiều kênh, gửi duyệt, đăng đúng giờ rồi dán link bài.
 ai: marketing, quanly
 man: mkt-noi-dung
-tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py
+tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py, loi/crm/page_so.py
 tiep: lam-video-phong-media, nghien-cuu-thi-truong, quang-cao-co-lai-khong
 ---
 Kênh bỏ trống vài ngày là người theo dõi quên mình. Màn Nội dung và kênh cho biết hôm nay còn thiếu bài nào, bài nào đang chờ duyệt, kênh nào ngưng đăng.
@@ -55,6 +55,8 @@ cam | [[Câu cấm]] | Những câu cả đội không được viết. CRM soi 
 nay | Hôm nay | 1/2 là đã đăng 1 trên 2 bài. Số đỏ là còn thiếu.
 ngung | [[Đang ngưng đăng]] | Kênh quá {{loi/crm/api_marketing.py:NGUNG}} ngày chưa có bài mới.
 :::
+
+Trang Facebook hiện theo dạng Page1, Page2 kèm tên gọn. Số của mỗi trang giữ nguyên ở mọi màn, lọc hay đổi tên cũng không đổi.
 
 Tìm bài cũ thì mở [[Kho bài]], lọc theo kênh, trạng thái hoặc giai đoạn. Bài đã đăng được giữ nguyên, không sửa và không xóa.
 

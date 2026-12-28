@@ -60,11 +60,13 @@ Object.assign(_i, {
     return vs;
   }
   const tienGon = (n, max) => {
-    const [chia, dv] = max >= 1e9 ? [1e9, ' tỷ'] : max >= 1e6 ? [1e6, ' tr'] : max >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
+    const [chia, dv] = max >= 1e9 ? [1e9, ' tỷ'] : max >= 1e6 ? [1e6, 'tr'] : max >= 1e4 ? [1e3, 'k'] : [1, 'đ'];
     return n ? (n / chia).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + dv : '0';
   };
 
   App.bieuDo = { phan, vach, truc, tienGon };
+  /* Tiền trên thẻ: viết gọn, rê chuột hoặc chạm thấy số đủ */
+  MS.tienThe = n => n == null || !isFinite(n) ? '–' : html`<span title="${fmt.tien(n)}" data-du>${BD.tienThe(n)}</span>`;
 
   /* App.ads: hàm nhỏ dùng chung cho Phân tích Ads và Tăng, tắt, lên camp */
   const co = n => n != null && n !== '' && isFinite(n);

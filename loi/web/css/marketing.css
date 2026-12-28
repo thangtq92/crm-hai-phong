@@ -1,6 +1,5 @@
 /* Marketing: nội dung và kênh, quảng cáo, nghiên cứu */
-.mk-nen { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; background: #586680; color: #fff; font: 700 11px "Segoe UI", sans-serif; }
-.mk-nen.facebook { background: #1f5fbf; } .mk-nen.youtube { background: #b3261e; } .mk-nen.tiktok { background: #1c2a41; } .mk-nen.tiktok_shop { background: #1f7a69; } .mk-nen.shopee { background: #b8481f; } .mk-nen.google { background: #7a5100; }
+.mk-nen { display: inline-flex; flex: none; width: 28px; height: 28px; } .mk-nen .logo-ng { width: 100%; height: 100%; }
 .mk-link { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; padding: 0 10px; border: 1px solid var(--chinh-vien); border-radius: var(--bo); background: var(--chinh-nhat); color: var(--chinh); font-size: 13px; text-decoration: none; } .mk-link:hover { border-color: var(--chinh); } .mk-link .icon { width: 15px; height: 15px; flex: none; }
 .mk-duoi { margin-bottom: 12px; } .mk-h3 { margin: 18px 0 8px; } .mk-lai { color: var(--tot); } .mk-ten b { overflow-wrap: anywhere; } .mk-giua { justify-content: center; } .mk-nhac { margin-bottom: 12px; } .mk-chan-trang { margin-top: 14px; font-size: var(--chu-nho); }
 .mk-du { background: var(--tot-nhat); color: var(--tot); } .mk-soi { color: var(--do); font-size: var(--chu-nho); font-weight: 600; margin: 4px 0 0; }
