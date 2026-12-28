@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai
+from . import bao_tin, dich_vu as dv, dv_bai, dv_kpi
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -31,9 +31,21 @@ def buoc(db, b, q):
     return {'tt': h['tt'], 'v': h['v']}
 
 
-def toan_canh(db):
+def trong_ky(db, ky):
+    """Số đo của một kỳ, làm nguồn cho Mục tiêu ở Trung tâm. Đúng hạn tính theo lúc đội gửi duyệt: khách trả lời chậm không phải lỗi của đội.
+    lan_dau: nghiệm thu mà chỉ gửi duyệt một lần. kpi: chỉ số của tháng mới nhất trong kỳ, chỉ đếm chỉ số đã có mức và có số."""
+    nay = hom_nay()
+    het, sau = min(ky[1], nay), cong_ngay(ky[1], 1)
+    r = one(db.execute("""SELECT COALESCE(SUM(han>=? AND han<=?),0) den_han, COALESCE(SUM(han>=? AND han<=? AND tt>0 AND substr(CASE WHEN gui_luc<>'' THEN gui_luc ELSE xong_luc END,1,10) BETWEEN '1' AND han),0) dung_han,
+        COALESCE(SUM(tt=3 AND xong_luc>=? AND xong_luc<?),0) nghiem_thu, COALESCE(SUM(tt=3 AND xong_luc>=? AND xong_luc<? AND lan<2),0) lan_dau, COALESCE(SUM(han>=? AND han<=?),0) trong_ky,
+        COUNT(DISTINCT CASE WHEN tt<3 THEN lam_id END) nguoi, COALESCE(SUM(tt<3),0) con FROM dv_hm WHERE bo=0""", (ky[0], het, ky[0], het, ky[0], sau, ky[0], sau, *ky)))
+    kpi = [k['muc_do'] for k in dv_kpi.thang(db, het[:7], nay) if k['muc_do'] != 'xam'] if ky[0] <= nay else []
+    return r | {'kpi': len(kpi), 'kpi_dat': kpi.count('la')}
+
+
+def toan_canh(db, ky=None):
     sap = rows(db.execute("SELECT ten,han,tt FROM dv_hm WHERE bo=0 AND tt<3 AND han<>'' ORDER BY han,id LIMIT 5"))
-    return dv.tong(db) | {'khach': dv.TEN_KHACH, 'sap': sap}
+    return dv.tong(db) | {'khach': dv.TEN_KHACH, 'sap': sap, 'ky': trong_ky(db, ky) if ky else None}
 
 
 def nguoi(db, ky):

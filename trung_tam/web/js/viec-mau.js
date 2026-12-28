@@ -15,6 +15,6 @@
     v();
     on(el, 'click', '[data-mau]', b => { chonMau = +b.dataset.mau; v(); });
     on(el, 'click', '[data-dung-viec]', b => { const [i, j] = b.dataset.dungViec.split('-'), k = ds[chonMau].kq[i]; MT.giao({ mau: k.viec[j], ai: MT.quanLy() ? 0 : App.me.id }); });
-    on(el, 'click', '[data-dung-mt]', b => App.lam(b, async () => { const D = await api.get('/tt/api/muc-tieu'); if (D.ds.length >= 3) throw new Error('Quý này đã đủ 3 mục tiêu. Bỏ bớt một mục tiêu trước'); const m = ds[chonMau], co = new Set(D.nguon.map(n => n.khoa)); MT.dat(D, null, { ten: m.ten, kq: m.kq.map(k => co.has(k.nguon) ? k : { ...k, nguon: '' }) }); }));
+    on(el, 'click', '[data-dung-mt]', b => App.lam(b, () => MT.moDat('', null, { mau: { ten: ds[chonMau].ten, vi_sao: ds[chonMau].vi_sao, kq: ds[chonMau].kq } })));
   };
 })();
