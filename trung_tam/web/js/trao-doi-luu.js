@@ -44,9 +44,10 @@
       const r = await NB.goi('gui', t.than, 20000); lan = 0; xong(t.khoa); NB.nhanTin([r.tin]); t.roi?.(); return true;
     } catch (e) {
       if (!cho.has(t.khoa)) return true;
-      if (e.mang) { for (const k of cho.values()) if (k.cho === 'dang' && k.p === t.p) k.cho = 'mang'; clearTimeout(hen); hen = setTimeout(guiLai, Math.min(60000, 2500 * 2 ** lan++)); }
+      const cho_ = e.mang || e.ngat; /* mất mạng, hoặc máy chủ đang mở lại: khóa cũ nên gửi lại không thành hai tin */
+      if (cho_) { for (const k of cho.values()) if (k.cho === 'dang' && k.p === t.p) k.cho = 'mang'; clearTimeout(hen); hen = setTimeout(guiLai, Math.min(60000, 2500 * 2 ** lan++)); }
       else { t.cho = 'loi'; t.vi = e.message; }
-      luuCho(); veLai(); return !e.mang;
+      luuCho(); veLai(); return !cho_;
     }
   };
   /* Mỗi phòng gửi lần lượt: tin bấm trước tới máy chủ trước */
@@ -55,7 +56,7 @@
     try { for (;;) { const t = [...cho.values()].find(t => t.p === pid && t.cho === 'dang'); if (!t || !await gui1(t)) break; } } finally { dang.delete(pid); }
   };
   const guiLai = () => { clearTimeout(hen); hen = 0; const ph = new Set(); for (const t of cho.values()) if (t.cho === 'mang') { t.cho = 'dang'; ph.add(t.p); } ph.forEach(chay); };
-  const them = t => { t.tao = Date.now(); cho.set(t.khoa, t); luuCho(); chay(t.p); };
+  const them = t => { t.tao = Date.now(); cho.set(t.khoa, t); luuCho(); guiLai(); chay(t.p); }; /* tin trước còn chờ mạng thì gửi trước, tin mới không vượt lên */
   const xong = khoa => { if (cho.delete(khoa)) luuCho(); };
   addEventListener('online', () => { lan = 0; guiLai(); });
   /* Đường nhận tin vừa thông trở lại: mạng đã có, gửi ngay chứ không chờ hết giờ hẹn */

@@ -46,6 +46,8 @@
       c.style.right = 'auto'; c.style.left = Math.max(6, Math.min(vua ? x : minh ? trai : phai - w, k.width - w - 6)) + 'px'; c.style.top = (vua ? tren + (Math.min(r.height, 40) - cao) / 2 : tren - cao + 8) + 'px';
     };
     goc.addEventListener('mouseover', canhCong); goc.addEventListener('focusin', canhCong);
+    /* Mở, đóng chủ đề làm cột tin đổi bề rộng dưới con trỏ: canh lại, không thì thanh văng ra ngoài cột */
+    const canhLai = new ResizeObserver(() => { const h = tinCong; tinCong = null; if (h?.isConnected && $(':scope > .cnb-cong', h)?.offsetWidth) canhCong({ target: h }); }), giua = $('[data-giua]', goc); if (giua) canhLai.observe(giua);
 
     /* ---------- Phím tắt ---------- */
     goc.ownerDocument.addEventListener('keydown', e => {

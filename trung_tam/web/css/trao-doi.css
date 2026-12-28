@@ -123,3 +123,5 @@ dialog.cnb-hop-giao { width: min(680px, 100vw); } .cnb-khoi { margin-bottom: 18p
 .cnb-mo-rong { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 4px; border: 0; background: none; color: var(--chinh); font: 600 13.5px "Segoe UI", sans-serif; cursor: pointer; } .cnb-mo-rong .icon { width: 14px; height: 14px; } .mo > .cnb-mo-rong .icon { rotate: 180deg; }
 .cnb-gon { display: contents; } .cnb-gon:not(.mo) > .cnb-nd.dai { max-height: 290px; overflow: hidden; mask-image: linear-gradient(#000 75%, #0000); }
 @media (max-width: 860px) { .cnb-khoi :is(input, textarea, select) { font-size: 16px; } .cnb-dong-con { flex-wrap: wrap; } .cnb-dong-con input { flex: 1 1 calc(100% - 60px); } .cnb-dong-con select { order: 3; flex: 1 1 100%; } .cnb-phieu-nho, .cnb-mo-rong { min-height: 42px; } }
+/* Chữ liền rất dài (link, mã): xuống dòng trong khung, không đẩy tràn ngang */
+.cnb-mo-dau, .cnb-the, .cnb-tt-dau, .cnb-chon-ds label, dialog:has(.cnb-chon) header h2 { min-width: 0; overflow-wrap: anywhere; }
