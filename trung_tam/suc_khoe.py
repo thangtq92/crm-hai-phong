@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, ra_ma, so_loi, tai_khoan, tep
+from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -179,9 +179,10 @@ def do_may():
         trao = round(100 - i['SwapFree'] * 100 / i['SwapTotal'], 1) if i.get('SwapTotal') else 0
     import shutil
     o = shutil.disk_usage(nen.DU_LIEU)
+    pid = {m.ma: m.p.pid for m in list(du_an._may.values()) if m.p and m.p.poll() is None} | {'trung-tam': os.getpid()}
     return dict(cpu=cpu, ram=round(ram, 1), dia=round(100 - o.free * 100 / o.total, 1), trao=trao, them=dict(
         ram_tong=round(tong), dia_con=round(o.free / 2**30, 1), dia_tong=round(o.total / 2**30, 1), inode=giam_sat.inode(), nhan=os.cpu_count(),
-        rieng={m.ma: _rss(m.p.pid) for m in list(du_an._may.values()) if m.p and m.p.poll() is None} | {'trung-tam': _rss(os.getpid())}))
+        rieng={k: _rss(p) for k, p in pid.items()}, tep={k: soi_tien_trinh.tep_mo(p) for k, p in pid.items()}))
 
 
 # ---------- Kiểm nặng: mỗi ngày một lần, lúc vắng ----------
@@ -379,6 +380,8 @@ def soi(x, c, toc, may):
         n = may[-1]['them'].get('inode')
         if n is not None:
             them('may_chu', giam_sat.muc('inode', n), 'Số tệp trên ổ', f'Đã dùng {n:.0f}%', 'Dọn tệp tạm, bản sao lưu cũ.')
+    for muc, ten_, ct, lam in soi_tien_trinh.muc_kiem(may and may[-1], ten):
+        them('may_chu', muc, ten_, ct, lam)
     sai = giam_sat._ma_sai
     them('bao_mat', 'nguy' if sai else 'tot', 'Mã phần mềm', f'{len(sai)} tệp bị sửa không qua cập nhật' if sai else 'Không tệp nào bị sửa ngoài lần cập nhật', 'Gọi kỹ thuật ngay, có thể máy chủ bị xâm nhập.')
     het = PYTHON_HET.get(sys.version_info[:2])

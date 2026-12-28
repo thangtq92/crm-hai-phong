@@ -28,6 +28,7 @@
 !/ban-cat/anh-phong-may.py
 !/ban-cat/sao-luu/
 !/ban-cat/khach/
+!/ban-cat/canh/
 
 # Không bao giờ vào kho, dù nằm trong chỗ đã mở
 __pycache__/
