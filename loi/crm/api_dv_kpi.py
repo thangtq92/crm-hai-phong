@@ -15,7 +15,7 @@ def ds(x):
         k['xu_huong'] = xh.get(k['ten'].lower())
     ghi, minh = x.co('ghi'), x.user['id']
     return {'thang': th, 'nay': nay, 'so_tuan': kpi.so_tuan(th), 'tuan_xong': kpi.tuan_xong(th, nay), 'ngay_cuoi': [kpi.cuoi_tuan(th, t) for t in range(1, kpi.so_tuan(th) + 1)], 'ds': d, 'thang_ds': ths,
-            'co_truoc': bool(x.db.execute('SELECT 1 FROM dv_kpi WHERE bo=0 AND thang<? LIMIT 1', (th,)).fetchone()), 'sua': x.co('hm_giao'),
+            'co_truoc': kpi.co_truoc(x.db, th), 'sua': x.co('hm_giao'),
             'nhap': [k['id'] for k in d if not k['tu_dem'] and (x.co('hm_giao') or ghi and k['nhap_id'] == minh)]}
 
 

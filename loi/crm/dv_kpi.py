@@ -112,6 +112,10 @@ def thang(db, th, nay=None):
     return ds
 
 
+def co_truoc(db, th):
+    return bool(db.execute('SELECT 1 FROM dv_kpi WHERE bo=0 AND thang<? LIMIT 1', (th,)).fetchone())
+
+
 def xu_huong(db, th, n=6):
     """{tên chỉ số viết thường: [kết quả n tháng, None nếu không có]} để vẽ đường nhỏ cạnh từng chỉ số."""
     ths = [lui_thang(th, i) for i in range(n - 1, -1, -1)]

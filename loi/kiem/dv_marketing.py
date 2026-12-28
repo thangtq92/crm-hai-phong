@@ -163,6 +163,8 @@ def kiem(t):
     ok('mẫu không tự điền ngân sách, mục tiêu', all(c['ngan_sach'] is None and all(k['muc'] is None for k in c['kpi']) for c in ql.get('dv/cd', moi_trang=50)[1]['ds'] if c['id'] != c1))
     ok('bỏ chiến dịch thì bài và hạng mục vẫn còn', ql.post('dv/cd/bo', id=c1)[0] == 200 and ql.get('dv/bai/mot', id=b1)[1]['cd_id'] is None)
 
+    k = lambda so: K.tinh(dict(cach='cong', so=so, muc=3100, nguoc=0), '2026-12', '2026-12-25')  # noqa: E731
+    ok('chỉ số so với hết tuần đã qua, đã nhập tuần này thì so với hôm nay', (k({1: 700, 2: 700, 3: 700})['can'], k({1: 700, 2: 700, 3: 700, 4: 100})['can']) == (68, 81), k({1: 700, 2: 700, 3: 700, 4: 100}))
     # ---------- Quyền ----------
     GET = ('cd', 'cd/chon', 'bai', 'bai/lich', 'bai/bang', 'bai/chon', 'kpi', 'rr', 'hop', 'ke-mau')
     POST = ('cd', 'cd/so', 'cd/loi', 'cd/bo', 'bai', 'bai/buoc', 'bai/nhan-ban', 'bai/ngay', 'bai/loi', 'bai/bo', 'kpi', 'kpi/so', 'kpi/chep', 'kpi/bo', 'rr', 'rr/tt', 'rr/loi', 'rr/bo', 'hop', 'hop/viec', 'hop/bo', 'ke-mau')
