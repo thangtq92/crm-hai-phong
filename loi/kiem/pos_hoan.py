@@ -91,7 +91,23 @@ def kiem(t):
     # ---------- Màn ----------
     d = xem()
     ma_don = lambda d: [e['ma_ngoai'] for e in d['ds']]
-    ok('cần cứu: nhiều lần giao trước, rồi chờ lâu trước; đơn chưa hụt không vào', ma_don(d) == [str(o['id']) for o in (cu2, cu3, cu)], ma_don(d))
+    ok('cần cứu: đủ ba đơn hụt, đơn chưa hụt không vào', set(ma_don(d)) == {str(o['id']) for o in (cu, cu2, cu3)}, ma_don(d))
+    thu = lambda d: [e['thu'] for e in d['ds']]
+    ok('cứu đơn: chưa đủ mẫu thì tiền thu hộ lớn đứng trước, có tin soạn sẵn', thu(d) == sorted(thu(d), reverse=True) and all(e['tin'].startswith('Chào ') and e['goi'] is None for e in d['ds']), thu(d))
+    dau, giua, cuoi = d['ds']
+    ok('cứu đơn: ghi kết quả gọi', ql.post('don/goi', id=dau['id'], tt='da_xac_nhan', ghi='giao sau 18 giờ')[0] == 200 and ql.post('don/goi', id=giua['id'], tt='khong_nghe')[0] == 200)
+    e = xem()['ds']
+    ok('cứu đơn: chưa gọi lên đầu, chưa nghe máy kế, đã hẹn xuống cuối', [r['id'] for r in e] == [cuoi['id'], giua['id'], dau['id']] and e[2]['goi']['ghi'] == 'giao sau 18 giờ', [(r['id'], r['goi']) for r in e])
+    t.sql('UPDATE don_goi SET luc=?', '2020-01-01 08:00:00')
+    ok('cứu đơn: hụt thêm lần nữa sau lần gọi thì phải gọi lại', [r['id'] for r in xem()['ds']] == [dau['id'], giua['id'], cuoi['id']] and all(r['goi'] is None for r in xem()['ds']))
+    cuu = xem(hinh=1)['hinh']['cuu']
+    ok('cứu đơn: chưa đơn nào gọi rồi kết thúc thì số cứu bằng 0', len(cuu) == 8 and all(w['don'] == 0 for w in cuu), cuu)
+    t.sql("UPDATE don_pos SET loi_giao=(SELECT closed_at FROM orders WHERE id=order_id) WHERE order_id IN(SELECT id FROM orders WHERE status IN('Giao thành công','Hoàn hàng'))")
+    t.sql("INSERT INTO don_goi(order_id,tt,luc) SELECT id,'da_xac_nhan',closed_at FROM orders WHERE status IN('Giao thành công','Hoàn hàng')")
+    cuu = xem(hinh=1)['hinh']['cuu']
+    ok('cứu đơn: đếm đơn gọi rồi giao được, tiền thu về', (sum(w['cuu'] for w in cuu), sum(w['don'] for w in cuu)) == (7, 11) and sum(w['tien'] for w in cuu) > 0, cuu)
+    t.sql("UPDATE don_pos SET loi_giao='' WHERE order_id IN(SELECT id FROM orders WHERE status IN('Giao thành công','Hoàn hàng'))")
+    t.sql('DELETE FROM don_goi')
     s = d['so']
     ok('số ở từng bước', (s['cuu'], s['ve'], s['ve_lau'], s['cuu_tien']) == (3, 2, 1, sum(e['total'] for e in d['ds'])), s)
     d = xem(tab='ve')

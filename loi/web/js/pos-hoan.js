@@ -5,9 +5,10 @@
   const GAP = App.gapHinh('pos-hoan-hinh');
   /* Phần hình: tỷ lệ hoàn 8 tuần, hàng về đã chờ bao lâu, vì sao giao hụt */
   const CHO = ['Tới 3 ngày', '4 đến 7', '8 đến 10', 'Quá 10'];
-  const hinh = (d, s, mau) => { const { cho, ly_do, tuan } = d.hinh, w = tuan.at(-1), du = mau >= 20, co = du ? [s.hoan, mau] : [w.hoan, w.hoan + w.xong];
+  const hinh = (d, s, mau) => { const { cho, ly_do, tuan, cuu } = d.hinh, w = tuan.at(-1), du = mau >= 20, co = du ? [s.hoan, mau] : [w.hoan, w.hoan + w.xong];
     return Tam.luoi([
       tuan.some(t => t.hoan + t.xong) ? Tam.tien({ icon: 'bieudo', ten: 'Hoàn trên đơn đã xong', so: fmt.pt(...co), phu: `${du ? '' : '7 ngày gần nhất, '}${fmt.so(co[0])} trong ${don(co[1])}`, cot: tuan.map(t => ({ nhan: `Tuần ${fmt.ngayNgan(t.tu)}`, so: t.hoan / (t.hoan + t.xong || 1), chu: t.hoan + t.xong ? `hoàn ${fmt.pt(t.hoan, t.hoan + t.xong)}, ${fmt.so(t.hoan)} trong ${don(t.hoan + t.xong)}` : 'chưa có đơn kết thúc' })) }) : '',
+      cuu.some(t => t.don) ? Tam.tien({ icon: 'goi', ten: 'Tiền cứu được', so: BD.tienGon(cuu.at(-1).tien), phu: `7 ngày gần nhất, ${fmt.so(cuu.at(-1).cuu)} trong ${don(cuu.at(-1).don)} đã gọi`, cot: cuu.map(t => ({ nhan: `Tuần ${fmt.ngayNgan(t.tu)}`, so: t.tien, chu: t.don ? `${fmt.tien(t.tien)}, cứu ${fmt.so(t.cuu)} trong ${don(t.don)}` : 'chưa có đơn nào' })) }) : '',
       s.ve ? Tam.cot({ icon: 'lich', ten: 'Hàng về đã chờ bao lâu', phu: 'mọi ngày', ds: cho.map((n, i) => ({ ten: CHO[i], so: n, giai: i === 3 ? 'Nên đòi đơn vị vận chuyển' : '' })) }) : '',
       ly_do.length ? Tam.dai({ icon: 'canh', ten: 'Vì sao giao chưa được', phu: don(s.cuu), ds: ly_do.map(r => ({ ten: r.ten, so: r.so, chu: fmt.so(r.so), giai: r.ten })) }) : '',
     ]); };
@@ -24,16 +25,23 @@
   const oTien = n => html`<td class="phai-chu so" data-nhan="Tiền"><b>${fmt.tien(n)}</b></td>`;
   const nutGoi = r => r.phone && !r.dnc ? html`<a class="nut be" href="tel:${r.phone}" ${r.customer_id ? html`data-goi-k="${r.customer_id}"` : ''} aria-label="Gọi ${r.name}">${icon('goi')}Gọi</a>` : '';
   const nutViec = r => html`<td class="ca-dong"><div class="nhom-nut pos-hoan-nut">${nutGoi(r)}${r.customer_id ? html`<button type="button" class="nut be" data-khach="${r.customer_id}">Hồ sơ</button>` : ''}${r.ma_vd ? html`<button type="button" class="nut be" data-chep="${r.ma_vd}">${icon('chep')}Mã vận đơn</button>` : ''}</div></td>`;
-  const dauBang = (...cot) => html`<thead><tr>${cot.map(c => html`<th class="${c === 'Tiền' || c === 'Phí' ? 'phai-chu' : ''}">${c}</th>`)}<th><span class="an-chu">Việc làm được</span></th></tr></thead>`;
+  const dauBang = (...cot) => html`<thead><tr>${cot.map(c => html`<th class="${['Tiền', 'Phí', 'Thu hộ'].includes(c) ? 'phai-chu' : ''}">${c}</th>`)}<th><span class="an-chu">Việc làm được</span></th></tr></thead>`;
 
   const luc = s => s ? `${s.slice(11, 16)} ${fmt.ngayNgan(s)}` : '';
   /* Lý do hụt mới nhất, lời hãng ghi sau cùng nếu đang giao lại, và nút gọi bưu tá */
   const oHut = r => html`${r.hut_ly_do ? html`<small class="pos-hoan-hut" title="${r.hut_ly_do}">${luc(r.hut_luc)}: ${r.hut_ly_do}</small>` : ''}${r.giao_lai ? html`<small class="pos-hoan-hut">Đang giao lại${r.hang_luc ? `, hãng báo lúc ${luc(r.hang_luc)}` : ''}</small>` : ''}
     ${r.buu_ta_sdt ? html`<a class="nut be pos-hoan-bt" href="tel:${r.buu_ta_sdt}" title="${[r.buu_ta, fmt.sdt(r.buu_ta_sdt)].filter(Boolean).join(', ')}">${icon('goi')}Gọi bưu tá${nhanMang(r.buu_ta_sdt)}</a>` : ''}`;
 
+  /* Cứu đơn: kết quả gọi ghi vào sổ gọi của đơn, tin nhắn soạn theo lý do hụt, người gọi tự chép gửi */
+  const KQ = [['da_xac_nhan', 'Giao lại'], ['khach_huy', 'Khách hủy'], ['khong_nghe', 'Chưa nghe máy']], TEN_KQ = { ...Object.fromEntries(KQ), hen_lai: 'Hẹn gọi lại', sai_so: 'Sai số' };
+  const oGoi = r => html`<td class="ca-dong pos-cuu" data-nhan="Kết quả gọi">${r.dnc || !App.co('don_tao') || !App.co('ghi') ? html`<b>${r.goi ? TEN_KQ[r.goi.tt] : 'Chưa gọi'}</b>` : html`<div class="tab" role="group" aria-label="Kết quả gọi ${r.name}">${KQ.map(([k, t]) => html`<button type="button" data-kq="${k}" data-don="${r.id}" aria-pressed="${String(r.goi?.tt === k)}">${t}</button>`)}</div>`}
+    <small>${r.goi ? [r.goi.ai, luc(r.goi.luc)].filter(Boolean).join(', ') : 'Chưa ai gọi từ lần hụt này'}</small>${r.goi?.ghi ? html`<small>${r.goi.ghi}</small>` : ''}
+    ${r.dnc ? '' : html`<button type="button" class="nut be" data-tin="${r.tin}" title="${r.tin}">${icon('chep')}Chép tin nhắn</button>`}</td>`;
+  const oThu = r => html`<td class="phai-chu so" data-nhan="Thu hộ"><b>${fmt.tien(r.thu)}</b></td>`;
+
   const BANG = {
-    cuu: d => html`<table>${dauBang('Khách', 'Đơn POS Cake', 'Hàng', 'Tiền', 'Giao hàng')}<tbody>${d.ds.map(r => html`<tr>${oKhach(r)}${oDon(r)}${oHang(r)}${oTien(r.total)}
-      <td data-nhan="Giao hàng"><b class="${r.lan_giao > 1 ? 'qua-han' : ''}">${r.lan_giao ? `Đã thử ${r.lan_giao} lần` : 'Giao chưa được'}</b><small>${cho(r.loi_giao) ? `Hụt lần đầu ${cho(r.loi_giao)} ngày trước` : 'Hụt lần đầu hôm nay'}</small>${oHut(r)}</td>${nutViec(r)}</tr>`)}</tbody></table>`,
+    cuu: d => html`<table>${dauBang('Khách', 'Đơn POS Cake', 'Hàng', ...(d.tab === 'cuu' ? ['Thu hộ', 'Giao hàng', 'Kết quả gọi'] : ['Tiền', 'Giao hàng']))}<tbody>${d.ds.map(r => html`<tr class="${['da_xac_nhan', 'khach_huy'].includes(r.goi?.tt) ? 'pos-cuu-xong' : ''}">${oKhach(r)}${oDon(r)}${oHang(r)}${d.tab === 'cuu' ? oThu(r) : oTien(r.total)}
+      <td data-nhan="Giao hàng"><b class="${r.lan_giao > 1 ? 'qua-han' : ''}">${r.lan_giao ? `Đã thử ${r.lan_giao} lần` : 'Giao chưa được'}</b><small>${cho(r.loi_giao) ? `Hụt lần đầu ${cho(r.loi_giao)} ngày trước` : 'Hụt lần đầu hôm nay'}</small>${oHut(r)}</td>${d.tab === 'cuu' ? oGoi(r) : ''}${nutViec(r)}</tr>`)}</tbody></table>`,
     ve: d => html`<table>${dauBang('Khách', 'Đơn POS Cake', 'Hàng', 'Tiền', 'Đã chờ')}<tbody>${d.ds.map(r => { const n = cho(r.ve_luc), lau = n > d.doi_hang; return html`<tr class="${lau ? 'pos-hoan-lau' : ''}">${oKhach(r)}${oDon(r)}${oHang(r)}${oTien(r.total)}
       <td data-nhan="Đã chờ"><b class="${lau ? 'qua-han' : ''}">${choChu(n)}</b><small>${lau ? 'Cần đòi đơn vị vận chuyển' : r.ve_luc ? `Từ ${fmt.ngay(r.ve_luc)}` : ''}</small>${r.ly_do ? html`<small>${r.ly_do}</small>` : ''}</td>${nutViec(r)}</tr>`; })}</tbody></table>`,
     da: d => html`<table>${dauBang('Khách', 'Đơn POS Cake', 'Hàng', 'Tiền', 'Hoàn')}<tbody>${d.ds.map(r => { const phan = r.tt_goc === 15; return html`<tr>${oKhach(r)}${oDon(r)}${oHang(r)}${oTien(phan ? r.tien_tra : r.total)}
@@ -80,7 +88,7 @@
           ${dangLoc ? html`<button type="button" class="nut phu" data-bo-loc>Bỏ lọc</button>` : ''}<p class="mo pos-hoan-chu">Cần cứu và Đang hoàn về luôn hiện đủ mọi ngày. Tính cả đơn cũ có từ trước lúc bật kết nối${s.don_cu ? ` (${don(s.don_cu)} trong khoảng ngày này)` : ''}.</p></div>
         ${loi ? html`<p class="nhac vang">${icon('canh')}<span>Chưa lấy được phần này: ${loi}. Đơn hàng và các tab khác vẫn đúng.</span></p>` : ''}
         ${phanTrang({ tong: d.tong, trang: d.trang, moi })}
-        <div class="bang the">${d.ds.length ? BANG[tab](d) : dangLoc ? trong('Không có đơn nào khớp', 'Thử bỏ bớt điều kiện lọc.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`) : trong(...RONG[tab])}</div></div>`);
+        <div class="bang the">${d.ds.length ? BANG[tab]({ ...d, tab }) : dangLoc ? trong('Không có đơn nào khớp', 'Thử bỏ bớt điều kiện lọc.', html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>`) : trong(...RONG[tab])}</div></div>`);
       $$('.thanh-ky select', el).forEach(i => i.classList.toggle('dang-loc', !!i.value));
       ganKy(el, r => di({ ...ky.q(r.ky, r.tu, r.den), trang: '' }));
       on(el, 'change', '.thanh-ky select', i => di({ [i.name]: i.value, trang: '' }));
@@ -91,6 +99,12 @@
       on(el, 'change', '.phan-trang [name=moi]', () => q.trang ? di({ trang: '' }) : App.lamMoi());
       on(el, 'click', '[data-gap]', () => { GAP.doi(); App.lamMoi(); });
       on(el, 'click', '[data-khach]', b => App.moKhach(+b.dataset.khach));
+      on(el, 'click', '[data-tin]', b => App.chep(b.dataset.tin, 'Đã chép tin nhắn'));
+      on(el, 'click', '[data-kq]', async b => {
+        b.closest('.tab').querySelectorAll('button').forEach(n => { n.disabled = true; });
+        try { await api.post('/api/don/goi', { id: +b.dataset.don, tt: b.getAttribute('aria-pressed') === 'true' ? 'chua' : b.dataset.kq }); App.toast('Đã lưu'); } catch (e) { App.toast(e.message, 'loi'); }
+        App.lamMoi();
+      });
       on(el, 'click', '[data-chep]', b => App.chep(b.dataset.chep, 'Đã chép mã vận đơn'));
     },
   });

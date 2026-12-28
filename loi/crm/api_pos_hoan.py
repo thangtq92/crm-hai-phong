@@ -7,7 +7,7 @@ Khác các báo cáo doanh số: đơn cũ (cu=1) vẫn được tính, vì đó
 import json
 
 from .bc_chung import Ky
-from . import don_pos, rules
+from . import cuu_don, don_pos, rules
 from .core import Loi, bo_dau, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, hom_nay, route, rows
 from .api_pos_xnt import _ngoai_khoa
 from .nguon import cau_hinh, lay_khoa, pancake as pc, pk_hanh_trinh as ht
@@ -135,7 +135,7 @@ def ds_hoan(x):
           'co_san': x.db.execute('SELECT EXISTS(SELECT 1 FROM pos_hoan_san)').fetchone()[0], 'so': _so(x, ky, dk, a)}
     kq['so']['phieu'] = x.db.execute(f'SELECT COUNT(*) {_bang_phieu(dk)} AND p.tao>=? AND p.tao<?', [*a, *ky]).fetchone()[0]
     if x.q.get('hinh') == '1':
-        kq['hinh'] = _hinh(x.db, dk, a)
+        kq['hinh'] = _hinh(x.db, dk, a) | {'cuu': cuu_don.ket_qua(x.db, BANG, dk, a)}
     if tab in TAB:
         loc, xep = TAB[tab]
         tim, b = _tim(x, ('o.ma_ngoai', 'o.ma_vd'), ('c.name', 'o.receiver'), ('c.phone', 'o.phone'))
@@ -144,9 +144,15 @@ def ds_hoan(x):
             dk, a = f'{dk} AND {NGAY_VE}>=? AND {NGAY_VE}<?', [*a, *ky]
         tong = x.db.execute(f'SELECT COUNT(*) {BANG} WHERE {dk}', a).fetchone()[0]
         trang, gh = _mot_trang(x, tong)
+        chon = None
+        if tab == 'cuu':  # thứ tự gọi tính ngoài SQL, rồi chỉ đọc đủ cột cho một trang
+            chon = cuu_don.xep(x.db, BANG, dk, a)[gh[1]:gh[1] + gh[0]]
+            dk, a, gh = f"o.id IN({','.join('?' * len(chon))})", chon, [len(chon), 0]
         ds = rows(x.db.execute(f"""SELECT o.id, o.customer_id, o.ma_ngoai, o.ma_vd, o.van_chuyen, o.phone, o.hang, o.total, o.cua_hang, o.cu, o.created, c.name, c.dnc, c.anh, c.xung_ho,
-            (SELECT name FROM users u WHERE u.id=o.user_id) user_name, d.tt_goc, d.gui_luc, d.ve_luc, d.loi_giao, d.lan_giao, d.hut_luc, d.hut_ly_do, d.buu_ta, d.buu_ta_sdt, d.hang_luc, d.hang_chu, d.hang_noi, {NGAY_VE} hoan_luc, {LY_DO} ly_do, {TRA} tien_tra
+            (SELECT name FROM users u WHERE u.id=o.user_id) user_name, d.tt_goc, d.gui_luc, d.ve_luc, d.loi_giao, d.lan_giao, d.hut_luc, d.hut_ly_do, d.buu_ta, d.buu_ta_sdt, d.hang_luc, d.hang_chu, d.hang_noi, {NGAY_VE} hoan_luc, {LY_DO} ly_do, {TRA} tien_tra, {cuu_don.THU} thu
             {BANG} WHERE {dk} ORDER BY {xep} LIMIT ? OFFSET ?""", [*a, *gh]))
+        if chon is not None:
+            ds = cuu_don.them(x.db, sorted(ds, key=lambda r: chon.index(r['id'])))
     else:
         tong, trang, ds = (_phieu if tab == 'phieu' else _san)(x, ky, dk, a)
         for r in ds:

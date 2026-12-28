@@ -4,7 +4,7 @@ hoi: Đơn giao chưa được thì gọi ai, làm gì trước?
 tom: Gọi khách trong ngày hãng báo giao hụt để xin giao lại, theo hàng đang quay về tới khi nhận đủ.
 ai: sale, cskh, quanly
 man: hoan-hang, pos-hoan
-tep: loi/web/js/pos-hoan.js, loi/crm/api_pos_hoan.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py
+tep: loi/web/js/pos-hoan.js, loi/crm/api_pos_hoan.py, loi/crm/cuu_don.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py
 tiep: don-dang-o-dau, so-hay-hoan, ton-kho-dut-hang
 ---
 Hãng chỉ thử giao vài lần rồi trả hàng. Gọi khách trong ngày đầu bị hụt thì nhiều đơn còn cứu được. Để hàng về tới kho là mất phí hai chiều và mất luôn đơn.
@@ -35,6 +35,13 @@ Làm lần lượt từ trên xuống:
 2. Gọi khách: còn muốn nhận không, giờ nào tiện, địa chỉ đúng chưa.
 3. Gọi bưu tá hoặc hãng để hẹn giao lại.
 4. Hãng đi giao lại thì đơn tự chuyển sang [[Đang giao lại]], hôm đó chưa cần gọi khách nữa.
+
+Đơn xếp sẵn theo thứ tự nên gọi: chưa ai gọi đứng đầu, trong đó đơn thu hộ lớn và lý do dễ cứu đứng trước. Mỗi đơn có:
+
+- [[Chép tin nhắn]]: tin soạn sẵn theo lý do hãng ghi, bạn dán vào Zalo hoặc Messenger rồi tự gửi.
+- Ba nút kết quả: [[Giao lại]], [[Khách hủy]], [[Chưa nghe máy]]. Bấm nhầm thì bấm lại để bỏ. Hãng giao hụt thêm lần nữa thì đơn quay lại đầu danh sách, phải gọi lại.
+
+Phần hình đầu màn có ô [[Tiền cứu được]]: đơn đã gọi rồi giao được, tính theo tuần.
 
 ## Màn Hoàn hàng, ghi kết quả từng cuộc gọi
 
