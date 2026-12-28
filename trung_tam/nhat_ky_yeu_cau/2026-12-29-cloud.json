@@ -127,5 +127,32 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-uy-quyen",
+  "luc": "2026-12-29T00:36",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "duyệt đồng ý cả cho tôi\nBổ sung: sau bạn tự động check và duyệt, tôi tắt máy cũng k duyệt tay được đâu",
+  "ket_qua": "Đã ghi quy tắc: việc đã duyệt và kiểm đạt hết thì Claude tự đưa lên, không hỏi lại. Yêu cầu đưa lên 3.83 đã gửi sang phiên trên máy, đang chờ máy bật.",
+  "loai_vd": "cho",
+  "van_de": "Máy tắt thì không có đường nào đưa bản lên, vì máy chủ chưa cài phần tự lấy bản.",
+  "giai_phap": "Bật máy một lần để cài phần tự lấy bản. Sau đó không cần máy nữa.",
+  "tien_trinh": [
+   {
+    "ten": "Ghi quy tắc ủy quyền",
+    "luc": "2026-12-29T00:36"
+   },
+   {
+    "ten": "Cài phần tự lấy bản trên máy chủ",
+    "luc": ""
+   }
+  ]
  }
 ]
