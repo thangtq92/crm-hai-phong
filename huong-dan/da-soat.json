@@ -343,11 +343,11 @@
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "5d9ac5c28f11",
   "trung_tam/web/js/du-an.js": "312d146bfbb7",
-  "trung_tam/web/js/khoi-dong.js": "fc08df9296fa",
+  "trung_tam/web/js/khoi-dong.js": "2b5402ef45fe",
   "trung_tam/web/js/ns-luong.js": "630506bdfdb8",
   "trung_tam/web/js/dang-nhap.js": "c907dd10ce8f",
   "trung_tam/tai_khoan.py": "87e1c8dca5f3",
-  "trung_tam/nen.py": "fa6e1dedc97c",
+  "trung_tam/nen.py": "eee02a243b69",
   "trung_tam/cai_dat_ht.py": "17cfe9cb6edd"
  },
  "tang-tat-len-camp": {
@@ -358,7 +358,7 @@
   "du_an/msmile/ads.py": "09513f06694d"
  },
  "thong-bao": {
-  "trung_tam/web/js/trao-doi-soan.js": "1771e721dde0",
+  "trung_tam/web/js/trao-doi-soan.js": "45df36f39012",
   "trung_tam/web/js/thong-bao.js": "34359387be85",
   "trung_tam/web/js/gui-tin.js": "ced157e16cf1",
   "trung_tam/web/js/theo-doi-tin.js": "243bd6145451",

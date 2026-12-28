@@ -89,7 +89,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - `tc_phong.ngoai` (0 nội bộ, để dành cho phòng có người ngoài công ty) hiện luôn là 0, chưa đường nào mở. `chuyen` từ nội bộ sang phòng `ngoai` khác 0 bị 409 khi thiếu `ra_ngoai: true` (`trao_doi_ngoai.py`).
 - Gửi tin: trả lời người gửi trước, đánh thức máy khác và báo chuông sau (`x.sau`, `trao_doi_bao.py`, `trao_doi_chuong.py`).
-- Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn.
+- Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn hoặc tải sẵn sau vài giây. Các tệp js đó gửi gộp ở `/tt/js/trao-doi-goi.js` (danh sách `CHAT` trong `tep.py`, thêm tệp thì khai vào đó); `GET phong` được hỏi cùng lúc với lượt tải.
 
 ## Báo ra màn hình (mã `day_may.py`, `loi/web/js/bao-may.js`, `loi/web/js/sw.js`)
 - Đẩy tin chuẩn Web Push, không gửi nội dung ra ngoài: máy chủ chỉ đánh thức trình duyệt, `sw.js` tự hỏi lại `GET /tt/api/tb/day` (tối đa 3 tin mới nhất chưa đọc) rồi hiện. Khóa tự sinh trong thư mục dữ liệu.

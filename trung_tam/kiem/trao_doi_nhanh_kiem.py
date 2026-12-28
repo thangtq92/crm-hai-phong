@@ -74,3 +74,11 @@ with May(8993) as m:
     t = gui(a, '', anh=[[ma, 999, 999]])[1]['tin']
     kt('khung ảnh đúng cỡ thật của tệp, không theo số trình duyệt gửi', t['anh'] == [[ma, 120, 60]], t['anh'])
     kt('mọi phòng đang là phòng nội bộ', all(i['ngoai'] == 0 for i in a.get(T + 'phong')[1]['phong']))
+
+    s, g = a.get('/tt/js/trao-doi-goi.js')
+    the = a.td['etag']
+    web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js')
+    co = [f'/tt/js/{t}' for t in sorted(os.listdir(web)) if t.startswith('trao-doi-')]
+    vi_tri = [g.decode().find(f'/* {t} */') for t in co]
+    kt('màn chat tải một gói có đủ mọi tệp, tệp màn đứng cuối', s == 200 and min(vi_tri) >= 0 and co[vi_tri.index(max(vi_tri))].endswith('-man.js'), dict(zip(co, vi_tri)))
+    kt('gói không đổi thì trình duyệt không phải tải lại', a.goi('GET', '/tt/js/trao-doi-goi.js', dau={'If-None-Match': the})[0] == 304)
