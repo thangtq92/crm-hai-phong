@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, cong_dt, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 
@@ -33,7 +33,7 @@ KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'traile
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
+for _m in ('api_du_an', 'api_doi_tac', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'cai_dat_ht', 'khach_thue', 'goi_ban', 'api_sao_luu', 'thong_bao', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'trang_toi', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'tang_toc'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -180,12 +180,16 @@ class H(BaseHTTPRequestHandler):
                 if int(n) <= 10_000:
                     self.doc_het(int(n))
                 return self.loi(*cam)
+            if d.startswith('/dt/'):  # cổng đối tác: phiên, cookie, sổ đường riêng, không bao giờ xuống tới phần của nhân viên bên dưới
+                return cong_dt.phuc_vu(self, method, d, q, int(n))
             if d.startswith('/tt/api/'):
                 return self.api(method, d, q, int(n))
             if method == 'GET' and d == '/':
                 return self.khung('/')  # màn đầu của mọi người là Trang của tôi, kể cả người chỉ có một dự án
             if method == 'GET' and d in ('/admin', '/admin/'):
                 return self.quan_tri(d)
+            if method == 'GET' and d in ('/doi-tac', '/doi-tac/'):
+                return self.tra(200, cong_dt.trang(), 'text/html; charset=utf-8')
             if method == 'GET' and d == '/robots.txt':
                 return self.tra(200, man_hinh.ROBOTS.encode(), 'text/plain; charset=utf-8', cache='public, max-age=86400')
             if method == 'GET' and (m := man_hinh.tach(d, du_an.CAM)):
