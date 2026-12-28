@@ -199,7 +199,7 @@
       const loc = { nv: caDoi ? q.nv || '' : '', ky: k0, tu: tu0, den: den0, loai: XL[q.loai] ? q.loai : '', trang: +q.trang || 1, moi: soDong() };
       const moiXem = new Set(); /* máy chủ đánh dấu đã xem ngay khi tải, nên nhớ lại để nhãn Mới không mất khi đổi bộ lọc */
       let d = null, luot = 0;
-      ve(el, html`<div class="dau"><h1>Chấm điểm cuộc gọi</h1>${cham ? html`<button class="nut chinh cd-nut-cham" data-cham>${icon('them')}Chấm cuộc gọi</button>` : ''}</div>
+      ve(el, html`<div class="dau"><h1>Chấm điểm cuộc gọi</h1><button type="button" class="nut" data-bai-luyen>Bài luyện tuần này</button>${App.co('tin-nhan') && App.co('xem_het') ? html`<button type="button" class="nut" data-cau-chot>Câu hay đi cùng đơn chốt</button>` : ''}${cham ? html`<button class="nut chinh cd-nut-cham" data-cham>${icon('them')}Chấm cuộc gọi</button>` : ''}</div>
         ${thanhKy(loc.ky, loc.tu, loc.den, { them: caDoi ? nvChon('nv', loc.nv, { rong: 'Cả đội', nhan: 'Nhân viên' }) : '' })}
         <div data-than></div>`);
       const than = $('[data-than]', el);
@@ -273,6 +273,7 @@
       on(than, 'click', '[data-kem]', b => moPhieu(d.kem.find(x => x.id === +b.dataset.kem)));
       on(than, 'click', 'tr[data-id]', mo);
       on(than, 'keydown', 'tr[data-id]', (tr, e) => { if (e.key === 'Enter') { e.preventDefault(); mo(tr); } });
+      on(el, 'click', '[data-bai-luyen]', () => App.baiLuyen(loc.nv)); on(el, 'click', '[data-cau-chot]', () => App.cauChot());
       on(el, 'click', '[data-cham]', () => chamPhieu(null, +loc.nv || ''));
       await tai(); danhDau();
     },

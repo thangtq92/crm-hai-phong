@@ -89,6 +89,14 @@ def noi_chat(x, hid, oid):
         pk_chat.noi_don(x, str(hid)[:120], oid)
 
 
+def kich_ban(db):
+    """Kịch bản của dự án, kèm câu chốt của đội mà quản lý đã duyệt (dự án có nối hội thoại)."""
+    if 'chat' not in du_an.D['ket_noi']:
+        return core.kich_ban()
+    from .. import cau_chot
+    return cau_chot.kem_kich_ban(db)
+
+
 def goc_chat(db, oid):
     if 'chat' not in du_an.D['ket_noi']:
         return {}
