@@ -348,6 +348,12 @@ def _khach_cho(t, q, ds):
     ok('giao cho người không nhận khách bị từ chối', ql.post('chat/giao', id='w1', uid=c['truong'][0])[0] == 400 and ql.post('chat/giao', id='khong-co', uid=t.id1)[0] == 404)
     ok('giao được, người kia hết thấy', ql.post('chat/giao', id='w1', uid=t.id2)[0] == 200 and q("SELECT nhan FROM chat_hoi WHERE id='w1'")[0][0] == t.id2 and 'w1' not in ds(s1, loc='het') and 'w1' in ds(s2, loc='het'))
     ok('đã có người nhận thì không giành', ql.post('chat/giao', id='w1', uid=t.id1)[0] == 409)
+    hoi('w7', t.id1, (60, 'khach'), (12, 'khach'), (8, 'khach'), (2, 'khach'), xong=luc(55))
+    hoi('w8', t.id1, (200, 'khach'), (10, 'shop'), xong=luc(195))
+    cho7 = next(r[1] for r in doc(lambda d: cho_khach.dang_cho(d, bao_tin.Nguoi(d)))['ds'] if r[0] == 'w7')
+    ok('bấm Xong rồi khách nhắn liền mấy tin: chờ tính từ tin đầu sau lúc Xong, không chạy lại theo từng tin', 11 <= (dt.datetime.now() - dt.datetime.fromisoformat(cho7)).total_seconds() / 60 < 14, cho7)
+    lu = [r for r in doc(lambda d: cho_khach.luot(d, truoc, nay)) if r[0] == 'w8']
+    ok('bấm Xong rồi hôm sau cửa hàng mới nhắn thêm: không tính là trả lời muộn', len(lu) == 1 and lu[0][2] == '' and lu[0][3], lu)
     q("DELETE FROM chat_tin WHERE hoi_id LIKE 'w_'")
     q("DELETE FROM chat_hoi WHERE id LIKE 'w_'")
     for i, x in cu:

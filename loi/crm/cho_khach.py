@@ -9,8 +9,9 @@ TOI_DA = 500    # khách đang chờ gửi Trung tâm mỗi lượt
 LUOT_MAX = 20000
 MOI_TRANG = 20
 PHU_TRACH = 'COALESCE(h.nhan,h.uid,c.owner_id)'
-# Đã bấm Xong rồi khách mới nhắn tiếp: chờ tính từ tin mới, không phải từ tin cũ
-CHO_TU = 'CASE WHEN h.xong_luc>h.cho_tu THEN h.khach_luc ELSE h.cho_tu END'
+# Đã bấm Xong rồi khách mới nhắn tiếp: chờ tính từ tin đầu tiên sau lúc bấm, nhắn liền mấy tin không chạy lại
+CHO_TU = """CASE WHEN h.xong_luc>=h.cho_tu THEN COALESCE((SELECT MIN(m.luc) FROM chat_tin m WHERE m.hoi_id=h.id AND m.ben='khach' AND m.luc>h.xong_luc),h.khach_luc)
+    ELSE h.cho_tu END"""
 DANG_CHO = f"h.loai='INBOX' AND h.cho_tu<>'' AND {ch.CHUA_XONG} AND h.khach_luc>=?"
 
 
@@ -40,7 +41,7 @@ def luot(db, tu, den):
             dong()
             hoi, cho, xong = h, '', x
         if ben == 'shop':
-            dong(luc)
+            dong('' if cho and cho <= xong < luc else luc)  # đã bấm Xong trước đó: tin này là nhắn thêm, không phải trả lời muộn
             cho = ''
         elif cho and cho <= xong < luc:  # đã bấm Xong, khách nhắn tiếp: lượt mới
             dong()
