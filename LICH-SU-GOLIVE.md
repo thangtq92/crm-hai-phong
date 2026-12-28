@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.71 (đang chạy)** | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
+| **3.72 (đang chạy)** | 28/12/2026 11:40 | Quản trị dự án marketing cho EIA, Vinalift; bộ não 3D mới; chống lưu trùng; tăng tốc tự chạy; cải tiến mỗi ngày | g2abc6fc7 |
+| 3.71 | 28/12/2026 09:39 | Chặn mật khẩu dễ đoán khi đặt mới; sửa hai chỗ báo lỗi hệ thống; sắp lại mã bên trong | gdd6de83b |
 | 3.70 | 28/12/2026 09:20 | Nhãn nhà mạng, menu Đơn và kho thứ hai, dự án dịch vụ đầy đủ, chat theo dự án, bộ não và Roadmap, gói khách thuê, văn phòng nhiều tầng | g4e9ca6ea |
 | 3.69 | 28/12/2026 06:41 | Sửa lỗi trang chính hết chỗ mở tệp: đóng kết nối dữ liệu ngay khi dùng xong | ge82acb6a |
 | 3.68 | 28/12/2026 02:20 | Msmile một nguồn số từ POS; Bản đồ bộ não; nhãn nhà mạng; Tăng tốc; yêu cầu 6 đến 13; điện thoại hết khe hở, chuyển động mượt | g9be740dc |
@@ -99,6 +100,35 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.72, 28/12/2026 11:40
+
+**Cập nhật**
+- Dự án Dịch vụ có đủ phần quản trị marketing: Chiến dịch, Lịch nội dung, Chỉ số, Rủi ro và vấn đề, Cuộc họp. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
+- Kế hoạch: hạng mục chưa có người làm hiện "Chưa bắt đầu" và nút Giao người, gom theo giai đoạn, lọc theo loại, chiến dịch, mức ưu tiên. Việc trước chưa xong thì hỏi lại trước khi gửi duyệt.
+- Ba bộ kế hoạch mẫu: ra mắt thương hiệu 90 ngày, thu khách tiềm năng 30 ngày, nội dung đều 4 tuần.
+- Bản đồ bộ não dựng lại hình 3D, giữ cách xem của bản cũ.
+- Bấm lưu hai lần hoặc mạng chập chờn không còn sinh dữ liệu trùng. Máy chủ bận thì báo rõ là chưa lưu.
+- Các màn gom số nhiều dự án chia lượt hỏi, không tranh nhau với màn đang dùng.
+- Tăng tốc tự chạy mỗi sáng 6:40 và sau khi mở lại máy chủ, ưu tiên màn hay mở.
+- Sức khỏe hệ thống có khối Cải tiến mỗi ngày: màn nào chậm đi, màn nào nhanh lên so với trước.
+- Hướng dẫn: thêm bài Quản trị dự án marketing, sửa các bài liên quan.
+
+**Đã sửa lỗi**
+- Hạng mục chưa ai nhận vẫn hiện "Đang làm" và có nút Gửi duyệt.
+- Lệnh lưu bị gửi lại khi mất mạng có thể ghi hai lần.
+- Chờ Facebook trả lời vẫn giữ chỗ đọc dữ liệu của người khác.
+
+**Lỗi phát hiện, chưa sửa**
+- Trên điện thoại, tên phòng ở Văn phòng còn che mặt người.
+- Lần đầu mở tòa nhà nhiều tầng trên máy yếu chờ khoảng 5 giây.
+- Chỉ số mạng xã hội còn nhập tay, chưa tải tệp lên cho bài nội dung.
+
+**Nguy cơ còn lại**
+- Vai trò đã có ở dự án cũ không tự được mở màn marketing mới. Quản lý bật ở Phân quyền thì nhân viên mới thấy.
+- Kéo thả bài và hạng mục chưa thử bằng chuột thật trên trang chính.
+- Chưa có bản sao lưu ngoài máy chủ, chờ nối Google Drive.
+- Bản quay lại: `/root/truoc-g2abc6fc7.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.71, 28/12/2026 09:39
 
