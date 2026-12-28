@@ -214,5 +214,29 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "hoi",
+  "id": "cloud-2912-bo-pc",
+  "luc": "2026-12-29T01:41",
+  "xong_luc": "2026-12-29T01:45",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "ALo, giờ bạn hoàn toàn dùng cloud không cần PC của tôi đúng k",
+  "ket_qua": "Sửa mã, kiểm và đưa bản lên không cần máy cá nhân nữa, chờ bản 3.85 lên trọn đường mới để chắc. Còn cần máy cho các lịch đọc tài liệu và soi lỗi.",
+  "loai_vd": "cho",
+  "van_de": "Nhánh khóa xem từ xa hỏng hai phép kiểm trên GitHub vì đường mới chưa khai với phép soi quyền.",
+  "giai_phap": "Đã khai đường mới, kiểm lại đạt. Chuyển các lịch sang cloud ở bước sau.",
+  "tien_trinh": [
+   {
+    "ten": "Kiểm tình trạng và trả lời",
+    "luc": "2026-12-29T01:45"
+   }
+  ]
  }
 ]
