@@ -1,6 +1,8 @@
 """Danh sách khách: nhóm lọc nhanh, đếm, xếp, giá trị mua, chọn cả danh sách, chia khách, xuất theo bộ lọc, tệp mẫu."""
 import datetime as dt
 import io
+import os
+import re
 import zipfile
 
 from crm.api_khach import NHOM_TT
@@ -107,6 +109,11 @@ def kiem(t):
 
     # Số gõ bằng chữ số toàn khổ không được thành khách thứ hai
     ok('chữ số toàn khổ trong số điện thoại báo lỗi', s1.post('khach/luu', name='Lạ', phone='0' + '９１２０００００１')[0] == 400)
+    # Màn 1300: cột phụ càng rộng thì tên và số điện thoại càng bị cắt. Khối @media sau đè khối trước, nên cộng theo giá trị cuối
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'css', 'khach.css'), encoding='utf-8') as g:
+        khoi = re.findall(r'@media \(min-width: (\d+)px\)(?: and \(max-width: (\d+)px\))? \{(.*?)\n\}', g.read(), re.S)
+    rong = dict(c for tu, den, than in khoi if int(tu) <= 1300 <= int(den or 9999) for c in re.findall(r'\.khach-o-(tt|nv|tien) \{ width: (\d+)px', than))
+    ok('laptop nhỏ: ba cột phụ không quá 412px, nhường chỗ cho số điện thoại', len(rong) == 3 and sum(map(int, rong.values())) <= 412, rong)
     # Lẫn đúng một chữ số lạ: bỏ chữ số đó đi thì thành số của người khác, nên phải báo lỗi
     lech = [s for s in ('0162' + '０' + '000001', '9000' + '０' + '00001', '02430' + '０' + '00001') if s1.post('khach/luu', name='Lạ', phone=s)[0] != 400]
     ok('một chữ số lạ lẫn trong số điện thoại báo lỗi, không tự bỏ thành số khác', not lech, lech)
