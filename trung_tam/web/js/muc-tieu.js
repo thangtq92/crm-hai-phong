@@ -15,16 +15,16 @@ const MT = {
 };
 App.MT = MT; /* Chat nội bộ mở hộp giao việc, phiếu việc qua đây */
 (() => {
-  const TEN = { toi: 'Việc của tôi', 'muc-tieu': 'Mục tiêu', giao: 'Bảng việc', tong: 'Tổng hợp', 'phan-hoi': 'Phản hồi việc', mau: 'Mẫu làm theo' };
+  const TEN = { toi: 'Việc của tôi', ngay: 'Hôm nay', 'muc-tieu': 'Mục tiêu', giao: 'Bảng việc', tong: 'Tổng hợp', 'phan-hoi': 'Phản hồi việc', mau: 'Mẫu làm theo' };
   const TAB = {
     'muc-tieu': (el, q) => MT.veCay(el, q),
-    toi: (el, q) => MT.veToi(el, q), giao: (el, q) => MT.veBang(el, q), tong: (el, q) => MT.veTong(el, q), 'phan-hoi': (el, q) => MT.vePhanHoi(el, q), mau: el => MT.veMau(el),
+    toi: (el, q) => MT.veToi(el, q), giao: (el, q) => MT.veBang(el, q), tong: (el, q) => MT.veTong(el, q), 'phan-hoi': (el, q) => MT.vePhanHoi(el, q), ngay: (el, q) => MT.veNgay(el, q), mau: el => MT.veMau(el),
   };
 
   App.page('muc-tieu', {
     ten: 'Mục tiêu và việc', icon: 'dich',
     async render(el, q) {
-      const tabs = (QT ? ['muc-tieu', 'giao', 'tong', 'phan-hoi', 'toi', 'mau'] : ['toi', 'giao', 'muc-tieu', 'tong', 'phan-hoi', 'mau']).filter(k => k !== 'tong' || MT.quanLy()), tab = tabs.includes(q.tab) ? q.tab : tabs[0];
+      const tabs = (QT ? ['muc-tieu', 'giao', 'tong', 'phan-hoi', 'toi', 'ngay', 'mau'] : ['toi', 'ngay', 'giao', 'muc-tieu', 'tong', 'phan-hoi', 'mau']).filter(k => k !== 'tong' || MT.quanLy()), tab = tabs.includes(q.tab) ? q.tab : tabs[0];
       ve(el, html`<div class="dau"><h1>Mục tiêu và việc</h1><button type="button" class="nut chinh" data-giao>${icon('them')}${MT.quanLy() ? 'Giao việc' : 'Thêm việc của tôi'}</button></div>
         <div class="tab gach">${tabs.map(k => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${TEN[k]}</button>`)}</div><div data-than></div>`);
       on(el, 'click', '[data-tab]', b => App.diToi('muc-tieu', { tab: b.dataset.tab }));

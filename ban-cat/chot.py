@@ -74,6 +74,7 @@ bo_kiem.append(('Mục tiêu theo cây, nhịp, phiếu rà', B, r'trung_tam\kie
 bo_kiem.append(('Phiếu việc, bảng việc', B, r'trung_tam\kiem\viec_day_du_kiem.py', [], 0))
 bo_kiem.append(('Dự án Dịch vụ: tạo, giao việc, tiến độ', B, r'trung_tam\kiem\viec_dv_kiem.py', [], 0))
 bo_kiem.append(('Cổng đối tác: mời, đăng nhập, chỉ thấy phần được chia', B, r'trung_tam\kiem\doi_tac_kiem.py', [], 0))
+bo_kiem.append(('Việc chính trong ngày, chỗ vướng', B, r'trung_tam\kiem\viec_ngay_kiem.py', [], 0))
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ', B, r'trung_tam\kiem\trao_doi_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: ghim, xóa, thu hồi', B, r'trung_tam\kiem\trao_doi_ghim_kiem.py', [], 0))

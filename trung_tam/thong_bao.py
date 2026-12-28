@@ -373,11 +373,11 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, gui_tin, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import bao_cao_sang, cho_khach, gui_tin, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)
