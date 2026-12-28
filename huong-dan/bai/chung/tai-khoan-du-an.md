@@ -83,6 +83,7 @@ Hỏi theo thứ tự này, phần lớn xong ngay ở bước 1 hoặc 2:
 1. Trên trang có dòng [[Đang bật Caps Lock]] không? Có thì tắt phím đó rồi gõ lại.
 2. Bấm hình con mắt cạnh ô [[Mật khẩu]] để xem mình đã gõ đúng chưa. Chỉ bấm khi không có ai đứng cạnh.
 3. Vẫn không vào được thì bấm [[Sửa]] ở dòng của người đó và [[Đặt lại mật khẩu]]. CRM chưa tự gửi lại mật khẩu qua email.
+4. Màn hình chỉ có một câu báo và mã 8 ký tự thì CRM đang chặn nơi đó, thường do bật VPN hoặc đang ở nước ngoài. Bảo họ tắt VPN; vẫn không được thì gửi mã cho Chủ hệ thống tra ở [Sức khỏe hệ thống](suc-khoe-he-thong#hom-nay-crm-da-chan-nhung-ai).
 
 ## Một người hiện hai lần trong danh sách
 
