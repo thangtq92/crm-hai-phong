@@ -110,7 +110,11 @@ App.page('suc-khoe', {
       if (document.hidden || s % 30 > 4 || !(s >= 30)) return;
       const song = await fetch('/healthz', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(r => r.ok ? '' : 'Có dự án đang không chạy.', () => 'Mất kết nối với máy chủ. Số bên dưới là số cũ.'), mat = $('.sk-mat', el);
       if (!mat) return; mat.hidden = !song; mat.textContent = song;
-      if (!song && s >= 60 && !$('dialog[open]') && !$('.sk-g details[open]', el) && !String(getSelection())) { clearInterval(nhip); App.lamMoi(); }
+      if (song || s < 60 || $('dialog[open]')) return;
+      /* Đang mở mục con hay bôi chữ thì để yên, trừ khi vừa có cảnh báo gấp chưa nằm trên màn */
+      if (($('.sk-g details[open]', el) || String(getSelection())) && !await api._goi('/tt/api/suc-khoe/nhip').then(r => skNguyMoi(dangMo, r.cb), () => false)) return;
+      if (!el.isConnected || $('dialog[open]')) return;
+      clearInterval(nhip); App.lamMoi();
     }, 5000);
     const taiCsv = () => {
       const cot = ['Lúc', 'Lượt mở màn', 'Thường mất (ms)', 'Lúc chậm (ms)', 'CPU %', 'RAM %', 'Ổ đĩa %', 'Trả lời tốt', 'Bị từ chối', 'Bị hỏng', 'Gửi đi (MB)'], so = v => v == null ? '' : String(v).replace('.', ',');
