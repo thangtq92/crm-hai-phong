@@ -55,6 +55,14 @@ with May(8747) as m:
     kt('tìm không dấu ra như có dấu', q.get(D + '/viec?nhom=xong&tim=don%20hang')[1]['tong'] == q.get(D + '/viec?nhom=xong&tim=%C4%91%C6%A1n%20h%C3%A0ng')[1]['tong'] > 0)
     kt('tham số sai thì báo, không hỏng', [q.get(D + '/viec?' + s)[0] for s in ('', 'nhom=la', 'nhom=xong&mang=la', 'nhom=xong&trang=0', 'nhom=xong&trang=x', 'nhom=xong&moi=101', 'nhom=xong&trang=99999999')] == [400] * 7 and q.get(D + '/giai-doan?gd=99-9')[0] == 404)
 
+    # Tệp lịch sử gửi lên dở, có byte hỏng: phần đọc được vẫn hiện, không khóa cả màn
+    tep = os.path.join(m.tam, 'trung-tam', 'lich-su-golive.md')
+    with open(tep, 'wb') as f:
+        f.write('## 3.84, 28/12/2026 09:00\n- Đơn hàng có thêm ô lọc\n- Báo cáo đ'.encode()[:-1])
+    hong = q.get(D)
+    os.remove(tep)
+    kt('tệp lịch sử có byte hỏng thì màn vẫn mở', hong[0] == 200 and hong[1]['so']['moi'] == 2, hong)
+
     # ---------- Gom giai đoạn, đoán mảng ----------
     mau = [{'so': s, 'luc': l_, 'tom': 'Đơn hàng', 'moi': n, 'sua': [], 'ton': [], 'nguy': []} for s, l_, n in (('3.10', '05/01/2026 09:00', ['Chat nội bộ có ghim tin.']), ('3.9', 'khoảng 02/01/2026', ['Không có tính năng mới.']), ('3.2', '01/01/2026 08:00', ['Câu không nhận ra.']))]
     g = L.gom(mau)

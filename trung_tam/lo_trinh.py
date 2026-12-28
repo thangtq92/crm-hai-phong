@@ -82,7 +82,7 @@ def da_lam():
     s = os.stat(p)
     dau = (p, s.st_mtime_ns, s.st_size)
     if _nho[0] != dau:
-        with open(p, encoding='utf-8') as f:
+        with open(p, encoding='utf-8', errors='replace') as f:  # tệp gửi lên dở có thể đứt giữa một chữ: vẫn hiện phần đọc được
             _nho[:] = [dau, gom(golive.doc_chu(f.read()))]
     return _nho[1]
 
