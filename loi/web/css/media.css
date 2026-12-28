@@ -51,3 +51,4 @@
   .md-ke li { grid-template-columns: 14px 1fr; } .md-ke li > span, .md-ke li > small { grid-column: 2; } .md-chinh { width: 100%; } .md-chinh .nut { flex: 1; } .md-xem .nut, .md-nut-buoc .nut { min-height: 42px; } .md-chang li { grid-template-columns: 1fr; gap: 2px; } .md-diem { margin-left: 0; } .md-nut-buoc span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .md-the { transition: none; } }
+.md-dua:has([data-tep-loi]){display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 14px}.md-dua>label.nut{width:auto;flex:none}
