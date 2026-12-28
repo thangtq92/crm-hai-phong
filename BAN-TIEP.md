@@ -31,6 +31,10 @@ Cần hỏi: ai được xem lãi thật từng đơn (đang chỉ người có 
 - Gợi ý nhập: không bỏ nhầm phiếu người khác vừa duyệt.
 - Mẫu quảng cáo: tài khoản lấy thiếu số thì chưa kết luận.
 - Đơn từ: xin nghỉ ngày đã quá hạn gửi thì báo rõ, không tự đổi sang ngày khác.
+- Lịch chăm sóc: tìm được khách khi thêm việc.
+- Chat nội bộ: tin chờ mạng đi đúng thứ tự, tự gửi khi máy chủ mở lại.
+- Hồ sơ khách: số đã chặn không còn gợi ý gọi, đếm đủ khách nhiều đơn.
+- Câu chốt: che thêm số điện thoại và tên viết kiểu lạ.
 - Dashboard, Lịch, Tổng quan dịch vụ, chuông: con số khớp danh sách mở ra.
 
 **Lỗi phát hiện, chưa sửa**

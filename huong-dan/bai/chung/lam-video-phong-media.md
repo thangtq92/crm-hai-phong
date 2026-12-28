@@ -92,7 +92,7 @@ nut | Nút chính | Mỗi lúc chỉ một nút, đúng việc đang cần làm.
 :::hinh media-kq Kiểu video nào đang giữ được người xem
 cho | [[Chờ nhập số]] | Video đã đăng mà chưa có số.
 mo | [[Mở đầu nào giữ người xem]] | So các kiểu mở đầu với nhau.
-dang | [[Dạng video nào thắng]] | Dưới {{loi/crm/media_kq.py:DU_KET_LUAN}} video thì CRM nói thẳng là chưa đủ để kết luận.
+dang | [[Dạng video nào thắng]] | Dưới {{loi/crm/media_kq.py:DU_KET_LUAN}} video, hoặc cả loại chưa đủ {{loi/crm/bc_tuy_chinh.py:DU_SO}} đơn, thì CRM nói thẳng là chưa đủ để kết luận.
 so | [[Nhập số]] | Ô nào chưa có thì để trống, đừng ghi 0.
 :::
 

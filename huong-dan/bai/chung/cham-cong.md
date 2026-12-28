@@ -77,7 +77,7 @@ bat | [[Phải bấm Bắt đầu làm việc mới dùng CRM]] | Bật thì ng�
 
 Dự án đã nối tin nhắn khách thì Nhân sự, Chủ hệ thống và quản lý của dự án có thêm màn [[Gợi ý xếp ca]]. Giám đốc, Kế toán thấy dự án mình tham gia.
 
-- [[Giờ thiếu người]]: khách nhắn nhiều hơn sức người đang trực, hoặc chưa có ai trực. Kèm số khách phải chờ hơn 15 phút.
+- [[Giờ thiếu người]]: khách nhắn nhiều hơn sức người đang trực, hoặc chưa có ai trực. Kèm số khách phải chờ hơn 15 phút. Khách nhắn còn quá ít thì màn ghi chưa đủ số, chỉ nêu giờ có khách mà chưa ai trực.
 - [[Giờ thừa người]]: người trực nhiều hơn số tin cần trả lời.
 - Bảng [[Từng giờ trong tuần]]: số trên là tin mỗi giờ, số dưới là người trực. Bấm vào ô để xem chi tiết.
 
