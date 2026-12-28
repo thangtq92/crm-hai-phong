@@ -40,7 +40,7 @@
     const veViec = () => html`<section class="k3-viec" aria-label="Việc nên làm"><h3>${d.goi_y.length > 1 ? `${d.goi_y.length} việc nên làm với khách này` : 'Việc nên làm với khách này'}</h3>
       ${d.goi_y.length ? html`<ol>${d.goi_y.map(v => html`<li class="${v.gap ? 'gap' : ''}"><div class="hs-gian"><b>${v.ten}</b><p>${v.lam}</p>${v.noi ? html`<p class="k3-noi">${v.noi}</p>` : ''}
         <div class="k3-nut">${nutViec(v)}${v.noi && ghi ? html`<button type="button" class="nut be" data-k3-chep="${v.noi}">${icon('chep')}Chép lời nhắn</button>` : ''}<button type="button" class="nut be phu" data-k3-can="${giu(v.can_cu)}" aria-expanded="false">Vì sao (${v.can_cu.length})</button></div><div data-k3-noi></div></div></li>`)}</ol>`
-        : html`<p class="mo">${S.d.khach.dnc || S.d.khach.consent === 'Từ chối' ? 'Khách đã từ chối liên hệ, không gọi, không nhắn.' : 'Chưa có đủ dữ liệu để gợi ý.'}</p>`}</section>`;
+        : html`<p class="mo">${d.tu_choi ? 'Khách đã từ chối liên hệ, không gọi, không nhắn.' : 'Chưa có đủ dữ liệu để gợi ý.'}</p>`}</section>`;
 
     /* ---------- Năm nhóm số ---------- */
     const { mua, chat, goi, hoan, cham } = d.so;
@@ -95,12 +95,12 @@
         ${ds.length ? html`<ul class="k3-db">${ds.slice(0, het ? 999 : DAU).map(dongDB)}</ul>${!het && ds.length > DAU ? html`<button type="button" class="nut to" data-k3-het>Xem thêm ${ds.length - DAU} dòng</button>` : ''}` : moc.length ? '' : html`<p class="mo">Chưa có gì ở mục này.</p>`}`);
     };
 
-    ve(host, html`<div class="k3">${veViec()}${veSo()}<div class="k3-doi">${veThich()}${veNgai()}</div>${veFB()}<section class="ca" data-k3-dau-db><h3>Diễn biến</h3><div data-k3-db></div></section></div>`);
+    ve(host, html`<div class="k3-man">${veViec()}${veSo()}<div class="k3-doi">${veThich()}${veNgai()}</div>${veFB()}<section class="ca" data-k3-dau-db><h3>Diễn biến</h3><div data-k3-db></div></section></div>`);
     veDB();
     if (coAnh && !S.d.khach.anh) layAnh().then(b => { const u = URL.createObjectURL(b), i = new Image(), cho = $('[data-k3-anh]', host); i.className = 'dd lon'; i.alt = ''; i.onload = () => URL.revokeObjectURL(u); i.src = u; cho?.replaceChildren(i); }).catch(() => {}); /* không có ảnh thì giữ hình mặc định */
 
     /* ---------- Bấm. Gắn vào khối vừa vẽ nên mỗi lần vẽ lại không bị gắn chồng ---------- */
-    const goc = $('.k3', host), sangTab = k => $(`.hs-tab [data-tab="${k}"]`, S.dlg)?.click();
+    const goc = $('.k3-man', host), sangTab = k => $(`.hs-tab [data-tab="${k}"]`, S.dlg)?.click();
     const mo = {
       tin: b => { S.doi = false; S.dlg.dong(); App.diToi('tin-nhan', { id: b.dataset.hoiThoai }); },
       don: b => S.lam('xem-don', b), goi: () => { sangTab('lich-su'); $('[data-loc=lien_he]', S.dlg)?.click(); }, viec: () => sangTab('viec'), su_co: () => sangTab('su-co'), ho_so: () => S.lam('sua'),

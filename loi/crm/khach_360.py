@@ -187,17 +187,18 @@ def _nhip_mua(mua):
     return round((kv._ngay(ngay[-1]) - kv._ngay(ngay[0])).days / (len(ngay) - 1)) if len(ngay) > 1 else None
 
 
-def _so(db, c, don, mua, hoi, tin, goi, viec):
-    """Năm nhóm số đầu màn."""
-    cuoc = [a for a in goi if a['kenh'] == 'Gọi điện']
+def _so(db, c, mua, hoi, tin, goi, viec):
+    """Năm nhóm số đầu màn. Đơn, tin, cuộc gọi đếm bằng SQL trên mọi dòng, vì don, tin, goi chỉ là phần mới nhất."""
+    da, tien, tra, huy = db.execute(f"""SELECT COALESCE(SUM(o.loai='Bán' AND o.status='Giao thành công'),0),COALESCE(SUM(o.total*(o.status='Giao thành công')),0),COALESCE(SUM(o.status='Hoàn hàng'),0),
+        COALESCE(SUM(o.status='Hủy đơn' AND NOT {CHUA_LEN}),0) FROM orders o WHERE o.customer_id=?""", (c['id'],)).fetchone()
+    cuoc, nho = db.execute("""SELECT COUNT(*),COALESCE(SUM(result='Gọi điện: Không nghe máy'),0) FROM activities WHERE customer_id=? AND type='lien_he' AND result LIKE 'Gọi điện: %'""", (c['id'],)).fetchone()
+    so_tin = db.execute("SELECT COUNT(*) FROM chat_tin WHERE hoi_id IN(SELECT value FROM json_each(?)) AND ben='khach'", (json.dumps([h['id'] for h in hoi]),)).fetchone()[0] if hoi else 0
     hoan = don_pos.ty_le(db, [c['id']]).get(c['id']) or {}
-    da = [d for d in don if d['loai'] == 'Bán' and d['status'] == 'Giao thành công']
-    tra, tien = sum(d['status'] == 'Hoàn hàng' for d in don), sum(d['total'] for d in don if d['status'] == 'Giao thành công')
-    nhan, tra = hoan.get('nhan', len(da)), hoan.get('hoan', tra)
-    return {'mua': {'don': len(da), 'tien': tien, 'tb': tien // len(da) if da else 0, 'cuoi': mua[0]['created'] if mua else '', 'nhip': _nhip_mua(mua)},
-            'chat': {'hoi': len(hoi), 'tin': len(tin), 'cuoi': tin[0]['luc'] if tin else ''},
-            'goi': {'so': len(cuoc), 'nghe': sum(a['kq'] != 'Không nghe máy' for a in cuoc), 'cuoi': cuoc[0]['created'] if cuoc else ''},
-            'hoan': {'nhan': nhan, 'hoan': tra, 'huy': sum(d['status'] == 'Hủy đơn' and not d['de_so'] for d in don), 'tl': round(tra * 100 / (nhan + tra)) if nhan + tra else None, 'muc': hoan.get('muc', 0)},
+    nhan, tra = hoan.get('nhan', da), hoan.get('hoan', tra)
+    return {'mua': {'don': da, 'tien': tien, 'tb': tien // da if da else 0, 'cuoi': mua[0]['created'] if mua else '', 'nhip': _nhip_mua(mua)},
+            'chat': {'hoi': len(hoi), 'tin': so_tin, 'cuoi': tin[0]['luc'] if tin else ''},
+            'goi': {'so': cuoc, 'nghe': cuoc - nho, 'cuoi': next((a['created'] for a in goi if a['kenh'] == 'Gọi điện'), '')},
+            'hoan': {'nhan': nhan, 'hoan': tra, 'huy': huy, 'tl': round(tra * 100 / (nhan + tra)) if nhan + tra else None, 'muc': hoan.get('muc', 0)},
             'cham': {'xong': sum(v['status'] == 'xong' for v in viec), 'cho': sum(v['status'] == 'cho' for v in viec), 'tre': sum(v['status'] == 'cho' and v['due'] < hom_nay() for v in viec)}}
 
 
@@ -227,13 +228,14 @@ def xem(x, c):
     su_co = rows(db.execute('SELECT id,product,severity,description,status,created FROM incidents WHERE customer_id=? ORDER BY id DESC LIMIT 50', (cid,)))
     mua = [d for d in don if d['loai'] == 'Bán' and d['con'] and not d['de_so']]
     thich, da_mua = _so_thich(db, c, don, tin)
-    k = {'c': c, 'don': don, 'mua': mua, 'hoi': hoi, 'tin': tin, 'goi': goi, 'viec': viec, 'su_co': su_co, 'thich': thich, 'da_mua': da_mua, 'gio': _gio(don, tin, goi),
-         'ngai': _ngai(c, tin, goi, don, hoi, mua[0]['created'] if mua else ''), 'so': _so(db, c, don, mua, hoi, tin, goi, viec),
+    tu_choi = bool(c['dnc'] or c['consent'] == 'Từ chối' or db.execute('SELECT 1 FROM chan_so WHERE phone=?', (c['phone'],)).fetchone())
+    k = {'c': c, 'tu_choi': tu_choi, 'don': don, 'mua': mua, 'hoi': hoi, 'tin': tin, 'goi': goi, 'viec': viec, 'su_co': su_co, 'thich': thich, 'da_mua': da_mua, 'gio': _gio(don, tin, goi),
+         'ngai': _ngai(c, tin, goi, don, hoi, mua[0]['created'] if mua else ''), 'so': _so(db, c, mua, hoi, tin, goi, viec),
          'chan': rules.ly_do_chan_ban(db, c), 'nhom': kv.cua_khach(db, c) if du_an.D['ket_noi'] else None}
     cho = sorted((v for v in viec if v['status'] == 'cho'), key=lambda v: (v['due'], v['id']))
     co_ai = bool(hoi) and x.co('ghi') and ai_chat.cai(db)['bat'] and bool(lay_khoa(ai_chat.KHOA))
     page = [r[0] for r in db.execute("SELECT DISTINCT p.page FROM don_pos p JOIN orders o ON o.id=p.order_id WHERE o.customer_id=? AND p.page<>'' LIMIT 5", (cid,))] if don_pos.co() else []
-    return {'so': k['so'], 'goi_y': ba_viec(db, k, cc), 'thich': thich, 'gio': k['gio'], 'ngai': [{a: b for a, b in n.items() if a != 'khoa'} for n in k['ngai']], 'quan_tam': _quan_tam(tin),
+    return {'so': k['so'], 'tu_choi': tu_choi, 'goi_y': ba_viec(db, k, cc), 'thich': thich, 'gio': k['gio'], 'ngai': [{a: b for a, b in n.items() if a != 'khoa'} for n in k['ngai']], 'quan_tam': _quan_tam(tin),
             'moc': [{a: v[a] for a in ('id', 'title', 'due', 'gio')} for v in cho[:4]], 'moc_tong': len(cho), 'dien_bien': _dien_bien(don, ngay_chat, goi, viec, su_co, {h['id']: h['page'] for h in hoi}),
             'hoi': [{**{a: h[a] for a in ('id', 'page', 'loai', 'ten', 'anh', 'goc_luc', 'khach_luc', 'so_tin', 'muc', 'the', 'lien_ket')}, 'anh': bool(h['anh']), 'cho': bool(h['cho_tu'] and h['mo'] and h['loai'] == 'INBOX'),
                      'ai': {a: h['ai'][a] for a in ('tom_tat', 'ban_khoan', 'luc', 'cu')} if h['ai'] else None} for h in hoi],

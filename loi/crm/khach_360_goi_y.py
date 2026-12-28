@@ -159,7 +159,7 @@ def _xin_phep(k, cc):
 def ba_viec(db, k, cc):
     """Tối đa ba việc, việc quan trọng trước. Khách từ chối liên hệ: không gợi ý gì. Có sự cố: chỉ lo sự cố và tin đang chờ, không mời mua."""
     c = k['c']
-    if c['dnc'] or c['consent'] == 'Từ chối':
+    if k['tu_choi']:
         return []
     mo = [s for s in k['su_co'] if s['status'] == 'Đang xử lý']
     k['co_mau'], k['co_size'] = (db.execute(f"SELECT 1 FROM san_pham WHERE dang_ban=1 AND {o}<>'[]' LIMIT 1").fetchone() is not None for o in ('mau_sac', 'size'))
