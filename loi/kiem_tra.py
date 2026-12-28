@@ -384,6 +384,10 @@ def don(t):
     ok('gửi trùng không thành hai đơn', t.don(a, tong=969000, ma_gui='m1')[1].get('id') == o1 and len(t.xem(a)['don']) == 1)
     x = t.xem(a)
     ok('gửi lại nhưng đã sửa nội dung thì báo', t.don(a, tong=969000, ma_gui='m1', address='Chỗ khác')[0] == 400)
+    lai = {ten: t.don(a, tong=969000, ma_gui='m1', **k)[0] for ten, k in (('người nhận', {'receiver': 'Lan'}), ('số nhận', {'phone': '0900000002'}), ('ghi chú', {'note': 'gọi trước'}),
+                                                                          ('ngày giao', {'eta': ng(4)}), ('món cùng giá', {'goi': 2, 'xa': 0}), ('loại', {'dong': [dict(ma='goi', so_luong=1, size='M'), dict(ma='xa', so_luong=1), dict(ma='xit', so_luong=1)]}))
+           if ten != 'loại' or 'size' in t.kb.get('bien_the', [])}
+    ok('gửi lại mà sửa ô nào cũng báo, không nuốt mất phần vừa sửa', set(lai.values()) == {400} and len(t.xem(a)['don']) == 1, lai)
     ok('tiền đúng', x['don'][0]['total'] == 969000 and x['don'][0]['subtotal'] == 939000)
     ok('chốt: dừng follow, có việc giao, lưu kênh chăm sóc', x['khach']['status'] == 'Đã chốt đơn' and [v['kind'] for v in x['viec']] == ['giao'] and x['khach']['consent_channel'] == 'Zalo')
     ok('khách đang có đơn: phải xác nhận thêm đơn', t.don(a)[0] == 409)

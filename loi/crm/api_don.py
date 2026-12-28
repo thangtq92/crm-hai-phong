@@ -248,6 +248,20 @@ def _khach_cua_don(x):
     return rules.lay_khach(x.db, cu['id'], x.user)
 
 
+def _khac_lan_truoc(db, cu, b):
+    """Lần bấm trước đã lưu đơn cu nhưng mất trả lời, người bán sửa đơn rồi bấm lại: có ô nào khác không. Khác mà báo đã tạo thì phần vừa sửa mất lặng lẽ."""
+    def mon(ds):
+        kq = {}
+        for d in ds:
+            k = chuoi(d.get('ma'), 40), *(chuoi(d.get(k), 40) if k in du_an.D['bien_the'] else '' for k in ('mau_sac', 'size'))
+            kq[k] = kq.get(k, 0) + doc_int(d.get('so_luong'), 'Số lượng')
+        return {k: n for k, n in kq.items() if n}
+    dong = b.get('dong') if isinstance(b.get('dong'), list) else []
+    moi = {'total': doc_int(b.get('tong') or cu['total'], 'Tổng tiền'), 'receiver': chuoi(b.get('receiver'), 100), 'phone': chuan_sdt(b.get('phone')), 'address': chuoi(b.get('address'), 500),
+           'pay': b.get('pay'), 'note': chuoi(b.get('note')), 'eta': doc_ngay(b.get('eta'), 'Ngày giao dự kiến', False)}
+    return any(v != cu[k] for k, v in moi.items()) or mon(d for d in dong if isinstance(d, dict)) != mon(rows(db.execute('SELECT * FROM don_dong WHERE order_id=? AND tang=0', (cu['id'],))))
+
+
 @route('POST', '/api/don/tao', quyen='don_tao')
 def tao_don(x):
     b, db = x.body, x.db
@@ -255,11 +269,11 @@ def tao_don(x):
     c = _khach_cua_don(x)
     ma = chuoi(b.get('ma_gui'), 60) or None
     if ma:  # bấm hai lần hoặc mạng chậm gửi lại: trả về đơn đã tạo
-        cu = one(db.execute('SELECT id,customer_id,total,address,pay FROM orders WHERE ma_gui=?', (ma,)))
+        cu = one(db.execute('SELECT * FROM orders WHERE ma_gui=?', (ma,)))
         if cu and cu['customer_id'] != c['id']:
             raise Loi('Lần gửi này đã dùng cho đơn của khách khác. Đóng hộp rồi tạo lại đơn', 409)
         if cu:
-            if (doc_int(b.get('tong') or cu['total'], 'Tổng tiền'), chuoi(b.get('address')), b.get('pay')) != (cu['total'], cu['address'], cu['pay']):
+            if _khac_lan_truoc(db, cu, b):
                 raise Loi(f"Đơn #{cu['id']} đã được tạo ở lần bấm trước. Đóng hộp này rồi sửa ở đơn đó")
             return {'id': cu['id']}
     chan = rules.ly_do_chan_ban(db, c)
