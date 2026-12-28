@@ -74,6 +74,7 @@ def kiem(t):
     ok('có đơn đổi thì đơn gốc sang Hoàn Đổi, đơn đổi vẫn theo chặng của nó', (muc(g), muc(e)) == ('doi', 'cho') and d['muc']['doi'] == truoc['doi'] + 1 and d['muc']['xong'] == truoc['xong'] - 1 and d['muc']['cho'] == truoc['cho'] and khop(d), (truoc, d['muc']))
     ok('doanh thu không đổi vì mục mới', d['tinh']['doanh_thu'] == thu['doanh_thu'], (thu, d['tinh']))
     ok('đang có đơn đổi thì không ghi tay về Đã nhận, không ghi nửa chừng', ghi(g, 'phan')[0] == 409 and muc(g) == 'doi' and t.sql('SELECT buoc_giao FROM orders WHERE id=?', g)[0][0] == '')
+    ok('ghi về đúng mục mặc định cũng báo thật, không nói đã ghi mà đơn vẫn ở Hoàn Đổi', ghi(g, 'xong')[0] == 409 and muc(g) == 'doi', ghi(g, 'xong'))
     t.sql("UPDATE orders SET status='Hoàn hàng' WHERE id=?", g)
     ok('trả cả đơn để đổi: vẫn Hoàn Đổi, tổng khớp', muc(g) == 'doi' and [o['id'] for o in ds(status='doi')['ds']] == [g] and khop(ds()), ds()['muc'])
     t.sql("UPDATE orders SET status='Hủy đơn' WHERE id=?", e)
