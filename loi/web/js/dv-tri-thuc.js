@@ -1,11 +1,13 @@
 'use strict';
 /* Kho tri thức: tài liệu, sổ số liệu (số nào được dùng), câu cấm và ô soi chữ trước khi gửi khách */
 (() => {
-  const MUC = { tl: ['Tài liệu', 'tài liệu'], so: ['Sổ số liệu', 'số liệu'], cam: ['Câu cấm', 'câu cấm'] };
+  const MUC = { tl: ['Tài liệu', 'tài liệu'], so: ['Sổ số liệu', 'số liệu'], cam: ['Câu cấm', 'câu cấm'], bh: ['Bài học', 'bài học'] };
+  const tab = (dang, so) => Object.entries(MUC).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === dang)}">${t} ${dem(so[k] || 0)}</button>`);
   const TT = { dung: ['Được dùng', 't3'], cho: ['Cần bằng chứng', 't1'], lech: ['Lệch, chờ khách chốt', 'do'] };
   App.page('tri-thuc', {
     ten: 'Kho tri thức', icon: 'hop',
     async render(el, q) {
+      if (q.tab === 'bh') return DvBh.man(el, q, tab);
       const loai = MUC[q.tab] ? q.tab : 'tl'; let L = { q: '', tt: '', trang: 1 }, moi = soDong(), d;
       ve(el, html`<div class="dau"><h1>Kho tri thức</h1>${App.co('tri_sua') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-them>${icon('them')}Thêm ${MUC[loai][1]}</button></div>` : ''}</div>
         <div class="tab gach" role="group" aria-label="Phần" data-tab></div>
@@ -19,7 +21,7 @@
       }[loai];
       const tai = async () => {
         d = await App.nap(bang, () => api.get('/api/dv/tri', { loai, ...L, moi_trang: moi }));
-        ve($('[data-tab]', el), html`${Object.entries(MUC).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === loai)}">${t} ${dem(d.so[k] || 0)}</button>`)}`);
+        ve($('[data-tab]', el), html`${tab(loai, d.so)}`);
         ve(bang, html`${phanTrang(d)}${d.ds.length ? html`<table><thead><tr>${HANG[0].map(t => html`<th>${t}</th>`)}${d.sua ? html`<th><span class="an-chu">Thao tác</span></th>` : ''}</tr></thead><tbody>${d.ds.map(r => html`<tr>${HANG[1](r)}<td data-nhan="Cập nhật">${fmt.ngay(r.updated)}</td>${sua1(r)}</tr>`)}</tbody></table>`
           : trong(L.q || L.tt ? 'Không có mục nào khớp' : `Chưa có ${MUC[loai][1]} nào`, L.q || L.tt ? '' : { tl: 'Gắn link tài liệu gốc để cả đội dùng chung một bản.', so: 'Ghi số được phép dùng và nguồn, để không ai viết sai số của khách.', cam: 'Ghi những câu khách không cho viết. Ô soi ở trên dùng danh sách này.' }[loai])}`);
       };

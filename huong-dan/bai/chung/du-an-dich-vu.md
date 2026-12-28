@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -152,6 +152,15 @@ Nơi cả đội dùng chung một bản, để không ai viết sai về khách
 - Tài liệu: link tới bản gốc.
 - Số liệu: số nào được dùng và lấy từ đâu. Số chưa rõ nguồn thì để chờ, đừng đưa vào bài.
 - Câu cấm: những câu khách không cho viết. Dán bài vào ô [[Soi trước khi gửi khách]] rồi bấm [[Soi câu cấm]]. Máy chỉ bắt đúng câu đã ghi, người duyệt vẫn phải đọc lại.
+- Bài học: chuyện đã lỡ và cách đổi quy trình để không lặp lại.
+
+### Bài học từ sự cố
+
+1. Ở mục [[Bài học]], bấm [[Viết bài học]] rồi điền đủ bốn ô: chuyện gì xảy ra, ảnh hưởng gì, vì sao quy trình để lọt, đổi gì để không lặp lại. Đừng ghi tên ai: bài học nói về cách làm, không nói về người. Vấn đề ở màn Rủi ro cũng có nút này.
+2. Người có quyền sửa kho đọc, bấm [[Duyệt]] và chọn người nhận việc đổi quy trình. Bài chưa duyệt chỉ người viết và người duyệt thấy. Người viết không tự duyệt bài của mình, trừ khi dự án không còn ai khác duyệt được.
+3. Sau {{loi/crm/dv_bh.py:HOI}} ngày CRM hỏi người nhận việc đã đổi chưa. Trả lời chưa thì {{loi/crm/dv_bh.py:HOI_LAI}} ngày sau hỏi lại.
+
+Ô [[Đã đổi quy trình]] đếm số bài học đã thành thay đổi thật.
 
 ## Nhìn mọi dự án dịch vụ cùng lúc
 

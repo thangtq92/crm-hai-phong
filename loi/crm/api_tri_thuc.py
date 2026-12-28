@@ -1,15 +1,15 @@
 """Kho tri thức của dự án Dịch vụ: tài liệu, sổ số liệu (số nào được dùng), câu cấm, và soi một đoạn chữ trước khi gửi khách."""
 from . import dich_vu as dv
-from . import marketing
+from . import dv_bh, dv_mkt, marketing
 from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua
 
-LOAI = {'tl': 'tài liệu', 'so': 'số liệu', 'cam': 'câu cấm'}
+LOAI = {'tl': 'tài liệu', 'so': 'số liệu', 'cam': 'câu cấm', 'bh': 'bài học'}
 TT_SO = ('dung', 'cho', 'lech')  # dùng được, cần bằng chứng, lệch chờ khách chốt
 
 
 @route('GET', '/api/dv/tri', quyen='tri-thuc')
 def ds(x):
-    """?loai=tl|so|cam &q= &tt= &trang= &moi_trang="""
+    """?loai=tl|so|cam|bh &q= &tt= &trang= &moi_trang="""
     loai = x.q.get('loai') or 'tl'
     if loai not in LOAI:
         raise Loi('Mục lọc không hợp lệ')
@@ -37,6 +37,8 @@ def luu(x):
     loai = cu['loai'] if cu else b.get('loai')
     if loai not in LOAI:
         raise Loi('Chọn loại')
+    if loai == 'bh':
+        raise Loi('Bài học phải viết đủ bốn ô và được duyệt mới vào kho. Mở mục Bài học để viết')
     d = dict(ten=chuoi(b.get('ten'), 160), nd=chuoi(b.get('nd'), 4000), nguon=chuoi(b.get('nguon'), 500), tt='', boi=x.user['id'], updated=bay_gio())
     if not d['ten']:
         raise Loi('Nhập ' + {'tl': 'tên tài liệu', 'so': 'tên số liệu', 'cam': 'câu cấm'}[loai])
@@ -79,3 +81,45 @@ def soi(x):
         raise Loi('Dán đoạn chữ cần soi')
     cam = [r[0] for r in x.db.execute("SELECT ten FROM dv_tri WHERE bo=0 AND loai='cam' LIMIT 1000")]
     return {'thay': [c for c in cam if marketing.soi(s, [c], gia=False)], 'so_cau': len(cam)}
+
+
+# ---------- Bài học từ sự cố, luật ở dv_bh.py ----------
+@route('GET', '/api/dv/tri/bh', quyen='tri-thuc')
+def bh_ds(x):
+    """?q= &loc=cho|hoi|chua|da &trang= &moi_trang="""
+    return dv_bh.ds(x)
+
+
+@route('GET', '/api/dv/tri/bh/mot', quyen='tri-thuc')
+def bh_mot(x):
+    return dv_bh.mot(x)
+
+
+@route('POST', '/api/dv/tri/bh', quyen='tri-thuc')
+def bh_luu(x):
+    return dv_mkt.mot_lan(x, 'bh', lambda: dv_bh.luu(x, x.body))
+
+
+@route('POST', '/api/dv/tri/bh/duyet', quyen='tri_sua')
+def bh_duyet(x):
+    return dv_bh.duyet(x, x.body)
+
+
+@route('POST', '/api/dv/tri/bh/tra', quyen='tri_sua')
+def bh_tra(x):
+    dv_bh.tra(x, x.body)
+
+
+@route('POST', '/api/dv/tri/bh/giao', quyen='tri_sua')
+def bh_giao(x):
+    dv_bh.giao(x, x.body)
+
+
+@route('POST', '/api/dv/tri/bh/tra-loi', quyen='tri-thuc')
+def bh_tra_loi(x):
+    return dv_bh.tra_loi(x, x.body)
+
+
+@route('POST', '/api/dv/tri/bh/bo', quyen='tri-thuc')
+def bh_bo(x):
+    dv_bh.bo(x, x.body)
