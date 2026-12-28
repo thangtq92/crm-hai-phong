@@ -7,6 +7,7 @@ COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
+TRE = "h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?"  # phần mình trễ: đã qua khách duyệt, hoặc việc khách làm, thì không tính
 CHUA = "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"  # chưa bắt đầu: chưa giao ai, giống dv.chua_giao
 KHACH_TRE = dv_ht.KHACH_TRE.format(h='h.')
 XEP = {'uu': "h.tt=3, h.uu DESC, h.han='', h.han, h.id", 'han': "h.tt=3, h.han='', h.han, h.id", 'moi': 'h.updated DESC, h.id DESC', 'cho': "CASE h.tt WHEN 1 THEN h.gui_luc ELSE h.duyet_luc END, h.id"}
@@ -34,9 +35,9 @@ def tong(x):
 
     def lay(them, b=(), xep='han'):
         return nut(x, rows(x.db.execute(f'{COT} WHERE {dk} AND {them} ORDER BY {XEP[xep]} LIMIT 8', (*a, *b))))
-    lam = rows(x.db.execute(f"""SELECT h.lam_id id, h.lam_ngoai ngoai, COUNT(*) so, SUM(h.han<>'' AND h.han<?) tre FROM dv_hm h WHERE {dk} AND h.tt<3 GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12""", (nay, *a)))
+    lam = rows(x.db.execute(f"""SELECT h.lam_id id, h.lam_ngoai ngoai, COUNT(*) so, SUM({TRE}) tre FROM dv_hm h WHERE {dk} AND h.tt<3 GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12""", (nay, *a)))
     t = dv.tong(x.db, dk, a)
-    return t | {'dk': dv_suc.tinh(x, t), 'cho_hp_ds': lay('h.tt=1', xep='cho'), 'cho_khach_ds': lay('h.tt=2', xep='cho'), 'tre_ds': lay("h.tt=0 AND h.han<>'' AND h.han<?", (nay,)),
+    return t | {'dk': dv_suc.tinh(x, t), 'cho_hp_ds': lay('h.tt=1', xep='cho'), 'cho_khach_ds': lay('h.tt=2', xep='cho'), 'tre_ds': lay(f'h.tt=0 AND {TRE}', (nay,)),
                                    'sap_ds': lay("h.tt=0 AND h.han>=?", (nay,)), 'nguoi': lam, 'xem_het': x.co('xem_het')}
 
 
@@ -91,7 +92,7 @@ def ds(x):
         COALESCE(SUM(h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?),0) tre,
         COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han, COALESCE(SUM({CHUA}),0) chua, COALESCE(SUM({KHACH_TRE}),0) khach_tre FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), hom_nay(), *a0)))
     tt = q.get('tt') or ''
-    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'khach_tre': KHACH_TRE, 'tre': "h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
+    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'khach_tre': KHACH_TRE, 'tre': TRE, **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
     if loc is None or q.get('xep', 'han') not in XEP:
         raise Loi('Mục lọc không hợp lệ')
     if tt in ('tre', 'khach_tre'):

@@ -37,14 +37,15 @@ def luu(x, b):
     phan = b.get('mc').split(',') if isinstance(b.get('mc'), str) else b.get('mc') or []
     if not isinstance(phan, list) or any(not isinstance(p, str) or p not in mc.KHOA for p in phan if p):
         raise Loi('Phần hồ sơ đã chọn không có, tải lại rồi chọn lại')
-    than = {k: mc.doc_dai(b.get(k), t, dai) for k, (t, dai) in THAN.items()} | dict(mc=','.join(p for p in mc.KHOA if p in phan))
+    xep = lambda ds: ','.join(p for p in mc.KHOA if p in ds)  # noqa: E731
+    than = {k: mc.doc_dai(b.get(k), t, dai) for k, (t, dai) in THAN.items()} | dict(mc=xep(phan))
     d = dict(ten=chuoi(b.get('ten'), 120), nhom=M.doc_chon(b.get('nhom') or 'Khác', NHOM, 'Nhóm'), link=dv.doc_link(b.get('link')), giu_id=M.doc_nguoi(db, b.get('giu_id'), 'Người giữ', (cu or {}).get('giu_id')), duyet=int(b.get('duyet') not in (False, 0, '0', '', None))) | than
     if not d['ten'] or not d['khi']:
         raise Loi('Ghi tên skill và dùng khi nào')
     if db.execute('SELECT 1 FROM dv_sk WHERE bo=0 AND id<>? AND bo_dau(ten)=bo_dau(?)', (cu['id'] if cu else 0, d['ten'])).fetchone():
         raise Loi('Đã có skill tên này. Mở ra sửa, đừng thêm bản thứ hai')
     mc.cam_mat_khau(*than.values())
-    doi = [k for k in than if cu and than[k] != cu[k]]
+    doi = [k for k in than if cu and than[k] != (xep(cu[k].split(',')) if k == 'mc' else cu[k])]  # bộ mẫu ghi các phần theo thứ tự khác thì không phải là đổi
     if doi:  # đã có người dùng bản này, hoặc đang dùng chung: tách bản để số đo không lẫn
         moi = cu['tt'] == DUNG or db.execute('SELECT 1 FROM dv_sk_dung WHERE sk_id=? AND pb=?', (cu['id'], cu['pb'])).fetchone()
         d |= dict(boi=uid, pb=cu['pb'] + bool(moi), tt=NHAP if cu['tt'] == DUNG else cu['tt'])
