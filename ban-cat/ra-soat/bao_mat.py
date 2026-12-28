@@ -127,8 +127,8 @@ class Nguoi:
 
 # ---------- Danh sách route lấy thẳng từ mã, nên route mới tự vào ----------
 def lay_route(may, da):
-    if da == 'tt':
-        ma = "import sys,json;sys.path.insert(0,'.');import trung_tam.may_chu as m;print('@@'+json.dumps([[*k,v[1],bool(v[2]),bool(v[3])] for k,v in m.ROUTES.items()]))"
+    if da in ('tt', 'dt'):  # dt: cổng đối tác, sổ đường riêng
+        ma = "import sys,json;sys.path.insert(0,'.');import trung_tam.may_chu as m;print('@@'+json.dumps(" + ('[[*k,v[1],bool(v[2]),bool(v[3])] for k,v in m.ROUTES.items()]' if da == 'tt' else '[[*k,v[1]] for k,v in m.cong_dt.DUONG.items()]') + '))'
         cwd, them = may.goc, {'HP_DU_LIEU': os.path.join(may.tam, 'trong')}
     else:
         ma = "import json,server as s;print('@@'+json.dumps([[*k,v[1],bool(v[2]),k in s.MO] for k,v in s.ROUTES.items()]))"
@@ -504,6 +504,22 @@ def chay(may):
         ok('V1', 'lịch tự lấy Sheet không tự duyệt bài thay quản lý', x['tt_tu_dong'] not in ('Đã duyệt', 'Đã đăng'), 'bài mới trong Sheet vào CRM ở: ' + x['tt_tu_dong'])
         ok('V?', 'người không có quyền duyệt nạp Sheet thì bài vào Chờ duyệt', x['tt_mkt'] in ('Chờ duyệt', 'Chưa đăng'), x['tt_mkt'])
         ok('L6', 'khóa Apps Script đang dùng không bị gửi tới link mới do người khác dán', not x['lo_khoa'], 'khóa đang dùng đã gửi tới link lạ')
+
+    # 11b. Cổng đối tác: hai phía không dùng lẫn phiên. Luồng đầy đủ với dự án Dịch vụ thật: trung_tam/kiem/doi_tac_kiem.py
+    dc = lay_route(may, 'dt')
+    r = [goi(None, m, p)[0] for m, p, _ in dc]
+    ok('N?', 'cổng đối tác: mới cài thì tắt, mọi đường 404', set(r) == {404}, r)
+    chu.p('/tt/api/doi-tac/cong', bat=True)
+    r = [(m, p, goi(None, m, p)[0], goi(chu.tk, m, p)[0], goi(None, m, p, dau={'Cookie': f'dt{CONG}={chu.tk}'})[0]) for m, p, mo in dc if not mo]
+    ok('N?', f'cổng đối tác: {len(r)} đường đóng đều 401, kể cả khi mang phiên của Chủ hệ thống', r and all(x[2:] == (401, 401, 401) for x in r), r)
+    r = goi(chu.tk, 'GET', '/dt/api/toi', dau={'Cookie': f'hp{CONG}={chu.tk}; dt{CONG}={chu.tk}'})
+    ok('N?', 'cổng đối tác: phiên nhân viên không được nhận là khách', js(r) == {'user': None, 'du_an': []}, r[1][:200])
+    r = [(ai.ten, da, viec, x) for ai in (A, C, N['giam_doc'], N['truong_nhom']) for da in ('an-cung', 'msmile', 'khong-co') for viec in ('moi', 'thu-hoi', 'tien') if (x := ai.p('/tt/api/doi-tac/' + viec, da=da, dt=1, bat=True)[0]) not in (403, 404)]
+    ok('N?', 'cổng đối tác: người không phải Chủ, Quản lý dự án không tạo, thu hồi được link', not r, r)
+    ma = [goi(None, 'POST', '/dt/api/vao', {'ten_dang_nhap': f'khach-{dau}@thu.vn', 'mat_khau': f'sai{i}'}, ip='203.0.113.201')[0] for i in range(10)]
+    ok('N?', 'cổng đối tác: dò mật khẩu bị chặn sau 8 lần', ma == [401] * 8 + [429] * 2, ma)
+    ma = [goi(None, 'POST', '/dt/api/moi/xem', {'ma': secrets.token_urlsafe(32)}, ip='203.0.113.202')[0] for _ in range(32)]
+    ok('N?', 'cổng đối tác: thử link mời bừa bị chặn', set(ma[:30]) == {404} and ma[-1] == 429, ma)
 
     # 12. Dò mật khẩu: để cuối. Giả như đi qua Caddy nên mỗi lần đổi được địa chỉ
     ten, ma = B2.ten, []

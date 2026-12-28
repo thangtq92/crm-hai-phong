@@ -1,9 +1,11 @@
 """API Phòng Media: kho mẫu, đề bài, gợi ý cách làm, kịch bản, kế hoạch, hàng đợi lệnh. Hàm ở đây chỉ nhận và trả, phép tính ở media_*.py."""
+from . import core
 from . import media as M
-from . import media_ai, media_bai, media_bo_mau, media_kb, media_ke, media_lenh, media_mau, media_nghe, media_soi, media_tep, media_viec
+from . import media_ai, media_bai, media_bo_mau, media_kb, media_ke, media_kq, media_lenh, media_lo, media_mau, media_nghe, media_soi, media_tep, media_viec
 from .core import Loi, Tep, route
 
 GHI, DUYET = (M.GHI, M.DUYET), M.DUYET
+core.LON |= {'/api/media/mau/tep'}  # giới hạn thật là media_tep.TEP_TOI_DA, báo lỗi rõ hơn
 
 
 @route('GET', '/api/media/chon', quyen=M.MAN)
@@ -11,9 +13,9 @@ def chon(x):
     """Danh sách cho các ô chọn: ngành, mục tiêu, nguyên liệu, kênh, dạng, cách làm, kiểu mở đầu, chặng."""
     r = M.rieng()
     dang, skill = {**media_nghe.DANG, **(r.get('dang') or {})}, {**media_nghe.SKILL, **(r.get('skill') or {})}
-    return dict(nganh=media_nghe.NGANH, nganh_rieng=r.get('nganh') or '', muc_tieu=media_nghe.MUC_TIEU, nguyen_lieu=media_nghe.NGUYEN_LIEU, kenh={k: dict(ten=v['ten'], kho=v['kho'], dai=v['dai']) for k, v in media_nghe.KENH.items()},
+    return dict(nganh=media_nghe.NGANH, nganh_rieng=r.get('nganh') or '', muc_tieu=media_nghe.MUC_TIEU, nguyen_lieu=media_nghe.NGUYEN_LIEU, kenh={k: dict(ten=v['ten'], kho=v['kho'], dai=v['dai'], nen=v['nen']) for k, v in media_nghe.KENH.items()},
                 dang={k: dict(ten=v['ten'], mo=v.get('mo', '')) for k, v in dang.items()}, skill={k: dict(ten=v['ten'], ton_tien=bool(v.get('ton_tien')), viec=v.get('viec') or []) for k, v in skill.items()},
-                mo_dau=M.MO_DAU, chang=media_soi.CHANG, cua=M.CUA, loai=media_mau.LOAI, viec=media_lenh.VIEC, tt_lenh=M.TT_LENH, buoc=[t for _, t in M.BUOC])
+                mo_dau=M.MO_DAU, chang=media_soi.CHANG, cua=M.CUA, loai=media_mau.LOAI, viec=media_lenh.VIEC, tt_lenh=M.TT_LENH, vai=media_lo.VAI, buoc=[t for _, t in M.BUOC], nguon=media_kq.NGUON)
 
 
 @route('POST', '/api/media/mau_thu', quyen=DUYET)
@@ -26,6 +28,13 @@ def mau_thu(x):
 @route('GET', '/api/media/mau', quyen=M.MAN)
 def mau(x):
     return media_mau.danh_sach(x)
+
+
+@route('POST', '/api/media/mau/tep', quyen=GHI, raw=True)
+def mau_tep(x):
+    """Tệp lời .txt, .srt, .docx (tối đa 2 MB) -> {chu, cau}. Đọc xong là bỏ, không lưu tệp."""
+    ds = [c['loi'] for c in media_tep.tach(media_tep.doc_kich_ban(x.raw))]
+    return {'chu': '\n'.join(ds), 'cau': len(ds)}  # tệp .srt thì bỏ mốc giờ, chỉ còn lời để người đọc sửa được
 
 
 @route('GET', '/api/media/mau/xem', quyen=M.MAN)
@@ -144,8 +153,8 @@ def dan(x):
 # ---------- Hàng đợi ----------
 @route('POST', '/api/media/lenh', quyen=GHI)
 def lenh(x):
-    if x.body.get('cach', 'chep') != 'chep':  # trạm dựng tự lấy việc chưa mở, xem GIAO-KEO.md
-        raise Loi('Trạm dựng chưa mở. Dùng cách chép lệnh')
+    if x.body.get('cach', 'chep') != 'chep':
+        raise Loi('Cách lấy lệnh này chưa mở')
     return media_viec.tao(x, {**x.body, 'cach': 'chep'})
 
 

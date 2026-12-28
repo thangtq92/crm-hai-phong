@@ -96,6 +96,8 @@ def luu(x, b):
         loi = media_tep.tach(b['loi']) if isinstance(b['loi'], str) else []
         d['loi'] = media_tep.doc_xlsx.sach(b['loi'] if isinstance(b['loi'], str) else '', media_tep.CHU_TOI_DA)
         d['chang'] = json.dumps(media_soi.chang(loi) if loi else [], ensure_ascii=False)
+    if d['loai'] == 'tep' and not cu and not b.get('do'):
+        raise Loi('Chọn video để soi trước')
     if d['loai'] == 'kich_ban' and not (d.get('loi') or g.get('loi')):
         raise Loi('Dán lời kịch bản, hoặc chọn tệp .txt, .srt, .docx')
     if b.get('do'):

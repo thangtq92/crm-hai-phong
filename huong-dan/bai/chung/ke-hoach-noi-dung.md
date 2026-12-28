@@ -5,7 +5,7 @@ tom: Soạn một lần cho nhiều kênh, gửi duyệt, đăng đúng giờ r�
 ai: marketing, quanly
 man: mkt-noi-dung
 tep: loi/web/js/marketing.js, loi/crm/marketing.py, loi/crm/api_marketing.py
-tiep: nghien-cuu-thi-truong, quang-cao-co-lai-khong
+tiep: lam-video-phong-media, nghien-cuu-thi-truong, quang-cao-co-lai-khong
 ---
 Kênh bỏ trống vài ngày là người theo dõi quên mình. Màn Nội dung và kênh cho biết hôm nay còn thiếu bài nào, bài nào đang chờ duyệt, kênh nào ngưng đăng.
 

@@ -1,18 +1,21 @@
 'use strict';
-/* Phòng Media: bảng Sản xuất (video nào đang ở bước nào), Kế hoạch, Kho mẫu. Thêm video ở media-them.js, ngăn kéo một video ở media-xem.js */
+/* Phòng Media: bảng Sản xuất (video nào đang ở bước nào), Kế hoạch, Kho mẫu. Thêm video ở media-them.js, ngăn kéo một video ở media-xem.js, video đã làm và tab Kết quả ở media-kq.js */
 const Md = {
-  D: null, COT: 4, /* số cột đang mở: Đề bài, Kịch bản, Duyệt kịch bản, Làm video */
+  D: null, COT: 6, /* cột của bảng, từ Đề bài tới Đăng và đo; video đã có số nằm ở tab Kết quả */
   async nap() { return Md.D ||= await api.get('/api/media/chon'); },
   sua: () => App.co('media_ghi'), duyet: () => App.co('media_duyet'),
-  link: u => /^https?:\/\//i.test(u || '') ? html`<a class="md-link" href="${u}" target="_blank" rel="noopener noreferrer">${icon('ra')}Mở link</a>` : '',
+  link: (u, chu = 'Mở link', lop = 'md-link') => /^https?:\/\//i.test(u || '') ? html`<a class="${lop}" href="${u}" target="_blank" rel="noopener noreferrer">${icon('ra')}${chu}</a>` : '',
   bia: t => t.bia ? html`<img class="md-bia" src="${GOC}/api/media/anh?ma=${encodeURIComponent(t.bia)}" alt="" loading="lazy">` : '',
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),
 };
 (() => {
-  const MAN = 'phong-media', MAU = ['#2f62b5', '#7d68c4', '#e2852a', '#1f8f7a'], CUA_MAU = { minh: 'la', doi_thu: 'do', tham_khao: 'xanh' };
+  const MAN = 'phong-media', MAU = ['#2f62b5', '#7d68c4', '#e2852a', '#1f8f7a', '#c9508a', '#2d9bc7'], CUA_MAU = { minh: 'la', doi_thu: 'do', tham_khao: 'xanh' };
   const di = (q, them) => App.diToi(MAN, Md.sach({ ...q, ...them }));
   const han = t => !t.han ? html`<span class="mo">Chưa đặt hạn</span>` : html`<span class="${t.tre ? 'md-tre' : ''}">${t.tre ? 'Trễ, đăng ' : 'Đăng '}${fmt.ngayNgan(t.han)}</span>`;
-  const ke = t => t.tra ? html`<em class="md-tag do">Bị trả lại</em>` : t.lenh?.tt === 'cho_duyet_chi' ? html`<em class="md-tag vang">Chờ duyệt chi</em>` : t.lenh?.tt === 'dang_lam' ? html`<em class="md-tag la">Trong hàng đợi</em>` : ['Làm tiếp đề bài', 'Viết rồi gửi duyệt', 'Chờ người duyệt', 'Đưa vào hàng đợi'][t.buoc] ? html`<em class="md-tag">${['Làm tiếp đề bài', 'Viết rồi gửi duyệt', 'Chờ người duyệt', 'Đưa vào hàng đợi'][t.buoc]}</em>` : '';
+  const tag = (chu, mau = '') => html`<em class="md-tag ${mau}">${chu}</em>`, BUOC_KE = ['Làm tiếp đề bài', 'Viết rồi gửi duyệt', 'Chờ duyệt kịch bản', 'Đưa vào hàng đợi', 'Chờ duyệt video'];
+  const lam = l => l.tt === 'cho_duyet_chi' ? tag('Chờ duyệt chi', 'vang') : l.tt === 'cho_tram' ? tag('Chờ trạm lấy') : l.tt === 'hong' ? tag('Trạm báo hỏng', 'do') : l.tt === 'dang_lam' ? tag(`${l.viec === 'sua' ? 'Đang sửa' : 'Đang dựng'}${l.phan_tram ? ` ${l.phan_tram}%` : ''}`, 'la') : tag(BUOC_KE[3]);
+  /* Nhãn nói việc kế tiếp của thẻ, nhìn là biết kẹt ở đâu */
+  const ke = t => t.tra && !(t.buoc === 3 && t.lenh) ? tag('Bị trả lại', 'do') : t.buoc === 5 ? t.lich ? tag('Chờ nhập số') : tag('Đưa vào lịch đăng', 'vang') : t.buoc === 3 && t.lenh ? lam(t.lenh) : tag(BUOC_KE[t.buoc], [2, 4].includes(t.buoc) ? 'vang' : '');
   const the = t => html`<button type="button" class="md-the ${t.tre ? 'tre' : ''}" data-xem="${t.id}">${Md.bia(t)}<b>${t.ten}</b>
     <span class="md-phu">${[Md.D.kenh[t.kenh]?.ten?.split(' ')[0], t.kho, t.giay ? t.giay + ' giây' : ''].filter(Boolean).join(' · ') || 'Bản nháp'}</span>${ke(t)}
     <span class="md-chan">${han(t)}${ddNV(t.giu_id)}</span></button>`;
@@ -55,15 +58,15 @@ const Md = {
     ten: 'Phòng Media', icon: 'loa',
     async render(el, q) {
       await Md.nap();
-      const tab = { bang, 'ke-hoach': keHoach, mau: khoMau }[q.tab] ? q.tab : 'bang';
-      ve(el, html`<div class="dau md-dau"><div><h1>Phòng Media</h1><p>Từ mẫu tham khảo tới kịch bản, kế hoạch và hàng đợi làm video</p></div>${Md.sua() ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm video</button>` : ''}</div>
-        <div class="tab gach" role="group" aria-label="Phần của Phòng Media">${[['bang', 'Sản xuất'], ['ke-hoach', 'Kế hoạch'], ['mau', 'Kho mẫu']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-than></div>`);
-      const host = $('[data-than]', el), r = await { bang, 'ke-hoach': keHoach, mau: khoMau }[tab](host, q);
+      const VE = { bang, 'ke-hoach': keHoach, mau: khoMau, 'ket-qua': Md.ketQua }, tab = VE[q.tab] ? q.tab : 'bang';
+      ve(el, html`<div class="dau md-dau"><div><h1>Phòng Media</h1><p>Từ mẫu tham khảo tới kịch bản, video, lịch đăng và số đo</p></div>${Md.sua() ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm video</button>` : ''}</div>
+        <div class="tab gach" role="group" aria-label="Phần của Phòng Media">${[['bang', 'Sản xuất'], ['ke-hoach', 'Kế hoạch'], ['mau', 'Kho mẫu'], ['ket-qua', 'Kết quả']].map(([k, t]) => html`<button type="button" data-tab="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-than></div>`);
+      const host = $('[data-than]', el), r = await VE[tab](host, q);
       if (r.mau && Md.duyet()) host.insertAdjacentHTML('beforeend', html`<p class="mo md-ghi-mau">Đang có dữ liệu mẫu. <button type="button" class="nut-chu" data-xoa-mau>Xóa dữ liệu mẫu</button></p>`.toString());
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, b.dataset.tab === 'bang' ? {} : { tab: b.dataset.tab }));
       on(el, 'click', '[data-them]', () => Md.them()); on(el, 'click', '[data-them-mau]', () => Md.suaMau());
       on(el, 'click', '[data-xem]', b => Md.xem(+b.dataset.xem)); on(el, 'click', '[data-mau]', b => Md.xemMau(+b.dataset.mau));
-      on(el, 'click', '[data-can]', b => di(q, { can: b.dataset.can })); on(el, 'click', '[data-cua]', b => di(q, { cua: b.dataset.cua, trang: '' }));
+      on(el, 'click', '[data-can]', b => di(q, { can: b.dataset.can })); on(el, 'click', '[data-tt]', b => di(q, { tt: b.dataset.tt, trang: '' })); on(el, 'click', '[data-cua]', b => di(q, { cua: b.dataset.cua, trang: '' }));
       on(el, 'change', '[name=q]', i => di(q, { q: i.value.trim(), trang: '' })); on(el, 'change', '[name=nguoi]', s => di(q, { nguoi: s.value }));
       on(el, 'click', '.phan-trang [data-trang]', b => di(q, { trang: b.dataset.trang })); on(el, 'change', '.phan-trang [name=moi]', () => { if (q.trang) di(q, { trang: '' }); else App.lamMoi(); });
       on(el, 'click', '[data-mau-thu]', b => App.lam(b, async () => { await api.post('/api/media/mau_thu', {}); App.lamMoi(); }, 'Đã thêm dữ liệu mẫu'));

@@ -120,7 +120,7 @@ def bo(x, id_):
 _THE = """SELECT b.id,b.ten,b.kenh,b.kho,b.giay,b.han,b.buoc,b.buoc_luc,b.giu_id,b.boi,b.dang,b.tra,b.loat_id,b.loat_so,b.mau,b.v,
   COALESCE(NULLIF(b.bia,''),(SELECT m.bia FROM md_bai_mau t JOIN md_mau m ON m.id=t.mau_id AND m.bo=0 AND m.bia<>'' WHERE t.bai_id=b.id LIMIT 1),'') bia,
   (SELECT l.tt||'|'||l.phan_tram||'|'||l.viec FROM md_lenh l WHERE l.bai_id=b.id ORDER BY l.id DESC LIMIT 1) lenh,
-  (SELECT COUNT(*) FROM md_kq k WHERE k.bai_id=b.id) phien,
+  (SELECT COUNT(*) FROM md_kq k WHERE k.bai_id=b.id) phien,(SELECT k.lich_id IS NOT NULL FROM md_kq k WHERE k.bai_id=b.id ORDER BY k.phien DESC LIMIT 1) lich,
   (SELECT MIN(u.den) FROM md_buoc u WHERE u.bai_id=b.id AND u.xong='') den FROM md_bai b"""
 
 
@@ -232,4 +232,5 @@ def chi_tiet(x, id_):
     i, sua_ = b['id'], M.duoc_sua(x, b)
     return dict(bai={**M.bai_dict(b), 'thieu': thieu(b)}, mau=[{k: m[k] for k in ('id', 'ten', 'cua', 'doi_thu', 'bia', 'giay', 'so_canh', 'link')} for m in media_mau.cua_bai(db, i)], ngu_canh=ngu_canh(db, i),
                 kb=media_kb.cua(db, i), ke=media_ke.cua(db, [i]).get(i, []), lenh=media_viec.cua(db, i), kq=media_kq.cua(db, i), cach_dung=media_viec.cach_dung(b), sua=sua_, duyet=x.co(M.DUYET),
+                loat_tong=db.execute('SELECT COUNT(*) FROM md_bai WHERE loat_id=? AND bo=0', (b['loat_id'],)).fetchone()[0] if b['loat_id'] else 0,
                 nk=rows(db.execute('SELECT user_id,viec,nd,luc FROM md_nk WHERE bai_id=? ORDER BY id DESC LIMIT 40', (i,))), dv=du_an.DV)

@@ -26,9 +26,9 @@ def skill(k):
     return {**media_nghe.SKILL, **(M.rieng().get('skill') or {})}.get(k) or {}
 
 
-def cach_dung(v):
-    """Các cách dựng được video này, cách đã chọn đứng đầu, rồi theo điểm hợp. Cách đã chọn có thể chỉ viết kịch bản nên không có ở đây."""
-    hop = [k for k, _ in media_nghe.chon_skill('dung', v['dang'], M.bai_dict(v), M.rieng())] if v['dang'] else []
+def cach_dung(v, viec='dung'):
+    """Các cách làm được việc này cho video, cách đã chọn đứng đầu, rồi theo điểm hợp. Cách đã chọn có thể chỉ viết kịch bản nên không có ở đây."""
+    hop = [k for k, _ in media_nghe.chon_skill(viec, v['dang'], M.bai_dict(v), M.rieng())] if v['dang'] else []
     return sorted(hop, key=lambda k: k != v['skill']) or ['tu_lam']
 
 
@@ -58,7 +58,7 @@ def tao(x, b, nhan_xet=()):
     """{id: mã video, viec, cach, skill, kb_id, tran_chi}. Công cụ tốn tiền thì vào Chờ duyệt chi; người có quyền duyệt gửi kèm tran_chi thì duyệt luôn. Trả {id, tt, chu?}."""
     v, db, uid = M.lay_sua(x, b.get('id')), x.db, x.user['id']
     viec, cach = M.khoa_trong(b.get('viec') or 'dung', {k: 1 for k in VIEC_LAM}, 'Việc', rong=False), M.khoa_trong(b.get('cach') or 'chep', CACH, 'Cách làm', rong=False)
-    sk = b.get('skill') or (cach_dung(v)[0] if viec == 'dung' else v['skill'])
+    sk = b.get('skill') or cach_dung(v, viec)[0]
     s = skill(sk)
     if not s:
         raise Loi('Chọn cách làm video trước')

@@ -22,7 +22,7 @@ from urllib.parse import quote
 from . import goi_thue, nen
 from .nen import Loi, ghi, one, rows
 
-CAM = {'admin', 'toi', 'huong-dan', 'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
+CAM = {'admin', 'toi', 'huong-dan', 'trung-tam', 'tt', 'doi-tac', 'dt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
 MAY_CHU = os.environ.get('HP_MAY_DU_AN') or os.path.join(nen.LOI, 'server.py')  # bài kiểm trỏ sang dự án giả
 GIAN = (1, 2, 5, 10, 30, 60)  # giây chờ trước khi mở lại, chết liên tục thì chờ lâu dần
 _may = {}      # ma -> May
@@ -380,7 +380,7 @@ def _goi(m, method, duong, body=None, cho=10):
     finally:
         tra(m, c, r)
     if r.status != 200:
-        raise Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 403, 404, 409) else 502)
+        raise Loi(d.get('loi') or f'Dự án báo lỗi {r.status}', r.status if r.status in (400, 403, 404, 409, 429) else 502)
     return d
 
 
