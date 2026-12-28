@@ -150,7 +150,7 @@ def xem_don(x):
     don_pos.kem(x.db, [o], x.co('xem_het'), True)
     nguon.kem(x.db, [o])
     don_xl.kem(x.db, [o])
-    return {'dong': dong, 'muc': x.db.execute(f'SELECT {muc_don.case()} FROM orders o WHERE o.id=?', (o['id'],)).fetchone()[0], **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
+    return {'dong': dong, 'muc': muc_don.cua(x.db, o['id']), **{k: o[k] for k in don_xl.COT_KEM}, **{k: o[k] for k in ('day', 'di') if k in o}, **({'pos': o['pos'], 'note': o['note'], 'lich_mua': don_pos.lich_mua(x.db, o['customer_id']), 'nhan_hoan': don_pos.nhan_hoan(x.db, c['phone'], c['id'])} if 'pos' in o else {}),
             'doi': rows(x.db.execute("SELECT id,hang,total,status,created FROM orders WHERE goc_id=? AND loai='Đổi' ORDER BY id", (o['id'],)))}
 
 

@@ -9,16 +9,16 @@ TRONG = dict(items=[], total_price=0, total_discount=0, shipping_fee=0, cod=0)
 
 
 def cot(ok):
-    """Bảng Đơn hàng có cột Tỷ lệ hoàn riêng giữa Nguồn và Tiền, cột khách không nhắc lại."""
+    """Bảng Đơn hàng có cột Tỷ lệ hoàn riêng giữa Nguồn và Thu COD, cột khách không nhắc lại."""
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'don.js'), encoding='utf-8') as f:
         s = f.read()
     dau = re.search(r'<table><thead><tr>.*?</tr></thead>', s[s.index("ve($('.don-kq', el)"):], re.S)[0]
     dong = s[s.index('  const dong = d =>'):]
     dong = dong[:dong.index('</tr>`')]
     o = re.findall(r'<td class="([^"]*)"(?: data-nhan="([^"]*)")?', dong)
-    ok('tiêu đề cột: Nguồn, Tỷ lệ hoàn, Tiền đứng liền nhau', re.search(r'>Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">', dau) is not None, dau[:400])
+    ok('tiêu đề cột: Nguồn, Tỷ lệ hoàn, Thu COD đứng liền nhau', re.search(r'>Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">', dau) is not None, dau[:400])
     nhan = [n for _, n in o]
-    ok('ô dữ liệu cùng thứ tự và cùng số cột với tiêu đề', nhan[2:5] == ['Nguồn', 'Tỷ lệ hoàn', 'Tiền'] and len(re.findall(r'<th[ >]', dau)) == len(o) == 9 + 1, nhan)
+    ok('ô dữ liệu cùng thứ tự và cùng số cột với tiêu đề', nhan[2:5] == ['Nguồn', 'Tỷ lệ hoàn', 'Thu COD'] and len(re.findall(r'<th[ >]', dau)) == len(o) == 9 + 1, nhan)
     ok('cột khách không lặp nhãn tỷ lệ hoàn', 'tyLeHoan' not in dong)
     ok('khách chưa có số thì gạch ngang', '–</span>' in re.search(r'const oHoan = .*', s)[0] if 'const oHoan' in s else False)
 

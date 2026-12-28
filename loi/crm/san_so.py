@@ -22,8 +22,9 @@ MA_TINH = ('san_so', 'don_so', 'khach_so', 'don_xl', 'don_pos', 'doanh_so', 'muc
 _CUA_DON = 'SELECT customer_id FROM orders WHERE id={r}.order_id'
 # bảng: (các cột làm số trong sổ đổi, câu ra khách của dòng {r}). Cột dự án không có thì bỏ qua
 THEO = {
-    'orders': ('customer_id status loai total nguon hang page cua_hang user_id created eta paid_at cu pay buoc_giao receiver phone address ma_vd delivered closed_at', 'SELECT {r}.customer_id'),
-    'don_pos': ('order_id quang_cao page_id page utm_nguon nguon the tt_goc gui_luc da_tra cod loi_giao giao_lai hang_tt tinh', _CUA_DON),
+    'orders': ('customer_id status loai total nguon hang page cua_hang user_id created eta paid_at cu pay buoc_giao goc_id receiver phone address ma_vd delivered closed_at',
+               'SELECT {r}.customer_id UNION SELECT customer_id FROM orders WHERE id={r}.goc_id'),
+    'don_pos': ('order_id quang_cao page_id page utm_nguon nguon the tt_goc gui_luc da_tra cod loi_giao giao_lai hang_tt tinh ly_do_hoan', _CUA_DON),
     'don_xl': ('order_id goi_tt no_hang the kenh di_luc', _CUA_DON),
     'don_dong': ('order_id ma so_luong tra tang', _CUA_DON),
     'customers': ('id name phone source so_don_mua tien_mua hang', 'SELECT {r}.id'),

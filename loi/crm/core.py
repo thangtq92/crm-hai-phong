@@ -172,6 +172,7 @@ CREATE TRIGGER IF NOT EXISTS t_tre_doi AFTER UPDATE OF due ON tasks WHEN NEW.due
   BEGIN UPDATE tasks SET tre=1 WHERE id=NEW.id; END;
 CREATE TRIGGER IF NOT EXISTS t_tre_huy AFTER UPDATE OF status ON tasks WHEN NEW.status='huy' AND OLD.status='cho' AND OLD.due<date('now','localtime')
   BEGIN UPDATE tasks SET tre=1 WHERE id=NEW.id; END;
+CREATE INDEX IF NOT EXISTS o_goc ON orders(goc_id) WHERE goc_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS o_cham ON orders(cham_id) WHERE cham_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS i_c ON incidents(customer_id, status);
 CREATE INDEX IF NOT EXISTS n_ngay ON nhat_ky(created);

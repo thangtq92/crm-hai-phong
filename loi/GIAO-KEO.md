@@ -224,6 +224,7 @@ Khi `xong` không truyền thì mặc định `App.lamMoi()`.
 
 ## Số cho phần hình đầu màn (27/12)
 Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền với danh sách. Màn chỉ xin khi phần biểu đồ đang mở.
+- GET /api/don trả `muc` {mã mục: số đơn}, cộng lại bằng tổng `dem`. Mã `doi` (Hoàn Đổi): đơn gốc có đơn đổi còn hiệu lực, hoặc POS Cake ghi lý do trả là đổi hàng; gồm cả đơn Giao thành công và Hoàn hàng. POST /api/don/buoc_giao {id, buoc, tu_trang_thai}: đơn Giao thành công ghi được xong, phan, doi. Mỗi đơn có `da_ck` (đã trả trước), `cod` (còn phải thu), null là chưa biết.
 - GET /api/don `hinh=1` thêm `hinh`: `ngay` [{ngay, tien, so}] 14 ngày gần nhất (tiền, đơn được tính doanh thu); `ket` [{muc, so, tre}] đơn chưa xong ở mỗi chặng, mọi ngày. Theo `owner`, `cua_hang`, không theo kỳ và các bộ lọc khác.
 - GET /api/pos/hoan thêm `so.phieu` (phiếu đổi trả trong kỳ). `hinh=1` thêm `hinh`: `cho` [tới 3, 4 đến 7, 8 đến 10, quá 10 ngày] cộng lại bằng `so.ve`; `ly_do` [{ten, so}] cộng lại bằng `so.cuu`; `tuan` 8 tuần [{tu, den, hoan, xong}].
 - GET /api/pos/kho thêm `hinh` {dem {d7, d14, d30, d90, dai, khong}, gap [{sp, ma, ten, ban, ngay}], lau [...]}, là null khi xem riêng một kho hoặc chưa đủ 3 ngày đơn. Lọc theo nhóm: `con=d7|d14|d30|d90|dai|khong`.
