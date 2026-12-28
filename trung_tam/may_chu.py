@@ -413,7 +413,8 @@ class H(BaseHTTPRequestHandler):
                 try:
                     body = json.loads(data or b'{}')
                     if b'\\ud' in data.lower():  # nửa ký tự lẻ: đọc được nhưng băm, ghi vào kho đều hỏng
-                        json.dumps(body, ensure_ascii=False).encode()
+                        # Đường mở cho người ngoài thì từ chối; người đã đăng nhập thì bỏ nửa ký tự đó, đừng bắt họ gõ lại
+                        body = json.loads(json.dumps(body, ensure_ascii=False).encode('utf-8', 'strict' if r[3] else 'ignore'))
                 except (ValueError, RecursionError):  # người ngoài gửi bừa: không ghi vết lỗi, kẻo đẩy mất lỗi thật
                     raise Loi('Dữ liệu gửi lên chưa đúng') from None
                 if not isinstance(body, dict):

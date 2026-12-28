@@ -111,7 +111,7 @@ with May(8751) as m:
     tn.post(U + '/ghi', {'ma': ma2, 'nd': DAU, 'ban': 0, 'hua': []})
     m.gio('2027-01-05T08:10:00')
     for _ in range(150):  # máy kiểm bận thì vòng nhắc tới chậm; hai người được báo lần lượt nên phải chờ đủ cả hai
-        if all(any('hôm nay nói chuyện riêng' in t['tieu'] for t in tin(n)) for n in (tn, a)):
+        if all(any('10:00 hôm nay nói chuyện riêng' in t['tieu'] for t in tin(n)) for n in (tn, a)):
             break
         time.sleep(.2)
     kt('sáng ngày hẹn cả hai được nhắc', all(any('10:00 hôm nay nói chuyện riêng' in t['tieu'] for t in tin(n)) for n in (tn, a)), tin(a))
