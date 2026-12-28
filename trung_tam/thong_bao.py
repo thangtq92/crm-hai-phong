@@ -364,11 +364,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, len_ban.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

@@ -48,13 +48,13 @@ WantedBy=multi-user.target
 HET
 cat > /etc/systemd/system/tu-len-crm-xem.service <<'HET'
 [Unit]
-Description=Xem ban CRM moi tren GitHub
+Description=Xem ban CRM moi tren GitHub, dang bat tu dua len thi dua len
 [Service]
 Type=oneshot
-Nice=15
 Environment=TZ=Asia/Ho_Chi_Minh LANG=C.UTF-8 HOME=/root
 ExecStart=/usr/bin/python3 -X utf8 -B /usr/local/lib/crm-tu-len/tu_len.py xem
-TimeoutStartSec=10min
+TimeoutStartSec=50min
+KillMode=process
 HET
 cat > /etc/systemd/system/tu-len-crm-xem.timer <<'HET'
 [Unit]
@@ -68,4 +68,4 @@ HET
 systemctl daemon-reload
 systemctl start tu-len-crm-xem.service
 systemctl enable --now tu-len-crm.path tu-len-crm-xem.timer
-cat $N/ra/tinh-trang.json; echo; echo "XONG, ban CRM dang chay giu nguyen"
+cat $N/ra/tinh-trang.json; echo; echo "XONG, ban CRM dang chay giu nguyen. Tu dua len dang TAT, chu du an bat trong CRM: Suc khoe he thong, the Lich su Golive"

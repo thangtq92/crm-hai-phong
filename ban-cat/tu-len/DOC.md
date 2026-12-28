@@ -3,10 +3,18 @@
 Chủ dự án yêu cầu ngày 28/12/2026. **Chưa cài lên máy chủ thật.** Trước khi cài, vẫn đưa bản lên bằng `len.cmd`.
 
 ## Đường đi của một bản
-1. Mã vào `main` trên GitHub, kèm `BAN-TIEP.md`: dòng đầu `# 3.82: tóm tắt`, sau đó đủ bốn phần như `LICH-SU-GOLIVE.md`.
+1. Mã vào `main` trên GitHub, kèm `BAN-TIEP.md`: dòng đầu `# 3.82: tóm tắt`, một dòng `Cần hỏi: không` (hoặc nói phải hỏi vì gì), sau đó đủ bốn phần như `LICH-SU-GOLIVE.md`.
 2. GitHub chạy bộ kiểm và thử tấn công (`.github/workflows/kiem.yml`). Đẩy riêng mỗi tệp `.md` thì GitHub không chạy, nên `BAN-TIEP.md` phải vào `main` cùng lượt với mã. Mọi phần đạt thì `ghi_so.py` ghi kết quả vào `refs/kiem/<mã>`.
 3. Máy chủ xem GitHub 3 phút một lần bằng khóa chỉ đọc (`tu_len.py xem`). Bản đủ điều kiện thì hiện ở Sức khỏe hệ thống, thẻ Lịch sử Golive.
 4. Người duyệt bấm Duyệt đưa lên và nhập mật khẩu. CRM ghi một tệp yêu cầu, `tu_len.py lam` kiểm lại từ đầu, đóng gói, chạy `len.sh`. Hỏng thì tự về bản cũ.
+
+## Tự đưa lên, khỏi duyệt từng bản
+Chủ dự án yêu cầu ngày 29/12/2026. Mặc định tắt. Người duyệt bật bằng nút Bật tự đưa lên ở thẻ Lịch sử Golive, có nhập mật khẩu; công tắc là tệp `tu-dong` chỉ root ghi được.
+- Đang bật thì lượt xem 3 phút một lần gặp bản đủ mọi điều kiện sẽ đưa lên luôn, cùng đường với bấm duyệt.
+- Vẫn chờ bấm duyệt khi: ghi chú của bất kỳ bản nào chưa lên thiếu dòng `Cần hỏi: không`; mã đụng tệp trong bảng `HOI` của `tl_chung.py` (quyền, đăng nhập, lương, gói bán, bảo mật, tiền quảng cáo). Đổi giá nằm rải nhiều tệp nên máy không tự nhận ra hết: người viết ghi chú phải khai.
+- Bản lên hỏng một lần thì không tự thử lại. Bấm Quay lại bản trước thì tự tắt phần này.
+- Lên xong, CRM nhắn quản lý. Lên hỏng hoặc có bản phải duyệt thì nhắn người duyệt (`len_ban.soi`).
+- Ai ghi được vào `main` là đưa được mã lên máy thật: tài khoản GitHub phải bật đăng nhập hai lớp, giữ ít người có quyền ghi.
 
 ## Bản nào không được lên
 Không nằm trong `main`; chưa kiểm đạt; chưa đủ 79 phép thử tấn công hoặc có phép hỏng; thiếu phần đang chạy thật; đổi `du_an.json`, `kich_ban.json`; có liên kết tệp; ghi chú thiếu; trùng số bản. Các điều kiện ở `kiem_ban` trong `tl_chung.py`. Không có cờ bỏ qua.
@@ -23,7 +31,8 @@ Chép vào một thư mục trên máy chủ: `cai.sh`, `tu_len.py`, `tl_chung.p
 ## Còn thiếu trước khi bỏ được máy
 - Mở mọi màn bằng trình duyệt (`xem-man.py`) chưa chạy trên GitHub, máy chủ không đòi bước này. Bộ thử tấn công đã chạy được bằng dữ liệu bịa (`ban-cat/ra-soat/chay-linux.sh`).
 - Bản có đổi khai báo dự án vẫn phải làm bằng `len.cmd --cau-hinh`.
-- Ai gộp vào `main`: chủ dự án quyết. Hiện cloud vẫn không được gộp.
+- Ai gộp vào `main`: chủ dự án quyết. Phiên cloud phải được chủ dự án cho phép gộp thì mới có bản để lên.
+- Lịch sử Golive do máy chủ ghi. Đường cũ (`len.cmd`, `viec.py len`) chép đè tệp trên máy cá nhân lên: đã cài phần này thì chỉ dùng đường cũ khi GitHub hỏng, và lấy tệp trên máy chủ về trước.
 - Chuyển các lịch tự chạy trên máy cá nhân.
 
 ## Kiểm

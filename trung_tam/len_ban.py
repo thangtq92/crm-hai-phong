@@ -4,13 +4,15 @@ import datetime as dt
 import json
 import os
 import secrets
+import sqlite3
 
-from . import goi_thue, nen
+from . import goi_thue, golive, nen, thong_bao
 from .ghi_dia import _ghi_tep, _ra_json
 from .nen import Loi, nhat_ky, route
-from .so_yeu_cau import duoc_xem
+from .so_yeu_cau import NGUOI_XEM, duoc_xem
 from .tai_khoan import kiem_mk
 
+# Bật tự đưa lên thì bản kiểm đạt tự lên, trừ bản đụng quyền, lương, giá: bản đó có 'hoi' và vẫn chờ bấm duyệt
 YC = os.environ.get('HP_LEN_YC') or os.path.join(os.path.dirname(nen.DU_LIEU), 'len-ban')
 TT = os.environ.get('HP_LEN_TT') or '/var/lib/crm-tu-len/ra/tinh-trang.json'  # quyền root ghi, Trung tâm chỉ đọc
 CHO = 180  # giây: yêu cầu nằm quá lâu mà máy chủ chưa nhận thì cho bấm lại
@@ -46,15 +48,49 @@ def dang_lam(t):
 
 def ra(t):
     m, bat = t.get('moi') or None, dang_cho() or dang_lam(t)
-    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '',
-            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc')},
+    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '',
+            'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')},
             'lam': {'dang': bat, 'viec': t.get('viec') or '', 'chay': t.get('chay') or '', 'ket': t.get('ket') or '', 'canh': t.get('canh') or [], 'luc': t.get('luc') or ''}}
 
 
-def gui(viec, ma, cu):
+def gui(viec, **k):
     os.makedirs(YC, exist_ok=True)
     yc = secrets.token_hex(8)
-    _ghi_tep(os.path.join(YC, f'{dt.datetime.now():%Y%m%d%H%M%S}-{yc}.json'), _ra_json({'yc': yc, 'viec': viec, 'ma': ma, 'cu': cu}))
+    _ghi_tep(os.path.join(YC, f'{dt.datetime.now():%Y%m%d%H%M%S}-{yc}.json'), _ra_json({'yc': yc, 'viec': viec, **k}))
+
+
+def _quan_ly():
+    """Tài khoản cấp quản lý: vai hệ thống Chủ, Lãnh đạo, và Quản lý, Giám đốc trong từng dự án đang mở."""
+    kq = set(thong_bao.vai('chu', 'lanh_dao'))
+    for d in nen.db().execute('SELECT id,ma FROM du_an WHERE bat=1').fetchall():
+        f = os.path.join(nen.DU_LIEU, d['ma'], 'crm.db')
+        if not os.path.isfile(f):
+            continue
+        c = sqlite3.connect(f'file:{f}?mode=ro', uri=True, timeout=5)
+        try:
+            ql = {r[0] for r in c.execute("SELECT id FROM users WHERE active=1 AND role IN('quanly','giam_doc')")}
+        finally:
+            c.close()
+        kq |= {r['tai_khoan_id'] for r in nen.db().execute('SELECT tai_khoan_id,nguoi_id FROM thanh_vien WHERE du_an_id=? AND mo=1', (d['id'],)) if r['nguoi_id'] in ql}
+    return kq
+
+
+def soi():
+    """Vòng thông báo gọi mỗi lượt. Lên xong thì nhắn quản lý; bản phải duyệt hay lên hỏng thì nhắn người duyệt. Khóa tin giữ cho mỗi bản chỉ báo một lần."""
+    t = tinh_trang()
+    if not t or goi_thue.LA_KHACH:
+        return
+    m, toi, bd = t.get('moi') or {}, [r[0] for r in nen.db().execute(f"SELECT id FROM tai_khoan WHERE ten_dang_nhap IN({','.join('?' * len(NGUOI_XEM))})", NGUOI_XEM)], t.get('bat_dau') or ''
+    moi_day = t.get('viec') == 'len' and bd > (dt.datetime.now() - dt.timedelta(days=1)).isoformat()  # tin cũ bị dọn sau một thời gian, không gửi lại bản lên từ lâu
+    if moi_day and t.get('chay') == 'hong':
+        thong_bao.bao('he_thong', toi, 'Bản mới chưa lên được', t.get('ket') or '', 'suc-khoe?the=golive', 'Xem', 'Hệ thống', khoa=f'len-hong:{bd}')
+    elif moi_day and t.get('chay') == 'xong' and (p := golive.tep_nguon()):
+        with open(p, encoding='utf-8') as f:
+            b = next(iter(golive.doc_chu(f.read())), None)
+        if b:
+            thong_bao.bao('cong_ty', _quan_ly(), f"CRM đã lên bản {b['so']}", '\n'.join([b['tom'], *('- ' + d for d in b['moi'][:8])]), '', '', 'Bản mới CRM', khoa=f"golive-{b['so']}")
+    if m.get('ma') and (m.get('hoi') or not t.get('tu') or m['ma'] == t.get('hong_ma')):
+        thong_bao.bao('cong_ty', toi, f"Bản {m.get('so')} chờ bạn duyệt", (m.get('tom') or '') + (f". Phải hỏi vì: {m['hoi']}" if m.get('hoi') else ''), 'suc-khoe?the=golive', 'Xem và duyệt', 'Hệ thống', khoa=f"cho-duyet:{m['ma'][:12]}")
 
 
 def dung_mk(x):
@@ -65,7 +101,7 @@ def dung_mk(x):
 
 @route('GET', '/tt/api/len-ban', vai=('chu',))
 def xem(x):
-    """-> {duoc, co, dang, truoc, moi?, dang_kiem, vuong, loi, lam}"""
+    """-> {duoc, co, dang, truoc, moi?, dang_kiem, vuong, loi, tu, lam}"""
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         return {'duoc': False}
     t = tinh_trang()
@@ -74,19 +110,27 @@ def xem(x):
 
 @route('POST', '/tt/api/len-ban', vai=('chu',))
 def duyet(x):
-    """{viec: len|quay, ma, cu, mat_khau} -> {ok}. ma, cu là hai mã người duyệt đang nhìn thấy: khác với lúc này thì từ chối."""
+    """{viec: len|quay, ma, cu, mat_khau} -> {ok}. ma, cu là hai mã người duyệt đang nhìn thấy: khác với lúc này thì từ chối.
+    {viec: tu, bat: true|false, mat_khau} -> {ok}: bật, tắt tự đưa lên."""
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         raise Loi('Chỉ người duyệt bản mới dùng được phần này', 403)
     viec, ma, cu, t = x.body.get('viec'), x.body.get('ma'), x.body.get('cu'), tinh_trang()
-    if viec not in ('len', 'quay') or not t:
+    if viec not in ('len', 'quay', 'tu') or viec == 'tu' and not isinstance(x.body.get('bat'), bool) or not t:
         raise Loi('Máy chủ chưa cài phần tự lấy bản mới' if not t else 'Yêu cầu chưa đúng', 409 if not t else 400)
     if dang_cho() or dang_lam(t):
         raise Loi('Máy chủ đang đổi bản, chờ xong rồi làm tiếp', 409)
+    if viec == 'tu':
+        bat = x.body['bat']
+        if not dung_mk(x):
+            raise Loi('Mật khẩu chưa đúng')
+        gui('tu', bat=bat)
+        nhat_ky(x.user['id'], 'Bật tự đưa bản mới lên' if bat else 'Tắt tự đưa bản mới lên', '')
+        return {'ok': True}
     dich = (t.get('moi') or {}).get('ma') if viec == 'len' else t.get('truoc')
     if not dich or ma != dich or cu != t.get('dang'):
         raise Loi('Bản này vừa thay đổi, mở lại màn rồi xem lại trước khi duyệt', 409)
     if not dung_mk(x):
         raise Loi('Mật khẩu chưa đúng')
-    gui(viec, dich, cu)
+    gui(viec, ma=dich, cu=cu)
     nhat_ky(x.user['id'], 'Duyệt đưa bản mới lên' if viec == 'len' else 'Quay lại bản trước', f"{(t.get('moi') or {}).get('so') or ''} {dich[:8]}".strip() if viec == 'len' else dich[:8])
     return {'ok': True}
