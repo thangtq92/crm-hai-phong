@@ -61,11 +61,14 @@
   /* Dòng ngắn ở danh sách đơn và hộp Đi đơn */
   /* Tỷ lệ hoàn của một số điện thoại, như cột ở POS Cake. Dùng chung cho Đơn hàng, Khách hàng, Hồ sơ khách. Chưa có đơn nào thì để trống, không báo 0%. du: kèm số đơn, vì điện thoại không rê chuột được */
   const NGUON_HOAN = { sdt: 'Nguồn: POS Cake, đếm theo số điện thoại', shop: 'Chỉ tính đơn ở cửa hàng này, theo POS Cake', crm: 'Chỉ tính đơn có trong CRM' };
+  const giaiHoan = r => [r.tl != null ? `Đơn thành công: ${fmt.so(r.nhan)}\nĐơn hoàn: ${fmt.so(r.hoan)}\nTỷ lệ hoàn: ${r.tl}%\n${NGUON_HOAN[r.nguon]}` : '', r.pos_canh ? 'POS Cake đang cảnh báo số này' : ''].filter(Boolean).join('\n');
   App.tyLeHoan = (r, du) => {
     if (!r) return '';
-    const co = r.tl != null, chu = [co ? `Đơn thành công: ${fmt.so(r.nhan)}\nĐơn hoàn: ${fmt.so(r.hoan)}\nTỷ lệ hoàn: ${r.tl}%\n${NGUON_HOAN[r.nguon]}` : '', r.pos_canh ? 'POS Cake đang cảnh báo số này' : ''].filter(Boolean).join('\n');
-    return html`<span class="tl-hoan m${r.muc}" title="${chu}">${r.muc === 2 ? icon('canh') : ''}${[co && `Hoàn ${r.tl}%${du ? ` (${fmt.so(r.hoan)}/${fmt.so(r.nhan + r.hoan)} đơn)` : ''}`, r.pos_canh && (co ? 'bị báo xấu' : 'SĐT bị báo xấu')].filter(Boolean).join(', ')}</span>`;
+    const co = r.tl != null;
+    return html`<span class="tl-hoan m${r.muc}" title="${giaiHoan(r)}">${r.muc === 2 ? icon('canh') : ''}${[co && `Hoàn ${r.tl}%${du ? ` (${fmt.so(r.hoan)}/${fmt.so(r.nhan + r.hoan)} đơn)` : ''}`, r.pos_canh && (co ? 'bị báo xấu' : 'SĐT bị báo xấu')].filter(Boolean).join(', ')}</span>`;
   };
+  /* Cột Tỷ lệ hoàn ở Đơn hàng: chỉ số phần trăm cho gọn, chưa có đơn nào nhận hay hoàn thì gạch ngang */
+  const oHoan = r => !r ? html`<span class="mo" title="Khách chưa có đơn nào nhận hoặc hoàn">–</span>` : html`<span class="tl-hoan m${r.muc} ${r.tl != null ? 'co' : ''}" title="${giaiHoan(r)}">${r.muc === 2 ? icon('canh') : ''}${r.tl != null ? r.tl + '%' : 'Báo xấu'}</span>${r.pos_canh && r.tl != null ? html`<small>Báo xấu</small>` : ''}`;
   App.chuSoHoan = r => !r ? '' : r.pos_canh ? 'POS Cake cảnh báo số này' : `${r.canh_bao === 2 ? 'Hay hoàn' : 'Từng hoàn'}: ${fmt.so(r.hoan)}/${fmt.so(r.nhan + r.hoan)} đơn`;
   /* Bảng thông tin trong hộp xem đơn; dòng nào trống thì bỏ */
   const bangPos = (d, p, lm, nh) => {
@@ -219,9 +222,10 @@
   const dong = d => {
     const ke = viecKe(d), sale = oSale(d);
     return html`<tr data-id="${d.id}">
-      <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o"><button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button></span><small class="so">${goiSo(d.phone, d.dnc, d.customer_id)}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''} ${App.tyLeHoan(d.ty_le_hoan)}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
+      <td class="dau-the don-khach"><div class="co-dd">${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon aria-label="Chọn đơn #${d.id}"></label>` : ''}${ddKhach(d)}<div><span class="don-ten-o"><button type="button" class="don-chu cat" data-xem title="Xem đơn #${d.id}">${d.name}</button></span><small class="so">${goiSo(d.phone, d.dnc, d.customer_id)}${d.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small><small class="so don-ma-o">${oHang(d)}<span title="${d.nguon in tenNguon() ? `Mã ở ${tenNguon()[d.nguon]}: ${d.ma_ngoai}` : ''}">#${d.id}, ${d.pos ? lucGon(d.created) : ngayGon(d.created)}</span></small>${oCanh(d)}${oHuy(d)}</div></div></td>
       <td class="ca-dong don-sp"><div class="don-sp-o">${anhDon(d)}<div>${d.loai === 'Đổi' ? html`<span class="tt don-doi">Đổi hàng</span> ` : ''}${spGon(d) ? html`<span class="don-hang-chu" title="${spGon(d)}">${spGon(d).replace(/ x(?=\d)/g, '\u00a0x')}</span>` : d.pos ? '' : html`<span class="mo don-hang-chu">${d.note || 'Chưa rõ sản phẩm'}</span>`}${d.pos ? spPos(d, d.pos) : ''}${oThe(d)}<small class="don-tin cat">${nhanPos(d)}${tinGon(d).map((t, i) => html`${i ? ' · ' : ''}${t}`)}</small></div></div></td>
       <td class="don-nguon" data-nhan="Nguồn">${oNguon(d)}</td>
+      <td class="so don-hoan-o ${d.ty_le_hoan ? '' : 'trong-o'}" data-nhan="Tỷ lệ hoàn">${oHoan(d.ty_le_hoan)}</td>
       <td class="phai-chu so don-tien-o" data-nhan="Tiền">${oTien(d)}</td>
       <td class="so don-giao" data-nhan="Giao hàng">${oGiao(d)}</td>
       <td class="goc-the">${nhanDon(d)}${coGoi(d) ? html`<div class="don-goi-hep">${oGoi(d)}</div>` : ''}${oNo(d)}${d.pos?.buoc ? html`<small class="don-buoc-o">${buocPos(d.pos)}</small>` : d.pos?.giao_lai && d.status === 'Đang giao' ? html`<small>Đang giao lại</small>` : ''}${vuongGiao(d) && d.muc !== 've' ? html`<small class="qua-han don-vuong">${vuongGiao(d)}</small>` : d.reason && !(d.pos && !d.pos.ly_do_hoan) ? html`<small class="don-lydo cat" title="${d.reason}">${d.reason}</small>` : ''}${theKhac(d).length ? html`<small class="don-lydo cat" title="Thẻ ở POS Cake: ${d.pos.the.join(', ')}">${theKhac(d).join(', ')}</small>` : ''}</td>
@@ -370,10 +374,10 @@
               : trong(loc.khach ? 'Khách chưa có đơn nào' : 'Chưa có đơn nào', App.lenDon() ? `Bấm Lên đơn để tạo đơn đầu tiên.${App.dayBat() ? ` Đơn lên ở ${App.meta.don_ngoai.ten} cũng tự hiện ở đây.` : ''}` : App.meta.don_ngoai ? `Đơn lên ở ${App.meta.don_ngoai.ten} sẽ tự hiện ở đây.` : '');
         ve($('[data-cho-pt]', el), ds.length ? phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi }) : '');
         const thXep = (k, ten) => html`<button type="button" class="don-xep" data-xep="${k}" aria-pressed="${String(loc.xep === k)}" title="Bấm để xếp">${ten}<i aria-hidden="true">${loc.xep === k ? loc.giam === '0' ? '▲' : '▼' : ''}</i></button>`, xepDuoc = !!lm;
-        ve($('.don-kq', el), html`<div class="bang the">${ds.length ? html`<table><thead><tr><th>${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon-trang aria-label="Chọn cả trang"></label>` : ''}Khách${xepDuoc ? html` <span class="don-th-phu">${thXep('so_don', 'Số đơn')}</span>` : ''}</th><th>Sản phẩm</th><th class="don-nguon">Nguồn</th><th class="phai-chu">${xepDuoc ? html`${thXep('tien', 'Tiền')} <span class="don-th-phu">${thXep('cod', 'COD')}</span>` : 'Tiền'}</th><th>${xepDuoc ? thXep('di', 'Giao hàng') : 'Giao hàng'}</th><th>Trạng thái</th><th class="don-goi-o">Gọi xác nhận</th><th class="don-nv">Sale chốt</th><th><span class="an-chu">Việc tiếp theo</span></th></tr></thead>
+        ve($('.don-kq', el), html`<div class="bang the">${ds.length ? html`<table><thead><tr><th>${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon-trang aria-label="Chọn cả trang"></label>` : ''}Khách${xepDuoc ? html` <span class="don-th-phu">${thXep('so_don', 'Số đơn')}</span>` : ''}</th><th>Sản phẩm</th><th class="don-nguon">Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">${xepDuoc ? html`${thXep('tien', 'Tiền')} <span class="don-th-phu">${thXep('cod', 'COD')}</span>` : 'Tiền'}</th><th>${xepDuoc ? thXep('di', 'Giao hàng') : 'Giao hàng'}</th><th>Trạng thái</th><th class="don-goi-o">Gọi xác nhận</th><th class="don-nv">Sale chốt</th><th><span class="an-chu">Việc tiếp theo</span></th></tr></thead>
           <tbody>${ds.map(dong)}</tbody></table>` : rong}</div>`);
         /* Cột không đơn nào có dữ liệu (dự án chưa nối POS) thì ẩn cho gọn */
-        el.classList.toggle('khong-goi', !ds.some(d => d.goi)); el.classList.toggle('khong-nguon', !ds.some(d => d.kenh && d.kenh !== 'chua_ro' || d.page_ten || d.quang_cao || d.cua_hang)); el.classList.toggle('khong-sale', !coNV && !ds.some(d => d.sale_chot));
+        el.classList.toggle('khong-hoan', !ds.some(d => d.ty_le_hoan || d.pos)); el.classList.toggle('khong-goi', !ds.some(d => d.goi)); el.classList.toggle('khong-nguon', !ds.some(d => d.kenh && d.kenh !== 'chua_ro' || d.page_ten || d.quang_cao || d.cua_hang)); el.classList.toggle('khong-sale', !coNV && !ds.some(d => d.sale_chot));
         veLoat();
       };
       /* ---- Chọn nhiều đơn ---- */

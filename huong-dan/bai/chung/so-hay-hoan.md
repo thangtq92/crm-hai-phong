@@ -46,7 +46,7 @@ Số 0900000 101 nhận 1 đơn, hoàn 2 đơn, tức hoàn khoảng 67%. CRM x�
 nut | [[Khách bom, hoàn]] | Số bên cạnh là số đơn chưa gửi của khách rủi ro. Bấm để lọc.
 loc | Ô [[Khách rủi ro]] | Bấm [[Thêm lọc]] để mở. Chỉ muốn xem một nhóm thì chọn ở đây, ví dụ {{loi/crm/don_xl.py:RUI_RO[huy]}}.
 chang | {{loi/crm/muc_don.py:TEN[cho]}} | Chỉ đơn ở mục này là còn kịp giữ lại. Mục khác thì hàng đã đi hoặc đã xong.
-tyle | Tỷ lệ hoàn của khách | Nằm ngay dưới số điện thoại. Màu đỏ là cao, nên xin cọc.
+tyle | [[Tỷ lệ hoàn]] của khách | Có cột riêng, đứng trước cột Tiền. Màu đỏ là cao, nên xin cọc. Rê chuột vào để thấy số đơn thành công, đơn hoàn. Dấu gạch ngang là khách chưa có đơn nào nhận hoặc hoàn.
 :::
 
 Gọi xong thì ghi kết quả ngay trên đơn. Trên điện thoại mỗi đơn là một thẻ:

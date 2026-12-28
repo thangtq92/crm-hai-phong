@@ -1,8 +1,26 @@
 """Tỷ lệ hoàn theo số điện thoại hiện ở Đơn hàng, Khách hàng, Hồ sơ khách; và khách để lại số mà chưa mua có đường vào chăm."""
+import os
+import re
+
 from .pancake import Gia, don_gia, mon, noi, utc
 
 NGAY = 1440
 TRONG = dict(items=[], total_price=0, total_discount=0, shipping_fee=0, cod=0)
+
+
+def cot(ok):
+    """Bảng Đơn hàng có cột Tỷ lệ hoàn riêng giữa Nguồn và Tiền, cột khách không nhắc lại."""
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'don.js'), encoding='utf-8') as f:
+        s = f.read()
+    dau = re.search(r'<table><thead><tr>.*?</tr></thead>', s[s.index("ve($('.don-kq', el)"):], re.S)[0]
+    dong = s[s.index('  const dong = d =>'):]
+    dong = dong[:dong.index('</tr>`')]
+    o = re.findall(r'<td class="([^"]*)"(?: data-nhan="([^"]*)")?', dong)
+    ok('tiêu đề cột: Nguồn, Tỷ lệ hoàn, Tiền đứng liền nhau', re.search(r'>Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">', dau) is not None, dau[:400])
+    nhan = [n for _, n in o]
+    ok('ô dữ liệu cùng thứ tự và cùng số cột với tiêu đề', nhan[2:5] == ['Nguồn', 'Tỷ lệ hoàn', 'Tiền'] and len(re.findall(r'<th[ >]', dau)) == len(o) == 9 + 1, nhan)
+    ok('cột khách không lặp nhãn tỷ lệ hoàn', 'tyLeHoan' not in dong)
+    ok('khách chưa có số thì gạch ngang', '–</span>' in re.search(r'const oHoan = .*', s)[0] if 'const oHoan' in s else False)
 
 
 def _khach(nhan, hoan):
@@ -11,6 +29,7 @@ def _khach(nhan, hoan):
 
 def kiem(t):
     ok, ql, s1 = t.ok, t.ql, t.s1
+    cot(ok)
     a = t.khach()
     if not t.kb.get('ket_noi'):
         ok('dự án không nối POS Cake: không có tỷ lệ hoàn, không có lối lọc để lại số', ql.get('khach', dem=1)[1]['ds'][0]['ty_le_hoan'] is None and 'de_so' not in ql.get('khach', dem=1)[1] and t.xem(a)['ty_le_hoan'] is None)

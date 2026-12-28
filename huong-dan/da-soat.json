@@ -128,7 +128,7 @@
  },
  "don-dang-o-dau": {
   "loi/crm/muc_don.py": "b651b7056027",
-  "loi/web/js/don.js": "503b7cb7c6fc",
+  "loi/web/js/don.js": "2029db4a0b98",
   "loi/crm/don_so.py": "e1e4bc8af52a",
   "loi/crm/don_pos.py": "4cafa7b84cca",
   "loi/crm/api_xuat.py": "f0b670fb3528",
@@ -277,7 +277,7 @@
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "5cfce552ebf2",
-  "loi/web/js/don.js": "503b7cb7c6fc",
+  "loi/web/js/don.js": "2029db4a0b98",
   "loi/web/js/viec.js": "654c44206498",
   "loi/crm/api_don.py": "5d0a71dda971",
   "loi/crm/quyen.py": "7372177d0d7f"
@@ -306,7 +306,7 @@
   "loi/web/js/media-kq.js": "b509d6b4ffa5"
  },
  "len-don-dung": {
-  "loi/web/js/don.js": "503b7cb7c6fc",
+  "loi/web/js/don.js": "2029db4a0b98",
   "loi/crm/api_don.py": "5d0a71dda971",
   "loi/crm/du_an.py": "0585f81e0871"
  },
@@ -417,9 +417,9 @@
  },
  "so-hay-hoan": {
   "loi/crm/don_pos.py": "4cafa7b84cca",
-  "loi/crm/don_xl.py": "8e8ebf5f3331",
+  "loi/crm/don_xl.py": "3f2b6c2bc790",
   "loi/crm/muc_don.py": "b651b7056027",
-  "loi/web/js/don.js": "503b7cb7c6fc"
+  "loi/web/js/don.js": "2029db4a0b98"
  },
  "suc-khoe-he-thong": {
   "trung_tam/so_yeu_cau.py": "45a0e1e22da1",
@@ -545,7 +545,7 @@
  "vi-sao-so-khac-nhau": {
   "loi/crm/doanh_so.py": "41bc82edafe4",
   "loi/web/js/bc-tong-quan.js": "76f51adf77e8",
-  "loi/web/js/don.js": "503b7cb7c6fc"
+  "loi/web/js/don.js": "2029db4a0b98"
  },
  "viec-duoc-giao": {
   "trung_tam/viec_dv.py": "b42dc65c5af3",
