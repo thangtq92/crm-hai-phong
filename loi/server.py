@@ -36,6 +36,7 @@ if BAN_LE:
 if 'chat' in du_an.D['ket_noi']:
     importlib.import_module('crm.api_chat')
     importlib.import_module('crm.api_cho_khach')
+    importlib.import_module('crm.api_cau_chot')
 du_an.nap_api()
 if BAN_LE:
     importlib.import_module('crm.api_tu_lam')
@@ -172,7 +173,7 @@ def meta(x):
         for s in sp:
             s.pop('ghi_chu', None)
     return {'users': us, 'man_khach': quyen.MAN_KHACH, 'vai_tro': rows(x.db.execute('SELECT id,ten,mo_ta FROM vai_tro ORDER BY thu_tu,ten')),
-            'settings': core.cai_dat(x.db), 'cd_v': core.phien_ban_cai_dat(x.db), 'kich_ban': core.kich_ban(),
+            'settings': core.cai_dat(x.db), 'cd_v': core.phien_ban_cai_dat(x.db), 'kich_ban': nguon.kich_ban(x.db),
             'pipeline': core.PIPELINE, 'ngoai_le': core.NGOAI_LE, 'tu_dong': core.TU_DONG, 'du_an': du_an.cho_giao_dien(), 'san_pham': sp,
             'ket_qua': core.KET_QUA, 'kenh': core.KENH, 'ly_do': core.LY_DO, 'nguon': core.NGUON, 'xung_ho': core.XUNG_HO,
             'checklist': core.CHECKLIST, 'don_tt': core.DON_TT, 'moc_follow': core.MOC_FOLLOW, 'moc_cskh': core.MOC_CSKH, 'quy_trinh': quy_trinh.cho_giao_dien(),

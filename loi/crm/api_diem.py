@@ -1,6 +1,7 @@
 """API chấm điểm cuộc gọi theo 10 tiêu chí của sổ tay."""
 import json
 
+from . import bai_luyen
 from .diem import CHUA_DU, TOI_DA, xep_loai
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, one, route, rows, sua
 
@@ -128,6 +129,15 @@ def ds_diem(x):
     if not ca_doi and ids:
         x.db.execute(f"UPDATE scores SET seen_at=? WHERE seen_at='' AND id IN({','.join('?' * len(ids))})", [bay_gio(), *ids])
     return kq
+
+
+@route('GET', '/api/diem/bai_luyen', quyen='cham-diem')
+def bai_luyen_tuan(x):
+    """Bài luyện tuần này. Cùng phạm vi với phiếu chấm: người thường chỉ thấy của mình, user_id gửi lên bị bỏ qua."""
+    trang, moi = doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**6), doc_int(x.q.get('moi_trang') or 10, 'Số dòng', 1, 100)
+    ca_doi = x.co('diem_cham', 'xem_het')
+    uid = x.user['id'] if not ca_doi else doc_int(x.q['user_id'], 'Nhân viên') if x.q.get('user_id') else None
+    return {**bai_luyen.tuan_nay(x.db, uid, trang, moi), 'ca_doi': ca_doi}
 
 
 @route('POST', '/api/diem/luu', quyen='diem_cham')

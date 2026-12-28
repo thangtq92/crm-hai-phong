@@ -1,0 +1,9 @@
+/* Bài luyện tuần này và Câu hay đi cùng đơn chốt, hai hộp mở từ màn Chấm điểm */
+.hop.lc-hop { width: min(820px, calc(100vw - 32px)); } .lc-dau { margin-bottom: 12px; } .lc-hop .nhac { margin-bottom: 12px; }
+.lc-nguoi { padding: 14px 0; border-top: 1px solid var(--vien); } .lc-nguoi h2 { margin: 0 0 6px; font-size: 16px; }
+.lc-hai { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 28px; } .lc-diem { display: grid; gap: 6px; align-content: start; font-size: 14px; } .lc-diem h3 { margin: 0; font-size: 15px; }
+.lc-so { color: var(--chu-mo); } .lc-gop { color: var(--xanh); } .lc-hop summary { cursor: pointer; font-weight: 600; color: var(--chinh); } .lc-mau { margin-top: 8px; } .lc-mau b { display: block; }
+.lc-ds { list-style: none; margin: 12px 0; padding: 0; } .lc-ds li { padding: 12px 0; border-bottom: 1px solid var(--vien); }
+.lc-chan { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 6px; font-size: 14px; color: var(--chu-mo); } .lc-chan .nut { flex: none; }
+.lc-cach { margin-top: 12px; font-size: 14px; } .lc-cach p { margin-top: 6px; color: var(--chu-mo); }
+@media (max-width: 860px) { .hop.lc-hop { width: 100vw; } .lc-chan { flex-wrap: wrap; } .lc-chan .nut { min-height: 44px; } .lc-hop summary { padding: 10px 0; } }
