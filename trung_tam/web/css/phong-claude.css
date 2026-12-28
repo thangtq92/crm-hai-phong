@@ -8,6 +8,7 @@
 @media (min-width: 701px) { .pc-sb .sb-ban { box-sizing: content-box; padding-top: var(--dai, 0px); width: auto; } .pc-sb .sb-ban:not(.hong) > :is(canvas, .sb-quang, .sb-nhan-ds, .sb-xl-ds, .sb-bay-ds) { top: var(--dai, 0px); height: calc(100% - var(--dai, 0px)); } }
 @media (min-width: 701px) and (max-width: 1540px) { .pc-sb .sb-ban::before { display: none; } .pc-sb .sb-dau { max-width: 62%; } }
 @media (min-width: 861px) { .pc-sb .sb-viec { flex-wrap: wrap; } .pc-phien { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.pc-sb .sb-tin li b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .pc-hd { margin-bottom: 14px; } .pc-hd h2 { font-size: 18px; } .pc-hd ol { margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 4px; } .trang-phong-claude [data-im] .nhac { margin: 0 0 14px; }
 
 /* Bảng luồng */

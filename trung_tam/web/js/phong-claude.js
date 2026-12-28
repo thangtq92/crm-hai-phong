@@ -16,7 +16,7 @@ App.page('phong-claude', {
       <div data-im></div><div data-canh>${co ? '' : html`<p class="mo">Chưa tải được hình phòng máy. Bảng bên dưới vẫn đủ số.</p>`}</div><section data-bang-luong></section><div data-o-khoa></div>`);
     const bang = pcBang($('[data-bang-luong]', el)), bam = (v, x) => ({
       phien: () => bang.loc({ phien: x }), buoc: () => bang.loc({ buoc: x }), tat_ca: () => bang.loc({ buoc: 'chay' }), yeu_cau: () => App.diToi('so-yeu-cau', { tab: 'duyet' }), golive: () => App.diToi('suc-khoe', { the: 'golive' }),
-      cho: () => d.chang.golive.tt === 'cho_duyet' ? bam('golive') : bam('yeu_cau') })[v]();
+      cho: () => d.chang.golive.cho ? bam('golive') : d.chang.yeu_cau.moi || !d.tom.cho_ban ? bam('yeu_cau') : App.diToi('so-yeu-cau', { tt: 'cho_ban' }) })[v]();
     const canh = co && pcCanh($('[data-canh]', el), bam);
     const veLuc = () => { const s = Math.round((Date.now() - luc) / 1000); $('[data-luc]', el).textContent = mat ? 'Mất kết nối, đang thử lại' : s < 10 ? 'Vừa cập nhật' : `Cập nhật ${s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút`} trước`; };
     const ve_ = () => {

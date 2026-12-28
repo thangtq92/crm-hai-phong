@@ -48,7 +48,7 @@ const pcCanh = (host, bam) => {
   const ketLuan = () => {
     const t = d.tom, im = pcIm(d), lam = t.dang_lam ? `Claude đang làm ${fmt.so(t.dang_lam)} việc` : 'Claude đang nghỉ';
     if (mat) return ['tat', 'Mất kết nối với máy chủ', `Số trên hình dừng lúc ${d.luc.slice(11, 16)}`];
-    if (t.cho_ban) return ['canh', `${fmt.so(t.cho_ban)} việc chờ bạn duyệt`, im || lam];
+    if (t.cho_ban) return ['canh', `${fmt.so(t.cho_ban)} việc chờ bạn ${d.chang.golive.cho || d.chang.yeu_cau.moi ? 'duyệt' : 'trả lời'}`, im || lam];
     if (im) return ['tat', im, d.bao_luc ? 'Hình chỉ sáng lại khi có tin mới' : 'Cần tạo khóa để Claude báo việc'];
     return t.hong ? ['canh', lam, `${t.hong} việc đang hỏng, Claude đang xử lý`] : ['tot', lam, t.xong ? `${fmt.so(t.xong)} việc xong trong 24 giờ` : 'Không có việc nào chờ bạn'];
   };
