@@ -1,12 +1,6 @@
 'use strict';
 /* Cài đặt hệ thống, mục Sao lưu: nối Google Drive, khóa mở, lịch, và xóa dữ liệu mẫu. Máy chủ: api_sao_luu.py */
 (() => {
-  /* Google trả người dùng về /admin?code&state: cất lại, xóa khỏi thanh địa chỉ ngay, mở đúng mục Sao lưu rồi mới gửi */
-  const ts = new URLSearchParams(location.search);
-  let tuGoogle = tuGG() ? { code: ts.get('code') || '', state: ts.get('state') } : null;
-  function tuGG() { return location.pathname === '/admin' && ts.has('state') && (ts.has('code') || ts.has('error')); }
-  if (tuGoogle) history.replaceState(null, '', '/admin#cai-dat-ht?muc=sl');
-
   const byte = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(1).replace('.', ',') + ' GB' : n >= 2 ** 20 ? fmt.so(Math.round(n / 2 ** 20)) + ' MB' : fmt.so(Math.ceil(n / 1024)) + ' KB';
   const nut = (viec, chu, kieu = '') => html`<button type="button" class="nut ${kieu}" data-sl="${viec}">${chu}</button>`;
   const the = (chu, kieu = '') => html`<span class="tt ${kieu}">${chu}</span>`;
@@ -54,8 +48,8 @@
   });
 
   App.saoLuu = async (el, D, { dong, mo, muc }) => {
-    if (tuGoogle) {
-      const g = tuGoogle; tuGoogle = null;
+    if (App.tuGoogle) { /* vừa từ Google quay về, khoi-dong.js cất */
+      const g = App.tuGoogle; App.tuGoogle = null;
       if (g.code) await App.lam(null, () => api.post('/tt/api/sao-luu/xong', g), 'Đã nối Google Drive'); else App.toast('Bạn chưa đồng ý ở Google nên chưa nối được', 'loi');
     }
     let S, hen;

@@ -97,6 +97,37 @@ def ten_tren_drive():
     return sorted(v['name'] for v in KHO.values() if 'nd' in v and not v['trashed'])
 
 
+# Chạy mã thật của khoi-dong.js tới hết lượt mở trang, rồi mới tới sao-luu.js như trình duyệt làm
+JS_VE = r"""
+const fs = require('fs'), vm = require('vm'), [kd, sl] = process.argv.slice(2).map(t => fs.readFileSync(t, 'utf8'));
+process.on('unhandledRejection', () => { });
+const gui = [], location = { pathname: '/admin', search: '?state=tt-1&code=ma-tot', hash: '', replace() { } };
+const App = { pages: {}, page(id, o) { App.pages[id] = o; }, duocVao: () => true, toast() { }, lam: async (_, f) => { await f(); return true; } };
+const nen = { App, location, URLSearchParams, console, setTimeout, clearTimeout, Date, innerWidth: 1300, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() { } }, addEventListener() { },
+  history: { replaceState(_, __, u) { const [a, h] = u.split('#'), [p, q] = a.split('?'); location.pathname = p; location.search = q ? '?' + q : ''; location.hash = h ? '#' + h : ''; } },
+  api: { get: async d => d === '/tt/api/toi' ? { user: { id: 1, vai: 'chu', ten: 'x', ns: {} } } : { ds: [] }, post: async (d, b) => { gui.push([d, b]); return {}; } },
+  html: () => '', ve() { }, icon: () => '', on() { }, $: () => null, $$: () => [], fmt: {} };
+vm.createContext(nen);
+vm.runInContext(kd, nen);
+setTimeout(async () => {
+  vm.runInContext(sl, nen);
+  const dia = location.pathname + location.search + location.hash;
+  try { await App.saoLuu({}, { sao: {}, chon: {} }, {}); } catch { }
+  const dung = dia === '/admin#cai-dat-ht?muc=sl' && JSON.stringify(gui) === '[["/tt/api/sao-luu/xong",{"code":"ma-tot","state":"tt-1"}]]';
+  console.log(dung ? 'dat' : JSON.stringify([dia, gui])); process.exit(0);
+}, 50);
+"""
+# Màn Cài đặt được vẽ xong rồi mới gắn vào trang: cuộn hàng mục trên điện thoại phải đợi lúc đã gắn
+JS_CUON = r"""
+const fs = require('fs'), vm = require('vm'); let man = null, gan = false;
+const nav = { scrollLeft: 0 }, el = { get isConnected() { return gan; } }, dang = { get offsetLeft() { return gan ? 700 : 0; } };
+const App = { tbPhan: {}, me: {}, page: (_, o) => { man = o; }, saoLuu: async () => { } };
+vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), { App, setTimeout, encodeURIComponent, html: () => '', ve() { }, icon: () => '', on() { }, dienThoai: () => true, $$: () => [],
+  api: { get: async () => ({ chon: {}, du_an: [], sao: { hong: [] } }) }, $: s => s === '.ch-khung nav' ? nav : s === '[aria-current]' ? dang : { addEventListener() { } } });
+man.render(el, { muc: 'sl' }).then(() => { gan = true; setTimeout(() => console.log(nav.scrollLeft), 50); });
+"""
+
+
 with May(8730) as m:
     kt, chu = m.kt, m.nguoi('chu')
     sao = os.path.join(m.tam, 'mot', 'sao-luu')
@@ -141,7 +172,7 @@ with May(8730) as m:
     # ---------- Khai ứng dụng, nối ----------
     ve = f'http://127.0.0.1:{m.cong}/admin'
     ud = lambda **k: json.dumps({'web': {'client_id': 'thu.apps.googleusercontent.com', 'client_secret': 'gia', 'redirect_uris': [ve]} | k})
-    kt('tệp sai bị từ chối', [chu.post(T + '/ung-dung', {'json': j})[0] for j in ('', '{}', '[]', '{"installed":{}}', ud(client_id='x'), ud(redirect_uris=['https://khac.vn/admin']), None, 5)] == [400] * 8)
+    kt('tệp sai bị từ chối', [chu.post(T + '/ung-dung', {'json': j})[0] for j in ('', '{}', '[]', '{"installed":{}}', ud(client_id='x'), ud(redirect_uris=['https://khac.vn/admin']), None, 5, ud(redirect_uris=None), ud(redirect_uris=5))] == [400] * 10)
     kt('chưa khai thì chưa nối', chu.post(T + '/noi')[0] == 400)
     ma, d = chu.post(T + '/ung-dung', {'json': ud()})
     kt('khai được, không trả khóa ra', ma == 200 and d['ung_dung'] and not d['email'] and 'gia' not in json.dumps(d).split('"'), d)
@@ -246,3 +277,14 @@ with May(8730) as m:
     tep = [{'name': f'crm-{d0 + dt.timedelta(i)}_014500.tgz.cms', 'id': str(i)} for i in range(500)] + [{'name': 'anh-2027-01-01_014500.tar.cms', 'id': 'anh'}, {'name': 'ban-cu-mot-2027-01-01_014500.tar.cms', 'id': 'cu'}, {'name': 'viec-khac.txt', 'id': 'la'}]
     bo = set(K.can_bo(tep, 30))
     kt('Drive giữ 30 ngày và 12 tháng, không đụng ảnh, bản cũ, tệp lạ', len(tep) - len(bo) == 30 + 12 - 1 + 3 and not bo & {'anh', 'cu', 'la', '499'}, len(tep) - len(bo))
+
+    # ---------- Từ Google quay về: mã phải tới được máy chủ dù sao-luu.js là tệp tải sau ----------
+    node = shutil.which('node') or next((p for p in (r'C:\Program Files\nodejs\node.exe',) if os.path.isfile(p)), None)
+    if not node:
+        print('  Mã Google trả về: CHƯA thử, máy này không có Node')
+    else:
+        web = os.path.join(GOC, 'trung_tam', 'web', 'js')
+        r = subprocess.run([node, '-', os.path.join(web, 'khoi-dong.js'), os.path.join(web, 'sao-luu.js')], input=JS_VE, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        kt('từ Google quay về: mở đúng mục Sao lưu, gửi mã đi, địa chỉ không còn mã', r.stdout.strip() == 'dat', r.stdout + r.stderr[-600:])
+        r = subprocess.run([node, '-', os.path.join(web, 'cai-dat-ht.js')], input=JS_CUON, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        kt('điện thoại: hàng mục cài đặt cuộn tới mục đang mở', r.stdout.strip() == '640', r.stdout + r.stderr[-600:])
