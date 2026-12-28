@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 
+import server
 from crm import quyen as Q
 
 
@@ -94,6 +95,12 @@ def _theo_don(t):
     d = lay()
     ok('bỏ giá vốn thì chỉ đơn hoàn còn đủ khoản', (d['du']['so'], d['du']['lai']) == (1, -35000), d['du'])
     t.sql("UPDATE san_pham SET gia_von=60000 WHERE ma='goi'")
+    i = _don(t, kh, 640000, 25000, (('goi', 2, 0),))
+    t.sql('UPDATE don_pos SET tt_goc=15 WHERE order_id=?', i)
+    d = lay()
+    r = next(r for r in d['ds'] if r['id'] == i)
+    ok('POS Cake báo hoàn một phần mà không ghi món nào trả: vẫn là thiếu tiền trả khách, không ra lãi', (r['thieu'], r['lai']) == (['tien_tra'], None) and d['du'] == du, r)
+    ok('đọc cả kỳ đơn nên xếp hàng cùng các báo cáo nặng', '/api/lai/don'.startswith(server.NANG), server.NANG)
 
 
 def _cham_ban(t):
