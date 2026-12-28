@@ -6,7 +6,8 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 
 | Phiên bản | Lên lúc | Nội dung chính | Tên gói |
 |---|---|---|---|
-| **3.80 (đang chạy)** | 28/12/2026 21:34 | Hàng lọc Đơn hàng gọn hơn; Chat tự mở lại khi trang còn ở bản cũ; lỗi do trang cũ không ghi Sổ lỗi | ga2ee07d3 |
+| **3.81 (đang chạy)** | 28/12/2026 22:17 | Ô lọc mọi màn đổi thành Tất cả, hiện đủ chữ trên điện thoại; Lưu rồi lên đơn chắc hơn; cổng đối tác tắt thì nói rõ | g09ed16da |
+| 3.80 | 28/12/2026 21:34 | Hàng lọc Đơn hàng gọn hơn; Chat tự mở lại khi trang còn ở bản cũ; lỗi do trang cũ không ghi Sổ lỗi | ga2ee07d3 |
 | 3.79 | 28/12/2026 19:41 | Hướng dẫn sử dụng khớp bản mới, thêm bài Cổng đối tác; hết báo đỏ nhầm ở Sức khỏe hệ thống; thẻ việc thôi lặp chữ Dự án | g2afbdf25 |
 | 3.78 | 28/12/2026 18:54 | Dự án mở lại nhanh hơn sau mỗi lần cập nhật, nhất là Thezela; đưa bản lên chờ mọi dự án mở xong mới sao lưu | g9ff08579 |
 | 3.77 | 28/12/2026 18:03 | Giảm RAM máy chủ, sao lưu nén chặt hơn; ghi lại truy cập nước ngoài, máy quét, máy AI; giấu mã giao diện khi chưa đăng nhập; từ chối lệnh lớn báo đúng lý do | gda41f3d3 |
@@ -108,6 +109,26 @@ Trang chạy thật: https://crm.haiphongglobal.com. Bản mới nhất ở trê
 Mục 1.0 tới 1.10 được ghi lại sau, dựa trên giờ của bản cất trên máy chủ và báo cáo lúc đưa lên.
 
 ---
+
+## 3.81, 28/12/2026 22:17
+
+**Cập nhật**
+- Ô lọc ở mọi màn đổi chữ Mọi thành Tất cả, giống màn Đơn hàng: Tất cả nguồn, Tất cả nhân viên, Tất cả dự án, Tất cả kho.
+- Cổng đối tác: khi cổng đang tắt mà khách mở link mời thì trang nói rõ cổng đang tắt, không còn báo link hỏng.
+- Hướng dẫn: sửa tên ô lọc trong các bài, chụp lại 36 hình.
+
+**Đã sửa lỗi**
+- Ghi kết quả gọi: bấm Lưu rồi lên đơn mà kết quả chưa lưu được (việc đã có người xử lý, hoặc lượt lưu trước còn chạy) thì không mở lên đơn nữa, chỉ tải lại màn.
+- Không nghe máy: việc đã có người xử lý thì tải lại màn, không mở lại hộp của việc cũ.
+- Điện thoại: chữ trong ô chọn như Tất cả nhân viên bị cắt ở màn Việc hôm nay, Tiến trình, Hàng hoàn, Báo cáo, nay hiện đủ. Chữ gợi ý trong ô tìm dài quá thì có dấu ba chấm.
+
+**Lỗi phát hiện, chưa sửa**
+- Hai hình hướng dẫn Tồn kho và Nhật ký sử dụng vẫn còn chữ Mọi kho, Mọi dự án vì máy mẫu chưa chụp lại được.
+
+**Nguy cơ còn lại**
+- Chưa thử trên iPhone và Android thật.
+- Cổng đối tác vẫn đang tắt, câu báo mới chưa có khách thật nào thấy.
+- Bản quay lại: `/root/truoc-g09ed16da.tgz`, `/opt/crm-hai-phong.truoc`, `/root/du_an.truoc`.
 
 ## 3.80, 28/12/2026 21:34
 
