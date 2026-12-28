@@ -3,8 +3,8 @@
 Viết 28/12/2026, sửa lúc 21:45. Đọc tệp này trước, rồi `CLAUDE.md`. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu.
 
 ## 1. Đang ở đâu
-- Bản **3.80** lên trang chính lúc 21:34 ngày 28/12/2026 (mã `a2ee07d3`).
-- Bản **3.81** gồm nhánh `viec/loi-nho` làm trên cloud, thêm phần sửa ô chọn bị cắt chữ trên điện thoại. Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
+- Bản **3.81** lên trang chính lúc 22:17 ngày 28/12/2026 (mã `09ed16da`), gồm nhánh `viec/loi-nho` làm trên cloud và phần sửa ô chọn bị cắt chữ trên điện thoại. Nhánh đó đã gộp xong, việc mới cắt nhánh từ `main`.
+- Muốn biết bản nào đang chạy thì xem dòng "Lên 3.xx" mới nhất trong lịch sử của `main` hoặc `LICH-SU-GOLIVE.md`.
 - Trên cloud thì cắt nhánh mới từ `main`. Nhánh `viec/cloud` chỉ còn để tham khảo.
 
 ## 2. Trên cloud làm được gì

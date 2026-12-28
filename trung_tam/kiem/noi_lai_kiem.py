@@ -106,12 +106,13 @@ const nen = (lech, them) => { const gui = [], w = { console: { error() { }, log(
   if (lech !== null) vm.runInContext('const App = {}', w), w._l = lech, vm.runInContext('App.lechBan = async () => { if (_l === "hong") throw new Error("x"); return _l; }', w); return [w, gui]; };
 const loi = async (lech, e) => { const [w, gui] = nen(lech, { document: { documentElement: { dataset: { ma: 'x', goc: '/x' } }, querySelector: () => null, scripts: [] } }); vm.runInContext(bao, w); for (const f of w._n.error) f(vm.runInContext(e, w)); await nghi(); return gui.map(g => [g.loai, g.man]); };
 const TE = '({ error: new TypeError("Cannot read x") })', TEP = '({ target: { tagName: "SCRIPT", src: "/x/goi/0123456789abcdef.js" } })';
+const re = c => `({ error: new ReferenceError(${JSON.stringify(c)}) })`, ZL = re('zaloJSV2 is not defined'), ZI = re("Can't find variable: zaloJSV2"), RE = re('hamCuaCRM is not defined');
 const mo = async (lech, tuoi) => {
   const the = [], el = () => ({ append: e => { the.push(e.src || e.href); setImmediate(() => { if (e.src) w.App.NB.man = async () => 'da ve'; e.onload(); }); } });
   const [w] = nen(null, { performance: { now: () => tuoi }, GOC: '/x', $: () => null, $$: () => [], NoiLai: { tai: async () => ({ ok: true, json: async () => ({}) }) }, AbortSignal: { timeout: () => 0 }, AbortController, setTimeout: () => 0, clearTimeout() { }, mangYeu: () => true, Blob, localStorage: {}, document: { documentElement: { dataset: { ma: 'x' } }, title: '', addEventListener() { }, createElement: () => ({ remove() { } }), head: el() } });
   w.App = { veMan() { }, page: (id, d) => { w._p = d; }, lechBan: async () => { w._hoi = 1; return lech; }, duocVao: () => true }; vm.runInContext(chat, w);
   let kq; try { kq = await w._p.render({}, {}); } catch (e) { kq = 'LỖI ' + e.message; } return [kq, the.length, !!w._hoi]; };
-(async () => { console.log(JSON.stringify({ te: await loi(false, TE), te_cu: await loi(true, TE), tep: await loi(false, TEP), tep_cu: await loi(true, TEP), hong: await loi('hong', TE), som: await loi(null, TEP), moi: await mo(false, 5000), lau: await mo(false, 9e5), cu: await mo(true, 9e5) })); })();
+(async () => { console.log(JSON.stringify({ te: await loi(false, TE), te_cu: await loi(true, TE), tep: await loi(false, TEP), tep_cu: await loi(true, TEP), hong: await loi('hong', TE), som: await loi(null, TEP), zalo: await loi(false, ZL), ios: await loi(false, ZI), khac: await loi(false, RE), moi: await mo(false, 5000), lau: await mo(false, 9e5), cu: await mo(true, 9e5) })); })();
 """
 r = subprocess.run(['node', '-e', CU], input=json.dumps([doc('loi', 'web', 'js', 'bao-loi.js'), doc('loi', 'web', 'js', 'trao-doi.js')]), capture_output=True, text=True, encoding='utf-8', timeout=60)
 if r.returncode:
@@ -120,6 +121,7 @@ d = json.loads(r.stdout)
 kt('trang đúng bản: lỗi mã và tệp không tải được vẫn ghi sổ, đúng tên màn', d['te'] == [['TypeError', 'chat-nb']] and d['tep'] == [['Không tải được tệp', 'chat-nb']], d)
 kt('trang của bản trước: không ghi sổ', d['te_cu'] == d['tep_cu'] == [], d)
 kt('không hỏi được bản, hoặc phần mềm chưa nạp xong: vẫn ghi sổ, không nuốt lỗi', len(d['hong']) == len(d['som']) == 1, d)
+kt('lỗi của mã do trình duyệt trong Zalo chèn vào: không ghi sổ, tên khác thì vẫn ghi', d['zalo'] == d['ios'] == [] and d['khac'] == [['ReferenceError', 'chat-nb']], d)
 kt('Chat trên trang vừa mở: nạp ngay, không hỏi thêm', d['moi'] == ['da ve', 2, False], d['moi'])
 kt('Chat trên trang mở lâu mà vẫn đúng bản: hỏi một câu rồi nạp', d['lau'] == ['da ve', 2, True], d['lau'])
 kt('Chat trên trang bản cũ: không nạp phần mới vào, báo để trang tự mở lại', d['cu'][0].startswith('LỖI Phần mềm vừa có bản mới') and d['cu'][1] == 0, d['cu'])
