@@ -149,7 +149,7 @@ def hom_nay(x):
         ip = d['ip']
         d |= {'quen': cua_vao.noi_quen(ip), 'khoa': khoa.get(cua_vao.mang(ip), ''), 'cam': next((i['id'] for i in cam if i['dai'] == ip and i['het'] > nay), '')} if ip != 'nhiều nơi' else {'quen': False, 'khoa': '', 'cam': '', 'gop': True}
     kq['dia'].sort(key=lambda d: d['quen'])  # nơi có người của mình đăng nhập đúng thì xuống cuối: thường là gõ nhầm
-    return kq | {'muc': cua_vao.muc(), 'loi': dai_nuoc.LOI, 'nha': nha, 'luc': nay, 'khoa': len(khoa), 'toi': x.ip}
+    return kq | {'muc': cua_vao.muc(), 'muc_may': cua_vao.muc_may(), 'loi': dai_nuoc.LOI, 'nha': nha, 'luc': nay, 'khoa': len(khoa), 'toi': x.ip}
 
 
 def _tim_ma(c, ma):

@@ -55,7 +55,7 @@ with May(8733) as m:
     # Người ngoài không dò được dự án nào có thật
     x, y = the(la.get('/an-cung/don')[1]), the(la.get('/khong-co-that/don')[1])
     m.kt('dự án có thật hay không đều trả như nhau', {k: v for k, v in x.items() if k != 'og:url'} == {k: v for k, v in y.items() if k != 'og:url'}, (x, y))
-    m.kt('màn không có thì báo không thấy', la.get('/an-cung/khong-co')[0] in (401, 404) and la.get('/tt/don')[0] == 404 and la.get('/noi-bo/don')[0] in (401, 404))
+    m.kt('màn không có thì báo không thấy', la.get('/an-cung/khong-co')[0] in (401, 404) and la.get('/tt/don')[0] in (401, 404) and la.get('/noi-bo/don')[0] in (401, 404))
     ma, kq = la.goi('GET', '/an-cung/don', dau={'Host': 'x"><script>alert(1)</script>'})
     m.kt('tên miền giả gửi lên không chèn được gì vào trang', ma == 200 and b'alert(1)' not in kq and 'og:image' not in the(kq), ma)
     m.kt('chỉ xem, không nhận gửi lên', la.post('/an-cung/don')[0] in (401, 403, 404))

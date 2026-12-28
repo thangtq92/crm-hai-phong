@@ -1,13 +1,15 @@
 'use strict';
-/* Cài đặt hệ thống, mục Đăng nhập và bảo mật: chặn truy cập lạ. Ba mức theo nước, máy quét, người đi công tác, danh sách cho qua và chặn tay */
-App.caiDatCuaVao = async (el, D, { dong, congTac }) => {
+/* Cài đặt hệ thống, mục Đăng nhập và bảo mật: chặn truy cập lạ. Ba mức theo nước, ba mức với máy quét, người đi công tác, danh sách cho qua và chặn tay */
+App.caiDatCuaVao = async (el, D, { dong }) => {
   const MUC = [[0, 'Tắt'], [1, 'Chỉ ghi lại'], [2, 'Chặn']], HAN = [[1, '1 ngày'], [7, '7 ngày'], [30, '30 ngày'], [90, '90 ngày'], [365, '1 năm']], DI = [3, 7, 14, 30, 60].map(n => [n, `${n} ngày`]);
   let d;
   const con = ds => ds.filter(i => i.con).length, han = i => i.con ? `Tới ${fmt.ngay(i.het.slice(0, 10))}` : 'Đã hết hạn';
   const MO = { 0: 'Không xét người dùng đang ở nước nào', 1: 'Chưa chặn ai, chỉ đếm để xem ở Sức khỏe hệ thống', 2: 'Người ở ngoài Việt Nam chỉ thấy một trang từ chối' };
+  const MO_MAY = { 0: 'Không xét, không đếm', 1: 'Chưa chặn ai, chỉ đếm GPTBot, ClaudeBot, curl, sqlmap và nơi dò phá', 2: 'GPTBot, ClaudeBot, curl, sqlmap bị từ chối, nơi dò phá bị khóa tạm. Xem trước link trên Facebook, Zalo vẫn được' };
+  const chonMuc = (ten, nhan, v, khoa) => html`<select name="${ten}" aria-label="${nhan}" ${khoa ? 'disabled' : ''}>${MUC.map(([k, t]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`)}</select>`;
   const ve_ = () => ve(el, html`<h2>Chặn truy cập lạ</h2>
-    ${dong('Truy cập từ ngoài Việt Nam', d.loi ? `${d.loi}. Phần này đang tắt, không chặn ai` : MO[D.chan_nuoc], html`<select name="muc_nuoc" aria-label="Truy cập từ ngoài Việt Nam" ${d.loi ? 'disabled' : ''}>${MUC.map(([v, t]) => html`<option value="${v}" ${v === (d.loi ? 0 : D.chan_nuoc) ? 'selected' : ''}>${t}</option>`)}</select>`)}
-    ${dong('Máy quét và máy AI', 'GPTBot, ClaudeBot, curl, sqlmap và các máy tự khai tên khác. Xem trước link trên Facebook, Zalo vẫn được', congTac('Chặn máy quét và máy AI', D.chan_may, false, 'data-may-quet'))}
+    ${dong('Truy cập từ ngoài Việt Nam', d.loi ? `${d.loi}. Phần này đang tắt, không chặn ai` : MO[D.chan_nuoc], chonMuc('muc_nuoc', 'Truy cập từ ngoài Việt Nam', d.loi ? 0 : D.chan_nuoc, d.loi))}
+    ${dong('Máy quét, máy AI và nơi dò phá', MO_MAY[D.chan_may], chonMuc('muc_may', 'Máy quét, máy AI và nơi dò phá', D.chan_may))}
     ${dong('Đi công tác nước ngoài', con(d.ct) ? `Đang mở cho ${d.ct.filter(i => i.con).map(i => i.ten).join(', ')}` : 'Chưa mở cho ai', html`<button type="button" class="nut be" data-ds="ct">${con(d.ct) ? 'Xem, mở thêm' : 'Mở cho một người'}</button>`)}
     ${dong('Địa chỉ luôn cho qua', con(d.cho) ? `${con(d.cho)} địa chỉ` : 'Ví dụ máy chủ đối tác ở nước ngoài', html`<button type="button" class="nut be" data-ds="cho">${d.cho.length ? 'Xem, thêm' : 'Thêm'}</button>`)}
     ${dong('Địa chỉ bị chặn tay', con(d.cam) ? `${con(d.cam)} địa chỉ` : 'Chưa chặn địa chỉ nào', html`<button type="button" class="nut be" data-ds="cam">${d.cam.length ? 'Xem, thêm' : 'Thêm'}</button>`)}`);
@@ -29,7 +31,7 @@ App.caiDatCuaVao = async (el, D, { dong, congTac }) => {
     on(m, 'click', '[data-bo]', b => App.lam(b, async () => { await api.post('/tt/api/cua-vao/bo', { loai: k, id: b.dataset.bo }); b.closest('li').remove(); await tai(); return true; }, 'Đã bỏ'));
   };
   on(el, 'change', '[name=muc_nuoc]', async s => { const v = +s.value; if (v === 2 && !await hoiChan() || !await luu('chan_nuoc', v, 'Đã lưu')) { s.value = D.chan_nuoc; return; } ve_(); });
-  on(el, 'change', '[data-may-quet]', async c => { const v = +c.checked; if (!await luu('chan_may', v, v ? 'Đã bật' : 'Đã tắt')) c.checked = !v; });
+  on(el, 'change', '[name=muc_may]', async s => { if (!await luu('chan_may', +s.value, 'Đã lưu')) { s.value = D.chan_may; return; } ve_(); });
   on(el, 'click', '[data-ds]', b => moDs(b.dataset.ds));
   await tai();
 };

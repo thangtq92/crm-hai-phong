@@ -37,8 +37,8 @@ def bang_nuoc(goc, tam):
     return ra
 
 
-def _muc(chu, v):
-    s, d = chu.p('/tt/api/cai-dat-ht', khoa='chan_nuoc', gia_tri=v)
+def _muc(chu, v, khoa='chan_nuoc'):
+    s, d = chu.p('/tt/api/cai-dat-ht', khoa=khoa, gia_tri=v)
     assert s == 200, (s, d)
 
 
@@ -74,6 +74,9 @@ def ke_ngoai(B, may, chu, A):
     ok('C2', f'{len(TEP)} đường tới mã Python, .git, tài liệu, dữ liệu, bản sao lưu: không tải được, kể cả khi đã đăng nhập', not xau, xau[:6])
 
     # ---------- Tên máy ----------
+    r = [ma('/', '203.0.113.61', t) for t in ('curl/8.7.1', 'GPTBot/1.2')] + [ma('/', x) for x in (CN, LA)] + [ma(d, '203.0.113.62') for d in ('/.env', '/wp-login.php', '/.git/config', '/x.php', '/')][-1:]
+    ok('C3', 'mức ban đầu chỉ ghi lại: chưa chặn máy quét, nước ngoài, nơi dò phá, không ai bị chặn nhầm', r == [200] * 5, r)
+    _muc(chu, 2, 'chan_may')
     lot = [t[:30] for t in QUET if ma('/', '203.0.113.60', t) != 403 or ma('/tt/api/vao', '203.0.113.60', t, m='POST') != 403]
     ok('C3', f'{len(QUET)} tên máy quét, máy AI bị chặn thật, kể cả viết hoa thường lẫn lộn và giấu sau chuỗi dài', not lot, lot)
     r = [ma(d, LA, FB) for d in ('/tt/api/toi', '/tt/js/core.js', *kin[:2], '/an-cung/api/khach', '/huong-dan', '/tt/css/vao.css')]
@@ -126,6 +129,7 @@ def ke_do(B, chu, nv, ho):
     """Phần cần nhịp: dò theo số, dội nhanh, đem phiên ra ngoài. nv: một nhân viên đang đăng nhập, ho: tài khoản thử (có ten, mk, id)."""
     ok, goi = B.ok, B.goi
     ma = lambda d, ip, tk=None: goi(tk, 'GET', d, dau={'User-Agent': MAY}, ip=ip)[0]
+    _muc(chu, 2, 'chan_may')
     r = [ma(f'/an-cung/api/khach/xem?id={i}', '203.0.113.70') for i in range(1, 40)] + [ma(f'/an-cung/api/don/{i}', '203.0.113.70') for i in range(1, 80)]
     ok('D1', 'chưa đăng nhập mà dò tuần tự theo số thì bị khóa tạm', r[-1] == 429 and 200 not in r, r[-5:])
     r = [ma(d, '203.0.113.71') for d in ('/wp-login.php', '/.env', '/phpmyadmin/', '/vendor/phpunit/x', '/')]

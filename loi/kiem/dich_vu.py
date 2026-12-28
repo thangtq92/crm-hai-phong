@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import re
 
 KHAI = {'khach': 'Khách Mẫu', 'doi_lam': 'Đội khách', 'nhom': ['Video', 'Website'], 'giai_doan': [{'ten': 'Nền tảng', 'tu': '2026-01-01', 'den': '2026-03-31'}, {'ten': 'Mở rộng'}],
         'hang_muc': [{'ten': 'Hồ sơ năng lực', 'gd': 0, 'nhom': 'Video', 'han': '2026-02-01'}, {'ten': 'Trang chủ', 'gd': 1, 'khach_duyet': False}], 'cau_cam': ['vượt trội']}
@@ -45,7 +46,9 @@ def kiem(t):
         ok('không có API bán lẻ ' + p, ql.get(p)[0] == 404, ql.get(p))
     st, trang = ql.goi('GET', '/')
     trang = trang.decode() if isinstance(trang, bytes) else str(trang)
-    ok('trang có màn dịch vụ, không có màn bán lẻ', 'dv-ke-hoach.js' in trang and 'don.js' not in trang and 'data-loai="dich_vu"' in trang)
+    goi_js = [ql.goi('GET', s)[1] for s in re.findall(r'src="(/goi/[^"]+\.js)"', trang)]  # gói không ghi tên tệp gốc nên nhận theo màn đã đăng ký
+    goi_js = ''.join(b.decode() if isinstance(b, bytes) else str(b) for b in goi_js)
+    ok('trang có màn dịch vụ, không có màn bán lẻ', "App.page('ke-hoach'" in goi_js and "App.page('don'" not in goi_js and 'data-loai="dich_vu"' in trang, len(goi_js))
     for p in ('nhan_vien', 'vai_tro', 'nhat_ky', 'sao_luu', 'mau/co', 'nhip', 'viec/dem'):
         ok('phần chung vẫn chạy: ' + p, ql.get(p)[0] == 200, ql.get(p))
 

@@ -66,6 +66,20 @@ with May(8741) as m:
     kt('có đếm lượt từ ngoài Việt Nam, chưa tính là đã chặn', d['muc'] == 1 and d['dem']['nuoc_ghi'] == 2 and d['chan'] == 0, d)
     kt('chỉ Chủ hệ thống xem và đổi được', all(n.get('/tt/api/cua-vao')[0] == 403 and n.get('/tt/api/cua-vao/hom-nay')[0] == 403 and cd('chan_nuoc', 2, n)[0] == 403 and them(n, loai='cho', dai=CN)[0] == 403 for n in (m.nguoi('hr'), m.nguoi('gd'), m.nguoi('a')))
        and Nguoi(m.cong).get('/tt/api/cua-vao')[0] == 401)
+    kt('mặc định máy quét, máy AI, máy xem trước link vẫn vào như thường', [tu(VN2, t).get('/')[0] for t in ('curl/8.7.1', 'GPTBot/1.2', 'sqlmap/1.8', 'facebookexternalhit/1.1', '')] == [200] * 5)
+    do = tu('203.0.113.88')
+    r = [do.get(d_)[0] for d_ in ('/.env', '/.git/config', '/wp-login.php', '/x.php', '/', '/tt/api/toi')]
+    kt('mặc định nơi dò phá không bị khóa', r[4:] == [200, 200] and 429 not in r, r)
+    b = tu(VN2)
+    vao(b, 'b')
+    di = tu(CN)
+    di.ck = b.ck
+    kt('mặc định phiên nhảy ra nước ngoài không bị đăng xuất, không báo chuông', [n.get('/tt/js/core.js')[0] for n in (di, di, b)] == [200] * 3 and 'từ ngoài Việt Nam' not in json.dumps(b.get('/tt/api/tb')[1], ensure_ascii=False))
+    d, nk = dem(), json.dumps(chu.get('/tt/api/nhat-ky?moi=100')[1], ensure_ascii=False)
+    kt('mặc định không chặn một lượt nào, chỉ đếm và ghi nhật ký', d['chan'] == 0 and d['khoa'] == 0 and d['muc_may'] == 1 and d['dem']['may_ghi'] == 4 and d['dem']['khoa_ghi'] >= 1 and dict(d['nuoc']).get('Trung Quốc')
+       and nk.count('Mới ghi lại, chưa đăng xuất') == 1 and 'Địa chỉ dò phá, mới ghi lại' in nk, (d, nk[:900]))
+    kt('mức lạ của máy quét bị từ chối', [cd('chan_may', v)[0] for v in (3, -1, True, '1')] == [400] * 4)
+    kt('bật chặn máy quét: nơi vừa bị khóa trên giấy không thành khóa thật', cd('chan_may', 2)[0] == 200 and do.get('/')[0] == 200)
 
     # ---------- Bật chặn ----------
     xa = tu(CN)
@@ -105,9 +119,10 @@ with May(8741) as m:
             'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]')
     nham = [t for t in THAT if b'/tt/goi/vao-' not in (tu(VN2, t).get('/')[1] or b'')]
     kt('trình duyệt thật, cả bên trong Zalo và Facebook, vẫn mở được trang đăng nhập', not nham, nham)
-    cd('chan_may', 0)
-    kt('tắt chặn máy quét thì curl vào lại được', tu(VN2, 'curl/8.7.1').get('/')[0] == 200)
-    cd('chan_may', 1)
+    for v, ten in ((0, 'tắt chặn máy quét'), (1, 'đưa về chỉ ghi lại')):
+        cd('chan_may', v)
+        kt(ten + ' thì curl vào lại được, Facebook ở nước ngoài vẫn đọc được thẻ', tu(VN2, 'curl/8.7.1').get('/')[0] == 200 and b'og:title' in fb.get('/admin')[1])
+    cd('chan_may', 2)
 
     # ---------- Danh sách cho qua ----------
     kt('dải quá rộng, địa chỉ sai, số ngày sai đều bị từ chối', [them(loai='cho', **o)[0] for o in ({'dai': '0.0.0.0/0'}, {'dai': '8.0.0.0/8'}, {'dai': '::/0'}, {'dai': 'abc'}, {'dai': ''}, {'dai': '127.0.0.1'}, {'dai': CN, 'ngay': 0}, {'dai': CN, 'ngay': 9999}, {'dai': ['x']})] == [400] * 9

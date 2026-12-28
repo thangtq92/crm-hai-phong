@@ -10,9 +10,11 @@ CREATE TABLE IF NOT EXISTS an_ninh(gio TEXT NOT NULL, loai TEXT NOT NULL, ip TEX
 CREATE TABLE IF NOT EXISTS tu_choi(gio TEXT NOT NULL, tk INTEGER NOT NULL, duong TEXT NOT NULL, lan INTEGER NOT NULL, PRIMARY KEY(gio, tk, duong)) WITHOUT ROWID;
 """
 LOAI = {'sai_mk': 'Sai mật khẩu', 'bi_chan': 'Bị chặn vì thử quá nhiều', 'cam': 'Gọi chức năng khi chưa đăng nhập', 'cam_nha': 'Người trong công ty mở phần chưa có quyền', 'do_duong': 'Dò đường dẫn lạ', 'do_ma': 'Tải mã giao diện khi chưa đăng nhập',
-        'nuoc': 'Bị chặn vì ở ngoài Việt Nam', 'nuoc_ghi': 'Vào từ ngoài Việt Nam', 'may_quet': 'Máy quét, máy AI', 'khoa': 'Bị khóa tạm vì dò phá', 'cam_tay': 'Bị Chủ hệ thống chặn'}
+        'nuoc': 'Bị chặn vì ở ngoài Việt Nam', 'nuoc_ghi': 'Vào từ ngoài Việt Nam', 'may_quet': 'Máy quét, máy AI', 'khoa': 'Bị khóa tạm vì dò phá', 'cam_tay': 'Bị Chủ hệ thống chặn',
+        'may_ghi': 'Máy quét, máy AI (mới ghi lại)', 'khoa_ghi': 'Dò phá tới mức phải khóa (mới ghi lại)'}
+GHI = ('nuoc_ghi', 'may_ghi', 'khoa_ghi')  # dấu của mức chỉ ghi lại: lượt gọi vẫn được phục vụ như thường, đếm thêm bên cạnh loại của nó
 CHAN = ('nuoc', 'may_quet', 'khoa', 'cam_tay', 'bi_chan')  # loại đã chặn ngay ở cửa
-NGHI = {'sai_mk': 3, 'bi_chan': 8, 'cam': 2, 'do_duong': 5, 'do_ma': 1, 'nuoc': 1, 'may_quet': 2, 'khoa': 2, 'cam_tay': 1}  # sức nặng khi xếp địa chỉ đáng ngờ
+NGHI = {'sai_mk': 3, 'bi_chan': 8, 'cam': 2, 'do_duong': 5, 'do_ma': 1, 'nuoc': 1, 'may_quet': 2, 'khoa': 2, 'cam_tay': 1, 'may_ghi': 2, 'khoa_ghi': 2}  # sức nặng khi xếp địa chỉ đáng ngờ
 QUET = 15  # một tài khoản bị từ chối ở từng này đường khác nhau trong một giờ thì là đang quét, không phải giao diện hỏi thừa
 TOI_DA = 600  # số dòng giữ trong bộ nhớ giữa hai lần ghi
 _dem, _duong = {}, {}
@@ -33,7 +35,7 @@ def loai(duong, code, co_nguoi, cua_da, ly_do=''):
 
 def cong(gio, method, duong, ip, co_nguoi, loai_, ly_do):
     """Gọi trong khóa của suc_khoe. co_nguoi: id tài khoản."""
-    for k in {loai_, 'nuoc_ghi' if ly_do == 'nuoc_ghi' else ''} - {''}:
+    for k in ({loai_} | set(ly_do.split(',')) & set(GHI)) - {''}:
         k = (gio, k, ip) if (gio, k, ip) in _dem or len(_dem) < TOI_DA else (gio, k, 'nhiều nơi')
         _dem[k] = _dem.get(k, 0) + 1
     if loai_ == 'cam_nha':
@@ -77,7 +79,7 @@ def tom(c, tu):
         l, ip, n, cuoi = r['loai'], r['ip'], r['lan'], r['cuoi']
         dem[l] = dem.get(l, 0) + n
         vung, ten = _nuoc(ip)
-        if l in CHAN and ten:
+        if ten and (l == 'nuoc_ghi' or l in CHAN and not (l == 'bi_chan' and vung == dai_nuoc.NGOAI)):  # lượt sai mật khẩu từ nước ngoài đã được đếm ở nuoc_ghi
             theo[ten] = theo.get(ten, 0) + n
         if l in NGHI:
             d = dia.setdefault(ip, dict(ip=ip, vung=vung, nuoc=ten, diem=0, lan=0, cuoi='', loai=[]))
@@ -120,6 +122,11 @@ def muc_kiem(c, tu):
         yield 'canh', 'Chặn theo nước', dai_nuoc.LOI or 'Đang tắt', 'Mở Cài đặt hệ thống, mục Đăng nhập và bảo mật.', 'cai-dat-ht?muc=bm'
     else:
         yield 'tot', 'Chặn theo nước', (f'Đang chặn mọi địa chỉ ngoài Việt Nam, {n} lượt trong 24 giờ' if m == cua_vao.CHAN else f'Mới ghi lại, chưa chặn: {n} lượt từ {ip} địa chỉ ngoài Việt Nam trong 24 giờ'), '', ''
+    m, dem_ = cua_vao.muc_may(), lambda *ks: sum(so(k)[0] for k in ks)
+    if m == cua_vao.TAT:
+        yield 'canh', 'Chặn máy quét, máy AI', 'Đang tắt', 'Mở Cài đặt hệ thống, mục Đăng nhập và bảo mật.', 'cai-dat-ht?muc=bm'
+    else:
+        yield 'tot', 'Chặn máy quét, máy AI', (f"Đang chặn, {dem_('may_quet', 'khoa')} lượt trong 24 giờ" if m == cua_vao.CHAN else f"Mới ghi lại, chưa chặn: {dem_('may_ghi')} lượt máy quét, {dem_('khoa_ghi')} lượt từ nơi dò phá trong 24 giờ"), '', ''
 
 
 def hom_nay():

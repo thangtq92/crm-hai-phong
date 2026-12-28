@@ -76,10 +76,10 @@ Nên để [[Chỉ ghi lại]] vài ngày, xem khối Bảo mật hôm nay ở [
 - **Có người đi công tác nước ngoài**: ở dòng [[Đi công tác nước ngoài]] bấm [[Mở cho một người]], chọn người và số ngày. Hết hạn thì tự đóng.
 - **Đối tác ở nước ngoài cần vào**: thêm địa chỉ mạng của họ ở dòng [[Địa chỉ luôn cho qua]].
 - **Có nơi phá liên tục**: thêm địa chỉ đó ở dòng [[Địa chỉ bị chặn tay]].
-- **[[Máy quét và máy AI]]**: nên luôn bật. Link CRM gửi qua Facebook, Zalo vẫn hiện ảnh xem trước.
+- **[[Máy quét, máy AI và nơi dò phá]]**: cũng ba mức, ban đầu là [[Chỉ ghi lại]]. Chọn [[Chặn]] thì máy tự khai tên như GPTBot, curl bị từ chối, nơi dò phá bị khóa tạm từ 10 phút tới 24 giờ. Link CRM gửi qua Facebook, Zalo vẫn hiện ảnh xem trước.
 
 :::luu-y
-Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM tính là đang ở nước đó và bắt đăng nhập lại. Bảo họ tắt đi là vào được.
+Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM tính là đang ở nước đó. Ở mức [[Chặn]], CRM đăng xuất họ và không cho vào. Bảo họ tắt đi là vào được.
 :::
 
 ## Giờ làm và chấm công
