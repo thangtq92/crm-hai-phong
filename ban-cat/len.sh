@@ -23,6 +23,9 @@ song() { for i in $(seq 60); do curl -sf http://127.0.0.1:8686/tt/api/toi >/dev/
 S=/tmp/sao-luu-crm; if [ -f "$S-$T" ]; then S="$S-$T"; fi
 install -m 755 -o root -g root "$S" /usr/local/sbin/sao-luu-crm
 N=$(mktemp -d); tar -xzf "/tmp/ma-$T.tgz" --no-same-owner -C "$N"
+# Dịch sẵn mã khi bản cũ còn đang chạy, để lúc mở lại sáu tiến trình khỏi cùng dịch một lượt (đo 28/12: mỗi tiến trình 1,5 đến 2 giây CPU còn 0,4).
+# checked-hash: tệp .py đổi thì Python tự bỏ bản dịch cũ. Dịch hỏng thì thôi, chỉ mở chậm hơn
+nice -n 15 python3 -m compileall -q --invalidation-mode checked-hash -s "$N" -p "$O" "$N/loi" "$N/trung_tam" </dev/null >/dev/null 2>&1 || true
 DOI=0
 quay() {
   trap - ERR; set +e; { echo "KHONG LEN, quay lai ban cu"; journalctl -u crm -n 30 --no-pager -o cat; } >&2
@@ -47,6 +50,9 @@ trap - ERR
 # may goi len tuong chua len (da xay ra 28/12 khi len 3.74). Dong bat dau bang CANH BAO duoc viec.py, len.cmd nhac lai o cuoi.
 set +e
 echo "DA LEN ban ${BAN:-khong ghi ma}, buoc cuoi: doi chieu, sao luu, khach thue"
+# Mọi dự án mở xong mới đối chiếu, sao lưu, mở lại khách thuê: làm sớm thì tranh máy với chính dự án đang mở
+D=$SECONDS; K=1; for i in $(seq 90); do if curl -sf http://127.0.0.1:8686/healthz >/dev/null; then K=0; break; fi; sleep 1; done
+if [ $K = 0 ]; then echo "moi du an da mo sau $((SECONDS-D)) giay"; else echo "CANH BAO: SAU 90 GIAY VAN CO DU AN CHUA MO, xem ngay man Suc khoe he thong"; fi
 # Du an vua them con dang tao bang thi cho, toi da 1 phut
 for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; fi; done; dem > /root/sau.txt || echo "CANH BAO: KHONG DEM DUOC SO LIEU SAU KHI LEN, xem ngay"; cat /root/sau.txt; cmp /root/truoc.txt /root/sau.txt && echo "SO LIEU KHOP TRUOC VA SAU" || { echo "SO LIEU KHAC TRUOC (co the do don moi vua dong bo):"; diff /root/truoc.txt /root/sau.txt || true; }
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"

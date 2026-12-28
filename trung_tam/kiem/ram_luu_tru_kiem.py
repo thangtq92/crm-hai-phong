@@ -166,6 +166,31 @@ with open(tuan, 'rb') as a, open(os.path.join(sao, 'crm-2026-12-08.db.xz'), 'wb'
     b.write(a.read()[:-200])
 kt('bản .xz bị cụt đuôi thì từ chối', not khoi_phuc(os.path.join(sao, 'crm-2026-12-08.db.xz'), 0)[0])
 
+# ---------- Mở dự án: không bung bản sao ra đọc khi chạy sau Trung tâm ----------
+MO = """import os, sys
+sys.path.insert(0, sys.argv[1])
+import server
+from crm import sao_luu
+sao_luu.doc_ban_sao = lambda f: print('DOC-BAN-SAO') or dict(tai_khoan=0)
+sao_luu.vong_lap = server.bao_duong = server.don_may.vong_gon = server.kiem_so.vong_lap = lambda *a: None
+server.S.serve_forever = lambda *a, **k: None
+os._exit(server.main())"""
+
+
+def mo_du_an(khoa):
+    d = os.path.join(tam, 'mo' + khoa[:1])
+    os.makedirs(os.path.join(d, 'sao-luu'))
+    shutil.copy2(tuan, os.path.join(d, 'sao-luu', 'crm-2026-12-05.db.xz'))
+    p = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', MO, os.path.join(GOC, 'loi')], capture_output=True, text=True, encoding='utf-8', timeout=60,
+                       env={**os.environ, 'CRM_DU_AN': ma, 'CRM_DB': os.path.join(d, 'crm.db'), 'CRM_PORT': '0', 'CRM_HOST': '127.0.0.1', 'CRM_KHOA': khoa})
+    return p.returncode == 0 and 'đang chạy' in p.stdout, p.stdout.count('DOC-BAN-SAO'), p.stderr[-400:]
+
+
+r = mo_du_an('ab' * 32)
+kt('mở dự án sau Trung tâm: không đọc bản sao lưu nào, vào ngay', r[:2] == (True, 0), r)
+r = mo_du_an('')
+kt('chạy riêng một dự án, dữ liệu trống: vẫn tìm bản sao để nhắc khôi phục', r[:2] == (True, 1), r)
+
 # ---------- Số đo cũ gộp theo ngày ----------
 c = suc_khoe.mo()
 o = [0] * (len(suc_khoe.MOC) + 1)

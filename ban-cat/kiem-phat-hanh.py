@@ -15,10 +15,10 @@ def msys(p): return '/' + p[0].lower() + p[2:].replace('\\', '/')
 M = os.path.join(T, 'may'); P = msys(M)
 def doi(s): return re.sub(r'(?<![\w.$}/])/(tmp|opt|root|run|var/lib|var/backups|usr/local/sbin)(?=[/\s"\';)]|$)', lambda m: P + '/' + m[1], s)
 GIA = {'systemctl': 'case $1 in is-active) cat M/dv;; start) echo active >M/dv;; stop) echo inactive >M/dv; echo dung >>M/so-lan-dung;; esac',
-       'curl': 'S=000; if [ "$(cat M/dv)" = active ]; then if grep -rq CHETNGAY M/opt/crm-hai-phong/loi; then S=503; else S=200; fi; fi\ncase "$*" in *http_code*) printf %s $S;; *) [ $S = 200 ];; esac',
+       'curl': 'S=000; if [ "$(cat M/dv)" = active ]; then if grep -rq CHETNGAY M/opt/crm-hai-phong/loi; then S=503; else S=200; fi; fi\ncase "$*" in *http_code*) ;; *healthz*) [ ! -f M/du-an-cham ] || exit 22;; esac\ncase "$*" in *http_code*) printf %s $S;; *) [ $S = 200 ];; esac',
        'pgrep': 'case "$*" in *-c*) echo 4;; *) echo $PPID;; esac', 'flock': 'case "$*" in *true*) [ ! -f M/khoa-ban ];; *) echo "len $BAN" >>M/so-lan-chay;; esac', 'journalctl': 'echo nhat-ky-gia', 'chown': ':', 'sleep': '/usr/bin/sleep 0.05',
        'tar': '/usr/bin/tar "$@"; K=$?; case "$1$2" in -czf*.tam) if [ -s M/tar-ma ]; then K=$(head -1 M/tar-ma); /usr/bin/sed -i 1d M/tar-ma; echo "tar: du_an/msmile/__pycache__: file changed as we read it" >&2; fi;; esac; exit $K',
-       'install': 'for x; do a=$b; b=$x; done; cp "$a" "$b"', 'python3': 'cat >/dev/null; [ ! -f M/dem-hong ] && echo "an-cung 10 20 3000 4 5 ok"'}
+       'install': 'for x; do a=$b; b=$x; done; cp "$a" "$b"', 'python3': 'cat >/dev/null; case "$*" in *compileall*) cat M/dv >>M/luc-dich; exit 1;; esac; [ ! -f M/dem-hong ] && echo "an-cung 10 20 3000 4 5 ok"'}
 for d in ('tmp', 'opt/crm-hai-phong/loi', 'opt/crm-hai-phong/trung_tam', 'root', 'run', 'var/lib/crm-hai-phong/du_an/msmile', 'var/lib/crm-hai-phong/du-lieu/trung-tam', 'var/backups/crm-hai-phong', 'usr/local/sbin', 'bin'): os.makedirs(os.path.join(M, d))
 for k, v in GIA.items(): w(os.path.join(M, 'bin', k), '#!/bin/bash\n' + v.replace('M/', P + '/') + '\n')
 w(os.path.join(M, 'dv'), 'active\n'); w(os.path.join(M, 'usr/local/sbin/khach-crm'), f'#!/bin/bash\necho $1 >>{P}/khach-mo\n'); w(os.path.join(M, 'opt/crm-hai-phong/chay.py'), ''); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/du_an.json'), '{"quan-tri-sua": 1}'); w(os.path.join(M, 'var/lib/crm-hai-phong/du_an/msmile/m.py'), 'cu')

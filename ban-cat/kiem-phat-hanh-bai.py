@@ -73,11 +73,14 @@ r = len_('--quay-lai'); kt('gọi lần nữa: báo là trở lại bản mới 
 w(os.path.join(M, 'opt/crm-hai-phong.truoc/loi/b.py'), 'CHETNGAY'); r = len_('--quay-lai', '--that'); kt('bản cất không chạy được: trở về bản đang dùng', r[0] == 1 and ban() == m2 and doc(os.path.join(M, 'dv')).strip() == 'active', r[1])
 
 # ---------- Bước cuối hỏng sau khi bản mới đã sống (lỗi thật khi lên 3.74) ----------
-MA = lambda: g('rev-parse', 'main')[:8]; viec('bay', 'loi/b.py', 'x12 = 12\n', 'x12 = 1212\n'); w(os.path.join(M, 'sao-hong'), ''); n = dem('khach-mo'); r = len_('bay', *du('3.16', '--ma', MA())); os.remove(os.path.join(M, 'sao-hong')); m4 = ban()
+MA = lambda: g('rev-parse', 'main')[:8]; viec('bay', 'loi/b.py', 'x12 = 12\n', 'x12 = 1212\n'); w(os.path.join(M, 'sao-hong'), ''); w(os.path.join(M, 'du-an-cham'), ''); n = dem('khach-mo'); r = len_('bay', *du('3.16', '--ma', MA())); os.remove(os.path.join(M, 'sao-hong')); os.remove(os.path.join(M, 'du-an-cham')); m4 = ban()
 kt('sao lưu sau khi lên hỏng: vẫn mở lại khách thuê, vẫn ghi lịch sử', r[0] == 0 and m4 != m2 and dem('khach-mo') == n + 1 and '**3.16 (đang chạy)**' in lich_su(), r[1])
 kt('và báo to ở cuối, không báo chưa lên', 'ĐÃ LÊN, bước cuối có cảnh báo' in r[1] and 'SAO LUU SAU KHI LEN HONG' in r[1].split('KẾT QUẢ')[-1] and 'CHƯA' not in r[1].split('KẾT QUẢ')[-1], r[1])
+kt('có dự án mở mãi chưa xong: báo to, vẫn làm hết các bước sau', 'VAN CO DU AN CHUA MO' in r[1].split('KẾT QUẢ')[-1] and dem('khach-mo') == n + 1, r[1])
 viec('tam', 'loi/b.py', 'x13 = 13\n', 'x13 = 1313\n'); viec('tam', 'ban-cat/len.sh', '\nexit 0\n', '\nexit 1\n'); n = dem('so-lan-chay'); r = len_('tam', *du('3.17', '--ma', MA())); m5 = ban()
 kt('kịch bản trả mã 1 nhưng máy chủ đã ở bản mới: nhận là đã lên, có cảnh báo, ghi lịch sử, không chuyển lần hai', r[0] == 0 and m5 not in (m4, m2) and dem('so-lan-chay') == n + 1 and '**3.17 (đang chạy)**' in lich_su() and 'khach-crm mo-lai' in r[1].split('KẾT QUẢ')[-1], r[1])
+kt('mọi dự án mở đủ thì ghi mất mấy giây, không cảnh báo thừa', 'moi du an da mo sau' in r[1] and 'CHUA MO, xem' not in r[1], r[1])
+dich = doc(os.path.join(M, 'luc-dich')).split(); kt('dịch sẵn mã khi bản cũ còn chạy, dịch hỏng vẫn lên được', len(dich) >= 3 and set(dich) == {'active'}, dich)
 n = dem('khach-mo'); r = len_('--quay-lai', '--that'); kt('quay lại cũng mở lại khách thuê', r[0] == 0 and ban() == m4 and dem('khach-mo') == n + 1, r[1])
 
 # ---------- Chương trình sao lưu thật, tar giả trả mã 1 và mã 2 ----------

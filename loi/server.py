@@ -480,7 +480,8 @@ def main():
             db = core.db()
             if BAN_LE:
                 cham_lai.nang_cap(db)
-            if chua_cai(db) and sao_luu.co_ban_dung_duoc():
+            # Sau Trung tâm thì dự án không giữ mật khẩu, nhìn vào đây lúc nào cũng như chưa cài: bung 5 bản sao ra đọc làm Thezela mở chậm thêm 24 giây (28/12)
+            if not noi_bo.CO and chua_cai(db) and sao_luu.co_ban_dung_duoc():
                 print('CHÚ Ý: dữ liệu đang trống nhưng có bản sao lưu. Đóng cửa sổ này rồi chạy KHOI-PHUC.bat nếu muốn lấy lại.')
             cuoi = db.execute('SELECT MAX(created) FROM activities').fetchone()[0] or ''
             if cuoi[:10] > core.cong_ngay(core.hom_nay(), 1):
