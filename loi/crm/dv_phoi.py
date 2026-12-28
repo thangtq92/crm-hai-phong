@@ -5,8 +5,9 @@
 - Yêu cầu: chưa trả lời thì chờ mình, đang hỏi thêm thì chờ khách.
 - Cam kết hợp đồng (luật từng kỳ ở dv_hd_ky.py): kỳ đã qua còn thiếu, kỳ này sắp hết mà chưa đủ, và phần đã giao chờ bên kia nghiệm thu. Riêng điều khoản cả hai bên cùng làm thì hiện ở cả hai cột."""
 import datetime as dt
+import re
 
-from . import dich_vu as dv, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_yc
+from . import dich_vu as dv, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_phoi_mang as G, dv_yc
 from .core import Loi, bo_dau, chuoi, doc_int, hom_nay, one, rows
 
 MOI = 15           # số dòng mỗi cột một lần tải
@@ -25,11 +26,11 @@ def _ngay(a, b):
 def _hang_muc(x, nay):
     dk, a = dv.pham_vi(x)
     chan = dict(x.db.execute('SELECT truoc_id,COUNT(*) FROM dv_hm WHERE bo=0 AND tt<3 AND truoc_id IS NOT NULL GROUP BY 1').fetchall())
-    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.tt,h.ben,h.lam_id,h.lam_ngoai,h.duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt
+    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,h.duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt
         FROM dv_hm h LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 WHERE {dk} AND h.tt<3 ORDER BY h.id LIMIT ?""", (*a, TOI_DA)))
     ra, chua = [], 0
     for h in ds:
-        r = dict(kieu='hm', id=h['id'], ten=h['ten'], u=None, dt=None, ngoai='', han=h['han'], uu=h['uu'], chan=chan.get(h['id'], 0), phu='')
+        r = dict(kieu='hm', id=h['id'], ten=h['ten'], u=None, dt=None, ngoai='', han=h['han'], uu=h['uu'], chan=chan.get(h['id'], 0), phu='', nhom=h['nhom'], lq={('u', h['lam_id']), ('u', h['duyet_id']), ('dt', h['dt_lam']), ('dt', h['dt_duyet'])})
         if h['tt'] == dv.LAM and (h['tu'] > nay or h['truoc_tt'] is not None and h['truoc_tt'] < dv.XONG):
             chua += 1
             continue
@@ -48,9 +49,9 @@ def _hang_muc(x, nay):
 def _yeu_cau(x):
     dk, a = dv_yc.pham_vi(x)
     ra = []
-    for y in rows(x.db.execute(f'SELECT y.id,y.ten,y.tt,y.xl_id,y.dt_id,y.uu,y.tra_han,substr(y.updated,1,10) sua,substr(y.tra_luc,1,10) tra,substr(y.created,1,10) tao FROM dv_yc y WHERE {dk} AND y.tt<2 ORDER BY y.id LIMIT ?', (*a, TOI_DA))):
+    for y in rows(x.db.execute(f'SELECT y.id,y.ten,y.nhom,y.tt,y.xl_id,y.dt_id,y.uu,y.tra_han,substr(y.updated,1,10) sua,substr(y.tra_luc,1,10) tra,substr(y.created,1,10) tao FROM dv_yc y WHERE {dk} AND y.tt<2 ORDER BY y.id LIMIT ?', (*a, TOI_DA))):
         hoi = y['tt'] == dv_yc.HOI
-        ra.append(dict(kieu='yc', id=y['id'], ten=y['ten'], uu=y['uu'], chan=0, phu='', ngoai='', ben='khach' if hoi else 'hp', viec='Bổ sung' if hoi else 'Trả lời', u=None if hoi else y['xl_id'], dt=y['dt_id'] if hoi else None,
+        ra.append(dict(kieu='yc', id=y['id'], ten=y['ten'], nhom=y['nhom'], lq={('u', y['xl_id']), ('dt', y['dt_id'])}, uu=y['uu'], chan=0, phu='', ngoai='', ben='khach' if hoi else 'hp', viec='Bổ sung' if hoi else 'Trả lời', u=None if hoi else y['xl_id'], dt=y['dt_id'] if hoi else None,
                        luc=(y['tra'] or y['sua']) if hoi else y['tao'], han='' if hoi else y['tra_han'], trong=not (y['dt_id'] if hoi else y['xl_id'])))
     return ra
 
@@ -63,7 +64,7 @@ def _cam_ket(x, nay):
             continue
         thieu = [o for o in d['qua'] if o['tt'] in ('chua_ghi', 'thieu')]
         cho = [o for o in d['qua'] if o['tt'] == 'cho_nt']
-        goc = dict(kieu='dk', id=d['id'], ten=d['ten'], uu=0, chan=0, ngoai='')
+        goc = dict(kieu='dk', id=d['id'], ten=d['ten'], nhom='', lq={('u', d['lam_id']), ('dt', d['dt_id'])}, uu=0, chan=0, ngoai='')
         o = thieu[0] if thieu else d['o_nay'] if d['sap'] else None
         if o:
             phu = (H.ten_ky(o['ky']) + ': ' if o['ky'] != 'mot' else '') + o['chu'].lower() + (f', và {len(thieu) - 1} kỳ khác' if len(thieu) > 1 else '')
@@ -75,21 +76,47 @@ def _cam_ket(x, nay):
     return [r | dict(trong=not (r['u'] or r['dt'])) for r in ra]
 
 
+def _cua(r, ai):
+    """Việc của một người ('u', 3) hoặc ('dt', 5): việc đang ở chỗ họ, và việc họ có phần mà đang chờ bên kia."""
+    return (r['u'] if ai[0] == 'u' else r['dt']) == ai[1] if (r['ben'] == 'hp') == (ai[0] == 'u') else ai in r['lq']
+
+
+def _chon(ds):
+    """Ô chọn nhóm việc, người: chỉ liệt kê cái đang có việc, kèm số việc đang giữ."""
+    nhom, ai = {}, {}
+    for r in ds:
+        nhom[r['nhom']] = nhom.get(r['nhom'], 0) + bool(r['nhom'])
+        if k := f"u-{r['u']}" if r['u'] else f"dt-{r['dt']}" if r['dt'] else '':
+            ai[k] = ai.setdefault(k, 0) + 1
+    ten = {f"dt-{r['dt']}": r['dt_ten'] for r in ds if r['dt']}
+    return {'nhom': [{'ten': t, 'so': n} for t, n in sorted(nhom.items()) if t], 'ai': [{'k': k, 'ten': ten.get(k, ''), 'so': n} for k, n in sorted(ai.items(), key=lambda v: (-v[1], v[0]))]}
+
+
 def dang_cho(x):
-    """?q= &loc=''|qua|chan|trong &ben=hp|khach &tu= → {hp: {so, qua, chan, trong, tong, ds}, khach: {...}, chua: số việc chưa tới lượt, cham}. Có ben thì chỉ trả tiếp cột đó từ dòng tu.
+    """?q= &loc=''|qua|chan|trong &ai=toi|u-3|dt-5 &nhom=tên nhóm việc &ben=hp|khach &tu= → {hp: {so, qua, chan, trong, tong, ds}, khach: {...}, chua: số việc chưa tới lượt, cham, chon: {nhom: [{ten, so}], ai: [{k, ten, so}]}}. Có ben thì chỉ trả tiếp cột đó từ dòng tu.
     ds: {kieu hm|yc|dk, id, ten, viec, u: người mình, dt: mã người khách, dt_ten, ngoai, luc: chờ từ ngày, cho: số ngày đã chờ, han, qua: số ngày quá hạn, chan: số việc khác đang đợi, uu, phu, trong: chưa rõ ai}"""
     q, nay = x.q, hom_nay()
     loc, ben = q.get('loc') or '', q.get('ben') or ''
     if loc not in LOC or ben not in ('', *H.BEN):
         raise Loi('Mục lọc không hợp lệ')
+    ai, nhom = f"u-{x.user['id']}" if q.get('ai') == 'toi' else q.get('ai') or '', bo_dau(chuoi(q.get('nhom'), 40))
+    if ai and not re.fullmatch(r'(u|dt)-[0-9]{1,9}', ai):
+        raise Loi('Người cần lọc không hợp lệ')
     tim, tu = bo_dau(chuoi(q.get('q'), 80)), doc_int(q.get('tu') or 0, 'Dòng', 0, 10**5) if ben else 0
     hm, chua = _hang_muc(x, nay)
     ten = {r['id']: r['ten'] for r in x.db.execute('SELECT id,ten FROM dv_dt')}
     ds = [r | dict(dt_ten=ten.get(r['dt'], ''), cho=max(0, _ngay(r['luc'], nay)), qua=max(0, _ngay(r['han'], nay)) if r['han'] else 0) for r in hm + _yeu_cau(x) + _cam_ket(x, nay)]
     if tim:
         ds = [r for r in ds if tim in bo_dau(r['ten']) or tim in bo_dau(r['dt_ten'] or r['ngoai'])]
+    chon = _chon(ds)
+    if ai:
+        ds = [r for r in ds if _cua(r, (ai.split('-')[0], int(ai.split('-')[1])))]
+    if nhom:
+        ds = [r for r in ds if bo_dau(r['nhom']) == nhom]
+    for r in ds:
+        del r['lq']
     ds.sort(key=lambda r: (r['qua'] == 0, -r['chan'], -r['uu'], r['han'] or '9999', -r['cho'], r['kieu'], r['id']))  # quá hạn trước, rồi việc đang làm nhiều việc khác phải đợi
-    kq = {'chua': chua, 'cham': cham(x, nay)}
+    kq = {'chua': chua, 'cham': cham(x, nay), 'chon': chon}
     for b in (ben,) if ben else H.BEN:
         cot = [r for r in ds if r['ben'] == b]
         co = [r for r in cot if LOC[loc](r)]
@@ -109,7 +136,7 @@ def cham(x, nay):
 
 # ---------- Người hai bên ----------
 def nguoi(x):
-    """{khach: [{id, ten, chuc, vai, ten_vai, y_nghia, phan, updated, duyet_duoc, lam, duyet, yc, qua, dk, tre}], minh: [{id, duyet_duoc, lam, duyet, yc, qua}], chua: {lam, duyet} việc phía khách chưa rõ ai, vai, sua}
+    """{khach: [{id, ten, chuc, vai, ten_vai, y_nghia, phan, updated, duyet_duoc, lam, duyet, yc, qua, dk, tre, mang: [mảng đang có việc]}], minh: [{id, vai, ten_vai, thu, duyet_duoc, lam, duyet, yc, qua, mang}], chua: {lam, duyet} việc phía khách chưa rõ ai, vai, sua}
     Số việc chỉ đếm trong phần người gọi được xem; không xem cả dự án thì phía mình chỉ có chính mình."""
     db, nay, het, (dk, a), (dy, ay) = x.db, hom_nay(), x.co('xem_het'), dv.pham_vi(x), dv_yc.pham_vi(x)
     tre = H.KHACH_TRE.format(h='h.')
@@ -125,6 +152,12 @@ def nguoi(x):
     co_duyet = dv.nguoi_duyet(db)
     ids = [r[0] for r in db.execute('SELECT id FROM users WHERE active=1 ORDER BY name,id LIMIT 300')] if het else [x.user['id']]
     minh = [dict(id=i, duyet_duoc=i in co_duyet, lam=so(ta, i, 'n'), duyet=so(kiem, i, 'n'), yc=xl.get(i, 0), qua=so(ta, i, 'q') + so(kiem, i, 'q')) for i in ids]
+    vai, mang = G.vai_minh(db), G.cua_nguoi(G.mo(x))
+    for r in minh:
+        r['vai'], r['ten_vai'], r['thu'] = vai.get(r['id'], ('', 'Vai khác', 99))
+        r['mang'] = mang.get(f"u-{r['id']}", [])
+    for p in khach:
+        p['mang'] = mang.get(f"dt-{p['id']}", [])
     minh.sort(key=lambda r: -(r['lam'] + r['duyet'] + r['yc']))
     return {'khach': khach, 'minh': minh, 'chua': {'lam': so(lam, None, 'n'), 'duyet': so(duyet, None, 'n')}, 'vai': [dict(k=k, ten=v[0], y_nghia=v[1], duyet=bool(v[2]), lam=bool(v[3])) for k, v in H.VAI.items()], 'sua': x.co('dt_moi')}
 

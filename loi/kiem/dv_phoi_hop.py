@@ -164,6 +164,29 @@ def kiem(t):
     d = ql.get('dv/phoi/cho')[1]
     ok('cam kết kỳ cũ chưa ghi hiện ở phía mình, người giữ cũng thấy, người khác không', any(x['kieu'] == 'dk' and x['u'] == A for x in d['hp']['ds']) and any(x['kieu'] == 'dk' for x in a.get('dv/phoi/cho')[1]['hp']['ds']) and not any(x['kieu'] == 'dk' for x in b.get('dv/phoi/cho')[1]['hp']['ds']), d['hp'])
 
+    # ---------- Đông người: lọc theo người, nhóm việc; ai lo mảng nào ----------
+    t.sql("UPDATE dv_hm SET nhom='Phim ngắn' WHERE id IN(?,?)", chu, kh)
+    t.sql("UPDATE dv_hm SET nhom='Mảng riêng' WHERE id=?", cu)
+    cho = lambda m=ql, **k: m.get('dv/phoi/cho', **k)[1]  # noqa: E731
+    ma = lambda d: {(x['kieu'], x['id']) for b_ in ('hp', 'khach') for x in d[b_]['ds']}  # noqa: E731
+    r = cho(ai=f'u-{A}')
+    ok('lọc một người phía mình: phần họ giữ, và việc họ làm đang chờ khách', ('hm', chu) in ma(r) and ('hm', cu) not in ma(r) and all(x['u'] == A for x in r['hp']['ds']), r)
+    ok('việc của tôi là chính người đang mở', ma(cho(a, ai='toi')) == ma(cho(a, ai=f'u-{A}')) and ('hm', cu) in ma(cho(b, ai='toi')))
+    ok('lọc một người phía khách', ('hm', kh) in ma(cho(ai=f'dt-{p_lam}')) and ('hm', chu) not in ma(cho(ai=f'dt-{p_lam}')) and all(x['dt'] == p_lam for x in cho(ai=f'dt-{p_lam}')['khach']['ds']))
+    ok('lọc nhóm việc, viết không dấu cũng được, ô đếm đi theo', ma(cho(nhom='mang rieng')) == {('hm', cu)} and cho(nhom='mang rieng')['hp']['so'] == 1 and ma(cho(nhom='Phim ngắn')) == {('hm', chu), ('hm', kh)}, cho(nhom='mang rieng'))
+    r = cho()['chon']
+    ok('ô chọn chỉ có nhóm, người đang có việc, đếm đúng', {'ten': 'Phim ngắn', 'so': 2} in r['nhom'] and any(x['k'] == f'dt-{p_lam}' and x['ten'] == 'Đội khách' for x in r['ai']) and cho(ai=f'u-{A}')['chon'] == r, r)
+    ok('không lộ cột phụ dùng để lọc', all('lq' not in x for b_ in ('hp', 'khach') for x in cho()[b_]['ds']))
+    ok('mã người sai thì báo', [ql.get('dv/phoi/cho', ai=v)[0] for v in ('x', 'u-', 'u-1 OR 1', 'dt-a', 'u-' + '9' * 30, 'u-٣')] == [400] * 6)
+    g = {x['ten']: x for x in ql.get('dv/phoi/mang')[1]['ds']}
+    v = g['Phim ngắn']
+    ok('ai lo mảng nào: đủ người hai bên, đang chờ bên nào, quá hạn', (v['so'], v['hp'], v['khach'], v['qua']) == (2, 0, 2, 2) and [x['k'] for x in v['minh']] == [f'u-{A}'] and v['minh'][0]['giu'] == 0 and {x['k'] for x in v['doi']} == {f'dt-{p1}', f'dt-{p_lam}'}, v)
+    ok('việc đang mở không sót, không đếm hai lần', sum(x['so'] for x in g.values()) == t.sql('SELECT COUNT(*) FROM dv_hm WHERE bo=0 AND tt<3')[0][0] and all(x['hp'] + x['khach'] == x['so'] for x in g.values()), g)
+    r = b.get('dv/phoi/mang')[1]
+    ok('nhân viên chỉ thấy mảng mình có phần, không thấy phần Nguồn lực', 'Phim ngắn' not in {x['ten'] for x in r['ds']} and 'Mảng riêng' in {x['ten'] for x in r['ds']} and not r['rong'] and not any(x['thue'] or x['thieu'] for x in r['ds']), r)
+    r = ql.get('dv/phoi/nguoi')[1]
+    ok('danh sách người có vai để gom nhóm, có mảng đang làm', all(x['ten_vai'] and x['vai'] for x in r['minh']) and 'Mảng riêng' in next(x for x in r['minh'] if x['id'] == B)['mang'] and next(x for x in r['khach'] if x['id'] == p_lam)['mang'] == ['Phim ngắn'], r)
+
     # ---------- Người hai bên ----------
     d = ql.get('dv/phoi/nguoi')[1]
     p = {x['id']: x for x in d['khach']}
@@ -205,13 +228,13 @@ def kiem(t):
     ok('xóa mẫu sạch, dữ liệu thật còn nguyên', dem() == truoc, (truoc, dem()))
 
     # ---------- Quyền, sai kiểu ----------
-    GET = ('yc', 'yc/mot', 'yc/nhap', 'yc/chon', 'phoi/cho', 'phoi/nguoi', 'phoi/dt/mot', 'phoi/ma-tran')
+    GET = ('yc', 'yc/mot', 'yc/nhap', 'yc/chon', 'phoi/cho', 'phoi/mang', 'phoi/nguoi', 'phoi/dt/mot', 'phoi/ma-tran')
     POST = ('yc', 'yc/buoc', 'yc/loi', 'yc/bo', 'phoi/dt', 'phoi/dt/bo', 'phoi/ma-tran')
     ok('chưa đăng nhập thì không vào được đường nào', all(la.get('dv/' + p)[0] == 401 for p in GET) and all(la.post('dv/' + p)[0] in (401, 403) for p in POST))
     sai = [(p, v) for p in POST for v in ('x', -1, 1.5, None, [], {}, [1], True) for viec in (*Y.BUOC, v) if ql.post('dv/' + p, id=v, ten=v, nd=v, link=v, nhom=v, mong=v, hen=v, uu=v, dt_id=v, xl_id=v, vai=v, viec=viec, pham_vi=v, dk_id=v, hm_id=v, hm=v, lui_ids=v, lui_ngay=v, hang=v, updated=None)[0] >= 500]
     sai += [(p, v) for p in POST for v in ('x', [], {}, [1]) for viec in Y.BUOC if ql.post('dv/' + p, id=y6, viec=viec, nd='Đủ năm chữ', pham_vi='ngoai', lam_them=v, hen=ng(3), dk_id=v, hm_id=v, hm=v, lui_ids=v, hang=[v], updated=v)[0] >= 500]
     ok('gửi sai kiểu không làm hỏng máy chủ', not sai, sai[:5])
-    sai = [(p, v) for p in GET for v in ('x', '-1', "'", '%', '9' * 30) if ql.get('dv/' + p, id=v, q=v, tt=v, trang=v, moi_trang=v, loc=v, ben=v, tu=v, dt=v, nhom=v)[0] >= 500]
+    sai = [(p, v) for p in GET for v in ('x', '-1', "'", '%', '9' * 30) if ql.get('dv/' + p, id=v, q=v, tt=v, trang=v, moi_trang=v, loc=v, ben=v, tu=v, dt=v, nhom=v, ai=v)[0] >= 500]
     ok('lọc sai không làm hỏng máy chủ', not sai, sai[:5])
     vai(B, 'ke_toan')
     ok('vai không có màn Phối hợp thì bị chặn mọi đường', all(b.get('dv/' + p)[0] == 403 for p in GET) and all(b.post('dv/' + p, id=1)[0] == 403 for p in POST))

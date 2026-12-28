@@ -3,8 +3,8 @@ ten: Phần mềm có đang khỏe không
 hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có chuyện?
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
-man: suc-khoe, so-loi, so-yeu-cau
-tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+man: suc-khoe, so-loi, so-yeu-cau, lo-trinh
+tep: trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -264,6 +264,16 @@ Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
 4. Mở ô [[Chờ gọi Claude]], bấm [[Gọi Claude Code]] rồi [[Chép lệnh]], dán vào phiên Claude Code. Việc có ảnh thì bấm thêm nút tải ảnh ở hộp đó, rồi kéo thả ảnh cùng lệnh.
 
 Câu và ảnh đã duyệt giữ nguyên như lúc duyệt. Ai sửa câu đó trong tài liệu thì nó thành mục mới, phải duyệt lại. Loại nhầm thì mở ô [[Loại trừ]], bấm [[Lấy lại]].
+
+## Lộ trình phần mềm
+
+Ai xem được Sổ yêu cầu thì có thêm màn này. Không phải nhập gì: phần đã làm lấy từ lịch sử Golive, phần đang làm và sắp làm lấy từ sổ và thẻ Duyệt việc.
+
+- [[Theo thời gian]]: việc sắp làm ở trên cùng, rồi việc đang làm, bản đang chạy và từng giai đoạn đã qua. Bấm một giai đoạn để xem từng bản.
+- [[Theo mảng]]: mỗi mảng tính năng đã làm bao nhiêu, còn gì, làm nhiều vào lúc nào.
+- [[Từng việc]]: tìm và lọc theo mảng, giai đoạn.
+
+Việc sắp làm không có ngày hẹn, vì trong sổ không ghi ngày. Mảng do máy xếp theo chữ trong câu nên có thể lệch vài việc.
 
 ## CRM chịu được bao nhiêu người, bao nhiêu đơn
 
