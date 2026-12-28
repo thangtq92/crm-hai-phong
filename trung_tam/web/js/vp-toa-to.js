@@ -42,7 +42,7 @@ void main(){
   else if (CL == 29) { vec2 q = vec2(m.x / .34 + mod(floor(m.y / .3), 2.) * .5, m.y / .3), f = fract(q); a *= .84 + bam(floor(q)) * .3; a *= mix(1., .7 + .3 * smoothstep(.0, .12, f.y), net); nham = .5; }
   else if (CL == 30) { vec2 q = abs(fract(P.xz / vec2(1.9, 1.7)) - .5) * vec2(1.9, 1.7); float d = length(q); phat = vec3(1.9, 1.62, 1.22) * smoothstep(.13, .1, d) + vec3(.3, .25, .18) * exp(-d * d * 7.); nham = .8; }
   else if (CL == 13) { float k = floor(U.x + .001); vec2 f = vec2(clamp(U.x - k, 0., 1.), U.y); if (k > 4.5) { float o = k - 5.; a = trai(texture(uAnh, vec2((mod(o, 8.) + .008 + f.x * .984) * .125, (1262. + floor(o / 8.) * 350. + f.y * 336.) / 2048.)).rgb); } }
-  else if (CL == 24) { vec4 t = texture(uBien, U); if (t.a < .45) discard; a = trai(C); r0 = a * .8; nham = .28; phat = a * .55; }
+  else if (CL == 24) { vec4 t = texture(uBien, U); if (t.a < .45) discard; a = trai(C); r0 = a * .8; nham = .3; phat = a * .22; }
   else if (CL == 23) { // nhà xa: lưới cửa sổ
     if (n.y < .5) { vec2 q = m / vec2(2.1, 3.5), f = fract(q), o = floor(q); float w = smoothstep(.1, .14, f.x) * smoothstep(.9, .86, f.x) * smoothstep(.2, .25, f.y) * smoothstep(.9, .85, f.y), s = bam(o + floor(C.r * 90.)); vec3 g = mix(uChanTroi * .34, uDinhTroi * .5, s * .6); a = mix(a, vec3(.02), w); phat = g * w * E.x + vec3(1.25, .92, .55) * w * step(1. - uXa.y, s) * .8; } }
   float sk = E.x, up = n.y * .5 + .5, sang = max(dot(n, uTia), 0.), bg = bong(); if (CL == 31 || CL == 7) { sang = sang * .75 + .2; sk = sk * .85 + .1; }

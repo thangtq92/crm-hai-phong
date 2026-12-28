@@ -14,7 +14,7 @@
     /* Đi theo các điểm cho sẵn ở hành lang, không cần tìm đường */
     diThang(p, ds, xong) { p.duong = ds.map(v => [...v]); p.xong = xong; p.v = 0; }
     toi(p, c) {
-      const den = this.khu(p.o); if (p.thang) { p.sau = c; return; } if (this.cung(p.k, den)) { p.k = den; return super.toi(p, c); }
+      const den = this.khu(p.o); if (p.thang) { p.sau = c; return; } if (this.cung(p.k, den)) { p.k = den; p.sau = null; return super.toi(p, c); }
       p.sau = c; if (p.k === NGOAI) { p.duong = null; this.quaThang(p); return; }
       const cua = this.bc.cua[p.k]; this.di(p, ...cua.trong, () => { this.raNgoai(p); p.o_ = cua; this.diThang(p, [[cua.ngoai[0], cua.ngoai[2]], [cua.ngoai[0], cua.hanh]], () => this.quaThang(p)); });
     }
@@ -24,7 +24,7 @@
       const hl = p.o_?.hanh ?? this.bc.hanhTruoc; this.diThang(p, Math.hypot(p.x - x, p.z - z) < .3 ? [[x, z]] : [[x, hl], [x, z]], () => { const moi = this.bc.cua[this.khu(p.o)], y = T[moi.tang].y; p.rDich = Math.PI; p.thang = { tu: p.y, den: y, t: -.5, dai: Math.max(.6, Math.abs(y - p.y) / NHANH) }; });
     }
     vaoPhong(p, den) {
-      const { x, z } = this.bc.thang, o = Math.hypot(p.x - x, p.z - z) < .3, ds = []; if (o || Math.abs(p.z - den.hanh) > .4) ds.push([o ? x : p.x, den.hanh]); ds.push([den.ngoai[0], den.hanh], [den.ngoai[0], den.ngoai[2]]); p.o_ = den;
+      const { x, z } = this.bc.thang, o = Math.hypot(p.x - x, p.z - z) < .3, ds = []; if (!o && Math.abs(p.z - den.hanh) > .4) ds.push([x, p.z]); if (o || ds.length) ds.push([x, den.hanh]); /* khác hành lang thì vòng qua lối thang máy */ ds.push([den.ngoai[0], den.hanh], [den.ngoai[0], den.ngoai[2]]); p.o_ = den;
       this.diThang(p, ds, () => { const k = this.khu(p.o), c = p.sau; if (this.bc.cua[k] !== den) return this.quaThang(p); const [a, b] = this.bc.vao(k, p.x, p.z); Object.assign(p, { x: a, z: b, y: 0, k, r: p.r - this.bc.doi[k * 8 + 3], sau: null }); if (c) super.toi(p, c); });
     }
     buoc(dt) {
