@@ -1,5 +1,6 @@
 """Chặn đơn dễ hoàn trước khi gửi, và điểm rủi ro kèm lý do của từng đơn chưa gửi.
 
+Chặn mặc định tắt, mỗi dự án tự bật (settings KHOA_BAT). Tắt thì đơn gửi như thường, không giữ, không ghi đo; điểm và gợi ý vẫn có.
 Hai việc tách nhau:
 - Chặn (ly_do_chan): số từng hoàn từ HAY_HOAN trở lên, hoặc đơn thiếu địa chỉ. Phải có kết quả gọi "Đã xác nhận", hoặc quản lý bỏ qua kèm lý do.
   Mọi đường gửi từ CRM đều hỏi cửa này: đổi bước sang Đang giao (từng đơn, hàng loạt), Đi đơn, và lệnh tạo đơn ở nơi bán.
@@ -21,6 +22,7 @@ CREATE TABLE IF NOT EXISTS don_chan(order_id INTEGER PRIMARY KEY, vi TEXT NOT NU
   bo_luc TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', gui_boi INTEGER);
 """
 CHO, KHOA_MOC = 'Chờ giao', 'chan_hoan_tu'  # settings: giờ đơn đầu tiên được gửi khi đã có cửa này, mốc để so trước và sau
+KHOA_BAT = 'chan_hoan_bat'  # settings: true là đang chặn, không có thì tắt
 DAU_CHAN = 'Phải gọi xác nhận trước khi gửi'
 CONG = dict(hay_hoan=50, thieu_dc=25, gia_cao=15, tinh=10, quen=-30)
 MUC = (('cao', 'Rủi ro cao', 60), ('nen', 'Nên gọi', 30), ('thap', 'Rủi ro thấp', 0))
@@ -35,6 +37,24 @@ _XA = re.compile(r'\b(phuong|xa|thi tran|tt|p|x|f)\b|\bp\d|,.*,')  # hoặc đ�
 
 class Chan(Loi):
     """Đơn bị chặn gửi, để màn hình biết mà mở hộp gọi xác nhận."""
+
+
+# ---------- Công tắc ----------
+def bat(db):
+    r = db.execute('SELECT value FROM settings WHERE key=?', (KHOA_BAT,)).fetchone()
+    return bool(r and json.loads(r[0]))
+
+
+def dat_bat(db, moi, uid):
+    """Bật hoặc tắt chặn của dự án. Bật thì đo lại từ đơn gửi đầu tiên sau đó; tắt thì các đơn đang giữ chạy tiếp. Trả số đơn vừa thả."""
+    if moi == bat(db):
+        return 0
+    db.execute('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)', (KHOA_BAT, json.dumps(moi)))
+    if moi:
+        db.execute('DELETE FROM settings WHERE key=?', (KHOA_MOC,))
+    n = 0 if moi else _tha(db)
+    nhat_ky(db, uid, 'Bật chặn đơn dễ hoàn' if moi else 'Tắt chặn đơn dễ hoàn', f'{n} đơn đang giữ được gửi tiếp' if n else '')
+    return n
 
 
 # ---------- Luật ----------
@@ -127,11 +147,12 @@ def _doc(db, ids):
     ds = rows(db.execute("""SELECT o.id, o.customer_id, o.total, o.address, COALESCE(x.goi_tt,'chua') goi_tt, COALESCE(h.bo_luc,'') bo_luc, COALESCE(h.bo_ly_do,'') bo_ly_do, h.bo_boi, COALESCE(p.tinh,'') tinh
         FROM json_each(?) i JOIN orders o ON o.id=i.value LEFT JOIN don_xl x ON x.order_id=o.id LEFT JOIN don_chan h ON h.order_id=o.id LEFT JOIN don_pos p ON p.order_id=o.id
         WHERE o.status=?""", (json.dumps(list(ids)), CHO)))
-    khach = _lich_su(db, {d['customer_id'] for d in ds})
+    khach, dang_bat = _lich_su(db, {d['customer_id'] for d in ds}), bat(db)
     for d in ds:
         d.update(khach.get(d['customer_id'], dict(nhan=0, hoan=0, canh=0)))
         d['ly_chan'] = ly_do_chan(d['nhan'], d['hoan'], d['address'])
         d['qua'] = 'goi' if d['goi_tt'] == 'da_xac_nhan' else 'bo_qua' if d['bo_luc'] else ''
+        d['chan'] = bool(dang_bat and d['ly_chan'] and not d['qua'])
     return ds
 
 
@@ -142,7 +163,7 @@ def tinh(db, ids):
     for d in ds:
         diem, ly = cham(d['nhan'], d['hoan'], d['canh'], d['address'], d['total'], tinh_cua(d['tinh'], d['address']), nen)
         m = muc(diem)
-        kq[d['id']] = dict(diem=diem, muc=m, muc_ten=TEN_MUC[m], ly_do=[c for _, c in ly], vi=', '.join(d['ly_chan']), chan=int(bool(d['ly_chan']) and not d['qua']),
+        kq[d['id']] = dict(diem=diem, muc=m, muc_ten=TEN_MUC[m], ly_do=[c for _, c in ly], vi=', '.join(d['ly_chan']), chan=int(d['chan']),
                            qua=d['qua'] if d['ly_chan'] else '', bo_ly_do=d['bo_ly_do'], da_goi=int(d['goi_tt'] == 'da_xac_nhan'), coc=int(hoan_nhieu(d['nhan'], d['hoan']) or bool(d['canh'])))
     return kq
 
@@ -159,7 +180,7 @@ def kem(db, ds):
 def cau_chan(db, oid):
     """Câu báo nếu đơn đang bị chặn, '' nếu gửi được."""
     d = next(iter(_doc(db, [oid])), None)
-    return f"{DAU_CHAN}: {', '.join(d['ly_chan'])}. Gọi khách rồi bấm Đã gọi xác nhận" if d and d['ly_chan'] and not d['qua'] else ''
+    return f"{DAU_CHAN}: {', '.join(d['ly_chan'])}. Gọi khách rồi bấm Đã gọi xác nhận" if d and d['chan'] else ''
 
 
 def kiem(db, oid):
@@ -170,6 +191,8 @@ def kiem(db, oid):
 
 def qua_cua(db, oid, uid):
     """Gọi trong giao dịch gửi đơn, trước khi đổi bước. Chặn thì ném Chan; đơn thuộc luật mà qua được thì ghi lại để đo."""
+    if not bat(db):
+        return
     kiem(db, oid)
     db.execute('INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)', (KHOA_MOC, json.dumps(bay_gio())))
     if any(d['ly_chan'] for d in _doc(db, [oid])):  # điểm cần mức chung của cả quý, chỉ tính cho đơn thuộc luật
@@ -189,8 +212,17 @@ def _ghi(db, oid, **d):
 
 def tha(db, oid):
     """Đơn vừa hết bị chặn: việc tạo đơn ở nơi bán đang giữ lại thì chạy tiếp."""
-    if nguon.day_bat(db) and db.execute("UPDATE pos_day SET tt='cho', hen=0, lan=0, loi='', luc=? WHERE order_id=? AND tt='loi' AND loi LIKE ?", (bay_gio(), oid, DAU_CHAN + '%')).rowcount:
+    _tha(db, oid)
+
+
+def _tha(db, oid=None):
+    """oid None: mọi đơn đang giữ. Trả số đơn được chạy tiếp."""
+    if not nguon.day_bat(db):
+        return 0
+    n = db.execute("UPDATE pos_day SET tt='cho', hen=0, lan=0, loi='', luc=? WHERE (? IS NULL OR order_id=?) AND tt='loi' AND loi LIKE ?", (bay_gio(), oid, oid, DAU_CHAN + '%')).rowcount
+    if n:
         nguon.danh_thuc_sau()
+    return n
 
 
 def bo_qua(db, o, ly_do, uid):
@@ -230,4 +262,4 @@ def danh_sach(db, owner=None, ids=None, trang=1, moi=20):
     lay = can[(trang - 1) * moi:trang * moi]
     ct = {d['id']: d for d in rows(db.execute("""SELECT o.id, o.receiver ten, o.phone sdt, o.address dia_chi, o.hang, o.total tong, o.pay, o.customer_id, c.dnc, COALESCE(x.goi_tt,'chua') goi_tt, COALESCE(x.goi_lan,0) goi_lan
         FROM json_each(?) i JOIN orders o ON o.id=i.value JOIN customers c ON c.id=o.customer_id LEFT JOIN don_xl x ON x.order_id=o.id""", (json.dumps(lay),)))}
-    return dict(ds=[{**ct[i], **r[i], 'goi_ten': don_xl.GOI[ct[i]['goi_tt']]} for i in lay], tong=len(can), chan=sum(r[i]['chan'] for i in can), trang=trang, moi=moi)
+    return dict(ds=[{**ct[i], **r[i], 'goi_ten': don_xl.GOI[ct[i]['goi_tt']]} for i in lay], tong=len(can), chan=sum(r[i]['chan'] for i in can), trang=trang, moi=moi, bat=bat(db))

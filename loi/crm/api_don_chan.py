@@ -1,8 +1,8 @@
-"""API chặn đơn dễ hoàn: danh sách phải gọi trước khi gửi, quản lý bỏ qua, số đo. Luật nằm ở don_chan.py, bấm "Đã gọi xác nhận" đi qua /api/don/goi có sẵn."""
+"""API chặn đơn dễ hoàn: danh sách phải gọi trước khi gửi, quản lý bỏ qua, công tắc, số đo. Luật nằm ở don_chan.py, bấm "Đã gọi xác nhận" đi qua /api/don/goi có sẵn."""
 from . import don_chan, don_chan_do, rules
 from .api_don_loat import _ids
 from .api_don_xl import _don
-from .core import chuoi, doc_int, route
+from .core import Loi, chuoi, doc_int, route
 
 
 @route('GET', '/api/don/chan', quyen='don')
@@ -23,6 +23,16 @@ def bo_qua(x):
     return {'ok': True, 'rui_ro_gui': don_chan.tinh(x.db, [o['id']])[o['id']]}
 
 
+@route('POST', '/api/don/chan/bat', quyen='cd_gia')
+def bat(x):
+    """{bat: true|false}: bật, tắt chặn gửi của dự án này. tha: số đơn đang giữ được chạy tiếp khi tắt."""
+    moi = x.body.get('bat')
+    if not isinstance(moi, bool):
+        raise Loi('Chọn bật hoặc tắt')
+    n = don_chan.dat_bat(x.db, moi, x.user['id'])
+    return {'ok': True, 'bat': moi, 'tha': n}
+
+
 @route('GET', '/api/don/chan/do', quyen='xem_het')
 def do(x):
-    return {**don_chan_do.truoc_sau(x.db), 'thu': don_chan_do.thu_nguoc(x.db)}
+    return {'bat': don_chan.bat(x.db), **don_chan_do.truoc_sau(x.db), 'thu': don_chan_do.thu_nguoc(x.db)}

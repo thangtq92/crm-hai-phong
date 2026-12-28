@@ -43,6 +43,7 @@ def kiem(t):
             ok('ghi hoàn', t.giao(o, st='Hoàn hàng', reason='Khách không nhận')[0] == 200)
         return c
     moc = lambda: t.sql("SELECT value FROM settings WHERE key='chan_hoan_tu'")
+    cong_tac(t, hay_hoan, moc)
     ok('chưa gửi đơn nào thì chưa có mốc', not moc())
     c = hay_hoan()
     ok('gửi đơn đầu tiên thì ghi mốc đo', len(moc()) == 1)
@@ -136,6 +137,30 @@ def kiem(t):
         pos(t)
 
 
+def cong_tac(t, hay_hoan, moc):
+    """Mặc định tắt: đơn dễ hoàn vẫn gửi, vẫn có điểm. Chỉ người có quyền mới bật. Ra khỏi hàm thì chặn đang bật."""
+    ok, ql, s1 = t.ok, t.ql, t.s1
+    dat = lambda m, v: m.post('don/chan/bat', bat=v)
+    c = hay_hoan()
+    a, b, d = (t.don(c, them_don=True)[1]['id'] for _ in range(3))
+    r = s1.get('don/xem', id=a)[1]['rui_ro_gui']
+    ok('mặc định tắt: có điểm và gợi ý, không chặn', r['chan'] == 0 and r['diem'] >= 50 and r['vi'] and r['coc'] == 1, r)
+    x = ql.get('don/chan')[1]
+    ok('mặc định tắt: danh sách chỉ là nên gọi', x['bat'] is False and x['chan'] == 0 and x['tong'] == 3, x)
+    x = s1.post('don/loat', viec='gui', ids=[b], tu={}, hang='Hãng thử', xem=False)[1]
+    ok('mặc định tắt: gửi lẻ, gửi loạt đều đi', t.giao(a, st='Đang giao')[0] == 200 and [o['id'] for o in x['xong']] == [b], x)
+    ok('tắt thì không ghi mốc, không ghi đo', not moc() and not t.sql('SELECT 1 FROM don_chan') and ql.get('don/chan/do')[1]['bat'] is False)
+    ok('không có quyền thì không bật được', dat(s1, True)[0] == 403 and dat(t.la, True)[0] == 401)
+    ok('giá trị lạ thì báo lỗi', all(dat(ql, v)[0] == 400 for v in ('true', 1, None, [])) and ql.get('don/chan')[1]['bat'] is False)
+    st, x = dat(ql, True)
+    ok('bật thì chặn ngay', st == 200 and x['bat'] is True and s1.get('don/xem', id=d)[1]['rui_ro_gui']['chan'] == 1 and t.giao(d, st='Đang giao')[0] == 400, x)
+    dat(ql, True)
+    ok('bật lại lần nữa thì không ghi thêm nhật ký', t.sql("SELECT COUNT(*) FROM nhat_ky WHERE viec='Bật chặn đơn dễ hoàn'")[0][0] == 1)
+    dat(ql, False)
+    ok('tắt lại thì gửi được', t.giao(d, st='Đang giao')[0] == 200 and t.sql("SELECT COUNT(*) FROM nhat_ky WHERE viec='Tắt chặn đơn dễ hoàn'")[0][0] == 1)
+    dat(ql, True)
+
+
 def pos(t):
     """Dự án đẩy đơn sang nơi bán: chặn ở lúc tạo đơn bên đó và ở Đi đơn."""
     ok, ql, s1 = t.ok, t.ql, t.s1
@@ -175,6 +200,12 @@ def pos(t):
     ok('gọi xong thì tự sang nơi bán', b.sang(o1), b.day(o1))
     ql.post('don/chan/bo_qua', id=o2, ly_do='Khách đã chuyển khoản đủ')
     ok('quản lý bỏ qua thì tự sang nơi bán', b.sang(o2), b.day(o2))
+    # Tắt công tắc: đơn đang giữ tự sang nơi bán
+    o4 = m()
+    ok('đơn mới lại bị giữ', cho(lambda: b.day(o4)[1] == 'loi') and b.day(o4)[2].startswith(DAU), b.day(o4))
+    st, x = ql.post('don/chan/bat', bat=False)
+    ok('tắt chặn thì đơn đang giữ chạy tiếp', st == 200 and x['tha'] >= 1 and b.sang(o4), (x, b.day(o4)))
+    ql.post('don/chan/bat', bat=True)
     # Nơi bán chỉ cảnh báo, không có số đơn: chưa biết tỷ lệ nên không chặn
     c, sdt = b.khach()
     t.sql('INSERT OR REPLACE INTO pos_sdt(sdt,nhan,hoan,canh_bao) VALUES(?,?,?,?)', sdt, 0, 0, 1)
