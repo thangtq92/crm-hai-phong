@@ -30,7 +30,7 @@ with May(8741) as m:
                 hong.append((os.path.basename(p), i, d.get('id'), sai))
     kt('dòng nào cũng đủ Kết quả, Vấn đề, Giải pháp và đúng kiểu', ma and not hong, hong[:5])
     kt('không trùng mã dòng', len(ma) == len(set(ma)), [i for i in ma if ma.count(i) > 1])
-    lo = re.findall(r'(?<![\d.])0\d{9}(?!\d)|[\w.+-]+@[\w-]+\.\w+|cshk_\w+|sk-\w{8,}|EAA\w{10,}|gh[po]_\w+|-----BEGIN', tho)
+    lo = re.findall(r'(?<![\d.])0\d{9}(?!\d)|[\w.+-]+@[\w-]+\.\w+|cshk_\w+|sk-[\w-]{8,}|EAA\w{10,}|gh[po]_\w+|-----BEGIN', tho)
     kt('không có số điện thoại, email, khóa', not lo, lo[:3])
     kt('đọc được hết, mới nhất trước', len(S.doc()) == len(ma) and [d['luc'] for d in S.doc()] == sorted((d['luc'] for d in S.doc()), reverse=True))
 
@@ -56,10 +56,13 @@ with May(8741) as m:
     kt('trùng tên mà không phải Chủ hệ thống thì vẫn bị chặn', a.get(D)[0] == 403 and 'so-yeu-cau' not in a.get('/tt/api/toi')[1]['user']['quyen'])
 
     # ---------- Lọc, phân trang, thống kê ----------
-    het = q.get(D + '?moi=100')[1]
+    het, t = q.get(D + '?moi=100')[1], 2
+    while (r := q.get(f'{D}?moi=100&trang={t}')[1])['ds']:      # một trang tối đa 100 dòng, sổ dài hơn thì phải lật hết
+        het['ds'] += r['ds']
+        t += 1
     kt('đủ dòng, đủ cột, không lộ cột phụ để tìm', het['tong'] == len(ma) and all({'ket_qua', 'van_de', 'giai_phap'} <= set(d) and '_tim' not in d for d in het['ds']), het['tong'])
     ids, t = [], 1
-    while (r := q.get(f'{D}?moi=5&trang={t}')[1])['ds']:
+    while (r := q.get(f'{D}?moi=40&trang={t}')[1])['ds']:
         ids += [d['id'] for d in r['ds']]
         t += 1
     kt('lật hết các trang: không sót, không trùng', ids == [d['id'] for d in het['ds']], ids)
