@@ -39,7 +39,7 @@ Dv.bct = (() => {
       'lay-lai': async n => { if (await App.hoi('Lấy lại số mới?', { nut: 'Lấy lại', nguy: true, giaiThich: `Chữ đã sửa ở các mục sẽ mất, trừ lời mở đầu và lời nhắn thêm.${b.tt === 2 ? ' Bản này phải duyệt lại.' : ''}` })) gui(n, 'lay-lai', {}, 'Đã lấy số mới'); },
       gui: n => gui(n, 'buoc', { viec: 'gui' }, 'Đã gửi duyệt'),
       tra: () => App.modal({ tieuDe: 'Trả lại để sửa', rong: 'nho', nut: 'Trả sửa', than: html`<label>Cần sửa gì<textarea name="nd" maxlength="1000" required></textarea></label>`, luu: async f => { await api.post('/api/dv/bct/buoc', { id: b.id, so: b.so, viec: 'tra', nd: f.nd }); App.toast('Đã trả sửa'); App.lamMoi(); } }),
-      duyet: async n => { if (await App.hoi('Duyệt bản này?', { nut: 'Duyệt', giaiThich: b.canh.length ? `Bạn đã đọc lại: ${b.canh.join('. ')}.` : 'Duyệt xong thì chép hoặc tải về để gửi khách.' })) gui(n, 'buoc', { viec: 'duyet', da_xem: true }, 'Đã duyệt'); },
+      duyet: async n => { if (await App.hoi('Duyệt bản này?', { nut: 'Duyệt', giaiThich: b.canh.length ? `Bạn đã đọc lại: ${b.canh.join('. ')}.` : 'Duyệt xong thì chép hoặc tải về để gửi khách.' })) gui(n, 'buoc', { viec: 'duyet', da_xem: b.canh.length > 0 }, 'Đã duyệt'); },
       chep: () => App.chep(d.duyet.chu, 'Đã chép báo cáo'),
       tai: () => tai(d.duyet.chu, `bao-cao-tuan-${d.tu}.txt`),
     };
