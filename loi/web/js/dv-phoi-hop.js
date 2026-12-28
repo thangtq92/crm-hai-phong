@@ -52,6 +52,7 @@
   };
 
   /* ---------- Người hai bên ---------- */
+  const boDau = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
   const giu = ds => { const co = ds.filter(([n]) => n); return co.length ? co.map(([n, t]) => `${n} ${t}`).join(', ') : 'Không giữ việc nào'; };
   /* Gom người theo vai. ds đã xếp nhiều việc trước; nhóm giữ thứ tự vai của dự án */
   const gomVai = (ds, khoa, thu) => { const m = new Map(); for (const p of ds) { if (!m.has(p[khoa])) m.set(p[khoa], []); m.get(p[khoa]).push(p); } return [...m.entries()].sort((a, b) => thu(a[1][0]) - thu(b[1][0])); };

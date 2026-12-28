@@ -1,4 +1,7 @@
 """Phối hợp hai bên của dự án Dịch vụ: người phía khách, yêu cầu trong và ngoài phạm vi, việc gấp phải nhường chỗ, đang chờ ai, số ngày chậm theo bên, ma trận việc, điểm mù, dữ liệu mẫu, quyền."""
+import os
+import re
+
 from kiem.dich_vu import ng, sua_khai
 
 
@@ -186,6 +189,12 @@ def kiem(t):
     ok('nhân viên chỉ thấy mảng mình có phần, không thấy phần Nguồn lực', 'Phim ngắn' not in {x['ten'] for x in r['ds']} and 'Mảng riêng' in {x['ten'] for x in r['ds']} and not r['rong'] and not any(x['thue'] or x['thieu'] for x in r['ds']), r)
     r = ql.get('dv/phoi/nguoi')[1]
     ok('danh sách người có vai để gom nhóm, có mảng đang làm', all(x['ten_vai'] and x['vai'] for x in r['minh']) and 'Mảng riêng' in next(x for x in r['minh'] if x['id'] == B)['mang'] and next(x for x in r['khach'] if x['id'] == p_lam)['mang'] == ['Phim ngắn'], r)
+
+    # Mỗi tệp giao diện tự khai hàm bỏ dấu của mình: quên khai thì ô tìm bấm không ra gì, máy chủ không biết
+    noi = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js')
+    chu_js = {f: open(os.path.join(noi, f), encoding='utf-8').read() for f in os.listdir(noi) if f.endswith('.js')}
+    thieu = [f for f, c in chu_js.items() if re.search(r'(?<![.\w])boDau\(', c) and not re.search(r'\bboDau = ', c)]
+    ok('ô tìm người: tệp nào dùng hàm bỏ dấu thì có khai hàm đó', not thieu, thieu)
 
     # ---------- Người hai bên ----------
     d = ql.get('dv/phoi/nguoi')[1]
