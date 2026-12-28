@@ -77,7 +77,8 @@ def tach(chu):
         khoi.clear()
         if not re.search(r'\w', re.sub(r'^\s*\d+\.\s*', '', t)):
             return
-        if kq and kq[-1] and re.fullmatch(r'(?:https?://\S+\s*)+', kq[-1]):
+        # xét từng từ, không dùng mẫu lặp lồng nhau: chuỗi đường dẫn dính liền từng làm cả CRM đứng
+        if kq and 0 < len(kq[-1]) < DAI and all(re.match(r'https?://\S', tu) for tu in kq[-1].split()):
             t = kq.pop() + '\n' + t
         kq.append(t)
     for d in chu.replace('\r', '').replace('\x0b', '\n').split('\n'):
