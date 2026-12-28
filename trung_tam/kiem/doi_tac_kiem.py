@@ -148,7 +148,7 @@ with May(8733) as m:
     # ---------- Duyệt, báo về cho nhân viên ----------
     d = q.xem('mot', id=A1)[1]
     kt('duyệt không kèm bản đang xem thì không nhận', q.bam('buoc', id=A1, viec='khach_duyet')[0] == 409)
-    kt('duyệt', q.bam('buoc', id=A1, viec='khach_duyet', ban=d['ban'], ma_gui='d1')[1] and q.xem('mot', id=A1)[1]['tt'] == 'xong')
+    kt('duyệt', q.bam('buoc', id=A1, viec='khach_duyet', ban=d['ban'], ma_gui='d1')[0] == 200 and q.xem('mot', id=A1)[1]['tt'] == 'xong')
     r = q.bam('gui_yc', ten='Sửa bảng giá', nd='Ba dòng đầu', ma_gui='y1')
     kt('gửi yêu cầu', r[0] == 200 and q.xem('yeu_cau')[1]['ds'][0]['ten'] == 'Sửa bảng giá', r)
     tb = sql(TT, "SELECT tai_khoan_id,tieu,nd,duong FROM tb_tin WHERE loai='dv_doi_tac'")
@@ -236,6 +236,6 @@ with May(8733) as m:
     kt('trang không có mã viết thẳng', not re.search(rb'<script(?![^>]*\ssrc=)', r[1]) and not re.search(rb'\son\w+=', r[1]))
     kt('phiên khách không được nhớ đệm ở máy trung gian', 'no-store' in q.td.get('cache-control', '') or 'private' in q.td.get('cache-control', ''), q.td)
     ten_nv = re.compile(r'Người (chu|tn|a|b|c)\b')
-    lot = [t for t in thay if MAT in t[3] or str(TIEN) in t[3] or '77.123.000' in t[3] or ten_nv.search(t[3])]
-    kt(f'quét {len(thay)} câu trả lời của cổng: không tên nhân viên, ghi chú trong nhà, số tiền', not lot, lot[:2])
+    lot = [t for t in thay if MAT in t[3] or str(TIEN) in t[3] or '77.123.000' in t[3] or ten_nv.search(t[3]) or re.search(r'(?<!\d)0\d{9}(?!\d)', t[3].replace('0912345678', ''))]
+    kt(f'quét {len(thay)} câu trả lời của cổng: không tên nhân viên, số điện thoại, ghi chú trong nhà, số tiền', not lot, lot[:2])
     kt('không câu nào ra 500', not [t for t in thay if t[2] >= 500], [t for t in thay if t[2] >= 500][:3])
