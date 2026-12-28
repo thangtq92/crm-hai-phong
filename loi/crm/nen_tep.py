@@ -1,7 +1,8 @@
 """Nén bản sao lưu và mở lại. Dự án (sao_luu.py) và Trung tâm (kho_sao.py, gom.py, ns_nen.py) dùng chung nên tệp này không nạp gì của dự án.
 
-Bản nén chỉ được thay bản gốc sau khi đọc lại và khớp từng byte. Tên giữ như cũ, thêm đuôi: crm-2026-12-28.db.gz.
-Đọc được .gz, .xz, và .zst nếu Python của máy có sẵn (từ 3.14). Ghi thì dùng .gz vì máy nào cũng mở được, kể cả bằng 7-Zip hay lệnh gunzip."""
+Bản nén chỉ được thay bản gốc sau khi đọc lại và khớp từng byte. Tên giữ như cũ, thêm đuôi: crm-2026-12-28.db.xz.
+Ghi .xz mức 1: đo trên bản dữ liệu 44 MB ngày 28/12, nén 4,5 giây còn 11,7%; .gz mức 6 lâu gần bằng mà còn 18%; .zst mức 9 (Python 3.14) còn 13,4%. Mở được bằng 7-Zip hay lệnh unxz.
+Vẫn đọc được bản .gz của phần mềm trước, và .zst nếu Python của máy có sẵn."""
 import contextlib
 import glob
 import gzip
@@ -13,8 +14,8 @@ import tempfile
 import time
 import zlib
 
-DUOI = ('.gz', '.xz', '.zst')
-MUC, KHUC = 6, 1 << 20
+GHI, DUOI = '.xz', ('.xz', '.gz', '.zst')
+MUC, KHUC = 1, 1 << 20
 HONG = (OSError, EOFError, ValueError, ImportError, lzma.LZMAError, zlib.error)  # các kiểu lỗi khi mở một bản nén bị hỏng, bị cụt
 
 
@@ -27,7 +28,7 @@ def la_ban(f):
 
 
 def ten_goc(f):
-    """'crm-2026-12-28.db.gz' -> 'crm-2026-12-28.db'"""
+    """'crm-2026-12-28.db.xz' -> 'crm-2026-12-28.db'"""
     return next((f[:-len(d)] for d in DUOI if f.endswith(d)), f)
 
 
@@ -58,15 +59,15 @@ def _doc(tep):
 
 
 def nen(goc, ra=''):
-    """Nén goc thành ra (bỏ trống = goc + .gz), giữ giờ của bản gốc, đọc lại khớp rồi mới xóa goc. Trả đường dẫn bản nén."""
-    ra = ra or goc + '.gz'
+    """Nén goc thành ra (bỏ trống = goc + .xz), giữ giờ của bản gốc, đọc lại khớp rồi mới xóa goc. Trả đường dẫn bản nén."""
+    ra = ra or goc + GHI
     tam, bam, s = f'{ra}.{os.getpid()}.tam', hashlib.sha256(), os.stat(goc)  # dự án và Trung tâm có thể cùng nén một tệp: mỗi nơi một tệp tạm
     try:
-        with open(goc, 'rb') as a, open(tam, 'wb') as o, gzip.GzipFile('', 'wb', MUC, o, mtime=0) as b:
+        with open(goc, 'rb') as a, lzma.open(tam, 'wb', preset=MUC) as b:
             while k := a.read(KHUC):
                 bam.update(k)
                 b.write(k)
-        with gzip.open(tam, 'rb') as b:
+        with lzma.open(tam, 'rb') as b:
             if hashlib.file_digest(b, 'sha256').digest() != bam.digest():
                 raise Lech('Nén bản sao lưu bị lỗi, đã giữ nguyên bản cũ')
         os.utime(tam, (s.st_atime, s.st_mtime))
@@ -105,7 +106,7 @@ def nen_sot(ds):
                 continue
             k = s.st_dev, s.st_ino
             if k in da:
-                cung_tep(da[k], f + '.gz')
+                cung_tep(da[k], f + GHI)
                 os.remove(f)
                 continue
             da[k] = nen(f)

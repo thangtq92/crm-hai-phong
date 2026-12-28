@@ -46,11 +46,11 @@ def kiem(t):
 
     goi(t, viec='POST', duong='/noi-bo/sao-luu')
     d = os.path.join(os.path.dirname(t.db_path), 'sao-luu')
-    ngay = next(f for f in sorted(os.listdir(d), reverse=True) if f.startswith('crm-') and f.endswith('.db.gz'))
+    ngay = next(f for f in sorted(os.listdir(d), reverse=True) if f.startswith('crm-') and f.endswith('.db.xz'))
     tuan = next(f for f in os.listdir(d) if f.startswith('tuan-'))
     ok('sao lưu trước khi xóa, bản tuần dùng chung tệp với bản ngày', os.path.samefile(os.path.join(d, ngay), os.path.join(d, tuan)))
     cu = [os.path.join(d, f'crm-2020-01-0{i}.db{duoi}') for i, duoi in ((1, ''), (2, '.gz'), (3, '.xz'))]  # bản để nguyên của phần mềm cũ, bản .gz, bản .xz
-    with gzip.open(os.path.join(d, ngay)) as a, open(cu[0], 'wb') as b:
+    with lzma.open(os.path.join(d, ngay)) as a, open(cu[0], 'wb') as b:
         shutil.copyfileobj(a, b)
     for f, nen in ((cu[1], gzip), (cu[2], lzma)):
         with open(cu[0], 'rb') as a, nen.open(f, 'wb') as b:

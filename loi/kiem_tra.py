@@ -3,7 +3,7 @@ Chạy hết: python kiem_tra.py      Chạy một nhóm: python kiem_tra.py don
 import contextlib
 import datetime as dt
 import glob
-import gzip
+import lzma
 import http.client
 import importlib
 import io
@@ -608,8 +608,8 @@ def he_thong(t):
     ok('sao lưu ngay', st == 200 and d['gan_nhat'] and not d['loi'], d)
     ban = [f for f in os.listdir(d['thu_muc']) if f.startswith('crm-')][0]
     ban = os.path.join(d['thu_muc'], ban)
-    ok('bản sao nén ngay, không sót tệp phụ', ban.endswith('.db.gz') and all(f.endswith('.db.gz') for f in os.listdir(d['thu_muc'])), os.listdir(d['thu_muc']))
-    with gzip.open(ban) as a, open(os.path.join(t.tmp.name, 'mo.db'), 'wb') as b:
+    ok('bản sao nén ngay, không sót tệp phụ', ban.endswith('.db.xz') and all(f.endswith('.db.xz') for f in os.listdir(d['thu_muc'])), os.listdir(d['thu_muc']))
+    with lzma.open(ban) as a, open(os.path.join(t.tmp.name, 'mo.db'), 'wb') as b:
         shutil.copyfileobj(a, b)
     with contextlib.closing(sqlite3.connect(os.path.join(t.tmp.name, 'mo.db'))) as c:
         ok('bản sao đủ khách', c.execute('SELECT COUNT(*) FROM customers').fetchone()[0] == 41)

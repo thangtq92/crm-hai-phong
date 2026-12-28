@@ -64,11 +64,11 @@ def tao():
                 a.close()
             if not tot:
                 raise sqlite3.DatabaseError('bản sao không đọc lại được')
-            moi = nen_tep.nen(tam, f + '.gz')
+            moi = nen_tep.nen(tam, f + nen_tep.GHI)
             nam, tuan, _ = nay.isocalendar()
             ban_tuan = os.path.join(d, f'tuan-{nam}-{tuan:02d}.db')
-            nen_tep.cung_tep(moi, ban_tuan + '.gz')  # cùng một tệp với bản ngày nên không tốn thêm chỗ
-            for cu in (f, ban_tuan):  # bản chưa nén của phần mềm trước: đã có bản mới hơn thay
+            nen_tep.cung_tep(moi, ban_tuan + nen_tep.GHI)  # cùng một tệp với bản ngày nên không tốn thêm chỗ
+            for cu in (t + d_ for t in (f, ban_tuan) for d_ in ('', *nen_tep.DUOI) if d_ != nen_tep.GHI):  # cùng tên, kiểu cũ: đã có bản mới hơn thay
                 with contextlib.suppress(FileNotFoundError):
                     os.remove(cu)
             for mau, giu in (('crm-????-??-??.db', GIU_NGAY), ('tuan-????-??.db', GIU_TUAN)):

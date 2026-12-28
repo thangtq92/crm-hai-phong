@@ -50,8 +50,6 @@ def kiem(t):
     ok('ảnh nền trong suốt thì để nguyên', nen_anh.thay(d, m[4], webp(1920, 1440, 350_000)) == 0)
     ok('mã lạ không đụng được tệp ngoài kho', nen_anh.thay(d, '../t.db', moi) == 0 and nen_anh.thay(d, None, moi) == 0 and nen_anh.thay(d, 'f' * 24, moi) == 0)
     ok('không sót tệp tạm', sorted(os.listdir(d)) == sorted([m[0], m[0] + '.nho', *m[1:5]]), os.listdir(d))
-    if 'dich_vu' in str(t.kb.get('loai')):
-        return
     ma = ql.goi('POST', '/api/anh', raw=jpg(4000, 3000, 1_500_000))[1]['ma']
     ok('danh sách ảnh nặng chỉ người giữ dữ liệu thấy', s1.get('anh/nang')[0] == 403 and ma in ql.get('anh/nang')[1]['ds'])
     ok('người khác không thay được ảnh', s1.goi('POST', '/api/anh/gon?ma=' + ma, raw=moi)[0] == 403)

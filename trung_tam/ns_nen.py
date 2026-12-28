@@ -148,7 +148,7 @@ def sao_luu(giu=30):
         b.close()
     if not tot:
         raise RuntimeError('Bản sao lưu Nhân sự bị lỗi')
-    nen_tep.nen(tep + '.tam', tep + '.gz')
+    nen_tep.nen(tep + '.tam', tep + nen_tep.GHI)
     for cu in nen_tep.cac_ban(os.path.join(d, 'nhan-su-????-??-??.db'))[:-giu]:
         os.remove(cu)
 

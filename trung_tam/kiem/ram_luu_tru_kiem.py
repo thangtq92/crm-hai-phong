@@ -139,29 +139,32 @@ f = ban('crm-2026-12-05.db', 15)
 os.link(f, os.path.join(sao, 'tuan-2026-49.db'))
 nang = os.path.getsize(f)
 bot = nt.nen_sot(nt.ds_ban(sao))
-tuan = os.path.join(sao, 'tuan-2026-49.db.gz')
-kt('nén xong bản ngày và bản tuần vẫn là một tệp', os.path.samefile(f + '.gz', tuan) and not os.path.exists(f), os.listdir(sao))
+tuan = os.path.join(sao, 'tuan-2026-49.db.xz')
+kt('nén xong bản ngày và bản tuần vẫn là một tệp', os.path.samefile(f + '.xz', tuan) and not os.path.exists(f), os.listdir(sao))
 kt('báo đúng số byte bớt được, hai tên chỉ tính một lần', 0 < bot < nang * 2.01, (bot, nang))
-os.remove(f + '.gz')
+os.remove(f + '.xz')
 kt('bản ngày hết hạn bị dọn, bản tuần vẫn khôi phục được', *khoi_phuc(tuan, 15))
 # Hai bản giống hệt nén riêng từ trước (đúng tình trạng máy chủ 28/12): gộp về một tệp, còn đủ hai tên
-shutil.copy2(tuan, os.path.join(sao, 'crm-2026-12-05.db.gz'))
+shutil.copy2(tuan, os.path.join(sao, 'crm-2026-12-05.db.xz'))
 n0 = len(os.listdir(sao))
 bot = kho_sao.nen_cu()
-kt('hai bản giống hệt gộp về một tệp, không mất tên nào', os.path.samefile(tuan, os.path.join(sao, 'crm-2026-12-05.db.gz')) and len(os.listdir(sao)) == n0 and bot >= os.path.getsize(tuan), (bot, os.listdir(sao)))
+kt('hai bản giống hệt gộp về một tệp, không mất tên nào', os.path.samefile(tuan, os.path.join(sao, 'crm-2026-12-05.db.xz')) and len(os.listdir(sao)) == n0 and bot >= os.path.getsize(tuan), (bot, os.listdir(sao)))
 kt('làm lại lần nữa thì không còn gì để bớt', kho_sao.nen_cu() == 0)
-f, that = ban('crm-2026-12-06.db', 16), gzip.open
-nt.gzip.open = lambda *a, **k: that(tuan)  # giả ổ đĩa ghi sai: đọc lại không khớp bản gốc
+f, that = ban('crm-2026-12-06.db', 16), lzma.open
+nt.lzma.open = lambda t, m='rb', **k: that(tuan) if m == 'rb' else that(t, m, **k)  # giả ổ đĩa ghi sai: đọc lại không khớp bản gốc
 try:
     nt.nen(f)
     loi = False
 except nt.Lech:
     loi = True
-nt.gzip.open = that
-kt('nén ra tệp sai thì giữ nguyên bản gốc, không để lại tệp dở', loi and os.path.isfile(f) and not glob.glob(sao + '/*.tam') and not os.path.exists(f + '.gz'))
+nt.lzma.open = that
+kt('nén ra tệp sai thì giữ nguyên bản gốc, không để lại tệp dở', loi and os.path.isfile(f) and not glob.glob(sao + '/*.tam') and not os.path.exists(f + nt.GHI))
 with open(os.path.join(sao, 'crm-2026-12-07.db.gz'), 'wb') as o:
     o.write(b'\x1f\x8b hong')
 kt('bản bị hỏng thì từ chối, dữ liệu đang có giữ nguyên', not khoi_phuc(os.path.join(sao, 'crm-2026-12-07.db.gz'), 0)[0])
+with open(tuan, 'rb') as a, open(os.path.join(sao, 'crm-2026-12-08.db.xz'), 'wb') as b:
+    b.write(a.read()[:-200])
+kt('bản .xz bị cụt đuôi thì từ chối', not khoi_phuc(os.path.join(sao, 'crm-2026-12-08.db.xz'), 0)[0])
 
 # ---------- Số đo cũ gộp theo ngày ----------
 c = suc_khoe.mo()
