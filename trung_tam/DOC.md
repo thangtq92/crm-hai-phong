@@ -50,6 +50,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - Dự án đang tắt lúc đổi tên, avatar: `thanh_vien.cho_gui=1`, tự gửi khi dự án mở lại.
 
 ## Tăng tốc (màn Sức khỏe hệ thống)
+- `GET /tt/api/suc-khoe/cai-tien` (Chủ hệ thống) → `{ngay, so_ngay, qua, truoc: {lan, hong, tb}, viec: [{ma, ten, duong, lan, tb, truoc, hong, tong, loai: hong|cham_len|ton}], tot: [như viec, không loai]}`. Hôm qua so với bảy ngày trước đó. Mã ở `cai_tien.py`.
 - `POST /tt/api/suc-khoe/tang-toc` (Chủ hệ thống) bắt đầu chạy nền, `GET` hỏi tiến độ → `{dang, xong, tong, noi, luc, tu: lượt CRM tự chạy, khuyen: [câu], kq: [{ma, ten, ram, wal, man, truoc, sau} hoặc {ma, ten, loi}]}`. Đang chạy: 409; hai lượt cách nhau dưới 60 giây: 429. Mã ở `tang_toc.py`, phần dự án `loi/crm/tang_toc.py`.
 - `GET /tt/api/ns/...` danh sách nhân viên: mỗi người có thêm `du_an`: [tên dự án đang được mở].
 

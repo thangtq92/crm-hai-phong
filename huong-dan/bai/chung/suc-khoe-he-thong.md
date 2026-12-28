@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -119,6 +119,16 @@ mo | [[Mở]] | Có nút này thì bấm để tới đúng màn cần xem.
 :::vi-du
 Chuông báo ổ đĩa sắp đầy, màu đỏ. Đầy hẳn thì không lưu được đơn. Bạn gọi kỹ thuật ngay buổi sáng, đến trưa màn trở lại xanh, đội sale không bị ngắt lúc nào.
 :::
+
+## Cải tiến mỗi ngày: hôm nay nên sửa chỗ nào
+
+Khối [[Cải tiến mỗi ngày]] chỉ Chủ hệ thống thấy. CRM lấy số đo của hôm qua, so với bảy ngày trước đó rồi chọn tối đa năm chỗ:
+
+- Màu đỏ: chỗ có lượt hỏng, sửa trước.
+- Màu vàng: chỗ chậm hẳn so với tuần trước.
+- Màu xanh: chỗ đang ổn nhưng nhiều người chờ nhất, làm nhanh thì lợi nhất.
+
+Dòng [[Đã nhanh hơn]] cho biết lần sửa trước có tác dụng thật không. Mỗi sáng gửi khối này cho người phụ trách kỹ thuật, chọn một việc làm trong ngày.
 
 ## Xem cả tháng, xuất báo cáo
 

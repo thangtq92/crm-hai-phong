@@ -1,6 +1,8 @@
 """Kiểm Sức khỏe hệ thống: đo đúng, tính mốc 95%, đếm dấu hiệu dò phá, soi bản sao lưu hỏng, chỉ Chủ hệ thống xem được. Chạy: python -X utf8 -B trung_tam/kiem/suc_khoe_kiem.py"""
+import glob
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -68,6 +70,28 @@ with May(8726) as m:
     for t in ('hr', 'a'):
         n = m.nguoi(t)
         m.kt(f'{t} không xem, không bấm kiểm được', n.get('/tt/api/suc-khoe')[0] == 403 and n.post('/tt/api/suc-khoe/kiem')[0] == 403)
+    # Mỗi đường API đều có tên dễ hiểu ở màn này
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'suc-khoe.js'), encoding='utf-8') as f:
+        ten_js = set(re.findall(r"[{,]\s*'?([\w-]+)'?: '", re.search(r'const SK_TEN = \{.*?\};', f.read(), re.S)[0]))
+    thieu = set()
+    for t in glob.glob(os.path.join(GOC, 'trung_tam', '*.py')) + glob.glob(os.path.join(GOC, 'loi', 'crm', '**', '*.py'), recursive=True) + glob.glob(os.path.join(GOC, 'du_an', '*', '*.py')):
+        with open(t, encoding='utf-8') as f:
+            thieu |= set(re.findall(r"@route\('\w+', '(?:/tt)?/api/([\w-]+)", f.read())) - ten_js
+    m.kt('đường nào cũng có tên dễ hiểu', not thieu, sorted(thieu))
+    # Cải tiến mỗi ngày: hôm qua so với bảy ngày trước
+    from trung_tam import cai_tien as ct
+    from trung_tam.nen import lui_ngay
+    c = sqlite3.connect(glob.glob(os.path.join(m.tam, '**', 'suc-khoe.db'), recursive=True)[0], timeout=9)
+    o0 = json.dumps([0] * (len(sk.MOC) + 1))
+    for ngay, duong, lan, tb, hong in ((1, 'len', 20, 600, 0), (3, 'len', 40, 200, 0), (1, 'nhanh', 20, 100, 0), (3, 'nhanh', 40, 400, 0), (1, 'hong', 2, 50, 1), (1, 'it', 3, 9000, 0), (1, 'deu', 50, 300, 0), (3, 'deu', 50, 300, 0)):
+        c.execute('INSERT INTO duong VALUES(?,?,?,?,?,?,?,?)', (lui_ngay(ngay)[:10] + 'T10', 'trung-tam', 'GET /api/' + duong, lan, lan * tb, tb, hong, o0))
+    c.commit()
+    c.close()
+    ma, kq = chu.get('/tt/api/suc-khoe/cai-tien')
+    m.kt('Cải tiến: xếp chỗ hỏng, chậm lên, tốn nhất', ma == 200 and [(v['duong'][9:], v['loai']) for v in kq['viec']] == [('hong', 'hong'), ('len', 'cham_len'), ('deu', 'ton')], kq)
+    m.kt('Cải tiến: nêu chỗ đã nhanh hơn, có số trước và sau', [(v['duong'][9:], v['truoc'], v['tb']) for v in kq['tot']] == [('nhanh', 400, 100)], kq['tot'])
+    m.kt('Cải tiến: chưa có số thì không lỗi', ct.xet({'duong': []}, {'duong': []}) == ([], []))
+    m.kt('Cải tiến: chỉ Chủ hệ thống xem', all(m.nguoi(t).get('/tt/api/suc-khoe/cai-tien')[0] == 403 for t in ('gd', 'hr', 'a')))
     # Tăng tốc: chạy nền, không chồng, không đổi dữ liệu
     import time
     truoc = chu.get('/tt/api/nhan-su')[1]
