@@ -504,15 +504,17 @@ def them(db, ql, sale, ds=(), lop=None):
 
 
 def san_pham_mau(db):
-    """Các món đang bán. Dự án chưa khai món nào thì thêm năm món mẫu cùng một combo, một khuyến mại chỉ áp cho chúng."""
+    """Các món đang bán. Dự án chưa khai món nào thì thêm hàng mẫu khai ở hang_mau, hoặc năm món chung, cùng một combo, một khuyến mại chỉ áp cho chúng."""
     ds = rows(db.execute('SELECT * FROM san_pham WHERE dang_ban=1 ORDER BY thu_tu,ma'))
     if not ds:
         bt = {'mau_sac': ['Đen', 'Trắng', 'Xanh'], 'size': ['M', 'L', 'XL']}
-        for i, gia in enumerate((290000, 350000, 190000, 450000, 250000), 1):
-            chen(db, 'san_pham', dict(ma=f'mau-{i}', ten=f'Sản phẩm {i} (mẫu)', ngan=f'Mẫu {i}', gia=gia, gia_duyet=1, gia_von=round(gia * .4, -3), thu_tu=i,
+        hang = [(s['ten'], s['gia']) for s in du_an.D['hang_mau']] or [(f'Sản phẩm {i}', g) for i, g in enumerate((290000, 350000, 190000, 450000, 250000), 1)]
+        ba = {f'mau-{i}': 1 for i in range(1, min(3, len(hang)) + 1)}
+        for i, (ten, gia) in enumerate(hang, 1):
+            chen(db, 'san_pham', dict(ma=f'mau-{i}', ten=f'{ten} (mẫu)', ngan=ten[:40] if du_an.D['hang_mau'] else f'Mẫu {i}', gia=gia, gia_duyet=1, gia_von=round(gia * .4, -3), thu_tu=i,
                                       **{k: json.dumps(bt[k], ensure_ascii=False) for k in du_an.D['bien_the']}))
-        ma = json.dumps([f'mau-{i}' for i in range(1, 6)])
-        chen(db, 'uu_dai', dict(loai='combo', ten='Bộ ba tiết kiệm (mẫu)', kieu='gia', gia_tri=750000, dong=json.dumps({'mau-1': 1, 'mau-2': 1, 'mau-3': 1}), created=bay_gio()))
+        ma = json.dumps([f'mau-{i}' for i in range(1, len(hang) + 1)])
+        chen(db, 'uu_dai', dict(loai='combo', ten='Bộ ba tiết kiệm (mẫu)', kieu='gia', gia_tri=round(sum(g for _, g in hang[:3]) * .9, -4), dong=json.dumps(ba), created=bay_gio()))
         chen(db, 'uu_dai', dict(loai='km', ten='Miễn phí giao từ 500.000đ (mẫu)', kieu='ship', ma=ma, tu_tien=500000, created=bay_gio()))
         ds = rows(db.execute('SELECT * FROM san_pham WHERE dang_ban=1 ORDER BY thu_tu,ma'))
     for s in ds:

@@ -42,6 +42,7 @@ with core.LOCK:
         kq['sai'] = [tuple(r) for r in db.execute('''SELECT c.id,c.status FROM customers c WHERE (status IN('Hủy đơn','Hoàn hàng') AND EXISTS(SELECT 1 FROM orders WHERE customer_id=c.id AND status='Giao thành công'))
             OR (status IN('Đã chốt đơn','Đang giao hàng'))<>EXISTS(SELECT 1 FROM orders WHERE customer_id=c.id AND status IN('Chờ giao','Đang giao'))''')][:5]
         kq['tien'] = mot('SELECT COUNT(*) FROM orders o WHERE total<>subtotal-discount+ship OR total<0 OR cu=0 AND subtotal<>(SELECT SUM(so_luong*gia) FROM don_dong WHERE order_id=o.id)')
+        kq['hang'] = [r[0] for r in db.execute('SELECT ten FROM san_pham ORDER BY ma')]
         kq['mon_la'] = mot('SELECT COUNT(*) FROM don_dong WHERE ma NOT IN(SELECT ma FROM san_pham)')
         kq['man'] = [b for b in ('orders', 'incidents', 'scores', 'xin_giam', 'nhat_ky', 'mkt_bai', 'mkt_dang', 'mkt_kenh', 'mkt_nghien_cuu', 'don_xl') if not mot(f'SELECT COUNT(*) FROM {b}')]
         kq['camp'] = mot('SELECT COUNT(*) FROM mkt_camp'); kq['cham_lai'] = mot("SELECT COUNT(*) FROM activities WHERE nhom<>''")
@@ -83,6 +84,7 @@ def kiem(t):
                'it': _chay(tam, 'it', san_pham=[{'ma': 'x', 'ten': 'Trà X', 'gia': 5000, 'size': ['S', 'M']}], bien_the=['size'], moc_follow={'2': 'Gửi', '9': 'Hỏi lại'}, moc_cskh={'1': 'Mốc A'}, nguon=['Hội chợ'], ly_do=['Bận'],
                            truong=[o('o_a', 'so', ten='Chiều cao'), o('o_b', 'nhieu', lua_chon={'d': 'Đậm', 'n': 'Nhạt'}), o('o_c', 'chon', lua_chon=['Một', 'Hai']), o('o_n', 'ngay'), o('o_g', 'dai'), o('o_co', 'co')]),
                'nhieu': _chay(tam, 'nhieu', moc_follow={'1': 'Một', '2': 'Hai', '3': 'Ba', '4': 'Bốn'}, moc_cskh={'0': 'N0', '100': 'N100', '400': 'N400'}, san_pham=[{'ma': f'm{i}', 'ten': f'Món {i}', 'gia': 0} for i in range(30)]),
+               'nganh': _chay(tam, 'nganh', hang_mau=[{'ten': 'Áo thun', 'gia': 200000}, {'ten': 'Quần dài', 'gia': 400000}], bien_the=['size']),
                'dv': _chay(tam, 'dv', loai='dich_vu', dich_vu={'khach': 'Khách A', 'nhom': ['Video'], 'giai_doan': [{'ten': 'Một'}], 'hang_muc': [{'ten': 'Việc đã nhập', 'gd': 0}]}),
                'dv-trong': _chay(tam, 'dv-trong', loai='dich_vu', dich_vu={'khach': 'Khách B'})}
         for ma, p in may.items():
@@ -105,6 +107,8 @@ def kiem(t):
             ok(f'mẫu {ma}: bán lẻ có khách thật thì không nhập được; Dịch vụ chưa ai làm gì thì còn nhập được', k['khi_that'] == (200 if dv else 409), k['khi_that'])
             ok(f'mẫu {ma}: xóa giữ dữ liệu thật, gỡ tên người mẫu', k['giu_that'] == [2 if ma == 'dv' else 1, 1], k['giu_that'])
             ok(f'mẫu {ma}: xóa không sót dòng nào', not k['sot'], k['sot'])
+            if ma == 'nganh':
+                ok('mẫu nganh: dùng đúng hàng mẫu đã khai, ghi rõ là mẫu', k['hang'] == ['Áo thun (mẫu)', 'Quần dài (mẫu)'], k['hang'])
             if ma == 'it':
                 ok('mẫu it: ô hồ sơ tự khai có giá trị', all(n > 1 for x, n in k['o'].items() if x != 'o_n'), k['o'])
     finally:

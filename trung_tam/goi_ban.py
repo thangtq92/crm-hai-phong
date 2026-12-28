@@ -4,7 +4,7 @@ Từng khách chỉnh riêng được: khach_thue.rieng giữ đúng phần khá
 import json
 import re
 
-from . import goi_thue, khach_thue as K, linh_vuc, nen, tinh_nang
+from . import goi_thue, khach_thue as K, linh_vuc, mo_hinh, nen, tinh_nang
 from .nen import khong_dau
 from .nen import Loi, chen, chuoi, ghi, nhat_ky, one, route, rows, sua
 
@@ -23,7 +23,7 @@ def khoi_tao():
     d = nen.db()
     d.execute(SCHEMA)
     co = {r['name'] for r in d.execute('PRAGMA table_info(khach_thue)')}
-    for cot, kieu in (('linh_vuc', "TEXT NOT NULL DEFAULT ''"), ('so_du_an', 'INTEGER'), ('rieng', "TEXT NOT NULL DEFAULT '{}'")):
+    for cot, kieu in (('linh_vuc', "TEXT NOT NULL DEFAULT ''"), ('mo_hinh', "TEXT NOT NULL DEFAULT ''"), ('so_du_an', 'INTEGER'), ('rieng', "TEXT NOT NULL DEFAULT '{}'")):
         if cot not in co:
             d.execute(f'ALTER TABLE khach_thue ADD COLUMN {cot} {kieu}')
     if not d.execute('SELECT 1 FROM goi_ban').fetchone():
@@ -42,9 +42,9 @@ def lay(ma, d=None):
     return next((g for g in ds_goi(d) if g['ma'] == ma), None)
 
 
-def cua_khach(k, d=None):
-    """Phần gói gửi sang máy chủ cho khách k (dict của bảng khach_thue)."""
-    g = lay(k['goi'], d) or {'ten': k['goi'], 'so_du_an': goi_thue.SO_DU_AN, 'tinh_nang': []}
+def cua_khach(k, d=None, goi=None):
+    """Phần gói gửi sang máy chủ cho khách k (dict của bảng khach_thue). goi: {mã: gói} đã đọc sẵn, để danh sách không hỏi lại từng dòng."""
+    g = (goi.get(k['goi']) if goi is not None else lay(k['goi'], d)) or {'ten': k['goi'], 'so_du_an': goi_thue.SO_DU_AN, 'tinh_nang': []}
     return {'ten_goi': g['ten'], 'so_du_an': k.get('so_du_an') or g['so_du_an'], 'tinh_nang': tinh_nang.tron(g['tinh_nang'], json.loads(k.get('rieng') or '{}')), 'linh_vuc': k.get('linh_vuc') or ''}
 
 
@@ -68,9 +68,12 @@ def doc_rieng(b):
     lv = b.get('linh_vuc') or ''
     if lv and (not isinstance(lv, str) or lv not in linh_vuc.DS):
         raise Loi('Chọn lĩnh vực')
+    mh = b.get('mo_hinh') or ''
+    if mh and (not isinstance(mh, str) or mh not in mo_hinh.DS):
+        raise Loi('Chọn mô hình kinh doanh')
     da = g['so_du_an'] if b.get('so_du_an') is None else _so(b['so_du_an'], 'Số dự án', DU_AN_MAX)
     co = set(g['tinh_nang'] if b.get('tinh_nang') is None else _doc_tn(b['tinh_nang']))
-    return dict(goi=g['ma'], linh_vuc=lv, so_du_an=None if da == g['so_du_an'] else da, rieng=json.dumps({t: t in co for t in tinh_nang.DS if (t in co) != (t in g['tinh_nang'])}))
+    return dict(goi=g['ma'], linh_vuc=lv, mo_hinh=mh, so_du_an=None if da == g['so_du_an'] else da, rieng=json.dumps({t: t in co for t in tinh_nang.DS if (t in co) != (t in g['tinh_nang'])}))
 
 
 def doi_gi(k, o):
@@ -90,7 +93,7 @@ def _ten(s):
 @route('GET', '/tt/api/khach-thue/goi', vai=('chu',))
 def ds(x):
     dem = dict(x.db.execute('SELECT goi,COUNT(*) FROM khach_thue GROUP BY goi').fetchall())
-    return {'ds': [g | {'khach': dem.get(g['ma'], 0)} for g in ds_goi(x.db)], 'tinh_nang': tinh_nang.cho_man(), 'toi_da': TOI_DA}
+    return {'ds': [g | {'khach': dem.get(g['ma'], 0)} for g in ds_goi(x.db)], 'tinh_nang': tinh_nang.cho_man(), 'toi_da': TOI_DA, 'linh_vuc': mo_hinh.linh_vuc_cho_man(), 'mo_hinh': mo_hinh.cho_man()}
 
 
 def _doc(b):
