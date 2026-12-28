@@ -48,12 +48,12 @@ def _viec(db, uid):
     cu = db.execute(f"SELECT COUNT(*) FROM tasks t JOIN customers c ON c.id=t.customer_id WHERE t.owner_id=? AND t.status='cho' AND {LIEN_HE} AND c.dnc=0 AND t.due<?", (uid, cong_ngay(nay, -GAN))).fetchone()[0]
     cho, hen = [], []
     for r in ds:
-        tre = core.ngay_vn(r['due'])[:5]
+        ngay = core.ngay_vn(r['due'])[:5]  # ghi ngày, không ghi "hôm nay", "ngày mai": ca đêm đọc phiếu khi đã sang ngày khác
         muc = dict(khoa=f"t{r['task_id']}", customer_id=r['customer_id'], task_id=r['task_id'], order_id=None, hoi_id='')
         if r['gio'] and r['due'] >= nay:
-            hen.append(muc | dict(viec=f"Hẹn {r['gio']} {'hôm nay' if r['due'] == nay else 'ngày mai'}: {r['title']}"[:200]))
+            hen.append(muc | dict(viec=f"Hẹn {r['gio']} ngày {ngay}: {r['title']}"[:200]))
         else:
-            cho.append(muc | dict(viec=(r['title'] + ('' if r['due'] == nay else f', trễ từ {tre}'))[:200]))
+            cho.append(muc | dict(viec=(r['title'] + ('' if r['due'] == nay else f', trễ từ {ngay}'))[:200]))
     return cho, hen, cu
 
 
@@ -138,11 +138,15 @@ def phieu(db, dk, a, duoi=''):
     return ds
 
 
-def day_du(db, g, mo_sdt):
-    """Phiếu kèm từng mục. mo_sdt=False (chưa nhận ca, hoặc ca đã khép): bỏ số điện thoại."""
-    g['muc'] = _kem_khach(db, _muc(db, g['id']))
-    if not mo_sdt:
-        for m in g['muc']:
+def day_du(db, g, mo_sdt, nguoi_giao=None):
+    """Phiếu kèm từng mục. mo_sdt=False (chưa nhận ca, hoặc ca đã khép): bỏ số điện thoại.
+    nguoi_giao: người xem là người giao. Mục họ nhận từ ca trước rồi giao tiếp mà khách không phải của họ thì cũng bỏ số, nếu không giao tiếp là giữ được số mãi."""
+    g['muc'], an = _kem_khach(db, _muc(db, g['id'])), set()
+    if nguoi_giao:
+        an = {r[0] for r in db.execute("""SELECT m.id FROM ban_giao_muc m LEFT JOIN customers c ON c.id=m.customer_id WHERE m.phieu_id=? AND c.owner_id IS NOT ?
+            AND m.khoa IN(SELECT t.khoa FROM ban_giao n JOIN ban_giao_muc t ON t.phieu_id=n.id WHERE n.nhan_id=? AND n.id<?)""", (g['id'], nguoi_giao, nguoi_giao, g['id']))}
+    for m in g['muc']:
+        if not mo_sdt or m['id'] in an:
             m['phone'] = ''
     return g
 
@@ -152,7 +156,7 @@ def cua_toi(db, uid):
     song = "(g.tt='cho' AND g.luc_giao>? OR g.tt='nhan' AND g.han>?)"
     moc, nay = _cong_gio(-HAN), bay_gio()
     nhan = [day_du(db, g, g['tt'] == 'nhan') for g in phieu(db, f'g.nhan_id=? AND {song}', (uid, moc, nay), ' LIMIT 5')]
-    giao = [day_du(db, g, True) for g in phieu(db, f"g.giao_id=? AND ({song} OR g.tt IN('tu_choi','xong') AND g.luc_giao>?)", (uid, moc, nay, moc), ' LIMIT 3')]
+    giao = [day_du(db, g, True, uid) for g in phieu(db, f"g.giao_id=? AND ({song} OR g.tt IN('tu_choi','xong') AND g.luc_giao>?)", (uid, moc, nay, moc), ' LIMIT 3')]
     return nhan, giao
 
 

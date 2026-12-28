@@ -43,6 +43,7 @@ def kiem(t):
     ok('khách đang chờ: việc hôm nay và trễ ít ngày, không kéo việc trễ lâu, sự cố, việc người khác', [m['khoa'] for m in s['cho']] == [f't{v1}', f't{v0}'] and s['tre_lau'] == 1, s)
     ok('đơn kẹt: chỉ đơn quá ngày hẹn giao', [m['khoa'] for m in s['don']] == [f'o{o1}'] and 'Quá ngày hẹn' in s['don'][0]['viec'] and o2 not in [m['order_id'] for m in s['don']], s['don'])
     ok('lịch hẹn: việc có giờ hôm nay và ngày mai', [m['khoa'] for m in s['hen']] == [f't{v2}', f't{v3}'], s['hen'])
+    ok('lịch hẹn ghi rõ ngày: phiếu đọc qua nửa đêm vẫn đúng', all(f'{n[8:]}/{n[5:7]}' in m['viec'] and 'hôm nay' not in m['viec'] and 'ngày mai' not in m['viec'] for n, m in zip((ng(0), ng(1)), s['hen'])), s['hen'])
 
     # ---------- Giao ----------
     muc = [dict(khoa=f't{v0}', ghi_chu='Khách bận trưa'), dict(khoa=f't{v2}'), dict(khoa=f'o{o1}')]
@@ -95,6 +96,7 @@ def kiem(t):
     # ---------- Hết ca ----------
     ok('kết thúc ca', s2.post('ban_giao/xong', id=p3)[0] == 200 and s2.post('ban_giao/xong', id=p3)[0] == 409 and man(s2)['nhan'] == [])
     ok('hết ca thì hồ sơ khóa lại, số điện thoại ẩn', s2.get('khach/xem', id=c[0])[0] == 404 and all(m['phone'] == '' for m in s2.get('ban_giao/phieu', id=p3)[1]['muc']) and all(m['phone'] for m in s1.get('ban_giao/phieu', id=p3)[1]['muc']))
+    ok('giao tiếp khách của ca trước không giữ lại được số điện thoại', s2.get('ban_giao/phieu', id=d['id'])[1]['muc'][0]['phone'] == '' and ql.get('ban_giao/phieu', id=d['id'])[1]['muc'][0]['phone'] != '')
     p5 = giao(muc=[dict(khoa=f't{v1}')])[1]['id']
     s2.post('ban_giao/nhan', id=p5, nhan=True)
     t.sql('UPDATE ban_giao SET han=? WHERE id=?', luc(1), p5)
