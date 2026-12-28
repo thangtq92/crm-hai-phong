@@ -4,7 +4,7 @@ Chỉ đơn loai='Bán' là một lần mua: số đơn, chốt, đơn đầu, m
 Đơn đổi hàng (loai='Đổi') chỉ góp tiền thu thêm vào doanh thu."""
 import datetime as dt
 
-from . import don_pos, don_so, hang, quyen
+from . import don_pos, don_so, hang, quyen, rules
 from .bc_chung import TOP_SP, _co_nhu_cau, _gop, _ky, _ky_truoc, _nguoi
 from .core import bay_gio, cong_ngay, hom_nay, nho, route, rows
 from .doanh_so import CON_HIEU_LUC, HONG, KHACH, MUA, MUA_LAI, POS_GOC, TINH, han_truoc, sql_giao, sql_thu
@@ -257,6 +257,7 @@ def dashboard(x):
     ai, phan = None if x.co('xem_het') else x.user['id'], _phan(x)
     if not phan:
         return {'phan': [], 'rieng': True}
+    rules.quet(x.db)  # gộp mốc dồn trước khi đếm, như màn Việc hôm nay, để số quá hạn khớp danh sách mở ra
     nay, truoc = _hai_ky(x, ai)
     mot = _mot_ngay(x.db, ai, nay['den'], truoc['den']) if nay['tu'] == nay['den'] else None
     don = don_so.cong(x.db, *((['1'], []) if ai is None else (['c.owner_id=?'], [ai])))  # như danh sách ở màn Đơn hàng
@@ -266,7 +267,7 @@ def dashboard(x):
     if ai is None:
         can = {**d, **dict(x.db.execute("""SELECT (SELECT COUNT(*) FROM incidents WHERE status='Đang xử lý') su_co, (SELECT COUNT(*) FROM xin_giam WHERE status='cho') xin_giam,
               (SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0) chua_giao""").fetchone()),
-              'khoa': rows(x.db.execute('SELECT u.id, u.name, COUNT(*) so FROM users u JOIN customers c ON c.owner_id=u.id WHERE u.active=0 GROUP BY u.id ORDER BY so DESC'))}
+              'khoa': rows(x.db.execute('SELECT u.id, u.name, COUNT(*) so FROM users u JOIN customers c ON c.owner_id=u.id WHERE u.active=0 AND c.trong_kho=0 GROUP BY u.id ORDER BY so DESC'))}
         return {'phan': phan, 'rieng': False, 'pos_goc': POS_GOC, 'nay': nay, 'truoc': truoc, 'mot': mot, 'can': {'qua_han': qua_han, **can}}
     viec, don = 'viec' in phan, 'don' in phan
     can = {k: v if don else 0 for k, v in d.items()}

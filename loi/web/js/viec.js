@@ -43,9 +43,11 @@
       <div class="viec-han">${hen(v, muc)}${caDoi ? html`<small class="mo viec-ai">${ddNV(v.owner_id)}<span>${v.owner_name || 'Chưa giao'}</span></small>` : ''}</div>
       ${xong ? '' : html`<div class="viec-nut">${nutViec(v)}</div>`}</li>`;
   };
-  const danhSach = (d, muc, caDoi, ke) => {
+  const danhSach = (d, muc, caDoi, ke, kind) => {
+    /* Việc kế tiếp đã đứng riêng ở trên: chỉ bớt khi nó thuộc mục và loại đang xem */
+    const bot = k => ke?.uu === k && (!kind || ke.kind === kind) && (muc === 'can_lam' || ke.due < homNay());
     const khoa = v => muc === 'xong' ? '' : muc === 'sap_toi' ? v.due : v.uu;
-    const ten = k => muc === 'sap_toi' ? html`${thuNgay(k).replace(/\/\d{4}$/, '')}` : html`${NHOM[k]} ${dem(d.uu[k] - (ke?.uu === k && muc === 'can_lam'))}`;
+    const ten = k => muc === 'sap_toi' ? html`${thuNgay(k).replace(/\/\d{4}$/, '')}` : html`${NHOM[k]} ${dem(d.uu[k] - bot(k))}`;
     let cu = '';
     return html`<ul class="viec-ds ${caDoi ? 'viec-ca-doi' : ''}">${d.ds.filter(v => v.id !== ke?.id).map(v => {
       const k = khoa(v), moi = k !== cu; cu = k;
@@ -116,7 +118,7 @@
           ${coLoai ? Tam.dai({ icon: 'viec', ten: 'Loại việc', thuoc: 'data-kind', dang: loc.kind, phu: loc.kind ? '' : 'Bấm để lọc', nut: loc.kind ? html`<button type="button" data-kind="">Xem tất cả</button>` : '',
             ds: cacLoai.map(([khoa, ten]) => ({ khoa, ten, so: theoLoai(khoa), chu: fmt.so(theoLoai(khoa)), mau: MAU_LOAI[khoa] })) }) : ''}</div>` : ''}
         <div class="viec-khung ${quyet.so ? 'co-q' : ''}"><div class="viec-trai">
-          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
+          <section class="bang viec-bang" aria-label="Danh sách việc">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang: d.trang, moi })}${conLai ? danhSach(d, muc, caDoi, ke, loc.kind) : trong('Chỉ còn việc ở trên', muc === 'can_lam' && !loc.kind ? 'Làm xong là hết việc hôm nay.' : '')}` : trongDs()}</section></div>
           ${quyet.so ? html`<aside class="khoi viec-quyet" aria-label="Cần bạn quyết"><h2>Cần bạn quyết</h2>${quyet.than}</aside>` : ''}</div>`);
       if (quyet.so) ganQuyet($('.viec-quyet', el));
       App.daiChan($('[data-dai-chan]', el), loc.owner);

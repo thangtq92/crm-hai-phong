@@ -43,6 +43,9 @@ def kiem(t):
     t.sql('UPDATE users SET active=0 WHERE id=?', t.id2)
     can = ql.get('dashboard', **q)[1]['can']
     ok('đơn trễ, khách của người đã khóa', can['don_tre'] == 2 and can['khoa'] == [dict(id=t.id2, name='sale2', so=1)], can)
+    t.sql('UPDATE customers SET owner_id=?,trong_kho=1 WHERE id=?', t.id2, t.khach(ql))
+    so = ql.get('dashboard', **q)[1]['can']['khoa'][0]['so']
+    ok('khách của người đã khóa: số trên thẻ bằng danh sách mở ra, không đếm khách cũ còn trong kho', so == ql.get('khach', owner=t.id2)[1]['tong'] == 1, so)
 
     ql.post('nhan_vien/luu', name='GD', username='giamdoc', role='giam_doc', active=True, password=t.mk)
     gd = type(ql)(t.port)

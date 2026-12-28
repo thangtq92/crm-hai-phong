@@ -28,7 +28,7 @@
     async render(el) {
       if (!st || App.hien !== 'lich' || st.me !== App.me.id) st = { me: App.me.id, ngay: homNay(), loai: '', owner: '', muc: '', trang: 1, chon: null, xem: nho.lay('lich-xem') || (dt.matches ? 'ngay' : 'tuan') };
       const L = App.Lich, { loaiCua, tenMoc, gioChu } = L, ghi = App.co('ghi'), het = App.co('xem_het');
-      let so = {}, han = { qua: TRONG, nay: TRONG, toi: TRONG }, bang = {}, viec = [], tong = 0, luotLuoi = 0, luotNgay = 0, keo = null;
+      let so = {}, han = { qua: TRONG, nay: TRONG, toi: TRONG }, bang = {}, viec = [], tong = 0, luotLuoi = 0, luotNgay = 0, dangTai = '', keo = null; // dangTai: khoảng của lượt tải lưới gần nhất
       const loc = () => ({ owner: het ? st.owner : '' });
       const kieu = () => st.muc && st.xem === 'tuan' ? 'ngay' : st.xem; /* đang mở một mục thì bảng tuần nhường chỗ cho danh sách */
       /* Các ngày đang hiện: trọn tuần, tháng thì kèm mấy ngày của tháng bên cạnh cho đủ hàng */
@@ -54,7 +54,7 @@
       const khung = $('.lich-khung', el), luoi = $('[data-luoi]', el), dau = $('.lich-dau-ngay', el), dauNut = $('.lich-dau-nut', el), khungDS = $('.lich-ds', el), loiLuoi = $('[data-loi-luoi]', el), oChon = $('.lich-chon', el);
       const oNgay_ = d => $(`[data-ngay="${d}"]`, luoi);
       const gop = x => { const ds = LOAI.filter(([k]) => x?.[k] && (!st.loai || st.loai === k)).map(([k, t]) => [k, t, x[k]]); return { ds, tong: ds.reduce((a, v) => a + v[2], 0) }; };
-      const khoa = () => kieu() + khoang().join('');
+      const khoa = () => kieu() + khoang().join('') + '|' + loc().owner; // đổi người cũng là lưới khác
 
       /* ---- Ba ô theo hạn, dải loại việc ---- */
       const veHan = () => {
@@ -155,7 +155,7 @@
 
       /* Số liệu về rồi mới vẽ, lưới và danh sách cũ đứng yên trong lúc chờ nên không nháy */
       const taiLuoi = async () => {
-        const l = ++luotLuoi, [tu, den] = khoang(), tuan = kieu() === 'tuan';
+        const l = ++luotLuoi, [tu, den] = khoang(), tuan = kieu() === 'tuan'; dangTai = khoa();
         let loi = null, d = null, b = null;
         veTen();
         try { [d, b] = await App.nap(luoi, () => Promise.all([api.get('/api/viec/thang', { tu, den, ...loc() }), tuan && api.get('/api/viec/tuan', { tu, ...loc(), loai: st.loai, moi: dt.matches ? 4 : 8 })])); } catch (e) { loi = e; }
@@ -184,7 +184,7 @@
         const doi = d !== st.ngay || st.muc;
         st.ngay = d; st.muc = '';
         if (doi) { st.trang = 1; st.chon = null; luotNgay++; cham ? taiNgayCham() : taiNgay(); }
-        if (luoi.dataset.khoang !== khoa()) await taiLuoi(); else { luotLuoi++; veTen(); danhDau(); }
+        if (luoi.dataset.khoang !== khoa()) await taiLuoi(); else { if (dangTai !== khoa()) luotLuoi++; veTen(); danhDau(); } /* lượt đang tải đúng lưới này thì để nó về, bỏ đi là số cũ nằm lại */
         if (tieu && st.ngay === d) oNgay_(d)?.focus({ preventScroll: true });
       };
       const buoc = n => chonNgay(st.xem === 'ngay' ? congNgay(st.ngay, n) : st.xem === 'tuan' ? congNgay(st.ngay, 7 * n) : congThang(st.ngay, n));

@@ -79,9 +79,10 @@ const Hinh = (() => {
   const dau = (ten, href, toi, ghi = '') => html`<div class="khoi-dau">${BD.tieu(ten)}${ghi ? html`<small class="db-ghi">${ghi}</small>` : ''}${href ? html`<a class="nut-icon db-den" href="${href}" title="Xem báo cáo ${toi}" aria-label="Xem báo cáo ${toi}">${icon('phai')}</a>` : ''}</div>`;
 
   /* Ô việc: màu đỏ là phải làm trước, mỗi loại một hình để nhìn là biết */
-  const canXuLy = (c, k) => {
+  const canXuLy = (c, k, rieng) => {
+    /* Việc sự cố giao cho quản lý, nên người bán xem khách đang có sự cố ở màn Khách hàng; phiếu xin giảm chỉ người duyệt mới có chỗ mở */
     const muc = [
-      [c.su_co, 'khách có sự cố', man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', man('viec'), 'do', 'tien'],
+      [c.su_co, 'khách có sự cố', rieng ? man('khach', '?status=' + encodeURIComponent('Khiếu nại')) : man('viec', '?kind=su_co'), 'do', 'canh'], [c.qua_han, 'việc quá hạn', man('viec', '?muc=qua_han') || bc('nhan-su', k), 'do', 'dong_ho'], [c.xin_giam, 'phiếu xin giảm giá', App.co('don_giam') ? man('viec') : '', 'do', 'tien'],
       [c.don_tre, 'đơn trễ hẹn giao', man('don', '?loc=tre'), 'do', 'xe'], [c.don_so_hoan, 'đơn chưa gửi có số từng hoàn', man('don', '?loc=so_hoan'), 'do', 'lui'], [c.chua_thu, 'đơn chưa thu tiền', man('don', '?loc=chua_thu'), 'cam', 'tien', BD.tienGon(c.tien_chua_thu)],
       [c.chua_giao, 'khách chưa giao ai', man('khach', '?owner=0'), 'xanh', 'khach'],
       ...c.khoa.map(u => [u.so, `khách của ${u.name} (đã khóa)`, man('khach', '?owner=' + u.id), 'xam', 'khoa']),
@@ -172,7 +173,7 @@ const Hinh = (() => {
           ${co('don') || co('khach') ? oChinh(dl, [ten, cu], tk) : ''}
           <div class="db-luoi ${rieng ? 'rieng' : ''}">${co('don') ? html`<section class="khoi db-dt"><div class="khoi-dau">${BD.tieu('Doanh thu')}${!mot && nay.den === homNay() ? html`<small class="so">Hôm nay <b title="${fmt.tien(nay.theo_ngay.at(-1).doanh_thu)}" data-du>${BD.tienThe(nay.theo_ngay.at(-1).doanh_thu)}</b></small>` : ''}<div class="db-giai"></div>${coTien ? html`<div class="tab" role="group" aria-label="Cách xem doanh thu">${(mot ? KIEU_MOT : KIEU).map(([i, t]) => html`<button type="button" data-kieu="${i}">${t}</button>`)}</div>` : ''}</div>
             ${coTien ? html`<div class="db-do"></div><div class="db-so-ngay"></div>` : trong(`${ten} chưa có doanh thu`)}</section>` : ''}
-            ${co('viec') || co('don') ? canXuLy(can, tk) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>`);
+            ${co('viec') || co('don') ? canXuLy(can, tk, rieng) : ''}${rieng ? '' : lay(nhanVien, 'theo_sale', nay.tong.doanh_thu)}${co('don') && co('khach') ? lay(nguon, 'theo_nguon', !rong) : ''}${co('khach') ? lay(pheu, 'pheu', nay.tong.data_moi) : ''}</div>`);
         if (coTien && co('don')) veBieuDo($('.db-dt', than), dl, kieuNay());
       };
       const tai = async () => {
