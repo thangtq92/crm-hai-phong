@@ -12,7 +12,8 @@ Viết 28/12/2026, sửa lúc 21:45. Đọc tệp này trước, rồi `CLAUDE.m
 Được: đọc, sửa mã, chạy bài kiểm từng phần, commit, đẩy nhánh, mở pull request.
 
 Không được:
-- **Không gộp vào `main`, không đưa lên trang chính.** Bộ gộp (`ban-cat/viec.py`, `chot.py`, `chay_kiem.py`) chỉ chạy trên Windows, và cloud không có khóa vào máy chủ. Đừng tìm cách vòng qua.
+- **Không tự đổi máy chủ.** Cloud không có khóa vào máy chủ, đừng tìm cách vòng qua. Bản lên trang chính bằng phần tự lấy bản trên máy chủ (`ban-cat/tu-len/DOC.md`), hoặc bằng `len.cmd` ở máy của chủ dự án.
+- **Gộp vào `main`:** chủ dự án cho phép ngày 29/12/2026, chỉ khi phần tự lấy bản đã cài trên máy chủ, việc đã được duyệt, GitHub kiểm đạt mọi phần trên đúng mã đó, và không phiên nào đang đưa bản lên. Không `push --force`. Bản đổi giá, lương, quyền, khai báo dự án, xóa dữ liệu, mở cổng ra ngoài thì hỏi riêng.
 - Không có dữ liệu thật, mật khẩu, khóa POS Cake, Facebook, Claude. Đừng hỏi xin, đừng ghi vào kho.
 - Không chạy được: `ban-cat/xem-man.py`, `ban-cat/ra-soat/*`, `huong-dan/cong-cu/may_mau.py`, `chup.mjs`. Chúng cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án.
 

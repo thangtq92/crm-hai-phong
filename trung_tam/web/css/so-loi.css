@@ -18,3 +18,4 @@
   .sl-bang.bang.the { display: flex; flex-direction: column; } .sl-bang > .nut-lon.hang { order: 9; margin: 0 auto; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .trang-so-loi [data-tu-sua].dang-quay .icon { animation: none; } }
+.xtx { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; } .xtx > div { flex: 1 1 200px; } .xtx small { display: block; color: var(--chu-mo); } .xtx > span { display: flex; gap: 8px; } .sl-vet { overflow-wrap: anywhere; white-space: pre-wrap; }

@@ -110,6 +110,7 @@ class Ctx:
         self.cookie = None  # đặt chuỗi token mới, hoặc '' để xóa
         self.may, self.dau_may, self.dat_may = '', '', None  # tên máy; cookie nhận ra máy cũ; đặt chuỗi mới để ghi cookie đó
         self.di_dong = False  # yêu cầu gửi từ điện thoại, máy tính bảng (xem di_dong)
+        self.khoa = ''  # dòng Authorization, chỉ xem_tu_xa đọc
         self.sau = None  # danh sách việc làm sau khi đã gửi trả lời, may_chu đặt []
 
     @property
