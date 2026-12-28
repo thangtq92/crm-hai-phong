@@ -60,7 +60,6 @@
  "trung_tam/khach_thue.py": {"sql": 2},
  "trung_tam/kiem_so.py": {"sql": 1},
  "trung_tam/may_chu.py": {"nguoc": {"api_sao_luu": "Nơi khởi động máy chủ: bật vòng sao lưu chạy nền"}},
- "trung_tam/muc_tieu.py": {"sql": 3},
  "trung_tam/ns_bang_cong.py": {"sql": 4},
  "trung_tam/ns_cham_cong.py": {"sql": 3},
  "trung_tam/ns_chuc_danh.py": {"sql": 3},

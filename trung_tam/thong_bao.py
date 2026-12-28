@@ -31,6 +31,9 @@ LOAI = {
     'viec_kq': ('Việc được giao', 'Việc được duyệt, bị trả lại, bị hủy', '', 'xong', 'tot', 'lam', 'Người được giao', 0),
     'viec_duyet': ('Việc được giao', 'Có việc chờ bạn duyệt', '', 'viec', 'vang', 'lam', 'Người giao việc, quản lý trực tiếp', 0),
     'viec_cham': ('Việc được giao', 'Chưa phản hồi việc được giao', 'Nhắc 10 phút trước khi hết hạn phản hồi và khi quá hạn', 'dong_ho', 'do', 'gap', 'Người được giao, người giao việc', 1),
+    'mt_ra': ('Mục tiêu', 'Quá hạn rà mục tiêu tuần này', 'Mỗi tuần nhiều nhất một tin, gộp mọi mục tiêu bạn đứng tên', 'dich', 'vang', 'lam', 'Người chịu trách nhiệm mục tiêu', 0),
+    'mt_duyet': ('Mục tiêu', 'Có đề xuất mục tiêu chờ bạn duyệt', '', 'dich', 'vang', 'lam', 'Chủ hệ thống, Giám đốc', 0),
+    'mt_tin': ('Mục tiêu', 'Mục tiêu mới của bạn, đề xuất được duyệt, có người báo đỏ', '', 'dich', 'xanh', 'lam', 'Người đứng tên, người đề xuất, quản lý trực tiếp', 0),
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'tro_ly': ('Việc được giao', 'Trợ lý nhắc việc giữa chiều', 'Mỗi ngày làm việc nhiều nhất một tin, gộp việc trễ, chưa nhận, tới hạn, thiếu kết quả', 'viec', 'vang', 'lam', 'Người giữ việc, khi Trợ lý được bật', 0),
@@ -118,9 +121,11 @@ def nhan_duoc(u):
         da.add('tom_tat')
     if tro_ly.la_bat(u['id']):
         da |= {'tro_ly'} | ({'cuoi_ngay'} if vai in ('chu', 'lanh_dao') or 'tom_tat' in da else set())
-    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap']
+    kq = [k for k in LOAI if k in da] + ['viec_moi', 'viec_han', 'viec_kq', 'viec_cham', 'hoi_dap', 'mt_ra', 'mt_tin']
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
+    if vai in ('chu', 'lanh_dao'):
+        kq.append('mt_duyet')
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:
@@ -336,11 +341,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import gui_tin, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         time.sleep(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

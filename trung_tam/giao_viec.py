@@ -161,6 +161,14 @@ def mot(x):
     return viec_them.chi_tiet(x, v) | {'viec': hien([v], x.user)[0], 'nhanh': tra_loi_tin.kem([{'id': 0, 'duong': f"?viec={v['id']}"}], x.user)[0]['viec'], 'buoc': [b | {'ai': (ng.get(b['ai']) or {}).get('ten', '')} for b in buoc]}
 
 
+def _kq_giao(u, quy):
+    """Các kết quả chọn được khi giao việc: quý này, quý sau; mục tiêu cá nhân của người khác thì không hiện."""
+    thay = muc_tieu.thay_mt(u)
+    ds = rows(nen.db().execute("""SELECT k.id,k.ten,k.ai,m.id mt_id,m.ten mt_ten,m.quy,m.cap,m.ai mt_ai,c.ai cha_ai FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id LEFT JOIN muc_tieu c ON c.id=m.cha_id
+        WHERE k.bo=0 AND m.bo=0 AND m.quy IN(?,?) ORDER BY m.quy,m.id,k.thu_tu LIMIT 800""", (quy, mt_so.cong_quy(quy, 1))))
+    return [{i: k[i] for i in ('id', 'ten', 'ai', 'mt_id', 'mt_ten', 'quy', 'cap')} for k in ds if thay(k | {'ai': k['mt_ai']}) or k['ai'] == u['id']]
+
+
 @route('GET', '/tt/api/viec/giao')
 def de_giao(x):
     """Để mở hộp Giao việc: giao được cho ai, mỗi người đang có bao nhiêu việc ưu tiên từng tuần, các kết quả của quý này và quý sau."""
@@ -172,7 +180,7 @@ def de_giao(x):
         t = _tuan(max(r[1], nay))[0]
         uu.setdefault(r[0], {})[t] = uu.get(r[0], {}).get(t, 0) + 1
     q = mt_so.quy_cua(nay)
-    kq = rows(x.db.execute('SELECT k.id,k.ten,k.ai,m.id mt_id,m.ten mt_ten,m.quy FROM ket_qua k JOIN muc_tieu m ON m.id=k.muc_tieu_id WHERE k.bo=0 AND m.bo=0 AND m.quy IN(?,?) ORDER BY m.quy,m.id,k.thu_tu', (q, mt_so.cong_quy(q, 1))))
+    kq = _kq_giao(x.user, q)
     return {'nguoi': [n | {'uu': uu.get(n['id'], {})} for n in ng], 'kq': kq, 'nay': nay, 'uu_tien': UU_TIEN}
 
 
