@@ -8,6 +8,7 @@ Bảng khác nối với khách (việc, danh sách) đọc ô qua COT_O rồi t
 """
 import datetime as dt
 import json
+from urllib.parse import urlsplit
 
 from . import du_an
 from .core import Loi, bo_dau, bo_dau_cau, chuoi, doc_int, ngay_vn
@@ -40,6 +41,23 @@ def _ngay(v, ten):
     if not n or not 1900 <= n.year <= 2100:
         raise Loi(f'{ten} chưa đúng')
     return n.isoformat()
+
+
+def link_fb(v):
+    """Link trang Facebook của khách do nhân viên dán vào. Chỉ nhận đúng trang Facebook, Messenger; CRM không tự mở link này."""
+    s = chuoi(v, 300)
+    if not s:
+        return ''
+    s = s if '://' in s else 'https://' + s
+    try:
+        u = urlsplit(s)
+        may = (u.hostname or '').lower()
+        dung = u.scheme in ('http', 'https') and not u.username and u.port is None and len(u.path + u.query) > 1 and any(may == m or may.endswith('.' + m) for m in ('facebook.com', 'fb.com', 'm.me', 'messenger.com'))
+    except ValueError:
+        dung = False
+    if not dung or any(k in s for k in ' "\'<>\\'):
+        raise Loi('Link Facebook chưa đúng. Mở trang của khách rồi chép nguyên địa chỉ')
+    return 'https://' + s.split('://', 1)[1]
 
 
 def giai(d):

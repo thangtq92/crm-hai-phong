@@ -22,6 +22,7 @@ SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'b
        'kho': ('san-pham', 'pos-kho', 'pos-doi-chieu', 'pos-dc-don', 'mot-san-pham', 'so-khieu-nai'), 'ban-giao': ('ban-giao',), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'),
        'tien-trinh': ('tien-trinh',), 'lich': ('lich',), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau'), 'dv-ht': ('dv-thu-tien', 'dv-hop-dong', 'dv-phoi-mang', 'dv-phoi-hop', 'dv-yeu-cau'), 'dv-hs': ('dv-ho-so', 'dv-nguon-luc', 'dv-skill'), 'media': ('media', 'media-mau', 'media-them', 'media-xem', 'media-kq')}
 HAM = {'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',), 'dv-skill': ('soanLenh',), 'dv-yeu-cau': ('themYeuCau', 'moYeuCau')}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
+SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ

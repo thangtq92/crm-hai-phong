@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, xung_ho TEXT NOT NU
   consent TEXT NOT NULL DEFAULT 'Chưa hỏi', consent_channel TEXT DEFAULT '', consent_time TEXT DEFAULT '',
   trong_kho INTEGER NOT NULL DEFAULT 0, dnc INTEGER NOT NULL DEFAULT 0, miss_count INTEGER NOT NULL DEFAULT 0,
   remaining TEXT DEFAULT '', runout TEXT DEFAULT '', note TEXT DEFAULT '',
-  tu_van_dau TEXT DEFAULT '', gioi_thieu TEXT DEFAULT '', anh TEXT NOT NULL DEFAULT '',
+  tu_van_dau TEXT DEFAULT '', gioi_thieu TEXT DEFAULT '', anh TEXT NOT NULL DEFAULT '', link_fb TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'Data mới', owner_id INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL,
   mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS activities(id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, user_id INTEGER,

@@ -1,0 +1,33 @@
+/* Tab 360 độ trong hồ sơ khách */
+.k3 { display: grid; gap: 22px; } .k3 > *, .k3-doi > * { min-width: 0; } .k3 h3 { font-size: 16px; margin-bottom: 8px; } .k3 h4 { margin: 14px 0 6px; font-size: 14px; }
+.k3-viec ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: k3; }
+.k3-viec > ol > li { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--bo-to); background: var(--chinh-nhat); counter-increment: k3; }
+.k3-viec > ol > li::before { content: counter(k3); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--chinh); color: #fff; font-size: 14px; font-weight: 650; }
+.k3-viec > ol > li.gap { background: var(--do-nhat); } .k3-viec > ol > li.gap::before { background: var(--do); } .k3-viec p { margin: 2px 0 0; }
+.k3-viec .k3-noi { margin-top: 8px; padding: 8px 12px; border-radius: var(--bo); background: var(--mat); }
+.k3-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.k3-so { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.k3-so button { display: flex; flex-direction: column; padding: 9px 11px; border: 0; border-radius: var(--bo); background: var(--nen); color: inherit; font: inherit; text-align: left; cursor: pointer; } .k3-so button:hover { background: var(--chinh-nhat); }
+.k3-so small { display: block; color: var(--chu-mo); overflow-wrap: anywhere; } .k3-so b { display: block; font-size: 16px; overflow-wrap: anywhere; } .k3-so b.do { color: var(--do); }
+.k3-doi { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; } .k3 dl { margin: 0; }
+.k3-hang { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 5px 0; } .k3-hang dt { color: var(--chu-mo); font-size: 14px; line-height: 30px; } .k3-hang dd { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .k3-hang dd > span, .k3-hang dd > div > b { line-height: 30px; }
+.k3 [data-k3-dau-db] { scroll-margin-top: 56px; }
+.k3-cac { display: flex; flex-wrap: wrap; gap: 6px; }
+.k3-the { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 10px; border: 1px solid var(--vien); border-radius: 8px; background: var(--mat); color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; } .k3-the:hover, .k3-the[aria-expanded=true] { border-color: var(--chinh); background: var(--chinh-nhat); } .k3-the small { color: var(--chu-mo); }
+.k3-cac .con .k3-the { border-color: transparent; background: var(--dong-nhat); color: var(--dong); font-weight: 600; } .k3-cac .con .k3-the[aria-expanded=true] { border-color: var(--dong); } .k3-cac .con small { color: inherit; }
+.k3-nho { margin-top: 6px; font-size: var(--chu-nho); }
+.k3-gio { display: flex; align-items: flex-end; gap: 10px; margin-top: 4px; } .k3-gio span { display: grid; justify-items: center; gap: 2px; } .k3-gio i { display: block; width: 26px; border-radius: 4px 4px 0 0; background: var(--vien-dam); } .k3-gio .k3-hop i { background: var(--chinh); } .k3-gio b { font-size: 12px; font-weight: 600; } .k3-gio small { color: var(--chu-mo); }
+.k3-can, .k3-hoi, .k3-db { margin: 0; padding: 0; list-style: none; } .k3-can { margin-top: 10px; border-radius: var(--bo); background: var(--mat); box-shadow: inset 0 0 0 1px var(--vien); }
+.k3-can li + li { border-top: 1px solid var(--vien); } .k3-can button, .k3-can div, .k3-db button, .k3-db li > div { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 9px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; } .k3-can button, .k3-db button { cursor: pointer; } .k3-can button:hover, .k3-db button:hover { background: var(--nen); }
+.k3-can .icon { flex: none; width: 17px; height: 17px; margin-top: 3px; color: var(--chu-mo); } .k3-can small { color: var(--chu-mo); }
+.k3-fb { display: flex; gap: 14px; align-items: flex-start; } .k3-anh { flex: none; } .k3-fb a { overflow-wrap: anywhere; }
+.k3-hoi li { padding: 12px 0; border-top: 1px solid var(--vien); } .k3-hoi { margin-top: 12px; } .k3-hoi p { margin: 4px 0; } .k3-hoi small { display: block; } .k3-hoi-dau { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.k3-db { margin-top: 8px; } .k3-db li { border-bottom: 1px solid var(--vien); } .k3-db button, .k3-db li > div { padding: 9px 4px; }
+.k3-db i { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--chinh-nhat); color: var(--chinh); } .k3-db i .icon { width: 15px; height: 15px; } .k3-db .don i { background: var(--tot-nhat); color: var(--tot); } .k3-db .hoan i, .k3-db .su_co i { background: var(--do-nhat); color: var(--do); }
+.k3-db small { flex: none; text-align: right; } .k3-phu { display: block; color: var(--chu-mo); font-size: 14px; }
+.k3-moc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; font-size: 14px; } .k3-moc button { min-height: 30px; padding: 2px 10px; border: 1px solid var(--vien); border-radius: 8px; background: var(--mat); color: inherit; font: inherit; text-align: left; cursor: pointer; } .k3-moc .tre { color: var(--do); }
+@media (max-width: 860px) {
+  .k3-so { grid-template-columns: 1fr 1fr; } .k3-so > :first-child { grid-column: 1 / -1; } .k3-doi { grid-template-columns: 1fr; }
+  .k3-the, .k3-moc button { min-height: 44px; padding-inline: 12px; } .k3-hang dt { line-height: 44px; } .k3-hang { grid-template-columns: 88px minmax(0, 1fr); } .k3-hang dd > span, .k3-hang dd > div > b { line-height: 1.5; padding-block: 10px; }
+  .k3-viec > ol > li { padding: 12px; gap: 10px; } .k3-db small { max-width: 84px; }
+}
