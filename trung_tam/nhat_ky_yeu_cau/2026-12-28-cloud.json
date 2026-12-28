@@ -773,5 +773,40 @@
     "link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok"
    }
   ]
+ },
+ {
+  "id": "cloud-2812-bo-may",
+  "luc": "2026-12-28T22:40",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "golive",
+  "tt": "cho_ban",
+  "hoi": "sao tôi vẫn phải bật máy và app local thế, khi nào thì dứt điểm k cần",
+  "ket_qua": "Đã nói rõ các việc còn dính vào máy và đề xuất cách bỏ hẳn: máy chủ tự lấy bản từ GitHub, chủ dự án bấm duyệt trong CRM.",
+  "loai_vd": "quyen",
+  "van_de": "Khóa vào máy chủ, bộ gộp và đưa lên, dữ liệu mẫu cho bộ thử tấn công, lịch tự chạy đều chỉ có trên máy.",
+  "giai_phap": "Chuyển từng phần sang GitHub và máy chủ. Cài một lần từ máy, chạy song song vài bản rồi mới tắt máy.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời, đề xuất",
+    "luc": "2026-12-28T22:41"
+   },
+   {
+    "ten": "Bạn đồng ý làm",
+    "luc": ""
+   },
+   {
+    "ten": "Chuyển sang máy chủ tự lấy bản",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "BAN-GIAO.md, phần chỉ làm được trên máy"
+   }
+  ]
  }
 ]
