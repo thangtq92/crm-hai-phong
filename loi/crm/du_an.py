@@ -170,6 +170,7 @@ def _doc():
 
 KHAI = _doc()
 D = {**MAC_DINH, **KHAI}
+D['tat_man'] = [*D['tat_man'], *filter(None, os.environ.get('HP_TAT_MAN', '').split(','))]  # màn không có trong gói của khách thuê, Trung tâm gửi sang lúc mở dự án
 for _k in ('moc_follow', 'moc_cskh'):
     D[_k] = {int(n): v for n, v in sorted(D[_k].items(), key=lambda x: int(x[0]))}
 MA, TEN = D['ma'], D['ten']

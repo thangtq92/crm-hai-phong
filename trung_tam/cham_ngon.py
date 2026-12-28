@@ -2,13 +2,13 @@
 Chủ hệ thống sửa danh sách trong Cài đặt hệ thống. Mỗi chủ đề đi với một ảnh trong trung_tam/web/img/cn-<chủ đề>.jpg."""
 import json
 
-from . import cai_dat_ht, nen
+from . import cai_dat_ht, goi_thue, nen
 from .nen import Loi, chuoi, ghi, nhat_ky, route
 
 KHOA, TOI_DA, DAI = 'cham_ngon', 200, 180
 CHU_DE = {'khoi-dau': 'Khởi đầu', 'khach': 'Khách hàng', 'dong-doi': 'Đồng đội', 'kien-tri': 'Kiên trì', 'he-thong': 'Làm có hệ thống', 'cuoc-song': 'Cuộc sống'}
 SAN = [
-    ('khoi-dau', 'Kiến tạo hệ thống, đồng hành tăng trưởng.'),
+    ('khoi-dau', 'Hiểu từng khách, chăm lại đúng lúc.' if goi_thue.MA else 'Kiến tạo hệ thống, đồng hành tăng trưởng.'),
     ('khoi-dau', 'Mỗi sáng ở cảng đều bắt đầu bằng một con tàu nhổ neo. Hôm nay tới lượt bạn.'),
     ('khoi-dau', 'Việc khó nhất trong ngày, làm đầu tiên. Phần còn lại sẽ nhẹ.'),
     ('khoi-dau', 'Đi một ngày đàng, học một sàng khôn.'),

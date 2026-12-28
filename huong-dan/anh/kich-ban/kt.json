@@ -4,5 +4,7 @@
 {"ten": "kt-them", "vai": "quantri", "trang": "/admin#khach-thue", "cho": 3500, "cao": 1000,
  "buoc": ["await bam('Thêm khách');await cho(600)", "document.querySelector('dialog [name=ten]').value='Trà Hoa Sen';document.querySelector('dialog [name=dau]').value='hoasen'"],
  "cat": "dialog",
- "diem": {"ten": "dialog [name=ten]", "mien": "dialog [data-kiem]", "goi": "dialog [name=goi]", "han": "dialog [name=het_han]"}}
+ "diem": {"ten": "dialog [name=ten]", "mien": "dialog [data-kiem]", "goi": "dialog [name=goi]", "lv": "dialog [name=linh_vuc]", "da": "dialog [name=so_du_an]", "han": "dialog [name=het_han]"}},
+{"ten": "kt-goi", "vai": "quantri", "trang": "/admin#khach-thue?the=goi", "cho": 3500, "cao": 1000,
+ "diem": {"o": "#trang [data-o='1'][data-t='bao-cao']", "gia": "#trang [data-sua-goi='1']", "them": "#trang [data-them-goi]", "luu": "#trang [data-luu]"}}
 ]

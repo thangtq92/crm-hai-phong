@@ -1,10 +1,10 @@
 ---
 ten: Mở CRM cho một công ty thuê phần mềm
 hoi: Có công ty muốn thuê CRM, mở cho họ thế nào và quản gói ra sao?
-tom: Tạo tên miền, kiểm đạt rồi bấm khởi tạo. Mỗi công ty có CRM và dữ liệu riêng, chủ công ty tự đặt mật khẩu bằng link kích hoạt.
+tom: Tạo tên miền, kiểm đạt, chọn gói và lĩnh vực rồi bấm khởi tạo. Khách mở link kích hoạt, đặt mật khẩu xong vào thẳng dự án làm sẵn để dùng.
 ai: giam_doc
 man: khach-thue
-tep: trung_tam/web/js/khach-thue.js, trung_tam/khach_thue.py, trung_tam/goi_thue.py
+tep: trung_tam/web/js/khach-thue.js, trung_tam/web/js/goi-thue.js, trung_tam/web/js/da-nhanh.js, trung_tam/khach_thue.py, trung_tam/goi_thue.py, trung_tam/goi_ban.py, trung_tam/tinh_nang.py, trung_tam/linh_vuc.py
 tiep: tai-khoan-du-an, ai-xem-duoc-gi, giu-ban-sao-du-lieu
 ---
 Mỗi công ty thuê dùng một CRM riêng, dữ liệu để riêng. Người của công ty này không vào được công ty kia, và màn quản lý này cũng không xem được khách hàng hay đơn hàng của họ. Chỉ [[Chủ hệ thống]] thấy màn Khách thuê phần mềm.
@@ -15,13 +15,16 @@ Mỗi công ty thuê dùng một CRM riêng, dữ liệu để riêng. Người 
 2. Mở màn Khách thuê phần mềm, bấm [[Thêm khách]].
 3. Gõ [[Tên công ty]]. Tên này hiện ở trang đăng nhập, menu và logo của khách.
 4. Gõ phần đầu tên miền rồi bấm [[Kiểm tên miền]]. Bước nào chưa đạt thì CRM nói rõ cần sửa gì.
-5. Chọn [[Gói]], [[Số người dùng]], ngày hết hạn.
-6. Bấm [[Khởi tạo]]. CRM hiện link kích hoạt, bấm [[Chép]] rồi gửi cho chủ công ty.
+5. Chọn [[Gói]]. Số người, số dự án và tính năng tự điền theo gói, sửa riêng cho khách này được.
+6. Chọn [[Lĩnh vực]] khách đang bán, rồi ngày hết hạn.
+7. Bấm [[Khởi tạo]]. CRM hiện link kích hoạt, bấm [[Chép]] rồi gửi cho chủ công ty.
 
 :::hinh kt-them Thêm một công ty thuê
 ten | [[Tên công ty]] | Hiện ở trang đăng nhập, menu và logo của khách.
 mien | [[Kiểm tên miền]] | Kiểm tên đã trỏ đúng máy chủ chưa, còn khai báo cũ không.
-goi | [[Gói]] và [[Số người dùng]] | Đủ số người thì khách không thêm được nữa, cho tới khi nâng gói.
+goi | [[Gói]] | Chọn gói thì số người, số dự án, tính năng về đúng mức của gói.
+lv | [[Lĩnh vực]] | Dự án đầu tiên có sẵn mốc chăm khách và ô thông tin hợp ngành.
+da | [[Số dự án]] | Đủ số dự án đang bật thì khách không tạo thêm được, cho tới khi nâng gói.
 han | [[Dùng tới hết ngày]] | Quá ngày này khách chỉ xem và tải được.
 :::
 
@@ -33,6 +36,37 @@ Link kích hoạt chỉ hiện một lần, dùng được một lần, trong 7 
 Dòng của khách chuyển sang [[Đang chạy]]. Mở nút ba chấm, chọn [[Kiểm tên miền]] thấy đủ năm bước đạt là gửi link được.
 :::
 
+## Khách dùng được ngay sau khi kích hoạt
+
+Chủ công ty mở link, đặt mật khẩu xong vào thẳng dự án mang tên công ty mình. Không phải tạo dự án, không phải chọn loại dự án.
+
+- Cần thêm cửa hàng hay nhãn hàng khác: mở màn Dự án, bấm [[Tạo dự án]], gõ tên và chọn [[Bạn bán gì?]]. Bấm [[Tạo và vào dùng]] là xong.
+- Muốn xem thử có số liệu: bật [[Thêm dữ liệu mẫu để xem thử]].
+- Đầu màn Dự án của khách ghi rõ đang dùng gói nào, bao nhiêu dự án, bao nhiêu người.
+
+## Chọn tính năng cho từng gói
+
+Mở thẻ [[Gói và tính năng]]. Mỗi cột là một gói, mỗi dòng là một tính năng.
+
+:::hinh kt-goi Bảng gói và tính năng
+o | Ô tích | Tích là gói có tính năng đó. Bỏ tích thì khách không thấy trên menu và không mở được bằng link.
+gia | [[Sửa giá, mức]] | Đổi tên gói, giá, số người, số dự án. Giá chỉ công ty mình thấy.
+them | [[Thêm gói]] | Tạo gói mới cho một nhóm khách riêng.
+luu | [[Lưu]] | Gói đang có khách thì CRM hỏi lại và nói rõ mấy khách bị ảnh hưởng.
+:::
+
+:::luu-y
+Lưu xong, phần mềm của khách dùng gói đó mở lại trong vài giây để đổi menu. Nên đổi ngoài giờ bán hàng. Dữ liệu của tính năng bị tắt vẫn giữ, bật lại là thấy.
+:::
+
+## Bật tắt riêng cho một khách
+
+1. Ở thẻ [[Khách]], bấm [[Sửa gói]] ở dòng của khách.
+2. Mở [[Tính năng của khách này]], bật thêm hoặc tắt bớt.
+3. Bấm Lưu. Dòng của khách ghi thêm chữ chỉnh riêng.
+
+Khách đã chỉnh riêng thì giữ nguyên phần tính năng đó khi gói đổi. Muốn về như gói, bấm [[Trả về theo gói]].
+
 ## Theo dõi gói và hạn dùng
 
 :::hinh kt-ds Màn Khách thuê phần mềm
@@ -40,7 +74,7 @@ o | Bốn ô đầu màn | Mấy khách đang chạy, sắp hết hạn, quá h�
 tt | Tình trạng | Đang chạy, đang khóa hay khởi tạo chưa xong.
 nguoi | Người dùng | Số tài khoản đang mở trên số người của gói.
 han | Hạn dùng | Khách sắp hết hạn nằm trên cùng.
-sua | [[Sửa gói]] | Gia hạn, thêm người. Lưu xong có hiệu lực sau vài giây.
+sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt tính năng. Lưu xong có hiệu lực sau vài giây.
 :::
 
 | Lúc nào | Khách thấy gì |

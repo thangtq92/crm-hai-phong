@@ -90,13 +90,19 @@ def kiem(y):
         raise Hong('tên công ty có ký tự không dùng được')
     if y.get('mien') not in [f"{y['ma']}.{d}" for d in cau_hinh()['duoi']]:
         raise Hong('tên miền không nằm trong danh sách được phép')
-    if type(y.get('so_nguoi')) is not int or not 1 <= y['so_nguoi'] <= 500 or y.get('goi') not in ('dung_thu', 'thang', 'nam'):
+    if type(y.get('so_nguoi')) is not int or not 1 <= y['so_nguoi'] <= 500 or not re.fullmatch(r'[a-z][a-z0-9_]{1,23}', str(y.get('goi'))):
         raise Hong('gói không đúng')
+    them = {k: y[k] for k in ('ten_goi', 'so_du_an', 'tinh_nang', 'linh_vuc') if k in y}  # bản CRM cũ chưa gửi các mục này thì giữ như trước
+    if ('ten_goi' in them and not (isinstance(them['ten_goi'], str) and nhan.HOP_LE.fullmatch(them['ten_goi']))
+            or 'so_du_an' in them and not (type(them['so_du_an']) is int and 1 <= them['so_du_an'] <= 50)
+            or 'tinh_nang' in them and not (isinstance(them['tinh_nang'], list) and len(them['tinh_nang']) <= 40 and all(isinstance(t, str) and re.fullmatch(r'[a-z][a-z0-9-]{1,29}', t) for t in them['tinh_nang']))
+            or 'linh_vuc' in them and not (isinstance(them['linh_vuc'], str) and re.fullmatch(r'[a-z_]{0,24}', them['linh_vuc']))):
+        raise Hong('nội dung gói không đúng')
     try:
         het = dt.date.fromisoformat(str(y.get('het_han'))).isoformat()
     except ValueError:
         raise Hong('ngày hết hạn không đúng') from None
-    kq = {k: y[k] for k in ('yc', 'viec', 'ma', 'ten', 'mien', 'goi', 'so_nguoi')} | {'het_han': het}
+    kq = {k: y[k] for k in ('yc', 'viec', 'ma', 'ten', 'mien', 'goi', 'so_nguoi')} | {'het_han': het} | them
     if y['viec'] in ('tao', 'link'):
         if not re.fullmatch(r'[0-9a-f]{64}', str(y.get('bam'))) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d', str(y.get('bam_het'))):
             raise Hong('link kích hoạt không đúng')

@@ -71,7 +71,9 @@
     MAN, goi, nghe, on: new Set(), dd: '', chuThuong, datSo, so: () => so, mo,
     baoMay: v => { try { if (v !== undefined) localStorage.setItem('nb:bao-may', v ? '1' : ''); return localStorage.getItem('nb:bao-may') !== '' && !!App.BM?.dang(); } catch { return false; } },
   };
-  App.chatNB = () => { veSo(); vong(); };
+  /* Gói của khách thuê không có Chat nội bộ thì không giữ đường nhận tin */
+  const co = () => TT ? App.me.quyen.includes(MAN) : App.duocVao(MAN);
+  App.chatNB = () => { if (!co()) return; veSo(); vong(); };
 
   /* ---------- Mở màn chat thì menu bên trái tự thu gọn, rời đi thì trả lại như cũ ---------- */
   const veCu = App.veMan;

@@ -14,7 +14,7 @@ DU_AN = os.path.abspath(os.environ.get('HP_DU_AN') or os.path.join(GOC, 'du_an')
 LOI = os.path.join(GOC, 'loi')
 DB_PATH = os.path.join(DU_LIEU, 'trung-tam', 'crm.db')
 LOCK = threading.RLock()  # một người ghi tại một lúc
-VAI = {'chu': 'Chủ hệ thống', 'lanh_dao': 'Giám đốc', 'ke_toan': 'Kế toán', 'nhan_su': 'Quản trị nhân sự', 'thanh_vien': 'Thành viên'}
+VAI = {'chu': 'Chủ công ty' if os.environ.get('HP_KHACH') else 'Chủ hệ thống', 'lanh_dao': 'Giám đốc', 'ke_toan': 'Kế toán', 'nhan_su': 'Quản trị nhân sự', 'thanh_vien': 'Thành viên'}
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tai_khoan(

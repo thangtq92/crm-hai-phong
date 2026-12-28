@@ -19,7 +19,7 @@ import threading
 import time
 from urllib.parse import quote
 
-from . import nen
+from . import goi_thue, nen
 from .nen import Loi, ghi, one, rows
 
 CAM = {'admin', 'toi', 'huong-dan', 'trung-tam', 'tt', 'api', 'noi-bo', 'goi', 'img', 'js', 'css', 'da'}
@@ -147,7 +147,7 @@ def _sinh(m):
     _bo_kho(m)
     mt = {k: v for k, v in os.environ.items() if not k.startswith('CRM_')}
     mt.update(CRM_DU_AN=os.path.join(nen.DU_AN, m.ma), CRM_DB=os.path.join(nen.DU_LIEU, m.ma, 'crm.db'), CRM_PORT=str(m.cong), CRM_HOST='127.0.0.1',
-              CRM_GOC='/' + m.ma, CRM_KHOA=m.khoa.hex())
+              CRM_GOC='/' + m.ma, CRM_KHOA=m.khoa.hex(), HP_TAT_MAN=','.join(goi_thue.man_du_an_tat()))
     os.makedirs(os.path.join(nen.DU_LIEU, m.ma), exist_ok=True)
     tep = _tep_nhat_ky(m.ma)
     with open(tep, 'ab' if os.path.exists(tep) and os.path.getsize(tep) < 1_000_000 else 'wb') as f:
