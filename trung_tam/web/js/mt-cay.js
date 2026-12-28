@@ -61,7 +61,7 @@
     D = await api.get(U + '/cay', q.quy ? { quy: q.quy } : {}); if (S.quy !== D.quy) S = { loc: '', chon: 0, xem: S.xem, quy: D.quy };
     if (q.xem) S.xem = q.xem === 'tuan' ? 'tuan' : 'cay'; if (+q.mt) S.chon = +q.mt;
     if (!D.ds.some(m => m.id === S.chon)) S.chon = (D.ds.find(m => m.id === D.can[0]?.mt) || D.ds.find(m => m.cua === 'toi' && m.quy === D.quy) || D.ds.find(m => m.quy === D.quy) || D.ds[0])?.id || 0;
-    ve(el, html`<div data-cay>${dauMan()}<div data-cay-than></div></div>`); veThan(el);
+    ve(el, html`<div data-cay>${dauMan()}<div class="mt-than" data-cay-than></div></div>`); veThan(el);
     const di = o => App.diToi('muc-tieu', { tab: 'muc-tieu', quy: D.quy, ...o });
     on(el, 'click', '[data-quy]', b => di({ quy: MT.congQuy(D.quy, +b.dataset.quy) }));
     on(el, 'click', '[data-nam]', () => di({ quy: MT.laNam(D.quy) ? (D.nay.slice(0, 4) === D.quy.slice(0, 4) ? D.nay : D.quy.slice(0, 5) + '1') : D.quy.slice(0, 5) + '0' }));
