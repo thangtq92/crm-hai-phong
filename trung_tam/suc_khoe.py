@@ -378,7 +378,7 @@ def soi(x, c, toc, may):
         if r['lan'] < 20:
             continue
         p = r['p95']
-        them('toc_do', 'nguy' if p > RAT_CHAM else 'canh' if p > CHAM else 'tot', f'Tốc độ {ten.get(ma, ma)}', f'95 trong 100 lượt mở nhanh hơn {p / 1000:.2f} giây'.replace('.', ','), 'Xem bảng Chỗ chậm nhất, tối ưu dòng tốn nhiều thời gian nhất.')
+        them('toc_do', 'nguy' if p > RAT_CHAM else 'canh' if p > CHAM else 'tot', f'Tốc độ {ten.get(ma, ma)}', f'95 trong 100 lượt mở nhanh hơn {p / 1000:.2f} giây'.replace('.', ','), 'Mở nhóm Tốc độ, xem bảng Chỗ chậm nhất, tối ưu dòng tốn nhiều thời gian nhất.')
     hong = toc['hong'] * 100 / toc['lan'] if toc['lan'] else 0
     them('toc_do', 'nguy' if hong > 1 else 'canh' if toc['hong'] else 'tot', 'Lượt mở bị hỏng', f"{toc['hong']} trong {toc['lan']} lượt" if toc['hong'] else 'Không có', 'Mở Sổ lỗi để biết hỏng ở đâu.', 'so-loi')
 
@@ -413,7 +413,7 @@ def soi(x, c, toc, may):
         them('du_lieu', 'nguy' if gio is None else giam_sat.muc('sao', gio), f'Sao lưu {t}', 'Chưa có bản nào' if gio is None else f'Bản mới nhất {gio:.0f} giờ trước, mở thử được' if gio >= 1 else 'Vừa sao lưu, mở thử được',
              'Kiểm ổ đĩa còn chỗ, rồi mở lại dự án để nó tự sao lưu.', 'du-an')
     if cho_kiem:
-        them('du_lieu', 'canh', 'Thử mở bản sao lưu', 'Chưa thử lần nào', 'Bấm Kiểm lại ngay.')
+        them('du_lieu', 'canh', 'Thử mở bản sao lưu', 'Chưa thử lần nào', 'Bấm Kiểm lại ở đầu màn.')
     ngoai = os.path.join(nen.DU_LIEU, 'trung-tam', 'sao-luu-ngoai.txt')  # nơi chép bản sao ra ngoài ghi dấu sau mỗi lần xong
     g = (time.time() - os.path.getmtime(ngoai)) / 86400 if os.path.exists(ngoai) else None
     them('du_lieu', 'nguy' if g is None else 'canh' if g > 7 else 'tot', 'Bản sao để ngoài máy chủ', 'Chưa ghi nhận lần nào. Mất máy chủ là mất cả dữ liệu lẫn bản sao' if g is None else f'Lần gần nhất {g:.0f} ngày trước',
@@ -446,7 +446,7 @@ def soi(x, c, toc, may):
     # Chất lượng mã: phép chỉ nói về cấu trúc (nhóm trống) nằm ở khối riêng, không tính vào đây
     for m in _ma(c, toc)['ds']:
         if m['nhom']:
-            them(m['nhom'], m['muc'], m['ten'], m['ct'], m['lam'] + ' Xem khối Chất lượng mã.')
+            them(m['nhom'], m['muc'], m['ten'], m['ct'], m['lam'] + ' Mở Chi tiết kỹ thuật, xem Chất lượng mã.')
     thu = _thu()
     if thu:
         tuoi = (dt.date.today() - dt.date.fromisoformat(thu['ngay'])).days
@@ -519,7 +519,7 @@ def _rut_gon(d):
     if d['may']:
         d['may']['them'] = {k: v for k, v in d['may']['them'].items() if k in ('dia_con', 'ram_tong', 'nhan')} | {'rieng': {}}
     g = d['gs']
-    d['gs'] = dict(chay=g['chay'] and {k: v for k, v in g['chay'].items() if k != 'ds'} | {'ds': []}, luu=g['luu'], cb=[{k: r[k] for k in ('id', 'muc', 'tieu', 'mo', 'dong', 'nhan')} | {'ct': '', 'ghi': '', 'nhan_luc': ''} for r in g['cb']],
+    d['gs'] = dict(chay=g['chay'] and {k: v for k, v in g['chay'].items() if k != 'ds'} | {'ds': []}, luu=g['luu'], cb=[{k: r[k] for k in ('id', 'muc', 'tieu', 'mo', 'dong', 'nhan')} | {'ct': '', 'ghi': '', 'nhan_luc': '', 'khoa': r['khoa'].split('-')[0]} for r in g['cb']],
                    nang=None, tieu_de=[], ma=None, nguong=[])
     return d
 

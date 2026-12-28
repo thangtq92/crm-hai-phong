@@ -159,7 +159,7 @@ window.SaBan = (() => {
     /* Đặt sa bàn vào host. x = {kiem: các mục kiểm, tieu: [mức, câu chính, câu phụ], may: hàm nhận CPU, RAM, ổ đĩa mỗi lần có số mới, api: hàm nhận cả nhịp để vẽ khung kết nối} */
     /* Gọi ngay khi mở màn, trong lúc chờ số của cả màn: hỏi nhịp sớm để có đủ cùng lúc */
     som() { if (!el) tao(); if (!d) api._goi('/tt/api/suc-khoe/nhip').then(r => { if (!d) { d = r; lai(); } }, () => { }); },
-    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; datApi = x.api; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); }, 50); },
+    gan(host, x) { if (!el) tao(); kiem = x.kiem; tieu = x.tieu; datMay = x.may; datApi = x.api; host.append(el); if (d) lai(); setTimeout(() => { thay = ban.getBoundingClientRect().bottom > 0 && ban.getBoundingClientRect().top < innerHeight; day(); if (!thay && d && Date.now() - d.gio * 1000 > 30000) api._goi('/tt/api/suc-khoe/nhip').then(r => { d = r; lai(); }, () => { }); /* hình đang gập: vẫn lấy số mới một lần cho khung kết nối, máy chủ */ }, 50); },
     soDo: () => { const s = ve_.sd, m = [...s.mau].sort((a, b) => a - b); return { khung: s.khung, tb: s.tong / s.khung, p95: m[Math.floor(m.length * .95)], max: s.max, nac: ve_.nac(), dangChay: !!vong }; },
   };
 })();
