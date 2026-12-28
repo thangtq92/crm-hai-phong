@@ -63,6 +63,7 @@ CREATE INDEX IF NOT EXISTS fb_nh_c ON fb_nhom(camp_id);
 CREATE INDEX IF NOT EXISTS o_ngay ON orders(substr(created,1,10));
 CREATE INDEX IF NOT EXISTS ds_n ON ds_dong(ngay);
 CREATE INDEX IF NOT EXISTS ds_s ON ds_dong(sdt);
+CREATE INDEX IF NOT EXISTS ds_qc ON ds_dong(qc_id) WHERE camp<>'';
 CREATE INDEX IF NOT EXISTS vd_n ON van_don(ngay);
 CREATE INDEX IF NOT EXISTS kh_n ON camp_ke_hoach(ngay);
 CREATE INDEX IF NOT EXISTS fbl_l ON fb_lenh(luc);

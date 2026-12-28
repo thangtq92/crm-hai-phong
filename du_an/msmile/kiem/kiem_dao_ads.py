@@ -64,6 +64,8 @@ def a(n, camp, ma, chi, dt=0):
         i[0] += 1
         db.execute("INSERT INTO ds_dong(dong_so,ngay,sdt,ma,doanh_thu,so_luong,camp,tk,page,nhom_qc,qc_id,chot,doi,mess) VALUES(?,?,?,?,?,1,?,'TK 1','Page 1','n1','',1,0,1)", (i[0], ng(n), '09000000%02d' % i[0], ma, dt, camp))
 trong = k.api_quyet_dinh(X())
+cau = []; db.set_trace_callback(cau.append); core.du_an.luat().ten_camp(db, ['123']); db.set_trace_callback(None)
+ke_camp = [d[3] for d in db.execute('EXPLAIN QUERY PLAN ' + cau[0])]
 from crm import bao_tin as bt0
 from crm.nguon import ghi_cau_hinh
 from da import bao_tin as bt
@@ -106,7 +108,7 @@ def khop(n):
 a(0, '1-tot', 'BD1', 70000); cd = da_.tong_quan(X(ky='nay')); db.execute('DELETE FROM ads_ngay WHERE ngay=?', (ng(0),))
 tq = [[cd['co'], cd['co_don'], cd['tong']['chi']], tq['nay']['co'], [tq[n]['co'] and khop(n) for n in ('qua', 'ba', 'bay')], [tq['ba']['tu'], tq['ba']['den']] == [ng(-3), ng(-1)], tq['qua']['tong']['chi'], tq['qua']['lang_phi']['camp']]
 du = {n: [t[c] for c in ('tu', 'den')] for n, t in ((n, da_.dao(X(ky=n))) for n in ('nay', 'qua', '3'))}
-print(json.dumps(dict(b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
+print(json.dumps(dict(ke_camp=ke_camp, b=b, tq=tq, du=du, dung=dict(nay=[ng(0)] * 2, qua=[ng(-1)] * 2, **{'3': [ng(-3), ng(-1)]}), moc=r['moc'], trong=trong, chay={x['camp']: x for x in r['chay']}, thu=[x['nhom'] for x in r['chay']], cu={x['camp']: [x['hanh_dong'], x['pt']] for x in cu['ds']}, dao={x['ten']: x['khuyen'] for x in dao['camp']},
   tien=[r['tran_ngan_sach'], r['dang_chi'], r['tong_ngan_sach'], r['con_lai']], tre=r['tre'], lap_cu=[r['lap_cu'], sau['lap_cu'], k.api_quyet_dinh(X())['lap_cu']], sau=[len(sau['ds']), sum(x['ngan_sach'] for x in sau['ds'] if not x['du_phong']), sau['tong_ngan_sach'], sau['con_lai'], sau['tran_ngan_sach'], sau['dang_chi']],
   lam=[x['camp'] for x in sau['chay'] if x['da_lam']], quyen=core.ROUTES[('GET', '/api/camp/quyet_dinh')][1]), ensure_ascii=False))
 """
@@ -143,6 +145,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
         k = json.loads(kq.stdout.strip().split('\n')[-1]); c = k['chay']
         nhom = {x: c[x]['nhom'] for x in c}
         b = k['b']
+        ok('màn Đơn hàng tra tên camp theo mã quảng cáo, không đọc hết bảng đơn sheet', any('ds_qc' in d for d in k['ke_camp']) and not any('SCAN ds_dong' in d for d in k['ke_camp']), k['ke_camp'])
         ok('chuông: chưa có số thì không tin', b['trong']['tin'] == [] and b['trong']['su_kien'] == [], b['trong'])
         ok('chuông: camp nên tắt đúng nhóm Cắt của màn Quyết định, chỉ người có quyền', b['tat'] == {'camp_tat': [[1], b['tat']['camp_tat'][1], '2 camp nên tắt hôm nay', False]} and sorted(b['tat']['camp_tat'][1]) == ['3-lo|TK 1', '4-khong-don|TK 1'], b['tat'])
         ok('chuông: đơn thật còn lãi thì không xúi tắt', b['giu']['camp_tat'][1] == ['4-khong-don|TK 1'] and b['giu']['camp_giu'][1] == ['3-lo|TK 1'], b['giu'])

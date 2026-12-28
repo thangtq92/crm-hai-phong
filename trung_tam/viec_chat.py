@@ -9,7 +9,8 @@ MOI_LAN = 50   # số việc bày ở Việc của tôi
 TREN_THE = 2   # số việc bày trên thẻ Văn phòng
 # Việc còn trong chat của người đang ở trong cuộc trò chuyện, cùng điều kiện với số việc trên menu Chat (trao_doi.so_chua)
 # Việc đã mở phiếu chi tiết (viec_id) thì đếm ở kho giao_viec, không đếm hai lần
-_TU = """FROM tc_viec w JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' AND w.viec_id IS NULL JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0"""
+# CROSS JOIN: đi từ việc. Để máy tự chọn thì thẻ Văn phòng đọc hết tin của mọi nhóm người xem đang ở
+_TU = """FROM tc_viec w CROSS JOIN tc_tin t ON t.id=w.tin_id AND t.xoa='' AND w.viec_id IS NULL JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=w.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0"""
 _XEP = "ORDER BY w.han='',w.han,w.tin_id"  # việc không có hạn xuống cuối
 
 

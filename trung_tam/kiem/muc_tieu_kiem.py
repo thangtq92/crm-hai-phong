@@ -152,6 +152,21 @@ with May360(0) as m:
     m.crm("UPDATE tc_tin SET xoa='x' WHERE id=?", vc[0])
     m.crm("UPDATE tc_tv SET ra='x' WHERE phong_id=? AND tk_id=?", nhom, I['c'])
     kt('việc đã thu hồi, nhóm đã rời thì không còn', CT(c) == {'tong': 0, 'ds': []} and THE(gd, 'c') is None)
+    # ---------- Tốc độ: hỏi thẳng hàm của máy chủ trên cùng dữ liệu ----------
+    os.environ['HP_DU_LIEU'] = m.tam
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    from trung_tam import giao_viec, nen, viec_chat  # noqa: E402  đọc HP_DU_LIEU lúc nạp nên phải nạp ở đây
+    d, cau = nen.db(), []
+    mau, u = nen.one(d.execute(giao_viec.COT + ' LIMIT 1')), nen.one(d.execute('SELECT * FROM tai_khoan WHERE id=?', (I['tn'],)))
+    d.set_trace_callback(cau.append)
+    lam = [v['lam'] for v in giao_viec.hien([{**mau, 'ai': I[i], 'giao': I['gd'], 'tt': 1, 'hm_id': None} for i in 'abab'], u)]
+    kt('danh sách việc của người dưới quyền: hỏi người đã khóa một lần, không hỏi theo từng việc', sum('hoat_dong=0' in s for s in cau) == 1 and lam == [[]] * 4, [cau, lam])
+    cau.clear()
+    viec_chat.cho_the(I['gd'], list(range(1, 201)))  # công ty đông người mới lộ: ít người thì máy tự chọn đúng đường
+    d.set_trace_callback(None)
+    ke = [i[3] for i in d.execute('EXPLAIN QUERY PLAN ' + next(s for s in cau if 'ROW_NUMBER' in s))]
+    vi = lambda b: next(i for i, s in enumerate(ke) if s.startswith((f'SEARCH {b} ', f'SCAN {b} ')))  # noqa: E731
+    kt('thẻ Văn phòng đi từ việc trong chat, không đọc hết tin của các nhóm', vi('w') < vi('t'), ke)
     m.crm('UPDATE giao_viec SET han=? WHERE ai=? AND tt<2', ngay(-1), I['b'])
     m.gio(NAY + 'T09:00:00')
     m.crm('DELETE FROM tb_tin')

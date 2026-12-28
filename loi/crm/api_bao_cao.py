@@ -164,8 +164,9 @@ def _nv_pos(db, ai, ky):
     """Doanh thu theo người bán ghi ở nơi bán, chỉ gồm đơn chưa gắn được với tài khoản CRM nào nên không cộng trùng với theo_sale."""
     if ai is not None or not don_pos.co():
         return []
+    # CROSS JOIN: lọc đơn theo ngày trước. Để máy tự chọn thì nó đọc hết nguon_cho, xem một ngày cũng lâu như xem cả năm
     return rows(db.execute(f"""SELECT TRIM(json_extract(n.du_lieu,'$.nv_ten')) ten, SUM(o.loai='Bán') so_don, SUM(o.total) doanh_thu
-        FROM orders o JOIN don_pos p ON p.order_id=o.id JOIN nguon_cho n ON n.nguon='pancake' AND n.shop=p.shop AND n.ma_ngoai=p.ma
+        FROM orders o CROSS JOIN don_pos p ON p.order_id=o.id CROSS JOIN nguon_cho n ON n.nguon='pancake' AND n.shop=p.shop AND n.ma_ngoai=p.ma
         WHERE {TINH} AND o.{CON_HIEU_LUC} AND o.user_id IS NULL AND o.created>=? AND o.created<? AND TRIM(COALESCE(json_extract(n.du_lieu,'$.nv_ten'),''))<>''
         GROUP BY 1 ORDER BY 3 DESC, 1 LIMIT 20""", ky))
 

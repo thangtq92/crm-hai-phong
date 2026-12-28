@@ -82,10 +82,39 @@ if don_pos.co():  # đơn POS chưa gắn tài khoản: đếm theo tên ngườ
             o = db.execute("INSERT INTO orders(customer_id,user_id,loai,status,subtotal,total,created,receiver,phone,address,pay,eta) VALUES(?,?,'Bán','Chờ giao',?,?,'2020-05-06 08:00:00','','','','COD','')", (kh, chu, tien, tien)).lastrowid
             db.execute("INSERT INTO don_pos(order_id,shop,ma,tt_goc) VALUES(?,'s',?,1)", (o, f'np{i}'))
             db.execute("INSERT INTO nguon_cho VALUES('pancake','s',?,?)", (f'np{i}', '{"nv_ten": " Người bán thử "}'))
+        cau = []
+        db.set_trace_callback(cau.append)
         r = [dict(d) for d in api_bao_cao._nv_pos(db, None, ('2020-05-01', '2020-06-01'))]
+        db.set_trace_callback(None)
+        ke = [d[3] for d in db.execute('EXPLAIN QUERY PLAN ' + cau[0])]
         db.rollback()
     print('xếp hạng người bán ghi ở POS, không cộng trùng:', r == [{'ten': 'Người bán thử', 'so_don': 2, 'doanh_thu': 350}])
+    print('người bán ở POS lọc đơn theo ngày trước, không đọc hết đơn chờ của nguồn:', ke[0].startswith('SEARCH o ') and 'created>' in ke[0])
     print('nhân viên không thấy bảng này:', api_bao_cao._nv_pos(db, ql['id'], ('2020-05-01', '2020-06-01')) == [])
+from crm import khach_vang
+with core.LOCK:
+    for ma in ('KEM1', 'KEM2', 'KEM3'):
+        db.execute("INSERT INTO san_pham(ma,ten,dang_ban) VALUES(?,?,1)", (ma, 'Món ' + ma))
+    def mua(i, *ma):
+        kh = db.execute("INSERT INTO customers(name,phone,created,updated) VALUES('Khách thử',?,'2020-05-06','2020-05-06')", (f'09000001{i:02}',)).lastrowid
+        o = db.execute("INSERT INTO orders(customer_id,loai,status,subtotal,total,created,receiver,phone,address,pay,eta) VALUES(?,'Bán','Giao thành công',1,1,'2020-05-06 08:00:00','','','','COD','')", (kh,)).lastrowid
+        db.executemany('INSERT INTO don_dong(order_id,ma) VALUES(?,?)', [(o, m) for m in ma])
+    for i in range(khach_vang.IT_KEM):
+        mua(i, 'KEM1', 'KEM2', 'KEM3')
+    db.commit()
+def kem(*a):
+    with core.doc() as c:
+        cau = []
+        c.set_trace_callback(cau.append)
+        try:
+            return [d[0] for d in khach_vang.mon_kem(c, *a)], sum('FROM orders o JOIN don_dong d' in s for s in cau)
+        finally:
+            c.set_trace_callback(None)
+print('món mua kèm: khách sau mua cùng bộ mã thì không đọc lại đơn của mọi khách:', [kem(['KEM1', 'KEM2']), kem(['KEM2', 'KEM1', 'KEM2']), kem(['KEM1', 'KEM2'], ('KEM3',))] == [(['KEM3'], 1), (['KEM3'], 0), ([], 0)])
+with core.LOCK:
+    db.execute("UPDATE san_pham SET dang_ban=0 WHERE ma='KEM3'")
+    db.commit()
+print('món mua kèm: ngừng bán là thôi gợi ý ngay:', kem(['KEM1', 'KEM2']) == ([], 1))
 '''
 
 
