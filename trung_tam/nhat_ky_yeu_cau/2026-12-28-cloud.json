@@ -1,0 +1,677 @@
+[
+ {
+  "id": "cloud-2812-bat-dau",
+  "luc": "2026-12-28T20:40",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "[đã bỏ link phiên] Tôi muốn bắt đầu lệnh code tiếp vs Cloud đám mây",
+  "ket_qua": "Đã mở được phiên trên cloud và tìm ra phiên CRM cũ trên máy.",
+  "loai_vd": "quyen",
+  "van_de": "Cloud không có mã nguồn: mã chỉ nằm trên máy và kho GitHub riêng tư.",
+  "giai_phap": "Nối GitHub cho Claude một lần, sau đó phiên cloud nào cũng tự lấy mã về được.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:53",
+  "tien_trinh": [
+   {
+    "ten": "Nối GitHub, cấp quyền",
+    "luc": "2026-12-28T20:44"
+   },
+   {
+    "ten": "Lấy mã và chạy được trên cloud",
+    "luc": "2026-12-28T20:53"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-noi-github",
+  "luc": "2026-12-28T20:41",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Đã nối GitHub xong",
+  "ket_qua": "Đã kiểm lại kết nối.",
+  "loai_vd": "quyen",
+  "van_de": "Nối tài khoản rồi nhưng Claude chưa được cấp vào kho.",
+  "giai_phap": "Phải cài ứng dụng Claude trên GitHub và chọn đúng kho crm-hai-phong.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:41",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T20:41"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-cap-kho",
+  "luc": "2026-12-28T20:42",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Đã cấp quyền kho CRM",
+  "ket_qua": "Đã thử lấy kho, chưa vào được.",
+  "loai_vd": "quyen",
+  "van_de": "GitHub vẫn từ chối vì ứng dụng Claude chưa được cài vào kho.",
+  "giai_phap": "Kiểm bằng một lần lấy mã thật rồi mới báo đã nối.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:42",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T20:42"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-kho-rieng",
+  "luc": "2026-12-28T20:42",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "thangtq92/crm-hai-phong Tôi để quyền riêng tư",
+  "ket_qua": "Giữ kho riêng tư, không cần đổi sang công khai.",
+  "loai_vd": "quyen",
+  "van_de": "Kho riêng tư thì phải cấp quyền đích danh cho ứng dụng Claude.",
+  "giai_phap": "Cấp riêng một kho này, không cấp mọi kho.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:42",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T20:42"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-chon-app",
+  "luc": "2026-12-28T20:43",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Chọn cái nào (kèm ảnh GitHub Marketplace)",
+  "ket_qua": "Chỉ đúng trang cài ứng dụng Claude.",
+  "loai_vd": "quyen",
+  "van_de": "Tìm trong Marketplace ra nhiều ứng dụng tên gần giống, dễ chọn nhầm.",
+  "giai_phap": "Mở thẳng trang ứng dụng chính thức, không tìm trong Marketplace.",
+  "tham_chieu": [
+   {
+    "ten": "Ứng dụng Claude trên GitHub",
+    "link": "https://github.com/apps/claude"
+   }
+  ],
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:44",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T20:44"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-kiem-quyen",
+  "luc": "2026-12-28T20:44",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Tôi đã cấp rồi bạn check xem",
+  "ket_qua": "Vào được kho, lấy được mã về cloud, chạy được bài kiểm.",
+  "loai_vd": "gioi_han",
+  "van_de": "Bản lấy về chỉ có nhánh chính nên lúc đầu không mở được nhánh khác.",
+  "giai_phap": "Lấy đủ danh sách nhánh ngay khi chép kho.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:53",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T20:53"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-so-ban",
+  "luc": "2026-12-28T20:45",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "so với bản local tôi xem có khác nhau không",
+  "ket_qua": "So mã trên cloud với bản chính trên GitHub: giống nhau. Lõi Msmile đạt 4.876/4.876, Trung tâm 178/178 trên cloud.",
+  "loai_vd": "kiem",
+  "van_de": "Lần chạy đầu 4 phép kiểm Chat báo hỏng vì máy cloud để giờ quốc tế.",
+  "giai_phap": "Luôn đặt giờ Việt Nam trước khi kiểm. Nay đã có sẵn trong bộ chạy kiểm.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:53",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T20:53"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-tranh-sai",
+  "luc": "2026-12-28T20:45",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "tránh việc sai code",
+  "ket_qua": "Áp dụng cách làm: mỗi việc một nhánh riêng, kiểm đạt mới đẩy, không sửa thẳng bản chính.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Cloud viết và kiểm, máy bạn gộp và đưa lên. Hai bên không cùng sửa một việc.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:53",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T20:53"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-toc-do",
+  "luc": "2026-12-28T20:48",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Tốc độ trên Cloud và máy tôi có khác nhau nhiều không",
+  "ket_qua": "Đo cùng một phần kiểm: cloud 47 giây, máy bạn 197 giây.",
+  "loai_vd": "gioi_han",
+  "van_de": "Mới đo một phần, một lần, nên chỉ là con số tham khảo.",
+  "giai_phap": "Việc kiểm nặng chạy trên cloud, máy bạn để dành cho gộp và đưa lên.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:58",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T20:58"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-so-luong",
+  "luc": "2026-12-28T20:58",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Nếu chạy Cloud thì được tối đa bao nhiêu luồng, lợi ích hơn pc cá nhân ntn",
+  "ket_qua": "Đã giải thích số luồng và lợi ích: máy cloud có 4 nhân, 16 GB RAM, tắt máy tính vẫn chạy tiếp.",
+  "loai_vd": "gioi_han",
+  "van_de": "Nhiều luồng cùng sửa một tệp thì trùng chỗ.",
+  "giai_phap": "Chia theo việc không đụng nhau, mỗi luồng một nhánh.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T20:58",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T20:58"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-len-duoc-khong",
+  "luc": "2026-12-28T21:01",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Gộp và đưa lên trang chính Chưa làm được => Cái này là k đưa lên bản Golive được hay ntn",
+  "ket_qua": "Đã giải thích: cloud viết mã, kiểm và đẩy nhánh được; gộp và đưa lên Golive phải làm trên máy bạn.",
+  "loai_vd": "quyen",
+  "van_de": "Khóa vào máy chủ chỉ có trên máy bạn, bộ gộp chỉ chạy trên Windows.",
+  "giai_phap": "Giữ nguyên cách này cho an toàn. Muốn bỏ hẳn máy thì làm khóa riêng quyền hẹp, có bước bạn duyệt.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:01",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T21:01"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-toi-uu-git",
+  "luc": "2026-12-28T21:05",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Tôi cần bạn đề xuất tối ưu và sử dụng hiệu quả trên Git",
+  "ket_qua": "Đã đề xuất theo từng đợt. Đợt 1: GitHub tự kiểm, tự cất nhánh và gắn nhãn bản, cập nhật tài liệu.",
+  "loai_vd": "gioi_han",
+  "van_de": "Khóa nhánh chính của kho riêng tư cần gói GitHub trả phí.",
+  "giai_phap": "Làm Đợt 1 trước vì không tốn thêm tiền gói.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:05",
+  "tien_trinh": [
+   {
+    "ten": "Làm xong",
+    "luc": "2026-12-28T21:05"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-hoc-gio",
+  "luc": "2026-12-28T21:07",
+  "phien": "Cloud 28/12",
+  "kieu": "tu_hoc",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "Chạy bài kiểm trên máy để giờ quốc tế thì phần Chat báo hỏng oan",
+  "ket_qua": "Bộ chạy kiểm mới tự đặt giờ Việt Nam và dừng lại nếu máy thiếu dữ liệu múi giờ.",
+  "loai_vd": "kiem",
+  "van_de": "4 phép kiểm Chat hỏng dù phần mềm không lỗi.",
+  "giai_phap": "Gặp bài hỏng trên máy lạ thì kiểm giờ và môi trường trước khi sửa mã.",
+  "tham_chieu": [
+   {
+    "ten": "ban-cat/kiem_linux.py, nhánh viec/git-dot-1"
+   }
+  ],
+  "nguon": "tu_tim",
+  "nguon_ten": "Lúc chạy kiểm",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:07",
+  "tien_trinh": [
+   {
+    "ten": "Ghi lại",
+    "luc": "2026-12-28T21:07"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-kiem-380",
+  "luc": "2026-12-28T21:08",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "Bạn kiểm tra xem bản 3.8 đẩy local lên git oke chưa, kiểm tra và đẩy bản đó lên Golive và dùng cloud làm tiếp được chưa",
+  "ket_qua": "3.80 có đủ trên GitHub, kiểm trên cloud đạt hết (Msmile 4.876, An Cung 4.953, Trung tâm 178). Máy bạn đưa lên lúc 21:34.",
+  "loai_vd": "quyen",
+  "van_de": "Cloud không tự đưa lên được nên phải chờ phiên trên máy.",
+  "giai_phap": "Để máy bật tới khi bản lên xong.",
+  "ban": "3.80",
+  "ma": "a2ee07d",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:36",
+  "tien_trinh": [
+   {
+    "ten": "Kiểm trên cloud",
+    "luc": "2026-12-28T21:12"
+   },
+   {
+    "ten": "Lên Golive bản 3.80",
+    "luc": "2026-12-28T21:34"
+   },
+   {
+    "ten": "Kiểm trang chính sau khi lên",
+    "luc": "2026-12-28T21:36"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-loi-nho",
+  "luc": "2026-12-28T21:13",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "xong",
+  "hoi": "Sửa nhóm lỗi nhỏ",
+  "ket_qua": "Đã lên Golive bản 3.81. Sửa ghi kết quả gọi (chưa lưu mà vẫn mở lên đơn), báo cổng đối tác đang tắt, đổi ô lọc từ Mọi thành Tất cả.",
+  "loai_vd": "loi",
+  "van_de": "Lỗi ghi kết quả gọi nặng hơn mô tả ban đầu. Chữ Tất cả nhân viên bị cắt trên điện thoại, máy bạn mới phát hiện và sửa. Hai hình hướng dẫn Tồn kho, Nhật ký còn chữ cũ.",
+  "giai_phap": "Đổi chữ trên ô chọn thì phải đo trên điện thoại. Quá 16 ký tự là dễ bị cắt.",
+  "ma": "09ed16d",
+  "tham_chieu": [
+   {
+    "ten": "Bài kiểm trung_tam/kiem/bao_dung_kiem.py, 16 phép"
+   }
+  ],
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T22:17",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm trên cloud",
+    "luc": "2026-12-28T21:21"
+   },
+   {
+    "ten": "Gộp trên máy bạn",
+    "luc": "2026-12-28T21:49"
+   },
+   {
+    "ten": "Lên Golive bản 3.81",
+    "luc": "2026-12-28T22:17"
+   }
+  ],
+  "ban": "3.81"
+ },
+ {
+  "id": "cloud-2812-da-luong",
+  "luc": "2026-12-28T21:14",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Chia đa luồng xử lý",
+  "ket_qua": "Chạy hai luồng: một luồng sửa nhóm lỗi nhỏ, một luồng làm Đợt 1 về Git, mỗi luồng một nhánh.",
+  "loai_vd": "cho",
+  "van_de": "Hai nhánh trùng một đoạn ghi chú bàn giao, đã ghép tay.",
+  "giai_phap": "Tệp ghi chú dùng chung thì chỉ một luồng sửa.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:43",
+  "tien_trinh": [
+   {
+    "ten": "Chạy hai luồng",
+    "luc": "2026-12-28T21:14"
+   },
+   {
+    "ten": "Cả hai luồng làm xong",
+    "luc": "2026-12-28T21:43"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-git-dot-1",
+  "luc": "2026-12-28T21:22",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Nên làm trước Đợt 1 gồm mục 1, 2 và 4: tệp kiểm tự động trên Linux, viec.py tự đẩy nhánh và gắn nhãn, cập nhật CACH-LAM-VIEC.md",
+  "ket_qua": "Đã viết xong, GitHub tự kiểm đạt cả ba phần. Chưa gộp vào bản chính.",
+  "loai_vd": "kiem",
+  "van_de": "Lần chạy đầu hỏng 4 bộ do bài kiểm và máy GitHub, đã sửa. Bài kiểm Chat theo dự án chập chờn, đã sửa ở nhánh Sổ yêu cầu. Lệnh mới chưa thử trên Windows.",
+  "giai_phap": "Thử hai bài kiểm công cụ trên máy bạn, rồi mới gộp. Gom sửa rồi đẩy một lần vì mỗi lần tốn khoảng 18 phút GitHub.",
+  "ma": "viec/git-dot-1",
+  "tham_chieu": [
+   {
+    "ten": "Lần kiểm đạt gần nhất trên GitHub",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52321540729"
+   }
+  ],
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-28T21:43"
+   },
+   {
+    "ten": "GitHub tự kiểm đạt",
+    "luc": "2026-12-28T22:02"
+   },
+   {
+    "ten": "Sửa bài kiểm Chat chập chờn",
+    "luc": "2026-12-28T22:26"
+   },
+   {
+    "ten": "Thử trên máy bạn",
+    "luc": ""
+   },
+   {
+    "ten": "Gộp vào bản chính",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-len-theo-doi",
+  "luc": "2026-12-28T21:23",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "đẩy lên golive và theo dõi luôn xem có lỗi gì không",
+  "ket_qua": "3.80 lên lúc 21:34, 3.81 lên lúc 22:17. Trong lúc lên và ngay sau đó, trang chính không lần đo nào lỗi.",
+  "loai_vd": "gioi_han",
+  "van_de": "Claude không đăng nhập được CRM nên không tự xem được Sổ lỗi sau khi lên. Việc hẹn giờ quay lại kiểm cũng không chạy được.",
+  "giai_phap": "Phiên trên máy báo lỗi mới sau mỗi lần lên. Cloud đo trang chính 30 giây một lần, hỏng 3 phút liền thì báo.",
+  "ban": "3.81",
+  "ma": "09ed16d",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T22:18",
+  "tien_trinh": [
+   {
+    "ten": "Bản 3.80 lên Golive",
+    "luc": "2026-12-28T21:34"
+   },
+   {
+    "ten": "Bản 3.81 lên Golive",
+    "luc": "2026-12-28T22:17"
+   },
+   {
+    "ten": "Kiểm trang chính sau khi lên",
+    "luc": "2026-12-28T22:18"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-ngat-may",
+  "luc": "2026-12-28T21:45",
+  "phien": "Cloud 28/12",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Giờ tôi làm việc trên cloud oke chưa, ổn rồi thì ngắt kết nối vs local",
+  "ket_qua": "Viết mã và kiểm trên cloud đã ổn. Bản 3.81 đã lên xong nên tắt máy được.",
+  "loai_vd": "cho",
+  "van_de": "Tắt máy thì không bản nào lên được Golive, lịch tự chạy trên máy cũng dừng.",
+  "giai_phap": "Bản kế tiếp lên xong thì tắt máy được. Chỉ bật lại khi cần gộp và đưa lên.",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T22:18",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T21:45"
+   },
+   {
+    "ten": "Bản 3.81 lên xong, tắt máy được",
+    "luc": "2026-12-28T22:18"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-hoc-github",
+  "luc": "2026-12-28T21:55",
+  "phien": "Cloud 28/12",
+  "kieu": "tu_hoc",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "Nút Kiểm lại ngay đo cả ổ đĩa nên quá giờ trên máy GitHub",
+  "ket_qua": "Dời phần mềm cài sẵn của máy GitHub ra chỗ khác trước khi kiểm. Trung tâm từ 56/60 lên 60/60 bộ đạt.",
+  "loai_vd": "hieu",
+  "van_de": "Lúc đầu tôi đoán do máy yếu. Đo thử với 1 nhân vẫn chỉ 1,4 giây nên đoán sai.",
+  "giai_phap": "Đo để loại trừ trước khi kết luận, đừng sửa theo phỏng đoán.",
+  "tham_chieu": [
+   {
+    "ten": "Lần chạy hỏng",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52317991265"
+   },
+   {
+    "ten": "Lần chạy đạt",
+    "link": "https://github.com/thangtq92/crm-hai-phong/actions/runs/52320094895"
+   },
+   {
+    "ten": "trung_tam/may_o_dau.py, hàm ngoai_crm"
+   }
+  ],
+  "nguon": "tu_tim",
+  "nguon_ten": "Lúc chạy kiểm",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T22:02",
+  "tien_trinh": [
+   {
+    "ten": "Ghi lại",
+    "luc": "2026-12-28T22:02"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-hoc-chat",
+  "luc": "2026-12-28T21:56",
+  "phien": "Cloud 28/12",
+  "kieu": "tu_hoc",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "Bài kiểm Chat gửi sát mức chặn 60 tin một phút",
+  "ket_qua": "Giảm số tin thử từ 100 xuống 90, vẫn đủ ba trang để kiểm. Đạt 17/17.",
+  "loai_vd": "kiem",
+  "van_de": "Máy chạy nhanh thì bài kiểm tự chạm mức chặn gửi dồn và báo hỏng.",
+  "giai_phap": "Bài kiểm phải chừa khoảng cách với mọi mức giới hạn của phần mềm.",
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/chan_don.py, mức gửi tin"
+   }
+  ],
+  "nguon": "tu_tim",
+  "nguon_ten": "Lúc chạy kiểm",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "xong_luc": "2026-12-28T21:56",
+  "tien_trinh": [
+   {
+    "ten": "Ghi lại",
+    "luc": "2026-12-28T21:56"
+   }
+  ]
+ },
+ {
+  "id": "cloud-2812-so-yeu-cau",
+  "luc": "2026-12-28T22:12",
+  "phien": "Cloud 28/12",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tôi cần bạn làm màn hình quản lý các câu lệnh tôi đã trao đổi trên mỗi lần yêu cầu, và luôn có Cột: Kết quả thực hiện, Vấn đề gặp phải và Giải pháp tối ưu để theo dõi toàn bộ lịch sử trao đổi và Công việc bạn đã làm từ yêu cầu của tôi hoặc bạn tự học và tham chiếu ra để tôi biết. Nhớ tổ chức khoa học, logic, có báo cáo thống kê đầy đủ và dễ dùng cho tôi. Đưa vào chức năng cho Quản trị hệ thống tk quyetthang\nBổ sung lúc 22:18: Thêm nơi yêu cầu nguồn Chat hội thoại hay Doc hay ở đâu yêu cầu, thời điểm yêu cầu, thời gian hoàn thành, tiến trình, Bảng trang trí đẹp lên tí",
+  "ket_qua": "Làm màn Sổ yêu cầu này: nơi giao, lúc giao, lúc xong, tiến trình từng bước, lọc, tìm, báo cáo, tải bảng. Chỉ tài khoản quyetthang thấy.",
+  "loai_vd": "gioi_han",
+  "van_de": "Mới có các câu lệnh của phiên cloud ngày 28/12. Các phiên trước nằm trên máy bạn. Dòng mới chỉ hiện sau khi lên bản mới.",
+  "giai_phap": "Mọi phiên phải ghi sổ trước khi báo kết quả, có bài kiểm chặn dòng thiếu cột. Nhờ phiên trên máy ghi bù các ngày trước.",
+  "ma": "viec/so-yeu-cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tien_trinh": [
+   {
+    "ten": "Làm màn và báo cáo",
+    "luc": "2026-12-28T22:16"
+   },
+   {
+    "ten": "Kiểm trên cloud",
+    "luc": "2026-12-28T22:26"
+   },
+   {
+    "ten": "Gộp trên máy bạn",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 28/12",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2812-hoc-chuong",
+  "luc": "2026-12-28T22:21",
+  "xong_luc": "2026-12-28T22:26",
+  "kieu": "tu_hoc",
+  "nguon": "tu_tim",
+  "nguon_ten": "Lúc chạy kiểm",
+  "nhom": "kiem",
+  "tt": "xong",
+  "hoi": "Bài kiểm Chat theo dự án lúc đạt lúc hỏng",
+  "ket_qua": "Cho bài kiểm chờ chuông tối đa 5 giây. Sau khi sửa đạt 4 lần liền lúc máy bận và đạt trong lượt chạy trọn bộ.",
+  "loai_vd": "kiem",
+  "van_de": "Chuông được ghi ở luồng nền. Máy bận thì chuông tới chậm hơn câu trả lời, bài kiểm đọc sớm nên báo hỏng oan.",
+  "giai_phap": "Bài kiểm nào đọc kết quả của luồng nền thì phải chờ có hạn, không đọc ngay.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân",
+    "luc": "2026-12-28T22:21"
+   },
+   {
+    "ten": "Sửa và kiểm lại",
+    "luc": "2026-12-28T22:26"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/kiem/trao_doi_du_an_kiem.py"
+   },
+   {
+    "ten": "trung_tam/trao_doi_bao.py, luồng chat-sau"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 28/12",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2812-de-xuat-so",
+  "luc": "2026-12-28T22:24",
+  "xong_luc": "2026-12-28T22:27",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Còn có idea gì cho chức năng này hiệu quả bạn đề xuất thêm đi",
+  "ket_qua": "Đã đề xuất: giao việc ngay trên màn, chấm kết quả, cập nhật không chờ bản mới, tổng kết tuần, gom vấn đề lặp lại. Chưa làm mục nào.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Làm trước phần cập nhật không chờ bản mới và phần chấm Đạt, Làm lại. Bạn chọn thì mới làm.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T22:27"
+   }
+  ],
+  "tham_chieu": []
+ }
+]

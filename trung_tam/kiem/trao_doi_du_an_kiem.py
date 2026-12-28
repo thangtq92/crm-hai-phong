@@ -6,6 +6,7 @@ import os
 import secrets
 import sqlite3
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ns_chung import May  # noqa: E402
@@ -105,6 +106,11 @@ with May(8733) as m:
     kt('việc giao trong dự án cũng vậy, tổng số khớp', hai in vi('')[1] and hai not in vi(DA)[1] and cty['id'] in vi(DA)[1] and vi('')[0] == vi(DA)[0] + 1, (vi(''), vi(DA)))
     kt('mã dự án lạ không mở thêm gì', la.get(T + "tim?q=dua+hau&da=x'%20OR%201=1")[0] == 200 and P not in {t['p'] for t in la.get(T + 'tim?q=dua+hau&da=thu-nghiem')[1]['ds']})
     gui(a, hai, f"<@{ID['la']}> xem giúp")
+    # Chuông ghi ở luồng nền (trao_doi_bao, chat-sau): máy bận thì tới chậm hơn câu trả lời, nên chờ tối đa 5 giây
+    for _ in range(50):
+        if sql("SELECT 1 FROM tb_tin WHERE loai='nhac_ten' LIMIT 1"):
+            break
+        time.sleep(0.1)
     tb = sql("SELECT * FROM tb_tin WHERE loai='nhac_ten' ORDER BY id DESC LIMIT 1") if 'loai' in {r[1] for r in sql('PRAGMA table_info(tb_tin)')} else []
     kt('chuông không nêu tên nhóm của dự án', bool(tb) and 'Việc bên kia' not in str(tb) and 'một nhóm chat' in str(tb), tb)
     for t in ('a', 'la'):

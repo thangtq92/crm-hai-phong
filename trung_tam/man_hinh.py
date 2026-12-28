@@ -78,6 +78,7 @@ MAN = {
     'thong-bao': ('Thông báo của tôi', 'Tin mới và việc đang chờ bạn xử lý.', 'chuong', 'chat', '#d98a16'),
     'suc-khoe': ('Sức khỏe hệ thống', 'Máy chủ, tốc độ, kết nối và sao lưu đang chạy ra sao.', 'may', 'duong', '#1f9d6b'),
     'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
+    'so-yeu-cau': ('Sổ yêu cầu', 'Từng việc đã giao cho trợ lý phần mềm: kết quả, vấn đề gặp phải và cách làm tốt hơn.', 'chep', 'bang', '#2f62b5'),
     'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
 }
 # Google phải đọc được trang thì mới thấy lệnh đừng ghi lại (noindex), nên không cấm Google vào ở đây. Máy gom dữ liệu cho AI thì cấm hẳn

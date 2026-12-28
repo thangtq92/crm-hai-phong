@@ -1,0 +1,137 @@
+"""Sổ yêu cầu (màn #so-yeu-cau): mỗi câu lệnh chủ dự án giao cho Claude là một dòng, kèm Kết quả thực hiện, Vấn đề gặp phải, Giải pháp tối ưu, nguồn tham chiếu.
+
+Dữ liệu là các tệp trung_tam/nhat_ky_yeu_cau/<ngày>-<phiên>.json, mỗi phiên một tệp nên nhiều phiên ghi cùng lúc không trùng chỗ. Tệp đi theo gói mã, lên cùng bản mới.
+Cách ghi: trung_tam/nhat_ky_yeu_cau/DOC.md. Chỉ người trong NGUOI_XEM được đọc, Chủ hệ thống khác cũng không."""
+import collections
+import datetime as dt
+import functools
+import json
+import logging
+import os
+import re
+
+from . import so_loi, trao_doi
+from .nen import Loi, chuoi, lui_ngay, hom_nay, route, so_nguyen
+
+NOI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nhat_ky_yeu_cau')
+NGUOI_XEM = ('quyetthang',)  # tên đăng nhập; đổi sang kiểu email thì phần trước @ vẫn khớp
+KIEU = {'yeu_cau': 'Yêu cầu', 'hoi': 'Câu hỏi', 'tu_hoc': 'Claude tự học'}
+TT = {'xong': 'Xong', 'cho_len': 'Chờ lên bản', 'dang': 'Đang làm', 'cho_ban': 'Chờ bạn', 'vuong': 'Đang vướng'}
+NHOM = {'tinh_nang': 'Tính năng', 'sua_loi': 'Sửa lỗi', 'golive': 'Đưa lên Golive', 'cong_cu': 'Công cụ, kho mã', 'kiem': 'Kiểm thử', 'tu_van': 'Tư vấn, giải thích'}
+LOAI_VD = {'': 'Không có', 'quyen': 'Thiếu quyền', 'loi': 'Lỗi phần mềm', 'kiem': 'Bài kiểm sai', 'gioi_han': 'Giới hạn công cụ', 'hieu': 'Hiểu chưa đúng', 'cho': 'Phải chờ'}
+NGUON = {'claude': 'Chat Claude', 'doc': 'Tài liệu', 'slack': 'Slack', 'crm': 'Chat CRM', 'tu_tim': 'Claude tự tìm', 'khac': 'Nơi khác'}
+BAT_BUOC = ('id', 'luc', 'phien', 'kieu', 'nguon', 'nguon_ten', 'nhom', 'tt', 'hoi', 'ket_qua', 'van_de', 'giai_phap')
+CHU = {'hoi': 2000, 'ket_qua': 1500, 'van_de': 1000, 'giai_phap': 1000}
+MOI_TOI_DA = 100
+GIO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d')
+
+
+def _khong_dau(s):
+    return trao_doi.bo_dau(s.lower())
+
+
+def loi_dong(d):
+    """Câu nói dòng này sai chỗ nào, '' nếu đúng. Dùng khi đọc và trong bài kiểm, để không dòng nào thiếu cột."""
+    if not isinstance(d, dict):
+        return 'không phải một dòng'
+    if thieu := [k for k in BAT_BUOC if not isinstance(d.get(k), str) or not d[k].strip()]:
+        return 'thiếu ' + ', '.join(thieu)
+    if not GIO.fullmatch(d['luc']) or not re.fullmatch(r'[a-z0-9-]{3,40}', d['id']):
+        return 'sai kiểu giờ hoặc mã'
+    for k, ds in (('kieu', KIEU), ('nguon', NGUON), ('nhom', NHOM), ('tt', TT), ('loai_vd', LOAI_VD)):
+        if d.get(k, '') not in ds:
+            return f'{k} lạ: {d.get(k)}'
+    if dai := [k for k, n in CHU.items() if len(d[k]) > n]:
+        return 'dài quá: ' + ', '.join(dai)
+    if not isinstance(d.get('ban', ''), str) or not isinstance(d.get('ma', ''), str):
+        return 'ban, ma phải là chữ'
+    xong, buoc = d.get('xong_luc', ''), d.get('tien_trinh')
+    if (d['tt'] == 'xong') != bool(xong) or xong and (not isinstance(xong, str) or not GIO.fullmatch(xong) or xong < d['luc']):
+        return 'việc xong phải có xong_luc, không trước lúc giao; việc chưa xong thì không ghi'
+    if not isinstance(buoc, list) or not buoc or any(not isinstance(b, dict) or not isinstance(b.get('ten'), str) or not b['ten'] or b.get('luc') and not GIO.fullmatch(str(b['luc'])) for b in buoc):
+        return 'tien_trinh phải là [{ten, luc}], bước chưa làm thì luc để trống'
+    if (d['tt'] == 'xong') != all(b.get('luc') for b in buoc):
+        return 'việc xong thì mọi bước có giờ, việc chưa xong thì còn bước chưa làm'
+    if not re.match(r'https://|$', d.get('nguon_link', '')):
+        return 'nguon_link phải là https'
+    tc = d.get('tham_chieu', [])
+    if not isinstance(tc, list) or any(not isinstance(t, dict) or not isinstance(t.get('ten'), str) or not t['ten'] or not re.match(r'https://|$', t.get('link', '')) for t in tc):
+        return 'tham_chieu phải là [{ten, link https}]'
+    return 'tự học phải có nguồn tham chiếu' if d['kieu'] == 'tu_hoc' and not tc else ''
+
+
+@functools.lru_cache(1)
+def doc():
+    """Mọi dòng, mới nhất trước. Tệp chỉ đổi khi lên bản mới (phần mềm mở lại) nên đọc một lần là đủ."""
+    kq, da = [], set()
+    for ten in sorted(os.listdir(NOI)) if os.path.isdir(NOI) else []:
+        if not ten.endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(NOI, ten), encoding='utf-8') as f:
+                ds = json.load(f)
+        except (OSError, ValueError):
+            logging.warning('Sổ yêu cầu: không đọc được %s', ten)
+            continue
+        for d in ds if isinstance(ds, list) else []:
+            if (sai := loi_dong(d)) or d['id'] in da:
+                logging.warning('Sổ yêu cầu: bỏ một dòng trong %s, %s', ten, sai or 'trùng mã')
+                continue
+            da.add(d['id'])
+            kq.append({'loai_vd': '', 'xong_luc': '', 'nguon_link': '', 'ban': '', 'ma': '', 'tham_chieu': [], **d, '_tim': _khong_dau(' '.join(d[k] for k in (*CHU, 'phien', 'nguon_ten')) + ' ' + d.get('ban', ''))})
+    return sorted(kq, key=lambda d: (d['luc'], d['id']), reverse=True)
+
+
+def duoc_xem(u):
+    return bool(u) and u['vai_he_thong'] == 'chu' and u['ten_dang_nhap'].lower().partition('@')[0] in NGUOI_XEM
+
+
+def _phut(d):
+    return round((dt.datetime.fromisoformat(d['xong_luc']) - dt.datetime.fromisoformat(d['luc'])).total_seconds() / 60)
+
+
+def da_len(d):
+    """Dòng chờ lên đi cùng gói với phần mã của nó, nên đọc được nó trên máy chủ (có mã bản) nghĩa là đã lên."""
+    if d['tt'] != 'cho_len' or not so_loi.BAN:
+        return d
+    return {**d, 'tt': 'xong', 'tien_trinh': [{**b, 'xong': 1} for b in d['tien_trinh']]}
+
+
+def thong_ke(ds, nay):
+    """Số cho phần báo cáo. ds đã lọc theo kỳ nhưng chưa lọc theo trạng thái, để bấm ô nào số cũng khớp."""
+    dem = lambda k, ten: [{'khoa': m, 'ten': t, 'so': n} for m, t in ten.items() if (n := sum(d[k] == m for d in ds))]  # noqa: E731
+    ngay = collections.Counter(d['luc'][:10] for d in ds)
+    viec = [d for d in ds if d['kieu'] != 'tu_hoc']
+    lau = sorted(_phut(d) for d in viec if d['xong_luc'])
+    return {'tong': len(ds), 'viec': len(viec), 'xong': sum(d['tt'] == 'xong' for d in viec), 'phut': lau[len(lau) // 2] if lau else None, 'co_vd': sum(bool(d['loai_vd']) for d in ds),
+            'tt': dem('tt', TT), 'kieu': dem('kieu', KIEU), 'nguon': dem('nguon', NGUON), 'nhom': sorted(dem('nhom', NHOM), key=lambda r: -r['so']),
+            'loai_vd': sorted((r for r in dem('loai_vd', LOAI_VD) if r['khoa']), key=lambda r: -r['so']),
+            'ngay': [{'ngay': n, 'so': ngay[n]} for i in range(13, -1, -1) if (n := lui_ngay(i, nay)[:10])]}
+
+
+def loc(ds, q):
+    """Lọc theo loại, trạng thái, nhóm việc, loại vấn đề ('co' = có vấn đề) và chữ tìm không dấu."""
+    tim = _khong_dau(q.get('tim', '')).split()
+    return [d for d in ds if all(not q.get(k) or d[k] == q[k] or k == 'loai_vd' and q[k] == 'co' and d[k] for k in ('kieu', 'nguon', 'tt', 'nhom', 'loai_vd')) and all(t in d['_tim'] for t in tim)]
+
+
+def _ngay(v, ten):
+    if v and not re.fullmatch(r'\d{4}-\d\d-\d\d', v):
+        raise Loi(f'{ten} chưa đúng')
+    return v or ''
+
+
+@route('GET', '/tt/api/so-yeu-cau', vai=('chu',))
+def xem(x):
+    """?tu=&den=&kieu=&nguon=&tt=&nhom=&loai_vd=&tim=&trang=&moi= -> {ds, tong, trang, moi, tk, ten}. """
+    if not duoc_xem(x.user):
+        raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
+    tu, den = _ngay(x.q.get('tu'), 'Từ ngày'), _ngay(x.q.get('den'), 'Đến ngày')
+    q = {k: chuoi(x.q.get(k) or '', 80) for k in ('kieu', 'nguon', 'tt', 'nhom', 'loai_vd', 'tim')}
+    trang, moi = so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
+    if trang < 1 or not 1 <= moi <= MOI_TOI_DA:
+        raise Loi('Trang hoặc số dòng chưa đúng')
+    ky = [da_len(d) for d in doc() if (not tu or d['luc'][:10] >= tu) and (not den or d['luc'][:10] <= den)]
+    ds = loc(ky, q)
+    return {'ds': [{k: v for k, v in d.items() if k != '_tim'} for d in ds[(trang - 1) * moi:trang * moi]], 'tong': len(ds), 'trang': trang, 'moi': moi,
+            'tk': thong_ke(ky, hom_nay()), 'ten': {'kieu': KIEU, 'nguon': NGUON, 'tt': TT, 'nhom': NHOM, 'loai_vd': LOAI_VD}}

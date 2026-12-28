@@ -3,8 +3,8 @@ ten: Phần mềm có đang khỏe không
 hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có chuyện?
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
-man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+man: suc-khoe, so-loi, so-yeu-cau
+tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -214,6 +214,17 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 :::do
 Dòng chữ đầu màn màu xanh, không còn cảnh báo đang mở, Sổ lỗi không còn lỗi nào nhiều người gặp.
 :::
+
+## Sổ yêu cầu: việc đã giao cho Claude
+
+Chỉ người giao việc cho Claude thấy màn này. Mỗi câu lệnh là một dòng, luôn có nơi và lúc giao, lúc xong, [[Tiến trình]], [[Kết quả thực hiện]], [[Vấn đề gặp phải]] và [[Giải pháp tối ưu]].
+
+1. Hàng ô trên cùng cho biết việc nào xong, việc nào [[Chờ lên bản]] mới, việc nào [[Chờ bạn]] quyết.
+2. Khối [[Báo cáo]] cho biết việc thuộc nhóm nào, hay vướng vì đâu. Bấm vào một mục để lọc bảng bên dưới.
+3. Bấm một yêu cầu để đọc đủ, kèm nguồn tham chiếu. Dòng có nhãn [[Claude tự tìm]] là điều Claude tự tìm ra.
+4. [[Tải bảng]] lấy đúng phần đang lọc, mở được bằng Excel.
+
+Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
 
 ## CRM chịu được bao nhiêu người, bao nhiêu đơn
 

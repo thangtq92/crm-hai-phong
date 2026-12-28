@@ -56,6 +56,7 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `GET /tt/api/ns/...` danh sách nhân viên: mỗi người có thêm `du_an`: [tên dự án đang được mở].
 
 ## Bản đồ bộ não
+- `GET /tt/api/so-yeu-cau` (Chủ hệ thống và có tên trong `so_yeu_cau.NGUOI_XEM`, người khác 403) `?tu=&den=&kieu=&nguon=&tt=&nhom=&loai_vd=&tim=&trang=&moi=` (`loai_vd=co` là mọi dòng có vấn đề, `moi` tối đa 100) → `{ds, tong, trang, moi, tk, ten}`. `ds` mỗi dòng: `id, luc, xong_luc, phien, nguon, nguon_ten, nguon_link, tien_trinh:[{ten, luc}], kieu, nhom, tt, hoi, ket_qua, loai_vd, van_de, giai_phap, ban, ma, tham_chieu:[{ten, link}]`. `tk` chỉ lọc theo ngày: `tong, viec, xong, co_vd, phut` (số phút mức giữa từ lúc giao tới lúc xong), các nhóm `[{khoa, ten, so}]`, `ngay` 14 ngày. Dữ liệu và cách ghi: `trung_tam/nhat_ky_yeu_cau/DOC.md`.
 - `GET /tt/api/bo-nao` (Chủ hệ thống, Giám đốc) danh sách bản đồ người đó được xem và tình trạng cập nhật. `GET /tt/api/bo-nao/xem?ma=` nội dung một bản. `POST /tt/api/bo-nao/cap-nhat` ghi yêu cầu đọc lại, đang chờ thì giữ yêu cầu cũ.
 - Giám đốc chỉ thấy bản đồ của dự án mình, không có đường dẫn bản gốc. Bản đồ công ty chỉ Chủ hệ thống thấy.
 - Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên, công cụ để ngoài kho mã. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
