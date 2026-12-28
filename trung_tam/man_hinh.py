@@ -75,7 +75,10 @@ MAN = {
     'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
 }
 # Google phải đọc được trang thì mới thấy lệnh đừng ghi lại (noindex), nên không cấm Google vào ở đây. Máy gom dữ liệu cho AI thì cấm hẳn
-CAM_MAY = ('GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Bytespider', 'PerplexityBot', 'Amazonbot', 'AhrefsBot', 'SemrushBot', 'MJ12bot')
+# Lời đề nghị cho máy biết điều. Chặn thật nằm ở cua_vao.py
+CAM_MAY = ('GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'CCBot', 'Google-Extended', 'Applebot-Extended', 'Bytespider', 'PerplexityBot', 'Perplexity-User',
+           'Amazonbot', 'meta-externalagent', 'meta-externalfetcher', 'FacebookBot', 'cohere-ai', 'Diffbot', 'ImagesiftBot', 'omgili', 'Timpibot', 'YouBot', 'DeepSeekBot', 'MistralAI-User', 'PetalBot',
+           'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'DataForSeoBot')
 ROBOTS = ''.join(f'User-agent: {b}\nDisallow: /\n\n' for b in CAM_MAY) + 'User-agent: *\nDisallow: /*/api/\n'
 _LINK = re.compile(r'/([a-z][a-z0-9-]{1,30})/([a-z][a-z0-9-]{1,30})')
 

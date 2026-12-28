@@ -17,8 +17,9 @@ with May(8728) as m:
         ctypes.windll.kernel32.SetProcessAffinityMask(ctypes.c_void_p(int(m.p._handle)), ctypes.c_size_t(3))
     else:
         os.sched_setaffinity(m.p.pid, set(sorted(os.sched_getaffinity(0))[:2]))
+    TRINH_DUYET = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0'}
     NHA = {'X-Forwarded-For': '198.51.100.7'}
-    vao = lambda ten, mk, ip: Nguoi(m.cong).goi('POST', '/tt/api/vao', {'ten_dang_nhap': ten, 'mat_khau': mk}, {'X-Forwarded-For': ip})
+    vao = lambda ten, mk, ip: Nguoi(m.cong).goi('POST', '/tt/api/vao', {'ten_dang_nhap': ten, 'mat_khau': mk}, {'X-Forwarded-For': ip, **TRINH_DUYET})
     m.kt('nơi mới vào được lúc bình thường', vao('a', m.mk, NHA['X-Forwarded-For'])[0] == 200)
     a = m.nguoi('a')
 

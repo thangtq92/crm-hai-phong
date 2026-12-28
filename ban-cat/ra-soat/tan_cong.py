@@ -15,6 +15,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bao_mat as B  # noqa: E402
+import cua_la  # noqa: E402
+import ket_qua  # noqa: E402
 from bao_mat import Nguoi, goi, ok, song  # noqa: E402
 
 AC = '/an-cung/api/'
@@ -265,6 +267,7 @@ def main():
         thua_truong(may, chu, n1, n2, c)
         san = nguoi_ngoai(may, chu, n1, n2, d, rt, dau)
         di_dang(may, chu, d, rt, rt_da, san)
+        cua_la.ke_do(B, chu, n1, d)
         ngat_giua_chung(may, c, don)
     finally:
         may.dung()
@@ -272,6 +275,7 @@ def main():
         print('ĐẠT  ' if dat else f'HỎNG  {ma}', ten, '' if dat else '| ' + ct)
     hong = sum(not k[0] for k in B.kq)
     print(f'\n{len(B.kq) - hong} đạt, {hong} hỏng, {time.time() - t0:.0f} giây')
+    ket_qua.luu('tan_cong', may.goc, B.kq)
     sys.exit(min(hong, 100))
 
 

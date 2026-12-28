@@ -178,6 +178,8 @@ def khoi_tao():
         for uid, ct, luc in c.execute("SELECT tai_khoan_id,chi_tiet,MAX(luc) FROM nhat_ky WHERE viec='Đăng nhập' AND chi_tiet LIKE 'Từ máy %' AND luc>? AND tai_khoan_id IN(SELECT id FROM tai_khoan) GROUP BY 1,2",
                                       (lui_ngay(90),)).fetchall():
             c.execute('INSERT OR REPLACE INTO dia_chi_quen VALUES(?,?,?)', (uid, _dau(ct[len('Từ máy '):]), luc))
+    # Nơi chưa có tài khoản nào thì dùng dạng băm mới ngay, không phải chờ
+    c.execute("INSERT OR IGNORE INTO rieng VALUES('mk_nang_tu',CASE WHEN EXISTS(SELECT 1 FROM tai_khoan) THEN ? ELSE '' END)", (lui_ngay(-MK_CHO),))
 
 
 def khoa_rieng():
@@ -237,18 +239,43 @@ def so_nguyen(v, ten='Mã'):
     return n
 
 
-_BAM = threading.Semaphore(4)  # băm tốn 16 MB và 50 ms mỗi lần
+# Mật khẩu: scrypt N=2^14, r=8, p=5, mức OWASP cho máy có ít bộ nhớ (16 MB, khoảng 0,25 giây mỗi lần). Dạng cũ, giống lõi dự án, là p=1: '<muối>$<băm>'.
+# Dạng mới ghi kèm độ khó: 's14.8.5$<muối>$<băm>'. Bản phần mềm cũ không đọc được dạng mới, nên chỉ bắt đầu ghi dạng mới sau MK_CHO ngày kể từ lần đầu chạy bản này:
+# trong những ngày đó có phải quay về bản cũ thì cũng không ai bị khóa ngoài. Mật khẩu cũ tự đổi sang dạng mới ở lần đăng nhập đúng kế tiếp.
+_BAM, MK_MOI, MK_CHO = threading.Semaphore(4), 's14.8.5', 7
 
 
-def bam_mk(pw, salt=None):
-    """Cùng định dạng với bam_mk trong lõi dự án."""
-    salt = salt or secrets.token_hex(16)
+def _scrypt(pw, muoi, p):
+    return hashlib.scrypt(pw.encode(), salt=bytes.fromhex(muoi), n=16384, r=8, p=p).hex()
+
+
+def mk_da_nang():
+    r = db().execute("SELECT gia_tri FROM rieng WHERE khoa='mk_nang_tu'").fetchone()
+    return bool(r) and r[0] <= bay_gio()
+
+
+def bam_mk(pw, moi=None):
+    """moi: True ghi dạng mới, bỏ trống thì theo ngày bắt đầu."""
+    muoi = secrets.token_hex(16)
     with _BAM:
-        return salt + '$' + hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
+        return f'{MK_MOI}${muoi}${_scrypt(pw, muoi, 5)}' if (mk_da_nang() if moi is None else moi) else f'{muoi}${_scrypt(pw, muoi, 1)}'
 
 
 def dung_mk(pw, luu):
-    return bool(luu) and secrets.compare_digest(bam_mk(pw, luu.split('$')[0]), luu)
+    """Luôn tốn thời gian như nhau dù mật khẩu lưu dạng cũ hay mới: đo thời gian không đoán được tên nào có thật."""
+    o = (luu or '').split('$')
+    moi = len(o) == 3 and o[0] == MK_MOI
+    if not moi and len(o) != 2:
+        return False
+    with _BAM:
+        bam = _scrypt(pw, o[-2], 5 if moi else 1)
+        if not moi:
+            _scrypt(pw, o[-2], 4)
+    return secrets.compare_digest(bam, o[-1])
+
+
+def mk_can_doi(luu):
+    return not luu.startswith(MK_MOI + '$') and mk_da_nang()
 
 
 def khong_dau(s):

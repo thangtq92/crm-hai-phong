@@ -4,7 +4,7 @@ hoi: Muốn đổi cách báo tin, giờ làm, thời gian tự đăng xuất th
 tom: Một màn cho mọi quy định chung. Đổi là lưu ngay, và luôn xem lại được ai đã đổi gì.
 ai: giam_doc
 man: cai-dat-ht
-tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js
+tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js, trung_tam/web/js/cua-vao.js, trung_tam/api_cua_vao.py
 tiep: thong-bao, tai-khoan-du-an, suc-khoe-he-thong
 ---
 Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đăng nhập quá lâu thì người lạ ngồi vào máy là xem được khách. Màn này chỉnh những quy định như vậy cho cả công ty.
@@ -20,7 +20,7 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 | [[Trang của tôi]] | Xóa dữ liệu mẫu ở trang đầu và bảng vinh danh, sửa câu của ngày |
 | [[Trợ lý]] | Bật tắt [Trợ lý nhắc việc](tro-ly-van-phong) cho công ty, từng dự án |
 | [[Giờ làm]] | Xem ca làm, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
-| [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu |
+| [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu, chặn truy cập từ nước ngoài |
 | [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |
 | [[Sao lưu]] | Gửi bản sao lên Google Drive, xóa dữ liệu mẫu |
 
@@ -59,6 +59,27 @@ Rút ngắn thời gian tự đăng xuất có tác dụng ngay với người �
 
 :::vi-du
 Văn phòng dùng chung máy: chọn tự đăng xuất sau {{trung_tam/cai_dat_ht.py:CHON[phien_gio][2][0]}} giờ. Mỗi người một máy riêng: để {{trung_tam/cai_dat_ht.py:MAC_DINH[phien_gio]}} giờ như ban đầu là đủ.
+:::
+
+## Chặn truy cập lạ
+
+Cuối mục [[Đăng nhập và bảo mật]] có khung [[Chặn truy cập lạ]]. Khách và nhân viên của mình ở Việt Nam, nên người lạ gõ cửa từ nước khác gần như chắc chắn không phải khách.
+
+| [[Truy cập từ ngoài Việt Nam]] | Có tác dụng gì |
+|---|---|
+| [[Tắt]] | Không xét người dùng đang ở nước nào |
+| [[Chỉ ghi lại]] | Chưa chặn ai, chỉ đếm. Đây là mức ban đầu |
+| [[Chặn]] | Người ở nước ngoài chỉ thấy một trang từ chối, không thấy cả trang đăng nhập |
+
+Nên để [[Chỉ ghi lại]] vài ngày, xem khối Bảo mật hôm nay ở [Sức khỏe hệ thống](suc-khoe-he-thong) có ai của mình bị tính là nước ngoài không, rồi mới chọn [[Chặn]]. CRM không cho bật Chặn khi chính bạn đang ở ngoài Việt Nam, để bạn không tự khóa mình.
+
+- **Có người đi công tác nước ngoài**: ở dòng [[Đi công tác nước ngoài]] bấm [[Mở cho một người]], chọn người và số ngày. Hết hạn thì tự đóng.
+- **Đối tác ở nước ngoài cần vào**: thêm địa chỉ mạng của họ ở dòng [[Địa chỉ luôn cho qua]].
+- **Có nơi phá liên tục**: thêm địa chỉ đó ở dòng [[Địa chỉ bị chặn tay]].
+- **[[Máy quét và máy AI]]**: nên luôn bật. Link CRM gửi qua Facebook, Zalo vẫn hiện ảnh xem trước.
+
+:::luu-y
+Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM tính là đang ở nước đó và bắt đăng nhập lại. Bảo họ tắt đi là vào được.
 :::
 
 ## Giờ làm và chấm công

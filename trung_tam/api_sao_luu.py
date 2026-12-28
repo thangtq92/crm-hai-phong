@@ -149,7 +149,11 @@ def khoa(x):
     try:
         with tempfile.TemporaryDirectory(prefix='tam-sao-', dir=os.path.dirname(K.KHOA)) as t:
             K.openssl('req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-days', '7300', '-subj', '/CN=CRM sao luu', '-addext', 'keyUsage=keyEncipherment,dataEncipherment', '-keyout', t + '/k', '-out', t + '/c')
-            K.openssl('pkcs12', '-export', '-inkey', t + '/k', '-in', t + '/c', '-out', t + '/p', '-passout', 'stdin', vao=mk.encode() + b'\n')
+            dong = lambda *them: K.openssl('pkcs12', '-export', *them, '-inkey', t + '/k', '-in', t + '/c', '-out', t + '/p', '-passout', 'stdin', vao=mk.encode() + b'\n')
+            try:
+                dong('-iter', '200000')  # mặc định chỉ 2048 vòng: ai lấy được tệp khóa thì dò mật khẩu nhanh gấp trăm lần
+            except K.Hong:  # OpenSSL đời cũ không có tham số này
+                dong()
             with open(t + '/p', 'rb') as f:
                 pfx = base64.b64encode(f.read()).decode()
             os.chmod(t + '/c', 0o600)

@@ -20,7 +20,7 @@ def thu(proxy):
 
         def goi(m, d, b=None, **h):
             c = http.client.HTTPConnection('127.0.0.1', port, timeout=20)
-            c.request(m, d, json.dumps(b) if b is not None else None, {'X-CRM': '1', 'Content-Type': 'application/json', **{k.replace('_', '-'): v for k, v in h.items()}})
+            c.request(m, d, json.dumps(b) if b is not None else None, {'X-CRM': '1', 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0', **{k.replace('_', '-'): v for k, v in h.items()}})
             r = c.getresponse(); t = json.loads(r.read()); c.close()
             return r.status, t, (r.headers.get_all('Set-Cookie') or [''])[-1]  # cookie phiên luôn đứng cuối, trước nó là cookie nhận ra máy
         try:

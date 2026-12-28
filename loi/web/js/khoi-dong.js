@@ -35,11 +35,12 @@ const manDau = ds => { const sale = App.meta.users.find(u => u.id === App.me.id)
 
 /* Gọi Trung tâm: cùng địa chỉ nhưng nằm ngoài tiền tố của dự án */
 const trungTam = async (duong, than) => {
+  if (!than) camLai.xem('/tt/api/' + duong);
   let r, d;
   try { r = await fetch('/tt/api/' + duong, { signal: AbortSignal.timeout(15000), ...(than ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(than) } : {}) }); }
   catch { throw new Error(loiMang()); }
   try { d = await r.json(); } catch { if (r.ok) throw new Error(loiMang()); d = {}; }
-  if (!r.ok) throw new Error(d.loi || 'Có lỗi, thao tác chưa được lưu');
+  if (!r.ok) { const e = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status }); if (!than && r.status === 403) camLai.ghi('/tt/api/' + duong, e); throw e; }
   return d;
 };
 

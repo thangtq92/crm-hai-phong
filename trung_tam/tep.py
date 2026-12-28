@@ -18,7 +18,7 @@ def _nap(ten, tep):
     return m
 
 
-goi, nhan = _nap('goi_giao_dien', 'goi.py'), _nap('nhan_cong_ty', 'nhan.py')  # nhan đọc tên do goi_thue đặt lúc nạp
+goi, nhan, dau_vet = _nap('goi_giao_dien', 'goi.py'), _nap('nhan_cong_ty', 'nhan.py'), _nap('dau_vet', 'dau_vet.py')  # nhan đọc tên do goi_thue đặt lúc nạp
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 MIME, MAI, HOI_LAI = goi.MIME, goi.MAI, goi.HOI_LAI

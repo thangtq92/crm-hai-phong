@@ -93,6 +93,19 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 - `GET /tt/api/tb/may` → `{khoa}`; `POST tb/may {dau}` đăng ký máy này, `tb/may/bo {dau}`, `tb/may/thu` (5 giây sau gửi tin thử cho chính mình). Chỉ nhận địa chỉ của dịch vụ đẩy tin đã biết.
 - Trong trang: `App.BM.ting()` kêu, `App.BM.the({khoa, tieu, nd, noi, gap, lau, nut})` hiện thẻ. Màn mới cần báo thì dùng hai hàm này, đừng tự vẽ.
 
+## Chặn truy cập lạ (28/12)
+Mọi lượt gọi đi qua `cua_vao.xet` trước khi làm gì khác (gọi từ `may_chu.H`), xong thì `cua_vao.sau` đếm hành vi. Gọi thẳng 127.0.0.1 không qua Caddy thì không xét.
+- Nước của một địa chỉ: `dai_nuoc.nuoc(ip)` → `('trong'|'nha'|'ngoai', mã nước)`. Dữ liệu là `trung_tam/dai-nuoc.dat`, làm bằng `python -X utf8 ban-cat/dai-viet-nam.py <delegated-apnic-latest>`. Thiếu hoặc hỏng tệp thì phần theo nước tự tắt. Bảng chỉ có châu Á, Thái Bình Dương; địa chỉ không có trong bảng tính là nước ngoài. Nên làm lại mỗi quý.
+- Mức nằm ở `cai_dat_ht`: `chan_nuoc` 0 tắt, 1 chỉ ghi lại (mặc định), 2 chặn; `chan_may` 0 hoặc 1. Bật 2 mà người bấm đang ở nước ngoài thì từ chối.
+- API, chỉ Chủ hệ thống (`api_cua_vao.py`): `GET /tt/api/cua-vao` cài đặt và danh sách; `POST .../them {loai: cho|cam, dai, ngay, ghi, chac}` (409 khi dải có người của mình, gửi lại `chac: true`); `POST .../cong-tac {tk, ngay, ghi}`; `POST .../bo {loai, id}`; `POST .../mo-khoa {ip}`; `GET .../hom-nay[?ma=]` số của khối Bảo mật, `ma` là mã người bị chặn đọc cho quản trị.
+- Đường bên ngoài gọi được khi chưa đăng nhập: `/healthz` (mọi nơi, mọi máy), thẻ xem trước link cho Facebook, Zalo, Slack, Telegram (`/`, `/admin`, `/<khu>/<màn>`, ảnh `/tt/img/xem-*.jpg`), `robots.txt`, trang đăng nhập và gói của nó. Thêm đường mới cho máy ngoài gọi vào (webhook) thì phải khai ở `may_chu` và thêm phép thử vào `cua_vao_kiem.py`.
+- Tệp giao diện: chưa đăng nhập chỉ nhận đúng các tệp mà `tep.cong_khai` cho. Gói gửi đi đã bỏ chú thích (`loi/crm/gon_ma.py`); màn mới không phải làm gì thêm.
+- Phân loại lượt bị từ chối cho Sức khỏe: `an_ninh.loai()`. Người đã đăng nhập gặp 403 là `cam_nha`, không tính đáng ngờ trừ khi thử từ `an_ninh.QUET` đường khác nhau trong một giờ. Đường nào thì xem bảng `tu_choi`.
+- Giao diện: `api.get` gặp 403 thì không hỏi lại đường đó nữa cho tới khi đổi màn; `App.nhip` dừng hẳn. Màn mới có hẹn giờ hỏi lại thì dùng `App.nhip`, đừng tự `setInterval`.
+- `bat_thuong.py`: đếm hồ sơ mở, dòng danh sách, dòng xuất của từng người mỗi ngày, gấp 4 lần ngày thường của chính họ thì báo Chủ. Mức ở `SAN`, `LAN`. Đường mở hồ sơ mới thì thêm vào `MO`.
+- Tệp Excel trả bằng `Tep` tự có trang "Nguồn tệp" (`loi/crm/dau_vet.py`), không phải làm gì thêm. Tệp mẫu để điền đặt tên bắt đầu bằng `mau-` thì không đóng dấu.
+- Mật khẩu: `nen.bam_mk`, `nen.dung_mk`. Dạng mới (scrypt p=5) bắt đầu được ghi `nen.MK_CHO` ngày sau lần chạy đầu của bản này, để trong những ngày đó còn quay về bản cũ được.
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 

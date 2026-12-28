@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import an_ninh, du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import an_ninh, bat_thuong, du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -82,7 +82,7 @@ def mo():
     c.row_factory = sqlite3.Row
     c.execute('PRAGMA journal_mode=WAL')
     c.execute('PRAGMA synchronous=OFF')
-    c.executescript(SCHEMA + an_ninh.SCHEMA + giam_sat.SCHEMA)
+    c.executescript(SCHEMA + an_ninh.SCHEMA + bat_thuong.SCHEMA + giam_sat.SCHEMA)
     return c
 
 
@@ -102,6 +102,7 @@ def ghi(c):
                 r = [r[0] + cu['lan'], r[1] + cu['tong'], max(r[2], cu['lau']), r[3] + cu['hong'], _cong_o(r[4], json.loads(cu['o']))]
             c.execute('INSERT OR REPLACE INTO duong VALUES(?,?,?,?,?,?,?,?)', (*k, r[0], round(r[1], 1), round(r[2], 1), r[3], json.dumps(r[4])))
         an_ninh.ghi(c, *a)
+        bat_thuong.ghi(c)
         giam_sat.ghi(c)
         c.execute('COMMIT')
     except BaseException:
@@ -262,6 +263,7 @@ def _vong():
                 c.execute('INSERT OR REPLACE INTO may VALUES(?,?,?,?,?,?)', (bay_gio()[:16], m['cpu'], m['ram'], m['dia'], m['trao'], json.dumps(m['them'])))
             try:
                 giam_sat.phut(c, m, lan)
+                bat_thuong.bao(c)
             except Exception:  # noqa: BLE001 - cảnh báo hỏng thì số đo vẫn phải ghi tiếp
                 logging.warning('Vòng giám sát bị lỗi', exc_info=True)
             luc_h, h = doc_kiem(c, 'https')
@@ -272,7 +274,7 @@ def _vong():
                 luu_kiem(c, 'du_lieu', kiem_du_lieu())
                 luu_kiem(c, 'dung_luong', giam_sat.dung_luong())
                 giam_sat.don(c)
-                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('may', 'luc')):
+                for b, cot in (('duong', 'gio'), ('an_ninh', 'gio'), ('tu_choi', 'gio'), ('luu_luong', 'gio'), ('may', 'luc'), ('xem_nhieu', 'ngay')):
                     c.execute(f'DELETE FROM {b} WHERE {cot}<?', (lui_ngay(GIU)[:13],))
             if lan % 60 == 1:
                 _do_ma_nen()
@@ -399,6 +401,7 @@ def soi(x, c, toc, may):
     # Bảo mật
     for m in an_ninh.muc_kiem(c, lui_ngay(1)[:13]):
         them('bao_mat', *m)
+    them('bao_mat', *bat_thuong.dong_kiem(c))
     tk = tk_mo()
     chu = [t['ten'] for t in tk if t['vai_he_thong'] == 'chu']
     them('bao_mat', 'canh' if len(chu) > SO_CHU else 'tot', 'Tài khoản Chủ hệ thống', f'{len(chu)} người có toàn quyền', f'Giữ tối đa {SO_CHU} người, còn lại hạ xuống Quản lý dự án.', 'nhan-su')

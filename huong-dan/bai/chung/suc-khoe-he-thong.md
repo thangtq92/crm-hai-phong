@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi
-tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py
+tep: trung_tam/web/js/suc-khoe.js, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -100,6 +100,16 @@ Trên mỗi thẻ, đọc theo thứ tự:
 :::luu-y
 Thẻ Google Drive không có số lượt gọi vì chạy theo lịch riêng. Claude AI chỉ chạy khi có khách nhắn, nên lâu không có lượt nào vẫn có thể bình thường.
 :::
+
+## Hôm nay CRM đã chặn những ai
+
+Khối [[Bảo mật hôm nay]] chỉ Chủ hệ thống thấy. Ba số ở đầu là lượt đã chặn, lượt của máy quét và máy AI, lượt từ ngoài Việt Nam. Vài chục lượt mỗi ngày là bình thường: máy trên mạng tự đi gõ cửa mọi trang web, không riêng CRM.
+
+- [[Địa chỉ đáng ngờ nhất]]: bấm [[Chặn]] để chặn 30 ngày. Dòng ghi Từng có người của mình đăng nhập thì hỏi nhân viên trước, thường chỉ là gõ sai mật khẩu.
+- [[Người trong công ty mở phần chưa có quyền]]: màn hình hỏi thừa, không phải tấn công. Số này lớn thì gửi kỹ thuật sửa.
+- [[Có người báo bị chặn?]]: người bị chặn đọc cho bạn mã 8 ký tự trên màn của họ. Gõ mã vào đây để biết họ ở đâu, vì sao bị chặn, rồi mở khóa.
+
+CRM còn tự để ý khi một tài khoản bỗng mở hoặc xuất nhiều dữ liệu hơn hẳn mọi ngày của chính người đó. Lúc đó Chủ hệ thống nhận chuông. Có thể là việc thật, nên hỏi trước khi khóa. Tệp Excel tải từ CRM có thêm trang [[Nguồn tệp]] ghi ai xuất, lúc nào.
 
 ## Khi có vàng hoặc đỏ
 

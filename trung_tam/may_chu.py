@@ -16,7 +16,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 
@@ -378,6 +378,9 @@ class H(BaseHTTPRequestHandler):
         if x.dat_may:
             self.phien_moi = [self.cookie_may(x.dat_may), *self.phien_moi]
         if isinstance(kq, Tep):
+            if kq.mime == tep.dau_vet.XLSX and u:
+                kq.data, so = tep.dau_vet.dong(kq.data, u['ten'], 'Trung tâm')
+                bat_thuong.xuat(u['id'], so)
             kieu = 'inline' if kq.xem else 'attachment'
             return self.tra(200, kq.data, kq.mime, [('Content-Disposition', f"{kieu}; filename*=UTF-8''" + quote(kq.name))], kq.giu)
         self.tra(200, json.dumps(kq if kq is not None else {'ok': True}, ensure_ascii=False, separators=(',', ':')).encode())
@@ -433,6 +436,9 @@ class H(BaseHTTPRequestHandler):
                 return self.loi(504, 'Dự án trả lời quá lâu, thử lại sau')
             except (OSError, http.client.HTTPException):
                 return self.dang_tat(ma, la_trang, method == 'POST')
+            dong = r.headers.get('X-HP-Dong') or ''
+            if r.status == 200 and (method == 'GET' or dong):
+                bat_thuong.qua(u['id'], ma, sau, q, int(dong) if dong.isdecimal() else 0)
             self.tra_tiep(m, c, r)
             if method == 'POST' and r.status == 200 and sau.startswith(('/api/dv/hm', '/api/nhan_vien')) and du_an.loai(ma) == 'dich_vu':
                 viec_dv.thu(ma, u['id'])  # hạng mục vừa đổi thì phiếu giao việc theo ngay, không đợi vòng nền

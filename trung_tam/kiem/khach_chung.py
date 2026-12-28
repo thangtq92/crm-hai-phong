@@ -15,7 +15,7 @@ class Nguoi:
 
     def goi(self, m, d, b=None, tho=False, **h):
         c = http.client.HTTPConnection('127.0.0.1', self.cong, timeout=60)
-        c.request(m, d, json.dumps(b or {}) if m == 'POST' else None, {'X-CRM': '1', 'Cookie': self.ck, 'X-Forwarded-For': '203.0.113.9', 'X-Forwarded-Proto': 'https', **h})
+        c.request(m, d, json.dumps(b or {}) if m == 'POST' else None, {'X-CRM': '1', 'Cookie': self.ck, 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0', 'X-Forwarded-For': '203.0.113.9', 'X-Forwarded-Proto': 'https', **h})
         r = c.getresponse()
         chu = r.read()
         for v in r.headers.get_all('Set-Cookie') or []:

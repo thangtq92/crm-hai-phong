@@ -92,9 +92,16 @@ const demMan = () => { try { return JSON.parse(nho.lay('hay-mo')) || {}; } catch
 const ghiMan = k => { const d = demMan(); d['#' + k] = (d['#' + k] || 0) + 1; if (d['#' + k] > 60) for (const i in d) d[i] = Math.floor(d[i] / 2); nho.dat('hay-mo', JSON.stringify(d)); };
 
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
+/* Đường đọc số mà máy chủ đã từ chối: các vòng tự hỏi lại dừng luôn, không gọi mãi. Từ chối vì vai trò thì đổi tham số cũng vậy nên nhớ cả đường;
+   từ chối vì đúng khách, đơn đó không phải của mình thì chỉ nhớ đúng địa chỉ đã gọi. Đổi màn, bấm Thử lại hay vừa lưu gì đó thì quên hết và được hỏi lại */
+const camLai = { url: new Map(), quen() { camLai.url.clear(); }, VAI: /chưa được (?:mở chức năng|cấp vào dự án)/,
+  xem(u) { const e = camLai.url.get(u) || camLai.url.get(u.split('?')[0] + '?*'); if (e) throw Object.assign(new Error(e.message), { ma: 403, duong: e.duong, da_hoi: true }); },
+  ghi(u, e) { if (camLai.url.size > 200) camLai.quen(); camLai.url.set(camLai.VAI.test(e.message) ? u.split('?')[0] + '?*' : u, e); } };
+addEventListener('hashchange', camLai.quen); document.addEventListener('click', e => { if (e.target.closest?.('[data-thu-lai]')) camLai.quen(); }, true);
 const _lan = new Map();
 const api = {
   async _goi(path, opt) {
+    if (!opt) camLai.xem(path);
     let r, chu;
     const goi = async () => { chu = null; r = await fetch((path.startsWith('/tt/') ? '' : GOC) + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
@@ -103,7 +110,7 @@ const api = {
     /* Chữ trả về phải đọc trọn: đứt giữa chừng thì báo ở trên, không bao giờ coi là dữ liệu rỗng */
     let d = {}; try { if (chu) d = JSON.parse(chu); } catch { if (r.ok) throw Object.assign(new Error('Máy chủ trả lời chưa đúng. Bấm Thử lại'), { ma: 502, duong: path.split('?')[0] }); }
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
-    if (!r.ok) { const l = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status, duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
+    if (!r.ok) { const l = Object.assign(new Error(d.loi || 'Có lỗi, thao tác chưa được lưu'), { ma: r.status, duong: path.split('?')[0] }); if (!opt && l.ma === 403) camLai.ghi(path, l); window.baoLoi?.(l); throw l; }
     return d;
   },
   get(path, q = {}) {
@@ -117,7 +124,7 @@ const api = {
     /* Mã lượt: chưa rõ lượt trước đã lưu chưa mà bấm lại đúng lệnh đó thì gửi cùng mã, máy chủ (loi/crm/mot_lan.py) trả kết quả cũ thay vì ghi thêm */
     const chu = JSON.stringify(body), o = path + chu, cu = _lan.get(o), lan = cu && Date.now() - cu.luc < 5e5 ? cu : { ma: Date.now().toString(36) + Math.random().toString(36).slice(2, 12), luc: Date.now() };
     return api._goi(path, { ...them, method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1', 'X-Lan': lan.ma }, body: chu })
-      .then(d => { _lan.delete(o); return d; }, e => { if (e.mang || e.ma >= 502) { _lan.set(o, lan); if (_lan.size > 20) _lan.delete(_lan.keys().next().value); } else _lan.delete(o); throw e; }).finally(() => _kho.clear());
+      .then(d => { _lan.delete(o); return d; }, e => { if (e.mang || e.ma >= 502) { _lan.set(o, lan); if (_lan.size > 20) _lan.delete(_lan.keys().next().value); } else _lan.delete(o); throw e; }).finally(() => { _kho.clear(); camLai.quen(); });
   },
   tep: (path, blob) => api._goi(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: blob }),
   upload: (path, file) => api._goi(path + '?ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file }),
@@ -714,13 +721,18 @@ App.taiLai = async () => {
 };
 on(document, 'click', '[data-tai-lai]', () => App.taiLai());
 {
-  let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false;
+  let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false, het = false; /* het: máy chủ nói tài khoản không còn vào được nơi này, thôi hỏi */
   const ranh = () => App.me && !document.hidden && !App.choDangNhap && !$('dialog[open],.menu') && !document.activeElement?.matches('input,select,textarea') && !$('#trang .bang input:checked');
   const coBan = () => {
     document.documentElement.classList.add('co-ban-moi');
     if ($('.bao-ban')) return;
     const e = document.createElement('div'); e.className = 'bao-ban'; e.setAttribute('role', 'status');
     ve(e, html`<span>Phần mềm có bản mới</span><button type="button" class="nut chinh" data-tai-lai>${icon('lap')}Tải lại</button>`); document.body.append(e);
+  };
+  /* Trang đang mở mà bị rút khỏi dự án: nói một lần rồi im, trước đây cứ 20 giây lại hỏi một lần cả buổi */
+  const hetQuyen = () => {
+    het = true; $('.bao-ban')?.remove(); const e = document.createElement('div'); e.className = 'bao-ban'; e.setAttribute('role', 'status');
+    ve(e, html`<span>Tài khoản của bạn không còn vào được phần này</span><a class="nut chinh" href="/">Về trang chính</a>`); document.body.append(e);
   };
   /* Danh sách đang mở: hỏi lại đúng câu vừa hỏi, có khác mới vẽ lại và giữ chỗ đang cuộn */
   const DS = { don: '/api/don', khach: '/api/khach', 'ke-hoach': '/api/dv/hm', 'cho-duyet': '/api/dv/hm', 'lich-noi-dung': '/api/dv/bai', 'chien-dich': '/api/dv/cd', 'rui-ro': '/api/dv/rr' };
@@ -732,14 +744,14 @@ on(document, 'click', '[data-tai-lai]', () => App.taiLai());
   };
   /* Máy chủ đã sang bản khác với trang đang mở. Chưa biết chắc thì coi là không */
   App.lechBan = async () => {
-    if (!ban) return false;
+    if (!ban || het) return false;
     try { const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(5000) }), d = r.ok ? await r.json() : {}; return !!d.ban && d.ban !== ban; } catch { return false; }
   };
   App.nhip = async ngay => {
-    if (!App.me || dang || document.hidden || App.choDangNhap || navigator.onLine === false || Date.now() - luc < (ngay ? 3000 : mangYeu() ? 60000 : 20000)) return;
+    if (!App.me || het || dang || document.hidden || App.choDangNhap || navigator.onLine === false || Date.now() - luc < (ngay ? 3000 : mangYeu() ? 60000 : 20000)) return;
     dang = true; luc = Date.now();
     try {
-      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (!r.ok) return;
+      const r = await fetch(GOC + (App.meta ? '/api/nhip' : '/tt/api/nhip'), { signal: AbortSignal.timeout(10000) }); if (r.status === 403) return hetQuyen(); if (!r.ok) return;
       const d = await r.json(), doi = v && d.v !== v;
       if (ban && d.ban !== ban) coBan(); else ban = d.ban;
       v = d.v || ''; if (doi) { App.demViec(); dispatchEvent(new Event('so-moi')); tuoi(); }

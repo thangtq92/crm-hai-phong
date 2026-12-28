@@ -144,6 +144,8 @@ def len_that(a):
         git('worktree', 'remove', '--force', d, ok=False); git('worktree', 'add', '--detach', d, m)
         try:
             g = kiem(m, d); t = 'g' + g; nhac_tai_lieu(d)
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(d, 'ban-cat', 'ra-soat', 'ket_qua.py'), 'goi', os.path.join(BC, f'chot-{t}.tgz')], capture_output=True, text=True, encoding='utf-8', errors='replace'); print((r.stdout + r.stderr).strip()[-400:])  # gói kiểm từ lúc gộp, bộ thử tấn công có thể chạy sau đó
+            if r.returncode: dung('không ghi được kết quả thử tấn công vào gói, chưa đổi gì trên máy chủ')
             if vi := ngung_len(): dung(vi)  # kiểm lâu, có thể vừa chạm giờ
             gui = [(os.path.join(BC, f'chot-{t}.tgz'), f'/tmp/ma-{t}.tgz'), (os.path.join(d, 'ban-cat', 'sao-luu', 'sao-luu-crm'), f'/tmp/sao-luu-crm-{t}'), (os.path.join(d, 'ban-cat', 'len.sh'), f'/tmp/len-{t}.sh')]
             if a.cau_hinh: gui.append((a.cau_hinh, f'/tmp/cau-hinh-{t}.py'))

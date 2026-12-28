@@ -14,7 +14,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
-from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, nhat_ky, one, route, rows, so_nguyen, sua
+from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, mk_can_doi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
 SAI_TEN, CUA_SO_TEN = 20, 900  # một tên bị nhập sai chừng này lần trong 15 phút, từ mọi nơi cộng lại, thì siết
@@ -23,7 +23,7 @@ QL = ('nhan_su',)  # Chủ luôn được
 XEM = '__xem'  # thay cho vai trò trong dự án: Lãnh đạo chỉ xem tổng quan
 GIOI = ('', 'nam', 'nu')
 _sai, _sai_ten, _da_bao, _khoa_sai = {}, {}, {}, threading.Lock()
-_BAM_GIA = bam_mk(secrets.token_hex(8))  # tên không tồn tại vẫn tốn thời gian như thật
+_BAM_GIA = bam_mk(secrets.token_hex(8), True)  # tên không tồn tại vẫn tốn thời gian như thật
 _bam_la = threading.BoundedSemaphore(1)  # nơi lạ băm mật khẩu lần lượt từng người
 CHO_LA = 5  # giây chờ tới lượt
 _lam = threading.Lock()  # thêm, nối, rút người: làm lần lượt để không tạo hai hồ sơ cho một người
@@ -324,6 +324,8 @@ def vao(x):
         raise Loi(_sai_noi(x.ip), 401)
     if not _noi_duoc(x, u['id']):
         raise Loi(_sai_noi(x.ip), 401)
+    if mk_can_doi(u['mk']):  # nâng cách băm lên mức mới, người dùng không phải làm gì. Đang có người đổi mật khẩu thì thôi
+        x.db.execute('UPDATE tai_khoan SET mk=? WHERE id=? AND mk=?', (bam_mk(str(x.body['mat_khau'])[:200]), u['id'], u['mk']))
     nhat_ky(u['id'], 'Đăng nhập', f'Từ máy {x.ip}')
     la = _may_la(x, u['id'])
     tao_phien(x, u['id'])

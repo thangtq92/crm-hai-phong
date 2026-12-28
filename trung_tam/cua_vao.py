@@ -108,8 +108,8 @@ def xet(h, method, d):
     ip = h.ip()
     if ip in tai_khoan.MAY_NAY:
         return None
-    may = (h.headers.get('User-Agent') or '')[:600]
-    loai = loai_may(may)
+    may = h.headers.get('User-Agent') or ''
+    loai = loai_may(may) if len(may) < 1000 else 'xau'  # trình duyệt thật khai tên dài nhất khoảng 500 chữ
     if _trong(lay()['_cam'], ip):
         return 403, 'cam_tay', 0
     if loai == 'xem_truoc':

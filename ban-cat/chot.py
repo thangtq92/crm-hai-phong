@@ -81,6 +81,7 @@ bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
+bo_kiem += [(t, B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('cua_vao', 'Chặn truy cập lạ'), ('gon_ma', 'Rút gọn mã giao diện'), ('bat_thuong', 'Mở, xuất dữ liệu khác thường'), ('mat_khau', 'Băm mật khẩu, tự nâng'), ('hoi_lai', 'Màn thôi hỏi khi không có quyền'))]
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
 os.environ['HP_CANH_MA'] = os.path.join(nguon, 'ban-cat', 'canh')
 os.environ['HP_KHACH_MA'] = os.path.join(nguon, 'ban-cat', 'khach')  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
@@ -116,6 +117,7 @@ for d in set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc:
 con = set(glob.glob(os.path.join(tempfile.gettempdir(), 'hp-he-*'))) - truoc
 if con: print('CÒN SÓT bản sao dữ liệu, phải xóa tay:', *con)
 if hong: sys.exit(f'{hong} bộ hỏng, CHƯA đóng gói. Bản này để ở {B}')
+r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(nguon, 'ban-cat', 'ra-soat', 'ket_qua.py'), 'tep', os.path.join(B, 'trung_tam', 'thu-tan-cong.json')], capture_output=True, text=True, encoding='utf-8', errors='replace'); print((r.stdout + r.stderr).strip()[-300:])
 subprocess.run(['tar', '-czf', goi, '--exclude=__pycache__', '--exclude=lich-su', '--exclude=hinh', '--exclude=du_an.json', '--exclude=kich_ban.json', '--exclude=*.db', '--exclude=*.db-*',
                 '--exclude=*.log', '--exclude=*.xlsx', '--exclude=*.csv', '-C', B, 'chay.py', 'loi', 'trung_tam', 'du_an'], check=True)
 ds = subprocess.run(['tar', '-tzf', goi], capture_output=True, text=True, check=True).stdout.split()

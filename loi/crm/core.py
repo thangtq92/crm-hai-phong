@@ -189,7 +189,7 @@ class Loi(Exception):
 class Tep:
     """Trả về để trình duyệt tải tệp."""
     def __init__(self, name, mime, data):
-        self.name, self.mime, self.data, self.xem = name, mime, data, False  # xem=True: hiện trong trang, trình duyệt giữ lâu dài
+        self.name, self.mime, self.data, self.xem, self.ai = name, mime, data, False, ''  # xem=True: hiện trong trang, trình duyệt giữ lâu dài. ai: người xuất, máy chủ tự điền
 
 
 ROUTES = {}

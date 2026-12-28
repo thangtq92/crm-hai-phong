@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, dau_vet, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -239,7 +239,10 @@ class H(BaseHTTPRequestHandler):
             extra = [self.cookie(tk)]
         tinh = lambda: fn(Ctx(db, us, body, q, data, ip))
         if method != 'GET' or duong not in core.NHO_CA or not isinstance(db, core.KetNoiDoc):
-            return tinh(), extra
+            kq = tinh()
+            if us and isinstance(kq, Tep):
+                kq.ai = us['name']
+            return kq, extra
         man_hay.dem(duong, us['id'], q)
         khoa = us['id'], us['role'], tuple(sorted(us['quyen'])), core.hom_nay(), tuple(sorted(q.items()))
         return core.nho(db, duong, khoa, lambda: core.San(dong_goi(tinh())), 12), extra
@@ -333,7 +336,11 @@ class H(BaseHTTPRequestHandler):
             if isinstance(kq, Tep) and kq.xem:
                 return self.tra(200, kq.data, kq.mime, cache='private, max-age=31536000, immutable')
             if isinstance(kq, Tep):
-                return self.tra(200, kq.data, kq.mime, [('Content-Disposition', "attachment; filename*=UTF-8''" + quote(kq.name))])
+                them, ten_tep = [], "attachment; filename*=UTF-8''" + quote(kq.name)
+                if kq.mime == dau_vet.XLSX and kq.ai and not kq.name.startswith('mau-'):  # tệp mẫu để điền thì không có gì để truy vết
+                    kq.data, so = dau_vet.dong(kq.data, kq.ai, du_an.TEN)
+                    them = [('X-HP-Dong', str(so))] if noi_bo.CO else []
+                return self.tra(200, kq.data, kq.mime, [('Content-Disposition', ten_tep), *them])
             if isinstance(kq, core.San):
                 return self.tra(200, kq, extra=extra)
             kq = kq if kq is not None else {'ok': True}

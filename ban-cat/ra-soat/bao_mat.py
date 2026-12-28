@@ -21,6 +21,11 @@ import zipfile
 from urllib.parse import quote, urlencode
 
 O_DAY = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, O_DAY)
+import cua_la  # noqa: E402
+import ket_qua  # noqa: E402
+
+MA_GOC, CO_BANG = '', False  # May() điền: thư mục mã đang thử, có bảng địa chỉ theo nước hay không
 BAN_CAT = os.path.dirname(O_DAY)
 MAU = next(p for p in (os.path.join(BAN_CAT, *['..'] * n, 'slide-crm-hai-phong') for n in range(1, 6)) if os.path.isdir(p))  # chạy được cả ở thư mục việc riêng
 CONG = int(os.environ.get('CONG_BM', 8842))  # hai phiên chạy cùng lúc thì đặt CONG_BM khác nhau
@@ -37,7 +42,8 @@ def ok(ma, ten, an_toan, ct=''):
 # ---------- Máy mẫu ----------
 class May:
     def __init__(self, ma_nguon, tam):
-        self.goc = os.path.abspath(ma_nguon)
+        global MA_GOC, CO_BANG
+        MA_GOC = self.goc = os.path.abspath(ma_nguon)
         self.tam = os.path.join(os.path.abspath(tam), 'chay-' + secrets.token_hex(3))
         assert 'scratchpad' in self.tam.lower()
         self.dl, self.da = os.path.join(self.tam, 'du-lieu'), os.path.join(self.tam, 'du_an')
@@ -50,6 +56,9 @@ class May:
         c.close()
         self.mt = {**{k: v for k, v in os.environ.items() if not k.startswith(('HP_', 'CRM_'))}, 'HP_PORT': str(CONG), 'HP_HOST': '127.0.0.1', 'HP_PROXY': '1',
                    'HP_DU_LIEU': self.dl, 'HP_DU_AN': self.da, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
+        dai = cua_la.bang_nuoc(self.goc, self.tam)
+        CO_BANG = bool(dai)
+        self.mt |= {'HP_DAI_NUOC': dai} if dai else {}
         self.ra = open(os.path.join(self.tam, 'ra.txt'), 'w', encoding='utf-8')
         self.p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', 'chay.py'], cwd=self.goc, env=self.mt, stdout=self.ra, stderr=self.ra,
                                   creationflags=getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0))
@@ -86,7 +95,7 @@ class May:
 
 def goi(tk, m, duong, than=None, dau=None, raw=None, ip='198.51.100.7', cong=CONG):
     """(mã, chữ trả về, tiêu đề). tk = giá trị cookie."""
-    d = {'X-CRM': '1', 'X-Forwarded-For': ip, 'X-Forwarded-Proto': 'https'}
+    d = {'X-CRM': '1', 'X-Forwarded-For': ip, 'X-Forwarded-Proto': 'https', 'User-Agent': cua_la.MAY}
     if tk:
         d['Cookie'] = f'hp{CONG}={tk}'
     d.update(dau or {})
@@ -165,6 +174,7 @@ def main():
     for _, ma, ten, ct in sorted(hong, key=lambda k: k[1]):
         print('HỎNG ', ma, ten, '|', ct)
     print(f'\n{len(kq) - len(hong)} đạt, {len(hong)} hỏng, {time.time() - t0:.0f} giây')
+    ket_qua.luu('bao_mat', may.goc, kq)
     sys.exit(min(len(hong), 100))
 
 
@@ -505,7 +515,10 @@ def chay(may):
         ok('V?', 'người không có quyền duyệt nạp Sheet thì bài vào Chờ duyệt', x['tt_mkt'] in ('Chờ duyệt', 'Chưa đăng'), x['tt_mkt'])
         ok('L6', 'khóa Apps Script đang dùng không bị gửi tới link mới do người khác dán', not x['lo_khoa'], 'khóa đang dùng đã gửi tới link lạ')
 
-    # 12. Dò mật khẩu: để cuối. Giả như đi qua Caddy nên mỗi lần đổi được địa chỉ
+    # 12. Cửa vào: theo nước, tên máy, mã giao diện, tệp nguồn
+    cua_la.ke_ngoai(sys.modules[__name__], chu, A)
+
+    # 13. Dò mật khẩu: để cuối. Giả như đi qua Caddy nên mỗi lần đổi được địa chỉ
     ten, ma = B2.ten, []
     for i in range(10):
         ma.append(goi(None, 'POST', '/tt/api/vao', {'ten_dang_nhap': ten, 'mat_khau': f'sai{i}'}, ip='203.0.113.1')[0])
