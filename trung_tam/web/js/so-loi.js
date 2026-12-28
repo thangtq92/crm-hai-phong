@@ -2,7 +2,8 @@
 App.page('so-loi', {
   ten: 'Sổ lỗi', icon: 'canh',
   async render(el, q) {
-    const tt = ['mo', 'da_sua', 'bo_qua'].includes(q.tt) ? q.tt : 'mo', trang = +q.trang || 1, moi = soDong(), d = await api.get('/tt/api/so-loi', { tt, ma: q.ma });
+    const tt = ['mo', 'da_sua', 'bo_qua'].includes(q.tt) ? q.tt : 'mo', moi = soDong(), d = await api.get('/tt/api/so-loi', { tt, ma: q.ma });
+    const trang = Math.max(1, Math.min(+q.trang || 1, Math.ceil(d.ds.length / moi))); /* xử lý xong dòng cuối của trang cuối thì lùi về trang trước */
     const di = them => App.diToi('so-loi', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));
     const MAU = { tai_phat: 'xau', moi: 'moi', da_sua: 'tot', bo_qua: '' }, NOI = { 'may-chu': 'Máy chủ', 'trinh-duyet': 'Trình duyệt' };
     const TEN = { TimeoutError: 'Quá thời gian chờ', 'Chậm': 'Mạng hoặc máy chủ chậm', ReferenceError: 'Màn hình thiếu phần mã', TypeError: 'Màn hình gặp dữ liệu thiếu', NetworkError: 'Mất kết nối' };

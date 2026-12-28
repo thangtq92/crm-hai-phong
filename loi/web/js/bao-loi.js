@@ -5,7 +5,8 @@
   const h = document.documentElement.dataset, ma = h.ma;
   if (ma !== 'tt' && !h.goc) return; /* dự án chạy riêng: không có Trung tâm để báo */
   const da = new Map(); let tong = 0;
-  const che = s => String(s ?? '').slice(0, 2000).replace(/'[^'\n]*'|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g, '‹…›').replace(/\S+@\S+/g, '‹email›').replace(/\+?\d(?:[ .-]?\d){3,}/g, '#').slice(0, 300);
+  /* Chữ quá dài bị cắt ngang thì mất dấu đóng ngoặc: phần còn hở cũng che */
+  const che = s => (t => t.slice(0, 2000).replace(/'[^'\n]*'|"[^"\n]*"|“[^”\n]*”|`[^`\n]*`/g, '‹…›').replace(t.length > 2000 ? /['"“`][^\n]*$/ : /(?!)/, '‹…›'))(String(s ?? '')).replace(/\S+@\S+/g, '‹email›').replace(/\+?\d(?:[ .-]?\d){3,}/g, '#').slice(0, 300);
   /* Vết: "tênHàm (tệp:dòng:cột)", bỏ địa chỉ máy chủ và tham số */
   const vet = s => String(s || '').split('\n').map(d => { const m = d.match(/^\s*(?:at\s+)?(.*?)[ (@]*((?:https?|blob):[^)\s]+)\)?\s*$/); if (!m) return ''; const t = m[2].match(/\/([\w.-]+)(?:\?[^:]*)?(:\d+:\d+)$/); return `${m[1].replace(/[^\w$.<>[\] ]/g, '').trim() || 'trang'} (${t ? t[1] + t[2] : ''})`; }).filter(Boolean).slice(0, 8);
   const goi = () => (document.querySelector('script[src*="/goi/"]')?.src.match(/goi\/(\w+)/) || [...document.scripts].map(s => s.src.match(/\?v=(\w+)/)).filter(Boolean).pop() || [])[1] || '';

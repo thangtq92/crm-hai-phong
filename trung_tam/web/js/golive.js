@@ -14,14 +14,14 @@ const veGolive = async (el, q) => {
     <div class="bang the gl-bang" data-bang></div>` : trong('Chưa có lịch sử Golive', 'Lịch sử hiện sau lần đưa bản mới lên kế tiếp.')}`);
   skDoiThe(el); veLenBan($('[data-len-ban]', el));
   if (!nay) return;
-  let loai = '', tim = '';
+  let loai = '', tim = '', doi; const boDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
   const khop = t => !tim || boDau(t).includes(tim);
   /* Đang lọc theo loại hoặc tìm chữ thì hiện luôn các dòng khớp dưới tên bản, không phải mở từng bản */
   const dong = b => loai || tim ? GL_NHOM.filter(([k]) => !loai || k === loai).flatMap(([k, , , m]) => b[k].filter(t => khop(t) || khop(b.so) || khop(b.tom)).map(t => [t, m])) : [];
   const bang = trang_ => html`<table><thead><tr><th>Phiên bản</th><th>Lên lúc</th><th>Nội dung chính</th><th>Gồm có</th></tr></thead><tbody>${trang_.map(b => html`<tr><td class="dau-the"><button type="button" class="sl-ten" data-mo="${ds.indexOf(b)}"><b>${b.so}</b></button>${b === nay ? html` <span class="tt tot">Đang chạy</span>` : ''}</td>
     <td class="gl-luc" data-nhan="Lên lúc">${b.luc}</td><td class="gl-tom"><button type="button" class="sl-ten" data-mo="${ds.indexOf(b)}">${b.tom || 'Xem chi tiết'}</button>${dong(b).length ? html`<ul>${dong(b).slice(0, 4).map(([t, m]) => html`<li class="${m}">${t}</li>`)}${dong(b).length > 4 ? html`<li class="mo">Còn ${dong(b).length - 4} mục, bấm để xem</li>` : ''}</ul>` : ''}</td>
     <td class="gl-gom" data-nhan="Gồm có">${GL_NHOM.filter(([k]) => b[k].length).map(([k, t, i, m]) => html`<span class="gl-nhan ${m}" title="${t}">${icon(i)}${b[k].length}</span>`)}</td></tr>`)}</tbody></table>`;
-  const veBang = () => { const o = $('[data-bang]', el), r = ds.filter(b => loai || tim ? dong(b).length || !loai && (khop(b.so) || khop(b.tom)) : true); r.length ? App.chiaTrang(o, r, bang) : ve(o, trong('Không có bản nào khớp')); };
+  const veBang = () => { const o = $('[data-bang]', el), r = ds.filter(b => loai || tim ? dong(b).length || !loai && (khop(b.so) || khop(b.tom)) : true); if (!r.length) ve(o, trong('Không có bản nào khớp')); else if (doi) doi(r); else doi = App.chiaTrang(o, r, bang); }; /* gắn chia trang một lần: gắn lại thì nút lật trang ra danh sách cũ */
   /* Số trên ô là số bản có mục đó, bằng số dòng của bảng khi bấm vào */
   const veO = () => ve($('[data-o-gl]', el), Tam.nhom({ thuoc: 'data-loai', dang: loai, nhan: 'Lọc theo loại', ds: [{ khoa: '', ten: 'Tất cả bản', icon: 'chep', mau: 'xanh', so: ds.length, phu: `từ ${ds.at(-1).luc.split(' ')[0]}` }, ...GL_NHOM.map(([k, ten, i], n) => ({ khoa: k, ten, icon: i, mau: ['la', 'troi', 'do', 'cam'][n], so: ds.filter(b => b[k].length).length, phu: `bản, ${fmt.so(tong(ds, k))} mục` }))] }));
   veO(); veBang();

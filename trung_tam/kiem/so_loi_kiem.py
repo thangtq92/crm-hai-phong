@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -23,6 +24,22 @@ with May(8727) as m:
     os.makedirs(os.path.join(tam, 'mau'))
     c = so_loi.che("Khách 'Nguyễn Thị Mẫu' 0912 345 678, +84912345678, 0912.345.678 mau@vi-du.vn khóa EAAabc123xyz đơn #90114 \"12 Phố Mẫu\"")
     m.kt('che tên trong ngoặc, số điện thoại, email, khóa', not any(x in c for x in ('Mẫu', '345', '678', '@', 'abc123', '90114')), c)
+    c = so_loi.che("invalid literal: '" + 'Nguyễn Mẫu ' * 600 + "'")
+    m.kt('chữ quá dài bị cắt mất dấu đóng ngoặc vẫn che hết', 'Mẫu' not in c and c.startswith('invalid literal'), c)
+    m.kt('dấu nháy lẻ trong câu ngắn không bị che nhầm', so_loi.che("Can't find variable: tenKy") == "Can't find variable: tenKy")
+    JS = r"""const s = require('fs').readFileSync(0, 'utf8'), che = eval(s.match(/const che = (.*);\n/)[1]);
+console.log(JSON.stringify([che("Unexpected token, '" + 'Nguyễn Mẫu '.repeat(600) + "'"), che("Can't find variable: tenKy"), che('')]));"""
+    with open(os.path.join(GOC, 'loi', 'web', 'js', 'bao-loi.js'), encoding='utf-8') as f:
+        r = subprocess.run(['node', '-e', JS], input=f.read(), capture_output=True, text=True, encoding='utf-8', timeout=60)
+    m.kt('trình duyệt cũng che chữ quá dài trước khi gửi', r.returncode == 0 and json.loads(r.stdout) == ['Unexpected token, ‹…›', "Can't find variable: tenKy", ''], r.stdout + r.stderr[-300:])
+    man = {}
+    for ten in os.listdir(os.path.join(GOC, 'trung_tam', 'web', 'js')):
+        with open(os.path.join(GOC, 'trung_tam', 'web', 'js', ten), encoding='utf-8') as f:
+            man[ten] = f.read()
+    thieu = [t for t, s in man.items() if re.search(r'(?<![.\w])boDau\(', s) and 'boDau =' not in s or 'App.boDau(' in s and t != 'cai-dat-ht.js']  # App.boDau chỉ có trong gói thong-bao
+    m.kt('màn nào gọi hàm bỏ dấu cũng có hàm đó', not thieu, thieu)
+    m.kt('Lịch sử Golive: lọc lại không gắn chồng phần chia trang', 'else if (doi) doi(r); else doi = App.chiaTrang(' in man['golive.js'])
+    m.kt('Sổ lỗi: trang vượt quá thì lùi về trang cuối', 'Math.min(+q.trang || 1, Math.ceil(d.ds.length / moi))' in man['so-loi.js'])
     nk = logging.getLogger('thu-so-loi')
     nk.propagate = False
     tay = so_loi.su_co.SoLoi(os.path.join(tam, 'mau'))
