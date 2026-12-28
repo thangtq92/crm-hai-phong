@@ -10,9 +10,9 @@ import secrets
 import socket
 import ssl
 
-from . import goi_ban, goi_thue, linh_vuc, nen, tep, tinh_nang
+from . import goi_ban, goi_thue, khach_ds, khach_mau, nen, tep
 from .ghi_dia import _ghi_tep, _ra_json
-from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen, sua
+from .nen import Loi, bay_gio, chen, chuoi, ghi, nhat_ky, one, route, so_nguyen, sua
 
 NOI = os.path.join(os.path.dirname(nen.DU_LIEU), 'khach')
 YC = os.path.join(NOI, 'yeu-cau')
@@ -21,7 +21,6 @@ KQ = os.environ.get('HP_KHACH_KQ') or (_KQ if os.path.isdir(_KQ) else os.path.jo
 DUOI = ('haiphongglobal.com',)  # máy chủ có danh sách riêng, đây chỉ để báo sớm
 DANH_RIENG = {'www', 'crm', 'demo', 'demo-crm', 'mail', 'email', 'webmail', 'ftp', 'smtp', 'imap', 'pop', 'ns1', 'ns2', 'mx', 'api', 'admin', 'root', 'cpanel', 'autodiscover', 'huong-dan', 'docs', 'vps', 'crm-demo'}
 NHAN_TEN = re.compile(r'[a-z](?:[a-z0-9]|-(?!-)){0,22}[a-z0-9]')
-MOI = 50
 SCHEMA = """CREATE TABLE IF NOT EXISTS khach_thue(
   id INTEGER PRIMARY KEY, ma TEXT NOT NULL UNIQUE, ten TEXT NOT NULL, mien TEXT NOT NULL UNIQUE, goi TEXT NOT NULL, so_nguoi INTEGER NOT NULL, het_han TEXT NOT NULL,
   lien_he TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '', yc TEXT NOT NULL DEFAULT '', yc_viec TEXT NOT NULL DEFAULT '', yc_luc TEXT NOT NULL DEFAULT '', tao TEXT NOT NULL)"""
@@ -176,29 +175,19 @@ def _lay(x):
     return k
 
 
-def _ra(k):
+def _tinh(k):
     kq = _doc_kq(k['ma'])
-    cho, nay = _cho(k, kq), dt.date.today()
-    lau = cho and _lau(k)
-    return {c: v for c, v in k.items() if c not in ('yc', 'yc_luc', 'rieng')} | goi_ban.cua_khach(k) | {
-        'co_rieng': k['rieng'] != '{}' or k['so_du_an'] is not None, 'con': (dt.date.fromisoformat(k['het_han']) - nay).days, 'cho': cho, 'lau': lau,
-        'tt': 'cho' if cho and not kq.get('trang_thai') else kq.get('trang_thai') or 'moi',
-        **{c: kq.get(c) for c in ('loi', 'nguoi', 'phien_ban', 'byte', 'ram', 'sao_luc', 'kich_hoat', 'luc')}}
+    cho = _cho(k, kq)
+    return khach_ds.tinh(k, kq, cho, cho and _lau(k))
 
 
 @route('GET', '/tt/api/khach-thue', vai=('chu',))
 def ds(x):
-    """?q=&trang= : khách theo ngày sắp hết hạn trước. Không có dữ liệu bán hàng của khách, chỉ số đếm do máy chủ ghi."""
-    try:
-        trang = min(1000, max(1, int(x.q.get('trang') or 1)))
-    except ValueError:
-        raise Loi('Số trang chưa đúng') from None
-    q = '%' + chuoi(x.q.get('q'), 60) + '%'
-    dk = 'FROM khach_thue WHERE ten LIKE ? OR mien LIKE ? OR lien_he LIKE ?'
-    k = rows(x.db.execute(f'SELECT * {dk} ORDER BY het_han,id LIMIT ? OFFSET ?', (q, q, q, MOI, (trang - 1) * MOI)))
-    m, goi = may(), goi_ban.ds_goi(x.db)
-    return {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'goi': goi, 'tinh_nang': tinh_nang.cho_man(), 'linh_vuc': linh_vuc.cho_man(), 'moi': MOI, 'trang': trang,
-            'tong': x.db.execute(f'SELECT COUNT(*) {dk}', (q, q, q)).fetchone()[0], 'ds': [_ra(i) for i in k]}
+    """?q=&trang=&loc=chay|xem|han|qua&linh_vuc=&mo_hinh=&mau=1 : khách sắp hết hạn trước. mau=1: chỉ khách mẫu (khach_mau.py), không bao giờ lẫn với khách thật.
+    Không có dữ liệu bán hàng của khách, chỉ số đếm do máy chủ ghi."""
+    m, mau = may(), x.q.get('mau') == '1'
+    return khach_ds.chung(x) | {'san_sang': bool(m), 'may': {c: m.get(c) for c in ('ram_trong', 'dia_trong', 'luc', 'nhan_them')}, 'duoi': (m.get('duoi') or DUOI)[0], 'mau': mau} | (
+        khach_mau.ds(x) if mau else khach_ds.lay(x, 'khach_thue', _tinh))
 
 
 @route('GET', '/tt/api/khach-thue/kiem', vai=('chu',))
@@ -210,7 +199,7 @@ def kiem(x):
 
 @route('POST', '/tt/api/khach-thue/tao', vai=('chu',))
 def tao(x):
-    """{mien, ten, goi, so_nguoi, het_han, lien_he, ghi_chu} -> {id, link}. Link chỉ hiện một lần."""
+    """{mien, ten, goi, so_nguoi, het_han, linh_vuc, mo_hinh, lien_he, ghi_chu} -> {id, link}. Link chỉ hiện một lần."""
     o = _doc_goi(x.body)
     if o['het_han'] < nen.hom_nay():
         raise Loi('Ngày hết hạn đã qua')

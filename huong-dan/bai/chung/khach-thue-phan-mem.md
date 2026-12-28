@@ -4,7 +4,7 @@ hoi: Có công ty muốn thuê CRM, mở cho họ thế nào và quản gói ra 
 tom: Tạo tên miền, kiểm đạt, chọn gói và lĩnh vực rồi bấm khởi tạo. Khách mở link kích hoạt, đặt mật khẩu xong vào thẳng dự án làm sẵn để dùng.
 ai: giam_doc
 man: khach-thue
-tep: trung_tam/web/js/khach-thue.js, trung_tam/web/js/goi-thue.js, trung_tam/web/js/da-nhanh.js, trung_tam/khach_thue.py, trung_tam/goi_thue.py, trung_tam/goi_ban.py, trung_tam/tinh_nang.py, trung_tam/linh_vuc.py
+tep: trung_tam/web/js/khach-thue.js, trung_tam/web/js/goi-thue.js, trung_tam/web/js/goi-y-thue.js, trung_tam/web/js/da-nhanh.js, trung_tam/khach_thue.py, trung_tam/goi_thue.py, trung_tam/goi_ban.py, trung_tam/tinh_nang.py, trung_tam/linh_vuc.py, trung_tam/mo_hinh.py, trung_tam/khach_ds.py, trung_tam/khach_mau.py
 tiep: tai-khoan-du-an, ai-xem-duoc-gi, giu-ban-sao-du-lieu
 ---
 Mỗi công ty thuê dùng một CRM riêng, dữ liệu để riêng. Người của công ty này không vào được công ty kia, và màn quản lý này cũng không xem được khách hàng hay đơn hàng của họ. Chỉ [[Chủ hệ thống]] thấy màn Khách thuê phần mềm.
@@ -15,8 +15,8 @@ Mỗi công ty thuê dùng một CRM riêng, dữ liệu để riêng. Người 
 2. Mở màn Khách thuê phần mềm, bấm [[Thêm khách]].
 3. Gõ [[Tên công ty]]. Tên này hiện ở trang đăng nhập, menu và logo của khách.
 4. Gõ phần đầu tên miền rồi bấm [[Kiểm tên miền]]. Bước nào chưa đạt thì CRM nói rõ cần sửa gì.
-5. Chọn [[Gói]]. Số người, số dự án và tính năng tự điền theo gói, sửa riêng cho khách này được.
-6. Chọn [[Lĩnh vực]] khách đang bán, rồi ngày hết hạn.
+5. Chọn [[Lĩnh vực]] và [[Mô hình kinh doanh]]. CRM liệt kê những phần khách nên có, còn thiếu phần nào thì nói rõ.
+6. Chọn [[Gói]], hoặc bấm nút dùng gói được gợi ý. Số người, số dự án và tính năng tự điền theo gói, sửa riêng cho khách này được. Chọn tiếp ngày hết hạn.
 7. Bấm [[Khởi tạo]]. CRM hiện link kích hoạt, bấm [[Chép]] rồi gửi cho chủ công ty.
 
 :::hinh kt-them Thêm một công ty thuê
@@ -42,6 +42,7 @@ Chủ công ty mở link, đặt mật khẩu xong vào thẳng dự án mang t�
 
 - Cần thêm cửa hàng hay nhãn hàng khác: mở màn Dự án, bấm [[Tạo dự án]], gõ tên và chọn [[Bạn bán gì?]]. Bấm [[Tạo và vào dùng]] là xong.
 - Muốn xem thử có số liệu: bật [[Thêm dữ liệu mẫu để xem thử]].
+- Dữ liệu mẫu dùng hàng đúng lĩnh vực, tên nào cũng có chữ (mẫu). Xóa hết ở Cài đặt, mục Dữ liệu và sao lưu, khách thật giữ nguyên.
 - Đầu màn Dự án của khách ghi rõ đang dùng gói nào, bao nhiêu dự án, bao nhiêu người.
 
 ## Chọn tính năng cho từng gói
@@ -67,11 +68,24 @@ Lưu xong, phần mềm của khách dùng gói đó mở lại trong vài giây
 
 Khách đã chỉnh riêng thì giữ nguyên phần tính năng đó khi gói đổi. Muốn về như gói, bấm [[Trả về theo gói]].
 
+## Nên có phần nào cho từng ngành
+
+Mở thẻ [[Theo ngành]] khi tư vấn cho khách. Mỗi cột là một mô hình kinh doanh, dấu tích là phần nên có. Chọn thêm lĩnh vực để thấy phần riêng của ngành đó. Đầu cột ghi gói nhỏ nhất đủ dùng.
+
+Đây chỉ là gợi ý, không tự đổi gói của ai.
+
+## Xem thử bằng khách mẫu
+
+1. Mở thẻ [[Khách mẫu]], bấm [[Thêm khách mẫu]]. CRM thêm các công ty bịa đủ ngành, đủ tình trạng.
+2. Bấm thử lọc, sửa gói, khóa, mở lại. Máy chủ và khách thật không bị đụng.
+3. Xem xong bấm [[Xóa hết khách mẫu]]. Khách thật giữ nguyên.
+
 ## Theo dõi gói và hạn dùng
 
 :::hinh kt-ds Màn Khách thuê phần mềm
-o | Bốn ô đầu màn | Mấy khách đang chạy, sắp hết hạn, quá hạn, máy chủ còn nhận thêm được mấy khách.
-tt | Tình trạng | Đang chạy, đang khóa hay khởi tạo chưa xong.
+o | Năm ô đầu màn | Bấm một ô để lọc: đang chạy, cần xem, sắp hết hạn, quá hạn. Bấm lại để bỏ lọc.
+tt | Tình trạng | Đang chạy, đang khóa hay khởi tạo chưa xong. Dòng nhỏ bên dưới nói việc cần để ý.
+dl | Dung lượng | Dữ liệu của khách nặng bao nhiêu, sao lưu lần cuối ngày nào.
 nguoi | Người dùng | Số tài khoản đang mở trên số người của gói.
 han | Hạn dùng | Khách sắp hết hạn nằm trên cùng.
 sua | [[Sửa gói]] | Gia hạn, thêm người, thêm dự án, bật tắt tính năng. Lưu xong có hiệu lực sau vài giây.

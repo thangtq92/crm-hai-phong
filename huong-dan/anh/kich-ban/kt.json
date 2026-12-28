@@ -1,6 +1,6 @@
 [
 {"ten": "kt-ds", "vai": "quantri", "trang": "/admin#khach-thue", "cho": 3500, "cao": 760,
- "diem": {"o": "#trang .tm-nhom > div", "tt": "#trang tr[data-id] .tt", "nguoi": "#trang tr[data-id] td:nth-child(4)", "han": "#trang tr[data-id] td:nth-child(6)", "sua": "#trang tr[data-id] [data-sua]"}},
+ "diem": {"o": "#trang .tm-nhom > button", "tt": "#trang tr[data-id] .tt", "dl": "#trang tr[data-id] [data-nhan='Dung lượng']", "nguoi": "#trang tr[data-id] [data-nhan='Người dùng']", "han": "#trang tr[data-id] [data-nhan='Hạn dùng']", "sua": "#trang tr[data-id] [data-sua]"}},
 {"ten": "kt-them", "vai": "quantri", "trang": "/admin#khach-thue", "cho": 3500, "cao": 1000,
  "buoc": ["await bam('Thêm khách');await cho(600)", "document.querySelector('dialog [name=ten]').value='Trà Hoa Sen';document.querySelector('dialog [name=dau]').value='hoasen'"],
  "cat": "dialog",

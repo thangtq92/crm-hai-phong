@@ -534,6 +534,8 @@ def _dung_khai(b, ma):
     truong = _doc_truong(b.get('truong'), {t['khoa']: t for t in goc.get('truong', [])})
     khai = {'ma': ma, **chung, 'logo': 'hinh/logo.png', 'mau': goc.get('mau') or '#1b3a6b', 'bien_the': bien_the, 'san_pham': sp, 'combo': combo, 'truong': truong}
     khai.update({k: goc[k] for k in ('checklist', 'cai_dat') if k in goc})
+    if b.get('hang_mau'):
+        khai['hang_mau'] = b['hang_mau']  # du_an.kiem soát lại ở _kiem
     if (goc.get('nhom_khach') or {}).get('khoa') in [t['khoa'] for t in truong]:
         khai['nhom_khach'] = goc['nhom_khach']
     # Quyền và màn riêng đi theo phần mã riêng nên không chép; vai trò tự thêm chỉ giữ quyền chung

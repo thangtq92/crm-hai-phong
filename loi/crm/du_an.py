@@ -35,6 +35,7 @@ MAC_DINH = {
     'moc_cskh': {'0': 'Hướng dẫn dùng sản phẩm', '7': 'Hỏi trải nghiệm tuần đầu', '15': 'Đồng hành sử dụng', '30': 'Đánh giá, hỏi lượng còn',
                  '45': 'Duy trì, hỏi mua bổ sung', '90': 'Chăm sóc khách trung thành'},
     'quy_trinh': {},  # mua_lai (mốc sau mua là lúc mời mua lại), dinh_ky, hoi_lai (ngày); do crm/quy_trinh.py ghi
+    'hang_mau': [],  # [{ten, gia}] tối đa 9: món dùng khi tạo dữ liệu mẫu mà dự án chưa khai sản phẩm; rỗng thì dùng năm món chung
     'cai_dat': {}, 'tat_man': [], 'quyen': [], 'vai_tro': {}, 'api': [], 'js': [], 'css': [],
     'js_sau': {},  # {tên gói: [tệp trong js]}: chỉ tải khi mở màn của gói (giao_dien.py)
     'ket_noi': {},  # nơi bán lấy đơn về, vd {"pancake": {"shop": "123"}}; rỗng = không có màn Kết nối. Thêm "chat": {} để có màn Tin nhắn khách
@@ -104,6 +105,9 @@ def kiem(d, ten_thu_muc=None):
         return loi
     if d.get('loai') == 'dich_vu':
         loi += _kiem_dich_vu(d)
+    hm = d.get('hang_mau', [])
+    if len(hm) > 9 or any(not isinstance(s, dict) or not _chuoi(s.get('ten'), 60) or type(s.get('gia')) is not int or not 1000 <= s['gia'] <= 10**9 for s in hm):
+        loi.append('Tối đa 9 hàng mẫu, mỗi món cần tên và giá')
     ma_sp = set()
     for s in d.get('san_pham', []):
         if not isinstance(s, dict) or not isinstance(s.get('ma'), str) or not re.fullmatch(r'[\w.-]{1,40}', s['ma']) or not _chuoi(s.get('ten'), 100):
@@ -177,7 +181,7 @@ MA, TEN = D['ma'], D['ten']
 DV = D['loai'] == 'dich_vu'
 TRUONG = D['truong']
 O = {t['khoa']: t for t in TRUONG}
-RIENG = ('api', 'js', 'css', 'js_sau')
+RIENG = ('api', 'js', 'css', 'js_sau', 'hang_mau')
 
 
 def cho_giao_dien():
