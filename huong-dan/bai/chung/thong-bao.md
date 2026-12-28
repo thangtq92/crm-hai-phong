@@ -4,7 +4,7 @@ hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã l�
 tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gio_nghi.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
@@ -80,6 +80,19 @@ Trên iPhone phải làm thêm một bước trước: mở CRM bằng Safari, b
 Bật rồi mà không thấy tin thì xem máy có đang ở chế độ Không làm phiền, hoặc trình duyệt đang bị tắt thông báo trong cài đặt của máy. Đóng hẳn trình duyệt trên máy tính thì tin tới khi mở lại.
 :::
 
+## Hết ca thì chuông để yên
+
+Tin nội bộ gửi lúc bạn đã hết ca, ngày nghỉ, ngày lễ hoặc đang nghỉ có đơn vẫn vào chuông, nhưng không kêu và không hiện lên màn hình. Đầu ca sau CRM báo một lần: "Có 5 tin tới lúc bạn nghỉ". Tin nào đã đọc trong lúc nghỉ thì không nhắc lại.
+
+| Vẫn kêu ngay | Để im tới đầu ca |
+|---|---|
+| Tin [[Gấp]], tin khẩn trong chat | Chat riêng, nhắc tên, việc giao trong chat |
+| Khách, đơn, quảng cáo, dự án dịch vụ | Việc mới, việc tới hạn, kết quả việc, hỏi đáp, mục tiêu |
+| Sự cố hệ thống, đăng nhập máy lạ | Đơn từ, phiếu lương, hợp đồng |
+| Nhắc chấm công, điểm danh | Tin công ty mức thường, tóm tắt sáng, báo cáo cuối ngày |
+
+Đã bấm Bắt đầu mà chưa bấm Kết thúc thì CRM hiểu là bạn còn làm, chuông vẫn kêu tới 4 giờ sau giờ tan. Ai không phải chấm công thì chuông kêu như thường. Ở [[Cách nhận]], loại nào ghi "Để im ngoài ca" là loại được để yên.
+
 ## Xem lại mọi thông báo
 
 :::hinh ht-thong-bao Màn Thông báo của tôi
@@ -106,7 +119,7 @@ Chủ hệ thống, Giám đốc và Quản trị nhân sự gửi được. M�
 :::hinh ht-gui-tb Soạn tin
 kieu | [[Gửi tin]] hoặc [[Giao việc]] | Tin là để biết. Việc thì có hạn và theo dõi tới khi xong.
 noi | Gửi cho ai | Từng người, theo phòng, theo dự án hoặc cả công ty. Người hay gửi tự lên đầu, bấm [[Chọn hết]] để lấy cả danh sách. Gửi theo phòng thì người kiêm nhiệm ở phòng đó cũng nhận.
-muc | Hàng tùy chọn | Mức báo, xác nhận đã đọc, [[Đính kèm link]] và lúc gửi. Tin [[Gấp]] mà sau 30 phút còn người chưa xem thì CRM nhắc lại một lần và báo bạn.
+muc | Hàng tùy chọn | Mức báo, xác nhận đã đọc, [[Đính kèm link]] và lúc gửi. Tin [[Gấp]] kêu cả khi người nhận đã hết ca; sau 30 phút còn người chưa xem thì CRM nhắc lại một lần và báo bạn.
 xem | Người nhận sẽ thấy | Tin hiện ra thế nào, đổi theo chữ bạn gõ.
 mau | Mẫu hay dùng | Bấm một cái là có sẵn chữ. Bấm [[Lưu làm mẫu]] để thêm.
 :::

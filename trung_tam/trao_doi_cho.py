@@ -2,7 +2,7 @@
 import threading
 import time
 
-from . import nen
+from . import gio_nghi, nen
 from . import trao_doi as T
 from . import trao_doi_bao as B
 from .nen import Loi, ghi, route, rows, so_nguyen
@@ -90,7 +90,7 @@ def _diem_danh(uid):
 @route('GET', T.DUONG)
 def cho(x):
     """?tu=<stt đang có>&lau=0: hỏi rồi về ngay. p: phòng đang mở trên màn, để biết báo ai đang soạn tin cho ai. nghi: số giây nên nghỉ trước khi hỏi lại.
-    dd: điểm danh đang gọi; ddc: mã điểm danh màn đang hiện, để hết gọi thì cũng báo ngay. soan: [[phòng, người đang soạn]]."""
+    dd: điểm danh đang gọi; ddc: mã điểm danh màn đang hiện, để hết gọi thì cũng báo ngay. soan: [[phòng, người đang soạn]]. im: 1 khi người này đang ngoài ca, tin mới không kêu trừ tin khẩn."""
     from .tai_khoan import theo_phien
     q, uid = x.q, x.user['id']
     try:
@@ -116,7 +116,7 @@ def cho(x):
             raise Loi('Hãy đăng nhập lại', 401)
     if not kq:  # chưa kèm dấu đã xem của người khác thì giữ số cũ, để lần có tin sau đó mang theo
         n = tu if tu >= 0 and tu < n and not het else n
-    return {'stt': n, 'toi': uid, **({'cuoi': nen.db().execute('SELECT COALESCE(MAX(id),0) FROM tc_tin').fetchone()[0]} if tu < 0 else {}), **(kq or {}), 'so': T.so_chua(uid), 'on': T.dang_mo(), 'dd': dd, **({'soan': go} if go else {}), **({'nghi': nghi} if nghi else {})}
+    return {'stt': n, 'toi': uid, **({'cuoi': nen.db().execute('SELECT COALESCE(MAX(id),0) FROM tc_tin').fetchone()[0]} if tu < 0 else {}), **(kq or {}), 'so': T.so_chua(uid), 'on': T.dang_mo(), 'dd': dd, **({'im': 1} if kq and kq.get('tin') and gio_nghi.ngoai_ca([uid]) else {}), **({'soan': go} if go else {}), **({'nghi': nghi} if nghi else {})}
 
 
 @route('POST', '/tt/api/tc/soan')

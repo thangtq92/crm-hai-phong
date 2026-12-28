@@ -34,13 +34,13 @@
     const cu = moiNhat, tin = (r.tin || []).filter(t => t.id > cu); moiNhat = Math.max(cu, ...tin.map(t => t.id));
     if (cu < 0) return;
     const toi = r.toi, ph = new Map((r.phong || []).map(p => [p.id, p])), ten = i => r.ten?.[i];
-    const can = tin.filter(t => t.tk_id !== toi && !t.xoa && !t.an && t.kieu !== 'dong' && ph.get(t.p) && (t.toi || ph.get(t.p).kieu === 'rieng' && !ph.get(t.p).tat) && !NB.dangXem?.(t));
+    const can = tin.filter(t => t.tk_id !== toi && !t.xoa && !t.an && t.kieu !== 'dong' && ph.get(t.p) && (t.toi || ph.get(t.p).kieu === 'rieng' && !ph.get(t.p).tat) && (!r.im || t.khan) && !NB.dangXem?.(t)); /* im: đã hết ca, đầu ca sau chuông báo gộp */
     const t = can.at(-1); if (!t) return;
-    const p = ph.get(t.p), kin = !trong_(p), moP = () => kin ? oTT(t.p, t.id) : mo(t.p, t.id), chu = kin ? 'Mở Chat ở Trung tâm để xem' : chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = kin ? 'Có tin mới ở nhóm ngoài dự án này' : (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : '');
+    const p = ph.get(t.p), kin = !trong_(p), moP = () => kin ? oTT(t.p, t.id) : mo(t.p, t.id), chu = kin ? 'Mở Chat ở Trung tâm để xem' : chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = (t.khan ? 'Khẩn: ' : '') + (kin ? 'Có tin mới ở nhóm ngoài dự án này' : (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : ''));
     App.BM?.ting('nb' + t.id);
     if (document.hidden) {
       if (NB.baoMay() && giuCho) { const n = new Notification(dau, { body: chu, tag: 'nb' + t.p, icon: '/tt/img/icon-192.png' }); n.onclick = () => { focus(); moP(); n.close(); }; }
-    } else if (!$('dialog[open]')) App.BM.the({ khoa: 'nb' + t.p, icon: 'chat', noi: 'Chat nội bộ', tieu: dau, nd: chu, lau: 9, nut: [[kin ? 'Mở ở Trung tâm' : 'Trả lời', moP]] });
+    } else if (!$('dialog[open]')) App.BM.the({ khoa: 'nb' + t.p, icon: 'chat', noi: 'Chat nội bộ', tieu: dau, nd: chu, gap: !!t.khan, lau: 9, nut: [[kin ? 'Mở ở Trung tâm' : 'Trả lời', moP]] });
   };
 
   /* ---------- Đường nhận tin ---------- */

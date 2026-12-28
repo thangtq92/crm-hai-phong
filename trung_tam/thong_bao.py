@@ -8,7 +8,7 @@ import os
 import sqlite3
 import threading
 
-from . import cai_dat_ht, day_may, nen
+from . import cai_dat_ht, day_may, gio_nghi, nen
 from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
 
 NHIP = float(os.environ.get('HP_TB_NHIP') or 60)
@@ -54,6 +54,7 @@ LOAI = {
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
     'cuoi_ngay': ('Tổng kết', 'Báo cáo cuối ngày của Trợ lý', 'Việc xong, trễ, chờ duyệt, ai trong ca chưa mở CRM', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống, khi Trợ lý được bật', 0),
+    'dau_ca': ('Tổng kết', 'Tin tới lúc bạn nghỉ', 'Đầu ca báo gộp một lần các tin nội bộ đã để im ngoài ca', 'lich', 'xanh', 'lam', 'Người có tin để im', 2),  # không có trong nhan_duoc(): không có gì để chỉnh
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
     'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
@@ -63,11 +64,12 @@ LOAI = {
 }
 SCHEMA = """
 -- gui: lúc gửi (luc đổi khi nhắc lại). nhan: lúc tới máy người nhận. xem: lúc hiện trong danh sách người đó mở. doc: đã đọc hoặc đã xử lý.
+-- im: để im ngoài ca của người nhận, xem gio_nghi.py
 -- khoa: chống báo hai lần cùng một việc. gop: tin chưa đọc cùng gop trong ít phút thì cộng dồn vào so. xac_nhan=1: phải bấm Đã đọc
 CREATE TABLE IF NOT EXISTS tb_tin(
   id INTEGER PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id), loai TEXT NOT NULL, muc TEXT NOT NULL, tieu TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '',
   duong TEXT NOT NULL DEFAULT '', nut TEXT NOT NULL DEFAULT '', noi TEXT NOT NULL DEFAULT '', gop TEXT NOT NULL DEFAULT '', khoa TEXT, so INTEGER NOT NULL DEFAULT 1,
-  luc TEXT NOT NULL, doc TEXT NOT NULL DEFAULT '', xac_nhan INTEGER NOT NULL DEFAULT 0, ban_tin_id INTEGER, nhan TEXT NOT NULL DEFAULT '', xem TEXT NOT NULL DEFAULT '', gui TEXT NOT NULL DEFAULT '');
+  luc TEXT NOT NULL, doc TEXT NOT NULL DEFAULT '', xac_nhan INTEGER NOT NULL DEFAULT 0, ban_tin_id INTEGER, nhan TEXT NOT NULL DEFAULT '', xem TEXT NOT NULL DEFAULT '', gui TEXT NOT NULL DEFAULT '', im TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS tb_nguoi ON tb_tin(tai_khoan_id, luc);
 CREATE INDEX IF NOT EXISTS tb_chua ON tb_tin(tai_khoan_id) WHERE doc='';
 CREATE UNIQUE INDEX IF NOT EXISTS tb_khoa ON tb_tin(tai_khoan_id, khoa) WHERE khoa IS NOT NULL;
@@ -95,6 +97,7 @@ def khoi_tao():
     for bang, cot, kieu in [('tb_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('nhan', 'xem', 'gui')] + [('tb_ban_tin', 'kieu', "TEXT NOT NULL DEFAULT 'tin'")] + [('tb_ban_tin', c, "TEXT NOT NULL DEFAULT ''") for c in ('muc', 'lap', 'viec')]:
         if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info({bang})')}:  # dữ liệu tạo từ bản trước
             d.execute(f'ALTER TABLE {bang} ADD COLUMN {cot} {kieu}')
+    gio_nghi.khoi_tao(d)
     d.execute("UPDATE tb_tin SET gui=luc WHERE gui=''")
     d.execute("CREATE INDEX IF NOT EXISTS tb_viec ON tb_tin(gui) WHERE khoa GLOB 'viec-moi:*' OR ban_tin_id IS NOT NULL")
     tin_du_an.khoi_tao()
@@ -161,7 +164,8 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
     r, ai = luat()[loai], sorted({int(i) for i in ai if i})
     if not r['bat'] or not ai:
         return 0
-    so, toi = 0, []
+    so, toi, muc = 0, [], muc or r['muc']
+    nghi = gio_nghi.im_voi(ai, loai, muc, khoa)  # ngoài ca: tin vẫn vào chuông, chỉ không kêu tới đầu ca sau
     with ghi() as d:
         o = ','.join('?' * len(ai))
         con = [i[0] for i in d.execute(f'SELECT id FROM tai_khoan WHERE hoat_dong=1 AND id IN({o})', ai)]
@@ -170,17 +174,17 @@ def _bao(loai, ai, tieu, nd, duong, nut, noi, gop, nhieu, khoa, xac_nhan, ban_ti
         for i in con:
             if i in tat:
                 continue
-            cu = gop and d.execute("SELECT id,so FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND gop=? AND luc>=? ORDER BY id DESC LIMIT 1", (i, gop, tu)).fetchone()
+            cu = gop and d.execute("SELECT id,so FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND gop=? AND luc>=?" + (" AND im='cho'" if i in nghi else '') + ' ORDER BY id DESC LIMIT 1', (i, gop, tu)).fetchone()
             if cu:
-                d.execute("UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=?,nhan='',xem='' WHERE id=?", (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), cu['id']))
+                d.execute("UPDATE tb_tin SET so=so+?,tieu=?,nd=?,luc=?,nhan='',xem='',im=?,muc=CASE ? WHEN 'gap' THEN 'gap' ELSE muc END WHERE id=?", (cong, (nhieu or tieu).replace('{n}', str(cu['so'] + cong)), '' if nhieu and not giu_nd else nd, bay_gio(), 'cho' if i in nghi else '', muc, cu['id']))
                 so += 1
-                toi.append(i)
+                toi += [i] * (i not in nghi)
                 continue
-            vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                            (i, loai, muc or r['muc'], tieu[:200], nd[:20500], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio())).rowcount
+            vao = d.execute("""INSERT OR IGNORE INTO tb_tin(tai_khoan_id,loai,muc,tieu,nd,duong,nut,noi,gop,khoa,luc,xac_nhan,ban_tin_id,so,gui,im) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                            (i, loai, muc, tieu[:200], nd[:20500], duong[:500], nut[:40], noi[:60], gop, khoa, bay_gio(), int(xac_nhan), ban_tin, cong, bay_gio(), 'cho' if i in nghi else '')).rowcount
             so += vao
-            toi += [i] * vao
-    if (muc or r['muc']) != 'biet':
+            toi += [i] * (vao if i not in nghi else 0)
+    if muc != 'biet':
         day_may.goi(toi)  # hiện lên màn hình điện thoại, máy tính đã bật
     return so
 
@@ -205,12 +209,12 @@ COT = 'id,loai,muc,tieu,nd,duong,nut,noi,luc,doc,xac_nhan'
 
 @route('GET', '/tt/api/tb/dem')
 def dem(x):
-    """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới."""
+    """Chuông hỏi mỗi 12 giây nên giữ thật nhẹ: chỉ đọc chỉ mục tin chưa đọc, chỉ ghi khi có tin vừa tới máy. moi: tin mới nhất chưa đọc, để trình duyệt biết có tin vừa tới mà kêu; tin để im ngoài ca vẫn được đếm nhưng không nằm ở đây."""
     from . import ns_diem_danh  # hai tệp gọi lẫn nhau
     r = x.db.execute("SELECT COUNT(*),COALESCE(SUM(muc='gap'),0),COALESCE(SUM(nhan=''),0),COALESCE(SUM(muc<>'biet'),0) FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)).fetchone()
     if r[2]:
         x.db.execute("UPDATE tb_tin SET nhan=? WHERE tai_khoan_id=? AND doc='' AND nhan=''", (bay_gio(), x.user['id']))
-    moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
+    moi = one(x.db.execute(f"SELECT {COT} FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND im='' ORDER BY luc DESC,id DESC LIMIT 1", (x.user['id'],))) if r[0] else None
     # dd: lượt điểm danh đang chờ người này bấm; dd_hoi: đang trong ca nên thẻ trình duyệt bị ẩn cũng phải hỏi
     return {'chua': r[0], 'gap': r[1], 'lam': r[3], 'moi': moi, 'dd': ns_diem_danh.dang_goi(x.user['id']), 'dd_hoi': ns_diem_danh.can_hoi(x.user['id'])}
 
@@ -258,7 +262,7 @@ def cach(x):
 
 def _mo_ta(k):
     v = LOAI[k]
-    return {'loai': k, 'nhom': v[0], 'ten': v[1], 'mo': v[2], 'icon': v[3], 'mau': v[4], 'ai': v[6]}
+    return {'loai': k, 'nhom': v[0], 'ten': v[1], 'mo': v[2], 'icon': v[3], 'mau': v[4], 'ai': v[6], 'im': k in gio_nghi.IM}
 
 
 @route('POST', '/tt/api/tb/cach')
@@ -358,7 +362,7 @@ def _soi_he_thong():
 
 def _don():
     with ghi() as d:
-        d.execute('DELETE FROM tb_tin WHERE luc<?', (lui_ngay(cai_dat_ht.lay()['giu']),))
+        d.execute('DELETE FROM tb_tin WHERE luc<? AND im<>\'cho\'', (lui_ngay(cai_dat_ht.lay()['giu']),))
         d.execute('DELETE FROM tb_ban_tin WHERE tao<? AND id NOT IN(SELECT ban_tin_id FROM tb_tin WHERE ban_tin_id IS NOT NULL) AND (gui_luc<>\'\' OR bo=1)', (lui_ngay(365),))
         d.execute('DELETE FROM tb_hoi WHERE luc<?', (lui_ngay(365),))
 
@@ -368,7 +372,7 @@ def _vong():
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, len_ban.soi):
+        for viec in (gio_nghi.bao_gop, gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, len_ban.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

@@ -47,22 +47,23 @@
   /* Ảnh của một tin đã bấm gửi: chờ tải xong, ảnh nào hỏng thì tải lại */
   const anhXong = ds => Promise.all(ds.map(async a => { await a.cho; if (!a.ma) await taiAnh(a); return [a.ma, a.r, a.c]; }));
 
-  /* o: { ma: mã nháp, ai(): id người nhắc được, goi: chữ mờ, nhom: có nhắc cả nhóm, gui({nd, anh, xem, caNhom}), sua(id, nd), suaCuoi(), viec(nd, ai), them: html ở chân, ngung: chữ báo không nhắn được, go(): đang gõ } */
+  /* o: { ma: mã nháp, ai(): id người nhắc được, goi: chữ mờ, nhom: có nhắc cả nhóm, gui({nd, anh, xem, caNhom, trich, khan}), sua(id, nd), suaCuoi(), viec(nd, ai), them: html ở chân, ngung: chữ báo không nhắn được, go(): đang gõ } */
   NB.soan = (khoi, o) => {
     if (o.ngung) return ve(khoi, html`<p class="cnb-ngung">${o.ngung}</p>`), { nhin() { }, sua() { }, them() { }, bo() { }, trich() { } };
     const cu = NB.L.nhap(o.ma);
-    let dangSua = null, goi = null, dang = 0;
+    let dangSua = null, goi = null, dang = 0, khan = false;
     ve(khoi, html`<div class="cnb-soan"><div class="cnb-goi" data-goi-ten hidden role="listbox" aria-label="Chọn người"></div><div class="cnb-dang-sua" data-dang-sua hidden>${icon('sua')}<b>Đang sửa tin</b><button type="button" data-bo-sua>Bỏ sửa</button></div>
-      <div class="cnb-dang-tl" data-dang-tl hidden></div><div class="cnb-soan-anh" data-anh-cho hidden></div>
+      <div class="cnb-khan" data-dang-khan hidden>${icon('canh')}<span><b>Tin khẩn</b>, kêu ngay cả khi người nhận đã hết ca${o.nhom ? '. Nhắc tên người cần xem' : ''}</span><button type="button" data-bo-khan>Bỏ</button></div><div class="cnb-dang-tl" data-dang-tl hidden></div><div class="cnb-soan-anh" data-anh-cho hidden></div>
       <div class="cnb-hang-soan"><button type="button" data-icon-them title="Chèn icon" aria-label="Chèn icon">${icon('nb_cuoi')}</button>
       <textarea rows="1" maxlength="20000" placeholder="${o.goi}" aria-label="${o.goi}" enterkeyhint="${camUng() ? 'enter' : 'send'}"></textarea>
-      ${o.ai().length > 1 ? html`<button type="button" class="cnb-phu" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button>` : ''}${o.viec ? html`<button type="button" class="cnb-phu" data-viec-them title="Giao việc, có người nhận và hạn" aria-label="Giao việc">${icon('viec')}<span>Giao việc</span></button>` : ''}
+      ${o.ai().length > 1 ? html`<button type="button" class="cnb-phu" data-nhac title="Nhắc tên" aria-label="Nhắc tên">${icon('nb_a')}</button><button type="button" class="cnb-phu" data-khan aria-pressed="false" title="Tin khẩn: kêu ngay cả khi người nhận đã hết ca" aria-label="Đánh dấu tin khẩn">${icon('canh')}</button>` : ''}${o.viec ? html`<button type="button" class="cnb-phu" data-viec-them title="Giao việc, có người nhận và hạn" aria-label="Giao việc">${icon('viec')}<span>Giao việc</span></button>` : ''}
       <button type="button" data-anh-them title="Gửi ảnh, dán hoặc kéo thả vào cũng được" aria-label="Gửi ảnh">${icon('nb_anh')}</button><button type="button" class="cnb-gui" data-gui title="${camUng() ? 'Gửi' : 'Gửi (Enter). Xuống dòng: Shift + Enter'}" aria-label="Gửi">${icon('nb_gui')}</button></div>${o.them || ''}
       <input type="file" accept="image/*" multiple hidden></div>`);
     const h = $('.cnb-soan', khoi), t = $('textarea', h), f = $('input[type=file]', h), gt = $('[data-goi-ten]', h), nutGui = $('[data-gui]', h);
     const cao = () => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, dienThoai() ? 124 : 180) + 'px'; };
     const nut = () => { const co = !!(t.value.trim() || (!dangSua && cu.anh.length)); nutGui.disabled = !co; h.classList.toggle('co-chu', co); };
     const luu = () => { if (!dangSua && cu.chu !== t.value) { cu.chu = t.value; NB.L.ghiNhap(o.ma); } cao(); nut(); };
+    const datKhan = v => { khan = v; $('[data-dang-khan]', h).hidden = !v; $('[data-khan]', h)?.setAttribute('aria-pressed', String(v)); };
     /* Trả lời kèm đoạn trích: k = { id, tk_id, nd, kieu, so, ma } */
     const veTrich = () => { const e = $('[data-dang-tl]', h), k = cu.trich; e.hidden = !k || !!dangSua; ve(e, k ? html`${icon('nb_tl')}<span><b>Trả lời ${k.tk_id === S.toi ? 'chính bạn' : k.tk_id ? V.ten(k.tk_id) : 'CRM'}</b><span>${V.chuTrich(k)}</span></span><button type="button" data-bo-tl aria-label="Bỏ trả lời">${icon('dong')}</button>` : ''); };
     const trich = tin => { cu.trich = tin ? { id: tin.id, tk_id: tin.tk_id, kieu: tin.kieu, nd: String(tin.nd || '').slice(0, 300), so: tin.anh?.length || 0, ma: tin.anh?.[0]?.[0] || '' } : null; NB.L.ghiNhap(o.ma); if (dangSua) thoiSua(); veTrich(); if (tin) t.focus(); };
@@ -94,14 +95,15 @@
       if (nd.length > 20000) return App.toast('Tin dài quá 20.000 chữ, chia làm nhiều tin', 'loi');
       if (dangSua) { const id = dangSua; dang = 1; if (await App.lam(nutGui, () => o.sua(id, nd))) thoiSua(); dang = 0; nut(); return; }
       if (cu.anh.some(a => a.hong)) return App.toast('Có ảnh chưa gửi được. Bỏ ảnh đó hoặc chọn lại', 'loi');
+      if (khan && o.nhom && !/<@(\d+|all)>/.test(nd) && !cu.trich) return App.toast('Tin khẩn trong nhóm phải nhắc tên người cần xem ngay', 'loi');
       /* Dọn ô soạn trước rồi mới chờ ảnh, để chữ gõ tiếp trong lúc chờ không bị mất */
-      const lay = cu.anh, chonCu = cu.chon, tlCu = cu.trich, c = $('[name=ca_nhom]', h), caNhom = !!c?.checked; if (c) c.checked = false;
+      const lay = cu.anh, chonCu = cu.chon, tlCu = cu.trich, khanCu = khan, c = $('[name=ca_nhom]', h), caNhom = !!c?.checked; if (c) c.checked = false;
       const datO = () => { NB.L.ghiNhap(o.ma); if (h.isConnected && !dangSua) { t.value = cu.chu; veAnh(); veTrich(); luu(); t.focus(); } };
-      cu.chu = ''; cu.anh = []; cu.chon = new Map(); cu.trich = null; datO();
-      try { await Promise.all(lay.map(doAnh)); } catch (e) { cu.chu = [chu, cu.chu].filter(Boolean).join('\n'); cu.anh = [...lay, ...cu.anh]; cu.chon = new Map([...chonCu, ...cu.chon]); cu.trich ||= tlCu; datO(); return App.toast(e.message, 'loi'); }
-      o.gui({ nd, anh: lay.length ? () => anhXong(lay) : [], xem: lay.map(a => [a.xem, a.r, a.c]), caNhom, trich: tlCu });
+      cu.chu = ''; cu.anh = []; cu.chon = new Map(); cu.trich = null; datKhan(false); datO();
+      try { await Promise.all(lay.map(doAnh)); } catch (e) { cu.chu = [chu, cu.chu].filter(Boolean).join('\n'); cu.anh = [...lay, ...cu.anh]; cu.chon = new Map([...chonCu, ...cu.chon]); cu.trich ||= tlCu; datKhan(khanCu); datO(); return App.toast(e.message, 'loi'); }
+      o.gui({ nd, anh: lay.length ? () => anhXong(lay) : [], xem: lay.map(a => [a.xem, a.r, a.c]), caNhom, trich: tlCu, khan: khanCu });
     };
-    const sua = tin => { dangSua = tin.id; t.value = sangTen(tin.nd || '', cu.chon); $('[data-dang-sua]', h).hidden = false; veAnh(); veTrich(); cao(); nut(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
+    const sua = tin => { dangSua = tin.id; datKhan(false); t.value = sangTen(tin.nd || '', cu.chon); $('[data-dang-sua]', h).hidden = false; veAnh(); veTrich(); cao(); nut(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
 
     t.addEventListener('input', () => { luu(); xemGoi(); if (!dangSua && t.value.trim()) o.go?.(); }); t.addEventListener('click', xemGoi); t.addEventListener('blur', () => setTimeout(dongGoi, 180));
     t.addEventListener('keydown', e => {
@@ -117,6 +119,7 @@
     /* Giữ bàn phím điện thoại khi bấm các nút của ô soạn */
     h.addEventListener('pointerdown', e => { if (e.target.closest('[data-gui], [data-g], [data-nhac]')) e.preventDefault(); });
     on(h, 'click', '[data-g]', b => chonTen(+b.dataset.g)); on(h, 'click', '[data-gui]', gui); on(h, 'click', '[data-bo-sua]', thoiSua); on(h, 'click', '[data-bo-tl]', () => trich(null));
+    on(h, 'click', '[data-khan]', () => { if (dangSua) return App.toast('Sửa xong tin này rồi hãy gửi tin khẩn', 'loi'); datKhan(!khan); t.focus(); }); on(h, 'click', '[data-bo-khan]', () => { datKhan(false); t.focus(); });
     on(h, 'click', '[data-anh-them]', () => f.click()); on(h, 'click', '[data-icon-them]', b => NB.chonIcon(b, chen));
     on(h, 'click', '[data-nhac]', () => { const a = t.value.slice(0, t.selectionStart); chen(a && !/\s$/.test(a) ? ' @' : '@'); xemGoi(); });
     on(h, 'click', '[data-bo-anh]', b => { const [a] = cu.anh.splice(+b.dataset.boAnh, 1); URL.revokeObjectURL(a.xem); veAnh(); });

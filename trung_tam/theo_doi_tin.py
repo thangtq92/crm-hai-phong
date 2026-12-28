@@ -2,7 +2,7 @@
 Bốn mức: cho (chưa tới máy), nhan (tới máy, chưa mở), xem (đã xem, chưa xử lý), lam (đang làm việc, chờ duyệt), xong."""
 import datetime as dt
 
-from . import cai_dat_ht, giao_viec, nen, thong_bao
+from . import cai_dat_ht, giao_viec, gio_nghi, nen, thong_bao
 from . import ns_nen as N
 from .gui_tin import GUI, ban_tin
 from .nen import Loi, bay_gio, ghi, lui_ngay, one, route, rows
@@ -93,7 +93,9 @@ def _truoc(phut):
 def _day_len(d, ids, noi):
     """Tin chưa đọc: đưa lên đầu chuông và báo lại như tin mới. Vẫn giữ mốc đã xem để bảng theo dõi không quay ngược."""
     o = ','.join('?' * len(ids))
-    return d.execute(f"UPDATE tb_tin SET luc=?,noi=? WHERE doc='' AND id IN({o})", (bay_gio(), noi, *ids)).rowcount
+    n = d.execute(f"UPDATE tb_tin SET luc=?,noi=? WHERE doc='' AND id IN({o})", (bay_gio(), noi, *ids)).rowcount
+    gio_nghi.dat_lai(d, ids)
+    return n
 
 
 def _nhac_viec(ds, u):

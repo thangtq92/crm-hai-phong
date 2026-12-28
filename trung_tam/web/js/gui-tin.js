@@ -4,7 +4,7 @@ const GT = { luc: s => `${s.slice(11, 16)} ${fmt.ngayNgan(s)}`, di: q => App.diT
 (() => {
   const boDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
   const PV = [['nguoi', 'Người'], ['phong', 'Phòng'], ['du-an', 'Dự án'], ['cong-ty', 'Cả công ty']];
-  const MUC = [['gap', 'Gấp', 'Sau 30 phút ai chưa xem thì CRM nhắc lại và báo bạn'], ['lam', 'Cần làm', 'Hiện dòng báo khi đang mở CRM'], ['biet', 'Để biết', 'Chỉ hiện ở chuông']];
+  const MUC = [['gap', 'Gấp', 'Kêu cả khi người nhận đã hết ca. Sau 30 phút ai chưa xem thì CRM nhắc lại và báo bạn'], ['lam', 'Cần làm', 'Hiện dòng báo khi đang mở CRM. Ai đã hết ca thì đầu ca sau mới kêu'], ['biet', 'Để biết', 'Chỉ hiện ở chuông']];
   const the = (thuoc, ds, dang) => ds.map(([k, t, g = '']) => html`<button type="button" ${new An(thuoc)}="${k}" aria-pressed="${String(k === dang)}" title="${g}">${t}</button>`);
 
   /* ---------- Soạn ---------- */

@@ -95,6 +95,7 @@ bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f,
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
+bo_kiem.append(('Tôn trọng giờ nghỉ, tin khẩn, ngoài giờ', B, r'trung_tam\kiem\gio_nghi_kiem.py', [], 0))
 bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
 bo_kiem += [(t, B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('cua_vao', 'Chặn truy cập lạ'), ('gon_ma', 'Rút gọn mã giao diện'), ('bat_thuong', 'Mở, xuất dữ liệu khác thường'), ('mat_khau', 'Băm mật khẩu, tự nâng'), ('hoi_lai', 'Màn thôi hỏi khi không có quyền'))]
 bo_kiem.append(('Sao lưu, Google Drive, xóa dữ liệu mẫu', B, r'trung_tam\kiem\sao_luu_kiem.py', [], 0))  # gần cuối: bài này nén, mã hóa thật, chạy lúc máy bớt dồn

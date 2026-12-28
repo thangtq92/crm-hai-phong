@@ -44,6 +44,12 @@ Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu
 Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
+## Gửi tin khẩn
+
+Người nhận đã hết ca thì tin của bạn vẫn tới, nhưng máy họ không kêu, đầu ca sau CRM mới báo gộp. Việc không chờ được thì bấm nút [[Đánh dấu tin khẩn]] ở ô nhắn tin rồi mới gửi. Tin có chữ Khẩn màu đỏ và kêu ngay.
+
+Trong nhóm, tin khẩn phải nhắc tên người cần xem. Mỗi giờ gửi được 10 tin khẩn. Xem loại nào để im, loại nào vẫn kêu ở [Nhận, gửi thông báo](thong-bao).
+
 ## Ghim, chép, thu hồi và xóa tin
 
 Máy tính: bấm chuột phải vào tin, hoặc bấm nút ba chấm. Điện thoại: chạm giữ tin.

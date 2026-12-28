@@ -176,8 +176,8 @@ def thu(x):
 
 @route('GET', '/tt/api/tb/day')
 def day(x):
-    """Trình duyệt hỏi khi được đánh thức: tối đa 3 tin mới nhất chưa đọc. mo: đường dẫn đầy đủ để bấm vào là tới đúng màn."""
-    ds = rows(x.db.execute("SELECT id,muc,tieu,nd,duong,noi,luc FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND muc<>'biet' ORDER BY luc DESC,id DESC LIMIT 3", (x.user['id'],)))
+    """Trình duyệt hỏi khi được đánh thức: tối đa 3 tin mới nhất chưa đọc, bỏ tin để im ngoài ca. mo: đường dẫn đầy đủ để bấm vào là tới đúng màn."""
+    ds = rows(x.db.execute("SELECT id,muc,tieu,nd,duong,noi,luc FROM tb_tin WHERE tai_khoan_id=? AND doc='' AND muc<>'biet' AND im='' ORDER BY luc DESC,id DESC LIMIT 3", (x.user['id'],)))
     return {'ds': [{k: r[k] for k in ('id', 'muc', 'tieu', 'noi', 'luc')} | {'nd': r['nd'][:300], 'mo': duong_day_du(r['duong'], r['id'], x.user['vai_he_thong'])} for r in ds],
             'chua': one(x.db.execute("SELECT COUNT(*) n FROM tb_tin WHERE tai_khoan_id=? AND doc=''", (x.user['id'],)))['n']}
 

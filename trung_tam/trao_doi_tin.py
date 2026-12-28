@@ -170,7 +170,7 @@ def _trich(uid, p, v):
 
 @route('POST', '/tt/api/tc/gui')
 def gui(x):
-    """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, trich, khoa}. trich: tin được trả lời, hiện thành đoạn trích trên tin mới.
+    """{p, nd, anh: [[mã, rộng, cao]], goc, ca_nhom, trich, khoa, khan}. khan=true: kêu ngay cả khi người nhận ngoài ca; ở nhóm phải nhắc tên. trich: tin được trả lời, hiện thành đoạn trích trên tin mới.
     khoa: chuỗi ngẫu nhiên của trình duyệt, gửi lại cùng khóa thì không thành hai tin."""
     b, uid = x.body, x.user['id']
     p = T.trong_phong(uid, so_nguyen(b.get('p'), 'Cuộc trò chuyện'))
@@ -188,14 +188,19 @@ def gui(x):
             raise Loi('Tin gốc đã thu hồi nên không trả lời được')
         goc = g['goc_id'] or g['id']
     trich = _trich(uid, p, b.get('trich'))
+    khan = b.get('khan') is True
     _qua_nhanh(uid, nd)
+    if khan:
+        chan_don.qua(uid, 'khan')
     with ghi() as d:
         if d.execute('SELECT 1 FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone():  # hai lượt gửi lại tới cùng lúc
             tid, nhac = d.execute('SELECT id FROM tc_tin WHERE tk_id=? AND khoa=?', (uid, khoa)).fetchone()[0], []
         else:
-            tid, nhac = T.ghi_tin(d, p['id'], uid, nd, goc=goc, ca_nhom=goc and b.get('ca_nhom') is True, anh=anh_, khoa=khoa, trich=trich)
+            tid, nhac = T.ghi_tin(d, p['id'], uid, nd, goc=goc, ca_nhom=goc and b.get('ca_nhom') is True, anh=anh_, khoa=khoa, trich=trich, khan=khan)
+            if khan and not nhac and p['kieu'] == 'nhom':
+                raise Loi('Tin khẩn trong nhóm phải nhắc tên người cần xem ngay')
         trong = T.nguoi_trong(p['id'], d)
-    B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac)))
+    B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac, khan)))
     return {'tin': _xem(uid, tid)}
 
 
@@ -217,7 +222,7 @@ def sua(x):
             if t['kieu'] == 'viec':
                 trao_doi_viec.doi_ten(d, t, nd)
         T.danh_thuc(T.nguoi_trong(p['id']))
-        bao_nhac(x, p, t['id'], set(nhac) - cu)
+        bao_nhac(x, p, t['id'], set(nhac) - cu, bool(t['khan']))
     return {'tin': _xem(x.user['id'], t['id'])}
 
 

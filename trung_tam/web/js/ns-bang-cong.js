@@ -236,9 +236,9 @@
     ten: 'Bảng công', icon: 'lich',
     async render(el, q) {
       const c = await NS.chung(), thang = q.tab === 'thang', loi = q.tab === 'loi', ph = NS.coPhong(c);
-      ve(el, html`<div class="dau ns-dau-tab"><h1>Bảng công</h1><div class="tab"><button type="button" data-tab="" aria-pressed="${String(!thang && !loi)}">Theo ngày</button><button type="button" data-tab="thang" aria-pressed="${String(thang)}">Cả tháng</button><button type="button" data-tab="loi" aria-pressed="${String(loi)}">Lỗi và điểm danh</button></div><div class="nhom-nut" data-nut></div></div><div data-than></div>`);
+      ve(el, html`<div class="dau ns-dau-tab"><h1>Bảng công</h1><div class="tab"><button type="button" data-tab="" aria-pressed="${String(!q.tab)}">Theo ngày</button><button type="button" data-tab="thang" aria-pressed="${String(thang)}">Cả tháng</button><button type="button" data-tab="loi" aria-pressed="${String(loi)}">Lỗi và điểm danh</button><button type="button" data-tab="ngoai-gio" aria-pressed="${String(q.tab === 'ngoai-gio')}">Ngoài giờ</button></div><div class="nhom-nut" data-nut></div></div><div data-than></div>`);
       const locPhong = ph.length > 1 ? chon('phong', ph, q.phong, { rong: 'Tất cả phòng', nhan: 'Phòng' }) : '';
-      await (loi ? NS.veLoi($('[data-than]', el), q, 'bang-cong') : (thang ? veThang : veNgay)($('[data-than]', el), q, locPhong, $('[data-nut]', el)));
+      await (q.tab === 'ngoai-gio' ? NS.veNgoaiGio($('[data-than]', el), q) : loi ? NS.veLoi($('[data-than]', el), q, 'bang-cong') : (thang ? veThang : veNgay)($('[data-than]', el), q, locPhong, $('[data-nut]', el)));
       on(el, 'click', '[data-tab]', b => App.diToi('bang-cong', NS.sach({ tab: b.dataset.tab, phong: q.phong })));
       on(el, 'change', '[name=phong]', s => di(q, { phong: s.value }));
       on(el, 'click', '.phan-trang [data-trang]', b => di(q, { trang: b.dataset.trang }));
