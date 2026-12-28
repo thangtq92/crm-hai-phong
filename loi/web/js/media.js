@@ -64,8 +64,8 @@ const Md = {
       const host = $('[data-than]', el), r = await VE[tab](host, q);
       if (r.mau && Md.duyet()) host.insertAdjacentHTML('beforeend', html`<p class="mo md-ghi-mau">Đang có dữ liệu mẫu. <button type="button" class="nut-chu" data-xoa-mau>Xóa dữ liệu mẫu</button></p>`.toString());
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, b.dataset.tab === 'bang' ? {} : { tab: b.dataset.tab }));
-      on(el, 'click', '[data-them]', () => Md.them()); on(el, 'click', '[data-them-mau]', () => Md.suaMau());
-      on(el, 'click', '[data-xem]', b => Md.xem(+b.dataset.xem)); on(el, 'click', '[data-mau]', b => Md.xemMau(+b.dataset.mau));
+      on(el, 'click', '[data-them]', b => App.lam(b, () => Md.them())); on(el, 'click', '[data-them-mau]', () => Md.suaMau());
+      on(el, 'click', '[data-xem]', b => App.lam(b, () => Md.xem(+b.dataset.xem))); on(el, 'click', '[data-mau]', b => App.lam(b, () => Md.xemMau(+b.dataset.mau)));
       on(el, 'click', '[data-can]', b => di(q, { can: b.dataset.can })); on(el, 'click', '[data-tt]', b => di(q, { tt: b.dataset.tt, trang: '' })); on(el, 'click', '[data-cua]', b => di(q, { cua: b.dataset.cua, trang: '' }));
       on(el, 'change', '[name=q]', i => di(q, { q: i.value.trim(), trang: '' })); on(el, 'change', '[name=nguoi]', s => di(q, { nguoi: s.value }));
       on(el, 'click', '.phan-trang [data-trang]', b => di(q, { trang: b.dataset.trang })); on(el, 'change', '.phan-trang [name=moi]', () => { if (q.trang) di(q, { trang: '' }); else App.lamMoi(); });

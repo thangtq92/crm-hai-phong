@@ -65,6 +65,7 @@
     const m = App.modal({
       tieuDe: 'Nhập chi phí', nut: 'Lưu', huongDan: 'mkt-quang-cao.chi', than: html`${o('Ngày', oNgay('ngay', ngay, { max: homNay() }))}<div data-bang>${bang()}</div>`,
       luu: async f => {
+        if (f.ngay !== d.ngay) throw new Error(f.ngay ? 'Đang tải số của ngày vừa chọn, chờ một chút rồi lưu' : 'Chọn ngày');
         const ds = d.ds.filter(c => !c.da_co).map(c => { const i = $(`[name=chi_${c.id}]`, m).value.replace(/\D/g, ''); return { camp_id: c.id, chi: i === '' ? null : +i, cu: c.chi }; }).filter(x => x.chi !== x.cu);
         if (!ds.length) throw new Error('Chưa có số nào thay đổi');
         await api.post('/api/mkt/chi/luu', { ngay: d.ngay, ds: ds.map(({ camp_id, chi }) => ({ camp_id, chi })) }); App.toast('Đã lưu chi phí ngày ' + fmt.ngay(d.ngay)); App.lamMoi();
@@ -74,7 +75,13 @@
     const veLuu = () => { $('footer .chinh', m).hidden = !d.ds.some(c => !c.da_co); }; veLuu();
     on(m, 'click', '[data-len-camp]', () => { m.dong(); suaCamp(); });
     ganTien(m);
-    on(m, 'change', '[name=ngay]', async i => { if (!i.value) return; try { d = await App.nap($('[data-bang]', m), () => api.get('/api/mkt/chi/ngay', { ngay: i.value })); ve($('[data-bang]', m), bang()); veLuu(); } catch (e) { App.toast(e.message, 'loi'); } });
+    /* Tải hỏng thì ô ngày về ngày đang có số, để tiền không bao giờ ghi sang ngày khác ngày trên ô */
+    let luot = 0;
+    on(m, 'change', '[name=ngay]', async i => {
+      if (!i.value) return; const l = ++luot;
+      try { const x = await App.nap($('[data-bang]', m), () => api.get('/api/mkt/chi/ngay', { ngay: i.value })); if (l !== luot) return; d = x; ve($('[data-bang]', m), bang()); veLuu(); }
+      catch (e) { if (l !== luot) return; i.value = d.ngay; i.dispatchEvent(new Event('input', { bubbles: true })); App.toast(e.message, 'loi'); }
+    });
   };
   const ganCamp = async cd => {
     const { ds } = await api.get('/api/mkt/camp', { moi: 100 }).catch(e => { App.toast(e.message, 'loi'); return { ds: [] }; });
@@ -156,15 +163,15 @@
       ganKy(el, r => di({ ...ky.q(r.ky, r.tu, r.den), trang: '' }));
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, { ...kyQ(), tab: b.dataset.tab }));
       on(el, 'click', '[data-sang-thang]', () => di({ ky: 'thang', tu: '', den: '', trang: '' }));
-      on(el, 'click', '[data-camp]', () => suaCamp());
-      on(el, 'click', '[data-nhap-chi]', () => nhapChi(tab === 'chi' ? den : homNay()));
+      on(el, 'click', '[data-camp]', b => App.lam(b, () => suaCamp()));
+      on(el, 'click', '[data-nhap-chi]', b => App.lam(b, () => nhapChi(tab === 'chi' ? den : homNay())));
       on(el, 'click', '[data-nap]', () => napSheet([['mkt_chi', 'Chi quảng cáo', 'Cần 3 cột: Ngày, Mã camp hoặc Tên chiến dịch, Chi phí. Báo cáo tải từ Trình quản lý quảng cáo cũng đọc được. Số đã nhập tay thì giữ nguyên.']], () => App.lamMoi()));
       on(el, 'click', '[data-kieu]', b => di({ kieu: b.dataset.kieu, y: '' }));
       on(el, 'click', '[data-y]', b => di({ y: b.dataset.y })); on(el, 'click', '[data-loc-tt]', b => di({ tt: b.dataset.locTt, trang: '' }));
-      on(el, 'click', '[data-gan]', b => ganCamp(b.dataset.gan));
+      on(el, 'click', '[data-gan]', b => App.lam(b, () => ganCamp(b.dataset.gan)));
       on(el, 'click', '[data-toi-chua]', (a, e) => { e.preventDefault(); $('#mk-chua', el).scrollIntoView({ behavior: 'smooth' }); });
       on(el, 'click', '[data-doi-tt]', (b, e) => { e.stopPropagation(); doiTT(b, d.ds.find(c => c.id === +b.dataset.doiTt)); });
-      if (sua) { on(p, 'click', 'tr[data-id]', (r, e) => { if (!e.target.closest('a,button')) suaCamp(d.ds.find(c => c.id === +r.dataset.id)); }); on(p, 'click', 'tr[data-chi-ngay]', r => nhapChi(r.dataset.chiNgay)); }
+      if (sua) { on(p, 'click', 'tr[data-id]', (r, e) => { if (!e.target.closest('a,button')) App.lam(r, () => suaCamp(d.ds.find(c => c.id === +r.dataset.id))); }); on(p, 'click', 'tr[data-chi-ngay]', r => App.lam(r, () => nhapChi(r.dataset.chiNgay))); }
       if (tab === 'so') return;
       on(p, 'change', '.loc select', s => di({ [s.name]: s.value, trang: '' })); on(p, 'change', '[name=q]', i => di({ q: i.value.trim(), trang: '' }));
       on(p, 'click', '.phan-trang [data-trang]', b => di({ trang: b.dataset.trang })); on(p, 'change', '.phan-trang [name=moi]', () => { if (q.trang) di({ trang: '' }); else App.lamMoi(); });

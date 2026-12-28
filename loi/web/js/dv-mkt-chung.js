@@ -32,6 +32,13 @@ const Mk = (() => {
     return d;
   };
   const boMuc = async (ten, duong, id, giaiThich, sau) => { if (await App.hoi(`Bỏ "${ten}"?`, { nut: 'Bỏ', nguy: true, giaiThich })) await App.lam(null, async () => { await api.post(duong, { id }); await sau(); }, 'Đã bỏ'); };
+  /* Tải lại danh sách mà hỏng (mất mạng) thì nói ngay trong vùng đó, có nút Thử lại; lượt cũ hỏng không đè lượt mới */
+  const taiBao = (el, noi, tai) => {
+    let luot = 0;
+    const goi = () => { const l = ++luot; return tai().catch(e => { window.baoLoi?.(e); if (l === luot) ve(noi, html`<div class="khoi">${trong('Chưa tải được danh sách', e.message, html`<button type="button" class="nut" data-thu-lai>Thử lại</button>`)}</div>`); }); };
+    on(el, 'click', '[data-thu-lai]', b => App.lam(b, goi));
+    return goi;
+  };
   /* Bộ lọc và phân trang của một màn danh sách */
   const ganLoc = (el, L, tai) => {
     const dat = o2 => { Object.assign(L, { trang: 1 }, o2); return tai(); };
@@ -42,5 +49,5 @@ const Mk = (() => {
     on(el, 'change', '.phan-trang [name=moi]', s => { L.moi_trang = +s.value; dat({}); });
     return dat;
   };
-  return { KENH, TT_BAI, MAU_BAI, MUC, o1, kenh, ttBai, muc, so, thanh, ngay, khoang, nguoi, oKenh, dsNguoi, lichSu, ganGhi, ngan, boMuc, ganLoc };
+  return { KENH, TT_BAI, MAU_BAI, MUC, o1, kenh, ttBai, muc, so, thanh, ngay, khoang, nguoi, oKenh, dsNguoi, lichSu, ganGhi, ngan, boMuc, taiBao, ganLoc };
 })();

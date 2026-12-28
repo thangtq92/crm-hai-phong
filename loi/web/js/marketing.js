@@ -253,14 +253,14 @@ const Mkt = (() => {
       if (tab === 'lich') { ve(p, html`${viecNgay(v)}<div data-lich></div>`); veLich($('[data-lich]', p), d); } else if (tab === 'kho') veKho(p, d, q); else veKenh(p, sua);
       on(el, 'click', '[data-tab]', b => App.diToi(MAN, { tab: b.dataset.tab }));
       on(el, 'click', '[data-ngay]', b => App.diToi(MAN, { tab: 'lich', ngay: b.dataset.ngay }));
-      on(el, 'click', '[data-bai]', b => xemBai(b.dataset.bai));
+      on(el, 'click', '[data-bai]', b => App.lam(b, () => xemBai(b.dataset.bai)));
       on(el, 'click', '[data-them]', b => suaBai(null, { ngay: b.dataset.them || (tab === 'lich' && ngay >= homNay() ? ngay : '') }));
       on(el, 'click', '[data-nap]', () => napSheet([['mkt_bai', 'Bảng bài đăng', 'Cần cột Chủ đề con, Media chung, và dưới tên từng trang có Caption, Đã đăng, Lịch đăng. Bài đã sửa trong CRM thì giữ bản CRM.'], ['mkt_yt', 'Bảng YouTube', 'Cần cột Tải video, Tiêu đề, Mô tả, Ngày giờ đăng, Trạng thái.']], () => App.lamMoi()));
       const lichD = i => d.ds.find(x => x.id === +i);
       on(el, 'click', '[data-chep]', b => App.chep(lichD(b.dataset.chep).caption, 'Đã chép caption'));
       on(el, 'click', '[data-da-dang]', b => daDang(lichD(b.dataset.daDang), () => App.lamMoi()));
       if (tab === 'kho') {
-        on(p, 'click', 'tr[data-id]', (r, e) => { if (!e.target.closest('a')) xemBai(r.dataset.id); });
+        on(p, 'click', 'tr[data-id]', (r, e) => { if (!e.target.closest('a')) App.lam(r, () => xemBai(r.dataset.id)); });
         on(p, 'change', '.loc select', s => di({ [s.name]: s.value, trang: '' }));
         on(p, 'change', '[name=q]', i => di({ q: i.value.trim(), trang: '' }));
         on(p, 'click', '[data-bo-can]', () => di({ can: '', trang: '' })); on(p, 'click', '[data-bo-loc]', () => App.diToi(MAN, { tab }));

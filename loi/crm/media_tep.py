@@ -133,6 +133,6 @@ def doc_kich_ban(raw):
         if '\x00' in chu:
             raise Loi('Tệp này không phải tệp chữ. Dùng .txt, .srt hoặc .docx')
     chu = doc_xlsx.sach(chu, CHU_TOI_DA)
-    if not chu:
+    if not tach(chu):  # tệp .srt chỉ có mốc giờ cũng là không có chữ
         raise Loi('Tệp không có chữ nào')
     return chu

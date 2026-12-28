@@ -182,6 +182,8 @@ def kiem_video(t, v, ko, dv):
     # Duyệt
     for ten, n in (('thiếu nguồn nhạc', {**NGUON, 'nhac': ''}), ('nguồn lạ', {**NGUON, 'hinh': 'chep_doi_thu'}), ('hình AI mà không gắn nhãn', {**NGUON, 'hinh': 'ai'}), ('chưa xác nhận số liệu thật', {**NGUON, 'that': False})):
         ko(f'chưa duyệt được: {ten}', ql.post('media/kq/duyet', id=k, nguon=n), (400,))
+    r = ql.post('media/kq/duyet', id=k, nguon={**NGUON, 'ai': ''})
+    ok('câu báo thiếu giữ nguyên chữ AI', r[0] == 400 and 'AI tạo' in r[1]['loi'], r)
     ko('chưa duyệt thì chưa nhập số', a.post('media/kq/so', id=k, xem=10), (409,))
     ko('chưa duyệt thì chưa vào lịch đăng', ql.post('media/kq/lich', id=k, kenh=[1]), (409,))
     ok('duyệt video', ql.post('media/kq/duyet', id=k, nguon=NGUON)[0] == 200 and xem()['bai']['buoc'] == 5)
@@ -228,6 +230,7 @@ def kiem_tep_loi(t, ko):
     ok('đọc tệp .docx', 'Lời trong Word' in str(gui(a, n.getvalue())[1]))
     ko('tệp nhị phân bị chặn', gui(a, b'\x00\x01\x02' * 500), (400,))
     ko('tệp trống bị chặn', gui(a, b''), (400,))
+    ko('tệp .srt chỉ có mốc giờ, không có lời, thì báo rõ', gui(a, b'1\n00:00:01,000 --> 00:00:02,000\n\n'), (400,))
     ko('tệp quá lớn bị chặn', gui(a, b'a ' * 1_100_000), (400, 413))
     dai = gui(a, SRT.encode(), 'x.txt')[1]['chu']
     r = a.post('media/mau', loai='kich_ban', cua='doi_thu', ten='Mẫu từ tệp lời', loi=dai)
