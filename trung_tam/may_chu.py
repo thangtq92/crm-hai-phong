@@ -53,9 +53,25 @@ class H(BaseHTTPRequestHandler):
     timeout = 30
     wbufsize = 65536
     disable_nagle_algorithm = True
+    con_du = 0  # số byte thân lệnh chưa đọc
 
     def log_message(self, *a):
         pass
+
+    def finish(self):
+        """Từ chối lúc lệnh lớn còn đang tới: gửi trọn câu trả lời, đọc bỏ phần còn lại tối đa 2 giây rồi mới đóng. Đóng ngay thì máy người gửi bị cắt nối, chỉ thấy mất mạng."""
+        if self.con_du:
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                han = time.monotonic() + 2
+                while (cho := han - time.monotonic()) > 0:
+                    self.connection.settimeout(cho)
+                    if not self.connection.recv(65536):
+                        break
+            except OSError:
+                pass
+        super().finish()
 
     def do_GET(self):
         self.phuc_vu('GET')
@@ -186,6 +202,7 @@ class H(BaseHTTPRequestHandler):
             n = self.headers.get('Content-Length') or '0'
             if self.headers.get('Transfer-Encoding') or not n.isdecimal() or len(n) > 12 or (method == 'GET' and n != '0') or len(self.headers.get_all('Content-Length') or ()) > 1:
                 return self.loi(400, 'Yêu cầu không hợp lệ')
+            self.con_du = int(n)
             tho, _, q = self.path.partition('?')
             try:
                 d = self.sach = duong_sach(tho)
@@ -229,7 +246,7 @@ class H(BaseHTTPRequestHandler):
         except Loi as e:
             self.loi(e.code, e.msg)
         except (ConnectionError, TimeoutError):
-            self.close_connection = True
+            self.close_connection, self.con_du = True, 0
         except (ValueError, RecursionError):
             self.ghi_loi()
             self.loi(400, 'Dữ liệu gửi lên chưa đúng')
@@ -346,6 +363,7 @@ class H(BaseHTTPRequestHandler):
                 raise TimeoutError
             kq.append(k)
             n -= len(k)
+        self.con_du = 0
         return b''.join(kq)
 
     def doc_lon(self, n):

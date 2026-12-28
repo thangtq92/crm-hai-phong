@@ -104,3 +104,32 @@ with May(8728) as m:
     c = http.client.HTTPConnection('127.0.0.1', m.cong, timeout=20)
     c.request('POST', '/tt/api/so-loi/danh-dau', b' ' * 900_000 + b'{}', {'X-CRM': '1', 'Cookie': a.ck})
     m.kt('gói lớn vẫn đọc đủ, quyền vẫn kiểm', c.getresponse().status == 403)
+    # Từ chối lúc gói lớn còn đang tới: câu trả lời vẫn phải tới nơi, người gửi không bị cắt nối (gọi thẳng, không gọi lại)
+    toi = []
+    def mot_goi(_):
+        c = http.client.HTTPConnection('127.0.0.1', m.cong, timeout=20)
+        try:
+            c.request('POST', '/tt/api/so-loi/danh-dau', b' ' * 3_000_000, {'X-CRM': '1', 'Cookie': a.ck})
+            r = c.getresponse()
+            toi.append(r.status == 403 and 'loi' in json.loads(r.read()))
+        except OSError as e:
+            toi.append(repr(e))
+        c.close()
+    for _ in range(5):
+        ls = [threading.Thread(target=mot_goi, args=(0,)) for _ in range(6)]
+        [x.start() for x in ls]
+        [x.join() for x in ls]
+    m.kt('30 gói lớn bị từ chối đều nhận đủ câu trả lời', toi == [True] * 30, [x for x in toi if x is not True][:3])
+    s = socket.create_connection(('127.0.0.1', m.cong), timeout=20)
+    s.sendall(f'POST /tt/api/so-loi/danh-dau HTTP/1.1\r\nHost: x\r\nX-CRM: 1\r\nCookie: {a.ck}\r\nContent-Length: 900000\r\n\r\n'.encode())
+    luc = time.monotonic()
+    while s.recv(65536):
+        pass
+    try:  # bị từ chối mà cứ nhỏ giọt thì không giữ chỗ được
+        while time.monotonic() - luc < 12:
+            s.sendall(b' ')
+            time.sleep(.2)
+    except OSError:
+        pass
+    m.kt('bị từ chối rồi nhỏ giọt tiếp thì bị đóng sau khoảng 2 giây', time.monotonic() - luc < 6, time.monotonic() - luc)
+    s.close()
