@@ -78,7 +78,7 @@ class H(BaseHTTPRequestHandler):
 
     def phuc_vu(self, method):
         """Đo từ lúc nhận đủ yêu cầu tới lúc bắt đầu trả lời, để mạng của người dùng chậm không bị tính cho máy chủ."""
-        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte = time.perf_counter(), 0, 0, None, False, 0
+        self.dau, self.xong, self.ma_tra, self.sach, self.co_nguoi, self.so_byte, self.sau = time.perf_counter(), 0, 0, None, False, 0, []
         try:
             self.xu_ly(method)
         finally:
@@ -86,6 +86,20 @@ class H(BaseHTTPRequestHandler):
                 ms = (self.xong - self.dau) * 1000
                 nhip_song.dem(self.sach, self.ma_tra, ms, self.so_byte)
                 suc_khoe.do(method, self.sach, self.ma_tra, ms, self.ip(), self.co_nguoi, self.so_byte)
+            if self.sau:
+                self.lam_sau()
+
+    def lam_sau(self):
+        """Việc hàm @route để lại (x.sau): đẩy câu trả lời ra trước rồi mới làm, để người gọi không phải chờ."""
+        try:
+            self.wfile.flush()
+        except OSError:  # người gọi vừa rớt mạng: việc đã ghi rồi nên vẫn phải báo cho người khác
+            self.close_connection = True
+        for fn in self.sau:
+            try:
+                fn()
+            except Exception:
+                logging.exception('Việc làm sau khi trả lời bị lỗi')
 
     def send_response(self, code, message=None):
         self.ma_tra, self.xong = code, time.perf_counter()
@@ -329,6 +343,7 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
+        x.sau = self.sau
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
         with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, data) as lan:
             if lan.kq is not None:

@@ -14,7 +14,7 @@ def _nap(ten):
 
 
 _m, MOT_LAN = _nap('chong_don'), _nap('mot_lan').MotLan(Loi)
-anh_an_toan = _m.anh_an_toan
+anh_an_toan, kich_thuoc = _m.anh_an_toan, _m.kich_thuoc
 MB = 1024 * 1024
 NHANH = 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'
 MUC = {
