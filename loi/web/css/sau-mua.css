@@ -1,0 +1,17 @@
+/* Chăm sau mua (sau-mua.js) và gợi ý bán kèm trong form lên đơn (ban-kem.js) */
+.sm-dan { margin: 0 0 12px; }
+.sm-ds { display: grid; margin: 0; padding: 0; list-style: none; }
+.sm-ds > li { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--vien); }
+.sm-khach { display: flex; align-items: center; gap: 10px; min-width: 0; } .sm-khach > div { min-width: 0; } .sm-khach b, .sm-khach small { display: block; }
+.sm-tin { min-width: 0; } .sm-tin small { display: block; } .sm-tin p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.sm-nut { display: flex; gap: 8px; }
+.sm-moc { justify-content: center; }
+.sm-so { margin-top: 8px; padding: 12px 14px; border-radius: var(--bo); background: var(--nen); } .sm-so p { margin: 4px 0; }
+.ban-kem { margin-top: 10px; } .ban-kem[hidden] { display: none; } .ban-kem > b { display: block; margin-bottom: 6px; font-size: 13px; }
+.ban-kem > div { display: flex; flex-wrap: wrap; gap: 8px; } .ban-kem .nut { max-width: 100%; min-width: 0; font-weight: 500; } .ban-kem .nut span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1100px) {
+  .sm-ds > li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .sm-nut .nut { flex: 1; min-height: 44px; } .ban-kem .nut { min-height: 44px; }
+}

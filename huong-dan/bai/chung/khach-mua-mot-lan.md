@@ -4,7 +4,7 @@ hoi: Khách mua một lần rồi thôi, làm sao để họ mua tiếp?
 tom: Sau khi khách nhận hàng, CRM nhắc chăm theo mốc. Có một mốc được chọn làm lúc mời mua lại.
 ai: sale, cskh, quanly
 man: viec, cai-dat
-tep: loi/crm/rules.py, loi/crm/du_an.py, loi/crm/quy_trinh.py, loi/web/js/quy-trinh.js, loi/web/js/cai-dat.js
+tep: loi/crm/sau_mua.py, loi/web/js/sau-mua.js, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/quy_trinh.py, loi/web/js/quy-trinh.js, loi/web/js/cai-dat.js
 tiep: chia-khach-cu, do-cham-lai
 ---
 Khách cũ đã tin bạn nên bán lại dễ hơn tìm khách mới. Việc cần làm là liên hệ đúng lúc, có lý do, không chỉ gọi khi muốn bán.
@@ -31,6 +31,21 @@ Chị Lan nhận hàng mùng 5. Mùng 5 bạn hướng dẫn cách dùng. Ngày 
 ## Nói gì ở mỗi mốc
 
 Mỗi mốc có lời nhắn mẫu, bấm chép rồi gửi. Nên thêm một câu nhắc tới món khách đã mua để khách thấy bạn nhớ họ.
+
+## Nhắn khách tới lúc mua lại
+
+Ở màn Việc hôm nay, bấm [[Chăm sau mua]]. CRM chọn sẵn khách nên nhắn hôm nay và soạn sẵn tin.
+
+1. Bấm [[Chép tin]], dán vào Zalo hoặc Facebook, đọc lại rồi gửi. CRM không tự gửi tin.
+2. Gửi xong mới bấm [[Đã gửi]]. Lúc đó CRM mới tính là đã nhắn một tin.
+
+Hàng dùng hết thì khách hiện trước ngày dự kiến hết {{loi/crm/sau_mua.py:TRUOC}} ngày. Hàng mặc thì khách hiện đúng mốc mời mua lại; quản lý chưa đặt mốc thì danh sách ghi chưa đặt mốc.
+
+CRM tự bỏ qua khách đã mua lại, đã từ chối, đang có sự cố, vừa được liên hệ trong {{loi/crm/khach_cu.py:NGHI_GOI}} ngày, hoặc đã nhận {{loi/crm/sau_mua.py:TOI_DA}} tin trong tháng.
+
+:::quan-ly
+Khoảng 1 trong 10 khách được để riêng, không hiện trong danh sách. Cuối danh sách, CRM so khách có nhắn với khách để riêng xem bên nào mua lại nhiều hơn. Chưa đủ khách thì CRM nói chưa đủ số, bạn đừng vội kết luận.
+:::
 
 ## Chọn đúng ngày mời mua lại
 

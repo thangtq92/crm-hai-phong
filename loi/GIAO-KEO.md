@@ -297,3 +297,13 @@ Quyền: đọc cần `phong-media`; ghi cần `media_ghi` hoặc `media_duyet`;
 - POST `mau/tep?ten=` (gửi thẳng byte .txt, .srt, .docx, tối đa 2 MB) -> {chu, cau}, đọc xong bỏ, không lưu. Máy chủ không bao giờ nhận tệp video.
 - GET `kq` {tt: cho_so|co_so, trang, moi} -> {ds, dem, thang}; GET `kq/kenh`; POST `kq` {id video, link https, bia, ghi_chu} -> {id}; `kq/gop` {id, giay, nd}, `kq/gop/bo`; `kq/duyet` {id, nguon: {hinh, nhac, giong, nguoi_that, ai, that}}, `kq/sua` {id, nd} tạo sẵn lệnh sửa, `kq/mo_lai` rút lời duyệt (ba đường này cần `media_duyet`); `kq/lich` {id, kenh, ngay, gio, caption} tạo bài nháp ở lịch nội dung, bấm lại không ra bài thứ hai; `kq/so` {id, xem, giu3, xem_het, bam, tin, don, chi, link_dang}, ô trống nghĩa là chưa có, không phải 0.
 - POST `mau_thu` {xoa?} thêm, xóa dữ liệu mẫu của riêng màn này (`media_duyet`).
+
+## Gợi ý bán kèm (`crm/ban_kem.py`)
+- GET `/api/don/ban_kem` (quyền `don_tao`) -> {san, kem: {mã: [[mã nên mời thêm, phần trăm đơn có món này cũng lấy món đó]]}}, tối đa 5 món mỗi mã. Tính ở luồng nền, giữ 6 giờ; `san: false` là đang tính, hỏi lại sau.
+- Một cặp được gợi ý khi đủ 30 đơn mua chung trong 365 ngày, gấp ít nhất 1,2 lần mức tình cờ và vượt mức đó 2 lần độ lệch. Bỏ đơn hủy, hoàn, đổi, món đã trả, quà tặng, món ngừng bán hay chưa duyệt giá, cùng sản phẩm khác màu, size.
+
+## Chăm sau mua (`crm/sau_mua.py`, hộp thoại mở từ Việc hôm nay)
+Quyền `viec`; không có `xem_het` thì chỉ khách mình phụ trách. Phần mềm không gửi tin, người tự chép gửi. Bảng `sm_dot` (lượt tới mốc, cả nhóm để riêng), `sm_tin` (mỗi lần bấm đã gửi).
+- GET `/api/sau_mua` {trang, moi_trang: 1 đến 100} -> {kieu: het|mac, moc, mac_dinh, tin, tong, trang, ds: [{id, name, phone, xung_ho, anh, owner_id, runout, lan_truoc, toi, nhan, so_tin, o, ...}], so_sanh}. `kieu: mac` mà `moc` là null: dự án chưa đặt mốc, `ds` rỗng. `so_sanh` chỉ người có `xem_het` nhận: {ket: chua_du|it_nhan|chua_ro|hon|kem, nhan: [khách, mua lại, đã nhắn], rieng: [khách, mua lại], du, ngay}.
+- POST `/api/sau_mua/gui` {id} -> {ok}, tính một tin. 404 khi không phải khách mình được xem, 409 khi khách không còn đủ điều kiện hoặc vừa có người bấm.
+- POST `/api/quy_trinh/luu` nhận thêm `chon: true`: ghi mốc mời mua lại đang mặc định thành mốc đã chọn, dù không đổi gì khác.
