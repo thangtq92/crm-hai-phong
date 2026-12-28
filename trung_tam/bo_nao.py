@@ -77,7 +77,17 @@ def lam_sach(b, nay):
             m['noi'] = [n for n in dict.fromkeys(m['noi']) if n in het and n != m['id']]
     quyet = [{'hoi': _chu(q.get('hoi'), 300), 'cham': _chu(q.get('cham'), 500), 'khuyen': _chu(q.get('khuyen'), 500), 'han': _chu(q.get('han'), 20), 'muc': q.get('muc') if q.get('muc') in het else ''}
              for q in (b.get('quyet') or [])[:12] if isinstance(q, dict)]
-    return {'vung': vung, 'quyet': quyet, 'chan': _chu(b.get('chan') or '', 400)}
+    return {'vung': vung, 'quyet': quyet, 'chan': _chu(b.get('chan') or '', 400), 'chang': _chang(b.get('chang'))}
+
+
+def _chang(ds):
+    """Các chặng đề xuất đi kèm bản đồ: [{quy: '2027-1', ten, dich}]. Người dùng sửa trong CRM thì bản sửa đứng trên."""
+    kq = {}
+    for c in ds if isinstance(ds, list) else []:
+        if not isinstance(c, dict) or not re.fullmatch(r'20\d\d-[1-4]', str(c.get('quy'))):
+            raise Loi('Bản đồ có chặng chưa đúng dạng')
+        kq[c['quy']] = {'quy': c['quy'], 'ten': _chu(c.get('ten'), 80), 'dich': _chu(c.get('dich'), 500)}
+    return list(kq.values())[:12]
 
 
 def so_doi(cu, moi, luc):
