@@ -3,6 +3,8 @@ from . import dv_hd as D
 from . import dv_hd_doc as doc
 from . import dv_hd_ky as K
 from . import dv_mkt as M
+from . import dv_thu as T
+from . import dv_vuot as V
 from .core import Loi, route
 
 
@@ -112,7 +114,7 @@ def luu_ca_ky(x):
 
 @route('GET', '/api/dv/dot', quyen='hd_tien')
 def ds_dot(x):
-    """?hd_id= &loc=mo|qua|sap|xong → {ds: [{..., cho_nt, tre}], tong, trang, moi, so {so_qua, tien_qua...}}"""
+    """?hd_id= &loc=mo|qua|sap|xong|chua_nhac → {ds: [{..., cho_nt, tre, con, nhac {so, ngay, cach, hen, boi}, lo_hen}], tong, trang, moi, so {so_qua, tien_qua...}}"""
     return doc.ds_dot(x)
 
 
@@ -139,3 +141,40 @@ def bo_dot(x):
     if M.lay(x.db, 'dot', x.body.get('id'))['xong']:
         raise Loi('Đợt đã ghi thanh toán nên không bỏ được')
     M.bo(x, 'dot')
+
+
+@route('GET', '/api/dv/dot/tien-do', quyen='hd_tien')
+def tien_do(x):
+    """→ {ds: [{id, so, ten, loai, tt, tong, thu, tong_dot, dot, xong, trong, qua, tien_qua}], tong, trang, moi}: đã thu trên tổng của từng hợp đồng"""
+    return T.tien_do(x)
+
+
+@route('GET', '/api/dv/dot/nhac', quyen='hd_tien')
+def xem_nhac(x):
+    """?id= → {id, ten, hd, tien, han, xong, con, lo_hen, cho_nt, tin, ds [{id, ngay, cach, dt_ten, hen, ghi_chu, boi, luc}], dt}"""
+    return T.xem(x)
+
+
+@route('POST', '/api/dv/dot/nhac', quyen='hd_tien')
+def ghi_nhac(x):
+    """{id, ngay, cach, dt_id, hen, ghi_chu, ma_gui}: ghi lại một lần đã nhắc. CRM không gửi gì cho đối tác."""
+    return M.mot_lan(x, 'nhac', lambda: {'id': T.ghi(x, x.body)})
+
+
+@route('POST', '/api/dv/dot/nhac/bo', quyen='hd_tien')
+def bo_nhac(x):
+    T.bo(x, x.body)
+
+
+@route('GET', '/api/dv/vuot', quyen='hop-dong')
+def ds_vuot(x):
+    """?loc=cho|nhan|tu_choi|bao_phi → {ds: [{loai: ky|hm, doi_id, ky, ma, ten, chu, so, quyet, ly_do, boi, luc}], tong, trang, moi, so, sua}"""
+    return V.ds(x)
+
+
+@route('POST', '/api/dv/vuot', quyen='hm_duyet')
+def quyet_vuot(x):
+    """{loai, doi_id, ky, quyet: nhan|tu_choi|bao_phi hoặc trống để bỏ quyết định, ly_do, luc, so}. luc, so là bản màn đang hiện, đã khác thì 409"""
+    if not x.co('hop-dong'):
+        raise Loi('Bạn chưa được xem hợp đồng nên không quyết được', 403)
+    V.quyet(x, x.body)

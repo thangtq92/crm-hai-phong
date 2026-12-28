@@ -1,5 +1,5 @@
 """Các câu đọc của màn Hợp đồng: cây hợp đồng, điều khoản đang hiệu lực, bảng cam kết từng kỳ, đợt thanh toán. Gọi từ api_dv_hd.py."""
-from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_mkt as M
+from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_thu, dv_vuot
 from .core import Loi, bo_dau, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 KY_XEM = 13  # số kỳ hiện trong ngăn chi tiết của một điều khoản
@@ -51,6 +51,7 @@ def mot(x):
     h['cha'], h['con_ds'], h['lich_su'] = next((c for c in ho if c['id'] == h['cha_id']), None), [c for c in ho if c['cha_id'] == h['id']], M.ds_nk(db, 'hd', h['id'])
     if x.co('hd_tien'):
         h['dot'] = rows(db.execute('SELECT id,ten,tien,han,can,xong,updated FROM dv_dot WHERE hd_id=? AND bo=0 ORDER BY han=\'\',han,id LIMIT 100', (h['id'],)))
+    h['gia_han'] = dv_vuot.gia_han(db, h) if h['loai'] == 'hd' and h['con_het'] is not None and h['con_het'] <= D.GIA_HAN else None
     if h['loai'] == 'pl':
         thay = {d['thay_id'] for d in h['dk']}
         h['ra'] = {'luc': next((n['luc'] for n in h['lich_su'] if n['viec'] == D.DA_RA), ''), 'ds': [_gon(d) | {'thay': d['id'] in thay} for d in theo.values() if d['goc_id'] == h['cha_id'] and d['hd_id'] != h['id'] and (d['hl'] or d['id'] in thay)]}
@@ -172,7 +173,7 @@ def ky_mot(x):
 
 def ds_dot(x):
     q, nay, loc, hd = x.q, hom_nay(), x.q.get('loc') or '', doc_int(x.q.get('hd_id'), 'Hợp đồng')
-    KHOA = {'': '1', 'mo': "d.xong=''", 'qua': "d.xong='' AND d.han<>'' AND d.han<:nay", 'sap': "d.xong='' AND d.han>=:nay AND d.han<=:sap", 'xong': "d.xong<>''"}
+    KHOA = {'': '1', 'mo': "d.xong=''", 'qua': "d.xong='' AND d.han<>'' AND d.han<:nay", 'sap': "d.xong='' AND d.han>=:nay AND d.han<=:sap", 'xong': "d.xong<>''", 'chua_nhac': dv_thu.CHUA_NHAC}
     M.doc_chon(loc, KHOA, 'Bộ lọc')
     tu, a = 'FROM dv_dot d JOIN dv_hd h ON h.id=d.hd_id AND h.bo=0 WHERE d.bo=0 AND (:hd=0 OR h.id=:hd OR h.cha_id=:hd)', dict(nay=nay, sap=cong_ngay(nay, D.MUC_NHAC[1]), hd=hd)
     so = one(x.db.execute('SELECT ' + ','.join(f'COALESCE(SUM({dk}),0) so_{k or "tat_ca"},COALESCE(SUM(CASE WHEN {dk} THEN d.tien END),0) tien_{k or "tat_ca"}' for k, dk in KHOA.items()) + f',COALESCE(SUM(d.tien IS NULL),0) chua_nhap {tu}', a))
@@ -185,4 +186,5 @@ def ds_dot(x):
     for r in d:  # số kỳ của cả cây hợp đồng còn chưa nghiệm thu xong, khách dễ dựa vào đó để giữ tiền
         r['cho_nt'] = 0 if r['xong'] else cho.get(r.pop('goc_id'), 0)
         r['tre'] = not r['xong'] and bool(r['han']) and r['han'] < nay
+    dv_thu.them(x.db, d, nay)
     return {'ds': d, 'tong': so[f'so_{loc or "tat_ca"}'], 'trang': trang, 'moi': moi, 'so': so, 'sua': x.co('hd_sua')}

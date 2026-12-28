@@ -1,5 +1,5 @@
 """Chỗ dễ bỏ sót của hợp đồng: hạn báo trước, phạm vi, người giữ, kỳ chưa ghi, chờ nghiệm thu, làm vượt, phụ lục chưa rà, đợt thanh toán. Chỉ đọc. Gọi qua dv_hd.diem_mu."""
-from . import dv_hd as D, dv_hd_ky as K
+from . import dv_hd as D, dv_hd_ky as K, dv_vuot
 from .core import cong_ngay, hom_nay, ngay_vn, one, rows
 
 GAN = 30          # còn chừng này ngày tới hạn báo trước thì đưa vào chỗ dễ bỏ sót, xa hơn chỉ hiện ở dòng hợp đồng
@@ -29,7 +29,7 @@ def _hop_dong(hd, dk, da_ra, nay):
                 yield 'do', f'"{h["ten"]}" đã hết hạn {-het} ngày mà vẫn để hiệu lực. Gia hạn hoặc thanh lý', mo
             elif con < 0:
                 yield 'do', f'"{h["ten"]}" đã qua hạn báo trước {-con} ngày, còn {het} ngày là hết', mo
-            elif con <= GAN:
+            elif con <= GAN or h['loai'] == 'hd' and het <= D.GIA_HAN:
                 yield 'cam', f'"{h["ten"]}" còn {con} ngày để báo gia hạn hoặc dừng', mo
         if h['tt'] != K.HIEU_LUC:
             continue
@@ -54,11 +54,12 @@ def _dieu_khoan(db, dk, theo):
     mat = [d for d in theo.values() if d['thay_boi'] and d['hd_tt'] == K.HIEU_LUC and (m := theo[d['thay_boi']])['hd_tt'] != K.HIEU_LUC and not m['thay_boi']]
     if mat:
         yield 'do', f'{len(mat)} điều khoản không còn bản nào hiệu lực vì phụ lục thay nó đã dừng hoặc hết hạn: {_ke(mat)}', f"#hop-dong?dk={mat[0]['id']}"
+    vuot = {v['ma'] for v in dv_vuot.tat(db) if v['loai'] == 'ky' and not v['quyet']}  # đã quyết nhận, từ chối, báo phí thì thôi nhắc
     for loc, muc, ds, chu in (('thieu', 'do', [d for d in dk if d['chua_ghi']], 'cam kết có kỳ đã qua chưa ghi đã giao bao nhiêu'), ('thieu', 'do', [d for d in dk if d['thieu']], 'cam kết giao thiếu ở kỳ đã qua'),
                               ('cho_nt', 'cam', [d for d in dk if d['lau']], f'cam kết chờ nghiệm thu quá {K.CHO_NT} ngày làm việc. Không trả lời không phải là đã nghiệm thu'), ('khong_giu', 'cam', [d for d in dk if K.cam_ket(d) and K.thieu_nguoi(d)], 'cam kết chưa có người giữ'),
-                              ('vuot', 'cam', [d for d in dk if d['vuot'] and d['ben'] != 'khach'], 'cam kết đang làm vượt khối lượng, cần phụ lục hoặc bớt việc')):
+                              ('vuot', 'cam', [d for d in dk if d['id'] in vuot], 'cam kết đang làm vượt khối lượng, cần phụ lục hoặc bớt việc')):
         if ds:
-            yield muc, f'{len(ds)} {chu}: {_ke(ds)}', tab + loc if loc == 'khong_giu' else f'#hop-dong?tab=ky&loc={loc}'
+            yield muc, f'{len(ds)} {chu}: {_ke(ds)}', tab + loc if loc == 'khong_giu' else '#hop-dong?tab=vuot' if loc == 'vuot' else f'#hop-dong?tab=ky&loc={loc}'
     pv = [d for d in dk if d['nhom'] == 'pham_vi' and d['ben'] != 'khach']
     if pv:
         r = one(db.execute('SELECT COUNT(*) so,COALESCE(SUM(dk_id IS NOT NULL),0) co FROM dv_hm WHERE bo=0 AND tt<3'))

@@ -105,8 +105,8 @@ Con số ghi "đề xuất" là mức khởi đầu, phải đo trên dữ liệ
 | NV-11 | Thưởng theo lãi và tỷ lệ hoàn. Chạy song song 1 tháng trước khi đổi | Trả thưởng công bằng | NV-01, chủ dự án chốt công thức |
 | NV-12 | Bài luyện riêng từ phiếu chấm điểm và lỗi hay gặp | Mỗi người luyện gì tuần này | Phiếu chấm đã có |
 | NV-13 | Báo cáo tuần cho khách dịch vụ, người duyệt rồi mới gửi | Đỡ giờ làm báo cáo | Báo cáo tuần đã có |
-| NV-14 | Báo việc vượt phạm vi hợp đồng: so việc nhận với điều khoản | Nhận, từ chối hay báo phí | Điều khoản, cam kết từng kỳ đã có |
-| NV-15 | Nhắc gia hạn trước 60 ngày, kèm kết quả đã giao | Gia hạn sớm | Ngày hết hạn, phần đã nghiệm thu đã có |
+| NV-14 | Đã làm (Hợp đồng > Vượt phạm vi). Báo việc vượt phạm vi hợp đồng: so việc nhận với điều khoản | Nhận, từ chối hay báo phí | Điều khoản, cam kết từng kỳ đã có |
+| NV-15 | Đã làm (mở hợp đồng còn 60 ngày). Nhắc gia hạn trước 60 ngày, kèm kết quả đã giao | Gia hạn sớm | Ngày hết hạn, phần đã nghiệm thu đã có |
 
 ## 4. Văn hóa làm việc trên CRM
 
