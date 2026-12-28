@@ -9,7 +9,7 @@ import sqlite3
 import sys
 import threading
 import unicodedata
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from functools import lru_cache
 
 from . import du_an, dv_quyen as quyen_dv, quyen
@@ -467,6 +467,22 @@ def doc():
             _kho_doc.append(c)
         else:
             c.close()
+
+
+@contextmanager
+def nha_doc(db):
+    """API chỉ đọc nhả chỗ trong lúc chờ mạng (Facebook, AI), để vài lượt chờ không chặn cả dự án. Sau khối này db thấy ảnh dữ liệu mới."""
+    if not isinstance(db, KetNoiDoc):
+        with ngoai_khoa() if LOCK._is_owned() else nullcontext():
+            yield
+        return
+    db.rollback()
+    _luot_doc.release()
+    try:
+        yield
+    finally:
+        _luot_doc.acquire()
+        db.execute('BEGIN')
 
 
 def _ham_nho():

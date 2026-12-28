@@ -5,7 +5,7 @@ import logging
 import threading
 import time
 
-from . import core, quyen
+from . import core, man_hay, quyen
 from .core import hom_nay
 from .don_may import gop_nhat_ky, rss, tra_ram
 
@@ -23,7 +23,7 @@ def _nguoi(db):
 
 
 def _viec(nguoi):
-    """[(đường, người, bộ lọc)] cần tính sẵn: màn đang được nhớ của từng người, rồi Dashboard cho mỗi vai một người vì người cùng phạm vi dùng chung kết quả."""
+    """[(đường, người, bộ lọc)] cần tính sẵn: Dashboard cho mỗi vai một người vì người cùng phạm vi dùng chung kết quả, màn đang được nhớ của từng người, rồi các màn mọi người hay mở (man_hay)."""
     kq = []
     with core._khoa_nho:
         nho = [(d, k[1]) for d in core.NHO_CA for k in core._nho_chung.get(d, {})]
@@ -36,7 +36,13 @@ def _viec(nguoi):
     for u in nguoi.values():
         if quyen.co(u, 'dashboard'):
             vai.setdefault((u['role'], None if quyen.co(u, 'xem_het') else u['id']), u)
-    return [*(('/api/dashboard', u, {}) for u in list(vai.values())[:10]), *kq][:TOI_DA_MAN]
+    ds, da = [], set()
+    for duong, u, loc in [*(('/api/dashboard', u, {}) for u in list(vai.values())[:10]), *kq, *((d, nguoi[uid], loc) for d, uid, loc in man_hay.hay_mo() if uid in nguoi and d in core.NHO_CA)]:
+        k = duong, u['id'], tuple(sorted(loc.items()))
+        if k not in da:
+            da.add(k)
+            ds.append((duong, u, loc))
+    return ds[:TOI_DA_MAN]
 
 
 def _mo(duong, u, q):

@@ -222,6 +222,7 @@ def doc_ai(x):
     h = _mot(x, x.body.get('id'))
     if not _co_ai(x.db):
         raise Loi('AI đọc tin đang tắt. Quản lý bật ở phần Cài đặt')
+    _chan.qua(x.user['id'], 'ai', MUC['ai'])
     with ngoai_khoa():
         try:
             ai.doc_hoi_thoai(h['id'])
@@ -246,6 +247,7 @@ def tai_lai(x):
 _chan = ChongDon(Loi)
 MUC = {  # trả lời khách dồn dập thì Facebook dễ khóa Page
     'tin': [(10, 12, 'Bạn gửi nhanh quá, chờ vài giây rồi gửi tiếp'), (60, 40, 'Bạn gửi hơn 40 tin trong một phút, Facebook dễ khóa Page. Chờ một phút rồi gửi tiếp'), (3600, 600, 'Bạn gửi quá nhiều tin trong một giờ, Facebook dễ khóa Page. Nghỉ một lát rồi gửi tiếp')],
+    'ai': [(60, 10, 'Bạn nhờ AI đọc nhanh quá, chờ một phút rồi bấm lại'), (3600, 120, 'Bạn đã nhờ AI đọc nhiều trong một giờ. Nghỉ một lát rồi bấm lại')],
     'anh': [(60, 40, 'Bạn đưa lên quá nhiều ảnh trong một phút. Chờ một phút rồi gửi tiếp'), (3600, 400, 'Bạn đưa lên quá nhiều ảnh trong một giờ. Nghỉ một lát rồi gửi tiếp')],
 }
 

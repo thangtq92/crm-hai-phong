@@ -224,23 +224,24 @@ def quyen_trang(x):
     ch, khoa = _ch(x.db), lay_khoa(fb.NGUON)
     if not khoa:
         raise Loi('Chưa có khóa Facebook. Nối ở màn Ads từ POS, Facebook trước')
-    goi, dung = fb.GoiLenh(khoa, 40), {}
+    goi, dung, het = fb.GoiLenh(khoa, 40), {}, ch['tk'] or [t['id'] for t in cau_hinh(x.db, 'ads_that').get('tk', [])]
     try:
-        q, ds = goi.quyen(), goi.trang()
-        ai = str(goi.get('/me', fields='id,name').get('name') or '')[:120]
-        for tk in ch['tk'] or [t['id'] for t in cau_hinh(x.db, 'ads_that').get('tk', [])]:
-            for g in goi.het_trang(f'/act_{tk}/adsets', fields='id,promoted_object', effective_status='["ACTIVE"]', limit=200):
-                p = g.get('promoted_object') if isinstance(g.get('promoted_object'), dict) else {}
-                if str(p.get('page_id') or '').isdigit():
-                    dung[str(p['page_id'])] = dung.get(str(p['page_id']), 0) + 1
-        ten = {}
-        for p in dung:
-            try:
-                ten[p] = ds[p]['ten'] if p in ds else str(goi.get('/' + p, fields='name').get('name') or p)
-            except fb.LoiFacebook as e:
-                if e.tam:
-                    raise
-                ten[p] = p
+        with core.nha_doc(x.db):
+            q, ds = goi.quyen(), goi.trang()
+            ai = str(goi.get('/me', fields='id,name').get('name') or '')[:120]
+            for tk in het:
+                for g in goi.het_trang(f'/act_{tk}/adsets', fields='id,promoted_object', effective_status='["ACTIVE"]', limit=200):
+                    p = g.get('promoted_object') if isinstance(g.get('promoted_object'), dict) else {}
+                    if str(p.get('page_id') or '').isdigit():
+                        dung[str(p['page_id'])] = dung.get(str(p['page_id']), 0) + 1
+            ten = {}
+            for p in dung:
+                try:
+                    ten[p] = ds[p]['ten'] if p in ds else str(goi.get('/' + p, fields='name').get('name') or p)
+                except fb.LoiFacebook as e:
+                    if e.tam:
+                        raise
+                    ten[p] = p
     except fb.LoiFacebook as e:
         raise _loi_fb(e)
     return dict(ai=ai, thieu=[k for k in ('ads_management', *fb.QUYEN_TRANG) if q and not q.get(k)], ro=bool(q),
@@ -261,7 +262,8 @@ def cay(x):
         id_ = c['id']
     goi = fb.GoiLenh(lay_khoa(fb.NGUON), 25)
     try:
-        d, nhom, bai = _doc_cay(goi, _so_id(id_), ch)
+        with core.nha_doc(db):
+            d, nhom, bai = _doc_cay(goi, _so_id(id_), ch)
     except fb.LoiFacebook as e:
         raise _loi_fb(e)
     n, so = nguong(db), _so_bai(db, 'c.id=?', (id_,), cong_ngay(hom_nay(), -6), hom_nay())

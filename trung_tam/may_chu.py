@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
 from . import anh, api_sao_luu, du_an, giam_sat, goi_thue, golive, gom, huong_dan, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 
 PORT = int(os.environ.get('HP_PORT') or 8686)
@@ -27,7 +28,7 @@ LON_NHAT = 12_000_000
 GOI_LON, NHAN_NGUOI, NHAN_HET = 200_000, 8, 24  # gói từ mức này phải giữ chỗ: mỗi người, cả máy chủ
 _dang_nhan, _khoa_nhan = {}, threading.Lock()
 # Chỉ những tiêu đề này của trình duyệt được sang dự án. X-HP-*, Cookie và mọi thứ khác đều bị bỏ
-CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm')
+CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm', 'x-lan')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm
@@ -329,7 +330,12 @@ class H(BaseHTTPRequestHandler):
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
-        kq = r[0](x)
+        with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, data) as lan:
+            if lan.kq is not None:
+                return self.tra(200, lan.kq)
+            kq = r[0](x)
+            if x.cookie is None and not x.dat_may and not isinstance(kq, Tep):
+                lan.kq = json.dumps(kq if kq is not None else {'ok': True}, ensure_ascii=False, separators=(',', ':')).encode()
         if x.cookie is not None:
             self.phien_moi = [self.cookie(x.cookie)]
         if x.dat_may:

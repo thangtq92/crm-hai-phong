@@ -18,7 +18,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
+from . import du_an, giam_sat, ket_noi_api, kho_sao, nen, phan_luong, ra_ma, so_loi, soi_tien_trinh, tai_khoan, tep
 from .nen import Loi, bay_gio, lui_ngay, route
 
 GIU = 90  # ngày
@@ -476,15 +476,9 @@ def bo_nho(ten):
     """Bộ nhớ đệm của từng nơi, tính từ lần mở máy gần nhất. Dự án đang tắt thì bỏ qua."""
     ds = [dict(ma='trung-tam', ten=ten['trung-tam'], trung=0, tinh=0, muc=len(tep._kho), ham_trung=0, ham_tinh=0, ham_muc=0, **tep.so_lieu())]
 
-    def hoi(d):
-        try:
-            return du_an.goi(d['ma'], 'GET', '/noi-bo/bo-nho', cho=3) | dict(ma=d['ma'], ten=d['ten'])
-        except Loi as e:
-            logging.warning('Đọc bộ nhớ đệm %s: %s', d['ma'], e.msg)
-    chay_ = [d for d in du_an.danh_sach() if d['trang_thai'] == 'chay']
-    if chay_:
-        with ThreadPoolExecutor(min(8, len(chay_))) as p:  # hỏi mọi dự án cùng lúc
-            ds += [r for r in p.map(hoi, chay_) if r]
+    chay_ = {d['ma']: d['ten'] for d in du_an.danh_sach() if d['trang_thai'] == 'chay'}
+    kq = phan_luong.hoi(chay_, lambda ma: du_an.goi(ma, 'GET', '/noi-bo/bo-nho', cho=3), 3, 'Đọc bộ nhớ đệm')
+    ds += [r | dict(ma=ma, ten=chay_[ma]) for ma, r in kq.items() if isinstance(r, dict)]
     return ds
 
 

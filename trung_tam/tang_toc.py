@@ -1,6 +1,6 @@
 """Nút Tăng tốc ở Sức khỏe hệ thống: dọn nhẹ Trung tâm rồi bảo từng dự án tự dọn và tính sẵn màn hay mở (loi/crm/tang_toc.py), lần lượt từng nơi cho nhẹ máy.
 
-Không xóa dữ liệu, không khởi động lại, không đổi cài đặt máy chủ. Việc cần người có quyền trên máy chủ thì chỉ nêu lời khuyên."""
+Tự chạy mỗi sáng trước giờ làm và ít phút sau khi máy chủ mở lại, lúc đó chưa có gì được tính sẵn. Không xóa dữ liệu, không khởi động lại, không đổi cài đặt máy chủ. Việc cần người có quyền trên máy chủ thì chỉ nêu lời khuyên."""
 import importlib.util
 import logging
 import os
@@ -8,14 +8,15 @@ import sqlite3
 import threading
 import time
 
-from . import du_an, nen, ns_nen, suc_khoe
-from .nen import LOI, Loi, route
+from . import du_an, nen, ns_nen, suc_khoe, toan_canh, van_phong
+from .nen import LOI, Loi, hom_nay, route
 
 _s = importlib.util.spec_from_file_location('don_may', os.path.join(LOI, 'crm', 'don_may.py'))
 don_may = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(don_may)
 
 CHO, NGHI = 150, 60  # chờ một dự án lâu nhất ngần này giây; hai lượt cách nhau ít nhất ngần này giây
+GIO_TU, SAU_MO, BAN = '06:40', 180, 70  # giờ tự chạy; giây chờ sau khi mở máy chủ; CPU bận hơn mức này thì hoãn
 _khoa, _tt = threading.Lock(), {'dang': False}
 _xong_luc = 0.0
 
@@ -54,6 +55,19 @@ def _du_an(ma):
     return r['kq']
 
 
+def _man_chung(ds):
+    """Tính sẵn số của Tổng quan 360, Văn phòng cho mọi dự án. Trả (số màn, ms lần đầu, ms lần sau)."""
+    nay, cac = hom_nay(), [m for m, _ in ds]
+    man = [lambda: toan_canh._hoi_het(cac, nay, nay), lambda: toan_canh._hoi_het(cac, nay[:8] + '01', nay), lambda: van_phong._viec_het(cac, nay)] if cac else []
+    do = [0.0, 0.0]
+    for f in man:
+        for i in (0, 1):
+            t = time.perf_counter()
+            f()
+            do[i] += time.perf_counter() - t
+    return len(man), round(do[0] * 1000), round(do[1] * 1000)
+
+
 def khuyen(may):
     """Lời khuyên cho phần phải có người vào máy chủ mới đổi được."""
     ds = []
@@ -78,10 +92,14 @@ def _chay(uid, ds):
             except Exception:
                 logging.exception('Tăng tốc %s', ma)
                 _tt['kq'].append({'ma': ma, 'ten': ten, 'loi': 'Chưa làm được, xem Sổ lỗi'})
+        try:
+            _tt['kq'][0].update(zip(('man', 'truoc', 'sau'), _man_chung(ds)))
+        except Exception:
+            logging.exception('Tăng tốc, màn chung')
         may = suc_khoe.do_may()
         _tt.update(khuyen=khuyen(may))
         tot = [k for k in _tt['kq'] if 'loi' not in k]
-        nen.nhat_ky(uid, 'Tăng tốc hệ thống', f"{len(tot)}/{len(_tt['kq'])} nơi, {sum(k['man'] for k in tot)} màn được tính sẵn")
+        nen.nhat_ky(uid, 'Tăng tốc hệ thống' if uid else 'Tự tăng tốc hệ thống', f"{len(tot)}/{len(_tt['kq'])} nơi, {sum(k['man'] for k in tot)} màn được tính sẵn")
     except Exception:
         logging.exception('Tăng tốc')
     finally:
@@ -94,13 +112,40 @@ def _chay(uid, ds):
 def bat_dau(x):
     if _xong_luc and time.monotonic() - _xong_luc < NGHI:
         raise Loi('Vừa tăng tốc xong. Chờ một phút rồi bấm lại', 429)
+    _mo_luot(x.user['id'])
+    return dict(_tt)
+
+
+def _mo_luot(uid):
     if not _khoa.acquire(blocking=False):
         raise Loi('Đang tăng tốc rồi, chờ ít giây', 409)
     ds = [(d['ma'], d['ten']) for d in du_an.danh_sach() if d['trang_thai'] == 'chay']
     _tt.clear()
-    _tt.update(dang=True, xong=0, tong=len(ds) + 1, noi='', kq=[], khuyen=[], luc='')
-    threading.Thread(target=_chay, args=(x.user['id'], ds), daemon=True, name='tang-toc').start()
-    return dict(_tt)
+    _tt.update(dang=True, xong=0, tong=len(ds) + 1, noi='', kq=[], khuyen=[], luc='', tu=not uid)
+    threading.Thread(target=_chay, args=(uid, ds), daemon=True, name='tang-toc').start()
+
+
+def _vong():
+    """Mỗi ngày một lượt lúc GIO_TU và một lượt sau khi mở máy chủ. Máy đang bận thì hoãn 5 phút."""
+    time.sleep(SAU_MO)
+    xong_ngay, can = '', True
+    while True:
+        try:
+            luc = nen.bay_gio()
+            if xong_ngay and xong_ngay != luc[:10] and luc[11:16] >= GIO_TU:
+                can = True
+            if can and not _tt['dang'] and (suc_khoe.do_may()['cpu'] or 0) < BAN:
+                _mo_luot(None)
+                can, xong_ngay = False, luc[:10] if luc[11:16] >= GIO_TU else '-'
+        except Loi:
+            can = True  # vừa có người bấm: lượt sau xem lại
+        except Exception:
+            logging.exception('Tự tăng tốc')
+        time.sleep(300)
+
+
+def khoi_tao():
+    threading.Thread(target=_vong, daemon=True, name='tu-tang-toc').start()
 
 
 @route('GET', '/tt/api/suc-khoe/tang-toc', vai=('chu',))

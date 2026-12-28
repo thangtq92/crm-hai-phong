@@ -55,6 +55,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | GET /api/mau/co , POST /api/mau/tao , POST /api/mau/xoa | | quản lý; {co:bool,so} |
 | GET /noi-bo/mau | | chỉ Trung tâm gọi; {khach, don, nv, phieu, that}: số dữ liệu mẫu và số khách thật |
 | POST /noi-bo/mau/xoa | {giu:[id nhân viên]} | chỉ Trung tâm gọi; xóa mọi dữ liệu mẫu, người trong `giu` chỉ gỡ dấu mẫu; trả số đã xóa |
+| (mọi POST) | tiêu đề `X-Lan`: mã lượt 8 đến 40 chữ, số | không bắt buộc. Cùng người, cùng đường dẫn, cùng nội dung, cùng mã trong 10 phút thì trả lại kết quả lần trước, không ghi thêm; lượt trước còn chạy quá 10 giây: 409. Chờ tới lượt ghi quá 12 giây: 503, chắc chắn chưa lưu. Mã ở `loi/crm/mot_lan.py`, Trung tâm dùng chung |
 | POST, GET /noi-bo/tang-toc | {} | chỉ Trung tâm gọi; POST bắt đầu chạy nền (đang chạy thì thôi), GET hỏi tiến độ: {dang, xong, tong, kq: null hoặc {ram:[trước,sau] MB, wal:[trước,sau] byte, man, truoc, sau (ms)}} |
 | POST /noi-bo/sao-luu | {} | chỉ Trung tâm gọi; sao lưu dự án ngay |
 

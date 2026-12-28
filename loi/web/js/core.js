@@ -92,13 +92,14 @@ const demMan = () => { try { return JSON.parse(nho.lay('hay-mo')) || {}; } catch
 const ghiMan = k => { const d = demMan(); d['#' + k] = (d['#' + k] || 0) + 1; if (d['#' + k] > 60) for (const i in d) d[i] = Math.floor(d[i] / 2); nho.dat('hay-mo', JSON.stringify(d)); };
 
 const loiMang = () => navigator.onLine === false ? 'Mất mạng. Kiểm tra wifi hoặc 4G rồi thử lại' : 'Chưa kết nối được. Kiểm tra wifi hoặc 4G rồi thử lại';
+const _lan = new Map();
 const api = {
   async _goi(path, opt) {
     let r, chu;
     const goi = async () => { chu = null; r = await fetch((path.startsWith('/tt/') ? '' : GOC) + path, { signal: AbortSignal.timeout(/^\/api\/(nhap|nap_|fb\/(nhan_nhieu|kho_cay|anh_mau))/.test(path) ? 90000 : 15000), ...opt }); chu = await r.text(); };
     /* Sóng chập chờn: lượt đọc số rớt giữa đường thì tự gọi lại một lần. Lượt lưu thì không, để khỏi lưu hai lần */
     try { await goi().catch(async e => { if (opt || e.name === 'TimeoutError' || navigator.onLine === false) throw e; await new Promise(x => setTimeout(x, 700)); return goi(); }); }
-    catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && r ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Tải lại để xem trước khi bấm lưu lần nữa' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
+    catch (e) { const cham = e.name === 'TimeoutError', l = Object.assign(new Error(opt?.method === 'POST' && (r || cham) ? 'Mạng đứt lúc chờ trả lời, có thể đã lưu rồi. Bấm lại nút vừa bấm, CRM tự kiểm để không ghi hai lần' : cham ? 'Mạng đang chậm, chưa gửi được. Kiểm tra wifi hoặc 4G rồi thử lại' : loiMang()), { mang: cham ? 'cham' : 'mat', duong: path.split('?')[0] }); window.baoLoi?.(l); throw l; }
     /* Chữ trả về phải đọc trọn: đứt giữa chừng thì báo ở trên, không bao giờ coi là dữ liệu rỗng */
     let d = {}; try { if (chu) d = JSON.parse(chu); } catch { if (r.ok) throw Object.assign(new Error('Máy chủ trả lời chưa đúng. Bấm Thử lại'), { ma: 502, duong: path.split('?')[0] }); }
     if (r.status === 401 && App.me && path !== '/api/login') { App.hetPhien(); throw Object.assign(new Error('Phiên làm việc đã hết. Đăng nhập lại rồi bấm lưu lần nữa'), { ma: 401 }); }
@@ -112,7 +113,12 @@ const api = {
   },
   async _layMoi(url) { const d = await api._goi(url); if (url !== '/api/me' && url !== '/api/meta') { _kho.delete(url); _kho.set(url, structuredClone(d)); if (_kho.size > 40) _kho.delete(_kho.keys().next().value); } return d; },
   /* Ghi xong là bỏ hết số liệu đã nhớ, màn sau luôn lấy mới */
-  post: (path, body = {}, them) => api._goi(path, { ...them, method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1' }, body: JSON.stringify(body) }).finally(() => _kho.clear()),
+  post(path, body = {}, them) {
+    /* Mã lượt: chưa rõ lượt trước đã lưu chưa mà bấm lại đúng lệnh đó thì gửi cùng mã, máy chủ (loi/crm/mot_lan.py) trả kết quả cũ thay vì ghi thêm */
+    const chu = JSON.stringify(body), o = path + chu, cu = _lan.get(o), lan = cu && Date.now() - cu.luc < 5e5 ? cu : { ma: Date.now().toString(36) + Math.random().toString(36).slice(2, 12), luc: Date.now() };
+    return api._goi(path, { ...them, method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CRM': '1', 'X-Lan': lan.ma }, body: chu })
+      .then(d => { _lan.delete(o); return d; }, e => { if (e.mang || e.ma >= 502) { _lan.set(o, lan); if (_lan.size > 20) _lan.delete(_lan.keys().next().value); } else _lan.delete(o); throw e; }).finally(() => _kho.clear());
+  },
   tep: (path, blob) => api._goi(path, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: blob }),
   upload: (path, file) => api._goi(path + '?ten=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-CRM': '1' }, body: file }),
 };

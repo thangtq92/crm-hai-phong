@@ -18,9 +18,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, noi_bo, quy_trinh, quyen, sao_luu
+from crm import cham_lai, core, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, quy_trinh, quyen, sao_luu
 from crm import nguon
 from crm.ban_do import tinh_cua
+from crm.mot_lan import MotLan
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
@@ -45,6 +46,7 @@ KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password'
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
 CHI_DOC = {'/api/nhap/xem', '/api/xuat/bang'}  # lệnh gửi lên nhưng chỉ đọc: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
+MOT_LAN, CHO_GHI = MotLan(Loi), 12  # chờ tới lượt ghi tối đa ngần này giây, ngắn hơn 15 giây trình duyệt chờ: quá thì báo rõ là chưa lưu
 NANG = ('/api/bao_cao', '/api/cham_lai', '/api/ban_do', '/api/xuat', '/api/don/xuat')  # báo cáo, xuất Excel đọc nhiều: chạy lần lượt, vì chạy cùng lúc vừa chậm hơn vừa chiếm hết lượt đọc của việc nhẹ
 _luot_nang, _KHONG_CHO, _nang_cua = threading.BoundedSemaphore(1), contextlib.nullcontext(), {}
 
@@ -238,6 +240,7 @@ class H(BaseHTTPRequestHandler):
         tinh = lambda: fn(Ctx(db, us, body, q, data, ip))
         if method != 'GET' or duong not in core.NHO_CA or not isinstance(db, core.KetNoiDoc):
             return tinh(), extra
+        man_hay.dem(duong, us['id'], q)
         khoa = us['id'], us['role'], tuple(sorted(us['quyen'])), core.hom_nay(), tuple(sorted(q.items()))
         return core.nho(db, duong, khoa, lambda: core.San(dong_goi(tinh())), 12), extra
 
@@ -310,14 +313,23 @@ class H(BaseHTTPRequestHandler):
                     if 'readonly' not in str(e):  # chức năng đọc nhưng lần này cần ghi: chạy lại bằng kết nối ghi
                         raise
             if not xong:
-                with LOCK:
-                    db = core.db()
+                with MOT_LAN.lan((dt_ or {}).get('n') or tk, u.path, None if mo or method == 'GET' else self.headers.get('X-Lan'), data) as lan:
+                    if lan.kq is not None:
+                        return self.tra(200, lan.kq)
+                    if not LOCK.acquire(timeout=CHO_GHI):
+                        raise Loi('Máy chủ đang bận, thao tác chưa được lưu. Chờ vài giây rồi bấm lại', 503)
                     try:
-                        kq, extra = chay(db)
-                        db.commit()
-                    except BaseException:
-                        db.rollback()
-                        raise
+                        db = core.db()
+                        try:
+                            kq, extra = chay(db)
+                            db.commit()
+                        except BaseException:
+                            db.rollback()
+                            raise
+                    finally:
+                        LOCK.release()
+                    if not isinstance(kq, (Tep, core.San)) and '_cookie' not in (kq or {}):
+                        lan.kq = dong_goi(kq if kq is not None else {'ok': True})
             if isinstance(kq, Tep) and kq.xem:
                 return self.tra(200, kq.data, kq.mime, cache='private, max-age=31536000, immutable')
             if isinstance(kq, Tep):

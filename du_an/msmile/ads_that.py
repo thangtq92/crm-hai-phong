@@ -10,7 +10,6 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import nullcontext
 
 from crm import core, ket_noi_api
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
@@ -516,9 +515,9 @@ def dong_bo(x):
     return {'dang_lay': kq, 'han': han}
 
 
-def _tai_khoan(khoa, doc=False):
-    """doc: gọi từ API GET, vốn không giữ khóa ghi nên không có gì để nhả."""
-    with nullcontext() if doc else ngoai_khoa():
+def _tai_khoan(khoa, doc=None):
+    """doc: kết nối của API GET, nhả chỗ đọc trong lúc chờ Facebook."""
+    with core.nha_doc(doc) if doc else ngoai_khoa():
         try:
             return fb.Goi(khoa, 12).tai_khoan()
         except fb.LoiFacebook as e:
@@ -550,7 +549,7 @@ def ds_tk(x):
     k = lay_khoa(fb.NGUON)
     if not k:
         raise Loi('Chưa có khóa Facebook')
-    return _kem_chon(x, _tai_khoan(k, doc=True))
+    return _kem_chon(x, _tai_khoan(k, doc=x.db))
 
 
 @route('POST', GOC + '/tk', quyen=QUYEN_NOI)
