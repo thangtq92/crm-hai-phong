@@ -85,6 +85,7 @@ bo_kiem.append(('Tiêu đề bảng đọc được, đứng yên khi cuộn', B
 bo_kiem.append(('Chat nội bộ: phiếu việc từ chat', B, r'trung_tam\kiem\trao_doi_phieu_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: nhóm của dự án', B, r'trung_tam\kiem\trao_doi_du_an_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: vào lại nhóm, đổi dự án, trưởng nhóm bị khóa', B, r'trung_tam\kiem\trao_doi_quyen_kiem.py', [], 0))
+bo_kiem.append(('Lời khen gắn với giá trị', B, r'trung_tam\kiem\loi_khen_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: điểm danh', B, r'trung_tam\kiem\ns_diem_danh_kiem.py', [], 0))
 bo_kiem.append(('Nhân sự: gợi ý xếp ca', B, r'trung_tam\kiem\ns_xep_ca_kiem.py', [], 0))
 bo_kiem.append(('Văn phòng theo phòng', B, r'trung_tam\kiem\vp_phong_kiem.py', [], 0))

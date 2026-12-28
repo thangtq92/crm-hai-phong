@@ -40,6 +40,7 @@
       ${w.ph && w.tt < 2 ? html`<p class="mt-ph ${hanPh(w.ph).qua ? 'qua' : ''}">${icon('hen_gio')}<span>${hanPh(w.ph).chu}. ${w.ai?.id === App.me.id ? 'Bấm Nhận việc, hoặc viết bình luận nếu cần hỏi lại.' : `Đang chờ ${w.ai?.ten || ''}.`}</span></p>` : ''}
       ${w.pt == null ? '' : html`<div class="mt-p-td"><i class="mt-td" role="img" aria-label="Đã xong ${w.pt}%"><s style="width:${w.pt}%"></s></i><b class="so">${w.pt}%</b></div>`}
       ${w.tra && w.tt < 2 ? html`<p class="mt-tra"><b>Cần sửa:</b> ${w.tra}</p>` : ''}
+      ${D.khen ? html`<div class="mt-d-nut"><button type="button" class="nut" data-khen>${icon('xong')}Khen</button></div>` : ''}
       ${w.lam.length ? html`<div class="mt-d-nut">${w.lam.map((k, i) => k === 'sua' ? html`<button type="button" class="nut" data-sua>${icon('sua')}Sửa</button>` : k === 'bo' ? html`<button type="button" class="nut" data-bo>Hủy việc</button>` : html`<button type="button" class="nut ${i ? '' : 'chinh'}" data-b="${k}">${nutCua(w, k)}</button>`)}</div>` : ''}
       ${w.da ? html`<p class="mt-len">${icon('cot')}<span>Hạng mục của dự án <b>${w.da.ten}</b>. Đổi hạn, người làm thì sửa ở dự án.</span><a class="nut be" href="/${w.da.ma}/#ke-hoach?hm=${w.da.hm}">Mở hạng mục</a></p>` : ''}
       ${nguoi(w)}
@@ -85,6 +86,7 @@
     let hoi = false; d.dangBan = coChu; d.thuDong = async () => { if (hoi) return; hoi = true; const duoc = await boDuoc(); hoi = false; if (duoc) d.dong(); };
     d.addEventListener('close', () => { if (doi) MT.moi(); });
     const sang = async lam_ => { if (!await boDuoc()) return; doi = false; d.dong(); lam_(); };
+    on(d, 'click', '[data-khen]', b => App.lam(b, async () => { await taiJs('/tt/js/loi-khen.js'); await App.moKhen({ viec: id }, [D.viec.ai]); }));
     on(d, 'click', '[data-tab]', b => { giu(); tab = b.dataset.tab; v(); });
     on(d, 'click', '[data-viec]', b => sang(() => MT.moViec(+b.dataset.viec)));
     on(d, 'click', '[data-b]', b => sang(() => lam(null, D.viec, b.dataset.b)));

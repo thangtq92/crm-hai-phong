@@ -10,7 +10,7 @@ DONG = 200  # người một nhóm
 @route('GET', '/tt/api/tc/phong')
 def ds(x):
     """Mọi thứ cần để mở màn chat: phòng của tôi, danh bạ, nhóm người chọn nhanh, số chưa đọc. stt lấy TRƯỚC để không sót tin tới giữa chừng."""
-    from . import trao_doi_ht
+    from . import loi_khen, trao_doi_ht
     from .gui_tin import _noi_nhan
     stt = x.db.execute('SELECT n FROM tc_dem').fetchone()[0]
     n = _noi_nhan()
@@ -22,7 +22,7 @@ def ds(x):
     cua = DA.chon_duoc(x.user)
     trong = {d['ma'] for d in cua}  # tên và người của dự án khác không gửi ra
     return {'toi': x.user['id'], 'stt': stt, 'phong': T.xep_phong(x.user['id']), 'nguoi': ng, 'nhanh': [{'ten': i['ten'], 'ai': i['ai']} for i in n['phong'] + [d for d in n['du-an'] if d['id'] in trong] if i['ai']],
-            'so': T.so_chua(x.user['id']), 'on': T.dang_mo(), 'ht': trao_doi_ht.chon_duoc(x.user), 'da': cua, 'da_ai': DA.ai_o_dau(x.user)}
+            'so': T.so_chua(x.user['id']), 'on': T.dang_mo(), 'ht': trao_doi_ht.chon_duoc(x.user), 'da': cua, 'da_ai': DA.ai_o_dau(x.user), 'khen': loi_khen.bat()}
 
 
 def ds_nguoi(v, tran=DONG):
