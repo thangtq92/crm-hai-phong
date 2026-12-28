@@ -106,6 +106,25 @@ def kiem(t):
     t.sql('UPDATE md_bai SET bo=1 WHERE id IN(?,?)', v3, v4)
     ok('bỏ video thì đơn về chưa rõ', v3 not in dong(xem()[1]) and xem()[1]['chua']['co_ma'] == 1)
 
+    # Đủ 5 video nhưng cả nhóm mới có vài đơn thì vẫn chưa kết luận
+    them = [_video(t, f'Video thêm {i}', FB + f'trang/posts/77000009{i:02d}') for i in range(3)]
+    kh, tay = t.sql('SELECT MIN(id) FROM customers')[0][0], []
+
+    def len_don(n):
+        for _ in range(n):
+            t.sql("INSERT INTO orders(customer_id,hang,nguon,subtotal,total,receiver,phone,address,pay,eta,status,created) VALUES(?,'x','pancake',90000,90000,'x','0900000001','x','COD','','Giao thành công',?)", kh, ng(-1) + 'T08:00:00')
+            tay.append(t.sql('SELECT MAX(id) FROM orders')[0][0])
+            t.sql("INSERT INTO don_pos(order_id,shop,ma,tt_goc,quang_cao) VALUES(?,'77',?,3,?)", tay[-1], f'tay{tay[-1]}', QC1)
+        d = xem()[1]
+        return d.get('du_don'), [(r['so'], r['don'], r['du']) for r in d['theo_dang']]
+    ok('5 video mà 9 đơn thì chưa kết luận', len_don(4) == (10, [(5, 9, False)]), xem()[1]['theo_dang'])
+    ok('5 video và 10 đơn thì kết luận được', len_don(1) == (10, [(5, 10, True)]), xem()[1]['theo_dang'])
+    for i in tay:
+        t.sql('DELETE FROM don_pos WHERE order_id=?', i)
+        t.sql('DELETE FROM orders WHERE id=?', i)
+    for i in them:
+        t.sql('UPDATE md_bai SET bo=1 WHERE id=?', i)
+
     # ---------- Quyền ----------
     ko('chưa đăng nhập', t.la.get(D), 401)
     ko('không có màn Phòng Media', a.get(D), 403)
