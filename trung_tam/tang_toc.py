@@ -1,7 +1,6 @@
 """Nút Tăng tốc ở Sức khỏe hệ thống: dọn nhẹ Trung tâm rồi bảo từng dự án tự dọn và tính sẵn màn hay mở (loi/crm/tang_toc.py), lần lượt từng nơi cho nhẹ máy.
 
 Tự chạy mỗi sáng trước giờ làm và ít phút sau khi máy chủ mở lại, lúc đó chưa có gì được tính sẵn. Không xóa dữ liệu, không khởi động lại, không đổi cài đặt máy chủ. Việc cần người có quyền trên máy chủ thì chỉ nêu lời khuyên."""
-import importlib.util
 import logging
 import os
 import sqlite3
@@ -9,11 +8,8 @@ import threading
 import time
 
 from . import du_an, nen, ns_nen, suc_khoe, toan_canh, van_phong
-from .nen import LOI, Loi, hom_nay, route
-
-_s = importlib.util.spec_from_file_location('don_may', os.path.join(LOI, 'crm', 'don_may.py'))
-don_may = importlib.util.module_from_spec(_s)
-_s.loader.exec_module(don_may)
+from .nen import Loi, hom_nay, route
+from .noi import don_may
 
 CHO, NGHI = 150, 60  # chờ một dự án lâu nhất ngần này giây; hai lượt cách nhau ít nhất ngần này giây
 GIO_TU, SAU_MO, BAN = '06:40', 180, 70  # giờ tự chạy; giây chờ sau khi mở máy chủ; CPU bận hơn mức này thì hoãn
@@ -141,7 +137,7 @@ def _vong():
             can = True  # vừa có người bấm: lượt sau xem lại
         except Exception:
             logging.exception('Tự tăng tốc')
-        time.sleep(300)
+        nen.nghi(300)
 
 
 def khoi_tao():

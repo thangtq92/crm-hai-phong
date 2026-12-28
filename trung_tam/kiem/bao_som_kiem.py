@@ -172,9 +172,9 @@ with open(cc.NOI + '/tinh-trang.json', 'w') as f:
 cc.mot_vong(None)
 kt('sổ hỏng thì tự làm lại', cc.doc()['tt']['im'] == 1, cc.doc())
 
-for k in list(sys.modules):
-    if k in ('trung_tam.nen', 'trung_tam.ns_nen'):
-        sys.modules[k]._rieng.__dict__.clear()
+if 'trung_tam.noi' in sys.modules:
+    sys.modules['trung_tam.noi'].nha()
+    sys.modules['trung_tam.noi'].rut()
 shutil.rmtree(tam, ignore_errors=True)
 print(f'bao_som_kiem.py: {so - len(sai)}/{so} đạt')
 sys.stdout.flush()

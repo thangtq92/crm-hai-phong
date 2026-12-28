@@ -166,7 +166,7 @@ App.mo = async () => {
   });
   /* Vai không mở màn nào về khách (Marketing): bỏ ô tìm khách và nút Thêm khách vì máy chủ cũng không cho */
   if (!App.co(...(App.meta.man_khach || ['khach']))) $$('.tim, [data-mo-tim], [data-them-khach]', goc).forEach(e => e.remove());
-  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.demViec(); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.(); App.hoiChat?.();
+  App._ve().then(() => setTimeout(App.taiTruoc, 2500)); App.nhip('dau'); App.chamNhanh?.(); App.chuong?.(); App.chatNB?.();
 };
 
 App._ve = async giuCuon => {
@@ -188,5 +188,4 @@ addEventListener('input', e => { if (e.target.matches?.('.o-ngay input')) e.targ
 /* Ô tiền tự thêm dấu chấm; chạm vùng tối thì đóng ngăn kéo */
 addEventListener('input', e => { if (e.target.classList?.contains('o-tien')) { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? Number(n).toLocaleString('vi-VN') : ''; } });
 addEventListener('mousedown', e => { if (e.target.matches?.('dialog.keo')) e.target.thuDong(); });
-setInterval(() => App.me && App.demViec(), 120000);
 App.mo();

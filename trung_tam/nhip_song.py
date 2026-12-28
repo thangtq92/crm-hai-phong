@@ -172,6 +172,7 @@ def _doc_nen():
 
 def _vong():
     while True:
+        nen.nha()  # chờ lâu, không giữ kết nối
         _goi_nen.wait()
         _goi_nen.clear()
         try:

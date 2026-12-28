@@ -2,22 +2,13 @@
 Trang gửi gói gộp như trang của dự án, cùng một cách làm (loi/crm/goi.py). Màn ít mở nằm ở gói tải sau (SAU).
 Gỡ lỗi: đặt biến môi trường CRM_GO_LOI=1 để trang nạp từng tệp gốc."""
 import html
-import importlib.util
 import os
 import re
 
 from . import goi_thue, man_hinh
-from .nen import LOI
+from .noi import LOI, nap_loi
 
-# Nạp đúng một tệp, không nạp gói crm của dự án
-def _nap(ten, tep):
-    s = importlib.util.spec_from_file_location(ten, os.path.join(LOI, 'crm', tep))
-    m = importlib.util.module_from_spec(s)
-    s.loader.exec_module(m)
-    return m
-
-
-goi, nhan = _nap('goi_giao_dien', 'goi.py'), _nap('nhan_cong_ty', 'nhan.py')  # nhan đọc tên do goi_thue đặt lúc nạp
+goi, nhan = nap_loi('goi_giao_dien', 'goi.py'), nap_loi('nhan_cong_ty', 'nhan.py')  # nhan đọc tên do goi_thue đặt lúc nạp
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
 MIME, MAI, HOI_LAI = goi.MIME, goi.MAI, goi.HOI_LAI

@@ -48,5 +48,12 @@ for i in $(seq 15); do sleep 4; if dem > /root/sau.txt 2>/dev/null; then break; 
 echo "dich vu $(systemctl is-active crm), tien trinh $(pgrep -u crm -c python3)"
 L=$(loi_moi); if [ -n "$L" ]; then echo "LOI MOI SAU KHI LEN:"; echo "$L"; else echo "khong co loi moi trong nhat ky"; fi
 /usr/local/sbin/sao-luu-crm | tail -2; rm -rf "$N"
+# /root/truoc-*.tgz la DU LIEU ngay truoc moi dot (khong phai goi ma), dung de quay lai. Giu 3 goi moi nhat la du quay lai.
+# Mac dinh chi liet ke. Xoa that phai co chu du an dong y, chay voi DON_DIEM_CU=dong-y
+mapfile -t DC < <(ls -1t /root/truoc-*.tgz 2>/dev/null | tail -n +4)
+if [ ${#DC[@]} -gt 0 ]; then
+  echo "DIEM QUAY LAI CU: ${#DC[@]} goi, $(du -cm -- "${DC[@]}" | tail -1 | cut -f1) MB, tu $(date -r "${DC[-1]}" +%d/%m) toi $(date -r "${DC[0]}" +%d/%m)"
+  if [ "${DON_DIEM_CU:-}" = dong-y ]; then rm -- "${DC[@]}"; echo "Da xoa ${#DC[@]} goi, con 3 goi moi nhat"; else echo "Chi liet ke, chua xoa goi nao"; fi
+fi
 # Khach thue dung chung ma nay: mo lai lan luot tung khach. Hong thi bao, khong keo ban cua cong ty lui lai
 if [ -x /usr/local/sbin/khach-crm ]; then /usr/local/sbin/khach-crm mo-lai || echo "CO KHACH THUE CHUA MO LAI DUOC, xem ngay"; fi

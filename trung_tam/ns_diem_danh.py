@@ -6,7 +6,6 @@ import logging
 import os
 import secrets
 import threading
-import time
 
 from . import nen, thong_bao
 from . import ns_bang_cong as B
@@ -174,7 +173,7 @@ def _vong():
             soi()
         except Exception:  # noqa: BLE001 - hỏng một lượt thì phút sau soi tiếp
             logging.exception('Vòng điểm danh bị lỗi')
-        time.sleep(NHIP)
+        nen.nghi(NHIP)
 
 
 def chay():

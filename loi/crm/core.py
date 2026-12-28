@@ -8,12 +8,16 @@ import secrets
 import sqlite3
 import sys
 import threading
+import time
 import unicodedata
+from collections import OrderedDict
 from contextlib import contextmanager, nullcontext
 from functools import lru_cache
+from itertools import islice
 
-from . import du_an, dv_quyen as quyen_dv, quyen
+from . import don_may, du_an, dv_quyen as quyen_dv, quyen
 from .du_an import D
+from .san import San
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.environ.get('CRM_DB') or os.path.join(du_an.GOC, 'du-lieu', du_an.MA, 'crm.db')
@@ -212,10 +216,6 @@ def route(method, path, quyen=None, raw=False, nho_ca=False):
     return deco
 
 
-class San(bytes):
-    """Câu trả lời đã đóng gói JSON."""
-
-
 class Ctx:
     def __init__(self, db, user, body, q, raw, ip):
         self.db, self.user, self.body, self.q, self.raw, self.ip = db, user, body, q, raw, ip
@@ -226,6 +226,7 @@ class Ctx:
 
 
 _db = None
+NHO_MB, NHO_PHUT = 24, 30  # chỗ nhớ kết quả các màn: trần tổng, và bỏ kết quả ngần này phút không ai xem
 DOC_CUNG_LUC = 3  # số yêu cầu chỉ đọc chạy cùng lúc. Đo với 30 người: nhiều hơn thì các luồng Python giành nhau, báo cáo chậm hẳn
 _kho_doc, _luot_doc, _doi_doc = [], threading.BoundedSemaphore(DOC_CUNG_LUC), 0
 
@@ -253,6 +254,34 @@ def dong_goi(kq):
 
 
 _nho_chung, _khoa_nho, _the_he = {}, threading.Lock(), [0]  # tên -> {khóa: (các bảng đã đọc kèm số phiên bản, kết quả)}, dùng chung cho mọi kết nối đọc
+_so_nho, _nho_byte = OrderedDict(), [0]  # (tên, khóa) -> (số byte, lúc dùng cuối), cũ nhất đứng đầu; tổng số byte. Đọc, ghi khi giữ _khoa_nho
+
+
+def co_byte(o, _mau=24):
+    """Ước lượng số byte một kết quả chiếm. Danh sách dài thì cân `_mau` phần tử rải đều rồi nhân lên, nên cỡ nào cũng dưới một phần nghìn giây."""
+    if isinstance(o, dict):
+        n, ds = len(o), islice(o.items(), 0, None, max(1, len(o) // _mau))
+        can = [co_byte(k, _mau) + co_byte(v, _mau) for k, v in ds]
+    elif isinstance(o, (list, tuple, set, frozenset)):
+        n, can = len(o), [co_byte(v, _mau) for v in islice(o, 0, None, max(1, len(o) // _mau))]
+    else:
+        return sys.getsizeof(o)
+    return sys.getsizeof(o) + (sum(can) * n // len(can) if can else 0)
+
+
+def _bo_muc(ten, khoa):
+    """Bỏ một kết quả đang nhớ. Gọi khi đang giữ _khoa_nho."""
+    _nho_chung.get(ten, {}).pop(khoa, None)
+    _nho_byte[0] -= _so_nho.pop((ten, khoa), (0,))[0]
+
+
+def don_nho(phut=NHO_PHUT):
+    """Bỏ kết quả quá lâu không ai xem. Trả số byte bớt được."""
+    han, truoc = time.monotonic() - phut * 60, _nho_byte[0]
+    with _khoa_nho:
+        for k in [k for k, (_, luc) in _so_nho.items() if luc < han]:
+            _bo_muc(*k)
+    return truoc - _nho_byte[0]
 
 
 # ---------- Dấu thay đổi của từng bảng ----------
@@ -299,6 +328,8 @@ def nho(db, ten, khoa, tinh, giu=1):
         _dem_nho[not dung] += 1
         if dung:
             kho[khoa] = kho.pop(khoa)  # vừa dùng thì đưa xuống cuối, bỏ bớt từ đầu
+            _so_nho[(ten, khoa)] = _so_nho[(ten, khoa)][0], time.monotonic()
+            _so_nho.move_to_end((ten, khoa))
     if dung:
         for d in dang:
             d.update(b for b, _ in co[0])
@@ -321,13 +352,18 @@ def nho(db, ten, khoa, tinh, giu=1):
     la = [b for b in da_doc if b not in so and not b.startswith('sqlite_')]  # tên tạm trong câu lệnh, hoặc bảng thật chưa được theo dõi
     if la and db.execute('SELECT 1 FROM sqlite_master WHERE lower(name) IN(SELECT value FROM json_each(?)) LIMIT 1', (json.dumps(la),)).fetchone():
         return kq  # không biết bảng đó đổi lúc nào thì không nhớ
+    nang = co_byte(kq)
     with _khoa_nho:
         if khoa[0] == _the_he[0]:
             kho = _nho_chung.setdefault(ten, {})
-            kho.pop(khoa, None)
+            _bo_muc(ten, khoa)
             kho[khoa] = [(b, so[b]) for b in da_doc if b in so], kq
+            _so_nho[(ten, khoa)] = nang, time.monotonic()
+            _nho_byte[0] += nang
             while len(kho) > giu:
-                del kho[next(iter(kho))]
+                _bo_muc(ten, next(iter(kho)))
+            while _nho_byte[0] > NHO_MB << 20 and len(_so_nho) > 1:  # quá trần tổng: bỏ kết quả lâu không ai xem nhất, bất kể màn nào
+                _bo_muc(*next(iter(_so_nho)))
     return kq
 
 
@@ -336,6 +372,8 @@ def doi_ngoai_bang():
     with _khoa_nho:
         _the_he[0] += 1
         _nho_chung.clear()
+        _so_nho.clear()
+        _nho_byte[0] = 0
 
 
 def _cot_thieu(c):
@@ -405,10 +443,12 @@ def mo_db(duong_dan):
     return c
 
 
-def _noi(duong_dan, lop=KetNoi, bo_dem=32):
-    """Mở một kết nối với bộ đệm bo_dem MB. Chờ tối đa 15 giây nếu chương trình khác (khôi phục, sao lưu) đang giữ tệp."""
-    c = sqlite3.connect(duong_dan, timeout=15, check_same_thread=False, factory=lop, cached_statements=300)
+def _noi(duong_dan, lop=KetNoi, bo_dem=8):
+    """Mở một kết nối với bộ đệm tối đa bo_dem MB; mọi kết nối cộng lại còn bị chặn bởi trần chung theo cỡ dữ liệu (don_may.tran_dem).
+    Chờ tối đa 15 giây nếu chương trình khác (khôi phục, sao lưu) đang giữ tệp."""
+    c = sqlite3.connect(duong_dan, timeout=15, check_same_thread=False, factory=lop, cached_statements=100)
     c.row_factory = sqlite3.Row
+    don_may.dat_tran_dem(c, don_may.tran_dem(duong_dan))
     c.execute(f'PRAGMA cache_size=-{bo_dem * 1024}')
     c.create_function('bo_dau', 1, bo_dau, deterministic=True)
     return c
@@ -490,9 +530,35 @@ def _ham_nho():
     return [f for ten, m in list(sys.modules.items()) if ten.split('.')[0] in ('crm', 'da') for f in list(vars(m).values()) if callable(getattr(f, 'cache_info', None)) and (f.cache_info().maxsize or 0) > 1]
 
 
+_ngay_thu = ['']
+
+
+def nghi_bot():
+    """Gọi khi không ai dùng. Trả bộ đệm của các kết nối: đóng kết nối đọc, bộ đệm kết nối ghi về không. Lượt mở màn sau mất thêm vài phần nghìn giây để mở lại.
+    Đêm (1 giờ tới 5 giờ) thì mỗi ngày một lần thu nhỏ tệp dữ liệu nếu nhiều chỗ trống."""
+    don_nho()
+    for f in _ham_nho():
+        if f.cache_info().currsize > 5000 and not getattr(f, 'gon', False):
+            f.cache_clear()
+    while _kho_doc:
+        try:
+            _kho_doc.pop().close()
+        except IndexError:
+            break
+    if _db is not None and LOCK.acquire(blocking=False):  # đang có người ghi thì thôi, lượt sau
+        try:
+            if not _db.in_transaction:
+                _db.execute('PRAGMA shrink_memory')
+        finally:
+            LOCK.release()
+    if _ngay_thu[0] != hom_nay() and 1 <= dt.datetime.now().hour < 5:
+        _ngay_thu[0] = hom_nay()
+        don_may.thu_nho(DB_PATH)
+
+
 def bo_nho():
     ham = [f.cache_info() for f in {id(f): f for f in _ham_nho()}.values()]
-    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], muc=sum(len(k) for k in list(_nho_chung.values())) + sum(len(k) for k in NHO_KHAC.values()),
+    return dict(trung=_dem_nho[0], tinh=_dem_nho[1], nho_mb=round(_nho_byte[0] / 2**20, 1), nho_tran=NHO_MB, muc=sum(len(k) for k in list(_nho_chung.values())) + sum(len(k) for k in NHO_KHAC.values()),
                 ham_trung=sum(h.hits for h in ham), ham_tinh=sum(h.misses for h in ham), ham_muc=sum(h.currsize for h in ham))
 
 
@@ -522,12 +588,6 @@ def _ket_noi_nhip():
     return c
 
 
-def nhip():
-    """Dấu của dữ liệu: đổi khi có ai ghi. Một câu hỏi vào bộ nhớ, không đọc bảng nào, nên màn hình hỏi thường xuyên được."""
-    with _khoa_nhip:
-        return f"{os.getpid()}-{_ket_noi_nhip().execute('PRAGMA data_version').fetchone()[0]}"
-
-
 def bao_duong():
     """Gọi vài giờ một lần. Mở lại các kết nối đọc để chúng dùng số liệu mới."""
     global _doi_doc
@@ -536,6 +596,16 @@ def bao_duong():
         _doi_doc += 1
         while _kho_doc:
             _kho_doc.pop().close()
+
+
+def ghi_kem(db, ds):
+    """Ghi vài dòng [(lệnh, tham số)] nhân một lượt mở màn. Đang ở kết nối chỉ đọc thì xếp lại, server.py ghi ngay sau khi trả lời:
+    ghi thẳng sẽ hỏng, máy chủ phải tính lại cả màn trong lúc giữ khóa ghi và mọi người khác đứng chờ."""
+    if isinstance(db, KetNoiDoc):
+        db.cho_ghi.extend(ds)
+    else:
+        for lenh, a in ds:
+            db.execute(lenh, a)
 
 
 def ghi_sau(ds):
@@ -672,11 +742,21 @@ DAU_CU = {'0120': '070', '0121': '079', '0122': '077', '0126': '076', '0128': '0
           '0168': '038', '0169': '039', '0186': '056', '0188': '058', '0199': '059'}
 
 
-@lru_cache(400000)
+class _BangChu(dict):
+    """{mã chữ: chữ thường đã bỏ dấu}, chữ nào gặp lần đầu thì tính rồi nhớ. Cả tiếng Việt chưa tới 200 mục."""
+    def __missing__(self, c):
+        v = self[c] = ''.join(x for x in unicodedata.normalize('NFD', chr(c)).lower() if not unicodedata.combining(x)).replace('đ', 'd')
+        return v
+
+
+_chu_thuong = _BangChu()
+
+
+@lru_cache(8000)  # trước là 400 nghìn: tìm tin nhắn, dò địa chỉ một lượt là giữ cả câu chữ trong RAM mãi. Đổi chữ qua bảng nhanh gấp đôi nên không cần nhớ nhiều
 def bo_dau(s):
     """'Nguyễn  Thị Đào' -> 'nguyen thi dao'."""
-    s = unicodedata.normalize('NFD', str(s or '')).lower().replace('đ', 'd')
-    return ' '.join(''.join(ch for ch in s if not unicodedata.combining(ch)).split())
+    s = str(s or '')
+    return ' '.join((s.lower() if s.isascii() else s.translate(_chu_thuong)).split())
 
 
 def bo_dau_cau(s):

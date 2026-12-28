@@ -7,7 +7,6 @@ import logging
 import os
 import sqlite3
 import threading
-import time
 
 from . import cai_dat_ht, day_may, nen
 from .nen import Loi, bay_gio, ghi, lui_ngay, nhat_ky, one, route, rows, so_nguyen
@@ -339,7 +338,7 @@ def _vong():
     from . import gui_tin, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
-        time.sleep(NHIP)
+        nen.nghi(NHIP)
         for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi):
             _thu(viec)
         if lan % 10 == 4:

@@ -26,6 +26,7 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | POST /api/khach/xoa | id | quản lý; xóa hẳn khách và mọi dữ liệu kèm; khách có đơn thì báo lỗi |
 | GET /api/bang | owner,q | {cot:[{status, tong, ds:[gọn ≤60]}], tre:{status: số khách có việc quá hạn, tính mọi khách cùng bộ lọc; tải thêm một cột thì không có}} đủ 12 PIPELINE + 7 NGOAI_LE, đúng thứ tự; gọi rules.quet |
 | GET /api/viec | tu,den,owner,kind,tt ('cho' mặc định) | {ds:[viec] theo due rồi id}. Không truyền `tu` = gồm cả quá hạn. Gọi rules.quet. ≤1000 |
+| GET /api/nhip | | Nhịp hỏi chung 20 giây một lần: {v: dấu dữ liệu, chỉ đổi khi bảng có trên màn đổi; ban; viec: như /api/viec/dem; chat: như /api/chat/dem, chỉ khi có quyền và dự án có màn đó}. Gửi kèm If-None-Match thì trả 304 khi không có gì mới |
 | GET /api/viec/dem | | {can_lam, qua_han (quản lý: cả đội; sale: của mình), cd_v (đổi khi cài đặt đổi ⇒ tải lại /api/meta), hom_nay, quản lý: xin_giam, sao_luu_loi; sale: diem_moi} |
 | GET /api/viec/hom_nay | owner (mặc định: sale=mình; quản lý= tất cả nếu trống) | {qua_han:[viec], hom_nay:[viec], sap_toi:[viec 3 ngày tới], xong: số việc xong hôm nay, chua_giao: số khách chưa có người phụ trách (sale=0)}. Thêm goi=1 (Trợ lý cuộc gọi): {ds, tong, qua_han, hom_nay, hen_sau, xong, tong_loc}, ba số giữa cộng lại bằng tong; loc=qua_han, hom_nay, hen_sau chỉ lọc ds và tong_loc |
 | GET /api/viec/thang | thang=YYYY-MM,owner,kind | {ngay:{'YYYY-MM-DD':{tong,follow,cskh,goi,khac}}} việc 'cho' |

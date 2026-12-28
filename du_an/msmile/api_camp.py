@@ -66,9 +66,18 @@ def _so(n):
 
 
 class So:
-    """Mọi con số cần cho một lần gọi, mỗi thứ tính một lần."""
+    """Mọi con số cần cho một lần gọi, mỗi thứ tính một lần. Phần này chỉ dựa vào chi quảng cáo, đơn và hoàn, nên các lượt mở dùng chung tới khi số đổi:
+    bấm "Đã làm" hay đổi ngày xem không phải tính lại. Chỉ đọc, không sửa các bảng số ở đây."""
     def __init__(self, db):
         self.db, self.nay = db, core.hom_nay()
+        vars(self).update(core.nho(db, 'camp_so', self.nay, lambda: self._tinh(db)))
+
+    def _tinh(self, db):
+        co = set(vars(self))
+        self._nap(db)
+        return {k: v for k, v in vars(self).items() if k not in co}
+
+    def _nap(self, db):
         self.cuoi = db.execute(f'SELECT max(ngay) FROM {nguon_so.ADS}').fetchone()[0] or ''
         self.ngay_du = (ads.ngay_du(db) or '') if self.cuoi else ''
         self.co = bool(self.ngay_du)
@@ -115,6 +124,9 @@ class So:
 
     def tran(self):
         """Trần chi một ngày = trung bình 3 ngày đủ × 1,2."""
+        return core.nho(self.db, 'camp_tran', self.nay, self._tran)
+
+    def _tran(self):
         c = self.db.execute(f'SELECT sum(chi) FROM {nguon_so.ADS} WHERE mess=1 AND ngay BETWEEN ? AND ?', (self.tu3, self.den3)).fetchone()[0] or 0
         return int(c / 3 * HE_SO_TRAN)
 
@@ -241,7 +253,11 @@ def la_win(r):
 
 
 def phan_tich(s):
-    """→ dict(ma_chon, ma_loai, page, tk)."""
+    """→ dict(ma_chon, ma_loai, page, tk). Dùng chung tới khi số đổi: chỉ đọc."""
+    return core.nho(s.db, 'camp_chon', s.nay, lambda: _phan_tich(s))
+
+
+def _phan_tich(s):
     db = s.db
     ngung = {r[0] for r in db.execute('SELECT ma FROM san_pham WHERE dang_ban=0')}
     tk, page = cham_tk(s, ads.cham(db, 'tk')), cham_page(ads.cham(db, 'page'))
@@ -397,7 +413,9 @@ def nguyen_tac(s, tran, dang_chi):
           'Camp hạng A tăng 20% mỗi ngày, hạng B tăng 10%, không tăng quá 30%',
           f'Mã hoàn từ {ads.HOAN_LOAI}% trở lên: không lên camp mới, không nhân bản']
     nh = defaultdict(lambda: [0, 0, 0, 0])  # chi, doanh thu, số camp, camp có đơn
-    for k, r in ads.gom(s.db, 'camp', max(ads.NGAY_CO_ID, cong_ngay(s.ngay_du, -29)), s.ngay_du).items():
+    tu = max(ads.NGAY_CO_ID, cong_ngay(s.ngay_du, -29))
+    for k, ng in s.ngay_camp.items():
+        r = _cong(ng, tu, s.ngay_du)
         if r['chi'] > 0:
             n = nh[loai_camp(k[0])]
             n[0] += r['chi']
@@ -439,7 +457,7 @@ def ke_hoach(db, ngay, s=None, pt=None):
                      con_lai=tran - dang - ra['tong_ngan_sach'], vuot_tran=vuot, nguyen_tac=nguyen_tac(s, tran, dang), ghi_chu=ghi)
 
 
-@route('GET', '/api/camp/ke_hoach', quyen='ms_camp')
+@route('GET', '/api/camp/ke_hoach', quyen='ms_camp', nho_ca=True)
 def api_ke_hoach(x):
     return ke_hoach(x.db, _doc_ngay_kh(x.q.get('ngay')))
 
@@ -670,11 +688,10 @@ def _luu_lenh(db, s, ds):
     moi = {(r['camp'], r['tk']): (0, r['hanh_dong'], r['hang'], r['ly_do'], r['roas3']) for r in ds if r['hanh_dong'] in ('tang', 'giam', 'tat')}
     if {k: v for k, v in cu.items() if k not in lam} == {k: v for k, v in moi.items() if k not in lam}:
         return
-    db.execute('DELETE FROM camp_lenh WHERE ngay=? AND da_lam=0', (s.nay,))
     luc = core.bay_gio()
-    db.executemany("""INSERT INTO camp_lenh(ngay,camp,tk,hanh_dong,hang,ly_do,roas,luc) VALUES(?,?,?,?,?,?,?,?)
-                      ON CONFLICT(ngay,camp,tk) DO NOTHING""",
-                   [(s.nay, r['camp'], r['tk'], r['hanh_dong'], r['hang'], r['ly_do'], r['roas3'], luc) for r in ds if r['hanh_dong'] in ('tang', 'giam', 'tat')])
+    core.ghi_kem(db, [('DELETE FROM camp_lenh WHERE ngay=? AND da_lam=0', (s.nay,)), *(
+        ('INSERT INTO camp_lenh(ngay,camp,tk,hanh_dong,hang,ly_do,roas,luc) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(ngay,camp,tk) DO NOTHING',
+         (s.nay, r['camp'], r['tk'], r['hanh_dong'], r['hang'], r['ly_do'], r['roas3'], luc)) for r in ds if r['hanh_dong'] in ('tang', 'giam', 'tat'))])
 
 
 @route('POST', '/api/camp/da_lam', quyen='ms_camp')

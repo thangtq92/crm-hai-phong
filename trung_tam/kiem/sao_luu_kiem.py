@@ -103,7 +103,7 @@ with May(8730) as m:
     ngay = lambda n: (dt.date.today() - dt.timedelta(n)).isoformat()
     tep_db(os.path.join(m.tam, 'mot', 'crm.db'))
     for n in range(20):
-        tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n)
+        tep_db(os.path.join(sao, f'crm-{ngay(n)}.db'), cu=n or .01)  # bản vừa làm trong 10 phút thì chưa nén
     os.link(os.path.join(sao, f'crm-{ngay(0)}.db'), os.path.join(sao, 'tuan-2026-52.db'))
     tep_db(os.path.join(sao, 'truoc-nang-cap-2026-12-01-010101.db'), cu=26)
     os.makedirs(os.path.join(m.tam, 'mot', 'anh', 'ab'))
@@ -129,7 +129,8 @@ with May(8730) as m:
     # ---------- Chưa nối Drive: nén, không mất bản nào ngoài luật cũ ----------
     d = chay()
     con = ds()
-    kt('bản mới nhất để nguyên, bản cũ nén', f'crm-{ngay(0)}.db' in con and 'tuan-2026-52.db' in con and f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(3)}.db' not in con, con)
+    kt('bản nào cũng nén, kể cả bản mới nhất', all(t.endswith('.db.gz') for t in con) and {f'crm-{ngay(0)}.db.gz', 'tuan-2026-52.db.gz', f'crm-{ngay(3)}.db.gz'} <= set(con), con)
+    kt('bản tuần vẫn dùng chung một tệp với bản ngày sau khi nén', os.path.samefile(os.path.join(sao, 'tuan-2026-52.db.gz'), os.path.join(sao, f'crm-{ngay(0)}.db.gz')))
     kt('chưa nối thì giữ 14 bản ngày và mọi bản trước nâng cấp', sum(t.startswith('crm-') for t in con) == 14 and 'truoc-nang-cap-2026-12-01-010101.db.gz' in con, con)
     with gzip.open(os.path.join(sao, f'crm-{ngay(3)}.db.gz')) as f:
         dau = f.read(16)
@@ -184,7 +185,7 @@ with May(8730) as m:
     ten = ten_tren_drive()
     kt('gửi đủ gói dữ liệu, bản cũ, ảnh; tự thử lại khi Google bận', not d['loi'] and d['luc'] and [t.split('-')[0] for t in ten] == ['anh', 'ban', 'crm'], (d, ten))
     con = ds()
-    kt('gửi xong mới dọn, giữ 7 ngày', f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(9)}.db.gz' not in con and f'crm-{ngay(0)}.db' in con and not any(t.startswith('truoc-nang-cap') for t in con), con)
+    kt('gửi xong mới dọn, giữ 7 ngày', f'crm-{ngay(3)}.db.gz' in con and f'crm-{ngay(9)}.db.gz' not in con and f'crm-{ngay(0)}.db.gz' in con and not any(t.startswith('truoc-nang-cap') for t in con), con)
     goi = {v['name'].split('-')[0]: v['nd'] for v in KHO.values() if 'nd' in v and not v['trashed']}
     kt('nội dung đã khóa', all('Khách bịa'.encode() not in v and v[:2] != b'\x1f\x8b' for v in goi.values()))
     with tempfile.TemporaryDirectory() as t:

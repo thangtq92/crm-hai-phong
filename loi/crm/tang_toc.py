@@ -55,7 +55,7 @@ def _mo(duong, u, q):
         tinh = lambda: fn(core.Ctx(db, u, {}, q, None, ''))
         if duong in core.NHO_CA:
             khoa = u['id'], u['role'], tuple(sorted(u['quyen'])), hom_nay(), tuple(sorted(q.items()))
-            core.nho(db, duong, khoa, lambda: core.San(core.dong_goi(tinh())), 12)
+            core.nho(db, duong, khoa, lambda: core.San.goi(core.dong_goi(tinh())), 12)
         else:
             tinh()
     return time.perf_counter() - t

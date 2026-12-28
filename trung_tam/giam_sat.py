@@ -4,7 +4,6 @@ Mỗi phút một vòng (suc_khoe._vong gọi phut()). Cảnh báo chỉ mở kh
 Mức nguy mới kêu chuông Chủ hệ thống; mức nên xem chỉ hiện ở màn Sức khỏe. Thêm loại cảnh báo: thêm vào xet()."""
 import collections
 import datetime as dt
-import glob
 import hashlib
 import http.client
 import json
@@ -17,6 +16,7 @@ import time
 
 from . import cai_dat_ht, du_an, goi_thue, nen, soi_tien_trinh, thong_bao
 from .nen import Loi, bay_gio, chuoi, lui_ngay, nhat_ky, route
+from .noi import nen_tep
 
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GIU_CB = 365  # ngày giữ cảnh báo đã đóng và các lần web dừng
@@ -170,11 +170,11 @@ def dung_luong():
         for t in os.scandir(e.path):
             loai = 'sao' if t.name.startswith('sao-luu') else 'log' if '.log' in t.name else 'db' if '.db' in t.name else 'media'
             o[loai] += _nang(t.path) if t.is_dir() else t.stat().st_size
-        ds = sorted(glob.glob(os.path.join(e.path, 'sao-luu', '*.db')), key=os.path.getmtime)
+        ds = nen_tep.ds_ban(os.path.join(e.path, 'sao-luu'))
         if ds:
             with open(ds[-1], 'rb') as f:
                 ma = hashlib.file_digest(f, 'sha256').hexdigest()
-            o['ban_sao'] = dict(so=len(ds) + len(glob.glob(os.path.join(e.path, 'sao-luu', '*.db.gz'))), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
+            o['ban_sao'] = dict(so=len(ds), luc=dt.datetime.fromtimestamp(os.path.getmtime(ds[-1])).isoformat(timespec='seconds'), byte=os.path.getsize(ds[-1]), sha=ma)
         noi.append(o)
         chinh = os.path.join(e.path, 'crm.db')
         if os.path.isfile(chinh):
@@ -352,8 +352,8 @@ def phut(c, m, lan):
 
 
 def don(c):
-    """Số từng phút giữ 7 ngày, cũ hơn gộp thành một dòng mỗi giờ."""
-    moc = lui_ngay(7)[:13]
+    """Số từng phút giữ 2 ngày, cũ hơn gộp thành một dòng mỗi giờ."""
+    moc = lui_ngay(2)[:13]
     c.execute('BEGIN IMMEDIATE')
     try:
         c.execute("""CREATE TEMP TABLE IF NOT EXISTS gop_may AS SELECT * FROM may WHERE 0""")

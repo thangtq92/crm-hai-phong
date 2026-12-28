@@ -125,8 +125,12 @@
   const tai = async () => {
     if (dangTai || !co() || App.choDangNhap) return;
     dangTai = true; luc = Date.now();
-    try { const r = await goi('tb/dem' + (document.hidden ? '?an=1' : '')); if (co()) { dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
+    const an = document.hidden;
+    try { const r = await goi('tb/dem' + (an ? '?an=1' : '')); if (co()) { kenh?.postMessage({ ai: App.me.id, an, r }); dat(r); baoMoi(r.moi); } } catch { hien(); } finally { dangTai = false; }
   };
+  /* Mở nhiều thẻ thì một thẻ hỏi, các thẻ kia nghe chung. Thẻ đang xem không trông vào thẻ ẩn vì thẻ ẩn hỏi thưa hơn */
+  const kenh = window.BroadcastChannel ? new BroadcastChannel('crm-chuong-' + (TT ? 'tt' : document.documentElement.dataset.ma)) : null;
+  if (kenh) kenh.onmessage = ({ data: m }) => { if (!co() || App.choDangNhap || m.ai !== App.me.id || m.an && !document.hidden) return; dat(m.r); baoMoi(m.r.moi); };
   /* Phần chung của giao việc (trung_tam/web/js/viec-chung.js): tải khi cần lần đầu */
   App.viecChung = () => taiJs('/tt/js/viec-chung.js').then(() => App.VC.san());
   App.TB = { LOC, HET, so, goi, di, dong, nhom, gan, khi, MUC, dat, tai, xuLy, VIEC, LAM };

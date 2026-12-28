@@ -146,6 +146,7 @@ def _sinh(m):
     m.doi += 1
     _bo_kho(m)
     mt = {k: v for k, v in os.environ.items() if not k.startswith('CRM_')}
+    mt |= nen.noi.don_may.MOI_TRUONG  # cách xin RAM, chỉ đặt được lúc mở chương trình
     mt.update(CRM_DU_AN=os.path.join(nen.DU_AN, m.ma), CRM_DB=os.path.join(nen.DU_LIEU, m.ma, 'crm.db'), CRM_PORT=str(m.cong), CRM_HOST='127.0.0.1',
               CRM_GOC='/' + m.ma, CRM_KHOA=m.khoa.hex(), HP_TAT_MAN=','.join(goi_thue.man_du_an_tat()))
     os.makedirs(os.path.join(nen.DU_LIEU, m.ma), exist_ok=True)
