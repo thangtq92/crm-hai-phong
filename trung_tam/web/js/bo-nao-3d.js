@@ -81,6 +81,7 @@ window.NaoCanh = (khung, goi) => {
     if (!keo.di) { keo.di = true; cv.setPointerCapture(e.pointerId); lac = 0; } chay = null; nghi = performance.now() + 5000; q = kep(keo.q - dx * .007, -1.3, 1.3); if (e.pointerType === 'mouse') n = kep(keo.n + dy * .006, NMIN, NMAX); canVe();
   });
   cv.addEventListener('pointerup', e => { const k = keo; keo = null; if (k && !k.di) { const [i, m] = gan(e); if (m) goi.muc(m.k); else if (i) goi.chon(i); } });
+  window.TenNhanh?.giu(cv, e => { const [i, m] = gan(e); if (!i && !m) return false; datRe(i, m); }, () => datRe('', null)); // chạm giữ: xem tên, không mở
   cv.addEventListener('pointercancel', () => { keo = null; }); cv.addEventListener('pointerleave', () => { if (!keo) datRe('', null); });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (song) { huy(); goi.mat?.(); } });
 

@@ -42,3 +42,6 @@
 .khoi.tb-hop { padding: 0; overflow: hidden; } .tb-hop > h2 { margin: 0; padding: 14px 16px 12px; } .tb-hop > .tb-nhom { border-top: 1px solid var(--vien); } .tb-hop .cong-tac { justify-content: center; } .tt.an-tt { visibility: hidden; padding: 0; }
 .tb-h3 { margin: 12px 0 0; font-size: 15px; } dialog p + p, dialog p + .o { margin-top: 10px; }
 [data-drive] > .nhac { margin: 0 0 8px; }
+/* Tên hiện ngay (ten-nhanh.js) và nút Đặt mặc định trên từng bối cảnh 3D (canh-nho.js) */
+.ten-nhanh { position: fixed; inset: auto; margin: 0; max-width: 260px; padding: 6px 11px; border: 0; border-radius: 9px; background: #0d2340; box-shadow: 0 0 0 1px #ffffff38, 0 6px 18px #0a1c3466; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.35; pointer-events: none; } :is(.vp-san, .bn) button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.canh-o { position: relative; } .canh-md { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; } .canh-md .icon { width: 14px; height: 14px; }
