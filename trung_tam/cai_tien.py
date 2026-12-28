@@ -32,16 +32,24 @@ def xet(qua, truoc):
     return viec[:NHIEU], tot[:3]
 
 
-@route('GET', '/tt/api/suc-khoe/cai-tien', vai=('chu',))
-def xem(x):
+def _doc():
+    """(ngày hôm qua, số ngày trước đó có số đo, số đo hôm qua, số đo bảy ngày trước đó)"""
     c = suc_khoe.mo()
     try:
         suc_khoe.ghi(c)
-        nay, hom = hom_nay(), lui_ngay(1)[:10]
-        qua, truoc = suc_khoe._toc(c, hom, nay), suc_khoe._toc(c, lui_ngay(8)[:10], hom)
-        so_ngay = c.execute('SELECT COUNT(DISTINCT substr(gio,1,10)) FROM duong WHERE gio>=? AND gio<?', (lui_ngay(8)[:10], hom)).fetchone()[0]
+        dau, hom = lui_ngay(8)[:10], lui_ngay(1)[:10]
+        so_ngay = c.execute('SELECT COUNT(DISTINCT substr(gio,1,10)) FROM duong WHERE gio>=? AND gio<?', (dau, hom)).fetchone()[0]
+        return hom, so_ngay, suc_khoe._toc(c, hom, hom_nay()), suc_khoe._toc(c, dau, hom)
     finally:
         c.close()
-    ten = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
-    viec, tot = xet(qua, truoc)
+
+
+def _ten(db):
+    return {'trung-tam': 'Trung tâm', **dict(db.execute('SELECT ma,ten FROM du_an').fetchall())}
+
+
+@route('GET', '/tt/api/suc-khoe/cai-tien', vai=('chu',))
+def xem(x):
+    hom, so_ngay, qua, truoc = _doc()
+    ten, (viec, tot) = _ten(x.db), xet(qua, truoc)
     return {'ngay': hom, 'so_ngay': so_ngay, 'qua': _so(qua), 'truoc': _so(truoc), **{k: [{**v, 'ten': ten.get(v['ma'], v['ma'])} for v in ds] for k, ds in (('viec', viec), ('tot', tot))}}
