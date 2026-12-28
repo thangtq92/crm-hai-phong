@@ -69,6 +69,11 @@ def kiem(t):
     ok('việc sắp tới: hạn hiện tại, bài đã duyệt lịch', nd['toi'].split('\n') == [f'Video giới thiệu, hẹn {vn(ng(1))}', f'Đăng bài Bài đã lên lịch (Facebook), {vn(ng(1))}'], nd['toi'])
     so = sorted(nd['so'].split('\n'))
     ok('chỉ số: chỉ phần đã chia, chưa nhập thì ghi chưa có số', len(so) == 2 and 'chưa có số' in so[0] and '1.250,5 lượt, mục tiêu 6.000 lượt' in so[1], so)
+    k = chen('dv_kpi', thang=tuan(-5)[:7], ten='Lượt truy cập', don_vi='lượt', cach='cong', muc=6000, nhap_id=A, boi=1, updated=luc)
+    t.sql('INSERT INTO dv_kpi_so(kpi_id,tuan,so,boi,luc) VALUES(?,?,?,?,?)', k, 1, 40, A, luc)
+    ql.post('dv/bct/soan', ngay=tuan(-5)[:7] + '-07')
+    cu_ = xem(ngay=tuan(-5)[:7] + '-07')['bc']['nd']['so']
+    ok('chỉ số thiếu số tuần đã qua thì ghi rõ, không để khách tưởng là đủ tháng', ': 40 lượt, mục tiêu 6.000 lượt, chưa đủ số các tuần' in cu_, cu_)
     cam = (MAT, GOC, vn(GOC), 'Trần Thị', '77123000', '77.123.000', 'Tờ rơi', '7,5', '7.5')
     ok('bản gửi khách không có chỗ kín nào', not [c for c in cam if c in chu or c in json.dumps(nd, ensure_ascii=False)], chu)
     ok('cả câu trả lời của máy chủ cũng không kèm cột nội bộ', MAT not in json.dumps(d, ensure_ascii=False) and not re.search(r'"(han_goc|lui|lam_id|gio|vuong|tay)"', json.dumps(d)))
