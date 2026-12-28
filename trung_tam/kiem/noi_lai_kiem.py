@@ -127,5 +127,21 @@ kt('Chat trên trang mở lâu mà vẫn đúng bản: hỏi một câu rồi n�
 kt('Chat trên trang bản cũ: không nạp phần mới vào, báo để trang tự mở lại', d['cu'][0].startswith('LỖI Phần mềm vừa có bản mới') and d['cu'][1] == 0, d['cu'])
 kt('màn hỏng vì trang cũ thì trang tự mở lại', 'await App.lechBan()' in core and 'if (tuTaiLai()) return' in core)
 
+# Hết phiên lúc đang sang màn khác: đăng nhập lại xong thì màn báo lỗi phải tự tải, màn đang nhập dở thì để yên
+HET = r"""
+const vm = require('vm'), ma = require('fs').readFileSync(0, 'utf8').match(/App\.hetPhien = \(\) => \{[\s\S]*?\n\};/)[0];
+const thu = async (hong, id) => {
+  let hop, tai = 0, mo = 0; const w = { html: () => '', o: () => '', location: { reload: () => { mo++; } }, $: s => /data-thu-lai/.test(s) && hong ? {} : null, api: { post: async () => ({}), get: async () => ({ user: { id } }) },
+    App: { me: { id: 1 }, modal: x => { hop = x; return { addEventListener() { } }; }, lamMoi() { tai++; }, dangNhap() { } } };
+  vm.createContext(w); vm.runInContext(ma, w); w.App.hetPhien(); await hop.luu({}); return [tai, mo, w.App.choDangNhap]; };
+(async () => console.log(JSON.stringify([await thu(true, 1), await thu(false, 1), await thu(true, 2)])))();
+"""
+r = subprocess.run(['node', '-e', HET], input=doc('trung_tam', 'web', 'js', 'khoi-dong.js'), capture_output=True, text=True, encoding='utf-8', timeout=60)
+if r.returncode:
+    sys.exit('Không chạy được node: ' + r.stderr[-1500:])
+d = json.loads(r.stdout)
+kt('hết phiên, đăng nhập lại: màn đang báo lỗi tự tải lại', d[0] == [1, 0, False], d)
+kt('hết phiên, đăng nhập lại: màn đang nhập dở để yên, người khác vào thì mở lại trang', d[1] == [0, 0, False] and d[2] == [0, 1, False], d)
+
 print(f'noi_lai_kiem.py: {so - len(sai)}/{so} đạt')
 sys.exit(1 if sai else 0)

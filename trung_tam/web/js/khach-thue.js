@@ -77,7 +77,7 @@
             <p class="kt-dl">Dữ liệu <b class="so">${n.byte ? byte(n.byte) : '0 MB'}</b>${laMau ? '' : html`${m.dia_trong ? html`, ổ đĩa còn <b class="so">${byte(m.dia_trong)}</b>` : ''}${m.nhan_them == null ? '' : html`, nhận thêm được <b class="so">${m.nhan_them}</b> khách nhỏ`}`}</p></div>
           <div class="bang the kt-bang">${S.ds.length ? html`${phanTrang({ tong: S.tong, trang, moi: S.moi, coTrang: [S.moi] })}<table><thead><tr><th>Công ty</th><th>Tình trạng</th><th>Hạn dùng</th><th class="so">Dung lượng</th><th class="so">Người dùng</th><th>Gói</th><th></th></tr></thead><tbody>${S.ds.map(k => dong(S, k))}</tbody></table>` : trong('Không có khách nào khớp', 'Bỏ bớt ô lọc hoặc thử tên khác.')}</div></section>` : laMau ? mauTrong : baBuoc(S)}`);
       const cua = nut_ => S.ds.find(k => k.id === +nut_.closest('[data-id]').dataset.id);
-      const viec = async (nut_, k, v, xong) => { const r = await App.lam(nut_, () => api.post(D + (laMau ? '/mau' : '') + '/viec', { id: k.id, viec: v }), xong); App.lamMoi(); if (r?.link) hienLink(k.ten, r.link); };
+      const viec = async (nut_, k, v, xong) => { let r; await App.lam(nut_, async () => { r = await api.post(D + (laMau ? '/mau' : '') + '/viec', { id: k.id, viec: v }); }, xong); App.lamMoi(); if (r?.link) hienLink(k.ten, r.link); };
       el.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.matches('[data-moi]')) return them(S);
@@ -90,7 +90,7 @@
         const k = cua(b);
         App.menu(b, [!laMau && { ten: 'Kiểm tên miền', icon: 'tim', lam: () => kiemLai(k) },
           (k.tt === 'hong' || (k.tt === 'cho' && k.lau)) && { ten: 'Khởi tạo lại', icon: 'lap', lam: () => viec(b, k, 'lam_lai', 'Đang khởi tạo lại') },
-          !laMau && k.tt === 'chay' && !k.kich_hoat && { ten: 'Cấp lại link kích hoạt', icon: 'lap', lam: async () => { const r = await App.lam(b, () => api.post(D + '/link', { id: k.id })); if (r?.link) hienLink(k.ten, r.link); } },
+          !laMau && k.tt === 'chay' && !k.kich_hoat && { ten: 'Cấp lại link kích hoạt', icon: 'lap', lam: async () => { let r; await App.lam(b, async () => { r = await api.post(D + '/link', { id: k.id }); }); if (r?.link) hienLink(k.ten, r.link); } },
           ['chay', 'khoa'].includes(k.tt) && { ten: 'Sao lưu ngay', icon: 'len', lam: () => viec(b, k, 'sao', 'Đang sao lưu') },
           k.tt === 'khoa' && { ten: 'Mở lại', icon: 'lap', lam: () => viec(b, k, 'mo', 'Đang mở lại') },
           ['chay', 'dung'].includes(k.tt) && { ten: 'Khóa khách này', icon: 'khoa', do: true, lam: async () => { if (await App.hoi(`Khóa ${k.ten}?`, { nut: 'Khóa', nguy: true, giaiThich: laMau ? 'Đây là khách mẫu, chỉ đổi tình trạng trên màn này.' : 'Cả công ty không vào được cho tới khi mở lại. Dữ liệu vẫn giữ nguyên.' })) viec(b, k, 'khoa', 'Đang khóa'); } }]);

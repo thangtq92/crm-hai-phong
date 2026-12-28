@@ -536,6 +536,7 @@ def chay(la, db, goc):
     tim = lambda s: nk('q=' + urllib.parse.quote(s))[1]['tong']  # noqa: E731
     kt('Nhật ký tìm không phân biệt chữ hoa có dấu, % và _ là chữ thường', tim('Đăng nhập') == tim('đăng nhập') == tim('ĐĂNG NHẬP') > 0 and tim('%') < nk('')[1]['tong'] and tim('đ_ng nhập') == 0, [tim(s) for s in ('Đăng nhập', 'đăng nhập', '%', 'đ_ng nhập')])
     kt('Nhật ký: số trang rất lớn không làm hỏng máy chủ', nk('trang=' + '9' * 25)[0] == 200)
+    kt('Nhật ký: số trang quá lớn thì ra trang trống, không hỏng', nk('trang=' + '9' * 30)[0] == 200 and nk('trang=' + '9' * 30)[1]['ds'] == [])
 
     # ---- Dự án chết rồi sống lại
     c = tv.get('/mot/api/chet')
