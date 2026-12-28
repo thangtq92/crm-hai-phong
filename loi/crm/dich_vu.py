@@ -5,7 +5,7 @@ Trả sửa ở bước nào cũng về 0 và bắt buộc có lý do. Trạng t
 Khách chưa đăng nhập: người của Hải Phong ghi lại kết quả khách duyệt, kèm tên người duyệt, ngày và bằng chứng."""
 import re
 
-from . import core, du_an, nhan, quyen
+from . import core, du_an, dv_mkt, nhan, quyen
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   link TEXT NOT NULL DEFAULT '', lam_id INTEGER, lam_ngoai TEXT NOT NULL DEFAULT '', duyet_id INTEGER, boi INTEGER, tu TEXT NOT NULL DEFAULT '', han TEXT NOT NULL DEFAULT '',
   tt INTEGER NOT NULL DEFAULT 0, khach_duyet INTEGER NOT NULL DEFAULT 1, lan INTEGER NOT NULL DEFAULT 0, tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '',
   duyet_luc TEXT NOT NULL DEFAULT '', khach_ten TEXT NOT NULL DEFAULT '', khach_ngay TEXT NOT NULL DEFAULT '', xong_luc TEXT NOT NULL DEFAULT '',
-  uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '',
+  uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '', cd_id INTEGER, hop_id INTEGER,
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
@@ -66,6 +66,11 @@ def nguoi_duyet(db):
     return {r['id'] for r in db.execute('SELECT id,role FROM users WHERE active=1') if 'hm_duyet' in quyen.cua(db, r['role'])}
 
 
+def chua_giao(h):
+    """Chưa bắt đầu: còn ở bước làm mà chưa có người trong công ty hay đội ngoài nhận. Tính lúc đọc, không ghi vào tt."""
+    return h['tt'] == LAM and not h['lam_id'] and not h['lam_ngoai']
+
+
 def duoc_lam(h, user, duyet_khac):
     """Các việc người này bấm được ở hạng mục h lúc này. Nút trên màn và máy chủ cùng đọc từ đây.
     duyet_khac: tập người duyệt được. Người làm không tự duyệt phần mình, trừ khi dự án không còn ai khác duyệt được."""
@@ -73,10 +78,11 @@ def duoc_lam(h, user, duyet_khac):
     if not co('ghi') or h['bo']:
         return ds
     minh = h['lam_id'] == user['id']
-    if h['tt'] == LAM and (minh or co('hm_giao')):
-        ds.append('gui')
-    if h['tt'] == LAM and (minh or co('hm_giao')):
-        ds.append('vuong')
+    if chua_giao(h):  # chưa ai nhận thì chưa có gì để gửi duyệt, việc duy nhất là giao người
+        if co('hm_giao'):
+            ds.append('giao')
+    elif h['tt'] == LAM and (minh or co('hm_giao')):
+        ds += ['gui', 'vuong']
     if h['tt'] < XONG and (minh or co('hm_giao')):
         ds.append('muc')
     if h['tt'] == HP and co('hm_duyet') and (not minh or not duyet_khac - {user['id']}):
@@ -149,6 +155,8 @@ def _them(db, cu, b):
             if not r and i == d['truoc_id']:
                 raise Loi('Việc phải xong trước không còn trong kế hoạch')
             i = r and r[0]
+    if 'cd_id' in b:
+        d['cd_id'] = dv_mkt.doc_gan(db, 'cd', b['cd_id'], cu and cu['cd_id'])
     return d
 
 
@@ -182,7 +190,7 @@ def luu(db, user, b):
         if not doi:
             return cu['id']
         _ghi(db, cu['id'], doi)
-        ten = [t for k, t in (('ten', 'tên'), ('gd_id', 'giai đoạn'), ('nhom', 'loại'), ('mo_ta', 'mô tả'), ('xong_khi', 'điều kiện xong'), ('link', 'link'), ('duyet_id', 'người duyệt'), ('khach_duyet', 'bước khách duyệt'), ('uu', 'mức ưu tiên'), ('gio', 'giờ dự tính'), ('truoc_id', 'việc phải xong trước')) if k in doi]
+        ten = [t for k, t in (('ten', 'tên'), ('gd_id', 'giai đoạn'), ('nhom', 'loại'), ('mo_ta', 'mô tả'), ('xong_khi', 'điều kiện xong'), ('link', 'link'), ('duyet_id', 'người duyệt'), ('khach_duyet', 'bước khách duyệt'), ('uu', 'mức ưu tiên'), ('gio', 'giờ dự tính'), ('truoc_id', 'việc phải xong trước'), ('cd_id', 'chiến dịch')) if k in doi]
         if 'han' in doi:
             ten.append(f"hạn thành {core.ngay_vn(d['han'])}" if d['han'] else 'bỏ hạn')
         if 'lam_id' in doi or 'lam_ngoai' in doi:
@@ -204,6 +212,8 @@ def buoc(db, user, id_, viec, b):
     duyet = nguoi_duyet(db)
     if h['tt'] != tu:
         raise Loi(f'Hạng mục đang ở bước "{TT[h["tt"]]}", tải lại để xem bản mới', 409)
+    if viec == 'gui' and chua_giao(h):
+        raise Loi('Hạng mục chưa có người làm. Giao người trước rồi mới gửi duyệt')
     if viec not in duoc_lam(h, user, duyet):
         raise Loi('Người làm không tự duyệt phần của mình. Nhờ người duyệt khác' if viec in ('duyet', 'tra') and h['lam_id'] == user['id'] else 'Bạn không có quyền làm bước này', 403)
     nd, link, luc = chuoi(b.get('nd'), 2000), doc_link(b.get('link')), bay_gio()
@@ -214,6 +224,11 @@ def buoc(db, user, id_, viec, b):
         d = dict(tt=HP, lan=h['lan'] + 1, gui_luc=luc, tra='', vuong='', vuong_luc='', **({'link': link} if link else {}))
         if not (link or h['link'] or nd):
             raise Loi('Gắn link kết quả hoặc ghi vài chữ để người duyệt biết xem ở đâu')
+        truoc = one(db.execute('SELECT ten FROM dv_hm WHERE id=? AND bo=0 AND tt<3', (h['truoc_id'],)))
+        if truoc:  # việc trước chưa xong thì phải xác nhận một lần, và lịch sử ghi lại
+            if b.get('van_gui') is not True:
+                raise Loi(f'Phải xong "{truoc["ten"]}" trước. Nếu vẫn gửi, mở hạng mục trong dự án và xác nhận', 409)
+            nd = f'Gửi khi việc trước chưa xong: {truoc["ten"]}. {nd}'.strip()
     elif viec == 'duyet':
         d = dict(tt=KHACH if h['khach_duyet'] else XONG, duyet_luc=luc, **({} if h['khach_duyet'] else {'xong_luc': luc}))
         if h['lam_id'] == user['id']:
@@ -239,6 +254,7 @@ def nghi(db, cu, moi=None, boi=None):
     """Người nghỉ: việc chưa xong chuyển cho người nhận; không có người nhận thì về chưa giao, để không nằm ở tài khoản đã khóa."""
     ten = lambda i: (one(db.execute('SELECT name FROM users WHERE id=?', (i,))) or {}).get('name', '')  # noqa: E731
     duyet = nguoi_duyet(db)
+    dv_mkt.nghi(db, cu, moi)
     for h in rows(db.execute('SELECT id,lam_id,duyet_id FROM dv_hm WHERE bo=0 AND tt<3 AND (lam_id=? OR duyet_id=?)', (cu, cu))):
         d = {}
         if h['lam_id'] == cu:
@@ -257,7 +273,10 @@ def dem(x):
     dk, a = pham_vi(x)
     r = one(x.db.execute(f"""SELECT COALESCE(SUM(tt=1 AND COALESCE(lam_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)),0) hp, COALESCE(SUM(tt=2),0) khach,
         COALESCE(SUM(tt=0 AND lam_id=?),0) lam, COALESCE(SUM(tt=0 AND lam_id=? AND han<>'' AND han<?),0) tre FROM dv_hm h WHERE {dk}""", (x.user['id'],) * 4 + (hom_nay(), *a)))
-    return {'cho_duyet': (r['hp'] if x.co('hm_duyet') else 0) + (r['khach'] if x.co('hm_khach') else 0), 'ke_hoach': r['lam'], 'ke_hoach_tre': r['tre']}
+    bai = 0
+    if x.co('lich-noi-dung') and x.co('hm_duyet'):
+        bai = x.db.execute('SELECT COUNT(*) FROM dv_bai WHERE bo=0 AND tt=3 AND COALESCE(viet_id,0)<>? AND (duyet_id IS NULL OR duyet_id=?)', (x.user['id'],) * 2).fetchone()[0]
+    return {'bai_cho': bai, 'cho_duyet': (r['hp'] if x.co('hm_duyet') else 0) + (r['khach'] if x.co('hm_khach') else 0), 'ke_hoach': r['lam'], 'ke_hoach_tre': r['tre']}
 
 
 def bo(db, user, id_):
@@ -273,7 +292,7 @@ def tong(db, dk='h.bo=0', a=()):
     """Tiến độ: các con số chung và từng giai đoạn. Trễ = quá hạn mà chưa xong."""
     nay = hom_nay()
     so = one(db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(tt=3),0) xong, COALESCE(SUM(tt=0),0) lam, COALESCE(SUM(tt=1),0) cho_hp, COALESCE(SUM(tt=2),0) cho_khach,
-        COALESCE(SUM(tt<3 AND han<>'' AND han<?),0) tre, COALESCE(SUM(tt<3 AND lam_id IS NULL AND lam_ngoai=''),0) chua_giao, COALESCE(SUM(tt<3 AND han=''),0) chua_han,
+        COALESCE(SUM(tt<3 AND han<>'' AND han<?),0) tre, COALESCE(SUM(tt<3 AND lam_id IS NULL AND lam_ngoai=''),0) chua_giao, COALESCE(SUM(tt=0 AND lam_id IS NULL AND lam_ngoai=''),0) chua, COALESCE(SUM(tt<3 AND han=''),0) chua_han,
         COALESCE(SUM(tt=0 AND vuong<>''),0) vuong, COALESCE(SUM(han<>'' AND han<?),0) den_han, COALESCE(SUM(han<>'' AND han<? AND tt=3),0) den_han_xong FROM dv_hm h WHERE {dk}""", (nay, nay, nay, *a)))
     gd = rows(db.execute(f"""SELECT g.id,g.ten,g.tu,g.den,COUNT(h.id) tong,COALESCE(SUM(h.tt=3),0) xong,COALESCE(SUM(h.tt<3 AND h.han<>'' AND h.han<?),0) tre
         FROM dv_gd g LEFT JOIN dv_hm h ON h.gd_id=g.id AND {dk} WHERE g.bo=0 GROUP BY g.id ORDER BY g.thu_tu,g.id""", (nay, *a)))

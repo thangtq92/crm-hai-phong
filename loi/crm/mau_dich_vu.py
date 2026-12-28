@@ -1,7 +1,7 @@
 """Bộ dữ liệu mẫu cho dự án Dịch vụ: người mẫu, hạng mục ở mọi bước kèm lịch sử duyệt, kho tri thức. Gọi qua Trung tâm lúc tạo dự án.
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
-from . import nhan
+from . import mau_dv_mkt, nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
 LINK = 'https://example.com/tai-lieu-mau'
@@ -71,6 +71,7 @@ def tao(db, ql):
     if len(ids) > 3:
         db.execute('UPDATE dv_hm SET truoc_id=? WHERE id=?', (ids[-3], ids[-1]))
         db.execute("UPDATE dv_hm SET vuong='Chờ khách gửi ảnh gốc',vuong_luc=? WHERE id=(SELECT id FROM dv_hm WHERE mau=1 AND tt=0 AND lam_id IS NOT NULL ORDER BY han LIMIT 1)", (bay_gio(),))
+    mau_dv_mkt.tao(db, ql['id'], nv, duyet)
     return len(HM)
 
 
@@ -78,6 +79,7 @@ def xoa(db):
     """Xóa mọi dòng mẫu, gọi trước khi xóa người mẫu. Hạng mục mẫu đã giao cho người thật thì chỉ bỏ, để phiếu giao việc của họ ở Trung tâm được hủy theo. Trả số hạng mục đã dọn."""
     that = [r[0] for r in db.execute('SELECT id FROM dv_hm WHERE mau=1 AND bo=0 AND lam_id IN(SELECT id FROM users WHERE mau=0)')]
     so = db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]
+    mau_dv_mkt.xoa(db)
     for i in that:
         dv._ghi(db, i, dict(bo=1, mau=0))
     db.execute('DELETE FROM dv_muc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')

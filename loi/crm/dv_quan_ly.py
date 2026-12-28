@@ -6,7 +6,7 @@ import re
 from . import dich_vu as dv
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
-CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet')  # mục đổi được cho nhiều hạng mục một lần
+CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet', 'cd_id')  # mục đổi được cho nhiều hạng mục một lần
 GIU_KHI_XONG = ('lam_id', 'duyet_id', 'han')
 GIO_TUAN = 40  # giờ làm một tuần, dùng để vẽ thanh khối lượng
 NHIEU = 8  # quá chừng này việc phải xong trong 7 ngày tới thì coi là quá tải, khi chưa ghi giờ dự tính
@@ -73,7 +73,7 @@ def lap(db, user, b):
         han = _ky(h['han'], cach, n, goc['han'])
         if han in co:
             continue
-        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio')}, 'khach_duyet': bool(h['khach_duyet']),
+        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio', 'cd_id')}, 'khach_duyet': bool(h['khach_duyet']),
                               'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1

@@ -137,6 +137,14 @@ def tao_san(db):
         db.executemany('INSERT INTO vai_tro(id,ten,mo_ta,quyen,thu_tu) VALUES(?,?,?,?,?)',
                        [(k, t, m, json.dumps(q), i) for i, (k, (t, m, q)) in enumerate(CO_SAN.items())])
     if DV:  # các lần nâng cấp dưới đây chỉ dành cho dữ liệu bán lẻ có từ trước
+        # Một lần duy nhất: mở các màn marketing cho vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
+        if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dv_marketing','1')").rowcount:
+            moi = {*dv_quyen.MKT, 'cuoc-hop'}
+            for k, q in db.execute("SELECT id,quyen FROM vai_tro WHERE id<>'quanly'").fetchall():
+                q = json.loads(q)
+                them = [m for m in (CO_SAN[k][2] if k in CO_SAN else dv_quyen.MKT if 'ke-hoach' in q else []) if m in moi and m not in q]
+                if them:
+                    db.execute('UPDATE vai_tro SET quyen=? WHERE id=?', (json.dumps([*q, *them]), k))
         return
     # Một lần duy nhất: mở Dashboard cho các vai trò đã có từ trước. Sau đó quản lý tắt vai trò nào thì giữ nguyên
     if db.execute("INSERT OR IGNORE INTO settings(key,value) VALUES('_dashboard_chung','1')").rowcount:

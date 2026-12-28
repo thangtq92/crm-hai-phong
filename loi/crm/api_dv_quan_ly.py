@@ -1,5 +1,5 @@
 """API quản lý dự án Dịch vụ: bảng việc, dòng thời gian, đội ngũ, báo cáo tuần, giao hàng loạt. Luật ở dv_quan_ly.py."""
-from . import api_dich_vu as A, dv_quan_ly as ql
+from . import api_dich_vu as A, dv_quan_ly as ql, dv_suc
 from .core import doc_int, route, rows
 
 COT = (('chua', "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"), ('lam', "h.tt=0 AND (h.lam_id IS NOT NULL OR h.lam_ngoai<>'')"), ('hp', 'h.tt=1'), ('khach', 'h.tt=2'), ('xong', 'h.tt=3'))
@@ -36,7 +36,9 @@ def doi_ngu(x):
 
 @route('GET', '/api/dv/tuan', quyen='xem_het')
 def tuan(x):
-    return ql.tuan(x.db, x.q.get('ngay') or '', x.q.get('khach') == '1')
+    khach = x.q.get('khach') == '1'
+    t = ql.tuan(x.db, x.q.get('ngay') or '', khach)
+    return t | {'mkt': dv_suc.tuan(x, t['tu'], t['den'], khach)}
 
 
 @route('POST', '/api/dv/hm/loat', quyen='hm_giao')

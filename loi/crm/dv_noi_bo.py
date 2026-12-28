@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv
+from . import bao_tin, dich_vu as dv, dv_bai
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -62,4 +62,21 @@ def tin(db):
     vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]
     if vuong:
         ds.append(bao_tin.mo('dv_vuong', 'dv_vuong', ng.co('hm_giao'), vuong, f'{len(vuong)} hạng mục đang vướng', 'Người làm chờ được gỡ.', '#ke-hoach?tt=vuong', 'Xem', 4 * 60))
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    sap, qua = dv_bai.can_nhac(db)
+    vao, giao, nhan_bai = ng.co('lich-noi-dung'), set(ng.co('hm_giao')), set()
+    for u in vao:  # bài chờ duyệt thì nhắc người duyệt, còn lại nhắc người viết; người lập kế hoạch được nhắc mọi bài
+        ql, d = u in giao, u in duyet
+        cua = [b['id'] for b in sap if ql or b['viet_id'] == u or b['tt'] == dv_bai.CHO and d]
+        tre_bai = [b['id'] for b in qua if ql or b['viet_id'] == u]
+        if cua:
+            ds.append(bao_tin.mo('dv_bai', 'dv_bai', [u], cua, f'{len(cua)} bài sắp tới ngày đăng mà chưa duyệt', f'Còn không quá {dv_bai.NHAC} ngày, hoặc đã quá ngày.', '#lich-noi-dung?tt=gap', 'Xem', 24 * 60))
+        if tre_bai:
+            ds.append(bao_tin.mo('dv_bai_dang', 'dv_bai', [u], tre_bai, f'{len(tre_bai)} bài tới ngày mà chưa ghi đã đăng', 'Đăng rồi thì dán link bài vào.', '#lich-noi-dung?tt=tre', 'Xem', 24 * 60))
+        nhan_bai.add(u)
+    rr = {}
+    for i, u in db.execute("SELECT id,xl_id FROM dv_rr WHERE bo=0 AND tt<2 AND xl_id IS NOT NULL AND han<>'' AND han<=?", (nay,)):
+        rr.setdefault(u, []).append(i)
+    for u, ids in rr.items():
+        if u in ng.q:
+            ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=tre', 'Xem', 24 * 60))
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted(rr), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

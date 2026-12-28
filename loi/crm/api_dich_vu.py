@@ -1,11 +1,13 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv
+from . import dich_vu as dv, dv_mkt, dv_suc
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
-COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,
+COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
-    FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0"""
+    FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
+TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
+CHUA = "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"  # chưa bắt đầu: chưa giao ai, giống dv.chua_giao
 XEP = {'uu': "h.tt=3, h.uu DESC, h.han='', h.han, h.id", 'han': "h.tt=3, h.han='', h.han, h.id", 'moi': 'h.updated DESC, h.id DESC', 'cho': "CASE h.tt WHEN 1 THEN h.gui_luc ELSE h.duyet_luc END, h.id"}
 
 
@@ -13,6 +15,7 @@ def nut(x, ds):
     duyet, nay = dv.nguoi_duyet(x.db), hom_nay()
     for h in ds:
         h['nut'] = dv.duoc_lam(h, x.user, duyet)
+        h['chua'] = dv.chua_giao(h)
         h['cho_viec'] = h['tt'] == dv.LAM and h.get('truoc_tt') is not None and h['truoc_tt'] < dv.XONG
         h['tre'] = h['tt'] < dv.XONG and bool(h['han']) and h['han'] < nay
         del h['bo']
@@ -28,7 +31,8 @@ def tong(x):
     def lay(them, b=(), xep='han'):
         return nut(x, rows(x.db.execute(f'{COT} WHERE {dk} AND {them} ORDER BY {XEP[xep]} LIMIT 8', (*a, *b))))
     lam = rows(x.db.execute(f"""SELECT h.lam_id id, h.lam_ngoai ngoai, COUNT(*) so, SUM(h.han<>'' AND h.han<?) tre FROM dv_hm h WHERE {dk} AND h.tt<3 GROUP BY 1,2 ORDER BY 3 DESC LIMIT 12""", (nay, *a)))
-    return dv.tong(x.db, dk, a) | {'cho_hp_ds': lay('h.tt=1', xep='cho'), 'cho_khach_ds': lay('h.tt=2', xep='cho'), 'tre_ds': lay("h.tt=0 AND h.han<>'' AND h.han<?", (nay,)),
+    t = dv.tong(x.db, dk, a)
+    return t | {'dk': dv_suc.tinh(x, t), 'cho_hp_ds': lay('h.tt=1', xep='cho'), 'cho_khach_ds': lay('h.tt=2', xep='cho'), 'tre_ds': lay("h.tt=0 AND h.han<>'' AND h.han<?", (nay,)),
                                    'sap_ds': lay("h.tt=0 AND h.han>=?", (nay,)), 'nguoi': lam, 'xem_het': x.co('xem_het')}
 
 
@@ -53,6 +57,9 @@ def _dk(x):
     elif lam:
         dks.append('h.lam_id=?')
         a.append(x.user['id'] if lam == 'toi' else doc_int(lam, 'Người làm'))
+    if q.get('cd'):
+        dks.append('h.cd_id=?')
+        a.append(doc_int(q['cd'], 'Chiến dịch'))
     if q.get('uu'):
         dks.append('h.uu=?')
         a.append(doc_int(q['uu'], 'Mức ưu tiên', 0, 2))
@@ -61,22 +68,31 @@ def _dk(x):
 
 @route('GET', '/api/dv/hm', quyen=MAN)
 def ds(x):
-    """?q= &gd= &tt=0..3|mo|tre|cho|vuong|khong_han &lam=<id>|toi|ngoai|chua &nhom= &uu= &xep=han|uu|moi|cho &trang= &moi_trang="""
+    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|khong_han &lam=<id>|toi|ngoai|chua &nhom= &uu= &cd= &xep=han|uu|moi|cho &trang= &moi_trang=
+    &gom=1: xếp theo giai đoạn, kèm gom [{id, tong, xong, tre}] từng giai đoạn; &gap=3,0: các giai đoạn đang thu gọn, không trả dòng (0 là chưa xếp)."""
     q, (truoc, a) = x.q, _dk(x)
     a0 = list(a)  # số trên các ô lọc trạng thái không đổi theo chính ô đang chọn
     so = one(x.db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=1),0) hp, COALESCE(SUM(h.tt=2),0) khach, COALESCE(SUM(h.tt=3),0) xong,
         COALESCE(SUM(h.tt<3 AND h.han<>'' AND h.han<?),0) tre,
-        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), *a0)))
+        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han, COALESCE(SUM({CHUA}),0) chua FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), *a0)))
     tt = q.get('tt') or ''
-    loc = {'': '1', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'tre': "h.tt<3 AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
+    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'tre': "h.tt<3 AND h.han<>'' AND h.han<?", **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
     if loc is None or q.get('xep', 'han') not in XEP:
         raise Loi('Mục lọc không hợp lệ')
     if tt == 'tre':
         a.append(hom_nay())
     moi, trang = doc_int(q.get('moi_trang') or 20, 'Số dòng', 1, 100), doc_int(q.get('trang') or 1, 'Trang', 1, 10**5)
-    n = x.db.execute(f'SELECT COUNT(*) FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc} AND {loc}', a).fetchone()[0]
-    d = rows(x.db.execute(f"{COT} WHERE {truoc} AND {loc} ORDER BY {XEP[q.get('xep', 'han')]} LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    return {'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
+    xep, gom = XEP[q.get('xep', 'han')], None
+    if q.get('gom') == '1':
+        gom = rows(x.db.execute(f"""SELECT COALESCE(g.id,0) id, COUNT(*) tong, SUM(h.tt=3) xong, SUM(h.tt<3 AND h.han<>'' AND h.han<?) tre, SUM({CHUA}) chua {TU}
+            WHERE {truoc} AND {loc} GROUP BY 1 ORDER BY g.id IS NULL, g.thu_tu, g.id""", (hom_nay(), *a)))
+        xep = f'g.id IS NULL, g.thu_tu, g.id, {xep}'
+        if gap := [doc_int(i, 'Giai đoạn') for i in (q.get('gap') or '').split(',')[:60] if i]:
+            loc += f" AND COALESCE(g.id,0) NOT IN({','.join('?' * len(gap))})"
+            a += gap
+    n = x.db.execute(f'SELECT COUNT(*) {TU} WHERE {truoc} AND {loc}', a).fetchone()[0]
+    d = rows(x.db.execute(f"{COT} WHERE {truoc} AND {loc} ORDER BY {xep} LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
+    return ({'gom': gom} if gom is not None else {}) | {'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 
 
@@ -87,6 +103,7 @@ def mot(x):
     g = one(x.db.execute('SELECT ten FROM dv_gd WHERE id=? AND bo=0', (h['gd_id'],)))
     ls = rows(x.db.execute('SELECT user_id,viec,nd,link,luc FROM dv_buoc WHERE hm_id=? ORDER BY id DESC LIMIT 100', (h['id'],)))
     p = one(x.db.execute('SELECT ten truoc_ten,tt truoc_tt FROM dv_hm WHERE id=? AND bo=0', (h['truoc_id'],))) or {}
+    p['cd'] = (one(x.db.execute('SELECT ten FROM dv_cd WHERE id=? AND bo=0', (h['cd_id'],))) or {}).get('ten')
     muc = rows(x.db.execute('SELECT id,ten,xong,xong_boi FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],)))
     return nut(x, [h | p])[0] | {'ds_muc': muc, 'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
 
@@ -95,12 +112,13 @@ def mot(x):
 def chon(x):
     """Dữ liệu cho hộp thêm, sửa hạng mục."""
     return {'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)), 'mo': rows(x.db.execute('SELECT id,ten FROM dv_hm WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 300')),
+            'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 200')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 
 
 @route('POST', '/api/dv/hm', quyen='hm_giao')
 def luu(x):
-    return {'id': dv.luu(x.db, x.user, x.body)}
+    return dv_mkt.mot_lan(x, 'hm', lambda: {'id': dv.luu(x.db, x.user, x.body)})
 
 
 @route('POST', '/api/dv/hm/buoc', quyen=MAN)
