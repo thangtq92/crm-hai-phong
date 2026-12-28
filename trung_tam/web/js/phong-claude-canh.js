@@ -67,7 +67,7 @@ const pcCanh = (host, bam) => {
       ve($('.sb-xl-ds', ban), nut.filter(o => o.xl).map(o => html`<button type="button" data-xl="${o.k}"><i>${icon(o.xl[0])}</i><b></b><small class="so"></small><u></u></button>`));
     }
     for (const o of nut) {
-      const e = $(`[data-k="${o.k}"]`, ban), x = o.xl && $(`[data-xl="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.loai === 'du_an' ? ' pc-tu' : ''}`; e.title = o.ten; chu($('b span', e), o.ten); chu($('small', e), mat ? 'Chưa rõ' : o.dong); chu($('em', e), o.viec || ''); $('em', e).hidden = !o.viec;
+      const e = $(`[data-k="${CSS.escape(o.k)}"]`, ban), x = o.xl && $(`[data-xl="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.loai === 'du_an' ? ' pc-tu' : ''}`; e.title = o.ten; chu($('b span', e), o.ten); chu($('small', e), mat ? 'Chưa rõ' : o.dong); chu($('em', e), o.viec || ''); $('em', e).hidden = !o.viec;
       if (x) { x.className = `sb-xl ${o.muc}${o.sang && o.muc !== 'tat' ? ' chay' : ''}`; chu($('b', x), o.xl[1]); chu($('small', x), mat ? 'Chưa rõ' : o.xl[2]); }
     }
     const [m, a, b] = ketLuan(), h = $('.sb-dau', ban), t = d.tom, im = mat || !!pcIm(d), n = $('.sb-nhip', ban), k = d.chang.kiem, soKiem = k.dat + k.hong;
