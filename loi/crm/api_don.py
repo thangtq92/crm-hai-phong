@@ -4,7 +4,7 @@ import hashlib
 import json
 from types import SimpleNamespace
 
-from . import don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quy_trinh, rules, san_pham
+from . import don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quyen, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, KetNoiDoc, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
@@ -48,6 +48,10 @@ def loc_don(x):
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
         a.append(x.user['id'])
+    elif x.q.get('owner') == 'ql':  # đơn của mọi người cấp quản lý
+        s, t = quyen.loc_quan_ly(x.db, 'o.user_id')
+        dk.append(s)
+        a += t
     elif x.q.get('owner') not in (None, ''):  # quản lý lọc theo người được tính doanh thu
         dk.append('COALESCE(o.user_id,0)=?')
         a.append(doc_int(x.q['owner'], 'Nhân viên'))

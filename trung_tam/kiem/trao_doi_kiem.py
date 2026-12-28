@@ -79,6 +79,10 @@ with May(8731) as m:
     b.post(T + 'xem', {'p': P, 'den': t1, 'chua': True})
     kt('đánh dấu chưa đọc', phong(b, P)['chua'] == 1)
     b.post(T + 'xem', {'p': P, 'den': t1})
+    cu = tv(a, 'b')[4]
+    b.post(T + 'xem', {'p': P, 'den': t1})
+    cho(b, b.get(T + 'phong')[1]['stt'])
+    kt('mở lại hay máy tự nhận tin thì thứ tự xem đứng yên', tv(a, 'b')[4] == cu, tv(a, 'b'))
     # ---------- Tức thời ----------
     n, ra = b.get(T + 'phong')[1]['stt'], []
     b2 = m.nguoi('b')
@@ -144,6 +148,8 @@ with May(8731) as m:
     kt('tin gốc đếm trả lời', kq['goc']['tl']['n'] == 1 and [i['id'] for i in kq['ds']] == [r1['id']])
     a.post(T + 'xem', {'goc': t1, 'den': r1['id']})
     kt('đọc chủ đề thì hết báo, người trả lời biết đã xem', a.get(T + 'phong')[1]['so']['chu_de'] == 0 and b.get(T + f'chu-de?goc={t1}')[1]['goc']['tl']['doc'][str(ID['a'])] == r1['id'])
+    thu = b.get(T + f'chu-de?goc={t1}')[1]['goc']['tl']['thu']
+    kt('chủ đề: người viết trả lời đứng trước người xem sau', thu.index(ID['b']) < thu.index(ID['a']), thu)
     r2 = gui(a, P, 'Gửi cả nhóm', goc=r1['id'], ca_nhom=True)[1]['tin']
     kt('trả lời của trả lời vẫn về tin gốc; gửi cả vào nhóm thì ra dòng chính', r2['goc_id'] == t1 and r2['id'] in [i['id'] for i in b.get(T + f'tin?p={P}')[1]['ds']])
     kt('chủ đề của phòng khác bị từ chối', gui(a, R, 'x', goc=t1)[0] == 400)
@@ -218,6 +224,9 @@ with May(8731) as m:
     b.post(T + 'thu-hoi', {'id': V[0]})
     kt('thu hồi việc: chuông và tin nhắc hạn cũng gỡ', 'Lời việc' not in str(tn.get('/tt/api/tb?loc=tat')[1]['ds']) and not sql("SELECT 1 FROM tc_tin WHERE nd LIKE '%Lời việc%'"))
     t_ = gui(b, P, 'Tin để chuyển')[1]['tin']['id']
+    for u in (tn, la):  # để sau phần chuông: người vừa xem được coi là đang mở CRM nên chuông không báo
+        u.post(T + 'xem', {'p': P, 'den': t_})
+    kt('ai xem trước có số thứ tự nhỏ hơn', 0 < tv(b, 'tn')[4] < tv(b, 'la')[4], (tv(b, 'tn'), tv(b, 'la')))
     truoc = sql('SELECT COUNT(*) FROM tc_tin')[0][0]
     kq = [b.post(T + 'chuyen', {'id': t_, 'nguoi': [ID['hr']], 'kem': f"<@{ID['hr']}> xem", 'khoa': k_[::-1] + 'c'}) for _ in range(2)]
     kt('chuyển tiếp bấm lại không thành hai; nhắc tên trong lời kèm có báo chuông', [i[0] for i in kq] == [200, 200] and sql('SELECT COUNT(*) FROM tc_tin')[0][0] == truoc + 2 and any(i['loai'] == 'nhac_ten' for i in hr.get('/tt/api/tb?loc=chua')[1]['ds']), kq)

@@ -186,7 +186,7 @@
   };
   const veCd = xuong => {
     const c = S.cd.get(S.goc), o = goc && G('[data-tins2]'), k = goc && G('[data-cuon2]'); if (!c || !o) return;
-    const doc = Object.entries(c.goc.tl?.doc || {}).map(([i, d]) => [+i, 0, d, d]), n = c.ds.filter(t => !t.xoa).length;
+    const doc = Object.entries(c.goc.tl?.doc || {}).map(([i, d]) => [+i, 0, d, d, c.goc.tl.thu?.indexOf(+i) ?? 0]), n = c.ds.filter(t => !t.xoa).length;
     V.khop(o, [...V.dongTin([c.goc], { noi: 'cd' }).slice(-1), ['vach', html`<div class="cnb-so-tl"><span>${n ? n + ' trả lời' : 'Chưa có trả lời'}</span></div>`], ...V.dongTin([...c.ds, ...dangGui(c.goc.p, c.goc.id)], { noi: 'cd', doc })]);
     if (xuong) dinh2 = true; if (dinh2) { k.scrollTop = k.scrollHeight; xemCd(); }
   };

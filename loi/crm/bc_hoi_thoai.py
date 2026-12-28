@@ -7,6 +7,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
+from . import quyen
 from .diem import CHUA_DU, TOI_DA
 from .bc_chung import MUA, Ky
 from .cham_lai import DA_NOI
@@ -161,6 +162,9 @@ def hoi_thoai(x):
             f"""SELECT COALESCE(a.user_id,0) id, COALESCE(u.name,'Không rõ') name, a.lan, a.noi, a.goi, a.nghe FROM (SELECT user_id, COUNT(*) lan, SUM{DA_NOI} noi,
                 SUM(result LIKE 'Gọi điện:%') goi, SUM(result LIKE 'Gọi điện:%' AND result NOT LIKE '%: Không nghe máy') nghe {dk} GROUP BY 1) a
                 LEFT JOIN users u ON u.id=a.user_id ORDER BY a.lan DESC, u.name""", ts))]
+        ql = quyen.ds_quan_ly(db)
+        if gom := [r for r in nv if r['id'] in ql]:  # cấp quản lý gom một dòng đứng cuối
+            nv = [r for r in nv if r['id'] not in ql] + [{'id': 'ql', 'name': 'Quản lý', **{c: sum(r[c] or 0 for r in gom) for c in gom[0] if c not in ('id', 'name')}}]
     so_phieu, tc = _tieu_chi(db, k)
     phieu_truoc, tc_truoc = _tieu_chi(db, k, True)
     return {'tu': k.tu, 'den': k.den, 'truoc_tu': k.truoc[0], 'truoc_den': k.truoc[1], 'buoc': buoc,

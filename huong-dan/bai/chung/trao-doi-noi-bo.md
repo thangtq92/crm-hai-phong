@@ -34,7 +34,7 @@ Tin dài bao nhiêu cũng gửi được, tối đa 20.000 chữ. Tin dài tự 
 
 Mỗi người thả một icon trên một tin. Thả icon khác thì icon mới thay icon cũ, bấm lại đúng icon đó là bỏ.
 
-Trong nhóm, ảnh nhỏ của người đã xem nằm ngay dưới tin mới nhất họ đọc tới. Bấm vào ảnh nhỏ, hoặc chữ dưới tin của mình, để xem ai đã xem, ai mới nhận, ai chưa nhận.
+Trong nhóm, ảnh nhỏ của người đã xem nằm ngay dưới tin mới nhất họ đọc tới, sát bên phải. Ai xem trước đứng bên trái. Bấm vào ảnh nhỏ, hoặc chữ dưới tin của mình, để xem ai đã xem, ai mới nhận, ai chưa nhận.
 
 :::luu-y
 Ảnh nặng thì CRM tự nén lại trước khi gửi, vẫn đủ rõ để xem trên màn hình. Mỗi tin tối đa 6 ảnh. Chat không gửi được video, hãy dán link video vào tin.

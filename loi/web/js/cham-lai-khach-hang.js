@@ -138,7 +138,7 @@
       const cacChieu = () => Object.entries(CHIEU).filter(([k]) => (k !== 'nguoi' || het) && (d?.lua_chon[k]?.length || k === st.chieu));
       const cacNhom = k => { const ds = (d?.lua_chon[k] || []).map(([i, t, n]) => [i, `${t} (${fmt.so(n)})`]); return k === st.chieu && st.gt && !ds.some(x => String(x[0]) === st.gt) ? [[st.gt, st.gt], ...ds] : ds; };
       const tenGt = () => d?.lua_chon[st.chieu]?.find(x => String(x[0]) === st.gt)?.[1] || st.gt;
-      const nvDs = () => App.meta.users.map(u => [u.id, u.name + (u.active ? '' : ' (đã khóa)')]);
+      const nvDs = () => dsSale(st.owner, { het: true, gom: false });
       const oChieu = k => chon('chieu', cacChieu(), k, { rong: 'Tất cả khách', nhan: 'Lọc theo' }), oGt = (k, v) => chon('gt', cacNhom(k), v, { rong: 'Chọn nhóm', nhan: CHIEU[k] || 'Nhóm' });
       const veLoc = () => {
         const dang = [st.gt && tenGt(), st.owner && App.tenNV(+st.owner)].filter(Boolean);

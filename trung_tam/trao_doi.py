@@ -80,9 +80,12 @@ def khoi_tao():
     # moc: tin cuối trước lần gỡ hay đổi dự án gần nhất, người thêm sau đó không bao giờ thấy tin tới mốc này. xem_stt: số thay đổi của dấu đã nhận, đã xem. trich_id: tin được trả lời kèm trích dẫn.
     # ngoai: 0 chỉ người trong công ty, 1 có người ngoài, 2 hỗ trợ phần mềm. Mới chuẩn bị chỗ, chưa đường nào đặt khác 0 (xem DOC.md)
     for bang, cot, kieu in (('viec', 'viec_id', 'INTEGER'), ('viec', 'kq', "TEXT NOT NULL DEFAULT ''"), ('tv', 'tu_id', 'INTEGER NOT NULL DEFAULT 0'), ('phong', 'da', "TEXT NOT NULL DEFAULT ''"), ('phong', 'moc', 'INTEGER NOT NULL DEFAULT 0'),
-                           ('tv', 'xem_stt', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'trich_id', 'INTEGER'), ('phong', 'ngoai', 'INTEGER NOT NULL DEFAULT 0')):
+                           ('tv', 'xem_stt', 'INTEGER NOT NULL DEFAULT 0'), ('tin', 'trich_id', 'INTEGER'), ('phong', 'ngoai', 'INTEGER NOT NULL DEFAULT 0'),
+                           ('tv', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0'), ('chu_de', 'doc_stt', 'INTEGER NOT NULL DEFAULT 0')):  # doc_stt: số thay đổi của lần xem gần nhất, nhỏ hơn là xem trước
         if cot not in {r['name'] for r in d.execute(f'PRAGMA table_info(tc_{bang})')}:
             d.execute(f'ALTER TABLE tc_{bang} ADD COLUMN {cot} {kieu}')
+            if (bang, cot) == ('tv', 'doc_stt'):
+                d.execute('UPDATE tc_tv SET doc_stt=xem_stt')  # trước đây chỉ có số chung cho đã nhận, đã xem
     from . import trao_doi_du_an
     trao_doi_du_an.khoi_tao(d)
     d.execute('CREATE INDEX IF NOT EXISTS tc_viec_phieu ON tc_viec(viec_id) WHERE viec_id IS NOT NULL')
@@ -156,11 +159,11 @@ def ghi_tin(d, pid, uid, nd, kieu='tin', goc=None, ca_nhom=0, chuyen='', anh=(),
     if goc is None or ca_nhom:
         d.execute('UPDATE tc_phong SET cuoi_id=?,cuoi_luc=? WHERE id=?', (tid, luc, pid))
     if uid and kieu != 'dong' and (goc is None or ca_nhom):  # đã trả lời thì coi như đã đọc tới đây
-        d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?) WHERE phong_id=? AND tk_id=?', (tid, tid, pid, uid))
+        d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?),doc_stt=(SELECT n FROM tc_dem) WHERE phong_id=? AND tk_id=?', (tid, tid, pid, uid))
     if goc:
         chu = d.execute('SELECT tk_id FROM tc_tin WHERE id=?', (goc,)).fetchone()[0]
-        d.executemany('INSERT OR IGNORE INTO tc_chu_de VALUES(?,?,?)', [(goc, i, tid - 1) for i in ({chu} | set(nhac)) - {uid, None}])
-        d.execute('INSERT INTO tc_chu_de VALUES(?,?,?) ON CONFLICT(goc_id,tk_id) DO UPDATE SET doc_den=excluded.doc_den', (goc, uid, tid))
+        d.executemany('INSERT OR IGNORE INTO tc_chu_de(goc_id,tk_id,doc_den) VALUES(?,?,?)', [(goc, i, tid - 1) for i in ({chu} | set(nhac)) - {uid, None}])
+        d.execute('INSERT INTO tc_chu_de(goc_id,tk_id,doc_den,doc_stt) VALUES(?,?,?,(SELECT n FROM tc_dem)) ON CONFLICT(goc_id,tk_id) DO UPDATE SET doc_den=excluded.doc_den,doc_stt=excluded.doc_stt', (goc, uid, tid))
         d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (stt(d), goc))
     return tid, nhac
 
@@ -190,10 +193,11 @@ def xep_tin(ds, uid=0):
     for r in d.execute(f'SELECT tin_id,icon,tk_id FROM (SELECT *,ROW_NUMBER() OVER(PARTITION BY tin_id,tk_id ORDER BY luc DESC,icon) thu FROM tc_icon WHERE tin_id IN({o})) WHERE thu=1 ORDER BY luc', ids):
         icon.setdefault(r[0], {}).setdefault(r[1], []).append(r[2])
     for r in d.execute(f"SELECT goc_id,COUNT(*),MAX(luc),GROUP_CONCAT(DISTINCT tk_id),MAX(id) FROM tc_tin t WHERE goc_id IN({o}) AND xoa='' AND {CON_} GROUP BY goc_id", (*ids, uid)):
-        tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}}
+        tl[r[0]] = {'n': r[1], 'luc': r[2], 'ai': [int(i) for i in (r[3] or '').split(',') if i], 'cuoi': r[4], 'doc': {}, 'thu': []}  # thu: mã người theo thứ tự xem, ai xem trước đứng trước
     if tl:
-        for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)})', list(tl)):
+        for r in d.execute(f'SELECT goc_id,tk_id,doc_den FROM tc_chu_de WHERE goc_id IN({dau_hoi(tl)}) ORDER BY doc_stt,tk_id', list(tl)):
             tl[r[0]]['doc'][r[1]] = r[2]
+            tl[r[0]]['thu'].append(r[1])
     # mỗi người: [id, lúc xong, ai đánh dấu, mã phiếu, hạn phản hồi nếu còn chờ, kết quả]
     for r in d.execute(f"SELECT w.tin_id,w.tk_id,w.boi,w.han,w.xong,w.xong_boi,w.viec_id,COALESCE(h.han,''),w.kq FROM tc_viec w LEFT JOIN viec_phan_hoi h ON h.loai='chat' AND h.ma=w.tin_id AND h.ai=w.tk_id AND h.tra='' WHERE w.tin_id IN({o}) ORDER BY w.tk_id", ids):
         viec.setdefault(r[0], {'boi': r[2], 'han': r[3], 'ai': []})['ai'].append([r[1], r[4], r[5], r[6], r[7], r[8]])
@@ -238,8 +242,8 @@ def xep_phong(uid, ids=None):
     pid = [p['id'] for p in ds]
     o = dau_hoi(pid)
     tv, chua, cuoi, ht, ghim = {}, {}, {}, {}, {}
-    for r in d.execute(f"SELECT phong_id,tk_id,truong,nhan_den,doc_den FROM tc_tv WHERE phong_id IN({o}) AND ra=''", pid):
-        tv.setdefault(r[0], []).append([r[1], r[2], r[3], r[4]])
+    for r in d.execute(f"SELECT phong_id,tk_id,truong,nhan_den,doc_den,doc_stt FROM tc_tv WHERE phong_id IN({o}) AND ra=''", pid):
+        tv.setdefault(r[0], []).append([r[1], r[2], r[3], r[4], r[5]])
     for r in d.execute(f"""SELECT t.phong_id,COUNT(*) FROM tc_tv v JOIN tc_phong p ON p.id=v.phong_id JOIN tc_tin t ON t.phong_id=v.phong_id AND t.id>{DOC}
             WHERE v.tk_id=? AND v.phong_id IN({o}) AND t.xoa='' AND t.kieu<>'dong' AND t.tk_id IS NOT v.tk_id AND {CHINH} AND {CON} GROUP BY 1""", (uid, *pid)):
         chua[r[0]] = r[1]

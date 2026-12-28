@@ -144,7 +144,7 @@
         return [dauTuan(t + '-01'), congNgay(cuoi, 6 - thuMay(cuoi))];
       };
 
-      ve(el, html`<div class="dau"><h1>Lịch chăm sóc</h1>${het ? nvChon('owner', Number(st.owner) || '', { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}</div>
+      ve(el, html`<div class="dau"><h1>Lịch chăm sóc</h1>${het ? chon('owner', dsSale(st.owner), maSale(st.owner), { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}</div>
         <div data-host-loai></div>
         <div class="lich-khung"><section class="khoi lich-trai" aria-label="Lịch">
             <div class="lich-thanh"><button type="button" class="nut-icon" data-buoc="-1" title="Trước" aria-label="Trước">${icon('trai')}</button><h2 aria-live="polite"></h2><button type="button" class="nut-icon" data-buoc="1" title="Sau" aria-label="Sau">${icon('phai')}</button>

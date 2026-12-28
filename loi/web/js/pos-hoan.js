@@ -66,7 +66,7 @@
       const mau = s.xong + s.hoan, nhomPhieu = tab === 'phieu' || tab === 'san', dem_ = { da: s.hoan + s.phan + s.hoan_doi + s.phan_doi }, dangLoc = q.q || q.cua_hang || owner;
       const loi = nhomPhieu && (tab === 'phieu' ? d.loi : d.san_loi);
       ve(el, html`<div class="pos-hoan"><div class="dau"><div><h1>${App.pages['pos-hoan'].ten}</h1><p>Theo đơn ở POS Cake${caDoi() ? '' : ', chỉ khách của bạn'}</p></div>${GAP.nut()}</div>
-        ${thanhKy(k, tu, den, { them: html`${caDoi() ? nvChon('owner', +owner || '', { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}${cuaHang.length > 1 ? chon('cua_hang', cuaHang, q.cua_hang, { rong: 'Tất cả cửa hàng', nhan: 'Cửa hàng' }) : ''}` })}
+        ${thanhKy(k, tu, den, { them: html`${caDoi() ? chon('owner', dsSale(owner), maSale(owner), { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : ''}${cuaHang.length > 1 ? chon('cua_hang', cuaHang, q.cua_hang, { rong: 'Tất cả cửa hàng', nhan: 'Cửa hàng' }) : ''}` })}
         ${d.bat ? '' : html`<p class="nhac vang">${icon('canh')}<span>Kết nối POS Cake đang tắt, số ở đây không còn được cập nhật.${App.duocVao('ket-noi') ? html` <a href="#ket-noi">Mở Kết nối</a>` : ''}</span></p>`}
         ${Tam.nhom({ thuoc: 'data-tab', dang: tab === 'san' ? 'phieu' : tab, nhan: 'Loại hàng hoàn', ds: [
           { khoa: 'cuu', ten: 'Cần cứu', so: s.cuu, phu: s.cuu ? `${BD.tienGon(s.cuu_tien)}, gọi ngay` : 'không có đơn hụt', icon: 'goi', mau: 'do', giai: 'Đơn đang giao mà đơn vị vận chuyển báo giao chưa được, trừ đơn hãng đang đi giao lại. Không theo khoảng ngày' },

@@ -108,14 +108,14 @@ with May(8993) as m:
     const w = { console, App: { NB: { on: new Set(), L: {} } }, _i: {}, icon: () => '', html: (s, ...a) => new An(s.reduce((k, x, i) => k + x + (i < a.length ? v(a[i]) : ''), '')),
       chuDau: (t, co) => new An(`<i class="dd ${co}">${t}</i>`), fmt: { ngayNgan: x => x }, homNay: () => '2026-01-02', congNgay: x => x, thuNgay: x => x, camUng: () => true };
     vm.runInNewContext(fs.readFileSync(process.argv[2], 'utf8'), w);
-    const { S, V } = w.App.NB; S.toi = 1; for (const i of [1, 2, 3]) S.nguoi.set(i, { id: i, ten: 'Người ' + i });
+    const { S, V } = w.App.NB; S.toi = 1; for (const i of [1, 2, 3, 4]) S.nguoi.set(i, { id: i, ten: 'Người ' + i });
     const tin = (id, tk) => ({ id, tk_id: tk, kieu: 'tin', nd: 'Chào', luc: '2026-01-02T0' + id + ':00:00', tl: { n: 1, ai: [2], doc: {}, cuoi: 0, luc: '2026-01-02T09:00:00' } });
     const ve = doc => V.dongTin([tin(1, 2), tin(2, 1)], { doc }).map(k => v(k[1])).filter(h => h.includes('data-tin='));
-    console.log(JSON.stringify([...ve([[2, 0, 2, 2], [3, 0, 1, 1]]), ...ve([[2, 0, 2, 0]])]));
+    console.log(JSON.stringify([...ve([[2, 0, 2, 2, 5], [3, 0, 1, 1, 6]]), ...ve([[2, 0, 2, 0]]), ve([[2, 0, 2, 2, 9], [3, 0, 2, 2, 4], [4, 0, 2, 2, 7]])[1]]));
     """
     r = subprocess.run(['node', '-', os.path.join(web, 'trao-doi-ve.js')], input=JS, capture_output=True, text=True, encoding='utf-8')
     kt('vẽ được tin bằng trao-doi-ve.js', r.returncode == 0, r.stderr[-600:])
-    ho, minh, chua, _ = json.loads(r.stdout) if r.returncode == 0 else [''] * 4
+    ho, minh, chua, _, nhieu = json.loads(r.stdout) if r.returncode == 0 else [''] * 5
 
     def thu_tu(h):
         """Các khối nằm thẳng trong .cnb-than, theo thứ tự từ trên xuống."""
@@ -135,7 +135,8 @@ with May(8993) as m:
                 kq.append(lop.split()[0] if lop else the)
         return kq
     kt('tin của người khác: ảnh người đã xem ngay dưới khối tin, trên dòng trả lời', thu_tu(ho) == ['cnb-ai', 'cnb-vung', 'cnb-duoi', 'cnb-cd'] and 'Đã xem: Người 3' in ho, thu_tu(ho))
-    kt('tin của mình: ảnh người đã xem và chữ trạng thái chung một hàng dưới tin', thu_tu(minh) == ['cnb-vung', 'cnb-duoi', 'cnb-cd'] and minh.find('cnb-da-xem') < minh.find('cnb-tt') and 'Đã xem 1/2' in minh, thu_tu(minh))
+    kt('tin của mình: ảnh người đã xem và chữ trạng thái chung một hàng dưới tin', thu_tu(minh) == ['cnb-vung', 'cnb-duoi', 'cnb-cd'] and 0 < minh.find('cnb-tt') < minh.find('cnb-da-xem') and 'Đã xem 1/2' in minh, thu_tu(minh))
+    kt('nhiều người xem: ai xem trước đứng bên trái', 'Đã xem: Người 3, Người 4, Người 2' in nhieu and re.findall(r'<i class="dd be">([^<]+)', nhieu)[:3] == ['Người 3', 'Người 4', 'Người 2'], nhieu)
     kt('chưa ai xem thì không chừa hàng trống', 'cnb-duoi' not in chua and 'cnb-vung' in chua)
     with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
         kt('ảnh người đã xem không đặt nổi ở góc dòng', not re.search(r'\.cnb-da-xem \{[^}]*position: absolute', f.read()))

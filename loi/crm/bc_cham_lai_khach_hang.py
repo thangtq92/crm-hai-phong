@@ -11,7 +11,7 @@ from collections import Counter
 from functools import lru_cache
 from itertools import accumulate
 
-from . import hang
+from . import hang, quyen
 from .bc_chung import _nguoi
 from .ban_do import CHUA_RO, CHUA_RO_KENH, TEN_TINH, _kenh, _phieu, tinh_cua
 from .bc_khach_hang import IT_MAU, dong_khach
@@ -43,6 +43,7 @@ def doc(db, ai):
     """[khách], mỗi khách: id, lan = [[ngày dạng số, 'YYYY-MM', tiền]] tăng dần, dau và sau = {mã: số món} của lần một, lần hai, kèm các nhãn để chia nhóm.
     Lấy từ sổ khách (khach_so.lan), chỉ phần đổi theo người giữ khách, khu vực, kênh của gian hàng mới tính ở đây."""
     s, a = ('', []) if ai is None else (' AND COALESCE(c.owner_id,0)=?', [ai])
+    ql = quyen.ds_quan_ly(db)  # cấp quản lý gom một nhóm
     phieu, kq, so, kenh = _phieu(db), [], lru_cache(None)(lambda n: (_so(n), n[:7])), {}
     kho, chung = {}, lambda d: kho.setdefault((*d.items(),), d)  # nhiều khách mua cùng ngày, cùng món: dùng chung một chỗ nhớ. Không được sửa các phần này
     for r in db.execute(f"""SELECT c.id, s.lan, c.area, c.source, COALESCE(c.owner_id,0) nguoi, c.dnc, c.status FROM khach_so s JOIN customers c ON c.id=s.id
@@ -55,7 +56,7 @@ def doc(db, ai):
             kenh[o] = _kenh(dict(zip(('source', 'page_id', 'utm_nguon', 'cua_hang', 'co_pos'), o)), phieu)
         lan = [(*so(n), tien) for n, tien in lan]
         k = dict(id=r['id'], lan=lan, dau=chung(dau), sau=chung(sau), nguon=kenh[o], tinh=TEN_TINH[t] if t != CHUA_RO else KHONG_TEN,
-                 nguoi=str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN, cach=lan[1][0] - lan[0][0] if len(lan) > 1 else None)
+                 nguoi='ql' if r['nguoi'] in ql else str(r['nguoi']), goi_duoc=not r['dnc'] and r['status'] not in DUNG_HAN, cach=lan[1][0] - lan[0][0] if len(lan) > 1 else None)
         k['sau_n'] = chung({n: _tien_trong(k, n) for n in MOC_CHINH})
         kq.append(k)
     return kq
@@ -340,7 +341,7 @@ def cham_lai_khach_hang(x):
     bat_dau = dt.date.fromordinal(dau).isoformat() if dau else ''
     thang = [t for i in range(st) if (t := _lui_thang(hn[:7], i)) >= (bat_dau or hn)[:7]]
     ten_sp = {d['ma']: d['ten'] or d['ma'] for d in hang.danh_muc(x.db, True)}
-    ten_ng = {'0': 'Chưa giao', **{str(i): t for i, t in x.db.execute('SELECT id,name FROM users')}}
+    ten_ng = {'0': 'Chưa giao', 'ql': 'Quản lý', **{str(i): t for i, t in x.db.execute('SELECT id,name FROM users')}}
     khung = [k for k in ds if k['lan'][0][1] >= thang[-1]] if thang else []
     dot, tong = _dot(ds, thang, nay)
     kpi, ky = _kpi(ds, nay), _toi_ky(ds, nay, _khoang_ky(moi))

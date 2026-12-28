@@ -7,7 +7,7 @@ Khác các báo cáo doanh số: đơn cũ (cu=1) vẫn được tính, vì đó
 import json
 
 from .bc_chung import Ky
-from . import don_pos, rules
+from . import don_pos, quyen, rules
 from .core import Loi, bo_dau, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, hom_nay, route, rows
 from .api_pos_xnt import _ngoai_khoa
 from .nguon import cau_hinh, lay_khoa, pancake as pc, pk_hanh_trinh as ht
@@ -37,6 +37,9 @@ def _pham_vi(x):
     if not x.co('xem_het'):
         dk.append('c.owner_id=?')
         a.append(x.user['id'])
+    elif x.q.get('owner') == 'ql':
+        s, a = quyen.loc_quan_ly(x.db, 'o.user_id')
+        dk.append(s)
     elif x.q.get('owner') not in (None, ''):
         dk.append('COALESCE(o.user_id,0)=?')
         a.append(doc_int(x.q['owner'], 'Nhân viên'))
@@ -128,7 +131,7 @@ def ds_hoan(x):
     tab = x.q.get('tab') or 'cuu'
     if tab not in (*TAB, 'phieu', 'san'):
         raise Loi('Mục xem không hợp lệ')
-    k = Ky(x)
+    k = Ky(x, gom=True)
     ky, (dk, a) = [k.tu, cong_ngay(k.den, 1)], _pham_vi(x)
     ch, nho = cau_hinh(x.db, pc.NGUON), cau_hinh(x.db, pc.NGUON + '_hoan')
     kq = {'tu': k.tu, 'den': k.den, 'bat': bool(ch.get('bat')), 'loi': ((ch.get('phan') or {}).get('hoan') or {}).get('loi', ''), 'san_loi': nho.get('san_loi', ''), 'doi_hang': DOI_HANG,
@@ -208,7 +211,7 @@ def _gom(ds, ten):
 
 @route('GET', '/api/pos/hoan/bao_cao', quyen='bc_doanh_so')
 def bao_cao(x):
-    k = Ky(x)
+    k = Ky(x, gom=True)
     s, b = k.cua('o.user_id')
 
     def lay(truoc=False):
@@ -216,7 +219,8 @@ def bao_cao(x):
         return f"o.status IN('Giao thành công','Hoàn hàng') AND {w}{s}", [*a, *b]
     w, a = lay()
     don = rows(x.db.execute(f"""SELECT o.id, o.total, o.cu, o.cua_hang, o.van_chuyen, o.address, c.area, d.tinh, {BAN} ban, {HOAN} hoan, {MOT_PHAN} phan, d.phi_vc, CASE WHEN {HOAN} THEN {LY_DO} ELSE '' END ly_do,
-        COALESCE((SELECT name FROM users u WHERE u.id=o.user_id),'Chưa giao') nv {BANG} WHERE {w}""", a))
+        COALESCE((SELECT name FROM users u WHERE u.id=o.user_id),'Chưa giao') nv, o.user_id {BANG} WHERE {w}""", a))
+    ql = quyen.ds_quan_ly(x.db) if k.ai in (None, 'ql') else ()  # cấp quản lý gom một dòng
     ve = [r for r in don if r['hoan']]
     ly_do = {}
     for r in ve:
@@ -244,4 +248,4 @@ def bao_cao(x):
             'tong': dict(don=sum(r['ban'] for r in don), hoan=sum(r['ban'] for r in ve), phan=sum(r['phan'] and r['ban'] for r in don), tien=sum(r['total'] for r in ve), phi=sum(r['phi_vc'] for r in ve) if x.co('xem_het') else 0, cu=sum(r['cu'] and r['ban'] for r in don)),
             'doi': dict(so=sum(not r['ban'] for r in ve), tien=sum(r['total'] for r in ve if not r['ban'])),
             'ly_do': sorted(ly_do.values(), key=lambda r: (-r['hoan'], r['ten'])), 'san_pham': san_pham, 'bien_the': bien_the, 'cua_hang': _gom(don, lambda r: r['cua_hang']),
-            'van_chuyen': _gom(don, lambda r: r['van_chuyen']), 'tinh': _gom(don, lambda r: r['tinh'] or _tinh(r['address'], r['area'])), 'nhan_vien': _gom(don, lambda r: r['nv'])}
+            'van_chuyen': _gom(don, lambda r: r['van_chuyen']), 'tinh': _gom(don, lambda r: r['tinh'] or _tinh(r['address'], r['area'])), 'nhan_vien': _gom(don, lambda r: 'Quản lý' if r['user_id'] in ql else r['nv'])}

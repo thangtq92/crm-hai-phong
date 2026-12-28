@@ -124,6 +124,23 @@ def la_sale(db, role):
     return role != 'quanly' and 'nhan_khach' in cua(db, role)
 
 
+def la_quan_ly(db, role):
+    """Cấp quản lý: vai Quản lý, và vai xem cả đội mà không được chia khách. Không đứng tên trong danh sách, bộ lọc, xếp hạng sale."""
+    q = cua(db, role)
+    return role == 'quanly' or 'xem_het' in q and 'nhan_khach' not in q
+
+
+def ds_quan_ly(db):
+    """Mã của mọi người cấp quản lý, gồm tài khoản đã khóa: đơn cũ của họ vẫn gom được."""
+    vai = {r[0] for r in db.execute('SELECT DISTINCT role FROM users') if la_quan_ly(db, r[0])}
+    return {r[0] for r in db.execute('SELECT id,role FROM users') if r[1] in vai}
+
+
+def loc_quan_ly(db, cot):
+    """Điều kiện lọc owner=ql: (câu, tham số) cho cột mã người."""
+    return f'{cot} IN(SELECT value FROM json_each(?))', [json.dumps(sorted(ds_quan_ly(db)))]
+
+
 def co(user, *khoa):
     """Người dùng có ít nhất một quyền trong danh sách. user['quyen'] do server.py gắn; thiếu thì lấy theo vai trò có sẵn."""
     q = user.get('quyen')

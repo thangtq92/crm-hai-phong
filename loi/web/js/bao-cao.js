@@ -24,7 +24,7 @@
       /* Điện thoại: tab đang mở luôn nằm trong tầm mắt */
       const hienTab = () => setTimeout(() => { const h = $('.tab.gach', el), b = h && $('[aria-pressed=true]', h); if (b && h.scrollWidth > h.clientWidth) h.scrollLeft = b.offsetLeft - (h.clientWidth - b.offsetWidth) / 2; });
       ve(el, html`<div class="dau bc-dau-trang"><div><h1>Báo cáo</h1><p>${App.co('xem_het') ? '' : 'Số của bạn. '}${HOI[muc] || ''}<span data-so-voi></span></p></div></div>
-        ${thanhKy(k, tu, den, { them: App.co('xem_het') ? chon('owner', App.meta.users.map(u => [u.id, u.name + (u.active ? '' : ' (đã khóa)')]), owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : '' })}
+        ${thanhKy(k, tu, den, { them: App.co('xem_het') ? chon('owner', dsSale(owner, { het: true, gom: false }), owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên' }) : '' })}
         ${App.meta.du_an.luu_y_bao_cao ? html`<p class="nhac vang bc-luu-y">${App.meta.du_an.luu_y_bao_cao}</p>` : ''}<div class="tab gach" role="group" aria-label="Loại báo cáo">${ds.map(m => html`<button type="button" data-muc="${m}" aria-pressed="${String(m === muc)}">${MUC[m].ten}</button>`)}</div>
         <div class="bc-than"></div>`);
       on(el, 'click', '.tab.gach > [data-muc]', b => App.diToi('bao-cao', Object.fromEntries(Object.entries({ muc: b.dataset.muc, ky: k, ...(k === 'chon' ? { tu, den } : {}), owner }).filter(([, v]) => v))));

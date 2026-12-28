@@ -131,6 +131,13 @@ def nhan_su(x):
         raise Loi('Bạn chỉ xem được số của mình', 403)
     ban = {i for i in doi if ten[i]['active']}
     ds = [dict(nguoi(i), ban=i in ban) for i in {*ban, *qua_han, *(i for i, d in nay.items() if _co_lam(d) or d['doanh_thu'] or d['so_phieu'] or d['xin_lan'])}]
+    # Cấp quản lý không đứng cùng sale: gom một dòng riêng, để các dòng cộng lại vẫn bằng tổng cả đội
+    ql = quyen.ds_quan_ly(db)
+    gom, ds = [d for d in ds if d['id'] in ql], [d for d in ds if d['id'] not in ql]
+    quan_ly = None
+    if gom:
+        g = {c: sum(d[c] or 0 for d in gom) for c in (*SO, 'qua_han', 'giu', 'dang_cham')}
+        quan_ly = dict(id=-1, name='Quản lý', nguoi=len(gom), **g, **_ty_le(g))
     ds.sort(key=lambda d: (-d['doanh_thu'], -d['chot'], -d['nhan'], d['name']))
     dau = cong_ngay(k.den, 1 - NGAY_DOI)
     nhip = {}
@@ -145,13 +152,15 @@ def nhan_su(x):
     co = [d['id'] for d in ds if d['id'] in nhip or d['ban']]
     thang = _theo_thang(db, k.den)
     dau_bang = [d['id'] for d in ds if any(m.get(d['id'], {}).get('doanh_thu') for m in thang.values())][:5]
-    if any(m.get(0, {}).get('doanh_thu') for m in thang.values()):
-        dau_bang.append(0)
-    return {**ra, 'ds': ds, 'so_nguoi': len(lam), 'doi': _trung_binh(lam, False), 'doi_truoc': _trung_binh(lam_truoc, False),
+    for m in thang.values():
+        if co_ql := sum(m.get(i, {}).get('doanh_thu', 0) for i in ql):
+            m[-1] = dict(doanh_thu=co_ql)
+    dau_bang += [i for i in (-1, 0) if any(m.get(i, {}).get('doanh_thu') for m in thang.values())]
+    return {**ra, 'ds': ds, 'quan_ly': quan_ly, 'so_nguoi': len(lam), 'doi': _trung_binh(lam, False), 'doi_truoc': _trung_binh(lam_truoc, False),
             'tong': tong(nay, chua), 'tong_truoc': tong(truoc, chua_truoc), 'chua_ro': {**chua, 'tb_don': _chia(chua['doanh_thu'], chua['so_don'], 1, True)},
             'nhip': dict(ngay=ngay, ds=[dict(id=i, name=ten[i]['name'] if i in ten else 'Không rõ', so=[nhip.get(i, {}).get(n, 0) for n in ngay]) for i in co]),
-            'thang': dict(ds=list(thang), nguoi=[dict(id=i, name=ten[i]['name'] if i else 'Chưa rõ người bán', so=[m.get(i, {}).get('doanh_thu', 0) for m in thang.values()])
-                                                 for i in dau_bang if not i or i in ten])}
+            'thang': dict(ds=list(thang), nguoi=[dict(id=i, name=ten[i]['name'] if i > 0 else 'Quản lý' if i else 'Chưa rõ người bán', so=[m.get(i, {}).get('doanh_thu', 0) for m in thang.values()])
+                                                 for i in dau_bang if i < 1 or i in ten])}
 
 
 def _mot_nguoi(db, k, nay, truoc, u, tb, doi, kin):

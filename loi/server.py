@@ -162,6 +162,7 @@ def meta(x):
     us = rows(x.db.execute('SELECT id,name,role,active,mau,anh,gioi FROM users ORDER BY active DESC,name'))
     for u in us:
         u['sale'] = quyen.la_sale(x.db, u['role'])  # được chia khách
+        u['ql'] = quyen.la_quan_ly(x.db, u['role'])  # cấp quản lý: không đứng trong danh sách sale
     sp = hang.danh_muc(x.db)
     if not x.co('cd_gia'):  # ghi chú nội bộ (nơi nhập, giá nhập) chỉ cho người quản lý giá, như ở api_san_pham.py
         for s in sp:

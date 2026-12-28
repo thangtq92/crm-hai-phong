@@ -100,13 +100,14 @@ const Hinh = (() => {
 
   const nhanVien = (ds, k, ghi, pos = []) => {
     /* Người bán chỉ có tên ở POS, chưa nối với tài khoản CRM: vẫn xếp hạng theo tiền, không có số chốt và việc quá hạn */
-    const co = [...ds, ...pos.map(x => ({ name: x.ten, doanh_thu: x.doanh_thu, don: x.so_don, chot: 0, pos: 1 }))].filter(x => x.pos ? x.doanh_thu > 0 : x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k), nguoi = x => den && !x.pos && `${den}&owner=${x.id}`;
+    const [sale, ql] = tachQL(ds, ['doanh_thu', 'so_don']);
+    const co = [...sale, ...pos.map(x => ({ name: x.ten, doanh_thu: x.doanh_thu, don: x.so_don, chot: 0, pos: 1 }))].filter(x => x.pos ? x.doanh_thu > 0 : x.id && (x.doanh_thu || x.data_moi || x.viec_qua_han || x.cuoc_goi)).sort((a, b) => b.doanh_thu - a.doanh_thu || b.chot - a.chot), den = bc('nhan-su', k), nguoi = x => den && !x.pos && `${den}&owner=${x.id}`;
     const dd = x => x.pos ? chuDau(x.name) : ddNV(x.id), buc = Hinh.buc(co.map(x => ({ ten: x.name, dd: dd(x), so: x.doanh_thu, chu: BD.tienGon(x.doanh_thu), href: nguoi(x), phu: x.pos ? `${fmt.so(x.don)} đơn` : html`chốt ${fmt.pt(x.chot, x.data_moi)}${x.viec_qua_han ? html`<span class="qua-han">${fmt.so(x.viec_qua_han)} quá hạn</span>` : ''}` })));
     const con = co.slice(buc ? co.slice(0, 3).filter(x => x.doanh_thu > 0).length : 0).slice(0, den ? 3 : 8);
     return html`<section class="khoi">${dau('Xếp hạng nhân viên', den, MUC['nhan-su'], ghi)}${buc}${con.length ? bang('Nhân viên', ['Chốt', 'Quá hạn'], con.map(x => ({
       ten: x.name, dd: dd(x), dt: x.doanh_thu, href: nguoi(x),
       o: x.pos ? html`<td class="phai-chu so mo" colspan="2">${fmt.so(x.don)} đơn</td>` : html`<td class="phai-chu so" title="${fmt.so(x.chot)}/${fmt.so(x.data_moi)} khách mới có đơn">${fmt.pt(x.chot, x.data_moi)}</td><td class="phai-chu so ${x.viec_qua_han ? 'qua-han' : 'mo'}">${fmt.so(x.viec_qua_han)}</td>`,
-    }))) : co.length ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}</section>`;
+    }))) : co.length || ql?.doanh_thu ? '' : html`<p class="mo">Chưa có số liệu nhân viên</p>`}${ghiQL(ql)}</section>`;
   };
 
   /* Năm nguồn đứng đầu, phần còn lại gộp một dòng, bấm mới mở. Tên dài xuống hàng chứ không cắt: nhiều nguồn chỉ khác nhau ở đuôi tên */

@@ -116,8 +116,9 @@ def xem(x):
             r = d.execute('SELECT doc_den FROM tc_chu_de WHERE goc_id=? AND tk_id=?', (g['id'], uid)).fetchone()
             if not r or r[0] >= den:
                 return {'so': T.so_chua(uid)}
-            d.execute('UPDATE tc_chu_de SET doc_den=? WHERE goc_id=? AND tk_id=?', (den, g['id'], uid))
-            d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (T.stt(d), g['id']))
+            n = T.stt(d)
+            d.execute('UPDATE tc_chu_de SET doc_den=?,doc_stt=? WHERE goc_id=? AND tk_id=?', (den, n, g['id'], uid))
+            d.execute('UPDATE tc_tin SET stt=? WHERE id=?', (n, g['id']))
             ai = {r[0] for r in d.execute('SELECT DISTINCT tk_id FROM tc_tin WHERE goc_id=? AND id<=? AND tk_id IS NOT NULL', (g['id'], den))}
         B.tra_roi(x, lambda: T.danh_thuc(ai | {uid}))
         _xong_nhac(uid, p['id'])
@@ -130,7 +131,7 @@ def xem(x):
     if chua or moi > p['doc_den']:
         with ghi() as d:
             n = T.stt(d)
-            d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?),xem_stt=? WHERE phong_id=? AND tk_id=?', (moi, moi, n, p['id'], uid))
+            d.execute('UPDATE tc_tv SET doc_den=?,nhan_den=MAX(nhan_den,?),xem_stt=?,doc_stt=? WHERE phong_id=? AND tk_id=?', (moi, moi, n, n, p['id'], uid))
             ai = {r[0] for r in d.execute('SELECT DISTINCT tk_id FROM tc_tin WHERE phong_id=? AND id>? AND id<=? AND tk_id IS NOT NULL', (p['id'], min(moi, p['doc_den']), max(moi, p['doc_den'])))}
         B.tra_roi(x, lambda: T.danh_thuc(ai | {uid}, xem=n))
         if not chua:
@@ -213,7 +214,7 @@ def sua(x):
             d.execute('UPDATE tc_tin SET nd=?,sua=?,tim=?,stt=? WHERE id=?', (nd, bay_gio(), T.bo_dau(T.chu_thuong(nd)), T.stt(d), t['id']))
             nhac = T.ghi_nhac(d, t['id'], nd, T.nguoi_trong(p['id'], d), x.user['id'], t['trich_id'])
             if t['goc_id']:
-                d.executemany('INSERT OR IGNORE INTO tc_chu_de VALUES(?,?,?)', [(t['goc_id'], i, t['id'] - 1) for i in nhac])
+                d.executemany('INSERT OR IGNORE INTO tc_chu_de(goc_id,tk_id,doc_den) VALUES(?,?,?)', [(t['goc_id'], i, t['id'] - 1) for i in nhac])
             if t['kieu'] == 'viec':
                 trao_doi_viec.doi_ten(d, t, nd)
         T.danh_thuc(T.nguoi_trong(p['id']))

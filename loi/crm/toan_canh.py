@@ -52,10 +52,10 @@ def _nguoi(db, luat, ky, truoc):
     """(danh sách người, phần chưa gán). Tiền của người cộng chưa gán luôn bằng doanh số của kỳ."""
     k, nay = (ky[0], cong_ngay(ky[1], 1)), hom_nay()
     us = {r['id']: r for r in db.execute('SELECT id,name,role,active FROM users')}
-    ds, chua = {}, dict(don=0, tien=0, viec=0)
+    ql, ds, chua = quyen.ds_quan_ly(db), {}, dict(don=0, tien=0, viec=0)  # ql: cấp quản lý, bảng xếp hạng sale bỏ qua
 
     def cua(i, ten=''):
-        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, **dict.fromkeys(SO_NGUOI, 0)))
+        return ds.setdefault(i or bo_dau(ten), dict(id=i, ten=us[i]['name'] if i else ten, ql=i in ql, **dict.fromkeys(SO_NGUOI, 0)))
     for r in luat.ban_theo_nguoi(db, *ky):
         i = r['id'] if r['id'] in us else None
         d = cua(i, r['ten']) if i or r['ten'] else chua

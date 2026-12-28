@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import du_an, ho_so, nhip_chung, rules, sao_luu
+from . import du_an, ho_so, nhip_chung, quyen, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -25,7 +25,11 @@ def _loc(x, owner=None, kind=None):
         # Khách đã giao người khác thì chỉ còn thấy việc chưa xong mà chính mình đang giữ
         dk.append("(c.owner_id=? OR (t.owner_id=? AND t.status IN('cho','tam_dung')))")
         a += [x.user['id']] * 2
-    if owner not in (None, ''):
+    if owner == 'ql':
+        s, t = quyen.loc_quan_ly(x.db, 't.owner_id')
+        dk.append(s)
+        a += t
+    elif owner not in (None, ''):
         n = doc_int(owner, 'Người phụ trách')
         dk.append('t.owner_id=?' if n else 't.owner_id IS NULL')
         a += [n] if n else []
@@ -137,8 +141,9 @@ def _man_viec(x):
     ds = rows(x.db.execute(f'{COT},{uu} uu' + BANG + ' AND '.join(dk) + f' ORDER BY {xep} LIMIT {moi} OFFSET {(trang - 1) * moi}', a)) if tong else []
     for v in ds:
         ho_so.tach(v)
-    n = None if ai in (None, '') else doc_int(ai, 'Người phụ trách')
-    dc, ac = ('', []) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
+    n = None if ai in (None, '', 'ql') else doc_int(ai, 'Người phụ trách')
+    s, ac = quyen.loc_quan_ly(x.db, 'c.owner_id') if ai == 'ql' else ('', [])
+    dc, ac = (f' AND {s}' if s else '', ac) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
     return {'ds': ds, 'tong': tong, 'trang': trang, 'so': so, 'uu': uu_so, 'qua_nv': sorted(qua_nv.values(), key=lambda v: -v['n']),
             'chua_lich': x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH}{dc}', ac).fetchone()[0],
             'chua_giao': x.db.execute('SELECT COUNT(*) FROM customers WHERE owner_id IS NULL AND trong_kho=0').fetchone()[0] if x.co('khach_giao') else 0,
@@ -215,8 +220,9 @@ def viec_hom_nay(x):
     xong = x.db.execute('SELECT COUNT(*) n' + BANG + ' AND '.join([*dk, "+t.status='xong'", 't.done_at>=?']), [*a, nay]).fetchone()['n']
     chua = x.db.execute('SELECT COUNT(*) n FROM customers WHERE owner_id IS NULL AND trong_kho=0').fetchone()['n'] if x.co('xem_het') else 0
     ai = x.q.get('owner') if x.co('xem_het') else x.user['id']
-    n = None if ai in (None, '') else doc_int(ai, 'Người phụ trách')
-    dc, ac = ('', []) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
+    n = None if ai in (None, '', 'ql') else doc_int(ai, 'Người phụ trách')
+    s, ac = quyen.loc_quan_ly(x.db, 'c.owner_id') if ai == 'ql' else ('', [])
+    dc, ac = (f' AND {s}' if s else '', ac) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
     chua_lich = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH}{dc}', ac).fetchone()[0]
     xin = rows(x.db.execute("""SELECT g.*,c.name,c.phone,u.name user_name FROM xin_giam g JOIN customers c ON c.id=g.customer_id
         LEFT JOIN users u ON u.id=g.user_id WHERE g.status='cho' ORDER BY g.id""")) if x.co('don_giam') else []

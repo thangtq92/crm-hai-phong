@@ -360,7 +360,7 @@ const App = {
     const { ma } = await api.tep(noi, to); await api.tep(noi + '?nho=' + ma, be);
     return (tt ? 'tt:' : '') + ma;
   },
-  tenNV: id => App.meta.users.find(u => u.id === id)?.name || 'Chưa giao',
+  tenNV: id => id === 'ql' ? 'Quản lý' : App.meta.users.find(u => u.id === id)?.name || 'Chưa giao',
   /* nut = [[tên, việc]]: nút bấm ngay trên thông báo; lau = số mili giây hiện */
   toast(msg, loai = 'ok', { nut = [], lau = 0 } = {}) {
     const t = document.createElement('div');
@@ -567,6 +567,14 @@ const hoSo = {
 };
 const oNgay = (name, gt = '', { min, max, nhan } = {}) => html`<span class="o-ngay"><input type="date" name="${name}" value="${gt || ''}" ${min ? html`min="${min}"` : ''} ${max ? html`max="${max}"` : ''} ${nhan ? html`aria-label="${nhan}"` : ''}><i>${thuNgay(gt)}</i></span>`;
 const nvChon = (name, gt, opt) => chon(name, App.meta.users.filter(u => u.active || u.id === gt).map(u => [u.id, App.tenRo?.(u) ?? u.name]), gt, opt); // trùng tên thì kèm vai trò
+/* Danh sách sale để lọc: không có tên cấp quản lý (trừ người đang chọn sẵn), họ gom vào mục 'ql' đứng cuối. het: kèm tài khoản đã khóa; gom = false: màn chưa lọc được theo nhóm */
+const laQL = id => id === 'ql' || !!App.meta.users.find(u => u.id === id)?.ql;
+const dsSale = (gt = '', { het = false, gom = true } = {}) => [...App.meta.users.filter(u => String(u.id) === String(gt) || !u.ql && (het || u.active)).map(u => [u.id, (App.tenRo?.(u) ?? u.name) + (het && !u.active ? ' (đã khóa)' : '')]), ...(gom && App.meta.users.some(u => u.ql) ? [['ql', 'Quản lý']] : [])];
+const maSale = v => v === 'ql' ? v : Number(v) || '';
+/* Tách cấp quản lý khỏi bảng xếp hạng: [các dòng sale, một dòng cộng của quản lý hoặc null] */
+const tachQL = (ds, cot) => { const ql = ds.filter(x => laQL(x.id)); return [ds.filter(x => !laQL(x.id)), ql.length ? { id: 'ql', name: 'Quản lý', ...Object.fromEntries(cot.map(c => [c, ql.reduce((t, x) => t + (x[c] || 0), 0)])) } : null]; };
+/* Dòng ghi chú dưới bảng xếp hạng, để các dòng cộng lại vẫn khớp tổng */
+const ghiQL = ql => ql?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Quản lý: ${fmt.tien(ql.doanh_thu)}, ${fmt.so(ql.so_don)} đơn. Có trong tổng, không xếp hạng.</p>` : '';
 /* Số lượng đi kèm chữ luôn để trong ngoặc: Gọi điện (49) */
 const dem = n => html`<span class="dem so">(${fmt.so(n)})</span>`;
 /* Đường dẫn ảnh. nho = bản nhỏ cho danh sách */

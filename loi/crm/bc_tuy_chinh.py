@@ -7,7 +7,7 @@ import datetime as dt
 import json
 from functools import lru_cache
 
-from . import don_pos, hang, marketing as mk
+from . import don_pos, hang, marketing as mk, quyen
 from .nguon.pk_ban import _camp
 from .bc_chung import Ky
 from .bc_san_pham import chia_tien
@@ -169,6 +169,9 @@ def _cau_hinh_bc(x, d):
             raise Loi('Bộ lọc chưa đúng')
         if v:
             loc[k] = [str(i)[:200] for i in v[:50]]
+    if loc.get('nguoi_ban'):  # báo cáo lưu từ trước lọc theo tên một quản lý thì nay là nhóm Quản lý
+        ql = {f'u{i}' for i in quyen.ds_quan_ly(x.db)}
+        loc['nguoi_ban'] = list(dict.fromkeys('ql' if i in ql else i for i in loc['nguoi_ban']))
     return dict(dong=dong, cot='' if cot == dong else cot, so=so, o=d['o'] if d.get('o') in so else so[0], loc=loc,
                 moc=d['moc'] if d.get('moc') in MOC else 'len', kieu=d['kieu'] if d.get('kieu') in ('cot', 'duong', 'ngang', 'bang') else '')
 
@@ -245,7 +248,8 @@ def _nap(x, k, truoc=False, moc='len'):
         if c not in camp:
             camp[c] = str(khop.tim('', c[0]) or khop.tim('', c[1]) or '')
         return camp[c]
-    tinh_nhan = {**TINH_NHAN, 'camp_crm': lambda d: camp_crm(d['r'])}
+    ql = quyen.ds_quan_ly(x.db)
+    tinh_nhan = {**TINH_NHAN, 'camp_crm': lambda d: camp_crm(d['r']), 'nguoi_ban': lambda d: 'ql' if d['r']['user_id'] in ql else TINH_NHAN['nguoi_ban'](d)}
     nhom = {r[0]: r[1] for r in x.db.execute('SELECT ma,nhom FROM san_pham')}
     kq = {}
     for r in x.db.execute(f"""SELECT o.id, o.customer_id kh, o.user_id, o.loai='Bán' ban, o.status, o.status tt, ({DON}) con, {LUC_XONG} xong, o.subtotal, o.discount, o.ship, o.total, o.pay, o.created, o.delivered, o.closed_at, o.hang, o.van_chuyen,
@@ -409,7 +413,7 @@ class Ten:
         if chieu == 'san_pham':
             return {r[0]: r[1] or r[0] for r in db.execute('SELECT ma,ten FROM san_pham')}
         if chieu == 'nguoi_ban':
-            return {f'u{r[0]}': r[1] for r in db.execute('SELECT id,name FROM users')}
+            return {'ql': 'Quản lý', **{f'u{r[0]}': r[1] for r in db.execute('SELECT id,name FROM users')}}
         if chieu == 'camp_crm':
             return {str(r[0]): r[1] for r in db.execute('SELECT id,ten FROM mkt_camp')}
         shop = cau_hinh(db, pc.NGUON).get('shop', '')
@@ -584,7 +588,7 @@ def tung_don(x):
     mot = ds[(trang - 1) * moi:trang * moi]
     ma = {r[0]: r[1] for r in x.db.execute('SELECT id,ma_ngoai FROM orders WHERE id IN(SELECT value FROM json_each(?))', (json.dumps([d['id'] for d in mot]),))}
     return {'tong': len(ds), 'trang': trang, 'tien': sum(d['r']['total'] for d in ds), 'ds': [dict(id=d['id'], kh=d['r']['kh'] if x.co('khach') else None, ma=ma.get(d['id']) or str(d['id']), luc=d['r']['created'], hang=d['r']['hang'], tien=d['r']['total'], tt=d['r']['tt'],
-            de_so=int(d['r']['de_so']), nguon=ten('nguon', d['chieu']['nguon']) if x.co('bc_hieu_qua') else '', nguoi=ten('nguoi_ban', d['chieu']['nguoi_ban']), tinh=d['chieu']['tinh'], hang_vc=d['chieu']['hang_vc'], ly_do=d['chieu']['ly_do_hoan']) for d in mot]}
+            de_so=int(d['r']['de_so']), nguon=ten('nguon', d['chieu']['nguon']) if x.co('bc_hieu_qua') else '', nguoi=ten('nguoi_ban', TINH_NHAN['nguoi_ban'](d)), tinh=d['chieu']['tinh'], hang_vc=d['chieu']['hang_vc'], ly_do=d['chieu']['ly_do_hoan']) for d in mot]}
 
 
 # ---------- Báo cáo đã lưu: settings, mỗi người một dòng ----------
