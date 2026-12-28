@@ -21,7 +21,7 @@ Một khách có thể thuộc nhiều nhóm. Tỷ lệ hoàn tính trên tổng
 
 ## Đơn phải gọi mới gửi được
 
-CRM giữ đơn lại khi khách hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc đơn thiếu địa chỉ. Khách chưa có đơn nào nhận hay hoàn thì không bị giữ.
+CRM giữ đơn lại khi khách hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc đơn thiếu địa chỉ. Khách chưa có đơn nào nhận hay hoàn thì chỉ bị giữ khi đơn thiếu địa chỉ.
 
 1. Mở [[Việc hôm nay]], bấm [[Xem đơn]] ở dòng báo đơn phải gọi. Ở màn Đơn hàng thì bấm [[Gọi xác nhận]] ngay trên đơn.
 2. Gọi khách, đọc lại món, giá, địa chỉ. Khách đồng ý thì bấm [[Đã gọi xác nhận]].

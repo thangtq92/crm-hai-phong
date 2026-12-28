@@ -22,7 +22,7 @@ Chấm lại | Xem có tiến bộ không
 nhac | [[Đến ngày kèm lại]] | Người đã hẹn kèm lại hôm nay. Bấm vào tên để mở phiếu cũ.
 chung | [[Điểm cả đội]] | Trung bình các phiếu trong kỳ, so với tháng trước.
 luyen | [[Cần luyện]] | Tiêu chí cả đội đang yếu nhất. Lấy làm chủ đề họp tuần này.
-nv | [[Từng nhân viên]] | Bấm vào một người để xem điểm theo tháng.
+nv | [[Từng nhân viên]] | Bấm vào một người để xem điểm theo tháng. Quản lý, Giám đốc không có tên ở đây và trong ô chọn người để chấm.
 ds | Danh sách phiếu | Bấm vào phiếu để đọc lại góp ý.
 cham | [[Chấm cuộc gọi]] | Mở phiếu chấm mới.
 :::

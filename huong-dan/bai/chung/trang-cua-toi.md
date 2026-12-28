@@ -59,7 +59,7 @@ mat | Các mục còn lại | Mỗi mục có luật xếp hạng ghi ở cuối
 | [[Phản hồi nhanh]] | Khách nhắn tin phải chờ ít nhất | {{trung_tam/vinh_danh.py:IT_LUOT}} lượt trả lời |
 | [[Hiệu suất công việc]] | Tỷ lệ việc xong đúng hẹn cao nhất | {{trung_tam/vinh_danh.py:IT_VIEC}} việc tới hạn |
 
-Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
+Doanh số của cấp quản lý không xếp ở mục Ngôi sao doanh số. Phản hồi nhanh chỉ tính khách nhắn từ 8 giờ tới 22 giờ, nên khách nhắn lúc nửa đêm không làm bạn bị tính chậm. Chưa vào năm người đầu thì cuối mục có dòng ghi bạn đang hạng mấy.
 
 :::luu-y
 Ai cũng thấy tên và thứ hạng. Số tiền chỉ hiện với chính người đó, Chủ hệ thống, và người cùng làm ở các dự án đã tạo ra số tiền ấy.

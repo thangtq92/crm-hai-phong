@@ -4,9 +4,8 @@ hoi: Mở phần mềm lên thì làm gì trước?
 tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau mỗi cuộc gọi. Phần còn lại CRM tự nhắc.
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
-tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js
-tiep: ban-giao-ca, goi-khach-voi-tro-ly, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js
-tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
+tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js
+tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
 
@@ -31,6 +30,8 @@ ghi | [[Ghi kết quả]] | Bấm ngay khi vừa gác máy.
 :::
 
 Chưa biết bắt đầu từ ai thì nhìn thẻ [[Việc kế tiếp]] ở đầu màn. Đó là khách nên làm trước nhất.
+
+Có dải báo đơn phải gọi xác nhận thì bấm [[Xem đơn]] và gọi sớm, vì chưa gọi thì đơn chưa gửi được. Xem [Nhận ra số hay hoàn hàng](so-hay-hoan).
 
 Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
 
