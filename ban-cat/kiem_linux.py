@@ -123,6 +123,7 @@ def main():
     bo_qua, ds = [b for b in ds if b[1] in BO_QUA], [b for b in ds if b[1] not in BO_QUA]
 
     os.environ.update(TZ='Asia/Ho_Chi_Minh', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')  # phần mềm tính ngày theo giờ Việt Nam
+    os.environ.setdefault('TEMP', tempfile.gettempdir())  # vài bài kiểm viết trên Windows đọc thẳng biến này
     time.tzset()
     if time.strftime('%z') != '+0700':
         sys.exit('DỪNG: máy thiếu dữ liệu múi giờ Asia/Ho_Chi_Minh (gói tzdata)')

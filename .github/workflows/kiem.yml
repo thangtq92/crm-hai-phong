@@ -37,4 +37,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '22'
+      # Nút Kiểm lại ngay đo cả /usr. Máy GitHub cài sẵn hàng chục GB ở đó làm bài kiểm quá giờ, máy chủ thật thì không: dời phần CRM không dùng ra ngoài
+      - if: matrix.phan == 'trung-tam'
+        run: |
+          sudo mkdir /ngoai-usr
+          for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia*; do
+            if [ -d "$d" ]; then sudo mv "$d" /ngoai-usr/; fi
+          done
+          time sudo du -sh /usr
       - run: python -X utf8 -B ban-cat/kiem_linux.py ${{ matrix.phan }}
