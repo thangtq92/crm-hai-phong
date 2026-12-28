@@ -39,7 +39,7 @@ Bấm vào chữ dưới tin của mình để xem ai đã xem, ai mới nhận,
 
 Gửi quá nhiều tin trong vài giây, hoặc lặp đi lặp lại một câu, thì CRM bảo chờ một chút. Cố gửi tiếp nhiều lần thì phần gửi tin tạm khóa 5 phút, rồi tự mở lại. Làm việc bình thường không chạm tới mức này.
 
-Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat kèm nút [[Gửi lại]]. Bấm là gửi tiếp, không ra hai tin.
+Mạng rớt lúc gửi thì tin vẫn nằm trong khung chat, có mạng lại CRM tự gửi tiếp, không ra hai tin. Tin nào CRM không nhận thì có nút [[Gửi lại]]. Chữ đang gõ dở được giữ riêng cho từng cuộc trò chuyện trên máy đó, đăng xuất thì xóa.
 :::
 
 ## Ghim, chép, thu hồi và xóa tin

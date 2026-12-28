@@ -10,7 +10,7 @@ import zlib
 os.environ['HP_TB_NHIP'] = '3600'
 from ns_chung import May  # noqa: E402
 
-T, CONG = '/tt/api/tc/', 8993
+T = '/tt/api/tc/'
 
 
 def png(r, c, mau):
@@ -19,7 +19,7 @@ def png(r, c, mau):
     return b'\x89PNG\r\n\x1a\n' + khoi(b'IHDR', struct.pack('>IIBBBBB', r, c, 8, 2, 0, 0, 0)) + khoi(b'IDAT', zlib.compress((b'\0' + bytes(mau) * r) * c)) + khoi(b'IEND', b'')
 
 
-with May(CONG) as m:
+with May(8993) as m:
     kt, a, b, la = m.kt, m.nguoi('a'), m.nguoi('b'), m.nguoi('la')
     p = a.post(T + 'rieng', {'nguoi': 6})[1]['phong']['id']
     gui = lambda u, nd, **k: u.post(T + 'gui', {'p': p, 'nd': nd, 'khoa': k.pop('khoa', os.urandom(12).hex()), **k})  # noqa: E731
@@ -68,7 +68,7 @@ with May(CONG) as m:
     cho.join(10)
     kt('đang soạn tin tới người cùng phòng gần như ngay', ra.get('soan') == [[p, 5]] and time.monotonic() - luc < 2, ra.get('soan'))
 
-    h = http.client.HTTPConnection('127.0.0.1', CONG, timeout=20)
+    h = http.client.HTTPConnection('127.0.0.1', a.cong, timeout=20)
     h.request('POST', T + 'anh', png(120, 60, (200, 90, 30)), {'Cookie': a.ck, 'X-CRM': '1'})
     ma = json.loads(h.getresponse().read())['ma']
     t = gui(a, '', anh=[[ma, 999, 999]])[1]['tin']
