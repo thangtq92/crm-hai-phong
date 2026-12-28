@@ -4,7 +4,7 @@ hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
 man: tong-quan, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -103,6 +103,23 @@ Người chưa được giao việc, chưa đứng tên mục tiêu nào thì th
 Dưới 10 việc hoặc dưới 10 khách thì màn không tính tỷ lệ, vì mẫu ít dễ hiểu sai.
 
 Dưới cảnh văn phòng có thể có ô Trợ lý, nêu ai đang cần giúp và vì sao, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
+### Đổi bối cảnh làm việc
+
+Văn phòng có bốn bối cảnh. Bấm [[Bối cảnh]] ở góc trên bên phải của hình (trên điện thoại là hàng nút phía dưới) rồi chọn:
+
+| Bối cảnh | Bạn thấy |
+|---|---|
+| Mặt bằng một tầng | Cả văn phòng nhìn từ trên xuống |
+| Tháp kính mặt phố | Năm tầng kính bên phố nhiều cây, ban ngày |
+| Khách sạn cổ điển | Ba tầng đá sáng, mái đón, đài nước, nắng chiều |
+| Nhà vườn bên cảng | Năm tầng lùi dần, vườn trên từng bậc, bến thuyền lúc hoàng hôn |
+
+Hình đổi ngay tại chỗ. Máy đang dùng nhớ lựa chọn của riêng bạn, người khác không bị đổi theo. Sang máy khác thì chọn lại.
+
+Đổi bối cảnh không làm đổi con số nào. Mỗi phòng nằm ở một tầng hoặc một phần tầng, ai ngồi phòng nào vẫn theo CRM. Người sang phòng ở tầng khác thì đi thang máy. Tòa nhà, đường phố, cây, xe, thuyền và thang máy là hình minh họa.
+
+Bấm tên phòng để máy quay lại gần phòng đó, bấm [[Toàn cảnh]] để lùi ra xem cả tòa nhà.
 
 ### Đồng phục, nội thất và nét mặt
 

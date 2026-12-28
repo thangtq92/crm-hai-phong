@@ -4,7 +4,7 @@
   const VP = window.VP;
   const CHUNG = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D uSan, uDen, uAnh; uniform vec3 uMat; uniform float uGio;
+uniform sampler2D uSan, uDen, uAnh; uniform float uGio; flat in vec3 MAT; /* mắt nhìn, tính theo hệ của phòng */
 const vec2 NHA = vec2(32., 20.); const float TRAN = 2.75;
 float bam(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float nhieu(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(bam(i), bam(i + vec2(1, 0)), f.x), mix(bam(i + vec2(0, 1)), bam(i + vec2(1, 1)), f.x), f.y); }
@@ -19,19 +19,24 @@ vec3 moi(vec3 p, vec3 r, float nham){
 /* Nén sáng kiểu phim, giữ màu ở vùng sáng */
 vec3 phim(vec3 c){ c *= 1.18; vec3 a = c * (c * 2.51 + .03) / (c * (c * 2.43 + .59) + .14); float l = dot(a, vec3(.2126, .7152, .0722)); a = mix(vec3(l), a, 1.06); return pow(clamp(a, 0., 1.), vec3(1. / 2.2)); }
 `;
+  const DOI = `/* Dời phòng: mỗi phòng hai ô, ô đầu là (x, y, z, góc), ô sau là (cao trần, 0, 0, 0). Bối cảnh một mặt bằng thì mọi ô bằng 0 */
+uniform vec4 uDoi[32];
+vec3 raNgoai(vec3 p, int k){ vec4 d = uDoi[k * 2]; float c = cos(d.w), s = sin(d.w), h = uDoi[k * 2 + 1].x; if (h > 0. && p.y > 2.15) p.y = 2.15 + min(1., (p.y - 2.15) * 4.) * (h - 2.15); return vec3(p.x * c + p.z * s + d.x, p.y + d.y, -p.x * s + p.z * c + d.z); }
+vec3 vaoPhong(vec3 w, int k){ vec4 d = uDoi[k * 2]; float c = cos(d.w), s = sin(d.w); w -= d.xyz; return vec3(w.x * c - w.z * s, w.y, w.x * s + w.z * c); }
+`;
   VP.TO = {
-    CHUNG,
+    CHUNG, DOI,
     dinhCanh: `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-layout(location=0) in vec3 p; layout(location=1) in vec4 n; layout(location=2) in vec2 u; layout(location=3) in vec4 c;
-uniform mat4 uVP; uniform vec2 uLech; uniform sampler2D uDinh, uBat;
+${DOI}layout(location=0) in vec3 p; layout(location=1) in vec4 n; layout(location=2) in vec2 u; layout(location=3) in vec4 c; layout(location=4) in float o;
+uniform vec3 uMat; flat out vec3 MAT; uniform mat4 uVP; uniform vec2 uLech; uniform sampler2D uDinh, uBat;
 out vec3 P, N, E; out vec2 U; out vec3 C; flat out int CL; flat out float BAT; flat out float SO;
-void main(){ P = p; N = n.xyz / 127.; CL = int(n.w + .5); U = u; C = c.rgb; E = texelFetch(uDinh, ivec2(gl_VertexID & 1023, gl_VertexID >> 10), 0).rgb; E = E * E * 6.; int s = int(c.a * 255. + .5); SO = float(s); BAT = s == 255 ? 1. : texelFetch(uBat, ivec2(s, 0), 0).r; gl_Position = uVP * vec4(p, 1.); gl_Position.xy += uLech * gl_Position.w; }`,
+void main(){ P = p; N = n.xyz / 127.; CL = int(n.w + .5); U = u; C = c.rgb; E = texelFetch(uDinh, ivec2(gl_VertexID & 1023, gl_VertexID >> 10), 0).rgb; E = E * E * 6.; int s = int(c.a * 255. + .5); SO = float(s); BAT = s == 255 ? 1. : texelFetch(uBat, ivec2(s, 0), 0).r; int k = int(o + .5); MAT = vaoPhong(uMat, k); gl_Position = uDoi[k * 2].y < -900. ? vec4(2., 2., 2., 1.) : uVP * vec4(raNgoai(p, k), 1.); gl_Position.xy += uLech * gl_Position.w; }`,
     canh: CHUNG + `
 in vec3 P, N, E; in vec2 U; in vec3 C; flat in int CL; flat in float BAT; flat in float SO; out vec4 ra;
 void main(){
-  vec3 n = normalize(N), v = normalize(uMat - P), a = trai(C), e = E, r0 = vec3(.04), phat = vec3(0.); float nham = .6, bongDo = 1.; bool san = P.y < .02 && n.y > .9;
-  if (!gl_FrontFacing && CL != 7) n = n; float xa = length(uMat - P), min_ = clamp(1.4 - xa / 34., .25, 1.);
+  vec3 n = normalize(N), v = normalize(MAT - P), a = trai(C), e = E, r0 = vec3(.04), phat = vec3(0.); float nham = .6, bongDo = 1.; bool san = P.y < .02 && n.y > .9;
+  if (!gl_FrontFacing && CL != 7) n = n; float xa = length(MAT - P), min_ = clamp(1.4 - xa / 34., .25, 1.);
   if (san && P.x > 0. && P.z > 0. && P.x < NHA.x && P.z < NHA.y) e = giai(texture(uSan, P.xz / NHA).rgb);
   if (CL == 1) { // gỗ
     vec2 q = U; if (san) { q = P.zx; float h = floor(q.y / .15); q.x += bam(vec2(h, 3.)) * 1.6; float t = floor(q.x / 1.5), s = bam(vec2(h, t)); a *= .8 + s * .38; vec2 k = vec2(fract(q.x / 1.5) * 1.5, fract(q.y / .15) * .15); float m = min(min(k.x, 1.5 - k.x), min(k.y, .15 - k.y)); a *= mix(1., smoothstep(0., .004, m) * .45 + .55, min_); q += s * 9.; }
@@ -59,7 +64,7 @@ void main(){
     /* Kính: chỉ ánh lên phần phản chiếu */
     kinh: CHUNG + `
 in vec3 P, N, E; in vec2 U; in vec3 C; flat in int CL; flat in float BAT; flat in float SO; out vec4 ra;
-void main(){ vec3 n = normalize(N), v = normalize(uMat - P); if (dot(n, v) < 0.) n = -n; float f = .05 + .95 * pow(1. - dot(n, v), 5.); vec3 r = reflect(-v, n), c = moi(P, r, .12) * f; float a = .035 + f * .35; ra = vec4(phim(c * 1.1 + vec3(.012, .02, .022)) * min(1., a + dot(c, vec3(.25))), a); }`,
+void main(){ vec3 n = normalize(N), v = normalize(MAT - P); if (dot(n, v) < 0.) n = -n; float f = .05 + .95 * pow(1. - dot(n, v), 5.); vec3 r = reflect(-v, n), c = moi(P, r, .12) * f; float a = .035 + f * .35; ra = vec4(phim(c * 1.1 + vec3(.012, .02, .022)) * min(1., a + dot(c, vec3(.25))), a); }`,
     dinhTam: `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`,
     chep: `#version 300 es
