@@ -20,10 +20,10 @@ const tra = u => u.includes('/api/nhip') ? [403, LOI.duan] : u.includes('/api/ca
 const ctx = { document, console, URLSearchParams, structuredClone, Map, Set, Date: D, AbortSignal, Event, setTimeout, clearTimeout, setInterval: () => 0, requestAnimationFrame: () => 0, matchMedia: () => ({ matches: false, addEventListener() { } }), navigator: { onLine: true }, performance,
   location: { hash: '#don', pathname: '/an-cung/', search: '', href: '' }, history: { replaceState(s) { this.state = s; }, pushState(s) { this.state = s; }, state: null }, localStorage: { getItem: () => null, setItem() { }, removeItem() { } }, sessionStorage: { getItem: () => null, setItem() { }, removeItem() { } }, innerWidth: 1200, innerHeight: 800, scrollY: 0, scrollTo() { },
   MutationObserver: class { observe() { } }, ResizeObserver: class { observe() { } }, IntersectionObserver: class { observe() { } }, HTMLElement: class { }, Element: class { }, HTMLDialogElement: class { }, CSS: { supports: () => true, escape: s => s }, getComputedStyle: () => el(),
-  addEventListener: (k, f) => (nghe['w' + k] ||= []).push(f), dispatchEvent() { }, fetch: async u => { goi.push(u); const [ma, loi] = tra(u); return { ok: ma < 300, status: ma, text: async () => JSON.stringify(loi ? { loi } : { ok: 1 }), json: async () => (loi ? { loi } : { ban: '1', v: '' }) }; } };
+  addEventListener: (k, f) => (nghe['w' + k] ||= []).push(f), dispatchEvent() { }, fetch: async u => { goi.push(u); const [ma, loi] = tra(u); return { ok: ma < 300, status: ma, headers: { get: () => null }, clone() { return this; }, text: async () => JSON.stringify(loi ? { loi } : { ok: 1 }), json: async () => (loi ? { loi } : { ban: '1', v: '' }) }; } };
 ctx.window = ctx.self = ctx.globalThis = ctx;
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[2], 'utf8') + '\n;globalThis.__ = { api, App, camLai };', ctx);
+vm.runInContext(process.argv.slice(2).map(f => fs.readFileSync(f, 'utf8')).join('\n') + '\n;globalThis.__ = { api, App, camLai };', ctx);
 const { api, App } = ctx.__, dem = k => goi.filter(u => u.includes(k)).length, thu = async u => { try { await api.get(u); return 200; } catch (e) { return e.ma; } }, kq = [];
 const kt = (ten, dung, them) => kq.push([ten, !!dung, String(them ?? '')]);
 (async () => {
@@ -50,7 +50,7 @@ if not node:
 with tempfile.TemporaryDirectory() as t:
     with open(os.path.join(t, 'thu.cjs'), 'w', encoding='utf-8') as f:
         f.write(MA)
-    r = subprocess.run([node, os.path.join(t, 'thu.cjs'), os.path.join(GOC, 'loi', 'web', 'js', 'core.js')], capture_output=True, text=True, encoding='utf-8', timeout=90)
+    r = subprocess.run([node, os.path.join(t, 'thu.cjs'), *(os.path.join(GOC, 'loi', 'web', 'js', t) for t in ('core.js', 'noi-lai.js'))], capture_output=True, text=True, encoding='utf-8', timeout=90)
 kq = json.loads(r.stdout.strip().splitlines()[-1]) if r.stdout.strip() else [['mở được core.js', False, r.stderr[-900:]]]
 sai = [k for k in kq if not k[1]]
 for ten, _, them in sai:
