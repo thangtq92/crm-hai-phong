@@ -12,7 +12,7 @@
   "loai_vd": "loi",
   "van_de": "Đọc lại mã thấy đường dẫn dính liền trong tài liệu có thể làm CRM đứng khi tổng hợp yêu cầu.",
   "giai_phap": "Đổi cách nhận ra đường dẫn, thêm phép kiểm đo thời gian.",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "3.83",
   "ma": "viec/ban-383",
   "tien_trinh": [
@@ -22,9 +22,10 @@
    },
    {
     "ten": "Lên Golive 3.83",
-    "luc": ""
+    "luc": "2026-12-29T01:01"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T01:01"
  },
  {
   "id": "may-2912-002",
@@ -37,9 +38,9 @@
   "hoi": "Sau phiên này đưa thẳng lên Golive, k qua máy cá nhân tôi nữa.",
   "ket_qua": "Thêm chế độ tự đưa lên: bản kiểm đạt trên GitHub thì máy chủ tự sao lưu, đổi bản và nhắn quản lý. Bật tắt bằng một nút trong Lịch sử Golive.",
   "loai_vd": "cho",
-  "van_de": "Máy chủ chưa cài chương trình lấy bản, và cần chủ dự án dán một khóa chỉ đọc vào GitHub.",
-  "giai_phap": "Bản đụng quyền, lương, giá vẫn chờ bấm duyệt. Đã thử 47 phép với kho giả ngay trên máy chủ thật.",
-  "tt": "cho_len",
+  "van_de": "Phép thử cho thấy khóa vừa dán vào GitHub có thể đang có quyền ghi.",
+  "giai_phap": "Chủ dự án xem nhãn của khóa, nếu là Read/write thì xóa và dán lại, để trống ô cho phép ghi.",
+  "tt": "dang",
   "ban": "3.84",
   "ma": "viec/tu-len-that",
   "tien_trinh": [
@@ -49,10 +50,14 @@
    },
    {
     "ten": "Lên Golive 3.84",
-    "luc": ""
+    "luc": "2026-12-29T01:22"
    },
    {
-    "ten": "Cài trên máy chủ",
+    "ten": "Cài trên máy chủ, máy chủ đọc được kho mã",
+    "luc": "2026-12-29T01:25"
+   },
+   {
+    "ten": "Chủ dự án bấm Bật tự đưa lên",
     "luc": ""
    }
   ]
@@ -70,13 +75,86 @@
   "loai_vd": "",
   "van_de": "Không có vấn đề.",
   "giai_phap": "Thử tấn công trên bản sao đã đạt 30/30 trước khi nhận lệnh này.",
-  "tt": "cho_len",
+  "tt": "xong",
   "ban": "3.83",
   "ma": "viec/ban-383",
   "tien_trinh": [
    {
     "ten": "Lên Golive 3.83",
-    "luc": ""
+    "luc": "2026-12-29T01:01"
+   }
+  ],
+  "xong_luc": "2026-12-29T01:01"
+ },
+ {
+  "id": "may-2912-004",
+  "luc": "2026-12-29T01:09",
+  "xong_luc": "2026-12-29T01:25",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "3.84",
+  "ma": "viec/tu-len-that",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "hoi": "Đồng ý cài. Cài sau khi 3.84 lên, rồi chỉ bạn từng bước GitHub",
+  "ket_qua": "Đã cài chương trình tự lấy bản lên máy chủ sau khi 3.84 lên. Máy chủ xem kho mã 3 phút một lần. Chế độ tự đưa lên đang tắt, chờ chủ dự án bật.",
+  "loai_vd": "",
+  "van_de": "Không có vấn đề.",
+  "giai_phap": "CRM không đọc được khóa và không tự bật được chế độ này.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Cài xong",
+    "luc": "2026-12-29T01:25"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-005",
+  "luc": "2026-12-29T01:17",
+  "xong_luc": "2026-12-29T01:19",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "3.84",
+  "ma": "viec/tu-len-that",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "hoi": "Tôi có mã rồi, giờ cần nạp vào như thế nào",
+  "ket_qua": "Tài khoản GitHub đã bật đăng nhập hai lớp từ trước, không cần nạp mã nữa.",
+  "loai_vd": "",
+  "van_de": "Khung đang mở là để đổi ứng dụng tạo mã.",
+  "giai_phap": "Bấm Cancel, giữ mã cũ.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-29T01:19"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-006",
+  "luc": "2026-12-29T01:19",
+  "xong_luc": "2026-12-29T01:22",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "3.84",
+  "ma": "viec/tu-len-that",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "hoi": "Tiếp tục đẩy 3.84 lên",
+  "ket_qua": "Bản 3.84 lên lúc 01:22, số liệu trước và sau khớp nhau.",
+  "loai_vd": "",
+  "van_de": "Lần kiểm đầu báo hỏng một phép đo tốc độ do máy đang bận.",
+  "giai_phap": "Đổi sang tính giờ máy thật sự chạy, vẫn giữ mức 1 giây.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive 3.84",
+    "luc": "2026-12-29T01:22"
    }
   ]
  }
