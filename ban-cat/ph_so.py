@@ -137,9 +137,14 @@ class TrangThai:
 _BI_MAT = re.compile(r'(?i)\b(mat[_ -]?khau|mật khẩu|password|passwd|token|secret|api[_-]?key|khoa_mo|authorization|cookie)(["\']?\s*[:=]\s*)("[^"]*"|\'[^\']*\'|\S+)')
 
 
+_DIA_CHI = re.compile(r'(?:[\w.-]+@)?(?<![\d.])(?!127\.0\.0\.1|0\.0\.0\.0)(?:\d{1,3}\.){3}\d{1,3}(?![\d.]*\d)|\b(?:root|ubuntu|admin)@[\w.-]+')
+_TEP_KHOA = re.compile(r'(?:[A-Za-z]:|~|/)?[^\s"\'|]*[\\/]\.ssh[\\/][^\s"\'|,;)]+')
+
+
 def che(s):
-    """Bỏ thứ trông như bí mật trước khi ghi nhật ký."""
+    """Bỏ bí mật, địa chỉ máy chủ, đường dẫn tệp khóa. Dùng cho cả màn hình lẫn nhật ký, vì màn hình có lúc đang chiếu cho người ngoài xem."""
     s = _BI_MAT.sub(r'\1\2‹che›', s)
+    s = _TEP_KHOA.sub('‹tệp khóa›', _DIA_CHI.sub('máy chủ', s))
     return re.sub(r'-----BEGIN [^-]*KEY-----.*?(-----END [^-]*KEY-----|$)', '‹che khóa›', s, flags=re.S)
 
 
@@ -182,7 +187,7 @@ class NhatKy:
 
     def noi(self, s='', dau='\n'):
         """Ra màn hình và vào nhật ký."""
-        print(s, end=dau, file=self.ra, flush=True)
+        print(che(str(s)), end=dau, file=self.ra, flush=True)
         if str(s).strip():
             self.ghi(s)
 
@@ -194,7 +199,7 @@ class Buoc:
 
     def chay(self, i, f, bo_qua=''):
         ten = self.ds[i - 1]
-        self.nk.noi(f'[{i}/{len(self.ds)}] {ten}')
+        self.nk.noi(f"[{i}/{len(self.ds)}] {ten:<44} {time.strftime('%H:%M:%S')}")
         if bo_qua:
             self.do.append((ten, 'để sau', 0.0))
             return self.nk.noi(f'      chưa làm: {bo_qua}')

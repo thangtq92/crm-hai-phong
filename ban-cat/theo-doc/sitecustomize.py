@@ -62,7 +62,8 @@ def _bat():
             elif ev == 'subprocess.Popen':
                 lenh(a[0], a[1], os.environ if a[3] is None else a[3])
             elif ev == '_winapi.CreateProcess':
-                lenh(a[0], a[1])
+                if isinstance(a[0], str) and a[0]:  # chỉ tên chương trình là đọc được ở sự kiện này; lệnh mở qua subprocess đã xét ở trên
+                    lenh(a[0], '')
             elif ev in ('shutil.copyfile', '_winapi.CopyFile2', 'shutil.copytree'):
                 tep(a[0])
             elif ev == 'sqlite3.connect':

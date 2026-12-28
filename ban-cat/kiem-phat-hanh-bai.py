@@ -18,6 +18,7 @@ for x in ('--bo-kiem', '--khong-kiem', '--tha'):
 # ---------- Chạy thử ----------
 r = len_('mot', 'hai', '--thu', '--so', '3.13'); THU = r[1]
 kt('--thu: chạy đủ kiểm, in kế hoạch từng lệnh', r[0] == 0 and all(x in r[1] for x in ('[3/7]', '[7/7]', 'len-mot-lan.sh bat', 'git merge --ff-only', 'chạy thật còn thiếu: --tom, --ghi, --duyet')) and len(re.findall(r'(?m)^ +ĐẠT ', r[1])) == 6, r[1])
+kt('--thu: màn hình không có địa chỉ máy chủ, tệp khóa', V.MAY.split('@')[-1] not in r[1] and '.ssh' not in r[1] and not re.search(r'(?<![\d.])(?!127\.)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])', r[1]), r[1])
 kt('--thu: không nối máy chủ, không đổi bản chính, không để lại gói, thư mục tạm', not mang['goi'] and g('rev-parse', 'main') == m0 and not [f for f in os.listdir(BC) if f.endswith('.tgz')] and 'tam-' not in g('worktree', 'list'), mang['goi'])
 
 # ---------- Chạy thật, rớt mạng hai lần ----------
@@ -77,6 +78,8 @@ d = json.loads(doc(tep)); d['muc']['y'] = dict(d['muc']['x']); w(tep, json.dumps
 s1.ghi(K('x', True, 1, 1, 7, 'Đạt 7')); t2 = tep.replace('a' * 40, 'c' * 40); shutil.copy(tep, t2); kt('chép sổ sang cây khác: bị bỏ', ph_so.So(tep).dat('x') and not ph_so.So(t2).dat('x'))
 nk = os.path.join(T, 'nk'); os.makedirs(nk); [w(os.path.join(nk, f'2026-01-{i:02d}_000000.log'), '') for i in range(1, 32)]; k = ph_so.NhatKy(nk, io.StringIO()); k.noi('mat_khau="abc123" token: xyz789 còn lại'); k.f.close()
 kt('nhật ký giữ 30 lần gần nhất, che bí mật', len(os.listdir(nk)) == 30 and 'abc123' not in doc(k.tep) and 'xyz789' not in doc(k.tep) and 'còn lại' in doc(k.tep), doc(k.tep))
+ra = io.StringIO(); k = ph_so.NhatKy(nk, ra); k.noi('ssh: connect to host 203.0.113.7 port 22; root@203.0.113.7:/tmp; -i C:\\Users\\X\\.ssh\\khoa_thu; http://127.0.0.1:8850; Python 3.14.4; mat_khau=abc123'); k.f.close(); x = ra.getvalue()
+kt('màn hình và nhật ký không hiện địa chỉ máy chủ, tệp khóa, mật khẩu', not re.search('203\\.0|khoa_thu|abc123', x + doc(k.tep)) and '127.0.0.1:8850' in x and '3.14.4' in x and 'máy chủ' in x, x)
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(BC, 'viec.py'), 'gop'], cwd=C, capture_output=True, text=True, encoding='utf-8'); kt('viec.py gop dừng: mã thoát 1, có dòng KẾT QUẢ', r.returncode == 1 and 'KẾT QUẢ: DỪNG' in r.stdout, r)
 shutil.copy(os.path.join(H, '..', 'len.cmd'), C); r = subprocess.run(['powershell', '-NoProfile', '-Command', f"cd '{C}'; .\\len.cmd mot --so 3.99 --tom 'câu có dấu' --ghi '{GHI_F}' --duyet ' '; exit $LASTEXITCODE"], capture_output=True, text=True, encoding='utf-8', errors='replace')
 kt('gõ .\\len.cmd trong PowerShell: nhận chữ có dấu, trả đúng mã thoát', r.returncode == 1 and 'thiếu lời duyệt' in r.stdout and 'câu có dấu' in doc(sorted([os.path.join(BC, 'nhat-ky', f) for f in os.listdir(os.path.join(BC, 'nhat-ky'))], key=os.path.getmtime)[-1]), r)

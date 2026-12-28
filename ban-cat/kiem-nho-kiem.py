@@ -17,7 +17,7 @@ import ph_so  # noqa: E402
 import soi_may  # noqa: E402
 
 T = tempfile.mkdtemp(prefix='thu-nho-')
-C, DEM = os.path.join(T, 'chinh'), os.path.join(T, 'dem.txt')
+C, DEM = os.path.join(T, 'chinh'), os.path.join(T, 'dem')
 kq = [0, 0]
 
 
@@ -32,7 +32,7 @@ def w(p, s):
         f.write(s)
 
 
-DAU = f"import sys, os, subprocess\nopen({DEM!r}, 'a', encoding='utf-8').write(os.path.basename(sys.argv[0]) + '\\n')\nG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nsys.path.insert(0, G)\n"
+DAU = f"import sys, os, subprocess\nopen(os.path.join({DEM!r}, os.path.basename(sys.argv[0])), 'w').close()\nG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nsys.path.insert(0, G)\n"
 BAI = {  # tên tệp: ruột bài kiểm
     'nap': "from loi import a\nprint('1/1 đạt')\n",
     'doc': "open(os.path.join(G, 'loi', 'trang.js')).read()\nprint('2/2 đạt')\n",
@@ -56,7 +56,8 @@ def luot(ten, bo=None, so=None, dung=False, gio=None, **doi):
         w(os.path.join(b, f), s)
     for f, s in BAI.items():
         w(os.path.join(b, 'kiem', f + '.py'), DAU + s)
-    w(DEM, '')
+    shutil.rmtree(DEM, ignore_errors=True)  # mỗi bài đã chạy để lại một tệp mang tên nó
+    os.makedirs(DEM)
     moi = CK.dich_san(os.path.join(C, 'ban-cat', '.pyc'), os.path.join(b, 'loi'))
     os.environ.update(moi)
     n = nho_kiem.Nho(os.path.join(C, 'ban-cat', 'nho.json'), b, b, C, '3.14')
@@ -65,8 +66,7 @@ def luot(ten, bo=None, so=None, dung=False, gio=None, **doi):
     with contextlib.redirect_stdout(ra):
         r = CK.chay_va_bao(ds, so, dung_som=dung, nho=n)
     n.dong()
-    with open(DEM, encoding='utf-8') as f:
-        return sorted(x[:-3] for x in f.read().split()), ra.getvalue(), n, r
+    return sorted(x[:-3] for x in os.listdir(DEM)), ra.getvalue(), n, r
 
 
 try:
