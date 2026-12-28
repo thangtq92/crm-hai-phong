@@ -34,7 +34,7 @@ App.page('so-yeu-cau', {
       ${thanhKy(k, tu, den, { het: true, them: html`<input type="search" name="tim" placeholder="Tìm trong sổ" aria-label="Tìm trong sổ yêu cầu" value="${q.tim || ''}">${chon('kieu', Object.entries(ten.kieu), q.kieu, { rong: 'Tất cả loại', nhan: 'Loại' })}${chon('nguon', tk.nguon.map(r => [r.khoa, r.ten]), q.nguon, { rong: 'Tất cả nơi giao', nhan: 'Nơi yêu cầu' })}${chon('loai_vd', [['co', 'Có vấn đề'], ...Object.entries(ten.loai_vd).filter(([m]) => m)], q.loai_vd, { rong: 'Tất cả vấn đề', nhan: 'Vấn đề' })}${hinh ? NS.nutHinh('so-yeu-cau') : ''}` })}
       <div class="bang the yc-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi: d.moi })}<table><thead><tr><th>Nơi và lúc giao</th><th>Yêu cầu</th><th>Kết quả thực hiện</th><th>Vấn đề gặp phải</th><th>Giải pháp tối ưu</th><th>Tiến trình</th></tr></thead><tbody>${d.ds.map((r, i) => html`${i && d.ds[i - 1].luc.slice(0, 10) === r.luc.slice(0, 10) ? '' : html`<tr class="yc-ngay"><td colspan="6">${thuNgay(r.luc.slice(0, 10))}</td></tr>`}<tr class="yc-dong">
         <td class="yc-khi" data-nhan="Nơi và lúc giao">${ycAnh(r.nguoi)}<div>${ycNoi(r, ten)}<dl><dt>Giao</dt><dd class="so">${r.luc.slice(11)}</dd>${r.xong_luc ? html`<dt>Xong</dt><dd class="so">${ycXong(r)}</dd><dt>Mất</dt><dd>${ycMat(r)}</dd>` : ''}</dl></div></td>
-        <td class="dau-the"><button type="button" class="sl-ten" data-mo="${i}"><b class="yc-gon">${r.hoi}</b></button><small class="mo">${ten.nhom[r.nhom]}</small></td>
+        <td class="dau-the"><button type="button" class="sl-ten" data-mo="${i}"><b class="yc-gon">${r.hoi}</b></button>${ycDai(r.anh, i)}<small class="mo">${ten.nhom[r.nhom]}</small></td>
         ${o('Kết quả thực hiện', r.ket_qua)}${o('Vấn đề gặp phải', r.van_de, r.loai_vd ? 'yc-vd' : 'mo')}${o('Giải pháp tối ưu', r.giai_phap, 'yc-gp')}<td class="yc-tt" data-nhan="Tiến trình">${ycNhan(r, ten)}${r.ban ? html` <small class="mo yc-ban">Bản ${r.ban}</small>` : ''}${ycVach(r)}</td></tr>`)}</tbody></table>`
         : trong(tk.tong ? 'Không có dòng nào khớp' : 'Chưa có yêu cầu nào trong khoảng này')}</div>`);
     ycGanTab(el); NS.ganHinh(el); ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
@@ -43,13 +43,13 @@ App.page('so-yeu-cau', {
     for (const n of ['kieu', 'nguon', 'loai_vd', 'tim']) on(el, 'change', `[name=${n}]`, s => di({ [n]: s.value.trim() }));
     on(el, 'change', '[name=moi]', () => di({}));
     on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang }));
-    on(el, 'click', '[data-mo]', b => {
+    ycGanAnh(el, d.ds, b => {
       const r = d.ds[+b.dataset.mo], nguon = ycNguon(r);
-      App.modal({ tieuDe: ten.kieu[r.kieu], huongDan: 'so-yeu-cau', keo: true, than: html`<div class="yc-ct"><p class="yc-hoi">${r.hoi}</p><p class="yc-hang">${ycNoi(r, ten)}${ycNhan(r, ten)}</p>
+      return { tieuDe: ten.kieu[r.kieu], noi: { so: r.id }, than: html`<p class="yc-hoi">${r.hoi}</p><p class="yc-hang">${ycNoi(r, ten)}${ycNhan(r, ten)}</p>
         <dl class="yc-moc"><dt>Người yêu cầu</dt><dd class="yc-ai-dong">${ycAnh(r.nguoi)}${r.nguoi.ten}</dd><dt>Nơi yêu cầu</dt><dd>${r.nguon_link ? html`<a href="${r.nguon_link}" target="_blank" rel="noopener noreferrer">${r.nguon_ten}</a>` : r.nguon_ten}</dd><dt>Lúc yêu cầu</dt><dd class="so">${fmt.gio(r.luc)}</dd><dt>Hoàn thành</dt><dd class="so">${r.xong_luc ? `${fmt.gio(r.xong_luc)}, mất ${ycMat(r)}` : r.tt === 'xong' ? 'Đã lên cùng bản mới' : 'Chưa xong'}</dd></dl>
         <section><h3>${icon('viec')}Tiến trình</h3><ol class="yc-buoc">${r.tien_trinh.map(b => html`<li class="${ycXongBuoc(b) ? 'qua' : ''}"><span>${b.ten}</span><small class="mo so">${b.luc ? fmt.gio(b.luc) : ycXongBuoc(b) ? 'Xong' : 'Chưa làm'}</small></li>`)}</ol></section>
         ${[['xong', 'Kết quả thực hiện', r.ket_qua], ['canh', r.loai_vd ? `Vấn đề gặp phải: ${ten.loai_vd[r.loai_vd].toLowerCase()}` : 'Vấn đề gặp phải', r.van_de], ['dich', 'Giải pháp tối ưu', r.giai_phap]].map(([i, t, c]) => html`<section><h3>${icon(i)}${t}</h3><p>${c}</p></section>`)}
-        ${nguon ? html`<section><h3>${icon('kho')}Tham chiếu</h3>${nguon}</section>` : ''}${r.ban || r.ma ? html`<p class="mo">${[r.ban && `Bản ${r.ban}`, r.ma && `Mã ${r.ma}`].filter(Boolean).join(', ')}</p>` : ''}</div>` });
+        ${nguon ? html`<section><h3>${icon('kho')}Tham chiếu</h3>${nguon}</section>` : ''}${r.ban || r.ma ? html`<p class="mo">${[r.ban && `Bản ${r.ban}`, r.ma && `Mã ${r.ma}`].filter(Boolean).join(', ')}</p>` : ''}` };
     });
     /* Tải đúng phần đang lọc, đủ mọi trang. Ô bắt đầu bằng = + - @ thêm dấu nháy để Excel không hiểu là công thức */
     on(el, 'click', '[data-tai]', n => App.lam(n, async () => {

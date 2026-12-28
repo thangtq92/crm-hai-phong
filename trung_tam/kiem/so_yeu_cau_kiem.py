@@ -82,5 +82,7 @@ with May(8741) as m:
     class X:
         user, q = {'vai_he_thong': 'chu', 'ten_dang_nhap': 'quyetthang'}, {'moi': '100'}
     S.so_loi.BAN = '12345678'
+    from trung_tam import nen  # dòng sổ kèm ảnh nên đọc cả dữ liệu tạm
+    nen.DB_PATH = os.path.join(m.tam, 'trung-tam', 'crm.db')
     kt('đã lên máy chủ thì dòng chờ lên thành Xong', not any(d['tt'] == 'cho_len' for d in S.xem(X)['ds']) and all(b.get('luc') or b.get('xong') for d in S.xem(X)['ds'] if d['tt'] == 'xong' for b in d['tien_trinh']))
     kt('mức giữa thời gian làm tính đúng', S.thong_ke([{**MAU, 'loai_vd': ''}, {**MAU, 'loai_vd': '', 'xong_luc': '2026-12-28T12:00'}, {**MAU, 'loai_vd': '', 'xong_luc': '2026-12-28T10:20'}], '2026-12-28')['phut'] == 20)

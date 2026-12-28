@@ -40,7 +40,7 @@
   "loai_vd": "cho",
   "van_de": "Đường đưa bản cũ trên máy cá nhân chép đè lịch sử, sẽ làm mất các bản do máy chủ tự đưa lên.",
   "giai_phap": "Đường cũ nay lấy lịch sử trên máy chủ làm gốc trước khi ghi, hai bên lệch nhau thì dừng.",
-  "tt": "dang",
+  "tt": "xong",
   "ban": "3.84",
   "ma": "viec/tu-len-that",
   "tien_trinh": [
@@ -58,9 +58,10 @@
    },
    {
     "ten": "Chủ dự án bấm Bật tự đưa lên",
-    "luc": ""
+    "luc": "2026-12-29T01:36"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T01:36"
  },
  {
   "id": "may-2912-003",
@@ -179,6 +180,117 @@
    {
     "ten": "Xác nhận khóa chỉ đọc",
     "luc": "2026-12-29T01:29"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-008",
+  "luc": "2026-12-29T01:36",
+  "xong_luc": "2026-12-29T01:51",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "3.85",
+  "ma": "viec/sau-384",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "hoi": "Tôi đã bật. Kiểm máy chủ đã nhận, rồi theo dõi 3.85 tự lên",
+  "ket_qua": "Máy chủ nhận lệnh bật lúc 01:36. Bản 3.85 vào bản chính lúc 01:41, GitHub kiểm đạt lúc 01:50, máy chủ tự lên bản lúc 01:51, số liệu trước và sau khớp nhau.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Từ bản này máy chủ tự lấy bản mới từ GitHub, không cần máy cá nhân.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Máy chủ nhận lệnh bật",
+    "luc": "2026-12-29T01:36"
+   },
+   {
+    "ten": "GitHub kiểm đạt",
+    "luc": "2026-12-29T01:50"
+   },
+   {
+    "ten": "Máy chủ tự lên 3.85",
+    "luc": "2026-12-29T01:51"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-009",
+  "luc": "2026-12-29T01:37",
+  "xong_luc": "",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "",
+  "ma": "viec/anh-yeu-cau",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "hoi": "Làm luôn YC-76. Thêm ảnh vào Sổ yêu cầu ở nhánh riêng",
+  "ket_qua": "Ảnh trong tài liệu tự về đúng câu yêu cầu, thêm ảnh tay được ở cả hai thẻ. Lệnh gửi Claude ghi tên từng ảnh, có nút tải ảnh kèm mã việc.",
+  "loai_vd": "gioi_han",
+  "van_de": "Tệp tài liệu kèm ảnh nặng 12 MB, tải mất 12 tới 17 giây.",
+  "giai_phap": "Chữ vẫn đọc bản nhẹ nên mã YC cũ không đổi. Ảnh tải ở luồng nền, trình duyệt nén một lần rồi gửi lại.",
+  "tt": "cho_len",
+  "tien_trinh": [
+   {
+    "ten": "Làm và kiểm xong ở nhánh riêng",
+    "luc": "2026-12-29T01:54"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-76"
+  ]
+ },
+ {
+  "id": "may-2912-010",
+  "luc": "2026-12-29T01:41",
+  "xong_luc": "2026-12-29T01:42",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "",
+  "ma": "",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "hoi": "Còn các yêu cầu khác cũ thì sao",
+  "ket_qua": "Có 75 việc đã duyệt. Hai việc đã xong từ 3.82, mười việc là câu chat cũ không cần viết mã, còn lại chưa làm. Bảng đối chiếu nằm ở BAN-GIAO.md.",
+  "loai_vd": "",
+  "van_de": "Hai việc đã xong từ trước chưa ghi mã YC nên màn vẫn báo đang chờ.",
+  "giai_phap": "Đã gắn mã YC vào hai dòng đó, lên bản mới là tự sang Đã xong.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu 75 việc",
+    "luc": "2026-12-29T01:42"
+   }
+  ]
+ },
+ {
+  "id": "may-2912-011",
+  "luc": "2026-12-29T01:47",
+  "xong_luc": "2026-12-29T01:55",
+  "phien": "Code CRM Hải Phong Global",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên máy",
+  "ban": "",
+  "ma": "viec/anh-yeu-cau",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "hoi": "Đẩy phần đang làm lên GitHub để làm tiếp trên cloud",
+  "ket_qua": "Nhánh viec/anh-yeu-cau đã lên GitHub, kèm bảng đối chiếu. Phiên cloud nhận các việc còn lại.",
+  "loai_vd": "",
+  "van_de": "Hai phiên có thể làm trùng một việc.",
+  "giai_phap": "Phiên trên máy không bắt đầu việc nào khác trong danh sách đã duyệt.",
+  "tt": "xong",
+  "tien_trinh": [
+   {
+    "ten": "Đẩy nhánh lên GitHub",
+    "luc": "2026-12-29T01:55"
    }
   ]
  }

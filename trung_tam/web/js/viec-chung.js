@@ -50,10 +50,10 @@
     return html`${a.length ? html`<div class="vc-anh">${a.map((t, i) => html`<span><button type="button" data-xem-anh="${t.id}" aria-label="Xem ảnh ${i + 1}"><img src="${url(t.nd, true)}" alt="" loading="lazy"></button>${nut(t, `Xóa ảnh ${i + 1}`)}</span>`)}</div>` : ''}${l.length ? html`<ul class="vc-link">${l.map(t => html`<li>${icon('link')}<a href="${t.nd}" target="_blank" rel="noopener noreferrer nofollow" title="${t.nd}"><b>${t.ten || tenMien(t.nd)}</b><small>${t.nd}</small></a>${nut(t, 'Xóa link')}</li>`)}</ul>` : ''}`;
   };
 
-  /* Xem ảnh lớn. ds: [mã ảnh] */
-  const xemAnh = (ds, i = 0) => {
+  /* Xem ảnh lớn. ds: [mã ảnh]. noi(mã): đường dẫn ảnh, để trống là ảnh của giao việc */
+  const xemAnh = (ds, i = 0, noi = url) => {
     const d = document.createElement('dialog'); d.className = 'vc-xem'; d.setAttribute('aria-label', 'Xem ảnh');
-    const v = () => ve(d, html`<header><b>Ảnh ${i + 1}/${ds.length}</b><a class="nut-icon" href="${url(ds[i])}&tai=1" download aria-label="Tải ảnh" title="Tải ảnh">${icon('tai')}</a><button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header><div><img src="${url(ds[i])}" alt="Ảnh ${i + 1}">${ds.length > 1 ? html`<button type="button" data-qua="-1" aria-label="Ảnh trước">${icon('trai')}</button><button type="button" data-qua="1" aria-label="Ảnh sau">${icon('phai')}</button>` : ''}</div>`);
+    const v = () => ve(d, html`<header><b>Ảnh ${i + 1}/${ds.length}</b><a class="nut-icon" href="${noi(ds[i])}&tai=1" download aria-label="Tải ảnh" title="Tải ảnh">${icon('tai')}</a><button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header><div><img src="${noi(ds[i])}" alt="Ảnh ${i + 1}">${ds.length > 1 ? html`<button type="button" data-qua="-1" aria-label="Ảnh trước">${icon('trai')}</button><button type="button" data-qua="1" aria-label="Ảnh sau">${icon('phai')}</button>` : ''}</div>`);
     const qua = n => { i = (i + n + ds.length) % ds.length; v(); }; v(); document.body.append(d);
     on(d, 'click', '[data-dong]', () => d.close()); on(d, 'click', '[data-qua]', b => qua(+b.dataset.qua)); d.addEventListener('click', e => { if (e.target === d || e.target.matches('.vc-xem > div')) d.close(); });
     d.addEventListener('close', () => d.remove()); d.addEventListener('keydown', e => { if (ds.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key)) qua(e.key === 'ArrowLeft' ? -1 : 1); });
