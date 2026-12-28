@@ -35,7 +35,7 @@
   const ganNut = h => {
     h._gan = true; const tim = id => h._m.kq.find(k => k.id === +id), sau = f => { h.closest('dialog.keo')?.dong(); f(); };
     on(h, 'click', '[data-toi]', b => MT.chonMt(+b.dataset.toi)); on(h, 'click', '[data-viec]', b => MT.moViec(+b.dataset.viec));
-    on(h, 'click', '[data-nhap]', b => MT.nhapSo(tim(b.dataset.nhap))); on(h, 'click', '[data-giao-kq]', b => MT.giao({ kq_id: +b.dataset.giaoKq, ai: tim(b.dataset.giaoKq).ai?.id }));
+    on(h, 'click', '[data-nhap]', b => MT.nhapSo(tim(b.dataset.nhap))); on(h, 'click', '[data-giao-kq]', b => MT.giao({ kq_id: +b.dataset.giaoKq, kq_ten: tim(b.dataset.giaoKq).ten, ai: tim(b.dataset.giaoKq).ai?.id }));
     on(h, 'click', '[data-chia]', () => sau(() => MT.moDat(h._m.quy, null, { cha: h._m })));
     on(h, 'click', '[data-them-mt]', b => { const x = h._m; App.menu(b, [{ ten: 'Sửa mục tiêu', icon: 'sua', lam: () => sau(() => MT.moDat(x.quy, x)) }, { ten: 'Bỏ mục tiêu', icon: 'xoa', do: true, lam: async () => { if (await App.hoi(`Bỏ mục tiêu "${x.ten}"?`, { nut: 'Bỏ mục tiêu', nguy: true, giaiThich: 'Việc đã giao và các mục tiêu bên dưới vẫn còn, chuyển lên góp vào mục tiêu phía trên.' }) && await App.lam(null, () => api.post(U + '/bo', { id: x.id }), 'Đã bỏ mục tiêu')) sau(App.lamMoi); } }]); });
     on(h, 'click', '[data-xich]', async b => { const t = $('[data-xich-than]', b.closest('[data-k]')), mo = t.hidden; t.hidden = !mo; b.setAttribute('aria-expanded', String(mo)); if (!mo || t.childElementCount) return; ve(t, html`<p class="mo nho-chu">Đang so từng mắt xích…</p>`);

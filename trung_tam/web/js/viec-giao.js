@@ -3,7 +3,7 @@
 (() => {
   const { U } = MT.V, thu2 = n => congNgay(n, -((new Date(n + 'T00:00').getDay() + 6) % 7));
 
-  /* tu: { ai, kq_id, phong_id, cha: việc cha, tin: tin trong chat, mau: việc mẫu, ten, mo_ta, xong_khi, han, uu, sau: hàm nhận số phiếu vừa tạo, khi có thì màn gọi tự vẽ lại }. v: việc đang sửa */
+  /* tu: { ai, kq_id, kq_ten, phong_id, cha: việc cha, tin: tin trong chat, mau: việc mẫu, ten, mo_ta, xong_khi, han, uu, sau: hàm nhận số phiếu vừa tạo, khi có thì màn gọi tự vẽ lại }. v: việc đang sửa */
   MT.giao = async (tu = {}, v) => {
     let D; try { [D] = await Promise.all([api.get(U + '/giao'), App.viecChung()]); } catch (e) { return App.toast(e.message, 'loi'); }
     const { ai = 0, kq_id = 0, cha, tin, mau, phong_id } = tu, minh = App.me.id; let ng = D.nguoi, tep;
@@ -12,7 +12,8 @@
     const phoi = new Set((v?.phoi || []).map(n => String(n.id))), dsPhoi = [...ng.filter(n => n.id !== minh || phoi.has(String(n.id))), ...(v?.phoi || []).filter(n => !ng.some(i => i.id === n.id))].map(n => ({ k: String(n.id), ten: n.id === minh ? `${n.ten} (tôi)` : n.ten, phu: n.chuc, hinh: MT.mat(n) })), coPhoi = nhieu && dsPhoi.length > 0;
     const t6 = congNgay(thu2(D.nay), 4); let han0 = v?.han || (tu.han >= D.nay ? tu.han : '') || (mau ? congNgay(D.nay, mau.ngay) : t6 > D.nay ? t6 : congNgay(D.nay, 3)); /* mặc định thứ Sáu tuần này */
     const tran = cha && (cha.han > D.nay ? cha.han : D.nay); if (cha && han0 > tran) han0 = tran;
-    const chonKq = html`<select name="kq_id"><option value="">Việc thường ngày, không gắn mục tiêu</option>${v?.kq_id && !D.kq.some(k => k.id === v.kq_id) ? html`<option value="${v.kq_id}" selected>${v.kq_ten}</option>` : ''}${quy.flatMap(q => [...new Set(D.kq.filter(k => k.quy === q).map(k => k.mt_ten))].map(t => html`<optgroup label="${quy.length > 1 ? MT.chuQuy(q) + ': ' : ''}${t}">${D.kq.filter(k => k.quy === q && k.mt_ten === t).map(k => html`<option value="${k.id}" ${k.id === (v ? v.kq_id : kq_id) ? 'selected' : ''}>${k.ten}</option>`)}</optgroup>`))}</select>`;
+    const kqNgoai = [v, tu].find(i => i?.kq_id && !D.kq.some(k => k.id === i.kq_id)); /* kết quả của cả năm hay quý khác không nằm trong danh sách chọn, vẫn phải giữ */
+    const chonKq = html`<select name="kq_id"><option value="">Việc thường ngày, không gắn mục tiêu</option>${kqNgoai ? html`<option value="${kqNgoai.kq_id}" selected>${kqNgoai.kq_ten}</option>` : ''}${quy.flatMap(q => [...new Set(D.kq.filter(k => k.quy === q).map(k => k.mt_ten))].map(t => html`<optgroup label="${quy.length > 1 ? MT.chuQuy(q) + ': ' : ''}${t}">${D.kq.filter(k => k.quy === q && k.mt_ten === t).map(k => html`<option value="${k.id}" ${k.id === (v ? v.kq_id : kq_id) ? 'selected' : ''}>${k.ten}</option>`)}</optgroup>`))}</select>`;
     const dongMuc = (nd = '') => html`<div class="mt-con-o mt-muc-o"><i aria-hidden="true"></i><input name="muc_o" maxlength="200" value="${nd}" placeholder="Việc cần làm" aria-label="Việc cần làm" autocomplete="off" enterkeyhint="next"><button type="button" class="nut-icon" data-bo-con aria-label="Bỏ dòng này">${icon('dong')}</button></div>`;
     const dongCon = (c = {}) => html`<div class="mt-con-o mt-viec-con"><input name="con_ten" maxlength="120" value="${c.ten || ''}" placeholder="Tên việc con" aria-label="Tên việc con" autocomplete="off">${nhieu ? chon('con_ai', ng.map(n => [n.id, tenNg(n)]), '', { rong: c.vi_tri ? `Người phụ trách chính (mẫu: ${c.vi_tri})` : 'Người phụ trách chính', nhan: 'Người làm việc con' }) : ''}<button type="button" class="nut-icon" data-bo-con aria-label="Bỏ việc con này">${icon('dong')}</button></div>`;
     const dau = v || mau || tu, muc0 = mau?.muc || [];
@@ -27,7 +28,7 @@
         ${o('Thế nào là xong', html`<textarea name="xong_khi" maxlength="200" rows="2" placeholder="Điều nhìn vào là biết xong hay chưa">${dau.xong_khi || ''}</textarea>`, { ca: true, bat: true })}
         ${o('Mô tả, cách làm', html`<textarea name="mo_ta" maxlength="2000" rows="3" placeholder="Không bắt buộc">${dau.mo_ta || ''}</textarea>`, { ca: true })}
         ${v ? '' : html`<div class="ca mt-con-khoi"><span class="mt-con-dau mt-cach">Ảnh, link đính kèm</span><div data-tep></div></div>`}
-        ${cha ? '' : D.kq.length || v?.kq_id ? o('Giúp kết quả nào của mục tiêu', chonKq, { ca: true }) : ''}
+        ${cha ? '' : D.kq.length || kqNgoai ? o('Giúp kết quả nào của mục tiêu', chonKq, { ca: true }) : ''}
         <label class="cong-tac ca mt-ct"><input type="checkbox" name="uu" ${dau.uu ? 'checked' : ''}><span>Ưu tiên của tuần<small class="mo" data-uu></small></span></label>
         <label class="cong-tac ca mt-ct"><input type="checkbox" name="duyet" ${v ? v.duyet ? 'checked' : '' : 'checked'}><span data-duyet>Xong thì chờ duyệt<small class="mo"></small></span></label></div>`,
       luu: async f => {
