@@ -3,7 +3,7 @@ import json
 import re
 
 from . import du_an
-from .core import Loi, chuoi, doc_int, rows, sua
+from .core import Loi, bo_dau, chuoi, doc_int, rows, sua
 
 
 def danh_muc(db, ca_ngung=False):
@@ -91,6 +91,19 @@ def dong_tang(db, tang, chon=None):
 
 def ten_sp(db):
     return {r['ma']: r['ten'] or r['ma'] for r in db.execute('SELECT ma,ten FROM san_pham')}
+
+
+def ghep_ten(ten):
+    """Hàm đổi chữ người ta ghi (mã, tên, hoặc câu có tên) thành mã sản phẩm; không chỉ đúng một mã thì ''. ten = {mã: tên}."""
+    tim, nho = [(m, f' {bo_dau(m)} ', f' {bo_dau(t)} ') for m, t in ten.items()], {}
+
+    def ghep(chu):
+        if chu not in nho:
+            t = f' {bo_dau(chu)} '
+            co = [m for m, a, b in tim if t in (a, b)] or [m for m, a, b in tim if a in t or b in t]
+            nho[chu] = co[0] if len(co) == 1 else ''
+        return nho[chu]
+    return ghep
 
 
 def mo_ta(dong, ten):

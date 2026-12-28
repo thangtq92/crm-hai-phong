@@ -39,8 +39,18 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 | POST /api/don/tao | customer_id,goi,xa,xit,discount,ship,receiver,phone,address,pay('COD'/'Chuyển khoản'),eta,note,checklist[8 true] | {id}. Máy chủ tự lấy giá từ cài đặt và tự tính. Lỗi nếu: có rules.ly_do_chan_ban, thiếu mục checklist, không sản phẩm, giảm > tạm tính, sale giảm > giam_toi_da_sale. Xong: huy_viec goi/follow, dat_tu_dong 'Đã chốt đơn', tạo việc kind 'giao' tên 'Cập nhật giao hàng đơn #id' hạn eta, lưu solution nếu khách chưa có, ghi activity type 'don' |
 | POST /api/don/trang_thai | id,status,ngay (ngày nhận, khi Giao thành công; từ ngày tạo đơn đến hôm nay),reason (bắt buộc khi Hủy/Hoàn) | Chờ giao→Đang giao/Giao thành công/Hủy đơn; Đang giao→Giao thành công/Hủy đơn/Hoàn hàng; Giao thành công→Hoàn hàng. Giao thành công ⇒ rules.giao_thanh_cong; Đang giao ⇒ dat_tu_dong 'Đang giao hàng'; Hủy/Hoàn ⇒ huy_viec giao+cskh của đơn, dat_tu_dong. Ghi activity |
 | GET /api/su_co | tt | quản lý thấy hết, sale thấy của khách mình; {ds:[incidents+name,phone,user_name,assignee_name]} |
-| POST /api/su_co/tao | customer_id,product,lot,occurred,severity('Nhẹ'/'Vừa'/'Nặng'),description | chuyển quản lý phụ trách (quản lý active đầu tiên, ưu tiên không phải tài khoản mẫu); lưu prev_status; việc 'cho' goi/follow/cskh/khac của khách → 'tam_dung'; trạng thái 'Khiếu nại' (trừ khi dnc); việc 'su_co' cho người phụ trách hạn hôm nay. Mỗi khách chỉ một sự cố đang xử lý |
+| POST /api/su_co/tao | customer_id,product,lot (mã lô hoặc đợt nhập),occurred,severity('Nhẹ'/'Vừa'/'Nặng'),description,loai_loi? (một trong `loi_lo.LOAI`, lạ ⇒ 400) | chuyển quản lý phụ trách (quản lý active đầu tiên, ưu tiên không phải tài khoản mẫu); lưu prev_status; việc 'cho' goi/follow/cskh/khac của khách → 'tam_dung'; trạng thái 'Khiếu nại' (trừ khi dnc); việc 'su_co' cho người phụ trách hạn hôm nay. Mỗi khách chỉ một sự cố đang xử lý |
 | POST /api/su_co/xong | id,resolution | quản lý; việc su_co → xong; việc 'tam_dung' → cho; các mốc đã trôi qua chỉ giữ mốc gần nhất và dời về hôm nay; trả về prev_status (nếu là 'Khiếu nại' hoặc trống thì 'Đang CSKH'); dnc thì giữ nguyên |
+| GET /api/su_co/lo | product (tên sản phẩm) | {loai[], ds:[{lo, chu}]}: loại lỗi chọn được, lô đã ghi và ngày hàng về để gợi ý |
+| GET /api/su_co/so | bao? (1: chỉ nhóm phải báo),trang,moi_trang | quyền su_co_xong; không xem_het thì chỉ khách mình. {ds:[{khoa,ma,ten,loai,khach,so,nang,dang_mo,dau,cuoi,lo:[{lo,khach}],bao:null hoặc {khach,tu,den,lo},xu_ly:null hoặc {luc,nguoi,ghi_chu,them}}],tong,so_bao,so_nhom,nguong,ngay,xem} |
+| GET /api/su_co/so/khach | khoa,trang,moi_trang | quyền su_co_xong; {tong,ds:[customer_id,name,phone,lot,severity,status,created,occurred,description]} |
+| POST /api/su_co/so/xong | khoa,ghi_chu | quyền su_co_xong; tắt lời báo của nhóm, đủ `NGUONG` khách mới sau đó thì báo lại. Không đụng `dang_ban` |
+| GET /api/ban_giao | | quyền viec; {soan:{cho[],don[],hen[],tre_lau,du},nguoi:[{id,name,role}],nhan[],giao[],han,mo_khach}. Mục: {khoa,customer_id,task_id,order_id,hoi_id,viec,name,phone,dnc,don?,don_tt?,hang?,ca_truoc?} |
+| GET /api/ban_giao/so , /api/ban_giao/phieu | trang,moi_trang ; id | phiếu trước đây; phiếu của mình, xem_het thì cả đội. Số điện thoại chỉ có khi đang giữ ca, là người giao (trừ khách của ca trước mà mình chỉ giao tiếp), hoặc xem_het |
+| POST /api/ban_giao/giao | nhan_id,ghi_chu,muc:[{khoa,ghi_chu}] | chỉ nhận khoa có trong bản soạn của chính người gọi (khác ⇒ 409); mỗi người một phiếu chờ nhận. Trả {id} |
+| POST /api/ban_giao/nhan , /rut , /muc , /xong | id,nhan(bool),ly_do ; id ; id,kq ; id | người nhận nhận hoặc từ chối; người giao rút phiếu chờ; ghi đã làm một mục (vào lịch sử khách); kết thúc ca |
+| GET /api/bao_cao/mot_ma | ma,tu,den,owner | có một trong bc_san_pham, bc_doanh_so, cd_gia, don; {sp,ban,che,lai,ton,hoan,ads}, phần không có quyền thì null |
+| GET /api/bao_cao/mot_ma/chon | | {ds:[{ma,ten}]} để chọn sản phẩm |
 | GET /api/diem | user_id,tu,den | {ds:[scores+user_name,reviewer_name; points/comments là object], tb:[{user_id,name,so,diem_tb}] chỉ phiếu đã xếp loại}. Có trang thì thêm xep_loai {xếp loại: số phiếu trong kỳ}; loai=<một xếp loại> chỉ lọc ds và tong. Sale chỉ thấy của mình |
 | POST /api/diem/luu | id?,user_id,call_code,call_date,points{0..9:int},comments{0..9},violation,strength,improve,commitment | quản lý. Đủ 10 điểm và violation Có/Không mới xếp loại: Có⇒'Không đạt'; ≥90 'Xuất sắc'; ≥85 'Tốt'; ≥70 'Đạt'; còn lại 'Chưa đạt'. Trả {id,total,rank} |
 | POST /api/diem/xoa | id | quản lý |
@@ -194,6 +204,14 @@ Phần mềm quản lý khách và CSKH cho đội telesale An Cung (dầu gội
 
 ### crm/kich_ban.json
 `{buoc:[{buoc,tinh_huong,loi,thao_tac}], nhanh:{rung|kho|bet|gau|viem|bac:{ten,hoi:[câu],loi,giai_phap,an_toan}}, tu_choi:[{khach_noi,muc_tieu,loi,tiep}], chot:[{ten,khi,loi,dat}], follow:[{moc:int|null,ten,muc_tieu,loi,ghi}], cskh:[{moc:int|null,ten,muc_tieu,loi,ghi}], san_pham:[{ten,vai_tro,loi,cach_dung}], thuong_hieu:[{ten,noi_dung,loi}], combo:[{ten,goi,xa,xit}], cham_diem:[{ten,toi_da,chuan}], xep_loai:[{muc,ten,hanh_dong}]}`
+
+## Bàn giao ca, trang một sản phẩm, sổ khiếu nại (29/12)
+
+- **Bàn giao ca** (`ban_giao.py`, bảng `ban_giao`, `ban_giao_muc`, màn `ban-giao`). Không đổi `customers.owner_id` hay `tasks.owner_id`. Khách đang chờ: hội thoại chưa ai trả lời, việc gọi hôm nay hoặc trễ tới `GAN` ngày. Đơn kẹt: cần cứu, đang hoàn về, không sang được POS Cake, quá ngày hẹn giao. Lịch hẹn: việc có giờ hôm nay và ngày mai. Phiếu tự khép sau `HAN` giờ.
+- Người nhận không mở được hồ sơ khách của người khác. Dự án muốn cho mở đúng các khách trong phiếu tới hết ca thì đặt `"ban_giao_mo_khach": 1` ở mục `cai_dat` của du_an.json; mặc định 0.
+- **Một sản phẩm** (`mot_san_pham.py`, `api_mot_san_pham.py`, màn `mot-san-pham` khai `ngoaiMenu: true` nên không có trên menu, mở từ hộp xem sản phẩm và báo cáo Sản phẩm). Không có công thức riêng: đổi cách tính ở báo cáo gốc thì trang này đổi theo, trừ câu đếm hoàn ở `_hoan`, bài kiểm `mot_san_pham` so với gốc. Quảng cáo theo mã lấy ở `Luat.ads_ma`, dự án có nhóm quảng cáo riêng thì ghi đè cùng `quyen_ads_ma`, `man_ads_ma`.
+- **Sổ khiếu nại** (`loi_lo.py`, cột `incidents.loai_loi`, `incidents.ma`, bảng `loi_lo_xl`, màn `so-khieu-nai`). Từ `NGUONG` khách khác nhau, cùng sản phẩm, cùng loại lỗi, ghi trong `NGAY` ngày thì báo; lô chỉ để xem lỗi dồn vào đâu, không phải điều kiện báo. Loại Khác, chưa ghi loại, Nhiều sản phẩm thì không gom. Không tự tắt bán.
+- Chuông: loại `ban_giao`, `loi_lo` trong `bao_tin.py`; tới giờ hẹn thì người đang giữ ca cũng được nhắc.
 
 ## Sổ tính sẵn (`loi/crm/san_so.py`, 27/12)
 Để màn Đơn hàng, tìm khách và các báo cáo không phải đọc cả bảng mỗi lần mở, kết quả phân loại được ghi sẵn vào vài bảng phụ. Bảng phụ chỉ là bản tính lại được, xóa đi thì lần mở sau tự dựng.

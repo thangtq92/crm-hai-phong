@@ -104,6 +104,14 @@ class Luat(Chung):
         from . import toan_canh
         return toan_canh.ads_theo_nguoi(db, tu, den)
 
+    quyen_ads_ma, man_ads_ma = ('ms_ads',), 'phan-tich'
+
+    def ads_ma(self, db, ma, tu, den):
+        """Bằng dòng của mã này ở màn Phân tích Ads, xem theo mã."""
+        from . import ads
+        g = next((g for k, g in ads.gom(db, 'ma', tu, den).items() if (k or '').upper() == ma.upper()), None)
+        return dict(chi=g['chi'], dt=g['dt'], don=g['don'], camp=[]) if g else None
+
     def quang_cao(self, db, tu, den):
         from . import toan_canh
         return toan_canh.quang_cao(db, tu, den)

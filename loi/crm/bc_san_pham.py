@@ -212,16 +212,10 @@ def _su_co(x, k, ten, truoc=False):
     """{mã: số sự cố} xảy ra trong kỳ, theo người phụ trách khách. Chữ ghi không chỉ đúng một sản phẩm thì vào mã ''."""
     w, b = k.trong('i.occurred', truoc)
     s, a = k.cua('c.owner_id')
-    kq, tim = {}, [(m, f' {bo_dau(m)} ', f' {bo_dau(t)} ') for m, t in ten.items()]
-    nho = {}
-    for r in x.db.execute(f"""SELECT i.product, i.severity='Nặng' nang, i.status='Đang xử lý' mo FROM incidents i JOIN customers c ON c.id=i.customer_id
+    kq, ghep = {}, hang.ghep_ten(ten)
+    for r in x.db.execute(f"""SELECT i.product, i.ma, i.severity='Nặng' nang, i.status='Đang xử lý' mo FROM incidents i JOIN customers c ON c.id=i.customer_id
         WHERE {w}{s}""", [*b, *a]):
-        chu = r['product']
-        if chu not in nho:
-            t = f' {bo_dau(chu)} '
-            co = [m for m, a1, a2 in tim if t in (a1, a2)] or [m for m, a1, a2 in tim if a1 in t or a2 in t]
-            nho[chu] = co[0] if len(co) == 1 else ''
-        g = kq.setdefault(nho[chu], dict(so=0, nang=0, dang_mo=0))
+        g = kq.setdefault(ghep(r['ma'] or r['product']), dict(so=0, nang=0, dang_mo=0))
         g['so'] += 1
         g['nang'] += r['nang']
         g['dang_mo'] += r['mo']

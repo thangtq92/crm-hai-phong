@@ -1,0 +1,6 @@
+/* Trang một sản phẩm (js/mot-san-pham.js) và Sổ khiếu nại (js/so-khieu-nai.js) */
+.msp-ten { align-items: center; } .msp-ten h1 { overflow-wrap: anywhere; } .msp-ten p { margin: 0; } .msp-chon { flex: 0 1 260px; min-width: 0; } .trang-mot-san-pham .dai-so { margin: 14px 0; }
+.msp-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 16px; margin: 0 0 12px; } .msp-dl dt { color: var(--chu-mo); font-size: var(--chu-nho); } .msp-dl dd { margin: 0; font-size: 18px; font-weight: 650; }
+.msp-loi, .skn-ds { list-style: none; margin: 12px 0 0; padding: 0; } .msp-loi li, .skn-ds li { padding: 9px 0; border-top: 1px solid var(--vien); } .msp-loi p, .skn-ds p { margin: 0; overflow-wrap: anywhere; }
+.skn-bao { border-color: var(--do); } .skn-bao p { margin: 0 0 6px; } .skn-bao .nhom-nut { margin-top: 12px; flex-wrap: wrap; }
+@media (max-width: 860px) { .msp-chon { flex-basis: 100%; } .skn-bao .nhom-nut > * { flex: 1 1 100%; justify-content: center; } }

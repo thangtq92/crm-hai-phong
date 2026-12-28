@@ -6,7 +6,7 @@ Các nguyên tắc xuyên suốt:
 - Khách cũ nạp vào chưa ai chăm (trong_kho=1) thì không tự sinh việc. Có người liên hệ, lên đơn, thêm việc hoặc được giao thì ra kho (ra_kho).
 - Đơn đổi (loai='Đổi') không tính là một lần mua.
 """
-from . import cham_lai, du_an, quy_trinh, quyen
+from . import ban_giao, cham_lai, du_an, quy_trinh, quyen
 from .core import (KENH, KET_QUA, LY_DO, MOC_CSKH, MOC_FOLLOW, NGOAI_LE, PIPELINE, TU_DONG, Loi, bay_gio, cai_dat, chen,
                    chuoi, cong_ngay, doc_gio, doc_ngay, hom_nay, ngay_vn, one, rows, sua)
 from .doanh_so import nhap
@@ -26,7 +26,7 @@ CHUA_LICH = ("c.dnc=0 AND c.trong_kho=0 AND c.status NOT IN('Sai số','Không n
 def lay_khach(db, cid, user=None):
     """Lấy khách, kiểm quyền: sale chỉ thấy khách của mình."""
     c = one(db.execute('SELECT * FROM customers WHERE id=?', (cid,)))
-    if not c or (user and not quyen.co(user, 'xem_het') and c['owner_id'] != user['id']):
+    if not c or (user and not quyen.co(user, 'xem_het') and c['owner_id'] != user['id'] and not ban_giao.duoc_mo(db, c['id'], user['id'])):
         raise Loi('Không tìm thấy khách, hoặc khách do người khác phụ trách', 404)
     return c
 

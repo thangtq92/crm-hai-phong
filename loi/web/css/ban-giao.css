@@ -1,0 +1,12 @@
+/* Bàn giao ca (js/ban-giao.js) */
+.bg-cho { border-color: var(--vang-hp); }
+.bg-phan { margin: 14px 0 4px; font-size: 15px; } .bg-phan-dau { display: flex; align-items: end; justify-content: space-between; gap: 10px; } .bg-khoi > p { margin: 0; }
+.bg-ds { list-style: none; margin: 0; padding: 0; } .bg-muc { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--vien); } .bg-muc > input[type=checkbox] { flex: none; }
+.bg-chu { flex: 1; min-width: 0; } .bg-chu p { margin: 0; } .bg-ten { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; } .bg-chu small { display: block; overflow-wrap: anywhere; }
+.bg-chu .bg-dan { color: var(--vang); } .bg-chu .bg-kq { color: var(--tot); } .bg-da .bg-ten, .bg-da .bg-chu > p:first-of-type { opacity: .65; }
+.bg-nut { display: flex; gap: 8px; flex: none; } .bg-o-dan { flex: 0 1 260px; width: 260px; } .bg-tre { margin: 14px 0 0; }
+.bg-cuoi { margin-top: 18px; } .bg-gui { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 12px; }
+@media (max-width: 860px) {
+  .bg-muc { flex-wrap: wrap; } .bg-muc > input[type=checkbox] { align-self: flex-start; margin-top: 4px; min-height: 0; } .bg-chu { flex-basis: calc(100% - 40px); } .bg-o-dan { flex: 1 0 100%; width: 100%; }
+  .bg-nut { width: 100%; } .bg-nut > * { flex: 1; justify-content: center; } .bg-gui .nut { flex: 1; justify-content: center; }
+}

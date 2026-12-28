@@ -22,6 +22,8 @@ LOAI = {
     'khong_sang': ('Khách và đơn', 'Đơn chưa sang được POS Cake', 'POS Cake hoặc hãng vận chuyển báo lỗi', 'canh', 'do', 'gap', 'Người lên đơn', 0),
     'pos_lech': ('Khách và đơn', 'Đơn lệch với POS Cake để lâu', 'Quá 2 ngày chưa xử lý xong, mỗi ngày nhiều nhất một tin', 'hai_ben', 'vang', 'lam', 'Người xem được số cả đội và sửa được', 0),
     'chua_nhan': ('Khách và đơn', 'Khách chưa có ai nhận', 'Khách mới chờ quá 30 phút', 'khach', 'vang', 'lam', 'Người có quyền chia khách', 0),
+    'ban_giao': ('Khách và đơn', 'Phiếu bàn giao ca', 'Có phiếu chờ bạn nhận, hoặc phiếu bạn giao bị từ chối', 'hai_chieu', 'vang', 'lam', 'Người nhận ca, người giao ca', 0),
+    'loi_lo': ('Khách và đơn', 'Nhiều khách cùng báo một lỗi', 'Từ 3 khách cùng sản phẩm, cùng loại lỗi trong 7 ngày', 'canh', 'do', 'gap', 'Người kết thúc được sự cố và xem cả đội', 0),
     'phieu_cham': ('Khách và đơn', 'Có phiếu chấm cuộc gọi mới', '', 'diem', 'xanh', 'biet', 'Sale được chấm', 0),
     'camp': ('Quảng cáo', 'Camp nên tắt, camp đừng tắt vội', 'Tính lại mỗi khi có số mới', 'canh', 'do', 'gap', 'Người có quyền Tăng, tắt, lên camp', 0),
     'khoa_fb': ('Quảng cáo', 'Khóa Facebook hỏng, chạm giới hạn', 'Số quảng cáo ngừng cập nhật', 'khoa', 'do', 'gap', 'Người chạy quảng cáo, Chủ hệ thống', 0),
