@@ -13,7 +13,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
+from . import anh, cai_dat_ht, du_an, goi_thue, mk_yeu, nen, noi_rieng, ns_ho_so, ns_nen, ns_tu_ho_so, thong_bao
 from .nen import VAI, Loi, bam_mk, bay_gio, chen, chuoi, dung_mk, ghi, mk_can_doi, nhat_ky, one, route, rows, so_nguyen, sua
 
 MAY_NAY = ('127.0.0.1', '::1')
@@ -259,12 +259,12 @@ def _ns_toi(u):
 def toi(x):
     if not x.user:
         return {'user': None, 'can_cai': chua_cai(), 'tai_may_chu': tai_may(x), 'cong_ty': cai_dat_ht.lay()['ten_cty']} | ({'khach': True} if goi_thue.LA_KHACH else {})
-    from . import boi_canh, ns_xep_ca, so_yeu_cau, tro_ly
+    from . import boi_canh, noi_chuyen, ns_xep_ca, so_yeu_cau, tro_ly
     v = x.user['vai_he_thong']
     man = {'chu': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'du-an', 'nhan-su', 'khach-thue', 'nhat-ky', 'so-loi', 'suc-khoe', 'kiem-so', 'gui-tb', 'cai-dat-ht'], 'lanh_dao': ['tong-quan', 'van-phong', 'bo-nao', 'ban-do', 'suc-khoe', 'kiem-so', 'gui-tb'], 'ke_toan': ['tong-quan', 'van-phong', 'ban-do'], 'nhan_su': ['nhan-su', 'nhat-ky', 'gui-tb'], 'thanh_vien': []}[v]
     man = [*man, 'so-yeu-cau', 'phong-claude', 'lo-trinh'] if so_yeu_cau.duoc_xem(x.user) else man
     nhac = goi_thue.cau_nhac() if goi_thue.LA_KHACH and (v == 'chu' or goi_thue.goi()['chi_xem']) else ''
-    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': goi_thue.loc_man([*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *ns_nen.man(x.user), *ns_xep_ca.man(x.user)]), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
+    return {'user': {k: x.user[k] for k in ('id', 'ten', 'ten_dang_nhap', 'anh', 'gioi')} | {'vai': v, 'ten_vai': VAI[v], 'quyen': goi_thue.loc_man([*man, 'trang-toi', 'chon', 'muc-tieu', 'chat-nb', 'thong-bao', *noi_chuyen.man(x.user), *ns_nen.man(x.user), *ns_xep_ca.man(x.user)]), 'ns': _ns_toi(x.user), 'mk_it': cai_dat_ht.mk_it(v), 'tro_ly': tro_ly.la_bat(x.user['id']), 'canh': boi_canh.cua(x.user['id']), 'khach': goi_thue.LA_KHACH}, 'nhac': nhac, 'cong_ty': cai_dat_ht.lay()['ten_cty']}
 
 
 @route('GET', '/tt/api/cua-toi')
@@ -553,6 +553,7 @@ def dat_lai_mk(x):
     mk = mat_khau(x.body.get('mat_khau'), t['vai_he_thong'], t['ten_dang_nhap'], t['ten'])
     with ghi() as d:
         sua(d, 'tai_khoan', t['id'], dict(mk=mk))
+        noi_rieng.khoa_lai(d, t['id'])  # ghi chú nói chuyện riêng cũ chờ người kia xác nhận
         d.execute('DELETE FROM phien WHERE tai_khoan_id=?', (t['id'],))
         nhat_ky(x.user['id'], 'Đặt lại mật khẩu', t['ten'])
 

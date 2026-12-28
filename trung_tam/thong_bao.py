@@ -39,6 +39,7 @@ LOAI = {
     'mt_ra': ('Mục tiêu', 'Quá hạn rà mục tiêu tuần này', 'Mỗi tuần nhiều nhất một tin, gộp mọi mục tiêu bạn đứng tên', 'dich', 'vang', 'lam', 'Người chịu trách nhiệm mục tiêu', 0),
     'mt_duyet': ('Mục tiêu', 'Có đề xuất mục tiêu chờ bạn duyệt', '', 'dich', 'vang', 'lam', 'Chủ hệ thống, Giám đốc', 0),
     'mt_tin': ('Mục tiêu', 'Mục tiêu mới của bạn, đề xuất được duyệt, có người báo đỏ', '', 'dich', 'xanh', 'lam', 'Người đứng tên, người đề xuất, quản lý trực tiếp', 0),
+    'noi_chuyen': ('Việc được giao', 'Lịch nói chuyện riêng với quản lý, nhân viên', 'Khi hẹn, khi dời và sáng ngày hẹn. Không bao giờ kèm ghi chú', 'chat', 'xanh', 'lam', 'Hai người trong buổi hẹn', 0),
     'hoi_dap': ('Việc được giao', 'Hỏi lại, trả lời, xin lùi hạn', 'Về việc hoặc tin bạn gửi, bạn nhận', 'chat', 'xanh', 'lam', 'Người giao và người làm', 1),
     'gui_cham': ('Việc được giao', 'Tin gấp bạn gửi còn người chưa xem', 'Sau 30 phút, trong giờ làm', 'canh', 'do', 'gap', 'Người gửi tin', 0),
     'tro_ly': ('Việc được giao', 'Trợ lý nhắc việc giữa chiều', 'Mỗi ngày làm việc nhiều nhất một tin, gộp việc trễ, chưa nhận, tới hạn, thiếu kết quả', 'viec', 'vang', 'lam', 'Người giữ việc, khi Trợ lý được bật', 0),
@@ -141,7 +142,7 @@ def nhan_duoc(u):
     if n and n['cham']:
         kq += ['nhac_ca', 'diem_danh', 'khong_dung']
     if n:
-        kq.append('don_kq')
+        kq += ['don_kq', 'noi_chuyen']
     if N.la_hr(u) or n and N.cap_duoi(n['id']):
         kq.append('don_cho')
     if n:
@@ -371,11 +372,11 @@ def _don():
 
 
 def _vong():
-    from . import cho_khach, gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import cho_khach, gui_tin, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, len_ban.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, len_ban.soi, noi_chuyen.nhac):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

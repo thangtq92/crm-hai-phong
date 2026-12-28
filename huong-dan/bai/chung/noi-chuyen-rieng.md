@@ -1,0 +1,39 @@
+---
+ten: Nói chuyện riêng 15 phút với từng người
+hoi: Lâu rồi chưa ngồi riêng với từng người trong nhóm, bắt đầu nói từ đâu?
+tom: Hai tuần một lần, 15 phút. CRM soạn sẵn việc đã xong, chỗ vướng, lời khen, điều đã hứa lần trước. Trên CRM chỉ hai người trong buổi mở được ghi chú.
+ai: moi_nguoi, truong_nhom, quanly
+man: noi-chuyen
+tep: trung_tam/noi_chuyen.py, trung_tam/noi_rieng.py, trung_tam/web/js/noi-chuyen.js
+tiep: viec-duoc-giao, giao-viec-theo-muc-tieu
+tt: nhap
+---
+Buổi này để hỏi thăm, gỡ vướng và nhớ lời đã hứa. Không chấm điểm, không trừ điểm, không xếp hạng ai.
+
+## Quản lý hẹn
+
+1. Mở màn Nói chuyện riêng ở trang làm việc chung. Mục [[Người bạn quản lý]] có mọi người bạn trực tiếp quản lý.
+2. Bấm [[Hẹn]], chọn ngày và giờ. Người kia có chuông ngay.
+3. Bận thì một trong hai người bấm [[Dời lịch]].
+
+Sáng ngày hẹn, cả hai được nhắc.
+
+## Trong buổi
+
+Bên trái là phần [[CRM soạn sẵn]], tính từ lần nói chuyện trước. Chưa có lần nào thì tính {{trung_tam/noi_chuyen.py:CACH}} ngày gần đây. Đi từ trên xuống: điều đã hứa, việc đã xong, chỗ vướng, lời khen.
+
+Bên phải ghi điều cần nhớ. Mỗi điều hứa ghi rõ ai làm. Bấm [[Lưu ghi chú]].
+
+Xong thì bấm [[Đã nói chuyện]]. CRM gợi ý sẵn buổi sau, rơi vào ngày nghỉ thì dời tới ngày làm gần nhất.
+
+## Ai đọc được ghi chú
+
+- Trên CRM chỉ hai người trong buổi. Chủ hệ thống chỉ thấy lần nói chuyện gần nhất là ngày nào.
+- Đổi quản lý thì quản lý mới bắt đầu từ trang trắng. Ghi chú cũ vẫn ở với hai người cũ.
+- Có người đặt lại mật khẩu cho bạn thì ghi chú cũ tạm khóa, tới khi người còn lại hỏi trực tiếp bạn rồi bấm mở lại. Bạn tự đổi mật khẩu thì không bị khóa.
+
+:::luu-y
+Chữ được lưu trên máy chủ của công ty, nên người quản lý máy chủ vẫn có cách đọc. Đừng ghi mật khẩu vào đây.
+
+Ghi chú không nằm trong bản sao lưu. Máy chủ hỏng ổ đĩa thì không lấy lại được.
+:::

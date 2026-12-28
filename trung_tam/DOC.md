@@ -145,6 +145,15 @@ Công tắc `tin_tuc` trong `cai_dat_ht`, mặc định TẮT; tắt thì không
 - Giờ làm lấy từ ca của người đó (`tin_tuc.gio_lam`), chưa có hồ sơ thì theo ca đầu tiên.
 - Kiểm: `kiem/tin_tuc_kiem.py`, máy báo giả ở `kiem/tin_gia.py` (biến `HP_TIN_GIA`, chỉ có tác dụng khi `HP_NS_KIEM=1`).
 
+## Nói chuyện riêng (`noi_chuyen.py`, `noi_rieng.py`)
+Lịch 15 phút, hai tuần một lần, giữa quản lý trực tiếp và từng người. Lịch ở `crm.db` (`nc_cuoc`, gắn cứng hai id tài khoản lúc hẹn); ghi chú, lời hứa ở `du-lieu/trung-tam/noi-rieng.db`, CHỈ `noi_rieng.py` được mở.
+- Chỉ hai người trong buổi đọc, ghi được. `route()` luôn cho Chủ qua nên quyền xét trong hàm (`noi_rieng.cua_minh`); người ngoài nhận 404 y như mã bịa. Quản lý mới không thấy buổi, ghi chú, lời hứa cũ.
+- GET `/tt/api/noi-chuyen?trang=&moi=` → `{nay, phut, cach, chu, ql: {nguoi, gan, hen: {ma, ngay, gio}|null}|null, tong, ds}`; `/cu` các buổi đã xong của mình `{tong, ds: [{ma, hop, nguoi}]}`; `/buoi?ma=` → `{ma, ngay, gio, tt, hop, nay, ql, nv, soan, truoc, ke, khoa, nd, ban, hua}`. `soan`: `{tu, so_viec, viec, chat, vuong, khen}`, `vuong` hoặc `khen` là null khi chưa có bảng `viec_ngay_vuong`, `loi_khen`.
+- GET `/so`, chỉ Chủ hệ thống → `{tong, cach, ds: [{ten, phong, ten_ql, gan, co}]}`: có nói chuyện hay chưa, không mã buổi, không ngày hẹn tới.
+- POST `/hen {nv, ngay, gio}` (quản lý trực tiếp) hoặc `{ma, ngay, gio}` (một trong hai người dời) → `{ma}`; `/ghi {ma, nd, hua: [{id?, ai, nd}], ban}` → `{ban}`, 409 khi người kia vừa lưu trước; `/hua {id, xong}`; `/xong {ma, ngay, gio}` → `{ma}` buổi sau, ngày trống thì chưa hẹn; `/mo-khoa {ma}`.
+- Người khác đặt lại mật khẩu của ai thì ghi chú cũ của người đó khóa (`nc_khoa`), người còn lại trong buổi hỏi trực tiếp rồi bấm mở lại. Đường mới nào đặt mật khẩu thay người khác thì phải gọi `noi_rieng.khoa_lai(d, id)` trong cùng lần ghi.
+- `noi-rieng.db` cố ý không vào bản sao nào. Đây là chặn trong phần mềm, không mã hóa: ai mở được tệp trên máy chủ thì đọc được. Không chép chữ của kho này sang thông báo, nhật ký, câu báo lỗi, câu gửi AI; `noi_chuyen_kiem.py` gài chữ rồi dò mọi đường GET và mọi tệp.
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
