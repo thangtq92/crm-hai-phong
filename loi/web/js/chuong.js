@@ -47,7 +47,7 @@
     const ngay = s => s === homNay() ? 'Hôm nay' : s === congNgay(homNay(), -1) ? 'Hôm qua' : thuNgay(s);
     return ds.map(t => { const k = t.doc ? t.luc.slice(0, 10) : t.muc, dau = k !== cu; cu = k; return html`${dau ? html`<h3 class="tb-nhom ${t.doc ? 'da' : k}">${t.doc ? html`${ngay(k)}<small>Đã đọc</small>` : html`<span>${icon(HINH_MUC[k])}${MUC[k]}</span><small>${ds.filter(i => !i.doc && i.muc === k).length} tin</small>`}</h3>` : ''}${dong(t)}`; });
   };
-  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, lam: r.lam, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); if ('dd' in r) App.diemDanh?.(r.dd); };
+  const dat = r => { D = { ...D, chua: r.chua, gap: r.gap, lam: r.lam, moi: r.moi, ddHoi: r.dd_hoi }; luc = Date.now(); hien(); App.TB.khop?.(r); if ('dd' in r) App.diemDanh?.(r.dd); };
   /* Gắn cho mọi nơi có danh sách tin: lay() trả mảng tin đang hiện, sau() gọi khi có tin vừa đọc */
   const gan = (el, lay, sau) => {
     const tin = b => lay().find(t => t.id === +b.closest('[data-tin]').dataset.tin);

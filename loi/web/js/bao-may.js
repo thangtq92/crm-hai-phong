@@ -56,8 +56,9 @@
 
   /* Tin từ sw.js: có tin mới thì hỏi ngay, khỏi chờ nhịp; bấm vào thông báo thì mở đúng chỗ */
   navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.hp === 'moi') App.TB?.tai(); else if (e.data?.hp === 'mo' && /^\/(?!\/)/.test(e.data.mo)) location.assign(e.data.mo); });
-  /* Mở từ thông báo (?tb=<mã>): tin đó coi như đã đọc */
-  const tuTin = () => { const u = new URL(location.href), i = +u.searchParams.get('tb'); if (!i) return; u.searchParams.delete('tb'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); goi('tb/doc', { id: i }).then(r => App.TB?.dat(r)).catch(() => { }); };
+  /* Mở từ thông báo (?tb=<mã>): tin đó coi như đã đọc. Nhớ mã ngay lúc tải tệp vì Trung tâm dọn phần sau dấu ? trước khi gọi tới đây */
+  let tb = +new URL(location.href).searchParams.get('tb');
+  const tuTin = () => { const i = tb, u = new URL(location.href); if (!i) return; tb = 0; u.searchParams.delete('tb'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); goi('tb/doc', { id: i }).then(r => App.TB?.dat(r)).catch(() => { }); };
 
   /* ---------- Mời bật, mỗi máy một lần, Để sau thì bảy ngày nữa mới hỏi lại ---------- */
   const moi = () => {

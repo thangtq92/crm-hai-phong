@@ -1,6 +1,7 @@
-"""Kiểm hai chỗ từng báo sai, chạy đúng tệp thật trong node với trang giả:
+"""Kiểm ba chỗ từng báo sai, chạy đúng tệp thật trong node với trang giả:
 - loi/web/js/viec.js: kết quả gọi chưa lưu được (409) thì không mở lên đơn, đóng hộp chỉ tải lại màn.
 - trung_tam/web/js/doi-tac.js: cổng đang tắt thì nói cổng tắt, không đổ lỗi cho link mời.
+- loi/web/js/bao-may.js, chuong.js, trung_tam/web/js/thong-bao.js: danh sách thông báo khớp số trên chuông, mở từ thông báo màn hình thì tin thành đã đọc.
 Chạy: python -X utf8 -B trung_tam/kiem/bao_dung_kiem.py"""
 import json
 import os
@@ -62,19 +63,42 @@ const cong = async (hash, may) => {
   return { tieu: (chu.match(/<h2>(.*?)<\/h2>/) || [])[1], chu: chu.replace(/<[^>]+>/g, ' '), goi };
 };
 
+/* ---------- Thông báo của tôi ---------- */
+const chuong = async () => {
+  const hoi = [], gui = [], hen = [], kq = { ve: 0 }, el = Object.assign(rong(), { isConnected: true });
+  const loc = { href: 'http://may/?o=1&tb=5#thong-bao', pathname: '/', search: '?o=1&tb=5', hash: '#thong-bao' };
+  const tra = { ds: [], tong: 12, chua: 12, gap: 0, lam: 12, moi: null };
+  const goi = async (d, o) => { hoi.push([d, o]); return { ...tra, ds: o?.trang === 2 ? [{ id: 1, luc: '2026-12-28T08:00:00', doc: '', muc: 'lam', tieu: 'Tin', duong: '' }] : [] }; };
+  let khai; const App = Object.assign(rong(), { me: { id: 5 }, page: (id, p) => { khai = p; }, lamMoi: () => { kq.ve++; } });
+  const doc = Object.assign(rong(), { hidden: false, title: '', documentElement: { dataset: { ma: 'tt' } } });
+  const w = { console, App, api: { get: goi, _goi: goi, post: async (d, o) => { gui.push([d, o]); return tra; } }, document: doc, location: loc, history: { replaceState(a, b, u) { loc.href = 'http://may' + u; } }, navigator: { userAgent: '' }, localStorage: { getItem: () => null, setItem() { } },
+    $: s => s === 'dialog[open],.menu' ? null : s === '[data-than]' ? el : rong(), $$: () => [], on() { }, ve() { }, html: () => '', icon: () => '', An: class { }, soDong: () => 10, phanTrang: () => '', trong: () => '', homNay: () => '2026-12-28', dienThoai: () => false, mangYeu: () => false, MutationObserver: class { observe() { } },
+    addEventListener() { }, matchMedia: () => ({ matches: false, addEventListener() { } }), setTimeout: f => { hen.push(f); }, setInterval() { }, clearTimeout() { }, URL, URLSearchParams, Date, Object, JSON, Promise, Error, String, Math, Set };
+  w.window = w; const ctx = vm.createContext(w), nap = i => vm.runInContext(fs.readFileSync(process.argv[i], 'utf8'), ctx);
+  nap(4); nap(5);
+  loc.href = 'http://may/?o=1#thong-bao'; /* Trung tâm dọn địa chỉ trước khi gọi chuông */
+  App.BM.vao(); await nghi(); kq.doc = gui.filter(g => g[0].endsWith('tb/doc')).map(g => g[1]);
+  App.BM.vao(); await nghi(); kq.docLai = gui.filter(g => g[0].endsWith('tb/doc')).length;
+  nap(6); await khai.render(rong(), { loc: 'chua', trang: '3' }); kq.trang = hoi.filter(h => h[1]?.trang).map(h => h[1].trang);
+  const bao = (chua, an = false) => { hen.length = 0; kq.ve = 0; doc.hidden = an; App.TB.dat({ ...tra, chua }); hen.forEach(f => f()); return kq.ve; };
+  kq.bot = bao(11); kq.bang = bao(12); kq.an = bao(11, true); el.isConnected = false; kq.roi = bao(11);
+  return kq;
+};
+
 (async () => {
   const CU = [409, 'Việc này đã được xử lý hoặc đã hủy'], CHAY = [409, 'Lượt lưu trước vẫn đang chạy'], HONG = [500, 'Phần mềm gặp lỗi'];
   const TAT = () => [404, { loi: 'Cổng đối tác chưa mở' }], mo = kq => u => u.endsWith('/toi') ? [200, { user: null, du_an: [] }] : kq;
   const ra = {
     luu: await ghi([null]), chot: await ghi([null], { chot: true }), chotCu: await ghi([CU], { chot: true }), chotChay: await ghi([CHAY], { chot: true }), chotLai: await ghi([CHAY, null], { chot: true }), cu: await ghi([CU]), hong: await ghi([HONG]),
     ngay: await ghi([null], { ngay: true }), ngayCu: await ghi([CU], { ngay: true }), ngayHong: await ghi([HONG], { ngay: true }),
-    tatMoi: await cong('#moi=abc', TAT), tat: await cong('', TAT), linkHong: await cong('#moi=abc', mo([404, { loi: 'Link đã hết hạn' }])), loiMay: await cong('#moi=abc', mo([500, { loi: 'Máy bận' }])), vao: await cong('', mo([200, {}])),
+    tatMoi: await cong('#moi=abc', TAT), tat: await cong('', TAT), linkHong: await cong('#moi=abc', mo([404, { loi: 'Link đã hết hạn' }])), loiMay: await cong('#moi=abc', mo([500, { loi: 'Máy bận' }])), vao: await cong('', mo([200, {}])), chuong: await chuong(),
   };
   console.log(JSON.stringify(ra));
 })().catch(e => { console.error(e); process.exit(1); });
 """
-r = subprocess.run(['node', '-', os.path.join(GOC, 'loi', 'web', 'js', 'viec.js'), os.path.join(GOC, 'trung_tam', 'web', 'js', 'doi-tac.js')], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
-kt('chạy được hai tệp trong node', r.returncode == 0 and r.stdout.strip(), r.stderr)
+TEP = ('loi/web/js/viec.js', 'trung_tam/web/js/doi-tac.js', 'loi/web/js/bao-may.js', 'loi/web/js/chuong.js', 'trung_tam/web/js/thong-bao.js')
+r = subprocess.run(['node', '-', *(os.path.join(GOC, *t.split('/')) for t in TEP)], input=GIA, capture_output=True, text=True, encoding='utf-8', timeout=60)
+kt('chạy được các tệp trong node', r.returncode == 0 and r.stdout.strip(), r.stderr)
 if not sai:
     k = json.loads(r.stdout)
     kt('lưu được thì tải lại màn, không mở lên đơn', (k['luu']['taoDon'], k['luu']['taiLai']) == (0, 1), k['luu'])
@@ -92,5 +116,10 @@ if not sai:
     kt('cổng mở mà link hết hạn: nói link không dùng được', k['linkHong']['tieu'] == 'Link này không dùng được' and 'Link đã hết hạn' in k['linkHong']['chu'], k['linkHong'])
     kt('máy chủ lỗi: không nói link hỏng hay cổng tắt', k['loiMay']['tieu'] == 'Chưa mở được lời mời', k['loiMay'])
     kt('cổng mở: hiện đăng nhập', k['vao']['tieu'] == 'Đăng nhập', k['vao'])
+    c = k['chuong']
+    kt('mở từ thông báo màn hình: tin thành đã đọc dù địa chỉ đã bị dọn, chỉ một lần', c['doc'] == [{'id': 5}] and c['docLai'] == 1, c)
+    kt('trang không còn tin mà bộ lọc còn tin: lùi về trang cuối, không báo đã đọc hết', c['trang'] == [3, 2], c)
+    kt('tin đã đọc ở nơi khác: danh sách vẽ lại một lần cho khớp chuông', c['bot'] == 1, c)
+    kt('số không giảm, thẻ đang ẩn, đã sang màn khác: không vẽ lại', (c['bang'], c['an'], c['roi']) == (0, 0, 0), c)
 print(f'bao_dung_kiem.py: {so - len(sai)}/{so} đạt')
 sys.exit(bool(sai))
