@@ -89,6 +89,7 @@ bo_kiem.append(('Nhân sự: nhắc khi lâu không thao tác', B, r'trung_tam\k
 bo_kiem.append(('Báo ra màn hình khi đã đóng CRM', B, r'trung_tam\kiem\day_may_kiem.py', [], 0))
 bo_kiem.append(('Bản đồ bộ não', B, r'trung_tam\kiem\bo_nao_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu', B, r'trung_tam\kiem\so_yeu_cau_kiem.py', [], 0))
+bo_kiem.append(('Lộ trình phần mềm', B, r'trung_tam\kiem\lo_trinh_kiem.py', [], 0))
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Ảnh trong Sổ yêu cầu', B, r'trung_tam\kiem\yc_anh_kiem.py', [], 0))
