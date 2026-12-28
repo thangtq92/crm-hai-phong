@@ -202,6 +202,8 @@ def nhan(x):
     if dang_mo_may(loai):
         return {'ok': True}
     man, duong = re.sub(r'[^a-z0-9-]', '', chuoi(b.get('man'), 40)), re.sub(r'\d+', '#', re.sub(r'[^\w/#.-]', '', chuoi(b.get('duong'), 80)))
+    if '/hoi-tham' in duong:  # sổ này nhớ ai gặp lỗi: gửi phiếu hỏi thăm bị rớt mạng mà ghi vào là lộ người trả lời
+        return {'ok': True}
     ham = re.sub(r' ?\(.*', '', dau[0]) if dau else ''
     try:
         lan = min(max(int(b.get('lan') or 1), 1), 1000)

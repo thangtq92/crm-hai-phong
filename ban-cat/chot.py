@@ -97,6 +97,7 @@ bo_kiem.append(('Khách nhắn chưa ai trả lời', B, r'trung_tam\kiem\cho_kh
 bo_kiem.append(('Nói chuyện riêng', B, r'trung_tam\kiem\noi_chuyen_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu', B, r'trung_tam\kiem\so_yeu_cau_kiem.py', [], 0))
 bo_kiem.append(('Lộ trình phần mềm', B, r'trung_tam\kiem\lo_trinh_kiem.py', [], 0))
+bo_kiem.append(('Hỏi thăm giữ kín người trả lời', B, r'trung_tam\kiem\hoi_tham_kiem.py', [], 0))
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Phòng Claude', B, r'trung_tam\kiem\phong_claude_kiem.py', [], 0))

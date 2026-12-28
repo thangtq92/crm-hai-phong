@@ -47,6 +47,7 @@
       /* Quản lý xem số công ty; có bán hàng thì đổi qua lại được */
       const coMinh = D.so && !D.mau && (D.so.tien || D.so.viec_nay || D.so.qua_han || D.so.khach), xemCty = D.cty && !(q.xem === 'toi' && D.so), s = xemCty ? D.cty : D.so, hong = D.du_an.filter(d => d.loi);
       ve(el, html`${bia(D)}
+        <div data-hoi-tham></div>
         <div class="tto-dau"><h2>${k === 'nay' ? 'Hôm nay' : k === 'thang' ? 'Tháng này' : '7 ngày qua'}${D.mau ? App.nhanMau : ''}</h2>
           ${D.cty && D.so && (coMinh || q.xem === 'toi') ? html`<div class="tab" role="group" aria-label="Xem số của ai">${[['', 'Công ty'], ['toi', 'Của tôi']].map(([v, t]) => html`<button type="button" data-xem="${v}" aria-pressed="${String((q.xem || '') === v)}">${t}</button>`)}</div>` : ''}
           <div class="tab" role="group" aria-label="Kỳ xem">${KY.map(([v, t]) => html`<button type="button" data-ky="${v}" aria-pressed="${String(v === k)}">${t}</button>`)}</div>${App.me.tro_ly ? html`<button type="button" class="nut" data-hoi-dung>Hỏi cách dùng</button>` : ''}</div>
@@ -62,6 +63,7 @@
       on(el, 'click', '[data-doi]', () => { nhich++; const c = cauNay(D.cham_ngon); ve($('[data-cau]', el), veCau(c)); $('[data-bia]', el).style.cssText = anhCau(c); });
       on(el, 'click', '[data-viec]', async b => { await taiMan('muc-tieu'); MT.moViec(+b.dataset.viec); });
       const viec = coViec && api.get('/tt/api/viec/toi').then(V => { { const c = $('.tm-the.cho', el); if (c) c.outerHTML = String(theViec(V)); } }).catch(e => { const c = $('.tm-the.cho p', el); if (c) c.textContent = 'Chưa lấy được việc. ' + e.message; });
+      if (D.hoi_tham) taiJs('/tt/js/hoi-tham.js').then(() => App.hoiTham($('[data-hoi-tham]', el))).catch(() => { });
       const khen = taiJs('/tt/js/loi-khen.js').then(() => App.khenCuaToi($('[data-khen]', el))).catch(() => { }); /* thiếu phần này thì trang vẫn dùng được */
       /* Màn vẽ xong mới gắn vào trang: chờ các phần này tối đa 0,5 giây cho đỡ nháy, lâu hơn thì hiện sau */
       await Promise.race([Promise.all([viec, khen, App.vinhDanh($('[data-vinh-danh]', el))]), new Promise(r => setTimeout(r, 500))]);

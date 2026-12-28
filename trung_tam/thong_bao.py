@@ -59,6 +59,7 @@ LOAI = {
     'phieu_luong': ('Nhân sự', 'Có phiếu lương mới', 'Không ghi số tiền trong thông báo', 'tien', 'tot', 'biet', 'Người có tên trong bảng lương', 0),
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
+    'hoi_tham': ('Nhân sự', 'Kết quả hỏi thăm, nhắc đăng việc sẽ đổi', 'Không bao giờ báo ai đã trả lời', 'chat', 'vang', 'lam', 'Chủ hệ thống, Giám đốc', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
     'cho_ca': ('Tổng kết', 'Khách nhắn bị bỏ sót theo ca', 'Một tin mỗi ngày, sau khi ca cuối kết thúc', 'chat', 'xanh', 'biet', 'Người có quyền chia khách, Chủ hệ thống', 0),
     'bao_sang': ('Tổng kết', 'Báo cáo sáng: việc cần quyết', 'Từ 7:30 ngày làm việc, nhiều nhất 3 việc', 'bieudo', 'vang', 'lam', 'Chủ hệ thống, Giám đốc, khi Chủ hệ thống đã bật tự gửi', 0),
@@ -375,11 +376,11 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, gui_tin, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi
+    from . import bao_cao_sang, cho_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, viec_ngay.nhac, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, cho_khach.cuoi_ngay, bao_cao_sang.soi, len_ban.soi, noi_chuyen.nhac, hoi_tham.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

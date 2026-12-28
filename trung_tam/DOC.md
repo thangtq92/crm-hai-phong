@@ -161,6 +161,14 @@ Lịch 15 phút, hai tuần một lần, giữa quản lý trực tiếp và t�
 - Người khác đặt lại mật khẩu của ai thì ghi chú cũ của người đó khóa (`nc_khoa`), người còn lại trong buổi hỏi trực tiếp rồi bấm mở lại. Đường mới nào đặt mật khẩu thay người khác thì phải gọi `noi_rieng.khoa_lai(d, id)` trong cùng lần ghi.
 - `noi-rieng.db` cố ý không vào bản sao nào. Đây là chặn trong phần mềm, không mã hóa: ai mở được tệp trên máy chủ thì đọc được. Không chép chữ của kho này sang thông báo, nhật ký, câu báo lỗi, câu gửi AI; `noi_chuyen_kiem.py` gài chữ rồi dò mọi đường GET và mọi tệp.
 
+## Hỏi thăm hằng tháng (mã `hoi_tham.py`, `web/js/hoi-tham.js`)
+Mặc định tắt, khóa `hoi_tham` trong cài đặt hệ thống. Cách giữ kín người trả lời và phần không che được ghi ở đầu `hoi_tham.py`, đọc trước khi sửa.
+- `GET /tt/api/hoi-tham` → `{bat: false}` khi tắt; khi bật `{bat, ql, nguong, nay, dot: {thang, den, da} | null, cuoi: <đợt> | null, cau?: [[câu, nhãn 1, nhãn 5]], chua_mo?: vì sao chưa mở được đợt mới, rỗng là mở được}`. `da` chỉ nói về người hỏi. Đang mở thì không có số phiếu, kể cả với Chủ hệ thống.
+- `<đợt>` = `{id, thang, den, so, tb: [3 số], viec, viec_ngay, han}`, chỉ có khi đợt đã đóng. `so = 0`: chưa đủ 5 người, không nói có mấy người. `han` rỗng khi không còn chờ đăng việc.
+- `GET /tt/api/hoi-tham/ds?trang=` → `{ds: [<đợt>], tong, moi, cau, ql}`, nhân viên nào cũng xem được; `ql`: người gọi có được đọc góp ý không. `GET /tt/api/hoi-tham/gop-y?dot=&trang=` (Chủ hệ thống, Giám đốc) → `{ds: [chữ], tong, moi}`, 404 khi đợt chưa đóng hoặc không đủ người.
+- `POST /tt/api/hoi-tham/gui` `{diem: [3 số nguyên 1 tới 5], gop_y}`: nhân viên, mỗi đợt một lần (409 nếu gửi lại). Không ghi nhật ký, không vào số đo tốc độ, Sổ lỗi, thống kê sử dụng.
+- `POST /tt/api/hoi-tham/mo`, `POST /tt/api/hoi-tham/viec` `{dot, viec: 10 tới 300 chữ}` (Chủ hệ thống, Giám đốc). `POST /tt/api/hoi-tham/bat` `{bat}` (Chủ hệ thống).
+
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
