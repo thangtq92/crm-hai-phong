@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import sqlite3
+import socket
 import statistics
 import subprocess
 import sys
@@ -18,7 +19,14 @@ import tempfile
 import time
 
 DAY = os.path.dirname(os.path.abspath(__file__))
-CONG = int(sys.argv[1]) if len(sys.argv) > 1 else 8701
+def cong_trong():
+    """Cổng đang trống: hai người cùng chạy bài kiểm này thì không vào nhầm máy chủ của nhau."""
+    with socket.socket() as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+
+CONG = int(sys.argv[1]) if len(sys.argv) > 1 else cong_trong()
 _sai, _so = [], 0
 
 
@@ -178,7 +186,7 @@ def main():
         song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', con and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', len(con) >= 3 and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -212,13 +220,15 @@ def nang_cap():
 
 
 def pid_con(cha):
+    """Tiến trình các dự án. Tiến trình rút gọn mã (ra_ma.py) chạy một lượt rồi tự thôi, không phải dự án nên bỏ ra."""
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
-    for _ in range(3):  # máy bận thì Windows có lúc trả về rỗng
-        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}").ProcessId'], capture_output=True, text=True, errors='replace')
+    for lan in range(10):  # máy bận thì Windows có lúc trả về rỗng: chờ dài dần rồi hỏi lại
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}" | Where-Object {{ $_.CommandLine -notlike "*ra_ma.py*" }}).ProcessId'], capture_output=True, text=True, errors='replace')
         if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
             return con
         print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
+        time.sleep(min(lan + 1, 4))
     return []
 
 
