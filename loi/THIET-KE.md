@@ -18,6 +18,11 @@
 - Bảng: thêm lớp `the` vào `.bang`; mỗi `td` có `data-nhan="Tên cột"`, `td.dau-the` (tiêu đề thẻ), `td.goc-the` (góc phải trên, thường là trạng thái), `td.ca-dong`, `td.bo-dd` (ẩn trên điện thoại). Điện thoại chỉ giữ 3–5 mẩu tin quan trọng mỗi thẻ.
 - Thanh lọc `.loc`, `.tab` tự vuốt ngang.
 
+## Bộ lọc và thanh công cụ
+- `js/loc-hinh.js` tự gắn hình cho mọi ô chọn nằm trong thanh lọc hoặc hộp lọc và mở danh sách có hình. Màn chỉ việc viết `chon(...)` như cũ, đặt `nhan` cho đúng nghĩa vì hình đoán theo nhãn. Không muốn có hình: `data-khong-hinh`. Ô nằm ngoài thanh quen thuộc: `data-co-hinh`.
+- Kênh, hãng, trạng thái mới chưa có hình đúng thì thêm một dòng vào bảng KENH, HANG, TT ở đầu tệp, không làm riêng ở màn. Nơi khác cần hình: `App.hinhLoc(nhãn, chữ, giá trị)`. Màn không có `App.meta.users` thì báo người bằng `App.bietNguoi([{ten, anh, gioi}])`.
+- `css/loc-hinh.css` giữ bốn số chung của mọi thanh: cao 38px (điện thoại 44px), cách nhau 8px, cách phần dưới 12px, ô chọn rộng 210px. Màn không đặt lại.
+
 ## Tấm số có hình (mẫu: màn Khai thác khách)
 - `js/tam.js` + `css/tam.css`: `Tam.nhom` ô lọc có màu thay dãy tab chữ, `Tam.tien` một con số chính trên tấm xanh đậm, `Tam.cot / dai / hang / vong` mỗi tấm một hình, `Tam.luoi` xếp tấm. Bấm vào hình là lọc danh sách.
 - Hình phải trả lời câu người dùng hỏi khi mở màn. Số trên hình cùng điều kiện lọc, cùng phạm vi quyền với danh sách. Chưa có số thì ẩn tấm.

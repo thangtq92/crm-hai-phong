@@ -5,7 +5,8 @@ tom: Mở Việc hôm nay, làm từ trên xuống, ghi kết quả ngay sau m�
 ai: sale, cskh, truong_nhom
 man: viec, dashboard
 tep: loi/web/js/viec.js, loi/web/js/tro-ly.js, loi/web/js/dashboard.js, loi/web/js/khoi-dong.js, loi/crm/rules.py, loi/web/js/huong-dan.js, loi/web/js/noi-lai.js
-tiep: ban-giao-ca, goi-khach-voi-tro-ly, khach-khong-nghe-may
+tiep: ban-giao-ca, goi-khach-voi-tro-ly, loi/web/js/noi-lai.js, loi/web/js/loc-hinh.js
+tiep: goi-khach-voi-tro-ly, khach-khong-nghe-may
 ---
 CRM không bắt bạn nhớ ai cần gọi. Mỗi khách còn chăm được luôn có một việc tiếp theo, tới ngày thì việc đó hiện ở màn Việc hôm nay.
 
@@ -58,6 +59,10 @@ Dưới cùng màn hình là các màn hay dùng, [[Chat]], nút dấu cộng v�
 
 - Nút dấu cộng ở giữa để thêm nhanh: lên đơn, thêm khách, thêm việc, tìm khách để gọi. Đang ở màn nào cũng bấm được. Vai chỉ xem thì không có nút này.
 - [[Thêm]] mở toàn bộ các màn còn lại.
+
+## Chọn trong bộ lọc
+
+Mỗi lựa chọn có hình đi kèm: ảnh nhân viên, huy hiệu kênh và hãng vận chuyển, biểu tượng trạng thái. Bấm vào ô để mở danh sách. Danh sách dài thì có ô [[Tìm nhanh]] ở trên cùng, gõ vài chữ không dấu cũng ra.
 
 ## Đang làm thì hiện dải "tự nối lại"
 

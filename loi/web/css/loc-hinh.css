@@ -1,0 +1,49 @@
+/* Hình trong bộ lọc và luật xếp chung của mọi thanh công cụ. Mã ở js/loc-hinh.js.
+   Một thanh công cụ ở màn nào cũng vậy: mọi món cao bằng nhau (--cao-loc), cách nhau 8px, cách phần dưới 12px, ô chọn rộng bằng nhau. Màn không tự đặt lại bốn số này. */
+:root { --cao-loc: 38px; }
+
+/* Hình nằm trong ô. Ghi !important vì nhiều màn đặt riêng lề và nền của ô chọn; hình và mũi tên phải luôn đúng chỗ */
+select.co-hinh { padding-left: 38px !important; padding-right: 26px !important; background-image: var(--lh), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23586680' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-size: 22px 22px, 12px 12px !important; background-position: left 9px center, right 9px center !important; cursor: pointer; }
+.co-hinh-nut { background-image: var(--lh) !important; background-repeat: no-repeat !important; background-size: 20px 20px !important; background-position: left 9px center !important; padding-left: 35px !important; }
+.lh-hinh { width: 24px; height: 24px; flex: none; }
+.cot-ds .lh-hinh { width: 20px; height: 20px; }
+
+/* Danh sách chọn */
+.lh-ds { max-width: min(380px, calc(100vw - 16px)); overflow: hidden; } .lh-ds:popover-open { display: flex; flex-direction: column; }
+.lh-ten { display: none; }
+.lh-cac { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.lh-cac button { padding: 5px 10px 5px 8px; } .lh-cac button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; } .lh-cac button[aria-selected=true] { background: var(--chinh-nhat); font-weight: 650; } .lh-cac button .icon { color: var(--chinh); }
+.lh-cac small { display: block; padding: 8px 8px 2px; color: var(--chu-mo); font-weight: 600; }
+.lh-tim { position: relative; display: block; flex: none; margin-bottom: 6px; } .lh-tim .icon { position: absolute; left: 10px; top: calc(50% - 9px); } .lh-tim input { padding-left: 34px; }
+.lh-khong { padding: 10px; color: var(--chu-mo); }
+
+/* Thanh công cụ */
+.trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .don-loc, .don-thanh, .lich-thanh, .tien-trinh-loc, .tc-dau, .ns-thang, .mt-thanh-cu) { gap: 8px; align-items: center; }
+.trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .lich-thanh, .mt-thanh-cu) { margin-bottom: 12px; }
+.trang :is(.loc, .don-loc, .don-thanh, .tien-trinh-dau) :is(.loc, .thanh-ky) { margin-bottom: 0; }
+.trang :is(.loc, .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .khach-cong-cu, .don-loc, .lich-thanh, .tien-trinh-loc, .tc-dau, .ns-thang, .mt-thanh-cu) :is(select, input:not([type=checkbox], [type=radio], [type=file]), .nut, .nut-icon, .tab:not(.gach)):not(.phan-trang *, [popover] *, .tab *) { height: var(--cao-loc); min-height: var(--cao-loc); }
+.trang :is(.loc, .thanh-ky, .hq-loc, .lich-thanh, .mt-thanh-cu) .tab:not(.gach) { align-items: stretch; } .trang :is(.loc, .thanh-ky, .hq-loc, .lich-thanh, .mt-thanh-cu) .tab:not(.gach) button { min-height: 0; padding-block: 0; }
+.trang :is(.khach-cong-cu, .don-thanh, .loc) .cho-pt .phan-trang :is(select, nav button) { min-height: var(--cao-loc); }
+
+/* Đơn hàng có tới bảy món: màn vừa thì hai hàng bốn cột (ô tìm chiếm hai cột), màn rộng thì một hàng */
+@media (min-width: 861px) and (max-width: 1439px) {
+  .trang .don-loc :is(.don-ky, .don-theo > select, .don-chinh > select, .don-nut-them) { flex: 1 1 calc(25% - 6px); min-width: 0; max-width: none; } .trang .don-loc .don-tim-o { flex: 1 1 calc(50% - 4px); }
+}
+.trang .khoi.don-loc .nut { margin: 0; } /* có màn riêng đặt lề cho mọi nút, làm thanh lệch hàng */
+@media (min-width: 861px) {
+  .trang .khoi.don-loc { margin-bottom: 12px; } .trang .don-loc:not(:has(.don-chinh > select ~ select)) :is(.don-ky, .don-tim-o, .don-theo > select, .don-chinh > select) { flex: 1 1 calc(25% - 6px); }
+  .trang .don-loc .thanh-ky > .ky-gon { flex: 1; }
+  .trang :is(.loc:not(.dv-loc), .thanh-ky, .sp-loc, .sl-loc, .hq-loc, .tien-trinh-loc) > select, .trang .hq-loc div.hq-may > select { flex: 0 1 210px; width: 210px; min-width: 130px; max-width: 210px; margin-left: 0; }
+}
+dialog .o .thanh-ky { margin: 0; } dialog .o .thanh-ky > .ky-gon { flex: 1; }
+@media (max-width: 860px) {
+  :root { --cao-loc: 44px; }
+  .menu.lh-ds { max-width: none; max-height: 75dvh; } .lh-ten { display: block; padding: 2px 8px 8px; font-size: 16px; }
+  .lh-cac button { min-height: 48px; } .lh-hinh { width: 28px; height: 28px; }
+  /* Hàng chọn tháng có thêm ô phòng: nhường chỗ để đọc được chữ trong ô */
+  .trang .ns-thang:has(> select) { gap: 4px; } .trang .ns-thang:has(> select) > b { min-width: 0; } .trang .ns-thang:has(> select) > .nut-icon { width: 40px; } .trang .ns-thang > select.co-hinh { padding-left: 34px !important; padding-right: 22px !important; background-position: left 7px center, right 7px center !important; font-size: 14px !important; }
+  /* Bảng việc: ô tìm đi với nút Bộ lọc, kiểu xem đi với ô xếp việc */
+  .trang .mt-thanh-cu > .mt-tim { flex: 1 1 calc(100% - 130px); min-width: 0; } .trang .mt-thanh-cu > [data-loc] { order: 1; } .trang .mt-thanh-cu > :is(.tab, select, .nut-chu) { order: 2; }
+  /* Hai món một hàng, món lẻ cuối cùng giãn hết hàng */
+  .trang .thanh-ky:not(.loc *, .don-loc *) > :is(.ky-gon, select) { flex: 1 1 calc(50% - 4px); min-width: 0; max-width: none; width: auto; }
+}
