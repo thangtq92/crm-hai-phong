@@ -80,6 +80,7 @@ def kiem(t):
         mau = re.findall(r"\['(\w+)', '([^']+)', /(.+?)/\]", re.search(r'const MANG = .*', f.read())[0])
     ok('nhà mạng: nhãn trên trình duyệt khớp máy chủ ở mọi đầu số', {k: t for k, t, _ in mau} == don_xl.MANG and all(
         next(k for k, _, m in mau if re.search(m, s)) == don_xl.nha_mang(s) for s in (f'0{i:02}1234567' for i in range(100))), mau)
+    ok('nhà mạng: tên viết tắt cho gọn', (don_xl.MANG['vina'], don_xl.MANG['mobi']) == ('Vina', 'Mobi'), don_xl.MANG)
     dem_mang = {m: {o['id'] for o in lay(mang=m)['ds']} for m in don_xl.MANG}
     ok('nhà mạng: lọc đúng nhãn từng dòng, không sót đơn nào', all(o['id'] in dem_mang[o['mang']] and o['mang_ten'] == don_xl.MANG[o['mang']] for o in lay()['ds']) and sum(map(len, dem_mang.values())) == 3, dem_mang)
 
