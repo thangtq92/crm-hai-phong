@@ -49,8 +49,9 @@ def ghi_buoc(x):
     dau = TU_GHI[o['status']][0]  # mục đầu là mặc định, để trống
     if (o['buoc_giao'] or dau) != moi:
         sua(db, 'orders', o['id'], dict(buoc_giao='' if moi == dau else moi))
-        if o['status'] == 'Giao thành công' and (that := cua(db, o['id'])) != moi:
-            raise Loi(f'Đơn này đang có hàng đổi hoặc trả nên tự nằm ở mục {TEN[that]}, không ghi tay được', 409)
+    if o['status'] == 'Giao thành công' and (that := cua(db, o['id'])) != moi:  # kể cả khi không có gì để ghi: đừng báo đã chuyển mà đơn vẫn nằm chỗ cũ
+        raise Loi(f'Đơn này đang có hàng đổi hoặc trả nên tự nằm ở mục {TEN[that]}, không ghi tay được', 409)
+    if (o['buoc_giao'] or dau) != moi:
         sua(db, 'customers', c['id'], dict(updated=bay_gio()))
         rules.ghi(db, c['id'], x.user['id'], 'don', f"Đơn #{o['id']}: {TEN[moi]}", o['status'])
     return {'ok': True, 'muc': moi}
