@@ -35,12 +35,13 @@
       than: html`<div class="luoi">${o('Mục tiêu', html`<input name="ten" maxlength="120" value="${goc.ten || ''}" autocomplete="off" placeholder="Ví dụ: Bán được nhiều hơn cho khách đã mua">`, { bat: true })}${o('Người chịu trách nhiệm', chonNg('ai', m?.ai?.id), { bat: true })}
           ${o('Mục tiêu này của ai', chon('cap', caps, goc.cap || caps[0][0]))}<div data-cap="da">${o('Dự án', chon('cap_ma', cacDa, goc.ma || ''))}</div><div data-cap="ph">${o('Phòng', chon('cap_ph', D.phong.map(p => [p.id, p.ten]), goc.phong_id || ''))}</div>
           <div data-cha>${o('Góp vào mục tiêu', chon('cha_id', D.cha.filter(c => c.id !== m?.id).map(c => [c.id, `${MT.laNam(c.quy) ? 'Cả năm: ' : ''}${c.ten}`]), goc.cha_id || '', { rong: 'Không góp vào mục tiêu nào' }))}</div>${o('Vì sao quan trọng', html`<input name="vi_sao" maxlength="200" value="${goc.vi_sao || ''}" autocomplete="off" placeholder="Một câu để người làm hiểu">`, { ca: true })}</div>
-        <div data-cac-o>${mau && !mau.chia ? html`<p class="mt-tra mt-nhac">Số trong mẫu là ví dụ. Mức đầu quý CRM điền theo số thật nếu có, bạn sửa đích cho hợp với mình.</p>` : ''}${(m || mau) ? (m || mau).kq.map(k => motO(k)) : [motO(), motO()]}</div><div data-soi></div><button type="button" class="nut mt-them-o" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương.</p>`,
+        <div data-cac-o>${mau && !mau.chia ? html`<p class="mt-tra mt-nhac">Số trong mẫu là ví dụ. Mức đầu quý CRM điền theo số thật nếu có, bạn sửa đích cho hợp với mình.</p>` : ''}${(m || mau) ? (m || mau).kq.map(k => motO(k)) : [motO(), motO()]}</div><div data-soi></div><button type="button" class="nut mt-them-o" data-them-o>${icon('them')}Thêm kết quả</button><p class="nho-chu mo mt-ghi">Phần trăm tính theo con số kết quả, không theo số việc đã làm. Điểm mục tiêu không tính vào lương. <span data-rieng>CRM chỉ cộng phần người này, phòng này làm ra, với số nào tách được.</span></p>`,
       luu: async f => {
         const kq = $$('.mt-o', d).map((h, i) => { const l = t => $(`[name^=${t}]`, h).value.trim(), an = h.dataset.cu && !l('dau') && !l('dich'), nguon = l('nguon');
           const v = { ...(h.dataset.o ? { id: +h.dataset.o } : {}), ten: l('ten'), nguon, ma: nguon && l('ma') !== '*' ? l('ma') : '', dv: l('dv'), ai: +l('ai'), giu: +l('giu'), dau: an ? null : so1(h, 'dau'), dich: an ? null : so1(h, 'dich') };
           if (!an && v.dau == null && !l('dau') && nguonCua(h)?.cong) v.dau = 0; if (!an && v.dau == null && v.giu) v.dau = v.dich;
           if (!an && (v.dau == null || v.dich == null)) { $(`[name^=${v.dau == null ? 'dau' : 'dich'}]`, h).focus(); throw new Error(`Kết quả ${i + 1}: nhập ${v.dau == null ? 'mức đầu kỳ' : 'đích'} bằng số`); }
+          if (!v.id && ['ph', 'ng'].includes(f.cap) && nguonCua(h)?.rieng) v.rieng = true; /* mục tiêu của phòng, của người chỉ tính phần họ làm ra */
           if (!v.ai) throw new Error(`Kết quả ${i + 1}: chọn người đứng tên`);
           return v; });
         if (!f.ai) throw new Error('Chọn người chịu trách nhiệm mục tiêu');
@@ -53,7 +54,7 @@
     });
     const nguonCua = h => D.nguon.find(n => n.khoa === $('[name^=nguon]', h).value), dvCua = h => nguonCua(h)?.dv ?? $('[name^=dv]', h).value, so1 = (h, t) => { const v = $(`[name^=${t}]`, h).value; return MT.laTien(dvCua(h)) ? MT.docTien(v) : docSo(v); };
     const hieu = h => { const p = $('[data-hieu]', h), t = MT.laTien(dvCua(h)), v = so1(h, 'dich'), co = $('[name^=dich]', h).value.trim(); p.hidden = !t; if (t) { p.textContent = !co ? 'Gõ 840tr, 0,84 tỷ hay 840.000.000 đều được' : v == null ? 'Chưa đọc được đích. Gõ như 840tr hoặc 0,84 tỷ' : MT.nhamDong(v, 'triệu') ? `${MT.tienChu(v)}: quá lớn, xem lại` : `CRM hiểu đích là ${MT.tienChu(v)} (${raSo(v * 1e6)}đ)`; p.classList.toggle('sai', !!co && (v == null || MT.nhamDong(v, 'triệu'))); } };
-    const capDoi = () => { const c = $('[name=cap]', d).value; $$('[data-cap]', d).forEach(e => { e.hidden = e.dataset.cap !== c; }); danh(); };
+    const capDoi = () => { const c = $('[name=cap]', d).value; $$('[data-cap]', d).forEach(e => { e.hidden = e.dataset.cap !== c; }); $('[data-rieng]', d).hidden = !['ph', 'ng'].includes(c); danh(); };
     const danh = () => { const ds = $$('.mt-o', d); ds.forEach((h, i) => { $('[data-stt]', h).textContent = i + 1; $('[data-bo-o]', h).hidden = ds.length <= ($('[name=cap]', d).value === 'cty' && !$('[name=cha_id]', d).value ? 2 : 1); }); $('[data-them-o]', d).hidden = ds.length >= 4; };
     /* Đổi nguồn: điền tên, đơn vị, và mức đầu quý lấy từ quý trước */
     const nguonDoi = async (h, tuDien) => {
