@@ -1,0 +1,17 @@
+/* Màn Báo cáo sáng (bao-sang.js) */
+.nhac + :is(.nhac, .bs-ds) { margin-top: 12px; }
+.bs-ds ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bs-ds li { display: grid; grid-template-columns: 32px minmax(0, 1fr) 180px 132px; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 12px; background: var(--vang-nhat); }
+.bs-ds li.da { background: #f6f8fb; }
+.bs-ds li > i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #2f62b5; color: #fff; font-style: normal; font-weight: 700; }
+.bs-ds li > div { display: grid; gap: 4px; justify-items: start; } .bs-ds li > div > b { font-size: 16px; line-height: 1.35; }
+.bs-ds li .tt { white-space: normal; background: #fff; }
+.bs-ds li > p { margin: 0; display: grid; text-align: right; } .bs-ds li > p > b { font-size: 20px; line-height: 1.2; }
+.bs-ds li > a { justify-content: center; }
+.bs-cai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 16px; }
+.bs-cai h2 { margin: 0 0 8px; } .bs-cai p { margin: 0 0 8px; } .bs-cai select { width: 100%; margin-bottom: 8px; } .bs-da { display: grid; gap: 8px; }
+@media (max-width: 760px) {
+  .bs-ds li { grid-template-columns: 32px minmax(0, 1fr); gap: 8px 12px; padding: 12px; }
+  .bs-ds li > i { align-self: start; } .bs-ds li > p { grid-column: 2; text-align: left; } .bs-ds li > a { grid-column: 1 / -1; }
+  .bs-cai { grid-template-columns: 1fr; gap: 16px; }
+}

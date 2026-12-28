@@ -53,6 +53,7 @@ LOAI = {
     'luong_cho': ('Nhân sự', 'Bảng lương chờ duyệt hoặc bị trả lại', '', 'tien', 'vang', 'lam', 'Giám đốc, Kế toán, Chủ hệ thống', 0),
     'hop_dong': ('Nhân sự', 'Hợp đồng, thử việc sắp hết hạn', 'Chỉ báo khi có người mới tới hạn', 'canh', 'vang', 'lam', 'Quản trị nhân sự, Chủ hệ thống', 0),
     'tom_tat': ('Tổng kết', 'Tóm tắt buổi sáng', 'Doanh số, đơn và việc còn lại của ngày làm trước', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống', 0),
+    'bao_sang': ('Tổng kết', 'Báo cáo sáng: việc cần quyết', 'Từ 7:30 ngày làm việc, nhiều nhất 3 việc', 'bieudo', 'vang', 'lam', 'Chủ hệ thống, Giám đốc, khi Chủ hệ thống đã bật tự gửi', 0),
     'cuoi_ngay': ('Tổng kết', 'Báo cáo cuối ngày của Trợ lý', 'Việc xong, trễ, chờ duyệt, ai trong ca chưa mở CRM', 'bieudo', 'xanh', 'biet', 'Quản lý dự án, Ban lãnh đạo, Chủ hệ thống, khi Trợ lý được bật', 0),
     'pos_dung': ('Hệ thống', 'Đồng bộ POS Cake bị dừng', 'Quá 30 phút không lấy được đơn', 'lap', 'do', 'gap', 'Người giữ kết nối, Chủ hệ thống', 0),
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
@@ -114,12 +115,12 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    from . import tin_du_an, tro_ly
+    from . import bao_cao_sang, tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
-        da.add('tom_tat')
+        da |= {'tom_tat'} | ({'bao_sang'} if bao_cao_sang.cai()['muc'] == 'gui' else set())
     if da & {'dv_khach', 'dv_tre', 'dv_duyet'}:
         da.add('dv_doi_tac')
     if tro_ly.la_bat(u['id']):
@@ -364,11 +365,11 @@ def _don():
 
 
 def _vong():
-    from . import gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
+    from . import bao_cao_sang, gui_tin, len_ban, mt_ra, mt_so, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_nhac, viec_phan_hoi
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
-        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, len_ban.soi):
+        for viec in (gui_tin.hen_gio, theo_doi_tin.soi_cham, _nhac_ca, tin_du_an.soi, tin_du_an.sang, viec_nhac.nhac_han, trao_doi_viec.nhac, viec_phan_hoi.soi, mt_ra.soi, tro_ly_nhac.soi, tro_ly_bao_cao.soi, bao_cao_sang.soi, len_ban.soi):
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)

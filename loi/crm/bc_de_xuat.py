@@ -103,6 +103,12 @@ def _doi_nhieu(nay, truoc, chieu, dan):
 
 @route('GET', '/api/bao_cao/tuy_chinh/de_xuat', quyen=QUYEN)
 def de_xuat(x):
+    kq = tim(x)
+    return {**kq, 'ds': [{i: v for i, v in d.items() if i not in ('khoa', 'loai')} for d in kq['ds']]}
+
+
+def tim(x):
+    """Như de_xuat, mỗi mục kèm thêm loai, khoa để nơi khác biết hai mục có nói cùng một chuyện không (viec_sang.py)."""
     doi = 0
     k = Ky(x)
     if k.so_ngay < IT_NHAT_NGAY:
@@ -200,5 +206,5 @@ def de_xuat(x):
         loai = (d['loai'], d['khoa'][0])
         dem[loai] = dem.get(loai, 0) + 1
         if d['loai'] == 'treo' or dem[loai] <= 3:
-            ra.append({i: v for i, v in d.items() if i not in ('khoa', 'loai')})
+            ra.append(d)
     return {'tu': k.tu, 'den': k.den, 'doi': doi, 'don': t['tao'] + t['de_so'], 'ds': ra, 'du': int(t['tao'] >= DU_LEN)}

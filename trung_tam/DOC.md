@@ -130,6 +130,13 @@ Mọi lượt gọi đi qua `cua_vao.xet` trước khi làm gì khác (gọi t�
 ## Kiểm thử
 `python -X utf8 -B trung_tam/kiem_tra.py [cổng]`: tự mở Trung tâm trong thư mục tạm với dự án giả `kiem/du_an_gia.py`. Mở thử bằng tay: đặt `HP_PORT`, `HP_DU_LIEU`, `HP_DU_AN`, `HP_MAY_DU_AN` (tệp server thay cho lõi) rồi chạy `chay.py`.
 
+## Báo cáo sáng (`bao_cao_sang.py`, `bao_sang_chon.py`, màn `bao-sang`)
+- `soi()` nằm trong vòng của `thong_bao`, từ 7:30 ngày làm việc soạn cho mỗi Chủ hệ thống, Giám đốc một dòng `bao_sang` (khóa ngày + tài khoản, soạn xong không đổi). Mức mặc định `soan`: không gửi gì. Chủ hệ thống chọn `gui` thì thêm một tin chuông, chỉ gửi trước 12 giờ, tin không ghi số tiền.
+- Nguồn việc: Tổng quan 360 (doanh số giảm, quảng cáo dưới hòa vốn, dự báo thiếu mục tiêu tháng), `/noi-bo/viec-sang` của dự án, Kiểm tra dữ liệu mức nặng có số tiền. `xep()` giữ mỗi chuyện một dòng, bỏ khoản dưới `TOI_THIEU`, lấy `SO_VIEC` việc lớn nhất. Thêm nguồn mới: viết một hàm sinh `(loai, câu, tiền, chữ, đường, nút, ...)` rồi gọi ở `cua_nguoi`.
+- `loc()` kiểm lại quyền lúc gửi và mỗi lần mở; dự án không trả lời thì ẩn việc, không cho xem tạm.
+- Dự án chưa trả đủ số thì hỏi lại mỗi phút tới 7:50, sau đó soạn và ghi tên dự án thiếu.
+- `do_bam()` đo hai tuần trước hôm nay, chỉ tính báo cáo đã gửi hoặc đã mở. Cả hai tuần dưới 1 trên 3 thì báo Chủ hệ thống nên sửa cách chọn.
+
 ## Nhóm chat của dự án (28/12)
 `tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó, và việc chính họ giao hoặc nhận. Mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_`, hoặc `T.MOI` nếu không xét tin đã xóa ở phía mình; không tự so `tu_id`. Phiếu việc theo nhóm dùng `T.TU_LUC`. Tin gốc cũ mà có trả lời thấy được: gọi `T.tin_cua(..., goc=True)`, `xep_tin` trả `an: 2`, không có `nd`. `tc_phong.moc`: tin cuối trước lần gỡ, đổi dự án; `tin_cu` không mở quá mốc này.
 - POST /tt/api/tc/nhom nhận thêm `da`; /nhom/them {id, nguoi, tin_cu}: chỉ trưởng nhóm; /nhom/du-an {id, da, moi_ra}: còn người ngoài dự án thì trả `{ngoai: [{id, ten}]}` và chưa đổi gì, gửi lại với `moi_ra: true` mới đổi.
