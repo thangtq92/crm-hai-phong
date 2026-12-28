@@ -13,6 +13,10 @@
 !/huong-dan/
 !/ban-cat/
 /ban-cat/*
+!/ban-cat/ra-soat/
+/ban-cat/ra-soat/*
+!/ban-cat/ra-soat/bao_mat.py
+!/ban-cat/ra-soat/KE-HOACH-PENTEST.md
 !/ban-cat/chot.py
 !/ban-cat/viec.py
 !/ban-cat/kiem-viec.py
