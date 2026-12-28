@@ -88,6 +88,9 @@ def luat(kt):
     kt('lệch dưới một người thì thôi', C.xet(29, 2, 10, 0, 0) == ('', 0) and C.xet(30, 2, 10, 0, 0) == ('thieu', 1) and C.xet(11, 2, 10, 0, 0) == ('', 0))
     kt('thừa: luôn để lại một người, kể cả giờ không có tin', C.xet(0, 3, 10, 0, 0) == ('thua', 2) and C.xet(0, 1, 10, 0, 0) == ('', 0))
     kt('khách đang phải chờ lâu thì không nói là thừa', C.xet(5, 3, 10, 10, 2) == ('', 0) and C.xet(5, 3, 10, 10, 1) == ('thua', 2))
+    r = C.so_sanh([[1, 9, 2, 3, 0], [1, 20, 4, 4, 0], [1, 21, 2, 2, 0]], [ca()] * 3)
+    kt('khách nhắn quá ít: nói rõ, không đòi thêm cả trăm người, không bảo thừa; giờ chưa ai trực vẫn nêu một người', r.get('it_tin') is True and [(x['loai'], x['trong'], x['tu'], x['den'], x['nguoi']) for x in r['goi_y']] == [('thieu', True, 20, 21, 1)], r['goi_y'])
+    kt('không có tin nào thì không bảo bớt người; đủ tin thì so như thường', C.so_sanh([], [ca()] * 3)['goi_y'] == [] and C.so_sanh([[1, 9, 60, 3, 0]], [ca()] * 3).get('it_tin') is False)
     o = lambda thu, gio, loai='thieu', truc=0, tin=6, nguoi=1: {'thu': thu, 'gio': gio, 'loai': loai, 'truc': truc, 'tin': tin, 'nguoi': nguoi, 'cho': 4, 'lau': 1}  # noqa: E731
     g = C.gom([o(1, 20), o(1, 21, tin=8, nguoi=2), o(2, 20), o(2, 21), o(3, 9, 'thua', 3), o(4, 9, 'thieu', 2, 60), o(5, 20), o(5, 22)])
     kt('gộp giờ liền nhau, gộp các thứ giống nhau', g[0] == {'loai': 'thieu', 'trong': True, 'tu': 20, 'den': 22, 'thu': [1, 2], 'it': 1, 'nguoi': 2, 'tin': 6.5, 'truc': 0, 'cho': 16, 'lau': 4}, g)
