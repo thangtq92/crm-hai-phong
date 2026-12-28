@@ -107,7 +107,8 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
 ## Nhóm chat của dự án (28/12)
 `tc_phong.da` là mã dự án, trống là nhóm chung. `tc_tv.tu_id`: người này chỉ thấy tin có id lớn hơn số đó, và việc chính họ giao hoặc nhận. Mọi câu đọc `tc_tin` phải mang `T.CON`/`T.CON_`, hoặc `T.MOI` nếu không xét tin đã xóa ở phía mình; không tự so `tu_id`. Phiếu việc theo nhóm dùng `T.TU_LUC`. Tin gốc cũ mà có trả lời thấy được: gọi `T.tin_cua(..., goc=True)`, `xep_tin` trả `an: 2`, không có `nd`. `tc_phong.moc`: tin cuối trước lần gỡ, đổi dự án; `tin_cu` không mở quá mốc này.
 - POST /tt/api/tc/nhom nhận thêm `da`; /nhom/them {id, nguoi, tin_cu}: chỉ trưởng nhóm; /nhom/du-an {id, da, moi_ra}: còn người ngoài dự án thì trả `{ngoai: [{id, ten}]}` và chưa đổi gì, gửi lại với `moi_ra: true` mới đổi.
-- GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`.
+- GET /tt/api/tc/phong thêm `da` [{ma, ten}], `da_ai` {mã: [tài khoản]} chỉ các dự án của người hỏi; mỗi phòng có `da`. `nhanh` chỉ có phòng ban và dự án của người hỏi.
+- Nhóm chưa gắn dự án mà tên nhắc tới dự án thì có thêm `nen` [mã]. Mở Chat trong dự án X chỉ hiện nhóm có da = X, nhóm chung không nhắc dự án khác, và nhắn riêng (`App.NB.trong`). `tim`, `chu-de-cua-toi`, `viec` nhận `da=X` để máy chủ lọc giống vậy; ở Trung tâm thì để trống, thấy mọi nhóm mình ở.
 - Rút khỏi dự án (`thanh_vien.mo` về 0 hoặc xóa dòng) thì trigger `tc_rut_sua`, `tc_rut_xoa` đưa ra khỏi mọi nhóm của dự án. `mo=2` (chỉ xem tổng quan) vẫn tính là ở dự án.
 - Tin của nhóm dự án chỉ chuyển tiếp được cho người trong dự án.
 

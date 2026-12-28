@@ -25,6 +25,9 @@
   };
   const datSo = s => { if (s) { so = s; veSo(); } };
 
+  /* Đang ở trong một dự án thì chỉ hiện nhóm của dự án đó, nhóm chung và nhắn riêng. nen: nhóm chung nhưng tên nhắc tới dự án khác */
+  const MA = TT ? '' : document.documentElement.dataset.ma, trong_ = p => !MA || p.kieu !== 'nhom' || (p.da ? p.da === MA : !p.nen || p.nen.includes(MA)), oTT = (p, tin) => { location.href = '/admin#chat-nb' + (p ? `?p=${p}${tin ? '&tin=' + tin : ''}` : ''); };
+
   /* ---------- Báo tin mới khi đang ở màn khác ---------- */
   const mo = (p, tin) => App.diToi(MAN, { p, ...(tin ? { tin } : {}) });
   const bao = r => {
@@ -33,11 +36,11 @@
     const toi = r.toi, ph = new Map((r.phong || []).map(p => [p.id, p])), ten = i => r.ten?.[i];
     const can = tin.filter(t => t.tk_id !== toi && !t.xoa && !t.an && t.kieu !== 'dong' && ph.get(t.p) && (t.toi || ph.get(t.p).kieu === 'rieng' && !ph.get(t.p).tat) && !NB.dangXem?.(t));
     const t = can.at(-1); if (!t) return;
-    const p = ph.get(t.p), chu = chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : '');
+    const p = ph.get(t.p), kin = !trong_(p), moP = () => kin ? oTT(t.p, t.id) : mo(t.p, t.id), chu = kin ? 'Mở Chat ở Trung tâm để xem' : chuThuong(t.nd, ten).replace(/\s+/g, ' ').slice(0, 90) || (t.anh ? 'đã gửi ảnh' : ''), dau = kin ? 'Có tin mới ở nhóm ngoài dự án này' : (ten(t.tk_id) || 'CRM') + (p.kieu === 'nhom' ? ` trong ${p.ten}` : '');
     App.BM?.ting('nb' + t.id);
     if (document.hidden) {
-      if (NB.baoMay() && giuCho) { const n = new Notification(dau, { body: chu, tag: 'nb' + t.p, icon: '/tt/img/icon-192.png' }); n.onclick = () => { focus(); mo(t.p, t.id); n.close(); }; }
-    } else if (!$('dialog[open]')) App.BM.the({ khoa: 'nb' + t.p, icon: 'chat', noi: 'Chat nội bộ', tieu: dau, nd: chu, lau: 9, nut: [['Trả lời', () => mo(t.p, t.id)]] });
+      if (NB.baoMay() && giuCho) { const n = new Notification(dau, { body: chu, tag: 'nb' + t.p, icon: '/tt/img/icon-192.png' }); n.onclick = () => { focus(); moP(); n.close(); }; }
+    } else if (!$('dialog[open]')) App.BM.the({ khoa: 'nb' + t.p, icon: 'chat', noi: 'Chat nội bộ', tieu: dau, nd: chu, lau: 9, nut: [[kin ? 'Mở ở Trung tâm' : 'Trả lời', moP]] });
   };
 
   /* ---------- Đường nhận tin ---------- */
@@ -68,7 +71,7 @@
   addEventListener('online', () => { hong = 0; tinh?.(); });
 
   const NB = App.NB = {
-    MAN, goi, nghe, on: new Set(), dd: '', chuThuong, datSo, so: () => so, mo,
+    MAN, MA, trong: trong_, oTT, goi, nghe, on: new Set(), dd: '', chuThuong, datSo, so: () => so, mo,
     baoMay: v => { try { if (v !== undefined) localStorage.setItem('nb:bao-may', v ? '1' : ''); return localStorage.getItem('nb:bao-may') !== '' && !!App.BM?.dang(); } catch { return false; } },
   };
   /* Gói của khách thuê không có Chat nội bộ thì không giữ đường nhận tin */

@@ -146,6 +146,14 @@ moi | Mời vào nhóm | Chỉ hiện người trong dự án đã chọn.
 CRM không chặn được ảnh chụp màn hình hay việc gõ lại nội dung sang chỗ khác.
 :::
 
+### Mở Chat trong một dự án thì thấy nhóm nào
+
+Đang ở dự án nào, Chat chỉ hiện nhóm của dự án đó, nhóm chung công ty và nhắn riêng. Tìm kiếm, chủ đề, việc trong nhóm và nơi chuyển tiếp cũng theo luật này. Nhờ vậy mở màn hình cho khách hay đối tác xem thì không lộ tên nhóm của dự án khác.
+
+Bạn còn nhóm khác thì có dòng [[Nhóm ngoài dự án này]] kèm số tin mới. Bấm vào để mở ở Trung tâm, nơi hiện đủ mọi nhóm bạn đang ở.
+
+Nhóm chưa gắn dự án nhưng tên có nhắc tới một dự án thì CRM tạm coi là của dự án đó khi hiển thị. Luật chặn người ngoài chỉ có sau khi trưởng nhóm gắn dự án, nên hãy gắn sớm.
+
 ## Đưa tin của CRM vào nhóm
 
 Trưởng nhóm mở [[Thông tin nhóm]], chọn [[Tin hệ thống vào nhóm]], rồi tích loại tin cần nhận. Từ đó khi có khách mới hay đơn giao lỗi, CRM tự nhắn vào nhóm kèm nút mở đúng màn. Tin chỉ có số lượng, không có tên hay số điện thoại khách.

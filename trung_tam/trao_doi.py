@@ -269,6 +269,11 @@ def xep_phong(uid, ids=None):
         WHERE v.tk_id=? AND v.ra='' AND p.an=0 {'' if ids is None else f'AND p.id IN({dau_hoi(ids)})'}""", (uid, *(ids or ()))))
     if not ds:
         return []
+    from .trao_doi_du_an import du_an_ten, nhac_toi
+    da = du_an_ten()
+    for p in ds:
+        if p['kieu'] == 'nhom' and not p['da'] and (n := nhac_toi(p['ten'], da)):
+            p['nen'] = n
     pid = [p['id'] for p in ds]
     o = dau_hoi(pid)
     tv, chua, cuoi, ht, ghim = {}, {}, {}, {}, {}

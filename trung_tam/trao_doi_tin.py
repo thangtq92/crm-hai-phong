@@ -76,11 +76,12 @@ def chu_de(x):
 
 @route('GET', '/tt/api/tc/chu-de-cua-toi')
 def chu_de_cua_toi(x):
-    """Các chủ đề tôi tham gia, có trả lời mới nhất lên trước."""
+    """Các chủ đề tôi tham gia, có trả lời mới nhất lên trước. da=<dự án đang mở>: bỏ nhóm của dự án khác."""
     uid, (_, t) = x.user['id'], thong_bao.trang(x.q)
+    bo = trao_doi_du_an.o_ngoai(uid, x.q.get('da'))
     ds_ = rows(x.db.execute(f"""SELECT c.goc_id,MAX(t.id) cuoi,SUM(t.id>c.doc_den AND t.tk_id IS NOT c.tk_id AND t.xoa='') chua FROM tc_chu_de c JOIN tc_tin t ON t.goc_id=c.goc_id
         JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=c.tk_id AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        WHERE c.tk_id=? AND {T.CON} GROUP BY c.goc_id ORDER BY cuoi DESC LIMIT 21 OFFSET ?""", (uid, (t - 1) * 20)))
+        WHERE c.tk_id=? AND {T.CON} AND p.id NOT IN({T.dau_hoi(bo)}) GROUP BY c.goc_id ORDER BY cuoi DESC LIMIT 21 OFFSET ?""", (uid, *bo, (t - 1) * 20)))
     con, ds_ = len(ds_) > 20, ds_[:20]
     ids = [r['goc_id'] for r in ds_]
     tin = {i['id']: i for i in T.xep_tin(rows(x.db.execute(f"SELECT * FROM tc_tin WHERE id IN({T.dau_hoi(ids + ids)})", ids + [r['cuoi'] for r in ds_])), uid)}
@@ -89,15 +90,16 @@ def chu_de_cua_toi(x):
 
 @route('GET', '/tt/api/tc/tim')
 def tim(x):
-    """Tìm không cần dấu trong mọi cuộc trò chuyện của tôi, hoặc chỉ trong phòng p."""
+    """Tìm không cần dấu trong mọi cuộc trò chuyện của tôi, hoặc chỉ trong phòng p. da=<dự án đang mở>: bỏ nhóm của dự án khác."""
     q = T.bo_dau(chuoi(x.q.get('q'), 80))
     if len(q) < 2:
         return {'ds': []}
     chan_don.qua(x.user['id'], 'tim')
     pid = T.trong_phong(x.user['id'], so_nguyen(x.q['p'], 'Cuộc trò chuyện'))['id'] if x.q.get('p') else 0
+    bo = [] if pid else trao_doi_du_an.o_ngoai(x.user['id'], x.q.get('da'))
     mau = '%' + re.sub(r'([\\%_])', r'\\\1', q) + '%'
     return {'ds': T.xep_tin(rows(x.db.execute(f"""SELECT t.* FROM tc_tin t JOIN tc_tv v ON v.phong_id=t.phong_id AND v.tk_id=? AND v.ra='' JOIN tc_phong p ON p.id=v.phong_id AND p.an=0
-        WHERE t.xoa='' AND t.kieu<>'dong' AND t.tim LIKE ? ESCAPE '\\' AND {T.CON} {'AND t.phong_id=?' if pid else ''} ORDER BY t.id DESC LIMIT 50""", (x.user['id'], mau, *([pid] if pid else [])))), x.user['id'])}
+        WHERE t.xoa='' AND t.kieu<>'dong' AND t.tim LIKE ? ESCAPE '\\' AND {T.CON} {'AND t.phong_id=?' if pid else ''} AND p.id NOT IN({T.dau_hoi(bo)}) ORDER BY t.id DESC LIMIT 50""", (x.user['id'], mau, *([pid] if pid else []), *bo))), x.user['id'])}
 
 
 @route('POST', '/tt/api/tc/xem')
@@ -159,7 +161,8 @@ def bao_nhac(x, p, tid, nhac):
         return
     ai = set(nhac) - mo
     if ai:
-        noi = f"nhóm {p['ten']}" if p['kieu'] == 'nhom' else 'tin nhắn riêng'
+        kin = p['kieu'] == 'nhom' and (p['da'] or trao_doi_du_an.nhac_toi(p['ten'], trao_doi_du_an.du_an_ten()))  # chuông hiện ở mọi dự án: không nêu tên nhóm của một dự án
+        noi = 'một nhóm chat' if kin else f"nhóm {p['ten']}" if p['kieu'] == 'nhom' else 'tin nhắn riêng'
         thong_bao.bao('nhac_ten', ai, f"{x.user['ten']} nhắc tên bạn trong {noi}", '', f"chat-nb?p={p['id']}&tin={tid}", 'Mở chat', 'Chat nội bộ', gop=f"tc:{p['id']}", nhieu='{n} tin nhắc tên bạn trong ' + noi)
 
 

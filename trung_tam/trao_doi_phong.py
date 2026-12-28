@@ -19,8 +19,10 @@ def ds(x):
         for i in p['ai']:
             phong[i] = p['ten']
     ng = [{k: v for k, v in r.items() if v} | ({'phong': phong[r['id']]} if r['id'] in phong else {}) for r in rows(x.db.execute('SELECT id,ten,anh,gioi,hoat_dong=0 nghi FROM tai_khoan ORDER BY ten'))]
-    return {'toi': x.user['id'], 'stt': stt, 'phong': T.xep_phong(x.user['id']), 'nguoi': ng, 'nhanh': [{'ten': i['ten'], 'ai': i['ai']} for i in n['phong'] + n['du-an'] if i['ai']],
-            'so': T.so_chua(x.user['id']), 'on': T.dang_mo(), 'ht': trao_doi_ht.chon_duoc(x.user), 'da': DA.chon_duoc(x.user), 'da_ai': DA.ai_o_dau(x.user)}
+    cua = DA.chon_duoc(x.user)
+    trong = {d['ma'] for d in cua}  # tên và người của dự án khác không gửi ra
+    return {'toi': x.user['id'], 'stt': stt, 'phong': T.xep_phong(x.user['id']), 'nguoi': ng, 'nhanh': [{'ten': i['ten'], 'ai': i['ai']} for i in n['phong'] + [d for d in n['du-an'] if d['id'] in trong] if i['ai']],
+            'so': T.so_chua(x.user['id']), 'on': T.dang_mo(), 'ht': trao_doi_ht.chon_duoc(x.user), 'da': cua, 'da_ai': DA.ai_o_dau(x.user)}
 
 
 def ds_nguoi(v, tran=DONG):
