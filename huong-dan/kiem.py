@@ -124,6 +124,14 @@ def main():
         with open(f, 'w', encoding='utf-8') as g:
             g.write(goc)
 
+        chay()
+        node = shutil.which('node')
+        r = subprocess.run([node, os.path.join(hd, 'cong-cu', 'thu-khung-sang.cjs'), ck], capture_output=True, text=True, encoding='utf-8', timeout=600) if node else None
+        if r is None or r.returncode == 3:
+            print('  Khung sáng trên trình duyệt: CHƯA thử, máy này không có Node hoặc Playwright')
+        else:
+            dat('khung sáng chạy đúng trên trình duyệt', r.returncode == 0, r.stdout + r.stderr[-800:])
+
         k, ra = chay('xong', 'tat-ca')
         dat('ghi nhận đã soát', k == 0 and 'không bài nào' in chay('soat')[1], ra)
         with open(os.path.join(t, 'loi/crm/khach_cu.py'), 'a', encoding='utf-8') as f:

@@ -86,7 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left;colo
  .hinh,.hinh.dt{grid-template-columns:1fr;margin-inline:-16px;padding:16px;border-radius:0}.hinh.dt .khung-hinh{max-width:270px}.khung-hinh i{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:13px}.xem-hinh{width:100vw;max-height:100dvh;border-radius:0}.xem-hinh .khung-hinh{width:900px}.xem-hinh .dt .khung-hinh,.xem-hinh .khung-hinh.dt{width:100%;max-width:none}.ve-crm{padding:9px 14px}
  .tiep{grid-template-columns:1fr}.tim-ra{position:fixed;inset:70px 12px auto}
 }
-/* Điện thoại dọc: ảnh ngang đứng lại dưới đầu trang, chạm mục nào cũng còn thấy khung chạy */
-@media(max-width:900px) and (min-height:600px){.hinh:not(.dt) .khung-hinh{position:sticky;top:var(--dau);z-index:2}}
+/* Điện thoại dọc: ảnh ngang đứng lại dưới đầu trang, chạm mục nào cũng còn thấy khung chạy. Ảnh cao thì trang.js không gắn .dinh, kẻo che hết các mục */
+@media(max-width:900px) and (min-height:600px){.hinh:not(.dt) .khung-hinh.dinh{position:sticky;top:var(--dau);z-index:2}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;scroll-behavior:auto!important}}
 @media print{.lop-sang,.dau,.ben,.trong,.tiep,.chan{display:none}.khung{display:block}}
