@@ -4,7 +4,9 @@ import datetime as dt
 import json
 import os
 import secrets
+import shutil
 import sqlite3
+import subprocess
 import sys
 import threading
 
@@ -154,5 +156,22 @@ with May(0) as m:
     kt('không khen người đã nghỉ', khen(a, t6)[0] == 400)
     sql('UPDATE tai_khoan SET hoat_dong=1 WHERE id=?', ID['b'])
     kt('đang bật: người chưa khen phiếu thì thấy nút', chu.get(f'/tt/api/viec/mot?id={ph}')[1]['khen'] is True)
+
+    # ---------- Phiếu đang mở: chạy đúng dòng gắn nút Khen của viec-phieu.js với loi-khen.js ----------
+    JS = """
+    const fs = require('fs'), [phieu, khen] = process.argv.slice(2).map(t => fs.readFileSync(t, 'utf8')), nut = phieu.split('\\n').find(l => l.includes("'[data-khen]'"));
+    let bam, luu, hong = false; const ve = [], App = { me: {}, toast() {}, lam: (b, f) => f(), modal: m => { luu = m.luu; } }, html = () => '', o = html, chon = html, icon = html;
+    const api = { get: async () => ({ bat: true, con: 3, gia_tri: ['x'] }), post: async () => { if (hong) throw new Error('từ chối'); } };
+    eval(khen); const D = { khen: true, viec: { ai: { id: 2, ten: 'b' } } }, id = 1, d = {}, taiJs = async () => {}, v = () => ve.push(D.khen), on = (a, b, c, f) => { bam = f; };
+    eval(nut);
+    (async () => { await bam({}); hong = true; await luu({ gia_tri: 'x', cau: 'c' }).catch(() => {}); const truoc = [D.khen, ve.length]; hong = false; await luu({ gia_tri: 'x', cau: 'c' }); console.log(JSON.stringify([...truoc, ve])); })();
+    """
+    if shutil.which('node'):
+        web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js')
+        r = subprocess.run(['node', '-', *(os.path.join(web, i) for i in ('viec-phieu.js', 'loi-khen.js'))], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
+        kt('gửi lời khen xong thì nút Khen trên phiếu đang mở mất ngay, bị từ chối thì còn', r.stdout.strip() == '[true,0,[false]]', r.stdout + r.stderr[-600:])
+    else:
+        print('Nút Khen trên phiếu đang mở: CHƯA thử, máy này không có Node')
+
     s, r = dat([])
     kt('để trống là tắt: hết nút, máy chủ từ chối, lời khen cũ còn', s == 200 and khen(a, t6)[0] == 409 and a.get(T + 'phong')[1]['khen'] is False and chu.get(f'/tt/api/viec/mot?id={ph}')[1]['khen'] is False and len(m.nguoi('b').get(K)[1]['ds']) == 5)

@@ -4,8 +4,8 @@
 (() => {
   const U = '/tt/api/khen';
 
-  /* goc: { tin } hoặc { viec }; nguoi: [{ id, ten }] những người khen được */
-  App.moKhen = async (goc, nguoi) => {
+  /* goc: { tin } hoặc { viec }; nguoi: [{ id, ten }] những người khen được; xong: gọi sau khi gửi được */
+  App.moKhen = async (goc, nguoi, xong) => {
     let D; try { D = await api.get(U); } catch (e) { return App.toast(e.message, 'loi'); }
     if (!D.bat) return App.toast('Công ty chưa bật lời khen', 'loi');
     if (!D.con) return App.toast(`Hôm nay bạn đã khen đủ ${D.moi_ngay} lần. Mai khen tiếp`, 'loi');
@@ -19,7 +19,7 @@
         if (nguoi.length > 1 && !f.ai) throw new Error('Chọn người bạn muốn khen');
         if (!f.gia_tri) throw new Error('Chọn giá trị công ty');
         await api.post(U, { ...goc, ai: +f.ai || nguoi[0].id, gia_tri: f.gia_tri, cau: f.cau });
-        App.toast('Đã gửi lời khen');
+        App.toast('Đã gửi lời khen'); xong?.();
       },
     });
   };
