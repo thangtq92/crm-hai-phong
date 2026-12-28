@@ -411,7 +411,7 @@ class H(BaseHTTPRequestHandler):
             data = self.doc_than(n, (LON_NHAT if r[2] is True else r[2]) if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
             if not r[2]:
                 try:
-                    body = json.loads(data or b'{}')
+                    body = json.loads(data.decode() or '{}')  # tự giải mã: đưa thẳng byte thì json nhận cả UTF-16 và nửa ký tự viết bằng byte thô
                     if b'\\ud' in data.lower():  # nửa ký tự lẻ: đọc được nhưng băm, ghi vào kho đều hỏng
                         json.dumps(body, ensure_ascii=False).encode()
                 except (ValueError, RecursionError):  # người ngoài gửi bừa: không ghi vết lỗi, kẻo đẩy mất lỗi thật

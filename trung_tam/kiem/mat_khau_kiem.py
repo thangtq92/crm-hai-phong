@@ -1,5 +1,6 @@
 """Cách băm mật khẩu: dạng cũ vẫn vào được, tự nâng lên mức OWASP ở lần đăng nhập đúng kế tiếp, chưa tới ngày thì chưa nâng, không ai bị khóa ngoài.
 Chạy: python -X utf8 -B trung_tam/kiem/mat_khau_kiem.py"""
+import http.client
 import os
 import re
 import sqlite3
@@ -64,6 +65,16 @@ print(lot, nen.dung_mk(mk, h))""")
 
     # Người ngoài gửi nửa ký tự lẻ: từ chối gọn, không ghi vết lỗi (May tự hỏng khi nhật ký có Traceback). Biểu tượng đủ hai nửa thì vẫn đọc được
     kt('nửa ký tự lẻ ở tên hay mật khẩu: báo dữ liệu chưa đúng', [vao('\ud800', 'x'), vao('khong-co-ai', '\ud800'), vao('khong-co-ai', '\U0001f600')] == [400, 400, 401])
+
+    def tho(than):
+        """Gửi đúng dãy byte này: người ngoài không bị buộc viết JSON như trình duyệt."""
+        c = http.client.HTTPConnection('127.0.0.1', m.cong, timeout=30)
+        c.request('POST', '/tt/api/vao', than, {'X-CRM': '1'})
+        ma = c.getresponse().status
+        c.close()
+        return ma
+    le = '{"ten_dang_nhap":"x","mat_khau":"%s"}'
+    kt('nửa ký tự lẻ viết bằng byte thô hay UTF-16: cũng từ chối gọn', [tho((le % '\ud800').encode('utf-8', 'surrogatepass')), tho((le % r'\ud800').encode('utf-16-le')), tho((le % 'x').encode())] == [400, 400, 401])
 
     # Đo thời gian không đoán được tên nào có thật, tài khoản nào chưa nâng
     db("UPDATE tai_khoan SET mk=? WHERE ten_dang_nhap='b'", cu)
