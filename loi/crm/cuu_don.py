@@ -6,13 +6,14 @@ CRM chỉ xếp và soạn, người gọi tự gửi. Kết quả gọi lấy �
 import re
 
 from .core import bo_dau, cong_ngay, hom_nay, one
+from .nguon.pk_hanh_trinh import _BUU_TA
 
 SO_NGAY, DU = 90, 30
 # Xét lần lượt, không dấu. Từ chối đứng trước vì hãng hay ghi "khách không nghe máy, từ chối nhận"
-NHOM = (('tu_choi', ('tu choi', 'khong nhan', 'khong dat', 'huy', 'khong muon', 'doi y', 'boom')),
+NHOM = (('tu_choi', ('tu choi', 'khong nhan(?! (?:duoc )?(?:cuoc goi|dien thoai|may))', 'khong dat', 'huy', 'khong muon', 'doi y', 'boom')),
         ('dia_chi', ('dia chi', 'khong tim thay', 'sai duong', 'chuyen noi')),
         ('hen', ('hen', 'giao sau', 'doi ngay', 'di vang', 'khong co nha', 'ban viec')),
-        ('may', ('nghe may', 'lien lac', 'lien he', 'thue bao', 'bat may', 'goi khong', 'so dien thoai', 'sdt')))
+        ('may', ('nghe may', 'lien lac', 'lien he', 'thue bao', 'bat may', 'goi khong', 'khong nhan', 'so dien thoai', 'sdt')))
 TIN = {'may': 'Bên giao hàng gọi mà chưa gặp được mình. Mình tiện nhận lúc mấy giờ để em nhắn bên giao gọi lại ạ?',
        'dia_chi': 'Bên giao hàng báo chưa tìm được địa chỉ. Mình gửi giúp em số nhà, tên đường, phường xã và một số điện thoại dễ gọi để em báo giao lại ạ.',
        'hen': 'Bên giao hàng báo mình hẹn nhận lúc khác. Mình tiện nhận ngày nào, giờ nào để em báo giao đúng lúc ạ?',
@@ -26,7 +27,7 @@ _GOI = f"(SELECT g.tt FROM don_goi g WHERE g.order_id=o.id AND g.luc>={HUT} ORDE
 
 
 def nhom(ly_do):
-    t = bo_dau(ly_do or '')
+    t = bo_dau(_BUU_TA.sub(' ', ly_do or ''))  # bỏ tên, số bưu tá: tên Huy không phải là hủy
     return next((k for k, tu in NHOM if re.search(rf"\b({'|'.join(tu)})\b", t)), '')
 
 
@@ -55,7 +56,8 @@ def them(db, ds):
     """Gắn vào từng dòng: nhóm lý do, tin soạn sẵn, lần gọi mới nhất."""
     for r in ds:
         r['nhom'] = nhom(r['hut_ly_do'])
-        ten = f"{(r['xung_ho'] or 'anh chị').lower()} {r['name']}".strip()
+        goi, ten = (r['xung_ho'] or 'anh chị').lower(), re.sub(r'^Khách \d{4}$', '', r['name'].strip())  # 'Khách 1234' là tên CRM tự đặt khi nơi bán không ghi tên
+        ten = f"{goi} {ten[len(goi):].strip() if ten.lower().startswith(goi + ' ') else ten}".strip()
         cua = f" bên {r['cua_hang']}" if r['cua_hang'] else ''
         r['tin'] = f"Chào {ten}, em{cua} nhắn về đơn hàng của mình. {TIN[r['nhom']]}"
         hut = r['hut_luc'] or r['loi_giao']
@@ -68,6 +70,6 @@ def ket_qua(db, bang, dk, a):
     """Tám tuần gần nhất, tuần cuối kết thúc hôm nay: đơn có người gọi cứu rồi mới kết thúc, giao được bao nhiêu, thu về bao nhiêu."""
     nay = hom_nay()
     tuan = {r[0]: r for r in db.execute(f"""SELECT CAST((julianday(?)-julianday(substr(o.closed_at,1,10)))/7 AS INTEGER) w, SUM(o.status='Giao thành công'), COUNT(*), SUM(CASE WHEN o.status='Giao thành công' THEN {THU} ELSE 0 END)
-        {bang} WHERE o.status IN('Giao thành công','Hoàn hàng') AND o.closed_at>=? AND o.closed_at<? AND d.loi_giao<>'' AND EXISTS(SELECT 1 FROM don_goi g WHERE g.order_id=o.id AND g.tt<>'chua' AND g.luc>=d.loi_giao AND g.luc<=o.closed_at) AND {dk} GROUP BY 1""",
+        {bang} WHERE o.status IN('Giao thành công','Hoàn hàng') AND o.closed_at>=? AND o.closed_at<? AND d.loi_giao<>'' AND (SELECT g.tt FROM don_goi g WHERE g.order_id=o.id AND g.luc>=d.loi_giao AND g.luc<=o.closed_at ORDER BY g.id DESC LIMIT 1)<>'chua' AND {dk} GROUP BY 1""",
                                             [nay, cong_ngay(nay, -55), cong_ngay(nay, 1), *a])}
     return [{'tu': cong_ngay(nay, -7 * w - 6), 'den': cong_ngay(nay, -7 * w), **dict(zip(('cuu', 'don', 'tien'), tuan[w][1:] if w in tuan else (0, 0, 0)))} for w in range(7, -1, -1)]
