@@ -4,7 +4,7 @@ hoi: Hôm nay sếp giao gì, việc nào phải làm trước?
 tom: Mở Việc của tôi. Nhận việc trong 30 phút, làm việc ưu tiên trước, xong thì gửi kèm kết quả.
 ai: moi_nguoi
 man: muc-tieu
-tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js
+tep: trung_tam/viec_dv.py, trung_tam/giao_viec.py, trung_tam/viec_nhac.py, trung_tam/viec_chat.py, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/muc-tieu.js, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js
 tiep: mot-ngay-voi-crm, thong-bao
 ---
 Việc giao miệng thì dễ quên, nhắn trong nhóm chat thì trôi. Trong CRM, việc được giao nằm một chỗ, có hạn và ghi rõ thế nào là xong.
@@ -35,6 +35,17 @@ Mỗi sáng ngày làm việc, CRM gộp việc trễ, việc tới hạn hôm n
 :::luu-y
 Thấy không kịp hạn thì báo người giao sớm để họ dời. Người làm không tự đổi hạn được.
 :::
+
+## Việc chính trong ngày và chỗ đang vướng
+
+Tab [[Hôm nay]] mất chừng hai phút mỗi ngày.
+
+1. Đầu ca, đánh dấu một tới ba việc sẽ dồn sức, bấm [[Chọn làm việc chính]].
+2. Cuối ca, việc đã báo xong tự hiện sẵn. Đang vướng gì thì ghi vào ô, chọn người gỡ được, rồi bấm [[Khép ngày]]. Không vướng thì để trống.
+
+Chỗ vướng thành một phiếu việc cho người gỡ, quản lý của bạn cũng được báo. Một trong hai người phải trả lời trong một ngày làm việc, quá hạn thì CRM nhắc họ. Người gỡ báo xong thì bạn duyệt phiếu, tức là xác nhận đã làm tiếp được.
+
+Phần này không bắt buộc, không dùng để chấm công, tính lương hay tính thưởng. Chỉ bạn và quản lý của bạn xem được, riêng chỗ vướng thì người gỡ cũng thấy.
 
 ## Mở phiếu để xem chi tiết
 
