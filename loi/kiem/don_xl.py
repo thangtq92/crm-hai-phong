@@ -28,6 +28,12 @@ def ham(t):
     g = hang.ma_gon
     ra = [g('BD522', 'Bộ quần dài áo cộc BD522'), g('MAU01', 'Mẫu áo 01'), g('sp-1a', 'Bộ quần dài áo cộc BD522'), g('goi', 'Dầu gội'), g('goi', ''), g('kem', 'Kem SPF50'), g('bo', 'Bộ BD522 và BD531')]
     t.ok('chữ ở ô chọn mã chỉ còn mã', ra == ['BD522', 'MAU01', 'BD522', 'Dầu gội', 'goi', 'Kem SPF50', 'Bộ BD522 và BD531'], ra)
+    web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web')
+    with open(os.path.join(web, 'css', 'don.css'), encoding='utf-8') as f, open(os.path.join(web, 'js', 'don.js'), encoding='utf-8') as j:
+        css, js = f.read(), j.read()
+    mo = ' '.join(re.search(r'^[^@\n]*' + re.escape(c) + r' \{([^}]*)\}', css, re.M)[1] for c in ('.don-them', '.don-them:popover-open'))
+    t.ok('tấm Thêm lọc: tên sản phẩm dài không đẩy nút Xong ra ngoài, tấm không cao quá màn, mở ô mã thì đặt lại chỗ',
+         'minmax(0, 1fr)' in mo and 'max-height: calc(100dvh' in mo and 'overflow-y: auto' in mo and re.search(r"khung\.addEventListener\('toggle', [^\n]*datCho\(\)[^\n]*, true\)", js), mo)
     h = don_xl.hang_khach
     t.ok('hạng theo cả số đơn lẫn tiền', [h(0, 0), h(1, 9 * 10**7), h(2, 100), h(2, 3_000_000), h(2, 5_000_000), h(3, 1), h(4, 1)] == ['moi', 'moi', 'quen', 'than_thiet', 'vip', 'than_thiet', 'vip'])
     o = dict(status='Chờ giao', paid_at='', pay='COD', total=500, nguon='', cu=0)

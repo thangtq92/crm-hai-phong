@@ -447,7 +447,9 @@
       ganKy(el, r => { kyTruoc = null; doi(r); });
       const khung = $('.don-them', el), nutThem = $('[data-them-loc]', el);
       nutThem.popoverTargetElement = khung; /* bấm lại đúng nút thì đóng */
-      khung.addEventListener('toggle', e => { const mo = e.newState === 'open'; nutThem.setAttribute('aria-expanded', String(mo)); if (!mo) return khung.removeAttribute('style'); if (dienThoai()) return; const r = nutThem.getBoundingClientRect(); khung.style.left = Math.max(8, r.right - khung.offsetWidth) + 'px'; khung.style.top = Math.min(r.bottom + 6, innerHeight - khung.offsetHeight - 8) + 'px'; });
+      const datCho = () => { if (dienThoai()) return; const r = nutThem.getBoundingClientRect(); khung.style.left = Math.max(8, r.right - khung.offsetWidth) + 'px'; khung.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - khung.offsetHeight - 8)) + 'px'; };
+      khung.addEventListener('toggle', e => { const mo = e.newState === 'open'; nutThem.setAttribute('aria-expanded', String(mo)); if (!mo) return khung.removeAttribute('style'); datCho(); });
+      khung.addEventListener('toggle', e => { if (e.target !== khung && khung.matches(':popover-open')) datCho(); }, true); /* mở ô mã sản phẩm thì tấm cao thêm: đặt lại để không lọt khỏi màn */
       on(el, 'click', '[data-xong-loc]', () => khung.hidePopover());
       on(el, 'change', '.don-loc select:not([name=moi])', i => doi({ [i.name]: i.name === 'owner' ? so(i.value, '') : i.value }));
       on(el, 'click', '[data-bo]', b => doi({ [b.dataset.bo]: b.dataset.ma ? oMa.chon().filter(m => m !== b.dataset.ma).join(',') : '' }));
