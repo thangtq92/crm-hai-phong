@@ -45,7 +45,7 @@ def xoa_het(db, giu=()):
     db.execute(f'DELETE FROM don_dong WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
     for bang in ('don_xl', 'don_goi'):  # số đơn mẫu sẽ được dùng lại cho đơn thật
         db.execute(f'DELETE FROM {bang} WHERE order_id IN(SELECT id FROM orders WHERE customer_id IN {kh})')
-    for bang in ('activities', 'tasks', 'orders', 'incidents', 'xin_giam'):
+    for bang in ('activities', 'tasks', 'orders', 'incidents', 'xin_giam', 'cho_hang'):
         db.execute(f'DELETE FROM {bang} WHERE customer_id IN {kh}')
     db.execute(f'DELETE FROM nhat_ky WHERE customer_id IN {kh}')
     db.execute(f'DELETE FROM xin_giam WHERE user_id IN {nv}')
@@ -55,7 +55,7 @@ def xoa_het(db, giu=()):
     # Dữ liệu thật từng giao cho nhân viên mẫu: gỡ tên ra. Để lại id cũ thì nhân viên thêm sau có thể trùng id và nhận nhầm
     for bang, cot in (('customers', 'owner_id'), ('tasks', 'owner_id'), ('activities', 'user_id'), ('orders', 'user_id'),
                       ('orders', 'created_by'), ('orders', 'duyet_boi'), ('nhat_ky', 'user_id'),
-                      ('incidents', 'user_id'), ('incidents', 'assignee_id'), ('scores', 'reviewer_id'), ('xin_giam', 'reviewer_id')):
+                      ('incidents', 'user_id'), ('incidents', 'assignee_id'), ('scores', 'reviewer_id'), ('xin_giam', 'reviewer_id'), ('cho_hang', 'user_id')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')
     db.execute(f'DELETE FROM sessions WHERE user_id IN {nv}')
     db.execute('DELETE FROM users WHERE mau=1')

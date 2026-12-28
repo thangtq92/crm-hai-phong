@@ -158,7 +158,7 @@
       d.the_don && App.co('don_tao') && { ten: 'Đánh dấu: thẻ, nợ hàng, nguồn', icon: 'sua', lam: () => danhDauDon(d, xong) },
       { ten: 'Chép thông tin giao', icon: 'chep', lam: () => chepGiao(d) },
       d.nguon in tenNguon() && { ten: `Chép mã ${tenNguon()[d.nguon]}`, icon: 'chep', lam: () => App.chep(d.ma_ngoai, `Đã chép mã ${d.ma_ngoai}`) },
-      ...(!khoa && !pos && App.viecDon?.(d, xong) || []), /* việc riêng của dự án, vd đổi hàng */
+      ...(App.viecDon?.(d, xong) || []), /* việc riêng của dự án, vd đổi hàng */
       tao && lui && !pos && d.status === 'Giao thành công' && { ten: 'Sửa ngày nhận', icon: 'lich', lam: () => suaDon(d, xong) },
       tao && lui && thuDuoc && d.paid_at && { ten: 'Bỏ ghi nhận thu tiền', icon: 'tien', lam: () => thuTien(d, false, xong) },
       lui && !pos && LUI[d.status] && { ten: `Đưa về ${MUC[MUC_CU[LUI[d.status]]][0]}`, icon: 'lui', lam: () => suaBuoc(d, xong) },
@@ -598,10 +598,12 @@
           const g = $('[data-don-doi]', dlg); g.hidden = !r.doi.length;
           ve(g, r.doi.map(e => html`<p class="don-lan-doi"><b>Đổi hàng, đơn #${e.id}</b> <span class="mo">${ngayGon(e.created)}, ${e.status.toLowerCase()}</span><br>${e.hang}${e.total ? html`, thu thêm <b class="so">${fmt.tien(e.total)}</b>` : ''}</p>`));
         }).catch(() => { if (!d.dong) ve($('[data-dong-hang]', dlg), veDong([])); });
-        const veChan = () => ve(f, html`<button type="button" class="nut" data-khac aria-haspopup="menu">${icon('ba_cham')}Việc khác</button>${suaDuoc(d) ? html`<button type="button" class="nut" data-sua-don>${icon('sua')}Sửa đơn</button>` : ''}${coHoSo ? html`<button type="button" class="nut" data-ho-so>Hồ sơ khách</button>` : ''}${ke ? html`<button type="button" class="nut chinh" data-ke>${ke.ten}</button>` : ''}`);
+        const rieng = (App.viecDon?.(d, xong) || []).filter(v => v.chan); /* việc riêng của dự án đáng có nút sẵn ở chân đơn */
+        const veChan = () => ve(f, html`<button type="button" class="nut" data-khac aria-haspopup="menu">${icon('ba_cham')}Việc khác</button>${suaDuoc(d) ? html`<button type="button" class="nut" data-sua-don>${icon('sua')}Sửa đơn</button>` : ''}${coHoSo ? html`<button type="button" class="nut" data-ho-so>Hồ sơ khách</button>` : ''}${rieng.map((v, i) => html`<button type="button" class="nut ${ke ? '' : 'chinh'}" data-rieng="${i}">${icon(v.icon)}${v.gon || v.ten}</button>`)}${ke ? html`<button type="button" class="nut chinh" data-ke>${ke.ten}</button>` : ''}`);
         veChan(); $('form', dlg).append(f);
         on(f, 'click', '[data-khac]', b => App.menu(b, viecKhac(d, xong)));
         on(f, 'click', '[data-sua-don]', () => suaHang(d, xong));
+        on(f, 'click', '[data-rieng]', b => rieng[+b.dataset.rieng].lam());
         on(f, 'click', '[data-ho-so]', () => { dlg.dong(); App.moKhach(d.customer_id); });
         on(f, 'click', '[data-ke]', async b => { b.disabled = true; try { await ke.lam(xong); } finally { b.disabled = false; } });
         ($('[data-ke]', f) || $('[data-khac]', f)).focus();
@@ -807,13 +809,14 @@
     const dongCombo = ([id, n]) => { const c = cbKho.get(id), t = thuong(c.ten);
       return html`<div class="don-cb">${anhSP(kho.get(c.mon[0].ma))}<div class="don-ten-sp"><b>${c.ten}</b><small class="mo so">${fmt.tien(c.gia * n)}${c.bot ? html` <s>${fmt.tien(c.le * n)}</s>` : ''}</small></div>
         <div class="don-sl"><button type="button" data-cb-sl="${id}" data-n="-1" aria-label="Bớt ${t}">−</button><output class="so" aria-label="Số bộ ${t}">${n}</output><button type="button" data-cb-sl="${id}" data-n="1" aria-label="Thêm ${t}">+</button></div>
-        <ul>${gio.map((g, i) => g.cb !== id ? '' : html`<li><span>${tenDong({ mau_sac: BT.includes('mau_sac') && !choLoai(g, 'mau_sac') ? g.mau_sac : '', size: BT.includes('size') && !choLoai(g, 'size') ? g.size : '' }, kho.get(g.ma).ten)} <span class="so">x${g.so_luong}</span></span>${App.dayBat() ? html`<small class="don-ton" data-ton="${i}" hidden></small>` : ''}${BT.some(k => choLoai(g, k)) ? html`<div class="don-bt">${oBienThe(g, i, k => choLoai(g, k))}</div>` : ''}</li>`)}</ul></div>`; };
+        <ul>${gio.map((g, i) => g.cb !== id ? '' : html`<li><span>${tenDong({ mau_sac: BT.includes('mau_sac') && !choLoai(g, 'mau_sac') ? g.mau_sac : '', size: BT.includes('size') && !choLoai(g, 'size') ? g.size : '' }, kho.get(g.ma).ten)} <span class="so">x${g.so_luong}</span></span>${oTon(i)}${BT.some(k => choLoai(g, k)) ? html`<div class="don-bt">${oBienThe(g, i, k => choLoai(g, k))}</div>` : ''}</li>`)}</ul></div>`; };
     const choLoai = (g, k) => { const m = cbKho.get(g.cb)?.mon[g.j]; return !m?.[k] && kho.get(g.ma)[k].length > 1; };
     const dongHang = (d, i) => { const s = kho.get(d.ma), t = thuong(s.ten);
-      return html`<div>${anhSP(s)}<div class="don-ten-sp"><b>${tenDong({ mau_sac: BT.includes('mau_sac') && s.mau_sac.length === 1 ? d.mau_sac : '', size: BT.includes('size') && s.size.length === 1 ? d.size : '' }, s.ten)}</b><small class="mo so" data-thanh="${i}"></small>${sd && duyetGiam ? html`<label class="don-don-gia">Giá một món<span class="don-o-tien"><input class="o-tien so" data-gia="${i}" inputmode="numeric" autocomplete="off" value="${fmt.so(giaG(d))}" aria-label="Giá một món ${t}"><i>đ</i></span></label>` : ''}${App.dayBat() ? html`<small class="don-ton" data-ton="${i}" hidden></small>` : ''}</div>
+      return html`<div>${anhSP(s)}<div class="don-ten-sp"><b>${tenDong({ mau_sac: BT.includes('mau_sac') && s.mau_sac.length === 1 ? d.mau_sac : '', size: BT.includes('size') && s.size.length === 1 ? d.size : '' }, s.ten)}</b><small class="mo so" data-thanh="${i}"></small>${sd && duyetGiam ? html`<label class="don-don-gia">Giá một món<span class="don-o-tien"><input class="o-tien so" data-gia="${i}" inputmode="numeric" autocomplete="off" value="${fmt.so(giaG(d))}" aria-label="Giá một món ${t}"><i>đ</i></span></label>` : ''}${oTon(i)}</div>
         <div class="don-sl"><button type="button" data-sl="${i}" data-n="-1" aria-label="Bớt ${t}">−</button><output class="so" data-so="${i}" aria-label="Số lượng ${t}"></output><button type="button" data-sl="${i}" data-n="1" aria-label="Thêm ${t}">+</button></div>
         ${nutCombo(s)}${BT.some(k => coO(s, k)) ? html`<div class="don-bt">${oBienThe(d, i)}${coBt(s) ? html`<button type="button" class="don-chu-nut" data-loai-khac="${s.ma}">Thêm loại khác của mã này</button>` : ''}</div>` : ''}</div>`; };
 
+    const oTon = i => !App.dayBat() ? '' : html`<small class="don-ton" data-ton="${i}" hidden></small>${App.choHang ? html`<button type="button" class="don-chu-nut" data-cho-hang="${i}" hidden>Ghi khách chờ</button>` : ''}`;
     App.modal({
       tieuDe: sd ? `Sửa đơn #${sd.id}` : 'Lên đơn', huongDan: 'don.len', rong: 'rong don-len-don' + (sd ? ' don-sua-don' : ''), nut: sd ? 'Lưu đơn' : 'Lên đơn',
       than: html`<nav class="don-buoc-len" aria-label="Các bước lên đơn">${[['khach', 'Khách'], ['hang', 'Sản phẩm'], ['phi', 'Phí, giảm'], ['tra', 'Trả tiền']].map(([k, t], i) => html`<button type="button" data-toi="${k}"><i>${i + 1}</i>${t}</button>`)}</nav><div class="don-b1">
@@ -1182,7 +1185,8 @@
           api.get('/api/pos/kho/ton', { ma }).then(r => { ton.set(ma, r); if (dlg.open) veTon(); }).catch(() => { });
         };
         const veTon = () => gio.forEach((g, i) => {
-          const e = $(`[data-ton="${i}"]`, dlg); if (!e) return;
+          const e = $(`[data-ton="${i}"]`, dlg), nutCho = $(`[data-cho-hang="${i}"]`, dlg); if (!e) return;
+          if (nutCho) nutCho.hidden = true;
           hoiTon(g.ma);
           const r = ton.get(g.ma), gon = s => String(s || '').trim().toLowerCase(), kho1 = {};
           const o = r?.co === false ? [] : (r?.o || []).filter(b => b.ban != null && (!BT.includes('mau_sac') || !g.mau_sac || gon(b.mau) === gon(g.mau_sac)) && (!BT.includes('size') || !g.size || gon(b.size) === gon(g.size)));
@@ -1191,7 +1195,7 @@
           const can = gio.filter(h => h.ma === g.ma && BT.every(k => h[k] === g[k])).reduce((a, h) => a + h.so_luong, 0);
           for (const b of o) for (const k of b.kho) kho1[k.ten] = (kho1[k.ten] || 0) + k.ban;
           const cac = Object.entries(kho1), thieu = du && con < can;
-          e.classList.toggle('thieu', thieu);
+          e.classList.toggle('thieu', thieu); if (nutCho) { nutCho.hidden = !thieu; nutCho.dataset.can = can - Math.max(con, 0); }
           e.title = r.luc ? `Số ở ${App.meta.don_ngoai.ten} lúc ${lucGon(r.luc)}` : '';
           e.textContent = `${con ? `${thieu ? 'Thiếu hàng, chỉ còn' : 'Còn'} bán được ${fmt.so(con)}` : 'Hết hàng'}${du ? '' : ', tính cả các loại'}${cac.length > 1 ? ` (${cac.map(([t, n]) => `${t} ${fmt.so(n)}`).join(', ')})` : ''}${r.cu ? ', số đã cũ' : ''}`;
         });
@@ -1302,13 +1306,23 @@
         on(dlg, 'click', '[data-xem-gia]', b => App.lam(b, async () => { await taiNguon(); App.toast((SPS.length <= IT_MA ? SPS : maChon()).every(s => s.gia_duyet) ? 'Giá đã được duyệt' : 'Quản lý chưa duyệt giá'); }));
         on(dlg, 'click', '[data-xem-phieu]', b => App.lam(b, async () => { await xemPhieu(); if (x.phieu?.status === 'cho') App.toast('Quản lý chưa duyệt'); }));
         on(dlg, 'click', '[data-dung-phieu]', () => { f('discount').value = fmt.so(x.phieu.discount); capNhatForm(); });
+        const luuKhachMoi = async () => {
+          const dc = f('address').value, r = await api.post('/api/khach/luu', { name: f('ten_moi').value.trim(), phone: moi, xung_ho: f('xung_ho').value, owner_id: App.me.id });
+          datKhach(await layChoDon(r.id)); f('address').value = dc; App.toast('Đã lưu khách mới');
+        };
+        /* Món đang hết: ghi khách chờ. Lượt chờ gắn với khách nên khách mới được lưu ngay lúc này */
+        on(dlg, 'click', '[data-cho-hang]', b => App.lam(b, async () => {
+          const g = gio[+b.dataset.choHang], so_luong = Math.min(100, +b.dataset.can || 1);
+          if (!x && !moi) throw new Error('Chọn khách trước khi ghi chờ');
+          if (moi) await luuKhachMoi();
+          await App.choHang(x.khach, { ma: g.ma, mau_sac: g.mau_sac, size: g.size, so_luong }, () => App.toast('Đã ghi khách chờ hàng', 'ok', { lau: 8000, nut: [['Bỏ món này khỏi đơn', () => { const i = gio.indexOf(g); if (i >= 0) { gio.splice(i, 1); veHang(); capNhatForm(); } }]] }));
+        }));
         const xin = () => App.lam($('[data-xin]', dlg), async () => {
           const discount = soTien(f('discount')), ly_do = oLyDo.value.trim();
           if (!x && !moi) throw new Error('Chọn khách trước khi xin duyệt');
           if (!ly_do) { oLyDo.focus(); throw new Error('Ghi lý do xin giảm giá'); }
           if (moi) { /* phiếu duyệt phải gắn với khách, nên khách mới được lưu ngay lúc này */
-            const dc = f('address').value, r = await api.post('/api/khach/luu', { name: f('ten_moi').value.trim(), phone: moi, xung_ho: f('xung_ho').value, owner_id: App.me.id });
-            datKhach(await layChoDon(r.id)); f('address').value = dc; App.toast('Đã lưu khách mới');
+            await luuKhachMoi();
           }
           await api.post('/api/giam/xin', { customer_id: x.khach.id, discount, ly_do });
           x.phieu = { status: 'cho', discount, ly_do }; oLyDo.value = '';
@@ -1391,7 +1405,8 @@
         const napDien = async () => {
           gio = dien.dong.filter(g => kho.has(g.ma)).map(g => ({ ma: g.ma, so_luong: g.so_luong, mau_sac: '', size: '', ...Object.fromEntries(BT.map(k => { const ds = kho.get(g.ma)[k]; return [k, ds.length === 1 ? ds[0] : ds.includes(g[k]) ? g[k] : '']; })) }));
           if (gio.length) tab = 'le';
-          veHang(); dcDan = dien.dia_chi || '';
+          veHang(); if (x) return capNhatForm();
+          dcDan = dien.dia_chi || '';
           if (dien.sdt) {
             const r = await api.get('/api/don/len', { q: dien.sdt }).catch(() => null), cu = r?.ds.find(c => c.phone === dien.sdt);
             if (!dlg.open || x || themMoi) return;

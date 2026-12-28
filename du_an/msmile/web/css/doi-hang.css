@@ -7,3 +7,4 @@
 .dh-tinh { display: grid; gap: 12px; position: sticky; top: 0; padding: 14px; background: var(--nen); border-radius: var(--bo-to); }
 .dh-tong { display: flex; justify-content: space-between; align-items: baseline; } .dh-tong b { font-size: 22px; }
 @media (max-width: 860px) { .dh { grid-template-columns: minmax(0, 1fr); } .dh-tinh { position: static; } }
+.dh-ton { color: var(--tot); font-weight: 600; } .dh-ton.het { color: var(--do); }

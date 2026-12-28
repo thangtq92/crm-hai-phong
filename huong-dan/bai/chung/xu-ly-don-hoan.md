@@ -4,7 +4,7 @@ hoi: Đơn giao chưa được thì gọi ai, làm gì trước?
 tom: Gọi khách trong ngày hãng báo giao hụt để xin giao lại, theo hàng đang quay về tới khi nhận đủ.
 ai: sale, cskh, quanly
 man: hoan-hang, pos-hoan
-tep: loi/web/js/pos-hoan.js, loi/crm/api_pos_hoan.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py
+tep: loi/web/js/pos-hoan.js, loi/crm/api_pos_hoan.py, du_an/msmile/web/js/hoan-hang.js, du_an/msmile/api_hoan.py, du_an/msmile/web/js/doi-hang.js, du_an/msmile/api_doi_hang.py
 tiep: don-dang-o-dau, so-hay-hoan, ton-kho-dut-hang
 ---
 Hãng chỉ thử giao vài lần rồi trả hàng. Gọi khách trong ngày đầu bị hụt thì nhiều đơn còn cứu được. Để hàng về tới kho là mất phí hai chiều và mất luôn đơn.
@@ -62,6 +62,17 @@ Kết quả ghi ở đây để cả nhóm biết, không tự báo sang hãng. 
 - Tab [[Đang hoàn về]]: đơn chờ quá {{loi/crm/api_pos_hoan.py:DOI_HANG}} ngày hiện chữ đỏ [[Cần đòi đơn vị vận chuyển]]. Chép mã vận đơn và gọi hãng, để lâu dễ thất lạc.
 - Tab [[Đã hoàn]]: xem lý do từng đơn. Đơn khách nhận một phần, trả một phần cũng nằm ở đây.
 - Tab [[Phiếu đổi trả]]: phiếu lập ở POS Cake, xem phiếu nào còn mới, chưa xong.
+
+## Khách nhận rồi muốn đổi size
+
+Chỉ có ở dự án bật đổi hàng, và chỉ với đơn khách đã nhận.
+
+1. Mở đơn cũ, bấm [[Đổi hàng]]. Khách, địa chỉ và món đã mua điền sẵn.
+2. Chọn màu, size mới. Món hết hàng thì CRM báo ngay bên cạnh.
+3. Xem [[Thu thêm]] và [[Phí giao]]. Đổi size cùng mã thì không chênh tiền hàng. Phí giao lấy theo bảng phí, chưa có bảng thì bạn tự nhập. Sửa được cả hai.
+4. Chọn lý do đổi, rồi bấm nút cuối hộp.
+
+Đơn đổi đang lên ở POS Cake thì nút cuối là [[Chép nội dung đơn đổi]]: chép xong, dán vào ghi chú của đơn mới bên POS Cake.
 
 ## Mã nào, nơi nào hay bị hoàn
 

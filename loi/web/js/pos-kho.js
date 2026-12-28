@@ -1,7 +1,8 @@
 'use strict';
 /* Tồn kho, xuất nhập tồn, combo, khuyến mại lấy từ POS Cake. Chỉ xem */
 (() => {
-  const TAB = [['', 'Tồn kho'], ['xnt', 'Xuất nhập tồn'], ['combo', 'Combo'], ['km', 'Khuyến mại']];
+  const TAB = [['', 'Tồn kho'], ['xnt', 'Xuất nhập tồn'], ['combo', 'Combo'], ['km', 'Khuyến mại'], ['cho', 'Khách chờ']];
+  const coCho = () => App.veChoHang && ['khach', 'tien-trinh', 'tro-ly', 'don', 'lich', 'viec'].some(k => App.co(k)); /* có xem được khách */
   const TT = { con: ['Còn hàng', 'tot'], sap: ['Sắp hết', 'chu-y'], thieu: ['Thiếu màu, size', 'chu-y'], het: ['Hết hàng', 'xau'], ngung: ['Ngừng bán', ''], an: ['Chưa rõ số', ''] };
   const LOC = [['', 'Tất cả', 'tat_ca'], ['con', 'Còn hàng'], ['sap', 'Mẫu sắp hết'], ['thieu', 'Thiếu màu, size'], ['het', 'Mẫu hết hàng'], ['ve', 'Đang hoàn về'], ['ngung', 'Ngừng bán']];
   const HINH = { '': ['hop', 'xanh'], con: ['xong', 'la'], sap: ['dong_ho', 'vang'], thieu: ['cot', 'cam'], het: ['canh', 'do'], ve: ['lui', 'tim'], ngung: ['dong', 'xam'] };
@@ -14,10 +15,11 @@
   App.page('pos-kho', {
     ten: 'Tồn kho', icon: 'kho', nhom: 'Đơn và kho', quyen: ['cd_gia', 'don'],
     async render(el, q) {
-      const tab = TAB.some(t => t[0] === q.tab) ? q.tab : '';
+      const tabs = TAB.filter(t => t[0] !== 'cho' || coCho()), tab = tabs.some(t => t[0] === q.tab) ? q.tab : '';
       ve(el, html`<div class="dau"><div><h1>Tồn kho</h1><p data-luc>Số lấy từ POS Cake</p></div></div>
-        <div class="tab gach" role="group" aria-label="Phần">${TAB.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-bao></div><div data-than></div>`);
+        <div class="tab gach" role="group" aria-label="Phần">${tabs.map(([k, t]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t}</button>`)}</div><div data-bao></div><div data-than></div>`);
       on(el, 'click', '[data-phan]', b => App.diToi('pos-kho', duong({ tab: b.dataset.phan })));
+      if (tab === 'cho') return App.veChoHang($('[data-than]', el), q, d => baoTinh(el, d));
       await (tab === 'xnt' ? veXNT : tab ? veUuDai : veTon)($('[data-than]', el), q, tab, d => baoTinh(el, d));
     },
   });

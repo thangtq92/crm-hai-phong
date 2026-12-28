@@ -77,6 +77,11 @@ def day_bat(db):
     return bool(m and m.bat(db))
 
 
+def doi_bat(db):
+    """Đơn đổi hàng có được lên ở CRM rồi đẩy sang nơi bán không. Mặc định tắt: quản lý bật riêng ở màn Đồng bộ POS."""
+    return day_bat(db) and cau_hinh(db, _day().MA_CH).get('doi') is True
+
+
 def _sinh(db, oid):
     """Đơn do CRM lên và đã xếp hàng sang nơi bán, kể cả khi chưa kịp sang."""
     return bool(_day() and db.execute('SELECT 1 FROM pos_day WHERE order_id=? AND sinh=1', (oid,)).fetchone())

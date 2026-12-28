@@ -130,7 +130,7 @@ def xem(x):
     dem = {r[0]: r[1] for r in db.execute('SELECT tt, COUNT(*) FROM pos_day GROUP BY tt')}
     luc, nay = db.execute('SELECT COALESCE(MAX(xong),\'\'), COALESCE(SUM(xong>=?),0) FROM pos_day', (hom_nay(),)).fetchone()
     return {'cho_phep': pk_day.cho_phep(), 'noi': bool(ch.get('bat')), 'bat': pk_day.bat(db), 'kho': day.get('kho', ''), 'ds_kho': rows(db.execute('SELECT id,ten FROM pos_kho ORDER BY ten,id')),
-            'dung': day.get('dung', ''), 'thu': not pc.goc().startswith('https:'),
+            'dung': day.get('dung', ''), 'doi': day.get('doi') is True, 'thu': not pc.goc().startswith('https:'),
             'keo': {**{k: pc.TRANG_THAI[k] for k in ('dang', 'da_doc', 'tong')}, 'luc': lan.get('xong', ''), 'loi': ch.get('dung') or lan.get('loi', ''), 'moi': lan.get('so_moi', 0), 'sua': lan.get('so_sua', 0)},
             'day': {**{k: dem.get(k, 0) for k in ('cho', 'dang', 'loi')}, 'xong_nay': nay, 'luc': luc},
             'phan': [{'ten': p.TEN, **{k: (ch.get('phan') or {}).get(p.MA, {}).get(k, '') for k in ('luc', 'loi')}} for p in pc.PHAN]}
@@ -148,7 +148,7 @@ def bat(x):
             raise Loi('Chọn kho xuất hàng ở POS Cake')
         if cu.get('bat') and cu.get('kho') == kho['id'] and not cu.get('dung'):
             return {'ok': True}
-        ghi_cau_hinh(db, pk_day.MA_CH, dict(bat=True, kho=kho['id'], kho_ten=kho['ten'], luc_bat=cu['luc_bat'] if cu.get('bat') else bay_gio(), nguoi=x.user['id'], dung=''))
+        ghi_cau_hinh(db, pk_day.MA_CH, dict(bat=True, kho=kho['id'], kho_ten=kho['ten'], luc_bat=cu['luc_bat'] if cu.get('bat') else bay_gio(), nguoi=x.user['id'], dung='', doi=cu.get('doi') is True))
         nhat_ky(db, x.user['id'], VIEC, f"Bật đẩy đơn sang POS Cake, kho {kho['ten'] or kho['id']}")
         danh_thuc_sau()
     elif x.body.get('bat') is False:
@@ -157,6 +157,17 @@ def bat(x):
             nhat_ky(db, x.user['id'], VIEC, 'Tắt đẩy đơn sang POS Cake')
     else:
         raise Loi('Chọn bật hoặc tắt')
+    return {'ok': True}
+
+
+@route('POST', GOC + '/doi', quyen=QUYEN)
+def doi_hang(x):
+    """Bật hoặc tắt việc lên đơn đổi hàng ở CRM rồi đẩy sang POS Cake."""
+    _can_phep()
+    if not isinstance(x.body.get('bat'), bool):
+        raise Loi('Chọn bật hoặc tắt')
+    ghi_cau_hinh(x.db, pk_day.MA_CH, {**cau_hinh(x.db, pk_day.MA_CH), 'doi': x.body['bat']})
+    nhat_ky(x.db, x.user['id'], VIEC, ('Bật' if x.body['bat'] else 'Tắt') + ' đẩy đơn đổi hàng sang POS Cake')
     return {'ok': True}
 
 

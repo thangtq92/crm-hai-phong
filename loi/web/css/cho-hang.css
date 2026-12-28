@@ -1,0 +1,9 @@
+/* Khách chờ hàng về */
+.ch-khach, .ch-mon { display: flex; align-items: center; gap: 10px; margin: 0; } .ch-khach small, .ch-mon small { display: block; color: var(--chu-mo); }
+.ch-bt { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ch-bt:empty { display: none; }
+.ch-ton { margin: 0; font-weight: 600; color: var(--do); } .ch-ton.con, .ch-ve { color: var(--tot); }
+.ch-thanh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; } .ch-thanh input { width: 260px; }
+.ch-ten { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .ch-ten small { display: block; }
+.ch-nut { white-space: nowrap; text-align: right; } .ch-nut > * { vertical-align: middle; } .ch-nut > * + * { margin-left: 6px; }
+@media (max-width: 860px) { .ch-thanh input { width: 100%; } .ch-bang td.ch-nut { grid-column: 1 / -1; display: flex !important; gap: 8px; } .ch-nut > * { margin: 0 !important; } .ch-nut > .nut { flex: 1; justify-content: center; } .ch-nut > .nut-icon { margin-left: auto !important; } }
+.hs-cho { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .hs-cho li { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .hs-cho small { display: block; color: var(--chu-mo); }

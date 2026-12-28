@@ -4,7 +4,7 @@ hoi: Món nào sắp hết, còn bán được mấy ngày?
 tom: Xem số bán được theo từng màu, size trước khi hứa với khách, và báo nhập hàng trước khi đứt.
 ai: sale, quanly
 man: pos-kho, san-pham
-tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py
+tep: loi/web/js/pos-kho.js, loi/crm/api_pos_kho.py, loi/crm/api_pos_xnt.py, loi/crm/nguon/pk_ton.py, loi/web/js/cho-hang.js, loi/crm/api_cho_hang.py, loi/crm/cho_hang.py, loi/web/js/ho-so.js, loi/web/js/don.js
 tiep: san-pham-gia-combo, doi-chieu-pos, len-don-dung
 ---
 Chốt đơn xong mới biết hết hàng là vừa mất đơn vừa mất lòng khách. Màn Tồn kho cho bạn biết còn gì để bán, thiếu màu nào và nên nhập món nào trước.
@@ -14,7 +14,7 @@ Màn này chỉ có số ở dự án có nối POS Cake. Số do POS Cake giữ
 ## Nhìn chỗ nào trước
 
 :::hinh kho-ton Màn Tồn kho
-luc | Giờ lấy số | Nhìn trước tiên. Bình thường 10 phút lấy một lần, quá {{loi/crm/api_pos_kho.py:CU_SAU}} phút chưa lấy được thì CRM nhắc.
+luc | Giờ lấy số | Nhìn trước tiên. Bình thường 10 phút lấy một lần, quá {{loi/crm/nguon/pk_ton.py:CU_SAU}} phút chưa lấy được thì CRM nhắc.
 ban | [[Bán được]] | Số còn hứa với khách được, cộng mọi mẫu.
 het | [[Mẫu hết hàng]] | Bấm vào để xem đúng các mẫu đã hết.
 sap | [[Mẫu sắp hết]] | Theo mức báo đặt ở POS Cake. Đây là danh sách cần nhập.
@@ -37,6 +37,15 @@ con | [[Còn bán khoảng]] | Tính theo số bán ra mỗi ngày trong 14 ngà
 :::vi-du
 Chị Lan hỏi Mẫu áo 02 màu Đen size M. Ô đó đỏ và đang nợ khách. Bạn đừng hứa giao ngay. Mời chị xem màu Hồng size M, hoặc size L màu Đen còn 2 cái.
 :::
+
+## Khách muốn chờ hàng về
+
+1. Lúc lên đơn, chọn trúng màu, size hết thì bấm [[Ghi khách chờ]] ngay dưới món. Đang ở hồ sơ khách thì bấm nút ba chấm, chọn [[Ghi khách chờ hàng]].
+2. Hàng về, CRM báo cho người phụ trách khách.
+3. Mở màn Tồn kho, tab [[Khách chờ]]. Phần [[Gọi được]] là khách đã có hàng, ai chờ trước đứng trên.
+4. Gọi xong bấm [[Lên đơn]], khách và món đã điền sẵn. Khách không bắt máy thì bấm nút ba chấm, chọn [[Không nghe máy]], khách vẫn giữ chỗ.
+
+Về 3 cái mà 5 khách chờ thì chỉ 3 cái được chia, theo thứ tự chờ. Khách chưa tới lượt nằm ở [[Chưa có hàng]], bạn đừng hứa trước. Khách đổi ý thì chọn [[Khách không chờ nữa]] để người sau được lên.
 
 ## Bán được khác có thật trong kho
 
