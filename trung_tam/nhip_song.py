@@ -146,7 +146,7 @@ def _ban_len():
     return kq
 
 
-GAN = {'mk': 'nguoi', 'sao': 'sao', 'hong': 'kho', **dict.fromkeys(('cpu', 'ram', 'dia', 'inode', 'web', 'tat'), 'may')}  # cảnh báo nằm ở nút nào trên sa bàn; không có ở đây (lỗi phần mềm, chứng chỉ, mã bị sửa) thì ở dải việc dưới hình
+GAN = {'mk': 'nguoi', 'sao': 'sao', 'hong': 'kho', **dict.fromkeys(('cpu', 'ram', 'dia', 'inode', 'web', 'tat', 'tep', 'ram_tang'), 'may')}  # cảnh báo nằm ở nút nào trên sa bàn; không có ở đây (lỗi phần mềm, chứng chỉ, mã bị sửa) thì ở dải việc dưới hình
 
 
 def _doc_nen():

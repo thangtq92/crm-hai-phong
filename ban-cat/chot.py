@@ -2,7 +2,13 @@
 Dùng: python -X utf8 -B chot.py <tên> [nguồn]   -> ban-cat/chot-<tên>/ và ban-cat/chot-<tên>.tgz
 Gói không mang dữ liệu, ảnh, du_an.json, kich_ban.json (quản trị sửa thẳng trên máy chủ)."""
 import glob, msvcrt, os, re, shutil, socket, subprocess, sys, tempfile, time
+PY_MAY_CHU = '3.14.4'  # bản Python của máy chủ thật. Kiểm bằng bản khác thì có lỗi chỉ lộ trên trang chính (28/12: kết nối không đóng)
 BC = os.environ.get('CHOT_BC') or os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(BC)
+if sys.version.split()[0] != PY_MAY_CHU:
+    _py = os.path.join(os.path.dirname(GOC), 'crm-viec', '_dung-cu', 'python-' + PY_MAY_CHU, 'python.exe')
+    if not os.path.exists(_py): sys.exit(f'Phải kiểm bằng đúng Python {PY_MAY_CHU} của máy chủ. Tải bản zip ở python.org, giải nén vào {os.path.dirname(_py)}')
+    sys.exit(subprocess.run([_py, '-X', 'utf8', '-B', os.path.abspath(__file__), *sys.argv[1:]], env={**os.environ, 'CHOT_BC': BC}).returncode)
+print('Kiểm bằng Python', PY_MAY_CHU, flush=True)
 ten = sys.argv[1]; assert ten.isalnum()
 nguon = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GOC
 B = os.path.join(BC, 'chot-' + ten); goi = B + '.tgz'
@@ -71,7 +77,10 @@ bo_kiem.append(('Bản đồ bộ não', B, r'trung_tam\kiem\bo_nao_kiem.py', []
 bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('tro_ly', 'bật tắt, ca làm'), ('tro_ly_nhac', 'nhắc giữa chiều'), ('tro_ly_bao_cao', 'báo cáo cuối ngày'), ('tro_ly_hoi', 'hỏi cách dùng'))]
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
+bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))
+bo_kiem.append(('Chạy dồn: tệp đang mở không tăng', B, r'trung_tam\kiem\chay_don_kiem.py', [], 0))
 bo_kiem.append(('Chịu dồn', B, r'trung_tam\kiem\qua_tai_kiem.py', [], 0))  # để cuối: bài này đo tốc độ, phải chạy một mình
+os.environ['HP_CANH_MA'] = os.path.join(nguon, 'ban-cat', 'canh')
 os.environ['HP_KHACH_MA'] = os.path.join(nguon, 'ban-cat', 'khach')  # chương trình máy chủ của khách thuê không nằm trong gói, bài kiểm lấy từ nguồn
 def mo(i):
     n, cwd, f, a, ms = bo_kiem[i]
