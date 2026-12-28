@@ -57,6 +57,7 @@ def kiem(t):
             shutil.copyfileobj(a, b)
     for f in cu:
         os.utime(f, (0, 1577836800))
+    for f in cu:
         kq = goi(t, viec='nen', tep=f)
         ok(f"bản {f.rpartition('.')[2]} đọc được, bản mới nhất đứng đầu", kq[0]['tot'] and kq[0]['khach'] == dem['that'] + 1 and kq[1][0] in (ngay, tuan) and kq[1][-1].startswith('crm-2020'), kq)
     with open(cu[1], 'r+b') as f:
