@@ -8,11 +8,11 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Các thông số trong bảng Sức khỏe cần có bảng dữ liệu tham chiếu, ấn vào load hiển thị popup bảng số liệu phân trang gồm các thông tin cần thiết. (ảnh khoanh: Lượt trả lời tốt, Lượt bị từ chối, Dữ liệu đã gửi đi)",
-  "ket_qua": "Chưa làm. Ba ô này mới có con số tổng, bấm vào chưa ra gì.",
+  "ket_qua": "Bấm ô Lượt trả lời tốt, Lượt bị từ chối hoặc Dữ liệu đã gửi đi thì mở bảng từng giờ, có phân trang. Ô bị từ chối có thêm lý do và bảng theo chức năng cho Chủ hệ thống. Cộng các dòng bằng đúng con số trên ô.",
   "loai_vd": "gioi_han",
-  "van_de": "Máy chủ chỉ giữ số cộng theo từng giờ, riêng lượt bị từ chối có thêm đường gọi. Không giữ từng lượt một.",
+  "van_de": "Máy chủ chỉ giữ số cộng theo từng giờ nên không có bảng từng lượt. Chưa xem với số thật trên máy chủ.",
   "giai_phap": "Bấm ô nào mở bảng theo giờ của ô đó, có phân trang. Ô bị từ chối thêm bảng theo đường gọi. Không lưu thêm từng lượt vì nặng máy.",
   "tien_trinh": [
    {
@@ -25,7 +25,7 @@
    },
    {
     "ten": "Làm và kiểm",
-    "luc": ""
+    "luc": "2026-12-28T23:12"
    },
    {
     "ten": "Lên Golive",
@@ -41,8 +41,12 @@
    },
    {
     "ten": "trung_tam/an_ninh.py, bảng tu_choi"
+   },
+   {
+    "ten": "trung_tam/suc_khoe_so.py"
    }
-  ]
+  ],
+  "ma": "viec/doc-qt"
  },
  {
   "id": "doc-qt-nha-mang",
@@ -53,9 +57,9 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Nhà mạng Viết tắt: Vina, Mobi toàn bộ hệ thống cho gọn",
-  "ket_qua": "Chưa làm. Hiện vẫn ghi Vinaphone, Mobifone.",
+  "ket_qua": "Nhãn nhà mạng, ô lọc và tệp Excel đều ghi Vina, Mobi. Có bài kiểm so hai nơi khai tên.",
   "loai_vd": "loi",
   "van_de": "Tên nhà mạng khai ở hai nơi, sửa một nơi thì nhãn và ô lọc lệch nhau.",
   "giai_phap": "Đổi cả hai nơi, kèm bài kiểm so hai danh sách. Tệp Excel xuất ra cũng đổi theo. Việc nhỏ, nên làm trước.",
@@ -70,7 +74,7 @@
    },
    {
     "ten": "Làm và kiểm",
-    "luc": ""
+    "luc": "2026-12-28T23:12"
    },
    {
     "ten": "Lên Golive",
@@ -84,7 +88,8 @@
    {
     "ten": "loi/crm/don_xl.py, danh sách MANG"
    }
-  ]
+  ],
+  "ma": "viec/doc-qt"
  },
  {
   "id": "doc-qt-cot-hoan",
@@ -95,11 +100,11 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Thêm cột Tỉ lệ hoàn ở POS Cake vào bảng Đơn hàng (ảnh khoanh chỗ giữa Nguồn và Tiền)",
-  "ket_qua": "Chưa có cột riêng. Tỷ lệ hoàn đang là nhãn nhỏ dưới tên khách, chỉ hiện ở vài đơn.",
+  "ket_qua": "Bảng Đơn hàng có cột Tỷ lệ hoàn giữa Nguồn và Tiền, rê chuột hiện số đơn thành công và đơn hoàn. Đã bỏ nhãn trùng dưới tên khách. Khách chưa có số thì ghi dấu gạch. Điện thoại hiện gọn trong thẻ đơn.",
   "loai_vd": "loi",
-  "van_de": "CRM chỉ hiện tỷ lệ khi khách đã có đơn nhận hoặc hoàn. Khách mới thì trống, trong khi POS Cake vẫn hiện số. Chưa chắc POS Cake có gửi số này qua kết nối.",
+  "van_de": "Khách mới chưa có số trong CRM vẫn trống. Chưa biết POS Cake có gửi số này qua kết nối không, phải thử với dữ liệu thật. Hình trong bài hướng dẫn kho còn là cột cũ, cần chụp lại.",
   "giai_phap": "Làm cột riêng trước với số đang có, rê chuột hiện số đơn thành công và đơn hoàn. Phần khách mới phải thử với dữ liệu thật trên máy bạn.",
   "tien_trinh": [
    {
@@ -112,7 +117,7 @@
    },
    {
     "ten": "Làm và kiểm",
-    "luc": ""
+    "luc": "2026-12-28T23:12"
    },
    {
     "ten": "Lên Golive",
@@ -126,7 +131,8 @@
    {
     "ten": "loi/crm/don_pos.py, hàm ty_le"
    }
-  ]
+  ],
+  "ma": "viec/doc-qt"
  },
  {
   "id": "doc-qt-tieu-de-bang",
@@ -137,11 +143,11 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ QT - Edit",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.fnn3eucpymok",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Các bảng khi cuộn chuột xuống mà dài thì tự động fixed tiêu đề, căn layout cho phù hợp để xem bảng dễ dàng hơn. Màu tiêu đề Header các bảng cần đậm hơn không bị lẫn vào các vùng khác hoặc nền",
-  "ket_qua": "Chưa làm cho mọi bảng. Tiêu đề mới đứng yên khi mở toàn màn hình, màu còn nhạt. Riêng bảng Sổ yêu cầu đã dùng màu đậm.",
+  "ket_qua": "Tiêu đề bảng nền xanh đậm chữ trắng, đứng yên dưới thanh trên khi cuộn, sửa một chỗ dùng chung cho mọi bảng. Bảng rộng cuộn ngang trong khung mà tiêu đề vẫn khớp cột. Nút xếp và lọc cột đọc rõ.",
   "loai_vd": "gioi_han",
-  "van_de": "Bảng rộng đang nằm trong khung cuộn ngang nên tiêu đề không tự bám theo trang.",
+  "van_de": "Trên điện thoại bảng rộng không chuyển thành thẻ thì tiêu đề chỉ đứng yên khi mở toàn màn hình. Hình trong hướng dẫn còn màu tiêu đề cũ.",
   "giai_phap": "Sửa ở phần dùng chung một lần cho mọi bảng, dùng màu xanh đậm như Sổ yêu cầu. Phải soi lại từng màn trên máy tính và điện thoại.",
   "tien_trinh": [
    {
@@ -154,7 +160,7 @@
    },
    {
     "ten": "Làm và kiểm",
-    "luc": ""
+    "luc": "2026-12-28T23:12"
    },
    {
     "ten": "Lên Golive",
@@ -168,7 +174,8 @@
    {
     "ten": "loi/web/css/phong-to.css"
    }
-  ]
+  ],
+  "ma": "viec/doc-qt"
  },
  {
   "id": "doc-doanh-avatar-da-xem",
@@ -179,9 +186,9 @@
   "nguon_ten": "Google Doc Tài liệu tối ưu CRM, thẻ Doanh",
   "nguon_link": "https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM/edit?tab=t.0",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Avatar người đã xem tin nhắn chuyển sang phần dưới tin nhắn",
-  "ket_qua": "Chưa làm, vừa thấy trong tài liệu.",
+  "ket_qua": "Ảnh nhỏ người đã xem nằm ngay dưới khối tin: tin người khác sát trái, tin của mình sát phải, chung hàng với chữ trạng thái. Bấm vào vẫn mở danh sách ai đã xem.",
   "loai_vd": "",
   "van_de": "Không có.",
   "giai_phap": "Đặt hàng avatar ngay dưới tin, sát mép tin, thử trên máy tính và điện thoại.",
@@ -192,13 +199,14 @@
    },
    {
     "ten": "Làm và kiểm",
-    "luc": ""
+    "luc": "2026-12-28T23:12"
    },
    {
     "ten": "Lên Golive",
     "luc": ""
    }
   ],
-  "tham_chieu": []
+  "tham_chieu": [],
+  "ma": "viec/doc-qt"
  }
 ]

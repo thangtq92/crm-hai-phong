@@ -920,5 +920,60 @@
    }
   ],
   "tham_chieu": []
+ },
+ {
+  "luc": "2026-12-28T23:33",
+  "phien": "Cloud 28/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2812-gop-ba-phan",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "giải quyết nốt đi.",
+  "ket_qua": "Đã gộp Sổ yêu cầu, 5 việc Google Doc và phần bỏ máy thành một bản. GitHub đang kiểm trọn bộ.",
+  "loai_vd": "cho",
+  "van_de": "Đưa lên và cài máy chủ còn cần máy của chủ dự án, máy sắp tắt.",
+  "giai_phap": "Cloud kiểm xong trước, khi máy bật lại chỉ còn đưa lên và cài.",
+  "tien_trinh": [
+   {
+    "ten": "Gộp ba phần",
+    "luc": "2026-12-28T23:33"
+   },
+   {
+    "ten": "Kiểm trọn bộ",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-28T23:33",
+  "phien": "Cloud 28/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "id": "cloud-2812-tat-may",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2026-12-28T23:33",
+  "hoi": "nhanh tôi còn tắt máy",
+  "ket_qua": "Tắt máy được ngay, việc trên cloud vẫn chạy. Đưa lên Golive và cài máy chủ làm khi máy bật lại.",
+  "loai_vd": "cho",
+  "van_de": "Lịch đọc Google Doc và soi Sổ lỗi trên máy nghỉ khi máy tắt.",
+  "giai_phap": "Chuyển các lịch này sang cloud.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-28T23:33"
+   }
+  ]
  }
 ]

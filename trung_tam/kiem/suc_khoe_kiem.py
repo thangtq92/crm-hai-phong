@@ -80,6 +80,35 @@ with May(8726) as m:
         with open(t, encoding='utf-8') as f:
             thieu |= set(re.findall(r"@route\('\w+', '(?:/tt)?/api/([\w-]+)", f.read())) - ten_js
     m.kt('đường nào cũng có tên dễ hiểu', not thieu, sorted(thieu))
+    # Bấm ô số mở bảng từng giờ: cộng lại đúng bằng số trên ô, có phân trang, Lãnh đạo không thấy lý do
+    import datetime as dt
+    gio = lambda n: (dt.datetime.now() - dt.timedelta(hours=n)).isoformat()[:13]  # noqa: E731
+    c = sqlite3.connect(glob.glob(os.path.join(m.tam, '**', 'suc-khoe.db'), recursive=True)[0], timeout=9)
+    for n in (*range(1, 24), 30, 24 * 40):
+        c.execute('INSERT OR REPLACE INTO luu_luong VALUES(?,?,?,?,?,?)', (gio(n), 1000 + n, 10, n % 3, 1, 5000 * n))
+    c.executemany('INSERT OR REPLACE INTO an_ninh VALUES(?,?,?,?)', [(gio(2), 'cam_nha', '203.0.113.5', 1), (gio(2), 'cam_nha', '203.0.113.6', 1), (gio(2), 'nuoc_ghi', '203.0.113.5', 7)])
+    c.executemany('INSERT OR REPLACE INTO tu_choi VALUES(?,?,?,?)', [(gio(2), 901, 'GET /tt/api/thu-bang', 400), (gio(3), 902, 'GET /tt/api/thu-bang', 500), (gio(24 * 40), 903, 'GET /tt/api/cu', 9)])
+    c.commit()
+    c.close()
+    lay = lambda ai, q: ai.get('/tt/api/suc-khoe/bang?' + q)  # noqa: E731
+    luu = chu.get('/tt/api/suc-khoe?ky=1')[1]['gs']['luu']
+    ma, kq = lay(chu, 'loai=tot&ky=1&moi=100')
+    m.kt('bảng số: mỗi giờ một dòng, mới trước, không lấy giờ ngoài kỳ', ma == 200 and kq['tong'] == len(kq['ds']) == 24 and [r['gio'] for r in kq['ds']] == [gio(n) for n in range(24)], (ma, kq))
+    if ma == 200:
+        m.kt('bảng số: cộng các giờ đã qua đúng bằng số trên ô', [sum(r[k] for r in kq['ds'][1:]) for k in ('tot', 'tu_choi', 'hong', 'byte')] == [sum(h[0] + h[1] for h in luu[:-1]), *(sum(h[i] for h in luu[:-1]) for i in (2, 3, 4))], luu)
+        t2 = lay(chu, 'loai=gui&ky=1&moi=10&trang=2')[1]
+        m.kt('bảng số: trang sau nối tiếp trang trước', t2['tong'] == 24 and [r['gio'] for r in t2['ds']] == [gio(n) for n in range(10, 20)], t2)
+        r = next((r for r in lay(chu, 'loai=tu_choi&ky=1&moi=100')[1]['ds'] if r['gio'] == gio(2)), {})
+        m.kt('bảng số: lý do bị từ chối gộp theo loại, không tính hai lần dấu chỉ ghi lại', r.get('ly_do') == [['Người trong công ty mở phần chưa có quyền', 2]], r)
+        cn = lay(chu, 'loai=tu_choi&ky=1&cach=chuc_nang')[1]
+        m.kt('bảng số: theo chức năng, nhiều nhất trước, đếm số người', cn['ds'][0] == {'duong': 'GET /tt/api/thu-bang', 'lan': 900, 'nguoi': 2, 'cuoi': gio(2)} and not any('cu' == r['duong'][-2:] for r in cn['ds']), cn)
+        gd = lay(m.nguoi('gd'), 'loai=tu_choi&ky=1')
+        m.kt('bảng số: Lãnh đạo xem được số, không thấy lý do, chức năng', gd[0] == 200 and gd[1]['ds'] and not any('ly_do' in r for r in gd[1]['ds']) and lay(m.nguoi('gd'), 'loai=tu_choi&cach=chuc_nang')[0] == 403, gd)
+        m.kt('bảng số: 7 ngày tính từ đầu ngày, bỏ giờ quá cũ', lay(chu, 'loai=tot&ky=7&moi=100')[1]['tong'] == 25)
+        m.kt('bảng số: tham số lạ thì báo lỗi dễ hiểu', [lay(chu, q)[0] for q in ('loai=la', 'loai=tot&ky=9', 'loai=tot&cach=chuc_nang', 'loai=tot&moi=5000', 'loai=tot&trang=0', 'loai=tot&trang=a', '')] == [400] * 7)
+    m.kt('bảng số: vai khác 403, chưa đăng nhập 401', [lay(m.nguoi(t), 'loai=tot')[0] for t in ('hr', 'a')] == [403] * 2 and lay(Nguoi(m.cong), 'loai=tot')[0] == 401)
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'suc-khoe.js'), encoding='utf-8') as f:
+        m.kt('bảng số: ba ô là nút bấm được', re.findall(r'<button type="button" data-so="(\w+)"', f.read()) == ['tot', 'tu_choi', 'gui'])
     # Cải tiến mỗi ngày: hôm qua so với bảy ngày trước
     from trung_tam import cai_tien as ct
     from trung_tam.nen import lui_ngay

@@ -32,7 +32,7 @@ TEN_HANG = {ma: ten for ma, ten, _ in HANG}
 _MA_HANG = {ten: ma for ma, ten in TEN_HANG.items()}
 HANG_THU = tuple(TEN_HANG)  # cao tới thấp; dự án có hạng riêng theo số đơn thì lấy hạng cao hơn giữa hạng đó và hạng tính cả tiền mua
 # Nhà mạng theo ba số đầu, để sale chọn đúng sim gọi nội mạng. Khách chuyển mạng giữ số thì đầu số vẫn là mạng cũ
-MANG = {'viettel': 'Viettel', 'vina': 'Vinaphone', 'mobi': 'Mobifone', 'khac': 'Mạng khác'}
+MANG = {'viettel': 'Viettel', 'vina': 'Vina', 'mobi': 'Mobi', 'khac': 'Mạng khác'}
 _DAU_MANG = {d: m for m, ds in (('viettel', '032 033 034 035 036 037 038 039 086 096 097 098'), ('vina', '081 082 083 084 085 088 091 094'),
                                 ('mobi', '070 076 077 078 079 089 090 093')) for d in ds.split()}
 CAN_ID = bool((du_an.D['ket_noi'].get('pancake') or {}).get('ads_can_id'))  # đơn chỉ là từ quảng cáo khi có ID quảng cáo; không có thì là Zalo hoặc tự nhiên

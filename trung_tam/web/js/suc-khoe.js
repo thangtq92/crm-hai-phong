@@ -55,7 +55,7 @@ App.page('suc-khoe', {
     /* Bốn số để nhìn là biết: web có đứng không, ai vào, gửi đi bao nhiêu, bản sao mới nhất */
     const cong = i => gs.luu.reduce((a, r) => a + r[i], 0), KY = { 1: '24 giờ qua', 7: '7 ngày qua', 30: '30 ngày qua' }[ky_], ch = gs.chay;
     const so4 = html`<section class="khoi sk-so"><div class="sk-ba"><div><b class="so">${ch ? String(ch.pt).replace('.', ',') + '%' : '–'}</b><span>Thời gian web chạy</span><small>${ch ? `Đo từ ${fmt.ngayNgan(ch.tu.slice(0, 10))}. ${ch.lan ? `Dừng ${ch.lan} lần, cộng ${dai(ch.phut)}` : 'Chưa dừng lần nào'}` : 'Bắt đầu đo sau ít phút'}</small></div>
-      <div><b class="so">${fmt.so(cong(0) + cong(1))}</b><span>Lượt trả lời tốt</span><small>${KY}, ${fmt.so(cong(3))} lượt hỏng</small></div><div><b class="so">${fmt.so(cong(2))}</b><span>Lượt bị từ chối</span><small>Chưa đăng nhập, sai quyền, dò đường dẫn</small></div><div><b class="so">${byte(cong(4))}</b><span>Dữ liệu đã gửi đi</span><small>${KY}</small></div></div></section>`;
+      <button type="button" data-so="tot"><b class="so">${fmt.so(cong(0) + cong(1))}</b><span>Lượt trả lời tốt${icon('phai')}</span><small>${KY}, ${fmt.so(cong(3))} lượt hỏng</small></button><button type="button" data-so="tu_choi"><b class="so">${fmt.so(cong(2))}</b><span>Lượt bị từ chối${icon('phai')}</span><small>Chưa đăng nhập, sai quyền, dò đường dẫn</small></button><button type="button" data-so="gui"><b class="so">${byte(cong(4))}</b><span>Dữ liệu đã gửi đi${icon('phai')}</span><small>${KY}</small></button></div></section>`;
     const bangCb = ds => html`<table><thead><tr><th>Cảnh báo</th><th>Mức</th><th>Bắt đầu</th><th>Kéo dài</th><th>Người lo</th>${d.chu ? html`<th></th>` : ''}</tr></thead><tbody>${ds.map(r => html`<tr><td class="dau-the">${r.tieu}${r.ct ? html`<small class="mo sl-nho">${r.ct}</small>` : ''}${r.ghi ? html`<small class="sl-nho">Ghi chú: ${r.ghi}</small>` : ''}</td><td data-nhan="Mức"><span class="tt ${r.muc === 'nguy' ? 'xau' : 'chu-y'}">${MUC[r.muc][0]}</span></td><td data-nhan="Bắt đầu">${luc(r.mo)}</td><td data-nhan="Kéo dài">${dai(phut(r.mo, r.dong || d.luc))}</td><td data-nhan="Người lo">${r.nhan || (r.dong ? 'Tự hết' : 'Chưa có')}</td>${d.chu ? html`<td>${r.dong ? '' : html`<button type="button" class="nut be" data-nhan-cb="${r.id}">${r.nhan ? 'Sửa ghi chú' : 'Tôi lo việc này'}</button>`}</td>` : ''}</tr>`)}</tbody></table>`;
     const veNang = () => {
       const n = gs.nang; if (!n || !n.noi) return '';
@@ -125,6 +125,7 @@ App.page('suc-khoe', {
     };
     skDoiThe(el);
     on(el, 'click', '[data-dh="ram"], [data-dh="dia"]', b => ODau.moRa(b.dataset.dh));
+    on(el, 'click', '[data-so]', b => skBang(b.dataset.so, ky_, d.chu));
     on(el, 'click', '[data-moi]', () => App.lamMoi());
     on(el, 'click', '[data-cb]', b => di({ cb: b.dataset.cb === 'xong' ? 'xong' : '' }));
     on(el, 'click', '[data-xuat]', () => {
