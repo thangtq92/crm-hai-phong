@@ -1,5 +1,7 @@
 """Màn Lịch chăm sóc: ba số theo hạn, bảng tuần, lấy mã theo bộ lọc, dời nhiều việc và rải đều."""
 import datetime as dt
+import os
+import re
 
 
 def _ng(n):
@@ -49,6 +51,15 @@ def kiem(t):
     for ten, k in (('ngày đã qua', dict(ids=[nay], due=_ng(-1))), ('không chọn việc', dict(ids=[], due=_ng(1))), ('quá 300 việc', dict(ids=list(range(1, 302)), due=_ng(1))),
                    ('mã không phải số', dict(ids=['x'], due=_ng(1))), ('rải quá 14 ngày', dict(ids=[nay], due=_ng(1), rai=15))):
         ok(f'chặn: {ten}', loat(**k)[0] == 400)
+
+    s2.post('viec/doi', id=nguoi_khac, due=_ng(3))
+    co = [loat(ql, ids=[xa], due=_ng(3), xem=True, **k)[1]['ngay'][0]['co'] for k in ({}, dict(owner=str(t.id1)), dict(owner=t.id2), dict(owner='0'))]
+    ok('xem trước khớp lịch: đang lọc một người thì chỉ đếm việc người đó', co == [4, 3, 1, 0] and loat(ql, ids=[xa], due=_ng(3), owner='x')[0] == 400, co)
+    s2.post('viec/doi', id=nguoi_khac, due=_ng(1))
+    web = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js')
+    for f in ('lich.js', 'lich-hop.js'):
+        js = open(os.path.join(web, f), encoding='utf-8').read()
+        ok(f'{f}: dt dùng thì phải khai trong tệp', not re.search(r'\bdt\.matches', js) or 'const dt = ' in js)
 
     # ---- Rải đều ----
     st, r = loat(ids=qua[1:], due=_ng(2), rai=3)

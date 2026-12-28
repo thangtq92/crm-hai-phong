@@ -257,8 +257,8 @@
       const doiXong = () => { st.chon = null; taiLai(); };
       on(el, 'click', '[data-chon-nhieu]', () => { st.chon = st.chon ? null : new Set(); veDS(); });
       on(el, 'click', '[data-chon-het]', b => App.lam(b, async () => { st.chon = new Set(st.chon.size >= Math.min(tong, TOI_DA) ? [] : await layHet()); veDS(); }));
-      on(el, 'click', '[data-doi-chon]', () => L.doiLoat([...st.chon], { xong: doiXong }));
-      on(el, 'click', '[data-rai]', b => App.lam(b, async () => L.doiLoat(await layHet(), { rai: true, xong: doiXong })));
+      on(el, 'click', '[data-doi-chon]', () => L.doiLoat([...st.chon], { ...loc(), xong: doiXong }));
+      on(el, 'click', '[data-rai]', b => App.lam(b, async () => L.doiLoat(await layHet(), { ...loc(), rai: true, xong: doiXong })));
 
       /* Kéo một việc thả vào ngày khác, cách phụ của nút Dời ngày; giờ hẹn giữ nguyên */
       const oTha = e => { const b = e.target.closest?.('[data-cot], [data-ngay]'), d = b?.dataset.cot || b?.dataset.ngay; return b && d >= homNay() && d !== keo.due ? b : null; };

@@ -99,7 +99,7 @@
             if (l !== luot) return;
             ds = d.ds;
             ve(kq, ds.length ? ds.map(c => html`<button type="button" data-lay="${c.id}" ${c.dnc ? 'disabled' : ''}><b>${c.name}</b><span class="so">${soMang(c.phone)}</span>${c.dnc ? html`<small>Đã từ chối liên hệ</small>` : ''}</button>`) : html`<p class="mo">Không có khách nào khớp</p>`);
-            if (dt.matches) vung.scrollIntoView({ block: 'start' }); /* chừa chỗ cho kết quả phía trên bàn phím */
+            if (dienThoai()) vung.scrollIntoView({ block: 'start' }); /* chừa chỗ cho kết quả phía trên bàn phím */
           } catch (e) { if (l === luot) ve(kq, html`<p class="qua-han">${e.message}</p>`); }
         });
         on(vung, 'input', '[data-tim]', tim);
@@ -146,11 +146,11 @@
     if (await App.lam(null, () => api.post('/api/viec/huy', { id: v.id }), 'Đã hủy việc')) xong();
   };
 
-  /* Dời nhiều việc: cùng một ngày, hoặc rải đều nhiều ngày. Máy chủ tính thử nên thấy trước từng ngày sẽ có bao nhiêu việc */
-  L.doiLoat = (ids, { rai = false, xong }) => {
+  /* Dời nhiều việc: cùng một ngày, hoặc rải đều nhiều ngày. Máy chủ tính thử nên thấy trước từng ngày sẽ có bao nhiêu việc. owner: nhân viên đang lọc trên Lịch, để số xem trước khớp với lịch */
+  L.doiLoat = (ids, { rai = false, owner = '', xong }) => {
     const mai = congNgay(homNay(), 1), nay = homNay();
     let luot = 0;
-    const doc = dlg => { const f = App.form($('form', dlg)); return { ids, due: f.due, rai: f.kieu === 'rai' ? +f.so_ngay : 1, nghi_cn: f.kieu === 'rai' && f.nghi_cn }; };
+    const doc = dlg => { const f = App.form($('form', dlg)); return { ids, owner, due: f.due, rai: f.kieu === 'rai' ? +f.so_ngay : 1, nghi_cn: f.kieu === 'rai' && f.nghi_cn }; };
     const xemThu = async dlg => {
       const l = ++luot, d = doc(dlg), o_ = $('[data-thu]', dlg);
       if (!d.due || d.due < nay) return ve(o_, html`<p class="mo">Chọn ngày từ hôm nay trở đi</p>`);

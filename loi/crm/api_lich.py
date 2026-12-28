@@ -81,7 +81,7 @@ def _chia(viec, ngay, co):
     return kq
 
 
-def _doi_loat(x, ids, ngay, thu):
+def _doi_loat(x, ids, ngay, thu, cua):
     dk, a = _loc(x)
     ds = rows(x.db.execute('SELECT t.*,c.name' + BANG + ' AND '.join(dk) + f" AND t.id IN({','.join('?' * len(ids))}) ORDER BY t.due,t.gio='',t.gio,t.id", [*a, *ids]))
     thay = {v['id'] for v in ds}
@@ -97,7 +97,7 @@ def _doi_loat(x, ids, ngay, thu):
     for v in viec:  # việc đang chọn nằm sẵn trong các ngày này thì nhấc ra trước khi chia
         if (v['owner_id'], v['due']) in co:
             co[v['owner_id'], v['due']] -= 1
-    san = {d: sum(n for (_, k), n in co.items() if k == d) for d in ngay}
+    san = {d: sum(n for (ai, k), n in co.items() if k == d and cua in (None, ai or 0)) for d in ngay}  # Lịch đang lọc một người thì chỉ đếm người đó
     chia, xong, bo_gio, nay, gio_nay = _chia(viec, ngay, co), 0, 0, hom_nay(), bay_gio()[11:16]
     for v, d in chia:
         gio = '' if d == nay and v['due'] != nay and v['gio'] and v['gio'] < gio_nay else v['gio']  # giờ hẹn cũ hôm nay đã qua thì không giữ
@@ -113,7 +113,7 @@ def _doi_loat(x, ids, ngay, thu):
 
 @route('POST', '/api/viec/doi_loat', quyen=MAN_KHACH)
 def doi_loat(x):
-    """{ids, due, rai?: số ngày rải 1 tới 14, nghi_cn?: bỏ Chủ nhật, xem?: chỉ tính thử}
+    """{ids, due, rai?: số ngày rải 1 tới 14, nghi_cn?: bỏ Chủ nhật, xem?: chỉ tính thử, owner?: chỉ đếm việc sẵn có (co) của người này}
     -> {xong, giu, bo_gio, bo_qua:[{id, ten, vi}], ngay:[{ngay, co, them}]}."""
     b, ids = x.body, x.body.get('ids')
     if not isinstance(ids, list) or not ids:
@@ -122,4 +122,5 @@ def doi_loat(x):
         raise Loi(f'Mỗi lượt tối đa {TOI_DA} việc')
     ids = list(dict.fromkeys(doc_int(i, 'Mã việc') for i in ids))
     rai = doc_int(b.get('rai') or 1, 'Số ngày rải', 1, RAI_TOI_DA)
-    return _doi_loat(x, ids, _cac_ngay(_ngay_toi(b.get('due')), rai, b.get('nghi_cn') is True), b.get('xem') is True)
+    return _doi_loat(x, ids, _cac_ngay(_ngay_toi(b.get('due')), rai, b.get('nghi_cn') is True), b.get('xem') is True,
+                     None if b.get('owner') in (None, '') else doc_int(b['owner'], 'Người phụ trách'))
