@@ -1,10 +1,29 @@
 """Cột Đẩy đơn: tình trạng từng đơn, đẩy tay đơn chỉ có trong CRM, đủ hai chiều với POS Cake giả, không sinh đơn trùng.
 Giữ nguyên khai báo POS Cake của dự án đang kiểm, để biết bật lên ở đúng dự án đó thì chạy ra sao."""
+import json
+import os
+import shutil
+import subprocess
+
 from .pancake import G, don_gia, mon
 from .pos_di import Ban, cung_luc
 from .pos_gia_ghi import GiaGhi, cho, cho_phep, noi_day
 
 AO = [dict(ma='AO', so_luong=1, mau_sac='Đỏ', size='M')]
+JS = """const fs = require('fs'), vm = require('vm'), [tep, ngoai, don] = process.argv.slice(2);
+const App = { meta: { don_ngoai: JSON.parse(ngoai) }, dayBat: () => true };
+vm.runInNewContext(fs.readFileSync(tep, 'utf8'), { App });
+const d = JSON.parse(don); console.log(JSON.stringify([App.tinhDay(d), App.dayTay(d)]));"""
+
+
+def o_day(ngoai, d):
+    """[cột Đẩy đơn, có nút đẩy không] mà màn hình tính cho đơn d. None nếu máy không có Node."""
+    node = shutil.which('node')
+    if not node:
+        return None
+    tep = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'js', 'di-don.js')
+    r = subprocess.run([node, '-', tep, json.dumps(ngoai), json.dumps(d)], input=JS, capture_output=True, text=True, encoding='utf-8', timeout=60)
+    return json.loads(r.stdout) if r.returncode == 0 else r.stderr[-400:]
 
 
 def kiem(t):
@@ -25,7 +44,10 @@ def kiem(t):
     lay = noi_day(t, gia, day=False, that=True)
     q("UPDATE san_pham SET gia=100000, gia_duyet=1 WHERE ma='AO'")
     ql.post(G + '/tat')  # nối rồi thì không lên đơn ở CRM được, nên các đơn chỉ có trong CRM phải lên lúc tạm tắt
-    don = {k: len_crm() for k in ('thuong', 'doi', 'tay', 'mat', 'huy', 'cu', 'lau', 'vd', 'loai')}
+    don = {k: len_crm() for k in ('thuong', 'doi', 'tay', 'mat', 'huy', 'cu', 'lau', 'vd', 'loai', 'gop')}
+    sdt, tong, ship = b.crm(don['gop'], 'phone,total,ship')  # đơn này cũng đã có ở POS Cake: lượt lấy về gắn vào đơn có sẵn
+    da_co = don_gia(gia, sdt, 0, [mon('AO-Đỏ-M', gia=tong - ship, is_bonus_product=False)], tao=-1)
+    da_co.update(total_discount=0, shipping_fee=ship, cod=tong)
     ok('nối lại', ql.post(G + '/bat', shop='77', ngay=30)[0] == 200)
     lay()
     dua = lambda *ids, m=s1: m.post('dong-bo/dua_len', ids=list(ids))
@@ -47,6 +69,14 @@ def kiem(t):
     def bat():
         ok('bật', ql.post('dong-bo/bat', bat=True, kho='kho-a')[0] == 200)
         ok('bật rồi đơn cũ vẫn đứng yên', not cho(gia.lenh, 1.5) and not q('SELECT 1 FROM pos_day'))
+
+    def da_gan():
+        o, ngoai = don['gop'], ql.get('meta')[1]['don_ngoai']
+        ds = {d['id']: d for d in ql.get('don')[1]['ds']}
+        ok('đơn đã gắn với đơn POS Cake: máy chủ không đẩy nữa', vi(o) == 'Đơn đã có ở POS Cake' and b.crm(o, 'ma_ngoai') == str(da_co['id']), (vi(o), ds.get(o)))
+        n, kia = o_day(ngoai, ds[o]), o_day(ngoai, ds[don['thuong']])
+        ok('màn hình: đơn đã gắn thì hiện mã POS Cake, không mời đẩy', n is None or n[0][0] == 'xong' and str(da_co['id']) in n[0][3] and n[1] is False, n)
+        ok('màn hình: đơn chưa sang thì có nút đẩy', kia is None or kia[0][0] == 'chua' and kia[1] is True, kia)
 
     def day_tay():
         o = don['thuong']
@@ -113,5 +143,5 @@ def kiem(t):
         ok('đẩy tay lại được', dua(o)[1]['xong'] == [o] and b.sang(o) and len(gui(o)) == n + 1, b.day(o))
         ql.post('dong-bo/bat', bat=False)
         ok('tắt lại thì hết đẩy', dua(don['huy'])[0] == 400)
-    b.chay(dang_tat, bat, day_tay, hai_chieu, da_len_tay, mat_mang, tu_choi, bo_roi_day_lai)
+    b.chay(dang_tat, bat, da_gan, day_tay, hai_chieu, da_len_tay, mat_mang, tu_choi, bo_roi_day_lai)
     gia.sv.shutdown()
