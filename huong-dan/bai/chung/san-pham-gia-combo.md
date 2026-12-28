@@ -5,6 +5,8 @@ tom: Khai sản phẩm và duyệt giá, tạo combo, tạo khuyến mại. Lên
 ai: quanly, giam_doc, sale
 man: san-pham, mot-san-pham
 tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/mot-san-pham.js, loi/crm/mot_san_pham.py
+lai-that
+tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/lai-that.js, loi/crm/lai_don.py, loi/crm/api_lai.py
 tiep: len-don-dung, khach-xin-giam-gia, ton-kho-dut-hang
 ---
 Mỗi người nhớ một giá thì khách mua hai lần thấy hai số khác nhau. Đặt giá và ưu đãi ở màn Sản phẩm, mọi đơn đều tính theo đó.
@@ -76,6 +78,14 @@ Khuyến mại hay combo đã có đơn dùng thì chỉ tắt, không xóa đư
 ## Khi dự án nối POS Cake
 
 Lúc kết nối đang bật, combo và khuyến mại lấy từ POS Cake về và chỉ xem ở CRM. Muốn thêm, sửa thì làm bên POS Cake.
+
+## Xem lãi thật từng đơn
+
+Dự án có nối POS Cake thì có thêm màn Lãi thật, chỉ người được xem giá vốn mới thấy. Mỗi đơn đã giao xong lấy tiền thu trừ giá vốn, trừ phí giao. Đơn hoàn không có tiền thu, chỉ mất phí.
+
+- Số này chưa trừ quảng cáo và hoa hồng, nên lãi còn lại thấp hơn.
+- Đơn thiếu giá vốn hay thiếu phí thì nằm ở mục [[Thiếu khoản]], không cộng vào lãi. Khai đủ giá vốn ở màn Sản phẩm thì đơn tự chuyển sang mục [[Đủ khoản]].
+- Tab [[Hàng chậm bán]] cho biết mỗi mã giảm nhiều nhất bao nhiêu phần trăm mà giá vẫn cao hơn giá vốn. Số này để tham khảo, CRM không tự đổi giá. Mã thiếu giá vốn thì không có gợi ý.
 
 :::do
 Không còn mã nào đang bán ở mục Chưa duyệt giá, và sale không phải hỏi lại giá khi đang nói chuyện với khách.

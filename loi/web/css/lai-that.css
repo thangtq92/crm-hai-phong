@@ -1,0 +1,11 @@
+/* Màn Lãi thật */
+.lt-nhac { margin: 12px 0; }
+.lt-tong { margin-bottom: 14px; } .lt-tong h2 { margin: 0 0 8px; font-size: 16px; } .lt-tong .dai-so { margin: 0 0 10px; } .lt-tong p { margin: 6px 0 0; }
+.lt-rieng { display: flex; gap: 8px; color: #5f3f00; } .lt-rieng .icon { flex: none; margin-top: 2px; }
+.lt-lai { color: #1d7a46; } .lt-lo { color: var(--do); } .lt-thieu { color: var(--vang); font-weight: 600; }
+.lt-ma { padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; font-weight: 600; cursor: pointer; }
+.lt-hang { max-width: 260px; overflow-wrap: anywhere; } .lt-bang td.so { white-space: nowrap; } .lt-bang td.so .mo { white-space: normal; }
+.lt-sp { display: flex; align-items: center; gap: 11px; } .lt-sp > span:last-child { min-width: 0; overflow-wrap: anywhere; } .lt-sp b, .lt-sp small { display: block; }
+.lt-giai { margin-top: 14px; color: var(--chu-mo); } .lt-giai summary { width: fit-content; padding-block: 10px; color: var(--chinh); font-weight: 600; cursor: pointer; } .lt-giai ul { margin: 0; padding-left: 20px; } .lt-giai li { margin: 4px 0; }
+.lt-khoan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; } .lt-khoan > span { color: var(--chu-mo); } .lt-khoan [aria-pressed=true] { border-color: var(--chinh); background: var(--xanh-nhat); } .lt-nam { margin: 0 0 14px; }
+@media (max-width: 860px) { .lt-tong .o-so.chinh { grid-column: 1 / -1; } .lt-khoan .nut { min-height: 44px; } .lt-hang { max-width: none; } .lt-ma { min-height: 44px; } }

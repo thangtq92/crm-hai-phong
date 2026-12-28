@@ -52,6 +52,7 @@ MAN = {
     'cham-lai-khach-hang': ('Chăm lại khách hàng', 'Khách mua lại theo từng tháng, nhóm nào đang rơi mất.', 'tim_yeu', 'duong', '#c8457f'),
     'cham-lai': ('Hiệu quả chăm lại', 'Mỗi lần chăm lại đem về bao nhiêu đơn, bao nhiêu doanh thu.', 'lap', 'cot', '#c8457f'),
     'ban-do': ('Bản đồ giao hàng', 'Đơn hàng, doanh số và tỷ lệ hoàn của từng tỉnh trên bản đồ.', 'xe', 'vong', '#1f9bb5'),
+    'lai-that': ('Lãi thật', 'Mỗi đơn còn lại bao nhiêu tiền, hàng chậm bán còn giảm được mấy phần.', 'tien', 'bang', '#1f9d6b'),
     'pos-doi-chieu': ('Đối chiếu POS', 'So số đơn, số tiền giữa CRM và POS, chỉ ra chỗ lệch.', 'hai_ben', 'bang', '#1f9bb5'),
     'kiem-so': ('Kiểm tra dữ liệu', 'Tự tìm số liệu bất thường và việc còn sót để xử lý.', 'dich', 'the', '#c8453b'),
     'tu-lam': ('CRM làm thay', 'Việc CRM soạn sẵn chờ bấm, số lần đúng sai và giờ đỡ được.', 'may', 'the', '#1f9bb5'),

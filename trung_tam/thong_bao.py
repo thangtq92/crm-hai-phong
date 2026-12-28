@@ -124,12 +124,7 @@ def nhan_duoc(u):
     from . import tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
-<<<<<<< HEAD
-        da |= {'pos_dung'} | ({'khoa_fb'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%khoa_fb%'").fetchone() else set())
-        da |= {'cho_ca'} if nen.db().execute("SELECT 1 FROM tb_du_an WHERE nhan LIKE '%cho_ca%'").fetchone() else set()
-=======
-        da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
->>>>>>> origin/viec/v-khung
+        da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam', 'cho_ca') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
     if vai in ('chu', 'lanh_dao') and nen.db().execute('SELECT 1 FROM du_an WHERE bat=1').fetchone():
         da.add('tom_tat')
     if da & {'dv_khach', 'dv_tre', 'dv_duyet'}:
