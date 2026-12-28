@@ -96,7 +96,7 @@
     const xepChu = so(c) ? ['Cao xuống thấp', 'Thấp lên cao'] : ['Z đến A', 'A đến Z'];
     ve(m, html`<h2>${c.day || c.ten}</h2><div class="cot-hai">${[1, 0].map(g => html`<button type="button" class="nut be" data-xep1="${g}" aria-pressed="${String(st.xep === c.k && st.giam === !!g)}">${g ? '▼' : '▲'} ${xepChu[g ? 0 : 1]}</button>`)}</div>
       ${so(c) ? html`<div class="cot-hai">${[['tu', 'Từ'], ['den', 'Đến']].map(([k, t]) => html`<label>${t}<input name="${k}" inputmode="text" autocomplete="off" value="${f[k] || ''}" placeholder="${c.vd || (c.loai === 'pt' ? '%' : '')}"></label>`)}</div>`
-        : c.loai === 'chon' ? html`<div class="cot-ds">${gt.map(([v, n]) => html`<label><input type="checkbox" value="${v}" ${chon1.has(v) ? 'checked' : ''}>${App.hinhLoc(c.day || c.ten, v)}<span>${v}</span><small class="so">${fmt.so(n)}</small></label>`)}</div>`
+        : c.loai === 'chon' ? html`<div class="cot-ds">${gt.map(([v, n]) => html`<label><input type="checkbox" value="${v}" ${chon1.has(v) ? 'checked' : ''}>${App.hinhLoc?.(c.day || c.ten, v) || ''}<span>${v}</span><small class="so">${fmt.so(n)}</small></label>`)}</div>`
         : html`<label class="cot-tim">${icon('tim')}<input type="search" name="chu" autocomplete="off" value="${f.chu || ''}" placeholder="Có chữ" aria-label="Lọc theo chữ"></label>`}
       <div class="cot-duoi"><button type="button" class="nut be phu" data-bo1>Bỏ lọc</button><button type="button" class="nut be chinh" data-xong1>Xong</button></div>`);
     (nut.closest('dialog') || document.body).append(m); m.showPopover();

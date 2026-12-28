@@ -1,5 +1,6 @@
 """Phép kiểm Tiền và đơn, phần đơn đang đi: trễ hẹn, đứng yên, giao vướng, số hay hoàn, trùng, chưa gán người bán, tỷ lệ hoàn cao.
 Điều kiện đơn trễ, giao vướng, số hay hoàn, nghi trùng, cách tính tỷ lệ hoàn đều lấy từ nơi đang dùng cho các màn, không viết lại."""
+import json
 from types import SimpleNamespace
 
 from .. import don_pos
@@ -41,13 +42,17 @@ def giao_vuong(db, ng):
       man='don', duong='#don?loc=so_hoan', nguon='pancake', theo_nguoi=True)
 def cho_giao_so_hoan(db, ng):
     ds = lay(db, f'{don_pos.SO_HOAN} AND NOT {CHUA_LEN}', cot=', o.customer_id kh')
-    tl = don_pos.ty_le(db, {r['kh'] for r in ds})
+    khach = {r['kh'] for r in ds}
+    tl = don_pos.ty_le(db, khach)
+    crm = {r['kh']: r for r in rows(db.execute("""SELECT customer_id kh, SUM(status='Giao thành công') nhan, SUM(status='Hoàn hàng') hoan FROM orders
+        WHERE loai<>'Đổi' AND customer_id IN(SELECT value FROM json_each(?)) GROUP BY customer_id""", (json.dumps(list(khach)),)))}
 
-    def ct(k):
-        k = k or {}
-        chu = [f"Từng hoàn {k['hoan']} trên {k['nhan'] + k['hoan']} đơn"] if k.get('hoan') else []
+    def ct(kh):
+        k = tl.get(kh) or {}
+        goc = k if k.get('nhan', 0) + k.get('hoan', 0) else crm.get(kh) or {}  # POS Cake chưa biết số này thì nói theo đơn trong CRM
+        chu = [f"Từng hoàn {goc['hoan']} trên {goc['nhan'] + goc['hoan']} đơn" + ('' if goc is k else ' ghi trong CRM')] if goc.get('hoan') else []
         return ', '.join(chu + ['POS Cake cảnh báo'] * bool(k.get('pos_canh'))) or 'Số có cảnh báo hoàn'
-    return gon([dong(r, ct(tl.get(r['kh']))) for r in ds])
+    return gon([dong(r, ct(r['kh'])) for r in ds])
 
 
 @phep('don_trung', 'Đơn nghi trùng', 'tien', 'canh', vi_sao='Một đơn lên hai lần là gửi hai gói, đơn thứ hai gần như chắc hoàn, và doanh số bị tính đôi.', cach_sua='Hỏi khách. Trùng thì hủy một đơn, khách mua thêm thật thì bấm Đúng là vậy.',

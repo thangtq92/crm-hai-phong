@@ -125,6 +125,7 @@
   };
   let cho = 0; const hen = () => { cho ||= requestAnimationFrame(() => { cho = 0; soiO(); }); };
   new MutationObserver(hen).observe(document.body, { childList: true, subtree: true });
+  hen(); /* tải sau trang thì ô lọc có thể đã đứng sẵn */
   document.addEventListener('change', e => { if (e.target._lh) datO(e.target); hen(); }, true);
 
   /* ---------- Danh sách chọn có hình ---------- */
