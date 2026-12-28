@@ -288,9 +288,9 @@ def kiem(t):
 
     # ---------- Khách ----------
     k1, k2 = t.khach(phone='0904000001'), t.khach(phone='0904000002')
-    t.ghi(k2, 'Từ chối liên hệ')
+    t.ghi(k2, 'Từ chối liên hệ', lost_reason='Khác')
     k3 = t.khach(phone='0904000003')
-    t.ghi(k3, 'Từ chối liên hệ')
+    t.ghi(k3, 'Từ chối liên hệ', lost_reason='Khác')
     ql.post('khach/xoa', id=k3)
     b1, b2, b3 = (don(f'090400000{i}', 3) for i in (1, 2, 3))
     che, che2, huy = don('0904***004'), don('098****5678'), don('', 6)

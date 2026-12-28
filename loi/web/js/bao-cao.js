@@ -7,8 +7,8 @@
 (() => {
   /* Một câu nói tab này trả lời điều gì */
   const HOI = { 'tong-quan': 'Cả kỳ trong một màn', 'khach-vang': 'Hôm nay gọi ai, mời thêm món gì', 'tuy-chinh': 'Máy gợi ý việc nên làm, tự chọn số để xem', 'doanh-so': 'Tiền đến từ đâu, đơn nào chưa thu', 'pos-ban': 'Cửa hàng, Page, quảng cáo nào ra đơn', 'khach-hang': 'Khách từ đâu tới, ai sắp mất',
-    'san-pham': 'Món nào bán chạy, hay mua cùng gì', 'pos-hoan': 'Vì sao hoàn, hoàn ở đâu', 'hieu-qua': 'Khách rơi ở bước nào, gọi giờ nào dễ được', 'nhan-su': 'Ai bán tốt, ai cần kèm', 'hoi-thoai': 'Khách hay vướng gì khi nói chuyện' };
-  const THU_TU = ['tong-quan', 'khach-vang', 'tuy-chinh', 'doanh-so', 'pos-ban', 'khach-hang', 'san-pham', 'pos-hoan', 'hieu-qua', 'nhan-su', 'hoi-thoai'], MUC = {};
+    'san-pham': 'Món nào bán chạy, hay mua cùng gì', 'pos-hoan': 'Vì sao hoàn, hoàn ở đâu', 'hieu-qua': 'Khách rơi ở bước nào, gọi giờ nào dễ được', 'nhan-su': 'Ai bán tốt, ai cần kèm', 'hoi-thoai': 'Khách hay vướng gì khi nói chuyện', 'mat-khach': 'Nên sửa giá, sửa lời hay sửa hàng' };
+  const THU_TU = ['tong-quan', 'khach-vang', 'tuy-chinh', 'doanh-so', 'pos-ban', 'khach-hang', 'san-pham', 'pos-hoan', 'hieu-qua', 'nhan-su', 'hoi-thoai', 'mat-khach'], MUC = {};
   App.baoCao = (id, def) => { MUC[id] = def; };
 
   App.page('bao-cao', {

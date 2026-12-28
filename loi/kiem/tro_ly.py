@@ -38,7 +38,7 @@ def kiem(t):
     t.ghi(b, 'Đã nói chuyện', task_id=t.viec(b, 'goi')[0]['id'])
     h = hang(s1)
     ok('ghi kết quả xong thì ra khỏi hàng, tăng số đã xong', b not in ten(h) and h['xong'] == 1, h)
-    t.ghi(a, 'Từ chối liên hệ')
+    t.ghi(a, 'Từ chối liên hệ', lost_reason='Khác')
     ok('khách từ chối không còn trong hàng', a not in ten(hang(s1)))
     ok('không gửi goi=1 thì giữ dạng cũ', {'qua_han', 'hom_nay', 'sap_toi', 'so', 'qua_nv', 'xin_giam', 'chua_lich'} <= set(s1.get('viec/hom_nay')[1]))
     # vai trò có màn Trợ lý nhưng không có quyền ghi: đọc được, không ghi được; không có màn thì bị chặn

@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, xung_ho TEXT NOT NU
   source TEXT DEFAULT '', campaign TEXT DEFAULT '', ad_content TEXT DEFAULT '',
   wish TEXT DEFAULT '', current_product TEXT DEFAULT '', dia_chi TEXT DEFAULT '',
   budget TEXT DEFAULT '', solution TEXT DEFAULT '', concern TEXT DEFAULT '', lost_reason TEXT DEFAULT '',
+  dong_luc TEXT NOT NULL DEFAULT '', dong_ghi TEXT NOT NULL DEFAULT '',
   consent TEXT NOT NULL DEFAULT 'Chưa hỏi', consent_channel TEXT DEFAULT '', consent_time TEXT DEFAULT '',
   trong_kho INTEGER NOT NULL DEFAULT 0, dnc INTEGER NOT NULL DEFAULT 0, miss_count INTEGER NOT NULL DEFAULT 0,
   remaining TEXT DEFAULT '', runout TEXT DEFAULT '', note TEXT DEFAULT '',

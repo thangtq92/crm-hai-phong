@@ -23,8 +23,8 @@
     return k.so_don && !can && !k.dnc && !DUNG.includes(k.status) && s !== 'Sai số' ? 'Khách đã mua hàng, trạng thái đi theo đơn và lịch chăm sóc' : '';
   };
 
-  async function gui(k, status, ly_do, xong, lost_reason) {
-    await api.post('/api/khach/trang_thai', { id: k.id, status, ly_do, lost_reason });
+  async function gui(k, status, ly_do, xong, mat = {}) {
+    await api.post('/api/khach/trang_thai', { id: k.id, status, ly_do, ...mat });
     /* Khách đã mua mà mở lại thì máy chủ đặt trạng thái theo đơn */
     const theoDon = k.so_don && DUNG.includes(k.status) && !DUNG.includes(status);
     App.toast(theoDon ? `Đã mở lại chăm sóc cho ${k.name}, trạng thái đi theo đơn hàng` : `Đã chuyển ${k.name} sang "${status}"`);
@@ -42,16 +42,16 @@
     const nhac = k.dnc ? 'Khách đã từ chối liên hệ. Chuyển trạng thái là cho phép liên hệ lại.'
       : s === 'Từ chối liên hệ' ? 'Mọi lịch gọi và chăm sóc sẽ dừng. Chỉ quản lý mở lại được.'
         : 'Các lịch gọi và chăm sóc đang chờ của khách sẽ bị hủy.';
-    const chuaMua = s === 'Không nhu cầu' && !k.so_don;
+    const mat = s !== 'Sai số' && DUNG.includes(s), oGhi = !mat || k.dnc; // đóng khách: chọn một lý do là xong
     App.modal({
       tieuDe: `${k.name}: chuyển sang "${s}"`, rong: 'nho', nut: 'Chuyển',
       than: html`<div class="luoi mot">${oLoi}<p class="nhac vang">${icon('canh')}<span>${nhac}</span></p>
-        ${chuaMua ? o('Lý do chưa mua', chon('chua_mua', App.meta.ly_do, k.lost_reason, { rong: 'Chọn lý do' }), { bat: true }) : ''}
-        ${o(k.dnc ? 'Lý do mở lại liên hệ' : chuaMua ? 'Ghi thêm' : 'Lý do', html`<textarea name="ly_do" maxlength="400"></textarea>`, { bat: !!k.dnc, goi: k.dnc ? 'Ví dụ: khách chủ động nhắn lại' : '' })}</div>`,
+        ${mat ? App.oMat(k.lost_reason) : ''}
+        ${oGhi ? o(k.dnc ? 'Lý do mở lại liên hệ' : 'Lý do', html`<textarea name="ly_do" maxlength="400"></textarea>`, { bat: !!k.dnc, goi: k.dnc ? 'Ví dụ: khách chủ động nhắn lại' : '' }) : ''}</div>`,
       luu: (f, d) => trongHop(d, async () => {
-        if (chuaMua && !f.chua_mua) { $('select', d).focus(); throw new Error('Chọn lý do khách chưa mua'); }
+        const vi = mat ? App.docMat(d) : {};
         if (k.dnc && !f.ly_do) { $('textarea', d).focus(); throw new Error('Ghi lý do mở lại liên hệ'); }
-        await gui(k, s, [f.chua_mua, f.ly_do].filter(Boolean).join(': '), xong, f.chua_mua);
+        await gui(k, s, f.ly_do || '', xong, vi);
       }),
     });
   }

@@ -1,7 +1,7 @@
 """API khách hàng và bảng tiến trình."""
 import json
 
-from . import api_anh, don_pos, du_an, hang, ho_so, khach_so, khach_vang, nguon, rules
+from . import api_anh, don_pos, du_an, hang, ho_so, khach_so, khach_vang, mat_khach, nguon, rules
 from .core import (NGOAI_LE, PIPELINE, XUNG_HO, Loi, bay_gio, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay,
                    hom_nay, nhat_ky, one, route, rows, sua)
 from .doanh_so import CHUA_LEN
@@ -331,7 +331,7 @@ def _mo_ta(c, d):
 
 def _sua_khach(x, c, d, goc=None):
     """Sửa hồ sơ. goc = giá trị người dùng nhìn thấy lúc mở form; ô nào đã bị người khác đổi trong lúc đó thì báo, không ghi đè."""
-    db, uid = x.db, x.user['id']
+    db, uid, mat = x.db, x.user['id'], d.get('lost_reason')
     if c['dnc'] and d.get('consent', 'Từ chối') != 'Từ chối':
         raise Loi('Khách đã từ chối liên hệ. Quản lý mở lại bằng cách đổi trạng thái và ghi lý do')
     goc = _doc_ho_so(goc, True) if isinstance(goc, dict) else {}
@@ -352,6 +352,8 @@ def _sua_khach(x, c, d, goc=None):
     truoc, tu_choi = rules.tam_dung_ban(c), d.get('consent') == 'Từ chối' and not c['dnc']
     if tu_choi:
         del d['consent']
+    elif 'lost_reason' in d and c['status'] in mat_khach.DONG:  # khách đã đóng: đổi được lý do, không xóa được
+        mat_khach.doc(d['lost_reason'])
     if d:
         d = {k: v for k, v in du_an.luat().kiem_ho_so(db, c, d).items() if v != c[k]}
     if d:
@@ -363,7 +365,7 @@ def _sua_khach(x, c, d, goc=None):
         rules.viec_runout(db, c, d['runout'])
         rules.giu_lich(db, c, 'Quyết định bước tiếp với khách')
     if tu_choi:
-        rules.chan_lien_he(db, c, uid, 'Khách không đồng ý nhận chăm sóc')
+        rules.chan_lien_he(db, c, uid, 'Khách không đồng ý nhận chăm sóc', mat, x.body.get('lost_note'))
 
 
 @route('POST', '/api/khach/luu', quyen=(*MAN_KHACH, 'don_tao'))
@@ -395,17 +397,14 @@ def luu(x):
     if d.get('runout'):
         rules.viec_runout(x.db, c, d['runout'])
     if tu_choi:
-        rules.chan_lien_he(x.db, c, uid, 'Khách không đồng ý nhận chăm sóc')
+        rules.chan_lien_he(x.db, c, uid, 'Khách không đồng ý nhận chăm sóc', d.get('lost_reason'), b.get('lost_note'))
     return {'id': cid}
 
 
 @route('POST', '/api/khach/trang_thai', quyen=MAN_KHACH)
 def trang_thai(x):
     c = rules.lay_khach(x.db, _id(x.body.get('id')), x.user)
-    moi, chua_mua = chuoi(x.body.get('status')), chuoi(x.body.get('lost_reason'), 100)
-    rules.doi_trang_thai(x.db, c, moi, x.user, chuoi(x.body.get('ly_do'), 500))
-    if chua_mua and moi == 'Không nhu cầu':
-        sua(x.db, 'customers', c['id'], dict(lost_reason=chua_mua))
+    rules.doi_trang_thai(x.db, c, chuoi(x.body.get('status')), x.user, chuoi(x.body.get('ly_do'), 500), x.body.get('lost_reason'), x.body.get('lost_note'))
     return {'ok': True}
 
 

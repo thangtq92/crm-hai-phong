@@ -235,7 +235,7 @@ def _nap_khach(db, tep, don, kq):
                 d.update(xac_minh=1, so_don_mua=lan, tien_mua=_tien_vip(r.get('Tổng DT mua (tab VIP)')))
                 d['hang'] = gop.hang_khach(lan, d['tien_mua'])
             if p in chan:
-                d.update(dnc=1, consent='Từ chối')
+                d.update(dnc=1, consent='Từ chối', dong_luc=d['updated'])  # nạp từ tệp: chưa có lý do dừng
             cid = chen(db, 'customers', d)
             co[p] = {**dict.fromkeys(('ma_kh', *KHACH_COT)), **d, 'id': cid}
             if d.get('ma_kh'):

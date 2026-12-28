@@ -551,7 +551,9 @@
           if (truoc !== dungBan() || t === oN && ['nhanh', 'giai-phap', 'chot'].includes(p.tab)) veThan(); else sauDoi();
           veChan();
         } else if (i.name === 'consent') {
-          if (i.value === 'Từ chối' && !await App.hoi('Khách từ chối liên hệ?', { nut: 'Dừng liên hệ', nguy: true, giaiThich: 'Mọi lịch gọi và chăm sóc của khách sẽ dừng. Chỉ quản lý mở lại được.' })) { i.value = c.consent; return; }
+          const mat = i.value === 'Từ chối' ? await App.hoiMat({ tieuDe: 'Khách từ chối liên hệ', nut: 'Dừng liên hệ', cu: c.lost_reason, nhac: 'Mọi lịch gọi và chăm sóc của khách sẽ dừng. Chỉ quản lý mở lại được.' }) : {};
+          if (!mat) { i.value = c.consent; return; }
+          if (mat.lost_reason) { dat('lost_reason', mat.lost_reason); k.nhap.lost_note = mat.lost_note; }
           dat('consent', i.value); veLienHe(host); sauDoi();
         } else if (kieu === 'co') { dat(i.name, i.checked ? 1 : 0); if (truoc !== dungBan()) veThan(); else sauDoi(); veChan(); }
         else if (i.name === 'runout' || kieu === 'ngay') {

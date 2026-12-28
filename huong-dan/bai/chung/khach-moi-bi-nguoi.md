@@ -4,7 +4,7 @@ hoi: Khách hỏi rồi im lặng, làm sao không bị nguội?
 tom: Khách đã tư vấn mà chưa mua được nhắc lại theo từng mốc ngày, mỗi mốc một lý do liên hệ khác nhau.
 ai: sale, cskh, truong_nhom
 man: viec, tien-trinh, khach
-tep: loi/crm/api_viec.py, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js
+tep: loi/crm/api_viec.py, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js, loi/web/js/tro-ly.js, loi/web/js/bc-mat-khach.js
 tiep: khach-khong-nghe-may, khach-bi-bo-quen
 ---
 Phần lớn khách không mua ở lần nói chuyện đầu tiên. Người bán thường gọi thêm một lần rồi quên. CRM giữ nhịp thay bạn.
@@ -33,7 +33,7 @@ Chị Lan hỏi hôm mùng 1, nói để hỏi chồng. Bạn ghi lý do chưa m
 
 ## Ghi lý do chưa mua
 
-Khi khách chưa mua, luôn chọn [[Lý do chưa mua]]. Một khách thì giúp bạn gọi lần sau đúng ý. Nhiều khách thì cho quản lý biết đang mất đơn vì giá, vì niềm tin hay vì cách tư vấn.
+Khi khách chưa mua, luôn chọn [[Lý do chưa mua]]. Một khách thì giúp bạn gọi lần sau đúng ý. Nhiều khách thì cho quản lý biết đang mất đơn vì giá, vì niềm tin hay vì cách tư vấn. Khách đã dừng hẳn thì xem ở Báo cáo, tab [[Vì sao mất khách]].
 
 ## Nhìn cả nhóm khách
 

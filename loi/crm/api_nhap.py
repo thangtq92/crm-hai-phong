@@ -343,7 +343,7 @@ def _them_khach(x, c, d, ngay_goi):
     uid, nhan = x.user['id'], doc_ngay_o(d.get('delivered'))
     if d.get('tu_choi') is True:
         rules.ghi(x.db, c['id'], uid, 'he_thong', 'Nhập từ tệp')
-        return rules.chan_lien_he(x.db, c, uid, 'Tệp nhập ghi khách từ chối')
+        return rules.chan_lien_he(x.db, c, uid, 'Tệp nhập ghi khách từ chối', nap=True)
     if not nhan or nhan > hom_nay():
         return rules.khoi_tao_khach(x.db, c, uid, ngay_goi)
     tien = min(int(re.sub(r'\D', '', sach(d.get('tien'), 40).split('.0')[0]) or 0), 10**10)
