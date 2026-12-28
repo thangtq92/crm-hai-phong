@@ -9,6 +9,7 @@ import importlib
 import io
 import json
 import os
+import random
 import re
 import secrets
 import shutil
@@ -94,6 +95,18 @@ class May:
         return self.goi('POST', '/api/' + p, b)
 
 
+def cong_trong():
+    """Một cổng đang trống, ngoài dải máy tự cấp cho kết nối đi (từ 32768). Trong dải đó thì lúc máy chủ thử tắt để mở lại, kết nối của bộ kiểm khác chiếm mất cổng và nó không lên được nữa."""
+    while True:
+        cong = random.randrange(20000, 32000)
+        with socket.socket() as s:
+            try:
+                s.bind(('127.0.0.1', cong))
+                return cong
+            except OSError:
+                continue
+
+
 class Nhom:
     """Môi trường của một nhóm: máy chủ tạm, quản lý, hai sale, và các thao tác hay dùng."""
     def __init__(self, ten):
@@ -139,9 +152,7 @@ class Nhom:
 
     def _mo_may(self):
         """Mở máy chủ thử, chờ tới khi chính nó trả lời và đã tạo xong bảng trong dữ liệu của nhóm này."""
-        with socket.socket() as s:
-            s.bind(('127.0.0.1', 0))
-            self.port = s.getsockname()[1]
+        self.port = cong_trong()
         env = {**os.environ, 'CRM_DU_AN': self.du_an, 'CRM_DB': self.db_path, 'CRM_PORT': str(self.port), 'CRM_HOST': '127.0.0.1', 'PYTHONUTF8': '1'}
         self.sv = subprocess.Popen([sys.executable, os.path.join(ROOT, 'server.py')], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         het = time.time() + 60
