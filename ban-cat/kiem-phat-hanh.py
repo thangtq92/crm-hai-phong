@@ -13,7 +13,7 @@ def msys(p): return '/' + p[0].lower() + p[2:].replace('\\', '/')
 
 # ---------- Máy chủ giả ----------
 M = os.path.join(T, 'may'); P = msys(M)
-def doi(s): return re.sub(r'(?<![\w.$}/])/(tmp|opt|root|run|var/lib|var/backups|usr/local/sbin)(?=[/\s"\';)]|$)', lambda m: P + '/' + m[1], s)
+def doi(s): return re.sub(r'(?<![\w.$}/])/(tmp|opt|root|run|var/lib|var/backups|usr/local/sbin)(?=[/\s"\';)}]|$)', lambda m: P + '/' + m[1], s)
 GIA = {'systemctl': 'case $1 in is-active) cat M/dv;; start) echo active >M/dv;; stop) echo inactive >M/dv; echo dung >>M/so-lan-dung;; esac',
        'curl': 'S=000; if [ "$(cat M/dv)" = active ]; then if grep -rq CHETNGAY M/opt/crm-hai-phong/loi; then S=503; else S=200; fi; fi\ncase "$*" in *http_code*) ;; *healthz*) [ ! -f M/du-an-cham ] || exit 22;; esac\ncase "$*" in *http_code*) printf %s $S;; *) [ $S = 200 ];; esac',
        'pgrep': 'case "$*" in *-c*) echo 4;; *) echo $PPID;; esac', 'flock': 'case "$*" in *true*) [ ! -f M/khoa-ban ];; *) echo "len $BAN" >>M/so-lan-chay;; esac', 'journalctl': 'echo nhat-ky-gia', 'chown': ':', 'sleep': '/usr/bin/sleep 0.05',

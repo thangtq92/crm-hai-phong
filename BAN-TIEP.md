@@ -1,18 +1,17 @@
-# 3.84: Tự đưa bản mới lên từ GitHub, bật tắt ngay trong CRM; mốc giờ ở Bảng công đọc được
+# 3.85: Bản đầu tiên đi thẳng từ GitHub lên máy chủ, không qua máy cá nhân
 
-Cần hỏi: có sửa phần duyệt và tự đưa bản mới lên
+Cần hỏi: không
 
 **Cập nhật**
-- Lịch sử Golive có nút Bật tự đưa lên: bản nào kiểm đạt trên GitHub thì máy chủ tự sao lưu rồi đổi bản, không cần máy cá nhân.
-- Bản có đụng quyền, lương, giá, tiền quảng cáo vẫn chờ bấm duyệt, CRM nhắn khi có bản chờ.
-- Lên xong, quản lý nhận tin trong CRM. Lên không được thì người duyệt nhận tin kèm lý do.
+- Sổ yêu cầu có thêm các việc làm trong đêm 29/12, kèm kết quả và chỗ vướng.
+- Công cụ đưa bản lên từ máy cá nhân giữ đủ lịch sử các bản do máy chủ tự đưa lên.
 
 **Đã sửa lỗi**
-- Bảng công: mốc giờ hiện tại trên tiêu đề bảng chữ trắng nền vàng, nay đọc được.
+- Đưa bản lên từ máy cá nhân từng có thể xóa mất lịch sử của bản do máy chủ tự đưa lên.
 
 **Lỗi phát hiện, chưa sửa**
 - Hình trong hướng dẫn còn giao diện cũ của các bảng.
 
 **Nguy cơ còn lại**
-- Phần tự đưa lên chỉ chạy khi máy chủ đã cài chương trình lấy bản. Chưa cài thì màn báo rõ.
-- Ai ghi được vào kho mã trên GitHub là đưa được mã lên, nên tài khoản GitHub cần bật đăng nhập hai lớp.
+- Đây là lần đầu máy chủ tự đổi bản. Hỏng thì tự về bản cũ, Claude theo dõi sau khi lên.
+- Ai ghi được vào kho mã trên GitHub là đưa được mã lên, nên giữ ít người có quyền ghi.

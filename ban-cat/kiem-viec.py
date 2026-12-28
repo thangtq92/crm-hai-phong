@@ -53,6 +53,7 @@ def ssh(l):
     if l.startswith('cat'): return 0, may['ban']
     if l.startswith('echo "ban'): may['hoi'] = may.get('hoi', 0) + 1; return may.get('dut', 0), f"ban {may['ban']}\ntruoc x\ndv active\nsong {may.get('song', 200)}\nkhoa ranh\nhet"
     may['lenh'].append(l)
+    if 'HET-LICH-SU' in l: return 0, may['su'] + '\nHET-LICH-SU\n** WARNING: lời nhắc của ssh' if may.get('su') else ''
     if 'lich-su' in l: return may.get('ls', 0), ''
     if may['ma'] == 0 or may.get('len'): may['ban'] = l.split('BAN=')[1].split()[0]
     return may['ma'], may.get('chu', 'gia')
@@ -83,7 +84,12 @@ may['ma'] = 0; m = them('nhan1', 'x3'); g('tag', 'v3.16', 'main~3'); cu_ = g('re
 m = them('nhan2', 'x4'); g('tag', 'v3.17', goc, o=XA); r = day(m, so='3.17', cau_hinh=ghi); kt('GitHub đã có nhãn cùng tên ở mã khác: không đè, không gắn ở máy này', r[0] == 0 and 'ĐÃ LÊN CRM THẬT' in r[1] and 'trên GitHub ở mã ' + goc[:8] in r[1] and xa('v3.17') == goc and not g('tag', '-l', 'v3.17'), r)
 m = them('nhan3', 'x5'); cam('update', 'case $1 in refs/tags/*) exit 1;; esac'); n = len(may['lenh']); r = day(m, so='3.18', cau_hinh=ghi); mo('update'); kt('GitHub từ chối nhãn: chỉ nhắc cách đẩy tay, vẫn là đã lên, không quay lại, lịch sử đã ghi', r[0] == 0 and may['ban'][:8] == m and 'git push origin refs/tags/v3.18' in r[1] and 'ĐÃ LÊN CRM THẬT' in r[1] and '**3.18 (đang chạy)**' in g('show', 'main:LICH-SU-GOLIVE.md') and len([x for x in may['lenh'][n:] if 'BAN=' in x]) == 1, r)
 m = them('nhan4', 'x6'); g('remote', 'set-url', 'origin', os.path.join(T, 'khong-co')); r = day(m, so='3.19', cau_hinh=ghi); g('remote', 'set-url', 'origin', XA); kt('mất GitHub: đã lên vẫn báo đã lên, nhãn nằm ở máy này', r[0] == 0 and 'ĐÃ LÊN CRM THẬT' in r[1] and 'LƯU Ý: nhãn v3.19' in r[1] and g('rev-parse', 'v3.19^{commit}')[:8] == m, r); g('push', '-q', 'origin', 'main')
-may['ma'] = 0; may['ban'] = g('rev-parse', 'viec/ba'); r = day(h(), so='3.20', cau_hinh=ghi); kt('bản đang chạy có phần chưa gộp: chặn', r[0] and 'mất phần' in r[1], r)
+ls_ = lambda: g('show', 'main:LICH-SU-GOLIVE.md')
+co = ls_().replace('**3.19 (đang chạy)**', '3.19').replace('|---|---|---|---|\n', '|---|---|---|---|\n| **3.20 (đang chạy)** | 29/12/2026 02:00 | Tự lên | gabc |\n', 1).replace('## 3.19, ', '## 3.20, 29/12/2026 02:00\n\nmáy chủ tự đưa lên\n\n## 3.19, ', 1)
+may['su'] = co; m = them('su1', 'x7'); r = day(m, so='3.21', cau_hinh=ghi); l = ls_(); kt('máy chủ đã tự đưa một bản lên: lịch sử giữ bản đó, không lẫn lời nhắc của ssh', r[0] == 0 and 'máy chủ tự đưa lên' in l and '**3.21 (đang chạy)**' in l and l.count('(đang chạy)') == 1 and '| 3.20 |' in l and 'WARNING' not in l and 'HET-LICH-SU' not in l and l.index('## 3.21') < l.index('## 3.20') < l.index('## 3.19'), (r, l[:900]))
+may['su'] = co.replace('## 3.14, ', '## 9.14, '); m = them('su2', 'x8'); n = len(may['lenh']); r = day(m, so='3.22', cau_hinh=ghi); kt('lịch sử hai bên lệch nhau: dừng, nói rõ, không đè lên máy chủ', r[0] and 'ghép tay' in r[1] and not [x for x in may['lenh'][n:] if 'mv -f' in x and 'lich-su' in x], r)
+may['su'] = ''
+may['ma'] = 0; may['ban'] = g('rev-parse', 'viec/ba'); r = day(h(), so='3.23', cau_hinh=ghi); kt('bản đang chạy có phần chưa gộp: chặn', r[0] and 'mất phần' in r[1], r)
 kt('không sót thư mục tạm', 'tam-len' not in g('worktree', 'list')); print(f'{kq[0]}/{sum(kq)} đạt')
 def go(f, p, e): os.chmod(p, stat.S_IWRITE); f(p)
 shutil.rmtree(T, onexc=go); sys.exit(bool(kq[1]))

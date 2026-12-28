@@ -1,6 +1,6 @@
 # Máy chủ tự lấy bản mới, không cần máy cá nhân
 
-Chủ dự án yêu cầu ngày 28/12/2026. **Chưa cài lên máy chủ thật.** Trước khi cài, vẫn đưa bản lên bằng `len.cmd`.
+Chủ dự án yêu cầu ngày 28/12/2026. **Đã cài lên máy chủ thật ngày 29/12/2026, 01:25.** Tệp cài để ở `/root/cai-tu-len` trên máy chủ.
 
 ## Đường đi của một bản
 1. Mã vào `main` trên GitHub, kèm `BAN-TIEP.md`: dòng đầu `# 3.82: tóm tắt`, một dòng `Cần hỏi: không` (hoặc nói phải hỏi vì gì), sau đó đủ bốn phần như `LICH-SU-GOLIVE.md`.
@@ -32,7 +32,7 @@ Chép vào một thư mục trên máy chủ: `cai.sh`, `tu_len.py`, `tl_chung.p
 - Mở mọi màn bằng trình duyệt (`xem-man.py`) chưa chạy trên GitHub, máy chủ không đòi bước này. Bộ thử tấn công đã chạy được bằng dữ liệu bịa (`ban-cat/ra-soat/chay-linux.sh`).
 - Bản có đổi khai báo dự án vẫn phải làm bằng `len.cmd --cau-hinh`.
 - Ai gộp vào `main`: chủ dự án quyết. Phiên cloud phải được chủ dự án cho phép gộp thì mới có bản để lên.
-- Lịch sử Golive do máy chủ ghi. Đường cũ (`len.cmd`, `viec.py len`) chép đè tệp trên máy cá nhân lên: đã cài phần này thì chỉ dùng đường cũ khi GitHub hỏng, và lấy tệp trên máy chủ về trước.
+- Lịch sử Golive do máy chủ ghi. Đường cũ (`len.cmd`, `viec.py len`) chép đè tệp trên máy cá nhân lên: đã cài phần này thì chỉ dùng đường cũ khi GitHub hỏng. Từ 29/12/2026 hai lệnh đó tự lấy lịch sử trên máy chủ làm gốc trước khi ghi, hai bên lệch nhau thì dừng.
 - Chuyển các lịch tự chạy trên máy cá nhân.
 
 ## Kiểm
