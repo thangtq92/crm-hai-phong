@@ -1,6 +1,6 @@
 """Trang của tôi: màn đầu tiên của mỗi người sau khi đăng nhập. Số của chính mình trong ngày, chấm công, doanh số bảy ngày, câu của ngày.
 Việc được giao lấy từ /tt/api/viec/toi, bảng Vinh danh lấy từ /tt/api/vinh-danh, để phần nào xong trước hiện trước."""
-from . import cai_dat_ht, cham_ngon, du_an, gom, mau_hien, tai_khoan, toan_canh, vinh_danh
+from . import cai_dat_ht, cham_ngon, du_an, gom, mau_hien, nguoi_moi, tai_khoan, toan_canh, vinh_danh
 from . import ns_nen as N
 from .gom import _cong
 from .nen import Loi, bay_gio, hom_nay, route, rows
@@ -90,4 +90,4 @@ def xem(x):
     n = N.cua(x.user)
     phong = rows(N.db().execute('SELECT ten FROM phong WHERE id=?', (n['phong_id'],))) if n and n['phong_id'] else []
     return {'tu': tu, 'den': den, 'luc': bay_gio(), 'ten': x.user['ten'], 'chuc': (n or {}).get('chuc_danh') or '', 'phong': phong[0]['ten'] if phong else '', 'so': so, 'bay': bay, 'mau': mau, 'cty': cty, 'cong': _cong_cua(x.user),
-            'du_an': [{k: d[k] for k in ('ma', 'ten', 'logo', 'duong', 'loi')} | {'tien': (r or {}).get('tien'), 'don': (r or {}).get('don'), 'nguon': d['nguon']} for d, r in cua], 'cham_ngon': cham_ngon.lay()}
+            'du_an': [{k: d[k] for k in ('ma', 'ten', 'logo', 'duong', 'loi')} | {'tien': (r or {}).get('tien'), 'don': (r or {}).get('don'), 'nguon': d['nguon']} for d, r in cua], 'cham_ngon': cham_ngon.lay(), 'nguoi_moi': nguoi_moi.phan(x.user)}

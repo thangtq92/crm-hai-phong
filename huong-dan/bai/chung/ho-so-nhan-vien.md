@@ -4,7 +4,7 @@ hoi: Nhận người mới, ký hợp đồng, cho nghỉ việc thì làm gì t
 tom: Một chỗ giữ hồ sơ, vị trí, hợp đồng, thiết bị. CRM nhắc trước khi hợp đồng hoặc thử việc hết hạn.
 ai: quanly
 man: nhan-vien
-tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_chuc_danh.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js, trung_tam/web/js/ns-chuc-danh.js
+tep: trung_tam/ns_ho_so.py, trung_tam/ns_kiem_nhiem.py, trung_tam/ns_chuc_danh.py, trung_tam/ns_nen.py, trung_tam/web/js/ns-ho-so.js, trung_tam/web/js/ns-chuc-danh.js, trung_tam/nguoi_moi.py, trung_tam/web/js/nguoi-moi.js
 tiep: chot-cong-tinh-luong, ai-xem-duoc-gi
 ---
 Hợp đồng hết hạn không ai hay, người nghỉ rồi mà tài khoản vẫn mở. Màn Nhân viên gom những việc đó lên đầu trang để bạn xử lý trước. Màn này dành cho Quản trị nhân sự và Chủ hệ thống.
@@ -44,6 +44,18 @@ viec | Việc nhận người mới | Để chọn thì CRM tạo sẵn các vi�
 Nối với tài khoản thì [[Email]], [[Ngày sinh]] đã khai ở tài khoản tự điền vào hồ sơ. Sau đó nhân viên tự sửa hai ô này được.
 
 Người mới làm ở hai phòng thì bấm [[Kiêm nhiệm phòng khác]] ngay trong phiếu này.
+
+## Đón người mới trong 30 ngày đầu
+
+Mở Trang của tôi, xem tấm [[Người mới]]. Tấm này chỉ hiện khi có người mới, hoặc có hồ sơ thiếu ngày vào làm.
+
+1. Xem lại ngày vào làm. CRM tính ngày 1, 7, 14, 30 từ ngày này. Người đã làm lâu mà ngày vào trùng ngày lập hồ sơ thì sửa hồ sơ trước, đừng bấm.
+2. Bấm [[Bắt đầu]], chọn người đi kèm. Chỉ bấm được trong {{trung_tam/nguoi_moi.py:HAN}} ngày đầu.
+3. Bấm [[Giao việc đầu tiên]]. Chọn việc nhỏ, làm xong được trong tuần đầu.
+
+Người đi kèm nhận một tin báo và không được thêm quyền xem nào. Muốn đổi người thì bấm nút ba chấm, chọn [[Đổi người đi kèm]].
+
+Từ ngày 30, người mới viết một điều nên sửa ở công ty. Chỉ người viết, Quản trị nhân sự và Chủ hệ thống đọc được. Quản lý trực tiếp chỉ thấy là đã viết.
 
 ## Danh sách chức danh
 

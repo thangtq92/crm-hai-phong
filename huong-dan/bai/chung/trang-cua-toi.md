@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/nguoi-moi.js, trung_tam/nguoi_moi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -27,6 +27,15 @@ Chủ hệ thống, Giám đốc, Kế toán thấy số của công ty. Ai cũn
 :::
 
 Công ty bật Trợ lý thì cạnh các nút chọn ngày có thêm nút [[Hỏi cách dùng]]. Gõ câu hỏi là ra bài hướng dẫn, xem [Trợ lý Văn phòng](tro-ly-van-phong).
+
+## Bạn mới vào làm
+
+Quản lý bấm bắt đầu thì đầu trang có tấm [[30 ngày đầu của bạn]], chia bốn mốc: ngày 1, 7, 14, 30.
+
+1. Gặp người đi kèm ghi trên tấm. Vướng gì hỏi người này trước.
+2. Bấm [[Đọc bài]] để đọc bài theo vị trí của bạn, đọc xong thì đánh dấu.
+3. Làm xong việc nhỏ đầu tiên quản lý giao. Việc được duyệt thì mục này tự xong.
+4. Từ ngày 30, bấm [[Viết]] để ghi một điều nên sửa ở công ty. Ai đọc được ghi ngay dưới ô nhập.
 
 ## Bảng vinh danh tính thế nào
 
