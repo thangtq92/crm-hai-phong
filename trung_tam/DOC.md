@@ -57,6 +57,12 @@ Mục menu tự hiện cho Chủ hệ thống. `App.me` = `{id, ten, ten_dang_nh
 - `GET /tt/api/bo-nao` (Chủ hệ thống, Giám đốc) danh sách bản đồ người đó được xem và tình trạng cập nhật. `GET /tt/api/bo-nao/xem?ma=` nội dung một bản. `POST /tt/api/bo-nao/cap-nhat` ghi yêu cầu đọc lại, đang chờ thì giữ yêu cầu cũ.
 - Giám đốc chỉ thấy bản đồ của dự án mình, không có đường dẫn bản gốc. Bản đồ công ty chỉ Chủ hệ thống thấy.
 - Dữ liệu chỉ ở cơ sở dữ liệu, không đưa vào kho mã. Máy của chủ dự án đọc bản gốc trên Claude rồi gửi lên, công cụ để ngoài kho mã. Máy chủ lọc lại (`lam_sach`), che số tiền, số điện thoại, địa chỉ máy.
+- `GET /tt/api/bo-nao/het` (Chủ hệ thống, Giám đốc; không tham số) một lượt đủ cho cả màn: `nay`, `quy` (5 quý từ quý này, dạng `2027-1`), `chang` (`{mã bản đồ hoặc '*': {quý: {ten, dich, de}}}`, `de` là đề xuất đi kèm bản đồ, chưa ai chốt; `'*'` là đích chung cả công ty, chỉ Chủ hệ thống nhận), `ban` (mỗi bản đồ: vùng, mục, việc cần quyết), `okr` (mục tiêu theo quý), `cho, yc_luc, yc_ai, xem_luc`.
+  - Mục chưa có thì kèm `uu`: `d` điểm, `ly` các lý do viết thành câu, `han`, `m` (gap, quan, thuong, de_sau, xong), `ghim` (1, 0, -1), `viec` (phiếu giao việc đã nối: `id, ten, tt, han, ai, tre`), `chang` (quý hoặc `sau`), `chot` (người chọn hay CRM gợi ý).
+- `POST /tt/api/bo-nao/ke` `{ma, muc, ghim?, chang?}` ghim mức, chốt quý (`chang` rỗng là về gợi ý). `POST /tt/api/bo-nao/noi-viec` `{ma, muc, viec_id}` nối phiếu giao việc, 0 là bỏ nối. Cả hai trả `{ma, xep}`: thứ tự mới của cả bản đồ.
+- `POST /tt/api/bo-nao/chang` `{ma, quy, ten, dich}` sửa đích của quý, để trống cả hai là về đề xuất. Trả `{ma, chang}`. Đích chung (`ma` là `*`) chỉ Chủ hệ thống sửa.
+- Cách chấm việc làm trước và xếp quý ở `bo_nao_uu.py`, chỉ tính toán. Lựa chọn của người dùng ở bảng `bo_nao_ke`, `bo_nao_chang`, nạp bản đồ mới không mất. Gói nạp có thêm `chang` không bắt buộc: `[{quy, ten, dich}]`.
+- Giao diện: `js/bo-nao-the.js` (dữ liệu, khung chi tiết, lưu), `bo-nao.js` (khung màn, Toàn cảnh), `bo-nao-3d.js` (não, chỉ tải khi mở Toàn cảnh, đứng yên thì không vẽ), `bo-nao-duong.js` (Roadmap), `bo-nao-tra.js` (Ưu tiên, Tra cứu). Nếp gấp là ảnh `img/nao-nep.jpg`, tính lại bằng `ban-cat/ve-nep-nao.py`. Link: `?da=<bản đồ>&xem=uu-tien|roadmap|tra-cuu&muc=<bản đồ>/<mục>`.
 
 ## Sa bàn điều hành (màn Sức khỏe hệ thống)
 - `GET /tt/api/suc-khoe/nhip` (Chủ hệ thống, Lãnh đạo; không có tham số) → số đang giữ trong bộ nhớ, màn hỏi 5 giây một lần, mạng yếu 15 giây. Mã ở `nhip_song.py`.
