@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 from .. import core, du_an, hang
 from ..core import bay_gio, bo_dau, chuoi, hom_nay
-from . import cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
+from . import ai_soan, cau_hinh, ghi_cau_hinh, lay_khoa, luu_khoa, nhip_api, pancake as pc, pk_chat as ch
 
 KHOA = 'claude'
 DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
@@ -246,10 +246,14 @@ def doc_hoi_thoai(hid):
         with pc._ghi() as db:
             db.execute('INSERT INTO chat_ai_ngay(ngay,lan,loi,vao,ra,usd) VALUES(?,1,?,?,?,?) ON CONFLICT(ngay) DO UPDATE SET lan=lan+1,loi=loi+excluded.loi,vao=vao+excluded.vao,ra=ra+excluded.ra,usd=usd+excluded.usd',
                        (hom_nay(), int(bool(loi)), sum(int(u.get(k) or 0) for k in ('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens')), int(u.get('output_tokens') or 0), tien_usd(c['model'], u)))
+            if kq:
+                ai_soan.dong(db, hid)
             db.execute("""INSERT INTO chat_ai(hoi_id,luc,den_luc,model,kq,loi,lan,ngay) VALUES(?,?,?,?,?,?,1,?) ON CONFLICT(hoi_id) DO UPDATE SET luc=excluded.luc,den_luc=excluded.den_luc,model=excluded.model,
                 kq=CASE WHEN excluded.loi='' THEN excluded.kq ELSE kq END,loi=excluded.loi,lan=CASE WHEN ngay=excluded.ngay THEN lan+1 ELSE 1 END,ngay=excluded.ngay""",
                        (hid, bay_gio(), den, c['model'], json.dumps(kq, ensure_ascii=False) if kq else '', loi, hom_nay()))
             ch.tinh_lai(db, hid)
+            if kq:
+                ai_soan.ghi(db, hid, kq)
             ch.doi()
         if loi:
             raise LoiAI(loi)
@@ -263,6 +267,15 @@ def can_doc(db, n=4):
     moc = max(cau_hinh(db, ch.MA).get('ai_luc') or '9', lui(hours=24))
     return [r[0] for r in db.execute(f"""SELECT h.id FROM {ch.TU} LEFT JOIN chat_ai a ON a.hoi_id=h.id WHERE h.loai='INBOX' AND h.can_tai=0 AND h.khach_luc>=? AND h.khach_luc<=? AND h.dau NOT IN('[]','["qc"]')
         AND {ch.CHUA_XONG} AND NOT {ch.DA_DON} AND (a.hoi_id IS NULL OR a.den_luc<h.khach_luc AND (a.ngay<>? OR a.lan<?)) ORDER BY h.diem DESC, h.khach_luc LIMIT ?""", (moc, lui(seconds=YEN), hom_nay(), MOI_NGAY, n))]
+
+
+def _do_soan():
+    """Đo câu đã soạn. Hỏng thì chỉ mất số đo, không được làm dừng việc đọc tin."""
+    try:
+        if core._db is not None:
+            ai_soan.quet()
+    except Exception as e:  # noqa: BLE001
+        logging.error('Đo câu AI soạn gặp lỗi (%s)', type(e).__name__)
 
 
 def luot():
@@ -304,6 +317,7 @@ def vong_lap():
     while True:
         _danh_thuc.wait(cho)
         _danh_thuc.clear()
+        _do_soan()
         try:
             cho = luot() if core._db is not None else 15
         except Exception as e:  # noqa: BLE001 - vòng nền không được chết

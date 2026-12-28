@@ -5,6 +5,7 @@ import json
 from .. import du_an
 from ..core import bay_gio, rows
 from . import cau_hinh, pancake as pc, pk_kho
+from .pk_kho import chua_nhap
 
 CU_SAU = 60  # phút không cập nhật được thì coi là số cũ
 SO = ('ban', 'no', 'that', 'cho', 'dat', 'giao', 've', 'loi')
@@ -17,12 +18,6 @@ def tinh_hinh(db):
     luc, bat = st.get('luc', '') if dung_shop else '', bool(ch.get('bat'))
     cu = bool(luc) and (not bat or dt.datetime.fromisoformat(luc) < dt.datetime.fromisoformat(bay_gio()) - dt.timedelta(minutes=CU_SAU))
     return {'bat': bat, 'co': bool(luc), 'luc': luc, 'cu': cu, 'chua_nhap': bool(luc) and chua_nhap(db), 'loi': ch.get('dung') or ((ch.get('phan') or {}).get(pk_kho.MA) or {}).get('loi', '')}, st if dung_shop else {}
-
-
-def chua_nhap(db):
-    """Cửa hàng không quản kho ở POS Cake: có mẫu hàng mà mọi kho đều 0, không có gì đang đặt mua hay hoàn về. Số 0 đó là chưa nhập, không phải hết hàng."""
-    r = db.execute('SELECT COUNT(*), COALESCE(SUM(an=0 AND (ban>0 OR that>0 OR dat>0 OR ve>0 OR giao>0)),0), COALESCE(SUM(an),0) FROM pos_ton').fetchone()
-    return bool(r[0]) and not r[1] and not r[2]
 
 
 def bien_the(db, kho=None, ma=None):

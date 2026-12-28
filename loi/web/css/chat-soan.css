@@ -1,0 +1,8 @@
+/* Lời nhắc và tồn kho cạnh câu AI soạn, số đo câu soạn (chat-soan.js), tiền tố cs- */
+.cs-canh:not(:empty) { display: grid; gap: 6px; margin-bottom: 6px; }
+.cs-nhac { display: flex; gap: 8px; padding: 7px 12px; border-radius: 10px; background: var(--vang-nhat); color: #5f3f00; font-size: 14px; } .cs-nhac .icon { margin-top: 2px; }
+.cs-ton { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; max-height: 92px; overflow-y: auto; font-size: 13.5px; } .cs-ton > small { margin-left: auto; }
+.cs-mon { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .cs-mon i { font-style: normal; color: var(--chu-mo); } .cs-mon .con { color: var(--tot); } .cs-mon .het { color: var(--do); }
+.cs-o { display: flex; flex-wrap: wrap; gap: 4px; } .cs-o span { padding: 0 8px; border-radius: 10px; background: #edf1f7; font-size: 12.5px; line-height: 20px; }
+@media (max-width: 700px) { .cs-mon { max-width: 100%; } .cs-o { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .cs-o span { flex: none; } }
+.cs-do { display: grid; gap: 2px; margin: 10px 0; } .cs-do div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--vien); } .cs-do dd { display: grid; justify-items: end; margin: 0; text-align: right; } .cs-do small { font-size: 12.5px; }

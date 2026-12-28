@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS pos_uu_dai(loai TEXT NOT NULL, id TEXT NOT NULL, du_l
 """
 
 
+def chua_nhap(db):
+    """Cửa hàng không quản kho ở POS Cake: có mẫu hàng mà mọi kho đều 0, không có gì đang đặt mua hay hoàn về. Số 0 đó là chưa nhập, không phải hết hàng."""
+    r = db.execute('SELECT COUNT(*), COALESCE(SUM(an=0 AND (ban>0 OR that>0 OR dat>0 OR ve>0 OR giao>0)),0), COALESCE(SUM(an),0) FROM pos_ton').fetchone()
+    return bool(r[0]) and not r[1] and not r[2]
+
+
 # ---------- Gọi mạng ----------
 def _tron(goi, duong, ten_trang='page_number'):
     """Mọi dòng, bỏ trùng theo id. Trang xô lệch làm thiếu dòng thì đọc lại một lần, vẫn thiếu thì báo lỗi chứ không trả bản thiếu."""
