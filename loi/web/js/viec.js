@@ -275,7 +275,7 @@
     const daMua = dangGiao || x.don.some(d => d.status === 'Giao thành công');
     const tt = [...m.pipeline, ...m.ngoai_le].filter(s => !m.tu_dong.includes(s) && !m.ket_qua.includes(s) && s !== c.status && SAU_MUA.includes(s) === daMua);
     const hoiCon = t && (t.kind === 'cskh' || t.title.startsWith('Hỏi lượng còn'));
-    let daLuu = false, daGhi = false, tuChonKenh = false, chot = false;
+    let canTai = false, daGhi = false, tuChonKenh = false, chot = false;
     const chotDuoc = App.lenDon() && !x.chan_ban?.length;
     /* Phần nào hiện với kết quả nào */
     const HIEN = {
@@ -331,9 +331,9 @@
           if (f.consent_channel) Object.assign(gui, { consent: 'Đồng ý', consent_channel: f.consent_channel, consent_time: f.consent_time });
         }
         for (const [k, phan] of [['remaining', 'con'], ['runout', 'con'], ['concern', 'ban-khoan']]) if (co(phan) && f[k] !== (c[k] || '')) gui[k] = f[k];
-        /* 409: việc đã có người xử lý. Giữ hộp để không mất ghi chú, đóng hộp thì tải lại màn */
-        try { await api.post('/api/khach/ghi_nhan', gui); } catch (e) { if (e.ma === 409) daLuu = true; throw e; }
-        daLuu = daGhi = true;
+        /* 409: màn đang cũ hoặc lượt trước còn chạy, kết quả này chưa chắc đã lưu. Giữ hộp để không mất ghi chú, đóng hộp thì chỉ tải lại màn */
+        try { await api.post('/api/khach/ghi_nhan', gui); } catch (e) { if (e.ma === 409) canTai = true; throw e; }
+        canTai = daGhi = true;
         App.toast('Đã ghi kết quả');
       },
     });
@@ -344,8 +344,8 @@
       (xong || App.lamMoi)();
     };
     d.addEventListener('close', async () => {
-      if (!daLuu) return;
-      if (!chot) return veSau();
+      if (!canTai) return;
+      if (!chot || !daGhi) return veSau(); // chưa ghi được thì không lên đơn
       /* Kết quả đã lưu, giờ lên đơn. Máy chủ thấy hôm nay đã ghi nói chuyện nên không ghi thêm lần nữa */
       const mo = await App.taoDon(c, () => { }), h = mo && $$('dialog[open]').at(-1);
       if (h) h.addEventListener('close', veSau, { once: true }); else veSau();
@@ -372,7 +372,7 @@
       const gui_ = async () => {
         if (roi) return; nghi(); tat();
         try { await api.post('/api/khach/ghi_nhan', gui, { keepalive: true }); daGhi = true; App.toast(`Đã ghi: ${c.name} không nghe máy`); if (xong || location.hash === man) veSau(); }
-        catch (e) { App.toast(`Chưa ghi được "Không nghe máy" của ${c.name}. ${e.message}`, 'loi'); if (!$('dialog[open]')) moLai(); }
+        catch (e) { App.toast(`Chưa ghi được "Không nghe máy" của ${c.name}. ${e.message}`, 'loi'); if (e.ma === 409) { if (xong || location.hash === man) veSau(); } else if (!$('dialog[open]')) moLai(); }
       };
       d.dong(); ghiCho = gui_;
       const tat = App.toast(`${c.name}: không nghe máy`, 'ok', { lau: 5000, nut: [['Hoàn tác', () => { nghi(); moLai(); }], ['Chép tin nhắn', () => App.chep(App.dienLoi(TIN['Không nghe máy'], c), 'Đã chép tin nhắn')]] });
@@ -392,7 +392,7 @@
     });
     on(d, 'click', '[data-chep-tin]', () => App.chep($('p', phan('tin')).textContent));
     on(d, 'click', '[data-su-co]', () => {
-      App.baoSuCo(c, () => { daLuu = true; d.dong(); });
+      App.baoSuCo(c, () => { canTai = true; d.dong(); });
       $$('dialog [name=description]').pop().value = $('[name=note]', d).value; // đang ghi dở thì mang sang
     });
     d.addEventListener('keydown', e => {

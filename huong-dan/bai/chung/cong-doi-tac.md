@@ -130,7 +130,8 @@ Khách chưa được báo khi có việc mới. Có hạng mục cần duyệt 
 ## Hay gặp
 
 - **Khách nói trang trống.** Chưa chia mục nào cho họ, hoặc vai của họ không xem được mục đó. Bấm [[Xem như khách]] để thấy đúng như vậy.
-- **Khách báo link không dùng được.** Link đã dùng, đã hết hạn, hoặc cổng đang tắt. Xem tình trạng rồi tạo lại link nếu cần.
+- **Khách báo link không dùng được.** Link đã dùng hoặc đã hết hạn. Xem tình trạng rồi tạo lại link nếu cần.
+- **Khách thấy [[Cổng đối tác đang tắt]].** Lỗi không nằm ở link. Chủ hệ thống bật cổng, rồi khách bấm [[Thử lại]].
 - **Không thấy nút Tạo link mời.** Bạn không phải Chủ hệ thống hay Quản lý dự án, hoặc cổng đang tắt.
 
 :::do
