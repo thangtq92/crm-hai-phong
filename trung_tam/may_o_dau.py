@@ -173,10 +173,14 @@ def dia(do):
     return kq | {'o': [dict(k=k, ten=t, byte=n) for k, t, n in o]}
 
 
+def _ten(db):
+    return {'trung-tam': 'Trung tâm', **dict(db.execute('SELECT ma,ten FROM du_an').fetchall())}
+
+
 @route('GET', '/tt/api/suc-khoe/o-dau', vai=('chu', 'lanh_dao'))
 def xem(x):
     """RAM đo ngay lúc hỏi, nhớ 15 giây. Ổ đĩa là số đo của ngày, kèm lúc đo. Lãnh đạo chỉ nhận con số tổng."""
-    ten = {'trung-tam': 'Trung tâm', **dict(x.db.execute('SELECT ma,ten FROM du_an').fetchall())}
+    ten = _ten(x.db)
     with _khoa:
         if _nho[0] < time.monotonic():
             _nho[:] = time.monotonic() + NHO, ram(ten)

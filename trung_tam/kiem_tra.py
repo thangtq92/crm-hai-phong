@@ -186,7 +186,7 @@ def main():
         song = {i: giu(i) for i in con}
         p.kill()  # ép tắt: các dự án phải tắt theo
         p.wait()
-        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', len(con) >= 3 and cho(lambda: not any(f() for f in song.values()), 20), {i: f() for i, f in song.items()})
+        kt('Ép tắt Trung tâm thì mọi dự án tắt theo', len(con) >= 3 and cho(lambda: not any(f() for f in song.values()), 20), {f'{i} {LENH.get(i, "")}': f() for i, f in song.items()})
         nhat.close()
         with open(os.path.join(goc, 'ra.log'), encoding='utf-8', errors='replace') as f:
             log = f.read()
@@ -219,14 +219,18 @@ def nang_cap():
         kt('Nâng cấp dữ liệu cũ: phiên còn, nơi quen được nhớ dạng băm', r.stdout.strip() == 'True True [True, False, False] True False', r.stdout + r.stderr[-600:])
 
 
+LENH = {}  # số tiến trình -> lệnh, để khi hỏng biết ngay là chương trình nào
+
+
 def pid_con(cha):
     """Tiến trình các dự án. Tiến trình rút gọn mã (ra_ma.py) chạy một lượt rồi tự thôi, không phải dự án nên bỏ ra."""
     if os.name != 'nt':
         return [int(x) for x in subprocess.run(['ps', '-o', 'pid=', '--ppid', str(cha)], capture_output=True, text=True).stdout.split()]
     for lan in range(10):  # máy bận thì Windows có lúc trả về rỗng: chờ dài dần rồi hỏi lại
-        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}" | Where-Object {{ $_.CommandLine -notlike "*ra_ma.py*" }}).ProcessId'], capture_output=True, text=True, errors='replace')
-        if con := [int(x) for x in r.stdout.split() if x.isdigit()]:
-            return con
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'Get-CimInstance Win32_Process -Filter "ParentProcessId={cha}" | Where-Object {{ $_.CommandLine -notlike "*ra_ma.py*" }} | ForEach-Object {{ "$($_.ProcessId)|$($_.CommandLine)" }}'], capture_output=True, text=True, errors='replace')
+        if con := {int(a): b[-90:] for a, _, b in (d.partition('|') for d in r.stdout.splitlines()) if a.isdigit()}:
+            LENH.update(con)
+            return list(con)
         print('  Chưa dò được tiến trình con, thử lại.', r.stderr[-300:])
         time.sleep(min(lan + 1, 4))
     return []
