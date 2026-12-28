@@ -210,7 +210,7 @@
       if (e.key === 'Escape' && !p.hidden) { p.hidden = true; e.preventDefault(); e.stopPropagation(); }
       if (e.key === 'Enter' && !e.shiftKey && !dienThoai()) { e.preventDefault(); if (!p.hidden && o.value.startsWith('/')) $('[data-chon-mau]', p)?.click(); else gui(); }
     });
-    nghe('keydown', '[data-ghi-chu]', (o, e) => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return; e.preventDefault(); const chu = o.value.trim(); if (chu) App.lam(o, async () => { await api.post(G + '/ghi_chu', { id, chu }, LAU(30000)); o.value = ''; o.blur(); vet.viec = null; await xongViec(); }, 'Đã lưu ghi chú'); });
+    nghe('keydown', '[data-ghi-chu]', (o, e) => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return; e.preventDefault(); const chu = o.value.trim(); if (chu) App.lam(o, async () => { await api.post(G + '/ghi_chu', { id, chu }, LAU(30000)); if (ghiDo.trim() === chu) ghiDo = ''; /* đổi tab lúc đang lưu thì chữ đã sang ô mới, xóa cả ở đó */ for (const x of [o, tat ? null : $('[data-ghi-chu]', host)]) if (x?.value.trim() === chu) { x.value = ''; x.blur(); } vet.viec = null; await xongViec(); }, 'Đã lưu ghi chú'); });
     veSoan(); veKhay(); veHet(); setTimeout(xuong);
     return { id, moi, tai: taiLai, get d() { return d; }, tat: () => { tat = true; NGHE.abort(); } };
   };
