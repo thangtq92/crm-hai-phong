@@ -139,7 +139,7 @@ def _khong_sang(db, ng):
     from .nguon import day_bat
     if not day_bat(db):
         return
-    ds = rows(db.execute("""SELECT o.id, COALESCE(v.nguoi,o.user_id) u FROM (SELECT order_id,nguoi FROM pos_day WHERE tt='loi' UNION SELECT order_id,nguoi FROM pos_di WHERE tt='loi') v
+    ds = rows(db.execute("""SELECT o.id, COALESCE(v.nguoi,o.user_id) u FROM (SELECT order_id,nguoi FROM pos_day WHERE tt='loi' AND loi NOT LIKE 'Phải gọi xác nhận%' UNION SELECT order_id,nguoi FROM pos_di WHERE tt='loi') v
         JOIN orders o ON o.id=v.order_id WHERE o.status='Chờ giao'"""))
     ql = ng.co('don', 'khach_giao')
     nhom = {}

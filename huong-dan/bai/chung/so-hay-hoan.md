@@ -4,7 +4,7 @@ hoi: Làm sao tránh gửi hàng cho khách hay bom?
 tom: Mỗi sáng lọc đơn chờ gửi của khách từng hoàn, hay hủy. Gọi xác nhận kỹ hoặc xin cọc rồi mới gửi.
 ai: sale, truong_nhom
 man: don
-tep: loi/crm/don_pos.py, loi/crm/don_xl.py, loi/crm/muc_don.py, loi/web/js/don.js
+tep: loi/crm/don_chan.py, loi/web/js/don-chan.js, loi/crm/don_pos.py, loi/crm/don_xl.py, loi/crm/muc_don.py, loi/web/js/don.js
 tiep: don-dang-o-dau, len-don-dung
 ---
 Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. CRM xét lịch sử nhận, hoàn, hủy của từng khách để chỉ ra đơn nên cẩn thận.
@@ -18,6 +18,18 @@ Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. CRM xét 
 | {{loi/crm/don_xl.py:RUI_RO[huy]}} | Hủy từ {{loi/crm/don_xl.py:HAY_HUY}} đơn và nhiều hơn số đơn đã nhận |
 
 Một khách có thể thuộc nhiều nhóm. Tỷ lệ hoàn tính trên tổng đơn đã nhận và đã hoàn.
+
+## Đơn phải gọi mới gửi được
+
+CRM giữ đơn lại khi khách hoàn từ {{loi/crm/don_pos.py:HAY_HOAN[0]}} đơn và từ {{loi/crm/don_pos.py:HAY_HOAN[1]}}% trở lên, hoặc đơn thiếu địa chỉ. Khách chưa có đơn nào nhận hay hoàn thì không bị giữ.
+
+1. Mở [[Việc hôm nay]], bấm [[Xem đơn]] ở dòng báo đơn phải gọi. Ở màn Đơn hàng thì bấm [[Gọi xác nhận]] ngay trên đơn.
+2. Gọi khách, đọc lại món, giá, địa chỉ. Khách đồng ý thì bấm [[Đã gọi xác nhận]].
+3. Gửi đơn như thường. Đơn thiếu địa chỉ thì sửa địa chỉ trước.
+
+Quản lý bấm [[Bỏ qua]] được nhưng phải ghi lý do. Mỗi đơn chờ gửi còn có điểm rủi ro kèm lý do. Điểm chỉ để gợi ý gọi trước, không tự giữ đơn.
+
+Người xem được cả đội bấm [[Số đo đơn dễ hoàn]] ở Việc hôm nay để so tỷ lệ hoàn trước và sau một tháng.
 
 ## CRM nhắc lúc lên đơn
 

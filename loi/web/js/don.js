@@ -133,6 +133,8 @@
     if (!App.co('don_tao') || d.pos?.de_so) return null;
     if (dayTat() && (d.nguon ? sanDi(d) : App.dayTay(d))) return { ten: d.nguon ? 'Đi đơn' : 'Đẩy đơn', lam: async () => App.dayDangTat(d.nguon ? 'Đi đơn' : 'Đẩy đơn') };
     if (App.donKhoa(d)) return null;
+    /* Máy chủ sẽ không cho gửi: đưa thẳng tới hộp gọi xác nhận */
+    if (d.rui_ro_gui?.chan && !d.cu) return { ten: 'Gọi xác nhận', buoc: 'Đang giao', lam: xong => App.hopChan([d.id], xong) };
     if (App.donPos(d)) {
       if (d.day?.tt === 'loi') return { ten: 'Gửi lại', lam: xong => guiLai(d, xong) };
       if (diDuoc(d)) return { ten: 'Đi đơn', lam: xong => App.diDon([d.id], xong) };
@@ -264,6 +266,7 @@
   const ghiGoi = (d, tt, ghi, xong) => App.lam(null, async () => {
     const r = await api.post('/api/don/goi', { id: d.id, tt, ghi });
     d.goi = r?.goi || { tt, ten: GOI[tt][0], lan: tt === 'chua' ? 0 : (d.goi?.lan || 0) + 1, luc: new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 19), boi: App.me.name, ghi };
+    if (r?.rui_ro_gui) d.rui_ro_gui = r.rui_ro_gui;
   }, `Đơn #${d.id}: ${GOI[tt][0].toLowerCase()}`).then(ok => { if (ok) xong(d); });
   const hopGoi = (d, tt, xong) => App.modal({
     tieuDe: `${GOI[tt][0]}, đơn #${d.id}`, rong: 'nho', than: o('Ghi chú', html`<input name="ghi" maxlength="300" autocomplete="off" placeholder="${tt === 'hen_lai' ? 'Hẹn gọi lại lúc mấy giờ' : 'Khách nói gì'}">`),
@@ -541,7 +544,7 @@
   /* Gộp đơn bị bỏ qua theo lý do */
   const veBoQua = ds => {
     const nhom = new Map(); for (const o of ds) nhom.set(o.vi, [...(nhom.get(o.vi) || []), `#${o.id}`]);
-    return ds.length ? html`<div class="nhac vang don-bo-qua">${icon('canh')}<div><b>Bỏ qua ${dem(ds.length)} đơn</b>${[...nhom].map(([vi, ma]) => html`<p>${vi}: <span class="so">${ma.slice(0, 8).join(', ')}${ma.length > 8 ? ` và ${ma.length - 8} đơn khác` : ''}</span></p>`)}</div></div>` : '';
+    return ds.length ? html`<div class="nhac vang don-bo-qua">${icon('canh')}<div><b>Bỏ qua ${dem(ds.length)} đơn</b>${[...nhom].map(([vi, ma]) => html`<p>${vi}: <span class="so">${ma.slice(0, 8).join(', ')}${ma.length > 8 ? ` và ${ma.length - 8} đơn khác` : ''}</span></p>`)}${App.nutChan(ds)}</div></div>` : '';
   };
   App.veBoQua = veBoQua;
   /* Đọc mã vận đơn dán từ Excel: hai cột (mã đơn hoặc số điện thoại, mã vận đơn), hoặc một cột theo đúng thứ tự đơn đang hiện */
@@ -627,18 +630,19 @@
         const xong = () => { dlg.dong(); sau(); }, f = document.createElement('footer');
         /* Gọi xác nhận, nguồn, thẻ: máy chủ có gửi thì mới hiện */
         let suKien = [];
-        const veXl = () => { const h = $('[data-don-xl]', dlg); h.hidden = !d.goi; if (!d.goi) return; ve(h, html`<div class="don-xl-dau"><h3>Gọi xác nhận</h3>${oGoi(d)}</div>
+        const veXl = () => { const h = $('[data-don-xl]', dlg); h.hidden = !d.goi; if (!d.goi) return; ve(h, html`<div class="don-xl-dau"><h3>Gọi xác nhận</h3>${oGoi(d)}</div>${App.oRuiRo(d.rui_ro_gui)}
           ${suKien.length ? html`<ol class="don-ht">${suKien.slice(0, 5).map(e => html`<li><time class="so">${lucGon(e.luc)}</time><span>${e.ten || GOI[e.tt]?.[0]}${e.ghi ? `: ${e.ghi}` : ''}${e.boi ? html`<small>${e.boi}</small>` : ''}</span></li>`)}</ol>` : ''}
           <div class="don-xl-dau"><h3>Nguồn và thẻ</h3><span class="don-xl-gt">${oNguon(d)}</span>${App.co('don_tao') ? html`<button type="button" class="nut be" data-danh-dau>Đánh dấu</button>` : ''}</div>${oThe(d)}${oNo(d)}${oCanh(d)}`); };
         const layGoi = () => d.goi && api.get('/api/don/goi', { id: d.id }).then(r => { suKien = r.ds || []; veXl(); }).catch(() => { });
         const veThuHop = () => { const h = $('[data-thu-cod]', dlg), t = thuCod(d); h.hidden = d.cod === undefined || dung && !t.coc; if (!h.hidden) ve(h, html`${t.coc ? tien('Khách đã cọc', fmt.tien(t.coc)) : ''}${dung ? '' : tien(t.so != null ? t.ten : 'Thu COD', html`<b class="${t.lop}">${t.so != null ? fmt.tien(t.so) : t.chu}</b>`)}${t.nhac ? html`<p class="qua-han">${t.nhac}</p>` : ''}`); };
         veThuHop(); veXl(); layGoi();
-        on(dlg, 'click', '[data-goi]', b => menuGoi(b, d, () => { veXl(); layGoi(); dlg.addEventListener('close', () => sau(), { once: true }); }));
+        on(dlg, 'click', '[data-goi]', b => menuGoi(b, d, () => { ke = viecKe(d); veChan(); veXl(); layGoi(); dlg.addEventListener('close', () => sau(), { once: true }); }));
         on(dlg, 'click', '[data-danh-dau]', () => danhDauDon(d, xong)); on(dlg, 'click', '[data-chep-qc]', () => App.chep(String(d.quang_cao), 'Đã chép ID quảng cáo'));
         api.get('/api/don/xem', { id: d.id }).then(r => {
           for (const k of ['da_ck', 'cod']) if (k in r) d[k] = r[k];
           veThuHop(); d.ty_le_hoan = r.ty_le_hoan; ve($('[data-ty-le]', dlg), App.tyLeHoan(r.ty_le_hoan, true));
           if (r.goi && !d.goi) { for (const k of ['goi', 'kenh', 'kenh_ten', 'page_ten', 'quang_cao', 'camp_ten', 'no_hang', 'canh_bao']) d[k] = r[k]; if (Array.isArray(r.the)) d.the_don = r.the; veXl(); layGoi(); }
+          if (r.rui_ro_gui) { d.rui_ro_gui = r.rui_ro_gui; ke = viecKe(d); veChan(); veXl(); }
           if (App.dayBat() && (r.day || r.di)) { Object.assign(d, { day: r.day, di: r.di }); ke = viecKe(d); veChan(); ve($('[data-nhan-pos]', dlg), nhanPos(d)); }
           ve($('[data-dong-hang]', dlg), veDong(r.dong));
           if (r.pos && d.pos) ve($('[data-don-pos]', dlg), bangPos(d, r.pos, r.lich_mua, r.nhan_hoan));

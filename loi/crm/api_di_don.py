@@ -3,7 +3,7 @@ import datetime as dt
 import json
 import time
 
-from . import api_don, don_pos, du_an, rules  # noqa: F401  api_don nạp trước để api_don_loat không bị nạp vòng
+from . import api_don, don_chan, don_pos, du_an, rules  # noqa: F401  api_don nạp trước để api_don_loat không bị nạp vòng
 from .api_don_loat import _ids
 from .api_pos_kho import chua_nhap
 from .core import Loi, chuoi, ngoai_khoa, nhat_ky, one, route, rows, tien
@@ -81,7 +81,7 @@ def _tung_don(x, lam):
             o = _don(x, oid)
             xong.append(lam(o))
         except Loi as e:
-            bo.append({'id': oid, 'ten': o['receiver'] if o else '', 'vi': e.msg})
+            bo.append({'id': oid, 'ten': o['receiver'] if o else '', 'vi': e.msg, **({'chan': 1} if isinstance(e, don_chan.Chan) else {})})
     return xong, bo
 
 
