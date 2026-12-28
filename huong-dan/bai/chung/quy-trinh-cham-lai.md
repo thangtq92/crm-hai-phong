@@ -4,7 +4,7 @@ hoi: Làm sao để không khách nào bị quên sau khi tư vấn hoặc sau k
 tom: Đặt các mốc ngày cần gọi. CRM tự tạo việc cho sale đúng ngày, kèm lời nhắn mẫu.
 ai: quanly, giam_doc
 man: cai-dat
-tep: loi/web/js/quy-trinh.js, loi/web/js/khach-roi.js, loi/crm/quy_trinh.py, loi/crm/api_quy_trinh.py, loi/crm/khach_cu.py
+tep: loi/web/js/quy-trinh.js, loi/web/js/khach-roi.js, loi/crm/quy_trinh.py, loi/crm/api_quy_trinh.py, loi/crm/khach_cu.py, loi/crm/sau_mua.py, loi/web/js/sau-mua.js
 tiep: chia-khach-cu, khach-mua-mot-lan, do-cham-lai
 ---
 Khách quên bạn vì không ai gọi lại đúng lúc. Ở đây bạn đặt một lần: ngày nào gọi, gọi để làm gì. Từ đó CRM tự nhắc từng sale.
@@ -52,6 +52,7 @@ Sửa xong, thanh dưới cùng ghi [[Có thay đổi chưa lưu]]. Bấm Lưu �
 - Mốc mới chỉ áp dụng cho lịch tạo từ lúc lưu.
 - Việc đã lên lịch trước đó giữ nguyên ngày.
 - Việc hôm nay, Chia khách cũ và báo cáo cùng đổi theo.
+- Dự án bán hàng theo size thì danh sách [[Chăm sau mua]] ở Việc hôm nay lấy theo mốc [[Mời mua lại]]. Chưa ai chọn mốc thì danh sách để trống.
 
 :::luu-y
 Phần nhịp mua lại chỉ hiện con số khi đã có đủ khách mua lại. Dự án mới thì cứ dùng mốc có sẵn, vài tháng sau quay lại xem.

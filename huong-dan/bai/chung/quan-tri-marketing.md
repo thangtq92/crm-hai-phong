@@ -87,6 +87,8 @@ Tháng đầu bấm [[Lấy bộ có sẵn]] để có 8 chỉ số hay dùng, t
 
 ## Rủi ro và cuộc họp
 
+Chuyện đã xảy ra thì mở vấn đề đó, bấm [[Viết bài học]] để cả đội không lặp lại, xem [Kho tri thức](du-an-dich-vu#kho-tri-thuc). Nút này chỉ có ở vấn đề, và ở người vào được Kho tri thức.
+
 :::hinh mkt-rui-ro Màn Rủi ro và vấn đề
 bang | Bảng mức rủi ro | Càng lên góc phải trên càng nặng. Bấm một ô có số để lọc.
 muc | Mức | Khả năng nhân với ảnh hưởng. Từ {{loi/crm/dv_rr.py:CAO}} điểm là cao.

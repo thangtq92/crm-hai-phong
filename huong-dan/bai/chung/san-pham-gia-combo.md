@@ -3,10 +3,8 @@ ten: Đặt giá, combo và khuyến mại một lần cho cả nhóm
 hoi: Làm sao để ai cũng báo khách cùng một giá?
 tom: Khai sản phẩm và duyệt giá, tạo combo, tạo khuyến mại. Lên đơn đúng điều kiện là CRM tự giảm.
 ai: quanly, giam_doc, sale
-man: san-pham, mot-san-pham
-tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/mot-san-pham.js, loi/crm/mot_san_pham.py
-lai-that
-tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/lai-that.js, loi/crm/lai_don.py, loi/crm/api_lai.py
+man: san-pham, mot-san-pham, lai-that
+tep: loi/web/js/san-pham.js, loi/crm/api_san_pham.py, loi/web/js/mot-san-pham.js, loi/crm/mot_san_pham.py, loi/web/js/lai-that.js, loi/crm/lai_don.py, loi/crm/api_lai.py, loi/crm/quyen.py
 tiep: len-don-dung, khach-xin-giam-gia, ton-kho-dut-hang
 ---
 Mỗi người nhớ một giá thì khách mua hai lần thấy hai số khác nhau. Đặt giá và ưu đãi ở màn Sản phẩm, mọi đơn đều tính theo đó.
@@ -81,10 +79,19 @@ Lúc kết nối đang bật, combo và khuyến mại lấy từ POS Cake về 
 
 ## Xem lãi thật từng đơn
 
-Dự án có nối POS Cake thì có thêm màn Lãi thật, chỉ người được xem giá vốn mới thấy. Mỗi đơn đã giao xong lấy tiền thu trừ giá vốn, trừ phí giao. Đơn hoàn không có tiền thu, chỉ mất phí.
+Dự án có nối POS Cake thì có thêm màn [[Lãi thật]] trong nhóm Số liệu, không phải bật gì. Mỗi đơn đã giao xong lấy tiền thu trừ giá vốn, trừ phí giao. Đơn hoàn không có tiền thu, chỉ mất phí.
+
+Ai xem được:
+
+- Ban đầu chỉ vai Quản lý thấy màn này. Giám đốc, trưởng nhóm, sale không thấy.
+- Người khác cần quyền Giá và chính sách, quản lý bật ở Phân quyền. Quyền này còn cho sửa giá, nên giao cho ít người.
+- Tab [[Lãi theo đơn]] cần thêm quyền Xem khách và số liệu cả đội. Thiếu quyền này thì chỉ thấy tab [[Hàng chậm bán]].
+
+Đọc số:
 
 - Số này chưa trừ quảng cáo và hoa hồng, nên lãi còn lại thấp hơn.
-- Đơn thiếu giá vốn hay thiếu phí thì nằm ở mục [[Thiếu khoản]], không cộng vào lãi. Khai đủ giá vốn ở màn Sản phẩm thì đơn tự chuyển sang mục [[Đủ khoản]].
+- Đơn thiếu tiền thu, giá vốn hay phí thì nằm ở mục [[Thiếu khoản]], không cộng vào lãi. Đơn chỉ thiếu giá vốn thì khai ở màn Sản phẩm, đơn tự chuyển sang mục [[Đủ khoản]].
+- Đơn khách trả lại một phần cũng nằm ở [[Thiếu khoản]], vì chưa rõ đã trả khách bao nhiêu tiền.
 - Tab [[Hàng chậm bán]] cho biết mỗi mã giảm nhiều nhất bao nhiêu phần trăm mà giá vẫn cao hơn giá vốn. Số này để tham khảo, CRM không tự đổi giá. Mã thiếu giá vốn thì không có gợi ý.
 
 :::do

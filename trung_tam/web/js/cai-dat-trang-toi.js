@@ -10,8 +10,11 @@ App.caiDatTrangToi = async (el, dong) => {
   const veCau = ds => { ve($('[data-ds]', el), html`${ds.map(hang)}`); loc(); };
   ve(el, html`<section class="khoi" data-mau></section><section class="khoi ct-khoi" data-khen></section><section class="khoi ct-khoi" data-hoi-tham></section><section class="khoi ct-khoi"><div class="khoi-dau"><div><h2>Câu của ngày</h2><small class="mo"><span data-dem></span>. Mỗi ngày mỗi người thấy một câu, ảnh nền đi theo chủ đề</small></div><button type="button" class="nut" data-them>Thêm câu</button></div>
     <div class="tab ct-cd" role="group" aria-label="Chủ đề" data-cd></div><div data-ds></div><div class="ct-duoi"><button type="button" class="nut chinh" data-luu>Lưu danh sách</button><button type="button" class="nut" data-san>Dùng lại các câu có sẵn</button></div></section><div data-tin></div>`);
-  veMau(); veCau(D.ds); await taiJs('/tt/js/loi-khen.js'); await App.caiDatKhen($('[data-khen]', el), dong); await App.caiDatTinTuc($('[data-tin]', el), dong);
-  taiJs('/tt/js/hoi-tham.js').then(() => App.caiDatHoiTham($('[data-hoi-tham]', el), dong)).catch(() => { });
+  veMau(); veCau(D.ds); /* Ba khung dưới tải riêng: một khung hỏng thì báo ở đúng khung đó, các nút khác vẫn chạy */
+  const khung = (o, ten, viec) => viec().catch(e => { const k = $(`[data-${o}]`, el); if (k) ve(k, html`<p class="mo">Chưa lấy được phần ${ten}. ${e.message}</p>`); });
+  khung('khen', 'Lời khen', async () => { await taiJs('/tt/js/loi-khen.js'); await App.caiDatKhen($('[data-khen]', el), dong); });
+  khung('tin', 'Tin tức', async () => App.caiDatTinTuc($('[data-tin]', el), dong));
+  khung('hoi-tham', 'Hỏi thăm', async () => { await taiJs('/tt/js/hoi-tham.js'); await App.caiDatHoiTham($('[data-hoi-tham]', el), dong); });
   on(el, 'click', '[data-mau-doi]', async b => {
     if (hien && !await App.hoi('Xóa hết dữ liệu mẫu?', { giaiThich: 'Trang của tôi và Bảng vinh danh của mọi người chỉ còn số thật. Hiện lại được bất cứ lúc nào.', nut: 'Xóa hết', nguy: true })) return;
     if (await App.lam(b, () => api.post('/tt/api/mau-hien', { hien: !hien }), hien ? 'Đã xóa hết dữ liệu mẫu' : 'Đã hiện lại dữ liệu mẫu')) { hien = !hien; veMau(); }

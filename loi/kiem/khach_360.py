@@ -87,7 +87,7 @@ def kiem(t):
     # ---------- Sự cố, từ chối ----------
     s1.post('su_co/tao', customer_id=b, product='Dầu gội', occurred=ng(0), severity='Nhẹ', description='Hàng lỗi')
     ok('đang có sự cố thì chỉ lo sự cố, không mời mua', ma(lay(b)[1]) == ['su_co'], ma(lay(b)[1]))
-    t.ghi(c, 'Từ chối liên hệ')
+    t.ghi(c, 'Từ chối liên hệ', lost_reason='Khác')
     ok('khách từ chối liên hệ thì không gợi ý gì', lay(c)[1]['goi_y'] == [])
 
     # ---------- Link Facebook ----------

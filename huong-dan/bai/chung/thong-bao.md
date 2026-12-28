@@ -4,7 +4,7 @@ hoi: Làm sao để không sót việc gấp, và biết ai đã xem, ai đã l�
 tom: Chuông xếp việc gấp lên đầu, bấm Xem việc là đọc đủ rồi nhận hoặc báo xong ngay tại đó. Người gửi xem được ai chưa xem, ai đang làm, ai trễ hạn.
 ai: moi_nguoi
 man: thong-bao, gui-tb
-tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gio_nghi.py, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
+tep: trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/thong-bao.js, trung_tam/web/js/gui-tin.js, trung_tam/web/js/theo-doi-tin.js, loi/web/js/chuong.js, loi/web/js/chuong-viec.js, loi/web/js/bao-may.js, trung_tam/day_may.py, trung_tam/thong_bao.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-ht.js, trung_tam/gui_tin.py, trung_tam/tra_loi_tin.py, trung_tam/theo_doi_tin.py
 tiep: mot-ngay-voi-crm, cai-dat-he-thong
 ---
 Đơn giao lỗi mà chiều mới biết thì khách đã đổi ý. Tin họp nhắn trong nhóm chat thì trôi mất, không rõ ai đã xem. Chuông của CRM gom mọi việc cần biết về một chỗ và xếp việc gấp lên trên.
@@ -87,11 +87,15 @@ Tin nội bộ gửi lúc bạn đã hết ca, ngày nghỉ, ngày lễ hoặc �
 | Vẫn kêu ngay | Để im tới đầu ca |
 |---|---|
 | Tin [[Gấp]], tin khẩn trong chat | Chat riêng, nhắc tên, việc giao trong chat |
-| Khách, đơn, quảng cáo, dự án dịch vụ | Việc mới, việc tới hạn, kết quả việc, hỏi đáp, mục tiêu |
-| Sự cố hệ thống, đăng nhập máy lạ | Đơn từ, phiếu lương, hợp đồng |
-| Nhắc chấm công, điểm danh | Tin công ty mức thường, tóm tắt sáng, báo cáo cuối ngày |
+| Khách, đơn, quảng cáo, dự án dịch vụ | Việc mới, việc tới hạn, kết quả việc, hỏi đáp, mục tiêu, lịch nói chuyện riêng |
+| Sự cố hệ thống, đăng nhập máy lạ | Đơn từ, phiếu lương, hợp đồng, đón người mới, hỏi thăm, lời khen |
+| Nhắc chấm công, điểm danh, báo cáo sáng | Tin công ty mức thường, tóm tắt sáng, báo cáo cuối ngày |
 
-Đã bấm Bắt đầu mà chưa bấm Kết thúc thì CRM hiểu là bạn còn làm, chuông vẫn kêu tới 4 giờ sau giờ tan. Ai không phải chấm công thì chuông kêu như thường. Ở [[Cách nhận]], loại nào ghi "Để im ngoài ca" là loại được để yên. Không thấy loại nào ghi vậy là công ty đang tắt phần này ở [Cài đặt hệ thống](cai-dat-he-thong).
+Đã bấm Bắt đầu mà chưa bấm Kết thúc thì CRM hiểu là bạn còn làm, chuông vẫn kêu tới 4 giờ sau giờ tan. Ai không phải chấm công thì chuông kêu như thường. Ở [[Cách nhận]], loại nào ghi "Để im ngoài ca" là loại được để yên. Không thấy loại nào ghi vậy là công ty đang tắt phần này.
+
+:::quan-ly
+Phần này bật sẵn. Chủ hệ thống tắt hoặc bật lại ở [Cài đặt hệ thống](cai-dat-he-thong), mục [[Giờ làm]], công tắc [[Để yên chuông ngoài ca]].
+:::
 
 ## Xem lại mọi thông báo
 

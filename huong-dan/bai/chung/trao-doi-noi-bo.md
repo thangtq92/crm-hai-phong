@@ -69,6 +69,8 @@ xoa | [[Xóa]] | Chỉ ẩn ở phía bạn.
 
 Nhắn nhầm thì dùng Thu hồi. Muốn khung chat của mình gọn lại thì dùng Xóa. Cả hai đều không lấy lại được.
 
+Công ty bật lời khen thì bảng thao tác có thêm nút [[Khen]], để khen người viết tin hoặc người đã làm xong việc trong tin. Cách khen xem [Trang của tôi](trang-cua-toi).
+
 Mỗi cuộc trò chuyện ghim được 5 tin. Ai trong nhóm cũng ghim được, còn bỏ ghim thì là người đã ghim hoặc trưởng nhóm. Nhắn riêng thì cả hai người đều bỏ được.
 
 :::hinh nb-chon Chọn nhiều tin trên điện thoại

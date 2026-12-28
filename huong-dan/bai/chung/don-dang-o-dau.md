@@ -4,8 +4,7 @@ hoi: Đơn đang ở đâu, đơn nào cần gọi khách ngay?
 tom: Mỗi đơn nằm đúng một trong mười mục xếp theo đường đi. Xem mục Kiện vấn đề trước, vì gọi kịp thì cứu được đơn.
 ai: sale, cskh, truong_nhom
 man: don
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py
-tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js
+tep: loi/crm/muc_don.py, loi/web/js/don.js, loi/web/js/don-loc-ma.js, loi/crm/don_so.py, loi/crm/don_pos.py, loi/crm/api_xuat.py, loi/web/js/xuat.js, loi/crm/dau_vet.py, loi/crm/bc_hang_tinh.py, loi/crm/bc_de_xuat.py, loi/crm/bc_tuy_chinh.py, loi/web/js/bc-hang-tinh.js, loi/web/js/bc-tuy-chinh.js
 tiep: so-hay-hoan, xu-ly-don-hoan, khach-mua-mot-lan
 ---
 Khi đơn giao trục trặc, gọi khách sớm thường vẫn cứu được. Chờ hàng quay về rồi thì đã muộn.
@@ -98,13 +97,14 @@ Không thấy nút là vai trò của bạn chưa được bật quyền xuất,
 
 ## Tỉnh nào nên gửi hãng nào
 
-Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng.
+Dự án nối POS Cake và có màn Báo cáo thì vào mục [[Phân tích]], chọn báo cáo [[Hãng nào hợp tỉnh nào]]. Phần đầu so các hãng ở từng tỉnh: tỷ lệ hoàn, số ngày từ lúc gửi tới lúc khách nhận, phí trả hãng. Phí chỉ hiện với người được xem số cả đội.
 
 - [[Nên dùng]]: hãng này hoàn thấp hơn rõ. Đọc dòng bên dưới xem hãng có giao chậm hơn hay đắt hơn không.
 - [[Tương đương]]: các hãng chênh ít, chọn theo phí hoặc số ngày.
 - [[Chưa đủ số]]: chưa hãng nào có {{loi/crm/bc_de_xuat.py:DU_XONG}} đơn đã nhận hoặc đã hoàn ở tỉnh đó, đừng kết luận vội.
+- [[Chưa so được]]: mới có một hãng đủ số đơn.
 
-Đơn đang đi chưa tính. CRM chỉ gợi ý, không tự đổi hãng của đơn nào.
+Chọn kỳ ngắn hơn {{loi/crm/bc_hang_tinh.py:SO_NGAY}} ngày thì phần này vẫn lấy đủ {{loi/crm/bc_hang_tinh.py:SO_NGAY}} ngày cho đủ đơn. Đơn đang đi chưa tính. CRM chỉ gợi ý, không tự đổi hãng của đơn nào.
 
 ## Ai cập nhật các mục này
 

@@ -4,7 +4,7 @@ hoi: Làm sao để đơn không sai giá, sai địa chỉ?
 tom: Chọn khách, chọn món, để CRM tính ưu đãi, rồi đọc lại đơn cho khách trước khi lưu.
 ai: sale, cskh
 man: don
-tep: loi/web/js/don.js, loi/web/js/ban-kem.js, loi/crm/ban_kem.py, loi/crm/api_don.py, loi/crm/du_an.py
+tep: loi/web/js/don.js, loi/web/js/ban-kem.js, loi/crm/ban_kem.py, loi/crm/api_don.py, loi/crm/du_an.py, loi/crm/don_chan.py
 tiep: khach-xin-giam-gia, so-hay-hoan
 ---
 Đơn sai một số nhà hay một mức giá là mất tiền ship và mất khách. Phiếu lên đơn kiểm giúp bạn từng phần trước khi lưu.
@@ -56,7 +56,7 @@ Bấm [[Mua lại đơn trước]] để chép món của đơn cũ. Ưu đãi �
 
 ## Lên đơn xong mà chưa gửi được
 
-Khách từng hoàn nhiều, hoặc đơn thiếu địa chỉ, thì phải gọi xác nhận rồi mới gửi được. Đơn đó có nút [[Gọi xác nhận]], cách làm xem [Nhận ra số hay hoàn hàng](so-hay-hoan).
+Chỉ gặp khi quản lý đã bật chặn gửi đơn dễ hoàn, ban đầu phần này tắt. Khi bật, khách từng hoàn nhiều hoặc đơn thiếu địa chỉ thì phải gọi xác nhận rồi mới gửi được. Đơn đó có nút [[Gọi xác nhận]], cách làm và chỗ bật xem [Nhận ra số hay hoàn hàng](so-hay-hoan).
 
 :::do
 Đơn nằm ở mục Chờ chuyển hàng, khách có việc theo dõi giao hàng.

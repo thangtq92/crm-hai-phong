@@ -47,13 +47,13 @@ Người mới làm ở hai phòng thì bấm [[Kiêm nhiệm phòng khác]] nga
 
 ## Đón người mới trong 30 ngày đầu
 
-Mở Trang của tôi, xem tấm [[Người mới]]. Tấm này chỉ hiện khi có người mới, hoặc có hồ sơ thiếu ngày vào làm.
+Mở Trang của tôi, xem tấm [[Người mới]]. Tấm này chỉ hiện khi có người mới, hoặc có hồ sơ thiếu ngày vào làm. Quản lý trực tiếp, Quản trị nhân sự và Chủ hệ thống bấm được. CRM không tự bắt đầu cho ai.
 
 1. Xem lại ngày vào làm. CRM tính ngày 1, 7, 14, 30 từ ngày này. Người đã làm lâu mà ngày vào trùng ngày lập hồ sơ thì sửa hồ sơ trước, đừng bấm.
 2. Bấm [[Bắt đầu]], chọn người đi kèm. Chỉ bấm được trong {{trung_tam/nguoi_moi.py:HAN}} ngày đầu.
 3. Bấm [[Giao việc đầu tiên]]. Chọn việc nhỏ, làm xong được trong tuần đầu.
 
-Người đi kèm nhận một tin báo và không được thêm quyền xem nào. Muốn đổi người thì bấm nút ba chấm, chọn [[Đổi người đi kèm]].
+Người đi kèm nhận một tin báo và không được thêm quyền xem nào. Muốn đổi người thì bấm nút ba chấm, chọn [[Đổi người đi kèm]]. Bắt đầu nhầm thì cũng ở đó, chọn [[Dừng theo dõi]].
 
 Từ ngày 30, người mới viết một điều nên sửa ở công ty. Chỉ người viết, Quản trị nhân sự và Chủ hệ thống đọc được. Quản lý trực tiếp chỉ thấy là đã viết.
 

@@ -41,11 +41,11 @@ Thấy không kịp hạn thì báo người giao sớm để họ dời. Ngư�
 Tab [[Hôm nay]] mất chừng hai phút mỗi ngày.
 
 1. Đầu ca, đánh dấu một tới ba việc sẽ dồn sức, bấm [[Chọn làm việc chính]].
-2. Cuối ca, việc đã báo xong tự hiện sẵn. Đang vướng gì thì ghi vào ô, chọn người gỡ được, rồi bấm [[Khép ngày]]. Không vướng thì để trống.
+2. Cuối ca, việc đã báo xong tự hiện sẵn. Đang vướng gì thì ghi vào ô, chọn người gỡ được, rồi bấm [[Khép ngày]]. Không vướng thì để trống. Mỗi ngày báo tối đa {{trung_tam/viec_ngay.py:VUONG}} chỗ vướng.
 
-Chỗ vướng thành một phiếu việc cho người gỡ, quản lý của bạn cũng được báo. Một trong hai người phải trả lời trong một ngày làm việc, quá hạn thì CRM nhắc họ. Người gỡ báo xong thì bạn duyệt phiếu, tức là xác nhận đã làm tiếp được.
+Chỗ vướng thành một phiếu việc cho người gỡ, quản lý của bạn cũng được báo. Một trong hai người phải trả lời trong một ngày làm việc, quá hạn thì CRM nhắc họ. Có người chờ bạn gỡ thì tab này hiện khối [[Chờ bạn trả lời]], bấm [[Trả lời]] để viết cách gỡ. Người gỡ báo xong thì bạn duyệt phiếu, tức là xác nhận đã làm tiếp được.
 
-Phần này không bắt buộc, không dùng để chấm công, tính lương hay tính thưởng. Chỉ bạn và quản lý của bạn xem được, riêng chỗ vướng thì người gỡ cũng thấy.
+Phần này không bắt buộc, không dùng để chấm công, tính lương hay tính thưởng. Bạn, quản lý của bạn, Giám đốc và Chủ hệ thống xem được, riêng chỗ vướng thì người gỡ cũng thấy.
 
 ## Mở phiếu để xem chi tiết
 
@@ -58,6 +58,8 @@ tep | Ảnh, link đính kèm | Người phụ trách và người phối hợp 
 con | Việc con | Bấm để mở phiếu của việc con.
 tab | Ba tab | Bình luận để hỏi, báo tiến độ. Việc cần làm để tích từng dòng. Lịch sử để xem ai làm gì lúc nào.
 :::
+
+Công ty bật lời khen thì phiếu đã xong có nút [[Khen]] để khen người làm, xem [Trang của tôi](trang-cua-toi).
 
 Việc bạn chỉ phối hợp nằm ở mục [[Việc tôi phối hợp]]. Bạn tích việc cần làm và gửi tệp được, còn báo xong là phần của người phụ trách chính.
 

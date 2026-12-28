@@ -3,8 +3,8 @@ ten: Nhìn cả công ty trong một màn
 hoi: Các dự án đang lãi hay đuối, chỗ nào cần tôi xem trước?
 tom: Màn Tổng quan gom số mọi dự án. Đọc Cần chú ý trước, rồi tới tiền, mục tiêu tháng và từng người.
 ai: giam_doc
-man: tong-quan, van-phong
-tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py
+man: tong-quan, bao-sang, van-phong
+tep: trung_tam/web/js/tong-quan.js, trung_tam/toan_canh.py, trung_tam/tai_khoan.py, trung_tam/web/js/vp-khung.js, trung_tam/web/js/vp-phong.js, trung_tam/web/js/vp-boi-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/web/js/ten-nhanh.js, trung_tam/van_phong.py, trung_tam/vp_phong.py, trung_tam/viec_nhac.py, trung_tam/web/js/bao-sang.js, trung_tam/bao_cao_sang.py, trung_tam/bao_sang_chon.py
 tiep: doc-so-moi-sang, vi-sao-so-khac-nhau
 ---
 Có nhiều dự án thì mở từng Dashboard rất mất thời gian. Màn Tổng quan đặt các dự án cạnh nhau để biết nên vào dự án nào trước. Chủ hệ thống, Giám đốc và Kế toán mở được màn này.
@@ -64,6 +64,22 @@ Dự án Hải Phong nhận làm cho công ty khác nằm ở khối [[Dự án 
 ## Bước 3: Xem từng người
 
 Khối [[Từng người]] cho biết ai còn việc quá hạn, đã làm bao nhiêu việc trong kỳ, đang giữ bao nhiêu khách và bán được bao nhiêu. Khối [[Lúc này]] cho biết ai đang mở CRM và đang ở màn nào. Người có nhãn [[Trong ca, chưa mở CRM]] đã vào ca nhưng chưa động tới phần mềm, chưa chắc là không làm việc.
+
+## Báo cáo sáng: hôm nay cần quyết gì
+
+Màn [[Báo cáo sáng]] chọn sẵn nhiều nhất {{trung_tam/bao_sang_chon.py:SO_VIEC}} việc cần quyết, việc ảnh hưởng nhiều tiền đứng trước. Mỗi việc có một câu, một con số và một nút mở đúng nơi xử lý. Chủ hệ thống và Giám đốc mở được màn này, Giám đốc chỉ thấy dự án của mình.
+
+CRM soạn từ {{trung_tam/bao_cao_sang.py:TU}} các ngày làm việc. Khoản nhỏ thì không đưa vào. Nhãn [[Chưa chốt]] nghĩa là con số còn có thể đổi.
+
+Ban đầu báo cáo chỉ nằm sẵn trong màn, không báo chuông. Chủ hệ thống đổi ngay dưới báo cáo:
+
+| [[Cách gửi]] | Có tác dụng gì |
+|---|---|
+| [[Tắt]] | Không soạn báo cáo |
+| [[Soạn sẵn để xem]] | Ai cần thì tự mở màn. Đây là mức ban đầu |
+| [[Tự gửi vào chuông]] | Mỗi sáng làm việc có một tin chuông. Không gửi ra ngoài CRM |
+
+Dự án nào chưa cần xem thì tắt ở [[Dự án được xét]]. Dự án dịch vụ không nằm trong báo cáo này.
 
 ## Xem văn phòng đang làm gì
 

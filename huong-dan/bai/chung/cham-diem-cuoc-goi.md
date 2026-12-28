@@ -4,7 +4,7 @@ hoi: Sale gọi nhiều mà chốt ít, làm sao biết yếu ở khâu nào?
 tom: Nghe lại cuộc gọi, chấm theo 10 tiêu chí. Máy chỉ ra tiêu chí cần luyện và nhắc ngày kèm lại.
 ai: truong_nhom, quanly, sale, cskh
 man: cham-diem
-tep: loi/web/js/cham-diem.js, loi/web/js/bai-luyen.js, loi/web/js/cau-chot.js, loi/crm/api_diem.py
+tep: loi/web/js/cham-diem.js, loi/web/js/bai-luyen.js, loi/web/js/cau-chot.js, loi/crm/api_diem.py, loi/crm/bai_luyen.py, loi/crm/cau_chot.py, loi/crm/api_cau_chot.py, loi/crm/quyen.py
 tiep: goi-khach-voi-tro-ly, khach-moi-bi-nguoi, doc-so-moi-sang
 ---
 Nói "em gọi chưa tốt" thì không ai biết sửa gì. Chấm theo từng tiêu chí thì thấy rõ người này hỏi khách chưa kỹ, người kia chưa biết chốt.
@@ -69,10 +69,11 @@ Bấm [[Bài luyện tuần này]] ở đầu màn. Mỗi người có tối đa
 
 ## Câu hay đi cùng đơn chốt
 
-Chỉ có ở dự án nối hội thoại, dành cho người xem được cả đội. Bấm [[Câu hay đi cùng đơn chốt]] để xem câu nhân viên hay nói với khách chốt nhiều hơn khách không chốt. Tên khách đã che.
+Chỉ có ở dự án nối hội thoại, dành cho người xem được cả đội. Bấm [[Câu hay đi cùng đơn chốt]] để xem câu nhân viên hay nói với khách chốt nhiều hơn khách không chốt. Tên khách đã che. Lần mở đầu trong ngày chờ khoảng một phút.
 
 - Hay đi cùng không có nghĩa là câu đó làm khách chốt. Đọc lại rồi mới dùng.
-- Người được sửa kịch bản bấm [[Đưa vào kịch bản]], ghi dùng khi nào. Câu hiện ở phần Chốt đơn của Trợ lý cuộc gọi.
+- Cần ít nhất {{loi/crm/cau_chot.py:CAN}} khách chốt và {{loi/crm/cau_chot.py:CAN}} khách không chốt mới so được. Ít hơn thì màn ghi chưa đủ số.
+- Người có quyền [[Giá và chính sách]] bấm [[Đưa vào kịch bản]], ghi dùng khi nào. Câu hiện ở phần Chốt đơn của Trợ lý cuộc gọi.
 - Không hợp nữa thì vào [[Đã vào kịch bản]], bấm [[Rút ra]].
 
 :::quan-ly

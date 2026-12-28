@@ -4,7 +4,7 @@ hoi: Muốn đổi cách báo tin, giờ làm, thời gian tự đăng xuất th
 tom: Một màn cho mọi quy định chung. Đổi là lưu ngay, và luôn xem lại được ai đã đổi gì.
 ai: giam_doc
 man: cai-dat-ht
-tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js, trung_tam/web/js/cua-vao.js, trung_tam/api_cua_vao.py
+tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js, trung_tam/web/js/cua-vao.js, trung_tam/api_cua_vao.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/hoi-tham.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py
 tiep: thong-bao, tai-khoan-du-an, suc-khoe-he-thong
 ---
 Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đăng nhập quá lâu thì người lạ ngồi vào máy là xem được khách. Màn này chỉnh những quy định như vậy cho cả công ty.
@@ -17,9 +17,9 @@ Chỉ Chủ hệ thống mở được. Đổi ô nào là lưu ngay ô đó, kh
 |---|---|
 | [[Thông báo]] | Chọn loại tin nào được báo, tin nào là gấp |
 | [[Công ty]] | Đổi tên công ty ở trang đăng nhập |
-| [[Trang của tôi]] | Xóa dữ liệu mẫu ở trang đầu và bảng vinh danh, sửa câu của ngày, bật tin tức ngoài giờ |
+| [[Trang của tôi]] | Xóa dữ liệu mẫu ở trang đầu và bảng vinh danh, sửa câu của ngày, bật tin tức ngoài giờ, lời khen, hỏi thăm hằng tháng |
 | [[Trợ lý]] | Bật tắt [Trợ lý nhắc việc](tro-ly-van-phong) cho công ty, từng dự án |
-| [[Giờ làm]] | Xem ca làm, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
+| [[Giờ làm]] | Xem ca làm, để yên chuông ngoài ca, nhắc người lâu không thao tác, mạng văn phòng, ngày lễ |
 | [[Đăng nhập và bảo mật]] | Đổi thời gian tự đăng xuất, độ dài mật khẩu, chặn truy cập từ nước ngoài |
 | [[Kết nối]] | Xem dự án nào đang chạy, mở phần kết nối của dự án |
 | [[Sao lưu]] | Gửi bản sao lên Google Drive, xóa dữ liệu mẫu |
@@ -90,7 +90,16 @@ Nhân viên bật phần mềm đổi mạng (VPN) sang nước khác thì CRM t
 
 Ở mục [[Giờ làm]], bật [[Phải bấm Bắt đầu mới dùng CRM]] nếu muốn nhân viên chấm công trước khi làm. Quy định này áp dụng trên máy tính, ngày nào cũng vậy, cả Chủ nhật, ngày lễ và ngoài giờ ca. Người đang nghỉ hoặc làm ngoài có đơn đã duyệt thì không bị hỏi. Ca làm và ngày lễ có nút mở sang đúng màn để sửa.
 
-Cũng ở đây có [[Để yên chuông ngoài ca]], ban đầu đang bật: tin nội bộ tới lúc nhân viên nghỉ thì không kêu, [đầu ca sau báo gộp một lần](thong-bao). Tắt thì mọi tin kêu ngay, kể cả ban đêm. Tin đang để yên lúc bạn tắt được báo gộp ngay cho từng người, nên tránh tắt lúc khuya.
+Cũng ở đây có [[Để yên chuông ngoài ca]], ban đầu đang bật: tin nội bộ tới lúc nhân viên nghỉ thì không kêu, [đầu ca sau báo gộp một lần](thong-bao). Tin mức Gấp, khách, đơn và sự cố vẫn kêu ngay. Tắt thì mọi tin kêu ngay, kể cả ban đêm. Tin đang để yên lúc bạn tắt được báo gộp ngay cho từng người, nên tránh tắt lúc khuya.
+
+## Bật lời khen và hỏi thăm hằng tháng
+
+Hai phần này ban đầu đang tắt. Chủ hệ thống bật ở mục [[Trang của tôi]]:
+
+- [[Lời khen gắn với giá trị công ty]]: nhập {{trung_tam/loi_khen.py:IT}} tới {{trung_tam/loi_khen.py:NHIEU}} giá trị rồi bấm [[Lưu lời khen]]. Từ đó mọi người có nút Khen trên tin nhắn và việc đã xong. Để trống hết rồi lưu là tắt. Muốn cả nhóm cùng đọc thì chọn nhóm ở ô [[Đăng lời khen vào nhóm chat chung]].
+- [[Hỏi thăm hằng tháng]]: bấm [[Bật]]. Sau đó Chủ hệ thống hoặc Giám đốc mở từng đợt ở Trang của tôi. Chỉ bật khi lãnh đạo sẵn sàng đổi một việc sau mỗi đợt.
+
+Nhân viên dùng thế nào và ai đọc được gì, xem [Trang của tôi](trang-cua-toi).
 
 ## Kiểm tra sao lưu
 

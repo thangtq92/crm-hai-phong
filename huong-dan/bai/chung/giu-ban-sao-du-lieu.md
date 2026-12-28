@@ -4,7 +4,7 @@ hoi: Máy chủ hỏng thì khách, đơn có mất không?
 tom: Nối Google Drive một lần, tạo khóa và cất kỹ, mỗi đêm CRM tự gửi bản sao đã khóa lên đó.
 ai: giam_doc
 man: cai-dat-ht
-tep: trung_tam/web/js/sao-luu.js, trung_tam/api_sao_luu.py, trung_tam/kho_sao.py, trung_tam/cai_dat_ht.py
+tep: trung_tam/web/js/sao-luu.js, trung_tam/api_sao_luu.py, trung_tam/kho_sao.py, trung_tam/cai_dat_ht.py, trung_tam/noi_rieng.py
 tiep: cai-dat-he-thong, nap-du-lieu-cu, suc-khoe-he-thong
 ---
 Bản sao nằm chung máy với dữ liệu thì hỏng máy là mất cả hai. Gửi thêm một bản lên Google Drive thì vẫn còn đường lấy lại khách và đơn.
@@ -51,6 +51,8 @@ Thấy ô đỏ và nút [[Kết nối lại]] thì bấm nút đó, đồng ý 
 ## Cần lấy lại dữ liệu
 
 Báo người phụ trách kỹ thuật, đưa họ tệp khóa và cho biết muốn quay về ngày nào. Trên màn chưa có nút tự khôi phục, vì quay về bản cũ sẽ mất những gì ghi sau lúc đó.
+
+Ghi chú của [nói chuyện riêng](noi-chuyen-rieng) không nằm trong bản sao, để người giữ khóa không đọc được. Hỏng máy là mất phần này.
 
 ## Xóa dữ liệu mẫu để chạy thật
 

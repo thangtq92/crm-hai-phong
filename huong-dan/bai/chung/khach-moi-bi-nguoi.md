@@ -4,7 +4,7 @@ hoi: Khách hỏi rồi im lặng, làm sao không bị nguội?
 tom: Khách đã tư vấn mà chưa mua được nhắc lại theo từng mốc ngày, mỗi mốc một lý do liên hệ khác nhau.
 ai: sale, cskh, truong_nhom
 man: viec, tien-trinh, khach
-tep: loi/crm/api_viec.py, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js, loi/web/js/tro-ly.js, loi/web/js/bc-mat-khach.js
+tep: loi/crm/api_viec.py, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/core.py, loi/web/js/viec.js, loi/web/js/tien-trinh.js, loi/web/js/khoi-dong.js, loi/web/js/quy-trinh.js, loi/web/js/tro-ly.js, loi/web/js/bc-mat-khach.js, loi/web/js/mat-khach.js
 tiep: khach-khong-nghe-may, khach-bi-bo-quen
 ---
 Phần lớn khách không mua ở lần nói chuyện đầu tiên. Người bán thường gọi thêm một lần rồi quên. CRM giữ nhịp thay bạn.
@@ -49,6 +49,8 @@ doi | Nút ba chấm | Chuyển khách sang bước khác. Trên máy tính, ké
 :::
 
 Cột có hình ổ khóa thì không kéo tay được. Khách tự vào, tự ra theo đơn hàng hoặc phiếu sự cố.
+
+Chuyển khách sang Không nhu cầu hoặc Từ chối liên hệ thì phải chọn một lý do ở [[Vì sao khách dừng?]].
 
 :::quan-ly
 Sửa mốc ở Cài đặt, mục Quy trình chăm lại. Mốc mới chỉ áp dụng cho lịch tạo từ lúc đó, việc đã giao giữ nguyên.

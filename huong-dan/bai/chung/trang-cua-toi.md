@@ -4,10 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, loi/crm/thanh_tich.py
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/loi_khen.py, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, loi/crm/thanh_tich.py
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py, trung_tam/hoi_tham.py, trung_tam/web/js/hoi-tham.js
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/nguoi-moi.js, trung_tam/nguoi_moi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -22,6 +19,8 @@ so | Số của bạn | Doanh số, đơn, khách mới, khách cần gọi, vi�
 viec | [[Việc được giao]] | Việc sắp tới hạn đứng trước. Bấm vào việc để mở và báo xong.
 cong | [[Công tháng này tới hôm nay]] | Số công đã có trên số công phải có tới hôm nay.
 :::
+
+Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang vướng]]. Bấm vào để chọn việc dồn sức trong ngày và báo chỗ cần người gỡ, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
 
 Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
 
@@ -54,12 +53,12 @@ Công ty chọn đăng vào nhóm chat chung thì cả nhóm đọc được câ
 :::
 
 :::quan-ly
-Chủ hệ thống nhập 4 hoặc 5 giá trị công ty ở Cài đặt hệ thống, mục [[Trang của tôi]], rồi bấm [[Lưu lời khen]]. Chưa nhập thì không ai thấy nút Khen.
+Ban đầu phần này tắt. Chủ hệ thống bật bằng cách nhập 4 hoặc 5 giá trị công ty ở Cài đặt hệ thống, mục [[Trang của tôi]], rồi bấm [[Lưu lời khen]]. Chưa nhập thì không ai thấy nút Khen. Xóa trống hết rồi lưu là tắt.
 :::
 
 ## Bạn mới vào làm
 
-Quản lý bấm bắt đầu thì đầu trang có tấm [[30 ngày đầu của bạn]], chia bốn mốc: ngày 1, 7, 14, 30.
+CRM không tự bắt đầu cho ai. Quản lý bấm bắt đầu cho từng người thì đầu trang của người đó có tấm [[30 ngày đầu của bạn]], chia bốn mốc: ngày 1, 7, 14, 30.
 
 1. Gặp người đi kèm ghi trên tấm. Vướng gì hỏi người này trước.
 2. Bấm [[Đọc bài]] để đọc bài theo vị trí của bạn, đọc xong thì đánh dấu.
@@ -102,7 +101,7 @@ Lãnh đạo đọc góp ý nguyên văn. Đừng ghi tên mình hay chuyện ch
 :::
 
 :::quan-ly
-Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]]. Chủ hệ thống và Giám đốc mở đợt, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
+Ban đầu phần này tắt. Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], dòng [[Hỏi thăm hằng tháng]], nút [[Bật]]. Bật rồi cũng chưa hỏi ai: Chủ hệ thống hoặc Giám đốc phải tự mở từng đợt. Hai vai trò này đọc kết quả, đọc kết quả, rồi đăng một việc sẽ đổi trong {{trung_tam/hoi_tham.py:HAN_VIEC}} ngày để mọi người cùng thấy. Chưa đăng thì không mở được đợt sau.
 :::
 
 ## Chỗ ghi chữ Mẫu là gì

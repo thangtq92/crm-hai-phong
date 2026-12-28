@@ -4,7 +4,7 @@ hoi: Chưa quen lời thì gọi khách thế nào cho trôi chảy?
 tom: Trợ lý xếp sẵn khách cần gọi, đưa câu nói cho từng bước và chỗ ghi câu trả lời ngay bên cạnh.
 ai: sale, cskh, truong_nhom
 man: tro-ly
-tep: loi/web/js/tro-ly.js, loi/web/js/viec.js, loi/crm/api_viec.py
+tep: loi/web/js/tro-ly.js, loi/web/js/viec.js, loi/crm/api_viec.py, loi/web/js/mat-khach.js, loi/crm/cau_chot.py
 tiep: khach-khong-nghe-may, len-don-dung
 ---
 Người mới hay lúng túng ở hai chỗ: không biết gọi ai trước, và bí khi khách từ chối. Màn Trợ lý cuộc gọi lo cả hai. Bạn chỉ cần nghe khách và ghi lại.
@@ -36,6 +36,8 @@ tiep | Nút Tiếp | Sang câu sau. Dùng phím mũi tên trái, phải cũng đ
 
 Khách hỏi giá hay chính sách đổi trả thì bấm [[Giá, sản phẩm]]. Bảng tra mở ra ngay cạnh, không phải rời cuộc gọi.
 
+Ở bước [[Chốt đơn]] có thể có thêm câu của đội mà quản lý đã duyệt, tên bắt đầu bằng "Chốt khi". Chỉ dự án nối tin nhắn khách mới có. Quản lý chọn câu ở màn Chấm điểm, xem [Chấm cuộc gọi để kèm sale](cham-diem-cuoc-goi).
+
 ## Khi khách từ chối
 
 :::hinh ban-tu-choi Tìm đúng câu khách vừa nói
@@ -47,6 +49,8 @@ ghi | [[Ghi vào Băn khoăn]] | Lưu lại điều khách ngại để lần sa
 :::vi-du
 Chị Lan bảo "hơi đắt em ạ". Bạn bấm Khách từ chối, chọn câu Giá cao quá, nói theo gợi ý, rồi bấm Ghi vào Băn khoăn. Tuần sau gọi lại, bạn biết ngay chị ngại giá.
 :::
+
+Khách bảo đừng gọi nữa thì ở ô [[Đồng ý được chăm sóc]] chọn [[Từ chối]]. CRM hỏi [[Vì sao khách dừng?]], chọn một lý do rồi bấm [[Dừng liên hệ]]. Mọi lịch gọi và chăm sóc của khách dừng theo.
 
 ## Trước khi gác máy
 

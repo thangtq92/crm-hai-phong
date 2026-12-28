@@ -12,7 +12,7 @@ from .nen import ghi, rows
 
 # Chỉ tin nội bộ. KHÔNG thêm vào đây: khách, đơn, quảng cáo, dự án dịch vụ (im là mất khách), sự cố hệ thống, máy lạ, nhắc chấm công và điểm danh
 IM = frozenset(('nhac_ten', 'viec_chat', 'viec_moi', 'viec_han', 'viec_kq', 'viec_duyet', 'hoi_dap', 'tro_ly', 'mt_ra', 'mt_duyet', 'mt_tin',
-                'don_kq', 'don_cho', 'phieu_luong', 'luong_cho', 'hop_dong', 'tom_tat', 'cuoi_ngay', 'cong_ty'))
+                'don_kq', 'don_cho', 'phieu_luong', 'luong_cho', 'hop_dong', 'tom_tat', 'cuoi_ngay', 'cong_ty', 'khen', 'noi_chuyen', 'nguoi_moi', 'hoi_tham', 'cho_ca'))
 TU_KEU = ('thu:', 'dau-ca:')  # khóa của chuông thử và tin gộp đầu ca
 THEM_GIO, DAI_NHAT = 4, 10    # đã bấm Bắt đầu mà chưa Kết thúc: coi là còn làm tới 4 giờ sau giờ tan, hoặc 10 giờ từ lúc bấm
 _khoa_gop = threading.Lock()  # vòng nền và lúc bấm tắt cùng báo gộp thì phải lần lượt, kẻo báo đôi

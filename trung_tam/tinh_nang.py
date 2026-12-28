@@ -16,7 +16,7 @@ DS = {
     'muc-tieu': ('Làm việc nhóm', 'Mục tiêu và giao việc', 'Mục tiêu quý, giao việc, theo dõi hạn', (), ('muc-tieu',), ('/tt/api/muc-tieu', '/tt/api/viec'), ''),
     'van-phong': ('Làm việc nhóm', 'Văn phòng', 'Nhìn từng phòng, từng người đang làm gì', (), ('van-phong',), ('/tt/api/van-phong',), ''),
     'cham-cong': ('Nhân sự', 'Chấm công, đơn từ', 'Ca làm, chấm công, nghỉ phép, bảng công', (), ('cham-cong', 'don-tu', 'bang-cong', 'xep-ca'),
-                  ('/tt/api/ns/cong', '/tt/api/ns/don', '/tt/api/ns/bang', '/tt/api/ns/dd', '/tt/api/ns/phep', '/tt/api/ns/le', '/tt/api/ns/kd', '/tt/api/ns/xep-ca'), ''),
+                  ('/tt/api/ns/cong', '/tt/api/ns/don', '/tt/api/ns/bang', '/tt/api/ns/dd', '/tt/api/ns/phep', '/tt/api/ns/le', '/tt/api/ns/kd', '/tt/api/ns/xep-ca', '/tt/api/ns/ngoai-gio'), ''),
     'luong': ('Nhân sự', 'Bảng lương', 'Tính, duyệt, gửi phiếu lương', (), ('bang-luong', 'phieu-luong'), ('/tt/api/ns/luong',), 'cham-cong'),
 }
 MOI = tuple(DS)

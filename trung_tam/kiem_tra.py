@@ -19,7 +19,7 @@ import tempfile
 import time
 import urllib.parse
 
-DAY =os.path.dirname(os.path.abspath(__file__))
+DAY = os.path.dirname(os.path.abspath(__file__))
 def cong_trong():
     """Cổng đang trống: hai người cùng chạy bài kiểm này thì không vào nhầm máy chủ của nhau."""
     with socket.socket() as s:

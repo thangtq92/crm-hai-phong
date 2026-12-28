@@ -67,7 +67,7 @@ Tab [[Vượt phạm vi]] gom hai loại việc: cam kết đã giao nhiều hơ
 1. Bấm [[Quyết]], chọn nhận làm thêm, báo phí hay từ chối, rồi ghi lý do.
 2. Hạng mục đúng ra thuộc hợp đồng thì mở hạng mục và gắn điều khoản, nó tự rời danh sách.
 
-Người có quyền duyệt mới quyết được. Giao vượt thêm sau khi đã quyết thì việc đó hiện lại.
+Người có quyền duyệt mới quyết được. Giao vượt thêm sau khi đã quyết thì việc đó hiện lại. Có người vừa quyết trước, hoặc phần vượt vừa đổi, thì CRM không lưu và nhắc tải lại để xem bản mới.
 
 ## Gia hạn
 

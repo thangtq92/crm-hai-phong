@@ -4,7 +4,7 @@ hoi: Khách mua một lần rồi thôi, làm sao để họ mua tiếp?
 tom: Sau khi khách nhận hàng, CRM nhắc chăm theo mốc. Có một mốc được chọn làm lúc mời mua lại.
 ai: sale, cskh, quanly
 man: viec, cai-dat
-tep: loi/crm/sau_mua.py, loi/web/js/sau-mua.js, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/quy_trinh.py, loi/web/js/quy-trinh.js, loi/web/js/cai-dat.js
+tep: loi/crm/sau_mua.py, loi/web/js/sau-mua.js, loi/crm/rules.py, loi/crm/du_an.py, loi/crm/quy_trinh.py, loi/web/js/quy-trinh.js, loi/web/js/cai-dat.js, loi/crm/quyen.py
 tiep: chia-khach-cu, do-cham-lai
 ---
 Khách cũ đã tin bạn nên bán lại dễ hơn tìm khách mới. Việc cần làm là liên hệ đúng lúc, có lý do, không chỉ gọi khi muốn bán.
@@ -39,7 +39,9 @@ Mỗi mốc có lời nhắn mẫu, bấm chép rồi gửi. Nên thêm một c�
 1. Bấm [[Chép tin]], dán vào Zalo hoặc Facebook, đọc lại rồi gửi. CRM không tự gửi tin.
 2. Gửi xong mới bấm [[Đã gửi]]. Lúc đó CRM mới tính là đã nhắn một tin.
 
-Hàng dùng hết thì khách hiện trước ngày dự kiến hết {{loi/crm/sau_mua.py:TRUOC}} ngày. Hàng mặc thì khách hiện đúng mốc mời mua lại; quản lý chưa đặt mốc thì danh sách ghi chưa đặt mốc.
+Hàng dùng hết thì khách hiện trước ngày dự kiến hết {{loi/crm/sau_mua.py:TRUOC}} ngày. Hàng mặc thì khách hiện đúng mốc mời mua lại; quản lý chưa chọn mốc thì danh sách ghi [[Chưa đặt mốc mua lại]]. Người có quyền [[Giá và chính sách]] bấm nút [[Dùng ngày]] để lấy mốc gợi ý, hoặc [[Chọn ngày khác]].
+
+Khách nằm trong danh sách {{loi/crm/sau_mua.py:CUA_SO}} ngày kể từ mốc. Nhân viên chỉ thấy khách mình phụ trách.
 
 CRM tự bỏ qua khách đã mua lại, đã từ chối, đang có sự cố, vừa được liên hệ trong {{loi/crm/khach_cu.py:NGHI_GOI}} ngày, hoặc đã nhận {{loi/crm/sau_mua.py:TOI_DA}} tin trong tháng.
 

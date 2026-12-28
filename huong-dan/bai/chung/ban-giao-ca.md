@@ -35,7 +35,7 @@ Chuông báo khi có phiếu. Đọc qua rồi bấm [[Nhận ca]], số điện
 
 Làm xong khách nào thì bấm [[Ghi đã làm]]. Câu bạn ghi vào lịch sử của khách, sáng hôm sau người phụ trách đọc là biết.
 
-Hết ca mà còn việc dở, có người trực tiếp thì giao cho họ trước, mục chưa làm đã nằm sẵn trong phiếu của bạn. Sau đó mới bấm [[Kết thúc ca]]. Kết thúc trước thì mục chưa làm về lại người phụ trách. Quên bấm thì sau 24 giờ phiếu tự khép.
+Hết ca mà còn việc dở, có người trực tiếp thì giao cho họ trước, mục chưa làm đã nằm sẵn trong phiếu của bạn. Sau đó mới bấm [[Kết thúc ca]]. Giao tiếp rồi thì bạn không còn thấy số điện thoại của khách ca trước, trừ khách của chính bạn hoặc khi bạn được xem cả đội. Kết thúc trước thì mục chưa làm về lại người phụ trách. Quên bấm thì sau 24 giờ phiếu tự khép.
 
 :::quan-ly
 Khách vẫn thuộc người phụ trách cũ, doanh số và việc cũng vậy. Phần Các phiếu trước đây cho bạn thấy ai giao, ai nhận, mục nào chưa làm.

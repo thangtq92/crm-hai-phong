@@ -49,6 +49,8 @@ CRM tự tạo luôn hồ sơ nhân viên và người đó phải chấm công 
 Người mới đăng nhập được và thấy đúng dự án của mình. Màn đầu tiên là [Trang của tôi](trang-cua-toi), bấm tên dự án ở đầu trang để vào làm.
 :::
 
+Người mới vào làm thì quản lý bấm bắt đầu [đón người mới trong 30 ngày đầu](ho-so-nhan-vien#don-nguoi-moi-trong-30-ngay-dau) ở Trang của tôi. CRM không tự bật.
+
 ## Người nghỉ việc, quên mật khẩu, đổi việc
 
 Bấm [[Sửa]] ở dòng của người đó. Trên điện thoại thì chạm vào tên.
@@ -63,6 +65,8 @@ luu | [[Lưu]] | Có dự án chưa lưu được thì CRM nói rõ là dự án
 :::luu-y
 Khi khóa, nên chọn luôn người nhận khách. Chọn [[Để nguyên, chia sau]] thì khách vẫn đứng tên người đã nghỉ và chưa có ai chăm.
 :::
+
+Đặt lại mật khẩu cho ai thì ghi chú [nói chuyện riêng](noi-chuyen-rieng) cũ của người đó tạm khóa, tới khi người còn lại trong buổi bấm mở lại.
 
 Khóa nhầm thì mở lại được bằng nút [[Mở khóa]]. Dữ liệu người đó đã làm vẫn còn.
 

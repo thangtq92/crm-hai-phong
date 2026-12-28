@@ -4,7 +4,7 @@ hoi: Giao việc rồi mà cuối tháng con số vẫn đứng yên thì sao?
 tom: Đặt vài con số cần đạt trong quý, chia xuống từng dự án, phòng, người, giao việc phục vụ đúng con số đó, rồi mỗi tuần rà lại một lần.
 ai: giam_doc, truong_nhom, quanly
 man: muc-tieu
-tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/mt_luu.py, trung_tam/mt_duyet.py, trung_tam/mt_ra.py, trung_tam/mt_cay.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/mt-cay.js, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/web/js/mt-chung.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js
+tep: trung_tam/muc_tieu.py, trung_tam/mt_so.py, trung_tam/mt_luu.py, trung_tam/mt_duyet.py, trung_tam/mt_ra.py, trung_tam/mt_cay.py, trung_tam/giao_viec.py, trung_tam/web/js/muc-tieu.js, trung_tam/web/js/mt-dat.js, trung_tam/web/js/mt-cay.js, trung_tam/web/js/mt-chi-tiet.js, trung_tam/web/js/mt-ra.js, trung_tam/web/js/mt-chung.js, trung_tam/web/js/giao-viec.js, trung_tam/viec_them.py, trung_tam/viec_bang.py, trung_tam/viec_mau.py, trung_tam/viec_nguoi.py, trung_tam/viec_phan_hoi.py, trung_tam/web/js/viec-chung.js, trung_tam/web/js/viec-giao.js, trung_tam/web/js/viec-phan-hoi.js, trung_tam/web/js/viec-phieu.js, trung_tam/web/js/viec-bang.js, trung_tam/web/js/viec-mau.js, trung_tam/viec_ngay.py, trung_tam/web/js/viec-ngay.js
 tiep: viec-duoc-giao, nhin-ca-cong-ty
 ---
 Ai cũng bận mà doanh số không tăng, thường vì việc không gắn với con số nào. Màn Mục tiêu và việc nối hai thứ đó lại: mỗi việc phục vụ một kết quả, mỗi kết quả là một con số có đích.
@@ -166,6 +166,15 @@ Tab [[Tổng hợp]] dành cho người quản lý: hôm nay cần làm gì, ai 
 - Việc ai giao thì người đó duyệt. Giám đốc và Chủ hệ thống duyệt được mọi việc.
 - Việc nhân viên tự đề xuất thì quản lý trực tiếp duyệt, không ai tự duyệt việc của mình. Người giao đã nghỉ thì cũng chuyển sang quản lý trực tiếp.
 - Bấm vào tên việc để mở phiếu: xem tiến độ, trao đổi, sửa, hủy, hoặc xem ai đã làm gì lúc nào. Muốn đổi người làm thì hủy rồi giao lại.
+
+### Ai đang vướng, chờ bạn gỡ
+
+Mở tab [[Hôm nay]]. Phần này có sẵn, không phải bật.
+
+- [[Nhóm đã ghi]]: ai đã chọn việc chính, ai đã khép ngày, ai có chỗ vướng. Bấm vào tên để xem ngày của họ. Người không ghi thì không bị nêu tên.
+- [[Chờ bạn trả lời]]: chỗ vướng của người trong nhóm. Bấm [[Trả lời]], ghi cách gỡ hoặc khi nào có. Phải trả lời trong một ngày làm việc, quá hạn CRM nhắc mỗi ngày làm một lần, tối đa {{trung_tam/viec_ngay.py:NHAC}} ngày.
+
+Đừng dùng phần này để chấm công hay tính thưởng. Nhân viên thấy bị soi thì sẽ không báo vướng nữa.
 
 ## Việc giao rồi có ai trả lời không?
 

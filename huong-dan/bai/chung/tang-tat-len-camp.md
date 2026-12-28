@@ -4,7 +4,7 @@ hoi: Ngày mai nên dồn tiền vào đâu và dừng chỗ nào?
 tom: Xử lý camp lỗ trước, tăng camp lãi sau, rồi lên camp mới trong mức tiền cho phép.
 ai: marketing, quanly
 man: dao-ads
-tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py
+tep: du_an/msmile/web/js/dao-ads.js, du_an/msmile/web/js/len-camp.js, du_an/msmile/web/js/nhan-ban.js, du_an/msmile/api_camp.py, du_an/msmile/ads.py, du_an/msmile/api_mau_qc.py, du_an/msmile/mau_qc.py, du_an/msmile/mau_nham.py, du_an/msmile/theo_khuyen.py
 tiep: doc-ads-theo-ma, quang-cao-co-lai-khong, xu-ly-don-hoan
 ---
 Để camp lỗ chạy thêm một ngày là mất thêm một ngày tiền. Màn này xếp sẵn việc cho ngày mai và nói rõ vì sao, bạn chỉ cần xem lại rồi làm.
@@ -67,10 +67,10 @@ Mở [[Tra cứu camp]]. Mỗi camp có kết quả Không ra đơn, Yếu, Đ�
 
 ## Thử mẫu và ghi lại việc đã làm
 
-Mở [[Mẫu và theo dõi]].
+Mở [[Mẫu và theo dõi]]. Phần này chỉ hiện với người có quyền Tăng, tắt, lên camp. CRM chỉ ghi lại, không gửi lệnh nào sang Facebook.
 
-- [[Thử mẫu]]: đặt tên bài có mã hàng và số mẫu, ví dụ BD522-M03, để CRM tự nhận. Tên khác thì bấm [[Gắn mẫu]]. Bấm [[Tạo lần thử]], chọn 2 đến 4 mẫu và số đơn cần có. Bấm [[Bắt đầu]] rồi thì không đổi được nữa.
-- Chưa đủ đơn thì ghi Chưa kết luận. Đủ đơn mà chênh lệch chỉ do may rủi thì ghi Hòa.
+- [[Thử mẫu]]: đặt tên bài có mã hàng và số mẫu theo ví dụ ghi trên màn, để CRM tự nhận. Tên khác thì bấm [[Gắn mẫu]]. Bấm [[Tạo lần thử]], chọn {{du_an/msmile/mau_qc.py:SO_MAU[0]}} đến {{du_an/msmile/mau_qc.py:SO_MAU[1]}} mẫu và số đơn cần có. Bấm [[Bắt đầu]] thì tính từ ngày mai, và không đổi được mẫu, bài, số đơn nữa.
+- Kết quả: [[Chưa kết luận]] là chưa đủ số. [[Hòa]] là đủ đơn nhưng chênh lệch có thể do may rủi. [[Có mẫu hơn]] là một mẫu hơn rõ các mẫu còn lại.
 - [[Mẫu sắp nhàm]]: xem bài có tỷ lệ bấm giảm 3 ngày liền. CRM chưa có tần suất nên chưa kết luận mẫu nào sắp nhàm.
 - [[Làm theo lời khuyên]]: bấm [[Đã làm]], hoặc [[Không làm]] kèm lý do. Lời khuyên giống phần Quyết định ngày mai, chưa tính lãi thật.
 

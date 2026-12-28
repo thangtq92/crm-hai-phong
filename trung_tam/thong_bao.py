@@ -51,7 +51,7 @@ LOAI = {
     'dv_bai': ('Dự án dịch vụ', 'Bài sắp đăng mà chưa duyệt, chưa ghi đã đăng', 'Mỗi ngày một lần, từ 2 ngày trước ngày đăng', 'lich', 'vang', 'lam', 'Người viết, người duyệt, người lập kế hoạch', 0),
     'dv_rr': ('Dự án dịch vụ', 'Rủi ro, vấn đề tới hạn xử lý', '', 'canh', 'do', 'lam', 'Người xử lý', 0),
     'dv_bh': ('Dự án dịch vụ', 'Bài học chờ duyệt, tới ngày hỏi lại', 'Sau 30 ngày hỏi người nhận việc đã đổi quy trình chưa', 'viec', 'vang', 'lam', 'Người viết, người duyệt, người nhận việc đổi', 0),
-    'nhac_ca': ('Nhân sự','Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
+    'nhac_ca': ('Nhân sự', 'Nhắc bắt đầu, kết thúc làm việc', 'Chỉ nhắc ngày bạn phải đi làm', 'dong_ho', 'vang', 'lam', 'Người phải chấm công', 0),
     'diem_danh': ('Nhân sự', 'Điểm danh trong ca, lỡ điểm danh', 'Mỗi ngày làm một lần, phải bấm Tôi có mặt trên máy tính', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'khong_dung': ('Nhân sự', 'Lâu không thao tác trên CRM', 'Trong ca, sau khi đã bấm Bắt đầu. Có thể kèm email của Nhân sự', 'dong_ho', 'do', 'gap', 'Người phải chấm công', 1),
     'don_kq': ('Nhân sự', 'Đơn từ của bạn được duyệt hoặc từ chối', '', 'xong', 'tot', 'biet', 'Người gửi đơn', 0),
@@ -130,7 +130,7 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    from . import bao_cao_sang, loi_khen, nguoi_moi, tin_du_an, tro_ly
+    from . import bao_cao_sang, hoi_tham, loi_khen, nguoi_moi, tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam', 'cho_ca') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
@@ -144,7 +144,7 @@ def nhan_duoc(u):
     if vai in ('chu', 'lanh_dao') or n and N.cap_duoi(n['id']):
         kq.append('viec_duyet')
     if vai in ('chu', 'lanh_dao'):
-        kq.append('mt_duyet')
+        kq += ['mt_duyet'] + (['hoi_tham'] if hoi_tham.bat() else [])
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:

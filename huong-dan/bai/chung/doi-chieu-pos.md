@@ -96,7 +96,7 @@ Không cần mở Đồng bộ POS vẫn biết từng đơn đã sang chưa: xe
 |---|---|
 | [[Chưa đẩy]] | Đơn chỉ có trong CRM. Bấm [[Đẩy đơn]] |
 | [[Đang đẩy]] | Chờ ít giây, bảng tự đổi |
-| Đã sang POS Cake | Không phải làm gì, dưới đó là mã đơn ở POS Cake |
+| Đã sang POS Cake, hoặc Có ở POS Cake | Không phải làm gì, dưới đó là mã đơn ở POS Cake |
 | [[Lỗi đẩy đơn]] | Đọc lý do ngay bên dưới, sửa rồi bấm [[Gửi lại]] |
 | [[Chỉ có ở CRM]] | Đơn không còn chờ giao, đã có mã vận đơn, hoặc là đơn đổi. Không đẩy được nữa |
 

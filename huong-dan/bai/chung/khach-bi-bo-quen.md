@@ -4,7 +4,7 @@ hoi: Có khách nào đang không ai chăm không?
 tom: Một ô ở màn Hiệu quả chăm lại chỉ ra ba kiểu khách bị bỏ quên, bấm vào là thấy danh sách.
 ai: truong_nhom, quanly
 man: cham-lai, khach
-tep: loi/web/js/ho-so.js, loi/web/js/khach-360.js, loi/crm/khach_360.py, loi/crm/khach_360_goi_y.py, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js
+tep: loi/web/js/ho-so.js, loi/web/js/khach-360.js, loi/crm/khach_360.py, loi/crm/khach_360_goi_y.py, loi/crm/api_quy_trinh.py, loi/web/js/khach-roi.js, loi/web/js/cham-lai.js, loi/web/js/quy-trinh.js, loi/web/js/viec.js, loi/web/js/khach.js, loi/web/js/mat-khach.js
 tiep: chia-khach-cu, doc-so-moi-sang
 ---
 Khách mất nhiều nhất không phải vì từ chối, mà vì không ai được nhắc gọi. CRM gom họ vào một ô tên [[Khách đang rơi khỏi quy trình]].
@@ -56,6 +56,8 @@ nhanh | Ghi nhanh | Chạm một kết quả là mở phần ghi, không phải 
 tab | Các phần | Lịch sử, đơn hàng, việc, sự cố của riêng khách này.
 gan | [[Gần đây]] | Những lần nói chuyện gần nhất và ai đã nói.
 :::
+
+Khách không nhu cầu hoặc từ chối liên hệ thì hồ sơ ghi [[Vì sao dừng]]. Sửa hồ sơ, đổi [[Đồng ý liên hệ]] sang Từ chối thì phải chọn một lý do mới lưu được.
 
 ## Xem khách 360 độ trước khi gọi
 

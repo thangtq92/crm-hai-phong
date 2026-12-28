@@ -98,11 +98,13 @@ so | [[Nhập số]] | Ô nào chưa có thì để trống, đừng ghi 0.
 
 ## Xem video nào ra đơn
 
-Tab [[Đơn từ video]] có ở dự án bán hàng nối POS Cake, dành cho người được xem số cả đội.
+Tab [[Đơn từ video]] có ở dự án bán hàng nối POS Cake, dành cho người được xem số cả đội và có quyền xem báo cáo Hiệu quả hoặc chi phí quảng cáo.
 
 1. Mở video đã duyệt, bấm [[Mã quảng cáo của video]] rồi dán mã quảng cáo hoặc link bài viết.
 2. Đơn mang mã đó tự về đúng video. Mỗi đơn chỉ tính cho một video, xem mã quảng cáo trước rồi mới tới mã bài viết.
 3. Đơn còn lại nằm ở [[Chưa rõ video]]. Bấm [[Xem mã chưa gắn]] để gắn nốt.
+
+Cột Lãi chỉ hiện với người được xem giá vốn hoặc lợi nhuận quảng cáo, và lúc này còn ghi [[Chưa có lãi]]. Muốn xem lãi từng đơn thì mở màn Lãi thật.
 
 :::do
 Tuần này có ít nhất một video đi hết đường và có số, đúng ngày đăng đã đặt.

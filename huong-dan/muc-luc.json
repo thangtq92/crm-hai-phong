@@ -24,6 +24,11 @@
   "man": { "phong-media": "lam-video-phong-media", "chien-dich": "quan-tri-marketing#chien-dich", "lich-noi-dung": "quan-tri-marketing#lich-noi-dung", "kpi": "chi-so-cac-ky", "phoi-hop": "phoi-hop-hai-ben", "ho-so-da": "ho-so-du-an", "hop-dong": "hop-dong-cam-ket", "nguon-luc": "nguon-luc-don-vi-ngoai", "skill": "skill-soan-lenh-ai", "rui-ro": "quan-tri-marketing#rui-ro-va-cuoc-hop", "cuoc-hop": "quan-tri-marketing#rui-ro-va-cuoc-hop",
     "ke-hoach": "du-an-dich-vu", "doi-ngu": "du-an-dich-vu#xem-ai-qua-tai-ai-con-ranh", "bao-cao-tuan": "du-an-dich-vu#bao-cao-tuan", "cho-duyet": "du-an-dich-vu#hai-lan-duyet", "tri-thuc": "du-an-dich-vu#kho-tri-thuc",
     "trang-toi": "trang-cua-toi",
+    "noi-chuyen": "noi-chuyen-rieng",
+    "bao-sang": "bao-cao-sang",
+    "tu-lam": "crm-lam-thay",
+    "muc-tieu.ngay": "viec-duoc-giao#viec-chinh-trong-ngay-va-cho-dang-vuong",
+    "bang-cong.ngoai-gio": "chot-cong-tinh-luong#moi-thang-xem-ai-hay-lam-ngoai-gio",
     "cai-dat-ht.tt": "trang-cua-toi#cho-ghi-chu-mau-la-gi",
     "dashboard": "doc-so-moi-sang",
     "viec": "mot-ngay-voi-crm",
@@ -246,12 +251,12 @@
           "ten": "Đọc số để ra quyết định",
           "tom": "Xem nhanh, hiểu đúng cách tính.",
           "bai": [
-            "doc-so-moi-sang",
+            "doc-so-moi-sang", "bao-cao-sang",
             "nhin-ca-cong-ty",
             "ban-do-bo-nao",
             "ban-do-giao-hang",
             "vi-sao-so-khac-nhau",
-            "tim-cho-bat-thuong"
+            "tim-cho-bat-thuong", "crm-lam-thay"
           ]
         },
         {

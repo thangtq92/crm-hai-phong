@@ -120,7 +120,9 @@ def lam(luc):
 def _nen_lam(luc):
     try:
         lam(luc)
-    except (Loi, sqlite3.Error, OSError, ValueError, KeyError, TypeError):
+    except Loi as e:  # dữ liệu hay ngày không hợp lệ, đã có câu chữ rõ: ghi một dòng, lượt sau làm lại
+        logging.warning('Báo cáo sáng: %s', e)
+    except (sqlite3.Error, OSError, ValueError, KeyError, TypeError):
         logging.exception('Báo cáo sáng')
 
 

@@ -4,8 +4,7 @@ hoi: Khách nhắn nhiều Page, làm sao không bỏ sót ai?
 tom: Tin nhắn mọi Page về một màn. Trả lời khách sắp mua trước, xin đủ thông tin rồi lên đơn ngay tại chỗ.
 ai: sale, cskh, truong_nhom
 man: tin-nhan
-tep: loi/web/js/chat.js, loi/web/js/cho-khach.js, loi/crm/api_chat.py, loi/crm/cho_khach.py, loi/crm/api_cho_khach.py, loi/crm/nguon/pk_chat.py, trung_tam/cho_khach.py
-loi/web/js/chat-soan.js, loi/crm/api_chat.py, loi/crm/nguon/pk_chat.py, loi/crm/nguon/chat_nhac.py, loi/crm/nguon/ai_soan.py
+tep: loi/web/js/chat.js, loi/web/js/chat-soan.js, loi/web/js/cho-khach.js, loi/crm/api_chat.py, loi/crm/cho_khach.py, loi/crm/api_cho_khach.py, loi/crm/nguon/pk_chat.py, loi/crm/nguon/chat_nhac.py, loi/crm/nguon/ai_soan.py, loi/crm/nguon/ai_chat.py, loi/crm/quyen.py, trung_tam/cho_khach.py
 tiep: len-don-dung, khach-moi-bi-nguoi
 ---
 Khách nhắn hỏi mua mà chờ lâu thì sang chỗ khác. Màn Tin nhắn khách gom tin của mọi Page và chỉ ra ai đang chờ, ai sắp mua, để bạn trả lời đúng người trước.
@@ -58,7 +57,7 @@ Chị Lan nhắn "lấy cho chị 1 áo xanh size M" kèm số điện thoại. 
 
 Dự án có bật AI thì CRM còn tóm tắt khách muốn gì và gợi ý câu trả lời. Chạm vào câu gợi ý để đưa xuống ô trả lời, sửa rồi mới gửi. CRM không bao giờ tự nhắn khách.
 
-Ngay trên ô trả lời, CRM ghi món khách hỏi còn hay hết, kèm giờ lấy số. Xem dòng này trước khi hứa với khách.
+Khi khách đang chờ và có nhắc tới một món, ngay trên ô trả lời CRM ghi món đó còn hay hết, kèm giờ lấy số từ POS Cake. Ghi "chưa có số tồn" thì hỏi kho. Xem dòng này trước khi hứa với khách.
 
 :::luu-y
 Khách đang bực, khiếu nại, xin giảm giá hoặc hỏi về sức khỏe, công dụng thì CRM hiện khung vàng và không đưa câu gợi ý. Bạn đọc kỹ rồi tự trả lời.
@@ -85,7 +84,9 @@ Khách [[Bỏ sót]] là khách chờ quá {{trung_tam/cho_khach.py:NGUONG_TRUON
 :::quan-ly
 Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] ngay trên màn này. Nội dung tin tự xóa sau {{loi/crm/nguon/pk_chat.py:GIU}} ngày. Khách và đơn hàng vẫn giữ.
 
-Trong [[Cài đặt]], mở [[Câu AI soạn được dùng tới đâu]] để xem bao nhiêu câu được gửi nguyên, sửa rồi gửi hoặc bỏ, khách hỏi lại bao nhiêu và tiền AI mỗi đơn chốt. Dưới {{loi/crm/nguon/ai_soan.py:DU_CAU}} câu thì màn ghi Chưa đủ số.
+AI đang tắt sẵn. Người có quyền [[Sao lưu, dữ liệu mẫu]] mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], dán khóa Claude, bấm Lưu rồi gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt.
+
+Cũng trong phần đó, mở [[Câu AI soạn được dùng tới đâu]] để xem bao nhiêu câu được gửi nguyên, sửa rồi gửi hoặc bỏ, khách hỏi lại bao nhiêu và tiền AI mỗi đơn chốt. Dưới {{loi/crm/nguon/ai_soan.py:DU_CAU}} câu thì màn ghi Chưa đủ số.
 :::
 
 :::do
