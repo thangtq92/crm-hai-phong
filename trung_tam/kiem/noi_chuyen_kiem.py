@@ -214,4 +214,13 @@ with May(8751) as m:
     with open(os.path.join(GOC, 'trung_tam', 'noi_rieng.py'), encoding='utf-8') as f:
         nd = f.read()
     kt('kho ghi chú không ghi vết, không gửi đi đâu', not re.search(r'logging|print\(|nhat_ky\(|urllib|requests|socket|thong_bao\.', nd))
+
+    # ---------- Lời hứa trên màn, và lưu hai lần liền ----------
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'noi-chuyen.js'), encoding='utf-8') as f:
+        js = f.read()
+    with open(os.path.join(GOC, 'huong-dan', 'bai', 'chung', 'noi-chuyen-rieng.md'), encoding='utf-8') as f:
+        bai = f.read()
+    kt('không nói chữ nằm ở máy chủ của công ty: công ty thuê phần mềm thì máy chủ là của đơn vị cung cấp', all('máy chủ của công ty' not in i and 'người quản lý máy chủ' in i for i in (js, bai)))
+    kt('mật khẩu vừa đặt lại thì người đặt còn biết: màn nhắc tự đổi trước khi mở lại', js.count('tự đổi mật khẩu') == 3)
+    kt('lưu xong thì màn giữ số bản mới, lưu tiếp không bị báo oan là người kia vừa lưu', re.search(r"D\.ban = \(await api\.post\(U \+ '/ghi'", js))
     kin.close(), cs.close(), nsu.close()

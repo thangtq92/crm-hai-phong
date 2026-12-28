@@ -6,7 +6,7 @@
   const di = q => App.diToi('noi-chuyen', q), luc = h => `${h.gio}, ${thuNgay(h.ngay)}`;
   const mat = (n, phu) => html`<div class="co-dd">${chuDau(n?.ten || '?', 'be', n || {})}<div><b>${n?.ten || 'Tài khoản đã đóng'}</b><small>${phu}</small></div></div>`;
   const lanTruoc = gan => gan ? `Lần trước ${fmt.ngay(gan)}` : 'Chưa nói chuyện lần nào';
-  const KIN = 'Trên CRM chỉ hai người trong buổi mở được ghi chú và điều hứa. Chủ hệ thống chỉ thấy có nói chuyện hay chưa. Chữ được lưu trên máy chủ của công ty, nên người quản lý máy chủ vẫn có cách đọc. Không ghi mật khẩu ở đây.';
+  const KIN = 'Trên CRM chỉ hai người trong buổi mở được ghi chú và điều hứa. Chủ hệ thống chỉ thấy có nói chuyện hay chưa. Chữ được lưu trên máy chủ chạy CRM, nên người quản lý máy chủ vẫn có cách đọc. Không ghi mật khẩu ở đây.';
 
   /* ---------- Hẹn, dời ---------- */
   const oHen = (ngay, gio, tu) => html`<div class="luoi ncr-hai">${o('Ngày', oNgay('ngay', ngay, { min: tu }))}${o('Giờ', html`<input type="time" name="gio" value="${gio}" step="300">`)}</div>`;
@@ -57,7 +57,7 @@
     ve(el, html`<div class="ncr-ve"><a class="nut be" href="#noi-chuyen">${icon('trai')}Về danh sách</a></div>
       <div class="dau ncr-dau"><div><h1>Nói chuyện với ${kia?.ten || 'tài khoản đã đóng'}</h1><p class="mo">${D.tt ? `Đã nói chuyện ${thuNgay(D.hop)}` : `${luc(D)}, khoảng 15 phút`}</p></div>${D.soan ? html`<div class="ncr-nut"><button type="button" class="nut" data-doi>Dời lịch</button><button type="button" class="nut chinh" data-xong>${icon('xong')}Đã nói chuyện</button></div>` : ''}</div>
       ${!D.tt && !D.soan ? html`<p class="nhac vang tt-duoi">${icon('canh')}<span>Hai người không còn là quản lý và nhân viên trực tiếp, buổi hẹn này đã thôi.</span></p>` : ''}
-      ${D.khoa === 'kia' ? html`<p class="nhac vang tt-duoi">${icon('khoa')}<span>${kia.ten} vừa được người khác đặt lại mật khẩu nên chưa mở được ghi chú cũ. Hỏi trực tiếp ${kia.ten}, đúng là họ đang dùng tài khoản thì mở lại.</span><button type="button" class="nut" data-mo-khoa>Mở lại cho ${kia.ten}</button></p>` : D.khoa ? html`<p class="nhac vang tt-duoi">${icon('khoa')}<span>Mật khẩu của bạn vừa được người khác đặt lại nên ghi chú cũ tạm khóa. Nhờ ${kia?.ten || 'người kia'} mở buổi này và bấm mở lại cho bạn.</span></p>` : ''}
+      ${D.khoa === 'kia' ? html`<p class="nhac vang tt-duoi">${icon('khoa')}<span>${kia.ten} vừa được người khác đặt lại mật khẩu nên chưa mở được ghi chú cũ. Hỏi trực tiếp ${kia.ten}, đúng là họ đang dùng tài khoản và đã tự đổi mật khẩu thì mở lại.</span><button type="button" class="nut" data-mo-khoa>Mở lại cho ${kia.ten}</button></p>` : D.khoa ? html`<p class="nhac vang tt-duoi">${icon('khoa')}<span>Mật khẩu của bạn vừa được người khác đặt lại nên ghi chú cũ tạm khóa. Bạn tự đổi mật khẩu trước, vì người đặt lại vẫn biết mật khẩu đó. Rồi nhờ ${kia?.ten || 'người kia'} mở buổi này và bấm mở lại cho bạn.</span></p>` : ''}
       <div class="ncr-hai-cot ${D.soan ? '' : 'mot'}">${D.soan ? veSoan(D, ten) : ''}
         ${D.nd == null ? '' : html`<form class="khoi ncr-ghi" novalidate><div class="khoi-dau"><h2>Ghi chú của hai người</h2></div>
           <textarea name="ghi" rows="7" maxlength="5000" aria-label="Ghi chú" placeholder="Điều cần nhớ sau buổi này">${nd}</textarea>
@@ -66,10 +66,10 @@
           <p class="mo nho-chu ncr-kin">${icon('khoa')}<span>${KIN}</span></p></form>`}</div>`);
     on(el, 'change', '[data-lam]', i => App.lam(i, async () => { try { await api.post(U + '/hua', { id: +i.dataset.lam, xong: i.checked }); } catch (e) { i.checked = !i.checked; throw e; } }));
     on(el, 'click', '[data-doi]', () => moHen({ nguoi: kia, ma, ngay: D.ngay < D.nay ? D.nay : D.ngay, gio: D.gio, nay: D.nay }));
-    on(el, 'click', '[data-mo-khoa]', async b => { if (await App.hoi(`Bạn đã hỏi trực tiếp ${kia.ten}?`, { nut: 'Đúng, mở lại', giaiThich: 'Mở nhầm thì người đang giữ tài khoản này đọc được mọi ghi chú cũ của hai người.' })) App.lam(b, async () => { await api.post(U + '/mo-khoa', { ma }); await App.lamMoi(); }, 'Đã mở lại'); });
+    on(el, 'click', '[data-mo-khoa]', async b => { if (await App.hoi(`Bạn đã hỏi trực tiếp ${kia.ten}?`, { nut: 'Đúng, mở lại', giaiThich: 'Mở nhầm, hoặc họ chưa tự đổi mật khẩu, thì người khác đọc được mọi ghi chú cũ của hai người.' })) App.lam(b, async () => { await api.post(U + '/mo-khoa', { ma }); await App.lamMoi(); }, 'Đã mở lại'); });
     const f = $('.ncr-ghi', el), doc = () => ({ nd: $('[name=ghi]', f).value, ban: D.ban, hua: $$('.ncr-hua', f).map(h => ({ ...(h.dataset.id ? { id: +h.dataset.id } : {}), ai: +$('[name=ai]', h).value, nd: $('[name=nd]', h).value.trim() })) });
     const doi = () => { NHAP.set(ma, doc()); $('[data-tt]', f).textContent = 'Có phần chưa lưu'; };
-    const luu = async () => { const g = doc(); await api.post(U + '/ghi', { ma, ...g, hua: g.hua.filter(h => h.nd) }); NHAP.delete(ma); };
+    const luu = async () => { const g = doc(); D.ban = (await api.post(U + '/ghi', { ma, ...g, hua: g.hua.filter(h => h.nd) })).ban; NHAP.delete(ma); };
     if (f) {
       f.addEventListener('input', doi); f.addEventListener('change', doi);
       on(f, 'click', '[data-them-hua]', () => { const h = $('[data-hua]', f); if (h.children.length >= 10) return App.toast('Mỗi buổi ghi tối đa 10 điều hứa', 'loi'); const t = document.createElement('div'); ve(t, dongHua(D)); h.append(t.firstElementChild); $('[name=nd]', h.lastElementChild).focus(); });

@@ -33,7 +33,7 @@ Xong thì bấm [[Đã nói chuyện]]. CRM gợi ý sẵn buổi sau, rơi vào
 - Có người đặt lại mật khẩu cho bạn thì ghi chú cũ tạm khóa, tới khi người còn lại hỏi trực tiếp bạn rồi bấm mở lại. Bạn tự đổi mật khẩu thì không bị khóa.
 
 :::luu-y
-Chữ được lưu trên máy chủ của công ty, nên người quản lý máy chủ vẫn có cách đọc. Đừng ghi mật khẩu vào đây.
+Chữ được lưu trên máy chủ chạy CRM, nên người quản lý máy chủ vẫn có cách đọc. Đừng ghi mật khẩu vào đây.
 
 Ghi chú không nằm trong bản sao lưu. Máy chủ hỏng ổ đĩa thì không lấy lại được.
 :::
