@@ -230,6 +230,7 @@ Lỗi được giữ {{trung_tam/so_loi.py:GIU}} ngày. Lỗi đã sửa mà g�
 
 :::luu-y
 Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc mấy giờ, có ai khác bị không. Ba câu này đủ để tìm đúng dòng trong Sổ lỗi.
+:::
 
 ### Cho Claude trên cloud xem Sổ lỗi khi máy của bạn tắt
 
@@ -237,7 +238,6 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
 
 Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
-:::
 
 :::do
 Câu kết luận đầu màn màu xanh, không còn việc cần làm, Sổ lỗi không còn lỗi nào nhiều người gặp.
