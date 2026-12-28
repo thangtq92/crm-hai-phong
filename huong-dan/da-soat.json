@@ -422,8 +422,10 @@
   "loi/web/js/don.js": "2029db4a0b98"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/so_yeu_cau.py": "45a0e1e22da1",
-  "trung_tam/web/js/so-yeu-cau.js": "e4b672a4c419",
+  "trung_tam/so_yeu_cau.py": "54ef66a71eca",
+  "trung_tam/web/js/so-yeu-cau.js": "0097ec147566",
+  "trung_tam/yc_duyet.py": "cf4d0ab03f58",
+  "trung_tam/web/js/yc-duyet.js": "28c150405dce",
   "trung_tam/web/js/suc-khoe.js": "af5164f691c0",
   "trung_tam/web/js/len-ban.js": "d2eb52ee87f5",
   "trung_tam/web/js/suc-khoe-bang.js": "cf9f88d917ba",

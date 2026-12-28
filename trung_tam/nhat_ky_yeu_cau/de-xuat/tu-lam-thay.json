@@ -1,0 +1,126 @@
+[
+ {
+  "id": "tl-00",
+  "hoi": "TL-00. Khung tự làm (nền cho mọi việc dưới)\n- Lưu: mỗi đề xuất một dòng gồm việc, đối tượng, căn cứ, việc định làm, mức, kết quả (giữ nguyên, sửa, bỏ, tự chạy), người, lúc, có sai không, số phút đỡ được.\n- Không làm hai lần: một việc với một đối tượng trong một đợt chỉ có một dòng. Chạy lại không sinh thêm.\n- Trước khi chạy: đọc lại trạng thái mới nhất. Khác lúc soạn thì bỏ, soạn lại.\n- Số đo trên màn: số lần đề xuất, tỷ lệ giữ nguyên, tỷ lệ sai, giờ đỡ được. Giờ đỡ được = số lần chạy × số phút làm tay, đo thật 20 lần đầu.\n- Xong khi: tắt giữa chừng không còn việc nào chạy tiếp; chạy hai lần cùng lúc chỉ ra một việc.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-00"
+ },
+ {
+  "id": "tl-01",
+  "hoi": "TL-01. Cứu đơn giao lỗi (tối đa mức 2, làm đầu tiên)\n- Khi nào: đơn vào nhóm cần cứu, tức hãng giao chưa được và không tự giao lại.\n- Có sẵn: điều kiện CUU, VE ở pk_hanh_trinh.py; chuông _don_vuong ở bao_tin.py; màn Hàng hoàn; lý do giao lỗi.\n- Còn thiếu: thứ tự ưu tiên, tin soạn sẵn, hạn xử lý, kết quả từng lần cứu.\n- Luật xếp: điểm = tiền thu hộ × khả năng cứu được. Khả năng cứu lấy từ tỷ lệ cứu thành công 90 ngày qua theo lý do. Dưới 30 đơn cùng lý do thì dùng tỷ lệ chung.\n- CRM làm: xếp danh sách, soạn tin theo lý do (không nghe máy, sai địa chỉ, hẹn lại, từ chối nhận), giao người đang chăm khách. Người đó không trong ca thì giao người trong ca.\n- Quá hạn: 2 giờ trong giờ làm chưa có liên hệ thì báo trưởng nhóm. Ngoài giờ làm thì tính từ đầu ca sau.\n- Mức 2: tự gửi tin hẹn giao lại. Mỗi đơn tối đa 2 tin, chỉ từ 8:00 tới 20:00.\n- Dừng khi: đơn đã giao, đã hoàn, khách trả lời, hoặc khách từ chối.\n- Đo: tỷ lệ đơn lỗi cứu được, số giờ từ lúc lỗi tới lần gọi đầu, tiền cứu được.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-01"
+ },
+ {
+  "id": "vh-01",
+  "hoi": "VH-01. Lời khen gắn với giá trị (làm đầu tiên)\n- Bấm Khen ngay trên tin nhắn hoặc việc đã xong, chọn một trong 4 đến 5 giá trị công ty, viết một câu nói rõ việc gì.\n- Hiện ở Trang của tôi và nhóm chat chung. Mỗi người tối đa 3 lời khen một ngày để lời khen còn ý nghĩa.\n- Không quy ra tiền, không xếp hạng ai được khen nhiều nhất.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-01"
+ },
+ {
+  "id": "tl-02",
+  "hoi": "TL-02. Chấm rủi ro trước khi gửi (tối đa mức 2)\n- Khi nào: đơn mới ở trạng thái Chờ giao.\n- Có sẵn: số nhận, số hoàn theo số điện thoại (pos_sdt); ngưỡng HAY_HOAN (từ 2 đơn và 40%), HOI_CAO (từ 2 đơn và 20%) ở don_pos.py; tỷ lệ hoàn theo tỉnh; danh sách đơn thiếu thông tin.\n- Luật khởi đầu (đề xuất): số hay hoàn hoặc POS Cake cảnh báo +50; thiếu số nhà, phường xã +25; giá trị từ gấp đôi mức giữa của shop +15; tỉnh hoàn cao hơn mức chung +10; khách đã nhận từ 2 đơn, chưa hoàn −30.\n- Xếp nhóm: dưới 30 an toàn, 30 đến 59 nên gọi, từ 60 phải gọi. Thử ngược trên đơn 90 ngày qua trước khi bật.\n- CRM làm: ghi điểm kèm lý do trên đơn, đưa đơn phải gọi vào Việc hôm nay, gợi ý xin cọc.\n- Mức 2: đơn an toàn tự sang bước đóng hàng. Đơn phải gọi không bao giờ tự đi.\n- Đo: tỷ lệ hoàn từng nhóm điểm, số đơn an toàn vẫn hoàn, thời gian từ đặt tới gửi.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-02"
+ },
+ {
+  "id": "nv-01",
+  "hoi": "NV-01. Lãi thật theo đơn: tiền thu − giá vốn − phí giao − quảng cáo − hoa hồng − chi phí hoàn. Thiếu khoản nào ghi rõ khoản đó, không coi là 0\nQuyết định: Bán gì, dừng gì, tăng quảng cáo đâu\nCần có: Giá vốn đủ, cách chia tiền quảng cáo về đơn\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-01"
+ },
+ {
+  "id": "vh-02",
+  "hoi": "VH-02. Nhịp ngày hai phút\n- Bắt đầu ca: chọn 1 đến 3 việc chính trong việc đã giao. Kết thúc ca: CRM tự ghi việc đã xong, người chỉ thêm \"đang vướng gì\".\n- Chỗ vướng tự thành việc cho người gỡ được. Trưởng nhóm phải trả lời trong một ngày làm việc.\n- Không dùng để chấm công, không tính thưởng.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-02"
+ },
+ {
+  "id": "tl-03",
+  "hoi": "TL-03. Chia khách mới (tối đa mức 3)\n- Khi nào: khách để lại số hoặc nhắn tin mà chưa có người phụ trách.\n- Có sẵn: nhắc khách chờ quá 30 phút (CHO_NHAN); người đang trong ca từ chấm công; nút nhận hội thoại.\n- Luật: chỉ chia người đang trong ca và được nhận khách. Ưu tiên người đang giữ ít khách chờ nhất; bằng nhau thì tới lượt. Tỷ lệ chốt chỉ điều chỉnh tối đa 20% để người mới vẫn có khách.\n- Chuyển người: 5 phút chưa mở thì chuyển người kế, tối đa 2 lần, sau đó báo trưởng nhóm. Khách cũ luôn về người đang chăm.\n- Đo: số phút tới lần trả lời đầu, tỷ lệ chốt, độ đều giữa các người.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-03"
+ },
+ {
+  "id": "tl-04",
+  "hoi": "TL-04. Báo cáo sáng (tối đa mức 3)\n- Khi nào: 7:30 mỗi ngày làm việc, gửi Chủ hệ thống và giám đốc dự án.\n- Có sẵn: Tổng quan 360, đề xuất tự động (bc_de_xuat.py), kiểm tra dữ liệu, mục tiêu.\n- CRM làm: chọn đúng 3 việc cần quyết, xếp theo số tiền ảnh hưởng. Mỗi việc một câu, một con số, một nút.\n- Không làm: đoán nguyên nhân khi chưa đủ số; lấy số của hôm chưa chốt mà không ghi rõ.\n- Đo: số việc được bấm xử lý trong ngày. Dưới 1 trong 3 suốt hai tuần thì sửa cách chọn.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-04"
+ },
+ {
+  "id": "vh-03",
+  "hoi": "VH-03. Nói chuyện riêng hai tuần một lần\n- Lịch 15 phút giữa quản lý và từng người. CRM soạn sẵn: việc xong, chỗ vướng, lời khen, điều đã hứa lần trước.\n- Ghi chú chỉ hai người đọc được, Chủ hệ thống chỉ thấy có họp hay chưa.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-03"
+ },
+ {
+  "id": "vh-04",
+  "hoi": "VH-04. Bài học từ sự cố\n- Bốn ô: chuyện gì xảy ra, ảnh hưởng gì, vì sao quy trình để lọt, đổi gì để không lặp lại. Không có ô tên người gây lỗi.\n- Bài học đã duyệt vào Kho tri thức. Sau 30 ngày CRM hỏi lại đã đổi chưa.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-04"
+ },
+ {
+  "id": "nv-02",
+  "hoi": "NV-02. Vì sao mất khách: lý do từ chối theo sale, mức giá, sản phẩm\nQuyết định: Sửa giá, sửa lời, hay sửa hàng\nCần có: Bắt buộc chọn lý do khi đóng khách\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-02"
+ },
+ {
+  "id": "nv-03",
+  "hoi": "NV-03. Gợi ý bán kèm từ các đơn mua chung, đủ 30 đơn mới gợi ý\nQuyết định: Mời thêm món nào lúc chốt\nCần có: Dòng đơn đã có\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-03"
+ },
+ {
+  "id": "nv-04",
+  "hoi": "NV-04. Câu chốt tốt: so hội thoại chốt với không chốt, người duyệt trước khi đưa vào kịch bản\nQuyết định: Dạy người mới câu gì\nCần có: Tin nhắn đã có, chưa có ghi âm\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-04"
+ },
+ {
+  "id": "nv-05",
+  "hoi": "NV-05. Từ video tới lãi, tới mua lại\nQuyết định: Làm thêm loại video nào\nCần có: Mã video trên bài quảng cáo\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-05"
+ },
+ {
+  "id": "nv-06",
+  "hoi": "NV-06. Thử mẫu có kết luận: đặt trước số đơn cần có, chưa đủ thì ghi chưa kết luận\nQuyết định: Giữ mẫu nào\nCần có: Quy tắc đặt tên mẫu\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-06"
+ },
+ {
+  "id": "nv-07",
+  "hoi": "NV-07. Mẫu quảng cáo sắp nhàm: tần suất tăng, tỷ lệ bấm giảm 3 ngày liền\nQuyết định: Thay mẫu trước khi lỗ\nCần có: Tần suất từ Facebook\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-07"
+ },
+ {
+  "id": "nv-08",
+  "hoi": "NV-08. So hãng vận chuyển theo tỉnh: số ngày, tỷ lệ hoàn, phí\nQuyết định: Tỉnh nào dùng hãng nào\nCần có: Dữ liệu đã có trong báo cáo\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-08"
+ },
+ {
+  "id": "nv-09",
+  "hoi": "NV-09. Hàng chậm bán: mức giảm vẫn còn lãi\nQuyết định: Xả hàng nào, giá nào\nCần có: Giá vốn đủ\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-09"
+ },
+ {
+  "id": "nv-10",
+  "hoi": "NV-10. Xếp ca theo giờ khách nhắn\nQuyết định: Ai trực giờ nào\nCần có: Giờ tin nhắn, bảng ca\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-10"
+ },
+ {
+  "id": "nv-11",
+  "hoi": "NV-11. Thưởng theo lãi và tỷ lệ hoàn. Chạy song song 1 tháng trước khi đổi\nQuyết định: Trả thưởng công bằng\nCần có: NV-01, chủ dự án chốt công thức\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-11"
+ },
+ {
+  "id": "nv-12",
+  "hoi": "NV-12. Bài luyện riêng từ phiếu chấm điểm và lỗi hay gặp\nQuyết định: Mỗi người luyện gì tuần này\nCần có: Phiếu chấm đã có\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-12"
+ },
+ {
+  "id": "nv-13",
+  "hoi": "NV-13. Báo cáo tuần cho khách dịch vụ, người duyệt rồi mới gửi\nQuyết định: Đỡ giờ làm báo cáo\nCần có: Báo cáo tuần đã có\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-13"
+ },
+ {
+  "id": "nv-14",
+  "hoi": "NV-14. Báo việc vượt phạm vi hợp đồng: so việc nhận với điều khoản\nQuyết định: Nhận, từ chối hay báo phí\nCần có: Điều khoản, cam kết từng kỳ đã có\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-14"
+ },
+ {
+  "id": "nv-15",
+  "hoi": "NV-15. Nhắc gia hạn trước 60 ngày, kèm kết quả đã giao\nQuyết định: Gia hạn sớm\nCần có: Ngày hết hạn, phần đã nghiệm thu đã có\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục NV-15"
+ },
+ {
+  "id": "tl-05",
+  "hoi": "TL-05. Chăm sau mua (tối đa mức 2)\n- Có sẵn: mốc chăm ở quy_trinh.py, ngày sắp hết customers.runout, việc VIEC_RUNOUT, chọn khách cũ khach_cu.py.\n- Còn thiếu: kênh gửi. Zalo ZNS tính phí từng tin và phải đăng ký mẫu; tin Facebook có giới hạn thời gian gửi. Chủ dự án chọn kênh, mức phí tối đa mỗi ngày.\n- Luật: hàng dùng hết thì nhắn trước ngày hết 5 ngày (đề xuất). Hàng mặc thì theo mốc mua lại của dự án. Mỗi khách tối đa 2 tin một tháng.\n- Dừng khi: đã mua lại, từ chối, đang có sự cố, hoặc sale vừa liên hệ trong 7 ngày.\n- Đo: tỷ lệ mua lại so với nhóm 10% khách để riêng không nhắn. Không có nhóm so sánh thì không kết luận.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-05"
+ },
+ {
+  "id": "tl-06",
+  "hoi": "TL-06. Soạn câu trả lời tin nhắn (mức 1, sau đó 2)\n- Có sẵn: AI đọc hội thoại, soạn câu trả lời và đơn (ai_chat.py), đã che số điện thoại, địa chỉ trước khi gửi AI.\n- Còn thiếu: đo câu nào được gửi nguyên, câu nào bị sửa; nhận ra khách bực; tồn kho lúc trả lời.\n- Mức 2 chỉ cho 3 loại câu: giá, còn hàng, bảng size, và số phải lấy từ danh mục, tồn kho CRM, không lấy từ AI.\n- Luôn chuyển người: khách bực, khiếu nại, xin giảm giá, hỏi sức khỏe hoặc công dụng, hoặc AI không chắc.\n- Đo: tỷ lệ gửi nguyên câu, số lần khách hỏi lại, tiền AI mỗi đơn chốt.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-06"
+ },
+ {
+  "id": "tl-07",
+  "hoi": "TL-07. Gợi ý nhập hàng (mức 1)\n- Có sẵn: tồn theo màu, size, kho (pos_ton), xuất nhập tồn, giá vốn.\n- Còn thiếu: số ngày chờ hàng về, mức nhập tối thiểu của từng nhà cung cấp. Phải nhập tay lần đầu.\n- Luật: ngày hết = tồn bán được ÷ mức bán trung bình 14 ngày, không tính ngày hết hàng. Cần đặt khi ngày hết ≤ ngày chờ hàng + 5 ngày dự phòng (đề xuất).\n- CRM làm: soạn phiếu đặt theo màu, size, kèm tiền dự kiến. Người duyệt mới gửi.\n- Đo: số ngày hết hàng của mã bán chạy, tiền nằm ở hàng quá 60 ngày chưa bán.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-07"
+ },
+ {
+  "id": "tl-08",
+  "hoi": "TL-08. Quảng cáo tăng, giữ, tắt (tối đa mức 2, làm cuối)\n- Phải có trước: lãi thật theo đơn (NV-01). Thiếu thì chỉ ở mức 1.\n- Có sẵn (Msmile): lời khuyên từng chiến dịch, lệnh sửa Facebook có đọc lại trước và sau (fb_lenh.py), mặc định khóa.\n- Mức 2: mỗi lần tăng tối đa 20%, mỗi chiến dịch một lần một ngày, tổng tăng trong ngày có trần do chủ dự án đặt. Chỉ tắt khi đã chi đủ mức tối thiểu và lỗ 3 ngày liền (đề xuất).\n- Không làm: tự mở chiến dịch mới, tự bật lại chiến dịch người đã tắt.\n- Đo: lãi sau quảng cáo so với cùng kỳ, số lần người đảo lại quyết định.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục TL-08"
+ },
+ {
+  "id": "vh-05",
+  "hoi": "VH-05. Hỏi thăm nhanh hằng tháng\n- 3 câu, thang 1 đến 5, một ô góp ý. Không ghi tên và không lưu ai trả lời. Dưới 5 người trả lời thì không hiện kết quả, vì dễ đoán ra ai.\n- Lãnh đạo phải đăng một việc sẽ đổi trong 7 ngày. Không làm được phần này thì đừng khảo sát.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-05"
+ },
+ {
+  "id": "vh-06",
+  "hoi": "VH-06. Đón người mới 30 ngày\n- Mốc ngày 1, 7, 14, 30. Có một người đi kèm, bài hướng dẫn CRM theo vị trí, việc nhỏ đầu tiên để thành công sớm.\n- Ngày 30 người mới viết một điều nên sửa ở công ty.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-06"
+ },
+ {
+  "id": "vh-07",
+  "hoi": "VH-07. Tôn trọng giờ nghỉ\n- Tin gửi ngoài ca để im tới đầu ca sau, trừ tin đánh dấu Khẩn. Mỗi tháng quản lý xem ai hay làm ngoài giờ để chia lại việc.\nĐặc tả đầy đủ: TU-LAM-THAY.md, mục VH-07"
+ }
+]

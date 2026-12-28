@@ -7,7 +7,9 @@ Màn Quản trị > Hệ thống > Sổ yêu cầu đọc các tệp ở đây. 
 3. Ghi thật: chưa kiểm thì nói chưa kiểm, báo sai thì ghi là báo sai. Không có vấn đề thì ghi "Không có", vẫn phải có `giai_phap`.
 4. Việc còn dở của lần trước đã xong thì sửa lại đúng dòng đó, không thêm dòng mới.
 5. Yêu cầu từ Google Doc: lên Golive rồi thì ghi thêm dòng `Đã hoàn thành: bản <số>, <ngày>.` ngay dưới yêu cầu đó trong Doc. Chưa lên thì không ghi.
-6. Không ghi tên khách, số điện thoại, email, mật khẩu, khóa. Câu lệnh có những thứ này thì thay bằng `[đã bỏ]`.
+6. Yêu cầu mới trong Doc phải được chủ dự án duyệt ở thẻ Duyệt việc rồi mới làm (mục 7 trong `CLAUDE.md`). Chưa duyệt thì ghi `cho_ban`.
+7. Đề xuất Claude viết sẵn để chờ duyệt đặt ở `de-xuat/*.json`, mỗi mục `{id, hoi}`.
+8. Không ghi tên khách, số điện thoại, email, mật khẩu, khóa. Câu lệnh có những thứ này thì thay bằng `[đã bỏ]`.
 
 | Trường | Ghi gì |
 |---|---|
@@ -23,6 +25,7 @@ Màn Quản trị > Hệ thống > Sổ yêu cầu đọc các tệp ở đây. 
 | `ket_qua`, `van_de`, `giai_phap` | luôn có, câu ngắn, lời thường |
 | `loai_vd` | bỏ trống khi không có vấn đề, hoặc `quyen`, `loi`, `kiem`, `gioi_han`, `hieu`, `cho` |
 | `ban`, `ma` | số bản Golive, mã commit hoặc tên nhánh, nếu có |
+| `duyet` | `["YC-12"]`, mã việc đã duyệt mà dòng này làm. Dòng `xong` thì mục đó tự sang Đã xong. Bỏ trống được |
 | `tham_chieu` | `[{"ten": "...", "link": "https://..."}]`, link bỏ trống được |
 
 Kiểm: `python -X utf8 -B trung_tam/kiem/so_yeu_cau_kiem.py`.

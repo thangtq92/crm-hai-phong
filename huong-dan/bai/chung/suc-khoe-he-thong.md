@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi, so-yeu-cau
-tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/so_yeu_cau.py, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/web/js/yc-duyet.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -243,6 +243,14 @@ Chỉ người giao việc cho Claude thấy màn này. Mỗi câu lệnh là m�
 4. [[Tải bảng]] lấy đúng phần đang lọc, mở được bằng Excel.
 
 Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
+
+### Duyệt việc trước khi Claude làm
+
+1. Mở thẻ [[Duyệt việc]], bấm [[Tổng hợp yêu cầu]] để lấy yêu cầu mới trong tài liệu, việc đang chờ bạn và đề xuất của Claude.
+2. Bấm một yêu cầu để đọc đủ. Bấm [[Duyệt]], [[Lưu tạm]] hoặc [[Loại trừ]], hay tick nhiều dòng rồi bấm một lần.
+3. Mở ô [[Chờ gọi Claude]], bấm [[Gọi Claude Code]] rồi [[Chép lệnh]], dán vào phiên Claude Code.
+
+Câu đã duyệt giữ nguyên như lúc duyệt. Ai sửa câu đó trong tài liệu thì nó thành mục mới, phải duyệt lại. Loại nhầm thì mở ô [[Loại trừ]], bấm [[Lấy lại]].
 
 ## CRM chịu được bao nhiêu người, bao nhiêu đơn
 

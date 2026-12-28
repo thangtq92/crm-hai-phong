@@ -1,0 +1,103 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-lam-sau",
+  "luc": "2026-12-28T23:47",
+  "xong_luc": "2026-12-29T00:04",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "TÔi sẽ làm sau, triển khai đẩy Golive cho gọn đi bạn",
+  "ket_qua": "Bản 3.82 đã lên lúc 0:04. Việc thêm hai nhân viên để sau.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Theo dõi trang chính trong lúc đưa lên, báo ngay khi xong.",
+  "tien_trinh": [
+   {
+    "ten": "Lên Golive",
+    "luc": "2026-12-29T00:04"
+   }
+  ],
+  "ban": "3.82"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-duyet-viec",
+  "luc": "2026-12-29T00:11",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Thêm ảnh đại diện Sổ yêu cầu và có nút tick để duyệt yêu cầu hệ thống code tiếp. Từ bây giờ tất cả các note yêu cầu ở Yêu cầu sửa từ File Doc và các yêu cầu can thiệp vào hệ thống core thì cần người có quyền cao nhất quyetthang duyệt thì Claude mới vào ưu tiên thực thi. Cũng cần có nút tổng hợp yêu cầu/ để lấy những yêu cầu mới nhất về và duyệt để thực thi\nBổ sung: Có thêm tính năng loại trừ, lưu tạm và thêm vào tiến trình gọi Claude code",
+  "ket_qua": "Thêm ảnh người yêu cầu, thẻ Duyệt việc có tick, duyệt, lưu tạm, loại trừ, nút Tổng hợp yêu cầu và nút Gọi Claude Code. Quy tắc phải duyệt đã ghi vào CLAUDE.md.",
+  "loai_vd": "gioi_han",
+  "van_de": "CRM chưa tự gọi được Claude, người duyệt phải dán lệnh. Tài liệu đang cho ai có link cũng sửa được.",
+  "giai_phap": "Giữ đúng câu chữ lúc duyệt, sửa trong tài liệu thì phải duyệt lại. Nên thu quyền sửa tài liệu.",
+  "ma": "viec/duyet-yeu-cau",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T00:20"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-dac-ta-tu-lam",
+  "luc": "2026-12-29T00:15",
+  "xong_luc": "2026-12-29T00:20",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Bạn cần phân tích kỹ hơn và mô tả để hệ thống hiểu được và tối ưu (tám việc CRM tự làm thay người, ba mức tự làm, nghiệp vụ sâu theo từng mảng)",
+  "ket_qua": "Viết đặc tả TU-LAM-THAY.md: luật ba mức, khung chung, tám việc, 15 nghiệp vụ sâu. Mỗi mục là một dòng chờ duyệt.",
+  "loai_vd": "cho",
+  "van_de": "Các ngưỡng là đề xuất, chưa đo trên dữ liệu thật vì cloud không có.",
+  "giai_phap": "Thử ngược trên đơn 90 ngày qua trước khi bật từng việc.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu mã, viết đặc tả",
+    "luc": "2026-12-29T00:20"
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "hoi",
+  "id": "cloud-2912-van-hoa",
+  "luc": "2026-12-29T00:16",
+  "xong_luc": "2026-12-29T00:20",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "có đề xuất gì để xây văn hóa làm việc trên CRM cho nhân sự không",
+  "ket_qua": "Đề xuất bảy việc, làm Lời khen gắn với giá trị trước. Đã đưa vào danh sách chờ duyệt.",
+  "loai_vd": "cho",
+  "van_de": "Chưa có danh sách giá trị công ty để gắn vào lời khen.",
+  "giai_phap": "Chủ dự án chọn 4 đến 5 giá trị trước khi làm.",
+  "tien_trinh": [
+   {
+    "ten": "Đề xuất",
+    "luc": "2026-12-29T00:20"
+   }
+  ]
+ }
+]

@@ -57,6 +57,8 @@ def loi_dong(d):
     tc = d.get('tham_chieu', [])
     if not isinstance(tc, list) or any(not isinstance(t, dict) or not isinstance(t.get('ten'), str) or not t['ten'] or not re.match(r'https://|$', t.get('link', '')) for t in tc):
         return 'tham_chieu phải là [{ten, link https}]'
+    if not isinstance(d.get('duyet', []), list) or any(not re.fullmatch(r'YC-\d{1,9}', str(m)) for m in d.get('duyet', [])):
+        return 'duyet phải là danh sách mã YC-<số>'
     return 'tự học phải có nguồn tham chiếu' if d['kieu'] == 'tu_hoc' and not tc else ''
 
 
@@ -115,6 +117,15 @@ def loc(ds, q):
     return [d for d in ds if all(not q.get(k) or d[k] == q[k] or k == 'loai_vd' and q[k] == 'co' and d[k] for k in ('kieu', 'nguon', 'tt', 'nhom', 'loai_vd')) and all(t in d['_tim'] for t in tim)]
 
 
+def nguoi(d, u):
+    """Người yêu cầu của một dòng, để hiện ảnh đại diện. Yêu cầu trong tài liệu nằm ở thẻ mang tên ai thì là của người đó, còn lại là của người giao việc u."""
+    if d['kieu'] == 'tu_hoc' or d['nguon'] == 'tu_tim':
+        return {'ten': 'Claude', 'may': 1}
+    if d['nguon'] == 'doc' and (m := re.search(r'thẻ (\w+)$', d['nguon_ten'])):
+        return {'ten': m[1]}
+    return {'ten': u.get('ten', ''), 'anh': u.get('anh', ''), 'gioi': u.get('gioi', '')}
+
+
 def _ngay(v, ten):
     if v and not re.fullmatch(r'\d{4}-\d\d-\d\d', v):
         raise Loi(f'{ten} chưa đúng')
@@ -133,5 +144,5 @@ def xem(x):
         raise Loi('Trang hoặc số dòng chưa đúng')
     ky = [da_len(d) for d in doc() if (not tu or d['luc'][:10] >= tu) and (not den or d['luc'][:10] <= den)]
     ds = loc(ky, q)
-    return {'ds': [{k: v for k, v in d.items() if k != '_tim'} for d in ds[(trang - 1) * moi:trang * moi]], 'tong': len(ds), 'trang': trang, 'moi': moi,
+    return {'ds': [{**{k: v for k, v in d.items() if k != '_tim'}, 'nguoi': nguoi(d, x.user)} for d in ds[(trang - 1) * moi:trang * moi]], 'tong': len(ds), 'trang': trang, 'moi': moi,
             'tk': thong_ke(ky, hom_nay()), 'ten': {'kieu': KIEU, 'nguon': NGUON, 'tt': TT, 'nhom': NHOM, 'loai_vd': LOAI_VD}}
