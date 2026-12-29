@@ -182,7 +182,7 @@ lui | Mũi tên | Xem tuần trước.
 chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải duyệt xong mới chép được.
 :::
 
-### Báo cáo ngày, tuần của từng người
+## Báo cáo ngày, tuần của từng người
 
 Màn Báo cáo công việc tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình.
 
