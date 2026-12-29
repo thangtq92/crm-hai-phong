@@ -1,0 +1,181 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "loai_vd": "gioi_han",
+  "tham_chieu": [],
+  "ma": "viec/lc-chia-viec",
+  "luc": "2026-12-29T23:59",
+  "id": "lc-2912-chia-viec",
+  "hoi": "Tối ưu agent, thêm thuật toán phân chia việc thông minh, tự đề xuất rồi làm.",
+  "ket_qua": "Có lệnh chia việc: gộp việc cùng chỗ, việc gấp trước, tối đa ba việc chạy cùng lúc. Chờ đưa lên trong bản 5.7.",
+  "van_de": "Chia việc bằng cảm tính, dễ trùng và giẫm tệp nhau.",
+  "giai_phap": "Tính giá từng cách chia theo số token đã đo, chọn cách rẻ hơn.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử",
+    "luc": "2026-12-29T23:59"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "loai_vd": "gioi_han",
+  "tham_chieu": [],
+  "ma": "viec/lc-chia-viec",
+  "luc": "2026-12-29T23:59",
+  "id": "lc-2912-gop-trung",
+  "hoi": "Yêu cầu nào trùng nhiều thì phải gộp vào xử lý, đừng làm độc lập tốn dung lượng.",
+  "ket_qua": "Lệnh chia việc tự gộp yêu cầu trùng thành một việc. Chờ đưa lên trong bản 5.7.",
+  "van_de": "YC-100 và YC-113 cùng một ý nhưng nằm thành hai việc.",
+  "giai_phap": "So chữ giữa các yêu cầu, bỏ qua lời mẫu. Khác chữ mà cùng ý thì người giao ghi thêm mã việc trùng.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử",
+    "luc": "2026-12-29T23:59"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "loai_vd": "loi",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:13",
+  "id": "lc-3012-ux-muot",
+  "hoi": "Tối ưu tiếp UX, UI và test để dùng mượt hơn.",
+  "ket_qua": "Đã soi màn mới, có 8 điểm cần sửa. Bộ kiểm nặng nay xếp hàng, không chạy chồng nhau.",
+  "van_de": "Đầu vào trộn mọi ngăn, nút chính nằm cuối ở điện thoại.",
+  "giai_phap": "Mở đúng ngăn cần làm, nút chính lên đầu, nút phụ gọn lại.",
+  "tien_trinh": [
+   {
+    "ten": "Soi màn",
+    "luc": "2026-12-30T00:13"
+   },
+   {
+    "ten": "Sửa và thử",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "loai_vd": "loi",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:13",
+  "id": "lc-3012-tuc-thi",
+  "hoi": "Cần dữ liệu tức thì, đi đúng luồng và hiển thị trực quan chuẩn trong bảng Đầu vào.",
+  "ket_qua": "Tìm ra ô Đội đang làm gộp cả việc chờ lên và việc vướng. Đang làm lại luồng và cập nhật tự động.",
+  "van_de": "Ngăn không phản ánh đúng việc có người làm hay chưa, màn không tự đổi.",
+  "giai_phap": "Tách ngăn theo luồng một chiều, màn hỏi máy chủ mỗi 3 giây và đổi tại chỗ.",
+  "tien_trinh": [
+   {
+    "ten": "Lần luồng dữ liệu",
+    "luc": "2026-12-30T00:13"
+   },
+   {
+    "ten": "Sửa và thử",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "loai_vd": "cho",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:17",
+  "id": "lc-3012-gom-nhanh",
+  "hoi": "Gom nhánh lại. Đợt 2 phải chờ các nhánh này gộp xong.",
+  "ket_qua": "Bảy nhánh đã gom về một, chờ GitHub kiểm rồi gộp vào main thành bản 5.7.",
+  "van_de": "Tám nhánh lc cùng mở, Đợt 2 bị chờ.",
+  "giai_phap": "Một nhánh gom. Bảng Đầu vào tức thì làm ở bản sau, sau khi nhánh này gộp.",
+  "tien_trinh": [
+   {
+    "ten": "Gom nhánh",
+    "luc": "2026-12-30T00:17"
+   },
+   {
+    "ten": "Kiểm đủ và gộp",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "loai_vd": "loi",
+  "tham_chieu": [],
+  "luc": "2026-12-30T00:24",
+  "id": "lc-3012-can-le",
+  "hoi": "Lỗi căn lề ở tất cả các màn hình dự án, cần kiểm tra lại.",
+  "ket_qua": "Đo 138 màn của năm dự án: lề trái và lề phải nay bằng nhau từ cửa sổ 861 tới 2560. Chờ đưa lên trong bản 5.7.",
+  "van_de": "Nội dung bị khóa rộng tối đa 1760 và dồn về trái, nên màn rộng hở một khoảng bên phải. Màn Kết nối còn tràn ngang 15 điểm ảnh khi cửa sổ hẹp.",
+  "giai_phap": "Sửa một chỗ dùng chung cho mọi màn, thêm phép kiểm để không quay lại.",
+  "tien_trinh": [
+   {
+    "ten": "Đo mọi màn",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Sửa và đo lại",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

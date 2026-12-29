@@ -36,6 +36,9 @@ NGOAI = {  # không nằm trong lượt này, in ra để không ai tưởng là
     'ban-cat/kiem-*.py': 'công cụ phát hành, chỉ chạy trên Windows',
 }
 MOT_MINH = ('trung_tam/kiem_tra.py', 'trung_tam/kiem/qua_tai_kiem.py')  # có phép đo tốc độ: chạy sau cùng, không bộ nào chạy cùng
+# Nhóm lõi có phép đo giờ trên việc nặng nhân máy. kiem_tra.py chạy 7 nhóm một lúc trong cùng một tiến trình, nên ở chung bộ cũng đủ làm số đo sai: mỗi nhóm một bộ riêng, chạy sau cùng một mình
+# pos_xnt, pos_doi_chieu cũng đo giờ nhưng phần lớn là ngồi chờ, chưa trượt lần nào. Đo khi chạy chung: 0,8 giây trên ngưỡng 2 và 0,02 trên 1,2. Chạy riêng tốn thêm hơn 30 giây nên để chung; trượt thì thêm vào đây
+LOI_DO_GIO = {'nhan_dien': 9, 'tang_toc': 4}  # giây, đo ở máy cloud 29/12
 CHAY_LAI = 3  # hỏng nhiều hơn chừng này bộ thì là lỗi thật, không chạy lại
 DONG_HONG = re.compile(r'^\s*(?:HỎNG|SAI)\b')
 
@@ -46,24 +49,32 @@ def doc(*p):
 
 
 def nhom_loi():
-    """Các nhóm của loi/kiem_tra.py chia thành PHAN_LOI phần nặng ngang nhau. Số giây từng nhóm lấy từ NANG trong chot.py, để chỉ có một nơi ghi."""
+    """Các nhóm của loi/kiem_tra.py chia thành PHAN_LOI phần nặng ngang nhau, rồi tách mỗi nhóm của LOI_DO_GIO ra một phần riêng ở cuối. Số giây từng nhóm lấy từ NANG trong chot.py, để chỉ có một nơi ghi."""
     ten = [x.strip() for x in re.search(r'NHOM = \{.*? for f in \(([^)]*)\)\}', doc('loi', 'kiem_tra.py'))[1].split(',')]
     ten += sorted(f[:-3] for f in os.listdir(os.path.join(H, 'loi', 'kiem')) if f.endswith('.py'))
     nang = {k: int(v) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'(?m)^NANG = dict\((.*?)\)', doc('ban-cat', 'chot.py'))[1])}
-    assert len(ten) == len(set(ten)) > 40 and nang, 'không đọc được danh sách nhóm kiểm lõi'
+    assert len(ten) == len(set(ten)) > 40 and nang and set(LOI_DO_GIO) <= set(ten), 'không đọc được danh sách nhóm kiểm lõi'
     phan = [[] for _ in range(PHAN_LOI)]
     for x in sorted(ten, key=lambda x: -nang.get(x, 5)):
         min(phan, key=lambda p: sum(nang.get(y, 5) for y in p)).append(x)
+    phan = [[x for x in p if x not in LOI_DO_GIO] for p in phan] + [[x] for x in LOI_DO_GIO]
+    assert sorted(sum(phan, [])) == sorted(ten) and all(phan), 'chia nhóm lõi bị sót hoặc trùng'  # phần trống thì kiem_tra.py chạy hết mọi nhóm
     return phan
+
+
+def mot_minh(b):
+    """Bộ có phép đo tốc độ, phải chạy khi không bộ nào khác chạy."""
+    return b[1] in MOT_MINH or b[1] == 'loi/kiem_tra.py' and not set(b[2]).isdisjoint(LOI_DO_GIO)
 
 
 def chia(ds):
     """Chia các bộ của một phần thành MANH mảnh nặng ngang nhau. Bộ phải chạy một mình thì chia trước, vì nó giữ cả máy."""
     def nang(b):
         ten = os.path.basename(b[1])[:-3]
-        return NANG_TT.get(ten, 5) * (4 if b[1] in MOT_MINH else 1) if b[1].startswith('trung_tam/') else 60 if b[2] else 10
+        giay = NANG_TT.get(ten, 5) if b[1].startswith('trung_tam/') else LOI_DO_GIO.get(b[2][0], 60) if b[2] else 10
+        return giay * (4 if mot_minh(b) else 1)
     manh = [[] for _ in range(MANH)]
-    for b in sorted(ds, key=lambda b: (b[1] not in MOT_MINH, -nang(b))):
+    for b in sorted(ds, key=lambda b: (not mot_minh(b), -nang(b))):
         min(manh, key=lambda m: sum(map(nang, m))).append(b)
     assert sorted(b[0] for m in manh for b in m) == sorted(b[0] for b in ds) and all(manh), 'chia mảnh bị sót hoặc trùng bộ'
     return manh
@@ -71,7 +82,7 @@ def chia(ds):
 
 def danh_sach():
     """{phần: [(tên bộ, tệp, tham số, biến môi trường)]}. Tệp *_kiem.py mới viết thì tự vào, không phải khai."""
-    ds = {f'loi-{ma}': [(f'lõi {ma}, phần {i + 1}', 'loi/kiem_tra.py', p, {'KIEM_DU_AN': ma}) for i, p in enumerate(nhom_loi())] for ma in ('an-cung', 'msmile')}
+    ds = {f'loi-{ma}': [(f'lõi {ma}, phần {i + 1}' if i < PHAN_LOI else f'lõi {ma}, đo giờ {p[0]}', 'loi/kiem_tra.py', p, {'KIEM_DU_AN': ma}) for i, p in enumerate(nhom_loi())] for ma in ('an-cung', 'msmile')}
     for f in sorted(glob.glob(os.path.join(H, 'du_an', '*', 'kiem', 'kiem_luoi.py'))):  # lưới an toàn của đường riêng từng dự án
         ma = os.path.relpath(f, H).replace(os.sep, '/').split('/')[1]
         ds[f'loi-{ma}'].append((f'đường riêng {ma}', os.path.relpath(f, H), [], {}))
@@ -123,6 +134,23 @@ def in_hong(ten, ly, ra):
     print('\n'.join(x[:1500] for x in dong[-80:]), flush=True)
 
 
+def xep_hang(noi=print, tep=None):
+    """Mỗi máy một bộ kiểm nặng một lúc. Bộ sau chờ, vì chạy chồng nhau thì cả hai chậm và phép đo giờ hỏng oan. Giữ tệp trả về tới hết lượt.
+    Khóa của hệ điều hành: tiến trình chết thì khóa tự nhả, không có tệp khóa mồ côi."""
+    if os.environ.get('GITHUB_ACTIONS'):
+        return None
+    import fcntl
+    f = open(tep or os.path.join(tempfile.gettempdir(), f'hp-kiem-{os.getuid()}.khoa'), 'a')
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        bd = time.time()
+        noi('Máy đang chạy một bộ kiểm khác, đang xếp hàng chờ tới lượt', flush=True)
+        fcntl.flock(f, fcntl.LOCK_EX)
+        noi(f'Tới lượt, đã chờ {time.time() - bd:.0f} giây', flush=True)
+    return f
+
+
 def main():
     phan = danh_sach()
     goc = sorted({k.rpartition('-')[0] for k in phan})
@@ -161,6 +189,7 @@ def main():
             print(f'  {b[0]}: {b[1]} {" ".join(b[2])}')
         return 0
     sys.stdout.flush()
+    giu = xep_hang() if len(ds) > NHAN else None  # noqa: F841, giữ khóa tới hết hàm
 
     khoa, kq, bd = threading.Lock(), [], time.time()
 
@@ -170,9 +199,9 @@ def main():
             kq.append(r)
             print(f"  {'ĐẠT ' if r[1] else 'HỎNG'} {r[2]:5.0f} giây  {r[0]}: {cuoi(r[4]) if r[1] else r[3]}", flush=True)
     with ThreadPoolExecutor(a.cung) as ex:
-        list(ex.map(lam, [b for b in ds if b[1] not in MOT_MINH]))
+        list(ex.map(lam, [b for b in ds if not mot_minh(b)]))
     for b in ds:
-        if b[1] in MOT_MINH:
+        if mot_minh(b):
             lam(b)
     hong = [r for r in kq if not r[1]]
     for r in hong:

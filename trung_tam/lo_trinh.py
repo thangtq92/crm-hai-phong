@@ -1,7 +1,7 @@
 """Lộ trình phần mềm (màn #lo-trinh): cả hành trình làm CRM trên một màn, đã làm, đang làm, sắp làm. Không có bảng riêng, không ai phải nhập lại:
 - Đã làm: lịch sử Golive (golive.py), gom mười số bản một giai đoạn.
-- Đang làm: dòng Đang làm, Đang vướng, Chờ lên bản trong Sổ yêu cầu; việc đã gửi Claude ở Duyệt việc.
-- Sắp làm: việc đã duyệt chờ gọi, chờ duyệt, lưu tạm ở Duyệt việc; dòng Chờ bạn trong sổ chưa có ở Duyệt việc.
+- Đang làm: dòng Đang làm, Đang vướng, Chờ lên bản trong Sổ yêu cầu; việc đã giao đội ở Duyệt việc.
+- Sắp làm: việc đã duyệt chờ đội nhận, chờ duyệt, lưu tạm ở Duyệt việc; dòng Chờ bạn trong sổ chưa có ở Duyệt việc.
 Mảng tính năng đoán theo chữ trong câu (MANG). Chỉ người xem được Sổ yêu cầu mới xem được màn này."""
 import collections
 import functools
@@ -28,8 +28,9 @@ KHAC = 'khac'
 TEN = {k: t for k, t, _ in MANG} | {KHAC: 'Việc khác'}
 _DO = [(k, re.compile(rf'\b(?:{c})\b')) for k, _, c in MANG]
 # Trạng thái của việc chưa xong: (nhóm, câu hiện trên màn)
-DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã gửi Claude'}
+DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã giao đội'}
 SAP = {'hang': 'Đã duyệt, chờ làm', 'moi': 'Chờ duyệt', 'cho_ban': 'Chờ bạn', 'tam': 'Để sau'}
+CHEP = 'Đã chép lệnh'  # ở ngăn Đã giao đội nhưng chưa có phiên nào nhận
 NHOM = ('xong', 'dang', 'sap')
 TOI_DA_MUC = 2000
 _nho = [None, None]  # dấu của tệp lịch sử -> dữ liệu đã gom
@@ -93,13 +94,13 @@ def _mo():
     Một việc có ở cả hai nơi thì lấy một: đã có người làm thì theo sổ, còn chờ quyết thì theo Duyệt việc."""
     so = [d for d in map(S.da_len, S.doc()) if d['tt'] != 'xong' and d['kieu'] == 'yeu_cau']
     dang_lam = {int(m[3:]) for d in so if d['tt'] in DANG for m in d.get('duyet', [])}
-    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
+    muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
     muc = [r for r in muc if r['id'] not in het]
     # dòng Chờ bạn đã lấy sang Duyệt việc, kể cả đã loại trừ, thì quyết định nằm ở đó
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
     ds = [{'tt': d['tt'], 'chu': d['hoi'], 'luc': d['luc'], 'noi': 'so', 'ma': d['id']} for d in so if d['tt'] in DANG or d['id'] not in da_co]
-    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {})} for r in muc]
+    ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
     xep = list(DANG) + list(SAP)
     ds.sort(key=lambda d: xep.index(d['tt']))  # trong một trạng thái giữ thứ tự có sẵn: việc duyệt trước đứng trước
     return [{'nhom': 'dang' if d['tt'] in DANG else 'sap', 'ten_tt': (DANG | SAP)[d['tt']], 'mang': mang(d['chu']), **d} for d in ds]

@@ -96,6 +96,9 @@
   const sanDi = d => d.status === 'Chờ giao' && !!spGon(d) && !d.ma_vd && !DANG_DI.includes(d.di?.tt), diDuoc = d => App.donPos(d) && sanDi(d);
   /* Dự án có chiều đẩy mà đang tắt: người bật được vẫn thấy đủ nút, bấm vào thì được chỉ chỗ bật */
   const dayTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('cd_du_lieu');
+  /* Nút Lên đơn lúc đẩy đơn đang tắt: chỉ giải thích. Người bật được thì chỉ chỗ bật, người khác thì nói lên đơn ở đâu và nhờ ai */
+  const lenTat = () => !!App.dayKhai?.() && !App.dayBat() && App.co('don_tao');
+  const giaiLenTat = () => dayTat() ? App.dayDangTat('Lên đơn') : App.modal({ tieuDe: 'Lên đơn', rong: 'nho', than: html`<p>Dự án này chưa bật đẩy đơn sang ${App.meta.don_ngoai.ten}, nên chưa lên đơn ở CRM được.</p><p>Lúc này bạn lên đơn ở ${App.meta.don_ngoai.ten}, CRM tự lấy về sau ít phút. Muốn lên ngay tại đây thì nhờ quản lý bật ở màn Đồng bộ POS.</p>` });
   /* Nhà mạng theo đầu số, để chọn đúng sim gọi nội mạng */
   const goiAi = d => ({ ten: d.name || d.receiver, id: d.customer_id, dnc: d.dnc });
   /* Cùng cách hiểu với bộ lọc "Chưa thu" ở máy chủ: chuyển khoản chưa vào, hoặc COD đã giao mà chưa thu về */
@@ -407,7 +410,7 @@
               : trong(loc.khach ? 'Khách chưa có đơn nào' : 'Chưa có đơn nào', App.lenDon() ? `Bấm Lên đơn để tạo đơn đầu tiên.${App.dayBat() ? ` Đơn lên ở ${App.meta.don_ngoai.ten} cũng tự hiện ở đây.` : ''}` : App.meta.don_ngoai ? `Đơn lên ở ${App.meta.don_ngoai.ten} sẽ tự hiện ở đây.` : '');
         ve($('[data-cho-pt]', el), ds.length ? phanTrang({ tong: d.tong, trang: loc.trang, moi: loc.moi }) : '');
         const thXep = (k, ten) => html`<button type="button" class="don-xep" data-xep="${k}" aria-pressed="${String(loc.xep === k)}" title="Bấm để xếp">${ten}<i aria-hidden="true">${loc.xep === k ? loc.giam === '0' ? '▲' : '▼' : ''}</i></button>`, xepDuoc = !!lm;
-        ve($('.don-kq', el), html`<div class="bang the">${ds.length ? html`<table><thead><tr><th>${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon-trang aria-label="Chọn cả trang"></label>` : ''}Khách${xepDuoc ? html` <span class="don-th-phu">${thXep('so_don', 'Số đơn')}</span>` : ''}</th><th>Sản phẩm</th><th class="don-nguon">Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">${xepDuoc ? html`${thXep('cod', 'Thu COD')} <span class="don-th-phu">${thXep('tien', 'Tổng đơn')}</span>` : 'Thu COD'}</th><th>${xepDuoc ? thXep('di', 'Giao hàng') : 'Giao hàng'}</th><th>Trạng thái</th><th class="don-goi-o">Gọi xác nhận</th><th class="don-nv">Sale chốt</th><th>${App.dayKhai?.() ? 'Đẩy đơn' : html`<span class="an-chu">Việc tiếp theo</span>`}</th></tr></thead>
+        ve($('.don-kq', el), html`<div class="bang the">${ds.length ? html`<table><thead><tr><th>${coLoat() ? html`<label class="don-chon"><input type="checkbox" data-chon-trang aria-label="Chọn cả trang"></label>` : ''}Khách${xepDuoc ? html` <span class="don-th-phu">${thXep('so_don', 'Số đơn')}</span>` : ''}</th><th>Sản phẩm</th><th class="don-nguon">Nguồn</th><th class="don-hoan-o">Tỷ lệ hoàn</th><th class="phai-chu">${xepDuoc ? html`${thXep('cod', 'Thu COD')}` : 'Thu COD'}</th><th>${xepDuoc ? thXep('di', 'Giao hàng') : 'Giao hàng'}</th><th>Trạng thái</th><th class="don-goi-o">Gọi xác nhận</th><th class="don-nv">Sale chốt</th><th>${App.dayKhai?.() ? 'Đẩy đơn' : html`<span class="an-chu">Việc tiếp theo</span>`}</th></tr></thead>
           <tbody>${ds.map(dong)}</tbody></table>` : rong}</div>`);
         /* Cột không đơn nào có dữ liệu (dự án chưa nối POS) thì ẩn cho gọn */
         el.classList.toggle('khong-hoan', !ds.some(d => d.ty_le_hoan || d.pos)); el.classList.toggle('khong-goi', !ds.some(d => d.goi)); el.classList.toggle('khong-nguon', !ds.some(d => d.kenh && d.kenh !== 'chua_ro' || d.page_ten || d.quang_cao || d.cua_hang)); el.classList.toggle('khong-sale', !coNV && !ds.some(d => d.sale_chot));
@@ -430,7 +433,7 @@
       /* ---- Chọn nhiều đơn ---- */
       const veLoat = () => {
         const n = chonDon.size, bat = n > 0 || chonNhieu, caTrang = ds.length > 0 && ds.every(d => chonDon.has(d.id)), tao = App.lenDon();
-        el.classList.toggle('dang-chon', bat);
+        el.classList.toggle('dang-chon', bat); el.classList.toggle('thieu-hang', !$('.don-viec', el).offsetHeight && !$('.cho-pt', el).offsetHeight); /* không có hàng lọc nhanh để thay chỗ thì thanh đứng riêng một hàng */
         for (const i of $$('[data-chon]', el)) { const r = i.closest('tr'); i.checked = chonDon.has(+r.dataset.id); r.classList.toggle('duoc-chon', i.checked); }
         const c = $('[data-chon-trang]', el); if (c) { c.checked = caTrang; c.indeterminate = n > 0 && !caTrang; }
         const nut = v => html`<button type="button" class="nut be" data-loat="${v}" ${n ? '' : 'disabled'}>${icon(HINH_LOAT[v])}<span>${TEN_LOAT[v]}</span></button>`;
@@ -464,17 +467,18 @@
       const veKyMac = () => { if (loc.khach) return { ky: 'het', tu: '', den: '' }; const [k, tu, den] = ky.doc({}); return { ky: k, tu, den }; };
       /* Trễ hẹn, chưa thu là việc phải xử lý nên bấm vào là xem ở mọi ngày; bấm lần nữa thì về Hôm nay */
       const locMoi = k => loc.loc === k ? { loc: '', trang: 1, ...veKyMac() } : { loc: k, status: '', q: '', ky: 'het', tu: '', den: '', trang: 1, ...Object.fromEntries(PHU.map(p => [p, ''])) };
-      const nutLen = App.lenDon() ? html`<button type="button" class="nut chinh don-len" data-tao aria-label="Lên đơn">${icon('them')}<span>Lên đơn</span></button>` : '';
-      ve(el, html`<div class="dau"><h1>Đơn hàng</h1><div class="don-dt"></div>${loc.khach || dienThoai() ? '' : gapDon.nut()}${nutLen}</div>
+      const nutLen = App.lenDon() ? html`<button type="button" class="nut chinh don-len" data-tao aria-label="Lên đơn">${icon('them')}<span>Lên đơn</span></button>` : lenTat() ? html`<button type="button" class="nut don-len" data-len-tat aria-label="Lên đơn">${icon('them')}<span>Lên đơn</span></button>` : '';
+      ve(el, html`<div class="dau"><h1>Đơn hàng</h1><div class="don-dt"></div>${nutLen}${loc.khach || dienThoai() ? '' : gapDon.nut()}</div>
         <div class="khoi don-loc"><div class="don-ky"></div><span class="don-theo"></span>${loc.khach ? '' : html`<div class="don-tim-o">${icon('tim')}<input type="search" name="q" class="don-tim" value="${loc.q}" placeholder="Tên, SĐT, mã đơn" title="Tìm trong đơn của mọi ngày" aria-label="Tìm đơn ở mọi ngày" enterkeyhint="search"></div>`}<span class="don-chinh"></span><button type="button" class="nut don-nut-them" data-them-loc aria-label="Lọc đơn hàng" aria-haspopup="dialog" aria-expanded="false"></button><div class="don-them" role="dialog" aria-label="Thêm điều kiện lọc" popover="auto"></div><div class="don-dang"></div></div>
         <div class="don-hinh"></div>
-        <div class="don-thanh"><div class="don-chay" role="group" aria-label="Trạng thái đơn"></div>${loc.khach || !dienThoai() ? '' : gapDon.nut()}<div class="don-cho"></div><div class="don-viec" role="group" aria-label="Lọc nhanh việc cần làm"></div><div class="cho-pt" data-cho-pt></div><div class="don-loat" role="toolbar" aria-label="Xử lý các đơn đã chọn"></div></div>
+        <div class="don-thanh"><div class="don-chay" role="group" aria-label="Trạng thái đơn"></div>${loc.khach || !dienThoai() ? '' : gapDon.nut()}<div class="don-cho"></div><div class="don-viec" role="group" aria-label="Lọc nhanh việc cần làm"></div><div class="cho-pt" data-cho-pt></div></div>
+        <div class="don-loat" role="toolbar" aria-label="Xử lý các đơn đã chọn"></div>
         <div class="don-bao" role="status"></div>
         <div class="don-kq"></div>`);
       el.classList.toggle('di-day', !!App.dayKhai?.());
       veKy();
       await tai();
-      if (khach) { ve($('.dau', el), html`<div class="don-ten-khach"><h1>Đơn hàng của ${khach.name}</h1><b class="don-gon">${khach.name}</b></div><div class="don-dt"></div><a class="nut" href="#don?ky=het">Xem mọi đơn</a>${nutLen}`); veNhanh(cuoi); }
+      if (khach) { ve($('.dau', el), html`<div class="don-ten-khach"><h1>Đơn hàng của ${khach.name}</h1><b class="don-gon">${khach.name}</b></div><div class="don-dt"></div>${nutLen}<a class="nut" href="#don?ky=het">Xem mọi đơn</a>`); veNhanh(cuoi); }
 
       const cua = n => ds.find(d => d.id === +n.closest('tr').dataset.id);
       const oTimDon = $('.don-tim', el);
@@ -518,7 +522,7 @@
       on(el, 'click', '[data-trang]', async b => { await doi({ trang: +b.dataset.trang }); $('.don-thanh', el).scrollIntoView({ block: 'start' }); });
       on(el, 'change', '[name=moi]', s => doi({ moi: +s.value }));
       on(el, 'click', '[data-thu-lai]', () => doi({ trang: loc.trang }, false));
-      on(el, 'click', '[data-tao]', () => App.taoDon(khach));
+      on(el, 'click', '[data-tao]', () => App.taoDon(khach)); on(el, 'click', '[data-len-tat]', giaiLenTat);
       const danhDau = (d, co) => { if (co) { if (chonDon.size >= 500) App.toast('Mỗi lượt tối đa 500 đơn', 'loi'); else chonDon.set(d.id, d.status); } else chonDon.delete(d.id); veLoat(); };
       on(el, 'change', '[data-chon]', i => danhDau(cua(i), i.checked));
       on(el, 'change', '[data-chon-trang]', i => { chonDon.clear(); if (i.checked) for (const d of ds) chonDon.set(d.id, d.status); veLoat(); });

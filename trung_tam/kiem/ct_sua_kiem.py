@@ -54,7 +54,7 @@ with May(8769) as m:
     kt('kế hoạch đã đổi so với bản đang đọc thì không duyệt được', [q.post(KE, {'dau': v})[0] for v in ('cu', None)] == [409] * 2 and q.get(D + '?tt=hang')[1]['tong'] == truoc)
     g = q.post(KE, {'dau': kh['dau']})
     hang = [x for x in q.get(D + '?tt=hang&moi=50')[1]['ds'] if x['id'] in g[1]['ids']]
-    kt('duyệt một lần, đủ các đợt vào ngăn Chờ gọi Claude, đúng thứ tự', g[0] == 200 and [x['hoi'] for x in hang] == [x['chu'] for x in dot], g)
+    kt('duyệt một lần, đủ các đợt vào ngăn Chờ đội nhận, đúng thứ tự', g[0] == 200 and [x['hoi'] for x in hang] == [x['chu'] for x in dot], g)
     kt('duyệt lần nữa thì từ chối, không tạo trùng', q.post(KE, {'dau': kh['dau']})[0] == 409 and q.get(D + '?tt=hang')[1]['tong'] == truoc + len(dot))
     kt('màn biết từng đợt đang ở đâu', {k: v['tt'] for k, v in q.get(KE)[1]['da'].items()} == {x['ma']: 'hang' for x in dot})
     q.post(D, {'viec': 'dat', 'ids': g[1]['ids'], 'tt': 'loai'})
@@ -66,7 +66,7 @@ with May(8769) as m:
     la = [xem(q, *x)[0] for x in (('cn', 'tt|x'), ('cn', 'x'), ('da', '../x'), ('phep', 'lap'), ('tep', 'trung_tam/nen.py'), ('o', 'tt/api'))]
     kt('mục lạ thì từ chối; tệp, nhóm, ô không còn đường giao lẻ', la == [404] * 3 + [400] * 3, la)
     g = q.post(A + '/sua', than)
-    kt('giao xong có mã, vào thẳng ngăn Chờ gọi Claude, báo chưa có khóa đọc', g[0] == 200 and g[1]['khoa_doc'] is False and any(x['id'] == g[1]['id'] for x in q.get(D + '?tt=hang&moi=50')[1]['ds']), g)
+    kt('giao xong có mã, vào thẳng ngăn Chờ đội nhận, báo chưa có khóa đọc', g[0] == 200 and g[1]['khoa_doc'] is False and any(x['id'] == g[1]['id'] for x in q.get(D + '?tt=hang&moi=50')[1]['ds']), g)
     lai = q.post(A + '/sua', than)
     kt('giao lần nữa thì báo mã cũ', lai[0] == 409 and g[1]['ma'] in lai[1]['loi'], lai)
     kt('màn biết mục nào đã giao', q.get(A + '/sua')[1]['da']['cn:' + muc]['ma'] == g[1]['ma'])

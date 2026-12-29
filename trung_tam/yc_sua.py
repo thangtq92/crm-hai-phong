@@ -53,7 +53,7 @@ def them(uid, hoi, uu, tt, dau='tay', tieu='', loai=''):
 
 
 def sua(uid, i, hoi, uu, tieu=None, loai=None):
-    """Đổi chữ của việc đã gửi Claude thì việc đó về lại hàng chờ, vì lệnh đã gửi mang câu cũ."""
+    """Đổi chữ của việc đã giao đội thì việc đó về lại hàng chờ, vì lệnh đã gửi mang câu cũ."""
     with ghi() as d:
         r = one(d.execute("SELECT id,khoa,nguon,hoi,tt,tieu,loai FROM yc_muc WHERE id=? AND tt<>'xoa'", (i,)))
         if not r:
@@ -62,7 +62,7 @@ def sua(uid, i, hoi, uu, tieu=None, loai=None):
             raise Loi('Việc này đã xong, không sửa được. Hãy thêm yêu cầu mới')
         tieu = (r['tieu'] if hoi.startswith(r['tieu']) else '') if tieu is None else tieu
         luc, doi, ve_hang = bay_gio(), hoi != r['hoi'], hoi != r['hoi'] and r['tt'] == 'gui'
-        d.execute("UPDATE yc_muc SET hoi=?,uu=?,tieu=?,loai=?,sua=CASE WHEN ? THEN ? ELSE sua END,tt=CASE WHEN ? THEN 'hang' ELSE tt END,gui=CASE WHEN ? THEN '' ELSE gui END WHERE id=?", (hoi, uu, tieu, r['loai'] if loai is None else loai, doi, luc, ve_hang, ve_hang, i))
+        d.execute("UPDATE yc_muc SET hoi=?,uu=?,tieu=?,loai=?,sua=CASE WHEN ? THEN ? ELSE sua END,tt=CASE WHEN ? THEN 'hang' ELSE tt END,gui=CASE WHEN ? THEN '' ELSE gui END,phien=CASE WHEN ? THEN '' ELSE phien END WHERE id=?", (hoi, uu, tieu, r['loai'] if loai is None else loai, doi, luc, ve_hang, ve_hang, ve_hang, i))
         if ve_hang:
             G.ghi_doi(d, [r], 'hang', uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f'Sửa {Y.ma(i)}, mức {Y.UU[uu]}')
@@ -86,7 +86,7 @@ def xoa(uid, ids):
             if r['khoa'].startswith('tay:'):
                 d.execute('DELETE FROM yc_muc WHERE id=?', (r['id'],))
             else:
-                d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))
+                d.execute("UPDATE yc_muc SET tt='xoa',hoi='',tieu='',ly='',gui='',phien='',doi=?,doi_boi=? WHERE id=?", (luc, uid, r['id']))
         G.ghi_doi(d, ds, 'xoa', uid, luc)
         A.bo_theo_muc(d, [r['khoa'] for r in ds])
         nhat_ky(uid, 'Sổ yêu cầu', 'Xóa ' + ', '.join(Y.ma(r['id']) for r in ds))

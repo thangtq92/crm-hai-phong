@@ -31,7 +31,7 @@ Việc hôm nay: <mô tả việc, mã YC nếu có>.
 
 Tên việc viết thường, không dấu, nối bằng gạch ngang, ví dụ `viec/lc-loc-don-hang`. Mỗi nhánh một việc, cố gộp trong một hai ngày. Nhánh để lâu thì càng khó ghép.
 
-Việc cần nhiều người cùng làm thì gõ `/doi-ky-thuat <việc>`: Claude tự chia cho đội 9 agent, việc nhỏ thì tự làm.
+Việc cần nhiều người cùng làm thì gõ `/doi-ky-thuat <việc>`: Claude tự chia cho đội 10 agent, việc nhỏ thì tự làm.
 
 ## Việc nào được làm ngay
 
