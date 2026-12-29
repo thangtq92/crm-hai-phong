@@ -86,6 +86,8 @@ Nối Page, bật lấy tin và cho phép trả lời ở nút [[Cài đặt]] n
 
 AI đang tắt sẵn. Người có quyền [[Sao lưu, dữ liệu mẫu]] mở [[Cài đặt]], phần [[AI đọc tin, soạn đơn]], dán khóa Claude, bấm Lưu rồi gạt công tắc sang [[Đang bật]]. Bật lên là nội dung chat được gửi sang Claude để đọc; CRM che tên, số điện thoại, địa chỉ trước khi gửi nhưng cách viết lạ có thể lọt.
 
+Đang bật mà khóa hỏng hay hết tiền thì AI tự tắt. Người có quyền trên thấy dải báo ở đầu màn, bấm [[Ẩn]] để đóng. Lý do vẫn nằm trong [[Cài đặt]].
+
 Cũng trong phần đó, mở [[Câu AI soạn được dùng tới đâu]] để xem bao nhiêu câu được gửi nguyên, sửa rồi gửi hoặc bỏ, khách hỏi lại bao nhiêu và tiền AI mỗi đơn chốt. Dưới {{loi/crm/nguon/ai_soan.py:DU_CAU}} câu thì màn ghi Chưa đủ số.
 :::
 

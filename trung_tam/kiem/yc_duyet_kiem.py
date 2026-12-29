@@ -4,6 +4,7 @@ import os
 import re
 import sqlite3
 import sys
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +77,25 @@ with May(8742) as m:
         kt('Google trả trống thì không xóa gì', False)
     except Y.Loi:
         kt('Google trả trống thì không xóa gì', q.get(D)[1]['dem']['moi'] == them + 1)
+
+    # ---------- Tự lấy theo giờ ----------
+    from trung_tam import yc_tu_gom as T
+    anh, nk = [], lambda: c.execute("SELECT COUNT(*) FROM nhat_ky WHERE viec='Sổ yêu cầu'").fetchone()[0]  # noqa: E731
+    Y.A.chay_nen = lambda khoi: anh.append(1)
+    T.mot_lan()
+    r = q.get(D)[1]
+    kt('tự lấy mà tài liệu trống: danh sách còn nguyên, có câu báo và giờ', r['dem']['moi'] == them + 1 and 'không có yêu cầu nào' in T.tinh_trang()['cau'] and T.tinh_trang()['luc'], T.tinh_trang())
+    Y.NOI_THU, n = lambda: 'Câu khác hẳn', nk()
+    c.execute("UPDATE rieng SET gia_tri='2026-01-01T00:00:00' WHERE khoa='yc_gom'")
+    T.mot_lan()
+    kt('không có gì đổi: chỉ ghi giờ mới, không thêm nhật ký, không tải lại ảnh, hết câu báo', q.get(D)[1]['gom_luc'] > '2026-01-02' and nk() == n and not anh and T.tinh_trang() == {'cau': '', 'luc': ''})
+    Y.NOI_THU = lambda: 'Câu khác hẳn\n\nViệc vừa thêm vào tài liệu'
+    T.mot_lan()
+    kt('có câu mới thì vào Chờ duyệt, không tự duyệt, có nhật ký', q.get(D)[1]['dem']['moi'] == them + 2 and nk() == n + 1 and anh == [1])
+    Y.NOI_THU = lambda: 'Câu khác hẳn'
+    T.mot_lan()
+    kt('máy chạy thử và bài kiểm không tự gọi Google', not T.so_loi.BAN and T.khoi_tao() is None and not any(t.name == 'yc-tu-gom' for t in threading.enumerate()))
+    Y.A.chay_nen = lambda khoi: None
 
     # ---------- Lệnh ----------
     ma, r = q.post(D, {'viec': 'gui', 'ids': [i1]})

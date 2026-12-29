@@ -12,7 +12,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from crm import core, ket_noi_api
+from crm import core, ket_noi_api, khoa_ket_noi
 from crm.core import Loi, bay_gio, chuoi, cong_ngay, hom_nay, ngoai_khoa, nhat_ky, route, rows
 from crm.doanh_so import CHO_XN, TINH_TU
 from crm.nguon import cau_hinh, facebook as fb, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_ban
@@ -548,18 +548,42 @@ def _kem_chon(x, ds):
     return {'tk': sorted(({**t, 'chon': t['tien_te'] == 'VND' and goi_y(t)} for t in ds), key=lambda t: (not t['chon'], not t['chay'], t['ten']))}
 
 
+def _dang(k):
+    if not re.fullmatch(r'[A-Za-z0-9_\-|.]{40,1000}', k):
+        raise Loi('Khóa chưa đúng. Chép lại nguyên khóa Facebook, thường bắt đầu bằng EAA')
+
+
+def _luu(db, k):
+    luu_khoa(fb.NGUON, k)
+    ghi_cau_hinh(db, 'ads_that', {**cau_hinh(db, 'ads_that'), 'dung': '', 'loi': ''})
+
+
 @route('POST', GOC + '/khoa', quyen=QUYEN_NOI)
 def dat_khoa(x):
     k = str(x.body.get('khoa') or '').strip()
-    if not re.fullmatch(r'[A-Za-z0-9_\-|.]{40,1000}', k):
-        raise Loi('Khóa chưa đúng. Chép lại nguyên khóa Facebook, thường bắt đầu bằng EAA')
+    _dang(k)
     ds = _tai_khoan(k)
     if not ds:
         raise Loi('Khóa này chưa được giao tài khoản quảng cáo nào')
-    luu_khoa(fb.NGUON, k)
-    ghi_cau_hinh(x.db, 'ads_that', {**cau_hinh(x.db, 'ads_that'), 'dung': '', 'loi': ''})
+    _luu(x.db, k)
     nhat_ky(x.db, x.user['id'], 'Nối Facebook Ads', 'Lưu khóa chỉ đọc')
     return _kem_chon(x, ds)
+
+
+def _hoi_khoa(k, dang_chon):
+    """Khóa mới phải xem được đủ các tài khoản quảng cáo đang lấy số, thiếu là báo cáo hụt tiền mà không ai biết."""
+    try:
+        co = {t['id'] for t in fb.Goi(k, 12).tai_khoan()}
+    except fb.LoiFacebook as e:
+        raise Loi(e.msg) from None
+    if not co:
+        raise Loi('Khóa này chưa được giao tài khoản quảng cáo nào')
+    if thieu := [t['ten'] for t in dang_chon if t['id'] not in co]:
+        raise Loi(f"Khóa này không xem được {len(thieu)} tài khoản quảng cáo đang lấy số: {', '.join(thieu[:3])}. Giao thêm tài khoản đó cho khóa rồi làm lại")
+    return f'Xem được {len(co)} tài khoản quảng cáo', None
+
+
+khoa_ket_noi.KHAI['facebook'] = khoa_ket_noi.Muc(lambda: True, fb.NGUON, _dang, (lambda db: cau_hinh(db, 'ads_that').get('tk', []), _hoi_khoa), lambda db, k, _: _luu(db, k), lambda db: luu_khoa(fb.NGUON, ''))
 
 
 @route('GET', GOC + '/tk', quyen=QUYEN_NOI)

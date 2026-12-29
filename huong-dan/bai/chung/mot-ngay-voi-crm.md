@@ -37,6 +37,8 @@ Nút [[Chăm sau mua]] ở đầu màn có sẵn khách tới lúc nên nhắn m
 
 Menu bên trái dài quá thì bấm tên nhóm để gập bớt. Máy nhớ cho lần sau.
 
+Muốn menu rộng hay hẹp hơn thì đưa chuột tới mép phải của menu rồi kéo. Bấm đúp vào mép đó là về như cũ. Mỗi dự án nhớ một độ rộng riêng trên máy bạn đang dùng.
+
 ## Trong lúc gọi
 
 Ở mọi danh sách khách, bấm biểu tượng điện thoại sau tên hoặc bấm số để chọn gọi bằng máy, mở Zalo để gọi hoặc chép số. Máy tính và điện thoại bấm giống nhau. Khách đã từ chối liên hệ thì không có biểu tượng này.

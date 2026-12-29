@@ -9,12 +9,14 @@ python -X utf8 -B huong-dan/dung.py den <số bản>   ghi nhận đã đọc l�
 """
 import hashlib
 import html
+import itertools
 import json
 import os
 import re
 import shutil
 import sys
 
+import bang_quyen
 import doc_ma
 import viet
 
@@ -102,21 +104,37 @@ def anh(ten):
     return {**json.loads(doc(p + '.json')), 'tep': f'{ten}-{dau}.jpg', 'goc': p + '.jpg'}
 
 
+def danh_so(than, so):
+    """Đánh số mục trong bài lúc dựng: bài 1.2 có mục 1.2.1, 1.2.2... Giữ nguyên id để link cũ còn mở đúng. Mục lục lấy lại số từ đây (muc_cua) nên luôn khớp."""
+    dem = itertools.count(1)
+    return re.sub(r'<h2 id="([^"]+)">(.*?)</h2>', lambda m: f'<h2 id="{m[1]}"><i class="so-muc">{so}.{next(dem)}</i> <span>{m[2]}</span></h2>', than)
+
+
+def muc_cua(than):
+    """[(id, số, tên)] của các mục trong bài đã đánh số."""
+    return re.findall(r'<h2 id="([^"]+)"><i class="so-muc">([\d.]+)</i> <span>(.*?)</span></h2>', than)
+
+
+def nut_muc(muc):
+    return ''.join(f'<li><a href="#{k}"><i>{so}</i> <span>{t}</span></a></li>' for k, so, t in muc)
+
+
 def soan(b, bai, loi):
     """HTML của một bài. Số {{...}} đọc từ mã, tên nút [[...]] phải có thật trong các tệp bài đã khai."""
     chu_man = '\n'.join(doc(os.path.join(GOC, t)) for t in b['tep']) + '\n'.join(t for _, t in b['man'])
 
     def so(m):
         try:
-            return doc_ma.gia_tri(GOC, m[1].strip())
-        except (KeyError, IndexError, OSError, ValueError) as e:
+            k = m[1].strip()
+            return bang_quyen.bang(GOC, k[6:]) if k.startswith('quyen:') else doc_ma.gia_tri(GOC, k)
+        except (KeyError, IndexError, OSError, TypeError, ValueError) as e:
             loi.append(f'{b["ma"]}: không đọc được {m[0]} ({e})')
             return '?'
     chu = re.sub(r'\{\{(.+?)\}\}', so, b['chu'])
     loi.extend(f'{b["ma"]}: phần mềm không còn chữ "{x}" trong các tệp đã khai' for x in dict.fromkeys(re.findall(r'\[\[(.+?)\]\]', chu)) if x not in chu_man)
     loi.extend(f'{b["ma"]}: liên kết tới bài không có: {x}' for x in re.findall(r'\]\(([\w-]+)\)', chu) if x not in bai)
     try:
-        return viet.html_cua(chu, anh)
+        return danh_so(viet.html_cua(chu, anh), b['so'])
     except ValueError as e:
         loi.append(f'{b["ma"]}: {e}')
         return ''
@@ -155,7 +173,7 @@ def muc_ben(ch, bai, co, nay='', muc=()):
     e = html.escape
 
     def nhanh(x):
-        trong = '<ul class="phan">' + ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in muc) + '</ul>' if x == nay and len(muc) > 1 else ''
+        trong = f'<ul class="phan{" hai-so" if len(muc) > 9 else ""}">{nut_muc(muc)}</ul>' if x == nay and len(muc) > 1 else ''
         return f'<li><a href="{x}.html"{" aria-current=page" if x == nay else ""}><i>{bai[x]["so"]}</i><span>{e(bai[x]["ten"])}</span></a>{trong}</li>'
     cay = ''.join(ten_nhom(i, n, 'h2') + ''.join(f'<details class="nhanh" data-chuong="{c["so"]}"{" open" if nay in c["bai"] else ""}><summary><i>{c["so"]}</i><span>{e(c["ten"])}</span></summary><ul>{"".join(nhanh(x) for x in c["bai"] if x in co)}</ul></details>' for c in ds)
                   for i, n, ds in cac_nhom(ch, co))
@@ -165,13 +183,13 @@ def muc_ben(ch, bai, co, nay='', muc=()):
 def trang_bai(ch, bai, co, b, than):
     e, thu = html.escape, [x for c in ch['chuong'] for x in c['bai'] if x in co]
     i, (nhom, chuong) = thu.index(b['ma']), next((n, c) for n in ch['nhom'] for c in n['chuong'] if b['ma'] in c['bai'])
-    muc = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', than)
+    muc = muc_cua(than)
     tiep = [x for x in b['tiep'] if x in co] or thu[i + 1:i + 2]
     o_man = f'<div><dt>Làm ở màn</dt><dd>{", ".join(e(t) for _, t in b["man"])}</dd></div>' if b['man'] else ''
     return trang(ch, f'{b["ten"]} · {ch["ten"]}', b['tom'], f'''<div class="khung">{muc_ben(ch, bai, co, b['ma'], muc)}<main id="noi-dung"><p class="duong"><a href="index.html">Trang đầu</a> / {e(nhom['ten'])} / {chuong['so']}. {e(chuong['ten'])}</p>
 <h1><span class="so-bai">{b['so']}</span> {e(b['ten'])}</h1><p class="hoi">{e(b['hoi'])}</p><p class="tom">{e(b['tom'])}</p>{'<p class="nhap">Bài đang soạn, chưa công khai.</p>' if b['tt'] == 'nhap' else ''}
 <dl class="cho-ai"><div><dt>Dành cho</dt><dd>{", ".join(AI[x] for x in b['ai'])}</dd></div>{o_man}</dl>
-{'<nav class="trong" aria-label="Trong bài"><ul>' + ''.join(f'<li><a href="#{k}">{t}</a></li>' for k, t in muc) + '</ul></nav>' if len(muc) > 2 else ''}
+{'<nav class="trong" aria-label="Trong bài"><ul>' + nut_muc(muc) + '</ul></nav>' if len(muc) > 2 else ''}
 <article>{than}</article>{'<section class="tiep"><h2>Đọc tiếp</h2>' + ''.join(f'<a href="{x}.html"><b>{e(bai[x]["ten"])}</b><span>{e(bai[x]["hoi"])}</span></a>' for x in tiep) + '</section>' if tiep else ''}</main></div>''', b['ma'] + '.html', 'bai')
 
 

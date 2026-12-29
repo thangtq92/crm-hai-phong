@@ -7,6 +7,8 @@ on:
     branches: ['viec/**', main]
     paths-ignore: ['*.md']  # chỉ đổi ghi chú ở gốc kho (ví dụ lịch sử Golive) thì khỏi chạy
   workflow_dispatch:
+  schedule:  # mỗi đêm 2:23 giờ Việt Nam kiểm lại bản ở main từ đầu, kể cả thử tấn công và quét lộ khóa: ngày không ai đẩy mã vẫn được soi. Hỏng thì GitHub gửi thư cho người sửa lịch này sau cùng
+    - cron: '23 19 * * *'
 
 permissions:
   contents: read

@@ -1,0 +1,72 @@
+[
+ {
+  "phien": "Cloud 30/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-3012-trang-thai-ban-hang",
+  "luc": "2026-12-30T00:50",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "tt": "cho_len",
+  "hoi": "Việc nào xong rồi hoặc trùng thì cập nhật đúng trạng thái. Phần bán hàng.",
+  "ket_qua": "Ba việc đã có từ các bản trước: bàn giao cuối ca, mức giảm còn lãi cho hàng chậm bán, nút Lên đơn ở đầu màn Đơn hàng.",
+  "loai_vd": "",
+  "van_de": "Làm xong mà sổ không ghi mã yêu cầu nên việc vẫn nằm ở Chờ đội nhận.",
+  "giai_phap": "Ghi mã yêu cầu vào sổ. Mức giảm chỉ đúng khi đã khai giá vốn.",
+  "duyet": [
+   "YC-29",
+   "YC-60",
+   "YC-112"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu yêu cầu với mã",
+    "luc": "2026-12-30T00:50"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-3012-trang-thai-dich-vu",
+  "luc": "2026-12-30T00:50",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "tt": "cho_len",
+  "hoi": "Việc nào xong rồi hoặc trùng thì cập nhật đúng trạng thái. Phần dự án dịch vụ.",
+  "ket_qua": "Mười một việc đã có từ bản 3.99 tới 4.6: thu tiền theo hợp đồng, dữ liệu mẫu, báo cáo và kế hoạch theo kỳ, thay bảng Lark, lịch sử duyệt, ba cách xem kế hoạch.",
+  "loai_vd": "",
+  "van_de": "Dòng cũ trong sổ không ghi mã yêu cầu. Nửa sau của YC-32 về Phòng Media trùng YC-90.",
+  "giai_phap": "Ghi mã yêu cầu vào sổ. Phần Phòng Media theo dõi tiếp ở YC-90. Nối với Lark là nhập từ tệp, không tự đồng bộ.",
+  "duyet": [
+   "YC-32",
+   "YC-92",
+   "YC-93",
+   "YC-94",
+   "YC-95",
+   "YC-96",
+   "YC-97",
+   "YC-106",
+   "YC-107",
+   "YC-108",
+   "YC-109"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu yêu cầu với mã",
+    "luc": "2026-12-30T00:50"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

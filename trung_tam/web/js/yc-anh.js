@@ -26,7 +26,7 @@ const ycTaiAnh = async ds => {
   }
 };
 
-/* Bấm dòng thì mở hộp chi tiết, bấm ảnh thì xem lớn. chiTiet(nút) trả { tieuDe, noi: { yc } hoặc { so }, than } */
+/* ds: mảng theo số dòng, hoặc {id: mục} khi bảng tự đổi dòng. Bấm dòng thì mở hộp chi tiết, bấm ảnh thì xem lớn. chiTiet(nút) trả { tieuDe, noi: { yc } hoặc { so }, than } */
 const ycGanAnh = (el, ds, chiTiet) => {
   on(el, 'click', '[data-xem]', b => { const [i, k] = b.dataset.xem.split('.').map(Number); ycXemAnh(ds[i].anh, k); });
   on(el, 'click', '[data-mo]', b => App.lam(b, async () => {
@@ -41,5 +41,5 @@ const ycGanAnh = (el, ds, chiTiet) => {
       },
       luu: async () => { const t = await o.lay(); if (t.anh.length) { await api.post(YCA + '/sua', { viec: 'them', ...c.noi, anh: t.anh }); App.toast(`Đã thêm ${t.anh.length} ảnh`); App.lamMoi(); } } });
   }));
-  setTimeout(() => ycNen(el, ds), 1000); // lúc này khung chưa gắn vào trang, chờ màn hiện xong đã
+  setTimeout(() => ycNen(el, Object.values(ds)), 1000); // lúc này khung chưa gắn vào trang, chờ màn hiện xong đã
 };

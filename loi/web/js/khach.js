@@ -37,7 +37,7 @@
     <td class="khach-o-tt">${nhanTT(c.status)}${c.de_so_luc ? html`<small class="khach-de-so so">Để lại số ${fmt.ngayNgan(c.de_so_luc)}</small>` : ''}</td>
     ${hoSo.oNhom() ? html`<td class="khach-o-nhom">${oNhom(c)}</td>` : ''}
     <td class="khach-o-viec">${oViec(c)}</td>
-    ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="khach-nv">${ddNV(c.owner_id)}<span class="cat" title="${c.owner_name}">${c.owner_name}</span></div>` : html`<span class="khach-thieu">${icon('nguoi')}Chưa giao</span>`}</td>` : ''}
+    ${het ? html`<td class="khach-o-nv">${c.owner_id ? html`<div class="khach-nv">${ddNV(c.owner_id)}<span class="cat ten-nguoi" title="${c.owner_name}">${c.owner_name}</span></div>` : html`<span class="khach-thieu">${icon('nguoi')}Chưa giao</span>`}</td>` : ''}
     <td class="khach-o-tien so">${c.so_don ? html`<b>${fmt.tien(c.gia_tri)}</b><small>${c.so_don} đơn</small><span class="khach-vach" aria-hidden="true"><i style="width:${BD.phan(c.gia_tri, max).toFixed(1)}%"></i></span>` : html`<span class="mo">–</span>`}</td></tr>`;
 
   App.page('khach', {

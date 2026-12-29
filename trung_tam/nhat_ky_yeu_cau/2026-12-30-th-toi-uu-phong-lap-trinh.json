@@ -8,12 +8,12 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "vuong",
   "hoi": "Truy cập màn Phòng Lập Trình và tối ưu các cấu trúc mã cho sạch, nhẹ và mượt hơn.",
-  "ket_qua": "Đang làm hai phần: phòng 3D ngừng vẽ khi khuất màn hình, và tách gói tải riêng cho nhóm Phòng Lập Trình. Chỉ sửa pl-san.js, vp-san.js, tep.py và bài kiểm mới.",
-  "van_de": "Vùng Trung tâm do lc giữ. Người dùng trả lời ok khi được hỏi việc đã được chủ dự án duyệt chưa, chưa có mã YC. Phiên cloud bị cửa CRM từ chối nên chưa xem được màn thật.",
+  "ket_qua": "Đã làm xong và thử trên trình duyệt, khổ máy tính và điện thoại. Phòng 3D cuộn khuất thì ngừng vẽ: 210 lượt vẽ trong 1,5 giây còn 0, cuộn lại thì chạy tiếp. Gói màn Hệ thống nhẹ từ 89 KB còn 32 KB, phần Phòng Lập Trình tách ra gói riêng 58 KB. Tài khoản chủ vẫn tải ngầm cả hai gói. Chưa gộp vào main.",
+  "van_de": "Vùng Trung tâm do lc giữ và việc này chưa có mã YC.",
   "loai_vd": "cho",
-  "giai_phap": "Chỉ đẩy nhánh, không gộp vào main tới khi chủ dự án xác nhận.",
+  "giai_phap": "Chủ dự án duyệt thì gộp. Chưa duyệt thì để ở nhánh.",
   "tien_trinh": [
    {
     "ten": "Đọc mã, đo mốc trước khi sửa",
@@ -21,7 +21,7 @@
    },
    {
     "ten": "Sửa và kiểm",
-    "luc": ""
+    "luc": "2026-12-30T06:27"
    },
    {
     "ten": "Lên Golive",

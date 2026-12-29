@@ -4,6 +4,7 @@ Mỗi phút một vòng (suc_khoe._vong gọi phut()). Cảnh báo chỉ mở kh
 Mức nguy mới kêu chuông Chủ hệ thống; mức nên xem chỉ hiện ở màn Sức khỏe. Thêm loại cảnh báo: thêm vào xet()."""
 import collections
 import datetime as dt
+import glob
 import hashlib
 import http.client
 import json
@@ -203,6 +204,7 @@ def dau_ma():
 
 
 _ma_dau, _ma_sai, _ma_luc = None, [], ''
+TEP_KHOA = ('bi-mat*.json', 'bi-mat*.pem', 'khoa-*.pem', 'ket-noi-sheet.json')
 
 
 def soi_ma():
@@ -210,6 +212,29 @@ def soi_ma():
     nay = dau_ma()
     _ma_dau = _ma_dau or nay
     _ma_sai, _ma_luc = sorted(k for k in nay.keys() | _ma_dau.keys() if nay.get(k) != _ma_dau.get(k)), bay_gio()
+
+
+def soi_khoa():
+    """[(nơi, tệp, vì sao)] các tệp giữ khóa đang hỏng hoặc tài khoản khác trên máy đọc được. Chỉ nói tên tệp, không bao giờ mang nội dung."""
+    ra = []
+    for g in sorted(glob.glob(os.path.join(nen.DU_LIEU, '*', ''))):
+        noi = os.path.basename(os.path.dirname(g))
+        for t in sorted({t for m in TEP_KHOA for t in glob.glob(os.path.join(g, m))}):
+            ten = os.path.basename(t)
+            try:
+                if os.name != 'nt' and ten != 'khoa-sao-luu.pem' and os.stat(t).st_mode & 0o077:  # khoa-sao-luu.pem là phần công khai, chỉ khóa được chứ không mở được
+                    ra.append((noi, ten, 'tài khoản khác trên máy chủ đọc được'))
+                with open(t, 'rb') as f:
+                    d = f.read(1_000_000)
+                if ten.endswith('.json') and not isinstance(json.loads(d), dict) or ten.endswith('.pem') and b'-----BEGIN' not in d:
+                    raise ValueError
+            except FileNotFoundError:  # vừa bỏ khóa đúng lúc soi
+                continue
+            except OSError:
+                ra.append((noi, ten, 'CRM không đọc được'))
+            except ValueError:
+                ra.append((noi, ten, 'nội dung hỏng'))
+    return ra
 
 
 # ---------- Cảnh báo ----------
@@ -253,6 +278,8 @@ def xet(c, m):
             kq[f'hong-{ma}'] = ('nguy', f'{ten.get(ma, ma)}: {hong[0].lower()}{hong[1:]}', 'Dừng nhập liệu và gọi kỹ thuật ngay.', 2)
         elif gio and ma in ten:
             them(f'sao-{ma}', 'sao', gio, f'Sao lưu {ten[ma]} chưa chạy', f'Bản gần nhất từ {gio:.0f} giờ trước.')
+    for noi, tep, vi in soi_khoa():
+        kq[f'khoa-{noi}-{tep}'] = ('nguy', f'Tệp giữ khóa của {ten.get(noi, noi)} có vấn đề', f'{tep}: {vi}. Kết nối có thể dừng. Mở Kết nối và khóa bấm Thử, hỏng thì dán lại khóa.', 2)
     if _ma_sai:
         kq['ma'] = ('nguy', f'{len(_ma_sai)} tệp mã phần mềm bị sửa', 'Không qua cập nhật bản mới: ' + ', '.join(_ma_sai[:3]), 1)
     return kq, chua

@@ -42,7 +42,7 @@ Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
 | Chat nội bộ | `trung_tam/trao_doi.py` | `trung_tam/kiem/trao_doi_kiem.py` |
 | Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
 | Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
-| Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py` |
+| Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py`, `trung_tam/yc_giao_doi.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py`, `trung_tam/kiem/yc_giao_doi_kiem.py` |
 | Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
 | Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
 

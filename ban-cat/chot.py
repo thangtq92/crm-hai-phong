@@ -107,6 +107,7 @@ bo_kiem.append(('Lộ trình phần mềm', B, r'trung_tam\kiem\lo_trinh_kiem.py
 bo_kiem.append(('Hỏi thăm giữ kín người trả lời', B, r'trung_tam\kiem\hoi_tham_kiem.py', [], 0))
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Lịch sử duyệt lệnh', B, r'trung_tam\kiem\yc_lich_su_kiem.py', [], 0))
+bo_kiem.append(('Giao việc cho đội qua lịch chạy', B, r'trung_tam\kiem\yc_giao_doi_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Sổ yêu cầu của nhân viên', B, r'trung_tam\kiem\yc_nv_kiem.py', [], 0))
 bo_kiem.append(('Phòng Claude', B, r'trung_tam\kiem\phong_claude_kiem.py', [], 0))
@@ -116,6 +117,8 @@ bo_kiem.append(('Ảnh trong Sổ yêu cầu', B, r'trung_tam\kiem\yc_anh_kiem.p
 bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('tro_ly', 'bật tắt, ca làm'), ('tro_ly_nhac', 'nhắc giữa chiều'), ('tro_ly_bao_cao', 'báo cáo cuối ngày'), ('tro_ly_hoi', 'hỏi cách dùng'))]
 bo_kiem.append(('Báo cáo sáng', B, r'trung_tam\kiem\bao_cao_sang_kiem.py', [], 0))
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
+bo_kiem.append(('Kết nối và khóa: đổi khóa từ Trung tâm', B, r'trung_tam\kiem\khoa_ket_noi_kiem.py', [], 0))
+bo_kiem.append(('Không lộ khóa trong kho mã', B, r'trung_tam\kiem\lo_khoa_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))

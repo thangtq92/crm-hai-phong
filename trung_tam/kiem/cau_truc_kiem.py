@@ -1,5 +1,6 @@
 """Kiểm tab Cấu trúc mã: đọc đúng dây nối trên một kho nhỏ dựng sẵn, soi đúng chỗ, đúng người xem, không lộ dòng mã, giao việc vào ngăn chờ duyệt.
 Chạy: python -X utf8 -B trung_tam/kiem/cau_truc_kiem.py"""
+import importlib.util
 import json
 import os
 import re
@@ -14,6 +15,11 @@ sys.path.insert(0, os.path.join(GOC, 'trung_tam'))
 import ct_phan_tich as P  # noqa: E402
 import ct_quet as Q  # noqa: E402
 
+_kh = importlib.util.spec_from_file_location('cau_truc_git', os.path.join(GOC, 'ban-cat', 'cau-truc-git.py'))
+CG = importlib.util.module_from_spec(_kh)
+_kh.loader.exec_module(CG)
+LECH = 20  # số liệu cũ quá chừng này đường thì kế hoạch tái cấu trúc báo thiếu phép kiểm oan. Để lệch ít cho các nhánh khỏi cùng sửa một tệp
+
 DAI = 'def dai():\n' + '    x = 1\n' * 90
 TRUNG = 'def tinh(a):\n    b = a + 1\n    c = b * 2\n    d = c - 3\n    e = d + 4\n    f = e * 5\n    g = f - 6\n    return g\n'
 KHO = {'loi/crm/core.py': "BANG = 'CREATE TABLE IF NOT EXISTS don(id INTEGER)'\ndef route(*a, **k):\n    return lambda f: f\n",
@@ -26,6 +32,8 @@ KHO = {'loi/crm/core.py': "BANG = 'CREATE TABLE IF NOT EXISTS don(id INTEGER)'\n
        'loi/web/js/core.js': "const veChung = () => 1;\n" + '// dòng\n' * 320, 'loi/web/js/don.js': "const GOC_DON = '/api/don';\nveChung(); api.get(GOC_DON + '/xem'); // api.get('/api/don/bo')\n"}
 with May(8768) as m:
     kt = m.kt
+    cu = set(P.doc_git().get('kiem') or ()) ^ set(CG.do_phu())
+    kt('số liệu đường nào có phép kiểm còn mới, cũ thì chạy ban-cat/cau-truc-git.py', len(cu) <= LECH, f'lệch {len(cu)} đường: {sorted(cu)[:5]}')
     with tempfile.TemporaryDirectory() as t:
         for ten, chu in KHO.items():
             os.makedirs(os.path.dirname(os.path.join(t, ten)), exist_ok=True)

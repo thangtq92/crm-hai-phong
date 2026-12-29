@@ -37,7 +37,7 @@
 .cai-dat-ct { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 90ch; font-size: 14px; overflow-wrap: anywhere; white-space: pre-line; } .cai-dat-ct.mo-het { display: block; }
 
 @media (max-width: 1180px) and (min-width: 861px) {
-  .cai-dat { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cai-dat-ben { position: static; } .cai-dat-tim { max-width: 320px; } .cai-dat-muc { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; } .cai-dat-muc > div { display: flex; } .cai-dat-muc h3 { display: none; } .cai-dat-muc a { flex: none; }
+  .cai-dat { grid-template-columns: minmax(0, 1fr); gap: 16px; } .cai-dat-ben { position: static; } .cai-dat-tim { max-width: 320px; } .cai-dat-muc { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; } .cai-dat-muc > div { display: flex; flex: none; gap: 4px; } .cai-dat-muc h3 { display: none; } .cai-dat-muc a { flex: none; }
   .cai-dat-bat-dau { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; } .cai-dat-bat-dau h3 { gap: 6px; } .cai-dat-bat-dau ol { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 }
 @media (max-width: 860px) {

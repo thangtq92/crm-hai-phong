@@ -91,6 +91,15 @@ ra['tk_get'] = [len(goi(t.ds_tk)['tk']), core.LOCK.acquire(blocking=False)]; cor
 t.chay_nen = lambda *a: True  # tự gọi lượt lấy ở dưới cho chắc thứ tự
 ra['usd'] = loi(lambda: goi(t.chon_tk, body=dict(tk=['444', '555'])))
 goi(t.chon_tk, body=dict(tk=['111', '222']))
+from crm import khoa_ket_noi as kk
+def tu_tt(**b):  # đổi khóa từ Trung tâm
+    with core.LOCK:
+        kq = kk.dat(db, dict(ma='facebook', **b), {}); db.commit(); return kq
+cu_ads = cau_hinh(db, 'ads_that')
+ghi_cau_hinh(db, 'ads_that', {**cu_ads, 'tk': cu_ads['tk'] + [dict(id='999', ten='TK cũ')]}); db.commit()
+ra['tt'] = [loi(lambda: tu_tt(viec='thu')), loi(lambda: tu_tt(viec='luu', khoa=KHOA))]
+ghi_cau_hinh(db, 'ads_that', cu_ads); db.commit()
+ra['tt'] += [tu_tt(viec='thu')['chu'], tu_tt(viec='luu', khoa=KHOA)['chu'], loi(lambda: tu_tt(viec='luu', khoa='abc')), lay_khoa('facebook') == KHOA]
 ra['lay'] = t.lay_so()
 ch = cau_hinh(db, 'ads_that'); ra['ch'] = [ch['nguon'], ch['dau'] == ng(-29), ch['cuoi'] == NAY, ch['loi']]
 from da import anh_qc
@@ -178,6 +187,7 @@ with tempfile.TemporaryDirectory() as tam:
     d = json.loads(r.stdout.strip().splitlines()[-1])
 ok('chưa có số thì báo chưa có dữ liệu', d['trong'] == {'co_du_lieu': False} and d['ng0'] == '', d['trong'])
 ok('khóa sai dạng, chưa nối, phần lạ đều báo rõ', all(d['sai']) and len(set(d['sai'])) == 3, d['sai'])
+ok('đổi khóa từ Trung tâm: thiếu tài khoản đang lấy số thì báo tên và không lưu, đủ thì lưu', 'TK cũ' in d['tt'][0] and 'TK cũ' in d['tt'][1] and 'tài khoản' in d['tt'][2] and d['tt'][3] == d['tt'][2] and 'EAA' in d['tt'][4] and d['tt'][5], d['tt'])
 ok('khóa hết hạn thì không lưu, câu lỗi không lộ khóa', 'hết hạn' in d['het'] and 'xxx' not in d['het'] and d['het_luu'] == '', d['het'])
 ok('gợi ý sẵn tài khoản Msmile tiền Việt', [(t['id'], t['chon']) for t in d['tk']] == [('111', True), ('222', True), ('333', False), ('444', False)], d['tk'])
 ok('mở lại danh sách tài khoản sau khi đã có khóa', d['tk_get'] == [4, True], d['tk_get'])

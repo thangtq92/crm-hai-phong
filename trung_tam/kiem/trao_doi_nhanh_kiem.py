@@ -192,5 +192,11 @@ with May(8993) as m:
     with open(os.path.join(os.path.dirname(web), 'css', 'trao-doi.css'), encoding='utf-8') as f:
         dai = next((i for i in re.findall(r'([^{}]*)\{[^}]*overflow-wrap: anywhere[^}]*\}', f.read()) if '.cnb-mo-dau' in i), '')
     kt('tên nhóm, mô tả, tin là một chữ liền dài: không tràn ngang', all(k in dai for k in ('.cnb-the', '.cnb-tt-dau', '.cnb-chon-ds label', 'header h2')), dai)
+    doc_ = lambda *d: open(os.path.join(os.path.dirname(web), *d), encoding='utf-8').read()  # noqa: E731
+    luat = [re.search(r'^\.ten-nhanh \{[^}]*\}', doc_('css', t), re.M) for t in ('trao-doi.css', 'trung-tam.css')]
+    kt('YC-16: màn chat tự tải phần tên hiện ngay, có kiểu dáng cả khi mở trong dự án', "taiJs('/tt/js/ten-nhanh.js')" in doc_('js', 'trao-doi-cu-chi.js') and all(luat) and luat[0][0] == luat[1][0])
+    kt('YC-16: thanh nút cạnh tin nằm trong vùng tên hiện ngay, chạm giữ không hiện tên', "CHUOT = '.cnb-cong'" in doc_('js', 'ten-nhanh.js') and '!x?.closest(CHUOT) && hien(x)' in doc_('js', 'ten-nhanh.js'))
+    thanh = re.search(r'const nutTin = .*', doc_('js', 'trao-doi-ve.js'))[0]
+    kt('YC-16: nút nào trên thanh cũng có tên', thanh.count('<button') == thanh.count(' title="') == thanh.count(' aria-label="') - 1, thanh)
     with open(os.path.join(web, 'trao-doi-cu-chi.js'), encoding='utf-8') as f:
         kt('mở chủ đề làm cột tin hẹp lại: thanh nút cạnh tin được canh lại', re.search(r'new ResizeObserver\(.*canhCong\(\{ target: h \}\)', f.read()))

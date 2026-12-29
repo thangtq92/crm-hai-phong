@@ -1,4 +1,5 @@
 """Bài kiểm của bộ dựng tài liệu: python -X utf8 -B huong-dan/kiem.py. Chép ra thư mục tạm rồi phá thử, không đụng bài thật."""
+import html
 import json
 import os
 import re
@@ -6,6 +7,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+import bang_quyen
+import viet
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.dirname(DAY)
@@ -79,6 +83,16 @@ def main():
             noi = json.load(f)
         dat('mọi màn có nút Hướng dẫn mở được bài', 'Màn chưa nối' not in chay('soat')[1] and all(os.path.isfile(os.path.join(tc, x[0] + '.html')) for x in noi.values()), chay('soat')[1][:300])
         dat('chỉ bản trong CRM có lối về CRM', open(os.path.join(tc, 'index.html'), encoding='utf-8').read().count('ve-crm') == 1 and 've-crm' not in open(os.path.join(ck, 'index.html'), encoding='utf-8').read())
+        # Bảng quyền trong bài tính từ phần mềm: mọi dự án thật phải có bảng của loại mình, và bảng khớp từng quyền
+        loai = {}
+        for x in sorted(os.listdir(os.path.join(GOC, 'du_an'))):
+            if x != '_mau' and os.path.isfile(os.path.join(GOC, 'du_an', x, 'du_an.json')):
+                loai[x] = [k for k, v in bang_quyen.LOAI.items() if bang_quyen.doc(GOC, x) == bang_quyen.doc(GOC, v)]
+        dat('dự án nào cũng khớp đúng một bảng quyền trong tài liệu', loai and all(len(v) == 1 for v in loai.values()), str(loai))
+        with open(os.path.join(ck, 'quyen-tung-loai-du-an.html'), encoding='utf-8') as f:
+            s = f.read()
+        dat('bài phân quyền có đủ mọi quyền của cả ba loại', all(f'>{html.escape(t, quote=False)}</td>' in s for v in bang_quyen.LOAI.values() for _, q in bang_quyen.doc(GOC, v)['nhom'] for _, t, _ in q))
+        dat('quyền nhạy cảm ghi đúng người giữ', re.search(r'>Xuất danh sách khách</td><td[^>]*>Chỉ Quản lý</td>', s) is not None)
         dat('không bài nào nhắc tên dự án thật', not any(re.search('An Cung|Msmile|Thezela', open(os.path.join(ck, x), encoding='utf-8').read(), re.I) for x in ds))
 
         with open(os.path.join(ck, 'chia-khach-cu.html'), encoding='utf-8') as f:
@@ -90,11 +104,52 @@ def main():
         dat('chỉ chương đang đọc mở sẵn', len(re.findall(r'class="nhanh"[^>]* open', cay)) == 1 and cay.count('aria-current') == 1)
         with open(os.path.join(nb, 'chia-khach-cu.html'), encoding='utf-8') as f:
             dat('hai bản cùng một số bài', re.search(r'so-bai">([\d.]+)', s)[1] == re.search(r'so-bai">([\d.]+)', f.read())[1])
+        # Số mục trong bài: 1.2.1, 1.2.2... liền nhau, khớp giữa thân bài, cây mục lục và hàng nút trên điện thoại, ở cả ba bản
+        cap = r'<a href="#([^"]+)"><i>([\d.]+)</i> <span>(.*?)</span></a>'
+        chung = {}
+        for ban in (ck, tc, nb):
+            for x in sorted(y for y in os.listdir(ban) if y.endswith('.html') and y != 'index.html'):
+                with open(os.path.join(ban, x), encoding='utf-8') as f:
+                    s = f.read()
+                ten, so_bai = f'{os.path.basename(ban)}/{x}: ', re.search(r'so-bai">([\d.]+)<', s)[1]
+                than = s[s.index('<article>'):s.index('</article>')]
+                muc = re.findall(r'<h2 id="([^"]+)"><i class="so-muc">([\d.]+)</i> <span>(.*?)</span></h2>', than)
+                dat(ten + 'mục nào cũng có số, liền nhau từ 1', len(muc) == than.count('<h2') and [m[1] for m in muc] == [f'{so_bai}.{i}' for i in range(1, len(muc) + 1)], str(muc))
+                dat(ten + 'neo không trùng', len({m[0] for m in muc}) == len(muc))
+                ben = re.findall(cap, s[s.index('<nav class="ben"'):s.index('<main')])
+                dat(ten + 'mục lục khớp thân bài', ben == (muc if len(muc) > 1 else []), str(ben))
+                nut = re.findall(cap, s[s.index('<main'):s.index('<article>')])
+                dat(ten + 'hàng nút trong bài khớp thân bài', nut == (muc if len(muc) > 2 else []), str(nut))
+                dat(ten + 'số giống bản khác', chung.setdefault(x, muc) == muc)
+                f = os.path.join(hd, 'bai', 'rieng' if x == 'bai-rieng.html' else 'chung', x[:-5] + '.md')
+                with open(f, encoding='utf-8') as g:
+                    tieu = re.findall(r'^## (.+)$', g.read(), re.M)
+                dat(ten + 'neo vẫn tính từ tên mục, số không gõ trong bài', [m[0] for m in muc] == [viet.khoa(y) for y in tieu] and not any(re.match(r'\d+\.\d+', y) for y in tieu))
+        dat('có đủ bài để kiểm số mục', sum(map(len, chung.values())) > 200)
+        # Đổi thứ tự hai bài thì số mục tự đổi theo
+        f = os.path.join(hd, 'muc-luc.json')
+        with open(f, encoding='utf-8') as g:
+            goc = g.read()
+        c = json.loads(goc)
+        dau = c['nhom'][0]['chuong'][0]['bai']
+        dau[0], dau[1] = dau[1], dau[0]
+        with open(f, 'w', encoding='utf-8') as g:
+            json.dump(c, g, ensure_ascii=False)
+        chay()
+        for i, x in enumerate(dau[:2], 1):
+            with open(os.path.join(ck, x + '.html'), encoding='utf-8') as g:
+                so = re.findall(r'so-muc">([\d.]+)<', g.read())
+            dat(f'đổi thứ tự bài thì số mục đổi theo: {x}', so and so == [f'1.{i}.{j}' for j in range(1, len(so) + 1)], str(so))
+        with open(f, 'w', encoding='utf-8') as g:
+            g.write(goc)
+        chay()
         dat('nhóm không có bài công khai thì không hiện', 'Riêng từng dự án' not in cay)
 
         bai = 'huong-dan/bai/chung/chia-khach-cu.md'
         thu('loi/crm/khach_cu.py', 'MOI_NGAY = 20', 'MOI_NGAY_GOI = 20', 'MOI_NGAY', 'mã đổi tên số thì báo')
         thu('loi/web/js/chia-khach.js', 'Các đợt đã chia', 'Đợt cũ', 'Các đợt đã chia', 'màn đổi tên nút thì báo')
+        thu('trung_tam/web/js/ns-luong.js', 'const QUYEN = [', 'const BANG_QUYEN = [', 'quyen:he-thong:viec', 'bảng quyền hệ thống đổi chỗ thì báo')
+        thu('huong-dan/bai/chung/quyen-tung-loai-du-an.md', '{{quyen:ban-hang:vai}}', '{{quyen:loai-la:vai}}', 'loai-la', 'gọi bảng quyền của loại không có')
         thu(bai, 'man: chia-khach', 'man: man-la', 'man-la', 'khai màn không có')
         thu('huong-dan/muc-luc.json', '"don.len": "len-don-dung"', '"don.len": "bai-nhap"', 'bai-nhap', 'nút trên màn trỏ vào bài đang soạn')
         thu('huong-dan/bai/chung/len-don-dung.md', 'tim | ', 'diem-la | ', 'diem-la', 'ảnh không có điểm đã gọi')

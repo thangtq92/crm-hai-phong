@@ -8,7 +8,7 @@ Tệp: {"nhanh_ghep": "viec/ghep-88", "ban": "3.88", "phien": [{"ma", "ten", "tt
 Giờ trong tệp là giờ Việt Nam. nhanh bỏ trống thì hiểu là viec/<ma>. Bước tự đổi theo git: nhánh có phần mới đã đẩy là 'xong', đã nằm trong nhánh ghép là 'ghep'.
 giu: true thì giữ bước ghi trong tệp (đẩy sớm nhưng còn làm tiếp); bước 'loi', 'cho' cũng được giữ cho tới khi nhánh đã ghép.
 
-Khóa báo tiến độ do cổng mạng của máy cloud tự gắn vào dòng Authorization. Tệp này chỉ gửi chữ giữ chỗ, không đọc, không ghi khóa ở đâu.
+Khóa báo tiến độ do cổng mạng của máy cloud tự gắn vào dòng X-Nhip-Key (dòng Authorization thường đã mang khóa chỉ đọc). Tệp này chỉ gửi chữ giữ chỗ, không đọc, không ghi khóa ở đâu.
 Chỉ gửi các trường nêu trên. Không gửi nội dung mã, câu ghi của commit. Không ghi tên khách vào tệp; số điện thoại, email có lọt vào thì bị che trước khi gửi."""
 import argparse
 import datetime as dt
@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 NOI = 'https://crm.haiphongglobal.com/tt/api/phong-claude/nhip'
-GIU_CHO = 'Bearer giu-cho'  # cổng mạng thay bằng khóa thật
+GIU_CHO, GIU_CHO_NHIP = 'Bearer giu-cho', 'giu-cho'  # cổng mạng thay bằng khóa thật
 CA = '/root/.ccr/ca-bundle.crt'
 VN = dt.timezone(dt.timedelta(hours=7))
 TRAN = {'phien': 12, 'luong': 120, 'vua': 40}
@@ -123,7 +123,7 @@ def gui(b):
     ctx = ssl.create_default_context()
     if os.path.isfile(CA):
         ctx.load_verify_locations(CA)
-    y = urllib.request.Request(NOI, json.dumps(b, ensure_ascii=False).encode(), {'Authorization': GIU_CHO, 'X-CRM': '1', 'Content-Type': 'application/json', 'User-Agent': 'CRM-nhip/1'}, method='POST')
+    y = urllib.request.Request(NOI, json.dumps(b, ensure_ascii=False).encode(), {'Authorization': GIU_CHO, 'X-Nhip-Key': GIU_CHO_NHIP, 'X-CRM': '1', 'Content-Type': 'application/json', 'User-Agent': 'CRM-nhip/1'}, method='POST')
     try:
         with urllib.request.build_opener(_KhongChuyen, urllib.request.HTTPSHandler(context=ctx)).open(y, timeout=30) as r:
             return f"Đã báo {len(b['phien'])} phiên, {len(b['luong'])} luồng, {json.loads(r.read()).get('them', 0)} việc mới"

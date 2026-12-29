@@ -31,6 +31,13 @@ Xem cột [[Thu COD]], đó là số tiền còn phải thu khi giao.
 - Khách đã chuyển khoản hết: ghi [[Đã CK đủ]], không thu gì thêm.
 - Khách cọc trước: số lớn là tiền còn thu sau khi trừ cọc, dòng dưới ghi đã cọc bao nhiêu.
 - Ghi [[Chưa rõ]] là CRM chưa có số tiền. Hỏi lại trước khi báo khách, đừng hiểu là không phải thu.
+- Dòng nhỏ ghi Tổng là tiền cả đơn, chỉ hiện khi khác số phải thu. Bấm chữ Thu COD ở đầu cột để xếp đơn theo số phải thu.
+
+## Xử lý nhiều đơn một lần
+
+Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ hàng nút việc cần làm, và đứng yên khi cuộn. Trên điện thoại bấm [[Chọn]] trước, thanh nút nằm ở cuối màn. Xong thì bấm dấu x để bỏ chọn.
+
+Dự án lấy đơn từ POS Cake mà chưa bật đẩy đơn thì các nút này chỉ làm được với đơn lên ở CRM. Đơn của POS Cake được bỏ qua, CRM ghi rõ từng số đơn và lý do trước khi bạn xác nhận. Đơn thu hộ đang chờ sang POS Cake thì chưa ghi [[Đã thu tiền]] được, để khách không bị đòi tiền hai lần.
 
 ## Gọi đúng nhà mạng
 
@@ -44,13 +51,13 @@ CRM đoán mạng theo ba số đầu. Khách đã chuyển mạng mà giữ s�
 
 ## Xem mã nào chốt nhiều, từ Page nào
 
-Ô [[Tất cả sale]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
+Ô [[Tất cả nhân viên]], [[Tất cả Page]] nằm ngay trên hàng lọc. Ô [[Tất cả mã SP]] nằm trong nút [[Thêm lọc]]. Số trong ngoặc là số đơn, và mỗi ô đếm theo những ô còn lại đang chọn. Dự án chỉ có một Page hoặc một mã thì ô đó tự ẩn.
 
 :::hinh don-loc-ma Đang lọc đơn của một mã sản phẩm
 ma | [[Tất cả mã SP]] | Bấm [[Thêm lọc]] để thấy ô này. Mã nhiều đơn đứng trước. Tích một hay nhiều mã để chỉ xem đơn có các mã đó, hàng tặng kèm không tính.
 page | [[Tất cả Page]] | Mở ra là thấy mã đang chọn có bao nhiêu đơn từ mỗi Page.
 tt | Hàng ô tình trạng | Mã đang chọn có bao nhiêu đơn chờ gửi, đã nhận, đã hoàn. Bấm một ô để chỉ xem đơn ở tình trạng đó.
-sale | [[Tất cả sale]] | Chọn một người để xem người đó chốt mã nào. Đơn do quản lý chốt nằm ở mục [[Quản lý]] cuối danh sách. Chỉ người xem được đơn cả nhóm mới có ô này.
+sale | [[Tất cả nhân viên]] | Có mọi người đang làm trong dự án, ghi tên và chức vụ, ví dụ Ngọc - Sale. Chọn một người để xem đơn người đó chốt; ai không chốt đơn thì hiện 0 đơn. Mục Tất cả quản lý cuối danh sách gom đơn của cả cấp quản lý. Chỉ người xem được đơn cả nhóm mới có ô này.
 bo | Điều kiện đang lọc | Mỗi mã một thẻ, bấm dấu x để bỏ mã đó. Chọn trên bốn mã thì gộp một thẻ.
 :::
 

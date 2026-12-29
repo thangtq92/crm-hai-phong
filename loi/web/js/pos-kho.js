@@ -177,7 +177,7 @@
       $('[data-loc-thanh]', el).hidden = !d.co; $('.thanh-ky', el).hidden = !d.co;
       if (!co) {
         ve($('[data-so]', el), ''); ve($('[data-lech]', el), '');
-        ve(bang, d.co ? html`<div class="bang">${trong('Chưa lấy được báo cáo từ POS Cake', d.loi, html`<button type="button" class="nut" data-tai-lai>Thử lại</button>`)}</div>` : chuaCo(d, 'xuất nhập tồn'));
+        ve(bang, d.co ? html`<div class="bang">${trong('Chưa lấy được báo cáo từ POS Cake', d.loi, html`<button type="button" class="nut" data-lay-moi>Thử lại</button>`)}</div>` : chuaCo(d, 'xuất nhập tồn'));
       }
       S.kho = d.chon; oKho.hidden = d.kho.length < 2; oKho.classList.toggle('dang-loc', !!S.kho);
       ve(oKho, [['', 'Tất cả kho'], ...d.kho.map(x => [x.id, x.ten])].map(([v, t]) => html`<option value="${v}" ${v === S.kho ? 'selected' : ''}>${t}</option>`));
@@ -213,7 +213,7 @@
     on(el, 'change', '[name=kho]', s => doi({ kho: s.value }));
     on(el, 'change', '[name=loai]', s => doi({ loai: s.value }));
     on(el, 'click', '[data-xem]', b => doi({ xem: b.dataset.xem }));
-    on(el, 'click', '[data-tai-lai]', () => doi());
+    on(el, 'click', '[data-lay-moi]', () => doi());
     on(el, 'click', '[data-lay-lai]', b => App.lam(b, layLai));
     on(el, 'click', '[data-bo-loc]', () => { $('[name=q]', el).value = ''; doi({ q: '', kho: '', xem: 'het' }); });
     on(bang, 'click', '.phan-trang [data-trang]', b => doi({ trang: +b.dataset.trang }));

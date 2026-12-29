@@ -38,6 +38,7 @@
     }); /* máy tính: bấm phải. Đang bôi chữ thì để menu của trình duyệt */
 
     /* ---------- Máy tính: thanh thả icon, trả lời nằm sát cạnh tin; hết chỗ thì nằm ngay trên góc tin ---------- */
+    taiJs('/tt/js/ten-nhanh.js').catch(() => { }); /* tên từng nút hiện ngay khi rê chuột hoặc đi tới bằng phím Tab */
     let tinCong = null;
     const canhCong = e => {
       const h = e.target.closest('.cnb-tin'); if (h === tinCong) return; tinCong = h;

@@ -104,7 +104,7 @@ def xem(x):
 
 @route('POST', '/tt/api/cau-truc/ke-hoach', vai=('chu',))
 def duyet(x):
-    """{dau} -> {ids, ma, khoa_doc}. Duyệt cả gói: mỗi đợt một việc, đúng thứ tự, vào ngăn Chờ gọi Claude cùng lúc."""
+    """{dau} -> {ids, ma, khoa_doc}. Duyệt cả gói: mỗi đợt một việc, đúng thứ tự, vào ngăn Chờ đội nhận cùng lúc."""
     Y._quyen(x)
     X.chan_khach()
     d, _ = _co()
