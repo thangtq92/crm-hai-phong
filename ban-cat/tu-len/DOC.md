@@ -4,7 +4,7 @@ Chủ dự án yêu cầu ngày 28/12/2026. **Đã cài lên máy chủ thật n
 
 ## Đường đi của một bản
 1. Mã vào `main` trên GitHub, kèm `BAN-TIEP.md`: dòng đầu `# 3.82: tóm tắt`, một dòng `Cần hỏi: không` (hoặc nói phải hỏi vì gì), sau đó đủ bốn phần như `LICH-SU-GOLIVE.md`.
-2. GitHub chạy bộ kiểm và thử tấn công (`.github/workflows/kiem.yml`). Đẩy riêng mỗi tệp `.md` thì GitHub không chạy, nên `BAN-TIEP.md` phải vào `main` cùng lượt với mã. Mọi phần đạt thì `ghi_so.py` ghi kết quả vào `refs/kiem/<mã>`.
+2. GitHub chạy bộ kiểm và thử tấn công (`.github/workflows/kiem.yml`). Đẩy riêng mỗi tệp `.md` thì GitHub không chạy, nên `BAN-TIEP.md` phải vào `main` cùng lượt với mã. Mọi phần đạt, kể cả thử tấn công, thì `ghi_so.py` ghi kết quả vào `refs/kiem/<mã>`. Nhánh việc đạt đủ cũng được ghi, nên khi đúng mã đó vào `main` thì GitHub không kiểm lần hai. Có sổ mà chưa nằm trong `main` thì máy chủ không mời duyệt.
 3. Máy chủ xem GitHub 3 phút một lần bằng khóa chỉ đọc (`tu_len.py xem`). Bản đủ điều kiện thì hiện ở Sức khỏe hệ thống, thẻ Lịch sử Golive.
 4. Người duyệt bấm Duyệt đưa lên và nhập mật khẩu. CRM ghi một tệp yêu cầu, `tu_len.py lam` kiểm lại từ đầu, đóng gói, chạy `len.sh`. Hỏng thì tự về bản cũ.
 
