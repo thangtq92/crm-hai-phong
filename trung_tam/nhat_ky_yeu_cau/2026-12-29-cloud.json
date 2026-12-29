@@ -1224,9 +1224,9 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-viec-gap",
   "luc": "2026-12-29T15:38",
-  "tt": "dang",
-  "hoi": "Bốn việc Gấp trên sổ: nút kiểm tra bản mới, Phòng Claude có số và hộp chi tiết, Sổ yêu cầu cho nhân viên, đối tác giới thiệu.",
-  "ket_qua": "Đang làm trên các nhánh riêng.",
+  "tt": "cho_len",
+  "hoi": "Bốn việc Gấp trên sổ: nút kiểm tra bản mới, Phòng Claude có số và hộp chi tiết, Sổ yêu cầu cho nhân viên, đối tác giới thiệu.\nBổ sung: Đưa 4.4 lên",
+  "ket_qua": "Xong phần mã cả bốn việc. Bản 4.3 có YC-80, YC-81 đã gộp. Bản 4.4 có YC-84, YC-86, chủ dự án đồng ý đưa lên, đang chờ GitHub kiểm.",
   "loai_vd": "cho",
   "van_de": "Việc này mở cho nhân viên và đối tác xem, nên phải chặn quyền ở máy chủ trước.",
   "giai_phap": "Mỗi việc một nhánh riêng, kiểm quyền từng loại tài khoản rồi mới ghép.",
@@ -1234,6 +1234,10 @@
    {
     "ten": "Chia luồng và bắt đầu làm",
     "luc": "2026-12-29T15:44"
+   },
+   {
+    "ten": "Ghép, kiểm, chủ dự án đồng ý đưa lên",
+    "luc": "2026-12-29T16:03"
    },
    {
     "ten": "Lên trang chính",
@@ -1246,6 +1250,7 @@
    "YC-81",
    "YC-84",
    "YC-86"
-  ]
+  ],
+  "ban": "4.4"
  }
 ]

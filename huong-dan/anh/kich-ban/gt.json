@@ -1,0 +1,11 @@
+[
+{"ten": "gt-khoan", "vai": "quantri", "trang": "/admin#gioi-thieu?the=khoan", "cho": 3500, "cao": 900,
+ "buoc": ["document.querySelectorAll('#trang [data-mot]')[2].click();await cho(400)"],
+ "diem": {"thu": "#trang [data-moi]", "loc": "#trang .gth-loc [name=tt]", "chon": "#trang [data-buoc='tra']", "tt": "#trang tr[data-id] .tt", "hoan": "#trang [data-hoan]", "tai": "#trang [data-excel]"}},
+{"ten": "gt-thu", "vai": "quantri", "trang": "/admin#gioi-thieu?the=khoan", "cho": 3500, "cao": 900,
+ "buoc": ["document.querySelector('#trang [data-moi]').click();await cho(1200)", "await go('dialog [name=khach_id]','1');await go('dialog [name=loai]','gia_han');await go('dialog [name=truoc_vat]','12000000');await go('dialog [name=vat]','1200000');await go('dialog [name=so_ct]','PT-06');await cho(1200)"],
+ "cat": "dialog",
+ "diem": {"khach": "dialog [name=khach_id]", "loai": "dialog [name=loai]", "tien": "dialog [name=truoc_vat]", "so": "dialog [name=so_ct]", "tinh": "dialog .gth-tinh b"}},
+{"ten": "gt-trang", "vai": "quantri", "trang": "/doi-tac#gt=1&nhu=1", "cho": 3500, "cao": 760,
+ "diem": {"thang": "[data-thang]", "con": ".gt-so", "khach": ".gt-khach", "cs": ".thanh a[data-m=chinh-sach]"}}
+]

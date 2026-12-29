@@ -9,7 +9,7 @@ from .nen import route
 # ---------- Người phía khách ----------
 @khai('GET', '/dt/api/toi', mo=True)
 def toi(x):
-    return {'user': x.user and {'ten': x.user['ten'], 'ten_dang_nhap': x.user['ten_dang_nhap']}, 'du_an': D.du_an_cua(x.user['id']) if x.user else []}
+    return {'user': x.user and {'ten': x.user['ten'], 'ten_dang_nhap': x.user['ten_dang_nhap']}, 'du_an': D.du_an_cua(x.user['id']) if x.user else []} | ({'gt': True} if x.user and D.la_gt(x.user['id']) else {})
 
 
 khai('POST', '/dt/api/vao', mo=True)(D.vao)

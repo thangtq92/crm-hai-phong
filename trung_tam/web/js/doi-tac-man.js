@@ -156,7 +156,7 @@
   };
   Cong.chay = () => { T = null; di(true); };
   on(document, 'change', '[data-da]', s => { T = null; location.hash = '#' + new URLSearchParams({ m: 'tong', da: s.value }); });
-  on(document, 'click', '[data-toi]', () => Cong.hop(T.toi.ten, html`<p>${[T.toi.chuc, T.toi.ten_vai].filter(Boolean).join(', ')}</p>${Cong.nhu() ? '' : html`<p class="mo">Đăng nhập bằng ${Cong.toi.ten_dang_nhap}</p><p class="doc"><button type="button" class="nut" data-doi-mk>Đổi mật khẩu</button><button type="button" class="nut" data-ra data-dong>Đăng xuất</button></p>`}`));
+  on(document, 'click', '[data-toi]', () => Cong.hop(T.toi.ten, html`<p>${[T.toi.chuc, T.toi.ten_vai].filter(Boolean).join(', ')}</p>${Cong.nhu() ? '' : html`<p class="mo">Đăng nhập bằng ${Cong.toi.ten_dang_nhap}</p><p class="doc">${Cong.haiPhan ? html`<button type="button" class="nut" data-phan="gt=1">Mở phần giới thiệu khách</button>` : ''}<button type="button" class="nut" data-doi-mk>Đổi mật khẩu</button><button type="button" class="nut" data-ra data-dong>Đăng xuất</button></p>`}`));
   addEventListener('hashchange', () => di());
   /* Quay lại sau khi mở tệp ở tab khác, hoặc mở lại điện thoại: lấy số mới, trừ khi đang gõ dở trong hộp */
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Cong.toi && T && daVe === 'tong' && !$('dialog[open]') && Date.now() - lucTai > 60000) lamMoi().catch(() => {}); });

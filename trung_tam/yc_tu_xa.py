@@ -12,7 +12,7 @@ DOC = Khoa('yc_tu_xa', 'hpy_', 'Khóa đọc yêu cầu', 60)
 
 def _dang_lam():
     """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước."""
-    return rows(nen.db().execute("SELECT id,khoa,hoi,tt,uu,doi,gui FROM yc_muc WHERE tt IN('hang','gui') AND id NOT IN(SELECT value FROM json_each(?)) ORDER BY uu,doi,id",
+    return rows(nen.db().execute("SELECT m.id,m.khoa,m.hoi,m.tt,m.uu,m.doi,m.gui,m.tieu,m.loai,m.nguoi,t.vai_he_thong vai FROM yc_muc m LEFT JOIN tai_khoan t ON t.id=m.nguoi WHERE m.tt IN('hang','gui') AND m.id NOT IN(SELECT value FROM json_each(?)) ORDER BY m.uu,m.doi,m.id",
                                  (json.dumps(sorted(Y._da_xong())),)))
 
 
@@ -30,11 +30,11 @@ def dat(x):
 
 @route('GET', '/tt/api/so-yeu-cau/tu-xa', mo=True)
 def tu_xa(x):
-    """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, ds:[{ma, tt, muc, hoi, duyet_luc, gui, anh:[{ten, ma}]}]}"""
+    """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, ds:[{ma, tt, muc, tieu, loai, nguoi_gui, hoi, duyet_luc, gui, anh:[{ten, ma}]}]}. nguoi_gui: vai trò và mã, không có tên."""
     DOC.kiem(x)
     ds = _dang_lam()
     anh = A.cua([r['khoa'] for r in ds[:TOI_DA]])
-    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'hoi': r['hoi'], 'duyet_luc': r['doi'], 'gui': r['gui'],
+    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': r['tieu'], 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': r['hoi'], 'duyet_luc': r['doi'], 'gui': r['gui'],
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
 
 

@@ -1,6 +1,7 @@
 'use strict';
 /* Cổng đối tác, phần nền: gọi máy chủ, đăng nhập, nhận lời mời, khung trang. Các màn ở doi-tac-man.js.
-   Địa chỉ nằm sau dấu #: #moi=<mã mời>, #m=<màn>&da=<dự án>, và &nhu=<mã người> khi người quản lý dự án xem như khách (chỉ đọc, dùng phiên nhân viên). */
+   Địa chỉ nằm sau dấu #: #moi=<mã mời>, #m=<màn>&da=<dự án>, và &nhu=<mã người> khi người quản lý dự án xem như khách (chỉ đọc, dùng phiên nhân viên).
+   #gt=1 là trang của đối tác giới thiệu, màn ở doi-tac-gt.js. */
 class An { constructor(s) { this.s = s; } toString() { return this.s; } }
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _v = v => v instanceof An ? v.s : Array.isArray(v) ? v.map(_v).join('') : (v === false || v == null) ? '' : esc(v);
@@ -74,10 +75,10 @@ const Cong = {
       if (tat) return Cong.hong(tat);
       return void Cong.cua(html`<div class="trong"><h2>${e.ma === 404 ? 'Link này không dùng được' : 'Chưa mở được lời mời'}</h2><p>${e.message}.</p><a class="nut" href="#" data-ve>${e.ma === 404 ? 'Tới trang đăng nhập' : 'Thử lại'}</a></div>`).addEventListener('click', x => { if (x.target.closest('[data-ve]') && e.ma !== 404) { x.preventDefault(); Cong.nhanMoi(ma); } });
     }
-    const lai = m.dat_lai, h = Cong.cua(html`<form novalidate><h2>${lai ? 'Đặt lại mật khẩu' : `Chào ${m.ten}`}</h2><p>${lai ? html`Tài khoản <b>${lai}</b>` : html`Bạn được mời vào dự án <b>${m.du_an}</b>. Đặt tên đăng nhập và mật khẩu để bắt đầu.`}</p>
+    const lai = m.dat_lai, h = Cong.cua(html`<form novalidate><h2>${lai ? 'Đặt lại mật khẩu' : `Chào ${m.ten}`}</h2><p>${lai ? html`Tài khoản <b>${lai}</b>` : m.gt ? 'Bạn được mời làm đối tác giới thiệu. Đặt tên đăng nhập và mật khẩu để xem doanh số, hoa hồng của mình.' : html`Bạn được mời vào dự án <b>${m.du_an}</b>. Đặt tên đăng nhập và mật khẩu để bắt đầu.`}</p>
       ${lai ? '' : html`<label class="o"><span>Email hoặc số điện thoại</span><input name="ten" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100" required><small>Dùng để đăng nhập các lần sau.</small></label>`}
       ${Cong.oMk('mk', lai ? 'Mật khẩu mới' : 'Mật khẩu', 'new-password', `Ít nhất ${m.it} ký tự, đừng dùng lại mật khẩu ở nơi khác.`)}<p class="loi" data-loi role="alert"></p><button class="nut chinh to">${lai ? 'Lưu và vào cổng' : 'Vào cổng đối tác'}</button>
-      ${lai ? '' : html`<p class="mo">Đã có tài khoản ở cổng vì đang theo dự án khác? Nhập đúng tên và mật khẩu đang dùng, dự án này sẽ được thêm vào.</p>`}</form>`);
+      ${lai ? '' : html`<p class="mo">${m.gt ? 'Đã có tài khoản ở cổng? Nhập đúng tên và mật khẩu đang dùng, phần giới thiệu sẽ được thêm vào.' : 'Đã có tài khoản ở cổng vì đang theo dự án khác? Nhập đúng tên và mật khẩu đang dùng, dự án này sẽ được thêm vào.'}</p>`}</form>`);
     $('form', h).addEventListener('submit', e => { e.preventDefault(); const f = e.target; Cong.lam($('.chinh', f), async () => {
       await Cong.hoi('/dt/api/moi/nhan', { ma, ten_dang_nhap: f.ten?.value, mat_khau: f.mk.value });
       history.replaceState(null, '', location.pathname); await Cong.mo(); }); });
@@ -86,20 +87,24 @@ const Cong = {
   /* ---------- Trong cổng ---------- */
   /* Mã của các màn chỉ tải sau khi đăng nhập: khách lấy bằng phiên của cổng, nhân viên xem như khách lấy bằng phiên nhân viên */
   napMan: () => Cong.chay ? null : Cong._nap ??= new Promise((ok, hong) => {
-    const s = document.createElement('script'), { man, manNha } = document.body.dataset; s.src = Cong.nhu() ? manNha : man; s.onload = ok;
+    const s = document.createElement('script'), T = document.body.dataset, nha = Cong.nhu() ? 'Nha' : ''; s.src = T[(Cong.gt ? 'gt' : 'man') + nha]; s.onload = ok;
+    if (Cong.gt) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: T['gtCss' + nha] }));
     s.onerror = () => { Cong._nap = null; s.remove(); hong(new Error('Chưa tải được trang. Kiểm tra mạng rồi thử lại')); }; document.head.append(s);
   }),
   hong: e => { Cong.cua(html`<div class="trong"><h2>${e.ma === 404 ? 'Cổng đối tác đang tắt' : 'Chưa mở được cổng'}</h2><p>${e.ma === 404 ? 'Nhờ người phụ trách phía Hải Phong mở cổng, rồi bấm Thử lại' : e.message}.</p><button class="nut" data-lai>Thử lại</button></div>`); },
   async mo() {
     const ma = Cong.q().get('moi');
     if (ma) return Cong.nhanMoi(ma);
-    if (Cong.nhu()) { Cong.toi = { ten: '' }; Cong.duAn = [{ ma: Cong.q().get('da'), ten: '' }]; }
+    const gt = Cong.q().get('gt') === '1', truoc = Cong.gt;
+    if (Cong.nhu()) { Cong.gt = gt; Cong.toi = { ten: '' }; Cong.duAn = [{ ma: Cong.q().get('da'), ten: '' }]; }
     else {
       let r; try { r = await Cong.hoi('/dt/api/toi'); } catch (e) { return Cong.hong(e); }
       if (!r.user) return Cong.dangNhap();
-      if (!r.du_an.length) { Cong.cua(html`<div class="trong"><h2>Chưa có dự án nào đang mở</h2><p>Quyền vào dự án của bạn đã đóng, hoặc dự án đang tạm tắt. Liên hệ người phụ trách phía Hải Phong.</p><button class="nut" data-ra>Đăng xuất</button></div>`); return; }
+      Cong.gt = !!r.gt && (gt || !r.du_an.length); Cong.haiPhan = !!r.gt && r.du_an.length > 0;
+      if (!r.du_an.length && !r.gt) { Cong.cua(html`<div class="trong"><h2>Chưa có dự án nào đang mở</h2><p>Quyền vào dự án của bạn đã đóng, hoặc dự án đang tạm tắt. Liên hệ người phụ trách phía Hải Phong.</p><button class="nut" data-ra>Đăng xuất</button></div>`); return; }
       Cong.toi = r.user; Cong.duAn = r.du_an;
     }
+    if (Cong.chay && truoc !== Cong.gt) return location.reload(); /* mã của phần kia đang chạy, mở lại cho sạch */
     try { await Cong.napMan(); } catch (e) { return Cong.hong(e); }
     Cong.chay();
   },
@@ -120,5 +125,6 @@ on(document, 'click', '[data-hien]', b => { const i = b.previousElementSibling, 
 on(document, 'click', '[data-lai]', () => Cong.mo());
 on(document, 'click', '[data-ra]', () => Cong.ra());
 on(document, 'click', '[data-doi-mk]', () => Cong.doiMk());
+on(document, 'click', '[data-phan]', b => { location.hash = b.dataset.phan; location.reload(); });
 addEventListener('hashchange', () => { if (!Cong.chay) Cong.mo(); }); // mở link mời khác ngay ở trang đăng nhập
 Cong.mo();

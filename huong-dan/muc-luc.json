@@ -25,6 +25,7 @@
     "ke-hoach": "du-an-dich-vu", "doi-ngu": "du-an-dich-vu#xem-ai-qua-tai-ai-con-ranh", "bao-cao-tuan": "du-an-dich-vu#bao-cao-tuan", "cho-duyet": "du-an-dich-vu#hai-lan-duyet", "tri-thuc": "du-an-dich-vu#kho-tri-thuc",
     "trang-toi": "trang-cua-toi",
     "noi-chuyen": "noi-chuyen-rieng",
+    "yeu-cau": "gop-y-phan-mem",
     "bao-sang": "bao-cao-sang",
     "tu-lam": "crm-lam-thay",
     "muc-tieu.ngay": "viec-duoc-giao#viec-chinh-trong-ngay-va-cho-dang-vuong",
@@ -113,6 +114,7 @@
     "cai-dat.phan-quyen": "ai-xem-duoc-gi#khi-vai-tro-co-san-chua-vua",
     "cai-dat.nhan-vien": "ai-xem-duoc-gi#doi-vai-tro-cho-mot-nguoi",
     "khach-thue": "khach-thue-phan-mem",
+    "gioi-thieu": "doi-tac-gioi-thieu",
     "nhan-su.cu": "tai-khoan-du-an#mot-nguoi-hien-hai-lan-trong-danh-sach",
     "cai-dat-ht.tl": "tro-ly-van-phong#bat-tat-tro-ly",
     "cai-dat-ht.bm": "cai-dat-he-thong#giu-tai-khoan-an-toan",
@@ -139,6 +141,7 @@
           "tom": "Việc ai cũng làm mỗi ngày.",
           "bai": [
             "trang-cua-toi",
+            "gop-y-phan-mem",
             "mot-ngay-voi-crm",
             "ban-giao-ca",
             "cham-cong",
@@ -290,7 +293,8 @@
             "ai-xem-duoc-gi",
             "tai-khoan-du-an",
             "cham-diem-cuoc-goi",
-            "khach-thue-phan-mem"
+            "khach-thue-phan-mem",
+            "doi-tac-gioi-thieu"
           ]
         },
         {

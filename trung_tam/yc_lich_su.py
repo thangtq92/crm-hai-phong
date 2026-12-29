@@ -10,7 +10,7 @@ from . import nen, so_yeu_cau as S, yc_duyet as Y, yc_ls_ghi as G
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 
 NGAN = Y.TT | {'xoa': 'Đã xóa'}
-NGUON = ('doc', 'so', 'claude', 'tay')
+NGUON = ('doc', 'so', 'claude', 'tay', 'nv')
 LECH = 5  # giây: dấu trên mục và dòng nhật ký của cùng một lần bấm cách nhau không quá chừng này
 
 
@@ -135,7 +135,7 @@ def _chon(v, ds, ten):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet/lich-su', vai=('chu',))
 def xem(x):
-    """?tu=&den= (ngày) &ngan= (sang ngăn) &tu_ngan= &nguoi=<id> &nguon=doc|so|claude|tay &tim=&trang=&moi=
+    """?tu=&den= (ngày) &ngan= (sang ngăn) &tu_ngan= &nguoi=<id> &nguon=doc|so|claude|tay|nv &tim=&trang=&moi=
     -> {ds:[{ma, hoi, nguon, tu, den, boi, boi_ten, luc, cu, con}], tong, trang, moi, dem:{ngăn: số lượt}, ten, nguoi:[{id, ten}], tu_luc, co_cu, cho}. Ngày sai, ngăn lạ thì 400."""
     Y._quyen(x)
     q = {'tu': _ngay(x.q.get('tu'), 'Từ ngày'), 'den': _ngay(x.q.get('den'), 'Đến ngày'), 'ngan': _chon(x.q.get('ngan'), NGAN, 'Ngăn'), 'tu_ngan': _chon(x.q.get('tu_ngan'), NGAN, 'Ngăn'),
