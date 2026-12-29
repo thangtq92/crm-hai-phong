@@ -1,5 +1,5 @@
 /* Hộp điểm danh ngẫu nhiên (js/diem-danh.js) */
-.dd-hop { width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 24px); margin: auto; border-radius: 20px; box-shadow: var(--bong-noi); overflow: auto; } dialog.dd-hop::backdrop { background: #0c1f3a8c; backdrop-filter: blur(3px); }
+.dd-hop { width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 24px); margin: auto; border-radius: 20px; box-shadow: var(--bong-noi); overflow: auto; } dialog.dd-hop::backdrop { background: var(--lam-138-mo-55); backdrop-filter: blur(3px); }
 .dd-than { display: grid; justify-items: center; gap: 10px; padding: 26px 26px 22px; text-align: center; } .dd-than p { margin: 0; } .dd-than h2 { margin: 0; font-size: 22px; outline: none; }
 .dd-vanh { position: relative; display: grid; place-items: center; width: 168px; height: 168px; margin: 6px 0; } .dd-vanh svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 8; } .dd-vanh circle { stroke: var(--chinh-nhat); }
 .dd-vanh .dd-chay { stroke: var(--chinh); stroke-linecap: round; stroke-dasharray: 100 100; transition: stroke-dashoffset 1s linear, stroke .3s; } .dd-vanh b { display: block; font-size: 42px; line-height: 1.1; font-weight: 700; color: var(--chinh-dam); } .dd-vanh small { font-size: 13px; color: var(--chu-mo); }

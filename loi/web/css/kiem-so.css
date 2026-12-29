@@ -1,15 +1,15 @@
 /* Kiểm tra dữ liệu, dùng chung cho dự án và Trung tâm */
 @media (min-width: 861px) { .ks-n4 .tm-nhom { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ks-n5 .tm-nhom { grid-template-columns: repeat(5, minmax(0, 1fr)); } .ks .tm-nhom { margin-bottom: 14px; } }
 .ks-tang-ds { display: grid; gap: 4px; } .ks-tang-ds button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 5px 6px; margin: 0 -6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; } .ks-tang-ds button:hover { background: var(--nen); } .ks-tang-ds b { color: var(--do); } .ks-tang-ds small { color: var(--chu-mo); } .ks-tang-ds i { grid-column: 1 / -1; height: 5px; min-width: 6px; border-radius: 3px; background: #e2857c; }
-.ks-hinh { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; color: #fff; background: var(--k); } .ks-hinh .icon { width: 20px; height: 20px; } .ks-nguy { --k: #cf4a3f; } .ks-canh { --k: #c08a1c; } .ks-goi_y { --k: #2f62b5; }
-.ks-vach { display: block; width: 130px; height: 5px; margin: 4px 0 0 auto; border-radius: 3px; background: #e9eef6; overflow: hidden; } .ks-vach i { display: block; height: 100%; min-width: 3px; margin-left: auto; border-radius: 3px; background: var(--k); }
+.ks-hinh { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; color: #fff; background: var(--k); } .ks-hinh .icon { width: 20px; height: 20px; } .ks-nguy { --k: #cf4a3f; } .ks-canh { --k: #c08a1c; } .ks-goi_y { --k: var(--chinh-2); }
+.ks-vach { display: block; width: 130px; height: 5px; margin: 4px 0 0 auto; border-radius: 3px; background: var(--lam-940); overflow: hidden; } .ks-vach i { display: block; height: 100%; min-width: 3px; margin-left: auto; border-radius: 3px; background: var(--k); }
 .ks .tm-cot span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ks-ghi { margin: 0 0 12px; font-size: var(--chu-nho); } .ks-loi { margin-bottom: 10px; }
 .ks-khoi { padding: 0; overflow: hidden; }
 .ks-tieu { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; } .ks-tieu h2 { margin: 0; font-size: 16px; }
 .ks-phep, .ks-yen { border-top: 1px solid var(--vien); }
 .ks-dau { display: flex; align-items: center; gap: 16px; width: 100%; padding: 11px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ks-dau:hover { background: #f6f9fd; } .ks-dau:focus-visible { outline-offset: -2px; } .ks-dau[aria-expanded=true] { background: var(--chinh-nhat); }
+.ks-dau:hover { background: var(--lam-978); } .ks-dau:focus-visible { outline-offset: -2px; } .ks-dau[aria-expanded=true] { background: var(--chinh-nhat); }
 .ks-dau > .icon { flex: none; width: 18px; height: 18px; color: var(--chu-mo); transition: transform .15s; } .ks-dau[aria-expanded=true] > .icon { transform: rotate(180deg); }
 .ks-ten { flex: 1; min-width: 0; } .ks-ten b { display: block; font-weight: 620; line-height: 1.4; } .ks-ten small, .ks-so small { color: var(--chu-mo); }
 .ks-ten em { font-style: normal; } .ks-tang { color: var(--do); } .ks-giam { color: var(--tot); }

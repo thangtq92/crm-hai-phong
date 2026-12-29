@@ -23,7 +23,7 @@ def kiem(t):
 
     # Biểu tượng gõ sai tên thì màn vẫn chạy nhưng ra hình phễu vô nghĩa, nên soi ở đây
     co = set(re.findall(r"(?:^|[\s{,])'?(\w+)'?: '[Mm][\d .-]", loi)) | set(re.findall(r"(\w+): 'M", ma.split('const THEM = {')[1].split('};')[0]))
-    mau = set(re.findall(r"(\w+): \['#", ma.split('const MAU = {')[1].split('};')[0]))
+    mau = set(re.findall(r"(\w+): \['(?:#|var\()", ma.split('const MAU = {')[1].split('};')[0]))
     bang = {ten: ma.split(f'const {ten} = [')[1].split('];\n')[0] for ten in ('TT', 'XEP', 'LOAI')}
     dung = re.findall(r"/, '(\w+)', '(\w+)'\]", bang['TT'] + bang['XEP']) + re.findall(r"/, '\w+', '(\w+)', '(\w+)'\]", bang['LOAI']) + re.findall(r"net\('(\w+)', '(\w+)'\)", ma)
     t.ok('đọc được đủ bảng hình', len(dung) > 70, len(dung))

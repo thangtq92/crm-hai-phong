@@ -4,7 +4,7 @@
 (() => {
   const LOAI = [['goi', 'Gọi điện', 'goi'], ['follow', 'Follow', 'chat'], ['cskh', 'CSKH', 'nguoi'], ['giao', 'Giao hàng', 'xe'], ['su_co', 'Sự cố', 'canh'], ['khac', 'Khác', 'viec']];
   const MUC = [['can_lam', 'Cần làm', 'viec', 'xanh'], ['qua_han', 'Quá hạn', 'canh', 'do'], ['sap_toi', '3 ngày tới', 'lich', 'cam'], ['xong', 'Đã xong', 'xong', 'la']];
-  const MAU_LOAI = { goi: '#2f62b5', follow: '#2d9bc7', cskh: '#1f8f7a', giao: '#e2852a', su_co: '#cf4a3f', khac: '#8b97a8' };
+  const MAU_LOAI = { goi: 'var(--m1)', follow: '#2d9bc7', cskh: '#1f8f7a', giao: '#e2852a', su_co: '#cf4a3f', khac: 'var(--lam-602)' };
   const NHOM = { den_gio: 'Đến giờ hẹn', su_co: 'Sự cố', qua_han: 'Quá hạn', hom_nay: 'Hôm nay' };
   const QUA_NHIEU = 5; // từ ngần này việc quá hạn thì nhắc quản lý về sale đó
   const dienThoai = matchMedia('(max-width: 860px)');

@@ -2,7 +2,7 @@
 .k3-man { display: grid; gap: 22px; } .k3-man > *, .k3-doi > * { min-width: 0; } .k3-man h3 { font-size: 16px; margin-bottom: 8px; } .k3-man h4 { margin: 14px 0 6px; font-size: 14px; }
 .k3-viec ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: k3; }
 .k3-viec > ol > li { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--bo-to); background: var(--chinh-nhat); counter-increment: k3; }
-.k3-viec > ol > li::before { content: counter(k3); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--chinh); color: #fff; font-size: 14px; font-weight: 650; }
+.k3-viec > ol > li::before { content: counter(k3); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--chinh); color: var(--chinh-chu); font-size: 14px; font-weight: 650; }
 .k3-viec > ol > li.gap { background: var(--do-nhat); } .k3-viec > ol > li.gap::before { background: var(--do); } .k3-viec p { margin: 2px 0 0; }
 .k3-viec .k3-noi { margin-top: 8px; padding: 8px 12px; border-radius: var(--bo); background: var(--mat); }
 .k3-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

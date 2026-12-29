@@ -2,7 +2,7 @@
 .bcb-so { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bcb-khoi > .khoi-dau { min-height: 36px; margin-bottom: 8px; }
 .bcb-bang :is(th, td) { padding-inline: 9px; } .bcb-bang td:first-child { white-space: nowrap; }
-.bcb-ds tr:has([data-khach]) { cursor: pointer; } .bcb-ds tr:has([data-khach]):hover { background: #f6f9fd; }
+.bcb-ds tr:has([data-khach]) { cursor: pointer; } .bcb-ds tr:has([data-khach]):hover { background: var(--lam-978); }
 .bcb-ds :is(th, td):first-child { width: 40%; } .bcb-ds td:first-child { max-width: 0; } .bcb-ds td:first-child small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bcb-bang td.phai-chu { white-space: nowrap; }
 .bcb-cach { margin-top: 12px; } .bcb-do { margin-top: 10px; } .bcb-chan { margin-top: 12px; font-size: var(--chu-nho); }

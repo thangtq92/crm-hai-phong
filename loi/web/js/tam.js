@@ -10,7 +10,7 @@
    Tam.vong({pt, so, chu, mau?})   vòng tròn một tỷ lệ (0 đến 100)      Tam.MAU: màu chia phần theo thứ tự
    mau của ô: xanh la cam troi tim do ngoc vang xam. Không có thuoc thì tấm chỉ để xem. */
 const Tam = (() => {
-  const MAU = ['#2f62b5', '#1f8f7a', '#e2852a', '#7d68c4', '#2d9bc7', '#c9508a', '#b08a2e', '#8b97a8'], O = { xanh: 'xanh', la: 'la', do: 'do', tim: 'tim', ngoc: 'ngoc', vang: 'cam', xam: 'xam' };
+  const MAU = ['var(--m1)', '#1f8f7a', '#e2852a', '#7d68c4', '#2d9bc7', '#c9508a', '#b08a2e', 'var(--lam-602)'], O = { xanh: 'xanh', la: 'la', do: 'do', tim: 'tim', ngoc: 'ngoc', vang: 'cam', xam: 'xam' };
   const phan = (a, b) => b > 0 ? Math.max(0, Math.min(1, a / b)) : 0;
   const chu = x => x.chu ?? (typeof x.so === 'number' ? fmt.so(x.so) : x.so);
   const dau = ({ icon: i, ten, phu = '', nut = '' }) => html`<h3>${icon(i)}<span>${ten}</span>${nut || (phu ? html`<small>${phu}</small>` : '')}</h3>`;

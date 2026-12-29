@@ -45,7 +45,11 @@ chung, cot = doc('loi', 'web', 'css', 'chung.css'), doc('loi', 'web', 'css', 'co
 
 # ---------- Màu ----------
 nen = (re.search(r'--dau-bang:\s*(#[0-9a-f]+)', chung) or [None, '#f8fafc'])[1]
+mac = {}  # biến màu chung -> giá trị mặc định (chỗ khai đầu tiên)
+for k, v in re.findall(r'(--[\w-]+):\s*(#[0-9a-f]{3,8})', chung):
+    mac.setdefault(k, v)
 trong = next((b for a, b in luat(cot) if a.startswith(':is(.bang') and '--chinh:' in b), '')
+trong = re.sub(r'var\((--[\w-]+)\)', lambda m: mac.get(m[1], m[0]), trong)
 bien = dict(re.findall(r'(--[\w-]+):\s*(#[0-9a-f]{3,8})', trong))
 kt('nền tiêu đề đậm hẳn so với nền trang', tuong_phan(nen, '#f3f6fa') > 7, nen)
 for ten in ('--chu', '--chu-mo', '--chinh', '--do', '--cam', '--vang', '--xanh', '--tot'):

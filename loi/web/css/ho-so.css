@@ -9,7 +9,7 @@
 .hs-gian { flex: 1; min-width: 0; overflow-wrap: anywhere; } .hs-gian small { display: block; }
 
 /* Ảnh khách ở đầu hồ sơ: bấm để đổi */
-.hs-anh { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .hs-anh .dd { display: grid; } .hs-anh i { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mat); border-radius: 50%; background: var(--chinh); color: #fff; } .hs-anh i .icon { width: 12px; height: 12px; } .hs-anh:hover .dd { filter: brightness(.96); }
+.hs-anh { position: relative; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .hs-anh .dd { display: grid; } .hs-anh i { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--mat); border-radius: 50%; background: var(--chinh); color: var(--chinh-chu); } .hs-anh i .icon { width: 12px; height: 12px; } .hs-anh:hover .dd { filter: brightness(.96); }
 
 /* Đơn gần nhất và các số chính */
 .hs-tom { display: flex; gap: 8px; margin-bottom: 12px; } .hs-gan { display: flex; align-items: center; gap: 12px; flex: 0 0 41%; min-width: 0; padding: 10px 12px; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); color: inherit; font: inherit; text-align: left; cursor: pointer; } .hs-gan:hover { border-color: var(--chinh-vien); background: var(--nen); } .hs-gan > .icon { flex: none; color: var(--chu-mo); }
@@ -30,7 +30,7 @@
 .hs-tiep-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .hs-tiep h3 { font-size: 17px; overflow-wrap: anywhere; }
 .hs-han { font-size: 14px; font-weight: 600; } .hs-han .mo { margin-left: 8px; font-weight: 400; } .hs-tiep .hs-han { text-align: right; white-space: nowrap; } .hs-tiep .hs-han .mo { display: block; margin: 0; font-size: var(--chu-nho); }
 .hs-nhanh { padding-top: 12px; border-top: 1px solid var(--chinh-vien); } .hs-nhanh .the-chon { padding: 5px 9px; font-size: 14px; } .hs-nhanh .the-chon:has(:checked) { background: var(--mat); font-weight: 600; } .hs-nhanh .nut.phu { min-height: 34px; } .hs-nhanh .nut.phu:hover { background: var(--mat); }
-.hs-nhanh-them { display: grid; gap: 10px; margin-top: 12px; } .hs-hen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .hs-hen > span { font-size: 14px; font-weight: 600; } .hs-hen input { width: auto; min-height: 32px; padding: 3px 8px; font-size: 14px; } .hs-hen [aria-pressed=true] { border-color: var(--chinh); background: var(--chinh); color: #fff; }
+.hs-nhanh-them { display: grid; gap: 10px; margin-top: 12px; } .hs-hen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .hs-hen > span { font-size: 14px; font-weight: 600; } .hs-hen input { width: auto; min-height: 32px; padding: 3px 8px; font-size: 14px; } .hs-hen [aria-pressed=true] { border-color: var(--chinh); background: var(--chinh); color: var(--chinh-chu); }
 .hs-luu { display: flex; gap: 8px; } .hs-luu input { flex: 1; min-width: 0; }
 .hs-day { display: none; }
 
@@ -79,6 +79,6 @@
   .hs .than > .nhac { flex-wrap: wrap; } .hs .than > .nhac > .hs-gian { flex-basis: calc(100% - 40px); } .hs .than > .nhac > .nut { margin-left: 28px; background: var(--mat); }
   .hs .hs-tab { top: -16px; max-width: none; margin-inline: -16px; padding-inline: 16px; gap: 14px; } .hs .hs-tab button { min-width: 40px; min-height: 44px; } .hs-dan summary { padding: 10px 0; }
   .hs-tong { grid-template-columns: 1fr; gap: 18px; }
-  .hs-day { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 10px calc(12px + var(--mep-phai)) calc(10px + var(--an-toan)) calc(12px + var(--mep-trai)); box-shadow: 0 -4px 16px #102b4f14; } .hs-day .nut { flex-direction: column; gap: 2px; min-height: 54px; padding: 0 4px; font-size: 13px; } .hs-day .icon { width: 21px; height: 21px; }
+  .hs-day { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 10px calc(12px + var(--mep-phai)) calc(10px + var(--an-toan)) calc(12px + var(--mep-trai)); box-shadow: 0 -4px 16px var(--chinh-dam-mo-8); } .hs-day .nut { flex-direction: column; gap: 2px; min-height: 54px; padding: 0 4px; font-size: 13px; } .hs-day .icon { width: 21px; height: 21px; }
 }
 .hs-hoan { margin: 2px 0 0; }

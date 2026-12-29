@@ -13,13 +13,14 @@
   const bam = s => [...s].reduce((a, c) => a + c.codePointAt(0), 0);
 
   /* ---------- Vẽ hình thành một tấm SVG nhỏ, dùng được cả làm nền ô lẫn thẻ ảnh ---------- */
-  const MAU = { xanh: ['#e3ecf9', '#2f62b5'], la: ['#e0f3e8', '#1f6b41'], do: ['#fdecea', '#b3261e'], cam: ['#fdf0dc', '#96590a'], tim: ['#ece7f8', '#5a3fa0'], ngoc: ['#dcf1ee', '#0b6b62'], troi: ['#e0f1fb', '#0b5f91'], xam: ['#e9edf3', '#53617a'] };
-  const VONG = ['xanh', 'ngoc', 'tim', 'cam', 'troi', 'la'], NGUOI = [['#eaf1f9', '#1b3a6b'], ['#faf1da', '#75550f'], ['#dff2ec', '#0b5f4e'], ['#fbe9e4', '#96402a'], ['#ece7f8', '#5a3fa0']];
+  const MAU = { xanh: ['var(--lam-933)', 'var(--chinh-2)'], la: ['#e0f3e8', '#1f6b41'], do: ['#fdecea', '#b3261e'], cam: ['#fdf0dc', '#96590a'], tim: ['#ece7f8', '#5a3fa0'], ngoc: ['#dcf1ee', '#0b6b62'], troi: ['#e0f1fb', '#0b5f91'], xam: ['var(--xam-933)', 'var(--xam-402)'] };
+  const VONG = ['xanh', 'ngoc', 'tim', 'cam', 'troi', 'la'], NGUOI = [['var(--chinh-nhat)', 'var(--chinh)'], ['#faf1da', '#75550f'], ['#dff2ec', '#0b5f4e'], ['#fbe9e4', '#96402a'], ['#ece7f8', '#5a3fa0']];
   const THEM = { bon_o: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', dong_ho: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16M12 8v4l3 2',
     song: 'M5 20v-4M10 20v-8M15 20V8M20 20V4', tiem: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6', co: 'M6 21V4h11l-2.500 4L17 12H6', gui: 'M4 12l16-8-6 16-3-7zM11 13l9-9', the: 'M4 4h8l8 8-8 8-8-8zM8 8v.1', cau: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18',
     mu: 'M4 18h16M4 15L3 7l5 3.500L12 5l4 5.500L21 7l-1 8z', thu: 'M4 6h16v12H4zM4 7l8 6 8-6', tron: 'M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16', dung: 'M8 5v14M16 5v14', phat: 'M8 5l11 7-11 7z',
   };
-  const svg = than => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${than}</svg>`);
+  const _goc = getComputedStyle(document.documentElement); /* hình là ảnh rời nên không đọc được biến màu của trang: thay sẵn thành giá trị */
+  const svg = than => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">${than}</svg>`.replace(/var\((--[\w-]+)\)/g, (_, t) => _goc.getPropertyValue(t).trim()));
   const net = (ten, mau = 'xanh') => { const [nen, chu] = MAU[mau]; return svg(`<rect width="24" height="24" rx="7" fill="${nen}"/><path transform="translate(4.500 4.500) scale(.625)" d="${THEM[ten] || _i[ten] || _i.loc}" fill="none" stroke="${chu}" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`); };
   const chu = (t, nen, mau = '#fff', tron = false) => svg(`<rect width="24" height="24" rx="${tron ? 12 : 6}" fill="${nen}"/><text x="12" y="${t.length > 3 ? 14.800 : t.length > 1 ? 15.600 : 16.800}" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-weight="700" font-size="${[0, 13.500, 10.500, 8.500, 7.200][t.length] || 6}" fill="${mau}">${esc(t)}</text>`);
   const huyHieu = (nen, than) => svg(`<rect width="24" height="24" rx="6" fill="${nen}"/>${than}`);

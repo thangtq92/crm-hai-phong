@@ -11,7 +11,7 @@
   const soVoi = r => doiKy(r.tien, r.truoc_tien) || (r.tien ? 'Mới có' : '–');
 
   /* Trang đầu, xếp theo tiền: dải chia doanh số, phần của các dòng sau gộp thành Còn lại. Màu trong bảng khớp với dải */
-  const daiNguon = (x, t) => { const con = t.tien - x.ds.reduce((a, r) => a + r.tien, 0), ds = x.ds.map((r, i) => ({ ten: r.ten, so: r.tien, mau: r.mau || BD.XAM })); return x.ds[0]?.mau ? Hinh.dai(con > 0 ? [...ds, { ten: 'Còn lại', so: con, mau: '#d5dce7' }] : ds) : ''; };
+  const daiNguon = (x, t) => { const con = t.tien - x.ds.reduce((a, r) => a + r.tien, 0), ds = x.ds.map((r, i) => ({ ten: r.ten, so: r.tien, mau: r.mau || BD.XAM })); return x.ds[0]?.mau ? Hinh.dai(con > 0 ? [...ds, { ten: 'Còn lại', so: con, mau: 'var(--lam-871)' }] : ds) : ''; };
   /* Tiền viết gọn, chạm hoặc rê chuột thấy số đủ. Nguồn đơn là logo, Page theo số thứ tự, còn lại giữ tên */
   const tien0 = n => html`<span title="${fmt.tien(n)}" data-du>${BD.tienThe(n)}</span>`;
   const tenO = (r, ds) => r.trong ? r.ten : xem.chieu === 'nguon' ? App.oNguon(r.ten, { ds: ds.map(x => x.ten) }) : xem.chieu === 'page' ? App.oPage(r.ten, r.page) : r.ten;

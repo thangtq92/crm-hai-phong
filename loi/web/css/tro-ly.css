@@ -1,13 +1,13 @@
 /* Trợ lý cuộc gọi */
 
 /* ---------- Chọn khách ---------- */
-.tro-ly-tien { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; font-size: var(--chu-nho); color: #dbe7fb; white-space: nowrap; } .tro-ly-tien .bc-vach { flex: 1; height: 8px; border-radius: 4px; background: #ffffff33; overflow: hidden; }
-.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; padding: 16px 20px; } .tro-ly-ke.tm-the { flex-direction: row; } .tro-ly-ke .mo { color: #dbe7fb; } .tro-ly-ke .qua-han { display: inline-block; white-space: nowrap; padding: 1px 9px; border-radius: 10px; background: var(--do-nhat); }
+.tro-ly-tien { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; font-size: var(--chu-nho); color: var(--lam-925); white-space: nowrap; } .tro-ly-tien .bc-vach { flex: 1; height: 8px; border-radius: 4px; background: #ffffff33; overflow: hidden; }
+.tro-ly-ke { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; padding: 16px 20px; } .tro-ly-ke.tm-the { flex-direction: row; } .tro-ly-ke .mo { color: var(--lam-925); } .tro-ly-ke .qua-han { display: inline-block; white-space: nowrap; padding: 1px 9px; border-radius: 10px; background: var(--do-nhat); }
 .tro-ly-ke-ai { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 320px; }
 .tro-ly-ke-ai > div { min-width: 0; }
-.tro-ly-ke small { color: #ffd98a; font-weight: 600; }
+.tro-ly-ke small { color: var(--vang-hp-771); font-weight: 600; }
 .tro-ly-ke h2 button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 21px; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .tro-ly-ke h2 button:hover { text-decoration: underline; }
-.tro-ly-ke .nut, .tro-ly-ke .nut:hover { min-width: 190px; min-height: 46px; font-size: 15px; background: #fff; border-color: #fff; color: #1d4a94; } .tro-ly-ke .nut:hover { background: #ffe9bd; }
+.tro-ly-ke .nut, .tro-ly-ke .nut:hover { min-width: 190px; min-height: 46px; font-size: 15px; background: #fff; border-color: #fff; color: var(--lam-347); } .tro-ly-ke .nut:hover { background: var(--vang-hp-871); }
 .tro-ly-trong { justify-content: center; }
 .tro-ly-loc input[type=search] { flex: 0 1 420px; }
 
@@ -19,7 +19,7 @@
 .tro-ly-ai { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
 .tro-ly-ai > div { min-width: 0; }
 .tro-ly-ten { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
-.tro-ly-ten button:not(.nut-goi) { border: 0; padding: 0; background: none; color: inherit; font: 660 17px/1.35 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.tro-ly-ten button:not(.nut-goi) { border: 0; padding: 0; background: none; color: inherit; font: 660 17px/1.35 var(--phong-so), system-ui, sans-serif; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .tro-ly-ten button:not(.nut-goi):hover { color: var(--chinh); text-decoration: underline; }
 .tro-ly-viec { font-size: 14px; }
 .tro-ly-nho { flex: 1 1 200px; min-width: 0; font-size: 14px; }
@@ -35,14 +35,14 @@
 
 /* Thanh bước */
 .tro-ly-buoc { display: flex; gap: 6px; flex: none; }
-.tro-ly-buoc button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 8px; border: 1px solid var(--vien); border-radius: var(--bo); background: var(--mat); color: var(--chu-mo); font: 600 14px "Segoe UI", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.tro-ly-buoc button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 8px; border: 1px solid var(--vien); border-radius: var(--bo); background: var(--mat); color: var(--chu-mo); font: 600 14px var(--phong-so), system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
 .tro-ly-buoc button:hover { border-color: var(--chinh-vien); color: var(--chu); }
-.tro-ly-buoc i { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #e9edf3; font: 650 12px "Segoe UI", sans-serif; }
+.tro-ly-buoc i { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--xam-933); font: 650 12px var(--phong-so), sans-serif; }
 .tro-ly-buoc b { font-weight: inherit; }
 .tro-ly-buoc [data-qua] { background: var(--chinh-nhat); color: var(--chinh); border-color: transparent; }
-.tro-ly-buoc [data-qua] i { background: var(--chinh); color: #fff; }
-.tro-ly-buoc [aria-current] { background: var(--chinh); border-color: var(--chinh); color: #fff; }
-.tro-ly-buoc [aria-current]:hover { color: #fff; }
+.tro-ly-buoc [data-qua] i { background: var(--chinh); color: var(--chinh-chu); }
+.tro-ly-buoc [aria-current] { background: var(--chinh); border-color: var(--chinh); color: var(--chinh-chu); }
+.tro-ly-buoc [aria-current]:hover { color: var(--chinh-chu); }
 .tro-ly-buoc [aria-current] i { background: var(--vang-hp); color: var(--chinh-dam); }
 .tro-ly-man .ngan { display: none; }
 
@@ -53,7 +53,7 @@
 /* Câu đang nói */
 .tro-ly-kb { display: flex; flex-direction: column; overflow: hidden; }
 .tro-ly-cac-cau { display: flex; flex: none; gap: 0 22px; padding: 0 24px; border-bottom: 1px solid var(--vien); overflow-x: auto; scrollbar-width: none; }
-.tro-ly-cac-cau button { flex: none; padding: 11px 0 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--chu-mo); font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.tro-ly-cac-cau button { flex: none; padding: 11px 0 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--chu-mo); font: 600 14px var(--phong-so), system-ui, sans-serif; cursor: pointer; }
 .tro-ly-cac-cau button:hover { color: var(--chu); }
 .tro-ly-cac-cau [aria-pressed=true] { color: var(--chinh); border-bottom-color: var(--vang-hp); }
 .tro-ly-cac-cau :focus-visible { outline-offset: -2px; }
@@ -82,9 +82,9 @@
 .tro-ly-gia th, .tro-ly-gia td { padding: 7px 0; }
 
 .tro-ly-chip { display: flex; flex-wrap: wrap; gap: 6px; }
-.tro-ly-chip button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--vien-dam); border-radius: 16px; background: var(--mat); color: var(--chu); font: 500 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.tro-ly-chip button { min-height: 32px; padding: 4px 12px; border: 1px solid var(--vien-dam); border-radius: 16px; background: var(--mat); color: var(--chu); font: 500 14px var(--phong-so), system-ui, sans-serif; cursor: pointer; }
 .tro-ly-chip button:hover { background: var(--chinh-nhat); }
-.tro-ly-chip [aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: #fff; }
+.tro-ly-chip [aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: var(--chinh-chu); }
 
 .tro-ly-ds-hoi { display: grid; gap: 2px; }
 .tro-ly-hoi { display: flex; gap: 14px; align-items: flex-start; padding: 7px 10px; margin: 0 -10px; border-radius: var(--bo); font-size: 18px; line-height: 1.45; cursor: pointer; }
@@ -144,7 +144,7 @@
 
 /* Khách từ chối, tra cứu */
 .tro-ly-ds-tc { display: grid; }
-.tro-ly-ds-tc button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 6px 10px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: 600 14px/1.35 "Segoe UI", system-ui, sans-serif; text-align: left; cursor: pointer; }
+.tro-ly-ds-tc button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 6px 10px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: 600 14px/1.35 var(--phong-so), system-ui, sans-serif; text-align: left; cursor: pointer; }
 .tro-ly-ds-tc button:hover { background: var(--nen); }
 .tro-ly-ds-tc [aria-pressed=true] { background: var(--chinh-nhat); color: var(--chinh); }
 .tro-ly-ds-tc .icon { width: 15px; height: 15px; color: var(--chu-mo); }

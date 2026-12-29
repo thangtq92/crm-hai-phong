@@ -7,7 +7,7 @@
   const bam = h => h.nut.filter(v => ['duyet', 'khach_duyet'].includes(v) || v === 'gui' && DvCung.la(h, App.me.id));
   const ds1 = (ten, i, ds, href, rong) => Tam.the({ icon: i, ten, nut: ds.length ? html`<a href="${href}">Xem hết</a>` : '' }, ds.length ? html`<ul class="dv-gon">${ds.map(h => html`<li data-dv-mo="${h.id}"><div><button type="button" class="dv-ten">${h.ten}</button><small class="mo">${[DvCung.chu(h), h.gd].filter(Boolean).join(' · ')}</small></div><span>${bam(h).length ? Dv.nutViec(h, bam(h)) : Dv.han(h)}</span></li>`)}</ul>` : html`<p class="mo">${rong}</p>`);
   const ICON = { tien_do: 'bieudo', tre: 'dong_ho', nguoi: 'nguoi', cho: 'xong', kpi: 'dich', cd: 'loa', bai: 'lich', rui_ro: 'canh' };
-  const HINH = { la: ['Tốt', '#1c9a6c'], cam: ['Để ý', '#e2852a'], do: ['Nguy', '#cf4a3f'], xam: ['–', '#8b97a8'] };
+  const HINH = { la: ['Tốt', '#1c9a6c'], cam: ['Để ý', '#e2852a'], do: ['Nguy', '#cf4a3f'], xam: ['–', 'var(--lam-602)'] };
 
   /* Sức khỏe dự án: kết luận, ba lý do nặng nhất, rồi từng phần bấm tới được */
   const suc = (k, d) => html`<section class="tm-the mk-suc ${k.muc}"><div class="mk-suc-chinh"><div class="mk-suc-vong">${Tam.vong({ pt: pt(d.xong, d.tong), so: pt(d.xong, d.tong) + '%', chu: `${d.xong}/${d.tong} xong`, mau: HINH[k.muc][1] })}</div><div><small>Sức khỏe dự án</small><h2>${k.chu}</h2>${k.vi_sao.length ? html`<ul>${k.vi_sao.map(v => html`<li>${v[0].toUpperCase() + v.slice(1)}</li>`)}</ul>` : html`<p class="mo">${k.muc === 'la' ? 'Không có phần nào phải để ý.' : 'Đặt hạn cho hạng mục và mục tiêu cho chỉ số để CRM đánh giá được.'}</p>`}</div></div>

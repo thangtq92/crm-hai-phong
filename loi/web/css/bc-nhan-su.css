@@ -8,7 +8,7 @@
 .bc-nhan-su-hang button:hover, .bc-nhan-su-y button:hover { background: var(--nen); }
 .bc-nhan-su-hang .hang { text-align: center; font-weight: 650; color: var(--chu-mo); } .bc-nhan-su-hang .hang.nhat { width: 26px; line-height: 26px; border-radius: 50%; background: linear-gradient(180deg, #ffcf6b, #ffe2a6); color: #5c3c00; } .bc-nhan-su-hang .hang.h2 { background: #c3cedf; color: #2b3a52; } .bc-nhan-su-hang .hang.h3 { background: #e3b894; color: #54300f; }
 .bc-nhan-su-hang .ten { min-width: 0; line-height: 1.3; } .bc-nhan-su-hang .ten b { display: block; font-weight: 600; } .bc-nhan-su-hang .ten small { color: var(--vang); }
-.bc-nhan-su-hang .thanh { position: relative; height: 14px; border-radius: 3px; background: #eef2f8; } .bc-nhan-su-hang .thanh i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--m1); } .bc-nhan-su-hang .thanh.kem i { background: #e2852a; } .bc-nhan-su-hang .thanh.mo-di i { background: var(--m0); } .bc-nhan-su-hang .dd { width: 36px; height: 36px; }
+.bc-nhan-su-hang .thanh { position: relative; height: 14px; border-radius: 3px; background: var(--lam-953); } .bc-nhan-su-hang .thanh i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--m1); } .bc-nhan-su-hang .thanh.kem i { background: #e2852a; } .bc-nhan-su-hang .thanh.mo-di i { background: var(--m0); } .bc-nhan-su-hang .dd { width: 36px; height: 36px; }
 .bc-nhan-su-hang .thanh::after { content: ""; position: absolute; left: var(--tb); top: -4px; bottom: -4px; width: 2px; background: var(--vang-hp); box-shadow: 0 0 0 1px var(--mat); }
 .bc-nhan-su-hang .gt { text-align: right; }
 .bc-nhan-su-tb { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-left: 8px; font-size: var(--chu-nho); color: var(--chu-mo); } .bc-nhan-su-tb i { width: 2px; height: 14px; background: var(--vang-hp); } .bc-nhan-su-tb b { color: var(--chu); }
@@ -27,7 +27,7 @@
 .bc-nhan-su-mk { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 12px; font-size: var(--chu-nho); color: var(--chu-mo); } .bc-nhan-su-mk > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .bc-nhan-su-so li { display: grid; grid-template-columns: minmax(150px, 1.5fr) minmax(40px, 1fr) 90px 72px; align-items: center; gap: 8px; min-height: 33px; }
 .bc-nhan-su-so .ten small { color: var(--vang); white-space: nowrap; } .bc-nhan-su-so li > b { text-align: right; font-weight: 650; } .bc-nhan-su-so li > small { color: var(--chu-mo); text-align: right; white-space: nowrap; }
-.bc-nhan-su-so .lech { position: relative; height: 12px; border-radius: 3px; background: #eef2f8; } .bc-nhan-su-so .lech::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--m0); }
+.bc-nhan-su-so .lech { position: relative; height: 12px; border-radius: 3px; background: var(--lam-953); } .bc-nhan-su-so .lech::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--m0); }
 .bc-nhan-su-so .lech i { position: absolute; top: 0; height: 100%; } .bc-nhan-su-so .hon { left: 50%; background: var(--m3); border-radius: 0 3px 3px 0; } .bc-nhan-su-so .kem { right: 50%; background: var(--m2); border-radius: 3px 0 0 3px; } .bc-nhan-su-so .it .lech i { opacity: .4; }
 .bc-nhan-su-lich .nhiet td { height: 28px; }
 .bc-nhan-su-chua { margin-top: 10px; }

@@ -8,7 +8,7 @@
 3. **Bớt chữ**: câu giải thích chuyển vào `title`, ô `giai` hoặc bỏ. Không lặp nhãn đã rõ từ ngữ cảnh. Một dòng danh sách tối đa 2 tầng chữ. Thay chữ bằng hình khi hiểu nhanh hơn: chữ cái đầu tên, nhãn màu trạng thái, biểu tượng, thanh nhỏ, đường nhỏ.
 4. **Một nút chính mỗi vùng**; thao tác phụ là nút viền, thao tác hiếm vào `App.menu`. Trên một dòng danh sách tối đa 2 nút.
 5. Khoảng trắng theo nhịp 4/8/12/16/24. Khối cùng hàng cao bằng nhau. Số căn phải, chữ căn trái. Không thẻ lồng thẻ, không viền chồng viền, không gạch màu bên cạnh khối, không chữ in hoa toàn bộ, không emoji. Chuyển sắc chỉ dùng loại nhạt có sẵn ở `chuyen-dong.css` (ô số theo loại, ô số chính), không tự chế thêm.
-6. Màu: xanh navy cho thao tác và loạt dữ liệu chính; vàng Hải Phong chỉ để nhấn (đang chọn, mốc đạt); đỏ chỉ cho quá hạn, nguy hiểm; xanh lá cho tốt. Chỉ dùng biến màu trong `chung.css`. Tương phản chữ ≥ 4.5.
+6. Màu: xanh navy cho thao tác và loạt dữ liệu chính; vàng Hải Phong chỉ để nhấn (đang chọn, mốc đạt); đỏ chỉ cho quá hạn, nguy hiểm; xanh lá cho tốt. Chỉ dùng biến màu trong `chung.css`. Tương phản chữ ≥ 4.5. Dự án có thể đổi bộ nhận diện nên không viết cứng màu xanh, xám, vàng nhấn, font: dùng biến gốc, hoặc bậc `--lam-*` (xanh), `--xam-*` (xám), `--ben-*` (thanh bên), `--vang-hp-*` (vàng nhấn) có sẵn; chữ trên nền `--chinh` là `--chinh-chu`; chữ số nhỏ `font: 600 12px/20px var(--phong-so), sans-serif`. Màu nghĩa, màu nhãn kênh, hãng, huy chương thì giữ cứng.
 7. Chữ trên màn: tiếng Việt đời thường, ngắn, đúng dấu, không thuật ngữ kỹ thuật, không gạch ngang dài.
 8. Có đủ trạng thái: đang tải, trống (nói làm gì tiếp), lỗi, không có quyền.
 

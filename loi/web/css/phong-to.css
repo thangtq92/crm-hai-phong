@@ -4,14 +4,14 @@
 th > .nut-lon { width: 24px; height: 24px; margin: -4px 0 -4px 6px; vertical-align: middle; } .phan-trang > .nut-lon { margin-left: 0; } .phan-trang:not(:has(nav)) > .nut-lon { margin-left: auto; }
 .nut-lon.hang { display: none; } 
 /* Đầu khối: nút luôn ở góc phải trên, tên và ô lọc xuống dòng thì nút vẫn đứng yên */
-.khoi-dau:has(> .nut-lon) { position: relative; padding-right: 34px; } .khoi-dau > .nut-lon { position: absolute; top: 1px; right: -6px; } .dang-phong > .khoi-dau { padding-right: 0; } .pt-tieu > .nut-lon { margin-right: -6px; } .pt-luy-tren .nut-lon { color: #d3e0f3; } .pt-luy-tren .nut-lon:hover { background: #ffffff24; color: #fff; }
+.khoi-dau:has(> .nut-lon) { position: relative; padding-right: 34px; } .khoi-dau > .nut-lon { position: absolute; top: 1px; right: -6px; } .dang-phong > .khoi-dau { padding-right: 0; } .pt-tieu > .nut-lon { margin-right: -6px; } .pt-luy-tren .nut-lon { color: var(--lam-890); } .pt-luy-tren .nut-lon:hover { background: #ffffff24; color: #fff; }
 
 /* Nút Hướng dẫn cạnh tên màn, tên hộp thoại (huong-dan.js) */
 .nut-hd { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: -4px 0 -4px 6px; border-radius: 50%; color: var(--chu-mo); vertical-align: middle; } .nut-link { margin-left: 0; padding: 0; background: none; border: 0; cursor: pointer; } .nut-hd .icon { width: 19px; height: 19px; margin: 0; } .nut-hd:hover { background: var(--chinh-nhat); color: var(--chinh); } dialog header > h2:has(+ .nut-hd) { flex: 0 1 auto; } dialog header > .nut-hd { flex: none; margin-right: auto; }
 @media (max-width: 860px) { .nut-link { display: none; } .nut-hd { width: 44px; height: 44px; margin: -12px -2px -12px 0; } .nut-hd .icon { width: 21px; height: 21px; } }
 
 /* Khối đang phóng. Thanh trên cùng luôn đứng yên, nội dung cuộn bên dưới */
-.lon-thanh { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; height: calc(52px + env(safe-area-inset-top, 0px)); margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0 20px; border: 0; display: flex; align-items: center; gap: 12px; background: var(--chinh-dam); color: #fff; z-index: 61; } .lon-thanh b { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lon-thanh > span { color: #d3e0f3; font-size: 14px; white-space: nowrap; } .lon-thanh .nut { margin-left: auto; min-height: 36px; background: #ffffff1f; border-color: #ffffff3d; color: #fff; } .lon-thanh .nut:hover { background: #ffffff33; } .lon-thanh :focus-visible { outline-color: var(--vang-hp); }
+.lon-thanh { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; height: calc(52px + env(safe-area-inset-top, 0px)); margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0 20px; border: 0; display: flex; align-items: center; gap: 12px; background: var(--chinh-dam); color: #fff; z-index: 61; } .lon-thanh b { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lon-thanh > span { color: var(--lam-890); font-size: 14px; white-space: nowrap; } .lon-thanh .nut { margin-left: auto; min-height: 36px; background: #ffffff1f; border-color: #ffffff3d; color: #fff; } .lon-thanh .nut:hover { background: #ffffff33; } .lon-thanh :focus-visible { outline-color: var(--vang-hp); }
 .dang-phong.dang-phong { position: fixed; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0; z-index: 60; width: auto; max-width: none; height: auto; min-height: 0; max-height: none; margin: 0 !important; padding: 18px 24px 24px; border: 0; border-radius: 0; box-shadow: none; overflow: auto; overscroll-behavior: contain; color: var(--chu); background: var(--mat); }
 .dang-phong [data-phong] { display: none; }
 .dang-phong.bang { padding: 0; } .dang-phong.bang > .phan-trang { position: sticky; left: 0; padding: 10px 24px; } .dang-phong.bang tr > :first-child { padding-left: 24px; }
@@ -25,7 +25,7 @@ html.co-lon { overflow: hidden; }
 html.ca-man { --cao-tren: 0px; --cao-duoi: 0px; } .ca-man .khung { display: block; } .ca-man :is(.ben, .tren, .duoi) { display: none; } .ca-man .trang { max-width: none; padding-top: 14px; }
 @media (max-width: 860px) {
   .nut-lon { width: 44px; height: 44px; margin-block: -8px; } .nut-lon.goc { margin: -10px -8px 0 4px; } .khoi-dau:has(> .nut-lon) { padding-right: 38px; } .khoi-dau > .nut-lon { top: 0; right: -10px; margin-block: 0; } .khoi-dau:not(:has(.tab, select)) > .nut-lon { top: -8px; } .dang-phong > .khoi-dau { padding-right: 0; } .nut-lon-man { display: none; }
-  .nut-lon.hang { display: flex; align-items: center; gap: 6px; width: max-content; margin: -4px 0 4px auto; padding: 0 6px; color: var(--chinh); font: 600 14px "Segoe UI", sans-serif; }
+  .nut-lon.hang { display: flex; align-items: center; gap: 6px; width: max-content; margin: -4px 0 4px auto; padding: 0 6px; color: var(--chinh); font: 600 14px var(--phong-so), sans-serif; }
   .dang-phong.dang-phong { padding: 14px calc(12px + var(--mep-phai)) calc(18px + var(--an-toan)) calc(12px + var(--mep-trai)); } .dang-phong.bang { padding: 0 0 var(--an-toan); } .dang-phong.bang > .phan-trang { padding: 8px 12px; width: 100vw; } .dang-phong.bang tr > :first-child { padding-left: 12px; } .lon-thanh { padding-inline: 14px 8px; } .lon-thanh .nut { min-width: 44px; min-height: 44px; padding: 0; } .lon-thanh .nut > span { display: none; }
   /* Bảng rộng: cột đầu đứng yên khi vuốt ngang */
   .dang-phong :is(th, td) { padding-inline: 10px; } .dang-phong td:is(.so, .phai-chu), .dang-phong thead th { white-space: nowrap; }
@@ -37,7 +37,7 @@ html.ca-man { --cao-tren: 0px; --cao-duoi: 0px; } .ca-man .khung { display: bloc
 @media print { .nut-lon, .nut-lon-man, .lon-thanh { display: none !important; } }
 /* Về đầu trang. Màn nào đã có nút hay thanh nổi ở đáy thì nằm cao hơn, không che nhau */
 .ve-dau { position: fixed; z-index: 5; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(var(--cao-duoi, 0px) + 16px); display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--vien); border-radius: 50%; background: var(--mat); color: var(--chinh); box-shadow: var(--bong-noi); cursor: pointer; } .ve-dau[hidden] { display: none; }
-.ve-dau:hover { background: var(--chinh); color: #fff; } .ve-dau:focus-visible { outline: 3px solid var(--vang-hp); outline-offset: 2px; }
+.ve-dau:hover { background: var(--chinh); color: var(--chinh-chu); } .ve-dau:focus-visible { outline: 3px solid var(--vang-hp); outline-offset: 2px; }
 @media (max-width: 860px) { :root:has(.cd-nut-cham, .tro-ly-nut, .don-loat:not([hidden])) .ve-dau { bottom: calc(var(--cao-duoi, 0px) + 78px); } }
 @media print { .ve-dau { display: none; } }
 

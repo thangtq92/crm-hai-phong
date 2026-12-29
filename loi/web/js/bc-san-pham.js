@@ -7,7 +7,7 @@
   let kyXem = {}; /* mở trang một sản phẩm đúng kỳ đang xem */
   const tenSP = r => html`<div class="co-dd bc-san-pham-ten">${anhSP(r.ma || '', 'be')}<span>${r.ma && App.duocVao('mot-san-pham') ? html`<a href="#mot-san-pham?${new URLSearchParams({ ma: r.ma, ...kyXem })}" title="Xem đủ số của sản phẩm này">${r.ten}</a>` : r.ten}</span></div>`;
   /* Màu vẽ trên dải theo tên màu của món; tên lạ thì màu xám */
-  const MAU = { trắng: '#f1f1ee', be: '#e3d3b4', kem: '#f2e6c8', vàng: '#edc23f', cam: '#ec8a3a', hồng: '#ee8fb0', đỏ: '#cc3b3b', 'đỏ đô': '#8e2438', tím: '#8a68bd', xanh: '#3f8fd0', 'xanh than': '#24416f', 'xanh lá': '#4b9a5a', cốm: '#a9c46c', rêu: '#6d7a45', nâu: '#8a5e3f', ghi: '#9aa2ad', xám: '#9aa2ad', đen: '#2b2f36' }, mauCua = t => MAU[String(t).trim().toLowerCase()] || '#c3cbd8';
+  const MAU = { trắng: '#f1f1ee', be: '#e3d3b4', kem: '#f2e6c8', vàng: '#edc23f', cam: '#ec8a3a', hồng: '#ee8fb0', đỏ: '#cc3b3b', 'đỏ đô': '#8e2438', tím: '#8a68bd', xanh: '#3f8fd0', 'xanh than': '#24416f', 'xanh lá': '#4b9a5a', cốm: '#a9c46c', rêu: '#6d7a45', nâu: '#8a5e3f', ghi: '#9aa2ad', xám: '#9aa2ad', đen: '#2b2f36' }, mauCua = t => MAU[String(t).trim().toLowerCase()] || 'var(--xam-806)';
   const CO_AO = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL'], thuCo = t => { const i = CO_AO.indexOf(String(t).toUpperCase()); return i < 0 ? 99 : i; };
   let theo = 'mon';
 

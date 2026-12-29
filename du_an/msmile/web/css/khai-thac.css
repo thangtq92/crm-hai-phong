@@ -7,7 +7,7 @@
 .kt-the-loc { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; font: inherit; color: #fff; background: var(--m1); border: 0; border-radius: 999px; white-space: nowrap; cursor: pointer; } .kt-the-loc:hover { background: var(--chinh); }
 
 /* Màu riêng của từng nhóm khách, dùng cho ô nhóm và nhãn trong bảng */
-.kt-n-het { --m: #2f62b5; --mn: #e6eefb; --mc: #234c91; } .kt-n-moi { --m: #1c9a6c; --mn: #e0f5ec; --mc: #12694a; } .kt-n-can_cham { --m: #e2852a; --mn: #fdeedd; --mc: #8f4a08; }
+.kt-n-het { --m: var(--chinh-2); --mn: var(--nhan-nen); --mc: var(--nhan-chu); } .kt-n-moi { --m: #1c9a6c; --mn: #e0f5ec; --mc: #12694a; } .kt-n-can_cham { --m: #e2852a; --mn: #fdeedd; --mc: #8f4a08; }
 .kt-n-nguoi { --m: #2d9bc7; --mn: #e0f3fa; --mc: #13607f; } .kt-n-ngu_dong { --m: #7d68c4; --mn: #edeafa; --mc: #54419a; }
 
 /* Khách này mua gì: bốn thẻ, mỗi thẻ một hình riêng */
@@ -32,7 +32,7 @@
 .kt-mua { white-space: nowrap; }
 .kt-chung { padding: 9px 14px; font-size: var(--chu-nho); color: var(--chu-mo); border-bottom: 1px solid var(--vien); }
 /* Nút Gọi luôn thấy: bảng rộng quá thì cột này đứng yên ở mép phải */
-@media (min-width: 861px) { .kt-bang :is(th, td):last-child { position: sticky; right: 0; z-index: 1; background: var(--mat); } .kt-bang > table > thead th:is(:last-child, .kt-dinh) { background: #f8fafc; } .kt-bang tbody tr:hover > td:last-child { background: var(--nen); } }
+@media (min-width: 861px) { .kt-bang :is(th, td):last-child { position: sticky; right: 0; z-index: 1; background: var(--mat); } .kt-bang > table > thead th:is(:last-child, .kt-dinh) { background: var(--xam-980); } .kt-bang tbody tr:hover > td:last-child { background: var(--nen); } }
 @media (min-width: 861px) and (max-width: 1280px) { .kt-bang :is(th, td) { padding-inline: 8px; } .kt-bang .kt-dinh { min-width: 170px; } .kt-ly { min-width: 190px; } .kt-moi { min-width: 140px; } .kt-bang .kt-nv .ms-ma { gap: 6px; } }
 .kt-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 10px; } .kt-than > .kt-dau:first-child { margin-top: 0; }
 
@@ -65,7 +65,7 @@
   .kt-bang.the .kt-mac { grid-column: 1 / 3; } .kt-bang.the .kt-o-diem:not(.bo-dd) ~ .kt-mac { grid-column: 2; }
   .kt-bang.the .kt-ly > span:not(.kt-cac-nhan, .kt-canh) { display: inline; } .kt-bang.the .kt-ly > span:not(.kt-cac-nhan, .kt-canh) + span:not(.kt-canh)::before { content: " · "; color: var(--chu-mo); } .kt-bang.the .kt-mau { max-width: 100%; margin-bottom: 0; white-space: normal; }
   .kt-bang.the .kt-sdt { display: flex; align-items: center; min-height: 44px; margin-block: -7px -10px; font-size: 15px; color: var(--chinh); }
-  .kt-chon { bottom: var(--cao-duoi); margin: 14px -12px -28px; border-width: 1px 0 0; border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px #102b4f1f; padding: 6px 12px 12px; gap: 4px 8px; } .kt-chon .nhom-nut { display: contents; } .kt-chon .nut { flex: 1 1 40%; justify-content: center; padding-inline: 8px; white-space: nowrap; } .kt-chon .nut.phu { flex: none; padding-inline: 4px; font-size: 14px; } .kt-chon > b { flex: 1; font-size: 14px; white-space: nowrap; } .kt-chon .nut[hidden] { display: none; }
+  .kt-chon { bottom: var(--cao-duoi); margin: 14px -12px -28px; border-width: 1px 0 0; border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px var(--chinh-dam-mo-12); padding: 6px 12px 12px; gap: 4px 8px; } .kt-chon .nhom-nut { display: contents; } .kt-chon .nut { flex: 1 1 40%; justify-content: center; padding-inline: 8px; white-space: nowrap; } .kt-chon .nut.phu { flex: none; padding-inline: 4px; font-size: 14px; } .kt-chon > b { flex: 1; font-size: 14px; white-space: nowrap; } .kt-chon .nut[hidden] { display: none; }
   .kt-tl { gap: 14px; padding: 10px 14px; } .kt-tl > div > b { font-size: 26px; } .kt-tl p { min-width: 0; font-size: 14px; } .kt-tl p .mo, .kt-dai-chu { display: none; } .kt-ct > .kt-giai { display: block; margin-bottom: 8px; font-size: 14px; } .kt-ct > summary { display: list-item; min-height: 44px; align-content: center; font-weight: 600; color: var(--chinh); cursor: pointer; } .kt-hai { margin-top: 4px; }
   .kt-dau { flex-wrap: wrap; gap: 0 12px; margin: 4px 0 6px; } .kt-dau:has(button) { flex-wrap: nowrap; } .kt-dau .nut { flex: none; min-height: 44px; }
 }

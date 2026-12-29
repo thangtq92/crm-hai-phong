@@ -12,7 +12,7 @@
 .bc-khach-hang-ngang button { display: block; max-width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bc-khach-hang-ngang button:hover { color: var(--chinh); text-decoration: underline; text-underline-offset: 3px; }
 /* Bấm chỗ nào trên dòng cũng được */
-.bc-khach-hang-ngang li:has(button) { position: relative; } .bc-khach-hang-ngang button::after { content: ""; position: absolute; inset: 0 -8px; border-radius: 6px; } .bc-khach-hang-ngang li:has(button):hover button::after { background: #1b3a6b0a; }
+.bc-khach-hang-ngang li:has(button) { position: relative; } .bc-khach-hang-ngang button::after { content: ""; position: absolute; inset: 0 -8px; border-radius: 6px; } .bc-khach-hang-ngang li:has(button):hover button::after { background: var(--chinh-mo-4); }
 .bc-khach-hang-ngang button { overflow: visible; } .bc-khach-hang-ngang .ten { overflow: hidden; text-overflow: ellipsis; }
 .bc-khach-hang-ngang .nhat > b { color: var(--chu-mo); font-weight: 500; }
 

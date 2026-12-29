@@ -2,7 +2,7 @@
 .bc-hieu-qua-pheu { margin: 0; padding: 0; list-style: none; }
 .bc-hieu-qua-pheu .buoc { display: grid; grid-template-columns: 116px 1fr 46px 44px; align-items: center; gap: 12px; }
 .bc-hieu-qua-pheu .ten { font-weight: 600; } .bc-hieu-qua-pheu .so { text-align: right; }
-.bc-hieu-qua-pheu .thanh { height: 26px; } .bc-hieu-qua-pheu .thanh i { display: block; height: 100%; margin: auto; border-radius: 6px; background: color-mix(in srgb, #2f62b5, #1c9a6c var(--x)); }
+.bc-hieu-qua-pheu .thanh { height: 26px; } .bc-hieu-qua-pheu .thanh i { display: block; height: 100%; margin: auto; border-radius: 6px; background: color-mix(in srgb, var(--chinh-2), #1c9a6c var(--x)); }
 /* Dòng rơi đứng thẳng dưới thanh */
 .bc-hieu-qua-pheu .roi { margin: 0 114px 0 128px; padding: 2px 0; text-align: center; font-size: var(--chu-nho); color: var(--chu-mo); } .bc-hieu-qua-pheu .roi b { color: var(--chu); }
 .bc-hieu-qua-pheu button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; } .bc-hieu-qua-pheu button:hover { color: var(--chinh); text-decoration: underline; text-underline-offset: 3px; } .bc-hieu-qua-pheu button .icon { width: 14px; height: 14px; }

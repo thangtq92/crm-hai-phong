@@ -16,8 +16,8 @@
 .ta-ten b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; } .ta-ten small { color: var(--chu-mo); }
 .ta-viec { max-width: 220px; } .ta-viec small { margin-top: 3px; color: var(--chu-mo); }
 /* Thanh ROAS: vạch đứng là hòa vốn */
-.ta-r { --v: #97a3b6; display: flex; align-items: center; gap: 10px; min-width: 150px; } .ta-r b { width: 42px; font-size: 16px; text-align: right; } .ta-r span { position: relative; flex: 1; height: 8px; border-radius: 4px; background: #e9eef6; } .ta-r i { display: block; height: 100%; border-radius: 4px; background: var(--v); } .ta-r em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--chu); }
-.ta-r.tot { --v: #2f9560; } .ta-r.dat { --v: #3a86bd; } .ta-r:is(.yeu, .phi) { --v: #d64a3a; } .ta-r.yeu.lai { --v: #d99a2b; } .ta-bang .ta-r + small { margin: 3px 0 0 52px; white-space: nowrap; }
+.ta-r { --v: var(--m0); display: flex; align-items: center; gap: 10px; min-width: 150px; } .ta-r b { width: 42px; font-size: 16px; text-align: right; } .ta-r span { position: relative; flex: 1; height: 8px; border-radius: 4px; background: var(--lam-940); } .ta-r i { display: block; height: 100%; border-radius: 4px; background: var(--v); } .ta-r em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--chu); }
+.ta-r.tot { --v: #2f9560; } .ta-r.dat { --v: var(--lam-484); } .ta-r:is(.yeu, .phi) { --v: #d64a3a; } .ta-r.yeu.lai { --v: #d99a2b; } .ta-bang .ta-r + small { margin: 3px 0 0 52px; white-space: nowrap; }
 
 .ta-nguon { margin-top: 16px; } .ta-nguon summary { font-weight: 600; cursor: pointer; } .ta-nguon dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: 14px 0; } .ta-nguon dt { font-weight: 600; } .ta-nguon dd { margin: 0; }
 .ta-kl { margin-bottom: 4px; } .ta-mot > .mo { margin-bottom: 14px; } .ta-mot h3 { margin: 4px 0 6px; } .ta-cot { width: 32%; min-width: 90px; } .ta-cot i { display: block; height: 7px; border-radius: 0 3px 3px 0; background: var(--m2); } .ta-cot i + i { margin-top: 2px; background: var(--m3); }

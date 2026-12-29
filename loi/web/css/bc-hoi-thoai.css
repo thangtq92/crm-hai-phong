@@ -8,7 +8,7 @@
 .bc-hoi-thoai-ds { margin: 0 -8px; } .bc-hoi-thoai-ds + p { margin: 8px 0 10px; }
 .bc-hoi-thoai-ds button { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) 84px 84px; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; border-radius: var(--bo); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .bc-hoi-thoai-ds button:hover { background: var(--nen); }
 .bc-hoi-thoai-ds b { text-align: right; font-weight: 650; } .bc-hoi-thoai-ds b small { font-weight: 400; color: var(--chu-mo); } .bc-hoi-thoai-ds .phu { text-align: right; color: var(--chu-mo); }
-.bc-hoi-thoai .bc-vach { display: block; height: 12px; border-radius: 3px; background: #eef2f8; overflow: hidden; } .bc-hoi-thoai .bc-vach i { display: block; height: 100%; background: var(--m1); border-radius: 0 3px 3px 0; }
+.bc-hoi-thoai .bc-vach { display: block; height: 12px; border-radius: 3px; background: var(--lam-953); overflow: hidden; } .bc-hoi-thoai .bc-vach i { display: block; height: 100%; background: var(--m1); border-radius: 0 3px 3px 0; }
 
 /* Tiêu chí */
 .bc-hoi-thoai-tc li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 44px 74px; align-items: center; gap: 12px; min-height: 36px; } .bc-hoi-thoai-tc b { text-align: right; } .bc-hoi-thoai-tc .lech { text-align: right; }

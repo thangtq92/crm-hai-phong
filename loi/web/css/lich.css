@@ -4,7 +4,7 @@
 .lich-dieu-khien { display: flex; align-items: center; gap: 8px 14px; margin-bottom: 12px; } .lich-kieu { flex: none; margin-left: auto; }
 .lich-thanh { flex: none; display: flex; align-items: center; gap: 4px; } .lich-thanh h2 { min-width: 116px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; } .lich-thanh .nut { margin-left: 4px; }
 .lich-loc { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; } .lich-loc::-webkit-scrollbar { display: none; }
-.lich-loc button { flex: none; display: flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--vien); border-radius: 17px; background: var(--mat); color: inherit; font: 600 14px "Segoe UI", system-ui, sans-serif; cursor: pointer; } .lich-loc b { margin-left: 7px; color: var(--chu-mo); font-weight: 600; }
+.lich-loc button { flex: none; display: flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1px solid var(--vien); border-radius: 17px; background: var(--mat); color: inherit; font: 600 14px var(--phong-so), system-ui, sans-serif; cursor: pointer; } .lich-loc b { margin-left: 7px; color: var(--chu-mo); font-weight: 600; }
 .lich-loc button:hover { border-color: var(--chinh-vien); } .lich-loc button[aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); color: var(--chinh); } .lich-loc button[aria-pressed=true] b { color: inherit; }
 
 .lich-khung { display: grid; gap: 14px; align-items: start; } .lich-khung > .khoi { margin: 0; min-width: 0; }
@@ -25,7 +25,7 @@
 /* Quá hạn đỏ, hôm nay đậm, sắp tới bình thường, ngày đã qua và tháng khác thì nhạt */
 .lich-ngay.qua { background: var(--nen); } .lich-ngay.qua .lich-so b { color: var(--chu-mo); } .lich-ngay.ngoai { border-color: transparent; background: none; } .lich-ngay.ngoai .lich-so b { color: var(--chu-mo); font-weight: 400; }
 .lich-ngay.tre { background: var(--do-nhat); border-color: transparent; } .lich-ngay.tre .lich-so :is(b, small) { color: var(--do); }
-.lich-ngay[aria-current] .lich-so b { background: var(--chinh); color: #fff; } .lich-ngay[aria-current] .lich-so small { color: var(--chinh); font-weight: 700; }
+.lich-ngay[aria-current] .lich-so b { background: var(--chinh); color: var(--chinh-chu); } .lich-ngay[aria-current] .lich-so small { color: var(--chinh); font-weight: 700; }
 .lich-ngay[aria-selected=true] { border-color: var(--chinh); box-shadow: inset 0 0 0 1px var(--chinh); } .lich-ngay[aria-selected=true]:not(.tre) { background: var(--chinh-nhat); }
 .dang-keo .lich-ngay.qua, .dang-keo .lich-cot.qua { opacity: .4; } :is(.lich-ngay, .lich-cot).nhan-tha { border-color: var(--vang-hp); box-shadow: inset 0 0 0 2px var(--vang-hp); background: var(--dong-nhat); }
 /* Dải 7 ngày của kiểu Ngày */
@@ -76,7 +76,7 @@
 
 /* Hộp dời lịch, thêm việc */
 .lich-nhanh { display: flex; gap: 6px; margin-bottom: 8px; } .lich-nhanh .nut { flex: 1; flex-direction: column; gap: 0; padding: 4px; } .lich-nhanh .nut small { margin: 0; font-weight: 400; } .lich-nhanh .nut[aria-pressed=true] { border-color: var(--chinh); background: var(--chinh-nhat); }
-.lich-hen .o-ngay { display: flex; align-items: center; gap: 12px; margin: 0; } .lich-hen input { width: 170px; font-size: 15px; font-weight: 400; } .lich-hen .o-ngay i { font: 14px "Segoe UI", sans-serif; }
+.lich-hen .o-ngay { display: flex; align-items: center; gap: 12px; margin: 0; } .lich-hen input { width: 170px; font-size: 15px; font-weight: 400; } .lich-hen .o-ngay i { font: 14px var(--phong-so), sans-serif; }
 .lich-kq { margin-top: 6px; border: 1px solid var(--vien); border-radius: var(--bo); max-height: 232px; overflow-y: auto; padding: 4px; } .lich-kq:empty { display: none; } .lich-kq p { padding: 8px 10px; }
 .lich-kq button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .lich-kq button:hover, .lich-kq button:focus-visible { background: var(--nen); } .lich-kq button:disabled { color: var(--chu-mo); cursor: default; } .lich-kq small { margin-left: auto; }
 .lich-da-chon { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 4px 0 12px; border: 1px solid var(--chinh-vien); border-radius: var(--bo); background: var(--chinh-nhat); } .lich-da-chon .nut { margin-left: auto; }
@@ -94,7 +94,7 @@
   .trang-lich .tm-nhom { margin: 0 0 8px; padding: 0; } .trang-lich .tm-nhom > * { display: flex !important; flex: 1 1 0; min-width: 0; padding: 5px 10px; } .trang-lich .tm-nhom > * > span { display: block; } .trang-lich .tm-nhom small:last-child { display: none; } .trang-lich .tm-nhom small:first-child { font-size: 13px; }
   .lich-dieu-khien { display: block; margin-bottom: 8px; } .lich-loc { margin-inline: -12px; padding-inline: 12px; } .lich-loc button { min-height: 40px; border-radius: 20px; }
   .lich-thanh, .lich-kieu { position: fixed; z-index: 5; bottom: var(--cao-duoi); height: 56px; background: var(--mat); border-top: 1px solid var(--vien); border-radius: 0; margin: 0; }
-  .lich-thanh { left: 0; right: 0; padding: 0 186px 0 4px; gap: 0; box-shadow: 0 -4px 16px #102b4f14; } .lich-thanh h2 { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; } .lich-thanh .nut-icon { flex: none; width: 44px; height: 48px; } .lich-thanh [data-nay] { display: none; }
+  .lich-thanh { left: 0; right: 0; padding: 0 186px 0 4px; gap: 0; box-shadow: 0 -4px 16px var(--chinh-dam-mo-8); } .lich-thanh h2 { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; } .lich-thanh .nut-icon { flex: none; width: 44px; height: 48px; } .lich-thanh [data-nay] { display: none; }
   .lich-kieu { right: 0; width: 182px; padding: 6px; gap: 0; } .lich-kieu button { flex: 1; min-height: 44px; padding: 0 4px; } .lich-kieu button[aria-pressed=true] { background: var(--chinh-nhat); box-shadow: none; }
   .lich-dang-chon :is(.lich-thanh, .lich-kieu) { display: none; }
   .lich-chon { position: fixed; z-index: 5; inset: auto 0 var(--cao-duoi); width: auto; margin: 0; padding: 6px 4px 6px 12px; border-radius: 0; gap: 6px; } .lich-chon b { flex: 1; min-width: 0; font-size: 14px; } .lich-chon .nut { min-height: 44px; padding: 0 12px; } .lich-chon .nut-icon { width: 44px; height: 44px; }

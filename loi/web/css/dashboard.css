@@ -29,7 +29,7 @@
 
 /* Hình dùng chung với báo cáo (Hinh trong dashboard.js) */
 .hi-pheu { list-style: none; margin: 0; padding: 0; } .hi-pheu li { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr) minmax(28px, auto) 40px; align-items: center; gap: 10px; min-height: 34px; } .hi-pheu li > span { width: 104px; line-height: 1.25; }
-.hi-khuc { align-self: stretch; padding-bottom: 2px; } .hi-khuc > i { display: block; height: 100%; background: color-mix(in srgb, #2f62b5, #1c9a6c var(--x)); clip-path: polygon(calc(50% - var(--a) / 2) 0, calc(50% + var(--a) / 2) 0, calc(50% + var(--c) / 2) 100%, calc(50% - var(--c) / 2) 100%); }
+.hi-khuc { align-self: stretch; padding-bottom: 2px; } .hi-khuc > i { display: block; height: 100%; background: color-mix(in srgb, var(--chinh-2), #1c9a6c var(--x)); clip-path: polygon(calc(50% - var(--a) / 2) 0, calc(50% + var(--a) / 2) 0, calc(50% + var(--c) / 2) 100%, calc(50% - var(--c) / 2) 100%); }
 .hi-pheu b { text-align: right; } .hi-pheu small { text-align: right; color: var(--chu-mo); } .hi-pheu .tut small { color: var(--do); font-weight: 650; }
 .hi-roi { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 10px; font-size: var(--chu-nho); border-radius: 10px; background: var(--do-nhat); } .hi-roi .icon { flex: none; width: 16px; height: 16px; color: var(--do); }
 .hi-buc { display: flex; align-items: flex-end; justify-content: center; gap: 8px; } .hi-buc > * { flex: 1 1 0; min-width: 0; max-width: 150px; display: flex; flex-direction: column; align-items: center; color: inherit; text-align: center; text-decoration: none; } .hi-buc > a:hover b { color: var(--chinh); text-decoration: underline; }

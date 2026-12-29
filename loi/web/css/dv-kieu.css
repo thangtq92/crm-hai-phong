@@ -3,7 +3,7 @@
 
 /* Theo kỳ: bảy ô ngày bấm được */
 .kk-tong { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 40px; } .kk-tong .nut { min-height: 36px; } .kk-tuan { grid-template-columns: repeat(7, minmax(0, 1fr)); } .kk-tuan b { display: flex; flex-wrap: wrap; gap: 0 5px; }
-.kk-tuan .kk-o[aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: #fff; } .kk-o[aria-pressed=true] :is(.mo, .qua-han) { color: #fff; } .kk-o[aria-pressed=true] .kk-thanh { background: #ffffff40; } .kk-o[aria-pressed=true] .kk-thanh i { background: #7fdcb4; }
+.kk-tuan .kk-o[aria-pressed=true] { background: var(--chinh); border-color: var(--chinh); color: var(--chinh-chu); } .kk-o[aria-pressed=true] :is(.mo, .qua-han) { color: var(--chinh-chu); } .kk-o[aria-pressed=true] .kk-thanh { background: #ffffff40; } .kk-o[aria-pressed=true] .kk-thanh i { background: #7fdcb4; }
 .kk-chon .o-ngay input { width: 150px; } .kk-chon .o-ngay i { margin-top: 1px; text-align: center; }
 
 /* Người làm, dùng ở Thẻ và Cây việc */
@@ -11,7 +11,7 @@
 
 /* Thẻ */
 .kv-pt .phan-trang { padding: 0 0 12px; border: 0; } .kv-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; }
-.kv-the { gap: 8px; cursor: pointer; transition: box-shadow .15s; } .kv-the:hover { box-shadow: 0 6px 18px #14335c26; } .kv-the header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .kv-the header em { margin: 0; } .kv-the > .dv-ten { font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; } .kv-the > .dv-dau { margin: 0; }
+.kv-the { gap: 8px; cursor: pointer; transition: box-shadow .15s; } .kv-the:hover { box-shadow: 0 6px 18px var(--lam-220-mo-15); } .kv-the header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .kv-the header em { margin: 0; } .kv-the > .dv-ten { font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; } .kv-the > .dv-dau { margin: 0; }
 .kv-con { display: grid; gap: 4px; } .kv-the footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 6px; } .kv-han { flex: none; max-width: 60%; text-align: right; font-size: var(--chu-nho); font-weight: 600; } .kv-han small { display: block; font-weight: 400; } .kv-han .mo { font-weight: 400; } .kv-nut .nut { width: 100%; justify-content: center; }
 
 /* Cây việc */
@@ -26,9 +26,9 @@
 
 /* Theo người */
 .ng .mk-thang > b { min-width: 0; } .ng-khung { overflow-x: auto; border: 1px solid var(--vien); border-radius: var(--bo-to); background: var(--mat); box-shadow: var(--bong); } .ng-bang { width: 100%; min-width: 1060px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.ng-bang thead th { padding: 8px 6px; text-align: center; font-size: 13.5px; font-weight: 600; color: #fff; background: var(--dau-bang); } .ng-bang thead th:first-child { width: 204px; padding-left: 14px; text-align: left; } .ng-bang thead small { display: block; font-weight: 400; color: #d3e0f3; } .ng-bang thead .nay small { color: #ffd98a; font-weight: 600; }
+.ng-bang thead th { padding: 8px 6px; text-align: center; font-size: 13.5px; font-weight: 600; color: #fff; background: var(--dau-bang); } .ng-bang thead th:first-child { width: 204px; padding-left: 14px; text-align: left; } .ng-bang thead small { display: block; font-weight: 400; color: var(--lam-890); } .ng-bang thead .nay small { color: var(--vang-hp-771); font-weight: 600; }
 .ng-bang th:first-child { position: sticky; left: 0; z-index: 1; } .ng-bang tbody th { white-space: normal; padding: 10px 10px 10px 14px; text-align: left; vertical-align: top; font-weight: 400; background: var(--mat); border-top: 1px solid var(--vien); box-shadow: 1px 0 var(--vien); } .ng-bang td { padding: 6px 4px; vertical-align: top; border-top: 1px solid var(--vien); border-left: 1px solid var(--vien); }
-.ng-bang td.nay { background: #f4f8fe; } .ng-bang td.m1 { background: #fdf3da; } .ng-bang td.m2 { background: #fbe0c0; } .ng-ai { display: flex; gap: 9px; min-width: 0; } .ng-ai > div { min-width: 0; } .ng-ai b { display: block; font-weight: 650; overflow-wrap: anywhere; } .ng-ai small { display: block; } .ng-ai em { margin: 4px 0 0; } .ng-ai .o-icon { flex: none; width: 28px; height: 28px; }
+.ng-bang td.nay { background: var(--lam-976); } .ng-bang td.m1 { background: #fdf3da; } .ng-bang td.m2 { background: #fbe0c0; } .ng-ai { display: flex; gap: 9px; min-width: 0; } .ng-ai > div { min-width: 0; } .ng-ai b { display: block; font-weight: 650; overflow-wrap: anywhere; } .ng-ai small { display: block; } .ng-ai em { margin: 4px 0 0; } .ng-ai .o-icon { flex: none; width: 28px; height: 28px; }
 .ng .mk-vien[data-dv-mo], .ng-hop .mk-vien { padding: 4px 7px; } .ng .mk-vien[data-dv-mo] > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; } .ng-ranh { margin: 12px 2px 0; color: var(--chu-mo); } .ng-hop .mk-vien { min-height: 40px; }
 
 @media (max-width: 1180px) { .cv-dong { grid-template-columns: 32px minmax(0, 1fr) auto 130px 92px 146px; } }

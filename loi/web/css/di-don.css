@@ -1,5 +1,5 @@
 /* Huy hiệu hãng vận chuyển: chữ viết tắt, màu gợi nhớ, đủ tương phản */
-.di-hinh { display: inline-grid; place-items: center; flex: none; min-width: 34px; height: 20px; padding: 0 5px; border-radius: 5px; background: #44516a; color: #fff; font: 700 11px/1 "Segoe UI", system-ui, sans-serif; vertical-align: middle; }
+.di-hinh { display: inline-grid; place-items: center; flex: none; min-width: 34px; height: 20px; padding: 0 5px; border-radius: 5px; background: var(--xam-341); color: #fff; font: 700 11px/1 var(--phong-so), system-ui, sans-serif; vertical-align: middle; }
 .di-hinh.jt { background: #c4161c; } .di-hinh.vtp { background: #a50034; } .di-hinh.ghn { background: #b84300; } .di-hinh.ghtk { background: #00693c; } .di-hinh.vnp { background: #ffc423; color: #12336b; } .di-hinh.njv { background: #54101b; } .di-hinh.best { background: #0a4da2; } .di-hinh.spx { background: #c8320c; }
 .di-hinh.k1 { background: #5b3fa0; } .di-hinh.k2 { background: #0b6b74; } .di-hinh.k3 { background: #6b4a12; }
 .don-giao .di-hinh { margin-right: 6px; } .don-nhan-hang .di-hinh { margin-right: 8px; }

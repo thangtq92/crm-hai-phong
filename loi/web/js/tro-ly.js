@@ -110,7 +110,7 @@
       ${dau ? html`<section class="tm-the tm-tien tro-ly-ke"><div class="tro-ly-ke-ai">${ddKhach(dau, 'to')}<div><small>${dau.sau ? 'Hẹn sớm nhất' : 'Gọi tiếp theo'}</small>${tenGoi(html`<h2><button type="button" data-ho-so="${dau.customer_id}" title="Mở hồ sơ">${dau.xung_ho} ${dau.name}</button></h2>`, dau.phone, goiAi(dau))}
           <p><b>${dau.title}</b>, ${hanViec(dau)}</p><p class="mo"><span class="so">${soMang(dau.phone, goiAi(dau))}</span>${dau.wish ? `, mong muốn ${thuong(dau.wish)}` : ''}</p></div></div>
         <button type="button" class="nut chinh" data-mo="${dau.customer_id}" data-viec="${dau.id}">${icon('goi')}Bắt đầu gọi</button>
-        <div class="tro-ly-tien"><span class="so">Đã gọi ${fmt.so(d.xong)}/${fmt.so(ca)}</span>${BD.vach(d.xong, ca, '#ffd98a')}<span class="so">Còn ${fmt.so(d.tong)} khách</span></div></section>` : ''}
+        <div class="tro-ly-tien"><span class="so">Đã gọi ${fmt.so(d.xong)}/${fmt.so(ca)}</span>${BD.vach(d.xong, ca, 'var(--vang-hp-771)')}<span class="so">Còn ${fmt.so(d.tong)} khách</span></div></section>` : ''}
       <div class="loc tro-ly-loc"><input type="search" data-tim-khach placeholder="Tìm tên hoặc số" aria-label="Tìm khách khác để gọi" autocomplete="off">
         ${het ? chon('owner', dsSale(owner), maSale(owner), { rong: 'Tất cả nhân viên', nhan: 'Lọc theo nhân viên' }) : ''}</div>
       <div data-kq hidden></div><div data-hang class="${dau ? 'co-ke' : ''}">${d.ds.length ? bang(d.ds, phanTrang({ tong: tongLoc, trang, moi }))

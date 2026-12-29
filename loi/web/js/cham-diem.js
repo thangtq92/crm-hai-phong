@@ -5,7 +5,7 @@
   /* 10 tiêu chí của sổ tay gộp thành ba chặng của cuộc gọi */
   const NHOM = [['Khai thác', [0, 1, 2, 3]], ['Tư vấn', [4, 5, 6]], ['Chốt đơn', [7, 8, 9]]];
   const XL = { 'Xuất sắc': ['tim_yeu', 'la'], 'Tốt': ['xong', 'ngoc'], 'Đạt': ['diem', 'xanh'], 'Chưa đạt': ['lap', 'cam'], 'Không đạt': ['canh', 'do'], [CHUA]: ['sua', 'xam'] };
-  const MAU_NHOM = ['#2f62b5', '#1f8f7a', '#7d68c4'];
+  const MAU_NHOM = ['var(--m1)', '#1f8f7a', '#7d68c4'];
   const MUC = [['Không làm', 0], ['Yếu', .25], ['Tạm', .5], ['Khá', .75], ['Đủ', 1]];
   const tieuChi = () => App.meta.kich_ban.cham_diem || [];
   const max1 = i => Number(tieuChi()[i].toi_da), maxNhom = ds => ds.reduce((t, i) => t + max1(i), 0);

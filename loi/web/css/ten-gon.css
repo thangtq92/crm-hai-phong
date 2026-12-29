@@ -4,9 +4,9 @@
 .logo-ng svg { width: 100%; height: 100%; }
 .o-ng { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; vertical-align: middle; }
 .o-ng .ten-gon { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ten-day { position: fixed; inset: auto; z-index: 9999; margin: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 9px 13px; border: 0; border-radius: 10px; background: #14243d; color: #fff; font-size: 14px; line-height: 1.4; white-space: pre-line; box-shadow: 0 8px 24px #0c1f3a4d; pointer-events: none; }
+.ten-day { position: fixed; inset: auto; z-index: 9999; margin: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 9px 13px; border: 0; border-radius: 10px; background: var(--lam-159); color: #fff; font-size: 14px; line-height: 1.4; white-space: pre-line; box-shadow: 0 8px 24px var(--lam-138-mo-30); pointer-events: none; }
 @media (pointer: coarse) { [data-du] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
 .tm-chu > * { min-width: 0; } .tm-chu .o-ng { display: flex; } .tm-chu .o-ng .logo-ng { flex: none; } .tm-chu .o-ng .ten-gon { flex: 0 1 auto; }
-.db-bang b + small { display: block; color: #5b6880; font-size: 12px; line-height: 1.2; } .db-nguon .ten-gon { overflow-wrap: break-word; }
+.db-bang b + small { display: block; color: var(--xam-429); font-size: 12px; line-height: 1.2; } .db-nguon .ten-gon { overflow-wrap: break-word; }
 .trang-don td.don-nguon { white-space: normal; } .don-kenh { max-width: 100%; margin-right: 8px; } .don-kenh .ten-gon { min-width: 0; } .don-qc { white-space: nowrap; } /* mã quảng cáo hết chỗ thì xuống dòng, không đè cột bên */
-.tm-chu b small { display: block; color: #5b6880; font-size: 12px; font-weight: 500; line-height: 1.2; text-align: right; }
+.tm-chu b small { display: block; color: var(--xam-429); font-size: 12px; font-weight: 500; line-height: 1.2; text-align: right; }

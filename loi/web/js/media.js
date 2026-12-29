@@ -9,7 +9,7 @@ const Md = {
   sach: q => Object.fromEntries(Object.entries(q).filter(([, v]) => v !== '' && v != null)),
 };
 (() => {
-  const MAN = 'phong-media', MAU = ['#2f62b5', '#7d68c4', '#e2852a', '#1f8f7a', '#c9508a', '#2d9bc7'], CUA_MAU = { minh: 'la', doi_thu: 'do', tham_khao: 'xanh' };
+  const MAN = 'phong-media', MAU = ['var(--m1)', '#7d68c4', '#e2852a', '#1f8f7a', '#c9508a', '#2d9bc7'], CUA_MAU = { minh: 'la', doi_thu: 'do', tham_khao: 'xanh' };
   const di = (q, them) => App.diToi(MAN, Md.sach({ ...q, ...them }));
   const han = t => !t.han ? html`<span class="mo">Chưa đặt hạn</span>` : html`<span class="${t.tre ? 'md-tre' : ''}">${t.tre ? 'Trễ, đăng ' : 'Đăng '}${fmt.ngayNgan(t.han)}</span>`;
   const tag = (chu, mau = '') => html`<em class="md-tag ${mau}">${chu}</em>`, BUOC_KE = ['Làm tiếp đề bài', 'Viết rồi gửi duyệt', 'Chờ duyệt kịch bản', 'Đưa vào hàng đợi', 'Chờ duyệt video'];
