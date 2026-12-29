@@ -19,6 +19,9 @@ def kiem(t):
     _san_xuat(ok, moi, ko, ql, a, b, la, A, B)
     _vai(ok, moi, ko, ql, a, b, A, B)
     _nhap(ok, ko, t, ql, a, la, A)
+    _theo_nganh(ok, moi, ko, ql, a, b, la, A)
+    _nhap_cot(ok, t, ql)
+    _danh_muc_dau(ok)
 
 
 def _san_xuat(ok, moi, ko, ql, a, b, la, A, B):
@@ -144,6 +147,69 @@ def _nhap(ok, ko, t, ql, a, la, A):
     ko('một dòng sai thì cả loạt không ghi', ql.post('dv/nhap', bang='hm', ds=[{'v': {'ten': 'Nửa chừng'}}, {'v': {'ten': ''}}], nguoi={}), (400,))
     ok('không còn sót dòng nào', ql.get('dv/hm', q='Nửa chừng')[1]['tong'] == 0)
     ko('quá số dòng một lần', ql.post('dv/nhap', bang='hm', ds=[{'v': {'ten': 'x'}}] * 51, nguoi={}), (400,))
+
+
+def _theo_nganh(ok, moi, ko, ql, a, b, la, A):
+    lay = lambda m=ql, **k: m.get('dv/sx/nganh', **{'loai': 'case', **k})  # noqa: E731
+    for i, (n, k) in enumerate((('Xi măng', dict(han=ng(-2), lam_id=A)), ('Xi măng', {}), ('xi mang', {}), ('Thép', {}), ('', {}))):
+        moi(ql, 'dv/sx', loai='case', ten=f'Case {i}', nd={'nganh': n}, **k)
+    d = lay()[1]
+    ok('gom theo ngành: khác hoa thường, dấu vẫn một ngành, chưa ghi nằm cuối', [(g['ten'], g['tong'], g['xong'], g['tre'], len(g['ds'])) for g in d['gom']] == [('Thép', 1, 0, 0, 1), ('Xi măng', 3, 0, 1, 3), ('', 1, 0, 0, 1)], d['gom'])
+    ok('cộng các ngành bằng tổng', sum(g['tong'] for g in d['gom']) == d['so']['tong'] == 5 and d['con'] == 0)
+    ok('ô lọc có đủ ngành kèm số', [(n['ten'], n['so']) for n in d['nganh']] == [('Thép', 1), ('Xi măng', 3), ('', 1)], d['nganh'])
+    ok('lọc ngành ở cả ba cách xem', ql.get('dv/sx', loai='case', nganh='XI MĂNG')[1]['tong'] == 3 and sum(c['so'] for c in ql.get('dv/sx/bang', loai='case', nganh='xi mang')[1]['cot'].values()) == 3 and len(lay(nganh='xi mang')[1]['gom']) == 1)
+    ok('lọc mục chưa ghi ngành', ql.get('dv/sx', loai='case', nganh='-')[1]['tong'] == 1 and ql.get('dv/sx', loai='case', nganh='không có')[1]['tong'] == 0)
+    ok('lấy tiếp một ngành', [len(g['ds']) for g in lay(nganh='xi mang', tu=2)[1]['gom']] == [1] and lay(nganh='xi mang', tu=2)[1]['gom'][0]['tong'] == 3)
+    ok('nhân viên chỉ thấy ngành ở phần của mình', [(g['ten'], g['tong']) for g in lay(a)[1]['gom']] == [('Xi măng', 1)] and lay(b)[1]['gom'] == [] and lay(b)[1]['nganh'] == [])
+    ok('gợi ý ngành theo phần được thấy', 'Thép' in ql.get('dv/sx/loai')[1]['nganh'] and 'Thép' not in b.get('dv/sx/loai')[1]['nganh'])
+    ko('loại không có ô ngành thì không gom được', lay(loai='web'), (400,))
+    ko('chưa đăng nhập', lay(la), (401,))
+    i = moi(ql, 'dv/sx', loai='tu_lieu', ten='Dự án có ô chọn', nd={'ky_thuat_tt': 'đã có', 'hien_truong_tt': 'Không thể thu thập', 'ky_thuat': LINK})
+    nd = ql.get('dv/sx/mot', id=i)[1]['nd']
+    ok('ô chọn lưu đúng chữ khai', nd['ky_thuat_tt'] == 'Đã có' and nd['hien_truong_tt'] == 'Không thể thu thập', nd)
+    ko('ô chọn ngoài danh sách bị chặn', ql.post('dv/sx', loai='tu_lieu', ten='Sai', nd={'ky_thuat_tt': 'Có lẽ'}), (400,))
+    ql.post('dv/sx/bo', id=i)
+
+
+def _nhap_cot(ok, t, ql):
+    from crm.api_nhap import bang_xlsx
+
+    def nhap(bang, *dong):
+        st, d = ql.goi('POST', '/api/dv/nhap/xem?bang=' + bang, raw=bang_xlsx([list(r) for r in dong]))
+        kq = ql.post('dv/nhap', bang=bang, ds=[{'v': r['v'], 'lan': r['lan']} for r in d['dong']], nguoi={})
+        ok(f'nhập được bảng {bang}', st == 200 and kq[0] == 200 and kq[1]['moi'] == len(dong) - 1, (d, kq))
+    nhap('tu_lieu', ('Nhóm dự án', 'Tên dự án', 'Dữ liệu kỹ thuật', 'Trạng thái (Tài liệu kỹ thuật)', 'Tư Liệu Hiện Trường (Source)', 'Trạng thái (Source)', 'Tư Liệu Marketing'),
+         ('Xi măng', 'Dự án một', LINK + '1', 'Đã có', LINK + '2', 'Đã thu thập', LINK + '3'), ('Cảng', 'Dự án hai', '', 'Không có', '', 'Chưa thu thập', ''), ('Cảng', 'Dự án ba', '', 'Hỏi lại', '', '', ''))
+    m = {s['ten']: s for s in ql.get('dv/sx', loai='tu_lieu', q='Dự án')[1]['ds']}
+    s1, s2, s3 = (ql.get('dv/sx/mot', id=m[f'Dự án {k}']['id'])[1] for k in ('một', 'hai', 'ba'))
+    ok('tư liệu: đủ ngành, hai trạng thái, ba link', s1['nd'] == {'nganh': 'Xi măng', 'ky_thuat': LINK + '1', 'ky_thuat_tt': 'Đã có', 'hien_truong': LINK + '2', 'hien_truong_tt': 'Đã thu thập', 'marketing': LINK + '3'}, s1['nd'])
+    ok('đã thu thập thì chờ kiểm, không tự thành dùng được', s1['tt'] == 2 and not s1['xong'] and s2['tt'] == 0, (s1['tt'], s2['tt']))
+    ok('trạng thái lạ giữ ở ghi chú', 'ky_thuat_tt' not in s3['nd'] and 'Trạng thái (Tài liệu kỹ thuật): Hỏi lại' in s3['ghi_chu'], s3)
+    nhap('hm', ('Nhóm dự án', 'Hạng mục', 'Nội dung công việc', 'Đánh giá'), ('Xây dựng Website', 'Trang thiết bị', 'Kế hoạch một', 'Phê duyệt'), ('Xây dựng Website', 'Trang thiết bị', 'Kế hoạch hai', 'Không phê duyệt'))
+    h1, h2 = (ql.get('dv/hm/mot', id=ql.get('dv/hm', q=q)[1]['ds'][0]['id'])[1] for q in ('Kế hoạch một', 'Kế hoạch hai'))
+    ok('kế hoạch: danh mục lấy từ Hạng mục, Nhóm dự án giữ ở mô tả', h1['nhom'] == 'Trang thiết bị' and 'Nhóm dự án: Xây dựng Website' in h1['mo_ta'], h1)
+    ok('Đánh giá: Phê duyệt là xong, Không phê duyệt là cần sửa', h1['tt'] == 3 and h2['tt'] != 3 and h2['tra'], (h1['tt'], h2['tt']))
+
+
+def _danh_muc_dau(ok):
+    """Mở bản mới trên kho đã có hạng mục: danh mục khai báo đứng trước, loại đang dùng theo sau, chỉ nạp một lần."""
+    import sqlite3
+
+    from crm import dich_vu, dv_danh_muc
+    from crm.core import bo_dau
+    db = sqlite3.connect(':memory:')
+    db.row_factory = sqlite3.Row
+    db.create_function('bo_dau', 1, bo_dau)
+    db.executescript("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT); CREATE TABLE dv_dm(id INTEGER PRIMARY KEY, ten TEXT, cha_id INTEGER, thu_tu INTEGER DEFAULT 0, bo INTEGER DEFAULT 0); CREATE TABLE dv_hm(nhom TEXT, bo INTEGER DEFAULT 0);"
+                     "INSERT INTO dv_hm(nhom) VALUES('Loại cũ'),('Loại cũ'),('Khác'),('nhóm b')")
+    cu, dich_vu.C = dich_vu.C, {**dich_vu.C, 'nhom': ['Nhóm B', 'Nhóm A']}
+    try:
+        dv_danh_muc.tao_san(db)
+        dich_vu.C['nhom'].append('Thêm sau')
+        dv_danh_muc.tao_san(db)
+    finally:
+        dich_vu.C = cu
+    ok('danh mục lần đầu đúng thứ tự khai, giữ loại cũ, không trùng, không nạp lại', [d['ten'] for d in dv_danh_muc.doc(db)] == ['Nhóm B', 'Nhóm A', 'Loại cũ', 'Khác'], dv_danh_muc.doc(db))
 
 
 kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True

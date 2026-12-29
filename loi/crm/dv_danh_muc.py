@@ -18,8 +18,8 @@ def tao_san(db):
         return
     co = set()
     for t in [*dv.C.get('nhom', []), *(r[0] for r in db.execute("SELECT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' GROUP BY nhom ORDER BY COUNT(*) DESC,nhom"))]:
-        if (t := chuoi(t, 40)) and t not in co and len(co) < TOI_DA:
-            co.add(t)
+        if (t := chuoi(t, 40)) and bo_dau(t) not in co and len(co) < TOI_DA:  # tên trong danh mục không trùng nhau, kể cả chỉ khác hoa thường
+            co.add(bo_dau(t))
             chen(db, 'dv_dm', dict(ten=t, thu_tu=len(co)))
 
 

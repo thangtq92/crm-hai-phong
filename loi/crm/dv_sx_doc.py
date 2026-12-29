@@ -1,9 +1,36 @@
 """Các câu đọc của bảng sản xuất nội dung. Gọi từ api_dv_sx.py."""
+import json
+
 from . import dv_mkt as M, dv_sx as sx
-from .core import Loi, chuoi, doc_int, hom_nay, one, rows
+from .core import Loi, bo_dau_cau, chuoi, doc_int, hom_nay, one, rows
 
 COT = 'SELECT s.id,s.loai,s.ten,s.tt,s.xong,s.nd,s.hm_id,s.lam_id,s.lam2_id,s.dang_id,s.duyet_id,s.boi,s.tu,s.han,s.ngay,s.xong_ngay,s.tra,s.gui_luc,s.khach_ten,s.updated FROM dv_sx s'
 MOI_COT = 20
+NHOM, CA_TRANG = 200, 200  # cách xem theo ngành: số ngành tối đa, số mục gửi kèm lần đầu
+_NG, CHUA = "COALESCE(json_extract(s.nd,'$.nganh'),'')", '-'  # CHUA: mục chưa ghi ngành
+
+
+def _khoa(t):
+    """Khóa gom ngành: khác hoa thường, dấu, dấu câu vẫn là một ngành."""
+    return bo_dau_cau(t) or t.strip() or CHUA
+
+
+def nganh_dung(x, loai=None):
+    """Ngành đang dùng trong phần người này thấy: [{khoa, ten, so}]. Tên là cách viết dùng nhiều nhất."""
+    (dk, a), kq = sx.pham_vi(x), {}
+    for t, n in x.db.execute(f"SELECT {_NG},COUNT(*) n FROM dv_sx s WHERE {dk}{' AND s.loai=?' if loai else ''} GROUP BY 1 ORDER BY n DESC,1", (*a, *([loai] if loai else []))):
+        g = kq.setdefault(_khoa(t), dict(khoa=_khoa(t), ten=t, so=0))
+        g['so'] += n
+    return sorted(kq.values(), key=lambda g: (g['khoa'] == CHUA, g['khoa']))
+
+
+def co_nganh(loai):
+    return any(c[0] == 'nganh' for c in sx.LOAI[loai]['cot'])
+
+
+def _kem(x, loai):
+    """Danh sách ngành cho ô lọc, chỉ ở loại có ô ngành."""
+    return {'nganh': nganh_dung(x, loai)[:NHOM] if co_nganh(loai) else []}
 
 
 def _cho(loai):
@@ -24,6 +51,10 @@ def _dk(x):
     if q.get('ai'):
         dk += ' AND ? IN(s.lam_id,s.lam2_id,s.dang_id,s.duyet_id)'
         a.append(x.user['id'] if q['ai'] == 'toi' else doc_int(q['ai'], 'Người làm'))
+    if (n := chuoi(q.get('nganh'), 300)) and co_nganh(loai):
+        viet = [r[0] for r in x.db.execute(f'SELECT DISTINCT {_NG} FROM dv_sx s WHERE s.loai=? AND s.bo=0', (loai,)) if _khoa(r[0]) == _khoa(n)]
+        dk += f' AND {_NG} IN(SELECT value FROM json_each(?))'
+        a.append(json.dumps(viet))
     return loai, dk, a
 
 
@@ -34,7 +65,7 @@ def _so(x, loai, dk, a):
 
 
 def ds(x):
-    """?loai= &q= &ai=<id>|toi &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, xong, tre, chua}}"""
+    """?loai= &q= &ai=<id>|toi &nganh=<ngành>|- &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, xong, tre, chua}, nganh [{khoa, ten, so}]}"""
     loai, dk, a = _dk(x)
     so, tt, nay = _so(x, loai, dk, a), x.q.get('tt') or '', hom_nay()
     loc = {'': '1', 'lam': f's.xong=0 AND s.tt NOT IN({_cho(loai)})', 'cho': f's.tt IN({_cho(loai)})', 'xong': 's.xong=1', 'tre': _tre(loai), 'chua': 's.xong=0 AND s.lam_id IS NULL AND s.lam2_id IS NULL'}.get(tt)
@@ -46,7 +77,7 @@ def ds(x):
     moi, trang = M.trang(x.q)
     n = x.db.execute(f'SELECT COUNT(*) FROM dv_sx s WHERE {dk} AND {loc}', a).fetchone()[0]
     d = rows(x.db.execute(f"{COT} WHERE {dk} AND {loc} ORDER BY s.xong, s.han='', s.han, s.xong_ngay DESC, s.id LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    return {'ds': sx.them(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so}
+    return {'ds': sx.them(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, **_kem(x, loai)}
 
 
 def bang(x):
@@ -61,7 +92,31 @@ def bang(x):
             kq[str(i)] = {'so': so.get(i, 0), 'ds': sx.them(x, d)}
     if not kq:
         raise Loi('Cột không hợp lệ')
-    return {'cot': kq, 'so': _so(x, loai, dk, a)}
+    return {'cot': kq, 'so': _so(x, loai, dk, a), **_kem(x, loai)}
+
+
+def theo_nganh(x):
+    """Gom theo ngành → {gom [{khoa, ten, tong, xong, tre, ds}], con, so, nganh}. Mỗi ngành 20 mục; ?nganh=&tu= lấy tiếp một ngành. con: số ngành chưa hiện."""
+    loai, dk, a = _dk(x)
+    if not co_nganh(loai):
+        raise Loi('Loại này không có ô ngành')
+    nay, tu, gom = hom_nay(), doc_int(x.q.get('tu') or 0, 'Dòng', 0, 10**5), {}
+    for i, t, xong, tre in x.db.execute(f"SELECT s.id,{_NG},s.xong,{_tre(loai)} FROM dv_sx s WHERE {dk} ORDER BY s.xong, s.han='', s.han, s.xong_ngay DESC, s.id", (nay, nay, *a)):
+        g = gom.setdefault(_khoa(t), dict(tong=0, xong=0, tre=0, ma=[]))
+        g['tong'], g['xong'], g['tre'] = g['tong'] + 1, g['xong'] + xong, g['tre'] + tre
+        g['ma'].append(i)
+    kem, kq, lay, con_cho = _kem(x, loai), [], [], CA_TRANG
+    ten = {n['khoa']: n['ten'] for n in kem['nganh']}
+    for k in sorted(gom, key=lambda k: (k == CHUA, k))[:NHOM]:
+        g = gom[k]
+        ma = g.pop('ma')[tu:tu + min(MOI_COT, con_cho)]
+        con_cho -= len(ma)
+        lay += ma
+        kq.append(dict(khoa=k, ten=ten.get(k, '') if k != CHUA else '', **g, ds=ma))
+    d = {s['id']: s for s in sx.them(x, rows(x.db.execute(f'{COT} WHERE s.id IN(SELECT value FROM json_each(?))', (json.dumps(lay),))))}
+    for g in kq:
+        g['ds'] = [d[i] for i in g['ds']]
+    return {'gom': kq, 'con': len(gom) - len(kq), 'so': _so(x, loai, dk, a), **kem}
 
 
 def mot(x):
@@ -72,7 +127,7 @@ def mot(x):
 
 
 def khai(x):
-    """Các loại kèm số mục còn mở, cho hàng nút chọn loại."""
+    """Các loại kèm số mục còn mở, cho hàng nút chọn loại. nganh: tên các ngành đang dùng ở mọi loại, để gợi ý khi gõ."""
     dk, a = sx.pham_vi(x)
     mo = dict(x.db.execute(f'SELECT s.loai,SUM(s.xong=0) FROM dv_sx s WHERE {dk} GROUP BY 1', a).fetchall())
-    return {'ds': [k | {'mo': mo.get(k['ma'], 0)} for k in sx.khai()]}
+    return {'ds': [k | {'mo': mo.get(k['ma'], 0)} for k in sx.khai()], 'nganh': [n['ten'] for n in nganh_dung(x) if n['khoa'] != CHUA][:NHOM]}

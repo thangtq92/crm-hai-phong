@@ -97,6 +97,9 @@
 @media (max-width: 860px) { .dv-kb.sx-kb { grid-template-columns: repeat(var(--cot), 78vw); } .sx-loai { overflow-x: auto; scrollbar-width: none; } .sx-loai button { white-space: nowrap; } .dv-vien { min-height: 40px; } }
 .dv-nhap-xem h3 { margin: 16px 0 4px; } .dv-nhap-xem .luoi { margin-top: 10px; } .sx-chu dt { margin-bottom: 2px; }
 @media (max-width: 860px) { .dau [data-nhap] { order: 9; } .dau [data-mau] ~ [data-nhap] { display: none; } }
+/* Theo ngành, trạng thái và link tư liệu dự án */
+.sx-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; } .sx-tl:empty { display: none; } .sx-tl em { font-style: normal; } .sx-tl a { font-size: var(--chu-nho); font-weight: 600; } .bang.the .dv-bang .sx-them td { text-align: center; }
+@media (max-width: 860px) { .sx-tl a { display: inline-flex; align-items: center; min-height: 40px; } .sx-them .nut { width: 100%; min-height: 40px; } }
 /* Kết quả nộp, các cấp duyệt */
 .dv-nop { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; } .dv-nop legend { padding: 0; font-size: 14px; font-weight: 600; } .dv-nop ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .dv-nop ul:empty { display: none; }
 .dv-nop li { display: flex; align-items: flex-start; gap: 8px; } .dv-nop li > div { flex: 1; min-width: 0; display: grid; gap: 6px; } .dv-nop li[data-loai=anh] > div { grid-template-columns: 64px 1fr; align-items: center; } .dv-nop img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }

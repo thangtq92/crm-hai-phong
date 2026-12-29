@@ -12,7 +12,7 @@ def loai(x):
 
 @route('GET', '/api/dv/sx', quyen=MAN)
 def ds(x):
-    """?loai= &q= &ai=<id>|toi &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so}"""
+    """?loai= &q= &ai=<id>|toi &nganh= &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so, nganh}"""
     return doc.ds(x)
 
 
@@ -20,6 +20,12 @@ def ds(x):
 def bang(x):
     """Mỗi bước một cột. ?cot=&tu= lấy tiếp một cột."""
     return doc.bang(x)
+
+
+@route('GET', '/api/dv/sx/nganh', quyen=MAN)
+def nganh(x):
+    """Gom theo ngành. ?nganh=&tu= lấy tiếp một ngành."""
+    return doc.theo_nganh(x)
 
 
 @route('GET', '/api/dv/sx/mot', quyen=MAN)

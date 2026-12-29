@@ -32,9 +32,10 @@ COT = {
 _SX = {'ten': ['bai viet', 'ten bai', 'case study', 'video', 'sale kit', 'du an', 'ten du an', 'tieu de', 'ten'], 'lam': ['nguoi viet bai', 'nguoi viet', 'nguoi viet kich ban', 'nguoi thu thap'], 'lam2': ['nguoi lam video', 'nguoi lam sale kit', 'nguoi thuc hien'], 'dang': ['nguoi xuat ban', 'nguoi dang tai', 'nguoi dang'],
        'han': ['ngay nop', 'han', 'ngay nop video', 'ngay nop draft', 'ngay nop kich ban'], 'ngay': ['ngay xuat ban', 'ngay dang tai', 'ngay dang'], 'xong_ngay': ['ngay hoan thanh']}
 _O = {'tu_khoa': ['tu khoa main', 'tu khoa chinh', 'tu khoa'], 'tu_khoa_phu': ['tu khoa sub', 'tu khoa phu'], 'nhom_tk': ['nhom tu khoa'], 'intent': ['intent', 'y dinh tim kiem'], 'persona': ['persona', 'nguoi doc'], 'muc_tieu': ['muc tieu', 'muc tieu bai'], 'chu_de': ['chu de'], 'ban_viet': ['bai viet vi', 'bai vi', 'bai tieng viet', 'link bai viet', 'bai viet tieng viet'],
-      'ban_en': ['bai viet en', 'bai en', 'bai tieng anh', 'ban tieng anh'], 'hinh': ['hinh anh', 'hinh anh media'], 'link_dang': ['link dang bai website', 'link dang web', 'link da dang', 'link bai dang'], 'nganh': ['nganh', 'nhom nganh'], 'nguon': ['source du an', 'source', 'tai nguyen', 'nguon tu lieu'], 'brief': ['brief', 'de bai'],
+      'ban_en': ['bai viet en', 'bai en', 'bai tieng anh', 'ban tieng anh'], 'hinh': ['hinh anh', 'hinh anh media'], 'link_dang': ['link dang bai website', 'link dang web', 'link da dang', 'link bai dang'], 'nganh': ['nganh', 'nhom nganh', 'nhom du an', 'nhom du an nganh'], 'nguon': ['source du an', 'source', 'tai nguyen', 'nguon tu lieu'], 'brief': ['brief', 'de bai'],
       'kich_ban': ['kich ban'], 'ban_nhap': ['video draft', 'draft', 'ban nhap', 'ban dung thu'], 'ban_cuoi': ['video final', 'sale kit final', 'ban cuoi'], 'kenh': ['kenh phan phoi', 'kenh'], 'khach': ['chu dau tu tong thau', 'chu dau tu', 'khach hang'], 'dia_diem': ['dia diem'], 'nam': ['nam'], 'thiet_bi': ['thiet bi'],
-      'thu_muc': ['thu muc anh tai lieu', 'thu muc', 'link'], 'quyen_dung': ['duoc dung cong khai']}
+      'thu_muc': ['thu muc anh tai lieu', 'thu muc', 'link'], 'quyen_dung': ['duoc dung cong khai'], 'ky_thuat': ['du lieu ky thuat', 'tai lieu ky thuat'], 'ky_thuat_tt': ['trang thai tai lieu ky thuat', 'trang thai du lieu ky thuat'],
+      'hien_truong': ['tu lieu hien truong source', 'tu lieu hien truong'], 'hien_truong_tt': ['trang thai source', 'trang thai tu lieu hien truong'], 'marketing': ['tu lieu marketing']}
 NGUOI, NGAY, LINK = ('lam', 'lam2', 'dang', 'duyet', 'gs', 'ho_tro'), ('tu', 'han', 'ngay', 'xong_ngay'), ('link', 'thiet_ke')
 KENH = (('linkedin', 'in'), ('facebook', 'fb'), ('fanpage', 'fb'), ('youtube', 'yt'), ('tiktok', 'tt'), ('zalo', 'zalo'), ('mail', 'mail'), ('web', 'web'), ('su kien', 'sk'))
 
@@ -122,6 +123,10 @@ def doc(db, bang, raw):
                 v[m] = l[0].rstrip('.,;')[:500]
             if not l or len(goc) > len(l[0]) + 3:  # chữ đi kèm link, tên tệp đính kèm: giữ lại ở ghi chú
                 v.setdefault('du', []).append(f'{dau[cot[m]]}: {goc}')
+        for m, c in [('o_' + c[0], c) for c in dv_sx.LOAI.get(bang, {}).get('cot', ()) if c[2] == 'chon' and 'o_' + c[0] in v]:
+            if not (dung := dv_sx.lua_chon(c, v[m])):  # chữ ngoài danh sách: giữ ở ghi chú
+                v.setdefault('du', []).append(f'{dau[cot[m]]}: {v[m]}')
+            v[m] = dung
         v['du'] = '\n'.join([*v.get('du', []), *(f'{dau[i]}: {c}' for i, c in enumerate(r) if c and i not in nguoc and i < len(dau) and dau[i])])[:3000]
         for m in NGUOI:
             for t in _tach_ten(v.get(m)):
@@ -161,7 +166,7 @@ def _tai_khoan(db):
 def _y(s):
     """Chữ trạng thái → dang | xong | duyet (đã duyệt) | sua | cho | nhap | viet | hoan | '' (chưa bắt đầu, trống)."""
     s = bo_dau_cau(s)
-    for y, mau in (('hoan', r'^(hoan|tam hoan|dung|tam dung|hoan dung)$'), ('', r'^chua'), ('cho', r'\bcho\b|da sua'), ('sua', r'chinh sua|can sua|yeu cau|sua lai'), ('dang', r'da (dang|xuat ban|phat hanh)'), ('xong', r'\bxong\b|hoan thanh|da thuc hien'), ('duyet', r'phe duyet|da kiem duyet|da duyet|duyet'),
+    for y, mau in (('hoan', r'^(hoan|tam hoan|dung|tam dung|hoan dung)$'), ('', r'^chua'), ('cho', r'\bcho\b|da sua'), ('sua', r'khong (phe )?duyet|chinh sua|can sua|yeu cau|sua lai'), ('dang', r'da (dang|xuat ban|phat hanh)'), ('xong', r'\bxong\b|hoan thanh|da thuc hien'), ('duyet', r'phe duyet|da kiem duyet|da duyet|duyet'),
                    ('nhap', r'draft|nhap|lam video|dung video|thiet ke'), ('viet', r'viet|kich ban|dang|\blam\b')):
         if re.search(mau, s):
             return y
@@ -286,6 +291,7 @@ def _kt(x, _bang, v, _ai):
 def _sx(x, bang, v, ai):
     L = dv_sx.LOAI[bang]
     tt, sua = suy_buoc([b[1] for b in L['buoc']], v)
+    tt = max(tt, 2) if v.get('o_hien_truong_tt') == 'Đã thu thập' and not v.get('tt') else tt  # chưa ai xác nhận được dùng công khai: để ở Chờ kiểm
     xong, lam = L['buoc'][tt][1] == 'xong', {k: (ai[m] or [None])[0] for k, m in (('lam_id', 'lam'), ('lam2_id', 'lam2'), ('dang_id', 'dang')) if k in L['nguoi']}
     nd, luc = dv_sx.doc_nd(bang, {k[2:]: t[:300] if not any(c[0] == k[2:] and c[2] == 'dai' for c in L['cot']) and not _la_link(bang, k[2:]) else t for k, t in v.items() if k[:2] == 'o_'}), bay_gio()
     i = chen(x.db, 'dv_sx', dict(loai=bang, ten=v['ten'], tt=tt, xong=int(xong), nd=json.dumps(nd, ensure_ascii=False), ghi_chu=_ghi_chu(v), **lam, duyet_id=_duyet(x.db, ai, lam.values()), tu=v['tu'], han=v['han'], ngay=v['ngay'],
