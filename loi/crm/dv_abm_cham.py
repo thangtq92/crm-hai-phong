@@ -111,7 +111,7 @@ def luu_cham(x, b):
     _khong_lien_he(d['voi'], d['nd'], d['tiep'])
     if d['nguoi_id'] and d['nguoi_id'] != g.get('nguoi_id') and not db.execute('SELECT 1 FROM dv_abm_nguoi WHERE id=? AND abm_id=? AND bo=0', (d['nguoi_id'], abm)).fetchone():
         raise Loi('Người đã chọn không còn trong hội đồng của khách này')
-    if x.co('hm_giao'):
+    if A.la_ql(x):
         d |= dict(lam_id=M.doc_nguoi(db, b.get('lam_id', g.get('lam_id', uid)), 'Người làm', g.get('lam_id')), tiep_lam_id=M.doc_nguoi(db, b.get('tiep_lam_id', g.get('tiep_lam_id')), 'Người làm việc tiếp theo', g.get('tiep_lam_id')) if d['tiep'] else None)
     else:  # người làm chỉ ghi phần của mình
         d |= dict(lam_id=g.get('lam_id') or uid, tiep_lam_id=(g.get('tiep_lam_id') or uid) if d['tiep'] else None)

@@ -385,10 +385,10 @@
   "nhom": "tinh_nang",
   "tt": "cho_ban",
   "hoi": "Dựng tính năng phát triển nghiệp vụ Marketing trên CRM cho mảng ABM và LinkedIn, bám tài liệu chiến lược và nghiệp vụ.",
-  "ket_qua": "Thêm màn Khách mục tiêu và màn Kênh LinkedIn lãnh đạo, nối với Chiến dịch và Lịch nội dung, có dữ liệu mẫu và hướng dẫn.",
+  "ket_qua": "Thêm màn Khách mục tiêu và màn Kênh LinkedIn lãnh đạo, nối với Chiến dịch và Lịch nội dung. Cả danh sách khách chỉ cấp quản lý, trưởng nhóm, CEO thấy.",
   "loai_vd": "cho",
-  "van_de": "Danh sách khách và hồ sơ kênh thật chưa nằm trong CRM, phải nạp sau khi bản lên.",
-  "giai_phap": "Đưa bản 4.8 lên rồi nhập danh sách từ tệp Excel, xem trước trước khi ghi.",
+  "van_de": "Lần đẩy đầu GitHub báo hỏng: bài kiểm ABM chạy nhầm khai báo ở dự án bán lẻ, và máy soi bảo mật nhắc hai câu lệnh ghép tên bảng. Danh sách khách thật chưa nạp.",
+  "giai_phap": "Bài kiểm khai đúng loại dự án, tên bảng lấy từ bảng hằng của mã. Khi thêm nhóm kiểm mới thì chạy cả ở dự án bán lẻ và chạy ra_ma_kiem trước khi đẩy.",
   "tien_trinh": [
    {
     "ten": "Đối chiếu tài liệu, chốt thiết kế",
@@ -397,6 +397,10 @@
    {
     "ten": "Lập trình hai màn",
     "luc": "2026-12-29T18:05"
+   },
+   {
+    "ten": "Siết quyền xem, sửa hai chỗ GitHub báo",
+    "luc": "2026-12-29T18:30"
    },
    {
     "ten": "Lên Golive",

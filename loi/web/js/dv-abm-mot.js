@@ -2,7 +2,7 @@
 /* Một khách mục tiêu: ngăn chi tiết, các hộp ghi, bản kế hoạch một trang. App.moAbm(id), App.suaAbm(khách|null, sau) */
 (() => {
   const chuO = (name, v = '', dai = 200, them = '') => html`<input name="${name}" maxlength="${dai}" autocomplete="off" ${them} value="${v || ''}">`, dai = (name, v = '', d = 2000, dong = 2) => html`<textarea name="${name}" rows="${dong}" maxlength="${d}">${v || ''}</textarea>`;
-  const link = (name, v = '') => html`<input name="${name}" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${v || ''}">`, ql = () => App.co('hm_giao');
+  const link = (name, v = '') => html`<input name="${name}" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://" value="${v || ''}">`, ql = () => Abm.ql();
   const phanDiem = r => Abm.k().tieu_chi.map(t => html`<div><dt>${t.ten}</dt><dd>${r.diem_phan[t.ma] == null ? html`<span class="mo">Chưa chấm</span>` : html`<span class="so">${r.diem_phan[t.ma]}/${t.cao}</span>${Mk.thanh(r.diem_phan[t.ma] / t.cao * 100)}`}</dd></div>`);
   const ngayC = c => c.den ? `${Mk.ngay(c.ngay)} đến ${fmt.ngay(c.den)}` : fmt.ngay(c.ngay), voi = c => [c.nguoi, c.voi].filter(Boolean).join(', ');
   const cham1 = c => { const k = Abm.k(); return html`<li class="${c.kh ? 'kh' : ''}"><div class="abm-moc"><b class="${c.kh && c.qua ? 'qua-han' : ''}">${ngayC(c)}</b><span class="mk-tt ${c.kh ? 'cam' : 'la'}">${c.kh ? 'Kế hoạch' : 'Đã làm'}</span>${c.phan_hoi ? html`<span class="mk-tt ${{ quan_tam: 'xanh', hen_gap: 'la', tu_choi: 'do' }[c.phan_hoi]}">${k.phan_hoi[c.phan_hoi]}</span>` : ''}</div>

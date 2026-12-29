@@ -17,6 +17,6 @@ Cần hỏi: không
 - Bấm Xem mọi lúc ở tab Nhịp đăng thì quay về tháng này.
 
 **Nguy cơ còn lại**
-- Hai màn mới dùng chung quyền Chiến dịch và Lịch nội dung, nên ai đang có quyền đó và xem cả dự án thì thấy hết danh sách khách mục tiêu. Không phần nào ra cổng đối tác.
+- Cả danh sách khách mục tiêu chỉ cấp quản lý dự án, trưởng nhóm và CEO thấy (có quyền Xem cả dự án và quyền Duyệt), theo lời chủ dự án. Người khác chỉ thấy khách được giao. Không phần nào ra cổng đối tác.
 - CRM không tự đăng lên LinkedIn và không tự lấy số về, người phụ trách nhập tay.
 - Theo lời chủ dự án ngày 29/12, bản tính năng không chạy thử tấn công riêng. Chỉ có lượt tự động của GitHub.

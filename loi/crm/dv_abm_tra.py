@@ -30,15 +30,15 @@ def suy_vai(ten):
 def ds(x):
     """?loai=td|tc &q= &trang= &moi_trang= → {ds, tong, trang, moi, sua}"""
     loai = M.doc_chon(x.q.get('loai'), COT, 'Bảng')
-    dk, a = 'bo=0', []
+    dk, a, bang = 'bo=0', [], M.BANG['abm_' + loai][0]
     if t := chuoi(x.q.get('q'), 80):
         cot = ['ten', *COT[loai]]
         dk += f" AND ({' OR '.join(f'instr(bo_dau({c}),bo_dau(?))>0' for c in cot)})"
         a += [t] * len(cot)
     moi, trang = M.trang(x.q, 20)
-    n = x.db.execute(f'SELECT COUNT(*) FROM dv_abm_{loai} WHERE {dk}', a).fetchone()[0]
-    d = rows(x.db.execute(f"SELECT id,ten,{'vai,' if loai == 'td' else ''}{','.join(COT[loai])},updated FROM dv_abm_{loai} WHERE {dk} ORDER BY id LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    return {'ds': d, 'tong': n, 'trang': trang, 'moi': moi, 'sua': x.co('hm_giao') and x.co('ghi')}
+    n = x.db.execute(f'SELECT COUNT(*) FROM {bang} WHERE {dk}', a).fetchone()[0]
+    d = rows(x.db.execute(f"SELECT id,ten,{'vai,' if loai == 'td' else ''}{','.join(COT[loai])},updated FROM {bang} WHERE {dk} ORDER BY id LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
+    return {'ds': d, 'tong': n, 'trang': trang, 'moi': moi, 'sua': A.la_ql(x)}
 
 
 def theo_vai(db, vai):

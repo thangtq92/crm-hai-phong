@@ -32,9 +32,18 @@ TEN = {'ma': 'Mã', 'ten': 'Tên', 'nuoc': 'Nước', 'thi_truong': 'Thị trư�
 DAI = {'ten': 200, 'nuoc': 80, 'thi_truong': 120, 'nhom': 160, 'vai': 120, 'nhu_cau': 2000, 'tieu_chuan': 2000, 'avl_chu': 200, 'bang_chung': 3000, 'dt_chu': 120, 'ghi_chu': 4000}
 
 
+def thay_het(x):
+    """Cả danh sách khách chỉ dành cho cấp quản lý: xem cả dự án và là người duyệt. Điều phối, kế toán xem cả dự án nhưng không duyệt nên không thấy."""
+    return x.co('xem_het') and x.co('hm_duyet')
+
+
+def la_ql(x):
+    return thay_het(x) and x.co('hm_giao') and x.co('ghi')
+
+
 def pham_vi(x):
-    """(điều kiện, tham số). Không xem cả dự án thì chỉ thấy khách mình phụ trách, hoặc đang có việc tiếp cận giao cho mình."""
-    if x.co('xem_het'):
+    """(điều kiện, tham số). Không thấy cả danh sách thì chỉ thấy khách mình phụ trách, hoặc đang có việc tiếp cận giao cho mình."""
+    if thay_het(x):
         return 'k.bo=0', []
     return ('k.bo=0 AND (k.lam_id=? OR EXISTS(SELECT 1 FROM dv_abm_cham c WHERE c.abm_id=k.id AND c.bo=0 AND (c.kh=1 AND c.lam_id=? OR c.kh=0 AND c.tiep_xong=0 AND c.tiep_lam_id=?)))', [x.user['id']] * 3)
 
@@ -48,7 +57,7 @@ def lay(x, id_):
 
 
 def sua_duoc(x, k):
-    return x.co('ghi') and (x.co('hm_giao') or k['lam_id'] == x.user['id'])
+    return x.co('ghi') and (la_ql(x) or k['lam_id'] == x.user['id'])
 
 
 def lay_sua(x, id_):
@@ -59,8 +68,8 @@ def lay_sua(x, id_):
 
 
 def can_giao(x):
-    if not (x.co('hm_giao') and x.co('ghi')):
-        raise Loi('Phần này cần quyền Lập kế hoạch, giao người làm', 403)
+    if not la_ql(x):
+        raise Loi('Phần này dành cho cấp quản lý dự án: cần quyền duyệt và quyền giao người làm', 403)
 
 
 def chuan_ma(v):
@@ -93,7 +102,7 @@ def _doc(x, b, g):
             M.doc_chon(d[k], ds, TEN[k])
     if not d['ten']:
         raise Loi('Nhập tên khách')
-    if x.co('hm_giao'):
+    if la_ql(x):
         d |= dict(lam_id=M.doc_nguoi(db, b.get('lam_id', g.get('lam_id')), 'Người phụ trách', g.get('lam_id')), dt_id=dv_ht.doc_dt(db, b.get('dt_id', g.get('dt_id')), 'Lãnh đạo đại diện', g.get('dt_id')),
                   cd_id=M.doc_gan(db, 'cd', b.get('cd_id', g.get('cd_id')), g.get('cd_id')))
     else:  # người làm không tự giao cho người khác, không gắn vào chỗ mình không thấy
@@ -109,7 +118,7 @@ def luu(x, b, viec='', im=False):
     M.khop_ban(cu, b, 'Khách này')
     d = _doc(x, b, cu or {})
     if (not cu or cu['ma'] != d['ma']) and (t := db.execute('SELECT ten FROM dv_abm WHERE ma=? AND bo=0', (d['ma'],)).fetchone()):
-        raise Loi(f"Mã {d['ma']} đang dùng cho {t[0]}" if x.co('xem_het') else f"Mã {d['ma']} đã có, đặt mã khác", 409)
+        raise Loi(f"Mã {d['ma']} đang dùng cho {t[0]}" if thay_het(x) else f"Mã {d['ma']} đã có, đặt mã khác", 409)
     i = M.ghi(db, 'abm', cu, d | ({} if cu else dict(gd=0, gd_ngay=hom_nay())), uid)
     if not cu:
         _ghi_gd(db, i, 0, hom_nay(), '', uid)

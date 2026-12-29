@@ -51,7 +51,7 @@ def _so(x, dk, a):
 
 def _them(x, ds):
     """Ghép điểm, số vai, lần chạm cuối, việc sắp tới cho cả lô bằng ba câu hỏi."""
-    ma, nay, uid, ql = json.dumps([k['id'] for k in ds]), hom_nay(), x.user['id'], x.co('ghi') and x.co('hm_giao')
+    ma, nay, uid, ql = json.dumps([k['id'] for k in ds]), hom_nay(), x.user['id'], A.la_ql(x)
     nguoi = {r[0]: (r[1], r[2]) for r in x.db.execute('SELECT abm_id,COUNT(*),COUNT(DISTINCT vai) FROM dv_abm_nguoi WHERE bo=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma,))}
     cuoi = dict(x.db.execute('SELECT abm_id,MAX(ngay) FROM dv_abm_cham WHERE bo=0 AND kh=0 AND abm_id IN(SELECT value FROM json_each(?)) GROUP BY 1', (ma,)).fetchall())
     tiep = {}
@@ -163,6 +163,6 @@ def khai(x):
             for p in t.split(ngan):
                 g = dung[cot].setdefault(bo_dau(p), dict(ten=p, so=0))
                 g['so'] += n
-    ql = x.co('hm_giao') and x.co('ghi')
+    ql = A.la_ql(x)
     return {'gd': A.GD, 'hang': A.HANG, 'avl': A.AVL, 'vai': C.VAI, 'qh': C.QH, 'kenh': C.KENH, 'phan_hoi': C.PHAN_HOI, 'tieu_chi': [dict(ma=k, ten=t, cao=c) for k, (t, c) in A.TIEU_CHI.items()], 'cot_td': T.COT['td'], 'cot_tc': T.COT['tc'],
             **{c: sorted(v.values(), key=lambda g: bo_dau(g['ten']))[:200] for c, v in dung.items()}, 'dt': bk.chon(x) if ql else [], 'cd': dv_cd_doc.chon(x)['ds'] if ql else []}

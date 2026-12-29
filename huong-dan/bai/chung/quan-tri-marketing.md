@@ -46,7 +46,7 @@ CRM không tự lấy số từ mạng xã hội hay website. Số nào chưa c�
 
 ## Khách mục tiêu
 
-Danh sách những công ty cần thắng, ai quyết định ở đó, đã tiếp cận tới đâu và việc tiếp theo là gì. Ai vào được Chiến dịch thì vào được màn này. Nhân viên chỉ thấy khách mình phụ trách hoặc được giao tiếp cận.
+Danh sách những công ty cần thắng, ai quyết định ở đó, đã tiếp cận tới đâu và việc tiếp theo là gì. Cả danh sách chỉ cấp quản lý dự án, trưởng nhóm và CEO thấy: người có cả quyền Xem cả dự án và quyền Duyệt. Những người khác chỉ thấy khách mình phụ trách hoặc được giao tiếp cận.
 
 1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng.
 2. Bấm tên khách, thêm người trong hội đồng mua hàng: ai quyết định, ai kỹ thuật, ai mua sắm. Không ghi số điện thoại hay email của họ.

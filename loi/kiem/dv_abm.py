@@ -3,7 +3,7 @@ import io
 import zipfile
 from xml.sax.saxutils import escape
 
-from kiem.dich_vu import ng
+from kiem.dich_vu import ng, sua_khai
 
 LINK = 'https://vi.du/tai-lieu'
 
@@ -58,6 +58,14 @@ def _khach(t, ok, ko, moi, mot, ds, ql, a, b, A, B):
     ok('người phụ trách thấy, người khác không', mot(i, a).get('ten') == 'Công ty mẫu A' and b.get('dv/abm/mot', id=i)[0] == 404 and ds(b)['tong'] == 0 and ds(b)['so']['tong'] == 0)
     for duong, k in (('abm', dict(ten='X')), ('abm/gd', dict(gd=1)), ('abm/diem', dict(diem={'qm': 1}, ly_do='thử xem sao')), ('abm/loi', dict(nd='x')), ('abm/bo', {}), ('abm/chuoi', {}), ('abm/nguoi', dict(abm_id=i, ten='N', vai='kt')), ('abm/cham', dict(abm_id=i, ngay=ng(0), kenh='in', nd='x'))):
         ko(f'người ngoài không ghi được: {duong}', b.post('dv/' + duong, **{**({} if 'abm_id' in k else {'id': i}), **k}), (403, 404))
+    for r, thay in (('ke_toan', 0), ('dieu_phoi', 0), ('truong_nhom', 1), ('pho_ql', 1), ('cmo', 1)):  # cả danh sách chỉ cấp quản lý thấy
+        t.sql('UPDATE users SET role=? WHERE id=?', r, B)
+        ok(f'vai {r}: ' + ('thấy cả danh sách' if thay else 'không thấy khách của người khác'), ds(b)['tong'] == thay and b.get('dv/abm/mot', id=i)[0] == (200 if thay else 404), ds(b)['tong'])
+        kq = b.post('dv/abm/tra', loai='td', ten=f'Vai thử {r}')
+        ok(f'vai {r}: ' + ('sửa được bảng tra' if thay else 'không sửa được bảng tra'), kq[0] == (200 if thay else 403), kq)
+        if thay:
+            b.post('dv/abm/tra/bo', loai='td', id=kq[1]['id'])
+    t.sql("UPDATE users SET role='nv' WHERE id=?", B)
     ok('người làm sửa nội dung, không tự giao cho người khác', a.post('dv/abm', id=i, nhu_cau='Cẩu cho nhà máy mới', lam_id=B)[0] == 200 and mot(i)['lam_id'] == A and mot(i)['nhu_cau'] == 'Cẩu cho nhà máy mới' and mot(i)['hang'] == 'A', mot(i))
     ko('người làm không bỏ được khách', a.post('dv/abm/bo', id=i), (403,))
     ko('hai người cùng sửa thì bản cũ bị chặn', ql.post('dv/abm', id=i, ten='Đè', updated='2020-01-01T00:00:00'), (409,))
@@ -272,4 +280,4 @@ def _mau(t, ok, ql):
         c.close()
 
 
-kiem.dich_vu = True
+kiem.chep, kiem.sua_khai, kiem.vai, kiem.dich_vu = True, sua_khai, 'nv', True
