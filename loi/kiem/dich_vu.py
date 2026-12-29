@@ -59,7 +59,10 @@ def kiem(t):
 
     # Thêm, giao
     luu = lambda m=ql, **k: m.post('dv/hm', **{**dict(ten='Video 30 giây', gd_id=hs['gd_id'], lam_id=t.id1, han=ng(3), khach_duyet=True), **k})  # noqa: E731
-    ok('giao người thì phải có hạn', luu(han='')[0] == 400)
+    kh = luu(ten='Chưa biết hạn', han='')
+    ok('giao người khi chưa có hạn: người làm thấy, không tính trễ', kh[0] == 200 and (x := a.get('dv/hm/mot', id=kh[1]['id'])[1]).get('lam_id') == t.id1 and not x['han'] and a.get('dv/hm', tt='tre')[1]['tong'] == 0, kh)
+    ok('đặt hạn sau được, đã giao thì không xóa hạn', luu(id=kh[1]['id'], ten='Chưa biết hạn', han=ng(4))[0] == 200 and luu(id=kh[1]['id'], ten='Chưa biết hạn', han='')[0] == 400)
+    ql.post('dv/hm/bo', id=kh[1]['id'])
     ok('người duyệt phải khác người làm và có quyền duyệt', luu(duyet_id=t.id1)[0] == 400 and luu(duyet_id=t.id2)[0] == 400)
     ok('link lạ bị chặn', luu(link='javascript:alert(1)')[0] == 400)
     ok('ngày ngược, tên trống, giai đoạn lạ', luu(tu=ng(5))[0] == 400 and luu(ten=' ')[0] == 400 and luu(gd_id=999)[0] == 400)
@@ -150,7 +153,7 @@ def kiem(t):
     # Giao hàng loạt, dời hạn, lặp
     loat = lambda m, ids, dat=None, **k: m.post('dv/hm/loat', ids=ids, dat=dat or {}, **k)  # noqa: E731
     k1 = luu(ten='Chưa hạn 1', lam_id='', han='')[1]['id']
-    ok('giao loạt khi còn dòng thiếu hạn thì không dòng nào đổi', loat(ql, [p1, k1], {'lam_id': t.id2})[0] == 400 and ql.get('dv/hm/mot', id=p1)[1]['lam_id'] == t.id1)
+    ok('giao loạt dòng chưa có hạn', loat(ql, [k1], {'lam_id': t.id1})[1].get('so') == 1 and (x := ql.get('dv/hm/mot', id=k1)[1])['lam_id'] == t.id1 and not x['han'])
     ok('giao loạt kèm hạn', loat(ql, [p1, k1], {'lam_id': t.id1, 'han': ng(6), 'uu': 1})[1].get('so') == 2 and ql.get('dv/hm/mot', id=k1)[1]['lam_id'] == t.id1)
     ok('dời hạn cả loạt', loat(ql, [p1, k1], lui=3)[0] == 200 and ql.get('dv/hm/mot', id=k1)[1]['han'] == ng(9))
     ok('giao loạt sai bị chặn', loat(ql, [])[0] == 400 and loat(ql, [p1])[0] == 400 and loat(ql, [p1], {'tt': 3})[0] == 400 and loat(ql, [99999], {'uu': 1})[0] == 404 and loat(a, [p1], {'uu': 1})[0] == 403)

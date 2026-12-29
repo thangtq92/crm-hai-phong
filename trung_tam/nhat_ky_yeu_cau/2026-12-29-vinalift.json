@@ -301,16 +301,43 @@
   "id": "vinalift-2912-nguoi-khach",
   "luc": "2026-12-29T16:17",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Người phối hợp, hạng mục, công việc, deadline phải đồng bộ chính xác từ bảng Lark.",
   "ket_qua": "Bài đăng và mục sản xuất ghi được người phía khách; nhập lại bảng cũ thì cập nhật được dòng đã có, có xem trước cũ thành mới.",
   "loai_vd": "cho",
-  "van_de": "Dữ liệu thật chưa nhập, chờ bản này lên.",
-  "giai_phap": "Xem trước toàn bộ rồi mới ghi, soát lại bằng bảng đối soát.",
+  "van_de": "Bảng cũ có việc không ghi hạn nên chưa giao được người.",
+  "giai_phap": "Bản 4.7 cho giao khi chưa có hạn.",
   "tien_trinh": [
    {
     "ten": "Viết và kiểm xong",
     "luc": "2026-12-29T17:10"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-chua-giao",
+  "luc": "2026-12-29T17:22",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Sao nhiều hạng mục chưa giao thế, tự điều chỉnh giúp.",
+  "ket_qua": "Giao 27 việc theo kế hoạch tuần; sửa CRM để giao được việc chưa có hạn.",
+  "loai_vd": "cho",
+  "van_de": "23 việc chưa có hạn nên CRM cũ không cho giao người.",
+  "giai_phap": "Bỏ điều kiện bắt buộc có hạn khi giao, giữ hạn đã hẹn không cho xóa.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T17:42"
    },
    {
     "ten": "Lên Golive",

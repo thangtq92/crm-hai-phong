@@ -121,13 +121,13 @@ def _nhap(ok, ko, t, ql, a, la, A):
     ok('tên khớp tự chọn, tên lạ để trống', {n['ten']: n['id'] for n in d['nguoi']} == {ten_a: A, 'Người Lạ': None}, d['nguoi'])
     gui = lambda bang, d, **k: ql.post('dv/nhap', bang=bang, ds=[{'v': r['v'], 'lan': r['lan']} for r in d['dong'] if not r['trung']], nguoi={n['ten']: n['id'] or '' for n in d['nguoi']}, **k)  # noqa: E731
     kq = gui('hm', d)
-    ok('ghi được', kq[0] == 200 and kq[1]['moi'] == 3 and kq[1]['chua_giao'] == 1, kq)
+    ok('ghi được', kq[0] == 200 and kq[1]['moi'] == 3 and kq[1]['chua_giao'] == 0, kq)
     mot = lambda ten: ql.get('dv/hm/mot', id=ql.get('dv/hm', q=ten)[1]['ds'][0]['id'])[1]  # noqa: E731
     con, cha, nhay = mot('Con nhập'), mot('Cha nhập'), mot('Dấu phẩy')
     ok('việc con gắn đúng việc cha, có người, có link', con['cha'] and con['cha']['ten'] == 'Cha nhập' and con['lam_id'] == A and con['link'] == LINK, con)
     ok('cột không hiểu và tên tệp giữ ở mô tả', 'Cột riêng: giữ lại' in con['mo_ta'] and 'ban-ve.pdf' in con['mo_ta'], con['mo_ta'])
     ok('việc đã xong giữ trạng thái, tên lạ ghi lại', cha['tt'] == 3 and 'Người Lạ' in cha['mo_ta'] and (cha.get('xong_luc') or '').startswith('2026-12-20'), cha)
-    ok('chưa có hạn thì chưa giao, hoãn được nhận ra', nhay['lam_id'] is None and nhay['hoan'] and nhay['ten'] == 'Dấu phẩy, "nháy"', nhay)
+    ok('chưa có hạn vẫn giao đúng người, hoãn được nhận ra', nhay['lam_id'] == A and not nhay['han'] and nhay['hoan'] and nhay['ten'] == 'Dấu phẩy, "nháy"', nhay)
     d2 = xem(ql, 'hm', csv)[1]
     ok('nhập lại không sinh trùng', d2['moi'] == 0 and d2['trung'] == 3 and ql.post('dv/nhap', bang='hm', ds=[{'v': r['v'], 'lan': r['lan']} for r in d2['dong']], nguoi={})[1] == {'moi': 0, 'trung': 3, 'chua_giao': 0, 'cap_nhat': 0}, d2)
     web = f'Bài viết;Từ khóa main;Người viết bài;Ngày nộp;Trạng thái duyệt;Link bài viết\nBài nhập;cẩu trục;{ten_a};{ng(4)};Chờ duyệt;{LINK}\n'

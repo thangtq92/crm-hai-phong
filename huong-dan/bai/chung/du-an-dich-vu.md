@@ -61,7 +61,7 @@ Kế hoạch mới nhập thường chưa có người làm. Không cần mở t
 
 1. Ở [[Danh sách]], tích các hạng mục cùng giao cho một người.
 2. Bấm [[Giao, đặt hạn]] ở thanh hiện ra bên dưới.
-3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi.
+3. Chọn người làm, hạn, ưu tiên. Ô nào để [[Giữ nguyên]] thì không đổi. Chưa biết hạn vẫn giao được, đặt hạn sau. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được.
 
 :::hinh dv-giao-loat Giao nhiều hạng mục cùng lúc
 nguoi | [[Người làm]] | Người này nhận phiếu giao việc ngay.
@@ -120,7 +120,7 @@ Bấm [[Danh mục]] ở màn Kế hoạch để thêm, đổi tên, xếp thứ
 - Dòng đã có cùng tên thì bỏ qua, nên nhập lại không sinh trùng.
 - Một ô có nhiều người thì ngăn bằng dấu phẩy hoặc dấu cộng. Tên trùng nhau thì CRM không tự đoán, bạn chọn người. Người phía khách phải có sẵn ở màn Phối hợp.
 - Việc có cả hai bên thì người của đội mình là người làm chính, người phía khách nằm ở [[Phía khách cùng tham gia]]. Việc chỉ có người phía khách phụ trách thì khách thấy ở cổng đối tác.
-- Việc chưa xong, đã khớp người và có hạn thì người làm nhận phiếu ngay. Chưa có hạn thì chưa giao, tên người ghi ở lịch sử.
+- Việc chưa xong, đã khớp người thì người làm nhận phiếu ngay, kể cả khi chưa có hạn.
 - Việc đã xong lấy ngày kết thúc trên bảng cũ làm ngày xong.
 - Tệp đính kèm không đi theo, chỉ giữ tên và link. Cột CRM không hiểu thì chép vào ghi chú.
 

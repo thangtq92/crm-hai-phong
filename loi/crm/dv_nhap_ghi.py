@@ -37,25 +37,24 @@ def tt_hm(v, khach):
 
 
 def hm(x, _bang, v, ai, ten):
-    """Việc đã xong lấy ngày kết thúc làm ngày xong. Chưa có hạn thì chưa giao người được, tên người ghi ở lịch sử.
+    """Việc đã xong lấy ngày kết thúc làm ngày xong.
     Chỉ người phía khách phụ trách thì là việc phía khách làm: khách thấy ở cổng, nên ghi chú của bảng cũ nằm ở lịch sử nội bộ, không ở mô tả. Có cả hai bên thì người mình là chính, người phía khách ở danh sách cùng tham gia."""
     db, nay, u, k = x.db, hom_nay(), ai.u, ai.k
     lam = (u['lam'] or [None])[0]
     dt_lam = None if lam else next((i for i in k['lam'] if i in ten.lam), None)
     dt_duyet = None if dt_lam else next((i for i in k['duyet'] if i in ten.duyet), None)
     tt, can_sua = tt_hm(v, dt_lam)
-    chua = bool(lam and not v['han'] and tt < dv.XONG)
-    cung = u['lam'][1:dv_cung_lam.TOI_DA + 1] if v['han'] else []  # tên thứ hai trở đi ở cột phụ trách là người cùng làm; chưa có hạn thì chưa giao được, ghi tạm là hỗ trợ
+    cung = u['lam'][1:dv_cung_lam.TOI_DA + 1]  # tên thứ hai trở đi ở cột phụ trách là người cùng làm
     duyet_id = duyet(db, u['duyet'], [lam, *cung])
-    ho_tro = [i for i in dict.fromkeys(([] if v['han'] else u['lam'][1:]) + u['ho_tro']) if i != lam and i not in cung]
+    ho_tro = [i for i in dict.fromkeys(u['ho_tro']) if i != lam and i not in cung]
     khach = [i for i in ai.moi_khach() if i not in (dt_lam, dt_duyet)]
     them = sot(ai, ten, {'lam': {lam, *cung, *ho_tro[:dv_vai.HO_TRO]}, 'duyet': {duyet_id}, 'gs': set(u['gs'][:1]), 'ho_tro': {lam, *cung, *ho_tro[:dv_vai.HO_TRO]}}, dict.fromkeys(k, {dt_lam, dt_duyet, *khach[:bk.TOI_DA]}))
     chu = ghi_chu(v, *them)
-    i = dv.luu(db, x.user, dict(ten=v['ten'], nhom=v.get('nhom', '')[:40], mo_ta='' if dt_lam else chu, link=dv.doc_link(v.get('link')), tu=v['tu'], han=v['han'], lam_id=lam if v['han'] else None, cung=cung, duyet_id=duyet_id, khach_duyet=True,
+    i = dv.luu(db, x.user, dict(ten=v['ten'], nhom=v.get('nhom', '')[:40], mo_ta='' if dt_lam else chu, link=dv.doc_link(v.get('link')), tu=v['tu'], han=v['han'], lam_id=lam, cung=cung, duyet_id=duyet_id, khach_duyet=True,
                                 **(dict(ben='khach', chia=True, dt_lam=dt_lam) if dt_lam else dict(dt_duyet=dt_duyet) if dt_duyet else {})))
     sua = {}
     if tt == dv.XONG:
-        sua = dict(tt=tt, xong_luc=f"{min(v['han'], nay)}T17:00:00" if v['han'] else '', **({'lam_id': lam} if lam else {}))
+        sua = dict(tt=tt, xong_luc=f"{min(v['han'], nay)}T17:00:00" if v['han'] else '')
     elif tt == dv.KHACH:
         sua = dict(tt=tt, duyet_luc=bay_gio())
     elif tt == dv.HP:
@@ -72,8 +71,8 @@ def hm(x, _bang, v, ai, ten):
     dv_vai.ghi(db, x.user, i, dict(ho_tro=ho_tro[:dv_vai.HO_TRO], gs=(u['gs'] or [None])[0], **({'dt_cung': khach[:bk.TOI_DA]} if khach else {}), **({'cha_id': cha[0] if len(dv_vai.to_tien(db, cha[0])) < dv_vai.TANG else cha[1]} if cha else {})))
     if dt_lam and chu:
         dv.ghi_buoc(db, i, x.user['id'], 'Ghi chú trên bảng cũ, khách không thấy', chu)
-    dv.ghi_buoc(db, i, x.user['id'], 'Nhập từ bảng cũ', ', '.join(t for t in (v.get('tt'), v.get('tt_duyet'), f'người phụ trách: {ten.nguoi([lam])}, chưa giao vì chưa có hạn' if chua else '') if t))
-    return int(chua)
+    dv.ghi_buoc(db, i, x.user['id'], 'Nhập từ bảng cũ', ', '.join(t for t in (v.get('tt'), v.get('tt_duyet')) if t))
+    return int(tt < dv.XONG and not lam and not dt_lam)
 
 
 def tt_bai(v, ngay):

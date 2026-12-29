@@ -28,7 +28,7 @@
   });
 
   const dongViec = () => html`<div class="mk-sua-viec"><input data-v="ten" maxlength="160" autocomplete="off" placeholder="Việc phải làm" aria-label="Việc phải làm">${new An(String(chon('', Mk.dsNguoi(), '', { rong: 'Chưa giao', nhan: 'Người làm' })).replace('name=""', 'data-v="lam_id"'))}<input type="date" data-v="han" aria-label="Hạn"><button type="button" class="nut-icon" data-bo-viec aria-label="Bỏ dòng này">${icon('dong')}</button></div>`;
-  const khungViec = () => html`<div class="mk-viecs" data-viecs><div>${dongViec()}</div><button type="button" class="nut mk-nho" data-dong-viec>${icon('them')}Thêm dòng</button><small class="mo">Mỗi việc thành một hạng mục trong Kế hoạch. Giao người thì phải có hạn, họ nhận phiếu giao việc ngay.</small></div>`;
+  const khungViec = () => html`<div class="mk-viecs" data-viecs><div>${dongViec()}</div><button type="button" class="nut mk-nho" data-dong-viec>${icon('them')}Thêm dòng</button><small class="mo">Mỗi việc thành một hạng mục trong Kế hoạch. Người được giao nhận phiếu giao việc ngay, nên đặt luôn hạn.</small></div>`;
   const docViec = d => $$('.mk-sua-viec', d).map(r => Object.fromEntries($$('[data-v]', r).map(i => [i.dataset.v, i.value.trim()]))).filter(v => v.ten);
   const ganViec = d => { on(d, 'click', '[data-dong-viec]', () => { const t = document.createElement('div'); ve(t, dongViec()); $('[data-viecs] > div', d).append(t.firstElementChild); $$('.mk-sua-viec', d).at(-1).querySelector('input').focus(); }); on(d, 'click', '[data-bo-viec]', b => b.closest('.mk-sua-viec').remove()); };
   const sua = (h = null) => {

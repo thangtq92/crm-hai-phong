@@ -58,9 +58,6 @@ def _hm_lam(db, k, ai, ten):
     if trung := [i for i in U if i in giu_duyet]:
         k.giu.append(f'{ten.nguoi(trung)} đang là người duyệt nên không ghi thêm là người làm')
     U = [i for i in U if i not in giu_duyet]
-    if U and not k.nay('han') and not k.xong:
-        k.giu.append(f'Chưa có hạn nên chưa giao cho {ten.nguoi(U)}')
-        U = []
     if U and not (k.xong and cu['lam_id']):
         cung = cl.cung(cu)
         chinh = cu['lam_id'] if cu['lam_id'] and (cu['lam_id'] in U or not ai.du['lam']) else U[0]

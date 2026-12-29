@@ -24,7 +24,7 @@ App.nhapBang = async (bang = 'hm') => {
   const xemTruoc = () => { const chep = x.cot.filter(k => !k.muc).map(k => k.ten); return html`<p class="mo">Đã hiểu ${x.cot.length - chep.length} trên ${x.cot.length} cột.${chep.length ? ` Chép vào ghi chú của dòng mới: ${chep.join(', ')}.` : ''}</p>
     ${x.nguoi.length ? html`<h3>Khớp người trên bảng cũ với hai bên</h3><p class="mo">Chọn tài khoản của đội mình hoặc người phía khách. Để trống thì tên được ghi vào ghi chú, việc chưa giao cho ai.</p><div class="luoi">${x.nguoi.map(oNguoi)}</div>` : ''}
     ${x.trung ? html`<label class="cong-tac dv-nhap-cn"><input type="checkbox" data-cap-nhat><span>Cập nhật dòng đã có<small class="mo">Đổi người, ngày, trạng thái, link theo tệp. Ô trống không xóa gì, việc đã xong giữ nguyên trạng thái</small></span></label>` : ''}<div data-cac-dong>${phanDong()}</div>
-    ${bang === 'hm' ? html`<p class="nhac vang">${icon('chuong')}<span>Việc chưa xong đã khớp người và có hạn thì người làm nhận phiếu giao việc ngay. Việc đã xong lấy ngày kết thúc làm ngày xong.</span></p>${x.dt.length ? html`<p class="nhac vang">${icon('hai_ben')}<span>Việc chỉ có người phía khách phụ trách thì khách thấy tên việc, hạn và link ở cổng đối tác. Ghi chú của bảng cũ nằm ở lịch sử nội bộ, khách không thấy.</span></p>` : ''}` : ''}`; };
+    ${bang === 'hm' ? html`<p class="nhac vang">${icon('chuong')}<span>Việc chưa xong đã khớp người thì người làm nhận phiếu giao việc ngay. Việc đã xong lấy ngày kết thúc làm ngày xong.</span></p>${x.dt.length ? html`<p class="nhac vang">${icon('hai_ben')}<span>Việc chỉ có người phía khách phụ trách thì khách thấy tên việc, hạn và link ở cổng đối tác. Ghi chú của bảng cũ nằm ở lịch sử nội bộ, khách không thấy.</span></p>` : ''}` : ''}`; };
 
   App.modal({ tieuDe: 'Nhập bảng cũ', rong: 'rong', nut: 'Nhập vào dự án', than: html`<div class="luoi">${o('Bảng này là', chon('bang', c.ds.map(b => [b.ma, b.ten]), bang), { bat: true })}${o('Tệp Excel hoặc CSV', html`<input type="file" data-tep accept=".xlsx,.csv">`, { bat: true, goi: `Trên Lark: mở bảng, bấm ba chấm ở tên bảng, xuất ra Excel hoặc CSV. Tối đa ${c.dong} dòng. Tệp đính kèm không đi theo, chỉ giữ tên và link` })}</div><div class="dv-nhap-xem" data-xem></div>`,
     mo: d => {
@@ -54,6 +54,6 @@ App.nhapBang = async (bang = 'hm') => {
       for (let i = 0; i < ds.length; i += c.loat) { /* loạt nào hỏng thì các loạt trước vẫn giữ, bấm lại chỉ ghi phần còn thiếu */
         const r = await api.post('/api/dv/nhap', { bang, ds: ds.slice(i, i + c.loat), nguoi: ai, ...(cn ? { cap_nhat: true } : {}), ma_gui: `${ma}-${daGhi++}` }); tong.moi += r.moi; tong.cap_nhat += r.cap_nhat; tong.chua += r.chua_giao;
       }
-      App.toast(`Đã nhập ${tong.moi} dòng mới${cn ? `, cập nhật ${tong.cap_nhat} dòng` : ''}${tong.chua ? `. ${tong.chua} việc chưa có hạn nên chưa giao được người` : ''}`); await App.lamMoi();
+      App.toast(`Đã nhập ${tong.moi} dòng mới${cn ? `, cập nhật ${tong.cap_nhat} dòng` : ''}${tong.chua ? `. ${tong.chua} việc đang mở chưa có người làm` : ''}`); await App.lamMoi();
     } });
 };

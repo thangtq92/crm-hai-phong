@@ -187,8 +187,8 @@ def luu(db, user, b, hoi_ly=False):
         raise Loi('Hạn phải sau ngày bắt đầu')
     if d['lam_id']:
         d['lam_ngoai'] = ''
-        if not d['han']:
-            raise Loi('Giao người làm thì phải có hạn')
+        if not d['han'] and giu.get('han'):  # chưa biết hạn vẫn giao được, nhưng đã hẹn hạn rồi thì không xóa đi để khỏi trễ
+            raise Loi('Việc đã giao thì không bỏ hạn được. Đổi sang hạn mới')
     if d['duyet_id'] and d['duyet_id'] == d['lam_id']:
         raise Loi('Người duyệt phải khác người làm')
     if d['duyet_id'] and d['duyet_id'] != giu.get('duyet_id') and d['duyet_id'] not in nguoi_duyet(db):

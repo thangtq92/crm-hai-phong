@@ -306,7 +306,7 @@ Chỉ thêm trường, không đổi trường cũ. Cùng phạm vi quyền vớ
 - GET /api/dv/tong (`dashboard`): số chung, `cho_hp_ds`, `cho_khach_ds`, `tre_ds`, `sap_ds` (tới 8 dòng), `nguoi` [{id, ngoai, so, tre}].
 - GET /api/dv/hm `?q= &gd= &tt=0..3|mo|tre|cho &lam=<id>|toi|ngoai|chua &nhom= &xep=han|moi|cho &trang= &moi_trang=` → {ds, tong, trang, moi, so {tong, lam, hp, khach, xong, tre}, gd, nhom}. Không có `xem_het` thì chỉ thấy phần mình làm. Mỗi dòng có `nut`: việc người xem được bấm.
 - GET /api/dv/hm/mot?id=, GET /api/dv/chon (`hm_giao`).
-- POST /api/dv/hm (`hm_giao`) thêm, sửa; sửa phải gửi `updated`, lệch thì 409. POST /api/dv/hm/buoc {id, viec: gui|duyet|tra|khach_duyet|khach_tra|mo_lai, nd, link}. POST /api/dv/hm/loi {id, nd} ghi chú nội bộ. POST /api/dv/hm/bo {id}.
+- POST /api/dv/hm (`hm_giao`) thêm, sửa; sửa phải gửi `updated`, lệch thì 409. Có `lam_id` mà `han` trống vẫn nhận; việc đã giao, đã có hạn thì gửi `han` trống bị 400. POST /api/dv/hm/buoc {id, viec: gui|duyet|tra|khach_duyet|khach_tra|mo_lai, nd, link}. POST /api/dv/hm/loi {id, nd} ghi chú nội bộ. POST /api/dv/hm/bo {id}.
 - POST /api/dv/gd {id?, ten, tu, den}, POST /api/dv/gd/bo {id} (`hm_giao`).
 - Hạng mục có thêm `uu` (0 thường, 1 quan trọng, 2 gấp), `gio` (giờ dự tính), `truoc_id` (làm sau khi xong; chặn vòng), `vuong`, `muc`, `muc_xong`, `cho_viec`. Lọc `tt` thêm `vuong`, `khong_han`; `uu=0|1|2`. `/hm/mot` thêm `ds_muc` [{id, ten, xong}].
 - GET /api/dv/bang (cùng bộ lọc với /hm) các cột trạng thái cho Bảng việc; GET /api/dv/thoi-gian {ds, tong, khong_han} hạng mục có hạn. Theo quyền xem như /hm.
