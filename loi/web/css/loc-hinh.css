@@ -12,7 +12,7 @@ select.co-hinh { padding-left: 38px !important; padding-right: 26px !important; 
 .lh-ds { max-width: min(380px, calc(100vw - 16px)); overflow: hidden; } .lh-ds:popover-open { display: flex; flex-direction: column; }
 .lh-ten { display: none; }
 .lh-cac { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.lh-cac button { padding: 5px 10px 5px 8px; } .lh-cac button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; } .lh-cac button[aria-selected=true] { background: var(--chinh-nhat); font-weight: 650; } .lh-cac button .icon { color: var(--chinh); }
+.lh-cac button { padding: 5px 10px 5px 8px; outline-offset: -2px; } .lh-cac button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; } .lh-cac button[aria-selected=true] { background: var(--chinh-nhat); font-weight: 650; } .lh-cac button .icon { color: var(--chinh); }
 .lh-cac small { display: block; padding: 8px 8px 2px; color: var(--chu-mo); font-weight: 600; }
 .lh-tim { position: relative; display: block; flex: none; margin-bottom: 6px; } .lh-tim .icon { position: absolute; left: 10px; top: calc(50% - 9px); } .lh-tim input { padding-left: 34px; }
 .lh-khong { padding: 10px; color: var(--chu-mo); }
