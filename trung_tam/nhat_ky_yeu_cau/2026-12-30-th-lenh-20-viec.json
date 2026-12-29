@@ -1,0 +1,477 @@
+[
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-doi-size",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Đổi size nhanh: từ đơn cũ tạo đơn đổi, tính sẵn tiền chênh và phí giao.",
+  "ket_qua": "Đã có trong mã từ bản 3.88 cho MSmile. Kiểm lại ngày 30/12: nhóm kiểm liên quan đạt 113, hỏng 0.",
+  "loai_vd": "cho",
+  "van_de": "Khi MSmile nối POS Cake mà chưa bật đẩy đơn đổi thì CRM chỉ tính tiền và chép nội dung, chưa tạo đơn.",
+  "giai_phap": "Muốn tạo đơn ngay ở CRM thì chủ dự án bật đẩy đơn đổi ở màn Đồng bộ POS.",
+  "duyet": [
+   "YC-28"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-loi-khen",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "VH-01. Lời khen gắn với giá trị.",
+  "ket_qua": "Đã có trong mã từ bản 3.89. Kiểm lại ngày 30/12: 47/47 đạt.",
+  "loai_vd": "cho",
+  "van_de": "Chưa nhập giá trị công ty thì nút Khen ẩn.",
+  "giai_phap": "Chủ hệ thống nhập 4 tới 5 giá trị và chọn nhóm chung ở Cài đặt hệ thống, mục Trang của tôi.",
+  "duyet": [
+   "YC-45"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-sao-luu-drive",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "Đưa bản sao lưu sang Drive, cấu hình trên giao diện, xóa dữ liệu mẫu.",
+  "ket_qua": "Màn Sao lưu và nút xóa dữ liệu mẫu có từ bản 3.49. Kiểm lại ngày 30/12: 42/42 đạt.",
+  "loai_vd": "quyen",
+  "van_de": "Lần ghi sổ trước chưa có bản nào trên Drive vì cần chủ dự án cấp quyền Google. Phiên này không xem được máy chủ thật.",
+  "giai_phap": "Chủ dự án nối Drive, tạo và cất khóa, bấm Sao lưu ngay. Không tự xóa dữ liệu mẫu.",
+  "duyet": [
+   "YC-33"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Chủ dự án làm phần của mình",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-theo-doi-ngoai",
+  "nhom": "tu_van",
+  "tt": "vuong",
+  "hoi": "Hướng dẫn chọn dịch vụ theo dõi bên ngoài, để lại làm sau, dặn nhắc.",
+  "ket_qua": "Hướng dẫn đã viết ngày 27/12. Đã nhắc lại trong phiên này.",
+  "loai_vd": "quyen",
+  "van_de": "Tạo tài khoản dịch vụ phải do chủ dự án làm.",
+  "giai_phap": "Chủ dự án tạo tài khoản theo hướng dẫn, xong thì báo để nối.",
+  "duyet": [
+   "YC-34",
+   "YC-35"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Nhắc lại",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Chủ dự án làm phần của mình",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-cau-chat-khoa-ai",
+  "nhom": "tu_van",
+  "tt": "vuong",
+  "hoi": "Bảy câu chat cũ sáng 27/12 về tạo khóa và nạp tiền API.",
+  "ket_qua": "Không phải việc viết mã. Cả bảy câu nói về cùng một lần cài khóa AI.",
+  "loai_vd": "quyen",
+  "van_de": "CRM đưa mọi dòng Chờ bạn trong sổ vào Duyệt việc, nên câu chat cũ thành yêu cầu. Tạo khóa, trả tiền phải do chủ dự án làm.",
+  "giai_phap": "Loại trừ bảy mục này ở Duyệt việc nếu khóa đã chạy. Nên cho máy bỏ qua câu chat đã có dòng khác theo dõi.",
+  "duyet": [
+   "YC-36",
+   "YC-37",
+   "YC-38",
+   "YC-39",
+   "YC-40",
+   "YC-41",
+   "YC-42"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu với sổ cũ",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Chủ dự án làm phần của mình",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:54",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-thieu-anh",
+  "nhom": "sua_loi",
+  "tt": "vuong",
+  "hoi": "Hai lỗi bấm vào mục thì nhảy sang mục khác, mô tả bằng ô khoanh đỏ trong ảnh.",
+  "ket_qua": "Chưa sửa. Yêu cầu không nói màn nào, phải xem ảnh.",
+  "loai_vd": "cho",
+  "van_de": "Ảnh không tới phiên này. Tài liệu yêu cầu nằm ở docs.google.com, mạng của phiên không cho vào.",
+  "giai_phap": "Gửi ảnh YC-124-1 và YC-125-1 vào phiên, hoặc cho phép docs.google.com.",
+  "duyet": [
+   "YC-124",
+   "YC-125"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Hỏi ảnh",
+    "luc": "2026-12-30T05:57"
+   },
+   {
+    "ten": "Nhận ảnh rồi sửa",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-rui-ro-don",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "TL-02. Chấm rủi ro trước khi gửi.",
+  "ket_qua": "Đã có trong mã: điểm rủi ro kèm lý do, giữ đơn dễ hoàn chờ gọi. Kiểm lại ngày 30/12 trên MSmile: 78 đạt, hỏng 0.",
+  "loai_vd": "cho",
+  "van_de": "Phần giữ đơn mặc định tắt. Mức 2, đơn an toàn tự đi, chưa bật.",
+  "giai_phap": "Chủ dự án bật theo từng dự án. Chạy đủ hạn ở mức 1 rồi mới nâng mức.",
+  "duyet": [
+   "YC-46"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-lai-that",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "NV-01. Lãi thật theo đơn.",
+  "ket_qua": "Đã có màn Lãi thật, khoản thiếu được ghi rõ. Kiểm lại ngày 30/12 trên MSmile: 55 đạt, hỏng 0.",
+  "loai_vd": "cho",
+  "van_de": "Chưa đủ giá vốn thì chưa ra lãi.",
+  "giai_phap": "Khai đủ giá vốn.",
+  "duyet": [
+   "YC-47"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-bai-hoc",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "VH-04. Bài học từ sự cố.",
+  "ket_qua": "Đã có bốn ô, duyệt vào Kho tri thức, 30 ngày sau hỏi lại. Kiểm lại ngày 30/12 trên Vinalift: 76 đạt, hỏng 0.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Giữ phép kiểm đang có.",
+  "duyet": [
+   "YC-52"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-video-lai",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "NV-05. Từ video tới lãi, tới mua lại.",
+  "ket_qua": "Phòng Media có mục Đơn từ video: đơn, doanh thu, mua lại theo mã video. Nhóm kiểm media_don không có lỗi.",
+  "loai_vd": "cho",
+  "van_de": "Video chưa gắn mã quảng cáo thì nằm ở phần chưa rõ video.",
+  "giai_phap": "Người làm video gắn mã khi đăng.",
+  "duyet": [
+   "YC-56"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-mau-nham",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "NV-07. Mẫu quảng cáo sắp nhàm.",
+  "ket_qua": "Đã có ở MSmile. Kiểm lại ngày 30/12: 44 đúng, sai 0.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Giữ phép kiểm đang có.",
+  "duyet": [
+   "YC-58"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-cot-day-don",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Cột Đẩy đơn cho các dự án, đồng bộ hai chiều với POS Cake.",
+  "ket_qua": "Đã có cột Đẩy đơn cho mọi dự án nối POS Cake. Nhóm kiểm pos_day đạt trên MSmile và Thezela. Chưa đối chiếu được với ảnh.",
+  "loai_vd": "cho",
+  "van_de": "Chiều đẩy đi mặc định tắt, nên MSmile chưa có đủ mục như Thezela.",
+  "giai_phap": "Chủ dự án bật Đẩy đơn cho MSmile ở màn Đồng bộ POS nếu muốn dùng.",
+  "duyet": [
+   "YC-74"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-tin-tuc-dai",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tin tức: nội dung dài hơn, bài trước, bài sau, lưu chủ đề.",
+  "ket_qua": "Đã có trong mã từ ngày 29/12. Kiểm lại ngày 30/12: 44/44 đạt. Chưa đối chiếu được với ảnh.",
+  "loai_vd": "",
+  "van_de": "Không có.",
+  "giai_phap": "Xem lại với ảnh khi nhận được.",
+  "duyet": [
+   "YC-83"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-muc-tu-lam",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "TL-03, TL-05, TL-06, TL-08: chia khách mới, chăm sau mua, soạn câu trả lời, quảng cáo tăng giữ tắt.",
+  "ket_qua": "Mức 1, CRM soạn sẵn và người bấm, đã có cho ba việc đầu; quảng cáo có lời khuyên. Phần tự chạy chưa làm.",
+  "loai_vd": "quyen",
+  "van_de": "Tự gửi tin có phí, tự đổi tiền quảng cáo và nâng mức đều phải hỏi riêng. Luật chung đòi 14 ngày và 100 lần đề xuất ở mức 1.",
+  "giai_phap": "Chủ dự án chọn kênh gửi và trần phí. TL-08 chờ lãi thật đúng ít nhất một tháng.",
+  "duyet": [
+   "YC-49",
+   "YC-67",
+   "YC-68",
+   "YC-70"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Chủ dự án quyết",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-thuong-lai",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "NV-11. Thưởng theo lãi và tỷ lệ hoàn, chạy song song một tháng.",
+  "ket_qua": "Chưa làm.",
+  "loai_vd": "quyen",
+  "van_de": "Đụng tới lương thưởng và chưa có công thức.",
+  "giai_phap": "Chủ dự án chốt công thức, sau đó làm bảng tính thử, không trả tiền thật trong tháng đầu.",
+  "duyet": [
+   "YC-62"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Chủ dự án chốt công thức",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-30T05:56",
+  "phien": "Cloud 30/12, th",
+  "kieu": "yeu_cau",
+  "nguon": "crm",
+  "nguon_ten": "Sổ yêu cầu, Duyệt việc",
+  "nguon_link": "",
+  "id": "th-3012-goi-y-dia-chi",
+  "nhom": "tinh_nang",
+  "tt": "vuong",
+  "hoi": "Địa chỉ giao: gợi ý khi gõ, tách số nhà đường và phường xã tỉnh, theo địa chỉ mới và cũ.",
+  "ket_qua": "Chưa làm. Ô địa chỉ hiện là một ô chữ.",
+  "loai_vd": "cho",
+  "van_de": "Yêu cầu nói làm như hai ảnh, ảnh không tới phiên này.",
+  "giai_phap": "Nhận ảnh, chọn nguồn danh mục địa chỉ mới và cũ, rồi mới viết.",
+  "duyet": [
+   "YC-104"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Kiểm lại phần đã có",
+    "luc": "2026-12-30T06:03"
+   },
+   {
+    "ten": "Nhận ảnh rồi làm",
+    "luc": ""
+   }
+  ]
+ }
+]
