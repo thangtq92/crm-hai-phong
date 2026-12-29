@@ -954,7 +954,7 @@
   "nhom": "kiem",
   "id": "cloud-2912-dot-1-luoi",
   "luc": "2026-12-29T10:09",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Chia đa luồng làm kế hoạch tái cấu trúc cho nhanh.",
   "ket_qua": "Đợt 1 chia 5 luồng, thêm 10 bộ kiểm. Đường gọi chưa có phép kiểm giảm từ 102 xuống 0. Không đổi mã đang chạy.",
   "loai_vd": "loi",
@@ -966,8 +966,8 @@
     "luc": "2026-12-29T10:56"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính, đã thấy cùng bản 3.99",
+    "luc": "2026-12-29T12:25"
    }
   ],
   "tham_chieu": [
@@ -975,7 +975,8 @@
     "ten": "loi/kiem/luoi_dv.py"
    }
   ],
-  "ban": "3.96"
+  "ban": "3.96",
+  "xong_luc": "2026-12-29T12:25"
  },
  {
   "phien": "Cloud 29/12",
@@ -986,7 +987,7 @@
   "nhom": "sua_loi",
   "id": "cloud-2912-sua-loi-dot-1",
   "luc": "2026-12-29T10:58",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Sửa lỗi trước (nhóm lỗi lộ ra ở đợt 1), rồi mới sang đợt 2.",
   "ket_qua": "Sửa chín lỗi, mỗi lỗi có phép kiểm. Chạy phép kiểm mới trên mã cũ thì đều báo hỏng, trên mã mới thì đạt.",
   "loai_vd": "cho",
@@ -998,8 +999,8 @@
     "luc": "2026-12-29T11:00"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính, đã thấy cùng bản 3.99",
+    "luc": "2026-12-29T12:25"
    }
   ],
   "tham_chieu": [
@@ -1010,7 +1011,8 @@
     "ten": "du_an/msmile/doc_xlsx.py"
    }
   ],
-  "ban": "3.97"
+  "ban": "3.97",
+  "xong_luc": "2026-12-29T12:25"
  },
  {
   "phien": "Cloud 29/12",
@@ -1021,7 +1023,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-duyet-giam-khach-minh",
   "luc": "2026-12-29T11:04",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Người duyệt giảm giá: chỉ khách mình xem được.",
   "ket_qua": "Danh sách phiếu, số đếm và nút duyệt đều theo đúng khách người duyệt được mở. Quản lý không đổi.",
   "loai_vd": "quyen",
@@ -1033,8 +1035,8 @@
     "luc": "2026-12-29T11:10"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính, đã thấy cùng bản 3.99",
+    "luc": "2026-12-29T12:25"
    }
   ],
   "tham_chieu": [
@@ -1042,7 +1044,8 @@
     "ten": "loi/crm/phieu_giam.py"
    }
   ],
-  "ban": "3.98"
+  "ban": "3.98",
+  "xong_luc": "2026-12-29T12:25"
  },
  {
   "phien": "Cloud 29/12",
