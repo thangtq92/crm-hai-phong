@@ -91,3 +91,6 @@ drive.json
 !/.claude/commands/
 /.claude/commands/*
 !/.claude/commands/*.md
+!/.claude/agents/
+/.claude/agents/*
+!/.claude/agents/*.md

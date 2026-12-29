@@ -8,7 +8,7 @@ import re
 import secrets
 import time
 
-from . import chan_don, goi_thue, nen, so_loi, suc_khoe
+from . import chan_don, cua_vao, goi_thue, nen, so_loi, suc_khoe
 from .len_ban import dung_mk
 from .nen import Loi, bay_gio, lui_ngay, nhat_ky, route
 from .so_yeu_cau import duoc_xem
@@ -26,7 +26,11 @@ class Khoa:
 
     def doc(self):
         r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (self.o,)).fetchone()
-        return json.loads(r[0]) if r else {}
+        try:
+            k = json.loads(r[0]) if r else {}
+        except ValueError:  # ô hỏng thì coi như chưa có khóa
+            return {}
+        return k if isinstance(k, dict) and {'bam', 'het'} <= k.keys() else {}
 
     def _luu(self, d, k):
         if k:
@@ -48,8 +52,10 @@ class Khoa:
 
     def khop(self, tho):
         """tho: nguyên dòng Authorization."""
-        m, k = re.fullmatch(r'Bearer (' + self.dau + r'[\w-]{43})', str(tho or ''), re.A), self.doc()
-        return bool(m) and con_han(k) and secrets.compare_digest(hashlib.sha256(m[1].encode()).hexdigest(), k['bam'])
+        if not (m := re.fullmatch(r'Bearer (' + self.dau + r'[\w-]{43})', str(tho or ''), re.A)):  # sai dạng thì khỏi đọc kho
+            return False
+        k = self.doc()
+        return con_han(k) and secrets.compare_digest(hashlib.sha256(m[1].encode()).hexdigest(), k['bam'])
 
     def _danh_dau_dung(self):
         """Ghi lần dùng gần nhất, mỗi phút nhiều nhất một lần."""
@@ -70,6 +76,13 @@ class Khoa:
             raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
         _chan.qua(self.o, 'dung', [(60, self.moi_phut, 'Gọi nhanh quá, chờ một phút rồi gọi tiếp')])
         self._danh_dau_dung()
+        if cua_vao.la_ngoai(x.ip) and cua_vao._lan_dau(f'{self.o}:{cua_vao.mang(x.ip)}:{nen.hom_nay()}'):  # mỗi nơi mỗi ngày một dòng, để thấy khi khóa bị dùng từ nơi lạ
+            nhat_ky(None, self.ten, f'Được dùng từ ngoài Việt Nam, địa chỉ {x.ip}')
+
+    def loi_doc(self, *duong):
+        """Khai các đường GET chỉ đọc mà đúng khóa này thì cửa vào cho qua, kể cả từ máy cloud ở nước ngoài. Không khai đường ghi. Chủ dự án duyệt 29/12/2026."""
+        if not goi_thue.LA_KHACH:
+            cua_vao.LOI_DOC.update(dict.fromkeys(duong, self.khop))
 
     def tinh_trang(self, x):
         """-> {duoc, co, tao, het, dung}. Không bao giờ trả khóa hay dấu băm."""
@@ -96,6 +109,7 @@ def con_han(k):
 
 
 XEM = Khoa('xem_tu_xa', 'hpx_', 'Khóa xem từ xa', 30)
+XEM.loi_doc('/tt/api/so-loi/tu-xa')
 
 
 def loi_dang_mo():

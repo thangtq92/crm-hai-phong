@@ -332,9 +332,9 @@
   "id": "vinalift-2912-chua-giao",
   "luc": "2026-12-29T17:22",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Sao nhiều hạng mục chưa giao thế, tự điều chỉnh giúp.",
-  "ket_qua": "Giao 27 việc theo kế hoạch tuần; sửa CRM để giao được việc chưa có hạn.",
+  "ket_qua": "Giao 27 việc theo kế hoạch tuần; sửa CRM để giao được việc chưa có hạn; giao nốt 23 việc sau khi bản lên.",
   "loai_vd": "cho",
   "van_de": "23 việc chưa có hạn nên CRM cũ không cho giao người.",
   "giai_phap": "Bỏ điều kiện bắt buộc có hạn khi giao, giữ hạn đã hẹn không cho xóa.",
@@ -345,10 +345,15 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T18:41"
+   },
+   {
+    "ten": "Giao nốt 23 việc",
+    "luc": "2026-12-29T21:18"
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T21:18"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -404,6 +409,14 @@
    },
    {
     "ten": "Lên Golive",
+    "luc": "2026-12-29T18:41"
+   },
+   {
+    "ten": "Tạo 6 kênh LinkedIn",
+    "luc": "2026-12-29T21:14"
+   },
+   {
+    "ten": "Nạp 100 khách mục tiêu",
     "luc": ""
    }
   ],
@@ -418,7 +431,7 @@
   "id": "vinalift-2912-bo-nhan-dien",
   "luc": "2026-12-29T18:36",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Mỗi dự án được tùy chọn bộ nhận diện hiện đại, mặc định là bộ hiện tại. Tải logo và hướng dẫn bảng màu lên thì tạo được bộ riêng cho dự án đó.",
   "ket_qua": "Thêm mục Bộ nhận diện trong Cài đặt của dự án: 8 bộ có sẵn, tạo bộ riêng từ logo, ảnh, PDF hoặc mã màu, xem thử trước khi dùng, áp cho cả cổng đối tác. Bộ mặc định nhìn như trước.",
   "loai_vd": "cho",
@@ -439,10 +452,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T19:45"
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T19:45"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -474,9 +488,71 @@
    },
    {
     "ten": "Lên Golive",
+    "luc": "2026-12-29T19:45"
+   },
+   {
+    "ten": "Nhập gói skill và bối cảnh",
     "luc": ""
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-doi-agent",
+  "luc": "2026-12-29T20:33",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Lập đội agent phát triển chuyên nghiệp: cấu trúc, nghiệp vụ, thiết kế, trải nghiệm, lập trình, kiểm thử, đưa lên, bảo mật, kèm sơ đồ để duyệt.",
+  "ket_qua": "Đội 9 agent và lệnh giao việc cho cả đội, hai cổng duyệt. Sơ đồ được duyệt 21:45.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên đang mở không nhận agent mới thêm vào kho, phải mở phiên mới mới gọi được theo tên.",
+  "giai_phap": "Lần chạy thử giao cho agent chung đọc đúng bản mô tả vai.",
+  "tien_trinh": [
+   {
+    "ten": "Vẽ sơ đồ, viết 9 vai",
+    "luc": "2026-12-29T20:36"
+   },
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2026-12-29T21:45"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/doi-ky-thuat"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-loi-doc-cloud",
+  "luc": "2026-12-29T21:45",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Dùng hết trên cloud: chỉ mở lối đọc cho Claude trên cloud vào CRM.",
+  "ket_qua": "Ba đường chỉ đọc qua được cửa CRM khi có đúng khóa còn hạn. Đường khác và đường ghi vẫn chặn.",
+  "loai_vd": "gioi_han",
+  "van_de": "Khóa đọc yêu cầu đã tạo nhưng cửa vào chặn trước khi so khóa.",
+  "giai_phap": "Cửa so khóa ngay với đúng các đường đã khai, chặn tay vẫn có hiệu lực.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T21:55"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/doi-ky-thuat"
  }
 ]

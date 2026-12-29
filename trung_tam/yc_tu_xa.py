@@ -1,6 +1,7 @@
 """Khóa chỉ đọc cho phiên Claude trên cloud: lấy các yêu cầu người giao việc ĐÃ DUYỆT ở Sổ yêu cầu, kèm ảnh của chính các việc đó. Chủ dự án đồng ý 29/12/2026.
 Việc chờ duyệt, lưu tạm, loại trừ, đã xóa, đã xong thì không trả. Khóa không đổi được gì: đọc xong việc vẫn ở nguyên ngăn, sổ ghi là xong thì mới sang Đã xong."""
 import json
+import re
 
 from . import nen, trao_doi_anh, yc_anh as A, yc_duyet as Y
 from .nen import Loi, bay_gio, route, rows
@@ -8,6 +9,17 @@ from .xem_tu_xa import Khoa
 
 TOI_DA = 100
 DOC = Khoa('yc_tu_xa', 'hpy_', 'Khóa đọc yêu cầu', 60)
+DOC.loi_doc('/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh')
+
+_CHE = ((re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+'), '[email]'), (re.compile(r'(?<![\w.])(?:\+?84|0)(?:[ .-]?\d){9}(?!\d)'), '[số điện thoại]'),
+        (re.compile(r'(?i)(mật khẩu|mat khau|password|token|api key)(\s*(?::|=|là)\s*)\S+'), r'\1\2[đã che]'), (re.compile(r'\b(?:sk|hp[a-z])[-_][\w-]{16,}'), '[khóa]'))
+
+
+def che(chu):
+    """Che email, số điện thoại, mật khẩu, khóa lỡ nằm trong câu yêu cầu trước khi gửi ra ngoài. Giữ nguyên các chữ và số khác vì đó là nội dung việc."""
+    for mau, thay in _CHE:
+        chu = mau.sub(thay, chu or '')
+    return chu
 
 
 def _dang_lam():
@@ -34,7 +46,7 @@ def tu_xa(x):
     DOC.kiem(x)
     ds = _dang_lam()
     anh = A.cua([r['khoa'] for r in ds[:TOI_DA]])
-    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': r['tieu'], 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': r['hoi'], 'duyet_luc': r['doi'], 'gui': r['gui'],
+    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'tieu': che(r['tieu']), 'loai': Y.LOAI.get(r['loai'], ''), 'nguoi_gui': Y.tu_ai(r), 'hoi': che(r['hoi']), 'duyet_luc': r['doi'], 'gui': r['gui'],
             'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
 
 
