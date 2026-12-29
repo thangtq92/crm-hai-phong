@@ -105,8 +105,13 @@ def gom():
     return sorted(ds, key=lambda v: (NGAN.index(v['ngan']), not v['song'], not v['phien']))  # việc đang có tin đứng đầu ngăn để mở xem ngay
 
 
+def _duyet_duoc(v):
+    """Duyệt được ngay ở màn này. Yêu cầu của nhân viên phải mở ra đọc nên không duyệt hàng loạt."""
+    return bool(v['ngan'] == 'duyet' and v['tt'] == 'moi' and v['id'] and not v['nv'])
+
+
 def danh_sach(ngan, mang, trang, moi, chon=()):
-    """ngan 'tu': Sẵn sàng giao, trống thì Chờ bạn duyệt, trống nữa thì mọi việc. chon: các việc đang đánh dấu trên màn, trả về việc còn giao được."""
+    """ngan 'tu': Sẵn sàng giao, trống thì Chờ bạn duyệt, trống nữa thì mọi việc. chon: các việc đang đánh dấu trên màn, trả về việc còn giao được (chon) và còn duyệt được (chon_duyet)."""
     dau = L.dau()  # lấy trước khi đọc: có gì đổi giữa chừng thì lần hỏi sau thấy dấu khác
     ds, d = gom(), _doc_ma()
     dem = {k: sum(v['ngan'] == k for v in ds) for k in NGAN}
@@ -123,7 +128,7 @@ def danh_sach(ngan, mang, trang, moi, chon=()):
         ra.append(v | {'ten_mang': LT.TEN[v['mang']], 'chu': v['chu'][:400]})
     return {'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
             'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),
-            'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon],
+            'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon], 'chon_duyet': [v['id'] for v in ds if _duyet_duoc(v) and v['id'] in chon],
             'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}
 
 

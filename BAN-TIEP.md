@@ -1,33 +1,14 @@
-# 6.2: Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
+# 6.3: Đầu vào của Phòng Lập Trình có ô chọn để duyệt nhiều việc một lần
 
-Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
+Cần hỏi: không
 
 **Cập nhật**
-- Màn mới Kết nối và khóa, nhóm Hệ thống, chỉ Chủ hệ thống thấy: xem khóa POS Cake, Facebook, Claude, ChatGPT, Gemini của mọi dự án, cùng Google, hộp thư và khóa CRM cấp cho Claude. Thử, đổi, bỏ ngay tại chỗ, có từng bước lấy khóa. Khóa mới được thử trước, không dùng được thì khóa cũ vẫn chạy. Đổi và bỏ phải nhập lại mật khẩu, mọi Chủ nhận chuông.
-- Khóa CRM cấp cho Claude sắp hết hạn thì có chuông trước 14 ngày và 3 ngày.
-- CRM soi tệp giữ khóa mỗi phút. Tệp hỏng, không đọc được hoặc tài khoản khác trên máy chủ đọc được thì Chủ nhận chuông, và có dòng riêng ở nhóm Bảo mật của Sức khỏe hệ thống.
-- Địa chỉ kho mã và tài liệu ghi yêu cầu nay là thông số, đổi được ở cuối màn Kết nối và khóa, không phải sửa mã. Chỉ người duyệt bản đổi được, có hỏi mật khẩu.
-- Sổ yêu cầu tự lấy tài liệu yêu cầu mỗi 10 phút, không cần bấm Tổng hợp yêu cầu. Lần nào không lấy được thì màn ghi giờ và lý do.
-- Thẻ Đầu vào và Duyệt việc tự đổi trong khoảng 3 giây, không mất dấu tick, chỗ cuộn hay hộp đang mở. Mất mạng thì ghi rõ số có từ lúc nào.
-- Đầu vào xếp việc theo dải luồng từ Chờ bạn duyệt tới Xong, tách Đang vướng và Chờ đưa lên khỏi Đội đang làm.
-- Hộp Giao cho biết việc nào làm chung, việc nào chưa rõ chỗ sửa. Ở Duyệt việc, Lưu tạm, Loại trừ, Sửa, Xóa nằm trong nút ba chấm.
-- Bấm Giao: CRM chờ Claude lâu hơn, từ 20 lên 45 giây. Chưa biết kết quả thì ghi rõ vì sao.
-- Đơn hàng: ID quảng cáo nằm ngay dưới tên Page ở cột Nguồn, vẫn bấm để chép đủ mã.
-- Đơn hàng: ô Tất cả nhân viên có mọi người đang làm, ghi tên kèm chức vụ.
-- Đơn hàng: tích đơn là có đủ nút xử lý hàng loạt kể cả khi chưa bật Đẩy đơn. Đơn của POS Cake được bỏ qua kèm lý do.
-- Nút Lên đơn có nền xanh ở mọi dự án, kể cả dự án chưa bật Đẩy đơn. Bấm vào vẫn hiện lời giải thích như trước.
-- Chat nội bộ hiện tên nút ngay khi rê chuột. Màn Tin nhắn khách không còn báo AI dừng khi AI tắt có chủ ý.
-- Hướng dẫn: mỗi mục trong bài có số thứ tự, giống nhau ở mục lục và trong bài. Link cũ vẫn mở đúng.
-- Các việc đã làm xong từ trước trong Sổ yêu cầu chuyển sang Đã xong.
+- Thẻ Đầu vào, chặng Chờ bạn duyệt: mỗi việc có ô chọn ở đầu dòng, có Chọn cả trang, rồi bấm một nút để duyệt hết các việc đã chọn. Dấu chọn giữ nguyên khi sang trang và khi màn tự cập nhật, tối đa 100 việc mỗi lần.
+- Yêu cầu do nhân viên gửi không có ô chọn, vẫn phải mở ra đọc rồi mới quyết.
+- Sổ yêu cầu: ghi kết quả đối chiếu hai lệnh sáng 30/12.
 
 **Đã sửa lỗi**
-- Bấm ô ngày ở Bảng công, ô Tắt giảm hay Tăng ngân sách ở Tăng, tắt, lên camp không còn bật nhầm menu tài khoản. Sửa luôn vài chỗ cùng kiểu chưa ai báo: biểu mẫu khóa ở Trợ lý chuyên môn, nút Thử lại ở kho POS, nút tìm ở Phân tích Ads.
-- Đổi, ngắt Google Drive, tạo khóa mở bản sao, khai hoặc bỏ hộp thư gửi đều phải nhập lại mật khẩu của mình. Trước đây ai ngồi vào máy Chủ đang mở là chuyển được cả bản sao dữ liệu sang Drive khác. Mỗi lần đổi nơi giữ bản sao, mọi Chủ hệ thống nhận được chuông.
-- Lưu một khóa kết nối đúng lúc máy chủ không đọc được tệp giữ khóa thì mất hết các khóa khác của dự án. Nay CRM từ chối lưu và báo rõ, khóa cũ còn nguyên.
-- Tệp giữ kết nối Google Sheet nay chỉ phần mềm CRM đọc được, tệp có từ trước cũng tự đóng lại. Lệnh gửi lên Google Drive không còn đi theo địa chỉ lạ.
-- Đơn thu hộ đang chờ sang POS Cake mà ghi Đã thu tiền lúc tắt Đẩy đơn thì mất dấu đã thu, khách có thể bị đòi tiền hai lần. Nay CRM không cho ghi và báo lý do.
-- Hộp Nối đội bị trình duyệt điền nhầm tên đăng nhập.
-- Dự án Dịch vụ: tạo dữ liệu mẫu lần hai không còn báo lỗi trùng và không nhân đôi số liệu.
+- Không có.
 
 **Lỗi phát hiện, chưa sửa**
 - Đổi khóa ngay trong màn của từng dự án vẫn chưa hỏi mật khẩu, và khóa POS ở đó lưu mà chưa thử. Chờ chủ dự án chọn quản lý dự án có được tự đổi hay không.

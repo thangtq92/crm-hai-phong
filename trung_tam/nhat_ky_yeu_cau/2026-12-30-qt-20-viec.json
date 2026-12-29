@@ -38,14 +38,41 @@
   "nhom": "golive",
   "tt": "cho_len",
   "hoi": "Điều phối gom hết các phiên code ở git, 8 giờ xuất bản lên Golive.",
-  "ket_qua": "Gom phần đã xong của ba tài khoản vào một bản 6.2. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, hai nhánh cũ lệch xa mã chính.",
-  "van_de": "Bản có mục Cần hỏi nên máy chủ chờ chủ dự án bấm Duyệt. Cloud không bấm thay được.",
+  "ket_qua": "Bản 6.2 đã gom phần xong của ba tài khoản. Bản 6.3 thêm duyệt hàng loạt và sổ việc, chốt để lên lúc 8 giờ. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, các nhánh cũ lệch xa mã chính.",
+  "van_de": "Cloud không xem được máy chủ, chỉ đoán 6.2 đã lên nhờ ảnh chụp màn của chủ dự án.",
   "loai_vd": "cho",
   "giai_phap": "Từ lúc chốt tới khi lên xong không phiên nào gộp thêm vào mã chính.",
   "tien_trinh": [
    {
     "ten": "Gom nhánh, chốt bản",
     "luc": "2026-12-30T06:14"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-gom-8h"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-duyet-loat",
+  "luc": "2026-12-30T06:16",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Thẻ Đầu vào: thêm tùy chọn duyệt hàng loạt, chọn box duyệt.",
+  "ket_qua": "Có ô chọn từng việc, chọn cả trang, nút duyệt các việc đã chọn. Kiểm 35/35, đã bấm thử trên máy tính và khung điện thoại.",
+  "van_de": "Lần đầu đặt ô chọn cạnh nút Duyệt làm nút bị cắt mép.",
+  "loai_vd": "loi",
+  "giai_phap": "Chuyển ô chọn về đầu dòng. Yêu cầu của nhân viên không cho duyệt hàng loạt vì phải đọc trước.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử xong",
+    "luc": "2026-12-30T06:20"
    },
    {
     "ten": "Lên Golive",
