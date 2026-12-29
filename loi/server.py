@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
 
 import su_co
-from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
+from crm import cham_lai, core, dau_vet, don_may, du_an, giao_dien, hang, kho_mau, kiem_so, man_hay, noi_bo, page_so, quy_trinh, quyen, sao_luu, tu_lam
 from crm import nguon
 from crm.ban_do import tinh_cua
 from crm.mot_lan import MotLan
@@ -25,7 +25,7 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nhap', 'dv_ke_ky', 'dv_ket_qua', 'dv_bc', 'media', 'media_lam') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua'):
+for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nhap', 'dv_ke_ky', 'dv_ket_qua', 'dv_bc', 'dv_mau', 'media', 'media_lam') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua'):
     importlib.import_module('crm.api_' + m)
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
@@ -49,9 +49,9 @@ CONG_KHAI = os.environ.get('CRM_CONG_KHAI', '')  # bản cho team thử qua mạ
 KHOA_THU = {'/api/setup', '/api/mau/xoa', '/api/nhan_vien/luu', '/api/password', '/api/vai_tro/luu', '/api/vai_tro/xoa'} if CONG_KHAI else set()
 GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
-KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
+KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot', '/api/dv/mau'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
-CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
+CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon', '/api/dv/mau'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
 HOI_LAP = {'/api/nhip', '/api/viec/dem', '/api/chat/dem'}  # trình duyệt tự hỏi khi để yên, không phải người bấm
 MOT_LAN, CHO_GHI = MotLan(Loi), 12  # chờ tới lượt ghi tối đa ngần này giây, ngắn hơn 15 giây trình duyệt chờ: quá thì báo rõ là chưa lưu
@@ -192,6 +192,7 @@ class H(BaseHTTPRequestHandler):
     timeout = 30
     wbufsize = 65536  # tiêu đề và nội dung đi chung một gói
     disable_nagle_algorithm = True
+    mau = False  # yêu cầu đang xử lý là của trang đang xem dữ liệu mẫu (kho_mau.py)
 
     def log_message(self, *a):
         pass
@@ -209,6 +210,7 @@ class H(BaseHTTPRequestHandler):
                 extra.append(the)
             data, them = san_gui(data, self.nen())
             extra += them
+        extra = [*extra, ('X-Mau', '1')] if self.mau else extra  # trang kiểm dấu này để chắc chắn mình đang ở kho mẫu
         self.send_response(code)
         for k, v in [('Content-Type', mime), ('Content-Length', str(len(data))), ('X-Content-Type-Options', 'nosniff'),
                      ('X-Frame-Options', 'DENY'), ('X-Robots-Tag', 'noindex, nofollow'), ('Referrer-Policy', 'no-referrer'), ('Cache-Control', cache),
@@ -246,18 +248,22 @@ class H(BaseHTTPRequestHandler):
             u.update(quyen=quyen.cua(db, u['role']), chu=u['role'] == 'quanly')  # chạy riêng, không có Trung tâm: quản lý là chủ
         return u
 
+    def gia_han(self, db, us, tk):
+        """Phiên còn dùng thì dời giờ hết hạn. Trả tiêu đề phải gửi kèm."""
+        if us and us['het_han'] < (dt.datetime.now() + dt.timedelta(hours=GIU_DANG_NHAP - 1)).isoformat():
+            lenh = 'UPDATE sessions SET het_han=? WHERE token=?', (han_moi(), tk)
+            if isinstance(db, core.KetNoiDoc):
+                db.cho_ghi.append(lenh)
+            else:
+                db.execute(*lenh)
+                db.commit()  # chức năng báo lỗi thì phiên vẫn được gia hạn
+            return [self.cookie(tk)]
+        return []
+
     def chay(self, db, tk, method, duong, fn, can, mo, body, q, data, ip):
         """Kiểm quyền rồi chạy một chức năng trên kết nối db. Trả (kết quả, tiêu đề thêm)."""
         us = self.duoc_goi(db, tk, method, duong, can, mo)
-        extra = []
-        if us and us['het_han'] < (dt.datetime.now() + dt.timedelta(hours=GIU_DANG_NHAP - 1)).isoformat():
-            gia_han = 'UPDATE sessions SET het_han=? WHERE token=?', (han_moi(), tk)
-            if isinstance(db, core.KetNoiDoc):
-                db.cho_ghi.append(gia_han)
-            else:
-                db.execute(*gia_han)
-                db.commit()  # chức năng báo lỗi thì phiên vẫn được gia hạn
-            extra = [self.cookie(tk)]
+        extra = self.gia_han(db, us, tk)
         tinh = lambda: fn(Ctx(db, us, body, q, data, ip))
         if method != 'GET' or duong not in core.NHO_CA or not isinstance(db, core.KetNoiDoc):
             kq = tinh()
@@ -267,6 +273,16 @@ class H(BaseHTTPRequestHandler):
         man_hay.dem(duong, us['id'], q)
         khoa = us['id'], us['role'], tuple(sorted(us['quyen'])), core.hom_nay(), tuple(sorted(q.items()))
         return core.nho(db, duong, khoa, lambda: core.San.goi(dong_goi(tinh())), 12), extra
+
+    def chay_mau(self, tk, method, duong, fn, can, body, q, data, ip):
+        """Trang đang xem dữ liệu mẫu: người và quyền lấy từ kho thật, chức năng chạy trên kho mẫu của người đó. Không giữ khóa ghi của kho thật."""
+        with core.doc() as db:
+            us = self.duoc_goi(db, tk, method, duong, can, False)
+            extra, cho_ghi = self.gia_han(db, us, tk), db.cho_ghi
+        core.ghi_sau(cho_ghi)
+        kho_mau.kiem(method, duong)
+        with kho_mau.muon(us, method) as db:
+            return fn(Ctx(db, us, body, q, data, ip)), extra
 
     def duoc_goi(self, db, tk, method, duong, can, mo):
         us = self.nguoi_dung(db, tk)
@@ -279,6 +295,7 @@ class H(BaseHTTPRequestHandler):
         return us
 
     def xu_ly(self, method):
+        self.mau = False  # một kết nối phục vụ nhiều yêu cầu
         try:
             if self.headers.get('Transfer-Encoding') or (method == 'GET' and self.headers.get('Content-Length', '0') != '0'):
                 return self.loi(400, 'Yêu cầu không hợp lệ')
@@ -296,6 +313,7 @@ class H(BaseHTTPRequestHandler):
                 return self.loi(401, 'Hãy đăng nhập lại')
             if noi_bo.CO and u.path in ('/api/login', '/api/logout', '/api/setup', '/api/password'):
                 return self.loi(403, 'Đăng nhập và mật khẩu quản lý ở Trung tâm')
+            self.mau = du_an.DV and self.headers.get('X-Mau') == '1'
             r = ROUTES.get((method, u.path))
             if not r:
                 return self.loi(404, 'Không có chức năng này')
@@ -328,7 +346,10 @@ class H(BaseHTTPRequestHandler):
             q, ip = dict(parse_qsl(u.query)), (dt_ or {}).get('ip') or (CONG_KHAI and self.headers.get(CONG_KHAI)) or self.client_address[0]
             chay = lambda db: self.chay(db, tk, method, u.path, fn, can, mo, body, q, data, ip)
             xong = False
-            if method == 'GET' or u.path in CHI_DOC:
+            if self.mau and (method, u.path) not in kho_mau.NGOAI:
+                kq, extra = self.chay_mau(tk, method, u.path, fn, can, body, q, data, ip)
+                xong = True
+            elif method == 'GET' or u.path in CHI_DOC:
                 try:
                     with _xep_nang((dt_ or {}).get('n') or 0) if method == 'GET' and u.path.startswith(NANG) else _KHONG_CHO, core.doc() as db:
                         kq, extra = chay(db)

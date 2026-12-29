@@ -83,9 +83,12 @@ const ky = {
 
 /* Tiền tố đường dẫn khi chạy sau Trung tâm ('/an-cung'), và kho nhớ riêng từng dự án trên cùng một trình duyệt */
 const GOC = document.documentElement.dataset.goc || '';
+/* Thẻ này đang xem dữ liệu mẫu (dv-mau.js): chỗ nhớ và kênh chung giữa các thẻ phải tách khỏi dữ liệu thật */
+const dangMau = (() => { try { return sessionStorage.getItem('mau:' + document.documentElement.dataset.ma) === '1'; } catch { return false; } })();
+const _maNho = () => document.documentElement.dataset.ma + (dangMau ? '~mau:' : ':');
 const nho = {
-  lay: k => { try { return localStorage.getItem(document.documentElement.dataset.ma + ':' + k); } catch { return null; } },
-  dat: (k, v) => { try { localStorage.setItem(document.documentElement.dataset.ma + ':' + k, v); } catch { /* trình duyệt chặn lưu */ } },
+  lay: k => { try { return localStorage.getItem(_maNho() + k); } catch { return null; } },
+  dat: (k, v) => { try { localStorage.setItem(_maNho() + k, v); } catch { /* trình duyệt chặn lưu */ } },
 };
 
 /* Số liệu lần xem trước, để mở lại màn là hiện ngay rồi mới hỏi máy chủ (xem App.veMan) */
@@ -789,7 +792,7 @@ App.taiLai = async () => {
 on(document, 'click', '[data-tai-lai]', () => App.taiLai());
 {
   let luc = Date.now(), ban = '', v = '', dang = false, dangTuoi = false, the = '', giu = null, het = false; /* het: máy chủ nói tài khoản không còn vào được nơi này, thôi hỏi */
-  const kenh = window.BroadcastChannel ? new BroadcastChannel('crm-nhip-' + document.documentElement.dataset.ma) : null;
+  const kenh = window.BroadcastChannel ? new BroadcastChannel('crm-nhip-' + document.documentElement.dataset.ma + (dangMau ? '~mau' : '')) : null;
   const ranh = () => App.me && !document.hidden && !App.choDangNhap && !$('dialog[open],.menu') && !document.activeElement?.matches('input,select,textarea') && !$('#trang .bang input:checked');
   const coBan = () => {
     document.documentElement.classList.add('co-ban-moi');

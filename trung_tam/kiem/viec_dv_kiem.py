@@ -134,7 +134,7 @@ with May(8729) as m:
 
     # Tạo kèm dữ liệu mẫu, rồi xóa trong lúc một hạng mục mẫu đã giao cho người thật
     r = chu.post('/tt/api/du-an/tao', {**goc, 'ma': 'khach-mau', 'ten': 'Khách mẫu', 'mau': True})
-    kt('tạo dự án dịch vụ kèm mẫu', r[0] == 200 and r[1].get('mau') == 25, r)
+    kt('tạo dự án dịch vụ kèm mẫu', r[0] == 200 and r[1].get('mau') == 57, r)
     kh = chu.get('/khach-mau/api/dv/hm?moi_trang=100')[1]
     hm = next(h for h in kh['ds'] if h['ten'] == 'Báo cáo giữa kỳ (mẫu)')
     nv = {n['name']: n['id'] for n in chu.get('/khach-mau/api/nhan_vien')[1]['ds']}
@@ -143,7 +143,7 @@ with May(8729) as m:
     r = chu.post('/khach-mau/api/dv/hm', {**{x: h.get(x) for x in ('id', 'ten', 'gd_id', 'nhom', 'mo_ta', 'xong_khi', 'link', 'tu', 'han', 'updated')}, 'lam_id': nv['Người a'], 'duyet_id': None, 'khach_duyet': True})
     kt('giao hạng mục mẫu cho người thật thì có phiếu', r[0] == 200 and len(cua('Báo cáo giữa kỳ (mẫu)')) == 1, r)
     r = next(r for r in chu.get('/tt/api/mau')[1]['ds'] if r['ma'] == 'khach-mau')
-    kt('đếm được hạng mục mẫu', r['hang_muc'] == 25 and r['nv'] == 4, r)
+    kt('đếm được hạng mục mẫu', r['hang_muc'] == 57 and r['nv'] == 6, r)
     r = chu.post('/tt/api/mau/xoa', {'ma': 'khach-mau', 'go': 'XÓA'})
     kh = chu.get('/khach-mau/api/dv/hm')[1]
     kt('xóa mẫu giữ hạng mục đã nhập', r[0] == 200 and kh['tong'] == 2, (r, kh['tong']))
