@@ -303,7 +303,7 @@
   "nhom": "tinh_nang",
   "tt": "xong",
   "hoi": "Người phối hợp, hạng mục, công việc, deadline phải đồng bộ chính xác từ bảng Lark.",
-  "ket_qua": "Bài đăng và mục sản xuất ghi được người phía khách; nhập lại bảng cũ thì cập nhật được dòng đã có, có xem trước cũ thành mới.",
+  "ket_qua": "Bài đăng và mục sản xuất ghi được người phía khách; nhập lại bảng cũ thì cập nhật được dòng đã có, có xem trước cũ thành mới. Đã đưa 276 trên 281 việc vào CRM.",
   "loai_vd": "cho",
   "van_de": "Bảng cũ có việc không ghi hạn nên chưa giao được người.",
   "giai_phap": "Bản 4.7 cho giao khi chưa có hạn.",
@@ -317,7 +317,8 @@
     "luc": ""
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T17:20"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -337,7 +338,7 @@
   "tien_trinh": [
    {
     "ten": "Viết và kiểm xong",
-    "luc": "2026-12-29T17:42"
+    "luc": "2026-12-29T17:36"
    },
    {
     "ten": "Lên Golive",
