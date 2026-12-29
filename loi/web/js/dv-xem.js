@@ -69,5 +69,6 @@ const DvXem = (() => {
     on(kh, 'click', '[data-lui]', b => { const [y, m] = d.thang.split('-').map(Number), x = new Date(y, m - 1 + +b.dataset.lui, 1); doiThang(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); });
     on(kh, 'click', '[data-nua]', b => { const n = b.dataset.nua, h = App.modal({ tieuDe: `Tới hạn ngày ${fmt.ngay(n)}`, than: html`<div>${theo[n].map(vien)}</div>` }); on(h, 'click', '[data-dv-mo]', v => { h.dong(); Dv.mo(+v.dataset.dvMo); }); });
   };
-  return { bang, tg, lich, loat, tim };
+  const dat = ds => { co = ds; }; /* tệp khác thêm kiểu xem thì báo các dòng đang hiện */
+  return { bang, tg, lich, loat, tim, dat };
 })();

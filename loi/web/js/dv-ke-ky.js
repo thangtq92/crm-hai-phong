@@ -1,8 +1,8 @@
 'use strict';
-/* Kế hoạch theo cả hợp đồng, năm, quý, tháng, tuần (DvXem.ky, DvXem.kyLoc) và hộp Danh mục (App.danhMuc). Máy chủ chia kỳ và đếm số, màn chỉ xếp dòng: /api/dv/ke-ky, /api/dv/danh-muc */
+/* Kế hoạch theo cả hợp đồng, năm, quý, tháng, tuần, ngày (DvXem.ky, DvXem.kyLoc) và hộp Danh mục (App.danhMuc). Máy chủ chia kỳ và đếm số, màn chỉ xếp dòng: /api/dv/ke-ky, /api/dv/danh-muc */
 (() => {
-  const LOAI = [['hd', 'Cả hợp đồng'], ['nam', 'Năm'], ['quy', 'Quý'], ['thang', 'Tháng'], ['tuan', 'Tuần']], TEN_CON = { nam: 'Theo năm', quy: 'Theo quý', thang: 'Theo tháng', tuan: 'Theo tuần', ngay: 'Theo ngày' };
-  const S = { loai: LOAI.some(l => l[0] === nho.lay('dv-ky-loai')) ? nho.lay('dv-ky-loai') : 'thang', ky: '', chia: nho.lay('dv-ky-chia') === 'con' ? 'con' : 'nhom' };
+  const LOAI = [['hd', 'Cả hợp đồng'], ['nam', 'Năm'], ['quy', 'Quý'], ['thang', 'Tháng'], ['tuan', 'Tuần'], ['ngay', 'Ngày']], TEN_CON = { nam: 'Theo năm', quy: 'Theo quý', thang: 'Theo tháng', tuan: 'Theo tuần', ngay: 'Theo ngày' };
+  const S = { loai: LOAI.some(l => l[0] === nho.lay('dv-ky-loai')) ? nho.lay('dv-ky-loai') : 'thang', ky: '', chia: nho.lay('dv-ky-chia') === 'con' ? 'con' : 'nhom', ngay: '' }; /* ngay: ngày đang chọn trong tuần, '' là cả tuần */
   const dem = x => html`<small class="so">${x.xong}/${x.tong} xong${x.tre ? html`, <b class="qua-han">${x.tre} trễ</b>` : ''}</small>`;
   const thanh = x => html`<span class="kk-thanh" aria-hidden="true"><i style="width:${x.tong ? Math.round(x.xong / x.tong * 100) : 0}%"></i></span>`;
 
@@ -12,16 +12,26 @@
   const dau = (ten, x) => html`<tr class="kk-dau"><th colspan="5"><b>${ten}</b>${dem(x)}${thanh(x)}</th></tr>`;
   const bang = than => html`<div class="bang the"><table class="dv-bang kk-bang"><thead><tr><th>Công việc</th><th>Người làm</th><th>Người duyệt</th><th>Hạn</th><th>Trạng thái</th></tr></thead><tbody>${than}</tbody></table></div>`;
 
+  const cumNhom = (n, dong) => html`${dau(n.ten ? (n.cha ? `${n.cha} / ${n.ten}` : n.ten) : 'Chưa xếp danh mục', n)}${dong}`;
   const theoNhom = d => {
     const co = new Map(d.ds.map(h => [h.id, h])), goc = d.ds.filter(h => !co.has(h.cha_id)), con = new Map();
     for (const h of d.ds) if (co.has(h.cha_id)) con.set(h.cha_id, [...(con.get(h.cha_id) || []), h]);
     const cay = (h, tang, qua) => qua.has(h.id) ? '' : html`${dong(h, tang)}${(con.get(h.id) || []).map(c => cay(c, tang + 1, new Set([...qua, h.id])))}`;
     return d.nhom.map(n => {
       const ds = goc.filter(h => (h.nhom || '') === n.ten); /* cả nhánh đi theo danh mục của việc trên cùng, giống cách máy chủ đếm */
-      return html`${dau(n.ten ? (n.cha ? `${n.cha} / ${n.ten}` : n.ten) : 'Chưa xếp danh mục', n)}${ds.map(h => cay(h, 0, new Set()))}`;
+      return cumNhom(n, ds.map(h => cay(h, 0, new Set())));
     });
   };
   const theoCon = d => { const co = new Map(d.ds.map(h => [h.id, h])); return d.con.filter(c => c.tong).map(c => html`${dau(c.ten, c)}${d.ds.filter(h => !h.nen && h.han >= c.tu && h.han <= c.den).map(h => dong(h, false, co.get(h.cha_id)?.ten))}`); };
+
+  /* Một ngày trong tuần: chỉ việc tới hạn ngày đó, xếp theo danh mục của việc trên cùng. ds: đủ dòng của ngày, kèm các việc phía trên để biết tên */
+  const demDs = ds => ({ tong: ds.length, xong: ds.filter(h => h.tt === 3).length, tre: ds.filter(h => h.tre).length });
+  const motNgay = (d, ds, ngay, chia) => {
+    const co = new Map(ds.map(h => [h.id, h])), viec = ds.filter(h => !h.nen && h.han === ngay), dongNgay = h => dong(h, false, co.get(h.cha_id)?.ten);
+    if (chia === 'con') return html`${dau(d.con.find(c => c.ma === ngay).ten, demDs(viec))}${viec.map(dongNgay)}`;
+    const goc = h => { const qua = new Set(); while (co.has(h.cha_id) && !qua.has(h.id)) { qua.add(h.id); h = co.get(h.cha_id); } return h.nhom || ''; }, theo = Map.groupBy ? Map.groupBy(viec, goc) : viec.reduce((m, h) => m.set(goc(h), [...(m.get(goc(h)) || []), h]), new Map());
+    return d.nhom.filter(n => theo.has(n.ten)).map(n => cumNhom({ ...n, ...demDs(theo.get(n.ten)) }, theo.get(n.ten).map(dongNgay)));
+  };
 
   const so = n => n == null ? '–' : fmt.so(n);
   const hopDong = (x, rieng) => !x ? '' : html`<section class="kk-hd"><h2>Đối chiếu hợp đồng</h2>${!x.co ? html`<p class="mo">Chưa có hợp đồng nào đang hiệu lực. <a href="#hop-dong">Mở Hợp đồng</a></p>` : html`
@@ -32,25 +42,43 @@
 
   const cacLoai = () => LOAI.filter(l => l[0] !== 'hd' || App.co('hop-dong'));
   DvXem.kyLoc = () => (!cacLoai().some(l => l[0] === S.loai) ? { loai: S.loai = 'thang' } : { loai: S.loai, ...(S.ky ? { ky: S.ky } : {}) });
-  DvXem.ky = (el, d, { tai }) => {
-    S.ky = d.ky;
-    const hd = d.loai === 'hd', trongHd = hd && !d.ky;
+  const cau = (x, noi) => html`<b class="so">${x.tong}</b> việc tới hạn ${noi}, <b class="so">${x.xong}</b> đã xong, <b class="so ${x.tre ? 'qua-han' : ''}">${x.tre}</b> trễ`;
+  let luot = 0;
+  DvXem.ky = (el, d, { tai, loc }) => {
+    S.ky = d.ky; if (d.loai !== 'tuan' || !d.con.some(c => c.ma === S.ngay)) S.ngay = '';
+    const motKy = d.loai === 'ngay', hd = d.loai === 'hd', trongHd = hd && !d.ky;
     ve(el, html`<div class="dv-ky"><div class="kk-chon"><div class="tab" role="group" aria-label="Loại kỳ">${cacLoai().map(([k, t]) => html`<button type="button" data-kk-loai="${k}" aria-pressed="${String(k === d.loai)}">${t}</button>`)}</div>
-      ${trongHd ? '' : html`${hd ? html`<div class="kk-hd-chon">${d.cac_hd.length > 1 ? chon('kk_hd', d.cac_hd.map(h => [h.ma, h.ten]), d.ky, { nhan: 'Hợp đồng' }) : html`<b>${d.ten}</b>`}<small class="mo">${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}</small></div>` : html`<div class="mk-thang"><button type="button" class="nut-icon" data-kk-ky="${d.truoc}" aria-label="Kỳ trước">${icon('trai')}</button><b>${d.ten}</b><button type="button" class="nut-icon" data-kk-ky="${d.sau}" aria-label="Kỳ sau">${icon('phai')}</button>${d.ky === d.nay ? '' : html`<button type="button" class="nut" data-kk-ky="${d.nay}">Về kỳ này</button>`}</div>`}
-      ${chon('kk_chia', [['nhom', 'Theo danh mục'], ['con', TEN_CON[d.con_loai]]], S.chia, { nhan: 'Chia theo' })}`}</div>${trongHd ? html`${trong('Chưa có hợp đồng nào đang hiệu lực', 'Thêm hợp đồng, ghi ngày bắt đầu, ngày hết rồi chuyển sang Hiệu lực.')}<p><a class="nut chinh" href="#hop-dong">Mở Hợp đồng</a></p></div>` : html`
+      ${trongHd ? '' : html`${hd ? html`<div class="kk-hd-chon">${d.cac_hd.length > 1 ? chon('kk_hd', d.cac_hd.map(h => [h.ma, h.ten]), d.ky, { nhan: 'Hợp đồng' }) : html`<b>${d.ten}</b>`}<small class="mo">${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}</small></div>` : html`<div class="mk-thang"><button type="button" class="nut-icon" data-kk-ky="${d.truoc}" aria-label="Kỳ trước">${icon('trai')}</button>${motKy ? oNgay('kk_ngay', d.ky, { min: '2000-01-01', max: '2099-12-31', nhan: 'Chọn ngày' }) : html`<b>${d.ten}</b>`}<button type="button" class="nut-icon" data-kk-ky="${d.sau}" aria-label="Kỳ sau">${icon('phai')}</button>${d.ky === d.nay ? '' : html`<button type="button" class="nut" data-kk-ky="${d.nay}">${motKy ? 'Hôm nay' : 'Về kỳ này'}</button>`}</div>`}
+      ${motKy ? '' : chon('kk_chia', [['nhom', 'Theo danh mục'], ['con', TEN_CON[d.con_loai]]], S.chia, { nhan: 'Chia theo' })}`}</div>${trongHd ? html`${trong('Chưa có hợp đồng nào đang hiệu lực', 'Thêm hợp đồng, ghi ngày bắt đầu, ngày hết rồi chuyển sang Hiệu lực.')}<p><a class="nut chinh" href="#hop-dong">Mở Hợp đồng</a></p></div>` : html`
       ${d.thieu_den ? html`<p class="nhac vang">${icon('canh')}<span>Hợp đồng này chưa có ngày hết, đang tính tới ${fmt.ngay(d.den)}, việc sau ngày đó chưa hiện. <a href="#hop-dong">Mở Hợp đồng để bổ sung</a></span></p>` : ''}
-      <p class="kk-tong"><b class="so">${d.so.tong}</b> việc tới hạn trong kỳ, <b class="so">${d.so.xong}</b> đã xong, <b class="so ${d.so.tre ? 'qua-han' : ''}">${d.so.tre}</b> trễ</p>
-      <div class="kk-cac">${d.con.map(c => { const trong_o = html`<b>${c.ten}</b>${c.tong ? dem(c) : html`<small class="mo">Chưa có việc</small>`}${thanh(c)}`; return d.con_loai === 'ngay' ? html`<div class="tm-the kk-o ${c.nay ? 'nay' : ''}">${trong_o}</div>` : html`<button type="button" class="tm-the kk-o ${c.nay ? 'nay' : ''}" data-kk-toi="${c.ma}">${trong_o}</button>`; })}</div>
-      ${d.ds.length ? bang(S.chia === 'con' ? theoCon(d) : theoNhom(d)) : trong('Kỳ này chưa có việc nào tới hạn', 'Đặt hạn cho hạng mục thì việc hiện ở đúng kỳ.')}
-      ${d.thieu ? html`<p class="nhac">${icon('canh')}<span>Kỳ này còn ${d.thieu} việc chưa hiện vì quá dài. Chọn kỳ ngắn hơn hoặc lọc bớt. Các con số vẫn đủ.</span></p>` : ''}
+      ${d.con_loai === 'ngay' && !motKy ? '' : html`<p class="kk-tong" role="status"></p>`}
+      ${motKy ? '' : html`<div class="kk-cac ${d.con_loai === 'ngay' ? 'kk-tuan' : ''}" ${d.con_loai === 'ngay' ? html`role="group" aria-label="Chọn ngày trong tuần"` : ''}>${d.con.map(c => { const trong_o = html`<b>${d.con_loai === 'ngay' ? html`<span>${c.ten.split(', ')[0]}</span><span>${c.ten.split(', ')[1]}</span>` : c.ten}</b>${c.tong ? dem(c) : html`<small class="mo">Chưa có việc</small>`}${thanh(c)}`; return d.con_loai === 'ngay' ? html`<button type="button" class="tm-the kk-o ${c.nay ? 'nay' : ''}" data-kk-ngay="${c.ma}" aria-pressed="${String(c.ma === S.ngay)}">${trong_o}</button>` : html`<button type="button" class="tm-the kk-o ${c.nay ? 'nay' : ''}" data-kk-toi="${c.ma}">${trong_o}</button>`; })}</div>`}${d.con_loai === 'ngay' && !motKy ? html`<p class="kk-tong" role="status"></p>` : '' /* dưới bảy ô, để bấm ngày thì các ô không xê dịch */}
+      <div data-kk-than></div>
       ${d.keo.length ? html`<details class="kk-keo"><summary>${icon('dong_ho')}<b>${d.keo.length}${d.keo.length === 60 ? ' trở lên' : ''} việc đang làm, hạn ở kỳ sau</b>${icon('xuong')}</summary>${bang(d.keo.map(h => dong(h)))}</details>` : ''}
       <p class="mo kk-ghi">${hd ? 'Gồm mọi việc của dự án tới hạn trong thời hạn hợp đồng. ' : ''}Việc tính vào kỳ theo ngày tới hạn. Việc đã bắt đầu mà hạn ở kỳ sau được liệt kê riêng, không cộng vào số của kỳ này.${d.khong_han ? html` <a href="#ke-hoach?tt=khong_han">${d.khong_han} việc chưa có hạn</a> nên không nằm ở kỳ nào.` : ''}</p>${hopDong(d.hd, hd)}</div>`}`);
-    const kh = $('.dv-ky', el), toi = (loai, ky) => { S.loai = loai; S.ky = ky; nho.dat('dv-ky-loai', loai); return tai(); };
-    on(kh, 'click', '[data-kk-loai]', b => toi(b.dataset.kkLoai, ''));
+    const kh = $('.dv-ky', el), than = $('[data-kk-than]', kh);
+    /* Chỉ vẽ lại bảng và dòng tổng. Tuần quá dài nên bị cắt thì xin máy chủ đúng ngày đó, bảng cũ ở yên tới khi có */
+    const veThan = (n, x = d) => {
+      const c = n && d.con.find(k => k.ma === n), nhieu = x.thieu ? html`<p class="nhac">${icon('canh')}<span>${n ? 'Ngày' : 'Kỳ'} này còn ${x.thieu} việc chưa hiện vì quá dài. ${n ? 'Lọc bớt để xem đủ.' : 'Chọn kỳ ngắn hơn hoặc lọc bớt.'} Các con số vẫn đủ.</span></p>` : '';
+      ve($('.kk-tong', kh), c ? html`<span>${cau(c, c.ten)}</span><button type="button" class="nut" data-kk-ngay="">Cả tuần</button>` : html`<span>${cau(d.so, motKy ? 'trong ngày' : 'trong kỳ')}</span>`);
+      ve(than, html`${c ? c.tong ? bang(motNgay(x, x.ds, n, S.chia)) : trong('Ngày này chưa có việc nào tới hạn', 'Chọn ngày khác hoặc bấm Cả tuần.') : d.ds.length ? bang(S.chia === 'con' && !motKy ? theoCon(d) : theoNhom(d)) : trong(motKy ? 'Ngày này chưa có việc nào tới hạn' : 'Kỳ này chưa có việc nào tới hạn', 'Đặt hạn cho hạng mục thì việc hiện ở đúng kỳ.')}${nhieu}`);
+      const keo = $('.kk-keo', kh); if (keo) keo.hidden = !!n;
+    };
+    const chonNgay = async n => {
+      const l = ++luot; S.ngay = n; $$('.kk-tuan [data-kk-ngay]', kh).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kkNgay === n)));
+      if (!n || !d.thieu || !d.con.find(c => c.ma === n).tong) return veThan(n);
+      let x; try { x = await App.nap(than, () => api.get('/api/dv/ke-ky', { ...loc, loai: 'ngay', ky: n })); } catch (e) { if (l === luot) { App.toast(e.message, 'loi'); chonNgay(''); } return; }
+      if (l === luot && kh.isConnected) veThan(n, x);
+    };
+    if (!trongHd) { veThan(d.thieu ? '' : S.ngay); if (S.ngay && d.thieu) chonNgay(S.ngay); }
+    on(kh, 'click', '[data-kk-ngay]', b => { const n = b.dataset.kkNgay === S.ngay ? '' : b.dataset.kkNgay, tuNut = !b.dataset.kkNgay && S.ngay; chonNgay(n); if (tuNut) $(`.kk-tuan [data-kk-ngay="${tuNut}"]`, kh)?.focus({ preventScroll: true }); });
+    on(kh, 'change', '[name=kk_ngay]', i => { if (DvKy.hopLe(i.value)) toi('ngay', i.value); });
+    const toi = (loai, ky) => { luot++; S.loai = loai; S.ky = ky; nho.dat('dv-ky-loai', loai); return tai(); };
+    on(kh, 'click', '[data-kk-loai]', b => toi(b.dataset.kkLoai, b.dataset.kkLoai === 'ngay' ? S.ngay : ''));
     on(kh, 'click', '[data-kk-ky]', b => toi(S.loai, b.dataset.kkKy));
     on(kh, 'click', '[data-kk-toi]', b => toi(d.con_loai, b.dataset.kkToi));
     on(kh, 'change', '[name=kk_hd]', s => toi('hd', s.value));
-    on(kh, 'change', '[name=kk_chia]', s => { S.chia = s.value; nho.dat('dv-ky-chia', S.chia); DvXem.ky(el, d, { tai }); });
+    on(kh, 'change', '[name=kk_chia]', s => { S.chia = s.value; nho.dat('dv-ky-chia', S.chia); chonNgay(S.ngay); });
   };
 
   /* ---------- Danh mục: thêm, đổi tên, xếp thứ tự, bỏ ---------- */

@@ -1,23 +1,31 @@
-"""Kế hoạch theo cả hợp đồng, năm, quý, tháng, tuần của dự án Dịch vụ, và đối chiếu kỳ đó với điều khoản hợp đồng. API ở api_dv_ke_ky.py.
+"""Kế hoạch theo cả hợp đồng, năm, quý, tháng, tuần, ngày của dự án Dịch vụ, và đối chiếu kỳ đó với điều khoản hợp đồng. API ở api_dv_ke_ky.py.
 
 Hạng mục thuộc kỳ chứa ngày hạn, nên cộng các kỳ con luôn bằng kỳ lớn. Hạng mục đã bắt đầu mà hạn ở sau kỳ thì liệt kê riêng (keo), không cộng vào số của kỳ.
 Việc nằm trong nhau nhiều tầng: tổ tiên có hạn ngoài kỳ mà có việc trong kỳ thì vẫn hiện làm dòng đầu (nen), không đếm. Danh mục tính theo tổ tiên cao nhất mà người xem thấy.
 Cả hợp đồng: mọi việc của dự án tới hạn trong thời hạn hợp đồng, chia theo quý, đối chiếu điều khoản của riêng hợp đồng đó. Xem dv_ky_hd.py.
 Số cam kết, đã giao, nghiệm thu đọc thẳng từ dv_hd_ky, không tính lại ở đây. Không có số tiền nào."""
-from . import dich_vu as dv, dv_danh_muc, dv_hd_ky as K, dv_ht as H, dv_ky_hd as HD, dv_mkt as M
-from .core import cong_ngay, hom_nay, rows
+import datetime as dt
 
-LOAI = {'nam': 'Năm', 'quy': 'Quý', 'thang': 'Tháng', 'tuan': 'Tuần'}
+from . import dich_vu as dv, dv_danh_muc, dv_hd_ky as K, dv_ht as H, dv_ky_hd as HD, dv_mkt as M
+from .core import cong_ngay, doc_ngay, hom_nay, rows
+
+LOAI = {'nam': 'Năm', 'quy': 'Quý', 'thang': 'Tháng', 'tuan': 'Tuần', 'ngay': 'Ngày'}
 CON = {'nam': 'quy', 'quy': 'thang', 'thang': 'tuan'}
 THU = ('Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật')
 DONG, KEO = 400, 60  # số dòng trả về tối đa trong kỳ, và kéo qua kỳ
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
 
 
+def _ten_ngay(n):
+    return f'{THU[dt.date.fromisoformat(n).weekday()]}, {n[8:]}/{n[5:7]}'
+
+
 def _con(loai, tu, den):
-    """Các kỳ con. Tuần nằm vắt hai tháng thì cắt theo tháng, để không đếm một việc hai lần."""
+    """Các kỳ con. Tuần nằm vắt hai tháng thì cắt theo tháng, để không đếm một việc hai lần. Ngày thì không chia nữa."""
+    if loai == 'ngay':
+        return [dict(ma=tu, ten=_ten_ngay(tu), tu=tu, den=den)]
     if loai == 'tuan':
-        return [dict(ma=(n := cong_ngay(tu, i)), ten=f'{THU[i]}, {n[8:]}/{n[5:7]}', tu=n, den=n) for i in range(7)]
+        return [dict(ma=(n := cong_ngay(tu, i)), ten=_ten_ngay(n), tu=n, den=n) for i in range(7)]
     ra, ngay = [], tu
     while ngay <= den:
         ma = H.ma_ky(CON[loai], ngay)
@@ -41,6 +49,9 @@ def _khung(db, loai, ma):
         h = HD.tim(cac, ma)
         con_loai, con = HD.chia(h['tu'], h['den'])
         return k | dict(ky=h['ma'], nay=h['ma'], ten=h['ten'], tu=h['tu'], den=h['den'], con_loai=con_loai, con=con, thieu_den=h['thieu'])
+    if loai == 'ngay':
+        n = doc_ngay(ma or hom_nay(), 'Ngày')
+        return dict(loai=loai, ky=n, ten=f'{_ten_ngay(n)}/{n[:4]}', tu=n, den=n, truoc=cong_ngay(n, -1), sau=cong_ngay(n, 1), nay=hom_nay(), con_loai='ngay', con=_con(loai, n, n))
     ma = H.ma_ky(loai, H.khoang(ma)[0] if ma else hom_nay())
     tu, den = H.khoang(ma)
     return dict(loai=loai, ky=ma, ten=H.ten_ky(ma), tu=tu, den=den, truoc=H.ma_ky(loai, cong_ngay(tu, -1)), sau=H.ma_ky(loai, cong_ngay(den, 1)), nay=H.ma_ky(loai, hom_nay()), con_loai=CON.get(loai, 'ngay'), con=_con(loai, tu, den))

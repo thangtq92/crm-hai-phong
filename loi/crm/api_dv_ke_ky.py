@@ -5,13 +5,13 @@ from .core import route
 
 @route('GET', '/api/dv/ke-ky', quyen=A.MAN)
 def ky(x):
-    """?loai=hd|nam|quy|thang|tuan &ky=HD-<mã>|2026|2026-Q4|2026-12|2026-W53 và bộ lọc như /api/dv/hm. hd chỉ có khi người xem mở được Hợp đồng và xem cả dự án; loại hd thì phải có quyền đó."""
+    """?loai=hd|nam|quy|thang|tuan|ngay &ky=HD-<mã>|2026|2026-Q4|2026-12|2026-W53|2026-12-30 và bộ lọc như /api/dv/hm. hd chỉ có khi người xem mở được Hợp đồng và xem cả dự án; loại hd thì phải có quyền đó. Một ngày thì không đối chiếu điều khoản, vì cam kết tính theo tuần, tháng."""
     if x.q.get('loai') == 'hd':
         HD.can(x)
     d = kk.ky(x.db, A.COT, *A._dk(x), *A.dv.pham_vi(x), x.q.get('loai'), x.q.get('ky'))
     A.nut(x, d['ds'])
     A.nut(x, d['keo'])
-    return d | {'hd': kk.doi_chieu(x.db, d['tu'], d['den'], int(d['ky'][3:]) if d['loai'] == 'hd' else None) if d['ky'] and x.co('hop-dong') and x.co('xem_het') else None}
+    return d | {'hd': kk.doi_chieu(x.db, d['tu'], d['den'], int(d['ky'][3:]) if d['loai'] == 'hd' else None) if d['ky'] and d['loai'] != 'ngay' and x.co('hop-dong') and x.co('xem_het') else None}
 
 
 @route('GET', '/api/dv/danh-muc', quyen='hm_giao')
