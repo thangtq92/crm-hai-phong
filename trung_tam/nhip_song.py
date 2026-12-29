@@ -12,7 +12,7 @@ import sqlite3
 import threading
 import time
 
-from . import du_an, giam_sat, golive, ket_noi_api, nen, su_dung, suc_khoe
+from . import du_an, giam_sat, golive, ket_noi_api, nen, phong_ai, su_dung, suc_khoe
 from .nen import bay_gio, lui_ngay, route
 
 DUONG = '/tt/api/suc-khoe/nhip'
@@ -232,5 +232,9 @@ def so_lieu(chu):
 
 @route('GET', DUONG, vai=('chu', 'lanh_dao'))
 def xem(x):
-    """Lãnh đạo thấy như Chủ hệ thống, trừ dung lượng tệp dữ liệu, ai mở chức năng nào và các bản đã đưa lên."""
-    return so_lieu(x.la('chu'))
+    """Lãnh đạo thấy như Chủ hệ thống, trừ dung lượng tệp dữ liệu, ai mở chức năng nào và các bản đã đưa lên. Người giao việc cho Claude có thêm ai: số của Phòng AI."""
+    kq = so_lieu(x.la('chu'))
+    kq['ai'] = phong_ai.tom_tat() if phong_ai.duoc(x.user) else None
+    if kq['ai']:
+        kq['tin'] = sorted(kq['tin'] + kq['ai'].pop('tin'), key=lambda t: t['luc'], reverse=True)[:TOI_DA_TIN]
+    return kq

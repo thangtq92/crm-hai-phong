@@ -1,7 +1,7 @@
 'use strict';
 /* Cột bên phải của sa bàn điều hành: bốn đồng hồ kèm sóng, và dòng sự kiện mới nhất. Đổi số thì kim và chữ trượt nhẹ, không vẽ lại cả khối. */
 window.SaBanSo = (host, { chu, giay, cach, it, o: O_ }) => { // o: [[mã, tên]] là đồng hồ riêng của màn khác, không có sóng, dưới tên là một dòng chữ
-  const O = O_ || [['cpu', 'CPU', 'một giờ qua'], ['ram', 'RAM', 'một giờ qua'], ['dia', 'Ổ đĩa', 'một giờ qua'], ['ms', 'Trả lời', '5 phút qua']], CUNG = 'M12 60 A46 46 0 0 1 104 60', HINH = { mo: 'khach', ban: 'len', sao: 'kho', cb: 'canh', on: 'xong' };
+  const O = O_ || [['cpu', 'CPU', 'một giờ qua'], ['ram', 'RAM', 'một giờ qua'], ['dia', 'Ổ đĩa', 'một giờ qua'], ['ms', 'Trả lời', '5 phút qua']], CUNG = 'M12 60 A46 46 0 0 1 104 60', HINH = { mo: 'khach', ban: 'len', sao: 'kho', cb: 'canh', on: 'xong', ai: 'may' };
   ve(host, html`<div class="sb-dh-ds">${O.map(([k, ten, ky]) => { const ruot = html`<svg viewBox="0 0 116 66" aria-hidden="true"><path class="ray" d="${CUNG}" pathLength="100"/><path class="kim" d="${CUNG}" pathLength="100"/></svg><b class="so"></b><span>${ten}</span>${O_ ? html`<small> </small>` : html`<svg class="song" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="${ten}, ${ky}"><path class="nen"/><path class="net" vector-effect="non-scaling-stroke"/></svg>`}`; return O_ || k === 'ram' || k === 'dia' ? html`<button type="button" class="sb-dh" data-dh="${k}" title="${O_ ? `Xem ${ten.toLowerCase()}` : `Xem ${ten} đang nằm ở đâu`}">${ruot}</button>` : html`<div class="sb-dh" data-dh="${k}">${ruot}</div>`; })}</div>
     <div class="sb-tin"><h3>Vừa diễn ra</h3><ol aria-live="off"></ol></div>`);
   const dang = new WeakMap();

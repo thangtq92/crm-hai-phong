@@ -177,7 +177,7 @@ console.log(JSON.stringify({ v: v.map(x => [x.muc, x.nhom, x.cb?.id || 0, x.lam]
     ma, gd = m.nguoi('gd').get(ns.DUONG)
     m.kt('sa bàn: Lãnh đạo không thấy dung lượng tệp, ai mở gì, bản đã lên', ma == 200 and not gd['chu'] and all(x['db'] is None and x['sao_byte'] is None for x in gd['noi']) and not any(t['loai'] in ('mo', 'ban') for t in gd['tin']), gd)
     m.kt('sa bàn: vai khác 403, chưa đăng nhập 401', [m.nguoi(t).get(ns.DUONG)[0] for t in ('hr', 'a')] == [403] * 2 and Nguoi(m.cong).get(ns.DUONG)[0] == 401)
-    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/ket-noi-api.js', 'css/sa-ban.css', 'js/pm-ngang.js', 'js/pm-doc.js', *(f'img/phong-{k}{t}' for k in ('ngang', 'doc') for t in ('.jpg', '-tot.jpg', '-canh.jpg', '-nguy.jpg'))):
+    for t in ('js/sa-ban.js', 'js/sa-ban-ve.js', 'js/sa-ban-so.js', 'js/sa-ban-ai.js', 'js/sa-ban-canh.js', 'js/ket-noi-api.js', 'css/sa-ban.css', 'js/pm-ngang.js', 'js/pm-doc.js', *(f'img/phong-{k}{t}' for k in ('ngang', 'doc') for t in ('.webp', '-tot.webp', '-canh.webp', '-nguy.webp', '-cang.webp', '-dem.webp', '-vuon.webp')), *(f'img/phong-{c}-nho.webp' for c in ('goc', 'cang', 'dem', 'vuon'))):
         m.kt(f'sa bàn: người đăng nhập tải được {t}, người lạ thì không', (chu.get('/tt/' + t)[0], Nguoi(m.cong).get('/tt/' + t)[0]) == (200, 401))
     # Kết nối với hệ thống khác
     from trung_tam import ket_noi_api as kn

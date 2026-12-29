@@ -1,21 +1,23 @@
 /* Hình khối phòng máy chủ cho sa bàn Sức khỏe hệ thống. ve-phong-may.js gọi để tính ánh sáng rồi ra ảnh.
    Đơn vị mét. x sang phải, y lên, z về phía người xem. kieu 'ngang' cho màn rộng, 'doc' cho điện thoại.
    Thứ gì đổi theo số liệu (đèn nhỏ, màn hình, luồng chạy) không vẽ ở đây mà ghi tọa độ vào `moc`, trình duyệt vẽ lên sau. */
+import { CANH } from './phong-may-tranh.js';
 export const BO = {
-  ngang: { W: 1920, H: 1040, may: { p: [0, 6.9, 12.6], t: [0, 1.02, -.5], f: 30.5 }, giua: -.1, sau: -3.7, truoc: 2.35, khe: [-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2], tu: 22, ben: 9.4, nutX: [-4.5, -2.2, 2.35, 4.45], man: [4.6, .92, 3.02] },
-  doc: { W: 900, H: 1260, may: { p: [0, 10.6, 13.6], t: [0, .85, -.5], f: 32 }, giua: -.5, sau: -4.4, truoc: 3.5, khe: [-2.9, -1.45, 0, 1.45, 2.9], tu: 14, ben: 5.2, nutX: [-2.06, -.78, .82, 2.24], man: [3.5, .85, 2.95] },
+  ngang: { W: 1920, H: 1200, goc: 1040, may: { p: [0, 6.9, 12.6], t: [0, 1.02, -.5], f: 30.5 }, giua: -.1, sau: -3.7, truoc: 2.35, khe: [-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2], tu: 22, ben: 9.4, nutX: [-4.5, -2.2, 2.35, 4.45], ai: [0, 4.2], man: [4.6, .92, 3.02] },
+  doc: { W: 900, H: 1620, goc: 1260, // goc: bề cao của khung nhìn, phần dư nối thêm sàn ở dưới để có chỗ cho Phòng AI
+    may: { p: [0, 10.6, 13.6], t: [0, .85, -.5], f: 32 }, giua: -.5, sau: -4.4, truoc: 3.5, khe: [-2.9, -1.45, 0, 1.45, 2.9], tu: 14, ben: 5.2, nutX: [-2.06, -.78, .82, 2.24], ai: [0, 6.25], man: [3.5, .85, 2.95] },
 };
 const VL = { // màu phản xạ, độ nhám, phản chiếu nhìn thẳng, kim loại
   san: { a: [.1, .17, .275], r: .15, f: .06, hoa: 'san' }, sanmo: { a: [.12, .2, .32], r: .62, f: .03, hoa: 'san' }, tuong: { a: [.11, .2, .35], r: .5, f: .03, hoa: 'tuong' }, tuongs: { a: [.5, .56, .64], r: .4, f: .03 },
   den: { a: [.085, .095, .115], r: .3, f: .06 }, denmo: { a: [.07, .08, .098], r: .5, f: .04 }, xam: { a: [.3, .33, .38], r: .35, f: .05 }, sang: { a: [.66, .7, .76], r: .3, f: .05 },
   thep: { a: [.56, .59, .63], r: .2, f: .6, kim: 1 }, thepmo: { a: [.38, .41, .46], r: .36, f: .5, kim: 1 }, luoi: { a: [.2, .23, .28], r: .4, f: .05 }, kinh: { kinh: 1, a: [.86, .92, .97], f: .045 },
   go: { a: [.42, .27, .16], r: .3, f: .045, hoa: 'go' }, manden: { a: [.008, .01, .014], r: .08, f: .05 }, vai: { a: [.05, .075, .13], r: .8, f: .02 }, xanh: { a: [.03, .2, .5], r: .35, f: .05 }, ngoc: { a: [.05, .42, .46], r: .35, f: .05 }, cam: { a: [.65, .3, .05], r: .35, f: .05 },
-  mang: { a: [.05, .07, .1], r: .1, f: .06 }, dai: { a: [.75, .78, .82], r: .4, f: .04 },
+  mang: { a: [.05, .07, .1], r: .1, f: .06 }, dai: { a: [.75, .78, .82], r: .4, f: .04 }, tranh: { a: [0, 0, 0], r: 1, f: 0, tranh: 1 },
 };
-export const vatLieu = Object.values(VL); const SO = Object.fromEntries(Object.keys(VL).map((k, i) => [k, i]));
+export const vatLieu = canh => Object.entries(VL).map(([k, v]) => ({ ...v, ...CANH[canh].vl?.[k] })); const SO = Object.fromEntries(Object.keys(VL).map((k, i) => [k, i]));
 let hat = 7; const ng = () => { hat = Math.imul(hat ^ hat >>> 15, 2246822519) + 0x9e3779b9 | 0; const t = Math.imul(hat ^ hat >>> 13, 3266489917); return ((t ^ t >>> 16) >>> 0) / 4294967296; };
 
-export function dung(kieu) {
+export function dung(kieu, canh = 'goc') {
   hat = 7; const B = BO[kieu], T = [], M = [], moc = { tu: [], loi: [], man: null, nguoi: [], api: [], kho: [], sao: [], nut: {} }, den = [], vien = {}, doc = kieu === 'doc';
   const tam = (a, b, c, m) => { T.push(...a, ...b, ...c); M.push(SO[m]); }, tu4 = (a, b, c, d, m) => { tam(a, b, c, m); tam(a, c, d, m); };
   /* Hộp có vát cạnh: mép bắt sáng thì mới ra đồ thật */
@@ -39,7 +41,7 @@ export function dung(kieu) {
 
   /* ---------- Phòng ---------- */
   const TT = 4.7, R = B.ben + (doc ? 1 : 2.2), S0 = B.sau - 1.15, S1 = B.may.p[2] + 3;
-  tu4([-R, 0, S1], [R, 0, S1], [R, 0, S0], [-R, 0, S0], doc ? 'sanmo' : 'san'); tu4([-R, 0, S0], [R, 0, S0], [R, TT, S0], [-R, TT, S0], 'tuong');
+  tu4([-R, 0, S1], [R, 0, S1], [R, 0, S0], [-R, 0, S0], doc ? 'sanmo' : 'san'); const kinh = canh === 'goc' ? 0 : 2.06; tu4([-R, 0, S0], [R, 0, S0], [R, kinh || TT, S0], [-R, kinh || TT, S0], 'tuong'); if (kinh) tu4([-R, kinh, S0], [R, kinh, S0], [R, TT, S0], [-R, TT, S0], 'tranh');
   tu4([-R, 0, S1], [-R, 0, S0], [-R, TT, S0], [-R, TT, S1], 'tuong'); tu4([R, 0, S0], [R, 0, S1], [R, TT, S1], [R, TT, S0], 'tuong'); tu4([-R, TT, S0], [R, TT, S0], [R, TT, S1], [-R, TT, S1], 'tuongs');
   /* Đèn trần chạy dài, hắt bóng xuống sàn */
   const dn = doc ? [-3.1, 0, 3.1] : [-7.6, -3.8, 0, 3.8, 7.6]; for (const x of dn) den.push([x - .35, TT - .02, S0 + 1.6, .7, 0, 0, 0, 0, S1 - S0 - 3.4]);
@@ -101,6 +103,12 @@ export function dung(kieu) {
     ong(cung(0, 6.2832, 32).map(g => [cx + Math.cos(g) * R2, cy + Math.sin(g) * R2, zf + .17]), .02, 'thep', 10); for (const g of [.3, 1.347, 2.394]) ong([[cx - Math.cos(g) * R2, cy - Math.sin(g) * R2, zf + .17], [cx + Math.cos(g) * R2, cy + Math.sin(g) * R2, zf + .17]], .013, 'thep', 8); ong([[cx, cy, zf + .05], [cx, cy, zf + .2]], .055 * tl, 'thep', 18);
     hop(sx, h - .2, zf + .066, w * .46, .085, .012, 'manden', .004); for (let i = 0; i < 7; i++) moc.sao.push([sx + (i - 3) * w * .056, h - .2, zf + .075]); for (const s of [-1, 1]) for (const y of [.09, h - .06]) hop(sx + s * (w / 2 - .06), y, zf + .008, .035, .035, .02, 'thep', .008);
     vienDen('sao', [sx - w / 2 + .055, .11, zf + .04, .016, 0, 0, 0, h - .2, 0], [sx + w / 2 - .071, .11, zf + .04, .016, 0, 0, 0, h - .2, 0]); vach('sao', sx, h - .095, zf + .04, w - .11); vach('sao', sx, .1, zf + .04, w - .11); moc.nut.sao = [sx, 0, z + .14]; }
+
+  /* Phòng AI: bục riêng phía trước, màn hình lớn hiện Sổ yêu cầu, hai cột máy hai bên, mỗi hàng đèn một luồng Claude */
+  { const [x, zf] = B.ai, k = doc ? .92 : 1, w = 2.5 * k, zm = zf - .42; hop(x, .05, zf - .4, w, .1, 1.06, 'dai', .012); vach('ai', x, .03, zf + .135, w - .04); for (const s of [-1, 1]) vienDen('ai', [x + s * (w / 2 + .003), .03, zf - .9, 0, 0, 1.0, 0, .016, 0]);
+    const mw = 1.62 * k, mh = .74; hop(x, .1 + .06, zm, mw * .6, .12, .16, 'den', .01); hop(x, .24 + mh / 2, zm, mw + .07, mh + .07, .07, 'den', .014); hop(x, .24 + mh / 2, zm + .037, mw, mh, .006, 'manden', .001); const z1 = zm + .046; moc.ai = [[x - mw / 2 + .012, .24 + mh - .012, z1], [x + mw / 2 - .012, .24 + mh - .012, z1], [x + mw / 2 - .012, .252, z1], [x - mw / 2 + .012, .252, z1]];
+    moc.aiDen = []; for (const s of [-1, 1]) { const c = x + s * (mw / 2 + .21) , cw = .23; hop(c, .1 + .5, zm - .04, cw, 1.0, .34, 'den', .02); hop(c, .1 + .5, zm + .134, cw - .05, .9, .012, 'luoi', .003); for (let i = 0; i < 7; i++) { const y = .96 - i * .125; hop(c, y, zm + .146, cw - .07, .085, .014, 'xam', .005); moc.aiDen.push([[c + .055, y, zm + .16], [c + .015, y, zm + .16], [c - .055, y, zm + .16]]); } vienDen('ai', [c + s * (cw / 2 - .012) - .008, .16, zm + .142, .016, 0, 0, 0, .9, 0]); }
+    vach('ai', x, .24 + mh + .045, zm + .04, mw + .05); hop(x, .1 + .2, zf - .02, .9 * k, .025, .24, 'sang', .006); for (const s of [-1, 1]) hop(x + s * .4 * k, .2, zf - .02, .03, .2, .2, 'thepmo', .004); hop(x, .32, zf - .02, .42 * k, .014, .13, 'denmo', .004); moc.nut.ai = [x, 0, zf + .16]; }
 
   /* Rãnh cáp quang chìm dưới sàn, trình duyệt cho ánh sáng chạy trên đó */
   const ranh = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) + .1, d = Math.abs(z1 - z0) + .1, x = (x0 + x1) / 2, zz = (z0 + z1) / 2; tu4([x - w / 2, .003, zz + d / 2], [x + w / 2, .003, zz + d / 2], [x + w / 2, .003, zz - d / 2], [x - w / 2, .003, zz - d / 2], 'mang'); };

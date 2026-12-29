@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi, so-yeu-cau, phong-claude, lo-trinh
-tep: trung_tam/phong_claude.py, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
+tep: trung_tam/phong_claude.py, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -48,6 +48,18 @@ Vạch dưới nhãn xanh chạy là bước đó vừa có việc. Con số bay
 Hình tự cập nhật, bạn không phải tải lại. Bấm vào một dự án, máy chủ hay bản sao lưu thì hiện số chi tiết, việc cần làm và nút đi tới nơi xử lý. Vệt sáng nhỏ chảy đều là đường truyền đang thông. Lúc không ai dùng thì chỉ còn vệt nhỏ, không có chấm to, như vậy là bình thường.
 
 Đồng hồ trên hình và khối [[Máy chủ đang dùng]] là số ngay lúc này nên lên xuống liên tục. Phần việc cần làm ở đầu màn tính CPU, RAM theo trung bình một giờ qua, nên con số có thể khác.
+
+### Đổi bối cảnh
+
+Bấm [[Bối cảnh]] trong hình để chọn một trong bốn cảnh: phòng máy xanh, cảng lúc hoàng hôn, thành phố về đêm, vườn sương sớm. Đèn báo và con số giữ nguyên. Bấm [[Đặt mặc định]] trên cảnh bạn thích thì mở ở máy nào cũng thấy cảnh đó. Màn Phòng Claude dùng chung lựa chọn này.
+
+### Phòng AI trong hình
+
+Trạm gần bạn nhất là [[Phòng AI]], chỉ sáng với người giao việc cho Claude. Nó gom Sổ yêu cầu, Phòng Claude và Golive về một chỗ, số lấy từ chính ba màn đó.
+
+- Màn hình của trạm ghi năm số: việc chờ duyệt, đã duyệt, đang làm, đang kiểm, chờ lên trang chính.
+- Hai cột đèn hai bên: mỗi hàng là một luồng Claude. Đang chạy thì nháy, hỏng thì đỏ, xong thì xanh lá. Claude chưa báo gì về thì đèn tắt.
+- Bấm vào trạm để đọc từng việc. Việc chờ duyệt có nút [[Duyệt]], bấm là vào hàng chờ Claude ngay. Bấm một ô số để mở đúng màn của chặng đó.
 
 Muốn biết RAM hay ổ đĩa đang bị gì chiếm thì bấm thẳng vào đồng hồ đó. Khung hiện ra ghi đang dùng bao nhiêu MB, còn bao nhiêu, phần nào nặng nhất.
 
@@ -278,6 +290,7 @@ Ai xem được Sổ yêu cầu thì có thêm màn này. Nhìn câu ở góc tr
 
 - Dãy tủ phía sau: mỗi phiên Claude một cụm, mỗi hàng đèn là một luồng. Khung đỏ là phiên có việc đang hỏng.
 - Phía trước, từ trái sang: yêu cầu của bạn, phần kiểm, phần ghép, và két là bản đang chạy. Két vàng là có bản chờ bạn duyệt, đỏ là bản mới chưa lên được.
+- Trạm gần bạn nhất là máy chủ CRM: lượt dùng mỗi phút, số người đang dùng, số cảnh báo. Bấm vào để mở Sức khỏe hệ thống.
 - Đường nào sáng là đang có việc đi qua. Không có việc thì đường tắt.
 
 Bấm vào tủ, tủ mạng, tủ ghép để lọc bảng [[Từng luồng]] bên dưới. Bấm bàn máy để mở Duyệt việc, bấm két để mở Lịch sử Golive.

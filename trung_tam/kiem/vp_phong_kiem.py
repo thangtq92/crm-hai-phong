@@ -87,8 +87,9 @@ with May360(0) as m:
     canh = lambda ai: ai.get('/tt/api/toi')[1]['user']['canh']
     chua, a, b = Nguoi(m.cong), m.nguoi('a'), m.nguoi('b')
     ma_nao = re.findall(r"\{ ma: '([\w-]+)', ten:", doc('web/js/bo-nao-canh.js'))
+    ma_pm = re.findall(r"\{ ma: '([\w-]+)', ten:", doc('web/js/sa-ban-canh.js'))
     kho = re.search(r'^CANH = (\{.*?\})$', doc('boi_canh.py'), re.M | re.S)[1]
-    kt('mã bối cảnh ở máy chủ khớp với hai màn', ast.literal_eval(kho) == {'van-phong': tuple(ma_bc), 'bo-nao': tuple(ma_nao)}, kho)
+    kt('mã bối cảnh ở máy chủ khớp với các màn', ast.literal_eval(kho) == {'van-phong': tuple(ma_bc), 'bo-nao': tuple(ma_nao), 'phong-may': tuple(ma_pm)}, kho)
     kt('chưa đặt mặc định thì để trống', canh(a) == {}, canh(a))
     kt('đặt mặc định từng nơi, nơi này không đè nơi kia', a.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[1] == {'canh': {'van-phong': 'ho'}} and a.post(BC, {'noi': 'bo-nao', 'ma': 'sao'})[0] == 200 and canh(a) == {'van-phong': 'ho', 'bo-nao': 'sao'}, canh(a))
     kt('mặc định của ai người đó giữ', canh(b) == {}, canh(b))

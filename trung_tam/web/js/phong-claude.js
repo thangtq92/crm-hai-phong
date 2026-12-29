@@ -6,7 +6,7 @@ const PC_KHOA = { D: PC + '/khoa', ten: 'Khóa báo tiến độ', mo: 'Để Cl
 let _pcTai = null;
 /* Bộ vẽ phòng máy chỉ tải khi mở màn. Hỏng thì bảng luồng vẫn dùng được */
 const pcTai = () => _pcTai ||= Promise.all([$('link[href^="/tt/css/sa-ban.css"]') || new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/sa-ban.css', onload: ok, onerror: () => { e.remove(); hong(new Error(loiMang())); } }); document.head.append(e); }),
-  ...['sa-ban-ve', 'sa-ban-so', innerWidth < 700 ? 'pm-doc' : 'pm-ngang'].map(t => taiJs(`/tt/js/${t}.js`))]).then(() => true, () => { _pcTai = null; return false; });
+  ...['sa-ban-ve', 'sa-ban-so', innerWidth < 700 ? 'pm-doc' : 'pm-ngang'].map(t => taiJs(`/tt/js/${t}.js`)), taiJs('/tt/js/canh-nho.js').then(() => taiJs('/tt/js/sa-ban-canh.js'))]).then(() => true, () => { _pcTai = null; return false; });
 
 App.page('phong-claude', {
   ten: 'Phòng Claude', icon: 'may',
@@ -15,7 +15,7 @@ App.page('phong-claude', {
     ve(el, html`<div class="dau"><div><h1>Phòng Claude</h1><p data-luc></p></div><button type="button" class="nut-icon" data-lai aria-label="Lấy số mới" title="Lấy số mới">${icon('lap')}</button></div>
       <div data-im></div><div data-canh>${co ? '' : html`<p class="mo">Chưa tải được hình phòng máy. Bảng bên dưới vẫn đủ số.</p>`}</div><section data-bang-luong></section><div data-o-khoa></div>`);
     const bang = pcBang($('[data-bang-luong]', el)), bam = (v, x) => ({
-      phien: () => bang.loc({ phien: x }), buoc: () => bang.loc({ buoc: x }), tat_ca: () => bang.loc({ buoc: 'chay' }), yeu_cau: () => App.diToi('so-yeu-cau', { tab: 'duyet' }), golive: () => App.diToi('suc-khoe', { the: 'golive' }),
+      phien: () => bang.loc({ phien: x }), buoc: () => bang.loc({ buoc: x }), tat_ca: () => bang.loc({ buoc: 'chay' }), yeu_cau: () => App.diToi('so-yeu-cau', { tab: 'duyet' }), golive: () => App.diToi('suc-khoe', { the: 'golive' }), may_chu: () => App.diToi('suc-khoe'),
       cho: () => d.chang.golive.cho ? bam('golive') : d.chang.yeu_cau.moi || !d.tom.cho_ban ? bam('yeu_cau') : App.diToi('so-yeu-cau', { tt: 'cho_ban' }) })[v]();
     const canh = co && pcCanh($('[data-canh]', el), bam);
     const veLuc = () => { const s = Math.round((Date.now() - luc) / 1000); $('[data-luc]', el).textContent = mat ? 'Mất kết nối, đang thử lại' : s < 10 ? 'Vừa cập nhật' : `Cập nhật ${s < 60 ? `${s} giây` : `${Math.floor(s / 60)} phút`} trước`; };

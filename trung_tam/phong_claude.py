@@ -153,11 +153,16 @@ def phien_luong():
 
 
 # ---------- Phần thật có sẵn trong CRM ----------
+def viec_gap():
+    """Mã các việc mức Gấp còn chờ duyệt hoặc chờ làm."""
+    return {Y.ma(r['id']) for r in nen.db().execute("SELECT id FROM yc_muc WHERE uu=1 AND tt IN('moi','hang') LIMIT ?", (lo_trinh.TOI_DA_MUC,))}
+
+
 def yeu_cau():
     """{moi, duyet, gap, ban}: gap là việc gấp còn chờ duyệt hoặc chờ làm; ban là dòng Chờ bạn trong sổ chưa có ở Duyệt việc."""
     mo = lo_trinh._mo()
     dem = collections.Counter(d['tt'] for d in mo)
-    gap = {Y.ma(r['id']) for r in nen.db().execute("SELECT id FROM yc_muc WHERE uu=1 AND tt IN('moi','hang') LIMIT ?", (lo_trinh.TOI_DA_MUC,))}
+    gap = viec_gap()
     return {'moi': dem['moi'], 'duyet': dem['hang'], 'gap': sum(d['ma'] in gap for d in mo), 'ban': dem['cho_ban']}
 
 
@@ -227,10 +232,11 @@ def tong():
 # ---------- Đường gọi ----------
 @route('GET', '/tt/api/phong-claude', vai=('chu',))
 def xem(x):
-    """-> {luc, bao_luc, cu, tom, phien, luong, chang, vua, nhip, can_xem, khoa}, xem DOC.md."""
+    """-> {luc, bao_luc, cu, tom, phien, luong, chang, vua, nhip, can_xem, khoa, may_chu}, xem DOC.md."""
     if goi_thue.LA_KHACH or not S.duoc_xem(x.user):
         raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
-    return tong()
+    from . import nhip_song, phong_ai  # nạp trong hàm: hai tệp này cũng lấy số của Phòng Claude
+    return tong() | {'may_chu': phong_ai.may_chu(nhip_song.so_lieu(True))}
 
 
 @route('GET', '/tt/api/phong-claude/khoa', vai=('chu',))

@@ -2,7 +2,7 @@
 /* Sa bàn điều hành ở đầu màn Sức khỏe hệ thống. Tải khi mở màn (suc-khoe.js), vẽ bằng sa-ban-ve.js, đồng hồ và dòng sự kiện ở sa-ban-so.js.
    Mỗi chấm chạy là lượt gọi có thật của 5 giây vừa qua, phát lại: đông thì dày, trả lời lâu thì chấm đi chậm, hỏng thì đỏ. Không có lượt thì không có chấm.
    Vệt sáng nhỏ chảy đều là đường truyền đang thông. Bốn nhãn xử lý ở khoảng sàn trống là bốn bước của dữ liệu. Việc không thuộc vật nào trong phòng (lỗi phần mềm, chứng chỉ) nằm ở dải dưới hình.
-   Phòng máy: mỗi dự án hai tủ ở dãy sau, ba tủ giữa là máy chủ, phía trước là bàn điều hành, tủ mạng, tủ ổ đĩa và két sao lưu.
+   Phòng máy: mỗi dự án hai tủ ở dãy sau, ba tủ giữa là máy chủ, phía trước là bàn điều hành, tủ mạng, tủ ổ đĩa, két sao lưu, gần nhất là Phòng AI (sa-ban-ai.js). Bối cảnh: sa-ban-canh.js.
    Một bản duy nhất, màn vẽ lại mỗi phút thì chuyển nguyên sang nên hình không bị giật. */
 window.SaBan = (() => {
   const YEN = 10, DONG = 120, NHIP = 5000, bac = { nguy: 0, canh: 1, tot: 2, tat: 2 }; // dưới 10 lượt mỗi phút là đang yên
@@ -36,12 +36,13 @@ window.SaBan = (() => {
       ...(noiApi().length ? [{ k: 'api', loai: 'api', ten: 'Kết nối API', muc: noiApi()[0].muc, viec: noiApi()[0].muc === 'tot' ? '' : `${noiApi()[0].ten}: ${noiApi()[0].chu.toLowerCase()}`, song: noiApi()[0].muc !== 'tot', he: noiApi().map(h => h.muc), dong: `${noiApi().length} hệ thống, ${cach(tuChu(noiApi().reduce((a, h) => h.luc > a ? h.luc : a, '')) ?? 0)}`, phut: 0, byte: 0 }] : []),
       { k: 'kho', loai: 'kho', ten: 'Kho dữ liệu', muc: 'tot', dong: kho.length ? `${kho.length} kho${d.chu ? ', ' + byte(kho.reduce((a, n) => a + (n.db || 0), 0)) : ''}` : 'Đang đọc', tang: kho.map(n => n.db ? n.db / nang : .4), phut: 0, byte: 0 },
       { k: 'sao', loai: 'sao', ten: 'Bản sao lưu', muc: kho.length ? sao.map(hanSao).reduce((a, m) => bac[m] < bac[a] ? m : a, 'tot') : 'tot', dong: !kho.length ? 'Đang đọc' : saoMoi ? `Mới nhất ${cach(tuoi(saoMoi))}` : 'Chưa có bản nào', tang: sao.map(hanSao), phut: 0, byte: 0 },
+      ...(d.ai ? [SaBanAi.nut(d.ai, ban.clientWidth < 640)] : []),
     ];
     /* Cảnh báo đang mở và mục kiểm chưa đạt gắn vào đúng nút. Cảnh báo là chuyện đang xảy ra nên nút có vòng báo */
     const o_ = k => ds.some(o => o.k === k) ? k : 'viec', gom = noi => { const cb = d.cb.filter(c => o_(duAn(c.tieu) || c.nut) === noi).sort((a, b) => bac[a.muc] - bac[b.muc]), km = kiem.filter(k => k.muc !== 'tot' && o_(noiCua(k)) === noi && !cb.some(c => c.tieu.startsWith(k.ten) || k.ten === 'Dự án đang chạy' && c.tieu.endsWith('đang không chạy'))).sort((a, b) => bac[a.muc] - bac[b.muc]); return [cb, km.map(k => ({ ...k, ten: chuyen(k) }))]; };
     viecs = [...ds.map(o => o.k), 'viec'].flatMap(k => { const [cb, km] = gom(k); return [...cb.map(c => ({ muc: c.muc, ten: c.tieu, mo: c.mo })), ...km]; }).sort((a, b) => bac[a.muc] - bac[b.muc]);
     for (const o of ds) {
-      const [cb, km] = gom(o.k); o.kiem = km; o.cb = cb; for (const x of [...cb, ...km]) if (bac[x.muc] < bac[o.muc] || o.muc === 'tat') { if (o.muc !== 'tat') o.muc = x.muc; }
+      const [cb, km] = o.k === 'ai' ? [[], SaBanAi.kiem(o.a)] : gom(o.k); if (o.k === 'ai') viecs.push(...km); o.kiem = km; o.cb = cb; for (const x of [...cb, ...km]) if (bac[x.muc] < bac[o.muc] || o.muc === 'tat') { if (o.muc !== 'tat') o.muc = x.muc; }
       if (!o.viec) { const x = cb[0]?.tieu.replace(/ máy chủ (đang|đã) dùng \d+%$/, ' đang cao') || km[0]?.ten; if (x) o.viec = x; /* đủ các mục đã có ở dải dưới hình */ }
       o.goi = !mat && (o.muc === 'nguy' || o.muc === 'canh' && (o.song || cb.length > 0)); if (mat) { o.muc = 'tat'; o.goi = false; o.viec = ''; }
     }
@@ -50,7 +51,7 @@ window.SaBan = (() => {
 
   /* ---------- Đặt nhãn cạnh đúng vật trong phòng máy, đẩy nhau ra nếu chạm ---------- */
   const xep = () => {
-    const c = $('canvas', ban), W = c.clientWidth, H = c.clientHeight; if (!W || !nut.length) return;
+    ban.classList.toggle('co-ai', !!d.ai); const c = $('canvas', ban), W = c.clientWidth, H = c.clientHeight; if (!W || !nut.length) return;
     const canh = nut.slice(1).map(o => ({ tu: o.k === 'sao' ? 'kho' : 'may', den: o.k, muc: mat || o.muc === 'tat' ? 'tat' : o.goi ? o.muc : 'tot', nguoc: o.k === 'nguoi' || o.k === 'api', tinh: Math.min(10, Math.ceil(o.phut / 12)) }));
     ban.style.setProperty('--s', Math.max(1, Math.min(1.6, W / 1150)).toFixed(3)); ve_.dat({ nut, canh, vong: d.vong, mat }); if (gs?.[0] !== W || gs?.[1] !== H) { gs = [W, H]; ve_.co(W, H); }
     if (!ve_.sanSang()) return; ban.classList.add('xong');
@@ -81,7 +82,7 @@ window.SaBan = (() => {
     if (ban.dataset.khoa !== khoa) {
       ban.dataset.khoa = khoa; ve($('.sb-nhan-ds', ban), nut.map(o => html`<button type="button" class="sb-nhan" data-k="${o.k}"><b>${o.logo ? html`<img src="${o.logo}" alt="">` : ''}<span>${o.ten}</span></b><small class="so">${o.dong || ' '}</small><em>${o.viec || ' '}</em></button>`)); gs = null;
     }
-    for (const o of nut) { const e = $(`[data-k="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.k === mo ? ' chon' : ''}`; chu($('small', e), mat ? 'Chưa rõ' : o.dong); $('small', e).hidden = !mat && (!o.dong || !!o.viec && !['kho', 'sao'].includes(o.k)); /* có chuyện thì chỉ nói chuyện đó cho gọn, số vẫn ở thẻ khi bấm vào */ chu($('em', e), !o.viec ? '' : ['kho', 'sao', 'nguoi'].includes(o.k) || ban.clientWidth < 640 && o.k !== 'may' ? o.muc === 'nguy' ? 'Cần xử lý' : 'Nên xem' : o.viec); /* câu đủ đã có ở dải dưới hình */ $('em', e).hidden = !o.viec; }
+    for (const o of nut) { const e = $(`[data-k="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.k === mo ? ' chon' : ''}`; chu($('small', e), mat ? 'Chưa rõ' : o.dong); $('small', e).hidden = !mat && (!o.dong || !!o.viec && !['kho', 'sao'].includes(o.k)); /* có chuyện thì chỉ nói chuyện đó cho gọn, số vẫn ở thẻ khi bấm vào */ chu($('em', e), !o.viec ? '' : ['kho', 'sao', 'nguoi'].includes(o.k) || ban.clientWidth < 640 && !['may', 'ai'].includes(o.k) ? o.muc === 'nguy' ? 'Cần xử lý' : 'Nên xem' : o.viec); /* câu đủ đã có ở dải dưới hình */ $('em', e).hidden = !o.viec; }
     const dem = d.phut, nhip = mat ? 'Mất kết nối' : dem < YEN ? 'Đang yên' : dem < DONG ? 'Hoạt động đều' : 'Đang đông', n = $('.sb-nhip', ban);
     n.className = `sb-nhip ${mat ? 'nguy' : dem < YEN ? 'yen' : 'chay'}`; so_.so($('b', n), mat ? null : dem); chu($('span', n), nhip);
     const h = $('.sb-dau', ban), m = mat ? 'tat' : tieu[0]; if (h.dataset.m !== m) { h.dataset.m = m; h.className = `sb-dau ${m}`; ve($('i', h), icon(m === 'tot' ? 'xong' : 'canh')); }
@@ -92,6 +93,7 @@ window.SaBan = (() => {
   /* ---------- Bấm vào nút: số của nút và đường sang nơi xử lý ---------- */
   const veThe = () => {
     const e = $('.sb-the', el), o = mo === 'viec' ? { k: 'viec', ten: 'Việc cần xem', cb: [], kiem: viecs } : nut.find(x => x.k === mo); e.hidden = !o; if (!o) return;
+    if (o.k === 'ai') return ve(e, html`<header><h3>Phòng AI</h3><button type="button" class="nut-icon" data-dong-the aria-label="Đóng">${icon('dong')}</button></header>${o.a ? SaBanAi.the(o.a) : ''}<footer>${SaBanAi.sang.map(([h, t]) => html`<a class="nut be" href="${h}">${t}</a>`)}</footer>`);
     const n = o.n, tt = d.noi[0], kho = d.noi.filter(x => x.ghi), chan = d.vong.reduce((a, r) => a + r[2], 0), dong = {
       viec: [],
       may: [['CPU', pt(d.may[0].so)], ['RAM', pt(d.may[1].so)], ['Ổ đĩa', pt(d.may[2].so)], ['Trung tâm trả lời', giay(tt.ms)], ['Mọi nơi, một phút qua', `${fmt.so(d.phut)} lượt`], ['Đã gửi đi', byte(d.byte) + ' trong một phút']],
@@ -124,10 +126,11 @@ window.SaBan = (() => {
     /* Mỗi hệ thống bên ngoài: số lượt CRM vừa gọi thêm, hỏng thì đỏ */
     for (const h of noiApi()) { const them = h.tong - (moc['a' + h.ma] ?? h.tong), xau = h.hong > (moc['x' + h.ma] ?? h.hong); moc['a' + h.ma] = h.tong; moc['x' + h.ma] = h.hong; if (them > 0) loat('api', Math.min(6, them), { nguoc: true, muc: xau ? 'nguy' : 'tot' }); if (them > 0) bay('api', `${h.ten} +${fmt.so(them)}`, 200 + noiApi().indexOf(h) * 500, xau ? 'nguy' : 'tot'); }
   };
+  const thaAi = cu => { const nay = performance.now(); SaBanAi.moi(cu, d.ai).forEach(([t, ve_ve], i) => { if (!it.matches) for (let j = 0; j < 4; j++) ve_.tha('ai', { muc: 'tim', co: 4.4, lau: 1500, dau: nay + i * 700 + j * 220, nguoc: ve_ve }); bay('ai', t, 900 + i * 700); }); };
   const lai = () => { if (!d) return; nut = dung(); veChu(); xep(); so_.dat(d, mat); if (!mat) { datMay?.(d.may); datApi?.(d); } if (mo && !$('.sb-the:hover, .sb-the:focus-within', el)) veThe(); if (!vong) khungTinh(); };
   const hoi = async () => {
     clearTimeout(hen); if (!hienRa()) return;
-    try { const moi = await api._goi('/tt/api/suc-khoe/nhip'); mat = false; d = moi; luot++; lai(); tha(); chay(); } catch (e) { if (e.ma === 401) return; if (!mat && d) { mat = true; lai(); } }
+    try { const moi = await api._goi('/tt/api/suc-khoe/nhip'); mat = false; const cu = d?.ai; d = moi; luot++; lai(); tha(); if (cu && d.ai) thaAi(cu); chay(); } catch (e) { if (e.ma === 401) return; if (!mat && d) { mat = true; lai(); } }
     clearTimeout(hen); hen = setTimeout(hoi, mat || mangYeu() ? 15000 : d?.nguoi == null ? 1200 : NHIP);
   };
 
@@ -140,9 +143,10 @@ window.SaBan = (() => {
 
   const tao = () => {
     el = document.createElement('section'); el.className = 'sb'; el.dataset.khongPhong = ''; el.setAttribute('aria-label', 'Sa bàn điều hành');
-    ve(el, html`<div class="sb-ban"><canvas class="sb-tinh" aria-hidden="true"></canvas><div class="sb-quang" aria-hidden="true"></div><canvas class="sb-dong" aria-hidden="true"></canvas><div class="sb-dau"><i></i><div><h2></h2><p></p></div></div><p class="sb-nhip" title="Lượt gọi trong một phút qua, không tính ảnh và tệp giao diện"><b class="so"></b><small>lượt mỗi phút</small><span></span></p>
-      <div class="sb-nhan-ds"></div><div class="sb-xl-ds"></div><div class="sb-bay-ds" aria-hidden="true"></div></div><div class="sb-viec" hidden></div><p class="sb-chu"><span data-chuthich hidden></span><span>Vệt nhỏ chảy đều là đường truyền đang thông</span><span>Chấm đi chậm là trả lời lâu</span><span>Ba tủ giữa: CPU, RAM, ổ đĩa</span><span>Màn lớn: lượt gọi 5 phút qua</span></p><div class="sb-phai"></div><aside class="sb-the" hidden></aside>`);
-    ban = $('.sb-ban', el); ve_ = SaBanVe($('.sb-dong', el), $('.sb-tinh', el), $('.sb-quang', el), ok => { ban.classList.toggle('co-nen', ok); ban.classList.toggle('hong', !ok); if (d) { xep(); if (!vong) khungTinh(); } }); so_ = SaBanSo($('.sb-phai', el), { chu, giay, cach, it });
+    ve(el, html`<div class="sb-ban${App.me?.quyen?.includes('phong-claude') ? ' co-ai' : ''}"><canvas class="sb-tinh" aria-hidden="true"></canvas><div class="sb-quang" aria-hidden="true"></div><canvas class="sb-dong" aria-hidden="true"></canvas><div class="sb-dau"><i></i><div><h2></h2><p></p></div></div><p class="sb-nhip" title="Lượt gọi trong một phút qua, không tính ảnh và tệp giao diện"><b class="so"></b><small>lượt mỗi phút</small><span></span></p>
+      <div class="sb-nhan-ds"></div><div class="sb-xl-ds"></div><div class="sb-bay-ds" aria-hidden="true"></div></div><div class="sb-viec" hidden></div><p class="sb-chu"><span data-chuthich hidden></span><span>Vệt nhỏ chảy đều là đường truyền đang thông</span><span>Chấm đi chậm là trả lời lâu</span><span>Ba tủ giữa: CPU, RAM, ổ đĩa</span><span>Màn lớn: lượt gọi 5 phút qua</span>${App.me?.quyen?.includes('phong-claude') ? html`<span>Phòng AI: mỗi hàng đèn là một luồng Claude</span>` : ''}</p><div class="sb-phai"></div><aside class="sb-the" hidden></aside>`);
+    ban = $('.sb-ban', el); ve_ = SaBanVe($('.sb-dong', el), $('.sb-tinh', el), $('.sb-quang', el), ok => { ban.classList.toggle('co-nen', ok); ban.classList.toggle('hong', !ok); if (d) { xep(); if (!vong) khungTinh(); } }); so_ = SaBanSo($('.sb-phai', el), { chu, giay, cach, it }); ve_.canh(SaBanCanh.nay()); SaBanCanh.gan(ban, ve_.canh);
+    on(el, 'click', '[data-ai-duyet]', b => App.lam(b, async () => { await SaBanAi.duyet(+b.dataset.aiDuyet); App.toast('Đã duyệt, việc vào hàng chờ Claude'); d = await api._goi('/tt/api/suc-khoe/nhip'); lai(); veThe(); }));
     on(el, 'click', '[data-k]', b => chon(b.dataset.k)); const o_ = e => { const r = $('canvas', ban).getBoundingClientRect(); return e.target === ban || e.target.matches('.sb-nhan-ds, .sb-xl-ds') ? ve_.trung(e.clientX - r.left, e.clientY - r.top) : ''; }; ban.addEventListener('click', e => { const k = o_(e); if (k) chon(k); }); ban.addEventListener('pointermove', e => { ban.style.cursor = o_(e) ? 'pointer' : ''; }); on(el, 'click', '[data-xl]', b => chon(b.dataset.xl)); on(el, 'click', '[data-viec]', () => chon('viec')); on(el, 'click', '[data-dong-the]', () => chon(mo));
     on(el, 'click', '[data-toi]', b => { const e = $(`[data-sk-noi="${b.dataset.toi}"]`); if (!e) return; const g = e.closest('details'); if (g) g.open = true; e.scrollIntoView({ behavior: it.matches ? 'auto' : 'smooth', block: 'center' }); });
     new IntersectionObserver(ds => { thay = ds.at(-1).isIntersecting; day(); }).observe(ban); new ResizeObserver(() => { if (d) { xep(); if (!vong) khungTinh(); } else if (ban.clientWidth) ve_.co(ban.clientWidth, ban.clientHeight); }).observe(ban); /* chưa có số vẫn hiện phòng trước */

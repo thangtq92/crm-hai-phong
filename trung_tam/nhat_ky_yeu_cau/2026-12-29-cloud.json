@@ -652,5 +652,33 @@
   ],
   "tham_chieu": [],
   "ban": "3.91"
+ },
+ {
+  "id": "cloud-2912-phong-ai",
+  "luc": "2026-12-29T08:00",
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Tôi nghĩ nên đưa Phòng AI vào đây và phát triển thêm tính năng cho nó để đấu nối và đồng nhất dữ liệu. Thêm 3 bối cảnh hình nền khác chuyên nghiệp và tối ưu hơn nữa. Nhớ đồng bộ cả Sổ yêu cầu lên đây",
+  "ket_qua": "Hình phòng máy có thêm trạm Phòng AI lấy số từ Sổ yêu cầu, Phòng Claude, Golive, duyệt việc được ngay trong thẻ. Phòng Claude có trạm Máy chủ CRM. Thêm ba bối cảnh dùng chung cho hai màn.",
+  "loai_vd": "gioi_han",
+  "van_de": "Hình cũ không còn chỗ trống cho một trạm nữa, và công cụ ghép đèn của hình cũ không có trong kho.",
+  "giai_phap": "Nối thêm sàn phía trước rồi tính lại hình, viết lại công cụ ghép. Các bối cảnh giữ nguyên chỗ vật nên dùng chung một bộ đèn.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng trạm, ba bối cảnh, nối dữ liệu",
+    "luc": "2026-12-29T08:20"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "ban": "3.92"
  }
 ]
