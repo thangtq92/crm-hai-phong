@@ -1,6 +1,6 @@
 """Chạy bài kiểm lõi và Trung tâm trên Linux: máy cloud và GitHub (.github/workflows/kiem.yml) dùng chung tệp này.
   python3 -X utf8 -B ban-cat/kiem_linux.py                    chạy hết
-  python3 -X utf8 -B ban-cat/kiem_linux.py loi-msmile         chỉ một phần: loi-an-cung, loi-msmile, trung-tam
+  python3 -X utf8 -B ban-cat/kiem_linux.py loi-msmile         chỉ một phần: loi-an-cung, loi-msmile, trung-tam (hoặc nửa trung-tam-1, trung-tam-2 như GitHub)
   python3 -X utf8 -B ban-cat/kiem_linux.py trung-tam --chi trao_doi,ns_luong    chỉ bộ có tên chứa một trong các chữ này
   thêm --cung 2 để đổi số bộ chạy cùng lúc (mặc định bằng số nhân của máy), --liet-ke để chỉ xem danh sách
 Đạt hết mới thoát mã 0. Bộ nào không chạy được trên Linux phải nằm trong BO_QUA kèm lý do và luôn được in ra.
@@ -25,13 +25,18 @@ HET_GIO = 900  # giây cho một bộ
 BO_QUA = {}  # tệp: lý do không chạy được trên Linux
 if hasattr(os, 'geteuid') and not os.geteuid():
     BO_QUA['trung_tam/kiem/khach_thue_kiem.py'] = 'đang chạy bằng quyền root: chương trình khach-crm thấy root thì làm trên thư mục thật của máy, không chịu làm trong thư mục tạm. GitHub chạy quyền thường nên có bộ này'
+NHAN_GH = 4  # số nhân máy GitHub, để máy nào cũng chia ra hai nửa giống nhau
 NGOAI = {  # không nằm trong lượt này, in ra để không ai tưởng là đã kiểm
     'du_an/*/kiem/ (trừ kiem_luoi.py), huong-dan/kiem.py': 'chạy được trên Linux nhưng chưa đưa vào, đợt đầu chỉ có lõi và Trung tâm',
     'kiem_he_thong.py': 'cần bản sao dữ liệu thật, chỉ có trên máy của chủ dự án',
     'ban-cat/ra-soat/, ban-cat/xem-man.py': 'cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án',
     'ban-cat/kiem-*.py': 'công cụ phát hành, chỉ chạy trên Windows',
 }
+CA = ('loi-an-cung', 'loi-msmile', 'trung-tam')  # không nêu phần nào thì chạy đủ ba phần này
 MOT_MINH = ('trung_tam/kiem_tra.py', 'trung_tam/kiem/qua_tai_kiem.py')  # có phép đo tốc độ: chạy sau cùng, không bộ nào chạy cùng
+NANG = dict(viec_dv_kiem=64, trao_doi_quyen_kiem=62, gio_nghi_kiem=47, suc_khoe_kiem=26, trao_doi_nhanh_kiem=24, on_dinh_kiem=24, du_an_moi=24, cau_truc_kiem=22, sau_proxy=20, ct_sua_kiem=19, ra_ma_kiem=18, thong_bao_kiem=17,
+            viec_ngay_kiem=15, khach_thue_kiem=15, doi_tac_kiem=14, toan_canh_kiem=13, noi_chuyen_kiem=13, chay_don_kiem=13, bo_nao_kiem=13, hoi_tham_kiem=12, tu_len_kiem=11, trao_doi_kiem=10)  # giây đo trên GitHub 29/12/2026. Chỉ để xếp bộ lâu chạy trước và chia đều hai máy, thiếu tên thì tính 5
+MOT_MINH_NANG = 62  # giây của các bộ MOT_MINH cộng lại
 CHAY_LAI = 3  # hỏng nhiều hơn chừng này bộ thì là lỗi thật, không chạy lại
 DONG_HONG = re.compile(r'^\s*(?:HỎNG|SAI)\b')
 
@@ -62,6 +67,13 @@ def danh_sach():
     le = sorted(os.path.relpath(f, H) for f in glob.glob(os.path.join(H, 'trung_tam', 'kiem', '*_kiem.py')))
     assert len(le) > 40, 'không thấy các bài kiểm của Trung tâm'
     ds['trung-tam'] = [(os.path.basename(f)[:-3], f, [], {}) for f in ('trung_tam/kiem/sau_proxy.py', 'trung_tam/kiem/du_an_moi.py', *le)] + [('kiem_tra (Trung tâm)', 'trung_tam/kiem_tra.py', [], {})]
+    ds['trung-tam'].sort(key=lambda b: -NANG.get(b[0], 5))
+    nua, tai = ([], []), [0, MOT_MINH_NANG * NHAN_GH]  # bộ chạy một mình giữ cả máy, nên tính bằng số nhân
+    for b in ds['trung-tam']:
+        i = 1 if b[1] in MOT_MINH else tai.index(min(tai))
+        nua[i].append(b)
+        tai[i] += 0 if b[1] in MOT_MINH else NANG.get(b[0], 5)
+    ds['trung-tam-1'], ds['trung-tam-2'] = nua
     return ds
 
 
@@ -118,7 +130,7 @@ def main():
     if la := [x for x in a.phan if x not in phan]:
         p.error(f'không có phần {", ".join(la)}; chọn trong: {", ".join(phan)}')
     chu = [x for x in a.chi.split(',') if x]
-    ds = [b for k in a.phan or phan for b in phan[k] if not chu or any(x in b[0] or x in b[1] for x in chu)]
+    ds = [b for k in a.phan or CA for b in phan[k] if not chu or any(x in b[0] or x in b[1] for x in chu)]
     if not ds or a.cung < 1:
         sys.exit('DỪNG: không có bộ nào để chạy')
     if sai := [f for f in BO_QUA if not os.path.isfile(os.path.join(H, f))]:

@@ -16,18 +16,37 @@ concurrency:  # nhánh việc: đẩy lần mới thì bỏ lần đang chạy d
   cancel-in-progress: true
 
 jobs:
+  # Đúng mã này đã kiểm đạt đủ (kể cả thử tấn công) thì có sổ ở refs/kiem/<mã>: khỏi kiểm lần hai. Khác một chữ là mã khác, phải kiểm lại. Bấm chạy tay thì luôn kiểm lại
+  da-dat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      co: ${{ steps.so.outputs.co }}
+    steps:
+      - id: so
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |  # không hỏi được thì coi như chưa có, kiểm lại từ đầu
+          co=khong
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh api "repos/$GITHUB_REPOSITORY/git/ref/kiem/$GITHUB_SHA" --jq .ref | grep -qx "refs/kiem/$GITHUB_SHA"; then co=co; fi
+          echo "co=$co" >> "$GITHUB_OUTPUT"
+          if [ $co = co ]; then echo "::notice::Mã này đã kiểm đạt đủ ở lần đẩy trước, dùng lại kết quả đó"; fi
+
   kiem:
+    needs: da-dat
+    if: needs.da-dat.outputs.co != 'co'
     name: ${{ matrix.phan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       loi_an_cung: ${{ steps.kiem.outputs.loi_an_cung }}
       loi_msmile: ${{ steps.kiem.outputs.loi_msmile }}
-      trung_tam: ${{ steps.kiem.outputs.trung_tam }}
+      trung_tam_1: ${{ steps.kiem.outputs.trung_tam_1 }}
+      trung_tam_2: ${{ steps.kiem.outputs.trung_tam_2 }}
     strategy:
       fail-fast: false
       matrix:
-        phan: [loi-an-cung, loi-msmile, trung-tam]
+        phan: [loi-an-cung, loi-msmile, trung-tam-1, trung-tam-2]
     env:
       TZ: Asia/Ho_Chi_Minh
       PYTHONUTF8: '1'
@@ -42,7 +61,7 @@ jobs:
         with:
           node-version: '22'
       # Nút Kiểm lại ngay đo cả /usr. Máy GitHub cài sẵn hàng chục GB ở đó làm bài kiểm quá giờ, máy chủ thật thì không: dời phần CRM không dùng ra ngoài
-      - if: matrix.phan == 'trung-tam'
+      - if: startsWith(matrix.phan, 'trung-tam')
         run: |
           sudo mkdir /ngoai-usr
           for d in /usr/local/lib/android /usr/share/dotnet /usr/share/swift /usr/share/miniconda /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/julia*; do
@@ -54,7 +73,8 @@ jobs:
 
   # Thử tấn công trên dữ liệu bịa sinh tại chỗ. Tốn phút nên chỉ chạy ở main, hoặc nhánh việc khi lời ghi commit có [tan-cong]
   tan-cong:
-    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[tan-cong]')
+    needs: da-dat
+    if: needs.da-dat.outputs.co != 'co' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[tan-cong]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -77,9 +97,9 @@ jobs:
       - id: thu
         run: bash ban-cat/ra-soat/chay-linux.sh "$RUNNER_TEMP/scratchpad"
 
-  # Mọi phần đạt thì ghi sổ vào refs/kiem/<mã>. Máy chủ chỉ mời duyệt bản có sổ này (ban-cat/tu-len).
+  # Mọi phần đạt, kể cả thử tấn công, thì ghi sổ vào refs/kiem/<mã>. Nhánh việc cũng ghi: máy chủ chỉ mời duyệt bản vừa có sổ này vừa nằm trong main (ban-cat/tu-len).
+  # Phần nào hỏng hay không chạy thì bước này tự bỏ qua
   ghi-so:
-    if: github.ref == 'refs/heads/main'
     needs: [kiem, tan-cong]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -87,7 +107,7 @@ jobs:
       contents: write
     env:
       TC: ${{ needs.tan-cong.outputs.kq }}
-      SO: ${{ needs.kiem.outputs.loi_an_cung }} ${{ needs.kiem.outputs.loi_msmile }} ${{ needs.kiem.outputs.trung_tam }}
+      SO: ${{ needs.kiem.outputs.loi_an_cung }} ${{ needs.kiem.outputs.loi_msmile }} ${{ needs.kiem.outputs.trung_tam_1 }} ${{ needs.kiem.outputs.trung_tam_2 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: |

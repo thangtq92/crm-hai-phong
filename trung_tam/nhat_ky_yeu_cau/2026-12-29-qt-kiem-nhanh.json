@@ -1,0 +1,79 @@
+[
+ {
+  "luc": "2026-12-29T23:20",
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-2912-kiem-nhanh",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Làm sao để Git kiểm nhanh hơn và hiệu quả hơn",
+  "ket_qua": "Mã đã đạt đủ ở nhánh thì main dùng lại kết quả. Phần Trung tâm chia hai máy, bộ lâu chạy trước. Có lệnh kiem-truoc chạy khoảng một phút trước khi đẩy.",
+  "van_de": "Trong 25 lượt gần nhất có 7 mã bị kiểm hai lần. Phần Trung tâm mất 6 tới 7 phút, cả lượt phải chờ.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Thử lệnh kiem-truoc trên hai mã từng hỏng trong ngày, bắt được cả hai trong 69 và 77 giây.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong, thử ngược trên mã cũ",
+    "luc": "2026-12-29T23:20"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-kiem-nhanh"
+ },
+ {
+  "luc": "2026-12-29T23:20",
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-2912-thay-github",
+  "xong_luc": "2026-12-29T23:20",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Đang phụ thuộc vào Git quá, có giải pháp thay thế không, bảo đội agent phát triển một skill như GitHub được không",
+  "ket_qua": "Không nên làm lại GitHub. Giữ GitHub, làm phần kiểm nhanh hơn, thêm lệnh kiểm trước khi đẩy.",
+  "van_de": "Agent vừa viết vừa tự đóng dấu đạt thì lỗi nó không thấy sẽ đi thẳng lên trang chính.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Dấu đạt vẫn do GitHub đóng. Nên có thêm bản sao kho mã ở nơi khác.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-29T23:20"
+   }
+  ]
+ },
+ {
+  "luc": "2026-12-29T23:20",
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-2912-dieu-phoi",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Bạn là leader phải hướng dẫn chia luồng và điều khiển cho nhịp nhàng tối ưu",
+  "ket_qua": "Viết cách chia luồng vào CACH-LAM-VIEC.md: chia theo vùng mã, tối đa hai nhánh mỗi tài khoản, một chuyến một lúc, có thứ tự lên.",
+  "van_de": "Hai phiên ở hai tài khoản không nhắn được cho nhau.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Điều phối qua luật trong kho và lệnh ai_lam.py, chủ dự án chuyển lời khi cần gấp.",
+  "tien_trinh": [
+   {
+    "ten": "Viết luật",
+    "luc": "2026-12-29T23:20"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-kiem-nhanh"
+ }
+]
