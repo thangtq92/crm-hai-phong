@@ -1,0 +1,34 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-tiet-kiem",
+  "luc": "2026-12-29T23:52",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Đội agent cần làm gì để hiệu quả hơn. Thêm một người luôn tối ưu token, điều phối, sắp việc hợp lý để tiết kiệm nhất.",
+  "ket_qua": "Đang thêm agent Điều phối và tiết kiệm, kèm lệnh đo token từng agent.",
+  "loai_vd": "gioi_han",
+  "van_de": "Lượt đầu hai agent phân tích trùng nhau, agent làm lâu phải đọc lại nhiều.",
+  "giai_phap": "Mỗi cỡ việc có trần agent và token, đo sau mỗi lượt.",
+  "tien_trinh": [
+   {
+    "ten": "Đo token lượt đầu",
+    "luc": "2026-12-29T23:52"
+   },
+   {
+    "ten": "Thêm agent và lệnh đo",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "ma": "viec/lc-tiet-kiem"
+ }
+]
