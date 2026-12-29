@@ -90,16 +90,26 @@ def da_lam():
 
 # ---------- Đang làm, sắp làm ----------
 def _mo():
-    """Việc chưa xong từ Sổ yêu cầu và Duyệt việc, mỗi việc một dòng: [{nhom, tt, ten_tt, chu, luc, noi, ma, mang}].
-    Một việc có ở cả hai nơi thì lấy một: đã có người làm thì theo sổ, còn chờ quyết thì theo Duyệt việc."""
+    """Việc chưa xong từ Sổ yêu cầu và Duyệt việc, mỗi việc một dòng: [{nhom, tt, ten_tt, chu, luc, noi, ma, mang, tu?, cac_ma?}].
+    Một việc có ở cả hai nơi thì lấy một: đã có người làm thì theo sổ, còn chờ quyết thì theo Duyệt việc.
+    cac_ma: mã YC ghi trong dòng sổ, một dòng làm cho nhiều yêu cầu thì có đủ. tu: lúc bước cuối của dòng sổ xong, tức là lúc vào chặng đang đứng."""
     so = [d for d in map(S.da_len, S.doc()) if d['tt'] != 'xong' and d['kieu'] == 'yeu_cau']
     dang_lam = {int(m[3:]) for d in so if d['tt'] in DANG for m in d.get('duyet', [])}
     muc = rows(nen.db().execute("SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,tt FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY CASE WHEN tt='hang' THEN doi ELSE '' END,id DESC LIMIT ?", (TOI_DA_MUC,)))
     het = Y._da_xong() | dang_lam
     muc = [r for r in muc if r['id'] not in het]
+    # dòng Chờ bạn làm cho một yêu cầu còn mở ở Duyệt việc: đội đang cầm mà hỏi lại thì giữ dòng sổ, còn lại quyết định nằm ở Duyệt việc
+    cua, bo_so, bo_muc = {r['id']: r['tt'] for r in muc}, set(), set()
+    for d in so:
+        if d['tt'] == 'cho_ban' and (co := {i for m in d.get('duyet', []) if (i := int(m[3:])) in cua}):
+            hoi = {i for i in co if cua[i] == 'gui'}
+            bo_muc |= {i for i in co if cua[i] in ('hang', 'gui')} if hoi else set()
+            bo_so |= set() if hoi else {d['id']}
+    muc = [r for r in muc if r['id'] not in bo_muc]
     # dòng Chờ bạn đã lấy sang Duyệt việc, kể cả đã loại trừ, thì quyết định nằm ở đó
     da_co = {r['khoa'][3:] for r in nen.db().execute("SELECT khoa FROM yc_muc WHERE khoa LIKE 'so:%' LIMIT ?", (TOI_DA_MUC,))}
-    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'luc': d['luc'], 'noi': 'so', 'ma': d['id']} for d in so if d['tt'] in DANG or d['id'] not in da_co]
+    ds = [{'tt': d['tt'], 'chu': d['hoi'], 'luc': d['luc'], 'noi': 'so', 'ma': d['id'], 'cac_ma': d.get('duyet', []), 'tu': max([d['luc'], *(b['luc'] for b in d.get('tien_trinh', []) if b.get('luc'))])}
+          for d in so if d['tt'] in DANG or d['id'] not in da_co and d['id'] not in bo_so]
     ds += [{'tt': r['tt'], 'chu': r['hoi'], 'luc': r['gui'] or r['doi'] or r['luc'], 'noi': 'duyet', 'ma': Y.ma(r['id']), **({'nv': 1} if r['nguon'] == 'nv' else {}), **({'phien': r['phien']} if r['phien'] else {'ten_tt': CHEP} if r['tt'] == 'gui' else {})} for r in muc]
     xep = list(DANG) + list(SAP)
     ds.sort(key=lambda d: xep.index(d['tt']))  # trong một trạng thái giữ thứ tự có sẵn: việc duyệt trước đứng trước

@@ -1,0 +1,152 @@
+"""Việc của Phòng Lập Trình đang ở chặng nào, ai giữ, từ lúc nào (thẻ Đầu vào, pl_dau_vao.py).
+
+Mỗi việc đúng một ngăn. Ngăn lấy từ hai nguồn, nguồn có tin mới hơn thì theo:
+- Quyết định đã ghi: ngăn ở Duyệt việc và trạng thái ở Sổ yêu cầu.
+- Nhịp đội báo về (pc_phien, pc_luong của phong_claude.py): luồng nhắc mã YC-<số> hoặc mã dòng sổ của việc, hoặc phiên chỉ nhận đúng một việc đó.
+Không có nhịp thì không đoán: việc ghi là đang làm mà quá P.IM phút không có tin thì vẫn ở ngăn Đội đang làm nhưng `song` là sai."""
+import collections
+import datetime as dt
+import hashlib
+import os
+import re
+
+from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
+from .nen import hom_nay, lui_ngay, route, rows
+
+# (mã, tên, chính: nằm trên dòng chảy một chiều; phụ thì đứng riêng, nhẹ hơn). Thứ tự này là thứ tự việc đi qua
+NGAN = (('duyet', 'Chờ bạn duyệt', 1), ('san', 'Sẵn sàng giao', 1), ('chep', 'Đã chép lệnh', 1), ('dang', 'Đội đang làm', 1), ('vuong', 'Đang vướng', 1), ('len', 'Chờ đưa lên', 1), ('sau', 'Để sau', 0), ('ma', 'Từ cấu trúc mã', 0))
+CUA = {'hang': 'san', 'moi': 'duyet', 'cho_ban': 'duyet', 'ma': 'ma', 'gui': 'chep', 'dang': 'dang', 'vuong': 'vuong', 'cho_len': 'len', 'tam': 'sau'}
+LAU = {'duyet': 48, 'san': 24, 'chep': 24, 'dang': 24, 'vuong': 4, 'len': 24}  # quá bấy nhiêu giờ ở một chặng là lâu
+XONG_NGAY = 7
+_MA = re.compile(r'YC-\d{1,9}(?!\d)')
+_DONG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)+')
+_so = [None, '']  # sổ đang giữ -> dấu của nó. Sổ chỉ đổi khi lên bản nên tính một lần
+
+
+def _moc():
+    """Nhịp nhận trước giờ này là đã im."""
+    return (dt.datetime.now() - dt.timedelta(minutes=P.IM)).isoformat(timespec='seconds')
+
+
+# ---------- Nhịp đội báo ----------
+def _nhip():
+    """({mã việc hoặc mã dòng sổ: [luồng]}, {mã phiên: [luồng]}, {mã phiên: phiên}). Luồng có thêm `song`: phiên của nó còn báo."""
+    d, moc = nen.db(), _moc()
+    phien = {p['ma']: p | {'song': p['tt'] == 'chay' and p['nhan'] >= moc} for p in rows(d.execute('SELECT ma,tt,nhan FROM pc_phien LIMIT ?', (P.GIU_PHIEN,)))}
+    theo, cua = collections.defaultdict(list), collections.defaultdict(list)
+    for r in rows(d.execute('SELECT phien,ma,ten,buoc,tu,luc,ghi FROM pc_luong LIMIT ?', (P.GIU_PHIEN * P.TRAN['luong'],))):
+        p = phien.get(r['phien'])
+        r |= {'song': bool(p and p['song']), 'nhan': p['nhan'] if p else r['luc']}
+        cua[r['phien']].append(r)
+        chu = f"{r['ma']} {r['ten']} {r['ghi']}"
+        for m in {*_MA.findall(chu.upper()), *_DONG.findall(chu)}:
+            theo[m].append(r)
+    return theo, cua, phien
+
+
+def _cua_viec(v, nhip, mot):
+    """(các luồng của việc, phiên nhận việc). Luồng cũ hơn lần đổi ngăn gần nhất là của lượt làm trước, không tính."""
+    theo, cua, phien = nhip
+    p = phien.get(v['phien'].rsplit('/', 1)[-1]) if v.get('phien') else None
+    ds = {(r['phien'], r['ma']): r for m in (v['ma'], *v.get('cac_ma', ())) for r in theo.get(m, ())}
+    if p and v['phien'] in mot:
+        ds |= {(r['phien'], r['ma']): r for r in cua[p['ma']]}
+    tu = v['luc'][:16] if v['noi'] == 'duyet' else ''
+    return [r for r in ds.values() if r['luc'][:16] >= tu], p
+
+
+def _ai(r):
+    ma, ten, suy = PLT.cua_ai(r)
+    return {'buoc': r['buoc'], 'viec': ten} | ({} if suy else {'ai': ma})  # không có thẻ [mã agent] thì để trống, không đoán
+
+
+def xep_ngan(v, nhip, mot=()):
+    """Thêm cho việc: ngan, tu (lúc vào chặng, '' là không rõ), song (đang có tin thật), tin (lúc có tin cuối), lam: {buoc, viec, ai?}, ghi (câu đội báo khi vướng)."""
+    ngan, tu = CUA[v['tt']], v.get('tu') or v['luc']
+    kq = {'ngan': ngan, 'tu': tu, 'song': False, 'tin': '', 'lam': None, 'ghi': ''}
+    if v['tt'] in ('moi', 'tam', 'cho_ban', 'cho_len', 'ma'):  # quyết định của người, hoặc sổ đã ghi làm xong: nhịp không đổi được
+        return v | kq
+    luong, p = _cua_viec(v, nhip, mot)
+    song = [r for r in luong if r['buoc'] in P.LAM and r['song']]
+    dung = [r for r in luong if r['buoc'] in ('loi', 'cho')]
+    xong = [r for r in luong if r['buoc'] in P.XONG]
+    im = [r for r in luong if r['buoc'] in P.LAM and not r['song']]
+    moi = lambda ds: max(ds, key=lambda r: r['luc'])  # noqa: E731
+    if song:
+        r = moi(song)
+        kq |= {'ngan': 'dang', 'tu': tu if ngan == 'dang' or v.get('phien') else min(x['tu'] for x in song), 'song': True, 'tin': r['nhan'], 'lam': _ai(r)}
+    elif dung:
+        r = moi(dung)
+        kq |= {'ngan': 'vuong', 'tu': r['luc'], 'tin': r['nhan'], 'lam': _ai(r), 'ghi': r['ghi']}
+    elif p and p['tt'] == 'loi':
+        kq |= {'ngan': 'vuong', 'tu': p['nhan'], 'tin': p['nhan'], 'ghi': 'Phiên báo lỗi'}
+    elif xong and not im and v['tt'] != 'vuong':
+        r = moi(xong)
+        kq |= {'ngan': 'len', 'tu': r['luc'], 'tin': r['nhan']}
+    elif v['tt'] == 'gui' and (v.get('phien') or im) or v['tt'] == 'dang':
+        tin = max([r['nhan'] for r in im] + ([p['nhan']] if p else []) + ([v['luc']] if v.get('phien') else []), default=tu)
+        kq |= {'ngan': 'dang', 'tin': tin, 'song': bool(p and p['song']) or bool(v.get('phien')) and v['luc'] >= _moc()}
+    return v | kq
+
+
+def gan(ds):
+    """Xếp ngăn cho mọi việc. Phiên chỉ nhận một việc thì mọi luồng của phiên là của việc đó."""
+    nhip, dem = _nhip(), collections.Counter(v['phien'] for v in ds if v.get('phien'))
+    mot = {p for p, n in dem.items() if n == 1}
+    return [xep_ngan(v, nhip, mot) for v in ds]
+
+
+def da_xong():
+    """Số yêu cầu trong sổ giao trong XONG_NGAY ngày qua đã xong, đúng số dòng khi mở Sổ yêu cầu lọc như vậy."""
+    tu = lui_ngay(XONG_NGAY - 1)[:10]
+    return sum(d['tt'] == 'xong' and d['kieu'] == 'yeu_cau' and d['luc'][:10] >= tu for d in map(S.da_len, S.doc()))
+
+
+# ---------- Dấu: có gì đổi không ----------
+def _dau_so():
+    ds = S.doc()
+    if _so[0] is not ds:
+        _so[:] = [ds, hashlib.blake2b(repr([(d['id'], d['tt'], d.get('duyet')) for d in ds]).encode(), digest_size=8).hexdigest()]
+    return _so[1]
+
+
+# Nối thành một chuỗi ngay trong SQLite, nhanh gấp mấy lần lấy từng dòng ra Python. Phiên còn báo thì không kể giờ báo, kẻo phút nào cũng thành có đổi
+_DAU = (("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'|'||lan||luc||(tt='gui' AND gui>=?),'~') FROM (SELECT * FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY id LIMIT ?)", ('moc', LT.TOI_DA_MUC)),
+        ("SELECT COUNT(*)||'|'||MAX(id)||'|'||MAX(doi) FROM yc_muc", ()),
+        ("SELECT group_concat(ma||'|'||tt||CASE WHEN nhan>=? THEN '' ELSE nhan END,'~') FROM (SELECT * FROM pc_phien ORDER BY ma LIMIT ?)", ('moc', P.GIU_PHIEN)),
+        ("SELECT group_concat(phien||'|'||ma||'|'||ten||'|'||buoc||luc||ghi,'~') FROM (SELECT * FROM pc_luong ORDER BY phien,ma LIMIT ?)", (P.GIU_PHIEN * P.TRAN['luong'],)))
+
+
+# Thẻ Duyệt việc: các ô đếm, danh sách, lần lấy tài liệu cuối, ảnh đang lấy
+_DAU_DUYET = ("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'|'||lan||loai,'~') FROM (SELECT * FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY id)",
+              "SELECT group_concat(k,'~') FROM (SELECT tt||COUNT(*)||'|'||MAX(id)||'|'||MAX(doi)||'|'||MAX(sua)||'|'||SUM(uu)||'|'||SUM(lan) k FROM yc_muc GROUP BY tt)",
+              "SELECT group_concat(khoa||gia_tri,'~') FROM (SELECT * FROM rieng WHERE khoa GLOB 'yc_gom*' ORDER BY khoa)",
+              "SELECT COUNT(*)||'|'||MAX(id)||'|'||SUM(an)||'|'||SUM(tu='doc')||'|'||SUM(rong) FROM yc_anh")
+
+
+def dau_duyet():
+    """Dấu của mọi thứ thẻ Duyệt việc hiện ra."""
+    d, h = nen.db(), hashlib.blake2b(f'{_dau_so()}|{so_loi.BAN}|{yc_anh.tinh_trang()}'.encode(), digest_size=9)
+    for cau in _DAU_DUYET:
+        h.update(repr(d.execute(cau).fetchone()[0]).encode())
+    return h.hexdigest()
+
+
+@route('GET', '/tt/api/phong-lap-trinh/duyet/nhip', vai=('chu',))
+def nhip_duyet(x):
+    """-> {dau}. Thẻ Duyệt việc hỏi 3 giây một lần, dấu khác mới lấy lại danh sách."""
+    yc_duyet._quyen(x)
+    return {'dau': dau_duyet()}
+
+
+def dau():
+    """Dấu của mọi thứ màn Đầu vào hiện ra. Hai lần hỏi cùng dấu là không có gì đổi. Chỉ đọc các cột ngắn, không dựng danh sách."""
+    d, moc = nen.db(), _moc()
+    h = hashlib.blake2b(f'{_dau_so()}|{so_loi.BAN}|{hom_nay()}|'.encode(), digest_size=9)
+    try:
+        h.update(str(os.stat(cau_truc.TEP).st_mtime_ns).encode())
+    except OSError:
+        h.update(b'chua')
+    for cau, ts in _DAU:
+        h.update(repr(d.execute(cau, [moc if t == 'moc' else t for t in ts]).fetchone()[0]).encode())
+    return h.hexdigest()

@@ -1,23 +1,24 @@
 """Đầu vào của Phòng Lập Trình (màn #phong-lap-trinh?the=dau-vao): mọi việc chưa xong từ Sổ yêu cầu, Lộ trình và Cấu trúc mã trên một danh sách, kèm đội đề xuất.
-Không có bảng riêng: việc lấy từ lo_trinh._mo, đợt tái cấu trúc lấy từ ct_ke_hoach, phạm vi mã lấy từ bản đọc mã của cau_truc.
+Không có bảng riêng: việc lấy từ lo_trinh._mo, ngăn và người đang giữ xếp ở pl_luong, đợt tái cấu trúc lấy từ ct_ke_hoach, phạm vi mã lấy từ bản đọc mã của cau_truc.
+Màn hỏi `/nhip` vài giây một lần, chỉ nhận về dấu; dấu đổi mới lấy lại danh sách.
 Đội đề xuất đoán theo chữ trong câu và theo số tệp của chức năng được nhắc tên. Đó là gợi ý cho trưởng dự án, không phải lời duyệt."""
 import re
+import time
 
-from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, so_yeu_cau as S, yc_duyet as Y
-from .nen import Loi, route, so_nguyen
+from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_lap_trinh as DOI, goi_thue, lo_trinh as LT, pl_luong as L, so_yeu_cau as S, yc_duyet as Y
+from .nen import Loi, bay_gio, route, so_nguyen
 
-# (mã ngăn, tên, các trạng thái gốc). Thứ tự này cũng là thứ tự việc nên xem trước
-NGAN = (('san', 'Sẵn sàng giao', ('hang',)), ('duyet', 'Chờ bạn duyệt', ('moi', 'cho_ban')), ('ma', 'Từ cấu trúc mã', ('ma',)), ('chep', 'Đã chép lệnh', ()), ('dang', 'Đội đang làm', ('gui', 'dang', 'vuong', 'cho_len')), ('sau', 'Để sau', ('tam',)))
-CUA = {t: k for k, _, ts in NGAN for t in ts}  # riêng 'gui' chưa có phiên nào nhận thì sang 'chep', xem _ngan
+NGAN = [k for k, *_ in L.NGAN]
 CO = {'nho': 'Nhỏ', 'vua': 'Vừa', 'lon': 'Lớn'}
 NHIEU_TEP, GIAO_TOI_DA = 12, 30
+DOC_LAI = 60  # giây giữa hai lần thử đọc mã khi chưa có bản nào
 _HOI = re.compile(r'\b(gia|gia ban|luong|quyen|phan quyen|xoa du lieu|khai bao du an|mo cong|hoa hong|thanh toan)\b')
 _KHOA = re.compile(r'\b(bao mat|quyen|phan quyen|mat khau|khoa|dang nhap|tai khoan|du lieu khach|so dien thoai|doi tac|luong|xoa)\b')
 _MAN = re.compile(r'\b(giao dien|man|man hinh|nut|bang|bo loc|loc|mau|icon|chu|menu|the|tab|dien thoai|trai nghiem|ux|ui|hien thi|bo cuc|3d|5d|layout)\b')
 _MAY = re.compile(r'\b(tinh|so lieu|du lieu|dong bo|api|bao cao|nhap|xuat|tai ve|excel|tu dong|ket noi|luu|toc do|cham|thong bao|canh bao|tich hop)\b')
 _NHO = re.compile(r'^\s*(sua|doi|chinh|them) (chu|mau|ten|icon|tieu de|loi chinh ta|nhan|cau)\b')
 _LON = re.compile(r'\b(xay dung|thiet lap|toan bo|tat ca|he thong|tinh nang moi|dung lai|tai cau truc|gom|nhieu man)\b')
-_nho = {}
+_nho, _thu = {}, [0.0]
 
 
 def _gon(chu):
@@ -92,26 +93,25 @@ def _tu_ma(d):
              'vi': [f"{t['tep']} tệp, {t['man']} chức năng chịu ảnh hưởng"], 'hoi': bool(t['hoi'])}} for t in KH.lap(d)['dot'] if da.get('ke:' + t['ma'], {'tt': 'xong'})['tt'] == 'xong']
 
 
-def _ngan(v):
-    return 'chep' if v['tt'] == 'gui' and not v.get('phien') else CUA[v['tt']]
-
-
 def gom():
     """Mọi việc chưa xong, xếp theo ngăn. Mỗi việc một lần, dù nó có mặt ở nhiều màn."""
     tu_ct = {v['id'] for v in X.da_giao().values()}
     ds = []
-    for v in LT._mo():
+    for v in L.gan(LT._mo()):
         so = int(v['ma'][3:]) if v['noi'] == 'duyet' else None
-        ds.append({'nguon': 'ma' if so in tu_ct else 'so', 'tt': v['tt'], 'ten_tt': v['ten_tt'], 'chu': v['chu'], 'luc': v['luc'], 'ma': v['ma'], 'mang': v['mang'],
+        ds.append({'nguon': 'ma' if so in tu_ct else 'so', **{k: v[k] for k in ('tt', 'ten_tt', 'chu', 'luc', 'ma', 'mang', 'ngan', 'tu', 'song', 'tin', 'lam', 'ghi')}, 'cac_ma': v.get('cac_ma') or [],
                    'id': so, 'nv': bool(v.get('nv')), 'phien': v.get('phien', ''), 'dich': f"#so-yeu-cau?{'tab=duyet&' if so else ''}ma={v['ma']}"})
-    xep = [k for k, *_ in NGAN]
-    ds += _tu_ma(_doc_ma())
-    return sorted(({'ngan': _ngan(v), **v} for v in ds), key=lambda v: (xep.index(v['ngan']), not v.get('phien')))  # việc vừa có phiên nhận đứng đầu ngăn để mở xem ngay
+    ds += [v | {'ngan': 'ma', 'tu': '', 'song': False, 'tin': '', 'lam': None, 'ghi': '', 'cac_ma': [], 'phien': ''} for v in _tu_ma(_doc_ma())]
+    return sorted(ds, key=lambda v: (NGAN.index(v['ngan']), not v['song'], not v['phien']))  # việc đang có tin đứng đầu ngăn để mở xem ngay
 
 
-def danh_sach(ngan, mang, trang, moi):
+def danh_sach(ngan, mang, trang, moi, chon=()):
+    """ngan 'tu': Sẵn sàng giao, trống thì Chờ bạn duyệt, trống nữa thì mọi việc. chon: các việc đang đánh dấu trên màn, trả về việc còn giao được."""
+    dau = L.dau()  # lấy trước khi đọc: có gì đổi giữa chừng thì lần hỏi sau thấy dấu khác
     ds, d = gom(), _doc_ma()
-    dem = {k: sum(v['ngan'] == k for v in ds) for k, *_ in NGAN}
+    dem = {k: sum(v['ngan'] == k for v in ds) for k in NGAN}
+    if ngan == 'tu':
+        ngan = next((k for k in ('san', 'duyet') if any(v['ngan'] == k and mang in ('', v['mang']) for v in ds)), '')
     trong_ngan = [v for v in ds if not ngan or v['ngan'] == ngan]
     cac = [{'k': k, 'ten': t, 'so': n} for k, t in LT.TEN.items() if (n := sum(v['mang'] == k for v in trong_ngan))]
     loc = [v for v in trong_ngan if not mang or v['mang'] == mang]
@@ -121,7 +121,9 @@ def danh_sach(ngan, mang, trang, moi):
             v['pv'] = pham_vi(d, v['chu'])
             v['doi'] = doi(v['chu'], v['mang'], v['pv'])
         ra.append(v | {'ten_mang': LT.TEN[v['mang']], 'chu': v['chu'][:400]})
-    return {'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'ngan': [{'k': k, 'ten': t, 'so': dem[k]} for k, t, _ in NGAN], 'mang': cac, 'doc_ma': bool(d),
+    return {'ds': ra, 'tong': len(loc), 'trang': trang, 'moi': moi, 'dang_xem': ngan, 'ngan': [{'k': k, 'ten': t, 'so': dem[k], 'chinh': c, 'lau': L.LAU.get(k, 0)} for k, t, c in L.NGAN],
+            'song': sum(v['song'] for v in ds if v['ngan'] == 'dang'), 'xong': {'so': L.da_xong(), 'ngay': L.XONG_NGAY}, 'mang': cac, 'doc_ma': bool(d), 'dau': dau, 'luc': bay_gio(),
+            'chon': [v['id'] for v in ds if v['ngan'] == 'san' and v['id'] in chon],
             'vai': {v['ma']: {'so': v['so'], 'ten': v['ten'], 'ngan': v['ngan'], 'buoc': v['buoc'][0]} for v in DOI.VAI if v['so']}}
 
 
@@ -143,15 +145,34 @@ def _quyen(x):
         raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
 
 
+def _cac_so(chu):
+    """'1,2,3' -> {1, 2, 3}, tối đa S.MOI_TOI_DA số."""
+    ds = [c for c in chu.split(',') if c]
+    if len(ds) > S.MOI_TOI_DA or not all(c.isascii() and c.isdigit() and len(c) < 10 for c in ds):
+        raise Loi('Danh sách việc chưa đúng')
+    return {int(c) for c in ds}
+
+
 @route('GET', '/tt/api/phong-lap-trinh/dau-vao', vai=('chu',))
 def xem(x):
-    """?ngan=&mang=&trang=&moi= -> {ds, tong, trang, moi, ngan, mang, doc_ma, vai}, xem DOC.md."""
+    """?ngan=&mang=&trang=&moi=&chon= -> {ds, tong, trang, moi, dang_xem, ngan, song, xong, mang, doc_ma, dau, luc, chon, vai}, xem DOC.md."""
     _quyen(x)
     ngan, mang = x.q.get('ngan') or '', x.q.get('mang') or ''
     trang, moi = so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
-    if ngan and ngan not in {k for k, *_ in NGAN} or mang and mang not in LT.TEN or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:
+    if ngan not in ('', 'tu', *NGAN) or mang and mang not in LT.TEN or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:
         raise Loi('Ngăn, mảng, trang hoặc số dòng chưa đúng')
-    return danh_sach(ngan, mang, trang, moi)
+    return danh_sach(ngan, mang, trang, moi, _cac_so(x.q.get('chon') or ''))
+
+
+@route('GET', '/tt/api/phong-lap-trinh/dau-vao/nhip', vai=('chu',))
+def nhip(x):
+    """-> {dau}. Màn hỏi 3 giây một lần nên không dựng danh sách ở đây; dấu y như cũ thì máy chủ chỉ trả 304."""
+    _quyen(x)
+    if time.monotonic() - _thu[0] > DOC_LAI:  # lần đọc mã đầu có thể hỏng: có người đang chờ thì thử lại, thưa thôi
+        _thu[0] = time.monotonic()
+        if not _nho.get('d'):
+            _doc_ma()
+    return {'dau': L.dau()}
 
 
 @route('POST', '/tt/api/phong-lap-trinh/dau-vao', vai=('chu',))

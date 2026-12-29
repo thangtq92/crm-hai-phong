@@ -1,31 +1,39 @@
 """CRM tự lấy tài liệu yêu cầu theo giờ, khỏi chờ người bấm nút Tổng hợp yêu cầu. Cùng một đường với nút đó (yc_duyet.gom): chỉ đọc tài liệu, mục mới vào ngăn Chờ duyệt, không tự duyệt.
 
 Chỉ chạy trên máy chủ thật (có mã bản) của nhà mình: máy chạy thử, bài kiểm và khách thuê không tự gọi Google."""
+import json
 import logging
 import threading
 import time
 
 from . import goi_thue, nen, so_loi, yc_duyet as Y
-from .nen import Loi, bay_gio
+from .nen import Loi, bay_gio, ghi, one
 
 NHIP = 600  # giây giữa hai lần lấy
-_loi = {'cau': '', 'luc': ''}
+KHOA = 'yc_gom_loi'  # bảng rieng: tên mở đầu bằng yc_gom thì màn Duyệt việc tự thấy đổi (pl_luong.py)
+
+
+def _luu(cau):
+    with ghi() as d:
+        d.execute('INSERT OR REPLACE INTO rieng VALUES(?,?)', (KHOA, json.dumps({'cau': cau, 'luc': bay_gio() if cau else ''}, ensure_ascii=False)))
 
 
 def mot_lan():
     """Lấy một lần. Hỏng thì giữ câu báo cho màn và chờ nhịp sau, không ném lỗi: danh sách cũ vẫn còn nguyên."""
     try:
         Y.gom(None, tu_dong=True)
-        _loi.update(cau='', luc='')
+        if tinh_trang()['cau']:
+            _luu('')
     except Loi as e:
-        _loi.update(cau=e.msg, luc=bay_gio())
+        _luu(e.msg)
     finally:
         nen.nha()
 
 
 def tinh_trang():
     """{cau, luc} của lần tự lấy vừa hỏng, rỗng khi đang tốt."""
-    return dict(_loi)
+    r = one(nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (KHOA,)))
+    return json.loads(r['gia_tri']) if r else {'cau': '', 'luc': ''}
 
 
 def _vong():
