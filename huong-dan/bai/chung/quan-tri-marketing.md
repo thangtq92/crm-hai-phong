@@ -4,12 +4,14 @@ hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch n
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: chien-dich, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js
+tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
 
 Dự án mở từ trước thì ban đầu chỉ quản lý thấy các màn này. Muốn mở cho người khác, quản lý vào màn Phân quyền, chọn vai trò rồi bật từng màn.
+
+Bảng Chiến dịch, Lịch nội dung, Sản xuất nội dung, Rủi ro và Cuộc họp đều lọc được theo ngày, tuần, tháng, quý, năm ở ô [[Mọi lúc]].
 
 ## Bắt đầu từ kế hoạch có sẵn
 
@@ -136,7 +138,7 @@ Ngay bên dưới là [[Cần làm ngay]]: mỗi dòng một việc, có nút t�
 Khối [[Điểm mù]] gom những chỗ dễ bỏ sót của cả dự án: hợp đồng, yêu cầu của khách, chỉ số, hồ sơ, nguồn lực. Mỗi dòng nói vì sao cần để ý, bấm vào để tới đúng màn. Bạn chỉ thấy phần mình có quyền xem.
 
 :::do
-Sáng thứ Hai: nhập số tuần trước ở Chỉ số, cập nhật kết quả chiến dịch, mở Tổng quan xem lý do, rồi mới họp. Báo cáo tuần tự có thêm chiến dịch, bài và chỉ số.
+Sáng thứ Hai: nhập số tuần trước ở Chỉ số, cập nhật kết quả chiến dịch, mở Tổng quan xem lý do, rồi mới họp. Màn Báo cáo dự án tự có thêm chiến dịch, bài và chỉ số.
 :::
 
 Các mức đỏ, cam là mức CRM đặt sẵn để nhắc sớm, không phải điểm đánh giá nhân viên.

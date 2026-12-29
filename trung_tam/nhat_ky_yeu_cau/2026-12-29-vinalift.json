@@ -129,5 +129,86 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-bao-cao-ky",
+  "luc": "2026-12-29T13:53",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Thiếu báo cáo tháng, quý, năm, cả hợp đồng. Kế hoạch cũng tương tự và công việc chi tiết nhiều tầng, nhiều người duyệt. Bổ sung luôn.",
+  "ket_qua": "Báo cáo, kế hoạch có đủ kỳ tới cả hợp đồng. Việc chia 5 tầng. Mỗi cấp duyệt tới 5 người.",
+  "loai_vd": "cho",
+  "van_de": "Hợp đồng chưa có ngày kết thúc thì phải tạm tính tới hết quý.",
+  "giai_phap": "Điền ngày kết thúc hợp đồng để báo cáo tính đúng kỳ.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T14:30"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-du-lieu-mau",
+  "luc": "2026-12-29T13:54",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Các tính năng cần có nút tạo dữ liệu mẫu dễ hình dung.",
+  "ket_qua": "Nút Xem dữ liệu mẫu mở bản riêng cho từng người, dữ liệu thật không đổi.",
+  "loai_vd": "cho",
+  "van_de": "Chưa bấm thử qua Trung tâm thật.",
+  "giai_phap": "Bấm thử một lần ngay sau khi lên bản.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T14:30"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-loc-thoi-gian",
+  "luc": "2026-12-29T13:56",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Thêm bộ lọc thời gian ngày, tuần, quý, tháng ở các bảng dữ liệu báo cáo, kế hoạch, công việc.",
+  "ket_qua": "Các bảng có ô chọn thời gian, gồm cả khoảng ngày tự chọn.",
+  "loai_vd": "cho",
+  "van_de": "Nguồn lực, Skill, Hồ sơ dự án, Phòng Media và Hợp đồng chưa có.",
+  "giai_phap": "Dùng thử rồi mới thêm nơi thật sự cần.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T14:30"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
  }
 ]

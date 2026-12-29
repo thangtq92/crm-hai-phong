@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan, bao-cao-nguoi
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -92,9 +92,17 @@ thanh | Một hạng mục | Từ ngày bắt đầu tới hạn. Bấm để m�
 mau | Màu | Cho biết đang làm, chờ ai duyệt, hay đã xong.
 :::
 
-### Kế hoạch năm, quý, tháng, tuần
+### Xem thử bằng dữ liệu mẫu
 
-Ở màn Kế hoạch chọn [[Theo kỳ]]. Việc được tính vào kỳ có ngày tới hạn, việc con thụt dưới việc chính. Khối [[Đối chiếu hợp đồng]] cho biết điều khoản nào phải làm trong kỳ mà chưa có việc nào, và việc nào chưa gắn điều khoản. Khối này không có số tiền, chỉ người xem được hợp đồng và cả dự án mới thấy.
+Bấm [[Xem dữ liệu mẫu]] ở góc trên các màn của dự án để mở một bản riêng đã có sẵn việc, chiến dịch, bài đăng, báo cáo. Thử thêm, sửa, duyệt thoải mái, dữ liệu thật không đổi và người khác không thấy. Bấm [[Làm lại mẫu]] để về như lúc đầu, [[Về dữ liệu thật]] để thoát.
+
+### Lọc theo thời gian
+
+Ô [[Mọi lúc]] ở các bảng cho chọn [[Hôm nay]], [[Tuần này]], [[Tháng này]], [[Quý này]], [[Năm này]] hoặc [[Chọn kỳ khác]]. Ở Kế hoạch, bộ lọc tính theo hạn, việc chưa có hạn không hiện khi đang lọc. Bấm [[Xem mọi lúc]] để bỏ lọc.
+
+### Kế hoạch cả hợp đồng, năm, quý, tháng, tuần
+
+Ở màn Kế hoạch chọn [[Theo kỳ]], rồi chọn [[Cả hợp đồng]], năm, quý, tháng hoặc tuần. Việc được tính vào kỳ có ngày tới hạn, việc con thụt dưới việc chính. Khối [[Đối chiếu hợp đồng]] cho biết điều khoản nào phải làm trong kỳ mà chưa có việc nào, và việc nào chưa gắn điều khoản. Khối này không có số tiền, chỉ người xem được hợp đồng và cả dự án mới thấy.
 
 ### Danh mục công việc
 
@@ -134,7 +142,7 @@ ghi | Ghi chú nội bộ | Khách không thấy.
 ### Người hỗ trợ, việc con, hoãn
 
 - [[Người hỗ trợ]] và [[Người giám sát]] thấy hạng mục và ghi chú được, nhưng không gửi duyệt thay người làm.
-- Việc lớn thì bấm [[Thêm việc con]], mỗi việc con có người và hạn riêng. Chỉ có một cấp cha, con.
+- Việc lớn thì bấm [[Thêm việc con]], mỗi việc con có người và hạn riêng. Việc con lại chia nhỏ tiếp được, tối đa năm tầng. Dòng [[Thuộc việc]] cho biết đang đứng ở nhánh nào. Bỏ một việc ở giữa thì việc dưới nó lên thay chỗ.
 - Tạm dừng thì người điều phối bấm [[Hoãn]], ghi lý do và ngày làm lại. Ngày đó thành hạn mới, hạn gốc vẫn được giữ. Bấm [[Làm tiếp]] khi quay lại sớm hơn.
 
 Ba ô nên điền khi thêm hạng mục: [[Ưu tiên]] để người làm biết làm gì trước, [[Giờ dự tính]] để thấy ai quá tải, [[Làm sau khi xong]] khi phải chờ một việc khác. Việc phía trước chưa xong thì hạng mục hiện nhãn Chờ việc khác, và CRM hỏi lại khi gửi duyệt. Vẫn gửi thì lịch sử ghi lại.
@@ -164,6 +172,8 @@ Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là 
 
 Việc quan trọng thì đặt tới ba người duyệt: mở hạng mục, bấm [[Sửa]], chọn thêm người ở hai ô [[Người duyệt cấp]] 2 và 3. Cấp nào đang chờ thì chỉ người đó bấm được. Trả sửa ở cấp nào cũng về người làm, gửi lại thì duyệt từ cấp một.
 
+Một cấp cần nhiều người duyệt thì mở phần [[Nhiều người duyệt cùng cấp]], chọn thêm tới bốn người mỗi cấp. Chọn [[Mọi người đều duyệt]] để đủ người mới qua cấp, hoặc [[Một người duyệt là đủ]].
+
 ### Nộp kết quả, ghi khó khăn
 
 - Lúc gửi duyệt, thêm kết quả bằng [[Thêm link]], [[Thêm đoạn chữ]] hoặc [[Thêm ảnh]]. Kết quả nằm luôn trong hạng mục, nộp rồi không sửa được. Xong hẳn thì mang dấu Đã duyệt.
@@ -184,7 +194,7 @@ Các số này để chia việc cho đều. CRM không nối chúng vào lươn
 
 ## Báo cáo tuần
 
-Màn [[Báo cáo tuần]] tự gom việc đã xong, đang chờ khách, trễ, vướng, còn phải xong trong tuần, kế hoạch tuần tới, cùng chiến dịch, bài đăng và chỉ số. Màn có hai bản: Nội bộ để đội mình họp, và bản gửi khách phải có người duyệt.
+Màn [[Báo cáo dự án]] có bản [[Tuần]], [[Tháng]], [[Quý]], [[Năm]], [[Cả hợp đồng]]. Bản tuần tự gom việc đã xong, đang chờ khách, trễ, vướng, còn phải xong trong tuần, kế hoạch tuần tới, cùng chiến dịch, bài đăng và chỉ số. Màn có hai bản: Nội bộ để đội mình họp, và bản gửi khách phải có người duyệt.
 
 :::hinh dv-bao-cao-tuan Báo cáo tuần
 ban | Hai bản | Nội bộ có tên người làm, chỗ vướng, việc trễ. Bản gửi khách không có các phần đó.
@@ -194,11 +204,11 @@ chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải d
 
 ## Công việc ngày, tuần của từng người
 
-Màn Báo cáo công việc tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình.
+Màn Báo cáo công việc xem được theo ngày, tuần, tháng, quý, năm. Màn tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình.
 
-### Bản tháng gửi khách
+### Bản tháng, quý, năm, cả hợp đồng
 
-Ở Báo cáo tuần có thêm bản tháng, chia sẵn theo tuần. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
+Bản tháng chia sẵn theo tuần, bản quý và năm chia theo tháng. Bản cả hợp đồng đối chiếu thêm từng cam kết đã cho khách xem, không có số tiền; chỉ người xem được hợp đồng mới mở được. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
 
 ### Gửi báo cáo cho khách
 
