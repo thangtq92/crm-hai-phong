@@ -4,7 +4,7 @@ Luật:
 - Chỉ lấy những cột khai tay trong soan(). Hạn gốc, số lần lùi, người làm, ghi chú, chỗ vướng, giờ, tiền, rủi ro không nằm trong câu hỏi nào nên không thể lọt ra.
 - Chỉ hạng mục cần khách duyệt hoặc đã chia cho khách, bài đã đăng hoặc đã duyệt lịch, chỉ số đã bật chia. Họ tên nhân viên lỡ nằm trong chữ thì thay bằng tên công ty, cả lúc soạn lẫn lúc người sửa lưu.
 - Một tuần một bản (dv_bct.tuan là thứ Hai, không trùng). Sửa sau khi duyệt thì về đang soạn. Mỗi lần duyệt chép nguyên văn sang dv_bct_ban, không câu lệnh nào sửa lại dòng đó.
-- Báo cáo tháng (dv_bct_thang.py) nằm chung bảng, chung luật, chung đường ghi; khác nhau ở KY: cột tuan dài 10 là thứ Hai của tuần, dài 7 là tháng.
+- Báo cáo tháng (dv_bct_thang.py), quý, năm, cả hợp đồng (dv_bct_ky.py) nằm chung bảng, chung luật, chung đường ghi; khác nhau ở KY, tra theo loai_ky() của cột tuan.
 - Báo cáo tháng đã chốt số của tuần nào thì phần việc xong, bài đăng của tuần đó trích từ bản tháng, xem trich().
 - Ai đã đụng vào bản đang soạn thì không tự duyệt khi còn người duyệt khác, xem _duyet_duoc()."""
 import json
@@ -50,10 +50,11 @@ def _dong(ds, n, viet):
     return [viet(d) for d in ds] + ([f'Và {n - len(ds)} mục khác'] if n > len(ds) else [])
 
 
-def _chi_so(db, thang):
-    """Chỉ số đã bật chia của tháng chứa tuần này. Chưa nhập số thì ghi chưa có, tuần đã qua còn thiếu số thì ghi chưa đủ, không suy ra."""
-    for k in [k for k in dv_ky.tong_hop(db, 'thang', thang)['ds'] if k['hs'] and k['hs']['chia']][:DAI]:
-        dv_, dau = f" {k['don_vi']}" if k['don_vi'] else '', f"{k['ten']}, tháng {int(thang[5:])}: "
+def _chi_so(db, ky, loai='thang'):
+    """Chỉ số đã bật chia của một kỳ, mặc định là tháng. Chưa nhập số thì ghi chưa có, tuần đã qua còn thiếu số thì ghi chưa đủ, không suy ra."""
+    ten = f'tháng {int(ky[5:])}' if loai == 'thang' else f'quý {ky[6:]}/{ky[:4]}' if loai == 'quy' else f'năm {ky}'
+    for k in [k for k in dv_ky.tong_hop(db, loai, ky)['ds'] if k['hs'] and k['hs']['chia']][:DAI]:
+        dv_, dau = f" {k['don_vi']}" if k['don_vi'] else '', f"{k['ten']}, {ten}: "
         yield dau + (f"{_so(k['thuc'])}{dv_}" if k['thuc'] is not None else 'chưa có số') + (f", mục tiêu {_so(k['muc'])}{dv_}" if k['muc'] is not None else '') + (', chưa đủ số các tuần' if k['thieu'] and k['thuc'] is not None else '')
 
 
@@ -113,20 +114,30 @@ def viet(tu, lay_ngay, nd):
     return viet_khoi(f'Báo cáo tuần {_ngay(tu)} đến {ngay_vn(cong_ngay(tu, 6))}', lay_ngay, nd, PHAN)
 
 
-def viet_khoi(tieu, lay_ngay, nd, phan):
+def viet_khoi(tieu, lay_ngay, nd, phan, trong=TRONG):
     khoi = [f"{tieu}, {du_an.D['ten']}\nSố liệu tính tới {ngay_vn(lay_ngay)}"]
     for k, ten, _, _ in phan:
         if nd.get(k):
-            khoi.append(nd[k] if k in TU_VIET else ten + '\n' + (nd[k] if nd[k] == TRONG[k.split('_')[0]] else '\n'.join('- ' + d for d in nd[k].split('\n'))))
+            khoi.append(nd[k] if k in TU_VIET else ten + '\n' + (nd[k] if nd[k] == trong.get(k.split('_')[0]) else '\n'.join('- ' + d for d in nd[k].split('\n'))))
     return '\n\n'.join(khoi)
 
 
-# độ dài cột tuan → cách soạn, cách viết, các phần, tên gọi. dv_bct_thang.py thêm loại tháng
-KY = {10: dict(soan=soan, viet=viet, phan=lambda ky: PHAN, ten=lambda ky: f'tuần {_ngay(ky)}')}
+def loai_ky(khoa):
+    """Loại kỳ của cột tuan: 2026-12-28 (thứ Hai) | 2026-12 | 2026-Q4 | 2026 | HD-<mã hợp đồng gốc>"""
+    return next((k for k, mau in MAU_KY.items() if re.fullmatch(mau, khoa)), '')
+
+
+MAU_KY = {'tuan': r'\d{4}-\d\d-\d\d', 'thang': r'\d{4}-\d\d', 'quy': r'\d{4}-Q[1-4]', 'nam': r'\d{4}', 'hd': r'HD-[1-9]\d{0,9}'}
+# loại kỳ → cách soạn(db, ky, có quyền Hợp đồng), cách viết(db, ky, ngày lấy số, nd), các phần(ky, nd), tên gọi. dv_bct_thang.py, dv_bct_ky.py thêm loại
+KY = {'tuan': dict(soan=lambda db, ky, hop: soan(db, ky), viet=lambda db, *a: viet(*a), phan=lambda ky, nd=None: PHAN, ten=lambda ky: f'tuần {_ngay(ky)}')}
 
 
 def _ky(bc):
-    return KY[len(bc['tuan'])]
+    return KY[loai_ky(bc['tuan'])]
+
+
+def _viet_bc(db, bc):
+    return _ky(bc)['viet'](db, bc['tuan'], bc['lay_ngay'], bc['nd'])
 
 
 # ---------- Đọc ----------
@@ -142,6 +153,14 @@ def _lay(db, id_):
     if not r:
         raise Loi('Không có báo cáo này', 404)
     return r | {'nd': json.loads(r['nd']), 'tay': json.loads(r['tay'])}
+
+
+def mo(x, id_):
+    """Mở theo mã người dùng gửi lên. Báo cáo cả hợp đồng chỉ người xem được Hợp đồng mở."""
+    bc = _lay(x.db, id_)
+    if loai_ky(bc['tuan']) == 'hd' and not x.co('hop-dong'):
+        raise Loi('Phần theo hợp đồng cần quyền xem Hợp đồng', 403)
+    return bc
 
 
 def _duyet_duoc(db, bc, uid):
@@ -196,14 +215,14 @@ def xem(x, ngay=''):
 
 def xem_ky(x, tu):
     db = x.db
-    kq = {'phan': [dict(khoa=k, ten=t, dai=d, nhac=n) for k, t, d, n in KY[len(tu)]['phan'](tu)], 'bc': None, 'duyet': None, 'cu': [], 'lich_su': [], 'soan': x.co('hm_giao') and x.co('ghi')}
     r = db.execute('SELECT id FROM dv_bct WHERE tuan=?', (tu,)).fetchone()
-    if not r:
+    bc = _lay(db, r[0]) if r else None
+    kq = {'phan': [dict(khoa=k, ten=t, dai=d, nhac=n) for k, t, d, n in KY[loai_ky(tu)]['phan'](tu, bc and bc['nd'])], 'bc': None, 'duyet': None, 'cu': [], 'lich_su': [], 'soan': x.co('hm_giao') and x.co('ghi')}
+    if not bc:
         return kq
-    bc = _lay(db, r[0])
     lan = rows(db.execute('SELECT lan,luc,duyet_ten ten FROM dv_bct_ban WHERE bct_id=? ORDER BY lan DESC LIMIT 50', (bc['id'],)))
     mo = bc['tt'] != DUYET
-    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': _ky(bc)['viet'](tu, bc['lay_ngay'], bc['nd']), 'nut': nut(db, bc, x.user), 'canh': canh(db, bc['nd']) if mo else [], 'nhac': _nhac(db) if mo else ''}
+    kq['bc'] = {k: bc[k] for k in ('id', 'so', 'tt', 'nd', 'tra', 'lay_ngay', 'sua_boi', 'updated')} | {'ten_tt': TT[bc['tt']], 'chu': _viet_bc(db, bc), 'nut': nut(db, bc, x.user), 'canh': canh(db, bc['nd']) if mo else [], 'nhac': _nhac(db) if mo else ''}
     return kq | {'duyet': ban(db, bc['id'], lan[0]['lan']) if lan else None, 'cu': lan, 'lich_su': M.ds_nk(db, 'bct', bc['id'])}
 
 
@@ -236,7 +255,7 @@ def tao_ky(x, tu, ghi=''):
     r = x.db.execute('SELECT id FROM dv_bct WHERE tuan=?', (tu,)).fetchone()
     if r:
         return {'id': r[0], 'moi': False}
-    i = chen(x.db, 'dv_bct', dict(tuan=tu, nd=json.dumps(KY[len(tu)]['soan'](x.db, tu), ensure_ascii=False), lay_ngay=hom_nay(), tay=json.dumps([x.user['id']]), sua_boi=x.user['id'], created=luc, updated=luc))
+    i = chen(x.db, 'dv_bct', dict(tuan=tu, nd=json.dumps(KY[loai_ky(tu)]['soan'](x.db, tu, x.co('hop-dong')), ensure_ascii=False), lay_ngay=hom_nay(), tay=json.dumps([x.user['id']]), sua_boi=x.user['id'], created=luc, updated=luc))
     M.nk(x.db, 'bct', i, x.user['id'], 'Soạn báo cáo', ghi)
     return {'id': i, 'moi': True}
 
@@ -262,25 +281,26 @@ def _doi(x, bc, nd, viec, **d):
 
 def luu(x, b):
     """{id, so, nd: {mục: chữ}}, đủ mọi mục của PHAN"""
-    bc = _lay(x.db, b.get('id'))
+    bc = mo(x, b.get('id'))
     _khop(bc, b)
-    nd = _che(x.db, _doc_nd(b.get('nd'), _ky(bc)['phan'](bc['tuan'])))
+    nd = _che(x.db, _doc_nd(b.get('nd'), _ky(bc)['phan'](bc['tuan'], bc['nd'])))
     if nd != bc['nd']:
         _doi(x, bc, nd, 'Sửa, phải duyệt lại' if bc['tt'] == DUYET else 'Sửa')
 
 
 def lay_lai(x, b):
     """{id, so}: lấy số mới nhất vào bản đang có. Lời mở đầu, lời nhắn người viết thì giữ."""
-    bc = _lay(x.db, b.get('id'))
+    bc = mo(x, b.get('id'))
     _khop(bc, b)
-    nd = _ky(bc)['soan'](x.db, bc['tuan']) | {k: bc['nd'].get(k, '') for k in TU_VIET}
+    hop = x.co('hop-dong')  # không có quyền thì giữ nguyên mục cam kết hợp đồng (hd), không xóa phần người khác đã lấy
+    nd = _ky(bc)['soan'](x.db, bc['tuan'], hop) | {k: bc['nd'][k] for k in (*TU_VIET, *([] if hop else ['hd'])) if k in bc['nd']}
     if nd != bc['nd'] or bc['lay_ngay'] != hom_nay():
         _doi(x, bc, nd, 'Lấy lại số mới', lay_ngay=hom_nay())
 
 
 def buoc(x, b):
     """{id, so, viec: gui|duyet|tra, nd, da_xem}. da_xem: người duyệt đã đọc các chỗ CRM nhắc."""
-    bc, viec, uid = _lay(x.db, b.get('id')), b.get('viec'), x.user['id']
+    bc, viec, uid = mo(x, b.get('id')), b.get('viec'), x.user['id']
     if viec not in ('gui', 'duyet', 'tra'):
         raise Loi('Thao tác không hợp lệ')
     _khop(bc, b)
@@ -298,6 +318,6 @@ def buoc(x, b):
     if (c := canh(x.db, bc['nd'])) and b.get('da_xem') is not True:
         raise Loi('Còn chỗ cần đọc lại: ' + '. '.join(c), 409)
     lan = x.db.execute('SELECT COALESCE(MAX(lan),0)+1 FROM dv_bct_ban WHERE bct_id=?', (bc['id'],)).fetchone()[0]
-    chen(x.db, 'dv_bct_ban', dict(bct_id=bc['id'], lan=lan, nd=json.dumps(bc['nd'], ensure_ascii=False), chu=_ky(bc)['viet'](bc['tuan'], bc['lay_ngay'], bc['nd']), duyet_id=uid, duyet_ten=x.user['name'], luc=bay_gio()))
+    chen(x.db, 'dv_bct_ban', dict(bct_id=bc['id'], lan=lan, nd=json.dumps(bc['nd'], ensure_ascii=False), chu=_viet_bc(x.db, bc), duyet_id=uid, duyet_ten=x.user['name'], luc=bay_gio()))
     _ghi(x, bc, f'Duyệt lần {lan}', '. '.join(c), tt=DUYET, tra='')
     nhat_ky(x.db, uid, 'Duyệt báo cáo gửi khách', f"{_ky(bc)['ten'](bc['tuan']).capitalize()}, lần {lan}")

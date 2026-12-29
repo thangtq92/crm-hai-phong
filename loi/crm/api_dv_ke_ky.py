@@ -1,15 +1,17 @@
 """API kế hoạch theo kỳ và danh mục công việc của dự án Dịch vụ. Luật ở dv_ke_ky.py, dv_danh_muc.py."""
-from . import api_dich_vu as A, dv_danh_muc as dm, dv_ke_ky as kk, dv_mkt as M
+from . import api_dich_vu as A, dv_danh_muc as dm, dv_ke_ky as kk, dv_ky_hd as HD, dv_mkt as M
 from .core import route
 
 
 @route('GET', '/api/dv/ke-ky', quyen=A.MAN)
 def ky(x):
-    """?loai=nam|quy|thang|tuan &ky=2026|2026-Q4|2026-12|2026-W53 và bộ lọc như /api/dv/hm. hd chỉ có khi người xem mở được Hợp đồng và xem cả dự án."""
+    """?loai=hd|nam|quy|thang|tuan &ky=HD-<mã>|2026|2026-Q4|2026-12|2026-W53 và bộ lọc như /api/dv/hm. hd chỉ có khi người xem mở được Hợp đồng và xem cả dự án; loại hd thì phải có quyền đó."""
+    if x.q.get('loai') == 'hd':
+        HD.can(x)
     d = kk.ky(x.db, A.COT, *A._dk(x), *A.dv.pham_vi(x), x.q.get('loai'), x.q.get('ky'))
     A.nut(x, d['ds'])
     A.nut(x, d['keo'])
-    return d | {'hd': kk.doi_chieu(x.db, d['tu'], d['den']) if x.co('hop-dong') and x.co('xem_het') else None}
+    return d | {'hd': kk.doi_chieu(x.db, d['tu'], d['den'], int(d['ky'][3:]) if d['loai'] == 'hd' else None) if d['ky'] and x.co('hop-dong') and x.co('xem_het') else None}
 
 
 @route('GET', '/api/dv/danh-muc', quyen='hm_giao')

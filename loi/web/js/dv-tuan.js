@@ -1,13 +1,27 @@
 'use strict';
-/* Báo cáo tuần: bản nội bộ ở đây, bản tuần, bản tháng gửi khách (soạn sẵn, sửa, duyệt) ở dv-bct.js. S.ban: '' nội bộ, 'tuan', 'thang' */
+/* Báo cáo dự án theo tuần, tháng, quý, năm, cả hợp đồng: bản tuần nội bộ ở đây, bản gửi khách (soạn sẵn, sửa, duyệt) ở dv-bct.js. S.ban: '' tuần nội bộ, 'tuan', 'thang', 'quy', 'nam', 'hd'; S.ky: kỳ đang xem của quý, năm, hợp đồng */
 (() => {
-  const S = { ngay: '', thang: '', ban: '' }, kSo = (n, dv) => n == null ? '–' : dv === 'đồng' ? fmt.tien(n) : `${fmt.so(n)}${dv ? ' ' + dv : ''}`;
+  const S = { ngay: '', thang: '', ban: '', tuan: '', ky: {} }, kSo = (n, dv) => n == null ? '–' : dv === 'đồng' ? fmt.tien(n) : `${fmt.so(n)}${dv ? ' ' + dv : ''}`;
   App.page('bao-cao-tuan', {
-    ten: 'Báo cáo tuần', icon: 'lich', quyen: ['xem_het'],
+    ten: 'Báo cáo dự án', icon: 'lich', quyen: ['xem_het'],
     async render(el) {
-      const dau = (d, nut = '') => { const T = d.thang, nhan = T ? 'Tháng' : 'Tuần', het = T ? T >= d.nay.slice(0, 7) : d.den >= d.nay; return html`<div class="dau"><div><h1>Báo cáo ${nhan.toLowerCase()}</h1><p class="mo">${T ? `Tháng ${+T.slice(5)}/${T.slice(0, 4)}, từ ${fmt.ngay(d.tuan[0])} đến ${fmt.ngay(congNgay(d.tuan.at(-1), 6))}` : `${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}`}${het ? `, ${nhan.toLowerCase()} này` : ''}</p></div><div class="nhom-nut"><button type="button" class="nut-icon" data-lui="-1" aria-label="${nhan} trước">${icon('trai')}</button><button type="button" class="nut-icon" data-lui="1" aria-label="${nhan} sau" ${het ? 'disabled' : ''}>${icon('phai')}</button>${nut}</div></div>
-        <div class="tab gach" role="group" aria-label="Bản báo cáo">${[['', 'Nội bộ'], ['tuan', `Tuần gửi ${Dv.khach()}`], ['thang', `Tháng gửi ${Dv.khach()}`]].map(([k, x]) => html`<button type="button" data-ban="${k}" aria-pressed="${String(k === S.ban)}">${x}</button>`)}</div>`; };
-      const ganDau = d => { on(el, 'click', '[data-lui]', b => { const n = +b.dataset.lui; if (d.thang) S.thang = congNgay(d.thang + '-15', n * 30).slice(0, 7); else S.ngay = congNgay(d.tu, n * 7); App.lamMoi(); }); on(el, 'click', '[data-ban]', b => { S.ban = b.dataset.ban; App.lamMoi(); }); };
+      /* Đầu màn: chọn kỳ, kỳ trước, kỳ sau. Báo cáo tuần có thêm hai bản Nội bộ, Gửi khách. d của tháng có d.thang, của quý, năm, hợp đồng có d.loai */
+      const LOAI = [['tuan', 'Tuần'], ['thang', 'Tháng'], ['quy', 'Quý'], ['nam', 'Năm'], ...(App.co('hop-dong') ? [['hd', 'Cả hợp đồng']] : [])], loai = S.ban || 'tuan', nhan = LOAI.find(l => l[0] === loai)[1];
+      const dau = (d, nut = '') => {
+        const T = d.thang, hd = loai === 'hd', het = T ? T >= d.nay.slice(0, 7) : d.loai ? !d.sau : d.den >= d.nay, khoang = d.tu ? `${fmt.ngay(d.tu)} đến ${fmt.ngay(d.den)}` : '';
+        const phu = T ? `Tháng ${+T.slice(5)}/${T.slice(0, 4)}, từ ${fmt.ngay(d.tuan[0])} đến ${fmt.ngay(congNgay(d.tuan.at(-1), 6))}` : d.loai && !hd ? `${d.ten}, ${khoang}` : khoang;
+        return html`<div class="dau"><div><h1>Báo cáo ${nhan.toLowerCase()}</h1><p class="mo">${phu}${het && !hd ? `, ${nhan.toLowerCase()} này` : ''}</p></div><div class="nhom-nut">${hd ? '' : html`<button type="button" class="nut-icon" data-lui="-1" aria-label="${nhan} trước">${icon('trai')}</button><button type="button" class="nut-icon" data-lui="1" aria-label="${nhan} sau" ${het ? 'disabled' : ''}>${icon('phai')}</button>`}${nut}</div></div>
+        <div class="bc-chon"><div class="tab" role="group" aria-label="Kỳ báo cáo">${LOAI.map(([k, x]) => html`<button type="button" data-loai="${k}" aria-pressed="${String(k === loai)}">${x}</button>`)}</div>
+          ${loai === 'tuan' ? html`<div class="tab" role="group" aria-label="Bản báo cáo">${[['', 'Nội bộ'], ['tuan', `Gửi ${Dv.khach()}`]].map(([k, x]) => html`<button type="button" data-ban="${k}" aria-pressed="${String(k === S.ban)}">${x}</button>`)}</div>` : ''}
+          ${d.cac_hd?.length > 1 ? chon('bc_hd', d.cac_hd.map(h => [h.ma, h.ten]), d.ky, { nhan: 'Hợp đồng' }) : d.cac_hd?.length ? html`<b>${d.cac_hd[0].ten}</b>` : ''}</div>
+        ${d.thieu_den ? html`<p class="nhac vang">${icon('canh')}<span>Hợp đồng này chưa có ngày hết, đang tính tới ${fmt.ngay(d.den)}. <a href="#hop-dong">Mở Hợp đồng để bổ sung</a></span></p>` : ''}`;
+      };
+      const ganDau = d => {
+        on(el, 'click', '[data-lui]', b => { const n = +b.dataset.lui; if (d.thang) S.thang = congNgay(d.thang + '-15', n * 30).slice(0, 7); else if (d.loai) S.ky[d.loai] = n < 0 ? d.truoc : d.sau; else S.ngay = congNgay(d.tu, n * 7); App.lamMoi(); });
+        on(el, 'click', '[data-loai]', b => { if (b.dataset.loai !== loai) { S.ban = b.dataset.loai === 'tuan' ? S.tuan : b.dataset.loai; App.lamMoi(); } });
+        on(el, 'click', '[data-ban]', b => { S.ban = S.tuan = b.dataset.ban; App.lamMoi(); });
+        on(el, 'change', '[name=bc_hd]', s => { S.ky.hd = s.value; App.lamMoi(); });
+      };
       if (S.ban) return ganDau(await Dv.bct(el, S, dau));
       const d = await api.get('/api/dv/tuan', S.ngay ? { ngay: S.ngay } : {}), t = d.tong, nayTuan = d.tu <= d.nay && d.nay <= d.den;
       const ngay = s => fmt.ngay(s).slice(0, 5), ai = h => DvCung.chu(h, 'chưa giao');

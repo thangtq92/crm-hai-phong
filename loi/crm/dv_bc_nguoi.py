@@ -1,16 +1,16 @@
-"""Báo cáo công việc nội bộ theo từng người, theo ngày hoặc tuần: đã xong, gửi duyệt, đang làm, trễ, vướng, việc kỳ sau, và lời tự ghi của người đó. API ở api_dv_bc.py.
+"""Báo cáo công việc nội bộ theo từng người, theo ngày, tuần, tháng, quý, năm: đã xong, gửi duyệt, đang làm, trễ, vướng, việc kỳ sau, và lời tự ghi của người đó. API ở api_dv_bc.py.
 
 Gộp ba nguồn: hạng mục, bảng sản xuất, bài mạng xã hội. Không xem cả dự án thì chỉ có phần của chính mình.
 Đã xong, đã gửi duyệt tính trong kỳ. Đang làm, trễ, vướng là tình trạng lúc này, vì CRM không lưu lại trạng thái từng ngày."""
 import datetime as dt
 
-from . import core, dv_bai, dv_cung_lam as cl, dv_mkt as M, dv_suc, dv_sx
+from . import core, dv_bai, dv_cung_lam as cl, dv_ht as H, dv_mkt as M, dv_suc, dv_sx
 from .core import Loi, bay_gio, chuoi, cong_ngay, doc_ngay, hom_nay, rows
 
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_bc_ghi(user_id INTEGER NOT NULL, ky TEXT NOT NULL, ngay TEXT NOT NULL, nd TEXT NOT NULL, updated TEXT NOT NULL, PRIMARY KEY(ngay, ky, user_id)) WITHOUT ROWID;
 """
-KY = {'ngay': 'Ngày', 'tuan': 'Tuần'}
+KY = {'ngay': 'Ngày', 'tuan': 'Tuần', 'thang': 'Tháng', 'quy': 'Quý', 'nam': 'Năm'}
 PHAN = ('xong', 'gui', 'lam', 'tre', 'vuong', 'toi')
 DAI, NGUOI, LUI = 40, 100, 31  # dòng mỗi mục, số người, số ngày được ghi bù
 
@@ -21,6 +21,9 @@ def khoang(ky, ngay):
     if ky == 'tuan':
         tu, den = dv_suc._tuan(ngay)
         sau = cong_ngay(den, 7)
+    elif ky != 'ngay':
+        tu, den = H.khoang(H.ma_ky(ky, ngay))
+        sau = H.khoang(H.ma_ky(ky, cong_ngay(den, 1)))[1]
     else:
         tu = den = ngay
         thu = dt.date.fromisoformat(ngay).weekday()
@@ -75,7 +78,7 @@ def _nguon(db, uid, K):
 
 
 def xem(x):
-    """?ky=ngay|tuan &ngay= → {ky, tu, den, sau, nay, het, ghi, nguoi [{id, phan {tên: {so, ds}}, ghi}]}"""
+    """?ky=ngay|tuan|thang|quy|nam &ngay= → {ky, tu, den, sau, nay, het, ghi, nguoi [{id, phan {tên: {so, ds}}, ghi}]}"""
     db, q, het = x.db, x.q, x.co('xem_het')
     ky, tu, den, sau = khoang(q.get('ky'), q.get('ngay'))
     dk, a = ('1', []) if het else ('id=?', [x.user['id']])

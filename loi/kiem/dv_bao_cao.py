@@ -47,7 +47,7 @@ def kiem(t):
     r = a.post('dv/bc-nguoi', ky='ngay', ngay=nay, nd='Đã gặp khách', user_id=B, id=B)
     ok('ghi nhận xét chỉ vào phần của mình', r[0] == 200 and [n['ghi'] for n in xem(a)['nguoi']] == ['Đã gặp khách'] and next(n for n in xem()['nguoi'] if n['id'] == B)['ghi'] == '' and 'Đã gặp khách' not in str(xem(b)) and t.sql('SELECT COUNT(*) FROM dv_bc_ghi')[0][0] == 1)
     ok('nhận xét ngày và tuần tách nhau', xem(a, ky='tuan')['nguoi'][0]['ghi'] == '')
-    ok('kỳ chưa tới, quá cũ, quá dài, kỳ lạ thì báo', [a.post('dv/bc-nguoi', **(dict(ky='ngay', ngay=nay, nd='x') | k))[0] for k in (dict(ngay=ng(1)), dict(ngay=ng(-60)), dict(nd='x' * 2001), dict(ky='nam'), dict(ngay='2026-13-01'))] == [400] * 5)
+    ok('kỳ chưa tới, quá cũ, quá dài, kỳ lạ thì báo', [a.post('dv/bc-nguoi', **(dict(ky='ngay', ngay=nay, nd='x') | k))[0] for k in (dict(ngay=ng(1)), dict(ngay=ng(-60)), dict(nd='x' * 2001), dict(ky='la'), dict(ngay='2026-13-01'))] == [400] * 5)
     a.post('dv/bc-nguoi', ky='ngay', ngay=nay, nd='')
     ok('xóa trắng nhận xét thì bỏ dòng', t.sql('SELECT COUNT(*) FROM dv_bc_ghi')[0][0] == 0)
     vai(A, 'ke_toan')

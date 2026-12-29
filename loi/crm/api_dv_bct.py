@@ -10,7 +10,7 @@ def xem(x):
 
 @route('GET', '/api/dv/bct/ban', quyen='xem_het')
 def ban(x):
-    return dv_bct.ban(x.db, x.q.get('id'), x.q.get('lan'))
+    return dv_bct.ban(x.db, dv_bct.mo(x, x.q.get('id'))['id'], x.q.get('lan'))
 
 
 @route('POST', '/api/dv/bct/soan', quyen='hm_giao')

@@ -26,7 +26,7 @@ def _ten_tuan(tu):
     return f'Tuần {R._ngay(tu)} đến {R._ngay(cong_ngay(tu, 6))}'
 
 
-def phan(thang):
+def phan(thang, nd=None):
     goc = {p[0]: p for p in R.PHAN}
     ds = [goc['mo'], goc['so']]
     for t in cac_tuan(thang):
@@ -49,7 +49,7 @@ def _ten(thang):
     return f'tháng {int(thang[5:])}/{thang[:4]}'
 
 
-R.KY[7] = dict(soan=soan, phan=phan, ten=_ten, viet=lambda thang, lay, nd: R.viet_khoi(f'Báo cáo {_ten(thang)}', lay, nd, phan(thang)))
+R.KY['thang'] = dict(soan=lambda db, thang, hop: soan(db, thang), phan=phan, ten=_ten, viet=lambda db, thang, lay, nd: R.viet_khoi(f'Báo cáo {_ten(thang)}', lay, nd, phan(thang)))
 
 
 # ---------- Đọc, soạn ----------
@@ -63,10 +63,14 @@ def _thang(v):
 def xem(x, thang):
     """Như dv_bct.xem, thêm thang, da_gui, và thu {to, cc} cho người lập kế hoạch."""
     t = _thang(thang)
-    kq = {'thang': t, 'nay': hom_nay(), 'tuan': cac_tuan(t)} | R.xem_ky(x, t)
+    return kem_thu(x, {'thang': t, 'nay': hom_nay(), 'tuan': cac_tuan(t)} | R.xem_ky(x, t), f'[{nhan.TEN}] Báo cáo {_ten(t)}')
+
+
+def kem_thu(x, kq, tieu):
+    """Thêm phần gửi thư vào một báo cáo. tieu: đầu tiêu đề thư."""
     kq['da_gui'] = rows(x.db.execute('SELECT lan,ngay,boi FROM dv_bct_gui WHERE bct_id=? ORDER BY lan DESC', (kq['bc']['id'],))) if kq['bc'] else []
     if x.co('hm_giao'):
-        kq |= {'thu': thu(x.db), 'tieu_de': f"[{nhan.TEN}] Báo cáo {_ten(t)}, {R.du_an.D['ten']}"}
+        kq |= {'thu': thu(x.db), 'tieu_de': f"{tieu}, {R.du_an.D['ten']}"}
     return kq
 
 
@@ -107,9 +111,9 @@ def luu_thu(x, b):
 
 def da_gui(x, b):
     """{id, lan, ngay}: ghi lại là người dùng đã tự gửi bản duyệt này."""
-    bc = R._lay(x.db, b.get('id'))
-    if len(bc['tuan']) != 7:
-        raise Loi('Chỉ báo cáo tháng mới ghi đã gửi')
+    bc = R.mo(x, b.get('id'))
+    if R.loai_ky(bc['tuan']) == 'tuan':
+        raise Loi('Chỉ báo cáo tháng, quý, năm, cả hợp đồng mới ghi đã gửi')
     lan, ngay = doc_int(b.get('lan'), 'Lần duyệt'), doc_ngay(b.get('ngay') or hom_nay(), 'Ngày gửi')
     ban = R.ban(x.db, bc['id'], lan)
     if ngay > hom_nay() or ngay < ban['luc'][:10]:
