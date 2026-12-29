@@ -1,0 +1,36 @@
+[
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "th-3012-luoi-ban-hang",
+  "luc": "2026-12-30T00:31",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "duyet": [
+   "YC-116"
+  ],
+  "hoi": "Đợt 1 tái cấu trúc, phần bán hàng và Msmile: viết phép kiểm cho 15 đường ghi chưa lần nào được gọi thành công khi chạy kiểm.",
+  "ket_qua": "GIAO VIỆC: chỉ thêm bài kiểm, không sửa mã đang chạy. Lõi, viết ở tệp mới loi/kiem/luoi_ban_ghi.py: /api/tuy_chon, /api/chat/cai/page, /api/mkt/dang/gui, /api/mkt/dang/lui, /api/mkt/bai/xoa, /api/mkt/nghien_cuu/xoa, /api/mkt/camp/xoa, /api/media/mau/bo, /api/media/kq/gop/bo. Msmile, viết ở tệp mới du_an/msmile/kiem/kiem_luoi_ghi.py: /api/camp/lap, /api/camp/sua, /api/camp/xoa, /api/camp/duyet, /api/nap_ads, /api/ads/phan_tich/ten_page. Mỗi đường thử: làm đúng rồi đọc lại, người không có quyền, dữ liệu sai, bấm hai lần, bị chặn thì dữ liệu còn nguyên. Xong khi cố ý phá mã mà bài kiểm báo hỏng. Không đụng loi/crm, loi/web, trung_tam. Không gọi ra ngoài: khóa Pancake và Facebook dùng máy giả như loi/kiem/chat.py. Mẫu viết: loi/kiem/luoi_ban.py, du_an/msmile/kiem/kiem_luoi.py. Thấy lỗi thật thì ghi vào van_de rồi hỏi, không tự sửa.",
+  "van_de": "Bài kiểm có nhắc tới các đường này nhưng chỉ thử lượt bị từ chối, sửa hỏng thì không ai biết.",
+  "loai_vd": "kiem",
+  "giai_phap": "Viết bài thử cả lượt làm đúng, rồi phá thử mã để chắc bài bắt được lỗi.",
+  "tien_trinh": [
+   {
+    "ten": "Phiên qt giao việc",
+    "luc": "2026-12-30T00:31"
+   },
+   {
+    "ten": "Viết phép kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/th-luoi-ban-hang"
+ }
+]
