@@ -81,6 +81,7 @@ MAN = {
     'ho-so-toi': ('Hồ sơ của tôi', 'Thông tin làm việc, phòng ban và hợp đồng của bạn.', 'nguoi', 'the', '#7a5bd0'),
     'du-an': ('Dự án', 'Các dự án đang chạy, mở thêm hoặc tạm dừng dự án.', 'hop', 'the', '#2f7de1'),
     'khach-thue': ('Khách thuê phần mềm', 'Công ty đang thuê CRM: gói, hạn dùng, tên miền và tình trạng.', 'hop', 'bang', '#7a5bd0'),
+    'gioi-thieu': ('Đối tác giới thiệu', 'Cộng tác viên giới thiệu khách: hợp đồng, khách, hoa hồng và tình trạng chi trả.', 'hai_ben', 'bang', '#1f9d6b'),
     'nhan-su': ('Tài khoản', 'Ai được vào dự án nào, giữ vai gì.', 'khoa', 'bang', '#5b6f8c'),
     'cai-dat-ht': ('Cài đặt hệ thống', 'Thông báo, bảo mật và sao lưu cho cả công ty.', 'caidat', 'the', '#5b6f8c'),
     'gui-tb': ('Gửi thông báo, giao việc', 'Gửi tin, giao việc và theo dõi ai đã nhận, đã xem, đã làm xong.', 'loa', 'chat', '#7a5bd0'),

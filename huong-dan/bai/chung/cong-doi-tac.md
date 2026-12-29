@@ -35,7 +35,7 @@ cong | [[Tắt cổng của cả công ty]] | Chỉ Chủ hệ thống thấy n�
 tien | [[Cho khách xem số tiền trong hợp đồng]] | Bình thường để trống.
 :::
 
-1. Chủ hệ thống bấm [[Bật cổng đối tác]]. Việc này áp dụng cho mọi dự án dịch vụ.
+1. Chủ hệ thống bấm [[Bật cổng đối tác]]. Việc này áp dụng cho mọi dự án dịch vụ và cả [đối tác giới thiệu khách](doi-tac-gioi-thieu).
 2. Chia những mục khách cần xem, theo phần dưới.
 3. Bấm [[Xem như khách]], đọc hết một lượt.
 4. Bấm [[Tạo link mời]], rồi [[Chép link]] và tự gửi cho đúng người đó. CRM không tự gửi.

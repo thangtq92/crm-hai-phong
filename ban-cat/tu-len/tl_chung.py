@@ -25,6 +25,7 @@ TU = NHA + '/tu-dong'  # có tệp này là đang bật tự đưa lên, có ch�
 HOI = (('quyền, đăng nhập', ('loi/crm/*quyen*.py', 'trung_tam/tai_khoan.py', 'trung_tam/doi_tac*.py', 'trung_tam/api_doi_tac.py', 'trung_tam/so_yeu_cau.py', 'trung_tam/len_ban.py')),
        ('lương', ('trung_tam/ns_luong*.py',)),
        ('gói bán, khách thuê', ('trung_tam/goi_*.py', 'trung_tam/khach_thue.py')),
+       ('hoa hồng đối tác', ('trung_tam/gioi_thieu.py', 'trung_tam/gt_*.py', 'trung_tam/api_gioi_thieu.py')),
        ('chặn truy cập, bảo mật', ('trung_tam/cua_vao.py', 'trung_tam/api_cua_vao.py', 'trung_tam/an_ninh.py', 'chay.py')),
        ('tiền quảng cáo', ('du_an/*/fb_*.py',)))
 

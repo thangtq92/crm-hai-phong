@@ -16,6 +16,7 @@ from .nen import Loi, bay_gio, chen, ghi, nhat_ky, one, rows
 GIU, TOI_DA = 72, 30  # giờ không dùng thì phải đăng nhập lại; số ngày dùng đều vẫn phải đăng nhập lại
 NHIP = {'xem': (240, 300), 'bam': (60, 300), 'moi': (30, 300)}  # số lượt tối đa trong số giây: đọc, bấm (mỗi tài khoản); thử link mời (mỗi máy)
 _nhip, _khoa_nhip = {}, threading.Lock()
+GT = 0  # dt_noi.du_an_id, dt_moi.du_an_id của đối tác giới thiệu (gt_cong.py): không thuộc dự án nào, nên mọi câu nối bảng du_an ở tệp này tự bỏ qua họ
 
 
 def khoi_tao():
@@ -103,7 +104,7 @@ def vao(x):
     u = tim(ten)
     if not dung_mk(x, ten, x.body.get('mat_khau'), u):
         raise Loi('Tên đăng nhập hoặc mật khẩu chưa đúng', 401)
-    if not du_an_cua(u['id']):
+    if not du_an_cua(u['id']) and not la_gt(u['id']):
         raise Loi('Bạn chưa được mở dự án nào. Liên hệ người phụ trách dự án phía ' + _cong_ty(), 403)
     nhat_ky(None, 'Đối tác đăng nhập', f"{u['ten']}, từ máy {x.ip}")
     moi = nen.bam_mk(str(x.body['mat_khau'])[:200]) if nen.mk_can_doi(u['mk']) else u['mk']  # dạng băm cũ thì đổi sang dạng mới, như của nhân viên
@@ -137,6 +138,11 @@ def _cong_ty():
 
 def du_an_cua(tk_id):
     return [{'ma': r['ma'], 'ten': r['ten']} for r in rows(nen.db().execute("SELECT d.ma,d.ten FROM dt_noi n JOIN du_an d ON d.id=n.du_an_id WHERE n.tk_id=? AND n.bo='' AND d.bat=1 ORDER BY d.thu_tu,d.id", (tk_id,)))]
+
+
+def la_gt(tk_id):
+    """Người này có phải đối tác giới thiệu đang mở quyền không."""
+    return bool(nen.db().execute("SELECT 1 FROM dt_noi WHERE tk_id=? AND du_an_id=? AND bo=''", (tk_id, GT)).fetchone())
 
 
 def _noi(tk_id, ma):
