@@ -121,6 +121,7 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
   - `POST thu-hoi` gỡ cho cả phòng (người gửi, trưởng nhóm). `POST xoa` chỉ ẩn ở phía mình (bảng `tc_an`), có việc mình chưa xong thì 400. Hai đường trả `{ds, phong, so}`, `thu-hoi` thêm `tin`.
   - `POST ghim {id, co}` → `{phong}`, tối đa 5 tin một phòng. Mỗi phòng trả về có `tin_ghim: [{id, tk_id, kieu, nd, luc, anh, boi}]`, mới ghim đứng đầu.
   - Tin đã xóa ở phía mình trả `an: 1`, tin có trước lúc vào nhóm trả `an: 2`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
+- `POST gui` nhận thêm `tu` (không bắt buộc): mã người đã soạn tin. Khác người đang đăng nhập thì 409, để tin chờ gửi của người trước không thành tin của người vừa đăng nhập ở thẻ khác.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
 - `tc_phong.ngoai` (0 nội bộ, để dành cho phòng có người ngoài công ty) hiện luôn là 0, chưa đường nào mở. `chuyen` từ nội bộ sang phòng `ngoai` khác 0 bị 409 khi thiếu `ra_ngoai: true` (`trao_doi_ngoai.py`).
 - Gửi tin: trả lời người gửi trước, đánh thức máy khác và báo chuông sau (`x.sau`, `trao_doi_bao.py`, `trao_doi_chuong.py`).

@@ -41,7 +41,7 @@
     t.cho = 'dang'; veLai();
     try {
       if (typeof t.than.anh === 'function') { t.than.anh = await t.than.anh(); luuCho(); }
-      const r = await NB.goi('gui', t.than, 20000); lan = 0; xong(t.khoa); NB.nhanTin([r.tin]); t.roi?.(); return true;
+      const r = await NB.goi('gui', { ...t.than, tu: t.tk_id }, 20000); lan = 0; xong(t.khoa); NB.nhanTin([r.tin]); t.roi?.(); return true;
     } catch (e) {
       if (!cho.has(t.khoa)) return true;
       const cho_ = e.mang || e.ngat; /* mất mạng, hoặc máy chủ đang mở lại: khóa cũ nên gửi lại không thành hai tin */
