@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 
+import viet
+
 DAY = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.dirname(DAY)
 dem = [0, 0]
@@ -90,6 +92,45 @@ def main():
         dat('chỉ chương đang đọc mở sẵn', len(re.findall(r'class="nhanh"[^>]* open', cay)) == 1 and cay.count('aria-current') == 1)
         with open(os.path.join(nb, 'chia-khach-cu.html'), encoding='utf-8') as f:
             dat('hai bản cùng một số bài', re.search(r'so-bai">([\d.]+)', s)[1] == re.search(r'so-bai">([\d.]+)', f.read())[1])
+        # Số mục trong bài: 1.2.1, 1.2.2... liền nhau, khớp giữa thân bài, cây mục lục và hàng nút trên điện thoại, ở cả ba bản
+        cap = r'<a href="#([^"]+)"><i>([\d.]+)</i> <span>(.*?)</span></a>'
+        chung = {}
+        for ban in (ck, tc, nb):
+            for x in sorted(y for y in os.listdir(ban) if y.endswith('.html') and y != 'index.html'):
+                with open(os.path.join(ban, x), encoding='utf-8') as f:
+                    s = f.read()
+                ten, so_bai = f'{os.path.basename(ban)}/{x}: ', re.search(r'so-bai">([\d.]+)<', s)[1]
+                than = s[s.index('<article>'):s.index('</article>')]
+                muc = re.findall(r'<h2 id="([^"]+)"><i class="so-muc">([\d.]+)</i> <span>(.*?)</span></h2>', than)
+                dat(ten + 'mục nào cũng có số, liền nhau từ 1', len(muc) == than.count('<h2') and [m[1] for m in muc] == [f'{so_bai}.{i}' for i in range(1, len(muc) + 1)], str(muc))
+                dat(ten + 'neo không trùng', len({m[0] for m in muc}) == len(muc))
+                ben = re.findall(cap, s[s.index('<nav class="ben"'):s.index('<main')])
+                dat(ten + 'mục lục khớp thân bài', ben == (muc if len(muc) > 1 else []), str(ben))
+                nut = re.findall(cap, s[s.index('<main'):s.index('<article>')])
+                dat(ten + 'hàng nút trong bài khớp thân bài', nut == (muc if len(muc) > 2 else []), str(nut))
+                dat(ten + 'số giống bản khác', chung.setdefault(x, muc) == muc)
+                f = os.path.join(hd, 'bai', 'rieng' if x == 'bai-rieng.html' else 'chung', x[:-5] + '.md')
+                with open(f, encoding='utf-8') as g:
+                    tieu = re.findall(r'^## (.+)$', g.read(), re.M)
+                dat(ten + 'neo vẫn tính từ tên mục, số không gõ trong bài', [m[0] for m in muc] == [viet.khoa(y) for y in tieu] and not any(re.match(r'\d+\.\d+', y) for y in tieu))
+        dat('có đủ bài để kiểm số mục', sum(map(len, chung.values())) > 200)
+        # Đổi thứ tự hai bài thì số mục tự đổi theo
+        f = os.path.join(hd, 'muc-luc.json')
+        with open(f, encoding='utf-8') as g:
+            goc = g.read()
+        c = json.loads(goc)
+        dau = c['nhom'][0]['chuong'][0]['bai']
+        dau[0], dau[1] = dau[1], dau[0]
+        with open(f, 'w', encoding='utf-8') as g:
+            json.dump(c, g, ensure_ascii=False)
+        chay()
+        for i, x in enumerate(dau[:2], 1):
+            with open(os.path.join(ck, x + '.html'), encoding='utf-8') as g:
+                so = re.findall(r'so-muc">([\d.]+)<', g.read())
+            dat(f'đổi thứ tự bài thì số mục đổi theo: {x}', so and so == [f'1.{i}.{j}' for j in range(1, len(so) + 1)], str(so))
+        with open(f, 'w', encoding='utf-8') as g:
+            g.write(goc)
+        chay()
         dat('nhóm không có bài công khai thì không hiện', 'Riêng từng dự án' not in cay)
 
         bai = 'huong-dan/bai/chung/chia-khach-cu.md'
