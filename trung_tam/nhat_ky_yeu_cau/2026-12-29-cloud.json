@@ -1084,7 +1084,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-vai-tro-marketing",
   "luc": "2026-12-29T12:10",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Cho phép tạo vai trò chỉ có màn marketing, không kèm Dashboard.",
   "ket_qua": "Lưu được vai trò chỉ có màn marketing. Thử bằng trình duyệt trên An Cung và Msmile, khổ máy tính và điện thoại, vào đúng màn, không lỗi.",
   "loai_vd": "quyen",
@@ -1096,8 +1096,8 @@
     "luc": "2026-12-29T12:16"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính, chủ dự án xác nhận",
+    "luc": "2026-12-29T15:29"
    }
   ],
   "tham_chieu": [
@@ -1105,7 +1105,8 @@
     "ten": "loi/crm/quyen.py"
    }
   ],
-  "ban": "4.0"
+  "ban": "4.0",
+  "xong_luc": "2026-12-29T15:29"
  },
  {
   "phien": "Cloud 29/12",
@@ -1116,7 +1117,7 @@
   "nhom": "golive",
   "id": "cloud-2912-day-het",
   "luc": "2026-12-29T12:26",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Đẩy hết lên đi.",
   "ket_qua": "Rà mọi nhánh, còn sót phần dùng CRM bằng bàn phím. Đã ghép vào bản 4.1, mở hết màn An Cung và Msmile không lỗi.",
   "loai_vd": "cho",
@@ -1128,8 +1129,8 @@
     "luc": "2026-12-29T12:28"
    },
    {
-    "ten": "Lên trang chính",
-    "luc": ""
+    "ten": "Lên trang chính, chủ dự án xác nhận",
+    "luc": "2026-12-29T15:29"
    }
   ],
   "tham_chieu": [
@@ -1137,6 +1138,7 @@
     "ten": "loi/web/js/core.js"
    }
   ],
-  "ban": "4.1"
+  "ban": "4.1",
+  "xong_luc": "2026-12-29T15:29"
  }
 ]
