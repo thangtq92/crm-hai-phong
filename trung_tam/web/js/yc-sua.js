@@ -10,7 +10,7 @@ const ycSoan = async (ten, r) => {
   await App.viecChung(); let anh;
   return App.modal({ tieuDe: r ? `Sửa ${r.ma}` : 'Thêm yêu cầu', nut: r ? 'Lưu' : 'Thêm', huongDan: 'so-yeu-cau', keo: true, than: html`
     ${o('Cần Claude làm gì', html`<textarea name="hoi" rows="6" maxlength="2000" required>${r ? r.hoi : ''}</textarea>`, { bat: true, ca: true, goi: r?.tt === 'gui' ? 'Việc này đã gửi Claude. Sửa chữ thì nó về lại ô Chờ gọi Claude để gửi lại.' : 'Ghi rõ màn nào, muốn khác hiện nay ở chỗ nào.' })}${ycMucChon(ten, r ? r.uu : 3)}
-    ${r ? '' : html`<div data-them></div><label class="yc-duyet-luon"><input type="checkbox" name="duyet" checked> Duyệt luôn, đưa vào ô Chờ gọi Claude</label>`}`,
+    ${r ? '' : html`<div class="yc-them" data-them></div><label class="yc-duyet-luon"><input type="checkbox" name="duyet" checked> Duyệt luôn, đưa vào ô Chờ gọi Claude</label>`}`,
     mo: h => { if (!r) anh = App.VC.oTep($('[data-them]', h), { anh: 10, link: 0, duong: YCA }); },
     luu: async f => {
       const chung = { hoi: f.hoi, uu: +f.uu };

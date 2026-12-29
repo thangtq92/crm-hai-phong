@@ -10,6 +10,7 @@ Cần hỏi: không
 
 **Đã sửa lỗi**
 - Báo lỗi và tên hộp thoại nay được trình đọc màn hình đọc lên.
+- Kiểu của Sổ yêu cầu và Phòng Claude nằm nhầm trong phần tải lúc mở Trung tâm, nay chỉ tải khi mở đúng màn đó.
 
 **Lỗi phát hiện, chưa sửa**
 - Không có.

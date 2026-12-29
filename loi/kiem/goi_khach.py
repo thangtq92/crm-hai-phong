@@ -42,7 +42,7 @@ def kiem(t):
     if not node:
         return print('  Bảng chọn cách gọi: CHƯA thử phần trên màn, máy này không có Node')
     dau, bang = core[:core.index('/* Bắt trước dòng')], re.search(r'\n  (bangGoi\(.*?\n  \}),', core, re.S)[1]
-    r = subprocess.run([node, '-'], input=dau + "const icon = k => '';" + THU.replace('/*BANG*/', bang), capture_output=True, text=True, encoding='utf-8', timeout=60)
+    r = subprocess.run([node, '-'], input='const document = {}, addEventListener = () => {};' + dau + "const icon = k => '';" + THU.replace('/*BANG*/', bang), capture_output=True, text=True, encoding='utf-8', timeout=60)
     ok('chạy được mã trên màn', r.returncode == 0, r.stderr[-500:])
     k = json.loads(r.stdout) if r.returncode == 0 else {}
     if not k:

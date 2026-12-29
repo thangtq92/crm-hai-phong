@@ -103,7 +103,7 @@ IP = '203.0.113.5'
 MAN = r"""
 const vm = require('vm'), [ma, core] = JSON.parse(require('fs').readFileSync(0, 'utf8')), goi = [], hop = [];
 let man, menu; const S = { san_sang: true, may: {}, dem: {}, linh_vuc: [], mo_hinh: [], tong: 2, ds: [{ id: 1, tt: 'chay', ten: 'A', kich_hoat: false }, { id: 2, tt: 'hong', ten: 'B' }].map(k => ({ mien: 'a.b', het_han: '2027-01-01', con: 9, so_nguoi: 1, tinh_nang: [], ...k })), tinh_nang: [] };
-const chu = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x)), w = { html: chu, icon: () => '', ve() { }, on() { }, trong: () => '', phanTrang: () => '', o: () => '', fmt: { so: String }, Tam: { nhom: () => '' }, $: () => null, setTimeout() { }, clearTimeout() { }, window: {}, URLSearchParams, chon: () => '',
+const chu = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x)), w = { document: {}, html: chu, icon: () => '', ve() { }, on() { }, trong: () => '', phanTrang: () => '', o: () => '', fmt: { so: String }, Tam: { nhom: () => '' }, $: () => null, setTimeout() { }, clearTimeout() { }, window: {}, URLSearchParams, chon: () => '',
   api: { get: async () => S, post: async (d, b) => { goi.push([d.split('/').pop(), b.viec || '']); return { link: 'LINK-' + b.id }; } } };
 w.App = vm.runInNewContext('({' + core.match(/async lam\(nut, fn, xong\) \{[\s\S]*?\n  \},/)[0] + '})', w);
 Object.assign(w.App, { page: (i, x) => { man = x; }, menu: (b, ds) => { menu = ds; }, modal: x => { hop.push(x.than); return {}; }, toast() { }, lamMoi() { } });
