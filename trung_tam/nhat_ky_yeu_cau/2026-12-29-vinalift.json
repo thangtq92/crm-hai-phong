@@ -616,5 +616,36 @@
    }
   ],
   "ma": "viec/lc-dau-vao-doi"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-avatar-doi",
+  "luc": "2026-12-29T22:49",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Mỗi thành viên cần có avatar đẹp và dễ nhận diện, luôn tươi cười xử lý công việc.",
+  "ket_qua": "Trưởng dự án và 9 agent có gương mặt vẽ riêng, tươi cười, chớp mắt và cử động nhẹ, hiện ở mọi chỗ có tên agent trong Phòng Lập Trình.",
+  "loai_vd": "gioi_han",
+  "van_de": "Trong phòng 3D người rất nhỏ nên khó thấy nét mặt.",
+  "giai_phap": "Đặt gương mặt vào nhãn trên đầu từng người, thêm hàng Gặp cả đội với hình lớn.",
+  "tien_trinh": [
+   {
+    "ten": "Vẽ mười gương mặt",
+    "luc": "2026-12-29T22:52"
+   },
+   {
+    "ten": "Đưa vào màn, kiểm",
+    "luc": "2026-12-29T22:57"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/lc-avatar-doi"
  }
 ]

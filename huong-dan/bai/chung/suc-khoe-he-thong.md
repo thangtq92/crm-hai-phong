@@ -364,6 +364,8 @@ Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
+
 Bên dưới có ba phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], và bảng [[Việc của từng agent]]. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
 
 ### Đầu vào cho đội
@@ -371,7 +373,7 @@ Bên dưới có ba phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp ch�
 Sổ yêu cầu, Lộ trình và Cấu trúc mã nằm chung trong Phòng Lập Trình, mỗi phần một thẻ ở đầu màn. Thẻ [[Đầu vào]] gom việc chưa xong của cả ba, mỗi việc một dòng:
 
 - [[Sẵn sàng giao]]: việc bạn đã duyệt. [[Chờ bạn duyệt]]: bấm [[Duyệt]] ngay tại dòng. [[Từ cấu trúc mã]]: các đợt dọn mã máy đề xuất.
-- [[Đội đề xuất]]: số trong vòng tròn là số của agent, theo thứ tự làm. Dưới đó ghi cỡ việc và vì sao. Máy đoán theo chữ trong câu nên có thể lệch, trưởng dự án đổi được.
+- [[Đội đề xuất]]: gương mặt các agent, theo thứ tự làm. Rê chuột vào để xem số và tên. Dưới đó ghi cỡ việc và vì sao. Máy đoán theo chữ trong câu nên có thể lệch, trưởng dự án đổi được.
 - [[Phần mã liên quan]]: câu nhắc tên chức năng nào thì hiện chức năng đó và số tệp nó chạy qua.
 - Dòng đỏ "Phải hỏi bạn trước khi đưa lên" là việc có chữ về giá, lương, quyền hoặc xóa dữ liệu.
 
