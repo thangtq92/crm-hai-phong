@@ -22,5 +22,38 @@
    }
   ],
   "ma": "viec/cloud-code-chung"
+ },
+ {
+  "id": "code-chung-2912-chuyen-tri-thuc",
+  "luc": "2026-12-29T21:37",
+  "xong_luc": "2026-12-29T21:37",
+  "phien": "Cloud 29/12, code chung",
+  "kieu": "hoi",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Tài khoản mail [đã bỏ] cá nhân gói Ultra đã thêm vào tổ chức công ty, giờ có thể chia sẻ tri thức cũ trong tổ chức được không?",
+  "ket_qua": "Được, nhưng không tự động: phải chuyển dữ liệu cá nhân sang tổ chức, rồi chia sẻ từng dự án.",
+  "van_de": "Chuyển xong thì tài khoản cá nhân đóng hẳn, không quay lại được, một số thứ không đi theo.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Tải bản sao trước. Chỉ cần vài dự án thì tạo lại trong tổ chức và giữ tài khoản cá nhân.",
+  "tien_trinh": [
+   {
+    "ten": "Tra tài liệu Claude, trả lời",
+    "luc": "2026-12-29T21:37"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Chuyển tài khoản cá nhân vào tổ chức",
+    "link": "https://support.claude.com/en/articles/9267400-move-your-personal-claude-account-to-a-team-or-enterprise-organization"
+   },
+   {
+    "ten": "Chia sẻ dự án",
+    "link": "https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing"
+   }
+  ]
  }
 ]
