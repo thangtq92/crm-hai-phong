@@ -294,7 +294,7 @@ Nhân viên nói CRM hỏng thì hỏi ba điều: đang ở màn nào, lúc m�
 1. Kéo xuống cuối màn Sổ lỗi, ở khối [[Khóa xem từ xa]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
 2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
 
-Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
+Khóa chỉ đọc lỗi, tốc độ, CPU, RAM. Không đọc được khách, đơn, nhân sự và không sửa được gì. Có khóa đúng thì Claude trên cloud xem được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày. Nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]], khóa cũ hỏng ngay. Chỉ người duyệt bản mới thấy khối này.
 
 :::do
 Câu kết luận đầu màn màu xanh, không còn việc cần làm, Sổ lỗi không còn lỗi nào nhiều người gặp.
@@ -325,7 +325,7 @@ Không muốn chép lệnh thì tạo khóa để Claude trên cloud tự lấy 
 1. Ở ngăn [[Chờ gọi Claude]] kéo xuống cuối, tại khối [[Khóa đọc yêu cầu]] bấm [[Tạo khóa]], nhập mật khẩu của bạn.
 2. Bấm [[Chép khóa]] rồi dán vào ô bảo mật Claude mở ra. Đừng dán vào chat.
 
-Từ đó bạn chỉ cần duyệt việc rồi nhắn Claude vào lấy. Khóa chỉ đọc được việc đã duyệt và ảnh của các việc đó, nên đừng để số điện thoại hay tên khách trong ảnh. Việc chờ duyệt, lưu tạm, loại trừ thì không đọc được. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
+Từ đó bạn chỉ cần duyệt việc rồi nhắn Claude vào lấy. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa chỉ đọc được việc đã duyệt và ảnh của các việc đó, nên đừng để số điện thoại hay tên khách trong ảnh. Việc chờ duyệt, lưu tạm, loại trừ thì không đọc được. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
 Câu và ảnh đã duyệt giữ nguyên như lúc duyệt. Ai sửa câu đó trong tài liệu thì nó thành mục mới, phải duyệt lại. Loại nhầm thì mở ô [[Loại trừ]], bấm [[Lấy lại]].
 

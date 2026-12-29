@@ -496,5 +496,63 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-doi-agent",
+  "luc": "2026-12-29T20:33",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Lập đội agent phát triển chuyên nghiệp: cấu trúc, nghiệp vụ, thiết kế, trải nghiệm, lập trình, kiểm thử, đưa lên, bảo mật, kèm sơ đồ để duyệt.",
+  "ket_qua": "Đội 9 agent và lệnh giao việc cho cả đội, hai cổng duyệt. Sơ đồ được duyệt 21:45.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên đang mở không nhận agent mới thêm vào kho, phải mở phiên mới mới gọi được theo tên.",
+  "giai_phap": "Lần chạy thử giao cho agent chung đọc đúng bản mô tả vai.",
+  "tien_trinh": [
+   {
+    "ten": "Vẽ sơ đồ, viết 9 vai",
+    "luc": "2026-12-29T20:36"
+   },
+   {
+    "ten": "Chủ dự án duyệt",
+    "luc": "2026-12-29T21:45"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/doi-ky-thuat"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-loi-doc-cloud",
+  "luc": "2026-12-29T21:45",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Dùng hết trên cloud: chỉ mở lối đọc cho Claude trên cloud vào CRM.",
+  "ket_qua": "Ba đường chỉ đọc qua được cửa CRM khi có đúng khóa còn hạn. Đường khác và đường ghi vẫn chặn.",
+  "loai_vd": "gioi_han",
+  "van_de": "Khóa đọc yêu cầu đã tạo nhưng cửa vào chặn trước khi so khóa.",
+  "giai_phap": "Cửa so khóa ngay với đúng các đường đã khai, chặn tay vẫn có hiệu lực.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm",
+    "luc": "2026-12-29T21:55"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/doi-ky-thuat"
  }
 ]

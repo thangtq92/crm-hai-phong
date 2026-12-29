@@ -8,6 +8,7 @@ from .xem_tu_xa import Khoa
 
 TOI_DA = 100
 DOC = Khoa('yc_tu_xa', 'hpy_', 'Khóa đọc yêu cầu', 60)
+DOC.loi_doc('/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh')
 
 
 def _dang_lam():

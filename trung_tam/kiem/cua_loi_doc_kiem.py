@@ -1,0 +1,53 @@
+"""Kiểm lối chỉ đọc cho phiên Claude trên cloud: đúng khóa thì qua cửa dù đang chặn máy quét và ngoài Việt Nam; sai khóa, sai đường, đường ghi thì vẫn bị chặn.
+Chạy: python -X utf8 -B trung_tam/kiem/cua_loi_doc_kiem.py"""
+import os
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_chung import GOC, May, Nguoi  # noqa: E402
+
+TAM = tempfile.mkdtemp(prefix='cua-loi-doc-')
+DAI = os.path.join(TAM, 'dai.dat')
+with open(os.path.join(TAM, 'bia.txt'), 'w', encoding='ascii') as f:
+    f.write('2|apnic|20261228|2|19830613|20261227|+1000\napnic|*|ipv4|*|2|summary\napnic|VN|ipv4|203.0.113.0|256|20100705|allocated\napnic|CN|ipv4|192.0.2.0|256|20100705|allocated\n')
+r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'dai-viet-nam.py'), os.path.join(TAM, 'bia.txt'), '--ra', DAI, '--thu'], capture_output=True, text=True, encoding='utf-8')
+assert r.returncode == 0, r.stderr
+os.environ |= {'HP_DAI_NUOC': DAI, 'HP_PROXY': '1'}
+VN, XA = '203.0.113.5', '45.9.9.9'
+YC, ANH, LOI = '/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh?ma=x', '/tt/api/so-loi/tu-xa'
+
+
+class Cloud(Nguoi):
+    """Máy cloud ở nước ngoài, tự khai tên curl, đi qua máy chủ web."""
+    def __init__(self, cong, khoa='', ip=XA):
+        super().__init__(cong)
+        self.dau = {'X-Forwarded-For': ip, 'X-Forwarded-Proto': 'https', 'Host': 'crm.thu.vn', 'User-Agent': 'curl/8.5.0', **({'Authorization': 'Bearer ' + khoa} if khoa else {})}
+
+    def goi(self, method, d, body=None, dau=None):
+        return super().goi(method, d, body, {**self.dau, **(dau or {})})
+
+
+with May(8751) as m:
+    kt, chu, ma = m.kt, m.nguoi('chu'), lambda khoa, d, ip=XA, method='GET': Cloud(m.cong, khoa, ip).goi(method, d, {} if method == 'POST' else None)[0]
+    p = os.path.join(m.tam, 'trung-tam', 'crm.db')
+    c = sqlite3.connect(p if os.path.exists(p) else os.path.join(m.tam, 'trung-tam', 'nhan-su.db'), timeout=10, isolation_level=None)
+    c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
+    q = m.nguoi('quyetthang')
+    tao = lambda d: q.post(d, {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']  # noqa: E731
+    hpy, hpx = tao('/tt/api/so-yeu-cau/khoa'), tao('/tt/api/so-loi/khoa')
+    kt('bật chặn máy quét và chặn ngoài Việt Nam', [q.post('/tt/api/cai-dat-ht', {'khoa': k, 'gia_tri': 2})[0] for k in ('chan_may', 'chan_nuoc')] == [200, 200])
+    kt('đúng khóa, đúng đường thì đọc được từ cloud', [ma(hpy, YC), ma(hpx, LOI)] == [200, 200])
+    kt('ảnh không thuộc việc đã duyệt: qua cửa nhưng không trả', ma(hpy, ANH) == 404)
+    kt('không khóa, khóa sai dạng, khóa bịa thì bị chặn ở cửa', [ma(k, d) for k in ('', 'hpy_ngan', 'hpy_' + 'a' * 43, 'hpx_' + 'a' * 43) for d in (YC, ANH, LOI)] == [403] * 12)
+    kt('khóa này không qua được đường của khóa kia', [ma(hpx, YC), ma(hpx, ANH), ma(hpy, LOI)] == [403] * 3)
+    kt('khóa đúng không mở đường nào khác', [ma(hpy, d) for d in ('/', '/admin', '/tt/api/toi', '/tt/api/so-yeu-cau', '/tt/api/so-yeu-cau/khoa', YC + '/', YC + '/khac', '/tt/api/cua-vao')] == [403] * 8)
+    kt('khóa đúng không gửi được lệnh ghi', [ma(hpy, d, method='POST') for d in (YC, ANH, '/tt/api/so-yeu-cau/khoa', '/tt/api/so-yeu-cau/duyet')] == [403] * 4)
+    kt('khóa báo tiến độ và khóa phiên Trợ lý không có lối riêng', [ma('hpn_' + 'a' * 43, '/tt/api/phong-claude/nhip', method='POST'), ma('hpa_' + 'a' * 43, '/vinalift/api/dv/tc/tu-xa')] == [403] * 2)
+    kt('chặn tay một địa chỉ thì khóa đúng cũng không vào', q.post('/tt/api/cua-vao/them', {'loai': 'cam', 'dai': XA, 'ngay': 7, 'ghi': 'thử', 'chac': True})[0] == 200 and ma(hpy, YC) == 403 and ma(hpy, YC, '45.9.8.8') == 200)
+    c.execute("UPDATE rieng SET gia_tri=json_set(gia_tri,'$.het','2026-01-01T00:00:00') WHERE khoa='xem_tu_xa'")
+    kt('khóa hết hạn thì đóng lại', ma(hpx, LOI, '45.9.8.8') == 403)
+    kt('bỏ khóa là đóng ngay', q.post('/tt/api/so-yeu-cau/khoa', {'viec': 'bo', 'mat_khau': m.mk})[0] == 200 and ma(hpy, YC, '45.9.8.8') == 403)
+    c.close()
