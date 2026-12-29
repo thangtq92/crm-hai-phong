@@ -1,0 +1,37 @@
+[
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-quan-ly-khoa",
+  "luc": "2026-12-30T01:19",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Cần một màn riêng quản lý API, token, mã khóa của các loại kết nối vào hệ thống, có hướng dẫn đầy đủ, trực quan, dễ dùng. Cấu trúc lại mã cả dự án để gọi khóa tập trung ở đây. Thông số máy chủ đưa ra cấu hình, không để thẳng trong mã. Liên tục kiểm lại lỗi bảo mật. Xong thì đẩy lên Git và Golive.",
+  "ket_qua": "Đang rà khóa và thông số máy chủ nằm ở đâu, chưa sửa mã.",
+  "van_de": "Khóa đang nằm rải nhiều nơi, mỗi loại một màn. Địa chỉ máy chủ viết thẳng trong mã.",
+  "loai_vd": "",
+  "giai_phap": "Rà đủ trước, gom về một nơi, làm từng phần nhỏ để lùi lại được.",
+  "tien_trinh": [
+   {
+    "ten": "Nhận việc, giữ chỗ nhánh",
+    "luc": "2026-12-30T01:19"
+   },
+   {
+    "ten": "Rà khóa, máy chủ, bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Màn quản lý và nơi gọi chung",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-quan-ly-khoa"
+ }
+]
