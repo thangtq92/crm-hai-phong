@@ -572,7 +572,7 @@ def xem(x):
         c.close()
 
 
-_dang_kiem = threading.Lock()
+_dang_kiem, CHO_DO = threading.Lock(), 8  # giây chờ phép đo cả ổ đĩa khi có người bấm Kiểm lại
 
 
 def _https(c, x):
@@ -591,9 +591,10 @@ def kiem_ngay(x):
         c = mo()
         try:
             with ThreadPoolExecutor(2) as p:  # hai việc đều chờ ổ đĩa
-                a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong)
+                a, b = p.submit(kiem_du_lieu), p.submit(giam_sat.dung_luong, CHO_DO)
                 luu_kiem(c, 'du_lieu', a.result())
-                luu_kiem(c, 'dung_luong', b.result())
+                do = b.result()
+                luu_kiem(c, 'dung_luong', do if do['ngoai'] else do | {'ngoai': doc_kiem(c, 'dung_luong')[1].get('ngoai') or {}})
             giam_sat.soi_ma()
             _https(c, x)
             if not goi_thue.LA_KHACH:  # khách thuê dùng chung một bộ mã, đã đọc ở trang chính

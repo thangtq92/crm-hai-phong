@@ -13,6 +13,7 @@ Cần hỏi: có, bản này cho máy ở nước ngoài qua cửa CRM ở ba đ
 - Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
 
 **Đã sửa lỗi**
+- Bấm Kiểm lại ở Sức khỏe hệ thống có thể treo hơn một phút khi máy đang bận, vì phải chờ đọc cả ổ đĩa. Giờ chờ tối đa 8 giây cho phần này, chưa xong thì hiện số lần trước và đo tiếp ngầm.
 - Nhãn của agent ngồi sát mép phải phòng 3D bị tràn ra ngoài.
 - Khóa đọc yêu cầu tạo rồi mà Claude trên cloud vẫn bị cửa CRM từ chối.
 
