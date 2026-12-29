@@ -80,6 +80,7 @@ bo_kiem.append(('Cổng đối tác: mời, đăng nhập, chỉ thấy phần �
 bo_kiem.append(('Việc chính trong ngày, chỗ vướng', B, r'trung_tam\kiem\viec_ngay_kiem.py', [], 0))
 bo_kiem.append(('Phối hợp, chia sẻ, phản hồi việc', B, r'trung_tam\kiem\viec_phoi_hop_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ', B, r'trung_tam\kiem\trao_doi_kiem.py', [], 0))
+bo_kiem.append(('Chat nội bộ: thẻ xem trước link', B, r'trung_tam\kiem\trao_doi_link_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: ghim, xóa, thu hồi', B, r'trung_tam\kiem\trao_doi_ghim_kiem.py', [], 0))
 bo_kiem.append(('Chat nội bộ: gửi không trùng, thứ tự, trả lời, đang soạn', B, r'trung_tam\kiem\trao_doi_nhanh_kiem.py', [], 0))
 bo_kiem.append(('Máy chủ lên bản mới: trình duyệt tự nối lại, lệnh ghi không gửi lại', B, r'trung_tam\kiem\noi_lai_kiem.py', [], 0))

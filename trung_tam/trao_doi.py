@@ -7,7 +7,7 @@ Tin chỉ người đang ở trong phòng đọc được, Chủ hệ thống c�
 import re
 import unicodedata
 
-from . import nen
+from . import nen, xem_link
 from .nen import Loi, bay_gio, chen, one, rows
 from .trao_doi_bao import can_xem, dang_mo, danh_thuc, dau, ngu, thay  # noqa: F401  phần báo tức thời, nơi khác gọi T.danh_thuc như cũ
 
@@ -89,6 +89,7 @@ def khoi_tao():
                 d.execute('UPDATE tc_tv SET doc_stt=xem_stt')  # trước đây chỉ có số chung cho đã nhận, đã xem
     from . import trao_doi_du_an
     trao_doi_du_an.khoi_tao(d)
+    d.executescript(xem_link.SCHEMA)
     d.execute('CREATE INDEX IF NOT EXISTS tc_viec_phieu ON tc_viec(viec_id) WHERE viec_id IS NOT NULL')
     d.execute('CREATE INDEX IF NOT EXISTS tc_tv_xem ON tc_tv(xem_stt)')
     d.execute('CREATE INDEX IF NOT EXISTS tc_nhac_tk ON tc_nhac(tk_id,tin_id)')
@@ -207,14 +208,14 @@ def xep_tin(ds, uid=0):
             viec[r[0]].setdefault('phoi', []).append(r[1])
         for r in d.execute(f"SELECT w.tin_id,MAX(v.han) FROM tc_viec w JOIN giao_viec v ON v.id=w.viec_id AND v.bo=0 WHERE w.tin_id IN({dau_hoi(viec)}) GROUP BY 1", list(viec)):
             viec[r[0]]['han_phieu'] = r[1]
-    trich = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']})
+    trich, link = _trich(d, uid, {r['trich_id'] for r in ds if r['trich_id']}), xem_link.cua_tin(ds)
     kq = []
     for r in ds:
         i = {k: r[k] for k in ('id', 'tk_id', 'kieu', 'nd', 'luc', 'chuyen', 'sua', 'goc_id', 'ca_nhom', 'khoa', 'stt', 'khan') if r[k]} | {'p': r['phong_id'], 'tk_id': r['tk_id']}
         if r['xoa'] or r['id'] in an:
             i = {k: v for k, v in i.items() if k not in ('nd', 'chuyen', 'sua', 'khoa', 'khan')} | ({'xoa': 1} if r['xoa'] else {}) | ({'an': an[r['id']]} if r['id'] in an else {})
         else:
-            i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec)) if r['id'] in v} | ({'trich': trich[r['trich_id']]} if r['trich_id'] in trich else {})
+            i |= {k: v[r['id']] for k, v in (('anh', anh), ('icon', icon), ('viec', viec), ('lk', link)) if r['id'] in v} | ({'trich': trich[r['trich_id']]} if r['trich_id'] in trich else {})
         kq.append(i | ({'tl': tl[r['id']]} if r['id'] in tl else {}))
     return kq
 

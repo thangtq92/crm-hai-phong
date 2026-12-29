@@ -62,6 +62,8 @@ Rút ngắn thời gian tự đăng xuất có tác dụng ngay với người �
 Văn phòng dùng chung máy: chọn tự đăng xuất sau {{trung_tam/cai_dat_ht.py:CHON[phien_gio][2][0]}} giờ. Mỗi người một máy riêng: để {{trung_tam/cai_dat_ht.py:MAC_DINH[phien_gio]}} giờ như ban đầu là đủ.
 :::
 
+Công tắc [[Xem trước link trong Chat nội bộ]] cũng ở mục này. Bật thì máy chủ mở link nhân viên gửi để lấy tiêu đề, mô tả, ảnh. Tắt thì link gửi sau đó không có thẻ.
+
 ## Chặn truy cập lạ
 
 Cuối mục [[Đăng nhập và bảo mật]] có khung [[Chặn truy cập lạ]]. Khách và nhân viên của mình ở Việt Nam, nên người lạ gõ cửa từ nước khác gần như chắc chắn không phải khách.

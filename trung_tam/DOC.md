@@ -136,6 +136,10 @@ Mọi đường ở `/tt/api/tc/`, ai đăng nhập cũng gọi được, máy c
   - Tin đã xóa ở phía mình trả `an: 1`, tin có trước lúc vào nhóm trả `an: 2`, không có `nd`. Viết câu đọc tin mới thì thêm `T.CON` (có dòng thành viên `v`) hoặc `T.CON_`, và gọi `T.xep_tin(ds, uid)`.
 - `POST gui` nhận thêm `tu` (không bắt buộc): mã người đã soạn tin. Khác người đang đăng nhập thì 409, để tin chờ gửi của người trước không thành tin của người vừa đăng nhập ở thẻ khác.
 - `POST anh` (tệp ảnh, tối đa 1 MB, `?nho=<mã>` cho bản nhỏ) → `{ma}`.
+- Thẻ xem trước link (`trao_doi_link.py`, `xem_link.py`, bảng `tc_link`, `tc_tin_link`): tin có link thì trả thêm `lk: {url, tieu, mo, may, anh?, rong?, cao?}`, chỉ link đầu tiên. `tieu`, `mo` là chữ của trang lạ, chỉ vẽ qua `html```. Tin vừa gửi có thể chưa có `lk`, thẻ tới sau qua `GET cho`.
+  - Link ngoài tải ở luồng nền qua `tai_ngoai.lay`, một người tối đa 10 link mới một phút, vượt mức thì tin vẫn gửi mà không có thẻ. Nhớ 7 ngày, không lấy được thì nhớ 1 ngày. Link cùng tên máy với CRM không gọi ra mạng: bài hướng dẫn lấy từ tệp đã dựng, màn khác chỉ có tên và mô tả chung ở `man_hinh.MAN`, không tên dự án.
+  - `GET link-anh?ma=`: ảnh của thẻ, chỉ người đang ở phòng có tin mang link đó. Ảnh nằm ở thư mục `link-anh` cạnh `crm.db`, không vào bản sao lưu, `don()` xóa cái không còn dùng mỗi ngày.
+  - Tắt: Cài đặt hệ thống > Đăng nhập và bảo mật, khóa `xem_link` của `cai_dat_ht`. Kiểm: `kiem/trao_doi_link_kiem.py`.
 - `tc_phong.ngoai` (0 nội bộ, để dành cho phòng có người ngoài công ty) hiện luôn là 0, chưa đường nào mở. `chuyen` từ nội bộ sang phòng `ngoai` khác 0 bị 409 khi thiếu `ra_ngoai: true` (`trao_doi_ngoai.py`).
 - Gửi tin: trả lời người gửi trước, đánh thức máy khác và báo chuông sau (`x.sau`, `trao_doi_bao.py`, `trao_doi_chuong.py`).
 - Giao diện: `loi/web/js/trao-doi.js` nằm sẵn mọi trang (số chưa đọc, báo tin); `web/js/trao-doi-*.js`, `web/css/trao-doi.css` (tiền tố `cnb-`) chỉ tải khi mở màn hoặc tải sẵn sau vài giây. Các tệp js đó gửi gộp ở `/tt/js/trao-doi-goi.js` (danh sách `CHAT` trong `tep.py`, thêm tệp thì khai vào đó); `GET phong` được hỏi cùng lúc với lượt tải.
