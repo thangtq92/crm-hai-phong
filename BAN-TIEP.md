@@ -1,4 +1,4 @@
-# 6.2: Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
+# 6.3: thêm phép kiểm cho 15 đường ghi dữ liệu; Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
 
 Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
@@ -19,6 +19,7 @@ Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đ�
 - Chat nội bộ hiện tên nút ngay khi rê chuột. Màn Tin nhắn khách không còn báo AI dừng khi AI tắt có chủ ý.
 - Hướng dẫn: mỗi mục trong bài có số thứ tự, giống nhau ở mục lục và trong bài. Link cũ vẫn mở đúng.
 - Các việc đã làm xong từ trước trong Sổ yêu cầu chuyển sang Đã xong.
+- Thêm phép kiểm cho 15 đường ghi dữ liệu trước đây chỉ được thử lượt bị từ chối: xóa bài đăng, xóa camp, bỏ mẫu, lưu khóa Page, lập và duyệt kế hoạch camp, nạp bảng quảng cáo của MSmile. Không đổi gì trên màn.
 
 **Đã sửa lỗi**
 - Bấm ô ngày ở Bảng công, ô Tắt giảm hay Tăng ngân sách ở Tăng, tắt, lên camp không còn bật nhầm menu tài khoản. Sửa luôn vài chỗ cùng kiểu chưa ai báo: biểu mẫu khóa ở Trợ lý chuyên môn, nút Thử lại ở kho POS, nút tìm ở Phân tích Ads.
