@@ -1,0 +1,58 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "loai_vd": "gioi_han",
+  "tham_chieu": [],
+  "ma": "viec/lc-chia-viec",
+  "luc": "2026-12-29T23:59",
+  "id": "lc-2912-chia-viec",
+  "hoi": "Tối ưu agent, thêm thuật toán phân chia việc thông minh, tự đề xuất rồi làm.",
+  "ket_qua": "Có lệnh chia việc tự tính, không gọi AI. Thử trên 39 yêu cầu thật.",
+  "van_de": "Chia việc bằng cảm tính, dễ trùng và giẫm tệp nhau.",
+  "giai_phap": "Tính giá từng cách chia theo số token đã đo, chọn cách rẻ hơn.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử",
+    "luc": "2026-12-29T23:59"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "loai_vd": "gioi_han",
+  "tham_chieu": [],
+  "ma": "viec/lc-chia-viec",
+  "luc": "2026-12-29T23:59",
+  "id": "lc-2912-gop-trung",
+  "hoi": "Yêu cầu nào trùng nhiều thì phải gộp vào xử lý, đừng làm độc lập tốn dung lượng.",
+  "ket_qua": "Lệnh chia việc nhập các yêu cầu trùng ý làm một, cùng chỗ sửa thì gộp cho một người.",
+  "van_de": "YC-100 và YC-113 cùng một ý nhưng nằm thành hai việc.",
+  "giai_phap": "So chữ giữa các yêu cầu, bỏ qua lời mẫu. Khác chữ mà cùng ý thì người giao ghi thêm mã việc trùng.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử",
+    "luc": "2026-12-29T23:59"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]
