@@ -56,6 +56,8 @@ def chon(sua):
             tt |= {x for x in thu if x.startswith('trung_tam/')}
             loi |= {os.path.basename(x)[:-3] for x in thu if x.startswith('loi/kiem/')}
     tt |= {f'trung_tam/{"" if x == "kiem_tra" else "kiem/"}{x}.py' for x in HAY_HONG_TT if ma or x in ('so_yeu_cau_kiem', 'ghi_chu_ban_kiem', 'phong_lap_trinh_kiem')}
+    co_that = {b[1] for k, m in K.danh_sach().items() if k.startswith('trung-tam') for b in m} | set(K.BO_QUA)
+    tt &= co_that  # tệp khung như ns_chung.py nằm chung thư mục nhưng không phải bài kiểm
     if any(t.startswith(('loi/', 'du_an/')) for t in sua):
         loi |= set(HAY_HONG_LOI)
     return tt, loi, chung
@@ -94,7 +96,8 @@ def main():
     bo_qua = sorted(t for t in tt if t in K.BO_QUA)
     ds = [(os.path.basename(t)[:-3], t, [], {}) for t in sorted(tt - set(bo_qua))]
     nhom = sorted({x for ph in K.nhom_loi() for x in ph} & loi)
-    ds += [(f'lõi {ma}: {" ".join(nhom[i::2])}', 'loi/kiem_tra.py', nhom[i::2], {'KIEM_DU_AN': ma}) for ma in ('an-cung', 'msmile') for i in (0, 1) if nhom[i::2]]
+    chung_bo = [x for x in nhom if x not in K.LOI_DO_GIO]
+    ds += [(f'lõi {ma}: {" ".join(p)}', 'loi/kiem_tra.py', p, {'KIEM_DU_AN': ma}) for ma in ('an-cung', 'msmile') for p in (chung_bo[::2], chung_bo[1::2], *([x] for x in nhom if x in K.LOI_DO_GIO)) if p]
     if any(t.startswith('du_an/msmile/') for t in sua):
         ds.append(('đường riêng msmile', 'du_an/msmile/kiem/kiem_luoi.py', [], {}))
     print(f'{len(sua)} tệp khác main, chạy {len(ds)} bộ')
@@ -117,8 +120,8 @@ def main():
         print(f"  {'ĐẠT ' if r[1] else 'HỎNG'} {r[2]:4.0f} giây  {r[0]}" + ('' if r[1] else f': {r[3]}'), flush=True)
         return r
     with ThreadPoolExecutor(K.NHAN) as ex:
-        kq = list(ex.map(lam, [b for b in ds if b[1] not in K.MOT_MINH]))
-    kq += [lam(b) for b in ds if b[1] in K.MOT_MINH]
+        kq = list(ex.map(lam, [b for b in ds if not K.mot_minh(b)]))
+    kq += [lam(b) for b in ds if K.mot_minh(b)]
     for r in kq:
         if not r[1]:
             K.in_hong(r[0], r[3], r[4])
