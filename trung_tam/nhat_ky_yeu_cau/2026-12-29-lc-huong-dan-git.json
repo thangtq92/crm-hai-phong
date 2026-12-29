@@ -8,7 +8,7 @@
   "id": "lc-2912-huong-dan-git",
   "luc": "2026-12-29T22:31",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Viết lại mô tả hướng dẫn trên git để các tài khoản nhân viên code với nhau được dễ dàng. Kho để công khai tạm.",
   "ket_qua": "Có trang README cho người mới, mẫu pull request, CACH-LAM-VIEC xếp lại: cách làm trên cloud lên trước, Windows xuống sau, thêm mục Thêm người mới. Đã quét lịch sử kho: không thấy khóa thật hay tệp dữ liệu khách.",
   "loai_vd": "",
@@ -21,10 +21,38 @@
    },
    {
     "ten": "Gộp vào main",
-    "luc": ""
+    "luc": "2026-12-29T22:44"
    }
   ],
   "tham_chieu": [],
-  "ma": "viec/lc-huong-dan-git"
+  "ma": "viec/lc-huong-dan-git",
+  "xong_luc": "2026-12-29T22:44"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-van-hanh-doi",
+  "luc": "2026-12-29T22:44",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Giờ cho đội Phòng Lập trình vận hành như thế nào hiệu quả.",
+  "ket_qua": "Đề xuất: chọn cỡ đội theo việc, gom việc nhỏ thành một lượt, mỗi lúc một lượt lên Golive, chạy thử bằng nhóm sửa giao diện đang chờ.",
+  "loai_vd": "cho",
+  "van_de": "Màn Phòng Lập Trình chưa hiện agent đang làm thật khi chạy trên cloud, vì đường báo tiến độ còn bị cửa CRM chặn.",
+  "giai_phap": "Chờ chủ dự án chọn chạy thử lượt đầu. Mở đường báo tiến độ là việc riêng, phải duyệt riêng.",
+  "tien_trinh": [
+   {
+    "ten": "Đề xuất cách vận hành",
+    "luc": "2026-12-29T22:44"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": []
  }
 ]
