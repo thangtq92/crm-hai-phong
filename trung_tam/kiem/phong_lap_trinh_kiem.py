@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+import subprocess
 import sys
 import tempfile
 
@@ -37,6 +38,18 @@ with May(8757) as m:
     kt('người giao việc xem được, đủ trưởng dự án và 9 agent', ma == 200 and [v['so'] for v in r['vai']] == list(range(10)), ma)
     tep = {f[:-3] for f in os.listdir(os.path.join(GOC, '.claude', 'agents')) if f.endswith('.md')}
     kt('tên agent trên màn khớp bản mô tả trong .claude/agents', set(vai) - {'truong'} == tep, set(vai) ^ tep)
+    # Kiến thức nạp cho đội: đường dẫn nhắc tới phải có thật, agent nào cũng được chỉ tới bộ tri thức và lệnh tra cứu
+    bo = '.claude/skills/lap-trinh-chuan/'
+    ban = {f'.claude/agents/{x}.md' for x in tep} | {'.claude/commands/doi-ky-thuat.md', 'BAN-DO-MA.md'}
+    thieu = {(b, p) for b in ban for p in re.findall(r'`([\w./-]+/[\w.-]+\.(?:md|py|js)|[A-Z][A-Z-]+\.md)`', doc(b)) if not os.path.exists(os.path.join(GOC, p))}
+    kt('tài liệu và tệp mã giao cho đội đọc đều có trong kho', not thieu, thieu)
+    kt('mỗi agent có phần kiến thức phải nạp và lệnh tra cứu', all(bo + 'references/' in doc(f'.claude/agents/{x}.md') and 'ban-cat/tim_ma.py' in doc(f'.claude/agents/{x}.md') for x in tep))
+    nhom = set(re.findall(r'`(\w+)`', ' '.join(d.rsplit('|', 2)[1] for d in doc('BAN-DO-MA.md').split('## Trung tâm')[0].splitlines() if d.startswith('| ') and 'loi/crm/' in d)))
+    co = {f[:-3] for f in os.listdir(os.path.join(GOC, 'loi', 'kiem'))} | set(re.findall(r'(?m)^def (\w+)\(t\)', doc('loi', 'kiem_tra.py')))
+    kt('nhóm kiểm ghi trong bản đồ mã đều chạy được', len(nhom) > 15 and nhom <= co, nhom - co)
+    tra = lambda *a: subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'ban-cat', 'tim_ma.py'), *a], capture_output=True, text=True, encoding='utf-8', timeout=60)  # noqa: E731
+    r1, r2, r3 = tra('so', 'yeu', 'cau'), tra('trung_tam/yc_duyet.py'), tra('zq' * 9)
+    kt('lệnh tra cứu tìm ra theo nghiệp vụ, theo tệp, và nói thật khi không thấy', 'trung_tam/so_yeu_cau.py' in r1.stdout and 'trung_tam/kiem/yc_duyet_kiem.py' in r2.stdout and [r1.returncode, r2.returncode, r3.returncode] == [0, 0, 1], (r1.stderr + r2.stderr)[-300:])
     kt('mỗi agent nói rõ nhận gì, trả gì, xong là thế nào, không làm gì', all(v['viec'] and v['nhan'] and v['tra'] and len(v['xong']) == 3 and v['khong'] for v in vai.values()))
     phong = set(re.findall(r"\{ id: '(\w+)'", doc('trung_tam', 'web', 'js', 'pl-mat-bang.js')))
     can = {v['phong'] for v in vai.values()} | {b['phong'] for b in r['buoc']} | {b['phong'] for b in r['cong']}

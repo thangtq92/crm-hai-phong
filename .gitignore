@@ -30,6 +30,7 @@
 !/ban-cat/chot.py
 !/ban-cat/viec.py
 !/ban-cat/ai_lam.py
+!/ban-cat/tim_ma.py
 !/ban-cat/kiem_linux.py
 !/ban-cat/kiem-viec.py
 !/ban-cat/chay_kiem.py
@@ -95,3 +96,6 @@ drive.json
 !/.claude/agents/
 /.claude/agents/*
 !/.claude/agents/*.md
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/lap-trinh-chuan/

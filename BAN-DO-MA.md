@@ -1,0 +1,57 @@
+# Bản đồ mã: nghiệp vụ nào nằm ở đâu
+
+Trang này chỉ chỗ bắt đầu. Danh sách đầy đủ và luôn mới thì hỏi lệnh tra cứu, khoảng 2 giây:
+
+```bash
+python3 -X utf8 -B ban-cat/tim_ma.py ty le hoan
+```
+
+```bash
+python3 -X utf8 -B ban-cat/tim_ma.py loi/crm/don_xl.py
+```
+
+Lệnh đầu tìm theo nghiệp vụ, không cần gõ dấu: ra mã, API, bài kiểm, đúng dòng tài liệu, chuyện cũ. Lệnh sau dùng trước khi sửa một tệp: ra nơi đang dùng tệp đó và bài kiểm phải chạy.
+
+## Đường đi của một yêu cầu
+Trình duyệt → `trung_tam/may_chu.py` (đăng nhập, quyền vào dự án) → `loi/server.py` của đúng dự án → `api_*.py` (nhận, kiểm dữ liệu vào) → tệp cùng mảng (tính, truy vấn) → SQLite của dự án.
+Mỗi dự án một tiến trình, một tệp dữ liệu. Khác nhau giữa các dự án nằm ở `du_an/<mã>/`, lớp `Luat` (`loi/crm/luat.py`).
+
+## Lõi, `loi/crm/`
+Bài kiểm chạy bằng `KIEM_DU_AN=<mã> python3 -X utf8 -B loi/kiem_tra.py <nhóm>`.
+
+| Nghiệp vụ | Bắt đầu đọc ở | Nhóm kiểm |
+|---|---|---|
+| Đơn hàng: tạo, sửa, phân loại | `loi/crm/api_don.py`, `loi/crm/don_kho.py`, `loi/crm/don_xl.py` | `don`, `don_xl`, `don_ds` |
+| Đơn nào tính vào doanh số | `loi/crm/doanh_so.py`, `loi/crm/bc_chung.py` | `khop_so`, `so_lieu` |
+| Khách, chăm lại, việc hôm nay | `loi/crm/api_khach.py`, `loi/crm/cham_lai.py`, `loi/crm/quy_trinh.py` | `khach`, `cham_lai`, `viec` |
+| Lấy và đẩy đơn với POS Cake | `loi/crm/nguon/pancake.py`, `loi/crm/nguon/pk_day.py` | `pancake`, `pos_day`, `pos_day_tien`, `dong_bo` |
+| Hàng hoàn, đơn dễ hoàn | `loi/crm/nguon/pk_hoan.py`, `loi/crm/don_chan.py` | `pos_hoan`, `ty_le_hoan`, `don_chan` |
+| Kho, nhập hàng | `loi/crm/nguon/pk_kho.py`, `loi/crm/nhap_hang.py` | `pos_kho`, `nhap_hang` |
+| Tin nhắn khách, AI soạn trả lời | `loi/crm/api_chat.py`, `loi/crm/nguon/ai_chat.py` | `chat`, `chat_soan` |
+| Quảng cáo, lãi thật | `loi/crm/marketing.py`, `loi/crm/lai_don.py` | `marketing`, `lai_that` |
+| Dự án Dịch vụ: kế hoạch, duyệt hai bên, thu tiền | `loi/crm/dich_vu.py`, `loi/crm/dv_quyen.py` | `dich_vu`, `dv_nhieu_tang`, `dv_thu_tien` |
+| Quyền theo vai | `loi/crm/quyen.py` | `quyen`, `ma_tran_quyen` |
+| Dữ liệu, `@route`, bộ nhớ đệm | `loi/crm/core.py`, `loi/crm/san_so.py` | `lop`, `bo_nho`, `ghi_trung` |
+
+## Trung tâm, `trung_tam/`
+Mỗi bài kiểm chạy riêng: `python3 -X utf8 -B trung_tam/kiem/<tên>.py`.
+
+| Nghiệp vụ | Bắt đầu đọc ở | Bài kiểm |
+|---|---|---|
+| Đăng nhập, tài khoản, chặn truy cập lạ | `trung_tam/tai_khoan.py`, `trung_tam/cua_vao.py` | `trung_tam/kiem_tra.py`, `trung_tam/kiem/cua_vao_kiem.py` |
+| Chat nội bộ | `trung_tam/trao_doi.py` | `trung_tam/kiem/trao_doi_kiem.py` |
+| Giao việc, mục tiêu | `trung_tam/giao_viec.py`, `trung_tam/muc_tieu.py` | `trung_tam/kiem/muc_tieu_kiem.py` |
+| Nhân sự: công, đơn từ, lương | `trung_tam/ns_nen.py`, `trung_tam/ns_bang_cong.py`, `trung_tam/ns_luong.py` | `trung_tam/kiem/ns_quyen_kiem.py`, `trung_tam/kiem/ns_luong_kiem.py` |
+| Sổ yêu cầu, duyệt việc | `trung_tam/so_yeu_cau.py`, `trung_tam/yc_duyet.py` | `trung_tam/kiem/so_yeu_cau_kiem.py`, `trung_tam/kiem/yc_duyet_kiem.py` |
+| Sức khỏe hệ thống, Sổ lỗi | `trung_tam/suc_khoe.py`, `trung_tam/so_loi.py` | `trung_tam/kiem/suc_khoe_kiem.py`, `trung_tam/kiem/so_loi_kiem.py` |
+| Khách thuê, đối tác | `trung_tam/khach_thue.py`, `trung_tam/doi_tac.py` | `trung_tam/kiem/khach_thue_kiem.py`, `trung_tam/kiem/doi_tac_kiem.py` |
+
+## Màn hình
+- Dự án: `loi/web/js/`, khai màn ở `loi/web/js/khoi-dong.js`, hàm chung ở `loi/web/js/core.js`.
+- Trung tâm: `trung_tam/web/js/`, danh sách tệp nạp ở `trung_tam/tep.py`, tên màn ở `trung_tam/man_hinh.py`.
+- Thanh lọc và thanh công cụ của mọi màn theo chung `loi/web/js/loc-hinh.js`. Chỉnh ở đây là đổi mọi màn.
+
+## Chỗ dễ làm hỏng nơi khác
+- `loi/crm/core.py`, `loi/crm/doanh_so.py`, `loi/crm/don_kho.py`, `loi/web/js/core.js`: gần như mọi màn đều dùng. Sửa thì thử đủ cả ba loại dự án: bán hàng, bán hàng nối POS, dịch vụ.
+- `loi/web/js` nhiều tệp được Trung tâm dùng lại. Hỏi `tim_ma.py` trước khi sửa.
+- Mã đơn, tiền, tỷ lệ hoàn lấy từ POS Cake thì hiện đúng số của POS, chưa có thì để trống, không tự đoán.

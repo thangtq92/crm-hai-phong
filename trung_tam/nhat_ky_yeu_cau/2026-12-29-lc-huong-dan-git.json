@@ -8,7 +8,7 @@
   "id": "lc-2912-huong-dan-git",
   "luc": "2026-12-29T22:31",
   "nhom": "cong_cu",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Viết lại mô tả hướng dẫn trên git để các tài khoản nhân viên code với nhau được dễ dàng. Kho để công khai tạm.",
   "ket_qua": "Có trang README cho người mới, mẫu pull request, CACH-LAM-VIEC xếp lại: cách làm trên cloud lên trước, Windows xuống sau, thêm mục Thêm người mới. Đã quét lịch sử kho: không thấy khóa thật hay tệp dữ liệu khách.",
   "loai_vd": "",
@@ -21,10 +21,70 @@
    },
    {
     "ten": "Gộp vào main",
+    "luc": "2026-12-29T22:44"
+   }
+  ],
+  "tham_chieu": [],
+  "ma": "viec/lc-huong-dan-git",
+  "xong_luc": "2026-12-29T22:44"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-van-hanh-doi",
+  "luc": "2026-12-29T22:44",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "cho_ban",
+  "hoi": "Giờ cho đội Phòng Lập trình vận hành như thế nào hiệu quả.",
+  "ket_qua": "Đề xuất: chọn cỡ đội theo việc, gom việc nhỏ thành một lượt, mỗi lúc một lượt lên Golive, chạy thử bằng nhóm sửa giao diện đang chờ.",
+  "loai_vd": "cho",
+  "van_de": "Màn Phòng Lập Trình chưa hiện agent đang làm thật khi chạy trên cloud, vì đường báo tiến độ còn bị cửa CRM chặn.",
+  "giai_phap": "Chờ chủ dự án chọn chạy thử lượt đầu. Mở đường báo tiến độ là việc riêng, phải duyệt riêng.",
+  "tien_trinh": [
+   {
+    "ten": "Đề xuất cách vận hành",
+    "luc": "2026-12-29T22:44"
+   },
+   {
+    "ten": "Chủ dự án chọn",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": []
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-tri-thuc-doi",
+  "luc": "2026-12-29T22:55",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Team này đã được nạp kiến thức code, tri thức toàn dự án tốt nhất chưa? Nạp cho đội.",
+  "ket_qua": "Đưa bộ kiến thức 11 chủ đề vào kho, chia theo vai cho 9 agent, thêm bản đồ mã và lệnh tra cứu theo nghiệp vụ hoặc theo tệp.",
+  "loai_vd": "gioi_han",
+  "van_de": "Tài liệu dự án rất dài, bắt agent đọc hết thì chậm và loãng. So một việc mẫu trước và sau khi nạp: hai bản gần ngang nhau, số lần tra bằng nhau, bên đã nạp chậm hơn 36 giây.",
+  "giai_phap": "Lệnh tra cứu chỉ đúng tệp, bài kiểm, dòng tài liệu. Mỗi lượt có lỗi mới thì thêm một dòng vào bảng bài học. Phép kiểm tự báo khi tài liệu giao cho đội trỏ tới tệp không còn.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong",
+    "luc": "2026-12-29T22:55"
+   },
+   {
+    "ten": "So việc mẫu trước và sau khi nạp",
+    "luc": "2026-12-29T22:56"
+   },
+   {
+    "ten": "Gộp vào main",
     "luc": ""
    }
   ],
   "tham_chieu": [],
-  "ma": "viec/lc-huong-dan-git"
+  "ma": "viec/lc-tri-thuc-doi"
  }
 ]
