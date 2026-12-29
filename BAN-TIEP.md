@@ -15,11 +15,13 @@ Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đ�
 - Đơn hàng: ID quảng cáo nằm ngay dưới tên Page ở cột Nguồn, vẫn bấm để chép đủ mã.
 - Đơn hàng: ô Tất cả nhân viên có mọi người đang làm, ghi tên kèm chức vụ.
 - Đơn hàng: tích đơn là có đủ nút xử lý hàng loạt kể cả khi chưa bật Đẩy đơn. Đơn của POS Cake được bỏ qua kèm lý do.
+- Nút Lên đơn có nền xanh ở mọi dự án, kể cả dự án chưa bật Đẩy đơn. Bấm vào vẫn hiện lời giải thích như trước.
 - Chat nội bộ hiện tên nút ngay khi rê chuột. Màn Tin nhắn khách không còn báo AI dừng khi AI tắt có chủ ý.
 - Hướng dẫn: mỗi mục trong bài có số thứ tự, giống nhau ở mục lục và trong bài. Link cũ vẫn mở đúng.
 - Các việc đã làm xong từ trước trong Sổ yêu cầu chuyển sang Đã xong.
 
 **Đã sửa lỗi**
+- Bấm ô ngày ở Bảng công, ô Tắt giảm hay Tăng ngân sách ở Tăng, tắt, lên camp không còn bật nhầm menu tài khoản. Sửa luôn vài chỗ cùng kiểu chưa ai báo: biểu mẫu khóa ở Trợ lý chuyên môn, nút Thử lại ở kho POS, nút tìm ở Phân tích Ads.
 - Đổi, ngắt Google Drive, tạo khóa mở bản sao, khai hoặc bỏ hộp thư gửi đều phải nhập lại mật khẩu của mình. Trước đây ai ngồi vào máy Chủ đang mở là chuyển được cả bản sao dữ liệu sang Drive khác. Mỗi lần đổi nơi giữ bản sao, mọi Chủ hệ thống nhận được chuông.
 - Lưu một khóa kết nối đúng lúc máy chủ không đọc được tệp giữ khóa thì mất hết các khóa khác của dự án. Nay CRM từ chối lưu và báo rõ, khóa cũ còn nguyên.
 - Tệp giữ kết nối Google Sheet nay chỉ phần mềm CRM đọc được, tệp có từ trước cũng tự đóng lại. Lệnh gửi lên Google Drive không còn đi theo địa chỉ lạ.

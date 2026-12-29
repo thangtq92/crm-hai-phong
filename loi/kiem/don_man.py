@@ -73,15 +73,15 @@ def thanh_loat(ok, js):
 
 JS_NV = r"""
 const [ma, meta, khoa] = JSON.parse(process.argv[1]);
-const App = { meta, tenRo: u => u.name }, ds = new Function('App', ma + '; return dsSale;')(App);
-console.log(JSON.stringify([ds('', { vai: true }), ds(khoa, { vai: true }), ds()]));
+const App = { meta, tenRo: u => u.name }, [ds, dsNguoi] = new Function('App', ma + '; return [dsSale, dsNguoi];')(App);
+console.log(JSON.stringify([dsNguoi(''), dsNguoi(khoa), ds()]));
 """
 
 
 def o_nhan_vien(t, js):
     """YC-103: ô chọn tên Tất cả nhân viên, có mọi người đang làm kèm chức vụ, người vừa thêm cũng vậy. Quyền xem đơn không đổi."""
     ok, o = t.ok, js[js.index('const oOwner ='):].split('\n')[0]
-    ok('ô nhân viên: tên mới, danh sách kèm chức vụ, chỉ người xem được đơn cả đội mới có', "chon('owner', dsSale(loc.owner, { vai: true }), loc.owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên'" in o and 'coNV && !loc.khach ?' in o and "coNV = App.co('xem_het')" in js, o)
+    ok('ô nhân viên: tên mới, danh sách kèm chức vụ, chỉ người xem được đơn cả đội mới có', "chon('owner', dsNguoi(loc.owner), loc.owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên'" in o and 'coNV && !loc.khach ?' in o and "coNV = App.co('xem_het')" in js, o)
     ok('ảnh chữ của người lấy theo tên, không theo chức vụ', 'tu = bo(u.name || ten)' in _doc('js', 'loc-hinh.js'))
     for ten, vai in (('Người mới', 'marketing'), ('Người nghỉ', 'sale')):
         t.ql.post('nhan_vien/luu', name=ten, username=f'nv_{vai}', role=vai, active=True, password=t.mk)
@@ -95,7 +95,7 @@ def o_nhan_vien(t, js):
         return
     meta = t.ql.get('meta')[1]
     khoa = next(u['id'] for u in meta['users'] if u['name'] == 'Người nghỉ')
-    ma = re.search(r'^const dsSale = .*$', _doc('js', 'core.js'), re.M)[0]
+    ma = re.search(r'^const dsSale = .*$', _doc('js', 'core.js'), re.M)[0] + '\n' + re.search(r'^const dsNguoi = .*$', _doc('js', 'don.js'), re.M)[0]
     r = subprocess.run(['node', '-e', JS_NV, json.dumps([ma, {k: meta[k] for k in ('users', 'vai_tro')}, khoa])], capture_output=True, text=True, encoding='utf-8', timeout=60)
     if r.returncode:
         return ok('chạy được dsSale', False, r.stderr[-400:])
