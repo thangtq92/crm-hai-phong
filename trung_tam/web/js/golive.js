@@ -3,6 +3,8 @@
 const GL_NHOM = [['moi', 'Cập nhật', 'them', 'tot'], ['sua', 'Đã sửa lỗi', 'xong', 'xanh'], ['ton', 'Lỗi chưa sửa', 'canh', 'hong'], ['nguy', 'Cần lưu ý', 'chuong', 'cho']];
 const skThe = dang => html`<div class="tab sk-the" role="group" aria-label="Phần xem">${[['', 'Tình trạng'], ['golive', 'Lịch sử Golive'], ...(App.me?.vai === 'chu' ? [['on-dinh', 'Báo cáo ổn định']] : [])].map(([k, t]) => html`<button type="button" data-the-sk="${k}" aria-pressed="${k === dang}">${t}</button>`)}</div>`;
 const skDoiThe = el => on(el, 'click', '[data-the-sk]', b => App.diToi('suc-khoe', b.dataset.theSk ? { the: b.dataset.theSk } : {}));
+/* Vài hàm dùng chung (moNgay, ctMoTep, ctGiaoXong) nằm ở gói Phòng Lập Trình: chỉ tải khi bấm tới */
+const skTaiPhong = async () => { const s = App.pages['cau-truc']?._sau; if (s) await taiJs(s); };
 const veGolive = async (el, q) => {
   const { ds } = await api.get('/tt/api/golive'), nay = ds[0];
   const ngay = b => { const m = b.luc.match(/^(\d+)\/(\d+)\/(\d+)/); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; }, tuan = ds.filter(b => ngay(b) > congNgay(homNay(), -7)), N14 = Array.from({ length: 14 }, (_, i) => congNgay(homNay(), i - 13)).filter(d => ds.length && d >= ngay(ds.at(-1)));
@@ -29,5 +31,5 @@ const veGolive = async (el, q) => {
   on(el, 'click', '[data-loai]', b => { loai = b.dataset.loai; veO(); veBang(); });
   const moBan = b => App.modal({ tieuDe: `Bản ${b.so}`, huongDan: 'suc-khoe', keo: true, than: html`<p class="gl-dau"><b>${b.tom}</b><small class="mo">Lên lúc ${b.luc}</small></p>${GL_NHOM.filter(([k]) => b[k].length).map(([k, t, i, m]) => html`<section class="gl-ct ${m}"><h3>${icon(i)}${t}</h3><ul>${b[k].map(x => html`<li>${x}</li>`)}</ul></section>`)}` });
   on(el, 'click', '[data-mo]', n => { moBan(ds[+n.dataset.mo]); });
-  const chi = q.ban && ds.find(b => b.so === q.ban); if (chi) moNgay(el, () => moBan(chi)); else if (q.ban) App.toast(`Không thấy bản ${q.ban}`, 'loi');
+  const chi = q.ban && ds.find(b => b.so === q.ban); const h = location.hash; if (chi) skTaiPhong().then(() => { if (location.hash === h) moNgay(el, () => moBan(chi)); }).catch(e => App.toast(e.message, 'loi')); else if (q.ban) App.toast(`Không thấy bản ${q.ban}`, 'loi');
 };
