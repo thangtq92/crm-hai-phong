@@ -9,6 +9,17 @@ Cần hỏi: không
 - Ba bối cảnh mới cho cả hai màn: cảng lúc hoàng hôn, thành phố về đêm, vườn sương sớm. Chọn ở nút Bối cảnh, đặt được mặc định cho mọi máy của mình.
 - Hình phòng máy vẽ lại, đổi sang kiểu ảnh nhẹ hơn, chỉ tải cảnh đang chọn.
 
+**Đã sửa lỗi**
+- Khách hàng: số điện thoại chép từ tin nhắn có chữ số kiểu lạ thì báo sai số, không tự bỏ chữ số đó thành số của người khác.
+- Lên đơn: câu báo đơn đã được tạo ở lần bấm trước không tự tắt mất.
+- Tin nhắn khách: câu AI gợi ý đang hiện thì vẫn gõ, bấm gợi ý và gửi được.
+- Chat nội bộ: tin chờ gửi của người trước không gửi đi bằng tên người vừa đăng nhập ở thẻ khác.
+- Đăng nhập: ký tự lỗi gửi vào thì từ chối gọn, không ghi thành lỗi phần mềm.
+- Bộ lọc có hình: năm chỗ bấm phím, chọn dòng cư xử khác ô chọn thường.
+- Văn phòng: máy không vẽ nổi tòa nhà thì lần sau mở mặt bằng một tầng, khỏi tắt đi tắt lại.
+- Đón người mới: báo khi người đi kèm đã nghỉ việc.
+- Hướng dẫn: hình của các bài chụp lại theo bản đang dùng.
+
 **Nguy cơ còn lại**
 - Phòng AI chỉ hiện với người giao việc cho Claude, vì trong đó có nội dung yêu cầu. Giám đốc và Chủ hệ thống khác không thấy số này.
 - Đèn từng luồng chỉ sáng khi Claude đã được nối bằng Khóa báo tiến độ.

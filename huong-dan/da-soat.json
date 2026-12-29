@@ -312,7 +312,7 @@
  },
  "khach-khong-nghe-may": {
   "loi/crm/rules.py": "3d222ed14469",
-  "loi/crm/core.py": "8d1022a3b8ae",
+  "loi/crm/core.py": "182824e64042",
   "loi/web/js/viec.js": "f66be9bf29de",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/mat-khach.js": "4e6dff14584b"
@@ -321,7 +321,7 @@
   "loi/crm/api_viec.py": "3cb28de56247",
   "loi/crm/rules.py": "3d222ed14469",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
-  "loi/crm/core.py": "8d1022a3b8ae",
+  "loi/crm/core.py": "182824e64042",
   "loi/web/js/viec.js": "f66be9bf29de",
   "loi/web/js/tien-trinh.js": "a95379e441d5",
   "loi/web/js/khoi-dong.js": "73ebec36dd26",
@@ -356,7 +356,7 @@
  },
  "khach-xin-giam-gia": {
   "loi/web/js/cai-dat.js": "5cfce552ebf2",
-  "loi/web/js/don.js": "5fc56282d204",
+  "loi/web/js/don.js": "023d0995de7f",
   "loi/web/js/viec.js": "f66be9bf29de",
   "loi/crm/api_don.py": "28225e1cbf62",
   "loi/crm/quyen.py": "b714bc320c6e"
