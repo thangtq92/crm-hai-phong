@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan, bao-cao-nguoi
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -72,6 +72,10 @@ ok | [[Áp dụng]] | Có một hạng mục không hợp lệ thì cả loạt 
 
 Hạng mục đã xong trong số đã tích thì giữ nguyên người làm và hạn, để thành tích cũ không bị sửa. Người nhận từ ba việc một lượt chỉ có một chuông chung, và không bị đếm 30 phút phản hồi cho từng việc.
 
+### Nhiều người làm chung một hạng mục
+
+Ở ô [[Người làm]] chọn được nhiều người. Người đầu tiên là người làm chính: nhận phiếu trong Việc của tôi và chịu trách nhiệm về hạn. Những người còn lại nhận chuông, thấy hạng mục và cùng làm. Đổi người chính ở ô [[Người làm chính, chịu trách nhiệm]]. Giao cả loạt thì chỉ đổi người chính.
+
 ### Nhìn kế hoạch theo cách mình cần
 
 | Muốn biết | Dùng |
@@ -115,11 +119,17 @@ Bấm [[Danh mục]] ở màn Kế hoạch để thêm, đổi tên, xếp thứ
 Bấm vào hạng mục để mở chi tiết. Người làm và người điều phối cùng nhìn một chỗ.
 
 :::hinh dv-chi-tiet Chi tiết một hạng mục
-vuong | Đang vướng | Người làm bấm [[Báo vướng]], ghi đang chờ gì. Người điều phối nhận chuông ngay.
+vuong | Đang vướng | Người làm bấm [[Báo vướng]], ghi đang chờ gì, chọn [[Báo cho ai]]. Người được chọn và người điều phối nhận chuông ngay.
 lap | [[Lặp lại]] | Việc tuần nào cũng làm thì tạo sẵn các kỳ sau, hạn tự cộng. Bấm lại thì chỉ thêm kỳ còn thiếu.
 muc | [[Việc cần làm]] | Chia hạng mục lớn thành từng bước để tích dần.
 ghi | Ghi chú nội bộ | Khách không thấy.
 :::
+
+### Nhờ người gỡ vướng, trả lời trao đổi
+
+- Người được chọn ở [[Báo cho ai]] mở được hạng mục đó dù không làm. Gỡ vướng xong thì họ thôi nhận chuông và thôi thấy hạng mục.
+- Ở [[Trao đổi, lịch sử]], bấm [[Trả lời]] dưới một dòng để nói đúng chuyện đó. Câu trả lời nằm ngay dưới dòng gốc.
+- Trả lời dòng nội bộ thì khách không thấy. Trả lời dòng có nhãn [[Khách thấy]] thì khách đọc được, ô nhập nói rõ trước khi gửi.
 
 ### Người hỗ trợ, việc con, hoãn
 
@@ -152,7 +162,7 @@ Mỗi sáng mở màn Chờ duyệt. Hàng Chờ Hải Phong trống nghĩa là 
 
 ### Nhiều cấp duyệt
 
-Việc quan trọng thì đặt tới ba người duyệt: mở hạng mục, bấm [[Sửa]], chọn thêm [[Người duyệt cấp 2]], [[Người duyệt cấp 3]]. Cấp nào đang chờ thì chỉ người đó bấm được. Trả sửa ở cấp nào cũng về người làm, gửi lại thì duyệt từ cấp một.
+Việc quan trọng thì đặt tới ba người duyệt: mở hạng mục, bấm [[Sửa]], chọn thêm người ở hai ô [[Người duyệt cấp]] 2 và 3. Cấp nào đang chờ thì chỉ người đó bấm được. Trả sửa ở cấp nào cũng về người làm, gửi lại thì duyệt từ cấp một.
 
 ### Nộp kết quả, ghi khó khăn
 

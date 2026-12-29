@@ -47,7 +47,7 @@ LOAI = {
     'dv_khach': ('Dự án dịch vụ', 'Hạng mục chờ khách duyệt', 'Mỗi ngày nhắc lại nếu có hạng mục mới sang bước này', 'khach', 'vang', 'biet', 'Người ghi kết quả khách duyệt', 0),
     'dv_doi_tac': ('Dự án dịch vụ', 'Khách duyệt, nhắn, bổ sung ở cổng đối tác', 'Báo ngay khi khách bấm', 'khach', 'xanh', 'lam', 'Người giữ hạng mục, người gửi lời mời', 0),
     'dv_tre': ('Dự án dịch vụ', 'Hạng mục trễ hạn', '', 'canh', 'do', 'lam', 'Người lập kế hoạch dự án', 0),
-    'dv_vuong': ('Dự án dịch vụ', 'Hạng mục đang vướng', 'Người làm báo vướng, cần người gỡ', 'canh', 'vang', 'lam', 'Người lập kế hoạch dự án', 0),
+    'dv_vuong': ('Dự án dịch vụ', 'Hạng mục đang vướng', 'Người làm báo vướng, cần người gỡ', 'canh', 'vang', 'lam', 'Người lập kế hoạch và người được nhờ gỡ', 0),
     'dv_cung': ('Dự án dịch vụ', 'Hạng mục bạn cùng làm', 'Khi được thêm vào, bị trả sửa, tới hạn. Người làm chính thì nhận phiếu giao việc', 'viec', 'xanh', 'lam', 'Người cùng làm', 0),
     'dv_bai': ('Dự án dịch vụ', 'Bài sắp đăng mà chưa duyệt, chưa ghi đã đăng', 'Mỗi ngày một lần, từ 2 ngày trước ngày đăng', 'lich', 'vang', 'lam', 'Người viết, người duyệt, người lập kế hoạch', 0),
     'dv_rr': ('Dự án dịch vụ', 'Rủi ro, vấn đề tới hạn xử lý', '', 'canh', 'do', 'lam', 'Người xử lý', 0),

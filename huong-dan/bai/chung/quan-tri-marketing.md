@@ -86,6 +86,8 @@ Link đã nộp thì khóa, để thứ đem đăng đúng là thứ đã duyệ
 
 Đổi giữa [[Theo bước]] và [[Danh sách]] ở ô Cách xem. Ai vào được Lịch nội dung thì vào được màn này, nhân viên chỉ thấy phần của mình.
 
+Case study, video, sale kit, tin tức, tư liệu có thêm cách xem [[Theo ngành]]: mỗi ngành một nhóm, có số đã xong và số trễ. Lọc một ngành ở ô [[Tất cả ngành]]. Mục chưa ghi ngành gom riêng để điền nốt.
+
 ## Chỉ số tháng
 
 :::hinh mkt-chi-so Màn Chỉ số

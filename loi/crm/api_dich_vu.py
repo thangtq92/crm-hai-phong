@@ -1,5 +1,5 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_mkt, dv_suc, dv_vai
+from . import dich_vu as dv, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_mkt, dv_suc, dv_trao_doi, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
@@ -122,12 +122,12 @@ def mot(x):
     dk, a = dv.pham_vi(x)
     h = dv.lay(x.db, x.q.get('id'), dk, a)
     g = one(x.db.execute('SELECT ten FROM dv_gd WHERE id=? AND bo=0', (h['gd_id'],)))
-    ls = rows(x.db.execute('SELECT b.user_id,b.viec,b.nd,b.link,b.luc,b.chung,b.dt_id,d.ten dt_ten FROM dv_buoc b LEFT JOIN dv_dt d ON d.id=b.dt_id WHERE b.hm_id=? ORDER BY b.id DESC LIMIT 100', (h['id'],)))
+    ls = rows(x.db.execute('SELECT b.id,b.tra_id,b.user_id,b.viec,b.nd,b.link,b.luc,b.chung,b.dt_id,d.ten dt_ten FROM dv_buoc b LEFT JOIN dv_dt d ON d.id=b.dt_id WHERE b.hm_id=? ORDER BY b.id DESC LIMIT 100', (h['id'],)))
     p = one(x.db.execute('SELECT ten truoc_ten,tt truoc_tt FROM dv_hm WHERE id=? AND bo=0', (h['truoc_id'],))) or {}
     p['cd'] = (one(x.db.execute('SELECT ten FROM dv_cd WHERE id=? AND bo=0', (h['cd_id'],))) or {}).get('ten')
     muc = rows(x.db.execute('SELECT id,ten,xong,xong_boi FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],)))
     p |= dv_ht.ten_hai_ben(x.db, h, x.co('hop-dong')) | dv_vai.chi_tiet(x, h)
-    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'ket_qua': dv_ket_qua.ds(x.db, h['id']), 'ghi_nx': dv_ket_qua.duoc_ghi(x, h), 'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
+    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'ket_qua': dv_ket_qua.ds(x.db, h['id']), 'ghi_nx': dv_ket_qua.duoc_ghi(x, h), 'gd': g and g['ten'], 'lich_su': ls, 'nho': dv_trao_doi.dang_nho(x.db, h['id']) if h['vuong'] else [], 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
 
 
 @route('GET', '/api/dv/chon', quyen='hm_giao')
@@ -150,17 +150,19 @@ def buoc(x):
 
 @route('POST', '/api/dv/hm/loi', quyen=MAN)
 def loi(x):
-    """{id, nd, chung}: ghi chú nội bộ, chỉ người Hải Phong thấy. chung: true thì khách cùng thấy, chỉ ở hạng mục đã chia và người có quyền."""
+    """{id, nd, chung, tra_id}: ghi chú nội bộ, tra_id thì trả lời ngay dưới dòng đó; chỉ người Hải Phong thấy. chung: true thì khách cùng thấy, chỉ ở hạng mục đã chia và người có quyền."""
     dk, a = dv.pham_vi(x)
     h, nd = dv.lay(x.db, x.body.get('id'), dk, a), chuoi(x.body.get('nd'), 2000)
     if not nd:
         raise Loi('Chưa nhập ghi chú')
-    chung = x.body.get('chung') is True
+    chung, tra = x.body.get('chung') is True, dv_trao_doi.goc(x.db, h['id'], x.body.get('tra_id'))
+    if chung and tra and not tra['chung']:
+        raise Loi('Dòng này là trao đổi nội bộ, khách không thấy. Muốn nhắn khách thì viết lời nhắn mới')
     if chung and not h['chia']:
         raise Loi('Hạng mục này chưa cho khách xem nên khách không thấy lời nhắn')
     if chung and not x.co('hm_giao', 'hm_khach'):
         raise Loi('Bạn chưa có quyền nhắn cho khách. Nhờ người điều phối dự án', 403)
-    dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Nhắn cho khách' if chung else 'Ghi chú nội bộ', nd, '', int(chung))
+    dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Nhắn cho khách' if chung else 'Trả lời' if tra else 'Ghi chú nội bộ', nd, '', int(chung), tra and tra['id'])
 
 
 @route('POST', '/api/dv/hm/bo', quyen='hm_giao')

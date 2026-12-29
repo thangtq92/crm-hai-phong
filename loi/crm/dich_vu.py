@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0, cha_id INTEGER, hoan TEXT NOT NULL DEFAULT '',
   duyet2_id INTEGER, duyet3_id INTEGER, cap INTEGER NOT NULL DEFAULT 0, cap_ai TEXT NOT NULL DEFAULT '', kho_khan TEXT NOT NULL DEFAULT '', giai_phap TEXT NOT NULL DEFAULT '',
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER);
+CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER, tra_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
 CREATE TABLE IF NOT EXISTS dv_tri(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', nguon TEXT NOT NULL DEFAULT '', tt TEXT NOT NULL DEFAULT '',
   boi INTEGER, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
@@ -122,9 +122,9 @@ def _ghi(db, id_, d):
     return chen(db, 'dv_hm', d | dict(created=d['updated']))
 
 
-def ghi_buoc(db, hm, uid, viec, nd='', link='', chung=0):
+def ghi_buoc(db, hm, uid, viec, nd='', link='', chung=0, tra_id=None):
     """chung=1: khách cũng thấy dòng này ở cổng đối tác. Mặc định chỉ phía mình thấy."""
-    chen(db, 'dv_buoc', dict(hm_id=hm, user_id=uid, viec=viec, nd=nd, link=link, luc=bay_gio(), chung=chung))
+    chen(db, 'dv_buoc', dict(hm_id=hm, user_id=uid, viec=viec, nd=nd, link=link, luc=bay_gio(), chung=chung, tra_id=tra_id))
 
 
 def doc_link(v, ten='Link'):

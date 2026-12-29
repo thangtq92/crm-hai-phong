@@ -1,5 +1,5 @@
 """Đường nội bộ dự án Dịch vụ dành cho Trung tâm (GIAO-KEO.md mục 9): hạng mục vừa đổi để tạo phiếu giao việc, làm bước thay người bấm ở phiếu, tiến độ, tin báo."""
-from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_thu, dv_yc
+from . import bao_tin, dich_vu as dv, dv_bai, dv_bh, dv_cung_lam as cl, dv_duyet_cap as cap, dv_hd, dv_kpi, dv_thu, dv_trao_doi, dv_yc
 from . import quyen
 from .core import Loi, bay_gio, cong_ngay, doc_int, hom_nay, one, rows
 
@@ -106,6 +106,7 @@ def tin(db):
     vuong = [r[0] for r in db.execute("SELECT id FROM dv_hm WHERE bo=0 AND tt=0 AND vuong<>''")]
     if vuong:
         ds.append(bao_tin.mo('dv_vuong', 'dv_vuong', ng.co('hm_giao'), vuong, f'{len(vuong)} hạng mục đang vướng', 'Người làm chờ được gỡ.', '#ke-hoach?tt=vuong', 'Xem', 4 * 60))
+    ds += (nho := list(dv_trao_doi.tin(db, ng)))
     ds += (cung := list(cl.tin(db, ng)))
     sap, qua = dv_bai.can_nhac(db)
     vao, giao, nhan_bai = ng.co('lich-noi-dung'), set(ng.co('hm_giao')), set()
@@ -126,4 +127,4 @@ def tin(db):
             ds.append(bao_tin.mo('dv_rr', 'dv_rr', [u], ids, f'{len(ids)} rủi ro, vấn đề tới hạn xử lý', '', '#rui-ro?tt=tre', 'Xem', 24 * 60))
     hop_tac = list(_hop_tac(db, ng))
     ds += [t for _, t in hop_tac] + dv_bh.tin(db, ng)
-    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': ng.co('hm_giao'), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'dv_cung': sorted(t['ai'][0] for t in cung), 'dv_bh': ng.co('tri-thuc'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}
+    return {'moc': {}, 'tin': ds, 'su_kien': [], 'dau_ngay': [], 'nhan': {'dv_duyet': duyet, 'dv_khach': ng.co('hm_khach'), 'dv_tre': ng.co('hm_giao'), 'dv_vuong': sorted({*ng.co('hm_giao'), *(t['ai'][0] for t in nho)}), 'dv_bai': sorted(nhan_bai), 'dv_rr': sorted({*rr, *(u for u, _ in hop_tac)}), 'dv_cung': sorted(t['ai'][0] for t in cung), 'dv_bh': ng.co('tri-thuc'), 'tom_tat': ng.co('xem_het')}, 'hong': [], 'luc': bay_gio()}

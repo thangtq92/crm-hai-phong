@@ -3,7 +3,7 @@ import calendar
 import datetime as dt
 import re
 
-from . import dich_vu as dv, dv_cung_lam as cl, dv_duyet_cap, dv_ket_qua
+from . import dich_vu as dv, dv_cung_lam as cl, dv_duyet_cap, dv_ket_qua, dv_trao_doi
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet', 'cd_id')  # mục đổi được cho nhiều hạng mục một lần
@@ -93,14 +93,20 @@ def _duoc(x, id_, viec):
     return h
 
 
+def _ten(db, ds):
+    return ', '.join(r[0] for r in db.execute(f"SELECT name FROM users WHERE id IN({','.join('?' * len(ds))}) ORDER BY id", ds))
+
+
 def vuong(x, b):
-    """{id, nd, giai_phap}: báo đang vướng, cần người gỡ. nd trống là đã gỡ. Có giai_phap thì nối cả hai vào ô Khó khăn, Giải pháp."""
+    """{id, nd, giai_phap, nho [mã người]}: báo đang vướng, cần người gỡ; ai trong nho thì nhận chuông và thấy hạng mục. nd trống là đã gỡ. Có giai_phap thì nối cả hai vào ô Khó khăn, Giải pháp."""
     h, nd, gp = _duoc(x, b.get('id'), 'vuong'), chuoi(b.get('nd'), 500), chuoi(b.get('giai_phap'), 1000)
     if nd and len(nd) < 5:
         raise Loi('Ghi rõ đang vướng gì, cần ai giúp')
+    ai = dv_trao_doi.doc_nguoi(x.db, b.get('nho')) if nd else []
     if nd or h['vuong']:
+        dv_trao_doi.nho(x.db, h['id'], ai)
         dv._ghi(x.db, h['id'], dict(vuong=nd, vuong_luc=bay_gio() if nd else '') | (dv_ket_qua.tu_vuong(h, nd, gp) if nd else {}))
-        dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Báo vướng' if nd else 'Đã gỡ vướng', (nd + (f'\nĐề xuất giải pháp: {gp}' if gp else '')) if nd else h['vuong'])
+        dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Báo vướng' if nd else 'Đã gỡ vướng', (nd + (f'\nĐề xuất giải pháp: {gp}' if gp else '') + (f'\nNhờ gỡ: {_ten(x.db, ai)}' if ai else '')) if nd else h['vuong'])
 
 
 def muc(x, b):
