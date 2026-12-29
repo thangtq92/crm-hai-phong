@@ -19,7 +19,7 @@ _TAO = re.compile(r'CREATE\s+(?:VIRTUAL\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`
 _CHU_THICH = re.compile(r'/\*.*?\*/|(?<![:\'"`\\])//[^\n]*', re.S)
 _DAU_TEP = re.compile(r'^(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)|^(?:window|globalThis)\.([A-Za-z_$][\w$]*)\s*=', re.M)
 _TIEP = re.compile(r'(?:,\s*)([A-Za-z_$][\w$]*)\s*=(?!=|>)')
-_DUONG = re.compile(r'''['"`]((?:/tt)?/api/[\w/.-]*)''')
+_DUONG = re.compile(r'''(?:['"`]|\$\{\w+\})((?:/tt)?/api/[\w/.-]*)''')
 _HANG_JS = re.compile(r'''(?:([A-Za-z_$][\w$]*)\s*[=:]\s*)['"`]((?:/tt)?/api/[\w/.-]*)['"`]''')
 _GHEP = re.compile(r'''(?:([A-Za-z_$][\w$.]*)\s*\+\s*['"`]|\$\{([A-Za-z_$][\w$.]*)\})(/[\w/.-]*)''')
 
@@ -119,13 +119,17 @@ def doc_js(chu):
 
 
 def duong_js(js, chung):
-    """Các đường API một tệp màn hình gọi: viết thẳng, hoặc ghép hằng số với phần đuôi."""
-    ra = set(_DUONG.findall(js['sach']))
+    """Các đường API một tệp màn hình gọi. Đuôi / là còn ghép thêm lúc chạy (tính cả nhóm), đuôi ? là đúng đường đó, không có thì mới tính cả nhóm."""
+    rieng = {v for k, v in js['hang'].items() if re.search(r'\b' + re.escape(k) + r'\s*=\s*[\'"`]/', js['sach'])}  # hằng số: chỉ tính đúng chỗ dùng tới nó
+    ra = {d if d in rieng or d.endswith('/') else d + '?' for d in _DUONG.findall(js['sach'])}
     for a, b, duoi in _GHEP.findall(js['sach']):
         t = (a or b).split('.')[-1]
         goc = js['hang'].get(t) or chung.get(t)
         if goc:
             ra.add(goc.rstrip('/') + duoi)
+    for a, b in re.findall(r'([A-Za-z_$][\w$]*)\s*\+\s*[A-Za-z_$(]|\$\{([A-Za-z_$][\w$]*)\}\$\{', js['sach']):  # đuôi chỉ biết lúc chạy: tính cả nhóm
+        if g := js['hang'].get(a or b) or chung.get(a or b):
+            ra.add(g.rstrip('/') + '/')
     for t in re.findall(r'\b[A-Za-z_$][\w$]*\.([A-Z][\w$]*)\b', js['sach']):
         if t in chung:
             ra.add(chung[t])
@@ -169,8 +173,8 @@ def quet(goc):
     goi = collections.Counter()
     for t, d in js.items():
         for p in duong_js(d, chung):
-            g = p.rstrip('/')
-            trung = [g] if g in theo and p == g else [q for q in theo if q.startswith(g + '/')] if g.count('/') > 1 else []
+            g = p.rstrip('/?')
+            trung = [g] if g in theo and p[-1] != '/' else [q for q in theo if q.startswith(g + '/')] if p[-1] in '/?' and g.count('/') > 1 else []
             for q in trung:
                 goi[q] += 1
                 for u in theo[q]:

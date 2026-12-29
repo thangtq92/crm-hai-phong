@@ -708,5 +708,41 @@
    }
   ],
   "xong_luc": "2026-12-29T08:31"
+ },
+ {
+  "id": "cloud-2912-cau-truc-ma",
+  "luc": "2026-12-29T08:30",
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Sau khi xong, thêm tab trong Sức khỏe hệ thống về cấu trúc mã trên git của dự án: trực quan hóa kết nối và phân tích tối ưu, cần chi tiết.",
+  "ket_qua": "Thêm thẻ Cấu trúc mã: sơ đồ nối màn hình, đường API, nghiệp vụ, bảng dữ liệu; mười phép soi chỗ nên tối ưu kèm cách làm và nút đưa vào Duyệt việc; bảng từng tệp với nơi gọi, nơi được gọi, số lần sửa trên git.",
+  "loai_vd": "gioi_han",
+  "van_de": "Máy chủ không có kho git nên không tự đếm được số lần sửa. Đường API ghép lúc chạy không lần được hết.",
+  "giai_phap": "Tính sẵn số lần sửa từ git thành một tệp đi kèm bản. Đường ghép lúc chạy thì tính cả nhóm là có dùng, để không báo thừa nhầm.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc mã và soi",
+    "luc": "2026-12-29T08:39"
+   },
+   {
+    "ten": "Màn hình, chạy thử trình duyệt",
+    "luc": "2026-12-29T08:46"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/cau_truc.py"
+   }
+  ],
+  "ban": "3.93"
  }
 ]

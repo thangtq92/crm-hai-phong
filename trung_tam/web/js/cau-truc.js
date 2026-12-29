@@ -1,0 +1,77 @@
+'use strict';
+/* Cấu trúc mã: thẻ của màn Sức khỏe hệ thống (suc-khoe.js gọi). Ba cách xem: sơ đồ nối, chỗ nên tối ưu, từng tệp. Phần một tệp ở cau-truc-tep.js */
+const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Sơ đồ nối'], ['toi-uu', 'Nên tối ưu'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
+Object.assign(_i, { ct_man: 'M3 5h18v12H3zM8 21h8M12 17v4', ct_bang: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3' });
+const CT_MUC = { canh: ['Nên sửa', 'chu-y'], xem: ['Nên xem', 'xanh'], biet: ['Cần biết', ''], tot: ['Ổn', 'tot'] };
+const CTM_COT = { dai: 'Số dòng', ham_dai: 'Số dòng', trung: 'Dòng thừa', nong: 'Lần sửa', cung: 'Lần sửa chung', nut: 'Nơi dựa vào', vong: 'Tệp trong vòng', nguoc: 'Lần gọi', api_thua: 'Dòng', mo_coi: 'Số dòng' };
+const ctTen = t => t.split('/').at(-1).replace(/^tt:/, ''), ctO = (v, l) => `${v}/${l}`;
+const ctDay = t => { const c = t.split('/'); c.pop(); return c.join(' / '); };
+const veCauTruc = async (el, q) => {
+  const di = o => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ the: 'ma', ...o }).filter(([, v]) => v)));
+  const dau = html`<div class="dau"><h1>Sức khỏe hệ thống</h1></div>${skThe('ma')}`;
+  const d = await api.get(CTM);
+  if (d.cho) {
+    ve(el, html`${dau}${trong('Đang đọc mã lần đầu', 'Chừng nửa phút là có. Màn này tự hiện khi đọc xong.')}`); skDoiThe(el);
+    return setTimeout(() => el.isConnected && $('.trong', el) && location.hash.includes('the=ma') && veCauTruc(el, q).catch(() => {}), 4000);
+  }
+  const xem = CT_XEM.some(([k]) => k === q.xem) ? q.xem : '', ten = Object.fromEntries(d.vung), lop = Object.fromEntries(d.lop), nen = d.phep.filter(p => p.so && p.muc !== 'biet');
+  ve(el, html`${dau}
+    <div class="ctm-dau"><div class="tab" role="group" aria-label="Cách xem">${CT_XEM.map(([k, t]) => html`<button type="button" data-ctm-xem="${k}" aria-pressed="${k === xem}">${t}</button>`)}</div>
+      <p class="mo">${fmt.so(d.tong.tep)} tệp, ${fmt.so(d.tong.dong)} dòng, ${fmt.so(d.tong.duong)} đường API, ${fmt.so(d.tong.bang)} bảng dữ liệu, ${fmt.so(d.tong.day)} mối nối. ${d.dang ? 'Mã vừa đổi, đang đọc lại.' : `Đọc lúc ${fmt.gio(d.luc)}.`}</p></div>
+    <div data-ctm-noi></div>`);
+  skDoiThe(el); const noi = $('[data-ctm-noi]', el);
+  on(el, 'click', '[data-ctm-xem]', b => di({ xem: b.dataset.ctmXem }));
+  on(el, 'click', '[data-ctm-tep]', b => ctMoTep(b.dataset.ctmTep));
+  if (xem === 'toi-uu') return ctToiUu(noi, d, nen, di);
+  if (xem === 'tep') return ctTungTep(noi, d, q, di);
+  /* ---------- Sơ đồ: hàng là vùng, cột là lớp, dây dày theo số mối nối ---------- */
+  const o = Object.fromEntries(d.khoi.map(k => [ctO(k.vung, k.lop), k])), nhat = Math.max(...d.khoi.map(k => k.tep)), day = d.day.map(([a, b, n]) => ({ a, b, n }));
+  const tenO = k => { const [v, l] = k.split('/'); return `${lop[l]}, ${ten[v]}`; };
+  ve(noi, html`<section class="khoi ctm-khoi"><div class="ctm-so" style="--hang:${d.vung.length}"><svg class="ctm-day" aria-hidden="true"></svg><i class="ctm-goc"></i>${d.lop.map(([k, t]) => html`<b class="ctm-cot">${icon(CT_LOP[k])}${t}</b>`)}
+      ${d.vung.map(([v, t]) => html`<b class="ctm-hang">${t}</b>${d.lop.map(([l]) => { const k = o[ctO(v, l)]; return k ? html`<button type="button" class="ctm-o ctm-${l}" data-ctm-o="${ctO(v, l)}" aria-pressed="false" style="--day:${Math.round(100 * Math.sqrt(k.tep / nhat))}%"><b>${fmt.so(k.tep)}</b><span><i class="ctm-nhan">${lop[l]}</i>${l === 'bang' ? 'bảng' : html`tệp, ${fmt.so(k.dong)} dòng`}</span>${k.canh ? html`<small>${k.canh} nên xem</small>` : ''}</button>` : html`<i class="ctm-khong"></i>`; })}`)}</div>
+      <p class="mo ctm-chu"><i>Dây chạy từ nơi gọi sang nơi được gọi, càng dày càng nhiều mối nối. </i>Bấm một ô để xem nó nối với đâu và gồm tệp nào.</p></section>
+    <div data-ctm-chon></div>`);
+  const so = $('.ctm-so', noi), svg = $('.ctm-day', noi); let dang = '';
+  const veDay = () => {
+    const g = so.getBoundingClientRect(), cho = {};
+    if (!g.width) return;
+    for (const b of $$('.ctm-o', so)) { const r = b.getBoundingClientRect(); cho[b.dataset.ctmO] = { x1: r.left - g.left, x2: r.right - g.left, y: r.top - g.top + r.height / 2, y1: r.top - g.top, y2: r.bottom - g.top, x: r.left - g.left + r.width / 2 }; }
+    const lon = Math.max(...day.map(r => r.n));
+    svg.setAttribute('viewBox', `0 0 ${g.width} ${g.height}`);
+    ve(svg, html`${day.map(({ a, b, n }) => { const p = cho[a], r = cho[b]; if (!p || !r) return '';
+      const sang = p.x2 < r.x1, cung = Math.abs(p.x - r.x) < 9, x1 = cung ? p.x : sang ? p.x2 : p.x1, x2 = cung ? r.x : sang ? r.x1 : r.x2, xuong = r.y > p.y, y1 = cung ? (xuong ? p.y2 : p.y1) : p.y, y2 = cung ? (xuong ? r.y1 : r.y2) : r.y, g2 = (x1 + x2) / 2, qua = !cung && Math.abs(x2 - x1) > (p.x2 - p.x1) * 1.4, v = Math.max(p.y2, r.y2) + 13, h = sang ? 44 : -44;
+      return html`<path class="${dang ? dang === a ? 'di' : dang === b ? 'toi' : 'tat' : ''}" d="M${x1} ${y1}${cung ? `C${x1 + 26} ${y1} ${x2 + 26} ${y2}` : qua ? `C${x1 + h * .7} ${y1} ${x1 + h * .3} ${v} ${x1 + h} ${v}L${x2 - h} ${v}C${x2 - h * .3} ${v} ${x2 - h * .7} ${y2} ` : `C${g2} ${y1} ${g2} ${y2}`} ${x2} ${y2}" stroke-width="${(1.5 + 9 * Math.sqrt(n / lon)).toFixed(1)}"/>`; })}`);
+  };
+  const chonO = async (k, cuon) => {
+    dang = k === dang ? '' : k; $$('.ctm-o', so).forEach(b => b.setAttribute('aria-pressed', b.dataset.ctmO === dang)); veDay();
+    const host = $('[data-ctm-chon]', noi); if (!dang) return ve(host, '');
+    const [v, l] = dang.split('/'), ra = day.filter(r => r.a === dang), vao = day.filter(r => r.b === dang), r = await api.get(CTM + '/ds', { vung: v, lop: l, xep: 'noi' });
+    if (dang !== k) return;
+    const cot = (t, ds, x) => html`<div><h3>${t}</h3>${ds.length ? html`<ul>${ds.slice(0, 6).map(i => html`<li><button type="button" class="ctm-lien" data-ctm-toi="${i[x]}">${tenO(i[x])}</button><b class="so">${fmt.so(i.n)}</b></li>`)}</ul>` : html`<p class="mo">Không có</p>`}</div>`;
+    ve(host, html`<section class="khoi"><div class="khoi-dau"><h2>${tenO(dang)}</h2><button type="button" class="nut be" data-ctm-het="${dang}">Xem cả ${fmt.so(r.tong)} ${l === 'bang' ? 'bảng' : 'tệp'}</button></div>
+      <div class="ctm-ba">${cot('Được gọi từ', vao, 'a')}${cot('Gọi tới', ra, 'b')}<div><h3>${l === 'bang' ? 'Bảng nhiều nơi dùng nhất' : 'Tệp nhiều nơi dựa vào nhất'}</h3><ul>${r.ds.slice(0, 6).map(i => html`<li><button type="button" class="ctm-lien" data-ctm-tep="${i.t}">${ctTen(i.t)}</button><b class="so">${fmt.so(i.noi)}</b></li>`)}</ul></div></div></section>`);
+    if (cuon && matchMedia('(max-width: 860px)').matches) host.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  on(noi, 'click', '[data-ctm-o]', b => chonO(b.dataset.ctmO, true)); on(noi, 'click', '[data-ctm-toi]', b => chonO(b.dataset.ctmToi));
+  on(noi, 'click', '[data-ctm-het]', b => { const [vung, l] = b.dataset.ctmHet.split('/'); di({ xem: 'tep', vung, lop: l, xep: 'noi' }); });
+  const ro = new ResizeObserver(() => el.isConnected ? veDay() : ro.disconnect()); ro.observe(so);
+};
+/* ---------- Nên tối ưu: năm tệp đáng làm trước, rồi từng phép soi ---------- */
+const ctToiUu = (noi, d, nen, di) => {
+  const lon = Math.max(1, ...d.truoc.map(t => t.dong)), git = d.git.lan ? `Số lần sửa đếm trên git, ${fmt.so(d.git.lan)} lần từ ${fmt.ngay(d.git.tu)} đến ${fmt.ngay(d.git.den)}.` : 'Bản này chưa kèm lịch sử git nên chưa đếm được số lần sửa.';
+  ve(noi, html`<section class="khoi"><div class="khoi-dau"><h2>Nên làm trước</h2></div><p class="mo">Xếp theo tệp vừa dài, vừa hay sửa, vừa nhiều nơi dựa vào. ${git}</p>
+      <ol class="ctm-truoc">${d.truoc.map(t => html`<li><button type="button" class="ctm-lien" data-ctm-tep="${t.tep}"><b>${ctTen(t.tep)}</b><small class="mo">${ctDay(t.tep)}</small></button><i class="ctm-thanh" style="--day:${Math.round(100 * t.dong / lon)}%"></i><span>${fmt.so(t.dong)} dòng</span><span>${fmt.so(t.sua)} lần sửa</span><span>${fmt.so(t.noi)} nơi dựa vào</span></li>`)}</ol></section>
+    <div class="ctm-phep">${[...d.phep].sort((a, b) => 'canh xem biet tot'.indexOf(a.muc) - 'canh xem biet tot'.indexOf(b.muc)).map(p => html`<details class="khoi" data-ctm-phep="${p.k}" ${p.so ? '' : 'data-rong'}><summary><b class="ctm-dem">${fmt.so(p.so)}</b><span><strong>${p.ten}</strong><small class="mo">${p.so ? p.vi : 'Không có chỗ nào.'}</small></span><span class="tt ${CT_MUC[p.muc][1]}">${CT_MUC[p.muc][0]}</span></summary><div data-ctm-ds></div></details>`)}</div>`);
+  const mo = async o => { const host = $('[data-ctm-ds]', o); if (host.dataset.co) return; host.dataset.co = 1;
+    if (o.hasAttribute('data-rong')) return ve(host, html`<p class="mo">Phép này đang sạch.</p>`);
+    try { const p = await api.get(CTM + '/phep', { k: o.dataset.ctmPhep });
+      ve(host, html`<div class="ctm-lam"><p><b>Cách làm:</b> ${p.lam}</p>${d.giao && p.muc !== 'biet' ? html`<button type="button" class="nut be" data-ctm-giao="${p.k}">Đưa vào Duyệt việc</button>` : ''}</div><div class="bang the" data-ctm-bang></div>${p.so > p.ds.length ? html`<p class="mo">Đang hiện ${p.ds.length} chỗ nặng nhất trong ${fmt.so(p.so)} chỗ.</p>` : ''}`);
+      host._p = p; App.chiaTrang($('[data-ctm-bang]', host), p.ds, t => html`<table><thead><tr><th>Tệp</th><th class="phai-chu">${CTM_COT[p.k]}</th><th>Chi tiết</th></tr></thead><tbody>${t.map(r => html`<tr><td class="dau-the"><button type="button" class="ctm-lien" data-ctm-tep="${r.tep}"><b>${ctTen(r.tep)}</b><small class="mo">${ctDay(r.tep)}</small></button></td><td class="so phai-chu" data-nhan="${CTM_COT[p.k]}">${fmt.so(r.so)}</td><td class="ctm-ct" data-nhan="Chi tiết">${r.ct || 'Không'}</td></tr>`)}</tbody></table>`); }
+    catch (e) { delete host.dataset.co; ve(host, html`<p class="mo">Chưa lấy được. Đóng rồi mở lại để thử lần nữa.</p>`); } };
+  $$('details[data-ctm-phep]', noi).forEach(o => o.addEventListener('toggle', () => o.open && mo(o)));
+  on(noi, 'click', '[data-ctm-giao]', b => ctGiao(b.closest('[data-ctm-ds]')._p));
+};
+/* Soạn sẵn câu giao việc, chủ sửa lại rồi mới gửi. Vào ngăn chờ duyệt, không tự chạy */
+const ctGiao = p => App.modal({ tieuDe: 'Đưa vào Duyệt việc', nut: 'Đưa vào', huongDan: 'suc-khoe',
+  than: html`<label class="o"><span>Nội dung yêu cầu</span><textarea name="hoi" rows="7" maxlength="2000" required>${`Tối ưu mã: ${p.ten.toLowerCase()} (${p.so} chỗ). ${p.lam}\nLàm trước: ${p.ds.slice(0, 5).map(r => r.tep + (r.ct && r.ct.length < 90 ? ` (${r.ct})` : '')).join('; ')}.\nGiữ nguyên cách chạy, kiểm đủ trước khi lên.`}</textarea></label><label class="o"><span>Mức ưu tiên</span>${chon('uu', [[1, 'Gấp'], [2, 'Cao'], [3, 'Thường'], [4, 'Khi rảnh']], 4)}</label>`,
+  luu: async f => { const r = await api.post('/tt/api/so-yeu-cau/muc', { viec: 'them', hoi: f.hoi, uu: +f.uu, tt: 'moi' }); App.toast(`Đã đưa vào Duyệt việc, mã ${r.ma}`); } });

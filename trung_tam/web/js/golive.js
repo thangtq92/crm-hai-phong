@@ -1,7 +1,7 @@
 'use strict';
 /* Lịch sử Golive: một thẻ của màn Sức khỏe hệ thống (suc-khoe.js gọi). Tổng quan trước, bấm một bản mới ra chi tiết */
 const GL_NHOM = [['moi', 'Cập nhật', 'them', 'tot'], ['sua', 'Đã sửa lỗi', 'xong', 'xanh'], ['ton', 'Lỗi chưa sửa', 'canh', 'hong'], ['nguy', 'Cần lưu ý', 'chuong', 'cho']];
-const skThe = dang => html`<div class="tab sk-the" role="group" aria-label="Phần xem">${[['', 'Tình trạng'], ['golive', 'Lịch sử Golive']].map(([k, t]) => html`<button type="button" data-the-sk="${k}" aria-pressed="${k === dang}">${t}</button>`)}</div>`;
+const skThe = dang => html`<div class="tab sk-the" role="group" aria-label="Phần xem">${[['', 'Tình trạng'], ['golive', 'Lịch sử Golive'], ...(App.me?.vai === 'chu' ? [['ma', 'Cấu trúc mã']] : [])].map(([k, t]) => html`<button type="button" data-the-sk="${k}" aria-pressed="${k === dang}">${t}</button>`)}</div>`;
 const skDoiThe = el => on(el, 'click', '[data-the-sk]', b => App.diToi('suc-khoe', b.dataset.theSk ? { the: b.dataset.theSk } : {}));
 const veGolive = async (el, q) => {
   const { ds } = await api.get('/tt/api/golive'), nay = ds[0];

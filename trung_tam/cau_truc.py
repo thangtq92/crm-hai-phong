@@ -9,15 +9,15 @@ import subprocess
 import sys
 import threading
 
-from . import du_an, goi_thue, nen, ra_ma
-from .ghi_dia import ghi_tep
+from . import du_an, goi_thue, nen, ra_ma, so_yeu_cau
+from .ghi_dia import _ghi_tep
+from .ct_phan_tich import doc_git
 from .nen import Loi, bay_gio, chuoi, khong_dau, route
-from .phong_claude import khoa_xem_yc
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 TEP = os.path.join(os.path.dirname(nen.DB_PATH), 'cau-truc.json')
 LOP = [('man', 'Màn hình'), ('api', 'Đường API'), ('trong', 'Nghiệp vụ'), ('bang', 'Bảng dữ liệu')]
-LOAI = {'nap': 'dùng hàm của', 'api': 'gọi đường API ở', 'ten': 'dùng phần chung của', 'doc': 'đọc bảng', 'ghi': 'ghi bảng'}
+LOAI = {'nap': 'dùng hàm', 'api': 'gọi đường API', 'ten': 'dùng phần chung', 'doc': 'đọc bảng', 'ghi': 'ghi bảng'}
 XEP = {'dong': 'dong', 'sua': 'sua', 'noi': 'noi', 'goi': 'goi'}
 MOI = 25
 _nho, _khoa, _dang = {'dau': None, 'kq': None}, threading.Lock(), threading.Lock()
@@ -38,7 +38,7 @@ def quet():
                 d = json.loads(p.communicate(timeout=180)[0])
             finally:
                 p.kill()
-        ghi_tep(TEP, json.dumps(d | {'dau': dau, 'luc': bay_gio()}, ensure_ascii=False, separators=(',', ':')))
+        _ghi_tep(TEP, json.dumps(d | {'dau': dau, 'luc': bay_gio()}, ensure_ascii=False, separators=(',', ':')).encode())
         return True
     except (OSError, ValueError, subprocess.SubprocessError):
         logging.warning('Chưa đọc được cấu trúc mã', exc_info=True)
@@ -67,16 +67,11 @@ def lap(d):
         if p['muc'] != 'biet':
             for r in p['ds']:
                 loi[r['tep']].append(p['k'])
-    git = _git()
+    git = doc_git()
     for t, x in d['tep'].items():
         s = git.get('tep', {}).get(t, [0, 0, ''])
         x.update(sua=s[0], sua_loi=s[1], ngay=s[2], noi=len({a for a, *_ in toi[t]}), goi=len({b for b, *_ in di[t]}), phep=sorted(set(loi[t])))
     return d | {'toi': toi, 'di': di, 'git': {k: git.get(k) for k in ('lan', 'tu', 'den')}}
-
-
-def _git():
-    from .ct_phan_tich import doc_git
-    return doc_git()
 
 
 def doc():
@@ -145,7 +140,7 @@ def xem(x):
     o, day = khoi(d)
     t = d['tep'].values()
     return dict(luc=d['luc'], dang=dang, tong=dict(tep=len(t), dong=sum(r['dong'] for r in t), duong=len(d['duong']), bang=len(d['bang']), day=len(d['day'])),
-                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[{k: v for k, v in p.items() if k != 'ds'} for p in d['phep']], truoc=d['truoc'], git=d['git'], giao=khoa_xem_yc(x.user))
+                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[{k: v for k, v in p.items() if k != 'ds'} for p in d['phep']], truoc=d['truoc'], git=d['git'], giao=so_yeu_cau.duoc_xem(x.user))
 
 
 @route('GET', '/tt/api/cau-truc/phep', vai=('chu',))
@@ -189,4 +184,4 @@ def xem_tep(x):
     if t in d['bang']:
         return kq | dict(la_bang=True, tep=d['bang'][t])
     return kq | dict(la_bang=False, **d['tep'][t], ds_duong=[[c, p, dg, n] for c, p, u, dg, n in d['duong'] if u == t], ham_dai=d['ham_dai'].get(t, []),
-                     cung=[[b if a == t else a, n] for a, b, n in _git().get('cap', []) if t in (a, b)][:6], loi=[dict(ten=p['ten'], lam=p['lam']) for p in d['phep'] if p['k'] in d['tep'][t]['phep']])
+                     cung=[[b if a == t else a, n] for a, b, n in doc_git().get('cap', []) if t in (a, b)][:6], loi=[dict(ten=p['ten'], lam=p['lam']) for p in d['phep'] if p['k'] in d['tep'][t]['phep']])
