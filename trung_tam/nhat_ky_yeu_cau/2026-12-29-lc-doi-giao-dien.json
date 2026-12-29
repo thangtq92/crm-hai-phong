@@ -10,10 +10,10 @@
   "nhom": "tinh_nang",
   "tt": "dang",
   "hoi": "Duyệt xong rồi đội Agent làm tiếp, không phải trưởng dự án tự làm. Lượt đầu gồm bảy việc giao diện đã duyệt.",
-  "ket_qua": "",
-  "loai_vd": "",
-  "van_de": "",
-  "giai_phap": "",
+  "ket_qua": "Đội đang làm bước hiểu yêu cầu và thiết kế.",
+  "loai_vd": "gioi_han",
+  "van_de": "Duyệt xong trên CRM chưa có gì tự chạy, vẫn phải chép lệnh.",
+  "giai_phap": "Phiên trên cloud đọc thẳng ngăn đã duyệt rồi giao cho đội.",
   "tien_trinh": [
    {
     "ten": "Hiểu và thiết kế",
