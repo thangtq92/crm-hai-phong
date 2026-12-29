@@ -10,8 +10,8 @@ import hashlib
 import os
 import re
 
-from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S
-from .nen import hom_nay, lui_ngay, rows
+from . import cau_truc, lo_trinh as LT, nen, phong_claude as P, phong_lap_trinh as PLT, so_loi, so_yeu_cau as S, yc_anh, yc_duyet
+from .nen import hom_nay, lui_ngay, route, rows
 
 # (mã, tên, chính: nằm trên dòng chảy một chiều; phụ thì đứng riêng, nhẹ hơn). Thứ tự này là thứ tự việc đi qua
 NGAN = (('duyet', 'Chờ bạn duyệt', 1), ('san', 'Sẵn sàng giao', 1), ('chep', 'Đã chép lệnh', 1), ('dang', 'Đội đang làm', 1), ('vuong', 'Đang vướng', 1), ('len', 'Chờ đưa lên', 1), ('sau', 'Để sau', 0), ('ma', 'Từ cấu trúc mã', 0))
@@ -115,6 +115,28 @@ _DAU = (("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'
         ("SELECT COUNT(*)||'|'||MAX(id)||'|'||MAX(doi) FROM yc_muc", ()),
         ("SELECT group_concat(ma||'|'||tt||CASE WHEN nhan>=? THEN '' ELSE nhan END,'~') FROM (SELECT * FROM pc_phien ORDER BY ma LIMIT ?)", ('moc', P.GIU_PHIEN)),
         ("SELECT group_concat(phien||'|'||ma||'|'||ten||'|'||buoc||luc||ghi,'~') FROM (SELECT * FROM pc_luong ORDER BY phien,ma LIMIT ?)", (P.GIU_PHIEN * P.TRAN['luong'],)))
+
+
+# Thẻ Duyệt việc: các ô đếm, danh sách, lần lấy tài liệu cuối, ảnh đang lấy
+_DAU_DUYET = ("SELECT group_concat(id||tt||doi||'|'||gui||'|'||phien||'|'||uu||sua||'|'||lan||loai,'~') FROM (SELECT * FROM yc_muc WHERE tt IN('moi','hang','gui','tam') ORDER BY id)",
+              "SELECT group_concat(k,'~') FROM (SELECT tt||COUNT(*)||'|'||MAX(id)||'|'||MAX(doi)||'|'||MAX(sua)||'|'||SUM(uu)||'|'||SUM(lan) k FROM yc_muc GROUP BY tt)",
+              "SELECT group_concat(khoa||gia_tri,'~') FROM (SELECT * FROM rieng WHERE khoa GLOB 'yc_gom*' ORDER BY khoa)",
+              "SELECT COUNT(*)||'|'||MAX(id)||'|'||SUM(an)||'|'||SUM(tu='doc')||'|'||SUM(rong) FROM yc_anh")
+
+
+def dau_duyet():
+    """Dấu của mọi thứ thẻ Duyệt việc hiện ra."""
+    d, h = nen.db(), hashlib.blake2b(f'{_dau_so()}|{so_loi.BAN}|{yc_anh.tinh_trang()}'.encode(), digest_size=9)
+    for cau in _DAU_DUYET:
+        h.update(repr(d.execute(cau).fetchone()[0]).encode())
+    return h.hexdigest()
+
+
+@route('GET', '/tt/api/phong-lap-trinh/duyet/nhip', vai=('chu',))
+def nhip_duyet(x):
+    """-> {dau}. Thẻ Duyệt việc hỏi 3 giây một lần, dấu khác mới lấy lại danh sách."""
+    yc_duyet._quyen(x)
+    return {'dau': dau_duyet()}
 
 
 def dau():

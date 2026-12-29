@@ -57,7 +57,7 @@ const veDauVao = async (el, q) => {
       ve(oDs, d.ds.length ? html`<div class="bang the pld-bang">${phanTrang(d)}<table><thead><tr><th>Việc</th><th>Chặng</th><th>Đội</th><th>Phần mã liên quan</th><th><span class="an-chu">Việc cần làm</span></th></tr></thead><tbody></tbody></table></div>`
         : trong('Không có việc nào ở đây', xem.mang ? 'Bấm Bỏ lọc để xem mọi mảng.' : xem.ngan === 'het' ? 'Thêm yêu cầu ở Sổ yêu cầu để đội có việc.' : 'Bấm chặng khác ở trên để xem.'));
       tb = $('tbody', oDs); if (tb) $('.pld-bang', oDs)._pt = pt;
-    } else if (tb && pt && tb.closest('.pld-bang')._pt !== pt) { const b = tb.closest('.pld-bang'); b._pt = pt; ve($('.phan-trang', b), new An(new DOMParser().parseFromString(pt, 'text/html').body.firstElementChild.innerHTML)); }
+    } else if (tb && pt) plVaTrang(tb.closest('.pld-bang'), pt);
     if (tb) { plVaDong(tb, d.ds.map(v => [v.ma, _pldDong(v, d, chinh, lau)]), sang); for (const o of $$('[data-chon]', tb)) o.checked = chon_.has(+o.dataset.chon); }
     plGio(el, moc);
   };
@@ -67,7 +67,7 @@ const veDauVao = async (el, q) => {
     d = r; ve_(sang); return d.dau;
   };
   ve_(false);
-  const nhip = plHoi(el, PLD + '/nhip', { dau: d.dau, lay, bao: (tot, luc) => { plGio(el, moc); const g_ = luc.toTimeString(); oLuc.textContent = tot ? `Cập nhật ${g_.slice(0, 8)}` : `Mất kết nối, số lúc ${g_.slice(0, 5)}`; oLuc.classList.toggle('mat', !tot); } });
+  const nhip = plHoi(el, PLD + '/nhip', { dau: d.dau, lay, bao: (tot, luc) => { plGio(el, moc); plLuc(oLuc, tot, luc); } });
   api._goi(PLD_NHOM).catch(() => {});  /* dựng sẵn chỉ mục mã để hộp Giao có nhóm ngay */
   /* Đổi ngăn, lọc, sang trang: lấy số mới tại chỗ, đường dẫn đổi theo để gửi link và tải lại đúng chỗ đang xem */
   const di = o => { Object.assign(xem, { trang: 1 }, o); const p = new URLSearchParams(Object.entries({ the: 'dau-vao', ngan: xem.ngan, mang: xem.mang, trang: xem.trang > 1 ? xem.trang : '' }).filter(([, v]) => v)); history.replaceState(history.state, '', '#phong-lap-trinh?' + p); oDs.setAttribute('aria-busy', 'true'); return lay(false).catch(() => App.toast('Chưa tải được, kiểm tra mạng rồi thử lại', 'loi')).finally(() => oDs.removeAttribute('aria-busy')); };

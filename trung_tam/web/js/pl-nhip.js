@@ -1,5 +1,5 @@
 'use strict';
-/* Màn tự đổi theo máy chủ mà không vẽ lại: hỏi dấu vài giây một lần, dấu khác mới lấy số mới, rồi chỉ thay đúng dòng đã đổi. Dùng ở thẻ Đầu vào (pl-dau-vao.js) */
+/* Màn tự đổi theo máy chủ mà không vẽ lại: hỏi dấu vài giây một lần, dấu khác mới lấy số mới, rồi chỉ thay đúng dòng đã đổi. Dùng ở thẻ Đầu vào (pl-dau-vao.js) và Duyệt việc (yc-duyet.js) */
 const PL_NHIP = 3000, PL_THUA = 30000;
 /* Đọc thẳng, không qua api._goi: đứt mạng thì trả lỗi ngay để màn ghi rõ số cũ từ lúc nào, không treo chờ nối lại */
 const plDoc = async (url, the) => {
@@ -8,7 +8,7 @@ const plDoc = async (url, the) => {
   if (!r.ok) throw Object.assign(new Error('Chưa đọc được'), { ma: r.status });
   return { d: await r.json(), the: r.headers.get('ETag') };
 };
-/* nhip: đường trả {dau}. lay(): lấy số mới, vẽ, trả dấu mới. bao(tốt, giờ): báo dòng Cập nhật. Trả {ngay(lấy cả số), dau(d)}.
+/* nhip: đường trả {dau}. lay(): lấy số mới, vẽ, trả dấu mới (không có thì dùng dấu vừa hỏi). bao(tốt, giờ): báo dòng Cập nhật. Trả {ngay(lấy cả số), dau(d)}.
    Thẻ trình duyệt ẩn thì ngừng hẳn, mở lại hỏi ngay. Rời màn thì tự gỡ. Mất mạng thì thưa dần tới 30 giây */
 const plHoi = (el, nhip, { dau, lay, bao }) => {
   let hen = 0, song = false, ban = false, lai = false, ep = false, hong = 0, the = '', luc = new Date();
@@ -22,7 +22,7 @@ const plHoi = (el, nhip, { dau, lay, bao }) => {
     try {
       const r = ep ? {} : await plDoc(nhip, the);
       if (r.the) the = r.the;
-      if (ep || r.d && r.d.dau !== dau) { ep = false; dau = await lay(); }
+      if (ep || r.d && r.d.dau !== dau) { ep = false; dau = await lay() ?? r.d?.dau; }
       hong = 0; luc = new Date(); bao(true, luc);
     } catch (e) {
       if (e.ma === 401 || e.ma === 403) { go(); return api._goi(nhip).catch(() => {}); }  /* hết phiên hoặc hết quyền: để khung chung báo */
@@ -36,8 +36,17 @@ const plHoi = (el, nhip, { dau, lay, bao }) => {
   return { ngay: () => { ep = true; return hoi(); } };
 };
 
+/* Vẽ lại một vùng mà con trỏ bàn phím vẫn ở nút cũ, dải đang kéo ngang vẫn ở chỗ cũ */
+const _plVe = (o, s) => {
+  const nut = () => [...$$('button, a, input, select', o)], n = o.contains(document.activeElement) ? nut().indexOf(document.activeElement) : -1, keo = o.firstElementChild?.scrollLeft;
+  ve(o, new An(s)); if (keo) o.firstElementChild.scrollLeft = keo; if (n >= 0) nut()[n]?.focus({ preventScroll: true });
+};
 /* Thay một vùng khi chữ của nó khác lần trước. Trả true nếu có thay */
-const plVa = (o, t) => { const s = _v(t); if (o._cu === s) return false; o._cu = s; ve(o, new An(s)); return true; };
+const plVa = (o, t) => { const s = _v(t); if (o._cu === s) return false; o._cu = s; _plVe(o, s); return true; };
+/* Thanh phân trang của bảng b: chỉ thay ruột, nút phóng to cạnh nó giữ nguyên */
+const plVaTrang = (b, pt) => { if (b._pt !== undefined && b._pt !== pt) ve($('.phan-trang', b), new An(new DOMParser().parseFromString(pt, 'text/html').body.firstElementChild.innerHTML)); b._pt = pt; };
+/* Dòng Cập nhật: giờ thật của lần hỏi máy chủ gần nhất có trả lời */
+const plLuc = (o, tot, luc) => { const g = luc.toTimeString(); o.textContent = tot ? `Cập nhật ${g.slice(0, 8)}` : `Mất kết nối, số lúc ${g.slice(0, 5)}`; o.classList.toggle('mat', !tot); };
 const _plTr = (ma, s) => { const tr = document.createElement('tr'); tr.dataset.ma = ma; tr._cu = s; tr.innerHTML = s; return tr; };
 const _plSang = tr => { tr.classList.remove('pld-sang'); void tr.offsetWidth; tr.classList.add('pld-sang'); tr.addEventListener('animationend', () => tr.classList.remove('pld-sang'), { once: true }); };
 /* ds: [[mã, nội dung các ô]]. Dòng nào còn thì giữ nguyên phần tử cũ, nên ô đang đánh dấu, con trỏ, chỗ cuộn không mất. sang: dòng mới, dòng đổi sáng lên một nhịp */
@@ -49,7 +58,7 @@ const plVaDong = (tb, ds, sang) => {
   ds.forEach(([m, t], i) => {
     const s = _v(t); let tr = cu.get(m);
     if (!tr) { tr = _plTr(m, s); if (sang) _plSang(tr); }
-    else if (tr._cu !== s) { tr._cu = s; ve(tr, new An(s)); if (sang) _plSang(tr); }
+    else if (tr._cu !== s) { tr._cu = s; _plVe(tr, s); if (sang) _plSang(tr); }
     if (tb.children[i] !== tr) tb.insertBefore(tr, tb.children[i] || null);
   });
   if (neo) { const lech = neo.getBoundingClientRect().top - y; if (Math.abs(lech) > 1) scrollBy({ top: lech, behavior: 'instant' }); }

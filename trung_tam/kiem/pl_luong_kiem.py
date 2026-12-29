@@ -54,7 +54,7 @@ with May(0) as m:
     p = os.path.join(m.tam, 'trung-tam', 'crm.db')
     c = sqlite3.connect(p, timeout=10, isolation_level=None)
     a, chu = m.nguoi('a'), m.nguoi('chu')
-    kt('người không giao việc cho Claude không hỏi dấu, không xem nhóm được', [n.get(P + d)[0] for n in (a, chu) for d in ('/dau-vao/nhip', '/nhom?ids=1')] == [403] * 4)
+    kt('người không giao việc cho Claude không hỏi dấu, không xem nhóm được', [n.get(P + d)[0] for n in (a, chu) for d in ('/dau-vao/nhip', '/nhom?ids=1', '/duyet/nhip')] == [403] * 6)
     c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
     q = m.nguoi('quyetthang')
     q.post('/tt/api/so-yeu-cau/khoa', {'viec': 'tao', 'mat_khau': m.mk})
@@ -123,6 +123,22 @@ with May(0) as m:
         ds = sorted(nhieu.map(hoi, range(200)))
     print(f'  10 màn cùng hỏi 200 lượt: giữa {ds[100] * 1000:.1f} ms, chậm nhất {ds[-1] * 1000:.1f} ms (cả đường mạng)')
     kt('đọc danh sách sai kiểu bị từ chối', [q.get(P + d)[0] for d in ('/dau-vao?chon=a', '/dau-vao?chon=' + '1,' * 101, '/nhom?ids=x', '/nhom?ids=' + ','.join(map(str, range(1, 32))))] == [400] * 4)
+
+    # ---------- Thẻ Duyệt việc: dấu đổi đúng khi số trên màn đổi ----------
+    q.get(P + '/duyet/nhip')
+    kt('Duyệt việc: không đổi thì 304', q.goi('GET', P + '/duyet/nhip', dau={'If-None-Match': q.td['etag']}) == (304, b''))
+    sot, cu = [], q.get(P + '/duyet/nhip')[1]['dau']
+    for ten, cau in (('thêm', "INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,lan) VALUES(77021,'pl77021','nv','Xin thêm cột','moi','2026-12-01T08:00:00',1)"), ('người gửi sửa', "UPDATE yc_muc SET hoi='Xin hai cột',lan=2 WHERE id=77021"),
+                     ('đổi mức', 'UPDATE yc_muc SET uu=1 WHERE id=77021'), ('loại trừ', "UPDATE yc_muc SET tt='loai',doi='2026-12-02T08:00:00' WHERE id=77021"), ('đổi mức ở ngăn Loại trừ', 'UPDATE yc_muc SET uu=2 WHERE id=77021'),
+                     ('lấy tài liệu xong', "INSERT OR REPLACE INTO rieng(khoa,gia_tri) VALUES('yc_gom','2026-12-03T08:00:00')"), ('ảnh', "INSERT INTO yc_anh(khoa,goc,ma,rong,cao,tu,luc) VALUES('pl77021','g','m',9,9,'doc','')"), ('xóa', 'DELETE FROM yc_muc WHERE id=77021')):
+        c.execute(cau)
+        moi = q.get(P + '/duyet/nhip')[1]['dau']
+        if moi == cu:
+            sot.append(ten)
+        cu = moi
+    kt('Duyệt việc: thêm, sửa, đổi mức, đổi ngăn, lấy tài liệu, ảnh, xóa đều đổi dấu', not sot, sot)
+    r = q.get(D)[1]
+    kt('Duyệt việc: ô đếm bằng số việc trong dữ liệu', r['dem']['moi'] == c.execute("SELECT COUNT(*) FROM yc_muc WHERE tt='moi'").fetchone()[0] and r['gom_luc'] == '2026-12-03T08:00:00', r['dem'])
 
     # ---------- Hộp Giao: gộp việc ----------
     for i, h in ((77011, 'Lộ trình phần mềm: thêm bộ lọc theo tháng'), (77012, 'Lộ trình phần mềm cần thêm bộ lọc theo tháng và theo mảng'), (77013, 'Làm đẹp hơn')):
