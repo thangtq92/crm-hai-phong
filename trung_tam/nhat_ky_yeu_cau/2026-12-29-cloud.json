@@ -1252,5 +1252,37 @@
    "YC-86"
   ],
   "ban": "4.4"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-tin-va-link",
+  "luc": "2026-12-29T15:38",
+  "tt": "cho_len",
+  "hoi": "Ba việc trên sổ: thêm báo cho tin tức, xem trước link trong Chat nội bộ, đọc tin dễ hơn.",
+  "ket_qua": "Xong phần mã YC-82, YC-85 và một phần YC-83. Tóm tắt dài 1000 từ của YC-83 chưa làm.",
+  "loai_vd": "quyen",
+  "van_de": "Máy chủ phải mở địa chỉ do người dùng nhập, có thể bị lợi dụng để dò mạng nội bộ.",
+  "giai_phap": "Mọi lượt tải đi qua một chỗ: chỉ https, chặn địa chỉ nội bộ, kiểm lại mỗi lần chuyển hướng, có hạn giờ và dung lượng.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã, kiểm, ghép vào bản 4.5",
+    "luc": "2026-12-29T16:16"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "duyet": [
+   "YC-82",
+   "YC-85"
+  ],
+  "ban": "4.5"
  }
 ]

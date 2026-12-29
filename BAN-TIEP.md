@@ -1,20 +1,19 @@
-# 4.4: Sổ yêu cầu cho mọi nhân viên, quản lý đối tác giới thiệu và hoa hồng
+# 4.5: Xem trước link trong Chat nội bộ, tự thêm báo, đọc tin liền bài
 
-Cần hỏi: mở Sổ yêu cầu cho mọi nhân viên; thêm trang xem doanh số, hoa hồng cho đối tác giới thiệu, cổng đối tác vẫn tắt
+Cần hỏi: máy chủ được mở link nhân viên dán trong Chat nội bộ và báo do Chủ hệ thống nhập để lấy tiêu đề, ảnh
 
 **Cập nhật**
-- Sổ yêu cầu có trên menu chính của mọi nhân viên: gửi góp ý, báo lỗi, đề xuất kèm ảnh, theo dõi tình trạng, sửa hoặc rút khi còn chờ duyệt. Yêu cầu vào ngăn Chờ duyệt của Chủ hệ thống (YC-84).
-- Chuông báo khi có yêu cầu mới, khi được duyệt, không làm hoặc đã xong. Không làm thì phải ghi lý do.
-- Màn Đối tác giới thiệu, chỉ Chủ hệ thống thấy: đối tác, khách, khoản thu, hoa hồng 40% đơn đầu và 15% gia hạn trên tiền trước VAT, khấu trừ 10%, tải Excel (YC-86).
-- Trang riêng để đối tác tự xem doanh số, hoa hồng, chính sách. Chỉ dùng được khi Chủ hệ thống bật cổng và gửi link mời.
+- Chat nội bộ: dưới tin có link hiện thẻ gồm ảnh, tiêu đề, mô tả, tên miền. Tắt được ở Cài đặt hệ thống, Đăng nhập và bảo mật (YC-85).
+- Tin tức ngoài giờ: Chủ hệ thống tự thêm, sửa, tắt, bỏ báo, có nút Lấy thử. Bộ lọc tin tiêu cực áp dụng cho cả báo mới (YC-82).
+- Đọc tin: nút Bài trước, Bài sau, phím mũi tên, Lưu chủ đề để đưa tin cùng chủ đề lên trước (một phần YC-83).
 
 **Đã sửa lỗi**
 - Không có.
 
 **Lỗi phát hiện, chưa sửa**
-- Khoản thu của đối tác phải nhập tay, chưa tự lấy từ màn Khách thuê. Nâng gói giữa kỳ chưa có loại riêng.
-- Xóa hẳn một yêu cầu thì người gửi không được báo.
+- Tóm tắt dài 1000 từ của YC-83 chưa làm, chờ chủ dự án quyết về bản quyền và chi phí AI.
+- Ảnh trên thẻ không được thu nhỏ, nặng hơn 1 MB thì thẻ không có hình.
 
 **Nguy cơ còn lại**
-- Mức khấu trừ 10% và cách khai thuế cần kế toán xác nhận. Nội dung chính sách là bản soạn sẵn, cần đọc lại trước khi mời đối tác.
-- Bật cổng đối tác là bật chung cho cả khách của dự án dịch vụ.
+- Mới thử với trang giả, chưa thử với báo và trang thật. Trang chặn máy tự động như Facebook có thể không ra thẻ.
+- Link dùng một lần của trang khác dán vào chat có thể mất hiệu lực vì máy chủ đã mở trước.

@@ -47,7 +47,7 @@ def thu_hoi(x):
                     trao_doi_viec.go(d, t)
                     viec_phan_hoi.bo_cho(d, 'chat', t['id'])
             d.executemany("UPDATE tc_tin SET nd='',tim='',chuyen='',xoa=?,stt=? WHERE id=? AND xoa=''", [(bay_gio(), T.stt(d), t['id']) for t in moi])
-            for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec', 'tc_ghim'):
+            for b in ('tc_anh', 'tc_icon', 'tc_nhac', 'tc_viec', 'tc_ghim', 'tc_tin_link'):
                 d.execute(f'DELETE FROM {b} WHERE tin_id IN({T.dau_hoi(ids)})', ids)
             d.executemany('UPDATE tc_tin SET stt=? WHERE id=?', [(T.stt(d), g) for g in {t['goc_id'] for t in moi if t['goc_id']}])
         T.danh_thuc(T.nguoi_trong(p['id']))

@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py, trung_tam/web/js/yc-nv.js
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/tin_bao.py, trung_tam/api_tin_bao.py, trung_tam/tin_thich.py, trung_tam/tai_ngoai.py, trung_tam/web/js/cai-dat-tin-bao.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py, trung_tam/web/js/yc-nv.js
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -36,12 +36,23 @@ Công ty bật Trợ lý thì cạnh các nút chọn ngày có thêm nút [[H�
 
 Công ty bật phần này thì ngoài giờ làm, trang có thêm khối [[Tin tức ngoài giờ]]: tin trong nước từ các báo chính thống, có ảnh, tóm tắt ngắn, tên báo và giờ đăng. Vào ca thì khối tự ẩn. Nghỉ trưa, tan ca, ngày nghỉ theo lịch ca của bạn thì hiện lại.
 
-- Bấm một tin để đọc tóm tắt ngay trong CRM.
+- Bấm một tin để đọc tóm tắt ngay trong CRM. Câu đầu được tô nổi, các câu sau tách thành từng ý. Báo cho tóm tắt ngắn thì chỉ có một hai câu.
+- Đang đọc thì bấm [[Bài trước]], [[Bài sau]], hoặc phím mũi tên trái, phải trên máy tính.
+- Thích chủ đề của bài đang đọc thì bấm [[Lưu chủ đề]]. Tin cùng chủ đề sẽ được đưa lên trước. Bấm lại là bỏ lưu.
 - Bấm [[Chọn chủ đề, báo]] để chọn thứ bạn thích, rồi [[Lưu lựa chọn]]. Từ lần sau, tin chỉ lấy theo lựa chọn đó.
 - Tin về tai nạn, vụ án và chuyện buồn đã được lọc bớt theo danh sách từ của công ty.
 
 :::quan-ly
 Chủ hệ thống bật ở Cài đặt hệ thống, mục [[Trang của tôi]], khung [[Tin tức ngoài giờ]]. Ban đầu phần này tắt. Cũng ở đó sửa được [[Từ dùng để lọc tin]], xem báo nào đang lấy được tin và tin nào vừa bị lọc vì từ gì. Thấy một tin chưa hợp thì thêm từ của tin đó rồi bấm [[Lưu từ lọc]], tin đang có được lọc lại ngay.
+
+Muốn lấy tin từ trang khác thì bấm [[Thêm báo]]:
+
+1. Nhập tên báo và tên miền, ví dụ tenbao.vn.
+2. Dán link RSS, chọn chủ đề, rồi bấm [[Lấy thử]]. Lấy được thì hiện vài tin mới nhất và số tin bị lọc. Chưa được thì có câu nói rõ vì sao.
+3. Không biết link RSS thì dán link trang chủ rồi bấm [[Lấy thử]], CRM tìm giúp các link RSS trên trang đó.
+4. Một báo có nhiều chuyên mục thì bấm [[Thêm link RSS]], mỗi link một chủ đề.
+
+Tắt công tắc để tạm ngừng một báo, bấm Bỏ để xóa hẳn báo đã thêm. Báo có sẵn chỉ tắt được. Ai đã tự chọn báo thì phải tự chọn thêm báo mới ở [[Chọn chủ đề, báo]].
 :::
 
 ## Khen đồng nghiệp

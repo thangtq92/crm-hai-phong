@@ -3,10 +3,9 @@ import json
 import re
 import secrets
 
-from . import chan_don, nen, thong_bao
+from . import chan_don, nen, thong_bao, trao_doi_du_an, trao_doi_link, trao_doi_ngoai
 from . import trao_doi as T
 from . import trao_doi_bao as B
-from . import trao_doi_du_an, trao_doi_ngoai
 from .nen import Loi, bay_gio, chuoi, ghi, one, route, rows, so_nguyen
 from .trao_doi_anh import anh_gui
 from .trao_doi_chuong import bao_nhac
@@ -203,6 +202,7 @@ def gui(x):
             if khan and not nhac and p['kieu'] == 'nhom':
                 raise Loi('Tin khẩn trong nhóm phải nhắc tên người cần xem ngay')
         trong = T.nguoi_trong(p['id'], d)
+    trao_doi_link.nhan(x, [tid])
     B.tra_roi(x, lambda: (T.danh_thuc(trong), bao_nhac(x, p, tid, nhac, khan)))
     return {'tin': _xem(uid, tid)}
 
@@ -224,6 +224,7 @@ def sua(x):
                 d.executemany('INSERT OR IGNORE INTO tc_chu_de(goc_id,tk_id,doc_den) VALUES(?,?,?)', [(t['goc_id'], i, t['id'] - 1) for i in nhac])
             if t['kieu'] == 'viec':
                 trao_doi_viec.doi_ten(d, t, nd)
+        trao_doi_link.nhan(x, [t['id']])
         T.danh_thuc(T.nguoi_trong(p['id']))
         bao_nhac(x, p, t['id'], set(nhac) - cu, bool(t['khan']))
     return {'tin': _xem(x.user['id'], t['id'])}
@@ -282,18 +283,18 @@ def chuyen(x):
     for t in ds_:
         tu = json.loads(t['chuyen']) if t['chuyen'] and t['kieu'] == 'tin' else {'ten': ten.get(t['tk_id'], 'Hệ thống') if t['tk_id'] else 'Hệ thống CRM', 'noi': p['ten'] if p['kieu'] == 'nhom' else '', 'luc': t['luc']}
         gui_.append((T.chu_thuong(t['nd'], ten)[:T.DAI], json.dumps(tu, ensure_ascii=False), anh_.get(t['id'], [])))  # tên đã thành chữ, để không nhắc lại người trong nhóm cũ
-    nhac = []
+    nhac, moi = [], []
     with ghi() as d:
         trao_doi_du_an.chuyen_duoc(p, ng, noi)
         ids = da(d)
         for pid in [] if ids else dict.fromkeys([i['id'] for i in noi] + [phong_rieng(d, uid, i) for i in ng]):
             for i, (nd, tu, a) in enumerate(gui_):
-                T.ghi_tin(d, pid, uid, nd, chuyen=tu, anh=a, khoa=f'{khoa}-{pid}-{i}')
+                moi.append(T.ghi_tin(d, pid, uid, nd, chuyen=tu, anh=a, khoa=f'{khoa}-{pid}-{i}')[0])
             if kem:
                 nhac.append((pid, *T.ghi_tin(d, pid, uid, kem)))
         ids = ids or da(d)
+    trao_doi_link.nhan(x, moi + [i[1] for i in nhac])
     B.tra_roi(x, lambda: T.danh_thuc({i for pid in ids for i in T.nguoi_trong(pid)}))
-    for pid, tid, ai in nhac:
-        if ai:
-            bao_nhac(x, T.trong_phong(uid, pid), tid, ai)
+    for pid, tid, ai in (i for i in nhac if i[2]):
+        bao_nhac(x, T.trong_phong(uid, pid), tid, ai)
     return {'phong': T.xep_phong(uid, ids)}

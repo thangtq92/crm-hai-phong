@@ -57,7 +57,9 @@
     async bm(el, D) {
       ve(el, html`<section class="khoi">${dong('Tự đăng xuất khi không dùng', 'Rút ngắn thì áp dụng ngay cho người đang vào', muc(D, 'phien_gio', 'giờ'))}${dong('Phải đăng nhập lại sau', 'Tính từ lúc đăng nhập, dù vẫn dùng đều', muc(D, 'phien_ngay', 'ngày'))}
         ${dong('Mật khẩu tối thiểu', 'Áp dụng khi đặt mật khẩu mới. Người có vai quản trị luôn ít nhất 10 ký tự', muc(D, 'mk', 'ký tự'))}${dong('Báo khi đăng nhập ở máy lạ', 'Gửi cho chính người đó, không tắt được', html`<span class="tt tot">Luôn bật</span>`)}
+        ${dong('Xem trước link trong Chat nội bộ', 'Máy chủ mở link nhân viên gửi để lấy tiêu đề, mô tả, ảnh. Tắt thì link mới không có thẻ', congTac('Xem trước link trong Chat nội bộ', D.xem_link, false, 'data-xem-link'))}
         ${dong('Máy đang đăng nhập', `${D.phien} lượt đăng nhập còn hiệu lực`, html`<button type="button" class="nut be" data-may-het>Xem và đăng xuất</button>`)}</section><section class="khoi" data-cua-vao></section>`);
+      on(el, 'change', '[data-xem-link]', async c => { const bat = c.checked; if (await App.lam(null, () => api.post('/tt/api/cai-dat-ht', { khoa: 'xem_link', gia_tri: +bat }), bat ? 'Đã bật' : 'Đã tắt')) D.xem_link = +bat; else c.checked = !bat; });
       on(el, 'click', '[data-may-het]', () => App.mayDangVao(true));
       await App.caiDatCuaVao($('[data-cua-vao]', el), D, { dong }); /* chờ vẽ xong để ô Tìm cài đặt thấy các dòng này */
     },

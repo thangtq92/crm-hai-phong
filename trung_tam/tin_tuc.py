@@ -1,4 +1,4 @@
-"""Tin tức ngoài giờ ở Trang của tôi: tiêu đề, tóm tắt, ảnh từ RSS của các báo khai sẵn (tin_nguon.py), đã bỏ tin có từ tiêu cực (tin_doc.py).
+"""Tin tức ngoài giờ ở Trang của tôi: tiêu đề, tóm tắt, ảnh từ RSS của các báo có sẵn (tin_nguon.py) và báo Chủ hệ thống thêm (tin_bao.py), đã bỏ tin có từ tiêu cực (tin_doc.py).
 Mặc định tắt vì là đường ra ngoài mới, Chủ hệ thống bật ở Cài đặt hệ thống, mục Trang của tôi. Việc tải chạy nền; mở trang chỉ đọc dữ liệu đã có sẵn. Không bao giờ trả đường dẫn bài báo ra màn."""
 import json
 import logging
@@ -6,7 +6,7 @@ import os
 import threading
 import time
 
-from . import cai_dat_ht, chan_don, nen, tin_doc, tin_nguon, trao_doi_anh
+from . import cai_dat_ht, chan_don, nen, tin_bao, tin_doc, tin_nguon, tin_thich, trao_doi_anh
 from . import anh as kho
 from . import ns_nen as N
 from .nen import Loi, Tep, bay_gio, chuoi, ghi, lui_ngay, nhat_ky, route, rows
@@ -35,15 +35,16 @@ def tu_loc():
 
 
 # ---------- Lấy tin, chạy nền ----------
-def lay_tin():
-    """Một lượt qua mọi báo. Báo nào hỏng thì bỏ qua, tin cũ còn hạn vẫn giữ. Trả False nếu đang có lượt khác chạy."""
-    if not _khoa.acquire(blocking=False):
+def lay_tin(chi=''):
+    """Một lượt qua mọi báo đang bật. Báo nào hỏng thì bỏ qua, tin cũ còn hạn vẫn giữ. Trả False nếu đang có lượt khác chạy. chi: chỉ lấy một báo vừa thêm, đang có lượt khác thì chờ."""
+    if not _khoa.acquire(blocking=bool(chi)):
         return False
     try:
         het, bao = time.monotonic() + HAN_LUOT, {}
-        for b, n in tin_nguon.BAO.items():
-            bao[b] = _mot_bao(b, n, het)
-        _tt.update(luc=bay_gio(), bao=bao)
+        for b, n in tin_bao.dung().items():
+            if chi in ('', b):
+                bao[b] = _mot_bao(b, n, het)
+        _tt.update({'bao': _tt['bao'] | bao} if chi else {'luc': bay_gio(), 'bao': bao})
         _lay_anh(het)
         return True
     finally:
@@ -57,30 +58,31 @@ def _mot_bao(b, n, het):
             if mat >= 2 or time.monotonic() > het or not bat():  # báo không trả lời thì thôi, không chờ từng kênh
                 break
             try:
-                ds = tin_doc.doc_rss(tin_nguon.tai(f"https://{n['may']}{duong}", (n['may'],), tin_nguon.RSS_NANG))
-                _luu(b, cd, ds)
+                ds = tin_doc.doc_rss(tin_nguon.tai(duong if n['them'] else f"https://{n['may']}{duong}", (n['may'],), tin_nguon.RSS_NANG))
+                _luu(b, cd, ds, n['anh'])
                 so += len(ds)
             except (tin_nguon.Hong, tin_doc.XmlLa) as e:
                 hong, mat, loi = hong + 1, mat + isinstance(e, tin_nguon.MatNoi), str(e) if isinstance(e, tin_nguon.Hong) else 'Tin của báo không đọc được'
     return {'so': so, 'hong': hong, 'loi': loi}
 
 
-def _luu(b, cd, ds):
-    """Ảnh mới chỉ ghi địa chỉ (bắt đầu bằng https), tải sau. Tin đã có thì giữ chủ đề và ảnh cũ."""
-    loc, tu, den, may = tin_doc.may_loc(tu_loc()), lui_ngay(HIEN), lui_ngay(-1 / 24), tin_nguon.BAO[b]['anh']
+def _luu(b, cd, ds, may):
+    """Ảnh mới chỉ ghi địa chỉ (bắt đầu bằng https), tải sau. Tin đã có thì giữ chủ đề và ảnh cũ. Hai báo khai trùng mã tin thì tin là của báo có trước. may: các máy được lấy ảnh."""
+    loc, tu, den = tin_doc.may_loc(tu_loc()), lui_ngay(HIEN), lui_ngay(-1 / 24)
     with ghi() as d:
-        d.executemany('INSERT INTO tin_tuc(ma,bao,chu_de,tieu,tom,anh,luc,bo) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(ma) DO UPDATE SET tieu=excluded.tieu,tom=excluded.tom,bo=excluded.bo',
+        d.executemany('INSERT INTO tin_tuc(ma,bao,chu_de,tieu,tom,anh,luc,bo) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(ma) DO UPDATE SET tieu=excluded.tieu,tom=excluded.tom,bo=excluded.bo WHERE bao=excluded.bao',
                       [(t['ma'], b, cd, t['tieu'], t['tom'], t['anh'] if tin_nguon.hop_le(t['anh'], may) else '', t['luc'], loc(f"{t['tieu']} . {t['tom']}")) for t in ds if tu <= t['luc'] <= den])
 
 
 def _lay_anh(het):
     ds = rows(nen.db().execute("SELECT ma,bao,anh FROM tin_tuc WHERE bo='' AND anh LIKE 'https:%' ORDER BY luc DESC LIMIT ?", (ANH_LUOT,)))
+    co = tin_bao.dung()
     for t in ds:
         if time.monotonic() > het or not bat():
             return
         ma = ''
         try:
-            d = tin_nguon.tai(t['anh'], tin_nguon.BAO[t['bao']]['anh'], tin_nguon.ANH_NANG) if t['bao'] in tin_nguon.BAO else b''
+            d = tin_nguon.tai(t['anh'], co[t['bao']]['anh'], tin_nguon.ANH_NANG) if t['bao'] in co else b''
             if kho._m.loai(d) and chan_don.anh_an_toan(d):
                 ma = _kho.ghi_anh(THU_MUC, d, '', 'tin', 5000)
                 os.utime(os.path.join(THU_MUC, ma))
@@ -111,10 +113,10 @@ def _vong():
             logging.exception('Lấy tin tức bị lỗi')
 
 
-def lay_ngay():
+def lay_ngay(chi=''):
     def lam():
         try:
-            lay_tin()
+            lay_tin(chi)
         except Exception:
             logging.exception('Lấy tin tức bị lỗi')
         finally:
@@ -123,7 +125,7 @@ def lay_ngay():
 
 
 def khoi_tao():
-    nen.db().executescript(SCHEMA)
+    nen.db().executescript(SCHEMA + tin_bao.SCHEMA + tin_thich.SCHEMA)
     threading.Thread(target=_vong, daemon=True, name='tin-tuc').start()
 
 
@@ -144,15 +146,15 @@ def gio_lam(u, luc):
 # ---------- Xem và chọn ----------
 def chon_cua(uid):
     r = nen.db().execute('SELECT chu_de,bao FROM tin_chon WHERE tai_khoan_id=?', (uid,)).fetchone()
-    return {'chu_de': [c for c in json.loads(r['chu_de']) if c in tin_nguon.CHU_DE], 'bao': [b for b in json.loads(r['bao']) if b in tin_nguon.BAO]} if r else None
+    return {'chu_de': [c for c in json.loads(r['chu_de']) if c in tin_nguon.CHU_DE], 'bao': [b for b in json.loads(r['bao']) if b in tin_bao.dung()]} if r else None
 
 
 def cho(uid):
-    """Tin hợp với lựa chọn của người này, đã xếp. Báo bỏ khỏi danh sách trong mã thì tin cũ của báo đó cũng thôi hiện."""
+    """Tin hợp với lựa chọn của người này, đã xếp. Báo đã tắt, đã bỏ thì tin cũ của báo đó cũng thôi hiện."""
     c = chon_cua(uid) or {}
-    cd, bao = c.get('chu_de') or list(tin_nguon.GOI_Y), c.get('bao') or list(tin_nguon.BAO)
+    cd, bao = c.get('chu_de') or list(tin_nguon.GOI_Y), c.get('bao') or list(tin_bao.dung())
     o = lambda ds: ','.join('?' * len(ds))  # noqa: E731
-    return tin_doc.xep(rows(nen.db().execute(f"SELECT ma,bao,chu_de,tieu,tom,anh,luc FROM tin_tuc WHERE bo='' AND luc>=? AND chu_de IN({o(cd)}) AND bao IN({o(bao)}) ORDER BY luc DESC LIMIT 300", (lui_ngay(HIEN), *cd, *bao))))
+    return tin_doc.xep(rows(nen.db().execute(f"SELECT ma,bao,chu_de,tieu,tom,anh,luc FROM tin_tuc WHERE bo='' AND luc>=? AND chu_de IN({o(cd)}) AND bao IN({o(bao)}) ORDER BY luc DESC LIMIT 300", (lui_ngay(HIEN), *cd, *bao))), tin_thich.cua(uid))
 
 
 @route('GET', '/tt/api/tin-tuc')
@@ -166,21 +168,22 @@ def xem(x):
     kq = {'hien': bool(ds), 'doi': doi}
     if trong or not ds and not chon_cua(x.user['id']):
         return kq
-    dau = max(trang - 1, 0) * MOI
-    return kq | {'hien': True, 'ds': [t | {'anh': t['anh'] if not t['anh'].startswith('https') else '', 'bao': tin_nguon.BAO[t['bao']]['ten'], 'chu_de': tin_nguon.CHU_DE[t['chu_de']]} for t in ds[dau:dau + MOI]],
-                 'tong': len(ds), 'trang': trang, 'moi': MOI, 'chon': chon_cua(x.user['id']), 'goi_y': tin_nguon.GOI_Y, 'chu_de': list(tin_nguon.CHU_DE.items()), 'bao': [(k, b['ten']) for k, b in tin_nguon.BAO.items()]}
+    dau, bao = max(trang - 1, 0) * MOI, tin_bao.dung()
+    return kq | {'hien': True, 'ds': [t | {'anh': t['anh'] if not t['anh'].startswith('https') else '', 'bao': bao[t['bao']]['ten'], 'chu_de': tin_nguon.CHU_DE[t['chu_de']]} for t in ds[dau:dau + MOI]],
+                 'tong': len(ds), 'trang': trang, 'moi': MOI, 'chon': chon_cua(x.user['id']), 'thich': tin_thich.cua(x.user['id']), 'goi_y': tin_nguon.GOI_Y, 'chu_de': list(tin_nguon.CHU_DE.items()), 'bao': [(k, b['ten']) for k, b in bao.items()]}
 
 
 @route('POST', '/tt/api/tin-tuc/chon')
 def chon(x):
     """{chu_de: [mã], bao: [mã]}, mỗi bên ít nhất một."""
     v = []
-    for k, co, ten in (('chu_de', tin_nguon.CHU_DE, 'chủ đề'), ('bao', tin_nguon.BAO, 'báo')):
+    for k, co, ten in (('chu_de', tin_nguon.CHU_DE, 'chủ đề'), ('bao', tin_bao.dung(), 'báo')):
         ds = x.body.get(k)
         if not isinstance(ds, list) or not ds or len(ds) > len(co) or not all(isinstance(i, str) and i in co for i in ds):
             raise Loi(f'Chọn ít nhất một {ten}')
         v.append(json.dumps(sorted(set(ds), key=list(co).index)))
     luu_chon(x.user['id'], *v)
+    tin_thich.giu(x.user['id'], x.body['chu_de'])
 
 
 def luu_chon(uid, chu_de, bao):
@@ -223,9 +226,11 @@ def cai_dat(x):
 
 def tinh_trang():
     dem = {r['bao']: r for r in nen.db().execute("SELECT bao,COUNT(*) so,SUM(bo<>'') bo FROM tin_tuc GROUP BY bao")}
+    het = tin_bao.tat_ca()
     return {'bat': bat(), 'tu': tu_loc(), 'san': tu_loc() == tin_doc.TU_SAN, 'toi_da': TU_TOI_DA, 'dang': _khoa.locked(), 'luc': _tt['luc'],
-            'bao': [{'ten': b['ten'], 'may': b['may'], 'so': dem[k]['so'] if k in dem else 0, 'bo': dem[k]['bo'] if k in dem else 0, **{i: _tt['bao'].get(k, {}).get(i, v) for i, v in (('hong', 0), ('loi', ''))}} for k, b in tin_nguon.BAO.items()],
-            'da_bo': [r | {'bao': tin_nguon.BAO.get(r['bao'], {}).get('ten', '')} for r in rows(nen.db().execute("SELECT tieu,bao,bo,luc FROM tin_tuc WHERE bo<>'' ORDER BY luc DESC LIMIT 20"))]}
+            'chu_de': list(tin_nguon.CHU_DE.items()), 'kenh_toi_da': tin_bao.KENH, 'bao_toi_da': tin_bao.TOI_DA,
+            'bao': [{'ma': k, 'ten': b['ten'], 'may': b['may'], 'bat': b['bat'], 'them': b['them'], 'kenh': [[c, l] for c, ds in b['kenh'].items() for l in ds] if b['them'] else [], 'so': dem[k]['so'] if k in dem else 0, 'bo': dem[k]['bo'] if k in dem else 0, **{i: _tt['bao'].get(k, {}).get(i, v) for i, v in (('hong', 0), ('loi', ''))}} for k, b in het.items()],
+            'da_bo': [r | {'bao': het.get(r['bao'], {}).get('ten', '')} for r in rows(nen.db().execute("SELECT tieu,bao,bo,luc FROM tin_tuc WHERE bo<>'' ORDER BY luc DESC LIMIT 20"))]}
 
 
 def _doc_tu(v):
