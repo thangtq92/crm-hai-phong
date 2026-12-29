@@ -1,5 +1,5 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
+from . import dich_vu as dv, dv_ben_khach, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
@@ -64,10 +64,10 @@ def _dk_goc(x):
     lam = q.get('lam') or ''
     if lam in ('ngoai', 'chua'):
         dks.append("h.lam_id IS NULL AND h.lam_ngoai" + ("<>''" if lam == 'ngoai' else "=''"))
-    elif lam[:1] == 'k':  # người phía khách: đang làm hoặc là người duyệt
+    elif lam[:1] == 'k':  # người phía khách: đang làm, duyệt hoặc cùng tham gia
         i = doc_int(lam[1:], 'Người phía khách')
-        dks.append('(h.dt_lam=? OR h.dt_duyet=?)')
-        a += [i, i]
+        dks.append(f'(h.dt_lam=? OR h.dt_duyet=? OR {dv_ben_khach.CUNG})')
+        a += [i, i, i]
     elif lam:
         dks.append(dv_cung_lam.LAM)  # tính cả người cùng làm
         a += [x.user['id'] if lam == 'toi' else doc_int(lam, 'Người làm')] * 2

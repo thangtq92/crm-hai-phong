@@ -4,7 +4,7 @@ Hai bên: 'hp' là công ty mình, 'khach' là doanh nghiệp thuê. Người ph
 chia=1: khách thấy ở cổng đối tác. Mặc định 0, phải bấm chia từng mục. Mọi thứ trả cho khách đi qua dv_cong.py, nơi khai rõ từng cột được trả."""
 import datetime as dt
 
-from . import core, dv_mkt as M
+from . import core, dv_ben_khach, dv_mkt as M
 from .core import Loi, bay_gio, chen, chuoi, doc_int, doc_ngay, hom_nay, one, rows
 
 core.SCHEMA += """
@@ -254,6 +254,7 @@ def bo_dt(x, ten_khach):
     x.db.execute('UPDATE dv_hm SET lam_ngoai=? WHERE dt_lam=? AND tt<3', (ten_khach, r['id']))
     for cot in ('dt_lam', 'dt_duyet'):
         x.db.execute(f'UPDATE dv_hm SET {cot}=NULL,updated=?,v=(SELECT COALESCE(MAX(v),0)+1 FROM dv_hm) WHERE {cot}=? AND tt<3', (bay_gio(), r['id']))
+    dv_ben_khach.go(x.db, r['id'])
     x.db.execute("DELETE FROM dv_ph WHERE loai='dt' AND ai=?", (r['id'],))
     x.db.execute('UPDATE dv_dk SET dt_id=NULL WHERE dt_id=?', (r['id'],))
 

@@ -9,7 +9,7 @@ MAT = 'BIMATNOIBO'
 def kiem(t):
     ok, ql, a, b = t.ok, t.ql, t.s1, t.s2
     A, B = t.id1, t.id2
-    from crm import core, dv_bc_nguoi as N, dv_bct as R, dv_bct_thang as T, dv_nhap
+    from crm import core, dv_bc_nguoi as N, dv_bct as R, dv_bct_thang as T
     luc, nay = core.bay_gio(), core.hom_nay()
     vai = lambda u, r: t.sql('UPDATE users SET role=? WHERE id=?', r, u)  # noqa: E731
 
@@ -125,9 +125,7 @@ def kiem(t):
 
     # ---------- Nhập bảng tài liệu ----------
     tep = 'Tên tài liệu,Thiết bị,Link,Phiên bản,Ngày,Trạng thái,Người giữ\nHướng dẫn vận hành,Tời,https://example.com/hd,v1,02/11/2026,Công khai,Anh Hai\nCatalogue cũ,Tời,,,,Công khai,\nThông số cổng trục,Cổng trục,,,,,\n'.encode()
-    from crm.core import db as mo_db
-    with mo_db() as db:
-        x = dv_nhap.doc(db, 'kt', tep)
+    x = ql.goi('POST', '/api/dv/nhap/xem?bang=kt', raw=tep)[1]
     r = ql.post('dv/nhap', bang='kt', ds=[dict(v=k['v'], lan=k['lan']) for k in x['dong']], nguoi={})
     h = {k['ten']: k for k in ds(moi_trang=50)['ds']}
     ok('nhập bảng tài liệu: đã có thì bỏ qua, công khai mà chưa có link thì chờ xác nhận', r[0] == 200 and r[1]['moi'] == 2 and r[1]['trung'] == 1 and h['Hướng dẫn vận hành']['tt'] == 'cong_khai' and h['Hướng dẫn vận hành']['ngay'] == '2026-11-02' and h['Catalogue cũ']['tt'] == 'cho' and 'Người giữ: Anh Hai' in h['Hướng dẫn vận hành']['ghi_chu'], (r, h))

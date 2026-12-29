@@ -95,6 +95,9 @@
 .dv-nx-so { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 6px; } .dv-nx-so b { font-size: 20px; }
 .dv-vien .dd, .dv-vien .o-icon { flex: none; width: 20px; height: 20px; font-size: 10px; } .dv-lich .mk-thang { justify-content: center; }
 @media (max-width: 860px) { .dv-kb.sx-kb { grid-template-columns: repeat(var(--cot), 78vw); } .sx-loai { overflow-x: auto; scrollbar-width: none; } .sx-loai button { white-space: nowrap; } .dv-vien { min-height: 40px; } }
+/* Người phía khách ở bài, mục sản xuất; dòng cũ → mới khi cập nhật từ bảng cũ */
+.dv-khach { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-right: 6px; } .dv-hai { display: grid; gap: 4px; justify-items: start; } .dv-ds-khach .mk-chon { max-height: 200px; overflow: auto; } .dv-nhap-cn { margin: 16px 0 0; } .dv-nhap-cn small { display: block; }
+.dv-doi { display: block; overflow-wrap: anywhere; } .dv-doi s { color: var(--chu-mo); } .dv-nhap-xem .dv-gon li > div > small { display: block; } .dv-nhap-them summary { padding: 10px 0; cursor: pointer; font-weight: 600; }
 .dv-nhap-xem h3 { margin: 16px 0 4px; } .dv-nhap-xem .luoi { margin-top: 10px; } .sx-chu dt { margin-bottom: 2px; }
 @media (max-width: 860px) { .dau [data-nhap] { order: 9; } .dau [data-mau] ~ [data-nhap] { display: none; } }
 /* Theo ngành, trạng thái và link tư liệu dự án */

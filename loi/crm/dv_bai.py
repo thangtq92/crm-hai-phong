@@ -2,7 +2,9 @@
 
 Bài đi: 0 ý tưởng, 1 đang viết, 2 thiết kế (ba bước này đổi qua lại tự do) -> 3 chờ duyệt -> 4 đã lên lịch -> 5 đã đăng.
 Trạng thái chỉ đổi qua buoc(). Bài đang chờ duyệt hoặc đã duyệt thì khóa nội dung: muốn sửa phải rút về hoặc mở lại, để thứ đăng lên đúng là thứ đã duyệt."""
-from . import dv_mkt as M
+import json
+
+from . import dv_ben_khach as bk, dv_mkt as M
 from . import marketing, quyen
 from .core import Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
@@ -60,11 +62,12 @@ def luu(x, b):
     db, g = x.db, cu or {}
     d = dict(ten=chuoi(b.get('ten'), 200), kenh=M.doc_chon(b.get('kenh'), M.KENH, 'Kênh'), nd=chuoi(b.get('nd'), 20000), thiet_ke=dich_vu.doc_link(b.get('thiet_ke'), 'Link thiết kế'), ghi_chu=chuoi(b.get('ghi_chu'), 2000),
              cd_id=M.doc_gan(db, 'cd', b.get('cd_id'), g.get('cd_id')), hm_id=M.doc_gan(db, 'hm', b.get('hm_id'), g.get('hm_id')), viet_id=M.doc_nguoi(db, b.get('viet_id'), 'Người viết', g.get('viet_id')),
-             duyet_id=M.doc_nguoi(db, b.get('duyet_id'), 'Người duyệt', g.get('duyet_id')), ngay=doc_ngay(b.get('ngay'), 'Ngày đăng', False), gio=doc_gio(b.get('gio')))
+             duyet_id=M.doc_nguoi(db, b.get('duyet_id'), 'Người duyệt', g.get('duyet_id')), ngay=doc_ngay(b.get('ngay'), 'Ngày đăng', False), gio=doc_gio(b.get('gio')), dt=bk.doc(db, x.user, bk.VAI_BAI, b.get('dt'), g.get('dt') or '{}'))
     if not d['ten']:
         raise Loi('Nhập tên bài')
     if not x.co('xem_het'):  # người chỉ thấy phần mình thì bài luôn đứng tên mình, không gắn vào thứ mình không thấy
-        d['viet_id'] = g.get('viet_id') or x.user['id']
+        d['dt'] = g.get('dt') or '{}'
+        d['viet_id'] = g.get('viet_id') or (None if 'viet' in json.loads(d['dt']) else x.user['id'])
         d['duyet_id'] = g.get('duyet_id')
         for k in ('cd_id', 'hm_id'):
             if d[k] and d[k] != g.get(k) and not _thay(x, k, d[k]):
@@ -112,7 +115,7 @@ def buoc(x, b):
     elif viec == 'gui':
         if not (h['nd'] or h['thiet_ke']):
             raise Loi('Bài chưa có nội dung hoặc link thiết kế để người duyệt xem')
-        if not h['viet_id']:
+        if not h['viet_id'] and 'viet' not in json.loads(h['dt']):
             raise Loi('Chọn người viết trước khi gửi duyệt')
         d = dict(tt=CHO, gui_luc=bay_gio(), tra='')
     elif viec == 'duyet':
@@ -151,7 +154,7 @@ def nhan_ban(x, b):
     for k in dict.fromkeys(kenh):
         if k in co:
             continue
-        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=h['nd'], thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc), x.user['id'])
+        i = M.ghi(x.db, 'bai', None, dict(ten=h['ten'], kenh=k, nd=h['nd'], thiet_ke=h['thiet_ke'], ghi_chu=h['ghi_chu'], cd_id=h['cd_id'], hm_id=h['hm_id'], viet_id=h['viet_id'], duyet_id=h['duyet_id'], ngay=ngay, gio=h['gio'], tt=VIET, goc_id=goc, dt=h['dt']), x.user['id'])
         M.nk(x.db, 'bai', i, x.user['id'], 'Chép từ kênh khác', M.KENH[h['kenh']])
         so += 1
     if not so:
@@ -168,7 +171,7 @@ def trang_thai(x, ds):
         b['nut'] = duoc_lam(b, x.user, duyet)
         b['tre'] = b['tt'] < DANG and bool(b['ngay']) and b['ngay'] < nay
         b['gap'] = b['tt'] < LICH and bool(b['ngay']) and nay <= b['ngay'] <= han
-    return ds
+    return bk.hien(x.db, ds)
 
 
 def cau_cam(db, *chu):

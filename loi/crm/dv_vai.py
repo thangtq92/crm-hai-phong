@@ -5,7 +5,7 @@ Việc cha, việc con lồng tới TANG tầng. Hoãn phải có lý do và ng�
 import calendar
 import datetime as dt
 
-from . import core, dich_vu as dv, dv_cung_lam, dv_ht, dv_mkt as M
+from . import core, dich_vu as dv, dv_ben_khach, dv_cung_lam, dv_ht, dv_mkt as M
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, ngay_vn, one, rows
 
 core.CHI_MUC += 'CREATE INDEX IF NOT EXISTS dvh_cha ON dv_hm(cha_id) WHERE cha_id IS NOT NULL;\n'
@@ -55,7 +55,7 @@ def _cay(ds, goc):
 
 
 def ghi(db, user, id_, b):
-    """Ghi ho_tro [mã người], gs (mã người), cha_id. Mục nào không gửi thì giữ nguyên."""
+    """Ghi ho_tro [mã người], gs (mã người), dt_cung [mã người phía khách], cha_id. Mục nào không gửi thì giữ nguyên."""
     h, doi = dv.lay(db, id_), []
     cu = {v: [r[0] for r in db.execute('SELECT ai FROM dv_ph WHERE hm_id=? AND loai=?', (h['id'], v))] for v in VAI}
     for k, v in (('ho_tro', 'u'), ('gs', 'gs')):
@@ -72,6 +72,8 @@ def ghi(db, user, id_, b):
             for i in moi:
                 chen(db, 'dv_ph', dict(hm_id=h['id'], loai=v, ai=i))
             doi.append(VAI[v].lower())
+    if 'dt_cung' in b and dv_ben_khach.ghi_cung(db, user, h['id'], b['dt_cung']):
+        doi.append('người phía khách cùng tham gia')
     d = {}
     if 'cha_id' in b and (cha := _cha(db, h, b['cha_id'])) != h['cha_id']:
         d['cha_id'] = cha
@@ -109,7 +111,7 @@ def chi_tiet(x, h):
     thay = {r['id']: r for r in rows(x.db.execute(f"SELECT h.id,h.ten FROM dv_hm h WHERE h.id IN({','.join('?' * len(tren))}) AND {dk}", (*tren, *a)))} if tren else {}
     ids = [r['id'] for r in duoi(x.db, h['id'])][:300]
     con = rows(x.db.execute(f"SELECT h.id,h.ten,h.tt,h.han,h.lam_id,h.cha_id,{dv_cung_lam.COT} FROM dv_hm h WHERE h.id IN({','.join('?' * len(ids))}) AND {dk} ORDER BY h.han='',h.han,h.id", (*ids, *a))) if ids else []
-    return {'ho_tro': [v['ai'] for v in vai if v['loai'] == 'u'], 'gs': next((v['ai'] for v in vai if v['loai'] == 'gs'), None),
+    return {'dt_cung': dv_ben_khach.cung(x.db, h['id']), 'ho_tro': [v['ai'] for v in vai if v['loai'] == 'u'], 'gs': next((v['ai'] for v in vai if v['loai'] == 'gs'), None),
             'cha': thay.get(h['cha_id']), 'tren': [thay[i] for i in reversed(tren) if i in thay], 'them_con': len(tren) + 1 < TANG,
             'con': [dv_cung_lam.hien(c) for c in _cay(con, h['id'])]}
 

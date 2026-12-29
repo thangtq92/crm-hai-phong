@@ -4,7 +4,7 @@ hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch n
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: chien-dich, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js
+tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -89,6 +89,10 @@ Link đã nộp thì khóa, để thứ đem đăng đúng là thứ đã duyệ
 Đổi giữa [[Theo bước]] và [[Danh sách]] ở ô Cách xem. Ai vào được Lịch nội dung thì vào được màn này, nhân viên chỉ thấy phần của mình.
 
 Case study, video, sale kit, tin tức, tư liệu có thêm cách xem [[Theo ngành]]: mỗi ngành một nhóm, có số đã xong và số trễ. Lọc một ngành ở ô [[Tất cả ngành]]. Mục chưa ghi ngành gom riêng để điền nốt.
+
+### Khi khách cùng làm
+
+Bài và mục sản xuất ghi được cả người phía khách. Bấm [[Sửa]], mở [[Người phía khách]], chọn ai viết, ai duyệt. Tên của họ có nhãn [[Khách]] ở danh sách, và lọc được như người của đội mình. Khách không thấy thêm gì ở cổng đối tác. Cần quyền Quản lý người phía khách.
 
 ## Chỉ số tháng
 

@@ -4,7 +4,7 @@ hoi: Nhận làm dự án cho khách là công ty, theo dõi ai làm, ai duyệt
 tom: Tạo dự án loại Dịch vụ, ghi từng hạng mục phải giao, gán người làm và hạn. Mỗi hạng mục đi qua hai lần duyệt, nhìn một màn là biết đang chờ ai.
 ai: quanly, giam_doc, truong_nhom, marketing
 man: ke-hoach, cho-duyet, tri-thuc, doi-ngu, bao-cao-tuan, bao-cao-nguoi
-tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py
+tep: trung_tam/web/js/du-an-dv.js, trung_tam/web/js/du-an.js, trung_tam/web/js/tong-quan.js, trung_tam/viec_dv.py, trung_tam/du_an_dv.py, loi/crm/dv_quyen.py, loi/crm/dich_vu.py, loi/crm/api_dich_vu.py, loi/crm/api_tri_thuc.py, loi/web/js/dv-chung.js, loi/web/js/dv-ke-hoach.js, loi/web/js/dv-duyet.js, loi/web/js/dv-tri-thuc.js, loi/web/js/dv-tong-quan.js, loi/crm/dv_quan_ly.py, loi/crm/api_dv_quan_ly.py, loi/crm/dv_noi_bo.py, loi/web/js/dv-xem.js, loi/web/js/dv-doi-ngu.js, loi/web/js/dv-tuan.js, loi/web/js/dv-bct.js, loi/crm/dv_bct.py, loi/crm/api_dv_bct.py, loi/crm/dv_bh.py, loi/web/js/dv-bai-hoc.js, loi/crm/dv_vai.py, loi/crm/dv_nhap.py, loi/crm/dv_nhap_nguoi.py, loi/crm/dv_nhap_ghi.py, loi/crm/dv_nhap_sua.py, loi/crm/dv_ben_khach.py, loi/web/js/dv-nhap.js, loi/crm/dv_ke_ky.py, loi/crm/dv_danh_muc.py, loi/web/js/dv-ke-ky.js, loi/crm/dv_duyet_cap.py, loi/crm/dv_loc_ky.py, loi/web/js/dv-loc-ky.js, loi/crm/dv_bct_ky.py, loi/crm/dv_ky_hd.py, loi/crm/api_dv_mau.py, loi/crm/kho_mau.py, loi/web/js/dv-mau.js, loi/crm/dv_ket_qua.py, loi/web/js/dv-ket-qua.js, loi/crm/dv_bc_nguoi.py, loi/web/js/dv-bc-nguoi.js, loi/crm/dv_bct_thang.py, loi/web/js/dv-bct-thang.js, loi/crm/dv_tl_kt.py, loi/web/js/dv-tl-kt.js, loi/crm/dv_cung_lam.py, loi/web/js/dv-cung-lam.js, loi/crm/dv_trao_doi.py
 tiep: phoi-hop-hai-ben, cong-doi-tac, hop-dong-cam-ket, quan-tri-marketing, giao-viec-theo-muc-tieu, viec-duoc-giao, tai-khoan-du-an
 ---
 Làm cho khách là công ty thì không có đơn hàng hay doanh số mỗi ngày. Điều cần biết là: còn phải giao những gì, ai đang làm, phần nào chờ duyệt và chờ từ bao giờ. Dự án loại Dịch vụ có bộ màn riêng cho việc này. Tài khoản, chấm công, thông báo vẫn dùng chung.
@@ -114,13 +114,21 @@ Bấm [[Danh mục]] ở màn Kế hoạch để thêm, đổi tên, xếp thứ
 
 1. Ở bảng cũ, xuất ra Excel hoặc CSV. Giữ nguyên dòng tên cột.
 2. Ở màn Kế hoạch, bấm [[Nhập bảng cũ]], chọn bảng này là gì rồi chọn tệp.
-3. Xem trước: bao nhiêu dòng mới, bao nhiêu dòng đã có. Chọn tài khoản cho từng tên người trên bảng cũ.
+3. Xem trước: bao nhiêu dòng mới, bao nhiêu dòng đã có. Chọn đúng người cho từng tên, gồm tài khoản của đội mình và người phía khách.
 4. Bấm [[Nhập vào dự án]].
 
-- Dòng đã có cùng tên thì bỏ qua, nên nhập lại không sinh trùng. Nhập lại cũng không cập nhật dòng cũ.
+- Dòng đã có cùng tên thì bỏ qua, nên nhập lại không sinh trùng.
+- Một ô có nhiều người thì ngăn bằng dấu phẩy hoặc dấu cộng. Tên trùng nhau thì CRM không tự đoán, bạn chọn người. Người phía khách phải có sẵn ở màn Phối hợp.
+- Việc có cả hai bên thì người của đội mình là người làm chính, người phía khách nằm ở [[Phía khách cùng tham gia]]. Việc chỉ có người phía khách phụ trách thì khách thấy ở cổng đối tác.
 - Việc chưa xong, đã khớp người và có hạn thì người làm nhận phiếu ngay. Chưa có hạn thì chưa giao, tên người ghi ở lịch sử.
 - Việc đã xong lấy ngày kết thúc trên bảng cũ làm ngày xong.
 - Tệp đính kèm không đi theo, chỉ giữ tên và link. Cột CRM không hiểu thì chép vào ghi chú.
+
+Bảng cũ vẫn đổi hằng ngày thì xuất lại rồi nhập lần nữa, bật [[Cập nhật dòng đã có]]:
+
+- Màn xem trước ghi rõ từng dòng đổi gì, giá trị cũ thành mới. Đọc kỹ rồi mới nhập.
+- Người, ngày, trạng thái, link đổi theo tệp. Ô trống không xóa gì. Việc đã xong không bị kéo lùi.
+- Có hai mục cùng tên thì thêm cột [[Mã CRM]] vào tệp. Mã nằm ở phần chi tiết của từng mục.
 
 ## Theo sát từng hạng mục
 

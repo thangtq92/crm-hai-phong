@@ -9,13 +9,13 @@
     return S.ky ? { ky: S.ky } : {};
   };
   const vien = h => html`<button type="button" class="mk-vien dv-vien t${h.chua ? 0 : MAU[h.tt]} ${h.tre ? 'tre' : ''}" data-dv-mo="${h.id}" title="${[h.ten, h.han && `hạn ${fmt.ngay(h.han)}`, DvCung.meo(h)].filter(Boolean).join('. ')}"><span>${h.ten}</span></button>`;
-  const ten = id => ({ 0: 'Chưa giao', n: 'Đội ngoài công ty', k: `Phía ${Dv.khach()}` })[id] || App.tenNV(+id.slice(1));
+  const ten = r => r.ten || ({ 0: 'Chưa giao', n: 'Đội ngoài công ty', k: `Phía ${Dv.khach()}` })[r.id] || App.tenNV(+r.id.slice(1));
 
   DvXem.nguoi = (el, d, { loc, tai }) => {
     DvXem.dat(d.ds);
     const co = new Map(d.ds.map(h => [h.id, h])), nay = homNay(), cot = [['tre', 'Trễ trước đó'], ...d.cot.map((n, i) => [n, THU[i], fmt.ngay(n).slice(0, 5)]), ['khong', 'Chưa có hạn']], cuon = $('.ng-khung', el)?.scrollLeft || 0;
     const o1 = (r, [k, t, n]) => { const x = r.o[k]; if (!x) return html`<td class="${k === nay ? 'nay' : ''} rong"></td>`; const mo = x.so - x.xong; return html`<td class="${k === nay ? 'nay' : ''} ${mo > 4 ? 'm2' : mo > 2 ? 'm1' : ''}" data-nhan="${n ? `${t}, ${n}` : t}"><div>${x.ids.slice(0, MOI_O).map(i => vien(co.get(i)))}${x.so > Math.min(MOI_O, x.ids.length) ? html`<button type="button" class="mk-nua" data-ng-nua="${r.id}|${k}">${x.so - Math.min(MOI_O, x.ids.length)} việc nữa</button>` : ''}</div></td>`; };
-    const hang = r => html`<tr class="${r.nhieu ? 'nhieu' : ''}"><th scope="row"><div class="ng-ai">${r.id[0] === 'u' ? ddNV(+r.id.slice(1)) : html`<i class="o-icon ${r.id === '0' ? 'cam' : 'xam'}">${icon(r.id === 'k' ? 'khach' : 'nguoi')}</i>`}<div><b>${ten(r.id)}</b><small class="so">${r.mo ? `${r.mo} việc phải xong` : 'Tuần này trống'}${r.tre ? html`, <span class="qua-han">${r.tre} trễ</span>` : ''}</small>${r.nhieu ? html`<em class="dv-uu vuong">Dồn việc</em>` : ''}</div></div></th>${cot.map(c => o1(r, c))}</tr>`;
+    const hang = r => html`<tr class="${r.nhieu ? 'nhieu' : ''}"><th scope="row"><div class="ng-ai">${r.id[0] === 'u' ? ddNV(+r.id.slice(1)) : html`<i class="o-icon ${r.id === '0' ? 'cam' : 'xam'}">${icon(r.id[0] === 'k' ? 'khach' : 'nguoi')}</i>`}<div><b>${ten(r)}</b>${r.ten ? html`<em class="dv-uu kh-lam">Khách</em>` : ''}<small class="so">${r.mo ? `${r.mo} việc phải xong` : 'Tuần này trống'}${r.tre ? html`, <span class="qua-han">${r.tre} trễ</span>` : ''}</small>${r.nhieu ? html`<em class="dv-uu vuong">Dồn việc</em>` : ''}</div></div></th>${cot.map(c => o1(r, c))}</tr>`;
     const coHang = new Set(d.nguoi.map(r => r.id)), ranh = App.co('xem_het') && !Object.values(loc).some(Boolean) ? App.meta.users.filter(u => u.active && !coHang.has('u' + u.id)) : [];
     ve(el, html`<div class="ng"><div class="mk-thang"><button type="button" class="nut-icon" data-ng-ky="${d.truoc}" aria-label="Tuần trước">${icon('trai')}</button><b>${d.ten}</b><button type="button" class="nut-icon" data-ng-ky="${d.sau}" aria-label="Tuần sau">${icon('phai')}</button>${d.ky === d.nay ? '' : html`<button type="button" class="nut" data-ng-ky="${d.nay}">Về tuần này</button>`}</div>
       ${d.nguoi.length ? html`<div class="ng-khung" tabindex="0" role="region" aria-label="Việc theo người, ${d.ten}"><table class="ng-bang"><thead><tr><th>Người làm</th>${cot.map(([k, t, n]) => html`<th class="${k === nay ? 'nay' : ''}">${t}${n ? html`<small>${k === nay ? 'Hôm nay' : n}</small>` : ''}</th>`)}</tr></thead><tbody>${d.nguoi.map(hang)}</tbody></table></div>` : trong('Tuần này chưa có việc nào', 'Sang tuần khác hoặc bỏ bớt bộ lọc.')}
@@ -25,8 +25,8 @@
     const ng = $('.ng', el), kh = $('.ng-khung', el); if (kh) kh.scrollLeft = cuon;
     on(ng, 'click', '[data-ng-ky]', b => { S.ky = b.dataset.ngKy; return tai(); });
     on(ng, 'click', '[data-ng-nua]', b => {
-      const [i, k] = b.dataset.ngNua.split('|'), x = d.nguoi.find(r => r.id === i).o[k], c = cot.find(q => q[0] === k), con = x.so - x.ids.length;
-      const h = App.modal({ tieuDe: `${ten(i)}: ${c[2] ? `${c[1]}, ${c[2]}` : c[1].toLowerCase()}`, than: html`<div class="ng-hop">${x.ids.map(j => vien(co.get(j)))}${con ? html`<p class="mo">Còn ${con} việc chưa hiện, lọc bớt để xem đủ.</p>` : ''}</div>` });
+      const [i, k] = b.dataset.ngNua.split('|'), hg = d.nguoi.find(r => r.id === i), x = hg.o[k], c = cot.find(q => q[0] === k), con = x.so - x.ids.length;
+      const h = App.modal({ tieuDe: `${ten(hg)}: ${c[2] ? `${c[1]}, ${c[2]}` : c[1].toLowerCase()}`, than: html`<div class="ng-hop">${x.ids.map(j => vien(co.get(j)))}${con ? html`<p class="mo">Còn ${con} việc chưa hiện, lọc bớt để xem đủ.</p>` : ''}</div>` });
       on(h, 'click', '[data-dv-mo]', v => { h.dong(); Dv.mo(+v.dataset.dvMo); });
     });
   };

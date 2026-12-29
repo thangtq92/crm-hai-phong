@@ -15,10 +15,10 @@ def xem(x):
     """?bang= , thân là tệp .xlsx hoặc .csv → xem trước, không ghi gì."""
     if not x.raw:
         raise Loi('Chưa chọn tệp')
-    return nhap.doc(x.db, M.doc_chon(x.q.get('bang'), nhap.TEN_BANG, 'Bảng'), x.raw)
+    return nhap.doc(x, M.doc_chon(x.q.get('bang'), nhap.TEN_BANG, 'Bảng'), x.raw)
 
 
 @route('POST', '/api/dv/nhap', quyen='hm_giao')
 def ghi(x):
-    """{bang, ds [{v, lan}], nguoi {tên: mã}, ma_gui} → {moi, trung, chua_giao}"""
+    """{bang, ds [{v, lan}], nguoi {tên: mã hoặc 'k<mã người phía khách>'}, cap_nhat, xem, ma_gui} → {moi, trung, chua_giao, cap_nhat}. xem: true thì không ghi, trả thêm dong."""
     return M.mot_lan(x, 'nhap', lambda: nhap.ghi(x, x.body))

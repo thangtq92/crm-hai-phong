@@ -119,7 +119,7 @@ def _chon(t, ko, vai, ids, moi):
     t.sql('UPDATE dv_hm SET tt=3 WHERE id=?', h3)
     vai('pho_ql')
     st, d = ql.get('dv/bai/chon')
-    ok('ô chọn khi soạn bài: đủ bốn phần, bỏ chiến dịch hết và hạng mục xong', st == 200 and set(d) == {'cd', 'hm', 'nguoi_duyet', 'xem_het'} and ma(d['cd']) == {c1, c2} and {h1, h2} <= ma(d['hm']) and h3 not in ma(d['hm']) and het not in ma(d['cd']) and d['xem_het'] is True, d)
+    ok('ô chọn khi soạn bài: đủ năm phần, bỏ chiến dịch hết và hạng mục xong', st == 200 and set(d) == {'cd', 'hm', 'nguoi_duyet', 'xem_het', 'dt'} and ma(d['cd']) == {c1, c2} and {h1, h2} <= ma(d['hm']) and h3 not in ma(d['hm']) and het not in ma(d['cd']) and d['xem_het'] is True, d)
     q = ql.get('me')[1]['user']['id']
     ok('người duyệt là người có quyền duyệt, không có nhân viên thường', d['nguoi_duyet'] == sorted([q, B]), d['nguoi_duyet'])
     vai('nv')

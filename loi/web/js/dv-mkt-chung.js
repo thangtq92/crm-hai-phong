@@ -12,6 +12,17 @@ const Mk = (() => {
   const thanh = (pt, m = 'xanh', can = null) => html`<span class="mk-thanh ${m}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, pt || 0))}%"></i>${can > 0 && can < 100 ? html`<b style="left:${can}%" title="Tới hôm nay phải đạt ${can}%"></b>` : ''}</span>`;
   const ngay = s => s ? fmt.ngay(s).slice(0, 5) : '', khoang = (a, b) => a || b ? `${a ? ngay(a) : '…'} đến ${b ? fmt.ngay(b) : '…'}` : 'Chưa đặt ngày';
   const nguoi = (id, rong = 'Chưa giao') => id ? html`<span class="co-dd">${ddNV(id)}<span>${App.tenNV(id)}</span></span>` : html`<span class="dv-chua">${rong}</span>`;
+  /* Người phía khách: ds là [{id, ten}] ở một vai. hai() ghi cả hai bên ở một ô, loc() là phần thêm cho ô lọc theo người */
+  const nhanKhach = html`<em class="dv-uu kh-lam">Khách</em>`, khach = ds => (ds || []).map(p => html`<span class="dv-khach">${p.ten} ${nhanKhach}</span>`);
+  const hai = (id, ds, rong) => ds?.length ? html`<span class="dv-hai">${id ? nguoi(id) : ''}${khach(ds)}</span>` : nguoi(id, rong);
+  const locKhach = (ds = []) => { /* trùng tên thì thêm chức danh và mã để chọn đúng người */
+    const cung = new Set([...ds, ...App.meta.users].map(p => p.ten || p.name).filter((t, i, a) => a.indexOf(t) !== i));
+    return ds.map(p => ['k' + p.id, `${p.ten} (khách${cung.has(p.ten) ? `, ${p.chuc ? p.chuc + ', ' : ''}mã ${p.id}` : ''})`]);
+  };
+  /* Ô chọn người phía khách theo vai: vai {khóa: tên}, co {khóa: [{id, ten}]}. Gửi đi bằng docKhach(f), không có ô thì không gửi để máy chủ giữ nguyên */
+  const chipKhach = (ten, nhan, ds, co = []) => html`<fieldset class="mk-chon ca"><legend>${nhan}</legend>${[...co.filter(p => !ds.some(d => d.id === p.id)), ...ds].map(p => html`<label><input type="checkbox" name="${ten}" data-ds value="${p.id}" ${co.some(c => c.id === p.id) ? 'checked' : ''}><span>${p.ten}${p.chuc ? html`<small class="mo">${p.chuc}</small>` : ''}</span></label>`)}</fieldset>`;
+  const oKhach = (vai, ds, co = {}) => { const da = [...new Map(Object.values(co).flat().map(p => [p.id, p.ten])).values()]; return !App.co('dt_moi') || !ds?.length && !da.length ? '' : html`<details class="dv-hai-ben ca" ${da.length ? 'open' : ''}><summary>${icon('khach')}<b>Người phía khách</b><span class="mo">${da.join(', ') || 'Chưa có'}</span>${icon('xuong')}</summary><div class="luoi dv-ds-khach">${Object.entries(vai).map(([k, t]) => chipKhach('dt_' + k, t, ds || [], co[k]))}<p class="mo ca">Chỉ để đội mình biết ai phía khách giữ phần nào. Khách không thấy thêm gì ở cổng đối tác.</p></div></details>`; };
+  const docKhach = f => { const kq = {}; for (const k of Object.keys(f)) if (k.startsWith('dt_')) { kq[k.slice(3)] = f[k].map(Number); delete f[k]; } return Object.keys(kq).length ? { dt: kq } : {}; };
   const oKenh = (co = [], name = 'kenh') => html`<fieldset class="mk-chon ca"><legend>Kênh</legend>${Object.entries(KENH).map(([k, [ten]]) => html`<label><input type="checkbox" name="${name}" data-ds value="${k}" ${co.includes(k) ? 'checked' : ''}><span>${o1(k)}${ten}</span></label>`)}</fieldset>`;
   const dsNguoi = giu => App.meta.users.filter(u => u.active || u.id === giu).map(u => [u.id, u.name]);
 
@@ -49,5 +60,5 @@ const Mk = (() => {
     on(el, 'change', '.phan-trang [name=moi]', s => { L.moi_trang = +s.value; dat({}); });
     return dat;
   };
-  return { KENH, TT_BAI, MAU_BAI, MUC, o1, kenh, ttBai, muc, so, thanh, ngay, khoang, nguoi, oKenh, dsNguoi, lichSu, ganGhi, ngan, boMuc, taiBao, ganLoc };
+  return { KENH, TT_BAI, MAU_BAI, MUC, o1, kenh, ttBai, muc, so, thanh, ngay, khoang, nguoi, khach, hai, locKhach, chipKhach, oKhach, docKhach, oKenh, dsNguoi, lichSu, ganGhi, ngan, boMuc, taiBao, ganLoc };
 })();

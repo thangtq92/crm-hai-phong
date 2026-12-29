@@ -80,7 +80,7 @@ def tinh(x, t):
     so_bai = {}
     if x.co('lich-noi-dung'):
         so_bai, phan_bai = _bai(db, dkb, ab, tu, den)
-        kq['bai'] = dv_bai.trang_thai(x, rows(db.execute(f'SELECT b.id,b.ten,b.kenh,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt FROM dv_bai b WHERE {dkb} AND b.ngay>=? AND b.ngay<=? ORDER BY b.ngay,b.gio,b.id LIMIT 60', (*ab, tu, den))))
+        kq['bai'] = dv_bai.trang_thai(x, rows(db.execute(f'SELECT b.id,b.ten,b.kenh,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.dt FROM dv_bai b WHERE {dkb} AND b.ngay>=? AND b.ngay<=? ORDER BY b.ngay,b.gio,b.id LIMIT 60', (*ab, tu, den))))
     if x.co('chien-dich'):
         cd = _cd_mo(x)
         kq['cd'] = [c for c in cd if c['tt'] == dv_cd.CHAY][:4]

@@ -129,7 +129,7 @@ def _nhap(ok, ko, t, ql, a, la, A):
     ok('việc đã xong giữ trạng thái, tên lạ ghi lại', cha['tt'] == 3 and 'Người Lạ' in cha['mo_ta'] and (cha.get('xong_luc') or '').startswith('2026-12-20'), cha)
     ok('chưa có hạn thì chưa giao, hoãn được nhận ra', nhay['lam_id'] is None and nhay['hoan'] and nhay['ten'] == 'Dấu phẩy, "nháy"', nhay)
     d2 = xem(ql, 'hm', csv)[1]
-    ok('nhập lại không sinh trùng', d2['moi'] == 0 and d2['trung'] == 3 and ql.post('dv/nhap', bang='hm', ds=[{'v': r['v'], 'lan': r['lan']} for r in d2['dong']], nguoi={})[1] == {'moi': 0, 'trung': 3, 'chua_giao': 0}, d2)
+    ok('nhập lại không sinh trùng', d2['moi'] == 0 and d2['trung'] == 3 and ql.post('dv/nhap', bang='hm', ds=[{'v': r['v'], 'lan': r['lan']} for r in d2['dong']], nguoi={})[1] == {'moi': 0, 'trung': 3, 'chua_giao': 0, 'cap_nhat': 0}, d2)
     web = f'Bài viết;Từ khóa main;Người viết bài;Ngày nộp;Trạng thái duyệt;Link bài viết\nBài nhập;cẩu trục;{ten_a};{ng(4)};Chờ duyệt;{LINK}\n'
     st, d = xem(ql, 'web', web)
     ok('bảng website, ngăn bằng chấm phẩy', st == 200 and d['moi'] == 1, d)

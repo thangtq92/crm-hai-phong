@@ -1,7 +1,7 @@
 """Dữ liệu mẫu phần Phối hợp hai bên: người phía khách, yêu cầu ở mọi trạng thái, việc đang chờ khách, ma trận việc. Gọi sau khi đã có hạng mục mẫu. Dòng mẫu mang mau=1, tên có "(mẫu)", không có thật."""
 import json
 
-from . import dv_ht as H, dv_ma_tran as T
+from . import dv_ben_khach, dv_ht as H, dv_ma_tran as T
 from .core import bay_gio, chen, cong_ngay, hom_nay
 
 # (tên, chức danh, vai, phụ trách)
@@ -54,6 +54,8 @@ def xoa(db):
     dt, yc, hm = ('IN(SELECT id FROM dv_dt WHERE mau=1)', 'IN(SELECT id FROM dv_yc WHERE mau=1)', 'IN(SELECT id FROM dv_hm WHERE mau=1)')
     for bang, cot in (('dv_hm', 'dt_lam'), ('dv_hm', 'dt_duyet'), ('dv_yc', 'dt_id'), ('dv_dk', 'dt_id'), ('dv_dk_ky', 'dt_id')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} {dt}')
+    for (i,) in db.execute(f'SELECT id FROM dv_dt WHERE id {dt}').fetchall():
+        dv_ben_khach.go(db, i, True)
     db.execute(f"DELETE FROM dv_ph WHERE loai='dt' AND ai {dt} OR hm_id {hm}")
     db.execute(f'UPDATE dv_hm SET yc_id=NULL WHERE yc_id {yc}')
     db.execute(f'UPDATE dv_yc SET hm_id=NULL WHERE hm_id {hm}')

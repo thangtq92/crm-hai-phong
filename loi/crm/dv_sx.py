@@ -4,13 +4,13 @@ Mỗi loại có chuỗi bước riêng, khai ở LOAI. Bước 'lam' là có ng
 Bước làm có 'can' thì phải có link đó mới đi tiếp. Đã qua bước nào thì link nộp ở bước đó bị khóa, để thứ đem dùng đúng là thứ đã duyệt."""
 import json
 
-from . import core, dv_mkt as M, quyen
+from . import core, dv_ben_khach as bk, dv_mkt as M, quyen
 from .core import Loi, bay_gio, bo_dau_cau, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, sua
 
 core.SCHEMA += """
 CREATE TABLE IF NOT EXISTS dv_sx(id INTEGER PRIMARY KEY, loai TEXT NOT NULL, ten TEXT NOT NULL, tt INTEGER NOT NULL DEFAULT 0, xong INTEGER NOT NULL DEFAULT 0, nd TEXT NOT NULL DEFAULT '{}', ghi_chu TEXT NOT NULL DEFAULT '',
   hm_id INTEGER, lam_id INTEGER, lam2_id INTEGER, dang_id INTEGER, duyet_id INTEGER, tu TEXT NOT NULL DEFAULT '', han TEXT NOT NULL DEFAULT '', ngay TEXT NOT NULL DEFAULT '', xong_ngay TEXT NOT NULL DEFAULT '',
-  tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', khach_ten TEXT NOT NULL DEFAULT '', khach_ngay TEXT NOT NULL DEFAULT '',
+  tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', khach_ten TEXT NOT NULL DEFAULT '', khach_ngay TEXT NOT NULL DEFAULT '', dt TEXT NOT NULL DEFAULT '{}',
   boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS dvsx_loai ON dv_sx(bo, loai, tt, han);
 CREATE INDEX IF NOT EXISTS dvsx_lam ON dv_sx(lam_id);
@@ -132,13 +132,13 @@ def luu(x, b):
     nd, L = doc_nd(loai, b.get('nd'), nd_cu), LOAI[loai]
     d = dict(ten=chuoi(b.get('ten'), 200), ghi_chu=chuoi(b.get('ghi_chu'), 4000), tu=doc_ngay(b.get('tu'), 'Ngày bắt đầu', False), han=doc_ngay(b.get('han'), 'Hạn', False), ngay=doc_ngay(b.get('ngay'), 'Ngày đăng dự kiến', False),
              hm_id=M.doc_gan(db, 'hm', b.get('hm_id'), g.get('hm_id')), duyet_id=M.doc_nguoi(db, b.get('duyet_id'), 'Người duyệt', g.get('duyet_id')),
-             **{k: M.doc_nguoi(db, b.get(k), t, g.get(k)) for k, t in L['nguoi'].items()})
+             dt=bk.doc(db, x.user, bk.vai_sx(L), b.get('dt'), g.get('dt') or '{}'), **{k: M.doc_nguoi(db, b.get(k), t, g.get(k)) for k, t in L['nguoi'].items()})
     if not d['ten']:
         raise Loi('Nhập tên')
     if d['tu'] and d['han'] and d['tu'] > d['han']:
         raise Loi('Hạn phải sau ngày bắt đầu')
     if not x.co('hm_giao'):  # người làm chỉ sửa nội dung, không tự giao cho người khác, không gắn vào hạng mục không thấy
-        d |= {k: g.get(k) for k in (*L['nguoi'], 'duyet_id', 'hm_id')}
+        d |= {k: g.get(k) for k in (*L['nguoi'], 'duyet_id', 'hm_id')} | {'dt': g.get('dt') or '{}'}
         if not cu:
             d['lam_id'] = uid
     if d['duyet_id'] and d['duyet_id'] in [d.get(k) for k in L['nguoi']]:
@@ -176,7 +176,7 @@ def buoc(x, b):
             o[can] = link or o.get(can, '')
             if not o[can]:
                 raise Loi(f"Dán link {next(c[1] for c in L['cot'] if c[0] == can).lower()} trước khi chuyển bước")
-        if viec == 'toi' and not any(s[k] for k in NGUOI):
+        if viec == 'toi' and not any(s[k] for k in NGUOI) and not set(json.loads(s['dt'])) - {'duyet'}:
             raise Loi('Chưa có người làm. Chọn người trước')
         d = dict(tt=toi, tra='', nd=json.dumps(o, ensure_ascii=False), **({'han': han} if han else {}), **({'gui_luc': bay_gio()} if L['buoc'][toi][1] == 'duyet' else {}))
         if viec == 'duyet' and (ai := chuoi(b.get('khach_ten'), 80)):  # ghi lại người phía khách đã đồng ý
@@ -214,4 +214,4 @@ def them(x, ds):
         s['nd'] = json.loads(s['nd'])
         s['cho'] = LOAI[s['loai']]['buoc'][s['tt']][1] == 'duyet'
         s['tre'] = not s['xong'] and (bool(s['han']) and s['han'] < nay and not s['cho'] or bool(s['ngay']) and s['ngay'] < nay)
-    return ds
+    return bk.hien(x.db, ds)

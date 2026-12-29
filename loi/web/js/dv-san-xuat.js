@@ -1,16 +1,17 @@
 'use strict';
 /* Sản xuất nội dung: bài website, case study, video, sale kit, tin tức, tư liệu. Mỗi loại một chuỗi bước do máy chủ khai (/api/dv/sx/loai); màn không tự ghi tên bước.
-   Sx.mot(mã loại), Sx.tt(s), Sx.dau(s), Sx.nganh() (ngành đang dùng, để gợi ý), Sx.mauChon(cột, chữ) dùng chung với dv-sx-mot.js */
+   Sx.mot(mã loại), Sx.tt(s), Sx.dau(s), Sx.lam(s), Sx.khach(s) (người mình, người phía khách đang giữ), Sx.dt() (người phía khách để lọc), Sx.nganh() (ngành đang dùng, để gợi ý), Sx.mauChon(cột, chữ) dùng chung với dv-sx-mot.js */
 const Sx = (() => {
-  let ds = [], ng = [];
+  let ds = [], ng = [], dt = [];
   const MAU = { lam: ['xam', 'xanh', 'tim', 'troi'], duyet: ['cam'], xong: ['la'] };
   const mot = ma => ds.find(l => l.ma === ma), mau = (l, i) => { const k = l.buoc[i].kieu; return MAU[k][Math.min(l.buoc.slice(0, i).filter(b => b.kieu === k).length, MAU[k].length - 1)]; };
-  const nap = async () => { const r = await api.get('/api/dv/sx/loai'); ds = r.ds; ng = r.nganh || []; return ds; };
+  const nap = async () => { const r = await api.get('/api/dv/sx/loai'); ds = r.ds; ng = r.nganh || []; dt = r.dt || []; return ds; };
   const tt = s => { const l = mot(s.loai); return html`<span class="mk-tt ${mau(l, s.tt)}">${l.buoc[s.tt].ten}</span>`; };
   const dau = s => html`${s.tre ? html`<em class="mk-co do">Trễ</em>` : ''}${s.tra ? html`<em class="mk-co cam">Cần sửa</em>` : ''}`;
   const lam = s => s.lam2_id && s.tt > 2 ? s.lam2_id : s.lam_id || s.lam2_id;
+  const khach = s => (s.tt > 2 && s.dt.lam2) || s.dt.lam || s.dt.lam2 || [];
   const mauChon = (c, v) => ['la', 'cam', 'xam'][c.chon.indexOf(v)] || 'xam';
-  return { nganh: () => ng, mauChon, nap, mot, mau, tt, dau, lam, ds: () => ds };
+  return { nganh: () => ng, dt: () => dt, khach, mauChon, nap, mot, mau, tt, dau, lam, ds: () => ds };
 })();
 (() => {
   const XEM = [['bang', 'Theo bước'], ['ds', 'Danh sách'], ['nganh', 'Theo ngành']];
@@ -23,17 +24,17 @@ const Sx = (() => {
       let xem = q.tt ? 'ds' : xemNho(), d, luot = 0;
       ve(el, html`<div class="dau"><h1>Sản xuất nội dung</h1><div class="nhom-nut">${App.co('hm_giao') ? html`<button type="button" class="nut" data-nhap>${icon('len')}Nhập bảng cũ</button>` : ''}${App.co('ghi') ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm mới</button>` : ''}</div></div>
         <div class="tab gach sx-loai" role="group" aria-label="Loại nội dung">${cac.map(l => html`<button type="button" data-loai="${l.ma}" aria-pressed="${String(l.ma === L.loai)}">${l.ten}${l.mo ? html` <small class="so">${l.mo}</small>` : ''}</button>`)}</div><div class="dv-tt-dau" data-o></div>
-        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên, từ khóa" aria-label="Tìm" enterkeyhint="search">${DvKy.o('san-xuat', L.tg)}${App.co('xem_het') ? chon('ai', [['toi', 'Phần của tôi'], ...Mk.dsNguoi()], L.ai, { rong: 'Tất cả mọi người', nhan: 'Người làm' }) : ''}${chon('nganh', [], '', { rong: 'Tất cả ngành', nhan: 'Ngành' })}${chon('xem', XEM, xem, { nhan: 'Cách xem' })}</div>${DvKy.dong('san-xuat')}<div data-noi></div>`);
+        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên, từ khóa" aria-label="Tìm" enterkeyhint="search">${DvKy.o('san-xuat', L.tg)}${App.co('xem_het') ? chon('ai', [['toi', 'Phần của tôi'], ...Mk.dsNguoi(), ...Mk.locKhach(Sx.dt())], L.ai, { rong: 'Tất cả mọi người', nhan: 'Người làm' }) : ''}${chon('nganh', [], '', { rong: 'Tất cả ngành', nhan: 'Ngành' })}${chon('xem', XEM, xem, { nhan: 'Cách xem' })}</div>${DvKy.dong('san-xuat')}<div data-noi></div>`);
       const noi = $('[data-noi]', el), loai = () => Sx.mot(L.loai), tim = id => (xem === 'bang' ? Object.values(d.cot).flatMap(c => c.ds) : xem === 'nganh' ? d.gom.flatMap(g => g.ds) : d.ds).find(s => s.id === id);
       const ngay = s => s.xong ? fmt.ngay(s.xong_ngay) : s.han ? html`<span class="${s.tre ? 'qua-han' : ''}">${fmt.ngay(s.han)}<small>${hanChu(s.han)}</small></span>` : html`<span class="mo">Chưa có</span>`;
       const nut1 = s => { const v = ['duyet', 'toi'].find(k => s.nut.includes(k)), b = loai().buoc; return v ? html`<button type="button" class="nut ${v === 'duyet' ? 'chinh' : 'giao'}" data-lam="${v}" data-id="${s.id}">${v === 'duyet' ? 'Duyệt' : b[s.tt + 1].kieu === 'duyet' ? 'Gửi duyệt' : b[s.tt + 1].ten}</button>` : ''; };
       const phu = s => loai().cot.filter(c => c.kieu === 'chu' && s.nd[c.khoa]).slice(0, 2).map(c => s.nd[c.khoa]).join(', ');
       /* Loại có ô chọn (tư liệu dự án): trạng thái từng nhóm tư liệu kèm link mở thẳng */
       const tuLieu = s => { const cot = loai().cot, cc = cot.filter(c => c.kieu === 'chon'); return cc.length ? html`<span class="sx-tl">${cc.filter(c => s.nd[c.khoa]).map(c => html`<em class="mk-tt ${Sx.mauChon(c, s.nd[c.khoa])}">${c.gon}: ${s.nd[c.khoa].toLowerCase()}</em>`)}${cot.filter(c => c.kieu === 'link' && s.nd[c.khoa]).map(c => html`<a href="${s.nd[c.khoa]}" target="_blank" rel="noopener noreferrer">${c.ten}</a>`)}</span>` : ''; };
-      const dong = s => html`<tr data-mo="${s.id}"><td class="dau-the"><button type="button" class="dv-ten">${s.ten}</button><span class="dv-dau">${Sx.dau(s)}</span>${phu(s) ? html`<small class="mo">${phu(s)}</small>` : ''}${tuLieu(s)}</td><td data-nhan="Người làm">${Mk.nguoi(Sx.lam(s))}</td><td data-nhan="Bước">${Sx.tt(s)}</td><td data-nhan="${s.xong ? 'Xong ngày' : 'Hạn'}">${ngay(s)}</td><td class="dv-nut ${nut1(s) ? '' : 'bo-dd'}"><div>${nut1(s)}</div></td></tr>`;
+      const dong = s => html`<tr data-mo="${s.id}"><td class="dau-the"><button type="button" class="dv-ten">${s.ten}</button><span class="dv-dau">${Sx.dau(s)}</span>${phu(s) ? html`<small class="mo">${phu(s)}</small>` : ''}${tuLieu(s)}</td><td data-nhan="Người làm">${Mk.hai(Sx.lam(s), Sx.khach(s))}</td><td data-nhan="Bước">${Sx.tt(s)}</td><td data-nhan="${s.xong ? 'Xong ngày' : 'Hạn'}">${ngay(s)}</td><td class="dv-nut ${nut1(s) ? '' : 'bo-dd'}"><div>${nut1(s)}</div></td></tr>`;
       const cotDau = () => html`<thead><tr><th>${loai().ten}</th><th>Người làm</th><th>Bước</th><th>Hạn</th><th><span class="an-chu">Thao tác</span></th></tr></thead>`, dangLoc = () => L.q || L.ai || L.tt || L.nganh || L.tg;
       const rong = () => trong(dangLoc() ? 'Không có mục nào khớp' : `Chưa có mục nào ở ${loai().ten}`, dangLoc() ? 'Đổi hoặc bỏ bớt bộ lọc.' : 'Bấm Thêm mới, hoặc Nhập bảng cũ để chuyển từ Lark, Excel sang.');
-      const the = s => html`<article class="dv-the" data-mo="${s.id}"><p>${Sx.dau(s)}</p><button type="button" class="dv-ten">${s.ten}</button><footer>${Sx.lam(s) ? ddNV(Sx.lam(s)) : html`<i class="o-icon xam">${icon('nguoi')}</i>`}<span class="mo">${Sx.lam(s) ? App.tenNV(Sx.lam(s)) : 'Chưa giao'}</span>${s.xong || s.han ? html`<span class="dv-han ${s.tre ? 'qua-han' : ''}">${Mk.ngay(s.xong ? s.xong_ngay : s.han)}</span>` : ''}</footer></article>`;
+      const the = s => html`<article class="dv-the" data-mo="${s.id}"><p>${Sx.dau(s)}</p><button type="button" class="dv-ten">${s.ten}</button>${Mk.khach(Sx.khach(s))}<footer>${Sx.lam(s) ? ddNV(Sx.lam(s)) : html`<i class="o-icon xam">${icon('nguoi')}</i>`}<span class="mo">${Sx.lam(s) ? App.tenNV(Sx.lam(s)) : Sx.khach(s).length ? '' : 'Chưa giao'}</span>${s.xong || s.han ? html`<span class="dv-han ${s.tre ? 'qua-han' : ''}">${Mk.ngay(s.xong ? s.xong_ngay : s.han)}</span>` : ''}</footer></article>`;
       const VE = {
         bang: () => html`<div class="dv-kb sx-kb" style="--cot:${loai().buoc.length}">${loai().buoc.map((b, i) => html`<section data-cot="${i}"><h3 class="m-${Sx.mau(loai(), i)}"><i></i>${b.ten}<span class="so">${d.cot[i].so}</span></h3><div data-ds>${d.cot[i].ds.map(the)}${d.cot[i].so ? '' : html`<p class="mo">Trống</p>`}</div>${d.cot[i].so > d.cot[i].ds.length ? html`<button type="button" class="nut" data-them-cot="${i}">Xem thêm ${d.cot[i].so - d.cot[i].ds.length}</button>` : ''}</section>`)}</div>`,
         ds: () => html`<div class="bang the">${phanTrang(d)}${d.ds.length ? html`<table class="dv-bang">${cotDau()}<tbody>${d.ds.map(dong)}</tbody></table>` : rong()}</div>`,

@@ -2,7 +2,7 @@
 
 cot: câu chọn cột của api_dich_vu. dk, a: phạm vi được xem kèm bộ lọc đang chọn. goc, b: phạm vi được xem, chưa lọc.
 Mọi con số đếm trên đủ dữ liệu, còn số dòng gửi đi thì có giới hạn và luôn nói còn thiếu bao nhiêu."""
-from . import dich_vu as dv, dv_cung_lam as cl, dv_danh_muc, dv_ht as H, dv_quan_ly
+from . import dich_vu as dv, dv_ben_khach as bk, dv_cung_lam as cl, dv_danh_muc, dv_ht as H, dv_quan_ly
 from .core import Loi, cong_ngay, hom_nay, rows
 
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
@@ -78,17 +78,19 @@ def cay(db, cot, dk, a, goc, b, theo):
     return dict(theo=theo, nhanh=nhanh, ds=[day[d['id']] | d | {'nen': d['id'] not in khop} for d in gui], tong=len(khop), thieu=sum(d['id'] in khop for d in dong[CAY:]))
 
 
-def _ai(h):
-    """Các hàng mà việc này nằm vào: từng người làm, hoặc 0 chưa giao, n đội ngoài công ty, k phía khách."""
+def _ai(h, cung):
+    """Các hàng mà việc này nằm vào: từng người làm, hoặc 0 chưa giao, n đội ngoài công ty, k phía khách chưa rõ ai, k<mã> từng người phía khách.
+    cung: người phía khách cùng tham gia. Việc đang chờ khách duyệt thì nằm cả ở hàng của người duyệt phía khách."""
+    khach = [f'k{i}' for i in dict.fromkeys((h['dt_lam'] if h['ben'] == 'khach' else None, h['dt_duyet'] if h['tt'] == dv.KHACH else None, *cung)) if i]
     if h['ben'] == 'khach':
-        return ['k']
-    return [f'u{i}' for i in sorted(cl.nhom(h))] or ['n' if h['lam_ngoai'] else '0']
+        return khach if h['dt_lam'] else ['k', *khach]
+    return ([f'u{i}' for i in sorted(cl.nhom(h))] or ['n' if h['lam_ngoai'] else '0']) + khach
 
 
 def nguoi(db, cot, dk, a, ma, chi=None, het=True):
     """{ky, ten, tu, den, truoc, sau, nay, cot [7 ngày], nguoi, ds, tong, thieu}: việc của từng người trong một tuần, cộng việc trễ từ trước tuần đó và việc chưa có hạn.
-    nguoi: [{id, mo, tre, nhieu, o: {ngày|tre|khong: {so, xong, ids}}}], id: 0 chưa giao, u<mã>, n đội ngoài, k phía khách. mo: việc chưa xong trong tuần; tre: mọi việc đang trễ.
-    chi: chỉ hàng của người này, vì hàng của người cùng làm sẽ thiếu việc. het: người xem thấy cả dự án thì luôn có hàng Chưa giao."""
+    nguoi: [{id, ten, mo, tre, nhieu, o: {ngày|tre|khong: {so, xong, ids}}}], id: 0 chưa giao, u<mã>, n đội ngoài, k phía khách chưa rõ ai, k<mã> người phía khách (kèm ten). mo: việc chưa xong trong tuần; tre: mọi việc đang trễ.
+    chi: chỉ hàng này (u<mã>, k<mã>), vì hàng của người cùng làm sẽ thiếu việc. het: người xem thấy cả dự án thì luôn có hàng Chưa giao."""
     nay = hom_nay()
     if ma and not ma.startswith('20'):
         raise Loi('Chọn một tuần')
@@ -97,15 +99,15 @@ def nguoi(db, cot, dk, a, ma, chi=None, het=True):
         raise Loi('Chọn một tuần')
     dks = f"{dk} AND (h.han>=? AND h.han<=? OR {TRE} OR h.tt<3 AND h.han='')"
     ts = (*a, tu, den, nay)
-    gon = rows(db.execute(f"SELECT h.id,h.han,h.tt,h.ben,h.lam_id,h.lam_ngoai,{cl.COT} {TU} WHERE {dks} ORDER BY h.han NOT BETWEEN ? AND ?,h.han='',h.han,h.tt=3,h.uu DESC,h.id", (*ts, tu, den)))
+    gon = rows(db.execute(f"SELECT h.id,h.han,h.tt,h.ben,h.dt_lam,h.dt_duyet,h.lam_id,h.lam_ngoai,{cl.COT} {TU} WHERE {dks} ORDER BY h.han NOT BETWEEN ? AND ?,h.han='',h.han,h.tt=3,h.uu DESC,h.id", (*ts, tu, den)))
     gui = {h['id'] for h in gon[:NGUOI]}
     hang = {'0': {}} if het and not chi else {}
-    dem = {}
+    dem, cung = {}, bk.cua_viec(db, [h['id'] for h in gon])
     for h in gon:
         tre = h['tt'] < dv.KHACH and h['ben'] == 'hp' and bool(h['han']) and h['han'] < nay
         o = 'khong' if not h['han'] else h['han'] if tu <= h['han'] <= den else 'tre' if h['han'] < tu else ''
-        for k in _ai(h):
-            if chi and k != f'u{chi}':
+        for k in _ai(h, cung.get(h['id'], ())):
+            if chi and k != chi:
                 continue
             n = dem.setdefault(k, [0, 0])
             n[0] += h['tt'] < dv.XONG and tu <= h['han'] <= den
@@ -116,7 +118,8 @@ def nguoi(db, cot, dk, a, ma, chi=None, het=True):
                 c['so'] += 1
                 c['xong'] += h['tt'] == dv.XONG
                 c['ids'] += [h['id']] if h['id'] in gui else []
-    ds = [dict(id=k, mo=(n := dem.get(k, (0, 0)))[0], tre=n[1], nhieu=k[0] == 'u' and n[0] > dv_quan_ly.NHIEU, o=o) for k, o in hang.items()]
+    ten = dict(db.execute(f"SELECT id,ten FROM dv_dt WHERE id IN({_hoi(ma_k)})", ma_k).fetchall()) if (ma_k := [int(k[1:]) for k in hang if k[0] == 'k' and k[1:]]) else {}
+    ds = [dict(id=k, ten=ten.get(int(k[1:]), '') if k[0] == 'k' and k[1:] else '', mo=(n := dem.get(k, (0, 0)))[0], tre=n[1], nhieu=k[0] == 'u' and n[0] > dv_quan_ly.NHIEU, o=o) for k, o in hang.items()]
     ds.sort(key=lambda r: ('0unk'.index(r['id'][0]), -r['mo'] - r['tre'], r['id']))
     ma = H.ma_ky('tuan', tu)
     return dict(ky=ma, ten=H.ten_ky(ma), tu=tu, den=den, truoc=H.ma_ky('tuan', cong_ngay(tu, -1)), sau=H.ma_ky('tuan', cong_ngay(den, 1)), nay=H.ma_ky('tuan', nay), cot=[cong_ngay(tu, i) for i in range(7)],

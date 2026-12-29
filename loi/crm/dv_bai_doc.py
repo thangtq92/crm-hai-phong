@@ -1,12 +1,12 @@
 """Các câu đọc của lịch nội dung: danh sách, lịch tháng, bảng trạng thái, chi tiết. Gọi từ api_dv_bai.py."""
 import datetime as dt
 
-from . import dv_loc_ky, dich_vu, dv_cd
+from . import dv_ben_khach as bk, dv_loc_ky, dich_vu, dv_cd
 from . import dv_bai as bai
 from . import dv_mkt as M
 from .core import chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, one, rows
 
-COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated
+COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt
     FROM dv_bai b LEFT JOIN dv_cd c ON c.id=b.cd_id AND c.bo=0"""
 CHUA_DUYET, TRE = "b.tt<4 AND b.ngay<>'' AND b.ngay<=?", "b.tt<5 AND b.ngay<>'' AND b.ngay<?"
 MOI_COT, TOI_DA_THANG = 20, 400
@@ -25,7 +25,10 @@ def _dk(x):
     if q.get('cd'):
         dks.append('b.cd_id=?')
         a.append(doc_int(q['cd'], 'Chiến dịch'))
-    if q.get('viet'):
+    if (q.get('viet') or '')[:1] == 'k':  # người phía khách, viết hoặc duyệt
+        dks.append(bk.CO.format(c='b.dt'))
+        a.append(doc_int(q['viet'][1:], 'Người phía khách'))
+    elif q.get('viet'):
         dks.append('b.viet_id=?')
         a.append(x.user['id'] if q['viet'] == 'toi' else doc_int(q['viet'], 'Người viết'))
     k, ak = dv_loc_ky.loc(q, 'CASE WHEN b.tt=5 THEN b.dang_ngay ELSE b.ngay END')
@@ -39,7 +42,7 @@ def _so(x, dk, a):
 
 
 def ds(x):
-    """?q= &kenh= &cd= &viet=<id>|toi &tg=<kỳ, theo ngày đăng> &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
+    """?q= &kenh= &cd= &viet=<id>|k<mã người phía khách>|toi &tg=<kỳ, theo ngày đăng> &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
     q, (dk, a) = x.q, _dk(x)
     so, nay, tt = _so(x, dk, a), hom_nay(), q.get('tt') or ''
     if tt == 'lam':
@@ -96,7 +99,7 @@ def mot(x):
 
 
 def chon(x):
-    """Ô chọn trong hộp soạn bài: chiến dịch, hạng mục, người duyệt được."""
+    """Ô chọn trong hộp soạn bài: chiến dịch, hạng mục, người duyệt được, người phía khách."""
     (dk, a), (dkh, ah) = dv_cd.pham_vi(x), dich_vu.pham_vi(x)
     return {'cd': rows(x.db.execute(f'SELECT c.id,c.ten FROM dv_cd c WHERE {dk} AND c.tt<3 ORDER BY c.ten LIMIT 200', a)), 'hm': rows(x.db.execute(f'SELECT h.id,h.ten FROM dv_hm h WHERE {dkh} AND h.tt<3 ORDER BY h.ten LIMIT 300', ah)),
-            'nguoi_duyet': sorted(dich_vu.nguoi_duyet(x.db)), 'xem_het': x.co('xem_het')}
+            'nguoi_duyet': sorted(dich_vu.nguoi_duyet(x.db)), 'xem_het': x.co('xem_het'), 'dt': bk.chon(x)}
