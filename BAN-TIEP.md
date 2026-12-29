@@ -20,6 +20,10 @@ Cần hỏi: không
 - Đón người mới: báo khi người đi kèm đã nghỉ việc.
 - Hướng dẫn: hình của các bài chụp lại theo bản đang dùng.
 
+**Lỗi phát hiện, chưa sửa**
+- Lãi thật chưa nối sang Phòng Media và màn Tăng, tắt, lên camp.
+- Bài hướng dẫn Nói chuyện riêng, Báo cáo sáng, CRM làm thay chưa có ảnh.
+
 **Nguy cơ còn lại**
 - Phòng AI chỉ hiện với người giao việc cho Claude, vì trong đó có nội dung yêu cầu. Giám đốc và Chủ hệ thống khác không thấy số này.
 - Đèn từng luồng chỉ sáng khi Claude đã được nối bằng Khóa báo tiến độ.

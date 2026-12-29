@@ -680,5 +680,34 @@
   ],
   "tham_chieu": [],
   "ban": "3.92"
+ },
+ {
+  "id": "cloud-2912-ghi-chu-ban",
+  "luc": "2026-12-29T08:29",
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "tu_hoc",
+  "nhom": "golive",
+  "tt": "xong",
+  "hoi": "Bản 3.90 và 3.91 kiểm đạt hết mà máy chủ không tự lên",
+  "ket_qua": "Máy chủ chỉ nhận bản có ghi chú đủ bốn mục. Hai bản này thiếu mục nên bị bỏ qua. Đã viết lại ghi chú, GitHub từ nay báo hỏng ngay khi thiếu.",
+  "loai_vd": "loi",
+  "van_de": "Lý do bị bỏ qua chỉ hiện trong CRM, phiên cloud không thấy. Cách dò bản mới của phiên cloud cũng sai, vì đường đọc bằng khóa cố ý trả không có khi chưa tạo khóa.",
+  "giai_phap": "Thêm phép kiểm ghi chú bản tới theo đúng luật của máy chủ. Dò bản mới bằng đường cần đăng nhập, không dò bằng đường mở bằng khóa.",
+  "tien_trinh": [
+   {
+    "ten": "Tìm nguyên nhân, thêm phép kiểm",
+    "luc": "2026-12-29T08:31"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "Luật nhận bản của máy chủ",
+    "link": "ban-cat/tu-len/DOC.md"
+   }
+  ],
+  "xong_luc": "2026-12-29T08:31"
  }
 ]
