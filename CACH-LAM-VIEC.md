@@ -20,6 +20,33 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
    **Không qua máy cá nhân** (dùng được khi máy chủ đã cài `ban-cat/tu-len`): viết `BAN-TIEP.md` ở gốc kho, đẩy vào `main` cùng lượt với mã. GitHub kiểm đạt thì máy chủ tự lên nếu chủ dự án đang bật Tự đưa lên, không thì chờ bấm duyệt trong CRM. Dòng `Cần hỏi:` phải khai thật: có đổi giá, lương, quyền, xóa dữ liệu, mở ra ngoài thì ghi rõ, không ghi `không`. Chi tiết: `ban-cat/tu-len/DOC.md`.
 4. **Không cần nhắn nhau để xin lượt.** Hai phiên gộp, kiểm hay đẩy cùng lúc thì khóa tự xếp lượt. Chỉ nhắn khi trùng chỗ sửa mà không rõ nên giữ bên nào.
 
+## Hai tài khoản
+
+Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: hai tài khoản Claude không thấy chat, bộ nhớ của nhau. Điều gì bên kia cần biết thì phải nằm trong kho.
+
+| | `qt`: tài khoản chủ dự án | `lc`: tài khoản thứ hai |
+|---|---|---|
+| Nhánh | `viec/qt-<tên-việc>` | `viec/lc-<tên-việc>` |
+| Nhận việc | Mọi việc đã duyệt | Việc có mã `YC-<số>` đã duyệt, hoặc chủ dự án giao |
+| Sửa mã, kiểm, đẩy nhánh của mình | Được | Được |
+| Mở pull request | Khi cần người xem | Luôn luôn, khi việc đã xong |
+| Gộp vào `main`, viết `BAN-TIEP.md`, đặt số bản | Được, theo các điều kiện ở `CLAUDE.md` mục 7 | Không |
+
+**Một việc đi qua năm bước**
+1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
+2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.
+3. **Làm.** Mỗi nhánh một việc, cố gộp trong một hai ngày. Commit và đẩy sau mỗi phần chạy được. Tệp nhật ký tên `<ngày>-<mã>-<tên-việc>.json`, không ghi chung một tệp.
+4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy bài kiểm liên quan, đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`. Phiên `lc` mở pull request, ghi: đã làm gì, đã kiểm gì, chưa kiểm gì, và dòng `Cần hỏi:` như trong `BAN-TIEP.md`.
+5. **Gộp.** Phiên `qt` xem lại thay đổi, gộp từng nhánh một, viết `BAN-TIEP.md` cùng lượt. Bản trước chưa lên xong thì chưa gộp bản sau. Trên Windows dùng `viec.py gop`.
+
+**Khi trùng tệp:** nhánh đẩy lên trước giữ tệp đó. Bên còn lại chọn việc khác, chờ gộp xong rồi lấy `main` mới, hoặc tách phần của mình sang tệp riêng. Ghép tay thì giữ đủ phần của cả hai, chạy lại bài kiểm của cả hai việc.
+
+**Giao việc dở sang tài khoản kia:** đẩy hết lên nhánh, ghi trong dòng Sổ yêu cầu đã tới đâu, còn gì, vướng gì. Bên nhận làm tiếp trên đúng nhánh đó, bên giao thôi không đẩy nữa.
+
+Các nhánh `viec/...` cũ không có mã `qt`, `lc` thì `ai_lam.py` không tính. Muốn làm tiếp nhánh nào thì cắt lại thành tên mới.
+
+## GitHub tự kiểm và các điều cấm
+
 **GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam. Xem ở thẻ Actions.
 - Đây là vòng báo sớm, không thay `gop`: trọn bộ, dữ liệu thật, thử tấn công, mở từng màn vẫn chỉ chạy trên Windows. Dấu đỏ thì xem trước khi gộp; lệnh `gop` không chờ và không đọc kết quả này.
 - Bộ hỏng khi chạy chung mà đạt khi chạy riêng thì vẫn xanh nhưng có dòng cảnh báo. Lặp lại nhiều lần thì phải xem.

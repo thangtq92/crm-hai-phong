@@ -1,0 +1,29 @@
+[
+ {
+  "id": "qt-2912-luong-hai-tai-khoan",
+  "luc": "2026-12-29T21:45",
+  "phien": "Cloud 29/12, code chung",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "hoi": "Trước mắt thống nhất luồng code chung với nhau. Tổ chức lại luồng code giữa nhiều tài khoản Claude cho hợp lý. TK1: [đã bỏ], TK2: [đã bỏ].",
+  "ket_qua": "Mỗi tài khoản có mã nhánh riêng qt, lc. Nhận việc bằng cách đẩy nhánh sớm, có lệnh ai_lam.py báo trùng tệp, chỉ phiên qt gộp vào main. Đã viết vào CLAUDE.md và CACH-LAM-VIEC.md, chưa gộp vào main.",
+  "van_de": "Nhánh main chưa khóa trên GitHub nên luật mới là lời dặn, chưa chặn được bằng máy. Lệnh báo trùng chỉ thấy phần đã đẩy lên GitHub.",
+  "loai_vd": "cho",
+  "giai_phap": "Chủ dự án bật khóa nhánh main và mời tài khoản GitHub thứ hai. Gộp phần này vào main trước khi tài khoản thứ hai bắt đầu.",
+  "tien_trinh": [
+   {
+    "ten": "Viết luật và lệnh báo trùng, thử trên kho giả",
+    "luc": "2026-12-29T21:45"
+   },
+   {
+    "ten": "Gộp vào main",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luong-code"
+ }
+]

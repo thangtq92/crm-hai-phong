@@ -49,3 +49,11 @@ Dự án dùng Python thư viện chuẩn, SQLite và JavaScript thuần. Không
 - Việc đã duyệt làm trước việc khác, theo thứ tự trong lệnh. Làm xong ghi mã vào trường `duyet` của dòng trong sổ.
 - Chủ dự án ủy quyền ngày 29/12/2026: việc đã được duyệt, kiểm đủ và thử tấn công đạt hết thì Claude tự đưa lên, không hỏi lại từng bản, xong báo giờ lên.
 - Vẫn phải hỏi riêng khi bản có đổi giá, lương, quyền, khai báo dự án, xóa dữ liệu, mở cổng ra ngoài, hoặc khi có phép kiểm hỏng.
+
+## 8. Hai tài khoản Claude cùng code, bắt buộc
+Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầu ngày 29/12/2026.
+- Biết mình là ai trước khi làm: phiên của tài khoản quyetthang dùng mã `qt`, phiên của tài khoản khác dùng mã `lc`. Không rõ thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.
+- Trước khi sửa: chạy `python3 -X utf8 -B ban-cat/ai_lam.py <các tệp sẽ sửa>`. Báo trùng thì dừng, hỏi người đang ngồi với mình, không sửa đè.
+- Nhận việc bằng cách đẩy nhánh lên GitHub ngay từ đầu, không đợi làm xong.
+- Chỉ phiên `qt` được gộp, đẩy vào `main` và sửa `BAN-TIEP.md`, vì mã vào `main` là máy chủ có thể tự đưa lên trang chính. Phiên `lc` xong thì mở pull request rồi dừng.
+- Không đẩy vào nhánh của tài khoản kia, trừ khi được giao tiếp việc đó.
