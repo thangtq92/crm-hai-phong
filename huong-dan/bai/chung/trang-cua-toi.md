@@ -4,7 +4,7 @@ hoi: Mở CRM lên thì nhìn vào đâu để biết hôm nay mình cần làm 
 tom: Đăng nhập xong là thấy số của mình hôm nay, việc được giao, công trong tháng và ai đang dẫn đầu công ty. Bấm tên dự án ở đầu trang để vào làm.
 ai: moi_nguoi
 man: trang-toi
-tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py
+tep: trung_tam/web/js/trang-toi.js, trung_tam/web/js/vinh-danh.js, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/tin-tuc.js, trung_tam/web/js/cai-dat-tin-tuc.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/hoi-tham.js, trung_tam/web/js/nguoi-moi.js, trung_tam/trang_toi.py, trung_tam/vinh_danh.py, trung_tam/mau_hien.py, trung_tam/cham_ngon.py, trung_tam/tin_tuc.py, trung_tam/tin_nguon.py, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, trung_tam/nguoi_moi.py, loi/crm/thanh_tich.py, trung_tam/web/js/yc-nv.js
 tiep: mot-ngay-voi-crm, viec-duoc-giao, cong-luong-cua-toi
 ---
 Đầu ngày mở từng màn để xem đơn, xem việc, xem công thì mất chừng mười phút. Trang của tôi đặt cả ba cạnh nhau, và là màn đầu tiên sau khi đăng nhập.
@@ -21,6 +21,8 @@ cong | [[Công tháng này tới hôm nay]] | Số công đã có trên số cô
 :::
 
 Trong thẻ Việc được giao có dòng [[Việc chính hôm nay, chỗ đang vướng]]. Bấm vào để chọn việc dồn sức trong ngày và báo chỗ cần người gỡ, xem [Nhận và báo xong việc được giao](viec-duoc-giao).
+
+Thấy chỗ nào khó dùng thì mở [[Sổ yêu cầu]] ngay dưới Trang của tôi để [góp ý, báo lỗi](gop-y-phan-mem).
 
 Ô [[Việc khách quá hạn]] có số đỏ thì làm trước việc khác: khách đã chờ từ hôm trước.
 

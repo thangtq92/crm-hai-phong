@@ -25,7 +25,7 @@ def viec(mo, gap):
     ds = sorted((d for d in mo if d['tt'] in XEP), key=lambda d: (XEP.index(d['tt']), d['ma'] not in gap))
     cho = [d for d in ds if d['tt'] == 'moi'][:MOI]
     ds = cho + [d for d in ds if d['tt'] != 'moi']
-    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({'id': int(d['ma'][3:])} if d['tt'] == 'moi' else {})} for d in ds[:SO_VIEC]]
+    return [{'ma': d['ma'], 'tt': d['tt'], 'ten_tt': d['ten_tt'], 'chu': d['chu'][:DAI], 'gap': d['ma'] in gap, **({'id': int(d['ma'][3:])} if d['tt'] == 'moi' and not d.get('nv') else {})} for d in ds[:SO_VIEC]]  # yêu cầu của nhân viên phải mở Sổ yêu cầu đọc đủ mới duyệt
 
 
 def den(d):

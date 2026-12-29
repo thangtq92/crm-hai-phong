@@ -23,11 +23,12 @@ MUC = {
     'ca_nhom': [(3600, 10, 'Bạn đã gọi cả nhóm 10 lần trong một giờ. Hãy nhắc đúng người cần xem')],
     'khan': [(3600, 10, 'Bạn đã gửi 10 tin khẩn trong một giờ. Bỏ dấu Khẩn, hoặc gọi điện cho người cần gặp')],
     'sua': [(10, 25, NHANH), (60, 90, 'Bạn thao tác nhanh quá, chờ một phút rồi làm tiếp')],
+    'yc': [(60, 60, 'Bạn thao tác nhanh quá, chờ một phút rồi làm tiếp')],  # gửi, sửa, rút yêu cầu ở Sổ yêu cầu
     'tim': [(60, 90, 'Bạn tìm nhanh quá, chờ một phút rồi tìm tiếp')],
     'anh': [(60, 60, 'Bạn gửi quá nhiều ảnh trong một phút. Chờ một phút rồi gửi tiếp')],
     'anh_nang': [(86400, 100 * MB, 'Hôm nay bạn đã gửi hơn 100 MB ảnh. Hãy gửi link thư mục ảnh thay cho từng tấm')],
 }
-TEN = {'tin': 'gửi tin', 'chuyen': 'chuyển tiếp tin', 'ca_nhom': 'gọi cả nhóm', 'khan': 'gửi tin khẩn', 'sua': 'sửa tin, thả icon', 'tim': 'tìm tin', 'anh': 'gửi ảnh', 'anh_nang': 'gửi ảnh'}
+TEN = {'tin': 'gửi tin', 'chuyen': 'chuyển tiếp tin', 'ca_nhom': 'gọi cả nhóm', 'khan': 'gửi tin khẩn', 'sua': 'sửa tin, thả icon', 'yc': 'sửa yêu cầu', 'tim': 'tìm tin', 'anh': 'gửi ảnh', 'anh_nang': 'gửi ảnh'}
 _chan = _m.ChongDon(Loi, lambda uid, loai: nhat_ky(uid, 'Chat nội bộ', f'Tạm khóa gửi 5 phút vì {TEN[loai]} dồn dập'))
 
 
