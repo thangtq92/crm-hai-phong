@@ -67,7 +67,7 @@
     };
     const d = App.modal({
       tieuDe: t ? t.ten : 'Thêm người', huongDan: 'nhan-su', keo: true, rong: 'ns-keo', nut: t ? 'Lưu' : 'Tạo tài khoản', luu: sua ? luu : undefined,
-      than: html`<p class="nhac do tt-duoi" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
+      than: html`<p class="nhac do tt-duoi" role="alert" data-bao data-loi hidden></p>${khoa ? html`<p class="nhac do tt-duoi">${icon('khoa')}Tài khoản đang khóa, không vào được dự án nào.</p>` : ''}
         ${sua ? html`<div class="ns-anh">${oAnh('anh', t?.anh || '', mac(t?.ten, t?.gioi))}</div>` : ''}
         <div class="luoi tt-cach">${o('Tên', html`<input name="ten" value="${t?.ten || ''}" autocomplete="off" ${sua ? '' : 'disabled'}>`, { bat: !t })}${o('Giới tính', sua ? chon('gioi', GIOI, t?.gioi || '', { rong: 'Chưa chọn' }) : html`<input value="${Object.fromEntries(GIOI)[t.gioi] || 'Chưa chọn'}" disabled>`)}
           ${o('Tên đăng nhập', html`<input name="ten_dang_nhap" value="${t?.ten_dang_nhap || ''}" autocomplete="off" autocapitalize="none" ${sua ? khoaTen ? 'readonly' : '' : 'disabled'}>`, { bat: !t, goi: chu ? 'Chỉ Chủ hệ thống đổi được' : khoaTen ? 'Không tự đổi được tên đăng nhập của mình' : t?.kieu_cu ? 'Tên kiểu cũ, nên đổi sang email hoặc số điện thoại. Mật khẩu giữ nguyên' : 'Email hoặc số điện thoại' })}

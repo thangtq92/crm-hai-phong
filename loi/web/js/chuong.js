@@ -94,7 +94,7 @@
     if (App.BM?.co() && !App.BM.dang()) ve($('[data-bat-may]', h), html`<button type="button" class="tb-bat" data-bat>${icon('chuong')}<span><b>Bật thông báo trên máy này</b><small>Kêu ting ting, hiện lên màn hình cả khi đã đóng CRM</small></span></button>`);
     on(h, 'click', '[data-bat]', b => App.lam(b, async () => { await App.BM.bat(); b.remove(); App.BM.ting('', true); }, 'Đã bật thông báo trên máy này'));
     const dat_ = () => { const r = nut.getBoundingClientRect(), w = h.offsetWidth; h.style.top = r.bottom + 8 + 'px'; if (!dienThoai()) h.style.left = Math.max(8, r.left > innerWidth / 2 ? r.right - w : Math.min(r.left, innerWidth - w - 8)) + 'px'; h.style.maxHeight = innerHeight - r.bottom - 20 - (dienThoai() ? 58 : 0) + 'px'; };
-    dat_();
+    dat_(); if (!camUng()) $('[data-loc]', h).focus({ preventScroll: true });
     h.addEventListener('toggle', e => { if (e.newState === 'closed') { h.remove(); if (bang === h) setTimeout(() => { bang = null; }, 0); } });
     const veDs = () => ve($('[data-ds]', h), ds.length ? html`${nhom(ds)}${tong > ds.length ? html`<p class="mo tb-rong">Còn ${tong - ds.length} thông báo ở Xem tất cả</p>` : ''}` : html`<div class="tb-rong"><b>${HET[loc]}</b><p class="mo">Việc mới sẽ hiện ở đây.</p></div>`);
     const tai_ = async () => { try { const r = await goi(`tb?loc=${loc}&moi=20`); ds = r.ds; tong = r.tong; dat(r); ghiMoi(r.moi); veDs(); $$('[data-loc]', h).forEach(i => { const [k, t] = LOC.find(l => l[0] === i.dataset.loc); ve(i, html`${t}${so(k, D)}`); }); } catch (e) { ve($('[data-ds]', h), html`<p class="mo tb-rong">${e.message}</p>`); } };

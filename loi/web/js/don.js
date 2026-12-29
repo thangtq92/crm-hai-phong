@@ -341,7 +341,7 @@
       /* Phần hình: tiền 14 ngày, đơn chưa xong đang dồn ở chặng nào, đơn đến từ đâu */
       const veHinh = d => {
         const h = d.hinh, mo = gapDon.mo() && !!h, coTien = mo && (d.tinh.doanh_thu || h.ngay.some(x => x.tien)); el.classList.toggle('co-hinh', !!coTien);
-        const nutGap = $('[data-gap]', el); if (nutGap) nutGap.outerHTML = String(gapDon.nut());
+        const nutGap = $('[data-gap]', el); if (nutGap) { const dung = nutGap === document.activeElement; nutGap.outerHTML = String(gapDon.nut()); if (dung) $('[data-gap]', el).focus({ preventScroll: true }); }
         if (!mo) return ve($('.don-hinh', el), '');
         const max = Math.max(1, ...h.ket.map(x => x.so)), kenh = (lm?.kenh || []).filter(x => x.so), chuKy = loc.ky === 'het' ? 'mọi ngày' : ky.chu(loc.tu, loc.den).toLowerCase();
         ve($('.don-hinh', el), Tam.luoi([
@@ -854,7 +854,7 @@
         </div>`,
       mo: dlg => {
         const f = n => $(`[name=${n}]`, dlg), ra = n => $(`[data-ra=${n}]`, dlg), chan = $('footer', dlg), nut = $('.chinh', chan);
-        chan.insertAdjacentHTML('afterbegin', String(html`<p class="nhac do" data-loi hidden></p><div class="don-xac-nhan"><label class="kiem"><input type="checkbox" data-da-doc><span>Đã đọc lại đơn, khách đồng ý</span></label><button type="button" class="nut be" data-loi-doc>Lời đọc</button></div>
+        chan.insertAdjacentHTML('afterbegin', String(html`<p class="nhac do" role="alert" data-loi hidden></p><div class="don-xac-nhan"><label class="kiem"><input type="checkbox" data-da-doc><span>Đã đọc lại đơn, khách đồng ý</span></label><button type="button" class="nut be" data-loi-doc>Lời đọc</button></div>
           <div class="don-tong"><small data-ra="nhan"></small><b class="so" data-ra="tong"></b></div>`));
         if (sangPos) $('.don-xac-nhan', chan).insertAdjacentHTML('beforebegin', String(html`<small class="don-tu-sang">${icon('len')}${sd ? `Lưu xong ${App.meta.don_ngoai.ten} tự đổi theo` : `Lưu xong đơn tự sang ${App.meta.don_ngoai.ten}`}</small>`));
         if (sd) $('.don-xac-nhan .kiem', chan).hidden = true;
