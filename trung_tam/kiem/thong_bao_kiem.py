@@ -244,6 +244,19 @@ with May(8729) as m:
     gs._ma_dau['chay.py'] = 'x'
     gs.soi_ma()
     kt('mã bị sửa thì thấy ngay', gs._ma_sai == ['chay.py'] and gs.xet(s, may)[0]['ma'][0] == 'nguy')
+    g_khoa = os.path.join(gs.nen.DU_LIEU, 'thu-khoa')
+    os.makedirs(g_khoa)
+    t_khoa = os.path.join(g_khoa, 'bi-mat.json')
+    def _dat_khoa(chu, quyen=0o600):
+        with open(t_khoa, 'w') as f:
+            f.write(chu)
+        os.chmod(t_khoa, quyen)
+        return [r for r in gs.soi_khoa() if r[0] == 'thu-khoa']
+    kt('tệp khóa lành thì không báo', _dat_khoa('{"x": "KHOA-BIA-12345"}') == [])
+    kt('tệp khóa hỏng thì báo, không lộ nội dung', [r[2] for r in _dat_khoa('KHOA-BIA-12345')] == ['nội dung hỏng'] and 'KHOA-BIA' not in str(gs.xet(s, may)[0]) and gs.xet(s, may)[0]['khoa-thu-khoa-bi-mat.json'][0] == 'nguy')
+    kt('tệp khóa hở quyền đọc thì báo', os.name == 'nt' or 'đọc được' in _dat_khoa('{}', 0o644)[0][2])
+    os.remove(t_khoa)
+    os.rmdir(g_khoa)
     s.close()
     sql("INSERT INTO tb_tin(tai_khoan_id,loai,muc,tieu,luc) VALUES(?,'don_kq','biet','cũ','2020-01-01T00:00:00')", uid)
     thong_bao._don()

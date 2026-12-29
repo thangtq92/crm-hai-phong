@@ -101,6 +101,7 @@
     "gui-tb": "thong-bao#gui-tin-cho-nhan-vien",
     "gui-tb.theo-doi": "thong-bao#theo-doi-ai-da-xem-ai-da-lam-xong",
     "suc-khoe": "suc-khoe-he-thong",
+    "khoa-ket-noi": "ket-noi-va-khoa",
     "so-loi": "suc-khoe-he-thong#so-loi-cho-nao-cua-phan-mem-hay-hong",
     "so-yeu-cau": "suc-khoe-he-thong#so-yeu-cau-viec-da-giao-cho-claude",
     "lo-trinh": "suc-khoe-he-thong#lo-trinh-phan-mem", "phong-claude": "suc-khoe-he-thong#phong-claude-claude-dang-lam-gi-luc-nay",
@@ -318,6 +319,7 @@
           "tom": "Cài đặt, dữ liệu, cảnh báo.",
           "bai": [
             "cai-dat-he-thong",
+            "ket-noi-va-khoa",
             "giu-ban-sao-du-lieu",
             "nap-du-lieu-cu",
             "suc-khoe-he-thong",

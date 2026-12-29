@@ -5,6 +5,7 @@
   const lau = p => p < 60 ? `${p} phút` : `${Math.floor(p / 60)} giờ${p % 60 ? ` ${p % 60} phút` : ''}`;
 
   /* ---------- Hộp thư ---------- */
+  const oMk = () => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Mật khẩu đăng nhập CRM, nhập lại để chắc là bạn' });
   const khaiThu = (T, xong) => {
     const gmail = !T.co || T.may === 'smtp.gmail.com';
     const d = App.modal({
@@ -14,8 +15,8 @@
         <div class="luoi" data-khac ${gmail ? 'hidden' : ''}>${o('Máy chủ gửi thư (SMTP)', html`<input name="may" value="${T.may || 'smtp.gmail.com'}" autocomplete="off" spellcheck="false">`)}${o('Cổng', html`<select name="cong"><option value="465">465</option><option value="587" ${T.cong === 587 ? 'selected' : ''}>587</option></select>`)}</div>
         ${o('Địa chỉ email', html`<input name="dia_chi" type="email" value="${T.dia_chi}" autocomplete="off" spellcheck="false">`, { bat: true })}
         ${o('Mật khẩu ứng dụng', html`<input name="mk" type="password" autocomplete="new-password" placeholder="${T.co ? 'Để trống nếu giữ mật khẩu cũ' : ''}">`, { goi: 'Không phải mật khẩu đăng nhập' })}
-        <details data-gm ${gmail ? '' : 'hidden'} class="nk-cach"><summary>Lấy mật khẩu ứng dụng của Gmail</summary><ol><li>Đăng nhập hộp thư đó, vào <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">trang Mật khẩu ứng dụng của Google</a>. Hộp thư phải bật Xác minh 2 bước trước.</li><li>Gõ tên “CRM”, bấm Tạo.</li><li>Chép 16 ký tự Google đưa ra, dán vào ô trên.</li></ol></details>`,
-      luu: async f => { const g = f.loai === 'g'; await api.post('/tt/api/thu/luu', { may: g ? 'smtp.gmail.com' : f.may, cong: g ? 465 : +f.cong, dia_chi: f.dia_chi, ten: f.ten, mk: f.mk || '' }); App.toast('Đã nối hộp thư'); xong(); },
+        <details data-gm ${gmail ? '' : 'hidden'} class="nk-cach"><summary>Lấy mật khẩu ứng dụng của Gmail</summary><ol><li>Đăng nhập hộp thư đó, vào <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">trang Mật khẩu ứng dụng của Google</a>. Hộp thư phải bật Xác minh 2 bước trước.</li><li>Gõ tên “CRM”, bấm Tạo.</li><li>Chép 16 ký tự Google đưa ra, dán vào ô trên.</li></ol></details>${oMk()}`,
+      luu: async f => { const g = f.loai === 'g'; await api.post('/tt/api/thu/luu', { may: g ? 'smtp.gmail.com' : f.may, cong: g ? 465 : +f.cong, dia_chi: f.dia_chi, ten: f.ten, mk: f.mk || '', mat_khau: f.mat_khau }); App.toast('Đã nối hộp thư'); xong(); },
     });
     on(d, 'change', '[name=loai]', s => { const g = s.value === 'g'; $('[data-khac]', d).hidden = g; $('[data-gm]', d).hidden = !g; });
   };
@@ -49,7 +50,7 @@
     on(h, 'change', '[name=kd_phut]', async i => { if (!await luu({ phut: i.value === '' ? 0 : +i.value }, 'Đã lưu')) i.value = D.kd_phut; });
     on(h, 'click', '[data-khai]', () => khaiThu(D.thu, lai));
     on(h, 'click', '[data-thu]', async b => { await App.lam(b, () => api.post('/tt/api/thu/thu', {}), `Đã gửi thư thử tới ${D.thu.dia_chi}`); lai(); });
-    on(h, 'click', '[data-bo]', async () => { if (await App.hoi('Bỏ hộp thư gửi?', { nut: 'Bỏ hộp thư', giaiThich: 'CRM quên mật khẩu ứng dụng và chỉ còn nhắc bằng chuông.' }) && await App.lam(null, async () => { await api.post('/tt/api/thu/bo', {}); return true; }, 'Đã bỏ hộp thư')) lai(); });
+    on(h, 'click', '[data-bo]', () => App.modal({ tieuDe: 'Bỏ hộp thư gửi?', rong: 'nho', nut: 'Bỏ hộp thư', than: html`<p>CRM quên mật khẩu ứng dụng và chỉ còn nhắc bằng chuông.</p>${oMk()}`, luu: async f => { await api.post('/tt/api/thu/bo', { mat_khau: f.mat_khau }); App.toast('Đã bỏ hộp thư'); lai(); } }));
     on(h, 'click', '[data-ls] [data-trang]', b => App.lam(b, () => veLichSu($('[data-ls]', h), +b.dataset.trang))); on(h, 'change', '[data-ls] [name=moi]', () => veLichSu($('[data-ls]', h)));
   };
 })();

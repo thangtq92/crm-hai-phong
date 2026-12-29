@@ -379,6 +379,11 @@ def _soi_he_thong():
         bao('he_thong', chu, f'Hôm nay có {n} lỗi phần mềm mới', 'Mở Sổ lỗi để xem lỗi ở màn nào, bao nhiêu người gặp.', 'so-loi', 'Mở Sổ lỗi', 'Hệ thống', khoa=f'loi:{nay}')
 
 
+def _nhac_khoa():
+    from . import khoa_ket_noi
+    khoa_ket_noi.nhac_het_han()
+
+
 def _don():
     with ghi() as d:
         d.execute('DELETE FROM tb_tin WHERE luc<? AND im<>\'cho\'', (lui_ngay(cai_dat_ht.lay()['giu']),))
@@ -400,6 +405,7 @@ def _vong():
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()
             _thu(_nhac_hop_dong)
+            _thu(_nhac_khoa)
             _thu(_don)
         lan += 1
 

@@ -6,6 +6,9 @@
   const the = (chu, kieu = '') => html`<span class="tt ${kieu}">${chu}</span>`;
   const ngoai = (duong, chu) => html`<a href="${duong}" target="_blank" rel="noopener noreferrer">${chu}</a>`;
 
+  const oMk = () => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' });
+  const hoiMk = (tieuDe, chu, nut, lam) => App.modal({ tieuDe, huongDan: 'cai-dat-ht.sl', rong: 'nho', nut, than: html`<p>${chu}</p>${oMk()}`, luu: f => lam(f.mat_khau) });
+
   const khaiUngDung = (S, xong) => App.modal({
     tieuDe: 'Chuẩn bị nối Google Drive', huongDan: 'cai-dat-ht.sl', nut: 'Lưu và nối', than: html`<p>Chỉ làm một lần, khoảng 10 phút. Đăng nhập Google bằng tài khoản sẽ giữ bản sao lưu.</p>
       <ol class="sl-buoc"><li>Mở ${ngoai('https://console.cloud.google.com/projectcreate', 'Google Cloud')}, tạo một dự án, đặt tên bất kỳ.</li>
@@ -13,13 +16,12 @@
       <li>Mở ${ngoai('https://console.cloud.google.com/auth/overview', 'Google Auth Platform')}, bấm <b>Get started</b>, điền tên và email, chọn <b>External</b>. Xong vào <b>Audience</b>, bấm <b>Publish app</b>. Bỏ bước này thì cứ 7 ngày phải nối lại.</li>
       <li>Vào <b>Clients</b>, bấm <b>Create client</b>, chọn <b>Web application</b>. Ở <b>Authorized redirect URIs</b> dán đúng địa chỉ này:<span class="sl-dia"><code>${S.ve}</code><button type="button" class="nut be" data-chep>Chép</button></span></li>
       <li>Bấm <b>Create</b>, rồi <b>Download JSON</b>. Chọn tệp vừa tải ở dưới.</li></ol>
-      ${o('Tệp JSON của Google', html`<input type="file" name="tep" accept=".json,application/json">`, { goi: 'Tệp này là khóa riêng của bạn, đừng gửi cho ai. Lưu xong có thể xóa khỏi máy.' })}`,
-    luu: async (_, d) => {
+      ${o('Tệp JSON của Google', html`<input type="file" name="tep" accept=".json,application/json">`, { goi: 'Tệp này là khóa riêng của bạn, đừng gửi cho ai. Lưu xong có thể xóa khỏi máy.' })}${oMk()}`,
+    luu: async (f, d) => {
       const t = $('[name=tep]', d).files[0];
       if (!t) throw new Error('Chọn tệp JSON vừa tải về');
       if (t.size > 5000) throw new Error('Tệp chưa đúng. Chọn tệp JSON tải ở bước 5');
-      await api.post('/tt/api/sao-luu/ung-dung', { json: await t.text() });
-      xong();
+      xong(await api.post('/tt/api/sao-luu/ung-dung', { json: await t.text(), mat_khau: f.mat_khau }));
     },
     mo: d => on(d, 'click', '[data-chep]', b => App.lam(b, () => navigator.clipboard.writeText(S.ve), 'Đã chép')),
   });
@@ -28,11 +30,11 @@
     tieuDe: S.khoa ? 'Tạo khóa mở mới' : 'Tạo khóa mở bản sao', huongDan: 'cai-dat-ht.sl', rong: 'nho', nut: 'Tạo và tải khóa', than: html`<p>Bản sao được khóa lại trước khi gửi đi, nên người khác vào được Drive cũng không đọc được dữ liệu khách.</p>
       <p>Tệp khóa chỉ tải về <b>một lần</b>, CRM không giữ lại. Mất tệp hoặc quên mật khẩu thì không ai mở được bản sao, kể cả người làm phần mềm. Hãy cất tệp ở USB hoặc máy công ty, đừng để trong cùng Drive.</p>
       ${S.khoa ? html`<p class="nhac">Giữ cả khóa cũ: các bản đã gửi trước đây vẫn phải mở bằng khóa cũ.</p>` : ''}
-      <div class="luoi mot tt-cach">${o('Mật khẩu của khóa', html`<input type="password" name="mat_khau" autocomplete="new-password">`, { goi: 'Ít nhất 12 ký tự, khác mật khẩu đăng nhập' })}${o('Gõ lại mật khẩu', html`<input type="password" name="lai" autocomplete="new-password">`)}</div>`,
+      <div class="luoi mot tt-cach">${o('Mật khẩu của khóa', html`<input type="password" name="mk_tep" autocomplete="new-password">`, { goi: 'Ít nhất 12 ký tự, khác mật khẩu đăng nhập' })}${o('Gõ lại mật khẩu', html`<input type="password" name="lai" autocomplete="new-password">`)}${oMk()}</div>`,
     luu: async f => {
-      if (f.mat_khau.length < 12) throw new Error('Mật khẩu cần ít nhất 12 ký tự');
-      if (f.mat_khau !== f.lai) throw new Error('Hai lần gõ chưa giống nhau');
-      const r = await api.post('/tt/api/sao-luu/khoa', { mat_khau: f.mat_khau, doi: S.khoa });
+      if (f.mk_tep.length < 12) throw new Error('Mật khẩu cần ít nhất 12 ký tự');
+      if (f.mk_tep !== f.lai) throw new Error('Hai lần gõ chưa giống nhau');
+      const r = await api.post('/tt/api/sao-luu/khoa', { mk_tep: f.mk_tep, mat_khau: f.mat_khau, doi: S.khoa });
       const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(r.tep), c => c.charCodeAt(0))], { type: 'application/x-pkcs12' })), a = document.createElement('a');
       a.href = u; a.download = r.ten; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
       xong();
@@ -84,11 +86,11 @@
         ${M.map(r => dong(r.ten, r.loi || (co(r) && r.hang_muc != null ? `${fmt.so(r.hang_muc)} hạng mục, ${fmt.so(r.nv)} người mẫu` : co(r) ? `${fmt.so(r.khach)} khách, ${fmt.so(r.don)} đơn, ${fmt.so(r.nv)} nhân viên, ${fmt.so(r.phieu)} phiếu chấm` : 'Không có dữ liệu mẫu'), r.loi ? the('Chưa đọc được', 'xau') : co(r) ? html`<button type="button" class="nut" data-xoa-mau="${r.ma}">Xóa dữ liệu mẫu</button>` : the('Sạch', 'tot')))}`);
     };
     const VIEC = {
-      khai: () => khaiUngDung(S, async () => { await tai(); VIEC.noi(); }),
-      noi: b => App.lam(b, async () => { location.href = (await api.post('/tt/api/sao-luu/noi')).url; }),
+      khai: () => khaiUngDung(S, r => { location.href = r.url; }),
+      noi: () => hoiMk('Kết nối Google Drive', 'Bấm Tiếp tục để sang Google chọn tài khoản giữ bản sao lưu.', 'Tiếp tục', async mk => { location.href = (await api.post('/tt/api/sao-luu/noi', { mat_khau: mk })).url; }),
       khoa: () => taoKhoa(S, () => { tai(); App.toast('Đã tạo khóa. Kiểm tra tệp vừa tải về'); }),
       ngay: b => App.lam(b, async () => { S = await api.post('/tt/api/sao-luu/ngay'); veLai(); }),
-      ngat: async b => { if (await App.hoi('Ngắt Google Drive?', { nut: 'Ngắt', nguy: true, giaiThich: 'CRM thôi gửi bản sao. Các bản đã có trên Drive vẫn giữ nguyên.' })) App.lam(b, async () => { S = await api.post('/tt/api/sao-luu/ngat'); veLai(); }, 'Đã ngắt'); },
+      ngat: () => hoiMk('Ngắt Google Drive?', 'CRM thôi gửi bản sao. Các bản đã có trên Drive vẫn giữ nguyên.', 'Ngắt', async mk => { S = await api.post('/tt/api/sao-luu/ngat', { mat_khau: mk }); veLai(); App.toast('Đã ngắt'); }),
     };
     on(el, 'click', '[data-sl]', b => VIEC[b.dataset.sl](b));
     on(el, 'click', '[data-xoa-mau]', b => xoaMau(M.find(r => r.ma === b.dataset.xoaMau), taiMau));

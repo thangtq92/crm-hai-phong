@@ -397,6 +397,8 @@ def soi(x, c, toc, may):
         them('may_chu', muc, ten_, ct, lam)
     sai = giam_sat._ma_sai
     them('bao_mat', 'nguy' if sai else 'tot', 'Mã phần mềm', f'{len(sai)} tệp bị sửa không qua cập nhật' if sai else 'Không tệp nào bị sửa ngoài lần cập nhật', 'Gọi kỹ thuật ngay, có thể máy chủ bị xâm nhập.')
+    khoa = giam_sat.soi_khoa()
+    them('bao_mat', 'nguy' if khoa else 'tot', 'Tệp giữ khóa kết nối', '. '.join(f'{noi}, {tep}: {vi}' for noi, tep, vi in khoa[:3]) if khoa else 'Đọc được, chỉ CRM xem được', 'Mở Kết nối và khóa, bấm Thử từng khóa. Khóa nào hỏng thì dán lại.', 'khoa-ket-noi')
     het = PYTHON_HET.get(sys.version_info[:2])
     thang = nen.hom_nay()[:7]
     them('may_chu', 'canh' if het and het <= thang else 'tot', 'Bản Python', f"{sys.version.split()[0]}" + (f', được vá lỗi tới {het[5:]}/{het[:4]}' if het else ''), 'Nâng Python lên bản mới hơn.')

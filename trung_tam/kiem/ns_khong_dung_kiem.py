@@ -189,8 +189,9 @@ def api(m, kt, cong_thu):
     kt('Nhân sự đổi được, có nhật ký', hr.post(cai, {'viec': 'khong_dung', 'bat': True, 'phut': 45, 'thu': True})[0] == 200 and hr.get(cai)[1]['kd_phut'] == 45 and any('lâu không thao tác' in i['viec'] for i in chu.get('/tt/api/nhat-ky')[1]['ds']))
     ls = hr.get('/tt/api/ns/kd/lich-su?trang=1&moi=10')
     kt('lịch sử có phân trang', ls[0] == 200 and ls[1]['moi'] == 10 and ls[1]['tong'] == 0, ls)
-    T = {'may': '127.0.0.1', 'cong': cong_thu, 'dia_chi': 'ns@vi-du.test', 'ten': 'Bộ phận Nhân sự', 'mk': MK}
+    T = {'may': '127.0.0.1', 'cong': cong_thu, 'dia_chi': 'ns@vi-du.test', 'ten': 'Bộ phận Nhân sự', 'mk': MK, 'mat_khau': m.mk}
     kt('chỉ Chủ khai hộp thư', [u.post('/tt/api/thu/luu', T)[0] for u in (hr, gd, a)] == [403] * 3 and [u.post('/tt/api/thu/' + v, {})[0] for u in (hr, a) for v in ('thu', 'bo')] == [403] * 4)
+    kt('không nhập lại mật khẩu của mình thì không khai được', [chu.post('/tt/api/thu/luu', T | {'mat_khau': v})[0] == 200 for v in ('', 'sai')] == [False] * 2 and not hr.get(cai)[1]['thu']['co'])
     kt('mật khẩu sai thì không lưu', chu.post('/tt/api/thu/luu', T | {'mk': 'sai'})[0] == 400 and not hr.get(cai)[1]['thu']['co'])
     kt('dữ liệu lạ bị từ chối', all(chu.post('/tt/api/thu/luu', T | k)[0] == 400 for k in ({'dia_chi': 'a@b\r\nBcc: x@y.z'}, {'ten': 'A\r\nBcc: x'}, {'ten': ''}, {'dia_chi': 'khong'}, {'mk': ''})))
     n = len(THU)
@@ -199,7 +200,8 @@ def api(m, kt, cong_thu):
     kt('giữ mật khẩu cũ khi chỉ đổi tên; đổi địa chỉ thì phải dán lại', chu.post('/tt/api/thu/luu', T | {'mk': '', 'ten': 'HR'})[0] == 200 and chu.post('/tt/api/thu/luu', T | {'mk': '', 'dia_chi': 'khac@vi-du.test'})[0] == 400)
     kt('gửi thử tới chính hộp thư', chu.post('/tt/api/thu/thu', {})[0] == 200 and len(THU) == n + 1 and 'ns@vi-du.test' in THU[-1])
     kt('có giới hạn số lần thử', 429 in [chu.post('/tt/api/thu/thu', {})[0] for _ in range(gui_thu.MOI_GIO + 1)])
-    kt('bỏ hộp thư', chu.post('/tt/api/thu/bo', {})[1]['co'] is False)
+    kt('bỏ hộp thư cũng phải nhập lại mật khẩu', chu.post('/tt/api/thu/bo', {})[0] != 200 and hr.get(cai)[1]['thu']['co'])
+    kt('bỏ hộp thư', chu.post('/tt/api/thu/bo', {'mat_khau': m.mk})[1]['co'] is False)
 
 
 if __name__ == '__main__':

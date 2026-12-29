@@ -12,10 +12,9 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import nen, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G
+from . import cau_hinh, nen, so_yeu_cau as S, yc_anh as A, yc_bao, yc_ls_ghi as G
 from .nen import VAI, Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_nguyen
 
-TAI_LIEU = 'https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM'
 NOI_THU = None  # bài kiểm thay bằng hàm trả chữ, không gọi mạng
 TT = {'moi': 'Chờ duyệt', 'hang': 'Chờ đội nhận', 'gui': 'Đã giao đội', 'tam': 'Lưu tạm', 'loai': 'Loại trừ', 'xong': 'Đã xong'}
 UU = {1: 'Gấp', 2: 'Cao', 3: 'Thường', 4: 'Khi rảnh'}  # mức ưu tiên, số nhỏ làm trước
@@ -60,7 +59,7 @@ class _Chuyen(urllib.request.HTTPRedirectHandler):
 
 def lay_tep(kieu, mime, tran, giay, nhan):
     """Tải tài liệu ở dạng kieu (txt, docx), đưa từng khúc cho nhan(). Quá tran byte hoặc quá giay giây thì dừng."""
-    y = urllib.request.Request(TAI_LIEU + '/export?format=' + kieu, headers={'User-Agent': 'CRM'})
+    y = urllib.request.Request(cau_hinh.lay('tai_lieu') + '/export?format=' + kieu, headers={'User-Agent': 'CRM'})
     het, n = time.monotonic() + giay, 0
     try:
         with urllib.request.build_opener(_Chuyen).open(y, timeout=min(giay, 40)) as r:
@@ -221,7 +220,7 @@ def danh_sach(tt, trang, moi, mot=None):
     ds = rows(d.execute(f'SELECT b.*,t.ten,t.anh avt,t.gioi FROM (SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi ORDER BY {xep}', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
     anh = A.cua([r['khoa'] for r in ds])
-    return {'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': TAI_LIEU + '/edit'}
+    return {'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': cau_hinh.lay('tai_lieu') + '/edit'}
 
 
 def _cac_muc(d, ids):
