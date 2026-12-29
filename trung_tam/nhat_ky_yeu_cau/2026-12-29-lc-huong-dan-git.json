@@ -1,0 +1,30 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-huong-dan-git",
+  "luc": "2026-12-29T22:31",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Viết lại mô tả hướng dẫn trên git để các tài khoản nhân viên code với nhau được dễ dàng. Kho để công khai tạm.",
+  "ket_qua": "Có trang README cho người mới, mẫu pull request, CACH-LAM-VIEC xếp lại: cách làm trên cloud lên trước, Windows xuống sau, thêm mục Thêm người mới. Đã quét lịch sử kho: không thấy khóa thật hay tệp dữ liệu khách.",
+  "loai_vd": "",
+  "van_de": "Không có",
+  "giai_phap": "Người mới dán câu mở đầu trong README. Tài khoản mới mặc định mở pull request, chủ dự án cho phép mới tự gộp.",
+  "tien_trinh": [
+   {
+    "ten": "Viết, chạy thử các lệnh trong bài",
+    "luc": "2026-12-29T22:31"
+   },
+   {
+    "ten": "Gộp vào main",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "ma": "viec/lc-huong-dan-git"
+ }
+]
