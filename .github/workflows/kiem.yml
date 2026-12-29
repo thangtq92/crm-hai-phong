@@ -16,7 +16,25 @@ concurrency:  # nhánh việc: đẩy lần mới thì bỏ lần đang chạy d
   cancel-in-progress: true
 
 jobs:
+  # Đúng mã này đã kiểm đạt đủ (kể cả thử tấn công) thì có sổ ở refs/kiem/<mã>: khỏi kiểm lần hai. Khác một chữ là mã khác, phải kiểm lại. Bấm chạy tay thì luôn kiểm lại
+  da-dat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      co: ${{ steps.so.outputs.co }}
+    steps:
+      - id: so
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |  # không hỏi được thì coi như chưa có, kiểm lại từ đầu
+          co=khong
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh api "repos/$GITHUB_REPOSITORY/git/ref/kiem/$GITHUB_SHA" --jq .ref | grep -qx "refs/kiem/$GITHUB_SHA"; then co=co; fi
+          echo "co=$co" >> "$GITHUB_OUTPUT"
+          if [ $co = co ]; then echo "::notice::Mã này đã kiểm đạt đủ ở lần đẩy trước, dùng lại kết quả đó"; fi
+
   kiem:
+    needs: da-dat
+    if: needs.da-dat.outputs.co != 'co'
     name: ${{ matrix.phan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -57,7 +75,8 @@ jobs:
 
   # Thử tấn công trên dữ liệu bịa sinh tại chỗ. Tốn phút nên chỉ chạy ở main, hoặc nhánh việc khi lời ghi commit có [tan-cong]
   tan-cong:
-    if: github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[tan-cong]')
+    needs: da-dat
+    if: needs.da-dat.outputs.co != 'co' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[tan-cong]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -80,9 +99,9 @@ jobs:
       - id: thu
         run: bash ban-cat/ra-soat/chay-linux.sh "$RUNNER_TEMP/scratchpad"
 
-  # Mọi phần đạt thì ghi sổ vào refs/kiem/<mã>. Máy chủ chỉ mời duyệt bản có sổ này (ban-cat/tu-len).
+  # Mọi phần đạt, kể cả thử tấn công, thì ghi sổ vào refs/kiem/<mã>. Nhánh việc cũng ghi: máy chủ chỉ mời duyệt bản vừa có sổ này vừa nằm trong main (ban-cat/tu-len).
+  # Phần nào hỏng hay không chạy thì bước này tự bỏ qua
   ghi-so:
-    if: github.ref == 'refs/heads/main'
     needs: [kiem, tan-cong]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
