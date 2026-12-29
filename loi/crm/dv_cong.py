@@ -7,7 +7,7 @@ import hashlib
 import json
 import re
 
-from . import dich_vu as dv, dv_hd_ky, dv_ht as ht, dv_mkt as M, dv_yc, nhan
+from . import dich_vu as dv, dv_hd_ky, dv_ht as ht, dv_mkt as M, dv_yc, nhan, nhan_dien
 from .core import Loi, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 MOI = 20
@@ -224,7 +224,8 @@ def xem(db, b, q):
     t, viec, than = nguoi(db, q.get('dt'), q.get('moc')), q.get('viec'), json.loads(q.get('b') or '{}')
     if viec not in XEM or not isinstance(than, dict):
         raise Loi('Không có chức năng này', 404)
-    return {'kq': _che(db, XEM[viec](db, t, than))}
+    kq = _che(db, XEM[viec](db, t, than))
+    return {'kq': kq | {'nhan_dien': nhan_dien.cho_cong(db)} if viec == 'tong' else kq}  # thêm sau _che: màu và logo không phải chữ, thay chữ vào là hỏng ảnh
 
 
 def quyen_moi(db, b, q):

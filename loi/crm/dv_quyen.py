@@ -40,7 +40,7 @@ CO_SAN = {
 }
 # API lõi mà dự án Dịch vụ dùng. Đường khác (khách, đơn, báo cáo bán hàng...) không được đăng ký, xem core.route
 DUONG = ('/api/dv/', '/api/me', '/api/setup', '/api/login', '/api/logout', '/api/password', '/api/tuy_chon', '/api/anh', '/api/nhan_vien', '/api/vai_tro', '/api/nhat_ky', '/api/sao_luu',
-         '/api/nhip', '/api/viec/dem', '/api/mau/', '/api/media')
+         '/api/nhip', '/api/viec/dem', '/api/mau/', '/api/media', '/api/nhan_dien')
 
 
 def duoc_mo(duong):

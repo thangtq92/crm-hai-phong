@@ -14,12 +14,20 @@
   const o = (ten, nhan, khung, goi = '') => html`<label class="o"><span>${nhan}</span>${khung}${goi && html`<small>${goi}</small>`}</label>`;
 
   /* ---------- Khung ---------- */
+  /* Màu và logo theo bộ nhận diện của dự án đang xem; đổi sang dự án khác thì trả lại màu gốc trước. Trang nhu (nhân viên xem như khách) cũng vậy */
+  let daMac = [], macDa = '';
+  const macAo = () => {
+    const g = document.documentElement.style, nd = T.nhan_dien, dau = Cong.da + JSON.stringify(nd?.bien || ''); if (dau === macDa) return; macDa = dau;
+    for (const k of daMac) g.removeProperty(k); daMac = Object.keys(nd?.bien || {});
+    for (const k of daMac) g.setProperty(k, nd.bien[k]);
+    document.body.style.fontFamily = nd ? 'var(--phong)' : ''; const m = $('meta[name=theme-color]'); if (m) m.content = nd?.bien['--chinh-dam'] || '#102b4f';
+  };
   const muc = () => [['tong', 'Trang chính', 'nha'], ['viec', 'Công việc', 'viec'], T.co.yeu_cau && ['yeu-cau', 'Yêu cầu', 'yc'], T.co.hop_dong && ['hop-dong', 'Hợp đồng', 'hd'], T.co.chi_so && ['chi-so', 'Chỉ số', 'so'], T.co.ho_so && ['ho-so', 'Hồ sơ', 'ho']].filter(Boolean);
   const khung = () => {
     const nhu = Cong.nhu(), da = Cong.duAn.find(d => d.ma === Cong.da), ten = nhu ? T._ten_da : da.ten, ds = muc();
-    document.body.className = 'trong-cong' + (nhu ? ' nhu' : '');
+    macAo(); document.body.className = 'trong-cong' + (nhu ? ' nhu' : '');
     ve($('#app'), html`${nhu ? html`<p class="dai-nhu">${icon('mat')}<span>Xem như <b>${T.toi.ten}</b>, ${T.toi.ten_vai}. Đây đúng là những gì họ thấy. Các nút không bấm được.</span></p>` : ''}
-      <header class="dau"><img src="${document.body.dataset.logo}" alt="Hải Phong Global" width="120" height="32">
+      <header class="dau">${T.nhan_dien?.logo ? html`<img src="${T.nhan_dien.logo}" alt="${ten}" style="width:auto;max-width:120px;height:36px;padding:3px;border-radius:8px;background:#fff;object-fit:contain">` : html`<img src="${document.body.dataset.logo}" alt="Hải Phong Global" width="120" height="32">`}
         ${Cong.duAn.length > 1 ? html`<label class="chon-da"><span class="an-chu">Dự án</span><select data-da>${Cong.duAn.map(d => html`<option value="${d.ma}" ${d.ma === Cong.da ? 'selected' : ''}>${d.ten}</option>`)}</select></label>` : html`<b class="ten-da">${ten}</b>`}
         <button type="button" class="nut-toi" data-toi aria-haspopup="dialog">${icon('nguoi')}<span>${T.toi.ten}</span></button></header>
       <nav class="thanh" aria-label="Các phần">${ds.map(([m, t, i]) => html`<a href="${Cong.dia(m)}" data-m="${m}">${icon(i)}<span>${t}</span></a>`)}</nav><main id="man" tabindex="-1"></main>`);

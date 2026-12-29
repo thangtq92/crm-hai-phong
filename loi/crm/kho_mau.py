@@ -15,7 +15,7 @@ from . import core, don_may, du_an
 from .core import Loi
 
 # Đường luôn chạy ở kho thật dù trình duyệt đang xem mẫu: vào, ra, và chính lệnh tạo mẫu
-NGOAI = {('GET', '/api/me'), ('POST', '/api/login'), ('POST', '/api/setup'), ('POST', '/api/logout'), ('GET', '/api/dv/mau'), ('POST', '/api/dv/mau')}
+NGOAI = {('GET', '/api/me'), ('POST', '/api/login'), ('POST', '/api/setup'), ('POST', '/api/logout'), ('GET', '/api/dv/mau'), ('POST', '/api/dv/mau'), ('GET', '/api/nhan_dien'), ('POST', '/api/nhan_dien/tinh'), ('POST', '/api/nhan_dien/doc')}
 TOI_DA, NGHI = 8, 3 * 3600  # số kho giữ cùng lúc, giây không ai đụng tới thì bỏ
 LAN, TRONG = 10, 600  # mỗi người tạo tối đa LAN kho trong TRONG giây
 CHAN = 'Đang xem dữ liệu mẫu nên không làm được việc này. Bấm Về dữ liệu thật rồi làm lại'

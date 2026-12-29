@@ -6,6 +6,7 @@
     ['quy-trinh', 'Quy trình chăm lại', 'lap', 'Ngày nào gọi khách, nói gì', () => App.co('cd_gia'), 'Bán hàng', 'ngoc', 'Đổi mốc là đổi lịch nhắc gọi khách của cả đội.'],
     ['nhan-vien', 'Nhân viên', 'khach', 'Tài khoản, vai trò', () => App.co('cd_nhan_vien'), 'Con người', 'xanh', 'Đổi vai trò là đổi ngay phần người đó thấy và làm được.'],
     ['phan-quyen', 'Phân quyền', 'khoa', 'Mỗi vai trò thấy và làm được gì', () => App.me.role === 'quanly', 'Con người', 'do', 'Lưu xong là áp dụng ngay cho mọi người trong vai trò.'],
+    ['nhan-dien', 'Bộ nhận diện', 'bang_mau', 'Màu, logo, kiểu dáng của dự án', () => App.me.role === 'quanly', 'Hệ thống', 'tim', 'Xem thử chỉ mình bạn thấy. Bấm Dùng cho dự án thì cả đội thấy sau khi tải lại trang.'],
     ['du-lieu', 'Dữ liệu và sao lưu', 'hop', document.documentElement.dataset.loai === 'dich_vu' ? 'Sao lưu, lấy lại dữ liệu cũ' : 'Sao lưu, nhập, xuất Excel', () => App.co('cd_du_lieu'), 'Hệ thống', 'la', document.documentElement.dataset.loai === 'dich_vu' ? 'Sao lưu không làm đổi dữ liệu đang dùng.' : 'Sao lưu và xuất tệp không làm đổi số liệu. Nhập và xóa thì có.'],
     ['nhat-ky', 'Nhật ký', 'dong_ho', 'Ai đã làm gì, lúc nào', () => App.co('cd_nhat_ky'), 'Hệ thống', 'xanh', 'Chỉ để xem lại, không sửa được.'],
   ];
@@ -15,6 +16,7 @@
     ['chinh-sach', 'Nội dung ưu đãi', 'khuyến mại quà', 'chinh_sach_uu_dai'], ['chinh-sach', 'Nội dung đổi trả', 'bảo hành hoàn', 'chinh_sach_doi_tra'], ['chinh-sach', 'Nội dung giao hàng', 'phí ship vận chuyển', 'chinh_sach_giao_hang'],
     ['quy-trinh', 'Ngày gọi khách chưa mua', 'mốc lịch nhắc tư vấn', 'follow'], ['quy-trinh', 'Ngày gọi khách đã mua', 'mốc lịch nhắc chăm sóc', 'cskh'], ['quy-trinh', 'Ngày mời mua lại, lời nhắn mẫu', 'zalo tin nhắn', 'cskh'],
     ['nhan-vien', 'Đổi vai trò, khóa tài khoản', 'nghỉ việc mật khẩu thêm người'], ['phan-quyen', 'Quyền xem, quyền sửa', 'mở màn hình báo cáo cho phép'], ['phan-quyen', 'Thêm, nhân bản vai trò', 'chức vụ'],
+    ['nhan-dien', 'Đổi màu, logo của dự án', 'thương hiệu giao diện theme style font'], ['nhan-dien', 'Tạo bộ riêng từ logo, bảng màu', 'hướng dẫn nhận diện brand guideline'],
     ['du-lieu', 'Sao lưu ngay, lấy lại dữ liệu cũ', 'khôi phục backup'], ...(document.documentElement.dataset.loai === 'dich_vu' ? [] : [['du-lieu', 'Nhập khách từ Excel, xuất danh sách', 'tải tệp file'], ['du-lieu', 'Dữ liệu mẫu', 'xóa thử demo']]), ['nhat-ky', 'Xem ai đã sửa gì', 'lịch sử'],
   ];
   /* Người nghỉ thì phần đang giữ phải có người nhận: khách ở dự án bán lẻ, hạng mục ở dự án Dịch vụ */
@@ -45,7 +47,7 @@
       on(el, 'input', '[data-tim-cd]', i => ve($('.cai-dat-muc', el), html`${timMuc(i.value)}`));
       const noi = $('[data-than]', el), nut = $('[data-nut]', el);
       await Promise.all([
-        { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
+        { 'chinh-sach': veChinhSach, 'quy-trinh': App.veQuyTrinh, 'nhan-vien': veNhanVien, 'phan-quyen': App.vePhanQuyen, 'nhan-dien': App.veNhanDien, 'du-lieu': veDuLieu, 'nhat-ky': veNhatKy }[tab](noi, q, nut),
         nhieu && batDau($('[data-bat-dau]', el)),
       ]);
       /* Tới từ ô tìm: đưa đúng ô cần sửa vào giữa màn và làm sáng nhẹ */

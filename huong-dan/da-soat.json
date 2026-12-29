@@ -53,7 +53,13 @@
   "trung_tam/web/js/loi-khen.js": "8309bf4975f2",
   "trung_tam/web/js/hoi-tham.js": "dc75681b4a8e",
   "trung_tam/loi_khen.py": "c6c9a3f469b1",
-  "trung_tam/hoi_tham.py": "415b3c19c49d"
+  "trung_tam/hoi_tham.py": "415b3c19c49d",
+  "loi/web/js/nhan-dien.js": "873b5ebd9e77",
+  "loi/web/js/nhan-dien-tao.js": "bf4d50434238",
+  "loi/web/js/cai-dat.js": "9de582ed6200",
+  "loi/crm/nhan_dien.py": "6c7204f1150e",
+  "loi/crm/nd_mau.py": "cb69dc075e5c",
+  "loi/crm/nd_doc_mau.py": "6116db462dbd"
  },
  "cham-cong": {
   "trung_tam/ns_cham_cong.py": "394cfb83a667",

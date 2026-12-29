@@ -2,9 +2,9 @@
 ten: Cài đặt chung cho cả công ty
 hoi: Muốn đổi cách báo tin, giờ làm, thời gian tự đăng xuất thì vào đâu?
 tom: Một màn cho mọi quy định chung. Đổi là lưu ngay, và luôn xem lại được ai đã đổi gì.
-ai: giam_doc
+ai: giam_doc, quanly
 man: cai-dat-ht
-tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js, trung_tam/web/js/cua-vao.js, trung_tam/api_cua_vao.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/hoi-tham.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py
+tep: trung_tam/web/js/cai-dat-ht.js, trung_tam/web/js/sao-luu.js, trung_tam/cai_dat_ht.py, trung_tam/thong_bao.py, loi/web/js/chuong.js, trung_tam/web/js/cua-vao.js, trung_tam/api_cua_vao.py, trung_tam/gio_nghi.py, trung_tam/web/js/cai-dat-trang-toi.js, trung_tam/web/js/loi-khen.js, trung_tam/web/js/hoi-tham.js, trung_tam/loi_khen.py, trung_tam/hoi_tham.py, loi/web/js/nhan-dien.js, loi/web/js/nhan-dien-tao.js, loi/web/js/cai-dat.js, loi/crm/nhan_dien.py, loi/crm/nd_mau.py, loi/crm/nd_doc_mau.py
 tiep: thong-bao, tai-khoan-du-an, suc-khoe-he-thong
 ---
 Báo nhiều quá thì nhân viên bỏ qua hết, kể cả tin gấp. Để đăng nhập quá lâu thì người lạ ngồi vào máy là xem được khách. Màn này chỉnh những quy định như vậy cho cả công ty.
@@ -102,6 +102,28 @@ Hai phần này ban đầu đang tắt. Chủ hệ thống bật ở mục [[Tra
 - [[Hỏi thăm hằng tháng]]: bấm [[Bật]]. Sau đó Chủ hệ thống hoặc Giám đốc mở từng đợt ở Trang của tôi. Chỉ bật khi lãnh đạo sẵn sàng đổi một việc sau mỗi đợt.
 
 Nhân viên dùng thế nào và ai đọc được gì, xem [Trang của tôi](trang-cua-toi).
+
+## Màu và logo riêng cho từng dự án
+
+Mỗi dự án có một bộ nhận diện: màu, logo, kiểu chữ, góc bo. Ban đầu dự án nào cũng dùng bộ [[Hải Phong (mặc định)]]. Chỉ người có vai Quản lý của dự án đổi được.
+
+Vào Cài đặt của dự án, mục [[Bộ nhận diện]]:
+
+1. Bấm [[Xem thử]] ở một bộ rồi mở vài màn quen. Lúc này chỉ mình bạn thấy, tải lại trang là hết.
+2. Ưng thì bấm [[Dùng cho dự án]]. Người khác thấy màu mới sau khi tải lại trang. Màu và logo này cũng hiện ở cổng đối tác của dự án.
+3. Muốn trở lại như cũ thì bấm [[Quay về mặc định]].
+
+Khách có bộ nhận diện riêng thì bấm [[Tạo bộ riêng]]:
+
+1. Tải logo dạng PNG, JPG hoặc WebP. Tệp SVG thì lưu lại thành PNG trước.
+2. Tải trang bảng màu (ảnh hoặc PDF), hoặc dán mã như #1b3a6b rồi bấm [[Đọc mã]]. CRM liệt kê các màu tìm được để bạn chọn màu chính, màu nhấn, màu phụ.
+3. Chọn góc bo, thanh bên sáng hay tối, kiểu chữ, đặt tên rồi bấm [[Lưu bộ này]].
+
+Màu gốc quá nhạt để làm chữ thì CRM tự dùng bản đậm hơn cho chữ và nói rõ đã đổi gì. Màu đỏ báo trễ, xanh lá báo đạt, cam nhắc việc giữ nguyên ở mọi bộ. Mỗi dự án giữ tối đa {{loi/crm/nhan_dien.py:TOI_DA}} bộ riêng, không xóa được bộ đang dùng.
+
+:::luu-y
+PDF chỉ có ảnh chụp thì CRM không đọc được màu. Chụp màn hình trang bảng màu rồi tải ảnh lên, hoặc dán mã màu.
+:::
 
 ## Kiểm tra sao lưu
 
