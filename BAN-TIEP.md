@@ -1,5 +1,7 @@
 # 4.7: Giao được người làm khi hạng mục chưa có hạn
 
+Cần hỏi: không
+
 **Cập nhật**
 - Kế hoạch và hạng mục: chưa biết hạn vẫn giao được người làm, ở ô sửa, ở Giao nhiều hạng mục và khi nhập từ bảng cũ. Người được giao nhận phiếu ngay.
 - Việc chưa có hạn không tính là trễ. Việc đã giao và đã có hạn thì đổi được hạn, không xóa được hạn.
