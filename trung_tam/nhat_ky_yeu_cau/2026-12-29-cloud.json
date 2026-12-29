@@ -1348,5 +1348,29 @@
    }
   ],
   "tham_chieu": []
+ },
+ {
+  "phien": "Cloud 29/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "cloud-2912-tai-khoan-qt",
+  "luc": "2026-12-29T22:22",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "xong_luc": "2026-12-29T22:22",
+  "hoi": "Tài khoản quyetthang là bên điều khiển code lâu dài, phiên này đã nắm và tìm thấy chưa.",
+  "ket_qua": "Đã thấy quy tắc hai tài khoản và nhánh qt trên main. Phiên này nhận mã lc, làm theo CLAUDE.md mục 8.",
+  "loai_vd": "gioi_han",
+  "van_de": "Hai tài khoản không thấy phiên, chat của nhau. Kho mã đang để công khai.",
+  "giai_phap": "Phối hợp qua kho mã và Sổ yêu cầu. Chủ dự án chuyển kho về riêng tư khi đã tính cách kiểm.",
+  "tien_trinh": [
+   {
+    "ten": "Đọc main, nhánh, quy tắc",
+    "luc": "2026-12-29T22:22"
+   }
+  ],
+  "tham_chieu": []
  }
 ]
