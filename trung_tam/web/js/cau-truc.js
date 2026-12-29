@@ -1,5 +1,5 @@
 'use strict';
-/* Cấu trúc mã: thẻ của màn Sức khỏe hệ thống (suc-khoe.js gọi). Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
+/* Cấu trúc mã (màn #cau-truc): một thẻ của Phòng Lập Trình. Theo dự án ở cau-truc-du-an.js, theo mảng và theo vai ở cau-truc-mang.js, từng tệp ở cau-truc-tep.js */
 const CTM = '/tt/api/cau-truc', CT_XEM = [['', 'Theo dự án'], ['ke-hoach', 'Kế hoạch tổng thể'], ['5d', 'Không gian 5D'], ['vai', 'Nên tối ưu'], ['mang', 'Nối giữa các mảng'], ['so-do', 'Toàn hệ thống'], ['tep', 'Từng tệp']], CT_LOP = { man: 'ct_man', api: 'hai_chieu', trong: 'may', bang: 'ct_bang' };
 Object.assign(_i, { ct_man: 'M3 5h18v12H3zM8 21h8M12 17v4', ct_bang: 'M4 6c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 6v12c0 1.700 3.600 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3' });
 const CT_MUC = { canh: ['Nên sửa', 'chu-y'], xem: ['Nên xem', 'xanh'], biet: ['Cần biết', ''], tot: ['Ổn', 'tot'] };
@@ -10,19 +10,19 @@ const ctDay = t => { const c = t.split('/'); c.pop(); return c.join(' / '); };
 let _ctKieu; const ctTaiKieu = () => _ctKieu ||= new Promise((ok, hong) => { const e = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tt/css/cau-truc.css', onload: ok, onerror: () => { e.remove(); _ctKieu = null; hong(new Error(loiMang())); } }); document.head.append(e); });
 const ctTai5D = async (...a) => { await Promise.all(['cau-truc-5d-ve', 'cau-truc-5d-canh', 'cau-truc-5d'].map(t => taiJs(`/tt/js/${t}.js`))); return ct5D(...a); };
 const veCauTruc = async (el, q) => {
-  const di = o => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ the: 'ma', ...o }).filter(([, v]) => v)));
-  const dau = html`<div class="dau"><h1>Sức khỏe hệ thống</h1></div>${skThe('ma')}`;
+  const di = o => App.diToi('cau-truc', Object.fromEntries(Object.entries(o).filter(([, v]) => v)));
+  const dau = html`${plThe('cau-truc')}<div class="dau"><h1>Cấu trúc mã</h1></div>`;
   const [d] = await Promise.all([api.get(CTM), ctTaiKieu(), ctTaiDa()]);
   if (d.cho) {
-    ve(el, html`${dau}${trong('Đang đọc mã lần đầu', 'Chừng nửa phút là có. Màn này tự hiện khi đọc xong.')}`); skDoiThe(el);
-    return setTimeout(() => el.isConnected && $('.trong', el) && location.hash.includes('the=ma') && veCauTruc(el, q).catch(() => {}), 4000);
+    ve(el, html`${dau}${trong('Đang đọc mã lần đầu', 'Chừng nửa phút là có. Màn này tự hiện khi đọc xong.')}`);
+    return setTimeout(() => el.isConnected && $('.trong', el) && location.hash.startsWith('#cau-truc') && veCauTruc(el, q).catch(() => {}), 4000);
   }
   _ctDot = d.dot; const xem = CT_XEM.some(([k]) => k === q.xem) ? q.xem : '', ten = Object.fromEntries(d.vung), lop = Object.fromEntries(d.lop);
   ve(el, html`${dau}
     <div class="ctm-dau"><div class="tab" role="group" aria-label="Cách xem">${CT_XEM.map(([k, t]) => html`<button type="button" data-ctm-xem="${k}" aria-pressed="${k === xem}">${t}</button>`)}</div>
       <p class="mo">${fmt.so(d.tong.tep)} tệp, ${fmt.so(d.tong.dong)} dòng, ${fmt.so(d.tong.duong)} đường API, ${fmt.so(d.tong.bang)} bảng dữ liệu, ${fmt.so(d.tong.day)} mối nối. ${d.dang ? 'Mã vừa đổi, đang đọc lại.' : `Đọc lúc ${fmt.gio(d.luc)}.`}</p></div>
     <div data-ctm-noi></div>`);
-  skDoiThe(el); ctGanSua(el); const noi = $('[data-ctm-noi]', el);
+  ctGanSua(el); const noi = $('[data-ctm-noi]', el);
   on(el, 'click', '[data-ctm-xem]', b => di({ xem: b.dataset.ctmXem }));
   on(el, 'click', '[data-ctm-tep]', b => ctMoTep(b.dataset.ctmTep));
   on(el, 'click', '[data-ctm-mocn]', b => { const [ma, cn] = b.dataset.ctmMocn.split('|'); di({ ma, cn }); });
@@ -33,7 +33,7 @@ const veCauTruc = async (el, q) => {
   const tenO = k => { const [v, l] = k.split('/'); return `${lop[l]}, ${ten[v]}`; };
   ve(noi, html`<section class="khoi ctm-khoi"><div class="ctm-so" style="--hang:${d.vung.length}"><svg class="ctm-day" aria-hidden="true"></svg><i class="ctm-goc"></i>${d.lop.map(([k, t]) => html`<b class="ctm-cot">${icon(CT_LOP[k])}${t}</b>`)}
       ${d.vung.map(([v, t]) => html`<b class="ctm-hang">${t}</b>${d.lop.map(([l]) => { const k = o[ctO(v, l)]; return k ? html`<button type="button" class="ctm-o ctm-${l}" data-ctm-o="${ctO(v, l)}" aria-pressed="false" style="--day:${Math.round(100 * Math.sqrt(k.tep / nhat))}%"><b>${fmt.so(k.tep)}</b><span><i class="ctm-nhan">${lop[l]}</i>${l === 'bang' ? 'bảng' : html`tệp, ${fmt.so(k.dong)} dòng`}</span>${k.canh ? html`<small>${k.canh} nên sửa</small>` : ''}</button>` : html`<i class="ctm-khong"></i>`; })}`)}</div>
-      <p class="mo ctm-chu"><i>Dây chạy từ nơi gọi sang nơi được gọi, càng dày càng nhiều mối nối. </i>Bấm một ô để xem nó nối với đâu, gồm tệp nào. Chỗ nên sửa của mọi ô nằm chung trong <a class="ctm-dot" href="#suc-khoe?the=ma&xem=ke-hoach">Kế hoạch tổng thể</a>.</p></section>
+      <p class="mo ctm-chu"><i>Dây chạy từ nơi gọi sang nơi được gọi, càng dày càng nhiều mối nối. </i>Bấm một ô để xem nó nối với đâu, gồm tệp nào. Chỗ nên sửa của mọi ô nằm chung trong <a class="ctm-dot" href="#cau-truc?xem=ke-hoach">Kế hoạch tổng thể</a>.</p></section>
     <div data-ctm-chon></div>`);
   const so = $('.ctm-so', noi), svg = $('.ctm-day', noi); let dang = '';
   const veDay = () => {
@@ -75,3 +75,8 @@ const ctToiUu = (noi, d, di) => {
     catch (e) { delete host.dataset.co; ve(host, html`<p class="mo">Chưa lấy được. Đóng rồi mở lại để thử lần nữa.</p>`); } };
   $$('details[data-ctm-phep]', noi).forEach(o => o.addEventListener('toggle', () => o.open && mo(o)));
 };
+
+App.page('cau-truc', {
+  ten: 'Cấu trúc mã', icon: 'may',
+  render(el, q) { return veCauTruc(el, q); },
+});

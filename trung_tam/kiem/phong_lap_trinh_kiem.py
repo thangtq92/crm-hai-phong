@@ -80,6 +80,23 @@ with May(8757) as m:
     r = q.get(D)[1]
     kt('bản chờ duyệt hiện ở cổng 2 và ở chỗ kẹt', r['cong'][1]['cho'] == 1 and any('Bản 9.1' in n['chu'] for n in r['nghen']), r['cong'])
 
+    # ---------- Đầu vào ----------
+    V = D + '/dau-vao'
+    kt('đầu vào: người không giao việc cho Claude thì không xem, không giao được', [a.get(V)[0], a.post(V, {'ids': [1]})[0]] == [403, 403])
+    for i, (h, tt, uu) in enumerate((('Sửa chữ trên nút tải bảng công việc', 'hang', 2), ('Thêm bộ lọc cho Bảng lương, phân quyền ai được xem', 'hang', 1), ('- Xây dựng màn báo cáo mới\n- Có biểu đồ và bảng xuất Excel\n- Gửi thông báo khi trễ hạn', 'moi', 3), ('Đổi giá sản phẩm từ Excel', 'tam', 3))):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,uu) VALUES(?,?,'tay',?,?,?,?)", (910000 + i, f'dv{i}', h, tt, luc(), uu))
+    r = q.get(V + '?moi=100')[1]
+    cua = {v['id']: v for v in r['ds'] if v.get('id')}
+    kt('mỗi việc một dòng, đúng ngăn, tổng các ngăn bằng tổng việc', [cua[910000 + i]['ngan'] for i in range(4)] == ['san', 'san', 'duyet', 'sau'] and sum(n['so'] for n in r['ngan']) == r['tong'] and len({v['ma'] for v in r['ds']}) == len(r['ds']), r['ngan'])
+    kt('đội theo cỡ việc: sửa chữ thì ít người, nhiều ý thì đủ 9', len(cua[910000]['doi']['vai']) == 3 and len(cua[910002]['doi']['vai']) == 9 and all(set(v['doi']['vai']) <= tep and v['doi']['vai'][-1] == 'dua-len' and 'kiem-thu' in v['doi']['vai'] and v['doi']['vi'] for v in r['ds']))
+    kt('việc đụng quyền, lương, giá thì có bảo mật và nhắc hỏi trước', 'bao-mat' in cua[910001]['doi']['vai'] and cua[910001]['doi']['hoi'] and cua[910003]['doi']['hoi'] and not cua[910000]['doi']['hoi'])
+    kt('lọc sai thì từ chối', [q.get(V + d)[0] for d in ('?ngan=la', '?mang=la', '?moi=0', '?trang=0', '?moi=101')] == [400] * 5)
+    kt('chỉ việc đã duyệt mới giao được, danh sách sai kiểu bị chặn', [q.post(V, {'ids': i})[0] for i in ([910002], [], 'x', [910000, 910000], [True], list(range(1, 32)))] == [400] * 6 and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'hang')
+    ma, k = q.post(V, {'ids': [910000, 910001]})
+    kt('lệnh giao kèm nguyên văn và đội của từng việc, việc sang Đã gửi', ma == 200 and k['so'] == 2 and '<<< YC-910001' in k['chu'] and '- YC-910000: cỡ nhỏ, lap-trinh-man, kiem-thu, dua-len.' in k['chu'] and 'Hỏi chủ dự án trước' in k['chu'] and q.get('/tt/api/so-yeu-cau/duyet?ma=YC-910000')[1]['tt'] == 'gui', k)
+    toi = [u.get('/tt/api/toi')[1]['user']['quyen'] for u in (q, a)]
+    kt('đủ thẻ cho người giao việc, nhân viên không có thẻ nào', {'phong-lap-trinh', 'so-yeu-cau', 'lo-trinh', 'cau-truc'} <= set(toi[0]) and not {'phong-lap-trinh', 'cau-truc'} & set(toi[1]), toi)
+
     # ---------- Tệp của màn ----------
     man = doc('trung_tam', 'web', 'js', 'phong-lap-trinh.js') + doc('trung_tam', 'web', 'js', 'van-phong.js')
     kt('các tệp màn mở mới tải đều có và được nhắc tới', all(os.path.exists(os.path.join(WEB, *p.split('/'))) and (p.split('/')[1] if p.startswith('img') else p.split('/')[1].rsplit('.', 1)[0]) in man + doc('trung_tam', 'web', 'js', 'pl-san.js') for p in ('js/pl-san.js', 'js/pl-kich-ban.js', 'js/pl-mat-bang.js', 'js/pl-anh.js', 'css/phong-lap-trinh.css', 'img/pl-san.jpg', 'img/pl-dinh.png')))

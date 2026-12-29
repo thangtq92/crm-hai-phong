@@ -239,7 +239,7 @@ try:
     kt('Danh sách người của B không có người của A', [n['ten_dang_nhap'] for n in b_.get('/tt/api/nhan-su')[1]['tk']] == ['chu@vang.vn'] if 'tk' in b_.get('/tt/api/nhan-su')[1] else 'chu@sen.vn' not in json.dumps(b_.get('/tt/api/nhan-su')[1]))
     q = a.get('/tt/api/toi')[1]['user']['quyen']
     kt('Khách không có màn nội bộ của đơn vị vận hành', not {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao'} & set(q) and 'du-an' in q, q)
-    for d in ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/phong-lap-trinh', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/khach-thue/kiem', '/tt/api/khach-thue/goi'):
+    for d in ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/phong-lap-trinh', '/tt/api/phong-lap-trinh/dau-vao', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/khach-thue/kiem', '/tt/api/khach-thue/goi'):
         kt(f'Khách gọi thẳng {d}: không có', a.get(d)[0] == 404)
     kt('Khách gửi lệnh khởi tạo: không có', a.post('/tt/api/khach-thue/tao', MOI)[0] == 404 and a.post('/tt/api/khach-thue/viec', {'id': 1, 'viec': 'khoa'})[0] == 404)
 

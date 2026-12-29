@@ -19,7 +19,7 @@ const skNutTren = (el, cache, tt) => {
 App.page('suc-khoe', {
   ten: 'Sức khỏe hệ thống', icon: 'may',
   async render(el, q) {
-    if (q.the === 'golive') return veGolive(el, q); if (q.the === 'ma') return veCauTruc(el, q); if (q.the === 'on-dinh') return veOnDinh(el, q);
+    if (q.the === 'golive') return veGolive(el, q); if (q.the === 'ma') { const { the, ...con } = q; return location.replace('#cau-truc' + (Object.keys(con).length ? '?' + new URLSearchParams(con) : '')); } /* Cấu trúc mã đã sang Phòng Lập Trình, đường dẫn cũ vẫn mở đúng */ if (q.the === 'on-dinh') return veOnDinh(el, q);
     const ky_ = ['7', '30'].includes(q.ky) ? q.ky : '1', [d, coSaBan] = await Promise.all([api.get('/tt/api/suc-khoe', { ky: ky_ }), skTaiSaBan()]);
     const di = them => App.diToi('suc-khoe', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));
     const MUC = SK_MUC, bac = SK_BAC;

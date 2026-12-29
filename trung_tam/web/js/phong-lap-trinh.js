@@ -21,17 +21,21 @@
   App.page('phong-lap-trinh', {
     ten: 'Phòng Lập Trình', icon: 'may',
     async render(el, q) {
+      if (q.the === 'dau-vao') return css('phong-lap-trinh').then(() => veDauVao(el, q));
       let d = await api._goi(URL_), hen = 0, S = null, song = false;
-      ve(el, html`<div class="dau"><div><h1>Phòng Lập Trình</h1><p data-luc></p></div><a class="nut chinh" href="#so-yeu-cau?tab=duyet">${icon('chep')}<span>Giao việc cho đội</span></a></div>
+      ve(el, html`${plThe('phong-lap-trinh')}<div class="dau"><div><h1>Phòng Lập Trình</h1><p data-luc></p></div><a class="nut chinh" href="#phong-lap-trinh?the=dau-vao">${icon('chep')}<span>Giao việc cho đội</span></a></div>
         <div data-san><div class="khung-cho" style="height:min(70vh,620px)"></div></div>
         <div class="pl-hai"><section class="khoi"><div class="khoi-dau"><h2>Đang kẹt ở đâu, gỡ thế nào</h2></div><div data-nghen></div></section>
         <section class="khoi"><div class="khoi-dau"><h2>7 ngày qua</h2></div><dl class="pl-7" data-bay></dl></section></div>
+        <section class="khoi" data-vao hidden></section>
         <section class="khoi"><div class="khoi-dau"><h2>Việc của từng agent</h2></div><div data-bang></div></section>`);
       const ve_ = () => { $('[data-luc]', el).textContent = d.bao_luc ? d.cu ? `Đội báo việc lần cuối ${fmt.gio(d.bao_luc)}` : 'Đội đang báo việc về' : 'Đội chưa báo việc về đây'; ve($('[data-nghen]', el), nghen(d)); ve($('[data-bay]', el), html`${o7('Lượt kiểm đạt', d.bay_ngay.dat)}${o7('Lượt kiểm hỏng', d.bay_ngay.hong)}${o7('Phần đã ghép', d.bay_ngay.ghep)}${o7('Bản đã lên', d.bay_ngay.ban)}`); ve($('[data-bang]', el), bang(d)); S?.dat(d); };
       const don = () => { clearTimeout(hen); document.removeEventListener('visibilitychange', hoi); };
       const hoi = async () => { clearTimeout(hen); if (song && !el.isConnected) return don(); if (document.hidden) return; try { d = await api._goi(URL_); ve_(); } catch (e) { if (e.ma === 401 || e.ma === 403) return don(); } hen = setTimeout(hoi, NHIP); };
       ve_(); hen = setTimeout(() => { song = true; hoi(); }, NHIP); document.addEventListener('visibilitychange', hoi);
       on(el, 'click', '[data-vai]', b => { if (S) { S.mo(b.dataset.vai); $('[data-san]', el).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+      /* Việc vào đội tiếp theo: việc chưa ai làm, đứng đầu danh sách Đầu vào. Không lấy được thì ẩn khối, phần còn lại vẫn đủ */
+      api._goi(URL_ + '/dau-vao?moi=20').then(r => { const ds = r.ds.filter(v => v.ngan !== 'dang' && v.ngan !== 'sau').slice(0, 4), o = $('[data-vao]', el); if (!ds.length) return; o.hidden = false; ve(o, html`<div class="khoi-dau"><h2>Việc vào đội tiếp theo</h2><a href="#phong-lap-trinh?the=dau-vao">Xem cả ${fmt.so(r.tong)} việc</a></div><ul class="pld-ke">${ds.map(v => html`<li><a href="${v.dich}"><b class="yc-gon">${v.chu}</b><small class="mo">${v.ten_tt}, ${v.ten_mang}</small></a>${pldDoi(v, r.vai)}</li>`)}</ul>`); }).catch(() => {});
       const cho = $('[data-san]', el);
       /* Không chờ phần 3D: bảng việc hiện trước, phòng 3D hiện khi tải xong */
       taiHet().then(() => { if (!cho.isConnected && song) return; S = window.PL.san(cho, d, { BUOC_CHU, che: q.xem }); return S.mo3d; }).catch(e => { ve(cho, html`<p class="nhac vang">${icon('canh')}<span>${e.message}</span></p>`); S = null; });
