@@ -25,6 +25,16 @@ def _doc(d):
     return k if isinstance(k, dict) else {}
 
 
+def _ghi(ma, v):
+    """v trống là bỏ giá trị riêng."""
+    with nen.ghi() as d:
+        k = _doc(d)
+        k.pop(ma, None)
+        if v:
+            k[ma] = v
+        d.execute("INSERT OR REPLACE INTO rieng VALUES('cau_hinh',?)", (json.dumps(k, ensure_ascii=False),))
+
+
 def lay(ma):
     """Giá trị đang dùng. Ô lưu hỏng hoặc sai khuôn thì về giá trị sẵn có, không gọi ra địa chỉ lạ."""
     v = _doc(nen.db()).get(ma)
@@ -58,11 +68,6 @@ def luu(x):
             raise Loi(cau)
         v = m[0]
     len_ban.can_mk(x)
-    with nen.ghi() as d:
-        k = _doc(d)
-        k.pop(ma, None)
-        if v:
-            k[ma] = v
-        d.execute("INSERT OR REPLACE INTO rieng VALUES('cau_hinh',?)", (json.dumps(k, ensure_ascii=False),))
+    _ghi(ma, v)
     nhat_ky(x.user['id'], 'Thông số phần mềm', f"{ten}: {'đổi địa chỉ' if v else 'về giá trị sẵn có'}")
     return {'ok': True}
