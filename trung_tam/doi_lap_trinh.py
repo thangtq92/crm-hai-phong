@@ -1,4 +1,4 @@
-"""Đội lập trình 9 agent và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Lập Trình hiện ra (phong_lap_trinh.py).
+"""Đội lập trình 10 agent và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Lập Trình hiện ra (phong_lap_trinh.py).
 Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên."""
 
 BUOC = (  # (số bước, tên, phòng, xong bước này thì có gì)
@@ -19,6 +19,8 @@ def _v(ma, so, ten, ngan, buoc, phong, viec, nhan, tra, xong, khong, nu):
 VAI = (
     _v('truong', 0, 'Trưởng dự án', 'Trưởng dự án', [], 'truong', 'Chia việc, gọi đúng agent, ghép kết quả và báo cho bạn', 'Yêu cầu của bạn', 'Báo cáo từng ý đạt hay chưa',
        ['Mỗi ý trong yêu cầu có người nhận', 'Lỗi trả lại đúng người, tối đa 3 vòng', 'Báo cả điều chưa làm'], 'Tự duyệt thay bạn', 0),
+    _v('dieu-phoi', 10, 'Điều phối và tiết kiệm', 'Điều phối', [1], 'truong', 'Xếp việc hợp lý và giữ token thấp nhất mà không giảm phần kiểm', 'Danh sách việc, số đo token', 'Bảng chia việc và tối đa 3 chỗ phí',
+       ['Việc cùng tệp gom cho một người', 'Kiểm thử và bảo mật không bị cắt', 'Chỗ phí nào cũng có số đo và cách sửa'], 'Sửa mã, bớt phần kiểm để tiết kiệm', 1),
     _v('phan-tich-nghiep-vu', 1, 'Phân tích nghiệp vụ', 'Phân tích', [1], 'hieu', 'Làm rõ ai dùng, quy tắc, phần đã có trong phần mềm', 'Nguyên văn yêu cầu', 'Bảng yêu cầu và tiêu chí nghiệm thu',
        ['Không bỏ sót ý nào', 'Mỗi ý có cách kiểm bằng mắt hoặc phép kiểm', 'Nêu điều cần bạn quyết'], 'Sửa mã, tự thêm việc', 1),
     _v('trai-nghiem', 2, 'Hành vi và trải nghiệm', 'Trải nghiệm', [1, 4], 'hieu', 'Đi thử đường dùng của từng vai, tìm chỗ vướng', 'Bảng yêu cầu, màn đang có', 'Tối đa 5 điểm nghẽn, xếp theo mức ảnh hưởng',

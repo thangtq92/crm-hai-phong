@@ -48,6 +48,7 @@
     diem('tke', 10.2, 3.85, Math.PI); diem('tke', 12.2, 4.7, P2); diem('tke', 9, 4.7, -P2); D.vao(16.9, 1.7, -P2, () => DO.tivi(D, 9, 2.1, .95)); D.vao(8.12, 1.2, P2, () => DO.bangTrang(D, 1.6)); D.vao(16.5, .5, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(8.6, 5.4, 0, () => DO.cay(D, r, 0, 1.2));
     /* ---- Trưởng dự án: bàn điều phối, bàn họp, màn lớn ---- */
     cho('truong', 19.3, 1.9, Math.PI, { w: 2.1, d: .9, mat: M.oc, ghe: M.navy, lung: M.navy, haiMan: true, man: 4, man2: 10, loi: .8 });
+    cho('truong', 19.2, 4.45, Math.PI, { w: 1.5, man: 10, man2: 4, haiMan: true });
     D.vao(23, 3.2, 0, () => { DO.tham(D, 4, 3.4, '#52647b'); hopGhe('truong', DO.banHop(D, 2.6, 1.2, 3, r)); }); D.vao(25.86, 3.2, -P2, () => DO.tivi(D, 10, 2.4, .85)); for (const x of [22.4, 23.6]) D.vao(x, 3.2, 0, () => DO.denTha(D, 1.95, M.vang)); D.vao(17.55, .55, 0, () => DO.cay(D, r, 0, 1.6)); D.vao(25.4, .55, 0, () => DO.cay(D, r, 2, 1.4)); D.vao(17.12, 4.4, P2, () => DO.khung(D, 11, .92, 1.2, .95));
     /* ---- 3. Xây dựng: hai bàn chính, một dãy bàn cho việc chạy song song ---- */
     cho('xay', 18.9, 11.5, 0, { w: 1.8, man: 5, man2: 11, haiMan: true }); cho('xay', 23, 12.9, 0, { w: 1.8, man: 6, man2: 3, haiMan: true });
