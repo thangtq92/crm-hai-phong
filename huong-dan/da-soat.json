@@ -42,7 +42,7 @@
  },
  "cai-dat-he-thong": {
   "trung_tam/web/js/cai-dat-ht.js": "b4e38294446b",
-  "trung_tam/web/js/sao-luu.js": "5d05b1c7f097",
+  "trung_tam/web/js/sao-luu.js": "76ef2d317aea",
   "trung_tam/cai_dat_ht.py": "9d6e94430c4a",
   "trung_tam/thong_bao.py": "8380e494680c",
   "loi/web/js/chuong.js": "0c59554b9fb4",
@@ -67,8 +67,8 @@
   "trung_tam/web/js/ns-xep-ca.js": "3eeaa47246e7",
   "trung_tam/web/js/ns-cham-cong.js": "b16129ca0ca2",
   "trung_tam/ns_khong_dung.py": "4c09f3e7bed7",
-  "trung_tam/gui_thu.py": "580f2e520abf",
-  "trung_tam/web/js/ns-khong-dung.js": "ff336a9dfc1b",
+  "trung_tam/gui_thu.py": "4c333d035eef",
+  "trung_tam/web/js/ns-khong-dung.js": "63300657fa56",
   "loi/web/js/cham-nhanh.js": "637ceb7080e8"
  },
  "cham-diem-cuoc-goi": {
@@ -289,9 +289,9 @@
   "trung_tam/web/js/viec-ngay.js": "8fbdaf542109"
  },
  "giu-ban-sao-du-lieu": {
-  "trung_tam/web/js/sao-luu.js": "5d05b1c7f097",
-  "trung_tam/api_sao_luu.py": "c567855980fa",
-  "trung_tam/kho_sao.py": "23034dfd54e4",
+  "trung_tam/web/js/sao-luu.js": "76ef2d317aea",
+  "trung_tam/api_sao_luu.py": "7438e9be7765",
+  "trung_tam/kho_sao.py": "57de900feb27",
   "trung_tam/cai_dat_ht.py": "9d6e94430c4a",
   "trung_tam/noi_rieng.py": "349ada97c23c"
  },

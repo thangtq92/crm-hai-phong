@@ -170,19 +170,21 @@ with May(8730) as m:
     kt('chưa nối thì không gọi Google', not KHO and not d['loi'] and not d['luc'], d)
 
     # ---------- Khai ứng dụng, nối ----------
+    V = {'mat_khau': m.mk}
     ve = f'http://127.0.0.1:{m.cong}/admin'
     ud = lambda **k: json.dumps({'web': {'client_id': 'thu.apps.googleusercontent.com', 'client_secret': 'gia', 'redirect_uris': [ve]} | k})
     kt('tệp sai bị từ chối', [chu.post(T + '/ung-dung', {'json': j})[0] for j in ('', '{}', '[]', '{"installed":{}}', ud(client_id='x'), ud(redirect_uris=['https://khac.vn/admin']), None, 5, ud(redirect_uris=None), ud(redirect_uris=5))] == [400] * 10)
+    kt('khai ứng dụng mà không đúng mật khẩu của mình thì không lưu', [chu.post(T + '/ung-dung', {'json': ud()} | k)[0] == 200 for k in ({}, {'mat_khau': 'sai'})] == [False] * 2 and not chu.get(T)[1]['ung_dung'])
     kt('chưa khai thì chưa nối', chu.post(T + '/noi')[0] == 400)
-    ma, d = chu.post(T + '/ung-dung', {'json': ud()})
+    ma, d = chu.post(T + '/ung-dung', {'json': ud()} | V)
     kt('khai được, không trả khóa ra', ma == 200 and d['ung_dung'] and not d['email'] and 'gia' not in json.dumps(d).split('"'), d)
-    u = urllib.parse.urlparse(chu.post(T + '/noi')[1]['url'])
+    u = urllib.parse.urlparse(chu.post(T + '/noi', V)[1]['url'])
     q = dict(urllib.parse.parse_qsl(u.query))
     kt('địa chỉ xin quyền: đúng Google, chỉ quyền tệp do CRM tạo, có PKCE', u.netloc == 'accounts.google.com' and q['scope'].endswith('/drive.file') and q['redirect_uri'] == ve and q['code_challenge_method'] == 'S256' and q['access_type'] == 'offline', q)
     kt('state sai bị từ chối và lượt đó bỏ', chu.post(T + '/xong', {'code': 'ma-tot', 'state': 'sai'})[0] == 400 and chu.post(T + '/xong', {'code': 'ma-tot', 'state': q['state']})[0] == 400)
 
     def noi(code='ma-tot'):
-        s = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(chu.post(T + '/noi')[1]['url']).query))['state']
+        s = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(chu.post(T + '/noi', V)[1]['url']).query))['state']
         return s, *chu.post(T + '/xong', {'code': code, 'state': s})
     kt('mã Google sai báo lỗi dễ hiểu', noi('ma-sai')[1] == 400)
     HONG['pham_vi'] = 1
@@ -191,15 +193,22 @@ with May(8730) as m:
     s, ma, d = noi()
     kt('nối được, hiện email', ma == 200 and d['email'] == 'giu-ban-sao@example.com', d)
     kt('state chỉ dùng một lần', chu.post(T + '/xong', {'code': 'ma-tot', 'state': s})[0] == 400)
+    def giu(ten):
+        with open(os.path.join(m.tam, 'trung-tam', ten), 'rb') as f:
+            return f.read()
+    truoc = giu('bi-mat-drive.json')
+    r = [chu.post(T + d, b | k) for d, b in (('/noi', {}), ('/ngat', {}), ('/khoa', {'mk_tep': MK})) for k in ({}, {'mat_khau': 'sai'})]
+    kt('có phiên của Chủ mà không có mật khẩu: không chuyển được Drive, không ngắt, không đổi khóa mở', all(a != 200 and 'url' not in b for a, b in r) and giu('bi-mat-drive.json') == truoc and not chu.get(T)[1]['khoa'], r)
+    kt('đổi nơi giữ bản sao thì Chủ nhận được tin', any('Sao lưu vừa được đổi' in json.dumps(b, ensure_ascii=False) for b in [chu.get('/tt/api/tb')[1]]), chu.get('/tt/api/tb'))
     chay()
     kt('chưa có khóa mở thì không gửi', not KHO)
 
     # ---------- Khóa ----------
-    kt('mật khẩu ngắn bị từ chối', [chu.post(T + '/khoa', {'mat_khau': v})[0] for v in ('ngan', None, 'x' * 101, 'co\nxuong-dong-dai')] == [400] * 4)
-    ma, d = chu.post(T + '/khoa', {'mat_khau': MK})
+    kt('mật khẩu ngắn bị từ chối', [chu.post(T + '/khoa', {'mk_tep': v} | V)[0] for v in ('ngan', None, 'x' * 101, 'co\nxuong-dong-dai')] == [400] * 4)
+    ma, d = chu.post(T + '/khoa', {'mk_tep': MK} | V)
     kt('tạo được khóa', ma == 200 and d['khoa'] and d['ten'].endswith('.pfx'), d)
     pfx = base64.b64decode(d['tep'])
-    kt('không tạo đè khi chưa xác nhận', chu.post(T + '/khoa', {'mat_khau': MK})[0] == 409)
+    kt('không tạo đè khi chưa xác nhận', chu.post(T + '/khoa', {'mk_tep': MK} | V)[0] == 409)
     moi_tep = [os.path.join(a, t) for a, _, f in os.walk(m.tam) for t in f]
     kt('máy chủ không giữ khóa mở, mật khẩu', not [t for t in moi_tep if t.endswith('.pfx')] and not any(b'PRIVATE KEY' in x or MK.encode() in x for x in (open(t, 'rb').read() for t in moi_tep)))
 
@@ -261,7 +270,7 @@ with May(8730) as m:
     d = chay()
     kt('thư mục bị xóa hẳn: lập lại, gửi lại cả ảnh', not d['loi'] and [t.split('-')[0] for t in ten_tren_drive()] in (['anh', 'crm'], ['anh', 'ban', 'crm']), (d, ten_tren_drive()))
     kt('không sót tệp tạm', not glob.glob(os.path.join(m.tam, 'trung-tam', 'tam-sao-*')) and not glob.glob(sao + '/*.tam'))
-    ma, d = chu.post(T + '/ngat')
+    ma, d = chu.post(T + '/ngat', V)
     kt('ngắt được', ma == 200 and not d['email'] and d['ung_dung'] and 'giu-lau' not in open(os.path.join(m.tam, 'trung-tam', 'bi-mat-drive.json'), encoding='utf-8').read())
     kt('cài đặt: mức hợp lệ mới nhận', chu.post('/tt/api/cai-dat-ht', {'khoa': 'sl_may', 'gia_tri': 14})[0] == 200 and chu.post('/tt/api/cai-dat-ht', {'khoa': 'sl_may', 'gia_tri': 0})[0] == 400)
     c = sqlite3.connect(os.path.join(m.tam, 'trung-tam', 'crm.db'))

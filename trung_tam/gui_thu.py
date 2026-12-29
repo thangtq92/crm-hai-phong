@@ -15,6 +15,7 @@ from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
 
 from . import kho_sao, nen
+from .len_ban import can_mk
 from .nen import Loi, bay_gio, chuoi, route
 
 CHO = 15        # giây chờ máy chủ thư
@@ -117,12 +118,13 @@ def _doc_vao(b):
 
 @route('POST', '/tt/api/thu/luu', vai=('chu',))
 def luu(x):
-    """{may, cong, dia_chi, ten, mk}. mk trống: giữ mật khẩu cũ, chỉ khi không đổi máy chủ và địa chỉ. Đăng nhập thử được mới lưu."""
+    """{may, cong, dia_chi, ten, mk, mat_khau}. mat_khau: của người đang đăng nhập. mk trống: giữ mật khẩu cũ, chỉ khi không đổi máy chủ và địa chỉ. Đăng nhập thử được mới lưu."""
     moi, cu = _doc_vao(x.body), _doc()
     if not moi['mk']:
         if not cu.get('mk') or any(cu.get(k) != moi[k] for k in ('may', 'cong', 'dia_chi')):
             raise Loi('Dán mật khẩu ứng dụng của hộp thư')
         moi['mk'] = cu['mk']
+    can_mk(x)
     _dem_luot()
     with noi(moi):
         pass
@@ -149,6 +151,8 @@ def gui_thu(x):
 
 @route('POST', '/tt/api/thu/bo', vai=('chu',))
 def bo(x):
+    """{mat_khau}"""
+    can_mk(x)
     with _khoa:
         if os.path.exists(_tep()):
             os.remove(_tep())

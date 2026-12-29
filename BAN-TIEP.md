@@ -1,4 +1,4 @@
-# 5.8: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
+# 5.9: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
 
 Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC
 
@@ -22,6 +22,9 @@ Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra C
 - Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
 
 **Đã sửa lỗi**
+- Đổi, ngắt Google Drive, tạo khóa mở bản sao, khai hoặc bỏ hộp thư gửi đều phải nhập lại mật khẩu của mình. Trước đây ai ngồi vào máy Chủ đang mở là chuyển được cả bản sao dữ liệu sang Drive khác. Mỗi lần đổi nơi giữ bản sao, mọi Chủ hệ thống nhận được chuông.
+- Lưu một khóa kết nối đúng lúc máy chủ không đọc được tệp giữ khóa thì mất hết các khóa khác của dự án. Nay CRM từ chối lưu và báo rõ, khóa cũ còn nguyên.
+- Tệp giữ kết nối Google Sheet nay chỉ phần mềm CRM đọc được, tệp có từ trước cũng tự đóng lại. Lệnh gửi lên Google Drive không còn đi theo địa chỉ lạ.
 - Dự án Dịch vụ: tạo dữ liệu mẫu lần hai không còn báo lỗi trùng và không nhân đôi số liệu. Các nút tạo mẫu trong CRM vốn đã chặn lần hai, nên người dùng không thấy gì đổi.
 - Màn rộng hoặc thu nhỏ trình duyệt thì nội dung dồn về trái, bên phải hở một khoảng lớn. Nay lề hai bên bằng nhau ở mọi màn của cả năm dự án và Trung tâm.
 - Màn Kết nối tràn ngang khi cửa sổ hẹp.

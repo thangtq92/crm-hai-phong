@@ -10,10 +10,10 @@
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Cần một màn riêng quản lý API, token, mã khóa của các loại kết nối vào hệ thống, có hướng dẫn đầy đủ, trực quan, dễ dùng. Cấu trúc lại mã cả dự án để gọi khóa tập trung ở đây. Thông số máy chủ đưa ra cấu hình, không để thẳng trong mã. Liên tục kiểm lại lỗi bảo mật. Xong thì đẩy lên Git và Golive.",
-  "ket_qua": "Đang rà khóa và thông số máy chủ nằm ở đâu, chưa sửa mã.",
-  "van_de": "Khóa đang nằm rải nhiều nơi, mỗi loại một màn. Địa chỉ máy chủ viết thẳng trong mã.",
-  "loai_vd": "",
-  "giai_phap": "Rà đủ trước, gom về một nơi, làm từng phần nhỏ để lùi lại được.",
+  "ket_qua": "Đã rà đủ bốn phần: khóa của dự án, khóa của Trung tâm, thông số máy chủ, bảo mật. Không thấy khóa thật nào lộ trong mã hay lịch sử kho. Đã vá trước các lỗ ở Google Drive, hộp thư và tệp giữ khóa. Màn quản lý khóa và cấu hình máy chủ chưa làm.",
+  "van_de": "Khóa nằm rải nhiều nơi, mỗi loại một màn. Vào được máy Chủ đang mở là chuyển được bản sao dữ liệu sang Drive khác mà không hỏi mật khẩu. Đọc tệp khóa lỗi đúng lúc lưu thì mất các khóa khác. Địa chỉ máy chủ viết thẳng trong mã.",
+  "loai_vd": "loi",
+  "giai_phap": "Vá lỗ nặng trước rồi mới làm màn. Đổi nơi giữ bản sao phải nhập lại mật khẩu và báo mọi Chủ. Một kho khóa chung, đọc hỏng thì không ghi đè.",
   "tien_trinh": [
    {
     "ten": "Nhận việc, giữ chỗ nhánh",
@@ -21,10 +21,18 @@
    },
    {
     "ten": "Rà khóa, máy chủ, bảo mật",
-    "luc": ""
+    "luc": "2026-12-30T01:27"
+   },
+   {
+    "ten": "Vá lỗ Google Drive, hộp thư, tệp khóa",
+    "luc": "2026-12-30T01:27"
    },
    {
     "ten": "Màn quản lý và nơi gọi chung",
+    "luc": ""
+   },
+   {
+    "ten": "Cấu hình máy chủ, tự kiểm bảo mật",
     "luc": ""
    },
    {
@@ -33,5 +41,30 @@
    }
   ],
   "ma": "viec/qt-quan-ly-khoa"
+ },
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-noi-doi",
+  "luc": "2026-12-30T01:27",
+  "xong_luc": "2026-12-30T01:27",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "Hộp Nối đội với CRM điền thế nào?",
+  "ket_qua": "Đã chỉ từng bước: tạo lịch trên Claude, lấy địa chỉ gọi và khóa, điền vào hộp, tạo thêm khóa đọc yêu cầu. Ô địa chỉ bị trình duyệt tự điền sai nên phải xóa.",
+  "van_de": "Tài khoản này chưa có lịch chạy nào trên Claude.",
+  "loai_vd": "",
+  "giai_phap": "Tạo lịch mới chỉ dùng API, thử bằng một việc nhỏ.",
+  "tien_trinh": [
+   {
+    "ten": "Hướng dẫn",
+    "luc": "2026-12-30T01:27"
+   }
+  ],
+  "ma": "",
+  "ban": ""
  }
 ]

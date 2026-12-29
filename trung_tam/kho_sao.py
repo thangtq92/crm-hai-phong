@@ -74,12 +74,20 @@ def openssl(*a, vao=None):
 
 
 # ---------- Google Drive ----------
+class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):
+        return None  # đi theo là đưa khóa Drive cho máy khác
+
+
+_mo = urllib.request.build_opener(_KhongChuyenHuong).open
+
+
 def goi(url, data=None, h=None, method=None):
     """Gọi mạng, tự thử lại khi mạng lỗi hoặc Google bận. data là bytes hoặc hàm mở tệp."""
     for lan in range(4):
         f = data() if callable(data) else data
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, f, h or {}, method=method), timeout=300) as r:
+            with _mo(urllib.request.Request(url, f, h or {}, method=method), timeout=300) as r:
                 return r.headers, r.read()
         except urllib.error.HTTPError as e:
             than = e.read().decode('utf-8', 'replace')

@@ -13,7 +13,8 @@ import threading
 import time
 import urllib.parse
 
-from . import cai_dat_ht, du_an, gom, kho_sao as K, nen
+from . import cai_dat_ht, du_an, gom, kho_sao as K, nen, thong_bao
+from .len_ban import can_mk
 from .nen import Loi, chuoi, ghi, nhat_ky, route, rows
 
 VIEC = cai_dat_ht.VIEC
@@ -60,6 +61,12 @@ def chay():
     threading.Thread(target=_vong, daemon=True, name='kho-sao').start()
 
 
+def _doi(x, viec):
+    """Nơi nhận bản sao hay khóa mở vừa đổi: ghi nhật ký và báo mọi Chủ, kể cả người bấm, để ai đó dùng phiên bỏ ngỏ thì chủ thật biết ngay."""
+    nhat_ky(x.user['id'], VIEC, viec)
+    thong_bao.bao('he_thong', thong_bao.vai('chu'), 'Sao lưu vừa được đổi', f"{x.user['ten']}: {viec}. Không phải người của mình làm thì vào Sao lưu ngắt ngay và đổi mật khẩu.", 'cai-dat-ht?muc=sl', 'Mở Sao lưu', 'Hệ thống')
+
+
 def _ve(x):
     nha = x.host.split(':')[0] in ('localhost', '127.0.0.1')
     return f"{'http' if nha else 'https'}://{x.host}/admin"
@@ -80,7 +87,7 @@ def xem(x):
 
 @route('POST', '/tt/api/sao-luu/ung-dung', vai=('chu',))
 def ung_dung(x):
-    """{json}: nội dung tệp Google cho tải về khi tạo ứng dụng loại Web."""
+    """{json, mat_khau}: nội dung tệp Google cho tải về khi tạo ứng dụng loại Web. Trả kèm url để sang Google nối luôn, khỏi hỏi mật khẩu lần nữa."""
     try:
         d = json.loads(chuoi(x.body.get('json'), 5000)).get('web')
         cid, sec = d['client_id'], d['client_secret']
@@ -90,16 +97,23 @@ def ung_dung(x):
         raise Loi('Tệp chưa đúng. Tạo ứng dụng loại “Web application” rồi tải tệp JSON về') from None
     if _ve(x) not in (ds if isinstance(ds := d.get('redirect_uris'), list) else ()):
         raise Loi(f'Ứng dụng này chưa khai địa chỉ quay về {_ve(x)}. Thêm vào “Authorized redirect URIs” rồi tải lại tệp')
+    can_mk(x)
     K.ghi(K.QUYEN, {'client_id': cid, 'client_secret': sec})
-    nhat_ky(x.user['id'], VIEC, 'Khai ứng dụng Google cho sao lưu')
-    return tinh_trang(x)
+    _doi(x, 'Khai ứng dụng Google cho sao lưu')
+    return tinh_trang(x) | _xin(x)
 
 
 @route('POST', '/tt/api/sao-luu/noi', vai=('chu',))
 def noi(x):
-    q = K.doc(K.QUYEN)
-    if not q.get('client_id'):
+    """{mat_khau} -> {url}. Có người vào được phiên của Chủ cũng không chuyển được bản sao sang Drive của họ."""
+    if not K.doc(K.QUYEN).get('client_id'):
         raise Loi('Khai ứng dụng Google trước')
+    can_mk(x)
+    return _xin(x)
+
+
+def _xin(x):
+    q = K.doc(K.QUYEN)
     kiem, tt = secrets.token_urlsafe(64), secrets.token_urlsafe(24)
     _cho[x.user['id']] = (tt, kiem, _ve(x), time.time() + 900)
     return {'url': 'https://accounts.google.com/o/oauth2/v2/auth?' + urllib.parse.urlencode({
@@ -126,26 +140,29 @@ def xong(x):
         so = {}
     K.ghi(K.QUYEN, q | {'refresh_token': t['refresh_token'], 'email': thu})
     K.ghi(K.SO, so | {'email': thu, 'loi': ''})
-    nhat_ky(x.user['id'], VIEC, f'Nối Google Drive {thu} để sao lưu')
+    _doi(x, f'Nối Google Drive {thu} để sao lưu')
     return tinh_trang(x)
 
 
 @route('POST', '/tt/api/sao-luu/ngat', vai=('chu',))
 def ngat(x):
+    """{mat_khau}"""
+    can_mk(x)
     q = K.doc(K.QUYEN)
     K.ghi(K.QUYEN, {k: q[k] for k in ('client_id', 'client_secret') if k in q})
-    nhat_ky(x.user['id'], VIEC, 'Ngắt Google Drive khỏi sao lưu')
+    _doi(x, 'Ngắt Google Drive khỏi sao lưu')
     return tinh_trang(x)
 
 
 @route('POST', '/tt/api/sao-luu/khoa', vai=('chu',))
 def khoa(x):
-    """{mat_khau, doi}: tạo cặp khóa. Khóa mở trả về một lần cho người bấm cất, máy chủ chỉ giữ khóa công khai."""
-    mk = x.body.get('mat_khau')
+    """{mk_tep, mat_khau, doi}: tạo cặp khóa. mk_tep để mở tệp khóa, mat_khau là của người đang đăng nhập. Khóa mở trả về một lần cho người bấm cất, máy chủ chỉ giữ khóa công khai."""
+    mk = x.body.get('mk_tep')
     if not isinstance(mk, str) or not 12 <= len(mk) <= 100 or not mk.isprintable():
         raise Loi('Mật khẩu mở bản sao cần từ 12 tới 100 ký tự')
     if os.path.isfile(K.KHOA) and x.body.get('doi') is not True:
         raise Loi('Đã có khóa. Tạo khóa mới thì bản cũ trên Drive vẫn phải mở bằng khóa cũ', 409)
+    can_mk(x)
     try:
         with tempfile.TemporaryDirectory(prefix='tam-sao-', dir=os.path.dirname(K.KHOA)) as t:
             K.openssl('req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-days', '7300', '-subj', '/CN=CRM sao luu', '-addext', 'keyUsage=keyEncipherment,dataEncipherment', '-keyout', t + '/k', '-out', t + '/c')
@@ -160,7 +177,7 @@ def khoa(x):
             os.replace(t + '/c', K.KHOA)
     except K.Hong as e:
         raise Loi(str(e)) from None
-    nhat_ky(x.user['id'], VIEC, 'Tạo khóa mở bản sao lưu')
+    _doi(x, 'Tạo khóa mở bản sao lưu')
     return {'ten': f'khoa-mo-sao-luu-{nen.hom_nay()}.pfx', 'tep': pfx} | tinh_trang(x)
 
 
