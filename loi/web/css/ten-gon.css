@@ -8,7 +8,7 @@
 @media (pointer: coarse) { [data-du] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; } }
 .tm-chu > * { min-width: 0; } .tm-chu .o-ng { display: flex; } .tm-chu .o-ng .logo-ng { flex: none; } .tm-chu .o-ng .ten-gon { flex: 0 1 auto; }
 .db-bang b + small { display: block; color: var(--xam-429); font-size: 12px; line-height: 1.2; } .db-nguon .ten-gon { overflow-wrap: break-word; }
-.trang-don td.don-nguon { white-space: normal; } .don-kenh { max-width: 100%; margin-right: 8px; } .don-kenh .ten-gon { min-width: 0; } .don-qc { white-space: nowrap; } /* mã quảng cáo hết chỗ thì xuống dòng, không đè cột bên */
+.trang-don td.don-nguon { white-space: normal; } .don-kenh { max-width: 100%; } .don-kenh .ten-gon { min-width: 0; } .don-qc { white-space: nowrap; } td.don-nguon .don-qc { display: flex; margin-left: 29px; } /* mã quảng cáo đứng dòng riêng dưới tên Page, thẳng lề với tên (logo 22 + khe 7) */
 .tm-chu b small { display: block; color: var(--xam-429); font-size: 12px; font-weight: 500; line-height: 1.2; text-align: right; }
 /* Tên khách, tên nhân viên đậm như nhau ở mọi màn. Tên đứng ngay sau ảnh đại diện (.dd) hay cạnh nút gọi (.ten-goi) thì tự đậm; tên đứng riêng gắn thêm ten-nguoi. Chữ phụ nằm chung với tên giữ mảnh.
    :root đứng đầu để thắng luật riêng của từng màn. Hai chỗ trừ ra: chữ sau ảnh là ghi chú (.hs-p) hoặc câu văn (.cnb-ph-chan) */

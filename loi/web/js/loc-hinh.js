@@ -76,7 +76,7 @@
   };
   const _nguoi = new Map(); App.bietNguoi = ds => { for (const n of ds || []) if (n?.ten && (n.anh || n.gioi)) _nguoi.set(gon(n.ten), n); };
   const nguoi = (ten, id) => {
-    const t = gon(ten), u = App.meta?.users?.find(x => String(x.id) === String(id) && t.startsWith(gon(x.name))) || _nguoi.get(t) || _nguoi.get(gon(ten.replace(/\(.*?\)/g, ''))) || {}, tu = ten.replace(/\(.*?\)/g, '').trim().split(/\s+/), [nen, mau] = NGUOI[bam(tu.join('')) % 5];
+    const bo = s => s.replace(/\(.*?\)/g, ''), t = gon(ten), u = App.meta?.users?.find(x => String(x.id) === String(id) && t.startsWith(gon(x.name))) || _nguoi.get(t) || _nguoi.get(gon(bo(ten))) || {}, tu = bo(u.name || ten).trim().split(/\s+/), [nen, mau] = NGUOI[bam(tu.join('')) % 5];
     const ve1 = u.gioi && _hinhGioi[u.gioi] ? svg(`<clipPath id="a"><circle cx="12" cy="12" r="12"/></clipPath><g clip-path="url(#a)"><rect width="24" height="24" fill="${nen}"/><g transform="scale(.6)" fill="${mau}">${_hinhGioi[u.gioi].replace('class="mat"', 'fill="#fff"')}</g></g>`) : chu((tu.at(-1)?.[0] || '?').toUpperCase(), nen, mau, true);
     return u.anh ? anhThat(u.anh, true, ve1) : ve1;
   };

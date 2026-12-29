@@ -570,7 +570,7 @@ const icon = t => new An(`<svg class="icon" viewBox="0 0 24 24" aria-hidden="tru
 const mauTT = s => s === 'Data mới' ? 'moi' : ['Từ chối liên hệ', 'Sai số', 'Không nhu cầu'].includes(s) ? 'dung' : ['Khiếu nại', 'Hủy đơn', 'Hoàn hàng'].includes(s) ? 'xau'
   : ['Không nghe máy', 'Đến kỳ Resale', 'Chờ giao'].includes(s) ? 'chu-y' : ['Giao hàng thành công', 'Giao thành công', 'Đang CSKH', 'Khách mua lại', 'Khách trung thành'].includes(s) ? 'tot' : 'dang';
 const nhanTT = s => html`<span class="tt ${mauTT(s)}">${s === 'Giao thành công' ? 'Đã giao' : s}</span>`;
-const chon = (name, ds, gt = '', { rong, nhan } = {}) => html`<select name="${name}" ${nhan ? html`aria-label="${nhan}"` : ''}>${rong != null ? html`<option value="">${rong}</option>` : ''}${ds.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return html`<option value="${v}" ${String(v) === String(gt) ? 'selected' : ''}>${t}</option>`; })}</select>`;
+const chon = (name, ds, gt = '', { rong, nhan, lop } = {}) => html`<select name="${name}" ${lop ? html`class="${lop}"` : ''} ${nhan ? html`aria-label="${nhan}"` : ''}>${rong != null ? html`<option value="">${rong}</option>` : ''}${ds.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return html`<option value="${v}" ${String(v) === String(gt) ? 'selected' : ''}>${t}</option>`; })}</select>`;
 const o = (nhan, inner, { goi = '', ca = false, bat = false } = {}) => html`<label class="o ${ca ? 'ca' : ''}"><span>${nhan}${bat ? html`<b class="bat"> *</b>` : ''}</span>${inner}${goi ? html`<small>${goi}</small>` : ''}</label>`;
 const trong = (tieu, mo = '', nut = '') => html`<div class="trong"><i class="trong-hinh" aria-hidden="true">${icon(loaiSo(tieu)[0])}</i><strong>${tieu}</strong>${mo ? html`<p>${mo}</p>` : ''}${nut}</div>`;
 /* Ô ngày kèm chữ "Thứ Ba, 29/12/2026" để khỏi nhầm ngày với tháng khi trình duyệt hiện kiểu Mỹ */
@@ -605,9 +605,9 @@ const hoSo = {
 };
 const oNgay = (name, gt = '', { min, max, nhan } = {}) => html`<span class="o-ngay"><input type="date" name="${name}" value="${gt || ''}" ${min ? html`min="${min}"` : ''} ${max ? html`max="${max}"` : ''} ${nhan ? html`aria-label="${nhan}"` : ''}><i>${thuNgay(gt)}</i></span>`;
 const nvChon = (name, gt, opt) => chon(name, App.meta.users.filter(u => u.active || u.id === gt).map(u => [u.id, App.tenRo?.(u) ?? u.name]), gt, opt); // trùng tên thì kèm vai trò
-/* Danh sách sale để lọc: không có tên cấp quản lý (trừ người đang chọn sẵn), họ gom vào mục 'ql' đứng cuối. het: kèm tài khoản đã khóa; gom = false: màn chưa lọc được theo nhóm */
+/* Danh sách sale để lọc: không có tên cấp quản lý (trừ người đang chọn sẵn), họ gom vào mục 'ql' đứng cuối. het: kèm tài khoản đã khóa; gom = false: màn chưa lọc được theo nhóm. vai: mọi người đang làm trong dự án, cả quản lý, ghi "Tên - Chức vụ", vai "Nhân viên sale" ghi gọn "Sale" */
 const laQL = id => id === 'ql' || !!App.meta.users.find(u => u.id === id)?.ql;
-const dsSale = (gt = '', { het = false, gom = true } = {}) => [...App.meta.users.filter(u => String(u.id) === String(gt) || !u.ql && (het || u.active)).map(u => [u.id, (App.tenRo?.(u) ?? u.name) + (het && !u.active ? ' (đã khóa)' : '')]), ...(gom && App.meta.users.some(u => u.ql) ? [['ql', 'Quản lý']] : [])];
+const dsSale = (gt = '', { het = false, gom = true, vai = false } = {}) => [...App.meta.users.filter(u => String(u.id) === String(gt) || (vai || !u.ql) && (het || u.active)).map(u => [u.id, (vai ? `${u.name} - ${App.meta.vai_tro.find(v => v.id === u.role)?.ten.replace('Nhân viên sale', 'Sale')}` : App.tenRo?.(u) ?? u.name) + ((het || vai) && !u.active ? ' (đã khóa)' : '')]), ...(gom && App.meta.users.some(u => u.ql) ? [['ql', vai ? 'Tất cả quản lý' : 'Quản lý']] : [])];
 const maSale = v => v === 'ql' ? v : Number(v) || '';
 /* Tách cấp quản lý khỏi bảng xếp hạng: [các dòng sale, một dòng cộng của quản lý hoặc null] */
 const tachQL = (ds, cot) => { const ql = ds.filter(x => laQL(x.id)); return [ds.filter(x => !laQL(x.id)), ql.length ? { id: 'ql', name: 'Quản lý', ...Object.fromEntries(cot.map(c => [c, ql.reduce((t, x) => t + (x[c] || 0), 0)])) } : null]; };

@@ -44,9 +44,46 @@ def nut_len(ok, js):
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 
+JS_NV = r"""
+const [ma, meta, khoa] = JSON.parse(process.argv[1]);
+const App = { meta, tenRo: u => u.name }, ds = new Function('App', ma + '; return dsSale;')(App);
+console.log(JSON.stringify([ds('', { vai: true }), ds(khoa, { vai: true }), ds()]));
+"""
+
+
+def o_nhan_vien(t, js):
+    """YC-103: ô chọn tên Tất cả nhân viên, có mọi người đang làm kèm chức vụ, người vừa thêm cũng vậy. Quyền xem đơn không đổi."""
+    ok, o = t.ok, js[js.index('const oOwner ='):].split('\n')[0]
+    ok('ô nhân viên: tên mới, danh sách kèm chức vụ, chỉ người xem được đơn cả đội mới có', "chon('owner', dsSale(loc.owner, { vai: true }), loc.owner, { rong: 'Tất cả nhân viên', nhan: 'Nhân viên'" in o and 'coNV && !loc.khach ?' in o and "coNV = App.co('xem_het')" in js, o)
+    ok('ảnh chữ của người lấy theo tên, không theo chức vụ', 'tu = bo(u.name || ten)' in _doc('js', 'loc-hinh.js'))
+    for ten, vai in (('Người mới', 'marketing'), ('Người nghỉ', 'sale')):
+        t.ql.post('nhan_vien/luu', name=ten, username=f'nv_{vai}', role=vai, active=True, password=t.mk)
+    t.sql("UPDATE users SET active=0 WHERE name='Người nghỉ'")
+    don = t.don(t.khach(t.s1))[1]['id']
+    moi = t.sql("SELECT id FROM users WHERE name='Người mới'")[0][0]
+    ok('lọc người không chốt đơn nào: 0 đơn, không lỗi', [t.ql.get('don', owner=i)[1]['tong'] for i in (moi, t.id1)] == [0, 1])
+    ok('sale khác gửi mã người khác vẫn không thấy thêm đơn', don not in [d['id'] for d in t.s2.get('don', owner=t.id1)[1]['ds']])
+    if not shutil.which('node'):
+        print('  danh sách nhân viên kèm chức vụ: CHƯA thử, máy này không có Node')
+        return
+    meta = t.ql.get('meta')[1]
+    khoa = next(u['id'] for u in meta['users'] if u['name'] == 'Người nghỉ')
+    ma = re.search(r'^const dsSale = .*$', _doc('js', 'core.js'), re.M)[0]
+    r = subprocess.run(['node', '-e', JS_NV, json.dumps([ma, {k: meta[k] for k in ('users', 'vai_tro')}, khoa])], capture_output=True, text=True, encoding='utf-8', timeout=60)
+    if r.returncode:
+        return ok('chạy được dsSale', False, r.stderr[-400:])
+    du, chon, cu = ([x[1] for x in ds] for ds in json.loads(r.stdout))
+    vai = {v['id']: v['ten'] for v in meta['vai_tro']}
+    ok('đủ mọi người đang làm, ghi Tên - Chức vụ, sale ghi gọn', {'sale1 - Sale', 'sale2 - Sale', f"Quản lý - {vai['quanly']}", f"Người mới - {vai['marketing']}"} == set(du[:-1]) and du[-1] == 'Tất cả quản lý', du)
+    ok('người đã khóa chỉ hiện khi đang được chọn', not any('Người nghỉ' in x for x in du) and 'Người nghỉ - Sale (đã khóa)' in chon, chon)
+    ok('ô chọn người ở màn khác giữ như cũ', {'sale1', 'sale2', 'Người mới', 'Quản lý'} == set(cu), cu)
+
+
 def kiem(t):
     ok, js, css = t.ok, _doc('js', 'don.js'), _doc('css', 'don.css')
     nut_len(ok, js)
+    o_nhan_vien(t, js)
+    ok('YC-101: ID quảng cáo đứng dòng riêng dưới tên Page, vẫn có nút chép đủ mã', re.search(r'td\.don-nguon \.don-qc \{ display: flex; margin-left: 29px', _doc('css', 'ten-gon.css')) is not None and 'data-chep-qc' in js and "App.chep(String(cua(b).quang_cao), 'Đã chép ID quảng cáo')" in js)
     th = re.search(r'<th class="phai-chu">.*?</th>', js)[0]
     ok('tiêu đề Thu COD không kèm Tổng đơn, vẫn bấm xếp được', 'Tổng đơn' not in th and "thXep('cod', 'Thu COD')" in th, th)
     khung = js[js.index('<div class="don-thanh">'):]
