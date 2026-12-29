@@ -69,11 +69,13 @@ Việc do CRM tự báo có ghi bắt đầu lúc nào, kéo dài bao lâu, ai �
 
 Thẻ [[Cấu trúc mã]] chỉ Chủ hệ thống thấy. Dùng khi muốn biết sửa một chỗ thì đụng tới đâu, và nên dọn chỗ nào trước.
 
-- [[Sơ đồ nối]]: mỗi hàng là một phần của CRM, mỗi cột là một lớp, từ màn hình bạn thấy tới bảng dữ liệu. Bấm một ô để làm sáng dây của nó: dây xanh là nơi gọi vào, dây cam là nơi nó gọi ra. Trên điện thoại không vẽ dây, bấm ô vẫn hiện danh sách.
-- [[Nên tối ưu]]: năm tệp nên làm trước, rồi mười phép soi. Mở một phép để xem từng chỗ và cách làm. Nút [[Đưa vào Duyệt việc]] soạn sẵn câu giao việc, bạn sửa lại rồi mới gửi. Việc nằm ở ngăn chờ duyệt, Claude chưa làm khi bạn chưa duyệt.
-- [[Từng tệp]]: tìm, lọc mọi tệp và bảng dữ liệu. Bấm tên tệp để xem ai gọi nó, nó gọi ai, đã sửa mấy lần.
+- [[Theo dự án]]: chọn dự án, mỗi chức năng một dòng: đi qua mấy tệp màn, mấy đường API, mấy phần nghiệp vụ, mấy bảng dữ liệu, bao nhiêu người mở, nhanh chậm, có lỗi không. Bấm một dòng để xem đường đi. Bấm một ô trong hình để chỉ sáng những gì nối với nó: dây xanh là đọc, dây cam là ghi.
+- [[Không gian 5D]]: cùng số liệu đó dựng thành hình ba chiều, có ba phân cảnh là Thành phố mã, Dải ngân hà, Bốn tầng dữ liệu. Vị trí và độ lớn là ba chiều, màu là tình trạng, hạt sáng chạy là lượt gọi thật. Kéo để xoay, bấm vào một vật để xem nó là gì. Muốn lăn chuột để phóng thì bấm vào hình trước.
+- [[Nên tối ưu]]: chọn vai Dev, Leader, BA, QA hay QC, mỗi vai thấy đúng phần cần lo, từ mã thừa, chỗ chậm tới chức năng cần thử lại ở bản này. Mở một mục để xem từng chỗ và cách làm. Nút [[Đưa vào Duyệt việc]] soạn sẵn câu giao việc, bạn sửa lại rồi mới gửi. Claude chưa làm khi bạn chưa duyệt.
+- [[Nối giữa các mảng]]: hàng gọi cột, ô càng đậm càng dính nhau. Chấm cam là mảng này ghi thẳng dữ liệu của mảng kia, chỗ dễ sai số nhất.
+- [[Toàn hệ thống]] và [[Từng tệp]]: nhìn cả lõi, Trung tâm và các dự án, hoặc tìm một tệp để biết ai gọi nó và sửa nó thì phải thử lại chức năng nào.
 
-CRM tự đọc lại sau mỗi bản mới. Số lần sửa tính tới lúc chuẩn bị bản, không phải tới phút này. Đường API không màn nào gọi vẫn có thể được chương trình ngoài dùng, nên xem kỹ trước khi bỏ.
+CRM tự đọc lại sau mỗi bản mới. Số lần sửa tính tới lúc chuẩn bị bản, không phải tới phút này. Đường API không màn nào gọi vẫn có thể được chương trình ngoài dùng, nên xem kỹ trước khi bỏ. Có phép kiểm nghĩa là phép kiểm có gọi tới đường đó, chưa chắc đã thử hết mọi trường hợp.
 
 ## RAM và ổ đĩa đang nằm ở đâu
 

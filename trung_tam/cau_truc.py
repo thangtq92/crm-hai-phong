@@ -9,9 +9,9 @@ import subprocess
 import sys
 import threading
 
-from . import du_an, goi_thue, nen, ra_ma, so_yeu_cau
+from . import du_an, goi_thue, nen, ra_ma
 from .ghi_dia import _ghi_tep
-from .ct_phan_tich import doc_git
+from .ct_phan_tich import doc_git, tep_cua
 from .nen import Loi, bay_gio, chuoi, khong_dau, route
 
 DAY = os.path.dirname(os.path.abspath(__file__))
@@ -131,7 +131,7 @@ def khoi(d):
 
 @route('GET', '/tt/api/cau-truc', vai=('chu',))
 def xem(x):
-    """{cho: true} khi chưa đọc xong lần đầu; không thì {luc, dang, tong, vung, lop, khoi, day, phep (không kèm danh sách), truoc, git, giao}."""
+    """{cho: true} khi chưa đọc xong lần đầu; không thì {luc, dang, tong, vung, lop, khoi, day, phep: [[mã, tên]] có chỗ}."""
     if goi_thue.LA_KHACH:
         raise Loi('Không có phần này', 404)
     d, dang = doc()
@@ -140,17 +140,7 @@ def xem(x):
     o, day = khoi(d)
     t = d['tep'].values()
     return dict(luc=d['luc'], dang=dang, tong=dict(tep=len(t), dong=sum(r['dong'] for r in t), duong=len(d['duong']), bang=len(d['bang']), day=len(d['day'])),
-                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[{k: v for k, v in p.items() if k != 'ds'} for p in d['phep']], truoc=d['truoc'], git=d['git'], giao=so_yeu_cau.duoc_xem(x.user))
-
-
-@route('GET', '/tt/api/cau-truc/phep', vai=('chu',))
-def xem_phep(x):
-    """?k=dai -> {k, ten, muc, vi, lam, so, ds: [{tep, so, ct}] tối đa 60 chỗ}"""
-    d, _ = _co()
-    p = next((p for p in d['phep'] if p['k'] == x.q.get('k')), None)
-    if not p:
-        raise Loi('Không có mục này', 404)
-    return p
+                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[[p['k'], p['ten']] for p in d['phep'] if p['so'] and p['muc'] != 'biet'])
 
 
 @route('GET', '/tt/api/cau-truc/ds', vai=('chu',))
@@ -184,4 +174,4 @@ def xem_tep(x):
     if t in d['bang']:
         return kq | dict(la_bang=True, tep=d['bang'][t])
     return kq | dict(la_bang=False, **d['tep'][t], ds_duong=[[c, p, dg, n] for c, p, u, dg, n in d['duong'] if u == t], ham_dai=d['ham_dai'].get(t, []),
-                     cung=[[b if a == t else a, n] for a, b, n in doc_git().get('cap', []) if t in (a, b)][:6], loi=[dict(ten=p['ten'], lam=p['lam']) for p in d['phep'] if p['k'] in d['tep'][t]['phep']])
+                     cn=[[m['id'], m['ten'], m['vung']] for m in d['man'] if t in tep_cua(d, m)][:40], cung=[[b if a == t else a, n] for a, b, n in doc_git().get('cap', []) if t in (a, b)][:6], loi=[dict(ten=p['ten'], lam=p['lam']) for p in d['phep'] if p['k'] in d['tep'][t]['phep']])

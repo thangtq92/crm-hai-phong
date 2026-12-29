@@ -10,13 +10,16 @@ import os
 import re
 import sys
 
+import ct_thua
+import ct_vet
 import ra_ma
 
 DOC_LAP = {'sw.js', 'vao.js', 'doi-tac.js', 'len-thu.js'}  # trang đứng riêng, tên trong đó không lẫn sang màn khác
 LOP = (('man', 'Màn hình'), ('api', 'Đường API'), ('trong', 'Nghiệp vụ'), ('bang', 'Bảng dữ liệu'))
-_BANG = re.compile(r'\b(FROM|JOIN|INTO|UPDATE|TABLE)\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([a-z_][a-z0-9_]{1,40})\b', re.I)
+_BANG = re.compile(r'\b(FROM|JOIN|INTO|UPDATE)\s+["`]?([a-z_][a-z0-9_]{1,40})\b', re.I)
 _TAO = re.compile(r'CREATE\s+(?:VIRTUAL\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([a-z_][a-z0-9_]{1,40})', re.I)
-_CHU_THICH = re.compile(r'/\*.*?\*/|(?<![:\'"`\\])//[^\n]*', re.S)
+_XOA = re.compile(r'\bDELETE\s+FROM\s+["`]?([a-z_]\w*)', re.I)
+_CHU_THICH = re.compile(r'(?<![\w*])/\*.*?\*/|(?<![:\'"`\\])//[^\n]*', re.S)
 _DAU_TEP = re.compile(r'^(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)|^(?:window|globalThis)\.([A-Za-z_$][\w$]*)\s*=', re.M)
 _TIEP = re.compile(r'(?:,\s*)([A-Za-z_$][\w$]*)\s*=(?!=|>)')
 _DUONG = re.compile(r'''(?:['"`]|\$\{\w+\})((?:/tt)?/api/[\w/.-]*)''')
@@ -46,6 +49,18 @@ def _chu_cay(n, hang):
     return None
 
 
+def cau_dau(chu):
+    """Câu đầu của lời giới thiệu tệp, để người không đọc mã vẫn biết tệp lo việc gì."""
+    c = re.split(r'(?<=[^\d.])\.(?:\s|$)|:\n|\n\n', ' '.join(chu.strip().split('\n')[:3]).strip(' *'))[0]
+    return re.sub(r'\s+', ' ', c)[:140]
+
+
+def tim_bang(chu):
+    """[(bảng, doc|ghi)] trong một chuỗi."""
+    ra = [(t.lower(), 'ghi' if lenh.upper() in ('INTO', 'UPDATE') else 'doc') for lenh, t in _BANG.findall(_XOA.sub(' ', chu))]
+    return ra + [(t.lower(), 'ghi') for t in _XOA.findall(chu)]
+
+
 def doc_py(chu):
     """Một tệp Python: hàm, đường API, tên nạp vào, bảng đụng tới."""
     cay = ast.parse(chu)
@@ -63,16 +78,14 @@ def doc_py(chu):
                 if isinstance(d, ast.Call) and getattr(d.func, 'id', getattr(d.func, 'attr', '')) == 'route' and len(d.args) > 1:
                     p = _chu_cay(d.args[1], hang)
                     if p:
-                        duong.append((_chu_cay(d.args[0], hang) or '', p, n.lineno))
+                        k = {a.arg: ast.unparse(a.value).strip("'") for a in d.keywords if a.arg in ('quyen', 'vai', 'mo')}
+                        duong.append((_chu_cay(d.args[0], hang) or '', p, n.lineno, n.name, 'mo' if k.get('mo') == 'True' else k.get('quyen') or k.get('vai') or ''))
         elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) <= 40:
             nhac |= set(re.findall(r'[a-z_]\w{2,}', n.value))  # tệp được gọi bằng tên: nạp theo danh sách, chạy riêng
         if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) > 8:
             tao |= {t.lower() for t in _TAO.findall(n.value)}
-            for lenh, t in _BANG.findall(n.value):
-                bang.setdefault(t.lower(), set()).add('ghi' if lenh.upper() in ('INTO', 'UPDATE') else 'doc')
-            if 'DELETE' in n.value.upper():
-                for t in re.findall(r'\bDELETE\s+FROM\s+["`]?([a-z_]\w*)', n.value, re.I):
-                    bang.setdefault(t.lower(), set()).add('ghi')
+            for b, cach in tim_bang(n.value):
+                bang.setdefault(b, set()).add(cach)
     for n in ast.walk(cay):
         muon = id(n) in trong_ham
         if isinstance(n, ast.ImportFrom):
@@ -80,7 +93,7 @@ def doc_py(chu):
             nap += [(n.level, [*g, a.name], muon) for a in n.names]
         elif isinstance(n, ast.Import):
             nap += [(0, a.name.split('.'), muon) for a in n.names]
-    return dict(ham=ham, duong=duong, nap=nap, bang=bang, tao=tao, nhac=nhac)
+    return dict(ham=ham, duong=duong, nap=nap, bang=bang, tao=tao, nhac=nhac, mo=cau_dau(ast.get_docstring(cay) or ''), vet=ct_vet.ham_tep(cay, tim_bang), thua=ct_thua.doc_py(cay))
 
 
 def hash_ham(than):
@@ -110,12 +123,13 @@ def noi_nap(tep, muc, co, theo_ten):
 
 def doc_js(chu):
     sach = _CHU_THICH.sub(' ', chu)
+    m = re.search(r'/\*(.*?)\*/', chu[:3000], re.S)
     ten = set()
     for m in _DAU_TEP.finditer(sach):
         ten.add(m[1] or m[2])
         dong = sach[m.end():sach.find('\n', m.end()) if sach.find('\n', m.end()) > 0 else None]
         ten |= set(_TIEP.findall(dong[:400])) if m[0].startswith(('const', 'let', 'var')) and '=>' not in dong[:200] else set()
-    return dict(ten=ten, tu=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?=\s*[.(`])', sach)), sach=sach, hang=dict(_HANG_JS.findall(sach)), tai=set(re.findall(r'/js/([\w-]+)\.js', chu)))
+    return dict(mo=cau_dau((m and m[1]) or ''), ten=ten, tu=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?=\s*[.(`])', sach)), sach=sach, hang=dict(_HANG_JS.findall(sach)))
 
 
 def duong_js(js, chung):
@@ -138,11 +152,12 @@ def duong_js(js, chung):
 
 def quet(goc):
     """{'tep': {tên: {...}}, 'day': [[từ, tới, loại, số]], 'bang': {tên: chủ}, 'duong': [[cách, đường, tệp, dòng, số màn gọi]]}"""
-    py, js, dong = {}, {}, {}
+    py, js, dong, nguon = {}, {}, {}, {}
     for t, ten in ra_ma.cac_tep(goc):
         with open(t, encoding='utf-8') as f:
             chu = f.read()
         dong[ten] = chu.count('\n') + 1
+        nguon[ten] = chu
         (py if ten.endswith('.py') else js)[ten] = (doc_py if ten.endswith('.py') else doc_js)(chu)
     dem = collections.Counter(os.path.basename(t) for t in py)
     theo_ten = {os.path.basename(t)[:-3]: t for t in py if dem[os.path.basename(t)] == 1}
@@ -162,21 +177,24 @@ def quet(goc):
     for t, d in py.items():
         for b, cach in d['bang'].items():
             if (khu(t)[0] == 'tt', b) in chu_bang:
-                day[t, ('tt:' if khu(t)[0] == 'tt' else '') + b, 'ghi' if 'ghi' in cach else 'doc'] += 1
+                for k in cach:
+                    day[t, ('tt:' if khu(t)[0] == 'tt' else '') + b, k] += 1
     # ---------- Màn hình gọi đường API ----------
-    duong = [(c, p, t, dg) for t, d in py.items() for c, p, dg in d['duong']]
+    duong = [(c, p, t, dg) for t, d in py.items() for c, p, dg, *_ in d['duong']]
     theo = collections.defaultdict(set)
     for _, p, t, _ in duong:
         theo[p].add(t)
     lan = collections.Counter(k for d in js.values() for k in d['hang'])
     chung = {k: v for d in js.values() for k, v in d['hang'].items() if lan[k] == 1}
-    goi = collections.Counter()
+    goi, goi_js = collections.Counter(), collections.defaultdict(set)
     for t, d in js.items():
         for p in duong_js(d, chung):
             g = p.rstrip('/?')
             trung = [g] if g in theo and p[-1] != '/' else [q for q in theo if q.startswith(g + '/')] if p[-1] in '/?' and g.count('/') > 1 else []
             for q in trung:
                 goi[q] += 1
+                if q == g or re.search(r'[\'"`/]' + re.escape(q[len(g) + 1:]) + r'(?![\w-])', d['sach']):  # đuôi ghép lúc chạy: chỉ nhận đuôi có viết trong tệp
+                    goi_js[t].add(q)
                 for u in theo[q]:
                     if khu(u)[0] in ('loi', 'tt', khu(t)[0]) or khu(t)[0] == 'loi':
                         day[t, u, 'api'] += 1
@@ -192,11 +210,29 @@ def quet(goc):
             for n in d['tu'] - d['ten'] if os.path.basename(t) not in DOC_LAP else ():
                 if len(chu_ten.get(n, ())) == 1 and (u := next(iter(chu_ten[n]))) != t:
                     day[t, u, 'ten'] += 1
-    tep = {t: dict(vung=khu(t)[0], lop='api' if t in py and py[t]['duong'] and khu(t)[1] == 'trong' and khu(t)[0] == 'tt' else khu(t)[1], dong=dong[t], ham=len(py[t]['ham']) if t in py else len(js[t]['ten']),
+    # ---------- Lần theo từng chức năng ----------
+    vet = {t: d['vet'] for t, d in py.items()}
+    chay = {}
+    for t, d in py.items():
+        for c, p, dg, h, ai in d['duong']:
+            tt = khu(t)[0] == 'tt'
+            qua, b = ct_vet.lan_theo(t, h, vet, noi_nap, py, theo_ten, lambda u, x: (khu(u)[0] == 'tt', x) in chu_bang)
+            chay[f'{khu(t)[0]} {c} {p}'] = dict(tep=t, dong=dg, ai=ai, qua=qua, bang={('tt:' if tt else '') + x: k for x, k in b.items()})
+    ten_day = [(a, b) for a, b, k in day if k == 'ten']
+    man, chung = [], set()
+    for noi, menu, khai in (('loi', 'loi/web/js/khoi-dong.js', 'loi/crm/giao_dien.py'), ('tt', 'trung_tam/web/js/khoi-dong.js', 'trung_tam/tep.py')):
+        sau, ch = ct_vet.goi_sau(nguon.get(khai, ''))
+        chung |= ch
+        nhom = [r for k in ('NHOM_MAN', 'NHOM_QT', 'NHOM_ND') for r in ct_vet.chuoi_js(nguon.get(menu, ''), k)]
+        for r in ct_vet.cac_man({t: nguon[t] for t in js if (khu(t)[0] == 'tt') == (noi == 'tt')}, goi_js, ten_day, sau, {t: d['mo'] for t, d in js.items()}):
+            man.append(r | {'vung': khu(r['tep'])[0], 'nhom': 'Dùng chung nhiều màn' if r.get('chung') else next((n or 'Trung tâm' for n, ds in nhom if r['id'] in ds), 'Khác')})
+    tep = {t: dict(mo=(py.get(t) or js.get(t))['mo'], vung=khu(t)[0], lop='api' if t in py and py[t]['duong'] and khu(t)[1] == 'trong' and khu(t)[0] == 'tt' else khu(t)[1], dong=dong[t], ham=len(py[t]['ham']) if t in py else len(js[t]['ten']),
                    duong=len(py[t]['duong']) if t in py else 0) for t in dong}
     nhac = {n for t, d in py.items() for n in d['nhac'] if n != os.path.basename(t)[:-3]}
-    return dict(nhac=sorted(t for t in py if os.path.basename(t)[:-3] in nhac), tep=tep, day=[[*k, n] for k, n in sorted(day.items())], dau=sorted(muon), bang={('tt:' if a else '') + b: t for (a, b), t in chu_bang.items()},
-                duong=[[c, p, t, dg, goi[p]] for c, p, t, dg in duong], ham={t: d['ham'] for t, d in py.items()}, tai=sorted({x for d in js.values() for x in d['tai']}))
+    css = ct_thua.doc_kem(goc, ('.css',))
+    thua = ct_thua.tim({t: d['thua'] for t, d in py.items()}, {t: nguon[t] for t in js}, css, ct_thua.doc_kem(goc, ('.html', '.json')), {t: d['sach'] for t, d in js.items()})
+    return dict(thua=thua, chu=nhac & {b for _, b in chu_bang}, nhac=sorted(t for t in py if os.path.basename(t)[:-3] in nhac), tep=tep, day=[[*k, n] for k, n in sorted(day.items())], dau=sorted(muon), bang={('tt:' if a else '') + b: t for (a, b), t in chu_bang.items()},
+                duong=[[c, p, t, dg, goi[p]] for c, p, t, dg in duong], ham={t: d['ham'] for t, d in py.items()}, man=man, chung=sorted(chung), chay=chay, thu_tu=[n or 'Trung tâm' for k, m in (('NHOM_MAN', 'loi/web/js/khoi-dong.js'), ('NHOM_QT', 'trung_tam/web/js/khoi-dong.js'), ('NHOM_ND', 'trung_tam/web/js/khoi-dong.js')) for n, _ in ct_vet.chuoi_js(nguon.get(m, ''), k)])
 
 
 if __name__ == '__main__':

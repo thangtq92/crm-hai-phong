@@ -553,7 +553,7 @@
   "trung_tam/yc_anh.py": "f79b93c71b34",
   "trung_tam/web/js/yc-anh.js": "f5e61b0853bf",
   "trung_tam/web/js/viec-chung.js": "9da68e29766f",
-  "trung_tam/web/js/suc-khoe.js": "4a42ddcaeb48",
+  "trung_tam/web/js/suc-khoe.js": "71b164ef5517",
   "trung_tam/web/js/suc-khoe-viec.js": "50ca7622ce81",
   "trung_tam/web/js/golive.js": "5e6528e160c1",
   "trung_tam/web/js/len-ban.js": "c8aa28f21be0",
@@ -586,10 +586,10 @@
   "trung_tam/web/js/bao-mat.js": "d93b0b028104",
   "trung_tam/bat_thuong.py": "08ccf8a3a187",
   "loi/crm/dau_vet.py": "55f13719ba5e",
-  "trung_tam/cau_truc.py": "3d1a9bf0296f",
-  "trung_tam/ct_phan_tich.py": "0f6244cd4e37",
-  "trung_tam/web/js/cau-truc.js": "07c8e2d64cc4",
-  "trung_tam/web/js/cau-truc-tep.js": "e6dedb4d9035"
+  "trung_tam/cau_truc.py": "62cd3b3e2fa9",
+  "trung_tam/ct_phan_tich.py": "597762944235",
+  "trung_tam/web/js/cau-truc.js": "8025d4986e25",
+  "trung_tam/web/js/cau-truc-tep.js": "05994a7727af"
  },
  "tai-khoan-du-an": {
   "trung_tam/web/js/nhan-su.js": "c9beb0c4a9e0",

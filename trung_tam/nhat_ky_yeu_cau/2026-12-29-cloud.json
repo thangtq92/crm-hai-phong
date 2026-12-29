@@ -744,5 +744,101 @@
    }
   ],
   "ban": "3.93"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-cau-truc-du-an",
+  "luc": "2026-12-29T08:50",
+  "tt": "cho_len",
+  "hoi": "Cấu trúc mã phải xem theo dự án để theo dõi hệ thống làm, không phải liệt kê cho có.",
+  "ket_qua": "Thẻ Cấu trúc mã mở ra là Theo dự án: mỗi chức năng một dòng kèm số chạy thật, bấm vào là đường đi từ màn hình tới bảng dữ liệu.",
+  "loai_vd": "hieu",
+  "van_de": "Bản đầu chỉ đếm tệp theo lớp nên không trả lời được hệ thống đang làm gì.",
+  "giai_phap": "Lần đường đi theo từng hàm, rồi ghép với lượt gọi, lượt mở màn, lỗi đã có sẵn trong CRM.",
+  "tien_trinh": [
+   {
+    "ten": "Lần đường đi, ghép số chạy thật",
+    "luc": "2026-12-29T09:16"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/cau_truc_da.py"
+   }
+  ],
+  "ban": "3.93"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-goc-nhin-vai",
+  "luc": "2026-12-29T08:55",
+  "tt": "cho_len",
+  "hoi": "Phân tích mã thừa, chỗ tối ưu được, các API và module giao tiếp ra sao, tự tìm thêm góc phân tích cho dev, leader, BA, QA, QC, tester.",
+  "ket_qua": "Hơn 20 phép soi chia theo năm vai, cộng bảng nối giữa các mảng. Tìm ra 10 hàm thừa, 39 kiểu giao diện thừa, 47 tệp hỏi dữ liệu trong vòng lặp, chừng 100 đường API chưa có phép kiểm.",
+  "loai_vd": "kiem",
+  "van_de": "Lượt soi đầu báo thiếu phép kiểm gấp ba lần thật, vì phép kiểm gọi đường viết tắt.",
+  "giai_phap": "Lấy mẫu đối chiếu bằng tay rồi sửa cách soi. Thà bỏ sót còn hơn báo nhầm.",
+  "tien_trinh": [
+   {
+    "ten": "Viết phép soi, đối chiếu mẫu",
+    "luc": "2026-12-29T09:16"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/cau_truc_da.py"
+   }
+  ],
+  "ban": "3.93"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-khong-gian-5d",
+  "luc": "2026-12-29T09:05",
+  "tt": "cho_len",
+  "hoi": "Phải có hình 5D trực quan hóa, ba phân cảnh khác nhau.",
+  "ket_qua": "Thêm Không gian 5D: Thành phố mã, Dải ngân hà, Bốn tầng dữ liệu. Xoay, phóng, bấm vào từng vật; màu là tình trạng, hạt sáng là lượt gọi thật.",
+  "loai_vd": "gioi_han",
+  "van_de": "Dự án không dùng thư viện ngoài nên không có sẵn bộ vẽ ba chiều.",
+  "giai_phap": "Tự viết bộ vẽ nhỏ bằng phần ba chiều có sẵn của trình duyệt. Máy không có thì báo rõ.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng ba cảnh, thử máy tính và điện thoại",
+    "luc": "2026-12-29T09:16"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/cau_truc_da.py"
+   }
+  ],
+  "ban": "3.93"
  }
 ]
