@@ -19,10 +19,23 @@
 .pc-chang i.nay { background: color-mix(in srgb, var(--m) 45%, #fff); } .pc-chang.chay i.nay { position: relative; overflow: hidden; } .pc-chang.chay i.nay::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: var(--m); animation: pc-chay 1.6s ease-in-out infinite; } @keyframes pc-chay { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .pc-chang.xong { --m: #1c9a6c; } .pc-chang.xong b { color: #12694a; } .pc-chang.dung { --m: #7c8ba1; } .pc-chang.dung b { color: #4c5a70; } .pc-chang.xau i { background: #cf3a30; } .pc-chang.xau b { color: #a3221a; } .pc-chang.cho i { background: #e2a24f; } .pc-chang.cho b { color: #8f4a08; }
 
+/* Thông số nhanh khi rê chuột tới một biển */
+.pch-nhanh { position: absolute; z-index: 5; width: max-content; min-width: 190px; max-width: 280px; padding: 10px 13px; border-radius: 12px; color: #12233d; background: #fff; box-shadow: 0 8px 28px #0a162680; pointer-events: none; } .pch-nhanh[hidden] { display: none; }
+.pch-nhanh > b { display: block; font-size: 15px; overflow-wrap: anywhere; } .pch-nhanh p { margin: 2px 0 0; font-size: 13px; color: #8f4a08; } .pch-nhanh dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 18px; margin: 7px 0; font-size: 14px; } .pch-nhanh dt { color: #46566f; } .pch-nhanh dd { margin: 0; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; } .pch-nhanh dd.trong { font-weight: 400; color: #5b6f8c; } .pch-nhanh small { font-size: 12.5px; color: #55657f; }
+.pc-sb :is(.sb-xl, .sb-nhan):focus-visible { outline: 3px solid #ffd27a; outline-offset: 2px; }
+
+/* Hộp sự vụ của một biển */
+.pch h3 { margin: 18px 0 8px; font-size: 16px; } .pch h3 small { color: var(--chu-mo); font-weight: 500; } .pch .nhac { margin: 12px 0 0; }
+.pch-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; } .pch-so li > * { display: grid; align-content: start; gap: 2px; height: 100%; min-height: 44px; padding: 9px 12px; border-radius: 12px; color: inherit; text-decoration: none; background: var(--nen); } .pch-so b { font-size: 22px; line-height: 1.2; font-weight: 680; } .pch-so b.trong { font-size: 15px; line-height: 1.76; font-weight: 500; color: var(--chu-mo); } .pch-so span { font-size: 13.5px; color: var(--chu-mo); }
+.pch-so a:hover { box-shadow: inset 0 0 0 1.5px var(--chinh); } .pch-so a b { color: var(--chinh); }
+.pch-ds { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } .pch-ds li { --m: #9fb2ca; } .pch-ds li.do { --m: #cf3a30; } .pch-ds li.vang { --m: #e2852a; } .pch-ds li.xanh { --m: #1c9a6c; }
+.pch-ds li > * { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; min-height: 44px; padding: 8px 10px 8px 24px; border-radius: 10px; color: inherit; text-decoration: none; } .pch-ds li > ::before { content: ''; position: absolute; left: 8px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: var(--m); } .pch-ds a:hover { background: var(--chinh-nhat); }
+.pch-ds b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; overflow-wrap: anywhere; } .pch-ds a b { color: var(--chinh); } .pch-ds small { grid-column: 1; color: var(--chu-mo); overflow-wrap: anywhere; } .pch-ds time { grid-area: 1 / 2; font-size: 13px; line-height: 1.75; color: var(--chu-mo); white-space: nowrap; } .pch-het { margin-top: 14px; }
+
 @media (max-width: 860px) {
   .pc-bang.bang.the tbody tr { grid-auto-flow: dense; } .pc-loc { gap: 8px; margin-top: 14px; } .pc-loc h2 { flex: 1 1 60%; } .pc-loc [data-so-luong] { order: 0; } .pc-loc span { order: 1; flex: 1 1 40%; min-width: 0; } .pc-loc select { width: 100%; max-width: none; min-height: 44px; } .pc-loc .nut { order: 2; min-height: 44px; }
   .pc-chang span { flex: 1; width: auto; } .pc-ghi { max-width: none; } .pc-phien { min-height: 32px; } .pc-hd .nut { width: 100%; min-height: 44px; }
-  .pc-sb .sb-dau { max-width: none; }
+  .pc-sb .sb-dau { max-width: none; } .pch-so { grid-template-columns: 1fr 1fr; } .pch-het { width: 100%; min-height: 44px; }
 }
 @media (max-width: 700px) { .pc-sb .pc-tu { max-width: min(118px, var(--tu, 118px)); } .pc-sb .pc-tu b { font-size: 12.5px; } .pc-sb .pc-tu small { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .pc-chang.chay i.nay::after { animation: none; inset: 0 50% 0 0; } }

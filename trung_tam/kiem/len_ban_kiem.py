@@ -67,6 +67,24 @@ with May(8743) as m:
     kt('đứt ngang từ lâu thì không khóa nút mãi', not q.get(D)[1]['lam']['dang'])
     may_ghi(chay='hong', ket='Không lên được', moi=None)
     kt('lần trước hỏng: màn nhận được lý do', q.get(D)[1]['lam']['ket'] == 'Không lên được')
+    # ---------- Kiểm tra bản mới ngay ----------
+    gio = lambda giay=0: (dt.datetime.now() + dt.timedelta(seconds=giay)).isoformat(timespec='seconds')  # noqa: E731
+    kiem = lambda n=q: n.post(D, {'viec': 'xem'})  # noqa: E731
+    may_ghi(luc=gio(-60), dang_kiem=3)
+    kt('kiểm bản mới: người khác không bấm được', (kiem(m.nguoi('a'))[0], kiem(m.nguoi('hr'))[0]) == (403, 403) and not os.listdir(yc) and q.get(D)[1]['kiem_ngay'] == '')
+    r = kiem()
+    kt('bấm một lần, không cần mật khẩu: máy chủ nhận đúng một yêu cầu, màn không báo nhầm là đang đổi bản', r[0] == 200 and os.listdir(yc) == ['xem.json'] and json.load(open(os.path.join(yc, 'xem.json'), encoding='utf-8'))['viec'] == 'xem' and (q.get(D)[1]['kiem_ngay'], q.get(D)[1]['lam']['dang']) == ('dang', False), r)
+    kt('bấm dồn: từ chối, không thêm yêu cầu', [kiem()[0] for _ in range(3)] == [409] * 3 and len(os.listdir(yc)) == 1)
+    os.remove(os.path.join(yc, 'xem.json'))
+    kt('máy chủ nhận rồi nhưng chưa soi xong thì vẫn là đang kiểm', q.get(D)[1]['kiem_ngay'] == 'dang')
+    may_ghi(luc=gio(1), xem_luc=gio(1), dang_kiem=0, moi=None)
+    r = q.get(D)[1]
+    kt('soi xong: báo xong, có giờ kiểm', r['kiem_ngay'] == 'xong' and r['xem_luc'] and r['moi'] is None, r)
+    r = kiem()
+    kt('vừa kiểm xong mà bấm tiếp: bắt chờ, nói rõ mấy giây', r[0] == 429 and 'giây' in r[1]['loi'] and not os.listdir(yc), r)
+    may_ghi(chay='dang', viec='len', bat_dau=dt.datetime.now().isoformat())
+    kt('đang đổi bản thì không kiểm chen vào', kiem()[0] == 409 and not os.listdir(yc))
+    may_ghi(chay='hong', ket='Không lên được', moi=None)
     kt('quay lại: đúng bản đang cất thì nhận', gui(viec='quay', ma=B)[0] == 409 and gui(viec='quay', ma=C)[0] == 200)
     # ---------- Báo tin ----------
     sys.path.insert(0, GOC)

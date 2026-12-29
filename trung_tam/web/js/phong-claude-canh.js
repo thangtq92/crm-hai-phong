@@ -12,7 +12,7 @@ const pcCach = s => s == null ? '' : s < 60 ? 'vừa xong' : s < 3600 ? `${Math.
 const pcLuc = (d, l) => l.slice(0, 10) === d.luc.slice(0, 10) ? l.slice(11, 16) : fmt.gio(l);
 const pcIm = d => !d.bao_luc ? 'Claude chưa báo gì về' : d.cu ? `Claude chưa báo về từ ${pcLuc(d, d.bao_luc)}` : '';
 
-/* bam(viec, giá trị): 'phien' | 'buoc' | 'tat_ca' | 'yeu_cau' | 'golive' | 'cho' */
+/* bam(viec, giá trị): 'phien' | 'buoc' | 'tat_ca' | 'may_chu' | 'cho'. Bấm một vật hay biển thì mở hộp sự vụ ở phong-claude-hop.js */
 const pcCanh = (host, bam) => {
   const it = matchMedia('(prefers-reduced-motion: reduce)'), chu = (n, s) => { s = String(s); if (n && n.textContent !== s) n.textContent = s; };
   const el = document.createElement('section'); el.className = 'sb pc-sb'; el.dataset.khongPhong = ''; el.dataset.phongCa = ''; el.setAttribute('aria-label', 'Phòng làm việc của Claude');
@@ -24,9 +24,13 @@ const pcCanh = (host, bam) => {
   const ve_ = SaBanVe($('.sb-dong', el), $('.sb-tinh', el), $('.sb-quang', el), ok => { ban.classList.toggle('co-nen', ok); ban.classList.toggle('hong', !ok); if (d) xep(); });
   const so_ = SaBanSo($('.sb-phai', el), { chu, cach: pcCach, it, giay: String, o: [['chay', 'Đang chạy'], ['xong', 'Xong 24 giờ'], ['dat', 'Kiểm đạt'], ['cho', 'Chờ bạn']] }); ve_.canh(SaBanCanh.nay()); SaBanCanh.gan(ban, ve_.canh);
 
+  const hop = pcHop(ban, () => ({ d, mat }), bam);
+
   /* ---------- Từ số máy chủ ra các vật trong phòng ---------- */
   const dung = () => {
     const im = !!pcIm(d), hep = ban.clientWidth < 640, c = d.chang, s = d.may_chu, y = c.yeu_cau, g = c.golive, L = d.luong, la = pcDangChay(d), chay = im ? [] : L.filter(la), dem = b => chay.filter(l => l.buoc === b).length;
+    /* Biển không có việc đang chạy thì hiện số của 24 giờ qua, không để trống */
+    const B = (m, k) => d.bien[m].find(x => x.k === k)?.so, H24 = (n, chu) => n == null ? 'Chưa có tin' : hep ? `${n} / 24 giờ` : `${fmt.so(n)} ${chu} trong 24 giờ`, choKiem = B('api', 'cho_kiem'), choLen = B('kho', 'cho_len');
     const toi = hep ? 3 : 7, ds = [...d.phien].sort((a, b) => b.chay - a.chay || (b.luc || '').localeCompare(a.luc || '')), dau = ds.length > toi ? ds.slice(0, toi - 1) : ds, ngan = hep || ban.clientWidth / Math.min(toi, ds.length || 1) < 180, con = ds.slice(dau.length);
     const tu = (ma, ten, ps) => {
       const cua = L.filter(l => ps.some(p => p.ma === l.phien)), n = ps.reduce((a, p) => a + p.chay, 0), x = ps.reduce((a, p) => a + p.xong, 0), hong = cua.some(l => l.buoc === 'loi') || ps.some(p => p.tt === 'loi');
@@ -38,10 +42,10 @@ const pcCanh = (host, bam) => {
     return [
       { k: 'may', loai: 'may', ten: 'Claude', muc: im ? 'tat' : 'tot', phut: im ? 0 : t.dang_lam, dong: im ? 'Chưa có tin mới' : t.dang_lam ? `${fmt.so(t.dang_lam)} luồng đang chạy` : 'Đang nghỉ', vong: [dem('doc') + dem('viet'), dem('kiem') + dem('day'), L.filter(l => PC_XONG(l.buoc)).length].map(n => ({ so: im ? 0 : n / tong * 100, muc: 'tot' })) },
       ...dau.map(p => tu(p.ma, p.ten, [p])), ...(con.length ? [tu('', `${con.length} phiên khác`, con)] : []),
-      { k: 'nguoi', loai: 'nguoi', ten: hep ? 'Yêu cầu' : 'Yêu cầu của bạn', muc: 'tot', so: y.moi + y.duyet, phut: y.gap, sang: y.moi + y.duyet > 0, dong: y.moi || y.duyet ? hep ? `${y.moi} mới` : `${y.moi} mới, ${y.duyet} đã duyệt` : 'Không còn việc chờ', xl: ['chep', 'Nhận việc', y.gap ? `${y.gap} việc gấp` : y.duyet ? `${y.duyet} việc xếp hàng` : 'Chưa có việc mới'] },
-      { k: 'api', loai: 'api', ten: hep ? 'Kiểm' : 'Kiểm trên GitHub', muc: im ? 'tat' : kHong ? 'nguy' : 'tot', goi: kHong, sang: kDang > 0 || kHong, phut: kDang * 12, he: [...Array(Math.min(2, c.kiem.hong)).fill('nguy'), ...Array(Math.min(2, kDang)).fill('canh'), ...Array(Math.min(4, c.kiem.dat)).fill('tot')].slice(0, 6), dong: im ? 'Chưa có tin mới' : hep ? `${c.kiem.dat} đạt` : `${c.kiem.dat} đạt, ${c.kiem.hong} hỏng`, xl: ['xong', 'Kiểm', im ? 'Chưa rõ' : kHong ? `${c.kiem.hong} lần hỏng` : kDang ? `${kDang} đang kiểm` : 'Đang trống'] },
-      { k: 'kho', loai: 'kho', ten: 'Ghép mã', muc: im ? 'tat' : 'tot', sang: ghep > 0 || vuaGhep, phut: ghep * 12, dong: im ? 'Chưa có tin mới' : c.ghep.ban ? hep ? `Bản ${c.ghep.ban}` : `${c.ghep.so} phần, bản ${c.ghep.ban}` : `${c.ghep.so} phần`, xl: ['hop', 'Ghép', im ? 'Chưa rõ' : ghep ? hep ? `${ghep} đang soát` : `${ghep} phần đang soát` : vuaGhep ? 'Vừa ghép xong' : 'Đang trống'] },
-      { k: 'sao', loai: 'sao', ten: 'Golive', muc: mGo, goi: mGo !== 'tot', sang: g.tt !== 'yen', phut: g.tt === 'dang_len' ? 60 : 12, tang, dong: g.ban ? `Bản ${g.ban}${hep ? '' : ' đang chạy'}` : 'Chưa rõ bản', viec: g.tt === 'cho_duyet' ? `${g.cho ? `Bản ${g.cho} ` : ''}chờ duyệt` : g.tt === 'vuong' ? 'Đang vướng' : '', xl: ['len', hep ? 'Lên trang' : 'Lên trang chính', { cho_duyet: 'Chờ bạn duyệt', dang_len: `Đang lên${g.cho ? ` bản ${g.cho}` : ''}`, vuong: 'Chưa lên được' }[g.tt] || (g.luc ? pcCach(pcGiay(d.luc, g.luc)) : 'Đang yên')] },
+      { k: 'nguoi', loai: 'nguoi', ten: hep ? 'Yêu cầu' : 'Yêu cầu của bạn', muc: 'tot', so: y.moi + y.duyet, phut: y.gap, sang: y.moi + y.duyet > 0, dong: y.moi || y.duyet ? hep ? `${y.moi} mới` : `${y.moi} mới, ${y.duyet} đã duyệt` : 'Không còn việc chờ', xl: ['chep', 'Nhận việc', y.gap ? `${y.gap} việc gấp` : y.moi + y.duyet ? `${y.moi + y.duyet} việc đang chờ` : H24(B('nguoi', 'nhan'), 'việc')] },
+      { k: 'api', loai: 'api', ten: hep ? 'Kiểm' : 'Kiểm trên GitHub', muc: im ? 'tat' : kHong ? 'nguy' : 'tot', goi: kHong, sang: kDang > 0 || kHong, phut: kDang * 12, he: [...Array(Math.min(2, c.kiem.hong)).fill('nguy'), ...Array(Math.min(2, kDang)).fill('canh'), ...Array(Math.min(4, c.kiem.dat)).fill('tot')].slice(0, 6), dong: im ? 'Chưa có tin mới' : hep ? `${c.kiem.dat} đạt` : `${c.kiem.dat} đạt, ${c.kiem.hong} hỏng`, xl: ['xong', 'Kiểm', !im && kHong ? `${c.kiem.hong} lần hỏng` : !im && kDang ? `${kDang} đang kiểm` : choKiem ? hep ? `${choKiem} chờ kiểm` : `${choKiem} lần sửa chờ kiểm` : H24(B('api', 'lan'), 'lần')] },
+      { k: 'kho', loai: 'kho', ten: 'Ghép mã', muc: im ? 'tat' : 'tot', sang: ghep > 0 || vuaGhep, phut: ghep * 12, dong: im ? 'Chưa có tin mới' : c.ghep.ban ? hep ? `Bản ${c.ghep.ban}` : `${c.ghep.so} phần, bản ${c.ghep.ban}` : `${c.ghep.so} phần`, xl: ['hop', 'Ghép', ghep ? hep ? `${ghep} đang soát` : `${ghep} phần đang soát` : choLen ? hep ? `${choLen} chờ lên` : `${choLen} lần sửa chờ lên` : H24(B('kho', 'moi'), 'phần')] },
+      { k: 'sao', loai: 'sao', ten: 'Golive', muc: mGo, goi: mGo !== 'tot', sang: g.tt !== 'yen', phut: g.tt === 'dang_len' ? 60 : 12, tang, dong: g.ban ? `Bản ${g.ban}${hep ? '' : ' đang chạy'}` : 'Chưa rõ bản', viec: g.tt === 'cho_duyet' ? `${g.cho ? `Bản ${g.cho} ` : ''}chờ duyệt` : g.tt === 'vuong' ? 'Đang vướng' : '', xl: ['len', hep ? 'Lên trang' : 'Lên trang chính', { cho_duyet: hep ? '1 chờ duyệt' : '1 bản chờ duyệt', dang_len: `Đang lên${g.cho ? ` bản ${g.cho}` : ''}`, vuong: 'Chưa lên được' }[g.tt] || H24(B('sao', 'ngay'), 'bản')] },
       ...(s ? [{ k: 'ai', loai: 'ai', ten: hep ? 'Máy chủ' : 'Máy chủ CRM', muc: s.muc, goi: s.canh_bao > 0, sang: s.phut > 0, phut: s.phut, den: s.noi, dong: `${fmt.so(s.phut)} lượt/phút${s.nguoi == null ? '' : `, ${s.nguoi} người dùng`}`, viec: s.canh_bao ? `${s.canh_bao} cảnh báo` : '', man: [['Lượt', fmt.so(s.phut), 'tot'], ['Người', String(s.nguoi ?? '–'), 'xanh'], ['Báo', String(s.canh_bao), 'nguy']] }] : []),
     ].map(o => mat ? { ...o, muc: 'tat', goi: false, viec: '' } : o);
   };
@@ -64,13 +68,14 @@ const pcCanh = (host, bam) => {
   const veChu = () => {
     const khoa = nut.map(o => o.k).join();
     if (ban.dataset.khoa !== khoa) {
-      ban.dataset.khoa = khoa; ve($('.sb-nhan-ds', ban), nut.map(o => html`<button type="button" class="sb-nhan" data-k="${o.k}"><b><span></span></b><small class="so"></small><em></em></button>`));
-      ve($('.sb-xl-ds', ban), nut.filter(o => o.xl).map(o => html`<button type="button" data-xl="${o.k}"><i>${icon(o.xl[0])}</i><b></b><small class="so"></small><u></u></button>`));
+      ban.dataset.khoa = khoa; ve($('.sb-nhan-ds', ban), nut.map(o => html`<button type="button" class="sb-nhan" data-k="${o.k}" ${o.k === 'ai' ? '' : html`aria-haspopup="dialog"`}><b><span></span></b><small class="so"></small><em></em></button>`));
+      ve($('.sb-xl-ds', ban), nut.filter(o => o.xl).map(o => html`<button type="button" data-xl="${o.k}" aria-haspopup="dialog"><i>${icon(o.xl[0])}</i><b></b><small class="so"></small><u></u></button>`));
     }
     for (const o of nut) {
-      const e = $(`[data-k="${CSS.escape(o.k)}"]`, ban), x = o.xl && $(`[data-xl="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.loai === 'du_an' ? ' pc-tu' : ''}`; e.title = o.ten; chu($('b span', e), o.ten); chu($('small', e), mat ? 'Chưa rõ' : o.dong); chu($('em', e), o.viec || ''); $('em', e).hidden = !o.viec;
+      const e = $(`[data-k="${CSS.escape(o.k)}"]`, ban), x = o.xl && $(`[data-xl="${o.k}"]`, ban); e.className = `sb-nhan ${o.muc}${o.loai === 'du_an' ? ' pc-tu' : ''}`; chu($('b span', e), o.ten); chu($('small', e), mat ? 'Chưa rõ' : o.dong); chu($('em', e), o.viec || ''); $('em', e).hidden = !o.viec;
       if (x) { x.className = `sb-xl ${o.muc}${o.sang && o.muc !== 'tat' ? ' chay' : ''}`; chu($('b', x), o.xl[1]); chu($('small', x), mat ? 'Chưa rõ' : o.xl[2]); }
     }
+    hop.lai();
     const [m, a, b] = ketLuan(), h = $('.sb-dau', ban), t = d.tom, im = mat || !!pcIm(d), n = $('.sb-nhip', ban), k = d.chang.kiem, soKiem = k.dat + k.hong;
     if (h.dataset.m !== m) { h.dataset.m = m; h.className = `sb-dau ${m}`; ve($('i', h), icon({ tot: 'xong', tat: 'dong_ho' }[m] || 'canh')); } chu($('h2', h), a); chu($('p', h), b);
     n.className = `sb-nhip ${im || !t.dang_lam ? 'yen' : 'chay'}`; so_.so($('b', n), im ? null : t.dang_lam); chu($('span', n), im ? 'Chưa có tin mới' : t.phien ? `${t.phien} phiên đang mở` : 'Không có phiên nào mở');
@@ -100,10 +105,11 @@ const pcCanh = (host, bam) => {
   new IntersectionObserver(ds => { thay = ds.at(-1).isIntersecting; chay(); }).observe(ban);
   new ResizeObserver(() => { if (d) { nut = dung(); veChu(); xep(); } else if (ban.clientWidth) ve_.co(ban.clientWidth, $('canvas', ban).clientHeight); }).observe(ban);
 
-  const mo = k => k.startsWith('p-') ? bam('phien', k.slice(2)) : { nguoi: () => bam('yeu_cau'), sao: () => bam('golive'), ai: () => bam('may_chu'), api: () => bam('buoc', 'kiem'), kho: () => bam('buoc', 'ghep') }[k]?.() ?? (k === 'may' && bam('tat_ca'));
-  on(el, 'click', '[data-k], [data-xl]', b => mo(b.dataset.k || b.dataset.xl)); on(el, 'click', '[data-cx]', b => { const x = d.can_xem[+b.dataset.cx], u = x?.dich || ''; if (u === '#phong-claude') return bam('buoc', x.muc === 'do' ? 'loi' : 'cho'); if (/^(#|\/(?![/\\]))/.test(u)) u[0] === '#' ? location.hash = u : App.roi(u); });
+  on(el, 'click', '[data-k], [data-xl]', b => hop.mo(b.dataset.k || b.dataset.xl, b)); on(el, 'click', '[data-cx]', b => { const x = d.can_xem[+b.dataset.cx], u = x?.dich || ''; if (u === '#phong-claude') return bam('buoc', x.muc === 'do' ? 'loi' : 'cho'); if (/^(#|\/(?![/\\]))/.test(u)) u[0] === '#' ? location.hash = u : App.roi(u); });
   on(el, 'click', '[data-dh]', b => ({ chay: () => bam('buoc', 'chay'), xong: () => bam('buoc', 'xong'), dat: () => bam('buoc', 'kiem'), cho: () => bam('cho') })[b.dataset.dh]());
   const o_ = e => { const r = $('canvas', ban).getBoundingClientRect(); return e.target === ban || e.target.matches('.sb-nhan-ds, .sb-xl-ds') ? ve_.trung(e.clientX - r.left, e.clientY - r.top) : ''; };
-  ban.addEventListener('click', e => { const k = o_(e); if (k) mo(k); }); ban.addEventListener('pointermove', e => { ban.style.cursor = o_(e) ? 'pointer' : ''; });
+  ban.addEventListener('click', e => { const k = o_(e); if (k) hop.mo(k); });
+  /* Ngón tay chạm thì mở hộp luôn, chỉ chuột mới có thông số nhanh */
+  ban.addEventListener('pointermove', e => { const b = e.target.closest('[data-k], [data-xl]'), k = b ? b.dataset.k || b.dataset.xl : o_(e); ban.style.cursor = k ? 'pointer' : ''; if (e.pointerType !== 'touch') k ? hop.ro(k, b) : hop.an(); });
   return { dat(moi, mat_ = false) { d = moi; mat = mat_; nut = dung(); veChu(); xep(); if (!mat) tha(); chay(); }, chay };
 };

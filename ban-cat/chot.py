@@ -104,6 +104,7 @@ bo_kiem.append(('Hỏi thăm giữ kín người trả lời', B, r'trung_tam\ki
 bo_kiem.append(('Duyệt việc', B, r'trung_tam\kiem\yc_duyet_kiem.py', [], 0))
 bo_kiem.append(('Khóa xem từ xa', B, r'trung_tam\kiem\xem_tu_xa_kiem.py', [], 0))
 bo_kiem.append(('Phòng Claude', B, r'trung_tam\kiem\phong_claude_kiem.py', [], 0))
+bo_kiem.append(('Biển và sự vụ ở Phòng Claude', B, r'trung_tam\kiem\phong_viec_kiem.py', [], 0))
 bo_kiem.append(('Claude báo tiến độ', B, r'trung_tam\kiem\claude_nhip_kiem.py', [], 0))
 bo_kiem.append(('Ảnh trong Sổ yêu cầu', B, r'trung_tam\kiem\yc_anh_kiem.py', [], 0))
 bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f, t in (('tro_ly', 'bật tắt, ca làm'), ('tro_ly_nhac', 'nhắc giữa chiều'), ('tro_ly_bao_cao', 'báo cáo cuối ngày'), ('tro_ly_hoi', 'hỏi cách dùng'))]

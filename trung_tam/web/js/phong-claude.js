@@ -1,6 +1,6 @@
 'use strict';
 /* Màn Phòng Claude: mở ra là thấy Claude đang làm gì, việc nào tới bước nào, cái gì chờ mình, bản nào sắp lên. Số lấy từ /tt/api/phong-claude (phong_claude.py).
-   Cảnh ở phong-claude-canh.js, bảng luồng ở phong-claude-bang.js. Hỏi lại 15 giây một lần, thẻ trình duyệt bị ẩn thì nghỉ. */
+   Cảnh ở phong-claude-canh.js, hộp sự vụ của từng biển ở phong-claude-hop.js, bảng luồng ở phong-claude-bang.js. Hỏi lại 15 giây một lần, thẻ trình duyệt bị ẩn thì nghỉ. */
 const PC = '/tt/api/phong-claude', PC_NHIP = 15000;
 const PC_KHOA = { D: PC + '/khoa', ten: 'Khóa báo tiến độ', mo: 'Để Claude báo việc đang làm về màn này', tao: 'Claude dùng khóa này để báo tiến độ về đây. Khóa chỉ ghi được tiến độ, không đọc và không sửa được gì khác.', bo: 'Claude không báo tiến độ về đây được nữa.' };
 let _pcTai = null;
@@ -10,7 +10,7 @@ const pcTai = () => _pcTai ||= Promise.all([$('link[href^="/tt/css/sa-ban.css"]'
 
 App.page('phong-claude', {
   ten: 'Phòng Claude', icon: 'may',
-  async render(el) {
+  async render(el, q) {
     let [d, co] = await Promise.all([api._goi(PC), pcTai()]), hen = 0, dangHoi = false, mat = false, luc = Date.now(), daHien = false, coKhoa = null;
     ve(el, html`<div class="dau"><div><h1>Phòng Claude</h1><p data-luc></p></div><button type="button" class="nut-icon" data-lai aria-label="Lấy số mới" title="Lấy số mới">${icon('lap')}</button></div>
       <div data-im></div><div data-canh>${co ? '' : html`<p class="mo">Chưa tải được hình phòng máy. Bảng bên dưới vẫn đủ số.</p>`}</div><section class="pc-o-bang" data-bang-luong></section><div data-o-khoa></div>`);
@@ -34,6 +34,6 @@ App.page('phong-claude', {
     const don = () => { clearTimeout(hen); clearInterval(dem); document.removeEventListener('visibilitychange', thay); };
     document.addEventListener('visibilitychange', thay); hen = setTimeout(hoi, PC_NHIP); setTimeout(() => { daHien = true; }, 3000);
     on(el, 'click', '[data-lai]', b => App.lam(b, hoi)); on(el, 'click', '[data-tao-khoa]', () => { const n = $('[data-o-khoa] [data-tao]', el); n ? n.click() : App.toast('Chưa lấy được phần khóa, tải lại trang rồi thử lại', 'loi'); });
-    ve_();
+    ve_(); if (q.phien && d.phien.some(p => p.ma === q.phien)) moNgay(el, () => bang.loc({ phien: q.phien }));
   },
 });

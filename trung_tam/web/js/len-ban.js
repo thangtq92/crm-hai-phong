@@ -1,7 +1,7 @@
 'use strict';
 /* Duyệt đưa bản mới lên: dải ở đầu thẻ Lịch sử Golive (golive.js gọi). Máy chủ tự kiểm lại rồi mới đổi bản */
 const veLenBan = async kh => {
-  const D = '/tt/api/len-ban'; let S, hen = 0;
+  const D = '/tt/api/len-ban'; let S, hen = 0, rinh = 0;
   const oMk = () => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn đang duyệt' });
   const ghiChu = s => s.split('\n').filter(d => d.trim()).map(d => { const t = d.replace(/^[-*]\s+/, '').replace(/`/g, ''), m = t.match(/^\*\*(.+?)\*\*$/); return m ? html`<h3>${m[1]}</h3>` : html`<p>${t.replace(/\*\*/g, '')}</p>`; });
   const gui = async (viec, ma, f) => { await api.post(D, { viec, ma, cu: S.dang, mat_khau: f.mat_khau }); App.toast('Đã gửi máy chủ, CRM sẽ ngắt khoảng nửa phút'); S.lam = { ...S.lam, dang: true, viec }; ve_(); theo(); };
@@ -24,20 +24,31 @@ const veLenBan = async kh => {
     const l = S.lam, m = S.moi, yen = !l.dang && !m && !S.vuong && !S.dang_kiem && !S.loi && l.chay !== 'hong' && !l.canh.length;
     if (yen && an) return ve(kh, gon(`Đang ở bản mới nhất, tự đưa lên đang ${S.tu ? 'bật' : 'tắt'}`));
     const chu = l.dang ? ['dong_ho', l.viec === 'quay' ? 'Đang quay lại bản trước' : 'Đang đưa bản mới lên', 'CRM ngắt khoảng nửa phút rồi tự nối lại'] : m ? ['len', S.tu && !m.hoi ? `Bản ${m.so} sắp tự lên` : `Bản ${m.so} chờ bạn duyệt`, S.tu && m.hoi ? `${m.tom}. Phải hỏi vì: ${m.hoi}` : m.tom]
-      : S.vuong ? ['canh', 'Bản mới chưa lên được', S.vuong] : S.dang_kiem ? ['dong_ho', 'Đang kiểm bản mới', `${S.dang_kiem} lần sửa chưa kiểm xong`] : ['xong', 'Đang ở bản mới nhất', S.xem_luc ? `Xem lúc ${S.xem_luc.slice(11, 16)}` : ''];
-    ve(kh, html`<section class="khoi lb-dai ${m && !l.dang ? 'co' : ''}" aria-live="polite">${icon(chu[0])}<div><b>${chu[1]}</b><small>${chu[2]}</small></div>
-      <span class="lb-nut"><button type="button" class="nut" data-tu aria-pressed="${String(!!S.tu)}">${{ tat: 'Bật tự đưa lên', thuong: 'Tự đưa lên: đang bật', het: 'Tự đưa lên: tất cả' }[muc()]}</button>${S.truoc && !l.dang ? html`<button type="button" class="nut" data-quay>Quay lại bản trước</button>` : ''}${m && !l.dang ? html`<button type="button" class="nut chinh" data-duyet>Xem và duyệt</button>` : ''}</span>${yen ? nutAn : ''}</section>
+      : S.vuong ? ['canh', 'Bản mới chưa lên được', S.vuong] : S.dang_kiem ? ['dong_ho', 'GitHub đang kiểm bản mới', `${S.dang_kiem} lần sửa chưa kiểm xong`] : ['xong', 'Đang ở bản mới nhất', ''], tim = S.kiem_ngay === 'dang';
+    const luc = l.dang ? '' : tim ? 'Đang hỏi GitHub' : S.xem_luc ? `Kiểm lúc ${S.xem_luc.slice(0, 10) === homNay() ? S.xem_luc.slice(11, 16) : fmt.gio(S.xem_luc)}` : '';
+    ve(kh, html`<section class="khoi lb-dai ${m && !l.dang ? 'co' : ''}" aria-live="polite">${icon(chu[0])}<div><b>${chu[1]}</b><small>${chu[2]}${chu[2] && luc ? '. ' : ''}${luc}</small></div>
+      <span class="lb-nut">${l.dang ? '' : html`<button type="button" class="nut" data-kiem ${tim ? 'disabled' : ''}>${icon('lap')}<span>${tim ? 'Đang kiểm tra' : 'Kiểm tra bản mới'}</span></button>`}<button type="button" class="nut" data-tu aria-pressed="${String(!!S.tu)}">${{ tat: 'Bật tự đưa lên', thuong: 'Tự đưa lên: đang bật', het: 'Tự đưa lên: tất cả' }[muc()]}</button>${S.truoc && !l.dang ? html`<button type="button" class="nut" data-quay>Quay lại bản trước</button>` : ''}${m && !l.dang ? html`<button type="button" class="nut chinh" data-duyet>Xem và duyệt</button>` : ''}</span>${yen ? nutAn : ''}</section>
       ${S.loi ? html`<p class="nhac vang">${icon('canh')}<span>${S.loi}. Máy chủ tự thử lại sau 3 phút.</span></p>` : ''}
       ${!l.dang && l.chay === 'hong' ? html`<p class="nhac vang">${icon('canh')}<span>Lần gần nhất: ${l.ket}</span></p>` : ''}${!l.dang ? l.canh.map(c => html`<p class="nhac vang">${icon('canh')}<span>${c}</span></p>`) : ''}`);
   };
-  /* Đang đổi bản thì CRM tắt nửa phút: hỏi hỏng là bình thường, hỏi tiếp tới khi có kết quả */
+  /* Nhờ máy chủ hỏi GitHub ngay. Trả lời xong thì báo kết quả tại chỗ */
+  const ketQua = () => S.kiem_ngay === 'im' ? ['Máy chủ chưa trả lời, lát nữa thử lại', 'loi'] : S.loi ? [S.loi, 'loi'] : S.moi ? [`Có bản mới ${S.moi.so}`] : S.vuong ? ['Có bản mới nhưng chưa lên được', 'loi'] : S.dang_kiem ? [`Có ${fmt.so(S.dang_kiem)} lần sửa mới, GitHub đang kiểm`] : ['Không có bản mới'];
+  const choKiem = () => { clearTimeout(hen); hen = setTimeout(async () => {
+    if (!kh.isConnected) return;
+    try { S = await api.get(D); } catch { return choKiem(); }
+    ve_(); if (S.kiem_ngay === 'dang') return choKiem();
+    App.toast(...ketQua()); if (S.lam?.dang) theo(); else if (S.tu && S.moi && !S.moi.hoi) { rinh = 8; theo(); }
+  }, 2000); };
+  const kiem = b => App.lam(b, async () => { await api.post(D, { viec: 'xem' }); S.kiem_ngay = 'dang'; ve_(); choKiem(); });
+  /* rinh: bản vừa thấy sắp tự lên, hỏi thêm vài lượt để kịp hiện lúc máy chủ bắt đầu đổi bản.
+     Đang đổi bản thì CRM tắt nửa phút: hỏi hỏng là bình thường, hỏi tiếp tới khi có kết quả */
   const theo = () => { clearTimeout(hen); hen = setTimeout(async () => {
     if (!kh.isConnected) return;
     try { S = await api.get(D); } catch { return theo(); }
-    ve_(); if (S.lam?.dang) return theo();
+    ve_(); if (S.lam?.dang) { rinh = 0; return theo(); } if (rinh) return --rinh && theo();
     App.toast(S.lam.ket || 'Máy chủ chưa nhận được yêu cầu', S.lam.chay === 'xong' ? '' : 'loi'); if (S.lam.chay === 'xong') App.lamMoi();
   }, 4000); };
   try { S = await api.get(D); } catch { return; }
-  ve_(); if (S.lam?.dang) theo();
-  on(kh, 'click', '[data-duyet]', duyet); on(kh, 'click', '[data-quay]', quay); on(kh, 'click', '[data-tu]', tu); on(kh, 'click', '[data-lb-gon]', b => { nho.dat('lb-an', b.dataset.lbGon); ve_(); });
+  ve_(); if (S.lam?.dang) theo(); else if (S.kiem_ngay === 'dang') choKiem();
+  on(kh, 'click', '[data-kiem]', kiem); on(kh, 'click', '[data-duyet]', duyet); on(kh, 'click', '[data-quay]', quay); on(kh, 'click', '[data-tu]', tu); on(kh, 'click', '[data-lb-gon]', b => { nho.dat('lb-an', b.dataset.lbGon); ve_(); });
 };

@@ -134,7 +134,7 @@ def _ngay(v, ten):
 
 @route('GET', '/tt/api/so-yeu-cau', vai=('chu',))
 def xem(x):
-    """?tu=&den=&kieu=&nguon=&tt=&nhom=&loai_vd=&tim=&trang=&moi= -> {ds, tong, trang, moi, tk, ten}. """
+    """?tu=&den=&kieu=&nguon=&tt=&nhom=&loai_vd=&tim=&ma=&trang=&moi= -> {ds, tong, trang, moi, tk, ten}. ma: chỉ lấy đúng dòng đó, bỏ qua các bộ lọc khác. """
     if not duoc_xem(x.user):
         raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
     tu, den = _ngay(x.q.get('tu'), 'Từ ngày'), _ngay(x.q.get('den'), 'Đến ngày')
@@ -143,7 +143,8 @@ def xem(x):
     if trang < 1 or not 1 <= moi <= MOI_TOI_DA:
         raise Loi('Trang hoặc số dòng chưa đúng')
     ky = [da_len(d) for d in doc() if (not tu or d['luc'][:10] >= tu) and (not den or d['luc'][:10] <= den)]
-    ds = loc(ky, q)
+    ma = chuoi(x.q.get('ma') or '', 40)
+    ds = [d for d in map(da_len, doc()) if d['id'] == ma] if ma else loc(ky, q)
     from . import yc_anh  # tệp đó dùng lại quyền xem ở đây
     trang_nay = ds[(trang - 1) * moi:trang * moi]
     anh = yc_anh.cho_so(trang_nay)

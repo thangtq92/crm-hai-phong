@@ -27,5 +27,7 @@ const veGolive = async (el, q) => {
   veO(); veBang();
   $('[data-tim]', el).addEventListener('input', tre(e => { tim = boDau(e.target.value.trim()); veBang(); }, 200));
   on(el, 'click', '[data-loai]', b => { loai = b.dataset.loai; veO(); veBang(); });
-  on(el, 'click', '[data-mo]', n => { const b = ds[+n.dataset.mo]; App.modal({ tieuDe: `Bản ${b.so}`, huongDan: 'suc-khoe', keo: true, than: html`<p class="gl-dau"><b>${b.tom}</b><small class="mo">Lên lúc ${b.luc}</small></p>${GL_NHOM.filter(([k]) => b[k].length).map(([k, t, i, m]) => html`<section class="gl-ct ${m}"><h3>${icon(i)}${t}</h3><ul>${b[k].map(x => html`<li>${x}</li>`)}</ul></section>`)}` }); });
+  const moBan = b => App.modal({ tieuDe: `Bản ${b.so}`, huongDan: 'suc-khoe', keo: true, than: html`<p class="gl-dau"><b>${b.tom}</b><small class="mo">Lên lúc ${b.luc}</small></p>${GL_NHOM.filter(([k]) => b[k].length).map(([k, t, i, m]) => html`<section class="gl-ct ${m}"><h3>${icon(i)}${t}</h3><ul>${b[k].map(x => html`<li>${x}</li>`)}</ul></section>`)}` });
+  on(el, 'click', '[data-mo]', n => { moBan(ds[+n.dataset.mo]); });
+  const chi = q.ban && ds.find(b => b.so === q.ban); if (chi) moNgay(el, () => moBan(chi)); else if (q.ban) App.toast(`Không thấy bản ${q.ban}`, 'loi');
 };

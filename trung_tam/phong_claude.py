@@ -6,7 +6,7 @@ import collections
 import datetime as dt
 import json
 
-from . import goi_thue, golive, len_ban, lo_trinh, nen, so_yeu_cau as S, yc_duyet as Y
+from . import goi_thue, golive, len_ban, lo_trinh, nen, phong_viec as V, so_yeu_cau as S, yc_duyet as Y
 from .nen import Loi, bay_gio, chuoi, lui_ngay, route, rows
 from .xem_tu_xa import Khoa, con_han
 
@@ -174,8 +174,8 @@ def _gio_ban(luc):
 
 
 def cac_ban():
-    """Các bản đã lên, mới nhất trước: [{so, luc, tom}]."""
-    return [{'so': b['so'], 'luc': _gio_ban(b['luc']), 'tom': b['tom']} for g in lo_trinh.da_lam() for b in g['ban']]
+    """Các bản đã lên, mới nhất trước: [{so, luc, tom, moi, sua}], hai số sau là số cập nhật, số lỗi đã sửa."""
+    return [{'so': b['so'], 'luc': _gio_ban(b['luc']), 'tom': b['tom'], **{k: sum(v['loai'] == k for v in b['viec']) for k in ('moi', 'sua')}} for g in lo_trinh.da_lam() for b in g['ban']]
 
 
 def golive_nay(ds):
@@ -216,27 +216,51 @@ def can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc):
     return [{'muc': m, 'chu': c[:200], 'dich': o} for m, c, o in ds[:CAN_XEM]]
 
 
+def da_cu(bao_luc):
+    return not bao_luc or bao_luc < (dt.datetime.now() - dt.timedelta(minutes=IM)).isoformat(timespec='seconds')
+
+
 def tong():
     nay, bao, k = bay_gio(), _bao(nen.db()), KHOA.doc()
     bao_luc, ds_ban, yc = bao.get('bao_luc', ''), cac_ban(), yeu_cau()
-    cu = not bao_luc or bao_luc < (dt.datetime.now() - dt.timedelta(minutes=IM)).isoformat(timespec='seconds')
+    cu = da_cu(bao_luc)
     phien, luong, tom = phien_luong()
     gl, vuong = golive_nay(ds_ban)
     kiem = bao.get('kiem') or {'dang': 0, 'dat': 0, 'hong': 0, 'ghi': ''}
     vua, nhip = vua_nhip(ds_ban)
     return {'luc': nay, 'bao_luc': bao_luc, 'cu': cu, 'tom': tom | {'cho_ban': yc['moi'] + yc['ban'] + bool(gl['cho'])}, 'phien': phien, 'luong': luong[:TRAN['luong']],
             'chang': {'yeu_cau': {t: yc[t] for t in ('moi', 'duyet', 'gap')}, 'lam': {'so': tom['dang_lam']}, 'kiem': kiem, 'ghep': bao.get('ghep') or {'so': 0, 'ban': ''}, 'golive': gl},
-            'vua': vua, 'nhip': nhip, 'can_xem': can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc), 'khoa': {'co': con_han(k), 'han': k.get('het', '')}}
+            'bien': V.so_bien(bao, cu, yc, gl, ds_ban, tom, luong), 'vua': vua, 'nhip': nhip, 'can_xem': can_xem(luong, kiem, yc, gl, vuong, cu, bao_luc), 'khoa': {'co': con_han(k), 'han': k.get('het', '')}}
+
+
+def viec(bien, ma):
+    """Sự vụ của một biển, tối đa V.TRAN dòng. so của phien rút từ chính phiên đó."""
+    bao, ds_ban = _bao(nen.db()), cac_ban()
+    bao_luc, (phien, luong, tom), (gl, vuong) = bao.get('bao_luc', ''), phien_luong(), golive_nay(ds_ban)
+    ds, het = V.danh_sach(bien, ma, luong, phien, viec_gap() if bien == 'nguoi' else (), vuong, ds_ban)
+    p = next((p for p in phien if p['ma'] == ma), None) if bien == 'phien' else None
+    so = [V._so(k, t, p[k]) for k, t in (('chay', 'Đang chạy'), ('xong', 'Xong'), ('tong', 'Tất cả'))] if p else V.so_bien(bao, da_cu(bao_luc), yeu_cau(), gl, ds_ban, tom, luong)[bien]
+    return {'luc': bay_gio(), 'bao_luc': bao_luc, 'so': so, 'ds': ds[:V.TRAN], 'tong': len(ds), 'het': het}
 
 
 # ---------- Đường gọi ----------
 @route('GET', '/tt/api/phong-claude', vai=('chu',))
 def xem(x):
-    """-> {luc, bao_luc, cu, tom, phien, luong, chang, vua, nhip, can_xem, khoa, may_chu}, xem DOC.md."""
+    """-> {luc, bao_luc, cu, tom, phien, luong, chang, bien, vua, nhip, can_xem, khoa, may_chu}, xem DOC.md."""
     if goi_thue.LA_KHACH or not S.duoc_xem(x.user):
         raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
     from . import nhip_song, phong_ai  # nạp trong hàm: hai tệp này cũng lấy số của Phòng Claude
     return tong() | {'may_chu': phong_ai.may_chu(nhip_song.so_lieu(True))}
+
+
+@route('GET', '/tt/api/phong-claude/viec', vai=('chu',))
+def xem_viec(x):
+    """?bien=nguoi|api|kho|sao|may|phien&phien= -> {luc, bao_luc, so:[{k, ten, so, dich}], ds:[{chu, phu, luc, dich, muc}], tong, het}."""
+    if goi_thue.LA_KHACH or not S.duoc_xem(x.user):
+        raise Loi('Màn này chỉ dành cho người giao việc cho Claude', 403)
+    if x.q.get('bien') not in V.BIEN:
+        raise Loi('Biển này chưa đúng')
+    return viec(x.q['bien'], chuoi(x.q.get('phien') or '', 80))
 
 
 @route('GET', '/tt/api/phong-claude/khoa', vai=('chu',))
