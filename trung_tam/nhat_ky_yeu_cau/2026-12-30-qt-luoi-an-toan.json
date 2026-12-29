@@ -1,0 +1,71 @@
+[
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-luoi-an-toan",
+  "luc": "2026-12-30T00:09",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "duyet": [
+   "YC-116"
+  ],
+  "hoi": "Tái cấu trúc tổng thể, đợt 1/6: dựng lưới an toàn. Năm đợt sau YC-117 đến YC-121 làm lần lượt.",
+  "ket_qua": "Đo khi chạy trọn bộ kiểm: 581 đường ghi, 536 đường đã được gọi thành công. Đã viết bù phần Trung tâm và dự án Dịch vụ, phần bán hàng và Msmile giao cho mã th. GitHub nay chạy thêm 12 bài kiểm riêng của Msmile và An Cung, trước đó không ai chạy khi lên không qua máy Windows.",
+  "van_de": "Danh sách báo thiếu 70 đường nhưng phần lớn báo oan vì số liệu dừng ở bản 4.6. Có nhắc tới đường trong bài kiểm chưa chắc là đã thử thật.",
+  "loai_vd": "loi",
+  "giai_phap": "Đo đường nào thật sự được gọi, viết bài cho đường hở, thêm chốt báo hỏng khi số liệu lệch quá 20 đường.",
+  "tien_trinh": [
+   {
+    "ten": "Soát danh sách, chủ dự án duyệt cách chia",
+    "luc": "2026-12-30T00:09"
+   },
+   {
+    "ten": "Viết phép kiểm Trung tâm, dự án Dịch vụ",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Phần bán hàng, Msmile do th làm",
+    "luc": ""
+   },
+   {
+    "ten": "Chụp số đang chạy để đối chiếu",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luoi-an-toan"
+ },
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-bao-trung",
+  "luc": "2026-12-30T00:28",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Tiếp tục tối ưu, xử lý các vấn đề đang gặp phải.",
+  "ket_qua": "Lệnh xem ai đang làm gì không còn báo trùng oan giữa nhánh đã gom vào nhau, và báo thêm khi main vừa đổi đúng tệp mình đang sửa.",
+  "van_de": "Lệnh in hơn 40 dòng trùng oan, còn chỗ trùng thật với phần vừa vào main thì không báo, nên hai bên từng làm cùng một việc.",
+  "loai_vd": "loi",
+  "giai_phap": "Bỏ qua nhánh đã nằm trọn trong nhánh khác, so nội dung tệp chứ không chỉ tên, so thêm với main.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và thử trên kho giả",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Vào main",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luoi-an-toan"
+ }
+]

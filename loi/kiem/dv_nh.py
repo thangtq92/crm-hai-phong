@@ -57,6 +57,7 @@ def kiem(t):
     d2 = mot(k)
     ok('đổi giọng điệu thì về chờ duyệt, lịch sử còn lần duyệt cũ', d2['tt'] == 1 and not d2['ky_ten'] and any('duyệt lại' in s['nd'] and 'Người mẫu' in s['nd'] for s in d2['lich_su']), d2['lich_su'])
     ko('sửa trên bản cũ thì báo', ql.post('dv/nh', id=k, updated='2020-01-01T00:00:00', **K), (409,))
+    _ghi_chu(t, ok, ko, mot, k, A)
     ok('mã tuyến giữ nguyên khi lưu lại', [x['id'] for x in d2['tuyen']] == [x['id'] for x in d['tuyen']], (d['tuyen'], d2['tuyen']))
     t1, t2 = d['tuyen']
     ql.post('dv/nh', **{**K, 'viet_id': A, 'tuyen': [{'id': t1['id'], 'ten': 'Kỹ thuật sâu', 'tl': 100}]}, id=k)
@@ -86,6 +87,24 @@ def kiem(t):
     _ma_tran(t, ok, moi, ko, k, A)
     _so_lieu(t, ok, moi, ko, k, t1['id'], A)
     _nghi_mau(t, ok, moi, k, B)
+
+
+def _ghi_chu(t, ok, ko, mot, k, A):
+    """POST /api/dv/nh/loi: ai xem được kênh thì ghi chú được, đứng tên mình; ghi chú không đổi hồ sơ."""
+    ql, a, b = t.ql, t.s1, t.s2
+    truoc, dem = mot(k), lambda: t.sql('SELECT COUNT(*) FROM dv_nk')[0][0]
+    n = dem()
+    ok('ghi chú được', ql.post('dv/nh/loi', id=k, nd='  Chủ kênh dặn <b>ngắn</b>  ')[0] == 200)
+    ok('người viết của kênh ghi được', a.post('dv/nh/loi', id=k, nd='Đang viết')[0] == 200)
+    s = mot(k)
+    ok('ghi chú đúng chữ, đúng người, mới nhất đứng trên', [(x['viec'], x['nd']) for x in s['lich_su'][:2]] == [('Ghi chú', 'Đang viết'), ('Ghi chú', 'Chủ kênh dặn <b>ngắn</b>')] and s['lich_su'][0]['user_id'] == A
+       and s['lich_su'][2:] == truoc['lich_su'], s['lich_su'][:3])
+    ok('ghi chú không đổi hồ sơ và lời duyệt', {x: v for x, v in s.items() if x != 'lich_su'} == {x: v for x, v in truoc.items() if x != 'lich_su'})
+    ko('người không xem được kênh thì không ghi chú được', b.post('dv/nh/loi', id=k, nd='Ghi trộm'), (404,))
+    ko('chưa đăng nhập thì không ghi chú được', t.la.post('dv/nh/loi', id=k, nd='x'), (401,))
+    for ten, g, ma in (('chữ trống', dict(id=k, nd=' \n '), 400), ('không gửi chữ', dict(id=k), 400), ('quá dài', dict(id=k, nd='a' * 2001), 400), ('mã không có', dict(id=999999, nd='x'), 404)):
+        ko('ghi chú sai bị chặn: ' + ten, ql.post('dv/nh/loi', **g), (ma,))
+    ok('lần bị chặn không để lại dòng nào', dem() == n + 2)
 
 
 def _ma_tran(t, ok, moi, ko, k, A):
