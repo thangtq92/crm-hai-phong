@@ -1,0 +1,84 @@
+[
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-20-viec-cho",
+  "luc": "2026-12-30T05:57",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Làm 20 việc đã duyệt, việc Gấp trước, chưa rõ thì hỏi trước khi viết mã.",
+  "ket_qua": "Đã đối chiếu cả 20 việc cùng phiên th và lc. YC-16, 19, 28, 29, 32, 106, 107, 108, 109, 122 đã có trong mã, vào bản 6.2. Còn YC-105 và YC-33 tới 41 chờ chủ dự án.",
+  "van_de": "YC-105 có ảnh chưa tới phiên, và sửa đơn thật bên POS Cake nên phải chốt trạng thái. YC-33 cần chủ dự án nối Drive. YC-34 tới 41 là câu chat cũ.",
+  "loai_vd": "cho",
+  "giai_phap": "Hỏi chủ dự án rồi mới viết mã. Không đoán ý từ câu chat thiếu ảnh.",
+  "duyet": [],
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu 20 việc",
+    "luc": "2026-12-30T05:59"
+   },
+   {
+    "ten": "Chủ dự án trả lời, gửi ảnh",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-20-viec"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-gom-8h",
+  "luc": "2026-12-30T06:14",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "hoi": "Điều phối gom hết các phiên code ở git, 8 giờ xuất bản lên Golive.",
+  "ket_qua": "Bản 6.4 gom phần xong của ba tài khoản, thêm duyệt hàng loạt và sổ việc, chốt để lên lúc 8 giờ. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, các nhánh cũ lệch xa mã chính.",
+  "van_de": "Phiên lc gộp bản 6.3 vào mã chính đúng lúc đang chốt, nên phải ghép lại và đổi số. Cloud không xem được máy chủ.",
+  "loai_vd": "cho",
+  "giai_phap": "Từ lúc chốt tới khi lên xong không phiên nào gộp thêm vào mã chính.",
+  "tien_trinh": [
+   {
+    "ten": "Gom nhánh, chốt bản",
+    "luc": "2026-12-30T06:14"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-gom-8h"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-duyet-loat",
+  "luc": "2026-12-30T06:16",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Thẻ Đầu vào: thêm tùy chọn duyệt hàng loạt, chọn box duyệt.",
+  "ket_qua": "Có ô chọn từng việc, chọn cả trang, nút duyệt các việc đã chọn. Kiểm 35/35, đã bấm thử trên máy tính và khung điện thoại.",
+  "van_de": "Lần đầu đặt ô chọn cạnh nút Duyệt làm nút bị cắt mép.",
+  "loai_vd": "loi",
+  "giai_phap": "Chuyển ô chọn về đầu dòng. Yêu cầu của nhân viên không cho duyệt hàng loạt vì phải đọc trước.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và thử xong",
+    "luc": "2026-12-30T06:20"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-gom-8h"
+ }
+]

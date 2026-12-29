@@ -645,10 +645,10 @@
   "loi/crm/quyen.py": "7f9465e84085"
  },
  "suc-khoe-he-thong": {
-  "trung_tam/pl_dau_vao.py": "4bc996f8f1ad",
+  "trung_tam/pl_dau_vao.py": "9bf4b159d778",
   "trung_tam/pl_luong.py": "25d909b57b27",
   "trung_tam/pl_nhom.py": "c68fa78edba4",
-  "trung_tam/web/js/pl-dau-vao.js": "fe46ba2bfd77",
+  "trung_tam/web/js/pl-dau-vao.js": "05e64052c6b6",
   "trung_tam/web/js/pl-nhip.js": "fd8827f3e9f3",
   "trung_tam/web/js/pl-the.js": "4091db7a46db",
   "trung_tam/phong_lap_trinh.py": "0d1ff79fd2df",

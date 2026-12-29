@@ -1,8 +1,9 @@
-# 6.3: Hướng dẫn phân quyền từng loại dự án và phần dùng chung; Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
+# 6.4: Đầu vào có ô chọn để duyệt nhiều việc một lần; hướng dẫn phân quyền từng loại dự án và phần dùng chung; Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; màn Kết nối và khóa; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
 
 Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8. Màn Kết nối và khóa của bản 6.1 cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
 **Cập nhật**
+- Thẻ Đầu vào, chặng Chờ bạn duyệt: mỗi việc có ô chọn ở đầu dòng, có Chọn cả trang, rồi bấm một nút để duyệt hết các việc đã chọn. Dấu chọn giữ nguyên khi sang trang và khi màn tự cập nhật, tối đa 100 việc mỗi lần. Yêu cầu do nhân viên gửi không có ô chọn, vẫn phải mở ra đọc.
 - Hướng dẫn thêm hai bài. Phân quyền theo từng loại dự án: mọi vai trò, mọi quyền của dự án bán hàng, bán hàng có quản lý quảng cáo và dịch vụ. Phần dùng chung cho mọi dự án: ai mở được màn quản trị nào, việc nào mở màn nào. Bảng quyền lấy thẳng từ phần mềm. Bản này không đổi quyền của ai.
 - Màn mới Kết nối và khóa, nhóm Hệ thống, chỉ Chủ hệ thống thấy: xem khóa POS Cake, Facebook, Claude, ChatGPT, Gemini của mọi dự án, cùng Google, hộp thư và khóa CRM cấp cho Claude. Thử, đổi, bỏ ngay tại chỗ, có từng bước lấy khóa. Khóa mới được thử trước, không dùng được thì khóa cũ vẫn chạy. Đổi và bỏ phải nhập lại mật khẩu, mọi Chủ nhận chuông.
 - Khóa CRM cấp cho Claude sắp hết hạn thì có chuông trước 14 ngày và 3 ngày.
