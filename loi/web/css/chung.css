@@ -246,7 +246,7 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
 }
 /* Tên khách trong danh sách: vùng chạm cao 40px mà dòng không giãn thêm */
 @media (max-width: 860px) {
-  button:is(.viec-ten, .lich-ten, .kt-ten, .don-chu) { min-height: 40px; padding-block: 9px; margin-block: -9px; } .bang-so > summary { min-height: 40px; align-content: center; }
+  button:is(.viec-ten, .lich-ten, .kt-ten, .don-chu, .dau-the > .dv-ten, .dau-the > .md-ten-kq) { min-height: 40px; padding-block: 9px; margin-block: -9px; } .bang-so > summary { min-height: 40px; align-content: center; }
 }
 /* Thanh lọc có ô chọn: xuống dòng để thấy hết, các ô chia đều bề ngang */
 @media (max-width: 860px) {

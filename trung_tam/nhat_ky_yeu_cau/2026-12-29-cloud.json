@@ -1106,5 +1106,37 @@
    }
   ],
   "ban": "4.0"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "id": "cloud-2912-day-het",
+  "luc": "2026-12-29T12:26",
+  "tt": "dang",
+  "hoi": "Đẩy hết lên đi.",
+  "ket_qua": "Rà mọi nhánh, còn sót phần dùng CRM bằng bàn phím. Đã ghép vào bản 4.1, mở hết màn An Cung và Msmile không lỗi.",
+  "loai_vd": "cho",
+  "van_de": "Phần này làm xong từ sáng nhưng chưa vào bản chính, trùng hai dòng ở màn Marketing.",
+  "giai_phap": "Giữ dòng mới của bản chính, thêm phần mở bằng Enter.",
+  "tien_trinh": [
+   {
+    "ten": "Ghép và kiểm xong ở máy đám mây",
+    "luc": "2026-12-29T12:28"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/web/js/core.js"
+   }
+  ],
+  "ban": "4.1"
  }
 ]

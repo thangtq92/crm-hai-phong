@@ -23,7 +23,7 @@
         <div class="${hr ? '' : 'ca'}">${o('Loại đơn', chon('loai', Object.entries(NS.DON), NS.DON[dau.loai] ? dau.loai : 'phep'))}</div></div>
         <div class="tt-cach" data-o></div>${o('Lý do', html`<textarea name="ly_do" rows="2" maxlength="500"></textarea>`, { goi: ' ' })}
         ${hr ? html`<label class="kiem" data-luon hidden><input type="checkbox" name="duyet_luon" checked>Duyệt luôn, không cần chờ</label>` : ''}
-        <div class="nd-tinh" data-tinh aria-live="polite"></div><p class="nhac do tt-tren" data-loi hidden></p>`,
+        <div class="nd-tinh" data-tinh aria-live="polite"></div><p class="nhac do tt-tren" role="alert" data-loi hidden></p>`,
       luu: async f => {
         const bao = $('[data-loi]', d); bao.hidden = true;
         try {
@@ -118,7 +118,7 @@
   };
 
   /* Bảng đơn, dùng cho Của tôi (nguoi = false) và Tất cả */
-  const bangDon = (d, trang, moi, nguoi, rong) => html`<div class="bang the nd-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}<table><thead><tr>${nguoi ? html`<th>Người</th>` : ''}<th>Loại đơn</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th>${nguoi ? '' : html`<th></th>`}</tr></thead><tbody>${d.ds.map(r => html`<tr data-id="${r.id}" class="${r.trang_thai === 'cho' ? 'nd-cho' : ''}">
+  const bangDon = (d, trang, moi, nguoi, rong) => html`<div class="bang the nd-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi })}<table><thead><tr>${nguoi ? html`<th>Người</th>` : ''}<th>Loại đơn</th><th>Thời gian</th><th>Lý do</th><th>Trạng thái</th>${nguoi ? '' : html`<th></th>`}</tr></thead><tbody>${d.ds.map(r => html`<tr data-id="${r.id}" tabindex="0" data-enter class="${r.trang_thai === 'cho' ? 'nd-cho' : ''}">
       ${nguoi ? html`<td class="dau-the">${NS.nguoi(r.nv)}</td>` : ''}<td class="${nguoi ? 'ca-dong' : 'dau-the'}"><div class="co-dd">${NS.hinh(r.loai)}<div><b>${NS.DON[r.loai]}</b><small class="nd-dd">${[khoang(r), rieng(r)].filter(Boolean).join(', ')}</small></div></div></td><td class="bo-dd">${khoang(r)}${rieng(r) ? html`<small>${rieng(r)}</small>` : ''}</td>
       <td class="ca-dong tt-xuong nd-ly ${r.ly_do || r.tra_loi ? '' : 'nd-an'}">${r.ly_do}${r.tra_loi ? html`<small>${r.duyet_ten || 'Trả lời'}: ${r.tra_loi}</small>` : ''}</td><td class="goc-the">${NS.nhan(NS.TTD[r.trang_thai])}</td>
       ${nguoi ? '' : html`<td class="phai-chu bo-dd">${r.rut_duoc ? html`<button type="button" class="nut be" data-rut="${r.id}">Rút đơn</button>` : ''}</td>`}</tr>`)}</tbody></table>` : trong(rong.tieu, rong.mo, rong.nut || '')}</div>`;
@@ -175,7 +175,7 @@
     async phep(el, q, di) {
       const trang = +q.trang || 1, moi = soDong(), namNay = new Date().getFullYear(), nam = +q.nam || namNay, [p, l] = await Promise.all([api.get(U + 'phep', { nam, trang, moi }), api.get(U + 'le', { nam })]), xong = () => App.lamMoi();
       ve(el, html`<div class="o-luoi"><section class="khoi r8"><div class="khoi-dau"><div><h2>Phép năm ${nam}</h2><p class="nho-chu">Mức chung ${ngayCong(p.cai.phep_nam)}${p.cai.tham_nien ? `, thêm 1 ngày mỗi ${p.cai.tham_nien} năm làm việc` : ''}</p></div><div class="tab" role="group" aria-label="Năm">${[namNay - 1, namNay, namNay + 1].map(n => html`<button type="button" data-nam="${n}" aria-pressed="${String(n === nam)}">${n}</button>`)}</div><button type="button" class="nut be" data-chuan>Đổi mức chung</button></div>
-          <div class="bang the nd-phep">${phanTrang({ tong: p.tong, trang, moi })}${p.ds.length ? html`<table><thead><tr><th>Người</th><th><span class="an-chu">Đã nghỉ và còn lại</span></th><th class="phai-chu">Được nghỉ</th><th class="phai-chu">Đã nghỉ</th><th class="phai-chu">Đang chờ</th><th class="phai-chu">Còn</th></tr></thead><tbody>${p.ds.map(n => html`<tr data-id="${n.nv.id}">
+          <div class="bang the nd-phep">${phanTrang({ tong: p.tong, trang, moi })}${p.ds.length ? html`<table><thead><tr><th>Người</th><th><span class="an-chu">Đã nghỉ và còn lại</span></th><th class="phai-chu">Được nghỉ</th><th class="phai-chu">Đã nghỉ</th><th class="phai-chu">Đang chờ</th><th class="phai-chu">Còn</th></tr></thead><tbody>${p.ds.map(n => html`<tr data-id="${n.nv.id}" tabindex="0" data-enter>
             <td class="dau-the">${NS.nguoi(n.nv, n.rieng != null ? `Mức riêng ${ngayCong(n.rieng)}` : undefined)}</td><td class="ca-dong nd-tp" title="Xám là đã nghỉ, vàng là đang chờ, xanh là còn lại">${NS.thanhPhep(n)}</td><td class="so phai-chu" data-nhan="Được nghỉ">${NS.cong(n.quyen + n.sua)}${n.sua ? html`<small>gồm ${n.sua > 0 ? '+' : ''}${NS.cong(n.sua)}</small>` : ''}</td><td class="so phai-chu" data-nhan="Đã nghỉ">${NS.cong(n.dung)}</td><td class="so phai-chu" data-nhan="Đang chờ">${NS.cong(n.cho)}</td><td class="so phai-chu goc-the"><b class="${n.con < 0 ? 'qua-han' : 'nd-du'}"><span class="nd-con">Còn </span>${NS.cong(n.con)}</b></td></tr>`)}</tbody></table>` : trong('Chưa có ai trong năm này')}</div></section>
         <section class="khoi r4"><div class="khoi-dau"><h2>Ngày lễ ${nam} ${dem(l.tong)}</h2><button type="button" class="nut be" data-them-le>${icon('them')}Thêm</button></div>
           ${l.thieu ? html`<button type="button" class="nut nd-dien" data-dien>Điền sẵn ${l.thieu} ngày cố định</button>` : ''}

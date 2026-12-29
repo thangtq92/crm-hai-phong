@@ -10,7 +10,7 @@
     ve(h, V.ICON.map(i => html`<button type="button" data-i="${i}" aria-label="${i}">${i}</button>`)); (nut.closest('dialog') || document.body).append(h); h.showPopover();
     const r = nut.getBoundingClientRect(), w = h.offsetWidth, c = h.offsetHeight;
     h.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; h.style.top = (r.top > c + 12 ? r.top - c - 6 : Math.min(innerHeight - c - 8, r.bottom + 6)) + 'px';
-    h.addEventListener('toggle', e => { if (e.newState === 'closed') h.remove(); });
+    h.addEventListener('toggle', e => { if (e.newState === 'closed') h.remove(); }); if (!camUng()) $('button', h).focus({ preventScroll: true });
     on(h, 'click', '[data-i]', b => { h.hidePopover(); fn(b.dataset.i); });
   };
 

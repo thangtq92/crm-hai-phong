@@ -6,7 +6,24 @@ const _v = v => v instanceof An ? v.s : Array.isArray(v) ? v.map(_v).join('') : 
 const html = (s, ...v) => new An(s.reduce((a, x, i) => a + x + (i < v.length ? _v(v[i]) : ''), ''));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const ve = (el, t) => { el.innerHTML = _v(t); return el; };
+const ve = (el, t) => { tieuDiem.nho(el); el.innerHTML = _v(t); tieuDiem.tra(); return el; };
+/* Người dùng bàn phím, trình đọc màn hình: vẽ lại một khối thì nút, ô chọn đang đứng bị thay bằng cái mới và mất chỗ, phải Tab lại từ đầu trang.
+   Nhớ nút đó rồi đứng lại đúng nút ở bản mới. Bấm bằng chuột, chạm và ô gõ chữ thì không đụng tới. Có nhiều nút giống nhau mà số lượng đã đổi thì bỏ, không đoán */
+const tieuDiem = {
+  cho: null,
+  khoa(e, gon) { const d = { ...e.dataset }, ten = Object.keys(d), h = e.parentElement?.closest('[data-id],[data-viec]'); return [e.tagName, e.id, e.name, e.type, /^(radio|checkbox)$/.test(e.type) ? e.value : '', gon ? ten : JSON.stringify(d), gon || !(e.id || e.name || ten.length) ? e.getAttribute('aria-label') || e.textContent.trim() : '', h ? h.dataset.id || h.dataset.viec : ''].join('|'); },
+  vet(e) {
+    if (!e?.matches?.(':focus-visible') || e.matches('body,dialog,textarea,[contenteditable],input:not([type=checkbox],[type=radio])')) return null;
+    return { the: e.tagName, trang: !!e.closest('.phan-trang'), tim: [false, true].map(gon => { const k = tieuDiem.khoa(e, gon), ds = $$(e.tagName).filter(x => tieuDiem.khoa(x, gon) === k); return { gon, k, n: ds.length, i: ds.indexOf(e) }; }) };
+  },
+  nho(el) { const a = document.activeElement; if (a && a !== el && a !== document.body && el.contains(a)) tieuDiem.cho = tieuDiem.vet(a) || tieuDiem.cho; },
+  tra() {
+    const c = tieuDiem.cho; if (!c || (document.activeElement && document.activeElement !== document.body)) return;
+    for (const t of c.tim) { const ds = $$(c.the).filter(x => tieuDiem.khoa(x, t.gon) === t.k); if (ds.length === t.n && ds[t.i] && !ds[t.i].disabled) { ds[t.i].focus({ preventScroll: true }); if (document.activeElement === ds[t.i]) { tieuDiem.cho = null; return; } } }
+    const t = c.trang && $$('.phan-trang [aria-current=page]'); if (t?.length === 1) { t[0].focus({ preventScroll: true }); tieuDiem.cho = null; } /* sang trang khác thì các số trang đổi hết: đứng ở trang đang xem */
+  },
+};
+for (const ev of ['focusin', 'pointerdown']) addEventListener(ev, () => { tieuDiem.cho = null; }, true);
 /* Gắn một lần cho cả vùng: on(el,'click','[data-x]',(nut,e)=>...) */
 const on = (el, ev, sel, fn) => el.addEventListener(ev, e => { const t = e.target.closest?.(sel); if (t && el.contains(t)) fn(t, e); });
 const tre = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -190,7 +207,7 @@ const _ghiDong = () => { _vuaDong = performance.now(); _noiDong = _ngon; };
 /* Sự kiện close tới trễ hơn lúc đóng thật, cú chạm có thể lọt vào giữa, nên ghi giờ ngay trong close() */
 const _dongGoc = HTMLDialogElement.prototype.close;
 HTMLDialogElement.prototype.close = function (...a) { if (this.open) { _ghiDong(); setTimeout(lopHop, 30); } return _dongGoc.apply(this, a); };
-addEventListener('close', e => { if (e.target.tagName === 'DIALOG') setTimeout(lopHop, 30); }, true);
+addEventListener('close', e => { if (e.target.tagName !== 'DIALOG') return; setTimeout(lopHop, 30); if (e.target._tu) { tieuDiem.cho ||= e.target._tu; tieuDiem.tra(); } }, true);
 addEventListener('click', e => { if (e.isTrusted && camUng() && performance.now() - _vuaDong < 400 && trungCho(e, _noiDong)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 /* Hộp đang mở: vuốt vào chỗ không cuộn được thì trang phía sau đứng yên */
 const chanCuon = d => d.addEventListener('touchmove', e => {
@@ -247,7 +264,7 @@ history.scrollRestoration = 'manual';
 history.replaceState = (s, t, u) => { _suaLS(s ?? history.state, t, u); if (_lop) _urlLop = location.href; };
 history.pushState = (s, t, u) => { (history.state?.hop ? _suaLS : _dayLS)(s, t, u); _lop = false; danhMuc(); };
 const _moGoc = HTMLDialogElement.prototype.showModal;
-HTMLDialogElement.prototype.showModal = function () { _moGoc.call(this); lopHop(); };
+HTMLDialogElement.prototype.showModal = function () { this._tu = tieuDiem.vet(document.activeElement) || tieuDiem.cho; _moGoc.call(this); lopHop(); };
 addEventListener('scroll', () => _cuon.set(_muc, scrollY), { passive: true });
 addEventListener('popstate', () => {
   const tuLop = _lop, t = _tuLui; _tuLui = null; _lop = false;
@@ -283,6 +300,7 @@ const tuTaiLai = () => {
   sessionStorage.setItem('goi-hong', Date.now()); NoiLai.taiTrang(); return true;
 };
 
+let _soHop = 0;
 const App = {
   me: null, meta: null, pages: {}, hien: null,
   /* Có ít nhất một trong các quyền (danh sách ở crm/quyen.py). Chỉ để ẩn hiện; máy chủ vẫn tự kiểm. */
@@ -337,7 +355,7 @@ const App = {
     };
     const thay = (moi, cuon, hieu, ngam = false) => {
       if (hieu) moi.classList.add('vao');
-      Dong.chup(el.firstElementChild); el.replaceChildren(moi); App.hien = k; scrollTo(0, cuon); Dong.vao(moi, { doiMan: hieu, ngam });
+      Dong.chup(el.firstElementChild); tieuDiem.nho(el); el.replaceChildren(moi); App.hien = k; if (hieu) tieuDiem.cho = null; else tieuDiem.tra(); scrollTo(0, cuon); Dong.vao(moi, { doiMan: hieu, ngam });
       /* Hàng tab vuốt ngang trên điện thoại: đưa tab đang chọn vào tầm nhìn */
       $$('.tab > [aria-pressed=true]', moi).forEach(b => { const t = b.parentElement; if (t.scrollWidth > t.clientWidth) t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2; });
     };
@@ -372,7 +390,7 @@ const App = {
   /* nut = [[tên, việc]]: nút bấm ngay trên thông báo; lau = số mili giây hiện */
   toast(msg, loai = 'ok', { nut = [], lau = 0 } = {}) {
     const t = document.createElement('div');
-    t.className = 'toast ' + loai; t.textContent = msg;
+    t.className = 'toast ' + loai; t.textContent = msg; if (loai === 'loi') t.setAttribute('role', 'alert'); /* khung ẩn rồi mới hiện nên role=status của khung không chắc được đọc */
     /* Mỗi lúc một thông báo, báo lỗi thì ở lại cho kịp đọc. Chạm vào báo lỗi để tắt */
     const h = $('#toast'), tat = () => { t.remove(); if (!h.children.length && h.matches(':popover-open')) h.hidePopover(); };
     for (const x of [...h.children]) if (loai === 'loi' || !x.classList.contains('loi') || x.textContent === msg) x.remove();
@@ -386,13 +404,14 @@ const App = {
   /* Bọc thao tác bấm: khóa nút khi đang gửi, báo lỗi. Trả true nếu xong. */
   async lam(nut, fn, xong) {
     if (nut?.disabled) return false;
+    const dung = nut && nut === document.activeElement && tieuDiem.vet(nut); if (dung) tieuDiem.cho = dung; /* khóa nút thì trình duyệt bỏ tiêu điểm khỏi nút */
     if (nut) nut.disabled = true;
     /* Mạng chậm: nút chính nói rõ là đang gửi */
     const cham = setTimeout(() => { if (nut?.matches('.nut.chinh')) nut.classList.add('dang-gui'); }, 400);
     try { await fn(); if (xong) App.toast(xong); return true; }
     /* Hộp đã hiện lỗi ngay bên trong thì không báo thêm ở cuối màn hình */
     catch (e) { window.baoLoi?.(e); if (!nut?.closest('dialog')?.querySelector('[data-loi]:not([hidden])')) App.toast(e.message, 'loi'); return false; }
-    finally { clearTimeout(cham); if (nut) { nut.disabled = false; nut.classList.remove('dang-gui'); } }
+    finally { clearTimeout(cham); if (nut) { nut.disabled = false; nut.classList.remove('dang-gui'); } if (dung && tieuDiem.cho === dung) tieuDiem.tra(); }
   },
   /* App.modal({tieuDe, than:html``, rong:'', nut:'Lưu', luu:async(dl,dlg)=>{}, mo:(dlg)=>{}, keo:false})
      keo:true = ngăn kéo bên phải. huongDan:'don.len' = có nút Hướng dẫn mở bài đó. huy = chữ trên nút bên trái. luu nhận dữ liệu form; không ném lỗi thì tự đóng.
@@ -400,7 +419,8 @@ const App = {
   modal({ tieuDe, than, rong = '', nut = 'Lưu', huy = 'Hủy', luu, mo, keo = false, huongDan = '' }) {
     const d = document.createElement('dialog');
     d.className = (keo ? 'keo ' : 'hop ') + rong;
-    ve(d, html`<form method="dialog" novalidate><header><h2>${tieuDe}</h2>${huongDan && (App.trungTam || document.documentElement.dataset.ma === 'tt') ? new An(nutHuongDan(huongDan).outerHTML) : ''}<button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header>
+    const maTen = 'hop-' + ++_soHop; d.setAttribute('aria-labelledby', maTen);
+    ve(d, html`<form method="dialog" novalidate><header><h2 id="${maTen}">${tieuDe}</h2>${huongDan && (App.trungTam || document.documentElement.dataset.ma === 'tt') ? new An(nutHuongDan(huongDan).outerHTML) : ''}<button type="button" class="nut-icon" data-dong aria-label="Đóng">${icon('dong')}</button></header>
       <div class="than">${than}</div>${luu ? html`<footer><button type="button" class="nut" data-dong>${huy}</button><button type="submit" class="nut chinh">${nut}</button></footer>` : ''}</form>`);
     document.body.append(d);
     const dong = () => { d.close(); };
@@ -504,7 +524,7 @@ const App = {
     const r = nut.getBoundingClientRect(), tren = r.bottom + m.offsetHeight + 8 > innerHeight && r.top > m.offsetHeight;
     m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px'; m.style.top = (tren ? r.top - m.offsetHeight - 6 : r.bottom + 6) + 'px';
     m.addEventListener('toggle', e => { if (e.newState === 'closed') m.remove(); });
-    m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); m.hidePopover(); nut.focus(); } }); /* không đóng lây hộp thoại bên dưới */
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); m.hidePopover(); nut.focus(); } if (e.key === 'Tab') { m.hidePopover(); nut.focus(); } }); /* Esc: không đóng lây hộp thoại bên dưới. Tab: đóng rồi đi tiếp từ nút đã bấm */
     on(m, 'click', '[data-i]', b => { m.hidePopover(); ds.filter(Boolean)[b.dataset.i].lam(nut); });
     on(m, 'keydown', 'button', (b, e) => { const k = { ArrowDown: b.nextElementSibling, ArrowUp: b.previousElementSibling }[e.key]; if (k) { e.preventDefault(); k.focus(); } });
     $('button', m).focus({ preventScroll: true });
@@ -527,7 +547,7 @@ const App = {
   },
   async chep(s, bao = 'Đã chép lời thoại') {
     try { await navigator.clipboard.writeText(s); }
-    catch { const t = document.createElement('textarea'); t.value = s; ($$('dialog[open]').pop() || document.body).append(t); t.select(); document.execCommand('copy'); t.remove(); }
+    catch { const t = document.createElement('textarea'); t.value = s; const cu = document.activeElement; ($$('dialog[open]').pop() || document.body).append(t); t.select(); document.execCommand('copy'); t.remove(); cu?.focus({ preventScroll: true }); }
     App.toast(bao);
   },
 };
@@ -592,6 +612,8 @@ const tachQL = (ds, cot) => { const ql = ds.filter(x => laQL(x.id)); return [ds.
 const ghiQL = ql => ql?.doanh_thu ? html`<p class="mo nho-chu ghi-ql">Quản lý: ${fmt.tien(ql.doanh_thu)}, ${fmt.so(ql.so_don)} đơn. Có trong tổng, không xếp hạng.</p>` : '';
 /* Số lượng đi kèm chữ luôn để trong ngoặc: Gọi điện (49) */
 const dem = n => html`<span class="dem so">(${fmt.so(n)})</span>`;
+/* Dòng bảng bấm vào là mở, trong dòng không có nút nào làm việc đó: thêm tabindex="0" data-enter vào <tr> để Tab tới được, Enter thì như bấm chuột */
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented && e.target.matches?.('tr[data-enter]')) { e.preventDefault(); e.target.click(); } });
 /* Đường dẫn ảnh. nho = bản nhỏ cho danh sách */
 const anhUrl = (a, nho = true) => a.startsWith('tt:') ? `/tt/anh?ma=${a.slice(3)}${nho ? '&nho=1' : ''}` : `${GOC}/api/anh?ma=${a}${nho ? '&nho=1' : ''}`;
 /* 'nam' / 'nu' / '' theo cách xưng hô */
@@ -719,6 +741,7 @@ const moLich = (nut, doi) => {
   dong = () => d.hidePopover(); gan(); d.showPopover(); nut.setAttribute('aria-expanded', 'true');
   const r = nut.getBoundingClientRect(); d.style.left = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, r.left)) + 'px'; d.style.top = Math.max(8, Math.min(innerHeight - d.offsetHeight - 8, r.bottom + 6)) + 'px';
   on(d, 'click', '[data-lk-huy]', () => dong()); on(d, 'click', '[data-lk-xong]', () => { const l = loi(); if (l) return ve1(); dong(); xong(); });
+  ($('[data-lk][aria-pressed=true]', d) || $('[data-lk]', d))?.focus({ preventScroll: true }); /* bảng nằm cuối trang: không đưa tiêu điểm vào thì bàn phím không tới được */
   d.addEventListener('toggle', e => { if (e.newState === 'closed') { nut._lich = Date.now(); nut.removeAttribute('aria-expanded'); d.remove(); } });
   d.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dong(); nut.focus(); } });
 };

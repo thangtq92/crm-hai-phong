@@ -1,18 +1,18 @@
-# 4.0: Tạo được vai trò chỉ có màn marketing
+# 4.1: Dùng CRM bằng bàn phím không mất chỗ đang đứng
 
 Cần hỏi: không
 
 **Cập nhật**
-- Phân quyền cho lưu vai trò chỉ có màn marketing, không bắt kèm Dashboard. Chủ dự án đã cho phép ngày 29/12/2026.
-- Msmile tính thêm hai quyền Phân tích Ads và Tăng, tắt, lên camp.
-- Người giữ vai trò đó đăng nhập là vào thẳng màn của mình, không thấy Dashboard, khách, đơn.
-- Vai trò đang dùng giữ nguyên.
+- Bấm nút bằng bàn phím xong, màn vẽ lại vẫn đứng đúng nút đó. Đóng hộp thì về nút đã mở.
+- Bảng chọn ngày, lọc cột, chuông mở ra là dùng phím được ngay.
+- Dòng kênh, kho bài, camp, chi phí, đơn từ, phép năm: Tab tới được, Enter để mở.
+- Trên điện thoại, tên ở đầu thẻ KPI và kết quả media dễ chạm hơn.
 
 **Đã sửa lỗi**
-- Không có.
+- Báo lỗi và tên hộp thoại nay được trình đọc màn hình đọc lên.
 
 **Lỗi phát hiện, chưa sửa**
 - Không có.
 
 **Nguy cơ còn lại**
-- Vai trò mới chỉ có quyền do Quản lý tự bật, nên cần xem thử trước khi lưu.
+- Phần này sửa khung dùng chung cho mọi màn. Đã mở hết các màn của An Cung và Msmile trên hai khổ, không lỗi. Chưa thử bằng trình đọc màn hình thật.

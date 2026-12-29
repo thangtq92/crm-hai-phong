@@ -110,7 +110,7 @@
     on(m, 'click', '[data-bo1]', () => { dat(null); m.hidePopover(); }); on(m, 'click', '[data-xong1]', () => m.hidePopover());
     const dongH = () => m.hidePopover(); addEventListener('hashchange', dongH, { once: true });
     m.addEventListener('toggle', e => { if (e.newState === 'closed') { removeEventListener('hashchange', dongH); setTimeout(() => m.remove(), 300); /* chữ vừa gõ vẫn kịp lọc nốt */ } });
-    if (!camUng()) $('input:not([type=checkbox])', m)?.focus({ preventScroll: true });
+    if (!camUng()) ($('input:not([type=checkbox])', m) || $('button', m)).focus({ preventScroll: true });
   };
 
   const gan = (host, lay, veLai) => {
