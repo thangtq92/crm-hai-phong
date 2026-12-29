@@ -83,6 +83,16 @@ def khach_vang(x):
             'nay': so[0], 'cu': so[1] if so[1]['len_'] >= DU_SO else None, 'mon': _mon(x, k), 'xem_ds': int(x.co('khach')), 'da_cham': kv.DA_CHAM}
 
 
+def _mon_cuoi(db, ids, nhom):
+    """{khách: hàng của đơn đáng nói nhất}. Khách đã nhận hàng: đơn đã giao gần nhất. Nhóm khác: đơn gần nhất chưa hủy, chỉ còn đơn hủy thì lấy đơn hủy."""
+    da_nhan, kq = nhom in ('hoi_tham', 'moi_them', 'lau'), {}
+    for kh, mon, tt in db.execute("SELECT customer_id, hang, status FROM orders WHERE hang<>'' AND customer_id IN(SELECT value FROM json_each(?)) ORDER BY created, id", (ids,)):
+        hang_uu = 2 if da_nhan and tt == 'Giao thành công' else 0 if tt == 'Hủy đơn' and nhom != 'huy' else 1
+        if hang_uu >= kq.get(kh, (0, ''))[0]:
+            kq[kh] = hang_uu, mon
+    return {k: v[1] for k, v in kq.items()}
+
+
 @route('GET', '/api/bao_cao/khach_vang/ds', quyen=QUYEN)
 def ds_nhom(x):
     """Khách của một nhóm, trừ người vừa được liên hệ trong mấy ngày qua."""
@@ -102,5 +112,5 @@ def ds_nhom(x):
     mot = ds[(trang - 1) * moi:trang * moi]
     ids = json.dumps([d[0] for d in mot])
     ten = {r['id']: r for r in rows(x.db.execute('SELECT id,name,phone,xung_ho,anh FROM customers WHERE id IN(SELECT value FROM json_each(?))', (ids,)))}
-    hang_cuoi = {r[0]: r[1] for r in x.db.execute("SELECT customer_id, hang, MAX(created) FROM orders WHERE hang<>'' AND customer_id IN(SELECT value FROM json_each(?)) GROUP BY 1", (ids,))}
+    hang_cuoi = _mon_cuoi(x.db, ids, n)
     return {'tong': len(ds), 'trang': trang, 'ds': [dict(ten[c], vi=vi, tien=t, hang=hang_cuoi.get(c, '')) for c, vi, _, t in mot]}

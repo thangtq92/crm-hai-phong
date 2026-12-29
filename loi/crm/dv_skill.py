@@ -3,7 +3,7 @@
 Không tự duyệt: skill mới, hoặc skill đang dùng mà đổi cách làm, đều về nháp. Người viết muốn tự bật thì bản đó phải có một lần dùng thử đã ghi kết quả; người khác bật thì được ngay.
 Kết quả chưa đạt thì bắt chọn lý do, vì hai loại sửa khác nhau: sai sự thật thì sửa Master Context, sai cách làm mới sửa skill."""
 from . import dich_vu as dv, dv_hs, dv_mc as mc, dv_mkt as M  # noqa: F401 dv_hs khai bảng
-from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
+from .core import Loi, bay_gio, bo_dau, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 
 NHOM = ('Nội dung', 'Thiết kế', 'Báo cáo', 'Nghiên cứu', 'Kế hoạch', 'Kiểm duyệt', 'Khác')
 TT = ('Nháp', 'Đang dùng', 'Ngừng')
@@ -101,8 +101,8 @@ def them_mau(x, b):
 
 def ds_mau(db):
     from .dv_sk_mau import MAU
-    co = {r[0] for r in db.execute('SELECT ten FROM dv_sk WHERE bo=0')}
-    return {'ds': [dict(ma=k, ten=m['ten'], nhom=m['nhom'], khi=m['khi'], co=m['ten'] in co) for k, m in MAU.items()], 'phan': [[p[0], p[1]] for p in mc.PHAN], 'nhom': NHOM}
+    co = {r[0] for r in db.execute('SELECT bo_dau(ten) FROM dv_sk WHERE bo=0')}  # so như them_mau
+    return {'ds': [dict(ma=k, ten=m['ten'], nhom=m['nhom'], khi=m['khi'], co=bo_dau(m['ten']) in co) for k, m in MAU.items()], 'phan': [[p[0], p[1]] for p in mc.PHAN], 'nhom': NHOM}
 
 
 # ---------- Ghi mỗi lần dùng ----------

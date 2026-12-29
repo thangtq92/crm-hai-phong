@@ -69,7 +69,8 @@ def xem(x):
 
 @route('POST', GOC + '/khoa', quyen=QUYEN)
 def dat_khoa(x):
-    k = str(x.body.get('khoa') or '').strip()
+    k = x.body.get('khoa')
+    k = k.strip() if isinstance(k, str) else ''
     if not re.fullmatch(r'[\x21-\x7e]{16,1000}', k):
         raise Loi('Khóa chưa đúng. Chép lại nguyên khóa từ POS Cake, không có dấu cách')
     luu_khoa(pc.NGUON, k)
@@ -199,7 +200,7 @@ def noi_sp(x):
     x.db.execute('UPDATE sp_ngoai SET ma=? WHERE nguon=? AND ma_ngoai=?', (ma, pc.NGUON, ngoai))
     n = pc.ghi_lai(x.db, lambda n: any(d['ma_ngoai'] == ngoai for d in n['dong'])) if ma else 0
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', f"Khớp {cu['ten']} với {ma or '(bỏ khớp)'}")
-    return {'so_don': n, 'giu_cu': bool(cu['ma']) and cu['ma'] != ma}  # đơn đã vào với mã cũ thì giữ nguyên, tới khi Pancake sửa đơn đó
+    return {'so_don': n, 'giu_cu': bool(cu['ma']) and cu['ma'] != ma}  # so_don: đơn còn chờ, ghi lại theo mã mới. Đơn đã vào đủ với mã cũ thì giữ nguyên, tới khi Pancake sửa đơn đó
 
 
 @route('POST', GOC + '/nv', quyen=QUYEN)

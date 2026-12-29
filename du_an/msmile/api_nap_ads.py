@@ -9,7 +9,7 @@ from crm import core
 from crm.core import Loi, bay_gio, bo_dau, chen, chuan_sdt, chuoi, cong_ngay, hom_nay, ngay_vn, ngoai_khoa, nhat_ky, one, route, rows, tien
 
 from . import ads, hang
-from .doc_xlsx import mo, ngay, so
+from .doc_xlsx import CHU_HONG, HONG, mo, ngay, so
 
 TAB_ADS, TAB_DS, TAB_VD, TAB_NS = 'Data Ads MSmile', 'Data Doanh số', 'Vận đơn', 'Ngân sách Ads'
 TEN = {'ads': 'Quảng cáo', 'ds': 'Doanh số', 'vd': 'Vận đơn', 'ns': 'Ngân sách'}
@@ -84,7 +84,10 @@ def _doc(loai, dong):
         for c, i in cot.items():
             v = d[i] if i < len(d) else ''
             if c in O_SO:
-                r[c] = int(round(so(v)))
+                try:
+                    r[c] = int(round(so(v)))
+                except Loi as e:
+                    raise Loi(f'Bảng {TEN[loai]}, dòng {n}, cột "{dong[dau][i]}". {e.msg}')
             elif c == 'ngay':
                 r[c] = ngay(v)
             else:
@@ -432,6 +435,13 @@ def gan_vd(db):
 
 
 def doc_tep(raw):
+    try:
+        return _doc_tep(raw)
+    except HONG:
+        raise Loi(CHU_HONG)
+
+
+def _doc_tep(raw):
     """Đọc tệp .xlsx (hoặc {tên tab: các dòng}), chưa ghi gì. Trả ({'ads'|'ds'|'vd': các dòng}, [ghi chú])."""
     if not raw:
         raise Loi('Chưa có tệp')

@@ -2,6 +2,7 @@
 Đường: POST /api/nap_vd/xem, /api/nap_vd/luu, /api/nap_khach/xem, /api/nap_khach/luu, /api/ads/phan_tich/nguong, /api/ads/phan_tich/sao; GET /api/camp/chep, /api/camp/tong_quan.
 Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_luoi.py"""
 import datetime as dt
+import io
 import json
 import os
 import socket
@@ -12,6 +13,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kiem_msmile as km  # noqa: E402
@@ -45,10 +47,38 @@ def q(db, s, *a):
         c.close()
 
 
-def tep_hong(duong, xlsx, dem):
+def hong_ben_trong(tep):
+    """Tệp vẫn mở được nhưng trang tính bị cụt, bị mất, hoặc hỏng phần nén."""
+    def lam(doi):
+        ra = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(tep)) as cu, zipfile.ZipFile(ra, 'w', zipfile.ZIP_DEFLATED) as moi:
+            for t in cu.namelist():
+                b = cu.read(t)
+                if 'worksheets/' in t:
+                    b = doi(b)
+                if b is not None:
+                    moi.writestr(t, b)
+        return ra.getvalue()
+    nen = bytearray(lam(lambda b: b))
+    with zipfile.ZipFile(io.BytesIO(nen)) as z:
+        i = next(i for i in z.infolist() if 'worksheets/' in i.filename)
+    dau = i.header_offset + 30 + len(i.filename.encode())
+    nen[dau:dau + i.compress_size] = b'\xff' * i.compress_size
+    return {'trang tính cụt': lam(lambda b: b[:len(b) // 2]), 'mất trang tính': lam(lambda b: None), 'hỏng phần nén': bytes(nen)}
+
+
+def bao_o_lon(duong, tep, dong, cot, dem):
+    truoc = dem()
+    for viec in ('xem', 'luu'):
+        r = gui('quanly', f'{duong}/{viec}', tep)
+        ok(f'{duong}/{viec}: ô số quá lớn thì chỉ đúng dòng, cột', bao(r, 400) and f'dòng {dong}' in r[1]['loi'] and cot in r[1]['loi'], r)
+    ok(f'{duong}: ô số quá lớn thì không ghi gì', dem() == truoc)
+
+
+def tep_hong(duong, xlsx, dem, tep_tot):
     """Mọi tệp không đọc được đều phải báo, không ghi gì."""
     truoc = dem()
-    ca = {'trống': b'', 'không phải Excel': b'abc', 'Excel cụt': xlsx({'A': [['x']]})[:200], 'thiếu tab': xlsx({'Lạ': [['a', 'b'], ['1', '2']]})}
+    ca = {'trống': b'', 'không phải Excel': b'abc', 'Excel cụt': xlsx({'A': [['x']]})[:200], 'thiếu tab': xlsx({'Lạ': [['a', 'b'], ['1', '2']]}), **hong_ben_trong(tep_tot)}
     for ten, tep in ca.items():
         for viec in ('xem', 'luu'):
             r = gui('quanly', f'{duong}/{viec}', tep)
@@ -74,7 +104,9 @@ def van_don(db, xlsx):
     tep = xlsx({'Danh sách': [['Bảng xuất từ hãng'], dau, a, b, c, ['', vn(-2), 'BD600', '100000', '0', 'Đang giao hàng', '']]})
     dem = lambda: q(db, "SELECT (SELECT COUNT(*) FROM van_don),(SELECT COUNT(*) FROM nap_ads),(SELECT COUNT(*) FROM nhat_ky WHERE viec='Nạp vận đơn')")[0]  # noqa: E731
     quyen_nap('/api/nap_vd', tep, dem)
-    tep_hong('/api/nap_vd', xlsx, dem)
+    tep_hong('/api/nap_vd', xlsx, dem, tep)
+    for so_lon in ('9' * 19, '9' * 400):
+        bao_o_lon('/api/nap_vd', xlsx({'A': [dau, a, b[:3] + [so_lon] + b[4:]]}), 3, 'Tiền thu hộ COD', dem)
     r = gui('quanly', '/api/nap_vd/xem', xlsx({'A': [[x for x in dau if x != 'COD thực thu'], a[:4] + a[5:]]}))
     ok('vận đơn: thiếu một cột bắt buộc thì báo', bao(r, 400), r)
 
@@ -117,7 +149,10 @@ def khach_cu(db, xlsx):
     tep = xlsx(tab)
     dem = lambda: q(db, 'SELECT (SELECT COUNT(*) FROM customers),(SELECT COUNT(*) FROM orders),(SELECT COUNT(*) FROM don_dong),(SELECT COUNT(*) FROM nhat_ky WHERE viec LIKE \'Nạp khách%\')')[0]  # noqa: E731
     quyen_nap('/api/nap_khach', tep, dem)
-    tep_hong('/api/nap_khach', xlsx, dem)
+    tep_hong('/api/nap_khach', xlsx, dem, tep)
+    for so_lon in ('9' * 20, '9' * 400):
+        dong = tab['Đơn hàng'][2]
+        bao_o_lon('/api/nap_khach', xlsx(tab | {'Đơn hàng': [*tab['Đơn hàng'][:2], [*dong[:5], so_lon, *dong[6:]], *tab['Đơn hàng'][3:]]}), 3, 'Doanh thu', dem)
     for bo in ('Khách hàng CRM', 'Đơn hàng'):
         r = gui('quanly', '/api/nap_khach/luu', xlsx({k: v for k, v in tab.items() if k != bo}))
         ok(f'khách cũ: thiếu tab {bo} thì nói rõ tên tab', bao(r, 400) and bo in r[1]['loi'], r)

@@ -164,7 +164,7 @@
   "loi/crm/api_day.py": "6c57fb6aee32",
   "loi/crm/nguon/pk_dua.py": "b4cf0153a42e",
   "loi/web/js/di-don.js": "ee33007778e7",
-  "loi/web/js/ket-noi.js": "26552d0257cf"
+  "loi/web/js/ket-noi.js": "ff8fe12363dc"
  },
  "don-dang-o-dau": {
   "loi/crm/muc_don.py": "9174beabf490",
@@ -287,7 +287,7 @@
  "ke-hoach-noi-dung": {
   "loi/web/js/marketing.js": "1c5647e99b0e",
   "loi/crm/marketing.py": "eb144cb15eeb",
-  "loi/crm/api_marketing.py": "0376932959c6",
+  "loi/crm/api_marketing.py": "4d3bce17cf41",
   "loi/crm/page_so.py": "acc3e6c83fa5"
  },
  "khach-bi-bo-quen": {
@@ -372,7 +372,7 @@
   "loi/crm/media_mau.py": "7944f2cf7f95",
   "loi/crm/media_tep.py": "3b722eb8be0a",
   "loi/crm/media_bai.py": "39d9123bf912",
-  "loi/crm/media_kb.py": "881b50716151",
+  "loi/crm/media_kb.py": "cc1b65a4939e",
   "loi/crm/media_ke.py": "a7d44abb9c4c",
   "loi/crm/media_viec.py": "10850920aaed",
   "loi/crm/media_kq.py": "d5f5a878c7d4",
@@ -461,8 +461,8 @@
   "trung_tam/web/js/noi-chuyen.js": "a0cd7b59c15e"
  },
  "noi-pos-cake": {
-  "loi/web/js/ket-noi.js": "26552d0257cf",
-  "loi/crm/api_nguon.py": "76ffed057125",
+  "loi/web/js/ket-noi.js": "ff8fe12363dc",
+  "loi/crm/api_nguon.py": "b675cb663194",
   "loi/web/js/dong-bo.js": "d64338d5deb8"
  },
  "phoi-hop-hai-ben": {
@@ -478,7 +478,7 @@
   "loi/web/js/dv-yeu-cau.js": "5bc668986542"
  },
  "quan-tri-marketing": {
-  "loi/crm/dv_mkt.py": "b8e288eec51d",
+  "loi/crm/dv_mkt.py": "b5617efc31f9",
   "loi/crm/dv_cd.py": "28148c82ae54",
   "loi/crm/dv_bai.py": "b78d340af439",
   "loi/crm/dv_kpi.py": "35a224206940",
@@ -518,7 +518,7 @@
   "loi/crm/quyen.py": "b714bc320c6e"
  },
  "skill-soan-lenh-ai": {
-  "loi/crm/dv_skill.py": "daff122a29d0",
+  "loi/crm/dv_skill.py": "757eff11d21a",
   "loi/crm/dv_lenh.py": "2cbe8c4b11ee",
   "loi/crm/dv_sk_mau.py": "af48e82f5047",
   "loi/crm/api_dv_skill.py": "0bc623857c7e",

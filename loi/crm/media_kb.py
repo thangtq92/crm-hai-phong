@@ -147,6 +147,8 @@ def bo(x, b):
     k, v = lay(x, b.get('id'))
     if k['tt'] == DUYET or v['buoc'] >= M.LAM:
         raise Loi('Kịch bản đã duyệt thì không xóa', 409)
+    if k['tt'] == CHO and v['buoc'] == M.DKB and sum(i['tt'] == CHO for i in cua(x.db, v['id'])) < 2:
+        raise Loi('Đây là kịch bản cuối cùng đang chờ duyệt. Mở lại kịch bản rồi mới xóa', 409)  # xóa thì video kẹt ở cột chờ duyệt mà không còn gì để duyệt
     x.db.execute('DELETE FROM md_kb WHERE id=?', (k['id'],))
     M.nk(x.db, v['id'], x.user['id'], f"Xóa kịch bản {k['ban']}")
 

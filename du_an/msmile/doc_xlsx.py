@@ -2,7 +2,9 @@
 import datetime as dt
 import io
 import re
+import struct
 import zipfile
+import zlib
 from xml.etree.ElementTree import ParseError, iterparse
 
 from crm.core import Loi, bo_dau
@@ -10,6 +12,9 @@ from crm.core import Loi, bo_dau
 M = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 TOI_DA_GIAI_NEN = 600_000_000
+HONG = (zipfile.BadZipFile, ParseError, zlib.error, struct.error, KeyError, IndexError, ValueError, EOFError, NotImplementedError, RuntimeError)  # tệp cụt, mất phần, hỏng phần nén
+CHU_HONG = 'Không đọc được tệp Excel này. Hãy mở bằng Excel, lưu lại dạng .xlsx rồi thử lại'
+SO_LON = 10**15  # quá mức này là dán nhầm, và SQLite không chứa nổi
 
 
 def _cot(ref):
@@ -153,7 +158,7 @@ def so_gon(s):
 
 
 def so(v):
-    """Tiền, số: '1.161.000' / '1161000' / '1.161.000 đ' / '12,5' -> số. Trống hoặc chữ -> 0."""
+    """Tiền, số: '1.161.000' / '1161000' / '1.161.000 đ' / '12,5' -> số. Trống hoặc chữ -> 0. Số lớn vô lý thì báo Loi."""
     s = re.sub(r'[^\d.,\-]', '', str(v or ''))
     if re.fullmatch(r'-?\d{1,3}([.,]\d{3})+', s):
         s = re.sub(r'[.,]', '', s)
@@ -161,9 +166,11 @@ def so(v):
         s = s.replace('.', '').replace(',', '.') if ',' in s else s
     try:
         f = float(s)
-        return int(f) if f == int(f) else f
     except ValueError:
         return 0
+    if abs(f) >= SO_LON:
+        raise Loi(f'Có ô số quá lớn: {s[:20]}{"…" if len(s) > 20 else ""}. Kiểm tra lại ô này trong tệp')
+    return int(f) if f == int(f) else f
 
 
 def ngay(v):

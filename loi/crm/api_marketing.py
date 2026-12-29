@@ -329,8 +329,12 @@ def xoa_kenh(x):
     kid = doc_int(x.body.get('id'), 'Kênh')
     if x.db.execute('SELECT 1 FROM mkt_dang WHERE kenh_id=?', (kid,)).fetchone():
         raise Loi('Kênh đã có bài nên không xóa. Chuyển sang Tạm ngưng nếu không dùng nữa')
+    k = x.db.execute('SELECT ten, nen FROM mkt_kenh WHERE id=?', (kid,)).fetchone()
+    if not k:
+        raise Loi('Không tìm thấy kênh', 404)
     x.db.execute('DELETE FROM mkt_kenh WHERE id=?', (kid,))
     x.db.execute('DELETE FROM mkt_theo_doi WHERE kenh_id=?', (kid,))
+    nhat_ky(x.db, x.user['id'], 'Xóa kênh', f"{mk.NEN.get(k['nen'], k['nen'])}: {k['ten']}")
     return {}
 
 

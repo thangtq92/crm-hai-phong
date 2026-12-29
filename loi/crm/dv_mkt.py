@@ -128,9 +128,12 @@ def ds_nk(db, loai, id_):
 
 
 def loi_ghi(x, loai, id_):
-    nd = chuoi(x.body.get('nd'), 2000)
+    nd = x.body.get('nd')
+    nd = nd.strip() if isinstance(nd, str) else ''
     if not nd:
         raise Loi('Chưa nhập ghi chú')
+    if len(nd) > 2000:
+        raise Loi(f'Ghi chú dài {len(nd)} chữ, tối đa 2000. Rút gọn hoặc tách làm hai')
     nk(x.db, loai, id_, x.user['id'], 'Ghi chú', nd)
 
 

@@ -324,8 +324,8 @@ def _nguon(x, lich=False):
 
 
 def _lich(x):
-    b = chuoi(x.body.get('bat'), 10)
-    if b not in LICH:
+    b = x.body.get('bat')
+    if not isinstance(b, str) or b not in LICH:
         raise Loi('Chọn lịch tự lấy')
     return b
 
