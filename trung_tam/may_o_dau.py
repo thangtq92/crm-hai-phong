@@ -22,6 +22,7 @@ TEN = (('demo', 'demo', 'Trang dùng thử'), ('crm-khach', 'khach', 'Khách thu
 NOI = (('he', 'Hệ điều hành', ('/usr', '/boot')), ('nhat_ky', 'Nhật ký của máy', ('/var/log',)), ('goi', 'Gói cài đã tải về', ('/var/cache/apt',)), ('demo', 'Trang dùng thử', ('/var/lib/crm-demo',)),
        ('khach', 'Khách thuê', ('/var/lib/crm-khach',)), ('sao_may', 'Bản sao lưu của máy chủ', ('/var/backups',)), ('quay_lai', 'Điểm quay lại trước mỗi lần cập nhật', ('/root',)))
 _khoa, _nho = threading.Lock(), [0, None]
+_khoa_do, _luot = threading.Lock(), [None]  # lượt đo cả ổ đang chạy ngầm
 _ngoai, DO_LAI = [0, {}], 12 * 3600  # số đo cả ổ gần nhất; chưa tới 12 giờ thì bấm Kiểm lại cũng dùng lại số đó, vì đọc cả ổ mất vài giây
 
 
@@ -132,12 +133,25 @@ def _nang(noi, thieu_duoc=False):
     return tong
 
 
-def ngoai_crm():
-    """{khóa: byte hoặc None} của phần nằm ngoài CRM. Đọc cả ổ nên chỉ gọi mỗi ngày một lần, lúc vắng."""
+def ngoai_crm(cho=None):
+    """{khóa: byte hoặc None} của phần nằm ngoài CRM. Đọc cả ổ nên chỉ gọi mỗi ngày một lần, lúc vắng.
+    cho: có người đang bấm chờ thì chờ tối đa ngần này giây. Chưa xong thì trả số cũ, lượt đo chạy tiếp ngầm, lần sau có số mới."""
     if os.name == 'nt' or goi_thue.LA_KHACH:
         return {}
     if _ngoai[1] and time.monotonic() - _ngoai[0] < DO_LAI:
         return _ngoai[1]
+    if cho is None:
+        return _do_ngoai()
+    with _khoa_do:
+        if not (_luot[0] and _luot[0].is_alive()):
+            _luot[0] = threading.Thread(target=_do_ngoai, daemon=True, name='do-o-dia')
+            _luot[0].start()
+        t = _luot[0]
+    t.join(cho)
+    return _ngoai[1]
+
+
+def _do_ngoai():
     kq = {k: _nang(noi, k == 'he') for k, _, noi in NOI}  # hệ điều hành chỉ có vài thư mục nhỏ bị đóng, thiếu cũng không lệch
     try:
         with open(f'{PROC}/swaps') as f:
