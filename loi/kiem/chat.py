@@ -263,7 +263,15 @@ def kiem(t):
     ql.post('chat/cai/bat', bat=True)
     ql.post('chat/cai/ai', bat=True)
     ok('hết tiền thì tự tắt và nói rõ', cho(lambda: ql.get('chat')[1]['tt']['ai_dung'] != '', 45) and not ql.get('chat/cai')[1]['ai']['bat'], ql.get('chat')[1]['tt'])
+    tt = lambda m: [m.get('chat')[1]['tt'][k] for k in ('ai_dung', 'ai_dung_luc')]
+    ok('YC-19: AI đang bật mà tự dừng thì chỉ người vào được Cài đặt thấy lý do', all(tt(ql)) and tt(s1) == ['', ''] and tt(s2) == ['', ''], (tt(ql), tt(s1)))
     g.hong_ai = None
+    ql.post('chat/cai/ai', bat=False)
+    cai = ql.get('chat/cai')[1]['ai']
+    ok('YC-19: tắt AI có chủ ý thì màn tin nhắn hết báo, lý do vẫn còn ở Cài đặt', tt(ql) == ['', ''] and 'hết tiền' in cai['dung'] and not cai['bat'], (tt(ql), cai['dung']))
+    from crm.nguon import ai_chat
+    q("UPDATE settings SET value=json_remove(value,'$.ai.tu_dung') WHERE key='nguon_chat'")
+    ok('YC-19: máy đã dừng từ bản trước, chưa có giờ dừng, cũng không báo', ai_chat.MAC_DINH['tu_dung'] == '' and tt(ql) == ['', ''], tt(ql))
     ok('khóa Claude không lộ ra', KHOA_AI not in json.dumps(ql.get('chat/cai')[1]))
 
     # ---------- Lên đơn ----------

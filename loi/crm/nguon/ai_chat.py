@@ -22,7 +22,7 @@ KHOA = 'claude'
 DANG_KHOA = re.compile(r'sk-ant-(?!admin)[\w-]{16,300}')
 # mã model: (tên, giá vào, giá ra, giá đọc lại phần đã nhớ), USD mỗi 1 triệu token
 MODEL = {'claude-opus-5-6': ('Opus 5.6, kỹ nhất', 4, 20, .2), 'claude-sonnet-5-6': ('Sonnet 5.6, cân bằng', 2, 10, .1), 'claude-haiku-5-5': ('Haiku 5.5, rẻ nhất', .1, .5, .01)}
-MAC_DINH = {'bat': False, 'model': 'claude-opus-5-6', 'tran_lan': 300, 'tran_usd': 3, 'dung': '', 'cach': ''}
+MAC_DINH = {'bat': False, 'model': 'claude-opus-5-6', 'tran_lan': 300, 'tran_usd': 3, 'dung': '', 'tu_dung': '', 'cach': ''}  # dung: vì sao AI dừng. tu_dung: lúc AI tự dừng khi đang bật, người ở Cài đặt lưu lại thì xóa
 YEN = 90          # giây khách ngừng nhắn mới đọc, khỏi đọc đi đọc lại giữa chừng
 MOI_NGAY = 6      # lần tự đọc tối đa một hội thoại mỗi ngày
 TIN_GUI = 40      # số tin gần nhất gửi cho AI
@@ -288,7 +288,8 @@ def luot():
         except LoiAI as e:
             if e.dung:
                 with pc._ghi() as db:
-                    luu_cai(db, bat=False, dung=e.msg)
+                    if cai(db)['bat']:  # người vừa tắt trong lúc chờ Claude thì là tắt có chủ ý
+                        luu_cai(db, bat=False, dung=e.msg, tu_dung=dt.datetime.now().isoformat(timespec='seconds'))
             if e.dung or e.tam:
                 return 90
     return 5 if ds else 20

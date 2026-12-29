@@ -2,6 +2,7 @@
 api.anthropic.com là máy giả trên máy này, không gọi thật. Chạy: python -X utf8 -B trung_tam/kiem/yc_giao_doi_kiem.py"""
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -176,6 +177,14 @@ with May(8761) as m:
     for k, v in cu.items():
         setattr(M, k, v)
     kt('mở được phiên mà không ghi được: báo kèm link, bấm lại không mở thêm', len(loi) == 2 and len(goi) == 1 and all('session_thu123' in x for x in loi), (loi, goi))
+
+    # ---------- Hộp nối đội: trình duyệt không điền tên đăng nhập vào ô địa chỉ ----------
+    with open(os.path.join(GOC, 'trung_tam', 'web', 'js', 'yc-giao-doi.js'), encoding='utf-8') as f:
+        man = f.read()
+    o_ = {re.search(r'name="(\w+)"|autocomplete="(username)"', x).group(1) or 'ten': x for x in re.findall(r'<input[^>]*>', man)}
+    kt('hộp nối đội chỉ có một ô mật khẩu, trình quản lý mật khẩu nhận ra', [k for k, x in o_.items() if 'type="password"' in x] == ['mat_khau'] and 'autocomplete="current-password"' in o_['mat_khau'], o_)
+    kt('ô địa chỉ, ô khóa không nhận tự điền, khóa vẫn che bằng chấm', all('autocomplete="off"' in o_[k] and 'data-1p-ignore' in o_[k] for k in ('dia_chi', 'khoa')) and 'class="o-khoa"' in o_['khoa'], o_)
+    kt('có ô tên đăng nhập ẩn ngay trước ô mật khẩu, không gửi đi', 'an-chu' in o_['ten'] and 'name=' not in o_['ten'] and list(o_).index('mat_khau') == list(o_).index('ten') + 1, o_)
 
     # ---------- Khóa không lộ, trần lượt, bỏ ----------
     KIEU['k'] = 'tot'
