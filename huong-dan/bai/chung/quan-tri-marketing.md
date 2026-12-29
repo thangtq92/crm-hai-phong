@@ -3,8 +3,8 @@ ten: Quản trị dự án marketing
 hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js
+man: tro-ly-cm, chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js, loi/web/js/dv-tc.js, loi/web/js/dv-tc-chung.js, loi/web/js/dv-tc-dung.js, loi/web/js/dv-tc-luot.js, loi/web/js/dv-tc-so-do.js, loi/web/js/dv-tc-mot.js, loi/web/js/dv-tc-duyet.js, loi/web/js/dv-tc-kho.js, loi/web/js/dv-tc-skill.js, loi/web/js/dv-tc-cong.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -25,6 +25,24 @@ xem | Xem trước | Tên và ngày của những gì sẽ thêm.
 :::
 
 Mẫu để trống mục tiêu và ngân sách, vì mỗi dự án mỗi khác. Thứ gì dự án đã có cùng tên thì CRM bỏ qua.
+
+## Trợ lý chuyên môn
+
+Giao một việc cho bộ skill của dự án: viết bài, lập kế hoạch, dịch, soi lại. Mỗi việc luôn có một AI làm và một hoặc hai AI kiểm chéo, sau cùng người thật duyệt.
+
+1. Ở tab [[Dùng skill]], gõ việc cần làm vào ô [[Bạn cần việc gì?]] rồi chọn skill CRM gợi ý, hoặc chọn thẳng trong danh sách.
+2. Điền phiếu. Chọn [[3 luồng]] để có hai người kiểm riêng, hay [[2 luồng]] cho nhanh và rẻ hơn. Cuối phiếu có chi phí ước tính, xem rồi bấm [[Chạy]].
+3. Sơ đồ cho thấy từng bước đang ở đâu. Bấm một ô để đọc bản nháp, lỗi người kiểm tìm ra, bản chốt. Rời màn cũng được, xong CRM báo ở chuông.
+4. Người duyệt mở tab [[Chờ duyệt]], đọc cảnh báo và bản chốt, bấm [[Đạt]] hoặc [[Trả lại]]. Trả lại thì ghi cần sửa gì, trợ lý làm vòng mới và giữ vòng cũ. Người gửi không tự duyệt khi dự án còn người duyệt khác.
+5. Bài đã đạt thì bấm [[Đưa vào Lịch nội dung]] hoặc [[Lưu Kho tri thức]].
+
+Bước nào hỏng thì bấm [[Chạy lại bước này]], không phải làm lại từ đầu. Trong bài có thẻ Cần xác nhận là chỗ AI thiếu số, điền số thật trước khi dùng.
+
+Chưa có khóa AI vẫn dùng được: chọn cổng chép tay, bấm [[Chép lệnh]], dán vào AI đang dùng, rồi dán câu trả lời về và bấm [[Gửi kết quả]].
+
+:::quan-ly
+Tab [[Kho bối cảnh]]: bấm [[Nhập gói]] để đưa skill và bối cảnh vào, xem trước rồi mới ghi. Tệp [[Nội bộ]] không gửi cho AI, trừ khi bạn tự bật ở đúng tệp đó. Tab [[Bộ skill]] để bật, tắt, sửa skill. Tab [[Cổng AI]] để dán khóa, chọn model, nhập giá và đặt [[Trần chi mỗi ngày]]. Khóa đã lưu không hiện lại.
+:::
 
 ## Chiến dịch
 
