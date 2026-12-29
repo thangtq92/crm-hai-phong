@@ -1,24 +1,9 @@
 # Cách làm việc: mỗi phiên độc lập, không chờ nhau
 
-Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa mã trong `crm-hai-phong`.
+Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa mã trong `crm-hai-phong`. Người mới đọc `README.md` trước, tệp này ghi phần chi tiết.
 
-1. **Mở việc riêng.** Đứng ở `crm-hai-phong`, chạy `python -X utf8 -B ban-cat/viec.py moi <ten-viec>`. Sửa và commit trong `AGENT\crm-viec\<ten-viec>`. Không sửa thẳng trong `crm-hai-phong`: thư mục đó chỉ giữ bản chính.
-2. **Xong thì tự gộp.** Trong thư mục việc, chạy `python -X utf8 -B ban-cat/viec.py gop`. Lệnh lấy bản chính mới nhất, chạy đủ bài kiểm, đạt mới gộp và đẩy GitHub. Trùng chỗ sửa thì lệnh dừng và nêu tên tệp: ghép tay trong thư mục việc rồi gọi lại. Phần làm dở thì đừng gộp.
-   - **Cất phần làm dở lên GitHub:** commit rồi chạy `python -X utf8 -B ban-cat/viec.py day`. Lệnh đẩy đúng nhánh việc đang đứng, chưa gộp gì. Tệp chưa commit thì không lên.
-   - `gop` dừng giữa chừng (trùng chỗ sửa, kiểm hỏng) thì tự cất nhánh việc lên GitHub. Gộp xong thì tự xóa nhánh đó trên GitHub, chỉ khi mọi phần của nó đã nằm trong `main` ở đó; `viec/cloud` thì giữ. Nhánh và thư mục việc trên máy còn nguyên.
-   - GitHub có phần mới hơn (phiên trên cloud vừa đẩy) thì lệnh không ép, mà nói cách lấy về.
-3. **Được duyệt thì tự đẩy.** Chạy `viec.py xem` để biết những gì sẽ lên, nói cho người dùng nghe, chờ họ đồng ý, rồi chạy `viec.py len <mã 8 ký tự> --so ... --tom ... --ghi ... --duyet "nguyên văn"`. Bản chính đổi sau lúc duyệt thì lệnh dừng: xem và hỏi lại.
-   **Một lệnh cho cả gộp lẫn đẩy** (gõ trong PowerShell, đứng ở gốc kho). Hai lệnh `gop`, `len` ở trên vẫn dùng được.
-   - Chạy thử: `.\len.cmd <ten-viec> [<ten-viec> ...] --thu`. Ghép và kiểm ở thư mục tạm, in kế hoạch, không đụng bản chính và máy chủ.
-   - Chạy thật: `.\len.cmd <ten-viec> --so 3.74 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn"`. Không nêu tên việc thì đưa bản chính hiện có lên.
-   - Dừng giữa chừng: sửa xong gọi `.\len.cmd --tiep`. Bài nào mà mọi tệp nó đọc còn nguyên thì không chạy lại.
-   - Thấy "ĐÃ LÊN, bước cuối có cảnh báo": bản mới đang chạy rồi, đừng lên lại. Chỉ còn sao lưu sau khi lên hoặc mở lại khách thuê bị hỏng, làm theo lệnh ghi trong dòng cảnh báo. Lệnh `viec.py len` cũng báo như vậy: nó hỏi mã bản thật trên máy chủ chứ không đoán theo mã thoát.
-   - Quay lại bản trước: `.\len.cmd --quay-lai` chỉ in việc sẽ làm, thêm `--that --duyet "..."` mới đổi. Dữ liệu không lùi.
-   - Nhật ký từng lần ở `ban-cat/nhat-ky/`, giữ 30 lần. Đừng nối ống `| tail` sau lệnh: ống nuốt mất mã thoát.
-   - Không có cờ bỏ qua bài kiểm. Không gửi riêng phần đã đổi: gói đủ chỉ tốn thêm khoảng 9 giây (tính với đường truyền 20 Mbit/s).
-   - **Nhãn trên GitHub:** lên xong, cả `len.cmd` và `viec.py len` tự gắn nhãn `v<số bản>` (ví dụ `v3.80`) vào đúng mã đang chạy trên trang chính rồi đẩy lên GitHub. Nhãn đã có thì không đè. Không gắn hay không đẩy được thì chỉ có dòng LƯU Ý kèm lệnh làm tay: bản mới vẫn là đã lên, đừng lên lại. Quay lại bản trước không đổi nhãn.
-   **Không qua máy cá nhân** (dùng được khi máy chủ đã cài `ban-cat/tu-len`): viết `BAN-TIEP.md` ở gốc kho, đẩy vào `main` cùng lượt với mã. GitHub kiểm đạt thì máy chủ tự lên nếu chủ dự án đang bật Tự đưa lên, không thì chờ bấm duyệt trong CRM. Dòng `Cần hỏi:` phải khai thật: có đổi giá, lương, quyền, xóa dữ liệu, mở ra ngoài thì ghi rõ, không ghi `không`. Chi tiết: `ban-cat/tu-len/DOC.md`.
-4. **Không cần nhắn nhau để xin lượt.** Hai phiên gộp, kiểm hay đẩy cùng lúc thì khóa tự xếp lượt. Chỉ nhắn khi trùng chỗ sửa mà không rõ nên giữ bên nào.
+- Làm trên cloud: theo mục **Hai tài khoản** và **Xếp lượt lên Golive**.
+- Làm trên máy Windows: quy ước chung vẫn ở mục Hai tài khoản, lệnh ở mục **Làm trên máy Windows**.
 
 ## Hai tài khoản
 
@@ -39,7 +24,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy bài kiểm liên quan, đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`, có `[tan-cong]` để GitHub chạy cả thử tấn công. Muốn bên kia xem trước thì mở pull request, không bắt buộc.
 5. **Gộp và lên Golive.** Ai làm người đó gộp, theo mục ngay dưới.
 
-**Xếp lượt lên Golive**
+### Xếp lượt lên Golive
 1. `git fetch origin main`, rồi `git ls-remote origin "refs/kiem/$(git rev-parse origin/main)"`. Không in ra gì là bản trên `main` chưa kiểm xong hoặc hỏng: xem thẻ Actions, chờ xong hoặc sửa xong mới tới lượt mình.
 2. Có dòng in ra thì lấy `origin/main` vào nhánh mình. Viết `BAN-TIEP.md` với số bản kế tiếp số đang có trong tệp đó trên `main`. Dòng `Cần hỏi:` khai thật. Nếu bản trong tệp chưa lên Golive thì giữ nguyên các ý chưa lên của bên kia, thêm ý của mình vào, và giữ cả lý do `Cần hỏi` của họ.
 3. Kiểm, đẩy nhánh, chờ GitHub xanh trên đúng mã đó, rồi `git push origin HEAD:main`. Trên Windows dùng `viec.py gop`.
@@ -52,13 +37,39 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 Các nhánh `viec/...` cũ không có mã `qt`, `lc` thì `ai_lam.py` không tính. Muốn làm tiếp nhánh nào thì cắt lại thành tên mới.
 
+### Thêm người mới
+1. Chủ dự án mời tài khoản GitHub của người đó vào kho, quyền Write.
+2. Chọn mã đúng hai chữ cái, chưa ai dùng. Thêm một dòng vào `TK` ở đầu `ban-cat/ai_lam.py` và một dòng ở mục 8 trong `CLAUDE.md`. Thiếu dòng trong `ai_lam.py` thì nhánh của người đó không ai thấy.
+3. Người mới sửa mã, kiểm, đẩy nhánh của mình, xong thì mở pull request rồi dừng. Muốn tự gộp vào `main` và đưa lên Golive thì chủ dự án cho phép, ghi vào mục 8 trong `CLAUDE.md`.
+4. Người đó dán câu mở đầu trong `README.md` để bắt đầu.
+
+## Làm trên máy Windows
+
+1. **Mở việc riêng.** Đứng ở `crm-hai-phong`, chạy `python -X utf8 -B ban-cat/viec.py moi <ten-viec>`. Sửa và commit trong `AGENT\crm-viec\<ten-viec>`. Không sửa thẳng trong `crm-hai-phong`: thư mục đó chỉ giữ bản chính.
+2. **Xong thì tự gộp.** Trong thư mục việc, chạy `python -X utf8 -B ban-cat/viec.py gop`. Lệnh lấy bản chính mới nhất, chạy đủ bài kiểm, đạt mới gộp và đẩy GitHub. Trùng chỗ sửa thì lệnh dừng và nêu tên tệp: ghép tay trong thư mục việc rồi gọi lại. Phần làm dở thì đừng gộp.
+   - **Cất phần làm dở lên GitHub:** commit rồi chạy `python -X utf8 -B ban-cat/viec.py day`. Lệnh đẩy đúng nhánh việc đang đứng, chưa gộp gì. Tệp chưa commit thì không lên.
+   - `gop` dừng giữa chừng (trùng chỗ sửa, kiểm hỏng) thì tự cất nhánh việc lên GitHub. Gộp xong thì tự xóa nhánh đó trên GitHub, chỉ khi mọi phần của nó đã nằm trong `main` ở đó; `viec/cloud` thì giữ. Nhánh và thư mục việc trên máy còn nguyên.
+   - GitHub có phần mới hơn (phiên trên cloud vừa đẩy) thì lệnh không ép, mà nói cách lấy về.
+3. **Được duyệt thì tự đẩy.** Chạy `viec.py xem` để biết những gì sẽ lên, nói cho người dùng nghe, chờ họ đồng ý, rồi chạy `viec.py len <mã 8 ký tự> --so ... --tom ... --ghi ... --duyet "nguyên văn"`. Bản chính đổi sau lúc duyệt thì lệnh dừng: xem và hỏi lại.
+   **Một lệnh cho cả gộp lẫn đẩy** (gõ trong PowerShell, đứng ở gốc kho). Hai lệnh `gop`, `len` ở trên vẫn dùng được.
+   - Chạy thử: `.\len.cmd <ten-viec> [<ten-viec> ...] --thu`. Ghép và kiểm ở thư mục tạm, in kế hoạch, không đụng bản chính và máy chủ.
+   - Chạy thật: `.\len.cmd <ten-viec> --so 3.74 --tom "..." --ghi ghi-chu.md --duyet "nguyên văn"`. Không nêu tên việc thì đưa bản chính hiện có lên.
+   - Dừng giữa chừng: sửa xong gọi `.\len.cmd --tiep`. Bài nào mà mọi tệp nó đọc còn nguyên thì không chạy lại.
+   - Thấy "ĐÃ LÊN, bước cuối có cảnh báo": bản mới đang chạy rồi, đừng lên lại. Chỉ còn sao lưu sau khi lên hoặc mở lại khách thuê bị hỏng, làm theo lệnh ghi trong dòng cảnh báo. Lệnh `viec.py len` cũng báo như vậy: nó hỏi mã bản thật trên máy chủ chứ không đoán theo mã thoát.
+   - Quay lại bản trước: `.\len.cmd --quay-lai` chỉ in việc sẽ làm, thêm `--that --duyet "..."` mới đổi. Dữ liệu không lùi.
+   - Nhật ký từng lần ở `ban-cat/nhat-ky/`, giữ 30 lần. Đừng nối ống `| tail` sau lệnh: ống nuốt mất mã thoát.
+   - Không có cờ bỏ qua bài kiểm. Không gửi riêng phần đã đổi: gói đủ chỉ tốn thêm khoảng 9 giây (tính với đường truyền 20 Mbit/s).
+   - **Nhãn trên GitHub:** lên xong, cả `len.cmd` và `viec.py len` tự gắn nhãn `v<số bản>` (ví dụ `v3.80`) vào đúng mã đang chạy trên trang chính rồi đẩy lên GitHub. Nhãn đã có thì không đè. Không gắn hay không đẩy được thì chỉ có dòng LƯU Ý kèm lệnh làm tay: bản mới vẫn là đã lên, đừng lên lại. Quay lại bản trước không đổi nhãn.
+   **Không qua máy cá nhân** (dùng được khi máy chủ đã cài `ban-cat/tu-len`): viết `BAN-TIEP.md` ở gốc kho, đẩy vào `main` cùng lượt với mã. GitHub kiểm đạt thì máy chủ tự lên nếu chủ dự án đang bật Tự đưa lên, không thì chờ bấm duyệt trong CRM. Dòng `Cần hỏi:` phải khai thật: có đổi giá, lương, quyền, xóa dữ liệu, mở ra ngoài thì ghi rõ, không ghi `không`. Chi tiết: `ban-cat/tu-len/DOC.md`.
+4. **Không cần nhắn nhau để xin lượt.** Hai phiên gộp, kiểm hay đẩy cùng lúc thì khóa tự xếp lượt. Chỉ nhắn khi trùng chỗ sửa mà không rõ nên giữ bên nào.
+
 ## GitHub tự kiểm và các điều cấm
 
 **GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam. Xem ở thẻ Actions.
 - Đây là vòng báo sớm, không thay `gop`: trọn bộ, dữ liệu thật, thử tấn công, mở từng màn vẫn chỉ chạy trên Windows. Dấu đỏ thì xem trước khi gộp; lệnh `gop` không chờ và không đọc kết quả này.
 - Bộ hỏng khi chạy chung mà đạt khi chạy riêng thì vẫn xanh nhưng có dòng cảnh báo. Lặp lại nhiều lần thì phải xem.
 - Chạy tay trên máy cloud: `python3 -X utf8 -B ban-cat/kiem_linux.py [loi-an-cung|loi-msmile|trung-tam] [--chi trao_doi]`. Bộ nào bị bỏ qua thì có in lý do.
-- Kho riêng có số phút hữu hạn mỗi tháng. Một lượt ước tính 15 tới 20 phút tính tiền, nên commit xong một phần rồi hãy đẩy, đừng đẩy từng lần sửa nhỏ. Đẩy lần mới thì lần đang chạy dở của nhánh đó tự hủy. Chỉ đổi tệp `.md` ở gốc kho thì không chạy.
+- Kho riêng tư có 2.000 phút miễn phí mỗi tháng, kho công khai thì không tính phút. Đo ngày 29/12/2026: một lượt đủ cả thử tấn công tốn khoảng 33 phút, chạy trên nhánh rồi trên `main` là hai lượt. Vì vậy commit xong một phần rồi hãy đẩy, đừng đẩy từng lần sửa nhỏ. Đẩy lần mới thì lần đang chạy dở của nhánh đó tự hủy. Chỉ đổi tệp `.md` ở gốc kho thì không chạy.
 
 **Không bao giờ:** `push --force`, `reset --hard`, `stash`, đổi nhánh trong `crm-hai-phong`; đưa dữ liệu khách, mật khẩu, khóa, tệp Excel vào kho; chạy thẳng `len.sh` (lệnh `len` mới kiểm được bản đang chạy có bị mất phần nào không).
 
