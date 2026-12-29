@@ -76,6 +76,8 @@ def o_nhan_vien(t, js):
     vai = {v['id']: v['ten'] for v in meta['vai_tro']}
     ok('đủ mọi người đang làm, ghi Tên - Chức vụ, sale ghi gọn', {'sale1 - Sale', 'sale2 - Sale', f"Quản lý - {vai['quanly']}", f"Người mới - {vai['marketing']}"} == set(du[:-1]) and du[-1] == 'Tất cả quản lý', du)
     ok('người đã khóa chỉ hiện khi đang được chọn', not any('Người nghỉ' in x for x in du) and 'Người nghỉ - Sale (đã khóa)' in chon, chon)
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'css', 'don.css'), encoding='utf-8') as f:
+        ok('ô nhân viên đủ rộng, không cắt chữ Tất cả nhân viên', 'select[name=owner] { flex-basis: 192px; max-width: 200px; }' in f.read())
     ok('ô chọn người ở màn khác giữ như cũ', {'sale1', 'sale2', 'Người mới', 'Quản lý'} == set(cu), cu)
 
 
