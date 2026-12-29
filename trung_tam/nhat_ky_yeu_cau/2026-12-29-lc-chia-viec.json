@@ -118,5 +118,33 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "dang",
+  "loai_vd": "cho",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:17",
+  "id": "lc-3012-gom-nhanh",
+  "hoi": "Gom nhánh lại. Đợt 2 phải chờ các nhánh này gộp xong.",
+  "ket_qua": "Dừng nhận thêm phần mới, gom mọi nhánh lc vào viec/lc-ban-moi để đưa lên một bản.",
+  "van_de": "Tám nhánh lc cùng mở, Đợt 2 bị chờ.",
+  "giai_phap": "Một nhánh gom. Bảng Đầu vào tức thì làm ở bản sau, sau khi nhánh này gộp.",
+  "tien_trinh": [
+   {
+    "ten": "Gom nhánh",
+    "luc": "2026-12-30T00:17"
+   },
+   {
+    "ten": "Kiểm đủ và gộp",
+    "luc": ""
+   }
+  ]
  }
 ]
