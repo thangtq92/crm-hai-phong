@@ -840,5 +840,37 @@
    }
   ],
   "ban": "3.93"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-bao-cao-on-dinh",
+  "luc": "2026-12-29T09:12",
+  "tt": "cho_len",
+  "hoi": "Lấy bản phân tích sự cố của một hệ thống khác làm mẫu: báo cáo của CRM cần có gợi ý, cảnh báo và phương án chuẩn bị trước để chạy ổn định hơn.",
+  "ket_qua": "Thêm thẻ Báo cáo ổn định: mỗi vụ việc có hiện trạng, nguyên nhân từ số đo, yếu tố nặng thêm, phương án làm ngay và làm hết hẳn; cảnh báo sớm; 6 điều cần sẵn sàng; 13 phương án soạn sẵn.",
+  "loai_vd": "hieu",
+  "van_de": "Trùng lúc chưa chắc là nguyên nhân: bản vừa lên hay đường gọi nhiều dễ bị đổ lỗi oan. CRM cũng không nên tự vá mã khi chưa ai duyệt.",
+  "giai_phap": "Tách Số đo chỉ thẳng và Nghi ngờ, so với chính ngày thường, thiếu số thì nói chưa kết luận. Sửa mã đi qua Duyệt việc. Không đụng máy chủ của trang trong bản mẫu.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng báo cáo, thử trên số dựng sẵn, máy tính và điện thoại",
+    "luc": "2026-12-29T09:55"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/on_dinh.py"
+   }
+  ],
+  "ban": "3.94"
  }
 ]

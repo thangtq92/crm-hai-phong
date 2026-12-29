@@ -1,0 +1,22 @@
+/* Báo cáo ổn định, thẻ của Sức khỏe hệ thống */
+.ond-muc { margin: 22px 0 10px; font-size: 17px; }
+.ond-ket { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; border-left: 5px solid var(--tot); } .ond-ket h2 { margin: 0 0 4px; } .ond-ket p { margin: 0; color: var(--chu-mo); }
+.ond-ket.nguy { border-left-color: var(--do); } .ond-ket.canh { border-left-color: var(--vang); }
+.ond-ket dl { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 0; } .ond-ket dt { color: var(--chu-mo); font-size: 13px; } .ond-ket dd { margin: 0; font-size: 21px; font-weight: 660; font-variant-numeric: tabular-nums; } .ond-ket small { color: var(--chu-mo); font-size: 12.5px; }
+.ond-ket dl .nguy dd { color: var(--do); } .ond-ket dl .canh dd { color: var(--vang); }
+.ond-vu { margin-bottom: 10px; border-left: 4px solid var(--vang); } .ond-vu.nguy { border-left-color: var(--do); } .ond-vu.da-het { border-left-color: var(--vien-dam); }
+.ond-vu > summary, .ond-kich summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 32px; cursor: pointer; list-style: none; } .ond-vu > summary::-webkit-details-marker, .ond-kich summary::-webkit-details-marker { display: none; }
+.ond-vu summary strong, .ond-vu summary small, .ond-kich summary strong, .ond-kich summary small { display: block; overflow-wrap: anywhere; } .ond-vu summary .tt, .ond-kich summary .tt { flex: none; }
+.ond-bon { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px 26px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--vien); } .ond-vu h3 { margin: 0 0 6px; font-size: 14.5px; }
+.ond-vu ul, .ond-hai ol { margin: 0; padding-left: 18px; } .ond-vu li, .ond-hai li { margin-bottom: 5px; overflow-wrap: anywhere; } .ond-vu .ond-goc { padding: 0; list-style: none; } .ond-goc li { margin-bottom: 12px; } .ond-goc p { margin: 4px 0 2px; }
+.ond-ma { display: block; padding: 0; border: 0; background: none; color: var(--chinh); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; } .ond-ma:hover { text-decoration: underline; } .ond-ma + small { display: block; }
+.ond-xl { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--vien); } .ond-hai { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ond-hai > div { padding: 10px 14px; border-radius: var(--bo-to); background: var(--nen); } .ond-hai h4 { margin: 0 0 6px; font-size: 14px; }
+.ond-dung { display: flex; gap: 8px; margin: 10px 0 0; } .ond-dung svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--vang); } .ond-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ond-som article { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--vien); } .ond-som article:first-child { padding-top: 0; border: 0; } .ond-som p { margin: 2px 0; } .ond-som b { overflow-wrap: anywhere; } .ond-som .tt { justify-self: start; } .ond-som .ond-nut { margin: 0; }
+.ond-san { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; list-style: none; } .ond-san li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--vien); } .ond-san li:nth-child(-n+2) { border-top: 0; } .ond-san p { margin: 1px 0; } .ond-san svg { width: 20px; height: 20px; } .ond-san .dat svg { color: var(--tot); } .ond-san .thieu svg { color: var(--vang); }
+.ond-kich { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } .ond-kich details[open] { grid-column: 1 / -1; } .ond-chan { margin-top: 18px; }
+@media (max-width: 860px) {
+  .ond-bon, .ond-hai, .ond-san, .ond-kich { grid-template-columns: minmax(0, 1fr); } .ond-san li:nth-child(2) { border-top: 1px solid var(--vien); }
+  .ond-som article { grid-template-columns: minmax(0, 1fr); } .ond-vu > summary, .ond-kich summary { min-height: 44px; } .ond-ma { min-height: 32px; }
+}
+.ond-kich > .khoi { margin: 0; } .ond-kich p { margin: 8px 0; }
