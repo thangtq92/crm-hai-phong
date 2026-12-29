@@ -31,6 +31,8 @@ Việc hôm nay: <mô tả việc, mã YC nếu có>.
 
 Tên việc viết thường, không dấu, nối bằng gạch ngang, ví dụ `viec/lc-loc-don-hang`. Mỗi nhánh một việc, cố gộp trong một hai ngày. Nhánh để lâu thì càng khó ghép.
 
+Việc cần nhiều người cùng làm thì gõ `/doi-ky-thuat <việc>`: Claude tự chia cho đội 9 agent, việc nhỏ thì tự làm.
+
 ## Việc nào được làm ngay
 
 | Việc | Ai quyết |
@@ -52,7 +54,7 @@ Không rõ thuộc dòng nào thì hỏi chủ dự án.
 | `huong-dan/` | Bài hướng dẫn cho người dùng CRM |
 | `ban-cat/` | Công cụ mở việc, kiểm, đưa lên |
 
-Trong `loi/crm/` và `trung_tam/`: tệp `api_*.py` nhận yêu cầu từ màn hình, tệp khác giữ phép tính và câu truy vấn. Giao diện nằm ở `web/`.
+Trong `loi/crm/` và `trung_tam/`: tệp `api_*.py` nhận yêu cầu từ màn hình, tệp khác giữ phép tính và câu truy vấn. Giao diện nằm ở `web/`. Tìm nhanh theo nghiệp vụ: `python3 -X utf8 -B ban-cat/tim_ma.py ty le hoan`.
 
 ## Chạy bài kiểm
 
@@ -104,6 +106,7 @@ python3 -X utf8 -B trung_tam/kiem/trao_doi_kiem.py
 | Tệp | Khi nào đọc |
 |---|---|
 | `CLAUDE.md` | Luôn đọc: quy tắc bắt buộc về mã, bảo mật, duyệt |
+| `BAN-DO-MA.md` | Khi chưa biết nghiệp vụ nằm ở tệp nào |
 | `CACH-LAM-VIEC.md` | Khi gộp, đưa lên, làm trên Windows, thêm người mới |
 | `trung_tam/nhat_ky_yeu_cau/DOC.md` | Khi ghi Sổ yêu cầu |
 | `loi/GIAO-KEO.md`, `trung_tam/DOC.md` | Khi sửa hoặc gọi API |

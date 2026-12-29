@@ -1,7 +1,8 @@
 # Quy tắc phát triển và bảo mật CRM Hải Phong
 
 Dự án dùng Python thư viện chuẩn, SQLite và JavaScript thuần. Không có `package.json`, không có bước build.
-Đọc thêm khi cần: `CACH-LAM-VIEC.md` (mở việc, gộp, đưa lên), `loi/GIAO-KEO.md` (API, nghiệp vụ), `loi/THIET-KE.md` (giao diện), `KHUNG-CHUNG.md` (phần chung và phần riêng từng dự án).
+Đọc thêm khi cần: `CACH-LAM-VIEC.md` (mở việc, gộp, đưa lên), `loi/GIAO-KEO.md` (API, nghiệp vụ), `loi/THIET-KE.md` (giao diện), `KHUNG-CHUNG.md` (phần chung và phần riêng từng dự án), `BAN-DO-MA.md` (nghiệp vụ nào nằm ở tệp nào).
+Tra nhanh mã, bài kiểm, tài liệu, chuyện cũ: `python3 -X utf8 -B ban-cat/tim_ma.py <từ khóa hoặc tệp>`. Kiến thức lập trình chung: `.claude/skills/lap-trinh-chuan/SKILL.md`, chỉ mở phần cần.
 
 ## 1. Vận hành
 - Xem và kế thừa phần đã có trước khi tạo tệp mới. Không cài thư viện ngoài khi chưa giải thích lý do và được chủ dự án đồng ý.
