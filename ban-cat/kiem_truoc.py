@@ -56,6 +56,8 @@ def chon(sua):
             tt |= {x for x in thu if x.startswith('trung_tam/')}
             loi |= {os.path.basename(x)[:-3] for x in thu if x.startswith('loi/kiem/')}
     tt |= {f'trung_tam/{"" if x == "kiem_tra" else "kiem/"}{x}.py' for x in HAY_HONG_TT if ma or x in ('so_yeu_cau_kiem', 'ghi_chu_ban_kiem', 'phong_lap_trinh_kiem')}
+    co_that = {b[1] for k, m in K.danh_sach().items() if k.startswith('trung-tam') for b in m} | set(K.BO_QUA)
+    tt &= co_that  # tệp khung như ns_chung.py nằm chung thư mục nhưng không phải bài kiểm
     if any(t.startswith(('loi/', 'du_an/')) for t in sua):
         loi |= set(HAY_HONG_LOI)
     return tt, loi, chung
