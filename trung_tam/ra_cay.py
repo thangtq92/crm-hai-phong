@@ -9,6 +9,7 @@ CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/
        '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau'}  # bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
 CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao',
           '/tt/api/phong-claude/nhip',  # Claude báo tiến độ: tự kiểm khóa riêng, chỉ ghi tiến độ (kiểm ở phong_claude_kiem.py)
+          '/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh',  # Claude đọc việc đã duyệt: tự kiểm khóa riêng, chỉ đọc, chủ dự án đồng ý 29/12/2026 (kiểm ở yc_tu_xa_kiem.py)
           '/tt/api/so-loi/tu-xa'}  # chưa đăng nhập cũng gọi được. tu-xa: tự kiểm khóa riêng, chỉ đọc, chủ dự án đồng ý 29/12/2026 (kiểm ở xem_tu_xa_kiem.py)
 AI_CUNG = {('GET', '/tt/api/tb/may'), ('GET', '/tt/api/tin-tuc/anh')}  # đã đăng nhập thì ai cũng nhận như nhau: khóa đẩy tin vốn là khóa công khai, ảnh minh họa của tin đang hiện
 

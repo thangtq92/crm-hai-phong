@@ -596,5 +596,61 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "id": "cloud-2912-tin-tuc-dau",
+  "luc": "2026-12-29T07:40",
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "hoi",
+  "nhom": "tu_van",
+  "tt": "xong",
+  "hoi": "phần tin tức đầu ngày đã đưa và Dashboard của tôi chưa",
+  "ket_qua": "Đã lên trang chính từ bản 3.89, ở Trang của tôi, tắt sẵn. Đã chỉ chỗ bật trong Cài đặt hệ thống.",
+  "loai_vd": "hieu",
+  "van_de": "Tính năng tắt sẵn nên chủ dự án mở trang không thấy.",
+  "giai_phap": "Chủ hệ thống bật ở mục Trang của tôi, khối tin chỉ hiện ngoài giờ làm.",
+  "tien_trinh": [
+   {
+    "ten": "Trả lời",
+    "luc": "2026-12-29T07:44"
+   }
+  ],
+  "tham_chieu": [],
+  "xong_luc": "2026-12-29T07:44"
+ },
+ {
+  "id": "cloud-2912-khoa-doc-yeu-cau",
+  "luc": "2026-12-29T07:48",
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "có mấy yêu cầu tôi mới gửi lấy và ưu tiên làm luôn đi\nBổ sung: trên Sổ yêu cầu thôi\nBổ sung: Làm khóa chỉ đọc",
+  "ket_qua": "Xong phần mã: khóa chỉ đọc để Claude trên cloud lấy việc đã duyệt kèm ảnh. Chưa lấy được các yêu cầu mới, phải lên trang chính và tạo khóa trước.",
+  "loai_vd": "quyen",
+  "van_de": "Sổ yêu cầu nằm sau đăng nhập, phiên cloud không đọc được việc chủ dự án vừa duyệt.",
+  "giai_phap": "Thêm khóa riêng chỉ mở hai đường đọc: việc đã duyệt chưa xong và ảnh của các việc đó.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã, kiểm phần liên quan",
+    "luc": "2026-12-29T07:56"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   },
+   {
+    "ten": "Tạo khóa, lấy việc",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "ban": "3.91"
  }
 ]

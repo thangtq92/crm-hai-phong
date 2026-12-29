@@ -1,0 +1,48 @@
+"""Khóa chỉ đọc cho phiên Claude trên cloud: lấy các yêu cầu người giao việc ĐÃ DUYỆT ở Sổ yêu cầu, kèm ảnh của chính các việc đó. Chủ dự án đồng ý 29/12/2026.
+Việc chờ duyệt, lưu tạm, loại trừ, đã xóa, đã xong thì không trả. Khóa không đổi được gì: đọc xong việc vẫn ở nguyên ngăn, sổ ghi là xong thì mới sang Đã xong."""
+import json
+
+from . import nen, trao_doi_anh, yc_anh as A, yc_duyet as Y
+from .nen import Loi, bay_gio, route, rows
+from .xem_tu_xa import Khoa
+
+TOI_DA = 100
+DOC = Khoa('yc_tu_xa', 'hpy_', 'Khóa đọc yêu cầu', 60)
+
+
+def _dang_lam():
+    """Mọi mục đã duyệt mà sổ chưa ghi xong, việc gấp trước, cùng mức thì duyệt trước đứng trước."""
+    return rows(nen.db().execute("SELECT id,khoa,hoi,tt,uu,doi,gui FROM yc_muc WHERE tt IN('hang','gui') AND id NOT IN(SELECT value FROM json_each(?)) ORDER BY uu,doi,id",
+                                 (json.dumps(sorted(Y._da_xong())),)))
+
+
+@route('GET', '/tt/api/so-yeu-cau/khoa', vai=('chu',))
+def tinh_trang(x):
+    """-> {duoc, co, tao, het, dung}."""
+    return DOC.tinh_trang(x)
+
+
+@route('POST', '/tt/api/so-yeu-cau/khoa', vai=('chu',))
+def dat(x):
+    """{viec: tao|bo, mat_khau} -> {khoa?}."""
+    return DOC.dat(x)
+
+
+@route('GET', '/tt/api/so-yeu-cau/tu-xa', mo=True)
+def tu_xa(x):
+    """Cần dòng Authorization: Bearer <khóa>. -> {luc, tong, ds:[{ma, tt, muc, hoi, duyet_luc, gui, anh:[{ten, ma}]}]}"""
+    DOC.kiem(x)
+    ds = _dang_lam()
+    anh = A.cua([r['khoa'] for r in ds[:TOI_DA]])
+    return {'luc': bay_gio(), 'tong': len(ds), 'ds': [{'ma': Y.ma(r['id']), 'tt': r['tt'], 'muc': Y.UU[r['uu']], 'hoi': r['hoi'], 'duyet_luc': r['doi'], 'gui': r['gui'],
+            'anh': [{'ten': f"{Y.ma(r['id'])}-{i + 1}.jpg", 'ma': a['ma']} for i, a in enumerate(anh.get(r['khoa'], []))]} for r in ds[:TOI_DA]]}
+
+
+@route('GET', '/tt/api/so-yeu-cau/tu-xa/anh', mo=True)
+def anh_tu_xa(x):
+    """?ma= : tệp ảnh, chỉ ảnh của việc đang trả ở đường trên."""
+    DOC.kiem(x)
+    ma = x.q.get('ma') or ''
+    if not any(a['ma'] == ma for ds in A.cua([r['khoa'] for r in _dang_lam()[:TOI_DA]]).values() for a in ds):
+        raise Loi('Không có ảnh', 404)
+    return trao_doi_anh.dua(x, A.THU_MUC, ma)

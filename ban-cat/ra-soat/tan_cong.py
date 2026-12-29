@@ -204,7 +204,7 @@ def di_dang(may, chu, d, rt, rt_da, san):
     kq += song([lambda p=p, q=q: (p, q[:25], goi(chu.tk, 'GET', p + '?' + q)[0]) for p in g for q in qs])
     hong = sorted({x for x in kq if x[2] >= 500 and x[2] != 503})
     # hai đường này không nhận phiên đăng nhập mà đòi khóa riêng, nên 401 ở đó là đúng; bộ xem_tu_xa_kiem.py, phong_claude_kiem.py thử riêng
-    dem = {n: sum(x[2] // 100 == n for x in kq) for n in (2, 4, 5)} | {401: sum(x[2] == 401 and x[0] not in ('/tt/api/so-loi/tu-xa', '/tt/api/phong-claude/nhip') for x in kq), 429: sum(x[2] == 429 for x in kq)}
+    dem = {n: sum(x[2] // 100 == n for x in kq) for n in (2, 4, 5)} | {401: sum(x[2] == 401 and x[0] not in ('/tt/api/so-loi/tu-xa', '/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh', '/tt/api/phong-claude/nhip') for x in kq), 429: sum(x[2] == 429 for x in kq)}
     print('dữ liệu sai kiểu, mã trả về:', dem)
     ok('?', 'các lượt thử tới được phần xử lý, không dừng ở cửa đăng nhập hay chống dồn dập', dem[401] == 0 and dem[429] < len(kq) / 5, dem)
     ok('T7', f'{len(kq)} lượt dữ liệu sai kiểu, không lượt nào làm phần mềm lỗi', not hong and not san, (len(hong), hong[:12], san[:5], lon > 0))
