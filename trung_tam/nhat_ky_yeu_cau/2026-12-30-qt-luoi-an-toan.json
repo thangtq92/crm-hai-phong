@@ -1,0 +1,34 @@
+[
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-luoi-an-toan",
+  "luc": "2026-12-30T00:09",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "dang",
+  "duyet": "YC-116",
+  "hoi": "Tái cấu trúc tổng thể, đợt 1/6: dựng lưới an toàn. Năm đợt sau YC-117 đến YC-121 làm lần lượt.",
+  "ket_qua": "Đã soát danh sách, chờ chủ dự án chốt cách chia bản. Trong 68 đường báo thiếu phép kiểm, 67 đường đã có bài kiểm nhắc tới, còn thiếu một đường ghi chú kênh LinkedIn.",
+  "van_de": "Số liệu độ phủ dừng ở bản 4.6 nên kế hoạch báo thiếu oan.",
+  "loai_vd": "loi",
+  "giai_phap": "Tính lại số liệu mỗi lần ra bản, đo đường nào thật sự được gọi khi chạy kiểm.",
+  "tien_trinh": [
+   {
+    "ten": "Soát danh sách, trình cách chia",
+    "luc": "2026-12-30T00:09"
+   },
+   {
+    "ten": "Viết phép kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luoi-an-toan"
+ }
+]
