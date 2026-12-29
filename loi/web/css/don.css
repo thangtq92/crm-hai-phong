@@ -84,7 +84,7 @@
 /* Số tiền canh phải đứng cạnh ngày canh trái: chừa khoảng cho khỏi dính nhau */
 @media (min-width: 861px) { .trang-don .bang > table > * > tr > .phai-chu + :is(th, td) { padding-left: 18px; } .trang-don .bang > table .don-tien-o > b { white-space: normal; } .trang-don .bang > table td.don-tien-o { width: 124px; }
   /* 12px lề của hàng trên + 46px thanh + 7px hở = đúng 12px cũ, nên tích chọn thì bảng không nhảy */
-  .don-loat { margin: -53px 0 7px; } .dang-chon .don-thanh :is(.don-viec, .cho-pt) { visibility: hidden; } .thieu-hang .don-loat { margin-top: 0; } }
+  .don-loat { margin: -53px 0 7px; } .dang-chon .don-thanh :is(.don-viec, .don-cho, .cho-pt) { visibility: hidden; } .dang-chon .don-thanh:has(.don-cho:not(:empty)) :is(.don-viec, .cho-pt) { visibility: visible; } .thieu-hang .don-loat { margin-top: 0; } }
 .don-loat-dem, .don-loat-nut { display: flex; align-items: center; gap: 8px; } .don-loat-dem b { white-space: nowrap; } .don-loat-dem .nut-icon { order: -1; } .don-loat .nut { white-space: nowrap; }
 .don-lam-duoc { margin-bottom: 8px; } .don-bo-qua p { margin-top: 2px; } .don-hang-vc .cac-chon { margin-top: 8px; }
 .don-ds-vd { display: grid; margin-top: 12px; } .don-ds-vd label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--vien); } .don-ds-vd :is(b, small) { display: block; } .don-ds-vd small { color: var(--chu-mo); }

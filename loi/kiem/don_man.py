@@ -54,4 +54,5 @@ def kiem(t):
     ok('thanh việc nằm ngoài khối ô trạng thái, ngay trên bảng', re.search(r'data-cho-pt></div></div>\s*<div class="don-loat"', khung) is not None, khung)
     ok('khối ô trạng thái không dính theo khi tích chọn', not re.search(r'\.dang-chon \.don-thanh \{[^}]*sticky', css))
     ok('thanh việc cách thanh trên 8px khi cuộn', re.search(r'\.don-loat \{ position: sticky; top: calc\(var\(--cao-tren\) \+ 8px\)', css) is not None)
+    ok('đang có hàng Đang ở bước thì thanh việc đứng thay đúng hàng đó, hàng lọc nhanh vẫn thấy', ':is(.don-viec, .don-cho, .cho-pt) { visibility: hidden; }' in css and '.dang-chon .don-thanh:has(.don-cho:not(:empty)) :is(.don-viec, .cho-pt) { visibility: visible; }' in css)
     ok('tên khách, sale chốt in đậm 700', all(re.search(c + r' \{[^}]*font-weight: 700', css) for c in (r'\.don-chu', r'\.don-nv \.cat')))
