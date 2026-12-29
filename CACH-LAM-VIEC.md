@@ -83,7 +83,7 @@ Các nhánh `viec/...` cũ không có mã `qt`, `lc` thì `ai_lam.py` không tí
 
 ## GitHub tự kiểm và các điều cấm
 
-**GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam, mỗi phần chia hai máy cho nhanh. Xem ở thẻ Actions.
+**GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile), bài riêng của từng dự án (`du_an/*/kiem/`) và Trung tâm trên Linux, theo giờ Việt Nam, mỗi phần chia hai máy cho nhanh. Xem ở thẻ Actions.
 - Đây là vòng báo sớm, không thay `gop`: trọn bộ, dữ liệu thật, thử tấn công, mở từng màn vẫn chỉ chạy trên Windows. Dấu đỏ thì xem trước khi gộp; lệnh `gop` không chờ và không đọc kết quả này.
 - Bộ hỏng khi chạy chung mà đạt khi chạy riêng thì vẫn xanh nhưng có dòng cảnh báo. Lặp lại nhiều lần thì phải xem.
 - Chạy tay trên máy cloud: `python3 -X utf8 -B ban-cat/kiem_linux.py [loi-an-cung|loi-msmile|trung-tam] [--chi trao_doi]`. Bộ nào bị bỏ qua thì có in lý do.

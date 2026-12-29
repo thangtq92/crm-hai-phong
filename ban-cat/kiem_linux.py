@@ -30,7 +30,7 @@ BO_QUA = {}  # tệp: lý do không chạy được trên Linux
 if hasattr(os, 'geteuid') and not os.geteuid():
     BO_QUA['trung_tam/kiem/khach_thue_kiem.py'] = 'đang chạy bằng quyền root: chương trình khach-crm thấy root thì làm trên thư mục thật của máy, không chịu làm trong thư mục tạm. GitHub chạy quyền thường nên có bộ này'
 NGOAI = {  # không nằm trong lượt này, in ra để không ai tưởng là đã kiểm
-    'du_an/*/kiem/ (trừ kiem_luoi.py), huong-dan/kiem.py': 'chạy được trên Linux nhưng chưa đưa vào, đợt đầu chỉ có lõi và Trung tâm',
+    'huong-dan/kiem.py': 'chạy được trên Linux nhưng chưa đưa vào',
     'kiem_he_thong.py': 'cần bản sao dữ liệu thật, chỉ có trên máy của chủ dự án',
     'ban-cat/ra-soat/, ban-cat/xem-man.py': 'cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án',
     'ban-cat/kiem-*.py': 'công cụ phát hành, chỉ chạy trên Windows',
@@ -89,6 +89,10 @@ def danh_sach():
     le = sorted(os.path.relpath(f, H) for f in glob.glob(os.path.join(H, 'trung_tam', 'kiem', '*_kiem.py')))
     assert len(le) > 40, 'không thấy các bài kiểm của Trung tâm'
     ds['trung-tam'] = [(os.path.basename(f)[:-3], f, [], {}) for f in ('trung_tam/kiem/sau_proxy.py', 'trung_tam/kiem/du_an_moi.py', *le)] + [('kiem_tra (Trung tâm)', 'trung_tam/kiem_tra.py', [], {})]
+    for f in sorted(glob.glob(os.path.join(H, 'du_an', '*', 'kiem', 'kiem_*.py'))):  # bài riêng của từng dự án, cả thảy chừng 30 giây. Không qua máy Windows thì chỉ chỗ này chạy chúng
+        ma, ten = os.path.relpath(f, H).replace(os.sep, '/').split('/')[1], os.path.basename(f)[:-3]
+        if ten != 'kiem_luoi':
+            ds[f'loi-{ma}'].append((f'{ten} ({ma})', os.path.relpath(f, H), [], {}))
     return {f'{k}-{i}': m for k, v in ds.items() for i, m in enumerate(chia(v), 1)}
 
 
