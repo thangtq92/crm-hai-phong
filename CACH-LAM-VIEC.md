@@ -9,9 +9,9 @@ Chủ dự án yêu cầu ngày 26/12/2026. Áp dụng cho mọi phiên sửa m�
 
 Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: hai tài khoản Claude không thấy chat, bộ nhớ của nhau. Điều gì bên kia cần biết thì phải nằm trong kho.
 
-| | `qt`: tài khoản chủ dự án | `lc`: tài khoản thứ hai |
+| | `qt`: tài khoản chủ dự án | `lc`, `th`: tài khoản thứ hai, thứ ba |
 |---|---|---|
-| Nhánh | `viec/qt-<tên-việc>` | `viec/lc-<tên-việc>` |
+| Nhánh | `viec/qt-<tên-việc>` | `viec/lc-<tên-việc>`, `viec/th-<tên-việc>` |
 | Nhận việc | Mọi việc đã duyệt | Việc có mã `YC-<số>` đã duyệt, hoặc chủ dự án giao |
 | Sửa mã, kiểm, đẩy nhánh của mình | Được | Được |
 | Gộp vào `main`, viết `BAN-TIEP.md`, đưa lên Golive | Được, theo `CLAUDE.md` mục 7 | Được, theo `CLAUDE.md` mục 7 |
@@ -35,10 +35,19 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
 - **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.
 - **Chia theo vùng mã, không chia theo bước.** Mỗi luồng giữ trọn một vùng, từ máy chủ tới màn, ví dụ một luồng Trung tâm, một luồng bán hàng ở lõi. Hai luồng cùng vùng thì làm lần lượt.
+  Vùng đang giữ từ 29/12/2026: `qt` điều phối, phần kiểm, đưa lên; `lc` Trung tâm, Phòng Lập Trình, đội agent; `th` bán hàng và dự án dịch vụ (`loi/`, `du_an/`). Việc của chủ dự án giao thẳng thì đi trước vùng, miễn là không trùng tệp.
 - **Mỗi tài khoản tối đa hai nhánh đang mở.** Xong nhánh cũ rồi mới mở nhánh mới.
 - **Tệp ai cũng đụng** (`BAN-TIEP.md`, `huong-dan/da-soat.json`, `trung_tam/DOC.md`) chỉ sửa ở bước cuối, sau khi đã lấy `main` mới nhất.
 - **Một chuyến một lúc.** Nhánh tới lượt lên thì nhánh kia cứ làm tiếp nhưng chưa ghép `main`, để khỏi phải ghép và kiểm nhiều lần. Bản nhỏ thì gom hai, ba việc vào một chuyến.
 - **Thứ tự lên:** sửa lỗi đang ảnh hưởng người dùng, rồi việc bên kia đang chờ, rồi tính năng mới.
+
+### Giao việc giữa các tài khoản
+Các phiên không nhắn thẳng cho nhau được, nên bản giao việc nằm trong nhánh.
+1. Chủ dự án nêu yêu cầu ở phiên `qt`. Phiên này chia thành các phần không chung tệp, nói cho chủ dự án biết ai làm phần nào.
+2. Với phần của tài khoản khác, phiên `qt` cắt nhánh `viec/<mã>-<tên-việc>` từ `main`, thêm tệp nhật ký có một dòng `dang`, trường `ket_qua` mở đầu bằng `GIAO VIỆC:` rồi ghi cần làm gì, thế nào là xong, được sửa tệp nào, không đụng tệp nào, chờ phần nào. Commit có `[skip ci]`, đẩy lên. Từ lúc đó phiên `qt` không đẩy vào nhánh này nữa.
+3. Phiên nhận việc chạy `ai_lam.py`, mở nhánh mang mã của mình, đọc dòng `GIAO VIỆC:`, làm tiếp trên đúng nhánh đó. Bản giao việc không thay lời duyệt: việc phải hỏi riêng thì vẫn hỏi chủ dự án.
+4. Xong thì sửa lại dòng đó theo kết quả thật, tự gộp theo mục Xếp lượt lên Golive. Cần sửa tệp ngoài phần được giao thì ghi vào `van_de` rồi hỏi, không tự mở rộng.
+5. Hai phần phải khớp nhau, ví dụ API và màn, thì chốt đường gọi và dạng trả về trong bản giao việc trước. Phần máy chủ gộp trước, phần màn gộp sau.
 
 **Khi trùng tệp:** nhánh đẩy lên trước giữ tệp đó. Bên còn lại chọn việc khác, chờ gộp xong rồi lấy `main` mới, hoặc tách phần của mình sang tệp riêng. Ghép tay thì giữ đủ phần của cả hai, chạy lại bài kiểm của cả hai việc.
 

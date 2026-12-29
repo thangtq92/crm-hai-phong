@@ -75,5 +75,32 @@
    }
   ],
   "ma": "viec/qt-kiem-nhanh"
+ },
+ {
+  "phien": "Cloud 29/12, code chung",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-2912-them-tai-khoan-ba",
+  "luc": "2026-12-30T00:04",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Thêm tài khoản code thứ ba. Chủ dự án đưa yêu cầu, hai tài khoản tự chia việc, cùng đẩy lên Git và Golive khi xong.",
+  "ket_qua": "Thêm mã th, vùng giữ của từng tài khoản và cách giao việc qua nhánh. Mã th được tự gộp và đưa lên như hai tài khoản kia.",
+  "van_de": "Hai phiên không nhắn thẳng cho nhau được, chủ dự án phải mở phiên bên kia.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Phiên điều phối mở sẵn nhánh có bản giao việc, phiên kia mở ra là làm tiếp.",
+  "tien_trinh": [
+   {
+    "ten": "Viết luật, thêm mã",
+    "luc": "2026-12-30T00:04"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-kiem-nhanh"
  }
 ]

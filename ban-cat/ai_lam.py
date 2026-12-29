@@ -1,5 +1,5 @@
 """Ai đang làm gì, có sửa trùng tệp không. Chạy được trên cloud, Windows, Linux. Quy tắc: CACH-LAM-VIEC.md, mục Hai tài khoản.
-  python3 -X utf8 -B ban-cat/ai_lam.py               mọi việc chưa gộp của hai tài khoản, và các tệp đang bị sửa ở nhiều nhánh
+  python3 -X utf8 -B ban-cat/ai_lam.py               mọi việc chưa gộp của các tài khoản, và các tệp đang bị sửa ở nhiều nhánh
   python3 -X utf8 -B ban-cat/ai_lam.py <tệp> ...     hỏi trước khi sửa: tệp này có nhánh khác đang sửa không
 Chỉ đọc: lấy thông tin từ GitHub về, không đổi nhánh hay tệp nào. Mã thoát: 0 không trùng, 1 có trùng, 2 không xem được.
 Chỉ thấy phần đã đẩy lên GitHub. Phần còn nằm trên máy của phiên khác thì không thấy."""
@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 
-TK = {'qt': 'chủ dự án', 'lc': 'tài khoản thứ hai'}
+TK = {'qt': 'chủ dự án', 'lc': 'tài khoản thứ hai', 'th': 'tài khoản thứ ba'}
 XA = 'refs/remotes/origin/'
 
 

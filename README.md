@@ -8,7 +8,7 @@ Trang này dành cho người mới vào code. Đọc hết khoảng 5 phút.
 
 ## Bắt đầu lần đầu
 1. Gửi tên tài khoản GitHub cho chủ dự án để được mời vào kho với quyền ghi. Bật đăng nhập hai lớp cho GitHub.
-2. Xin **mã người làm**, hai chữ cái. Đang có `qt` (chủ dự án) và `lc` (tài khoản thứ hai). Mã này đứng đầu tên nhánh để biết việc của ai.
+2. Xin **mã người làm**, hai chữ cái. Đang có `qt` (chủ dự án), `lc` (tài khoản thứ hai) và `th` (tài khoản thứ ba). Mã này đứng đầu tên nhánh để biết việc của ai.
 3. Vào [claude.ai/code](https://claude.ai/code), nối GitHub, chọn kho này, mở phiên mới.
 4. Dán câu mở đầu ở mục dưới, đổi `lc` thành mã của bạn.
 
