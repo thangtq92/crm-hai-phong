@@ -300,7 +300,7 @@ Câu kết luận đầu màn màu xanh, không còn việc cần làm, Sổ l�
 
 ## Sổ yêu cầu: việc đã giao cho Claude
 
-Chỉ người giao việc cho Claude thấy màn này. Mỗi câu lệnh là một dòng, luôn có nơi và lúc giao, lúc xong, [[Tiến trình]], [[Kết quả thực hiện]], [[Vấn đề gặp phải]] và [[Giải pháp tối ưu]].
+Chỉ người giao việc cho Claude thấy màn này ở trang Quản trị. Nhân viên có màn riêng cùng tên ở Trang làm việc, chỉ gồm yêu cầu nhân viên gửi, xem [Góp ý, báo lỗi, đề xuất](gop-y-phan-mem). Mỗi câu lệnh là một dòng, luôn có nơi và lúc giao, lúc xong, [[Tiến trình]], [[Kết quả thực hiện]], [[Vấn đề gặp phải]] và [[Giải pháp tối ưu]].
 
 1. Hàng ô trên cùng cho biết việc nào xong, việc nào [[Chờ lên bản]] mới, việc nào [[Chờ bạn]] quyết.
 2. Khối [[Báo cáo]] cho biết việc thuộc nhóm nào, hay vướng vì đâu. Bấm vào một mục để lọc bảng bên dưới.
@@ -315,7 +315,7 @@ Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
 1. Mở thẻ [[Duyệt việc]], bấm [[Tổng hợp yêu cầu]] để lấy yêu cầu mới trong tài liệu, việc đang chờ bạn và đề xuất của Claude.
 2. Bấm một yêu cầu để đọc đủ và xem ảnh. Ảnh trong tài liệu tự về sau chừng nửa phút, nằm đúng câu đứng cạnh nó. Muốn thêm ảnh khác thì bấm [[Thêm ảnh]] hoặc dán ảnh vừa chụp, rồi bấm [[Lưu ảnh]].
 3. Bấm [[Duyệt]], [[Lưu tạm]] hoặc [[Loại trừ]], hay tick nhiều dòng rồi bấm một lần.
-   Muốn tự ghi việc thì bấm [[Thêm yêu cầu]], chọn mức **Gấp**, **Cao**, **Thường** hoặc **Khi rảnh**. Hình bút để sửa câu chữ và đổi mức, hình thùng rác để xóa hẳn. Việc gấp luôn đứng trước và được ghi rõ trong lệnh gửi Claude.
+   Muốn tự ghi việc thì bấm [[Thêm yêu cầu]], ghi tiêu đề, chọn loại và mức **Gấp**, **Cao**, **Thường** hoặc **Khi rảnh**. Hình bút để sửa câu chữ và đổi mức, hình thùng rác để xóa hẳn. Việc gấp luôn đứng trước và được ghi rõ trong lệnh gửi Claude.
 4. Mở ô [[Chờ gọi Claude]], bấm [[Gọi Claude Code]] rồi [[Chép lệnh]], dán vào phiên Claude Code. Việc có ảnh thì bấm thêm nút tải ảnh ở hộp đó, rồi kéo thả ảnh cùng lệnh.
 
 Không muốn chép lệnh thì tạo khóa để Claude trên cloud tự lấy việc:
@@ -326,6 +326,8 @@ Không muốn chép lệnh thì tạo khóa để Claude trên cloud tự lấy 
 Từ đó bạn chỉ cần duyệt việc rồi nhắn Claude vào lấy. Khóa chỉ đọc được việc đã duyệt và ảnh của các việc đó, nên đừng để số điện thoại hay tên khách trong ảnh. Việc chờ duyệt, lưu tạm, loại trừ thì không đọc được. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
 Câu và ảnh đã duyệt giữ nguyên như lúc duyệt. Ai sửa câu đó trong tài liệu thì nó thành mục mới, phải duyệt lại. Loại nhầm thì mở ô [[Loại trừ]], bấm [[Lấy lại]].
+
+Yêu cầu nhân viên gửi cũng nằm ở ô [[Chờ duyệt]], có tên người gửi, loại và mức họ đề nghị. Có yêu cầu mới thì chuông báo cho bạn. Không làm thì phải ghi lý do, người gửi và cả công ty đọc được câu đó. Người gửi vừa sửa chữ mà bạn bấm Duyệt thì CRM báo để bạn đọc lại. Xóa hẳn thì người gửi không được báo.
 
 ## Phòng Claude: Claude đang làm gì lúc này
 

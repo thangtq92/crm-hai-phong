@@ -88,7 +88,7 @@ Tin nội bộ gửi lúc bạn đã hết ca, ngày nghỉ, ngày lễ hoặc �
 |---|---|
 | Tin [[Gấp]], tin khẩn trong chat | Chat riêng, nhắc tên, việc giao trong chat |
 | Khách, đơn, quảng cáo, dự án dịch vụ | Việc mới, việc tới hạn, kết quả việc, hỏi đáp, mục tiêu, lịch nói chuyện riêng |
-| Sự cố hệ thống, đăng nhập máy lạ | Đơn từ, phiếu lương, hợp đồng, đón người mới, hỏi thăm, lời khen |
+| Sự cố hệ thống, đăng nhập máy lạ | Đơn từ, phiếu lương, hợp đồng, đón người mới, hỏi thăm, lời khen, Sổ yêu cầu |
 | Nhắc chấm công, điểm danh, báo cáo sáng | Tin công ty mức thường, tóm tắt sáng, báo cáo cuối ngày |
 
 Đã bấm Bắt đầu mà chưa bấm Kết thúc thì CRM hiểu là bạn còn làm, chuông vẫn kêu tới 4 giờ sau giờ tan. Ai không phải chấm công thì chuông kêu như thường. Ở [[Cách nhận]], loại nào ghi "Để im ngoài ca" là loại được để yên. Không thấy loại nào ghi vậy là công ty đang tắt phần này.

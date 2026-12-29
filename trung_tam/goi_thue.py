@@ -17,7 +17,7 @@ TEP = os.environ.get('HP_GOI') or ''
 NHAC = 7  # ngày
 # Phần của riêng công ty vận hành: khách thuê không có màn, gọi thẳng cũng không được
 CAM_API = ('/tt/api/khach-thue', '/tt/api/golive', '/tt/api/so-loi', '/tt/api/suc-khoe', '/tt/api/hieu-nang', '/tt/api/sao-luu', '/tt/api/bo-nao', '/tt/api/so-yeu-cau', '/tt/api/lo-trinh', '/tt/api/len-ban', '/tt/api/phong-claude')
-CAM_MAN = {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao', 'so-yeu-cau', 'lo-trinh', 'phong-claude'}
+CAM_MAN = {'khach-thue', 'so-loi', 'suc-khoe', 'bo-nao', 'so-yeu-cau', 'yeu-cau', 'lo-trinh', 'phong-claude'}
 SO_DU_AN = 2  # gói chưa ghi số dự án thì dùng mức này
 # Hết hạn vẫn được đăng nhập, đăng xuất, đánh dấu đã xem, khóa bớt người
 VAN_CHAY = ('/tt/api/vao', '/tt/api/ra', '/tt/api/phien/ra', '/tt/api/su-co', '/tt/api/dung', '/tt/api/tb/', '/tt/api/nhan-su/khoa', '/tt/api/toi/', '/dt/api/vao', '/dt/api/ra')

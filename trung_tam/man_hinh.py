@@ -64,6 +64,7 @@ MAN = {
     'nap-so-lieu': ('Nạp dữ liệu cũ', 'Đưa số liệu cũ từ tệp vào CRM, kiểm trước khi ghi.', 'len', 'bang', '#5b6f8c'),
     'cai-dat': ('Cài đặt', 'Quy trình chăm khách, phân quyền và cách làm việc của dự án.', 'caidat', 'the', '#5b6f8c'),
     'trang-toi': ('Trang của tôi', 'Số của bạn hôm nay, việc được giao, chấm công và bảng vinh danh.', 'diem', 'the', '#c08a1c'),
+    'yeu-cau': ('Sổ yêu cầu', 'Góp ý, báo lỗi, đề xuất cho phần mềm và xem đã làm tới đâu.', 'chep', 'bang', '#2f62b5'),
     'chon': ('Vào dự án', 'Chọn dự án bạn đang phụ trách để bắt đầu làm việc.', 'phai', 'the', '#2f7de1'),
     'tong-quan': ('Tổng quan', 'Tình hình cả công ty trên một màn: doanh thu, đơn, nhân sự, rủi ro.', 'dong_ho', 'duong', '#2f7de1'),
     'bao-sang': ('Báo cáo sáng', 'Đầu ngày làm việc, nhiều nhất ba việc cần quyết, xếp theo số tiền ảnh hưởng.', 'dich', 'the', '#d98a16'),

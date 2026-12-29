@@ -72,6 +72,8 @@ LOAI = {
     'nhac_ten': ('Chat nội bộ', 'Có người nhắc tên bạn', 'Chỉ báo ở chuông khi bạn không mở CRM', 'chat', 'xanh', 'lam', 'Người được nhắc tên', 0),
     'viec_chat': ('Chat nội bộ', 'Việc được giao trong chat', 'Lúc được giao, trước hạn 30 phút và khi tới hạn', 'viec', 'vang', 'lam', 'Người nhận việc, người giao', 0),
     'khen': ('Chat nội bộ', 'Có người khen bạn', 'Kèm giá trị công ty và câu họ viết', 'xong', 'tot', 'biet', 'Người được khen', 0),
+    'yc_moi': ('Hệ thống', 'Nhân viên gửi yêu cầu vào Sổ yêu cầu', 'Góp ý, báo lỗi, đề xuất đang chờ duyệt', 'chep', 'vang', 'lam', 'Người giao việc cho Claude', 0),
+    'yc_kq': ('Hệ thống', 'Yêu cầu của bạn được duyệt, không làm, đã xong', 'Kèm lý do khi không làm', 'chep', 'xanh', 'biet', 'Người gửi yêu cầu', 0),
     'cong_ty': ('Hệ thống', 'Thông báo của công ty', 'Do quản trị gửi', 'loa', 'tia', 'lam', 'Người được chọn khi gửi', 2),
     'may_la': ('Hệ thống', 'Tài khoản đăng nhập ở máy lạ', '', 'khoa', 'do', 'gap', 'Chính người đó', 2),
     'he_thong': ('Hệ thống', 'Web dừng, sao lưu hỏng, máy chủ quá tải, lỗi mới', '', 'may', 'do', 'gap', 'Chủ hệ thống', 2),
@@ -131,7 +133,7 @@ def luat():
 def nhan_duoc(u):
     """Các loại có thể tới tài khoản này, để màn Cách nhận không bày loại chẳng bao giờ có."""
     from . import ns_nen as N
-    from . import bao_cao_sang, hoi_tham, loi_khen, nguoi_moi, tin_du_an, tro_ly
+    from . import bao_cao_sang, goi_thue, hoi_tham, loi_khen, nguoi_moi, so_yeu_cau, tin_du_an, tro_ly
     n, vai, da = N.cua(u), u['vai_he_thong'], tin_du_an.nhan_duoc(u['id'])
     if vai == 'chu' and nen.db().execute('SELECT 1 FROM tb_du_an').fetchone():
         da |= {'pos_dung'} | {k for k in ('khoa_fb', 'tu_lam', 'cho_ca') if nen.db().execute('SELECT 1 FROM tb_du_an WHERE nhan LIKE ?', (f'%"{k}"%',)).fetchone()}
@@ -162,7 +164,7 @@ def nhan_duoc(u):
         kq.append('luong_cho')
     if N.la_hr(u):
         kq.append('hop_dong')
-    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
+    return kq + ['nhac_ten', 'viec_chat'] + (['khen'] if loi_khen.bat() else []) + ([] if goi_thue.LA_KHACH else ['yc_kq'] + ['yc_moi'] * so_yeu_cau.duoc_xem(u)) + ['cong_ty', 'may_la'] + (['he_thong'] if vai == 'chu' else [])
 
 
 # ---------- Phát tin ----------
@@ -384,7 +386,7 @@ def _don():
 
 
 def _vong():
-    from . import bao_cao_sang, cho_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi
+    from . import bao_cao_sang, cho_khach, gui_tin, hoi_tham, len_ban, mt_ra, mt_so, noi_chuyen, theo_doi_tin, tin_du_an, trao_doi_viec, tro_ly_bao_cao, tro_ly_nhac, viec_ngay, viec_nhac, viec_phan_hoi, yc_nv
     lan, ngay = 0, ''
     while True:
         nen.nghi(NHIP)
@@ -392,6 +394,7 @@ def _vong():
             _thu(viec)
         if lan % 10 == 4:
             _thu(_soi_he_thong)
+            _thu(yc_nv.bao_xong)
             threading.Thread(target=mt_so.nen_chay, daemon=True, name='muc-tieu').start()  # hỏi dự án có thể lâu, không giữ vòng chuông
         if ngay != nen.hom_nay() and (dt.datetime.now().hour >= 8 or NHIP < 10):
             ngay = nen.hom_nay()
