@@ -1,6 +1,6 @@
-# 5.7: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
+# 5.8: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
 
-Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026
+Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC
 
 **Cập nhật**
 - Phòng Lập Trình và Sổ yêu cầu: bấm Giao là CRM mở ngay một phiên Claude trên cloud cho đội, kèm link để xem. Chỉ gửi mã việc. Mở được phiên thì việc mới chuyển ngăn, lỗi thì việc ở nguyên chỗ và báo rõ lý do. Chép lệnh vẫn còn, việc mới chép nằm riêng ở ngăn Đã chép lệnh.
@@ -22,6 +22,7 @@ Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra C
 - Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
 
 **Đã sửa lỗi**
+- Dự án Dịch vụ: tạo dữ liệu mẫu lần hai không còn báo lỗi trùng và không nhân đôi số liệu. Các nút tạo mẫu trong CRM vốn đã chặn lần hai, nên người dùng không thấy gì đổi.
 - Màn rộng hoặc thu nhỏ trình duyệt thì nội dung dồn về trái, bên phải hở một khoảng lớn. Nay lề hai bên bằng nhau ở mọi màn của cả năm dự án và Trung tâm.
 - Màn Kết nối tràn ngang khi cửa sổ hẹp.
 - Nút Giao việc cho đội chỉ chép lệnh mà vẫn ghi Đội đang làm dù chưa ai nhận.

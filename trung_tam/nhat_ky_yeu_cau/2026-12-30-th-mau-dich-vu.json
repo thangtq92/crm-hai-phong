@@ -1,0 +1,29 @@
+[
+ {
+  "phien": "Cloud 29/12, tài khoản th",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01V1JZ3iE3juXKtRUo8ixmRf",
+  "id": "th-3012-mau-dich-vu-hai-lan",
+  "luc": "2026-12-30T00:20",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Kiểm tra lỗi trùng khi chạy mau_dich_vu.tao lần hai, có phép kiểm hỏng trước, đạt sau. Không sửa màn hình và không sửa trung_tam/. Sau đó: đẩy lên rồi ghép vào main.",
+  "ket_qua": "Đã có mẫu thì hàm tạo trả về số đang có, không thêm dòng nào. Phép kiểm mới hỏng trên mã cũ, đạt trên mã mới. Trong trung_tam/ chỉ thêm dòng sổ này.",
+  "van_de": "Lần hai chấm lại đúng những người phía khách của lần một nên trùng khóa dv_nl. Phần sửa nằm trong lõi mà chưa có mã duyệt YC.",
+  "loai_vd": "quyen",
+  "giai_phap": "Ghi chú bản khai Cần hỏi, máy chủ chờ chủ dự án bấm duyệt mới đưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong, GitHub kiểm đạt",
+    "luc": "2026-12-30T00:48"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/th-mau-dich-vu-hai-lan"
+ }
+]

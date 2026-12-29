@@ -62,7 +62,6 @@ Lõi (An Cung, Msmile) và Trung tâm đã chạy đạt trên Linux ngày 28/12
 
 **Làm được ngay trên cloud**
 - Dự án Dịch vụ: ngày làm việc trừ ngày lễ; nút lấy lại yêu cầu bỏ nhầm; đúng hạn ở Đội ngũ tính theo hạn gốc; hỏi lý do khi dời hạn hàng loạt; nút "đã biết" ở Điểm mù.
-- `mau_dich_vu.tao` chạy lần hai có thể lỗi trùng khóa `dv_nl`.
 - Cổng đối tác: báo cho khách khi có việc mới.
 - Mục tiêu: màn tính ngược, chọn bộ chỉ số từng dự án, nhập mốc tháng, chia nhiều người một lần.
 - Phòng Media: chuông cho người duyệt, làm cả loạt, lấy kiến thức từ Bộ não. Máy chủ không dựng video, chi tiền phải có người duyệt.
