@@ -16,7 +16,8 @@ class O {
     this.classList = { add() { }, remove() { }, toggle() { } }; this.children = []; }
   get innerHTML() { return this.chu; }
   set innerHTML(v) { this.chu = v; this.con.clear(); }
-  querySelector(s) { if (s === '[data-ghi-chu]' && this.vung) return this.vung(); if (!this.con.has(s)) this.con.set(s, new O()); return this.con.get(s); }
+  querySelector(s) { if (s === '[data-chu]') { const g = this.con.get('[data-goi-y]'); if (g?.dataset.chu) return g; s = 'textarea[data-chu]'; } /* như trang thật: khung gợi ý cũng mang data-chu và đứng trước ô nhập */
+    if (s === '[data-ghi-chu]' && this.vung) return this.vung(); if (!this.con.has(s)) this.con.set(s, new O()); return this.con.get(s); }
   querySelectorAll() { return []; }
   addEventListener(k, f, o) { this.nghe.push([k, f, o?.signal]); }
   contains() { return true; } focus() { } blur() { } setAttribute() { } append() { } remove() { this.boDi?.(); }
@@ -46,7 +47,7 @@ const dut = () => Object.assign(new Error('Mạng đứt'), { mang: 'mat' });
 const moMan = async () => {
   const el = new O(); await w._App.pages['tin-nhan'].render(el, { id: 'a' }); await nghi();
   const mot = el.querySelector('[data-mot]'), ds = el.querySelector('[data-ds]');
-  return { mot, sang: async id => { ds.bam('click', '[data-hoi]', { dataset: { hoi: id } }); await nghi(); }, tins: () => mot.querySelector('[data-p=tins]').innerHTML, viec: () => mot.querySelector('[data-p=viec]').innerHTML, o: () => mot.querySelector('[data-chu]'), khay: () => mot.querySelector('[data-khay]') };
+  return { mot, sang: async id => { ds.bam('click', '[data-hoi]', { dataset: { hoi: id } }); await nghi(); }, tins: () => mot.querySelector('[data-p=tins]').innerHTML, viec: () => mot.querySelector('[data-p=viec]').innerHTML, o: () => mot.querySelector('textarea[data-chu]'), khay: () => mot.querySelector('[data-khay]') };
 };
 (async () => {
   const ra = {}; let m = await moMan(), tha;
@@ -74,6 +75,11 @@ const moMan = async () => {
     if (!quaLai) m.mot.bam('click', '[data-tab]', { dataset: { tab: 'tt' } }); return m.mot.vung()?.value;
   };
   ra.luuGhi = [await luuGhi(true), await luuGhi(false)];
+  /* Câu AI gợi ý đang hiện: gõ hay bấm gợi ý rồi gửi đều phải đi, bấm Gửi hai lần chỉ một tin, sang khách khác ngay vẫn đúng người */
+  cho.xem = id => ({ ...hoi(id), cho_tu: '2026-01-01T08:00:00', ai: { cu: false, luc: '2026-01-01T08:00:00', kq: { goi_y: 'Câu gợi ý', muc: 'am', tom_tat: '', tin_chung: [], thieu: [] } } });
+  const guiGoiY = async f => { m = await moMan(); goi.length = 0; f(); for (const _ of [1, 2]) { try { m.mot.bam('click', '[data-gui]', {}); } catch { /* bấm mà lỗi thì tin không đi, phép kiểm dưới báo */ } } await m.sang('b'); return goi.filter(g => g[0] === '/api/chat/gui').map(g => [g[1].id, g[1].chu]); };
+  ra.goiY = [await guiGoiY(() => { m.o().value = 'Gõ tay'; }), await guiGoiY(() => { m.mot.bam('click', '[data-dung-goi-y]', {}); ra.oGoiY = m.o().value; }),await guiGoiY(() => m.mot.bam('keydown', '[data-chu]', m.mot.querySelector('[data-goi-y]'), { key: 'Enter' }))];
+  delete cho.xem;
   /* Ảnh: đứt mạng lúc chờ trả lời thì bấm lại phải đúng lệnh cũ; Pancake từ chối thì đưa ảnh lên lại */
   const anh = async l => {
     m = await moMan(); goi.length = 0; let lan = 0; cho['/api/chat/gui'] = () => lan++ ? { ok: true } : Promise.reject(l);
@@ -115,5 +121,7 @@ def kiem(t):
     ok('khách mở trước tải hỏng muộn: không xóa khung của khách đang xem', k['taiHong'] == {'tins': True, 'bao': 0}, k['taiHong'])
     ok('ghi chú gõ dở vẫn sang được tab Tạo đơn, quay lại còn chữ', k['tabDon'] and k['ghiChu'] == [True, 'Ghi dở'], (k['tabDon'], k['ghiChu']))
     ok('đổi tab lúc đang lưu ghi chú: lưu xong ô trống, không lưu hai lần', k['luuGhi'] == ['', ''], k['luuGhi'])
+    ok('bấm câu gợi ý thì chữ vào ô trả lời để sửa', k['oGoiY'] == 'Câu gợi ý', k['oGoiY'])
+    ok('câu gợi ý đang hiện: gõ rồi gửi, bấm gợi ý rồi gửi đều đi đúng một tin, đúng khách; phím Enter trên gợi ý không tự gửi', k['goiY'] == [[['a', 'Gõ tay']], [['a', 'Câu gợi ý']], []], k['goiY'])
     ok('gửi lại ảnh sau khi đứt mạng: đúng lệnh cũ, khách không nhận hai lần', len(k['anhDut']) == 2 and len(set(k['anhDut'])) == 1, k['anhDut'])
     ok('Pancake từ chối thì đưa ảnh lên lại', len(set(k['anhTuChoi'])) == 2, k['anhTuChoi'])
