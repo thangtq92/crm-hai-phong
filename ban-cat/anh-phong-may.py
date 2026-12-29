@@ -99,8 +99,9 @@ def xep(mieng):
 def cat(k, y):
     """Miếng nhỏ nhất còn thấy sáng, kèm chỗ đặt tính theo phần của hình. Thu còn 3/4 vì quầng sáng vốn mềm."""
     y = np.asarray(Image.fromarray(y).resize((round(W * .75), round(H * .75)), Image.LANCZOS))
-    s = y.max(2) > 7
-    d, n = np.flatnonzero(s.any(1)), np.flatnonzero(s.any(0))
+    y = (np.clip(y.astype(np.float32) - 16, 0, None) * 255 / 239).astype(np.uint8)  # bỏ phần sáng mờ quá mắt thường, để mép miếng cắt không lộ vệt
+    s = y.max(2) > 0
+    d, n = np.flatnonzero(s.sum(1) > 3), np.flatnonzero(s.sum(0) > 3)
     a, b, c, e = d[0], d[-1] + 1, n[0], n[-1] + 1
     return k, y[a:b, c:e], [round(float(v), 5) for v in (c / y.shape[1], a / y.shape[0], (e - c) / y.shape[1], (b - a) / y.shape[0])]
 
