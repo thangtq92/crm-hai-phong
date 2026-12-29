@@ -78,7 +78,7 @@
       const veThe = v => {
         const tre_ = v.due < homNay();
         return html`<button type="button" class="lich-the lich-${loaiCua(v)} ${tre_ ? 'tre' : ''}" data-viec="${v.id}" title="${tenMoc(v)}" ${ghi && v.kind !== 'su_co' && !dt.matches ? html`draggable="true"` : ''}>
-          <span class="lich-the-ten"><i class="lich-cham"></i><b class="cat">${v.name}</b></span><small>${v.gio ? html`<b class="so">${gioChu(v.gio)}</b> ` : ''}${v.title}</small>${het && !st.owner ? html`<small class="mo cat">${v.owner_name || 'Chưa giao'}</small>` : ''}</button>`;
+          <span class="lich-the-ten"><i class="lich-cham"></i><b class="cat ten-nguoi">${v.name}</b></span><small>${v.gio ? html`<b class="so">${gioChu(v.gio)}</b> ` : ''}${v.title}</small>${het && !st.owner ? html`<small class="mo cat">${v.owner_name ? html`<span class="ten-nguoi">${v.owner_name}</span>` : 'Chưa giao'}</small>` : ''}</button>`;
       };
       const veSo = () => {
         const cac = $$('[data-ngay]', luoi), max = Math.max(1, ...cac.map(b => gop(so[b.dataset.ngay]).tong)), nay = homNay(), tuan = kieu() === 'tuan';
@@ -125,7 +125,7 @@
         return html`<article class="lich-viec lich-${k} ${chon_ ? 'da-chon' : ''}" data-viec="${v.id}" ${doi && !st.chon && !dt.matches ? html`draggable="true"` : ''}>
           ${st.chon ? html`<input type="checkbox" class="lich-o-chon" ${chon_ ? 'checked' : ''} aria-label="Chọn việc của ${v.name}">` : ''}${ddKhach(v)}<div class="lich-tin"><div class="lich-ai">${st.chon ? ten : tenGoi(ten, v.phone, goi)}${v.muc ? html`<span class="tt ${{ 'Nặng': 'xau', 'Vừa': 'chu-y' }[v.muc] || ''}">Mức ${v.muc.toLowerCase()}</span>` : ''}<span class="so mo lich-sdt">${soMang(v.phone, st.chon ? null : goi)}</span></div>
             <p class="cat" title="${tenMoc(v)}${v.so_lan_doi >= 2 ? `, đã dời ${v.so_lan_doi} lần` : ''}"><i class="lich-cham"></i>${v.gio ? html`<b class="so">${gioChu(v.gio)}</b> ` : ''}${v.title}<span class="mo">${v.so_lan_doi >= 2 ? ` · dời ${v.so_lan_doi} lần` : ''}</span></p>
-            ${het && !st.owner ? html`<p class="mo lich-nv cat">${ddNV(v.owner_id)}${v.owner_name || 'Chưa giao'}</p>` : ''}</div>
+            ${het && !st.owner ? html`<p class="mo lich-nv">${ddNV(v.owner_id)}<span class="${v.owner_name ? 'ten-nguoi' : ''} cat">${v.owner_name || 'Chưa giao'}</span></p>` : ''}</div>
           ${st.chon ? '' : html`${doi ? html`<button type="button" class="nut be lich-nut-pc" data-doi>Dời ngày</button>` : ''}${lam ? html`<button type="button" class="nut be lich-nut-pc" data-ghi title="Ghi kết quả rồi xong việc">Xong</button>` : ''}`}</article>`;
       };
       const veDau = n => {
