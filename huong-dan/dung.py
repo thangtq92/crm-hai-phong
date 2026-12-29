@@ -16,6 +16,7 @@ import re
 import shutil
 import sys
 
+import bang_quyen
 import doc_ma
 import viet
 
@@ -124,8 +125,9 @@ def soan(b, bai, loi):
 
     def so(m):
         try:
-            return doc_ma.gia_tri(GOC, m[1].strip())
-        except (KeyError, IndexError, OSError, ValueError) as e:
+            k = m[1].strip()
+            return bang_quyen.bang(GOC, k[6:]) if k.startswith('quyen:') else doc_ma.gia_tri(GOC, k)
+        except (KeyError, IndexError, OSError, TypeError, ValueError) as e:
             loi.append(f'{b["ma"]}: không đọc được {m[0]} ({e})')
             return '?'
     chu = re.sub(r'\{\{(.+?)\}\}', so, b['chu'])

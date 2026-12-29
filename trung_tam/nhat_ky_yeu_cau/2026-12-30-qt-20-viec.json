@@ -38,8 +38,8 @@
   "nhom": "golive",
   "tt": "cho_len",
   "hoi": "Điều phối gom hết các phiên code ở git, 8 giờ xuất bản lên Golive.",
-  "ket_qua": "Bản 6.2 đã gom phần xong của ba tài khoản. Bản 6.3 thêm duyệt hàng loạt và sổ việc, chốt để lên lúc 8 giờ. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, các nhánh cũ lệch xa mã chính.",
-  "van_de": "Cloud không xem được máy chủ, chỉ đoán 6.2 đã lên nhờ ảnh chụp màn của chủ dự án.",
+  "ket_qua": "Bản 6.4 gom phần xong của ba tài khoản, thêm duyệt hàng loạt và sổ việc, chốt để lên lúc 8 giờ. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, các nhánh cũ lệch xa mã chính.",
+  "van_de": "Phiên lc gộp bản 6.3 vào mã chính đúng lúc đang chốt, nên phải ghép lại và đổi số. Cloud không xem được máy chủ.",
   "loai_vd": "cho",
   "giai_phap": "Từ lúc chốt tới khi lên xong không phiên nào gộp thêm vào mã chính.",
   "tien_trinh": [

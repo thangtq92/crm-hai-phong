@@ -259,6 +259,16 @@
   "loi/web/js/dv-cung-lam.js": "69a6f13a1317",
   "loi/crm/dv_trao_doi.py": "fe00a12ae207"
  },
+ "dung-chung-moi-du-an": {
+  "trung_tam/tai_khoan.py": "e9fa15c8603c",
+  "trung_tam/nen.py": "67973b9e1ac3",
+  "trung_tam/web/js/ns-luong.js": "40ff44548f48",
+  "trung_tam/web/js/nhan-su.js": "032d17e3611a",
+  "trung_tam/web/js/khoi-dong.js": "3a7b666b326f",
+  "loi/web/js/khoi-dong.js": "e3e71a61d640",
+  "loi/web/js/cham-nhanh.js": "637ceb7080e8",
+  "loi/web/js/chuong.js": "0c59554b9fb4"
+ },
  "giao-viec-theo-muc-tieu": {
   "trung_tam/muc_tieu.py": "940f54625658",
   "trung_tam/mt_so.py": "5cad9125b070",
@@ -596,6 +606,15 @@
   "loi/crm/khach_cu.py": "b960c9405276",
   "loi/crm/sau_mua.py": "3d89709f390f",
   "loi/web/js/sau-mua.js": "536ea998d89d"
+ },
+ "quyen-tung-loai-du-an": {
+  "loi/crm/quyen.py": "7f9465e84085",
+  "loi/crm/dv_quyen.py": "f756982a729c",
+  "du_an/msmile/du_an.json": "1a567a6d0c02",
+  "du_an/an-cung/du_an.json": "3756069494bd",
+  "du_an/vinalift/du_an.json": "e0e54f2093ea",
+  "loi/web/js/phan-quyen.js": "33bf79abe3a2",
+  "loi/web/js/cai-dat.js": "9de582ed6200"
  },
  "san-pham-gia-combo": {
   "loi/web/js/san-pham.js": "82243f717253",
