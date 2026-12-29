@@ -19,7 +19,8 @@ def _doc_nhat_ky(t):
     """Chữ nhật ký -> (việc, [số yêu cầu]). Việc: mã ngăn, 'them', 'sua', hoặc None. Nhật ký cắt ở 1000 chữ nên mã cuối có thể cụt: bỏ."""
     if len(t) >= 1000:
         t = t.rsplit(',', 1)[0]
-    dau = {ten + ': YC-': k for k, ten in Y.TT.items()} | {'Lấy lệnh gửi Claude: YC-': 'gui', 'Thêm YC-': 'them', 'Sửa YC-': 'sua', 'Xóa YC-': 'xoa'}
+    # 'Chờ gọi Claude' là tên cũ của ngăn Chờ đội nhận, nhật ký các bản trước vẫn mang tên này
+    dau = {ten + ': YC-': k for k, ten in Y.TT.items()} | {'Chờ gọi Claude: YC-': 'hang', 'Lấy lệnh gửi Claude: YC-': 'gui', 'Thêm YC-': 'them', 'Sửa YC-': 'sua', 'Xóa YC-': 'xoa'}
     viec = next((v for k, v in dau.items() if t.startswith(k)), None)
     so = [int(s) for s in re.findall(r'YC-(\d{1,9})\b', t)]
     return viec, so[:1] if viec in ('them', 'sua') else so
