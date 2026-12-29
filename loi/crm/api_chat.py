@@ -107,7 +107,7 @@ def danh_sach(x):
     for p in page:
         for _, ten, mau in json.loads(p.pop('the')):
             the.setdefault(ten, mau)
-    return {'ban': ban, 'ds': ds, 'tong': tong, 'trang': trang, 'dem': dem, 'loc': k, 'page': page, 'the': list(the.items()), 'tt': _tinh_trang(x.db, c)}
+    return {'ban': ban, 'ds': ds, 'tong': tong, 'trang': trang, 'dem': dem, 'loc': k, 'page': page, 'the': list(the.items()), 'tt': _tinh_trang(x, c)}
 
 
 @route('GET', '/api/chat/nguon', quyen=QUYEN)
@@ -121,11 +121,14 @@ def nguon_qc(x):
     return {'ds': [{**r, 'ten': ten.get(r['id'], ('', ''))[0], 'camp': ten.get(r['id'], ('', ''))[1]} for r in ds]}
 
 
-def _tinh_trang(db, c):
+def _tinh_trang(x, c):
+    """ai_dung chỉ có khi AI đang bật mà tự dừng, và chỉ gửi cho người sửa được. AI tắt có chủ ý thì lý do cũ nằm ở Cài đặt (GET /api/chat/cai)."""
+    db = x.db
     p = rows(db.execute('SELECT ten,loi,luc,bat,dung FROM chat_page'))
     a = ai.cai(db)
+    bao = a['tu_dung'] and x.co(CAI)
     return {'bat': bool(c.get('bat')), 'co_page': bool(p), 'luc': max((r['luc'] for r in p), default=''), 'con': ch.TRANG_THAI['con'], 'loi': [f"{r['ten']}: {r['loi']}" for r in p if r['bat'] and r['loi']],
-            'gui': c.get('gui') is not False, 'ai': a['bat'], 'ai_dung': a['dung'], 'thu': not ch.goc().startswith('https:')}
+            'gui': c.get('gui') is not False, 'ai': a['bat'], 'ai_dung': a['dung'] if bao else '', 'ai_dung_luc': a['tu_dung'] if bao else '', 'thu': not ch.goc().startswith('https:')}
 
 
 def _tim(db, q):
@@ -617,7 +620,7 @@ def cai_ai(x):
     if bat_ and not c['bat']:
         ghi_cau_hinh(x.db, ch.MA, {**cau_hinh(x.db, ch.MA), 'ai_luc': _lui(hours=2)})  # chỉ đọc hội thoại từ lúc bật, lùi vài giờ
         c['dung'] = ''
-    ai.luu_cai(x.db, **{**c, 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)})
+    ai.luu_cai(x.db, **{**c, 'tu_dung': '', 'bat': bat_, 'model': model, 'tran_usd': usd, 'tran_lan': doc_int(b.get('tran_lan') or c['tran_lan'], 'Số lượt đọc mỗi ngày', 1, 5000)})
     nhat_ky(x.db, x.user['id'], 'Tin nhắn khách', f"{'Bật' if bat_ else 'Tắt'} AI đọc tin, {ai.MODEL[model][0]}, trần {usd:g} USD mỗi ngày")
     x.db.commit()
     ai.danh_thuc()

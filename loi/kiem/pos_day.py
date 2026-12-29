@@ -413,6 +413,8 @@ def kiem(t):
     gia.loi_500, n = 0, len(gia.lenh())
     st, d, _, _ = len_don()
     ok('tắt rồi: khóa lên đơn, sửa đơn như cũ', st == 400 and 'POS Cake' in d['loi'] and s1.post('don/sua', id=i, address='x')[0] == 400 and s1.post('don/trang_thai', id=i, status='Hủy đơn', reason='x')[0] == 400, d)
+    r = [ql.post('don/loat', viec=v, ids=[don_truoc, i], xem=True)[1] for v in ('gui', 'thu', 'huy')]
+    ok('YC-115: đẩy tắt, thanh hàng loạt làm được đơn chỉ có ở CRM, đơn của POS bỏ qua kèm lý do', all([o['id'] for o in d['xong']] == [don_truoc] and [o['id'] for o in d['bo_qua']] == [i] and 'POS Cake' in d['bo_qua'][0]['vi'] for d in r), r)
     gui_lai(x)
     r = lay()
     ok('tắt rồi: không gửi gì, vẫn lấy về', len(gia.lenh()) == n and r[5] == '', gia.lenh()[n:])

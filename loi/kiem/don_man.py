@@ -44,6 +44,33 @@ def nut_len(ok, js):
     ok('người bật được thì chỉ chỗ bật, người khác thì nói nhờ quản lý', kq[5] == ['cho_bat', 'Lên đơn'] and kq[6][0] == 'giai_thich' and 'POS Cake' in kq[6][1] and 'nhờ quản lý bật' in kq[6][1] and 'href' not in kq[6][1], kq)
 
 
+JS_LOAT = r"""
+const [ma, ds] = JSON.parse(process.argv[1]);
+console.log(JSON.stringify(ds.map(([ngoai, quyen]) => {
+  let ra = ''; const App = { meta: { don_ngoai: ngoai }, co: q => quyen.includes(q), dayBat: () => !!ngoai?.day, lenDon: () => quyen.includes('don_tao') && (!ngoai || !!ngoai.day) };
+  const o = { classList: { toggle() { } }, offsetHeight: 1 }, html = (s, ...v) => String.raw({ raw: s }, ...v.map(x => Array.isArray(x) ? x.join('') : x ?? ''));
+  const f = new Function('App', 'html', '$', '$$', 've', 'icon', 'dem', 'el', 'tong', 'ds', 'chonDon', 'chonNhieu', ma + '; veLoat(); return coLoat();');
+  const tich = f(App, html, () => o, () => [], (_, h) => { ra = h; }, () => '', x => x, o, 1, [{ id: 1 }], new Map([[1, '']]), false);
+  return [tich, [...ra.matchAll(/data-loat(?:="(\w+)"|-(khac))/g)].map(m => m[1] || m[2])];
+})));
+"""
+
+
+def thanh_loat(ok, js):
+    """YC-115: thanh việc khi tích đơn theo đúng quyền lên đơn của máy chủ (/api/don/loat), không đợi bật Đẩy đơn. Riêng Đẩy sang POS vẫn chỉ có khi đang bật."""
+    if shutil.which('node'):
+        veloat = js[js.index('      const veLoat = () => {'):]
+        ma = '\n'.join([*(re.search(rf'^  const {k} = .*$', js, re.M)[0] for k in ('coLoat', 'TEN_LOAT', 'HINH_LOAT')), veloat[:veloat.index('\n      };') + 9]])
+        pos = {'ma': 'pancake', 'ten': 'POS Cake'}
+        ca = [({**pos, 'day': False}, ['don_tao', 'khach_xuat', 'khach_xoa']), ({**pos, 'day': False}, ['don_tao']), ({**pos, 'day': True}, ['don_tao', 'khach_xuat']), (None, ['don_tao']), ({**pos, 'day': False}, ['khach_xuat']), (pos, [])]
+        r = subprocess.run(['node', '-e', JS_LOAT, json.dumps([ma, ca])], capture_output=True, text=True, encoding='utf-8', timeout=60)
+        kq = json.loads(r.stdout) if r.returncode == 0 else r.stderr[-400:]
+        du = ['gui', 'giao', 'thu', 'huy']
+        ok('YC-115: tích đơn lúc đẩy đơn tắt vẫn có đủ nút theo quyền', kq == [[True, [*du, 'khac']], [True, du], [True, ['gui', 'thu', 'huy', 'khac']], [True, du], [True, ['khac']], [False, []]], kq)
+    menu = js[js.index("'[data-loat-khac]', b => App.menu(b, ["):].split(']));')[0]
+    ok('YC-115: Đẩy sang POS chỉ có khi đang bật đẩy, xóa đơn giữ nguyên quyền', "App.dayBat() && App.co('don_tao') && { ten: `Đẩy sang" in menu and "App.co('don_tao') && App.co('khach_xoa') && { ten: 'Xóa đơn tạo nhầm'" in menu, menu)
+
+
 JS_NV = r"""
 const [ma, meta, khoa] = JSON.parse(process.argv[1]);
 const App = { meta, tenRo: u => u.name }, ds = new Function('App', ma + '; return dsSale;')(App);
@@ -82,6 +109,7 @@ def o_nhan_vien(t, js):
 def kiem(t):
     ok, js, css = t.ok, _doc('js', 'don.js'), _doc('css', 'don.css')
     nut_len(ok, js)
+    thanh_loat(ok, js)
     o_nhan_vien(t, js)
     ok('YC-101: ID quảng cáo đứng dòng riêng dưới tên Page, vẫn có nút chép đủ mã', re.search(r'td\.don-nguon \.don-qc \{ display: flex; margin-left: 29px', _doc('css', 'ten-gon.css')) is not None and 'data-chep-qc' in js and "App.chep(String(cua(b).quang_cao), 'Đã chép ID quảng cáo')" in js)
     th = re.search(r'<th class="phai-chu">.*?</th>', js)[0]

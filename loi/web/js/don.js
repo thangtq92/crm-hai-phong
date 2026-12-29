@@ -196,7 +196,7 @@
   };
   /* Đơn đang trên đường sang nơi bán, đang chờ mã vận đơn hay bị kẹt; yên ổn thì không có gì */
   const nhanPos = d => App.donPos(d) ? html`${App.nhanDay(d)}${App.nhanDi(d)}` : App.dayKhai?.() && App.dayTay(d) ? html`<span class="di-nhan"><span class="tt chu-y">Chưa đẩy</span></span>` : '';
-  const coLoat = () => App.lenDon() || App.co('khach_xuat');
+  const coLoat = () => App.co('don_tao') || App.co('khach_xuat');
   /* Còn thu của khách bao nhiêu. da_ck: khách đã trả trước, cod: còn phải thu; null là chưa biết, không được coi là 0.
      so: số tiền kèm nhãn ten; không có so thì chu nói thay. coc: tiền cọc khi chưa trả đủ. du: đã chuyển khoản đủ */
   const thuCod = d => {
@@ -432,7 +432,7 @@
       };
       /* ---- Chọn nhiều đơn ---- */
       const veLoat = () => {
-        const n = chonDon.size, bat = n > 0 || chonNhieu, caTrang = ds.length > 0 && ds.every(d => chonDon.has(d.id)), tao = App.lenDon();
+        const n = chonDon.size, bat = n > 0 || chonNhieu, caTrang = ds.length > 0 && ds.every(d => chonDon.has(d.id)), tao = App.co('don_tao');
         el.classList.toggle('dang-chon', bat); el.classList.toggle('thieu-hang', !$('.don-viec', el).offsetHeight && !$('.cho-pt', el).offsetHeight); /* không có hàng lọc nhanh để thay chỗ thì thanh đứng riêng một hàng */
         for (const i of $$('[data-chon]', el)) { const r = i.closest('tr'); i.checked = chonDon.has(+r.dataset.id); r.classList.toggle('duoc-chon', i.checked); }
         const c = $('[data-chon-trang]', el); if (c) { c.checked = caTrang; c.indeterminate = n > 0 && !caTrang; }
@@ -538,7 +538,7 @@
       on(el, 'click', '[data-loat-khac]', b => App.menu(b, [
         App.dayBat() && App.co('don_tao') && { ten: `Đẩy sang ${App.meta.don_ngoai.ten}`, icon: 'len', lam: () => App.dayDon([...chonDon.keys()], () => { chonNhieu = false; lamMoi(); }) },
         App.co('khach_xuat') && { ten: 'Xuất danh sách giao hàng', icon: 'tai', lam: () => App.xuatGiao([...chonDon.keys()]) },
-        App.lenDon() && App.co('khach_xoa') && { ten: 'Xóa đơn tạo nhầm', icon: 'xoa', do: true, lam: () => App.lam(null, () => lamLoat('xoa', chonDon, baoLoat)) },
+        App.co('don_tao') && App.co('khach_xoa') && { ten: 'Xóa đơn tạo nhầm', icon: 'xoa', do: true, lam: () => App.lam(null, () => lamLoat('xoa', chonDon, baoLoat)) },
       ]));
       on(el, 'click', '[data-ke]', async b => { b.disabled = true; try { await viecKe(cua(b)).lam(lamMoi); } finally { b.disabled = false; } });
       on(el, 'click', '[data-menu]', b => { const d = cua(b); App.menu(b, [{ ten: 'Mở hồ sơ khách', icon: 'nguoi', lam: () => App.moKhach(d.customer_id) }, dienThoai() && d.goi && choGoi(d) && { ten: 'Ghi kết quả gọi', icon: 'goi', lam: () => bamGoi(b, d) }, ...viecKhac(d, lamMoi)]); });

@@ -37,7 +37,7 @@ const core = fs.readFileSync(process.argv[2] + '/core.js', 'utf8');
 vm.createContext(w);
 /* Phần viết chữ lấy thật từ core.js (tới hết đoạn soNgay), phần vẽ biểu tượng và nối mạng thì giả */
 vm.runInContext(core.slice(0, core.indexOf('/* "Quá hạn 3 ngày"')) + `
-  const icon = () => '', chuDau = () => '', trong = (a, b) => a + ' ' + b, phanTrang = () => '', o = () => '', oNgay = () => '', dienThoai = () => false, soDong = () => 20, nhanTT = () => '', anhSP = () => '', nho = { lay: () => null, dat() { } };
+  const icon = () => '', chuDau = () => '', trong = (a, b) => a + ' ' + b, phanTrang = () => '', o = () => '', oNgay = () => '', dienThoai = () => false, soDong = () => 20, nhanTT = () => '', anhSP = () => '', kho = {}, nho = { lay: k => kho[k] ?? null, dat(k, v) { kho[k] = v; } };
   const App = { me: { id: 1 }, meta: { users: [], san_pham: [], du_an: { ket_noi: { chat: {} } } }, pages: {}, co: k => k === 'ghi', lenDon: () => false, duocVao: () => true, tenNV: () => 'sale', tachTin: () => ({}), oPage: () => '', tenPage: t => t, page(k, m) { App.pages[k] = m; },
     toast: (t, l) => { if (l === 'loi') loiMan(t); }, nap: (e, f) => f(), lam: async (b, f) => { try { await f(); } catch (e) { loiMan(e.message); } }, hoiChat() { } };
   var man = App.pages, _App = App;`, Object.assign(w, { loiMan: t => loi.push(t) }));
@@ -88,6 +88,10 @@ const moMan = async () => {
     return goi.filter(g => g[0] === '/api/chat/gui').map(g => JSON.stringify(g[1]));
   };
   ra.anhDut = await anh(dut()); ra.anhTuChoi = await anh(Object.assign(new Error('Từ chối'), { ma: 400 }));
+  /* YC-19: dải báo AI tự dừng */
+  const dai = async tt => { cho['/api/chat'] = () => ({ ...danhSach(), tt: { loi: ['Page Một: mất nối'], ...tt } }); const el = new O(); await w._App.pages['tin-nhan'].render(el, {}); await nghi(); return [el, () => ['AI đọc tin đã dừng', 'Page Một: mất nối'].map(c => el.querySelector('[data-nhac]').innerHTML.includes(c))]; };
+  const dung = l => ({ ai_dung: 'Khóa hỏng', ai_dung_luc: l }), [e1, d1] = await dai(dung('2026-01-01T08:00:00')); ra.dai = [d1()]; e1.bam('click', '[data-an-ai]', {}); ra.dai.push(d1());
+  for (const x of [dung('2026-01-01T08:00:00'), dung('2026-01-02T08:00:00'), { ai_dung: '', ai_dung_luc: '' }]) ra.dai.push((await dai(x))[1]());
   console.log(JSON.stringify(ra)); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
 """
@@ -114,6 +118,7 @@ def kiem(t):
         return
     k = json.loads(r.stdout)
     ok('mở màn thấy tin của khách đang chọn', k['mo'])
+    ok('YC-19: dải AI tự dừng ẩn được, mở lại vẫn ẩn, lần dừng khác thì báo lại, tắt có chủ ý thì không báo; cảnh báo mất nối luôn còn', k['dai'] == [[True, True], [False, True], [False, True], [True, True], [False, True]], k['dai'])
     ok('dán tin quá dài không bị cắt lặng lẽ, để máy chủ báo', k['khongCat'])
     g = k['guiHong']
     ok('gửi hỏng sau khi đã sang khách khác: khung chat vẫn là của khách đang mở', 'Khách Bình' in g['tins'] and 'Khách An' not in g['tins'] and g['khay'] == 'ảnh của B', g)

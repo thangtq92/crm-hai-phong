@@ -17,14 +17,16 @@ const gdGiao = (ids, xong) => App.modal({ tieuDe: `Giao ${ids.length} việc cho
     const r = await api.post(GD, { viec: 'giao', ids }, { signal: AbortSignal.timeout(60000) }); xong();
     setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">Mở phiên đang làm</a></p>` }));
   }) });
-const gdMk = () => o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' });
+/* Ô tên đăng nhập ẩn đứng ngay trước ô mật khẩu: trình duyệt điền tên vào đây, không điền nhầm lên ô phía trên. Không có name nên không gửi đi */
+const gdMk = () => html`<input type="text" class="an-chu" autocomplete="username" value="${App.me?.ten_dang_nhap || ''}" readonly tabindex="-1" aria-hidden="true">${o('Mật khẩu của bạn', html`<input type="password" name="mat_khau" autocomplete="current-password" maxlength="200" required>`, { bat: true, goi: 'Nhập lại để chắc là bạn' })}`;
 const gdDan = (g, lai) => App.modal({ tieuDe: g.noi ? 'Đổi khóa giao việc' : 'Nối đội với CRM', huongDan: 'phong-lap-trinh', nut: 'Lưu',
   than: html`<ol class="gd-buoc"><li>Mở <a href="${GD_LICH}" target="_blank" rel="noopener noreferrer">lịch chạy trên Claude</a>, chọn lịch của đội, bấm Edit.</li><li>Ở dòng Trigger bấm dấu cộng, chọn API. Chép Fire URL, rồi bấm Generate token và chép khóa.</li><li>Thêm câu này vào phần Instructions của lịch: <button type="button" class="nut be" data-cau>${icon('chep')}<span>Chép câu</span></button><small class="mo">${GD_CAU}</small></li></ol>
-    <div class="luoi mot">${o('Địa chỉ gọi (Fire URL)', html`<input name="dia_chi" type="url" maxlength="300" autocomplete="off" spellcheck="false" required placeholder="https://api.anthropic.com/...">`, { bat: true })}
-    ${o('Khóa (token)', html`<input name="khoa" type="password" maxlength="500" autocomplete="off" required>`, { bat: true, goi: 'Lưu xong không hiện lại ở đâu nữa' })}${gdMk()}</div>${gdOLoi}`,
+    <div class="luoi mot">${o('Địa chỉ gọi (Fire URL)', html`<input name="dia_chi" type="url" maxlength="300" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" required placeholder="https://api.anthropic.com/...">`, { bat: true })}
+    ${o('Khóa (token)', html`<input name="khoa" type="text" class="o-khoa" maxlength="500" autocomplete="off" spellcheck="false" autocapitalize="none" data-1p-ignore data-lpignore="true" required placeholder="Dán khóa vừa tạo">`, { bat: true, goi: 'Lưu xong không hiện lại ở đâu nữa' })}${gdMk()}</div>${gdOLoi}`,
   mo: h => on(h, 'click', '[data-cau]', () => App.chep(GD_CAU, 'Đã chép câu, dán vào Instructions của lịch')),
   luu: (f, h) => gdLoi(h, async () => { await api.post(GD, { viec: 'luu', ...f }); App.toast('Đã nối, giao việc được rồi'); lai(); }) });
 const gdBo = lai => App.modal({ tieuDe: 'Bỏ khóa giao việc', rong: 'nho', nut: 'Bỏ khóa', than: html`<p>CRM không mở phiên cho đội được nữa, bạn chép lệnh như trước. Muốn khóa hỏng hẳn thì xóa cả ở lịch chạy trên Claude.</p>${gdMk()}${gdOLoi}`,
+  mo: h => camUng() || $('[name=mat_khau]', h).focus(),
   luu: (f, h) => gdLoi(h, async () => { await api.post(GD, { viec: 'bo', mat_khau: f.mat_khau }); App.toast('Đã bỏ khóa'); lai(); }) });
 const gdKhoi = (kh, g, lai) => {
   ve(kh, html`<section class="khoi xtx">${icon('len')}<div><b>Khóa giao việc cho đội</b><small>${g.noi ? `Đã nối ${fmt.gio(g.luc)}, lịch có mã kết thúc bằng ${g.duoi}` : 'Để nút Giao mở ngay phiên Claude trên cloud, khỏi chép lệnh'}</small></div>
