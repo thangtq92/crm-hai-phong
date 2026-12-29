@@ -1,0 +1,13 @@
+/* Trang của đối tác giới thiệu ở cổng đối tác, thêm vào sau doi-tac.css */
+.gt-thang select { min-width: 190px; }
+.gt-so { display: grid; gap: 16px; border-top: 3px solid var(--vang-hp); } .gt-chinh { display: grid; align-content: center; } .gt-chinh span { color: var(--mo); } .gt-chinh b { font-size: 30px; line-height: 1.25; color: var(--chinh); font-variant-numeric: tabular-nums; }
+.gt-so dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--vien); } .gt-so dl div:first-child { border-top: 0; } .gt-so dt { color: var(--mo); } .gt-so dd { font-variant-numeric: tabular-nums; } .gt-so .gt-cong :is(dt, dd) { font-weight: 660; color: var(--chu); }
+.gt-dau { margin: 22px 0 10px; } .gt-dau .trang-so { margin: 0; } .gt-khach { margin-bottom: 12px; } .gt-khach > .mo { margin: 0; } .gt-khach h2 { overflow-wrap: anywhere; }
+.gt-bang td { vertical-align: top; } .gt-bang :is(td, th):not(:first-child, :last-child) { text-align: right; } .gt-bang :is(td, th):last-child { padding: 7px 0 7px 18px; } .gt-bang small { display: block; } .gt-am td:not(.gt-tt) { color: var(--do); }
+.gt-muc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; } .gt-muc li { display: grid; background: var(--mat); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px; } .gt-muc b { font-size: 28px; line-height: 1.3; color: var(--chinh); } .gt-hd { margin-top: 12px; }
+@media (max-width: 759px) {
+  .gt-thang, .gt-thang select { width: 100%; } .gt-khach > header { flex-wrap: wrap; } .gt-khach > header h2 { flex: 1 1 100%; }
+  .gt-bang, .gt-bang tbody { display: block; } .gt-bang thead { display: none; } .gt-bang tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--vien); }
+  .gt-bang td, .gt-bang td:not(:first-child, :last-child), .gt-bang td:last-child { padding: 0; border: 0; text-align: left; } .gt-bang td[data-nhan] { grid-column: 1 / 3; display: flex; justify-content: space-between; } .gt-bang td[data-nhan]::before { content: attr(data-nhan); color: var(--mo); font-weight: 400; } .gt-bang .gt-tt { grid-row: 1; grid-column: 2; text-align: right; }
+}
+@media (min-width: 760px) { .gt-so { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; padding: 18px 22px; } .gt-thang { flex: 0 0 auto; } }

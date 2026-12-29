@@ -36,6 +36,8 @@ Link kích hoạt chỉ hiện một lần, dùng được một lần, trong 7 
 Dòng của khách chuyển sang [[Đang chạy]]. Mở nút ba chấm, chọn [[Kiểm tên miền]] thấy đủ năm bước đạt là gửi link được.
 :::
 
+Khách do người khác giới thiệu thì gắn khách với người đó ở màn [Đối tác giới thiệu](doi-tac-gioi-thieu) để tính hoa hồng.
+
 ## Khách dùng được ngay sau khi kích hoạt
 
 Chủ công ty mở link, đặt mật khẩu xong vào thẳng dự án mang tên công ty mình. Không phải tạo dự án, không phải chọn loại dự án.

@@ -2,7 +2,7 @@
 /* Khung Trung tâm: menu, điều hướng. Trang này chỉ gửi cho người đã đăng nhập; trang đăng nhập là một trang riêng (vao.js, dang-nhap.js) */
 /* Hai khu dùng chung khung và chung màn: '/' là phần việc của chính mình, '/admin' là quản trị. Máy chủ chặn nhân viên thường ở /admin (may_chu.quan_tri).
    Thứ tự menu chỉ khai ở đây. Nhân sự đi theo dòng việc: có hồ sơ, xếp ca, duyệt đơn, chốt công, trả lương */
-const NHOM_QT = [['', ['tong-quan', 'bao-sang', 'muc-tieu', 'chat-nb', 'van-phong', 'bo-nao', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-thue']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky', 'so-yeu-cau', 'phong-claude', 'lo-trinh']]];
+const NHOM_QT = [['', ['tong-quan', 'bao-sang', 'muc-tieu', 'chat-nb', 'van-phong', 'bo-nao', 'ban-do']], ['Nhân sự', ['nhan-vien', 'cham-cong', 'xep-ca', 'don-tu', 'bang-cong', 'bang-luong']], ['Dự án và tài khoản', ['du-an', 'nhan-su', 'khach-thue', 'gioi-thieu']], ['Hệ thống', ['cai-dat-ht', 'gui-tb', 'kiem-so', 'suc-khoe', 'so-loi', 'nhat-ky', 'so-yeu-cau', 'phong-claude', 'lo-trinh']]];
 const NHOM_ND = [['', ['trang-toi', 'chon', 'muc-tieu', 'noi-chuyen', 'chat-nb', 'thong-bao']], ['Nhân sự', ['cham-cong', 'don-tu', 'bang-cong', 'xep-ca', 'phieu-luong', 'ho-so-toi']]];
 const QT = location.pathname === '/admin', NHOM = QT ? NHOM_QT : NHOM_ND, QT_MAN = [...NHOM_QT.flatMap(n => n[1]), 'thong-bao'], ND_MAN = NHOM_ND.flatMap(n => n[1]), MAN = [...new Set([...ND_MAN, ...QT_MAN])];
 const VE = /^\/([a-z][a-z0-9-]{1,30})\/(#[a-z][a-z0-9-]{1,30}(?:\?[\w=&%.+-]*)?)?$/;

@@ -8,7 +8,7 @@ from .cau_truc import _co
 from .nen import Loi, chuoi, route, rows
 
 THU_TU = ('cn_loi', 'cn_cham')
-HOI_TRUOC = re.compile(r'(quyen|tai_khoan|luong|an_ninh|cua_vao|doi_tac|khach_thue|goi_thue|goi_ban|len_ban|so_yeu_cau|/chay\.py|/fb_)')  # đụng quyền, lương, tiền, cửa vào
+HOI_TRUOC = re.compile(r'(quyen|tai_khoan|luong|an_ninh|cua_vao|doi_tac|khach_thue|gioi_thieu|/gt_|goi_thue|goi_ban|len_ban|so_yeu_cau|/chay\.py|/fb_)')  # đụng quyền, lương, tiền, cửa vào
 CAO, VUA, NHIEU, DAU = 25, 8, 8, 'tay:ct:'
 RUI = {'cao': 'Cao', 'vua': 'Vừa', 'thap': 'Thấp'}
 
