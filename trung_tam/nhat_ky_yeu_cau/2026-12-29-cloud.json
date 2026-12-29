@@ -1140,5 +1140,112 @@
   ],
   "ban": "4.1",
   "xong_luc": "2026-12-29T15:29"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "cong_cu",
+  "id": "cloud-2912-gan-ma-da-xong",
+  "luc": "2026-12-29T15:38",
+  "tt": "xong",
+  "hoi": "Lấy các yêu cầu đã duyệt trên Sổ yêu cầu và làm.",
+  "ket_qua": "Đọc được 82 việc. 44 việc đã làm và đã lên từ các bản 3.86 tới 3.90, nay gắn mã để sổ tự chuyển sang Đã xong.",
+  "loai_vd": "hieu",
+  "van_de": "Sổ chưa từng ghi mã yêu cầu vào dòng đã xong, nên việc cũ vẫn treo ở ngăn Đã gửi.",
+  "giai_phap": "Soi từng việc với mã đang chạy rồi mới gắn mã. Việc còn thiếu hoặc chưa chắc thì để nguyên.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu từng việc với mã đang chạy",
+    "luc": "2026-12-29T15:44"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/yc_duyet.py"
+   }
+  ],
+  "xong_luc": "2026-12-29T15:44",
+  "duyet": [
+   "YC-2",
+   "YC-3",
+   "YC-4",
+   "YC-5",
+   "YC-6",
+   "YC-7",
+   "YC-8",
+   "YC-9",
+   "YC-10",
+   "YC-11",
+   "YC-12",
+   "YC-13",
+   "YC-14",
+   "YC-17",
+   "YC-18",
+   "YC-20",
+   "YC-21",
+   "YC-22",
+   "YC-23",
+   "YC-24",
+   "YC-25",
+   "YC-26",
+   "YC-27",
+   "YC-30",
+   "YC-31",
+   "YC-43",
+   "YC-48",
+   "YC-50",
+   "YC-51",
+   "YC-53",
+   "YC-54",
+   "YC-55",
+   "YC-57",
+   "YC-59",
+   "YC-61",
+   "YC-63",
+   "YC-64",
+   "YC-65",
+   "YC-66",
+   "YC-69",
+   "YC-71",
+   "YC-72",
+   "YC-73",
+   "YC-77"
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-viec-gap",
+  "luc": "2026-12-29T15:38",
+  "tt": "dang",
+  "hoi": "Bốn việc Gấp trên sổ: nút kiểm tra bản mới, Phòng Claude có số và hộp chi tiết, Sổ yêu cầu cho nhân viên, đối tác giới thiệu.",
+  "ket_qua": "Đang làm trên các nhánh riêng.",
+  "loai_vd": "cho",
+  "van_de": "Việc này mở cho nhân viên và đối tác xem, nên phải chặn quyền ở máy chủ trước.",
+  "giai_phap": "Mỗi việc một nhánh riêng, kiểm quyền từng loại tài khoản rồi mới ghép.",
+  "tien_trinh": [
+   {
+    "ten": "Chia luồng và bắt đầu làm",
+    "luc": "2026-12-29T15:44"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "duyet": [
+   "YC-80",
+   "YC-81",
+   "YC-84",
+   "YC-86"
+  ]
  }
 ]
