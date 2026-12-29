@@ -1,19 +1,24 @@
-# 4.5: Xem trước link trong Chat nội bộ, tự thêm báo, đọc tin liền bài
+# 4.6: Lịch sử duyệt, ba cách xem kế hoạch, ghi người phía khách, nhập cập nhật từ bảng cũ
 
-Cần hỏi: máy chủ được mở link nhân viên dán trong Chat nội bộ và báo do Chủ hệ thống nhập để lấy tiêu đề, ảnh
+Cần hỏi: khi nhập từ bảng cũ, việc chỉ có người phía khách phụ trách thì khách thấy tên việc, hạn và link ở cổng đối tác. Bản này gồm cả 4.5, nên kèm phần của 4.5: máy chủ được mở link nhân viên dán trong Chat nội bộ và báo do Chủ hệ thống nhập
 
 **Cập nhật**
-- Chat nội bộ: dưới tin có link hiện thẻ gồm ảnh, tiêu đề, mô tả, tên miền. Tắt được ở Cài đặt hệ thống, Đăng nhập và bảo mật (YC-85).
-- Tin tức ngoài giờ: Chủ hệ thống tự thêm, sửa, tắt, bỏ báo, có nút Lấy thử. Bộ lọc tin tiêu cực áp dụng cho cả báo mới (YC-82).
-- Đọc tin: nút Bài trước, Bài sau, phím mũi tên, Lưu chủ đề để đưa tin cùng chủ đề lên trước (một phần YC-83).
+- Gồm cả nội dung bản 4.4 và 4.5 nếu hai bản đó chưa lên.
+- Sổ yêu cầu và màn Chờ duyệt của dự án có thẻ Lịch sử duyệt: ai duyệt, lúc nào, kết quả gì, lọc theo ngày, người, loại.
+- Kế hoạch và hạng mục có thêm ba cách xem: Thẻ, Cây việc, Theo người. Kế hoạch theo kỳ chọn được từng ngày.
+- Bài đăng và mục sản xuất ghi được người phía khách: ai viết, ai làm, ai duyệt. Lọc được theo họ.
+- Nhập bảng cũ: thêm Cập nhật dòng đã có, xem trước giá trị cũ thành mới, khớp theo Mã CRM khi trùng tên.
 
 **Đã sửa lỗi**
-- Không có.
+- Mở rộng bảng, đổi bộ lọc không còn nhấp nháy: chỉ vẽ lại phần đổi.
+- Icon và chữ không còn bị co ở màn nhỏ.
 
 **Lỗi phát hiện, chưa sửa**
-- Tóm tắt dài 1000 từ của YC-83 chưa làm, chờ chủ dự án quyết về bản quyền và chi phí AI.
-- Ảnh trên thẻ không được thu nhỏ, nặng hơn 1 MB thì thẻ không có hình.
+- Vài nút trên điện thoại còn nhỏ, phân trang có chỗ rơi thành hai dòng.
+- Bảng Kế hoạch phải cuộn ngang ở màn rộng khoảng 900 điểm.
 
 **Nguy cơ còn lại**
-- Mới thử với trang giả, chưa thử với báo và trang thật. Trang chặn máy tự động như Facebook có thể không ra thẻ.
-- Link dùng một lần của trang khác dán vào chat có thể mất hiệu lực vì máy chủ đã mở trước.
+- Tệp dùng chung (core.js, phong-to.js, chung.css) đổi nên dự án khác cũng đổi theo. Trọn bộ kiểm đã chạy cho An Cung, Msmile, chưa mở từng màn thật của các dự án đó.
+- Dữ liệu có thêm bảng yc_ls và cột dt ở bài, sản xuất. CRM tự sao lưu dữ liệu dự án trước khi thêm cột.
+- Lượt duyệt trước bản này lấy lại từ nhật ký nên có thể thiếu.
+- Theo lời chủ dự án ngày 29/12, bản tính năng không chạy thử tấn công riêng. Chỉ có lượt tự động của GitHub.

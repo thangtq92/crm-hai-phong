@@ -78,7 +78,7 @@ chia | [[Cho khách xem]] | Bật thì khách thấy tên, hạn và link kết 
 | Yêu cầu mình ghi hộ | Tích [[Cho khách theo dõi việc này ở cổng đối tác]] |
 | Hồ sơ | Phần đã chốt và đã chia ở màn [Hồ sơ dự án](ho-so-du-an) |
 
-Việc giao cho phía khách thì tự chia, vì họ phải thấy mới làm được.
+Việc giao cho phía khách thì tự chia, vì họ phải thấy mới làm được. Nhập việc từ bảng cũ cũng vậy: dòng chỉ có người phía khách phụ trách thì khách thấy ngay ở cổng.
 
 ## Khách thấy gì
 

@@ -81,7 +81,7 @@
   "loi/crm/dv_cs.py": "138d2f9080ac",
   "loi/crm/dv_kpi.py": "35a224206940",
   "loi/crm/api_dv_ky.py": "57eb9dcf30f7",
-  "loi/web/js/dv-kpi.js": "e6bda39d4ccb"
+  "loi/web/js/dv-kpi.js": "0832ede02f03"
  },
  "chia-khach-cu": {
   "loi/crm/khach_cu.py": "b960c9405276",
@@ -97,12 +97,12 @@
   "trung_tam/web/js/ns-luong.js": "40ff44548f48"
  },
  "cong-doi-tac": {
-  "loi/web/js/dv-phoi-hop.js": "5d365af7ef44",
-  "loi/web/js/dv-chung.js": "ff9b5a83ff92",
-  "loi/web/js/dv-hop-dong.js": "77e478e48659",
-  "loi/web/js/dv-kpi.js": "e6bda39d4ccb",
-  "loi/web/js/dv-yeu-cau.js": "518bda4b60a2",
-  "loi/crm/dv_ht.py": "de5e18f0c4b8",
+  "loi/web/js/dv-phoi-hop.js": "1f433320e3f2",
+  "loi/web/js/dv-chung.js": "9ad5b6ed092d",
+  "loi/web/js/dv-hop-dong.js": "26a3de32df0c",
+  "loi/web/js/dv-kpi.js": "0832ede02f03",
+  "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c",
+  "loi/crm/dv_ht.py": "442ae8727985",
   "loi/crm/dv_cong.py": "0409876da821",
   "loi/crm/dv_cong_bam.py": "cb55dce3c56c",
   "trung_tam/doi_tac.py": "e704d6d76ece",
@@ -297,7 +297,7 @@
   "loi/crm/cau_chot.py": "8e4fdca8a962"
  },
  "gop-y-phan-mem": {
-  "trung_tam/yc_nv.py": "2cb429c63f86",
+  "trung_tam/yc_nv.py": "8483c986d09b",
   "trung_tam/yc_bao.py": "153c4661ec82",
   "trung_tam/web/js/yc-nv.js": "9165f2b3fd67",
   "trung_tam/web/js/yc-form.js": "b570bf0c6af5",
@@ -308,7 +308,7 @@
   "loi/crm/dv_ho_so.py": "fe7ec58bc907",
   "loi/crm/dv_dich.py": "a9433f13afa7",
   "loi/crm/api_dv_ho_so.py": "b772b93859e3",
-  "loi/web/js/dv-ho-so.js": "01549d02c63f"
+  "loi/web/js/dv-ho-so.js": "c4dd9474df9c"
  },
  "ho-so-nhan-vien": {
   "trung_tam/ns_ho_so.py": "b734bf5e797c",
@@ -323,13 +323,13 @@
  "hop-dong-cam-ket": {
   "loi/crm/dv_thu.py": "da97663ea03f",
   "loi/crm/dv_vuot.py": "6a37914ceeb6",
-  "loi/web/js/dv-thu-tien.js": "dc37a3f19121",
+  "loi/web/js/dv-thu-tien.js": "322d49ae2c0a",
   "loi/crm/dv_hd.py": "11d28a7726ac",
   "loi/crm/dv_hd_ky.py": "fbcc2fb09d94",
   "loi/crm/dv_hd_doc.py": "738374d7dcd5",
   "loi/crm/dv_hd_soi.py": "6636bfac650a",
   "loi/crm/api_dv_hd.py": "b784bdef7202",
-  "loi/web/js/dv-hop-dong.js": "77e478e48659"
+  "loi/web/js/dv-hop-dong.js": "26a3de32df0c"
  },
  "ke-hoach-noi-dung": {
   "loi/web/js/marketing.js": "eecb510bdb91",
@@ -478,7 +478,7 @@
   "loi/crm/dv_ag.py": "582ba17eb109",
   "loi/crm/dv_luc_doc.py": "c267e29e0d9f",
   "loi/crm/api_dv_luc.py": "4590852be095",
-  "loi/web/js/dv-nguon-luc.js": "51814c4945d9"
+  "loi/web/js/dv-nguon-luc.js": "6e12e886ed84"
  },
  "nhat-ky-su-dung": {
   "trung_tam/web/js/nhat-ky.js": "635f11532501",
@@ -522,8 +522,8 @@
   "loi/crm/dv_ma_tran.py": "61f8a78cc827",
   "loi/crm/api_dv_phoi.py": "3918f85dfdeb",
   "loi/crm/api_dv_yc.py": "ebc48167a707",
-  "loi/web/js/dv-phoi-hop.js": "5d365af7ef44",
-  "loi/web/js/dv-yeu-cau.js": "518bda4b60a2"
+  "loi/web/js/dv-phoi-hop.js": "1f433320e3f2",
+  "loi/web/js/dv-yeu-cau.js": "6d2e55ad869c"
  },
  "quan-tri-marketing": {
   "loi/crm/dv_ben_khach.py": "ff5565a967ee",
@@ -577,7 +577,7 @@
   "loi/crm/dv_lenh.py": "2cbe8c4b11ee",
   "loi/crm/dv_sk_mau.py": "af48e82f5047",
   "loi/crm/api_dv_skill.py": "0bc623857c7e",
-  "loi/web/js/dv-skill.js": "1ea48d2dc7e6"
+  "loi/web/js/dv-skill.js": "8c6072a0c103"
  },
  "so-hay-hoan": {
   "loi/crm/don_chan.py": "31deb601009b",
@@ -599,12 +599,14 @@
   "trung_tam/so_yeu_cau.py": "7896843bde0a",
   "trung_tam/lo_trinh.py": "b97f646894e9",
   "trung_tam/web/js/lo-trinh.js": "179115286284",
-  "trung_tam/web/js/so-yeu-cau.js": "413aaae1c0b3",
-  "trung_tam/yc_duyet.py": "cce126935be4",
+  "trung_tam/web/js/so-yeu-cau.js": "31607ea782a2",
+  "trung_tam/yc_duyet.py": "a9221e550060",
   "trung_tam/xem_tu_xa.py": "9277ad2e1381",
   "trung_tam/web/js/xem-tu-xa.js": "d85a597c02df",
-  "trung_tam/web/js/yc-duyet.js": "38a4665f1960",
-  "trung_tam/yc_sua.py": "6ea50b1d927b",
+  "trung_tam/web/js/yc-duyet.js": "e7cfb6d346f1",
+  "trung_tam/yc_sua.py": "6aed314f9e65",
+  "trung_tam/yc_lich_su.py": "7a48a7e26b81",
+  "trung_tam/web/js/yc-lich-su.js": "824e442865ad",
   "trung_tam/yc_tu_xa.py": "d76d679d0201",
   "trung_tam/web/js/yc-sua.js": "389ef43626ac",
   "trung_tam/yc_anh.py": "f79b93c71b34",

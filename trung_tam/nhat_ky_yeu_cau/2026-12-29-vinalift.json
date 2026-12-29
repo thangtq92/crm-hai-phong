@@ -210,5 +210,113 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-ls-duyet",
+  "luc": "2026-12-29T16:09",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Làm bảng và bộ lọc lịch sử duyệt lệnh yêu cầu.",
+  "ket_qua": "Thẻ Lịch sử duyệt ở Sổ yêu cầu và ở màn Chờ duyệt của dự án, lọc theo ngày, người, kết quả.",
+  "loai_vd": "cho",
+  "van_de": "Lượt duyệt trước bản này lấy lại từ nhật ký nên có thể thiếu.",
+  "giai_phap": "Từ bản này mỗi lượt được ghi đủ.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T17:10"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-ngay-nhay",
+  "luc": "2026-12-29T16:09",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Cho chọn từng ngày, bảng mở rộng hết nhấp nháy, chữ và icon màn nhỏ không co.",
+  "ket_qua": "Kế hoạch theo kỳ có thêm từng ngày, bảng chỉ vẽ lại phần đổi, chữ và icon giữ cỡ ở màn nhỏ.",
+  "loai_vd": "cho",
+  "van_de": "Vài nút trên điện thoại còn nhỏ, phân trang rơi hai dòng.",
+  "giai_phap": "Dùng thử trên điện thoại rồi chỉnh tiếp nút hay bấm.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T17:10"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-ba-cach-xem",
+  "luc": "2026-12-29T16:09",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Kế hoạch và hạng mục có thêm 3 cách hiển thị.",
+  "ket_qua": "Thêm Thẻ, Cây việc và Theo người.",
+  "loai_vd": "cho",
+  "van_de": "Cây việc hiện tối đa 500 việc, Theo người tối đa 600.",
+  "giai_phap": "Dự án vượt mức đó thì lọc theo kỳ hoặc giai đoạn.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T17:10"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-nguoi-khach",
+  "luc": "2026-12-29T16:17",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Người phối hợp, hạng mục, công việc, deadline phải đồng bộ chính xác từ bảng Lark.",
+  "ket_qua": "Bài đăng và mục sản xuất ghi được người phía khách; nhập lại bảng cũ thì cập nhật được dòng đã có, có xem trước cũ thành mới.",
+  "loai_vd": "cho",
+  "van_de": "Dữ liệu thật chưa nhập, chờ bản này lên.",
+  "giai_phap": "Xem trước toàn bộ rồi mới ghi, soát lại bằng bảng đối soát.",
+  "tien_trinh": [
+   {
+    "ten": "Viết và kiểm xong",
+    "luc": "2026-12-29T17:10"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
  }
 ]

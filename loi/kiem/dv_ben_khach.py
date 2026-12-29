@@ -36,7 +36,7 @@ def kiem(t):
 
 def _nang_cap(m):
     """CSDL đời trước chưa có cột dt: tự thêm, dòng cũ còn nguyên."""
-    from crm import core
+    from crm import core, dich_vu, dv_sx  # noqa: F401  khai bảng Dịch vụ, dự án bán lẻ không tự nạp lúc mở dữ liệu
     i = m.ql.post('dv/bai', ten='Bài đời trước', kenh='fb', viet_id=m.A)[1]['id']
     for bang in ('dv_bai', 'dv_sx'):
         m.t.sql(f'ALTER TABLE {bang} DROP COLUMN dt')
