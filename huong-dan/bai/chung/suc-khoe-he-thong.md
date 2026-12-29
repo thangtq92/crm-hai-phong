@@ -350,7 +350,7 @@ Các biển [[Nhận việc]], [[Kiểm]], [[Ghép]], [[Lên trang chính]] luô
 
 Muốn lọc bảng [[Từng luồng]] theo một phiên thì bấm tủ của phiên đó rồi bấm [[Xem trong bảng Từng luồng]].
 
-Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật Claude mở ra, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác.
+Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật Claude mở ra, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác. Cách này chạy được cả khi CRM đang chặn truy cập từ nước ngoài. Khóa dùng 90 ngày, nghi bị lộ thì bấm [[Đổi khóa]] hoặc [[Bỏ khóa]].
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 

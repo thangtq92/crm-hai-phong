@@ -406,6 +406,8 @@ class H(BaseHTTPRequestHandler):
                 raise Loi('Hãy đăng nhập lại', 401)
             if r[1] and u['vai_he_thong'] != 'chu' and u['vai_he_thong'] not in r[1]:
                 raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
+            if khoa := cua_vao.LOI_GHI.get((method, d)):  # đường ghi mở cho máy cloud: khóa sai thì không nhận thân lớn
+                khoa.chan_som(self.headers, self.ip())
         body, data = {}, b''
         if method == 'POST':
             data = self.doc_than(n, (LON_NHAT if r[2] is True else r[2]) if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
@@ -422,7 +424,7 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
-        x.sau, x.khoa = self.sau, self.headers.get('Authorization') or ''
+        x.sau, x.khoa, x.tieu_de = self.sau, self.headers.get('Authorization') or '', self.headers  # hai mục sau chỉ xem_tu_xa.Khoa đọc
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
         # Phiếu hỏi thăm: nơi chống ghi trùng nhớ ai gửi kèm dấu băm nội dung, chỉ có 125 cách chấm nên dò ra được điểm. Đường này không đưa nội dung vào
         with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, b'' if d == '/tt/api/hoi-tham/gui' else data) as lan:
