@@ -54,5 +54,69 @@
     "luc": ""
    }
   ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "loai_vd": "loi",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:13",
+  "id": "lc-3012-ux-muot",
+  "hoi": "Tối ưu tiếp UX, UI và test để dùng mượt hơn.",
+  "ket_qua": "Đã soi màn mới, có 8 điểm cần sửa. Bộ kiểm nặng nay xếp hàng, không chạy chồng nhau.",
+  "van_de": "Đầu vào trộn mọi ngăn, nút chính nằm cuối ở điện thoại.",
+  "giai_phap": "Mở đúng ngăn cần làm, nút chính lên đầu, nút phụ gọn lại.",
+  "tien_trinh": [
+   {
+    "ten": "Soi màn",
+    "luc": "2026-12-30T00:13"
+   },
+   {
+    "ten": "Sửa và thử",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "loai_vd": "loi",
+  "tham_chieu": [],
+  "ma": "viec/lc-ban-moi",
+  "luc": "2026-12-30T00:13",
+  "id": "lc-3012-tuc-thi",
+  "hoi": "Cần dữ liệu tức thì, đi đúng luồng và hiển thị trực quan chuẩn trong bảng Đầu vào.",
+  "ket_qua": "Tìm ra ô Đội đang làm gộp cả việc chờ lên và việc vướng. Đang làm lại luồng và cập nhật tự động.",
+  "van_de": "Ngăn không phản ánh đúng việc có người làm hay chưa, màn không tự đổi.",
+  "giai_phap": "Tách ngăn theo luồng một chiều, màn hỏi máy chủ mỗi 3 giây và đổi tại chỗ.",
+  "tien_trinh": [
+   {
+    "ten": "Lần luồng dữ liệu",
+    "luc": "2026-12-30T00:13"
+   },
+   {
+    "ten": "Sửa và thử",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
  }
 ]
