@@ -1,0 +1,26 @@
+[
+ {
+  "id": "code-chung-2912-mo-kho",
+  "luc": "2026-12-29T21:35",
+  "xong_luc": "2026-12-29T21:35",
+  "phien": "Cloud 29/12, code chung",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "cong_cu",
+  "tt": "xong",
+  "hoi": "Tôi cần code chung dự án với CRM Hải Phong trên Github",
+  "ket_qua": "Đã nối phiên cloud với kho crm-hai-phong, tải bản main mới nhất và mở nhánh việc riêng. Chưa sửa mã.",
+  "van_de": "Lệnh mở việc viec.py chỉ chạy trên Windows, không chạy trên cloud.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Trên cloud thì cắt nhánh viec/ bằng git từ main, kiểm bằng kiem_linux.py.",
+  "tien_trinh": [
+   {
+    "ten": "Nối kho, tải mã, đọc quy tắc",
+    "luc": "2026-12-29T21:35"
+   }
+  ],
+  "ma": "viec/cloud-code-chung"
+ }
+]
