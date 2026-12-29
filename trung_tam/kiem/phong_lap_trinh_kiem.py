@@ -87,5 +87,7 @@ with May(8757) as m:
     # ---------- Tệp của màn ----------
     man = doc('trung_tam', 'web', 'js', 'phong-lap-trinh.js') + doc('trung_tam', 'web', 'js', 'van-phong.js')
     kt('các tệp màn mở mới tải đều có và được nhắc tới', all(os.path.exists(os.path.join(WEB, *p.split('/'))) and (p.split('/')[1] if p.startswith('img') else p.split('/')[1].rsplit('.', 1)[0]) in man + doc('trung_tam', 'web', 'js', 'pl-san.js') for p in ('js/pl-san.js', 'js/pl-kich-ban.js', 'js/pl-mat-bang.js', 'js/pl-anh.js', 'css/phong-lap-trinh.css', 'img/pl-san.jpg', 'img/pl-dinh.png')))
+    hinh = {v['ma']: doc('trung_tam', 'web', 'img', f"dt-{v['ma']}.svg") for v in q.get(D)[1]['vai'] if os.path.exists(os.path.join(WEB, 'img', f"dt-{v['ma']}.svg"))}
+    kt('mỗi agent có gương mặt riêng, không lẫn mã chạy, biết đứng yên khi máy tắt chuyển động', len(hinh) == 10 == len(set(hinh.values())) and all('<script' not in s and 'http' not in s.replace('http://www.w3.org/2000/svg', '') and 'prefers-reduced-motion' in s for s in hinh.values()), sorted(hinh))
     ma_js = set(re.findall(r"'((?:phan-tich|trai|kien|thiet|lap-trinh|kiem|bao|dua)-[a-z-]+)'", doc('trung_tam', 'web', 'js', 'pl-kich-ban.js')))
     kt('kịch bản mô phỏng chỉ dùng agent có thật, và luôn ghi là việc mẫu', ma_js and ma_js <= tep and 'Mô phỏng bằng việc mẫu' in doc('trung_tam', 'web', 'js', 'pl-san.js'), ma_js - tep)

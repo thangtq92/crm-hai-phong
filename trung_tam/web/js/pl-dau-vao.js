@@ -2,7 +2,7 @@
 /* Đầu vào của Phòng Lập Trình: việc chưa xong từ Sổ yêu cầu, Lộ trình, Cấu trúc mã, kèm đội máy đề xuất (pl_dau_vao.py) */
 const PLD = '/tt/api/phong-lap-trinh/dau-vao', PLD_NGAN = { san: ['viec', 'la'], duyet: ['dong_ho', 'cam'], ma: ['may', 'tim'], dang: ['len', 'troi'], sau: ['kho', 'xanh'] };
 const PLD_TT = { hang: 'tot', moi: 'chu-y', cho_ban: 'chu-y', vuong: 'xau', gui: 'dang', dang: 'dang', cho_len: 'moi' };
-const pldDoi = (v, vai) => html`<span class="pld-doi">${v.doi.vai.map(m => html`<i class="pl-so b${vai[m].buoc}" title="${vai[m].ten}" role="img" aria-label="${vai[m].ten}">${vai[m].so}</i>`)}</span>`;
+const pldDoi = (v, vai) => html`<span class="pld-doi">${v.doi.vai.map(m => plMat({ ma: m, buoc: vai[m].buoc }, `${vai[m].so}. ${vai[m].ten}`))}</span>`;
 const pldPham = (v, doc) => v.pv ? html`${v.pv.cn.length ? html`${v.pv.cn.map((c, i) => html`${i ? ', ' : ''}${c.vung === 'loi' ? c.ten : html`<a href="#cau-truc?ma=${c.vung}&cn=${c.id}">${c.ten}</a>`}`)}<br>` : ''}<small class="mo">${fmt.so(v.pv.tep)} tệp${v.pv.goc ? `, ${v.pv.goc} tệp nhiều nơi dựa vào` : ''}</small>` : html`<small class="mo">${doc ? 'Câu chưa nhắc tên chức năng nào' : 'Đang đọc mã'}</small>`;
 const veDauVao = async (el, q) => {
   const trang = +q.trang || 1, d = await api.get(PLD, { ngan: q.ngan, mang: q.mang, trang, moi: soDong() });
