@@ -354,9 +354,9 @@ Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật C
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
 
-## Phòng Lập Trình: đội 9 agent làm việc thế nào
+## Phòng Lập Trình: đội 10 agent làm việc thế nào
 
-Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt.
+Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt. Agent Điều phối và tiết kiệm ngồi ở phòng Trưởng dự án: chia việc trước khi đội làm và chỉ chỗ làm phí sau khi làm xong.
 
 - [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
 - [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
@@ -364,7 +364,7 @@ Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi
 
 Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
 
-Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
+Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười một gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
 
 Bên dưới có ba phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], và bảng [[Việc của từng agent]]. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
 
