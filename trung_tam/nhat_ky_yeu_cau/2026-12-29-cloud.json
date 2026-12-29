@@ -366,9 +366,9 @@
   "luc": "2026-12-29T02:05",
   "nhom": "golive",
   "kieu": "yeu_cau",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Nếu còn luồng và việc còn chưa xử lý đến thì tạo thêm và mở ra chạy hết đi cho nhanh\nBổ sung: kiếm máy cấu hình cao, model xịn vào mà xử lý",
-  "ket_qua": "Đã mở thêm 12 luồng, tổng 32. Không đổi được máy mạnh hơn cho phiên cloud này.",
+  "ket_qua": "Việc của các luồng và 3 phiên phụ đã ghép, kiểm và lên trang chính trong bản 3.89.",
   "loai_vd": "cho",
   "van_de": "Phiên cloud chỉ có 4 nhân, bài kiểm nặng phải xếp hàng.",
   "giai_phap": "Luồng chỉ chạy bài kiểm liên quan, trọn bộ để GitHub chạy.",
@@ -379,9 +379,11 @@
    },
    {
     "ten": "Ghép, kiểm, đưa lên",
-    "luc": ""
+    "luc": "2026-12-29T07:34"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:34",
+  "ban": "3.89"
  },
  {
   "phien": "Cloud 29/12",
@@ -393,9 +395,9 @@
   "luc": "2026-12-29T02:08",
   "nhom": "golive",
   "kieu": "yeu_cau",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Tạo phiên mới 20 luồng máy mới để xử lý song song các việc đang tồn\nBổ sung: tạo tiếp 2 phiên nữa mỗi phiên 20 luồng, máy tốt nhất",
-  "ket_qua": "Đã mở 3 phiên cloud: tự làm thay người, soát lỗi mọi màn, kiểm lại nhánh đã xong. Kết quả ghép vào bản 3.89.",
+  "ket_qua": "Việc của các luồng và 3 phiên phụ đã ghép, kiểm và lên trang chính trong bản 3.89.",
   "loai_vd": "cho",
   "van_de": "Không chọn được máy mạnh hơn cho phiên cloud.",
   "giai_phap": "Chia việc cho nhiều phiên, một phiên này gom và ghép để không đụng nhau.",
@@ -406,9 +408,11 @@
    },
    {
     "ten": "Gom kết quả, ghép vào bản sau",
-    "luc": ""
+    "luc": "2026-12-29T07:34"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:34",
+  "ban": "3.89"
  },
  {
   "phien": "Cloud 29/12",
@@ -547,11 +551,11 @@
   "id": "cloud-2912-chot-389",
   "luc": "2026-12-29T07:20",
   "nhom": "golive",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Đồng ý cả hai (bản 3.89: lãi thật chỉ người có quyền Giá và chính sách xem, chặn đơn dễ hoàn tắt sẵn)",
-  "ket_qua": "Đã đưa 3.89 vào nhánh chính, GitHub đang kiểm lần cuối.",
-  "loai_vd": "cho",
-  "van_de": "Bản có đổi về quyền nên trang chính vẫn chờ chủ dự án bấm duyệt.",
+  "ket_qua": "Bản 3.89 đã lên trang chính.",
+  "loai_vd": "",
+  "van_de": "Không có.",
   "giai_phap": "Xem và duyệt ở Lịch sử Golive.",
   "tien_trinh": [
    {
@@ -560,9 +564,11 @@
    },
    {
     "ten": "Lên Golive 3.89",
-    "luc": ""
+    "luc": "2026-12-29T07:34"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:34",
+  "ban": "3.89"
  },
  {
   "phien": "Cloud 29/12",
