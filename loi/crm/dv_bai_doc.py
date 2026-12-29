@@ -4,10 +4,11 @@ import datetime as dt
 from . import dv_ben_khach as bk, dv_loc_ky, dich_vu, dv_cd
 from . import dv_bai as bai
 from . import dv_mkt as M
+from . import dv_nh_doc as nh
 from .core import chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, one, rows
 
-COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt
-    FROM dv_bai b LEFT JOIN dv_cd c ON c.id=b.cd_id AND c.bo=0"""
+COT = """SELECT b.id,b.ten,b.kenh,b.cd_id,c.ten cd,b.viet_id,b.duyet_id,b.boi,b.ngay,b.gio,b.tt,b.tra,b.link,b.thiet_ke,b.nd<>'' co_nd,b.dang_ngay,b.goc_id,b.gui_luc,b.updated,b.dt,b.nh_id,k.ten nh
+    FROM dv_bai b LEFT JOIN dv_cd c ON c.id=b.cd_id AND c.bo=0 LEFT JOIN dv_nh k ON k.id=b.nh_id AND k.bo=0"""
 CHUA_DUYET, TRE = "b.tt<4 AND b.ngay<>'' AND b.ngay<=?", "b.tt<5 AND b.ngay<>'' AND b.ngay<?"
 MOI_COT, TOI_DA_THANG = 20, 400
 XEP_NGAY, XEP_DANG = "b.ngay='',b.ngay,b.gio,b.id", 'b.dang_ngay DESC,b.id DESC'
@@ -25,6 +26,9 @@ def _dk(x):
     if q.get('cd'):
         dks.append('b.cd_id=?')
         a.append(doc_int(q['cd'], 'Chiến dịch'))
+    if q.get('nh'):
+        dks.append('b.nh_id=?')
+        a.append(doc_int(q['nh'], 'Kênh lãnh đạo'))
     if (q.get('viet') or '')[:1] == 'k':  # người phía khách, viết hoặc duyệt
         dks.append(bk.CO.format(c='b.dt'))
         a.append(doc_int(q['viet'][1:], 'Người phía khách'))
@@ -42,7 +46,7 @@ def _so(x, dk, a):
 
 
 def ds(x):
-    """?q= &kenh= &cd= &viet=<id>|k<mã người phía khách>|toi &tg=<kỳ, theo ngày đăng> &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
+    """?q= &kenh= &cd= &nh=<kênh lãnh đạo> &viet=<id>|k<mã người phía khách>|toi &tg=<kỳ, theo ngày đăng> &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
     q, (dk, a) = x.q, _dk(x)
     so, nay, tt = _so(x, dk, a), hom_nay(), q.get('tt') or ''
     if tt == 'lam':
@@ -94,7 +98,7 @@ def mot(x):
     goc = b['goc_id'] or b['id']
     ten = lambda bang, i: (one(x.db.execute(f'SELECT ten FROM {bang} WHERE id=? AND bo=0', (i,))) or {}).get('ten')  # noqa: E731
     b.pop('bo')
-    return b | {'cd': ten('dv_cd', b['cd_id']), 'hm': ten('dv_hm', b['hm_id']), 'cam': bai.cau_cam(x.db, b['ten'], b['nd']), 'lich_su': M.ds_nk(x.db, 'bai', b['id']),
+    return b | {'cd': ten('dv_cd', b['cd_id']), 'hm': ten('dv_hm', b['hm_id']), 'nh': nh.cua_bai(x.db, b), 'cam': bai.cau_cam(x.db, b['ten'], b['nd']), 'lich_su': M.ds_nk(x.db, 'bai', b['id']),
                 'kenh_khac': rows(x.db.execute('SELECT id,kenh,tt FROM dv_bai WHERE bo=0 AND id<>? AND (id=? OR goc_id=?) ORDER BY id LIMIT 20', (b['id'], goc, goc)))}
 
 
@@ -102,4 +106,4 @@ def chon(x):
     """Ô chọn trong hộp soạn bài: chiến dịch, hạng mục, người duyệt được, người phía khách."""
     (dk, a), (dkh, ah) = dv_cd.pham_vi(x), dich_vu.pham_vi(x)
     return {'cd': rows(x.db.execute(f'SELECT c.id,c.ten FROM dv_cd c WHERE {dk} AND c.tt<3 ORDER BY c.ten LIMIT 200', a)), 'hm': rows(x.db.execute(f'SELECT h.id,h.ten FROM dv_hm h WHERE {dkh} AND h.tt<3 ORDER BY h.ten LIMIT 300', ah)),
-            'nguoi_duyet': sorted(dich_vu.nguoi_duyet(x.db)), 'xem_het': x.co('xem_het'), 'dt': bk.chon(x)}
+            'nguoi_duyet': sorted(dich_vu.nguoi_duyet(x.db)), 'xem_het': x.co('xem_het'), 'dt': bk.chon(x), 'nh': nh.chon(x)}

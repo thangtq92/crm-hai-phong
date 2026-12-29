@@ -4,7 +4,7 @@ Bài đi: 0 ý tưởng, 1 đang viết, 2 thiết kế (ba bước này đổi 
 Trạng thái chỉ đổi qua buoc(). Bài đang chờ duyệt hoặc đã duyệt thì khóa nội dung: muốn sửa phải rút về hoặc mở lại, để thứ đăng lên đúng là thứ đã duyệt."""
 import json
 
-from . import dv_ben_khach as bk, dv_mkt as M
+from . import dv_ben_khach as bk, dv_mkt as M, dv_nh as nh
 from . import marketing, quyen
 from .core import Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, nhat_ky, one, rows, sua
 
@@ -63,6 +63,7 @@ def luu(x, b):
     d = dict(ten=chuoi(b.get('ten'), 200), kenh=M.doc_chon(b.get('kenh'), M.KENH, 'Kênh'), nd=chuoi(b.get('nd'), 20000), thiet_ke=dich_vu.doc_link(b.get('thiet_ke'), 'Link thiết kế'), ghi_chu=chuoi(b.get('ghi_chu'), 2000),
              cd_id=M.doc_gan(db, 'cd', b.get('cd_id'), g.get('cd_id')), hm_id=M.doc_gan(db, 'hm', b.get('hm_id'), g.get('hm_id')), viet_id=M.doc_nguoi(db, b.get('viet_id'), 'Người viết', g.get('viet_id')),
              duyet_id=M.doc_nguoi(db, b.get('duyet_id'), 'Người duyệt', g.get('duyet_id')), ngay=doc_ngay(b.get('ngay'), 'Ngày đăng', False), gio=doc_gio(b.get('gio')), dt=bk.doc(db, x.user, bk.VAI_BAI, b.get('dt'), g.get('dt') or '{}'))
+    d |= nh.gan(x, b, d['kenh'], g)
     if not d['ten']:
         raise Loi('Nhập tên bài')
     if not x.co('xem_het'):  # người chỉ thấy phần mình thì bài luôn đứng tên mình, không gắn vào thứ mình không thấy
