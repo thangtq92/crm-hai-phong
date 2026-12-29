@@ -25,7 +25,7 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
+for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nh', 'dv_nhap', 'dv_ke_ky', 'dv_kieu', 'dv_ket_qua', 'dv_bc', 'dv_ls_duyet', 'dv_abm', 'dv_tc', 'dv_mau', 'media', 'media_lam', 'nhan_dien') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua', 'nhan_dien'):
     importlib.import_module('crm.api_' + m)
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
@@ -51,7 +51,8 @@ GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
 KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot', '/api/dv/mau'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
-CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon', '/api/dv/mau', '/api/nhan_dien/tinh', '/api/nhan_dien/doc'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
+MO_KHOA = {}  # {đường mở nhận gói lớn: (hàm kiểm khóa gọi trước khi đọc gói, số byte tối đa)}
+CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon', '/api/dv/mau', '/api/dv/tc/goi/xem', '/api/dv/tc/uoc', '/api/nhan_dien/tinh', '/api/nhan_dien/doc'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
 HOI_LAP = {'/api/nhip', '/api/viec/dem', '/api/chat/dem'}  # trình duyệt tự hỏi khi để yên, không phải người bấm
 MOT_LAN, CHO_GHI = MotLan(Loi), 12  # chờ tới lượt ghi tối đa ngần này giây, ngắn hơn 15 giây trình duyệt chờ: quá thì báo rõ là chưa lưu
@@ -182,6 +183,11 @@ def meta(x):
             'hom_nay': core.hom_nay(), 'page_so': [] if du_an.DV else page_so.cho_giao_dien(x.db), **(nguon.cho_giao_dien(x.db) if du_an.D['ket_noi'] else {})}
 
 
+if du_an.DV:
+    from crm import dv_tc_phien
+    MO |= {(m, '/api/dv/tc/tu-xa') for m in ('GET', 'POST')}  # tự kiểm khóa hpa_, chỉ đọc và nộp bước đang chờ ở cổng phiên
+    MO_KHOA['/api/dv/tc/tu-xa'] = dv_tc_phien.chan_sai, dv_tc_phien.THAN
+    dv_tc_phien.kiem_mk = None if noi_bo.CO else kiem_mk  # sau Trung tâm thì Trung tâm kiểm mật khẩu
 dong_goi = core.dong_goi
 
 
@@ -240,7 +246,7 @@ class H(BaseHTTPRequestHandler):
         if noi_bo.CO:  # danh tính do Trung tâm ký, tk = {n, ip, tt...}
             u = one(db.execute('SELECT * FROM users WHERE id=? AND active=1', (tk['n'],))) if tk else None
             if u:
-                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'), chu=tk.get('chu') is True)
+                u.update(quyen=quyen.cua(db, u['role']), token='', het_han='9', tt=tk.get('tt'), chu=tk.get('chu') is True, mk=tk.get('mk') is True)
             return u
         u = one(db.execute("""SELECT u.*, s.token, s.het_han FROM sessions s JOIN users u ON u.id=s.user_id
             WHERE s.token=? AND s.het_han>? AND u.active=1""", (tk, core.bay_gio()))) if tk else None
@@ -264,7 +270,7 @@ class H(BaseHTTPRequestHandler):
         """Kiểm quyền rồi chạy một chức năng trên kết nối db. Trả (kết quả, tiêu đề thêm)."""
         us = self.duoc_goi(db, tk, method, duong, can, mo)
         extra = self.gia_han(db, us, tk)
-        tinh = lambda: fn(Ctx(db, us, body, q, data, ip))
+        tinh = lambda: fn(Ctx(db, us, body, q, data, ip, self.headers.get('Authorization') or ''))
         if method != 'GET' or duong not in core.NHO_CA or not isinstance(db, core.KetNoiDoc):
             kq = tinh()
             if us and isinstance(kq, Tep):
@@ -332,11 +338,15 @@ class H(BaseHTTPRequestHandler):
                 data = self.rfile.read(int(n)) if int(n) <= 10_000 else None
                 if self.headers.get('X-CRM') != '1':
                     return self.loi(403, 'Yêu cầu không hợp lệ')
-                if int(n) > (10_000 if mo else 12_000_000 if u.path in LON else 1_000_000):
+                kiem_khoa, tran_mo = MO_KHOA.get(u.path, (None, 10_000)) if mo else (None, 0)
+                if int(n) > (tran_mo if mo else 12_000_000 if u.path in LON else 1_000_000):
                     return self.loi(413, 'Tệp quá lớn (tối đa 12 MB)' if u.path in LON else 'Nội dung gửi lên quá dài')
                 if not mo:  # người lạ, người không có quyền không được bắt máy chủ đọc dữ liệu lớn
                     with core.doc() as db:
                         self.duoc_goi(db, tk, method, u.path, can, mo)
+                if data is None and kiem_khoa:
+                    with core.doc() as db:
+                        kiem_khoa(db, self.headers.get('Authorization'), (dt_ or {}).get('ip') or (CONG_KHAI and self.headers.get(CONG_KHAI)) or self.client_address[0])
                 if data is None:
                     data = self.rfile.read(int(n))
                 if not raw:

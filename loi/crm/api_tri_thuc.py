@@ -44,7 +44,7 @@ def luu(x):
     d = dict(ten=chuoi(b.get('ten'), 160), nd=chuoi(b.get('nd'), 4000), nguon=chuoi(b.get('nguon'), 500), tt='', boi=x.user['id'], updated=bay_gio())
     if not d['ten']:
         raise Loi('Nhập ' + {'tl': 'tên tài liệu', 'so': 'tên số liệu', 'cam': 'câu cấm'}[loai])
-    if loai == 'tl':
+    if loai == 'tl' and not (cu and d['nguon'] == cu['nguon'] and d['nguon'].startswith('#')):  # tài liệu đưa từ màn khác sang có link nội bộ, sửa tên hay ghi chú thì giữ nguyên
         d['nguon'] = dv.doc_link(d['nguon'], 'Link tài liệu')
         if not d['nguon']:
             raise Loi('Dán link tài liệu')

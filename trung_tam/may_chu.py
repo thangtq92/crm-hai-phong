@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qsl, quote, unquote
 
-from . import anh, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tep, thong_bao, toan_canh, trao_doi, viec_dv
+from . import anh, api_sao_luu, bat_thuong, cong_dt, cua_vao, du_an, giam_sat, goi_thue, golive, gom, huong_dan, len_ban, man_hinh, nen, nhip_song, ns_diem_danh, ns_khong_dung, so_loi, so_yeu_cau, su_dung, suc_khoe, tai_khoan, tc_tu_xa, tep, thong_bao, toan_canh, trao_doi, viec_dv
 from .chan_don import MOT_LAN
 from .nen import ROUTES, Ctx, Loi, Tep
 from .noi import don_may, rut, san
@@ -452,6 +452,8 @@ class H(BaseHTTPRequestHandler):
             return self.trang_bao(404, 'Không tìm thấy trang', 'Đường dẫn này không có trong CRM.') if method == 'GET' else self.loi(404, 'Không có')
         if sau.lower().startswith('/noi-bo'):
             return self.loi(404, 'Không có')
+        if sau == tc_tu_xa.DUONG:
+            return tc_tu_xa.phuc_vu(self, method, ma, n)
         u = self.nguoi()
 
         def duoc():
@@ -477,13 +479,15 @@ class H(BaseHTTPRequestHandler):
         m = du_an.dang_chay(ma)
         if not m:
             return self.dang_tat(ma, la_trang)
-        duong = tho[len(ma) + 1:] + ('?' + q if q else '')
+        duong, mk = tho[len(ma) + 1:] + ('?' + q if q else ''), False
+        if method == 'POST' and sau == tc_tu_xa.PHIEN:
+            than, mk = tc_tu_xa.doi_mk(self, u, than)
         td = [('Host', '127.0.0.1')]
         for k in CHO_QUA:
             v = self.headers.get(k)
             if v and v.isprintable():
                 td.append((k, v.encode('latin-1', 'ignore').decode('latin-1')))
-        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu')))
+        td.append(('X-HP-Danh-Tinh', du_an.the(m, tv['nguoi_id'], method, duong, self.ip(), bool(tv['tt']), chu=u['vai_he_thong'] == 'chu', mk=mk)))
         nen.nha()  # dự án có thể tính lâu: không giữ kết nối dữ liệu của Trung tâm trong lúc chờ
         with m.dem:
             m.dang += 1

@@ -162,7 +162,7 @@ def bo(x, loai):
 def nghi(db, cu, moi):
     """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống."""
     luc = bay_gio()
-    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0')):
+    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0'), ('dv_tc_luot', 'nguoi', "tt NOT IN('dat','huy')")):
         db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND {dk}', (moi, luc, cu))
     db.execute('UPDATE dv_bai SET duyet_id=NULL WHERE duyet_id=? AND tt<4', (cu,))
     db.execute('UPDATE dv_nh SET duyet_id=NULL WHERE duyet_id IN(?,viet_id)', (cu,))
