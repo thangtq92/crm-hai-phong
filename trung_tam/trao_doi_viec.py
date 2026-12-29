@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 
-from . import gio_nghi, nen, thong_bao, trao_doi_anh, trao_doi_du_an, trao_doi_phieu, viec_nguoi, viec_phan_hoi, yc_anh
+from . import gio_nghi, nen, thong_bao, trao_doi_anh, trao_doi_du_an, trao_doi_link, trao_doi_phieu, viec_nguoi, viec_phan_hoi, yc_anh
 from . import trao_doi as T
 from .nen import Loi, bay_gio, chuoi, ghi, route, rows, so_nguyen
 from .trao_doi_tin import khoa_gui, _loi_tin, _nguoi_nhan_con, _qua_nhanh, _xem
@@ -143,6 +143,7 @@ def nhac(nay=None):
     if _don[0] != nay.date():
         _don[0] = nay.date()
         trao_doi_anh.don()
+        trao_doi_link.don()
         viec_nguoi.don()
         yc_anh.don()
     moc = lambda ph: (nay + dt.timedelta(minutes=ph)).strftime('%Y-%m-%dT%H:%M')  # noqa: E731

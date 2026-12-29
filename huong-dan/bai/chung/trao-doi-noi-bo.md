@@ -4,7 +4,7 @@ hoi: Làm sao để việc nhắn trong nhóm không trôi, và biết ai đã n
 tom: Nhắn nhóm hoặc nhắn riêng ngay trong CRM. Mỗi chuyện gom vào một chủ đề, việc giao đi có người nhận và hạn, CRM tự nhắc khi sắp tới giờ.
 ai: moi_nguoi
 man: chat-nb
-tep: trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
+tep: trung_tam/xem_link.py, trung_tam/trao_doi_link.py, trung_tam/chan_don.py, loi/crm/chong_don.py, loi/web/js/trao-doi.js, trung_tam/web/js/trao-doi-man.js, trung_tam/web/js/trao-doi-ve.js, trung_tam/web/js/trao-doi-soan.js, trung_tam/web/js/trao-doi-luu.js, trung_tam/web/js/trao-doi-ds.js, trung_tam/web/js/trao-doi-cu-chi.js, trung_tam/web/js/trao-doi-hop.js, trung_tam/web/js/trao-doi-giao.js, trung_tam/web/js/trao-doi-lenh.js, trung_tam/web/js/trao-doi-nhom.js, trung_tam/trao_doi.py, trung_tam/trao_doi_phong.py, trung_tam/trao_doi_tin.py, trung_tam/trao_doi_ghim.py, trung_tam/trao_doi_anh.py, trung_tam/trao_doi_viec.py, trung_tam/trao_doi_phieu.py, trung_tam/trao_doi_ht.py, trung_tam/trao_doi_du_an.py
 tiep: thong-bao, mot-ngay-voi-crm
 ---
 Trưởng nhóm nhắn "gọi lại khách giúp anh" vào nhóm chat. Mười tin sau, câu đó trôi mất, chiều hỏi lại thì không ai làm. Chat nội bộ giữ câu đó thành một việc có tên người, có hạn, và nhắc đúng lúc.
@@ -31,6 +31,8 @@ Danh sách dài thì bấm [[Chưa đọc]] để chỉ xem chỗ có tin mới.
 Tin bạn gửi nằm bên phải, nền xanh. Tin của người khác nằm bên trái, có ảnh và tên. Tin nhắc tên bạn có nền vàng.
 
 Tin dài bao nhiêu cũng gửi được, tối đa 20.000 chữ. Tin dài tự thu gọn trong khung chat, bấm [[Xem thêm]] để đọc hết.
+
+Dán link vào tin rồi gửi thì dưới tin có thẻ gồm ảnh, tiêu đề, mô tả và tên trang. Tin gửi đi ngay, thẻ hiện sau vài giây. Tin có nhiều link thì thẻ là của link đầu tiên. Trang nào phải đăng nhập mới xem được, hoặc không cho lấy, thì không có thẻ, link vẫn bấm được. Link một màn trong CRM chỉ hiện tên màn, không hiện số liệu.
 
 Mỗi người thả một icon trên một tin. Thả icon khác thì icon mới thay icon cũ, bấm lại đúng icon đó là bỏ.
 

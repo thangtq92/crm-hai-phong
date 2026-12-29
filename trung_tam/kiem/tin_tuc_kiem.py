@@ -17,6 +17,7 @@ from ns_chung import GOC, May, Nguoi  # noqa: E402
 os.environ['HP_NS_KIEM'] = '1'
 sys.path.insert(0, GOC)
 from trung_tam import tin_doc as D  # noqa: E402
+from trung_tam import tai_ngoai as N  # noqa: E402
 from trung_tam import tin_nguon as T  # noqa: E402
 
 
@@ -52,12 +53,12 @@ with May(0) as m:
     kt('quá nặng, gói nén bung to: dừng', 'nặng' in hong(tai, '/nang') and 'nặng' in hong(tai, '/bom'))
     bd = time.monotonic()
     kt('nhỏ giọt thì ngắt đúng hạn, tệp cụt thì bỏ', hong(tai, '/giot', 5000, 1) and time.monotonic() - bd < 3 and hong(tai, '/cut', 5000, 2), time.monotonic() - bd)
-    kt('ký tự xuống dòng trong đường dẫn không chèn được tiêu đề', '\r' not in T._duong(T.urlsplit('https://vtv.vn/a b')) and '%20' in T._duong(T.urlsplit('https://vtv.vn/a b')))
+    kt('ký tự xuống dòng trong đường dẫn không chèn được tiêu đề', '\r' not in N._duong(N.urlsplit('https://vtv.vn/a b')) and '%20' in N._duong(N.urlsplit('https://vtv.vn/a b')))
 
     # ---------- Đọc RSS ----------
     xau = '<!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b SYSTEM "file:///etc/passwd">]>'
     kt('có thực thể, DOCTYPE, lồng sâu, chữ hỏng: từ chối', all(hong(D.doc_rss, d) for d in (G.rss(G.tin('&b;'), dau=xau), G.rss(dau='<!DOCTYPE rss SYSTEM "http://127.0.0.1/x.dtd">'), b'<a>' * 50 + b'</a>' * 50, b'<rss>', b'', b'<html><p>x</html>')))
-    r = D.doc_rss(G.rss(G.tin('Tin &lt;b&gt;đậm&lt;/b&gt; &amp;amp; đủ', 'Câu <script>alert(1)</script>một. ' + 'dài ' * 200, anh='http://cdn.vtv.vn/a.jpg?x=1&amp;y=2'), '<item><title>Không giờ</title></item>',
+    r = D.doc_rss(G.rss(G.tin('Tin &lt;b&gt;đậm&lt;/b&gt; &amp;amp; đủ', 'Câu <script>alert(1)</script>một. ' + 'dài ' * 400, anh='http://cdn.vtv.vn/a.jpg?x=1&amp;y=2'), '<item><title>Không giờ</title></item>',
                         G.tin('Có ảnh kiểu khác', khac='<media:thumbnail url="https://vtv.vn/b.jpg"/>')))
     kt('chữ sạch thẻ, tóm tắt cắt ngắn, tin không giờ thì bỏ, không giữ link', len(r) == 2 and '<' not in r[0]['tieu'] and 'alert' not in r[0]['tom'] and len(r[0]['tom']) <= D.TOM_DAI and r[0]['anh'] == 'https://cdn.vtv.vn/a.jpg?x=1&y=2' and r[1]['anh'].endswith('b.jpg') and 'ngoai.example' not in str(r), r)
     kt('giờ đăng đủ kiểu đều về giờ Việt Nam', [str(D._luc(s)) for s in ('Mon, 28 Dec 2026 03:00:00 GMT', 'Mon, 28 Dec 2026 10:00:00 +0700', 'Mon, 28 Dec 2026 10:00:00 GMT+7', 'Mon, 28 Dec 2026 10:00:00 +07', '2026-12-28T10:00:00+07:00', '12/28/2026 10:00:00 AM')] == ['2026-12-28 10:00:00'] * 6 and D._luc('hôm nay') is None)
@@ -65,6 +66,7 @@ with May(0) as m:
     kt('lọc đúng nguyên từ, không phân biệt hoa thường, dấu viết kiểu khác', (loc('Vụ TAI  NẠN'), loc('bóng chếch'), loc('che\u0302\u0301t'), D.may_loc([])('chết')) == ('tai nạn', '', 'chết', ''))
     RIENG = ['Mùa sen nở rộ', 'Học sinh đạt huy chương vàng', 'Gạo Việt sang thị trường mới', 'Thư viện mở cửa buổi tối', 'Tàu điện chạy thêm chuyến', 'Làng nghề gốm đón khách', 'Vườn quốc gia thả chim quý', 'Cà phê được giá', 'Bảo tàng miễn vé cuối tuần']
     N_ = lambda i, b, tieu, h: dict(ma=str(i), bao=b, chu_de='thoi-su', tieu=tieu, tom='', anh='', luc=f'2026-12-28T{h:02d}:00:00')  # noqa: E731
+    kt('chủ đề đã lưu lên trước, tin quá cũ thì không', [t['ma'] for t in D.xep([N_(1, 'mot', 'Khai trương thư viện', 20), N_(2, 'hai', 'Mùa gặt được giá', 15) | {'chu_de': 'cd2'}], ['cd2'])] == ['2', '1'] and [t['ma'] for t in D.xep([N_(1, 'mot', 'Khai trương thư viện', 23), N_(2, 'hai', 'Mùa gặt được giá', 5) | {'chu_de': 'cd2'}], ['cd2'])] == ['1', '2'])
     x_ = D.xep([N_(i, 'mot', RIENG[i], 20) for i in range(6)] + [N_(9, 'hai', 'Khánh thành cầu mới qua sông', 18), N_(10, 'ba', 'Khánh thành cầu mới qua sông Hồng', 17)])
     kt('một báo không chiếm hết, hai báo cùng một việc còn một tin', [t['bao'] for t in x_].index('hai') <= 3 and len(x_) == 7, [t['tieu'] for t in x_])
 
@@ -112,7 +114,15 @@ with May(0) as m:
     a.post(A + '/chon', {'chu_de': ['the-thao'], 'bao': ['tuoitre', 'vtv']})
     r2 = a.get(A)[1]
     kt('chọn xong chỉ còn tin theo lựa chọn, người khác không đổi', [t['tieu'] for t in r2['ds']] == ['Đội tuyển trẻ vào chung kết'] and r2['chon'] == {'chu_de': ['the-thao'], 'bao': ['vtv', 'tuoitre']} and la.get(A)[1]['tong'] == 12, r2)
+    TH = lambda u, cd, co: u.post(A + '/thich', {'chu_de': cd, 'co': co})  # noqa: E731
+    truoc = [t['chu_de'] for t in la.get(A)[1]['ds']]
+    s1, r1 = TH(la, 'kinh-te', True)
+    r2 = la.get(A)[1]
+    kt('lưu chủ đề thì tin chủ đề đó lên đầu, người khác không đổi', (s1, r1, r2['thich']) == (200, {'thich': ['kinh-te']}, ['kinh-te']) and 'Kinh tế' in truoc and r2['ds'][0]['chu_de'] == 'Kinh tế' and hr.get(A)[1]['thich'] == [], (truoc, r2['ds']))
+    kt('lưu chủ đề sai bị từ chối, bỏ lưu thì về như cũ', [la.post(A + '/thich', b)[0] for b in ({}, {'chu_de': 'la', 'co': True}, {'chu_de': ['kinh-te'], 'co': True}, {'chu_de': 'kinh-te', 'co': 1})] == [400] * 4 and TH(la, 'kinh-te', False)[1] == {'thich': []} and [t['chu_de'] for t in la.get(A)[1]['ds']] == truoc)
+    TH(a, 'the-thao', True)
     a.post(A + '/chon', {'chu_de': ['giao-duc'], 'bao': ['vtv']})
+    kt('đổi lựa chọn thì chủ đề không còn chọn cũng thôi lưu', a.get(A)[1]['thich'] == [], a.get(A)[1])
     kt('lựa chọn chưa có tin thì vẫn đổi lại được', (lambda t: t['hien'] and t['ds'] == [] and len(t['chu_de']) == 8)(a.get(A)[1]))
 
     # ---------- Giờ làm ----------

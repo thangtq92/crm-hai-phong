@@ -285,5 +285,5 @@ def gui(x):
     khoa = trao_doi_tin.khoa_gui(b['khoa']) if b.get('khoa') else secrets.token_hex(12)
     with ghi() as d:
         p = trao_doi_phong.phong_rieng(d, x.user['id'], ai['id'])
-    tin = trao_doi_tin.gui(SimpleNamespace(user=x.user, db=x.db, body={'p': p, 'nd': 'Hỏi cách dùng CRM: ' + nd, 'khoa': khoa}))['tin']
+    tin = trao_doi_tin.gui(SimpleNamespace(user=x.user, db=x.db, host=x.host, body={'p': p, 'nd': 'Hỏi cách dùng CRM: ' + nd, 'khoa': khoa}))['tin']
     return {'nguoi': ai, 'duong': f"#chat-nb?p={p}&tin={tin['id']}"}

@@ -34,3 +34,8 @@ _chan = _m.ChongDon(Loi, lambda uid, loai: nhat_ky(uid, 'Chat nội bộ', f'T�
 
 def qua(uid, loai, nang=1, noi_dung=None):
     _chan.qua(uid, loai, MUC[loai], nang, noi_dung)
+
+
+def bo_dem():
+    """Bộ đếm riêng cho việc ngoài gửi tin, để vượt mức ở đó không làm khóa phần gửi tin."""
+    return _m.ChongDon(Loi)
