@@ -1,9 +1,9 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_danh_muc, dv_ht, dv_mkt, dv_suc, dv_vai
+from . import dich_vu as dv, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_mkt, dv_suc, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
-COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,c.ten cd,
+COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
@@ -23,6 +23,7 @@ def nut(x, ds):
         han = h['khach_han'] if h['tt'] == dv.KHACH else h['han'] if h['tt'] == dv.LAM and h['ben'] == 'khach' else ''
         h['khach_tre'] = bool(han) and han < nay
         h['tre_ngay'] = dv_ht.tre_ngay(h, nay)
+        dv_duyet_cap.hien(h)
         del h['bo']
     return ds
 
@@ -125,7 +126,7 @@ def mot(x):
     p['cd'] = (one(x.db.execute('SELECT ten FROM dv_cd WHERE id=? AND bo=0', (h['cd_id'],))) or {}).get('ten')
     muc = rows(x.db.execute('SELECT id,ten,xong,xong_boi FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],)))
     p |= dv_ht.ten_hai_ben(x.db, h, x.co('hop-dong')) | dv_vai.chi_tiet(x, h)
-    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
+    return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'ket_qua': dv_ket_qua.ds(x.db, h['id']), 'ghi_nx': dv_ket_qua.duoc_ghi(x, h), 'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
 
 
 @route('GET', '/api/dv/chon', quyen='hm_giao')
