@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/.github/
+!/.github/pull_request_template.md
 /.github/*
 !/.github/workflows/
 /.github/workflows/*
