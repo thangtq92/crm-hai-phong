@@ -4,44 +4,14 @@
   "nguon": "claude",
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
-  "id": "qt-3012-doi-size",
-  "luc": "2026-12-30T05:57",
-  "kieu": "yeu_cau",
-  "nhom": "tinh_nang",
-  "tt": "cho_len",
-  "hoi": "Đổi size nhanh: từ đơn cũ tạo đơn đổi, tính sẵn tiền chênh và phí giao.",
-  "ket_qua": "Đã có từ trước ở MSmile: mở đơn khách đã nhận, bấm Đổi hàng. Khách, địa chỉ, món cũ điền sẵn, có ô Thu thêm và Phí giao. Chạy lại bài kiểm: 21 phép đạt.",
-  "van_de": "Chỉ dự án MSmile có. Muốn đơn đổi lên ngay ở CRM thì quản lý phải bật Đẩy cả đơn đổi hàng.",
-  "loai_vd": "hieu",
-  "giai_phap": "Không viết lại mã. Dự án khác cần thì chủ dự án nói tên dự án.",
-  "duyet": [
-   "YC-28"
-  ],
-  "tien_trinh": [
-   {
-    "ten": "Đối chiếu mã, chạy lại bài kiểm",
-    "luc": "2026-12-30T05:59"
-   },
-   {
-    "ten": "Lên Golive",
-    "luc": ""
-   }
-  ],
-  "ma": "viec/qt-20-viec"
- },
- {
-  "phien": "Cloud 30/12, tài khoản qt",
-  "nguon": "claude",
-  "nguon_ten": "Chat với Claude Code",
-  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "id": "qt-3012-20-viec-cho",
   "luc": "2026-12-30T05:57",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
   "tt": "cho_ban",
   "hoi": "Làm 20 việc đã duyệt, việc Gấp trước, chưa rõ thì hỏi trước khi viết mã.",
-  "ket_qua": "Đã đối chiếu cả 20 việc. YC-28, 29, 32, 106, 107, 108, 109 đã có, bài kiểm đạt. YC-16, 19 nằm ở bản 6.2. Còn lại chưa làm, đang chờ trả lời.",
-  "van_de": "YC-105, 122, 33, 37, 38, 40, 41 có ảnh mà ảnh không tới phiên này. YC-34, 35, 36, 39 là câu chat cũ, không nói rõ cần làm gì.",
+  "ket_qua": "Đã đối chiếu cả 20 việc cùng phiên th và lc. YC-16, 19, 28, 29, 32, 106, 107, 108, 109, 122 đã có trong mã, vào bản 6.2. Còn YC-105 và YC-33 tới 41 chờ chủ dự án.",
+  "van_de": "YC-105 có ảnh chưa tới phiên, và sửa đơn thật bên POS Cake nên phải chốt trạng thái. YC-33 cần chủ dự án nối Drive. YC-34 tới 41 là câu chat cũ.",
   "loai_vd": "cho",
   "giai_phap": "Hỏi chủ dự án rồi mới viết mã. Không đoán ý từ câu chat thiếu ảnh.",
   "duyet": [],
@@ -56,5 +26,32 @@
    }
   ],
   "ma": "viec/qt-20-viec"
+ },
+ {
+  "phien": "Cloud 30/12, tài khoản qt",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "id": "qt-3012-gom-8h",
+  "luc": "2026-12-30T06:14",
+  "kieu": "yeu_cau",
+  "nhom": "golive",
+  "tt": "cho_len",
+  "hoi": "Điều phối gom hết các phiên code ở git, 8 giờ xuất bản lên Golive.",
+  "ket_qua": "Gom phần đã xong của ba tài khoản vào một bản 6.2. Không gom ba phần dở: tối ưu Phòng Lập Trình, địa chỉ máy chủ, hai nhánh cũ lệch xa mã chính.",
+  "van_de": "Bản có mục Cần hỏi nên máy chủ chờ chủ dự án bấm Duyệt. Cloud không bấm thay được.",
+  "loai_vd": "cho",
+  "giai_phap": "Từ lúc chốt tới khi lên xong không phiên nào gộp thêm vào mã chính.",
+  "tien_trinh": [
+   {
+    "ten": "Gom nhánh, chốt bản",
+    "luc": "2026-12-30T06:14"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-gom-8h"
  }
 ]
