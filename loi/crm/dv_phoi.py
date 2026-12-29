@@ -26,7 +26,7 @@ def _ngay(a, b):
 def _hang_muc(x, nay):
     dk, a = dv.pham_vi(x)
     chan = dict(x.db.execute('SELECT truoc_id,COUNT(*) FROM dv_hm WHERE bo=0 AND tt<3 AND truoc_id IS NOT NULL GROUP BY 1').fetchall())
-    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,h.duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt
+    ds = rows(x.db.execute(f"""SELECT h.id,h.ten,h.nhom,h.tt,h.ben,h.lam_id,h.lam_ngoai,{G.CHO} duyet_id,h.dt_lam,h.dt_duyet,h.tu,h.han,h.khach_han,h.uu,h.vuong,substr(h.created,1,10) tao,substr(h.gui_luc,1,10) gui,substr(h.duyet_luc,1,10) duyet,p.tt truoc_tt
         FROM dv_hm h LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 WHERE {dk} AND h.tt<3 ORDER BY h.id LIMIT ?""", (*a, TOI_DA)))
     ra, chua = [], 0
     for h in ds:
@@ -147,7 +147,7 @@ def nguoi(x):
     so = lambda d, i, k: (d.get(i) or {}).get(k) or 0  # noqa: E731
     khach = [p | dict(ten_vai=H.VAI[p['vai']][0], y_nghia=H.VAI[p['vai']][1], duyet_duoc=bool(H.VAI[p['vai']][2]), lam=so(lam, p['id'], 'n'), duyet=so(duyet, p['id'], 'n'), qua=so(lam, p['id'], 'q') + so(duyet, p['id'], 'q'), tre=so(duyet, p['id'], 'tre'), yc=gui.get(p['id'], 0), dk=giu.get(p['id'], 0)) for p in H.ds_dt(db)]
     ta = {r['ai']: r for r in rows(db.execute(f"SELECT h.lam_id ai,SUM(h.tt=0) n,SUM(h.tt=0 AND h.han<>'' AND h.han<?) q FROM dv_hm h WHERE {dk} AND h.ben='hp' AND h.tt<3 GROUP BY 1", (nay, *a)))}
-    kiem = {r['ai']: r for r in rows(db.execute(f"SELECT h.duyet_id ai,COUNT(*) n,SUM(h.han<>'' AND h.han<?) q FROM dv_hm h WHERE {dk} AND h.tt=1 GROUP BY 1", (nay, *a)))}
+    kiem = {r['ai']: r for r in rows(db.execute(f"SELECT {G.CHO} ai,COUNT(*) n,SUM(h.han<>'' AND h.han<?) q FROM dv_hm h WHERE {dk} AND h.tt=1 GROUP BY 1", (nay, *a)))}
     xl = dict(db.execute(f'SELECT y.xl_id,COUNT(*) FROM dv_yc y WHERE {dy} AND y.tt<3 GROUP BY 1', ay).fetchall())
     co_duyet = dv.nguoi_duyet(db)
     ids = [r[0] for r in db.execute('SELECT id FROM users WHERE active=1 ORDER BY name,id LIMIT 300')] if het else [x.user['id']]

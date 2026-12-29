@@ -3,7 +3,7 @@ import calendar
 import datetime as dt
 import re
 
-from . import dich_vu as dv
+from . import dich_vu as dv, dv_duyet_cap, dv_ket_qua
 from .core import Loi, bay_gio, chen, chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, ngay_vn, nhat_ky, one, rows, sua
 
 CO_THE = ('lam_id', 'duyet_id', 'han', 'gd_id', 'uu', 'nhom', 'khach_duyet', 'cd_id')  # mục đổi được cho nhiều hạng mục một lần
@@ -75,7 +75,7 @@ def lap(db, user, b):
         han = _ky(h['han'], cach, n, goc['han'])
         if han in co:
             continue
-        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
+        i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'duyet2_id', 'duyet3_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
                               'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1
@@ -94,13 +94,13 @@ def _duoc(x, id_, viec):
 
 
 def vuong(x, b):
-    """{id, nd}: báo đang vướng, cần người gỡ. nd trống là đã gỡ."""
-    h, nd = _duoc(x, b.get('id'), 'vuong'), chuoi(b.get('nd'), 500)
+    """{id, nd, giai_phap}: báo đang vướng, cần người gỡ. nd trống là đã gỡ. Có giai_phap thì nối cả hai vào ô Khó khăn, Giải pháp."""
+    h, nd, gp = _duoc(x, b.get('id'), 'vuong'), chuoi(b.get('nd'), 500), chuoi(b.get('giai_phap'), 1000)
     if nd and len(nd) < 5:
         raise Loi('Ghi rõ đang vướng gì, cần ai giúp')
     if nd or h['vuong']:
-        dv._ghi(x.db, h['id'], dict(vuong=nd, vuong_luc=bay_gio() if nd else ''))
-        dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Báo vướng' if nd else 'Đã gỡ vướng', nd or h['vuong'])
+        dv._ghi(x.db, h['id'], dict(vuong=nd, vuong_luc=bay_gio() if nd else '') | (dv_ket_qua.tu_vuong(h, nd, gp) if nd else {}))
+        dv.ghi_buoc(x.db, h['id'], x.user['id'], 'Báo vướng' if nd else 'Đã gỡ vướng', (nd + (f'\nĐề xuất giải pháp: {gp}' if gp else '')) if nd else h['vuong'])
 
 
 def muc(x, b):
@@ -136,7 +136,7 @@ def doi_ngu(db, ngay):
         COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu),0) xong, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>''),0) co_han, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>'' AND substr(h.gui_luc,1,10)<=h.han),0) dung,
         COALESCE(SUM(CASE WHEN h.tt=3 AND h.xong_luc>=:tu THEN MAX(h.lan-1,0) END),0) sua
         FROM users u LEFT JOIN dv_hm h ON h.lam_id=u.id AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu)))
-    cho = {r[0]: r[1] for r in db.execute('SELECT duyet_id,COUNT(*) FROM dv_hm WHERE bo=0 AND tt=1 AND duyet_id IS NOT NULL GROUP BY 1')}
+    cho = {r[0]: r[1] for r in db.execute(f"SELECT {dv_duyet_cap.DANG_CHO.format(h='')} ai,COUNT(*) FROM dv_hm WHERE bo=0 AND tt=1 GROUP BY 1 HAVING ai IS NOT NULL")}
     for n in ds:
         n['cho_duyet'] = cho.get(n['id'], 0)
         n['muc'] = 'qua' if n['gio'] > GIO_TUAN or n['tuan'] > NHIEU else 'ranh' if not n['lam'] else 'vua'

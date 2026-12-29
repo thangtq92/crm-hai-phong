@@ -34,13 +34,15 @@ def buoc(db, t, b):
     if viec == 'gui':
         if not (link or nd):
             raise Loi('Gắn link hoặc ghi vài chữ để bên nhận biết xem ở đâu')
-        d, ten = dict(tt=dv.HP, lan=du['lan'] + 1, gui_luc=bay_gio(), tra='', vuong='', vuong_luc='', **({'link': link} if link else {})), 'Gửi phần khách làm'
+        d, ten = dict(tt=dv.HP, **dv.cap.VE_DAU, lan=du['lan'] + 1, gui_luc=bay_gio(), tra='', vuong='', vuong_luc='', **({'link': link} if link else {})), 'Gửi phần khách làm'
     elif viec == 'khach_duyet':
         d, ten = dict(tt=dv.XONG, khach_ten=t['ten'], khach_ngay=hom_nay(), xong_luc=bay_gio()) | ht.khach_tra_loi(du, False), f'{dv.TEN_KHACH} duyệt trên cổng đối tác'
         link = h['link']
     else:
         d, ten = dict(tt=dv.LAM, tra=nd, khach_ten='', khach_ngay='') | ht.khach_tra_loi(du, True), f'{dv.TEN_KHACH} yêu cầu sửa'
     dv._ghi(db, h['id'], d)
+    if d['tt'] == dv.XONG:
+        dv.dv_ket_qua.duyet(db, h['id'])
     ht.chung(db, h['id'], ten, nd, link, dt_id=t['id'])
     _ghi_nk(db, t, ten, h['ten'])
     # Gửi phần khách làm, và người làm bị trả lại, đã có chuông riêng: dv_noi_bo.tin, trung_tam/viec_dv.py
