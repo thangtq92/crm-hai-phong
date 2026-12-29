@@ -49,22 +49,22 @@ const Sx = (() => {
       const tai = async () => {
         const l = ++luot, { tt, trang, moi_trang, ...loc } = L, kq = await App.nap(noi, () => api.get('/api/dv/sx' + (xem === 'ds' ? '' : '/' + xem), xem === 'ds' ? L : loc));
         if (l !== luot) return; d = kq; const s = d.so; oNganh(); DvKy.cap(el, 'san-xuat', L.tg, 'hạn');
-        ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: xem === 'ds' ? L.tt : '', nhan: 'Tình trạng', ds: [{ khoa: '', ten: 'Tất cả', so: s.tong, icon: 'cot', mau: 'xanh' }, { khoa: 'lam', ten: 'Đang làm', so: s.lam, icon: 'sua', mau: 'troi' }, { khoa: 'cho', ten: 'Chờ duyệt', so: s.cho, icon: 'dong_ho', mau: 'cam' }, { khoa: 'xong', ten: 'Xong', so: s.xong, icon: 'xong', mau: 'la' }, { khoa: 'tre', ten: 'Trễ', so: s.tre, icon: 'canh', mau: s.tre ? 'do' : 'xam' }, { khoa: 'chua', ten: 'Chưa giao', so: s.chua, icon: 'nguoi', mau: s.chua ? 'cam' : 'xam' }] }));
-        ve(noi, VE[xem]());
+        veEm($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: xem === 'ds' ? L.tt : '', nhan: 'Tình trạng', ds: [{ khoa: '', ten: 'Tất cả', so: s.tong, icon: 'cot', mau: 'xanh' }, { khoa: 'lam', ten: 'Đang làm', so: s.lam, icon: 'sua', mau: 'troi' }, { khoa: 'cho', ten: 'Chờ duyệt', so: s.cho, icon: 'dong_ho', mau: 'cam' }, { khoa: 'xong', ten: 'Xong', so: s.xong, icon: 'xong', mau: 'la' }, { khoa: 'tre', ten: 'Trễ', so: s.tre, icon: 'canh', mau: s.tre ? 'do' : 'xam' }, { khoa: 'chua', ten: 'Chưa giao', so: s.chua, icon: 'nguoi', mau: s.chua ? 'cam' : 'xam' }] }));
+        veEm(noi, VE[xem]());
       };
-      const doiXem = k => { xem = k; nho.dat('sx-xem', k); $('[name=xem]', el).value = k; if (k !== 'ds') L.tt = ''; ve(noi, ''); };
+      const doiXem = k => { xem = k; nho.dat('sx-xem', k); $('[name=xem]', el).value = k; if (k !== 'ds') L.tt = ''; noi.classList.add('cho-doi'); };
       const taiLai = Mk.taiBao(el, noi, tai);
       on(el, 'click', '[data-loc]', () => { if (xem !== 'ds') doiXem('ds'); });
       on(el, 'change', '[name=xem]', s => doiXem(s.value));
       Mk.ganLoc(el, L, () => { delete L.xem; return taiLai(); });
-      on(el, 'click', '[data-loai]', b => { Object.assign(L, { loai: b.dataset.loai, tt: '', nganh: '', trang: 1 }); nho.dat('sx-loai', L.loai); xem = xemNho(); gap.clear(); $$('[data-loai]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); ve(noi, ''); taiLai(); });
+      on(el, 'click', '[data-loai]', b => { Object.assign(L, { loai: b.dataset.loai, tt: '', nganh: '', trang: 1 }); nho.dat('sx-loai', L.loai); xem = xemNho(); gap.clear(); $$('[data-loai]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); noi.classList.add('cho-doi'); taiLai(); });
       on(el, 'click', '[data-them]', b => App.lam(b, () => App.suaSx(null, L.loai)));
       on(el, 'click', '[data-nhap]', () => App.nhapBang(L.loai));
       on(el, 'click', '[data-lam]', b => App.buocSx(tim(+b.dataset.id), b.dataset.lam, () => App.lamMoi()));
       on(el, 'click', '[data-mo]', (b, e) => { if (!e.target.closest('[data-lam], a')) App.lam(b, () => App.moSx(+b.dataset.mo)); });
-      on(el, 'click', '[data-them-cot]', b => App.lam(b, async () => { const i = b.dataset.themCot, { tt, trang, moi_trang, ...loc } = L, x = (await api.get('/api/dv/sx/bang', { ...loc, cot: i, tu: d.cot[i].ds.length })).cot[i]; d.cot[i].ds.push(...x.ds); ve(noi, VE.bang()); }));
-      on(el, 'click', '[data-gap]', b => { const k = b.dataset.gap; gap[gap.has(k) ? 'delete' : 'add'](k); ve(noi, VE.nganh()); $$('[data-gap]', noi).find(x => x.dataset.gap === k)?.focus(); });
-      on(el, 'click', '[data-them-ng]', b => App.lam(b, async () => { const k = b.dataset.themNg, g = d.gom.find(x => x.khoa === k), { tt, trang, moi_trang, ...loc } = L, r = (await api.get('/api/dv/sx/nganh', { ...loc, nganh: k, tu: g.ds.length })).gom[0]; g.ds.push(...(r?.ds || [])); ve(noi, VE.nganh()); }));
+      on(el, 'click', '[data-them-cot]', b => App.lam(b, async () => { const i = b.dataset.themCot, { tt, trang, moi_trang, ...loc } = L, x = (await api.get('/api/dv/sx/bang', { ...loc, cot: i, tu: d.cot[i].ds.length })).cot[i]; d.cot[i].ds.push(...x.ds); veEm(noi, VE.bang()); }));
+      on(el, 'click', '[data-gap]', b => { const k = b.dataset.gap; gap[gap.has(k) ? 'delete' : 'add'](k); veEm(noi, VE.nganh()); $$('[data-gap]', noi).find(x => x.dataset.gap === k)?.focus(); });
+      on(el, 'click', '[data-them-ng]', b => App.lam(b, async () => { const k = b.dataset.themNg, g = d.gom.find(x => x.khoa === k), { tt, trang, moi_trang, ...loc } = L, r = (await api.get('/api/dv/sx/nganh', { ...loc, nganh: k, tu: g.ds.length })).gom[0]; g.ds.push(...(r?.ds || [])); veEm(noi, VE.nganh()); }));
       await tai();
       if (q.mo) setTimeout(() => { history.replaceState(history.state, '', '#san-xuat'); App.moSx(+q.mo); });
     },

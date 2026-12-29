@@ -20,22 +20,36 @@
       ve(el, html`<div class="dau"><h1>Kế hoạch và hạng mục</h1>${giao ? html`<div class="nhom-nut">${App.duocVao('chien-dich') ? html`<button type="button" class="nut" data-mau>${icon('chep')}Dùng mẫu</button>` : ''}<button type="button" class="nut" data-nhap>${icon('len')}Nhập bảng cũ</button><button type="button" class="nut" data-gd>${icon('lich')}Giai đoạn</button><button type="button" class="nut" data-dm>${icon('hop')}Danh mục</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm hạng mục</button></div>` : ''}</div>
         <div class="tab gach dv-kh-tab" role="group" aria-label="Cách xem">${XEM.map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${String(k === xem)}">${t}</button>`)}${dt ? '' : chonGom()}</div><div class="dv-tt-dau" data-tt></div><div class="loc dv-loc" data-khong-gom><input type="search" name="q" value="${L.q}" placeholder="Tìm hạng mục" aria-label="Tìm hạng mục" enterkeyhint="search">${DvKy.o('ke-hoach', L.tg)}<span data-chon></span>${dt ? chonGom() : ''}</div>${DvKy.dong('ke-hoach')}<div data-bang></div><div class="dv-noi" data-thanh></div>`);
       const bang = $('[data-bang]', el);
-      const tai = async () => {
+      const tai = async ({ em = false } = {}) => { /* em: mở, gập nhóm. Bảng đứng yên, không mờ */
         const l = ++luot, tuKy = xem === 'lich' || xem === 'ky', { q: tu, ...con } = L, loc = { ...con, ...(tu ? { q: tu } : {}), tg: tuKy ? '' : L.tg }; /* Lịch và Theo kỳ đã tự có kỳ */
-        const [kq, khac] = await App.nap(bang, () => Promise.all([api.get('/api/dv/hm', { ...loc, moi_trang: xem === 'ds' ? moi : 1, ...(gom !== '0' && xem === 'ds' ? { gom, ...(gap.size ? { gap: noiGap(gap, gom) } : {}) } : {}) }), xem === 'ds' ? null : api.get('/api/dv/' + { bang: 'bang', tg: 'thoi-gian', lich: 'lich-viec', ky: 'ke-ky' }[xem], xem === 'lich' ? { ...loc, thang } : xem === 'ky' ? { ...loc, ...DvXem.kyLoc() } : loc)]));
+        const [kq, khac] = await (em ? f => f() : f => App.nap(bang, f))(() => Promise.all([api.get('/api/dv/hm', { ...loc, moi_trang: xem === 'ds' ? moi : 1, ...(gom !== '0' && xem === 'ds' ? { gom, ...(gap.size ? { gap: noiGap(gap, gom) } : {}) } : {}) }), xem === 'ds' ? null : api.get('/api/dv/' + { bang: 'bang', tg: 'thoi-gian', lich: 'lich-viec', ky: 'ke-ky' }[xem], xem === 'lich' ? { ...loc, thang } : xem === 'ky' ? { ...loc, ...DvXem.kyLoc() } : loc)]));
         if (l !== luot) return;
         d = kq; DvKy.cap(el, 'ke-hoach', L.tg, 'hạn', { ngoai: d.ngoai_ky, an: tuKy });
         const s = d.so, tt = [['', 'Tất cả', s.tong, 'cot', 'xanh'], ['chua', 'Chưa bắt đầu', s.chua, 'nguoi', 'xam'], ['dang', 'Đang làm', s.lam - s.chua, 'viec', 'troi'], ['1', 'Chờ Hải Phong', s.hp, 'dong_ho', 'cam'], ['2', `Chờ ${Dv.khach()}`, s.khach, 'khach', 'tim'], ['3', 'Xong', s.xong, 'xong', 'la'], ['tre', 'Trễ hạn', s.tre, 'canh', s.tre ? 'do' : 'xam'], ...(s.khach_tre || L.tt === 'khach_tre' ? [['khach_tre', 'Khách trễ hạn', s.khach_tre, 'dong_ho', 'cam']] : []), ...(s.vuong || L.tt === 'vuong' ? [['vuong', 'Đang vướng', s.vuong, 'canh', 'cam']] : []), ...(s.hoan || L.tt === 'hoan' ? [['hoan', 'Đang hoãn', s.hoan, 'dong_ho', 'xam']] : []), ...(s.khong_han || L.tt === 'khong_han' ? [['khong_han', 'Chưa có hạn', s.khong_han, 'lich', 'xam']] : []), ...(L.tt === 'mo' ? [['mo', 'Còn mở', s.tong - s.xong, 'viec', 'troi']] : [])];
-        ve($('[data-tt]', el), dt || xem !== 'ds' ? '' : Tam.nhom({ thuoc: 'data-loc', dang: L.tt, nhan: 'Trạng thái', ds: tt.map(([khoa, ten, so, i, mau]) => ({ khoa, ten, so, icon: i, mau })) }));
-        ve($('[data-chon]', el), html`${dt && xem === 'ds' ? chon('tt', tt.map(([k, t, n]) => [k, `${t} (${n})`]), L.tt, { nhan: 'Trạng thái' }) : ''}${chon('ben', [['hp', 'Hải Phong'], ['khach', 'Phía khách']], L.ben, { rong: 'Bên làm', nhan: 'Bên làm' })}${chon('gd', [...d.gd.map(g => [g.id, g.ten]), ['0', 'Chưa xếp giai đoạn']], L.gd, { rong: 'Giai đoạn', nhan: 'Giai đoạn' })}
+        veEm($('[data-tt]', el), dt || xem !== 'ds' ? '' : Tam.nhom({ thuoc: 'data-loc', dang: L.tt, nhan: 'Trạng thái', ds: tt.map(([khoa, ten, so, i, mau]) => ({ khoa, ten, so, icon: i, mau })) }));
+        veEm($('[data-chon]', el), html`${dt && xem === 'ds' ? chon('tt', tt.map(([k, t, n]) => [k, `${t} (${n})`]), L.tt, { nhan: 'Trạng thái' }) : ''}${chon('ben', [['hp', 'Hải Phong'], ['khach', 'Phía khách']], L.ben, { rong: 'Bên làm', nhan: 'Bên làm' })}${chon('gd', [...d.gd.map(g => [g.id, g.ten]), ['0', 'Chưa xếp giai đoạn']], L.gd, { rong: 'Giai đoạn', nhan: 'Giai đoạn' })}
           ${App.co('xem_het') ? chon('lam', [['toi', 'Phần của tôi'], ...App.meta.users.filter(u => u.active).map(u => [u.id, u.name]), ...d.dt.map(p => ['k' + p.id, `${p.ten} (khách)`]), ['ngoai', 'Đội ngoài công ty'], ['chua', 'Chưa giao']], L.lam, { rong: 'Người làm', nhan: 'Người làm' }) : ''}${d.nhom.length ? chon('nhom', d.nhom, L.nhom, { rong: 'Loại', nhan: 'Loại' }) : ''}${d.dk.length || L.dk ? chon('dk', [...d.dk.map(k => [k.id, [k.so, k.ten].filter(Boolean).join(' ')]), ['0', 'Chưa gắn điều khoản']], L.dk, { rong: 'Điều khoản', nhan: 'Điều khoản hợp đồng' }) : ''}${d.cd?.length || L.cd ? chon('cd', (d.cd || []).map(c => [c.id, c.ten]), L.cd, { rong: 'Chiến dịch', nhan: 'Chiến dịch' }) : ''}${chon('uu', Dv.UU.map((t, i) => [i, t]).reverse(), L.uu, { rong: 'Ưu tiên', nhan: 'Mức ưu tiên' })}${KHOA.some(k => L[k]) || L.tg && !tuKy ? html`<button type="button" class="nut dv-bo-loc" data-bo-loc>Bỏ lọc</button>` : ''}`);
         $('.dv-gom', el).hidden = xem !== 'ds';
+        CHON.forEach(i => xem === 'ds' && !d.ds.some(h => h.id === i) && CHON.delete(i)); thanh();
+        bang.classList.toggle('bang', xem === 'ds'); if (xem !== 'ds') bang.classList.remove('the'); else if (!bang.classList.contains('lon-the')) bang.classList.add('the'); /* không ghi đè cả className: bảng có thể đang phóng to */
+        if (xem !== 'ds') { DvXem[xem](bang, khac, { loc, tai, giao, doiThang: t => { thang = t; return tai(); } }); return; }
+        veBang(em);
+      };
+      const veBang = (vao = false) => {
         const co = new Set(d.ds.map(h => h.gk)), nhom = d.gom?.filter(g => gap.has(String(g.id)) || co.has(g.id)).map(g => ({ ...g, gap: gap.has(String(g.id)), ten: tenGom(g, gom, d.gd) }));
         const coLoc = L.q || L.tg || KHOA.some(k => L[k]);
-        bang.className = xem === 'ds' ? 'bang the' : '';
-        CHON.forEach(i => xem === 'ds' && !d.ds.some(h => h.id === i) && CHON.delete(i)); thanh();
-        if (xem !== 'ds') { DvXem[xem](bang, khac, { loc, tai, giao, doiThang: t => { thang = t; return tai(); } }); return; }
-        ve(bang, html`${phanTrang(d)}${d.ds.length || nhom?.length ? Dv.bang(d.ds, giao ? CHON : null, nhom, gom === '1') : trong(coLoc ? 'Không có hạng mục nào khớp' : App.co('xem_het') ? 'Chưa có hạng mục nào' : 'Bạn chưa được giao hạng mục nào', coLoc ? 'Đổi hoặc bỏ bớt bộ lọc.' : giao ? 'Bấm Thêm hạng mục để bắt đầu.' : '', coLoc ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : '')}`);
+        veEm(bang, html`${phanTrang(d)}${d.ds.length || nhom?.length ? Dv.bang(d.ds, giao ? CHON : null, nhom, gom === '1') : trong(coLoc ? 'Không có hạng mục nào khớp' : App.co('xem_het') ? 'Chưa có hạng mục nào' : 'Bạn chưa được giao hạng mục nào', coLoc ? 'Đổi hoặc bỏ bớt bộ lọc.' : giao ? 'Bấm Thêm hạng mục để bắt đầu.' : '', coLoc ? html`<button type="button" class="nut" data-bo-loc>Bỏ lọc</button>` : '')}`, { vao });
+      };
+      const nhoGap = () => nho.dat(gom === '1' ? 'dv-gap' : 'dv-gap-' + gom, [...gap].join(gom === '1' ? ',' : '|'));
+      /* Mở, gập một nhóm: mũi tên xoay ngay, dòng của nhóm đang gập đi ngay, phần còn lại của bảng không bị vẽ lại. Tới đúng trang có nhóm đó, giữ nhóm ở đúng chỗ đang nhìn */
+      const moGap = async (b, i) => {
+        const dong = gap.has(i), t = b.closest('tbody'), y = b.getBoundingClientRect().top; let truoc = 0, tong = 0, qua = false;
+        for (const g of d.gom) { if (String(g.id) === i) qua = true; if (!gap.has(String(g.id))) { tong += g.tong; if (!qua) truoc += g.tong; } }
+        L.trang = Math.floor(Math.min(truoc, Math.max(0, tong - 1)) / moi) + 1;
+        if (d.tong > d.ds.length) bang.style.minHeight = bang.offsetHeight + 'px'; /* còn trang khác thì dòng mới sẽ lấp vào: giữ chiều cao, trang khỏi co lại rồi giãn ra */
+        b.setAttribute('aria-expanded', String(!dong)); t.classList.toggle('gap', dong); if (dong) [...t.rows].slice(1).forEach(r => r.remove());
+        try { await tai({ em: true }); } catch (e) { gap[dong ? 'delete' : 'add'](i); nhoGap(); veBang(); return App.toast(e.message, 'loi'); } finally { bang.style.minHeight = ''; }
+        const b2 = $$('[data-gap]', bang).find(x => x.dataset.gap === i), lech = b2 ? b2.getBoundingClientRect().top - y : 0; if (Math.abs(lech) > 1) (bang.closest('.dang-phong') || window).scrollBy(0, lech);
       };
       const thanh = () => ve($('[data-thanh]', el), CHON.size && xem === 'ds' ? html`<div class="dv-loat"><b class="so">Đã chọn ${CHON.size}</b><button type="button" class="nut chinh" data-loat>${icon('nguoi')}Giao, đặt hạn</button><button type="button" class="nut" data-bo-chon>Bỏ chọn</button></div>` : '');
       const tich = () => { $$('[data-chon-hm]', bang).forEach(c => { c.checked = CHON.has(+c.dataset.chonHm); }); const h = $('[data-chon-het]', bang); if (h) h.checked = d.ds.length > 0 && d.ds.every(x => CHON.has(x.id)); thanh(); };
@@ -43,7 +57,7 @@
       on(el, 'change', '[data-chon-het]', c => { d.ds.forEach(h => CHON[c.checked ? 'add' : 'delete'](h.id)); tich(); });
       on(el, 'click', '[data-bo-chon]', () => { CHON.clear(); tich(); });
       on(el, 'click', '[data-loat]', () => DvXem.loat([...CHON], d.ds, () => { CHON.clear(); App.lamMoi(); }));
-      on(el, 'click', '[data-xem]', b => { xem = b.dataset.xem; nho.dat('dv-xem', xem); $$('[data-xem]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (xem !== 'ds') L.tt = ''; ve(bang, ''); dat({}); });
+      on(el, 'click', '[data-xem]', b => { xem = b.dataset.xem; nho.dat('dv-xem', xem); $$('[data-xem]', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (xem !== 'ds') L.tt = ''; bang.classList.add('cho-doi'); dat({}); });
       const dat = o1 => { Object.assign(L, { trang: 1 }, o1); if (o1.tg === '') DvKy.luu('ke-hoach', ''); if (o1.tg && L.tt === 'khong_han') L.tt = ''; nho.dat('dv-loc', JSON.stringify(Object.fromEntries(KHOA.map(k => [k, L[k]])))); return tai(); };
       Dv.gan(el, id => d.ds.find(h => h.id === id) || DvXem.tim(id));
       on(el, 'input', '[name=q]', tre(i => dat({ q: $('[name=q]', el).value.trim() })));
@@ -54,7 +68,7 @@
       on(el, 'click', '.phan-trang [data-trang]', b => { L.trang = +b.dataset.trang; tai(); });
       on(el, 'change', '.phan-trang [name=moi]', s => { moi = +s.value; dat({}); });
       on(el, 'change', '[name=gom]', s => { gom = s.value; gap = docGap(gom); nho.dat('dv-gom', gom); dat({}); });
-      on(el, 'click', '[data-gap]', b => { const i = b.dataset.gap; gap[gap.has(i) ? 'delete' : 'add'](i); nho.dat(gom === '1' ? 'dv-gap' : 'dv-gap-' + gom, [...gap].join(gom === '1' ? ',' : '|')); dat({}); });
+      on(el, 'click', '[data-gap]', b => { const i = b.dataset.gap; gap[gap.has(i) ? 'delete' : 'add'](i); nhoGap(); moGap(b, i); });
       on(el, 'click', '[data-mau]', () => App.keMau());
       on(el, 'click', '[data-dm]', () => App.danhMuc());
       on(el, 'click', '[data-nhap]', () => App.nhapBang('hm'));

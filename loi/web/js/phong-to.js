@@ -35,7 +35,7 @@
     const cot = $$('thead th', k), th = cot.find(x => !$('input', x)) || cot[0], cu = $$('[data-phong]', k).find(b => b.closest('.khoi') === k.closest('.khoi'));
     /* Điện thoại: bảng hiện thành thẻ dọc, hàng tiêu đề ẩn, nên nút nằm thành một dòng riêng phía trên các thẻ */
     const choTh = th && hien(th) ? 'th' : dienThoai() && k.matches('.the') ? 'hang' : 'goc';
-    if (cu && (!cu.dataset.cho || cu.dataset.cho === choTh || !hien(k))) return; cu?.remove();
+    if (cu && (!cu.dataset.cho || cu.dataset.cho === choTh && !$(':scope > .phan-trang', k) || !hien(k))) return; /* vừa có thanh phân trang thì nút dời vào đó */ cu?.remove();
     const b = nut(), dau = $(':scope > :is(.khoi-dau, .pt-tieu), :scope > * > .pt-tieu', k), pt = k.matches('.khoi') ? null : $(':scope > .phan-trang', k);
     if (dau) dau.append(b);
     else if (pt) { if (dienThoai()) { b.classList.add('hang'); ve(b, html`${to}Xem dạng bảng`); } pt.append(b); }
@@ -46,12 +46,19 @@
     const dau = $('.dau', vung); if (!dau || vung.tagName === 'DIALOG' || $('.trang-ban-do', vung)) return;
     let b = $('[data-phong-man]', dau); if (!co && !caMan) return b?.remove();
     if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'nut nut-lon-man'; b.dataset.phongMan = ''; dau.append(b); }
-    const moi = caMan ? 'mo' : 'dong'; if (b.dataset.phongMan !== moi) { b.dataset.phongMan = moi; ve(b, html`${caMan ? be : to}${caMan ? 'Thu nhỏ' : 'Toàn màn hình'}`); }
+    const moi = caMan ? 'mo' : 'dong'; if (b.dataset.phongMan !== moi) { b.dataset.phongMan = moi; ve(b, html`${caMan ? be : to}<span>${caMan ? 'Thu nhỏ' : 'Toàn màn hình'}</span>`); b.title = caMan ? 'Thu nhỏ (Esc)' : 'Toàn màn hình'; b.setAttribute('aria-label', caMan ? 'Thu nhỏ' : 'Toàn màn hình'); }
   };
 
   /* ---------- Toàn màn hình thật của trình duyệt. Không cho (iPhone) thì chỉ phóng trong cửa sổ ---------- */
   const vaoToan = async () => { if (document.fullscreenElement || !ht.requestFullscreen || dienThoai()) return; try { await ht.requestFullscreen(); tuMo = true; } catch { /* vẫn phóng trong cửa sổ */ } };
-  const raToan = () => { if (tuMo && document.fullscreenElement && !lon && !caMan) document.exitFullscreen().catch(() => { }); if (!lon && !caMan) tuMo = false; };
+  /* Thu nhỏ một nhịp: rời toàn màn hình trước, khối vẫn che, rồi mới trả khối về chỗ cũ (xong). Làm ngược lại thì màn bên dưới lộ ra một thoáng rồi mới co lại */
+  let dangRa = false;
+  const raToan = xong => {
+    const ra = tuMo && document.fullscreenElement && !lon && !caMan; if (!lon && !caMan) tuMo = false;
+    if (!ra) return xong();
+    let roi = false; const mot = () => { if (roi) return; roi = true; dangRa = false; xong(); }; dangRa = true;
+    document.exitFullscreen().then(mot, mot); setTimeout(mot, 700);
+  };
 
   /* ---------- Phóng một khối ---------- */
   const gan = k => {
@@ -63,21 +70,22 @@
     const ten = $('#trang h1')?.textContent.trim() || document.title, ngay = $('#trang .ky-gon')?.innerText.replace(/\s+/g, ' ').trim();
     ve(lon.thanh, html`<b>${h ? h.querySelector('h2')?.textContent || ten : ten}</b>${!h && ngay ? html`<span class="so">${ngay}</span>` : ''}<button type="button" class="nut" data-lon-thu aria-label="Thu nhỏ" title="Thu nhỏ (Esc)">${be}<span>Thu nhỏ</span></button>`);
   };
+  /* Vào toàn màn hình thì trình duyệt đặt cả trang lên trên khối đang phóng: đưa khối và thanh lên lại ngay, trước khi vẽ ra màn */
+  const lenTren = () => { const { el, thanh } = lon, [x, y] = [el.scrollLeft, el.scrollTop], dung = document.activeElement; for (const e of [el, thanh]) if (e.matches(':popover-open')) { e.hidePopover(); e.showPopover(); } el.scrollTo(x, y); dung?.focus?.({ preventScroll: true }); };
   const mo = async k => {
-    if (lon) return;
+    if (lon || dangRa) return;
     const hop = k.closest('dialog'), ds = cacKhoi(k.closest(VUNG)), o1 = { el: k, ten: tenKhoi(k), man: man(), thu: ds.indexOf(k), hop, cuon: scrollY, thanh: document.createElement('div') };
-    lon = o1; if (!hop) await vaoToan();
-    if (lon !== o1) return; if (!k.isConnected) { lon = null; return raToan(); }
+    lon = o1;
     lon.thanh.className = 'lon-thanh'; lon.thanh.popover = 'manual'; veThanh(hop);
     lon.thanh.addEventListener('click', e => { if (e.target.closest('[data-lon-thu]')) dong(); });
     ht.classList.add('co-lon'); gan(k); (hop || document.body).append(lon.thanh); lon.thanh.showPopover?.();
     k.scrollTop = 0; $('[data-lon-thu]', lon.thanh).focus({ preventScroll: true }); lopHop();
+    if (!hop) { await vaoToan(); if (lon === o1 && document.fullscreenElement) lenTren(); else raToan(() => { }); }
   };
   const dong = () => {
     if (!lon) return false;
-    const { el, thanh, cuon, hop } = lon; lon = null; clearTimeout(dangCho); dangCho = 0;
-    go(el); thanh.remove(); ht.classList.remove('co-lon'); if (!hop) scrollTo(0, cuon);
-    raToan(); lopHop(); $('[data-phong]', el)?.focus({ preventScroll: true });
+    const { el, thanh, cuon, hop, man: m0 } = lon; lon = null; clearTimeout(dangCho); dangCho = 0;
+    raToan(() => { go(el); thanh.remove(); if (!lon) ht.classList.remove('co-lon'); if (!hop && man() === m0) scrollTo(0, cuon); lopHop(); $('[data-phong]', el)?.focus({ preventScroll: true }); });
     return true;
   };
   /* Màn vẽ lại lúc đang phóng (đổi lọc, đồng bộ): tìm lại đúng khối đó và phóng tiếp, giữ chỗ đang cuộn */
@@ -92,8 +100,8 @@
 
   /* ---------- Toàn màn hình cho cả màn ---------- */
   const doiMan = async bat => {
-    if (bat) { caMan = man(); await vaoToan(); } else caMan = '';
-    ht.classList.toggle('ca-man', !!caMan); if (!caMan) raToan(); noi().forEach(v => nutMan(v, true)); dispatchEvent(new Event('resize'));
+    const doi = () => { ht.classList.toggle('ca-man', !!caMan); noi().forEach(v => nutMan(v, true)); dispatchEvent(new Event('resize')); };
+    if (bat) { caMan = man(); doi(); await vaoToan(); if (!caMan) raToan(() => { }); } else { caMan = ''; raToan(doi); }
   };
 
   const quet = () => { for (const v of noi()) { const ds = cacKhoi(v); ds.forEach(datNut); nutMan(v, ds.length > 0 || !!$('[data-phong-ca]', v)); } theoKhoi(); };

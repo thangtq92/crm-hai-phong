@@ -68,7 +68,7 @@
         ve($('[data-thang]', el), thanhKy('thang', thangChu(thang), `T${+thang.slice(5)}/${thang.slice(0, 4)}`, thang === d.nay.slice(0, 7) ? `Đánh giá tính tới hết tuần đã qua (${d.tuan_xong}/${d.so_tuan} tuần)` : ''));
         if (q.chon) { chonId = d.ds.find(k => k.ten === q.chon)?.id || 0; q.chon = ''; }
         ve($('[data-nut]', el), html`${d.sua ? html`<button type="button" class="nut" data-them aria-label="Thêm chỉ số">${icon('them')}<span>Thêm<span class="ky-pc"> chỉ số</span></span></button>` : ''}${d.nhap.length && thang <= d.nay.slice(0, 7) ? html`<button type="button" class="nut chinh" data-nhap>${icon('sua')}Nhập số tuần</button>` : ''}`);
-        ve($('[data-o]', el), d.ds.length ? Tam.nhom({ thuoc: 'data-muc', dang: loc, nhan: 'Đánh giá', ds: [{ khoa: '', ten: 'Tất cả chỉ số', so: d.ds.length, icon: 'dich', mau: 'xanh' }, { khoa: 'la', ten: 'Đúng tiến độ', so: dem1('la'), icon: 'xong', mau: 'la' }, { khoa: 'cam', ten: 'Hơi chậm', so: dem1('cam'), icon: 'dong_ho', mau: 'cam' }, { khoa: 'do', ten: 'Chậm', so: dem1('do'), icon: 'canh', mau: dem1('do') ? 'do' : 'xam' }, { khoa: 'xam', ten: 'Chưa đánh giá', so: dem1('xam'), icon: 'lich', mau: 'xam' }] }) : '');
+        veEm($('[data-o]', el), d.ds.length ? Tam.nhom({ thuoc: 'data-muc', dang: loc, nhan: 'Đánh giá', ds: [{ khoa: '', ten: 'Tất cả chỉ số', so: d.ds.length, icon: 'dich', mau: 'xanh' }, { khoa: 'la', ten: 'Đúng tiến độ', so: dem1('la'), icon: 'xong', mau: 'la' }, { khoa: 'cam', ten: 'Hơi chậm', so: dem1('cam'), icon: 'dong_ho', mau: 'cam' }, { khoa: 'do', ten: 'Chậm', so: dem1('do'), icon: 'canh', mau: dem1('do') ? 'do' : 'xam' }, { khoa: 'xam', ten: 'Chưa đánh giá', so: dem1('xam'), icon: 'lich', mau: 'xam' }] }) : '');
         veDs();
       };
       const sau = () => el.isConnected ? tai() : App.lamMoi();  /* lưu xong vẫn đứng ở chỉ số đang xem */
@@ -120,7 +120,7 @@
       const ngan = ky === 'quy' ? `Q${d.ky.slice(-1)}/${d.ky.slice(0, 4)}` : d.ky_ds.at(-1).ten;
       ve($('[data-thanh]', el), thanhKy(ky, d.ten, ngan, d.ngay_qua && d.ngay_qua < d.so_ngay ? `Đã qua ${d.ngay_qua}/${d.so_ngay} ngày` : d.ngay_qua ? '' : 'Chưa tới kỳ này'));
       ve($('[data-nut]', el), ky === 'tuan' && d.nhap && d.tu <= d.nay ? html`<button type="button" class="nut chinh" data-nhap>${icon('sua')}Nhập số tuần</button>` : '');
-      ve($('[data-o]', el), Object.values(s).some(x => x.tong) ? Tam.nhom({ thuoc: 'data-nhom', dang: L.nhom, nhan: 'Loại chỉ số', ds: [o1('cam_ket', 'dich'), o1('muc_tieu', 'bieudo'), { khoa: 'theo_doi', ten: LOAI.theo_doi[0], so: s.theo_doi.tong, icon: 'tim', mau: 'xam', phu: 'không chấm' }, { khoa: 'lien', ten: `Chậm hai ${tenKy(ky)} liền`, so: lien, icon: 'canh', mau: lien ? 'do' : 'xam', phu: lien ? 'cần ghi thành vấn đề' : 'không có' }] }) : '');
+      veEm($('[data-o]', el), Object.values(s).some(x => x.tong) ? Tam.nhom({ thuoc: 'data-nhom', dang: L.nhom, nhan: 'Loại chỉ số', ds: [o1('cam_ket', 'dich'), o1('muc_tieu', 'bieudo'), { khoa: 'theo_doi', ten: LOAI.theo_doi[0], so: s.theo_doi.tong, icon: 'tim', mau: 'xam', phu: 'không chấm' }, { khoa: 'lien', ten: `Chậm hai ${tenKy(ky)} liền`, so: lien, icon: 'canh', mau: lien ? 'do' : 'xam', phu: lien ? 'cần ghi thành vấn đề' : 'không có' }] }) : '');
       veDs();
     };
     const dat = x => { Object.assign(L, { trang: 1 }, x); return tai(); }, doi = moc => { L.ky = moc; history.replaceState(history.state, '', `#kpi?ky=${ky}&moc=${moc}`); return dat({}); };

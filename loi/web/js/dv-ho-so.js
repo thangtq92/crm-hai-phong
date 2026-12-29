@@ -23,7 +23,7 @@
       ve(el, html`<div class="dau hs-dau"><h1>Hồ sơ dự án</h1><div class="nhom-nut" data-nut></div></div><div class="tab gach" role="group" aria-label="Phần" data-tab></div><div data-o></div><div data-mu></div><div data-hinh></div>
         ${tab === 'mc' ? '' : html`<div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm ${TAB[tab][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${tab === 'dich' ? '' : chon('mo_hinh', MO.slice(0, 2), '', { rong: 'Tất cả nhóm khách', nhan: 'Nhóm khách' })}${tab === 'kenh' ? chon('chang', CHANG, '', { rong: 'Tất cả chặng', nhan: 'Chặng' }) : ''}</div>`}<div data-ds class="${tab === 'mc' ? '' : 'bang the'}"></div>`);
       const noi = $('[data-ds]', el), M = { mc: veMC, goi: veGoi, kenh: veKenh, dich: veDich }[tab];
-      const xem = () => { const v = M(d, L); ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: String(L.tt), nhan: 'Lọc', ds: v.o })); ve($('[data-hinh]', el), v.hinh || ''); ve(noi, v.ds); };
+      const xem = () => { const v = M(d, L); veEm($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: String(L.tt), nhan: 'Lọc', ds: v.o })); ve($('[data-hinh]', el), v.hinh || ''); veEm(noi, v.ds); };
       const tai = async () => {
         d = await App.nap(noi, () => api.get(`/api/dv/${tab}`, tab === 'mc' ? {} : L));
         ve($('[data-tab]', el), Object.entries(TAB).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === tab)}">${t} ${k === 'mc' ? html`<span class="dem so">(${d.tab.mc}/${d.tab.phan})</span>` : dem(d.tab[k])}</button>`));

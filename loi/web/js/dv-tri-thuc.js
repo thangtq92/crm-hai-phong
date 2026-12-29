@@ -23,7 +23,7 @@
       const tai = async () => {
         d = await App.nap(bang, () => api.get('/api/dv/tri', { loai, ...L, moi_trang: moi })); DvKy.cap(el, 'tri-' + loai, L.tg, 'ngày cập nhật');
         ve($('[data-tab]', el), html`${tab(loai, d.so)}`);
-        ve(bang, html`${phanTrang(d)}${d.ds.length ? html`<table><thead><tr>${HANG[0].map(t => html`<th>${t}</th>`)}${d.sua ? html`<th><span class="an-chu">Thao tác</span></th>` : ''}</tr></thead><tbody>${d.ds.map(r => html`<tr>${HANG[1](r)}<td data-nhan="Cập nhật">${fmt.ngay(r.updated)}</td>${sua1(r)}</tr>`)}</tbody></table>`
+        veEm(bang, html`${phanTrang(d)}${d.ds.length ? html`<table><thead><tr>${HANG[0].map(t => html`<th>${t}</th>`)}${d.sua ? html`<th><span class="an-chu">Thao tác</span></th>` : ''}</tr></thead><tbody>${d.ds.map(r => html`<tr>${HANG[1](r)}<td data-nhan="Cập nhật">${fmt.ngay(r.updated)}</td>${sua1(r)}</tr>`)}</tbody></table>`
           : trong(L.q || L.tt || L.tg ? 'Không có mục nào khớp' : `Chưa có ${MUC[loai][1]} nào`, L.q || L.tt || L.tg ? '' : { tl: 'Gắn link tài liệu gốc để cả đội dùng chung một bản.', so: 'Ghi số được phép dùng và nguồn, để không ai viết sai số của khách.', cam: 'Ghi những câu khách không cho viết. Ô soi ở trên dùng danh sách này.' }[loai])}`);
       };
       on(el, 'click', '[data-phan]', b => App.diToi('tri-thuc', { tab: b.dataset.phan }));

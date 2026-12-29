@@ -378,10 +378,10 @@ const App = {
     if (con() && !m2._loi) thay(m2, scrollY, false, true);
   },
   xuong: () => html`<div class="trang xuong-cho" role="status" aria-label="Đang tải"><i></i><i></i><i></i></div>`,
-  /* Tải lại một khối ngay trong màn: khối cũ giữ nguyên, quá 0,15 giây mới mờ nhẹ. await App.nap(khoi, () => api.get(...)) */
+  /* Tải lại một khối ngay trong màn: khối cũ giữ nguyên, quá 0,22 giây mới mờ nhẹ. await App.nap(khoi, () => api.get(...)) */
   async nap(khoi, fn) {
-    const h = setTimeout(() => khoi.classList.add('dang-nap'), 150);
-    try { return await fn(); } finally { clearTimeout(h); khoi.classList.remove('dang-nap'); }
+    const h = setTimeout(() => khoi.classList.add('dang-nap'), 220);
+    try { return await fn(); } finally { clearTimeout(h); khoi.classList.remove('dang-nap', 'cho-doi'); } /* cho-doi: màn vừa đổi cách xem, nội dung cũ còn hiện nhưng chưa cho bấm (chung.css) */
   },
   /* Gửi ảnh: thu nhỏ ngay trên máy rồi mới gửi (bản lớn và bản nhỏ vuông). Trả giá trị để lưu vào cột anh. tt: gửi vào kho của Trung tâm */
   async taiAnh(file, { lon = 1280, nho: n = 200, tt = !App.meta } = {}) {

@@ -15,8 +15,8 @@
       const noi = $('[data-ds]', el), tim = b => d.ds.find(h => h.id === +b);
       const tai = async () => {
         d = await App.nap(noi, () => api.get('/api/dv/hop', L)); const s = d.so; DvKy.cap(el, 'cuoc-hop', L.tg, 'ngày họp');
-        ve($('[data-o]', el), s.tat_ca ? Tam.nhom({ nhan: 'Cuộc họp', ds: [{ ten: 'Cuộc họp', so: s.tat_ca, icon: 'nguoi', mau: 'xanh', phu: `${s.thang} trong tháng này` }, { ten: 'Việc sau họp', so: s.viec, icon: 'viec', mau: 'tim', phu: `${s.viec - s.viec_mo} đã xong` }, { ten: 'Còn mở', so: s.viec_mo, icon: 'dong_ho', mau: s.viec_mo ? 'cam' : 'xam', phu: 'chưa xong' }, { ten: 'Trễ hạn', so: s.viec_tre, icon: 'canh', mau: s.viec_tre ? 'do' : 'xam', phu: s.viec_tre ? 'cần thúc' : 'không có' }] }) : '');
-        ve(noi, d.ds.length ? html`${d.tong > 10 ? phanTrang({ ...d, coTrang: [10, 20, 50] }) : ''}<div class="mk-hops">${d.ds.map(h => the(h, d.sua))}</div>` : trong(L.q || L.tg ? 'Không có cuộc họp nào khớp' : 'Chưa có biên bản nào', L.q || L.tg ? '' : 'Ghi điều đã quyết và việc phải làm, việc sẽ vào thẳng Kế hoạch.'));
+        veEm($('[data-o]', el), s.tat_ca ? Tam.nhom({ nhan: 'Cuộc họp', ds: [{ ten: 'Cuộc họp', so: s.tat_ca, icon: 'nguoi', mau: 'xanh', phu: `${s.thang} trong tháng này` }, { ten: 'Việc sau họp', so: s.viec, icon: 'viec', mau: 'tim', phu: `${s.viec - s.viec_mo} đã xong` }, { ten: 'Còn mở', so: s.viec_mo, icon: 'dong_ho', mau: s.viec_mo ? 'cam' : 'xam', phu: 'chưa xong' }, { ten: 'Trễ hạn', so: s.viec_tre, icon: 'canh', mau: s.viec_tre ? 'do' : 'xam', phu: s.viec_tre ? 'cần thúc' : 'không có' }] }) : '');
+        veEm(noi, d.ds.length ? html`${d.tong > 10 ? phanTrang({ ...d, coTrang: [10, 20, 50] }) : ''}<div class="mk-hops">${d.ds.map(h => the(h, d.sua))}</div>` : trong(L.q || L.tg ? 'Không có cuộc họp nào khớp' : 'Chưa có biên bản nào', L.q || L.tg ? '' : 'Ghi điều đã quyết và việc phải làm, việc sẽ vào thẳng Kế hoạch.'));
       };
       Mk.ganLoc(el, L, tai);
       on(el, 'click', '[data-them]', () => sua());

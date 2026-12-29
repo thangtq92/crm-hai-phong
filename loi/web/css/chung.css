@@ -263,7 +263,7 @@ dialog form { display: flex; flex-direction: column; max-height: inherit; height
 @view-transition { navigation: auto; }
 html::before { content: ''; position: fixed; inset: 0 0 auto; height: 3px; z-index: 99; background: linear-gradient(90deg, var(--vang-hp), #e9cf94); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; transition: opacity .25s .1s; pointer-events: none; }
 html.dang-tai::before { opacity: 1; transform: scaleX(.92); transition: transform 6s cubic-bezier(.05, .7, .1, 1), opacity .1s; }
-.dang-nap { opacity: .55; pointer-events: none; } [data-than], .bang, .khoi, .o-anh { transition: opacity .18s; }
+.dang-nap { opacity: .72; pointer-events: none; } .cho-doi { pointer-events: none; } [data-than], .bang, .khoi, .o-anh { transition: opacity .18s; }
 @media (prefers-reduced-motion: no-preference) { .trang.vao { animation: vao-man .24s ease-out; } @keyframes vao-man { from { opacity: .15; } } }
 
 /* ---------- Avatar, ảnh sản phẩm ---------- */
