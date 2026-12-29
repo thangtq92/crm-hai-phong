@@ -1,0 +1,39 @@
+"""Đội lập trình 9 agent và Trưởng dự án: ai làm gì, nhận gì, trả gì, thế nào là xong. Chỉ là dữ liệu, màn Phòng Lập Trình hiện ra (phong_lap_trinh.py).
+Bản làm việc của từng agent nằm ở .claude/agents/<ma>.md; đổi việc một agent thì sửa cả hai nơi, phép kiểm phong_lap_trinh_kiem.py so tên hai bên."""
+
+BUOC = (  # (số bước, tên, phòng, xong bước này thì có gì)
+    (1, 'Hiểu yêu cầu', 'hieu', 'Tiêu chí nghiệm thu kiểm được'),
+    (2, 'Thiết kế', 'tke', 'Khung hệ thống và mẫu màn'),
+    (3, 'Xây dựng', 'xay', 'Mã chạy được, có phép kiểm kèm'),
+    (4, 'Soát chéo', 'soat', 'Ba báo cáo độc lập, không còn lỗi nặng'),
+    (5, 'Đưa lên', 'len', 'Bản chạy thật, có cách quay lại'))
+CONG = (  # (số cổng, tên, phòng, đứng sau bước nào, duyệt cái gì)
+    (1, 'Duyệt thiết kế', 'cong1', 2, 'Bạn duyệt việc nào được làm, làm theo hướng nào'),
+    (2, 'Duyệt đưa lên', 'cong2', 4, 'Bản có điều phải hỏi thì chờ bạn bấm Duyệt đưa lên'))
+
+
+def _v(ma, so, ten, ngan, buoc, phong, viec, nhan, tra, xong, khong, nu):
+    return {'ma': ma, 'so': so, 'ten': ten, 'ngan': ngan, 'buoc': buoc, 'phong': phong, 'viec': viec, 'nhan': nhan, 'tra': tra, 'xong': xong, 'khong': khong, 'nu': nu}
+
+
+VAI = (
+    _v('truong', 0, 'Trưởng dự án', 'Trưởng dự án', [], 'truong', 'Chia việc, gọi đúng agent, ghép kết quả và báo cho bạn', 'Yêu cầu của bạn', 'Báo cáo từng ý đạt hay chưa',
+       ['Mỗi ý trong yêu cầu có người nhận', 'Lỗi trả lại đúng người, tối đa 3 vòng', 'Báo cả điều chưa làm'], 'Tự duyệt thay bạn', 0),
+    _v('phan-tich-nghiep-vu', 1, 'Phân tích nghiệp vụ', 'Phân tích', [1], 'hieu', 'Làm rõ ai dùng, quy tắc, phần đã có trong phần mềm', 'Nguyên văn yêu cầu', 'Bảng yêu cầu và tiêu chí nghiệm thu',
+       ['Không bỏ sót ý nào', 'Mỗi ý có cách kiểm bằng mắt hoặc phép kiểm', 'Nêu điều cần bạn quyết'], 'Sửa mã, tự thêm việc', 1),
+    _v('trai-nghiem', 2, 'Hành vi và trải nghiệm', 'Trải nghiệm', [1, 4], 'hieu', 'Đi thử đường dùng của từng vai, tìm chỗ vướng', 'Bảng yêu cầu, màn đang có', 'Tối đa 5 điểm nghẽn, xếp theo mức ảnh hưởng',
+       ['Đếm số bước trước và sau khi sửa', 'Thử ở điện thoại và máy tính', 'Có ảnh chỗ vướng'], 'Bịa số đo, sửa mã', 0),
+    _v('kien-truc', 3, 'Cấu trúc hệ thống', 'Cấu trúc', [2], 'tke', 'Chốt dữ liệu, đường gọi, quyền và cách chia luồng', 'Tiêu chí nghiệm thu', 'Khung hệ thống và bảng chia việc',
+       ['Hai người lập trình không sửa cùng một tệp', 'Có phép kiểm cho từng tiêu chí', 'Có cách quay lại nếu hỏng'], 'Viết mã, bỏ qua mục cần duyệt', 0),
+    _v('thiet-ke', 4, 'Thiết kế giao diện', 'Thiết kế', [2], 'tke', 'Bố cục, trạng thái và chữ trên từng màn', 'Khung hệ thống, điểm nghẽn', 'Mẫu màn cho điện thoại và máy tính',
+       ['Đủ lúc chờ, trống, lỗi, không có quyền', 'Đúng bộ nhận diện của dự án', 'Chữ đủ tương phản'], 'Dùng màu ngoài bộ nhận diện', 1),
+    _v('lap-trinh-may', 5, 'Lập trình máy chủ', 'Máy chủ', [3], 'xay', 'Viết dữ liệu, đường gọi, phân quyền và phép kiểm', 'Khung hệ thống', 'Mã máy chủ và phép kiểm kèm theo',
+       ['Kiểm quyền từng bản ghi', 'Danh sách có phân trang', 'Nhóm kiểm liên quan đạt hết'], 'Sửa phép kiểm cho qua', 0),
+    _v('lap-trinh-man', 6, 'Lập trình giao diện', 'Giao diện', [3], 'xay', 'Dựng màn theo mẫu, nối số thật, viết hướng dẫn', 'Mẫu màn, đường gọi', 'Màn chạy được và bài hướng dẫn',
+       ['Không lỗi ở điện thoại và máy tính', 'Dùng được bằng bàn phím', 'Mở màn nhanh, không tải thừa'], 'Tự đổi thiết kế đã duyệt', 1),
+    _v('kiem-thu', 7, 'Kiểm thử', 'Kiểm thử', [4], 'soat', 'Chạy đủ bộ kiểm, đối chiếu từng câu yêu cầu', 'Mã đã ghép, yêu cầu gốc', 'Danh sách đạt, thiếu, sai',
+       ['Chạy đúng bộ kiểm trước khi lên', 'Thử mất mạng, sai quyền, dữ liệu dài', 'Mỗi lỗi có cách gặp lại'], 'Sửa mã, bỏ qua phép kiểm hỏng', 0),
+    _v('bao-mat', 8, 'Bảo mật', 'Bảo mật', [4], 'soat', 'Rà quyền, khóa, dữ liệu khách và đường mở ra ngoài', 'Phần mã vừa đổi', 'Lỗ hổng theo mức nặng nhẹ và cách vá',
+       ['Không lộ dữ liệu của người khác', 'Không khóa nào nằm trong mã', 'Mỗi phát hiện đã tự phản biện'], 'Thử tấn công trang thật', 1),
+    _v('dua-len', 9, 'Đưa lên và vận hành', 'Đưa lên', [5], 'len', 'Soạn ghi chú bản, theo dõi kiểm tự động, sức khỏe sau khi lên', 'Bản đã soát xong', 'Bản chạy thật và báo cáo sau khi lên',
+       ['Ghi chú khai đúng điều cần hỏi', 'So lỗi mới và tốc độ trước, sau', 'Có bản để quay lại'], 'Đưa lên bản có điều phải hỏi khi bạn chưa duyệt', 0))

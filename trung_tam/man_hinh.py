@@ -95,6 +95,7 @@ MAN = {
     'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
     'so-yeu-cau': ('Sổ yêu cầu', 'Từng việc đã giao cho trợ lý phần mềm: kết quả, vấn đề gặp phải và cách làm tốt hơn.', 'chep', 'bang', '#2f62b5'),
     'phong-claude': ('Phòng Claude', 'Claude đang làm việc gì, tới bước nào, việc nào đang chờ bạn duyệt.', 'may', 'duong', '#2f62b5'),
+    'phong-lap-trinh': ('Phòng Lập Trình', 'Đội 9 agent đang làm gì, tới bước nào, chỗ nào kẹt, chỗ nào chờ bạn duyệt.', 'may', 'duong', '#7a5bd0'),
     'lo-trinh': ('Lộ trình phần mềm', 'Cả hành trình làm CRM: đã làm gì, đang làm gì, sắp làm gì.', 'lich', 'duong', '#2f62b5'),
     'nhat-ky': ('Nhật ký', 'Ai đã làm gì, lúc nào.', 'viec', 'bang', '#5b6f8c'),
 }

@@ -39,6 +39,8 @@
   /* Hai mặt tường chia lưới mịn để ánh sáng, bóng đổ lên tường mềm */
   const luoiTuong = (D, doc, x0, z0, p, q, day, cao, m, m2) => { const na = Math.max(1, Math.round((q - p) / .16)), nb = Math.round(cao / .16), e = day / 2 + .004; for (const s of [-1, 1]) { const mm = s > 0 && m2 || m; doc ? D.mat([[x0 + s * e, cao - .005, z0 + p], [x0 + s * e, cao - .005, z0 + q], [x0 + s * e, 0, z0 + q], [x0 + s * e, 0, z0 + p]], [s, 0, 0], son, mm, na, nb) : D.mat([[x0 + p, cao - .005, z0 + s * e], [x0 + q, cao - .005, z0 + s * e], [x0 + q, 0, z0 + s * e], [x0 + p, 0, z0 + s * e]], [0, 0, s], son, mm, na, nb); } };
 
+  VP.tuong = tuong; // pl-mat-bang.js dựng Phòng Lập Trình bằng cùng loại tường
+
   VP.dungCanh = () => {
     const D = new VP.Dung(), r = VP.rd(7), ghe = [], dung = [], day = [];
     /* Chỗ ngồi bàn: trả số ghế; người ngồi ở sau bàn */

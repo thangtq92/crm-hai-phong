@@ -3,8 +3,8 @@ ten: Phần mềm có đang khỏe không
 hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có chuyện?
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
-man: suc-khoe, so-loi, so-yeu-cau, phong-claude, lo-trinh
-tep: trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
+man: suc-khoe, so-loi, so-yeu-cau, phong-claude, phong-lap-trinh, lo-trinh
+tep: trung_tam/phong_lap_trinh.py, trung_tam/doi_lap_trinh.py, trung_tam/web/js/phong-lap-trinh.js, trung_tam/web/js/pl-san.js, trung_tam/phong_claude.py, trung_tam/phong_viec.py, trung_tam/web/js/phong-claude-hop.js, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_lich_su.py, trung_tam/web/js/yc-lich-su.js, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -353,6 +353,20 @@ Muốn lọc bảng [[Từng luồng]] theo một phiên thì bấm tủ của p
 Lần đầu dùng, bấm [[Tạo khóa]] rồi dán khóa vào ô bảo mật Claude mở ra, đừng dán vào chat. Khóa này chỉ để Claude báo tiến độ, không đọc và không sửa được gì khác.
 
 Thấy câu "Claude chưa báo về từ" là số của Claude đã cũ quá 10 phút. Yêu cầu và bản đang chạy vẫn là số thật.
+
+## Phòng Lập Trình: đội 9 agent làm việc thế nào
+
+Ai giao việc cho Claude thì có màn này trong nhóm [[Hệ thống]]. Mỗi agent ngồi ở phòng đúng bước của mình: Hiểu yêu cầu, Thiết kế, Xây dựng, Soát chéo, Đưa lên. Hai cổng vàng là chỗ chờ bạn duyệt.
+
+- [[Đang chạy]]: số thật lúc này, lấy từ phần Claude báo về, Duyệt việc và Golive. Chưa có việc nào báo về thì màn mở [[Mô phỏng]].
+- [[Mô phỏng]]: một việc mẫu đi hết năm bước, có cả lúc soát ra lỗi và trả lại đúng người. Đây không phải số thật. Dùng thanh dưới cùng để dừng, tua hoặc đổi tốc độ.
+- [[Việc]], [[Khối lượng]], [[Chất lượng]]: đổi điều hiện cạnh tên từng agent. Màn hẹp thì ba nút này ẩn.
+
+Bấm một agent để xem người đó nhận gì, trả gì, thế nào là xong và không được làm gì. Bấm tên phòng hoặc một dòng bên trái để tới đúng bước đó.
+
+Bên dưới có ba phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], và bảng [[Việc của từng agent]]. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
+
+Muốn giao việc cho cả đội thì bấm [[Giao việc cho đội]]. Tên việc Claude báo về có mã agent ở đầu thì tính đúng người đó. Không có mã thì màn suy từ bước và tên việc, trong thẻ có ghi rõ.
 
 ## Lộ trình phần mềm
 

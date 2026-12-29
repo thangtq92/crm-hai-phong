@@ -1,4 +1,5 @@
-/* Tính trước ánh sáng cho màn Văn phòng: node ban-cat/nuong-van-phong.js <thư mục ra> [chất lượng 1..4]
+/* Tính trước ánh sáng cho màn Văn phòng: node ban-cat/nuong-van-phong.js <thư mục ra> [chất lượng 1..4] [pl]
+   pl: tính cho Phòng Lập Trình (pl-mat-bang.js) thay vì Văn phòng.
    Chạy lại mỗi khi đổi hình khối ở trung_tam/web/js/vp-hinh.js, vp-do.js, vp-thiet-bi.js, vp-mat-bang.js. Ra san.raw, dinh.raw; ban-cat/nuong-anh.py đổi thành ảnh.
    Tia từ mỗi điểm bắn đều lên nửa cầu: gặp đèn trần, trời ngoài cửa kính, hoặc đồ vật đã sáng ở lượt trước. Nắng tính riêng, có bóng. */
 import { Worker, isMainThread, workerData, parentPort } from 'worker_threads';
@@ -14,8 +15,8 @@ function min(P, N, B, nv) {
 }
 
 if (isMainThread) {
-  globalThis.window = globalThis; for (const f of ['vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang']) vm.runInThisContext(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
-  const c = VP.dungCanh(), ra = process.argv[2], q = +(process.argv[3] || 2), nv = c.nv, W = VP.RONG, H = VP.SAU, t0 = Date.now();
+  globalThis.window = globalThis; const PL_ = process.argv[4] === 'pl'; for (const f of ['vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang', ...(PL_ ? ['pl-mat-bang'] : [])]) vm.runInThisContext(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
+  const c = PL_ ? PL.dungCanh() : VP.dungCanh(), ra = process.argv[2], q = +(process.argv[3] || 2), nv = c.nv, W = PL_ ? PL.NHA.W : VP.RONG, H = PL_ ? PL.NHA.H : VP.SAU, t0 = Date.now();
   const nT = c.i.length / 3, T = new Float32Array(nT * 9); for (let i = 0; i < c.i.length; i++) { const v = c.i[i] * 3; T[i * 3] = c.p[v]; T[i * 3 + 1] = c.p[v + 1]; T[i * 3 + 2] = c.p[v + 2]; }
   /* Cây hộp bao: chia đôi theo trục dài nhất */
   const id = new Uint32Array(nT).map((_, i) => i), tam = new Float32Array(nT * 3), hop = []; for (let i = 0; i < nT; i++) for (let k = 0; k < 3; k++) tam[i * 3 + k] = (T[i * 9 + k] + T[i * 9 + 3 + k] + T[i * 9 + 6 + k]) / 3;
@@ -30,7 +31,7 @@ if (isMainThread) {
   };
   nut(0, nT); const TT = new Float32Array(nT * 9), VI = new Float32Array(nT * 3); for (let i = 0; i < nT; i++) { TT.set(T.subarray(id[i] * 9, id[i] * 9 + 9), i * 9); for (let k = 0; k < 3; k++) VI[i * 3 + k] = c.i[id[i] * 3 + k]; }
   const N = new Float32Array(nv * 4); for (let i = 0; i < nv * 4; i++) N[i] = i % 4 === 3 ? c.n[i] : c.n[i] / 127; const mau = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) mau[i * 3 + k] = (c.c[i * 4 + k] / 255) ** 2.2 * .9;
-  const d = { hop: goi(hop, hop.length), T: goi(TT, TT.length), VI: goi(VI, VI.length), P: goi(c.p, nv * 3), N: goi(N, nv * 4), mau: goi(mau, nv * 3), A: goi(null, nv * 3), B: goi(null, nv * 3), S: goi(null, SW * SH * 3), dem: new SharedArrayBuffer(8), nv, W, H, den: VP.DEN, nang: VP.NANG };
+  const d = { hop: goi(hop, hop.length), T: goi(TT, TT.length), VI: goi(VI, VI.length), P: goi(c.p, nv * 3), N: goi(N, nv * 4), mau: goi(mau, nv * 3), A: goi(null, nv * 3), B: goi(null, nv * 3), S: goi(null, SW * SH * 3), dem: new SharedArrayBuffer(8), nv, W, H, den: PL_ ? PL.NHA.DEN : VP.DEN, nang: VP.NANG };
   console.log('dựng cây', Date.now() - t0, 'ms', nT, 'tam giác'); const tho = Array.from({ length: LUONG }, () => new Worker(TEP, { workerData: d })), dem = new Int32Array(d.dem);
   const chay = m => { dem[0] = 0; return Promise.all(tho.map(w => new Promise((k, h) => { w.once('message', k); w.once('error', h); w.postMessage(m); }))); }, A = new Float32Array(d.A), B = new Float32Array(d.B);
   for (const n of [16, 24]) { await chay({ viec: 'dinh', n: n * q }); A.set(B); console.log('lượt đỉnh', Date.now() - t0); } await chay({ viec: 'dinh', n: 40 * q }); console.log('đỉnh xong', Date.now() - t0); await chay({ viec: 'san', n: 24 * q }); console.log('sàn xong', Date.now() - t0); tho.forEach(w => w.terminate());

@@ -7,7 +7,7 @@
   const phoiCanh = (f, ti, n, x) => { const t = 1 / Math.tan(f / 2); return [t / ti, 0, 0, 0, 0, t, 0, 0, 0, 0, (x + n) / (n - x), -1, 0, 0, 2 * x * n / (n - x), 0]; };
   VP.May = class {
     constructor(cv, anh, canh) {
-      this.cv = cv; const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('Trình duyệt này chưa vẽ được 3D. Hãy mở bằng Chrome hoặc Edge bản mới');
+      this.cv = cv; this.nha = canh.nha || { W: VP.RONG, H: VP.SAU, DEN: VP.DEN }; /* mặt bằng khác thì mang cỡ nhà, đèn trần riêng (pl-mat-bang.js) */ const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' }); if (!gl) throw new Error('Trình duyệt này chưa vẽ được 3D. Hãy mở bằng Chrome hoặc Edge bản mới');
       this.dong = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float'); this.ct = {}; const T = VP.TO;
       for (const [k, a, b] of [['canh', T.dinhCanh, T.canh], ['kinh', T.dinhCanh, T.kinh], ['chep', T.dinhTam, T.chep], ['hien', T.dinhTam, T.hien], ['bong', T.dinhBong, T.bong]]) this.ct[k] = this.lap(a, b);
       this.va = gl.createVertexArray(); gl.bindVertexArray(this.va); const nap = (d, i, n, kieu, chuan) => { gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, kieu, chuan, 0, 0); };
@@ -20,14 +20,14 @@
     }
     lap(a, b) { return this.lapXong(this.lapMo(a, b)); }
     /* Chia hai bước để nhiều phần tô biên dịch cùng lúc (vp-toa-ve.js) */
-    lapMo(a, b) { const gl = this.gl, p = gl.createProgram(), s = [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]].map(([k, m]) => { const o = gl.createShader(k); gl.shaderSource(o, m); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); return { p, s }; }
+    lapMo(a, b) { const { W, H } = this.nha, so = v => v.toFixed(4); b = b.replace('NHA = vec2(32., 20.)', `NHA = vec2(${so(W)}, ${so(H)})`); const gl = this.gl, p = gl.createProgram(), s = [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]].map(([k, m]) => { const o = gl.createShader(k); gl.shaderSource(o, m); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); return { p, s }; }
     lapXong({ p, s }) { const gl = this.gl; if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('GLSL ' + s.map(o => gl.getShaderInfoLog(o)).join('') + gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const t = gl.getActiveUniform(p, i).name; u[t] = gl.getUniformLocation(p, t); } return { p, u }; }
     hoa(anh, o = {}) {
       const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       if (anh) gl.texImage2D(gl.TEXTURE_2D, 0, o.a ? gl.RGBA : gl.RGB8, o.a ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, anh); else gl.texImage2D(gl.TEXTURE_2D, 0, o.kieu || (o.mot ? gl.R8 : gl.RGBA8), o.rong, o.cao, 0, o.dang || (o.mot ? gl.RED : gl.RGBA), o.so || gl.UNSIGNED_BYTE, o.du || null);
       const M = o.muot ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, M); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.mip ? gl.LINEAR_MIPMAP_LINEAR : M); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (o.mip) gl.generateMipmap(gl.TEXTURE_2D); return t;
     }
-    denTran() { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 512; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#fff'; for (const [x, z, a, b] of VP.DEN) g.fillRect((x - a / 2) * 32, (z - b / 2) * 25.6, a * 32, b * 25.6); return c; }
+    denTran() { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 512; g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#fff'; for (const [x, z, a, b] of this.nha.DEN) { const u = 1024 / this.nha.W, v = 512 / this.nha.H; g.fillRect((x - a / 2) * u, (z - b / 2) * v, a * u, b * v); }; return c; }
     /* Bật tắt màn hình ở từng ghế: 0..255 */
     bat(ds) { const s = ds.join(); if (s === this._bat) return; this._bat = s; const gl = this.gl, a = new Uint8Array(256); a.set(ds); gl.bindTexture(gl.TEXTURE_2D, this.tx.uBat); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 1, gl.RED, gl.UNSIGNED_BYTE, a); }
     coLai(w, h) {

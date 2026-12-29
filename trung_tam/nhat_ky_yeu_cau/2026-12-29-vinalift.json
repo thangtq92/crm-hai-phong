@@ -554,5 +554,36 @@
    }
   ],
   "ma": "viec/doi-ky-thuat"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-phong-lap-trinh",
+  "luc": "2026-12-29T21:59",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Thiết lập giao diện 5D trực quan về Phòng Lập Trình, đủ mô phỏng các agent, có công việc rõ ràng. Đẩy lên CRM.",
+  "ket_qua": "Màn Phòng Lập Trình: phòng 3D theo năm bước và hai cổng duyệt, 9 agent có chỗ ngồi riêng, xem số thật hoặc xem mô phỏng một việc mẫu. Bên dưới có chỗ kẹt, 7 ngày qua, việc của từng agent.",
+  "loai_vd": "gioi_han",
+  "van_de": "Claude chưa báo tiến độ theo từng agent nên lúc đầu màn chỉ có mô phỏng.",
+  "giai_phap": "Tên việc báo về mở đầu bằng mã agent thì tính đúng người. Lệnh giao việc cho đội đã dặn cách này.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng mặt bằng, mô phỏng, nối số thật",
+    "luc": "2026-12-29T22:14"
+   },
+   {
+    "ten": "Viết phép kiểm, hướng dẫn",
+    "luc": "2026-12-29T22:24"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/lc-phong-lap-trinh"
  }
 ]

@@ -30,7 +30,7 @@
       const cu = new Map(this.ds.map(p => [p.id, p])), ghe = this.c.ghe, moi = []; for (const p of this.ds) if (!ds.some(n => n.id === p.id && n.ph === p.ph)) { this.tra(p); if (p.ghe) p.ghe.chu = null; cu.delete(p.id); }
       for (const n of ds) {
         let p = cu.get(n.id); if (!p) { const h = bam(n.id), nu = n.nu, k = h >>> 3; p = { id: n.id, ph: n.ph, ghe: ghe.find(g => g.loai === 'ban' && g.ph === n.ph && !g.chu && !g.ai) || null, h: h % 997 / 50, kieu: nu ? n.kieu || 1 + k % 2 : 0, ti: (nu ? .925 : .99) + h % 7 * .008, toc: TOC[nu ? (k >> 5) % 3 : 0], da: DA[(k >> 7) % 3], x: 0, z: 0, y: 0, r: 0, dang: null, pha: 0 }; if (p.ghe) p.ghe.chu = p; }
-        p.that = n.that; Object.assign(p, VP.dongPhuc(n.ph, n.nu, this.thangNay, p.h)); if (n.anh !== p.anh) { p.anh = n.anh; if (n.anh) VP.sacAnh(n.anh, n.oAnh).then(k => { if (k && p.anh === n.anh) { p.da = k.da; p.toc = k.toc; if (n.nu && k.dai != null) p.kieu = k.dai ? 1 : 2; } }); } moi.push(p); if (p.o === n.o) continue; this.tra(p); p.o = n.o; const c = this.cho(n.o, p); c.goc.ai = p; p.noi = c; cu.has(n.id) ? this.toi(p, c) : this.datNgay(p, c);
+        p.that = n.that; Object.assign(p, n.mac || VP.dongPhuc(n.ph, n.nu, this.thangNay, p.h)); if (n.anh !== p.anh) { p.anh = n.anh; if (n.anh) VP.sacAnh(n.anh, n.oAnh).then(k => { if (k && p.anh === n.anh) { p.da = k.da; p.toc = k.toc; if (n.nu && k.dai != null) p.kieu = k.dai ? 1 : 2; } }); } moi.push(p); if (p.o === n.o) continue; this.tra(p); p.o = n.o; const c = this.cho(n.o, p); c.goc.ai = p; p.noi = c; cu.has(n.id) ? this.toi(p, c) : this.datNgay(p, c);
       }
       this.ds = moi;
     }
@@ -43,7 +43,7 @@
     }
     /* Các điểm đứng được trên sàn của một phòng, cách bàn ghế và cách nhau. Phòng chờ thông với sảnh nên dùng thêm sảnh khi đông */
     san(ph) {
-      return this.luoi_[ph] ||= (() => { const ra = [], vung = ph === 'tra' ? [[26.8, 10, 30.6, 15.2], [20.8, 17.9, 31.2, 19.4]] : [VP.PHONG.find(p => p.id === ph).o]; for (const [a, b, c, d] of vung) for (let z = b + .7; z < d - .5; z += .95) for (let x = a + .7; x < c - .5; x += .95) if (this.luoi[(z / O | 0) * NX + (x / O | 0)] === 0 && !this.c.ghe.some(g => Math.hypot(g.x - x, g.z - z) < .8) && !this.c.dung.some(g => Math.hypot(g.x - x, g.z - z) < .6)) ra.push({ x, z, r: (ra.length % 5 - 2) * .5 }); return ra.length ? ra : [{ x: (vung[0][0] + vung[0][2]) / 2, z: (vung[0][1] + vung[0][3]) / 2, r: 0 }]; })();
+      return this.luoi_[ph] ||= (() => { const ra = [], vung = ph === 'tra' ? [[26.8, 10, 30.6, 15.2], [20.8, 17.9, 31.2, 19.4]] : [(this.c.phong || VP.PHONG).find(p => p.id === ph).o]; for (const [a, b, c, d] of vung) for (let z = b + .7; z < d - .5; z += .95) for (let x = a + .7; x < c - .5; x += .95) if (this.luoi[(z / O | 0) * NX + (x / O | 0)] === 0 && !this.c.ghe.some(g => Math.hypot(g.x - x, g.z - z) < .8) && !this.c.dung.some(g => Math.hypot(g.x - x, g.z - z) < .6)) ra.push({ x, z, r: (ra.length % 5 - 2) * .5 }); return ra.length ? ra : [{ x: (vung[0][0] + vung[0][2]) / 2, z: (vung[0][1] + vung[0][3]) / 2, r: 0 }]; })();
     }
     datNgay(p, c) { p.x = c.x; p.z = c.z; p.r = c.r; p.ngoi = c.ngoi ? c : null; p.kd = c.kd; p.dang = null; }
     toi(p, c) { this.di(p, ...(c.ra || [c.x, c.z]), () => { if (c.ngoi) this.ngoiVao(p, c, c.kd); else { p.rDich = c.r; this.chuyen(p, c.kd); } }); }

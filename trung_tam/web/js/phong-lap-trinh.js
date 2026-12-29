@@ -1,0 +1,40 @@
+'use strict';
+/* Phòng Lập Trình 5D: đội 9 agent làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
+   Tệp nhỏ này nằm trong trang; phần 3D (vp-*.js của Văn phòng và pl-*.js) chỉ tải khi mở màn. Máy không vẽ được 3D thì bảng việc bên dưới vẫn đủ. */
+(() => {
+  const URL_ = '/tt/api/phong-lap-trinh', NHIP = 20000, HONG = 'Chưa tải được phòng 3D. Kiểm tra mạng rồi thử lại', DA = window._vpTep ||= {};
+  const the = (t, them) => new Promise((ok, hong) => { const e = Object.assign(document.createElement(t), them); e.onload = ok; e.onerror = () => { e.remove(); hong(new Error(HONG)); }; document.head.append(e); });
+  const js = t => DA[t] ||= the('script', { src: `/tt/js/${t}.js`, async: false }).catch(e => { delete DA[t]; throw e; }), css = t => $(`link[href^="/tt/css/${t}.css"]`) ? Promise.resolve() : the('link', { rel: 'stylesheet', href: `/tt/css/${t}.css` });
+  const anh = u => new Promise((ok, hong) => { const e = new Image(); e.onload = () => ok(e); e.onerror = () => hong(new Error(HONG)); e.src = '/tt/img/' + u; });
+  const TEP = ['ten-nhanh', 'canh-nho', 'vp-hinh', 'vp-do', 'vp-thiet-bi', 'vp-mat-bang', 'vp-to', 'vp-canh', 'vp-nguoi', 'vp-dang', 'vp-nhan-dien', 'vp-anh', 'vp-luat', 'vp-boi-canh', 'vp-san', 'pl-mat-bang', 'pl-kich-ban', 'pl-anh', 'pl-san'];
+  let tai = null;
+  const taiHet = () => tai ||= Promise.all([Promise.all(['pl-san.jpg', 'pl-dinh.png', 'logo-trang.png', 'vp-logo.png'].map(anh)), css('ban-do').then(() => css('van-phong')).then(() => css('phong-lap-trinh')), ...TEP.map(js)]).then(([[san, dinh, logo, nd]]) => { window.PL.ANH = window.VP.logoRieng({ san, dinh, logo, nd }); }).catch(e => { tai = null; throw e; });
+  const BUOC_CHU = { doc: 'Đang đọc', viet: 'Đang viết', kiem: 'Đang kiểm', day: 'Đang gửi lên', soat: 'Đang soát', loi: 'Đang hỏng', cho: 'Đang chờ' };
+  const MUC = { do: 'do', vang: 'vang', '': '' };
+
+  const bang = d => html`<div class="bang the pl-bang"><table><thead><tr><th>Agent</th><th>Việc chính</th><th>Nhận vào</th><th>Trả ra</th><th>Đang giữ</th></tr></thead><tbody>${d.vai.map(v => html`<tr>
+    <td class="dau-the"><button type="button" class="pl-ten" data-vai="${v.ma}"><i class="pl-so b${v.buoc[0] || 0}">${v.so || 'T'}</i><b>${v.ten}</b></button></td><td data-nhan="Việc chính" class="ca-dong">${v.viec}</td><td data-nhan="Nhận vào">${v.nhan}</td><td data-nhan="Trả ra">${v.tra}</td>
+    <td class="goc-the">${v.nay.dang ? html`<span class="tt tot">${v.nay.dang} việc</span>` : v.nay.hong ? html`<span class="tt xau">${v.nay.hong} hỏng</span>` : v.nay.cho ? html`<span class="tt chu-y">${v.nay.cho} chờ</span>` : html`<span class="mo">Sẵn sàng</span>`}</td></tr>`)}</tbody></table></div>`;
+  const nghen = d => d.nghen.length ? html`<ul class="pl-nghen">${d.nghen.map(n => html`<li><a href="${n.dich}" class="${MUC[n.muc]}"><b>${n.chu}</b><span>${n.cach}</span></a></li>`)}</ul>` : html`<p class="mo">Không có chỗ nào đang kẹt.</p>`;
+  const o7 = (ten, v) => html`<div><dt>${ten}</dt><dd class="so">${v == null ? 'Chưa có' : fmt.so(v)}</dd></div>`;
+
+  App.page('phong-lap-trinh', {
+    ten: 'Phòng Lập Trình', icon: 'may',
+    async render(el, q) {
+      let d = await api._goi(URL_), hen = 0, S = null, song = false;
+      ve(el, html`<div class="dau"><div><h1>Phòng Lập Trình</h1><p data-luc></p></div><a class="nut chinh" href="#so-yeu-cau?tab=duyet">${icon('chep')}<span>Giao việc cho đội</span></a></div>
+        <div data-san><div class="khung-cho" style="height:min(70vh,620px)"></div></div>
+        <div class="pl-hai"><section class="khoi"><div class="khoi-dau"><h2>Đang kẹt ở đâu, gỡ thế nào</h2></div><div data-nghen></div></section>
+        <section class="khoi"><div class="khoi-dau"><h2>7 ngày qua</h2></div><dl class="pl-7" data-bay></dl></section></div>
+        <section class="khoi"><div class="khoi-dau"><h2>Việc của từng agent</h2></div><div data-bang></div></section>`);
+      const ve_ = () => { $('[data-luc]', el).textContent = d.bao_luc ? d.cu ? `Đội báo việc lần cuối ${fmt.gio(d.bao_luc)}` : 'Đội đang báo việc về' : 'Đội chưa báo việc về đây'; ve($('[data-nghen]', el), nghen(d)); ve($('[data-bay]', el), html`${o7('Lượt kiểm đạt', d.bay_ngay.dat)}${o7('Lượt kiểm hỏng', d.bay_ngay.hong)}${o7('Phần đã ghép', d.bay_ngay.ghep)}${o7('Bản đã lên', d.bay_ngay.ban)}`); ve($('[data-bang]', el), bang(d)); S?.dat(d); };
+      const don = () => { clearTimeout(hen); document.removeEventListener('visibilitychange', hoi); };
+      const hoi = async () => { clearTimeout(hen); if (song && !el.isConnected) return don(); if (document.hidden) return; try { d = await api._goi(URL_); ve_(); } catch (e) { if (e.ma === 401 || e.ma === 403) return don(); } hen = setTimeout(hoi, NHIP); };
+      ve_(); hen = setTimeout(() => { song = true; hoi(); }, NHIP); document.addEventListener('visibilitychange', hoi);
+      on(el, 'click', '[data-vai]', b => { if (S) { S.mo(b.dataset.vai); $('[data-san]', el).scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+      const cho = $('[data-san]', el);
+      /* Không chờ phần 3D: bảng việc hiện trước, phòng 3D hiện khi tải xong */
+      taiHet().then(() => { if (!cho.isConnected && song) return; S = window.PL.san(cho, d, { BUOC_CHU, che: q.xem }); return S.mo3d; }).catch(e => { ve(cho, html`<p class="nhac vang">${icon('canh')}<span>${e.message}</span></p>`); S = null; });
+    },
+  });
+})();
