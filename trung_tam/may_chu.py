@@ -424,7 +424,8 @@ class H(BaseHTTPRequestHandler):
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
         x.sau, x.khoa = self.sau, self.headers.get('Authorization') or ''
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
-        with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, data) as lan:
+        # Phiếu hỏi thăm: nơi chống ghi trùng nhớ ai gửi kèm dấu băm nội dung, chỉ có 125 cách chấm nên dò ra được điểm. Đường này không đưa nội dung vào
+        with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, b'' if d == '/tt/api/hoi-tham/gui' else data) as lan:
             if lan.kq is not None:
                 return self.tra(200, lan.kq)
             kq = r[0](x)

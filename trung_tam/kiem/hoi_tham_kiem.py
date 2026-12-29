@@ -117,6 +117,7 @@ with May(0) as m:
     kt('Mặc định tắt: ai hỏi cũng chỉ biết là tắt', all(n.get(T)[1] == {'bat': False} for n in ng.values()) and a.get('/tt/api/trang-toi')[1]['hoi_tham'] is False)
     kt('Đang tắt: không mở đợt, không gửi được', [gd.post(T + '/mo')[0], gui('a')[0]] == [400, 400])
     kt('Chỉ Chủ hệ thống bật được', [ng[t].post(T + '/bat', {'bat': True})[0] for t in ('a', 'hr', 'gd')] == [403] * 3 and chu.post(T + '/bat', {'bat': 'x'})[0] == 400 and chu.post(T + '/bat', {'bat': True})[0] == 200)
+    kt('Bật rồi thì lãnh đạo thấy loại thông báo này ở Cách nhận, tự tắt được; nhân viên không thấy', ['hoi_tham' in {i['loai'] for i in ng[t].get('/tt/api/tb/cach')[1]['ds']} for t in ('chu', 'gd', 'a', 'hr')] == [True, True, False, False])
     kt('Chưa có đợt thì không gửi được', gui('a')[0] == 400)
     kt('Nhân viên, nhân sự không mở được đợt, không đọc được góp ý, không đăng việc', [ng[t].goi(*g)[0] for t in ('a', 'hr') for g in (('POST', T + '/mo'), ('GET', T + '/gop-y?dot=1'), ('POST', T + '/viec', {'dot': 1, 'viec': 'x' * 20}))] == [403] * 6)
     kt('Giám đốc mở được đợt, mở hai lần thì không', [gd.post(T + '/mo')[0], chu.post(T + '/mo')[0]] == [200, 400])
@@ -151,7 +152,8 @@ with May(0) as m:
     kt('Tệp tạm không để lại WAL, tệp phụ', [t for t in cac_tep(m) if 'hoi-tham' in t] == [os.path.join('trung-tam', 'hoi-tham.tam')])
     kt('crm.db vẫn không đổi dòng nào', bang(m) == truoc)
     kt('Gửi lần hai bị chặn khi đã ghi lô', gui('b')[0] == 409)
-    gui('la', (4, 4, 4))
+    lan = lambda diem: ng['la'].goi('POST', T + '/gui', {'diem': diem, 'gop_y': chu_ky('la', 1)}, {'X-Lan': 'kiemlan12345'})[0]  # noqa: E731 - mã lượt như trình duyệt gửi
+    kt('Bộ nhớ chống ghi trùng không giữ dấu nội dung phiếu: cùng mã lượt, điểm khác vẫn là lượt cũ', [lan([4, 4, 4]), lan([1, 1, 1])] == [200, 200])
     kt('Người thứ sáu chờ lô sau, không ghi lẻ một mình', dem_tam(m)[0] == 5 and co_chu(m, chu_ky('la', 1)) == [])
 
     # ---------- Nhật ký, số đo, Sổ lỗi ----------
