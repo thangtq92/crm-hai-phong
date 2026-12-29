@@ -47,6 +47,17 @@ with May(8751) as m:
     kt('khóa đúng không gửi được lệnh ghi', [ma(hpy, d, method='POST') for d in (YC, ANH, '/tt/api/so-yeu-cau/khoa', '/tt/api/so-yeu-cau/duyet')] == [403] * 4)
     kt('khóa báo tiến độ và khóa phiên Trợ lý không có lối riêng', [ma('hpn_' + 'a' * 43, '/tt/api/phong-claude/nhip', method='POST'), ma('hpa_' + 'a' * 43, '/vinalift/api/dv/tc/tu-xa')] == [403] * 2)
     kt('chặn tay một địa chỉ thì khóa đúng cũng không vào', q.post('/tt/api/cua-vao/them', {'loai': 'cam', 'dai': XA, 'ngay': 7, 'ghi': 'thử', 'chac': True})[0] == 200 and ma(hpy, YC) == 403 and ma(hpy, YC, '45.9.8.8') == 200)
+    n = c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Được dùng từ ngoài Việt Nam%'").fetchone()[0]
+    ma(hpy, YC, '45.9.8.8')
+    kt('dùng khóa từ ngoài nước có ghi nhật ký, mỗi nơi mỗi ngày một dòng', n == 3 == c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Được dùng từ ngoài Việt Nam%'").fetchone()[0], n)
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(90000,'tay:x','tay','Đã xóa','xoa','2026-12-29T07:00:00')")  # mã nhỏ có thể trùng việc sổ đã ghi xong
+    i = q.post('/tt/api/so-yeu-cau/muc', {'viec': 'them', 'hoi': 'Gọi 0912 345 678, thu a.b@vi-du.vn, mật khẩu: Bia123, sửa 2 bảng ngày 29/12/2026', 'uu': 1, 'tt': 'hang'})[1]['id']
+    d = Cloud(m.cong, hpy, '45.9.8.8').get(YC)[1]['ds']
+    kt('câu gửi ra ngoài đã che số điện thoại, email, mật khẩu, giữ chữ khác', [v['hoi'] for v in d] == ['Gọi [số điện thoại], thu [email], mật khẩu: [đã che] sửa 2 bảng ngày 29/12/2026'], (i, d))
+    cu = c.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_tu_xa'").fetchone()[0]
+    c.execute("UPDATE rieng SET gia_tri='{hong' WHERE khoa='yc_tu_xa'")
+    kt('ô khóa hỏng thì coi như chưa có khóa', ma(hpy, YC, '45.9.8.8') == 403)
+    c.execute("UPDATE rieng SET gia_tri=? WHERE khoa='yc_tu_xa'", (cu,))
     c.execute("UPDATE rieng SET gia_tri=json_set(gia_tri,'$.het','2026-01-01T00:00:00') WHERE khoa='xem_tu_xa'")
     kt('khóa hết hạn thì đóng lại', ma(hpx, LOI, '45.9.8.8') == 403)
     kt('bỏ khóa là đóng ngay', q.post('/tt/api/so-yeu-cau/khoa', {'viec': 'bo', 'mat_khau': m.mk})[0] == 200 and ma(hpy, YC, '45.9.8.8') == 403)

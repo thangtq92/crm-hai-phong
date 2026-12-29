@@ -26,7 +26,11 @@ class Khoa:
 
     def doc(self):
         r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (self.o,)).fetchone()
-        return json.loads(r[0]) if r else {}
+        try:
+            k = json.loads(r[0]) if r else {}
+        except ValueError:  # ô hỏng thì coi như chưa có khóa
+            return {}
+        return k if isinstance(k, dict) and {'bam', 'het'} <= k.keys() else {}
 
     def _luu(self, d, k):
         if k:
@@ -72,6 +76,8 @@ class Khoa:
             raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
         _chan.qua(self.o, 'dung', [(60, self.moi_phut, 'Gọi nhanh quá, chờ một phút rồi gọi tiếp')])
         self._danh_dau_dung()
+        if cua_vao.la_ngoai(x.ip) and cua_vao._lan_dau(f'{self.o}:{cua_vao.mang(x.ip)}:{nen.hom_nay()}'):  # mỗi nơi mỗi ngày một dòng, để thấy khi khóa bị dùng từ nơi lạ
+            nhat_ky(None, self.ten, f'Được dùng từ ngoài Việt Nam, địa chỉ {x.ip}')
 
     def loi_doc(self, *duong):
         """Khai các đường GET chỉ đọc mà đúng khóa này thì cửa vào cho qua, kể cả từ máy cloud ở nước ngoài. Không khai đường ghi. Chủ dự án duyệt 29/12/2026."""
