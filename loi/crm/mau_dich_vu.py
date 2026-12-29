@@ -1,6 +1,7 @@
 """Bộ dữ liệu mẫu cho dự án Dịch vụ: người mẫu, hạng mục ở mọi bước kèm lịch sử duyệt, kho tri thức. Gọi qua Trung tâm lúc tạo dự án.
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
+from . import dv_bc_nguoi, dv_bct_thang, dv_ket_qua, dv_sx, dv_tl_kt  # noqa: F401 - khai các bảng mà xoa() phải dọn
 from . import mau_dv_hd, mau_dv_hs, mau_dv_ky, mau_dv_mkt, mau_dv_nl, mau_dv_ph, media_bo_mau, nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
@@ -91,6 +92,8 @@ def xoa(db):
         dv._ghi(db, i, dict(bo=1, mau=0))
     db.execute('DELETE FROM dv_muc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_buoc WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
+    db.execute('DELETE FROM dv_kq WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
+    db.execute('UPDATE dv_sx SET hm_id=NULL WHERE hm_id IN(SELECT id FROM dv_hm WHERE mau=1)')
     db.execute('DELETE FROM dv_hm WHERE mau=1')
     db.execute('UPDATE dv_hm SET truoc_id=NULL WHERE truoc_id IS NOT NULL AND truoc_id NOT IN(SELECT id FROM dv_hm WHERE bo=0)')
     db.execute('DELETE FROM dv_tri WHERE mau=1')
@@ -98,6 +101,8 @@ def xoa(db):
     db.execute('UPDATE dv_gd SET mau=0 WHERE mau=1')
     nv = '(SELECT id FROM users WHERE mau=1)'
     db.execute(f'DELETE FROM dv_bc_ghi WHERE user_id IN {nv}')
-    for bang, cot in (('dv_hm', 'lam_id'), ('dv_hm', 'duyet_id'), ('dv_hm', 'boi'), ('dv_buoc', 'user_id'), ('dv_tri', 'boi'), ('dv_bh', 'viet_id'), ('dv_bh', 'duyet_id'), ('dv_bh', 'doi_id'), ('dv_bct', 'sua_boi'), ('dv_bct_ban', 'duyet_id'), ('dv_bct_gui', 'boi'), ('dv_tl_kt', 'boi')):
+    db.execute(f"DELETE FROM dv_ph WHERE loai<>'dt' AND ai IN {nv}")
+    for bang, cot in (('dv_hm', 'lam_id'), ('dv_hm', 'duyet_id'), ('dv_hm', 'boi'), ('dv_buoc', 'user_id'), ('dv_tri', 'boi'), ('dv_bh', 'viet_id'), ('dv_bh', 'duyet_id'), ('dv_bh', 'doi_id'), ('dv_bct', 'sua_boi'), ('dv_bct_ban', 'duyet_id'), ('dv_bct_gui', 'boi'), ('dv_tl_kt', 'boi'), ('dv_hm', 'duyet2_id'), ('dv_hm', 'duyet3_id'),
+                      ('dv_kq', 'boi'), ('dv_sx', 'lam_id'), ('dv_sx', 'lam2_id'), ('dv_sx', 'dang_id'), ('dv_sx', 'duyet_id'), ('dv_sx', 'boi')):
         db.execute(f'UPDATE {bang} SET {cot}=NULL WHERE {cot} IN {nv}')
     return so

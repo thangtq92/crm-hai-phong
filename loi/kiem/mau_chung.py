@@ -12,7 +12,7 @@ MA = r"""import sys, json; sys.path.insert(0, sys.argv[1])
 import datetime as dt
 from crm import core, du_an, mau_kho, noi_bo, rules
 if du_an.DV:
-    from crm import dich_vu
+    from crm import dich_vu, mau_dich_vu  # máy chủ nạp hết từ đầu, ở đây nạp tay cho đủ bảng
 else:
     from crm import marketing
 kq, nay = {}, core.hom_nay()

@@ -81,7 +81,7 @@
   "nhom": "tinh_nang",
   "tt": "cho_ban",
   "hoi": "Tôi thêm 1 số ý trong link .doc bạn check qua lại",
-  "ket_qua": "Thêm: 7 hạng mục của VINALIFT, case study, video, sale kit, tư liệu xem theo ngành, nhiều người cùng làm một hạng mục, báo vướng chọn người nhận thông báo, trả lời ngay trong trao đổi. Chưa gộp, chưa lên trang chính.",
+  "ket_qua": "Thêm: case study, video, sale kit, tư liệu xem theo ngành, nhiều người cùng làm một hạng mục, báo vướng chọn người nhận thông báo, trả lời ngay trong trao đổi. Chưa gộp, chưa lên trang chính. Bộ 7 hạng mục tách ra, thêm ở nút Danh mục.",
   "loai_vd": "cho",
   "van_de": "Bản này đổi khai báo nhóm hạng mục của dự án nên phải hỏi riêng trước khi đưa lên. Trọn bộ trên Windows chưa chạy.",
   "giai_phap": "Chủ dự án duyệt thì chạy trọn bộ trên Windows rồi đưa lên.",
@@ -89,6 +89,39 @@
    {
     "ten": "Viết xong trên nhánh riêng",
     "luc": "2026-12-29T11:59"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "tham_chieu": [
+   {
+    "ten": "Ghi chú Kế hoạch, check với hợp đồng",
+    "link": "https://docs.google.com/document/d/1yn5ElE2aTCfLo4yPGcOM-BqR1uwplZbtGyx2JEn5H1M/edit"
+   }
+  ],
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-dua-len",
+  "luc": "2026-12-29T11:59",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Không cần test tấn công luôn, để cuối ngày chạy sau. Tăng tốc lên tôi đang cần gấp để làm. Chọn Đưa lên ngay.",
+  "ket_qua": "Gộp vào bản chính, bản 3.99, chờ máy chủ lấy.",
+  "loai_vd": "cho",
+  "van_de": "Bộ 7 hạng mục mới đổi khai báo dự án, đường tự lên của máy chủ không nhận nên để lại.",
+  "giai_phap": "Thêm 7 hạng mục ở nút Danh mục, cuối ngày chạy thử tấn công.",
+  "tien_trinh": [
+   {
+    "ten": "Gộp vào bản chính",
+    "luc": "2026-12-29T12:07"
    },
    {
     "ten": "Lên Golive",

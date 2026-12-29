@@ -1,6 +1,6 @@
 ---
 ten: Xem hàng đi đâu, tỉnh nào hay hoàn
-hoi: Tỉnh nào mang về nhiều tiền, tỉnh nào hay hoàn hàng?
+hoi: Xem báo cáo bản đồ ở đâu, tỉnh nào mang về nhiều tiền, tỉnh nào hay hoàn hàng?
 tom: Bản đồ cho thấy tiền thu, tỷ lệ hoàn và thời gian giao của từng tỉnh. Cần số chính xác thì mở Bảng số.
 ai: quanly, giam_doc, truong_nhom
 man: ban-do

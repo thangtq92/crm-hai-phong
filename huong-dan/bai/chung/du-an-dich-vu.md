@@ -192,11 +192,11 @@ lui | Mũi tên | Xem tuần trước.
 chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải duyệt xong mới chép được.
 :::
 
-## Báo cáo ngày, tuần của từng người
+## Công việc ngày, tuần của từng người
 
 Màn Báo cáo công việc tự gom việc đã xong, đã gửi duyệt, đang làm, trễ và kế hoạch kỳ sau của từng người. Mỗi người viết thêm nhận xét rồi bấm [[Lưu nhận xét]]. Nhân viên chỉ thấy phần của mình.
 
-### Báo cáo tháng gửi khách
+### Bản tháng gửi khách
 
 Ở Báo cáo tuần có thêm bản tháng, chia sẵn theo tuần. Soạn, sửa, người khác duyệt như bản tuần. Bản tuần soạn sau khi đã có bản tháng thì trích từ bản tháng. Bấm [[Danh sách nhận]] để nhập người nhận thư. Duyệt xong bấm [[Mở thư soạn sẵn]], xem lại rồi tự gửi, sau đó bấm [[Ghi là đã gửi]]. CRM không tự gửi thư.
 
