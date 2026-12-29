@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
 
-from . import nen, so_yeu_cau as S, yc_anh as A
+from . import nen, so_yeu_cau as S, yc_anh as A, yc_ls_ghi as G
 from .nen import Loi, bay_gio, ghi, nhat_ky, one, route, rows, so_nguyen
 
 TAI_LIEU = 'https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM'
@@ -37,6 +37,7 @@ CREATE INDEX IF NOT EXISTS yc_tt ON yc_muc(tt, id);""")
         if cot not in co:  # dữ liệu tạo từ bản trước
             nen.db().execute(f'ALTER TABLE yc_muc ADD COLUMN {cot} {kieu}')
     A.khoi_tao()
+    G.khoi_tao()
 
 
 # ---------- Lấy từ tài liệu ----------
@@ -184,7 +185,7 @@ def danh_sach(tt, trang, moi, mot=None):
 
 
 def _cac_muc(d, ids):
-    ds = rows(d.execute('SELECT id,khoa,hoi,tt,uu FROM yc_muc WHERE tt<>\'xoa\' AND id IN(SELECT value FROM json_each(?)) ORDER BY uu,doi,id', (json.dumps(ids),)))
+    ds = rows(d.execute('SELECT id,khoa,nguon,hoi,tt,uu FROM yc_muc WHERE tt<>\'xoa\' AND id IN(SELECT value FROM json_each(?)) ORDER BY uu,doi,id', (json.dumps(ids),)))
     if len(ds) != len(ids):
         raise Loi('Danh sách vừa đổi. Tải lại rồi chọn lại')
     return ds
@@ -192,8 +193,9 @@ def _cac_muc(d, ids):
 
 def dat(uid, ids, tt):
     with ghi() as d:
-        ds = _cac_muc(d, ids)
-        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='' WHERE id IN(SELECT value FROM json_each(?))", (tt, bay_gio(), uid, json.dumps(ids)))
+        ds, luc = _cac_muc(d, ids), bay_gio()
+        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='' WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, json.dumps(ids)))
+        G.ghi_doi(d, ds, tt, uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f'{TT[tt]}: ' + ', '.join(ma(r['id']) for r in ds))
     return {'so': len(ds)}
 
@@ -216,6 +218,7 @@ def gui(u, ids):
         if any(r['tt'] not in ('hang', 'gui') for r in ds):
             raise Loi('Có mục chưa duyệt. Duyệt trước rồi mới gọi Claude')
         d.execute("UPDATE yc_muc SET tt='gui',gui=? WHERE id IN(SELECT value FROM json_each(?))", (luc, json.dumps(ids)))
+        G.ghi_doi(d, ds, 'gui', u['id'], luc)
         nhat_ky(u['id'], 'Sổ yêu cầu', 'Lấy lệnh gửi Claude: ' + ', '.join(ma(r['id']) for r in ds))
     anh = A.cua([r['khoa'] for r in ds])
     return {'chu': lenh([{**r, 'anh': len(anh.get(r['khoa'], []))} for r in ds], u['ten'], luc), 'so': len(ds)}
