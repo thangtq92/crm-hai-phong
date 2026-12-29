@@ -118,6 +118,7 @@ bo_kiem += [(f'Trợ lý: {t}', B, rf'trung_tam\kiem\{f}_kiem.py', [], 0) for f,
 bo_kiem.append(('Báo cáo sáng', B, r'trung_tam\kiem\bao_cao_sang_kiem.py', [], 0))
 bo_kiem.append(('Bố trí như máy chủ: mã và dự án để riêng', B, r'trung_tam\kiem\goi_rieng_kiem.py', [], 0))
 bo_kiem.append(('Kết nối và khóa: đổi khóa từ Trung tâm', B, r'trung_tam\kiem\khoa_ket_noi_kiem.py', [], 0))
+bo_kiem.append(('Không lộ khóa trong kho mã', B, r'trung_tam\kiem\lo_khoa_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khởi tạo, tách dữ liệu, gói', B, r'trung_tam\kiem\khach_thue_kiem.py', [], 0))
 bo_kiem.append(('Khách thuê: khách mẫu, lọc danh sách, gợi ý theo ngành', B, r'trung_tam\kiem\khach_mau_kiem.py', [], 0))
 bo_kiem.append(('Báo sớm, tự mở lại khi hỏng', B, r'trung_tam\kiem\bao_som_kiem.py', [], 0))

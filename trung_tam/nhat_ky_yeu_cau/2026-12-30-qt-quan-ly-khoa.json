@@ -10,7 +10,7 @@
   "nhom": "cong_cu",
   "tt": "dang",
   "hoi": "Cần một màn riêng quản lý API, token, mã khóa của các loại kết nối vào hệ thống, có hướng dẫn đầy đủ, trực quan, dễ dùng. Cấu trúc lại mã cả dự án để gọi khóa tập trung ở đây. Thông số máy chủ đưa ra cấu hình, không để thẳng trong mã. Liên tục kiểm lại lỗi bảo mật. Xong thì đẩy lên Git và Golive.",
-  "ket_qua": "Đã làm màn Kết nối và khóa: xem, thử, đổi, bỏ khóa của mọi dự án ở một chỗ, có hướng dẫn từng bước. Đã thêm mục thông số phần mềm và phần tự canh tệp khóa mỗi phút. Chưa làm: hỏi mật khẩu ở màn khóa của từng dự án, gộp phần đưa địa chỉ máy chủ ra khỏi mã.",
+  "ket_qua": "Đã làm màn Kết nối và khóa: xem, thử, đổi, bỏ khóa của mọi dự án ở một chỗ, có hướng dẫn từng bước. Đã thêm mục thông số phần mềm, phần tự canh tệp khóa mỗi phút, quét lộ khóa trong kho mã và lượt thử tấn công mỗi đêm trên GitHub. Chưa làm: hỏi mật khẩu ở màn khóa của từng dự án, gộp phần đưa địa chỉ máy chủ ra khỏi mã, cài lại danh sách phần luôn phải chờ duyệt trên máy chủ.",
   "van_de": "Khóa nằm rải nhiều nơi, mỗi loại một màn. Vào được máy Chủ đang mở là chuyển được bản sao dữ liệu sang Drive khác mà không hỏi mật khẩu. Đọc tệp khóa lỗi đúng lúc lưu thì mất các khóa khác. Địa chỉ máy chủ viết thẳng trong mã.",
   "loai_vd": "loi",
   "giai_phap": "Vá lỗ nặng trước rồi mới làm màn. Đổi nơi giữ bản sao phải nhập lại mật khẩu và báo mọi Chủ. Một kho khóa chung, đọc hỏng thì không ghi đè.",
