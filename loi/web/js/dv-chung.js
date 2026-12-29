@@ -105,7 +105,7 @@ const Dv = (() => {
     if (h && h.truoc_id && h.truoc_ten && !c.mo.some(m => m.id === h.truoc_id)) c.mo.unshift({ id: h.truoc_id, ten: h.truoc_ten });
     if (h?.dk && !c.dk.some(m => m.id === h.dk_id)) c.dk.unshift(h.dk);
     if (h && h.cd_id && h.cd && !c.cd.some(m => m.id === h.cd_id)) c.cd.unshift({ id: h.cd_id, ten: h.cd });
-    const maGui = maMoi(), x = h || { khach_duyet: 1, lam_ngoai: App.meta.du_an.dich_vu.doi_lam, ...dat }, nhom = [...new Set([...App.meta.du_an.dich_vu.nhom, ...c.nhom])];
+    const maGui = maMoi(), x = h || { khach_duyet: 1, lam_ngoai: App.meta.du_an.dich_vu.doi_lam, ...dat }, nhom = [...new Set([...c.danh_muc, ...c.nhom])];
     const nguoi = App.meta.users.filter(u => u.active || u.id === x.lam_id), duyet = nguoi.filter(u => c.nguoi_duyet.includes(u.id) || u.id === x.duyet_id);
     const cha = c.cha.filter(m => m.id !== x.id); if (x.cha && !cha.some(m => m.id === x.cha.id)) cha.unshift(x.cha);
     const chiaDuoc = App.co('dt_moi'), nguoiK = (viec, cu, ten) => { const ds = c.dt.filter(p => p[viec] || p.id === cu); if (cu && !ds.some(p => p.id === cu)) ds.unshift({ id: cu, ten }); return ds.map(p => [p.id, p.chuc ? `${p.ten}, ${p.chuc}` : p.ten]); };

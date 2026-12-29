@@ -1,5 +1,5 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_ht, dv_mkt, dv_suc, dv_vai
+from . import dich_vu as dv, dv_danh_muc, dv_ht, dv_mkt, dv_suc, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
@@ -131,7 +131,7 @@ def mot(x):
 @route('GET', '/api/dv/chon', quyen='hm_giao')
 def chon(x):
     """Dữ liệu cho hộp thêm, sửa hạng mục."""
-    return dv_ht.chon_hm(x.db, x.co('hop-dong')) | {'cha': dv_vai.lam_cha(x.db), 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)), 'mo': rows(x.db.execute('SELECT id,ten FROM dv_hm WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 300')),
+    return dv_ht.chon_hm(x.db, x.co('hop-dong')) | {'danh_muc': [d['ten'] for d in dv_danh_muc.doc(x.db)], 'cha': dv_vai.lam_cha(x.db), 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)), 'mo': rows(x.db.execute('SELECT id,ten FROM dv_hm WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 300')),
             'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 200')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 

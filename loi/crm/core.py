@@ -398,7 +398,7 @@ def mo_db(duong_dan):
     os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
     from . import san_so
     if du_an.DV:
-        from . import dich_vu
+        from . import dich_vu, dv_danh_muc
     from . import media, tu_lam  # noqa: F401  khai bảng phòng Media, việc CRM làm thay
     san_so.nap()  # trước khi đọc SCHEMA: các phần này khai thêm bảng
     c = _noi(duong_dan)
@@ -436,6 +436,7 @@ def mo_db(duong_dan):
     marketing.tao_san(c)
     if du_an.DV:
         dich_vu.tao_san(c)
+        dv_danh_muc.tao_san(c)
     if hasattr(m, 'nang_cap'):
         m.nang_cap(c)
     san_so.mo(c)

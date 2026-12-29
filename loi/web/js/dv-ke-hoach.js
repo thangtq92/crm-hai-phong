@@ -3,7 +3,7 @@
    Bộ lọc và cách gom được nhớ trên máy của từng người (dv-loc, dv-gom); mở bằng đường dẫn có sẵn bộ lọc thì không ghi đè phần đã nhớ. */
 (() => {
   const TRONG = { q: '', gd: '', tt: '', lam: '', nhom: '', uu: '', cd: '', ben: '', dk: '', trang: 1 }, L = { ...TRONG }, KHOA = ['gd', 'tt', 'lam', 'nhom', 'uu', 'cd', 'ben', 'dk'], CHON = new Set();
-  const XEM = [['ds', 'Danh sách'], ['bang', 'Bảng việc'], ['tg', 'Dòng thời gian'], ['lich', 'Lịch']];
+  const XEM = [['ds', 'Danh sách'], ['bang', 'Bảng việc'], ['tg', 'Dòng thời gian'], ['lich', 'Lịch'], ['ky', 'Theo kỳ']];
   const GOM = () => [['1', 'Giai đoạn'], ['nguoi', 'Người làm'], ['ben', 'Bên làm'], ['nhom', 'Loại'], ['cha', 'Việc cha'], ...(App.co('hop-dong') ? [['dk', 'Điều khoản']] : []), ['0', 'Không gom']];
   const tenGom = (g, gom, gd) => ({ 1: () => g.id ? gd.find(x => x.id === g.id)?.ten : 'Chưa xếp giai đoạn', nguoi: () => g.id === '0' ? 'Chưa giao' : g.id === 'n' ? 'Đội ngoài công ty' : g.id[0] === 'u' ? App.tenNV(+g.id.slice(1)) : `${g.ten || Dv.khach()}, phía khách`,
     ben: () => g.id === 'khach' ? `Phía ${Dv.khach()} làm` : 'Hải Phong làm', nhom: () => g.id === '0' ? 'Chưa xếp loại' : g.ten, cha: () => g.id ? g.ten || 'Việc cha đã bỏ' : 'Không thuộc việc cha nào', dk: () => g.id ? g.ten || 'Điều khoản đã bỏ' : 'Chưa gắn điều khoản' })[gom]();
@@ -17,12 +17,12 @@
       daNho = true;
       let xem = XEM.some(x => x[0] === q.xem) ? q.xem : KHOA.some(k => k in q) ? 'ds' : nho.lay('dv-xem') || 'ds';
       let d, moi = soDong(), luot = 0, thang = homNay().slice(0, 7), gom = GOM().some(g => g[0] === nho.lay('dv-gom')) ? nho.lay('dv-gom') : '1', gap = docGap(gom); const chonGom = () => html`<label class="dv-gom"><span>Gom theo</span>${chon('gom', GOM(), gom)}</label>`, dt = dienThoai(), giao = App.co('hm_giao');
-      ve(el, html`<div class="dau"><h1>Kế hoạch và hạng mục</h1>${giao ? html`<div class="nhom-nut">${App.duocVao('chien-dich') ? html`<button type="button" class="nut" data-mau>${icon('chep')}Dùng mẫu</button>` : ''}<button type="button" class="nut" data-nhap>${icon('len')}Nhập bảng cũ</button><button type="button" class="nut" data-gd>${icon('lich')}Giai đoạn</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm hạng mục</button></div>` : ''}</div>
+      ve(el, html`<div class="dau"><h1>Kế hoạch và hạng mục</h1>${giao ? html`<div class="nhom-nut">${App.duocVao('chien-dich') ? html`<button type="button" class="nut" data-mau>${icon('chep')}Dùng mẫu</button>` : ''}<button type="button" class="nut" data-nhap>${icon('len')}Nhập bảng cũ</button><button type="button" class="nut" data-gd>${icon('lich')}Giai đoạn</button><button type="button" class="nut" data-dm>${icon('hop')}Danh mục</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm hạng mục</button></div>` : ''}</div>
         <div class="tab gach dv-kh-tab" role="group" aria-label="Cách xem">${XEM.map(([k, t]) => html`<button type="button" data-xem="${k}" aria-pressed="${String(k === xem)}">${t}</button>`)}${dt ? '' : chonGom()}</div><div class="dv-tt-dau" data-tt></div><div class="loc dv-loc"><input type="search" name="q" value="${L.q}" placeholder="Tìm hạng mục" aria-label="Tìm hạng mục" enterkeyhint="search"><span data-chon></span>${dt ? chonGom() : ''}</div><div data-bang></div><div class="dv-noi" data-thanh></div>`);
       const bang = $('[data-bang]', el);
       const tai = async () => {
         const l = ++luot, { q: tu, ...con } = L, loc = { ...con, ...(tu ? { q: tu } : {}) };
-        const [kq, khac] = await App.nap(bang, () => Promise.all([api.get('/api/dv/hm', { ...loc, moi_trang: xem === 'ds' ? moi : 1, ...(gom !== '0' && xem === 'ds' ? { gom, ...(gap.size ? { gap: noiGap(gap, gom) } : {}) } : {}) }), xem === 'ds' ? null : api.get('/api/dv/' + { bang: 'bang', tg: 'thoi-gian', lich: 'lich-viec' }[xem], xem === 'lich' ? { ...loc, thang } : loc)]));
+        const [kq, khac] = await App.nap(bang, () => Promise.all([api.get('/api/dv/hm', { ...loc, moi_trang: xem === 'ds' ? moi : 1, ...(gom !== '0' && xem === 'ds' ? { gom, ...(gap.size ? { gap: noiGap(gap, gom) } : {}) } : {}) }), xem === 'ds' ? null : api.get('/api/dv/' + { bang: 'bang', tg: 'thoi-gian', lich: 'lich-viec', ky: 'ke-ky' }[xem], xem === 'lich' ? { ...loc, thang } : xem === 'ky' ? { ...loc, ...DvXem.kyLoc() } : loc)]));
         if (l !== luot) return;
         d = kq;
         const s = d.so, tt = [['', 'Tất cả', s.tong, 'cot', 'xanh'], ['chua', 'Chưa bắt đầu', s.chua, 'nguoi', 'xam'], ['dang', 'Đang làm', s.lam - s.chua, 'viec', 'troi'], ['1', 'Chờ Hải Phong', s.hp, 'dong_ho', 'cam'], ['2', `Chờ ${Dv.khach()}`, s.khach, 'khach', 'tim'], ['3', 'Xong', s.xong, 'xong', 'la'], ['tre', 'Trễ hạn', s.tre, 'canh', s.tre ? 'do' : 'xam'], ...(s.khach_tre || L.tt === 'khach_tre' ? [['khach_tre', 'Khách trễ hạn', s.khach_tre, 'dong_ho', 'cam']] : []), ...(s.vuong || L.tt === 'vuong' ? [['vuong', 'Đang vướng', s.vuong, 'canh', 'cam']] : []), ...(s.hoan || L.tt === 'hoan' ? [['hoan', 'Đang hoãn', s.hoan, 'dong_ho', 'xam']] : []), ...(s.khong_han || L.tt === 'khong_han' ? [['khong_han', 'Chưa có hạn', s.khong_han, 'lich', 'xam']] : []), ...(L.tt === 'mo' ? [['mo', 'Còn mở', s.tong - s.xong, 'viec', 'troi']] : [])];
@@ -55,6 +55,7 @@
       on(el, 'change', '[name=gom]', s => { gom = s.value; gap = docGap(gom); nho.dat('dv-gom', gom); dat({}); });
       on(el, 'click', '[data-gap]', b => { const i = b.dataset.gap; gap[gap.has(i) ? 'delete' : 'add'](i); nho.dat(gom === '1' ? 'dv-gap' : 'dv-gap-' + gom, [...gap].join(gom === '1' ? ',' : '|')); dat({}); });
       on(el, 'click', '[data-mau]', () => App.keMau());
+      on(el, 'click', '[data-dm]', () => App.danhMuc());
       on(el, 'click', '[data-nhap]', () => App.nhapBang('hm'));
       on(el, 'click', '[data-them]', () => Dv.sua(null, undefined, L.gd > 0 ? { gd_id: +L.gd } : {}));
       on(el, 'click', '[data-gd]', () => giaiDoan(d.gd));
