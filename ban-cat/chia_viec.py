@@ -5,7 +5,6 @@
   thêm --json để lấy bảng cho máy đọc
 Bảng là gợi ý: tệp đoán theo chữ trong câu nên có lúc sai. Trưởng dự án đọc lại trước khi gọi agent.
 Mã thoát: 0 có bảng, 2 gọi sai hoặc tệp không đúng dạng."""
-import glob
 import json
 import os
 import sys
@@ -13,17 +12,7 @@ import sys
 GOC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, GOC)
 from trung_tam import pl_chia as C, pl_dau_vao as V  # noqa: E402
-
-TEP = ('loi/web/js/*.js', 'loi/*.py', 'loi/crm/**/*.py', 'trung_tam/*.py', 'trung_tam/web/js/*.js', 'du_an/*/*.py')
-BO = {'man_hinh.py', 'tinh_nang.py', 'da-nhanh.js', 'pl_chia.py', 'viec_mau.py'}  # bảng liệt kê mọi chức năng: câu nào cũng khớp mà không phải chỗ sửa
-
-
-def doc_ma():
-    ra = {}
-    for t in sorted({t for m in TEP for t in glob.glob(os.path.join(GOC, m), recursive=True) if os.path.basename(t) not in BO}):
-        with open(t, encoding='utf-8', errors='replace') as f:
-            ra[os.path.relpath(t, GOC).replace(os.sep, '/')] = f.read()
-    return ra
+from trung_tam.pl_nhom_quet import doc_ma  # noqa: E402
 
 
 def tim_cho(ma, ds):

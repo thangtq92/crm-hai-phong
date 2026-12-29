@@ -11,8 +11,19 @@ const gdNhan = r => r.tt !== 'gui' ? '' : r.phien ? gdLink(r.phien) : html`<span
 /* Lỗi hiện ngay trong hộp và hộp không đóng, để người bấm đọc hết lý do */
 const gdLoi = async (h, fn) => { const e = $('[data-loi]', h); e.hidden = true; try { return await fn(); } catch (l) { e.textContent = l.message; e.hidden = false; throw l; } };
 const gdOLoi = html`<p class="nhac do gd-loi" data-loi role="alert" hidden></p>`;
+/* Việc sắp giao gộp với nhau thế nào, máy tính ở pl_nhom.py. Chỉ để xem trước: chưa tính xong vẫn giao được */
+const gdNhom = async (h, ids) => {
+  const o = $('[data-nhom]', h), r = await api._goi('/tt/api/phong-lap-trinh/nhom?ids=' + ids.join(',')).catch(() => ({ hong: true }));
+  if (!h.isConnected) return;
+  if (r.cho && !r.hong) { ve(o, html`<p class="mo">Máy đang đọc mã để gộp việc cùng chỗ. Không cần chờ, vẫn giao được.</p>`); return setTimeout(() => gdNhom(h, ids), 1200); }
+  if (r.hong) return ve(o, html`<p class="mo">Chưa gộp thử được. Vẫn giao được, đội tự chia khi nhận.</p>`);
+  const dong = ds => html`<li><span class="so">${ds.join(', ')}</span>${ds.length > 1 ? html`<b>cùng ý, làm một lần</b>` : ''}<small>${r.ten[ds[0]]}</small></li>`;
+  ve(o, html`${r.nhom.map(g => html`<section><h3>${g.length > 1 ? `Làm chung ${g.length} việc, cùng chỗ sửa` : 'Làm riêng'}</h3><ul>${g.map(dong)}</ul></section>`)}
+    ${r.chua_ro.length ? html`<section class="chua"><h3>Chưa rõ chỗ sửa</h3><ul>${r.chua_ro.map(dong)}</ul><p class="mo">Vẫn giao được. Đội xem ảnh, tự tìm chỗ hoặc hỏi lại bạn.</p></section>` : ''}`);
+};
 const gdGiao = (ids, xong) => App.modal({ tieuDe: `Giao ${ids.length} việc cho đội`, rong: 'nho', huongDan: 'phong-lap-trinh', nut: 'Giao cho đội',
-  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p>${gdOLoi}`,
+  than: html`<p>CRM mở một phiên Claude trên cloud để đội làm ngay. Lượt chạy tính vào gói Claude của bạn.</p><p class="mo">Chỉ gửi mã việc. Đội tự đọc nội dung và ảnh.</p><div class="gd-nhom" data-nhom aria-live="polite"></div>${gdOLoi}`,
+  mo: h => { gdNhom(h, ids); },
   luu: (_, h) => gdLoi(h, async () => {
     const r = await api.post(GD, { viec: 'giao', ids }, { signal: AbortSignal.timeout(60000) }); xong();
     setTimeout(() => App.modal({ tieuDe: `Đội đã nhận ${r.so} việc`, rong: 'nho', than: html`<p>Mở phiên để xem đội làm tới đâu. Link này cũng nằm ở từng việc.</p><p><a class="nut chinh" data-phien href="${r.phien}" target="_blank" rel="noopener noreferrer">Mở phiên đang làm</a></p>` }));

@@ -1,0 +1,186 @@
+"""Kiểm dòng chảy của thẻ Đầu vào: mỗi việc đúng một ngăn, số trên thẻ bằng số dòng khi bấm vào, đi trọn thêm > duyệt > giao > nhịp báo > vướng > chờ lên > đã lên, dấu chỉ đổi khi có gì đổi.
+Máy Claude là máy giả trên máy này. Chạy: python -X utf8 -B trung_tam/kiem/pl_luong_kiem.py"""
+import datetime as dt
+import json
+import os
+import sqlite3
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class Gia(BaseHTTPRequestHandler):
+    so = 0
+
+    def log_message(self, *a):
+        pass
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get('Content-Length') or 0))
+        Gia.so += 1
+        than = json.dumps({'claude_code_session_id': f'session_01Luong{Gia.so}'}).encode()
+        self.send_response(200)
+        self.send_header('Content-Length', str(len(than)))
+        self.end_headers()
+        self.wfile.write(than)
+
+
+gia = ThreadingHTTPServer(('127.0.0.1', 0), Gia)
+threading.Thread(target=gia.serve_forever, daemon=True).start()
+os.environ.update(HP_GIAO_DOI_GOC=f'http://127.0.0.1:{gia.server_port}', HP_NS_KIEM='1')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_chung import GOC, May  # noqa: E402
+
+sys.path.insert(0, GOC)
+from trung_tam import lo_trinh as LT, nen, pl_chia, pl_dau_vao as V, pl_luong as L, pl_nhom as N, pl_nhom_quet as Q, so_loi, so_yeu_cau as S  # noqa: E402
+
+P, D, G = '/tt/api/phong-lap-trinh', '/tt/api/so-yeu-cau/duyet', '/tt/api/so-yeu-cau/giao-doi'
+CHINH = ['duyet', 'san', 'chep', 'dang', 'vuong', 'len']
+
+
+def luc(phut=0):
+    return (dt.datetime.now() - dt.timedelta(minutes=phut)).isoformat(timespec='seconds')
+
+
+def dong(ma, tt, hoi, duyet=(), phut=600):
+    buoc = [{'ten': 'Nhận việc', 'luc': luc(phut)[:16]}, {'ten': 'Làm', 'luc': luc(phut - 60)[:16]}, {'ten': 'Lên bản', 'luc': luc(phut - 60)[:16] if tt == 'xong' else ''}]
+    return {'id': ma, 'tt': tt, 'kieu': 'yeu_cau', 'hoi': hoi, 'luc': luc(phut)[:16], 'duyet': list(duyet), 'tien_trinh': buoc, 'xong_luc': luc(phut - 60)[:16] if tt == 'xong' else ''}
+
+
+with May(0) as m:
+    kt = m.kt
+    p = os.path.join(m.tam, 'trung-tam', 'crm.db')
+    c = sqlite3.connect(p, timeout=10, isolation_level=None)
+    a, chu = m.nguoi('a'), m.nguoi('chu')
+    kt('người không giao việc cho Claude không hỏi dấu, không xem nhóm được', [n.get(P + d)[0] for n in (a, chu) for d in ('/dau-vao/nhip', '/nhom?ids=1')] == [403] * 4)
+    c.execute("UPDATE tai_khoan SET ten_dang_nhap='quyetthang' WHERE ten_dang_nhap='chu'")
+    q = m.nguoi('quyetthang')
+    q.post('/tt/api/so-yeu-cau/khoa', {'viec': 'tao', 'mat_khau': m.mk})
+    q.post(G, {'viec': 'luu', 'dia_chi': 'https://api.anthropic.com/v1/claude_code/routines/trig_01ThuNghiem234/fire', 'khoa': 'sk-ant-' + 'oat01-' + 'KhoaGiaDeKiem_-7788', 'mat_khau': m.mk})
+    khoa = q.post('/tt/api/phong-claude/khoa', {'viec': 'tao', 'mat_khau': m.mk})[1]['khoa']
+
+    def xem(ngan='', them=''):
+        return q.get(f'{P}/dau-vao?ngan={ngan}&moi=100{them}')[1]
+
+    def khop(r):
+        """Ba điều: mỗi việc một ngăn, tổng ngăn bằng tổng việc, số trên thẻ bằng số dòng khi bấm vào."""
+        dem = {n['k']: n['so'] for n in r['ngan']}
+        return len({v['ma'] for v in r['ds']}) == len(r['ds']) == r['tong'] == sum(dem.values()) and all(xem(k)['tong'] == n == len(xem(k)['ds']) for k, n in dem.items())
+
+    def o(ma):
+        return next((v for v in xem()['ds'] if v['ma'] == ma), None)
+
+    # ---------- Trọn luồng, đi qua API thật ----------
+    kt('chặng theo đúng thứ tự một chiều, hai ngăn phụ đứng riêng', [n['k'] for n in xem()['ngan'] if n['chinh']] == CHINH and [n['k'] for n in xem()['ngan'] if not n['chinh']] == ['sau', 'ma'])
+    kt('bản đầu: ba điều đều đúng với sổ thật', khop(xem()))
+    c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc) VALUES(77001,'pl77001','tay','Thêm nút tải ở bảng đơn hàng','moi',?)", (luc(5),))
+    YC = 'YC-77001'
+    kt('thêm: ở Chờ bạn duyệt', o(YC)['ngan'] == 'duyet' and khop(xem()))
+    d0 = q.get(P + '/dau-vao/nhip')[1]['dau']
+    q.post(D, {'viec': 'dat', 'ids': [77001], 'tt': 'hang', 'ly': '', 'lan': {}})
+    kt('duyệt: sang Sẵn sàng giao, dấu đổi, màn mới mở đứng ở ngăn này', o(YC)['ngan'] == 'san' and q.get(P + '/dau-vao/nhip')[1]['dau'] != d0 and xem('tu')['dang_xem'] == 'san' and khop(xem()))
+    kt('đánh dấu còn giao được thì trả lại, việc khác thì bỏ', xem('duyet', '&chon=77001,5,99')['chon'] == [77001])
+    ma, r = q.post(G, {'viec': 'giao', 'ids': [77001]})
+    v = o(YC)
+    kt('giao: sang Đội đang làm ngay, vừa giao nên tính là có tin, chưa có nhịp thì không bịa ai đang giữ', ma == 200 and (v['ngan'], v['song'], v['lam'], v['phien']) == ('dang', True, None, r['phien']) and khop(xem()), v)
+    phien = r['phien'].rsplit('/', 1)[1]
+
+    def bao(buoc, ten='[kiem-thu] Chạy bộ kiểm', ghi='', phut=0):
+        b = {'phien': [{'ma': phien, 'ten': 'Phiên thử', 'tt': 'chay', 'luc': luc()}], 'luong': [{'ma': 'l1', 'phien': phien, 'ten': ten, 'buoc': buoc, 'tu': luc(phut), 'luc': luc(phut), 'ghi': ghi}]}
+        return q.goi('POST', '/tt/api/phong-claude/nhip', b, {'X-Nhip-Key': khoa})[0]
+    kt('nhịp báo bước: hiện đúng agent và bước theo nhịp', bao('kiem') == 200 and o(YC)['lam'] == {'buoc': 'kiem', 'viec': 'Chạy bộ kiểm', 'ai': 'kiem-thu'} and o(YC)['song'] and xem()['song'] == 1, o(YC))
+    bao('viet', 'Viết nút tải')
+    kt('nhịp không ghi thẻ agent: có bước nhưng để trống người, không đoán', o(YC)['lam'] == {'buoc': 'viet', 'viec': 'Viết nút tải'}, o(YC))
+    d1 = q.get(P + '/dau-vao/nhip')[1]['dau']
+    bao('viet', 'Viết nút tải')
+    kt('nhịp báo lại y như cũ: dấu không đổi', q.get(P + '/dau-vao/nhip')[1]['dau'] == d1)
+    bao('cho', ghi='Chờ bạn chọn màu')
+    kt('vướng: sang Đang vướng, kèm câu đội báo', (o(YC)['ngan'], o(YC)['ghi']) == ('vuong', 'Chờ bạn chọn màu') and khop(xem()), o(YC))
+    bao('xong')
+    kt('đội làm xong: sang Chờ đưa lên', o(YC)['ngan'] == 'len' and khop(xem()), o(YC))
+    bao('viet')
+    c.execute('UPDATE pc_phien SET nhan=?', (luc(20),))
+    c.execute('UPDATE yc_muc SET gui=? WHERE id=77001', (luc(25),))
+    v = o(YC)
+    kt('phiên im 20 phút: vẫn ở Đội đang làm nhưng không tính là có tin, có giờ tin cuối', (v['ngan'], v['song'], v['lam']) == ('dang', False, None) and v['tin'] <= luc(19) and xem()['song'] == 0 and q.get(P + '/dau-vao/nhip')[1]['dau'] != d1, v)
+
+    # ---------- Dấu: nhẹ, 304 khi không đổi ----------
+    q.get(P + '/dau-vao/nhip')
+    ma = q.goi('GET', P + '/dau-vao/nhip', dau={'If-None-Match': q.td['etag']})
+    kt('không có gì đổi thì chỉ trả 304, không có thân', ma == (304, b''), ma)
+
+    def hoi(_):
+        t = time.perf_counter()
+        q_ = type(q)(q.cong)
+        q_.ck = q.ck
+        q_.get(P + '/dau-vao/nhip')
+        return time.perf_counter() - t
+    ds = sorted(hoi(0) for _ in range(60))
+    print(f'  Một màn hỏi: giữa {ds[30] * 1000:.1f} ms cả đường mạng')
+    with ThreadPoolExecutor(10) as nhieu:
+        ds = sorted(nhieu.map(hoi, range(200)))
+    print(f'  10 màn cùng hỏi 200 lượt: giữa {ds[100] * 1000:.1f} ms, chậm nhất {ds[-1] * 1000:.1f} ms (cả đường mạng)')
+    kt('đọc danh sách sai kiểu bị từ chối', [q.get(P + d)[0] for d in ('/dau-vao?chon=a', '/dau-vao?chon=' + '1,' * 101, '/nhom?ids=x', '/nhom?ids=' + ','.join(map(str, range(1, 32))))] == [400] * 4)
+
+    # ---------- Hộp Giao: gộp việc ----------
+    for i, h in ((77011, 'Lộ trình phần mềm: thêm bộ lọc theo tháng'), (77012, 'Lộ trình phần mềm cần thêm bộ lọc theo tháng và theo mảng'), (77013, 'Làm đẹp hơn')):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi) VALUES(?,?,'tay',?,'hang',?,?)", (i, f'pl{i}', h, luc(), luc()))
+    het = time.monotonic() + 60
+    while (r := q.get(P + '/nhom?ids=77011,77012,77013')[1]).get('cho') and time.monotonic() < het:
+        time.sleep(.3)
+    t = time.perf_counter()
+    r = q.get(P + '/nhom?ids=77011,77012,77013')[1]
+    lau = time.perf_counter() - t
+    cap = [ds for g in r['nhom'] for ds in g] + r['chua_ro']
+    kt('hai yêu cầu cùng ý đi chung, việc chưa rõ chỗ sửa được nói ra, không sót việc nào', ['YC-77011', 'YC-77012'] in cap and ['YC-77013'] in r['chua_ro'] and sorted(x for ds in cap for x in ds) == ['YC-77011', 'YC-77012', 'YC-77013'], r)
+    kt('đã có chỉ mục thì nhóm trả về dưới một giây', lau < 1, lau)
+    kt('việc không còn thì báo, không hỏng', q.get(P + '/nhom?ids=99999999')[0] == 400)
+    goc = pl_chia.lap_chi_muc({'a.py': 'thêm bộ lọc theo tháng', 'b.js': 'nút lưu nút lưu khách hàng'})
+    tho = Q.nen_lai(goc)
+    nen_ = N.mo_nen(tho)
+    kt('chỉ mục nén tra ra y như bản gốc, thiếu dữ liệu thì từ chối', all(nen_['o'].get(x) == y for x, y in goc['o'].items()) and nen_['o'].get('không có', {}) == {} and (nen_['dai'], nen_['tb']) == (goc['dai'], goc['tb']))
+    try:
+        N.mo_nen(tho[:-4])
+        kt('chỉ mục cụt bị từ chối', False)
+    except ValueError:
+        pass
+
+    # ---------- Ghép sổ với Duyệt việc, thay sổ bằng dòng bịa ----------
+    nen.DB_PATH = p
+    c.execute('DELETE FROM yc_muc')
+    c.execute('DELETE FROM pc_phien')
+    c.execute('DELETE FROM pc_luong')
+    for i, tt, gui in ((1, 'gui', luc(30)), (2, 'gui', luc(30)), (3, 'gui', luc(30)), (4, 'hang', ''), (5, 'gui', luc(30)), (6, 'tam', ''), (7, 'gui', luc(700)), (8, 'hang', '')):
+        c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,gui) VALUES(?,?,'tay',?,?,?,?,?)", (i, f'g{i}', f'Việc {i}', tt, luc(800), luc(700), gui))
+    so = [dong('lc-1-hai', 'dang', 'Một dòng làm cho hai yêu cầu', ['YC-1', 'YC-2']), dong('lc-1-hoi', 'cho_ban', 'Đội hỏi lại', ['YC-3']), dong('lc-1-lai', 'cho_ban', 'Đã duyệt lại', ['YC-4']), dong('lc-1-len', 'cho_len', 'Chờ lên', ['YC-7']),
+          dong('lc-1-vuong', 'vuong', 'Đang vướng'), dong('lc-1-xong', 'xong', 'Đã xong', ['YC-8'])]
+    that, S.doc, ban = S.doc, lambda: so, so_loi.BAN
+    try:
+        so_loi.BAN = ''
+        ds = {v['ma']: v for v in V.gom() if v['ngan'] != 'ma'}
+        kt('có ở cả sổ lẫn Duyệt việc thì một dòng; một dòng làm cho hai yêu cầu có đủ mã', set(ds) == {'lc-1-hai', 'lc-1-hoi', 'YC-4', 'lc-1-len', 'lc-1-vuong', 'YC-5', 'YC-6'} and ds['lc-1-hai']['cac_ma'] == ['YC-1', 'YC-2'], set(ds))
+        kt('mỗi việc đúng ngăn của nó', {k: v['ngan'] for k, v in ds.items()} == {'lc-1-hai': 'dang', 'lc-1-hoi': 'duyet', 'YC-4': 'san', 'lc-1-len': 'len', 'lc-1-vuong': 'vuong', 'YC-5': 'chep', 'YC-6': 'sau'}, {k: v['ngan'] for k, v in ds.items()})
+        kt('sổ ghi đang làm mà không có nhịp thì không tính là có tin', not ds['lc-1-hai']['song'] and ds['lc-1-hai']['tin'] and luc(543)[:16] <= ds['lc-1-hai']['tu'] <= luc(540)[:16], ds['lc-1-hai'])
+        c.execute("INSERT INTO pc_phien VALUES('px','x','chay',1,0,1,?,?)", (luc(), luc()))
+        c.executemany("INSERT INTO pc_luong VALUES('px',?,?,'viet',?,?,'')", [('a', 'Làm YC-2', luc(3), luc(3)), ('b', 'Làm YC-50', luc(3), luc(3)), ('lc-1-vuong', 'Gỡ vướng', luc(3), luc(3)), ('d', 'Đội tự nhận YC-4', luc(3), luc(3)), ('e', 'Lượt cũ của YC-5', luc(600), luc(600))])
+        ds = {v['ma']: v for v in V.gom()}
+        kt('nhịp nhắc mã nào thì đúng việc đó: gỡ vướng, đội tự nhận đều sang Đội đang làm; YC-50 không lẫn sang YC-5; nhịp của lượt trước không tính', [(ds[k]['ngan'], ds[k]['song']) for k in ('lc-1-hai', 'lc-1-vuong', 'YC-4', 'YC-5')] == [('dang', True)] * 3 + [('chep', False)], [(k, v['ngan']) for k, v in ds.items()])
+        cu = L.dau()
+        so_loi.BAN = 'abc'
+        ds = {v['ma']: v for v in V.gom()}
+        kt('lên bản mới: việc chờ lên thành đã lên, rời danh sách, dấu đổi', 'lc-1-len' not in ds and L.dau() != cu and L.da_xong() == 2)
+        kt('lộ trình vẫn đọc được danh sách chung', LT.tong()['so']['dang'] > 0)
+        t = time.perf_counter()
+        for _ in range(100):
+            L.dau()
+        moi = (time.perf_counter() - t) * 10
+        print(f'  Tính dấu: {moi:.2f} ms một lần')
+        kt('tính dấu dưới 5 ms', moi < 5, moi)
+        V._doc_ma, cu_doc, V._tu_ma, cu_ma = (lambda: None), V._doc_ma, (lambda _: [{'nguon': 'ma', 'tt': 'ma', 'ten_tt': 'Máy đề xuất', 'chu': 'Tái cấu trúc đợt 1', 'luc': '', 'ma': 'dot-1', 'mang': 'may', 'dich': '#cau-truc', 'pv': None, 'doi': V.doi('x', '')}]), V._tu_ma
+        r = V.danh_sach('ma', '', 1, 20)
+        V._doc_ma, V._tu_ma = cu_doc, cu_ma
+        kt('đợt tái cấu trúc nằm riêng ở ngăn của nó, không có chặng', [(v['ma'], v['ngan'], v['tu'], v['phien']) for v in r['ds']] == [('dot-1', 'ma', '', '')], r['ds'])
+    finally:
+        S.doc, so_loi.BAN = that, ban
