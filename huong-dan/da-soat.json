@@ -31,7 +31,7 @@
   "loi/crm/api_ban_do.py": "4d0065fb2491"
  },
  "ban-giao-ca": {
-  "loi/crm/ban_giao.py": "129ee4753674",
+  "loi/crm/ban_giao.py": "2f83c39d0016",
   "loi/crm/api_ban_giao.py": "e3e6f7a49ff6",
   "loi/web/js/ban-giao.js": "60fbd489329d"
  },
@@ -255,7 +255,7 @@
  "goi-khach-voi-tro-ly": {
   "loi/web/js/tro-ly.js": "9bbf9ee36b66",
   "loi/web/js/viec.js": "f66be9bf29de",
-  "loi/crm/api_viec.py": "3cb28de56247",
+  "loi/crm/api_viec.py": "fd91f56adea8",
   "loi/web/js/mat-khach.js": "4e6dff14584b",
   "loi/crm/cau_chot.py": "8e4fdca8a962"
  },
@@ -321,7 +321,7 @@
   "loi/web/js/mat-khach.js": "4e6dff14584b"
  },
  "khach-moi-bi-nguoi": {
-  "loi/crm/api_viec.py": "3cb28de56247",
+  "loi/crm/api_viec.py": "fd91f56adea8",
   "loi/crm/rules.py": "3d222ed14469",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
   "loi/crm/core.py": "182824e64042",
@@ -361,7 +361,8 @@
   "loi/web/js/cai-dat.js": "5cfce552ebf2",
   "loi/web/js/don.js": "023d0995de7f",
   "loi/web/js/viec.js": "f66be9bf29de",
-  "loi/crm/api_don.py": "28225e1cbf62",
+  "loi/crm/api_don.py": "3dcf682e7525",
+  "loi/crm/phieu_giam.py": "008fb0837f38",
   "loi/crm/quyen.py": "b714bc320c6e"
  },
  "khai-thac-khach": {
@@ -394,7 +395,7 @@
   "loi/web/js/don.js": "023d0995de7f",
   "loi/web/js/ban-kem.js": "75ebb3f523a3",
   "loi/crm/ban_kem.py": "532630c8a148",
-  "loi/crm/api_don.py": "28225e1cbf62",
+  "loi/crm/api_don.py": "3dcf682e7525",
   "loi/crm/du_an.py": "7bf99a7a6ee8",
   "loi/crm/don_chan.py": "31deb601009b"
  },

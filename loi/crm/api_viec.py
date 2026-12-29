@@ -2,7 +2,7 @@
 import calendar
 import re
 
-from . import du_an, ho_so, nhip_chung, quyen, rules, sao_luu
+from . import du_an, ho_so, nhip_chung, phieu_giam, quyen, rules, sao_luu
 from .core import (Loi, bay_gio, chuoi, cong_ngay, doc_gio, doc_int, doc_ngay, hom_nay, ngay_vn, one, phien_ban_cai_dat, route, rows,
                    sua)
 from .quyen import MAN_KHACH
@@ -170,7 +170,7 @@ def dem(x):
       WHERE (? OR owner_id=?) AND status='cho' AND due<=?""", (nay, int(x.co('xem_het')), x.user['id'], nay)))
     r.update(cd_v=phien_ban_cai_dat(x.db), hom_nay=nay)
     if x.co('don_giam'):
-        r['xin_giam'] = x.db.execute("SELECT COUNT(*) FROM xin_giam WHERE status='cho'").fetchone()[0]
+        r['xin_giam'] = phieu_giam.dem(x)
     if x.co('cd_du_lieu'):
         r['sao_luu_loi'] = sao_luu.loi_gan_nhat
     if not x.co('xem_het', 'diem_cham'):
@@ -229,8 +229,7 @@ def viec_hom_nay(x):
     s, ac = quyen.loc_quan_ly(x.db, 'c.owner_id') if ai == 'ql' else ('', [])
     dc, ac = (f' AND {s}' if s else '', ac) if n is None else (' AND c.owner_id=?', [n]) if n else (' AND c.owner_id IS NULL', [])
     chua_lich = x.db.execute(f'SELECT COUNT(*) FROM customers c WHERE {rules.CHUA_LICH}{dc}', ac).fetchone()[0]
-    xin = rows(x.db.execute("""SELECT g.*,c.name,c.phone,u.name user_name FROM xin_giam g JOIN customers c ON c.id=g.customer_id
-        LEFT JOIN users u ON u.id=g.user_id WHERE g.status='cho' ORDER BY g.id""")) if x.co('don_giam') else []
+    xin = phieu_giam.cho(x) if x.co('don_giam') else []
     return {**ds, 'so': so, 'qua_nv': list(qua_nv.values()), 'chua_lich': chua_lich, 'xin_giam': xin, 'xong': xong, 'chua_giao': chua}
 
 
