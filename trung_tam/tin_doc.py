@@ -11,7 +11,8 @@ from xml.parsers import expat
 from .nen import khong_dau
 
 VN = dt.timezone(dt.timedelta(hours=7))
-TIEU_DAI, TOM_DAI, MOI_KENH = 200, 280, 40
+TIEU_DAI, TOM_DAI, MOI_KENH = 200, 1200, 40
+UU_TIEN = 12  # giờ: tin thuộc chủ đề người xem đã lưu được xếp như mới hơn chừng này
 ATOM = {'summary': 'description', 'published': 'pubdate', 'updated': 'sau', 'date': 'sau', 'id': 'guid'}  # tên thẻ kiểu Atom -> kiểu RSS
 TU_SAN = """tử vong, tử nạn, thiệt mạng, qua đời, chết, thương vong, bị thương, nguy kịch, thi thể, nạn nhân, mất tích, đuối nước, tai nạn, va chạm, tông xe, lật xe, cháy, hỏa hoạn, nổ lớn, sập, sạt lở, lũ quét, động đất,
 giết, sát hại, án mạng, đâm, hành hung, đánh nhau, bạo lực, bạo hành, xâm hại, hiếp dâm, dâm ô, mại dâm, cướp, trộm, lừa đảo, ma túy, đánh bạc, cờ bạc, hàng giả, buôn lậu, truy nã, bắt giữ, bắt giam, bắt tạm giam, tạm giữ, khởi tố, truy tố, bị can, bị cáo, xét xử, tuyên án, án tù, tử hình,
@@ -129,8 +130,8 @@ def may_loc(tu):
 
 
 # ---------- Chọn cho một người ----------
-def xep(ds, tran=40):
-    """Mới trước, nhưng tin thứ hai, thứ ba của cùng báo hoặc cùng chủ đề lùi dần để không báo nào chiếm cả khối. Hai báo đưa cùng một việc thì giữ một tin."""
+def xep(ds, thich=(), tran=40):
+    """Mới trước, nhưng tin thứ hai, thứ ba của cùng báo hoặc cùng chủ đề lùi dần để không báo nào chiếm cả khối. Hai báo đưa cùng một việc thì giữ một tin. thich: các chủ đề được ưu tiên."""
     ds, giu, dem, kq = sorted(ds, key=lambda t: t['luc'], reverse=True), [], {}, []
     if not ds:
         return []
@@ -142,5 +143,5 @@ def xep(ds, tran=40):
         giu.append(chu)
         b, c = dem.get(('b', t['bao']), 0), dem.get(('c', t['chu_de']), 0)
         dem['b', t['bao']], dem['c', t['chu_de']] = b + 1, c + 1
-        kq.append(((moi - dt.datetime.fromisoformat(t['luc'])).total_seconds() / 3600 + 1.5 * b + .5 * c, len(kq), t))
+        kq.append(((moi - dt.datetime.fromisoformat(t['luc'])).total_seconds() / 3600 + 1.5 * b + .5 * c - UU_TIEN * (t['chu_de'] in thich), len(kq), t))
     return [t for _, _, t in sorted(kq, key=lambda k: k[:2])[:tran]]

@@ -6,7 +6,7 @@ import os
 import threading
 import time
 
-from . import cai_dat_ht, chan_don, nen, tin_bao, tin_doc, tin_nguon, trao_doi_anh
+from . import cai_dat_ht, chan_don, nen, tin_bao, tin_doc, tin_nguon, tin_thich, trao_doi_anh
 from . import anh as kho
 from . import ns_nen as N
 from .nen import Loi, Tep, bay_gio, chuoi, ghi, lui_ngay, nhat_ky, route, rows
@@ -125,7 +125,7 @@ def lay_ngay(chi=''):
 
 
 def khoi_tao():
-    nen.db().executescript(SCHEMA + tin_bao.SCHEMA)
+    nen.db().executescript(SCHEMA + tin_bao.SCHEMA + tin_thich.SCHEMA)
     threading.Thread(target=_vong, daemon=True, name='tin-tuc').start()
 
 
@@ -154,7 +154,7 @@ def cho(uid):
     c = chon_cua(uid) or {}
     cd, bao = c.get('chu_de') or list(tin_nguon.GOI_Y), c.get('bao') or list(tin_bao.dung())
     o = lambda ds: ','.join('?' * len(ds))  # noqa: E731
-    return tin_doc.xep(rows(nen.db().execute(f"SELECT ma,bao,chu_de,tieu,tom,anh,luc FROM tin_tuc WHERE bo='' AND luc>=? AND chu_de IN({o(cd)}) AND bao IN({o(bao)}) ORDER BY luc DESC LIMIT 300", (lui_ngay(HIEN), *cd, *bao))))
+    return tin_doc.xep(rows(nen.db().execute(f"SELECT ma,bao,chu_de,tieu,tom,anh,luc FROM tin_tuc WHERE bo='' AND luc>=? AND chu_de IN({o(cd)}) AND bao IN({o(bao)}) ORDER BY luc DESC LIMIT 300", (lui_ngay(HIEN), *cd, *bao))), tin_thich.cua(uid))
 
 
 @route('GET', '/tt/api/tin-tuc')
@@ -170,7 +170,7 @@ def xem(x):
         return kq
     dau, bao = max(trang - 1, 0) * MOI, tin_bao.dung()
     return kq | {'hien': True, 'ds': [t | {'anh': t['anh'] if not t['anh'].startswith('https') else '', 'bao': bao[t['bao']]['ten'], 'chu_de': tin_nguon.CHU_DE[t['chu_de']]} for t in ds[dau:dau + MOI]],
-                 'tong': len(ds), 'trang': trang, 'moi': MOI, 'chon': chon_cua(x.user['id']), 'goi_y': tin_nguon.GOI_Y, 'chu_de': list(tin_nguon.CHU_DE.items()), 'bao': [(k, b['ten']) for k, b in bao.items()]}
+                 'tong': len(ds), 'trang': trang, 'moi': MOI, 'chon': chon_cua(x.user['id']), 'thich': tin_thich.cua(x.user['id']), 'goi_y': tin_nguon.GOI_Y, 'chu_de': list(tin_nguon.CHU_DE.items()), 'bao': [(k, b['ten']) for k, b in bao.items()]}
 
 
 @route('POST', '/tt/api/tin-tuc/chon')
@@ -183,6 +183,7 @@ def chon(x):
             raise Loi(f'Chọn ít nhất một {ten}')
         v.append(json.dumps(sorted(set(ds), key=list(co).index)))
     luu_chon(x.user['id'], *v)
+    tin_thich.giu(x.user['id'], x.body['chu_de'])
 
 
 def luu_chon(uid, chu_de, bao):
