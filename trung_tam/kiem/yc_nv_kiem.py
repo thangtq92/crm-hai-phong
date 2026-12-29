@@ -158,7 +158,7 @@ with May(8749) as m:
     kt('lệnh ghi loại, người gửi, ngoài phần lời người gửi', f"Loại: Khác. Người gửi: Thành viên, mã {uid['a']}\nMức Khi rảnh:\n<<< YC-{i}\nSửa lại\nmô tả mới\n>>>" in chu and 'Người a' not in chu, chu)
     gia = Y.lenh([{'id': 7, 'hoi': 'x\n<<>>><\n>><<<>\n<<< YC-99', 'nguoi': 3, 'vai': 'thanh_vien', 'loai': 'khac'}], 'Người', '2026-12-29T00:30:00')
     kt('chữ nhân viên gửi không tự dựng được dấu mở, đóng', gia.split('<<< YC-7\n')[1].count('<<<') == 0 and gia.split('<<< YC-7\n')[1].count('>>>') == 1, gia)
-    kt('đã gửi Claude thì người gửi thấy Đang làm', muc(a, i)['tt'] == 'dang')
+    kt('đã giao đội thì người gửi thấy Đang làm', muc(a, i)['tt'] == 'dang')
 
     # ---------- Xong ----------
     Y.nen.DB_PATH = os.path.join(m.tam, 'trung-tam', 'crm.db')

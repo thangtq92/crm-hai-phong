@@ -10,7 +10,8 @@ from . import goi_thue, golive, len_ban, lo_trinh, nen, phong_viec as V, so_yeu_
 from .nen import Loi, bay_gio, chuoi, lui_ngay, route, rows
 from .xem_tu_xa import Khoa, con_han
 
-KHOA = Khoa('phong_claude_khoa', 'hpn_', 'Khóa báo tiến độ', 30)
+KHOA = Khoa('phong_claude_khoa', 'hpn_', 'Khóa báo tiến độ', 30, 'X-Nhip-Key')
+KHOA.loi_ghi('/tt/api/phong-claude/nhip')
 LON = 65_536  # byte một lần báo
 TRAN = {'phien': 12, 'luong': 120, 'vua': 40}  # số dòng một lần báo, cũng là số dòng trả ra
 CAN_XEM, GIU_NGAY, GIU_PHIEN, GIU_VUA, IM = 12, 7, 60, 5000, 10  # IM: quá chừng này phút không báo là cũ
@@ -277,6 +278,6 @@ def dat(x):
 
 @route('POST', '/tt/api/phong-claude/nhip', mo=True, raw=LON)
 def nhip(x):
-    """Cần dòng Authorization: Bearer <khóa báo tiến độ>. {phien, luong, kiem, ghep, vua} -> {ok, luc, them}. Khóa này chỉ ghi được tiến độ."""
+    """Cần dòng X-Nhip-Key: <khóa báo tiến độ>, hoặc Authorization: Bearer <khóa đó>. {phien, luong, kiem, ghep, vua} -> {ok, luc, them}. Khóa này chỉ ghi được tiến độ."""
     KHOA.kiem(x)
     return luu(doc_than(x.raw))

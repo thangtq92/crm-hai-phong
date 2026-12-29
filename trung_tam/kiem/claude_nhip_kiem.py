@@ -85,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix='nhip-') as T:
         loi = ''
     except RuntimeError as e:
         loi = str(e)
-    kt('chỉ gửi chữ giữ chỗ, đúng địa chỉ, mất mạng thì báo gọn', da.get('noi') == 'https://crm.haiphongglobal.com/tt/api/phong-claude/nhip' and da['dau']['authorization'] == C.GIU_CHO and da['dau']['x-crm'] == '1' and loi == 'Không gửi được: OSError', (da, loi))
+    kt('chỉ gửi chữ giữ chỗ, đúng địa chỉ, mất mạng thì báo gọn', da.get('noi') == 'https://crm.haiphongglobal.com/tt/api/phong-claude/nhip' and da['dau']['authorization'] == C.GIU_CHO and da['dau']['x-nhip-key'] == 'giu-cho' and da['dau']['x-crm'] == '1' and loi == 'Không gửi được: OSError', (da, loi))
     da.clear()
     sys.argv = ['claude_nhip.py', tep, '--kho', kho, '--thu']
     goc_ra, sys.stdout = sys.stdout, open(os.devnull, 'w', encoding='utf-8')

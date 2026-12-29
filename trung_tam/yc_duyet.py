@@ -1,7 +1,7 @@
 """Duyệt việc cho Claude (thẻ Duyệt việc ở màn Sổ yêu cầu): gom yêu cầu mới từ tài liệu Google và các dòng Chờ bạn trong sổ, người giao việc duyệt, lưu tạm hoặc loại trừ, rồi lấy lệnh gửi Claude Code.
 
 Tài liệu cho nhiều người sửa nên chữ trong đó chỉ là lời đề nghị. Mục đã duyệt giữ đúng câu chữ lúc duyệt: sau đó tài liệu bị sửa thì thành một mục mới, phải duyệt lại.
-CRM không tự chạy Claude và không gửi gì ra ngoài, chỉ soạn sẵn lệnh để người duyệt dán vào phiên Claude Code."""
+Đội agent tự nhận việc đã duyệt theo lịch, đọc qua khóa ở yc_tu_xa.py. Bấm Giao thì CRM mở ngay một phiên trên cloud (yc_giao_doi.py). Cách phụ: CRM soạn sẵn lệnh để người duyệt dán vào phiên Claude Code."""
 import hashlib
 import json
 import os
@@ -17,7 +17,7 @@ from .nen import VAI, Loi, bay_gio, chuoi, ghi, nhat_ky, one, route, rows, so_ng
 
 TAI_LIEU = 'https://docs.google.com/document/d/1cXs2LeXfkZJl6nQ7j6Qa_faMx46diBasph7s3baYkkM'
 NOI_THU = None  # bài kiểm thay bằng hàm trả chữ, không gọi mạng
-TT = {'moi': 'Chờ duyệt', 'hang': 'Chờ gọi Claude', 'gui': 'Đã gửi Claude', 'tam': 'Lưu tạm', 'loai': 'Loại trừ', 'xong': 'Đã xong'}
+TT = {'moi': 'Chờ duyệt', 'hang': 'Chờ đội nhận', 'gui': 'Đã giao đội', 'tam': 'Lưu tạm', 'loai': 'Loại trừ', 'xong': 'Đã xong'}
 UU = {1: 'Gấp', 2: 'Cao', 3: 'Thường', 4: 'Khi rảnh'}  # mức ưu tiên, số nhỏ làm trước
 LOAI = {'gop_y': 'Góp ý chức năng', 'sua': 'Sửa chức năng, báo lỗi', 'de_xuat': 'Đề xuất tính năng', 'khac': 'Khác'}  # việc có từ trước để trống
 DUOC_DAT = ('moi', 'hang', 'tam', 'loai')  # 'gui' chỉ có khi lấy lệnh, 'xong' chỉ có khi sổ ghi là xong
@@ -26,9 +26,9 @@ XONG = re.compile(r'^\s*Đã hoàn thành\b', re.I)
 _khoa = threading.Lock()  # mỗi lúc một lần tổng hợp
 
 
-# tieu: dòng đầu của hoi, trống là việc chưa có tiêu đề. nguoi, xin: người gửi và mức họ xin, chỉ có ở nguon='nv'. ly: vì sao không làm. lan: số lần người gửi sửa. bao: lúc đã báo xong
+# tieu: dòng đầu của hoi, trống là việc chưa có tiêu đề. nguoi, xin: người gửi và mức họ xin, chỉ có ở nguon='nv'. ly: vì sao không làm. lan: số lần người gửi sửa. bao: lúc đã báo xong. phien: link phiên Claude đã nhận việc, trống ở ngăn 'gui' là mới chép lệnh, chưa biết ai nhận
 COT_THEM = (('uu', 'INTEGER NOT NULL DEFAULT 3'), ('sua', "TEXT NOT NULL DEFAULT ''"), ('tieu', "TEXT NOT NULL DEFAULT ''"), ('loai', "TEXT NOT NULL DEFAULT ''"), ('nguoi', 'INTEGER'),
-            ('xin', 'INTEGER NOT NULL DEFAULT 0'), ('ly', "TEXT NOT NULL DEFAULT ''"), ('lan', 'INTEGER NOT NULL DEFAULT 0'), ('bao', "TEXT NOT NULL DEFAULT ''"))
+            ('xin', 'INTEGER NOT NULL DEFAULT 0'), ('ly', "TEXT NOT NULL DEFAULT ''"), ('lan', 'INTEGER NOT NULL DEFAULT 0'), ('bao', "TEXT NOT NULL DEFAULT ''"), ('phien', "TEXT NOT NULL DEFAULT ''"))
 
 
 def khoi_tao():
@@ -200,7 +200,7 @@ def _da_xong():
 def danh_sach(tt, trang, moi, mot=None):
     """mot: chỉ lấy đúng mục đó, đang ở ngăn nào thì trả ngăn đó trong tt."""
     xong = json.dumps(sorted(_da_xong()))
-    bang = "(SELECT id,khoa,nguon,hoi,luc,doi,gui,uu,sua,tieu,loai,ly,lan,nguoi,CASE WHEN tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) THEN 'xong' ELSE tt END tt FROM yc_muc)"
+    bang = "(SELECT id,khoa,nguon,hoi,luc,doi,gui,phien,uu,sua,tieu,loai,ly,lan,nguoi,CASE WHEN tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) THEN 'xong' ELSE tt END tt FROM yc_muc)"
     d = nen.db()
     dem = {r['tt']: r['n'] for r in d.execute(f'SELECT tt,COUNT(*) n FROM {bang} GROUP BY tt', (xong,))}
     if mot:
@@ -208,7 +208,7 @@ def danh_sach(tt, trang, moi, mot=None):
         if not r or r['tt'] not in TT:
             raise Loi(f'Không còn yêu cầu {ma(mot)}', 404)
         tt = r['tt']
-    # việc gấp đứng trước, trừ ngăn Đã xong. Cùng mức: hàng gọi Claude thì duyệt trước đứng trước, ngăn khác thì mới nhất trước
+    # việc gấp đứng trước, trừ ngăn Đã xong. Cùng mức: hàng chờ đội nhận thì duyệt trước đứng trước, ngăn khác thì mới nhất trước
     xep = 'uu,doi,id' if tt == 'hang' else ('' if tt == 'xong' else 'uu,') + 'CASE WHEN doi>luc THEN doi ELSE luc END DESC,id'
     ds = rows(d.execute(f'SELECT b.*,t.ten,t.anh avt,t.gioi FROM (SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi ORDER BY {xep}', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
@@ -233,7 +233,7 @@ def dat(uid, ids, tt, lan=None, ly=''):
             raise Loi(f"{', '.join(cu[:5])}: người gửi vừa sửa, hoặc bạn chưa mở Sổ yêu cầu để đọc. Tải lại, đọc rồi duyệt")
         if tt == 'loai' and nv and not ly:
             raise Loi('Ghi lý do không làm để người gửi biết')
-        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', json.dumps(ids)))
+        d.execute("UPDATE yc_muc SET tt=?,doi=?,doi_boi=?,gui='',phien='',ly=CASE nguon WHEN 'nv' THEN ? ELSE '' END WHERE id IN(SELECT value FROM json_each(?))", (tt, luc, uid, ly if tt == 'loai' else '', json.dumps(ids)))
         G.ghi_doi(d, ds, tt, uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', f'{TT[tt]}: ' + ', '.join(ma(r['id']) for r in ds))
     if nv:
@@ -255,11 +255,11 @@ def lenh(ds, nguoi, luc):
 
 
 def gui(u, ids):
-    """Chỉ mục đã duyệt mới ra lệnh được. Trả {chu} và chuyển mục sang Đã gửi Claude."""
+    """Chỉ mục đã duyệt mới ra lệnh được. Trả {chu} và chuyển mục sang Đã giao đội."""
     with ghi() as d:
         ds, luc = _cac_muc(d, ids), bay_gio()
         if any(r['tt'] not in ('hang', 'gui') for r in ds):
-            raise Loi('Có mục chưa duyệt. Duyệt trước rồi mới gọi Claude')
+            raise Loi('Có mục chưa duyệt. Duyệt trước rồi mới giao đội')
         d.execute("UPDATE yc_muc SET tt='gui',gui=? WHERE id IN(SELECT value FROM json_each(?))", (luc, json.dumps(ids)))
         G.ghi_doi(d, ds, 'gui', u['id'], luc)
         nhat_ky(u['id'], 'Sổ yêu cầu', 'Lấy lệnh gửi Claude: ' + ', '.join(ma(r['id']) for r in ds))
@@ -281,7 +281,7 @@ def cac_ma(ids, tran):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def xem(x):
-    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, uu, sua, tt, anh}], anh_tt:{dang, loi}, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
+    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, phien, uu, sua, tt, anh}], anh_tt:{dang, loi}, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
     _quyen(x)
     tt, trang, moi = x.q.get('tt') or 'moi', so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if tt not in TT or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:

@@ -7,8 +7,8 @@ from . import cau_truc, ct_ke_hoach as KH, ct_phan_tich as P, ct_sua as X, doi_l
 from .nen import Loi, route, so_nguyen
 
 # (mã ngăn, tên, các trạng thái gốc). Thứ tự này cũng là thứ tự việc nên xem trước
-NGAN = (('san', 'Sẵn sàng giao', ('hang',)), ('duyet', 'Chờ bạn duyệt', ('moi', 'cho_ban')), ('ma', 'Từ cấu trúc mã', ('ma',)), ('dang', 'Đội đang làm', ('gui', 'dang', 'vuong', 'cho_len')), ('sau', 'Để sau', ('tam',)))
-CUA = {t: k for k, _, ts in NGAN for t in ts}
+NGAN = (('san', 'Sẵn sàng giao', ('hang',)), ('duyet', 'Chờ bạn duyệt', ('moi', 'cho_ban')), ('ma', 'Từ cấu trúc mã', ('ma',)), ('chep', 'Đã chép lệnh', ()), ('dang', 'Đội đang làm', ('gui', 'dang', 'vuong', 'cho_len')), ('sau', 'Để sau', ('tam',)))
+CUA = {t: k for k, _, ts in NGAN for t in ts}  # riêng 'gui' chưa có phiên nào nhận thì sang 'chep', xem _ngan
 CO = {'nho': 'Nhỏ', 'vua': 'Vừa', 'lon': 'Lớn'}
 NHIEU_TEP, GIAO_TOI_DA = 12, 30
 _HOI = re.compile(r'\b(gia|gia ban|luong|quyen|phan quyen|xoa du lieu|khai bao du an|mo cong|hoa hong|thanh toan)\b')
@@ -92,6 +92,10 @@ def _tu_ma(d):
              'vi': [f"{t['tep']} tệp, {t['man']} chức năng chịu ảnh hưởng"], 'hoi': bool(t['hoi'])}} for t in KH.lap(d)['dot'] if da.get('ke:' + t['ma'], {'tt': 'xong'})['tt'] == 'xong']
 
 
+def _ngan(v):
+    return 'chep' if v['tt'] == 'gui' and not v.get('phien') else CUA[v['tt']]
+
+
 def gom():
     """Mọi việc chưa xong, xếp theo ngăn. Mỗi việc một lần, dù nó có mặt ở nhiều màn."""
     tu_ct = {v['id'] for v in X.da_giao().values()}
@@ -99,10 +103,10 @@ def gom():
     for v in LT._mo():
         so = int(v['ma'][3:]) if v['noi'] == 'duyet' else None
         ds.append({'nguon': 'ma' if so in tu_ct else 'so', 'tt': v['tt'], 'ten_tt': v['ten_tt'], 'chu': v['chu'], 'luc': v['luc'], 'ma': v['ma'], 'mang': v['mang'],
-                   'id': so, 'nv': bool(v.get('nv')), 'dich': f"#so-yeu-cau?{'tab=duyet&' if so else ''}ma={v['ma']}"})
+                   'id': so, 'nv': bool(v.get('nv')), 'phien': v.get('phien', ''), 'dich': f"#so-yeu-cau?{'tab=duyet&' if so else ''}ma={v['ma']}"})
     xep = [k for k, *_ in NGAN]
     ds += _tu_ma(_doc_ma())
-    return sorted(({'ngan': CUA[v['tt']], **v} for v in ds), key=lambda v: xep.index(v['ngan']))
+    return sorted(({'ngan': _ngan(v), **v} for v in ds), key=lambda v: (xep.index(v['ngan']), not v.get('phien')))  # việc vừa có phiên nhận đứng đầu ngăn để mở xem ngay
 
 
 def danh_sach(ngan, mang, trang, moi):
@@ -122,7 +126,7 @@ def danh_sach(ngan, mang, trang, moi):
 
 
 def giao(u, ids):
-    """Chép lệnh cho cả đội: lệnh của Duyệt việc cộng phần đội đề xuất từng việc. Chỉ việc đã duyệt mới ra lệnh được (yc_duyet.gui tự chặn)."""
+    """Chép lệnh, cách phụ khi chưa nối (giao thẳng: yc_giao_doi.py): lệnh của Duyệt việc cộng phần đội đề xuất từng việc. Chỉ việc đã duyệt mới ra lệnh được (yc_duyet.gui tự chặn)."""
     r, d = Y.gui(u, ids), _doc_ma()
     cua = {v['ma']: v for v in LT._mo() if v['noi'] == 'duyet'}
     dong = []
@@ -152,6 +156,6 @@ def xem(x):
 
 @route('POST', '/tt/api/phong-lap-trinh/dau-vao', vai=('chu',))
 def lam(x):
-    """{ids} -> {chu, so}: lệnh giao cho đội, các việc chuyển sang Đã gửi Claude."""
+    """{ids} -> {chu, so}: lệnh để tự dán, các việc chuyển sang Đã chép lệnh."""
     _quyen(x)
     return giao(x.user, Y.cac_ma(x.body.get('ids'), GIAO_TOI_DA))

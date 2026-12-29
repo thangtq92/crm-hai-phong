@@ -1,5 +1,5 @@
 'use strict';
-/* Phòng Lập Trình 5D: đội 9 agent làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
+/* Phòng Lập Trình 5D: đội 10 agent làm việc theo năm bước, hai cổng duyệt. Số từ GET /tt/api/phong-lap-trinh (phong_lap_trinh.py).
    Tệp nhỏ này nằm trong trang; phần 3D (vp-*.js của Văn phòng và pl-*.js) chỉ tải khi mở màn. Máy không vẽ được 3D thì bảng việc bên dưới vẫn đủ. */
 (() => {
   const URL_ = '/tt/api/phong-lap-trinh', NHIP = 20000, HONG = 'Chưa tải được phòng 3D. Kiểm tra mạng rồi thử lại', DA = window._vpTep ||= {};
