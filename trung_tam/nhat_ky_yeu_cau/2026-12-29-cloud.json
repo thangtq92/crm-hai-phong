@@ -1043,5 +1043,33 @@
    }
   ],
   "ban": "3.98"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tu_van",
+  "id": "cloud-2912-giu-so-page",
+  "luc": "2026-12-29T11:12",
+  "tt": "xong",
+  "hoi": "Giữ số Page cũ.",
+  "ket_qua": "Giữ cách đang chạy: số Page của kênh đã xóa không bị thu hồi. Không sửa mã.",
+  "loai_vd": "hieu",
+  "van_de": "Kênh tạo ngay sau khi xóa có thể mang lại số Page của kênh vừa xóa.",
+  "giai_phap": "Chủ dự án đã quyết giữ nguyên, lần sau không nêu lại là lỗi. Kênh đã có bài thì không xóa được nên số liệu bài không lẫn.",
+  "tien_trinh": [
+   {
+    "ten": "Chủ dự án quyết giữ nguyên",
+    "luc": "2026-12-29T11:12"
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/crm/page_so.py"
+   }
+  ],
+  "xong_luc": "2026-12-29T11:12"
  }
 ]
