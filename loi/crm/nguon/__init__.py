@@ -230,5 +230,5 @@ def chan_sua(db, o, viec='khac'):
     if o['nguon'] in TEN:
         if cau_hinh(db, o['nguon']).get('bat'):
             raise Loi(f"Đơn này lấy từ {ten}. Hãy sửa ở {ten}, CRM tự cập nhật theo sau ít phút")
-    elif viec in ('gui', 'khac') and _day().con_viec(db, o['id']):  # giao tay bây giờ thì lúc bật lại đơn vẫn sang, thành gửi hai lần
+    elif (viec in ('gui', 'khac') or viec == 'thu' and o['pay'] != 'Chuyển khoản') and _day().con_viec(db, o['id']):  # giao tay bây giờ thì lúc bật lại đơn vẫn sang, thành gửi hai lần; thu COD bây giờ thì đơn sang vẫn đòi khách tiền lần nữa
         raise Loi(f'Đơn đang chờ sang {ten} mà chiều đẩy đang tắt. Bật lại, hoặc bỏ việc này ở màn Đồng bộ POS rồi làm tiếp')
