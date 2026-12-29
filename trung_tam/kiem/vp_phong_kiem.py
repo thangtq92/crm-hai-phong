@@ -97,6 +97,7 @@ with May360(0) as m:
     kt('nơi lạ, cảnh lạ, sai kiểu bị từ chối và không đổi gì', [a.post(BC, d)[0] for d in ({'noi': 'khac', 'ma': 'ho'}, {'noi': 'van-phong', 'ma': 'sao'}, {'noi': ['van-phong'], 'ma': 'ho'}, {'noi': 'van-phong', 'ma': {'a': 1}}, {})] == [400] * 5 and canh(a) == {'van-phong': 'dem', 'bo-nao': 'sao'})
     kt('không đặt hộ được người khác, chưa đăng nhập thì 401', a.post(BC, {'noi': 'van-phong', 'ma': 'co', 'id': I['b'], 'uid': I['b']})[0] == 200 and canh(b) == {} and chua.post(BC, {'noi': 'van-phong', 'ma': 'ho'})[0] == 401)
     kt('hai màn dùng chung phần nhớ cảnh và tên hiện ngay', all("CanhNho('" + n in doc('web/js/' + f) for n, f in (('van-phong', 'vp-boi-canh.js'), ('bo-nao', 'bo-nao-canh.js'))) and all('TenNhanh?.giu(' in doc('web/js/' + f) for f in ('vp-san.js', 'bo-nao-3d.js', 'bo-nao-vu-tru.js')))
+    kt('đang mở tòa nhà mà trình duyệt tắt hình 3D thì mở lại về mặt bằng một tầng, không tắt đi tắt lại', re.search(r"hong: \(\) => \{[^}]*VP\.canhHong\(", doc('web/js/vp-khung.js')))
     kt('màn nói rõ phần nào thật, phần nào minh họa', 'xe cộ là hình minh họa' in doc('web/js/vp-khung.js'))
     kt('nội thất dùng đúng ba màu chính của thương hiệu', all(m in do_ for m in ('#0D2B4D', '#2C5D91', '#C99D3E')))
     kt('ảnh đại diện chỉ đọc trên máy người xem, không gửi đi', 'fetch' not in nd and 'POST' not in nd and 'toDataURL' not in nd)
