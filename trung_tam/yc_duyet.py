@@ -135,8 +135,9 @@ def _dau(t):
     return 'doc:' + hashlib.sha256(re.sub(r'\W+', ' ', t.lower()).strip().encode()).hexdigest()[:24]
 
 
-def gom(uid):
-    """Lấy mục mới về. Mục chưa ai quyết mà nguồn không còn nữa thì bỏ; mục đã quyết giữ nguyên. Trả {moi, bo}."""
+def gom(uid, tu_dong=False):
+    """Lấy mục mới về. Mục chưa ai quyết mà nguồn không còn nữa thì bỏ; mục đã quyết giữ nguyên. Trả {moi, bo}.
+    tu_dong (yc_tu_gom.py): không có gì đổi thì chỉ ghi giờ, không ghi nhật ký và không tải lại ảnh."""
     if not _khoa.acquire(blocking=False):
         raise Loi('Đang tổng hợp, chờ một chút')
     try:
@@ -154,8 +155,10 @@ def gom(uid):
             d.executemany('DELETE FROM yc_muc WHERE khoa=?', [(k,) for k in bo])
             A.bo_theo_muc(d, bo)
             d.execute("INSERT OR REPLACE INTO rieng VALUES('yc_gom',?)", (luc,))
-            nhat_ky(uid, 'Sổ yêu cầu', f'Tổng hợp yêu cầu: {len(moi)} mới, {len(bo)} không còn')
-        A.chay_nen(ds)  # ảnh trong tài liệu nặng, tải ở luồng nền
+            if moi or bo or not tu_dong:
+                nhat_ky(uid, 'Sổ yêu cầu', f"{'Tự tổng hợp' if tu_dong else 'Tổng hợp'} yêu cầu: {len(moi)} mới, {len(bo)} không còn")
+        if moi or bo or not tu_dong:
+            A.chay_nen(ds)  # ảnh trong tài liệu nặng, tải ở luồng nền
         return {'moi': len(moi), 'bo': len(bo)}
     finally:
         _khoa.release()
@@ -197,6 +200,11 @@ def _da_xong():
     return {int(m[3:]) for d in map(S.da_len, S.doc()) if d['tt'] == 'xong' for m in d.get('duyet', [])}
 
 
+def _loi_tu_gom():
+    from . import yc_tu_gom  # tệp đó gọi gom ở đây
+    return yc_tu_gom.tinh_trang()
+
+
 def danh_sach(tt, trang, moi, mot=None):
     """mot: chỉ lấy đúng mục đó, đang ở ngăn nào thì trả ngăn đó trong tt."""
     xong = json.dumps(sorted(_da_xong()))
@@ -213,7 +221,7 @@ def danh_sach(tt, trang, moi, mot=None):
     ds = rows(d.execute(f'SELECT b.*,t.ten,t.anh avt,t.gioi FROM (SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?) b LEFT JOIN tai_khoan t ON t.id=b.nguoi ORDER BY {xep}', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
     anh = A.cua([r['khoa'] for r in ds])
-    return {'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': TAI_LIEU + '/edit'}
+    return {'ds': [{**{k: v for k, v in r.items() if k not in ('khoa', 'ten', 'avt', 'gioi')}, 'nguoi': {'ten': r['ten'] or 'Đã nghỉ', 'anh': r['avt'] or '', 'gioi': r['gioi'] or ''} if r['nguoi'] else None, 'mo': mo_ta(r), 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'gom_loi': _loi_tu_gom(), 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'loai': LOAI, 'tai_lieu': TAI_LIEU + '/edit'}
 
 
 def _cac_muc(d, ids):

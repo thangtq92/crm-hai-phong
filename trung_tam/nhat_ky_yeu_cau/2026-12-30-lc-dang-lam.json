@@ -1,0 +1,100 @@
+[
+ {
+  "id": "lc-3012-nut-chat-ai",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Hiện tên nút khi rê chuột ở Chat nội bộ, ẩn dải AI đọc tin đã dừng, thêm nút xử lý hàng loạt cho MSmile.",
+  "ket_qua": "Viết xong mã, đang có người khác kiểm.",
+  "loai_vd": "",
+  "van_de": "Nút Đẩy sang POS Cake chỉ có khi bật Đẩy đơn, chờ chủ dự án.",
+  "giai_phap": "Các nút còn lại chỉ làm với đơn lên ở CRM, đơn POS Cake được bỏ qua kèm lý do.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-16",
+   "YC-19",
+   "YC-115"
+  ]
+ },
+ {
+  "id": "lc-3012-cuu-don",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đơn giao lỗi: giao người trong ca gọi, quá 2 giờ chưa ai liên hệ thì báo trưởng nhóm.",
+  "ket_qua": "Phần giao người gọi đã viết. Phần báo trưởng nhóm có bản vá, chưa ghép.",
+  "loai_vd": "",
+  "van_de": "Sale chỉ xem được khách của mình nên người gọi thay chủ yếu là trưởng nhóm.",
+  "giai_phap": "Không nới quyền, chờ chủ dự án quyết.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-44"
+  ]
+ },
+ {
+  "id": "lc-3012-tu-dong-bo",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "hoi": "Số liệu Sổ yêu cầu không đồng bộ, bấm Giao không chạy (kèm ảnh).",
+  "ket_qua": "CRM tự lấy tài liệu yêu cầu mỗi 10 phút, lấy hỏng thì màn nói rõ.",
+  "loai_vd": "",
+  "van_de": "Tài liệu chỉ được lấy khi có người bấm nút, lần cuối đã hơn 7 tiếng.",
+  "giai_phap": "Chạy nền trên máy chủ thật, không có gì đổi thì không ghi nhật ký.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]
