@@ -12,6 +12,7 @@ Trang tĩnh, chép cả thư mục `ra/cong-khai` lên đâu cũng chạy. Trong
 ## Phần tự khớp với phần mềm
 
 - `{{loi/crm/khach_cu.py:MOI_NGAY}}` lấy số từ mã. Đừng gõ tay số nào đã có trong mã. Lấy một mục: `TEN[cho]`, `HAY_HOAN[1]`.
+- `{{quyen:ban-hang:quyen}}` chèn cả bảng quyền tính từ phần mềm (`bang_quyen.py`). Loại: `ban-hang`, `quang-cao`, `dich-vu`, `he-thong`. Đừng gõ tay bảng vai trò nào có quyền gì.
 - `[[Lưu kết quả]]` là tên nút, ô, mục trên màn. Chữ này phải có thật trong một tệp bài đã khai, không thì lệnh dựng báo lỗi.
 - `man:` phải là màn có thật.
 

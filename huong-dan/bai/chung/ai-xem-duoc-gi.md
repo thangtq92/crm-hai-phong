@@ -5,7 +5,7 @@ tom: Mỗi người một vai trò. Sale chỉ thấy khách của mình, giám 
 ai: quanly
 man: cai-dat
 tep: loi/crm/quyen.py, loi/web/js/phan-quyen.js, loi/web/js/cai-dat.js, loi/crm/dau_vet.py
-tiep: tai-khoan-du-an, nhat-ky-su-dung, lam-video-phong-media
+tiep: quyen-tung-loai-du-an, tai-khoan-du-an, nhat-ky-su-dung, lam-video-phong-media
 ---
 Danh sách khách là tài sản của công ty. Mỗi người chỉ nên thấy phần cần cho việc của mình.
 
@@ -24,7 +24,7 @@ Quản lý và Giám đốc không có tên trong bảng xếp hạng sale. Đơ
 
 Màn [[Phòng Media]] lúc đầu chỉ Quản lý thấy. Muốn đội làm video dùng được thì bật ba quyền: [[Phòng Media]], [[Thêm mẫu, đề bài, kịch bản video]] và, với người duyệt, [[Duyệt kịch bản, duyệt chi video]]. Xem bài [Làm video ở Phòng Media](lam-video-phong-media).
 
-Dự án dịch vụ có bộ vai trò riêng, xem bài [Làm dự án cho công ty khác](du-an-dich-vu).
+Đây là vai trò của dự án bán hàng. Bảng đủ từng quyền của mọi loại dự án, gồm dự án dịch vụ, xem bài [Phân quyền theo từng loại dự án](quyen-tung-loai-du-an).
 
 ## Khi vai trò có sẵn chưa vừa
 

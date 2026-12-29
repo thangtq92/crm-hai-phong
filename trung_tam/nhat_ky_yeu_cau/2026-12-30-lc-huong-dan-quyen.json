@@ -1,0 +1,32 @@
+[
+ {
+  "id": "lc-3012-huong-dan-quyen",
+  "luc": "2026-12-30T06:07",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Cập nhật thêm hướng dẫn sử dụng phân quyền theo từng dự án, và phần dùng chung các dự án theo tính năng và nghiệp vụ mới nhất trên phần mềm. Áp dụng toàn bộ dự án.",
+  "ket_qua": "Hai bài mới: Phân quyền theo từng loại dự án, và Phần dùng chung cho mọi dự án. Đủ quyền của cả năm dự án, ai mở được màn quản trị nào, việc nào mở màn nào. Bảng quyền tính thẳng từ phần mềm mỗi lần dựng.",
+  "loai_vd": "loi",
+  "van_de": "Tài liệu chỉ có bảng vai trò chung, gõ tay, thiếu dự án Dịch vụ và phần quảng cáo. Hàng mục ở Cài đặt bị chồng chữ khi màn hẹp.",
+  "giai_phap": "Bảng lấy từ mã nên đổi quyền là bài tự đổi, có phép kiểm dự án nào cũng khớp đúng một bảng. Sửa hàng mục Cài đặt cho hết chồng chữ.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu quyền thật của năm dự án",
+    "luc": "2026-12-30T06:10"
+   },
+   {
+    "ten": "Viết bài, chụp ảnh, kiểm",
+    "luc": "2026-12-30T06:14"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]
