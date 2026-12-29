@@ -21,7 +21,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.
 3. **Làm.** Mỗi nhánh một việc, cố gộp trong một hai ngày. Commit và đẩy sau mỗi phần chạy được. Tệp nhật ký tên `<ngày>-<mã>-<tên-việc>.json`, không ghi chung một tệp.
-4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy `/kiem-truoc` (khoảng một, hai phút), đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`, có `[tan-cong]` để GitHub chạy cả thử tấn công. Muốn bên kia xem trước thì mở pull request, không bắt buộc.
+4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy `python3 -X utf8 -B ban-cat/kiem_truoc.py` tới khi báo ĐẨY ĐƯỢC, đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`, có `[tan-cong]` để GitHub chạy cả thử tấn công. Muốn bên kia xem trước thì mở pull request, không bắt buộc.
 5. **Gộp và lên Golive.** Ai làm người đó gộp, theo mục ngay dưới.
 
 ### Xếp lượt lên Golive
@@ -33,6 +33,7 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 
 ### Chia luồng cho nhịp nhàng
 Chủ dự án yêu cầu ngày 29/12/2026. Phiên `qt` điều phối: xếp thứ tự lên bản, chỉ ra chỗ trùng. Điều phối không thay lời duyệt của chủ dự án.
+- **Nhận việc là phải có commit.** Nhánh đẩy lên mà chưa có commit nào thì `ai_lam.py` không hiện, bên kia không biết. Ngày 29/12/2026 hai bên cùng làm phần kiểm nhanh vì lỗi này.
 - **Chia theo vùng mã, không chia theo bước.** Mỗi luồng giữ trọn một vùng, từ máy chủ tới màn, ví dụ một luồng Trung tâm, một luồng bán hàng ở lõi. Hai luồng cùng vùng thì làm lần lượt.
 - **Mỗi tài khoản tối đa hai nhánh đang mở.** Xong nhánh cũ rồi mới mở nhánh mới.
 - **Tệp ai cũng đụng** (`BAN-TIEP.md`, `huong-dan/da-soat.json`, `trung_tam/DOC.md`) chỉ sửa ở bước cuối, sau khi đã lấy `main` mới nhất.
@@ -73,11 +74,11 @@ Các nhánh `viec/...` cũ không có mã `qt`, `lc` thì `ai_lam.py` không tí
 
 ## GitHub tự kiểm và các điều cấm
 
-**GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam. Xem ở thẻ Actions.
+**GitHub tự kiểm sớm.** Mỗi lần đẩy nhánh `viec/...` hoặc `main`, GitHub chạy phần lõi (An Cung, Msmile) và Trung tâm trên Linux, theo giờ Việt Nam, mỗi phần chia hai máy cho nhanh. Xem ở thẻ Actions.
 - Đây là vòng báo sớm, không thay `gop`: trọn bộ, dữ liệu thật, thử tấn công, mở từng màn vẫn chỉ chạy trên Windows. Dấu đỏ thì xem trước khi gộp; lệnh `gop` không chờ và không đọc kết quả này.
 - Bộ hỏng khi chạy chung mà đạt khi chạy riêng thì vẫn xanh nhưng có dòng cảnh báo. Lặp lại nhiều lần thì phải xem.
 - Chạy tay trên máy cloud: `python3 -X utf8 -B ban-cat/kiem_linux.py [loi-an-cung|loi-msmile|trung-tam] [--chi trao_doi]`. Bộ nào bị bỏ qua thì có in lý do.
-- Kho riêng tư có 2.000 phút miễn phí mỗi tháng, kho công khai thì không tính phút. Đo ngày 29/12/2026: một lượt đủ cả thử tấn công tốn khoảng 33 phút, chạy trên nhánh rồi trên `main` là hai lượt, trừ khi mã đã đạt đủ ở nhánh thì `main` dùng lại. Vì vậy commit xong một phần rồi hãy đẩy, đừng đẩy từng lần sửa nhỏ. Đẩy lần mới thì lần đang chạy dở của nhánh đó tự hủy. Chỉ đổi tệp `.md` ở gốc kho thì không chạy.
+- Kho riêng tư có 2.000 phút miễn phí mỗi tháng, kho công khai thì không tính phút. Đo ngày 29/12/2026: một lượt đủ cả thử tấn công tốn khoảng 33 phút, chạy trên nhánh rồi trên `main` là hai lượt, trừ khi mã đã đạt đủ ở nhánh thì `main` dùng lại. Từ khi chia hai máy mỗi phần thì tốn thêm vài phút mỗi lượt. Vì vậy commit xong một phần rồi hãy đẩy, đừng đẩy từng lần sửa nhỏ. Đẩy lần mới thì lần đang chạy dở của nhánh đó tự hủy. Chỉ đổi tệp `.md` ở gốc kho thì không chạy.
 
 **Không bao giờ:** `push --force`, `reset --hard`, `stash`, đổi nhánh trong `crm-hai-phong`; đưa dữ liệu khách, mật khẩu, khóa, tệp Excel vào kho; chạy thẳng `len.sh` (lệnh `len` mới kiểm được bản đang chạy có bị mất phần nào không).
 

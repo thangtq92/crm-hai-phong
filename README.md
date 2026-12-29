@@ -58,6 +58,14 @@ Trong `loi/crm/` và `trung_tam/`: tệp `api_*.py` nhận yêu cầu từ màn 
 
 ## Chạy bài kiểm
 
+Trước mỗi lần đẩy, chạy lệnh này trên cloud hoặc Linux. Nó tự chọn bài theo phần bạn vừa sửa, báo ĐẨY ĐƯỢC thì hãy đẩy:
+
+```bash
+python3 -X utf8 -B ban-cat/kiem_truoc.py
+```
+
+Muốn chạy từng phần thì dùng các lệnh dưới đây.
+
 Trên cloud hoặc Linux, đặt giờ Việt Nam trước, nếu không vài bài báo hỏng oan:
 
 ```bash

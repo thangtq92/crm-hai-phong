@@ -1,5 +1,5 @@
 # Kiểm sớm trên Linux mỗi lần đẩy nhánh. Không thay bước gộp trên Windows (viec.py gop chạy trọn bộ).
-# Kho riêng chỉ có một số phút miễn phí mỗi tháng, mỗi phần tính tròn lên từng phút: giữ ít phần, trong mỗi phần chạy nhiều bộ cùng lúc.
+# Mỗi phần chia hai máy (MANH trong ban-cat/kiem_linux.py) để đỡ phải chờ. Kho công khai không tính phút; chuyển về riêng tư thì mỗi máy tính tròn lên từng phút, cân nhắc gộp lại.
 name: Kiểm
 
 on:
@@ -39,14 +39,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
-      loi_an_cung: ${{ steps.kiem.outputs.loi_an_cung }}
-      loi_msmile: ${{ steps.kiem.outputs.loi_msmile }}
+      loi_an_cung_1: ${{ steps.kiem.outputs.loi_an_cung_1 }}
+      loi_an_cung_2: ${{ steps.kiem.outputs.loi_an_cung_2 }}
+      loi_msmile_1: ${{ steps.kiem.outputs.loi_msmile_1 }}
+      loi_msmile_2: ${{ steps.kiem.outputs.loi_msmile_2 }}
       trung_tam_1: ${{ steps.kiem.outputs.trung_tam_1 }}
       trung_tam_2: ${{ steps.kiem.outputs.trung_tam_2 }}
     strategy:
       fail-fast: false
       matrix:
-        phan: [loi-an-cung, loi-msmile, trung-tam-1, trung-tam-2]
+        phan: [loi-an-cung-1, loi-an-cung-2, loi-msmile-1, loi-msmile-2, trung-tam-1, trung-tam-2]
     env:
       TZ: Asia/Ho_Chi_Minh
       PYTHONUTF8: '1'
@@ -107,7 +109,8 @@ jobs:
       contents: write
     env:
       TC: ${{ needs.tan-cong.outputs.kq }}
-      SO: ${{ needs.kiem.outputs.loi_an_cung }} ${{ needs.kiem.outputs.loi_msmile }} ${{ needs.kiem.outputs.trung_tam_1 }} ${{ needs.kiem.outputs.trung_tam_2 }}
+      SO: ${{ needs.kiem.outputs.loi_an_cung_1 }} ${{ needs.kiem.outputs.loi_an_cung_2 }} ${{ needs.kiem.outputs.loi_msmile_1 }} ${{ needs.kiem.outputs.loi_msmile_2 }} ${{ needs.kiem.outputs.trung_tam_1 }} ${{ needs.kiem.outputs.trung_tam_2 }}
+      SO_PHAN: '6'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - run: |

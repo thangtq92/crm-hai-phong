@@ -40,10 +40,12 @@ with May(8757) as m:
     kt('tên agent trên màn khớp bản mô tả trong .claude/agents', set(vai) - {'truong'} == tep, set(vai) ^ tep)
     # Kiến thức nạp cho đội: đường dẫn nhắc tới phải có thật, agent nào cũng được chỉ tới bộ tri thức và lệnh tra cứu
     bo = '.claude/skills/lap-trinh-chuan/'
-    ban = {f'.claude/agents/{x}.md' for x in tep} | {'.claude/commands/doi-ky-thuat.md', 'BAN-DO-MA.md'}
+    ban = {f'.claude/agents/{x}.md' for x in tep} | {'.claude/commands/doi-ky-thuat.md', 'BAN-DO-MA.md', '.claude/skills/kiem-truoc-khi-day/SKILL.md'}
     thieu = {(b, p) for b in ban for p in re.findall(r'`([\w./-]+/[\w.-]+\.(?:md|py|js)|[A-Z][A-Z-]+\.md)`', doc(b)) if not os.path.exists(os.path.join(GOC, p))}
     kt('tài liệu và tệp mã giao cho đội đọc đều có trong kho', not thieu, thieu)
     kt('mỗi agent có phần kiến thức phải nạp và lệnh tra cứu', all(bo + 'references/' in doc(f'.claude/agents/{x}.md') and 'ban-cat/tim_ma.py' in doc(f'.claude/agents/{x}.md') for x in tep))
+    ai = {x for x in tep if 'kiem_truoc.py' in doc(f'.claude/agents/{x}.md') or 'kiem-truoc-khi-day' in doc(f'.claude/agents/{x}.md')}
+    kt('việc kiểm trước khi đẩy có đủ người giữ', ai == {'lap-trinh-may', 'lap-trinh-man', 'kiem-thu', 'bao-mat', 'dua-len'}, ai)
     nhom = set(re.findall(r'`(\w+)`', ' '.join(d.rsplit('|', 2)[1] for d in doc('BAN-DO-MA.md').split('## Trung tâm')[0].splitlines() if d.startswith('| ') and 'loi/crm/' in d)))
     co = {f[:-3] for f in os.listdir(os.path.join(GOC, 'loi', 'kiem'))} | set(re.findall(r'(?m)^def (\w+)\(t\)', doc('loi', 'kiem_tra.py')))
     kt('nhóm kiểm ghi trong bản đồ mã đều chạy được', len(nhom) > 15 and nhom <= co, nhom - co)

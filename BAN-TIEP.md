@@ -1,8 +1,9 @@
-# 5.4: Nạp kiến thức cho đội 9 agent; gom Sổ yêu cầu, Lộ trình, Cấu trúc mã vào Phòng Lập Trình 5D, thêm thẻ Đầu vào
+# 5.5: Kiểm tự động nhanh hơn, nạp kiến thức cho đội 9 agent; gom Sổ yêu cầu, Lộ trình, Cấu trúc mã vào Phòng Lập Trình 5D, thêm thẻ Đầu vào
 
 Cần hỏi: có, bản này cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026
 
 **Cập nhật**
+- Phần kiểm tự động chia ra nhiều máy hơn, và đội agent có lệnh kiểm trước khi đẩy mã. Phần này nằm trong kho mã, trên CRM chỉ đổi vài dòng mô tả việc của agent ở Phòng Lập Trình.
 - Đội 9 agent có bộ kiến thức lập trình chung, bản đồ mã theo nghiệp vụ và lệnh tra cứu mã, bài kiểm, chuyện cũ. Phần này nằm trong kho mã, không đổi màn nào của CRM.
 - Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Menu gọn lại còn một dòng, đường dẫn cũ của từng màn vẫn mở đúng. Cấu trúc mã không còn nằm trong Sức khỏe hệ thống.
 - Thẻ Đầu vào gom việc chưa xong của cả ba nơi, gợi ý agent nào làm, cỡ việc, phần mã liên quan, và nhắc việc nào phải hỏi trước khi đưa lên. Bấm một lần để chép lệnh giao cho cả đội.

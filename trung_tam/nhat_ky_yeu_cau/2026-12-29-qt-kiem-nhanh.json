@@ -10,10 +10,10 @@
   "nhom": "cong_cu",
   "tt": "cho_len",
   "hoi": "Làm sao để Git kiểm nhanh hơn và hiệu quả hơn",
-  "ket_qua": "Mã đã đạt đủ ở nhánh thì main dùng lại kết quả. Phần Trung tâm chia hai máy, bộ lâu chạy trước. Có lệnh kiem-truoc chạy khoảng một phút trước khi đẩy.",
-  "van_de": "Trong 25 lượt gần nhất có 7 mã bị kiểm hai lần. Phần Trung tâm mất 6 tới 7 phút, cả lượt phải chờ.",
-  "loai_vd": "gioi_han",
-  "giai_phap": "Thử lệnh kiem-truoc trên hai mã từng hỏng trong ngày, bắt được cả hai trong 69 và 77 giây.",
+  "ket_qua": "Mã đã đạt đủ ở nhánh thì main dùng lại kết quả, không kiểm lần hai. Phần chia hai máy và lệnh kiểm trước khi đẩy dùng bản của tài khoản thứ hai ở 5.5, vì bản đó nhanh hơn.",
+  "van_de": "Hai tài khoản cùng làm một việc: nhánh giữ chỗ đẩy lên khi chưa có commit nên lệnh ai_lam.py không hiện.",
+  "loai_vd": "hieu",
+  "giai_phap": "Bỏ phần trùng của mình, giữ phần bên kia chưa có. Thêm luật: nhận việc phải có commit giữ chỗ.",
   "tien_trinh": [
    {
     "ten": "Viết xong, thử ngược trên mã cũ",

@@ -1,6 +1,6 @@
 """Chạy bài kiểm lõi và Trung tâm trên Linux: máy cloud và GitHub (.github/workflows/kiem.yml) dùng chung tệp này.
   python3 -X utf8 -B ban-cat/kiem_linux.py                    chạy hết
-  python3 -X utf8 -B ban-cat/kiem_linux.py loi-msmile         chỉ một phần: loi-an-cung, loi-msmile, trung-tam (hoặc nửa trung-tam-1, trung-tam-2 như GitHub)
+  python3 -X utf8 -B ban-cat/kiem_linux.py loi-msmile         chỉ một phần: loi-an-cung, loi-msmile, trung-tam. Thêm -1, -2 để chạy nửa phần, như GitHub
   python3 -X utf8 -B ban-cat/kiem_linux.py trung-tam --chi trao_doi,ns_luong    chỉ bộ có tên chứa một trong các chữ này
   thêm --cung 2 để đổi số bộ chạy cùng lúc (mặc định bằng số nhân của máy), --liet-ke để chỉ xem danh sách
 Đạt hết mới thoát mã 0. Bộ nào không chạy được trên Linux phải nằm trong BO_QUA kèm lý do và luôn được in ra.
@@ -19,24 +19,23 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PHAN_LOI = 5  # chia lõi mỗi dự án thành mấy bộ, bằng chot.py
+PHAN_LOI = 8  # chia lõi mỗi dự án thành mấy bộ. Một bộ chạy trên một nhân, nên bộ dài nhất quyết định phải chờ bao lâu
+MANH = 2  # chia mỗi phần cho mấy máy GitHub. Đổi số này thì sửa cả matrix, outputs, SO, SO_PHAN trong kiem.yml
+# Giây của các bộ dài ở Trung tâm, đo trên GitHub 29/12, để chia đều hai máy. Bộ không ghi tính 5 giây, sai số chỉ làm lệch giờ chờ
+NANG_TT = dict(viec_dv_kiem=65, trao_doi_quyen_kiem=62, gio_nghi_kiem=48, qua_tai_kiem=38, du_an_moi=30, suc_khoe_kiem=28, cau_truc_kiem=28, kiem_tra=26, trao_doi_nhanh_kiem=25, on_dinh_kiem=25, ct_sua_kiem=24, sau_proxy=24, ra_ma_kiem=24,
+               khach_thue_kiem=19, thong_bao_kiem=17, doi_tac_kiem=16, noi_chuyen_kiem=16, bo_nao_kiem=16, viec_ngay_kiem=15, chay_don_kiem=15, toan_canh_kiem=14, hoi_tham_kiem=13, tu_len_kiem=12, trao_doi_kiem=11, mat_khau_kiem=11)
 NHAN = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else 2
 HET_GIO = 900  # giây cho một bộ
 BO_QUA = {}  # tệp: lý do không chạy được trên Linux
 if hasattr(os, 'geteuid') and not os.geteuid():
     BO_QUA['trung_tam/kiem/khach_thue_kiem.py'] = 'đang chạy bằng quyền root: chương trình khach-crm thấy root thì làm trên thư mục thật của máy, không chịu làm trong thư mục tạm. GitHub chạy quyền thường nên có bộ này'
-NHAN_GH = 4  # số nhân máy GitHub, để máy nào cũng chia ra hai nửa giống nhau
 NGOAI = {  # không nằm trong lượt này, in ra để không ai tưởng là đã kiểm
     'du_an/*/kiem/ (trừ kiem_luoi.py), huong-dan/kiem.py': 'chạy được trên Linux nhưng chưa đưa vào, đợt đầu chỉ có lõi và Trung tâm',
     'kiem_he_thong.py': 'cần bản sao dữ liệu thật, chỉ có trên máy của chủ dự án',
     'ban-cat/ra-soat/, ban-cat/xem-man.py': 'cần thư mục dữ liệu mẫu chỉ có trên máy của chủ dự án',
     'ban-cat/kiem-*.py': 'công cụ phát hành, chỉ chạy trên Windows',
 }
-CA = ('loi-an-cung', 'loi-msmile', 'trung-tam')  # không nêu phần nào thì chạy đủ ba phần này
 MOT_MINH = ('trung_tam/kiem_tra.py', 'trung_tam/kiem/qua_tai_kiem.py')  # có phép đo tốc độ: chạy sau cùng, không bộ nào chạy cùng
-NANG = dict(viec_dv_kiem=64, trao_doi_quyen_kiem=62, gio_nghi_kiem=47, suc_khoe_kiem=26, trao_doi_nhanh_kiem=24, on_dinh_kiem=24, du_an_moi=24, cau_truc_kiem=22, sau_proxy=20, ct_sua_kiem=19, ra_ma_kiem=18, thong_bao_kiem=17,
-            viec_ngay_kiem=15, khach_thue_kiem=15, doi_tac_kiem=14, toan_canh_kiem=13, noi_chuyen_kiem=13, chay_don_kiem=13, bo_nao_kiem=13, hoi_tham_kiem=12, tu_len_kiem=11, trao_doi_kiem=10)  # giây đo trên GitHub 29/12/2026. Chỉ để xếp bộ lâu chạy trước và chia đều hai máy, thiếu tên thì tính 5
-MOT_MINH_NANG = 62  # giây của các bộ MOT_MINH cộng lại
 CHAY_LAI = 3  # hỏng nhiều hơn chừng này bộ thì là lỗi thật, không chạy lại
 DONG_HONG = re.compile(r'^\s*(?:HỎNG|SAI)\b')
 
@@ -58,6 +57,18 @@ def nhom_loi():
     return phan
 
 
+def chia(ds):
+    """Chia các bộ của một phần thành MANH mảnh nặng ngang nhau. Bộ phải chạy một mình thì chia trước, vì nó giữ cả máy."""
+    def nang(b):
+        ten = os.path.basename(b[1])[:-3]
+        return NANG_TT.get(ten, 5) * (4 if b[1] in MOT_MINH else 1) if b[1].startswith('trung_tam/') else 60 if b[2] else 10
+    manh = [[] for _ in range(MANH)]
+    for b in sorted(ds, key=lambda b: (b[1] not in MOT_MINH, -nang(b))):
+        min(manh, key=lambda m: sum(map(nang, m))).append(b)
+    assert sorted(b[0] for m in manh for b in m) == sorted(b[0] for b in ds) and all(manh), 'chia mảnh bị sót hoặc trùng bộ'
+    return manh
+
+
 def danh_sach():
     """{phần: [(tên bộ, tệp, tham số, biến môi trường)]}. Tệp *_kiem.py mới viết thì tự vào, không phải khai."""
     ds = {f'loi-{ma}': [(f'lõi {ma}, phần {i + 1}', 'loi/kiem_tra.py', p, {'KIEM_DU_AN': ma}) for i, p in enumerate(nhom_loi())] for ma in ('an-cung', 'msmile')}
@@ -67,14 +78,7 @@ def danh_sach():
     le = sorted(os.path.relpath(f, H) for f in glob.glob(os.path.join(H, 'trung_tam', 'kiem', '*_kiem.py')))
     assert len(le) > 40, 'không thấy các bài kiểm của Trung tâm'
     ds['trung-tam'] = [(os.path.basename(f)[:-3], f, [], {}) for f in ('trung_tam/kiem/sau_proxy.py', 'trung_tam/kiem/du_an_moi.py', *le)] + [('kiem_tra (Trung tâm)', 'trung_tam/kiem_tra.py', [], {})]
-    ds['trung-tam'].sort(key=lambda b: -NANG.get(b[0], 5))
-    nua, tai = ([], []), [0, MOT_MINH_NANG * NHAN_GH]  # bộ chạy một mình giữ cả máy, nên tính bằng số nhân
-    for b in ds['trung-tam']:
-        i = 1 if b[1] in MOT_MINH else tai.index(min(tai))
-        nua[i].append(b)
-        tai[i] += 0 if b[1] in MOT_MINH else NANG.get(b[0], 5)
-    ds['trung-tam-1'], ds['trung-tam-2'] = nua
-    return ds
+    return {f'{k}-{i}': m for k, v in ds.items() for i, m in enumerate(chia(v), 1)}
 
 
 def chay(bo):
@@ -121,16 +125,17 @@ def in_hong(ten, ly, ra):
 
 def main():
     phan = danh_sach()
+    goc = sorted({k.rpartition('-')[0] for k in phan})
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('phan', nargs='*', help=', '.join(phan))
+    p.add_argument('phan', nargs='*', help=', '.join([*goc, *phan]))
     p.add_argument('--chi', default='')
     p.add_argument('--cung', type=int, default=NHAN)
     p.add_argument('--liet-ke', dest='liet_ke', action='store_true')
     a = p.parse_args()
-    if la := [x for x in a.phan if x not in phan]:
-        p.error(f'không có phần {", ".join(la)}; chọn trong: {", ".join(phan)}')
+    if la := [x for x in a.phan if x not in phan and x not in goc]:
+        p.error(f'không có phần {", ".join(la)}; chọn trong: {", ".join([*goc, *phan])}')
     chu = [x for x in a.chi.split(',') if x]
-    ds = [b for k in a.phan or CA for b in phan[k] if not chu or any(x in b[0] or x in b[1] for x in chu)]
+    ds = [b for k in phan if not a.phan or k in a.phan or k.rpartition('-')[0] in a.phan for b in phan[k] if not chu or any(x in b[0] or x in b[1] for x in chu)]
     if not ds or a.cung < 1:
         sys.exit('DỪNG: không có bộ nào để chạy')
     if sai := [f for f in BO_QUA if not os.path.isfile(os.path.join(H, f))]:
