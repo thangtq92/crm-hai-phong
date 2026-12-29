@@ -1263,7 +1263,7 @@
   "id": "cloud-2912-tin-va-link",
   "luc": "2026-12-29T15:38",
   "tt": "cho_len",
-  "hoi": "Ba việc trên sổ: thêm báo cho tin tức, xem trước link trong Chat nội bộ, đọc tin dễ hơn.",
+  "hoi": "Ba việc trên sổ: thêm báo cho tin tức, xem trước link trong Chat nội bộ, đọc tin dễ hơn.\nBổ sung: Đưa 4.5 lên",
   "ket_qua": "Xong phần mã YC-82, YC-85 và một phần YC-83. Tóm tắt dài 1000 từ của YC-83 chưa làm.",
   "loai_vd": "quyen",
   "van_de": "Máy chủ phải mở địa chỉ do người dùng nhập, có thể bị lợi dụng để dò mạng nội bộ.",
@@ -1272,6 +1272,10 @@
    {
     "ten": "Viết mã, kiểm, ghép vào bản 4.5",
     "luc": "2026-12-29T16:16"
+   },
+   {
+    "ten": "Chủ dự án đồng ý cho máy chủ mở link trong chat, đưa lên",
+    "luc": "2026-12-29T16:25"
    },
    {
     "ten": "Lên trang chính",
