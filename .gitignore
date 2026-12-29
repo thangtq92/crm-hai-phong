@@ -3,11 +3,11 @@
 !/.gitignore
 !/.gitattributes
 !/.github/
-!/.github/pull_request_template.md
 /.github/*
 !/.github/workflows/
 /.github/workflows/*
 !/.github/workflows/kiem.yml
+!/.github/pull_request_template.md
 !/chay.py
 !/len.cmd
 !/kiem_he_thong.py
