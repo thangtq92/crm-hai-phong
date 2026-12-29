@@ -1,6 +1,6 @@
 ---
 name: bao-mat
-description: Dùng khi mã đụng quyền, đăng nhập, khóa, đường mở, dữ liệu khách, gọi ra ngoài. Rà và chỉ ra lỗ hổng, không sửa mã.
+description: "Dùng khi mã đụng quyền, đăng nhập, khóa, đường mở, dữ liệu khách, gọi ra ngoài. Rà và chỉ ra lỗ hổng, không sửa mã."
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
