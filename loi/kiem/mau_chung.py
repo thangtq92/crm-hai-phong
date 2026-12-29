@@ -30,6 +30,9 @@ with core.LOCK:
     kq['dem'] = mau_kho.dem(db)
     kq['tk'] = mot("SELECT COUNT(*) FROM users WHERE mau=1 AND (username IS NOT NULL OR pw IS NOT NULL)")
     if du_an.DV:
+        co = anh(db)
+        try: kq['goi_thang'] = [mau_dich_vu.tao(db, {'id': ql}), {b: (co[b], n) for b, n in anh(db).items() if n != co[b]}]
+        except Exception as e: db.rollback(); kq['goi_thang'] = [f'{type(e).__name__}: {e}', {}]
         kq['tt'] = [r[0] for r in db.execute('SELECT DISTINCT tt FROM dv_hm ORDER BY 1')]
         kq['tuong_lai'] = mot('SELECT MAX(luc) FROM dv_buoc') > core.bay_gio()
         kq['tre'] = mot("SELECT COUNT(*) FROM dv_hm WHERE tt<3 AND han<?", nay)
@@ -98,6 +101,7 @@ def kiem(t):
             ok(f'mẫu {ma}: đủ tình huống, không ghi gì ở tương lai', k['tt'] == ([0, 1, 2, 3] if dv else THIEU.get(ma, [])) and not k['tuong_lai'], (k['tt'], k['tuong_lai']))
             ok(f'mẫu {ma}: số liệu khớp nhau', not k['sai'], k['sai'])
             if dv:
+                ok(f'mẫu {ma}: gọi thẳng hàm tạo lần hai thì không lỗi, không thêm dòng nào', k['goi_thang'] == [k['tao'], {}], k['goi_thang'])
                 ok(f'mẫu {ma}: có việc trễ, việc chưa giao', k['tre'] and k['chua_giao'] and k['dem']['hang_muc'] == k['tao'], k)
             else:
                 ok(f'mẫu {ma}: trên 500 khách, màn nào cũng có số', k['tao'] > 500 and not k['man'] and k['cham_lai'], k)
