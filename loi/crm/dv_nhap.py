@@ -12,7 +12,7 @@ import zipfile
 import zlib
 from xml.etree import ElementTree as ET
 
-from . import dich_vu as dv, dv_bai, dv_mkt as M, dv_sx, dv_tl_kt, dv_vai
+from . import dich_vu as dv, dv_bai, dv_cung_lam, dv_mkt as M, dv_sx, dv_tl_kt, dv_vai
 from .core import Loi, bay_gio, bo_dau, bo_dau_cau, chen, chuoi, doc_int, hom_nay, nhat_ky, rows
 from .doc_xlsx import cac_bang_xlsx, doc_ngay_o, sach
 
@@ -242,7 +242,8 @@ def _hm(x, _bang, v, ai):
     lam = (ai['lam'] or [None])[0]
     tt = dv.XONG if d == 'duyet' or y in ('xong', 'dang') and d == '' else dv.KHACH if d == 'cho' else dv.LAM
     chua = bool(lam and not v['han'] and tt < dv.XONG)
-    i = dv.luu(db, x.user, dict(ten=v['ten'], nhom=v.get('nhom', '')[:40], mo_ta=_ghi_chu(v), link=dv.doc_link(v.get('link')), tu=v['tu'], han=v['han'], lam_id=lam if v['han'] else None, duyet_id=_duyet(db, ai, [lam]), khach_duyet=True))
+    cung = ai['lam'][1:dv_cung_lam.TOI_DA + 1] if v['han'] else []  # tên thứ hai trở đi ở cột phụ trách là người cùng làm; chưa có hạn thì chưa giao được, ghi tạm là hỗ trợ
+    i = dv.luu(db, x.user, dict(ten=v['ten'], nhom=v.get('nhom', '')[:40], mo_ta=_ghi_chu(v), link=dv.doc_link(v.get('link')), tu=v['tu'], han=v['han'], lam_id=lam if v['han'] else None, cung=cung, duyet_id=_duyet(db, ai, [lam, *cung]), khach_duyet=True))
     sua = {}
     if tt == dv.XONG:
         sua = dict(tt=tt, xong_luc=f"{min(v['han'], nay)}T17:00:00" if v['han'] else '', **({'lam_id': lam} if lam else {}))
@@ -257,7 +258,7 @@ def _hm(x, _bang, v, ai):
     cha = db.execute('SELECT id,cha_id FROM dv_hm WHERE bo=0 AND id<>? AND bo_dau(ten)=bo_dau(?) ORDER BY id LIMIT 1', (i, v.get('cha', '')[:160])).fetchone() if v.get('cha') else None
     if v.get('cha') and not cha:
         dv.ghi_buoc(db, i, x.user['id'], 'Việc cha trên bảng cũ', v['cha'][:300])
-    dv_vai.ghi(db, x.user, i, dict(ho_tro=[u for u in dict.fromkeys([*ai['lam'][1:], *ai['ho_tro']]) if u != lam][:dv_vai.HO_TRO], gs=(ai['gs'] or [None])[0], **({'cha_id': cha[1] or cha[0]} if cha else {})))
+    dv_vai.ghi(db, x.user, i, dict(ho_tro=[u for u in dict.fromkeys(([] if v['han'] else ai['lam'][1:]) + ai['ho_tro']) if u != lam][:dv_vai.HO_TRO], gs=(ai['gs'] or [None])[0], **({'cha_id': cha[1] or cha[0]} if cha else {})))
     ten = {r['id']: r['name'] for r in rows(db.execute('SELECT id,name FROM users'))}
     dv.ghi_buoc(db, i, x.user['id'], 'Nhập từ bảng cũ', ', '.join(t for t in (v.get('tt'), v.get('tt_duyet'), f'người phụ trách: {ten[lam]}, chưa giao vì chưa có hạn' if chua else '') if t))
     return int(chua)

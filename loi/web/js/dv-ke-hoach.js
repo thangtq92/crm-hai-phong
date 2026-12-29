@@ -4,7 +4,7 @@
 (() => {
   const TRONG = { q: '', gd: '', tt: '', lam: '', nhom: '', uu: '', cd: '', ben: '', dk: '', trang: 1 }, L = { ...TRONG }, KHOA = ['gd', 'tt', 'lam', 'nhom', 'uu', 'cd', 'ben', 'dk'], CHON = new Set();
   const XEM = [['ds', 'Danh sách'], ['bang', 'Bảng việc'], ['tg', 'Dòng thời gian'], ['lich', 'Lịch'], ['ky', 'Theo kỳ']];
-  const GOM = () => [['1', 'Giai đoạn'], ['nguoi', 'Người làm'], ['ben', 'Bên làm'], ['nhom', 'Loại'], ['cha', 'Việc cha'], ...(App.co('hop-dong') ? [['dk', 'Điều khoản']] : []), ['0', 'Không gom']];
+  const GOM = () => [['1', 'Giai đoạn'], ['nguoi', 'Người làm chính'], ['ben', 'Bên làm'], ['nhom', 'Loại'], ['cha', 'Việc cha'], ...(App.co('hop-dong') ? [['dk', 'Điều khoản']] : []), ['0', 'Không gom']];
   const tenGom = (g, gom, gd) => ({ 1: () => g.id ? gd.find(x => x.id === g.id)?.ten : 'Chưa xếp giai đoạn', nguoi: () => g.id === '0' ? 'Chưa giao' : g.id === 'n' ? 'Đội ngoài công ty' : g.id[0] === 'u' ? App.tenNV(+g.id.slice(1)) : `${g.ten || Dv.khach()}, phía khách`,
     ben: () => g.id === 'khach' ? `Phía ${Dv.khach()} làm` : 'Hải Phong làm', nhom: () => g.id === '0' ? 'Chưa xếp loại' : g.ten, cha: () => g.id ? g.ten || 'Việc cha đã bỏ' : 'Không thuộc việc cha nào', dk: () => g.id ? g.ten || 'Điều khoản đã bỏ' : 'Chưa gắn điều khoản' })[gom]();
   const docGap = gom => new Set((nho.lay(gom === '1' ? 'dv-gap' : 'dv-gap-' + gom) || '').split(gom === '1' ? ',' : '|').filter(Boolean)), noiGap = (gap, gom) => [...gap].join(['1', 'dk', 'cha'].includes(gom) ? ',' : '|');

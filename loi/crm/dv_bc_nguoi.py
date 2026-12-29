@@ -4,7 +4,7 @@ Gộp ba nguồn: hạng mục, bảng sản xuất, bài mạng xã hội. Khô
 Đã xong, đã gửi duyệt tính trong kỳ. Đang làm, trễ, vướng là tình trạng lúc này, vì CRM không lưu lại trạng thái từng ngày."""
 import datetime as dt
 
-from . import core, dv_bai, dv_mkt as M, dv_suc, dv_sx
+from . import core, dv_bai, dv_cung_lam as cl, dv_mkt as M, dv_suc, dv_sx
 from .core import Loi, bay_gio, chuoi, cong_ngay, doc_ngay, hom_nay, rows
 
 core.SCHEMA += """
@@ -59,10 +59,10 @@ def _nguon(db, uid, K):
     """(người, loại, mã, tên, phụ, các phần). Ba câu hỏi cho cả đội, không hỏi từng người."""
     tu, den = K[0], K[1]
     loc = lambda *cot: (f" AND ({' OR '.join(c + '=?' for c in cot)})", [uid] * len(cot)) if uid else ('', [])  # noqa: E731
-    dk, a = loc('lam_id')
-    for h in rows(db.execute(f"SELECT id,ten,tt,tu,han,vuong,hoan,lam_id,gui_luc,xong_luc FROM dv_hm WHERE bo=0 AND lam_id IS NOT NULL AND (tt<3 OR xong_luc>=? AND xong_luc<?){dk} ORDER BY han='',han,id", (tu, cong_ngay(den, 1), *a))):
+    dk, a = (f' AND {cl.LAM}', [uid, uid]) if uid else ('', [])
+    for h in rows(db.execute(f"SELECT id,ten,tt,tu,han,vuong,hoan,lam_id,gui_luc,xong_luc,{cl.COT} FROM dv_hm h WHERE bo=0 AND lam_id IS NOT NULL AND (tt<3 OR xong_luc>=? AND xong_luc<?){dk} ORDER BY han='',han,id", (tu, cong_ngay(den, 1), *a))):
         p = _xep(h['tt'] == 3, h['xong_luc'], h['tt'] in (1, 2), h['gui_luc'], h['han'], h['tu'], h['vuong'], K)
-        yield [h['lam_id']], 'hm', h, h['vuong'] or (f"Đang hoãn: {h['hoan']}" if h['hoan'] else ''), p
+        yield [h['lam_id'], *cl.cung(h)], 'hm', h, h['vuong'] or (f"Đang hoãn: {h['hoan']}" if h['hoan'] else ''), p
     dk, a = loc('lam_id', 'lam2_id', 'dang_id')
     for s in rows(db.execute(f"SELECT id,loai,ten,tt,xong,tu,han,ngay,gui_luc,xong_ngay,lam_id,lam2_id,dang_id FROM dv_sx WHERE bo=0 AND (xong=0 OR xong_ngay>=? AND xong_ngay<=?){dk} ORDER BY han='',han,id", (tu, den, *a))):
         L = dv_sx.LOAI[s['loai']]
