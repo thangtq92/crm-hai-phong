@@ -19,7 +19,7 @@
   const caDoi = () => App.co('xem_het'), don = n => fmt.so(n) + ' đơn';
 
   const goiAi = r => ({ ten: r.name, id: r.customer_id, dnc: r.dnc });
-  const oKhach = r => html`<td class="dau-the">${r.customer_id ? tenGoi(html`<button type="button" class="pos-hoan-ten cat" data-khach="${r.customer_id}">${r.name}</button>`, r.phone, goiAi(r)) : tenGoi(html`<b>${r.name || 'Chưa rõ khách'}</b>`, r.phone, goiAi(r))}
+  const oKhach = r => html`<td class="dau-the">${r.customer_id ? tenGoi(html`<button type="button" class="pos-hoan-ten cat ten-nguoi" data-khach="${r.customer_id}">${r.name}</button>`, r.phone, goiAi(r)) : tenGoi(html`<b>${r.name || 'Chưa rõ khách'}</b>`, r.phone, goiAi(r))}
     ${r.phone ? html`<small class="so">${soMang(r.phone, goiAi(r))}${r.dnc ? html` · <span class="qua-han">Không liên hệ</span>` : ''}</small>` : ''}</td>`;
   const oDon = r => html`<td data-nhan="Đơn POS Cake"><b class="so">${r.ma_ngoai || '#' + r.id}</b>${r.ma_vd ? html`<small class="so">${r.van_chuyen ? r.van_chuyen + ' ' : ''}${r.ma_vd}</small>` : html`<small>Chưa có mã vận đơn</small>`}</td>`;
   const oHang = r => html`<td class="ca-dong pos-hoan-hang" data-nhan="Hàng"><span title="${r.hang}">${r.hang || 'Chưa rõ sản phẩm'}</span><small>${[r.cua_hang, caDoi() && r.user_name, r.cu && 'Đơn cũ'].filter(Boolean).join(', ')}</small></td>`;

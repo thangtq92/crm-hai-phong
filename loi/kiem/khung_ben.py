@@ -1,0 +1,50 @@
+"""Menu trái kéo rộng được, tên dự án không gãy giữa chữ, tên khách và nhân viên đậm như nhau."""
+import os
+import re
+
+GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _doc(*p):
+    with open(os.path.join(GOC, *p), encoding='utf-8') as f:
+        return f.read()
+
+
+def _khoi(css, ten):
+    """Nội dung trong ngoặc của luật đầu tiên có bộ chọn đúng như ten."""
+    return css.split(ten + ' {', 1)[1].split('}', 1)[0] if ten + ' {' in css else ''
+
+
+def kiem(t):
+    ok = t.ok
+    chung, ten, js = _doc('loi', 'web', 'css', 'chung.css'), _doc('loi', 'web', 'css', 'ten-gon.css'), _doc('loi', 'web', 'js', 'khoi-dong.js')
+    man = lambda f: _doc('loi', 'web', 'js', f + '.js')  # noqa: E731
+
+    # ---- Kéo rộng menu ----
+    ok('độ rộng menu lấy từ biến, chưa kéo thì 224', 'grid-template-columns: var(--rong-ben, 224px)' in _khoi(chung, '\n.khung'))
+    ok('kéo từ 200 tới 320, mức đầu 224', 'NHO: 200, TO: 320, DAU: 224' in js)
+    ok('vùng bắt chuột ít nhất 8px', int((re.search(r'width: (\d+)px', _khoi(chung, '} .ben-keo')) or [0, 0])[1]) >= 8)
+    ok('nhớ độ rộng theo từng dự án', "nho.dat('rong-ben'" in js and "nho.lay('rong-ben')" in js)
+    ok('dùng được bằng bàn phím và trình đọc màn hình', all(x in js for x in ('role="separator"', 'tabindex="0"', 'aria-valuenow', 'ArrowLeft', 'ArrowRight', 'Home', 'End')))
+    ok('bấm đúp về mức đầu', "'dblclick', () => { dat(this.DAU)" in js)
+    ok('thu gọn thì không có mép kéo', '.gon .ben-keo { display: none; }' in chung)
+    ok('mép kéo nằm trong menu: màn nào ẩn menu (điện thoại, toàn màn hình, màn chat, khi in) thì ẩn theo', '${KeoBen.o()}</nav>' in js)
+    ok('thu gọn vẫn còn 64px', 'grid-template-columns: 64px' in _khoi(chung, '\n.khung.gon'))
+    ok('Trung tâm chưa kéo được, giữ 224', 'rong-ben' not in _doc('trung_tam', 'web', 'js', 'khoi-dong.js'))
+
+    # ---- Tên dự án ----
+    b = _khoi(chung, '.ben-dau .o-du-an b')
+    ok('tên dự án không cắt giữa từ, chữ từ 13 tới 14,5px', 'overflow-wrap: normal' in b and 'anywhere' not in b and 'clamp(13px,' in b and '14.5px)' in b, b)
+
+    # ---- Tên người in đậm ----
+    luat = next((x for x in ten.splitlines() if x.startswith(':root :is(.ten-nguoi') and 'font-weight: 700' in x), '')
+    ok('một luật chung cho tên đứng sau ảnh đại diện, cạnh nút gọi, và tên đứng riêng', all(x in luat for x in ('.ten-nguoi', '.ten-goi > :first-child', '.dd + b', '.dd + span', '.dd + div')), luat)
+    ok('không bám vào khung .co-dd vì khung đó còn bọc sản phẩm', '.co-dd' not in luat)
+    ok('chữ phụ nằm trong tên giữ mảnh', bool(re.search(r':root :is\(\.ten-nguoi.*\) small \{ font-weight: 400; \}', ten)))
+    thieu = [f for f in ('khach', 'viec', 'lich', 'cho-hang', 'pos-hoan', 'so-khieu-nai') if 'ten-nguoi' not in man(f)]
+    ok('các màn có tên đứng riêng đều gắn ten-nguoi', not thieu, thieu)
+    dam = [d for f in ('khach', 'lich', 'cho-hang') for d in re.findall(r'<[^<>]*ten-nguoi[^<>]*>Chưa giao', man(f))]
+    ok('Chưa giao không in đậm như tên người', not dam, dam)
+
+
+kiem.dich_vu = True  # khung và cách in tên có ở mọi loại dự án

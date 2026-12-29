@@ -60,9 +60,9 @@
     const don = loc.owner ? [] : (([a, b]) => b ? [...a, b] : a)(tachQL(d.qua_nv, ['n'])).filter(x => x.n >= QUA_NHIEU), max = Math.max(...don.map(x => x.n));
     const phan = [
       giam.length && html`<section><h3>Xin giảm giá ${dem(giam.length)}</h3><ul>${giam.map((g, i) => html`<li class="viec-giam" data-giam="${g.id}" ${i > 1 ? 'data-du' : ''}>
-        <div><b class="so">${fmt.tien(g.discount)}</b><span class="mo">${g.user_name}</span></div>
+        <div><b class="so">${fmt.tien(g.discount)}</b><span class="ten-nguoi">${g.user_name}</span></div>
         <p>${g.ly_do}</p>
-        <small class="mo"><button type="button" class="viec-lien" data-khach="${g.customer_id}">${g.name}</button>${g.so_don ? `, đã mua ${g.so_don} đơn` : ', chưa mua'}</small>
+        <small class="mo"><button type="button" class="viec-lien ten-nguoi" data-khach="${g.customer_id}">${g.name}</button>${g.so_don ? `, đã mua ${g.so_don} đơn` : ', chưa mua'}</small>
         <div class="viec-hai"><button type="button" class="nut be" data-duyet="0">Từ chối</button><button type="button" class="nut be viec-chinh" data-duyet="1">Đồng ý</button></div></li>`)}</ul>
         ${giam.length > 2 ? html`<button type="button" class="nut phu be viec-du" data-xem-du>Xem thêm ${giam.length - 2} phiếu</button>` : ''}</section>`,
       d.chua_giao && html`<section class="viec-hang-q" title="Khách đang theo dõi mà chưa có người phụ trách, không tính khách cũ còn trong kho"><h3>${fmt.so(d.chua_giao)} khách chưa giao ai</h3><a class="nut be" href="#khach?owner=0">Giao khách</a></section>`,

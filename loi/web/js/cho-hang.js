@@ -65,7 +65,7 @@
       <td data-nhan="Món chờ"><b>${w.ten}</b><small>${[loaiCua(w), `cần ${fmt.so(w.so_luong)}`].filter(Boolean).join(', ')}</small>${w.ghi ? html`<small>${w.ghi}</small>` : ''}</td>
       <td data-nhan="Hàng">${veHang(w)}</td>
       <td data-nhan="Chờ từ" class="so">${fmt.ngay(w.created)}${w.truoc ? html`<small>sau ${fmt.so(w.truoc)} khách</small>` : ''}${w.goi_lan ? html`<small>đã gọi ${fmt.so(w.goi_lan)} lần, gần nhất ${fmt.ngayNgan(w.goi_luc)}</small>` : ''}</td>
-      ${het ? html`<td data-nhan="Phụ trách">${w.owner_name || html`<span class="mo">Chưa giao</span>`}</td>` : ''}
+      ${het ? html`<td data-nhan="Phụ trách">${w.owner_name ? html`<span class="ten-nguoi">${w.owner_name}</span>` : html`<span class="mo">Chưa giao</span>`}</td>` : ''}
       <td class="ch-nut">${w.duoc ? html`<button class="nut" ${nutBamGoi(w.phone, { ten: w.name, id: w.customer_id })}>${icon('goi')}Gọi</button>${App.lenDon() ? html`<button type="button" class="nut chinh" data-len>Lên đơn</button>` : ''}` : ''}<button type="button" class="nut-icon" data-khac aria-label="Việc khác với ${w.name}" title="Việc khác" aria-haspopup="menu">${icon('ba_cham')}</button></td></tr>`;
     const tai = async () => {
       const l = ++luot, kq = await App.nap(bang, () => api.get('/api/cho-hang', { ...S, moi_trang: moi }));
