@@ -229,6 +229,10 @@ def cac_ca(t):
         t.don(mon=(('KSX' if xau else 'KS1', 1, 500000),), kh=k, user_id=3 if xau else 2, status=s, created=luc(-20), closed_at=luc(-10), delivered=ngay(-10) if s == x else '', dp=dict(tt_goc=5 if s != x else 3))
     r = t.xet('hoan_cao', {'ma:KSX', 'nv:3'})
     t.ok('hoan_cao: đúng số của báo cáo hoàn', 'Hoàn 10 trên 25 đơn, 40%' in r['ma:KSX']['ct'], r)
+    t.sql("INSERT INTO users(id,name,username,role,active) VALUES(4,'Người Bốn','s4','quanly',1)")  # báo cáo gom cấp quản lý một dòng, phép kiểm vẫn phải chỉ đúng người
+    t.sql('UPDATE orders SET user_id=4 WHERE user_id=3')
+    t.xet('hoan_cao', {'ma:KSX', 'nv:4'}, 'người bán là quản lý vẫn được nêu đúng tên')
+    t.sql('DELETE FROM users WHERE id=4')
     t.sql('UPDATE orders SET closed_at=? WHERE id IN(SELECT order_id FROM don_dong WHERE ma=?)', luc(-90), 'KSX')
     t.xet('hoan_cao', set(), 'ngoài kỳ thì không tính')
 
