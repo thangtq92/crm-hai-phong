@@ -49,10 +49,10 @@ def _dong(ds, n, viet):
 
 
 def _chi_so(db, thang):
-    """Chỉ số của tháng chứa tuần này. Chưa nhập số thì ghi chưa có, không suy ra."""
-    for k in dv_ky.cho_chia(db, 'thang', thang)[:DAI]:
+    """Chỉ số đã bật chia của tháng chứa tuần này. Chưa nhập số thì ghi chưa có, tuần đã qua còn thiếu số thì ghi chưa đủ, không suy ra."""
+    for k in [k for k in dv_ky.tong_hop(db, 'thang', thang)['ds'] if k['hs'] and k['hs']['chia']][:DAI]:
         dv_, dau = f" {k['don_vi']}" if k['don_vi'] else '', f"{k['ten']}, tháng {int(thang[5:])}: "
-        yield dau + (f"{_so(k['thuc'])}{dv_}" if k['thuc'] is not None else 'chưa có số') + (f", mục tiêu {_so(k['muc'])}{dv_}" if k['muc'] is not None else '')
+        yield dau + (f"{_so(k['thuc'])}{dv_}" if k['thuc'] is not None else 'chưa có số') + (f", mục tiêu {_so(k['muc'])}{dv_}" if k['muc'] is not None else '') + (', chưa đủ số các tuần' if k['thieu'] and k['thuc'] is not None else '')
 
 
 def soan(db, tu):
