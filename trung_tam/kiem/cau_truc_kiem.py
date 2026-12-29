@@ -39,7 +39,7 @@ with May(8768) as m:
     kt('màn hình dùng tên của tệp màn khác', ('loi/web/js/don.js', 'loi/web/js/core.js', 'ten') in day)
     kt('phân biệt đọc và ghi bảng', (L + 'tinh_don.py', 'don', 'doc') in day and (L + 'api_don.py', 'don', 'ghi') in day)
     git = {'lan': 20, 'tep': {'loi/web/js/core.js': [15, 2, '2026-12-29']}, 'cap': [[L + 'a1.py', 'loi/web/js/core.js', 9], [L + 'a1.py', L + 'a2.py', 9]]}
-    ph, truoc = P.phan_tich(d, git)
+    ph, _, truoc = P.phan_tich(d, git)
     ph = {p['k']: p for p in ph}
     ds = {k: [r['tep'] for r in p['ds']] for k, p in ph.items()}
     kt('vòng gọi nhau: chỉ tính lúc nạp, đủ hai tệp', ds['vong'] == [L + 'a1.py'] and ph['vong']['ds'][0]['so'] == 2, ph['vong'])

@@ -30,6 +30,10 @@ PHEP = {
     'chi_dang_nhap': ('Đường ghi dữ liệu không khai quyền ngay ở cửa', 'biet', 'qc ba', 'Ai đăng nhập cũng gọi tới được, việc chặn nằm bên trong hàm.', 'Đọc hàm xem đã chặn đúng người chưa. Chưa thì khai quyền ở đường API.'),
     'nut': (f'Tệp có từ {NHIEU_NOI} nơi dựa vào', 'biet', 'leader qa', 'Sửa sai ở đây là hỏng nhiều màn cùng lúc.', 'Không cần tách. Sửa ở đây thì chạy trọn bộ kiểm.')}
 
+# Các đợt của kế hoạch tổng thể (ct_ke_hoach.py), đợt sau dựa vào đợt trước
+DOT = {'luoi': ('chua_kiem', 'hay_loi'), 'don': ('ham_thua', 'css_thua', 'api_thua', 'mo_coi'), 'chieu': ('vong', 'nguoc'), 'chung': ('trung', 'cung'), 'du_lieu': ('nhieu_ghi', 'lap', 'bang_im'), 'tach': ('nong', 'dai', 'ham_dai')}
+SO_DOT = {k: i for i, ks in enumerate(DOT.values(), 1) for k in ks}
+
 
 def vong(canh):
     """Các vòng gọi nhau: nhóm tệp mà từ tệp nào cũng đi được tới mọi tệp còn lại (Tarjan, không đệ quy)."""
@@ -164,7 +168,7 @@ def phan_tich(d, git):
     nhac = set(d['nhac'])
     lan = {t: sua.get(t, [0])[0] for t in tep}
     ra = {k: [] for k in PHEP}
-    ra['vong'] = [dict(tep=n[0], so=len(n), ct=', '.join(n[1:9])) for n in sorted(vong(canh), key=len, reverse=True)]
+    ra['vong'] = [dict(tep=n[0], so=len(n), ct=', '.join(n[1:9]), het=n) for n in sorted(vong(canh), key=len, reverse=True)]
     # Trung tâm đặt đường API ngay cạnh nghiệp vụ, nên quy tắc này chỉ xét tệp mang tên api_
     ra['nguoc'] = [dict(tep=a, so=n, ct=b) for a, b, loai, n in d['day'] if loai == 'nap' and os.path.basename(b).startswith('api_') and not os.path.basename(a).startswith('api_') and tep[a]['duong'] == 0]
     giong = collections.defaultdict(list)
@@ -186,22 +190,22 @@ def phan_tich(d, git):
             ra['mo_coi'].append(dict(tep=t, so=x['dong'], ct=''))
     ra['api_thua'] = [dict(tep=t, so=dg, ct=f'{c} {p}') for c, p, t, dg, n in d['duong'] if not n]
     noi = {frozenset((a, b)) for a, b, *_ in d['day']}
-    ra['cung'] = [dict(tep=a, so=n, ct=b) for a, b, n in git.get('cap', []) if n >= CUNG_SUA and a in tep and b in tep and frozenset((a, b)) not in noi]
+    ra['cung'] = [dict(tep=a, so=n, ct=b, het=[a, b]) for a, b, n in git.get('cap', []) if n >= CUNG_SUA and a in tep and b in tep and frozenset((a, b)) not in noi]
     ra |= thua(d) | nghiep_vu(d) | can_thu(d, git)
-    phep = []
+    phep, het = [], {k: sorted({t for r in ds for t in r.pop('het', [r['tep']])}) for k, ds in ra.items()}  # mọi tệp, kể cả ngoài TOI_DA dòng hiện
     for k, (ten, muc, vai, vi, lam) in PHEP.items():
         ds = sorted(ra[k], key=lambda r: (-r['so'], r['tep']))
         phep.append(dict(k=k, ten=ten, muc=muc if ds else 'tot', vai=vai.split(), vi=vi, lam=lam, so=len(ds), ds=ds[:TOI_DA]))
     # Nên làm trước: ba lý do nhân với nhau, tệp nào thiếu hẳn một lý do thì không lên đầu
     dau = sorted((t for t in tep if tep[t]['dong'] > DAI), key=lambda t: -(tep[t]['dong'] / DAI) * (1 + lan[t]) * (1 + len(toi[t]) / 10))[:5]
-    return phep, [dict(tep=t, dong=tep[t]['dong'], sua=lan[t], noi=len(toi[t])) for t in dau]
+    return phep, het, [dict(tep=t, dong=tep[t]['dong'], sua=lan[t], noi=len(toi[t])) for t in dau]
 
 
 def dung(d):
     """Gói gọn cho màn hình: bỏ phần chỉ dùng để tính."""
     git = doc_git()
-    phep, truoc = phan_tich(d, git)
+    phep, het, truoc = phan_tich(d, git)
     dai = {t: sorted(((n, g, x) for n, g, x, _ in ds if x > HAM_DAI), key=lambda r: -r[2])[:6] for t, ds in d['ham'].items()}
     kiem = git.get('kiem') or {}
     return dict(man=d['man'], chung=d['chung'], thu_tu=d['thu_tu'], mang=mang(d), chay={k: v | {'kiem': kiem.get(k.split(' ', 2)[2], [])} for k, v in d['chay'].items()},
-                thua=sum(r['so'] for p in phep if p['k'] == 'ham_thua' for r in p['ds']) + len(d['thua']['css']), tep=d['tep'], day=d['day'], bang=d['bang'], duong=d['duong'], phep=phep, truoc=truoc, ham_dai={t: v for t, v in dai.items() if v})
+                thua=sum(r['so'] for p in phep if p['k'] == 'ham_thua' for r in p['ds']) + len(d['thua']['css']), tep=d['tep'], day=d['day'], bang=d['bang'], duong=d['duong'], phep=phep, het=het, truoc=truoc, ham_dai={t: v for t, v in dai.items() if v})

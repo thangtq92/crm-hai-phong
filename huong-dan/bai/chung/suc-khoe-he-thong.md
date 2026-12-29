@@ -4,7 +4,7 @@ hoi: Không rành kỹ thuật thì làm sao biết CRM đang ổn hay sắp có
 tom: Nhìn màu. Xanh thì thôi, vàng thì xem trong tuần, đỏ thì gọi người phụ trách kỹ thuật ngay.
 ai: giam_doc
 man: suc-khoe, so-loi, so-yeu-cau, phong-claude, lo-trinh
-tep: trung_tam/phong_claude.py, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
+tep: trung_tam/phong_claude.py, trung_tam/web/js/phong-claude.js, trung_tam/web/js/phong-claude-canh.js, trung_tam/web/js/phong-claude-bang.js, trung_tam/so_yeu_cau.py, trung_tam/lo_trinh.py, trung_tam/web/js/lo-trinh.js, trung_tam/web/js/so-yeu-cau.js, trung_tam/yc_duyet.py, trung_tam/xem_tu_xa.py, trung_tam/web/js/xem-tu-xa.js, trung_tam/web/js/yc-duyet.js, trung_tam/yc_sua.py, trung_tam/yc_tu_xa.py, trung_tam/web/js/yc-sua.js, trung_tam/yc_anh.py, trung_tam/web/js/yc-anh.js, trung_tam/ct_sua.py, trung_tam/web/js/cau-truc-sua.js, trung_tam/ct_ke_hoach.py, trung_tam/web/js/cau-truc-ke-hoach.js, trung_tam/web/js/viec-chung.js, trung_tam/web/js/suc-khoe.js, trung_tam/web/js/suc-khoe-viec.js, trung_tam/web/js/golive.js, trung_tam/web/js/len-ban.js, trung_tam/web/js/suc-khoe-bang.js, trung_tam/suc_khoe_so.py, trung_tam/web/js/cai-tien.js, trung_tam/cai_tien.py, trung_tam/web/js/so-loi.js, trung_tam/giam_sat.py, trung_tam/soi_tien_trinh.py, trung_tam/so_loi.py, trung_tam/suc_khoe.py, trung_tam/nhip_song.py, trung_tam/web/js/sa-ban.js, trung_tam/web/js/sa-ban-ve.js, trung_tam/web/js/sa-ban-so.js, trung_tam/web/js/sa-ban-ai.js, trung_tam/web/js/sa-ban-canh.js, trung_tam/web/js/canh-nho.js, trung_tam/phong_ai.py, trung_tam/web/js/ket-noi-api.js, trung_tam/web/js/hieu-nang.js, trung_tam/hieu_nang.py, trung_tam/ket_noi_api.py, loi/crm/ket_noi_api.py, trung_tam/tang_toc.py, loi/crm/tang_toc.py, trung_tam/may_o_dau.py, trung_tam/web/js/o-dau.js, trung_tam/web/js/bao-mat.js, trung_tam/bat_thuong.py, loi/crm/dau_vet.py, trung_tam/cau_truc.py, trung_tam/ct_phan_tich.py, trung_tam/web/js/on-dinh.js, trung_tam/web/js/cau-truc.js, trung_tam/web/js/cau-truc-tep.js
 tiep: cai-dat-he-thong, nhat-ky-su-dung
 ---
 CRM đứng một buổi là cả đội không lên được đơn. Phần lớn chuyện như vậy có dấu hiệu từ trước. Màn này gom các dấu hiệu lại và đổi thành ba màu, để bạn không cần hiểu kỹ thuật vẫn biết lúc nào phải gọi người.
@@ -72,7 +72,7 @@ Thẻ [[Báo cáo ổn định]] chỉ Chủ hệ thống thấy. Mở khi CRM v
 1. Đọc khối đầu: còn mấy vụ việc chưa hết, mấy cảnh báo sớm, thiếu mấy điều cần chuẩn bị.
 2. Mở một vụ việc. Phần Nguyên nhân ghi [[Số đo chỉ thẳng]] thì tin được. Ghi [[Nghi ngờ]] thì mới là trùng lúc, cần người xem lại.
 3. Làm theo cột [[Làm ngay]] để hết chậm. Dòng có dấu cảnh báo là điều không nên làm.
-4. Bấm [[Đưa vào Duyệt việc]] để sửa tận gốc. Câu giao việc đã soạn sẵn, đọc lại rồi gửi.
+4. Bấm [[Giao Claude sửa]] để sửa tận gốc. Câu giao việc đã soạn sẵn, đọc lại rồi bấm [[Duyệt và giao Claude]].
 
 Phần [[Cảnh báo sớm]] nói chuyện chưa xảy ra: chỗ bị gọi dồn, ổ đĩa còn mấy ngày thì đầy, RAM cứ tăng. Phần [[Đã chuẩn bị tới đâu]] cho biết lúc có sự cố thì có cứu được ngay không. Bấm [[Chép báo cáo]] để gửi cả báo cáo cho kỹ thuật.
 
@@ -84,9 +84,27 @@ Thẻ [[Cấu trúc mã]] chỉ Chủ hệ thống thấy. Dùng khi muốn bi�
 
 - [[Theo dự án]]: chọn dự án, mỗi chức năng một dòng: đi qua mấy tệp màn, mấy đường API, mấy phần nghiệp vụ, mấy bảng dữ liệu, bao nhiêu người mở, nhanh chậm, có lỗi không. Bấm một dòng để xem đường đi. Bấm một ô trong hình để chỉ sáng những gì nối với nó: dây xanh là đọc, dây cam là ghi.
 - [[Không gian 5D]]: cùng số liệu đó dựng thành hình ba chiều, có ba phân cảnh là Thành phố mã, Dải ngân hà, Bốn tầng dữ liệu. Vị trí và độ lớn là ba chiều, màu là tình trạng, hạt sáng chạy là lượt gọi thật. Kéo để xoay, bấm vào một vật để xem nó là gì. Muốn lăn chuột để phóng thì bấm vào hình trước.
-- [[Nên tối ưu]]: chọn vai Dev, Leader, BA, QA hay QC, mỗi vai thấy đúng phần cần lo, từ mã thừa, chỗ chậm tới chức năng cần thử lại ở bản này. Mở một mục để xem từng chỗ và cách làm. Nút [[Đưa vào Duyệt việc]] soạn sẵn câu giao việc, bạn sửa lại rồi mới gửi. Claude chưa làm khi bạn chưa duyệt.
+- [[Nên tối ưu]]: chọn vai Dev, Leader, BA, QA hay QC, mỗi vai thấy đúng phần cần lo, từ mã thừa, chỗ chậm tới chức năng cần thử lại ở bản này. Mở một mục để xem từng chỗ và cách làm. Bấm một con số ở đầu màn thì nhảy tới đúng mục đó.
 - [[Nối giữa các mảng]]: hàng gọi cột, ô càng đậm càng dính nhau. Chấm cam là mảng này ghi thẳng dữ liệu của mảng kia, chỗ dễ sai số nhất.
 - [[Toàn hệ thống]] và [[Từng tệp]]: nhìn cả lõi, Trung tâm và các dự án, hoặc tìm một tệp để biết ai gọi nó và sửa nó thì phải thử lại chức năng nào.
+
+### Sắp xếp lại mã theo một kế hoạch chung
+
+Các phần của CRM dính vào nhau, sửa lẻ một tệp dễ làm hỏng màn khác. Thẻ [[Kế hoạch tổng thể]] gom mọi chỗ nên sửa thành các đợt nối nhau, đợt sau dựa vào đợt trước.
+
+1. Đọc từng đợt: mục tiêu, vì sao làm lúc này, bao nhiêu chức năng chịu ảnh hưởng, xong khi nào.
+2. Mở danh sách cụm để xem tệp nào phải sửa trọn cùng nhau.
+3. Bấm [[Duyệt cả kế hoạch]]. Mọi đợt vào ngăn [[Chờ gọi Claude]] của Sổ yêu cầu cùng lúc, đúng thứ tự.
+
+Duyệt ở đây là đồng ý kế hoạch. Tệp về quyền, lương, tiền thì Claude vẫn phải hỏi bạn trước khi đưa lên. Ở các thẻ khác, chữ [[Đợt]] kèm số cho biết chỗ đó nằm ở đợt nào.
+
+### Giao sửa ngay chỗ đang hỏng
+
+Chức năng đang lỗi hoặc đang chậm thì không phải chờ kế hoạch.
+
+1. Bấm [[Giao Claude sửa]] cạnh tên chức năng. Hộp mở ra cho biết hướng xử lý, rủi ro và sửa xong phải thử lại gì.
+2. Đọc câu giao việc, sửa nếu cần, rồi bấm [[Duyệt và giao Claude]]. Nút đổi thành mã việc.
+3. Bấm [[Chép lệnh để chạy ngay]] rồi dán vào phiên Claude. Đã tạo khóa đọc yêu cầu thì chỉ cần nhắn Claude làm việc mới trong sổ. CRM không tự sửa mã.
 
 CRM tự đọc lại sau mỗi bản mới. Số lần sửa tính tới lúc chuẩn bị bản, không phải tới phút này. Đường API không màn nào gọi vẫn có thể được chương trình ngoài dùng, nên xem kỹ trước khi bỏ. Có phép kiểm nghĩa là phép kiểm có gọi tới đường đó, chưa chắc đã thử hết mọi trường hợp.
 

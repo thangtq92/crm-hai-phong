@@ -11,7 +11,7 @@ import threading
 
 from . import du_an, goi_thue, nen, ra_ma
 from .ghi_dia import _ghi_tep
-from .ct_phan_tich import doc_git, tep_cua
+from .ct_phan_tich import SO_DOT, doc_git, tep_cua
 from .nen import Loi, bay_gio, chuoi, khong_dau, route
 
 DAY = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +64,7 @@ def lap(d):
         toi[b].append((a, loai, n))
     loi = collections.defaultdict(list)
     for p in d['phep']:
-        if p['muc'] != 'biet':
+        if p['muc'] != 'biet' and p['k'] != 'can_thu':  # cần thử lại không phải là cần sửa
             for r in p['ds']:
                 loi[r['tep']].append(p['k'])
     git = doc_git()
@@ -139,8 +139,8 @@ def xem(x):
         return {'cho': True}
     o, day = khoi(d)
     t = d['tep'].values()
-    return dict(luc=d['luc'], dang=dang, tong=dict(tep=len(t), dong=sum(r['dong'] for r in t), duong=len(d['duong']), bang=len(d['bang']), day=len(d['day'])),
-                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[[p['k'], p['ten']] for p in d['phep'] if p['so'] and p['muc'] != 'biet'])
+    return dict(luc=d['luc'], dang=dang, dot=SO_DOT, tong=dict(tep=len(t), dong=sum(r['dong'] for r in t), duong=len(d['duong']), bang=len(d['bang']), day=len(d['day'])),
+                vung=ten_vung(d), lop=LOP, khoi=o, day=day, phep=[[p['k'], p['ten']] for p in d['phep'] if p['so'] and p['muc'] != 'biet' and p['k'] != 'can_thu'])
 
 
 @route('GET', '/tt/api/cau-truc/ds', vai=('chu',))

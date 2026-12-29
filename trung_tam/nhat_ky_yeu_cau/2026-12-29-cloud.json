@@ -878,5 +878,69 @@
   ],
   "ban": "3.94",
   "xong_luc": "2026-12-29T09:52"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-nut-giao-sua",
+  "luc": "2026-12-29T10:00",
+  "tt": "dang",
+  "hoi": "Bốn chỗ ở Cấu trúc mã (Theo dự án, Nên tối ưu, Toàn hệ thống, Từng tệp) mới chỉ đưa thông tin. Cần có hướng xử lý và nút để Claude sửa.",
+  "ket_qua": "Chức năng đang lỗi hoặc chậm có nút Giao Claude sửa: hướng xử lý, rủi ro, cần thử lại gì, câu giao việc soạn sẵn. Phần tái cấu trúc ở các thẻ còn lại dẫn về Kế hoạch tổng thể, theo góp ý sau đó của chủ dự án.",
+  "loai_vd": "gioi_han",
+  "van_de": "CRM không tự chạy Claude được: việc đã giao vẫn cần khóa đọc yêu cầu hoặc chép lệnh dán vào phiên.",
+  "giai_phap": "Hộp báo xong nói rõ việc đang ở đâu và có nút chép lệnh. Tạo khóa đọc yêu cầu một lần thì Claude trên cloud tự lấy việc.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng nút và hướng xử lý, thử máy tính và điện thoại",
+    "luc": "2026-12-29T10:01"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/ct_sua.py"
+   }
+  ],
+  "ban": "3.95"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-ke-hoach-tong-the",
+  "luc": "2026-12-29T10:03",
+  "tt": "dang",
+  "hoi": "Sửa mã và cấu trúc ảnh hưởng mọi chức năng, nên phải có kế hoạch rõ ràng và giải quyết tổng thể, không tái cấu trúc nhỏ lẻ từng phần vì các phần liên quan nhau.",
+  "ket_qua": "Bỏ nút sửa lẻ từng tệp. Thêm thẻ Kế hoạch tổng thể: 6 đợt nối nhau tính từ mọi mối nối, có điều kiện sang đợt, cụm tệp sửa trọn cùng nhau, tệp gốc làm riêng, duyệt cả gói một lần. Chưa tái cấu trúc phần nào.",
+  "loai_vd": "hieu",
+  "van_de": "Bản dựng đầu cho giao sửa từng tệp, dễ làm hỏng chỗ khác. Sửa hết trong một bản thì cũng không biết hỏng do đâu.",
+  "giai_phap": "Một kế hoạch chung nhưng lên theo đợt: dựng phép kiểm, dọn mã thừa, gỡ vòng, gom phần chung, gom dữ liệu, tách tệp. Đợt trước đạt mới mở đợt sau, có lỗi thì lùi bản.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng kế hoạch, thử duyệt cả gói",
+    "luc": "2026-12-29T10:06"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "trung_tam/ct_ke_hoach.py"
+   }
+  ],
+  "ban": "3.95"
  }
 ]

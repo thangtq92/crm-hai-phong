@@ -20,14 +20,22 @@ def _uu(v):
     return v
 
 
-def them(uid, hoi, uu, tt):
-    if tt not in ('moi', 'hang'):
+def them_nhieu(uid, ds):
+    """ds: [(câu, mức, ngăn, phần đầu của khóa)]. Vào cùng một lần ghi: đủ cả hoặc không có gì. Khóa luôn mở đầu 'tay' nên xóa là xóa hẳn."""
+    if any(tt not in ('moi', 'hang') for _, _, tt, _ in ds):
         raise Loi('Ngăn chưa đúng')
-    luc = bay_gio()
+    luc, ra = bay_gio(), []
     with ghi() as d:
-        i = d.execute('INSERT INTO yc_muc(khoa,nguon,hoi,tt,luc,doi,doi_boi,uu) VALUES(?,?,?,?,?,?,?,?)', ('tay:' + secrets.token_hex(12), 'tay', hoi, tt, luc, luc if tt == 'hang' else '', uid, uu)).lastrowid
-        nhat_ky(uid, 'Sổ yêu cầu', f'Thêm {Y.ma(i)}, mức {Y.UU[uu]}')
-    return {'id': i, 'ma': Y.ma(i)}
+        for hoi, uu, tt, dau in ds:
+            khoa = ('tay:' if dau == 'tay' else dau + '#') + secrets.token_hex(12)
+            i = d.execute('INSERT INTO yc_muc(khoa,nguon,hoi,tt,luc,doi,doi_boi,uu) VALUES(?,?,?,?,?,?,?,?)', (khoa, 'tay', hoi, tt, luc, luc if tt == 'hang' else '', uid, uu)).lastrowid
+            nhat_ky(uid, 'Sổ yêu cầu', f'Thêm {Y.ma(i)}, mức {Y.UU[uu]}')
+            ra.append({'id': i, 'ma': Y.ma(i)})
+    return ra
+
+
+def them(uid, hoi, uu, tt, dau='tay'):
+    return them_nhieu(uid, [(hoi, uu, tt, dau)])[0]
 
 
 def sua(uid, i, hoi, uu):
