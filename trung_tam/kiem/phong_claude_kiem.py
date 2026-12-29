@@ -56,7 +56,7 @@ with May(8744) as m:
 
     # ---------- Chưa có khóa, Claude chưa báo gì ----------
     r0 = xem()
-    kt('đúng các phần trong hợp đồng', set(r0) == {'luc', 'bao_luc', 'cu', 'tom', 'phien', 'luong', 'chang', 'vua', 'nhip', 'can_xem', 'khoa', 'may_chu'} and set(r0['tom']) == {'phien', 'dang_lam', 'xong', 'cho_ban', 'hong'}
+    kt('đúng các phần trong hợp đồng', set(r0) == {'luc', 'bao_luc', 'cu', 'tom', 'phien', 'luong', 'chang', 'bien', 'vua', 'nhip', 'can_xem', 'khoa', 'may_chu'} and set(r0['tom']) == {'phien', 'dang_lam', 'xong', 'cho_ban', 'hong'}
        and set(r0['chang']) == {'yeu_cau', 'lam', 'kiem', 'ghep', 'golive'} and set(r0['chang']['golive']) == {'ban', 'luc', 'cho', 'tt'} and len(r0['nhip']) == 48, r0)
     kt('chưa báo thì để trống, không bịa', (r0['bao_luc'], r0['cu'], r0['phien'], r0['luong'], r0['khoa'], r0['tom']['dang_lam'], r0['chang']['kiem']['dat'], r0['chang']['golive']['tt']) == ('', True, [], [], {'co': False, 'han': ''}, 0, 0, 'yen'), r0)
     kt('bản đang chạy lấy từ lịch sử Golive', bool(re.fullmatch(r'\d+\.\d+', r0['chang']['golive']['ban'])) and bool(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d', r0['chang']['golive']['luc'])), r0['chang'])

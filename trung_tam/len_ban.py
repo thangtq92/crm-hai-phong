@@ -5,6 +5,8 @@ import json
 import os
 import secrets
 import sqlite3
+import threading
+import time
 
 from . import goi_thue, golive, nen, thong_bao
 from .ghi_dia import _ghi_tep, _ra_json
@@ -16,6 +18,8 @@ from .tai_khoan import kiem_mk
 YC = os.environ.get('HP_LEN_YC') or os.path.join(os.path.dirname(nen.DU_LIEU), 'len-ban')
 TT = os.environ.get('HP_LEN_TT') or '/var/lib/crm-tu-len/ra/tinh-trang.json'  # quyền root ghi, Trung tâm chỉ đọc
 CHO = 180  # giây: yêu cầu nằm quá lâu mà máy chủ chưa nhận thì cho bấm lại
+XEM, NGHI = 'xem.json', 30  # tệp nhờ máy chủ kiểm bản mới ngay: một tên duy nhất nên không bao giờ dồn quá một. NGHI: giây giữa hai lần bấm, để dịch vụ trên máy chủ không bị gọi dồn mà tự khóa
+_xem, _khoa_xem = {'luc': 0.0}, threading.Lock()  # giờ bấm gần nhất
 
 
 def tinh_trang():
@@ -32,7 +36,7 @@ def dang_cho():
     """Có yêu cầu vừa ghi mà máy chủ chưa nhận."""
     try:
         moc = dt.datetime.now().timestamp() - CHO
-        return any(e.name.endswith('.json') and e.stat().st_mtime > moc for e in os.scandir(YC))
+        return any(e.name.endswith('.json') and e.name != XEM and e.stat().st_mtime > moc for e in os.scandir(YC))
     except OSError:
         return False
 
@@ -46,17 +50,39 @@ def dang_lam(t):
         return False
 
 
+def kiem_ngay(t):
+    """Lần bấm Kiểm tra bản mới gần nhất: 'dang' | 'xong' | 'im' (máy chủ không trả lời) | '' (chưa bấm)."""
+    luc = _xem['luc']
+    if not luc:
+        return ''
+    nhan = not os.path.exists(os.path.join(YC, XEM))  # máy chủ lấy yêu cầu là xóa tệp, soi xong thì ghi giờ mới vào tình trạng
+    if nhan and str(t.get('luc') or '') >= dt.datetime.fromtimestamp(luc).isoformat(timespec='seconds'):
+        return 'xong'
+    return 'dang' if time.time() - luc < CHO else 'im'
+
+
+def nho_kiem(t):
+    """Nhờ máy chủ hỏi GitHub ngay, không đợi lượt hẹn giờ. Bản đã cài coi đây là yêu cầu không đổi bản, nên chỉ soi lại như lượt hẹn giờ."""
+    with _khoa_xem:
+        if kiem_ngay(t) == 'dang':
+            raise Loi('Máy chủ đang kiểm, chờ một chút', 409)
+        if (con := NGHI - (time.time() - _xem['luc'])) > 0:
+            raise Loi(f'Vừa kiểm xong, chờ {int(con) + 1} giây rồi bấm lại', 429)
+        gui('xem', XEM)
+        _xem['luc'] = time.time()
+
+
 def ra(t):
     m, bat = t.get('moi') or None, dang_cho() or dang_lam(t)
-    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'tu_het': t.get('tu_het') if isinstance(t.get('tu_het'), bool) else None, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '',
+    return {'duoc': True, 'co': True, 'dang': t.get('dang') or '', 'truoc': t.get('truoc') or '', 'dang_kiem': t.get('dang_kiem') or 0, 'vuong': t.get('vuong') or '', 'tu': t.get('tu') is True, 'tu_het': t.get('tu_het') if isinstance(t.get('tu_het'), bool) else None, 'loi': t.get('loi') or '', 'xem_luc': t.get('xem_luc') or '', 'kiem_ngay': kiem_ngay(t),
             'moi': m and {k: m.get(k) for k in ('ma', 'so', 'tom', 'ghi', 'sua', 'bo', 'phep', 'kiem_luc', 'hoi')},
             'lam': {'dang': bat, 'viec': t.get('viec') or '', 'chay': t.get('chay') or '', 'ket': t.get('ket') or '', 'canh': t.get('canh') or [], 'luc': t.get('luc') or ''}}
 
 
-def gui(viec, **k):
+def gui(viec, ten='', **k):
     os.makedirs(YC, exist_ok=True)
     yc = secrets.token_hex(8)
-    _ghi_tep(os.path.join(YC, f'{dt.datetime.now():%Y%m%d%H%M%S}-{yc}.json'), _ra_json({'yc': yc, 'viec': viec, **k}))
+    _ghi_tep(os.path.join(YC, ten or f'{dt.datetime.now():%Y%m%d%H%M%S}-{yc}.json'), _ra_json({'yc': yc, 'viec': viec, **k}))
 
 
 def _quan_ly():
@@ -107,7 +133,7 @@ def dung_mk(x):
 
 @route('GET', '/tt/api/len-ban', vai=('chu',))
 def xem(x):
-    """-> {duoc, co, dang, truoc, moi?, dang_kiem, vuong, loi, tu, lam}"""
+    """-> {duoc, co, dang, truoc, moi?, dang_kiem, vuong, loi, tu, xem_luc, kiem_ngay, lam}"""
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         return {'duoc': False}
     t = tinh_trang()
@@ -117,14 +143,18 @@ def xem(x):
 @route('POST', '/tt/api/len-ban', vai=('chu',))
 def duyet(x):
     """{viec: len|quay, ma, cu, mat_khau} -> {ok}. ma, cu là hai mã người duyệt đang nhìn thấy: khác với lúc này thì từ chối.
-    {viec: tu, bat: true|false, het?: true|false, mat_khau} -> {ok}: bật, tắt tự đưa lên; het là tự lên cả bản đụng quyền, lương, gói bán, tiền quảng cáo."""
+    {viec: tu, bat: true|false, het?: true|false, mat_khau} -> {ok}: bật, tắt tự đưa lên; het là tự lên cả bản đụng quyền, lương, gói bán, tiền quảng cáo.
+    {viec: xem} -> {ok}: máy chủ kiểm bản mới ngay, không cần mật khẩu."""
     if goi_thue.LA_KHACH or not duoc_xem(x.user):
         raise Loi('Chỉ người duyệt bản mới dùng được phần này', 403)
     viec, ma, cu, t = x.body.get('viec'), x.body.get('ma'), x.body.get('cu'), tinh_trang()
-    if viec not in ('len', 'quay', 'tu') or viec == 'tu' and not isinstance(x.body.get('bat'), bool) or not t:
+    if viec not in ('len', 'quay', 'tu', 'xem') or viec == 'tu' and not isinstance(x.body.get('bat'), bool) or not t:
         raise Loi('Máy chủ chưa cài phần tự lấy bản mới' if not t else 'Yêu cầu chưa đúng', 409 if not t else 400)
     if dang_cho() or dang_lam(t):
         raise Loi('Máy chủ đang đổi bản, chờ xong rồi làm tiếp', 409)
+    if viec == 'xem':
+        nho_kiem(t)
+        return {'ok': True}
     if viec == 'tu':
         bat, het = x.body['bat'], x.body['bat'] and x.body.get('het') is True
         if het and not isinstance(t.get('tu_het'), bool):

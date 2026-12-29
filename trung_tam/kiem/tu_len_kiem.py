@@ -197,6 +197,13 @@ try:
     r = chay('lam')
     kt('yêu cầu sai dạng, liên kết trỏ đi nơi khác: bỏ hết, không làm gì, không để lại tệp', 'không có yêu cầu' in r['_ra'] and 'root' not in r['_ra'] and dang() == a and not os.listdir(YC), r)
 
+    # Nút Kiểm tra bản mới trong CRM ghi xem.json (len_ban.nho_kiem): chương trình đã cài phải coi là soi lại ngay, không đổi bản
+    truoc = doc(NHA + '/ra/tinh-trang.json')
+    ghi(NHA + '/ra/tinh-trang.json', json.dumps(json.loads(truoc) | {'xem_luc': '2020-01-01T00:00:00', 'moi': None}))
+    ghi(YC + '/xem.json', json.dumps({'yc': 'abcdef04', 'viec': 'xem'}))
+    r = chay('lam')
+    kt('nhờ kiểm bản mới: hỏi GitHub ngay, thấy bản mới, không đổi bản, dọn yêu cầu', r['xem_luc'] > '2026' and (r['moi'] or {}).get('ma') == b and dang() == a and not os.listdir(YC), r)
+
     # ---------- Lên thật ----------
     ghi(T + '/hong', '')
     r = yeu_cau(ma=b, cu=a)

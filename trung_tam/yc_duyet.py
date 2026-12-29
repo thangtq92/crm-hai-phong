@@ -164,17 +164,23 @@ def _da_xong():
     return {int(m[3:]) for d in map(S.da_len, S.doc()) if d['tt'] == 'xong' for m in d.get('duyet', [])}
 
 
-def danh_sach(tt, trang, moi):
+def danh_sach(tt, trang, moi, mot=None):
+    """mot: chỉ lấy đúng mục đó, đang ở ngăn nào thì trả ngăn đó trong tt."""
     xong = json.dumps(sorted(_da_xong()))
     bang = "(SELECT id,khoa,nguon,hoi,luc,doi,gui,uu,sua,CASE WHEN tt IN('hang','gui') AND id IN(SELECT value FROM json_each(?)) THEN 'xong' ELSE tt END tt FROM yc_muc)"
     d = nen.db()
     dem = {r['tt']: r['n'] for r in d.execute(f'SELECT tt,COUNT(*) n FROM {bang} GROUP BY tt', (xong,))}
+    if mot:
+        r = one(d.execute(f'SELECT tt FROM {bang} WHERE id=?', (xong, mot)))
+        if not r or r['tt'] not in TT:
+            raise Loi(f'Không còn yêu cầu {ma(mot)}', 404)
+        tt = r['tt']
     # việc gấp đứng trước, trừ ngăn Đã xong. Cùng mức: hàng gọi Claude thì duyệt trước đứng trước, ngăn khác thì mới nhất trước
     xep = 'uu,doi,id' if tt == 'hang' else ('' if tt == 'xong' else 'uu,') + 'CASE WHEN doi>luc THEN doi ELSE luc END DESC,id'
-    ds = rows(d.execute(f'SELECT * FROM {bang} WHERE tt=? ORDER BY {xep} LIMIT ? OFFSET ?', (xong, tt, moi, (trang - 1) * moi)))
+    ds = rows(d.execute(f'SELECT * FROM {bang} WHERE tt=? AND (? IS NULL OR id=?) ORDER BY {xep} LIMIT ? OFFSET ?', (xong, tt, mot, mot, moi, (trang - 1) * moi)))
     lan = one(d.execute("SELECT gia_tri FROM rieng WHERE khoa='yc_gom'"))
     anh = A.cua([r['khoa'] for r in ds])
-    return {'ds': [{**{k: v for k, v in r.items() if k != 'khoa'}, 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tong': dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'tai_lieu': TAI_LIEU + '/edit'}
+    return {'ds': [{**{k: v for k, v in r.items() if k != 'khoa'}, 'ma': ma(r['id']), 'anh': anh.get(r['khoa'], [])} for r in ds], 'anh_tt': A.tinh_trang(), 'tt': tt, 'tong': len(ds) if mot else dem.get(tt, 0), 'dem': {k: dem.get(k, 0) for k in TT}, 'gom_luc': lan['gia_tri'] if lan else '', 'trang': trang, 'moi': moi, 'ten': TT, 'uu': UU, 'tai_lieu': TAI_LIEU + '/edit'}
 
 
 def _cac_muc(d, ids):
@@ -229,12 +235,15 @@ def cac_ma(ids, tran):
 
 @route('GET', '/tt/api/so-yeu-cau/duyet', vai=('chu',))
 def xem(x):
-    """?tt=&trang=&moi= -> {ds:[{id, ma, nguon, hoi, luc, doi, gui, uu, sua, tt, anh}], anh_tt:{dang, loi}, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
+    """?tt=&trang=&moi=, hoặc ?ma=YC-80 lấy đúng một mục -> {tt, ds:[{id, ma, nguon, hoi, luc, doi, gui, uu, sua, tt, anh}], anh_tt:{dang, loi}, tong, dem:{tt: số}, gom_luc, trang, moi, ten, tai_lieu}."""
     _quyen(x)
     tt, trang, moi = x.q.get('tt') or 'moi', so_nguyen(x.q.get('trang') or 1, 'Trang'), so_nguyen(x.q.get('moi') or 20, 'Số dòng')
     if tt not in TT or not 1 <= trang <= 10_000 or not 1 <= moi <= S.MOI_TOI_DA:
         raise Loi('Trang, số dòng hoặc ngăn chưa đúng')
-    return danh_sach(tt, trang, moi)
+    mot = x.q.get('ma') or ''
+    if mot and not re.fullmatch(r'YC-\d{1,9}', mot):
+        raise Loi('Mã yêu cầu chưa đúng')
+    return danh_sach(tt, 1 if mot else trang, moi, int(mot[3:]) if mot else None)
 
 
 @route('POST', '/tt/api/so-yeu-cau/duyet', vai=('chu',))

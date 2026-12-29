@@ -17,9 +17,9 @@ App.page('so-yeu-cau', {
   ten: 'Sổ yêu cầu', icon: 'chep',
   async render(el, q) {
     if (q.tab === 'duyet') return ycDuyet(el, q);
-    const [k, tu, den] = ky.doc(q, 'het'), trang = +q.trang || 1, loc = { tu, den, kieu: q.kieu, nguon: q.nguon, tt: q.tt, nhom: q.nhom, loai_vd: q.loai_vd, tim: q.tim };
+    const [k, tu, den] = ky.doc(q, 'het'), trang = +q.trang || 1, loc = { tu, den, kieu: q.kieu, nguon: q.nguon, tt: q.tt, nhom: q.nhom, loai_vd: q.loai_vd, tim: q.tim, ma: q.ma };
     const [d, dy] = await Promise.all([api.get('/tt/api/so-yeu-cau', { ...loc, trang, moi: soDong() }), api.get('/tt/api/so-yeu-cau/duyet', { moi: 1 })]), { tk, ten } = d;
-    const di = them => App.diToi('so-yeu-cau', Object.fromEntries(Object.entries({ ...q, trang: '', ...them }).filter(([, v]) => v)));
+    const di = them => App.diToi('so-yeu-cau', Object.fromEntries(Object.entries({ ...q, trang: '', ma: '', ...them }).filter(([, v]) => v)));
     const bam = (khoa, v) => di({ [khoa]: q[khoa] === v ? '' : v });
     const so = m => tk.tt.find(r => r.khoa === m)?.so || 0, hoc = tk.kieu.find(r => r.khoa === 'tu_hoc')?.so || 0;
     const hinh = tk.tong ? Tam.luoi([
@@ -32,13 +32,14 @@ App.page('so-yeu-cau', {
       ${Tam.nhom({ thuoc: 'data-tt', dang: q.tt || '', nhan: 'Trạng thái', ds: [{ khoa: '', ten: 'Tất cả', icon: 'chep', mau: 'xanh', so: tk.tong }, ...Object.entries(ten.tt).map(([m, t]) => ({ khoa: m, ten: t, icon: YC_TT[m][0], mau: YC_TT[m][1], so: so(m) }))] })}
       ${hinh ? NS.khoiHinh('so-yeu-cau', 'Báo cáo', hinh) : ''}
       ${thanhKy(k, tu, den, { het: true, them: html`<input type="search" name="tim" placeholder="Tìm trong sổ" aria-label="Tìm trong sổ yêu cầu" value="${q.tim || ''}">${chon('kieu', Object.entries(ten.kieu), q.kieu, { rong: 'Tất cả loại', nhan: 'Loại' })}${chon('nguon', tk.nguon.map(r => [r.khoa, r.ten]), q.nguon, { rong: 'Tất cả nơi giao', nhan: 'Nơi yêu cầu' })}${chon('loai_vd', [['co', 'Có vấn đề'], ...Object.entries(ten.loai_vd).filter(([m]) => m)], q.loai_vd, { rong: 'Tất cả vấn đề', nhan: 'Vấn đề' })}${hinh ? NS.nutHinh('so-yeu-cau') : ''}` })}
-      <div class="bang the yc-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi: d.moi })}<table><thead><tr><th>Nơi và lúc giao</th><th>Yêu cầu</th><th>Kết quả thực hiện</th><th>Vấn đề gặp phải</th><th>Giải pháp tối ưu</th><th>Tiến trình</th></tr></thead><tbody>${d.ds.map((r, i) => html`${i && d.ds[i - 1].luc.slice(0, 10) === r.luc.slice(0, 10) ? '' : html`<tr class="yc-ngay"><td colspan="6">${thuNgay(r.luc.slice(0, 10))}</td></tr>`}<tr class="yc-dong">
+      ${q.ma ? html`<p class="nhac">${icon('chep')}<span>Đang xem riêng một yêu cầu.</span><button type="button" class="nut" data-bo-ma>Xem tất cả</button></p>` : ''}<div class="bang the yc-bang">${d.ds.length ? html`${phanTrang({ tong: d.tong, trang, moi: d.moi })}<table><thead><tr><th>Nơi và lúc giao</th><th>Yêu cầu</th><th>Kết quả thực hiện</th><th>Vấn đề gặp phải</th><th>Giải pháp tối ưu</th><th>Tiến trình</th></tr></thead><tbody>${d.ds.map((r, i) => html`${i && d.ds[i - 1].luc.slice(0, 10) === r.luc.slice(0, 10) ? '' : html`<tr class="yc-ngay"><td colspan="6">${thuNgay(r.luc.slice(0, 10))}</td></tr>`}<tr class="yc-dong">
         <td class="yc-khi" data-nhan="Nơi và lúc giao">${ycAnh(r.nguoi)}<div>${ycNoi(r, ten)}<dl><dt>Giao</dt><dd class="so">${r.luc.slice(11)}</dd>${r.xong_luc ? html`<dt>Xong</dt><dd class="so">${ycXong(r)}</dd><dt>Mất</dt><dd>${ycMat(r)}</dd>` : ''}</dl></div></td>
         <td class="dau-the"><button type="button" class="sl-ten" data-mo="${i}"><b class="yc-gon">${r.hoi}</b></button>${ycDai(r.anh, i)}<small class="mo">${ten.nhom[r.nhom]}</small></td>
         ${o('Kết quả thực hiện', r.ket_qua)}${o('Vấn đề gặp phải', r.van_de, r.loai_vd ? 'yc-vd' : 'mo')}${o('Giải pháp tối ưu', r.giai_phap, 'yc-gp')}<td class="yc-tt" data-nhan="Tiến trình">${ycNhan(r, ten)}${r.ban ? html` <small class="mo yc-ban">Bản ${r.ban}</small>` : ''}${ycVach(r)}</td></tr>`)}</tbody></table>`
         : trong(tk.tong ? 'Không có dòng nào khớp' : 'Chưa có yêu cầu nào trong khoảng này')}</div>`);
     ycGanTab(el); NS.ganHinh(el); ganKy(el, r => di(ky.q(r.ky, r.tu, r.den)));
     for (const [thuoc, khoa] of [['nhom', 'nhom'], ['vd', 'loai_vd']]) on(el, 'click', `[data-${thuoc}]`, b => bam(khoa, b.dataset[thuoc]));
+    on(el, 'click', '[data-bo-ma]', () => di({})); if (q.ma && d.ds.length) moNgay(el, () => $('[data-mo]', el).click());
     on(el, 'click', '[data-tt]', b => di({ tt: b.dataset.tt }));
     for (const n of ['kieu', 'nguon', 'loai_vd', 'tim']) on(el, 'change', `[name=${n}]`, s => di({ [n]: s.value.trim() }));
     on(el, 'change', '[name=moi]', () => di({}));
