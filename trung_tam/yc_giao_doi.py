@@ -23,18 +23,18 @@ MAY = 'https://api.anthropic.com'
 _DIA_CHI = re.compile(re.escape(MAY) + r'(/v1/claude_code/routines/trig_[A-Za-z0-9]{6,64}/fire)')
 _KHOA = re.compile(r'sk-ant-[A-Za-z0-9_-]{10,400}')
 _PHIEN = re.compile(r'session_[A-Za-z0-9]{6,80}')
-CHO, LON = 20, 65536  # giây chờ mỗi chặng; số byte trả lời tối đa
+CHO, LON = 45, 65536  # giây chờ mỗi chặng (mở phiên có lúc lâu hơn 20 giây; màn chờ 60 giây); số byte trả lời tối đa
 MOI_GIO = 30          # trần của Claude cho một lịch
 GIU = 300             # giây giữ chỗ việc chưa rõ đã giao được chưa
 _khoa, _giu, _luot = threading.Lock(), {}, []  # _giu: {số việc: (hết giữ lúc, câu báo)}
 DANG = 'Việc này đang được giao, chờ một chút'
-CHUA_RO = 'Claude chưa trả lời rõ nên không biết phiên đã mở chưa. Việc vẫn ở Chờ đội nhận. Mở claude.ai/code xem đã có phiên mới chưa, chưa có thì 5 phút nữa giao lại'
+CHUA_RO = 'Chưa biết Claude đã mở phiên chưa. Việc vẫn ở Chờ đội nhận. Mở claude.ai/code xem đã có phiên mới chưa, chưa có thì 5 phút nữa giao lại'
 
 CHUA_GHI = 'Đội đã nhận việc nhưng CRM đang bận nên chưa ghi lại được. Đừng giao lần nữa. Phiên đang làm: '
 
 
 class ChuaRo(Exception):
-    """Lệnh đã đi nhưng không biết Claude đã mở phiên chưa."""
+    """Lệnh đã đi nhưng không biết Claude đã mở phiên chưa. Lời kèm theo nói vì sao, hiện cho người giao: không chép lời của Claude, khóa hay địa chỉ gọi."""
 
 
 # ---------- Địa chỉ và khóa ----------
@@ -109,13 +109,13 @@ def _goi(d, chu):
     y = urllib.request.Request(goc + _DIA_CHI.fullmatch(d['dia_chi'])[1], json.dumps({'text': chu}).encode(), {'Content-Type': 'application/json', 'User-Agent': 'CRM', 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01'}, method='POST')
     y.add_unredirected_header('Authorization', 'Bearer ' + d['khoa'])
     mo = urllib.request.build_opener(_KhongChuyenHuong, *([urllib.request.ProxyHandler({})] if goc != MAY else []))
-    than, het = b'', time.monotonic() + 2 * CHO
+    than, het = b'', time.monotonic() + CHO + 10
     try:
         with mo.open(y, timeout=CHO) as r:
             while (b := r.read1(8192)) and len(than) <= LON:
                 than += b
                 if time.monotonic() > het:
-                    raise ChuaRo
+                    raise ChuaRo('Claude trả lời quá chậm')
     except urllib.error.HTTPError as e:
         try:
             than = e.read(LON)
@@ -124,18 +124,20 @@ def _goi(d, chu):
         cau, ma = _cau_loi(e.code, than, e.headers.get('Retry-After')), e.code
         e.close()
         if ma in (408, 502, 504, 520, 524):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
-            raise ChuaRo from None
+            raise ChuaRo(f'Máy chủ trung gian báo mã {ma}') from None
         raise Loi(cau) from None
     except urllib.error.URLError as e:  # chưa gửi xong lệnh
         raise Loi('Máy chủ CRM chưa nối được tới Claude. Kiểm tra mạng của máy chủ rồi giao lại' if not isinstance(e.reason, TimeoutError) else 'Claude chưa trả lời, mạng đang chậm. Vài phút nữa giao lại') from None
+    except TimeoutError:
+        raise ChuaRo(f'Claude không trả lời trong {CHO} giây') from None
     except (OSError, http.client.HTTPException):
-        raise ChuaRo from None
+        raise ChuaRo('Mạng đứt giữa chừng') from None
     try:
         ma = str(json.loads(than).get('claude_code_session_id'))
     except (ValueError, AttributeError, RecursionError):
-        raise ChuaRo from None
+        raise ChuaRo('Câu trả lời của Claude không đọc được') from None
     if not _PHIEN.fullmatch(ma):
-        raise ChuaRo
+        raise ChuaRo('Claude trả lời mà không kèm mã phiên')
     return 'https://claude.ai/code/' + ma  # tự ghép từ mã, không dùng link lạ
 
 
@@ -183,11 +185,12 @@ def giao(uid, ids):
             _luot.append(time.monotonic())
         nen.nha()  # không giữ kết nối dữ liệu trong lúc chờ mạng
         phien = _goi(d, ', '.join(Y.ma(r['id']) for r in ds))
-    except ChuaRo:
+    except ChuaRo as e:
+        cau = f'{e}. {CHUA_RO}'
         with _khoa:
-            _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, CHUA_RO)))
-        nhat_ky(uid, 'Sổ yêu cầu', 'Giao đội chưa rõ kết quả: ' + ', '.join(map(Y.ma, ids)))
-        raise Loi(CHUA_RO, 409) from None
+            _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, cau)))
+        nhat_ky(uid, 'Sổ yêu cầu', f"Giao đội chưa rõ kết quả ({e}): {', '.join(map(Y.ma, ids))}")
+        raise Loi(cau, 409) from None
     except BaseException:
         _tha(ids)
         raise

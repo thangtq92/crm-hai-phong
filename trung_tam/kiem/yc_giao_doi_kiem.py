@@ -130,12 +130,15 @@ with May(8761) as m:
         kt(f'lỗi {ten}: báo rõ, việc ở nguyên ngăn, gọi đúng một lần', ma == 400 and ngan(905) == 'hang' and len(LUOT) == n + 1, (ma, r))
     kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '500': 'sự cố', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
     kt('không đi theo chuyển hướng', not any(x[0] == '/noi-khac' for x in LUOT))
+    ly = []
     for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x'))):
         KIEU['k'] = k
         ma, r = giao(i)
+        ly.append(r.get('loi', '').split('.')[0])
         KIEU['k'], n = 'tot', len(LUOT)
         ma2, r2 = giao(i)
         kt(f'chưa rõ kết quả ({k}): việc ở nguyên, bấm lại không mở phiên thứ hai', [ma, ma2] == [409, 409] and r == r2 and 'claude.ai/code' in r['loi'] and ngan(i) == 'hang' and len(LUOT) == n, (ma, r, ma2, r2))
+    kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524'], ly)
     kt('hết lỗi thì giao lại được ngay', giao(905)[0] == 200 and ngan(905) == 'gui')
 
     # Hết giờ, mất mạng: chạy thẳng hàm, hạn chờ rút ngắn
@@ -144,8 +147,8 @@ with May(8761) as m:
     try:
         M._goi({'dia_chi': URL, 'khoa': KHOA}, 'YC-901')
         kt('Claude im thì dừng chờ', False)
-    except M.ChuaRo:
-        kt('Claude im thì dừng chờ, coi là chưa rõ', time.monotonic() - moc < 3)
+    except M.ChuaRo as e:
+        kt('Claude im thì dừng chờ, coi là chưa rõ', time.monotonic() - moc < 3 and 'không trả lời trong' in str(e), str(e))
     os.environ['HP_GIAO_DOI_GOC'] = 'http://127.0.0.1:9'
     try:
         M._goi({'dia_chi': URL, 'khoa': KHOA}, 'YC-901')
