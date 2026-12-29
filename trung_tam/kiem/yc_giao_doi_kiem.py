@@ -10,6 +10,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 LUOT, KIEU = [], {'k': 'tot'}
+DANG_MA = {'cse': {'claude_code_session_id': 'cse_01Moi234'}, 'chi_link': {'claude_code_session_url': 'https://claude.ai/code/session_01Link567'}, 'khong_ma': {'claude_code_session_id': '../x', 'claude_code_session_url': 'https://la.vn/x'}}
 
 
 class Gia(BaseHTTPRequestHandler):
@@ -42,6 +43,8 @@ class Gia(BaseHTTPRequestHandler):
             return self.tra(307, Location=f'http://127.0.0.1:{self.server.server_port}/noi-khac')
         if k == 'la':
             return self.tra(200, b'{"claude_code_session_url": "https://la.vn/x", "claude_code_session_id": "../x"}')
+        if k in DANG_MA:
+            return self.tra(200, json.dumps({'type': 'routine_fire'} | DANG_MA[k]).encode())
         if isinstance(k, tuple):
             return self.tra(k[0], json.dumps({'type': 'error', 'error': {'type': 'x', 'message': k[1] + ' ' + (self.headers.get('Authorization') or '')}}).encode(), **({'Retry_After': '1500'} if k[0] == 429 else {}))
         n = len(LUOT)
@@ -75,6 +78,8 @@ with May(8761) as m:
         c.execute("INSERT INTO yc_muc(id,khoa,nguon,hoi,tt,luc,doi,uu) VALUES(?,?,'tay',?,?,?,?,?)", (i, f'gd{i}', f'Câu bí mật số {i}', tt, '2026-12-22T08:00:00', '2026-12-22T08:00:00', uu))
     for i in (*range(901, 912), 920):
         them(i, 'moi' if i == 920 else 'hang', 1 if i == 902 else 3)
+    for i in (930, 931, 932):
+        them(i)
     giao = lambda *ids: q.post(G, {'viec': 'giao', 'ids': list(ids)})  # noqa: E731
     ngan = lambda i: q.get(f'{D}?ma=YC-{i}')[1]['tt']  # noqa: E731
 
@@ -137,8 +142,22 @@ with May(8761) as m:
         ly.append(r.get('loi', '').split('.')[0])
         KIEU['k'], n = 'tot', len(LUOT)
         ma2, r2 = giao(i)
-        kt(f'chưa rõ kết quả ({k}): việc ở nguyên, bấm lại không mở phiên thứ hai', [ma, ma2] == [409, 409] and r == r2 and 'claude.ai/code' in r['loi'] and ngan(i) == 'hang' and len(LUOT) == n, (ma, r, ma2, r2))
+        kt(f'chưa rõ kết quả ({k}): việc ở nguyên, bấm lại không mở phiên thứ hai', [ma, ma2] == [424, 424] and r == r2 and 'claude.ai/code' in r['loi'] and ngan(i) == 'hang' and len(LUOT) == n, (ma, r, ma2, r2))
     kt('chưa rõ kết quả thì nói vì sao', ly == ['Mạng đứt giữa chừng', 'Claude trả lời mà không kèm mã phiên', 'Máy chủ trung gian báo mã 504', 'Máy chủ trung gian báo mã 524'], ly)
+    # Claude báo đã chạy thì luôn là đã giao, dù mã phiên đổi dạng
+    for i, k, link in ((930, 'cse', 'https://claude.ai/code/session_01Moi234'), (931, 'chi_link', 'https://claude.ai/code/session_01Link567'), (932, 'khong_ma', 'https://claude.ai/code')):
+        KIEU['k'] = k
+        ma, r = giao(i)
+        kt(f'mã phiên dạng {k}: ghi là đã giao, link không lấy từ nơi lạ', ma == 200 and r['phien'] == link and ngan(i) == 'gui', (ma, r))
+    dv = {v['id']: v['ngan'] for v in q.get(V + '?moi=100')[1]['ds'] if v.get('id')}
+    kt('không rõ mã phiên vẫn tính là Đội đang làm, không phải mới chép lệnh', dv[932] == 'dang', dv[932])
+    # Chưa rõ, người giao đã thấy phiên: ghi tay, không gọi Claude
+    KIEU['k'], n = 'tot', len(LUOT)
+    dg = lambda ai, ids: ai.post(G, {'viec': 'da_giao', 'ids': ids})  # noqa: E731
+    kt('ghi tay: người khác không làm được, việc chưa duyệt không được', [dg(a, [906])[0], dg(q, [920])[0]] == [403, 400] and ngan(906) == 'hang')
+    ma, r = dg(q, [906])
+    kt('ghi tay: việc sang Đã giao đội, không mở thêm phiên', ma == 200 and r == {'so': 1, 'phien': 'https://claude.ai/code'} and ngan(906) == 'gui' and len(LUOT) == n, r)
+    kt('ghi tay hai lần thì từ chối', dg(q, [906])[0] == 409)
     kt('hết lỗi thì giao lại được ngay', giao(905)[0] == 200 and ngan(905) == 'gui')
 
     # Hết giờ, mất mạng: chạy thẳng hàm, hạn chờ rút ngắn
@@ -195,12 +214,12 @@ with May(8761) as m:
     co = [os.path.join(r_, f) for r_, _, fs in os.walk(m.tam) for f in fs if KHOA.encode() in open(os.path.join(r_, f), 'rb').read()]
     kt('khóa chỉ nằm trong tệp bí mật, chỉ máy chủ đọc được', co == [tep] and (os.name == 'nt' or os.stat(tep).st_mode & 0o77 == 0), co)
     kt('nhật ký, API không có khóa hay địa chỉ gọi', not any('sk-ant' in str(v) or 'trig_' in str(v) for v in c.execute('SELECT * FROM nhat_ky')) and not any(s in json.dumps([q.get(u)[1] for u in (G, D + '?tt=gui', V, '/tt/api/nhat-ky?moi=100')]) for s in (KHOA, 'trig_')))
-    kt('nhật ký có dòng giao', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Giao đội trên cloud: YC-%'").fetchone()[0] == 3)
+    kt('nhật ký có dòng giao', c.execute("SELECT COUNT(*) FROM nhat_ky WHERE chi_tiet LIKE 'Giao đội trên cloud: YC-%'").fetchone()[0] == 7)
     ra = []
     for i in range(1000, 1031):
         them(i)
         ra.append(giao(i)[0])
-    kt('có trần 30 lượt mỗi giờ', ra[-1] == 429 and len(LUOT) <= 32 and ngan(1030) == 'hang', (ra, len(LUOT)))
+    kt('có trần 30 lượt mỗi giờ', ra[-1] == 429 and len(LUOT) <= 35 and ngan(1030) == 'hang', (ra, len(LUOT)))
     with open(tep, 'w', encoding='utf-8') as f:
         json.dump({'dia_chi': 'https://la.vn/v1/claude_code/routines/trig_01ThuNghiem234/fire', 'khoa': KHOA}, f)
     kt('tệp bị sửa sang địa chỉ khác thì coi như chưa nối', q.get(G)[1]['noi'] is False and giao(909)[0] == 409)

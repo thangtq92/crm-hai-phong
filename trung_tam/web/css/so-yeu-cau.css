@@ -37,3 +37,4 @@
 .nut.pld-gon { width: 38px; padding: 0; } @media (max-width: 860px) { .nut.pld-gon { width: 44px; } }
 .gd-nhom { max-height: min(46dvh, 380px); margin-top: 12px; overflow-y: auto; } .gd-nhom:empty { display: none; } .gd-nhom section { margin-bottom: 8px; padding: 10px 12px; border-radius: var(--bo-to); background: var(--nen); } .gd-nhom section.chua { background: var(--vang-nhat); } .gd-nhom h3 { margin: 0 0 4px; font-size: 14px; }
 .gd-nhom ul { list-style: none; margin: 0; padding: 0; } .gd-nhom li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 3px 0; font-size: 14px; } .gd-nhom li > .so { font-weight: 600; } .gd-nhom li b { color: var(--tot); font-weight: 600; } .gd-nhom li small { flex: 1 1 220px; min-width: 0; color: var(--chu-mo); } .gd-nhom section p { margin: 6px 0 0; font-size: 13.5px; }
+.gd-tt { margin-top: 12px; } .gd-tt p { margin: 3px 0 10px; } .gd-tt a { background: var(--mat); }

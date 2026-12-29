@@ -352,6 +352,12 @@ Khóa thứ hai để CRM mở được phiên cho đội:
 4. Về CRM, tại khối [[Khóa giao việc cho đội]] bấm [[Dán khóa]]. Bấm [[Chép câu]], dán câu đó vào phần Instructions của lịch rồi lưu lịch. Thiếu câu này thì đội mở phiên nhưng không biết phải làm việc nào.
 5. Dán địa chỉ, khóa, nhập mật khẩu của bạn, bấm [[Lưu]].
 
+Bấm [[Giao cho đội]] xong, hộp cho biết một trong ba điều:
+
+- Ô xanh: đang mở phiên, có lúc mất gần một phút.
+- Ô vàng [[Chưa rõ đội đã nhận việc chưa]]: đừng giao lại ngay. Bấm [[Xem các phiên]], có phiên vừa tạo thì bấm [[Đã thấy phiên]] để CRM ghi là đã giao. Không có thì 5 phút nữa giao lại.
+- Ô đỏ [[Chưa giao được]]: chưa có phiên nào mở, việc vẫn ở Chờ đội nhận. Làm theo câu trong ô rồi giao lại.
+
 Claude không có cách thử miễn phí, nên lần giao đầu tiên chính là lần thử. Hãy tick một việc nhỏ để giao trước. Nghi khóa giao việc bị lộ thì xóa khóa ở lịch chạy trên Claude, rồi bấm [[Bỏ khóa]] ở CRM.
 
 ## Phòng Claude: Claude đang làm gì lúc này
@@ -383,7 +389,7 @@ Bấm một agent để xem người đó nhận gì, trả gì, thế nào là 
 
 Mỗi agent có một gương mặt riêng, nền theo màu của bước, đồ nghề trên tay theo việc. Hàng [[Gặp cả đội]] ngay dưới phòng 3D bày đủ mười một gương mặt, người có viền màu là đang làm. Bấm vào gương mặt để tới chỗ người đó ngồi.
 
-Bên dưới có ba phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], và bảng [[Việc của từng agent]]. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
+Bên dưới có bốn phần: [[Đang kẹt ở đâu, gỡ thế nào]] xếp chỗ nặng lên trước, [[7 ngày qua]], [[Việc vào đội tiếp theo]] và bảng [[Việc của từng agent]]. Khối [[Việc vào đội tiếp theo]] ghi số việc ở từng chặng và tự đổi sau vài giây khi có việc đổi chặng, giờ cập nhật nằm ở góc phải. Chỗ nào ghi "Chưa có" là chưa có tin báo về, không phải bằng 0.
 
 ### Đầu vào cho đội
 
