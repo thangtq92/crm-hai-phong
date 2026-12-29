@@ -38,6 +38,14 @@ def duoc_mo(db, cid, uid):
         WHERE m.customer_id=? AND g.nhan_id=? AND g.tt='nhan' AND g.han>? AND m.tt<>'chuyen'""", (cid, uid, bay_gio())).fetchone() is not None
 
 
+def khach_mo(db, uid):
+    """Mã mọi khách người này được mở nhờ đang giữ ca, cùng luật với duoc_mo."""
+    if not cai_dat(db)['ban_giao_mo_khach']:
+        return []
+    return [r[0] for r in db.execute("""SELECT DISTINCT m.customer_id FROM ban_giao_muc m JOIN ban_giao g ON g.id=m.phieu_id
+        WHERE m.customer_id IS NOT NULL AND g.nhan_id=? AND g.tt='nhan' AND g.han>? AND m.tt<>'chuyen'""", (uid, bay_gio()))]
+
+
 # ---------- Soạn ----------
 def _viec(db, uid):
     """(chờ gọi, lịch hẹn, số việc trễ lâu)."""

@@ -4,7 +4,7 @@ import hashlib
 import json
 from types import SimpleNamespace
 
-from . import don_chan, don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, quyen, quy_trinh, rules, san_pham
+from . import don_chan, don_pos, don_so, don_xl, du_an, khach_so, san_so, hang, muc_don, nguon, phieu_giam, quyen, quy_trinh, rules, san_pham
 from .api_khach import CONSENT, _kiem_so, luu as luu_khach
 from .core import (CHECKLIST, DON_TT, KetNoiDoc, Loi, bay_gio, cai_dat, chen, chuan_sdt, chuoi, cong_ngay, dk_tim, doc_int, doc_ngay, hom_nay,
                    ngay_vn, nhat_ky, nho, one, route, rows, sua, tien)
@@ -608,24 +608,20 @@ def xin(x):
 
 
 @route('GET', '/api/giam', quyen=('don_tao', 'don_giam'))
-def phieu_giam(x):
+def xem_giam(x):
     """Phiếu của một khách để sale biết đã được duyệt chưa: đang chờ, rồi tới đã duyệt chưa dùng, rồi tới phiếu mới nhất.
-    Không nói khách nào thì là mọi phiếu đang chờ, cho người có quyền duyệt."""
+    Không nói khách nào thì là mọi phiếu đang chờ của khách mình được mở, cho người có quyền duyệt."""
     if not x.q.get('customer_id'):
         if not x.co('don_giam'):
             raise Loi('Bạn không có quyền duyệt giảm giá', 403)
-        return {'ds': rows(x.db.execute("""SELECT g.id,g.customer_id,g.discount,g.ly_do,g.created,c.name,u.name user_name,
-            (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.status='Giao thành công' AND o.loai='Bán') so_don
-            FROM xin_giam g JOIN customers c ON c.id=g.customer_id LEFT JOIN users u ON u.id=g.user_id WHERE g.status='cho' ORDER BY g.id"""))}
+        return {'ds': [{k: v for k, v in g.items() if k not in ('user_id', 'status', 'phone')} for g in phieu_giam.cho(x)]}
     c = rules.lay_khach(x.db, doc_int(x.q.get('customer_id'), 'Khách'), x.user)
     return {'phieu': one(x.db.execute("SELECT * FROM xin_giam WHERE customer_id=? AND status<>'huy' ORDER BY status='cho' DESC, status='duyet' DESC, id DESC LIMIT 1", (c['id'],)))}
 
 
 @route('POST', '/api/giam/duyet', quyen='don_giam')
 def duyet(x):
-    g = one(x.db.execute('SELECT * FROM xin_giam WHERE id=?', (doc_int(x.body.get('id'), 'Mã phiếu'),)))
-    if not g or g['status'] != 'cho':
-        raise Loi('Phiếu này đã được xử lý', 409)
+    g = phieu_giam.lay_cho(x, doc_int(x.body.get('id'), 'Mã phiếu'))
     ok = x.body.get('ok') is True
     sua(x.db, 'xin_giam', g['id'], dict(status='duyet' if ok else 'tu_choi', reviewer_id=x.user['id'], decided_at=bay_gio()))
     kq = 'Đồng ý' if ok else 'Không đồng ý'

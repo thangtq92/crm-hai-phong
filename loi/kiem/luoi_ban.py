@@ -138,6 +138,29 @@ def _giam(t):
     da = phieu(a)
     idql = ql.get('me')[1]['user']['id']
     ok('đồng ý: ghi người duyệt, vào lịch sử khách', da['status'] == 'duyet' and da['reviewer_id'] == idql and da['decided_at'][:10] == ng(0) and any(h['content'].startswith('Đồng ý giảm') for h in t.xem(a)['lich_su']), da)
+    # Người duyệt không xem cả đội: chỉ phiếu của khách mình được mở
+    duyet, idd = _vai(t, 'Duyệt giảm khách mình', 'ghi', 'viec', 'khach', 'don', 'don_tao', 'don_giam')
+    xin(b, 70000)
+    xin(c, 80000, s2)
+    t.sql('UPDATE customers SET owner_id=? WHERE id=?', idd, c)
+    ma = {k: t.sql("SELECT id FROM xin_giam WHERE customer_id=? AND status='cho'", k)[0][0] for k in (b, c)}
+    thay = lambda m: ([g['customer_id'] for g in m.get('giam')[1]['ds']], [g['customer_id'] for g in m.get('viec/hom_nay')[1]['xin_giam']], m.get('viec/dem')[1]['xin_giam'])
+    ok('người duyệt không xem cả đội chỉ thấy phiếu khách mình ở mọi chỗ, quản lý thấy đủ', thay(duyet) == ([c], [c], 1) and thay(ql) == ([b, c], [b, c], 2), (thay(duyet), thay(ql)))
+    ok('không duyệt được phiếu khách người khác, phiếu vẫn chờ', _bao(duyet.post('giam/duyet', id=ma[b], ok=True), 404) and phieu(b)['status'] == 'cho')
+    ok('duyệt được phiếu khách mình', duyet.post('giam/duyet', id=ma[c], ok=True)[0] == 200 and t.sql('SELECT status,reviewer_id FROM xin_giam WHERE id=?', ma[c]) == [('duyet', idd)])
+    # Đang giữ ca của khách đó thì duyệt được, hết ca thì thôi; cùng luật với mở hồ sơ
+    t.sql("INSERT INTO ban_giao(id,giao_id,nhan_id,tt,han,luc_giao) VALUES(99001,?,?,'nhan',?,?)", t.id1, idd, ng(1) + 'T08:00:00', ng(0) + 'T00:00:00')
+    t.sql("INSERT INTO ban_giao_muc(phieu_id,loai,khoa,customer_id) VALUES(99001,'hen','t0',?)", b)
+    mo = lambda: (duyet.get('khach/xem', id=b)[0] == 200, b in thay(duyet)[0], thay(duyet)[2])
+    tat = mo()
+    t.sql("INSERT OR REPLACE INTO settings(key,value) VALUES('ban_giao_mo_khach','1')")
+    bat = mo()
+    t.sql("UPDATE ban_giao SET han=? WHERE id=99001", ng(-1) + 'T08:00:00')
+    ok('giữ ca: chưa bật mở tạm thì không thấy, bật thì thấy đúng khách trong phiếu, hết hạn thì khóa lại', (tat, bat, mo()) == ((False, False, 0), (True, True, 1), (False, False, 0)), (tat, bat, mo()))
+    t.sql("DELETE FROM settings WHERE key='ban_giao_mo_khach'")
+    t.sql('DELETE FROM ban_giao_muc WHERE phieu_id=99001')
+    t.sql('DELETE FROM ban_giao WHERE id=99001')
+    ql.post('giam/duyet', id=ma[b], ok=False)
     st, d = len_don()
     ok('lên đơn đúng mức đã duyệt, phiếu chỉ dùng một lần', st == 200 and t.sql('SELECT discount FROM orders WHERE id=?', d['id']) == [(500000,)] and phieu(a)['status'] == 'da_dung' and _bao(len_don(), 400), (d, phieu(a)))
 

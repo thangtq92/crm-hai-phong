@@ -1011,5 +1011,37 @@
    }
   ],
   "ban": "3.97"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "id": "cloud-2912-duyet-giam-khach-minh",
+  "luc": "2026-12-29T11:04",
+  "tt": "dang",
+  "hoi": "Người duyệt giảm giá: chỉ khách mình xem được.",
+  "ket_qua": "Danh sách phiếu, số đếm và nút duyệt đều theo đúng khách người duyệt được mở. Quản lý không đổi.",
+  "loai_vd": "quyen",
+  "van_de": "Phiếu xin giảm hiện ở ba chỗ, trước đây cả ba đều không lọc theo người phụ trách khách.",
+  "giai_phap": "Gom về một tệp dùng chung, cùng luật với mở hồ sơ khách, có phép kiểm cho cả lúc giữ ca.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm xong ở máy đám mây",
+    "luc": "2026-12-29T11:10"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/crm/phieu_giam.py"
+   }
+  ],
+  "ban": "3.98"
  }
 ]

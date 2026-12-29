@@ -4,7 +4,7 @@ hoi: Khách mặc cả thì sale được quyết tới đâu?
 tom: Trong mức quản lý cho phép thì sale tự giảm. Quá mức thì xin duyệt ngay trên đơn, quản lý trả lời một chạm.
 ai: sale, truong_nhom, quanly
 man: don, viec, cai-dat
-tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/quyen.py
+tep: loi/web/js/cai-dat.js, loi/web/js/don.js, loi/web/js/viec.js, loi/crm/api_don.py, loi/crm/phieu_giam.py, loi/crm/quyen.py
 tiep: len-don-dung, doc-so-moi-sang
 ---
 Giảm giá không ai kiểm thì lãi mất dần mà không biết mất ở đâu. CRM để sale chủ động trong một mức, phần vượt mức có người duyệt và có lý do.
@@ -24,7 +24,7 @@ xin | [[Xin duyệt]] | Gửi cho quản lý. Bấm [[Kiểm tra lại]] để x
 
 ## Quản lý làm gì
 
-Phiếu xin giảm hiện ở Việc hôm nay, mục [[Cần bạn quyết]]. Đọc lý do rồi bấm [[Đồng ý]] hoặc [[Từ chối]].
+Phiếu xin giảm hiện ở Việc hôm nay, mục [[Cần bạn quyết]]. Đọc lý do rồi bấm [[Đồng ý]] hoặc [[Từ chối]]. Người không có quyền [[Xem khách và số liệu cả đội]] thì chỉ thấy phiếu của khách mình phụ trách.
 
 ## Đặt mức và chính sách
 
