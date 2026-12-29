@@ -177,6 +177,7 @@ try:
     r = chay('xem')
     kt('sổ do GitHub ghi: máy chủ đọc được, cộng đúng số', r['moi'] and (r['moi']['bo'], r['moi']['phep']) == (18, 600), r)
     kt('thiếu số của một phần: không ghi sổ', subprocess.run([sys.executable, '-X', 'utf8', '-B', T + '/ghi_so.py', b, '5', '100', '6', '200'], capture_output=True, cwd=NGUON, env=MT, **QUYEN).returncode)
+    kt('GitHub chia 6 máy mà chỉ có số của 3 máy: không ghi sổ', subprocess.run([sys.executable, '-X', 'utf8', '-B', T + '/ghi_so.py', b, '5', '100', '6', '200', '7', '300'], capture_output=True, cwd=NGUON, env=MT | {'SO_PHAN': '6'}, **QUYEN).returncode)
 
     # ---------- Yêu cầu giả, cũ ----------
     git('checkout', '-q', '-b', 'la', a)

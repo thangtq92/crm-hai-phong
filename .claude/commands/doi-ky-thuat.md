@@ -16,7 +16,7 @@ Trước hết đọc `BAN-DO-MA.md` và gọi `python3 -X utf8 -B ban-cat/tim_m
 1. **Hiểu:** `phan-tich-nghiep-vu` và `trai-nghiem` chạy song song.
 2. **Thiết kế:** `kien-truc` trước, `thiet-ke` theo khung đó.
    **Cổng duyệt 1:** việc lớn hoặc có mục CẦN DUYỆT thì gửi chủ dự án một trang tóm tắt, chờ duyệt. Còn lại làm luôn.
-3. **Xây dựng:** `lap-trinh-may` và `lap-trinh-man` song song, mỗi người một nhánh và thư mục việc riêng. Trưởng dự án ghép.
+3. **Xây dựng:** `lap-trinh-may` và `lap-trinh-man` song song, mỗi người một nhánh và thư mục việc riêng. Mỗi người chạy `python3 -X utf8 -B ban-cat/kiem_truoc.py` đạt mới giao mã. Trưởng dự án ghép, rồi chuyển bước 4. Ai kiểm phần nào: `.claude/skills/kiem-truoc-khi-day/SKILL.md`.
 4. **Soát chéo:** `kiem-thu`, `bao-mat`, `trai-nghiem` song song, không cho xem báo cáo của nhau. Lỗi trả đúng người sửa, tối đa 3 vòng; quá 3 vòng thì dừng và báo.
 5. **Đưa lên:** `dua-len` soạn ghi chú bản, ghi sổ, đẩy theo `CACH-LAM-VIEC.md`.
    **Cổng duyệt 2:** chủ dự án bấm Duyệt đưa lên. Sau đó `dua-len` theo dõi lỗi mới và tốc độ.

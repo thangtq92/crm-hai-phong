@@ -28,12 +28,12 @@ VAI = (
     _v('thiet-ke', 4, 'Thiết kế giao diện', 'Thiết kế', [2], 'tke', 'Bố cục, trạng thái và chữ trên từng màn', 'Khung hệ thống, điểm nghẽn', 'Mẫu màn cho điện thoại và máy tính',
        ['Đủ lúc chờ, trống, lỗi, không có quyền', 'Đúng bộ nhận diện của dự án', 'Chữ đủ tương phản'], 'Dùng màu ngoài bộ nhận diện', 1),
     _v('lap-trinh-may', 5, 'Lập trình máy chủ', 'Máy chủ', [3], 'xay', 'Viết dữ liệu, đường gọi, phân quyền và phép kiểm', 'Khung hệ thống', 'Mã máy chủ và phép kiểm kèm theo',
-       ['Kiểm quyền từng bản ghi', 'Danh sách có phân trang', 'Nhóm kiểm liên quan đạt hết'], 'Sửa phép kiểm cho qua', 0),
+       ['Kiểm quyền từng bản ghi', 'Danh sách có phân trang', 'Đã kiểm trước khi đẩy, đạt hết'], 'Sửa phép kiểm cho qua', 0),
     _v('lap-trinh-man', 6, 'Lập trình giao diện', 'Giao diện', [3], 'xay', 'Dựng màn theo mẫu, nối số thật, viết hướng dẫn', 'Mẫu màn, đường gọi', 'Màn chạy được và bài hướng dẫn',
-       ['Không lỗi ở điện thoại và máy tính', 'Dùng được bằng bàn phím', 'Mở màn nhanh, không tải thừa'], 'Tự đổi thiết kế đã duyệt', 1),
+       ['Không lỗi ở điện thoại và máy tính', 'Dùng được bằng bàn phím', 'Đã kiểm trước khi đẩy, đạt hết'], 'Tự đổi thiết kế đã duyệt', 1),
     _v('kiem-thu', 7, 'Kiểm thử', 'Kiểm thử', [4], 'soat', 'Chạy đủ bộ kiểm, đối chiếu từng câu yêu cầu', 'Mã đã ghép, yêu cầu gốc', 'Danh sách đạt, thiếu, sai',
-       ['Chạy đúng bộ kiểm trước khi lên', 'Thử mất mạng, sai quyền, dữ liệu dài', 'Mỗi lỗi có cách gặp lại'], 'Sửa mã, bỏ qua phép kiểm hỏng', 0),
+       ['Tự chạy lại bộ kiểm, không nhận kết quả của người viết', 'Thử mất mạng, sai quyền, dữ liệu dài', 'Mỗi lỗi có cách gặp lại'], 'Sửa mã, bỏ qua phép kiểm hỏng', 0),
     _v('bao-mat', 8, 'Bảo mật', 'Bảo mật', [4], 'soat', 'Rà quyền, khóa, dữ liệu khách và đường mở ra ngoài', 'Phần mã vừa đổi', 'Lỗ hổng theo mức nặng nhẹ và cách vá',
        ['Không lộ dữ liệu của người khác', 'Không khóa nào nằm trong mã', 'Mỗi phát hiện đã tự phản biện'], 'Thử tấn công trang thật', 1),
     _v('dua-len', 9, 'Đưa lên và vận hành', 'Đưa lên', [5], 'len', 'Soạn ghi chú bản, theo dõi kiểm tự động, sức khỏe sau khi lên', 'Bản đã soát xong', 'Bản chạy thật và báo cáo sau khi lên',
-       ['Ghi chú khai đúng điều cần hỏi', 'So lỗi mới và tốc độ trước, sau', 'Có bản để quay lại'], 'Đưa lên bản có điều phải hỏi khi bạn chưa duyệt', 0))
+       ['Ghi chú khai đúng điều cần hỏi', 'Quá giờ hai lần cùng chỗ thì mở việc sửa', 'Có bản để quay lại'], 'Đưa lên bản có điều phải hỏi khi bạn chưa duyệt', 0))
