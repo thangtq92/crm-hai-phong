@@ -2,7 +2,7 @@
 Dòng mẫu mang mau=1 và có "(mẫu)" sau tên. Giai đoạn, hạng mục người tạo đã nhập thì để nguyên."""
 from . import dich_vu as dv
 from . import dv_bc_nguoi, dv_bct_thang, dv_ket_qua, dv_sx, dv_tl_kt  # noqa: F401 - khai các bảng mà xoa() phải dọn
-from . import mau_dv_abm, mau_dv_hd, mau_dv_hs, mau_dv_ky, mau_dv_mkt, mau_dv_nh, mau_dv_nl, mau_dv_ph, mau_dv_sx, mau_dv_them, media_bo_mau, nhan
+from . import mau_dv_abm, mau_dv_hd, mau_dv_hs, mau_dv_ky, mau_dv_mkt, mau_dv_nh, mau_dv_nl, mau_dv_ph, mau_dv_sx, mau_dv_tc, mau_dv_them, media_bo_mau, nhan
 from .core import bay_gio, chen, cong_ngay, hom_nay, ngay_vn
 
 LINK = 'https://example.com/tai-lieu-mau'
@@ -81,6 +81,7 @@ def tao(db, ql):
     mau_dv_sx.tao(db, ql['id'], nv, duyet)
     mau_dv_abm.tao(db, ql['id'], nv)
     mau_dv_nh.tao(db, ql['id'], nv, duyet)
+    mau_dv_tc.tao(db, ql['id'], nv, duyet)
     media_bo_mau.tao(db, ql['id'], nv)
     return db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]
 
@@ -92,6 +93,7 @@ def xoa(db):
     mau_dv_sx.xoa(db)
     mau_dv_abm.xoa(db)
     mau_dv_nh.xoa(db)
+    mau_dv_tc.xoa(db)
     mau_dv_them.xoa(db)
     for m in reversed(HOP_TAC):  # trước mau_dv_mkt.xoa: các dòng này trỏ vào hợp đồng, đơn vị, skill mẫu
         m.xoa(db)

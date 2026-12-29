@@ -23,6 +23,7 @@ MAN = {
     'lich-noi-dung': ('Lịch nội dung', 'Bài nào, kênh nào, đăng ngày nào, ai viết, đã duyệt chưa.', 'lich', 'lich', '#e2852a'),
     'kenh-lanh-dao': ('Kênh LinkedIn lãnh đạo', 'Hồ sơ từng kênh LinkedIn, chủ đề mỗi tuần, đăng có đều không và bài nào được chú ý.', 'loa', 'the', '#0f6a8f'),
     'san-xuat': ('Sản xuất nội dung', 'Bài website, case study, video, sale kit, tin tức, tư liệu: ai làm, đang ở bước nào.', 'sua', 'bang', '#7a5bd0'),
+    'tro-ly-cm': ('Trợ lý chuyên môn', 'Giao việc viết, dịch, soi bài cho AI theo cách làm của dự án, luôn có người kiểm chéo trước khi duyệt.', 'nao', 'the', '#2f7de1'),
     'kpi': ('Chỉ số', 'Mục tiêu và kết quả theo tuần, tháng, quý, năm, có kịp tiến độ hay không.', 'bieudo', 'duong', '#2f62b5'),
     'rui-ro': ('Rủi ro và vấn đề', 'Chuyện có thể làm trễ dự án, ai xử lý, hạn nào.', 'canh', 'bang', '#cf4a3f'),
     'cuoc-hop': ('Cuộc họp', 'Biên bản, điều đã quyết và việc phải làm sau họp.', 'nguoi', 'the', '#7d68c4'),

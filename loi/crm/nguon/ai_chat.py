@@ -56,10 +56,10 @@ Viết tiếng Việt đời thường, có dấu, không dùng gạch ngang dà
 
 
 class LoiAI(Exception):
-    """dung: phải tắt chờ người dùng (khóa sai, hết tiền). tam: thử lại sau."""
-    def __init__(self, msg, dung=False, tam=False):
+    """dung: phải tắt chờ người dùng (khóa sai, hết tiền). tam: thử lại sau. mat: đã gửi đi mà không nhận được trả lời, có thể vẫn bị tính tiền."""
+    def __init__(self, msg, dung=False, tam=False, mat=False):
         super().__init__(msg)
-        self.msg, self.dung, self.tam = msg, dung, tam
+        self.msg, self.dung, self.tam, self.mat = msg, dung, tam, mat
 
 
 def goc():
@@ -107,8 +107,8 @@ def thu_khoa(khoa, model):
     _goi('/v1/models/' + model, None, khoa, 20)
 
 
-def hoi(khoa, model, than):
-    return _goi('/v1/messages', json.dumps({'model': model, **than}, ensure_ascii=False).encode(), khoa, 75)
+def hoi(khoa, model, than, han=75):
+    return _goi('/v1/messages', json.dumps({'model': model, **than}, ensure_ascii=False).encode(), khoa, han)
 
 
 def _goi(duong, d, khoa, han):
@@ -132,9 +132,9 @@ def _goi(duong, d, khoa, han):
             raise LoiAI('Claude đang bận, CRM tự thử lại sau', tam=True) from None
         raise LoiAI(f'Claude từ chối yêu cầu (mã {ma})') from None
     except ValueError:
-        raise LoiAI('Claude trả về nội dung không đọc được', tam=True) from None
+        raise LoiAI('Claude trả về nội dung không đọc được', tam=True, mat=True) from None
     except (OSError, http.client.HTTPException):
-        raise LoiAI('Không kết nối được tới Claude', tam=True) from None
+        raise LoiAI('Không kết nối được tới Claude', tam=True, mat=True) from None
 
 
 def tien_usd(model, u):

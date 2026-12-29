@@ -18,8 +18,8 @@ CAM = ['Không tự bịa số liệu, tên khách, tên dự án, lời khách 
 
 
 # ---------- Làm sạch ----------
-def lam_sach(db):
-    """Trả (hàm sạch(chữ), đếm {tien, ten}). Hàm che số điện thoại, email là của Master Context, ở đây thêm tiền và tên người."""
+def lam_sach(db, tien=True):
+    """Trả (hàm sạch(chữ), đếm {tien, ten}). tien=False: giữ nguyên số tiền. Hàm che số điện thoại, email là của Master Context, ở đây thêm tiền và tên người."""
     che, n = mc._che(db), {'tien': 0, 'ten': 0}
     ten = {r[0].strip() for r in db.execute("SELECT ten FROM dv_dt UNION SELECT khach_ten FROM dv_hm WHERE khach_ten<>'' UNION SELECT dau_moi FROM dv_ag WHERE dau_moi<>'' LIMIT 500")} - {''}
     du = sorted((t for t in ten if len(t) > 3), key=len, reverse=True)
@@ -35,7 +35,8 @@ def lam_sach(db):
 
     def sach(s):
         s = ng.sub(dem('ten', '[người phía khách]'), s) if ng else s
-        return _TIEN.sub(dem('tien', '[số tiền đã ẩn]'), che(s))
+        s = che(s)
+        return _TIEN.sub(dem('tien', '[số tiền đã ẩn]'), s) if tien else s
     return sach, n
 
 

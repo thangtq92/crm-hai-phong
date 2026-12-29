@@ -6,7 +6,8 @@ import re
 
 # Đường cố ý mở cho mọi người đã đăng nhập, hoặc chưa đăng nhập: chỉ trả, sửa phần của chính người gọi hay thông tin chung
 CHO = {'/api/me', '/api/setup', '/api/login', '/api/logout', '/api/meta', '/api/nhip', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao', '/tt/api/ra', '/tt/api/nhip', '/tt/api/su-co',
-       '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau'}  # bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
+       '/api/anh', '/tt/api/ns/dem', '/tt/api/viec/mau',
+       '/api/dv/tc/tu-xa'}  # phiên Claude Code lấy việc Trợ lý chuyên môn: tự kiểm khóa hpa_, chưa tạo khóa thì đóng (kiểm ở loi/kiem/dv_tc_khoa.py, tc_tu_xa_kiem.py). Bộ việc mẫu là chữ cố định trong mã; ảnh lấy theo mã băm không đoán được; số việc chờ do từng mảng tự lọc theo người gọi
 CHO_LA = {'/api/me', '/api/setup', '/api/login', '/tt/api/toi', '/tt/api/cai', '/tt/api/vao',
           '/tt/api/phong-claude/nhip',  # Claude báo tiến độ: tự kiểm khóa riêng, chỉ ghi tiến độ (kiểm ở phong_claude_kiem.py)
           '/tt/api/so-yeu-cau/tu-xa', '/tt/api/so-yeu-cau/tu-xa/anh',  # Claude đọc việc đã duyệt: tự kiểm khóa riêng, chỉ đọc, chủ dự án đồng ý 29/12/2026 (kiểm ở yc_tu_xa_kiem.py)

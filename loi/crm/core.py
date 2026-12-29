@@ -219,8 +219,8 @@ def route(method, path, quyen=None, raw=False, nho_ca=False):
 
 
 class Ctx:
-    def __init__(self, db, user, body, q, raw, ip):
-        self.db, self.user, self.body, self.q, self.raw, self.ip = db, user, body, q, raw, ip
+    def __init__(self, db, user, body, q, raw, ip, khoa=''):
+        self.db, self.user, self.body, self.q, self.raw, self.ip, self.khoa = db, user, body, q, raw, ip, khoa  # khoa: dòng Authorization, chỉ đường mở tự kiểm khóa mới đọc
 
     def co(self, *khoa):
         """Người đang gọi có ít nhất một trong các quyền này."""
