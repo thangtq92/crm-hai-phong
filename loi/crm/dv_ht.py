@@ -187,6 +187,7 @@ def ds_dk(db, dang_dung=False):
 GOM = {'1': ('COALESCE(g.id,0)', 'g.id IS NULL, g.thu_tu, g.id', "''"),
        'nguoi': ("CASE WHEN h.lam_id IS NOT NULL THEN 'u'||h.lam_id WHEN h.ben='khach' THEN 'k'||COALESCE(h.dt_lam,0) WHEN h.lam_ngoai<>'' THEN 'n' ELSE '0' END", '', "MAX(CASE WHEN h.lam_id IS NULL THEN h.lam_ngoai ELSE '' END)"),
        'ben': ('h.ben', '', "''"), 'nhom': ("CASE h.nhom WHEN '' THEN '0' ELSE h.nhom END", '', 'h.nhom'),
+       'cha': ('COALESCE(h.cha_id,0)', '', 'MAX((SELECT k.ten FROM dv_hm k WHERE k.id=h.cha_id AND k.bo=0))'),
        'dk': ('COALESCE(h.dk_id,0)', '', "MAX((SELECT trim(k.so||' '||k.ten) FROM dv_dk k WHERE k.id=h.dk_id AND k.bo=0))")}
 
 

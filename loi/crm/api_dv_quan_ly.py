@@ -1,6 +1,6 @@
 """API quản lý dự án Dịch vụ: bảng việc, dòng thời gian, đội ngũ, báo cáo tuần, giao hàng loạt. Luật ở dv_quan_ly.py."""
-from . import api_dich_vu as A, dv_quan_ly as ql, dv_suc
-from .core import doc_int, route, rows
+from . import api_dich_vu as A, dv_quan_ly as ql, dv_suc, dv_vai
+from .core import doc_int, hom_nay, route, rows
 
 COT = (('chua', "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"), ('lam', "h.tt=0 AND (h.lam_id IS NOT NULL OR h.lam_ngoai<>'')"), ('hp', 'h.tt=1'), ('khach', 'h.tt=2'), ('xong', 'h.tt=3'))
 MOI_COT = 20
@@ -29,6 +29,13 @@ def thoi_gian(x):
     return {'ds': A.nut(x, ds), 'tong': dem("h.han<>''"), 'khong_han': dem("h.han='' AND h.tt<3"), 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id'))}
 
 
+@route('GET', '/api/dv/lich-viec', quyen=A.MAN)
+def lich_viec(x):
+    """?thang=YYYY-MM và bộ lọc như /api/dv/hm → {thang, tu, den, ds, thieu, khong_han}: hạng mục có hạn trong các tuần chứa tháng đó, tới 400 dòng."""
+    d = dv_vai.lich(x.db, A.COT, A.TU, *A._dk(x), x.q.get('thang'))
+    return d | {'ds': A.nut(x, d['ds'])}
+
+
 @route('GET', '/api/dv/doi-ngu', quyen='xem_het')
 def doi_ngu(x):
     return ql.doi_ngu(x.db, doc_int(x.q.get('ngay') or 30, 'Số ngày', 7, 366))
@@ -55,6 +62,12 @@ def lap(x):
 @route('POST', '/api/dv/hm/vuong', quyen=A.MAN)
 def vuong(x):
     ql.vuong(x, x.body)
+
+
+@route('POST', '/api/dv/hm/hoan', quyen='hm_giao')
+def hoan(x):
+    """{id, nd, han}: hoãn tới ngày han. {id, tiep: true}: làm tiếp."""
+    dv_vai.hoan(x.db, x.user, x.body)
 
 
 @route('POST', '/api/dv/hm/muc', quyen=A.MAN)

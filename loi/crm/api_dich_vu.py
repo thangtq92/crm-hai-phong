@@ -1,9 +1,9 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_ht, dv_mkt, dv_suc
+from . import dich_vu as dv, dv_ht, dv_mkt, dv_suc, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
-COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,c.ten cd,
+COT = """SELECT h.id,h.ten,h.gd_id,g.ten gd,h.nhom,h.lam_id,h.lam_ngoai,h.duyet_id,h.boi,h.tu,h.han,h.tt,h.khach_duyet,h.lan,h.tra,h.link,h.gui_luc,h.duyet_luc,h.khach_ten,h.khach_ngay,h.xong_luc,h.updated,h.bo,h.ben,h.chia,h.dt_lam,h.dt_duyet,h.dk_id,h.yc_id,h.khach_han,h.khach_lan,h.tre_khach,h.han_goc,h.lui,h.uu,h.gio,h.truoc_id,h.vuong,h.vuong_luc,h.cd_id,h.cha_id,h.hoan,c.ten cd,
     p.ten truoc_ten,p.tt truoc_tt,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id) muc,(SELECT COUNT(*) FROM dv_muc m WHERE m.hm_id=h.id AND m.xong<>'') muc_xong
     FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 LEFT JOIN dv_hm p ON p.id=h.truoc_id AND p.bo=0 LEFT JOIN dv_cd c ON c.id=h.cd_id AND c.bo=0"""
 TU = 'FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0'
@@ -83,16 +83,16 @@ def _dk(x):
 
 @route('GET', '/api/dv/hm', quyen=MAN)
 def ds(x):
-    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|khong_han|khach_tre &lam=<id>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &xep=han|uu|moi|cho &trang= &moi_trang=
+    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|hoan|khong_han|khach_tre &lam=<id>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &xep=han|uu|moi|cho &trang= &moi_trang=
     &gom=1: xếp theo giai đoạn, kèm gom [{id, ten, tong, xong, tre}] từng giai đoạn; &gap=3,0: các giai đoạn đang thu gọn, không trả dòng (0 là chưa xếp).
-    &gom=nguoi|ben|nhom|dk: gom theo người làm, bên làm, loại, điều khoản; mỗi dòng có gk là khóa nhóm của nó."""
+    &gom=nguoi|ben|nhom|dk|cha: gom theo người làm, bên làm, loại, điều khoản; mỗi dòng có gk là khóa nhóm của nó."""
     q, (truoc, a) = x.q, _dk(x)
     a0 = list(a)  # số trên các ô lọc trạng thái không đổi theo chính ô đang chọn
     so = one(x.db.execute(f"""SELECT COUNT(*) tong, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=1),0) hp, COALESCE(SUM(h.tt=2),0) khach, COALESCE(SUM(h.tt=3),0) xong,
         COALESCE(SUM(h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?),0) tre,
-        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han, COALESCE(SUM({CHUA}),0) chua, COALESCE(SUM({KHACH_TRE}),0) khach_tre FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), hom_nay(), *a0)))
+        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt=0 AND h.hoan<>''),0) hoan, COALESCE(SUM(h.tt<3 AND h.han=''),0) khong_han, COALESCE(SUM({CHUA}),0) chua, COALESCE(SUM({KHACH_TRE}),0) khach_tre FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {truoc}""", (hom_nay(), hom_nay(), *a0)))
     tt = q.get('tt') or ''
-    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'khong_han': "h.tt<3 AND h.han=''", 'khach_tre': KHACH_TRE, 'tre': TRE, **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
+    loc = {'': '1', 'chua': CHUA, 'dang': f'h.tt=0 AND NOT ({CHUA})', 'mo': 'h.tt<3', 'cho': 'h.tt IN(1,2)', 'vuong': "h.tt=0 AND h.vuong<>''", 'hoan': "h.tt=0 AND h.hoan<>''", 'khong_han': "h.tt<3 AND h.han=''", 'khach_tre': KHACH_TRE, 'tre': TRE, **{str(i): f'h.tt={i}' for i in range(4)}}.get(tt)
     if loc is None or q.get('xep', 'han') not in XEP:
         raise Loi('Mục lọc không hợp lệ')
     if tt in ('tre', 'khach_tre'):
@@ -106,7 +106,7 @@ def ds(x):
         gom = rows(x.db.execute(f"""SELECT {khoa} id, {ten} ten, COUNT(*) tong, SUM(h.tt=3) xong, SUM(h.tt<2 AND h.ben='hp' AND h.han<>'' AND h.han<?) tre, SUM({CHUA}) chua {TU}
             WHERE {truoc} AND {loc} GROUP BY 1 ORDER BY {xep_nhom} LIMIT 200""", (hom_nay(), *a)))
         xep = f'{xep_nhom}, {xep}'
-        if gap := [doc_int(i, 'Nhóm') if q['gom'] in ('1', 'dk') else chuoi(i, 60) for i in (q.get('gap') or '').split(',' if q['gom'] in ('1', 'dk') else '|')[:60] if i]:
+        if gap := [doc_int(i, 'Nhóm') if q['gom'] in ('1', 'dk', 'cha') else chuoi(i, 60) for i in (q.get('gap') or '').split(',' if q['gom'] in ('1', 'dk', 'cha') else '|')[:60] if i]:
             loc += f" AND {khoa} NOT IN({','.join('?' * len(gap))})"
             a += gap
     n = x.db.execute(f'SELECT COUNT(*) {TU} WHERE {truoc} AND {loc}', a).fetchone()[0]
@@ -124,21 +124,21 @@ def mot(x):
     p = one(x.db.execute('SELECT ten truoc_ten,tt truoc_tt FROM dv_hm WHERE id=? AND bo=0', (h['truoc_id'],))) or {}
     p['cd'] = (one(x.db.execute('SELECT ten FROM dv_cd WHERE id=? AND bo=0', (h['cd_id'],))) or {}).get('ten')
     muc = rows(x.db.execute('SELECT id,ten,xong,xong_boi FROM dv_muc WHERE hm_id=? ORDER BY id', (h['id'],)))
-    p |= dv_ht.ten_hai_ben(x.db, h, x.co('hop-dong'))
+    p |= dv_ht.ten_hai_ben(x.db, h, x.co('hop-dong')) | dv_vai.chi_tiet(x, h)
     return nut(x, [h | p])[0] | {'nhan_khach': bool(h['chia']) and x.co('ghi') and x.co('hm_giao', 'hm_khach'), 'ds_muc': muc, 'gd': g and g['ten'], 'lich_su': ls, 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db))}
 
 
 @route('GET', '/api/dv/chon', quyen='hm_giao')
 def chon(x):
     """Dữ liệu cho hộp thêm, sửa hạng mục."""
-    return dv_ht.chon_hm(x.db, x.co('hop-dong')) | {'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)), 'mo': rows(x.db.execute('SELECT id,ten FROM dv_hm WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 300')),
+    return dv_ht.chon_hm(x.db, x.co('hop-dong')) | {'cha': dv_vai.lam_cha(x.db), 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')), 'nguoi_duyet': sorted(dv.nguoi_duyet(x.db)), 'mo': rows(x.db.execute('SELECT id,ten FROM dv_hm WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 300')),
             'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND tt<3 ORDER BY ten LIMIT 200')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 
 
 @route('POST', '/api/dv/hm', quyen='hm_giao')
 def luu(x):
-    return dv_mkt.mot_lan(x, 'hm', lambda: {'id': dv.luu(x.db, x.user, x.body, True)})
+    return dv_mkt.mot_lan(x, 'hm', lambda: {'id': dv_vai.ghi(x.db, x.user, dv.luu(x.db, x.user, x.body, True), x.body)})
 
 
 @route('POST', '/api/dv/hm/buoc', quyen=MAN)

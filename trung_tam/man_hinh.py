@@ -20,6 +20,7 @@ MAN = {
     'doi-ngu': ('Đội ngũ dự án', 'Ai đang quá tải, ai còn rảnh, việc nào chưa ai làm.', 'khach', 'bang', '#2f7de1'),
     'chien-dich': ('Chiến dịch', 'Mục tiêu, kênh, thời gian, chỉ số cần đạt và ngân sách của từng chiến dịch.', 'loa', 'the', '#1f9d6b'),
     'lich-noi-dung': ('Lịch nội dung', 'Bài nào, kênh nào, đăng ngày nào, ai viết, đã duyệt chưa.', 'lich', 'lich', '#e2852a'),
+    'san-xuat': ('Sản xuất nội dung', 'Bài website, case study, video, sale kit, tin tức, tư liệu: ai làm, đang ở bước nào.', 'sua', 'bang', '#7a5bd0'),
     'kpi': ('Chỉ số', 'Mục tiêu và kết quả theo tuần, tháng, quý, năm, có kịp tiến độ hay không.', 'bieudo', 'duong', '#2f62b5'),
     'rui-ro': ('Rủi ro và vấn đề', 'Chuyện có thể làm trễ dự án, ai xử lý, hạn nào.', 'canh', 'bang', '#cf4a3f'),
     'cuoc-hop': ('Cuộc họp', 'Biên bản, điều đã quyết và việc phải làm sau họp.', 'nguoi', 'the', '#7d68c4'),

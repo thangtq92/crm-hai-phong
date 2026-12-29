@@ -3,8 +3,8 @@ ten: Quản trị dự án marketing
 hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: chien-dich, lich-noi-dung, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js
+man: chien-dich, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -66,6 +66,25 @@ chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên 
 :::
 
 CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
+
+## Sản xuất nội dung
+
+Lịch nội dung dành cho bài mạng xã hội. Màn Sản xuất nội dung dành cho phần làm lâu hơn, mỗi loại một bảng và một chuỗi bước riêng.
+
+| Loại | Các bước |
+|---|---|
+| [[Bài website]], [[Case study]], [[Tin tức, sự kiện]] | Ý tưởng, đang viết, chờ duyệt, chờ đăng, đã đăng |
+| [[Video]], [[Sale kit]] | Duyệt hai lần: một lần kịch bản, một lần bản dựng hoặc bản nháp |
+| [[Tư liệu dự án]] | Cần thu thập, đang thu thập, chờ kiểm, dùng được |
+
+1. Bấm [[Thêm mới]], ghi tên, người làm, hạn.
+2. Người làm bấm nút sang bước sau. Bước nào cần nộp bài thì phải dán link.
+3. Người duyệt bấm [[Duyệt]] hoặc [[Trả sửa]]. Khách đã đồng ý thì ghi tên người duyệt phía khách và bằng chứng.
+4. Đăng xong thì dán link đã đăng, chọn ngày hoàn thành.
+
+Link đã nộp thì khóa, để thứ đem đăng đúng là thứ đã duyệt. Muốn đổi thì bấm [[Rút về để sửa]] hoặc [[Mở lại để sửa]]. Người làm không tự duyệt phần mình.
+
+Đổi giữa [[Theo bước]] và [[Danh sách]] ở ô Cách xem. Ai vào được Lịch nội dung thì vào được màn này, nhân viên chỉ thấy phần của mình.
 
 ## Chỉ số tháng
 

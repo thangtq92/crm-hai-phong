@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS dv_hm(id INTEGER PRIMARY KEY, gd_id INTEGER, ten TEXT
   duyet_luc TEXT NOT NULL DEFAULT '', khach_ten TEXT NOT NULL DEFAULT '', khach_ngay TEXT NOT NULL DEFAULT '', xong_luc TEXT NOT NULL DEFAULT '',
   uu INTEGER NOT NULL DEFAULT 0, gio REAL NOT NULL DEFAULT 0, truoc_id INTEGER, goc_id INTEGER, vuong TEXT NOT NULL DEFAULT '', vuong_luc TEXT NOT NULL DEFAULT '', cd_id INTEGER, hop_id INTEGER,
   ben TEXT NOT NULL DEFAULT 'hp', chia INTEGER NOT NULL DEFAULT 0, dt_lam INTEGER, dt_duyet INTEGER, dk_id INTEGER, yc_id INTEGER, khach_han TEXT NOT NULL DEFAULT '', khach_lan INTEGER NOT NULL DEFAULT 0, tre_khach INTEGER NOT NULL DEFAULT 0,
-  han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0,
+  han_goc TEXT NOT NULL DEFAULT '', lui INTEGER NOT NULL DEFAULT 0, cha_id INTEGER, hoan TEXT NOT NULL DEFAULT '',
   created TEXT NOT NULL, updated TEXT NOT NULL, v INTEGER NOT NULL DEFAULT 0, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_buoc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, user_id INTEGER, viec TEXT NOT NULL, nd TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', luc TEXT NOT NULL, chung INTEGER NOT NULL DEFAULT 0, dt_id INTEGER);
 CREATE TABLE IF NOT EXISTS dv_muc(id INTEGER PRIMARY KEY, hm_id INTEGER NOT NULL, ten TEXT NOT NULL, xong TEXT NOT NULL DEFAULT '', xong_boi INTEGER);
@@ -65,7 +65,7 @@ def pham_vi(x):
     """(điều kiện SQL, tham số) cho các hạng mục người này được thấy."""
     if x.co('xem_het'):
         return 'h.bo=0', []
-    return 'h.bo=0 AND (h.lam_id=? OR h.duyet_id=? OR h.boi=?)', [x.user['id']] * 3
+    return 'h.bo=0 AND (h.lam_id=? OR h.duyet_id=? OR h.boi=? OR EXISTS(SELECT 1 FROM dv_ph p WHERE p.hm_id=h.id AND p.loai<>\'dt\' AND p.ai=?))', [x.user['id']] * 4  # người hỗ trợ, giám sát cũng thấy
 
 
 def nguoi_duyet(db):
@@ -99,7 +99,7 @@ def duoc_lam(h, user, duyet_khac):
     if h['tt'] == XONG and co('hm_giao'):
         ds.append('mo_lai')
     if co('hm_giao'):
-        ds += ['sua', 'bo']
+        ds += ['sua', 'bo'] + (['hoan'] if h['tt'] == LAM else [])
     return ds
 
 
@@ -235,7 +235,7 @@ def buoc(db, user, id_, viec, b):
         raise Loi('Ghi rõ lý do để người làm biết phải sửa gì')
     d = {}
     if viec == 'gui':
-        d = dict(tt=HP, lan=h['lan'] + 1, gui_luc=luc, tra='', vuong='', vuong_luc='', **({'link': link} if link else {}))
+        d = dict(tt=HP, lan=h['lan'] + 1, gui_luc=luc, tra='', vuong='', vuong_luc='', hoan='', **({'link': link} if link else {}))
         if not (link or h['link'] or nd):
             raise Loi('Gắn link kết quả hoặc ghi vài chữ để người duyệt biết xem ở đâu')
         truoc = one(db.execute('SELECT ten FROM dv_hm WHERE id=? AND bo=0 AND tt<3', (h['truoc_id'],)))
@@ -299,6 +299,7 @@ def bo(db, user, id_):
     h = lay(db, id_)
     _ghi(db, h['id'], dict(bo=1))
     db.execute('UPDATE dv_hm SET truoc_id=NULL WHERE truoc_id=?', (h['id'],))  # việc đang chờ nó thì thôi chờ
+    db.execute('UPDATE dv_hm SET cha_id=NULL WHERE cha_id=?', (h['id'],))  # việc con đứng riêng
     ghi_buoc(db, h['id'], user['id'], 'Bỏ hạng mục')
     nhat_ky(db, user['id'], 'Bỏ hạng mục', h['ten'])
 

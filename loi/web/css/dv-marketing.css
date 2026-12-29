@@ -87,3 +87,13 @@
   .bang.the .mk-kpi-bang tbody tr.ky-nhom { display: block; margin: 4px 0; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; } .bang.the .mk-kpi-bang tbody tr.ky-nhom:not(:first-child) { margin-top: 12px; } .bang.the .ky-nhom td { background: none; }
   .mk-kpi-ct { gap: 8px; } .mk-kpi-so { gap: 8px; } .mk-kpi-so > div { padding: 8px 10px; } .mk-kpi-so b { font-size: 17px; } .mk-kpi-ct .ky-hs h4 { min-height: 42px; margin: 0; } .ky-hs { padding-top: 4px; }
 }
+
+/* Sản xuất nội dung (dv-san-xuat.js, dv-sx-mot.js), nhập bảng cũ (dv-nhap.js), lịch hạng mục (dv-xem.js) */
+.dv-kb.sx-kb { grid-template-columns: repeat(var(--cot), minmax(180px, 1fr)); } .sx-kb .m-troi i { background: #2d9bc7; } .sx-loai small { margin-left: 4px; }
+.sx-link { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } .sx-link li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; border-bottom: 1px solid var(--vien); } .sx-link a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; font-weight: 600; } .sx-link .icon { width: 17px; height: 17px; }
+.sx-chu { display: grid; gap: 10px; margin: 0; } .sx-chu dt { font-size: var(--chu-nho); color: var(--chu-mo); } .sx-chu dd { margin: 0; } .sx-khach summary { min-height: 40px; padding: 8px 0; font-weight: 600; cursor: pointer; }
+.dv-nx-so { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 6px; } .dv-nx-so b { font-size: 20px; }
+.dv-vien .dd, .dv-vien .o-icon { flex: none; width: 20px; height: 20px; font-size: 10px; } .dv-lich .mk-thang { justify-content: center; }
+@media (max-width: 860px) { .dv-kb.sx-kb { grid-template-columns: repeat(var(--cot), 78vw); } .sx-loai { overflow-x: auto; scrollbar-width: none; } .sx-loai button { white-space: nowrap; } .dv-vien { min-height: 40px; } }
+.dv-nhap-xem h3 { margin: 16px 0 4px; } .dv-nhap-xem .luoi { margin-top: 10px; } .sx-chu dt { margin-bottom: 2px; }
+@media (max-width: 860px) { .dau [data-nhap] { order: 9; } .dau [data-mau] ~ [data-nhap] { display: none; } }

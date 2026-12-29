@@ -1,0 +1,34 @@
+[
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-thay-lark",
+  "luc": "2026-12-29T11:06",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Hiện tại team đang quản lý File dự án đó trên Lark, giờ tôi muốn bạn vào dự án Code Vinalift và check lại tính năng đã làm, sau đó dựng lại toàn bộ tính năng để quản lý dự án Thay phải dùng trên Lark chuyển qua CRM.",
+  "ket_qua": "Đã đối chiếu các bảng Lark với dự án VINALIFT. Thêm màn Sản xuất nội dung (6 loại), người hỗ trợ, giám sát, việc cha con, hoãn, lịch tháng và nhập bảng cũ từ Excel, CSV. Mã nằm trên nhánh riêng, chưa gộp, chưa lên trang chính, chưa nhập dữ liệu Lark.",
+  "loai_vd": "cho",
+  "van_de": "Người hỗ trợ, giám sát nay thấy hạng mục của mình. Việc cũ đã xong lấy ngày kết thúc trên Lark làm ngày xong. Tệp đính kèm trên Lark không chuyển được, chỉ giữ tên và link. Bộ thử tấn công trên máy cloud: 112 cách bị chặn, 0 lọt, nhưng bộ này chưa thử riêng các đường của dự án dịch vụ. Trọn bộ trên Windows chưa chạy.",
+  "giai_phap": "Chủ dự án duyệt thì chạy trọn bộ trên Windows, đưa lên, rồi nhập từng bảng và xem trước trước khi ghi.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu tính năng",
+    "luc": ""
+   },
+   {
+    "ten": "Viết xong trên nhánh riêng",
+    "luc": "2026-12-29T11:24"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
+ }
+]

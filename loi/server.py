@@ -25,7 +25,7 @@ from crm.san import dau, san_gui
 from crm.core import LOCK, ROUTES, Ctx, Loi, Tep, bam_mk, chen, chuoi, dung_mk, ngoai_khoa, nhat_ky, one, route, rows, sua
 
 BAN_LE = not du_an.DV
-for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'media', 'media_lam') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua'):
+for m in ('anh', 'viec', 'cai_dat', 'quyen', 'mau', 'dich_vu', 'dv_quan_ly', 'dv_cd', 'dv_bai', 'dv_kpi', 'dv_rr', 'dv_ke_mau', 'tri_thuc', 'dv_hd', 'dv_ky', 'dv_yc', 'dv_phoi', 'dv_ho_so', 'dv_luc', 'dv_skill', 'dv_diem_mu', 'dv_bct', 'dv_sx', 'dv_nhap', 'media', 'media_lam') if du_an.DV else ('anh', 'khach', 'khach_360', 'viec', 'lich', 'don', 'nhap', 'su_co', 'ban_giao', 'diem', 'bao_cao', 'cham_lai', 'ban_do', 'cai_dat', 'quy_trinh', 'chia_khach', 'quyen', 'mau', 'san_pham', 'marketing', 'media', 'media_lam', 'ban_kem', 'sau_mua'):
     importlib.import_module('crm.api_' + m)
 for m in ('doanh_so', 'khach_hang', 'san_pham', 'hieu_qua', 'nhan_su', 'hoi_thoai', 'mat_khach', 'cham_lai_khach_hang') if BAN_LE else ():
     importlib.import_module('crm.bc_' + m)
@@ -51,7 +51,7 @@ GIU_DANG_NHAP = 12  # giờ, tính từ lần dùng gần nhất
 MAY_NAY = ('127.0.0.1', '::1')
 KHONG_GHI = {'/api/chat/da_xem', '/api/chat/anh', '/api/logout', '/api/password', '/api/login', '/api/setup', '/api/tuy_chon', '/api/xuat/bang', '/api/xuat/cot'}  # lệnh gửi lên mà người chỉ xem vẫn dùng được
 MO = {('GET', '/api/me'), ('POST', '/api/setup'), ('POST', '/api/login')}  # dùng được khi chưa đăng nhập
-CHI_DOC = {'/api/nhap/xem', '/api/xuat/bang', '/api/anh/gon'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
+CHI_DOC = {'/api/nhap/xem', '/api/dv/nhap/xem', '/api/xuat/bang', '/api/anh/gon'}  # lệnh gửi lên nhưng không ghi cơ sở dữ liệu: không bắt người khác chờ trong lúc phân tích tệp
 LON = core.LON
 HOI_LAP = {'/api/nhip', '/api/viec/dem', '/api/chat/dem'}  # trình duyệt tự hỏi khi để yên, không phải người bấm
 MOT_LAN, CHO_GHI = MotLan(Loi), 12  # chờ tới lượt ghi tối đa ngần này giây, ngắn hơn 15 giây trình duyệt chờ: quá thì báo rõ là chưa lưu

@@ -1,5 +1,5 @@
 'use strict';
-/* Hai cách xem khác của Kế hoạch (bảng việc, dòng thời gian) và hộp giao nhiều hạng mục. DvXem.bang(el, d, {loc, tai, giao}), DvXem.tg(...), DvXem.loat(ids, ds, xong), DvXem.tim(id) */
+/* Các cách xem khác của Kế hoạch (bảng việc, dòng thời gian, lịch tháng) và hộp giao nhiều hạng mục. DvXem.bang(el, d, {loc, tai, giao}), DvXem.tg(...), DvXem.loat(ids, ds, xong), DvXem.tim(id) */
 const DvXem = (() => {
   let co = [];
   const tim = id => co.find(h => h.id === id);
@@ -54,5 +54,19 @@ const DvXem = (() => {
         const r = await api.post('/api/dv/hm/loat', { ids, dat: co1, lui: +lui || 0 }); App.toast(`Đã đổi ${r.so} hạng mục${r.bo_qua ? `. ${r.bo_qua} hạng mục đã xong giữ nguyên người và hạn` : ''}`); xong();
       } });
   };
-  return { bang, tg, loat, tim };
+  /* ---------- Lịch tháng: hạng mục đặt ở ngày tới hạn ---------- */
+  const THU = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'], MOI_O = 4, MAU = [1, 3, 2, 5];
+  const lich = (el, d, { doiThang }) => {
+    co = d.ds;
+    const ngay = Array.from({ length: soNgay(d.tu, d.den) + 1 }, (_, i) => congNgay(d.tu, i)), theo = d.ds.reduce((k, h) => ((k[h.han] ||= []).push(h), k), {}), nay = homNay();
+    const vien = h => html`<button type="button" class="mk-vien dv-vien t${h.chua ? 0 : MAU[h.tt]} ${h.tre ? 'tre' : ''}" data-dv-mo="${h.id}" title="${h.ten}">${h.lam_id ? ddNV(h.lam_id) : html`<i class="o-icon xam">${icon('nguoi')}</i>`}<span>${h.ten}</span></button>`;
+    const thanh = html`<div class="mk-thang"><button type="button" class="nut-icon" data-lui="-1" aria-label="Tháng trước">${icon('trai')}</button><b>Tháng ${+d.thang.slice(5)}/${d.thang.slice(0, 4)}</b><button type="button" class="nut-icon" data-lui="1" aria-label="Tháng sau">${icon('phai')}</button></div>`;
+    const cac = ngay.filter(n => theo[n] && n.startsWith(d.thang)), than = dienThoai() ? (cac.length ? cac.map(n => html`<section class="tm-the mk-ngay ${n === nay ? 'nay' : ''}"><h3>${THU[(new Date(n + 'T00:00').getDay() + 6) % 7]}, ${fmt.ngay(n).slice(0, 5)}</h3>${theo[n].map(vien)}</section>`) : trong('Tháng này chưa có hạng mục nào tới hạn'))
+      : html`<div class="mk-lich"><div class="mk-lich-dau">${THU.map(t => html`<span>${t}</span>`)}</div><div class="mk-lich-o">${ngay.map(n => { const ds = theo[n] || []; return html`<div class="${n.startsWith(d.thang) ? '' : 'ngoai'} ${n === nay ? 'nay' : ''}"><header><b class="so">${+n.slice(8)}</b></header>${ds.slice(0, MOI_O).map(vien)}${ds.length > MOI_O ? html`<button type="button" class="mk-nua" data-nua="${n}">${ds.length - MOI_O} việc nữa</button>` : ''}</div>`; })}</div></div>`;
+    ve(el, html`<div class="dv-lich">${thanh}${than}<p class="mk-ghichu"><span class="mk-vien t0">Chưa bắt đầu</span><span class="mk-vien t1">Đang làm</span><span class="mk-vien t3">Chờ Hải Phong</span><span class="mk-vien t2">Chờ ${Dv.khach()}</span><span class="mk-vien t5">Xong</span></p>${d.thieu ? html`<p class="mo">Tháng này nhiều hơn 400 việc, lọc bớt để xem đủ.</p>` : ''}${d.khong_han ? html`<p class="mk-duoi"><a href="#ke-hoach?tt=khong_han">${d.khong_han} hạng mục chưa có hạn nên chưa hiện</a></p>` : ''}</div>`);
+    const kh = $('.dv-lich', el);
+    on(kh, 'click', '[data-lui]', b => { const [y, m] = d.thang.split('-').map(Number), x = new Date(y, m - 1 + +b.dataset.lui, 1); doiThang(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`); });
+    on(kh, 'click', '[data-nua]', b => { const n = b.dataset.nua, h = App.modal({ tieuDe: `Tới hạn ngày ${fmt.ngay(n)}`, than: html`<div>${theo[n].map(vien)}</div>` }); on(h, 'click', '[data-dv-mo]', v => { h.dong(); Dv.mo(+v.dataset.dvMo); }); });
+  };
+  return { bang, tg, lich, loat, tim };
 })();
