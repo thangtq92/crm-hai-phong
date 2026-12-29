@@ -17,6 +17,7 @@ from ns_chung import GOC, May, Nguoi  # noqa: E402
 os.environ['HP_NS_KIEM'] = '1'
 sys.path.insert(0, GOC)
 from trung_tam import tin_doc as D  # noqa: E402
+from trung_tam import tai_ngoai as N  # noqa: E402
 from trung_tam import tin_nguon as T  # noqa: E402
 
 
@@ -52,7 +53,7 @@ with May(0) as m:
     kt('quá nặng, gói nén bung to: dừng', 'nặng' in hong(tai, '/nang') and 'nặng' in hong(tai, '/bom'))
     bd = time.monotonic()
     kt('nhỏ giọt thì ngắt đúng hạn, tệp cụt thì bỏ', hong(tai, '/giot', 5000, 1) and time.monotonic() - bd < 3 and hong(tai, '/cut', 5000, 2), time.monotonic() - bd)
-    kt('ký tự xuống dòng trong đường dẫn không chèn được tiêu đề', '\r' not in T._duong(T.urlsplit('https://vtv.vn/a b')) and '%20' in T._duong(T.urlsplit('https://vtv.vn/a b')))
+    kt('ký tự xuống dòng trong đường dẫn không chèn được tiêu đề', '\r' not in N._duong(N.urlsplit('https://vtv.vn/a b')) and '%20' in N._duong(N.urlsplit('https://vtv.vn/a b')))
 
     # ---------- Đọc RSS ----------
     xau = '<!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b SYSTEM "file:///etc/passwd">]>'

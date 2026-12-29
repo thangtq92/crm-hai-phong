@@ -12,6 +12,7 @@ from .nen import khong_dau
 
 VN = dt.timezone(dt.timedelta(hours=7))
 TIEU_DAI, TOM_DAI, MOI_KENH = 200, 280, 40
+ATOM = {'summary': 'description', 'published': 'pubdate', 'updated': 'sau', 'date': 'sau', 'id': 'guid'}  # tên thẻ kiểu Atom -> kiểu RSS
 TU_SAN = """tử vong, tử nạn, thiệt mạng, qua đời, chết, thương vong, bị thương, nguy kịch, thi thể, nạn nhân, mất tích, đuối nước, tai nạn, va chạm, tông xe, lật xe, cháy, hỏa hoạn, nổ lớn, sập, sạt lở, lũ quét, động đất,
 giết, sát hại, án mạng, đâm, hành hung, đánh nhau, bạo lực, bạo hành, xâm hại, hiếp dâm, dâm ô, mại dâm, cướp, trộm, lừa đảo, ma túy, đánh bạc, cờ bạc, hàng giả, buôn lậu, truy nã, bắt giữ, bắt giam, bắt tạm giam, tạm giữ, khởi tố, truy tố, bị can, bị cáo, xét xử, tuyên án, án tù, tử hình,
 tham nhũng, hối lộ, nhận hối lộ, bị kỷ luật, sai phạm, bê bối, tố cáo, khủng bố, chiến sự, giao tranh, xung đột, không kích, tấn công, tên lửa, phá sản, vỡ nợ, tự tử, tự sát, ngộ độc, ổ dịch, tang lễ, thảm kịch, thảm họa"""
@@ -88,25 +89,26 @@ def _luc(s):
 
 
 def doc_rss(d):
-    """[{ma, tieu, tom, anh, luc}] từ tệp RSS. Không giữ đường dẫn bài báo. Tin thiếu tiêu đề hoặc giờ đăng thì bỏ."""
+    """[{ma, tieu, tom, anh, luc}] từ tệp RSS hoặc Atom. Không giữ đường dẫn bài báo. Tin thiếu tiêu đề hoặc giờ đăng thì bỏ."""
     try:
         _soi(d)
         goc = ET.fromstring(d)
     except (ET.ParseError, expat.ExpatError, ValueError, LookupError) as e:
         raise XmlLa(str(e)) from None
     kq = []
-    for m in list(goc.iter('item'))[:MOI_KENH]:
+    for m in [m for m in goc.iter() if m.tag.rsplit('}', 1)[-1] in ('item', 'entry')][:MOI_KENH]:
         o, anh = {}, ''
         for c in m:
             ten = c.tag.rsplit('}', 1)[-1].lower()
-            if ten in ('title', 'description', 'pubdate', 'guid', 'link'):
+            ten = ATOM.get(ten, ten)
+            if ten in ('title', 'description', 'pubdate', 'sau', 'guid', 'link'):
                 o.setdefault(ten, c.text or '')
             elif not anh and (ten == 'thumbnail' or ten in ('enclosure', 'content') and (c.get('type') or c.get('medium') or 'image').startswith('image')):
                 anh = c.get('url') or ''
             elif not anh and ten == 'image':
                 anh = (c.text or c.findtext('url') or '').strip()
         tieu, (tom, trong) = _sach(o.get('title'))[0], _sach(o.get('description'))
-        luc = _luc(o.get('pubdate'))
+        luc = _luc(o.get('pubdate') or o.get('sau'))
         if tieu and luc:
             khoa = (o.get('guid') or o.get('link') or tieu).strip()
             kq.append({'ma': hashlib.sha256(khoa.encode('utf-8', 'replace')).hexdigest()[:24], 'tieu': _cat(tieu, TIEU_DAI), 'tom': _cat(tom, TOM_DAI), 'anh': re.sub(r'^http://', 'https://', (anh or trong).strip()), 'luc': luc.isoformat()})
