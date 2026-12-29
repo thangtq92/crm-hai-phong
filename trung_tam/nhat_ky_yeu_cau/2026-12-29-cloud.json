@@ -976,5 +976,40 @@
    }
   ],
   "ban": "3.96"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "sua_loi",
+  "id": "cloud-2912-sua-loi-dot-1",
+  "luc": "2026-12-29T10:58",
+  "tt": "dang",
+  "hoi": "Sửa lỗi trước (nhóm lỗi lộ ra ở đợt 1), rồi mới sang đợt 2.",
+  "ket_qua": "Sửa chín lỗi, mỗi lỗi có phép kiểm. Chạy phép kiểm mới trên mã cũ thì đều báo hỏng, trên mã mới thì đạt.",
+  "loai_vd": "cho",
+  "van_de": "Còn ba chỗ liên quan quyền và cách đánh số Page, cần chủ dự án quyết.",
+  "giai_phap": "Để nguyên ba chỗ đó, hỏi riêng. Đợt 2 chỉ làm khi bản này đã chạy ổn.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm xong ở máy đám mây",
+    "luc": "2026-12-29T11:00"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/crm/bc_khach_vang.py"
+   },
+   {
+    "ten": "du_an/msmile/doc_xlsx.py"
+   }
+  ],
+  "ban": "3.97"
  }
 ]

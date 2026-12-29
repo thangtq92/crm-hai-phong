@@ -1,20 +1,23 @@
-# 3.96: Đợt 1 của kế hoạch tái cấu trúc, thêm phép kiểm cho mọi đường gọi còn thiếu
+# 3.97: Sửa chín lỗi lộ ra khi viết phép kiểm đợt 1
 
 Cần hỏi: không
 
 **Cập nhật**
-- Thêm 10 bộ kiểm cho các đường gọi dữ liệu trước đây chưa có hoặc mới kiểm sơ: dịch vụ, nguồn và POS, media, báo cáo, bán hàng, phần riêng Msmile, Trung tâm, và lỗi cũ ở các tệp hay phải sửa.
-- Từ đây sửa hỏng các đường này thì máy báo trước khi lên trang chính. Phần đang chạy không đổi.
+- Tệp vận đơn, tệp khách cũ Msmile có ô số quá lớn thì báo đúng dòng, đúng cột.
+- Mỗi lỗi sửa đều có phép kiểm đi kèm.
 
 **Đã sửa lỗi**
-- Không có.
+- Báo cáo Chăm khách không còn hiện món của đơn đã hủy cho khách đã nhận hàng hoặc đang có đơn chờ.
+- Tệp vận đơn hỏng bên trong thì báo cách xử lý, không còn báo Phần mềm gặp lỗi.
+- Đổi mã khớp hàng POS nói rõ có bao nhiêu đơn đang chờ được đổi theo.
+- Xóa kênh marketing không tồn tại thì báo không thấy, xóa thật thì ghi nhật ký.
+- Hộp Lấy từ mẫu nhận ra skill trùng tên dù khác dấu.
+- Ghi chú dài quá 2.000 chữ thì báo, không tự cắt.
+- Khóa POS sai kiểu không đè khóa đang chạy, gửi thiếu lịch Google Sheet không tự tắt lịch.
+- Không xóa được kịch bản cuối cùng đang chờ duyệt.
 
 **Lỗi phát hiện, chưa sửa**
-- Tệp vận đơn Msmile bị hỏng, hoặc có ô tiền quá lớn, thì báo Phần mềm gặp lỗi thay vì chỉ ra chỗ sai.
-- Báo cáo Chăm khách có thể hiện món của đơn đã hủy.
-- Đổi mã khớp hàng POS báo chỉ áp dụng cho đơn sau, nhưng đơn còn chờ vẫn đổi theo.
-- Xóa kênh không tồn tại vẫn báo xong, xóa kênh thật không ghi nhật ký.
-- Thêm skill từ mẫu trùng tên không dấu thì báo thêm 0 mà không nói vì sao.
+- Ba chỗ chờ chủ dự án quyết: số Page của kênh đã xóa, vai trò chỉ có màn marketing, ai được duyệt phiếu giảm giá của khách người khác.
 
 **Nguy cơ còn lại**
-- Lỗi bố cục và hiển thị vẫn phải nhìn bằng trình duyệt, chưa có phép kiểm tự động.
+- Tệp nạp có ô số từ một triệu tỷ trở lên sẽ bị từ chối cả tệp cho tới khi sửa ô đó.

@@ -180,7 +180,7 @@
       : trong('Chưa có sản phẩm nào', 'Sản phẩm trong đơn POS Cake sẽ hiện ở đây để khớp với CRM.')}</div>`);
     on(el, 'change', '[data-sp] select', s => App.lam(s, async () => {
       const r = await api.post(G + '/sp', { ma_ngoai: s.closest('[data-sp]').dataset.sp, ma: s.value });
-      App.toast(!s.value ? 'Đã bỏ khớp' : r.giu_cu ? 'Đã đổi, áp dụng cho đơn từ nay về sau' : r.so_don ? `Đã khớp, cập nhật ${r.so_don} đơn` : 'Đã khớp');
+      App.toast(!s.value ? 'Đã bỏ khớp' : r.giu_cu ? `Đã đổi cho đơn từ nay về sau${r.so_don ? ` và ${r.so_don} đơn đang chờ` : ''}. Đơn đã vào đủ giữ nguyên` : r.so_don ? `Đã khớp, cập nhật ${r.so_don} đơn` : 'Đã khớp');
     }).then(xong => xong || App.lamMoi()));
   }
 

@@ -1,6 +1,7 @@
 """Lưới an toàn cho skill và soạn lệnh của dự án Dịch vụ, bổ sung phần dv_nguon_luc.py chưa soi: đọc lại từng ô đã ghi, bỏ, ghi chú, dòng chờ, dạng trả về.
 Đọc: GET /api/dv/sk/mot, /api/dv/sk/mau, /api/dv/sk/chon
 Ghi: POST /api/dv/sk/mau, /api/dv/sk/tt, /api/dv/sk/bo, /api/dv/sk/loi, /api/dv/sk/lenh, /api/dv/sk/dung, /api/dv/sk/kq, /api/dv/sk/khong"""
+from crm.core import bo_dau
 from kiem.dich_vu import ng, sua_khai
 
 LA = 999999  # mã không có
@@ -40,9 +41,10 @@ def kiem(t):
     ls = m['lich_su']
     ok('nhân viên góp ý vào skill được, đứng tên mình', a.post('dv/sk/loi', id=s1, nd='  Bước hai hơi khó  ')[0] == 200 and (n := mot(s1)['lich_su'])[1:] == ls and (n[0]['viec'], n[0]['nd'], n[0]['user_id']) == ('Ghi chú', 'Bước hai hơi khó', A), mot(s1)['lich_su'])
     so = t.sql('SELECT COUNT(*) FROM dv_nk')
-    for ten, k, ma in (('chữ trống', dict(id=s1, nd=' '), 400), ('không gửi chữ', dict(id=s1), 400), ('mã không có', dict(id=LA, nd='x'), 404), ('mã là chữ', dict(id='x', nd='x'), 400)):
+    for ten, k, ma in (('chữ trống', dict(id=s1, nd=' '), 400), ('không gửi chữ', dict(id=s1), 400), ('chữ quá dài', dict(id=s1, nd='a' * 2001), 400), ('chữ là danh sách', dict(id=s1, nd=['x']), 400), ('mã không có', dict(id=LA, nd='x'), 404), ('mã là chữ', dict(id='x', nd='x'), 400)):
         ko('góp ý sai bị chặn: ' + ten, ql.post('dv/sk/loi', **k), ma)
     ok('góp ý bị chặn không để lại dòng nào', t.sql('SELECT COUNT(*) FROM dv_nk') == so)
+    ok('góp ý đúng 2000 chữ lưu đủ', b.post('dv/sk/loi', id=s1, nd='é' * 2000)[0] == 200 and mot(s1)['lich_su'][0]['nd'] == 'é' * 2000)
 
     # ---------- /api/dv/sk/tt ----------
     thieu = ql.post('dv/sk', ten='Skill thiếu bước', khi='Khi cần', vao='Đề bài', ra='Bản chữ', kiem='Đúng chưa')[1]['id']
@@ -132,6 +134,10 @@ def kiem(t):
     vai('nv')
     ok('thêm mẫu bị chặn thì không thêm cái nào', t.sql('SELECT COUNT(*) FROM dv_sk') == so)
     ok('chọn hai mẫu, gửi trùng mã: thêm đúng hai', ql.post('dv/sk/mau', ma=['bai', 'tuan', 'bai'])[1] == {'so': 2} and [k['ma'] for k in ql.get('dv/sk/mau')[1]['ds'] if k['co']] == ['bai', 'tuan'])
+    ten = t.sql("SELECT id,ten FROM dv_sk WHERE bo=0 AND ten=?", MAU['bai']['ten'])[0]
+    t.sql('UPDATE dv_sk SET ten=? WHERE id=?', bo_dau(ten[1]).upper(), ten[0])
+    ok('skill trùng tên mẫu nhưng khác dấu, khác hoa thường: hộp mẫu cũng báo đã có', [k['ma'] for k in ql.get('dv/sk/mau')[1]['ds'] if k['co']] == ['bai', 'tuan'] and ql.post('dv/sk/mau', ma=['bai'])[1] == {'so': 0})
+    t.sql('UPDATE dv_sk SET ten=? WHERE id=?', ten[1], ten[0])
     i = t.sql('SELECT id FROM dv_sk WHERE ten=?', MAU['tuan']['ten'])[0][0]
     m = mot(i)
     ok('mẫu thêm vào là nháp, chép đúng từng ô, người thêm giữ', all(m[k] == MAU['tuan'][k] for k in ('nhom', 'khi', 'khong', 'vao', 'buoc', 'ra', 'kiem')) and (m['tt'], m['pb'], m['giu_id'], m['boi']) == (0, 1, Q, Q) and m['lich_su'][0]['viec'] == 'Thêm từ bộ mẫu', m)

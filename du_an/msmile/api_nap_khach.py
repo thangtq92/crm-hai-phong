@@ -3,23 +3,20 @@
 Trong API việc đọc tệp làm ngoài khóa, chỉ lúc ghi mới giữ khóa. Từ dòng lệnh: nap(db, đường dẫn hoặc bytes, uid) rồi tự commit."""
 import json
 import re
-import struct
-import zipfile
-import zlib
 from collections import Counter, defaultdict
 from statistics import median_low
-from xml.etree.ElementTree import ParseError
 
 from crm import core, rules
 from crm.core import Loi, bo_dau, chen, chuan_sdt, chuoi, hom_nay, ngay_vn, ngoai_khoa, nhat_ky, route, rows, sua, tien
 from crm.nguon import pk_gop
 
 from . import gop, hang, san_pham
-from .doc_xlsx import mo, ngay, so
+from .doc_xlsx import CHU_HONG, HONG, mo, ngay, so
 
 TAB = {'kh': 'Khách hàng CRM', 'don': 'Đơn hàng', 'tn': 'Khách tiềm năng', 'vip': 'Khách chỉ có ở tab VIP'}
 CAN_COT = {'kh': ('Mã KH', 'SĐT', 'Số đơn chốt', 'Tổng doanh thu'), 'don': ('Mã đơn', 'SĐT', 'Trạng thái đơn', 'Doanh thu'),
            'tn': ('Mã KH', 'SĐT'), 'vip': ('Mã KH', 'SĐT')}
+O_SO = ('Doanh thu', 'Số bộ', 'Số lần mua (tab VIP)', 'Tổng DT mua (tab VIP)', 'Số đơn chốt', 'Tổng doanh thu', 'Số bộ đã mua', 'Số đơn hoàn')
 NHOM = {'kh': 'don_cu', 'tn': 'tiem_nang', 'vip': 'vip'}
 TT = {'Đã chốt': 'Giao thành công', 'Đang xử lý giao': 'Đang giao', 'Đã hoàn': 'Hoàn hàng', 'Hủy': 'Hủy đơn', 'Đổi/Gửi lại': 'Giao thành công'}
 CHOT = ('Giao thành công', 'Đang giao', 'Hoàn hàng')  # đơn Bán ở các bước này là "đơn chốt" theo cách đếm của tệp
@@ -44,9 +41,18 @@ def doc(nguon):
                 kq[k] = list(s.bang(that, *CAN_COT[k])) if that else []
                 if that:
                     kq['tab'][ten] = len(kq[k])
-    except (zipfile.BadZipFile, ParseError, zlib.error, struct.error, KeyError, IndexError, ValueError, EOFError, NotImplementedError, RuntimeError):
-        raise Loi('Không đọc được tệp Excel này. Hãy mở bằng Excel, lưu lại dạng .xlsx rồi thử lại')
+    except HONG:
+        raise Loi(CHU_HONG)
+    for k, ten in TAB.items():  # soi số trước, để báo đúng dòng thay vì hỏng lúc ghi
+        for r in kq[k]:
+            for c in O_SO:
+                try:
+                    so(r.get(c))
+                except Loi as e:
+                    raise Loi(f'Tab "{ten}", dòng {r["_dong"]}, cột "{c}". {e.msg}')
     return kq
+
+
 core.LON |= {'/api/nap_khach/xem', '/api/nap_khach/luu'}
 
 

@@ -233,6 +233,9 @@ def khoa_hong_va_xoa(t, gia, khoa_dang):
     kq = [ql.post(G + '/kiem'), ql.post(G + '/xem', shop='77', ngay=1)]
     ok('POS Cake từ chối khóa: màn báo dừng, kiểm tra và xem trước đều có lời', dung and tu_choi(kq), (dung, kq))
     gia.tra = giu
+    khoa_cu = khoa_dang()
+    xau = [ql.post(G + '/khoa', khoa=k) for k in (12345678901234567890, ['a' * 20], {'khoa_moi': 'a' * 20}, True, None)]
+    ok('khóa sai kiểu: từ chối, không đè khóa đang chạy', khoa_cu and tu_choi(xau) and khoa_dang() == khoa_cu, [r[0] for r in xau])
     ok('lưu khóa khác: hết báo dừng, vẫn đang bật, màn chỉ thấy 4 ký tự cuối', ql.post(G + '/khoa', khoa=KHOA_2)[0] == 200 and khoa_dang() == KHOA_2 and (lambda d: (d['dung'], d['bat'], d['khoa']))(ql.get(G)[1]) == ('', True, 'QQQQ'), ql.get(G)[1]['dung'])
     so = anh(t)
     ok('xóa khóa: tắt kết nối, đơn và phần đã khớp còn nguyên', ql.post(G + '/xoa_khoa') == (200, {'ok': True}) and khoa_dang() == '' and (lambda d: (d['bat'], d['khoa'], d['shop']))(ql.get(G)[1]) == (False, '', '77') and anh(t) == so)
@@ -264,6 +267,7 @@ def sheet(t, g, ra):
     ok('lịch lạ, nơi nạp lạ: từ chối, kết nối giữ nguyên', tu_choi(xau) and kn() == truoc, xau)
     kq = [p('lich', t.s1, bat=''), p('ngat', t.s1), p('lich', t.s1, bat='phut')]
     ok('sale nhập được khách nhưng không đổi lịch, không ngắt được', tu_choi(kq, (403,)) and kn() == truoc and p('ngat', t.la)[0] == 401, kq)
+    ok('gửi thiếu lịch: từ chối, không tự tắt lịch đang chạy', tu_choi([p('lich'), p('lich', bat=None)]) and kn() == truoc)
     ok('người khác có quyền đổi lịch thì lượt tự lấy đứng tên người đó', p('lich', tn, bat='gio')[0] == 200 and kn()['nguoi'] == tn_id and tt()['bat'] == 'gio')
     # Tắt lịch thì vòng nền phải thôi, dù đã quá giờ
     p('lich', bat='')

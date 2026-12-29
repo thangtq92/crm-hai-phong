@@ -201,6 +201,16 @@ def _khach_vang(t):
     x = cua[0]
     ok('dòng có tên, số, lý do, món gần nhất', x['phone'] and x['name'] and x['hang'] == 'Món sau' and x['vi'] == ['Nhận hàng 12 ngày trước', 'Khách quen, đã mua 2 lần'], x)
     ok('khách mới nhận hàng nằm ở nhóm hỏi thăm', kh[4] in [x['id'] for x in lay(nhom='hoi_tham', moi_trang=100)[1]['ds']])
+    ok('đơn hủy sau đó không che món đã nhận', cua[3]['hang'] == 'Món đầu', cua[3])
+    k6, k7 = t.khach(s1), t.khach(s1)
+    don(k6, 100000, 3, 'Hủy đơn', 'Món bỏ')
+    for i, m in ((4, 'Món chờ một'), (3, 'Món chờ hai')):
+        don(k7, 100000, i, 'Chờ giao', m)
+    don(k7, 100000, 2, 'Hủy đơn', 'Món bỏ')
+    t.sql("DELETE FROM activities WHERE type='lien_he' AND customer_id IN(?,?)", k6, k7)
+    mon = lambda k, n: [x['hang'] for x in lay(nhom=n, moi_trang=100)[1]['ds'] if x['id'] == k]
+    ok('khách chỉ có đơn hủy vẫn thấy món đã hủy', mon(k6, 'huy') == ['Món bỏ'], mon(k6, 'huy'))
+    ok('khách có đơn đang chờ thì thấy món đang chờ, không thấy món đã hủy', mon(k7, 'can_than') == ['Món chờ hai'], mon(k7, 'can_than'))
     trang = [lay(moi_trang=2, trang=i)[1] for i in (1, 2)]
     ok('chia trang nối tiếp nhau, trang quá cuối thì về trang cuối', [x['id'] for p in trang for x in p['ds']] == [x['id'] for x in d['ds'][:4]] and lay(moi_trang=2, trang=999)[1]['trang'] == -(-d['tong'] // 2), trang)
     ok('lọc theo nhân viên', kh[3] not in [x['id'] for x in lay(owner=t.id1, moi_trang=100)[1]['ds']] and [x['id'] for x in lay(owner=t.id2, moi_trang=100)[1]['ds'] if x['id'] in kh] == [kh[3]])

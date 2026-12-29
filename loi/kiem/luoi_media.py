@@ -127,6 +127,7 @@ def _kich_ban(t, a, b, xem):
     ko('chỉ được xem thì không mở lại được', xem.post('media/kb/mo_lai', id=v), 403)
     for ten, i, ma in MA_SAI:
         ko(f'mở lại kịch bản mà mã {ten}', a.post('media/kb/mo_lai', id=i), ma)
+    ko('kịch bản cuối cùng đang chờ duyệt không xóa được, kẻo video kẹt ở cột chờ duyệt', a.post('media/kb/bo', id=k1), 409)
     ok('bị chặn thì vẫn chờ duyệt', x()['bai']['buoc'] == 2 and ban() == [(k1, 'A', 1)])
     ok('chưa duyệt thì người viết tự rút về được', a.post('media/kb/mo_lai', id=v)[0] == 200 and x()['bai']['buoc'] == 1 and ban() == [(k1, 'A', 0)], ban())
 
@@ -164,8 +165,12 @@ def _kenh(t, mkt):
     ko('kênh đã có bài thì giữ lại', ql.post('mkt/kenh/xoa', id=k2), 400)
     ko('mã kênh là chữ', ql.post('mkt/kenh/xoa', id='abc'), 400)
     ko('mã kênh kiểu lạ', ql.post('mkt/kenh/xoa', id=[k1]), 400)
+    ko('kênh không có thì báo, không nói đã xóa', ql.post('mkt/kenh/xoa', id=10**9), 404)
+    nk = lambda: t.sql("SELECT COUNT(*) FROM nhat_ky WHERE viec='Xóa kênh'")[0][0]
+    nk0 = nk()
     ok('bị chặn thì kênh và số còn nguyên', co() == {k1, k2} and len(so()) == 2)
     ok('xóa kênh trống, số theo dõi đi theo, kênh khác còn', ql.post('mkt/kenh/xoa', id=k1)[0] == 200 and co() == {k2} and so() == [(k2, 200)], (co(), so()))
+    ok('xóa kênh có ghi nhật ký, chỉ ghi lần xóa thật', nk() == nk0 + 1, (nk0, nk()))
 
 
 def _quang_cao(t, mkt):
