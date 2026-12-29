@@ -8,19 +8,46 @@
   "nguon_ten": "Chat với Claude Code",
   "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Trước mắt thống nhất luồng code chung với nhau. Tổ chức lại luồng code giữa nhiều tài khoản Claude cho hợp lý. TK1: [đã bỏ], TK2: [đã bỏ].",
-  "ket_qua": "Mỗi tài khoản có mã nhánh riêng qt, lc. Nhận việc bằng cách đẩy nhánh sớm, có lệnh ai_lam.py báo trùng tệp, chỉ phiên qt gộp vào main. Đã viết vào CLAUDE.md và CACH-LAM-VIEC.md, chưa gộp vào main.",
-  "van_de": "Nhánh main chưa khóa trên GitHub nên luật mới là lời dặn, chưa chặn được bằng máy. Lệnh báo trùng chỉ thấy phần đã đẩy lên GitHub.",
+  "ket_qua": "Mỗi tài khoản có mã nhánh riêng qt, lc. Nhận việc bằng cách đẩy nhánh sớm, có lệnh ai_lam.py báo trùng tệp, có cách xếp lượt lên Golive. Đã viết vào CLAUDE.md và CACH-LAM-VIEC.md.",
+  "van_de": "Lệnh báo trùng chỉ thấy phần đã đẩy lên GitHub. Tài khoản thứ hai phải tự nối GitHub có quyền ghi vào kho.",
   "loai_vd": "cho",
-  "giai_phap": "Chủ dự án bật khóa nhánh main và mời tài khoản GitHub thứ hai. Gộp phần này vào main trước khi tài khoản thứ hai bắt đầu.",
+  "giai_phap": "Đẩy nhánh ngay khi nhận việc. Chủ dự án mời tài khoản GitHub thứ hai, bật đăng nhập hai lớp, chặn ép đẩy vào main.",
   "tien_trinh": [
    {
     "ten": "Viết luật và lệnh báo trùng, thử trên kho giả",
     "luc": "2026-12-29T21:45"
    },
    {
-    "ten": "Gộp vào main",
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/qt-luong-code"
+ },
+ {
+  "id": "qt-2912-hai-ben-cung-golive",
+  "luc": "2026-12-29T21:55",
+  "phien": "Cloud 29/12, code chung",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Chat với Claude Code",
+  "nguon_link": "https://claude.ai/code/session_01BPVQmkgDjckj8MPLVYPD58",
+  "nhom": "cong_cu",
+  "tt": "cho_len",
+  "hoi": "Tôi cần tài khoản này code và đẩy lên Golive cùng được như tài khoản kia",
+  "ket_qua": "Bỏ giới hạn chỉ một bên được gộp. Cả hai tài khoản gộp vào main và đưa lên Golive như nhau, mỗi lúc một bên, việc phải hỏi riêng vẫn do chủ dự án quyết.",
+  "van_de": "Hai bên cùng gộp dễ trùng số bản và đè ghi chú của nhau.",
+  "loai_vd": "gioi_han",
+  "giai_phap": "Xem bản trên main kiểm đạt chưa rồi mới gộp, bị GitHub từ chối thì lấy main mới và làm lại, không ép đẩy.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa luật",
+    "luc": "2026-12-29T21:55"
+   },
+   {
+    "ten": "Lên Golive",
     "luc": ""
    }
   ],

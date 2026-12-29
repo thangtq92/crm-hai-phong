@@ -55,5 +55,6 @@ Chi tiết: `CACH-LAM-VIEC.md`, mục Hai tài khoản. Chủ dự án yêu cầ
 - Biết mình là ai trước khi làm: phiên của tài khoản quyetthang dùng mã `qt`, phiên của tài khoản khác dùng mã `lc`. Không rõ thì hỏi, không đoán. Nhánh luôn là `viec/<mã>-<tên-việc>`, cắt từ `main` mới nhất.
 - Trước khi sửa: chạy `python3 -X utf8 -B ban-cat/ai_lam.py <các tệp sẽ sửa>`. Báo trùng thì dừng, hỏi người đang ngồi với mình, không sửa đè.
 - Nhận việc bằng cách đẩy nhánh lên GitHub ngay từ đầu, không đợi làm xong.
-- Chỉ phiên `qt` được gộp, đẩy vào `main` và sửa `BAN-TIEP.md`, vì mã vào `main` là máy chủ có thể tự đưa lên trang chính. Phiên `lc` xong thì mở pull request rồi dừng.
+- Cả hai tài khoản đều được gộp vào `main` và đưa lên Golive, cùng điều kiện ở mục 7. Mã vào `main` là máy chủ có thể tự đưa lên trang chính, nên mỗi lúc chỉ một bên gộp, theo mục Xếp lượt lên Golive trong `CACH-LAM-VIEC.md`.
+- Việc mục 7 bắt hỏi riêng thì người quyết vẫn là chủ dự án, dù phiên nào làm.
 - Không đẩy vào nhánh của tài khoản kia, trừ khi được giao tiếp việc đó.

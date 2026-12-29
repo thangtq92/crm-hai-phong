@@ -29,15 +29,22 @@ Chủ dự án yêu cầu ngày 29/12/2026. GitHub là chỗ chung duy nhất: h
 | Nhánh | `viec/qt-<tên-việc>` | `viec/lc-<tên-việc>` |
 | Nhận việc | Mọi việc đã duyệt | Việc có mã `YC-<số>` đã duyệt, hoặc chủ dự án giao |
 | Sửa mã, kiểm, đẩy nhánh của mình | Được | Được |
-| Mở pull request | Khi cần người xem | Luôn luôn, khi việc đã xong |
-| Gộp vào `main`, viết `BAN-TIEP.md`, đặt số bản | Được, theo các điều kiện ở `CLAUDE.md` mục 7 | Không |
+| Gộp vào `main`, viết `BAN-TIEP.md`, đưa lên Golive | Được, theo `CLAUDE.md` mục 7 | Được, theo `CLAUDE.md` mục 7 |
+| Quyết việc phải hỏi riêng (giá, lương, quyền, xóa dữ liệu, mở ra ngoài) | Chủ dự án | Chủ dự án, không tự quyết |
 
 **Một việc đi qua năm bước**
 1. **Xem.** `python3 -X utf8 -B ban-cat/ai_lam.py` cho biết ai đang làm gì. Thêm tên tệp để hỏi riêng các tệp sắp sửa.
 2. **Nhận.** Cắt nhánh từ `main` mới nhất (cloud: `git fetch origin main`, rồi `git switch -c viec/lc-<tên> origin/main`). Ghi dòng `dang` vào Sổ yêu cầu, commit với `[skip ci]` trong lời ghi, đẩy lên ngay. Từ lúc này bên kia thấy việc đã có người nhận. Hai bên cùng nhận một việc thì nhánh đẩy lên trước được làm.
 3. **Làm.** Mỗi nhánh một việc, cố gộp trong một hai ngày. Commit và đẩy sau mỗi phần chạy được. Tệp nhật ký tên `<ngày>-<mã>-<tên-việc>.json`, không ghi chung một tệp.
-4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy bài kiểm liên quan, đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`. Phiên `lc` mở pull request, ghi: đã làm gì, đã kiểm gì, chưa kiểm gì, và dòng `Cần hỏi:` như trong `BAN-TIEP.md`.
-5. **Gộp.** Phiên `qt` xem lại thay đổi, gộp từng nhánh một, viết `BAN-TIEP.md` cùng lượt. Bản trước chưa lên xong thì chưa gộp bản sau. Trên Windows dùng `viec.py gop`.
+4. **Báo xong.** Lấy `main` mới nhất vào nhánh (`git merge origin/main`), chạy bài kiểm liên quan, đẩy, chờ GitHub xanh. Commit cuối không có `[skip ci]`, có `[tan-cong]` để GitHub chạy cả thử tấn công. Muốn bên kia xem trước thì mở pull request, không bắt buộc.
+5. **Gộp và lên Golive.** Ai làm người đó gộp, theo mục ngay dưới.
+
+**Xếp lượt lên Golive**
+1. `git fetch origin main`, rồi `git ls-remote origin "refs/kiem/$(git rev-parse origin/main)"`. Không in ra gì là bản trên `main` chưa kiểm xong hoặc hỏng: xem thẻ Actions, chờ xong hoặc sửa xong mới tới lượt mình.
+2. Có dòng in ra thì lấy `origin/main` vào nhánh mình. Viết `BAN-TIEP.md` với số bản kế tiếp số đang có trong tệp đó trên `main`. Dòng `Cần hỏi:` khai thật. Nếu bản trong tệp chưa lên Golive thì giữ nguyên các ý chưa lên của bên kia, thêm ý của mình vào, và giữ cả lý do `Cần hỏi` của họ.
+3. Kiểm, đẩy nhánh, chờ GitHub xanh trên đúng mã đó, rồi `git push origin HEAD:main`. Trên Windows dùng `viec.py gop`.
+4. GitHub từ chối vì `main` đã đổi: bên kia vừa gộp trước. Làm lại từ bước 1, không bao giờ `--force`.
+5. Bản đủ điều kiện thì máy chủ tự lên hoặc chờ bấm duyệt trong CRM. Chỉ báo "đã lên" khi thấy bản đó đang chạy ở thẻ Lịch sử Golive.
 
 **Khi trùng tệp:** nhánh đẩy lên trước giữ tệp đó. Bên còn lại chọn việc khác, chờ gộp xong rồi lấy `main` mới, hoặc tách phần của mình sang tệp riêng. Ghép tay thì giữ đủ phần của cả hai, chạy lại bài kiểm của cả hai việc.
 
