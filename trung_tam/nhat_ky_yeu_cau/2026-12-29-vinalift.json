@@ -220,7 +220,7 @@
   "id": "vinalift-2912-ls-duyet",
   "luc": "2026-12-29T16:09",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Làm bảng và bộ lọc lịch sử duyệt lệnh yêu cầu.",
   "ket_qua": "Thẻ Lịch sử duyệt ở Sổ yêu cầu và ở màn Chờ duyệt của dự án, lọc theo ngày, người, kết quả.",
   "loai_vd": "cho",
@@ -233,10 +233,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T17:14"
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T17:14"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -247,7 +248,7 @@
   "id": "vinalift-2912-ngay-nhay",
   "luc": "2026-12-29T16:09",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Cho chọn từng ngày, bảng mở rộng hết nhấp nháy, chữ và icon màn nhỏ không co.",
   "ket_qua": "Kế hoạch theo kỳ có thêm từng ngày, bảng chỉ vẽ lại phần đổi, chữ và icon giữ cỡ ở màn nhỏ.",
   "loai_vd": "cho",
@@ -260,10 +261,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T17:14"
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T17:14"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -274,7 +276,7 @@
   "id": "vinalift-2912-ba-cach-xem",
   "luc": "2026-12-29T16:09",
   "nhom": "tinh_nang",
-  "tt": "cho_ban",
+  "tt": "xong",
   "hoi": "Kế hoạch và hạng mục có thêm 3 cách hiển thị.",
   "ket_qua": "Thêm Thẻ, Cây việc và Theo người.",
   "loai_vd": "cho",
@@ -287,10 +289,11 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T17:14"
    }
   ],
-  "ma": "viec/vinalift-thay-lark"
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T17:14"
  },
  {
   "phien": "Cloud 29/12, dự án VINALIFT",
@@ -314,7 +317,7 @@
    },
    {
     "ten": "Lên Golive",
-    "luc": ""
+    "luc": "2026-12-29T17:14"
    }
   ],
   "ma": "viec/vinalift-thay-lark",
@@ -346,5 +349,29 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-doi-nguoi",
+  "luc": "2026-12-29T17:35",
+  "nhom": "tinh_nang",
+  "tt": "xong",
+  "hoi": "Chuyển việc của một nhân viên nghỉ sang người thay.",
+  "ket_qua": "Chuyển 4 việc đang mở, kiểm lại chỉ đổi đúng ô người.",
+  "loai_vd": "cho",
+  "van_de": "Việc đã xong giữ tên người cũ để không sai lịch sử.",
+  "giai_phap": "Khóa tài khoản người nghỉ khi chủ dự án xác nhận.",
+  "tien_trinh": [
+   {
+    "ten": "Chuyển việc",
+    "luc": "2026-12-29T17:38"
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark",
+  "xong_luc": "2026-12-29T17:38"
  }
 ]
