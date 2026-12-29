@@ -28,7 +28,7 @@ Dùng tài khoản Google của công ty, không dùng tài khoản riêng của
 2. Mở Google Drive API, bấm [[Enable]].
 3. Mở Google Auth Platform, điền tên và email, chọn [[External]]. Xong vào [[Audience]], bấm [[Publish app]].
 4. Vào [[Clients]], tạo loại [[Web application]]. Bấm [[Chép]] trong hộp của CRM rồi dán địa chỉ đó vào ô Google hỏi.
-5. Tải tệp JSON về, chọn tệp đó trong hộp của CRM, bấm [[Lưu và nối]]. Google hỏi có đồng ý không thì bấm đồng ý.
+5. Tải tệp JSON về, chọn tệp đó trong hộp của CRM, nhập mật khẩu đăng nhập CRM của bạn, bấm [[Lưu và nối]]. Google hỏi có đồng ý không thì bấm đồng ý.
 
 :::luu-y
 Đừng bỏ qua nút [[Publish app]]. Thiếu bước này thì cứ 7 ngày Google ngắt một lần, bản sao dừng gửi.
@@ -36,7 +36,7 @@ Dùng tài khoản Google của công ty, không dùng tài khoản riêng của
 
 ## Bước 2: Tạo khóa và cất kỹ
 
-Bấm [[Tạo khóa]], đặt mật khẩu riêng cho khóa, CRM tải về một tệp. Bản sao được khóa trước khi gửi, nên người khác vào được Drive cũng không đọc được khách của bạn.
+Bấm [[Tạo khóa]], đặt mật khẩu riêng cho khóa, nhập thêm mật khẩu đăng nhập CRM của bạn, CRM tải về một tệp. Bản sao được khóa trước khi gửi, nên người khác vào được Drive cũng không đọc được khách của bạn.
 
 :::luu-y
 Tệp khóa chỉ tải về một lần, CRM không giữ lại. Mất tệp hoặc quên mật khẩu thì không ai mở được bản sao. Cất tệp ở USB hoặc máy công ty, đừng để cùng chỗ với bản sao trên Drive.
@@ -46,7 +46,9 @@ Tệp khóa chỉ tải về một lần, CRM không giữ lại. Mất tệp ho
 
 Bấm [[Sao lưu ngay]], chờ báo xong rồi bấm [[Xem trên Drive]]. Thấy tệp mới của hôm nay là được. Từ đó mỗi đêm CRM tự gửi.
 
-Thấy ô đỏ và nút [[Kết nối lại]] thì bấm nút đó, đồng ý lại với Google.
+Thấy ô đỏ và nút [[Kết nối lại]] thì bấm nút đó, nhập mật khẩu của bạn, đồng ý lại với Google.
+
+Đổi hay ngắt Google Drive, tạo khóa mới thì mọi Chủ hệ thống đều nhận được chuông. Thấy chuông mà không phải người của mình làm thì vào ngắt ngay và đổi mật khẩu.
 
 ## Cần lấy lại dữ liệu
 

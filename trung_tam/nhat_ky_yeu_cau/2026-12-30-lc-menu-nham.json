@@ -1,0 +1,61 @@
+[
+ {
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "luc": "2026-12-30T05:55",
+  "id": "lc-3012-menu-nham",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "duyet": [
+   "YC-124",
+   "YC-125"
+  ],
+  "hoi": "Bấm ô ngày ở Bảng công, ô Tắt giảm và Tăng ngân sách ở Lên camp thì bật nhầm menu tài khoản.",
+  "ket_qua": "Bấm vào thì đúng việc của ô đó, không bật menu nữa. Đã dựng lại lỗi trên bản cũ và thử lại trên bản mới.",
+  "loai_vd": "loi",
+  "van_de": "Khung trang và các màn dùng trùng một tên nút nên bấm một chỗ chạy hai việc.",
+  "giai_phap": "Nút của khung có tên riêng. Thêm phép kiểm chặn trùng tên ở mọi màn.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và thử trên trình duyệt",
+    "luc": "2026-12-30T06:05"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "luc": "2026-12-30T05:55",
+  "id": "lc-3012-mau-len-don",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "duyet": [
+   "YC-122"
+  ],
+  "hoi": "Nút Lên đơn đổi nền xanh giống dự án Thezela.",
+  "ket_qua": "Nút Lên đơn ở mọi dự án cùng nền xanh, kể cả khi chưa bật Đẩy đơn.",
+  "loai_vd": "",
+  "van_de": "Dự án chưa bật Đẩy đơn thì nút có nền trắng, trông khác các dự án khác.",
+  "giai_phap": "Dùng chung một kiểu nút.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và thử trên trình duyệt",
+    "luc": "2026-12-30T06:05"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

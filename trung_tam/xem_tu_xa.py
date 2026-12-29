@@ -20,9 +20,10 @@ _chan = chan_don._m.ChongDon(Loi)
 
 
 class Khoa:
-    """Một khóa riêng cho máy gọi vào, mỗi khóa chỉ mở đúng đường gọi kiem(). o: ô trong bảng rieng; dau: chữ đầu của khóa; ten: tên ghi nhật ký; moi_phut: số lượt mỗi phút."""
-    def __init__(self, o, dau, ten, moi_phut):
-        self.o, self.dau, self.ten, self.moi_phut, self._ghi_dung = o, dau, ten, moi_phut, 0.0
+    """Một khóa riêng cho máy gọi vào, mỗi khóa chỉ mở đúng đường gọi kiem(). o: ô trong bảng rieng; dau: chữ đầu của khóa; ten: tên ghi nhật ký; moi_phut: số lượt mỗi phút.
+    dong: tên dòng tiêu đề riêng được mang khóa, ngoài dòng Authorization."""
+    def __init__(self, o, dau, ten, moi_phut, dong=''):
+        self.o, self.dau, self.ten, self.moi_phut, self.dong, self._ghi_dung = o, dau, ten, moi_phut, dong, 0.0
 
     def doc(self):
         r = nen.db().execute('SELECT gia_tri FROM rieng WHERE khoa=?', (self.o,)).fetchone()
@@ -57,6 +58,22 @@ class Khoa:
         k = self.doc()
         return con_han(k) and secrets.compare_digest(hashlib.sha256(m[1].encode()).hexdigest(), k['bam'])
 
+    def khop_dau(self, h):
+        """h: các dòng tiêu đề. Khóa ở dòng riêng (chỉ khóa, hoặc Bearer <khóa>) hoặc ở Authorization. Dòng nào gửi lặp thì từ chối, không đoán lấy dòng nào."""
+        rieng, chung = h.get_all(self.dong) or [], h.get_all('Authorization') or []
+        if len(rieng) > 1 or len(chung) > 1:
+            return False
+        return any(self.khop(v) for v in ('Bearer ' + rieng[0].removeprefix('Bearer ') if rieng else '', *chung))
+
+    def _sai(self, ip):
+        _chan.qua(ip, 'sai', [(60, 10, 'Sai khóa nhiều lần, chờ một phút rồi thử lại')])
+        raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
+
+    def chan_som(self, h, ip):
+        """may_chu gọi trước khi nhận thân lớn của đường khai ở loi_ghi: sai khóa thì dừng ở đây, có đếm lần sai."""
+        if not self.khop_dau(h):
+            self._sai(ip)
+
     def _danh_dau_dung(self):
         """Ghi lần dùng gần nhất, mỗi phút nhiều nhất một lần."""
         if time.monotonic() - self._ghi_dung < 60 and self._ghi_dung:
@@ -71,9 +88,8 @@ class Khoa:
         """Đường mở cho máy gọi: sai khóa thì 401, dò nhiều hay gọi dồn thì 429."""
         if goi_thue.LA_KHACH:
             raise Loi('Không có chức năng này', 404)
-        if not self.khop(x.khoa):
-            _chan.qua(x.ip, 'sai', [(60, 10, 'Sai khóa nhiều lần, chờ một phút rồi thử lại')])
-            raise Loi('Khóa chưa đúng hoặc đã hết hạn', 401)
+        if not (self.khop_dau(x.tieu_de) if self.dong else self.khop(x.khoa)):
+            self._sai(x.ip)
         _chan.qua(self.o, 'dung', [(60, self.moi_phut, 'Gọi nhanh quá, chờ một phút rồi gọi tiếp')])
         self._danh_dau_dung()
         if cua_vao.la_ngoai(x.ip) and cua_vao._lan_dau(f'{self.o}:{cua_vao.mang(x.ip)}:{nen.hom_nay()}'):  # mỗi nơi mỗi ngày một dòng, để thấy khi khóa bị dùng từ nơi lạ
@@ -83,6 +99,11 @@ class Khoa:
         """Khai các đường GET chỉ đọc mà đúng khóa này thì cửa vào cho qua, kể cả từ máy cloud ở nước ngoài. Không khai đường ghi. Chủ dự án duyệt 29/12/2026."""
         if not goi_thue.LA_KHACH:
             cua_vao.LOI_DOC.update(dict.fromkeys(duong, self.khop))
+
+    def loi_ghi(self, duong):
+        """Khai một đường POST mà đúng khóa này thì cửa vào cho qua. Khóa phải có dòng tiêu đề riêng. Chủ dự án duyệt 29/12/2026 cho đúng đường báo tiến độ."""
+        if not goi_thue.LA_KHACH:
+            cua_vao.LOI_GHI['POST', duong] = self
 
     def tinh_trang(self, x):
         """-> {duoc, co, tao, het, dung}. Không bao giờ trả khóa hay dấu băm."""

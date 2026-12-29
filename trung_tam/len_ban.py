@@ -131,6 +131,12 @@ def dung_mk(x):
     return kiem_mk(x.ip, x.user['ten_dang_nhap'], x.body.get('mat_khau'), luu, x.user['id'], da_vao=True)
 
 
+def can_mk(x):
+    """Như dung_mk nhưng sai thì dừng luôn: chỗ gọi quên xem kết quả cũng không lọt."""
+    if not dung_mk(x):
+        raise Loi('Mật khẩu của bạn chưa đúng')
+
+
 @route('GET', '/tt/api/len-ban', vai=('chu',))
 def xem(x):
     """-> {duoc, co, dang, truoc, moi?, dang_kiem, vuong, loi, tu, xem_luc, kiem_ngay, lam}"""

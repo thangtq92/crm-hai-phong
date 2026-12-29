@@ -3,7 +3,7 @@ import json
 import os
 import threading
 
-from .. import core, du_an
+from .. import core, du_an, kho_khoa
 from ..core import Loi
 
 TEN = {'pancake': 'POS Cake'}
@@ -13,32 +13,20 @@ def _tep():
     return os.path.join(os.path.dirname(core.DB_PATH), 'bi-mat.json')
 
 
-def _doc_tep():
-    try:
-        with open(_tep(), encoding='utf-8') as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
 def lay_khoa(nguon):
-    return str(_doc_tep().get(nguon) or '')
+    return str(kho_khoa.doc(_tep()).get(nguon) or '')
 
 
 def luu_khoa(nguon, khoa):
     """khoa rỗng = xóa. Chỉ nằm trong bi-mat.json cạnh tệp dữ liệu: không vào CSDL nên cũng không vào bản sao lưu."""
-    d = _doc_tep()
-    d.pop(nguon, None)
-    if khoa:
-        d[nguon] = khoa
-    tam = _tep() + '.tam'
-    if os.path.exists(tam):
-        os.remove(tam)
-    # Chỉ tài khoản chạy phần mềm đọc được (0600)
-    with os.fdopen(os.open(tam, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w', encoding='utf-8') as f:
-        json.dump(d, f)
-    os.replace(tam, _tep())
+    def lam(d):
+        d.pop(nguon, None)
+        if khoa:
+            d[nguon] = khoa
+    try:
+        kho_khoa.sua(_tep(), lam)
+    except kho_khoa.DocHong:
+        raise Loi('Máy chủ chưa đọc được tệp giữ khóa nên chưa lưu, để không mất khóa của các kết nối khác. Thử lại sau ít phút, vẫn vậy thì báo quản trị', 503) from None
 
 
 def cau_hinh(db, nguon):
@@ -230,5 +218,5 @@ def chan_sua(db, o, viec='khac'):
     if o['nguon'] in TEN:
         if cau_hinh(db, o['nguon']).get('bat'):
             raise Loi(f"Đơn này lấy từ {ten}. Hãy sửa ở {ten}, CRM tự cập nhật theo sau ít phút")
-    elif viec in ('gui', 'khac') and _day().con_viec(db, o['id']):  # giao tay bây giờ thì lúc bật lại đơn vẫn sang, thành gửi hai lần
+    elif (viec in ('gui', 'khac') or viec == 'thu' and o['pay'] != 'Chuyển khoản') and _day().con_viec(db, o['id']):  # giao tay bây giờ thì lúc bật lại đơn vẫn sang, thành gửi hai lần; thu COD bây giờ thì đơn sang vẫn đòi khách tiền lần nữa
         raise Loi(f'Đơn đang chờ sang {ten} mà chiều đẩy đang tắt. Bật lại, hoặc bỏ việc này ở màn Đồng bộ POS rồi làm tiếp')

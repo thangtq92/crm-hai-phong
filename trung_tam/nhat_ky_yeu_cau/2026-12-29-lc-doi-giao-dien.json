@@ -1,0 +1,47 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-doi-giao-dien",
+  "luc": "2026-12-29T23:25",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Duyệt xong rồi đội Agent làm tiếp, không phải trưởng dự án tự làm. Lượt đầu gồm bảy việc giao diện đã duyệt.",
+  "ket_qua": "Bảy việc giao diện xong và đã soát chéo. Chờ đưa lên trong bản 5.7.",
+  "loai_vd": "gioi_han",
+  "van_de": "Duyệt xong trên CRM chưa có gì tự chạy, vẫn phải chép lệnh.",
+  "giai_phap": "Phiên trên cloud đọc thẳng ngăn đã duyệt rồi giao cho đội.",
+  "tien_trinh": [
+   {
+    "ten": "Hiểu và thiết kế",
+    "luc": "2026-12-29T23:25"
+   },
+   {
+    "ten": "Đội viết mã",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Soát chéo",
+    "luc": "2026-12-30T00:28"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "duyet": [
+   "YC-99",
+   "YC-100",
+   "YC-102",
+   "YC-110",
+   "YC-111",
+   "YC-113",
+   "YC-114"
+  ],
+  "ma": "viec/lc-doi-giao-dien"
+ }
+]

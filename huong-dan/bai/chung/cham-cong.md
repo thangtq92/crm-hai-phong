@@ -102,7 +102,7 @@ CRM chỉ tính lúc người đó đang trong ca: đã bấm Bắt đầu, khô
 
 Để gửi được email:
 
-1. Chủ hệ thống bấm [[Khai hộp thư gửi]], điền địa chỉ hộp thư công ty và mật khẩu ứng dụng. Với Gmail, trong hộp khai có sẵn từng bước lấy mật khẩu này.
+1. Chủ hệ thống bấm [[Khai hộp thư gửi]], điền địa chỉ hộp thư công ty, mật khẩu ứng dụng, và mật khẩu đăng nhập CRM của mình. Với Gmail, trong hộp khai có sẵn từng bước lấy mật khẩu này.
 2. Bấm [[Gửi thư thử]] để chắc thư đi được.
 3. Quản trị nhân sự điền email cho từng người ở màn Nhân viên. Ai còn thiếu thì tên hiện ngay trong khung vàng.
 

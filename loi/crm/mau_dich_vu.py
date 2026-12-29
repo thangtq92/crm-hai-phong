@@ -56,7 +56,9 @@ HOP_TAC = (mau_dv_hd, mau_dv_ph, mau_dv_nl, mau_dv_hs, mau_dv_ky)  # đúng th�
 
 
 def tao(db, ql):
-    """Trả số hạng mục đã tạo."""
+    """Trả số hạng mục mẫu. Đang có mẫu thì không thêm gì: tạo chồng lên là trùng khóa dv_nl và nhân đôi số liệu."""
+    if co := db.execute('SELECT COUNT(*) FROM dv_hm WHERE mau=1').fetchone()[0]:
+        return co
     nay = hom_nay()
     duyet = chen(db, 'users', dict(name='Người duyệt mẫu', role='pho_ql', active=1, mau=1))
     nv = [chen(db, 'users', dict(name=f'Nhân viên mẫu {i}', role='nv', active=1, mau=1)) for i in (1, 2, 3)]

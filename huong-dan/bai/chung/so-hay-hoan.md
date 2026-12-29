@@ -4,7 +4,7 @@ hoi: Làm sao tránh gửi hàng cho khách hay bom?
 tom: Mỗi sáng lọc đơn chờ gửi của khách từng hoàn, hay hủy. Gọi xác nhận kỹ hoặc xin cọc rồi mới gửi.
 ai: sale, truong_nhom
 man: don
-tep: loi/crm/don_chan.py, loi/web/js/don-chan.js, loi/crm/don_pos.py, loi/crm/don_xl.py, loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/api_don_chan.py, loi/crm/quyen.py
+tep: loi/crm/don_chan.py, loi/web/js/don-chan.js, loi/web/js/don-chan-do.js, loi/crm/don_pos.py, loi/crm/don_xl.py, loi/crm/muc_don.py, loi/web/js/don.js, loi/crm/api_don_chan.py, loi/crm/quyen.py
 tiep: don-dang-o-dau, len-don-dung
 ---
 Mỗi đơn hoàn mất tiền giao hai chiều và công đóng gói. CRM xét lịch sử nhận, hoàn, hủy của từng khách để chỉ ra đơn nên cẩn thận.

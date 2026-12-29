@@ -1,0 +1,181 @@
+[
+ {
+  "id": "lc-3012-nut-chat-ai",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Hiện tên nút khi rê chuột ở Chat nội bộ, ẩn dải AI đọc tin đã dừng, thêm nút xử lý hàng loạt cho MSmile.",
+  "ket_qua": "Đã kiểm chéo đạt: hiện tên nút ở Chat nội bộ, dải AI dừng không báo khi tắt có chủ ý, tích đơn là có đủ nút.",
+  "loai_vd": "",
+  "van_de": "Nút Đẩy sang POS Cake chỉ có khi bật Đẩy đơn, chờ chủ dự án.",
+  "giai_phap": "Các nút còn lại chỉ làm với đơn lên ở CRM, đơn POS Cake được bỏ qua kèm lý do.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "2026-12-30T01:25"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-16",
+   "YC-19",
+   "YC-115"
+  ]
+ },
+ {
+  "id": "lc-3012-cuu-don",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Đơn giao lỗi: giao người trong ca gọi, quá 2 giờ chưa ai liên hệ thì báo trưởng nhóm.",
+  "ket_qua": "Phần giao người gọi đã viết. Phần báo trưởng nhóm có bản vá, chưa ghép.",
+  "loai_vd": "",
+  "van_de": "Sale chỉ xem được khách của mình nên người gọi thay chủ yếu là trưởng nhóm.",
+  "giai_phap": "Không nới quyền, chờ chủ dự án quyết.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "duyet": [
+   "YC-44"
+  ]
+ },
+ {
+  "id": "lc-3012-tu-dong-bo",
+  "luc": "2026-12-30T01:10",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Số liệu Sổ yêu cầu không đồng bộ, bấm Giao không chạy (kèm ảnh).",
+  "ket_qua": "CRM tự lấy tài liệu yêu cầu mỗi 10 phút, hỏng thì màn báo ngay. Số ở Duyệt việc tự đổi trong khoảng 3 giây.",
+  "loai_vd": "",
+  "van_de": "Tài liệu chỉ được lấy khi có người bấm nút, lần cuối đã hơn 7 tiếng.",
+  "giai_phap": "Chạy nền trên máy chủ thật, không có gì đổi thì không ghi nhật ký.",
+  "tien_trinh": [
+   {
+    "ten": "Viết mã",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Người khác kiểm",
+    "luc": "2026-12-30T01:25"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "luc": "2026-12-30T01:25",
+  "loai_vd": "loi",
+  "id": "lc-3012-giao-thu-that",
+  "nhom": "cong_cu",
+  "tt": "cho_ban",
+  "hoi": "Giao thì không thấy chạy, đề nghị test kỹ để chạy.",
+  "ket_qua": "Cho lịch của đội chạy thật: phiên mở được, đọc được việc, nhưng GitHub từ chối khi đẩy mã.",
+  "van_de": "Lịch của đội chưa gắn kho mã.",
+  "giai_phap": "Chủ dự án gắn kho crm-hai-phong vào lịch, rồi giao thử một việc.",
+  "tien_trinh": [
+   {
+    "ten": "Chạy thật",
+    "luc": "2026-12-30T01:10"
+   },
+   {
+    "ten": "Gắn kho vào lịch",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "luc": "2026-12-30T01:25",
+  "loai_vd": "loi",
+  "id": "lc-3012-da-thu-cho-sang",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Tìm thấy khi soát chéo: đơn thu hộ chờ sang POS Cake, ghi Đã thu tiền lúc tắt Đẩy đơn thì mất dấu.",
+  "ket_qua": "CRM không cho ghi Đã thu tiền với đơn này, báo rõ lý do.",
+  "van_de": "Bật Đẩy đơn lại thì đơn sang POS Cake vẫn đòi khách tiền lần nữa.",
+  "giai_phap": "Chặn giống Gửi và Đã giao, thêm phép kiểm.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm",
+    "luc": "2026-12-30T01:25"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 30/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "luc": "2026-12-30T01:25",
+  "loai_vd": "loi",
+  "id": "lc-3012-chat-nb-vinalift",
+  "nhom": "sua_loi",
+  "tt": "dang",
+  "duyet": [
+   "YC-123"
+  ],
+  "hoi": "Xử lý tận gốc lỗi TypeError ở màn Chat nội bộ của Vinalift, 2 lần.",
+  "ket_qua": "Đang dựng lại lỗi.",
+  "van_de": "Chưa rõ nguyên nhân.",
+  "giai_phap": "Dựng lại lỗi, sửa đúng chỗ, thêm phép kiểm.",
+  "tien_trinh": [
+   {
+    "ten": "Dựng lại lỗi",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

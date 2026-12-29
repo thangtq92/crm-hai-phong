@@ -24,9 +24,10 @@ SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'b
 HAM = {'tu-lam': ('khoiTuLam',), 'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich-hop': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',), 'dv-nhap': ('nhapBang',), 'dv-skill': ('soanLenh',), 'dv-yeu-cau': ('themYeuCau', 'moYeuCau')}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
 SAU['cho-hang'], HAM['cho-hang'] = ('cho-hang',), ('choHang', 'boChoHang', 'veChoHang')
+SAU['don-chan-do'], HAM['don-chan-do'] = ('don-chan-do',), ('doChan',)  # hộp số đo đơn dễ hoàn, quản lý bấm mới mở
 SAU['anh-gon'], HAM['anh-gon'] = ('anh-gon',), ('gonAnh',)  # thu nhỏ ảnh cũ lúc máy để yên
 SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('baiLuyen',), ('cauChot',)
-SAU['sau-mua'], HAM['sau-mua'] = ('sau-mua',), ('moSauMua',)
+SAU['sau-mua'], HAM['sau-mua'], HAM['ban-kem'] = ('sau-mua', 'ban-kem'), ('moSauMua',), ('banKem',)  # chung một tệp css; gợi ý mua kèm chỉ cần khi mở form lên đơn
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}

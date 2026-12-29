@@ -38,7 +38,7 @@
     let trang = 1;
     const lay = () => api.get('/api/su_co/so/khach', { khoa: g.khoa, trang, moi_trang: 10 });
     const d0 = await lay(), h = App.modal({ tieuDe: `${g.ten}: ${g.loai.toLowerCase()}`, rong: 'rong', than: html`<div data-ds></div>` }), noi = $('[data-ds]', h);
-    const veDs = d => ve(noi, html`${phanTrang({ tong: d.tong, trang: d.trang, moi: 10, coTrang: [10] })}<ul class="skn-ds">${d.ds.map(r => html`<li><div><button type="button" class="viec-lien" data-khach="${r.customer_id}">${r.name}</button> <span class="so mo">${soMang(r.phone)}</span></div><p>${r.description}</p>
+    const veDs = d => ve(noi, html`${phanTrang({ tong: d.tong, trang: d.trang, moi: 10, coTrang: [10] })}<ul class="skn-ds">${d.ds.map(r => html`<li><div><button type="button" class="viec-lien ten-nguoi" data-khach="${r.customer_id}">${r.name}</button> <span class="so mo">${soMang(r.phone)}</span></div><p>${r.description}</p>
       <small class="mo">${tenLo(r.lot)}, mức ${r.severity.toLowerCase()}, báo ngày ${fmt.ngay(r.created)}. ${r.status}</small></li>`)}</ul>`);
     veDs(d0);
     on(h, 'click', '[data-trang]', b => App.lam(b, async () => { trang = +b.dataset.trang; veDs(await lay()); }));

@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 from urllib.parse import unquote, urlsplit
 
-from . import core, du_an, quyen
+from . import core, du_an, kho_khoa, quyen
 from .core import LOCK, Loi, bay_gio, chuoi, ngoai_khoa, nhat_ky, one, route
 from .nguon import nhip_api
 
@@ -44,7 +44,6 @@ THU = _may_thu()
 NHIP = 2 if THU else 60  # giây giữa hai lần xem đã tới lượt chưa
 NGUON = {}
 _dang = threading.Lock()  # mỗi lúc chỉ một lần lấy
-_khoa_tep = threading.Lock()
 _san = {}  # nguồn -> (link, lúc, dl, tên Sheet, khóa): bản vừa xem trước, để bấm Nạp không phải tải lại
 
 MA = '''// CRM %s đọc Sheet này. Chỉ đọc, không sửa gì. Đừng gửi mã cho người khác vì trong đó có khóa.
@@ -169,15 +168,15 @@ def _tep():
     return os.path.join(os.path.dirname(core.DB_PATH), 'ket-noi-sheet.json')
 
 
-def _doc_het():
-    try:
-        with open(_tep(), encoding='utf-8') as f:
-            k = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    if 'link' in k or 'khoa' in k:  # tệp kiểu cũ của Msmile: chỉ một kết nối Apps Script
-        k = {'du_an': {**{c: v for c, v in k.items() if c != 'the'}, 'kieu': 'rieng', 'ten': 'Google Sheet', 'bat': 'gio' if k.get('bat') else ''} if k.get('link') else {'khoa_moi': k.get('khoa')}}
+def _kieu_moi(k):
+    """Tệp kiểu cũ của Msmile chỉ có một kết nối Apps Script."""
+    if 'link' in k or 'khoa' in k:
+        return {'du_an': {**{c: v for c, v in k.items() if c != 'the'}, 'kieu': 'rieng', 'ten': 'Google Sheet', 'bat': 'gio' if k.get('bat') else ''} if k.get('link') else {'khoa_moi': k.get('khoa')}}
     return k
+
+
+def _doc_het():
+    return _kieu_moi(kho_khoa.doc(_tep()))
 
 
 def _doc(loai):
@@ -186,22 +185,15 @@ def _doc(loai):
 
 def _ghi(loai, xoa=False, **moi):
     """Giá trị None là bỏ mục đó."""
-    with _khoa_tep:
-        het = _doc_het()
-        k = {} if xoa else {c: v for c, v in {**(het.get(loai) or {}), **moi}.items() if v is not None}
-        het[loai] = k
-        os.makedirs(os.path.dirname(_tep()), exist_ok=True)
-        with open(_tep() + '.tam', 'w', encoding='utf-8') as f:
-            json.dump(het, f, ensure_ascii=False)
-        for lan in range(20):
-            try:
-                os.replace(_tep() + '.tam', _tep())
-                break
-            except PermissionError:  # Windows: luồng khác đang đọc tệp này
-                if lan == 19:
-                    raise
-                time.sleep(.02)
-    return k
+    def lam(d):
+        het = _kieu_moi(dict(d))
+        het[loai] = {} if xoa else {c: v for c, v in {**(het.get(loai) or {}), **moi}.items() if v is not None}
+        d.clear()
+        d.update(het)
+    try:
+        return kho_khoa.sua(_tep(), lam)[loai]
+    except kho_khoa.DocHong:
+        raise Loi('Máy chủ chưa đọc được tệp giữ kết nối Google Sheet nên chưa lưu. Thử lại sau ít phút, vẫn vậy thì báo quản trị', 503) from None
 
 
 def _tt(loai):

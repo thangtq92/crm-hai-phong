@@ -1,34 +1,86 @@
 'use strict';
-/* Đầu vào của Phòng Lập Trình: việc chưa xong từ Sổ yêu cầu, Lộ trình, Cấu trúc mã, kèm đội máy đề xuất (pl_dau_vao.py) */
-const PLD = '/tt/api/phong-lap-trinh/dau-vao', PLD_NGAN = { san: ['viec', 'la'], duyet: ['dong_ho', 'cam'], ma: ['may', 'tim'], dang: ['len', 'troi'], sau: ['kho', 'xanh'] };
-const PLD_TT = { hang: 'tot', moi: 'chu-y', cho_ban: 'chu-y', vuong: 'xau', gui: 'dang', dang: 'dang', cho_len: 'moi' };
+/* Đầu vào của Phòng Lập Trình: việc chưa xong từ Sổ yêu cầu, Lộ trình, Cấu trúc mã, kèm đội máy đề xuất (pl_dau_vao.py). Tự đổi theo máy chủ bằng pl-nhip.js */
+const PLD = '/tt/api/phong-lap-trinh/dau-vao', PLD_NHOM = '/tt/api/phong-lap-trinh/nhom', PLD_XONG = '#so-yeu-cau?ky=7&tt=xong&kieu=yeu_cau';
+const PLD_ICON = { duyet: 'dong_ho', san: 'viec', chep: 'chep', dang: 'sua', vuong: 'canh', len: 'len', sau: 'kho', ma: 'may' };
+const PLD_TT = { san: 'tot', duyet: 'chu-y', chep: 'chu-y', dang: 'dang', vuong: 'xau', len: 'moi' };
+const PLD_BUOC = { doc: 'Đang đọc', viet: 'Đang viết', kiem: 'Đang kiểm', day: 'Đang gửi lên', soat: 'Đang soát', loi: 'Đang hỏng', cho: 'Đang chờ' };
 const pldDoi = (v, vai) => html`<span class="pld-doi">${v.doi.vai.map(m => plMat({ ma: m, buoc: vai[m].buoc }, `${vai[m].so}. ${vai[m].ten}`))}</span>`;
-const pldPham = (v, doc) => v.pv ? html`${v.pv.cn.length ? html`${v.pv.cn.map((c, i) => html`${i ? ', ' : ''}${c.vung === 'loi' ? c.ten : html`<a href="#cau-truc?ma=${c.vung}&cn=${c.id}">${c.ten}</a>`}`)}<br>` : ''}<small class="mo">${fmt.so(v.pv.tep)} tệp${v.pv.goc ? `, ${v.pv.goc} tệp nhiều nơi dựa vào` : ''}</small>` : html`<small class="mo">${doc ? 'Câu chưa nhắc tên chức năng nào' : 'Đang đọc mã'}</small>`;
+const pldPham = v => v.pv ? html`${v.pv.cn.length ? html`${v.pv.cn.map((c, i) => html`${i ? ', ' : ''}${c.vung === 'loi' ? c.ten : html`<a href="#cau-truc?ma=${c.vung}&cn=${c.id}">${c.ten}</a>`}`)}<br>` : ''}<small class="mo">${fmt.so(v.pv.tep)} tệp${v.pv.goc ? `, ${v.pv.goc} tệp nhiều nơi dựa vào` : ''}</small>` : '';
+const _pldCoTin = v => v.ngan !== 'dang' || v.song;
+const _pldTT = v => _pldCoTin(v) ? html`<span class="tt ${PLD_TT[v.ngan] || ''}">${v.ngan === 'dang' ? 'Đang làm' : v.ngan === 'vuong' ? 'Đang vướng' : v.ngan === 'len' ? 'Chờ đưa lên' : v.ten_tt}</span>` : html`<span class="tt pld-im">Chưa có tin từ ${fmt.gio(v.tin)}</span>`;
+/* Thanh chặng: chặng đã qua tô nhạt, chặng đang đứng tô đậm. Việc để sau và việc từ cấu trúc mã chưa vào dòng chảy nên không có */
+const _pldChang = (v, chinh) => { const i = chinh.findIndex(n => n.k === v.ngan); return i < 0 ? '' : html`<span class="pld-chang" role="img" aria-label="Chặng ${i + 1} trong ${chinh.length}: ${chinh[i].ten}" title="Chặng ${i + 1} trong ${chinh.length}: ${chinh[i].ten}">${chinh.map((_, k) => html`<i class="${k < i ? 'qua' : k === i ? 'nay ' + (_pldCoTin(v) ? v.ngan : 'im') : ''}"></i>`)}</span>`; };
+/* Việc đã vào tay đội: chỉ hiện người và bước mà nhịp báo về. Không có nhịp thì để trống */
+const _pldGiu = (v, vai) => v.lam ? html`<span class="pld-giu">${v.lam.ai ? plMat({ ma: v.lam.ai, buoc: vai[v.lam.ai]?.buoc }) : ''}<span>${v.lam.ai ? html`<b>${vai[v.lam.ai]?.ten || 'Trưởng dự án'}</b>` : ''}<small>${PLD_BUOC[v.lam.buoc] || ''}: ${v.lam.viec}</small></span></span>` : '';
+const _pldDe = (v, vai) => html`${pldDoi(v, vai)}<small class="mo">Cỡ ${v.doi.ten_co.toLowerCase()}. ${v.doi.vi.join('. ')}.</small>`;
+const _pldNut = v => v.ngan === 'san' && v.id ? html`<label class="pld-tick"><input type="checkbox" data-chon="${v.id}">Chọn giao</label>` : v.tt === 'moi' && v.id && !v.nv ? html`<button type="button" class="nut" data-duyet="${v.id}">Duyệt</button>` : html`<a class="nut" href="${v.dich}">${v.ngan === 'ma' ? 'Xem kế hoạch' : v.ngan === 'duyet' ? 'Mở để quyết' : 'Mở'}</a>`;
+const _pldDong = (v, d, chinh, lau) => {
+  const giao = ['dang', 'vuong', 'len'].includes(v.ngan), ma = v.cac_ma.length ? 'Làm cho ' + v.cac_ma.join(', ') : v.id ? v.ma : '';
+  return html`<td class="dau-the"><a class="pld-ten" href="${v.dich}"><b class="yc-gon">${v.chu}</b></a><small class="pld-phu">${_pldTT(v)}${v.phien ? gdLink(v.phien) : ''}<span class="mo">${ma ? ma + ', ' : ''}${v.ten_mang}</span></small>${v.ghi ? html`<small class="pld-ghi">${v.ghi}</small>` : ''}</td>
+    <td data-nhan="Chặng" class="pld-o-chang">${_pldChang(v, chinh)}${v.tu ? html`<small class="mo so" data-tu="${v.tu}" data-lau="${lau[v.ngan] || ''}"></small>` : ''}</td>
+    <td data-nhan="${giao ? 'Đang giữ' : 'Đội đề xuất'}" class="ca-dong">${giao ? _pldGiu(v, d.vai) : _pldDe(v, d.vai)}${v.doi.hoi ? html`<small class="pld-hoi">Phải hỏi bạn trước khi đưa lên</small>` : ''}</td>
+    <td data-nhan="Phần mã liên quan">${pldPham(v)}</td><td class="pld-nut">${_pldNut(v)}</td>`;
+};
+/* Dải luồng: việc đi từ trái sang phải, bấm chặng nào xem chặng đó. Để sau và Từ cấu trúc mã đứng riêng ở hàng dưới, nhẹ hơn */
+const _pldO = (n, dang, phu) => html`<button type="button" class="pld-o ${n.k} ${n.so ? '' : 'rong'}" data-ngan="${n.k}" aria-pressed="${n.k === dang}"><span>${icon(PLD_ICON[n.k])}${n.ten}</span><b class="so">${fmt.so(n.so)}</b><small>${phu}</small></button>`;
+const _pldDai = (d, dang) => {
+  const chinh = d.ngan.filter(n => n.chinh);
+  return html`<div class="pld-luong" role="group" aria-label="Chặng của việc">${chinh.map(n => _pldO(n, dang, n.k === 'dang' && n.so ? d.song ? `${d.song} việc đang có tin` : 'Chưa có tin mới' : ''))}<a class="pld-o xong" href="${PLD_XONG}"><span>${icon('xong')}Xong</span><b class="so">${fmt.so(d.xong.so)}</b><small>${d.xong.ngay} ngày qua</small></a></div>`;
+};
+const _pldBen = (d, dang) => html`<div class="pld-ben" role="group" aria-label="Ngoài dòng chảy"><button type="button" data-ngan="het" aria-pressed="${!dang}">Tất cả <b class="so">${fmt.so(d.ngan.reduce((t, n) => t + n.so, 0))}</b></button>${d.ngan.filter(n => !n.chinh).map(n => html`<button type="button" data-ngan="${n.k}" aria-pressed="${n.k === dang}">${n.ten} <b class="so">${fmt.so(n.so)}</b></button>`)}</div>`;
+
 const veDauVao = async (el, q) => {
-  const trang = +q.trang || 1, d = await api.get(PLD, { ngan: q.ngan, mang: q.mang, trang, moi: soDong() });
-  if (!d.ds.length && d.tong && trang > 1) return App.diToi('phong-lap-trinh', { the: 'dau-vao' });
-  const di = o => App.diToi('phong-lap-trinh', Object.fromEntries(Object.entries({ the: 'dau-vao', ngan: q.ngan, mang: q.mang, ...o }).filter(([, v]) => v)));
-  const chon_ = new Set(), giaoDuoc = d.ds.filter(v => v.ngan === 'san' && v.id), sanSang = d.ngan.find(n => n.k === 'san').so;
-  const nut = (v, i) => v.ngan === 'san' && v.id ? html`<label class="pld-tick"><input type="checkbox" data-chon="${v.id}">Chọn giao</label>` : v.tt === 'moi' && v.id && !v.nv ? html`<button type="button" class="nut" data-duyet="${v.id}">Duyệt</button>` : html`<a class="nut" href="${v.dich}">${v.ngan === 'ma' ? 'Xem kế hoạch' : v.ngan === 'duyet' ? 'Mở để quyết' : 'Mở'}</a>`;
-  ve(el, html`${plThe('phong-lap-trinh', 'dau-vao')}<div class="dau"><div><h1>Đầu vào cho đội</h1><p>Việc chưa xong từ ba thẻ bên cạnh, đội do máy gợi ý</p></div>
-      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><button type="button" class="nut chinh" data-giao ${sanSang ? '' : 'disabled'}>${icon('chep')}<span>${sanSang ? `Giao ${Math.min(sanSang, 30)} việc cho đội` : 'Chưa có việc đã duyệt'}</span></button></div>
-    ${Tam.nhom({ thuoc: 'data-ngan', dang: q.ngan || '', nhan: 'Ngăn', ds: d.ngan.map(n => ({ khoa: n.k, ten: n.ten, icon: PLD_NGAN[n.k][0], mau: PLD_NGAN[n.k][1], so: n.so })) })}
-    ${d.mang.length ? html`<div class="loc">${chon('mang', d.mang.map(m => [m.k, `${m.ten} (${m.so})`]), q.mang, { rong: 'Mọi mảng', nhan: 'Mảng tính năng' })}${q.ngan || q.mang ? html`<button type="button" class="nut" data-bo>Bỏ lọc</button>` : ''}</div>` : ''}
-    ${d.doc_ma ? '' : html`<p class="nhac">${icon('dong_ho')}<span>Máy đang đọc mã lần đầu, chừng nửa phút nữa mới có phạm vi mã.</span></p>`}
-    ${d.ds.length ? html`<div class="bang the pld-bang">${phanTrang(d)}<table><thead><tr><th>Việc</th><th>Đội đề xuất</th><th>Phần mã liên quan</th><th><span class="an-chu">Việc cần làm</span></th></tr></thead><tbody>${d.ds.map((v, i) => html`<tr>
-      <td class="dau-the"><a class="pld-ten" href="${v.dich}"><b class="yc-gon">${v.chu}</b></a><small class="pld-phu"><span class="tt ${PLD_TT[v.tt] || ''}">${v.ten_tt}</span><span class="mo">${v.id ? v.ma + ', ' : ''}${v.ten_mang}</span></small></td>
-      <td data-nhan="Đội đề xuất" class="ca-dong">${pldDoi(v, d.vai)}<small class="mo">Cỡ ${v.doi.ten_co.toLowerCase()}. ${v.doi.vi.join('. ')}.</small>${v.doi.hoi ? html`<small class="pld-hoi">Phải hỏi bạn trước khi đưa lên</small>` : ''}</td>
-      <td data-nhan="Phần mã liên quan">${pldPham(v, d.doc_ma)}</td><td class="pld-nut">${nut(v, i)}</td></tr>`)}</tbody></table></div>` : trong('Không có việc nào ở đây', q.ngan || q.mang ? 'Bấm Bỏ lọc để xem mọi việc.' : 'Thêm yêu cầu ở Sổ yêu cầu để đội có việc.')}`);
-  if (!d.doc_ma) setTimeout(() => { if (el.isConnected && !chon_.size && !document.hidden && !document.querySelector('dialog[open]')) App.lamMoi(); }, 8000);
-  const nutGiao = $('[data-giao] span', el), chuGiao = nutGiao.textContent;
-  on(el, 'click', '[data-ngan]', b => di({ ngan: b.dataset.ngan === q.ngan ? '' : b.dataset.ngan, mang: '' })); on(el, 'change', '[name=mang]', s => di({ mang: s.value })); on(el, 'click', '[data-bo]', () => di({ ngan: '', mang: '' }));
-  on(el, 'click', '[data-trang]', b => di({ trang: b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({}));
-  on(el, 'change', '[data-chon]', o => { chon_[o.checked ? 'add' : 'delete'](+o.dataset.chon); nutGiao.textContent = chon_.size ? `Giao ${chon_.size} việc đã chọn` : chuGiao; });
-  on(el, 'click', '[data-duyet]', b => App.lam(b, async () => { await api.post('/tt/api/so-yeu-cau/duyet', { viec: 'dat', ids: [+b.dataset.duyet], tt: 'hang', ly: '', lan: {} }); App.toast('Đã duyệt, việc chuyển sang Sẵn sàng giao'); App.lamMoi(); }));
-  /* Lệnh chỉ tính là đã giao khi bấm chép */
-  on(el, 'click', '[data-giao]', b => App.lam(b, async () => {
-    const ids = chon_.size ? [...chon_].slice(0, 30) : (q.ngan === 'san' && !q.mang && trang === 1 && giaoDuoc.length >= sanSang ? giaoDuoc : (await api.get(PLD, { ngan: 'san', moi: 30 })).ds).map(v => v.id).filter(Boolean);
-    App.modal({ tieuDe: 'Giao cho đội 9 agent', huongDan: 'phong-lap-trinh', rong: 'nho', nut: 'Chép lệnh', than: html`<p>Chép lệnh của <b>${ids.length} việc</b> rồi dán vào phiên Claude Code. Lệnh kèm đội đề xuất và phần mã liên quan của từng việc.</p><p>Các việc này chuyển sang Đội đang làm. Ảnh đi kèm thì tải ở <a href="#so-yeu-cau?tab=duyet&ngan=hang">Duyệt việc</a> trước khi chép.</p>`,
-      luu: async () => { const r = await api.post(PLD, { ids }); await App.chep(r.chu, `Đã chép lệnh ${r.so} việc, dán vào Claude Code`); App.lamMoi(); } });
+  /* xem.ngan: 'tu' là để máy chủ chọn ngăn cho lần mở đầu, sau đó ghim lại để việc chuyển ngăn không kéo cả màn đi theo */
+  const xem = { ngan: q.ngan || 'tu', mang: q.mang || '', trang: +q.trang || 1 }, chon_ = new Set(), moc = { sv: 0, may: 0 }, sauGiao = 30;
+  const url = them => { const p = new URLSearchParams(Object.entries({ ngan: xem.ngan === 'het' ? '' : xem.ngan, mang: xem.mang, trang: xem.trang, moi: soDong(), chon: [...chon_].join(','), ...them }).filter(([, v]) => v !== '')); return PLD + '?' + p; };
+  let d = await api._goi(url()); const g = await gdTai(), sanSang = () => d.ngan.find(n => n.k === 'san').so;
+  ve(el, html`${plThe('phong-lap-trinh', 'dau-vao')}<div class="dau pld-dau"><div><h1>Đầu vào cho đội</h1><p>Đội do máy gợi ý. <span class="pld-luc so" data-luc></span></p></div>
+      <a class="nut" href="#so-yeu-cau?tab=duyet">${icon('them')}<span>Thêm yêu cầu</span></a><button type="button" class="nut pld-gon" data-chep-lenh aria-label="Chép lệnh" title="Chép lệnh để tự dán" hidden>${icon('chep')}</button><span class="pld-giao" data-o-giao></span></div>
+    <div data-dai></div><div class="pld-hang"><div data-ben></div><div data-loc></div></div><div data-doc></div><div data-ds></div>`);
+  const [oGiao, oDai, oBen, oLoc, oDoc, oDs, oLuc] = ['o-giao', 'dai', 'ben', 'loc', 'doc', 'ds', 'luc'].map(k => $(`[data-${k}]`, el));
+  const chuGiao = () => { const n = Math.min(chon_.size || sanSang(), sauGiao), s = $('[data-giao-doi] span', oGiao), chu = chon_.size ? `Giao ${n} việc đã chọn` : `Giao ${n} việc cho đội`; if (s && s.textContent !== chu) s.textContent = chu; };
+  let khung = '', tb = null;
+  const ve_ = sang => {
+    if (xem.ngan === 'tu') xem.ngan = d.dang_xem || 'het';
+    moc.sv = Date.parse(d.luc); moc.may = Date.now();
+    const dang = xem.ngan === 'het' ? '' : xem.ngan, chinh = d.ngan.filter(n => n.chinh), lau = Object.fromEntries(d.ngan.map(n => [n.k, n.lau])), con = new Set(d.chon), n = sanSang();
+    for (const i of chon_) if (!con.has(i) && !d.ds.some(v => v.id === i && v.ngan === 'san')) chon_.delete(i);
+    /* Vùng nút chỉ dựng lại khi đổi kiểu nút, để con trỏ trả về đúng nút sau khi đóng hộp */
+    plVa(oGiao, n ? gdNut(g, 0) : html`<button type="button" class="nut chinh" disabled>${icon('len')}<span>Chưa có việc đã duyệt</span></button>`); $('[data-chep-lenh]', el).hidden = !n; chuGiao();
+    if (plVa(oDai, _pldDai(d, dang)) && !sang) requestAnimationFrame(() => { const o = $('.pld-o[aria-pressed=true]', oDai), t = o?.parentElement; if (t && t.scrollWidth > t.clientWidth) t.scrollLeft = o.offsetLeft - t.offsetLeft - (t.clientWidth - o.offsetWidth) / 2; });
+    plVa(oBen, _pldBen(d, dang));
+    plVa(oLoc, d.mang.length > 1 || xem.mang ? html`<div class="loc">${chon('mang', d.mang.map(m => [m.k, `${m.ten} (${m.so})`]), xem.mang, { rong: 'Mọi mảng', nhan: 'Mảng tính năng' })}${xem.mang ? html`<button type="button" class="nut" data-bo>Bỏ lọc</button>` : ''}</div>` : '');
+    plVa(oDoc, d.doc_ma ? '' : html`<p class="nhac">${icon('dong_ho')}<span>Máy đang đọc mã. Đọc xong thì phần mã liên quan tự hiện ở từng việc.</span></p>`);
+    const pt = _v(phanTrang(d)), kieu = d.ds.length ? 'bang' + !!pt : 'trong' + xem.ngan;
+    if (kieu !== khung) {
+      khung = kieu;
+      ve(oDs, d.ds.length ? html`<div class="bang the pld-bang">${phanTrang(d)}<table><thead><tr><th>Việc</th><th>Chặng</th><th>Đội</th><th>Phần mã liên quan</th><th><span class="an-chu">Việc cần làm</span></th></tr></thead><tbody></tbody></table></div>`
+        : trong('Không có việc nào ở đây', xem.mang ? 'Bấm Bỏ lọc để xem mọi mảng.' : xem.ngan === 'het' ? 'Thêm yêu cầu ở Sổ yêu cầu để đội có việc.' : 'Bấm chặng khác ở trên để xem.'));
+      tb = $('tbody', oDs); if (tb) $('.pld-bang', oDs)._pt = pt;
+    } else if (tb && pt) plVaTrang(tb.closest('.pld-bang'), pt);
+    if (tb) { plVaDong(tb, d.ds.map(v => [v.ma, _pldDong(v, d, chinh, lau)]), sang); for (const o of $$('[data-chon]', tb)) o.checked = chon_.has(+o.dataset.chon); }
+    plGio(el, moc);
+  };
+  const lay = async (sang = true) => {
+    const u = url(), r = (await plDoc(u)).d; if (u !== url()) return lay(sang);  /* vừa đổi ngăn, đổi trang hoặc đánh dấu thêm giữa chừng */
+    if (!r.ds.length && r.tong && xem.trang > 1) { xem.trang = 1; return lay(sang); }
+    d = r; ve_(sang); return d.dau;
+  };
+  ve_(false);
+  const nhip = plHoi(el, PLD + '/nhip', { dau: d.dau, lay, bao: (tot, luc) => { plGio(el, moc); plLuc(oLuc, tot, luc); } });
+  api._goi(PLD_NHOM).catch(() => {});  /* dựng sẵn chỉ mục mã để hộp Giao có nhóm ngay */
+  /* Đổi ngăn, lọc, sang trang: lấy số mới tại chỗ, đường dẫn đổi theo để gửi link và tải lại đúng chỗ đang xem */
+  const di = o => { Object.assign(xem, { trang: 1 }, o); const p = new URLSearchParams(Object.entries({ the: 'dau-vao', ngan: xem.ngan, mang: xem.mang, trang: xem.trang > 1 ? xem.trang : '' }).filter(([, v]) => v)); history.replaceState(history.state, '', '#phong-lap-trinh?' + p); oDs.setAttribute('aria-busy', 'true'); return lay(false).catch(() => App.toast('Chưa tải được, kiểm tra mạng rồi thử lại', 'loi')).finally(() => oDs.removeAttribute('aria-busy')); };
+  on(el, 'click', '[data-ngan]', b => di({ ngan: b.dataset.ngan, mang: '' })); on(el, 'change', '[name=mang]', s => di({ mang: s.value })); on(el, 'click', '[data-bo]', () => di({ mang: '' }));
+  on(el, 'click', '[data-trang]', b => di({ trang: +b.dataset.trang })); on(el, 'change', '[name=moi]', () => di({}));
+  on(el, 'change', '[data-chon]', o => { chon_[o.checked ? 'add' : 'delete'](+o.dataset.chon); chuGiao(); });
+  on(el, 'click', '[data-duyet]', b => App.lam(b, async () => { await api.post('/tt/api/so-yeu-cau/duyet', { viec: 'dat', ids: [+b.dataset.duyet], tt: 'hang', ly: '', lan: {} }); App.toast('Đã duyệt, việc chuyển sang Sẵn sàng giao'); await nhip.ngay(); }));
+  const cacViec = async () => chon_.size ? [...chon_].slice(0, sauGiao) : (await api._goi(`${PLD}?ngan=san&moi=${sauGiao}`)).ds.map(v => v.id).filter(Boolean);
+  on(el, 'click', '[data-giao-doi]', b => App.lam(b, async () => { gdGiao(await cacViec(), () => { chon_.clear(); return nhip.ngay(); }); }));
+  /* Cách phụ: tự dán lệnh. CRM không biết đã dán chưa nên việc nằm riêng ở Đã chép lệnh */
+  on(el, 'click', '[data-chep-lenh]', b => App.lam(b, async () => {
+    const ids = await cacViec();
+    App.modal({ tieuDe: 'Chép lệnh để tự dán', huongDan: 'phong-lap-trinh', rong: 'nho', nut: 'Chép lệnh', than: html`<p>Chép lệnh của <b>${ids.length} việc</b> rồi dán vào phiên Claude Code. Lệnh kèm đội đề xuất và phần mã liên quan của từng việc.</p><p>Các việc này chuyển sang Đã chép lệnh. Ảnh đi kèm thì tải ở <a href="#so-yeu-cau?tab=duyet&ngan=hang">Duyệt việc</a> trước khi chép.</p>`,
+      luu: async () => { const r = await api.post(PLD, { ids }); await App.chep(r.chu, `Đã chép lệnh ${r.so} việc, dán vào Claude Code`); chon_.clear(); nhip.ngay(); } });
   }));
 };

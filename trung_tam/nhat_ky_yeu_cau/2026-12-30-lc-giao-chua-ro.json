@@ -1,0 +1,28 @@
+[
+ {
+  "id": "lc-3012-giao-chua-ro",
+  "luc": "2026-12-30T01:07",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "sua_loi",
+  "tt": "cho_len",
+  "hoi": "Bấm Giao 30 việc cho đội thì CRM báo Claude chưa trả lời rõ (kèm ảnh).",
+  "ket_qua": "CRM chờ Claude lâu hơn, từ 20 lên 45 giây, và báo rõ vì sao chưa biết kết quả.",
+  "loai_vd": "loi",
+  "van_de": "Một câu báo dùng chung cho năm nguyên nhân nên không biết hỏng ở đâu. Chưa rõ nguyên nhân của lần bấm này.",
+  "giai_phap": "Ghi nguyên nhân vào câu báo và nhật ký. Vẫn giữ chỗ năm phút để không mở hai phiên.",
+  "tien_trinh": [
+   {
+    "ten": "Sửa và kiểm",
+    "luc": "2026-12-30T01:07"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

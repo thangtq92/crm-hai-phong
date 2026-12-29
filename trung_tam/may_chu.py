@@ -31,9 +31,9 @@ _dang_nhan, _khoa_nhan = {}, threading.Lock()
 CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm', 'x-lan', 'x-mau')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
-KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem', '/tt/api/hoi-tham', '/tt/api/hoi-tham/gui')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm. Phiếu hỏi thăm: không để lại giờ có người gửi, kể cả lượt màn tự tải lại sau khi gửi
+KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem', '/tt/api/hoi-tham', '/tt/api/hoi-tham/gui', '/tt/api/phong-lap-trinh/dau-vao/nhip', '/tt/api/phong-lap-trinh/duyet/nhip')  # sa bàn tự hỏi 5 giây một lần, thẻ Đầu vào và Duyệt việc 3 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm. Phiếu hỏi thăm: không để lại giờ có người gửi, kể cả lượt màn tự tải lại sau khi gửi
 THEM = []  # mô-đun viết thêm (api_du_an.py)
-for _m in ('api_du_an', 'api_doi_tac', 'api_gioi_thieu', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'boi_canh', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'khach_mau', 'api_sao_luu', 'thong_bao', 'cho_khach', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_xep_ca', 'ngoai_gio', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'noi_chuyen', 'viec_ngay', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'yc_sua', 'yc_lich_su', 'yc_nv', 'xem_tu_xa', 'yc_tu_xa', 'lo_trinh', 'phong_claude', 'phong_lap_trinh', 'pl_dau_vao', 'hoi_tham', 'nguoi_moi', 'trang_toi', 'loi_khen', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'trao_doi_link', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'bao_cao_sang', 'tang_toc', 'suc_khoe_so', 'tin_tuc', 'api_tin_bao', 'tin_thich', 'cau_truc', 'cau_truc_da', 'ct_sua', 'ct_ke_hoach', 'on_dinh', 'ct_khong_gian'):
+for _m in ('api_du_an', 'api_doi_tac', 'api_gioi_thieu', 'tao_nhanh', 'bo_nao', 'api_ban_do', 'van_phong', 'boi_canh', 'cai_dat_ht', 'api_cua_vao', 'khach_thue', 'goi_ban', 'khach_mau', 'api_sao_luu', 'thong_bao', 'cho_khach', 'gui_tin', 'theo_doi_tin', 'tra_loi_tin', 'ns_nen', 'ns_ho_so', 'ns_cham_cong', 'ns_don_tu', 'ns_bang_cong', 'ns_xep_ca', 'ngoai_gio', 'ns_luong', 'kiem_so', 'giao_viec', 'viec_them', 'viec_nguoi', 'viec_phan_hoi', 'viec_bang', 'viec_mau', 'noi_chuyen', 'viec_ngay', 'muc_tieu', 'mt_luu', 'mt_duyet', 'mt_nguoc', 'mt_bo', 'mt_soi', 'mt_ra', 'mt_cay', 'viec_nhac', 'vinh_danh', 'mau_hien', 'cham_ngon', 'yc_duyet', 'yc_sua', 'yc_lich_su', 'yc_nv', 'xem_tu_xa', 'yc_tu_xa', 'yc_giao_doi', 'yc_tu_gom', 'lo_trinh', 'phong_claude', 'phong_lap_trinh', 'pl_dau_vao', 'pl_nhom', 'hoi_tham', 'nguoi_moi', 'trang_toi', 'loi_khen', 'hieu_nang', 'cai_tien', 'ns_diem_danh', 'ns_khong_dung', 'gui_thu', 'day_may', 'trao_doi', 'trao_doi_phong', 'trao_doi_ghim', 'trao_doi_tin', 'trao_doi_viec', 'trao_doi_ht', 'trao_doi_cho', 'trao_doi_link', 'bo_nao_ke', 'tro_ly', 'tro_ly_nhac', 'tro_ly_bao_cao', 'tro_ly_hoi', 'bao_cao_sang', 'tang_toc', 'suc_khoe_so', 'tin_tuc', 'api_tin_bao', 'tin_thich', 'cau_truc', 'cau_truc_da', 'ct_sua', 'ct_ke_hoach', 'on_dinh', 'ct_khong_gian', 'khoa_ket_noi', 'cau_hinh'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), _m + '.py')):
         THEM.append(importlib.import_module('.' + _m, __package__))
 
@@ -406,6 +406,8 @@ class H(BaseHTTPRequestHandler):
                 raise Loi('Hãy đăng nhập lại', 401)
             if r[1] and u['vai_he_thong'] != 'chu' and u['vai_he_thong'] not in r[1]:
                 raise Loi('Tài khoản của bạn chưa được mở chức năng này', 403)
+            if khoa := cua_vao.LOI_GHI.get((method, d)):  # đường ghi mở cho máy cloud: khóa sai thì không nhận thân lớn
+                khoa.chan_som(self.headers, self.ip())
         body, data = {}, b''
         if method == 'POST':
             data = self.doc_than(n, (LON_NHAT if r[2] is True else r[2]) if r and r[2] else 10_000 if r and r[3] else 1_000_000, duoc)
@@ -422,7 +424,7 @@ class H(BaseHTTPRequestHandler):
         else:
             duoc()
         x = Ctx(u, body, dict(parse_qsl(q)), data, self.ip(), self.tk, self.headers.get('Host') or '')
-        x.sau, x.khoa = self.sau, self.headers.get('Authorization') or ''
+        x.sau, x.khoa, x.tieu_de = self.sau, self.headers.get('Authorization') or '', self.headers  # hai mục sau chỉ xem_tu_xa.Khoa đọc
         x.di_dong, x.may, x.dau_may = nen.di_dong(self.headers), nen.ten_may(self.headers.get('User-Agent')), self.dau_may
         # Phiếu hỏi thăm: nơi chống ghi trùng nhớ ai gửi kèm dấu băm nội dung, chỉ có 125 cách chấm nên dò ra được điểm. Đường này không đưa nội dung vào
         with MOT_LAN.lan((u or {}).get('id'), d, self.headers.get('X-Lan') if u and method == 'POST' else None, b'' if d == '/tt/api/hoi-tham/gui' else data) as lan:

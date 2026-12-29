@@ -2,6 +2,7 @@
 may_chu.py: câu báo 500 không lộ chi tiết, việc làm sau khi trả lời hỏng thì người gọi không biết, nửa ký tự lẻ, dấu nội dung 304, đầu gói lạ. tai_khoan.py: mật khẩu dễ đoán ở mọi lối đặt.
 thong_bao.py: tin lỗi phần mềm mỗi ngày một lần, vòng chuông không chết vì một việc hỏng. tep.py: khai gói tải sau. core.js, bao-loi.js: chạy mã thật trong Node.
 Chạy: python -X utf8 -B trung_tam/kiem/luoi_hay_loi_kiem.py. Không có Node thì nói rõ là chưa thử phần trình duyệt."""
+import glob
 import http.client
 import json
 import os
@@ -227,3 +228,13 @@ with May(0) as m:
             kt('trình duyệt bỏ hiệu ứng chuyển trang, lượt gọi bị hủy: không ghi sổ; lỗi khác cùng loại vẫn ghi', d['bo'] == [[]] * 3 and [i[:2] for i in d['khac']] == [['InvalidStateError', 'Khác hẳn']], d)
             kt('lời nhắc dưới 500 và 500 không ghi, trên 500 là mất nối dự án', d['nhac'] == [[]] * 3 and d['noi'] == [['Mất nối dự án', 'Mã 502', '/api/don', 'don']], d)
         kt('bao-loi.js nằm đầu gói nên phải mở bằng use strict', tep.JS[0] == 'bao-loi.js' and ma.lstrip('\ufeff').startswith("'use strict';"))
+
+    # YC-124, YC-125: khung trang nghe bấm ở mọi thẻ có tên này, màn nào dùng trùng thì bấm vào là bật nhầm menu của khung
+    doc = {t: open(t, encoding='utf-8').read() for g in ('loi', 'trung_tam') for t in glob.glob(os.path.join(GOC, g, 'web', 'js', '*.js'))}
+    doc.update({t: open(t, encoding='utf-8').read() for t in glob.glob(os.path.join(GOC, 'du_an', '*', 'web', 'js', '*.js'))})
+    khung = [t for t in doc if os.path.basename(t) == 'khoi-dong.js']
+    ten = {n for t in khung for n in re.findall(r"on\(goc, 'click', '\[(data-[a-z-]+)\]'", doc[t])} | {'data-tai-lai'}
+    # được dùng lại có chủ ý: core.js là nút Tải lại của khung, don.js nằm trong hộp thoại ngoài khung, cham-nhanh.js chỉ tìm chỗ chèn nút
+    duoc = {('core.js', 'data-tai-lai'), ('don.js', 'data-them-khach'), ('cham-nhanh.js', 'data-mo-tim'), ('cham-nhanh.js', 'data-them-khach')}
+    trung = sorted({(os.path.basename(t), n) for t, m in doc.items() if t not in khung for n in ten if re.search(n + r'(?![a-z-])', re.sub(r'(?m)//.*$', '', m))} - duoc)
+    kt('tên nút của khung trang không bị màn nào dùng trùng', len(khung) == 2 and len(ten) >= 6 and not trung, trung)

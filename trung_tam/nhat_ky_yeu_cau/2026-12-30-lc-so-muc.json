@@ -1,0 +1,31 @@
+[
+ {
+  "id": "lc-3012-so-muc",
+  "luc": "2026-12-30T01:02",
+  "phien": "Cloud 30/12",
+  "kieu": "yeu_cau",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "nhom": "tinh_nang",
+  "tt": "cho_len",
+  "hoi": "Ghi số thứ tự 1.2.1, 1.2.2, 1.2.3 cho từng mục trong mọi bài hướng dẫn, xếp từ nhỏ tới lớn.",
+  "ket_qua": "Mọi mục trong 70 bài có số, giống nhau ở mục lục và trong bài. Link cũ vẫn mở đúng chỗ.",
+  "loai_vd": "",
+  "van_de": "Số lẫn vào tên mục sẽ làm trợ lý hỏi đáp tìm sai.",
+  "giai_phap": "Số tính lúc dựng trang, trợ lý bỏ qua số khi đọc tên mục.",
+  "duyet": [
+   "YC-79"
+  ],
+  "tien_trinh": [
+   {
+    "ten": "Viết mã và kiểm",
+    "luc": "2026-12-30T01:02"
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ]
+ }
+]

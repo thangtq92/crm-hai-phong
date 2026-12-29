@@ -5,7 +5,7 @@ import threading
 import time
 from collections import Counter
 
-from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, du_an  # noqa: F401  nạp để đăng ký đường API
+from . import api_cho_hang, api_day, api_di_don, api_lai, api_nhap_hang, api_pos_ban, api_pos_doi_chieu, api_pos_hoan, api_pos_kho, api_pos_xnt, api_san_pham, bc_de_xuat, bc_hang_tinh, bc_khach_vang, bc_tuy_chinh, core, don_pos, du_an, khoa_ket_noi  # noqa: F401  nạp để đăng ký đường API
 from .core import Loi, chuan_sdt, chuoi, doc_int, ngoai_khoa, nhat_ky, one, route, rows
 from .nguon import cau_hinh, danh_thuc_sau, ghi_cau_hinh, lay_khoa, luu_khoa, pancake as pc, pk_anh, pk_ban, pk_day, pk_dc, pk_di, pk_gop, pk_hoan, pk_kho
 
@@ -67,28 +67,61 @@ def xem(x):
             'so_sp': dem("SELECT COUNT(*) FROM sp_ngoai WHERE nguon=? AND ma=''")}
 
 
+def kiem_dang(k):
+    if not re.fullmatch(r'[\x21-\x7e]{16,1000}', k):
+        raise Loi('Khóa chưa đúng. Chép lại nguyên khóa từ POS Cake, không có dấu cách')
+
+
+def luu(db, k):
+    luu_khoa(pc.NGUON, k)
+    ch = cau_hinh(db, pc.NGUON)
+    if ch:
+        ghi_cau_hinh(db, pc.NGUON, {**ch, 'dung': ''})
+    day = cau_hinh(db, pk_day.MA_CH)
+    if day.get('dung'):  # khóa mới có thể đã đủ quyền ghi: cho hàng đợi thử lại
+        ghi_cau_hinh(db, pk_day.MA_CH, {**day, 'dung': ''})
+        danh_thuc_sau()
+
+
+def bo(db):
+    luu_khoa(pc.NGUON, '')
+    _dung(db)
+
+
+def _hoi_khoa(k, shop):
+    """Khóa đổi từ Trung tâm phải xem được đúng cửa hàng đang nối: khóa của cửa hàng khác lưu vào là đơn ngừng về."""
+    try:
+        ds = pc.Goi(k, CHO_MAN).cua_hang()
+    except pc.LoiPancake as e:
+        raise Loi(e.msg) from None
+    if not ds:
+        raise Loi('Khóa này không xem được cửa hàng nào')
+    if shop and shop not in {s['id'] for s in ds}:
+        raise Loi('Khóa này không xem được cửa hàng đang nối. Tạo khóa ở đúng cửa hàng đó')
+    return f'Xem được {len(ds)} cửa hàng', None
+
+
+khoa_ket_noi.KHAI['pancake'] = khoa_ket_noi.Muc(don_pos.co, pc.NGUON, kiem_dang, (lambda db: cau_hinh(db, pc.NGUON).get('shop', ''), _hoi_khoa), lambda db, k, _: luu(db, k), bo)
+
+
 @route('POST', GOC + '/khoa', quyen=QUYEN)
 def dat_khoa(x):
     k = x.body.get('khoa')
     k = k.strip() if isinstance(k, str) else ''
-    if not re.fullmatch(r'[\x21-\x7e]{16,1000}', k):
-        raise Loi('Khóa chưa đúng. Chép lại nguyên khóa từ POS Cake, không có dấu cách')
-    luu_khoa(pc.NGUON, k)
-    ch = cau_hinh(x.db, pc.NGUON)
-    if ch:
-        ghi_cau_hinh(x.db, pc.NGUON, {**ch, 'dung': ''})
-    day = cau_hinh(x.db, pk_day.MA_CH)
-    if day.get('dung'):  # khóa mới có thể đã đủ quyền ghi: cho hàng đợi thử lại
-        ghi_cau_hinh(x.db, pk_day.MA_CH, {**day, 'dung': ''})
-        danh_thuc_sau()
+    kiem_dang(k)
+    luu(x.db, k)
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', 'Lưu khóa API')
     return {'ok': True}
 
 
-def _tat(x, viec):
-    ch = cau_hinh(x.db, pc.NGUON)
+def _dung(db):
+    ch = cau_hinh(db, pc.NGUON)
     if ch.get('bat'):
-        ghi_cau_hinh(x.db, pc.NGUON, {**ch, 'bat': False, 'dung': ''})
+        ghi_cau_hinh(db, pc.NGUON, {**ch, 'bat': False, 'dung': ''})
+
+
+def _tat(x, viec):
+    _dung(x.db)
     nhat_ky(x.db, x.user['id'], 'Kết nối POS Cake', viec)
     return {'ok': True}
 

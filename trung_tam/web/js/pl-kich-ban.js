@@ -6,7 +6,7 @@
   const PL = window.PL ||= {};
   PL.VIEC_MAU = 'Thêm nút tải bảng công việc ra Excel';
   PL.CANH = [
-    { s: 6, b: 0, chu: 'Bạn giao việc', lam: { truong: ['truong', 'Đọc yêu cầu, chọn cỡ đội'] } },
+    { s: 6, b: 0, chu: 'Bạn giao việc', lam: { truong: ['truong', 'Đọc yêu cầu, chọn cỡ đội'], 'dieu-phoi': ['truong', 'Chia việc, chọn model cho từng người'] } },
     { s: 11, b: 1, chu: 'Làm rõ yêu cầu', lam: { 'phan-tich-nghiep-vu': ['hieu', 'Tách từng ý, viết tiêu chí nghiệm thu'], 'trai-nghiem': ['hieu', 'Đi thử đường dùng của từng vai'], truong: ['truong', 'Theo dõi, giữ đúng yêu cầu gốc'] } },
     { s: 9, b: 2, chu: 'Bàn giao sang thiết kế', lam: { 'phan-tich-nghiep-vu': ['tke', 'Giao tiêu chí nghiệm thu'], 'kien-truc': ['tke', 'Nhận tiêu chí, soi phần đã có'], 'thiet-ke': ['tke', 'Nhận điểm nghẽn của từng vai'] } },
     { s: 11, b: 2, chu: 'Vẽ khung và mẫu màn', lam: { 'kien-truc': ['tke', 'Chốt đường gọi, quyền, chia tệp'], 'thiet-ke': ['tke', 'Vẽ nút, lúc chờ, lúc lỗi'] } },
@@ -18,7 +18,7 @@
     { s: 10, b: 4, chu: 'Soát lại, đạt hết', lam: { 'kiem-thu': ['soat', 'Kiểm lại, đạt hết'], 'bao-mat': ['soat', 'Không còn lỗi nặng'], 'trai-nghiem': ['soat', 'Bớt được một bước bấm'] } },
     { s: 10, b: 4, c: 2, chu: 'Chờ bạn duyệt đưa lên', lam: { 'dua-len': ['cong2', 'Đưa ghi chú bản, điều cần hỏi'], truong: ['truong', 'Báo việc đã soát xong'] } },
     { s: 11, b: 5, chu: 'Đưa lên và theo dõi', lam: { 'dua-len': ['len', 'So lỗi mới và tốc độ sau khi lên'], truong: ['truong', 'Chờ kết quả bản mới'] } },
-    { s: 8, b: 6, chu: 'Báo cáo cho bạn', lam: { truong: ['truong', 'Báo từng ý đạt hay chưa'], 'dua-len': ['len', 'Tiếp tục trông bản đang chạy'] } }];
+    { s: 8, b: 6, chu: 'Báo cáo cho bạn', lam: { truong: ['truong', 'Báo từng ý đạt hay chưa'], 'dua-len': ['len', 'Tiếp tục trông bản đang chạy'], 'dieu-phoi': ['truong', 'Đo token, chỉ chỗ phí'] } }];
   let t = 0; for (const c of PL.CANH) { c.tu = t; t += c.s; } PL.DAI = t;
   PL.canhLuc = g => { let i = PL.CANH.length - 1; while (i && PL.CANH[i].tu > g) i--; return i; };
   /* Các đoạn trên trục thời gian: gộp cảnh cùng bước, cổng đứng riêng */
