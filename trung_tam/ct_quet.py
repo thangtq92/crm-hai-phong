@@ -1,0 +1,200 @@
+"""Đọc mã thành bản đồ: tệp nào gọi tệp nào, qua đường API nào, đụng bảng dữ liệu nào. Chỉ đọc chữ, không chạy mã, không trả nội dung dòng.
+
+Chạy trong tiến trình con (python ct_quet.py <lõi> <trung tâm> <dự án>) như ra_ma.py. Phần phân tích ở ct_phan_tich.py.
+Ba lớp dây: 'nap' (Python nạp nhau), 'api' (màn hình gọi đường API), 'ten' (màn hình dùng tên của tệp màn khác), 'bang' (tệp hỏi hay ghi bảng dữ liệu).
+Giới hạn: đường API ghép từ dữ liệu lúc chạy thì không lần được; dây 'ten' chỉ tính tên có đúng một tệp đặt."""
+import ast
+import collections
+import json
+import os
+import re
+import sys
+
+import ra_ma
+
+DOC_LAP = {'sw.js', 'vao.js', 'doi-tac.js', 'len-thu.js'}  # trang đứng riêng, tên trong đó không lẫn sang màn khác
+LOP = (('man', 'Màn hình'), ('api', 'Đường API'), ('trong', 'Nghiệp vụ'), ('bang', 'Bảng dữ liệu'))
+_BANG = re.compile(r'\b(FROM|JOIN|INTO|UPDATE|TABLE)\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([a-z_][a-z0-9_]{1,40})\b', re.I)
+_TAO = re.compile(r'CREATE\s+(?:VIRTUAL\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([a-z_][a-z0-9_]{1,40})', re.I)
+_CHU_THICH = re.compile(r'/\*.*?\*/|(?<![:\'"`\\])//[^\n]*', re.S)
+_DAU_TEP = re.compile(r'^(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)|^(?:window|globalThis)\.([A-Za-z_$][\w$]*)\s*=', re.M)
+_TIEP = re.compile(r'(?:,\s*)([A-Za-z_$][\w$]*)\s*=(?!=|>)')
+_DUONG = re.compile(r'''['"`]((?:/tt)?/api/[\w/.-]*)''')
+_HANG_JS = re.compile(r'''(?:([A-Za-z_$][\w$]*)\s*[=:]\s*)['"`]((?:/tt)?/api/[\w/.-]*)['"`]''')
+_GHEP = re.compile(r'''(?:([A-Za-z_$][\w$.]*)\s*\+\s*['"`]|\$\{([A-Za-z_$][\w$.]*)\})(/[\w/.-]*)''')
+
+
+def khu(ten):
+    """(vùng, lớp) của một tệp: vùng là loi, tt hoặc mã dự án."""
+    p = ten.split('/')
+    v = {'loi': 'loi', 'trung_tam': 'tt'}.get(p[0]) or p[1]
+    return v, 'man' if ten.endswith('.js') else 'api' if p[-1].startswith('api_') else 'trong'
+
+
+def _chu_cay(n, hang):
+    """Chuỗi của một biểu thức ghép từ hằng số, None nếu có phần không biết."""
+    if isinstance(n, ast.Constant):
+        return n.value if isinstance(n.value, str) else None
+    if isinstance(n, ast.Name):
+        return hang.get(n.id)
+    if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+        a, b = _chu_cay(n.left, hang), _chu_cay(n.right, hang)
+        return None if a is None or b is None else a + b
+    if isinstance(n, ast.JoinedStr):
+        p = [_chu_cay(v.value if isinstance(v, ast.FormattedValue) else v, hang) for v in n.values]
+        return None if None in p else ''.join(p)
+    return None
+
+
+def doc_py(chu):
+    """Một tệp Python: hàm, đường API, tên nạp vào, bảng đụng tới."""
+    cay = ast.parse(chu)
+    hang = {}
+    for n in cay.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and (v := _chu_cay(n.value, hang)) is not None:
+            hang[n.targets[0].id] = v
+    trong_ham, ham, duong, nap, bang, tao, nhac = set(), [], [], [], {}, set(), set()
+    for n in ast.walk(cay):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            trong_ham |= {id(x) for x in ast.walk(n) if isinstance(x, (ast.Import, ast.ImportFrom))}
+            than = n.body[1:] if ast.get_docstring(n) else n.body
+            ham.append((n.name, n.lineno, n.end_lineno - n.lineno + 1, hash_ham(than)))
+            for d in n.decorator_list:
+                if isinstance(d, ast.Call) and getattr(d.func, 'id', getattr(d.func, 'attr', '')) == 'route' and len(d.args) > 1:
+                    p = _chu_cay(d.args[1], hang)
+                    if p:
+                        duong.append((_chu_cay(d.args[0], hang) or '', p, n.lineno))
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) <= 40:
+            nhac |= set(re.findall(r'[a-z_]\w{2,}', n.value))  # tệp được gọi bằng tên: nạp theo danh sách, chạy riêng
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and len(n.value) > 8:
+            tao |= {t.lower() for t in _TAO.findall(n.value)}
+            for lenh, t in _BANG.findall(n.value):
+                bang.setdefault(t.lower(), set()).add('ghi' if lenh.upper() in ('INTO', 'UPDATE') else 'doc')
+            if 'DELETE' in n.value.upper():
+                for t in re.findall(r'\bDELETE\s+FROM\s+["`]?([a-z_]\w*)', n.value, re.I):
+                    bang.setdefault(t.lower(), set()).add('ghi')
+    for n in ast.walk(cay):
+        muon = id(n) in trong_ham
+        if isinstance(n, ast.ImportFrom):
+            g = (n.module or '').split('.') if n.module else []
+            nap += [(n.level, [*g, a.name], muon) for a in n.names]
+        elif isinstance(n, ast.Import):
+            nap += [(0, a.name.split('.'), muon) for a in n.names]
+    return dict(ham=ham, duong=duong, nap=nap, bang=bang, tao=tao, nhac=nhac)
+
+
+def hash_ham(than):
+    """Dấu của thân hàm, bỏ tên biến khỏi so sánh thì dễ báo nhầm, nên giữ nguyên. Hàm ngắn dưới 6 dòng thì bỏ qua."""
+    if not than or than[-1].end_lineno - than[0].lineno < 5:
+        return ''
+    return format(hash(''.join(ast.dump(x) for x in than)) & 0xffffffffffff, 'x')
+
+
+def noi_nap(tep, muc, co, theo_ten):
+    """Tệp trong kho mà một lệnh nạp trỏ tới. muc = (số chấm, [từng phần tên], nạp trong hàm)."""
+    cham, phan, _ = muc
+    day = os.path.dirname(tep)
+    goc = [day] if cham <= 1 else [os.path.dirname(day)]
+    if not cham:
+        goc = [day, 'loi', 'loi/crm', '', *([] if phan[0] != 'crm' else ['loi'])]
+    for g in goc:
+        for n in (len(phan), len(phan) - 1):
+            if n and (t := '/'.join([*([g] if g else []), *phan[:n]]) + '.py') in co:
+                return t
+    if cham and tep.startswith('du_an/'):  # dự án chạy như một phần của gói crm: '.ads' có thể ở dự án, '.core' ở lõi
+        for n in (len(phan), len(phan) - 1):
+            if n and (t := 'loi/crm/' + '/'.join(phan[:n]) + '.py') in co:
+                return t
+    return theo_ten.get(phan[0] if len(phan) == 1 else phan[-2] if phan[-2] + '.py' in theo_ten else '')
+
+
+def doc_js(chu):
+    sach = _CHU_THICH.sub(' ', chu)
+    ten = set()
+    for m in _DAU_TEP.finditer(sach):
+        ten.add(m[1] or m[2])
+        dong = sach[m.end():sach.find('\n', m.end()) if sach.find('\n', m.end()) > 0 else None]
+        ten |= set(_TIEP.findall(dong[:400])) if m[0].startswith(('const', 'let', 'var')) and '=>' not in dong[:200] else set()
+    return dict(ten=ten, tu=set(re.findall(r'(?<![.\w$])([A-Za-z_$][\w$]*)(?=\s*[.(`])', sach)), sach=sach, hang=dict(_HANG_JS.findall(sach)), tai=set(re.findall(r'/js/([\w-]+)\.js', chu)))
+
+
+def duong_js(js, chung):
+    """Các đường API một tệp màn hình gọi: viết thẳng, hoặc ghép hằng số với phần đuôi."""
+    ra = set(_DUONG.findall(js['sach']))
+    for a, b, duoi in _GHEP.findall(js['sach']):
+        t = (a or b).split('.')[-1]
+        goc = js['hang'].get(t) or chung.get(t)
+        if goc:
+            ra.add(goc.rstrip('/') + duoi)
+    for t in re.findall(r'\b[A-Za-z_$][\w$]*\.([A-Z][\w$]*)\b', js['sach']):
+        if t in chung:
+            ra.add(chung[t])
+    return ra
+
+
+def quet(goc):
+    """{'tep': {tên: {...}}, 'day': [[từ, tới, loại, số]], 'bang': {tên: chủ}, 'duong': [[cách, đường, tệp, dòng, số màn gọi]]}"""
+    py, js, dong = {}, {}, {}
+    for t, ten in ra_ma.cac_tep(goc):
+        with open(t, encoding='utf-8') as f:
+            chu = f.read()
+        dong[ten] = chu.count('\n') + 1
+        (py if ten.endswith('.py') else js)[ten] = (doc_py if ten.endswith('.py') else doc_js)(chu)
+    dem = collections.Counter(os.path.basename(t) for t in py)
+    theo_ten = {os.path.basename(t)[:-3]: t for t in py if dem[os.path.basename(t)] == 1}
+    day = collections.Counter()
+    muon = set()
+    for t, d in py.items():
+        for m in d['nap']:
+            u = noi_nap(t, m, py, theo_ten if not m[0] else {})
+            if u and u != t:
+                day[t, u, 'nap'] += 1
+                m[2] or muon.add((t, u))
+    # ---------- Bảng dữ liệu: chỉ tính tên có lệnh tạo bảng ở đâu đó ----------
+    chu_bang = {}
+    for t, d in sorted(py.items(), key=lambda r: r[0].startswith('du_an')):
+        for b in d['tao']:
+            chu_bang.setdefault((khu(t)[0] == 'tt', b), t)
+    for t, d in py.items():
+        for b, cach in d['bang'].items():
+            if (khu(t)[0] == 'tt', b) in chu_bang:
+                day[t, ('tt:' if khu(t)[0] == 'tt' else '') + b, 'ghi' if 'ghi' in cach else 'doc'] += 1
+    # ---------- Màn hình gọi đường API ----------
+    duong = [(c, p, t, dg) for t, d in py.items() for c, p, dg in d['duong']]
+    theo = collections.defaultdict(set)
+    for _, p, t, _ in duong:
+        theo[p].add(t)
+    lan = collections.Counter(k for d in js.values() for k in d['hang'])
+    chung = {k: v for d in js.values() for k, v in d['hang'].items() if lan[k] == 1}
+    goi = collections.Counter()
+    for t, d in js.items():
+        for p in duong_js(d, chung):
+            g = p.rstrip('/')
+            trung = [g] if g in theo and p == g else [q for q in theo if q.startswith(g + '/')] if g.count('/') > 1 else []
+            for q in trung:
+                goi[q] += 1
+                for u in theo[q]:
+                    if khu(u)[0] in ('loi', 'tt', khu(t)[0]) or khu(t)[0] == 'loi':
+                        day[t, u, 'api'] += 1
+    # ---------- Màn hình dùng tên của tệp màn hình khác ----------
+    for nhom in (('loi',), ('tt',)):
+        co = {t: d for t, d in js.items() if khu(t)[0] in nhom or nhom == ('loi',) and khu(t)[0] != 'tt'}
+        chu_ten = collections.defaultdict(set)
+        for t, d in co.items():
+            for n in d['ten'] if os.path.basename(t) not in DOC_LAP else ():
+                if len(n) > 2:
+                    chu_ten[n].add(t)
+        for t, d in co.items():
+            for n in d['tu'] - d['ten'] if os.path.basename(t) not in DOC_LAP else ():
+                if len(chu_ten.get(n, ())) == 1 and (u := next(iter(chu_ten[n]))) != t:
+                    day[t, u, 'ten'] += 1
+    tep = {t: dict(vung=khu(t)[0], lop='api' if t in py and py[t]['duong'] and khu(t)[1] == 'trong' and khu(t)[0] == 'tt' else khu(t)[1], dong=dong[t], ham=len(py[t]['ham']) if t in py else len(js[t]['ten']),
+                   duong=len(py[t]['duong']) if t in py else 0) for t in dong}
+    nhac = {n for t, d in py.items() for n in d['nhac'] if n != os.path.basename(t)[:-3]}
+    return dict(nhac=sorted(t for t in py if os.path.basename(t)[:-3] in nhac), tep=tep, day=[[*k, n] for k, n in sorted(day.items())], dau=sorted(muon), bang={('tt:' if a else '') + b: t for (a, b), t in chu_bang.items()},
+                duong=[[c, p, t, dg, goi[p]] for c, p, t, dg in duong], ham={t: d['ham'] for t, d in py.items()}, tai=sorted({x for d in js.values() for x in d['tai']}))
+
+
+if __name__ == '__main__':
+    import ct_phan_tich
+    print(json.dumps(ct_phan_tich.dung(quet(sys.argv[1:])), ensure_ascii=False))
