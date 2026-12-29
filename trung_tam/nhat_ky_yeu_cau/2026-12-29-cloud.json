@@ -317,8 +317,8 @@
     "luc": "2026-12-29T02:00"
    },
    {
-    "ten": "Lên Golive 3.87",
-    "luc": ""
+    "ten": "Lên Golive 3.88",
+    "luc": "2026-12-29T07:20"
    },
    {
     "ten": "Cài lại trên máy chủ, bật mức tất cả",
@@ -336,10 +336,10 @@
   "luc": "2026-12-29T02:00",
   "nhom": "golive",
   "kieu": "yeu_cau",
-  "tt": "cho_len",
+  "tt": "xong",
   "ma": "viec/tu-duyet",
   "hoi": "Thêm sửa xóa các lệnh trực tiếp trên Sổ yêu cầu CRM, có các mức độ ưu tiên xử lý Gấp, thường, ....",
-  "ket_qua": "Thẻ Duyệt việc có nút Thêm yêu cầu, sửa, xóa từng việc hoặc nhiều việc, bốn mức Gấp, Cao, Thường, Khi rảnh. Việc gấp đứng trước.",
+  "ket_qua": "Đã lên trang chính trong bản 3.88.",
   "loai_vd": "",
   "van_de": "Muốn thêm việc phải mở tài liệu Google, không đặt được việc nào làm trước.",
   "giai_phap": "Ghi thẳng trong CRM, kèm ảnh, chọn mức ưu tiên.",
@@ -349,10 +349,12 @@
     "luc": "2026-12-29T02:03"
    },
    {
-    "ten": "Lên Golive 3.87",
-    "luc": ""
+    "ten": "Lên Golive 3.88",
+    "luc": "2026-12-29T07:20"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:20",
+  "ban": "3.88"
  },
  {
   "phien": "Cloud 29/12",
@@ -442,9 +444,9 @@
   "luc": "2026-12-29T02:21",
   "nhom": "tinh_nang",
   "kieu": "yeu_cau",
-  "tt": "cho_len",
+  "tt": "xong",
   "hoi": "Tỷ lệ hoàn lấy số của POS Cake, cảnh báo số điện thoại hoàn nhiều\nBổ sung: Hoàn Đổi gồm đơn gốc bị trả về để đổi, đơn đổi gửi đi vẫn nằm ở mục giao hàng. Đúng",
-  "ket_qua": "Cột tỷ lệ hoàn chỉ dùng số POS Cake, số hoàn nhiều hiện đỏ kèm chữ. Hoàn Đổi giữ như đã xác nhận.",
+  "ket_qua": "Đã lên trang chính trong bản 3.88.",
   "loai_vd": "cho",
   "van_de": "Số nào POS Cake chưa biết thì không có tỷ lệ.",
   "giai_phap": "Hiện gạch ngang, không đoán từ số riêng của CRM.",
@@ -454,10 +456,12 @@
     "luc": "2026-12-29T02:26"
    },
    {
-    "ten": "Đưa lên Golive",
-    "luc": ""
+    "ten": "Lên Golive 3.88",
+    "luc": "2026-12-29T07:20"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:20",
+  "ban": "3.88"
  },
  {
   "phien": "Cloud 29/12",
@@ -469,9 +473,9 @@
   "luc": "2026-12-29T02:28",
   "nhom": "golive",
   "kieu": "yeu_cau",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Tôi cần gấp 1 hệ thống tương tự dành cho việc AI Claude xử lý trực quan, ưu tiên luồng mới xử lý",
-  "ket_qua": "Màn Phòng Claude đã làm xong, nằm trong bản 3.88 đang kiểm.",
+  "ket_qua": "Màn Phòng Claude đã lên trang chính trong bản 3.88. Còn chờ chủ dự án tạo khóa thì màn mới có số thật.",
   "loai_vd": "cho",
   "van_de": "CRM không tự biết phiên cloud đang làm gì.",
   "giai_phap": "Phiên cloud tự gửi tiến độ bằng khóa chỉ ghi được tiến độ.",
@@ -485,10 +489,12 @@
     "luc": "2026-12-29T02:55"
    },
    {
-    "ten": "Đưa lên Golive",
-    "luc": ""
+    "ten": "Lên Golive 3.88",
+    "luc": "2026-12-29T07:20"
    }
-  ]
+  ],
+  "xong_luc": "2026-12-29T07:20",
+  "ban": "3.88"
  },
  {
   "phien": "Cloud 29/12",
@@ -530,5 +536,59 @@
    }
   ],
   "xong_luc": "2026-12-29T04:11"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-chot-389",
+  "luc": "2026-12-29T07:20",
+  "nhom": "golive",
+  "tt": "dang",
+  "hoi": "Đồng ý cả hai (bản 3.89: lãi thật chỉ người có quyền Giá và chính sách xem, chặn đơn dễ hoàn tắt sẵn)",
+  "ket_qua": "Đã đưa 3.89 vào nhánh chính, GitHub đang kiểm lần cuối.",
+  "loai_vd": "cho",
+  "van_de": "Bản có đổi về quyền nên trang chính vẫn chờ chủ dự án bấm duyệt.",
+  "giai_phap": "Xem và duyệt ở Lịch sử Golive.",
+  "tien_trinh": [
+   {
+    "ten": "Đưa vào nhánh chính",
+    "luc": "2026-12-29T07:22"
+   },
+   {
+    "ten": "Lên Golive 3.89",
+    "luc": ""
+   }
+  ]
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "tham_chieu": [],
+  "kieu": "yeu_cau",
+  "id": "cloud-2912-claude-du-an",
+  "luc": "2026-12-29T07:20",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Mỗi dự án tôi muốn tích hợp Claude vào để chat và điều phối các tính năng cho hiệu suất hơn, trực tiếp trên CRM được không",
+  "ket_qua": "Làm được. Đã đối chiếu mã và đề xuất cách làm theo ba bước, chưa viết mã.",
+  "loai_vd": "cho",
+  "van_de": "Tốn tiền AI theo lượt, số liệu dự án được gửi ra ngoài cho Claude, và cần chốt Claude được tự làm tới đâu.",
+  "giai_phap": "Bước đầu chỉ hỏi và soạn sẵn, người bấm mới chạy. Dùng đúng quyền của người đang chat, có trần tiền mỗi ngày.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu mã, đề xuất",
+    "luc": "2026-12-29T07:24"
+   },
+   {
+    "ten": "Chủ dự án chốt cách làm",
+    "luc": ""
+   }
+  ]
  }
 ]
