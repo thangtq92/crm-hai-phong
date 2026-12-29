@@ -76,6 +76,8 @@ def go(db, i, het=False):
         for r in rows(db.execute(f"SELECT id,dt FROM {bang} b WHERE {CO.format(c='b.dt')}{'' if het else f' AND b.{mo}'}", (i,))):
             con = {k: c for k, v in json.loads(r['dt']).items() if (c := [n for n in v if n != i])}
             sua(db, bang, r['id'], dict(dt=json.dumps(con), updated=bay_gio()))
+    if het:
+        db.execute('UPDATE dv_abm SET dt_id=NULL WHERE dt_id=?', (i,))
 
 
 # ---------- Người phía khách cùng tham gia một hạng mục ----------

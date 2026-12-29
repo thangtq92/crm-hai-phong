@@ -3,8 +3,8 @@ ten: Quản trị dự án marketing
 hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: chien-dich, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js
+man: chien-dich, khach-muc-tieu, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -42,6 +42,25 @@ ly | Lý do | CRM so phần đã đạt với phần thời gian đã qua, rồi
 
 :::luu-y
 CRM không tự lấy số từ mạng xã hội hay website. Số nào chưa có thì để trống, đừng nhập số đoán.
+:::
+
+## Khách mục tiêu
+
+Danh sách những công ty cần thắng, ai quyết định ở đó, đã tiếp cận tới đâu và việc tiếp theo là gì. Ai vào được Chiến dịch thì vào được màn này. Nhân viên chỉ thấy khách mình phụ trách hoặc được giao tiếp cận.
+
+1. Bấm [[Thêm khách]], hoặc [[Nhập từ Excel]] để đưa cả danh sách vào. Xem trước rồi mới ghi, khách khớp theo cột mã nên nhập lại không bị trùng.
+2. Bấm tên khách, thêm người trong hội đồng mua hàng: ai quyết định, ai kỹ thuật, ai mua sắm. Không ghi số điện thoại hay email của họ.
+3. Bấm [[Chấm điểm]]. Năm tiêu chí cộng thành 100. Máy chỉ cộng, không tự đổi hạng.
+4. Bấm [[Tạo chuỗi 90 ngày]] để có năm bước tiếp cận mẫu, sửa lại cho hợp từng khách.
+5. Mỗi lần gặp, gọi hay gửi thư thì bấm [[Ghi tiếp cận]], ghi phản hồi và việc tiếp theo kèm ngày.
+6. Khách tiến thêm một bước thì bấm [[Đổi giai đoạn]]. Chuyển sang Thắng, Thua hoặc Tạm dừng phải ghi lý do.
+
+Hàng ô trên cùng chỉ chỗ cần làm: [[Việc quá hạn]], quá {{loi/crm/dv_abm_doc.py:LAU}} ngày chưa chạm, [[Thiếu người quyết định]], [[Chưa giao]]. Đổi giữa [[Bảng]], [[Theo giai đoạn]], [[Theo thị trường]], [[Phễu]] ở ô Cách xem.
+
+Hai tab bên cạnh để tra khi soạn thư: [[Thông điệp theo vai trò]] và [[Tiêu chuẩn theo thị trường]]. Trước buổi gặp, bấm [[Bản kế hoạch khách hàng]] để in một trang.
+
+:::luu-y
+Màn này chỉ dùng nội bộ, khách và đối tác không thấy ở cổng. Đừng gửi bản in ra ngoài.
 :::
 
 ## Lịch nội dung

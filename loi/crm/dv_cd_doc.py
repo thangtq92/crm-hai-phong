@@ -63,3 +63,4 @@ def bo(x):
     x.db.execute('UPDATE dv_hm SET cd_id=NULL WHERE cd_id=?', (c['id'],))
     x.db.execute('UPDATE dv_bai SET cd_id=NULL WHERE cd_id=?', (c['id'],))
     x.db.execute('UPDATE dv_rr SET cd_id=NULL WHERE cd_id=?', (c['id'],))
+    x.db.execute('UPDATE dv_abm SET cd_id=NULL WHERE cd_id=?', (c['id'],))

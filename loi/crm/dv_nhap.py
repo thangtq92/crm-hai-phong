@@ -19,14 +19,23 @@ from .dv_nhap_cot import DONG, LINK, LOAT, NGAY, TEN_BANG, la_link, muc
 from .dv_nhap_nguoi import tach_ten
 
 
+def cac_trang(raw):
+    """Từng trang tính có dữ liệu: [(số dòng trong tệp, [ô])]. CSV là một trang, số dòng tính theo dòng có chữ."""
+    if raw[:2] != b'PK':
+        yield list(enumerate(_bang_tep(raw), 1))
+        return
+    try:
+        for d in cac_bang_xlsx(raw):
+            yield [(n, [o.get(i, '') for i in range(max(o) + 1)]) for n, o in d]
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, ET.ParseError, zlib.error, lzma.LZMAError, struct.error, KeyError, IndexError, ValueError, EOFError, OSError, RuntimeError):
+        raise Loi('Tệp Excel bị hỏng hoặc có mật khẩu. Mở ra, lưu lại rồi thử lại') from None
+
+
 def _bang_tep(raw):
     """Các dòng [[ô]] của trang tính đầu tiên có dữ liệu."""
     if raw[:2] == b'PK':
-        try:
-            for d in cac_bang_xlsx(raw):
-                return [[o.get(i, '') for i in range(max(o) + 1)] for _, o in d]
-        except (zipfile.BadZipFile, zipfile.LargeZipFile, ET.ParseError, zlib.error, lzma.LZMAError, struct.error, KeyError, IndexError, ValueError, EOFError, OSError, RuntimeError):
-            raise Loi('Tệp Excel bị hỏng hoặc có mật khẩu. Mở ra, lưu lại rồi thử lại') from None
+        for d in cac_trang(raw):
+            return [r for _, r in d]
         raise Loi('Tệp không có dòng nào')
     try:
         s = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig')
