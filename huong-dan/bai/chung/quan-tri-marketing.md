@@ -3,8 +3,8 @@ ten: Quản trị dự án marketing
 hoi: Làm sao biết dự án marketing đang tốt hay chậm, chiến dịch nào không đạt, tuần này đăng bài gì?
 tom: Lên chiến dịch, lịch nội dung và chỉ số tháng ngay trong dự án Dịch vụ. Màn Tổng quan tự kết luận dự án tốt hay cần can thiệp, nói rõ vì sao và việc phải làm ngay.
 ai: quanly, giam_doc, truong_nhom, marketing
-man: chien-dich, khach-muc-tieu, lich-noi-dung, san-xuat, kpi, rui-ro, cuoc-hop
-tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js
+man: chien-dich, khach-muc-tieu, lich-noi-dung, kenh-lanh-dao, san-xuat, kpi, rui-ro, cuoc-hop
+tep: loi/crm/dv_ben_khach.py, loi/web/js/dv-mkt-chung.js, loi/crm/dv_mkt.py, loi/crm/dv_cd.py, loi/crm/dv_bai.py, loi/crm/dv_kpi.py, loi/crm/dv_rr.py, loi/crm/dv_suc.py, loi/crm/dv_ke_mau.py, loi/web/js/dv-tong-quan.js, loi/web/js/dv-chien-dich.js, loi/web/js/dv-noi-dung.js, loi/web/js/dv-bai.js, loi/web/js/dv-kpi.js, loi/web/js/dv-rui-ro.js, loi/web/js/dv-cuoc-hop.js, loi/web/js/dv-ke-mau.js, loi/crm/dv_sx.py, loi/crm/dv_sx_doc.py, loi/web/js/dv-san-xuat.js, loi/web/js/dv-sx-mot.js, loi/web/js/dv-loc-ky.js, loi/crm/dv_nh.py, loi/crm/dv_nh_tuan.py, loi/crm/dv_nh_doc.py, loi/web/js/dv-nh.js, loi/web/js/dv-nh-mot.js, loi/crm/dv_abm.py, loi/crm/dv_abm_cham.py, loi/crm/dv_abm_doc.py, loi/crm/dv_abm_nhap.py, loi/web/js/dv-abm.js, loi/web/js/dv-abm-mot.js, loi/web/js/dv-abm-tra.js
 tiep: chi-so-cac-ky, du-an-dich-vu, giao-viec-theo-muc-tieu
 ---
 Hạng mục cho biết việc nào xong. Nhưng làm marketing cho khách còn phải trả lời: chiến dịch có đạt không, tuần này đăng gì, chỉ số tháng có kịp không, chuyện gì có thể làm trễ. Các màn dưới đây nằm trong mọi dự án loại Dịch vụ.
@@ -87,6 +87,19 @@ chu | Nội dung | Có câu cấm trong Kho tri thức thì CRM báo ngay trên 
 :::
 
 CRM chỉ quản lý lịch, không tự đăng bài lên kênh nào.
+
+## Kênh LinkedIn lãnh đạo
+
+Mỗi trang công ty hoặc lãnh đạo có một hồ sơ kênh riêng: giọng điệu, điều không được đăng, số bài mỗi tuần, cơ cấu nội dung. Bài vẫn viết và duyệt ở Lịch nội dung, chỉ gắn thêm kênh.
+
+1. Bấm [[Thêm kênh]], điền hồ sơ, người viết, người duyệt. Tỷ lệ các tuyến nội dung cộng lại phải đủ 100%.
+2. Bấm [[Gửi chủ kênh duyệt]]. Chủ kênh đồng ý thì bấm [[Ghi chủ kênh đã duyệt]], ghi tên và bằng chứng. Sau này đổi dòng tiêu đề, giọng điệu hoặc điều không được đăng thì phải duyệt lại.
+3. Ở [[Ma trận tuần]], ghi trục chủ đề của tuần rồi ghi góc nhìn cho từng kênh. Bấm [[Tạo bài]] trong ô thì bài có sẵn kênh, người viết, người duyệt và ngày đăng theo lịch.
+4. Bài đăng xong thì vào [[Kết quả]], bấm [[Nhập số]]. Số nào chưa có thì để trống, đừng ghi 0.
+
+Tab [[Nhịp đăng]] đếm bài theo tuần trọn, từ Thứ Hai tới Chủ nhật, và so cơ cấu thật với cơ cấu đã khai. Kênh có dưới {{loi/crm/dv_nh_doc.py:DU_BAI}} bài đã gắn tuyến thì chưa so, vì ít bài quá tỷ lệ không nói lên gì.
+
+CRM không tự đăng lên LinkedIn và không tự lấy số về. Người phụ trách đăng tay, dán link bài và nhập số.
 
 ## Sản xuất nội dung
 

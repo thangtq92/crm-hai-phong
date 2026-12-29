@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS dv_cd(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, muc_
   tt INTEGER NOT NULL DEFAULT 0, ngan_sach INTEGER, da_chi INTEGER, ghi_chu TEXT NOT NULL DEFAULT '', boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_cd_kpi(id INTEGER PRIMARY KEY, cd_id INTEGER NOT NULL, ten TEXT NOT NULL, don_vi TEXT NOT NULL DEFAULT '', muc REAL, thuc REAL);
 CREATE TABLE IF NOT EXISTS dv_bai(id INTEGER PRIMARY KEY, ten TEXT NOT NULL, kenh TEXT NOT NULL, cd_id INTEGER, hm_id INTEGER, nd TEXT NOT NULL DEFAULT '', thiet_ke TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', ghi_chu TEXT NOT NULL DEFAULT '',
-  viet_id INTEGER, duyet_id INTEGER, ngay TEXT NOT NULL DEFAULT '', gio TEXT NOT NULL DEFAULT '', tt INTEGER NOT NULL DEFAULT 0, tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', dang_ngay TEXT NOT NULL DEFAULT '', goc_id INTEGER, dt TEXT NOT NULL DEFAULT '{}',
+  viet_id INTEGER, duyet_id INTEGER, ngay TEXT NOT NULL DEFAULT '', gio TEXT NOT NULL DEFAULT '', tt INTEGER NOT NULL DEFAULT 0, tra TEXT NOT NULL DEFAULT '', gui_luc TEXT NOT NULL DEFAULT '', dang_ngay TEXT NOT NULL DEFAULT '', goc_id INTEGER, dt TEXT NOT NULL DEFAULT '{}', nh_id INTEGER, tuyen_id INTEGER,
   boi INTEGER, created TEXT NOT NULL, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS dv_kpi(id INTEGER PRIMARY KEY, thang TEXT NOT NULL, ten TEXT NOT NULL, don_vi TEXT NOT NULL DEFAULT '', cach TEXT NOT NULL DEFAULT 'cong', nguoc INTEGER NOT NULL DEFAULT 0, muc REAL, nhap_id INTEGER, thu_tu INTEGER NOT NULL DEFAULT 0,
   boi INTEGER, updated TEXT NOT NULL, bo INTEGER NOT NULL DEFAULT 0, mau INTEGER NOT NULL DEFAULT 0);
@@ -162,8 +162,10 @@ def bo(x, loai):
 def nghi(db, cu, moi):
     """Người nghỉ: phần chưa xong chuyển cho người nhận, không có người nhận thì để trống."""
     luc = bay_gio()
-    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0')):
+    for bang, cot, dk in (('dv_cd', 'lam_id', 'tt<3'), ('dv_bai', 'viet_id', 'tt<5'), ('dv_rr', 'xl_id', 'tt<2'), ('dv_sx', 'lam_id', 'xong=0'), ('dv_sx', 'lam2_id', 'xong=0'), ('dv_sx', 'dang_id', 'xong=0'), ('dv_kpi', 'nhap_id', 'bo=0'), ('dv_yc', 'xl_id', 'tt<4'), ('dv_dk', 'lam_id', 'bo=0'), ('dv_hd', 'lam_id', 'bo=0'), ('dv_kenh', 'lam_id', 'bo=0'), ('dv_dich', 'lam_id', 'bo=0'), ('dv_ag', 'lam_id', 'bo=0'), ('dv_mc', 'giu_id', '1'), ('dv_sk', 'giu_id', 'bo=0'), ('dv_bh', 'doi_id', 'doi=0'), ('dv_nh', 'viet_id', 'bo=0'), ('dv_abm', 'lam_id', 'gd<5'), ('dv_abm_cham', 'lam_id', 'kh=1'), ('dv_abm_cham', 'tiep_lam_id', 'tiep_xong=0')):
         db.execute(f'UPDATE {bang} SET {cot}=?,updated=? WHERE {cot}=? AND {dk}', (moi, luc, cu))
     db.execute('UPDATE dv_bai SET duyet_id=NULL WHERE duyet_id=? AND tt<4', (cu,))
+    db.execute('UPDATE dv_nh SET duyet_id=NULL WHERE duyet_id IN(?,viet_id)', (cu,))
+    db.execute('UPDATE dv_nh SET chu_ten=COALESCE((SELECT name FROM users WHERE id=chu_id),chu_ten),chu_id=NULL WHERE chu_id=?', (cu,))
     db.execute('UPDATE dv_sx SET duyet_id=NULL WHERE xong=0 AND (duyet_id=? OR duyet_id IN(lam_id,lam2_id,dang_id))', (cu,))
     db.execute("DELETE FROM dv_ph WHERE loai IN('u','gs') AND ai=?", (cu,))

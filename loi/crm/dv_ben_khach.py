@@ -72,6 +72,7 @@ def chon(x):
 
 def go(db, i, het=False):
     """Người phía khách i không còn: gỡ khỏi bài, mục sản xuất chưa xong. het: gỡ cả ở việc đã xong, dùng khi xóa hẳn dòng vì mã có thể được dùng lại."""
+    db.execute('UPDATE dv_nh SET chu_ten=COALESCE((SELECT ten FROM dv_dt WHERE id=chu_dt),chu_ten),chu_dt=NULL WHERE chu_dt=?', (i,))  # chủ kênh lãnh đạo: giữ tên dạng chữ
     for bang, mo in DANG_MO:
         for r in rows(db.execute(f"SELECT id,dt FROM {bang} b WHERE {CO.format(c='b.dt')}{'' if het else f' AND b.{mo}'}", (i,))):
             con = {k: c for k, v in json.loads(r['dt']).items() if (c := [n for n in v if n != i])}

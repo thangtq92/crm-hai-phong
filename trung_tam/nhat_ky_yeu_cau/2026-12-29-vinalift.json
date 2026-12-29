@@ -373,5 +373,36 @@
   ],
   "ma": "viec/vinalift-thay-lark",
   "xong_luc": "2026-12-29T17:38"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-abm-linkedin",
+  "luc": "2026-12-29T17:43",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Dựng tính năng phát triển nghiệp vụ Marketing trên CRM cho mảng ABM và LinkedIn, bám tài liệu chiến lược và nghiệp vụ.",
+  "ket_qua": "Thêm màn Khách mục tiêu và màn Kênh LinkedIn lãnh đạo, nối với Chiến dịch và Lịch nội dung, có dữ liệu mẫu và hướng dẫn.",
+  "loai_vd": "cho",
+  "van_de": "Danh sách khách và hồ sơ kênh thật chưa nằm trong CRM, phải nạp sau khi bản lên.",
+  "giai_phap": "Đưa bản 4.8 lên rồi nhập danh sách từ tệp Excel, xem trước trước khi ghi.",
+  "tien_trinh": [
+   {
+    "ten": "Đối chiếu tài liệu, chốt thiết kế",
+    "luc": "2026-12-29T17:46"
+   },
+   {
+    "ten": "Lập trình hai màn",
+    "luc": "2026-12-29T18:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
  }
 ]
