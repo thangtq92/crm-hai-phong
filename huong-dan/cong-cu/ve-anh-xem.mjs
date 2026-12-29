@@ -22,7 +22,7 @@ const KIEU = {
   lich: m => Array.from({ length: 35 }, (_, i) => o(34 + i % 7 * 59, 94 + (i / 7 | 0) * 55, 49, 45, i === 17 ? '#f0b94a' : [3, 9, 10, 15, 22, 24, 30].includes(i) ? m : '#eef3fa', 10)).join(''),
 };
 const trang = (ma, [ten, mo, ic, kieu, mau]) => `<!doctype html><meta charset="utf-8"><style>
-*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",sans-serif;color:#fff;background:radial-gradient(900px 620px at 88% 30%,${mau}66,transparent 70%),linear-gradient(120deg,#0d2546,#1b3f78)}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;font-family:"Segoe UI",Inter,sans-serif;color:#fff;background:radial-gradient(900px 620px at 88% 30%,${mau}66,transparent 70%),linear-gradient(120deg,#0d2546,#1b3f78)}
 .chu{position:absolute;left:72px;top:64px;width:560px;height:502px;display:flex;flex-direction:column}.logo{height:66px;align-self:flex-start}
 .ic{width:92px;height:92px;border-radius:26px;background:${mau};display:grid;place-items:center;box-shadow:0 14px 34px #0005;margin-top:auto}.ic svg{width:48px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1{font-size:${ten.length > 20 ? 52 : 64}px;line-height:1.14;font-weight:700;margin:26px 0 16px;letter-spacing:-.5px;text-wrap:balance}p{font-size:28px;line-height:1.42;color:#d3e0f3;text-wrap:pretty}
@@ -32,8 +32,8 @@ h1{font-size:${ten.length > 20 ? 52 : 64}px;line-height:1.14;font-weight:700;mar
 
 const chon = process.argv.slice(2), ds = [['chung', [TEN, MO, 'khach', 'cot', '#2f7de1']], ...Object.entries(MAN)].filter(([k]) => !chon.length || chon.includes(k));
 for (const [k, v] of ds) if (!duongIcon(v[2])) throw new Error(`${k}: core.js không có biểu tượng ${v[2]}`);
-const EXE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(p => fs.existsSync(p)), CONG = () => fs.readFileSync(path.join(ho, 'DevToolsActivePort'), 'utf8').split('\n')[0];
-const ho = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-anh-xem-')), p = spawn(EXE, ['--headless=new', '--no-first-run', `--remote-debugging-port=0`, `--user-data-dir=${ho}`, 'about:blank'], { stdio: 'ignore' });
+const EXE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', '/opt/pw-browsers/chromium'].find(p => fs.existsSync(p)), CONG = () => fs.readFileSync(path.join(ho, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+const ho = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-anh-xem-')), p = spawn(EXE, ['--headless=new', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), '--no-first-run', `--remote-debugging-port=0`, `--user-data-dir=${ho}`, 'about:blank'], { stdio: 'ignore' });
 try {
   let t; for (let i = 0; i < 60 && !t; i++) { try { t = await (await fetch(`http://127.0.0.1:${CONG()}/json/new?about:blank`, { method: 'PUT' })).json(); } catch { await nghi(250); } }
   const ws = new WebSocket(t.webSocketDebuggerUrl), doi = {}; let id = 0; await new Promise(r => { ws.onopen = r; });

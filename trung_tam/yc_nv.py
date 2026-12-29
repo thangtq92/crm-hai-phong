@@ -8,11 +8,10 @@ import secrets
 import unicodedata
 
 from . import chan_don, goi_thue, nen, so_yeu_cau as S, trao_doi_anh, yc_anh as A, yc_bao, yc_duyet as Y
-from .nen import VAI, Loi, bay_gio, chuoi, ghi, hom_nay, nhat_ky, one, route, rows, so_nguyen
+from .nen import Loi, bay_gio, chuoi, ghi, hom_nay, nhat_ky, one, route, rows, so_nguyen
 
 TT = {'cho': 'Chờ duyệt', 'duyet': 'Đã duyệt', 'dang': 'Đang làm', 'xong': 'Đã xong', 'khong': 'Không làm'}
 MOI_NGAY, TIEU, MO, ANH = 10, 120, 1800, 5  # số yêu cầu một người gửi mỗi ngày, độ dài tiêu đề, mô tả, số ảnh
-MOI_NGUOI = tuple(VAI)  # mọi tài khoản nội bộ. Đối tác có cửa vào và sổ tài khoản riêng (cong_dt.py), người bị khóa không còn phiên
 # Lưu tạm với người gửi vẫn là chờ duyệt. Tham số: mã việc sổ ghi xong, mã việc sổ ghi đang làm
 _NHOM = """CASE WHEN m.tt IN('hang','gui') AND m.id IN(SELECT value FROM json_each(?)) THEN 'xong' WHEN m.tt='gui' OR m.tt='hang' AND m.id IN(SELECT value FROM json_each(?)) THEN 'dang'
  WHEN m.tt='hang' THEN 'duyet' WHEN m.tt='loai' THEN 'khong' ELSE 'cho' END"""
@@ -134,12 +133,13 @@ def bao_xong():
 
 
 # ---------- Đường gọi ----------
+# Không khai vai: mọi tài khoản nội bộ đang mở. Đối tác có cửa vào và sổ tài khoản riêng (cong_dt.py), người bị khóa không còn phiên
 def _quyen(x):
     if goi_thue.LA_KHACH:
         raise Loi('Không có chức năng này', 404)
 
 
-@route('GET', '/tt/api/so-yeu-cau/nv', vai=MOI_NGUOI)
+@route('GET', '/tt/api/so-yeu-cau/nv')
 def xem(x):
     """?cua=toi&loai=&tt=&trang=&moi= -> {ds, tong, dem, trang, moi, ten, con, muc}. Xem DOC.md."""
     _quyen(x)
@@ -150,7 +150,7 @@ def xem(x):
     return danh_sach(x.user['id'], cua, loai, tt, trang, moi)
 
 
-@route('POST', '/tt/api/so-yeu-cau/nv', vai=MOI_NGUOI)
+@route('POST', '/tt/api/so-yeu-cau/nv')
 def lam(x):
     """{viec:'gui', tieu, mo, loai, uu, anh:[[mã, rộng, cao]]} -> {id, ma}; {viec:'sua', id, ...như trên, bo:[id ảnh]} -> {id, ma}; {viec:'rut', id} -> {id}."""
     _quyen(x)
@@ -169,7 +169,7 @@ def lam(x):
     return sua(x.user['id'], i, kiem(b), bo)
 
 
-@route('GET', '/tt/api/so-yeu-cau/nv/anh', vai=MOI_NGUOI)
+@route('GET', '/tt/api/so-yeu-cau/nv/anh')
 def xem_anh(x):
     """?ma=&nho=1&tai=1: tệp ảnh trong yêu cầu của chính mình."""
     _quyen(x)
@@ -179,7 +179,7 @@ def xem_anh(x):
     return trao_doi_anh.dua(x, A.THU_MUC, ma)
 
 
-@route('POST', '/tt/api/so-yeu-cau/nv/anh', vai=MOI_NGUOI, raw=1_500_000)
+@route('POST', '/tt/api/so-yeu-cau/nv/anh', raw=1_500_000)
 def tai_anh(x):
     """Tải một ảnh lên, trả {ma}. ?nho=<mã>: bản nhỏ của ảnh đó. Ảnh chỉ thành của yêu cầu khi gửi kèm ở đường trên."""
     _quyen(x)

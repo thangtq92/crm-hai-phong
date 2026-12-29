@@ -79,7 +79,7 @@ with May(8749) as m:
     doi_tac.ck = f'dt{m.cong}=' + 'a' * 43
     kt('cookie cổng đối tác không mở được', [doi_tac.get(V)[0], gui(doi_tac)[0], doi_tac.get('/dt/api/so-yeu-cau/nv')[0]] in ([401, 401, 401], [401, 401, 404]))
     kt('bản của khách thuê không có phần này', V.startswith(goi_thue.CAM_API) and 'yeu-cau' in goi_thue.CAM_MAN)
-    kt('mọi đường của phần này đều khai quyền', all(set(v[1]) == set(Y.nen.VAI) and not v[3] for k, v in Y.nen.ROUTES.items() if k[1].startswith(V)) and sum(k[1].startswith(V) for k in Y.nen.ROUTES) == 4)
+    kt('mọi đường của phần này đều cần đăng nhập, không khai vai quản trị', all(not v[1] and not v[3] for k, v in Y.nen.ROUTES.items() if k[1].startswith(V)) and sum(k[1].startswith(V) for k in Y.nen.ROUTES) == 4)
 
     # ---------- Gửi ----------
     kt('dữ liệu sai bị từ chối', [gui(a, **k)[0] for k in ({'tieu': ''}, {'tieu': 'ab'}, {'tieu': 'x' * 121}, {'tieu': ['x']}, {'mo': 'x' * 1801}, {'mo': 5}, {'loai': 'la'}, {'loai': ''}, {'loai': []}, {'uu': 0}, {'uu': '1'}, {'uu': True},
