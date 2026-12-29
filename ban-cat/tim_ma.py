@@ -115,21 +115,27 @@ def chu_giua(tu, chu):
     return (' ' + phang(chu) + ' ').count(' ' + ' '.join(tu) + ' ')
 
 
-def theo_tep(t):
+def lien_quan(t):
+    """(nơi dùng, [(lối, đường, dòng)], bài kiểm) của một tệp mã."""
     ten, py = os.path.basename(t).rsplit('.', 1)[0], t.endswith('.py')
     chu = doc(t)
-    print(f'{t}: {mo_ta(chu)}\n{len(chu.splitlines())} dòng')
     nap = re.compile(rf'(?m)^\s*(?:from\s+[\w.]*\b{ten}\s+import\b|from\s+[\w.]+\s+import\s+[^#\n]*\b{ten}\b|import\s+[^#\n]*\b{ten}\b)') if py else re.compile(rf"['\"/]{re.escape(ten)}(?:\.js)?['\"]")
     cung = 'loi/' if t.startswith('loi/') else 'trung_tam/' if t.startswith('trung_tam/') else ''
     kiem = set(tep(KIEM))
     dung = [x for x in tep(MA) if x != t and x not in kiem and (not py or x.startswith((cung, 'du_an/')) or not cung) and nap.search(doc(x))]
     duong = [(m.group(1), m.group(2), i) for i, d in enumerate(chu.splitlines(), 1) if (m := DUONG.match(d))]
-    nhac = [d[1] for d in duong] or [None]
-    thu = [x for x in kiem if nap.search(doc(x)) or os.path.basename(x) in (ten + '.py', ten + '_kiem.py') or any(d and d in doc(x) for d in nhac)]
+    thu = [x for x in kiem if nap.search(doc(x)) or os.path.basename(x) in (ten + '.py', ten + '_kiem.py') or any(d[1] in doc(x) for d in duong)]
+    return dung, duong, sorted(thu)
+
+
+def theo_tep(t):
+    ten, chu = os.path.basename(t).rsplit('.', 1)[0], doc(t)
+    print(f'{t}: {mo_ta(chu)}\n{len(chu.splitlines())} dòng')
+    dung, duong, thu = lien_quan(t)
     in_ra('NƠI DÙNG TỆP NÀY, sửa thì phải thử cả đây', dung, 40)
     in_ra('API BÊN TRONG', [f'{a} {b}  dòng {i}' for a, b, i in duong], 40)
-    in_ra('BÀI KIỂM', sorted(thu), 20)
-    in_ra('TÀI LIỆU', [f'{x}:{i} {d}' for x in tep(TAI_LIEU) if x not in BO for i, d, nd in muc(x) if re.search(rf'\b{re.escape(ten)}\.(?:py|js)\b', d + nd) or any(a and a in nd for a in nhac)], 10)
+    in_ra('BÀI KIỂM', thu, 20)
+    in_ra('TÀI LIỆU', [f'{x}:{i} {d}' for x in tep(TAI_LIEU) if x not in BO for i, d, nd in muc(x) if re.search(rf'\b{re.escape(ten)}\.(?:py|js)\b', d + nd) or any(a[1] in nd for a in duong)], 10)
     in_ra('BÀI HƯỚNG DẪN', [x for x in tep(('huong-dan/bai/**/*.md',)) if t in doc(x)[:3000]], 10)
     if not dung:
         print('\nKhông thấy tệp nào nạp trực tiếp. Có thể được nạp theo tên lúc chạy: tìm thêm bằng git grep ' + ten)

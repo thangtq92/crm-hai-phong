@@ -31,6 +31,7 @@
 !/ban-cat/viec.py
 !/ban-cat/ai_lam.py
 !/ban-cat/tim_ma.py
+!/ban-cat/kiem_truoc.py
 !/ban-cat/kiem_linux.py
 !/ban-cat/kiem-viec.py
 !/ban-cat/chay_kiem.py
@@ -99,3 +100,4 @@ drive.json
 !/.claude/skills/
 /.claude/skills/*
 !/.claude/skills/lap-trinh-chuan/
+!/.claude/skills/kiem-truoc-khi-day/

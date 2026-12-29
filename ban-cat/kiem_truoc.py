@@ -1,0 +1,135 @@
+"""Kiểm trước khi đẩy: chạy đúng các bài liên quan tới phần vừa sửa, cộng các bài từng hay hỏng trên GitHub.
+  python3 -X utf8 -B ban-cat/kiem_truoc.py              chạy, thường 1 tới 4 phút
+  python3 -X utf8 -B ban-cat/kiem_truoc.py --liet-ke    chỉ xem sẽ chạy gì
+  thêm --tan-cong để chạy cả bộ thử tấn công (thêm khoảng 3 phút), nên dùng khi sửa quyền, đường mở, đường nhận tệp
+Mã thoát 0 là được đẩy lên GitHub, KHÔNG phải dấu đạt: tệp này không ghi dấu nào. Dấu đạt chỉ do GitHub đóng sau khi chạy đủ bộ."""
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import kiem_linux as K
+import tim_ma as M
+
+# Từng hỏng thật trên GitHub tháng 12/2026. Lỗi mới lọt tới GitHub thì thêm bài đó vào đây
+HAY_HONG_TT = {'ra_ma_kiem': 'ghép chữ vào câu lệnh dữ liệu', 'kiem_tra': 'gói tải đầu quá nặng, tệp màn chưa khai', 'xem_man_kiem': 'màn mới thiếu tên, ảnh', 'gio_nghi_kiem': 'loại chuông mới chưa xếp',
+               'suc_khoe_kiem': 'đường mới chưa có tên dễ hiểu', 'tro_ly_hoi_kiem': 'đổi yêu cầu giả', 'so_yeu_cau_kiem': 'dòng sổ thiếu cột', 'ghi_chu_ban_kiem': 'BAN-TIEP.md thiếu mục', 'phong_lap_trinh_kiem': 'tài liệu trỏ tới tệp không còn'}
+HAY_HONG_LOI = ('lop', 'ma_tran_quyen', 'mau_chung', 'goi_khach')
+NHIEU = 25  # liên quan nhiều hơn chừng này bài thì là phần dùng chung, chạy chọn lọc không còn ý nghĩa
+KHOA = re.compile(r'sk-(?:ant|proj|live)-[\w-]{16,}|\bEAA[A-Za-z0-9]{40,}|\bAIza[\w-]{30,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{30,}|\bxox[abp]-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY')
+
+
+def git(*a):
+    r = subprocess.run(['git', '-c', 'core.quotePath=false', *a], cwd=K.H, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if r.returncode:
+        sys.exit(f'DỪNG: git {a[0]}: {r.stderr.strip()[-300:]}')
+    return r.stdout
+
+
+def da_sua():
+    """Tệp khác với main trên GitHub, gồm cả phần chưa commit và tệp mới."""
+    goc = git('merge-base', 'HEAD', 'origin/main').strip()
+    them = git('ls-files', '--others', '--exclude-standard').splitlines()
+    dong = [d for d in git('diff', goc).splitlines() if d.startswith('+')]
+    for t in them:
+        with open(os.path.join(K.H, t), encoding='utf-8', errors='replace') as f:
+            dong += f.read().splitlines()
+    return sorted({*git('diff', '--name-only', goc).splitlines(), *them}), dong
+
+
+def chon(sua):
+    """(bài Trung tâm, nhóm lõi, các tệp dùng chung mà phải chạy trọn bộ)."""
+    co = [t for t in sua if os.path.isfile(os.path.join(K.H, t))]
+    ma, tt, loi, chung = any(t.startswith(('loi/', 'trung_tam/', 'du_an/')) for t in sua), set(), set(), []
+    for t in co:
+        if t.endswith(('.py', '.js')) and t.startswith(('loi/', 'trung_tam/', 'du_an/')):
+            la_kiem = '/kiem/' in t or t.endswith('kiem_tra.py')
+            thu = [t] if la_kiem else M.lien_quan(t)[2]
+            if len(thu) > NHIEU:
+                chung.append(t)
+                ten = os.path.basename(t).rsplit('.', 1)[0]
+                thu = [x for x in thu if os.path.basename(x) in (ten + '.py', ten + '_kiem.py')]
+            tt |= {x for x in thu if x.startswith('trung_tam/')}
+            loi |= {os.path.basename(x)[:-3] for x in thu if x.startswith('loi/kiem/')}
+    tt |= {f'trung_tam/{"" if x == "kiem_tra" else "kiem/"}{x}.py' for x in HAY_HONG_TT if ma or x in ('so_yeu_cau_kiem', 'ghi_chu_ban_kiem', 'phong_lap_trinh_kiem')}
+    if any(t.startswith(('loi/', 'du_an/')) for t in sua):
+        loi |= set(HAY_HONG_LOI)
+    return tt, loi, chung
+
+
+def nhanh(sua, dong):
+    """Các phép soi vài giây: khóa lọt vào mã, JavaScript sai cú pháp, bài hướng dẫn chưa soát. Trả danh sách lỗi."""
+    ra = []
+    if n := sum(bool(KHOA.search(d)) for d in dong):
+        ra.append(f'{n} dòng mới trông như khóa bí mật. Kho công khai: bỏ ra, và hủy khóa đó nếu là khóa thật. Khóa giả trong bài kiểm thì ghép từ hai mẩu chữ')
+    for t in sua:
+        if t.endswith('.js') and os.path.isfile(os.path.join(K.H, t)):
+            r = subprocess.run(['node', '--check', os.path.join(K.H, t)], capture_output=True, text=True)
+            if r.returncode:
+                ra.append(f'{t} sai cú pháp: ' + ' '.join(r.stderr.split())[:300])
+    r = subprocess.run([sys.executable, '-X', 'utf8', '-B', 'huong-dan/dung.py', 'soat'], cwd=K.H, capture_output=True, text=True, encoding='utf-8')
+    if r.returncode or 'không bài nào phải soát' not in r.stdout:
+        ra.append('Bài hướng dẫn phải soát lại: ' + (r.stdout + r.stderr).strip()[-600:])
+    return ra
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--liet-ke', dest='liet_ke', action='store_true')
+    p.add_argument('--tan-cong', dest='tan_cong', action='store_true')
+    a = p.parse_args()
+    git('fetch', '-q', 'origin', 'main')
+    os.environ.update(TZ='Asia/Ho_Chi_Minh', PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1')
+    os.environ.setdefault('TEMP', tempfile.gettempdir())
+    time.tzset()
+    sua, dong = da_sua()
+    if not sua:
+        print('Không khác gì main, không có gì để kiểm')
+        return 0
+    tt, loi, chung = chon(sua)
+    bo_qua = sorted(t for t in tt if t in K.BO_QUA)
+    ds = [(os.path.basename(t)[:-3], t, [], {}) for t in sorted(tt - set(bo_qua))]
+    nhom = sorted({x for ph in K.nhom_loi() for x in ph} & loi)
+    ds += [(f'lõi {ma}: {" ".join(nhom[i::2])}', 'loi/kiem_tra.py', nhom[i::2], {'KIEM_DU_AN': ma}) for ma in ('an-cung', 'msmile') for i in (0, 1) if nhom[i::2]]
+    if any(t.startswith('du_an/msmile/') for t in sua):
+        ds.append(('đường riêng msmile', 'du_an/msmile/kiem/kiem_luoi.py', [], {}))
+    print(f'{len(sua)} tệp khác main, chạy {len(ds)} bộ')
+    if git('rev-list', '--count', 'HEAD..origin/main').strip() != '0':
+        print('LƯU Ý: main có phần mới hơn, chạy git merge origin/main rồi kiểm lại')
+    for t in chung:
+        print(f'LƯU Ý: {t} là phần dùng chung, còn nhiều bài chưa chạy ở đây. Chạy thêm: python3 -X utf8 -B ban-cat/kiem_linux.py')
+    for t in bo_qua:
+        print(f'CHƯA CHẠY {t}: {K.BO_QUA[t]}')
+    if a.liet_ke:
+        for b in ds:
+            print(f'  {b[0]}')
+        return 0
+    bd, hong = time.time(), nhanh(sua, dong)
+    for x in hong:
+        print('HỎNG ' + x)
+
+    def lam(b):
+        r = K.chay(b)
+        print(f"  {'ĐẠT ' if r[1] else 'HỎNG'} {r[2]:4.0f} giây  {r[0]}" + ('' if r[1] else f': {r[3]}'), flush=True)
+        return r
+    with ThreadPoolExecutor(K.NHAN) as ex:
+        kq = list(ex.map(lam, [b for b in ds if b[1] not in K.MOT_MINH]))
+    kq += [lam(b) for b in ds if b[1] in K.MOT_MINH]
+    for r in kq:
+        if not r[1]:
+            K.in_hong(r[0], r[3], r[4])
+            hong.append(r[0])
+    if a.tan_cong and subprocess.run(['bash', 'ban-cat/ra-soat/chay-linux.sh', os.path.join(tempfile.mkdtemp(), 'scratchpad')], cwd=K.H).returncode:
+        hong.append('thử tấn công')
+    print(f'\n{time.time() - bd:.0f} giây. ' + ('CHƯA ĐẨY ĐƯỢC, sửa xong chạy lại: ' + '; '.join(x[:120] for x in hong) if hong else 'ĐẨY ĐƯỢC lên GitHub. Đây chưa phải dấu đạt, chờ GitHub kiểm đủ bộ rồi mới gộp.'))
+    return 1 if hong else 0
+
+
+if __name__ == '__main__':
+    if os.name == 'nt':
+        sys.exit('DỪNG: tệp này cho cloud và Linux. Trên Windows, viec.py gop đã chạy trọn bộ trước khi gộp')
+    sys.exit(main())
