@@ -33,6 +33,7 @@ with May(8758) as m:
     kt('mã dùng lại: việc cũ không gán cho mục mới', ('', 3, '', 'loai', 1, '1T08:30') in gon and ('tay:c', 3, '', 'hang', 1, '2T07:00') in gon, gon)
     kt('mục đã xóa hẳn vẫn còn lượt xóa', ('', 4, '', 'xoa', 1, '1T09:00') in gon, gon)
     kt('dấu trên mục mà nhật ký không có thì bù vào, không tên thì để trống', ('doc:b', 2, 'hang', 'gui', None, '0T12:00') in gon and ('doc:e', 5, '', 'loai', 1, '0T13:00') in gon and len(gon) == 9, gon)
+    kt('đọc được cả tên ngăn cũ và tên mới', L._doc_nhat_ky('Chờ gọi Claude: YC-7') == L._doc_nhat_ky('Chờ đội nhận: YC-7') == ('hang', [7]))
     kt('nhật ký bị cắt thì bỏ mã cuối', L._doc_nhat_ky(('Loại trừ: ' + ', '.join(f'YC-{i}' for i in range(1000, 1300)))[:1000])[1][-1] == 1000 + len(('Loại trừ: ' + ', '.join(f'YC-{i}' for i in range(1000, 1300)))[:1000].rsplit(',', 1)[0].split(',')) - 1)
 
     # ---------- Quyền ----------

@@ -1,7 +1,7 @@
 """Lộ trình phần mềm (màn #lo-trinh): cả hành trình làm CRM trên một màn, đã làm, đang làm, sắp làm. Không có bảng riêng, không ai phải nhập lại:
 - Đã làm: lịch sử Golive (golive.py), gom mười số bản một giai đoạn.
-- Đang làm: dòng Đang làm, Đang vướng, Chờ lên bản trong Sổ yêu cầu; việc đã gửi Claude ở Duyệt việc.
-- Sắp làm: việc đã duyệt chờ gọi, chờ duyệt, lưu tạm ở Duyệt việc; dòng Chờ bạn trong sổ chưa có ở Duyệt việc.
+- Đang làm: dòng Đang làm, Đang vướng, Chờ lên bản trong Sổ yêu cầu; việc đã giao đội ở Duyệt việc.
+- Sắp làm: việc đã duyệt chờ đội nhận, chờ duyệt, lưu tạm ở Duyệt việc; dòng Chờ bạn trong sổ chưa có ở Duyệt việc.
 Mảng tính năng đoán theo chữ trong câu (MANG). Chỉ người xem được Sổ yêu cầu mới xem được màn này."""
 import collections
 import functools
@@ -28,7 +28,7 @@ KHAC = 'khac'
 TEN = {k: t for k, t, _ in MANG} | {KHAC: 'Việc khác'}
 _DO = [(k, re.compile(rf'\b(?:{c})\b')) for k, _, c in MANG]
 # Trạng thái của việc chưa xong: (nhóm, câu hiện trên màn)
-DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã gửi Claude'}
+DANG = {'dang': 'Đang làm', 'vuong': 'Đang vướng', 'cho_len': 'Chờ lên bản', 'gui': 'Đã giao đội'}
 SAP = {'hang': 'Đã duyệt, chờ làm', 'moi': 'Chờ duyệt', 'cho_ban': 'Chờ bạn', 'tam': 'Để sau'}
 NHOM = ('xong', 'dang', 'sap')
 TOI_DA_MUC = 2000

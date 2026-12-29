@@ -53,7 +53,7 @@ def them(uid, hoi, uu, tt, dau='tay', tieu='', loai=''):
 
 
 def sua(uid, i, hoi, uu, tieu=None, loai=None):
-    """Đổi chữ của việc đã gửi Claude thì việc đó về lại hàng chờ, vì lệnh đã gửi mang câu cũ."""
+    """Đổi chữ của việc đã giao đội thì việc đó về lại hàng chờ, vì lệnh đã gửi mang câu cũ."""
     with ghi() as d:
         r = one(d.execute("SELECT id,khoa,nguon,hoi,tt,tieu,loai FROM yc_muc WHERE id=? AND tt<>'xoa'", (i,)))
         if not r:

@@ -20,6 +20,8 @@ Giao | Địa chỉ, phí giao, ngày hẹn
 
 Ở màn Đơn hàng, bấm [[Lên đơn]]. Phiếu mở ra, bên trái là khách, bên phải là hàng.
 
+Bấm mà chỉ hiện lời giải thích là dự án chưa bật đẩy đơn sang POS Cake. Lúc đó bạn lên đơn ở POS Cake, CRM tự lấy về sau ít phút. Muốn lên ngay ở CRM thì nhờ quản lý bật ở màn Đồng bộ POS.
+
 :::hinh don-len-khach Chọn khách bên trái, chọn hàng bên phải
 tim | Gõ số điện thoại hoặc tên | Khách đã có trong CRM thì hiện ngay để chọn.
 them | [[Thêm khách mới]] | Khách chưa có thì thêm ngay trên đơn, không phải thoát ra.

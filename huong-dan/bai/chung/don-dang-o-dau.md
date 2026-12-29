@@ -31,6 +31,11 @@ Xem cột [[Thu COD]], đó là số tiền còn phải thu khi giao.
 - Khách đã chuyển khoản hết: ghi [[Đã CK đủ]], không thu gì thêm.
 - Khách cọc trước: số lớn là tiền còn thu sau khi trừ cọc, dòng dưới ghi đã cọc bao nhiêu.
 - Ghi [[Chưa rõ]] là CRM chưa có số tiền. Hỏi lại trước khi báo khách, đừng hiểu là không phải thu.
+- Dòng nhỏ ghi Tổng là tiền cả đơn, chỉ hiện khi khác số phải thu. Bấm chữ Thu COD ở đầu cột để xếp đơn theo số phải thu.
+
+## Xử lý nhiều đơn một lần
+
+Tích ô vuông đầu dòng. Thanh nút hiện ngay trên bảng, thay chỗ hàng nút việc cần làm, và đứng yên khi cuộn. Trên điện thoại bấm [[Chọn]] trước, thanh nút nằm ở cuối màn. Xong thì bấm dấu x để bỏ chọn.
 
 ## Gọi đúng nhà mạng
 

@@ -136,7 +136,7 @@ def xem(x):
 
 @route('POST', '/tt/api/cau-truc/sua', vai=('chu',))
 def giao(x):
-    """{loai, muc, hoi, uu} -> {id, ma, khoa_doc: Claude trên cloud tự lấy được việc chưa}. Bấm giao là duyệt, việc vào ngăn Chờ gọi Claude."""
+    """{loai, muc, hoi, uu} -> {id, ma, khoa_doc: Claude trên cloud tự lấy được việc chưa}. Bấm giao là duyệt, việc vào ngăn Chờ đội nhận."""
     Y._quyen(x)
     loai, muc = _muc(x.body)
     d, _ = _co()
