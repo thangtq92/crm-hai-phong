@@ -102,7 +102,7 @@ a { color: var(--chinh); }
 #kq-tim button { display: flex; width: 100%; gap: 12px; align-items: center; padding: 8px 10px; border: 0; background: none; font: inherit; color: inherit; text-align: left; border-radius: var(--bo); cursor: pointer; }
 #kq-tim button:hover, #kq-tim button:focus-visible { background: var(--chinh-nhat); } #kq-tim .tt { margin-left: auto; } #kq-tim p { padding: 8px 10px; }
 .chip-mau { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 11px; border-radius: 13px; background: var(--vang-nhat); color: var(--vang); font-size: var(--chu-nho); font-weight: 600; text-decoration: none; white-space: nowrap; } .chip-mau .icon { width: 15px; height: 15px; } .chip-mau + #them-khach, .chip-mau ~ #them-khach { margin-left: 0; }
-.trang { padding: 22px 24px 48px; max-width: 1760px; }
+.trang { padding: 22px 24px 48px; max-width: 2560px; margin-inline: auto; }
 .duoi { display: none; }
 
 /* ---------- Đầu trang, thanh lọc ---------- */

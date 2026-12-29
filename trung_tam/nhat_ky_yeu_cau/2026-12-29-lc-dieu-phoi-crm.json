@@ -8,9 +8,9 @@
   "luc": "2026-12-29T23:28",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Mở điều phối trên CRM: đội tự nhận việc đã duyệt, màn Phòng 5D hiện tiến độ thật.",
-  "ket_qua": "Đội đang viết đường báo tiến độ có khóa riêng.",
+  "ket_qua": "Claude trên cloud báo được tiến độ về CRM bằng khóa riêng. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "gioi_han",
   "van_de": "Phiên đang dùng không chạy được theo lịch.",
   "giai_phap": "Đặt lịch mỗi giờ mở một phiên mới, đủ 24 giờ.",
@@ -21,7 +21,7 @@
    },
    {
     "ten": "Soát bảo mật",
-    "luc": ""
+    "luc": "2026-12-30T00:28"
    },
    {
     "ten": "Đưa lên",
@@ -40,9 +40,9 @@
   "luc": "2026-12-29T23:49",
   "kieu": "yeu_cau",
   "nhom": "sua_loi",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Phòng Lập Trình không giao được việc, sao không chạy thử giả lập chức năng.",
-  "ket_qua": "Bấm thử trên bản mẫu: nút Giao chỉ chép lệnh, việc bị ghi là Đội đang làm dù chưa ai nhận. Đang làm lại để bấm Giao là phiên Claude mở ra làm.",
+  "ket_qua": "Bấm Giao là CRM mở ngay phiên Claude cho đội. Mới thử với máy giả, lần giao thật đầu cần khóa của chủ dự án. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "loi",
   "van_de": "Nút giao chưa từng gọi được đội.",
   "giai_phap": "CRM gọi thẳng lịch chạy của Claude bằng khóa riêng, chỉ chuyển ngăn khi đã giao được.",
@@ -53,7 +53,7 @@
    },
    {
     "ten": "Làm lại nút giao",
-    "luc": ""
+    "luc": "2026-12-30T00:28"
    },
    {
     "ten": "Đưa lên",

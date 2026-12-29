@@ -8,9 +8,9 @@
   "luc": "2026-12-29T23:25",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Duyệt xong rồi đội Agent làm tiếp, không phải trưởng dự án tự làm. Lượt đầu gồm bảy việc giao diện đã duyệt.",
-  "ket_qua": "Đội đang làm bước hiểu yêu cầu và thiết kế.",
+  "ket_qua": "Bảy việc giao diện xong và đã soát chéo. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "gioi_han",
   "van_de": "Duyệt xong trên CRM chưa có gì tự chạy, vẫn phải chép lệnh.",
   "giai_phap": "Phiên trên cloud đọc thẳng ngăn đã duyệt rồi giao cho đội.",
@@ -21,11 +21,11 @@
    },
    {
     "ten": "Đội viết mã",
-    "luc": ""
+    "luc": "2026-12-30T00:28"
    },
    {
     "ten": "Soát chéo",
-    "luc": ""
+    "luc": "2026-12-30T00:28"
    },
    {
     "ten": "Đưa lên",

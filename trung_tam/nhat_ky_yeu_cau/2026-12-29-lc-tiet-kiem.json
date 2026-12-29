@@ -8,9 +8,9 @@
   "luc": "2026-12-29T23:52",
   "kieu": "yeu_cau",
   "nhom": "cong_cu",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Đội agent cần làm gì để hiệu quả hơn. Thêm một người luôn tối ưu token, điều phối, sắp việc hợp lý để tiết kiệm nhất.",
-  "ket_qua": "Đang thêm agent Điều phối và tiết kiệm, kèm lệnh đo token từng agent.",
+  "ket_qua": "Đội có agent Điều phối và tiết kiệm, có lệnh đo token từng agent. Chờ đưa lên trong bản 5.7.",
   "loai_vd": "gioi_han",
   "van_de": "Lượt đầu hai agent phân tích trùng nhau, agent làm lâu phải đọc lại nhiều.",
   "giai_phap": "Mỗi cỡ việc có trần agent và token, đo sau mỗi lượt.",
@@ -21,7 +21,7 @@
    },
    {
     "ten": "Thêm agent và lệnh đo",
-    "luc": ""
+    "luc": "2026-12-30T00:28"
    },
    {
     "ten": "Đưa lên",

@@ -32,6 +32,9 @@ def kiem(t):
     ok('thu gọn vẫn còn 64px', 'grid-template-columns: 64px' in _khoi(chung, '\n.khung.gon'))
     ok('Trung tâm chưa kéo được, giữ 224', 'rong-ben' not in _doc('trung_tam', 'web', 'js', 'khoi-dong.js'))
 
+    b = _khoi(chung, '\n.trang')
+    ok('màn rộng: nội dung không dồn về trái, lề hai bên bằng nhau', 'margin-inline: auto' in b and int((re.search(r'max-width: (\d+)px', b) or [0, 0])[1]) >= 2560, b)
+
     # ---- Tên dự án ----
     b = _khoi(chung, '.ben-dau .o-du-an b')
     ok('tên dự án không cắt giữa từ, chữ từ 13 tới 14,5px', 'overflow-wrap: normal' in b and 'anywhere' not in b and 'clamp(13px,' in b and '14.5px)' in b, b)

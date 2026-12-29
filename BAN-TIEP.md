@@ -22,6 +22,8 @@ Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra C
 - Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
 
 **Đã sửa lỗi**
+- Màn rộng hoặc thu nhỏ trình duyệt thì nội dung dồn về trái, bên phải hở một khoảng lớn. Nay lề hai bên bằng nhau ở mọi màn của cả năm dự án và Trung tâm.
+- Màn Kết nối tràn ngang khi cửa sổ hẹp.
 - Nút Giao việc cho đội chỉ chép lệnh mà vẫn ghi Đội đang làm dù chưa ai nhận.
 - Bấm Kiểm lại ở Sức khỏe hệ thống có thể treo hơn một phút khi máy đang bận, vì phải chờ đọc cả ổ đĩa. Giờ chờ tối đa 8 giây cho phần này, chưa xong thì hiện số lần trước và đo tiếp ngầm.
 - Nhãn của agent ngồi sát mép phải phòng 3D bị tràn ra ngoài.
@@ -34,6 +36,7 @@ Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra C
 - Cổng Claude Code của Trợ lý chuyên môn nhiều khả năng cũng bị cửa CRM từ chối khi gọi từ cloud. Cổng này gửi kết quả vào CRM nên chưa mở, chờ chủ dự án quyết.
 
 **Nguy cơ còn lại**
+- Phần chỉ dành cho người giao việc cho Claude cần siết thêm cách nhận tài khoản. Có từ trước bản này, chỉ liên quan tới vai Chủ hệ thống, chờ chủ dự án đồng ý vì là phần quyền.
 - Nút Giao mới thử với máy giả, chưa gọi Claude thật vì cần khóa của chủ dự án. Lần giao đầu nên chọn một việc nhỏ. Đường gọi này của Claude còn là bản thử nghiệm, có thể đổi.
 - Mỗi lần giao tính vào lượt dùng của gói Claude. Ai lấy được khóa giao việc thì chỉ mở được phiên của đúng lịch đó.
 - Đường báo tiến độ chưa thử qua máy chủ web thật. Ai lấy được Khóa báo tiến độ thì ghi được tiến độ giả, không đọc được dữ liệu.

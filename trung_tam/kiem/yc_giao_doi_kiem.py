@@ -129,7 +129,7 @@ with May(8761) as m:
         kt(f'lỗi {ten}: báo rõ, việc ở nguyên ngăn, gọi đúng một lần', ma == 400 and ngan(905) == 'hang' and len(LUOT) == n + 1, (ma, r))
     kt('mỗi lỗi một lý do dễ hiểu', all(w in cau[k] for k, w in {'401': 'Khóa sai', '404': 'Không còn lịch', '429': '25 phút', 'het': 'hết lượt dùng', '400': 'tạm dừng', '500': 'sự cố', '503': 'sự cố', 'chuyen': 'địa chỉ lạ'}.items()), cau)
     kt('không đi theo chuyển hướng', not any(x[0] == '/noi-khac' for x in LUOT))
-    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x'))):
+    for i, k in ((906, 'dut'), (907, 'la'), (908, (504, 'x')), (909, (524, 'x'))):
         KIEU['k'] = k
         ma, r = giao(i)
         KIEU['k'], n = 'tot', len(LUOT)
@@ -159,6 +159,23 @@ with May(8761) as m:
     os.environ['HP_NS_KIEM'] = ''
     kt('máy chạy thật luôn gọi Claude, không đổi được nơi gọi', M._goc() == M.MAY)
     os.environ['HP_NS_KIEM'] = '1'
+
+    # Phiên đã mở mà CRM không ghi được: vẫn đưa link và không gọi thêm phiên
+    goi, cu = [], {k: getattr(M, k) for k in ('_doc', 'doc_duoc', '_viec', '_goi', '_ghi_giao')}
+
+    def hong(*a):
+        raise sqlite3.OperationalError('database is locked')
+    M._doc, M.doc_duoc, M._viec, M._ghi_giao = lambda: {'x': 1}, lambda: True, lambda ids: [{'id': i} for i in ids], hong
+    M._goi = lambda d, chu: goi.append(chu) or 'https://claude.ai/code/session_thu123'
+    loi = []
+    for _ in range(2):
+        try:
+            M.giao(1, [990])
+        except M.Loi as e:
+            loi.append(e.msg)
+    for k, v in cu.items():
+        setattr(M, k, v)
+    kt('mở được phiên mà không ghi được: báo kèm link, bấm lại không mở thêm', len(loi) == 2 and len(goi) == 1 and all('session_thu123' in x for x in loi), (loi, goi))
 
     # ---------- Khóa không lộ, trần lượt, bỏ ----------
     KIEU['k'] = 'tot'

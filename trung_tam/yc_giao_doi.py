@@ -7,6 +7,7 @@ import http.client
 import json
 import os
 import re
+import sqlite3
 import threading
 import time
 import urllib.error
@@ -28,6 +29,8 @@ GIU = 300             # giây giữ chỗ việc chưa rõ đã giao được ch
 _khoa, _giu, _luot = threading.Lock(), {}, []  # _giu: {số việc: (hết giữ lúc, câu báo)}
 DANG = 'Việc này đang được giao, chờ một chút'
 CHUA_RO = 'Claude chưa trả lời rõ nên không biết phiên đã mở chưa. Việc vẫn ở Chờ đội nhận. Mở claude.ai/code xem đã có phiên mới chưa, chưa có thì 5 phút nữa giao lại'
+
+CHUA_GHI = 'Đội đã nhận việc nhưng CRM đang bận nên chưa ghi lại được. Đừng giao lần nữa. Phiên đang làm: '
 
 
 class ChuaRo(Exception):
@@ -120,7 +123,7 @@ def _goi(d, chu):
             pass
         cau, ma = _cau_loi(e.code, than, e.headers.get('Retry-After')), e.code
         e.close()
-        if ma in (408, 502, 504):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
+        if ma in (408, 502, 504, 520, 524):  # máy đứng giữa trả lời thay: lệnh có thể đã tới nơi
             raise ChuaRo from None
         raise Loi(cau) from None
     except urllib.error.URLError as e:  # chưa gửi xong lệnh
@@ -189,14 +192,23 @@ def giao(uid, ids):
         _tha(ids)
         raise
     # Từ đây phiên đã mở. Ghi hỏng thì vẫn còn giữ chỗ nên không gọi thêm phiên nữa
+    try:
+        _ghi_giao(uid, ids, ds, phien)
+    except sqlite3.Error:  # khóa ghi quá lâu: vẫn đưa link để người giao không mở thêm phiên
+        with _khoa:
+            _giu.update(dict.fromkeys(ids, (time.monotonic() + GIU, CHUA_GHI + phien)))
+        raise Loi(CHUA_GHI + phien, 409) from None
+    _tha(ids)
+    return {'so': len(ds), 'phien': phien}
+
+
+def _ghi_giao(uid, ids, ds, phien):
     luc, so = bay_gio(), json.dumps(ids)
     with ghi() as c:
         con = rows(c.execute("SELECT id,khoa,nguon,tt FROM yc_muc WHERE tt='hang' AND id IN(SELECT value FROM json_each(?))", (so,)))  # đổi ngăn trong lúc gọi thì theo người vừa đổi
         c.execute("UPDATE yc_muc SET tt='gui',gui=?,phien=? WHERE tt='hang' AND id IN(SELECT value FROM json_each(?))", (luc, phien, so))
         G.ghi_doi(c, con, 'gui', uid, luc)
         nhat_ky(uid, 'Sổ yêu cầu', 'Giao đội trên cloud: ' + ', '.join(Y.ma(r['id']) for r in ds))
-    _tha(ids)
-    return {'so': len(ds), 'phien': phien}
 
 
 # ---------- Đường gọi ----------
