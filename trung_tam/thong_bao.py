@@ -145,8 +145,6 @@ def nhan_duoc(u):
         kq.append('viec_duyet')
     if vai in ('chu', 'lanh_dao'):
         kq += ['mt_duyet'] + (['hoi_tham'] if hoi_tham.bat() else [])
-    if vai in ('chu', 'lanh_dao') and cai_dat_ht.lay().get('hoi_tham'):
-        kq.append('hoi_tham')
     if vai in ('chu', 'nhan_su', 'lanh_dao'):
         kq.append('gui_cham')
     if n and n['cham']:

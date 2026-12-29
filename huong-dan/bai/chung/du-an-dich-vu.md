@@ -145,7 +145,7 @@ chep | [[Chép báo cáo]] | Chép bản nội bộ. Bản gửi khách phải d
 
 ### Gửi báo cáo cho khách
 
-1. Mở tab gửi khách, bấm [[Soạn báo cáo]]. CRM lấy sẵn việc đã xong, bài đã đăng, chỉ số đã bật cho khách xem, việc đang chờ khách và việc sắp tới. Phần nào chưa có thì ghi là chưa có.
+1. Mở tab gửi khách, bấm [[Soạn báo cáo]]. CRM lấy sẵn việc đã xong, bài đã đăng, chỉ số đã bật cho khách xem, việc đang chờ khách và việc sắp tới. Phần nào chưa có thì ghi là chưa có. Chỉ số còn thiếu số của tuần đã qua thì ghi rõ là chưa đủ số các tuần.
 2. Bấm [[Sửa]] để thêm lời mở đầu, bớt hoặc viết lại từng dòng. Mục để trống thì không có trong bản gửi.
 3. Bấm [[Gửi duyệt]]. Người khác có quyền duyệt đọc lại rồi bấm [[Duyệt]], hoặc [[Trả sửa]] kèm lý do. Ai đã sửa bản này thì để người duyệt khác chưa sửa bấm. Mọi người duyệt đều đã sửa thì chỉ người sửa sau cùng không được duyệt.
 4. Duyệt xong mới có nút [[Chép báo cáo]] và [[Tải về]]. Bạn tự gửi qua Zalo hay email.
