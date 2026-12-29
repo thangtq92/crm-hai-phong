@@ -4,14 +4,15 @@ Object.assign(_i, { yc_lai: 'M20 11a8 8 0 1 0-2.300 6M20 4v7h-7', yc_cam: 'M12 3
 const YCD = '/tt/api/so-yeu-cau/duyet';
 const YCD_NGAN = { moi: ['dong_ho', 'cam'], hang: ['viec', 'xanh'], gui: ['len', 'troi'], xong: ['xong', 'la'], tam: ['kho', 'tim'], loai: ['yc_cam', 'do'] };
 const YCD_KHOA = { D: '/tt/api/so-yeu-cau/khoa', ten: 'Khóa đọc yêu cầu', mo: 'Cho Claude trên cloud tự lấy việc đã duyệt, khỏi chép lệnh', tao: 'Claude trên cloud đọc được các việc đã duyệt và ảnh kèm theo. Không đọc được gì khác và không sửa được gì.', bo: 'Claude trên cloud không tự lấy việc được nữa, bạn chép lệnh như trước.' };
+/* Lịch sử đổi ngăn: yc-lich-su.js */
 const YCD_NGUON = { doc: ['doc', 'chep', 'Tài liệu'], so: ['claude', 'nguoi', 'Chờ bạn trong sổ'], claude: ['tu_tim', 'tim', 'Claude đề xuất'], tay: ['claude', 'sua', 'Tự thêm'] };
 const YCD_NUT = {
   moi: [['hang', 'Duyệt', 'chinh'], ['tam', 'Lưu tạm'], ['loai', 'Loại trừ']], hang: [['moi', 'Bỏ duyệt'], ['tam', 'Lưu tạm'], ['loai', 'Loại trừ']],
   gui: [['hang', 'Đưa lại vào hàng'], ['loai', 'Loại trừ']], tam: [['hang', 'Duyệt', 'chinh'], ['loai', 'Loại trừ']], loai: [['moi', 'Lấy lại']], xong: [],
 };
 const YCD_TRONG = { moi: 'Không có yêu cầu nào chờ duyệt', hang: 'Chưa có việc nào trong hàng', gui: 'Chưa gửi việc nào cho Claude', xong: 'Chưa có việc nào xong', tam: 'Chưa lưu tạm việc nào', loai: 'Chưa loại trừ việc nào' };
-const ycTab = (dang, cho) => html`<div class="tab yc-tab">${[['so', 'Lịch sử'], ['duyet', 'Duyệt việc']].map(([k, t]) => html`<button type="button" data-yc-tab="${k}" aria-pressed="${String(k === dang)}">${t}${k === 'duyet' && cho ? html` <b class="yc-dem">${fmt.so(cho)}</b>` : ''}</button>`)}</div>`;
-const ycGanTab = el => on(el, 'click', '[data-yc-tab]', b => App.diToi('so-yeu-cau', b.dataset.ycTab === 'duyet' ? { tab: 'duyet' } : {}));
+const ycTab = (dang, cho) => html`<div class="tab yc-tab">${[['so', 'Lịch sử'], ['duyet', 'Duyệt việc'], ['ls-duyet', 'Lịch sử duyệt']].map(([k, t]) => html`<button type="button" data-yc-tab="${k}" aria-pressed="${String(k === dang)}">${t}${k === 'duyet' && cho ? html` <b class="yc-dem">${fmt.so(cho)}</b>` : ''}</button>`)}</div>`;
+const ycGanTab = el => on(el, 'click', '[data-yc-tab]', b => App.diToi('so-yeu-cau', b.dataset.ycTab === 'so' ? {} : { tab: b.dataset.ycTab }));
 const ycDuyet = async (el, q) => {
   const trang = +q.trang || 1, d = await api.get(YCD, q.ma ? { ma: q.ma } : { tt: YCD_NGAN[q.ngan] ? q.ngan : 'moi', trang, moi: soDong() }), { tt } = d;
   if (!d.ds.length && d.tong && trang > 1) return App.diToi('so-yeu-cau', { tab: 'duyet', ngan: tt });

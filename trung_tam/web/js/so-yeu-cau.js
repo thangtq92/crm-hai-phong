@@ -17,6 +17,7 @@ App.page('so-yeu-cau', {
   ten: 'Sổ yêu cầu', icon: 'chep',
   async render(el, q) {
     if (q.tab === 'duyet') return ycDuyet(el, q);
+    if (q.tab === 'ls-duyet') return ycLichSu(el, q);
     const [k, tu, den] = ky.doc(q, 'het'), trang = +q.trang || 1, loc = { tu, den, kieu: q.kieu, nguon: q.nguon, tt: q.tt, nhom: q.nhom, loai_vd: q.loai_vd, tim: q.tim, ma: q.ma };
     const [d, dy] = await Promise.all([api.get('/tt/api/so-yeu-cau', { ...loc, trang, moi: soDong() }), api.get('/tt/api/so-yeu-cau/duyet', { moi: 1 })]), { tk, ten } = d;
     const di = them => App.diToi('so-yeu-cau', Object.fromEntries(Object.entries({ ...q, trang: '', ma: '', ...them }).filter(([, v]) => v)));
