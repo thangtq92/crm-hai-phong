@@ -1,29 +1,44 @@
-# 5.6: Gương mặt tươi cười và kiến thức cho đội 9 agent, gom Sổ yêu cầu, Lộ trình, Cấu trúc mã vào Phòng Lập Trình 5D
+# 5.7: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
 
-Cần hỏi: có, bản này cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026
+Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026
 
 **Cập nhật**
-- Trưởng dự án và 9 agent có gương mặt riêng, luôn tươi cười, mỗi người một kiểu tóc, màu nền theo bước và đồ nghề theo việc. Gương mặt hiện ở phòng 3D, thẻ của agent, bảng việc, thẻ Đầu vào và hàng Gặp cả đội.
+- Phòng Lập Trình và Sổ yêu cầu: bấm Giao là CRM mở ngay một phiên Claude trên cloud cho đội, kèm link để xem. Chỉ gửi mã việc. Mở được phiên thì việc mới chuyển ngăn, lỗi thì việc ở nguyên chỗ và báo rõ lý do. Chép lệnh vẫn còn, việc mới chép nằm riêng ở ngăn Đã chép lệnh.
+- Tên ngăn ở Duyệt việc nói đúng việc hơn: Chờ đội nhận, Đã giao đội.
+- Claude trên cloud báo tiến độ về Phòng Claude và Phòng Lập Trình bằng Khóa báo tiến độ. Khóa này chỉ ghi được tiến độ, không đọc và không sửa gì khác.
+- Đội có thêm agent thứ 10, Điều phối và tiết kiệm. Trong kho mã có lệnh chia việc: gộp yêu cầu trùng, gộp việc cùng chỗ, việc gấp trước; và lệnh đo token từng agent.
+- Menu trái kéo rộng được từ 200 tới 320 điểm ảnh, bấm đúp là về như cũ, mỗi dự án nhớ riêng. Tên dự án nằm gọn một dòng.
+- Đơn hàng: nút Lên đơn đứng trước Ẩn biểu đồ. Dự án chưa bật đẩy đơn thì bấm vào có lời giải thích. Cột Thu COD gọn lại, các cột cách đều hơn. Tích chọn đơn thì thanh xử lý hiện ngay trên bảng, bảng không nhảy.
+- Tên khách và nhân viên in đậm như nhau ở các màn.
+- Trưởng dự án và các agent có gương mặt riêng, luôn tươi cười, mỗi người một kiểu tóc, màu nền theo bước và đồ nghề theo việc. Gương mặt hiện ở phòng 3D, thẻ của agent, bảng việc, thẻ Đầu vào và hàng Gặp cả đội.
 - Phần kiểm tự động chia ra nhiều máy hơn, và đội agent có lệnh kiểm trước khi đẩy mã. Phần này nằm trong kho mã, trên CRM chỉ đổi vài dòng mô tả việc của agent ở Phòng Lập Trình.
 - Đội 9 agent có bộ kiến thức lập trình chung, bản đồ mã theo nghiệp vụ và lệnh tra cứu mã, bài kiểm, chuyện cũ. Phần này nằm trong kho mã, không đổi màn nào của CRM.
 - Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Menu gọn lại còn một dòng, đường dẫn cũ của từng màn vẫn mở đúng. Cấu trúc mã không còn nằm trong Sức khỏe hệ thống.
-- Thẻ Đầu vào gom việc chưa xong của cả ba nơi, gợi ý agent nào làm, cỡ việc, phần mã liên quan, và nhắc việc nào phải hỏi trước khi đưa lên. Bấm một lần để chép lệnh giao cho cả đội.
-- Màn mới Phòng Lập Trình trong nhóm Hệ thống, chỉ người giao việc cho Claude thấy. Phòng 3D chia theo năm bước và hai cổng duyệt, 9 agent ngồi đúng phòng của mình, bấm vào từng người để xem nhận gì, trả gì, thế nào là xong.
+- Thẻ Đầu vào gom việc chưa xong của cả ba nơi, gợi ý agent nào làm, cỡ việc, phần mã liên quan, và nhắc việc nào phải hỏi trước khi đưa lên.
+- Màn mới Phòng Lập Trình trong nhóm Hệ thống, chỉ người giao việc cho Claude thấy. Phòng 3D chia theo năm bước và hai cổng duyệt, các agent ngồi đúng phòng của mình, bấm vào từng người để xem nhận gì, trả gì, thế nào là xong.
 - Xem được số thật lúc này, hoặc xem mô phỏng một việc mẫu đi hết năm bước. Bên dưới có chỗ đang kẹt và cách gỡ, số 7 ngày qua, bảng việc của từng agent.
 - Phiên Claude trên cloud có Khóa đọc yêu cầu thì đọc được việc đã duyệt, có Khóa xem từ xa thì đọc được Sổ lỗi và số đo máy chủ, kể cả khi CRM đang chặn máy quét và truy cập từ nước ngoài.
 - Kho mã có thêm đội 9 agent phát triển phần mềm và lệnh giao việc cho cả đội.
 - Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
 
 **Đã sửa lỗi**
+- Nút Giao việc cho đội chỉ chép lệnh mà vẫn ghi Đội đang làm dù chưa ai nhận.
 - Bấm Kiểm lại ở Sức khỏe hệ thống có thể treo hơn một phút khi máy đang bận, vì phải chờ đọc cả ổ đĩa. Giờ chờ tối đa 8 giây cho phần này, chưa xong thì hiện số lần trước và đo tiếp ngầm.
 - Nhãn của agent ngồi sát mép phải phòng 3D bị tràn ra ngoài.
 - Khóa đọc yêu cầu tạo rồi mà Claude trên cloud vẫn bị cửa CRM từ chối.
 
 **Lỗi phát hiện, chưa sửa**
-- Phòng Lập Trình chỉ hiện agent đang làm thật khi Claude báo tiến độ về. Đường báo này cửa CRM vẫn chặn với Claude trên cloud, vì chủ dự án mới duyệt lối chỉ đọc. Chưa báo thì màn mở mô phỏng và ghi rõ là việc mẫu; hai cổng duyệt và Golive vẫn là số thật.
+- Ngăn Đội đang làm ở thẻ Đầu vào còn gộp cả việc chờ đưa lên và việc đang vướng, và màn chưa tự cập nhật. Làm ở bản sau.
+- Vài màn còn tên người chưa đậm: Hồ sơ khách, Phòng Media, Marketing, Tiến trình, Nhật ký.
+- Menu thu hẹp còn 200 thì ba mục dài ở MSmile bị cắt đuôi. Cửa sổ rộng 861 tới 1280 mà kéo menu 320 thì nhãn biểu đồ đơn bị cắt.
 - Cổng Claude Code của Trợ lý chuyên môn nhiều khả năng cũng bị cửa CRM từ chối khi gọi từ cloud. Cổng này gửi kết quả vào CRM nên chưa mở, chờ chủ dự án quyết.
 
 **Nguy cơ còn lại**
+- Nút Giao mới thử với máy giả, chưa gọi Claude thật vì cần khóa của chủ dự án. Lần giao đầu nên chọn một việc nhỏ. Đường gọi này của Claude còn là bản thử nghiệm, có thể đổi.
+- Mỗi lần giao tính vào lượt dùng của gói Claude. Ai lấy được khóa giao việc thì chỉ mở được phiên của đúng lịch đó.
+- Đường báo tiến độ chưa thử qua máy chủ web thật. Ai lấy được Khóa báo tiến độ thì ghi được tiến độ giả, không đọc được dữ liệu.
+- Người lạ gửi yêu cầu nhỏ rồi im thì giữ được một luồng của máy chủ khoảng 30 giây, có từ trước bản này.
+- Gợi ý mua kèm trong form lên đơn nay tải khi cần. Mạng rớt đúng lúc đó thì có báo lỗi tải, đơn vẫn lên được.
 - Đội gợi ý đoán theo chữ trong câu nên có thể lệch. Trưởng dự án xem lại trước khi làm.
 - Ai lấy được khóa thì đọc được việc đã duyệt kèm ảnh, hoặc Sổ lỗi kèm số đo máy chủ, từ bất cứ đâu, nhưng không sửa được gì. Nghi lộ thì bấm Đổi khóa hoặc Bỏ khóa, khóa cũ hỏng ngay.
 - Chữ và số trong ảnh không che được, nên xem ảnh trước khi duyệt việc.
