@@ -15,15 +15,15 @@
   App.page('chien-dich', {
     ten: 'Chiến dịch', icon: 'loa',
     async render(el, q) {
-      const L = { q: '', tt: q.tt || 'mo', kenh: '', trang: 1, moi_trang: 12 }; let d;
+      const L = { q: '', tt: q.tt || 'mo', kenh: '', tg: DvKy.doc('chien-dich', q), trang: 1, moi_trang: 12 }; let d;
       ve(el, html`<div class="dau"><div><h1>Chiến dịch</h1></div>${App.co('hm_giao') ? html`<div class="nhom-nut"><button type="button" class="nut" data-mau>${icon('chep')}Dùng mẫu</button><button type="button" class="nut chinh" data-them>${icon('them')}Thêm chiến dịch</button></div>` : ''}</div>
-        <div data-o></div><div data-tien></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm chiến dịch" aria-label="Tìm chiến dịch" enterkeyhint="search">${chon('kenh', Object.entries(Mk.KENH).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả kênh', nhan: 'Kênh' })}</div><div data-ds></div>`);
+        <div data-o></div><div data-tien></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm chiến dịch" aria-label="Tìm chiến dịch" enterkeyhint="search">${DvKy.o('chien-dich', L.tg)}${chon('kenh', Object.entries(Mk.KENH).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả kênh', nhan: 'Kênh' })}</div>${DvKy.dong('chien-dich')}<div data-ds></div>`);
       const noi = $('[data-ds]', el);
       const tai = async () => {
-        d = await App.nap(noi, () => api.get('/api/dv/cd', L)); const s = d.so, t = d.tien;
+        d = await App.nap(noi, () => api.get('/api/dv/cd', L)); const s = d.so, t = d.tien; DvKy.cap(el, 'chien-dich', L.tg, 'thời gian chạy');
         ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: L.tt, nhan: 'Trạng thái', ds: [{ khoa: 'mo', ten: 'Còn mở', so: s.tat_ca - s.het, icon: 'dich', mau: 'xanh' }, { khoa: 1, ten: 'Đang chạy', so: s.chay, icon: 'len', mau: 'la' }, { khoa: 0, ten: 'Chuẩn bị', so: s.chuan_bi, icon: 'dong_ho', mau: 'cam' }, { khoa: 2, ten: 'Tạm dừng', so: s.dung, icon: 'khoa', mau: 'xam' }, { khoa: 3, ten: 'Kết thúc', so: s.het, icon: 'xong', mau: 'tim' }] }));
         ve($('[data-tien]', el), t && (t.ngan_sach || t.da_chi) ? html`<section class="tm-the mk-ns"><div><small>Ngân sách các chiến dịch còn mở</small><b class="so">${t.ngan_sach ? fmt.tien(t.ngan_sach) : 'Chưa nhập'}</b></div><div><small>Đã chi</small><b class="so">${t.da_chi ? fmt.tien(t.da_chi) : 'Chưa nhập'}</b></div><div class="mk-ns-thanh">${t.ngan_sach ? html`<small><span>Đã dùng ${fmt.pt(t.da_chi || 0, t.ngan_sach)}</span>${t.chua_nhap ? html`<span>${t.chua_nhap} chiến dịch chưa nhập ngân sách</span>` : ''}</small>${Mk.thanh((t.da_chi || 0) / t.ngan_sach * 100, (t.da_chi || 0) > t.ngan_sach ? 'do' : 'la')}` : ''}</div></section>` : '');
-        const loc = L.q || L.kenh || L.tt !== 'mo';
+        const loc = L.q || L.kenh || L.tg || L.tt !== 'mo';
         ve(noi, d.ds.length ? html`${d.tong > 12 ? phanTrang({ ...d, coTrang: [12, 24, 48] }) : ''}<div class="mk-luoi">${d.ds.map(the)}</div>` : trong(loc ? 'Không có chiến dịch nào khớp' : 'Chưa có chiến dịch nào', loc ? 'Đổi hoặc bỏ bớt bộ lọc.' : App.co('hm_giao') ? 'Thêm chiến dịch, hoặc bấm Dùng mẫu để lấy kế hoạch có sẵn.' : 'Khi bạn phụ trách chiến dịch hoặc có bài trong đó, chiến dịch hiện ở đây.'));
       };
       Mk.ganLoc(el, L, Mk.taiBao(el, noi, tai));

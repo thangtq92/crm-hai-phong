@@ -1,5 +1,5 @@
 """API giai đoạn, hạng mục, duyệt của dự án Dịch vụ. Luật nằm ở dich_vu.py. Xem GIAO-KEO.md mục 9."""
-from . import dich_vu as dv, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_mkt, dv_suc, dv_trao_doi, dv_vai
+from . import dich_vu as dv, dv_cung_lam, dv_danh_muc, dv_duyet_cap, dv_ht, dv_ket_qua, dv_loc_ky, dv_mkt, dv_suc, dv_trao_doi, dv_vai
 from .core import Loi, chen, chuoi, doc_int, doc_ngay, hom_nay, nhat_ky, one, route, rows, sua
 
 MAN = ('dashboard', 'ke-hoach', 'cho-duyet')
@@ -43,7 +43,10 @@ def tong(x):
                                    'sap_ds': lay("h.tt=0 AND h.han>=?", (nay,)), 'nguoi': lam, 'xem_het': x.co('xem_het')}
 
 
-def _dk(x):
+TG_COT = {'han': 'h.han', 'gui': "CASE WHEN h.tt=2 AND h.duyet_luc<>'' THEN h.duyet_luc ELSE h.gui_luc END"}
+
+
+def _dk_goc(x):
     """(điều kiện, tham số) theo ô tìm, giai đoạn, loại, người làm, mức ưu tiên. Chưa gồm trạng thái."""
     dk, a = dv.pham_vi(x)
     q, dks = x.q, [dk]
@@ -83,9 +86,24 @@ def _dk(x):
     return ' AND '.join(dks), a
 
 
+def _dk(x):
+    """Như _dk_goc, thêm lọc thời gian ?tg= theo hạn; ?tg_cot=gui thì theo ngày gửi duyệt (đang chờ khách thì là ngày gửi khách)."""
+    (dk, a), cot = _dk_goc(x), dv_mkt.doc_chon(x.q.get('tg_cot') or 'han', TG_COT, 'Cột ngày')
+    k, ak = dv_loc_ky.loc(x.q, TG_COT[cot])
+    return dk + k, a + ak
+
+
+def _ngoai_ky(x):
+    """Số việc chưa xong, chưa có hạn, bị lọc thời gian bỏ ra ngoài. Chỉ gửi khi đang lọc theo hạn."""
+    if not x.q.get('tg') or x.q.get('tg_cot') == 'gui':
+        return {}
+    dk, a = _dk_goc(x)
+    return {'ngoai_ky': x.db.execute(f"SELECT COUNT(*) FROM dv_hm h LEFT JOIN dv_gd g ON g.id=h.gd_id AND g.bo=0 WHERE {dk} AND h.tt<3 AND h.han=''", a).fetchone()[0]}
+
+
 @route('GET', '/api/dv/hm', quyen=MAN)
 def ds(x):
-    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|hoan|khong_han|khach_tre &lam=<id>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &xep=han|uu|moi|cho &trang= &moi_trang=
+    """?q= &gd= &tt=0..3|chua|dang|mo|tre|cho|vuong|hoan|khong_han|khach_tre &lam=<id>|k<mã người phía khách>|toi|ngoai|chua &nhom= &uu= &cd= &ben=hp|khach &dk=<điều khoản>|0 &tg=<kỳ, xem dv_loc_ky> &tg_cot=han|gui &xep=han|uu|moi|cho &trang= &moi_trang=
     &gom=1: xếp theo giai đoạn, kèm gom [{id, ten, tong, xong, tre}] từng giai đoạn; &gap=3,0: các giai đoạn đang thu gọn, không trả dòng (0 là chưa xếp).
     &gom=nguoi|ben|nhom|dk|cha: gom theo người làm, bên làm, loại, điều khoản; mỗi dòng có gk là khóa nhóm của nó."""
     q, (truoc, a) = x.q, _dk(x)
@@ -113,7 +131,7 @@ def ds(x):
             a += gap
     n = x.db.execute(f'SELECT COUNT(*) {TU} WHERE {truoc} AND {loc}', a).fetchone()[0]
     d = rows(x.db.execute(f"{cot} WHERE {truoc} AND {loc} ORDER BY {xep} LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi)))
-    return ({'gom': gom} if gom is not None else {}) | {'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND id IN(SELECT cd_id FROM dv_hm WHERE bo=0) ORDER BY ten LIMIT 100')) if x.co('xem_het') else [], 'dt': dv_ht.ds_dt(x.db) if x.co('xem_het') else [], 'dk': dv_ht.ds_dk(x.db, True) if x.co('hop-dong') else [], 'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
+    return ({'gom': gom} if gom is not None else {}) | _ngoai_ky(x) | {'cd': rows(x.db.execute('SELECT id,ten FROM dv_cd WHERE bo=0 AND id IN(SELECT cd_id FROM dv_hm WHERE bo=0) ORDER BY ten LIMIT 100')) if x.co('xem_het') else [], 'dt': dv_ht.ds_dt(x.db) if x.co('xem_het') else [], 'dk': dv_ht.ds_dk(x.db, True) if x.co('hop-dong') else [], 'ds': nut(x, d), 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'gd': rows(x.db.execute('SELECT id,ten,tu,den FROM dv_gd WHERE bo=0 ORDER BY thu_tu,id')),
             'nhom': [r[0] for r in x.db.execute("SELECT DISTINCT nhom FROM dv_hm WHERE bo=0 AND nhom<>'' ORDER BY nhom LIMIT 60")]}
 
 

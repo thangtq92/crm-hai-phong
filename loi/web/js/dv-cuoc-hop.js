@@ -9,14 +9,14 @@
     ${h.nd ? html`<details><summary>Biên bản</summary><p class="xuong">${h.nd}</p></details>` : ''}</div></article>`; };
   App.page('cuoc-hop', {
     ten: 'Cuộc họp', icon: 'nguoi', quyen: ['xem_het'],
-    async render(el) {
-      const L = { q: '', trang: 1, moi_trang: 10 }; let d;
-      ve(el, html`<div class="dau"><h1>Cuộc họp</h1>${App.co('hm_giao') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-them>${icon('them')}Ghi biên bản</button></div>` : ''}</div><div data-o></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm cuộc họp" aria-label="Tìm" enterkeyhint="search"></div><div data-ds></div>`);
+    async render(el, q) {
+      const L = { q: '', tg: DvKy.doc('cuoc-hop', q), trang: 1, moi_trang: 10 }; let d;
+      ve(el, html`<div class="dau"><h1>Cuộc họp</h1>${App.co('hm_giao') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-them>${icon('them')}Ghi biên bản</button></div>` : ''}</div><div data-o></div><div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm cuộc họp" aria-label="Tìm" enterkeyhint="search">${DvKy.o('cuoc-hop', L.tg)}</div>${DvKy.dong('cuoc-hop')}<div data-ds></div>`);
       const noi = $('[data-ds]', el), tim = b => d.ds.find(h => h.id === +b);
       const tai = async () => {
-        d = await App.nap(noi, () => api.get('/api/dv/hop', L)); const s = d.so;
+        d = await App.nap(noi, () => api.get('/api/dv/hop', L)); const s = d.so; DvKy.cap(el, 'cuoc-hop', L.tg, 'ngày họp');
         ve($('[data-o]', el), s.tat_ca ? Tam.nhom({ nhan: 'Cuộc họp', ds: [{ ten: 'Cuộc họp', so: s.tat_ca, icon: 'nguoi', mau: 'xanh', phu: `${s.thang} trong tháng này` }, { ten: 'Việc sau họp', so: s.viec, icon: 'viec', mau: 'tim', phu: `${s.viec - s.viec_mo} đã xong` }, { ten: 'Còn mở', so: s.viec_mo, icon: 'dong_ho', mau: s.viec_mo ? 'cam' : 'xam', phu: 'chưa xong' }, { ten: 'Trễ hạn', so: s.viec_tre, icon: 'canh', mau: s.viec_tre ? 'do' : 'xam', phu: s.viec_tre ? 'cần thúc' : 'không có' }] }) : '');
-        ve(noi, d.ds.length ? html`${d.tong > 10 ? phanTrang({ ...d, coTrang: [10, 20, 50] }) : ''}<div class="mk-hops">${d.ds.map(h => the(h, d.sua))}</div>` : trong(L.q ? 'Không có cuộc họp nào khớp' : 'Chưa có biên bản nào', L.q ? '' : 'Ghi điều đã quyết và việc phải làm, việc sẽ vào thẳng Kế hoạch.'));
+        ve(noi, d.ds.length ? html`${d.tong > 10 ? phanTrang({ ...d, coTrang: [10, 20, 50] }) : ''}<div class="mk-hops">${d.ds.map(h => the(h, d.sua))}</div>` : trong(L.q || L.tg ? 'Không có cuộc họp nào khớp' : 'Chưa có biên bản nào', L.q || L.tg ? '' : 'Ghi điều đã quyết và việc phải làm, việc sẽ vào thẳng Kế hoạch.'));
       };
       Mk.ganLoc(el, L, tai);
       on(el, 'click', '[data-them]', () => sua());

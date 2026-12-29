@@ -9,11 +9,11 @@
     async render(el, q) {
       if (q.tab === 'bh') return DvBh.man(el, q, tab);
       if (q.tab === 'kt') return DvKt.man(el, q, tab);
-      const loai = MUC[q.tab] ? q.tab : 'tl'; let L = { q: '', tt: '', trang: 1 }, moi = soDong(), d;
+      const loai = MUC[q.tab] ? q.tab : 'tl'; let L = { q: '', tt: '', tg: DvKy.doc('tri-' + loai, q), trang: 1 }, moi = soDong(), d;
       ve(el, html`<div class="dau"><h1>Kho tri thức</h1><div class="nhom-nut">${loai === 'tl' && App.duocVao('san-xuat') ? html`<a class="nut" href="#san-xuat?loai=tu_lieu">${icon('kho')}Tư liệu dự án</a>` : ''}${App.co('tri_sua') ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm ${MUC[loai][1]}</button>` : ''}</div></div>
         <div class="tab gach" role="group" aria-label="Phần" data-tab></div>
         ${loai === 'cam' ? html`<form class="tm-the dv-soi" data-soi><h3>${icon('tim')}<span>Soi trước khi gửi khách</span></h3><textarea name="nd" rows="4" maxlength="20000" placeholder="Dán bài viết, kịch bản, email vào đây" aria-label="Đoạn chữ cần soi"></textarea><div><button class="nut chinh">Soi câu cấm</button><span data-kq role="status"></span></div></form>` : ''}
-        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm trong ${MUC[loai][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${loai === 'so' ? chon('tt', Object.entries(TT).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả tình trạng', nhan: 'Tình trạng' }) : ''}</div><div class="bang the" data-bang></div>`);
+        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm trong ${MUC[loai][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${DvKy.o('tri-' + loai, L.tg)}${loai === 'so' ? chon('tt', Object.entries(TT).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả tình trạng', nhan: 'Tình trạng' }) : ''}</div>${DvKy.dong('tri-' + loai)}<div class="bang the" data-bang></div>`);
       const bang = $('[data-bang]', el), sua1 = r => d.sua ? html`<td class="goc-the phai-chu"><button type="button" class="nut-icon" data-viec="${r.id}" aria-label="Thao tác với ${r.ten}">${icon('ba_cham')}</button></td>` : '';
       const HANG = {
         tl: [['Tài liệu', 'Ghi chú', 'Cập nhật'], r => html`<td class="dau-the"><a href="${r.nguon}" target="_blank" rel="noopener noreferrer"><b>${r.ten}</b></a></td><td data-nhan="Ghi chú" class="xuong">${r.nd || html`<span class="mo">Không có</span>`}</td>`],
@@ -21,13 +21,14 @@
         cam: [['Không được viết', 'Viết thay bằng', 'Cập nhật'], r => html`<td class="dau-the"><b>${r.ten}</b></td><td data-nhan="Viết thay bằng" class="xuong">${r.nd || html`<span class="mo">Chưa gợi ý</span>`}</td>`],
       }[loai];
       const tai = async () => {
-        d = await App.nap(bang, () => api.get('/api/dv/tri', { loai, ...L, moi_trang: moi }));
+        d = await App.nap(bang, () => api.get('/api/dv/tri', { loai, ...L, moi_trang: moi })); DvKy.cap(el, 'tri-' + loai, L.tg, 'ngày cập nhật');
         ve($('[data-tab]', el), html`${tab(loai, d.so)}`);
         ve(bang, html`${phanTrang(d)}${d.ds.length ? html`<table><thead><tr>${HANG[0].map(t => html`<th>${t}</th>`)}${d.sua ? html`<th><span class="an-chu">Thao tác</span></th>` : ''}</tr></thead><tbody>${d.ds.map(r => html`<tr>${HANG[1](r)}<td data-nhan="Cập nhật">${fmt.ngay(r.updated)}</td>${sua1(r)}</tr>`)}</tbody></table>`
-          : trong(L.q || L.tt ? 'Không có mục nào khớp' : `Chưa có ${MUC[loai][1]} nào`, L.q || L.tt ? '' : { tl: 'Gắn link tài liệu gốc để cả đội dùng chung một bản.', so: 'Ghi số được phép dùng và nguồn, để không ai viết sai số của khách.', cam: 'Ghi những câu khách không cho viết. Ô soi ở trên dùng danh sách này.' }[loai])}`);
+          : trong(L.q || L.tt || L.tg ? 'Không có mục nào khớp' : `Chưa có ${MUC[loai][1]} nào`, L.q || L.tt || L.tg ? '' : { tl: 'Gắn link tài liệu gốc để cả đội dùng chung một bản.', so: 'Ghi số được phép dùng và nguồn, để không ai viết sai số của khách.', cam: 'Ghi những câu khách không cho viết. Ô soi ở trên dùng danh sách này.' }[loai])}`);
       };
       on(el, 'click', '[data-phan]', b => App.diToi('tri-thuc', { tab: b.dataset.phan }));
       on(el, 'input', '[name=q]', tre(() => { L.q = $('[name=q]', el).value.trim(); L.trang = 1; tai(); }));
+      on(el, 'change', '[name=tg]', s => { L.tg = s.value; L.trang = 1; tai(); });
       on(el, 'change', '[name=tt]', s => { L.tt = s.value; L.trang = 1; tai(); });
       on(el, 'click', '.phan-trang [data-trang]', b => { L.trang = +b.dataset.trang; tai(); });
       on(el, 'change', '.phan-trang [name=moi]', s => { moi = +s.value; L.trang = 1; tai(); });

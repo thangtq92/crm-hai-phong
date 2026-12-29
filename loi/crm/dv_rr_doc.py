@@ -1,15 +1,17 @@
 """Các câu đọc của rủi ro, vấn đề, cuộc họp. Gọi từ api_dv_rr.py."""
-from . import dv_mkt as M
+from . import dv_loc_ky, dv_mkt as M
 from . import dv_rr as rr
 from .core import chuoi, doc_int, hom_nay, one, rows
 
 
 def ds(x):
-    """?q= &loai=rr|vd &tt=0..2|mo|cao|tre &kha= &anh= &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, cao, tre, xong, rr, vd}, o {"kha-anh": số rủi ro đang mở}}"""
+    """?q= &loai=rr|vd &tt=0..2|mo|cao|tre &kha= &anh= &tg=<kỳ, theo hạn xử lý> &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, cao, tre, xong, rr, vd}, o {"kha-anh": số rủi ro đang mở}}"""
     q, (dk, a) = x.q, rr.pham_vi(x)
     if t := chuoi(q.get('q'), 80):
         dk += ' AND instr(bo_dau(r.ten),bo_dau(?))>0'
         a.append(t)
+    k, ak = dv_loc_ky.loc(q, 'r.han')
+    dk, a = dk + k, a + ak
     nay = hom_nay()
     so = one(x.db.execute(f"""SELECT COALESCE(SUM(r.tt<2),0) mo, COALESCE(SUM(r.tt<2 AND {rr.DIEM}>=?),0) cao, COALESCE(SUM(r.tt<2 AND r.han<>'' AND r.han<?),0) tre, COALESCE(SUM(r.tt=2),0) xong,
         COALESCE(SUM(r.tt<2 AND r.loai='rr'),0) rr, COALESCE(SUM(r.tt<2 AND r.loai='vd'),0) vd FROM dv_rr r WHERE {dk}""", (rr.CAO, nay, *a)))
@@ -48,8 +50,9 @@ def mot(x):
 
 
 def hop(x):
-    """?q= &trang= &moi_trang= → {ds [{..., viec []}], tong, trang, moi, so {tat_ca, thang, viec, viec_mo}}"""
-    q, dk, a = x.q, 'bo=0', []
+    """?q= &tg=<kỳ, theo ngày họp> &trang= &moi_trang= → {ds [{..., viec []}], tong, trang, moi, so {tat_ca, thang, viec, viec_mo}}"""
+    q, (k, ak) = x.q, dv_loc_ky.loc(x.q, 'ngay')
+    dk, a = 'bo=0' + k, [*ak]
     if t := chuoi(q.get('q'), 80):
         dk += ' AND (instr(bo_dau(ten),bo_dau(?))>0 OR instr(bo_dau(nd),bo_dau(?))>0 OR instr(bo_dau(quyet),bo_dau(?))>0)'
         a += [t] * 3
@@ -59,6 +62,6 @@ def hop(x):
     v = rr.viec_cua(x.db, [h['id'] for h in d]) if d else {}
     for h in d:
         h['viec'] = v.get(h['id'], [])
-    so = one(x.db.execute('SELECT COUNT(*) tat_ca, COALESCE(SUM(ngay>=?),0) thang FROM dv_hop WHERE bo=0', (hom_nay()[:7] + '-01',)))
-    so |= one(x.db.execute("SELECT COUNT(*) viec, COALESCE(SUM(tt<3),0) viec_mo, COALESCE(SUM(tt<2 AND ben='hp' AND han<>'' AND han<?),0) viec_tre FROM dv_hm WHERE bo=0 AND hop_id IS NOT NULL", (hom_nay(),)))
+    so = one(x.db.execute('SELECT COUNT(*) tat_ca, COALESCE(SUM(ngay>=?),0) thang FROM dv_hop WHERE bo=0' + k, (hom_nay()[:7] + '-01', *ak)))
+    so |= one(x.db.execute(f"SELECT COUNT(*) viec, COALESCE(SUM(tt<3),0) viec_mo, COALESCE(SUM(tt<2 AND ben='hp' AND han<>'' AND han<?),0) viec_tre FROM dv_hm WHERE bo=0 AND hop_id IS NOT NULL{f' AND hop_id IN(SELECT id FROM dv_hop WHERE bo=0{k})' if k else ''}", (hom_nay(), *ak)))
     return {'ds': d, 'tong': n, 'trang': trang, 'moi': moi, 'so': so, 'sua': x.co('hm_giao')}

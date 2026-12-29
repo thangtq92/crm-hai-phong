@@ -1,5 +1,5 @@
 """Các câu đọc của màn Hợp đồng: cây hợp đồng, điều khoản đang hiệu lực, bảng cam kết từng kỳ, đợt thanh toán. Gọi từ api_dv_hd.py."""
-from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_mkt as M, dv_thu, dv_vuot
+from . import dv_hd as D, dv_hd_ky as K, dv_ht as H, dv_loc_ky, dv_mkt as M, dv_thu, dv_vuot
 from .core import Loi, bo_dau, chuoi, cong_ngay, doc_int, hom_nay, one, rows
 
 KY_XEM = 13  # số kỳ hiện trong ngăn chi tiết của một điều khoản
@@ -86,7 +86,10 @@ def _tinh_trang(db, ds, theo):
 
 def ds_dk(x):
     tat, theo, _ = K.tat(x.db)
-    ds, thu, loc = _loc_dk(x, tat), _tinh_trang(x.db, tat, theo), x.q.get('loc') or ''
+    ky, ds = dv_loc_ky.doc(x.q), _loc_dk(x, tat)
+    if ky:  # ?tg=: theo hạn của điều khoản
+        ds = [d for d in ds if ky[0] <= d['han'] <= ky[1]]
+    thu, loc = _tinh_trang(x.db, tat, theo), x.q.get('loc') or ''
     if loc and loc not in LOC:
         raise Loi('Bộ lọc không hợp lệ')
     so = {k: sum(map(f, ds)) for k, f in thu.items()} | {'tat_ca': len(ds)}
@@ -176,6 +179,8 @@ def ds_dot(x):
     KHOA = {'': '1', 'mo': "d.xong=''", 'qua': "d.xong='' AND d.han<>'' AND d.han<:nay", 'sap': "d.xong='' AND d.han>=:nay AND d.han<=:sap", 'xong': "d.xong<>''", 'chua_nhac': dv_thu.CHUA_NHAC}
     M.doc_chon(loc, KHOA, 'Bộ lọc')
     tu, a = 'FROM dv_dot d JOIN dv_hd h ON h.id=d.hd_id AND h.bo=0 WHERE d.bo=0 AND (:hd=0 OR h.id=:hd OR h.cha_id=:hd)', dict(nay=nay, sap=cong_ngay(nay, D.MUC_NHAC[1]), hd=hd)
+    if ky := dv_loc_ky.doc(q):  # ?tg=: theo hạn thanh toán
+        tu, a = tu + ' AND d.han>=:k1 AND d.han<=:k2', a | dict(k1=ky[0], k2=ky[1])
     so = one(x.db.execute('SELECT ' + ','.join(f'COALESCE(SUM({dk}),0) so_{k or "tat_ca"},COALESCE(SUM(CASE WHEN {dk} THEN d.tien END),0) tien_{k or "tat_ca"}' for k, dk in KHOA.items()) + f',COALESCE(SUM(d.tien IS NULL),0) chua_nhap {tu}', a))
     moi, trang = M.trang(q)
     d = rows(x.db.execute(f"SELECT d.id,d.hd_id,d.ten,d.tien,d.han,d.can,d.xong,d.updated,h.ten hd_ten,h.so hd_so,h.loai hd_loai,COALESCE(h.cha_id,h.id) goc_id {tu} AND {KHOA[loc]} ORDER BY d.xong<>'',d.han='',d.han,d.id LIMIT :moi OFFSET :bo", a | dict(moi=moi, bo=(trang - 1) * moi)))

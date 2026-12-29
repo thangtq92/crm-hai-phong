@@ -1,5 +1,5 @@
 """Các câu đọc của yêu cầu khách gửi. Gọi từ api_dv_yc.py. Luật ở dv_yc.py."""
-from . import dich_vu as dv, dv_ht, dv_ma_tran, dv_mkt as M, dv_yc as yc
+from . import dv_loc_ky, dich_vu as dv, dv_ht, dv_ma_tran, dv_mkt as M, dv_yc as yc
 from .core import Loi, chuoi, doc_int, hom_nay, one, rows
 
 COT = 'SELECT y.id,y.ten,y.nhom,y.mong,y.hen,y.uu,y.dt_id,t.ten dt,y.xl_id,y.boi,y.tt,y.pham_vi,y.dk_id,y.hm_id,y.tra_loi,y.tra_han,y.tra_luc,y.created,y.updated'
@@ -27,7 +27,7 @@ def _tron(x, ds):
 
 
 def ds(x):
-    """?q= &tt=''|mo|tra|qua|1..4|khep|ngoai|khong_dk|bao|hen &nhom= &dt= &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, tra, qua, hoi, nhan, bao, ngoai, khep}, nhom []}"""
+    """?q= &tt=''|mo|tra|qua|1..4|khep|ngoai|khong_dk|bao|hen &nhom= &dt= &tg=<kỳ, theo ngày hẹn> &trang= &moi_trang= → {ds, tong, trang, moi, so {mo, tra, qua, hoi, nhan, bao, ngoai, khep}, nhom []}"""
     q, nay, (dk, a) = x.q, hom_nay(), yc.pham_vi(x)
     if t := chuoi(q.get('q'), 80):
         dk += ' AND (instr(bo_dau(y.ten),bo_dau(?))>0 OR instr(bo_dau(y.nd),bo_dau(?))>0)'
@@ -38,6 +38,8 @@ def ds(x):
     if q.get('dt'):
         dk += ' AND y.dt_id=?'
         a.append(doc_int(q['dt'], 'Người gửi'))
+    k, ak = dv_loc_ky.loc(q, 'y.hen')
+    dk, a = dk + k, a + ak
     so = one(x.db.execute(f"""SELECT COALESCE(SUM(y.tt<3),0) mo,COALESCE(SUM(y.tt=0),0) tra,COALESCE(SUM({QUA}),0) qua,COALESCE(SUM(y.tt=1),0) hoi,COALESCE(SUM(y.tt=2),0) nhan,COALESCE(SUM({LOC['bao'][0]}),0) bao,
         COALESCE(SUM({LAM_THEM}),0) ngoai,COALESCE(SUM(y.tt>2),0) khep FROM dv_yc y WHERE {dk}""", (nay, *a)))
     loc = LOC.get(q.get('tt') or '')

@@ -1,5 +1,5 @@
 """API quản lý dự án Dịch vụ: bảng việc, dòng thời gian, đội ngũ, báo cáo tuần, giao hàng loạt. Luật ở dv_quan_ly.py."""
-from . import api_dich_vu as A, dv_quan_ly as ql, dv_suc, dv_vai
+from . import api_dich_vu as A, dv_loc_ky, dv_quan_ly as ql, dv_suc, dv_vai
 from .core import doc_int, hom_nay, route, rows
 
 COT = (('chua', "h.tt=0 AND h.lam_id IS NULL AND h.lam_ngoai=''"), ('lam', "h.tt=0 AND (h.lam_id IS NOT NULL OR h.lam_ngoai<>'')"), ('hp', 'h.tt=1'), ('khach', 'h.tt=2'), ('xong', 'h.tt=3'))
@@ -38,7 +38,8 @@ def lich_viec(x):
 
 @route('GET', '/api/dv/doi-ngu', quyen='xem_het')
 def doi_ngu(x):
-    return ql.doi_ngu(x.db, doc_int(x.q.get('ngay') or 30, 'Số ngày', 7, 366))
+    """?ngay=7..366, hoặc ?tg=<kỳ>: đếm các hạng mục có hạn trong kỳ. Mức quá tải, 7 ngày tới và Chờ họ duyệt luôn tính theo hôm nay."""
+    return ql.doi_ngu(x.db, doc_int(x.q.get('ngay') or 30, 'Số ngày', 7, 366), dv_loc_ky.doc(x.q))
 
 
 @route('GET', '/api/dv/tuan', quyen='xem_het')

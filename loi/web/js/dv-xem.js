@@ -27,8 +27,9 @@ const DvXem = (() => {
   };
 
   /* ---------- Dòng thời gian ---------- */
-  const tg = (el, d) => {
+  const tg = (el, d, { loc } = {}) => {
     co = d.ds;
+    if (!d.ds.length && loc?.tg) return ve(el, trong('Không có hạng mục nào tới hạn trong kỳ này', 'Đổi kỳ hoặc bấm Xem mọi lúc.'));
     if (!d.ds.length) return ve(el, trong('Chưa có hạng mục nào có hạn', 'Đặt hạn cho hạng mục thì mới vẽ được dòng thời gian.', html`<a class="nut" href="#ke-hoach?tt=khong_han">Xem ${d.khong_han} hạng mục chưa có hạn</a>`));
     const nay = homNay(), dau = h => h.tu && h.tu < h.han ? h.tu : h.han, ngay = [...d.ds.flatMap(h => [dau(h), h.han]), nay].sort(), tu = congNgay(ngay[0], -3), n = Math.max(28, soNgay(tu, congNgay(ngay.at(-1), 7))), vt = s => (soNgay(tu, s) / n * 100).toFixed(2) + '%';
     const buoc = n > 200 ? 0 : n > 70 ? 14 : 7, moc = []; /* 0: mỗi tháng một mốc */

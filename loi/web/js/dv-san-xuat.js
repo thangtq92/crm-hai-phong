@@ -18,12 +18,12 @@ const Sx = (() => {
     ten: 'Sản xuất nội dung', tenMenu: 'Sản xuất', icon: 'sua', quyen: ['lich-noi-dung'],
     async render(el, q) {
       const cac = await Sx.nap(), co = m => cac.some(l => l.ma === m);
-      const L = { loai: co(q.loai) ? q.loai : co(nho.lay('sx-loai')) ? nho.lay('sx-loai') : cac[0].ma, q: '', nganh: '', ai: q.ai || '', tt: q.tt || '', trang: 1, moi_trang: soDong() };
+      const L = { loai: co(q.loai) ? q.loai : co(nho.lay('sx-loai')) ? nho.lay('sx-loai') : cac[0].ma, q: '', nganh: '', ai: q.ai || '', tg: DvKy.doc('san-xuat', q), tt: q.tt || '', trang: 1, moi_trang: soDong() };
       const coNganh = () => Sx.mot(L.loai).cot.some(c => c.khoa === 'nganh'), xemNho = () => { const k = nho.lay('sx-xem'); return k === 'ds' || k === 'nganh' && coNganh() ? k : 'bang'; }, gap = new Set();
       let xem = q.tt ? 'ds' : xemNho(), d, luot = 0;
       ve(el, html`<div class="dau"><h1>Sản xuất nội dung</h1><div class="nhom-nut">${App.co('hm_giao') ? html`<button type="button" class="nut" data-nhap>${icon('len')}Nhập bảng cũ</button>` : ''}${App.co('ghi') ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm mới</button>` : ''}</div></div>
         <div class="tab gach sx-loai" role="group" aria-label="Loại nội dung">${cac.map(l => html`<button type="button" data-loai="${l.ma}" aria-pressed="${String(l.ma === L.loai)}">${l.ten}${l.mo ? html` <small class="so">${l.mo}</small>` : ''}</button>`)}</div><div class="dv-tt-dau" data-o></div>
-        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên, từ khóa" aria-label="Tìm" enterkeyhint="search">${App.co('xem_het') ? chon('ai', [['toi', 'Phần của tôi'], ...Mk.dsNguoi()], L.ai, { rong: 'Tất cả mọi người', nhan: 'Người làm' }) : ''}${chon('nganh', [], '', { rong: 'Tất cả ngành', nhan: 'Ngành' })}${chon('xem', XEM, xem, { nhan: 'Cách xem' })}</div><div data-noi></div>`);
+        <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm tên, từ khóa" aria-label="Tìm" enterkeyhint="search">${DvKy.o('san-xuat', L.tg)}${App.co('xem_het') ? chon('ai', [['toi', 'Phần của tôi'], ...Mk.dsNguoi()], L.ai, { rong: 'Tất cả mọi người', nhan: 'Người làm' }) : ''}${chon('nganh', [], '', { rong: 'Tất cả ngành', nhan: 'Ngành' })}${chon('xem', XEM, xem, { nhan: 'Cách xem' })}</div>${DvKy.dong('san-xuat')}<div data-noi></div>`);
       const noi = $('[data-noi]', el), loai = () => Sx.mot(L.loai), tim = id => (xem === 'bang' ? Object.values(d.cot).flatMap(c => c.ds) : xem === 'nganh' ? d.gom.flatMap(g => g.ds) : d.ds).find(s => s.id === id);
       const ngay = s => s.xong ? fmt.ngay(s.xong_ngay) : s.han ? html`<span class="${s.tre ? 'qua-han' : ''}">${fmt.ngay(s.han)}<small>${hanChu(s.han)}</small></span>` : html`<span class="mo">Chưa có</span>`;
       const nut1 = s => { const v = ['duyet', 'toi'].find(k => s.nut.includes(k)), b = loai().buoc; return v ? html`<button type="button" class="nut ${v === 'duyet' ? 'chinh' : 'giao'}" data-lam="${v}" data-id="${s.id}">${v === 'duyet' ? 'Duyệt' : b[s.tt + 1].kieu === 'duyet' ? 'Gửi duyệt' : b[s.tt + 1].ten}</button>` : ''; };
@@ -31,7 +31,7 @@ const Sx = (() => {
       /* Loại có ô chọn (tư liệu dự án): trạng thái từng nhóm tư liệu kèm link mở thẳng */
       const tuLieu = s => { const cot = loai().cot, cc = cot.filter(c => c.kieu === 'chon'); return cc.length ? html`<span class="sx-tl">${cc.filter(c => s.nd[c.khoa]).map(c => html`<em class="mk-tt ${Sx.mauChon(c, s.nd[c.khoa])}">${c.gon}: ${s.nd[c.khoa].toLowerCase()}</em>`)}${cot.filter(c => c.kieu === 'link' && s.nd[c.khoa]).map(c => html`<a href="${s.nd[c.khoa]}" target="_blank" rel="noopener noreferrer">${c.ten}</a>`)}</span>` : ''; };
       const dong = s => html`<tr data-mo="${s.id}"><td class="dau-the"><button type="button" class="dv-ten">${s.ten}</button><span class="dv-dau">${Sx.dau(s)}</span>${phu(s) ? html`<small class="mo">${phu(s)}</small>` : ''}${tuLieu(s)}</td><td data-nhan="Người làm">${Mk.nguoi(Sx.lam(s))}</td><td data-nhan="Bước">${Sx.tt(s)}</td><td data-nhan="${s.xong ? 'Xong ngày' : 'Hạn'}">${ngay(s)}</td><td class="dv-nut ${nut1(s) ? '' : 'bo-dd'}"><div>${nut1(s)}</div></td></tr>`;
-      const cotDau = () => html`<thead><tr><th>${loai().ten}</th><th>Người làm</th><th>Bước</th><th>Hạn</th><th><span class="an-chu">Thao tác</span></th></tr></thead>`, dangLoc = () => L.q || L.ai || L.tt || L.nganh;
+      const cotDau = () => html`<thead><tr><th>${loai().ten}</th><th>Người làm</th><th>Bước</th><th>Hạn</th><th><span class="an-chu">Thao tác</span></th></tr></thead>`, dangLoc = () => L.q || L.ai || L.tt || L.nganh || L.tg;
       const rong = () => trong(dangLoc() ? 'Không có mục nào khớp' : `Chưa có mục nào ở ${loai().ten}`, dangLoc() ? 'Đổi hoặc bỏ bớt bộ lọc.' : 'Bấm Thêm mới, hoặc Nhập bảng cũ để chuyển từ Lark, Excel sang.');
       const the = s => html`<article class="dv-the" data-mo="${s.id}"><p>${Sx.dau(s)}</p><button type="button" class="dv-ten">${s.ten}</button><footer>${Sx.lam(s) ? ddNV(Sx.lam(s)) : html`<i class="o-icon xam">${icon('nguoi')}</i>`}<span class="mo">${Sx.lam(s) ? App.tenNV(Sx.lam(s)) : 'Chưa giao'}</span>${s.xong || s.han ? html`<span class="dv-han ${s.tre ? 'qua-han' : ''}">${Mk.ngay(s.xong ? s.xong_ngay : s.han)}</span>` : ''}</footer></article>`;
       const VE = {
@@ -48,7 +48,7 @@ const Sx = (() => {
       };
       const tai = async () => {
         const l = ++luot, { tt, trang, moi_trang, ...loc } = L, kq = await App.nap(noi, () => api.get('/api/dv/sx' + (xem === 'ds' ? '' : '/' + xem), xem === 'ds' ? L : loc));
-        if (l !== luot) return; d = kq; const s = d.so; oNganh();
+        if (l !== luot) return; d = kq; const s = d.so; oNganh(); DvKy.cap(el, 'san-xuat', L.tg, 'hạn');
         ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: xem === 'ds' ? L.tt : '', nhan: 'Tình trạng', ds: [{ khoa: '', ten: 'Tất cả', so: s.tong, icon: 'cot', mau: 'xanh' }, { khoa: 'lam', ten: 'Đang làm', so: s.lam, icon: 'sua', mau: 'troi' }, { khoa: 'cho', ten: 'Chờ duyệt', so: s.cho, icon: 'dong_ho', mau: 'cam' }, { khoa: 'xong', ten: 'Xong', so: s.xong, icon: 'xong', mau: 'la' }, { khoa: 'tre', ten: 'Trễ', so: s.tre, icon: 'canh', mau: s.tre ? 'do' : 'xam' }, { khoa: 'chua', ten: 'Chưa giao', so: s.chua, icon: 'nguoi', mau: s.chua ? 'cam' : 'xam' }] }));
         ve(noi, VE[xem]());
       };

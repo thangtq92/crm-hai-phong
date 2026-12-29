@@ -1,7 +1,7 @@
 """Các câu đọc của lịch nội dung: danh sách, lịch tháng, bảng trạng thái, chi tiết. Gọi từ api_dv_bai.py."""
 import datetime as dt
 
-from . import dich_vu, dv_cd
+from . import dv_loc_ky, dich_vu, dv_cd
 from . import dv_bai as bai
 from . import dv_mkt as M
 from .core import chuoi, cong_ngay, doc_int, doc_ngay, hom_nay, one, rows
@@ -28,7 +28,8 @@ def _dk(x):
     if q.get('viet'):
         dks.append('b.viet_id=?')
         a.append(x.user['id'] if q['viet'] == 'toi' else doc_int(q['viet'], 'Người viết'))
-    return ' AND '.join(dks), a
+    k, ak = dv_loc_ky.loc(q, 'CASE WHEN b.tt=5 THEN b.dang_ngay ELSE b.ngay END')
+    return ' AND '.join(dks) + k, a + ak
 
 
 def _so(x, dk, a):
@@ -38,7 +39,7 @@ def _so(x, dk, a):
 
 
 def ds(x):
-    """?q= &kenh= &cd= &viet=<id>|toi &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
+    """?q= &kenh= &cd= &viet=<id>|toi &tg=<kỳ, theo ngày đăng> &tt=0..5|lam|gap|tre &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, lich, dang, gap, tre}}"""
     q, (dk, a) = x.q, _dk(x)
     so, nay, tt = _so(x, dk, a), hom_nay(), q.get('tt') or ''
     if tt == 'lam':

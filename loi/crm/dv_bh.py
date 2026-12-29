@@ -3,7 +3,7 @@
 Người viết chỉ điền bốn ô, không có ô nào cho tên người gây lỗi. Người giữ kho (quyền tri_sua) duyệt thì bài thành một mục loại bh của Kho tri thức (dv_tri) và có một người nhận việc đổi quy trình.
 Bài chưa duyệt chỉ người viết và người duyệt thấy. Bỏ mục đó khỏi kho thì bài học cũng thôi hiện, thôi nhắc, thôi đếm.
 Sau HOI ngày CRM hỏi người nhận: đã đổi chưa. Trả lời chưa thì HOI_LAI ngày sau hỏi tiếp, tới khi đã đổi."""
-from . import bao_tin, dv_mkt as M, quyen
+from . import bao_tin, dv_loc_ky, dv_mkt as M, quyen
 from .core import Loi, bay_gio, bo_dau_cau, chen, chuoi, cong_ngay, doc_int, hom_nay, nhat_ky, one, rows, sua
 
 CHO, TRA, DUYET = range(3)
@@ -180,8 +180,9 @@ def _hoi_ai(x):
 
 
 def ds(x):
-    """?q= &loc=cho|hoi|chua|da &trang= &moi_trang="""
-    dk, a = pham_vi(x)
+    """?q= &loc=cho|hoi|chua|da &tg=<kỳ, theo ngày viết> &trang= &moi_trang="""
+    (dk, a), (k, ak) = pham_vi(x), dv_loc_ky.loc(x.q, 'b.created')
+    dk, a = dk + k, a + ak
     hoi, ah = _hoi_ai(x)
     so = one(x.db.execute(f'SELECT COALESCE(SUM(b.tt<2),0) cho, COALESCE(SUM(b.tt=2),0) duyet, COALESCE(SUM(b.tt=2 AND b.doi=0),0) chua, COALESCE(SUM(b.doi),0) da, COALESCE(SUM({hoi}),0) hoi FROM dv_bh b WHERE {dk}', (*ah, *a)))
     loc = {'cho': ('b.tt<2', []), 'hoi': (hoi, ah), 'chua': ('b.tt=2 AND b.doi=0', []), 'da': ('b.doi=1', [])}

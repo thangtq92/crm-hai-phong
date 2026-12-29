@@ -30,7 +30,7 @@ SAU['sau-mua'], HAM['sau-mua'] = ('sau-mua',), ('moSauMua',)
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
 CHUNG = {'chung', 'tam', 'ten-gon', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
-DICH_VU = (*SAU['media'], 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
+DICH_VU = (*SAU['media'], 'dv-loc-ky', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
 
 _khoa = threading.Lock()
 _tep = {}  # đường dẫn thật -> (dấu, Phan)

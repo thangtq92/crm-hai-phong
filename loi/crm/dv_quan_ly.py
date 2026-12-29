@@ -133,15 +133,18 @@ def muc(x, b):
 
 
 # ---------- Đọc ----------
-def doi_ngu(db, ngay):
-    """Từng người: đang giữ gì, 7 ngày tới nặng tới đâu, trong `ngay` ngày qua làm ra sao. Người cùng làm được đếm như người làm chính, giờ dự tính thì chia đều. Đúng hạn: lần gửi duyệt cuối không muộn hơn hạn."""
+def doi_ngu(db, ngay, ky=None):
+    """Từng người: đang giữ gì, 7 ngày tới nặng tới đâu, trong `ngay` ngày qua làm ra sao. Người cùng làm được đếm như người làm chính, giờ dự tính thì chia đều. Đúng hạn: lần gửi duyệt cuối không muộn hơn hạn.
+    ky (ngày đầu, ngày cuối): đang giữ, trễ, vướng và kết quả chỉ đếm hạng mục có hạn trong kỳ; 7 ngày tới và mức việc vẫn theo hôm nay."""
     nay = hom_nay()
     toi, tu = cong_ngay(nay, 7), cong_ngay(nay, -ngay)
-    ds = rows(db.execute(f"""SELECT u.id, COALESCE(SUM(h.tt<3),0) mo, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<:nay),0) tre, COALESCE(SUM(h.tt=0 AND h.uu=2),0) gap,
-        COALESCE(SUM(h.tt=0 AND h.vuong<>''),0) vuong, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<=:toi),0) tuan, ROUND(COALESCE(SUM(CASE WHEN h.tt=0 AND h.han<>'' AND h.han<=:toi THEN h.gio/{cl.SO_NGUOI} END),0),1) gio,
-        COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu),0) xong, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>''),0) co_han, COALESCE(SUM(h.tt=3 AND h.xong_luc>=:tu AND h.han<>'' AND substr(h.gui_luc,1,10)<=h.han),0) dung,
-        COALESCE(SUM(CASE WHEN h.tt=3 AND h.xong_luc>=:tu THEN MAX(h.lan-1,0) END),0) sua
-        FROM users u LEFT JOIN {cl.MOI_NGUOI} n ON n.ai=u.id LEFT JOIN dv_hm h ON h.id=n.hm AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu)))
+    trong, qua = ('h.han>=:k1 AND h.han<=:k2',) * 2 if ky else ('1', 'h.xong_luc>=:tu')
+    k1, k2 = ky or ('', '')
+    ds = rows(db.execute(f"""SELECT u.id, COALESCE(SUM(h.tt<3 AND {trong}),0) mo, COALESCE(SUM(h.tt=0),0) lam, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<:nay AND {trong}),0) tre, COALESCE(SUM(h.tt=0 AND h.uu=2 AND {trong}),0) gap,
+        COALESCE(SUM(h.tt=0 AND h.vuong<>'' AND {trong}),0) vuong, COALESCE(SUM(h.tt=0 AND h.han<>'' AND h.han<=:toi),0) tuan, ROUND(COALESCE(SUM(CASE WHEN h.tt=0 AND h.han<>'' AND h.han<=:toi THEN h.gio/{cl.SO_NGUOI} END),0),1) gio,
+        COALESCE(SUM(h.tt=3 AND {qua}),0) xong, COALESCE(SUM(h.tt=3 AND {qua} AND h.han<>''),0) co_han, COALESCE(SUM(h.tt=3 AND {qua} AND h.han<>'' AND substr(h.gui_luc,1,10)<=h.han),0) dung,
+        COALESCE(SUM(CASE WHEN h.tt=3 AND {qua} THEN MAX(h.lan-1,0) END),0) sua
+        FROM users u LEFT JOIN {cl.MOI_NGUOI} n ON n.ai=u.id LEFT JOIN dv_hm h ON h.id=n.hm AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu, k1=k1, k2=k2)))
     cho = {r[0]: r[1] for r in db.execute(f"SELECT {dv_duyet_cap.DANG_CHO.format(h='')} ai,COUNT(*) FROM dv_hm WHERE bo=0 AND tt=1 GROUP BY 1 HAVING ai IS NOT NULL")}
     for n in ds:
         n['cho_duyet'] = cho.get(n['id'], 0)

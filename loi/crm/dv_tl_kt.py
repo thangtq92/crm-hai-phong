@@ -1,7 +1,7 @@
 """Tài liệu kỹ thuật trong Kho tri thức: bản vẽ, thông số, chứng chỉ, hướng dẫn, theo nhóm thiết bị và phiên bản. API ở api_dv_bc.py, nhập từ bảng cũ ở dv_nhap.py.
 
 tt nói tài liệu được dùng tới đâu. Mặc định là chờ xác nhận: chưa ai xác nhận thì không đưa ra ngoài."""
-from . import core, dv_mkt as M
+from . import core, dv_loc_ky, dv_mkt as M
 from .core import Loi, chuoi, doc_int, doc_ngay, nhat_ky, one, rows, sua
 
 core.SCHEMA += """
@@ -19,7 +19,7 @@ def dem(db):
 
 
 def ds(x):
-    """?q= &nhom= &tt= &trang= &moi_trang= → {ds, tong, trang, moi, so {tt: số}, nhom [], sua}"""
+    """?q= &nhom= &tt= &tg=<kỳ, theo ngày tài liệu> &trang= &moi_trang= → {ds, tong, trang, moi, so {tt: số}, nhom [], sua}"""
     q, dk, a = x.q, ['bo=0'], []
     if t := chuoi(q.get('q'), 80):
         dk.append('(instr(bo_dau(ten),bo_dau(?))>0 OR instr(bo_dau(ghi_chu),bo_dau(?))>0)')
@@ -27,6 +27,8 @@ def ds(x):
     if q.get('nhom'):
         dk.append('nhom=?')
         a.append(chuoi(q['nhom'], 80))
+    k, ak = dv_loc_ky.loc(q, 'ngay')
+    dk[0], a = dk[0] + k, ak + a
     so = dict(x.db.execute(f"SELECT tt,COUNT(*) FROM dv_tl_kt WHERE {' AND '.join(dk)} GROUP BY 1", a).fetchall())
     if q.get('tt'):
         dk.append('tt=?')

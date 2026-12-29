@@ -8,23 +8,24 @@ const DvBh = (() => {
   const chu = (name, nhan, them = {}) => o(nhan, html`<textarea name="${name}" rows="3" maxlength="1000"></textarea>`, them);
 
   const man = async (el, q, tab) => {
-    const L = { q: '', loc: q.loc || '', trang: 1, moi_trang: soDong() };
+    const L = { q: '', loc: q.loc || '', tg: DvKy.doc('bai-hoc', q), trang: 1, moi_trang: soDong() };
     ve(el, html`<div class="dau"><h1>Kho tri thức</h1>${App.co('ghi') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-viet>${icon('them')}Viết bài học</button></div>` : ''}</div>
       <div class="tab gach" role="group" aria-label="Phần" data-tab></div><div data-o></div>
-      <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm trong bài học" aria-label="Tìm" enterkeyhint="search"></div><div class="bang the" data-bang></div>`);
+      <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm trong bài học" aria-label="Tìm" enterkeyhint="search">${DvKy.o('bai-hoc', L.tg)}</div>${DvKy.dong('bai-hoc')}<div class="bang the" data-bang></div>`);
     const bang = $('[data-bang]', el);
     const tai = async () => {
-      const d = await App.nap(bang, () => api.get('/api/dv/tri/bh', L)), s = d.so;
+      const d = await App.nap(bang, () => api.get('/api/dv/tri/bh', L)), s = d.so; DvKy.cap(el, 'bai-hoc', L.tg, 'ngày viết bài');
       ve($('[data-tab]', el), html`${tab('bh', d.kho)}`);
       ve($('[data-o]', el), Tam.nhom({ thuoc: 'data-loc', dang: L.loc, nhan: 'Tình trạng', ds: [{ khoa: 'da', ten: 'Đã đổi quy trình', so: s.da, icon: 'xong', mau: 'la', phu: `trên ${s.duyet} bài đã duyệt` }, { khoa: 'chua', ten: 'Chưa đổi', so: s.chua, icon: 'lap', mau: 'xanh', phu: 'bài đã duyệt' },
         { khoa: 'hoi', ten: 'Tới ngày hỏi lại', so: s.hoi, icon: 'dong_ho', mau: s.hoi ? 'cam' : 'xam', phu: App.co('tri_sua') ? 'cả dự án' : 'hỏi bạn' }, { khoa: 'cho', ten: 'Chờ duyệt', so: s.cho, icon: 'viec', mau: s.cho ? 'cam' : 'xam', phu: App.co('tri_sua') ? 'gồm bài cần sửa' : 'bài của bạn' }] }));
       ve(bang, html`${phanTrang(d)}${d.ds.length ? html`<table class="dv-bang"><thead><tr><th>Chuyện đã xảy ra</th><th>Đổi gì</th><th>Người nhận việc đổi</th><th>Hỏi lại</th><th>Trạng thái</th></tr></thead><tbody>${d.ds.map(r => html`<tr data-mo="${r.id}"><td class="dau-the"><button type="button" class="dv-ten">${r.ten}</button></td><td data-nhan="Đổi gì"><span class="mk-2dong">${r.doi_gi}</span></td>
         <td data-nhan="Người nhận" class="${r.tt < 2 ? 'bo-dd' : ''}">${r.tt < 2 ? html`<span class="mo">Chọn lúc duyệt</span>` : Mk.nguoi(r.doi_id)}</td><td data-nhan="Hỏi lại" class="${r.tt < 2 || r.doi ? 'bo-dd' : ''}">${r.tt < 2 ? '' : r.doi ? html`<span class="mo">Xong ${fmt.ngay(r.doi_luc)}</span>` : html`<span class="${r.toi_han ? 'qua-han' : ''}">${fmt.ngay(r.hoi_ngay)}</span>`}</td><td data-nhan="Trạng thái">${tt(r)}</td></tr>`)}</tbody></table>`
-        : trong(L.q || L.loc ? 'Không có bài nào khớp' : 'Chưa có bài học nào', L.q || L.loc ? '' : 'Có chuyện lỡ thì viết lại bốn ô, để lần sau quy trình chặn được.')}`);
+        : trong(L.q || L.loc || L.tg ? 'Không có bài nào khớp' : 'Chưa có bài học nào', L.q || L.loc || L.tg ? '' : 'Có chuyện lỡ thì viết lại bốn ô, để lần sau quy trình chặn được.')}`);
     };
     const dat = o2 => { Object.assign(L, { trang: 1 }, o2); return tai(); };
     on(el, 'click', '[data-phan]', b => App.diToi('tri-thuc', { tab: b.dataset.phan }));
     on(el, 'click', '[data-loc]', b => dat({ loc: L.loc === b.dataset.loc ? '' : b.dataset.loc }));
+    on(el, 'change', '[name=tg]', s => dat({ tg: s.value }));
     on(el, 'input', '.loc [name=q]', tre(i => dat({ q: $('.loc [name=q]', el).value.trim() })));
     on(el, 'click', '.phan-trang [data-trang]', b => { L.trang = +b.dataset.trang; tai(); });
     on(el, 'change', '.phan-trang [name=moi]', s => dat({ moi_trang: +s.value }));

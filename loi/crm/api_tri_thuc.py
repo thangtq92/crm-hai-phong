@@ -1,6 +1,6 @@
 """Kho tri thức của dự án Dịch vụ: tài liệu, sổ số liệu (số nào được dùng), câu cấm, và soi một đoạn chữ trước khi gửi khách."""
 from . import dich_vu as dv
-from . import dv_bh, dv_mkt, dv_tl_kt, marketing
+from . import dv_bh, dv_loc_ky, dv_mkt, dv_tl_kt, marketing
 from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua
 
 LOAI = {'tl': 'tài liệu', 'so': 'số liệu', 'cam': 'câu cấm', 'bh': 'bài học'}
@@ -9,7 +9,7 @@ TT_SO = ('dung', 'cho', 'lech')  # dùng được, cần bằng chứng, lệch 
 
 @route('GET', '/api/dv/tri', quyen='tri-thuc')
 def ds(x):
-    """?loai=tl|so|cam|bh &q= &tt= &trang= &moi_trang="""
+    """?loai=tl|so|cam|bh &q= &tt= &tg=<kỳ, theo ngày cập nhật> &trang= &moi_trang="""
     loai = x.q.get('loai') or 'tl'
     if loai not in LOAI:
         raise Loi('Mục lọc không hợp lệ')
@@ -20,6 +20,8 @@ def ds(x):
     if loai == 'so' and x.q.get('tt') in TT_SO:
         dk.append('tt=?')
         a.append(x.q['tt'])
+    k, ak = dv_loc_ky.loc(x.q, 'updated')
+    dk[-1], a = dk[-1] + k, a + ak
     moi, trang = doc_int(x.q.get('moi_trang') or 20, 'Số dòng', 1, 100), doc_int(x.q.get('trang') or 1, 'Trang', 1, 10**5)
     o = ' AND '.join(dk)
     return {'tong': x.db.execute(f'SELECT COUNT(*) FROM dv_tri WHERE {o}', a).fetchone()[0], 'trang': trang, 'moi': moi,

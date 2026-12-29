@@ -1,7 +1,7 @@
 """Các câu đọc của bảng sản xuất nội dung. Gọi từ api_dv_sx.py."""
 import json
 
-from . import dv_mkt as M, dv_sx as sx
+from . import dv_loc_ky, dv_mkt as M, dv_sx as sx
 from .core import Loi, bo_dau_cau, chuoi, doc_int, hom_nay, one, rows
 
 COT = 'SELECT s.id,s.loai,s.ten,s.tt,s.xong,s.nd,s.hm_id,s.lam_id,s.lam2_id,s.dang_id,s.duyet_id,s.boi,s.tu,s.han,s.ngay,s.xong_ngay,s.tra,s.gui_luc,s.khach_ten,s.updated FROM dv_sx s'
@@ -55,7 +55,8 @@ def _dk(x):
         viet = [r[0] for r in x.db.execute(f'SELECT DISTINCT {_NG} FROM dv_sx s WHERE s.loai=? AND s.bo=0', (loai,)) if _khoa(r[0]) == _khoa(n)]
         dk += f' AND {_NG} IN(SELECT value FROM json_each(?))'
         a.append(json.dumps(viet))
-    return loai, dk, a
+    k, ak = dv_loc_ky.loc(q, 's.han')
+    return loai, dk + k, a + ak
 
 
 def _so(x, loai, dk, a):
@@ -65,7 +66,7 @@ def _so(x, loai, dk, a):
 
 
 def ds(x):
-    """?loai= &q= &ai=<id>|toi &nganh=<ngành>|- &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, xong, tre, chua}, nganh [{khoa, ten, so}]}"""
+    """?loai= &q= &ai=<id>|toi &nganh=<ngành>|- &tg=<kỳ, theo hạn> &tt=0..n|lam|cho|xong|tre|chua &trang= &moi_trang= → {ds, tong, trang, moi, so {tong, lam, cho, xong, tre, chua}, nganh [{khoa, ten, so}]}"""
     loai, dk, a = _dk(x)
     so, tt, nay = _so(x, loai, dk, a), x.q.get('tt') or '', hom_nay()
     loc = {'': '1', 'lam': f's.xong=0 AND s.tt NOT IN({_cho(loai)})', 'cho': f's.tt IN({_cho(loai)})', 'xong': 's.xong=1', 'tre': _tre(loai), 'chua': 's.xong=0 AND s.lam_id IS NULL AND s.lam2_id IS NULL'}.get(tt)
