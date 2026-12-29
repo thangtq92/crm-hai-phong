@@ -1,15 +1,16 @@
 'use strict';
 /* Kho tri thức: tài liệu, sổ số liệu (số nào được dùng), câu cấm và ô soi chữ trước khi gửi khách */
 (() => {
-  const MUC = { tl: ['Tài liệu', 'tài liệu'], so: ['Sổ số liệu', 'số liệu'], cam: ['Câu cấm', 'câu cấm'], bh: ['Bài học', 'bài học'] };
+  const MUC = { tl: ['Tài liệu', 'tài liệu'], kt: ['Tài liệu kỹ thuật', 'tài liệu kỹ thuật'], so: ['Sổ số liệu', 'số liệu'], cam: ['Câu cấm', 'câu cấm'], bh: ['Bài học', 'bài học'] };
   const tab = (dang, so) => Object.entries(MUC).map(([k, [t]]) => html`<button type="button" data-phan="${k}" aria-pressed="${String(k === dang)}">${t} ${dem(so[k] || 0)}</button>`);
   const TT = { dung: ['Được dùng', 't3'], cho: ['Cần bằng chứng', 't1'], lech: ['Lệch, chờ khách chốt', 'do'] };
   App.page('tri-thuc', {
     ten: 'Kho tri thức', icon: 'hop',
     async render(el, q) {
       if (q.tab === 'bh') return DvBh.man(el, q, tab);
+      if (q.tab === 'kt') return DvKt.man(el, q, tab);
       const loai = MUC[q.tab] ? q.tab : 'tl'; let L = { q: '', tt: '', trang: 1 }, moi = soDong(), d;
-      ve(el, html`<div class="dau"><h1>Kho tri thức</h1>${App.co('tri_sua') ? html`<div class="nhom-nut"><button type="button" class="nut chinh" data-them>${icon('them')}Thêm ${MUC[loai][1]}</button></div>` : ''}</div>
+      ve(el, html`<div class="dau"><h1>Kho tri thức</h1><div class="nhom-nut">${loai === 'tl' && App.duocVao('san-xuat') ? html`<a class="nut" href="#san-xuat?loai=tu_lieu">${icon('kho')}Tư liệu dự án</a>` : ''}${App.co('tri_sua') ? html`<button type="button" class="nut chinh" data-them>${icon('them')}Thêm ${MUC[loai][1]}</button>` : ''}</div></div>
         <div class="tab gach" role="group" aria-label="Phần" data-tab></div>
         ${loai === 'cam' ? html`<form class="tm-the dv-soi" data-soi><h3>${icon('tim')}<span>Soi trước khi gửi khách</span></h3><textarea name="nd" rows="4" maxlength="20000" placeholder="Dán bài viết, kịch bản, email vào đây" aria-label="Đoạn chữ cần soi"></textarea><div><button class="nut chinh">Soi câu cấm</button><span data-kq role="status"></span></div></form>` : ''}
         <div class="loc dv-loc"><input type="search" name="q" placeholder="Tìm trong ${MUC[loai][0].toLowerCase()}" aria-label="Tìm" enterkeyhint="search">${loai === 'so' ? chon('tt', Object.entries(TT).map(([k, v]) => [k, v[0]]), '', { rong: 'Tất cả tình trạng', nhan: 'Tình trạng' }) : ''}</div><div class="bang the" data-bang></div>`);

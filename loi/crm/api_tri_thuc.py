@@ -1,6 +1,6 @@
 """Kho tri thức của dự án Dịch vụ: tài liệu, sổ số liệu (số nào được dùng), câu cấm, và soi một đoạn chữ trước khi gửi khách."""
 from . import dich_vu as dv
-from . import dv_bh, dv_mkt, marketing
+from . import dv_bh, dv_mkt, dv_tl_kt, marketing
 from .core import Loi, bay_gio, chen, chuoi, doc_int, nhat_ky, one, route, rows, sua
 
 LOAI = {'tl': 'tài liệu', 'so': 'số liệu', 'cam': 'câu cấm', 'bh': 'bài học'}
@@ -24,7 +24,7 @@ def ds(x):
     o = ' AND '.join(dk)
     return {'tong': x.db.execute(f'SELECT COUNT(*) FROM dv_tri WHERE {o}', a).fetchone()[0], 'trang': trang, 'moi': moi,
             'ds': rows(x.db.execute(f"SELECT id,loai,ten,nd,nguon,tt,boi,updated FROM dv_tri WHERE {o} ORDER BY updated DESC,id DESC LIMIT ? OFFSET ?", (*a, moi, (trang - 1) * moi))),
-            'so': dict(x.db.execute('SELECT loai,COUNT(*) FROM dv_tri WHERE bo=0 GROUP BY 1').fetchall()),
+            'so': dict(x.db.execute('SELECT loai,COUNT(*) FROM dv_tri WHERE bo=0 GROUP BY 1').fetchall()) | {'kt': dv_tl_kt.dem(x.db)},
             'so_tt': dict(x.db.execute("SELECT tt,COUNT(*) FROM dv_tri WHERE bo=0 AND loai='so' GROUP BY 1").fetchall()), 'sua': x.co('tri_sua')}
 
 
