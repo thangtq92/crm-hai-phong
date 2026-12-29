@@ -1,22 +1,17 @@
-# 4.2: Báo cáo và kế hoạch theo tháng, quý, năm, cả hợp đồng; việc nhiều tầng, nhiều người duyệt; dữ liệu mẫu
+# 4.3: Nút kiểm tra bản mới, Phòng Claude có số thật và mở được từng việc
 
-Cần hỏi: một hạng mục có thêm người duyệt, người được chọn sẽ thấy và duyệt được hạng mục đó; Trung tâm cho đi qua thêm một dấu để mở bản dữ liệu mẫu
+Cần hỏi: không
 
 **Cập nhật**
-- Báo cáo dự án có bản tuần, tháng, quý, năm, cả hợp đồng. Báo cáo công việc từng người có thêm tháng, quý, năm.
-- Kế hoạch theo kỳ có thêm cả hợp đồng.
-- Các bảng kế hoạch, công việc, sản xuất, nội dung, chiến dịch, rủi ro, cuộc họp lọc được theo ngày, tuần, tháng, quý, năm.
-- Việc chi tiết chia tới 5 tầng.
-- Duyệt tối đa 3 cấp, mỗi cấp tới 5 người, chọn mọi người đều duyệt hoặc một người là đủ.
-- Nút Xem dữ liệu mẫu mở một bản riêng để thử, dữ liệu thật không đổi.
+- Lịch sử Golive có nút Kiểm tra bản mới. Bấm là máy chủ kiểm ngay, kết quả hiện tại chỗ (YC-80).
+- Phòng Claude: các biển Nhận việc, Kiểm, Ghép, Lên trang chính luôn có con số. Rê chuột xem nhanh, bấm ra bảng các việc liên quan, mỗi dòng có đường dẫn (YC-81).
+- Sổ yêu cầu gắn mã cho 44 việc đã duyệt và đã làm xong, các việc này tự sang ngăn Đã xong.
 
 **Đã sửa lỗi**
 - Không có.
 
 **Lỗi phát hiện, chưa sửa**
-- Không có.
+- Máy chủ vẫn tự hỏi bản mới 3 phút một lần. Bỏ lịch này thì tự đưa bản lên cũng ngừng, nên giữ nguyên.
 
 **Nguy cơ còn lại**
-- Dữ liệu mẫu chưa bấm thử qua Trung tâm thật, cần bấm một lần sau khi lên. Khởi động lại máy chủ thì phần đã thử trong dữ liệu mẫu mất.
-- Hợp đồng chưa có ngày kết thúc thì báo cáo cả hợp đồng tính tới hết quý này.
-- Bộ lọc thời gian chưa có ở Nguồn lực, Skill, Hồ sơ dự án, Phòng Media và Hợp đồng.
+- Nút kiểm tra mới thử với máy chủ giả, cần bấm thử một lần sau khi lên. Đang bật tự đưa lên thì bản đủ điều kiện sẽ lên ngay lúc bấm.
