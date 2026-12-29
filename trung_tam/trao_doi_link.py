@@ -1,4 +1,5 @@
 """Chat nội bộ: gắn thẻ xem trước vào tin có link. Gửi tin không phải chờ: link của CRM và link vừa có người gửi thì có thẻ ngay, link mới thì luồng nền tải rồi báo cho người trong phòng."""
+import json
 import logging
 import queue
 import threading
@@ -24,7 +25,7 @@ def nhan(x, tids):
 
 def _nhan(host, uid, tids):
     gan, co, bo = [], [], []
-    for t in rows(nen.db().execute(f"SELECT t.id,t.nd,g.khoa cu FROM tc_tin t LEFT JOIN tc_tin_link g ON g.tin_id=t.id WHERE t.id IN({T.dau_hoi(tids)}) AND t.kieu='tin' AND t.xoa=''", list(tids))):
+    for t in rows(nen.db().execute("SELECT t.id,t.nd,g.khoa cu FROM tc_tin t LEFT JOIN tc_tin_link g ON g.tin_id=t.id WHERE t.id IN(SELECT value FROM json_each(?)) AND t.kieu='tin' AND t.xoa=''", (json.dumps(list(tids)),))):
         url = xem_link.tim(t['nd'])
         minh = xem_link.cua_crm(url, host)
         if not url or not minh and not xem_link.tai_duoc(url):
