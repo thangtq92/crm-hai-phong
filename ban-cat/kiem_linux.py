@@ -134,6 +134,23 @@ def in_hong(ten, ly, ra):
     print('\n'.join(x[:1500] for x in dong[-80:]), flush=True)
 
 
+def xep_hang(noi=print, tep=None):
+    """Mỗi máy một bộ kiểm nặng một lúc. Bộ sau chờ, vì chạy chồng nhau thì cả hai chậm và phép đo giờ hỏng oan. Giữ tệp trả về tới hết lượt.
+    Khóa của hệ điều hành: tiến trình chết thì khóa tự nhả, không có tệp khóa mồ côi."""
+    if os.environ.get('GITHUB_ACTIONS'):
+        return None
+    import fcntl
+    f = open(tep or os.path.join(tempfile.gettempdir(), f'hp-kiem-{os.getuid()}.khoa'), 'a')
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        bd = time.time()
+        noi('Máy đang chạy một bộ kiểm khác, đang xếp hàng chờ tới lượt', flush=True)
+        fcntl.flock(f, fcntl.LOCK_EX)
+        noi(f'Tới lượt, đã chờ {time.time() - bd:.0f} giây', flush=True)
+    return f
+
+
 def main():
     phan = danh_sach()
     goc = sorted({k.rpartition('-')[0] for k in phan})
@@ -172,6 +189,7 @@ def main():
             print(f'  {b[0]}: {b[1]} {" ".join(b[2])}')
         return 0
     sys.stdout.flush()
+    giu = xep_hang() if len(ds) > NHAN else None  # noqa: F841, giữ khóa tới hết hàm
 
     khoa, kq, bd = threading.Lock(), [], time.time()
 

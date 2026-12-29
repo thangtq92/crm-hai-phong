@@ -111,6 +111,7 @@ def main():
         for b in ds:
             print(f'  {b[0]}')
         return 0
+    giu = K.xep_hang()  # noqa: F841, giữ khóa tới hết hàm
     bd, hong = time.time(), nhanh(sua, dong)
     for x in hong:
         print('HỎNG ' + x)
