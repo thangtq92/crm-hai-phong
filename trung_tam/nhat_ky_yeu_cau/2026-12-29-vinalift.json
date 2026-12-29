@@ -585,5 +585,36 @@
    }
   ],
   "ma": "viec/lc-phong-lap-trinh"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-dau-vao-doi",
+  "luc": "2026-12-29T22:26",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Phát triển thêm Sổ yêu cầu, Cấu trúc mã, Lộ trình phần mềm để làm đầu vào cho Phòng Lập Trình. Gom hết về Phòng Lập Trình, không để Cấu trúc mã ở Sức khỏe hệ thống.",
+  "ket_qua": "Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Thẻ Đầu vào gom việc chưa xong của ba nơi, gợi ý đội và phần mã liên quan, chép lệnh giao cả đội. Đường dẫn cũ vẫn mở đúng.",
+  "loai_vd": "gioi_han",
+  "van_de": "Trong câu yêu cầu không ghi sẵn việc thuộc tệp nào, cần ai làm.",
+  "giai_phap": "Máy đoán theo chữ và tên chức năng trong câu, màn ghi rõ là gợi ý, trưởng dự án đổi được.",
+  "tien_trinh": [
+   {
+    "ten": "Gom thẻ, viết Đầu vào",
+    "luc": "2026-12-29T22:32"
+   },
+   {
+    "ten": "Viết phép kiểm, hướng dẫn",
+    "luc": "2026-12-29T22:37"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/lc-dau-vao-doi"
  }
 ]

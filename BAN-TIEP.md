@@ -1,8 +1,10 @@
-# 5.2: Màn Phòng Lập Trình 5D cho đội 9 agent, Claude trên cloud đọc được việc đã duyệt và Sổ lỗi
+# 5.3: Gom Sổ yêu cầu, Lộ trình, Cấu trúc mã vào Phòng Lập Trình 5D, thêm thẻ Đầu vào cho đội 9 agent
 
 Cần hỏi: có, bản này cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026
 
 **Cập nhật**
+- Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Menu gọn lại còn một dòng, đường dẫn cũ của từng màn vẫn mở đúng. Cấu trúc mã không còn nằm trong Sức khỏe hệ thống.
+- Thẻ Đầu vào gom việc chưa xong của cả ba nơi, gợi ý agent nào làm, cỡ việc, phần mã liên quan, và nhắc việc nào phải hỏi trước khi đưa lên. Bấm một lần để chép lệnh giao cho cả đội.
 - Màn mới Phòng Lập Trình trong nhóm Hệ thống, chỉ người giao việc cho Claude thấy. Phòng 3D chia theo năm bước và hai cổng duyệt, 9 agent ngồi đúng phòng của mình, bấm vào từng người để xem nhận gì, trả gì, thế nào là xong.
 - Xem được số thật lúc này, hoặc xem mô phỏng một việc mẫu đi hết năm bước. Bên dưới có chỗ đang kẹt và cách gỡ, số 7 ngày qua, bảng việc của từng agent.
 - Phiên Claude trên cloud có Khóa đọc yêu cầu thì đọc được việc đã duyệt, có Khóa xem từ xa thì đọc được Sổ lỗi và số đo máy chủ, kể cả khi CRM đang chặn máy quét và truy cập từ nước ngoài.
@@ -17,6 +19,7 @@ Cần hỏi: có, bản này cho máy ở nước ngoài qua cửa CRM ở ba đ
 - Cổng Claude Code của Trợ lý chuyên môn nhiều khả năng cũng bị cửa CRM từ chối khi gọi từ cloud. Cổng này gửi kết quả vào CRM nên chưa mở, chờ chủ dự án quyết.
 
 **Nguy cơ còn lại**
+- Đội gợi ý đoán theo chữ trong câu nên có thể lệch. Trưởng dự án xem lại trước khi làm.
 - Ai lấy được khóa thì đọc được việc đã duyệt kèm ảnh, hoặc Sổ lỗi kèm số đo máy chủ, từ bất cứ đâu, nhưng không sửa được gì. Nghi lộ thì bấm Đổi khóa hoặc Bỏ khóa, khóa cũ hỏng ngay.
 - Chữ và số trong ảnh không che được, nên xem ảnh trước khi duyệt việc.
 - Địa chỉ bị chặn tay thì có khóa cũng không vào được.

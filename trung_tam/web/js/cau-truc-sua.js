@@ -1,7 +1,7 @@
 'use strict';
 /* Nút Giao Claude sửa: chỉ cho chức năng đang lỗi hoặc chậm (trung_tam/ct_sua.py). Tái cấu trúc thì không giao lẻ, chỗ nào cũng dẫn về đợt của nó trong kế hoạch tổng thể */
 let _ctDot = {};
-const ctDot = cacPhep => { const s = [...new Set(cacPhep.map(k => _ctDot[k]).filter(Boolean))].sort(); return html`<a class="ctm-dot" href="#suc-khoe?the=ma&xem=ke-hoach" title="Xem trong kế hoạch tổng thể">${s.length ? `Đợt ${s.join(', ')}` : 'Xem kế hoạch'}</a>`; };
+const ctDot = cacPhep => { const s = [...new Set(cacPhep.map(k => _ctDot[k]).filter(Boolean))].sort(); return html`<a class="ctm-dot" href="#cau-truc?xem=ke-hoach" title="Xem trong kế hoạch tổng thể">${s.length ? `Đợt ${s.join(', ')}` : 'Xem kế hoạch'}</a>`; };
 let _ctGiao = false, _ctDa = {};
 const ctTaiDa = async () => { try { const r = await api.get(CTM + '/sua'); _ctGiao = r.giao; _ctDa = r.da; } catch { _ctGiao = false; _ctDa = {}; } };
 const ctNut = (loai, muc, chu = 'Giao Claude sửa', lop = 'be') => { const k = `${loai}:${muc}`, da = _ctDa[k]; return !_ctGiao ? '' : da && da.tt !== 'xong' ? html`<a class="tt ${da.tt === 'moi' ? 'chu-y' : 'dang'} ctm-da-giao" data-ctm-k="${k}" href="#so-yeu-cau?tab=duyet&ngan=${da.tt}" title="${da.ten_tt}">Đã giao ${da.ma}</a>` : html`<button type="button" class="nut ${lop} ctm-giao" data-ctm-k="${k}" data-ctm-sua="${loai}|${muc}">${chu}</button>`; };

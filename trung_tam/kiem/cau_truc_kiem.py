@@ -93,7 +93,7 @@ with May(8768) as m:
     f = [f for _, ds in da['nhom'] for f in ds]
     kt('chức năng có đủ đường đi, không trùng mã', len(f) > 30 and max(Counter(x['id'] for x in f).values()) == 1 and all(x['tt'] in ('loi', 'cham', 'im', 'tot') for x in f), len(f))
     tt = {x['id']: x for _, ds in q.get(A + '/du-an?ma=tt')[1]['nhom'] for x in ds}
-    kt('lượt gọi lấy từ số đo thật của chính hệ thống', tt['suc-khoe']['goi'] >= 20, tt['suc-khoe'])
+    kt('lượt gọi lấy từ số đo thật của chính hệ thống', tt['cau-truc']['goi'] >= 20, tt['cau-truc'])
     don = q.get(A + '/chuc-nang?ma=tt&man=so-yeu-cau')[1]
     kt('đường đi một chức năng: màn, API, nghiệp vụ, bảng', don['man'] and len(don['api']) > 10 and don['nv'] and 'tt:yc_muc' in {b for b, *_ in don['bang']} and all(a['p'].startswith('/tt/api/') for a in don['api']) and don['day'], {k: len(v) for k, v in don.items() if isinstance(v, list)})
     for t in ('css/cau-truc.css', 'js/cau-truc-5d-ve.js', 'js/cau-truc-5d-canh.js', 'js/cau-truc-5d.js'):
