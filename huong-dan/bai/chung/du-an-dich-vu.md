@@ -27,6 +27,8 @@ Các bước còn lại:
 4. **Người tham gia.** Chọn người và vai trò.
 5. **Xem lại** rồi bấm [[Tạo dự án]]. Muốn tập dùng trước thì bật [[Nhập dữ liệu mẫu để dùng thử]]: có thêm hạng mục mẫu ở đủ các bước duyệt, xóa sạch được trong Cài đặt.
 
+Muốn CRM và cổng đối tác mang màu, logo của khách thì xem [Màu và logo riêng cho từng dự án](cai-dat-he-thong#mau-va-logo-rieng-cho-tung-du-an).
+
 | Vai trò | Làm được gì |
 |---|---|
 | [[Quản lý dự án]] | Toàn quyền, gồm phân quyền |

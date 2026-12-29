@@ -408,5 +408,40 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-bo-nhan-dien",
+  "luc": "2026-12-29T18:36",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Mỗi dự án được tùy chọn bộ nhận diện hiện đại, mặc định là bộ hiện tại. Tải logo và hướng dẫn bảng màu lên thì tạo được bộ riêng cho dự án đó.",
+  "ket_qua": "Thêm mục Bộ nhận diện trong Cài đặt của dự án: 8 bộ có sẵn, tạo bộ riêng từ logo, ảnh, PDF hoặc mã màu, xem thử trước khi dùng, áp cho cả cổng đối tác. Bộ mặc định nhìn như trước.",
+  "loai_vd": "cho",
+  "van_de": "Màu xanh viết cứng ở hàng chục tệp nên đổi màu gốc không ăn hết. Ghép hai phần thì bộ đen vàng có chữ liên kết quá nhạt, khối thẻ không theo góc vuông, logo ngang làm tên dự án bị cắt.",
+  "giai_phap": "Mọi sắc độ suy ra từ biến màu gốc, bộ nhận diện chỉ ghi đè biến gốc và có phép kiểm giữ luật này. Màn mới chỉ dùng biến màu, không viết cứng.",
+  "tien_trinh": [
+   {
+    "ten": "Chốt thiết kế, chia hai luồng Màu và Bộ",
+    "luc": "2026-12-29T18:38"
+   },
+   {
+    "ten": "Lập trình xong hai luồng",
+    "luc": "2026-12-29T18:53"
+   },
+   {
+    "ten": "Ghép, chụp soát 8 bộ, sửa chỗ lệch",
+    "luc": "2026-12-29T19:05"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
  }
 ]

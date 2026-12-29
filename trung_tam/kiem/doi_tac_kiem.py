@@ -244,6 +244,10 @@ with May(8733) as m:
     k = Khach()
     k.get('/doi-tac')
     kt('trang mở được, Google không ghi lại', r[0] == 200 and b'doi-tac-man.js' in r[1] and b'noindex' in r[1] and 'noindex' in k.td.get('x-robots-tag', '') and "default-src 'self'" in k.td.get('content-security-policy', ''), k.td)
+    goc_mau = set(re.findall(r'(--[\w-]+):', k.get('/tt/css/doi-tac.css')[1].decode().split('}', 1)[0]))
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'loi', 'crm', 'nhan_dien.py'), encoding='utf-8') as f:
+        cua_bo = set(re.findall(r"'(--[\w-]+)'", re.search(r'\nCONG = \((.+?)\)', f.read())[1])) | {'--mo'}
+    kt('màu của bộ nhận diện gửi sang cổng đều là biến có ở đây', len(cua_bo) > 10 and cua_bo <= goc_mau, cua_bo - goc_mau)
     kt('trang không có mã viết thẳng', not re.search(rb'<script(?![^>]*\ssrc=)', r[1]) and not re.search(rb'\son\w+=', r[1]))
     kt('phiên khách không được nhớ đệm ở máy trung gian', 'no-store' in q.td.get('cache-control', '') or 'private' in q.td.get('cache-control', ''), q.td)
     ten_nv = re.compile(r'Người (chu|tn|a|b|c)\b')

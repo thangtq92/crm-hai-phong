@@ -1,22 +1,22 @@
-# 4.8: Màn Khách mục tiêu (ABM), màn Kênh LinkedIn lãnh đạo, giao việc chưa có hạn
+# 4.9: Mỗi dự án chọn được bộ nhận diện riêng: màu, logo, kiểu dáng
 
 Cần hỏi: không
 
 **Cập nhật**
-- Gồm cả bản 4.7: hạng mục chưa có hạn vẫn giao được người làm, ở ô sửa, ở Giao nhiều hạng mục và khi nhập từ bảng cũ.
-- Khách mục tiêu: danh sách công ty cần thắng theo hạng A, B, C, giai đoạn, thị trường, người phụ trách. Chấm điểm 100, sơ đồ người quyết định mua, các lần tiếp cận, chuỗi 90 ngày mẫu, phễu đếm theo khách, thông điệp theo vai mua hàng, tiêu chuẩn theo thị trường, nhập từ Excel có xem trước.
-- Kênh LinkedIn lãnh đạo: hồ sơ và duyệt từng kênh, tỷ lệ tuyến nội dung, ma trận chủ đề theo tuần bấm là ra bài, nhịp đăng thật so với đã hẹn, kết quả từng bài.
-- Lịch nội dung: bài LinkedIn chọn được kênh lãnh đạo và tuyến, lọc được theo kênh.
+- Cài đặt của dự án có mục Bộ nhận diện: 8 bộ dùng ngay, khác nhau về màu, nền, độ bo góc, kiểu chữ, thanh bên sáng hay tối. Chưa chọn thì dự án giữ bộ Hải Phong như cũ.
+- Tạo bộ riêng từ logo và bảng màu của khách: tải ảnh, PDF hoặc dán mã màu, chọn màu chính, màu nhấn, màu phụ. Mỗi dự án giữ tối đa 10 bộ riêng.
+- CRM tự tính đủ các sắc độ, chỉnh đậm màu quá nhạt để chữ vẫn đọc được và nói rõ đã chỉnh gì. Màu đỏ báo trễ, xanh lá báo đạt, cam nhắc việc không đổi ở bộ nào.
+- Xem thử trên màn thật chỉ mình thấy, ưng mới bấm Dùng cho dự án. Bộ đang dùng áp cho cả trang đăng nhập và cổng đối tác. Chỉ vai Quản lý của dự án đổi được, có ghi nhật ký.
 
 **Đã sửa lỗi**
-- Nhập từ bảng cũ: việc đang mở không có hạn trước đây bị để trống người làm, tên chỉ nằm ở lịch sử.
+- Màu xanh viết cứng ở nhiều màn nay đi theo bộ nhận diện, nên đổi bộ không còn sót màu cũ. Bộ mặc định nhìn như trước.
 
 **Lỗi phát hiện, chưa sửa**
 - Vài nút trên điện thoại còn nhỏ, phân trang có chỗ rơi thành hai dòng.
 - Bảng Kế hoạch phải cuộn ngang ở màn rộng khoảng 900 điểm.
-- Bấm Xem mọi lúc ở tab Nhịp đăng thì quay về tháng này.
+- Lúc xem thử, vài biểu tượng trong ô lọc còn màu cũ, tải lại trang sau khi dùng bộ thì đúng.
 
 **Nguy cơ còn lại**
-- Cả danh sách khách mục tiêu chỉ cấp quản lý dự án, trưởng nhóm và CEO thấy (có quyền Xem cả dự án và quyền Duyệt), theo lời chủ dự án. Người khác chỉ thấy khách được giao. Không phần nào ra cổng đối tác.
-- CRM không tự đăng lên LinkedIn và không tự lấy số về, người phụ trách nhập tay.
+- PDF chỉ có ảnh chụp thì không đọc được màu, phải tải ảnh trang bảng màu hoặc dán mã.
+- Kiểu chữ lấy từ phông có sẵn trong máy, nên mỗi máy có thể hơi khác nhau.
 - Theo lời chủ dự án ngày 29/12, bản tính năng không chạy thử tấn công riêng. Chỉ có lượt tự động của GitHub.

@@ -40,6 +40,8 @@ tien | [[Cho khách xem số tiền trong hợp đồng]] | Bình thường đ�
 3. Bấm [[Xem như khách]], đọc hết một lượt.
 4. Bấm [[Tạo link mời]], rồi [[Chép link]] và tự gửi cho đúng người đó. CRM không tự gửi.
 
+Màu và logo khách thấy ở cổng theo bộ nhận diện của dự án, đổi ở [Cài đặt của dự án](cai-dat-he-thong#mau-va-logo-rieng-cho-tung-du-an). Chưa chọn bộ nào thì cổng dùng màu và logo Hải Phong.
+
 Chủ hệ thống và Quản lý dự án mời được. Link chỉ hiện một lần, dùng một lần và hết hạn sau {{trung_tam/doi_tac_moi.py:HAN_MOI}} giờ. Lỡ mất thì bấm [[Tạo lại link]], link cũ hết dùng.
 
 :::luu-y

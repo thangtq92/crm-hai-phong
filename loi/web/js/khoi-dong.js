@@ -13,7 +13,9 @@ const NHOM_MAN = [
 ];
 /* Tên dự án lấy từ thẻ html nên có ngay cả khi chưa đăng nhập. Mọi màn: logo Hải Phong bên trái, tên dự án viết hoa bên phải; logo riêng của dự án chỉ ở menu chọn dự án */
 const TEN_DA = document.documentElement.dataset.ten || '';
-const HIEU = html`<div class="cong-hieu"><img class="cong-logo" src="/img/logo-trang.png" alt="Hải Phong Global"><b>${TEN_DA}</b></div>`;
+const LOGO_DA = document.documentElement.dataset.logo || ''; /* bộ nhận diện của dự án có logo riêng (crm/nhan_dien.py) */
+const HIEU = html`<div class="cong-hieu"><img class="cong-logo ${LOGO_DA ? 'logo-nd' : ''}" src="${LOGO_DA || '/img/logo-trang.png'}" alt="${LOGO_DA ? TEN_DA : 'Hải Phong Global'}"><b>${TEN_DA}</b></div>`;
+const BIEU = alt => html`<img data-bieu ${LOGO_DA ? html`class="logo-nd"` : ''} src="${LOGO_DA || '/img/bieu-tuong-trang.png'}" alt="${LOGO_DA && alt ? TEN_DA : alt}">`;
 let _luot = 0;
 /* Thanh Tìm khách, Thêm khách ở trên cùng chỉ hiện ở màn làm việc với khách. Màn báo cáo, quảng cáo, kho, cài đặt bỏ hẳn thanh này để nhường chỗ cho số.
    Màn riêng của dự án cần thì khai thanhKhach: true */
@@ -107,12 +109,12 @@ App.mo = async () => {
   const tenMenu = i => App.pages[i].tenMenu || App.pages[i].ten; MenuGap.doc();
   const luuGon = nho.lay('gon'), gon = luuGon ? luuGon === '1' : innerWidth < 1180, sua = sua0;
   ve($('#app'), html`<div class="khung ${gon ? 'gon' : ''}"><nav class="ben" aria-label="Màn hình">
-      <div class="ben-dau"><a class="da-hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}"><img src="/img/bieu-tuong-trang.png" alt=""></a>
+      <div class="ben-dau"><a class="da-hieu" href="#${manDau(ds)}" aria-label="Hải Phong Global, CRM ${TEN_DA}">${BIEU('')}</a>
       ${khac ? html`<button type="button" class="o-du-an" data-chuyen aria-haspopup="menu" title="${TEN_DA}. Bấm để chuyển dự án"><b>${TEN_DA}</b>${icon('xuong')}</button>` : html`<div class="o-du-an" title="${TEN_DA}"><b>${TEN_DA}</b></div>`}</div><button class="nut-icon" id="gon" title="Thu gọn hoặc mở rộng menu" aria-label="Thu gọn hoặc mở rộng menu">${icon('gon')}</button>
       ${nhom.map(([ten, m]) => [ten, m.filter(i => !(i === 'cai-dat' && caiOQT))]).filter(x => x[1].length).map(([ten, m], k) => html`<div class="ben-nhom">${MenuGap.dau(ten, ten, m.length, !k)}${m.map(i => html`<a class="muc" href="#${i}" data-nav="${i}" title="${gon ? App.pages[i].ten : ''}">${icon(App.pages[i].icon)}<span>${tenMenu(i)}</span>${dem(i)}</a>`)}</div>`)}
       <div class="toi"><button type="button" data-toi>${chuDau(App.me.name, '', App.me)}<span><b>${App.me.name}</b><small>${App.me.vai_tro}</small></span></button></div></nav>
     <div class="phai"><header class="tren">
-      <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd ngang" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án"><img src="/img/bieu-tuong-trang.png" alt=""><small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd ngang"><img src="/img/bieu-tuong-trang.png" alt="Hải Phong Global"><small><b>${TEN_DA}</b></small></div>`}<span></span></div>
+      <div class="ten-man">${khac ? html`<button type="button" class="hieu-dd ngang" data-chuyen aria-haspopup="menu" aria-label="${TEN_DA}. Chuyển dự án">${BIEU('')}<small><b>${TEN_DA}</b>${icon('xuong')}</small></button>` : html`<div class="hieu-dd ngang">${BIEU('Hải Phong Global')}<small><b>${TEN_DA}</b></small></div>`}<span></span></div>
       <div class="tim">${icon('tim')}<input id="tim" type="search" placeholder="Tìm khách theo tên hoặc số điện thoại" aria-label="Tìm khách" autocomplete="off" enterkeyhint="search"><kbd>/</kbd><button type="button" class="nut-icon chi-dd dong-tim" aria-label="Đóng tìm kiếm">${icon('dong')}</button><div id="kq-tim" hidden></div></div>
       ${App.meta.users.some(u => u.mau) ? html`<a class="chip-mau" ${App.co('cd_du_lieu') ? html`href="#cai-dat?tab=du-lieu"` : ''} title="Số liệu đang lẫn khách mẫu, chưa phải số thật">${icon('canh')}Có dữ liệu mẫu</a>` : ''}
       <button type="button" class="nut-icon chi-dd" data-mo-tim aria-label="Tìm khách">${icon('tim')}</button>${sua ? html`

@@ -6,7 +6,7 @@ import os
 import re
 import threading
 
-from . import du_an, goi, nhan
+from . import du_an, goi, nhan, nhan_dien
 from .core import ROOT
 from .goi import CSS as _CSS, HOI_LAI, JS as _JS, MAI, MIME, Phan, dau as _dau  # _CSS, _JS: bộ kiểm dùng
 
@@ -19,7 +19,7 @@ _ANH = re.compile(r'/img/[\w.-]+')
 
 # Gói tải sau: tệp trong cùng gói dùng lẫn nhau được. Phần khác của phần mềm không được gọi hàm nằm trong đây, trừ khi đang ở màn thuộc gói đó, hoặc hàm có trong HAM
 SAU = {'bao-cao': ('bao-cao', 'bc-tong-quan', 'bc-doanh-so', 'bc-khach-hang', 'bc-san-pham', 'bc-hieu-qua', 'bc-nhan-su', 'bc-hoi-thoai', 'bc-mat-khach', 'bc-tuy-chinh', 'bc-hang-tinh', 'bc-khach-vang', 'pos-ban', 'pos-hoan', 'cham-lai-khach-hang', 'cham-lai', 'marketing', 'mkt-quang-cao', 'mkt-nghien-cuu'),
-       'kho': ('san-pham', 'pos-kho', 'nhap-hang', 'pos-doi-chieu', 'pos-dc-don', 'mot-san-pham', 'so-khieu-nai'), 'ban-giao': ('ban-giao',), 'lai-that': ('lai-that',), 'cai-dat': ('cai-dat', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'tu-lam': ('tu-lam',),
+       'kho': ('san-pham', 'pos-kho', 'nhap-hang', 'pos-doi-chieu', 'pos-dc-don', 'mot-san-pham', 'so-khieu-nai'), 'ban-giao': ('ban-giao',), 'lai-that': ('lai-that',), 'cai-dat': ('cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'quy-trinh', 'phan-quyen', 'ket-noi', 'dong-bo'), 'chia-khach': ('chia-khach',), 'tro-ly': ('tro-ly',), 'cham-diem': ('cham-diem',), 'kiem-so': ('kiem-so-chung', 'kiem-so'), 'tu-lam': ('tu-lam',),
        'tien-trinh': ('tien-trinh',), 'lich': ('lich-hop', 'lich'), 'nhap': ('nhap',), 'ban-do': ('ban-do',), 'xuat': ('xuat',), 'dv-mkt': ('dv-chien-dich', 'dv-noi-dung', 'dv-bai', 'dv-kpi', 'dv-rui-ro', 'dv-cuoc-hop', 'dv-ke-mau', 'dv-san-xuat', 'dv-sx-mot', 'dv-nhap', 'dv-abm', 'dv-abm-mot', 'dv-abm-tra', 'dv-nh', 'dv-nh-mot'), 'dv-ht': ('dv-thu-tien', 'dv-hop-dong', 'dv-phoi-mang', 'dv-phoi-hop', 'dv-yeu-cau'), 'dv-hs': ('dv-ho-so', 'dv-nguon-luc', 'dv-skill'), 'media': ('media', 'media-mau', 'media-them', 'media-xem', 'media-kq', 'media-don')}
 HAM = {'tu-lam': ('khoiTuLam',), 'xuat': ('xuatDon', 'xuatGiao', 'xuatBang'), 'nhap': ('nhapKhach', 'oSheet'), 'tien-trinh': ('doiTrangThai',), 'lich-hop': ('doiLich', 'themViec'), 'dong-bo': ('soPos',), 'dv-bai': ('moBai', 'suaBai', 'buocBai'), 'dv-ke-mau': ('keMau',), 'dv-nhap': ('nhapBang',), 'dv-skill': ('soanLenh',), 'dv-yeu-cau': ('themYeuCau', 'moYeuCau')}  # hàm của gói tải sau mà màn khác gọi: gọi tới mới tải. Nơi gọi không được dùng ngay kết quả
 SAU['khach-360'], HAM['khach-360'] = ('khach-360',), ('khach360',)  # tab 360 độ trong hồ sơ khách
@@ -29,7 +29,7 @@ SAU['luyen'], HAM['bai-luyen'], HAM['cau-chot'] = ('bai-luyen', 'cau-chot'), ('b
 SAU['sau-mua'], HAM['sau-mua'] = ('sau-mua',), ('moSauMua',)
 
 # Tệp dùng cho mọi loại dự án; phần còn lại trong index.html là của bán lẻ
-CHUNG = {'chung', 'tam', 'ten-gon', 'cai-dat', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
+CHUNG = {'chung', 'tam', 'ten-gon', 'cai-dat', 'nhan-dien', 'nhan-dien-tao', 'nhan-dien-chon', 'phan-quyen', 'cham-nhanh', 'diem-danh', 'chuong', 'phong-to', 'cot', 'chuyen-dong', 'loc-hinh', 'bao-loi', 'core', 'noi-lai', 'bieu-do', 'huong-dan', 'theo-doi', 'thong-tin-toi', 'bao-may', 'trao-doi', 'khoi-dong'}
 DICH_VU = ('dv-em', 'dv-mau', *SAU['media'], 'dv-loc-ky', 'dv-cung-lam', 'dv-chung', 'dv-ket-qua', 'dv-mkt-chung', 'dv-tong-quan', 'dv-xem', 'dv-ke-ky', 'dv-kieu', 'dv-nguoi', 'dv-ke-hoach', 'dv-doi-ngu', 'dv-bct-thang', 'dv-bct', 'dv-tuan', 'dv-bc-nguoi', 'dv-ls-duyet', 'dv-duyet', 'dv-tri-thuc', 'dv-bai-hoc', 'dv-tl-kt', *SAU['dv-mkt'], *SAU['dv-ht'], *SAU['dv-hs'])
 
 _khoa = threading.Lock()
@@ -85,7 +85,42 @@ def _anh_ma():
 _bo = goi.BoGoi(trang=lambda: _doc('index.html'), doc=_doc, moc=lambda p: _dau(_duong(p) or p), phu=lambda: ((e.name, e.stat().st_mtime_ns) for e in os.scandir(os.path.join(WEB, 'img'))),
                 anh=_anh_ma, sau=lambda: SAU | {k: [t.rsplit('.', 1)[0] for t in v] for k, v in (du_an.D.get('js_sau') or {}).items()}, ham=HAM, goc=GOC,
                 chu_quyen=f"© {nhan.doi('Hải Phong Global')}. Mã nguồn có bản quyền. Cấm sao chép, dịch ngược, đưa vào máy AI để phân tích hay huấn luyện.")
-trang, ban, so_lieu, noi_goc = _bo.trang, _bo.ban, _bo.so_lieu, _bo.noi_goc
+so_lieu, noi_goc = _bo.so_lieu, _bo.noi_goc
+
+
+def _mac_ao(html, nd):
+    """Trang của dự án có bộ nhận diện riêng: css của bộ nằm cuối head nên không nháy màu cũ, kèm màu thanh trình duyệt và logo."""
+    v, dam = nd['v'], nd['dam']
+    html = html.replace('content="#102b4f"', f'content="{dam}"', 1).replace('</head>', f'<link rel="stylesheet" id="bnd-css" href="{GOC}/css/nhan-dien.css?v={v}">\n</head>', 1)
+    return html.replace('<html ', f'<html data-logo="{GOC}/img/nhan-dien?v={v}" ', 1) if nd['logo'] else html
+
+
+def trang():
+    p, nd = _bo.trang(), nhan_dien.hien_tai()
+    if not nd:
+        return p
+    cu = _tep.get('trang')
+    if not cu or cu[0] != (p.the, nd['v']):
+        cu = _tep['trang'] = ((p.the, nd['v']), Phan(_mac_ao(p.data.decode(), nd).encode(), p.mime))
+    return cu[1]
+
+
+def ban():
+    """Dấu của bản đang chạy, gồm cả bộ nhận diện: đổi bộ thì người đang mở được mời tải lại trang."""
+    nd = nhan_dien.hien_tai()
+    return _bo.ban() + (nd['v'] if nd else '')
+
+
+def _cua_bo(p, q):
+    """/css/nhan-dien.css và logo của bộ đang dùng."""
+    nd = nhan_dien.hien_tai()
+    if p == '/css/nhan-dien.css':
+        f = Phan((nd['css'] if nd else '').encode(), MIME['.css'])
+    elif logo := nhan_dien.tep_logo():
+        f = Phan(*logo)
+    else:
+        return None
+    return f, MAI if nd and q == 'v=' + nd['v'] else HOI_LAI
 
 
 def xoa_nho():
@@ -98,17 +133,22 @@ def lay(p, q=''):
     """(Phan, cách giữ) ứng với đường dẫn p đã giải mã, None nếu không có."""
     if not GO_LOI and p in ('/', '/index.html'):
         return trang(), HOI_LAI
+    if p in ('/css/nhan-dien.css', '/img/nhan-dien'):
+        return _cua_bo(p, q)
     if p.startswith('/goi/'):
         f = _bo.goi(p)
         return (f, HOI_LAI if '/le-' in p else MAI) if f else None
     if p == '/manifest.webmanifest':
         import json
+        nd = nhan_dien.hien_tai()
+        mau = nd['dam'] if nd else '#102b4f'
         m = {'name': nhan.doi(f'CRM {du_an.TEN} - Hải Phong Global'), 'short_name': du_an.TEN, 'start_url': GOC + '/', 'scope': GOC + '/', 'display': 'standalone',
-             'background_color': '#102b4f', 'theme_color': '#102b4f', 'lang': 'vi',
+             'background_color': mau, 'theme_color': mau, 'lang': 'vi',
              'icons': [{'src': f'{GOC}/img/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': nhan.SVG if nhan.RIENG else 'image/png'} for n in (192, 512) if os.path.isfile(os.path.join(WEB, 'img', f'icon-{n}.png'))]}
         return Phan(json.dumps(m, ensure_ascii=False).encode(), MIME['.webmanifest']), HOI_LAI
     if p in ('/', '/index.html'):
-        return Phan(_doc('index.html').encode(), MIME['.html']), HOI_LAI
+        html, nd = _doc('index.html'), nhan_dien.hien_tai()
+        return Phan((_mac_ao(html, nd) if nd else html).encode(), MIME['.html']), HOI_LAI
     f = _duong(p.lstrip('/'))
     if not f:
         return None

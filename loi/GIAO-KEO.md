@@ -429,3 +429,12 @@ Quyền `viec`; không có `xem_het` thì chỉ khách mình phụ trách. Phầ
 - GET `/api/sau_mua` {trang, moi_trang: 1 đến 100} -> {kieu: het|mac, moc, mac_dinh, tin, tong, trang, ds: [{id, name, phone, xung_ho, anh, owner_id, runout, lan_truoc, toi, nhan, so_tin, o, ...}], so_sanh}. `kieu: mac` mà `moc` là null: dự án chưa đặt mốc, `ds` rỗng. `so_sanh` chỉ người có `xem_het` nhận: {ket: chua_du|it_nhan|chua_ro|hon|kem, nhan: [khách, mua lại, đã nhắn], rieng: [khách, mua lại], du, ngay}.
 - POST `/api/sau_mua/gui` {id} -> {ok}, tính một tin. 404 khi không phải khách mình được xem, 409 khi khách không còn đủ điều kiện hoặc vừa có người bấm.
 - POST `/api/quy_trinh/luu` nhận thêm `chon: true`: ghi mốc mời mua lại đang mặc định thành mốc đã chọn, dù không đổi gì khác.
+
+## Bộ nhận diện của dự án (`crm/nhan_dien.py`, `nd_mau.py`, `nd_doc_mau.py`; Cài đặt > Bộ nhận diện)
+Chỉ vai Quản lý (`role='quanly'`), như Phân quyền; người khác 403 (sáu đường khai `cd_du_lieu` ở cửa, vai trò chặn thêm trong hàm). Lưu ở bảng `settings`, khóa `nhan_dien`, không đụng `du_an.json`. Đang xem dữ liệu mẫu thì xem thử được, không lưu được. Bộ = {ma, ten, mo_ta, logo?, chinh, nhan, phu: #rrggbb, bo: vuong|vua|tron, ben: toi|den|sang, phong: mac-dinh|trung-tinh|ky-thuat|co-chan, nen: theo|trung-tinh|am, be_mat: bong|vien}.
+- GET `/api/nhan_dien` -> {dang, co_san:[bộ + bien, css, noi, canh], rieng:[...], toi_da: 10, kieu: {tên mục: [[mã, tên]]}}. `noi`: máy đã chỉnh màu gốc thế nào; `canh`: cảnh báo.
+- POST `tinh` {các màu, kiểu} -> {bien, css, noi, canh}, không lưu gì. POST `doc` (gửi thẳng byte PDF tối đa 12 MB, hoặc chữ có mã màu tối đa 20.000 ký tự) -> {mau:[mã]}; mỗi lúc một tệp, bận thì 429. Ảnh do trình duyệt tự đọc.
+- POST `luu` {ma?, ten, logo?: mã từ POST /api/anh, ...} -> {ma}; `xoa` {ma}, bộ đang dùng thì 400; `dung` {ma}, `mac-dinh` là quay về như cũ.
+- Tệp: `/css/nhan-dien.css?v=` là css của bộ đang dùng, `/img/nhan-dien?v=` là logo của bộ đang dùng (mở được khi chưa đăng nhập, để hiện ở trang đăng nhập). Bộ mặc định thì trang không nạp thêm gì. `ban` của `/api/nhip` đổi theo bộ nên người đang mở được mời tải lại.
+- Cổng đối tác: câu trả lời `tong` có thêm `nhan_dien`: null hoặc {bien, logo: data URI hoặc ''}.
+- Màn mới chỉ dùng biến màu ở `:root` của `chung.css`; viết cứng màu xanh navy thì bộ khác sẽ lệch màu.
