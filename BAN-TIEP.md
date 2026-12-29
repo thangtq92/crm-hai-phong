@@ -1,20 +1,20 @@
-# 3.95: Kế hoạch tái cấu trúc tổng thể, và nút giao Claude sửa chỗ đang hỏng
+# 3.96: Đợt 1 của kế hoạch tái cấu trúc, thêm phép kiểm cho mọi đường gọi còn thiếu
 
 Cần hỏi: không
 
 **Cập nhật**
-- Cấu trúc mã có thêm thẻ Kế hoạch tổng thể: gom mọi chỗ nên sửa của cả hệ thống thành 6 đợt nối nhau. Mỗi đợt có mục tiêu, lý do đứng ở vị trí đó, chức năng chịu ảnh hưởng, cụm tệp phải sửa trọn cùng nhau, điều kiện xong.
-- Duyệt cả kế hoạch một lần, các đợt vào Sổ yêu cầu đúng thứ tự. Không giao tái cấu trúc lẻ từng tệp. Nên tối ưu, Từng tệp chỉ rõ chỗ đó thuộc đợt nào.
-- Chức năng đang lỗi hoặc đang chậm thì có nút Giao Claude sửa ngay, kèm hướng xử lý, rủi ro, sửa xong thử lại gì.
-- Các con số đầu thẻ Nên tối ưu bấm được, nhảy tới đúng mục.
+- Thêm 10 bộ kiểm cho các đường gọi dữ liệu trước đây chưa có hoặc mới kiểm sơ: dịch vụ, nguồn và POS, media, báo cáo, bán hàng, phần riêng Msmile, Trung tâm, và lỗi cũ ở các tệp hay phải sửa.
+- Từ đây sửa hỏng các đường này thì máy báo trước khi lên trang chính. Phần đang chạy không đổi.
 
 **Đã sửa lỗi**
-- Cột Nên xem ở Từng tệp tính cả chức năng chỉ cần thử lại, nay chỉ tính chỗ cần sửa.
-
-**Lỗi phát hiện, chưa sửa**
 - Không có.
 
+**Lỗi phát hiện, chưa sửa**
+- Tệp vận đơn Msmile bị hỏng, hoặc có ô tiền quá lớn, thì báo Phần mềm gặp lỗi thay vì chỉ ra chỗ sai.
+- Báo cáo Chăm khách có thể hiện món của đơn đã hủy.
+- Đổi mã khớp hàng POS báo chỉ áp dụng cho đơn sau, nhưng đơn còn chờ vẫn đổi theo.
+- Xóa kênh không tồn tại vẫn báo xong, xóa kênh thật không ghi nhật ký.
+- Thêm skill từ mẫu trùng tên không dấu thì báo thêm 0 mà không nói vì sao.
+
 **Nguy cơ còn lại**
-- Bản này chỉ đưa ra kế hoạch, chưa tái cấu trúc phần nào.
-- Kế hoạch tính từ mối nối trong mã, Claude vẫn phải đọc mã và trình cách chia bản trước mỗi đợt.
-- Chưa tạo khóa đọc yêu cầu thì phải chép lệnh dán vào phiên Claude.
+- Lỗi bố cục và hiển thị vẫn phải nhìn bằng trình duyệt, chưa có phép kiểm tự động.

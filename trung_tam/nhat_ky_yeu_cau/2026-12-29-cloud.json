@@ -888,7 +888,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-nut-giao-sua",
   "luc": "2026-12-29T10:00",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Bốn chỗ ở Cấu trúc mã (Theo dự án, Nên tối ưu, Toàn hệ thống, Từng tệp) mới chỉ đưa thông tin. Cần có hướng xử lý và nút để Claude sửa.",
   "ket_qua": "Chức năng đang lỗi hoặc chậm có nút Giao Claude sửa: hướng xử lý, rủi ro, cần thử lại gì, câu giao việc soạn sẵn. Phần tái cấu trúc ở các thẻ còn lại dẫn về Kế hoạch tổng thể, theo góp ý sau đó của chủ dự án.",
   "loai_vd": "gioi_han",
@@ -901,7 +901,7 @@
    },
    {
     "ten": "Lên trang chính",
-    "luc": ""
+    "luc": "2026-12-29T10:32"
    }
   ],
   "tham_chieu": [
@@ -909,7 +909,8 @@
     "ten": "trung_tam/ct_sua.py"
    }
   ],
-  "ban": "3.95"
+  "ban": "3.95",
+  "xong_luc": "2026-12-29T10:32"
  },
  {
   "phien": "Cloud 29/12",
@@ -920,7 +921,7 @@
   "nhom": "tinh_nang",
   "id": "cloud-2912-ke-hoach-tong-the",
   "luc": "2026-12-29T10:03",
-  "tt": "dang",
+  "tt": "xong",
   "hoi": "Sửa mã và cấu trúc ảnh hưởng mọi chức năng, nên phải có kế hoạch rõ ràng và giải quyết tổng thể, không tái cấu trúc nhỏ lẻ từng phần vì các phần liên quan nhau.",
   "ket_qua": "Bỏ nút sửa lẻ từng tệp. Thêm thẻ Kế hoạch tổng thể: 6 đợt nối nhau tính từ mọi mối nối, có điều kiện sang đợt, cụm tệp sửa trọn cùng nhau, tệp gốc làm riêng, duyệt cả gói một lần. Chưa tái cấu trúc phần nào.",
   "loai_vd": "hieu",
@@ -933,7 +934,7 @@
    },
    {
     "ten": "Lên trang chính",
-    "luc": ""
+    "luc": "2026-12-29T10:32"
    }
   ],
   "tham_chieu": [
@@ -941,6 +942,39 @@
     "ten": "trung_tam/ct_ke_hoach.py"
    }
   ],
-  "ban": "3.95"
+  "ban": "3.95",
+  "xong_luc": "2026-12-29T10:32"
+ },
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "kieu": "yeu_cau",
+  "nhom": "kiem",
+  "id": "cloud-2912-dot-1-luoi",
+  "luc": "2026-12-29T10:09",
+  "tt": "dang",
+  "hoi": "Chia đa luồng làm kế hoạch tái cấu trúc cho nhanh.",
+  "ket_qua": "Đợt 1 chia 5 luồng, thêm 10 bộ kiểm. Đường gọi chưa có phép kiểm giảm từ 102 xuống 0. Không đổi mã đang chạy.",
+  "loai_vd": "loi",
+  "van_de": "Viết phép kiểm thì lộ ra hơn mười lỗi cũ, phần lớn nhẹ, như tệp vận đơn hỏng làm báo Phần mềm gặp lỗi, báo cáo Chăm khách hiện món của đơn đã hủy.",
+  "giai_phap": "Không sửa lẫn trong đợt này. Gom thành danh sách cho chủ dự án chọn, sửa thành một bản riêng trước đợt 2.",
+  "tien_trinh": [
+   {
+    "ten": "Chia 5 luồng, xong đủ và đạt",
+    "luc": "2026-12-29T10:56"
+   },
+   {
+    "ten": "Lên trang chính",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [
+   {
+    "ten": "loi/kiem/luoi_dv.py"
+   }
+  ],
+  "ban": "3.96"
  }
 ]

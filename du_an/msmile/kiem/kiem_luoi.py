@@ -1,0 +1,258 @@
+"""Lưới an toàn các đường riêng của Msmile chưa ai gọi qua máy chủ thật. Dữ liệu bịa, thư mục tạm, cổng trống bất kỳ, không gọi ra ngoài.
+Đường: POST /api/nap_vd/xem, /api/nap_vd/luu, /api/nap_khach/xem, /api/nap_khach/luu, /api/ads/phan_tich/nguong, /api/ads/phan_tich/sao; GET /api/camp/chep, /api/camp/tong_quan.
+Chạy: python -X utf8 -B du_an/msmile/kiem/kiem_luoi.py"""
+import datetime as dt
+import json
+import os
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kiem_msmile as km  # noqa: E402
+from kiem_msmile import DA, LOI, chay_ma, goi, ng, ok, so  # noqa: E402
+
+VAI = ('quanly', 'sale', 'marketing', 'giam_doc')
+vn = lambda n: dt.date.fromisoformat(ng(n)).strftime('%d/%m/%Y')  # noqa: E731
+
+
+def gui(ai, duong, tep):
+    """Gửi nguyên tệp như màn Nạp số liệu."""
+    r = urllib.request.Request(f'http://127.0.0.1:{km.CONG}{duong}', tep, {'Cookie': f'crm=t-{ai}', 'X-CRM': '1', 'Content-Type': 'application/octet-stream'})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as f:
+            return f.status, json.loads(f.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b'{}')
+
+
+def bao(r, *ma):
+    """Bị từ chối đúng mã và có câu báo cho người dùng."""
+    return r[0] in ma and isinstance(r[1], dict) and bool(r[1].get('loi')) and 'Traceback' not in str(r[1])
+
+
+def q(db, s, *a):
+    c = sqlite3.connect(db, timeout=10)
+    try:
+        with c:
+            return c.execute(s, a).fetchall()
+    finally:
+        c.close()
+
+
+def tep_hong(duong, xlsx, dem):
+    """Mọi tệp không đọc được đều phải báo, không ghi gì."""
+    truoc = dem()
+    ca = {'trống': b'', 'không phải Excel': b'abc', 'Excel cụt': xlsx({'A': [['x']]})[:200], 'thiếu tab': xlsx({'Lạ': [['a', 'b'], ['1', '2']]})}
+    for ten, tep in ca.items():
+        for viec in ('xem', 'luu'):
+            r = gui('quanly', f'{duong}/{viec}', tep)
+            ok(f'{duong}/{viec}: tệp {ten} thì báo', bao(r, 400), r)
+    ok(f'{duong}: tệp hỏng không ghi gì', dem() == truoc, dem())
+
+
+def quyen_nap(duong, tep, dem):
+    truoc = dem()
+    for ai, ma in (('la', 401), ('sale', 403), ('marketing', 403), ('giam_doc', 403)):
+        for viec in ('xem', 'luu'):
+            r = gui(ai, f'{duong}/{viec}', tep)
+            ok(f'{duong}/{viec}: {ai} bị chặn', bao(r, ma), r)
+    ok(f'{duong}: bị chặn thì không ghi gì', dem() == truoc)
+
+
+# ---------- Tệp vận đơn ----------
+def van_don(db, xlsx):
+    dau = ['Mã vận đơn', 'Thời gian tạo đơn', 'Nội dung hàng hóa', 'Tiền thu hộ COD', 'COD thực thu', 'Trạng thái vận đơn', 'SĐT người nhận']
+    a = ['VDT1', vn(-3) + ' 08:30', 'BD522 Xanh L', '500.000', '500.000', 'Giao thành công', '0900000001']
+    b = ['VDT2', vn(-2) + ' 09:00', 'BD600 Đen M', '300000', '300000', 'Đang chuyển hoàn', '0900000077']
+    c = ['VDT3', vn(-2) + ' 10:00', 'BD600 Đen L', '200000', '0', 'Đang giao hàng', '0900000078']
+    tep = xlsx({'Danh sách': [['Bảng xuất từ hãng'], dau, a, b, c, ['', vn(-2), 'BD600', '100000', '0', 'Đang giao hàng', '']]})
+    dem = lambda: q(db, "SELECT (SELECT COUNT(*) FROM van_don),(SELECT COUNT(*) FROM nap_ads),(SELECT COUNT(*) FROM nhat_ky WHERE viec='Nạp vận đơn')")[0]  # noqa: E731
+    quyen_nap('/api/nap_vd', tep, dem)
+    tep_hong('/api/nap_vd', xlsx, dem)
+    r = gui('quanly', '/api/nap_vd/xem', xlsx({'A': [[x for x in dau if x != 'COD thực thu'], a[:4] + a[5:]]}))
+    ok('vận đơn: thiếu một cột bắt buộc thì báo', bao(r, 400), r)
+
+    st, d = gui('quanly', '/api/nap_vd/xem', tep)
+    ok('vận đơn, xem trước: số đơn, khoảng ngày, dòng bỏ', st == 200 and [d[k] for k in ('so', 'moi', 'doi', 'giu', 'bo', 'tu', 'den')] == [3, 3, 0, 0, 1, ng(-3), ng(-2)], d)
+    ok('vận đơn, xem trước: tiền hoàn chỉ tính đơn đã có kết quả', d['hoan'] == dict(don=2, so=1, tien=300000, cod=800000, pt=37.5), d['hoan'])
+    ok('vận đơn, xem trước: đếm trạng thái, khách đã có, nhắc dòng thiếu mã', {x['ten']: x['so'] for x in d['tt']} == {'Giao thành công': 1, 'Đang chuyển hoàn': 1, 'Đang giao hàng': 1}
+       and d['co_khach'] == 1 and any('1 dòng thiếu mã vận đơn' in x for x in d['canh_bao']), (d['tt'], d['co_khach'], d['canh_bao']))
+    ok('vận đơn: xem trước không ghi gì', dem() == (0, 0, 0), dem())
+
+    st, d = gui('quanly', '/api/nap_vd/luu?ten=thu.xlsx', tep)
+    ok('vận đơn, lưu: đúng số đã xem trước', st == 200 and [d[k] for k in ('so', 'moi', 'doi', 'giu', 'bo')] == [3, 3, 0, 0, 1], d)
+    ds = lambda: q(db, 'SELECT ma_vd,ngay,ma,cod,thuc_thu,tt_goc,sdt,tinh_hoan,customer_id FROM van_don ORDER BY ma_vd')  # noqa: E731
+    dung = [('VDT1', ng(-3), 'BD522', 500000, 500000, 'Giao thành công', '0900000001', 1, 1), ('VDT2', ng(-2), 'BD600', 300000, 300000, 'Đang chuyển hoàn', '0900000077', 1, None),
+            ('VDT3', ng(-2), 'BD600', 200000, 0, 'Đang giao hàng', '0900000078', 0, None)]
+    ok('vận đơn: ghi đúng từng ô, nối đúng khách theo số điện thoại', ds() == dung, ds())
+    ls = goi('quanly', '/api/nap_ads')[1]
+    ok('vận đơn: lịch sử nạp có tên tệp, số dòng', ls['ds'][0]['tep'] == 'thu.xlsx' and ls['ds'][0]['so'] == 3 and ls['moi_nhat']['vd']['so'] == 3 and ls['moi_nhat']['vd']['ngay'] == ng(-2), ls)
+    d = gui('quanly', '/api/nap_vd/luu', tep)[1]
+    ok('vận đơn: nạp lại đúng tệp đó thì không đổi gì', [d[k] for k in ('moi', 'doi', 'giu')] == [0, 0, 3] and ds() == dung, d)
+    q(db, "UPDATE van_don SET cuu_tt='Hẹn giao lại', cuu_ghi='Khách bận' WHERE ma_vd='VDT3'")
+    moi = xlsx({'A': [dau, a[:5] + ['Đang giao hàng', a[6]], c[:4] + ['200000', 'Giao thành công', c[6]]]})
+    d = gui('quanly', '/api/nap_vd/luu', moi)[1]
+    ok('vận đơn: tệp cũ không kéo đơn đã xong về đang giao, đơn khác vẫn được cập nhật', [d[k] for k in ('moi', 'doi', 'giu')] == [0, 1, 1] and [(r[0], r[4], r[5]) for r in ds()]
+       == [('VDT1', 500000, 'Giao thành công'), ('VDT2', 300000, 'Đang chuyển hoàn'), ('VDT3', 200000, 'Giao thành công')], (d, ds()))
+    ok('vận đơn: nạp lại không xóa kết quả gọi cứu đơn', q(db, "SELECT cuu_tt,cuu_ghi FROM van_don WHERE ma_vd='VDT3'") == [('Hẹn giao lại', 'Khách bận')])
+
+
+# ---------- Tệp khách và đơn cũ ----------
+def khach_cu(db, xlsx):
+    dau_kh = ['Mã KH', 'Họ tên', 'SĐT', 'Tỉnh/TP', 'Số đơn chốt', 'Tổng doanh thu', 'Doanh thu sau hoàn', 'Số bộ đã mua', 'Số đơn hoàn', 'Ngày mua gần nhất']
+    dau_don = ['Mã đơn', 'Mã KH', 'Họ tên', 'SĐT', 'Trạng thái đơn', 'Doanh thu', 'Ngày', 'Nội dung đặt gốc', 'Số bộ']
+    n1, n2 = '0900000011', '0900000012'
+    tab = {'Khách hàng CRM': [dau_kh, ['KH1', 'Khách Một', n1, 'Hà Nội', '2', '900000', '900000', '2', '0', vn(-30)], ['KH2', 'Khách Hai', n2, 'Huế', '1', '300000', '0', '1', '1', vn(-50)],
+                              ['KH3', 'Tên trong tệp', '0900000001', 'Đà Nẵng', '0', '0', '0', '0', '0', '']],
+           'Đơn hàng': [dau_don, ['DHT1', 'KH1', 'Khách Một', n1, 'Đã chốt', '500000', vn(-60), 'BD522XAL', '1'], ['DHT2', 'KH1', 'Khách Một', n1, 'Đã chốt', '400.000', vn(-30), 'BD600DEM', '1'],
+                        ['DHT3', 'KH2', 'Khách Hai', n2, 'Đã hoàn', '300000', vn(-50), 'BD522XAL', '1'], ['DHT4', 'KH1', '', n1, 'Trùng/không tính', '1', vn(-30), 'BD522XAL', '1'],
+                        ['DHT5', '', 'Không số', '', 'Đã chốt', '70000', vn(-30), 'BD522XAL', '1']],
+           'Khách tiềm năng': [['Mã KH', 'Họ tên', 'SĐT', 'Tình trạng tư vấn'], ['TN1', 'Khách Hỏi', '0900000013', 'Không nghe máy']]}
+    tep = xlsx(tab)
+    dem = lambda: q(db, 'SELECT (SELECT COUNT(*) FROM customers),(SELECT COUNT(*) FROM orders),(SELECT COUNT(*) FROM don_dong),(SELECT COUNT(*) FROM nhat_ky WHERE viec LIKE \'Nạp khách%\')')[0]  # noqa: E731
+    quyen_nap('/api/nap_khach', tep, dem)
+    tep_hong('/api/nap_khach', xlsx, dem)
+    for bo in ('Khách hàng CRM', 'Đơn hàng'):
+        r = gui('quanly', '/api/nap_khach/luu', xlsx({k: v for k, v in tab.items() if k != bo}))
+        ok(f'khách cũ: thiếu tab {bo} thì nói rõ tên tab', bao(r, 400) and bo in r[1]['loi'], r)
+    r = gui('quanly', '/api/nap_khach/luu', xlsx(tab | {'Đơn hàng': [['Mã đơn', 'SĐT'], ['DHT1', n1]]}))
+    ok('khách cũ: thiếu cột bắt buộc thì báo, không ghi nửa chừng', bao(r, 400) and dem() == (1, 0, 0, 0), (r, dem()))
+
+    st, d = gui('quanly', '/api/nap_khach/xem', tep)
+    ok('khách cũ, xem trước: số sẽ nạp', st == 200 and d['du_kien'] == dict(khach=3, tiem_nang=1, vip=0, don=3, dong_hang=3) and d['tab'] == {'Khách hàng CRM': 3, 'Đơn hàng': 5, 'Khách tiềm năng': 1}, d)
+    ok('khách cũ, xem trước: đơn bỏ qua có lý do, nhắc tab thiếu và khách đã có', [(x['ma_don'], x['dong']) for x in d['don_bo_qua']] == [('DHT4', 5), ('DHT5', 6)] and any('Khách chỉ có ở tab VIP' in x for x in d['canh_bao'])
+       and any(x.startswith('1 khách đã có trong CRM') for x in d['canh_bao']), d)
+    ok('khách cũ: xem trước không ghi gì', dem() == (1, 0, 0, 0), dem())
+
+    st, d = gui('quanly', '/api/nap_khach/luu', tep)
+    ok('khách cũ, lưu: đúng số đã xem trước', st == 200 and {k: d['them'][k] for k in ('khach', 'tiem_nang', 'vip', 'don', 'dong_hang', 'khach_dien_them')}
+       == dict(khach=2, tiem_nang=1, vip=0, don=3, dong_hang=3, khach_dien_them=1) and [x['ma_don'] for x in d['don_bo_qua']] == ['DHT4', 'DHT5'], d)
+    dc = {x['ten']: (x['tep'], x['crm'], x['khop']) for x in d['doi_chieu']}
+    ok('khách cũ: bảng đối chiếu so đúng tệp với CRM', dc['Khách đã mua'] == (3, 3, True) and dc['Tổng doanh thu'] == (1200000, 1200000, True) and dc['Doanh thu sau hoàn'] == (900000, 900000, True)
+       and dc['Đơn đã chốt (cả đơn hoàn, đang giao)'] == (4, 3, False), dc)
+    kh = {r[0]: r[1:] for r in q(db, 'SELECT phone,name,area,so_don_mua,tien_mua,status FROM customers')}
+    ok('khách cũ: ghi đúng tên, số đơn, tiền đã trừ đơn hoàn', kh[n1][:4] == ('Khách Một', 'Hà Nội', 2, 900000) and kh[n2][:4] == ('Khách Hai', 'Huế', 0, 0) and kh['0900000013'][4] == 'Không nghe máy', kh)
+    ok('khách đang có: giữ tên trong CRM, chỉ điền ô trống', kh['0900000001'][:2] == ('Khách có sẵn', 'Đà Nẵng'), kh['0900000001'])
+    don = q(db, 'SELECT ma_don_cu,total,status,substr(created,1,10),(SELECT GROUP_CONCAT(ma) FROM don_dong WHERE order_id=o.id) FROM orders o ORDER BY ma_don_cu')
+    ok('khách cũ: ghi đúng từng đơn', don == [('DHT1', 500000, 'Giao thành công', ng(-60), 'BD522'), ('DHT2', 400000, 'Giao thành công', ng(-30), 'BD600'), ('DHT3', 300000, 'Hoàn hàng', ng(-50), 'BD522')], don)
+    truoc = dem()
+    d = gui('quanly', '/api/nap_khach/luu', tep)[1]
+    ok('khách cũ: nạp lại không nhân đôi', not any(d['them'].values()) and dem()[:3] == truoc[:3], (d['them'], dem(), truoc))
+
+
+# ---------- Ngưỡng, sao ở Phân tích Ads ----------
+def phan_tich(db):
+    khoa = 'SELECT COUNT(*) FROM settings WHERE key LIKE \'ms_phan_tich%\''
+    n = dict(tot='5,5', toi_thieu=3, chi='200000')
+    for ai, ma in (('la', 401), ('sale', 403), ('giam_doc', 403)):
+        ok(f'ngưỡng, sao: {ai} bị chặn', bao(goi(ai, '/api/ads/phan_tich/nguong', n), ma) and bao(goi(ai, '/api/ads/phan_tich/sao', dict(loai='ma', ten='BD522', bat=True)), ma))
+    for sai in (dict(tot='x'), dict(tot=None), dict(tot=0), dict(tot=101), dict(tot='nan'), dict(toi_thieu=5.5), dict(toi_thieu=-1), dict(chi=-1), dict(chi='x'), dict(chi=100_000_001)):
+        r = goi('marketing', '/api/ads/phan_tich/nguong', n | sai)
+        ok(f'ngưỡng sai thì báo: {sai}', bao(r, 400), r)
+    for sai in ({}, dict(loai='lạ', ten='x', bat=True), dict(loai='camp', ten=' ', bat=True), dict(loai=['ma'], ten='x', bat=True)):
+        r = goi('marketing', '/api/ads/phan_tich/sao', sai)
+        ok(f'sao sai thì báo: {sai}', bao(r, 400), r)
+    ok('ngưỡng, sao: sai hoặc bị chặn thì không lưu gì', q(db, khoa) == [(0,)])
+    xem = lambda: goi('quanly', '/api/ads/phan_tich')[1]  # noqa: E731
+    ok('ngưỡng ban đầu', xem()['nguong'] == dict(tot=6, toi_thieu=4, chi=150000), xem().get('nguong'))
+    st, d = goi('marketing', '/api/ads/phan_tich/nguong', n)
+    ok('ngưỡng: lưu xong cả đội đọc ra đúng, nhận dấu phẩy', st == 200 and d['nguong'] == xem()['nguong'] == dict(tot=5.5, toi_thieu=3, chi=200000), d)
+    dat = lambda ten, bat, loai='ma': goi('marketing', '/api/ads/phan_tich/sao', dict(loai=loai, ten=ten, bat=bat))  # noqa: E731
+    co = lambda cap: [x['ten'] for x in goi('quanly', f'/api/ads/phan_tich?cap={cap}')[1]['ds'] if x['sao']]  # noqa: E731
+    ok('sao: bật hai lần chỉ một dòng, đúng loại', [dat('BD522', True), dat('BD522', True), dat('BD600', True), dat('Page 1', True, 'page')][0] == (200, {'sao': True})
+       and sorted(co('ma')) == ['BD522', 'BD600'] and co('page') == ['Page 1'] and co('tk') == [], (co('ma'), co('page')))
+    ok('sao: dòng theo dõi luôn nằm trên cùng', [x['sao'] for x in goi('quanly', '/api/ads/phan_tich?cap=ma')[1]['ds']][:2] == [True, True])
+    ok('sao: bỏ dòng nào mất dòng đó, bỏ dòng không có thì thôi', dat('BD522', False) == dat('BD999', False) == (200, {'sao': False}) and co('ma') == ['BD600'], co('ma'))
+    q(db, "UPDATE settings SET value=? WHERE key='ms_phan_tich_sao'", json.dumps(dict(camp=[f'c{i}' for i in range(200)])))
+    ok('sao: quá 200 dòng thì báo, bỏ bớt vẫn được', bao(dat('thêm', True, 'camp'), 400) and dat('c0', False, 'camp')[0] == 200 and dat('thêm', True, 'camp')[0] == 200)
+
+
+# ---------- Chép kế hoạch lên camp ----------
+def chep(db):
+    for ai, ma in (('la', 401), ('sale', 403)):
+        ok(f'chép kế hoạch, tổng quan: {ai} bị chặn', bao(goi(ai, '/api/camp/chep'), ma) and bao(goi(ai, '/api/camp/tong_quan'), ma))
+    ok('chép: ngày trống, ngày sai thì báo', bao(goi('marketing', '/api/camp/chep'), 400) and bao(goi('marketing', '/api/camp/chep?ngay=abc'), 400) and bao(goi('marketing', '/api/camp/chep?ngay=2026-02-31'), 400))
+    for ngay, stt, ma, tien, kieu, ten, ly, du in ((1, 2, 'BD600', 250000, 'moi', '=1+1', 'dòng một\nhai\tba', 0), (1, 1, 'BD522', 1500000, 'nb', '01 - BD522', '', 0), (1, 3, 'BD700', 999, 'moi', 'dự phòng', '', 1), (2, 1, 'BD800', 5, 'moi', 'ngày khác', '', 0)):
+        q(db, "INSERT INTO camp_ke_hoach(ngay,stt,ma,tk,page,ngan_sach,kieu,camp_goc,ten_camp,ly_do,du_phong) VALUES(?,?,?,'TK 1','Page 1',?,?,?,?,?,?)", ng(ngay), stt, ma, tien, kieu, 'gốc' if kieu == 'nb' else '', ten, ly, du)
+    st, d = goi('giam_doc', '/api/camp/chep')
+    dong = [x.split('\t') for x in d.get('chu', '').split('\n')]
+    ok('chép: mặc định là ngày mai, đúng thứ tự, không lấy dự phòng', st == 200 and d['so'] == 2 and len(dong) == 5 and [x[:2] for x in dong[2:]] == [['1', 'BD522'], ['2', 'BD600'], ['', 'Tổng']], d)
+    ok('chép: đủ ô để dán vào Sheet', all(len(x) == 11 for x in dong[1:]) and dong[2] == ['1', 'BD522', 'TK 1', 'Page 1', 'CBO', 'Tin nhắn mua hàng', '1.500.000', 'Nhân bản', 'gốc', '01 - BD522', ''], dong)
+    ok('chép: không thành công thức, không vỡ dòng', dong[3][6:] == ['250.000', 'Mới', '', "'=1+1", 'dòng một hai ba'], dong[3])
+    ok('chép: dòng tổng cộng đúng ngân sách', dong[4][6:8] == ['1.750.000', '2 camp'], dong[4])
+    ok('chép: chọn ngày khác thì ra ngày đó', goi('marketing', f'/api/camp/chep?ngay={ng(2)}')[1]['so'] == 1)
+
+
+# ---------- Tổng quan đầu thẻ Quyết định ----------
+def tong_quan(db):
+    lay = lambda ky: goi('marketing', f'/api/camp/tong_quan?ky={ky}')  # noqa: E731
+    ok('tổng quan: chưa có số thì nói là chưa có', all(lay(k) == (200, {'co': False}) for k in ('nay', 'qua', 'ba', 'bay')), lay('nay'))
+    ok('tổng quan: khoảng ngày lạ thì báo', bao(lay('nam'), 400))
+    for i, ten in ((1, 'BD522 có đơn'), (2, 'BD600 không đơn')):
+        q(db, "INSERT INTO fb_camp(id,ten,tk,mess) VALUES(?,?,'TK 1',1)", f'k{i}', ten)
+        q(db, 'INSERT INTO fb_qc(id,camp_id) VALUES(?,?)', f'10000000{i}', f'k{i}')
+        for n in (0, -1):
+            q(db, 'INSERT INTO fb_qc_ngay(ngay,qc_id,camp_id,chi,tin_nhan) VALUES(?,?,?,?,3)', ng(n), f'10000000{i}', f'k{i}', 400000 if i == 1 else 100000)
+    q(db, "INSERT INTO settings(key,value) VALUES('nguon_ads_that',?)", json.dumps(dict(luc=ng(0) + 'T00:01:00', tu=ng(-1))))
+    for i, (n, tien, qc) in enumerate(((0, 2000000, '100000001'), (0, 300000, ''), (-1, 1000000, '100000001')), 1):
+        q(db, "INSERT INTO orders(customer_id,user_id,hang,so_luong,loai,subtotal,total,receiver,phone,address,pay,eta,status,created,cu,nguon,ma_ngoai) VALUES(1,1,'BD522',1,'Bán',?,?,'x','0','x','COD','','Chờ giao',?,1,'pancake',?)", tien, tien, ng(n) + 'T00:00:30', f'p{i}')
+        q(db, "INSERT INTO don_pos(order_id,shop,ma,tt_goc,quang_cao) SELECT id,'1',ma_ngoai,1,? FROM orders WHERE ma_ngoai=?", qc, f'p{i}')
+    d = lay('nay')[1]
+    ok('tổng quan hôm nay: tổng đơn, đơn từ ads, chi, ROAS', d.get('co') and d['co_don'] and (d['tu'], d['den'], d['don_tong'], d['dt_tong']) == (ng(0), ng(0), 2, 2300000)
+       and {k: d['tong'][k] for k in ('chi', 'dt', 'don', 'roas', 'chi_don')} == dict(chi=500000, dt=2000000, don=1, roas=4.0, chi_don=500000), d)
+    ok('tổng quan: tiền lãng phí là camp không ra đơn', (d['lang_phi']['chi'], d['lang_phi']['camp']) == (100000, 1), d['lang_phi'])
+    d = lay('qua')[1]
+    ok('tổng quan hôm qua tách riêng', (d['tu'], d['dt_tong'], d['tong']['chi'], d['tong']['roas']) == (ng(-1), 1000000, 500000, 2.0), d)
+    pt = goi('marketing', f'/api/ads/phan_tich?tu={ng(0)}&den={ng(0)}')[1]
+    ok('tổng quan khớp màn Phân tích Ads', (pt['tong']['chi'], pt['dt_tong']) == (500000, 2300000), pt.get('tong'))
+
+
+def chinh():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tam:
+        db = os.path.join(tam, 't.db')
+        r = chay_ma(db, 'from crm import core; core.db().close()')
+        if r.returncode:
+            print(r.stderr[-1500:])
+            return 1
+        for i, v in enumerate(VAI, 1):
+            q(db, 'INSERT INTO users(id,name,username,role,active) VALUES(?,?,?,?,1)', i, 'Thử ' + v, v, v)
+            q(db, 'INSERT INTO sessions(token,user_id,het_han) VALUES(?,?,?)', 't-' + v, i, ng(1) + 'T00:00:00')
+        q(db, "INSERT INTO customers(id,name,phone,owner_id,status,created,updated) VALUES(1,'Khách có sẵn','0900000001',2,'Data mới',?,?)", ng(-90), ng(-90))
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            km.CONG = s.getsockname()[1]
+        os.environ.update(CRM_DU_AN=DA, CRM_DB=db, CRM_PORT=str(km.CONG), CRM_HOST='127.0.0.1')
+        sys.path.insert(0, LOI)
+        from kiem.google_sheet import xlsx
+        nk = os.path.join(tam, 'log')
+        with open(nk, 'w', encoding='utf-8') as log:
+            p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(LOI, 'server.py')], stdout=log, stderr=log)
+            try:
+                for _ in range(60):
+                    try:
+                        goi('', '/api/me')
+                        break
+                    except OSError:
+                        time.sleep(0.3)
+                van_don(db, xlsx)
+                khach_cu(db, xlsx)
+                chep(db)
+                tong_quan(db)
+                phan_tich(db)  # sau tổng quan: có số thì màn mới trả ngưỡng, sao
+            finally:
+                p.kill()
+                p.wait()
+        chu = ''.join(open(f, encoding='utf-8').read() for f in (nk, os.path.join(tam, 'loi.log')) if os.path.exists(f))
+        ok('máy chủ không văng lỗi', 'Traceback' not in chu, chu[-1500:])
+    print(f'Đúng {so[0]}, sai {so[1]}')
+    return so[1]
+
+
+if __name__ == '__main__':
+    sys.exit(bool(chinh()))
