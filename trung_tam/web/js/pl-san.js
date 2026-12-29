@@ -49,7 +49,7 @@
     const chayTruc = () => { for (const [i, b] of $$('.pl-doan', goc).entries()) { const t = PL.TRUC[i]; $('u', b).style.transform = `scaleX(${S.mo ? Math.max(0, Math.min(1, (g - t.tu) / t.s)).toFixed(3) : 0})`; b.classList.toggle('nay', S.mo && g >= t.tu && g < t.tu + t.s); } };
 
     /* ---------- Thẻ một agent, một bước, một cổng ---------- */
-    const x = html`<button type="button" class="vp-x" data-dong-the aria-label="Đóng">×</button>`, li = ds => html`<ul class="vp-dau">${ds.map(t => html`<li>${t}</li>`)}</ul>`, huy = v => html`<span class="dd pl-mat" style="--m:${mauVai(v)}">${v.so || 'T'}</span>`;
+    const x = html`<button type="button" class="vp-x" data-dong-the aria-label="Đóng">×</button>`, li = ds => html`<ul class="vp-dau">${ds.map(t => html`<li>${t}</li>`)}</ul>`, huy = v => html`<img class="dd pl-mat" style="--m:${mauVai(v)}" src="/tt/img/dt-${v.ma}.svg" alt="">`;
     const TTC = { on: 'Đang làm', loi: 'Đang sửa lỗi', doi: 'Đang chờ', cho: 'Sẵn sàng nhận việc' };
     function than(v, gon) {
       const t = trangThai(v); return html`<div class="vp-td">${huy(v)}<div><b>${v.ten}</b><small>${v.buoc.length ? v.buoc.map(b => `Bước ${b}, ${D.buoc[b - 1].ten.toLowerCase()}`).join('. ') : 'Điều phối cả năm bước'}</small></div></div><p class="vp-tt ${t.tt === 'cho' ? '' : 'co'}"><b>${TTC[t.tt]}</b>${t.tt === 'cho' ? '' : `. ${t.viec}`}</p><p>${v.viec}.</p>
@@ -87,7 +87,7 @@
       } n2.globalAlpha = 1;
     }
     function vong(t) {
-      if (chet) return; if (!goc.isConnected) { chet = true; return; } requestAnimationFrame(vong); if (document.hidden) { truoc = t; return; } const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; veDuong(t); if (t - latLuc > 300) { latLuc = t; const w = goc.getBoundingClientRect().right - 6; for (const e of $$('.vp-n', goc)) { const s = e.lastElementChild; if (s) e.classList.toggle('lat', e.getBoundingClientRect().left + 10 + s.offsetWidth > w); } } /* sát mép phải thì lật nhãn sang trái */ if (!S.mo || !phat) return;
+      if (chet) return; if (!goc.isConnected) { chet = true; return; } requestAnimationFrame(vong); if (document.hidden) { truoc = t; return; } const dt = Math.min(.1, (t - (truoc || t)) / 1000); truoc = t; veDuong(t); if (t - latLuc > 300) { latLuc = t; const w = goc.getBoundingClientRect().right - 6; for (const e of $$('.vp-n', goc)) { const s = e.lastElementChild; if (s) e.toggleAttribute('data-lat', e.getBoundingClientRect().left + 10 + s.offsetWidth > w); } } /* sát mép phải thì lật nhãn sang trái */ if (!S.mo || !phat) return;
       g += dt * toc; if (g >= PL.DAI) { g = PL.DAI - .01; phat = false; nutPhat(); } const i = PL.canhLuc(g); if (i !== canhCu) { canhCu = i; capNhat(); } else if (t - veTruc > 120) { veTruc = t; chayTruc(); }
     }
 

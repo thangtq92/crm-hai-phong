@@ -5,6 +5,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import time
 import types
 
 GOC = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -59,6 +60,15 @@ with open(kho + '/trong/a', 'wb') as f:
 os.link(kho + '/trong/a', kho + '/b')
 kt('hai tên cùng một tệp tính một lần', 400_000 <= m._nang([kho, tam + '/khong-co']) < 410_000, m._nang([kho]))
 kt('không có thư mục thì là 0', m._nang([tam + '/khong-co']) == 0)
+that_, dem_ = m._nang, []
+m._nang = lambda *t: dem_.append(1) or time.sleep(.15) or 7
+m._ngoai[:] = 0, {}
+luc_ = time.monotonic()
+som = [m.ngoai_crm(.05), m.ngoai_crm(.05)]
+lau = time.monotonic() - luc_
+m._luot[0].join(10)
+kt('ổ đĩa đọc lâu: người bấm Kiểm lại không phải chờ, hai lần bấm chỉ đo một lượt, lần sau có đủ số', lau < .6 and som == [{}, {}] and len(dem_) == len(m.NOI) and all(m.ngoai_crm(.05).get(k) == 7 for k, *_ in m.NOI), (lau, som, len(dem_)))
+m._nang, m._ngoai[:] = that_, (0, {})
 MB = 2**20
 do = dict(noi=[dict(ma='mot', db=40 * MB, media=70 * MB, sao=90 * MB, log=MB)], ma=30 * MB, bang=[], ngoai={'he': 3000 * MB, 'goi': 111 * MB, 'nhat_ky': 77 * MB, 'demo': None, 'khach': 0, 'sao_may': None, 'quay_lai': None, 'trao': 3998 * MB})
 canh = soi_tien_trinh.nguoi_canh

@@ -160,7 +160,7 @@ def _nang(d):
     return kq
 
 
-def dung_luong():
+def dung_luong(cho=None):
     """Mỗi nơi nặng bao nhiêu, bảng nào nặng nhất, bản sao lưu mới nhất kèm mã kiểm. Đọc nhiều nên chỉ chạy mỗi ngày một lần, hoặc khi bấm Kiểm lại ngay."""
     noi, bang = [], []
     for e in sorted(os.scandir(nen.DU_LIEU), key=lambda e: e.name):
@@ -189,7 +189,7 @@ def dung_luong():
             except sqlite3.Error:  # bản sqlite không kèm dbstat thì chỉ thiếu bảng này
                 pass
     from . import may_o_dau  # tệp đó cần suc_khoe, suc_khoe cần tệp này
-    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0, ngoai=may_o_dau.ngoai_crm())
+    return dict(noi=noi, bang=sorted(bang, key=lambda r: -r['byte'])[:10], ma=_nang(GOC) if os.name != 'nt' else 0, ngoai=may_o_dau.ngoai_crm(cho))
 
 
 def dau_ma():
