@@ -44,7 +44,7 @@ def dem(f): return len(doc(os.path.join(M, f)).splitlines())
 for f in ('loi/a.py', 'loi/b.py', 'trung_tam/t.py', 'du_an/msmile/m.py'): w(os.path.join(C, f), '\n'.join(f'x{i} = {i}' for i in range(30)) + '\n')
 w(os.path.join(C, 'chay.py'), ''); w(os.path.join(C, 'du_an/msmile/du_an.json'), '{}')
 w(os.path.join(BC, 'sao-luu/sao-luu-crm'), f'#!/bin/bash\n# tệp sao-hong: chỉ hỏng khi dịch vụ đang chạy, tức là lần sao lưu sau khi bản mới đã sống\nif [ -f {P}/sao-hong ] && [ "$(cat {P}/dv)" = active ]; then echo "tar: file changed as we read it"; exit 1; fi\necho du-lieu > {P}/var/backups/crm-hai-phong/crm-$(date +%F).tgz; echo da sao luu\n')
-for f in ('viec.py', 'phat_hanh.py', 'ph_so.py', 'ph_may.py', 'ph_len.py', 'ph_quay.py', 'ph_git.py', 'chay_kiem.py'): shutil.copy(os.path.join(H, f), BC)
+for f in ('viec.py', 'phat_hanh.py', 'ph_so.py', 'ph_may.py', 'ph_len.py', 'ph_quay.py', 'ph_git.py', 'ph_dich.py', 'chay_kiem.py'): shutil.copy(os.path.join(H, f), BC)
 for f in ('len.sh', 'quay-lai.sh', 'len-mot-lan.sh'): w(os.path.join(BC, f), doi(doc(os.path.join(H, f))))
 w(os.path.join(C, '.gitignore'), 'ban-cat/*.tgz\nban-cat/chot-*/\nban-cat/nhat-ky/\n__pycache__/\n')
 GHI = '**Cập nhật**\n- a\n\n**Đã sửa lỗi**\n- b\n\n**Lỗi phát hiện, chưa sửa**\n- c\n\n**Nguy cơ còn lại**\n- d'

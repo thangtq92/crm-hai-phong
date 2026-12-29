@@ -8,9 +8,8 @@ Gộp, kiểm hết, đưa lên bằng một lệnh: len.cmd (ban-cat/phat_hanh.
 Dừng thì thoát mã 1. Nối ống (| tail, | tee) thì mã thoát là của lệnh sau ống: xem dòng KẾT QUẢ ở cuối, hoặc đặt set -o pipefail.
 """
 import argparse, json, msvcrt, os, re, shutil, subprocess, sys, time
-import ph_git
+import ph_dich, ph_git
 GIT = shutil.which('git') or r'C:\Program Files\Git\cmd\git.exe'
-MAY, KHOA_SSH = 'root@150.95.105.189', os.path.expanduser(r'~\.ssh\vps-hpg.pem')
 MA = ('chay.py', 'loi', 'trung_tam', 'du_an', 'huong-dan')  # phần thật sự lên máy chủ; huong-dan được dựng thành trang /huong-dan/ trong gói
 
 
@@ -112,16 +111,18 @@ def gop():
     ph_git.phu(GH.don_nhanh if da_day else GH.cat_nhanh, nh)
 
 
-CHO_SSH = ['-i', KHOA_SSH, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=3']  # mạng chết thì biết sau 30 giây, không treo
+CHO_SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ServerAliveInterval=10', '-o', 'ServerAliveCountMax=3']  # mạng chết thì biết sau 30 giây, không treo
 
 
 def ssh(lenh):
-    r = subprocess.run(['ssh', *CHO_SSH, MAY, lenh], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    may, khoa = ph_dich.doc()
+    r = subprocess.run(['ssh', '-i', khoa, *CHO_SSH, may, lenh], capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
 def scp(tep, noi):
-    r = subprocess.run(['scp', '-q', *CHO_SSH, tep, f'{MAY}:{noi}'], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    may, khoa = ph_dich.doc()
+    r = subprocess.run(['scp', '-q', '-i', khoa, *CHO_SSH, tep, f'{may}:{noi}'], capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.returncode, (r.stdout + r.stderr).strip()
 
 

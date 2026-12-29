@@ -18,7 +18,7 @@ for x in ('--bo-kiem', '--khong-kiem', '--tha'):
 # ---------- Chạy thử ----------
 r = len_('mot', 'hai', '--thu', '--so', '3.13'); THU = r[1]
 kt('--thu: chạy đủ kiểm, in kế hoạch từng lệnh', r[0] == 0 and all(x in r[1] for x in ('[3/7]', '[7/7]', 'len-mot-lan.sh bat', 'git merge --ff-only', 'chạy thật còn thiếu: --tom, --ghi, --duyet')) and len(re.findall(r'(?m)^ +ĐẠT ', r[1])) == 6, r[1])
-kt('--thu: màn hình không có địa chỉ máy chủ, tệp khóa', V.MAY.split('@')[-1] not in r[1] and '.ssh' not in r[1] and not re.search(r'(?<![\d.])(?!127\.)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])', r[1]), r[1])
+kt('--thu: màn hình không có địa chỉ máy chủ, tệp khóa', '.ssh' not in r[1] and not re.search(r'(?<![\d.])(?!127\.)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])', r[1]), r[1])
 kt('--thu: không nối máy chủ, không đổi bản chính, không để lại gói, thư mục tạm', not mang['goi'] and g('rev-parse', 'main') == m0 and not [f for f in os.listdir(BC) if f.endswith('.tgz')] and 'tam-' not in g('worktree', 'list'), mang['goi'])
 
 # ---------- Chạy thật, rớt mạng hai lần ----------

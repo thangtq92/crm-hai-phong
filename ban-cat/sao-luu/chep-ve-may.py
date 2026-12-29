@@ -20,8 +20,15 @@ DAY = os.path.dirname(os.path.abspath(__file__))
 NHA = os.path.expanduser('~')
 KHOA = os.path.join(NHA, 'Documents', 'Khoa sao luu CRM')
 KHO = os.path.join(os.path.expanduser('~'), 'Documents', 'Sao luu CRM')
-LENH = ['ssh', '-i', os.path.join(NHA, '.ssh', 'vps-hpg.pem'), '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', 'root@150.95.105.189', 'python3', '-I', '-']
+LENH = None  # địa chỉ máy chủ, tệp khóa đọc lúc chạy từ ban-cat/ph_dich.py, không để trong mã; bài kiểm thay bằng lệnh giả
 BAN, OPENSSL, DAU = '/var/backups/crm-hai-phong', ['openssl'], '/var/lib/crm-hai-phong/du-lieu/trung-tam'
+
+def lenh_ssh():
+    sys.path.insert(0, os.path.dirname(DAY))
+    import ph_dich
+    may, khoa = ph_dich.doc()
+    return ['ssh', '-i', khoa, '-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', may, 'python3', '-I', '-']
+
 
 # Chạy trên máy chủ, nhận qua đường ssh nên không để lại tệp nào ở đó
 O_MAY_CHU = r'''
@@ -109,7 +116,7 @@ def chep():
                       'co_ban': [d['goc'] for d in so if 'anh' not in d],
                       'co_anh': [n for d in so for n in d.get('anh', [])]})
     print('Đang lấy bản sao lưu từ máy chủ...')
-    p = subprocess.Popen(LENH, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    p = subprocess.Popen(LENH or lenh_ssh(), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     try:
         p.stdin.write(('VAO = ' + ascii(vao) + '\n' + O_MAY_CHU).encode())
         p.stdin.close()
