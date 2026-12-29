@@ -1,4 +1,5 @@
 """Bài kiểm của bộ dựng tài liệu: python -X utf8 -B huong-dan/kiem.py. Chép ra thư mục tạm rồi phá thử, không đụng bài thật."""
+import html
 import json
 import os
 import re
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 
+import bang_quyen
 import viet
 
 DAY = os.path.dirname(os.path.abspath(__file__))
@@ -81,6 +83,16 @@ def main():
             noi = json.load(f)
         dat('mọi màn có nút Hướng dẫn mở được bài', 'Màn chưa nối' not in chay('soat')[1] and all(os.path.isfile(os.path.join(tc, x[0] + '.html')) for x in noi.values()), chay('soat')[1][:300])
         dat('chỉ bản trong CRM có lối về CRM', open(os.path.join(tc, 'index.html'), encoding='utf-8').read().count('ve-crm') == 1 and 've-crm' not in open(os.path.join(ck, 'index.html'), encoding='utf-8').read())
+        # Bảng quyền trong bài tính từ phần mềm: mọi dự án thật phải có bảng của loại mình, và bảng khớp từng quyền
+        loai = {}
+        for x in sorted(os.listdir(os.path.join(GOC, 'du_an'))):
+            if x != '_mau' and os.path.isfile(os.path.join(GOC, 'du_an', x, 'du_an.json')):
+                loai[x] = [k for k, v in bang_quyen.LOAI.items() if bang_quyen.doc(GOC, x) == bang_quyen.doc(GOC, v)]
+        dat('dự án nào cũng khớp đúng một bảng quyền trong tài liệu', loai and all(len(v) == 1 for v in loai.values()), str(loai))
+        with open(os.path.join(ck, 'quyen-tung-loai-du-an.html'), encoding='utf-8') as f:
+            s = f.read()
+        dat('bài phân quyền có đủ mọi quyền của cả ba loại', all(f'>{html.escape(t, quote=False)}</td>' in s for v in bang_quyen.LOAI.values() for _, q in bang_quyen.doc(GOC, v)['nhom'] for _, t, _ in q))
+        dat('quyền nhạy cảm ghi đúng người giữ', re.search(r'>Xuất danh sách khách</td><td[^>]*>Chỉ Quản lý</td>', s) is not None)
         dat('không bài nào nhắc tên dự án thật', not any(re.search('An Cung|Msmile|Thezela', open(os.path.join(ck, x), encoding='utf-8').read(), re.I) for x in ds))
 
         with open(os.path.join(ck, 'chia-khach-cu.html'), encoding='utf-8') as f:
@@ -136,6 +148,8 @@ def main():
         bai = 'huong-dan/bai/chung/chia-khach-cu.md'
         thu('loi/crm/khach_cu.py', 'MOI_NGAY = 20', 'MOI_NGAY_GOI = 20', 'MOI_NGAY', 'mã đổi tên số thì báo')
         thu('loi/web/js/chia-khach.js', 'Các đợt đã chia', 'Đợt cũ', 'Các đợt đã chia', 'màn đổi tên nút thì báo')
+        thu('trung_tam/web/js/ns-luong.js', 'const QUYEN = [', 'const BANG_QUYEN = [', 'quyen:he-thong:viec', 'bảng quyền hệ thống đổi chỗ thì báo')
+        thu('huong-dan/bai/chung/quyen-tung-loai-du-an.md', '{{quyen:ban-hang:vai}}', '{{quyen:loai-la:vai}}', 'loai-la', 'gọi bảng quyền của loại không có')
         thu(bai, 'man: chia-khach', 'man: man-la', 'man-la', 'khai màn không có')
         thu('huong-dan/muc-luc.json', '"don.len": "len-don-dung"', '"don.len": "bai-nhap"', 'bai-nhap', 'nút trên màn trỏ vào bài đang soạn')
         thu('huong-dan/bai/chung/len-don-dung.md', 'tim | ', 'diem-la | ', 'diem-la', 'ảnh không có điểm đã gọi')
