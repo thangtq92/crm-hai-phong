@@ -93,6 +93,7 @@ MAN = {
     'thong-bao': ('Thông báo của tôi', 'Tin mới và việc đang chờ bạn xử lý.', 'chuong', 'chat', '#d98a16'),
     'suc-khoe': ('Sức khỏe hệ thống', 'Máy chủ, tốc độ, kết nối và sao lưu đang chạy ra sao.', 'may', 'duong', '#1f9d6b'),
     'so-loi': ('Sổ lỗi', 'Lỗi phần mềm được tự ghi lại, đang sửa tới đâu.', 'canh', 'bang', '#c8453b'),
+    'khoa-ket-noi': ('Kết nối và khóa', 'Mọi khóa nối CRM với POS, Facebook, AI, Google, email ở một chỗ.', 'khoa', 'the', '#2f62b5'),
     'so-yeu-cau': ('Sổ yêu cầu', 'Từng việc đã giao cho trợ lý phần mềm: kết quả, vấn đề gặp phải và cách làm tốt hơn.', 'chep', 'bang', '#2f62b5'),
     'phong-claude': ('Phòng Claude', 'Claude đang làm việc gì, tới bước nào, việc nào đang chờ bạn duyệt.', 'may', 'duong', '#2f62b5'),
     'phong-lap-trinh': ('Phòng Lập Trình', 'Đội 10 agent đang làm gì, tới bước nào, chỗ nào kẹt, chỗ nào chờ bạn duyệt.', 'may', 'duong', '#7a5bd0'),

@@ -1,0 +1,163 @@
+"""Màn Kết nối và khóa: chạy Trung tâm cùng hai dự án thật (bán lẻ có POS, dịch vụ có AI), POS và AI giả ở 127.0.0.1. Dữ liệu, khóa đều bịa.
+Chạy: python trung_tam/kiem/khoa_ket_noi_kiem.py   Thêm --giu <tệp> để giữ máy mở cho việc soi màn hình, ghi cổng ra tệp."""
+import datetime as dt
+import json
+import os
+import shutil
+import socket
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ns_chung import GOC, Nguoi  # noqa: E402
+
+sys.path.insert(0, os.path.join(GOC, 'loi'))
+from kiem.pancake import KHOA as KHOA_POS, Gia as Pos  # noqa: E402
+from kiem.tc_gia import KHOA as KHOA_AI, Gia as Ai  # noqa: E402
+
+MK, D = 'thu-khoa-ket-noi-26', '/tt/api/khoa-ket-noi'
+sai, so = [], 0
+
+
+def kt(ten, dung, them=''):
+    global so
+    so += 1
+    if not dung:
+        sai.append(ten)
+        print('  SAI  ', ten, str(them)[:600])
+
+
+pos, ai, tam = Pos(), Ai(), tempfile.mkdtemp(prefix='khoa-kn-')
+da, dl = os.path.join(tam, 'du_an'), os.path.join(tam, 'dl')
+shutil.copytree(os.path.join(GOC, 'du_an', '_mau'), os.path.join(da, '_mau'))
+for ma, khai in (('dich-vu', {'ten': 'Việc Mẫu', 'loai': 'dich_vu', 'dich_vu': {'khach': 'Khách Mẫu', 'doi_lam': '', 'nhom': ['Video']}}), ('ban-le', {'ten': 'Bán Mẫu', 'ket_noi': {'pancake': {}}})):
+    os.makedirs(os.path.join(da, ma))
+    with open(os.path.join(da, ma, 'du_an.json'), 'w', encoding='utf-8') as f:
+        json.dump({'ma': ma, **khai}, f, ensure_ascii=False)
+os.makedirs(dl)
+with socket.socket() as s:
+    s.bind(('127.0.0.1', 0))
+    cong = s.getsockname()[1]
+mt = {k: v for k, v in os.environ.items() if k not in ('CRM_DU_AN', 'KIEM_DU_AN')} | {'HP_PORT': str(cong), 'HP_HOST': '127.0.0.1', 'HP_DU_LIEU': dl, 'HP_DU_AN': da, 'HP_NHIP_GOM': '3600',
+                                                                                     'PANCAKE_GOC': pos.goc, 'CLAUDE_GOC': ai.goc, 'OPENAI_GOC': ai.goc, 'GEMINI_GOC': ai.goc}
+log = open(os.path.join(tam, 'ra.log'), 'wb')
+p = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', os.path.join(GOC, 'chay.py')], env=mt, stdout=log, stderr=log, cwd=GOC)
+tt_db = os.path.join(dl, 'trung-tam', 'crm.db')
+
+
+def sql(s, *a):
+    c = sqlite3.connect(tt_db, timeout=10)
+    try:
+        r = c.execute(s, a).fetchall()
+        c.commit()
+        return r
+    finally:
+        c.close()
+
+
+def o(kq, ma, noi):
+    return next((n for h in kq['ds'] if h['ma'] == ma for n in h['ds'] if n['ma'] == noi), {})
+
+
+try:
+    u = Nguoi(cong)
+    for _ in range(200):
+        try:
+            if u.get('/tt/api/toi')[0] == 200:
+                break
+        except OSError:
+            pass
+        time.sleep(.1)
+    u.post('/tt/api/cai', {'ten': 'Chủ Thử', 'ten_dang_nhap': 'quyetthang@vi.du.vn', 'mat_khau': MK})
+    if not u.get('/tt/api/toi')[1].get('user'):
+        u.post('/tt/api/vao', {'ten_dang_nhap': 'quyetthang@vi.du.vn', 'mat_khau': MK})
+    kq = {}
+    for _ in range(40):
+        kq = u.get(D)[1]
+        if kq.get('ds') is not None and not kq['tat']:
+            break
+        time.sleep(.5)
+    kt('hai dự án đều trả lời', kq.get('tat') == [], kq)
+    co = {(h['ma'], n['ma']) for h in kq['ds'] for n in h['ds'] if n.get('dat')}
+    kt('mỗi dự án chỉ hiện khóa nó dùng', co == {('pancake', 'ban-le'), ('claude', 'dich-vu'), ('gpt', 'dich-vu'), ('gemini', 'dich-vu')}, co)
+    kt('có đủ khóa ở Trung tâm và ba khóa CRM cấp', {'drive', 'thu', 'giao-doi'} <= {h['ma'] for h in kq['ds']} and [k['ma'] for k in kq['cap']] == ['xem_tu_xa', 'yc_tu_xa', 'phong_claude'], kq)
+    kt('người chưa đăng nhập không xem, không đổi được', [Nguoi(cong).get(D)[0], Nguoi(cong).post(D, {'ma': 'gpt'})[0]] == [401, 401])
+
+    luu = dict(ma='pancake', du_an='ban-le', viec='luu', khoa=KHOA_POS)
+    kt('sai mật khẩu, thiếu mật khẩu thì không lưu', all(u.post(D, {**luu, **b})[0] == 400 for b in ({'mat_khau': 'sai-roi'}, {}, {'mat_khau': None})) and not o(u.get(D)[1], 'pancake', 'ban-le')['co'])
+    ma, r = u.post(D, {**luu, 'khoa': 'khoa-cua-hang-khac-0123456789', 'mat_khau': MK})
+    kt('khóa bên kia không nhận thì không lưu, báo rõ', ma == 400 and r.get('loi') and not o(u.get(D)[1], 'pancake', 'ban-le')['co'], r)
+    ma, r = u.post(D, {**luu, 'mat_khau': MK})
+    d = o(u.get(D)[1], 'pancake', 'ban-le')
+    kt('khóa đúng thì lưu, hiện 4 chữ cuối, người đổi', ma == 200 and d['co'] and d['duoi'] == KHOA_POS[-4:] and d['doi']['ai'] == 'Chủ Thử', (r, d))
+    kt('thử khóa đang dùng không cần mật khẩu', u.post(D, dict(ma='pancake', du_an='ban-le', viec='thu'))[0] == 200)
+    for m in ('claude', 'gpt', 'gemini'):
+        ma, r = u.post(D, dict(ma=m, du_an='dich-vu', viec='luu', khoa=KHOA_AI[m], mat_khau=MK))
+        kt(f'{m}: lưu được', ma == 200 and o(u.get(D)[1], m, 'dich-vu').get('duoi') == KHOA_AI[m][-4:], r)
+    chu = json.dumps(u.get(D)[1], ensure_ascii=False)
+    kt('không trả khóa nào ra màn hình', not any(k[4:-4] in chu for k in (KHOA_POS, *KHOA_AI.values())))
+    for b in ({}, dict(ma='pancake', du_an='dich-vu', viec='thu'), dict(ma='gpt', du_an='ban-le', viec='luu', khoa=KHOA_AI['gpt'], mat_khau=MK), dict(ma='pancake', du_an='../trung-tam', viec='bo', mat_khau=MK),
+              dict(ma='pancake', du_an='ban-le', viec='la', mat_khau=MK), dict(ma=['pancake'], du_an='ban-le', viec='thu'), dict(ma='pancake', du_an={}, viec='thu'), dict(ma='pancake', du_an='ban-le', viec='luu', khoa=['x'], mat_khau=MK),
+              dict(ma='pancake', du_an='ban-le', viec='luu', khoa='x' * 3000, mat_khau=MK)):
+        ma, r = u.post(D, b)
+        kt(f"từ chối yêu cầu lạ {str(b)[:60]}", 400 <= ma < 500, (ma, r))
+    ma, r = u.post(D, dict(ma='gemini', du_an='dich-vu', viec='bo', mat_khau='sai'))
+    kt('bỏ khóa cũng cần mật khẩu', ma == 400 and o(u.get(D)[1], 'gemini', 'dich-vu')['co'], r)
+    ma, r = u.post(D, dict(ma='gemini', du_an='dich-vu', viec='bo', mat_khau=MK))
+    kt('bỏ khóa', ma == 200 and not o(u.get(D)[1], 'gemini', 'dich-vu')['co'], r)
+    nk = sql("SELECT chi_tiet FROM nhat_ky WHERE viec='Kết nối và khóa'")
+    tin = sql("SELECT * FROM tb_tin WHERE duong LIKE '%khoa-ket-noi%'")
+    kt('mỗi lần đổi, bỏ có một dòng nhật ký và chuông cho Chủ', len(nk) == 5 and len(tin) == 5, (nk, tin))
+    het = b''
+    for g, _, ds in os.walk(tam):
+        for t in ds:
+            if t != 'bi-mat.json':
+                with open(os.path.join(g, t), 'rb') as f:
+                    het += f.read()
+    kt('khóa chỉ nằm trong tệp khóa của dự án, không ở nhật ký, CSDL, tệp ghi lỗi', not any(k.encode() in het for k in (KHOA_POS, *KHOA_AI.values())))
+    kt('tệp khóa chỉ máy chủ đọc được', os.name == 'nt' or all(os.stat(os.path.join(g, t)).st_mode & 0o077 == 0 for g, _, ds in os.walk(dl) for t in ds if t == 'bi-mat.json'))
+
+    u.post('/tt/api/so-loi/khoa', {'viec': 'tao', 'mat_khau': MK})
+    k = json.loads(sql("SELECT gia_tri FROM rieng WHERE khoa='xem_tu_xa'")[0][0])
+    han = lambda ngay: sql("UPDATE rieng SET gia_tri=? WHERE khoa='xem_tu_xa'", json.dumps(k | {'het': (dt.datetime.now() + dt.timedelta(days=ngay, hours=1)).isoformat(timespec='seconds')}))  # noqa: E731
+    muc = lambda: next(c for c in u.get(D)[1]['cap'] if c['ma'] == 'xem_tu_xa')  # noqa: E731
+    kt('khóa CRM cấp còn dài hạn', muc()['muc'] == 'tot' and 88 <= muc()['con'] <= 90, muc())
+    han(5)
+    kt('sắp hết hạn thì nhắc trên màn', (muc()['muc'], muc()['con']) == ('canh', 5), muc())
+    ra = subprocess.run([sys.executable, '-X', 'utf8', '-B', '-c', f"import sys; sys.path.insert(0,{GOC!r})\nfrom trung_tam import khoa_ket_noi as K, thong_bao as T\nds=[]\nT.bao=lambda *a, **k: ds.append(k['khoa'])\nK.nhac_het_han()\nprint(ds)"], env=mt, capture_output=True, text=True, encoding='utf-8')
+    kt('chuông nhắc trước khi hết hạn, mỗi mốc một khóa chống báo lặp', ra.stdout.count('khoa-het:xem_tu_xa') == 1 and ":14'" in ra.stdout, ra.stdout + ra.stderr[-300:])
+    han(-1)
+    kt('quá hạn thì báo đỏ', muc()['muc'] == 'nguy', muc())
+
+    if '--giu' in sys.argv:
+        han(5)
+        with open(sys.argv[sys.argv.index('--giu') + 1], 'w') as f:
+            f.write(str(cong))
+        time.sleep(100)
+    sql("UPDATE tai_khoan SET ten_dang_nhap='chu2@vi.du.vn'")
+    kq = u.get(D)[1]
+    kt('Chủ khác không thấy khóa của người duyệt bản', kq['cap'] == [] and 'giao-doi' not in {h['ma'] for h in kq['ds']}, kq['cap'])
+    sql("UPDATE tai_khoan SET vai_he_thong='lanh_dao'")
+    kt('lãnh đạo, không phải Chủ, thì không xem, không đổi được', [u.get(D)[0], u.post(D, {'ma': 'pancake', 'du_an': 'ban-le', 'viec': 'bo', 'mat_khau': MK})[0]] == [403, 403])
+finally:
+    if os.name == 'nt':
+        subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True)
+    else:
+        p.terminate()
+    p.wait()
+    log.close()
+vet = ''
+for g, _, ds in os.walk(tam):
+    for t in ds:
+        if t.endswith('.log'):
+            with open(os.path.join(g, t), encoding='utf-8', errors='replace') as f:
+                c = f.read()
+            vet += c[-1500:] if 'Traceback' in c else ''
+kt('nhật ký không có lỗi lập trình', not vet, vet)
+shutil.rmtree(tam, ignore_errors=True)
+print(f'khoa_ket_noi_kiem.py: {so - len(sai)}/{so} đạt')
+sys.stdout.flush()
+os._exit(1 if sai else 0)

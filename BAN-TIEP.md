@@ -1,8 +1,10 @@
-# 5.9: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
+# 6.0: Màn Kết nối và khóa gom mọi khóa về một chỗ, bấm Giao là đội Claude làm ngay, kéo rộng menu, màn Đơn hàng dễ nhìn hơn
 
-Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC
+Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC. Màn Kết nối và khóa cho Chủ hệ thống đổi khóa của các dự án ngay ở Trung tâm
 
 **Cập nhật**
+- Màn mới Kết nối và khóa, nhóm Hệ thống, chỉ Chủ hệ thống thấy: xem khóa POS Cake, Facebook, Claude, ChatGPT, Gemini của mọi dự án, cùng Google, hộp thư và khóa CRM cấp cho Claude. Thử, đổi, bỏ ngay tại chỗ, có từng bước lấy khóa. Khóa mới được thử trước, không dùng được thì khóa cũ vẫn chạy. Đổi và bỏ phải nhập lại mật khẩu, mọi Chủ nhận chuông.
+- Khóa CRM cấp cho Claude sắp hết hạn thì có chuông trước 14 ngày và 3 ngày.
 - Phòng Lập Trình và Sổ yêu cầu: bấm Giao là CRM mở ngay một phiên Claude trên cloud cho đội, kèm link để xem. Chỉ gửi mã việc. Mở được phiên thì việc mới chuyển ngăn, lỗi thì việc ở nguyên chỗ và báo rõ lý do. Chép lệnh vẫn còn, việc mới chép nằm riêng ở ngăn Đã chép lệnh.
 - Tên ngăn ở Duyệt việc nói đúng việc hơn: Chờ đội nhận, Đã giao đội.
 - Claude trên cloud báo tiến độ về Phòng Claude và Phòng Lập Trình bằng Khóa báo tiến độ. Khóa này chỉ ghi được tiến độ, không đọc và không sửa gì khác.
@@ -34,12 +36,15 @@ Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra C
 - Khóa đọc yêu cầu tạo rồi mà Claude trên cloud vẫn bị cửa CRM từ chối.
 
 **Lỗi phát hiện, chưa sửa**
+- Đổi khóa ngay trong màn của từng dự án vẫn chưa hỏi mật khẩu, và khóa POS ở đó lưu mà chưa thử. Chờ chủ dự án chọn quản lý dự án có được tự đổi hay không.
+- Địa chỉ máy chủ còn nằm trong vài lệnh chạy ở máy Windows. Chờ tạo tệp cấu hình ở máy đó rồi mới bỏ được.
 - Ngăn Đội đang làm ở thẻ Đầu vào còn gộp cả việc chờ đưa lên và việc đang vướng, và màn chưa tự cập nhật. Làm ở bản sau.
 - Vài màn còn tên người chưa đậm: Hồ sơ khách, Phòng Media, Marketing, Tiến trình, Nhật ký.
 - Menu thu hẹp còn 200 thì ba mục dài ở MSmile bị cắt đuôi. Cửa sổ rộng 861 tới 1280 mà kéo menu 320 thì nhãn biểu đồ đơn bị cắt.
 - Cổng Claude Code của Trợ lý chuyên môn nhiều khả năng cũng bị cửa CRM từ chối khi gọi từ cloud. Cổng này gửi kết quả vào CRM nên chưa mở, chờ chủ dự án quyết.
 
 **Nguy cơ còn lại**
+- Màn Kết nối và khóa mới thử với POS, Facebook, AI giả, chưa thử với khóa thật. Lần đầu nên bấm Thử từng khóa trước, rồi mới đổi.
 - Phần chỉ dành cho người giao việc cho Claude cần siết thêm cách nhận tài khoản. Có từ trước bản này, chỉ liên quan tới vai Chủ hệ thống, chờ chủ dự án đồng ý vì là phần quyền.
 - Nút Giao mới thử với máy giả, chưa gọi Claude thật vì cần khóa của chủ dự án. Lần giao đầu nên chọn một việc nhỏ. Đường gọi này của Claude còn là bản thử nghiệm, có thể đổi.
 - Mỗi lần giao tính vào lượt dùng của gói Claude. Ai lấy được khóa giao việc thì chỉ mở được phiên của đúng lịch đó.
