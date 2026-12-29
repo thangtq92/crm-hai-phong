@@ -1,0 +1,34 @@
+[
+ {
+  "phien": "Cloud 29/12",
+  "nguon": "claude",
+  "nguon_ten": "Phiên Claude trên cloud",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsDCfSD2RiKracPUhC",
+  "id": "lc-2912-dieu-phoi-crm",
+  "luc": "2026-12-29T23:28",
+  "kieu": "yeu_cau",
+  "nhom": "tinh_nang",
+  "tt": "dang",
+  "hoi": "Mở điều phối trên CRM: đội tự nhận việc đã duyệt, màn Phòng 5D hiện tiến độ thật.",
+  "ket_qua": "Đội đang viết đường báo tiến độ có khóa riêng.",
+  "loai_vd": "gioi_han",
+  "van_de": "Phiên đang dùng không chạy được theo lịch, nên chưa tự nhận việc mỗi giờ.",
+  "giai_phap": "Chủ dự án tự tạo một lịch chạy riêng ở trang Routines của Claude.",
+  "tien_trinh": [
+   {
+    "ten": "Viết đường báo tiến độ",
+    "luc": "2026-12-29T23:28"
+   },
+   {
+    "ten": "Soát bảo mật",
+    "luc": ""
+   },
+   {
+    "ten": "Đưa lên",
+    "luc": ""
+   }
+  ],
+  "tham_chieu": [],
+  "ma": "viec/lc-duong-tien-do"
+ }
+]
