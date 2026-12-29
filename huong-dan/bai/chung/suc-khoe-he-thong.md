@@ -314,7 +314,7 @@ Sổ chỉ có dòng mới sau mỗi lần đưa bản mới lên.
 
 ### Duyệt việc trước khi Claude làm
 
-1. Mở thẻ [[Duyệt việc]], bấm [[Tổng hợp yêu cầu]] để lấy yêu cầu mới trong tài liệu, việc đang chờ bạn và đề xuất của Claude.
+1. Mở thẻ [[Duyệt việc]]. CRM tự lấy yêu cầu mới trong tài liệu, việc đang chờ bạn và đề xuất của Claude mỗi 10 phút. Cần ngay thì bấm [[Tổng hợp yêu cầu]]. Lần lấy nào không được thì dòng dưới tên màn ghi giờ và lý do.
 2. Bấm một yêu cầu để đọc đủ và xem ảnh. Ảnh trong tài liệu tự về sau chừng nửa phút, nằm đúng câu đứng cạnh nó. Muốn thêm ảnh khác thì bấm [[Thêm ảnh]] hoặc dán ảnh vừa chụp, rồi bấm [[Lưu ảnh]].
 3. Bấm [[Duyệt]]. Muốn [[Lưu tạm]], [[Loại trừ]], [[Sửa]] hay [[Xóa]] thì bấm nút ba chấm cuối dòng. Nhiều việc cùng lúc thì tick các dòng rồi bấm một lần. Có gì đổi ở nơi khác thì vài giây sau ô đếm và danh sách tự đổi, dấu tick vẫn còn. Dòng dưới tên màn ghi giờ cập nhật và lần lấy tài liệu cuối.
    Muốn tự ghi việc thì bấm [[Thêm yêu cầu]], ghi tiêu đề, chọn loại và mức **Gấp**, **Cao**, **Thường** hoặc **Khi rảnh**. Hình bút để sửa câu chữ và đổi mức, hình thùng rác để xóa hẳn. Việc gấp luôn đứng trước và được giao trước.

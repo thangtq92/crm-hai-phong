@@ -1,49 +1,34 @@
-# 5.8: Bấm Giao là đội Claude làm ngay, đội báo được tiến độ về CRM, kéo rộng menu, màn Đơn hàng và tên riêng dễ nhìn hơn
+# 5.9: Sổ yêu cầu và Đầu vào tự cập nhật, tự lấy tài liệu mỗi 10 phút; Đơn hàng thêm nút xử lý hàng loạt; hướng dẫn đánh số mục
 
-Cần hỏi: có, bản này mở hai đường mới: máy chủ CRM gọi ra Claude để mở phiên cho đội, và Claude trên cloud ghi tiến độ về CRM bằng khóa riêng. Cả hai tắt cho tới khi chủ dự án tự tạo khóa. Bản này cũng cho máy ở nước ngoài qua cửa CRM ở ba đường chỉ đọc khi có đúng khóa, chủ dự án đã chọn "Chỉ mở lối đọc" ngày 29/12/2026. Thêm một việc: sửa hàm tạo dữ liệu mẫu của dự án Dịch vụ trong phần lõi, chưa có mã duyệt YC
+Cần hỏi: có, dự án lấy đơn từ POS Cake như MSmile nay hiện đủ nút xử lý nhiều đơn cho sale, trưởng nhóm và quản lý (quyền từng đơn không đổi, đơn của POS Cake vẫn bị khóa). Kèm hai chỗ sửa trong phần lõi chưa có mã duyệt YC: chặn ghi Đã thu tiền với đơn đang chờ sang POS Cake, và hàm tạo dữ liệu mẫu dự án Dịch vụ của bản 5.8
 
 **Cập nhật**
-- Phòng Lập Trình và Sổ yêu cầu: bấm Giao là CRM mở ngay một phiên Claude trên cloud cho đội, kèm link để xem. Chỉ gửi mã việc. Mở được phiên thì việc mới chuyển ngăn, lỗi thì việc ở nguyên chỗ và báo rõ lý do. Chép lệnh vẫn còn, việc mới chép nằm riêng ở ngăn Đã chép lệnh.
-- Tên ngăn ở Duyệt việc nói đúng việc hơn: Chờ đội nhận, Đã giao đội.
-- Claude trên cloud báo tiến độ về Phòng Claude và Phòng Lập Trình bằng Khóa báo tiến độ. Khóa này chỉ ghi được tiến độ, không đọc và không sửa gì khác.
-- Đội có thêm agent thứ 10, Điều phối và tiết kiệm. Trong kho mã có lệnh chia việc: gộp yêu cầu trùng, gộp việc cùng chỗ, việc gấp trước; và lệnh đo token từng agent.
-- Menu trái kéo rộng được từ 200 tới 320 điểm ảnh, bấm đúp là về như cũ, mỗi dự án nhớ riêng. Tên dự án nằm gọn một dòng.
-- Đơn hàng: nút Lên đơn đứng trước Ẩn biểu đồ. Dự án chưa bật đẩy đơn thì bấm vào có lời giải thích. Cột Thu COD gọn lại, các cột cách đều hơn. Tích chọn đơn thì thanh xử lý hiện ngay trên bảng, bảng không nhảy.
-- Tên khách và nhân viên in đậm như nhau ở các màn.
-- Trưởng dự án và các agent có gương mặt riêng, luôn tươi cười, mỗi người một kiểu tóc, màu nền theo bước và đồ nghề theo việc. Gương mặt hiện ở phòng 3D, thẻ của agent, bảng việc, thẻ Đầu vào và hàng Gặp cả đội.
-- Phần kiểm tự động chia ra nhiều máy hơn, và đội agent có lệnh kiểm trước khi đẩy mã. Phần này nằm trong kho mã, trên CRM chỉ đổi vài dòng mô tả việc của agent ở Phòng Lập Trình.
-- Đội 9 agent có bộ kiến thức lập trình chung, bản đồ mã theo nghiệp vụ và lệnh tra cứu mã, bài kiểm, chuyện cũ. Phần này nằm trong kho mã, không đổi màn nào của CRM.
-- Phòng Lập Trình có năm thẻ: Phòng 5D, Đầu vào, Sổ yêu cầu, Lộ trình, Cấu trúc mã. Menu gọn lại còn một dòng, đường dẫn cũ của từng màn vẫn mở đúng. Cấu trúc mã không còn nằm trong Sức khỏe hệ thống.
-- Thẻ Đầu vào gom việc chưa xong của cả ba nơi, gợi ý agent nào làm, cỡ việc, phần mã liên quan, và nhắc việc nào phải hỏi trước khi đưa lên.
-- Màn mới Phòng Lập Trình trong nhóm Hệ thống, chỉ người giao việc cho Claude thấy. Phòng 3D chia theo năm bước và hai cổng duyệt, các agent ngồi đúng phòng của mình, bấm vào từng người để xem nhận gì, trả gì, thế nào là xong.
-- Xem được số thật lúc này, hoặc xem mô phỏng một việc mẫu đi hết năm bước. Bên dưới có chỗ đang kẹt và cách gỡ, số 7 ngày qua, bảng việc của từng agent.
-- Phiên Claude trên cloud có Khóa đọc yêu cầu thì đọc được việc đã duyệt, có Khóa xem từ xa thì đọc được Sổ lỗi và số đo máy chủ, kể cả khi CRM đang chặn máy quét và truy cập từ nước ngoài.
-- Kho mã có thêm đội 9 agent phát triển phần mềm và lệnh giao việc cho cả đội.
-- Câu yêu cầu gửi cho Claude trên cloud được che số điện thoại, email, mật khẩu. Khóa được dùng từ ngoài Việt Nam thì nhật ký ghi lại, mỗi nơi mỗi ngày một dòng.
+- Sổ yêu cầu tự lấy tài liệu yêu cầu mỗi 10 phút, không cần bấm Tổng hợp yêu cầu. Lần nào không lấy được thì màn ghi giờ và lý do.
+- Thẻ Đầu vào và Duyệt việc tự đổi trong khoảng 3 giây, không mất dấu tick, chỗ cuộn hay hộp đang mở. Mất mạng thì ghi rõ số có từ lúc nào.
+- Đầu vào xếp việc theo dải luồng từ Chờ bạn duyệt tới Xong, tách Đang vướng và Chờ đưa lên khỏi Đội đang làm.
+- Hộp Giao cho biết việc nào làm chung, việc nào chưa rõ chỗ sửa. Ở Duyệt việc, Lưu tạm, Loại trừ, Sửa, Xóa nằm trong nút ba chấm.
+- Bấm Giao: CRM chờ Claude lâu hơn, từ 20 lên 45 giây. Chưa biết kết quả thì ghi rõ vì sao.
+- Đơn hàng: ID quảng cáo nằm ngay dưới tên Page ở cột Nguồn, vẫn bấm để chép đủ mã.
+- Đơn hàng: ô Tất cả nhân viên có mọi người đang làm, ghi tên kèm chức vụ.
+- Đơn hàng: tích đơn là có đủ nút xử lý hàng loạt kể cả khi chưa bật Đẩy đơn. Đơn của POS Cake được bỏ qua kèm lý do.
+- Chat nội bộ hiện tên nút ngay khi rê chuột. Màn Tin nhắn khách không còn báo AI dừng khi AI tắt có chủ ý.
+- Hướng dẫn: mỗi mục trong bài có số thứ tự, giống nhau ở mục lục và trong bài. Link cũ vẫn mở đúng.
+- Các việc đã làm xong từ trước trong Sổ yêu cầu chuyển sang Đã xong.
 
 **Đã sửa lỗi**
-- Dự án Dịch vụ: tạo dữ liệu mẫu lần hai không còn báo lỗi trùng và không nhân đôi số liệu. Các nút tạo mẫu trong CRM vốn đã chặn lần hai, nên người dùng không thấy gì đổi.
-- Màn rộng hoặc thu nhỏ trình duyệt thì nội dung dồn về trái, bên phải hở một khoảng lớn. Nay lề hai bên bằng nhau ở mọi màn của cả năm dự án và Trung tâm.
-- Màn Kết nối tràn ngang khi cửa sổ hẹp.
-- Nút Giao việc cho đội chỉ chép lệnh mà vẫn ghi Đội đang làm dù chưa ai nhận.
-- Bấm Kiểm lại ở Sức khỏe hệ thống có thể treo hơn một phút khi máy đang bận, vì phải chờ đọc cả ổ đĩa. Giờ chờ tối đa 8 giây cho phần này, chưa xong thì hiện số lần trước và đo tiếp ngầm.
-- Nhãn của agent ngồi sát mép phải phòng 3D bị tràn ra ngoài.
-- Khóa đọc yêu cầu tạo rồi mà Claude trên cloud vẫn bị cửa CRM từ chối.
+- Đơn thu hộ đang chờ sang POS Cake mà ghi Đã thu tiền lúc tắt Đẩy đơn thì mất dấu đã thu, khách có thể bị đòi tiền hai lần. Nay CRM không cho ghi và báo lý do.
+- Hộp Nối đội bị trình duyệt điền nhầm tên đăng nhập.
+- Dự án Dịch vụ: tạo dữ liệu mẫu lần hai không còn báo lỗi trùng và không nhân đôi số liệu.
 
 **Lỗi phát hiện, chưa sửa**
-- Ngăn Đội đang làm ở thẻ Đầu vào còn gộp cả việc chờ đưa lên và việc đang vướng, và màn chưa tự cập nhật. Làm ở bản sau.
-- Vài màn còn tên người chưa đậm: Hồ sơ khách, Phòng Media, Marketing, Tiến trình, Nhật ký.
-- Menu thu hẹp còn 200 thì ba mục dài ở MSmile bị cắt đuôi. Cửa sổ rộng 861 tới 1280 mà kéo menu 320 thì nhãn biểu đồ đơn bị cắt.
-- Cổng Claude Code của Trợ lý chuyên môn nhiều khả năng cũng bị cửa CRM từ chối khi gọi từ cloud. Cổng này gửi kết quả vào CRM nên chưa mở, chờ chủ dự án quyết.
+- Lịch của đội trên Claude chưa gắn kho mã nên đội mở phiên được mà không đẩy mã lên được. Chủ dự án gắn trong phần sửa lịch.
+- Màn Chat nội bộ ở Vinalift từng báo lỗi 2 lần (YC-123), đang tìm nguyên nhân.
+- Điện thoại: ở chế độ Chọn, nhãn nhà mạng che chữ Thu COD. Tên người dài làm tràn nhãn lọc.
+- Sau khi xử lý hàng loạt, câu báo không nhắc lại các đơn đã bỏ qua ở bước xem trước.
 
 **Nguy cơ còn lại**
-- Phần chỉ dành cho người giao việc cho Claude cần siết thêm cách nhận tài khoản. Có từ trước bản này, chỉ liên quan tới vai Chủ hệ thống, chờ chủ dự án đồng ý vì là phần quyền.
-- Nút Giao mới thử với máy giả, chưa gọi Claude thật vì cần khóa của chủ dự án. Lần giao đầu nên chọn một việc nhỏ. Đường gọi này của Claude còn là bản thử nghiệm, có thể đổi.
-- Mỗi lần giao tính vào lượt dùng của gói Claude. Ai lấy được khóa giao việc thì chỉ mở được phiên của đúng lịch đó.
-- Đường báo tiến độ chưa thử qua máy chủ web thật. Ai lấy được Khóa báo tiến độ thì ghi được tiến độ giả, không đọc được dữ liệu.
-- Người lạ gửi yêu cầu nhỏ rồi im thì giữ được một luồng của máy chủ khoảng 30 giây, có từ trước bản này.
-- Gợi ý mua kèm trong form lên đơn nay tải khi cần. Mạng rớt đúng lúc đó thì có báo lỗi tải, đơn vẫn lên được.
-- Đội gợi ý đoán theo chữ trong câu nên có thể lệch. Trưởng dự án xem lại trước khi làm.
-- Ai lấy được khóa thì đọc được việc đã duyệt kèm ảnh, hoặc Sổ lỗi kèm số đo máy chủ, từ bất cứ đâu, nhưng không sửa được gì. Nghi lộ thì bấm Đổi khóa hoặc Bỏ khóa, khóa cũ hỏng ngay.
-- Chữ và số trong ảnh không che được, nên xem ảnh trước khi duyệt việc.
-- Địa chỉ bị chặn tay thì có khóa cũng không vào được.
+- Phần tự lấy tài liệu mới thử bằng tài liệu giả, vì máy viết mã không vào được Google. Đường lấy là đường của nút Tổng hợp yêu cầu đang chạy.
+- Chưa rõ vì sao lần bấm Giao 30 việc không có trả lời. Bản này để CRM ghi lại nguyên nhân cho lần sau.
+- AI đã tự dừng từ trước bản này thì không còn dải báo. Nên xem ở Cài đặt AI còn bật không.
+- Đang đứng cuối trang Duyệt việc mà có việc mới ở đầu danh sách thì dòng đang xem có thể xê dịch.
+- Chưa thử trên Safari và điện thoại thật.

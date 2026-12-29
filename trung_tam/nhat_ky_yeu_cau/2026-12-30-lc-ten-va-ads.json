@@ -8,13 +8,15 @@
   "luc": "2026-12-30T00:36",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Đưa ID quảng cáo xuống dưới, sắp cho cân đối, vẫn giữ nút sao chép.",
-  "ket_qua": "ID quảng cáo nằm dưới tên Page ở màn Đơn hàng, vẫn chép được đủ mã. Đang chờ soát chéo.",
+  "ket_qua": "ID quảng cáo nằm dưới tên Page ở màn Đơn hàng, vẫn chép được đủ mã. Soát chéo đạt.",
   "loai_vd": "",
   "van_de": "ID nằm chung hàng với tên Page nên chật.",
   "giai_phap": "Đưa ID xuống dòng riêng, thẳng lề với tên Page.",
-  "duyet": ["YC-101"],
+  "duyet": [
+   "YC-101"
+  ],
   "tien_trinh": [
    {
     "ten": "Viết mã và thử trên trình duyệt",
@@ -22,7 +24,7 @@
    },
    {
     "ten": "Soát chéo",
-    "luc": ""
+    "luc": "2026-12-30T01:25"
    },
    {
     "ten": "Đưa lên",
@@ -39,13 +41,15 @@
   "luc": "2026-12-30T00:36",
   "kieu": "yeu_cau",
   "nhom": "tinh_nang",
-  "tt": "dang",
+  "tt": "cho_len",
   "hoi": "Đổi tên thành Tất cả nhân viên, ghi tên kèm chức vụ, người mới cũng hiện như vậy.",
-  "ket_qua": "Ô chọn liệt kê mọi người đang làm theo kiểu Tên - Chức vụ. Đang chờ soát chéo.",
+  "ket_qua": "Ô chọn liệt kê mọi người đang làm theo kiểu Tên - Chức vụ. Soát chéo đạt.",
   "loai_vd": "",
   "van_de": "Ô cũ chỉ có sale và không ghi chức vụ.",
   "giai_phap": "Lấy chức vụ từ vai trò có sẵn, không đổi quyền xem.",
-  "duyet": ["YC-103"],
+  "duyet": [
+   "YC-103"
+  ],
   "tien_trinh": [
    {
     "ten": "Viết mã và thử trên trình duyệt",
@@ -53,7 +57,7 @@
    },
    {
     "ten": "Soát chéo",
-    "luc": ""
+    "luc": "2026-12-30T01:25"
    },
    {
     "ten": "Đưa lên",
