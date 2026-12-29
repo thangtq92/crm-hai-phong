@@ -30,5 +30,38 @@
    }
   ],
   "ma": "viec/vinalift-thay-lark"
+ },
+ {
+  "phien": "Cloud 29/12, dự án VINALIFT",
+  "nguon": "claude",
+  "nguon_ten": "Luồng CEO của dự án HPG - VINALIFT",
+  "nguon_link": "https://claude.ai/code/session_01XARyJsvJCdsHaszPMEctWp",
+  "tham_chieu": [
+   {
+    "ten": "Ghi chú Kế hoạch, check với hợp đồng",
+    "link": "https://docs.google.com/document/d/1yn5ElE2aTCfLo4yPGcOM-BqR1uwplZbtGyx2JEn5H1M/edit"
+   }
+  ],
+  "kieu": "yeu_cau",
+  "id": "vinalift-2912-du-nghiep-vu",
+  "luc": "2026-12-29T11:33",
+  "nhom": "tinh_nang",
+  "tt": "cho_ban",
+  "hoi": "Đã đủ nghiệp vụ quản lý full file Lark đang làm chưa, kế hoạch, năm, quý, tháng, tuần, từng danh mục. Bạn đọc thêm 1 số mô tả tôi note check lại xem. Chia đa luồng xử lý gấp",
+  "ket_qua": "Bổ sung: kế hoạch theo kỳ và đối chiếu hợp đồng, danh mục hai cấp, duyệt tới 3 cấp, kết quả kèm ảnh, khó khăn và giải pháp, báo cáo ngày tuần từng người, báo cáo tháng gửi khách, kho tài liệu kỹ thuật. Chưa gộp, chưa lên trang chính.",
+  "loai_vd": "cho",
+  "van_de": "CRM không tự gửi thư, chỉ soạn sẵn để người dùng bấm gửi. Bộ thử tấn công chưa có dự án dịch vụ. Trọn bộ trên Windows chưa chạy.",
+  "giai_phap": "Chủ dự án duyệt thì chạy trọn bộ trên Windows rồi đưa lên.",
+  "tien_trinh": [
+   {
+    "ten": "Viết xong trên nhánh riêng",
+    "luc": "2026-12-29T11:45"
+   },
+   {
+    "ten": "Lên Golive",
+    "luc": ""
+   }
+  ],
+  "ma": "viec/vinalift-thay-lark"
  }
 ]
