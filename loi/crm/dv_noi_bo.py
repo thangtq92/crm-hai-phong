@@ -17,7 +17,7 @@ def doi(db, b, q):
         muc.setdefault(i, []).append('- ' + ten)
     for h in ds:  # phiếu chỉ biết một người duyệt: người của cấp đang chờ
         h['duyet_id'] = cap.nguoi_cho(h, duyet)
-        for k in ('duyet2_id', 'duyet3_id', 'cap', 'cap_ai', 'cl'):
+        for k in ('duyet2_id', 'duyet3_id', 'cap', 'cap_ai', 'cl', 'ky_them', 'dong_ai', 'mot_ky'):
             del h[k]
     for h in ds:  # phiếu ở Trung tâm chỉ có mô tả, nên việc cần làm được ghi nối vào đó
         if h['id'] in muc:
@@ -95,7 +95,7 @@ def tin(db):
     hp = rows(db.execute(f'SELECT h.id,h.lam_id,h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.cap_ai,h.tt,{cl.COT} FROM dv_hm h WHERE h.bo=0 AND h.tt=1'))
     duyet, ds = ng.co('hm_duyet'), []
     for u in duyet:
-        cua = [h['id'] for h in hp if u not in cl.nhom(h) and (cap.duoc(h, u, set(duyet)) if cap.so_cap(h) > 1 else h['duyet_id'] in (None, u) or h['duyet_id'] not in duyet)]
+        cua = [h['id'] for h in hp if cap.cho_minh(h, u, set(duyet))]
         if cua:
             ds.append(bao_tin.mo('dv_duyet', 'dv_duyet', [u], cua, f'{len(cua)} hạng mục chờ bạn duyệt', '', '#cho-duyet', 'Duyệt ngay', 30))
     if khach:

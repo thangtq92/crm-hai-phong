@@ -80,7 +80,7 @@ def _vai(ok, moi, ko, ql, a, b, A, B):
     ok('việc cha thấy việc con', [x['id'] for x in ql.get('dv/hm/mot', id=h)[1]['con']] == [c])
     k = b.get('dv/hm/mot', id=c)
     ok('người hỗ trợ thấy và ghi chú được, không gửi duyệt thay, không thấy việc cha ngoài phần mình', k[0] == 200 and 'gui' not in k[1]['nut'] and k[1]['cha'] is None and b.post('dv/hm/buoc', id=c, viec='gui', nd='đã làm xong')[0] in (403, 404, 409), k)
-    ko('không lồng hai cấp', ql.post('dv/hm', ten='Cháu', cha_id=c, khach_duyet=False), (400,))
+    ok('việc con có việc con của nó', ql.post('dv/hm', ten='Cháu', cha_id=c, khach_duyet=False)[0] == 200)
     ko('không tự làm cha của mình', ql.post('dv/hm', id=h, ten='Việc lớn', lam_id=A, han=ng(5), khach_duyet=False, cha_id=h), (400,))
     ql.post('dv/hm', id=c, ten='Việc con', lam_id=A, han=ng(4), khach_duyet=False)
     ok('sửa mà không gửi các ô mới thì giữ nguyên', ql.get('dv/hm/mot', id=c)[1]['ho_tro'] == [B])

@@ -28,7 +28,7 @@ LON_NHAT = 12_000_000
 GOI_LON, NHAN_NGUOI, NHAN_HET = 200_000, 8, 24  # gói từ mức này phải giữ chỗ: mỗi người, cả máy chủ
 _dang_nhan, _khoa_nhan = {}, threading.Lock()
 # Chỉ những tiêu đề này của trình duyệt được sang dự án. X-HP-*, Cookie và mọi thứ khác đều bị bỏ
-CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm', 'x-lan')
+CHO_QUA = ('accept', 'accept-encoding', 'accept-language', 'content-type', 'if-none-match', 'if-modified-since', 'range', 'user-agent', 'x-crm', 'x-lan', 'x-mau')
 KHONG_TRA = {'connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'trailer', 'proxy-authenticate', 'set-cookie', 'content-length', 'server', 'date'}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 KHONG_DO = (nhip_song.DUONG, trao_doi.DUONG, '/tt/api/tb/dem', '/tt/api/hoi-tham', '/tt/api/hoi-tham/gui')  # sa bàn tự hỏi 5 giây một lần, chat chờ tin tới 25 giây một lượt: tính vào thì hệ thống yên cũng thành đông, thành chậm. Phiếu hỏi thăm: không để lại giờ có người gửi, kể cả lượt màn tự tải lại sau khi gửi

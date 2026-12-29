@@ -94,7 +94,7 @@ def kiem(t):
             if not dong:
                 continue
             k, dv = json.loads(dong[2:]), ma.startswith('dv')
-            ok(f'mẫu {ma}: chỉ nhập một lần, người mẫu không đăng nhập được', k['hai_lan'] == 409 and k['tk'] == 0 and k['dem']['nv'] == (4 if dv else 3), k)
+            ok(f'mẫu {ma}: chỉ nhập một lần, người mẫu không đăng nhập được', k['hai_lan'] == 409 and k['tk'] == 0 and k['dem']['nv'] == (6 if dv else 3), k)
             ok(f'mẫu {ma}: đủ tình huống, không ghi gì ở tương lai', k['tt'] == ([0, 1, 2, 3] if dv else THIEU.get(ma, [])) and not k['tuong_lai'], (k['tt'], k['tuong_lai']))
             ok(f'mẫu {ma}: số liệu khớp nhau', not k['sai'], k['sai'])
             if dv:

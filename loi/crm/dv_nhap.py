@@ -263,7 +263,7 @@ def _hm(x, _bang, v, ai):
     cha = db.execute('SELECT id,cha_id FROM dv_hm WHERE bo=0 AND id<>? AND bo_dau(ten)=bo_dau(?) ORDER BY id LIMIT 1', (i, v.get('cha', '')[:160])).fetchone() if v.get('cha') else None
     if v.get('cha') and not cha:
         dv.ghi_buoc(db, i, x.user['id'], 'Việc cha trên bảng cũ', v['cha'][:300])
-    dv_vai.ghi(db, x.user, i, dict(ho_tro=[u for u in dict.fromkeys(([] if v['han'] else ai['lam'][1:]) + ai['ho_tro']) if u != lam][:dv_vai.HO_TRO], gs=(ai['gs'] or [None])[0], **({'cha_id': cha[1] or cha[0]} if cha else {})))
+    dv_vai.ghi(db, x.user, i, dict(ho_tro=[u for u in dict.fromkeys(([] if v['han'] else ai['lam'][1:]) + ai['ho_tro']) if u != lam][:dv_vai.HO_TRO], gs=(ai['gs'] or [None])[0], **({'cha_id': cha[0] if len(dv_vai.to_tien(db, cha[0])) < dv_vai.TANG else cha[1]} if cha else {})))
     ten = {r['id']: r['name'] for r in rows(db.execute('SELECT id,name FROM users'))}
     dv.ghi_buoc(db, i, x.user['id'], 'Nhập từ bảng cũ', ', '.join(t for t in (v.get('tt'), v.get('tt_duyet'), f'người phụ trách: {ten[lam]}, chưa giao vì chưa có hạn' if chua else '') if t))
     return int(chua)

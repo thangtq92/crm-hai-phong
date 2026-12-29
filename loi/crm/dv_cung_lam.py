@@ -7,7 +7,7 @@ from . import bao_tin
 from .core import Loi, chen, doc_int, hom_nay, rows
 
 LOAI, TOI_DA = 'cl', 10
-COT = "(SELECT group_concat(k.ai) FROM dv_ph k WHERE k.hm_id=h.id AND k.loai='cl') cl"  # cột thêm khi đọc dv_hm h
+COT = "(SELECT group_concat(k.ai) FROM dv_ph k WHERE k.hm_id=h.id AND k.loai='cl') cl,(SELECT group_concat(substr(k.loai,2)||':'||k.ai) FROM dv_ph k WHERE k.hm_id=h.id AND k.loai IN('d1','d2','d3')) ky_them,h.dong_ai,h.mot_ky"  # cột thêm khi đọc dv_hm h: người cùng làm, người duyệt thêm từng cấp (dv_duyet_cap.py)
 CUNG = "EXISTS(SELECT 1 FROM dv_ph k WHERE k.hm_id=h.id AND k.loai='cl' AND k.ai=?)"
 LAM = f'(h.lam_id=? OR {CUNG})'  # hai tham số, cùng một mã người
 # Mỗi người làm một dòng (ai, hm), để đếm theo người. UNION ALL là đủ: người làm chính không bao giờ nằm trong cl
@@ -28,7 +28,8 @@ def nhom(h):
 def hien(h):
     """Đổi cột cl thành cung: [mã người] cho màn."""
     h['cung'] = cung(h)
-    h.pop('cl', None)
+    for k in ('cl', 'ky_them', 'dong_ai', 'mot_ky'):
+        h.pop(k, None)
     return h
 
 
@@ -66,7 +67,7 @@ def nghi(db, cu, moi, ds):
     doi = set()
     for h in ds:
         cl = set(cung(h))
-        sau = (cl - {cu} | ({moi} if cu in cl and moi else set())) - {h['lam_id'], h['duyet_id'], h['duyet2_id'], h['duyet3_id']}
+        sau = (cl - {cu} | ({moi} if cu in cl and moi else set())) - {h['lam_id'], h['duyet_id'], h['duyet2_id'], h['duyet3_id'], *(int(p.split(':')[1]) for p in (h.get('ky_them') or '').split(',') if p)}
         if sau != cl:
             luu(db, h['id'], sorted(sau))
             doi.add(h['id'])

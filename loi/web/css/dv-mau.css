@@ -1,0 +1,10 @@
+/* Chế độ xem mẫu: nút ở mọi màn và dải báo cố định (js/dv-mau.js) */
+.dai-mau { position: fixed; z-index: 6; inset: auto 0 var(--cao-duoi); display: flex; align-items: center; justify-content: center; gap: 8px 18px; min-height: 52px; padding: 7px 16px; background: var(--vang-nhat); border-top: 2px solid var(--vang); color: var(--chu); }
+.dai-mau p { margin: 0; } .dai-mau div { display: flex; gap: 8px; flex: none; }
+.xem-mau .trang { padding-bottom: calc(84px + var(--cao-duoi)); } .xem-mau .chip-mau { display: none; } .xem-mau .ben { height: calc(100vh - 52px); }
+.trong .nut-mau-lon { display: block; width: max-content; max-width: 100%; margin: 14px auto 0; }
+@media (min-width: 861px) { .xem-mau #toast { bottom: 74px; } }
+@media (max-width: 860px) {
+  .dai-mau { flex-wrap: wrap; padding: 7px calc(12px + var(--mep-phai)) 7px calc(12px + var(--mep-trai)); font-size: 14px; } .dai-mau p { flex: 1 1 100%; } .dai-mau div, .dai-mau .nut { flex: 1; }
+  .xem-mau .trang { padding-bottom: calc(136px + var(--cao-duoi)); }
+}

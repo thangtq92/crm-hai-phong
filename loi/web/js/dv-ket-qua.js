@@ -2,10 +2,14 @@
 /* Kết quả nộp khi gửi duyệt (link, chữ, ảnh), các cấp duyệt nội bộ, khó khăn và giải pháp của một hạng mục. dv-chung.js gọi vào đây. */
 const DvKq = (() => {
   const ANH = 10, TOI_DA = 20;
-  const nhieuCap = h => h.so_cap > 1, cuoi = h => !nhieuCap(h) || h.cap_nay >= h.so_cap;
+  const nhieuCap = h => h.so_cap > 1 || h.nhieu_ky, capNay = h => h.ds_duyet[h.cap_nay - 1];
+  /* Những người khác tôi còn phải duyệt ở cấp đang chờ. Cấp chỉ cần một người thì không ai */
+  const conCho = h => !h.nhieu_ky || h.mot || !capNay(h).them.length ? [] : [capNay(h), ...capNay(h).them].filter(c => !c.luc && c.id !== App.me.id).map(c => c.id);
+  const cuoi = h => !nhieuCap(h) || h.cap_nay >= h.so_cap && !conCho(h).length;
   const tenCap = i => i ? App.tenNV(i) : 'Ai có quyền duyệt cũng được';
   /* Dòng ngắn cho thẻ và bảng: đang chờ cấp nào, ai */
-  const choCap = h => nhieuCap(h) && h.tt === 1 ? html`<span class="dv-cap-cho">Chờ cấp ${h.cap_nay}/${h.so_cap}: ${tenCap(h.cho_id)}</span>` : '';
+  const aiCho = h => capNay(h).them.length ? [capNay(h), ...capNay(h).them].filter(c => !c.luc).map(c => tenCap(c.id)).join(', ') : tenCap(h.cho_id);
+  const choCap = h => nhieuCap(h) && h.tt === 1 ? html`<span class="dv-cap-cho">${h.so_cap > 1 ? `Chờ cấp ${h.cap_nay}/${h.so_cap}` : 'Chờ duyệt'}: ${aiCho(h)}</span>` : '';
 
   /* Các ô thêm kết quả trong hộp Gửi duyệt. Ô không đặt name nên không lẫn vào dữ liệu biểu mẫu, lay(d) gom lại lúc gửi */
   const oNop = () => html`<fieldset class="dv-nop"><legend>Kết quả khác</legend><small class="mo">Thêm được nhiều link, đoạn chữ, ảnh</small><ul data-kq-ds></ul>
@@ -44,12 +48,34 @@ const DvKq = (() => {
     return html`<h3>Kết quả</h3>${dau}${cu.length ? html`<details class="dv-kq-cu"><summary>Các lần gửi trước (${cu.length})</summary>${cu}</details>` : ''}`;
   };
 
-  const capDuyet = h => !nhieuCap(h) ? '' : html`<h3>Các cấp duyệt</h3><ol class="dv-cap">${h.ds_duyet.map((c, i) => { const nay = h.tt === 1 && h.cap_nay === i + 1; return html`<li class="${c.luc ? 'qua' : nay ? 'nay' : ''}"><i>${c.luc ? icon('xong') : i + 1}</i><span><b>${tenCap(c.id)}</b><small class="mo">Cấp ${i + 1}, ${c.luc ? `đã duyệt ${fmt.gio(c.luc)}` : nay ? 'đang chờ' : 'chưa tới lượt'}</small></span></li>`; })}</ol>`;
+  const chuCap = (h, c, i, p) => p.luc ? `đã duyệt ${fmt.gio(p.luc)}` : c.xong ? 'không cần duyệt nữa' : h.tt === 1 && h.cap_nay === i + 1 ? 'đang chờ' : 'chưa tới lượt';
+  const motCap = (h, c, i) => html`<li class="${c.xong ? 'qua' : h.tt === 1 && h.cap_nay === i + 1 ? 'nay' : ''}"><i>${c.xong ? icon('xong') : i + 1}</i><span><b>${tenCap(c.id)}</b><small class="mo">${h.so_cap > 1 ? `Cấp ${i + 1}, ` : ''}${chuCap(h, c, i, c)}</small>${c.them.map(p => html`<b class="dv-cap-them">${tenCap(p.id)}</b><small class="mo">${chuCap(h, c, i, p)}</small>`)}</span></li>`;
+  const capDuyet = h => !nhieuCap(h) ? '' : html`<h3>${h.so_cap > 1 ? 'Các cấp duyệt' : 'Người duyệt'}</h3>${h.nhieu_ky ? html`<p class="mo">${h.mot ? 'Mỗi cấp chỉ cần một người duyệt.' : 'Mọi người trong cấp đều phải duyệt.'}</p>` : ''}<ol class="dv-cap">${h.ds_duyet.map((c, i) => motCap(h, c, i))}</ol>`;
 
   const nhanXet = h => !h.kho_khan && !h.giai_phap && !h.ghi_nx ? '' : html`${h.kho_khan ? html`<h3>Khó khăn</h3><p class="xuong">${h.kho_khan}</p>` : ''}${h.giai_phap ? html`<h3>Giải pháp</h3><p class="xuong">${h.giai_phap}</p>` : ''}${h.ghi_nx ? html`<button type="button" class="nut" data-dv-nx>${icon('sua')}${h.kho_khan || h.giai_phap ? 'Sửa khó khăn, giải pháp' : 'Ghi khó khăn, giải pháp'}</button>` : ''}`;
   const suaNx = (h, sau) => App.modal({ tieuDe: 'Khó khăn, giải pháp', rong: 'nho', nut: 'Lưu', than: html`<div class="luoi mot"><p class="mo">${h.ten}</p>${o('Khó khăn', html`<textarea name="kho_khan" rows="4" maxlength="2000">${h.kho_khan || ''}</textarea>`)}${o('Giải pháp', html`<textarea name="giai_phap" rows="4" maxlength="2000">${h.giai_phap || ''}</textarea>`, { goi: 'Cách xử lý đề xuất hoặc đã làm. Chỉ nội bộ thấy' })}</div>`,
     luu: async f => { await api.post('/api/dv/hm/nhan-xet', { id: h.id, updated: h.updated, ...f }); App.toast('Đã lưu'); await sau(); } });
   /* Cấp 1 tới cấp chưa phải cuối: chỉ hỏi lại một câu, chưa hỏi hạn khách */
-  const duyetCap = async (h, gui, sau) => { if (await App.hoi(`Duyệt "${h.ten}"?`, { nut: `Duyệt cấp ${h.cap_nay}/${h.so_cap}`, giaiThich: `Duyệt xong thì chuyển sang cấp ${h.cap_nay + 1}: ${tenCap(h.ds_duyet[h.cap_nay].id)}.` })) await App.lam(null, async () => { await gui({}); await sau(); }, `Đã duyệt cấp ${h.cap_nay}/${h.so_cap}`); };
-  return { cuoi, choCap, oNop, ganNop, lay, ketQua, capDuyet, nhanXet, suaNx, duyetCap };
+  const duyetCap = async (h, gui, sau) => {
+    const con = conCho(h), giaiThich = con.length ? `Còn chờ ${con.map(tenCap).join(', ')} duyệt.` : `Duyệt xong thì chuyển sang cấp ${h.cap_nay + 1}: ${tenCap(h.ds_duyet[h.cap_nay].id)}.`;
+    if (await App.hoi(`Duyệt "${h.ten}"?`, { nut: h.so_cap > 1 ? `Duyệt cấp ${h.cap_nay}/${h.so_cap}` : 'Duyệt', giaiThich })) await App.lam(null, async () => { await gui({}); await sau(); }, 'Đã duyệt');
+  };
+  /* Người duyệt thêm từng cấp trong hộp sửa hạng mục. x: hạng mục, duyet: người có quyền duyệt */
+  const CACH = [['0', 'Mọi người đều duyệt'], ['1', 'Một người duyệt là đủ']];
+  const oThem = (x, duyet) => {
+    const co = x.dong_them || [[], [], []], so = co.flat().length;
+    return html`<details class="dv-hai-ben ca" data-dong-khoi ${so ? 'open' : ''}><summary>${icon('xong')}<b>Nhiều người duyệt cùng cấp</b><span class="mo">${so ? `${so} người duyệt thêm` : 'Chưa có'}</span>${icon('xuong')}</summary>
+      ${[1, 2, 3].map(k => html`<fieldset class="mk-chon" data-dong-cap="${k}"><legend>Cùng duyệt cấp ${k}</legend>${duyet.map(u => html`<label><input type="checkbox" data-dong="${u.id}" ${co[k - 1].includes(u.id) ? 'checked' : ''}><span>${u.name}</span></label>`)}</fieldset>`)}
+      <fieldset class="mk-chon"><legend>Khi nào qua cấp</legend>${CACH.map(([k, t]) => html`<label><input type="radio" name="mot_ky" value="${k}" ${(x.mot ? '1' : '0') === k ? 'checked' : ''}><span>${t}</span></label>`)}</fieldset><p class="mo" data-dong-goi>Chọn người duyệt chính ở trên trước, rồi thêm người cùng duyệt.</p></details>`;
+  };
+  const COT = ['duyet_id', 'duyet2_id', 'duyet3_id'], chinh = (d, k) => $(`[name=${COT[k - 1]}]`, d).value;
+  const ganThem = d => {
+    $$('[data-dong-cap]', d).forEach(f => {
+      const c = chinh(d, +f.dataset.dongCap); f.hidden = !c;
+      $$('[data-dong]', f).forEach(i => { const an = i.dataset.dong === c; i.closest('label').hidden = an; if (an || !c) i.checked = false; });
+    });
+    $('[data-dong-goi]', d).hidden = !!chinh(d, 1);
+  };
+  const docThem = d => [1, 2, 3].map(k => $$(`[data-dong-cap="${k}"] [data-dong]`, d).filter(i => i.checked).map(i => +i.dataset.dong));
+  return { cuoi, choCap, oNop, ganNop, lay, ketQua, capDuyet, nhanXet, suaNx, duyetCap, nhieuCap, oThem, ganThem, docThem };
 })();

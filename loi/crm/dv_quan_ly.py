@@ -1,5 +1,6 @@
 """Quản lý dự án Dịch vụ: giao hàng loạt, việc cần làm trong hạng mục, báo vướng, lặp theo kỳ, khối lượng từng người, báo cáo tuần. API ở api_dv_quan_ly.py, luật của một hạng mục ở dich_vu.py."""
 import calendar
+import collections
 import datetime as dt
 import re
 
@@ -76,7 +77,7 @@ def lap(db, user, b):
         if han in co:
             continue
         i = dv.luu(db, user, {**{k: h[k] for k in ('gd_id', 'nhom', 'mo_ta', 'xong_khi', 'lam_id', 'lam_ngoai', 'duyet_id', 'duyet2_id', 'duyet3_id', 'uu', 'gio', 'cd_id', 'ben', 'chia', 'dt_lam', 'dt_duyet', 'dk_id')}, 'khach_duyet': bool(h['khach_duyet']),
-                              'cung': cl.cung(h), 'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
+                              'cung': cl.cung(h), 'dong': [*dv_duyet_cap.dong(h).values()], 'mot_ky': bool(h['mot_ky']), 'ten': f'{ten}, kỳ {ngay_vn(han)}', 'han': han, 'tu': cong_ngay(han, -dai) if h['tu'] else ''})
         db.execute('UPDATE dv_hm SET goc_id=? WHERE id=?', (goc['id'], i))
         moi += 1
         for t in muc:
@@ -145,7 +146,7 @@ def doi_ngu(db, ngay, ky=None):
         COALESCE(SUM(h.tt=3 AND {qua}),0) xong, COALESCE(SUM(h.tt=3 AND {qua} AND h.han<>''),0) co_han, COALESCE(SUM(h.tt=3 AND {qua} AND h.han<>'' AND substr(h.gui_luc,1,10)<=h.han),0) dung,
         COALESCE(SUM(CASE WHEN h.tt=3 AND {qua} THEN MAX(h.lan-1,0) END),0) sua
         FROM users u LEFT JOIN {cl.MOI_NGUOI} n ON n.ai=u.id LEFT JOIN dv_hm h ON h.id=n.hm AND h.bo=0 WHERE u.active=1 GROUP BY u.id ORDER BY tre DESC, tuan DESC, u.name""", dict(nay=nay, toi=toi, tu=tu, k1=k1, k2=k2)))
-    cho = {r[0]: r[1] for r in db.execute(f"SELECT {dv_duyet_cap.DANG_CHO.format(h='')} ai,COUNT(*) FROM dv_hm WHERE bo=0 AND tt=1 GROUP BY 1 HAVING ai IS NOT NULL")}
+    cho = collections.Counter(i for h in rows(db.execute(f'SELECT h.duyet_id,h.duyet2_id,h.duyet3_id,h.cap,h.tt,{cl.COT} FROM dv_hm h WHERE h.bo=0 AND h.tt=1')) for i in dv_duyet_cap.cho_ky(h))
     for n in ds:
         n['cho_duyet'] = cho.get(n['id'], 0)
         n['muc'] = 'qua' if n['gio'] > GIO_TUAN or n['tuan'] > NHIEU else 'ranh' if not n['lam'] else 'vua'
